@@ -43,7 +43,7 @@ IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `
 1. **Grafik:** `room.svg` mit viewBox `0 0 1920 1080`, oberste Gruppen `layer-background`, optional `layer-mid-<name>` und `layer-foreground`, Klickflächen als `hotspot-<name>` in der Gruppe `hotspots`. Keine `<style>`- und `<text>`-Elemente, Farben als Attribute. Details: [Raum](../architektur/asset-vertrag/raum.md).
 2. **Beschreibung:** In Prosa nach der [Vorlage](../architektur/autoren-workflow.md#vorlage-prosa-beschreibung) aufschreiben, was der Raum kann.
 3. **JSON schreiben lassen:** Claude Code im Repo starten und die Beschreibung mit „Raum anlegen“ geben. Der Skill `raum-anlegen` schreibt `room.json` und, falls nötig, `game.json`. Er fragt nach, statt zu raten.
-4. **Ansehen:** `npm run dev`. Fehler erscheinen unten in einer roten Liste mit Code und Datei.
+4. **Ansehen:** `npm run dev`. Fehler erscheinen unten in einer roten Liste mit Code und Datei, nach jedem Speichern ohne Neuladen.
 5. **Feinschliff:** Die begehbare Fläche im Raum-Overlay setzen (siehe unten). Andere Positionen (`walkTo`, Spawns, Basislinien) im JSON anpassen, speichern, im Browser ansehen.
 
 ## Begehbare Fläche mit der Maus setzen
