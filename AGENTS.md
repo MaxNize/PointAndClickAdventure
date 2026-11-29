@@ -2,13 +2,13 @@
 
 Regeln für KI-Agenten (Claude Code, Codex, Copilot, …) in diesem Repo. Menschen folgen denselben Regeln.
 
-**Stand:** Voranalyse, noch kein Spielcode. `make ci` gibt es (EP-01), `make worktree` entsteht mit EP-14. Bis dahin gilt die Worktree-Regel sinngemäß.
+**Stand:** Voranalyse, noch kein Spielcode. `make ci` gibt es (EP-01), `make worktree` auch (EP-14).
 
 ## Bevor du anfängst
 
 1. Lies [docs/README.md](docs/README.md). Die Anforderungen stehen in [docs/voranalyse/03-anforderungen.md](docs/voranalyse/03-anforderungen.md).
 2. Jede Code-Aufgabe gehört zu einer Story mit ID. Ohne Story kein Code: Schlag zuerst die Story vor (EP-08). Doku- und Prozessaufgaben laufen über ein Issue mit Label `prozess` und enthalten keinen Code.
-3. Arbeite in einem eigenen Git-Worktree mit eigenem Branch, nie im Hauptverzeichnis (EP-14).
+3. Arbeite in einem eigenen Git-Worktree mit eigenem Branch, nie im Hauptverzeichnis (EP-14). `make worktree STORY=<id>` legt beides auf `origin/main` an, Optionen im [Entwicklungsprozess](docs/prozess/entwicklungsprozess.md#branches-und-worktrees). Im neuen Worktree zuerst `make check-worktree`: Im Hauptverzeichnis bricht es ab (Skript Exit-Code 1, `make` meldet 2). Danach `make deps`.
 4. Lies [docs/prozess/entwicklungsprozess.md](docs/prozess/entwicklungsprozess.md). Nimm nur Stories im aktuellen Sprint mit Status „Bereit“ und ohne offene „Blocked by“-Beziehung.
 
 ## Während der Arbeit

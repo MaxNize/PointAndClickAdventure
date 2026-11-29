@@ -70,7 +70,15 @@ Doku- und Prozessaufgaben laufen über Issues mit dem Label `prozess` und der Vo
 
 ## Branches und Worktrees
 
-Bis `make worktree` existiert (EP-14): Worktree unter `../worktrees/<kurzname>`, Branch `<typ>/<kurzname>` mit dem Typ des Conventional Commit (`docs`, `feat`, `fix`). Keine Arbeit im Hauptverzeichnis.
+Keine Arbeit im Hauptverzeichnis (EP-14). `make worktree STORY=<id>` holt `origin` und legt auf `origin/main` einen Worktree unter `../worktrees/<kurzname>` (neben dem Hauptverzeichnis) und einen Branch `<typ>/<id-klein>-<kurzname>` an. Aufrufbar im Hauptverzeichnis und in jedem Worktree.
+
+- **Kurzname:** aus dem Bereich der Katalogzeile, Umlaute umschrieben (`FA-E-09 Klick außerhalb` → `klick-ausserhalb`). `NAME=<kurzname>` überschreibt ihn.
+- **Typ:** der Typ des Conventional Commit, `ci` für EP, sonst `feat`. `TYPE=<typ>` überschreibt ihn, z. B. `TYPE=fix` oder `TYPE=docs`.
+- **Beispiel:** `make worktree STORY=FA-E-07` → `../worktrees/laufen`, Branch `feat/fa-e-07-laufen`.
+- **Danach:** `cd ../worktrees/<kurzname>`, `make check-worktree`, `make deps`. Der Branch verfolgt nicht `origin/main`, der erste Push ist `git push -u origin <branch>`.
+- **Fehler** (Exit-Code 1, Regeln in [Gates](../architektur/gates.md#isolation-ep-14)): Story fehlt, steht nicht im Katalog oder ist gestrichen, Branch oder Verzeichnis gibt es schon.
+
+Prozessaufgaben ohne Story-ID legen Worktree und Branch `docs/<kurzname>` von Hand an: `git worktree add ../worktrees/<kurzname> -b docs/<kurzname> origin/main`.
 
 ## Rhythmus im Sprint
 
