@@ -29,8 +29,10 @@ export default function RoomOverlay({ room }: { room: RoomEntry }) {
   const svg = useRef<SVGSVGElement>(null);
   const source = room.def.walkable;
 
-  // Neue Inhalte (Hot Reload nach dem Speichern oder Änderung von außen) ersetzen den Entwurf.
-  useEffect(() => setDraft(null), [source]);
+  // Eine neue Fläche in room.json (Hot Reload nach dem Speichern oder Änderung von außen) ersetzt den Entwurf.
+  // Verglichen wird der Inhalt: Hot Reload anderer Dateien liefert neue Objekte, soll den Entwurf aber nicht verwerfen.
+  const sourceKey = `${room.file} ${JSON.stringify(source)}`;
+  useEffect(() => setDraft(null), [sourceKey]);
 
   const walkable = draft ?? source;
 
