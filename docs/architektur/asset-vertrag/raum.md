@@ -147,5 +147,5 @@ Hotspots dürfen unsichtbar sein (`fill="transparent"` oder `opacity="0"`). Die 
 | `exit.room` und `exit.spawn` existieren | `content.ref-missing` |
 | Jeder Teilname in `parts` und `animations` hat ein `data-part` im SVG | `room.part-unknown` |
 | Jede Raumanimation mit `rotate`, `scale`, `scaleX` oder `scaleY` hat `origin` | `room.animation-origin-missing` |
-| Keyframes aufsteigend nach `t`, letztes `t` ≤ `duration` | `animation.keyframes-invalid` |
+| Keyframes streng aufsteigend nach `t`, letztes `t` ≤ `duration` | `animation.keyframes-invalid` |
 

@@ -1,6 +1,6 @@
-// Content-Validator (NF-V-01): Laden mit Schemas plus Prüfungen über Dateien hinweg, dazu die SVG-Regeln. Dieselbe
-// Funktion nutzen das Spiel im Browser und der Befehl `npm run validate`. Ansichten, Teile und Anker von Figuren und
-// Gegenständen prüft bisher nur die Darstellung.
+// Content-Validator (NF-V-01): Laden mit Schemas plus Prüfungen über Dateien hinweg, dazu SVG-Regeln und Animationen.
+// Dieselbe Funktion nutzen das Spiel im Browser und der Befehl `npm run validate`.
+import { animationErrors } from "./animationChecks.ts";
 import { dialogErrors } from "./dialogGraph.ts";
 import { loadContent, type ContentFiles, type LoadResult } from "./load.ts";
 import { referenceErrors } from "./references.ts";
@@ -10,6 +10,7 @@ export function validateContent(files: ContentFiles): LoadResult {
   const { content, errors } = loadContent(files);
   errors.push(...referenceErrors(content));
   errors.push(...svgErrors(content));
+  errors.push(...animationErrors(content));
   for (const [id, d] of content.dialogs) errors.push(...dialogErrors(d, `content/dialogs/${id}.json`));
   return { content, errors };
 }
