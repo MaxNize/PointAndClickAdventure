@@ -113,13 +113,13 @@ Notfall: Ein Admin setzt `enforcement` vorübergehend auf `disabled` und danach 
 | Bereich | Muster |
 |---|---|
 | Gate-Lauf, Pipeline | `/.github/workflows/`, `/Makefile`, `/tools/ci/` |
-| Git-Hooks | `/.githooks/` |
+| Git-Hooks | `/.githooks/`, `/tools/hooks/` (Skripte der Hooks, EP-05, EP-06) |
 | Lint- und Test-Konfiguration | `/eslint.config.*`, `/tools/lint/`, `/playwright.config.*`, dazu vorab die Konfigurationen aus `root-allowlist.json` (`vitest`, `commitlint`, `knip`, `jscpd`, `gitleaks`, `prettier`) |
 | Doku-Gates und Schwellenwerte | `/tools/check/` |
 | Ruleset, Schutz der Gates, Agentenregeln | `/.github/rulesets/`, `/tools/repo/`, `/.github/CODEOWNERS`, `/AGENTS.md`, `/CLAUDE.md` |
 
-Bewusst keine Gates: `package.json`, `package-lock.json`, `tsconfig*.json`, `vite.config.*` (Build, kein Schritt von `make ci`), Vorlagen in `.github/ISSUE_TEMPLATE/` und `pull_request_template.md` (Prozess, Freigabe durch den PO), `tools/content/`, `tools/project/`, `tools/scaffold/` (Werkzeuge, keine Prüfung).
+Bewusst keine Gates: `package.json`, `package-lock.json`, `tsconfig*.json`, `vite.config.*` (Build, kein Schritt von `make ci`), Vorlagen in `.github/ISSUE_TEMPLATE/` und `pull_request_template.md` (Prozess, Freigabe durch den PO), `tools/content/`, `tools/dev/`, `tools/project/`, `tools/scaffold/` (Werkzeuge, keine Prüfung), `.claude/skills/` (Anleitungen für Inhalte).
 
-`tools/repo/codeowners.test.mjs` prüft offline: Jede versionierte Datei im Root, in `.github/`, `.githooks/` und `tools/` ist entweder in `CODEOWNERS` erfasst oder in der Liste `NOT_GATES` des Tests. Kommt dort eine neue Datei ohne Entscheidung dazu, wird der Test rot. Beide Dateien gehören selbst den Architekten.
+`tools/repo/codeowners.test.mjs` prüft offline: Jede versionierte Datei im Root, in `.github/`, `.githooks/`, `.claude/` und `tools/` gehört laut `CODEOWNERS` den Architekten (die letzte passende Zeile zählt) oder steht in der Liste `NOT_GATES` des Tests. Hooks des Agenten-Werkzeugs (EP-12, EP-15) in `.claude/` brauchen also auch eine Entscheidung. Zeilen für andere Eigentümer außerhalb dieser Bereiche, z. B. Creative für `content/`, bleiben möglich. Kommt dort eine neue Datei ohne Entscheidung dazu, wird der Test rot. Beide Dateien gehören selbst den Architekten.
 
 **Folge:** Ein Architekt kann eigene Änderungen an Gate-Dateien nicht allein mergen. Er braucht die Freigabe des anderen Architekten (offene Frage, [Offene Fragen](../offene-fragen.md)).

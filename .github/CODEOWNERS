@@ -8,8 +8,9 @@
 /Makefile                @lbolender @BenedictGlatz
 /tools/ci/               @lbolender @BenedictGlatz
 
-# Git-Hooks, auch neue Hooks im Verzeichnis
+# Git-Hooks und ihre Skripte, auch neue Hooks im Verzeichnis
 /.githooks/              @lbolender @BenedictGlatz
+/tools/hooks/            @lbolender @BenedictGlatz
 
 # Lint- und Test-Konfiguration
 /eslint.config.*         @lbolender @BenedictGlatz

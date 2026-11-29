@@ -1,7 +1,8 @@
 // Prüft .github/CODEOWNERS ohne Netz (EP-11): Jede Gate-Datei gehört den Architekten.
-// Gate-Bereiche sind der Repo-Root (nur Dateien), .github/, .githooks/ und tools/. Jede versionierte Datei
-// dort ist entweder in CODEOWNERS erfasst oder steht ausdrücklich in NOT_GATES. Eine neue Datei ohne
-// Entscheidung macht den Test rot. src/, docs/, e2e/, content/ und .claude/ enthalten keine Gates.
+// Gate-Bereiche sind der Repo-Root (nur Dateien), .github/, .githooks/, .claude/ und tools/. Jede
+// versionierte Datei dort gehört laut CODEOWNERS den Architekten oder steht ausdrücklich in NOT_GATES.
+// Eine neue Datei ohne Entscheidung macht den Test rot. src/, docs/, e2e/ und content/ enthalten keine
+// Gates; Zeilen für andere Eigentümer dort (z. B. Creative für content/) prüft der Test nicht.
 // Ob GitHub die Datei fehlerfrei liest, zeigt `gh api "repos/<owner>/<repo>/codeowners/errors?ref=<branch>"`.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -21,14 +22,14 @@ const NOT_GATES = [
   "/.gitignore", "/.gitattributes", "/.editorconfig", "/.nvmrc", "/README.md", "/LICENSE",
   "/index.html", "/package.json", "/package-lock.json", "/tsconfig*.json", "/vite.config.*",
   "/.github/ISSUE_TEMPLATE/", "/.github/pull_request_template.md",
-  "/tools/content/", "/tools/project/", "/tools/scaffold/",
+  "/tools/content/", "/tools/dev/", "/tools/project/", "/tools/scaffold/", "/.claude/skills/",
 ];
 
 // Gate-Dateien aus AGENTS.md und gates.md, die immer erfasst sein müssen, auch wenn es sie noch nicht gibt.
 const REQUIRED = [
   ".github/workflows/ci.yml", ".github/rulesets/main.json", ".github/CODEOWNERS",
   ".githooks/pre-push", ".githooks/pre-push.d/10-sprint-zuordnung", ".githooks/commit-msg",
-  ".githooks/pre-commit.d/10-beispiel", "Makefile", "AGENTS.md", "CLAUDE.md",
+  ".githooks/pre-commit.d/10-beispiel", "tools/hooks/commit-msg.mjs", "Makefile", "AGENTS.md", "CLAUDE.md",
   "eslint.config.mjs", "playwright.config.ts", "commitlint.config.mjs",
   "tools/ci/run-ci.mjs", "tools/lint/lint.mjs", "tools/check/docs/run-all.mjs",
   "tools/check/docs/limits.json", "tools/check/docs/counts.config.json",
@@ -59,7 +60,8 @@ function ownersOf(rules, file) {
   return hit ? [...hit.owners].sort() : null;
 }
 
-const inGateArea = (f) => !f.includes("/") || /^(\.github|\.githooks|tools)\//.test(f);
+const inGateArea = (f) => !f.includes("/") || /^(\.github|\.githooks|\.claude|tools)\//.test(f);
+const sameOwners = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const rules = parseRules(fs.readFileSync(path.join(root, ".github/CODEOWNERS"), "utf8"));
 const files = trackedFiles(root);
@@ -69,10 +71,6 @@ test("EP-11: CODEOWNERS nutzt nur Muster, die der Test sicher auswertet", () => 
   for (const r of [...rules, ...NOT_GATES.map((pattern) => ({ pattern, line: pattern }))]) {
     assert.match(r.pattern, SUPPORTED, `Muster nicht unterstützt: ${r.line}`);
   }
-});
-
-test("EP-11: jede Zeile in CODEOWNERS nennt genau die Architekten", () => {
-  for (const r of rules) assert.deepEqual([...r.owners].sort(), ARCHITECTS, `falsche Eigentümer: ${r.line}`);
 });
 
 test("EP-11: CODEOWNERS deckt CI, Hooks, Lint- und Test-Konfiguration, Schwellenwerte und Agentenregeln ab", () => {
@@ -88,15 +86,15 @@ test("EP-11: jede Datei, die der Gate-Lauf als Prüfung nennt, gehört den Archi
   }
 });
 
-test("EP-11: jede versionierte Datei in Gate-Bereichen ist Gate in CODEOWNERS oder ausdrücklich keins", () => {
+test("EP-11: jede versionierte Datei in Gate-Bereichen gehört den Architekten oder ist ausdrücklich kein Gate", () => {
   const unclassified = [];
   const both = [];
   for (const f of files.filter(inGateArea)) {
-    const gate = ownersOf(rules, f) !== null;
+    const gate = sameOwners(ownersOf(rules, f), ARCHITECTS);
     const notGate = NOT_GATES.some((p) => matches(p, f));
     if (gate && notGate) both.push(f);
     if (!gate && !notGate) unclassified.push(f);
   }
-  assert.deepEqual(unclassified, [], "neue Datei: in .github/CODEOWNERS eintragen oder in NOT_GATES begründen");
-  assert.deepEqual(both, [], "Datei steht in CODEOWNERS und in NOT_GATES");
+  assert.deepEqual(unclassified, [], "Datei ohne Architekten als Eigentümer: in .github/CODEOWNERS eintragen oder in NOT_GATES begründen");
+  assert.deepEqual(both, [], "Datei gehört laut CODEOWNERS den Architekten und steht in NOT_GATES");
 });
