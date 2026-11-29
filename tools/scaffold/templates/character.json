@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "",
+  "name": "",
+  "height": 400,
+  "speed": 300,
+  "textColor": "#ffffff",
+  "pivots": {
+    "side": { "kopf": [100, 115], "arm-links": [100, 135], "arm-rechts": [105, 135], "bein-links": [95, 265], "bein-rechts": [105, 265] },
+    "front": { "kopf": [100, 115], "arm-links": [62, 135], "arm-rechts": [137, 135], "bein-links": [88, 265], "bein-rechts": [112, 265] },
+    "back": { "kopf": [100, 115], "arm-links": [137, 135], "arm-rechts": [62, 135], "bein-links": [112, 265], "bein-rechts": [88, 265] }
+  }
+}

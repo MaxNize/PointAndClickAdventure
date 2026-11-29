@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "",
+  "name": "",
+  "walkable": {
+    "outer": [[100, 700], [1820, 700], [1820, 1060], [100, 1060]]
+  },
+  "depth": { "far": { "y": 700, "scale": 0.6 }, "near": { "y": 1060, "scale": 1.0 } },
+  "spawns": {
+    "start": { "x": 960, "y": 900, "facing": "front" }
+  }
+}
