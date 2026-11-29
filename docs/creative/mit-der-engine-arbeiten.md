@@ -13,6 +13,7 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-11-25. Das Zie
 | Dialoge und Aktionen im Spiel ausprobieren | noch nicht: Klicken, Kontextmenü, Dialoge abspielen folgen (FA-E-05, FA-E-06, FA-E-19) |
 | die Figur laufen lassen | noch nicht (FA-E-07, FA-E-12) |
 | Animationen einer Figur ansehen | geht: in der Figuren-Vorschau, siehe [Figuren und Gegenstände](#figuren-und-gegenstände) |
+| Änderungen sehen, ohne von vorn zu spielen | geht: Speichern unter `content/` zeigt die Änderung ohne Neuladen. Raum, Position der Figur, Flags und Inventar bleiben (FA-DEV-08). |
 | Koordinaten mit der Maus setzen | noch nicht (FA-DEV-10). Bis dahin Zahlen im JSON ändern und im Browser ansehen. |
 
 ## Einmal einrichten
@@ -45,7 +46,7 @@ IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `
 2. **Beschreibung:** In Prosa nach der [Vorlage](../architektur/autoren-workflow.md#vorlage-prosa-beschreibung) aufschreiben, was der Raum kann.
 3. **JSON schreiben lassen:** Claude Code im Repo starten und die Beschreibung mit „Raum anlegen“ geben. Der Skill `raum-anlegen` schreibt `room.json` und, falls nötig, `game.json`. Er fragt nach, statt zu raten.
 4. **Ansehen:** `npm run dev`. Fehler erscheinen unten in einer roten Liste mit Code und Datei, nach jedem Speichern ohne Neuladen.
-5. **Feinschliff:** Positionen (`walkTo`, Spawns, Fläche, Basislinien) im JSON anpassen, speichern, im Browser ansehen.
+5. **Feinschliff:** Positionen (`walkTo`, Spawns, Fläche, Basislinien) im JSON anpassen, speichern, im Browser ansehen. Die Figur bleibt dabei stehen, wo sie gerade ist.
 
 ## Figuren und Gegenstände
 
