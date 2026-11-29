@@ -1,0 +1,64 @@
+/* Raum-Overlay im Entwicklungs-Build (FA-DEV-10): liegt deckungsgleich über dem Raum-SVG (gleiche viewBox, gleiche
+   Größe, gleiche Letterbox). */
+.room-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  touch-action: none;
+}
+
+.room-overlay polygon {
+  fill: rgb(0 200 255 / 0.15);
+  stroke: #0cf;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.room-overlay .hole polygon {
+  fill: rgb(255 80 80 / 0.25);
+  stroke: #f66;
+}
+
+.room-overlay circle {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+.room-overlay circle:active {
+  cursor: grabbing;
+}
+
+.room-overlay-panel {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1001;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 28rem;
+  padding: 0.4rem 0.6rem;
+  background: rgb(0 0 0 / 0.75);
+  border: 1px solid #0cf;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.room-overlay-status {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.room-overlay-status.saved {
+  color: #8f8;
+}
+
+.room-overlay-status.error {
+  color: #f88;
+}

@@ -8,6 +8,7 @@ import { initialState } from "../core/state/conditions.ts";
 import { ErrorList } from "./ErrorList.tsx";
 import { RoomView } from "./RoomView.tsx";
 import { buildRoomSvg } from "./roomSvg.ts";
+import { DevRoomOverlay } from "./DevRoomOverlay.tsx";
 import "./game.css";
 
 const { content, errors: loadErrors } = validateContent(browserContentFiles());
@@ -23,6 +24,7 @@ export function Game() {
   }, [game, start]);
   return (
     <main className="game" data-testid="game">
+      {start && <DevRoomOverlay room={start} />}
       {scene ? <RoomView room={scene.room} /> : <p className="no-room">Kein Startraum. Details in der Fehlerliste.</p>}
       <ErrorList errors={[...loadErrors, ...(scene?.errors ?? [])]} />
     </main>
