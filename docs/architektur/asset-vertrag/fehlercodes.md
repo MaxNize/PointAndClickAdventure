@@ -64,4 +64,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `state.player-outside-walkable` | Spielfigur außerhalb der Fläche |
 | `state.unknown` | Zustands-ID unbekannt (FA-DEV-04) |
 | `save.busy` | Speichern außerhalb des Ruhezustands |
+| `scaffold.kind-unknown` | Gerüst: Typ unbekannt, erlaubt sind `room` und `character` (FA-DEV-09) |
+| `scaffold.id-invalid` | Gerüst: ID verletzt das ID-Format (FA-DEV-09) |
+| `scaffold.exists` | Gerüst: Ordner mit dieser ID gibt es schon, es wird nichts überschrieben (FA-DEV-09) |
+| `scaffold.usage` | Gerüst: Aufruf ohne Typ und ID (FA-DEV-09) |
 

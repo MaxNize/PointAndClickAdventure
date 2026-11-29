@@ -1,0 +1,17 @@
+{
+  "idle": {
+    "loop": true,
+    "duration": 2,
+    "views": { "side": { "tracks": [] }, "front": { "tracks": [] }, "back": { "tracks": [] } }
+  },
+  "walk": {
+    "loop": true,
+    "duration": 1,
+    "views": { "side": { "tracks": [] }, "front": { "tracks": [] }, "back": { "tracks": [] } }
+  },
+  "talk": {
+    "loop": true,
+    "duration": 0.4,
+    "views": { "side": { "tracks": [] }, "front": { "tracks": [] } }
+  }
+}
