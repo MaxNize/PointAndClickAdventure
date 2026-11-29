@@ -1,0 +1,33 @@
+# Gate-Dateien (EP-11): Änderungen gibt ein Architekt frei (PR-03: Lars, Benedict).
+# Das Ruleset main verlangt dafür ein Code-Owner-Review (require_code_owner_review).
+# Bei mehreren passenden Zeilen gilt die letzte. Neue Gate-Dateien hier eintragen,
+# sonst wird tools/repo/codeowners.test.mjs rot. Liste und Begründung: docs/architektur/gates.md
+
+# Gate-Lauf und Pipeline
+/.github/workflows/      @lbolender @BenedictGlatz
+/Makefile                @lbolender @BenedictGlatz
+/tools/ci/               @lbolender @BenedictGlatz
+
+# Git-Hooks, auch neue Hooks im Verzeichnis
+/.githooks/              @lbolender @BenedictGlatz
+
+# Lint- und Test-Konfiguration
+/eslint.config.*         @lbolender @BenedictGlatz
+/tools/lint/             @lbolender @BenedictGlatz
+/playwright.config.*     @lbolender @BenedictGlatz
+/vitest.config.*         @lbolender @BenedictGlatz
+/commitlint.config.*     @lbolender @BenedictGlatz
+/knip.json               @lbolender @BenedictGlatz
+/.jscpd.json             @lbolender @BenedictGlatz
+/.gitleaks.toml          @lbolender @BenedictGlatz
+/.prettierrc*            @lbolender @BenedictGlatz
+
+# Doku-Gates mit Schwellenwerten (limits.json, counts.config.json, ids.baseline.json, root-allowlist.json)
+/tools/check/            @lbolender @BenedictGlatz
+
+# Ruleset, Schutz der Gates und Agentenregeln
+/.github/rulesets/       @lbolender @BenedictGlatz
+/tools/repo/             @lbolender @BenedictGlatz
+/.github/CODEOWNERS      @lbolender @BenedictGlatz
+/AGENTS.md               @lbolender @BenedictGlatz
+/CLAUDE.md               @lbolender @BenedictGlatz

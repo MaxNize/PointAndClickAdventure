@@ -75,13 +75,14 @@ Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 
 ## GitHub-Ruleset
 
-Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Änderungen geben nur Architekten frei (EP-11). EP-11 ergänzt später dasselbe Ruleset.
+Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Änderungen geben nur Architekten frei (EP-11).
 
 | ID | Regel im Ruleset | Wirkung |
 |---|---|---|
 | EP-02 | `required_status_checks` | Merge nur bei grünem Check `ci-status` (Job in [`ci.yml`](../../.github/workflows/ci.yml)) aus GitHub Actions (`integration_id` 15368). Der Branch muss nicht auf dem neuesten Stand von `main` sein (`strict_required_status_checks_policy: false`). |
 | EP-03 | `pull_request` | Merge nur per PR mit 1 Freigabe einer anderen Person. Neue Commits machen die Freigabe ungültig, den letzten Push gibt jemand anderes frei. |
 | EP-04 | `non_fast_forward` | Force-Push auf `main` wird abgewiesen. |
+| EP-11 | `pull_request` mit `require_code_owner_review` | Ändert ein PR eine Datei aus [`.github/CODEOWNERS`](../../.github/CODEOWNERS), muss die Freigabe von einem Architekten kommen ([Gate-Dateien](#gate-dateien-und-codeowners)). |
 
 Den Job `ci-status` nicht umbenennen und ihm keinen Pfadfilter geben: Sonst wartet jeder PR auf einen Check, der nie kommt. `tools/repo/ruleset.test.mjs` prüft das.
 
@@ -101,5 +102,24 @@ gh api repos/MaxNize/PointAndClickAdventure/rules/branches/main                 
 Wegwerf-PRs, die nie gemergt werden. Danach PR schließen und Branch löschen.
 
 - **EP-02:** Branch von `main`, eine Datei `tools/repo/rot.test.mjs` mit einem fehlschlagenden Test, PR auf `main`. Ist `ci-status` rot, gibt eine andere Person den PR frei, damit nur noch der Check fehlt. `gh pr view <nr> --json mergeStateStatus` zeigt `BLOCKED`, `gh pr merge <nr> --merge` wird abgewiesen, auch für Admins.
+- **EP-11:** Erst nach dem Merge wirksam, weil GitHub `CODEOWNERS` aus `main` liest. Ein Nicht-Architekt öffnet einen PR, der eine Zeile in `tools/check/docs/limits.json` ändert (z. B. `_comment`). GitHub fordert die Architekten als Reviewer an. Gibt eine andere Person frei, die kein Architekt ist, bleibt der PR `BLOCKED` („Code owner review required“). Erst die Freigabe eines Architekten hebt das auf. Vorher `gh api repos/MaxNize/PointAndClickAdventure/codeowners/errors` prüfen, Erwartung `{"errors":[]}`.
 
 Notfall: Ein Admin setzt `enforcement` vorübergehend auf `disabled` und danach wieder auf `active`. `node --test tools/repo/ruleset.test.mjs` prüft nur die Datei.
+
+## Gate-Dateien und CODEOWNERS
+
+[`.github/CODEOWNERS`](../../.github/CODEOWNERS) ordnet jede Gate-Datei den Architekten zu (PR-03: Lars `@lbolender`, Benedict `@BenedictGlatz`). Eine Freigabe von einem der beiden reicht. Verzeichnis-Muster erfassen auch neue Dateien, z. B. neue Hooks.
+
+| Bereich | Muster |
+|---|---|
+| Gate-Lauf, Pipeline | `/.github/workflows/`, `/Makefile`, `/tools/ci/` |
+| Git-Hooks | `/.githooks/` |
+| Lint- und Test-Konfiguration | `/eslint.config.*`, `/tools/lint/`, `/playwright.config.*`, dazu vorab die Konfigurationen aus `root-allowlist.json` (`vitest`, `commitlint`, `knip`, `jscpd`, `gitleaks`, `prettier`) |
+| Doku-Gates und Schwellenwerte | `/tools/check/` |
+| Ruleset, Schutz der Gates, Agentenregeln | `/.github/rulesets/`, `/tools/repo/`, `/.github/CODEOWNERS`, `/AGENTS.md`, `/CLAUDE.md` |
+
+Bewusst keine Gates: `package.json`, `package-lock.json`, `tsconfig*.json`, `vite.config.*` (Build, kein Schritt von `make ci`), Vorlagen in `.github/ISSUE_TEMPLATE/` und `pull_request_template.md` (Prozess, Freigabe durch den PO), `tools/content/`, `tools/project/`, `tools/scaffold/` (Werkzeuge, keine Prüfung).
+
+`tools/repo/codeowners.test.mjs` prüft offline: Jede versionierte Datei im Root, in `.github/`, `.githooks/` und `tools/` ist entweder in `CODEOWNERS` erfasst oder in der Liste `NOT_GATES` des Tests. Kommt dort eine neue Datei ohne Entscheidung dazu, wird der Test rot. Beide Dateien gehören selbst den Architekten.
+
+**Folge:** Ein Architekt kann eigene Änderungen an Gate-Dateien nicht allein mergen. Er braucht die Freigabe des anderen Architekten (offene Frage, [Offene Fragen](../offene-fragen.md)).

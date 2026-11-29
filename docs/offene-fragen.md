@@ -40,7 +40,8 @@ Beantwortet 2026-11-19 (siehe [Entscheidungen](entscheidungen.md)):
 - [ ] **Flags:** In v1 nur boolesch. Reicht das für die Rätsel aus dem Spielkonzept, oder braucht es Zähler?
 
 ## Technik
-- [ ] Rulesets auf GitHub einrichten: EP-02, EP-03 und EP-04 stehen im Ruleset `main` ([Ruleset](architektur/gates.md#github-ruleset)), offen ist EP-11. Ein Admin muss die Datei noch einspielen und mit Test-PRs nachweisen (Stand 2026-11-29: nicht eingespielt)
+- [ ] Rulesets auf GitHub einrichten: EP-02, EP-03, EP-04 und EP-11 stehen im Ruleset `main` ([Ruleset](architektur/gates.md#github-ruleset)). Ein Admin muss die Datei noch einspielen und mit Test-PRs nachweisen (Stand 2026-11-29: nicht eingespielt)
+- [ ] Vier-Augen bei Gate-Dateien (Architektur und PO): Mit Ruleset und `CODEOWNERS` braucht jede Änderung an Gate-Dateien die Freigabe eines Architekten, der nicht Autor ist. Mit zwei Architekten muss also Lars Benedicts PRs freigeben und umgekehrt. Fällt einer aus, staut sich alles an Gates. Bisher wird teils ohne Freigabe gemergt ([Gate-Dateien](architektur/gates.md#gate-dateien-und-codeowners))
 - [ ] Agenten-Werkzeug: bestimmt die Umsetzung von EP-12 und EP-15
 - [ ] Speicherort der Spielstände: Browser oder Server (NF-V-03). Ein Server würde die nicht übernommenen Gates wieder relevant machen.
 - [ ] Claim gegen Doppelarbeit: bei 7 Personen plus Agenten wahrscheinlich nötig
