@@ -1,0 +1,264 @@
+{
+  "idle": {
+    "loop": true,
+    "duration": 2,
+    "views": {
+      "side": {
+        "tracks": [
+          {
+            "part": "kopf",
+            "keyframes": [
+              {
+                "t": 0,
+                "rotate": 0
+              },
+              {
+                "t": 1,
+                "rotate": 3,
+                "ease": "inOut"
+              },
+              {
+                "t": 2,
+                "rotate": 0,
+                "ease": "inOut"
+              }
+            ]
+          }
+        ]
+      },
+      "front": {
+        "tracks": [
+          {
+            "part": "kopf",
+            "keyframes": [
+              {
+                "t": 0,
+                "rotate": 0
+              },
+              {
+                "t": 1,
+                "rotate": -2,
+                "ease": "inOut"
+              },
+              {
+                "t": 2,
+                "rotate": 0,
+                "ease": "inOut"
+              }
+            ]
+          }
+        ]
+      },
+      "back": {
+        "tracks": [
+          {
+            "part": "kopf",
+            "keyframes": [
+              {
+                "t": 0,
+                "rotate": 0
+              },
+              {
+                "t": 1,
+                "rotate": 2,
+                "ease": "inOut"
+              },
+              {
+                "t": 2,
+                "rotate": 0,
+                "ease": "inOut"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "walk": {
+    "loop": true,
+    "duration": 0.8,
+    "views": {
+      "side": {
+        "tracks": [
+          {
+            "part": "bein-links",
+            "keyframes": [
+              {
+                "t": 0,
+                "y": 0
+              },
+              {
+                "t": 0.2,
+                "y": -8,
+                "ease": "out"
+              },
+              {
+                "t": 0.4,
+                "y": 0,
+                "ease": "in"
+              }
+            ]
+          },
+          {
+            "part": "bein-rechts",
+            "keyframes": [
+              {
+                "t": 0.4,
+                "y": 0
+              },
+              {
+                "t": 0.6000000000000001,
+                "y": -8,
+                "ease": "out"
+              },
+              {
+                "t": 0.8,
+                "y": 0,
+                "ease": "in"
+              }
+            ]
+          }
+        ]
+      },
+      "front": {
+        "tracks": [
+          {
+            "part": "bein-links",
+            "keyframes": [
+              {
+                "t": 0,
+                "y": 0
+              },
+              {
+                "t": 0.2,
+                "y": -8,
+                "ease": "out"
+              },
+              {
+                "t": 0.4,
+                "y": 0,
+                "ease": "in"
+              }
+            ]
+          },
+          {
+            "part": "bein-rechts",
+            "keyframes": [
+              {
+                "t": 0.4,
+                "y": 0
+              },
+              {
+                "t": 0.6000000000000001,
+                "y": -8,
+                "ease": "out"
+              },
+              {
+                "t": 0.8,
+                "y": 0,
+                "ease": "in"
+              }
+            ]
+          }
+        ]
+      },
+      "back": {
+        "tracks": [
+          {
+            "part": "bein-links",
+            "keyframes": [
+              {
+                "t": 0,
+                "y": 0
+              },
+              {
+                "t": 0.2,
+                "y": -8,
+                "ease": "out"
+              },
+              {
+                "t": 0.4,
+                "y": 0,
+                "ease": "in"
+              }
+            ]
+          },
+          {
+            "part": "bein-rechts",
+            "keyframes": [
+              {
+                "t": 0.4,
+                "y": 0
+              },
+              {
+                "t": 0.6000000000000001,
+                "y": -8,
+                "ease": "out"
+              },
+              {
+                "t": 0.8,
+                "y": 0,
+                "ease": "in"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "talk": {
+    "loop": true,
+    "duration": 0.4,
+    "views": {
+      "side": {
+        "tracks": [
+          {
+            "part": "kopf",
+            "keyframes": [
+              {
+                "t": 0,
+                "rotate": 0
+              },
+              {
+                "t": 0.2,
+                "rotate": -4,
+                "ease": "inOut"
+              },
+              {
+                "t": 0.4,
+                "rotate": 0,
+                "ease": "inOut"
+              }
+            ]
+          }
+        ]
+      },
+      "front": {
+        "tracks": [
+          {
+            "part": "kopf",
+            "keyframes": [
+              {
+                "t": 0,
+                "rotate": 0
+              },
+              {
+                "t": 0.2,
+                "rotate": 3,
+                "ease": "inOut"
+              },
+              {
+                "t": 0.4,
+                "rotate": 0,
+                "ease": "inOut"
+              }
+            ]
+          }
+        ]
+      },
+      "back": {
+        "tracks": []
+      }
+    }
+  }
+}
