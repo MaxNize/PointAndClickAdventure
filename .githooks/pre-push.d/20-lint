@@ -1,0 +1,11 @@
+#!/bin/sh
+# EP-05: bricht den Push ab, wenn der Lint (NF-W-02/04/05, tools/lint/lint.mjs) Befunde hat.
+# Läuft nach 10-sprint-zuordnung, damit EP-24 auch bei Lint-Fehlern startet. Geprüft wird das Repo, das gepusht wird.
+root="$(git rev-parse --show-toplevel)" || exit 1
+if ! command -v node >/dev/null 2>&1; then
+  echo "hook.node_missing .githooks/pre-push.d/20-lint Node fehlt im PATH, Push abgebrochen (EP-05)." >&2
+  exit 1
+fi
+node "$root/tools/lint/lint.mjs" && exit 0
+echo "hook.lint_failed tools/lint/lint.mjs Lint-Befunde oben beheben, dann erneut pushen (EP-05)." >&2
+exit 1
