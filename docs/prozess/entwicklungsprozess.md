@@ -70,7 +70,7 @@ Doku- und Prozessaufgaben laufen über Issues mit dem Label `prozess` und der Vo
 
 ## Branches und Worktrees
 
-Bis `make worktree` existiert (EP-14): Worktree unter `../worktrees/<kurzname>`, Branch `<typ>/<kurzname>` mit dem Typ des Conventional Commit (`docs`, `feat`, `fix`). Keine Arbeit im Hauptverzeichnis.
+Bis `make worktree` existiert (EP-14): Worktree unter `../worktrees/<kurzname>`, Branch `<typ>/<kurzname>` mit dem Typ des Conventional Commit (`docs`, `feat`, `fix`). Keine Arbeit im Hauptverzeichnis. Commit-Nachrichten folgen Conventional Commits, der `commit-msg`-Hook lehnt andere ab (EP-06, [Commit-Format](../architektur/gates.md#commit-format-ep-06)).
 
 ## Rhythmus im Sprint
 

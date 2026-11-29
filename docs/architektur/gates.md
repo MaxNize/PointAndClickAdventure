@@ -73,6 +73,27 @@ Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 - markdownlint kommt, sobald das Projektgerüst (npm) steht.
 - Ein Skript, das die Zusage-Zahlen automatisch schreibt, ist nicht zugesagt.
 
+## Commit-Format (EP-06)
+
+Der Hook [`.githooks/commit-msg`](../../.githooks/commit-msg) lehnt jede Commit-Nachricht ab, die nicht [Conventional Commits 1.0.0](https://www.conventionalcommits.org/de/v1.0.0/) folgt. Die Logik steht in [`tools/hooks/commit-msg.mjs`](../../tools/hooks/commit-msg.mjs), der Hook ruft nur Node auf. Aktiv nach `make setup`.
+
+Form der Kopfzeile: `<typ>(<bereich>)!: <beschreibung>`, Bereich und `!` optional, z. B. `feat(engine): Raum aus room.json laden (FA-E-01)`. Die Story-ID am Ende ist üblich, aber kein Muss.
+
+| Regel bei Fehler | Prüfung |
+|---|---|
+| `commit.header_invalid` | Kopfzeile hat die Form oben, nach dem Doppelpunkt genau ein Leerzeichen |
+| `commit.type_unknown` | Typ ist einer von `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`, `wip` (Groß- und Kleinschreibung egal) |
+| `commit.scope_invalid` | Bereich in Klammern ist nicht leer und ohne Leerzeichen |
+| `commit.subject_empty` | Beschreibung nach `<typ>: ` fehlt |
+| `commit.body_separator` | Zwischen Kopfzeile und Text steht eine Leerzeile |
+| `hook.node_missing` | Node fehlt im `PATH` |
+
+Der Fehler steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, darunter Form, erlaubte Typen und ein Beispiel. Git behält die abgelehnte Nachricht, `git commit -e -F <datei>` holt sie zurück.
+
+**Was durchgeht:** Nachrichten, die Git selbst schreibt: `Merge …` (auch `git merge origin/main` mit Konflikten), `Revert "…"`, `Reapply "…"`, `fixup!`, `squash!`, `amend!`. Kommentarzeilen (`#`) und alles ab der Schere von `git commit -v` zählen nicht. Eine leere Nachricht bricht Git selbst ab.
+
+**Offen:** Die CI prüft die Commit-Nachrichten noch nicht nach. Das verlangt erst EP-12.
+
 ## GitHub-Ruleset
 
 Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Änderungen geben nur Architekten frei (EP-11). EP-02 und EP-11 ergänzen später dasselbe Ruleset.
