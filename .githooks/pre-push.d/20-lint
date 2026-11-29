@@ -7,5 +7,5 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 node "$root/tools/lint/lint.mjs" && exit 0
-echo "hook.lint_failed tools/lint/lint.mjs Lint-Befunde oben beheben, dann erneut pushen (EP-05)." >&2
+echo "hook.lint_failed tools/lint/lint.mjs Lint-Befunde oben beheben, dann erneut pushen (EP-05). Fehlt node_modules: make setup" >&2
 exit 1

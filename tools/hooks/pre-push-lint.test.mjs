@@ -13,14 +13,17 @@ const HOOKS = path.join(ROOT, ".githooks");
 const LINT_FILES = [".gitignore", "eslint.config.mjs", "tools/lint/lint.mjs", "tools/check/docs/lib.mjs"];
 
 // Repo mit Lint und einem leeren Bare-Repo als Ziel des Pushs. `git` nutzt die Hooks dieses Repos.
-function tempRepo() {
+// node_modules ist eine Verknüpfung auf die dieses Repos und wird nach dem Test entfernt.
+function tempRepo(t) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), "pre-push-lint-"));
   const dir = path.join(base, "repo");
   for (const f of LINT_FILES) {
     fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
     fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
   }
-  fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(dir, "node_modules"), "junction");
+  const link = path.join(dir, "node_modules");
+  fs.symlinkSync(path.join(ROOT, "node_modules"), link, "junction");
+  t.after(() => fs.unlinkSync(link)); // nur die Verknüpfung, nie das Ziel
   const git = (...args) => spawnSync("git", [
     "-c", `core.hooksPath=${HOOKS}`, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
     "-c", "commit.gpgsign=false", ...args,
@@ -37,8 +40,8 @@ function tempRepo() {
   return git;
 }
 
-test("EP-05: pre-push-Hook bricht bei Lint-Fehler ab, der Push kommt nicht an", () => {
-  const git = tempRepo();
+test("EP-05: pre-push-Hook bricht bei Lint-Fehler ab, der Push kommt nicht an", (t) => {
+  const git = tempRepo(t);
   git.write("src/engine/core/kaputt.ts", `import React from "react";\nexport const x = React;\n`);
   assert.equal(git.commitAll(), 0);
   const r = git("push", "-q", "origin", "main");
@@ -48,8 +51,8 @@ test("EP-05: pre-push-Hook bricht bei Lint-Fehler ab, der Push kommt nicht an", 
   assert.equal(git.remoteHas("refs/heads/main"), false, "Ziel darf den Stand nicht haben");
 });
 
-test("EP-05: pre-push-Hook lässt den Push ohne Lint-Befund durch", () => {
-  const git = tempRepo();
+test("EP-05: pre-push-Hook lässt den Push ohne Lint-Befund durch", (t) => {
+  const git = tempRepo(t);
   git.write("src/engine/core/sauber.ts", "export const x = 1;\n");
   assert.equal(git.commitAll(), 0);
   const r = git("push", "-q", "origin", "main");
