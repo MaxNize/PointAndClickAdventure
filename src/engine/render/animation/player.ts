@@ -5,7 +5,7 @@
 import gsap from "gsap";
 import type { Animation, Character, Keyframe, Point, RoomAnimation } from "../../core/schema/index.ts";
 import type { View } from "../../core/scene/view.ts";
-import { composeOpacity, composeTransform, trackTimeline, type Pose } from "./timeline.ts";
+import { composeOpacity, composeTransform, trackTimeline, type Pose, type TrackTimeline } from "./timeline.ts";
 
 /** Spur für ein Teil. `pivot`: Drehpunkt für rotate und scale im Koordinatensystem des Elternelements des Teils. */
 export type PartTrack = { part: string; keyframes: readonly Keyframe[]; pivot?: Point };
@@ -14,7 +14,7 @@ export type PlayOptions = { duration: number; loop: boolean; delay?: number };
 /** `missingParts`: Teile aus den Spuren, die es unter `root` nicht gibt. `stop()` stellt die Ruhepose wieder her. */
 export type AnimationHandle = { readonly missingParts: readonly string[]; stop(): void };
 
-type Target = { el: Element; pose: Pose; pivot?: Point; rest: { transform: string | null; opacity: string | null } };
+type Target = { el: Element; pose: Pose; timeline: TrackTimeline; pivot?: Point; rest: { transform: string | null; opacity: string | null } };
 
 const actorOf = (el: Element) => el.closest("[data-actor]");
 
@@ -39,14 +39,25 @@ function restore(t: Target) {
   setOrRemove(t.el, "opacity", t.rest.opacity);
 }
 
-function addTrack(tl: gsap.core.Timeline, el: Element, track: PartTrack): Target {
-  const { start, segments } = trackTimeline(track.keyframes);
+function targetOf(el: Element, track: PartTrack): Target {
+  const timeline = trackTimeline(track.keyframes);
   const rest = { transform: el.getAttribute("transform"), opacity: el.getAttribute("opacity") };
-  const target: Target = { el, pose: { ...start }, pivot: track.pivot, rest };
-  tl.set(target.pose, { ...start }, 0);
-  for (const s of segments)
-    tl.fromTo(target.pose, { [s.prop]: s.from }, { [s.prop]: s.to, duration: s.duration, ease: s.ease, immediateRender: false }, s.at);
-  return target;
+  return { el, pose: { ...timeline.start }, timeline, pivot: track.pivot, rest };
+}
+
+/**
+ * Pausierte GSAP-Zeitleiste, die die Pose-Objekte tweent. Ein Durchlauf dauert genau `duration`. Ohne DOM, deshalb
+ * in Node testbar (timeline.test.mjs).
+ */
+export function buildTimeline(tracks: readonly { pose: Pose; timeline: TrackTimeline }[], options: PlayOptions): gsap.core.Timeline {
+  const tl = gsap.timeline({ paused: true, repeat: options.loop ? -1 : 0, delay: options.delay ?? 0 });
+  for (const { pose, timeline } of tracks) {
+    tl.set(pose, { ...timeline.start }, 0);
+    for (const s of timeline.segments)
+      tl.fromTo(pose, { [s.prop]: s.from }, { [s.prop]: s.to, duration: s.duration, ease: s.ease, immediateRender: false }, s.at);
+  }
+  tl.set({}, {}, options.duration);
+  return tl;
 }
 
 /**
@@ -54,15 +65,14 @@ function addTrack(tl: gsap.core.Timeline, el: Element, track: PartTrack): Target
  * liegt. Je Teil darf nur eine Animation gleichzeitig laufen: vor dem Wechsel `stop()` der alten aufrufen.
  */
 export function playTracks(root: Element, tracks: readonly PartTrack[], options: PlayOptions): AnimationHandle {
-  const tl = gsap.timeline({ paused: true, repeat: options.loop ? -1 : 0, delay: options.delay ?? 0 });
   const targets: Target[] = [];
   const missingParts: string[] = [];
   for (const track of tracks) {
     const el = findPart(root, track.part);
-    if (el) targets.push(addTrack(tl, el, track));
+    if (el) targets.push(targetOf(el, track));
     else missingParts.push(track.part);
   }
-  tl.set({}, {}, options.duration);
+  const tl = buildTimeline(targets, options);
   tl.eventCallback("onUpdate", () => targets.forEach(apply));
   tl.play(0);
   return {
