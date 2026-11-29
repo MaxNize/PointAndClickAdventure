@@ -1,14 +1,13 @@
 // SVG-Dateien lesen und in den gemeinsamen DOM einbetten (Engine-Konzept: SVG einbetten und ID-Namensraum).
-import type { ContentError } from "../core/schema/index.ts";
 
 export const SVG_NS = "http://www.w3.org/2000/svg";
 
-export function parseSvg(text: string, file: string): { root?: SVGSVGElement; error?: ContentError } {
+/** Wurzel der Datei oder `undefined`, wenn sie kein gültiges SVG ist. Den Fehler `svg.parse` meldet der Validator. */
+export function parseSvg(text: string): SVGSVGElement | undefined {
   const doc = new DOMParser().parseFromString(text, "image/svg+xml");
   const root = doc.documentElement;
-  if (doc.querySelector("parsererror") || root.localName !== "svg")
-    return { error: { code: "svg.parse", file, message: "Datei ist kein gültiges SVG" } };
-  return { root: root as unknown as SVGSVGElement };
+  if (doc.querySelector("parsererror") || root.localName !== "svg") return undefined;
+  return root as unknown as SVGSVGElement;
 }
 
 /** viewBox als Zahlen, `undefined` wenn sie fehlt oder kaputt ist. */
