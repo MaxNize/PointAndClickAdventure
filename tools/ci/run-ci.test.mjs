@@ -57,6 +57,14 @@ test("EP-01: nicht startbarer Schritt bricht mit Regel-ID und Datei ab", () => {
   assert.match(r.stderr, /^ci\.step_failed fehlt\.mjs X: nicht startbar/m);
 });
 
+test("NF-W-02/04/05: Schrittliste enthält den Lint-Schritt direkt nach der Hook-Prüfung", () => {
+  const list = steps(repoRoot());
+  const i = list.findIndex((s) => s.rule === "ci.lint_failed");
+  assert.ok(i >= 0, "Lint-Schritt fehlt");
+  assert.equal(list[i - 1]?.rule, "ci.hooks_missing");
+  assert.ok(list[i].cmd.includes("tools/lint/lint.mjs"));
+});
+
 test("EP-01: Schrittliste deckt Hooks, alle Testdateien und die Doku-Gates ab", () => {
   const root = repoRoot();
   const list = steps(root);
