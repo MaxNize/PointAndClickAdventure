@@ -68,11 +68,11 @@ Jedes Kapitel bekommt einen Abschnitt mit diesen Punkten:
   Hinweis (KI): „Ausschnitt“ kann länger sein als die ein bis vier Zeilen der Vorgabe (Regel 5). Länge bleibt offen, bis die ersten Entwürfe da sind.
   Spannung (KI): Die Vorgabe sagt, das Spiel erklärt die Zitate nie. Findet man das Werk in der Bibliothek, darf es Kontext geben, aber nicht die zweite Lesart ausschreiben (ME-03).
 
-- [ ] **ME-03 Wie viel vom Werk findet man in der Bibliothek?**
+- [x] **ME-03 Wie viel vom Werk findet man in der Bibliothek?**
   Warum wichtig: Die Bibliothek ist optional (kein Rätsel hängt daran, P-02). Sie darf die Zitate nicht erklären, sonst fällt der Reiz des zweiten Durchgangs weg.
   Optionen (KI): A) Nur Titel und Autor am Buchrücken, dazu dieselbe Passage wie im Zitat. B) Dieselbe Passage mit etwas Umgebung (davor und danach), ohne Deutung. C) Das Werk ist ein kurzer, lesbarer Text mit mehreren Passagen, die weitere Hinweise geben.
   Vorschlag: B. Kontext macht den Fund lohnend, ohne die zweite Lesart auszusprechen.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag B klingt gut. Die Bibliothek zeigt dieselbe Passage mit etwas Umgebung davor und danach, ohne Deutung.
 
 ## Kapitel
 

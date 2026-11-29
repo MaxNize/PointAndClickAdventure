@@ -50,7 +50,10 @@ Entwurf zum Ausfüllen. Jahre sind Platzhalter.
   Optionen: A) ein Tag, B) eine Prüfungswoche, ein Tag pro Akt, C) ein Semester mit Sprüngen.
   Vorschlag: B. Jede Nacht verschwindet jemand. Jeden Morgen sind alle wieder da, als wäre nichts. Das gibt einen klaren Takt und wenige Räume, die man mehrmals besucht.
   Hinweis: Die Dialoge erwähnen eine Prüfung und eine Klausur. Das passt dazu.
-  Stand (2026-11-28, Fabian): Die Box der Mutter darf nach einem bestimmten Schuljahr geöffnet werden (ST-05). Das Spiel umfasst also vermutlich mehrere Schuljahre. Der Vorschlag B (Prüfungswoche) passt dann nicht mehr. Entscheidend ist ST-07.
+  Stand (2026-11-28, Fabian): Die Box der Mutter darf nach einem bestimmten Schuljahr geöffnet werden (ST-05). Das Spiel umfasst also vermutlich mehrere Schuljahre. Der Vorschlag B (Prüfungswoche) passt dann nicht mehr.
+  Stand (2026-11-29, Fabian): ST-07 (Schuljahr der Box) bleibt offen, bis klar ist, wie viel Zeit im Spiel insgesamt vergeht. ZL-07 kommt also zuerst.
+  Neue Optionen (KI, 2026-11-29): D) Zwei Schuljahre, die Kapitel sind einzelne Wochen darin. E) Die ganze Schulzeit, etwa ein Kapitel pro Schuljahr, mit Zeitsprüngen dazwischen. F) Ein Schuljahr wird gespielt, danach springt das Spiel ans Ende der Schulzeit.
+  Vorschlag: E. Weitgehend unabhängige Kapitel (ZL-10) passen zu Sprüngen zwischen den Jahren, und die Box kann in der Mitte aufgehen.
   Antwort: offen
 
 - [ ] **ZL-08 Gibt es eine Frist, die der Spieler kennt?**

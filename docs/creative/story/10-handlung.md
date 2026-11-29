@@ -44,13 +44,14 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
   Warum wichtig: Damit die Box nach einem Schuljahr aufgeht, muss das Spiel mehrere Schuljahre umfassen. Das bestimmt, wie viel Zeit im Spiel vergeht (ZL-07).
   Optionen (KI): A) Nach dem ersten Schuljahr. B) Nach der Hälfte der Schulzeit. C) Nach dem vorletzten Schuljahr, kurz vor dem Ende.
   Vorschlag: B. Der Spieler trägt die Box lange mit sich, und es bleibt noch Spiel danach. Ein Satz der Mutter bleibt hängen und lässt sich beim zweiten Durchgang neu lesen (wie die Zitate, KA-05).
-  Antwort: offen
+  Stand (2026-11-29, Fabian): Noch unbeantwortet lassen, weil unklar ist, wie viel Zeit im Spiel insgesamt vergeht. Erst ZL-07 klären ([06-timeline.md](06-timeline.md)).
+  Antwort: offen, zurückgestellt
 
-- [ ] **ST-08 Wie verläuft die Übergabe an den Professor, und kennt die Mutter ihn?**
+- [x] **ST-08 Wie verläuft die Übergabe an den Professor, und kennt die Mutter ihn?**
   Warum wichtig: Die Mutter weiß vom Programm (ST-05). Kennt sie den Professor, zeigt schon die erste Szene, dass sie mehr weiß, als sie sagt.
   Optionen (KI): A) Mutter und Professor kennen sich aus dem Programm. Die Übergabe ist höflich, die Mutter wirkt angespannt. B) Die Mutter sieht ihn zum ersten Mal, er stellt sich vor. C) Die Mutter bleibt im Gefährt, der Professor nimmt Vita am Tor in Empfang.
   Vorschlag: A. Der Spieler merkt nur, dass etwas nicht stimmt, ohne zu wissen, was.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Die Mutter weiß nur, dass es an der Schule eine Kontaktperson gibt, die Vita abholt. Sie sieht den Professor aber zum ersten Mal (B). Wie er sich vorstellt: ST-10.
 
 - [x] **ST-03 Wie lernt der Spieler die Gesichtsblindheit kennen?**
   Warum wichtig: Die Mutter ist die erste Figur. Woran erkennt die Protagonistin sie, wenn nicht am Gesicht?
@@ -62,8 +63,8 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 | # | Abschnitt | Stand |
 |---|---|---|
-| 1 | Abschied (ST-01) | Rahmen und Abschiedsgeschenk entschieden, offen: Schuljahr der Box (ST-07) |
-| 2 | Ankunft an der Akademie | Professor holt sie ab, offen: Übergabe (ST-08) |
+| 1 | Abschied (ST-01) | Rahmen und Abschiedsgeschenk entschieden, offen: Schuljahr der Box (ST-07, wartet auf ZL-07) |
+| 2 | Ankunft an der Akademie | Professor holt sie ab, Mutter sieht ihn zum ersten Mal. Offen: Vorstellung (ST-10), erste Szene danach (ST-09) |
 
 ### 1. Abschied
 
@@ -83,9 +84,24 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 **Entschieden (Fabian, 2026-11-28):** Der Professor holt Vita ab (ST-06). Er ist Ovatio Gutta, der Strippenzieher (FG-04, FG-16). Der Spieler weiß das nicht.
 
-**Offen:** Ablauf der Übergabe und ob die Mutter ihn kennt (ST-08).
+**Entschieden (Fabian, 2026-11-29):** Die Mutter weiß nur, dass es an der Schule eine Kontaktperson gibt, die Vita abholt. Sie sieht den Professor zum ersten Mal (ST-08).
+
+**Offen:** Wie der Professor sich vorstellt (ST-10) und was nach der Abholung als Erstes passiert (ST-09).
 
 **Vorschläge (KI):**
 
 - Für Vita ist er zunächst eine fremde Silhouette ohne Namen. Im Spiel heißt er nach seinem Material (NA-10, Initialen O. G.), bis er sich vorstellt. Danach ändert sich seine Silhouette (ST-03).
 - Der Professor ist der Strippenzieher. Schon sein erster Auftritt kann einen stillen Hinweis tragen (EN-01), den man erst beim zweiten Durchgang liest, z. B. eine Leuchtfarbe, die zu den Splittern passt.
+- Die Mutter kennt ihn nicht, wusste aber, dass jemand kommt. Beim zweiten Durchgang fällt auf: Sie fragt nicht nach, wer er ist.
+
+- [ ] **ST-09 Was passiert nach der Abholung als Erstes?**
+  Warum wichtig: Die erste Szene an der Akademie zeigt dem Spieler die Welt und die erste Aufgabe.
+  Optionen (KI): A) Der Professor führt Vita über das Gelände und zeigt ihr die wichtigsten Orte. B) Er bringt sie direkt zur Aufnahmeprüfung, wo sie besser transmutiert als alle anderen. C) Er bringt sie zu ihrem Zimmer, dort trifft sie die erste Mitschülerin.
+  Vorschlag: B. Der Spieler lernt die Alchemie gleich im Spiel kennen, und der Professor sieht, wie begabt sie ist (FG-13).
+  Antwort: offen
+
+- [ ] **ST-10 Wie stellt sich der Professor vor?**
+  Warum wichtig: Die Mutter kennt ihn nicht, also muss er sich vorstellen. Nach ST-03 ändert sich eine Silhouette, wenn sich jemand vorstellt und man mehr mit ihm zu tun hat. Hier lernt der Spieler diese Regel kennen.
+  Optionen (KI): A) Mit vollem Namen, Ovatio Gutta. Seine Silhouette bleibt zunächst die Einheitsform. B) Nur als Kontaktperson der Akademie, den Namen erfährt Vita erst später. C) Nur mit dem Nachnamen, den Vornamen behält er für sich.
+  Vorschlag: A. Der Spieler sieht sofort, dass ein Name allein die Silhouette nicht ändert.
+  Antwort: offen

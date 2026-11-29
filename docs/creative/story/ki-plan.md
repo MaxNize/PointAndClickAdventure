@@ -4,13 +4,13 @@
 
 ## Stand
 
-- Letzte Sitzung: 2026-11-29 (Sitzung 15)
-- HEAD zum Zeitpunkt der Sitzung: `f270421` (Branch `creative/temp`)
+- Letzte Sitzung: 2026-11-29 (Sitzung 16)
+- HEAD zum Zeitpunkt der Sitzung: `512ec76` (Branch `creative/temp`)
 - Neu 2026-11-28: Fabian hat `docs/creative/meta/kapitel-zitate.md` angelegt (außerhalb des Story-Ordners, nicht von mir, inzwischen in `f270421` committet, Inhalt unverändert). Konzept „Zitat pro Kapitel“ ist festgelegt, gilt auch für den Prolog, und es ist ein Ausschnitt aus einem Werk der Welt (Witcher-Bücher als Form-Inspiration). Die Datei führt ME-01 noch als offen. Der Skill ändert sie nicht (Fabian: Skill nur im Story-Ordner).
-- Offen zum Zitat-Konzept: ME-03 (wie viel vom Werk in der Bibliothek), Länge des Ausschnitts, Zahl der Kapitel (KA-01).
-- Folge aus ST-05: Die Box öffnet sich nach einem Schuljahr, das Spiel umfasst vermutlich mehrere Schuljahre. ZL-07 Vorschlag B (Prüfungswoche) passt dann wohl nicht mehr (im Dokument vermerkt). Nicht selbst auflösen, hängt an ST-07.
+- Offen zum Zitat-Konzept: Länge des Ausschnitts, Zahl der Kapitel (KA-01). ME-03 entschieden (Passage mit Umgebung, Fabian).
+- Folge aus ST-05: Die Box öffnet sich nach einem Schuljahr, das Spiel umfasst vermutlich mehrere Schuljahre. Fabian (2026-11-29): ST-07 erst, wenn die Gesamtzeit (ZL-07) klar ist. ZL-07 jetzt mit neuen Optionen D–F gestellt.
 - Phase: Der Rahmen steht. Benedict will die Story jetzt Stück für Stück aufbauen, statt Kapitelzahl und Kapitelarten vorab festzulegen. Welle 3 (Story aufbauen) beginnt: Spielfigur, Strippenzieher-Identität, Zeitrahmen, Anfang der Geschichte.
-- Wartet auf: ST-07, ST-08, ME-03 (in fragen.md). NA-16 laut Fabian vorerst offen gelassen, nicht erneut stellen. FG-17 laut Benedict später.
+- Wartet auf: ZL-07, ST-09, ST-10 (in fragen.md). ST-07 zurückgestellt bis ZL-07 (Fabian). NA-16 laut Fabian vorerst offen gelassen, nicht erneut stellen. FG-17 laut Benedict später.
 - Handlung: Abschnitt 1 (Abschied) in 10-handlung.md angelegt.
 - Deutung 2026-11-24: Benedicts „Zu 3: Das machen wir so“ als FG-15 (gefüllt statt geleert) gelesen, weil „Zu 3“ im Chat das Gefäß war. FG-16 (Name) bleibt offen. Im Chat offengelegt.
 - Zurückgestellt aus `fragen.md`: EN-14 (Benedict 2026-11-24: keine Fragen, die erst am Ende beantwortet werden müssen), KA-01, KA-02 (laut Benedict ergeben sie sich aus der Story), EN-23 (laut Benedict sehr viel später), EN-22 (später), EN-19 (geringe Priorität), KI-15, KI-16, AL-10, KA-03, KA-04.
@@ -138,7 +138,7 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 | ZL-04 | Aufstieg zur Attraktion                    | offen                  | –                                                                                             |
 | ZL-05 | Seit wann Splitter-Experimente? | offen | neu gefasst, alte Frage hinfällig (KI-17) |
 | ZL-06 | Opfer vor Spielbeginn?                     | offen                  | –                                                                                             |
-| ZL-07 | Zeit im Spiel                              | offen                  | hängt an ZL-10                                                                                |
+| ZL-07 | Zeit im Spiel                              | gestellt               | mehrere Schuljahre wahrscheinlich (ST-05). Neue Optionen D–F, Vorschlag E (ganze Schulzeit, Kapitel pro Jahr) |
 | ZL-08 | Frist                                      | offen                  | –                                                                                             |
 | ZL-09 | Welt nach dem Spiel                        | offen                  | –                                                                                             |
 | ZL-10 | Kapitelaufbau                              | teilweise              | jedes Kapitel mit eigenem Aufbau, siehe 09-kapitel.md                                          |
@@ -146,8 +146,10 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 | ST-02 | Abschiedsgeschenk der Mutter | entschieden 2026-11-28 | kleine Box, erst öffnen, wenn die Zeit gekommen ist (Fabian). Inhalt und Zeitpunkt: ST-05 |
 | ST-05 | Woran erkennt Vita, dass die Zeit für die Box gekommen ist? | entschieden 2026-11-28 | Mutter bleibt kryptisch, weil die Eltern vom Programm wissen. Box darf nach einem bestimmten Schuljahr geöffnet werden (Fabian). Welches: ST-07 |
 | ST-06 | Wer empfängt Vita an der Akademie? | entschieden 2026-11-28 | der Professor holt sie ab (Fabian) |
-| ST-07 | Nach welchem Schuljahr darf Vita die Box öffnen? | gestellt | neu. Vorschlag B (nach der Hälfte der Schulzeit) |
-| ST-08 | Übergabe an den Professor, kennt die Mutter ihn? | gestellt | neu. Vorschlag A (kennen sich aus dem Programm, Mutter angespannt) |
+| ST-07 | Nach welchem Schuljahr darf Vita die Box öffnen? | offen, zurückgestellt 2026-11-29 | Fabian: erst, wenn klar ist, wie viel Zeit insgesamt vergeht (ZL-07). Vorschlag B |
+| ST-08 | Übergabe an den Professor, kennt die Mutter ihn? | entschieden 2026-11-29 | Mutter weiß nur von einer Kontaktperson der Schule, sieht den Professor zum ersten Mal (Fabian) |
+| ST-09 | Was passiert nach der Abholung als Erstes? | gestellt | neu. Vorschlag B (Aufnahmeprüfung) |
+| ST-10 | Wie stellt sich der Professor vor? | gestellt | neu. Vorschlag A (voller Name, Silhouette bleibt erst gleich) |
 | ST-03 | Gesichtsblindheit einführen | entschieden 2026-11-24 | Mutter erkennt sie. Silhouette ändert sich mit Vorstellung, Beziehung, einprägsamem Ereignis (Benedict) |
 | ST-04 | Name der Protagonistin | entschieden 2026-11-24 | Vita, Wunsch der Mutter. Sich selbst erfüllende Prophezeiung (Benedict) |
 | FG-01 | Spielfigur                                 | entschieden 2026-11-24 | die Alchemistin (Benedict)                                                                    |
@@ -174,7 +176,7 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 | KA-05 | Zitat am Kapitelanfang | entschieden 2026-11-28 | jedes Kapitel und der Prolog beginnen mit einem Ausschnitt aus einem Werk der Welt, zwei Lesarten, nie erklärt, am Ende nicht wiederholt (Fabian, meta/kapitel-zitate.md) |
 | ME-01 | Zitate als zusammenhängendes Gedicht? | entschieden 2026-11-28 | nein. Stattdessen ein kleiner Ausschnitt aus einem Werk der Welt vor jedem Kapitel, wie bei den Witcher-Büchern (Fabian) |
 | ME-02 | Zitate aus einem Werk oder aus mehreren? | entschieden 2026-11-28 | aus mehreren Werken. Optional findet der Spieler sie in der Bibliothek der Akademie (Fabian) |
-| ME-03 | Wie viel vom Werk findet man in der Bibliothek? | gestellt | neu. Vorschlag B (Passage mit Umgebung, ohne Deutung) |
+| ME-03 | Wie viel vom Werk findet man in der Bibliothek? | entschieden 2026-11-29 | B: dieselbe Passage mit etwas Umgebung, ohne Deutung (Fabian) |
 | EN-01 | Hinweiskanäle                             | offen                  | –                                                                                             |
 | EN-02 | Grad der Subtilität                       | offen                  | –                                                                                             |
 | EN-03 | Lehrmoment                                 | offen                  | –                                                                                             |
@@ -202,6 +204,10 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 ## Entscheidungslog
 
 Neueste oben. Format: Datum, ID, Entscheidung, wer.
+
+- 2026-11-29, ME-03: In der Bibliothek steht dieselbe Passage mit etwas Umgebung davor und danach, ohne Deutung. (Fabian)
+- 2026-11-29, ST-08: Die Mutter weiß nur, dass es an der Schule eine Kontaktperson gibt, die Vita abholt. Sie sieht den Professor zum ersten Mal. (Fabian)
+- 2026-11-29, ST-07: zurückgestellt, bis klar ist, wie viel Zeit im Spiel insgesamt vergeht. (Fabian)
 
 - 2026-11-28, ME-02: Die Zitate stammen aus mehreren Werken. Optional kann der Spieler diese Werke in der Bibliothek der Akademie finden. (Fabian)
 - 2026-11-28, ST-06: Der Professor holt Vita ab. (Fabian)
@@ -312,7 +318,7 @@ Beobachtungen:
 | Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold                                                           | EN-16            | wartet            |
 | Textkarte vor dem ersten Raum eines Kapitels, auch vor dem Prolog (Zitat und Quelle aus dem Kapitel-JSON, ohne Zustand) | KA-05 | wartet, Story-Vorschlag, wenn es die Funktion nicht gibt |
 | Gegenstand, der sich erst nach einem bestimmten Schuljahr öffnen lässt (Box der Mutter). Braucht Zeitstand oder Kapitel-/Jahreszähler (EN-11). Spiel darf ohne Öffnen nie blockieren | ST-02, ST-05, ST-07 | wartet |
-| Lesbare Bücher in der Bibliothek (Titel, Autor, Passage als Text aus JSON), optional, an kein Rätsel gebunden | ME-02, ME-03 | wartet, vermutlich mit Hotspot-Text lösbar |
+| Lesbare Bücher in der Bibliothek (Titel, Autor, Passage mit Umgebung als längerer Text aus JSON), optional, an kein Rätsel gebunden | ME-02, ME-03 | Bedarf steht fest (ME-03). Prüfen, ob Hotspot-Text mehrere Absätze trägt |
 
 Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) und FA-G-07 (begrenzte Questgegenstände). Splitter als Questgegenstand mit Höchstmenge passt zu FA-G-07.
 
@@ -375,6 +381,9 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 - Der Professor nennt Vita einen falschen Vornamen (verfälschbar, NA-15). Sein Nachname verrät die Wahrheit, wenn man ihn versteht.
 
 ## Verworfen
+
+- 2026-11-29: ST-08 A (Mutter kennt den Professor aus dem Programm) und C (Mutter bleibt im Gefährt). Fabian: Sie kennt nur eine Kontaktperson, sieht ihn zum ersten Mal.
+- 2026-11-29: ME-03 A und C (nur Titel und Passage, längerer Text mit weiteren Hinweisen). Fabian wählt B.
 
 - 2026-11-28: ST-06 A, B, D (Pförtner, Erstjährige, niemand). Fabian wählt den Professor (C).
 - 2026-11-28: ST-05 B, C, D und der Satz „wenn du nicht mehr weiter weißt“ in A (Ereignis, Spüren, Kapitel). Fabian: kryptisch plus nach einem Schuljahr.
@@ -447,6 +456,7 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 - Fabian will, dass der Skill weiterhin nur den Story-Ordner ändert (2026-11-28). `meta/` wird gelesen und verlinkt, nie geschrieben und nie committet. Bei Änderungen dort im Bericht darauf hinweisen, dass `meta/` noch offene Stände führt.
 - Fabian verbindet Antworten mit eigenen Begründungen („weil die Eltern ja Bescheid wissen vom Programm“) und ergänzt Optionen („Option B: nach einem bestimmten Schuljahr“). Bei Mischantworten die Deutung im Dokument kennzeichnen (2026-11-28). Er denkt in Folgen für die Welt (Programm, Bibliothek als optionaler Ort).
 - Fabian beantwortet Fragen nummeriert und knapp im Chat, auch mit „erstmal offen“ (zurückstellen) und „nein, stattdessen …“ (eigene Alternative statt Optionen). Inspiration aus Büchern (Witcher) nur als Form, nicht als Inhalt.
+- Fabian stellt Fragen zurück, wenn eine Voraussetzung fehlt („noch unklar, wie viel Zeit insgesamt vergeht“). Dann die Voraussetzung als nächste Frage stellen (2026-11-29).
 - Herkunft immer mit Namen angeben, nie „Creative“ (Korrektur von Benedict, 2026-11-20: „Wieso Idee von Creative? Ich bin Benedict“). Der Nutzer im Chat ist bisher immer Benedict. Ideen aus dem Treffen als *Treffen* (Fabian und Benedict) kennzeichnen.
 
 ## Sitzungslog
@@ -484,3 +494,4 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 | 2026-11-28 | `485a57f` | Fabian: ST-05 kryptisch + nach einem Schuljahr, ST-06 Professor, ME-02 mehrere Werke (optional in der Bibliothek) | 06, 07, 09, 10, ki-plan, fragen |
 | 2026-11-28 | `771395e` | Fabian: Skill nur im Story-Ordner, Zitat auch im Prolog, ST-02 Box, NA-16 offen lassen, ME-01 nein (Ausschnitt aus Werk der Welt, Witcher-Form) | 05, 09, 10, ki-plan, fragen |
 | 2026-11-29 | `f270421` | kein neuer Input (fragen.md leer, Story-Ordner unverändert, meta/kapitel-zitate.md nur committet). Fragen ST-07, ST-08, ME-03 bleiben gestellt | ki-plan |
+| 2026-11-29 | `512ec76` | Fabian: ST-07 zurückgestellt (Gesamtzeit unklar), ST-08 Mutter kennt nur Kontaktperson, sieht Professor zum ersten Mal, ME-03 B. Neu: ST-09, ST-10, ZL-07 mit Optionen D–F | 06, 09, 10, ki-plan, fragen |
