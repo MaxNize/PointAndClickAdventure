@@ -16,7 +16,7 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-11-25. Das Zie
 
 ## Einmal einrichten
 
-1. [Node 22](https://nodejs.org/) und Git installieren. Unter Windows für `make` zusätzlich `scoop install make`.
+1. [Node 22](https://nodejs.org/) in Version 22.18 oder neuer und Git installieren. Unter Windows für `make` zusätzlich `scoop install make`.
 2. Das Repo klonen und im Ordner `make setup` ausführen. Ohne `make` geht auch `npm ci`.
 3. `npm run dev` starten und die angezeigte Adresse im Browser öffnen, meist `http://localhost:5173`.
 
