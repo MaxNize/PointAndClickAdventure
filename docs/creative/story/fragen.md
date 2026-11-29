@@ -1,58 +1,58 @@
 # Fragen an Benedict und Fabian
 
-Stand: Die Mutter sieht den Professor zum ersten Mal, und die Bibliothek zeigt die Passagen mit etwas Umgebung. Jetzt: wie viel Zeit im Spiel vergeht und wie die Ankunft an der Akademie weitergeht. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
+Stand: Das Spiel umfasst die ganze Schulzeit, etwa ein Kapitel pro Jahr. An der Akademie geht es vom Zimmer zur Aufnahmeprüfung. Jetzt: die Box, die Zimmerpartnerin und die Prüfung. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
 
-## 1. Wie viel Zeit vergeht im Spiel insgesamt?
+## 1. Nach welchem Schuljahr darf Vita die Box öffnen?
 
-Davon hängt ab, nach welchem Schuljahr Vita die Box öffnen darf, und wie die Kapitel zeitlich zusammenhängen.
+Jetzt ist klar, dass das Spiel die ganze Schulzeit umfasst. Wie viele Jahre das sind, ergibt sich aus der Zahl der Kapitel, deshalb ist die Frage relativ gestellt.
 
-- **A** Zwei Schuljahre, die Kapitel sind einzelne Wochen darin.
-- **B** Die ganze Schulzeit, etwa ein Kapitel pro Schuljahr, mit Zeitsprüngen dazwischen.
-- **C** Ein Schuljahr wird gespielt, danach springt das Spiel ans Ende der Schulzeit.
+- **A** Nach dem ersten Schuljahr.
+- **B** Nach der Hälfte der Schulzeit.
+- **C** Nach dem vorletzten Schuljahr, kurz vor dem Ende.
 
-Mein Vorschlag: B, weil weitgehend unabhängige Kapitel gut zu Sprüngen zwischen den Jahren passen und die Box in der Mitte aufgehen kann.
-
-**Deine Antwort:**
-
-<sub>Details: [ZL-07](06-timeline.md), [ST-07](10-handlung.md)</sub>
-
-## 2. Wie stellt sich der Professor vor?
-
-Die Mutter kennt ihn nicht, also muss er sich vorstellen. Hier lernt der Spieler, dass sich eine Silhouette erst mit Vorstellung und näherem Kontakt ändert.
-
-- **A** Mit vollem Namen, Ovatio Gutta. Seine Silhouette bleibt zunächst die Einheitsform.
-- **B** Nur als Kontaktperson der Akademie, den Namen erfährt Vita erst später.
-- **C** Nur mit dem Nachnamen, den Vornamen behält er für sich.
-
-Mein Vorschlag: A, weil der Spieler dann gleich sieht, dass ein Name allein die Silhouette nicht ändert.
+Mein Vorschlag: B, weil der Spieler die Box lange trägt und danach noch Spiel bleibt.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-10](10-handlung.md)</sub>
+<sub>Details: [ST-07](10-handlung.md)</sub>
 
-## 3. Was passiert nach der Abholung als Erstes?
+## 2. Wer ist die Zimmerpartnerin?
 
-Die erste Szene an der Akademie zeigt dem Spieler die Welt und seine erste Aufgabe.
+Sie ist Vitas erste Mitschülerin und teilt mit ihr jahrelang ein Zimmer. Ihre Rolle bestimmt, wie sehr der Spieler später um sie bangt.
 
-- **A** Der Professor führt Vita über das Gelände und zeigt ihr die wichtigsten Orte.
-- **B** Er bringt sie direkt zur Aufnahmeprüfung, wo sie besser transmutiert als alle anderen.
-- **C** Er bringt sie zu ihrem Zimmer, dort trifft sie die erste Mitschülerin.
+- **A** Sie wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr.
+- **B** Sie ist eine Rivalin, die Vita die Bestnoten neidet.
+- **C** Sie ist schon zu Spielbeginn ein Homunkulus, ohne dass jemand es weiß.
 
-Mein Vorschlag: B, weil der Spieler die Alchemie gleich im Spiel kennenlernt und der Professor ihre Begabung sieht.
+Mein Vorschlag: A, weil man eine Freundin aus dem eigenen Zimmer unbedingt retten will.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-09](10-handlung.md)</sub>
+<sub>Details: [ST-11](10-handlung.md)</sub>
+
+## 3. Wie läuft die Aufnahmeprüfung ab?
+
+Die Prüfung ist das erste Rätsel des Spiels. Hier lernt der Spieler Steuerung und Alchemie.
+
+- **A** Vita soll vor Prüfern einen Gegenstand transmutieren.
+- **B** Vita braut einen Trank nach Rezept, die Zutaten sucht sie im Raum zusammen.
+- **C** Vita und ihre Zimmerpartnerin legen die Prüfung gemeinsam ab.
+
+Mein Vorschlag: B, weil Brauen das ganze Spiel trägt und der Spieler es hier ohne Druck lernt.
+
+**Deine Antwort:**
+
+<sub>Details: [ST-12](10-handlung.md)</sub>
 
 ---
 
 ## Zuletzt entschieden
 
+- Das Spiel umfasst die ganze Schulzeit, etwa ein Kapitel pro Schuljahr, mit Zeitsprüngen (Fabian, ZL-07).
+- Der Professor stellt sich mit vollem Namen vor, seine Silhouette bleibt zunächst gleich (Fabian, ST-10).
+- Vita bringt ihre Sachen ins Zimmer und trifft ihre Zimmerpartnerin. Der Professor wartet draußen und begleitet sie zur Aufnahmeprüfung (Fabian, ST-09).
 - In der Bibliothek steht dieselbe Passage mit etwas Umgebung, ohne Deutung (Fabian, ME-03).
 - Die Mutter weiß nur von einer Kontaktperson an der Schule und sieht den Professor zum ersten Mal (Fabian, ST-08).
-- Das Schuljahr der Box bleibt offen, bis die Gesamtzeit im Spiel klar ist (Fabian, ST-07).
-- Die Zitate stammen aus mehreren Werken, optional in der Bibliothek zu finden (Fabian, ME-02).
-- Der Professor holt Vita ab (Fabian, ST-06).
 
 ## Sonstiger Input
 

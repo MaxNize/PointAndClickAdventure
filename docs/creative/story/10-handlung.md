@@ -45,7 +45,8 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
   Optionen (KI): A) Nach dem ersten Schuljahr. B) Nach der Hälfte der Schulzeit. C) Nach dem vorletzten Schuljahr, kurz vor dem Ende.
   Vorschlag: B. Der Spieler trägt die Box lange mit sich, und es bleibt noch Spiel danach. Ein Satz der Mutter bleibt hängen und lässt sich beim zweiten Durchgang neu lesen (wie die Zitate, KA-05).
   Stand (2026-11-29, Fabian): Noch unbeantwortet lassen, weil unklar ist, wie viel Zeit im Spiel insgesamt vergeht. Erst ZL-07 klären ([06-timeline.md](06-timeline.md)).
-  Antwort: offen, zurückgestellt
+  Stand (2026-11-29, Fabian, ZL-07): Das Spiel umfasst die ganze Schulzeit, etwa ein Kapitel pro Schuljahr. Die Frage ist damit wieder offen gestellt. Da die Kapitelzahl noch offen ist (KA-01), beziehen sich die Optionen auf die Stelle in der Schulzeit, nicht auf eine feste Jahreszahl.
+  Antwort: offen
 
 - [x] **ST-08 Wie verläuft die Übergabe an den Professor, und kennt die Mutter ihn?**
   Warum wichtig: Die Mutter weiß vom Programm (ST-05). Kennt sie den Professor, zeigt schon die erste Szene, dass sie mehr weiß, als sie sagt.
@@ -64,7 +65,7 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 | # | Abschnitt | Stand |
 |---|---|---|
 | 1 | Abschied (ST-01) | Rahmen und Abschiedsgeschenk entschieden, offen: Schuljahr der Box (ST-07, wartet auf ZL-07) |
-| 2 | Ankunft an der Akademie | Professor holt sie ab, Mutter sieht ihn zum ersten Mal. Offen: Vorstellung (ST-10), erste Szene danach (ST-09) |
+| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich mit vollem Namen vor. Zimmer, Zimmerpartnerin, dann Aufnahmeprüfung. Offen: Zimmerpartnerin (ST-11), Prüfung (ST-12) |
 
 ### 1. Abschied
 
@@ -86,22 +87,38 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 **Entschieden (Fabian, 2026-11-29):** Die Mutter weiß nur, dass es an der Schule eine Kontaktperson gibt, die Vita abholt. Sie sieht den Professor zum ersten Mal (ST-08).
 
-**Offen:** Wie der Professor sich vorstellt (ST-10) und was nach der Abholung als Erstes passiert (ST-09).
+**Entschieden (Fabian, 2026-11-29):** Der Professor stellt sich mit vollem Namen vor, Ovatio Gutta. Seine Silhouette bleibt zunächst die Einheitsform (ST-10). Er bringt Vita zu ihrem Zimmer. Dort trifft sie ihre erste Mitschülerin, ihre Zimmerpartnerin. Der Professor geht nicht weg, sondern wartet draußen. Nachdem Vita ihre Sachen weggebracht hat, begleitet er sie zur Aufnahmeprüfung (ST-09).
+
+**Offen:** Wer die Zimmerpartnerin ist (ST-11) und wie die Aufnahmeprüfung abläuft (ST-12).
 
 **Vorschläge (KI):**
 
-- Für Vita ist er zunächst eine fremde Silhouette ohne Namen. Im Spiel heißt er nach seinem Material (NA-10, Initialen O. G.), bis er sich vorstellt. Danach ändert sich seine Silhouette (ST-03).
+- Vor der Vorstellung heißt er im Spiel nach seinem Material (NA-10, Initialen O. G.). Mit der Vorstellung bekommt er seinen Namen, die Silhouette bleibt aber die Einheitsform, bis Vita mehr mit ihm zu tun hat (ST-03, ST-10).
+- Dass er draußen wartet, wirkt im ersten Durchgang fürsorglich. Beim zweiten Durchgang liest man es als Aufsicht: Er lässt sie nicht aus den Augen.
+- Die Zimmerpartnerin ist ein Gegenbild zum Professor: Mit ihr verbringt Vita viel Zeit, ihre Silhouette kann sich früh ändern. So sieht der Spieler die Regel aus ST-03 einmal in beide Richtungen.
 - Der Professor ist der Strippenzieher. Schon sein erster Auftritt kann einen stillen Hinweis tragen (EN-01), den man erst beim zweiten Durchgang liest, z. B. eine Leuchtfarbe, die zu den Splittern passt.
 - Die Mutter kennt ihn nicht, wusste aber, dass jemand kommt. Beim zweiten Durchgang fällt auf: Sie fragt nicht nach, wer er ist.
 
-- [ ] **ST-09 Was passiert nach der Abholung als Erstes?**
+- [x] **ST-09 Was passiert nach der Abholung als Erstes?**
   Warum wichtig: Die erste Szene an der Akademie zeigt dem Spieler die Welt und die erste Aufgabe.
   Optionen (KI): A) Der Professor führt Vita über das Gelände und zeigt ihr die wichtigsten Orte. B) Er bringt sie direkt zur Aufnahmeprüfung, wo sie besser transmutiert als alle anderen. C) Er bringt sie zu ihrem Zimmer, dort trifft sie die erste Mitschülerin.
   Vorschlag: B. Der Spieler lernt die Alchemie gleich im Spiel kennen, und der Professor sieht, wie begabt sie ist (FG-13).
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): C, aber der Professor geht nicht direkt weg. Vita trifft in ihrem Zimmer die erste Mitschülerin, ihre Zimmerpartnerin. Der Professor wartet draußen und begleitet sie, nachdem sie ihre Sachen weggebracht hat, zur Aufnahmeprüfung.
 
-- [ ] **ST-10 Wie stellt sich der Professor vor?**
+- [x] **ST-10 Wie stellt sich der Professor vor?**
   Warum wichtig: Die Mutter kennt ihn nicht, also muss er sich vorstellen. Nach ST-03 ändert sich eine Silhouette, wenn sich jemand vorstellt und man mehr mit ihm zu tun hat. Hier lernt der Spieler diese Regel kennen.
   Optionen (KI): A) Mit vollem Namen, Ovatio Gutta. Seine Silhouette bleibt zunächst die Einheitsform. B) Nur als Kontaktperson der Akademie, den Namen erfährt Vita erst später. C) Nur mit dem Nachnamen, den Vornamen behält er für sich.
   Vorschlag: A. Der Spieler sieht sofort, dass ein Name allein die Silhouette nicht ändert.
+  Antwort (2026-11-29, Fabian): Vorschlag A.
+
+- [ ] **ST-11 Wer ist die Zimmerpartnerin?**
+  Warum wichtig: Sie ist die erste Mitschülerin und lebt mit Vita zusammen. Ihre Rolle bestimmt, wie sehr der Spieler später um sie bangt.
+  Optionen (KI): A) Sie wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr. B) Sie ist eine Rivalin, die Vita die Bestnoten neidet. C) Sie ist schon zu Spielbeginn ein Homunkulus (ZL-06).
+  Vorschlag: A. Wer jahrelang mit ihr ein Zimmer teilt, will sie retten. Das gibt dem ersten Rettungskapitel Gewicht.
+  Antwort: offen
+
+- [ ] **ST-12 Wie läuft die Aufnahmeprüfung ab?**
+  Warum wichtig: Die Prüfung ist das erste Rätsel des Spiels und bringt dem Spieler die Steuerung und die Alchemie bei.
+  Optionen (KI): A) Vita soll vor Prüfern einen Gegenstand transmutieren. B) Vita braut einen Trank nach Rezept, die Zutaten sucht sie im Raum zusammen. C) Vita und ihre Zimmerpartnerin legen die Prüfung gemeinsam ab.
+  Vorschlag: B. Brauen ist eine Mechanik, die das ganze Spiel trägt, und der Spieler lernt sie ohne Druck kennen.
   Antwort: offen

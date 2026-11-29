@@ -20,7 +20,7 @@ Die Welt im Großen. Für das Spiel zählt vor allem, was man vom Fenster aus si
   Antwort: offen
 
 - [ ] **PL-04 Wie lang sind Tag, Jahr und Jahreszeiten?**
-  Warum wichtig: Nur relevant, wenn Zeit im Spiel vergeht (z. B. eine Prüfungswoche, siehe [06-timeline.md](06-timeline.md)).
+  Warum wichtig: Im Spiel vergeht die ganze Schulzeit, etwa ein Schuljahr pro Kapitel (ZL-07, Fabian, [06-timeline.md](06-timeline.md)). Jahreszeiten können zeigen, dass ein Jahr vergangen ist.
   Vorschlag: wie auf der Erde, damit niemand umdenken muss.
   Antwort: offen
 

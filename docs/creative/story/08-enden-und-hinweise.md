@@ -146,7 +146,7 @@ Diese Punkte gehen an die Architektur, sobald die Antworten oben stehen. Laut [A
 
 - [ ] **EN-09 Zähler statt boolescher Flags?** Die Zahl der Geretteten (EN-18) und die Zahl benutzter Splitter (EN-17) brauchen Zähler oder Bedingungen über mehrere Flags. Die Engine kennt in v1 nur boolesche Flags ([Offene Fragen](../../offene-fragen.md#asset-vertrag-und-werkzeuge)).
 - [ ] **EN-10 Figurvarianten nach Spielstand?** Dieselbe Figur muss je nach Flag ein anderes SVG, eine andere Leuchtfarbe, einen anderen Laufstil und andere Dialoge bekommen.
-- [ ] **EN-11 Zeitablauf?** Räume und Figuren müssen je Kapitel (ZL-10) anders belegt sein, ggf. auch je Tag (ZL-07).
+- [ ] **EN-11 Zeitablauf?** Räume und Figuren müssen je Kapitel (ZL-10) anders belegt sein. Zwischen den Kapiteln liegt etwa ein Schuljahr (ZL-07, Fabian). Die Engine braucht dafür einen Kapitel- oder Schuljahrstand.
 - [ ] **EN-12 Zwei Enden ohne Sackgasse?** Beide Enden müssen erreichbar sein, und der Spieler darf nicht steckenbleiben, wenn er Hinweise verpasst hat. Das muss der Lösbarkeitstest abdecken.
 - [ ] **EN-13 Spieltest:** Wie prüfen wir, ob die Hinweise zu subtil oder zu deutlich sind? Vorschlag: zwei Personen außerhalb von Creative spielen den ersten Prototyp und sagen danach, wer ihnen seltsam vorkam.
 

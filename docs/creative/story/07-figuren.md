@@ -160,6 +160,7 @@ Welche der vorhandenen Figuren welche Rolle in der Story bekommt. Grundlage: die
 
 - [ ] **FG-09 Gibt es ein Opfer, das der Spieler besonders mag?**
   Warum wichtig: Ein Verlust, der wehtut, macht den Twist stärker. Am besten eine Figur, mit der man im ersten Akt etwas zusammen erlebt.
+  Stand (2026-11-29, Fabian): Vita hat eine Zimmerpartnerin, ihre erste Mitschülerin (ST-09). Sie ist eine naheliegende Kandidatin (Vorschlag). Ihre Rolle: ST-11 ([10-handlung.md](10-handlung.md)).
   Antwort: offen
 
 ## Verbündete

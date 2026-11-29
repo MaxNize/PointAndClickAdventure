@@ -15,7 +15,8 @@ Entwurf zum Ausfüllen. Jahre sind Platzhalter.
 | Jahr ? | Streit der Nationen, Vertrag, Akademie gegründet | NA-03, NA-07 |
 | Jahr ? | Mutter des Strippenziehers wird „schwermütig“, er beginnt mit Splitter-Experimenten | ZL-05 |
 | Jahr ? | Erste Opfer, vor Beginn des Spiels? | ZL-06 |
-| Spielbeginn | offen (Prolog am Incendium oder Ankunft an der Akademie?) | ST-01 |
+| Spielbeginn | Abschied von der Adoptivmutter, Ankunft an der Akademie (Benedict) | ST-01 |
+| Spielzeit | die ganze Schulzeit, etwa ein Kapitel pro Schuljahr, Zeitsprünge dazwischen (Fabian) | ZL-07, KA-01 |
 | Spielende | Ausbruch oder Verhinderung | KI-12 |
 
 ## Fragen
@@ -46,7 +47,7 @@ Entwurf zum Ausfüllen. Jahre sind Platzhalter.
   Vorschlag: B, mit genau einem. Aufmerksame Spieler können beim zweiten Durchgang merken, dass der Austausch schon da war.
   Antwort: offen
 
-- [ ] **ZL-07 Wie viel Zeit vergeht im Spiel?**
+- [x] **ZL-07 Wie viel Zeit vergeht im Spiel?**
   Optionen: A) ein Tag, B) eine Prüfungswoche, ein Tag pro Akt, C) ein Semester mit Sprüngen.
   Vorschlag: B. Jede Nacht verschwindet jemand. Jeden Morgen sind alle wieder da, als wäre nichts. Das gibt einen klaren Takt und wenige Räume, die man mehrmals besucht.
   Hinweis: Die Dialoge erwähnen eine Prüfung und eine Klausur. Das passt dazu.
@@ -54,7 +55,8 @@ Entwurf zum Ausfüllen. Jahre sind Platzhalter.
   Stand (2026-11-29, Fabian): ST-07 (Schuljahr der Box) bleibt offen, bis klar ist, wie viel Zeit im Spiel insgesamt vergeht. ZL-07 kommt also zuerst.
   Neue Optionen (KI, 2026-11-29): D) Zwei Schuljahre, die Kapitel sind einzelne Wochen darin. E) Die ganze Schulzeit, etwa ein Kapitel pro Schuljahr, mit Zeitsprüngen dazwischen. F) Ein Schuljahr wird gespielt, danach springt das Spiel ans Ende der Schulzeit.
   Vorschlag: E. Weitgehend unabhängige Kapitel (ZL-10) passen zu Sprüngen zwischen den Jahren, und die Box kann in der Mitte aufgehen.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag E (in fragen.md als B gestellt). Das Spiel umfasst die ganze Schulzeit, etwa ein Kapitel pro Schuljahr, mit Zeitsprüngen dazwischen.
+  Folge (KI): Die Zahl der Schuljahre hängt damit an der Zahl der Kapitel (KA-01), und die ergibt sich laut Benedict aus der Story. Ein fester Takt wie „jede Nacht verschwindet jemand“ entfällt.
 
 - [ ] **ZL-08 Gibt es eine Frist, die der Spieler kennt?**
   Beispiele: das große Pilgerfest, die Abschlussfeier am Meteor, eine Mondfinsternis.
@@ -69,7 +71,7 @@ Entwurf zum Ausfüllen. Jahre sind Platzhalter.
   Stand (Benedict, 2026-11-20): weitgehend unabhängige Kapitel, in denen man rettet oder nicht rettet. Es müssen nicht immer Freunde sein, und die Kapitel dürfen unterschiedlich funktionieren, z. B. ein Kapitel nach Art von *Werwolf* (EN-19).
   Offen:
   - Wie viele Kapitel? Vorschlag: vier, mit den Kapitelnamen Nigredo, Albedo, Citrinitas, Rubedo. Das letzte ist das Finale.
-  - Gibt es einen roten Faden zwischen den Kapiteln, z. B. eine Prüfungswoche (ZL-07) und Hinweise auf den Strippenzieher, die sich sammeln?
+  - Gibt es einen roten Faden zwischen den Kapiteln, z. B. Hinweise auf den Strippenzieher, die sich sammeln? (Die Prüfungswoche ist seit ZL-07 hinfällig, ein Kapitel entspricht etwa einem Schuljahr.)
   - Merkt der Spieler am Ende eines Kapitels, ob die Rettung geklappt hat? Vorschlag: Nein. Er merkt es höchstens an den Hinweisen (EN-01). So bleibt der Twist erhalten.
   Ergänzung (Benedict, 2026-11-20): Es gibt keine „normalen“ Kapitel. Jedes Kapitel hat einen eigenen Aufbau. Manchmal rettet man jemanden unbewusst durch kleine Taten, der sonst unbemerkt ersetzt würde. Manchmal kann man direkt eingreifen. Kapitelplanung: [09-kapitel.md](09-kapitel.md).
   Antwort: offen

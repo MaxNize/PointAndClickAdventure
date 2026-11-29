@@ -40,6 +40,7 @@ Jedes Kapitel bekommt einen Abschnitt mit diesen Punkten:
   Optionen: A) drei und ein Finale, B) vier und ein Finale, C) fünf und ein Finale.
   Vorschlag: A. Für ein Semesterprojekt sind drei ausgearbeitete Kapitel mit eigenem Aufbau schon viel.
   Stand (Benedict, 2026-11-20): Noch nicht festgelegt. Hängt davon ab, wie viele Kapitel die Story braucht, um gut rüberzukommen.
+  Stand (2026-11-29, Fabian, ZL-07): Etwa ein Kapitel pro Schuljahr. Die Kapitelzahl legt also auch fest, wie viele Schuljahre die Akademie hat.
   Antwort: offen
 
 - [ ] **KA-02 Welche Art der Rettung hat welches Kapitel?**
@@ -54,7 +55,7 @@ Jedes Kapitel bekommt einen Abschnitt mit diesen Punkten:
   Antwort: offen
 
 - [ ] **KA-04 Was verbindet die Kapitel?**
-  Optionen: eine Prüfungswoche (ZL-07), die Spur des Strippenziehers, der schrumpfende Meteor, das nahende Fest.
+  Optionen: die Spur des Strippenziehers, der schrumpfende Meteor, das nahende Fest, die Box der Mutter (ST-07). Die Prüfungswoche ist hinfällig: Die Kapitel liegen etwa ein Schuljahr auseinander (ZL-07, Fabian).
   Antwort: offen
 
 - [x] **ME-01 Sollen die Zitate zusammen ein Gedicht ergeben?**
