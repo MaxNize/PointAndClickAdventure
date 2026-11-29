@@ -87,10 +87,12 @@ Noch keine festgelegt. Die Kapitel entstehen aus der Handlung ([10-handlung.md](
 
 - Die Zimmerpartnerin, Vitas engste Freundin (ST-11), gerät in Gefahr, weil sie fast alle ihre Probleme mit Splittern löst.
 - Der Überkonsum wirkt wie eine Sucht. Sie schafft es in ihrer mentalen Verfassung nicht, selbst einfache Dinge anders hinzubekommen (Fabian).
-- Ihr Wissen über Splitter hat sie von einem älteren Geschwister, das an der Akademie war (ST-18).
+- Ihr Wissen über Splitter hat sie von ihrem älteren Bruder, der die Akademie erfolgreich abgeschlossen hat und ihr großes Vorbild ist (ST-18, ST-20).
+- Ihre mentale Verfassung (Fabian, 2026-11-29): Ihr Bruder hat am Meteor gebetet, obwohl seine Seele schon leer war. Daraufhin ist er verschwunden und seit sechs Monaten nicht mehr aufgetaucht. Die Regierung hat ihn aufgesammelt und vertuscht, was passiert ist.
 
 Offen und zu prüfen (KI):
 
 - Spannung zu EN-17 und EN-21 (Benedict): Der Preis der Splitter ist verborgen, Warnzeichen kommen erst kurz vor zu spät. Ein spätes Kapitel passt dazu besser als ein frühes. Ob der Spieler ihren Verfall mit den Splittern verbindet, ist offen.
-- Woher ihre mentale Verfassung kommt: offen.
+- Was mit dem Bruder nach dem Gebet geschah (Material nach AL-11 oder Verliese nach NA-11): ST-22.
+- Deutung (KI): Die sechs Monate zählen bis zu diesem späten Kapitel. Am ersten Abend schwärmt sie noch von ihm, er ist also erst während Vitas Schulzeit verschwunden.
 - Art der Rettung (EN-04): offen. Vorschlag: Vita hilft ihr, ein Problem ohne Splitter zu lösen.
