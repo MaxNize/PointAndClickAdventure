@@ -12,6 +12,7 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-11-25. Das Zie
 | Hotspot-Aktionen, Dialoge und Zwischensequenzen schreiben | geht: der Validator prüft Form, Verweise, Flags und Dialogknoten, aber nicht, was bei welchem Spielstand passiert |
 | Dialoge und Aktionen im Spiel ausprobieren | noch nicht: Klicken, Kontextmenü, Dialoge abspielen folgen (FA-E-05, FA-E-06, FA-E-19) |
 | die Figur laufen lassen | noch nicht (FA-E-07, FA-E-12) |
+| Raumteile je nach Spielstand zeigen (`parts` mit `visibleIf`) | geht: ein Teil erscheint oder verschwindet, sobald sich ein Flag ändert. Ausprobieren in der Browser-Konsole mit `window.__engine.setFlag("<flag>")`, weil Aktionen noch keine Flags setzen (FA-E-23) |
 | Animationen einer Figur ansehen | geht: in der Figuren-Vorschau, siehe [Figuren und Gegenstände](#figuren-und-gegenstände) |
 | Koordinaten mit der Maus setzen | noch nicht (FA-DEV-10). Bis dahin Zahlen im JSON ändern und im Browser ansehen. |
 

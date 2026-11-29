@@ -25,19 +25,20 @@ function holds(c: Condition, s: State): boolean {
 // „Angezeigt“ heißt hier wie bei Playwright `toBeVisible`: Das Teil hat einen nicht leeren Umriss. Ein Teil mit
 // `display: none` hat keinen. `checkVisibility()` meldet solche SVG-Gruppen in Chromium als sichtbar.
 
-/** Angezeigte Raumteile (ohne Teile eingebetteter Figuren), nach Name. */
+/** Angezeigte Raumteile mit Eintrag in `parts` (ohne Teile eingebetteter Figuren), nach Name. */
 async function shownParts(page: Page): Promise<string[]> {
-  return page.locator("svg[data-room] > g:not([data-actor]) [data-part]").evaluateAll((els) =>
+  const shown = await page.locator("svg[data-room] > g:not([data-actor]) [data-part]").evaluateAll((els) =>
     els
       .filter((el) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0)
       .map((el) => el.getAttribute("data-part")!),
   );
+  return shown.filter((name) => name in parts);
 }
 
 /** Angezeigte Teile, deren Bedingung beim aktuellen Zustand nicht erfüllt ist. */
 async function shownButUnmet(page: Page): Promise<string[]> {
   const state = await engineState(page);
-  return (await shownParts(page)).filter((name) => parts[name] && !holds(parts[name].visibleIf, state));
+  return (await shownParts(page)).filter((name) => !holds(parts[name]!.visibleIf, state));
 }
 
 test.beforeEach(async ({ page }) => {
