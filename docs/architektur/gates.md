@@ -7,17 +7,30 @@
 | Schritt | Prüfung | Regel bei Fehler |
 |---|---|---|
 | 1 | `git config core.hooksPath` ist `.githooks` (EP-24), sonst `make setup` | `ci.hooks_missing` |
-| 2 | jede versionierte `*.test.mjs` einzeln mit `node --test` | `ci.test_failed` |
-| 3 | Doku-Gates EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
-| 4 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts`, Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
+| 2 | Code-Gates NF-W-02, NF-W-04, NF-W-05 mit ESLint über `tools/lint/lint.mjs` | `ci.lint_failed` |
+| 3 | jede versionierte `*.test.mjs` einzeln mit `node --test` | `ci.test_failed` |
+| 4 | Doku-Gates EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
+| 5 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts`, Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
 
 Ein Fehler steht als `<regel> <datei> <meldung>` auf stderr, darüber die Ausgabe der Prüfung selbst (z. B. `docs.link_broken <datei>:<zeile>` oder der rote Test). Exit-Code ungleich 0.
 
 **Voraussetzungen:** GNU Make (Windows: `scoop install make`), Node ≥ 22.18 (`.nvmrc`; ab dieser Version führt Node TypeScript-Dateien ohne Build-Schritt aus), `gh` angemeldet (für EP-21), einmal pro Klon `make setup`. Es setzt die Hooks und installiert die Abhängigkeiten mit `npm ci`. Ohne `node_modules` schlägt der Test des Projektgerüsts fehl (EP-16).
 
+## Code-Gates
+
+ESLint mit genau den Regeln aus dem Katalog, keine weiteren. Konfiguration in [`eslint.config.mjs`](../../eslint.config.mjs) (Gate-Datei, EP-11), Aufruf `make ci` (Schritt 2) oder einzeln `node tools/lint/lint.mjs`.
+
+| ID | Regel | Gilt für |
+|---|---|---|
+| NF-W-02 | `no-restricted-imports` (`react`, `react-dom`, `gsap`, auch Unterpfade und Typ-Importe), `no-restricted-globals` (`window`, `document`, `localStorage`, `fetch`) | `src/engine/core/**` |
+| NF-W-04 | `complexity` ≤ 10 je Funktion | alle Code-Dateien |
+| NF-W-05 | `max-lines` ≤ 200, Leer- und Kommentarzeilen zählen mit | alle Code-Dateien außer Tests (`*.test.mjs`, `*.test.ts`, `e2e/**/*.spec.ts`) |
+
+**Welche Dateien:** `.ts`, `.tsx`, `.mjs`, `.js` aus `git ls-files --cached --others --exclude-standard`. Neue Dateien werden also schon vor `git add` geprüft. Was `.gitignore` oder `.git/info/exclude` ausschließt, bleibt außen vor. Ausnahmen per `eslint-disable` sind nicht vorgesehen: Eine zu komplexe Funktion wird zerlegt.
+
 ## Doku-Gates
 
-Prüfen Katalog, Doku und Backlog. Reines Node ohne Pakete, die Skripte liegen in [`tools/check/docs/`](../../tools/check/docs/). `make ci` startet sie (Schritt 3).
+Prüfen Katalog, Doku und Backlog. Reines Node ohne Pakete, die Skripte liegen in [`tools/check/docs/`](../../tools/check/docs/). `make ci` startet sie (Schritt 4).
 
 | ID | Gate | Skript | Regel bei Fund | Netz nötig |
 |---|---|---|---|---|
