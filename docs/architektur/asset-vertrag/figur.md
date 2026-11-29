@@ -82,6 +82,8 @@ Objekt `Animationsname → Animation`.
 
 **Keyframes:** `t` steigt streng an, zwei Keyframes einer Spur haben nie dasselbe `t`. Sonst wäre beim Abspielen unklar, welcher gilt.
 
+**Abspielen** (Keyframe-Player, FA-DEV-15): Jeder Wert läuft nur zwischen den Keyframes, die ihn setzen. Vor seinem ersten Keyframe hält er dessen Wert, ohne Keyframe bleibt er in der Ruhepose. `ease` gilt für den Weg zum Keyframe hin, ohne `ease` linear. Ein Durchlauf dauert immer `duration`, auch wenn der letzte Keyframe früher liegt. Der Drehpunkt steht im Koordinatensystem des Elternelements des Teils, also dort, wo das Teil gezeichnet ist. Ein `transform` aus der Datei bleibt erhalten, die Animation wirkt zusätzlich.
+
 ```json
 {
   "idle": {
