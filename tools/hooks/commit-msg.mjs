@@ -11,7 +11,8 @@ export const TYPES = ["build", "chore", "ci", "docs", "feat", "fix", "perf", "re
 export const FORM = "<typ>(<bereich>)!: <beschreibung>, Bereich und ! sind optional";
 export const EXAMPLE = "feat(engine): Raum aus room.json laden (FA-E-01)";
 
-const SCISSORS = /^# -+ >8 -+$/;
+const NO_HEADER = "Keine Kopfzeile: Die Nachricht ist leer oder hat nur Zeilen mit # am Anfang. Mit -m übernimmt Git solche Zeilen trotzdem.";
+const SCISSORS =/^# -+ >8 -+$/;
 const GIT_GENERATED = /^(Merge |Revert "|Reapply "|(fixup|squash|amend)! )/;
 const HEADER = /^(?<type>[^\s(:!]+)(?<scope>\([^)]*\))?!?(?<sep>:\s*)(?<subject>.*)$/;
 
@@ -42,7 +43,8 @@ function headerProblem(header) {
 /** Prüft eine Nachricht. Liefert den ersten Befund ({rule, file, line, message}) oder null. */
 export function checkMessage(text, file = "COMMIT_EDITMSG") {
   const lines = messageLines(text);
-  if (lines.length === 0) return null; // Leere Nachricht: Git bricht den Commit selbst ab.
+  // Mit `-m` übernimmt Git Zeilen mit # am Anfang, `-m "#47 kaputt"` darf also nicht als leer durchgehen.
+  if (lines.length === 0) return finding("commit.header_invalid", file, 1, NO_HEADER);
   const [header, second] = lines;
   if (GIT_GENERATED.test(header.text)) return null;
   const problem = headerProblem(header.text);

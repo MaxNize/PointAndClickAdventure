@@ -67,8 +67,9 @@ test("EP-06: Kommentarzeilen, Schere und führende Leerzeilen zählen nicht", ()
   assert.equal(rule(text), null);
 });
 
-test("EP-06: leere Nachricht überlässt den Abbruch Git", () => {
-  assert.equal(rule("# nur Kommentar\n\n"), null);
+test("EP-06: leere Nachricht und Nachricht nur aus #-Zeilen werden mit commit.header_invalid abgelehnt", () => {
+  assert.equal(rule(""), "commit.header_invalid");
+  assert.equal(rule("#47 kaputt\n"), "commit.header_invalid");
 });
 
 test("EP-06: Fehlertext nennt Regel-ID, Datei, Zeile, Form und Beispiel", () => {
@@ -96,6 +97,14 @@ test("EP-06: commit-msg-Hook lehnt ungültige Nachricht ab und nennt die Regel",
   assert.notEqual(r.status, 0, "Commit hätte abgelehnt werden müssen");
   assert.match(r.stderr, /commit\.header_invalid /);
   assert.match(r.stderr, /Regel \(EP-06, Conventional Commits\)/);
+  assert.equal(git("rev-parse", "--verify", "-q", "HEAD").status, 1, "es darf kein Commit entstanden sein");
+});
+
+test("EP-06: commit-msg-Hook lehnt -m mit # am Anfang ab, das Git sonst so committen würde", () => {
+  const git = tempRepo();
+  const r = git("commit", "--allow-empty", "-m", "#47 kaputt");
+  assert.notEqual(r.status, 0, "Commit hätte abgelehnt werden müssen");
+  assert.match(r.stderr, /commit\.header_invalid .*Keine Kopfzeile/);
   assert.equal(git("rev-parse", "--verify", "-q", "HEAD").status, 1, "es darf kein Commit entstanden sein");
 });
 

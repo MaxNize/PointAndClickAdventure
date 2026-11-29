@@ -90,7 +90,7 @@ Form der Kopfzeile: `<typ>(<bereich>)!: <beschreibung>`, Bereich und `!` optiona
 
 Der Fehler steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, darunter Form, erlaubte Typen und ein Beispiel. Git behält die abgelehnte Nachricht, `git commit -e -F <datei>` holt sie zurück.
 
-**Was durchgeht:** Nachrichten, die Git selbst schreibt: `Merge …` (auch `git merge origin/main` mit Konflikten), `Revert "…"`, `Reapply "…"`, `fixup!`, `squash!`, `amend!`. Kommentarzeilen (`#`) und alles ab der Schere von `git commit -v` zählen nicht. Eine leere Nachricht bricht Git selbst ab.
+**Was durchgeht:** Nachrichten, die Git selbst schreibt: `Merge …` (auch `git merge origin/main` mit Konflikten), `Revert "…"`, `Reapply "…"`, `fixup!`, `squash!`, `amend!`. Kommentarzeilen (`#`) und alles ab der Schere von `git commit -v` zählen nicht. Bleibt danach nichts übrig, lehnt der Hook ab (`commit.header_invalid`), denn mit `-m` übernimmt Git Zeilen mit `#`.
 
 **Offen:** Die CI prüft die Commit-Nachrichten noch nicht nach. Das verlangt erst EP-12.
 
