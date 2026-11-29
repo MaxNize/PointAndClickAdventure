@@ -4,9 +4,9 @@
 
 ## Stand
 
-- Letzte Sitzung: 2026-11-28 (Sitzung 14)
-- HEAD zum Zeitpunkt der Sitzung: `485a57f` (Branch `creative/temp`)
-- Neu 2026-11-28: Fabian hat `docs/creative/meta/kapitel-zitate.md` angelegt (außerhalb des Story-Ordners, nicht von mir, bisher nicht committet). Konzept „Zitat pro Kapitel“ ist festgelegt, gilt auch für den Prolog, und es ist ein Ausschnitt aus einem Werk der Welt (Witcher-Bücher als Form-Inspiration). Die Datei führt ME-01 noch als offen. Der Skill ändert sie nicht (Fabian: Skill nur im Story-Ordner).
+- Letzte Sitzung: 2026-11-29 (Sitzung 15)
+- HEAD zum Zeitpunkt der Sitzung: `f270421` (Branch `creative/temp`)
+- Neu 2026-11-28: Fabian hat `docs/creative/meta/kapitel-zitate.md` angelegt (außerhalb des Story-Ordners, nicht von mir, inzwischen in `f270421` committet, Inhalt unverändert). Konzept „Zitat pro Kapitel“ ist festgelegt, gilt auch für den Prolog, und es ist ein Ausschnitt aus einem Werk der Welt (Witcher-Bücher als Form-Inspiration). Die Datei führt ME-01 noch als offen. Der Skill ändert sie nicht (Fabian: Skill nur im Story-Ordner).
 - Offen zum Zitat-Konzept: ME-03 (wie viel vom Werk in der Bibliothek), Länge des Ausschnitts, Zahl der Kapitel (KA-01).
 - Folge aus ST-05: Die Box öffnet sich nach einem Schuljahr, das Spiel umfasst vermutlich mehrere Schuljahre. ZL-07 Vorschlag B (Prüfungswoche) passt dann wohl nicht mehr (im Dokument vermerkt). Nicht selbst auflösen, hängt an ST-07.
 - Phase: Der Rahmen steht. Benedict will die Story jetzt Stück für Stück aufbauen, statt Kapitelzahl und Kapitelarten vorab festzulegen. Welle 3 (Story aufbauen) beginnt: Spielfigur, Strippenzieher-Identität, Zeitrahmen, Anfang der Geschichte.
@@ -483,3 +483,4 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 | 2026-11-28 | `ed4bd10` (Commit der Sitzung: `2fa98cd`) | Fabians neue Datei meta/kapitel-zitate.md (Zitat pro Kapitel, ME-01), keine Antworten in fragen.md | 08, 09, README, ki-plan, fragen |
 | 2026-11-28 | `485a57f` | Fabian: ST-05 kryptisch + nach einem Schuljahr, ST-06 Professor, ME-02 mehrere Werke (optional in der Bibliothek) | 06, 07, 09, 10, ki-plan, fragen |
 | 2026-11-28 | `771395e` | Fabian: Skill nur im Story-Ordner, Zitat auch im Prolog, ST-02 Box, NA-16 offen lassen, ME-01 nein (Ausschnitt aus Werk der Welt, Witcher-Form) | 05, 09, 10, ki-plan, fragen |
+| 2026-11-29 | `f270421` | kein neuer Input (fragen.md leer, Story-Ordner unverändert, meta/kapitel-zitate.md nur committet). Fragen ST-07, ST-08, ME-03 bleiben gestellt | ki-plan |
