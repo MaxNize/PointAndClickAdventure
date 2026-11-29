@@ -1,0 +1,94 @@
+/* Figuren-Vorschau (FA-DEV-15), nur im Entwicklungs-Build. */
+.figuren-vorschau {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: 1.5rem;
+  background: #16181d;
+  color: #e6e6e6;
+}
+
+.figuren-vorschau h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.4rem;
+}
+
+.figuren-vorschau header p,
+.fv-note {
+  margin: 0 0 1rem;
+  color: #9aa0aa;
+}
+
+.fv-character h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.fv-character h2 code {
+  color: #9aa0aa;
+  font-weight: normal;
+}
+
+.fv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid #2c3039;
+  border-radius: 6px;
+  background: #1e2128;
+}
+
+.fv-card[data-playing] {
+  border-color: #5a8dee;
+}
+
+.fv-card h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.fv-view {
+  color: #9aa0aa;
+  font-weight: normal;
+}
+
+.fv-stage {
+  width: 100%;
+  height: 12rem;
+  background: #2a2e37;
+  border-radius: 4px;
+}
+
+.fv-card button {
+  font: inherit;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #2a2e37;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fv-card button[aria-pressed="true"] {
+  background: #5a8dee;
+  border-color: #5a8dee;
+  color: #fff;
+}
+
+.fv-problem {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #ff9a8a;
+}
+
+.figuren-vorschau .content-errors {
+  position: static;
+  margin-top: 1.5rem;
+}
