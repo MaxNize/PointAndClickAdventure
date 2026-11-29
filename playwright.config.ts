@@ -9,7 +9,15 @@ export default defineConfig({
   retries: 0,
   reporter: process.env.CI ? "list" : [["list"]],
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // Specs, die Dateien im Inhaltsordner ändern (*.aendert-inhalt.spec.ts, z. B. FA-DEV-07), laufen nach allen
+  // anderen und nacheinander, damit keine andere Spec ihre fehlerhaften Zwischenstände sieht.
+  projects: [
+    { name: "chromium", testIgnore: /\.aendert-inhalt\.spec\.ts$/, use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "aendert-inhalt", testMatch: /\.aendert-inhalt\.spec\.ts$/, dependencies: ["chromium"], workers: 1,
+      use: { ...devices["Desktop Chrome"] },
+    },
+  ],
   webServer: {
     command: `npm run dev -- --port ${PORT} --strictPort --host 127.0.0.1`,
     url: `http://127.0.0.1:${PORT}`,

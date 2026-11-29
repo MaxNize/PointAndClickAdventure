@@ -1,6 +1,6 @@
 // Content-Validator als Befehl (NF-V-01): `npm run validate` prüft content/, `npm run validate -- <ordner>` einen
-// anderen Ordner. Ein Fund steht als `<code> <datei> <meldung>` auf stderr, Exit-Code 1. SVG-Regeln prüft bisher
-// nur das Spiel im Browser.
+// anderen Ordner. Ein Fund steht als `<code> <datei> <meldung>` auf stderr, Exit-Code 1. Prüft JSON und SVG mit
+// demselben Kern wie das Spiel (src/engine/core/content/validate.ts).
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { validateContent } from "../../src/engine/core/content/validate.ts";
