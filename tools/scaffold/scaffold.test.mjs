@@ -21,7 +21,7 @@ function contentCopy(t) {
   return dir;
 }
 
-const run = (args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
+const run = (args, cwd) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8", cwd });
 const messages = (errors) => errors.map((e) => `${e.code} ${e.file} ${e.message}`);
 const count = (svg, re) => (svg.match(re) ?? []).length;
 
@@ -122,4 +122,12 @@ test("FA-DEV-09: Aufruf über die Kommandozeile legt Raum in einen neuen Inhalts
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /angelegt .*room\.json/);
   assert.ok(fs.existsSync(path.join(dir, "rooms", "erster-raum", "room.svg")));
+});
+
+test("FA-DEV-09: ohne --dir landet das Gerüst unter content/ im aktuellen Ordner", (t) => {
+  const cwd = contentCopy(t);
+  const r = run(["character", "held"], cwd);
+  assert.equal(r.status, 0, r.stderr);
+  for (const f of ["character.json", "character.svg", "animations.json"])
+    assert.ok(fs.existsSync(path.join(cwd, "content", "characters", "held", f)), f);
 });
