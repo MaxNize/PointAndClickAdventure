@@ -1,16 +1,18 @@
 // Einstieg der Darstellung: lädt alle Inhalte und zeigt den Startraum aus game.json mit der Spielfigur am Startspawn
-// (FA-E-01, FA-E-03).
+// (FA-E-01, FA-E-03). Fehler zeigt ContentErrors, im Entwicklungs-Build als Overlay (FA-DEV-07).
 import { useMemo } from "react";
 import { browserContentFiles } from "../adapters/browserContent.ts";
 import { validateContent } from "../core/content/validate.ts";
 import { sceneActors } from "../core/scene/actors.ts";
 import { initialState } from "../core/state/conditions.ts";
-import { ErrorList } from "./ErrorList.tsx";
+import { ContentErrors } from "./ContentErrors.tsx";
 import { RoomView } from "./RoomView.tsx";
 import { buildRoomSvg } from "./roomSvg.ts";
 import "./game.css";
 
-const { content, errors: loadErrors } = validateContent(browserContentFiles());
+const files = browserContentFiles();
+const { content, errors: validateErrors } = validateContent(files.files);
+const loadErrors = [...files.errors, ...validateErrors];
 
 export function Game() {
   const game = content.game;
@@ -24,7 +26,7 @@ export function Game() {
   return (
     <main className="game" data-testid="game">
       {scene ? <RoomView room={scene.room} /> : <p className="no-room">Kein Startraum. Details in der Fehlerliste.</p>}
-      <ErrorList errors={[...loadErrors, ...(scene?.errors ?? [])]} />
+      <ContentErrors errors={[...loadErrors, ...(scene?.errors ?? [])]} />
     </main>
   );
 }
