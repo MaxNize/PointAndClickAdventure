@@ -48,14 +48,14 @@
     }
   },
   "parts": {
-    "kiste-zu": {
+    "deckel-zu": {
       "visibleIf": {
         "not": {
           "flag": "kiste-offen"
         }
       }
     },
-    "kiste-auf": {
+    "deckel-auf": {
       "visibleIf": {
         "flag": "kiste-offen"
       }

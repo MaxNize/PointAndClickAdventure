@@ -1,5 +1,5 @@
 // FA-E-23 Raumteile: Akzeptanzkriterium „Nach Setzen des Flags wechselt die Anzeige innerhalb von 100 ms, angezeigte
-// Teile mit nicht erfüllter Bedingung: 0.“ Der Testraum hat `kiste-zu` (not kiste-offen) und `kiste-auf` (kiste-offen).
+// Teile mit nicht erfüllter Bedingung: 0.“ Der Testraum hat `deckel-zu` (not kiste-offen) und `deckel-auf` (kiste-offen).
 // Die Bedingungen liest der Test selbst aus room.json und wertet sie gegen die Flags aus `window.__engine` aus.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -42,15 +42,15 @@ async function shownButUnmet(page: Page): Promise<string[]> {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('svg[data-room="testraum"] [data-part="kiste-zu"]')).toBeAttached();
+  await expect(page.locator('svg[data-room="testraum"] [data-part="deckel-zu"]')).toBeAttached();
   await waitForEngine(page);
 });
 
 test("FA-E-23: nach setFlag wechselt die Anzeige innerhalb von 100 ms, angezeigte Teile mit nicht erfüllter Bedingung: 0", async ({ page }) => {
-  expect(Object.keys(parts).sort()).toEqual(["kiste-auf", "kiste-zu"]);
+  expect(Object.keys(parts).sort()).toEqual(["deckel-auf", "deckel-zu"]);
   expect((await engineState(page)).flags).not.toContain(FLAG);
-  expect(await shownParts(page)).toContain("kiste-zu");
-  expect(await shownParts(page)).not.toContain("kiste-auf");
+  expect(await shownParts(page)).toContain("deckel-zu");
+  expect(await shownParts(page)).not.toContain("deckel-auf");
   expect(await shownButUnmet(page)).toEqual([]);
 
   // Im Browser gemessen: vom Aufruf bis die Anzeige gewechselt hat, ohne den Weg zwischen Test und Browser.
@@ -59,7 +59,7 @@ test("FA-E-23: nach setFlag wechselt die Anzeige innerhalb von 100 ms, angezeigt
       const box = document.querySelector(`svg[data-room] [data-part="${name}"]`)!.getBoundingClientRect();
       return box.width > 0 && box.height > 0;
     };
-    const switched = () => shown("kiste-auf") && !shown("kiste-zu");
+    const switched = () => shown("deckel-auf") && !shown("deckel-zu");
     const engine = (window as unknown as { __engine: { setFlag(flag: string): void } }).__engine;
     const t0 = performance.now();
     engine.setFlag(flag);
@@ -69,7 +69,7 @@ test("FA-E-23: nach setFlag wechselt die Anzeige innerhalb von 100 ms, angezeigt
   expect(ms, `Wechsel nach ${ms} ms`).toBeLessThanOrEqual(100);
 
   expect((await engineState(page)).flags).toContain(FLAG);
-  expect(await shownParts(page)).toEqual(["kiste-auf"]);
+  expect(await shownParts(page)).toEqual(["deckel-auf"]);
   expect(await shownButUnmet(page)).toEqual([]);
 });
 
@@ -79,6 +79,6 @@ test("FA-E-23: nach Löschen des Flags ist wieder nur das Teil mit erfüllter Be
     engine.setFlag(flag);
     engine.setFlag(flag, false);
   }, FLAG);
-  expect(await shownParts(page)).toEqual(["kiste-zu"]);
+  expect(await shownParts(page)).toEqual(["deckel-zu"]);
   expect(await shownButUnmet(page)).toEqual([]);
 });
