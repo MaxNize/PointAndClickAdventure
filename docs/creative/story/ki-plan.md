@@ -4,13 +4,13 @@
 
 ## Stand
 
-- Letzte Sitzung: 2026-11-29 (Sitzung 25)
-- HEAD zum Zeitpunkt der Sitzung: `7e10ba3` (Branch `creative/temp`)
+- Letzte Sitzung: 2026-11-29 (Sitzung 26)
+- HEAD zum Zeitpunkt der Sitzung: `2acb013` (Branch `creative/temp`)
 - Neu 2026-11-28: Fabian hat `docs/creative/meta/kapitel-zitate.md` angelegt (außerhalb des Story-Ordners, nicht von mir, inzwischen in `f270421` committet, Inhalt unverändert). Konzept „Zitat pro Kapitel“ ist festgelegt, gilt auch für den Prolog, und es ist ein Ausschnitt aus einem Werk der Welt (Witcher-Bücher als Form-Inspiration). Die Datei führt ME-01 noch als offen. Der Skill ändert sie nicht (Fabian: Skill nur im Story-Ordner).
 - Offen zum Zitat-Konzept: Länge des Ausschnitts, Zahl der Kapitel (KA-01). ME-03 entschieden (Passage mit Umgebung, Fabian).
 - ZL-07 entschieden (Fabian, 2026-11-29): ganze Schulzeit, etwa ein Kapitel pro Schuljahr, Zeitsprünge. Folge: Kapitelzahl = Zahl der Schuljahre (KA-01 bleibt offen, ergibt sich aus der Story). ST-07 entschieden (Fabian): Box enthält einen Brief der Eltern, öffnet gegen Ende. „Gegen Ende“ als C gedeutet, im Chat offengelegt.
 - Phase: Der Rahmen steht. Benedict will die Story jetzt Stück für Stück aufbauen, statt Kapitelzahl und Kapitelarten vorab festzulegen. Welle 3 (Story aufbauen) beginnt: Spielfigur, Strippenzieher-Identität, Zeitrahmen, Anfang der Geschichte.
-- Wartet auf: ST-30 (Nachfrage zur Deutung von ST-28), ST-31, ST-32 (in fragen.md).
+- Wartet auf: ST-33 (Nachfrage zum Nachklang), ST-34, ST-35 (in fragen.md). Kapitel 1 steht im Ablauf (10-handlung.md, Abschnitt 3).
 - Neue Mechanik (Fabian, ST-28): Der Ausgang eines Rätsels hängt davon ab, ob es ohne Splitter gelöst wurde. Das macht den Splitter-Preis konkret: Ein Splitter kann eine Rettung kosten, ohne dass der Spieler es merkt. An die Architektur eingetragen. KI-11 teilweise: Hausmeister in den Verliesen. Offen bleibt, ob Rettung auch nach dem Austausch geht. ST-19 laut Fabian erstmal offen, als potenzielles spätes Kapitel in 09-kapitel.md eingetragen. Nicht erneut stellen, bis die Handlung dort ist.
 - Prolog steht vollständig (Abschied bis erster Abend im Zimmer). Kapitel 1 beginnt mit dem Einführungsgebet am Incendium (ST-21), Abschnitt 3 in 10-handlung.md. Wer den Belohnungssplitter überreicht, hängt an FG-17 (Benedict: später), nicht stellen. NA-16 laut Fabian vorerst offen gelassen, nicht erneut stellen. FG-17 laut Benedict später.
 - Handlung: Abschnitt 1 (Abschied) und 2 (Ankunft: Abholung, Vorstellung, Zimmer, Rezeptbuch, Prüfung, Splitter, erster Abend) in 10-handlung.md. Zusammen der Prolog.
@@ -171,9 +171,12 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 | ST-27 | Wer ist der Mitschüler? | entschieden 2026-11-29 | B: Streber aus armer Familie unter Notendruck (Fabian) |
 | ST-28 | Welche kleine Tat rettet ihn? | entschieden 2026-11-29 | A: Hilfe, Freundeskreis immer. Nachhilfe nur, wenn ohne Splitter gelöst (Fabian). Deutung: Rettung nur dann |
 | ST-29 | Merkt der Spieler die Rettung? | entschieden 2026-11-29 | B: Satz, dass er dank Nachhilfe nicht mehr alles mit Splittern löst und nichts mehr vortäuschen muss (Fabian) |
-| ST-30 | Was passiert bei Lösung mit Splitter? | gestellt | neu, prüft die Deutung. Vorschlag A (später im Jahr ersetzt) |
-| ST-31 | Welche Aufgabe löst Vita mit ihm? | gestellt | neu. Vorschlag A (Trank für Zwischenprüfung) |
-| ST-32 | Wie endet Kapitel 1? | gestellt | neu. Vorschlag A (Jahresabschlussfeier) |
+| ST-30 | Was passiert bei Lösung mit Splitter? | entschieden 2026-11-29 | A: bleibt im Freundeskreis, im Lauf des Jahres unbemerkt ersetzt. Deutung bestätigt (Fabian) |
+| ST-31 | Welche Aufgabe löst Vita mit ihm? | entschieden 2026-11-29 | B: Transmutation, wichtig in der Prüfung. Ohne Splitter versteht er, mit Splitter nutzt er weiter Splitter (Fabian) |
+| ST-32 | Wie endet Kapitel 1? | entschieden 2026-11-29 | A: Jahresabschlussfeier + Nachklang im Zimmer mit Zimmerpartnerin und ggf. Mitschüler, Freundschaft (Fabian) |
+| ST-33 | Mitschüler im Nachklang, wenn nicht gerettet? | gestellt | neu. Vorschlag B (dabei, Dankessatz fehlt) |
+| ST-34 | Woher hat der Mitschüler Splitter? | gestellt | neu. Vorschlag A (Professor fördert ihn) |
+| ST-35 | Womit beginnt Kapitel 2? | gestellt | neu. Vorschlag C (Gerücht) |
 | FG-18 | Wer ist zu Spielbeginn schon Homunkulus? | entschieden 2026-11-29 | B: jemand vom Personal, täglich gesehen (Fabian). Stelle: FG-19 |
 | FG-19 | Welche Stelle im Personal ist ersetzt? | entschieden 2026-11-29 | C: Hausmeister, unglücklich im Job, Zuflucht in Splittern, verlor sich (Fabian). Ablauf: FG-20 |
 | FG-20 | Wie wird der Hausmeister zum Homunkulus? | entschieden 2026-11-29 | B: Professor gab ihm Splitter, nutzte seine Lage aus, bis leer, dann erster Homunkulus (Fabian) |
@@ -231,6 +234,10 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 ## Entscheidungslog
 
 Neueste oben. Format: Datum, ID, Entscheidung, wer.
+
+- 2026-11-29, ST-32: Kapitel 1 endet mit der Jahresabschlussfeier und einem Nachklang im Zimmer mit der Zimmerpartnerin und dem Mitschüler (falls gerettet). Man sieht die Freundschaft. (Fabian)
+- 2026-11-29, ST-31: Das Rätsel ist eine Transmutation im Unterricht, die in der Prüfung wichtig wird. Ohne Splitter versteht er sie, mit Splitter nutzt er auch in der Prüfung und danach Splitter. (Fabian)
+- 2026-11-29, ST-30: Ohne Nachhilfe bleibt er im Freundeskreis und wird im Lauf des Schuljahres unbemerkt ersetzt. (Fabian)
 
 - 2026-11-29, ST-29: Leises Zeichen. Der Mitschüler sagt sinngemäß, dass er dank der Nachhilfe nicht mehr alles mit Splittern löst und besser wird, ohne es vortäuschen zu müssen. (Fabian)
 - 2026-11-29, ST-28: Vita hilft ihm und nimmt ihn in den Freundeskreis auf, egal wie das Rätsel gelöst wurde. Nachhilfe nur, wenn das Rätsel ohne Splitter gelöst wurde. (Fabian; Deutung „Rettung nur mit Nachhilfe“ als ST-30 nachgefragt)
@@ -387,12 +394,16 @@ Beobachtungen:
 | Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold                                                           | EN-16            | wartet            |
 | Textkarte vor dem ersten Raum eines Kapitels, auch vor dem Prolog (Zitat und Quelle aus dem Kapitel-JSON, ohne Zustand) | KA-05 | wartet, Story-Vorschlag, wenn es die Funktion nicht gibt |
 | Gegenstand, der sich erst gegen Ende (vorletztes Schuljahr) öffnen lässt und dann einen lesbaren Brief freigibt (Box der Mutter). Braucht Zeitstand oder Kapitel-/Jahreszähler (EN-11). Spiel darf ohne Öffnen nie blockieren | ST-02, ST-05, ST-07 | wartet |
+| Figur wird im Lauf eines Kapitels durch eine Homunkulus-Variante ersetzt, wenn ein Flag fehlt (gleiche Silhouette, andere Dialoge). Szenen wie der Nachklang lesen das Flag | ST-30, ST-32 | Bedarf steht fest |
 | Rätselausgang abhängig davon, ob es mit Splitter gelöst wurde (Flag je Rätsel, z. B. „ohne Splitter gelöst“). Folgedialoge und Rettung lesen das Flag. Lösbarkeitstest prüft den Weg ohne Splitter | ST-28, ST-29 | Bedarf steht fest |
 | Lesbare Bücher in der Bibliothek (Titel, Autor, Passage mit Umgebung als längerer Text aus JSON), optional, an kein Rätsel gebunden | ME-02, ME-03 | Bedarf steht fest (ME-03). Prüfen, ob Hotspot-Text mehrere Absätze trägt |
 
 Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) und FA-G-07 (begrenzte Questgegenstände). Splitter als Questgegenstand mit Höchstmenge passt zu FA-G-07.
 
 ## Ideen
+
+- Nachklang im Zimmer (ST-32), Vorschlag: Er spiegelt den ersten Abend am Ende des Prologs. Gleicher Raum, ein Jahr später, eine Person mehr. Ein ruhiges Bild für „das ist es, was Sinn gibt“ (KI-14, Existenzialismus).
+- Kapitelzitat Kapitel 1 (KA-05), Vorschlag: etwas über Hilfe oder Abkürzungen, das beim zweiten Durchgang an den Splitter in der Transmutation erinnert. Fabian pflegt die Zitate in meta/, dort nicht eintragen.
 
 - Mitschüler als Gegenstück zum Hausmeister (ST-27): Beide sind unglücklich und benutzen Splitter, einer wird gerettet, einer nicht. Beim zweiten Durchgang zeigt das, was die kleine Tat verhindert hat.
 - Splitter vom Professor (ST-29): Der Mitschüler hat seine Splitter vermutlich vom Professor als Gönner. Ein beiläufiger Satz („Der Professor meint es gut mit mir“) wäre beim zweiten Durchgang deutlich. Nicht gefragt.
@@ -471,6 +482,8 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 - Der Professor nennt Vita einen falschen Vornamen (verfälschbar, NA-15). Sein Nachname verrät die Wahrheit, wenn man ihn versteht.
 
 ## Verworfen
+
+- 2026-11-29: ST-30 B und C (Ersatz schon am Kapitelende, Freundeskreis rettet). ST-31 A und C (Trank, verlorener Gegenstand). ST-32 B und C als alleiniges Ende (Ferienabreise, nur Zimmerabend). Der Zimmerabend ist als Nachklang Teil von A geworden.
 
 - 2026-11-29: ST-27 A und C (Außenseiter, Heimweh). ST-28 C (Splitter nicht leihen). B (Freundeskreis) ist als fester Teil in A aufgegangen. ST-29 A und C (kein Zeichen, deutlicher Abschluss).
 
@@ -619,3 +632,4 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 | 2026-11-29 | `c2ea4e3` | Fabian: FG-20 B (Professor gab Splitter, erster Homunkulus, W-07 gelöst), ST-22 A (Gold, Vertuschung wegen Ruf), ST-23 A, ST-24 A. Neu KI-11 (Fall Hausmeister), ST-25, ST-26 | 01, 06, 07, 09, 10, ki-plan, fragen |
 | 2026-11-29 | `7856e1f` | Fabian: KI-11 E (Hausmeister in den Verliesen), ST-25 B, ST-26 A. Neu ST-27, ST-28, ST-29 | 01, 07, 10, ki-plan, fragen |
 | 2026-11-29 | `7e10ba3` | Fabian: ST-27 B, ST-28 A mit Bedingung (Nachhilfe nur ohne Splitter, Freundeskreis immer), ST-29 B mit Satz. Neu ST-30, ST-31, ST-32, Architektur: Flag „ohne Splitter gelöst“ | 10, ki-plan, fragen |
+| 2026-11-29 | `2acb013` | Fabian: ST-30 A (Deutung bestätigt), ST-31 B (Transmutation, Folgen mit/ohne Splitter), ST-32 A + Nachklang im Zimmer. Ablauf Kapitel 1 notiert. Neu ST-33, ST-34, ST-35 | 10, ki-plan, fragen |

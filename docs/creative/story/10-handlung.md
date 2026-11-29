@@ -68,7 +68,8 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 |---|---|---|
 | 1 | Abschied (ST-01) | entschieden: Box mit Brief, öffnet gegen Ende (ST-07). Vita weiß nichts von der Adoption (ST-13) |
 | 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch vom Professor, Aufnahmeprüfung, erster Splitter als Belohnung, erster Abend im Zimmer. Ende des Prologs. Hausmeister ist schon Homunkulus, erster des Professors (FG-20) |
-| 3 | Kapitel 1 (erstes Schuljahr) | beginnt mit dem Einführungsgebet am Incendium (ST-21), ein Ritual (ST-23). Vita spürt Wärme und Fülle, die anderen frösteln (ST-24), der Professor notiert es (ST-25). Streber unter Notendruck in Gefahr (ST-26, ST-27). Freundeskreis immer, Nachhilfe und Rettung nur ohne Splitter (ST-28), leiser Dankessatz (ST-29). Offen: ST-30 bis ST-32 |
+| 3 | Kapitel 1 (erstes Schuljahr) | beginnt mit dem Einführungsgebet am Incendium (ST-21), ein Ritual (ST-23). Vita spürt Wärme und Fülle, die anderen frösteln (ST-24), der Professor notiert es (ST-25). Streber unter Notendruck in Gefahr (ST-26, ST-27). Freundeskreis immer, Nachhilfe und Rettung nur ohne Splitter (ST-28), leiser Dankessatz (ST-29). Transmutation als Rätsel (ST-31), sonst später ersetzt (ST-30). Ende: Feier und Nachklang im Zimmer (ST-32). Offen: ST-33, ST-34 |
+| 4 | Kapitel 2 (zweites Schuljahr) | offen: Einstieg (ST-35) |
 
 ### 1. Abschied
 
@@ -247,22 +248,40 @@ Der echte Hausmeister lebt leer in den Verliesen der Regierung (Fabian, KI-11).
   Antwort (2026-11-29, Fabian): Vorschlag B. Ein Satz in die Richtung, dass er wegen der Nachhilfe anfängt, nicht mehr alles mit Splittern zu lösen, und jetzt das Gefühl hat, wirklich besser zu werden, ohne es weiter vortäuschen zu müssen.
   Folge (KI): Der Mitschüler hat also schon vorher Splitter benutzt, um gute Leistungen vorzutäuschen. Woher er sie hat, passt zum Muster des Professors (FG-20). Der Satz gibt es nur, wenn er gerettet wurde.
 
-- [ ] **ST-30 Was passiert mit dem Mitschüler, wenn das Rätsel mit Splitter gelöst wurde?**
+- [x] **ST-30 Was passiert mit dem Mitschüler, wenn das Rätsel mit Splitter gelöst wurde?**
   Warum wichtig: Ohne Nachhilfe ist er vermutlich nicht gerettet (Deutung zu ST-28). Das bestimmt, was der Spieler im ersten Durchgang verpasst, ohne es zu wissen.
   Optionen (KI): A) Er bleibt im Freundeskreis, wird aber im Lauf des Schuljahres unbemerkt durch einen Homunkulus ersetzt. B) Er wird schon am Ende von Kapitel 1 ersetzt, die Silhouette bleibt gleich. C) Die Deutung stimmt nicht: Er ist durch den Freundeskreis trotzdem gerettet.
   Vorschlag: A. Ein ersetzter Freund läuft weiter mit, so wie es das Kernbild vorsieht („Silhouette bleibt gleich“). Beim zweiten Durchgang fehlt der Satz aus ST-29, und man versteht warum.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag A. Die Deutung stimmt: Gerettet ist er nur mit Nachhilfe. Sonst bleibt er im Freundeskreis und wird im Lauf des Schuljahres unbemerkt durch einen Homunkulus ersetzt.
 
-- [ ] **ST-31 Welche Aufgabe löst Vita mit dem Mitschüler?**
+- [x] **ST-31 Welche Aufgabe löst Vita mit dem Mitschüler?**
   Warum wichtig: Das ist das Rätsel, an dem die Rettung hängt. Es muss ohne Splitter fair lösbar sein und zu seinem Notendruck passen.
   Optionen (KI): A) Ein Trank für eine Zwischenprüfung, den er allein nicht schafft. B) Eine Transmutation im Unterricht, bei der er vor allen zu versagen droht. C) Ein verlorener Gegenstand aus dem Labor, für den er bestraft würde.
   Vorschlag: A. Brauen ist die Hauptmechanik, und eine Prüfung passt zu seinem Druck.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag B. Eine Transmutation im Unterricht, die in der Prüfung wichtig wird. Hilft Vita ihm ohne Splitter, fängt er an, sie zu verstehen. Mit Splitter nutzt er auch in der Prüfung einen Splitter und danach weiterhin.
 
-- [ ] **ST-32 Wie endet Kapitel 1?**
+- [x] **ST-32 Wie endet Kapitel 1?**
   Warum wichtig: Zwischen den Kapiteln liegt etwa ein Schuljahr (ZL-07). Das Kapitelende ist der Übergang zum Zeitsprung.
   Optionen (KI): A) Mit einer Jahresabschlussfeier der Akademie. B) Mit der Abreise in die Ferien, Vita kehrt kurz zur Mutter zurück. C) Mit einem stillen Abend im Zimmer, wie am Ende des Prologs.
   Vorschlag: A. Alle Figuren sind an einem Ort, der Mitschüler kann dort seinen Satz sagen (ST-29), und die Feier zeigt die Akademie von ihrer glänzenden Seite.
+  Antwort (2026-11-29, Fabian): Vorschlag A, dazu ein kurzer Nachklang im Zimmer: ein direktes Gespräch mit der Zimmerpartnerin und dem Schüler, falls er in diesem Kapitel gerettet wurde. Man soll noch einmal sehen, dass zwischen diesen Figuren eine Freundschaft entstanden ist.
+
+- [ ] **ST-33 Ist der Mitschüler beim Nachklang dabei, wenn er nicht gerettet wurde?**
+  Warum wichtig: Fabian: im Nachklang ist „der potenziell gerettete Schüler“ dabei. Nicht gerettet ist er im Freundeskreis, aber inzwischen ein Homunkulus (ST-30).
+  Optionen (KI): A) Nein, dann sprechen nur Vita und die Zimmerpartnerin. B) Ja, er ist dabei, wirkt freundlich wie immer, aber sein Dankessatz fehlt. C) Ja, und er sagt einen leeren, glatten Satz, der beim zweiten Durchgang auffällt.
+  Vorschlag: B. Der Spieler sieht im ersten Durchgang dieselbe Freundschaft. Erst beim zweiten Durchgang merkt er, dass hier ein Homunkulus mit am Tisch saß.
+  Antwort: offen
+
+- [ ] **ST-34 Woher hat der Mitschüler seine Splitter?**
+  Warum wichtig: Er hat schon vor Vitas Hilfe Splitter benutzt (ST-29). Splitter sind begrenzt und wertvoll (EN-17), und er kommt aus einer armen Familie (ST-27).
+  Optionen (KI): A) Vom Professor, der ihn als begabten Schüler „fördert“. B) Er kauft sie heimlich von älteren Schülern und verschuldet sich. C) Er hat sie als Belohnungen der Akademie gesammelt.
+  Vorschlag: A. Das ist das Muster, mit dem der Professor schon den Hausmeister geleert hat (FG-20). Beim zweiten Durchgang erkennt man es sofort.
+  Antwort: offen
+
+- [ ] **ST-35 Womit beginnt Kapitel 2?**
+  Warum wichtig: Nach dem Zeitsprung beginnt das zweite Schuljahr (ZL-07). Der Einstieg legt den Ton für das nächste Kapitel fest.
+  Optionen (KI): A) Mit der Rückkehr aus den Ferien, Vita sieht ihre Freunde wieder. B) Mit der Ankunft des neuen Jahrgangs, Vita ist jetzt eine der Älteren. C) Mit einem Gerücht: Jemand an der Akademie sei „nicht mehr er selbst“.
+  Vorschlag: C. Die Geschichte bekommt Spannung, und das Gerücht kann zum Werwolf-Kapitel führen (EN-19, Benedict).
   Antwort: offen
 
 ### 3. Kapitel 1: Das erste Schuljahr
@@ -275,7 +294,19 @@ Der echte Hausmeister lebt leer in den Verliesen der Regierung (Fabian, KI-11).
 
 **Entschieden (Fabian, 2026-11-29):** Der Mitschüler ist ein Streber aus einer armen Familie, der unter großem Druck steht, gute Noten zu schaffen (ST-27). Vita hilft ihm bei einer Aufgabe und nimmt ihn in ihren Freundeskreis auf, egal wie die Aufgabe gelöst wurde. Löst sie die Aufgabe ohne Splitter, verspricht sie ihm Nachhilfe. Dadurch wird er ohne Splitter wirklich besser (ST-28). Dann sagt er am Ende sinngemäß, dass er wegen der Nachhilfe nicht mehr alles mit Splittern löst und das Gefühl hat, wirklich besser zu werden, ohne es vortäuschen zu müssen (ST-29).
 
-**Offen:** Was passiert, wenn die Aufgabe mit Splitter gelöst wurde (ST-30), welche Aufgabe es ist (ST-31) und wie Kapitel 1 endet (ST-32). Die Fragen stehen bei Abschnitt 2.
+**Entschieden (Fabian, 2026-11-29):** Die Aufgabe ist eine Transmutation im Unterricht, die in der Prüfung wichtig wird. Hilft Vita ihm ohne Splitter, fängt er an, sie zu verstehen. Mit Splitter nutzt er auch in der Prüfung einen Splitter und danach weiterhin (ST-31). Dann wird er im Lauf des Schuljahres unbemerkt durch einen Homunkulus ersetzt und bleibt trotzdem im Freundeskreis (ST-30).
+
+**Entschieden (Fabian, 2026-11-29):** Kapitel 1 endet mit der Jahresabschlussfeier der Akademie. Danach folgt ein kurzer Nachklang im Zimmer, ein Gespräch mit der Zimmerpartnerin und dem Mitschüler, falls er gerettet wurde. Man sieht, dass zwischen den Figuren eine Freundschaft entstanden ist (ST-32).
+
+**Ablauf Kapitel 1 (Stand):**
+
+1. Einführungsgebet am Incendium. Vita spürt Wärme, der Professor notiert es.
+2. Unterricht: Der Mitschüler droht bei einer Transmutation zu versagen. Vita hilft ihm (Rätsel, mit oder ohne Splitter lösbar).
+3. Ohne Splitter: Nachhilfe, er versteht die Transmutation, besteht die Prüfung aus eigener Kraft. Mit Splitter: Er nutzt auch in der Prüfung einen Splitter und macht weiter so.
+4. Jahresabschlussfeier. Gerettet: sein Dankessatz (ST-29).
+5. Nachklang im Zimmer mit der Zimmerpartnerin und dem Mitschüler.
+
+**Offen:** Ist er beim Nachklang dabei, wenn er nicht gerettet wurde (ST-33)? Woher hat er seine Splitter (ST-34)? Womit beginnt Kapitel 2 (ST-35)? Die Fragen stehen bei Abschnitt 2.
 
 **Vorschläge (KI):**
 

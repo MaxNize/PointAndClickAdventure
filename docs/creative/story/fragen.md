@@ -1,58 +1,58 @@
 # Fragen an Benedict und Fabian
 
-Stand: Der Mitschüler in Kapitel 1 ist ein Streber unter Notendruck. Löst Vita das Rätsel ohne Splitter, gibt sie ihm Nachhilfe, und er wird ohne Splitter besser. Jetzt: was passiert, wenn ein Splitter benutzt wurde, welche Aufgabe es ist und wie Kapitel 1 endet. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
+Stand: Kapitel 1 steht im Ablauf, vom Einführungsgebet bis zum Nachklang im Zimmer. Jetzt: eine Nachfrage zum Nachklang, woher der Mitschüler seine Splitter hat und womit Kapitel 2 beginnt. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
 
-## 1. Was passiert mit dem Mitschüler, wenn das Rätsel mit Splitter gelöst wurde?
+## 1. Ist der Mitschüler beim Nachklang dabei, wenn er nicht gerettet wurde?
 
-Ich verstehe deine Antwort so: Gerettet ist er nur mit der Nachhilfe, also nur ohne Splitter. Bitte bestätige das oder korrigiere es.
+Du schreibst „der potenziell gerettete Schüler“. Nicht gerettet ist er trotzdem im Freundeskreis, aber inzwischen ein Homunkulus.
 
-- **A** Er bleibt im Freundeskreis, wird aber im Lauf des Schuljahres unbemerkt durch einen Homunkulus ersetzt.
-- **B** Er wird schon am Ende von Kapitel 1 ersetzt, seine Silhouette bleibt gleich.
-- **C** Er ist durch den Freundeskreis trotzdem gerettet, die Nachhilfe ist nur ein Zusatz.
+- **A** Nein, dann sprechen nur Vita und die Zimmerpartnerin.
+- **B** Ja, er ist dabei und wirkt freundlich wie immer, aber sein Dankessatz fehlt.
+- **C** Ja, und er sagt einen glatten, leeren Satz, der beim zweiten Durchgang auffällt.
 
-Mein Vorschlag: A, weil ein ersetzter Freund weiter mitläuft und beim zweiten Durchgang auffällt, dass sein Dankessatz fehlt.
-
-**Deine Antwort:**
-
-<sub>Details: [ST-30](10-handlung.md)</sub>
-
-## 2. Welche Aufgabe löst Vita mit dem Mitschüler?
-
-An diesem Rätsel hängt die Rettung. Es muss ohne Splitter fair lösbar sein und zu seinem Notendruck passen.
-
-- **A** Ein Trank für eine Zwischenprüfung, den er allein nicht schafft.
-- **B** Eine Transmutation im Unterricht, bei der er vor allen zu versagen droht.
-- **C** Ein verlorener Gegenstand aus dem Labor, für den er bestraft würde.
-
-Mein Vorschlag: A, weil Brauen die Hauptmechanik ist und eine Prüfung zu seinem Druck passt.
+Mein Vorschlag: B, weil der Spieler dieselbe Freundschaft sieht und erst beim zweiten Durchgang merkt, dass ein Homunkulus dabei war.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-31](10-handlung.md)</sub>
+<sub>Details: [ST-33](10-handlung.md)</sub>
 
-## 3. Wie endet Kapitel 1?
+## 2. Woher hat der Mitschüler seine Splitter?
 
-Zwischen den Kapiteln liegt etwa ein Schuljahr. Das Kapitelende ist der Übergang zum Zeitsprung.
+Er hat schon vor Vitas Hilfe Splitter benutzt. Splitter sind selten und wertvoll, und er kommt aus einer armen Familie.
 
-- **A** Mit einer Jahresabschlussfeier der Akademie.
-- **B** Mit der Abreise in die Ferien, Vita fährt kurz zu ihrer Mutter zurück.
-- **C** Mit einem stillen Abend im Zimmer, wie am Ende des Prologs.
+- **A** Vom Professor, der ihn als begabten Schüler „fördert“.
+- **B** Er kauft sie heimlich von älteren Schülern und verschuldet sich.
+- **C** Er hat sie als Belohnungen der Akademie gesammelt.
 
-Mein Vorschlag: A, weil dort alle Figuren zusammen sind und der Mitschüler seinen Satz sagen kann.
+Mein Vorschlag: A, weil das genau das Muster ist, mit dem der Professor schon den Hausmeister geleert hat.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-32](10-handlung.md)</sub>
+<sub>Details: [ST-34](10-handlung.md)</sub>
+
+## 3. Womit beginnt Kapitel 2?
+
+Nach dem Zeitsprung beginnt das zweite Schuljahr. Der Einstieg legt den Ton für das nächste Kapitel fest.
+
+- **A** Mit der Rückkehr aus den Ferien, Vita sieht ihre Freunde wieder.
+- **B** Mit der Ankunft des neuen Jahrgangs, Vita ist jetzt eine der Älteren.
+- **C** Mit einem Gerücht: Jemand an der Akademie sei „nicht mehr er selbst“.
+
+Mein Vorschlag: C, weil es Spannung bringt und zu Benedicts Werwolf-Kapitel führen kann.
+
+**Deine Antwort:**
+
+<sub>Details: [ST-35](10-handlung.md)</sub>
 
 ---
 
 ## Zuletzt entschieden
 
+- Ohne Nachhilfe bleibt der Mitschüler im Freundeskreis und wird im Lauf des Schuljahres unbemerkt ersetzt (Fabian, ST-30).
+- Das Rätsel ist eine Transmutation, die in der Prüfung wichtig wird. Mit Splitter nutzt er auch danach weiter Splitter (Fabian, ST-31).
+- Kapitel 1 endet mit der Jahresabschlussfeier und einem Gespräch im Zimmer, das die Freundschaft zeigt (Fabian, ST-32).
 - Der Mitschüler ist ein Streber aus einer armen Familie unter großem Notendruck (Fabian, ST-27).
-- Vita hilft ihm und nimmt ihn in ihren Freundeskreis auf. Nachhilfe gibt es nur, wenn das Rätsel ohne Splitter gelöst wurde (Fabian, ST-28).
-- Wird er gerettet, sagt er, dass er dank der Nachhilfe besser wird, ohne etwas vortäuschen zu müssen (Fabian, ST-29).
-- Der echte Hausmeister lebt leer in den Verliesen der Regierung (Fabian, KI-11).
-- Der Professor bemerkt Vitas Reaktion beim Gebet und notiert sich still etwas (Fabian, ST-25).
+- Nachhilfe gibt es nur, wenn das Rätsel ohne Splitter gelöst wurde (Fabian, ST-28).
 
 ## Sonstiger Input
 
