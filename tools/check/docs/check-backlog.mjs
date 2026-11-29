@@ -20,20 +20,27 @@ function compare(row, issue) {
   return out.length ? [finding("docs.backlog_drift", row.id, 0, `#${issue.number}: ${out.join(" und ")} weicht vom Katalog ab`)] : [];
 }
 
-export function findBacklogProblems(rows, issues) {
+// Issues ohne Label `prozess`, gruppiert nach der ID im Titel.
+function issuesById(issues) {
   const byId = new Map();
   for (const i of issues.filter((x) => !x.labels.includes("prozess"))) {
     const id = TITLE_ID.exec(i.title)?.[1];
     if (id) byId.set(id, [...(byId.get(id) ?? []), i]);
   }
-  const problems = [];
-  const catalog = new Set(rows.filter((r) => !r.struck).map((r) => r.id));
-  for (const row of rows.filter((r) => !r.struck)) {
-    const found = byId.get(row.id) ?? [];
-    if (!found.length) problems.push(finding("docs.backlog_missing", row.id, 0, "kein Issue"));
-    else if (found.length > 1) problems.push(finding("docs.backlog_duplicate", row.id, 0, `Issues ${found.map((i) => `#${i.number}`).join(", ")}`));
-    else problems.push(...compare(row, found[0]));
-  }
+  return byId;
+}
+
+function rowProblems(row, found) {
+  if (!found.length) return [finding("docs.backlog_missing", row.id, 0, "kein Issue")];
+  if (found.length > 1) return [finding("docs.backlog_duplicate", row.id, 0, `Issues ${found.map((i) => `#${i.number}`).join(", ")}`)];
+  return compare(row, found[0]);
+}
+
+export function findBacklogProblems(rows, issues) {
+  const byId = issuesById(issues);
+  const active = rows.filter((r) => !r.struck);
+  const catalog = new Set(active.map((r) => r.id));
+  const problems = active.flatMap((row) => rowProblems(row, byId.get(row.id) ?? []));
   for (const [id, list] of byId)
     if (!catalog.has(id)) problems.push(finding("docs.backlog_orphan", id, 0, `#${list[0].number} steht nicht im Katalog`));
   return problems;

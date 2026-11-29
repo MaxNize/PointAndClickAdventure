@@ -38,22 +38,28 @@ function exec(step, cwd) {
   return { status: r.error ? null : r.status, stdout: r.stdout ?? "", error: r.error };
 }
 
+// Grund, warum ein Schritt fehlgeschlagen ist, oder null, wenn er grün ist.
+function failureReason(step, r) {
+  if (r.error) return `nicht startbar (${r.error.code ?? r.error.message})`;
+  const got = r.status === 0 ? r.stdout.trim() : "";
+  if (step.expect !== undefined && got !== step.expect) return `erwartet „${step.expect}“, gefunden „${got || "nicht gesetzt"}“`;
+  return r.status !== 0 ? `Exit-Code ${r.status}` : null;
+}
+
+// Gibt den Fehler aus und liefert den Exit-Code: den des Schritts, sonst 1.
+function reportFailure(step, r, reason) {
+  const hint = step.hint ? `. ${step.hint}` : "";
+  console.error(format(finding(step.rule, step.file, 0, `${step.id}: ${reason}${hint}`)));
+  console.error(`make ci: Abbruch bei ${step.id} (${step.file}).`);
+  return Number.isInteger(r.status) && r.status !== 0 && step.expect === undefined ? r.status : 1;
+}
+
 // Führt die Schritte aus und gibt den Exit-Code zurück: 0, wenn alle grün sind.
 export function runSteps(list, { cwd = repoRoot(), run = exec } = {}) {
   for (const step of list) {
     const r = run(step, cwd);
-    let reason = null;
-    const got = r.status === 0 ? r.stdout.trim() : "";
-    if (r.error) reason = `nicht startbar (${r.error.code ?? r.error.message})`;
-    else if (step.expect !== undefined && got !== step.expect) {
-      reason = `erwartet „${step.expect}“, gefunden „${got || "nicht gesetzt"}“`;
-    } else if (r.status !== 0) reason = `Exit-Code ${r.status}`;
-    if (reason) {
-      const hint = step.hint ? `. ${step.hint}` : "";
-      console.error(format(finding(step.rule, step.file, 0, `${step.id}: ${reason}${hint}`)));
-      console.error(`make ci: Abbruch bei ${step.id} (${step.file}).`);
-      return Number.isInteger(r.status) && r.status !== 0 && step.expect === undefined ? r.status : 1;
-    }
+    const reason = failureReason(step, r);
+    if (reason) return reportFailure(step, r, reason);
     console.log(`${step.id} ${step.file}: ok`);
   }
   console.log(`make ci: alle ${list.length} Schritte ok.`);
