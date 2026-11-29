@@ -1,58 +1,58 @@
 # Fragen an Benedict und Fabian
 
-Stand: Der Prolog steht, vom Abschied bis zum ersten Abend im Zimmer. Jetzt: Fabians Idee zum Kapitel der Zimmerpartnerin, wer schon ein Homunkulus ist und woher die Zimmerpartnerin die Splitter kennt. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
+Stand: Der Prolog steht. Das Kapitel der Zimmerpartnerin ist als mögliches spätes Kapitel vorgemerkt. Jetzt: wer im Personal schon ersetzt ist, was aus ihrem Geschwister wurde und womit Kapitel 1 beginnt. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
 
-## 1. Gerät die Zimmerpartnerin durch Splitter in Gefahr?
+## 1. Welche Stelle im Personal ist schon ersetzt?
 
-Fabians Idee: Sie löst fast alle Probleme mit Splittern und gerät dadurch in Gefahr. Bisher gilt aber: Der Preis der Splitter bleibt verborgen, Warnzeichen kommen erst kurz vor zu spät. Benedict, das betrifft deine Splitter-Regeln.
+Jemand vom Personal ist zu Spielbeginn schon ein Homunkulus. Der Ort bestimmt, wie oft der Spieler an ihm vorbeikommt.
 
-- **A** Ja. Ihr Verfall wirkt wie Schwermut oder Krankheit, niemand verbindet ihn mit den Splittern.
-- **B** Ja, aber erst spät im Spiel, wenn auch bei Vita die Warnzeichen beginnen.
-- **C** Nein, ihre Gefahr hat einen anderen Grund.
+- **A** Die Torwache, die jeden Tag sieht, wer kommt und geht.
+- **B** Die Küchenhilfe, die jeden Tag das Essen ausgibt.
+- **C** Der Hausmeister, der überall auf dem Gelände arbeitet.
 
-Mein Vorschlag: A, weil der Spieler die Folge sieht, aber nicht die Ursache, und ihr Kapitel beim zweiten Durchgang der deutlichste Hinweis wird.
-
-**Deine Antwort:**
-
-<sub>Details: [ST-19](10-handlung.md)</sub>
-
-## 2. Wer ist zu Spielbeginn schon ein Homunkulus?
-
-Genau eine Figur an der Akademie ist schon ersetzt. Sie ist die erste Spur für den zweiten Durchgang.
-
-- **A** Eine Lehrkraft, die bei der Aufnahmeprüfung dabei ist.
-- **B** Jemand vom Personal, z. B. am Tor oder in der Küche, den man täglich sieht.
-- **C** Ein Mitschüler, der mit Vita die Prüfung ablegt.
-
-Mein Vorschlag: B, weil man so eine Figur ständig sieht und nie beachtet.
+Mein Vorschlag: B, weil jemand, der kocht, ohne je zu probieren, erst beim zweiten Durchgang auffällt.
 
 **Deine Antwort:**
 
-<sub>Details: [FG-18](07-figuren.md)</sub>
+<sub>Details: [FG-19](07-figuren.md)</sub>
 
-## 3. Woher weiß die Zimmerpartnerin so viel über Splitter?
+## 2. Was ist aus dem älteren Geschwister der Zimmerpartnerin geworden?
 
-Splitter sind selten und wertvoll. Wer am ersten Abend begeistert davon erzählt, braucht einen Grund.
+Sie erzählt schon am ersten Abend davon. Sein Schicksal macht die Geschichte zum Vorbild oder zur stillen Warnung.
 
-- **A** Ihre Familie ist reich und benutzt Splitter zu Hause wie selbstverständlich.
-- **B** Ein älteres Geschwister war an der Akademie und hat davon geschwärmt.
-- **C** Sie hat vor Vita schon selbst einen Splitter bekommen und benutzt.
+- **A** Es hat die Akademie erfolgreich abgeschlossen und ist ihr großes Vorbild.
+- **B** Es ist nach der Akademie verschwunden, und die Familie spricht nicht darüber.
+- **C** Es arbeitet heute für die Regierung, sie sieht es kaum noch.
 
-Mein Vorschlag: A, weil es die Abhängigkeit der Gesellschaft zeigt und erklärt, warum sie später zu viele benutzt.
+Mein Vorschlag: B, weil das später ihre mentale Verfassung erklären kann, ohne jetzt etwas zu verraten.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-18](10-handlung.md)</sub>
+<sub>Details: [ST-20](10-handlung.md)</sub>
+
+## 3. Womit beginnt Kapitel 1?
+
+Nach dem Prolog beginnt das erste Schuljahr. Der Einstieg zeigt den Alltag an der Akademie und das Incendium.
+
+- **A** Mit dem ersten Unterrichtstag beim Professor.
+- **B** Mit einem Zeitsprung mitten ins erste Schuljahr.
+- **C** Mit dem Einführungsgebet der Erstjährigen am Incendium.
+
+Mein Vorschlag: C, weil der Spieler das Incendium und die vielen gleichen Silhouetten auf einmal sieht und Vita dort etwas anderes spürt als alle anderen.
+
+**Deine Antwort:**
+
+<sub>Details: [ST-21](10-handlung.md)</sub>
 
 ---
 
 ## Zuletzt entschieden
 
-- Der Prolog endet mit dem ersten Abend im Zimmer, damit man die Zimmerpartnerin besser kennenlernt (Fabian, ST-16).
+- Das Kapitel, in dem die Zimmerpartnerin durch Splitter in Gefahr gerät, ist als mögliches spätes Kapitel vorgemerkt. Der Überkonsum wirkt wie eine Sucht aus ihrer mentalen Verfassung (Fabian, ST-19).
+- Die Zimmerpartnerin kennt Splitter von einem älteren Geschwister, das an der Akademie war (Fabian, ST-18).
+- Der Homunkulus zu Spielbeginn ist jemand vom Personal, den man täglich sieht (Fabian, FG-18).
+- Der Prolog endet mit dem ersten Abend im Zimmer (Fabian, ST-16).
 - Die Zimmerpartnerin erzählt begeistert, wofür man Splitter benutzt (Fabian, ST-17).
-- Genau eine Figur an der Akademie ist zu Spielbeginn schon ein Homunkulus (Fabian, ZL-06).
-- Vita weiß nicht, dass sie adoptiert ist, und erfährt es erst aus dem Brief (Fabian, ST-13).
-- Der Professor gibt ihr das Rezeptbuch, den ersten Splitter gibt es als Belohnung für die Prüfung (Fabian, ST-14, ST-15).
 
 ## Sonstiger Input
 

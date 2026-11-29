@@ -67,7 +67,8 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 | # | Abschnitt | Stand |
 |---|---|---|
 | 1 | Abschied (ST-01) | entschieden: Box mit Brief, öffnet gegen Ende (ST-07). Vita weiß nichts von der Adoption (ST-13) |
-| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch vom Professor, Aufnahmeprüfung, erster Splitter als Belohnung, erster Abend im Zimmer. Ende des Prologs. Offen: woher die Zimmerpartnerin die Splitter kennt (ST-18), ihr Kapitel (ST-19) |
+| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch vom Professor, Aufnahmeprüfung, erster Splitter als Belohnung, erster Abend im Zimmer. Ende des Prologs. Offen: älteres Geschwister der Zimmerpartnerin (ST-20) |
+| 3 | Kapitel 1 (erstes Schuljahr) | offen: Einstieg (ST-21) |
 
 ### 1. Abschied
 
@@ -97,9 +98,9 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 **Entschieden (Fabian, 2026-11-29):** Der Professor gibt Vita das Rezeptbuch auf dem Weg zur Prüfung. Er erklärt, dass dieses Buch für die bevorstehende Prüfung von großer Wichtigkeit ist (ST-14). Für die bestandene Prüfung bekommt sie den ersten Splitter als Belohnung (ST-15).
 
-**Entschieden (Fabian, 2026-11-29):** Der Prolog endet mit dem ersten Abend im Zimmer nach der Prüfung, damit der Spieler die Zimmerpartnerin besser kennenlernt (ST-16). Was ein Splitter kann, erzählt die Zimmerpartnerin begeistert (ST-17). Zu Spielbeginn ist schon genau eine Figur an der Akademie ein Homunkulus (ZL-06, wer: FG-18).
+**Entschieden (Fabian, 2026-11-29):** Der Prolog endet mit dem ersten Abend im Zimmer nach der Prüfung, damit der Spieler die Zimmerpartnerin besser kennenlernt (ST-16). Was ein Splitter kann, erzählt die Zimmerpartnerin begeistert (ST-17). Zu Spielbeginn ist schon genau eine Figur an der Akademie ein Homunkulus, jemand vom Personal, den man täglich sieht (ZL-06, FG-18, welche Stelle: FG-19). Ihr Wissen über Splitter hat die Zimmerpartnerin von einem älteren Geschwister, das an der Akademie war (ST-18).
 
-**Offen:** Woher die Zimmerpartnerin so viel über Splitter weiß (ST-18) und ob Fabians Idee zu ihrem Kapitel wird (ST-19).
+**Offen:** Was aus dem älteren Geschwister geworden ist (ST-20), womit Kapitel 1 beginnt (ST-21). Fabians Idee zum Kapitel der Zimmerpartnerin ist als potenzielles spätes Kapitel eingetragen ([09-kapitel.md](09-kapitel.md)), Entscheidung offen (ST-19).
 
 **Vorschläge (KI):**
 
@@ -166,14 +167,28 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
   Potenzielle Idee (Fabian, nicht entschieden): Das Kapitel, in dem die Zimmerpartnerin in Gefahr schwebt, kommt daher, dass sie anfängt, mit Splittern so gut wie alle ihre Probleme zu lösen. Ausbau: ST-19.
   Deutung (KI): Ihre Begeisterung passt zum ersten Abend im Zimmer (ST-16). Dort erzählt sie es vermutlich. Nicht entschieden.
 
-- [ ] **ST-18 Woher weiß die Zimmerpartnerin so viel über Splitter?**
+- [x] **ST-18 Woher weiß die Zimmerpartnerin so viel über Splitter?**
   Warum wichtig: Splitter sind begrenzt und wertvoll (EN-17). Wer schon am ersten Abend begeistert davon erzählt, hat einen Grund dafür.
   Optionen (KI): A) Ihre Familie ist reich und benutzt Splitter zu Hause wie selbstverständlich. B) Ein älteres Geschwister war an der Akademie und hat davon geschwärmt. C) Sie hat vor Vita schon selbst einen Splitter bekommen und benutzt.
   Vorschlag: A. Es zeigt gleich, dass die Gesellschaft vom Incendium abhängt (KI-14), und gibt ihr einen Grund, später zu viele zu benutzen.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag B. Ein älteres Geschwister war an der Akademie und hat davon geschwärmt.
+  Dazu zum potenziellen Kapitel (Fabian): Der Überkonsum soll eher wie eine Sucht wirken. Sie schafft es in ihrer momentanen mentalen Verfassung nicht anders, selbst einfache Dinge hinzubekommen. Eingetragen in [09-kapitel.md](09-kapitel.md).
 
 - [ ] **ST-19 Wird die Splitter-Idee zum Kapitel der Zimmerpartnerin?**
   Warum wichtig: Fabians Idee: Sie gerät in Gefahr, weil sie fast alle Probleme mit Splittern löst. Das zeigt dem Spieler den Preis an einer anderen Figur. Der Preis soll aber verborgen bleiben, und Warnzeichen kommen erst kurz vor zu spät (EN-17, EN-21). Ohne Lösung verrät das Kapitel den Twist zu früh.
   Optionen (KI): A) Ja. Ihr Verfall wirkt wie Schwermut oder Krankheit, niemand bringt ihn mit den Splittern in Verbindung, wie bei der Mutter des Professors (KI-08). B) Ja, aber erst spät im Spiel, wenn bei Vita selbst die Warnzeichen beginnen. C) Nein, ihre Gefahr hat einen anderen Grund.
   Vorschlag: A. Der Spieler sieht die Folge, aber nicht die Ursache. Beim zweiten Durchgang ist ihr Kapitel der deutlichste Hinweis auf den Preis.
+  Stand (2026-11-29, Fabian): Erstmal offen lassen, aber als potenzielles spätes Kapitel eintragen. Eingetragen in [09-kapitel.md](09-kapitel.md). Nicht erneut stellen, bis die Handlung dort ist.
+  Antwort: offen, zurückgestellt
+
+- [ ] **ST-20 Was ist aus dem älteren Geschwister geworden?**
+  Warum wichtig: Die Zimmerpartnerin erzählt von ihm schon am ersten Abend. Sein Schicksal bestimmt, ob die Geschichte ein Vorbild oder eine stille Warnung ist.
+  Optionen (KI): A) Es hat die Akademie erfolgreich abgeschlossen und ist ihr großes Vorbild. B) Es ist nach der Akademie verschwunden, und die Familie spricht nicht darüber. C) Es arbeitet heute selbst für die Regierung, die Zimmerpartnerin sieht es kaum noch.
+  Vorschlag: B. Leere verschwinden in die Verliese (NA-11). Das Verschwinden kann später ihre mentale Verfassung erklären, ohne jetzt etwas zu verraten.
+  Antwort: offen
+
+- [ ] **ST-21 Womit beginnt Kapitel 1?**
+  Warum wichtig: Nach dem Prolog beginnt das erste Schuljahr (ZL-07). Der Einstieg legt fest, wie der Spieler den Alltag an der Akademie und das Incendium kennenlernt.
+  Optionen (KI): A) Mit dem ersten Unterrichtstag beim Professor. B) Mit einem Zeitsprung mitten ins erste Schuljahr. C) Mit dem Einführungsgebet der Erstjährigen am Incendium.
+  Vorschlag: C. Der Spieler sieht das Incendium, die Staatsreligion und die vielen gleichen Silhouetten auf einmal, und Vita spürt etwas anderes als die anderen (KI-21, FG-15).
   Antwort: offen

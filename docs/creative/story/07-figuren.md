@@ -163,13 +163,20 @@ Welche der vorhandenen Figuren welche Rolle in der Story bekommt. Grundlage: die
 - [ ] **FG-09 Gibt es ein Opfer, das der Spieler besonders mag?**
   Warum wichtig: Ein Verlust, der wehtut, macht den Twist stärker. Am besten eine Figur, mit der man im ersten Akt etwas zusammen erlebt.
   Stand (2026-11-29, Fabian): Vita hat eine Zimmerpartnerin, ihre erste Mitschülerin (ST-09). Sie wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr (ST-11, [10-handlung.md](10-handlung.md)). Damit ist sie eine starke Kandidatin für das Lieblingsopfer (Vorschlag, nicht entschieden).
-  Idee (2026-11-29, Fabian, als „potenzielle Idee“, nicht entschieden): Sie gerät in Gefahr, weil sie anfängt, so gut wie alle ihre Probleme mit Splittern zu lösen. Ausbau: ST-19 ([10-handlung.md](10-handlung.md)).
+  Idee (2026-11-29, Fabian, als „potenzielle Idee“, nicht entschieden): Sie gerät in Gefahr, weil sie anfängt, so gut wie alle ihre Probleme mit Splittern zu lösen. Ausbau: ST-19 ([10-handlung.md](10-handlung.md)). Fabian (2026-11-29): Erstmal offen, aber als potenzielles spätes Kapitel eingetragen ([09-kapitel.md](09-kapitel.md)). Der Überkonsum soll wie eine Sucht wirken: In ihrer mentalen Verfassung schafft sie selbst einfache Dinge nicht anders.
+  Herkunft ihres Wissens (2026-11-29, Fabian, ST-18): Ein älteres Geschwister war an der Akademie und hat von Splittern geschwärmt.
   Antwort: offen
 
-- [ ] **FG-18 Wer ist zu Spielbeginn schon ein Homunkulus?**
+- [x] **FG-18 Wer ist zu Spielbeginn schon ein Homunkulus?**
   Warum wichtig: Laut ZL-06 (Fabian) ist genau eine Figur an der Akademie schon ersetzt. Sie trägt die erste Spur für den zweiten Durchgang.
   Optionen (KI): A) Eine Lehrkraft, die bei der Aufnahmeprüfung dabei ist. B) Jemand vom Personal, z. B. am Tor oder in der Küche, den man täglich sieht. C) Ein Mitschüler, der mit Vita die Prüfung ablegt.
   Vorschlag: B. Eine Figur, die man ständig sieht und nie beachtet, passt zum Thema „Umriss bleibt, Seele weg“ und verrät im ersten Durchgang nichts.
+  Antwort (2026-11-29, Fabian): Vorschlag B. Es ist jemand vom Personal, den man täglich sieht. Welche Stelle: FG-19.
+
+- [ ] **FG-19 Welche Stelle im Personal ist schon ersetzt?**
+  Warum wichtig: Die Figur trägt die erste stille Spur. Ihr Ort bestimmt, wie oft der Spieler an ihr vorbeikommt.
+  Optionen (KI): A) Die Torwache, die jeden Tag sieht, wer kommt und geht. B) Die Küchenhilfe, die jeden Tag das Essen ausgibt. C) Der Hausmeister, der überall auf dem Gelände arbeitet.
+  Vorschlag: B. Essen ist ein Bild für Leben und Genuss. Wer kocht, ohne je zu probieren, fällt beim zweiten Durchgang auf (Hinweis aus der Tabelle zu FG-08). Namen aus den Assets (Maren usw.) werden nicht übernommen, Namensschema NA-10.
   Antwort: offen
 
 ## Verbündete

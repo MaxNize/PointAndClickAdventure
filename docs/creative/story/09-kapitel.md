@@ -77,4 +77,20 @@ Jedes Kapitel bekommt einen Abschnitt mit diesen Punkten:
 
 ## Kapitel
 
-Noch keine. Die Kapitel entstehen aus der Handlung ([10-handlung.md](10-handlung.md)).
+Noch keine festgelegt. Die Kapitel entstehen aus der Handlung ([10-handlung.md](10-handlung.md)).
+
+### Potenzielle Kapitel (nicht entschieden)
+
+#### Spätes Kapitel: Die Zimmerpartnerin und die Splitter
+
+**Herkunft:** Fabian, 2026-11-29, als potenzielles spätes Kapitel. Ob es so kommt, ist offen (ST-19).
+
+- Die Zimmerpartnerin, Vitas engste Freundin (ST-11), gerät in Gefahr, weil sie fast alle ihre Probleme mit Splittern löst.
+- Der Überkonsum wirkt wie eine Sucht. Sie schafft es in ihrer mentalen Verfassung nicht, selbst einfache Dinge anders hinzubekommen (Fabian).
+- Ihr Wissen über Splitter hat sie von einem älteren Geschwister, das an der Akademie war (ST-18).
+
+Offen und zu prüfen (KI):
+
+- Spannung zu EN-17 und EN-21 (Benedict): Der Preis der Splitter ist verborgen, Warnzeichen kommen erst kurz vor zu spät. Ein spätes Kapitel passt dazu besser als ein frühes. Ob der Spieler ihren Verfall mit den Splittern verbindet, ist offen.
+- Woher ihre mentale Verfassung kommt: offen.
+- Art der Rettung (EN-04): offen. Vorschlag: Vita hilft ihr, ein Problem ohne Splitter zu lösen.
