@@ -60,6 +60,7 @@ Welche der vorhandenen Figuren welche Rolle in der Story bekommt. Grundlage: die
   Empfehlung (KI, 2026-11-24, auf Benedicts Nachfrage): M1 mit einem Stachel. Die Eltern lieben sie wirklich. Sie wussten nur, dass sie „besonders“ ist und zur Alchemie gelenkt werden soll, und haben dafür Geld und Vorteile von der Regierung angenommen. Die Liebe ist echt, aber gekauft war sie auch. Damit bleibt die Frage „Was davon war echt?“ offen, und sie hat trotzdem etwas, an dem sie sich festhalten kann.
   Antwort (2026-11-24, Benedict): Die Empfehlung, „so wie Annie von *The Boys*“. Die Eltern wissen wenig, lieben sie wirklich und haben Geld und Vorteile angenommen, um sie zur Alchemie zu lenken.
   Konkretisierung (2026-11-28, Fabian, aus ST-05): Die Eltern wissen Bescheid vom Programm. Deshalb bleibt die Mutter bei der Box kryptisch. Sie kennen das Programm, aber (laut Entscheidung oben) wenig von der Wahrheit dahinter.
+  Ergänzung (2026-11-29, Fabian, ST-07): In der Box liegt ein Brief, der alles offenlegt, was die Eltern wissen. Das dürfen sie eigentlich nicht. Der Brief ist ihr Weg, Vita die Wahrheit an der Regierung vorbei zu sagen. Vita öffnet ihn erst gegen Ende.
   Vorbild: Übernommen wird die Rolle (Eltern lieben das Kind und lenken es zugleich gegen Geld). Nicht übernommen: Superhelden, Konzern, Handlung, Figuren.
   Korrektur (2026-11-24, Benedict): Ihre Gabe ist durch die Wiedergeburt wirklich „angeboren“. Das ist keine Lüge. Gelogen ist, woher sie kommt und wozu man sie lenkt.
   Vorschläge (überarbeitet 2026-11-24): A) Sie ist als Waise aufgewachsen und hat nur gehört, ihre Mutter sei „schwermütig“ geworden und verschwunden. Sie will herausfinden, wohin. B) Sie ist so begabt, dass die Akademie sie geholt hat, und sie genießt es, endlich etwas wert zu sein. C) Ihr Ziel ist ganz praktisch: Sie will mit der Alchemie Geld verdienen und raus aus der Armut, wie alle anderen.
@@ -160,7 +161,7 @@ Welche der vorhandenen Figuren welche Rolle in der Story bekommt. Grundlage: die
 
 - [ ] **FG-09 Gibt es ein Opfer, das der Spieler besonders mag?**
   Warum wichtig: Ein Verlust, der wehtut, macht den Twist stärker. Am besten eine Figur, mit der man im ersten Akt etwas zusammen erlebt.
-  Stand (2026-11-29, Fabian): Vita hat eine Zimmerpartnerin, ihre erste Mitschülerin (ST-09). Sie ist eine naheliegende Kandidatin (Vorschlag). Ihre Rolle: ST-11 ([10-handlung.md](10-handlung.md)).
+  Stand (2026-11-29, Fabian): Vita hat eine Zimmerpartnerin, ihre erste Mitschülerin (ST-09). Sie wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr (ST-11, [10-handlung.md](10-handlung.md)). Damit ist sie eine starke Kandidatin für das Lieblingsopfer (Vorschlag, nicht entschieden).
   Antwort: offen
 
 ## Verbündete

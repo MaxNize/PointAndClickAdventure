@@ -4,13 +4,13 @@
 
 ## Stand
 
-- Letzte Sitzung: 2026-11-29 (Sitzung 17)
-- HEAD zum Zeitpunkt der Sitzung: `1cbf0f2` (Branch `creative/temp`)
+- Letzte Sitzung: 2026-11-29 (Sitzung 18)
+- HEAD zum Zeitpunkt der Sitzung: `3c0b180` (Branch `creative/temp`)
 - Neu 2026-11-28: Fabian hat `docs/creative/meta/kapitel-zitate.md` angelegt (außerhalb des Story-Ordners, nicht von mir, inzwischen in `f270421` committet, Inhalt unverändert). Konzept „Zitat pro Kapitel“ ist festgelegt, gilt auch für den Prolog, und es ist ein Ausschnitt aus einem Werk der Welt (Witcher-Bücher als Form-Inspiration). Die Datei führt ME-01 noch als offen. Der Skill ändert sie nicht (Fabian: Skill nur im Story-Ordner).
 - Offen zum Zitat-Konzept: Länge des Ausschnitts, Zahl der Kapitel (KA-01). ME-03 entschieden (Passage mit Umgebung, Fabian).
-- ZL-07 entschieden (Fabian, 2026-11-29): ganze Schulzeit, etwa ein Kapitel pro Schuljahr, Zeitsprünge. Folge: Kapitelzahl = Zahl der Schuljahre (KA-01 bleibt offen, ergibt sich aus der Story). ST-07 ist damit wieder stellbar. Optionen relativ zur Schulzeit gehalten.
+- ZL-07 entschieden (Fabian, 2026-11-29): ganze Schulzeit, etwa ein Kapitel pro Schuljahr, Zeitsprünge. Folge: Kapitelzahl = Zahl der Schuljahre (KA-01 bleibt offen, ergibt sich aus der Story). ST-07 entschieden (Fabian): Box enthält einen Brief der Eltern, öffnet gegen Ende. „Gegen Ende“ als C gedeutet, im Chat offengelegt.
 - Phase: Der Rahmen steht. Benedict will die Story jetzt Stück für Stück aufbauen, statt Kapitelzahl und Kapitelarten vorab festzulegen. Welle 3 (Story aufbauen) beginnt: Spielfigur, Strippenzieher-Identität, Zeitrahmen, Anfang der Geschichte.
-- Wartet auf: ST-07, ST-11, ST-12 (in fragen.md). NA-16 laut Fabian vorerst offen gelassen, nicht erneut stellen. FG-17 laut Benedict später.
+- Wartet auf: ST-13, ST-14, ST-15 (in fragen.md). NA-16 laut Fabian vorerst offen gelassen, nicht erneut stellen. FG-17 laut Benedict später.
 - Handlung: Abschnitt 1 (Abschied) und 2 (Ankunft: Abholung, Vorstellung, Zimmer, Zimmerpartnerin, Weg zur Aufnahmeprüfung) in 10-handlung.md.
 - Deutung 2026-11-24: Benedicts „Zu 3: Das machen wir so“ als FG-15 (gefüllt statt geleert) gelesen, weil „Zu 3“ im Chat das Gefäß war. FG-16 (Name) bleibt offen. Im Chat offengelegt.
 - Zurückgestellt aus `fragen.md`: EN-14 (Benedict 2026-11-24: keine Fragen, die erst am Ende beantwortet werden müssen), KA-01, KA-02 (laut Benedict ergeben sie sich aus der Story), EN-23 (laut Benedict sehr viel später), EN-22 (später), EN-19 (geringe Priorität), KI-15, KI-16, AL-10, KA-03, KA-04.
@@ -143,15 +143,18 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 | ZL-09 | Welt nach dem Spiel                        | offen                  | –                                                                                             |
 | ZL-10 | Kapitelaufbau                              | teilweise              | jedes Kapitel mit eigenem Aufbau, siehe 09-kapitel.md                                          |
 | ST-01 | Wo beginnt die Geschichte? | entschieden 2026-11-24 | Abschied von der Adoptivmutter, Gefährt mit Beinen (Benedict) |
-| ST-02 | Abschiedsgeschenk der Mutter | entschieden 2026-11-28 | kleine Box, erst öffnen, wenn die Zeit gekommen ist (Fabian). Inhalt und Zeitpunkt: ST-05 |
+| ST-02 | Abschiedsgeschenk der Mutter | entschieden 2026-11-28 | kleine Box, erst öffnen, wenn die Zeit gekommen ist (Fabian). Inhalt 2026-11-29: Brief der Eltern mit allem, was sie wissen, am Programm vorbei (Fabian) |
 | ST-05 | Woran erkennt Vita, dass die Zeit für die Box gekommen ist? | entschieden 2026-11-28 | Mutter bleibt kryptisch, weil die Eltern vom Programm wissen. Box darf nach einem bestimmten Schuljahr geöffnet werden (Fabian). Welches: ST-07 |
 | ST-06 | Wer empfängt Vita an der Akademie? | entschieden 2026-11-28 | der Professor holt sie ab (Fabian) |
-| ST-07 | Nach welchem Schuljahr darf Vita die Box öffnen? | gestellt | ZL-07 jetzt geklärt, erneut gestellt. Vorschlag B (Hälfte der Schulzeit) |
+| ST-07 | Nach welchem Schuljahr darf Vita die Box öffnen? | entschieden 2026-11-29 | gegen Ende (als C gedeutet), weil der Brief die Wahrheit offenlegt (Fabian) |
 | ST-08 | Übergabe an den Professor, kennt die Mutter ihn? | entschieden 2026-11-29 | Mutter weiß nur von einer Kontaktperson der Schule, sieht den Professor zum ersten Mal (Fabian) |
 | ST-09 | Was passiert nach der Abholung als Erstes? | entschieden 2026-11-29 | Zimmer, Zimmerpartnerin. Professor wartet draußen, begleitet sie dann zur Aufnahmeprüfung (Fabian) |
 | ST-10 | Wie stellt sich der Professor vor? | entschieden 2026-11-29 | A: voller Name, Silhouette bleibt zunächst Einheitsform (Fabian) |
-| ST-11 | Wer ist die Zimmerpartnerin? | gestellt | neu. Vorschlag A (engste Freundin, später in Gefahr) |
-| ST-12 | Wie läuft die Aufnahmeprüfung ab? | gestellt | neu. Vorschlag B (Trank nach Rezept brauen) |
+| ST-11 | Wer ist die Zimmerpartnerin? | entschieden 2026-11-29 | A: engste Freundin, später in Gefahr (Fabian) |
+| ST-12 | Wie läuft die Aufnahmeprüfung ab? | entschieden 2026-11-29 | Rezeptbuch vorher. Mit Tränken und Alchemiegegenständen an Questgegenstände kommen, führt FA-G-06 und FA-G-07 ein (Fabian) |
+| ST-13 | Weiß Vita, dass sie adoptiert ist? | gestellt | neu. Vorschlag B (erfährt es erst aus dem Brief) |
+| ST-14 | Wer gibt Vita das Rezeptbuch? | gestellt | neu. Vorschlag A (Professor) |
+| ST-15 | Wann bekommt Vita den ersten Splitter? | gestellt | neu. Vorschlag B (Belohnung für die Prüfung) |
 | ST-03 | Gesichtsblindheit einführen | entschieden 2026-11-24 | Mutter erkennt sie. Silhouette ändert sich mit Vorstellung, Beziehung, einprägsamem Ereignis (Benedict) |
 | ST-04 | Name der Protagonistin | entschieden 2026-11-24 | Vita, Wunsch der Mutter. Sich selbst erfüllende Prophezeiung (Benedict) |
 | FG-01 | Spielfigur                                 | entschieden 2026-11-24 | die Alchemistin (Benedict)                                                                    |
@@ -206,6 +209,10 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 ## Entscheidungslog
 
 Neueste oben. Format: Datum, ID, Entscheidung, wer.
+
+- 2026-11-29, ST-12: Vita bekommt vor der Prüfung das Rezeptbuch. In der Prüfung kommt sie mit Tränken und Alchemiegegenständen an Questgegenstände. Führt Alchemie mit unbegrenzten Ressourcen und Questgegenstände ein. (Fabian)
+- 2026-11-29, ST-11: Die Zimmerpartnerin wird Vitas engste Freundin und ist später selbst in Gefahr. (Fabian)
+- 2026-11-29, ST-07/ST-02: In der Box liegt ein Brief der Eltern mit allem, was sie wissen. Das dürfen sie eigentlich nicht, das steht auch im Brief. Weg, Vita die Wahrheit am Programm vorbei zu sagen. Öffnen erst gegen Ende. (Fabian; „gegen Ende“ als C gedeutet)
 
 - 2026-11-29, ST-09: Der Professor bringt Vita zu ihrem Zimmer, dort trifft sie ihre Zimmerpartnerin. Er wartet draußen und begleitet sie danach zur Aufnahmeprüfung. (Fabian, C mit Ergänzung)
 - 2026-11-29, ST-10: Der Professor stellt sich mit vollem Namen vor. Seine Silhouette bleibt zunächst die Einheitsform. (Fabian)
@@ -323,7 +330,7 @@ Beobachtungen:
 | Anzeigename einer Figur abhängig vom Spielstand (Materialname, bis die Figur sich vorgestellt hat) | NA-10, FG-12 | Bedarf steht fest |
 | Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold                                                           | EN-16            | wartet            |
 | Textkarte vor dem ersten Raum eines Kapitels, auch vor dem Prolog (Zitat und Quelle aus dem Kapitel-JSON, ohne Zustand) | KA-05 | wartet, Story-Vorschlag, wenn es die Funktion nicht gibt |
-| Gegenstand, der sich erst nach einem bestimmten Schuljahr öffnen lässt (Box der Mutter). Braucht Zeitstand oder Kapitel-/Jahreszähler (EN-11). Spiel darf ohne Öffnen nie blockieren | ST-02, ST-05, ST-07 | wartet |
+| Gegenstand, der sich erst gegen Ende (vorletztes Schuljahr) öffnen lässt und dann einen lesbaren Brief freigibt (Box der Mutter). Braucht Zeitstand oder Kapitel-/Jahreszähler (EN-11). Spiel darf ohne Öffnen nie blockieren | ST-02, ST-05, ST-07 | wartet |
 | Lesbare Bücher in der Bibliothek (Titel, Autor, Passage mit Umgebung als längerer Text aus JSON), optional, an kein Rätsel gebunden | ME-02, ME-03 | Bedarf steht fest (ME-03). Prüfen, ob Hotspot-Text mehrere Absätze trägt |
 
 Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) und FA-G-07 (begrenzte Questgegenstände). Splitter als Questgegenstand mit Höchstmenge passt zu FA-G-07.
@@ -332,7 +339,7 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 
 - Professor als Abholer (ST-06), Vorschläge: Sein erster Auftritt trägt einen stillen Hinweis (z. B. Leuchtfarbe wie die Splitter). Die Mutter kennt ihn aus dem Programm, wirkt angespannt (ST-08 A). Ein Lehrbuch von Ovatio Gutta kann eines der Werke in der Bibliothek sein, mit Zitat aus dem zweiten Kapitel.
 - Bibliothek (ME-02), Vorschlag: Die Zitate gehören jeweils zu einem Buch mit eigenem Autor. Beim zweiten Durchgang führt das Autorenschild zu den Figuren. Ein Werk könnte auch von der Mutter des Strippenziehers oder von Vitas Mutter stammen.
-- Box (ST-02), Vorschläge, nicht gefragt: Inhalt erst spät klären (Benedict will Enthüllungen spät). Mögliche Inhalte: Vitas Plakette samt Rätsel um die untere Zeile, ein Brief, etwas aus dem Geld der Regierung. Die Box ist Hinweis auf die Bezahlung und die echte Liebe zugleich, wenn die Mutter sie selbst gebaut hat und der Inhalt gekauft ist. Die verworfenen Geschenke (Plakette in Fassung, Fingerhut, Uhr, Brief) können Inhalt werden.
+- Box (ST-02): Inhalt ist seit 2026-11-29 ein Brief (Fabian). Vorschläge, nicht gefragt: Der Brief kann zusätzlich Vitas Plakette enthalten (Rätsel um die untere Zeile). Der Brief kommt kurz vor dem Angebot des Professors im Finale und gibt Vita etwas Echtes, an dem sie sich festhalten kann (EN-15, nicht vorziehen). Frage für später: Ahnt die Regierung vom Brief, und was bedeutet das für die Eltern? Die Box ist Hinweis auf die Bezahlung und die echte Liebe zugleich, wenn die Mutter sie selbst gebaut hat und der Inhalt gekauft ist. Die verworfenen Geschenke (Plakette in Fassung, Fingerhut, Uhr, Brief) können Inhalt werden.
 - Werke der Welt (ME-02), Vorschläge: Die Quelle selbst darf Hinweis sein. Ein Lehrbuch der Akademie von Ovatio Gutta wäre beim zweiten Durchgang verräterisch (Name = Beifall/Tropfen). Ein Pilgerbuch der Regierung zeigt, wie Beten schöngeredet wird. Ein Brief der Mutter oder Köchin passt zur leeren Mutter.
 - Zitate (KA-05), Vorschläge: Beispiel B in meta/kapitel-zitate.md („Ich kenne dein Gesicht so gut, dass ich es nie ansehe“) trägt bei Vita eine dritte Lesart: Sie ist gesichtsblind. Prüfen, ob das den Twist im ersten Durchgang zu sehr anstupst. Ein Zitat im Prolog könnte aus einem Kinderreim über den Wunsch der Mutter stammen (Vita). Nur Vorschläge, nicht gefragt.
 - Kapitelnamen nach dem Großen Werk: Nigredo, Albedo, Citrinitas, Rubedo.
@@ -387,6 +394,8 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 - Der Professor nennt Vita einen falschen Vornamen (verfälschbar, NA-15). Sein Nachname verrät die Wahrheit, wenn man ihn versteht.
 
 ## Verworfen
+
+- 2026-11-29: ST-07 A und B (Box nach dem ersten Jahr, zur Hälfte). Fabian: gegen Ende. ST-11 B und C (Rivalin, schon Homunkulus). ST-12 A–C als Prüfungsform (Transmutation vor Prüfern, Trank nach Rezept, gemeinsame Prüfung). Fabian: Rezeptbuch vorher, Questgegenstände erspielen.
 
 - 2026-11-29: ZL-07 A–D und F (ein Tag, Prüfungswoche, Semester, zwei Schuljahre, ein Jahr plus Sprung ans Ende). Fabian wählt E. Die Idee „jede Nacht verschwindet jemand“ entfällt damit.
 - 2026-11-29: ST-09 A und B als erste Szene (Rundgang, direkt zur Prüfung). Fabian: erst Zimmer, Prüfung danach. ST-10 B und C (nur Kontaktperson, nur Nachname).
@@ -465,6 +474,7 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 - Fabian will, dass der Skill weiterhin nur den Story-Ordner ändert (2026-11-28). `meta/` wird gelesen und verlinkt, nie geschrieben und nie committet. Bei Änderungen dort im Bericht darauf hinweisen, dass `meta/` noch offene Stände führt.
 - Fabian verbindet Antworten mit eigenen Begründungen („weil die Eltern ja Bescheid wissen vom Programm“) und ergänzt Optionen („Option B: nach einem bestimmten Schuljahr“). Bei Mischantworten die Deutung im Dokument kennzeichnen (2026-11-28). Er denkt in Folgen für die Welt (Programm, Bibliothek als optionaler Ort).
 - Fabian beantwortet Fragen nummeriert und knapp im Chat, auch mit „erstmal offen“ (zurückstellen) und „nein, stattdessen …“ (eigene Alternative statt Optionen). Inspiration aus Büchern (Witcher) nur als Form, nicht als Inhalt.
+- Fabian denkt Szenen von der Spielmechanik her (Prüfung als Tutorial für FA-G-06 und FA-G-07) und beantwortet Zeitfragen über den Inhalt (Box: erst, was drin ist, dann wann). Optionen mit Bezug zu Mechanik und Anforderungen anbieten (2026-11-29).
 - Fabian wählt Optionen und ergänzt sie zu einer Abfolge (ST-09: C, dann B). Optionen dürfen sich deshalb kombinieren lassen (2026-11-29).
 - Fabian stellt Fragen zurück, wenn eine Voraussetzung fehlt („noch unklar, wie viel Zeit insgesamt vergeht“). Dann die Voraussetzung als nächste Frage stellen (2026-11-29).
 - Herkunft immer mit Namen angeben, nie „Creative“ (Korrektur von Benedict, 2026-11-20: „Wieso Idee von Creative? Ich bin Benedict“). Der Nutzer im Chat ist bisher immer Benedict. Ideen aus dem Treffen als *Treffen* (Fabian und Benedict) kennzeichnen.
@@ -506,3 +516,4 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 | 2026-11-29 | `f270421` | kein neuer Input (fragen.md leer, Story-Ordner unverändert, meta/kapitel-zitate.md nur committet). Fragen ST-07, ST-08, ME-03 bleiben gestellt | ki-plan |
 | 2026-11-29 | `512ec76` | Fabian: ST-07 zurückgestellt (Gesamtzeit unklar), ST-08 Mutter kennt nur Kontaktperson, sieht Professor zum ersten Mal, ME-03 B. Neu: ST-09, ST-10, ZL-07 mit Optionen D–F | 06, 09, 10, ki-plan, fragen |
 | 2026-11-29 | `1cbf0f2` | Fabian: ZL-07 ganze Schulzeit (Option E), ST-10 A, ST-09 Zimmer + Zimmerpartnerin, Professor wartet, dann Aufnahmeprüfung. ST-07 erneut gestellt, neu ST-11, ST-12 | 03, 06, 07, 08, 09, 10, ki-plan, fragen |
+| 2026-11-29 | `3c0b180` | Fabian: ST-07 Box mit Brief der Eltern, öffnen gegen Ende (als C gedeutet), ST-11 A, ST-12 Rezeptbuch vorher, Prüfung um Questgegenstände (FA-G-06/07). Neu ST-13, ST-14, ST-15 | 07, 10, ki-plan, fragen |

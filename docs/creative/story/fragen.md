@@ -1,58 +1,58 @@
 # Fragen an Benedict und Fabian
 
-Stand: Das Spiel umfasst die ganze Schulzeit, etwa ein Kapitel pro Jahr. An der Akademie geht es vom Zimmer zur Aufnahmeprüfung. Jetzt: die Box, die Zimmerpartnerin und die Prüfung. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
+Stand: Die Box enthält einen Brief der Eltern und geht erst gegen Ende auf. Die Aufnahmeprüfung führt Alchemie und Questgegenstände ein. Jetzt: was Vita über ihre Herkunft weiß, wer ihr das Rezeptbuch gibt und wann der erste Splitter kommt. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
 
-## 1. Nach welchem Schuljahr darf Vita die Box öffnen?
+## 1. Weiß Vita, dass sie adoptiert ist?
 
-Jetzt ist klar, dass das Spiel die ganze Schulzeit umfasst. Wie viele Jahre das sind, ergibt sich aus der Zahl der Kapitel, deshalb ist die Frage relativ gestellt.
+Der Abschied ist die erste Szene. Davon hängt ab, wie Mutter und Tochter miteinander reden und wie hart der Brief am Ende trifft.
 
-- **A** Nach dem ersten Schuljahr.
-- **B** Nach der Hälfte der Schulzeit.
-- **C** Nach dem vorletzten Schuljahr, kurz vor dem Ende.
+- **A** Ja, sie weiß es, kennt aber die Umstände nicht.
+- **B** Nein, sie erfährt es erst aus dem Brief.
+- **C** Sie ahnt es, die Eltern weichen der Frage immer aus.
 
-Mein Vorschlag: B, weil der Spieler die Box lange trägt und danach noch Spiel bleibt.
-
-**Deine Antwort:**
-
-<sub>Details: [ST-07](10-handlung.md)</sub>
-
-## 2. Wer ist die Zimmerpartnerin?
-
-Sie ist Vitas erste Mitschülerin und teilt mit ihr jahrelang ein Zimmer. Ihre Rolle bestimmt, wie sehr der Spieler später um sie bangt.
-
-- **A** Sie wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr.
-- **B** Sie ist eine Rivalin, die Vita die Bestnoten neidet.
-- **C** Sie ist schon zu Spielbeginn ein Homunkulus, ohne dass jemand es weiß.
-
-Mein Vorschlag: A, weil man eine Freundin aus dem eigenen Zimmer unbedingt retten will.
+Mein Vorschlag: B, weil der Brief dann die größte persönliche Enthüllung ist und der Abschied beim zweiten Durchgang ganz anders wirkt.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-11](10-handlung.md)</sub>
+<sub>Details: [ST-13](10-handlung.md)</sub>
 
-## 3. Wie läuft die Aufnahmeprüfung ab?
+## 2. Wer gibt Vita das Rezeptbuch?
 
-Die Prüfung ist das erste Rätsel des Spiels. Hier lernt der Spieler Steuerung und Alchemie.
+Das Rezeptbuch benutzt der Spieler am häufigsten. Wer es übergibt, steht von Anfang an neben der wichtigsten Mechanik.
 
-- **A** Vita soll vor Prüfern einen Gegenstand transmutieren.
-- **B** Vita braut einen Trank nach Rezept, die Zutaten sucht sie im Raum zusammen.
-- **C** Vita und ihre Zimmerpartnerin legen die Prüfung gemeinsam ab.
+- **A** Der Professor, auf dem Weg zur Prüfung.
+- **B** Die Zimmerpartnerin, die ihr altes Buch abgibt.
+- **C** Es liegt als Geschenk der Akademie im Zimmer bereit.
 
-Mein Vorschlag: B, weil Brauen das ganze Spiel trägt und der Spieler es hier ohne Druck lernt.
+Mein Vorschlag: A, weil er dann wie ein hilfsbereiter Gönner wirkt und man erst beim zweiten Durchgang sieht, dass er sie von Anfang an lenkt.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-12](10-handlung.md)</sub>
+<sub>Details: [ST-14](10-handlung.md)</sub>
+
+## 3. Wann bekommt Vita den ersten Splitter?
+
+Die Prüfung führt Alchemie und Questgegenstände ein. Die Splitter sind die dritte Mechanik und die große Versuchung des Spiels.
+
+- **A** In der Prüfung liegt ein Splitter „für den Notfall“ bereit.
+- **B** Als Belohnung für die bestandene Prüfung.
+- **C** Erst im ersten Kapitel.
+
+Mein Vorschlag: B, weil die Belohnung harmlos wirkt, aber schon zum Splitter-Test der Regierung gehört.
+
+**Deine Antwort:**
+
+<sub>Details: [ST-15](10-handlung.md)</sub>
 
 ---
 
 ## Zuletzt entschieden
 
-- Das Spiel umfasst die ganze Schulzeit, etwa ein Kapitel pro Schuljahr, mit Zeitsprüngen (Fabian, ZL-07).
+- In der Box liegt ein Brief der Eltern mit allem, was sie wissen, am Programm vorbei. Vita öffnet ihn erst gegen Ende (Fabian, ST-02, ST-07).
+- Die Zimmerpartnerin wird Vitas engste Freundin und ist später selbst in Gefahr (Fabian, ST-11).
+- Vor der Prüfung bekommt Vita das Rezeptbuch. In der Prüfung erspielt sie Questgegenstände mit Tränken und Alchemiegegenständen (Fabian, ST-12).
+- Das Spiel umfasst die ganze Schulzeit, etwa ein Kapitel pro Schuljahr (Fabian, ZL-07).
 - Der Professor stellt sich mit vollem Namen vor, seine Silhouette bleibt zunächst gleich (Fabian, ST-10).
-- Vita bringt ihre Sachen ins Zimmer und trifft ihre Zimmerpartnerin. Der Professor wartet draußen und begleitet sie zur Aufnahmeprüfung (Fabian, ST-09).
-- In der Bibliothek steht dieselbe Passage mit etwas Umgebung, ohne Deutung (Fabian, ME-03).
-- Die Mutter weiß nur von einer Kontaktperson an der Schule und sieht den Professor zum ersten Mal (Fabian, ST-08).
 
 ## Sonstiger Input
 

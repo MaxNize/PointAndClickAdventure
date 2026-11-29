@@ -30,6 +30,7 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 - [x] **ST-02 Was gibt die Mutter ihr zum Abschied mit?**
   Warum wichtig: Das erste Gespräch des Spiels. Ein Gegenstand von der Mutter ist ihr erstes Inventarstück und zeigt, dass die Liebe echt ist (FG-14).
   Antwort (2026-11-28, Fabian): Die Mutter gibt ihr eine kleine Box zum Abschied. Vita darf sie aber erst öffnen, wenn die Zeit dafür gekommen ist. Was in der Box ist: offen, bewusst spät zu klären. Wann sie aufgeht: ST-05, ST-07.
+  Inhalt (2026-11-29, Fabian, aus ST-07): ein Brief der Eltern. Er legt die Wahrheit über alles offen, was die Eltern wissen. Eigentlich dürfen sie das nicht, auch das steht im Brief. Der Brief ist ihr Weg, Vita die Wahrheit zu sagen, wenn sie alt genug ist, an der Regierung und am Programm vorbei.
 
 - [ ] **ST-05 Woran erkennt Vita, dass die Zeit für die Box gekommen ist?**
   Warum wichtig: Die Box ist das erste Inventarstück und ein Versprechen an den Spieler. Er soll sie nicht vergessen, aber auch nicht zu früh aufbrechen können. Fairness: Das Spiel darf ohne die Box nie in eine Sackgasse laufen (P-02).
@@ -40,13 +41,14 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
   Warum wichtig: Die erste fremde Silhouette. Hier sieht der Spieler zum ersten Mal, wie Gesichtsblindheit und Materialnamen wirken (ST-03, NA-10).
   Antwort (2026-11-28, Fabian): Der Professor holt sie ab. Der Professor ist Ovatio Gutta (FG-04, FG-16). Wie die Übergabe läuft: ST-08.
 
-- [ ] **ST-07 Nach welchem Schuljahr darf Vita die Box öffnen?**
+- [x] **ST-07 Nach welchem Schuljahr darf Vita die Box öffnen?**
   Warum wichtig: Damit die Box nach einem Schuljahr aufgeht, muss das Spiel mehrere Schuljahre umfassen. Das bestimmt, wie viel Zeit im Spiel vergeht (ZL-07).
   Optionen (KI): A) Nach dem ersten Schuljahr. B) Nach der Hälfte der Schulzeit. C) Nach dem vorletzten Schuljahr, kurz vor dem Ende.
   Vorschlag: B. Der Spieler trägt die Box lange mit sich, und es bleibt noch Spiel danach. Ein Satz der Mutter bleibt hängen und lässt sich beim zweiten Durchgang neu lesen (wie die Zitate, KA-05).
   Stand (2026-11-29, Fabian): Noch unbeantwortet lassen, weil unklar ist, wie viel Zeit im Spiel insgesamt vergeht. Erst ZL-07 klären ([06-timeline.md](06-timeline.md)).
   Stand (2026-11-29, Fabian, ZL-07): Das Spiel umfasst die ganze Schulzeit, etwa ein Kapitel pro Schuljahr. Die Frage ist damit wieder offen gestellt. Da die Kapitelzahl noch offen ist (KA-01), beziehen sich die Optionen auf die Stelle in der Schulzeit, nicht auf eine feste Jahreszahl.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): In der Box ist ein Brief, der die Wahrheit über alles offenlegt, was die Eltern wissen (siehe ST-02). Deshalb soll Vita sie erst gegen Ende öffnen dürfen.
+  Deutung (KI): „Gegen Ende“ als Option C gelesen, nach dem vorletzten Schuljahr. Fairness (P-02): Kein Rätsel darf am Brief hängen, ohne den Brief muss das Spiel lösbar bleiben.
 
 - [x] **ST-08 Wie verläuft die Übergabe an den Professor, und kennt die Mutter ihn?**
   Warum wichtig: Die Mutter weiß vom Programm (ST-05). Kennt sie den Professor, zeigt schon die erste Szene, dass sie mehr weiß, als sie sagt.
@@ -64,14 +66,16 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 | # | Abschnitt | Stand |
 |---|---|---|
-| 1 | Abschied (ST-01) | Rahmen und Abschiedsgeschenk entschieden, offen: Schuljahr der Box (ST-07, wartet auf ZL-07) |
-| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich mit vollem Namen vor. Zimmer, Zimmerpartnerin, dann Aufnahmeprüfung. Offen: Zimmerpartnerin (ST-11), Prüfung (ST-12) |
+| 1 | Abschied (ST-01) | entschieden: Box mit Brief, öffnet gegen Ende (ST-07). Offen: Weiß Vita von der Adoption? (ST-13) |
+| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch, Aufnahmeprüfung. Offen: wer das Rezeptbuch gibt (ST-14), erster Splitter (ST-15) |
 
 ### 1. Abschied
 
 **Entschieden (Benedict, 2026-11-24):** Die Adoptivmutter fährt die Protagonistin in einem Gefährt mit Beinen statt Rädern zur Akademie. Sie verabschiedet sie liebevoll. Danach findet der Spieler Stück für Stück in die Welt.
 
-**Entschieden (Fabian, 2026-11-28):** Zum Abschied gibt die Mutter ihr eine kleine Box, die sie erst öffnen darf, wenn die Zeit dafür gekommen ist (ST-02). Die Mutter bleibt kryptisch, weil sie vom Programm weiß. Die Box darf nach einem bestimmten Schuljahr geöffnet werden (ST-05, offen: welches, ST-07). Auch der Prolog beginnt mit einem Zitat aus einem Werk dieser Welt (KA-05, [09-kapitel.md](09-kapitel.md)).
+**Entschieden (Fabian, 2026-11-28):** Zum Abschied gibt die Mutter ihr eine kleine Box, die sie erst öffnen darf, wenn die Zeit dafür gekommen ist (ST-02). Die Mutter bleibt kryptisch, weil sie vom Programm weiß. Die Box darf nach einem bestimmten Schuljahr geöffnet werden (ST-05). Auch der Prolog beginnt mit einem Zitat aus einem Werk dieser Welt (KA-05, [09-kapitel.md](09-kapitel.md)).
+
+**Entschieden (Fabian, 2026-11-29):** In der Box ist ein Brief der Eltern. Er legt offen, was sie wissen, obwohl sie das eigentlich nicht dürfen, und sagt das auch. Es ist ihr Weg, Vita die Wahrheit an der Regierung und am Programm vorbei zu sagen, wenn sie alt genug ist. Vita darf die Box erst gegen Ende öffnen (ST-02, ST-07).
 
 **Was der Spieler mitnimmt:** Diese Mutter liebt ihre Tochter. Das ist wahr (FG-14). Er weiß noch nicht, dass sie dafür bezahlt wurde.
 
@@ -89,7 +93,9 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 **Entschieden (Fabian, 2026-11-29):** Der Professor stellt sich mit vollem Namen vor, Ovatio Gutta. Seine Silhouette bleibt zunächst die Einheitsform (ST-10). Er bringt Vita zu ihrem Zimmer. Dort trifft sie ihre erste Mitschülerin, ihre Zimmerpartnerin. Der Professor geht nicht weg, sondern wartet draußen. Nachdem Vita ihre Sachen weggebracht hat, begleitet er sie zur Aufnahmeprüfung (ST-09).
 
-**Offen:** Wer die Zimmerpartnerin ist (ST-11) und wie die Aufnahmeprüfung abläuft (ST-12).
+**Entschieden (Fabian, 2026-11-29):** Die Zimmerpartnerin wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr (ST-11). Vor der Prüfung bekommt Vita das Rezeptbuch. In der Aufnahmeprüfung kommt sie mit Tränken und Alchemiegegenständen an Questgegenstände. Die Prüfung führt so die Alchemie mit unbegrenzten Ressourcen und die Questgegenstände ein (ST-12).
+
+**Offen:** Wer das Rezeptbuch übergibt (ST-14) und wann der erste Splitter kommt (ST-15).
 
 **Vorschläge (KI):**
 
@@ -111,14 +117,32 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
   Vorschlag: A. Der Spieler sieht sofort, dass ein Name allein die Silhouette nicht ändert.
   Antwort (2026-11-29, Fabian): Vorschlag A.
 
-- [ ] **ST-11 Wer ist die Zimmerpartnerin?**
+- [x] **ST-11 Wer ist die Zimmerpartnerin?**
   Warum wichtig: Sie ist die erste Mitschülerin und lebt mit Vita zusammen. Ihre Rolle bestimmt, wie sehr der Spieler später um sie bangt.
   Optionen (KI): A) Sie wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr. B) Sie ist eine Rivalin, die Vita die Bestnoten neidet. C) Sie ist schon zu Spielbeginn ein Homunkulus (ZL-06).
   Vorschlag: A. Wer jahrelang mit ihr ein Zimmer teilt, will sie retten. Das gibt dem ersten Rettungskapitel Gewicht.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag A. Sie wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr.
 
-- [ ] **ST-12 Wie läuft die Aufnahmeprüfung ab?**
+- [x] **ST-12 Wie läuft die Aufnahmeprüfung ab?**
   Warum wichtig: Die Prüfung ist das erste Rätsel des Spiels und bringt dem Spieler die Steuerung und die Alchemie bei.
   Optionen (KI): A) Vita soll vor Prüfern einen Gegenstand transmutieren. B) Vita braut einen Trank nach Rezept, die Zutaten sucht sie im Raum zusammen. C) Vita und ihre Zimmerpartnerin legen die Prüfung gemeinsam ab.
   Vorschlag: B. Brauen ist eine Mechanik, die das ganze Spiel trägt, und der Spieler lernt sie ohne Druck kennen.
+  Antwort (2026-11-29, Fabian): Vita bekommt vor der Prüfung das Rezeptbuch. In der Prüfung soll sie mit Tränken und Alchemiegegenständen an Questgegenstände kommen. So lernt der Spieler gleich die Alchemie mit unbegrenzten Ressourcen (FA-G-06) und die Questgegenstände mit fester Menge (FA-G-07) kennen.
+
+- [ ] **ST-13 Weiß Vita, dass sie adoptiert ist?**
+  Warum wichtig: Der Abschied ist die erste Szene. Ob Vita die Mutter als Adoptivmutter kennt, ändert jedes Wort darin und bestimmt, wie hart der Brief am Ende trifft.
+  Optionen (KI): A) Ja, sie weiß es, kennt aber die Umstände nicht. B) Nein, sie erfährt es erst aus dem Brief. C) Sie ahnt es, die Eltern weichen der Frage immer aus.
+  Vorschlag: B. Der Brief wird dann zur größten persönlichen Enthüllung, und der Abschied liest sich beim zweiten Durchgang ganz neu.
+  Antwort: offen
+
+- [ ] **ST-14 Wer gibt Vita das Rezeptbuch?**
+  Warum wichtig: Das Rezeptbuch ist der Gegenstand, den der Spieler am häufigsten benutzt. Wer es übergibt, steht von Anfang an neben der wichtigsten Mechanik.
+  Optionen (KI): A) Der Professor auf dem Weg zur Prüfung. B) Die Zimmerpartnerin, die ihr altes Buch abgibt. C) Es liegt als Geschenk der Akademie im Zimmer bereit.
+  Vorschlag: A. Der Professor wirkt als hilfsbereiter Gönner. Beim zweiten Durchgang sieht man, dass er sie von Anfang an lenkt.
+  Antwort: offen
+
+- [ ] **ST-15 Wann bekommt Vita den ersten Splitter?**
+  Warum wichtig: Die Prüfung führt Alchemie und Questgegenstände ein. Die Splitter sind die dritte Mechanik und die Versuchung des Spiels (EN-17, EN-20).
+  Optionen (KI): A) In der Prüfung liegt ein Splitter „für den Notfall“ bereit. B) Als Belohnung für die bestandene Prüfung. C) Erst im ersten Kapitel.
+  Vorschlag: B. Die Belohnung wirkt harmlos und ist schon Teil des Splitter-Tests der Regierung (FG-13). Die Prüfung bleibt ein reines Lernrätsel.
   Antwort: offen
