@@ -2,11 +2,12 @@
 // nach dem Einhängen gemessen, damit Transforms in der Figur (z. B. an der Ansichtsgruppe) richtig mitzählen.
 import type { ContentIndex } from "../core/content/load.ts";
 import type { Actor } from "../core/scene/actors.ts";
-import { depthScale } from "../core/scene/depth.ts";
 import type { ContentError, Room } from "../core/schema/index.ts";
+import { actorPlacer, type Pose } from "./actorPose.ts";
 import { parseSvg, prefixIds, SVG_NS, viewBoxOf } from "./svgEmbed.ts";
 
-export type BuiltActor = { element?: SVGGElement; errors: ContentError[]; layout: () => void };
+/** `place` setzt Position, Skalierung und Ansicht neu, z. B. bei jeder Bewegung (FA-E-07). */
+export type BuiltActor = { element?: SVGGElement; errors: ContentError[]; layout: () => void; place?: (pose: Pose) => void };
 
 const VIEW_OF = { left: "view-side", right: "view-side", front: "view-front", back: "view-back" } as const;
 const VIEWS = Object.values(VIEW_OF);
@@ -56,14 +57,7 @@ export function buildActor(actor: Actor, content: ContentIndex, room: Room): Bui
   outer.append(body);
   prefixIds(body, actor.key);
 
-  const scale = depthScale(actor.y, room.depth) * source.unit(viewBoxOf(root)?.height ?? 1);
-  const layout = () => {
-    const a = body.querySelector<SVGGraphicsElement>("[data-active-anchor]")!;
-    const box = a.getBBox();
-    const m = body.getCTM()!.inverse().multiply(a.getCTM()!);
-    const p = new DOMPoint(box.x + box.width / 2, box.y + box.height / 2).matrixTransform(m);
-    const sx = actor.facing === "left" ? -scale : scale;
-    outer.setAttribute("transform", `translate(${actor.x} ${actor.y}) scale(${sx} ${scale}) translate(${-p.x} ${-p.y})`);
-  };
-  return { element: outer, errors: [], layout };
+  const unit = source.unit(viewBoxOf(root)?.height ?? 1);
+  const place = actorPlacer({ outer, body, key: actor.key, kind: actor.kind, depth: room.depth, unit });
+  return { element: outer, errors: [], layout: () => place(actor), place };
 }

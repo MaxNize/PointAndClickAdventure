@@ -1,0 +1,31 @@
+// DEV-Testzugang `window.__engine` (FA-E-07, Engine-Konzept: DEV-Testzugang). Nur im Entwicklungs-Build, dynamisch
+// geladen aus render/useRuntime.ts. E2E-Tests und Werkzeuge lesen den Zustand und schicken Befehle wie die Darstellung.
+// Neue Funktionen (z. B. `setFlag`, FA-E-23) kommen in `EngineTestHandle` und `installTestHandle` dazu.
+import type { CommandResult } from "../core/runtime/commands.ts";
+import type { Runtime } from "../core/runtime/runtime.ts";
+import { snapshotState, type StateSnapshot } from "../core/runtime/state.ts";
+
+export type EngineTestHandle = {
+  /** Zustand als JSON-Kopie: Raum, Spielfigur (Position, Blickrichtung, Weg), Flags sortiert, Inventar. */
+  getState(): StateSnapshot;
+  /** Befehl wie aus der Darstellung, z. B. `{ type: "walkTo", point: [1500, 800] }`. */
+  dispatch(command: unknown): CommandResult;
+};
+
+declare global {
+  interface Window {
+    __engine?: EngineTestHandle;
+  }
+}
+
+/** Setzt `window.__engine`. Die Rückgabe entfernt ihn wieder, falls er noch zu dieser Laufzeit gehört. */
+export function installTestHandle(runtime: Runtime): () => void {
+  const handle: EngineTestHandle = {
+    getState: () => snapshotState(runtime.state),
+    dispatch: (command) => runtime.dispatch(command),
+  };
+  window.__engine = handle;
+  return () => {
+    if (window.__engine === handle) delete window.__engine;
+  };
+}

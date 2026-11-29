@@ -1,0 +1,39 @@
+// Typisierter Event-Bus des Kerns (FA-E-07, Engine-Konzept: Befehle und Ereignisse). Der Kern meldet Änderungen,
+// die Darstellung hört zu. Jedes Ereignis hat einen Typ in `EngineEvents`. Neue Ereignisse kommen dort dazu.
+import type { Facing } from "../schema/index.ts";
+
+/** Fehler zur Laufzeit mit stabilem Code `<bereich>.<grund>` (Asset-Vertrag: Fehlercodes). */
+export type RuntimeError = { code: string; message: string };
+
+export type EngineEvents = {
+  /** Ein Akteur hat sich bewegt. `actor` ist der Schlüssel wie in `data-actor`, die Spielfigur heißt `player`. */
+  actorMoved: { actor: string; x: number; y: number; facing: Facing; moving: boolean };
+  /** Ein Raum ist aktiv geworden. */
+  roomEntered: { room: string };
+  /** Ein Befehl ist gescheitert. */
+  error: RuntimeError;
+};
+
+export type Listener<T> = (payload: T) => void;
+
+export type EventBus<E> = {
+  /** Meldet einen Zuhörer an. Die Rückgabe meldet ihn wieder ab. */
+  on<K extends keyof E>(type: K, listener: Listener<E[K]>): () => void;
+  emit<K extends keyof E>(type: K, payload: E[K]): void;
+};
+
+export function createEventBus<E>(): EventBus<E> {
+  const listeners = new Map<keyof E, Set<Listener<never>>>();
+  return {
+    on(type, listener) {
+      const set = listeners.get(type) ?? new Set();
+      listeners.set(type, set);
+      set.add(listener as Listener<never>);
+      return () => void set.delete(listener as Listener<never>);
+    },
+    emit(type, payload) {
+      // Kopie, damit Zuhörer sich während der Meldung ab- oder anmelden dürfen.
+      for (const listener of [...(listeners.get(type) ?? [])]) (listener as Listener<typeof payload>)(payload);
+    },
+  };
+}

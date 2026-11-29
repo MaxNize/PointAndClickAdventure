@@ -8,12 +8,14 @@ import { initialState } from "../core/state/conditions.ts";
 import { ErrorList } from "./ErrorList.tsx";
 import { RoomView } from "./RoomView.tsx";
 import { buildRoomSvg } from "./roomSvg.ts";
+import { useRuntime } from "./useRuntime.ts";
 import "./game.css";
 
 const { content, errors: loadErrors } = validateContent(browserContentFiles());
 
 export function Game() {
   const game = content.game;
+  const runtime = useRuntime(content);
   const start = game ? content.rooms.get(game.startRoom) : undefined;
   const scene = useMemo(() => {
     if (!game || !start) return undefined;
@@ -23,7 +25,7 @@ export function Game() {
   }, [game, start]);
   return (
     <main className="game" data-testid="game">
-      {scene ? <RoomView room={scene.room} /> : <p className="no-room">Kein Startraum. Details in der Fehlerliste.</p>}
+      {scene ? <RoomView room={scene.room} runtime={runtime} /> : <p className="no-room">Kein Startraum. Details in der Fehlerliste.</p>}
       <ErrorList errors={[...loadErrors, ...(scene?.errors ?? [])]} />
     </main>
   );
