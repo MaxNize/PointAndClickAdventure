@@ -67,7 +67,7 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 | # | Abschnitt | Stand |
 |---|---|---|
 | 1 | Abschied (ST-01) | entschieden: Box mit Brief, öffnet gegen Ende (ST-07). Vita weiß nichts von der Adoption (ST-13) |
-| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch vom Professor, Aufnahmeprüfung, erster Splitter als Belohnung. Offen: Ende des Prologs (ST-16), Erklärung des Splitters (ST-17) |
+| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch vom Professor, Aufnahmeprüfung, erster Splitter als Belohnung, erster Abend im Zimmer. Ende des Prologs. Offen: woher die Zimmerpartnerin die Splitter kennt (ST-18), ihr Kapitel (ST-19) |
 
 ### 1. Abschied
 
@@ -97,7 +97,9 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 **Entschieden (Fabian, 2026-11-29):** Der Professor gibt Vita das Rezeptbuch auf dem Weg zur Prüfung. Er erklärt, dass dieses Buch für die bevorstehende Prüfung von großer Wichtigkeit ist (ST-14). Für die bestandene Prüfung bekommt sie den ersten Splitter als Belohnung (ST-15).
 
-**Offen:** Wo der Prolog endet (ST-16) und wie Vita erfährt, was ein Splitter kann (ST-17).
+**Entschieden (Fabian, 2026-11-29):** Der Prolog endet mit dem ersten Abend im Zimmer nach der Prüfung, damit der Spieler die Zimmerpartnerin besser kennenlernt (ST-16). Was ein Splitter kann, erzählt die Zimmerpartnerin begeistert (ST-17). Zu Spielbeginn ist schon genau eine Figur an der Akademie ein Homunkulus (ZL-06, wer: FG-18).
+
+**Offen:** Woher die Zimmerpartnerin so viel über Splitter weiß (ST-18) und ob Fabians Idee zu ihrem Kapitel wird (ST-19).
 
 **Vorschläge (KI):**
 
@@ -150,14 +152,28 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
   Antwort (2026-11-29, Fabian): Vorschlag B. Den ersten Splitter bekommt Vita als Belohnung für die bestandene Prüfung.
   Offen (nicht jetzt fragen): Wer ihn überreicht, berührt FG-17 (wer die Test-Splitter verteilt). Benedict will das später klären.
 
-- [ ] **ST-16 Wo endet der Prolog?**
+- [x] **ST-16 Wo endet der Prolog?**
   Warum wichtig: Ein Kapitel entspricht etwa einem Schuljahr (ZL-07), und auch der Prolog hat ein Zitat (KA-05). Wo der Prolog aufhört, bestimmt, wo Kapitel 1 beginnt.
   Optionen (KI): A) Der Prolog reicht vom Abschied bis zur bestandenen Prüfung mit dem ersten Splitter. Kapitel 1 beginnt am ersten Schultag. B) Der Prolog ist nur der Abschied. Die Ankunft ist schon Kapitel 1. C) Der Prolog endet mit dem ersten Abend im Zimmer nach der Prüfung.
   Vorschlag: A. Der Prolog ist dann ein abgeschlossenes Tutorial mit allen drei Mechaniken, und Kapitel 1 kann frei mit der Geschichte beginnen.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag C. Der Prolog endet mit dem ersten Abend im Zimmer nach der Prüfung, damit der Spieler die Zimmerpartnerin noch besser kennenlernt.
 
-- [ ] **ST-17 Wie erfährt Vita, was ein Splitter kann?**
+- [x] **ST-17 Wie erfährt Vita, was ein Splitter kann?**
   Warum wichtig: Spieler sollen Splitter für eine harmlose Hilfe halten (EN-17). Dafür müssen sie wissen, dass ein Splitter ein Rätsel sofort löst (EN-20), ohne vom Preis zu erfahren.
   Optionen (KI): A) Bei der Übergabe heißt es: Ein Splitter löst eine Aufgabe sofort, also sparsam benutzen. B) Niemand erklärt es, der Spieler findet es selbst heraus. C) Die Zimmerpartnerin erzählt begeistert, wofür man Splitter benutzt.
   Vorschlag: A. Der Spieler kennt den Nutzen, und „sparsam“ klingt nach knappem Gut, nicht nach Gefahr. Beim zweiten Durchgang klingt es wie eine Warnung.
+  Antwort (2026-11-29, Fabian): Vorschlag C. Die Zimmerpartnerin erzählt begeistert, wofür man Splitter benutzt.
+  Potenzielle Idee (Fabian, nicht entschieden): Das Kapitel, in dem die Zimmerpartnerin in Gefahr schwebt, kommt daher, dass sie anfängt, mit Splittern so gut wie alle ihre Probleme zu lösen. Ausbau: ST-19.
+  Deutung (KI): Ihre Begeisterung passt zum ersten Abend im Zimmer (ST-16). Dort erzählt sie es vermutlich. Nicht entschieden.
+
+- [ ] **ST-18 Woher weiß die Zimmerpartnerin so viel über Splitter?**
+  Warum wichtig: Splitter sind begrenzt und wertvoll (EN-17). Wer schon am ersten Abend begeistert davon erzählt, hat einen Grund dafür.
+  Optionen (KI): A) Ihre Familie ist reich und benutzt Splitter zu Hause wie selbstverständlich. B) Ein älteres Geschwister war an der Akademie und hat davon geschwärmt. C) Sie hat vor Vita schon selbst einen Splitter bekommen und benutzt.
+  Vorschlag: A. Es zeigt gleich, dass die Gesellschaft vom Incendium abhängt (KI-14), und gibt ihr einen Grund, später zu viele zu benutzen.
+  Antwort: offen
+
+- [ ] **ST-19 Wird die Splitter-Idee zum Kapitel der Zimmerpartnerin?**
+  Warum wichtig: Fabians Idee: Sie gerät in Gefahr, weil sie fast alle Probleme mit Splittern löst. Das zeigt dem Spieler den Preis an einer anderen Figur. Der Preis soll aber verborgen bleiben, und Warnzeichen kommen erst kurz vor zu spät (EN-17, EN-21). Ohne Lösung verrät das Kapitel den Twist zu früh.
+  Optionen (KI): A) Ja. Ihr Verfall wirkt wie Schwermut oder Krankheit, niemand bringt ihn mit den Splittern in Verbindung, wie bei der Mutter des Professors (KI-08). B) Ja, aber erst spät im Spiel, wenn bei Vita selbst die Warnzeichen beginnen. C) Nein, ihre Gefahr hat einen anderen Grund.
+  Vorschlag: A. Der Spieler sieht die Folge, aber nicht die Ursache. Beim zweiten Durchgang ist ihr Kapitel der deutlichste Hinweis auf den Preis.
   Antwort: offen

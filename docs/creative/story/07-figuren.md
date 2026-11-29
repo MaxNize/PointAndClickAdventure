@@ -163,6 +163,13 @@ Welche der vorhandenen Figuren welche Rolle in der Story bekommt. Grundlage: die
 - [ ] **FG-09 Gibt es ein Opfer, das der Spieler besonders mag?**
   Warum wichtig: Ein Verlust, der wehtut, macht den Twist stärker. Am besten eine Figur, mit der man im ersten Akt etwas zusammen erlebt.
   Stand (2026-11-29, Fabian): Vita hat eine Zimmerpartnerin, ihre erste Mitschülerin (ST-09). Sie wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr (ST-11, [10-handlung.md](10-handlung.md)). Damit ist sie eine starke Kandidatin für das Lieblingsopfer (Vorschlag, nicht entschieden).
+  Idee (2026-11-29, Fabian, als „potenzielle Idee“, nicht entschieden): Sie gerät in Gefahr, weil sie anfängt, so gut wie alle ihre Probleme mit Splittern zu lösen. Ausbau: ST-19 ([10-handlung.md](10-handlung.md)).
+  Antwort: offen
+
+- [ ] **FG-18 Wer ist zu Spielbeginn schon ein Homunkulus?**
+  Warum wichtig: Laut ZL-06 (Fabian) ist genau eine Figur an der Akademie schon ersetzt. Sie trägt die erste Spur für den zweiten Durchgang.
+  Optionen (KI): A) Eine Lehrkraft, die bei der Aufnahmeprüfung dabei ist. B) Jemand vom Personal, z. B. am Tor oder in der Küche, den man täglich sieht. C) Ein Mitschüler, der mit Vita die Prüfung ablegt.
+  Vorschlag: B. Eine Figur, die man ständig sieht und nie beachtet, passt zum Thema „Umriss bleibt, Seele weg“ und verrät im ersten Durchgang nichts.
   Antwort: offen
 
 ## Verbündete

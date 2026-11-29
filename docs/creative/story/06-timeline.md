@@ -14,7 +14,7 @@ Entwurf zum Ausfüllen. Jahre sind Platzhalter.
 | Jahr ? | Pilgerstrom, Pilgerstadt entsteht | ZL-04 |
 | Jahr ? | Streit der Nationen, Vertrag, Akademie gegründet | NA-03, NA-07 |
 | Jahr ? | Mutter des Strippenziehers wird „schwermütig“, er beginnt mit Splitter-Experimenten | ZL-05 |
-| Jahr ? | Erste Opfer, vor Beginn des Spiels? | ZL-06 |
+| Jahr ? | Erstes Opfer vor Spielbeginn: genau eine Figur an der Akademie ist schon ein Homunkulus (Fabian) | ZL-06, FG-18 |
 | Spielbeginn | Abschied von der Adoptivmutter, Ankunft an der Akademie (Benedict) | ST-01 |
 | Spielzeit | die ganze Schulzeit, etwa ein Kapitel pro Schuljahr, Zeitsprünge dazwischen (Fabian) | ZL-07, KA-01 |
 | Spielende | Ausbruch oder Verhinderung | KI-12 |
@@ -42,10 +42,10 @@ Entwurf zum Ausfüllen. Jahre sind Platzhalter.
   Neu gefasst am 2026-11-20: Die alte Frage „Seit wann weiß er vom Wesen?“ ist hinfällig, er weiß es nicht (KI-17).
   Antwort: offen
 
-- [ ] **ZL-06 Hat das Verschwinden schon vor dem Spiel begonnen?**
+- [x] **ZL-06 Hat das Verschwinden schon vor dem Spiel begonnen?**
   Optionen: A) nein, das erste Opfer verschwindet im Spiel, B) ja, genau eine Figur an der Akademie ist schon ein Homunkulus, C) ja, mehrere, die Akademie ist schon unterwandert (neu gefasst 2026-11-29).
   Vorschlag: B, mit genau einem. Aufmerksame Spieler können beim zweiten Durchgang merken, dass der Austausch schon da war.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag B. Genau eine Figur an der Akademie ist zu Spielbeginn schon ein Homunkulus. Wer: FG-18 ([07-figuren.md](07-figuren.md)).
 
 - [x] **ZL-07 Wie viel Zeit vergeht im Spiel?**
   Optionen: A) ein Tag, B) eine Prüfungswoche, ein Tag pro Akt, C) ein Semester mit Sprüngen.
