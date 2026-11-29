@@ -179,7 +179,33 @@ function randomInside(area, rand) {
   }
 }
 
+// Punkt auf dem Rand: zufällige Kante von Außenrand oder Loch, jeder fünfte Punkt genau auf einer Ecke.
+function randomEdge(area, rand) {
+  const ring = [area.outer, ...(area.holes ?? [])][Math.floor(rand() * (1 + (area.holes?.length ?? 0)))];
+  const i = Math.floor(rand() * ring.length);
+  return [ring[i], ring[(i + 1) % ring.length]];
+}
+const onEdge = ([a, b], t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const randomT = (rand) => (rand() < 0.2 ? 0 : rand());
+
+test("FA-E-08: Weg gibt keine Punkte der Raumdefinition heraus", () => {
+  const r = findPath(testraum, [700, 850], [1100, 850]);
+  r.path[1][0] = -1;
+  assert.deepEqual(testraum.holes[0][0], [800, 820]);
+});
+
 const randomAreas = { lShape, uShape, comb, testraum, lWithHoles, lWithHolesReversed: reverseAll(lWithHoles) };
+for (const [name, area] of Object.entries({ testraum, lWithHoles, comb })) {
+  test(`FA-E-08: 200 zufällige Wege zwischen Randpunkten in ${name}, 0 Segmente außerhalb`, () => {
+    const rand = mulberry32(814);
+    for (let i = 0; i < 200; i++) {
+      const edge = randomEdge(area, rand);
+      const start = onEdge(edge, randomT(rand));
+      const goal = i % 4 === 0 ? onEdge(edge, randomT(rand)) : onEdge(randomEdge(area, rand), randomT(rand));
+      assertValidPath(area, start, goal);
+    }
+  });
+}
 for (const [name, area] of Object.entries(randomAreas)) {
   test(`FA-E-08: 200 zufällige Wege in ${name}, 0 Segmente außerhalb`, () => {
     const rand = mulberry32(114);

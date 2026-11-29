@@ -33,7 +33,8 @@ function searchCorners(walkable: Walkable, start: Point, goal: Point): PathResul
   };
   const order = aStar(graph, 0, 1);
   if (!order) return fail("path.unreachable", `Kein Weg von ${show(start)} nach ${show(goal)} in der begehbaren Fläche`);
-  return { ok: true, path: withoutDuplicates(order.map(node)) };
+  // Kopien, damit Änderungen am Weg nie die Raumdefinition treffen.
+  return { ok: true, path: withoutDuplicates(order.map((i) => [...node(i)] as Point)) };
 }
 
 /**
