@@ -11,7 +11,7 @@ Ein Point-and-Click-Adventure als Web App. Teamprojekt im Modul Agile Software E
 
 ## Lokal starten
 
-Voraussetzungen: Node 22 (siehe `.nvmrc`), GNU Make (Windows: `scoop install make`).
+Voraussetzungen: Node 22.18 oder neuer (siehe `.nvmrc`), GNU Make (Windows: `scoop install make`).
 
 ```sh
 make setup      # einmal pro Klon: Git-Hooks und Abhängigkeiten (npm ci)
