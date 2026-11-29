@@ -1,0 +1,45 @@
+// Veränderlicher Spielzustand der Laufzeit (FA-E-07, Engine-Konzept: Zeitmodell). Nur der Kern ändert ihn, über
+// Befehle und `tick`. Er erfüllt `WorldState`, damit Bedingungen und Szenenaufbau ihn direkt lesen.
+import type { ContentIndex } from "../content/load.ts";
+import type { Facing, Point } from "../schema/index.ts";
+
+export type PlayerState = {
+  /** Fußpunkt in viewBox-Einheiten des Raums */
+  x: number;
+  y: number;
+  facing: Facing;
+  /** Verbleibende Wegpunkte bis zum Ziel. Leer heißt: Die Figur steht. */
+  path: Point[];
+};
+
+export type GameState = {
+  room: string;
+  player: PlayerState;
+  flags: Set<string>;
+  inventory: Map<string, number>;
+};
+
+/** Zustand als reines JSON, z. B. für den DEV-Testzugang und Vergleiche in Tests. */
+export type StateSnapshot = {
+  room: string;
+  player: { x: number; y: number; facing: Facing; path: Point[] };
+  /** sortiert */
+  flags: string[];
+  inventory: Record<string, number>;
+};
+
+/** Spielfigur am Spawn. Fehlt Raum oder Spawn, steht sie bei (0, 0). Das meldet der Content-Validator. */
+export function initialGameState(content: ContentIndex, room: string, spawn: string): GameState {
+  const at = content.rooms.get(room)?.def.spawns[spawn] ?? { x: 0, y: 0, facing: "front" as const };
+  return { room, player: { x: at.x, y: at.y, facing: at.facing, path: [] }, flags: new Set(), inventory: new Map() };
+}
+
+export function snapshotState(state: GameState): StateSnapshot {
+  const { x, y, facing, path } = state.player;
+  return {
+    room: state.room,
+    player: { x, y, facing, path: path.map(([px, py]) => [px, py]) },
+    flags: [...state.flags].sort(),
+    inventory: Object.fromEntries([...state.inventory].sort(([a], [b]) => a.localeCompare(b))),
+  };
+}

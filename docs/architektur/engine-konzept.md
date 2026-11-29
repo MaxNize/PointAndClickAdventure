@@ -70,6 +70,16 @@ Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zäh
 - Der Keyframe-Player in `src/engine/render/animation/` spielt Keyframes auf Teile (`data-part`) ab, für Figuren und Raumteile gleich (FA-DEV-15). GSAP treibt nur die Zeit, das `transform` um den Drehpunkt schreibt der Player selbst.
 - Tests ticken in großen Schritten. Der Ablauf ist deterministisch.
 
+**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar), `events`, `dispatch(command)`, `tick(dtMs)` und `start()` (meldet `roomEntered`). Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }`. Ereignisse (`events.ts`): `actorMoved`, `roomEntered`, `error`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo` und setzt bei `actorMoved` Transform und Ansicht.
+
+## DEV-Testzugang
+
+Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, für E2E-Tests und Werkzeuge:
+
+- `getState()` liefert den Zustand als JSON-Kopie (`StateSnapshot` in `core/runtime/state.ts`, Flags als sortierte Liste, Inventar als Objekt).
+- `dispatch(command)` schickt einen Befehl wie die Darstellung und liefert `{ ok: true }` oder `{ ok: false, error: { code, message } }`.
+- Der Zugang liegt in `src/engine/dev/testHandle.ts`. `render/useRuntime.ts` lädt ihn dynamisch, nur bei `import.meta.env.DEV`. Der Produktions-Build enthält ihn nicht (FA-DEV-06). Tests warten auf ihn (`waitForEngine` in `e2e/helpers/raum.ts`). Neue Funktionen wie `setFlag` (FA-E-23) kommen in `EngineTestHandle` dazu.
+
 ## Eingabe
 
 | Eingabe | Ziel | Wirkung |

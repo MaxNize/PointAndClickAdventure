@@ -10,6 +10,7 @@ import { ContentErrors } from "./ContentErrors.tsx";
 import { ErrorRoom } from "./ErrorRoom.tsx";
 import { RoomView } from "./RoomView.tsx";
 import { buildRoomSvg } from "./roomSvg.ts";
+import { useRuntime } from "./useRuntime.ts";
 import "./game.css";
 
 const files = browserContentFiles();
@@ -20,6 +21,7 @@ export function Game() {
   const game = content.game;
   const entered = resolveStartRoom(content, loadErrors);
   const start = entered.ok ? entered.room : undefined;
+  const runtime = useRuntime(content, loadErrors);
   const scene = useMemo(() => {
     if (!game || !start) return undefined;
     const { actors, errors } = sceneActors(content, game.startRoom, game.startSpawn, initialState());
@@ -28,7 +30,7 @@ export function Game() {
   }, [game, start]);
   return (
     <main className="game" data-testid="game">
-      {entered.ok ? scene && <RoomView room={scene.room} /> : <ErrorRoom error={entered.error} />}
+      {entered.ok ? scene && <RoomView room={scene.room} runtime={runtime} /> : <ErrorRoom error={entered.error} />}
       <ContentErrors errors={[...loadErrors, ...(scene?.errors ?? [])]} />
     </main>
   );
