@@ -70,6 +70,8 @@ content.ref-missing content/rooms/labor/room.json hotspots.hotspot-tuer.exit: Ra
 
 Alle Codes stehen in den [Fehlercodes](../architektur/asset-vertrag/fehlercodes.md). `npm run validate` prüft auch die SVG-Dateien und Animationen, z. B. verbotene Elemente, IDs, Ebenen, Hotspots und Raumteile im Abgleich mit `room.json`, Ansichten und Anker von Figuren, Drehpunkte und Keyframes. `animations.json` darf vorerst fehlen.
 
+Ist ein Raum ungültig, zeigt das Spiel an seiner Stelle den **Fehlerraum**: Fehlercode, Datei und Meldung, z. B. `content.schema content/rooms/labor/room.json`. Das Spiel stürzt nicht ab. Datei korrigieren, dann erscheint der Raum wieder.
+
 ## Abgeben
 
 Wie bei allen Änderungen: eigener Branch, Pull Request, Freigabe durch eine andere Person ([Entwicklungsprozess](../prozess/entwicklungsprozess.md)). Vor dem PR muss `npm run validate` 0 Fehler melden.
