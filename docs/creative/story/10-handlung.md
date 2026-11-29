@@ -68,7 +68,7 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 |---|---|---|
 | 1 | Abschied (ST-01) | entschieden: Box mit Brief, öffnet gegen Ende (ST-07). Vita weiß nichts von der Adoption (ST-13) |
 | 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch vom Professor, Aufnahmeprüfung, erster Splitter als Belohnung, erster Abend im Zimmer. Ende des Prologs. Hausmeister ist schon Homunkulus, erster des Professors (FG-20) |
-| 3 | Kapitel 1 (erstes Schuljahr) | beginnt mit dem Einführungsgebet am Incendium (ST-21), ein Ritual (ST-23). Vita spürt Wärme und Fülle, die anderen frösteln (ST-24). Offen: wer es bemerkt (ST-25), erste Gefahr und Rettung (ST-26) |
+| 3 | Kapitel 1 (erstes Schuljahr) | beginnt mit dem Einführungsgebet am Incendium (ST-21), ein Ritual (ST-23). Vita spürt Wärme und Fülle, die anderen frösteln (ST-24), der Professor notiert es (ST-25). Mitschüler in Gefahr, unbewusste Rettung (ST-26). Offen: ST-27 bis ST-29 |
 
 ### 1. Abschied
 
@@ -100,7 +100,9 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 **Entschieden (Fabian, 2026-11-29):** Der Prolog endet mit dem ersten Abend im Zimmer nach der Prüfung, damit der Spieler die Zimmerpartnerin besser kennenlernt (ST-16). Was ein Splitter kann, erzählt die Zimmerpartnerin begeistert (ST-17). Zu Spielbeginn ist schon genau eine Figur an der Akademie ein Homunkulus, jemand vom Personal, den man täglich sieht: der Hausmeister (ZL-06, FG-18, FG-19). Er war unglücklich mit seinem Job und fand Zuflucht in Splittern. Der Professor gab ihm so lange Splitter und nutzte seine Lage aus, bis er leer war, und ersetzte ihn dann durch seinen ersten Homunkulus (FG-19, FG-20). Ihr Wissen über Splitter hat die Zimmerpartnerin von ihrem älteren Bruder, der die Akademie erfolgreich abgeschlossen hat und ihr großes Vorbild ist (ST-18, ST-20).
 
-**Offen:** Wo der echte, leere Hausmeister jetzt ist (KI-11, [01-kernidee-und-twist.md](01-kernidee-und-twist.md)). Fabians Idee zum Kapitel der Zimmerpartnerin ist als potenzielles spätes Kapitel eingetragen, mit dem Schicksal des Bruders ([09-kapitel.md](09-kapitel.md), ST-19, ST-22).
+Der echte Hausmeister lebt leer in den Verliesen der Regierung (Fabian, KI-11).
+
+**Offen:** Fabians Idee zum Kapitel der Zimmerpartnerin ist als potenzielles spätes Kapitel eingetragen, mit dem Schicksal des Bruders ([09-kapitel.md](09-kapitel.md), ST-19, ST-22).
 
 **Vorschläge (KI):**
 
@@ -212,25 +214,45 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
   Vorschlag: A. Der Unterschied ist spürbar, wirkt aber wie eine Gabe. Erst beim zweiten Durchgang liest man es als Füllen.
   Antwort (2026-11-29, Fabian): Vorschlag A. Vita spürt Wärme und Fülle, während alle anderen kurz frösteln.
 
-- [ ] **ST-25 Wer bemerkt, dass Vita beim Gebet etwas anderes spürt?**
+- [x] **ST-25 Wer bemerkt, dass Vita beim Gebet etwas anderes spürt?**
   Warum wichtig: Die Regierung testet Vita (FG-13), und der Professor beobachtet sie von Anfang an. Wer es merkt, bestimmt, wie früh jemand ihr Fragen stellt.
   Optionen (KI): A) Niemand. Vita behält es für sich. B) Der Professor sieht es und notiert sich etwas, ohne etwas zu sagen. C) Die Zimmerpartnerin fragt, warum Vita nicht gefröstelt hat.
   Vorschlag: B. Ein stiller Blick, der beim ersten Durchgang wie Interesse an einer begabten Schülerin wirkt.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag B. Der Professor sieht es und notiert sich etwas, ohne etwas zu sagen.
 
-- [ ] **ST-26 Wer ist in Kapitel 1 in Gefahr, und wie läuft die Rettung?**
+- [x] **ST-26 Wer ist in Kapitel 1 in Gefahr, und wie läuft die Rettung?**
   Warum wichtig: Das erste Rettungskapitel bringt dem Spieler bei, worum es geht, obwohl er den Twist noch nicht kennt. Die Zimmerpartnerin ist für ein spätes Kapitel vorgemerkt (ST-19).
   Optionen (KI): A) Ein Mitschüler aus Vitas Jahrgang. Vita rettet ihn unbewusst durch eine kleine Tat. B) Eine Lehrkraft. Vita bemerkt etwas und greift direkt ein. C) Jemand aus dem Personal, der dem Hausmeister nahesteht.
   Vorschlag: A. Eine unbewusste Rettung verrät nichts, und beim zweiten Durchgang sieht man, was die kleine Tat bewirkt hat (EN-04, KA-02).
+  Antwort (2026-11-29, Fabian): Vorschlag A. Ein Mitschüler aus Vitas Jahrgang ist in Gefahr. Vita rettet ihn unbewusst durch eine kleine Tat.
+
+- [ ] **ST-27 Wer ist der Mitschüler?**
+  Warum wichtig: Der Professor sucht sich unglückliche Menschen und hilft ihnen mit Splittern, bis sie leer sind (FG-20). Der Mitschüler braucht einen Grund, warum er in dieses Muster passt.
+  Optionen (KI): A) Ein Außenseiter, den alle übersehen und der sich einsam fühlt. B) Ein Streber aus einer armen Familie, der unter großem Druck steht, gute Noten zu schaffen. C) Ein fröhlicher Junge, der heimlich schweres Heimweh hat.
+  Vorschlag: B. Druck und Prüfungsangst machen Splitter als schnelle Lösung verlockend, und der Spieler kennt das Gefühl aus der Aufnahmeprüfung.
+  Antwort: offen
+
+- [ ] **ST-28 Welche kleine Tat rettet ihn?**
+  Warum wichtig: Die Rettung soll unbewusst sein. Die Tat muss im ersten Durchgang beiläufig wirken und beim zweiten Durchgang als Rettung erkennbar sein.
+  Optionen (KI): A) Vita hilft ihm bei einer Aufgabe, und sie lösen sie zusammen ohne Splitter. B) Vita nimmt ihn in ihren Freundeskreis auf, er ist nicht mehr allein. C) Vita lehnt es ab, ihm ihren Splitter zu leihen.
+  Vorschlag: A. Es ist ein spielbares Rätsel, und es bricht genau das Muster des Professors: Wer ohne Splitter Erfolg hat, braucht seine Hilfe nicht.
+  Antwort: offen
+
+- [ ] **ST-29 Merkt der Spieler am Ende von Kapitel 1, ob die Rettung geklappt hat?**
+  Warum wichtig: Die Rettung ist unbewusst. Zeigt das Spiel das Ergebnis, ahnt der Spieler den Twist früher. Zeigt es nichts, fehlt vielleicht das Gefühl, etwas bewirkt zu haben.
+  Optionen (KI): A) Nein, nichts deutet darauf hin. B) Ein leises Zeichen, z. B. ein dankbarer Satz des Mitschülers, der harmlos klingt. C) Ja, der Kapitelabschluss zeigt es deutlich.
+  Vorschlag: B. Der Spieler fühlt sich belohnt, ohne zu wissen, wovor er ihn bewahrt hat. Beim zweiten Durchgang wiegt der Satz schwerer.
   Antwort: offen
 
 ### 3. Kapitel 1: Das erste Schuljahr
 
-**Entschieden (Fabian, 2026-11-29):** Kapitel 1 beginnt mit dem Einführungsgebet der Erstjährigen am Incendium (ST-21). Alle haben als Kinder schon gebetet und tragen ihre Plakette, das Einführungsgebet ist ein feierliches Ritual (ST-23). Vita spürt Wärme und Fülle, während alle anderen kurz frösteln (ST-24).
+**Entschieden (Fabian, 2026-11-29):** Kapitel 1 beginnt mit dem Einführungsgebet der Erstjährigen am Incendium (ST-21). Alle haben als Kinder schon gebetet und tragen ihre Plakette, das Einführungsgebet ist ein feierliches Ritual (ST-23). Vita spürt Wärme und Fülle, während alle anderen kurz frösteln (ST-24). Der Professor sieht es und notiert sich etwas, ohne etwas zu sagen (ST-25).
+
+**Entschieden (Fabian, 2026-11-29):** In Kapitel 1 ist ein Mitschüler aus Vitas Jahrgang in Gefahr. Vita rettet ihn unbewusst durch eine kleine Tat (ST-26).
 
 **Was der Spieler mitnimmt:** Vita ist anders, und es fühlt sich gut an. Dass sie gefüllt statt geleert wird (FG-15), erfährt er nicht.
 
-**Offen:** Wer bemerkt, was Vita spürt (ST-25)? Wer ist in Kapitel 1 in Gefahr, und wie läuft die Rettung (ST-26)? Die Fragen stehen bei Abschnitt 2.
+**Offen:** Wer der Mitschüler ist (ST-27), welche Tat ihn rettet (ST-28) und ob der Spieler das Ergebnis merkt (ST-29). Die Fragen stehen bei Abschnitt 2.
 
 **Vorschläge (KI):**
 

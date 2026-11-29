@@ -114,7 +114,9 @@ Die Fragen, an denen alles andere hängt. Hintergrund: [00-ausgangsidee.md](00-a
   Stand (2026-11-29): Konkreter Fall seit FG-20 (Fabian): Der Hausmeister wurde durch Splitter leer und danach ersetzt. Wo ist der echte, leere Hausmeister jetzt?
   Optionen (KI, 2026-11-29): D) Er wurde beim Erschaffen des Homunkulus verbraucht und ist tot. E) Er lebt leer in den Verliesen der Regierung (NA-11). F) Er liegt in einem Versteck des Professors, solange der Homunkulus lebt.
   Vorschlag: E. Das passt zur bestehenden Regel für Leere und lässt offen, dass Vita ihn später findet. Gerettet wird trotzdem nur vor dem Austausch.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian, Teilantwort): E (in fragen.md als B gestellt). Der echte Hausmeister lebt leer in den Verliesen der Regierung, wie andere Leere (NA-11).
+  Noch offen: ob man nur vor dem Austausch retten kann oder auch danach.
+  Antwort: teilweise
 
 - [ ] **KI-16 Warum machen ein paar gerettete Freunde einen Unterschied?**
   Warum wichtig: Die Pilger geben dem Wesen ständig Seele. Dagegen wirken vier Opfer zu klein. Benedict fragt genau das.

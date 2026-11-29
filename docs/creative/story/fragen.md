@@ -1,58 +1,58 @@
 # Fragen an Benedict und Fabian
 
-Stand: Der Hausmeister ist der erste Homunkulus des Professors. Kapitel 1 beginnt mit dem Einführungsgebet, bei dem Vita Wärme spürt. Jetzt: wo der echte Hausmeister ist, wer Vitas Reaktion bemerkt und wer in Kapitel 1 in Gefahr ist. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
+Stand: In Kapitel 1 ist ein Mitschüler in Gefahr, und Vita rettet ihn unbewusst. Der Professor beobachtet sie still. Jetzt: wer der Mitschüler ist, welche Tat ihn rettet und ob der Spieler es merkt. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
 
-## 1. Wo ist der echte Hausmeister jetzt?
+## 1. Wer ist der Mitschüler?
 
-Der Professor hat ihn mit Splittern geleert und durch einen Homunkulus ersetzt. Daran hängt, was mit allen Opfern passiert und ob man nur vor dem Austausch retten kann.
+Der Professor sucht sich unglückliche Menschen und hilft ihnen mit Splittern, bis sie leer sind. Der Mitschüler braucht einen Grund, warum er in dieses Muster passt.
 
-- **A** Er wurde beim Erschaffen des Homunkulus verbraucht und ist tot.
-- **B** Er lebt leer in den Verliesen der Regierung, wie andere Leere.
-- **C** Er liegt in einem Versteck des Professors, solange der Homunkulus lebt.
+- **A** Ein Außenseiter, den alle übersehen und der sich einsam fühlt.
+- **B** Ein Streber aus einer armen Familie, der unter großem Druck steht, gute Noten zu schaffen.
+- **C** Ein fröhlicher Junge, der heimlich schweres Heimweh hat.
 
-Mein Vorschlag: B, weil es zur bestehenden Regel für Leere passt und Vita ihn später finden kann.
-
-**Deine Antwort:**
-
-<sub>Details: [KI-11](01-kernidee-und-twist.md)</sub>
-
-## 2. Wer bemerkt, dass Vita beim Gebet etwas anderes spürt?
-
-Die Regierung testet Vita, und der Professor beobachtet sie von Anfang an. Wer es merkt, bestimmt, wie früh jemand Fragen stellt.
-
-- **A** Niemand. Vita behält es für sich.
-- **B** Der Professor sieht es und notiert sich etwas, ohne etwas zu sagen.
-- **C** Die Zimmerpartnerin fragt, warum Vita nicht gefröstelt hat.
-
-Mein Vorschlag: B, weil der stille Blick beim ersten Durchgang wie Interesse an einer begabten Schülerin wirkt.
+Mein Vorschlag: B, weil Druck Splitter als schnelle Lösung verlockend macht und der Spieler das Gefühl aus der Aufnahmeprüfung kennt.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-25](10-handlung.md)</sub>
+<sub>Details: [ST-27](10-handlung.md)</sub>
 
-## 3. Wer ist in Kapitel 1 in Gefahr, und wie läuft die Rettung?
+## 2. Welche kleine Tat rettet ihn?
 
-Das erste Rettungskapitel zeigt dem Spieler, worum es geht, obwohl er den Twist noch nicht kennt. Die Zimmerpartnerin ist für ein spätes Kapitel vorgemerkt.
+Die Rettung soll beim ersten Durchgang beiläufig wirken und erst beim zweiten als Rettung erkennbar sein.
 
-- **A** Ein Mitschüler aus Vitas Jahrgang. Vita rettet ihn unbewusst durch eine kleine Tat.
-- **B** Eine Lehrkraft. Vita bemerkt etwas und greift direkt ein.
-- **C** Jemand aus dem Personal, der dem Hausmeister nahesteht.
+- **A** Vita hilft ihm bei einer Aufgabe, und sie lösen sie zusammen ohne Splitter.
+- **B** Vita nimmt ihn in ihren Freundeskreis auf, er ist nicht mehr allein.
+- **C** Vita lehnt es ab, ihm ihren Splitter zu leihen.
 
-Mein Vorschlag: A, weil eine unbewusste Rettung nichts verrät und beim zweiten Durchgang zeigt, was die kleine Tat bewirkt hat.
+Mein Vorschlag: A, weil es ein spielbares Rätsel ist und genau das Muster des Professors bricht.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-26](10-handlung.md)</sub>
+<sub>Details: [ST-28](10-handlung.md)</sub>
+
+## 3. Merkt der Spieler am Ende von Kapitel 1, ob die Rettung geklappt hat?
+
+Zeigt das Spiel das Ergebnis, ahnt der Spieler den Twist früher. Zeigt es nichts, fehlt vielleicht das Gefühl, etwas bewirkt zu haben.
+
+- **A** Nein, nichts deutet darauf hin.
+- **B** Ein leises Zeichen, z. B. ein dankbarer Satz des Mitschülers, der harmlos klingt.
+- **C** Ja, der Kapitelabschluss zeigt es deutlich.
+
+Mein Vorschlag: B, weil der Spieler sich belohnt fühlt, ohne zu wissen, wovor er ihn bewahrt hat.
+
+**Deine Antwort:**
+
+<sub>Details: [ST-29](10-handlung.md)</sub>
 
 ---
 
 ## Zuletzt entschieden
 
+- Der echte Hausmeister lebt leer in den Verliesen der Regierung (Fabian, KI-11).
+- Der Professor bemerkt Vitas Reaktion beim Gebet und notiert sich still etwas (Fabian, ST-25).
+- In Kapitel 1 ist ein Mitschüler in Gefahr, Vita rettet ihn unbewusst durch eine kleine Tat (Fabian, ST-26).
 - Der Professor gab dem Hausmeister Splitter, bis er leer war, und machte daraus seinen ersten Homunkulus (Fabian, FG-20).
-- Der Körper des Bruders wurde zu Gold. Die Regierung verschweigt den Tod, um den Ruf der Akademie zu schützen (Fabian, ST-22).
-- Alle Erstjährigen haben als Kinder schon gebetet, das Einführungsgebet ist ein Ritual (Fabian, ST-23).
 - Vita spürt beim Gebet Wärme und Fülle, die anderen frösteln (Fabian, ST-24).
-- Kapitel 1 beginnt mit dem Einführungsgebet am Incendium (Fabian, ST-21).
 
 ## Sonstiger Input
 

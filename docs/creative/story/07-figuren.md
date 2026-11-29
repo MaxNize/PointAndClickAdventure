@@ -187,7 +187,7 @@ Welche der vorhandenen Figuren welche Rolle in der Story bekommt. Grundlage: die
   Optionen (KI): A) Er ist durch die Splitter leer geworden und lebt als leere Hülle weiter. Streng genommen ist er dann kein Homunkulus. B) Er ist durch die Splitter leer geworden, und der Professor hat ihn danach durch einen Homunkulus ersetzt. C) Neue Regel: Wer sich mit Splittern ganz verliert, wird selbst zum Homunkulus.
   Vorschlag: B. Beide Regeln bleiben bestehen, und der Hausmeister zeigt zum ersten Mal, wie Splitter und Opfer zusammenhängen. Bei C müsste man erklären, warum der Professor kein Homunkulus wurde.
   Antwort (2026-11-29, Fabian): Vorschlag B. Der Professor hat ihm so lange Splitter gegeben und seine Lage ausgenutzt, bis er seinen ersten Homunkulus machen konnte.
-  Folge (KI): W-07 ist gelöst. Beide Regeln gelten: Splitter machen leer, Homunkuli entstehen durch den Professor. Damit ist auch geklärt, woher der Hausmeister so viele Splitter hatte. Wo der echte Hausmeister jetzt ist: KI-11 ([01-kernidee-und-twist.md](01-kernidee-und-twist.md)).
+  Folge (KI): W-07 ist gelöst. Beide Regeln gelten: Splitter machen leer, Homunkuli entstehen durch den Professor. Damit ist auch geklärt, woher der Hausmeister so viele Splitter hatte. Der echte Hausmeister lebt leer in den Verliesen der Regierung (Fabian, 2026-11-29, KI-11, [01-kernidee-und-twist.md](01-kernidee-und-twist.md)).
 
 ## Verbündete
 
