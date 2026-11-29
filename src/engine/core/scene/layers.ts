@@ -13,16 +13,25 @@ type Baselines = NonNullable<Room["layers"]>;
 
 const isMid = (g: string | null): g is string => g !== null && MID.test(g);
 
-function layerErrors(groupIds: ReadonlyArray<string | null>, baselines: Baselines, file: string): ContentError[] {
-  const errors: ContentError[] = [];
-  const add = (code: string, message: string) => errors.push({ code, file, message });
-  const mids = groupIds.filter(isMid);
+type Add = (code: string, message: string) => void;
+
+function groupErrors(groupIds: ReadonlyArray<string | null>, add: Add) {
   if (!groupIds.includes(BACKGROUND)) add("room.layer-missing", "Gruppe layer-background fehlt");
   for (const g of groupIds)
     if (!isMid(g) && !FIXED.has(g ?? "")) add("room.unknown-layer", `unbekannte oberste Gruppe „${g ?? "(ohne id)"}“`);
+}
+
+function baselineErrors(mids: string[], baselines: Baselines, add: Add) {
   for (const g of mids) if (!baselines[g]) add("room.layer-unmapped", `„${g}“ hat keine Basislinie in room.json`);
   for (const g of Object.keys(baselines))
     if (!mids.includes(g)) add("room.layer-unmapped", `Basislinie für „${g}“, aber keine Gruppe im SVG`);
+}
+
+function layerErrors(groupIds: ReadonlyArray<string | null>, baselines: Baselines, file: string): ContentError[] {
+  const errors: ContentError[] = [];
+  const add: Add = (code, message) => errors.push({ code, file, message });
+  groupErrors(groupIds, add);
+  baselineErrors(groupIds.filter(isMid), baselines, add);
   return errors;
 }
 
