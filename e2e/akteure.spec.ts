@@ -1,17 +1,6 @@
 // Akteure im Testraum: FA-E-02 Zeichenreihenfolge, FA-E-03 Spielstart, FA-E-04 Platzierung.
-import { expect, test, type Page } from "@playwright/test";
-
-/** Mitte des aktiven Ankers eines Akteurs in Raumeinheiten (viewBox des Raums). */
-async function anchorOf(page: Page, actor: string) {
-  return page.locator(`svg[data-room] > g[data-actor="${actor}"] [data-active-anchor]`).evaluate((a) => {
-    const room = a.closest("svg[data-room]") as SVGSVGElement;
-    const r = a.getBoundingClientRect();
-    const p = new DOMPoint(r.x + r.width / 2, r.y + r.height / 2).matrixTransform(room.getScreenCTM()!.inverse());
-    return { x: p.x, y: p.y };
-  });
-}
-
-const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+import { expect, test } from "@playwright/test";
+import { anchorOf, distance } from "./helpers/raum";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
