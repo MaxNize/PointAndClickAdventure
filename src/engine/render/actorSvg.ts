@@ -12,41 +12,32 @@ export type BuiltActor = { element?: SVGGElement; errors: ContentError[]; layout
 const VIEW_OF = { left: "view-side", right: "view-side", front: "view-front", back: "view-back" } as const;
 const VIEWS = Object.values(VIEW_OF);
 
-type Source = { svg: string; file: string; /** Raumeinheiten je Einheit der viewBox bei Skalierung 1 */ unit: (vbHeight: number) => number };
+type Source = { svg: string; /** Raumeinheiten je Einheit der viewBox bei Skalierung 1 */ unit: (vbHeight: number) => number };
 
-function sourceOf(actor: Actor, content: ContentIndex): Source | ContentError {
-  if (actor.kind === "item") {
-    const item = content.items.get(actor.ref)!;
-    return { svg: item.worldSvg!, file: item.file.replace(/item\.json$/, "world.svg"), unit: () => 1 };
-  }
+// Fehlende SVG, Ansicht oder Anker meldet der Validator (NF-V-01). Hier wird der Akteur dann nur nicht gezeichnet.
+function sourceOf(actor: Actor, content: ContentIndex): Source | undefined {
+  if (actor.kind === "item") return { svg: content.items.get(actor.ref)!.worldSvg!, unit: () => 1 };
   const c = content.characters.get(actor.ref)!;
-  const file = c.file.replace(/character\.json$/, "character.svg");
-  if (c.svg === undefined) return { code: "character.svg-missing", file: c.file, message: "character.svg fehlt neben character.json" };
-  return { svg: c.svg, file, unit: (h) => c.def.height / h };
+  return c.svg === undefined ? undefined : { svg: c.svg, unit: (h) => c.def.height / h };
 }
 
-/** Zeigt nur die Ansicht der Blickrichtung. Figuren ohne passende Ansicht melden character.view-missing. */
-function selectView(root: Element, actor: Actor, file: string): Element | ContentError {
+/** Zeigt nur die Ansicht der Blickrichtung. */
+function selectView(root: Element, actor: Actor): Element | undefined {
   if (actor.kind === "item") return root;
   const wanted = VIEW_OF[actor.facing];
   const views = [...root.children].filter((c) => VIEWS.includes(c.id as (typeof VIEWS)[number]));
   for (const v of views) if (v.id !== wanted) v.setAttribute("display", "none");
-  const view = views.find((v) => v.id === wanted);
-  return view ?? { code: "character.view-missing", file, message: `Ansichtsgruppe „${wanted}“ fehlt` };
+  return views.find((v) => v.id === wanted);
 }
 
-const isError = (x: unknown): x is ContentError => typeof x === "object" && x !== null && "code" in x;
-const none = (errors: ContentError[]): BuiltActor => ({ errors, layout: () => {} });
+const none = (): BuiltActor => ({ errors: [], layout: () => {} });
 
 export function buildActor(actor: Actor, content: ContentIndex, room: Room): BuiltActor {
   const source = sourceOf(actor, content);
-  if (isError(source)) return none([source]);
-  const { root, error } = parseSvg(source.svg, source.file);
-  if (!root) return none(error ? [error] : []);
-  const view = selectView(root, actor, source.file);
-  if (isError(view)) return none([view]);
-  const anchor = view.querySelector<SVGGraphicsElement>('[data-part="anchor"]');
-  if (!anchor) return none([{ code: `${actor.kind}.anchor-missing`, file: source.file, message: "Anker data-part=\"anchor\" fehlt" }]);
+  const root = source && parseSvg(source.svg);
+  const view = root && selectView(root, actor);
+  const anchor = view?.querySelector<SVGGraphicsElement>('[data-part="anchor"]');
+  if (!source || !root || !anchor) return none();
 
   anchor.setAttribute("data-active-anchor", "");
   const outer = document.createElementNS(SVG_NS, "g");
