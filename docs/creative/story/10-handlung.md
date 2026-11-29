@@ -66,8 +66,8 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 | # | Abschnitt | Stand |
 |---|---|---|
-| 1 | Abschied (ST-01) | entschieden: Box mit Brief, öffnet gegen Ende (ST-07). Offen: Weiß Vita von der Adoption? (ST-13) |
-| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch, Aufnahmeprüfung. Offen: wer das Rezeptbuch gibt (ST-14), erster Splitter (ST-15) |
+| 1 | Abschied (ST-01) | entschieden: Box mit Brief, öffnet gegen Ende (ST-07). Vita weiß nichts von der Adoption (ST-13) |
+| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch vom Professor, Aufnahmeprüfung, erster Splitter als Belohnung. Offen: Ende des Prologs (ST-16), Erklärung des Splitters (ST-17) |
 
 ### 1. Abschied
 
@@ -75,9 +75,9 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 **Entschieden (Fabian, 2026-11-28):** Zum Abschied gibt die Mutter ihr eine kleine Box, die sie erst öffnen darf, wenn die Zeit dafür gekommen ist (ST-02). Die Mutter bleibt kryptisch, weil sie vom Programm weiß. Die Box darf nach einem bestimmten Schuljahr geöffnet werden (ST-05). Auch der Prolog beginnt mit einem Zitat aus einem Werk dieser Welt (KA-05, [09-kapitel.md](09-kapitel.md)).
 
-**Entschieden (Fabian, 2026-11-29):** In der Box ist ein Brief der Eltern. Er legt offen, was sie wissen, obwohl sie das eigentlich nicht dürfen, und sagt das auch. Es ist ihr Weg, Vita die Wahrheit an der Regierung und am Programm vorbei zu sagen, wenn sie alt genug ist. Vita darf die Box erst gegen Ende öffnen (ST-02, ST-07).
+**Entschieden (Fabian, 2026-11-29):** In der Box ist ein Brief der Eltern. Er legt offen, was sie wissen, obwohl sie das eigentlich nicht dürfen, und sagt das auch. Es ist ihr Weg, Vita die Wahrheit an der Regierung und am Programm vorbei zu sagen, wenn sie alt genug ist. Vita darf die Box erst gegen Ende öffnen (ST-02, ST-07). Vita weiß nicht, dass sie adoptiert ist. Sie erfährt es erst aus dem Brief (ST-13).
 
-**Was der Spieler mitnimmt:** Diese Mutter liebt ihre Tochter. Das ist wahr (FG-14). Er weiß noch nicht, dass sie dafür bezahlt wurde.
+**Was der Spieler mitnimmt:** Diese Mutter liebt ihre Tochter. Das ist wahr (FG-14). Er weiß noch nicht, dass sie dafür bezahlt wurde und dass sie nicht die leibliche Mutter ist.
 
 **Vorschläge (KI):**
 
@@ -95,7 +95,9 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 **Entschieden (Fabian, 2026-11-29):** Die Zimmerpartnerin wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr (ST-11). Vor der Prüfung bekommt Vita das Rezeptbuch. In der Aufnahmeprüfung kommt sie mit Tränken und Alchemiegegenständen an Questgegenstände. Die Prüfung führt so die Alchemie mit unbegrenzten Ressourcen und die Questgegenstände ein (ST-12).
 
-**Offen:** Wer das Rezeptbuch übergibt (ST-14) und wann der erste Splitter kommt (ST-15).
+**Entschieden (Fabian, 2026-11-29):** Der Professor gibt Vita das Rezeptbuch auf dem Weg zur Prüfung. Er erklärt, dass dieses Buch für die bevorstehende Prüfung von großer Wichtigkeit ist (ST-14). Für die bestandene Prüfung bekommt sie den ersten Splitter als Belohnung (ST-15).
+
+**Offen:** Wo der Prolog endet (ST-16) und wie Vita erfährt, was ein Splitter kann (ST-17).
 
 **Vorschläge (KI):**
 
@@ -129,20 +131,33 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
   Vorschlag: B. Brauen ist eine Mechanik, die das ganze Spiel trägt, und der Spieler lernt sie ohne Druck kennen.
   Antwort (2026-11-29, Fabian): Vita bekommt vor der Prüfung das Rezeptbuch. In der Prüfung soll sie mit Tränken und Alchemiegegenständen an Questgegenstände kommen. So lernt der Spieler gleich die Alchemie mit unbegrenzten Ressourcen (FA-G-06) und die Questgegenstände mit fester Menge (FA-G-07) kennen.
 
-- [ ] **ST-13 Weiß Vita, dass sie adoptiert ist?**
+- [x] **ST-13 Weiß Vita, dass sie adoptiert ist?**
   Warum wichtig: Der Abschied ist die erste Szene. Ob Vita die Mutter als Adoptivmutter kennt, ändert jedes Wort darin und bestimmt, wie hart der Brief am Ende trifft.
   Optionen (KI): A) Ja, sie weiß es, kennt aber die Umstände nicht. B) Nein, sie erfährt es erst aus dem Brief. C) Sie ahnt es, die Eltern weichen der Frage immer aus.
   Vorschlag: B. Der Brief wird dann zur größten persönlichen Enthüllung, und der Abschied liest sich beim zweiten Durchgang ganz neu.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag B. Vita weiß nicht, dass sie adoptiert ist. Sie erfährt es erst aus dem Brief.
 
-- [ ] **ST-14 Wer gibt Vita das Rezeptbuch?**
+- [x] **ST-14 Wer gibt Vita das Rezeptbuch?**
   Warum wichtig: Das Rezeptbuch ist der Gegenstand, den der Spieler am häufigsten benutzt. Wer es übergibt, steht von Anfang an neben der wichtigsten Mechanik.
   Optionen (KI): A) Der Professor auf dem Weg zur Prüfung. B) Die Zimmerpartnerin, die ihr altes Buch abgibt. C) Es liegt als Geschenk der Akademie im Zimmer bereit.
   Vorschlag: A. Der Professor wirkt als hilfsbereiter Gönner. Beim zweiten Durchgang sieht man, dass er sie von Anfang an lenkt.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag A. Der Professor gibt es ihr auf dem Weg zur Prüfung und erklärt, dass dieses Buch für die bevorstehende Prüfung von großer Wichtigkeit ist.
 
-- [ ] **ST-15 Wann bekommt Vita den ersten Splitter?**
+- [x] **ST-15 Wann bekommt Vita den ersten Splitter?**
   Warum wichtig: Die Prüfung führt Alchemie und Questgegenstände ein. Die Splitter sind die dritte Mechanik und die Versuchung des Spiels (EN-17, EN-20).
   Optionen (KI): A) In der Prüfung liegt ein Splitter „für den Notfall“ bereit. B) Als Belohnung für die bestandene Prüfung. C) Erst im ersten Kapitel.
   Vorschlag: B. Die Belohnung wirkt harmlos und ist schon Teil des Splitter-Tests der Regierung (FG-13). Die Prüfung bleibt ein reines Lernrätsel.
+  Antwort (2026-11-29, Fabian): Vorschlag B. Den ersten Splitter bekommt Vita als Belohnung für die bestandene Prüfung.
+  Offen (nicht jetzt fragen): Wer ihn überreicht, berührt FG-17 (wer die Test-Splitter verteilt). Benedict will das später klären.
+
+- [ ] **ST-16 Wo endet der Prolog?**
+  Warum wichtig: Ein Kapitel entspricht etwa einem Schuljahr (ZL-07), und auch der Prolog hat ein Zitat (KA-05). Wo der Prolog aufhört, bestimmt, wo Kapitel 1 beginnt.
+  Optionen (KI): A) Der Prolog reicht vom Abschied bis zur bestandenen Prüfung mit dem ersten Splitter. Kapitel 1 beginnt am ersten Schultag. B) Der Prolog ist nur der Abschied. Die Ankunft ist schon Kapitel 1. C) Der Prolog endet mit dem ersten Abend im Zimmer nach der Prüfung.
+  Vorschlag: A. Der Prolog ist dann ein abgeschlossenes Tutorial mit allen drei Mechaniken, und Kapitel 1 kann frei mit der Geschichte beginnen.
+  Antwort: offen
+
+- [ ] **ST-17 Wie erfährt Vita, was ein Splitter kann?**
+  Warum wichtig: Spieler sollen Splitter für eine harmlose Hilfe halten (EN-17). Dafür müssen sie wissen, dass ein Splitter ein Rätsel sofort löst (EN-20), ohne vom Preis zu erfahren.
+  Optionen (KI): A) Bei der Übergabe heißt es: Ein Splitter löst eine Aufgabe sofort, also sparsam benutzen. B) Niemand erklärt es, der Spieler findet es selbst heraus. C) Die Zimmerpartnerin erzählt begeistert, wofür man Splitter benutzt.
+  Vorschlag: A. Der Spieler kennt den Nutzen, und „sparsam“ klingt nach knappem Gut, nicht nach Gefahr. Beim zweiten Durchgang klingt es wie eine Warnung.
   Antwort: offen

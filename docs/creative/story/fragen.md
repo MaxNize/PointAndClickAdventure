@@ -1,58 +1,58 @@
 # Fragen an Benedict und Fabian
 
-Stand: Die Box enthält einen Brief der Eltern und geht erst gegen Ende auf. Die Aufnahmeprüfung führt Alchemie und Questgegenstände ein. Jetzt: was Vita über ihre Herkunft weiß, wer ihr das Rezeptbuch gibt und wann der erste Splitter kommt. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
+Stand: Der Ablauf vom Abschied bis zur bestandenen Prüfung steht, mit Rezeptbuch vom Professor und dem ersten Splitter als Belohnung. Jetzt: wo der Prolog endet, wie der Splitter erklärt wird und ob es schon vor dem Spiel Opfer gab. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
 
-## 1. Weiß Vita, dass sie adoptiert ist?
+## 1. Wo endet der Prolog?
 
-Der Abschied ist die erste Szene. Davon hängt ab, wie Mutter und Tochter miteinander reden und wie hart der Brief am Ende trifft.
+Ein Kapitel entspricht etwa einem Schuljahr. Wo der Prolog aufhört, bestimmt, wo Kapitel 1 beginnt.
 
-- **A** Ja, sie weiß es, kennt aber die Umstände nicht.
-- **B** Nein, sie erfährt es erst aus dem Brief.
-- **C** Sie ahnt es, die Eltern weichen der Frage immer aus.
+- **A** Vom Abschied bis zur bestandenen Prüfung mit dem ersten Splitter. Kapitel 1 beginnt am ersten Schultag.
+- **B** Der Prolog ist nur der Abschied. Die Ankunft ist schon Kapitel 1.
+- **C** Der Prolog endet mit dem ersten Abend im Zimmer nach der Prüfung.
 
-Mein Vorschlag: B, weil der Brief dann die größte persönliche Enthüllung ist und der Abschied beim zweiten Durchgang ganz anders wirkt.
-
-**Deine Antwort:**
-
-<sub>Details: [ST-13](10-handlung.md)</sub>
-
-## 2. Wer gibt Vita das Rezeptbuch?
-
-Das Rezeptbuch benutzt der Spieler am häufigsten. Wer es übergibt, steht von Anfang an neben der wichtigsten Mechanik.
-
-- **A** Der Professor, auf dem Weg zur Prüfung.
-- **B** Die Zimmerpartnerin, die ihr altes Buch abgibt.
-- **C** Es liegt als Geschenk der Akademie im Zimmer bereit.
-
-Mein Vorschlag: A, weil er dann wie ein hilfsbereiter Gönner wirkt und man erst beim zweiten Durchgang sieht, dass er sie von Anfang an lenkt.
+Mein Vorschlag: A, weil der Prolog dann ein abgeschlossenes Tutorial mit allen drei Mechaniken ist.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-14](10-handlung.md)</sub>
+<sub>Details: [ST-16](10-handlung.md)</sub>
 
-## 3. Wann bekommt Vita den ersten Splitter?
+## 2. Wie erfährt Vita, was ein Splitter kann?
 
-Die Prüfung führt Alchemie und Questgegenstände ein. Die Splitter sind die dritte Mechanik und die große Versuchung des Spiels.
+Spieler sollen Splitter für eine harmlose Hilfe halten. Dafür müssen sie wissen, dass ein Splitter ein Rätsel sofort löst, aber nichts vom Preis.
 
-- **A** In der Prüfung liegt ein Splitter „für den Notfall“ bereit.
-- **B** Als Belohnung für die bestandene Prüfung.
-- **C** Erst im ersten Kapitel.
+- **A** Bei der Übergabe heißt es: Ein Splitter löst eine Aufgabe sofort, also sparsam benutzen.
+- **B** Niemand erklärt es, der Spieler findet es selbst heraus.
+- **C** Die Zimmerpartnerin erzählt begeistert, wofür man Splitter benutzt.
 
-Mein Vorschlag: B, weil die Belohnung harmlos wirkt, aber schon zum Splitter-Test der Regierung gehört.
+Mein Vorschlag: A, weil „sparsam“ nach knappem Gut klingt und erst beim zweiten Durchgang wie eine Warnung.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-15](10-handlung.md)</sub>
+<sub>Details: [ST-17](10-handlung.md)</sub>
+
+## 3. Ist beim Spielbeginn schon jemand durch einen Homunkulus ersetzt?
+
+Davon hängt ab, ob aufmerksame Spieler schon im Prolog oder im ersten Kapitel eine Spur finden können.
+
+- **A** Nein, das erste Opfer verschwindet erst im Spiel.
+- **B** Ja, genau eine Figur an der Akademie ist schon ein Homunkulus.
+- **C** Ja, mehrere, die Akademie ist schon unterwandert.
+
+Mein Vorschlag: B, weil man beim zweiten Durchgang merkt, dass der Austausch schon da war, ohne dass es beim ersten Mal auffällt.
+
+**Deine Antwort:**
+
+<sub>Details: [ZL-06](06-timeline.md)</sub>
 
 ---
 
 ## Zuletzt entschieden
 
-- In der Box liegt ein Brief der Eltern mit allem, was sie wissen, am Programm vorbei. Vita öffnet ihn erst gegen Ende (Fabian, ST-02, ST-07).
+- Vita weiß nicht, dass sie adoptiert ist, und erfährt es erst aus dem Brief (Fabian, ST-13).
+- Der Professor gibt ihr das Rezeptbuch und betont, wie wichtig es für die Prüfung ist (Fabian, ST-14).
+- Den ersten Splitter bekommt Vita als Belohnung für die bestandene Prüfung (Fabian, ST-15).
+- In der Box liegt ein Brief der Eltern, Vita öffnet ihn erst gegen Ende (Fabian, ST-02, ST-07).
 - Die Zimmerpartnerin wird Vitas engste Freundin und ist später selbst in Gefahr (Fabian, ST-11).
-- Vor der Prüfung bekommt Vita das Rezeptbuch. In der Prüfung erspielt sie Questgegenstände mit Tränken und Alchemiegegenständen (Fabian, ST-12).
-- Das Spiel umfasst die ganze Schulzeit, etwa ein Kapitel pro Schuljahr (Fabian, ZL-07).
-- Der Professor stellt sich mit vollem Namen vor, seine Silhouette bleibt zunächst gleich (Fabian, ST-10).
 
 ## Sonstiger Input
 

@@ -43,7 +43,7 @@ Entwurf zum Ausfüllen. Jahre sind Platzhalter.
   Antwort: offen
 
 - [ ] **ZL-06 Hat das Verschwinden schon vor dem Spiel begonnen?**
-  Optionen: A) nein, das erste Opfer verschwindet im Spiel, B) ja, einige der NPCs sind schon zu Beginn Homunkuli.
+  Optionen: A) nein, das erste Opfer verschwindet im Spiel, B) ja, genau eine Figur an der Akademie ist schon ein Homunkulus, C) ja, mehrere, die Akademie ist schon unterwandert (neu gefasst 2026-11-29).
   Vorschlag: B, mit genau einem. Aufmerksame Spieler können beim zweiten Durchgang merken, dass der Austausch schon da war.
   Antwort: offen
 

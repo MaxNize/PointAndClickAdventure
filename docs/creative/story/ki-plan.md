@@ -4,13 +4,13 @@
 
 ## Stand
 
-- Letzte Sitzung: 2026-11-29 (Sitzung 18)
-- HEAD zum Zeitpunkt der Sitzung: `3c0b180` (Branch `creative/temp`)
+- Letzte Sitzung: 2026-11-29 (Sitzung 19)
+- HEAD zum Zeitpunkt der Sitzung: `968d916` (Branch `creative/temp`)
 - Neu 2026-11-28: Fabian hat `docs/creative/meta/kapitel-zitate.md` angelegt (außerhalb des Story-Ordners, nicht von mir, inzwischen in `f270421` committet, Inhalt unverändert). Konzept „Zitat pro Kapitel“ ist festgelegt, gilt auch für den Prolog, und es ist ein Ausschnitt aus einem Werk der Welt (Witcher-Bücher als Form-Inspiration). Die Datei führt ME-01 noch als offen. Der Skill ändert sie nicht (Fabian: Skill nur im Story-Ordner).
 - Offen zum Zitat-Konzept: Länge des Ausschnitts, Zahl der Kapitel (KA-01). ME-03 entschieden (Passage mit Umgebung, Fabian).
 - ZL-07 entschieden (Fabian, 2026-11-29): ganze Schulzeit, etwa ein Kapitel pro Schuljahr, Zeitsprünge. Folge: Kapitelzahl = Zahl der Schuljahre (KA-01 bleibt offen, ergibt sich aus der Story). ST-07 entschieden (Fabian): Box enthält einen Brief der Eltern, öffnet gegen Ende. „Gegen Ende“ als C gedeutet, im Chat offengelegt.
 - Phase: Der Rahmen steht. Benedict will die Story jetzt Stück für Stück aufbauen, statt Kapitelzahl und Kapitelarten vorab festzulegen. Welle 3 (Story aufbauen) beginnt: Spielfigur, Strippenzieher-Identität, Zeitrahmen, Anfang der Geschichte.
-- Wartet auf: ST-13, ST-14, ST-15 (in fragen.md). NA-16 laut Fabian vorerst offen gelassen, nicht erneut stellen. FG-17 laut Benedict später.
+- Wartet auf: ST-16, ST-17, ZL-06 (in fragen.md). Wer den Belohnungssplitter überreicht, hängt an FG-17 (Benedict: später), nicht stellen. NA-16 laut Fabian vorerst offen gelassen, nicht erneut stellen. FG-17 laut Benedict später.
 - Handlung: Abschnitt 1 (Abschied) und 2 (Ankunft: Abholung, Vorstellung, Zimmer, Zimmerpartnerin, Weg zur Aufnahmeprüfung) in 10-handlung.md.
 - Deutung 2026-11-24: Benedicts „Zu 3: Das machen wir so“ als FG-15 (gefüllt statt geleert) gelesen, weil „Zu 3“ im Chat das Gefäß war. FG-16 (Name) bleibt offen. Im Chat offengelegt.
 - Zurückgestellt aus `fragen.md`: EN-14 (Benedict 2026-11-24: keine Fragen, die erst am Ende beantwortet werden müssen), KA-01, KA-02 (laut Benedict ergeben sie sich aus der Story), EN-23 (laut Benedict sehr viel später), EN-22 (später), EN-19 (geringe Priorität), KI-15, KI-16, AL-10, KA-03, KA-04.
@@ -137,7 +137,7 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 | ZL-03 | Erste Transmutation                        | offen                  | –                                                                                             |
 | ZL-04 | Aufstieg zur Attraktion                    | offen                  | –                                                                                             |
 | ZL-05 | Seit wann Splitter-Experimente? | offen | neu gefasst, alte Frage hinfällig (KI-17) |
-| ZL-06 | Opfer vor Spielbeginn?                     | offen                  | –                                                                                             |
+| ZL-06 | Opfer vor Spielbeginn?                     | gestellt               | Vorschlag B (genau einer ist schon Homunkulus) |
 | ZL-07 | Zeit im Spiel                              | entschieden 2026-11-29 | ganze Schulzeit, etwa ein Kapitel pro Schuljahr, Zeitsprünge dazwischen (Fabian, Option E) |
 | ZL-08 | Frist                                      | offen                  | –                                                                                             |
 | ZL-09 | Welt nach dem Spiel                        | offen                  | –                                                                                             |
@@ -152,9 +152,11 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 | ST-10 | Wie stellt sich der Professor vor? | entschieden 2026-11-29 | A: voller Name, Silhouette bleibt zunächst Einheitsform (Fabian) |
 | ST-11 | Wer ist die Zimmerpartnerin? | entschieden 2026-11-29 | A: engste Freundin, später in Gefahr (Fabian) |
 | ST-12 | Wie läuft die Aufnahmeprüfung ab? | entschieden 2026-11-29 | Rezeptbuch vorher. Mit Tränken und Alchemiegegenständen an Questgegenstände kommen, führt FA-G-06 und FA-G-07 ein (Fabian) |
-| ST-13 | Weiß Vita, dass sie adoptiert ist? | gestellt | neu. Vorschlag B (erfährt es erst aus dem Brief) |
-| ST-14 | Wer gibt Vita das Rezeptbuch? | gestellt | neu. Vorschlag A (Professor) |
-| ST-15 | Wann bekommt Vita den ersten Splitter? | gestellt | neu. Vorschlag B (Belohnung für die Prüfung) |
+| ST-13 | Weiß Vita, dass sie adoptiert ist? | entschieden 2026-11-29 | B: nein, erfährt es erst aus dem Brief (Fabian) |
+| ST-14 | Wer gibt Vita das Rezeptbuch? | entschieden 2026-11-29 | A: der Professor, betont, das Buch sei für die Prüfung sehr wichtig (Fabian) |
+| ST-15 | Wann bekommt Vita den ersten Splitter? | entschieden 2026-11-29 | B: Belohnung für die bestandene Prüfung (Fabian). Wer überreicht: FG-17, später |
+| ST-16 | Wo endet der Prolog? | gestellt | neu. Vorschlag A (Abschied bis bestandene Prüfung) |
+| ST-17 | Wie erfährt Vita, was ein Splitter kann? | gestellt | neu. Vorschlag A (bei der Übergabe: löst sofort, sparsam benutzen) |
 | ST-03 | Gesichtsblindheit einführen | entschieden 2026-11-24 | Mutter erkennt sie. Silhouette ändert sich mit Vorstellung, Beziehung, einprägsamem Ereignis (Benedict) |
 | ST-04 | Name der Protagonistin | entschieden 2026-11-24 | Vita, Wunsch der Mutter. Sich selbst erfüllende Prophezeiung (Benedict) |
 | FG-01 | Spielfigur                                 | entschieden 2026-11-24 | die Alchemistin (Benedict)                                                                    |
@@ -209,6 +211,10 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 ## Entscheidungslog
 
 Neueste oben. Format: Datum, ID, Entscheidung, wer.
+
+- 2026-11-29, ST-15: Den ersten Splitter gibt es als Belohnung für die bestandene Prüfung. (Fabian)
+- 2026-11-29, ST-14: Der Professor gibt Vita das Rezeptbuch auf dem Weg zur Prüfung und erklärt, dass es für die Prüfung von großer Wichtigkeit ist. (Fabian)
+- 2026-11-29, ST-13: Vita weiß nicht, dass sie adoptiert ist. Sie erfährt es aus dem Brief. (Fabian)
 
 - 2026-11-29, ST-12: Vita bekommt vor der Prüfung das Rezeptbuch. In der Prüfung kommt sie mit Tränken und Alchemiegegenständen an Questgegenstände. Führt Alchemie mit unbegrenzten Ressourcen und Questgegenstände ein. (Fabian)
 - 2026-11-29, ST-11: Die Zimmerpartnerin wird Vitas engste Freundin und ist später selbst in Gefahr. (Fabian)
@@ -337,6 +343,9 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 
 ## Ideen
 
+- Rezeptbuch vom Professor (ST-14), Vorschlag: Das Buch trägt seinen Namen oder eine Widmung. Beim zweiten Durchgang ist das wichtigste Werkzeug des Spiels ein Geschenk des Strippenziehers. Ein Ausschnitt daraus könnte das Prolog-Zitat sein (KA-05, ME-02).
+- Adoption unbekannt (ST-13): Kleine Unstimmigkeiten im Abschied (keine Kinderbilder im Gefährt, die Mutter sagt „seit du bei uns bist“) wirken beim ersten Durchgang beiläufig.
+
 - Professor als Abholer (ST-06), Vorschläge: Sein erster Auftritt trägt einen stillen Hinweis (z. B. Leuchtfarbe wie die Splitter). Die Mutter kennt ihn aus dem Programm, wirkt angespannt (ST-08 A). Ein Lehrbuch von Ovatio Gutta kann eines der Werke in der Bibliothek sein, mit Zitat aus dem zweiten Kapitel.
 - Bibliothek (ME-02), Vorschlag: Die Zitate gehören jeweils zu einem Buch mit eigenem Autor. Beim zweiten Durchgang führt das Autorenschild zu den Figuren. Ein Werk könnte auch von der Mutter des Strippenziehers oder von Vitas Mutter stammen.
 - Box (ST-02): Inhalt ist seit 2026-11-29 ein Brief (Fabian). Vorschläge, nicht gefragt: Der Brief kann zusätzlich Vitas Plakette enthalten (Rätsel um die untere Zeile). Der Brief kommt kurz vor dem Angebot des Professors im Finale und gibt Vita etwas Echtes, an dem sie sich festhalten kann (EN-15, nicht vorziehen). Frage für später: Ahnt die Regierung vom Brief, und was bedeutet das für die Eltern? Die Box ist Hinweis auf die Bezahlung und die echte Liebe zugleich, wenn die Mutter sie selbst gebaut hat und der Inhalt gekauft ist. Die verworfenen Geschenke (Plakette in Fassung, Fingerhut, Uhr, Brief) können Inhalt werden.
@@ -394,6 +403,8 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 - Der Professor nennt Vita einen falschen Vornamen (verfälschbar, NA-15). Sein Nachname verrät die Wahrheit, wenn man ihn versteht.
 
 ## Verworfen
+
+- 2026-11-29: ST-13 A und C (weiß von der Adoption, ahnt sie). ST-14 B und C (Zimmerpartnerin, liegt im Zimmer). ST-15 A und C (Notfallsplitter in der Prüfung, erst in Kapitel 1). Die Idee „Notfallsplitter der Akademie“ unter Ideen gilt damit nicht mehr für die Prüfung.
 
 - 2026-11-29: ST-07 A und B (Box nach dem ersten Jahr, zur Hälfte). Fabian: gegen Ende. ST-11 B und C (Rivalin, schon Homunkulus). ST-12 A–C als Prüfungsform (Transmutation vor Prüfern, Trank nach Rezept, gemeinsame Prüfung). Fabian: Rezeptbuch vorher, Questgegenstände erspielen.
 
@@ -517,3 +528,4 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 | 2026-11-29 | `512ec76` | Fabian: ST-07 zurückgestellt (Gesamtzeit unklar), ST-08 Mutter kennt nur Kontaktperson, sieht Professor zum ersten Mal, ME-03 B. Neu: ST-09, ST-10, ZL-07 mit Optionen D–F | 06, 09, 10, ki-plan, fragen |
 | 2026-11-29 | `1cbf0f2` | Fabian: ZL-07 ganze Schulzeit (Option E), ST-10 A, ST-09 Zimmer + Zimmerpartnerin, Professor wartet, dann Aufnahmeprüfung. ST-07 erneut gestellt, neu ST-11, ST-12 | 03, 06, 07, 08, 09, 10, ki-plan, fragen |
 | 2026-11-29 | `3c0b180` | Fabian: ST-07 Box mit Brief der Eltern, öffnen gegen Ende (als C gedeutet), ST-11 A, ST-12 Rezeptbuch vorher, Prüfung um Questgegenstände (FA-G-06/07). Neu ST-13, ST-14, ST-15 | 07, 10, ki-plan, fragen |
+| 2026-11-29 | `968d916` | Fabian: ST-13 B, ST-14 A (Professor betont Wichtigkeit), ST-15 B. Neu ST-16, ST-17, ZL-06 gestellt | 07, 10, ki-plan, fragen |
