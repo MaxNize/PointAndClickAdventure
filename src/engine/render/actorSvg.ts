@@ -40,8 +40,8 @@ const none = (errors: ContentError[]): BuiltActor => ({ errors, layout: () => {}
 export function buildActor(actor: Actor, content: ContentIndex, room: Room): BuiltActor {
   const source = sourceOf(actor, content);
   if (isError(source)) return none([source]);
-  const { root, error } = parseSvg(source.svg, source.file);
-  if (!root) return none(error ? [error] : []);
+  const root = parseSvg(source.svg);
+  if (!root) return none([]);
   const view = selectView(root, actor, source.file);
   if (isError(view)) return none([view]);
   const anchor = view.querySelector<SVGGraphicsElement>('[data-part="anchor"]');

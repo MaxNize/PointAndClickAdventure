@@ -5,30 +5,25 @@ import type { Actor } from "../core/scene/actors.ts";
 import { drawOrder } from "../core/scene/drawOrder.ts";
 import { HOTSPOTS, roomLayerOrder } from "../core/scene/layers.ts";
 import type { ContentError } from "../core/schema/index.ts";
+import { ROOM_VIEWBOX } from "../core/svg/rules.ts";
 import { buildActor } from "./actorSvg.ts";
 import { parseSvg, SVG_NS } from "./svgEmbed.ts";
-
-const ROOM_VIEWBOX = "0 0 1920 1080";
 
 /** `layout` aufrufen, sobald `element` im Dokument hängt: setzt die Akteure auf ihre Position. */
 export type BuiltRoom = { element: SVGSVGElement; errors: ContentError[]; layout: () => void };
 
+// Fehler im Raum-SVG (Parsen, viewBox, Ebenen, Hotspots) meldet der Validator. Hier wird nur gezeichnet.
 export function buildRoomSvg(entry: RoomEntry, content: ContentIndex, actors: readonly Actor[]): BuiltRoom {
-  const file = entry.file.replace(/room\.json$/, "room.svg");
   const element = document.createElementNS(SVG_NS, "svg");
   element.setAttribute("viewBox", ROOM_VIEWBOX);
   element.setAttribute("data-room", entry.def.id);
-  const { root, error } = parseSvg(entry.svg, file);
-  if (!root) return { element, errors: error ? [error] : [], layout: () => {} };
+  const root = parseSvg(entry.svg);
+  if (!root) return { element, errors: [], layout: () => {} };
 
   const errors: ContentError[] = [];
-  if (root.getAttribute("viewBox") !== ROOM_VIEWBOX)
-    errors.push({ code: "svg.viewbox", file, message: `viewBox muss „${ROOM_VIEWBOX}“ sein` });
-
   const children = [...root.children];
   const groups = children.filter((c) => c.localName === "g");
-  const { order, errors: layerErrors } = roomLayerOrder(groups.map((g) => g.getAttribute("id")), entry.def, file);
-  errors.push(...layerErrors);
+  const order = roomLayerOrder(groups.map((g) => g.getAttribute("id")), entry.def);
 
   // Nicht-Gruppen (z. B. <defs>) zuerst, dann Ebenen und Akteure in Zeichenreihenfolge.
   for (const c of children) if (c.localName !== "g") element.append(document.importNode(c, true));

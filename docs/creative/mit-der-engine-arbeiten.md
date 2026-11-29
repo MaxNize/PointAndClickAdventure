@@ -68,7 +68,7 @@ Jeder Fehler hat die Form `<code> <datei> <ort>: <meldung>`, z. B.
 content.ref-missing content/rooms/labor/room.json hotspots.hotspot-tuer.exit: Raum „keller“ gibt es nicht
 ```
 
-Alle Codes stehen in den [Fehlercodes](../architektur/asset-vertrag/fehlercodes.md). `npm run validate` prüft alles außer den SVG-Regeln. Die zeigt nur das Spiel im Browser.
+Alle Codes stehen in den [Fehlercodes](../architektur/asset-vertrag/fehlercodes.md). `npm run validate` prüft auch die SVG-Dateien, z. B. verbotene Elemente, IDs, Ebenen und ob jeder Hotspot im SVG einen Eintrag in `room.json` hat. Ansichten, Teile und Anker von Figuren und Gegenständen zeigt bisher nur das Spiel im Browser.
 
 ## Abgeben
 
