@@ -4,13 +4,14 @@
 
 ## Stand
 
-- Letzte Sitzung: 2026-11-29 (Sitzung 24)
-- HEAD zum Zeitpunkt der Sitzung: `7856e1f` (Branch `creative/temp`)
+- Letzte Sitzung: 2026-11-29 (Sitzung 25)
+- HEAD zum Zeitpunkt der Sitzung: `7e10ba3` (Branch `creative/temp`)
 - Neu 2026-11-28: Fabian hat `docs/creative/meta/kapitel-zitate.md` angelegt (außerhalb des Story-Ordners, nicht von mir, inzwischen in `f270421` committet, Inhalt unverändert). Konzept „Zitat pro Kapitel“ ist festgelegt, gilt auch für den Prolog, und es ist ein Ausschnitt aus einem Werk der Welt (Witcher-Bücher als Form-Inspiration). Die Datei führt ME-01 noch als offen. Der Skill ändert sie nicht (Fabian: Skill nur im Story-Ordner).
 - Offen zum Zitat-Konzept: Länge des Ausschnitts, Zahl der Kapitel (KA-01). ME-03 entschieden (Passage mit Umgebung, Fabian).
 - ZL-07 entschieden (Fabian, 2026-11-29): ganze Schulzeit, etwa ein Kapitel pro Schuljahr, Zeitsprünge. Folge: Kapitelzahl = Zahl der Schuljahre (KA-01 bleibt offen, ergibt sich aus der Story). ST-07 entschieden (Fabian): Box enthält einen Brief der Eltern, öffnet gegen Ende. „Gegen Ende“ als C gedeutet, im Chat offengelegt.
 - Phase: Der Rahmen steht. Benedict will die Story jetzt Stück für Stück aufbauen, statt Kapitelzahl und Kapitelarten vorab festzulegen. Welle 3 (Story aufbauen) beginnt: Spielfigur, Strippenzieher-Identität, Zeitrahmen, Anfang der Geschichte.
-- Wartet auf: ST-27, ST-28, ST-29 (in fragen.md). KI-11 teilweise: Hausmeister in den Verliesen. Offen bleibt, ob Rettung auch nach dem Austausch geht. ST-19 laut Fabian erstmal offen, als potenzielles spätes Kapitel in 09-kapitel.md eingetragen. Nicht erneut stellen, bis die Handlung dort ist.
+- Wartet auf: ST-30 (Nachfrage zur Deutung von ST-28), ST-31, ST-32 (in fragen.md).
+- Neue Mechanik (Fabian, ST-28): Der Ausgang eines Rätsels hängt davon ab, ob es ohne Splitter gelöst wurde. Das macht den Splitter-Preis konkret: Ein Splitter kann eine Rettung kosten, ohne dass der Spieler es merkt. An die Architektur eingetragen. KI-11 teilweise: Hausmeister in den Verliesen. Offen bleibt, ob Rettung auch nach dem Austausch geht. ST-19 laut Fabian erstmal offen, als potenzielles spätes Kapitel in 09-kapitel.md eingetragen. Nicht erneut stellen, bis die Handlung dort ist.
 - Prolog steht vollständig (Abschied bis erster Abend im Zimmer). Kapitel 1 beginnt mit dem Einführungsgebet am Incendium (ST-21), Abschnitt 3 in 10-handlung.md. Wer den Belohnungssplitter überreicht, hängt an FG-17 (Benedict: später), nicht stellen. NA-16 laut Fabian vorerst offen gelassen, nicht erneut stellen. FG-17 laut Benedict später.
 - Handlung: Abschnitt 1 (Abschied) und 2 (Ankunft: Abholung, Vorstellung, Zimmer, Rezeptbuch, Prüfung, Splitter, erster Abend) in 10-handlung.md. Zusammen der Prolog.
 - Deutung 2026-11-24: Benedicts „Zu 3: Das machen wir so“ als FG-15 (gefüllt statt geleert) gelesen, weil „Zu 3“ im Chat das Gefäß war. FG-16 (Name) bleibt offen. Im Chat offengelegt.
@@ -167,9 +168,12 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 | ST-24 | Was spürt Vita beim Einführungsgebet? | entschieden 2026-11-29 | A: Wärme und Fülle, die anderen frösteln (Fabian) |
 | ST-25 | Wer bemerkt, was Vita spürt? | entschieden 2026-11-29 | B: der Professor, notiert still (Fabian) |
 | ST-26 | Gefahr und Rettung in Kapitel 1 | entschieden 2026-11-29 | A: Mitschüler aus Vitas Jahrgang, unbewusste Rettung durch kleine Tat (Fabian) |
-| ST-27 | Wer ist der Mitschüler? | gestellt | neu. Vorschlag B (Streber unter Druck) |
-| ST-28 | Welche kleine Tat rettet ihn? | gestellt | neu. Vorschlag A (Aufgabe zusammen ohne Splitter lösen) |
-| ST-29 | Merkt der Spieler die Rettung? | gestellt | neu. Vorschlag B (leises Zeichen) |
+| ST-27 | Wer ist der Mitschüler? | entschieden 2026-11-29 | B: Streber aus armer Familie unter Notendruck (Fabian) |
+| ST-28 | Welche kleine Tat rettet ihn? | entschieden 2026-11-29 | A: Hilfe, Freundeskreis immer. Nachhilfe nur, wenn ohne Splitter gelöst (Fabian). Deutung: Rettung nur dann |
+| ST-29 | Merkt der Spieler die Rettung? | entschieden 2026-11-29 | B: Satz, dass er dank Nachhilfe nicht mehr alles mit Splittern löst und nichts mehr vortäuschen muss (Fabian) |
+| ST-30 | Was passiert bei Lösung mit Splitter? | gestellt | neu, prüft die Deutung. Vorschlag A (später im Jahr ersetzt) |
+| ST-31 | Welche Aufgabe löst Vita mit ihm? | gestellt | neu. Vorschlag A (Trank für Zwischenprüfung) |
+| ST-32 | Wie endet Kapitel 1? | gestellt | neu. Vorschlag A (Jahresabschlussfeier) |
 | FG-18 | Wer ist zu Spielbeginn schon Homunkulus? | entschieden 2026-11-29 | B: jemand vom Personal, täglich gesehen (Fabian). Stelle: FG-19 |
 | FG-19 | Welche Stelle im Personal ist ersetzt? | entschieden 2026-11-29 | C: Hausmeister, unglücklich im Job, Zuflucht in Splittern, verlor sich (Fabian). Ablauf: FG-20 |
 | FG-20 | Wie wird der Hausmeister zum Homunkulus? | entschieden 2026-11-29 | B: Professor gab ihm Splitter, nutzte seine Lage aus, bis leer, dann erster Homunkulus (Fabian) |
@@ -227,6 +231,10 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 ## Entscheidungslog
 
 Neueste oben. Format: Datum, ID, Entscheidung, wer.
+
+- 2026-11-29, ST-29: Leises Zeichen. Der Mitschüler sagt sinngemäß, dass er dank der Nachhilfe nicht mehr alles mit Splittern löst und besser wird, ohne es vortäuschen zu müssen. (Fabian)
+- 2026-11-29, ST-28: Vita hilft ihm und nimmt ihn in den Freundeskreis auf, egal wie das Rätsel gelöst wurde. Nachhilfe nur, wenn das Rätsel ohne Splitter gelöst wurde. (Fabian; Deutung „Rettung nur mit Nachhilfe“ als ST-30 nachgefragt)
+- 2026-11-29, ST-27: Der Mitschüler ist ein Streber aus einer armen Familie unter großem Notendruck. (Fabian)
 
 - 2026-11-29, ST-26: In Kapitel 1 ist ein Mitschüler aus Vitas Jahrgang in Gefahr. Vita rettet ihn unbewusst durch eine kleine Tat. (Fabian)
 - 2026-11-29, ST-25: Der Professor bemerkt Vitas Reaktion beim Gebet und notiert sich still etwas. (Fabian)
@@ -379,11 +387,15 @@ Beobachtungen:
 | Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold                                                           | EN-16            | wartet            |
 | Textkarte vor dem ersten Raum eines Kapitels, auch vor dem Prolog (Zitat und Quelle aus dem Kapitel-JSON, ohne Zustand) | KA-05 | wartet, Story-Vorschlag, wenn es die Funktion nicht gibt |
 | Gegenstand, der sich erst gegen Ende (vorletztes Schuljahr) öffnen lässt und dann einen lesbaren Brief freigibt (Box der Mutter). Braucht Zeitstand oder Kapitel-/Jahreszähler (EN-11). Spiel darf ohne Öffnen nie blockieren | ST-02, ST-05, ST-07 | wartet |
+| Rätselausgang abhängig davon, ob es mit Splitter gelöst wurde (Flag je Rätsel, z. B. „ohne Splitter gelöst“). Folgedialoge und Rettung lesen das Flag. Lösbarkeitstest prüft den Weg ohne Splitter | ST-28, ST-29 | Bedarf steht fest |
 | Lesbare Bücher in der Bibliothek (Titel, Autor, Passage mit Umgebung als längerer Text aus JSON), optional, an kein Rätsel gebunden | ME-02, ME-03 | Bedarf steht fest (ME-03). Prüfen, ob Hotspot-Text mehrere Absätze trägt |
 
 Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) und FA-G-07 (begrenzte Questgegenstände). Splitter als Questgegenstand mit Höchstmenge passt zu FA-G-07.
 
 ## Ideen
+
+- Mitschüler als Gegenstück zum Hausmeister (ST-27): Beide sind unglücklich und benutzen Splitter, einer wird gerettet, einer nicht. Beim zweiten Durchgang zeigt das, was die kleine Tat verhindert hat.
+- Splitter vom Professor (ST-29): Der Mitschüler hat seine Splitter vermutlich vom Professor als Gönner. Ein beiläufiger Satz („Der Professor meint es gut mit mir“) wäre beim zweiten Durchgang deutlich. Nicht gefragt.
 
 - Hausmeister in den Verliesen (KI-11): Der Professor liefert seine Leeren an die Regierung, die sie in den Verliesen erforscht. Professor und Regierung arbeiten so ohne Absprache Hand in Hand. Vita kann ihn später dort finden, neben anderen Leeren.
 - Notiz des Professors (ST-25): Ein Notizbuch mit Beobachtungen über Vita, später als Fund. Beim zweiten Durchgang ein deutlicher Hinweis. Nicht vorziehen.
@@ -459,6 +471,8 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 - Der Professor nennt Vita einen falschen Vornamen (verfälschbar, NA-15). Sein Nachname verrät die Wahrheit, wenn man ihn versteht.
 
 ## Verworfen
+
+- 2026-11-29: ST-27 A und C (Außenseiter, Heimweh). ST-28 C (Splitter nicht leihen). B (Freundeskreis) ist als fester Teil in A aufgegangen. ST-29 A und C (kein Zeichen, deutlicher Abschluss).
 
 - 2026-11-29: KI-11 D und F (Hausmeister tot, im Versteck). ST-25 A und C (niemand, Zimmerpartnerin fragt). ST-26 B und C (Lehrkraft, Personal).
 
@@ -555,6 +569,7 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 - Fabian gibt zu Figuren psychologische Tiefe vor (Sucht aus mentaler Verfassung). Ernst nehmen, nicht als Mechanik verkürzen.
 - Fabian gibt Nebenfiguren eigene kleine Backstories (Hausmeister, Bruder) und verknüpft sie mit den Weltregeln. Dabei können Regeln verrutschen (W-07). Immer gegen bestehende Regeln prüfen und offen nachfragen (2026-11-29).
 - Fabian denkt Szenen von der Spielmechanik her (Prüfung als Tutorial für FA-G-06 und FA-G-07) und beantwortet Zeitfragen über den Inhalt (Box: erst, was drin ist, dann wann). Optionen mit Bezug zu Mechanik und Anforderungen anbieten (2026-11-29).
+- Fabian verbindet Story und Spielmechanik mit Bedingungen („nur wenn ohne Splitter gelöst“) und begründet sie realistisch. Solche Regeln immer an die Architektur weitergeben und auf Lösbarkeit prüfen (2026-11-29).
 - Fabian wählt Optionen und ergänzt sie zu einer Abfolge (ST-09: C, dann B). Optionen dürfen sich deshalb kombinieren lassen (2026-11-29).
 - Fabian stellt Fragen zurück, wenn eine Voraussetzung fehlt („noch unklar, wie viel Zeit insgesamt vergeht“). Dann die Voraussetzung als nächste Frage stellen (2026-11-29).
 - Herkunft immer mit Namen angeben, nie „Creative“ (Korrektur von Benedict, 2026-11-20: „Wieso Idee von Creative? Ich bin Benedict“). Der Nutzer im Chat ist bisher immer Benedict. Ideen aus dem Treffen als *Treffen* (Fabian und Benedict) kennzeichnen.
@@ -603,3 +618,4 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 | 2026-11-29 | `aef2213` | Fabian: FG-19 Hausmeister (Splitter-Zuflucht → Homunkulus, W-07), ST-20 A + Bruder betet leer, verschwindet, Regierung vertuscht, ST-21 C. Neu FG-20, ST-22, ST-23, ST-24 | 07, 09, 10, ki-plan, fragen |
 | 2026-11-29 | `c2ea4e3` | Fabian: FG-20 B (Professor gab Splitter, erster Homunkulus, W-07 gelöst), ST-22 A (Gold, Vertuschung wegen Ruf), ST-23 A, ST-24 A. Neu KI-11 (Fall Hausmeister), ST-25, ST-26 | 01, 06, 07, 09, 10, ki-plan, fragen |
 | 2026-11-29 | `7856e1f` | Fabian: KI-11 E (Hausmeister in den Verliesen), ST-25 B, ST-26 A. Neu ST-27, ST-28, ST-29 | 01, 07, 10, ki-plan, fragen |
+| 2026-11-29 | `7e10ba3` | Fabian: ST-27 B, ST-28 A mit Bedingung (Nachhilfe nur ohne Splitter, Freundeskreis immer), ST-29 B mit Satz. Neu ST-30, ST-31, ST-32, Architektur: Flag „ohne Splitter gelöst“ | 10, ki-plan, fragen |

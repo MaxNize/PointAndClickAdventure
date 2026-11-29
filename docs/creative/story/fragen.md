@@ -1,58 +1,58 @@
 # Fragen an Benedict und Fabian
 
-Stand: In Kapitel 1 ist ein Mitschüler in Gefahr, und Vita rettet ihn unbewusst. Der Professor beobachtet sie still. Jetzt: wer der Mitschüler ist, welche Tat ihn rettet und ob der Spieler es merkt. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
+Stand: Der Mitschüler in Kapitel 1 ist ein Streber unter Notendruck. Löst Vita das Rätsel ohne Splitter, gibt sie ihm Nachhilfe, und er wird ohne Splitter besser. Jetzt: was passiert, wenn ein Splitter benutzt wurde, welche Aufgabe es ist und wie Kapitel 1 endet. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
 
-## 1. Wer ist der Mitschüler?
+## 1. Was passiert mit dem Mitschüler, wenn das Rätsel mit Splitter gelöst wurde?
 
-Der Professor sucht sich unglückliche Menschen und hilft ihnen mit Splittern, bis sie leer sind. Der Mitschüler braucht einen Grund, warum er in dieses Muster passt.
+Ich verstehe deine Antwort so: Gerettet ist er nur mit der Nachhilfe, also nur ohne Splitter. Bitte bestätige das oder korrigiere es.
 
-- **A** Ein Außenseiter, den alle übersehen und der sich einsam fühlt.
-- **B** Ein Streber aus einer armen Familie, der unter großem Druck steht, gute Noten zu schaffen.
-- **C** Ein fröhlicher Junge, der heimlich schweres Heimweh hat.
+- **A** Er bleibt im Freundeskreis, wird aber im Lauf des Schuljahres unbemerkt durch einen Homunkulus ersetzt.
+- **B** Er wird schon am Ende von Kapitel 1 ersetzt, seine Silhouette bleibt gleich.
+- **C** Er ist durch den Freundeskreis trotzdem gerettet, die Nachhilfe ist nur ein Zusatz.
 
-Mein Vorschlag: B, weil Druck Splitter als schnelle Lösung verlockend macht und der Spieler das Gefühl aus der Aufnahmeprüfung kennt.
-
-**Deine Antwort:**
-
-<sub>Details: [ST-27](10-handlung.md)</sub>
-
-## 2. Welche kleine Tat rettet ihn?
-
-Die Rettung soll beim ersten Durchgang beiläufig wirken und erst beim zweiten als Rettung erkennbar sein.
-
-- **A** Vita hilft ihm bei einer Aufgabe, und sie lösen sie zusammen ohne Splitter.
-- **B** Vita nimmt ihn in ihren Freundeskreis auf, er ist nicht mehr allein.
-- **C** Vita lehnt es ab, ihm ihren Splitter zu leihen.
-
-Mein Vorschlag: A, weil es ein spielbares Rätsel ist und genau das Muster des Professors bricht.
+Mein Vorschlag: A, weil ein ersetzter Freund weiter mitläuft und beim zweiten Durchgang auffällt, dass sein Dankessatz fehlt.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-28](10-handlung.md)</sub>
+<sub>Details: [ST-30](10-handlung.md)</sub>
 
-## 3. Merkt der Spieler am Ende von Kapitel 1, ob die Rettung geklappt hat?
+## 2. Welche Aufgabe löst Vita mit dem Mitschüler?
 
-Zeigt das Spiel das Ergebnis, ahnt der Spieler den Twist früher. Zeigt es nichts, fehlt vielleicht das Gefühl, etwas bewirkt zu haben.
+An diesem Rätsel hängt die Rettung. Es muss ohne Splitter fair lösbar sein und zu seinem Notendruck passen.
 
-- **A** Nein, nichts deutet darauf hin.
-- **B** Ein leises Zeichen, z. B. ein dankbarer Satz des Mitschülers, der harmlos klingt.
-- **C** Ja, der Kapitelabschluss zeigt es deutlich.
+- **A** Ein Trank für eine Zwischenprüfung, den er allein nicht schafft.
+- **B** Eine Transmutation im Unterricht, bei der er vor allen zu versagen droht.
+- **C** Ein verlorener Gegenstand aus dem Labor, für den er bestraft würde.
 
-Mein Vorschlag: B, weil der Spieler sich belohnt fühlt, ohne zu wissen, wovor er ihn bewahrt hat.
+Mein Vorschlag: A, weil Brauen die Hauptmechanik ist und eine Prüfung zu seinem Druck passt.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-29](10-handlung.md)</sub>
+<sub>Details: [ST-31](10-handlung.md)</sub>
+
+## 3. Wie endet Kapitel 1?
+
+Zwischen den Kapiteln liegt etwa ein Schuljahr. Das Kapitelende ist der Übergang zum Zeitsprung.
+
+- **A** Mit einer Jahresabschlussfeier der Akademie.
+- **B** Mit der Abreise in die Ferien, Vita fährt kurz zu ihrer Mutter zurück.
+- **C** Mit einem stillen Abend im Zimmer, wie am Ende des Prologs.
+
+Mein Vorschlag: A, weil dort alle Figuren zusammen sind und der Mitschüler seinen Satz sagen kann.
+
+**Deine Antwort:**
+
+<sub>Details: [ST-32](10-handlung.md)</sub>
 
 ---
 
 ## Zuletzt entschieden
 
+- Der Mitschüler ist ein Streber aus einer armen Familie unter großem Notendruck (Fabian, ST-27).
+- Vita hilft ihm und nimmt ihn in ihren Freundeskreis auf. Nachhilfe gibt es nur, wenn das Rätsel ohne Splitter gelöst wurde (Fabian, ST-28).
+- Wird er gerettet, sagt er, dass er dank der Nachhilfe besser wird, ohne etwas vortäuschen zu müssen (Fabian, ST-29).
 - Der echte Hausmeister lebt leer in den Verliesen der Regierung (Fabian, KI-11).
 - Der Professor bemerkt Vitas Reaktion beim Gebet und notiert sich still etwas (Fabian, ST-25).
-- In Kapitel 1 ist ein Mitschüler in Gefahr, Vita rettet ihn unbewusst durch eine kleine Tat (Fabian, ST-26).
-- Der Professor gab dem Hausmeister Splitter, bis er leer war, und machte daraus seinen ersten Homunkulus (Fabian, FG-20).
-- Vita spürt beim Gebet Wärme und Fülle, die anderen frösteln (Fabian, ST-24).
 
 ## Sonstiger Input
 

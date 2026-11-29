@@ -68,7 +68,7 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 |---|---|---|
 | 1 | Abschied (ST-01) | entschieden: Box mit Brief, öffnet gegen Ende (ST-07). Vita weiß nichts von der Adoption (ST-13) |
 | 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch vom Professor, Aufnahmeprüfung, erster Splitter als Belohnung, erster Abend im Zimmer. Ende des Prologs. Hausmeister ist schon Homunkulus, erster des Professors (FG-20) |
-| 3 | Kapitel 1 (erstes Schuljahr) | beginnt mit dem Einführungsgebet am Incendium (ST-21), ein Ritual (ST-23). Vita spürt Wärme und Fülle, die anderen frösteln (ST-24), der Professor notiert es (ST-25). Mitschüler in Gefahr, unbewusste Rettung (ST-26). Offen: ST-27 bis ST-29 |
+| 3 | Kapitel 1 (erstes Schuljahr) | beginnt mit dem Einführungsgebet am Incendium (ST-21), ein Ritual (ST-23). Vita spürt Wärme und Fülle, die anderen frösteln (ST-24), der Professor notiert es (ST-25). Streber unter Notendruck in Gefahr (ST-26, ST-27). Freundeskreis immer, Nachhilfe und Rettung nur ohne Splitter (ST-28), leiser Dankessatz (ST-29). Offen: ST-30 bis ST-32 |
 
 ### 1. Abschied
 
@@ -226,22 +226,43 @@ Der echte Hausmeister lebt leer in den Verliesen der Regierung (Fabian, KI-11).
   Vorschlag: A. Eine unbewusste Rettung verrät nichts, und beim zweiten Durchgang sieht man, was die kleine Tat bewirkt hat (EN-04, KA-02).
   Antwort (2026-11-29, Fabian): Vorschlag A. Ein Mitschüler aus Vitas Jahrgang ist in Gefahr. Vita rettet ihn unbewusst durch eine kleine Tat.
 
-- [ ] **ST-27 Wer ist der Mitschüler?**
+- [x] **ST-27 Wer ist der Mitschüler?**
   Warum wichtig: Der Professor sucht sich unglückliche Menschen und hilft ihnen mit Splittern, bis sie leer sind (FG-20). Der Mitschüler braucht einen Grund, warum er in dieses Muster passt.
   Optionen (KI): A) Ein Außenseiter, den alle übersehen und der sich einsam fühlt. B) Ein Streber aus einer armen Familie, der unter großem Druck steht, gute Noten zu schaffen. C) Ein fröhlicher Junge, der heimlich schweres Heimweh hat.
   Vorschlag: B. Druck und Prüfungsangst machen Splitter als schnelle Lösung verlockend, und der Spieler kennt das Gefühl aus der Aufnahmeprüfung.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag B. Ein Streber aus einer armen Familie, der unter großem Druck steht, gute Noten zu schaffen.
 
-- [ ] **ST-28 Welche kleine Tat rettet ihn?**
+- [x] **ST-28 Welche kleine Tat rettet ihn?**
   Warum wichtig: Die Rettung soll unbewusst sein. Die Tat muss im ersten Durchgang beiläufig wirken und beim zweiten Durchgang als Rettung erkennbar sein.
   Optionen (KI): A) Vita hilft ihm bei einer Aufgabe, und sie lösen sie zusammen ohne Splitter. B) Vita nimmt ihn in ihren Freundeskreis auf, er ist nicht mehr allein. C) Vita lehnt es ab, ihm ihren Splitter zu leihen.
   Vorschlag: A. Es ist ein spielbares Rätsel, und es bricht genau das Muster des Professors: Wer ohne Splitter Erfolg hat, braucht seine Hilfe nicht.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag A. Vita hilft ihm, verspricht ihm Nachhilfe und nimmt ihn so in ihren Freundeskreis auf. Die Nachhilfe gibt es nur, wenn das Rätsel tatsächlich ohne Splitter gelöst wurde. Das ist der realistische Grund, warum er ohne Splitter wirklich besser wird. In den Freundeskreis kommt er, egal wie das Rätsel gelöst wurde.
+  Deutung (KI): Gerettet ist er nur mit der Nachhilfe, also nur, wenn das Rätsel ohne Splitter gelöst wurde. Was sonst passiert: ST-30.
+  Fairness (KI): Das Rätsel muss ohne Splitter lösbar sein (P-02). Der Spieler weiß nicht, dass der Splitter hier etwas kostet. Das passt zum verborgenen Preis (EN-17).
 
-- [ ] **ST-29 Merkt der Spieler am Ende von Kapitel 1, ob die Rettung geklappt hat?**
+- [x] **ST-29 Merkt der Spieler am Ende von Kapitel 1, ob die Rettung geklappt hat?**
   Warum wichtig: Die Rettung ist unbewusst. Zeigt das Spiel das Ergebnis, ahnt der Spieler den Twist früher. Zeigt es nichts, fehlt vielleicht das Gefühl, etwas bewirkt zu haben.
   Optionen (KI): A) Nein, nichts deutet darauf hin. B) Ein leises Zeichen, z. B. ein dankbarer Satz des Mitschülers, der harmlos klingt. C) Ja, der Kapitelabschluss zeigt es deutlich.
   Vorschlag: B. Der Spieler fühlt sich belohnt, ohne zu wissen, wovor er ihn bewahrt hat. Beim zweiten Durchgang wiegt der Satz schwerer.
+  Antwort (2026-11-29, Fabian): Vorschlag B. Ein Satz in die Richtung, dass er wegen der Nachhilfe anfängt, nicht mehr alles mit Splittern zu lösen, und jetzt das Gefühl hat, wirklich besser zu werden, ohne es weiter vortäuschen zu müssen.
+  Folge (KI): Der Mitschüler hat also schon vorher Splitter benutzt, um gute Leistungen vorzutäuschen. Woher er sie hat, passt zum Muster des Professors (FG-20). Der Satz gibt es nur, wenn er gerettet wurde.
+
+- [ ] **ST-30 Was passiert mit dem Mitschüler, wenn das Rätsel mit Splitter gelöst wurde?**
+  Warum wichtig: Ohne Nachhilfe ist er vermutlich nicht gerettet (Deutung zu ST-28). Das bestimmt, was der Spieler im ersten Durchgang verpasst, ohne es zu wissen.
+  Optionen (KI): A) Er bleibt im Freundeskreis, wird aber im Lauf des Schuljahres unbemerkt durch einen Homunkulus ersetzt. B) Er wird schon am Ende von Kapitel 1 ersetzt, die Silhouette bleibt gleich. C) Die Deutung stimmt nicht: Er ist durch den Freundeskreis trotzdem gerettet.
+  Vorschlag: A. Ein ersetzter Freund läuft weiter mit, so wie es das Kernbild vorsieht („Silhouette bleibt gleich“). Beim zweiten Durchgang fehlt der Satz aus ST-29, und man versteht warum.
+  Antwort: offen
+
+- [ ] **ST-31 Welche Aufgabe löst Vita mit dem Mitschüler?**
+  Warum wichtig: Das ist das Rätsel, an dem die Rettung hängt. Es muss ohne Splitter fair lösbar sein und zu seinem Notendruck passen.
+  Optionen (KI): A) Ein Trank für eine Zwischenprüfung, den er allein nicht schafft. B) Eine Transmutation im Unterricht, bei der er vor allen zu versagen droht. C) Ein verlorener Gegenstand aus dem Labor, für den er bestraft würde.
+  Vorschlag: A. Brauen ist die Hauptmechanik, und eine Prüfung passt zu seinem Druck.
+  Antwort: offen
+
+- [ ] **ST-32 Wie endet Kapitel 1?**
+  Warum wichtig: Zwischen den Kapiteln liegt etwa ein Schuljahr (ZL-07). Das Kapitelende ist der Übergang zum Zeitsprung.
+  Optionen (KI): A) Mit einer Jahresabschlussfeier der Akademie. B) Mit der Abreise in die Ferien, Vita kehrt kurz zur Mutter zurück. C) Mit einem stillen Abend im Zimmer, wie am Ende des Prologs.
+  Vorschlag: A. Alle Figuren sind an einem Ort, der Mitschüler kann dort seinen Satz sagen (ST-29), und die Feier zeigt die Akademie von ihrer glänzenden Seite.
   Antwort: offen
 
 ### 3. Kapitel 1: Das erste Schuljahr
@@ -252,7 +273,9 @@ Der echte Hausmeister lebt leer in den Verliesen der Regierung (Fabian, KI-11).
 
 **Was der Spieler mitnimmt:** Vita ist anders, und es fühlt sich gut an. Dass sie gefüllt statt geleert wird (FG-15), erfährt er nicht.
 
-**Offen:** Wer der Mitschüler ist (ST-27), welche Tat ihn rettet (ST-28) und ob der Spieler das Ergebnis merkt (ST-29). Die Fragen stehen bei Abschnitt 2.
+**Entschieden (Fabian, 2026-11-29):** Der Mitschüler ist ein Streber aus einer armen Familie, der unter großem Druck steht, gute Noten zu schaffen (ST-27). Vita hilft ihm bei einer Aufgabe und nimmt ihn in ihren Freundeskreis auf, egal wie die Aufgabe gelöst wurde. Löst sie die Aufgabe ohne Splitter, verspricht sie ihm Nachhilfe. Dadurch wird er ohne Splitter wirklich besser (ST-28). Dann sagt er am Ende sinngemäß, dass er wegen der Nachhilfe nicht mehr alles mit Splittern löst und das Gefühl hat, wirklich besser zu werden, ohne es vortäuschen zu müssen (ST-29).
+
+**Offen:** Was passiert, wenn die Aufgabe mit Splitter gelöst wurde (ST-30), welche Aufgabe es ist (ST-31) und wie Kapitel 1 endet (ST-32). Die Fragen stehen bei Abschnitt 2.
 
 **Vorschläge (KI):**
 
