@@ -93,6 +93,6 @@ Noch keine festgelegt. Die Kapitel entstehen aus der Handlung ([10-handlung.md](
 Offen und zu prüfen (KI):
 
 - Spannung zu EN-17 und EN-21 (Benedict): Der Preis der Splitter ist verborgen, Warnzeichen kommen erst kurz vor zu spät. Ein spätes Kapitel passt dazu besser als ein frühes. Ob der Spieler ihren Verfall mit den Splittern verbindet, ist offen.
-- Was mit dem Bruder nach dem Gebet geschah (Material nach AL-11 oder Verliese nach NA-11): ST-22.
+- Entschieden (Fabian, 2026-11-29, ST-22): Der Körper des Bruders wurde zu Gold. Die Regierung hat ihn eingesammelt und verschweigt den Tod. Die Familie besteht aus bekannten Top-Absolventen der Akademie. Ein Tod durch den Meteor würde die Familie erschüttern und dem Ruf der Akademie schaden.
 - Deutung (KI): Die sechs Monate zählen bis zu diesem späten Kapitel. Am ersten Abend schwärmt sie noch von ihm, er ist also erst während Vitas Schulzeit verschwunden.
 - Art der Rettung (EN-04): offen. Vorschlag: Vita hilft ihr, ein Problem ohne Splitter zu lösen.

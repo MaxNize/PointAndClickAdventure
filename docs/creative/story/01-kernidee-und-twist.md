@@ -100,6 +100,7 @@ Die Fragen, an denen alles andere hängt. Hintergrund: [00-ausgangsidee.md](00-a
   Stand (Benedict, 2026-11-20, als Frage geäußert): Er bringt Personen aus dem Umfeld der Spielfigur um, um Homunkuli zu erschaffen.
   Offen: Warum gerade diese Personen? Warum braucht ein Homunkulus ein Opfer?
   Vorschlag: Ein Homunkulus aus Meteorgestein braucht eine ganze Seele, um zu leben. Er nimmt Menschen, deren Gestalt er kopieren kann, ohne dass jemand sucht: Menschen in seiner Nähe, also auch in der Nähe der Spielfigur.
+  Stand (2026-11-29, Fabian, FG-20): Sein Vorgehen am Beispiel des Hausmeisters: Er gibt einem unglücklichen Menschen so lange Splitter und nutzt seine Lage aus, bis dieser leer ist. Dann ersetzt er ihn durch einen Homunkulus. Der Hausmeister war sein erster Homunkulus.
   Antwort: offen
 
 - [ ] **KI-10 Warum ersetzt er die Opfer, statt sie nur verschwinden zu lassen?**
@@ -110,6 +111,9 @@ Die Fragen, an denen alles andere hängt. Hintergrund: [00-ausgangsidee.md](00-a
   Stand (2026-11-20): Die Spielfigur kann Menschen retten (EN-04). Offen ist, ob man nur *vor* dem Austausch rettet oder auch danach.
   Optionen: A) tot, sobald ersetzt, B) ihre Seelen stecken im Homunkulus und kommen im guten Ende frei, C) die Körper liegen versteinert im Meteor.
   Vorschlag: Retten nur vor dem Austausch (klar und fair). Im guten Ende kommen die Seelen der nicht Geretteten trotzdem frei, als Trost.
+  Stand (2026-11-29): Konkreter Fall seit FG-20 (Fabian): Der Hausmeister wurde durch Splitter leer und danach ersetzt. Wo ist der echte, leere Hausmeister jetzt?
+  Optionen (KI, 2026-11-29): D) Er wurde beim Erschaffen des Homunkulus verbraucht und ist tot. E) Er lebt leer in den Verliesen der Regierung (NA-11). F) Er liegt in einem Versteck des Professors, solange der Homunkulus lebt.
+  Vorschlag: E. Das passt zur bestehenden Regel für Leere und lässt offen, dass Vita ihn später findet. Gerettet wird trotzdem nur vor dem Austausch.
   Antwort: offen
 
 - [ ] **KI-16 Warum machen ein paar gerettete Freunde einen Unterschied?**

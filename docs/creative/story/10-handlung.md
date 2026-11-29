@@ -67,8 +67,8 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 | # | Abschnitt | Stand |
 |---|---|---|
 | 1 | Abschied (ST-01) | entschieden: Box mit Brief, öffnet gegen Ende (ST-07). Vita weiß nichts von der Adoption (ST-13) |
-| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch vom Professor, Aufnahmeprüfung, erster Splitter als Belohnung, erster Abend im Zimmer. Ende des Prologs. Hausmeister ist schon Homunkulus (Ablauf: FG-20) |
-| 3 | Kapitel 1 (erstes Schuljahr) | beginnt mit dem Einführungsgebet am Incendium (ST-21). Offen: erstes Gebet? (ST-23), was Vita spürt (ST-24) |
+| 2 | Ankunft an der Akademie | Professor holt sie ab und stellt sich vor. Zimmer, Zimmerpartnerin (engste Freundin), Rezeptbuch vom Professor, Aufnahmeprüfung, erster Splitter als Belohnung, erster Abend im Zimmer. Ende des Prologs. Hausmeister ist schon Homunkulus, erster des Professors (FG-20) |
+| 3 | Kapitel 1 (erstes Schuljahr) | beginnt mit dem Einführungsgebet am Incendium (ST-21), ein Ritual (ST-23). Vita spürt Wärme und Fülle, die anderen frösteln (ST-24). Offen: wer es bemerkt (ST-25), erste Gefahr und Rettung (ST-26) |
 
 ### 1. Abschied
 
@@ -98,9 +98,9 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
 
 **Entschieden (Fabian, 2026-11-29):** Der Professor gibt Vita das Rezeptbuch auf dem Weg zur Prüfung. Er erklärt, dass dieses Buch für die bevorstehende Prüfung von großer Wichtigkeit ist (ST-14). Für die bestandene Prüfung bekommt sie den ersten Splitter als Belohnung (ST-15).
 
-**Entschieden (Fabian, 2026-11-29):** Der Prolog endet mit dem ersten Abend im Zimmer nach der Prüfung, damit der Spieler die Zimmerpartnerin besser kennenlernt (ST-16). Was ein Splitter kann, erzählt die Zimmerpartnerin begeistert (ST-17). Zu Spielbeginn ist schon genau eine Figur an der Akademie ein Homunkulus, jemand vom Personal, den man täglich sieht: der Hausmeister (ZL-06, FG-18, FG-19). Er war unglücklich mit seinem Job, fand Zuflucht in Splittern und verlor sich darin (Fabian, Ablauf offen: FG-20). Ihr Wissen über Splitter hat die Zimmerpartnerin von ihrem älteren Bruder, der die Akademie erfolgreich abgeschlossen hat und ihr großes Vorbild ist (ST-18, ST-20).
+**Entschieden (Fabian, 2026-11-29):** Der Prolog endet mit dem ersten Abend im Zimmer nach der Prüfung, damit der Spieler die Zimmerpartnerin besser kennenlernt (ST-16). Was ein Splitter kann, erzählt die Zimmerpartnerin begeistert (ST-17). Zu Spielbeginn ist schon genau eine Figur an der Akademie ein Homunkulus, jemand vom Personal, den man täglich sieht: der Hausmeister (ZL-06, FG-18, FG-19). Er war unglücklich mit seinem Job und fand Zuflucht in Splittern. Der Professor gab ihm so lange Splitter und nutzte seine Lage aus, bis er leer war, und ersetzte ihn dann durch seinen ersten Homunkulus (FG-19, FG-20). Ihr Wissen über Splitter hat die Zimmerpartnerin von ihrem älteren Bruder, der die Akademie erfolgreich abgeschlossen hat und ihr großes Vorbild ist (ST-18, ST-20).
 
-**Offen:** Wie der Hausmeister zum Homunkulus wurde (FG-20). Fabians Idee zum Kapitel der Zimmerpartnerin ist als potenzielles spätes Kapitel eingetragen, mit dem Schicksal des Bruders ([09-kapitel.md](09-kapitel.md), ST-19, ST-22).
+**Offen:** Wo der echte, leere Hausmeister jetzt ist (KI-11, [01-kernidee-und-twist.md](01-kernidee-und-twist.md)). Fabians Idee zum Kapitel der Zimmerpartnerin ist als potenzielles spätes Kapitel eingetragen, mit dem Schicksal des Bruders ([09-kapitel.md](09-kapitel.md), ST-19, ST-22).
 
 **Vorschläge (KI):**
 
@@ -188,11 +188,11 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
   Antwort (2026-11-29, Fabian): Vorschlag A. Ihr Bruder hat die Akademie erfolgreich abgeschlossen und ist ihr Vorbild. Ihre spätere mentale Verfassung erklärt sich so: Er hat am Meteor gebetet, obwohl seine Seele schon leer war. Daraufhin ist er verschwunden und seit sechs Monaten nicht mehr aufgetaucht, weil die Regierung ihn aufgesammelt hat und verschleiern will, was passiert ist.
   Deutung (KI): Die sechs Monate zählen bis zum späten Kapitel der Zimmerpartnerin ([09-kapitel.md](09-kapitel.md)), denn am ersten Abend schwärmt sie noch von ihm.
 
-- [ ] **ST-22 Was ist mit dem Bruder nach dem Gebet geschehen?**
+- [x] **ST-22 Was ist mit dem Bruder nach dem Gebet geschehen?**
   Warum wichtig: Laut AL-11 (Benedict) wird der Körper eines Leeren, der betet, zu Material, z. B. zu Gold. Laut NA-11 kommen Leere in die Verliese. Fabian sagt: Die Regierung hat ihn aufgesammelt.
   Optionen (KI): A) Sein Körper wurde zu Gold. Die Regierung hat ihn eingesammelt und verschweigt seinen Tod. B) Das Gebet ging schief, bevor es ihn ganz verwandelte. Er lebt teilweise verwandelt in den Verliesen. C) Er lebt leer in den Verliesen, und das Gebet hat nur einen Teil von ihm verwandelt, z. B. eine Hand.
   Vorschlag: A. Das folgt direkt aus AL-11 und zeigt der Zimmerpartnerin (und später Vita) ein Bild vom Midas-Ende.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag A. Der Tod wird verschleiert, weil die Familie aus Top-Absolventen der Akademie besteht und sehr bekannt ist. Ein Tod durch den Meteor, also durch das, was die Akademie überhaupt so groß macht, würde nicht nur die Familie erschüttern, sondern auch dem Ruf der Akademie schaden.
 
 - [x] **ST-21 Womit beginnt Kapitel 1?**
   Warum wichtig: Nach dem Prolog beginnt das erste Schuljahr (ZL-07). Der Einstieg legt fest, wie der Spieler den Alltag an der Akademie und das Incendium kennenlernt.
@@ -200,23 +200,37 @@ Jeder Abschnitt hält fest, was passiert, wer beteiligt ist und was der Spieler 
   Vorschlag: C. Der Spieler sieht das Incendium, die Staatsreligion und die vielen gleichen Silhouetten auf einmal, und Vita spürt etwas anderes als die anderen (KI-21, FG-15).
   Antwort (2026-11-29, Fabian): Vorschlag C klingt gut.
 
-- [ ] **ST-23 Ist das Einführungsgebet das erste Gebet der Erstjährigen?**
+- [x] **ST-23 Ist das Einführungsgebet das erste Gebet der Erstjährigen?**
   Warum wichtig: Nach NA-13 (Benedict) prägt das erste Gebet die Plakette mit dem Urwunsch, und der Name ändert sich nie. Vita hat ihren Namen schon aus dem Wunsch ihrer Mutter (ST-04). Ob die anderen hier zum ersten Mal beten, bestimmt, ob sie schon Namen haben.
   Optionen (KI): A) Nein. Alle haben als Kinder schon gebetet und tragen ihre Plakette. Das Einführungsgebet ist ein feierliches Ritual. B) Ja. Die Erstjährigen beten hier zum ersten Mal und bekommen ihren Namen. Vita hat ihren schon. C) Gemischt. Manche beten zum ersten Mal, andere nicht.
   Vorschlag: A. Die Namen der Figuren stehen dann schon fest, und das Gebet bleibt eine Feier, an der Vita etwas anderes spürt.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag A. Alle haben als Kinder schon gebetet und tragen ihre Plakette. Das Einführungsgebet ist ein feierliches Ritual.
 
-- [ ] **ST-24 Was spürt Vita beim Einführungsgebet?**
+- [x] **ST-24 Was spürt Vita beim Einführungsgebet?**
   Warum wichtig: Pilger spüren für ein paar Sekunden etwas Seltsames (KI-03). Vita wird vom Incendium gefüllt statt geleert (FG-15). Hier zeigt sich das zum ersten Mal, ohne erklärt zu werden.
   Optionen (KI): A) Wärme und Fülle, während alle anderen kurz frösteln. B) Gar nichts, aber ihre Transmutation gelingt stärker als bei allen anderen. C) Ein kurzes Bild, das nicht ihres ist, wie eine fremde Erinnerung.
   Vorschlag: A. Der Unterschied ist spürbar, wirkt aber wie eine Gabe. Erst beim zweiten Durchgang liest man es als Füllen.
+  Antwort (2026-11-29, Fabian): Vorschlag A. Vita spürt Wärme und Fülle, während alle anderen kurz frösteln.
+
+- [ ] **ST-25 Wer bemerkt, dass Vita beim Gebet etwas anderes spürt?**
+  Warum wichtig: Die Regierung testet Vita (FG-13), und der Professor beobachtet sie von Anfang an. Wer es merkt, bestimmt, wie früh jemand ihr Fragen stellt.
+  Optionen (KI): A) Niemand. Vita behält es für sich. B) Der Professor sieht es und notiert sich etwas, ohne etwas zu sagen. C) Die Zimmerpartnerin fragt, warum Vita nicht gefröstelt hat.
+  Vorschlag: B. Ein stiller Blick, der beim ersten Durchgang wie Interesse an einer begabten Schülerin wirkt.
+  Antwort: offen
+
+- [ ] **ST-26 Wer ist in Kapitel 1 in Gefahr, und wie läuft die Rettung?**
+  Warum wichtig: Das erste Rettungskapitel bringt dem Spieler bei, worum es geht, obwohl er den Twist noch nicht kennt. Die Zimmerpartnerin ist für ein spätes Kapitel vorgemerkt (ST-19).
+  Optionen (KI): A) Ein Mitschüler aus Vitas Jahrgang. Vita rettet ihn unbewusst durch eine kleine Tat. B) Eine Lehrkraft. Vita bemerkt etwas und greift direkt ein. C) Jemand aus dem Personal, der dem Hausmeister nahesteht.
+  Vorschlag: A. Eine unbewusste Rettung verrät nichts, und beim zweiten Durchgang sieht man, was die kleine Tat bewirkt hat (EN-04, KA-02).
   Antwort: offen
 
 ### 3. Kapitel 1: Das erste Schuljahr
 
-**Entschieden (Fabian, 2026-11-29):** Kapitel 1 beginnt mit dem Einführungsgebet der Erstjährigen am Incendium (ST-21).
+**Entschieden (Fabian, 2026-11-29):** Kapitel 1 beginnt mit dem Einführungsgebet der Erstjährigen am Incendium (ST-21). Alle haben als Kinder schon gebetet und tragen ihre Plakette, das Einführungsgebet ist ein feierliches Ritual (ST-23). Vita spürt Wärme und Fülle, während alle anderen kurz frösteln (ST-24).
 
-**Offen:** Ist es für die Erstjährigen das erste Gebet überhaupt (ST-23)? Was spürt Vita dabei (ST-24)? Die Fragen stehen bei Abschnitt 2.
+**Was der Spieler mitnimmt:** Vita ist anders, und es fühlt sich gut an. Dass sie gefüllt statt geleert wird (FG-15), erfährt er nicht.
+
+**Offen:** Wer bemerkt, was Vita spürt (ST-25)? Wer ist in Kapitel 1 in Gefahr, und wie läuft die Rettung (ST-26)? Die Fragen stehen bei Abschnitt 2.
 
 **Vorschläge (KI):**
 

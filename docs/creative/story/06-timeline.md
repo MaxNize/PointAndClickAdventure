@@ -14,7 +14,7 @@ Entwurf zum Ausfüllen. Jahre sind Platzhalter.
 | Jahr ? | Pilgerstrom, Pilgerstadt entsteht | ZL-04 |
 | Jahr ? | Streit der Nationen, Vertrag, Akademie gegründet | NA-03, NA-07 |
 | Jahr ? | Mutter des Strippenziehers wird „schwermütig“, er beginnt mit Splitter-Experimenten | ZL-05 |
-| Jahr ? | Erstes Opfer vor Spielbeginn: genau eine Figur an der Akademie ist schon ein Homunkulus (Fabian) | ZL-06, FG-18 |
+| Jahr ? | Erstes Opfer vor Spielbeginn: Der Professor gibt dem unglücklichen Hausmeister Splitter, bis er leer ist, und macht daraus seinen ersten Homunkulus (Fabian) | ZL-06, FG-19, FG-20 |
 | Spielbeginn | Abschied von der Adoptivmutter, Ankunft an der Akademie (Benedict) | ST-01 |
 | Spielzeit | die ganze Schulzeit, etwa ein Kapitel pro Schuljahr, Zeitsprünge dazwischen (Fabian) | ZL-07, KA-01 |
 | Spielende | Ausbruch oder Verhinderung | KI-12 |
@@ -40,6 +40,7 @@ Entwurf zum Ausfüllen. Jahre sind Platzhalter.
 
 - [ ] **ZL-05 Seit wann experimentiert der Strippenzieher mit Splittern?**
   Neu gefasst am 2026-11-20: Die alte Frage „Seit wann weiß er vom Wesen?“ ist hinfällig, er weiß es nicht (KI-17).
+  Stand (2026-11-29, Fabian, FG-20): Sein erster Homunkulus (der Hausmeister) entstand vor Spielbeginn. Die Experimente reichen also mindestens so weit zurück.
   Antwort: offen
 
 - [x] **ZL-06 Hat das Verschwinden schon vor dem Spiel begonnen?**

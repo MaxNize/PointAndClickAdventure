@@ -4,13 +4,13 @@
 
 ## Stand
 
-- Letzte Sitzung: 2026-11-29 (Sitzung 22)
-- HEAD zum Zeitpunkt der Sitzung: `aef2213` (Branch `creative/temp`)
+- Letzte Sitzung: 2026-11-29 (Sitzung 23)
+- HEAD zum Zeitpunkt der Sitzung: `c2ea4e3` (Branch `creative/temp`)
 - Neu 2026-11-28: Fabian hat `docs/creative/meta/kapitel-zitate.md` angelegt (außerhalb des Story-Ordners, nicht von mir, inzwischen in `f270421` committet, Inhalt unverändert). Konzept „Zitat pro Kapitel“ ist festgelegt, gilt auch für den Prolog, und es ist ein Ausschnitt aus einem Werk der Welt (Witcher-Bücher als Form-Inspiration). Die Datei führt ME-01 noch als offen. Der Skill ändert sie nicht (Fabian: Skill nur im Story-Ordner).
 - Offen zum Zitat-Konzept: Länge des Ausschnitts, Zahl der Kapitel (KA-01). ME-03 entschieden (Passage mit Umgebung, Fabian).
 - ZL-07 entschieden (Fabian, 2026-11-29): ganze Schulzeit, etwa ein Kapitel pro Schuljahr, Zeitsprünge. Folge: Kapitelzahl = Zahl der Schuljahre (KA-01 bleibt offen, ergibt sich aus der Story). ST-07 entschieden (Fabian): Box enthält einen Brief der Eltern, öffnet gegen Ende. „Gegen Ende“ als C gedeutet, im Chat offengelegt.
 - Phase: Der Rahmen steht. Benedict will die Story jetzt Stück für Stück aufbauen, statt Kapitelzahl und Kapitelarten vorab festzulegen. Welle 3 (Story aufbauen) beginnt: Spielfigur, Strippenzieher-Identität, Zeitrahmen, Anfang der Geschichte.
-- Wartet auf: FG-20 (W-07), ST-22, ST-23, ST-24 (in fragen.md). ST-19 laut Fabian erstmal offen, als potenzielles spätes Kapitel in 09-kapitel.md eingetragen. Nicht erneut stellen, bis die Handlung dort ist.
+- Wartet auf: KI-11 (Hausmeister-Fall), ST-25, ST-26 (in fragen.md). W-07 gelöst. ST-19 laut Fabian erstmal offen, als potenzielles spätes Kapitel in 09-kapitel.md eingetragen. Nicht erneut stellen, bis die Handlung dort ist.
 - Prolog steht vollständig (Abschied bis erster Abend im Zimmer). Kapitel 1 beginnt mit dem Einführungsgebet am Incendium (ST-21), Abschnitt 3 in 10-handlung.md. Wer den Belohnungssplitter überreicht, hängt an FG-17 (Benedict: später), nicht stellen. NA-16 laut Fabian vorerst offen gelassen, nicht erneut stellen. FG-17 laut Benedict später.
 - Handlung: Abschnitt 1 (Abschied) und 2 (Ankunft: Abholung, Vorstellung, Zimmer, Rezeptbuch, Prüfung, Splitter, erster Abend) in 10-handlung.md. Zusammen der Prolog.
 - Deutung 2026-11-24: Benedicts „Zu 3: Das machen wir so“ als FG-15 (gefüllt statt geleert) gelesen, weil „Zu 3“ im Chat das Gefäß war. FG-16 (Name) bleibt offen. Im Chat offengelegt.
@@ -75,9 +75,9 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 | KI-06 | Der Zehnt                                  | entschieden 2026-11-20 | Verdichtung 10 kg → 100 g Gold, bezahlt mit Seele                                             |
 | KI-07 | Verbindung Strippenzieher–Wesen | entschieden 2026-11-20 | über KI-17: weiß nichts, handelt nach Seelenverlust für den Meteor |
 | KI-08 | Ziel des Strippenziehers                   | entschieden 2026-11-20 | leere Mutter (G1) + Gottheit, drei Hoffnungen, „mich trifft es nicht“                        |
-| KI-09 | Warum Menschenopfer? | teilweise | opfert Menschen aus dem Umfeld der Spielfigur für Homunkuli (Benedict, als Frage) |
+| KI-09 | Warum Menschenopfer? | teilweise | opfert Menschen aus dem Umfeld der Spielfigur für Homunkuli (Benedict, als Frage). Vorgehen: Splitter geben, Lage ausnutzen, bis leer, dann ersetzen (Fabian, FG-20) |
 | KI-10 | Warum ersetzen?                            | offen                  | –                                                                                             |
-| KI-11 | Schicksal der Opfer                        | teilweise              | Rettung möglich. Vor/nach Austausch offen                                                     |
+| KI-11 | Schicksal der Opfer                        | gestellt               | Rettung möglich. Am Fall Hausmeister gestellt: tot, Verliese oder Versteck? Vorschlag E (Verliese) |
 | KI-12 | Ausbruch                                   | teilweise              | Midas + Ernte als Spiegel (EN-14). Auslöser: EN-18                                            |
 | KI-13 | Ausbruch zeigen                            | offen                  | Vorschlag Schattentheater                                                                      |
 | KI-14 | Thema                                      | entschieden 2026-11-20 | Nihilismus vs. Existenzialismus, zugeschriebener Wert, Abhängigkeit                           |
@@ -162,12 +162,14 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 | ST-19 | Splitter-Verfall als Kapitel der Zimmerpartnerin? | offen, zurückgestellt 2026-11-29 | Fabian: erstmal offen, als potenzielles spätes Kapitel eingetragen. Wirkt wie Sucht aus mentaler Verfassung |
 | ST-20 | Was ist aus dem älteren Geschwister geworden? | entschieden 2026-11-29 | A: Bruder, erfolgreich, Vorbild. Später: betet leer, verschwindet, seit 6 Monaten weg, Regierung vertuscht (Fabian) |
 | ST-21 | Womit beginnt Kapitel 1? | entschieden 2026-11-29 | C: Einführungsgebet der Erstjährigen am Incendium (Fabian) |
-| ST-22 | Was geschah mit dem Bruder nach dem Gebet? | gestellt | neu. Vorschlag A (zu Gold nach AL-11, Regierung sammelt ein) |
-| ST-23 | Ist das Einführungsgebet das erste Gebet? | gestellt | neu, wegen NA-13. Vorschlag A (nein, Ritual) |
-| ST-24 | Was spürt Vita beim Einführungsgebet? | gestellt | neu. Vorschlag A (Wärme und Fülle) |
+| ST-22 | Was geschah mit dem Bruder nach dem Gebet? | entschieden 2026-11-29 | A: zu Gold, Regierung verschweigt den Tod. Familie bekannte Top-Absolventen, Ruf der Akademie (Fabian) |
+| ST-23 | Ist das Einführungsgebet das erste Gebet? | entschieden 2026-11-29 | A: nein, alle haben als Kinder gebetet, Ritual (Fabian) |
+| ST-24 | Was spürt Vita beim Einführungsgebet? | entschieden 2026-11-29 | A: Wärme und Fülle, die anderen frösteln (Fabian) |
+| ST-25 | Wer bemerkt, was Vita spürt? | gestellt | neu. Vorschlag B (Professor, still) |
+| ST-26 | Gefahr und Rettung in Kapitel 1 | gestellt | neu. Vorschlag A (Mitschüler, unbewusste Rettung) |
 | FG-18 | Wer ist zu Spielbeginn schon Homunkulus? | entschieden 2026-11-29 | B: jemand vom Personal, täglich gesehen (Fabian). Stelle: FG-19 |
 | FG-19 | Welche Stelle im Personal ist ersetzt? | entschieden 2026-11-29 | C: Hausmeister, unglücklich im Job, Zuflucht in Splittern, verlor sich (Fabian). Ablauf: FG-20 |
-| FG-20 | Wie wird der Hausmeister zum Homunkulus? | gestellt | neu, aus W-07. Vorschlag B (leer, dann vom Professor ersetzt) |
+| FG-20 | Wie wird der Hausmeister zum Homunkulus? | entschieden 2026-11-29 | B: Professor gab ihm Splitter, nutzte seine Lage aus, bis leer, dann erster Homunkulus (Fabian) |
 | ST-03 | Gesichtsblindheit einführen | entschieden 2026-11-24 | Mutter erkennt sie. Silhouette ändert sich mit Vorstellung, Beziehung, einprägsamem Ereignis (Benedict) |
 | ST-04 | Name der Protagonistin | entschieden 2026-11-24 | Vita, Wunsch der Mutter. Sich selbst erfüllende Prophezeiung (Benedict) |
 | FG-01 | Spielfigur                                 | entschieden 2026-11-24 | die Alchemistin (Benedict)                                                                    |
@@ -222,6 +224,11 @@ Status: `offen`, `gestellt` (steht in fragen.md), `teilweise`, `entschieden`, `h
 ## Entscheidungslog
 
 Neueste oben. Format: Datum, ID, Entscheidung, wer.
+
+- 2026-11-29, ST-24: Vita spürt beim Einführungsgebet Wärme und Fülle, die anderen frösteln. (Fabian)
+- 2026-11-29, ST-23: Alle Erstjährigen haben als Kinder schon gebetet, das Einführungsgebet ist ein Ritual. (Fabian)
+- 2026-11-29, ST-22: Der Körper des Bruders wurde zu Gold. Die Regierung verschweigt den Tod, weil die Familie bekannte Top-Absolventen sind und ein Tod durch den Meteor dem Ruf der Akademie schaden würde. (Fabian)
+- 2026-11-29, FG-20: Der Professor gab dem Hausmeister Splitter und nutzte seine Lage aus, bis er leer war, und machte daraus seinen ersten Homunkulus. W-07 gelöst. (Fabian)
 
 - 2026-11-29, ST-21: Kapitel 1 beginnt mit dem Einführungsgebet der Erstjährigen am Incendium. (Fabian)
 - 2026-11-29, ST-20: Der Bruder der Zimmerpartnerin hat die Akademie erfolgreich abgeschlossen und ist ihr Vorbild. Später betet er mit leerer Seele am Meteor, verschwindet, ist seit sechs Monaten weg. Die Regierung hat ihn aufgesammelt und vertuscht es. Das erklärt ihre mentale Verfassung. (Fabian)
@@ -317,8 +324,8 @@ Neueste oben. Format: Datum, ID, Entscheidung, wer.
 
 ## Widersprüche
 
-- **W-07 (offen, 2026-11-29, als FG-20 gestellt):** Fabian (FG-19): Der Hausmeister hat Splitter so oft benutzt, bis er sich verlor und zum Homunkulus wurde. Bisher (Treffen, KI-09): Homunkuli entstehen, weil der Strippenzieher Menschen opfert und ersetzt. Splitter-Überkonsum macht leer (KI-17: Professor als leere Maske, NA-11: Leere in Verliese oder Marionetten). Nicht selbst auflösen. Nebenfrage, nicht gestellt: Splitter sind begrenzt und wertvoll (EN-17). Woher hatte ein Hausmeister so viele? Mögliche Antwort (Vorschlag): vom Professor als Gönner (RS-09).
-- **Hinweis (kein Widerspruch, als ST-22 gestellt):** Fabian (ST-20): Der Bruder betet leer, verschwindet, die Regierung sammelt ihn auf. AL-11 (Benedict): Der Körper eines Leeren, der betet, wird zu Material. Beides passt, offen ist nur, ob er lebt.
+- **W-07 (gelöst 2026-11-29, Fabian: B, der Professor gab die Splitter, bis der Hausmeister leer war, und ersetzte ihn. Nebenfrage zu den Splittern damit beantwortet):** Fabian (FG-19): Der Hausmeister hat Splitter so oft benutzt, bis er sich verlor und zum Homunkulus wurde. Bisher (Treffen, KI-09): Homunkuli entstehen, weil der Strippenzieher Menschen opfert und ersetzt. Splitter-Überkonsum macht leer (KI-17: Professor als leere Maske, NA-11: Leere in Verliese oder Marionetten). Nicht selbst auflösen. Nebenfrage, nicht gestellt: Splitter sind begrenzt und wertvoll (EN-17). Woher hatte ein Hausmeister so viele? Mögliche Antwort (Vorschlag): vom Professor als Gönner (RS-09).
+- **Hinweis (erledigt 2026-11-29, ST-22 A: zu Gold):** Fabian (ST-20): Der Bruder betet leer, verschwindet, die Regierung sammelt ihn auf. AL-11 (Benedict): Der Körper eines Leeren, der betet, wird zu Material. Beides passt, offen ist nur, ob er lebt.
 
 - **W-06 (offen, ruht seit 2026-11-29, Fabian: ST-19 erstmal offen, als spätes Kapitel vorgemerkt. „Spät“ entschärft die Spannung zu EN-21):** Fabians potenzielle Idee: Die Zimmerpartnerin gerät in Gefahr, weil sie fast alle Probleme mit Splittern löst. EN-17 (Benedict): Der Preis ist verborgen, Spieler und Spielfigur halten Splitter für harmlos. EN-21 (Benedict): Warnzeichen erst kurz vor zu spät. Sieht der Spieler ihren Verfall früh und verbindet ihn mit Splittern, ist der Preis verraten. Noch kein echter Widerspruch, weil die Idee nicht entschieden ist. Nicht selbst auflösen. Benedict sollte ST-19 mitsehen, weil es seine Splitter-Regeln berührt.
 
@@ -370,6 +377,10 @@ Beobachtungen:
 Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) und FA-G-07 (begrenzte Questgegenstände). Splitter als Questgegenstand mit Höchstmenge passt zu FA-G-07.
 
 ## Ideen
+
+- Muster des Professors (FG-20), Vorschlag: Er sucht unglückliche Menschen, „hilft“ mit Splittern und ersetzt sie, wenn sie leer sind. Die Zimmerpartnerin im späten Kapitel passt genau in dieses Muster. Beim zweiten Durchgang erkennt man es schon am Hausmeister.
+- Goldener Bruder (ST-22), Vorschlag: Die Akademie stellt eine goldene Statue auf, angeblich ein Geschenk oder Kunstwerk. Wer weiß, was mit Leeren passiert, erkennt den Bruder darin. Verbindet Vertuschung, AL-11 und Midas.
+- Ruf der Akademie (ST-22): Die Akademie hat ein eigenes Interesse am Schweigen, nicht nur die Regierung. Gut für NA-09 (Machtgefüge Akademie).
 
 - Bruder der Zimmerpartnerin (ST-20, ST-22), Vorschläge: Wie wurde seine Seele leer? Naheliegend durch Splitter, von denen er geschwärmt hat. Dann trägt die Zimmerpartnerin seine Begeisterung weiter, die ihn zerstört hat. Findet Vita ihn (oder seine goldene Gestalt) später in den Verliesen, wäre das ein starker Moment. Nicht vorziehen.
 - Hausmeister (FG-19), Vorschlag: Er ist der erste sichtbare Spiegel der Splitter-Sucht, lange bevor die Zimmerpartnerin es wird. Beim zweiten Durchgang erkennt man: Er war ihr Schicksal im Voraus.
@@ -438,6 +449,8 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 - Der Professor nennt Vita einen falschen Vornamen (verfälschbar, NA-15). Sein Nachname verrät die Wahrheit, wenn man ihn versteht.
 
 ## Verworfen
+
+- 2026-11-29: FG-20 A und C (leere Hülle ohne Homunkulus, Splitter machen selbst zum Homunkulus). ST-22 B und C (lebt teilweise verwandelt). ST-23 B und C (erstes Gebet beim Einführungsgebet). ST-24 B und C (nichts spüren, fremde Erinnerung).
 
 - 2026-11-29: FG-19 A und B (Torwache, Küchenhilfe). ST-20 B und C als Ausgangslage (verschwunden vor dem Spiel, arbeitet für die Regierung). Fabian: erst Vorbild, verschwindet später. ST-21 A und B (erster Unterricht, Zeitsprung).
 
@@ -576,3 +589,4 @@ Hinweis für Anforderungen: Splitter berühren FA-G-06 (unbegrenzte Ressourcen) 
 | 2026-11-29 | `101fe08` | Fabian: ST-16 C (erster Abend im Zimmer), ST-17 C mit potenzieller Idee (Zimmerpartnerin verfällt durch Splitter), ZL-06 B. Neu ST-18, ST-19, FG-18, W-06 | 06, 07, 10, ki-plan, fragen |
 | 2026-11-29 | `eb04df3` | Fabian: ST-19 offen, als potenzielles spätes Kapitel; FG-18 B (Personal); ST-18 B (älteres Geschwister) + Sucht aus mentaler Verfassung. Neu FG-19, ST-20, ST-21 | 07, 09, 10, ki-plan, fragen |
 | 2026-11-29 | `aef2213` | Fabian: FG-19 Hausmeister (Splitter-Zuflucht → Homunkulus, W-07), ST-20 A + Bruder betet leer, verschwindet, Regierung vertuscht, ST-21 C. Neu FG-20, ST-22, ST-23, ST-24 | 07, 09, 10, ki-plan, fragen |
+| 2026-11-29 | `c2ea4e3` | Fabian: FG-20 B (Professor gab Splitter, erster Homunkulus, W-07 gelöst), ST-22 A (Gold, Vertuschung wegen Ruf), ST-23 A, ST-24 A. Neu KI-11 (Fall Hausmeister), ST-25, ST-26 | 01, 06, 07, 09, 10, ki-plan, fragen |

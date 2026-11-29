@@ -165,7 +165,8 @@ Welche der vorhandenen Figuren welche Rolle in der Story bekommt. Grundlage: die
   Stand (2026-11-29, Fabian): Vita hat eine Zimmerpartnerin, ihre erste Mitschülerin (ST-09). Sie wird Vitas engste Freundin und ist in einem späteren Kapitel selbst in Gefahr (ST-11, [10-handlung.md](10-handlung.md)). Damit ist sie eine starke Kandidatin für das Lieblingsopfer (Vorschlag, nicht entschieden).
   Idee (2026-11-29, Fabian, als „potenzielle Idee“, nicht entschieden): Sie gerät in Gefahr, weil sie anfängt, so gut wie alle ihre Probleme mit Splittern zu lösen. Ausbau: ST-19 ([10-handlung.md](10-handlung.md)). Fabian (2026-11-29): Erstmal offen, aber als potenzielles spätes Kapitel eingetragen ([09-kapitel.md](09-kapitel.md)). Der Überkonsum soll wie eine Sucht wirken: In ihrer mentalen Verfassung schafft sie selbst einfache Dinge nicht anders.
   Herkunft ihres Wissens (2026-11-29, Fabian, ST-18): Ein älteres Geschwister war an der Akademie und hat von Splittern geschwärmt.
-  Der Bruder (2026-11-29, Fabian, ST-20): Er hat die Akademie erfolgreich abgeschlossen und ist ihr großes Vorbild. Später erklärt sich ihre mentale Verfassung so: Er hat am Meteor gebetet, obwohl seine Seele schon leer war. Daraufhin ist er verschwunden und seit sechs Monaten nicht mehr aufgetaucht. Die Regierung hat ihn aufgesammelt und versucht zu verschleiern, was passiert ist. Was genau mit ihm geschah: ST-22.
+  Der Bruder (2026-11-29, Fabian, ST-20): Er hat die Akademie erfolgreich abgeschlossen und ist ihr großes Vorbild. Später erklärt sich ihre mentale Verfassung so: Er hat am Meteor gebetet, obwohl seine Seele schon leer war. Daraufhin ist er verschwunden und seit sechs Monaten nicht mehr aufgetaucht. Die Regierung hat ihn aufgesammelt und versucht zu verschleiern, was passiert ist.
+  Sein Ende (2026-11-29, Fabian, ST-22): Sein Körper wurde zu Gold (AL-11). Die Regierung hat ihn eingesammelt und verschweigt seinen Tod. Grund: Die Familie besteht aus Top-Absolventen der Akademie und ist sehr bekannt. Ein Tod durch den Meteor, also durch das, was die Akademie überhaupt so groß macht, würde die Familie erschüttern und dem Ruf der Akademie schaden.
   Antwort: offen
 
 - [x] **FG-18 Wer ist zu Spielbeginn schon ein Homunkulus?**
@@ -181,11 +182,12 @@ Welche der vorhandenen Figuren welche Rolle in der Story bekommt. Grundlage: die
   Antwort (2026-11-29, Fabian): Vorschlag C, der Hausmeister. Er war unglücklich mit seinem Job und hat in Splittern Zuflucht gefunden. Er hat sie so oft verwendet, bis er sich selbst verloren hat und zum Homunkulus wurde.
   Widerspruch (KI, W-07): Bisher entstehen Homunkuli, weil der Strippenzieher Menschen opfert und durch Homunkuli ersetzt (Treffen, KI-09). Wer sich mit Splittern verliert, wird leer: Der Professor lebt so als leere Maske weiter (KI-17), und Leere kommen in die Verliese oder werden Marionetten (NA-11). Wie der Hausmeister zum Homunkulus wird: FG-20.
 
-- [ ] **FG-20 Wie wird der Hausmeister zum Homunkulus?**
+- [x] **FG-20 Wie wird der Hausmeister zum Homunkulus?**
   Warum wichtig: Seine Geschichte verbindet Splitter und Homunkuli. Wie genau, entscheidet über eine Grundregel der Welt (W-07).
   Optionen (KI): A) Er ist durch die Splitter leer geworden und lebt als leere Hülle weiter. Streng genommen ist er dann kein Homunkulus. B) Er ist durch die Splitter leer geworden, und der Professor hat ihn danach durch einen Homunkulus ersetzt. C) Neue Regel: Wer sich mit Splittern ganz verliert, wird selbst zum Homunkulus.
   Vorschlag: B. Beide Regeln bleiben bestehen, und der Hausmeister zeigt zum ersten Mal, wie Splitter und Opfer zusammenhängen. Bei C müsste man erklären, warum der Professor kein Homunkulus wurde.
-  Antwort: offen
+  Antwort (2026-11-29, Fabian): Vorschlag B. Der Professor hat ihm so lange Splitter gegeben und seine Lage ausgenutzt, bis er seinen ersten Homunkulus machen konnte.
+  Folge (KI): W-07 ist gelöst. Beide Regeln gelten: Splitter machen leer, Homunkuli entstehen durch den Professor. Damit ist auch geklärt, woher der Hausmeister so viele Splitter hatte. Wo der echte Hausmeister jetzt ist: KI-11 ([01-kernidee-und-twist.md](01-kernidee-und-twist.md)).
 
 ## Verbündete
 

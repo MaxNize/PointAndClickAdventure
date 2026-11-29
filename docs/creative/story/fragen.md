@@ -1,72 +1,58 @@
 # Fragen an Benedict und Fabian
 
-Stand: Der Hausmeister ist schon ersetzt, der Bruder der Zimmerpartnerin hat eine Geschichte, und Kapitel 1 beginnt mit dem Einführungsgebet. Jetzt: zwei Nachfragen zu den Weltregeln, danach das Gebet. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
+Stand: Der Hausmeister ist der erste Homunkulus des Professors. Kapitel 1 beginnt mit dem Einführungsgebet, bei dem Vita Wärme spürt. Jetzt: wo der echte Hausmeister ist, wer Vitas Reaktion bemerkt und wer in Kapitel 1 in Gefahr ist. Fragen zum Ende kommen erst, wenn die Handlung dort ist. Antworte hier oder im Chat, danach `/story` aufrufen.
 
-## 1. Wie wird der Hausmeister zum Homunkulus?
+## 1. Wo ist der echte Hausmeister jetzt?
 
-Bisher gilt: Homunkuli entstehen, weil der Professor Menschen opfert und ersetzt. Wer sich mit Splittern verliert, wird leer, so wie der Professor selbst. Fabians Hausmeister verbindet beides, deshalb brauchen wir eine klare Regel.
+Der Professor hat ihn mit Splittern geleert und durch einen Homunkulus ersetzt. Daran hängt, was mit allen Opfern passiert und ob man nur vor dem Austausch retten kann.
 
-- **A** Er ist durch die Splitter leer geworden und lebt als leere Hülle weiter. Dann ist er streng genommen kein Homunkulus.
-- **B** Er ist durch die Splitter leer geworden, und der Professor hat ihn danach durch einen Homunkulus ersetzt.
-- **C** Neue Regel: Wer sich mit Splittern ganz verliert, wird selbst zum Homunkulus.
+- **A** Er wurde beim Erschaffen des Homunkulus verbraucht und ist tot.
+- **B** Er lebt leer in den Verliesen der Regierung, wie andere Leere.
+- **C** Er liegt in einem Versteck des Professors, solange der Homunkulus lebt.
 
-Mein Vorschlag: B, weil beide Regeln bleiben und man sonst erklären müsste, warum der Professor kein Homunkulus wurde.
-
-**Deine Antwort:**
-
-<sub>Details: [FG-20](07-figuren.md)</sub>
-
-## 2. Was ist mit dem Bruder nach seinem Gebet geschehen?
-
-Benedict hat festgelegt: Betet ein Leerer, wird sein Körper zu Material, z. B. zu Gold. Fabian sagt: Die Regierung hat den Bruder aufgesammelt. Offen ist, ob er noch lebt.
-
-- **A** Sein Körper wurde zu Gold. Die Regierung hat ihn eingesammelt und verschweigt seinen Tod.
-- **B** Die Verwandlung blieb unvollständig. Er lebt teilweise verwandelt in den Verliesen.
-- **C** Er lebt leer in den Verliesen, nur ein Teil von ihm wurde verwandelt, z. B. eine Hand.
-
-Mein Vorschlag: A, weil es direkt aus der Regel folgt und schon ein Bild vom Midas-Ende zeigt.
+Mein Vorschlag: B, weil es zur bestehenden Regel für Leere passt und Vita ihn später finden kann.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-22](10-handlung.md)</sub>
+<sub>Details: [KI-11](01-kernidee-und-twist.md)</sub>
 
-## 3. Beten die Erstjährigen beim Einführungsgebet zum ersten Mal?
+## 2. Wer bemerkt, dass Vita beim Gebet etwas anderes spürt?
 
-Das erste Gebet prägt die Plakette mit dem Urwunsch, und der Name ändert sich danach nie. Das entscheidet, ob die Mitschüler schon Namen haben.
+Die Regierung testet Vita, und der Professor beobachtet sie von Anfang an. Wer es merkt, bestimmt, wie früh jemand Fragen stellt.
 
-- **A** Nein. Alle haben als Kinder schon gebetet und tragen ihre Plakette, das Einführungsgebet ist ein feierliches Ritual.
-- **B** Ja. Die Erstjährigen bekommen hier ihren Namen. Nur Vita hat ihren schon.
-- **C** Gemischt. Manche beten zum ersten Mal, andere nicht.
+- **A** Niemand. Vita behält es für sich.
+- **B** Der Professor sieht es und notiert sich etwas, ohne etwas zu sagen.
+- **C** Die Zimmerpartnerin fragt, warum Vita nicht gefröstelt hat.
 
-Mein Vorschlag: A, weil die Namen dann feststehen und das Gebet eine Feier bleibt.
-
-**Deine Antwort:**
-
-<sub>Details: [ST-23](10-handlung.md)</sub>
-
-## 4. Was spürt Vita beim Einführungsgebet?
-
-Pilger spüren für ein paar Sekunden etwas Seltsames. Vita wird vom Incendium gefüllt statt geleert. Hier zeigt sich das zum ersten Mal, ohne Erklärung.
-
-- **A** Wärme und Fülle, während alle anderen kurz frösteln.
-- **B** Gar nichts, aber ihre Transmutation gelingt stärker als bei allen anderen.
-- **C** Ein kurzes Bild, das nicht ihres ist, wie eine fremde Erinnerung.
-
-Mein Vorschlag: A, weil es wie eine Gabe wirkt und erst beim zweiten Durchgang als Füllen lesbar wird.
+Mein Vorschlag: B, weil der stille Blick beim ersten Durchgang wie Interesse an einer begabten Schülerin wirkt.
 
 **Deine Antwort:**
 
-<sub>Details: [ST-24](10-handlung.md)</sub>
+<sub>Details: [ST-25](10-handlung.md)</sub>
+
+## 3. Wer ist in Kapitel 1 in Gefahr, und wie läuft die Rettung?
+
+Das erste Rettungskapitel zeigt dem Spieler, worum es geht, obwohl er den Twist noch nicht kennt. Die Zimmerpartnerin ist für ein spätes Kapitel vorgemerkt.
+
+- **A** Ein Mitschüler aus Vitas Jahrgang. Vita rettet ihn unbewusst durch eine kleine Tat.
+- **B** Eine Lehrkraft. Vita bemerkt etwas und greift direkt ein.
+- **C** Jemand aus dem Personal, der dem Hausmeister nahesteht.
+
+Mein Vorschlag: A, weil eine unbewusste Rettung nichts verrät und beim zweiten Durchgang zeigt, was die kleine Tat bewirkt hat.
+
+**Deine Antwort:**
+
+<sub>Details: [ST-26](10-handlung.md)</sub>
 
 ---
 
 ## Zuletzt entschieden
 
-- Der Homunkulus zu Spielbeginn ist der Hausmeister. Er war unglücklich im Job und hat in Splittern Zuflucht gefunden (Fabian, FG-19).
-- Der Bruder der Zimmerpartnerin ist ihr Vorbild. Später betet er mit leerer Seele, verschwindet, und die Regierung vertuscht es (Fabian, ST-20).
-- Kapitel 1 beginnt mit dem Einführungsgebet der Erstjährigen am Incendium (Fabian, ST-21).
-- Das Kapitel, in dem die Zimmerpartnerin durch Splitter in Gefahr gerät, ist als mögliches spätes Kapitel vorgemerkt (Fabian, ST-19).
-- Der Prolog endet mit dem ersten Abend im Zimmer (Fabian, ST-16).
+- Der Professor gab dem Hausmeister Splitter, bis er leer war, und machte daraus seinen ersten Homunkulus (Fabian, FG-20).
+- Der Körper des Bruders wurde zu Gold. Die Regierung verschweigt den Tod, um den Ruf der Akademie zu schützen (Fabian, ST-22).
+- Alle Erstjährigen haben als Kinder schon gebetet, das Einführungsgebet ist ein Ritual (Fabian, ST-23).
+- Vita spürt beim Gebet Wärme und Fülle, die anderen frösteln (Fabian, ST-24).
+- Kapitel 1 beginnt mit dem Einführungsgebet am Incendium (Fabian, ST-21).
 
 ## Sonstiger Input
 
