@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "validate": "node tools/content/validate.mjs"
+    "validate": "node tools/content/validate.mjs",
+    "scaffold": "node tools/scaffold/scaffold.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400">
+  <!-- Platzhalter, Grafik folgt von Creative (Asset-Vertrag: Figur). Standard-Rig, Anker am Fußpunkt. -->
+  <g id="view-side">
+    <g data-part="bein-links"><rect x="85" y="260" width="20" height="135" fill="#303030"/></g>
+    <g data-part="bein-rechts"><rect x="95" y="260" width="20" height="135" fill="#404040"/></g>
+    <g data-part="koerper">
+      <rect x="70" y="120" width="60" height="150" fill="#3060a0"/>
+      <g data-part="kopf">
+        <circle cx="100" cy="80" r="40" fill="#f0c090"/>
+        <g data-part="mund"><rect x="115" y="95" width="15" height="4" fill="#802020"/></g>
+      </g>
+    </g>
+    <g data-part="arm-links"><rect x="90" y="130" width="20" height="110" fill="#2050a0"/></g>
+    <g data-part="arm-rechts"><rect x="95" y="130" width="20" height="110" fill="#2050a0"/></g>
+    <circle data-part="anchor" cx="100" cy="399" r="1" fill="none"/>
+  </g>
+  <g id="view-front">
+    <g data-part="bein-links"><rect x="78" y="260" width="20" height="135" fill="#303030"/></g>
+    <g data-part="bein-rechts"><rect x="102" y="260" width="20" height="135" fill="#303030"/></g>
+    <g data-part="koerper">
+      <rect x="70" y="120" width="60" height="150" fill="#3060a0"/>
+      <g data-part="kopf">
+        <circle cx="100" cy="80" r="40" fill="#f0c090"/>
+        <g data-part="mund"><rect x="90" y="95" width="20" height="4" fill="#802020"/></g>
+      </g>
+    </g>
+    <g data-part="arm-links"><rect x="55" y="130" width="15" height="110" fill="#2050a0"/></g>
+    <g data-part="arm-rechts"><rect x="130" y="130" width="15" height="110" fill="#2050a0"/></g>
+    <circle data-part="anchor" cx="100" cy="399" r="1" fill="none"/>
+  </g>
+  <g id="view-back">
+    <g data-part="bein-links"><rect x="102" y="260" width="20" height="135" fill="#303030"/></g>
+    <g data-part="bein-rechts"><rect x="78" y="260" width="20" height="135" fill="#303030"/></g>
+    <g data-part="koerper">
+      <rect x="70" y="120" width="60" height="150" fill="#204880"/>
+      <g data-part="kopf"><circle cx="100" cy="80" r="40" fill="#604030"/></g>
+    </g>
+    <g data-part="arm-links"><rect x="130" y="130" width="15" height="110" fill="#2050a0"/></g>
+    <g data-part="arm-rechts"><rect x="55" y="130" width="15" height="110" fill="#2050a0"/></g>
+    <circle data-part="anchor" cx="100" cy="399" r="1" fill="none"/>
+  </g>
+</svg>
