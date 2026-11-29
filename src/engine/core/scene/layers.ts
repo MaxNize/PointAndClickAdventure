@@ -1,5 +1,5 @@
-// Reihenfolge der obersten Ebenen eines Raums (Engine-Konzept: Zeichenreihenfolge, Asset-Vertrag: room.svg).
-// Akteure kommen mit FA-E-02 und FA-E-04 zwischen die Mittelebenen.
+// Oberste Ebenen eines Raums (Engine-Konzept: Zeichenreihenfolge, Asset-Vertrag: room.svg). Die Reihenfolge braucht
+// die Darstellung, die Fehler meldet der Validator (NF-V-01). Akteure kommen mit FA-E-02 und FA-E-04 dazu.
 import type { ContentError, Room } from "../schema/index.ts";
 
 export const BACKGROUND = "layer-background";
@@ -8,7 +8,6 @@ export const FOREGROUND = "layer-foreground";
 const MID = /^layer-mid-/;
 const FIXED = new Set([BACKGROUND, HOTSPOTS, FOREGROUND]);
 
-export type LayerOrder = { order: string[]; errors: ContentError[] };
 type Baselines = NonNullable<Room["layers"]>;
 
 const isMid = (g: string | null): g is string => g !== null && MID.test(g);
@@ -27,11 +26,12 @@ function baselineErrors(mids: string[], baselines: Baselines, add: Add) {
     if (!mids.includes(g)) add("room.layer-unmapped", `Basislinie für „${g}“, aber keine Gruppe im SVG`);
 }
 
-function layerErrors(groupIds: ReadonlyArray<string | null>, baselines: Baselines, file: string): ContentError[] {
+/** @param groupIds IDs der obersten Gruppen im Raum-SVG, in Dateireihenfolge (`null` für Gruppen ohne ID) */
+export function roomLayerErrors(groupIds: ReadonlyArray<string | null>, room: Room, file: string): ContentError[] {
   const errors: ContentError[] = [];
   const add: Add = (code, message) => errors.push({ code, file, message });
   groupErrors(groupIds, add);
-  baselineErrors(groupIds.filter(isMid), baselines, add);
+  baselineErrors(groupIds.filter(isMid), room.layers ?? {}, add);
   return errors;
 }
 
@@ -39,10 +39,9 @@ function layerErrors(groupIds: ReadonlyArray<string | null>, baselines: Baseline
  * @param groupIds IDs der obersten Gruppen im Raum-SVG, in Dateireihenfolge (`null` für Gruppen ohne ID)
  * @returns Zeichenreihenfolge: Hintergrund, Hotspots, Mittelebenen aufsteigend nach Basislinie, Vordergrund
  */
-export function roomLayerOrder(groupIds: ReadonlyArray<string | null>, room: Room, file: string): LayerOrder {
+export function roomLayerOrder(groupIds: ReadonlyArray<string | null>, room: Room): string[] {
   const baselines = room.layers ?? {};
   const baseline = (g: string) => baselines[g]?.baseline ?? 0;
   const mids = groupIds.filter(isMid).sort((a, b) => baseline(a) - baseline(b));
-  const order = [BACKGROUND, HOTSPOTS, ...mids, FOREGROUND].filter((g) => groupIds.includes(g));
-  return { order, errors: layerErrors(groupIds, baselines, file) };
+  return [BACKGROUND, HOTSPOTS, ...mids, FOREGROUND].filter((g) => groupIds.includes(g));
 }
