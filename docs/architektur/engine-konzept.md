@@ -118,7 +118,8 @@ Raum, Figuren und Gegenstände liegen inline im selben DOM.
 ## Fehlerbehandlung
 
 - Der Content-Validator prüft im Gate-Lauf alle Regeln des [Asset-Vertrags](asset-vertrag/README.md) (NF-V-01).
-- Zur Laufzeit prüft der Kern jede geladene Definition erneut mit Zod. Bei einem Verstoß zeigt die Engine den Fehlerraum mit Fehlercode und läuft weiter (NF-V-04).
+- Zur Laufzeit prüft der Kern jede geladene Definition erneut mit Zod. Bei einem Verstoß zeigt die Engine den Fehlerraum mit Fehlercode und läuft weiter (NF-V-04). Beim Betreten eines Raums liefert `resolveRoom` im Kern entweder den geprüften Raum oder den ersten Fehler seiner Dateien.
+- Wirft der Aufbau des Raums in der Darstellung eine Ausnahme, fängt sie eine Error-Boundary ab und zeigt den Fehlerraum mit `render.room-failed`. Die Konsole meldet das als Warnung, nicht als Fehler.
 - Fehlercodes folgen dem Muster `<bereich>.<grund>`. Die Liste steht im [Asset-Vertrag](asset-vertrag/fehlercodes.md).
 
 ## Modulschnitt
