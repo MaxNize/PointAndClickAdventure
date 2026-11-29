@@ -12,7 +12,7 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-11-25. Das Zie
 | Hotspot-Aktionen, Dialoge und Zwischensequenzen schreiben | geht: der Validator prüft Form, Verweise, Flags und Dialogknoten, aber nicht, was bei welchem Spielstand passiert |
 | Dialoge und Aktionen im Spiel ausprobieren | noch nicht: Klicken, Kontextmenü, Dialoge abspielen folgen (FA-E-05, FA-E-06, FA-E-19) |
 | die Figur laufen lassen | noch nicht (FA-E-07, FA-E-12) |
-| Koordinaten mit der Maus setzen | noch nicht (FA-DEV-10). Bis dahin Zahlen im JSON ändern und im Browser ansehen. |
+| Koordinaten mit der Maus setzen | teilweise: die begehbare Fläche im Raum-Overlay (FA-DEV-10). Spawns, `walkTo`, Tiefe, Basislinien und Drehpunkte noch im JSON. |
 
 ## Einmal einrichten
 
@@ -44,7 +44,18 @@ IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `
 2. **Beschreibung:** In Prosa nach der [Vorlage](../architektur/autoren-workflow.md#vorlage-prosa-beschreibung) aufschreiben, was der Raum kann.
 3. **JSON schreiben lassen:** Claude Code im Repo starten und die Beschreibung mit „Raum anlegen“ geben. Der Skill `raum-anlegen` schreibt `room.json` und, falls nötig, `game.json`. Er fragt nach, statt zu raten.
 4. **Ansehen:** `npm run dev`. Fehler erscheinen unten in einer roten Liste mit Code und Datei.
-5. **Feinschliff:** Positionen (`walkTo`, Spawns, Fläche, Basislinien) im JSON anpassen, speichern, im Browser ansehen.
+5. **Feinschliff:** Die begehbare Fläche im Raum-Overlay setzen (siehe unten). Andere Positionen (`walkTo`, Spawns, Basislinien) im JSON anpassen, speichern, im Browser ansehen.
+
+## Begehbare Fläche mit der Maus setzen
+
+Nur mit `npm run dev`, im fertigen Spiel gibt es das Overlay nicht.
+
+1. Oben rechts auf **Raum-Overlay** klicken. Die begehbare Fläche erscheint blau über dem Raum, Löcher rot, jeder Eckpunkt als weißer Kreis. Mit der Maus über einem Punkt siehst du seine Koordinaten.
+2. Punkte ziehen. Koordinaten sind ganze Zahlen im Raum (0–1920 × 0–1080).
+3. **Speichern** schreibt die Punkte in `room.json` des Raums, sonst nichts. Das Spiel lädt die Änderung sofort. **Verwerfen** holt die Fläche aus der Datei zurück.
+4. `npm run validate` ausführen. Liegt danach ein Spawn oder `walkTo` außerhalb der Fläche, meldet der Validator `room.point-outside-walkable`.
+
+Neue Punkte anlegen oder löschen geht noch nicht. Dafür die Punktliste in `walkable` im JSON ändern.
 
 ## Figuren und Gegenstände
 

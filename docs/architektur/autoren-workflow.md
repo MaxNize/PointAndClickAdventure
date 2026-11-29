@@ -78,6 +78,16 @@ Positionen beschreibt Creative nur grob. Die genauen Koordinaten setzt Creative 
 
 **Schreibweg:** Werkzeuge im Browser schreiben über einen Endpunkt des Vite-Dev-Servers (`/__dev/content`). Er nimmt nur JSON-Dateien unter `content/` an und existiert nur im Entwicklungs-Build (FA-DEV-06). SVG-Dateien schreibt kein Werkzeug.
 
+Umgesetzt mit FA-DEV-10: Plugin in `tools/dev/devContent.mjs`, registriert in `vite.config.ts` nur für den Dev-Server (`apply: "serve"`), Browser-Seite in `src/engine/dev/schreibweg/devContent.ts`.
+
+| Anfrage | Antwort |
+|---|---|
+| `GET /__dev/content?path=content/<…>.json` | 200, Dateitext unverändert |
+| `PUT /__dev/content?path=content/<…>.json`, Body JSON, `Content-Type: application/json` | 200, `{ "path": "<pfad>" }`. Geschrieben mit 2 Leerzeichen Einrückung und Zeilenumbruch am Ende, Schlüssel in der Reihenfolge des Bodys |
+| Fehler | 4xx/5xx, `{ "code": "dev.<grund>", "message": "…" }`, Codes in den [Fehlercodes](asset-vertrag/fehlercodes.md) |
+
+`path` ist der logische Pfad wie in den Fehlermeldungen. Er zeigt auf eine vorhandene Datei im Inhaltsordner (`CONTENT_DIR`, im E2E-Lauf `e2e/fixtures/content`). Werkzeuge lesen die Datei frisch, ändern nur ihre Felder und schreiben die ganze Datei zurück, so bleiben Schlüsselreihenfolge und Änderungen von außen erhalten. Kompakt geschriebene Arrays wie `[[100, 700], …]` stehen nach dem ersten Speichern ausgeschrieben untereinander, `1.0` wird zu `1`.
+
 **Bewusst nicht gebaut:** Timeline-Editor für Zwischensequenzen, grafischer Dialog-Editor, eigenes Zeichenwerkzeug.
 
 ## Persona-Vorschlag P-04
