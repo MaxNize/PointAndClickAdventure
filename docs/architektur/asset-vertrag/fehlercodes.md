@@ -62,6 +62,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `path.start-outside` | Laufzeit: Start der Wegsuche außerhalb der begehbaren Fläche (FA-E-08) |
 | `path.goal-outside` | Laufzeit: Ziel der Wegsuche außerhalb der begehbaren Fläche, vorher auf die Fläche verschieben (FA-E-09) |
 | `path.unreachable` | Laufzeit: Ziel liegt in der Fläche, aber kein Weg führt hin (FA-E-08) |
+| `command.invalid` | Laufzeit: Befehl unbekannt oder ungültig, z. B. über den DEV-Testzugang (FA-E-07) |
+| `render.room-failed` | Laufzeit: Ausnahme beim Aufbau des Raums in der Darstellung, die Engine zeigt den Fehlerraum (NF-V-04) |
 | `state.ref-missing` | Zustand verweist auf fehlende ID |
 | `state.quest-limit` | Zustand enthält mehr Exemplare als die Höchstmenge |
 | `state.player-outside-walkable` | Spielfigur außerhalb der Fläche |

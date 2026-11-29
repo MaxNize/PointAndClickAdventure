@@ -10,18 +10,42 @@
       "kopf": [
         100,
         115
+      ],
+      "bein-links": [
+        88,
+        267
+      ],
+      "bein-rechts": [
+        112,
+        267
       ]
     },
     "front": {
       "kopf": [
         100,
         115
+      ],
+      "bein-links": [
+        88,
+        267
+      ],
+      "bein-rechts": [
+        112,
+        267
       ]
     },
     "back": {
       "kopf": [
         100,
         115
+      ],
+      "bein-links": [
+        88,
+        267
+      ],
+      "bein-rechts": [
+        112,
+        267
       ]
     }
   }

@@ -21,8 +21,30 @@ body,
   display: block;
 }
 
-.no-room {
+/* Fehlerraum (NF-V-04): steht an der Stelle des Raums, die Fehlerliste bleibt darüber sichtbar. */
+.error-room {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
   padding: 2rem;
+  box-sizing: border-box;
+  text-align: center;
+  background: #1a1a22;
+}
+
+.error-room h2 {
+  margin: 0 0 1rem;
+  font-size: 1.4rem;
+}
+
+.error-room .code {
+  color: #f99;
+}
+
+.error-room .file {
+  color: #fc9;
 }
 
 .content-errors {
