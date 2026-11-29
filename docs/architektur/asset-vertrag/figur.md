@@ -78,7 +78,9 @@ Objekt `Animationsname → Animation`.
 | `tracks[].part` | Teilname | ja | Animiertes Teil |
 | `tracks[].keyframes[]` | `{ t, rotate?, x?, y?, scale?, scaleX?, scaleY?, opacity?, ease? }` | ja | `t` in Sekunden ab 0. Werte relativ zur Ruhepose: `rotate` in Grad um den Drehpunkt, `x`/`y` Verschiebung in Figurkoordinaten, `scale` Faktor, `scaleX`/`scaleY` Faktor je Achse (z. B. Blinzeln), `opacity` 0–1. `ease`: `linear`, `in`, `out`, `inOut`. |
 
-**Pflicht-Animationen:** `idle` und `walk` in allen drei Ansichten, `talk` in `side` und `front`. Fehlt `talk` in `back`, spielt die Engine dort `idle`. Das Beispiel zeigt nur `idle`.
+**Pflicht-Animationen:** `idle` und `walk` in allen drei Ansichten, `talk` in `side` und `front`. Fehlt `talk` in `back`, spielt die Engine dort `idle`. Das Beispiel zeigt nur `idle`. Bis zur Figurenanimation (FA-E-12) darf `animations.json` ganz fehlen. Gibt es die Datei, gelten die Pflicht-Animationen.
+
+**Keyframes:** `t` steigt streng an, zwei Keyframes einer Spur haben nie dasselbe `t`. Sonst wäre beim Abspielen unklar, welcher gilt.
 
 ```json
 {
@@ -95,8 +97,8 @@ Objekt `Animationsname → Animation`.
 
 | Prüfung | Fehlercode |
 |---|---|
-| Pflicht-Animationen vorhanden | `animation.required-missing` |
+| Pflicht-Animationen vorhanden, sobald `animations.json` existiert | `animation.required-missing` |
 | Jedes `part` existiert als `data-part` in der Gruppe der Ansicht | `animation.part-unknown` |
 | Jedes animierte Teil mit `rotate`, `scale`, `scaleX` oder `scaleY` hat einen Drehpunkt in `pivots` | `character.pivot-missing` |
-| Keyframes aufsteigend nach `t`, letztes `t` ≤ `duration` | `animation.keyframes-invalid` |
+| Keyframes streng aufsteigend nach `t`, letztes `t` ≤ `duration` | `animation.keyframes-invalid` |
 

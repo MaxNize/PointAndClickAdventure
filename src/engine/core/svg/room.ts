@@ -1,6 +1,7 @@
-// Raumstruktur im SVG (Asset-Vertrag: Raum, room.svg): Ebenen und Hotspots im Abgleich mit room.json (NF-V-01).
+// Raumstruktur im SVG (Asset-Vertrag: Raum, room.svg): Ebenen, Hotspots und Teile im Abgleich mit room.json (NF-V-01).
 import { HOTSPOTS, roomLayerErrors } from "../scene/layers.ts";
 import type { ContentError, Room } from "../schema/index.ts";
+import { roomPartErrors } from "./roomParts.ts";
 import { walk, type SvgNode } from "./tree.ts";
 
 const HOTSPOT = /^hotspot-/;
@@ -36,5 +37,9 @@ function hotspotErrors(root: SvgNode, room: Room, file: string, jsonFile: string
 /** @param file Pfad der room.svg, @param jsonFile Pfad der room.json */
 export function roomSvgErrors(root: SvgNode, room: Room, file: string, jsonFile: string): ContentError[] {
   const groupIds = root.children.filter((c) => c.name === "g").map((g) => g.attrs.id ?? null);
-  return [...roomLayerErrors(groupIds, room, file), ...hotspotErrors(root, room, file, jsonFile)];
+  return [
+    ...roomLayerErrors(groupIds, room, file),
+    ...hotspotErrors(root, room, file, jsonFile),
+    ...roomPartErrors(root, room, file, jsonFile),
+  ];
 }
