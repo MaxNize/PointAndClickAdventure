@@ -18,6 +18,10 @@ export function steps(root) {
       id: "EP-24 Hooks", rule: "ci.hooks_missing", file: ".githooks",
       cmd: ["git", "config", "core.hooksPath"], expect: ".githooks", hint: "`make setup` ausführen",
     },
+    {
+      id: "NF-W-02/04/05 Lint", rule: "ci.lint_failed", file: "eslint.config.mjs",
+      cmd: [NODE, "tools/lint/lint.mjs"],
+    },
     ...tests.map((file) => ({ id: "Test", rule: "ci.test_failed", file, cmd: [NODE, "--test", file] })),
     {
       id: "EP-17 bis EP-23 Doku-Gates", rule: "ci.step_failed", file: "tools/check/docs/run-all.mjs",
