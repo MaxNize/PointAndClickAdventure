@@ -29,7 +29,7 @@ Die Engine stellt **schlanke Werkzeuge** bereit. Sie schreiben oder zeigen nur d
 1. **Gerüst anlegen:** `make new-room ID=<raum-id>` erzeugt Ordner, `room.json` und einen leeren SVG-Rahmen (FA-DEV-09).
 2. **Grafik erzeugen:** Raum-SVG mit Claude Design nach [Briefing](claude-design-briefing.md), ablegen als `room.svg`.
 3. **Validator grün:** Der Validator im Watch-Modus zeigt Fehlercodes direkt im Spiel (FA-DEV-07).
-4. **Räumliches setzen:** Im Entwicklungsmodus das Raum-Overlay öffnen. Begehbare Fläche, Spawns, `walkTo`-Punkte, Tiefe und Basislinien per Klick setzen, Figur zur Probe durch den Raum ziehen. Speichern schreibt `room.json` (FA-DEV-10).
+4. **Räumliches setzen:** Im Entwicklungsmodus das Raum-Overlay öffnen. Begehbare Fläche, Spawns, `walkTo`-Punkte, Tiefe und Basislinien per Klick setzen, Figur zur Probe durch den Raum ziehen. Speichern schreibt `room.json` (FA-DEV-10). Stand: Das Overlay verschiebt bisher nur die Punkte der begehbaren Fläche, der Rest steht noch im JSON.
 5. **Interaktionen beschreiben:** In Prosa nach der Vorlage unten. Ein Agent schreibt daraus Hotspot-Aktionen, Dialoge und Zwischensequenzen und führt den Validator aus.
 6. **Im Spiel prüfen:** Hot Reload lädt jede Änderung am aktuellen Spielzustand (FA-DEV-08). Dialoge und Sequenzen lassen sich direkt starten (FA-DEV-13, FA-DEV-14). Der Inhaltsgraph zeigt, wo Flags und Gegenstände gesetzt und gelesen werden (FA-DEV-12).
 7. **Lösungsweg ergänzen:** Den neuen Abschnitt im Entwicklungsmodus durchspielen, der Rekorder schreibt die Schritte in `walkthrough.json`, Checkpoints per Knopf (FA-DEV-11).
@@ -67,7 +67,7 @@ Positionen beschreibt Creative nur grob. Die genauen Koordinaten setzt Creative 
 | FA-DEV-07 | Validator im Watch-Modus | Overlay im Spiel | Fehlercode und Datei sichtbar |
 | FA-DEV-08 | Hot Reload von `content/` | Entwicklungs-Build | Änderung sichtbar, Spielzustand bleibt |
 | FA-DEV-09 | Gerüst-Generator | `make new-room`, `make new-character`, `make new-item`, `make new-recipe` | vertragskonforme Startdateien |
-| FA-DEV-10 | Raum-Overlay | Overlay im Spiel, schreibend | Koordinaten in `room.json`, Drehpunkte in `character.json` |
+| FA-DEV-10 | Raum-Overlay, Drehpunkte in der Figuren-Vorschau | Overlay im Spiel und in `/?dev=figuren`, schreibend | Koordinaten in `room.json`, Drehpunkte in `character.json` |
 | FA-DEV-11 | Lösungsweg-Rekorder | Entwicklungsmodus | `walkthrough.json` mit Checkpoints |
 | FA-DEV-12 | Inhaltsgraph | Skript, nur lesend | Graph: wo jedes Flag und jeder Gegenstand gesetzt und gelesen wird, Dialogverläufe |
 | FA-DEV-13 | Dialog direkt starten | URL-Parameter `?dialog=<id>&node=<knoten>` | Dialog am gewählten Knoten |

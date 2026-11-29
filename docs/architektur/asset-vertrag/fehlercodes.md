@@ -84,4 +84,5 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `dev.write-failed` | Schreibweg: Lesen oder Schreiben auf der Platte gescheitert (FA-DEV-10) |
 | `dev.unreachable` | Werkzeug im Browser: Dev-Server nicht erreichbar (FA-DEV-10) |
 | `dev.room-invalid` | Raum-Overlay: `room.json` hat kein Objekt `walkable` (FA-DEV-10) |
+| `dev.character-invalid` | Drehpunkte setzen: `character.json` hat kein Objekt `pivots` (FA-DEV-10) |
 
