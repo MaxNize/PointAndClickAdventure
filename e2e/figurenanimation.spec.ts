@@ -87,5 +87,9 @@ test("FA-E-12: platzierte Figuren sprechen auch, fehlt talk in der Rückansicht,
 
   await walkAndWait(page, { x: 320, y: 720 });
   await expect(actor(page, "player").locator('[id="player--view-back"]')).toBeVisible();
-  await expectMovesWithin500ms(page, "player", "idle", 1500);
+  await expectMovesWithin500ms(page, "player", "idle", 60_000);
+  // Sie spricht weiter: Nach dem Weg nach vorn zeigt sie in der Vorderansicht wieder talk.
+  await walkAndWait(page, { x: 320, y: 950 });
+  await expect(actor(page, "player").locator('[id="player--view-front"]')).toBeVisible();
+  await expect(actor(page, "player")).toHaveAttribute("data-animation", "talk");
 });
