@@ -47,22 +47,18 @@ Ein Ticket ist fertig, wenn alles gilt:
 1. Das Akzeptanzkriterium ist durch einen Test belegt, der die Story-ID im Namen trägt (EP-07).
 2. `make ci` endet nach der letzten Änderung mit Exit-Code 0 (EP-01). Befehl und Exit-Code stehen im PR.
 3. Der PR nutzt die Vorlage, trägt die Story-ID im Titel (EP-08), enthält `Closes #n` und den Abschnitt „KI-Beteiligung“.
-4. Der PR ist freigegeben (siehe unten).
-5. Der PO hat die Story gegen das Akzeptanzkriterium abgenommen, **vor dem Merge**.
-6. Doku und Verweise sind im selben PR nachgezogen.
+4. Doku und Verweise sind im selben PR nachgezogen.
 
-## Freigabe und Abnahme
+## Review (freiwillig)
 
-| Thema | Freigabe durch |
-|---|---|
-| Anforderungen, Doku, Prozess | der PO |
-| Code, Pipeline, Konfiguration | Lars |
-| Gate-Dateien, `AGENTS.md` | die Architekten (EP-11) |
-| Kleinigkeiten, z. B. Tippfehler | jede Person außer dem Autor |
+Seit der Retro ist ein Review nicht mehr Pflicht. Ein PR lässt sich mit grünem `ci-status` (EP-02) auch ohne Freigabe mergen. Das Ruleset verlangt 0 Approvals (EP-03, [Ruleset](../architektur/gates.md#github-ruleset)). Das gilt auch für Gate-Dateien und `AGENTS.md` (EP-11): Eine Architekten-Freigabe ist freiwillig. Eine Abnahme durch den PO vor dem Merge gibt es nicht mehr.
 
-Der Autor gibt seinen PR nie selbst frei (EP-03). Wer einen Agenten startet, gilt als Autor. Die **Abnahme** ist davon getrennt: Der PO prüft die Story gegen das Akzeptanzkriterium und ist dafür Reviewer im PR. Hat der PO die Story selbst umgesetzt, nimmt der Scrum Master ab (PR-02).
+- **Wann ein Review sinnvoll ist:** bei Änderungen, die du selbst nicht sicher einschätzt, bei Gate-Dateien, bei größeren Umbauten der Engine. Wer prüfen soll, bittet die Person im PR.
+- **Wer reviewt:** jede Person außer dem Autor. Wer einen Agenten startet, gilt als Autor. Zuständigkeit als Orientierung: Anforderungen, Doku und Prozess der PO, Code, Pipeline und Konfiguration Lars, Gate-Dateien die Architekten.
+- **Gate-Regel bleibt:** Ein Gate wird nie geändert, um einen roten Lauf grün zu machen. Gate-Änderungen kommen in einen eigenen PR mit Begründung ([AGENTS.md](../../AGENTS.md)).
+- **Akzeptanzkriterium:** Der Autor prüft es selbst und belegt es durch den Test mit Story-ID (EP-07). Der PO kann die Story nach dem Merge ansehen und das Ticket zurücksetzen, wenn das Kriterium nicht erfüllt ist.
 
-Die Regel ist beschlossen ([Entscheidungen](../entscheidungen.md)). Das Ruleset für `main` erzwingt eine Freigabe durch eine andere Person als den Autor (EP-03, [Ruleset](../architektur/gates.md#github-ruleset)). Neue Commits nach der Freigabe brauchen eine neue Freigabe. Wer nach Zuständigkeit freigibt, erzwingt erst `CODEOWNERS` (EP-11), bis dahin gilt das als Absprache.
+Die Entscheidung steht in den [Entscheidungen](../entscheidungen.md).
 
 ## Aufgaben ohne Story-ID
 

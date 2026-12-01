@@ -136,7 +136,7 @@ Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zäh
 |---|---|---|---|---|
 | EP-01 | Gate-Lauf | Team | Das System muss alle Prüfungen über den einzigen Befehl `make ci` ausführen. | Fehlerfrei: Exit-Code 0. Erster Fehler bricht ab, nennt Regel-ID und Datei. |
 | EP-02 | Merge-Schutz | Team | Das System muss Merges in `main` nur bei grünem Pflicht-Check `ci-status` zulassen. | Test-PR mit rotem Check lässt sich nicht mergen. |
-| EP-03 | Review | Team | Das System muss vor jedem Merge die Freigabe einer Person verlangen, die den PR nicht verantwortet. | Ruleset verlangt 1 Approval einer anderen Person. |
+| EP-03 | Review | Team | Das System muss eine Freigabe durch eine Person, die den PR nicht verantwortet, ermöglichen, ohne sie zu verlangen. | Ruleset verlangt 0 Approvals. Eine Freigabe einer anderen Person ist möglich und blockiert den Merge nicht. |
 | EP-04 | Force-Push | Team | Das System muss Force-Pushes auf `main` ablehnen. | Force-Push auf `main` wird vom Ruleset abgewiesen. |
 | EP-05 | Lokale Prüfung | Team | Das System muss Lint-Fehler vor dem Push abfangen. | `pre-push`-Hook bricht bei Lint-Fehler ab. Laufzeit ≤ 60 s. |
 | EP-06 | Commit-Format | Team | Das System muss Commit-Nachrichten nach Conventional Commits erzwingen. | `commit-msg`-Hook lehnt ungültige Nachricht ab, nennt die Regel. |
@@ -144,7 +144,7 @@ Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zäh
 | EP-08 | Story-Pflicht | Team | Das System muss PRs ohne gültige Story-ID ablehnen. | CI-Job prüft die ID im PR-Titel gegen das Backlog. |
 | EP-09 | Secrets | Team | Das System muss Secrets in der gesamten Git-History erkennen. | Gitleaks über die History: 0 Funde. |
 | EP-10 | Schwachstellen | Team | Das System muss Abhängigkeiten auf bekannte Schwachstellen prüfen. | `npm audit`: 0 Funde „high“ oder „critical“. |
-| EP-11 | Gate-Schutz | Architekt | Das System muss jede Änderung an Gate-Dateien an die Freigabe eines Architekten binden. | `CODEOWNERS` deckt CI, Hooks, Lint-Konfiguration, Schwellenwerte ab. Ohne Architekten-Approval kein Merge. |
+| EP-11 | Gate-Schutz | Architekt | Das System muss Gate-Dateien einem Architekten zuordnen, damit er Änderungen daran prüfen kann, ohne dass der Merge davon abhängt. | `CODEOWNERS` deckt CI, Hooks, Lint-Konfiguration, Schwellenwerte ab. Eine Architekten-Freigabe ist nicht zwingend. |
 | EP-12 | Hook-Umgehung | Agent | Das System muss Agenten das Überspringen von Git-Hooks verwehren. | Agenten-Konfiguration lehnt `--no-verify` ab. Die CI wiederholt alle Hook-Prüfungen. |
 | EP-13 | Agentenregeln | Agent | Das System muss die Arbeitsregeln für Agenten in der Datei `AGENTS.md` bereitstellen. | Prüfskript bestätigt die Pflichtabschnitte: Story-Referenz, Gate-Lauf, Worktree, verbotene Befehle. |
 | EP-14 | Isolation | Agent | Das System muss jede Agentenaufgabe in einem eigenen Git-Worktree starten. | `make worktree STORY=<id>` legt Worktree und Branch an. Start im Hauptverzeichnis: Exit-Code 1. |

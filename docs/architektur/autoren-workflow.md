@@ -33,7 +33,7 @@ Die Engine stellt **schlanke Werkzeuge** bereit. Sie schreiben oder zeigen nur d
 5. **Interaktionen beschreiben:** In Prosa nach der Vorlage unten. Ein Agent schreibt daraus Hotspot-Aktionen, Dialoge und Zwischensequenzen und führt den Validator aus.
 6. **Im Spiel prüfen:** Hot Reload lädt jede Änderung am aktuellen Spielzustand (FA-DEV-08). Dialoge und Sequenzen lassen sich direkt starten (FA-DEV-13, FA-DEV-14). Der Inhaltsgraph zeigt, wo Flags und Gegenstände gesetzt und gelesen werden (FA-DEV-12).
 7. **Lösungsweg ergänzen:** Den neuen Abschnitt im Entwicklungsmodus durchspielen, der Rekorder schreibt die Schritte in `walkthrough.json`, Checkpoints per Knopf (FA-DEV-11).
-8. **PR:** Validator und Lösungsweg-Test laufen im Gate (NF-V-01, NF-V-02). Freigabe nach der Freigaberegel in den [Entscheidungen](../entscheidungen.md), nie durch den Autor (EP-03).
+8. **PR:** Validator und Lösungsweg-Test laufen im Gate (NF-V-01, NF-V-02). Review freiwillig ([Entwicklungsprozess](../prozess/entwicklungsprozess.md#review-freiwillig), EP-03).
 
 ## Vorlage Prosa-Beschreibung
 
