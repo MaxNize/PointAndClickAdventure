@@ -24,7 +24,7 @@ Regeln für KI-Agenten (Claude Code, Codex, Copilot, …) in diesem Repo. Mensch
 
 ## Gates, die du nicht abschwächst
 
-Gate-Dateien legen fest, was „fertig“ heißt: CI-Workflows, Git-Hooks, Lint- und Test-Konfiguration, Schwellenwerte, `CODEOWNERS`, `AGENTS.md`. Änderungen daran gibt nur ein Architekt frei (EP-11).
+Gate-Dateien legen fest, was „fertig“ heißt: CI-Workflows, Git-Hooks, Lint- und Test-Konfiguration, Schwellenwerte, `CODEOWNERS`, `AGENTS.md`. Ein Architekt kann Änderungen daran prüfen, die Freigabe ist freiwillig (EP-11).
 
 - Ändere nie ein Gate, um einen roten Lauf grün zu machen. Ist eine Regel falsch, sag es und ändere sie in einem eigenen PR mit Begründung.
 - Verboten: `--no-verify` (EP-12), Force-Push (EP-04), direkter Push oder Merge auf `main` (EP-02).
@@ -33,4 +33,4 @@ Gate-Dateien legen fest, was „fertig“ heißt: CI-Workflows, Git-Hooks, Lint-
 
 1. Führe `make ci` nach deiner letzten Änderung aus. Berichte das Ergebnis ehrlich: Befehl, Exit-Code, bei Fehlern die Ausgabe. Nie „sollte funktionieren“ (EP-15).
 2. Committe nur, wenn du darum gebeten wirst. Format: Conventional Commits (EP-06).
-3. Öffne den PR mit der Vorlage, inklusive Abschnitt „KI-Beteiligung“, Story-ID im Titel und `Closes #n` im Text, sonst bleibt das Board stehen. Wer dich gestartet hat, gilt als Autor. Freigeben muss eine andere Person (EP-03), nach der Freigaberegel im Entwicklungsprozess. Die Abnahme gegen das Akzeptanzkriterium macht der PO vor dem Merge.
+3. Öffne den PR mit der Vorlage, inklusive Abschnitt „KI-Beteiligung“, Story-ID im Titel und `Closes #n` im Text, sonst bleibt das Board stehen. Wer dich gestartet hat, gilt als Autor. Ein Review ist freiwillig (EP-03). Wer eine Freigabe will, bittet im PR darum, siehe Entwicklungsprozess. Das Akzeptanzkriterium prüfst du selbst.

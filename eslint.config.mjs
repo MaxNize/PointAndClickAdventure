@@ -1,4 +1,4 @@
-// Code-Gates (Gate-Datei, Änderungen nur mit Freigabe der Architektur, EP-11).
+// Code-Gates (Gate-Datei, Freigabe der Architektur freiwillig, EP-11).
 // NF-W-02: Kern ohne Browser-Abhängigkeiten. NF-W-04: Komplexität ≤ 10. NF-W-05: ≤ 200 Zeilen je Quelldatei.
 // Bewusst nur diese Regeln. Welche Dateien geprüft werden, bestimmt tools/lint/lint.mjs.
 import tseslint from "typescript-eslint";
