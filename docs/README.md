@@ -18,7 +18,7 @@
 | – | [Anforderungsvorschläge](architektur/anforderungs-vorschlaege.md) | In den Katalog übernommen, zuletzt Raumteile (FA-E-23, FA-E-24). Keine offenen Vorschläge |
 | – | [Umsetzungsplan](architektur/umsetzungsplan.md) | Vorgeschlagene Reihenfolge der Erstimplementierung |
 
-Begleitend: [Projektsteckbrief](projektsteckbrief.md) (Entwurf) · [Entwicklungsprozess](prozess/entwicklungsprozess.md) · [Issues aus Anforderungen anlegen](prozess/issues-aus-anforderungen.md) · [Doku-Gates](architektur/gates.md) · [Entscheidungen](entscheidungen.md) · [Offene Fragen](offene-fragen.md) · [Quellen](quellen.md)
+Begleitend: [Teamvereinbarung (GRPI)](../README.md#team) · [Projektsteckbrief](projektsteckbrief.md) (Entwurf) · [Entwicklungsprozess](prozess/entwicklungsprozess.md) · [Issues aus Anforderungen anlegen](prozess/issues-aus-anforderungen.md) · [Doku-Gates](architektur/gates.md) · [Entscheidungen](entscheidungen.md) · [Offene Fragen](offene-fragen.md) · [Quellen](quellen.md)
 
 ## ID-Schema
 

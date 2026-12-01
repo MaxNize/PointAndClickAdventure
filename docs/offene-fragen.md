@@ -6,8 +6,14 @@ Erledigte Fragen wandern mit Datum in die [Entscheidungen](entscheidungen.md).
 - [ ] Welche Rolle hat die Hochschule im Projekt (Vorgaben, Prüfungsordnung, Abnahme)? (SH-03)
 - [ ] Wie müssen wir KI-Nutzung kennzeichnen? Bis zur Antwort: Abschnitt „KI-Beteiligung“ in der PR-Vorlage.
 
+## Team (aus dem GRPI-Modell, 2026-12-01)
+- [ ] **MVP:** Was gehört zum Minimum Viable Product, und in welchem Sprint steht es? Die README nennt eine Sprint-Roadmap „inkl. MVP“. Vorschlag: der Sprint-Ziel-Satz „Zwei Räume, Figur läuft“ (Sprint 4) ist der erste spielbare Stand, das MVP ist ein Raum bis zum Ende lösbar. Entscheidung PO und Creative.
+- [ ] **KPIs:** Die README verlangt Messgrößen zu den Projektzielen. Bisher gibt es nur den Burndown. Vorschlag: Aufwand „Fertig“ je Sprint, Anteil der Anforderungen mit grünem Gate, offene Bugs.
+- [ ] **Weekly:** Wann und wie lange? Bisher nicht im [Entwicklungsprozess](prozess/entwicklungsprozess.md).
+- [ ] **Sprintlänge:** „von einer bis zur nächsten Unterrichtseinheit“. Passen die Sprintdaten am Board (7, 14, 28, 14, 21, 7, 12 Tage) zu den Unterrichtsterminen?
+
 ## Modul
-- [ ] Abgabetermine (Zwischen- und Endabgabe)
+- [ ] Abgabetermine (Zwischen- und Endabgabe). Endabgabe laut GRPI: 09.03.2027, entspricht dem Ende von Sprint 8. Zwischenabgabe offen.
 - [ ] Bewertungskriterien und Abgabeform
 
 ## Produkt
