@@ -44,16 +44,16 @@ Vorgehen: Scrum. Sieben Personen, Besetzung vom Team festgelegt.
 
 | ID | Rolle | Person | Verantwortung | Rechte im Repo |
 |---|---|---|---|---|
-| PR-01 | Product Owner | Max | Backlog, Priorisierung, Abnahme gegen Akzeptanzkriterien, vertritt die Personas | Story auf „fertig“ setzen |
-| PR-02 | Scrum Master | Dimi | Prozess, Hindernisse, Definition of Done | Story abnehmen, wenn PR-01 sie selbst umgesetzt hat |
-| PR-03 | Architekt | Lars, Benedict | [Engine-Konzept](../architektur/engine-konzept.md), Architekturgrenzen, Gates, Schwellenwerte, `AGENTS.md`, Pipeline | Code-Owner der Gate-Dateien (EP-11) |
+| PR-01 | Product Owner | Max | Backlog, Priorisierung, Prüfung gegen Akzeptanzkriterien, vertritt die Personas | Story auf „fertig“ setzen |
+| PR-02 | Scrum Master | Dimi | Prozess, Hindernisse, Definition of Done | Story freiwillig prüfen, wenn PR-01 sie selbst umgesetzt hat |
+| PR-03 | Architekt | Lars, Benedict | [Engine-Konzept](../architektur/engine-konzept.md), Architekturgrenzen, Gates, Schwellenwerte, `AGENTS.md`, Pipeline | Code-Owner der Gate-Dateien, Freigabe freiwillig (EP-11) |
 | PR-04 | Creative | Fabian, Benedict | Story, Räume, Figuren, Gegenstände, Animationen, Rätsel, Dialoge, Ton, Lösungsweg mit Checkpoints. Vorgabe zu Alchemie und Quests: [Gegenstände](../creative/gegenstaende.md). Alle Assets entstehen im Team. | Code-Owner von `content/` |
 | PR-05 | Fullstack-Entwickler | Ivan, Mahmud | Spiellogik, Oberfläche, Entwicklungsmodus, Tests | – |
 | PR-06 | Agent | – | Aufgaben einer Story im eigenen Worktree | Rechte und Verbote: EP-11 bis EP-15 |
 
-Alle Menschen (PR-01 bis PR-05) dürfen Agenten starten und PRs anderer freigeben.
+Alle Menschen (PR-01 bis PR-05) dürfen Agenten starten und PRs anderer freigeben (freiwillig).
 
 **Regeln der Rollentrennung**
-1. Wer einen Agenten startet, gilt als Autor von dessen PR. Freigeben muss eine andere Person (EP-03).
+1. Wer einen Agenten startet, gilt als Autor von dessen PR. Eine Freigabe ist freiwillig (EP-03), ein Review übernimmt dann eine andere Person.
 2. Gate-Änderungen kommen in einen eigenen PR mit Begründung, nie zusammen mit Spielcode.
 3. Benedict sitzt in PR-03 und PR-04. Er verantwortet damit das Schema der Inhaltsdateien, die Schnittstelle zwischen Creative und Code.

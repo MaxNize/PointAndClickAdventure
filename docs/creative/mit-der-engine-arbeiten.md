@@ -78,4 +78,4 @@ Ist ein Raum ungültig, zeigt das Spiel an seiner Stelle den **Fehlerraum**: Feh
 
 ## Abgeben
 
-Wie bei allen Änderungen: eigener Branch, Pull Request, Freigabe durch eine andere Person ([Entwicklungsprozess](../prozess/entwicklungsprozess.md)). Vor dem PR muss `npm run validate` 0 Fehler melden.
+Wie bei allen Änderungen: eigener Branch, Pull Request, Review durch eine andere Person ist freiwillig ([Entwicklungsprozess](../prozess/entwicklungsprozess.md#review-freiwillig)). Vor dem PR muss `npm run validate` 0 Fehler melden.

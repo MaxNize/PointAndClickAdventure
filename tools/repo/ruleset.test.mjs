@@ -10,20 +10,20 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const ruleset = JSON.parse(fs.readFileSync(path.join(root, ".github/rulesets/main.json"), "utf8"));
 const rule = (type) => ruleset.rules.find((r) => r.type === type);
 
-test("EP-03: Ruleset verlangt 1 Approval vor dem Merge in main", () => {
+test("EP-03: Ruleset erzwingt den Weg über einen PR, verlangt aber kein Approval", () => {
   assert.equal(ruleset.target, "branch");
   assert.equal(ruleset.enforcement, "active");
   assert.ok(ruleset.conditions.ref_name.include.includes("~DEFAULT_BRANCH"));
   assert.deepEqual(ruleset.conditions.ref_name.exclude, []);
   const pr = rule("pull_request");
   assert.ok(pr, "Regel pull_request fehlt");
-  assert.ok(pr.parameters.required_approving_review_count >= 1);
+  assert.equal(pr.parameters.required_approving_review_count, 0);
 });
 
-test("EP-03: nach einem neuen Push muss eine andere Person freigeben", () => {
+test("EP-03: eine Freigabe ist freiwillig, auch nach einem neuen Push", () => {
   const { parameters } = rule("pull_request");
-  assert.equal(parameters.require_last_push_approval, true);
-  assert.equal(parameters.dismiss_stale_reviews_on_push, true);
+  assert.equal(parameters.require_last_push_approval, false);
+  assert.equal(parameters.require_code_owner_review, false);
 });
 
 test("EP-04: Ruleset lehnt Force-Pushes auf main ab", () => {

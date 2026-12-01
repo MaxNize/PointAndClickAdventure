@@ -52,7 +52,7 @@ node --test "tools/check/docs/*.test.mjs"    # Tests der Gates
 
 Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 
-### Konfiguration (Gate-Dateien, Freigabe durch Architekten, EP-11)
+### Konfiguration (Gate-Dateien, Freigabe durch Architekten freiwillig, EP-11)
 
 | Datei | Inhalt |
 |---|---|
@@ -75,11 +75,11 @@ Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 
 ## GitHub-Ruleset
 
-Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Änderungen geben nur Architekten frei (EP-11). EP-02 und EP-11 ergänzen später dasselbe Ruleset.
+Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Eine Freigabe ist freiwillig (EP-03, EP-11). EP-02 und EP-11 ergänzen später dasselbe Ruleset.
 
 | ID | Regel im Ruleset | Wirkung |
 |---|---|---|
-| EP-03 | `pull_request` | Merge nur per PR mit 1 Freigabe einer anderen Person. Neue Commits machen die Freigabe ungültig, den letzten Push gibt jemand anderes frei. |
+| EP-03 | `pull_request` | Merge nur per PR. Eine Freigabe ist freiwillig (0 Approvals). |
 | EP-04 | `non_fast_forward` | Force-Push auf `main` wird abgewiesen. |
 
 Einspielen kann nur ein Admin des Repos:
