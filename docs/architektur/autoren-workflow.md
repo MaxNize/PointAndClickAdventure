@@ -9,7 +9,7 @@ Die Engine stellt **schlanke Werkzeuge** bereit. Sie schreiben oder zeigen nur d
 | Weg | Bewertung |
 |---|---|
 | Spiellogik komplett von Hand in den Assets | verworfen. Räumliche Daten (Polygone, Laufpunkte, Drehpunkte) lassen sich ohne Blick aufs Bild nicht verlässlich setzen. Fehler fallen erst spät auf. |
-| Eigenes Adventure-Studio mit Timeline- und Knoten-Editor | verworfen. Übersteigt die Kapazität von zwei Fullstack-Entwicklern im Semester und konkurriert mit der Engine. |
+| Eigenes Adventure-Studio mit Timeline- und Knoten-Editor | verworfen. Übersteigt die Kapazität des Teams im Semester und konkurriert mit der Engine. |
 | **Schlanke Werkzeuge über dem JSON-Vertrag** | gewählt. Räumliches setzt Creative im Spiel, Erzählerisches schreibt ein Agent aus einer Prosa-Beschreibung. |
 
 ## Wer schreibt was

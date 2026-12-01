@@ -1,6 +1,6 @@
 # Entwicklungsprozess
 
-Scrum im Projekt, für Menschen und Agenten. Das Board ist das [GitHub-Projekt Nr. 6](https://github.com/users/MaxNize/projects/6). Rollen stehen in [Stakeholder und Rollen](../voranalyse/01-stakeholder-und-rollen.md).
+Scrum im Projekt, für Menschen und Agenten. Das Board ist das [GitHub-Projekt Nr. 6](https://github.com/users/MaxNize/projects/6). Rollen stehen in [Stakeholder und Rollen](../voranalyse/01-stakeholder-und-rollen.md), die Teamvereinbarung als GRPI-Modell in der [README](../../README.md#team).
 
 ## Sprints
 
@@ -73,11 +73,12 @@ Bis `make worktree` existiert (EP-14): Worktree unter `../worktrees/<kurzname>`,
 - **Planning:** Das Team schätzt `Aufwand` mit 1, 2, 3, 5, 8 und ordnet Stories dem Sprint zu. Alles über 8 wird geteilt. Alle Anforderungen im Katalog sind Zusagen.
 - **Burndown:** Der Scrum Master legt ihn aus dem Projekt an (Insights) und legt am Sprint-Ende einen Screenshot ab.
 - **Sprint-Zuordnung (EP-24):** Ein geschlossenes Ticket gehört dem Sprint, in dem es geschlossen wurde, egal welchen Sprint es vorher hatte. Das setzt `node tools/project/sync-sprint.mjs`. Der `pre-push`-Hook startet es bei jedem Push, ohne den Push zu blockieren. Einrichten, einmal pro Klon: `make setup`. Wirksam ist er nur bei Personen mit Schreibrecht im Projekt. Vor dem Review prüft `node tools/project/sync-sprint.mjs --check`, ob alles stimmt.
-- **Review und Retro:** Am Review-Tag zeigt das Team die Ergebnisse. Die Retro-Notizen stehen mit dem Burndown in `docs/prozess/sprint-<n>.md`.
+- **Review:** Am Review-Tag zeigt das Team die Ergebnisse. Der Burndown steht pro Sprint in `docs/prozess/sprint-<n>.md`.
+- **Retro:** einmal im Monat (GRPI-Abmachung, [README](../../README.md#team)), nicht mehr nach jedem Sprint. Der Scrum Master lädt ein. Die Notizen stehen in der `sprint-<n>.md` des Sprints, in dem die Retro stattfindet.
 
 ## Belege für die Präsentation
 
 - **Empfohlen:** Bei Stories mit sichtbarer Wirkung ein Screenshot im PR, abgelegt unter `docs/praesentation/screenshots/<Story-ID>.png`.
-- **Pflicht für den Scrum Master:** Burndown und Retro pro Sprint (siehe oben).
+- **Pflicht für den Scrum Master:** Burndown pro Sprint, Retro-Notizen pro Retro (siehe oben).
 
 Aus diesen Dateien entsteht Teil 1 der Präsentation (Vorgehen), aus den Screenshots und dem Video Teil 2.

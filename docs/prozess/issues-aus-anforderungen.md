@@ -42,6 +42,7 @@ Das Projekt ist [Point-and-Click-Adventure (Nr. 6)](https://github.com/users/Max
 | FA-E, FA-G, FA-DEV, NF-A, NF-E, NF-V-03, NF-V-04 | Fullstack |
 | NF-W, NF-V-01, NF-V-02, EP | Architektur |
 | Creative-Aufgaben, Inhalte | Creative |
+| Bugs, Testaufgaben, Qualitätssicherung | QA |
 | Projekt, Prozess, Doku | PO/SM |
 
 Die Verteilung auf Personen entscheidet das Team im Planning. Ein Autor weist nur zu, wenn er das Issue selbst umsetzt.
