@@ -1,0 +1,178 @@
+# Klassendiagramm: Inhaltsmodell
+
+Stand: `main` am 03.12.2026. Gegenstück: [Klassendiagramm: Laufzeit und Schichten](klassendiagramm-laufzeit.md). Als Datenmodell mit Zielstand: [ER-Diagramm](er-diagramm-welt.md).
+
+Der Code ist funktionales TypeScript. Bis auf die Error-Boundary `RoomBoundary` gibt es keine Klassen, nur Typen und Funktionen. Die Diagramme zeigen deshalb ein Typmodell in Klassendiagramm-Notation:
+
+| Markierung | Bedeutung |
+|---|---|
+| `<<Zod>>` | Typ aus einem Zod-Schema in `src/engine/core/schema` (`z.infer`) |
+| `<<type>>` | handgeschriebener TypeScript-Typ |
+| `<<union>>` | Vereinigung mehrerer Typen |
+| durchgezogene Raute | enthält |
+| gestrichelter Pfeil „per ID“ | Verweis über einen ID-String, meist über Dateigrenzen hinweg |
+
+Das Diagramm zeigt nur, was im Code steht. Ein Schema für Gegenstände und Rezepte gibt es noch nicht: `ItemEntry` kennt nur `worldSvg` und `file`. Die 14 einfachen Effekt-Typen (`say`, `setFlag`, `walkTo` usw.) stehen zusammengefasst als `Effect`. Das Format der Dateien regelt der [Asset-Vertrag](asset-vertrag/README.md).
+
+`loadContent` in `src/engine/core/content/load.ts` baut aus den Dateien unter `content/` den `ContentIndex`.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class ContentIndex {
+        <<type>>
+    }
+    class Game {
+        <<Zod>>
+        title: string
+        startRoom: id
+        startSpawn: id
+        player: id
+        defaults
+        text
+    }
+    class RoomEntry {
+        <<type>>
+        svg: string
+        file: string
+    }
+    class Room {
+        <<Zod>>
+        id: id
+        name: string
+        walkable
+        depth
+        spawns
+        layers
+        parts
+        onEnter: Effect[]
+    }
+    class Hotspot {
+        <<Zod>>
+        name: string
+        walkTo: Position
+        facing: Facing
+        exit
+        verbs
+        useItem
+    }
+    class CharacterPlacement {
+        <<Zod>>
+        character: id
+        x: number
+        y: number
+        facing: Facing
+        verbs
+        give
+    }
+    class ItemPlacement {
+        <<Zod>>
+        item: id
+        x: number
+        y: number
+        verbs
+    }
+    class RoomAnimation {
+        <<Zod>>
+        part: id
+        duration: number
+        delay: number
+    }
+    class CharacterEntry {
+        <<type>>
+        svg: string
+        file: string
+    }
+    class Character {
+        <<Zod>>
+        id: id
+        name: string
+        height: number
+        speed: number
+        textColor: string
+        pivots
+    }
+    class Animation {
+        <<Zod>>
+        loop: boolean
+        duration: number
+        views
+    }
+    class Keyframe {
+        <<Zod>>
+        t: number
+        rotate: number
+        x: number
+        y: number
+        scale: number
+        opacity: number
+        ease
+    }
+    class ItemEntry {
+        <<type>>
+        worldSvg: string
+        file: string
+    }
+    class Dialog {
+        <<Zod>>
+        id: id
+        start: id
+    }
+    class DialogNode {
+        <<Zod>>
+        lines
+        options
+    }
+    class Cutscene {
+        <<Zod>>
+        id: id
+    }
+    class Effect {
+        <<union>>
+        type: string
+    }
+    class IfEffect {
+        <<type>>
+    }
+    class Condition {
+        <<union>>
+    }
+
+    ContentIndex "1" *-- "0..1" Game
+    ContentIndex "1" *-- "*" RoomEntry : rooms
+    ContentIndex "1" *-- "*" CharacterEntry : characters
+    ContentIndex "1" *-- "*" ItemEntry : items
+    ContentIndex "1" *-- "*" Dialog : dialogs
+    ContentIndex "1" *-- "*" Cutscene : cutscenes
+
+    RoomEntry *-- Room : def
+    Room *-- "*" Hotspot : hotspots
+    Room *-- "*" CharacterPlacement : characters
+    Room *-- "*" ItemPlacement : items
+    Room *-- "*" RoomAnimation : animations
+    RoomAnimation *-- "1..*" Keyframe
+
+    CharacterEntry *-- Character : def
+    CharacterEntry *-- "*" Animation : animations
+    Animation *-- "*" Keyframe : tracks je Ansicht
+
+    Dialog *-- "*" DialogNode : nodes
+    DialogNode *-- "*" Effect : effects
+    Cutscene *-- "1..*" Effect : steps
+    Hotspot *-- "*" Effect : verbs
+    Hotspot --> Condition : visibleIf
+
+    Effect <|-- IfEffect
+    IfEffect *-- "*" Effect : then, else
+    IfEffect --> Condition : cond
+    Condition *-- "*" Condition : not, all, any
+
+    Game ..> RoomEntry : startRoom per ID
+    Game ..> CharacterEntry : player per ID
+    Hotspot ..> RoomEntry : exit.room per ID
+    CharacterPlacement ..> CharacterEntry : per ID
+    ItemPlacement ..> ItemEntry : per ID
+    Effect ..> Dialog : startDialog per ID
+    Effect ..> Cutscene : startCutscene per ID
+```
