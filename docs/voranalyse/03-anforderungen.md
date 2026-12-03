@@ -11,7 +11,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 
 **Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline.
 
-**Umfang der Zusage:** 16 NF, 49 FA (23 Engine, 11 Gegenstände, 15 Entwicklungsmodus), 24 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
+**Umfang der Zusage:** 22 NF, 49 FA (23 Engine, 11 Gegenstände, 15 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
 
 ## 1. Nicht-funktionale Anforderungen
 
@@ -30,6 +30,12 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 | NF-V-02 | Lösbarkeit | Spieler | Das System muss das Spiel über den hinterlegten Lösungsweg vom Start bis zum Ende spielbar halten. | Headless-Test spielt den Lösungsweg gegen die Spiellogik ab: Endzustand erreicht. |
 | NF-V-03 | Spielstand | Spieler | Das System muss einen gespeicherten Spielstand nach dem Neuladen der Seite unverändert wiederherstellen. | E2E-Test: speichern, neu laden, laden. Abweichende Zustandsfelder: 0. |
 | NF-V-04 | Fehlerraum | Spieler | Das System muss bei einer ungültigen Raumdefinition weiterlaufen. | E2E-Test mit ungültiger Test-Raumdefinition: Fehlerraum wird angezeigt, 0 unbehandelte Fehler in der Konsole (Architektur N-04). |
+| NF-V-05 | Umfang Räume | Team | Das System muss mindestens 3 Räume enthalten. | Content-Validator zählt die Raumdefinitionen: ≥ 3. |
+| NF-V-06 | Umfang Meilensteine | Team | Das System muss mindestens 3 Meilensteine enthalten. | Content-Validator zählt die Meilenstein-Flags: ≥ 3. |
+| NF-V-07 | Umfang Rätsel | Team | Das System muss mindestens 3 Rätsel enthalten. | Content-Validator zählt die Rätsel: ≥ 3, davon mindestens 1 mit Alchemiegegenstand (FA-G-02) und 1 mit Information (FA-G-08). |
+| NF-V-08 | Umfang Rezepte | Team | Das System muss mindestens 3 herstellbare Rezepte enthalten. | Content-Validator zählt die Rezepte: ≥ 3. |
+| NF-V-09 | Umfang Questgegenstände | Team | Das System muss mindestens 2 Questgegenstände enthalten. | Content-Validator zählt die Questgegenstände: ≥ 2. |
+| NF-V-10 | Umfang Kapitel | Team | Das System muss mindestens 3 Kapitel enthalten. | Content-Validator zählt die Kapitel: ≥ 3. Zählregel offen, bis der Asset-Vertrag Kapitel definiert. |
 
 ### Effizienz
 
@@ -158,6 +164,8 @@ Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zäh
 | EP-22 | Doku-Größe | Team | Das System muss jede Markdown-Datei auf höchstens 200 Zeilen begrenzen. | `node tools/check/docs/check-doc-size.mjs`: 0 versionierte `.md`-Dateien über 200 Zeilen (Startwert, Schwelle in `tools/check/docs/limits.json`, wird nur gesenkt). Fehler nennt `docs.file_too_long`, Datei und Zeilenzahl. |
 | EP-23 | Repo-Root | Team | Das System muss das Repo-Root auf eine feste Liste von Einträgen begrenzen. | `node tools/check/docs/check-root.mjs`: 0 versionierte Einträge im Root außerhalb von `tools/check/docs/root-allowlist.json`. Fehler nennt `docs.root_unexpected` und den Eintrag. |
 | EP-24 | Sprint-Zuordnung | Team | Das System muss jedes geschlossene Ticket dem Sprint zuordnen, in dem es geschlossen wurde. | `node --test tools/project/sync-sprint.test.mjs`: Ein an einem Sprint-Tag geschlossenes Ticket erhält diesen Sprint, auch wenn es vorher keinen oder einen späteren hatte. Ein zweiter Lauf ändert 0 Tickets. `node tools/project/sync-sprint.mjs --check` nennt falsch zugeordnete Tickets mit `project.sprint_mismatch` und der Ticketnummer. Der `pre-push`-Hook startet das Skript, ohne den Push zu blockieren. Nach `make setup` zeigt `git config core.hooksPath` den Wert `.githooks`. |
+| EP-25 | Ordnergröße | Team | Das System muss die Zahl der Dateien und die Zahl der Ordner je Ordner auf höchstens 5 begrenzen. | Prüfskript über alle versionierten Ordner: 0 Ordner über 5 Dateien oder über 5 Ordnern, die nicht in der Baseline stehen. Die Baseline enthält die heutigen Verstöße und wird nur kleiner. Fehler nennt `structure.too_many_entries`, Ordner und Anzahl (Startwert, Vorbild AdventskalenderTombola DOC-1 und DOC-2). |
+| EP-26 | Komponentenstruktur | Team | Das System muss jede React-Komponente in einem eigenen Ordner mit Barrel `index.ts` ablegen. | Prüfskript über `src/engine/render`: 0 lose Komponentendateien neben ihrem Komponentenordner, 0 Komponentenordner ohne `index.ts`. Fehler nennt `structure.component_stray` oder `structure.barrel_missing` und die Datei (Vorbild AdventskalenderTombola FE-1, FE-4, FE-5). |
 
 EP-02 bis EP-04 und EP-11 wirken über den Git-Hoster, also für jedes Agenten-Werkzeug. EP-12 und EP-15 brauchen Hooks im Agenten-Werkzeug. Fehlen sie, fängt die CI denselben Fehler später.
 
