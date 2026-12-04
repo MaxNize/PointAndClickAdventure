@@ -1,6 +1,7 @@
 // Typisierter Event-Bus des Kerns (FA-E-07, Engine-Konzept: Befehle und Ereignisse). Der Kern meldet Änderungen,
 // die Darstellung hört zu. Jedes Ereignis hat einen Typ in `EngineEvents`. Neue Ereignisse kommen dort dazu.
 import type { Facing } from "../schema/index.ts";
+import type { ActorActivity } from "./activity.ts";
 
 /** Fehler zur Laufzeit mit stabilem Code `<bereich>.<grund>` (Asset-Vertrag: Fehlercodes). */
 export type RuntimeError = { code: string; message: string };
@@ -8,10 +9,14 @@ export type RuntimeError = { code: string; message: string };
 export type EngineEvents = {
   /** Ein Akteur hat sich bewegt. `actor` ist der Schlüssel wie in `data-actor`, die Spielfigur heißt `player`. */
   actorMoved: { actor: string; x: number; y: number; facing: Facing; moving: boolean };
+  /** Der Zustand eines Akteurs hat gewechselt, z. B. von `idle` zu `walk` (FA-E-12). Jeder Akteur beginnt mit `idle`. */
+  actorActivityChanged: { actor: string; activity: ActorActivity };
   /** Ein Raum ist aktiv geworden. */
   roomEntered: { room: string };
   /** Ein Befehl ist gescheitert. */
   error: RuntimeError;
+  /** Ein Raumteil mit `visibleIf` im aktuellen Raum ist erschienen oder verschwunden (FA-E-23). */
+  partVisibilityChanged: { part: string; visible: boolean };
 };
 
 export type Listener<T> = (payload: T) => void;

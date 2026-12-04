@@ -2,6 +2,7 @@
 // Befehle und `tick`. Er erfüllt `WorldState`, damit Bedingungen und Szenenaufbau ihn direkt lesen.
 import type { ContentIndex } from "../content/load.ts";
 import type { Facing, Point } from "../schema/index.ts";
+import type { Speaking } from "./activity.ts";
 
 export type PlayerState = {
   /** Fußpunkt in viewBox-Einheiten des Raums */
@@ -17,6 +18,8 @@ export type GameState = {
   player: PlayerState;
   flags: Set<string>;
   inventory: Map<string, number>;
+  /** Wer gerade spricht (FA-E-12). Flüchtig, deshalb nicht in `StateSnapshot`. */
+  speaking: Speaking;
 };
 
 /** Zustand als reines JSON, z. B. für den DEV-Testzugang und Vergleiche in Tests. */
@@ -31,7 +34,7 @@ export type StateSnapshot = {
 /** Spielfigur am Spawn. Fehlt Raum oder Spawn, steht sie bei (0, 0). Das meldet der Content-Validator. */
 export function initialGameState(content: ContentIndex, room: string, spawn: string): GameState {
   const at = content.rooms.get(room)?.def.spawns[spawn] ?? { x: 0, y: 0, facing: "front" as const };
-  return { room, player: { x: at.x, y: at.y, facing: at.facing, path: [] }, flags: new Set(), inventory: new Map() };
+  return { room, player: { x: at.x, y: at.y, facing: at.facing, path: [] }, flags: new Set(), inventory: new Map(), speaking: new Map() };
 }
 
 export function snapshotState(state: GameState): StateSnapshot {

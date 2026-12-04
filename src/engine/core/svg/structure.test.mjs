@@ -42,9 +42,11 @@ const withAnimations = (edit = () => {}) => (files) => {
 // Raumteile
 
 const BG = '<g id="layer-background">';
+// Teile des Testraums (FA-E-23) bleiben erhalten, `json.parts` kommt dazu.
 const withParts = (svgParts, json) => (files) => {
   replace(ROOM_SVG, BG, `${BG}${svgParts}`)(files);
-  Object.assign(files[ROOM_JSON], json);
+  const room = files[ROOM_JSON];
+  Object.assign(room, json, json.parts && { parts: { ...room.parts, ...json.parts } });
 };
 const flamme = { part: "flamme", duration: 1, origin: [0, 0], keyframes: [{ t: 0, scaleY: 1 }, { t: 1, scaleY: 1.1 }] };
 

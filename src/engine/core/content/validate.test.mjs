@@ -45,12 +45,13 @@ test("NF-V-01: Ausgang auf fehlenden Spawn und Gegenstand nur mit item.json werd
   files[ROOM].hotspots["hotspot-kiste"].exit = { room: "testraum", spawn: "hinten" };
   files[ROOM].hotspots["hotspot-kiste"].useItem = { trank: [say("Zisch.")] };
   files["content/items/trank/item.json"] = { schemaVersion: 1, id: "trank", name: "Trank", description: "Blau.", type: "alchemie" };
+  files["content/items/trank/icon.svg"] = files["content/items/kugel/icon.svg"];
   assert.deepEqual(found(files), [`content.ref-missing ${ROOM} hotspots.hotspot-kiste.exit: Spawn „hinten“ gibt es in „testraum“ nicht`]);
 });
 
 test("NF-V-01: gelesenes, aber nie gesetztes Flag meldet content.flag-never-set, taken-Flags sind ausgenommen", () => {
   const files = fixture();
-  files[ROOM].parts = { offen: { visibleIf: { flag: "tuer-auf" } }, weg: { visibleIf: { not: { flag: "item.testraum.kugel.taken" } } } };
+  files[ROOM].parts = { ...files[ROOM].parts, offen: { visibleIf: { flag: "tuer-auf" } }, weg: { visibleIf: { not: { flag: "item.testraum.kugel.taken" } } } };
   const svg = ROOM.replace("room.json", "room.svg");
   files[svg] = files[svg].replace('<g id="layer-background">', '<g id="layer-background"><g data-part="offen"/><g data-part="weg"/>');
   assert.deepEqual(found(files), [`content.flag-never-set ${ROOM} parts.offen.visibleIf: Flag „tuer-auf“ wird nirgends gesetzt`]);
@@ -84,7 +85,10 @@ test("NF-V-01: Dialog mit Rücksprung und Ende ist gültig, Sprecher player ist 
 const ITEM = "content/items/stein/item.json";
 const KUGEL = "content/items/kugel/item.json";
 const stein = (fields = {}) => ({ schemaVersion: 1, id: "stein", name: "Stein", description: "Grau.", type: "quest", maxCount: 1, ...fields });
-const withStein = (item) => ({ ...fixture(), [ITEM]: item });
+const withStein = (item) => {
+  const files = fixture();
+  return { ...files, [ITEM]: item, "content/items/stein/icon.svg": files["content/items/kugel/icon.svg"] };
+};
 const firstPart = (lines) => lines.map((l) => l.split(":")[0]);
 
 test("FA-G-11: Beispieldatei wird akzeptiert, Definition, world.svg und icon.svg stehen im Index", () => {
@@ -116,6 +120,13 @@ test("FA-G-11: Questgegenstand ohne maxCount und Alchemiegegenstand mit maxCount
   assert.deepEqual(found(withStein(stein({ maxCount: undefined }))), [`item.quest-max-missing ${ITEM} Questgegenstand braucht maxCount`]);
   assert.deepEqual(found(withStein(stein({ type: "alchemie" }))), [`item.alchemie-max-forbidden ${ITEM} Alchemiegegenstand darf kein maxCount haben`]);
   assert.deepEqual(found(withStein(stein({ type: "alchemie", maxCount: undefined }))), []);
+});
+
+test("FA-G-11: Gegenstand ohne icon.svg meldet item.icon-missing, mit Icon kein Fehler", () => {
+  const files = withStein(stein());
+  assert.deepEqual(found(files), []);
+  delete files["content/items/stein/icon.svg"];
+  assert.deepEqual(found(files), [`item.icon-missing ${ITEM} icon.svg fehlt neben item.json`]);
 });
 
 test("FA-G-11: dieselbe Kombination bei beiden Gegenständen meldet item.combine-duplicate einmal", () => {

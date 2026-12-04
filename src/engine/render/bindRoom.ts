@@ -2,7 +2,9 @@
 // Linksklick → Befehl `walkTo` mit dem Punkt in viewBox-Einheiten. `actorMoved` → Transform des Akteurs über `place`.
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { PLAYER } from "../core/runtime/runtime.ts";
+import { bindAnimations } from "./actorAnimation.ts";
 import type { Point } from "../core/schema/index.ts";
+import { bindParts } from "./roomParts.ts";
 import type { BuiltRoom } from "./roomSvg.ts";
 
 /** Bildschirmpunkt in viewBox-Einheiten des Raums, über dieselbe Matrix wie die Darstellung. */
@@ -21,6 +23,10 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   const off = runtime.events.on("actorMoved", (e) => room.place?.(e.actor, e));
   // Stand der Laufzeit übernehmen, falls er vom Spawn abweicht (z. B. nach erneutem Einhängen).
   room.place?.(PLAYER, runtime.state.player);
+  // Nach `place`, damit jede Figur ihre Ansicht schon kennt (FA-E-12).
+  const offAnimations = bindAnimations(room.animators ?? new Map(), runtime);
+  // Raumteile nach visibleIf (FA-E-23).
+  const offParts = room.parts && bindParts(room.parts, runtime);
 
   const onClick = (event: MouseEvent) => {
     if (event.button !== 0) return;
@@ -30,6 +36,8 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   room.element.addEventListener("click", onClick);
   return () => {
     off();
+    offAnimations();
+    offParts?.();
     room.element.removeEventListener("click", onClick);
   };
 }

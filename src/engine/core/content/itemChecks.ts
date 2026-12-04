@@ -1,5 +1,6 @@
-// Prüfungen der Gegenstände (FA-G-11, Asset-Vertrag: Gegenstand): Typ und Höchstmenge, doppelte Kombinationen und
-// world.svg für platzierte Gegenstände. Verweise in `combine` prüft references.ts, Anker und icon.svg svgChecks.ts.
+// Prüfungen der Gegenstände (FA-G-11, Asset-Vertrag: Gegenstand): Typ und Höchstmenge, icon.svg vorhanden, doppelte
+// Kombinationen und world.svg für platzierte Gegenstände. Verweise in `combine` prüft references.ts, Anker und
+// viewBox der SVGs svgChecks.ts.
 import type { ContentError } from "../schema/index.ts";
 import type { ContentIndex, ItemEntry } from "./load.ts";
 
@@ -9,6 +10,11 @@ function countErrors(i: ItemEntry, add: Add) {
   const { type, maxCount } = i.def;
   if (type === "quest" && maxCount === undefined) add("item.quest-max-missing", i.file, "Questgegenstand braucht maxCount");
   if (type === "alchemie" && maxCount !== undefined) add("item.alchemie-max-forbidden", i.file, "Alchemiegegenstand darf kein maxCount haben");
+}
+
+/** Jeder Gegenstand braucht ein Inventar-Icon, auch wenn er nie im Raum liegt. */
+function iconErrors(i: ItemEntry, add: Add) {
+  if (i.iconSvg === undefined) add("item.icon-missing", i.file, "icon.svg fehlt neben item.json");
 }
 
 /** Dasselbe Paar bei beiden Gegenständen. Gemeldet einmal je Paar, beim Gegenstand mit der kleineren ID. */
@@ -32,6 +38,7 @@ export function itemErrors(content: ContentIndex): ContentError[] {
   const add: Add = (code, file, message) => errors.push({ code, file, message });
   for (const [id, i] of content.items) {
     countErrors(i, add);
+    iconErrors(i, add);
     combineErrors(id, i, content, add);
   }
   worldErrors(content, add);
