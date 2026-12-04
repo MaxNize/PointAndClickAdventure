@@ -152,6 +152,9 @@ test("FA-G-11: platzierter Gegenstand ohne world.svg meldet item.world-missing, 
   assert.deepEqual(found(noWorld), [`item.world-missing ${ROOM} items.0: Gegenstand „kugel“ hat kein world.svg`]);
   const noJson = fixture();
   delete noJson[KUGEL];
+  // Nur die Platzierung prüfen: Einsatzort und Kombination der Kugel (FA-E-14, FA-E-15) verweisen sonst auch auf sie.
+  delete noJson[ROOM].hotspots["hotspot-kiste"].useItem;
+  delete noJson["content/items/trank/item.json"].combine;
   assert.deepEqual(found(noJson), [`content.ref-missing ${ROOM} items.0: Gegenstand „kugel“ gibt es nicht`]);
 });
 

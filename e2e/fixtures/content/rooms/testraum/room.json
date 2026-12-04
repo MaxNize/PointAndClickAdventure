@@ -130,6 +130,18 @@
             "flag": "kiste-offen"
           }
         ]
+      },
+      "useItem": {
+        "kugel": [
+          {
+            "type": "setFlag",
+            "flag": "kugel-in-kiste"
+          },
+          {
+            "type": "removeItem",
+            "item": "kugel"
+          }
+        ]
       }
     }
   },
@@ -165,6 +177,19 @@
           {
             "type": "say",
             "text": "Hallo."
+          }
+        ]
+      },
+      "give": {
+        "trank": [
+          {
+            "type": "removeItem",
+            "item": "trank"
+          },
+          {
+            "type": "say",
+            "speaker": "figur-b",
+            "text": "Danke für den Trank."
           }
         ]
       }

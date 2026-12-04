@@ -1,2 +1,2 @@
 export { ContextMenu } from "./ContextMenu.tsx";
-export { useContextMenu, type ContextMenuState, type OpenMenu } from "./useContextMenu.ts";
+export { useContextMenu, withPicks, type ContextMenuState, type MenuChoice, type OpenMenu } from "./useContextMenu.ts";

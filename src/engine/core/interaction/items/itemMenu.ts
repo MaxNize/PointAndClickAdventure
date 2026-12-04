@@ -10,17 +10,18 @@ import { isHeld, itemName } from "./held.ts";
 export const INVENTORY_LABELS = { inspect: "Ansehen", combine: "Kombinieren mit …", hold: "Benutzen mit …" } as const;
 export type InventoryAction = keyof typeof INVENTORY_LABELS;
 
-export type InventoryMenuEntry = { action: InventoryAction; label: string };
+/** Eintrag im Inventar-Menü */
+export type InventoryMenuEntry = { kind: "inventory"; action: InventoryAction; label: string };
 export type InventoryMenu = { item: string; title: string; entries: InventoryMenuEntry[] };
 
 /** Ein Gegenstand zur Auswahl: Gegenstands-ID und Anzeigename (ohne item.json die ID). */
-export type ItemPick = { item: string; label: string };
+export type ItemPick = { kind: "pick"; item: string; label: string };
 
 /** Alle Gegenstände im Inventar außer `except`, in der Reihenfolge, in der sie ins Inventar kamen (FA-G-10). */
 export function itemPicks(content: ContentIndex, state: Pick<TargetState, "inventory">, except?: string): ItemPick[] {
   return [...state.inventory]
     .filter(([item, count]) => count > 0 && item !== except)
-    .map(([item]) => ({ item, label: itemName(content, item) }));
+    .map(([item]) => ({ kind: "pick", item, label: itemName(content, item) }));
 }
 
 /**
@@ -32,7 +33,7 @@ export function inventoryMenu(content: ContentIndex, state: Pick<TargetState, "i
   if (!isHeld(state, item)) return undefined;
   const others = itemPicks(content, state, item).length > 0;
   const actions: InventoryAction[] = others ? ["inspect", "combine", "hold"] : ["inspect", "hold"];
-  return { item, title: itemName(content, item), entries: actions.map((action) => ({ action, label: INVENTORY_LABELS[action] })) };
+  return { item, title: itemName(content, item), entries: actions.map((action) => ({ kind: "inventory", action, label: INVENTORY_LABELS[action] })) };
 }
 
 /**

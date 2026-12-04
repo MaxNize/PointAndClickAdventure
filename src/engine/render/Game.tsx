@@ -9,7 +9,7 @@ import { initialState } from "../core/state/conditions.ts";
 import { ContentErrors } from "./ContentErrors.tsx";
 import { EndScreen } from "./EndScreen/index.ts";
 import { ErrorRoom } from "./ErrorRoom.tsx";
-import { Inventory } from "./Inventory/index.ts";
+import { ItemActions } from "./ItemActions/index.ts";
 import { RoomView } from "./RoomView.tsx";
 import { buildRoomSvg } from "./roomSvg.ts";
 import { DevRoomOverlay } from "./DevRoomOverlay.tsx";
@@ -36,7 +36,7 @@ export function Game() {
     <main className="game" data-testid="game">
       {start && <DevRoomOverlay room={start} />}
       {entered.ok ? scene && <RoomView room={scene.room} runtime={runtime} /> : <ErrorRoom error={entered.error} />}
-      <Inventory runtime={runtime} content={content} />
+      <ItemActions runtime={runtime} content={content} />
       {entered.ok && scene && runtime && <SpeechBubble room={scene.room.element} runtime={runtime} content={content} />}
       <EndScreen runtime={runtime} content={content} />
       <ContentErrors errors={[...loadErrors, ...(scene?.errors ?? [])]} />

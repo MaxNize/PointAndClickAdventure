@@ -162,15 +162,6 @@ test("FA-E-06: während eines Sprechtexts überspringt ein Rechtsklick den Text,
   await expect(menu(page)).toHaveCount(0);
 });
 
-test("FA-E-06: Gegenstands-Eintrag schließt nur das Menü (Anwenden folgt mit FA-E-14)", async ({ page }) => {
-  await runEffects(page, [ITEM]);
-  const before = await engineState(page);
-  await openMenu(page, target("kugel"));
-  await entries(page).filter({ hasText: "Gegenstand benutzen …" }).click();
-  await expect(menu(page)).toHaveCount(0);
-  expect(await engineState(page)).toEqual(before);
-});
-
 test("FA-E-06: Menü schließt bei Klick daneben, ohne dass die Figur losläuft; Rechtsklick ins Leere zeigt kein Menü", async ({ page }) => {
   const prevented = await page.evaluate(() => {
     const seen: boolean[] = [];

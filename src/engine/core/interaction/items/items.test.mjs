@@ -213,12 +213,14 @@ test("FA-E-14: Gegenstands-Auswahl und Inventar-Menü als reine Funktionen, unab
   const c = content();
   const world = (inventory) => ({ room: "r", flags: new Set(), inventory: new Map(Object.entries(inventory)) });
   const full = world({ trank: 1, kugel: 2, stein: 0 });
-  assert.deepEqual(itemPicks(c, full), [{ item: "trank", label: "Trank" }, { item: "kugel", label: "Kugel" }], "Reihenfolge des Inventars, Anzahl 0 fehlt");
-  assert.deepEqual(itemPicks(c, full, "trank"), [{ item: "kugel", label: "Kugel" }]);
-  assert.deepEqual(itemPicks(c, world({ x: 1 })), [{ item: "x", label: "x" }], "ohne item.json: die ID");
+  const pick = (item, label) => ({ kind: "pick", item, label });
+  assert.deepEqual(itemPicks(c, full), [pick("trank", "Trank"), pick("kugel", "Kugel")], "Reihenfolge des Inventars, Anzahl 0 fehlt");
+  assert.deepEqual(itemPicks(c, full, "trank"), [pick("kugel", "Kugel")]);
+  assert.deepEqual(itemPicks(c, world({ x: 1 })), [pick("x", "x")], "ohne item.json: die ID");
   const labels = (m) => m.entries.map((e) => e.label);
   assert.deepEqual(labels(inventoryMenu(c, full, "kugel")), ["Ansehen", "Kombinieren mit …", "Benutzen mit …"]);
   assert.equal(inventoryMenu(c, full, "kugel").title, "Kugel");
+  assert.deepEqual(inventoryMenu(c, full, "kugel").entries[0], { kind: "inventory", action: "inspect", label: "Ansehen" });
   assert.deepEqual(labels(inventoryMenu(c, world({ kugel: 1 }), "kugel")), ["Ansehen", "Benutzen mit …"], "allein: nichts zum Kombinieren");
   assert.equal(inventoryMenu(c, full, "stein"), undefined, "nicht im Inventar");
   assert.deepEqual(menuFor(c, full, "figur-b").entries.at(-1), { kind: "item", action: "give", label: "Geben …" });
