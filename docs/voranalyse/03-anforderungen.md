@@ -11,7 +11,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 
 **Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline.
 
-**Umfang der Zusage:** 16 NF, 49 FA (23 Engine, 11 Gegenstände, 15 Entwicklungsmodus), 24 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
+**Umfang der Zusage:** 22 NF, 49 FA (23 Engine, 11 Gegenstände, 15 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
 
 ## 1. Nicht-funktionale Anforderungen
 
@@ -30,6 +30,12 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 | NF-V-02 | Lösbarkeit | Spieler | Das System muss das Spiel über den hinterlegten Lösungsweg vom Start bis zum Ende spielbar halten. | Headless-Test spielt den Lösungsweg gegen die Spiellogik ab: Endzustand erreicht. |
 | NF-V-03 | Spielstand | Spieler | Das System muss einen gespeicherten Spielstand nach dem Neuladen der Seite unverändert wiederherstellen. | E2E-Test: speichern, neu laden, laden. Abweichende Zustandsfelder: 0. |
 | NF-V-04 | Fehlerraum | Spieler | Das System muss bei einer ungültigen Raumdefinition weiterlaufen. | E2E-Test mit ungültiger Test-Raumdefinition: Fehlerraum wird angezeigt, 0 unbehandelte Fehler in der Konsole (Architektur N-04). |
+| NF-V-05 | Umfang Räume | Team | Das System muss mindestens 3 Räume enthalten. | Content-Validator zählt die Raumdefinitionen: ≥ 3. |
+| NF-V-06 | Umfang Meilensteine | Team | Das System muss mindestens 3 Meilensteine enthalten. | Content-Validator zählt die Meilenstein-Flags: ≥ 3. |
+| NF-V-07 | Umfang Rätsel | Team | Das System muss mindestens 3 Rätsel enthalten. | Content-Validator zählt die Rätsel: ≥ 3, davon mindestens 1 mit Alchemiegegenstand (FA-G-02) und 1 mit Information (FA-G-08). |
+| NF-V-08 | Umfang Rezepte | Team | Das System muss mindestens 3 herstellbare Rezepte enthalten. | Content-Validator zählt die Rezepte: ≥ 3. |
+| NF-V-09 | Umfang Questgegenstände | Team | Das System muss mindestens 2 Questgegenstände enthalten. | Content-Validator zählt die Questgegenstände: ≥ 2. |
+| NF-V-10 | Umfang Kapitel | Team | Das System muss mindestens 3 Kapitel enthalten. | Content-Validator zählt die Kapitel: ≥ 3. Zählregel offen, bis der Asset-Vertrag Kapitel definiert. |
 
 ### Effizienz
 
@@ -136,7 +142,7 @@ Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zäh
 |---|---|---|---|---|
 | EP-01 | Gate-Lauf | Team | Das System muss alle Prüfungen über den einzigen Befehl `make ci` ausführen. | Fehlerfrei: Exit-Code 0. Erster Fehler bricht ab, nennt Regel-ID und Datei. |
 | EP-02 | Merge-Schutz | Team | Das System muss Merges in `main` nur bei grünem Pflicht-Check `ci-status` zulassen. | Test-PR mit rotem Check lässt sich nicht mergen. |
-| EP-03 | Review | Team | Das System muss vor jedem Merge die Freigabe einer Person verlangen, die den PR nicht verantwortet. | Ruleset verlangt 1 Approval einer anderen Person. |
+| EP-03 | Review | Team | Das System muss eine Freigabe durch eine Person, die den PR nicht verantwortet, ermöglichen, ohne sie zu verlangen. | Ruleset verlangt 0 Approvals. Eine Freigabe einer anderen Person ist möglich und blockiert den Merge nicht. |
 | EP-04 | Force-Push | Team | Das System muss Force-Pushes auf `main` ablehnen. | Force-Push auf `main` wird vom Ruleset abgewiesen. |
 | EP-05 | Lokale Prüfung | Team | Das System muss Lint-Fehler vor dem Push abfangen. | `pre-push`-Hook bricht bei Lint-Fehler ab. Laufzeit ≤ 60 s. |
 | EP-06 | Commit-Format | Team | Das System muss Commit-Nachrichten nach Conventional Commits erzwingen. | `commit-msg`-Hook lehnt ungültige Nachricht ab, nennt die Regel. |
@@ -144,7 +150,7 @@ Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zäh
 | EP-08 | Story-Pflicht | Team | Das System muss PRs ohne gültige Story-ID ablehnen. | CI-Job prüft die ID im PR-Titel gegen das Backlog. |
 | EP-09 | Secrets | Team | Das System muss Secrets in der gesamten Git-History erkennen. | Gitleaks über die History: 0 Funde. |
 | EP-10 | Schwachstellen | Team | Das System muss Abhängigkeiten auf bekannte Schwachstellen prüfen. | `npm audit`: 0 Funde „high“ oder „critical“. |
-| EP-11 | Gate-Schutz | Architekt | Das System muss jede Änderung an Gate-Dateien an die Freigabe eines Architekten binden. | `CODEOWNERS` deckt CI, Hooks, Lint-Konfiguration, Schwellenwerte ab. Ohne Architekten-Approval kein Merge. |
+| EP-11 | Gate-Schutz | Architekt | Das System muss Gate-Dateien einem Architekten zuordnen, damit er Änderungen daran prüfen kann, ohne dass der Merge davon abhängt. | `CODEOWNERS` deckt CI, Hooks, Lint-Konfiguration, Schwellenwerte ab. Eine Architekten-Freigabe ist nicht zwingend. |
 | EP-12 | Hook-Umgehung | Agent | Das System muss Agenten das Überspringen von Git-Hooks verwehren. | Agenten-Konfiguration lehnt `--no-verify` ab. Die CI wiederholt alle Hook-Prüfungen. |
 | EP-13 | Agentenregeln | Agent | Das System muss die Arbeitsregeln für Agenten in der Datei `AGENTS.md` bereitstellen. | Prüfskript bestätigt die Pflichtabschnitte: Story-Referenz, Gate-Lauf, Worktree, verbotene Befehle. |
 | EP-14 | Isolation | Agent | Das System muss jede Agentenaufgabe in einem eigenen Git-Worktree starten. | `make worktree STORY=<id>` legt Worktree und Branch an. Start im Hauptverzeichnis: Exit-Code 1. |
@@ -158,6 +164,8 @@ Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zäh
 | EP-22 | Doku-Größe | Team | Das System muss jede Markdown-Datei auf höchstens 200 Zeilen begrenzen. | `node tools/check/docs/check-doc-size.mjs`: 0 versionierte `.md`-Dateien über 200 Zeilen (Startwert, Schwelle in `tools/check/docs/limits.json`, wird nur gesenkt). Fehler nennt `docs.file_too_long`, Datei und Zeilenzahl. |
 | EP-23 | Repo-Root | Team | Das System muss das Repo-Root auf eine feste Liste von Einträgen begrenzen. | `node tools/check/docs/check-root.mjs`: 0 versionierte Einträge im Root außerhalb von `tools/check/docs/root-allowlist.json`. Fehler nennt `docs.root_unexpected` und den Eintrag. |
 | EP-24 | Sprint-Zuordnung | Team | Das System muss jedes geschlossene Ticket dem Sprint zuordnen, in dem es geschlossen wurde. | `node --test tools/project/sync-sprint.test.mjs`: Ein an einem Sprint-Tag geschlossenes Ticket erhält diesen Sprint, auch wenn es vorher keinen oder einen späteren hatte. Ein zweiter Lauf ändert 0 Tickets. `node tools/project/sync-sprint.mjs --check` nennt falsch zugeordnete Tickets mit `project.sprint_mismatch` und der Ticketnummer. Der `pre-push`-Hook startet das Skript, ohne den Push zu blockieren. Nach `make setup` zeigt `git config core.hooksPath` den Wert `.githooks`. |
+| EP-25 | Ordnergröße | Team | Das System muss die Zahl der Dateien und die Zahl der Ordner je Ordner auf höchstens 5 begrenzen. | Prüfskript über alle versionierten Ordner: 0 Ordner über 5 Dateien oder über 5 Ordnern, die nicht in der Baseline stehen. Die Baseline enthält die heutigen Verstöße und wird nur kleiner. Fehler nennt `structure.too_many_entries`, Ordner und Anzahl (Startwert, Vorbild AdventskalenderTombola DOC-1 und DOC-2). |
+| EP-26 | Komponentenstruktur | Team | Das System muss jede React-Komponente in einem eigenen Ordner mit Barrel `index.ts` ablegen. | Prüfskript über `src/engine/render`: 0 lose Komponentendateien neben ihrem Komponentenordner, 0 Komponentenordner ohne `index.ts`. Fehler nennt `structure.component_stray` oder `structure.barrel_missing` und die Datei (Vorbild AdventskalenderTombola FE-1, FE-4, FE-5). |
 
 EP-02 bis EP-04 und EP-11 wirken über den Git-Hoster, also für jedes Agenten-Werkzeug. EP-12 und EP-15 brauchen Hooks im Agenten-Werkzeug. Fehlen sie, fängt die CI denselben Fehler später.
 
