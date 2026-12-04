@@ -41,10 +41,11 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string): Bloc
   const sub = createEffectRunner(ctx);
   const view: OpenDialog = { dialog: def.id, node: start, options: NONE };
   let phase: Phase;
-  let left = false;
   let closed = false;
-  // Ein Raumwechsel (z. B. `changeRoom` an einer Option, FA-E-16) beendet den Dialog, sobald die laufenden Effekte fertig sind.
-  const offRoom = events.on("roomEntered", () => void (left = true));
+  // Ein Raumwechsel (`changeRoom` an einer Option oder im Knoten, FA-E-16) schließt den Dialog sofort. Die übrigen
+  // Effekte, auch `onEnter` des Zielraums, laufen danach im inneren Läufer zu Ende, ohne `next` und ohne Angebot.
+  // So darf `onEnter` selbst einen Dialog starten.
+  const offRoom = events.on("roomEntered", () => close());
 
   const showOptions = (options: readonly DialogChoice[]) => {
     view.options = options;
@@ -52,9 +53,10 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string): Bloc
   };
 
   function close(): void {
+    if (closed) return;
     closed = true;
     offRoom();
-    choosers.delete(state);
+    if (choosers.get(state) === choose) choosers.delete(state);
     if (state.dialog === view) state.dialog = undefined;
     events.emit("dialogClosed", { dialog: def.id });
   }
@@ -81,23 +83,25 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string): Bloc
 
   /** Ein Schritt der Zustandsmaschine, sobald nichts mehr läuft. */
   function step(): void {
-    if (left) return close();
     if (phase.kind === "node") return offer(phase.node);
     if (phase.kind === "chosen" && phase.option.next !== undefined) return enter(phase.option.next);
     close();
   }
 
-  /** Schaltet weiter, bis der Dialog wartet (Sprechtext, Effekt, Auswahl) oder endet. true: Dialog ist zu. */
+  /**
+   * Schaltet weiter, bis der Dialog wartet (Sprechtext, Effekt, Auswahl) oder endet. true: Dialog ist zu und im inneren
+   * Läufer läuft nichts mehr, der Blocker ist fertig.
+   */
   function settle(): boolean {
     while (!closed) {
       if (state.ended) close(); // `endGame` verwirft alles, auch die eigenen Effekte (FA-E-22)
       else if (sub.busy || phase.kind === "choosing") return false;
       else step();
     }
-    return true;
+    return !sub.busy;
   }
 
-  choosers.set(state, (option) => {
+  function choose(option: string): CommandResult {
     const chosen = phase.kind === "choosing" ? phase.offered.find((o) => o.id === option) : undefined;
     if (!chosen) return fail("command.option-unknown", `Option „${option}“ wird im Dialog „${def.id}“ gerade nicht angeboten`);
     phase = { kind: "chosen", option: chosen };
@@ -105,14 +109,17 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string): Bloc
     sub.run(chosen.effects ?? []);
     settle();
     return { ok: true };
-  });
+  }
+  choosers.set(state, choose);
   state.dialog = view;
   events.emit("dialogOpened", { dialog: def.id, node: start });
   enter(start);
 
   return {
     advance(dtMs) {
-      sub.tick(dtMs);
+      // Mit 0 (z. B. nach `choose` eines Dialogs aus `onEnter` im inneren Läufer) trotzdem weiterschalten, `tick(0)` täte nichts.
+      if (dtMs > 0) sub.tick(dtMs);
+      else sub.run([]);
       return settle() ? 0 : undefined;
     },
     // `skip` überspringt nur die laufende Zeile (FA-E-18), nicht den Dialog.

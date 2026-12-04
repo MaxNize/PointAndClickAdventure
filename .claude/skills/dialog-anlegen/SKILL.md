@@ -52,6 +52,7 @@ Creative skizziert ein Gespräch: wer spricht, welche Optionen der Spieler hat, 
 - Den Text der gewählten Option spricht niemand aus. Soll die Spielfigur etwas sagen, schreib es als `player`-Zeile in den nächsten Knoten, ohne den Optionstext zu wiederholen.
 - Wird in einem Knoten keine Option angeboten, endet der Dialog. Die Option zum Gehen bleibt trotzdem ohne `if`.
 - `startDialog` an einer Option startet keinen zweiten Dialog (`effect.dialog-open`). Zum Verzweigen `next` nutzen.
+- `changeRoom` an einer Option oder im Knoten beendet den Dialog. Gib so einer Option `end: true`, `next` würde nicht mehr betreten.
 
 ## Ablauf
 

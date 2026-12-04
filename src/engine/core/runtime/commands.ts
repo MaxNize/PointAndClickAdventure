@@ -4,6 +4,7 @@
 import { z } from "zod";
 import type { ContentIndex } from "../content/load.ts";
 import { chooseOption } from "../dialog/session.ts";
+import { exit } from "../effects/room/exit.ts";
 import type { EffectRunner } from "../effects/runner.ts";
 import type { Approach } from "../interaction/approach.ts";
 import { interact } from "../interaction/interact.ts";
@@ -23,6 +24,8 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("interact"), target: z.string().min(1), verb: z.enum(VERBS) }),
   /** Wählt eine angebotene Option des offenen Dialogs (FA-E-19). */
   z.strictObject({ type: z.literal("choose"), option: z.string().min(1) }),
+  /** Ausgang benutzen: hinlaufen zum `walkTo`-Punkt des Ausgang-Hotspots, dann Raumwechsel (FA-E-16). */
+  z.strictObject({ type: z.literal("exit"), target: z.string().min(1) }),
 ]);
 
 export type Command = z.infer<typeof command>;
@@ -62,6 +65,7 @@ const HANDLERS: Handlers = {
   },
   interact,
   choose: chooseOption,
+  exit, // FA-E-16, effects/room/exit.ts
 };
 
 /**

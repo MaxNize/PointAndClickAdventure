@@ -1,7 +1,7 @@
 // Tests des Dialog-Ablaufs (FA-E-19). Akzeptanzkriterium: „Unit-Test mit Testdialog: angebotene Optionen = Optionen mit
 // erfüllter Bedingung. Die Auswahl folgt `next`, `end` beendet den Dialog.“ Dazu: Zeilen als Sprechtext mit `skip`,
 // Effekte an Knoten und Optionen, Befehl `choose` mit Fehlercodes, `command.busy` während des Dialogs, Spielende und
-// Raumwechsel aus einer Option. Ohne Browser, deterministisch mit `tick`.
+// Raumwechsel aus einer Option (dialogRoom.test.mjs). Ohne Browser, deterministisch mit `tick`.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRuntime } from "../runtime/runtime.ts";
@@ -43,14 +43,13 @@ const DIALOG = {
 /** Dialog, in dem keine Option angeboten wird, solange `nie` nicht gesetzt ist. */
 const EMPTY = { schemaVersion: 1, id: "leer", start: "a", nodes: { a: { lines: [line("figur-b", "…")], options: [{ id: "x", text: "X", if: { flag: "nie" }, end: true }] } } };
 
-/** Weitere Testdialoge: Option mit `wait`, mit `endGame`, mit `startDialog`, mit Raumwechsel. */
+/** Weitere Testdialoge: Option mit `wait`, mit `endGame`, mit `startDialog`. */
 const one = (id, option, nodes = {}) => [id, { schemaVersion: 1, id, start: "a", nodes: { a: { lines: [line("figur-b", id)], options: [option] }, ...nodes } }];
 const B = { b: { lines: [line("player", "B.")] } };
 const EXTRA = [
   one("warte", { id: "w", text: "W", effects: [{ type: "wait", ms: 500 }], next: "b" }, B),
   one("ende", { id: "aus", text: "Aus", effects: [{ type: "endGame" }, set("nie")], next: "a" }),
   one("verschachtelt", { id: "noch-einer", text: "?", effects: [start("ende")], end: true }),
-  one("raum", { id: "gehen", text: "Gehen", effects: [set("gegangen"), set("danach-im-dialog")], next: "b" }, B),
 ];
 
 function content() {
@@ -228,17 +227,6 @@ test("FA-E-19: endGame an einer Option schließt den Dialog, danach keine Auswah
   assert.equal(rt.state.dialog, undefined);
   assert.equal(rt.busy, false);
   assert.equal(choose(rt, "aus").error.code, "game.ended");
-});
-
-test("FA-E-19: ein Raumwechsel während der Effekte einer Option schließt den Dialog statt next zu folgen", () => {
-  const { rt, log } = opened(() => {}, [start("raum"), set("danach")]);
-  // `changeRoom` hat noch keinen Handler (FA-E-16). Den Raumwechsel meldet hier ein Zuhörer, wie es changeRoom tun wird.
-  rt.events.on("flagChanged", (e) => e.flag === "gegangen" && rt.events.emit("roomEntered", { room: "r" }));
-  log.length = 0;
-  assert.deepEqual(choose(rt, "gehen"), { ok: true });
-  assert.deepEqual(log, ["options a []", "+gegangen", "+danach-im-dialog", "close raum", "+danach"], "alle Effekte der Option, kein next");
-  assert.equal(rt.state.dialog, undefined);
-  assert.equal(rt.busy, false);
 });
 
 test("FA-E-19: startDialog meldet fehlende Dialoge und Knoten, ein zweiter Dialog startet nicht, Start an einem Knoten", () => {

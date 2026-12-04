@@ -84,3 +84,16 @@ test("FA-E-19: eine Option mit erfüllter Bedingung erscheint in der Auswahl", a
   expect(await runEffects(page, START)).toEqual({ ok: true });
   await expect(choices(page).getByRole("button")).toHaveText(hallo.options!.map((o) => o.text), { timeout: 15_000 });
 });
+
+test("FA-E-19: eine Option mit changeRoom führt in den Nebenraum, der Dialog schließt, onEnter läuft, Befehle gehen wieder", async ({ page }) => {
+  expect(await runEffects(page, START)).toEqual({ ok: true });
+  await choices(page).locator('[data-option="nebenan"]').click({ timeout: 15_000 });
+  await expect(page.locator('svg[data-room="nebenraum"]')).toBeAttached();
+  await expect(choices(page), "keine hängende Auswahl").toHaveCount(0);
+  const state = await engineState(page);
+  expect(state.room).toBe("nebenraum");
+  expect(state.flags, "onEnter des Nebenraums").toContain("nebenraum-betreten");
+  expect(await dispatch(page, { type: "choose", option: "danke" }), "Dialog ist zu").toEqual({ ok: false, error: expect.objectContaining({ code: "command.no-dialog" }) });
+  await expect(bubble(page), "next wird nicht betreten").toBeHidden();
+  expect(await dispatch(page, { type: "walkTo", point: [900, 900] })).toEqual({ ok: true });
+});

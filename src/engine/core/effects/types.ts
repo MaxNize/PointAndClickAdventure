@@ -3,7 +3,7 @@
 import type { ContentIndex } from "../content/load.ts";
 import type { EngineEvents, EventBus, RuntimeError } from "../runtime/events.ts";
 import type { GameState } from "../runtime/state.ts";
-import type { Effect } from "../schema/index.ts";
+import type { ContentError, Effect } from "../schema/index.ts";
 import type { World } from "../state/world.ts";
 
 /** Alles, was ein Handler lesen und ändern darf. Folge-Stories ergänzen hier, was ihre Handler brauchen. */
@@ -14,6 +14,8 @@ export type EffectContext = {
   readonly state: GameState;
   readonly world: World;
   readonly events: EventBus<EngineEvents>;
+  /** Ladefehler zum aktuellen Inhalt, z. B. für ungültige Räume beim Raumwechsel (FA-E-16). Ohne Angabe keine. */
+  readonly loadErrors?: readonly ContentError[];
 };
 
 /**
@@ -26,8 +28,9 @@ export type EffectContext = {
 export type Blocker = {
   advance(dtMs: number): number | undefined;
   /**
-   * Beendet den Effekt sofort (Befehl `skip`, z. B. `say`, FA-E-18). Danach liefert `advance` die ganze Zeit als übrig.
-   * Ohne `skip` lässt sich der Effekt nicht überspringen. Hier docken später Zwischensequenzen an (FA-E-20).
+   * Befehl `skip`: beendet oder überspringt, was der Effekt als überspringbar anbietet. `say` endet sofort, danach
+   * liefert `advance` die ganze Zeit als übrig (FA-E-18). Ein Dialog überspringt nur die laufende Zeile und wartet weiter
+   * (FA-E-19). Ohne `skip` lässt sich der Effekt nicht überspringen. Hier docken später Zwischensequenzen an (FA-E-20).
    */
   skip?(): void;
 };
