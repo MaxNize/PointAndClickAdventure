@@ -1,6 +1,6 @@
 # Klassendiagramm: Inhaltsmodell
 
-Stand: `main` am 03.12.2026. Gegenstück: [Klassendiagramm: Laufzeit und Schichten](klassendiagramm-laufzeit.md). Als Datenmodell mit Zielstand: [ER-Diagramm](er-diagramm-welt.md).
+Stand: `main` am 03.12.2026. Gegenstück: [Klassendiagramm: Laufzeit](klassendiagramm-laufzeit.md), [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Als Datenmodell mit Zielstand: [ER-Diagramm](er-diagramm-welt.md).
 
 Der Code ist funktionales TypeScript. Bis auf die Error-Boundary `RoomBoundary` gibt es keine Klassen, nur Typen und Funktionen. Die Diagramme zeigen deshalb ein Typmodell in Klassendiagramm-Notation:
 
