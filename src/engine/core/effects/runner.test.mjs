@@ -109,7 +109,7 @@ test("FA-E-17: Effekt ohne Handler meldet effect.unsupported und der Läufer lä
   rt.runEffects([
     set("a"),
     { type: "say", text: "Hallo." },
-    { type: "changeRoom", room: "r", spawn: "start" },
+    { type: "startCutscene", cutscene: "c" },
     set("b"),
     { type: "endGame" },
   ]);

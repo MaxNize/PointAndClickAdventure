@@ -22,5 +22,6 @@
   </g>
   <g id="hotspots">
     <rect id="hotspot-kiste" x="550" y="600" width="120" height="100" fill="transparent"/>
+    <rect id="hotspot-ausgang" x="1700" y="450" width="100" height="250" fill="transparent"/>
   </g>
 </svg>

@@ -8,7 +8,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.schema` | Datei verletzt das Zod-Schema (Detail nennt Feld und Erwartung) |
 | `content.id-mismatch` | `id` weicht vom Ordner- oder Dateinamen ab |
 | `content.unknown-file` | Datei passt nicht ins Verzeichnisschema |
-| `content.ref-missing` | Verweis auf eine nicht vorhandene ID |
+| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum oder Spawn, der fehlt oder ungültig ist (FA-E-16) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |

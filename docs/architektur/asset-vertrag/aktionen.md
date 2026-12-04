@@ -46,7 +46,7 @@ Ein Effekt ist ein Objekt mit `type`. Effektlisten laufen der Reihe nach. Warten
 | `walkTo` | `x`, `y` oder `hotspot`, `character?` | Figur läuft hin | ja |
 | `face` | `facing`, `character?` | Blickrichtung setzen | nein |
 | `playAnimation` | `animation`, `character?` | Animation einmal abspielen | ja, eine `duration` |
-| `changeRoom` | `room`, `spawn` | Raumwechsel | ja |
+| `changeRoom` | `room`, `spawn` | Raumwechsel, Spielfigur steht am Spawn | nein, ohne Übergangsanimation sofort fertig |
 | `startDialog` | `dialog` | Dialog starten | ja, bis Dialogende |
 | `startCutscene` | `cutscene` | Zwischensequenz starten | ja, bis Sequenzende |
 | `if` | `cond`, `then`, `else?` | Verzweigung | wie der gewählte Zweig |
@@ -68,8 +68,9 @@ Der Effekt-Läufer in `src/engine/core/effects/` führt Effektlisten aus (FA-E-1
 - Ein wartender Effekt hält die Schlange an. `tick(dtMs)` gibt ihm Spielzeit. Ist er fertig, bekommt der nächste Effekt die übrige Zeit im selben Tick.
 - `if` prüft seine Bedingung erst, wenn es an der Reihe ist, und setzt den gewählten Zweig an seine Stelle. Fehlt `else` und ist die Bedingung nicht erfüllt, läuft die Liste weiter.
 - Flags und Inventar ändern sich nur über `core/state/world.ts`, auch `runtime.setFlag` und der DEV-Testzugang. Bei echtem Wechsel meldet der Kern `flagChanged { flag, on }` oder `inventoryChanged { item, count }` und danach `partVisibilityChanged` für jedes Raumteil, dessen `visibleIf` umschlägt (FA-E-23).
-- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem` und `wait`. Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
+- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem`, `wait` und `changeRoom`. Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
 - Die Warteschlange ist flüchtig und steht nicht im Spielstand.
+- `changeRoom` (FA-E-16, `core/effects/room/changeRoom.ts`) setzt den Raum, stellt die Spielfigur an den Spawn und meldet `roomEntered { room }`. Der vorgemerkte Weg endet, niemand spricht mehr. Raumteile und Bewegung meldet er nicht: Die Darstellung baut bei jedem `roomEntered` den Raum nach dem aktuellen Zustand neu auf, auch im selben Raum. Fehlen Raum oder Spawn, z. B. weil der Raum ungültig ist, meldet er `content.ref-missing` und ändert nichts. Die übrigen Effekte der Liste laufen im Zielraum weiter.
 
 ## Dialog
 

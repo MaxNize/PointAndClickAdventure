@@ -54,7 +54,7 @@ Hotspots dürfen unsichtbar sein (`fill="transparent"` oder `opacity="0"`). Die 
 | `walkable.holes` | Liste von Polygonen | nein | Hindernisse innerhalb der Fläche |
 | `depth.far` | `{ y, scale }` | ja | Skalierung am hinteren Rand |
 | `depth.near` | `{ y, scale }` | ja | Skalierung am vorderen Rand, `near.y > far.y` |
-| `spawns` | Objekt `name → { x, y, facing }` | ja | mind. ein Spawn, jeder innerhalb der begehbaren Fläche |
+| `spawns` | Objekt `name → { x, y, facing }` | ja | mind. ein Spawn, jeder innerhalb der begehbaren Fläche. Spawns sind die Eintrittspunkte: Startspawn aus `game.json`, `spawn` von `changeRoom` und `exit` (FA-E-16). |
 | `layers` | Objekt `layer-mid-<name> → { baseline }` | wenn Mittelebenen existieren | Basislinie je Mittelebene |
 | `hotspots` | Objekt `hotspot-<name> → Hotspot` | wenn Hotspots existieren | siehe unten |
 | `parts` | Objekt `Teilname → { visibleIf }` | nein | Teil nur sichtbar, solange die Bedingung erfüllt ist. Teile ohne Eintrag sind immer sichtbar. |
@@ -71,7 +71,7 @@ Hotspots dürfen unsichtbar sein (`fill="transparent"` oder `opacity="0"`). Die 
 | `visibleIf` | Bedingung | nein | Hotspot nur klickbar, solange die Bedingung erfüllt ist |
 | `walkTo` | `{ x, y }` | ja | Hier steht die Spielfigur bei jeder Aktion. Innerhalb der begehbaren Fläche. |
 | `facing` | Blickrichtung | nein | Blickrichtung bei der Aktion |
-| `exit` | `{ room, spawn, if?, else? }` | nein | Macht den Hotspot zum Ausgang. `if` ist eine Bedingung, `else` eine Effektliste, wenn sie nicht erfüllt ist. |
+| `exit` | `{ room, spawn, if?, else? }` | nein | Macht den Hotspot zum Ausgang: hinlaufen zu `walkTo`, dann `changeRoom` nach `room` an `spawn`. `if` ist eine Bedingung, `else` eine Effektliste, wenn sie nicht erfüllt ist. |
 | `verbs.look` | Effektliste | ja | Ansehen |
 | `verbs.take`, `verbs.use`, `verbs.open`, `verbs.talk` | Effektliste | nein | Weitere Verben im Kontextmenü |
 | `useItem` | Objekt `Gegenstand-ID → Effektliste` | nein | Gegenstand auf diesen Hotspot anwenden |
