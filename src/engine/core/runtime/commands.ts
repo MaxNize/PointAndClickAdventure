@@ -6,6 +6,8 @@ import type { ContentIndex } from "../content/load.ts";
 import type { EffectRunner } from "../effects/runner.ts";
 import type { Approach } from "../interaction/approach.ts";
 import { interact } from "../interaction/interact.ts";
+import { combine, inspect } from "../interaction/items/combine.ts";
+import { applyItem } from "../interaction/items/useItem.ts";
 import { VERBS } from "../interaction/targets.ts";
 import { point } from "../schema/common.ts";
 import type { Effect } from "../schema/index.ts";
@@ -20,6 +22,13 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("skip") }),
   /** Verb auf ein Interaktionsziel anwenden: hinlaufen, dann die Effekte des Verbs (FA-E-06). */
   z.strictObject({ type: z.literal("interact"), target: z.string().min(1), verb: z.enum(VERBS) }),
+  /** Inventar-Gegenstand auf ein Interaktionsziel anwenden, bei Figuren geben: hinlaufen, dann Effekte (FA-E-14). */
+  z.strictObject({ type: z.literal("useItem"), item: z.string().min(1), target: z.string().min(1) }),
+  /** Zwei verschiedene Inventar-Gegenstände kombinieren, ohne Anlaufweg (FA-E-15). */
+  z.strictObject({ type: z.literal("combine"), a: z.string().min(1), b: z.string().min(1) })
+    .refine((c) => c.a !== c.b, "combine braucht zwei verschiedene Gegenstände"),
+  /** Inventar-Gegenstand ansehen: Die Spielfigur sagt dessen Beschreibung (FA-E-14, Inventar-Menü). */
+  z.strictObject({ type: z.literal("inspect"), item: z.string().min(1) }),
 ]);
 
 export type Command = z.infer<typeof command>;
@@ -58,6 +67,9 @@ const HANDLERS: Handlers = {
     return { ok: true };
   },
   interact,
+  useItem: applyItem,
+  combine,
+  inspect,
 };
 
 /**
