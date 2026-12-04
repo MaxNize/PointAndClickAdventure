@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase) und FA-G-10 (Inventar). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar) und FA-E-22 (Endbildschirm). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -81,6 +81,9 @@ classDiagram
         runtime: Runtime
         content: ContentIndex
     }
+    class EndScreen {
+        <<React-Komponente>>
+    }
 
     rafClock ..|> Clock
     Clock ..> Runtime : runLoop ruft tick
@@ -102,6 +105,8 @@ classDiagram
     Game --> SpeechBubble
     SpeechBubble ..> Runtime : say, sayEnded, actorMoved
     SpeechBubble ..> ContentIndex : speechPoint
+    Game --> EndScreen
+    EndScreen ..> Runtime : state.ended, gameEnded
     RoomView ..> BuiltRoom
     Component <|-- RoomBoundary
     RoomBoundary --> ErrorRoom : bei Ausnahme

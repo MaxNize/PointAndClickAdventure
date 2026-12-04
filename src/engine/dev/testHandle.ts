@@ -3,6 +3,7 @@
 // Neue Funktionen (z. B. `setFlag`, FA-E-23) kommen in `EngineTestHandle` und `installTestHandle` dazu.
 import { parseEffects } from "../core/effects/runner.ts";
 import type { CommandResult } from "../core/runtime/commands.ts";
+import type { RuntimeError } from "../core/runtime/events.ts";
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { snapshotState, type StateSnapshot } from "../core/runtime/state.ts";
 
@@ -21,6 +22,10 @@ export type EngineTestHandle = {
   speak(actor: string, durationMs: number): void;
   /** Setzt (`on`, Vorgabe) oder löscht ein Flag, z. B. `setFlag("kiste-offen")` (FA-E-23). */
   setFlag(flag: string, on?: boolean): void;
+  /** true nach dem Effekt `endGame` (FA-E-22). Steht bewusst nicht in `getState()`, wie im Spielstand. */
+  ended(): boolean;
+  /** Alle Ereignisse `error` seit dem Anhängen des Testzugangs, als Kopie, z. B. um `game.ended` zu zählen (FA-E-22). */
+  errors(): RuntimeError[];
 };
 
 declare global {
@@ -31,6 +36,8 @@ declare global {
 
 /** Setzt `window.__engine`. Die Rückgabe entfernt ihn wieder, falls er noch zu dieser Laufzeit gehört. */
 export function installTestHandle(runtime: Runtime): () => void {
+  const errors: RuntimeError[] = [];
+  const offErrors = runtime.events.on("error", (e) => errors.push(e));
   const handle: EngineTestHandle = {
     runEffects: (effects) => {
       const parsed = parseEffects(effects);
@@ -45,9 +52,12 @@ export function installTestHandle(runtime: Runtime): () => void {
     dispatch: (command) => runtime.dispatch(command),
     speak: (actor, durationMs) => runtime.speak(actor, durationMs),
     setFlag: (flag, on) => runtime.setFlag(flag, on),
+    ended: () => runtime.state.ended,
+    errors: () => errors.map((e) => ({ ...e })),
   };
   window.__engine = handle;
   return () => {
+    offErrors();
     if (window.__engine === handle) delete window.__engine;
   };
 }

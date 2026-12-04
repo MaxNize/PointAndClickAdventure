@@ -34,7 +34,7 @@ classDiagram
         flags: Set~string~
         inventory: Map
         speaking: Map
-        speech?: SpeechLine
+        speech?: SpeechLine, ended: boolean
     }
     class SpeechLine {
         <<type>>
@@ -77,7 +77,7 @@ classDiagram
         inventoryChanged
         partVisibilityChanged
         say: SpeechLine
-        sayEnded
+        sayEnded, gameEnded
         error: RuntimeError
     }
     class World {
@@ -104,7 +104,7 @@ classDiagram
     }
     class EffectHandlers {
         <<Registry>>
-        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say
+        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, endGame
     }
     class pickUp {
         <<Handler>>
@@ -135,6 +135,7 @@ classDiagram
         runEffects(effects) CommandResult
         setFlag(flag, on?)
         speak(actor, durationMs)
+        ended() boolean, errors() RuntimeError[]
     }
 
     Runtime *-- GameState

@@ -37,6 +37,7 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
 
   const onClick = (event: MouseEvent) => {
     if (event.button !== 0) return;
+    if (runtime.state.ended) return; // Nach dem Spielende schickt die Darstellung keine Befehle mehr (FA-E-22).
     const point = toRoomPoint(room.element, event.clientX, event.clientY);
     if (runtime.state.speech) runtime.dispatch({ type: "skip" });
     else if (point) runtime.dispatch({ type: "walkTo", point });
