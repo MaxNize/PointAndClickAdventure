@@ -82,6 +82,14 @@ Aktionen an Interaktionszielen startet der Befehl `interact(target, verb)` (FA-E
 - Der Anlaufweg zählt nicht zu `runtime.busy`. Jeder angenommene Befehl außer `skip` und `choose`, auch ein neues `walkTo`, jeder Raumwechsel (`roomEntered`) und das Spielende (`gameEnded`) verwerfen die vorgemerkte Aktion. Den Mechanismus „hinlaufen, dann handeln“ (`core/interaction/approach.ts`) nutzt mit FA-E-16 auch `exit`.
 - Solange `runtime.busy` gilt, lehnt der Kern jeden Befehl mit `command.busy` ab. Ausnahmen stehen in `ALLOWED_WHILE_BUSY` (`core/runtime/commands.ts`): `skip` (FA-E-18), mit FA-E-19 `choose`. Während eines Sprechtexts schicken Links- und Rechtsklick `skip`. Die Darstellung zeigt `command.busy` nicht als Fehler an.
 
+Gegenstände aus dem Inventar wenden die Befehle `useItem(item, target)` (FA-E-14) und `combine(a, b)` (FA-E-15) an, `inspect(item)` sieht einen an. Busy, Spielende und Abbruch des Anlaufwegs gelten wie bei `interact`.
+
+- `useItem` läuft wie `interact` zum Ziel. Danach startet der Eintrag für `item` am Einsatzort: `useItem` am Hotspot, `give` an der Figur. Ohne Eintrag sagt die Spielfigur `defaults.useItem`, an einer Figur sagt die Figur selbst `defaults.give`. Platzierte Gegenstände haben keine Einsatzorte und bekommen immer `defaults.useItem`.
+- `combine` braucht keinen Anlaufweg. Die Effekte der Kombination starten sofort, in beiden Reihenfolgen dieselben. Ohne Eintrag sagt die Spielfigur `defaults.combine`, das Inventar bleibt unverändert. `a` und `b` müssen verschieden sein, sonst `command.invalid`.
+- `inspect` sagt `description` aus `item.json`, ohne `item.json` `defaults.look`.
+- Liegt ein Gegenstand nicht im Inventar, ändert sich nichts: `item.not-in-inventory`, gibt es ihn gar nicht, `item.unknown`. Ein unbekanntes Ziel meldet `command.target-unknown`. Ein Gegenstand ohne `item.json`, der trotzdem im Inventar liegt, bekommt die Standardtexte.
+- Ob ein Gegenstand verbraucht wird, legt allein die Effektliste fest (`removeItem`).
+
 ## Dialog
 
 `content/dialogs/<id>.json`

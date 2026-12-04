@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm) und FA-E-06 (Kontextmenü). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü), FA-E-14 (Gegenstand anwenden) und FA-E-15 (Kombinieren). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -69,6 +69,21 @@ classDiagram
     class Inventory {
         <<React-Komponente>>
         onItemContextMenu(item, event)
+        held: string
+    }
+    class ItemActions {
+        <<React-Komponente>>
+    }
+    class HeldItem {
+        <<type>>
+        held: string
+        hold(item)
+        cancel()
+    }
+    class ItemIcon {
+        <<React-Komponente>>
+        item: string
+        svg: string
     }
     class InventorySource {
         <<type>>
@@ -108,7 +123,13 @@ classDiagram
     Game ..> BuiltRoom : baut
     Game --> RoomView
     Game --> ErrorRoom
-    Game --> Inventory
+    Game --> ItemActions
+    ItemActions --> Inventory : onItemContextMenu, held
+    ItemActions --> ContextMenu : Inventar-Menü, inventoryMenu und itemPicks
+    ItemActions ..> HeldItem : useHeldItem
+    HeldItem ..> Runtime : Klick wird useItem (heldClickCommand), im Sprechtext skip
+    HeldItem ..> targetAt : Hit-Test im DOM
+    ContextMenu --> ItemIcon : Gegenstands-Auswahl
     Inventory ..> InventorySource : useSyncExternalStore
     InventorySource ..> Runtime : state.inventory, inventoryChanged
     Inventory ..> ContentIndex : Name und icon.svg
@@ -121,7 +142,7 @@ classDiagram
     RoomView ..> BuiltRoom
     RoomView --> ContextMenu : useContextMenu, Rechtsklick
     RoomView ..> targetAt : Hit-Test im DOM
-    ContextMenu ..> Runtime : menuFor, Auswahl wird interact, im Sprechtext skip, nach dem Ende nichts
+    ContextMenu ..> Runtime : menuFor, Auswahl wird interact, useItem, combine oder inspect, im Sprechtext skip, nach dem Ende nichts
     Component <|-- RoomBoundary
     RoomBoundary --> ErrorRoom : bei Ausnahme
 ```

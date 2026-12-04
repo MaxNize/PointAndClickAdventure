@@ -18,7 +18,7 @@ export const ITEM_LABELS = { useItem: "Gegenstand benutzen â€¦", give: "Geben â€
 export type MenuEntry =
   /** Verb des Ziels, Auswahl schickt `interact` */
   | { kind: "verb"; verb: Verb; label: string }
-  /** Gegenstand anwenden, bei Figuren geben. Die Auswahl des Gegenstands kommt mit FA-E-14. */
+  /** Gegenstand anwenden, bei Figuren geben. Danach folgt die Auswahl (`itemPicks`), dann `useItem` (FA-E-14). */
   | { kind: "item"; action: keyof typeof ITEM_LABELS; label: string };
 
 export type Menu = { target: string; title: string; entries: MenuEntry[] };
