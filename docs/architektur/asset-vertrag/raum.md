@@ -80,7 +80,7 @@ Hotspots dürfen unsichtbar sein (`fill="transparent"` oder `opacity="0"`). Die 
 
 **Platzierung Figur:** `{ character, x, y, facing, walkTo, visibleIf?, verbs, give? }`. Wie bei Gegenständen muss nur `walkTo` in der begehbaren Fläche liegen. `verbs.look` ist Pflicht, `verbs.talk` meist ein `startDialog`. `give` ist ein Objekt `Gegenstand-ID → Effektliste`. Die Spielfigur wird nicht platziert, sie kommt über Spawns.
 
-**Raumanimation:** `{ part, duration, delay?, origin?, keyframes }`. Läuft in Schleife, solange das Teil sichtbar ist. `keyframes` wie in [`animations.json`](figur.md#animationsjson), Koordinaten in Raumeinheiten. `delay` verschiebt den Start in Sekunden (z. B. versetzte Blasen). `origin` ist der Drehpunkt `[x, y]` für `rotate`, `scale`, `scaleX` und `scaleY`. Erlaubt sind nur Transformationen und Deckkraft (Bildrate, NF-E-02).
+**Raumanimation:** `{ part, duration, delay?, origin?, keyframes }`. Läuft in Schleife, solange das Teil sichtbar ist. `keyframes` wie in [`animations.json`](figur.md#animationsjson), Koordinaten in Raumeinheiten. `delay` verschiebt den Start in Sekunden, einmal vor dem ersten Durchlauf, nicht vor jeder Schleife (z. B. versetzte Blasen). `origin` ist der Drehpunkt `[x, y]` für `rotate`, `scale`, `scaleX` und `scaleY`. Erlaubt sind nur Transformationen und Deckkraft (Bildrate, NF-E-02). Wird das Teil ausgeblendet (`parts`), stoppt die Animation und das Teil steht in der Ruhepose, beim Einblenden beginnt sie von vorn, auch mit `delay`. Je Teil läuft höchstens eine Raumanimation, die erste in der Liste. Solange sie läuft, trägt das Teil im Spiel `data-animation="animations.<index>"` (FA-E-24).
 
 ```json
 {

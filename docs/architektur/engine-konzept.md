@@ -1,6 +1,6 @@
 # Engine-Konzept
 
-Vorgabe der Architektur (PR-03), eingegangen 2026-11-17, ausgebaut 2026-11-19. Die Anforderungen daraus stehen mit neuen IDs in [Anforderungen](../voranalyse/03-anforderungen.md). Die Zuordnung steht unten.
+Vorgabe der Architektur (PR-03), eingegangen 2026-11-17, ausgebaut 2026-11-19. Die Anforderungen daraus stehen mit neuen IDs in [Anforderungen](../voranalyse/03-anforderungen.md). Die Zuordnung steht in [Architektur-IDs](architektur-ids.md).
 
 Das Format der Inhaltsdateien regelt der [Asset-Vertrag](asset-vertrag/README.md). Wie Creative daraus ein Spiel baut, beschreibt der [Autoren-Workflow](autoren-workflow.md). Die Reihenfolge der Umsetzung steht im [Umsetzungsplan](umsetzungsplan.md).
 
@@ -66,11 +66,11 @@ Der [Lösungsweg](asset-vertrag/ablauf.md#lösungsweg) besteht aus denselben Bef
 Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zählt Textdauern herunter und schaltet Effektlisten und Schritte von Zwischensequenzen weiter. Effekte wie `walkTo`, `say` oder `wait` sind fertig, wenn der Kern es nach seiner eigenen Zeit entscheidet, nicht wenn die Darstellung es meldet. `runtime.runEffects(effects)` startet eine Effektliste, `runtime.busy` zeigt, ob noch eine läuft ([Ablauf zur Laufzeit](asset-vertrag/aktionen.md#ablauf-zur-laufzeit), FA-E-17).
 
 - Die Darstellung ruft `tick` pro Frame auf und liest danach die Positionen. Sie setzt Transforms direkt über Refs, ohne React-Re-Render pro Frame (NF-E-02).
-- GSAP animiert nur die Teile einer Figur (`idle`, `walk`, `talk`). Die Position der Figur im Raum kommt immer aus dem Kern.
+- GSAP animiert nur Teile: die einer Figur (`idle`, `walk`, `talk`) und Raumteile (Raumanimationen, FA-E-24). Die Position der Figur im Raum kommt immer aus dem Kern.
 - Der Keyframe-Player in `src/engine/render/animation/` spielt Keyframes auf Teile (`data-part`) ab, für Figuren und Raumteile gleich (FA-DEV-15). GSAP treibt nur die Zeit, das `transform` um den Drehpunkt schreibt der Player selbst.
 - Tests ticken in großen Schritten. Der Ablauf ist deterministisch.
 
-**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar), `events`, `dispatch(command)`, `tick(dtMs)`, `start()` (meldet `roomEntered`), `setFlag(flag, on?)` sowie `runEffects(effects)` und `busy` (FA-E-17). Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }`. Ereignisse (`events.ts`): `actorMoved`, `roomEntered`, `error`, `partVisibilityChanged`, `flagChanged`, `inventoryChanged`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo` und setzt bei `actorMoved` Transform und Ansicht.
+**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar, `ended` nach `endGame`), `events`, `dispatch(command)`, `tick(dtMs)`, `start()` (meldet `roomEntered`), `setFlag(flag, on?)` sowie `runEffects(effects)` und `busy` (FA-E-17). Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }`. Ereignisse (`events.ts`): `actorMoved`, `roomEntered`, `error`, `partVisibilityChanged`, `flagChanged`, `inventoryChanged`, `gameEnded`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo` und setzt bei `actorMoved` Transform und Ansicht.
 
 **Hot Reload (FA-DEV-08):** Speichern unter `content/` führt `Game.tsx` per Fast Refresh neu aus, ohne Neuladen der Seite. `useRuntime` hält die Laufzeit in einem Ref, das den Refresh überlebt, und ruft nur `replaceContent(content)`: Die Definitionen wechseln, der Zustand bleibt. Ist der aktuelle Raum ungültig oder fehlt er, zeigt die Darstellung den Fehlerraum und die Figur steht, bis der Raum wieder gültig ist.
 
@@ -82,7 +82,7 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 
 - `getState()` liefert den Zustand als JSON-Kopie (`StateSnapshot` in `core/runtime/state.ts`, Flags als sortierte Liste, Inventar als Objekt).
 - `dispatch(command)` schickt einen Befehl wie die Darstellung und liefert `{ ok: true }` oder `{ ok: false, error: { code, message } }`. `runEffects(effects)` führt eine Effektliste aus wie eine Aktion im Spiel und antwortet genauso (FA-E-17).
-- Der Zugang liegt in `src/engine/dev/testHandle.ts`. `render/useRuntime.ts` lädt ihn dynamisch, nur bei `import.meta.env.DEV`. Der Produktions-Build enthält ihn nicht (FA-DEV-06). Tests warten auf ihn (`waitForEngine` in `e2e/helpers/raum.ts`). `setFlag(flag, on?)` setzt oder löscht ein Flag (FA-E-23). Neue Funktionen kommen in `EngineTestHandle` dazu.
+- Der Zugang liegt in `src/engine/dev/testHandle.ts`. `render/useRuntime.ts` lädt ihn dynamisch, nur bei `import.meta.env.DEV`. Der Produktions-Build enthält ihn nicht (FA-DEV-06). Tests warten auf ihn (`waitForEngine` in `e2e/helpers/raum.ts`). `setFlag(flag, on?)` setzt oder löscht ein Flag (FA-E-23). `ended()` sagt, ob das Spiel beendet ist, `errors()` liefert alle `error`-Ereignisse seit dem Laden (FA-E-22). Neue Funktionen kommen in `EngineTestHandle` dazu.
 
 ## Eingabe
 
@@ -98,6 +98,8 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 **Kontextmenü:** „Ansehen“ steht immer im Menü. Dazu kommen die Verben, die das Ziel im JSON definiert. „Gegenstand benutzen …“ (bei Figuren „Geben …“) steht immer im Menü, sobald das Inventar nicht leer ist. So verrät das Menü keine Lösung (P-02). Gibt es für eine Kombination keine Aktion, erscheint der Standardtext aus `game.json`. Vor jeder Aktion läuft die Spielfigur zum `walkTo`-Punkt des Ziels und dreht sich in die angegebene Richtung.
 
 Während eines Dialogs oder einer Zwischensequenz nimmt der Kern nur `choose` und `skip` an. Andere Befehle verwirft er.
+
+**Spielende (FA-E-22):** Nach `endGame` lehnt der Kern jeden Befehl mit `game.ended` ab, `tick` ändert nichts mehr. Die Darstellung zeigt den Endbildschirm über dem Raum und schickt keine Befehle mehr.
 
 ## Raum, Koordinaten und Tiefe
 
@@ -127,7 +129,7 @@ Raum, Figuren und Gegenstände liegen inline im selben DOM.
 - Das **Raum-SVG** bleibt unverändert. Es ist immer nur ein Raum im DOM, und die `hotspot-`-IDs bleiben für FA-E-05, FA-DEV-05 und NF-V-01 direkt zählbar.
 - **Figuren und Gegenstände** präfixt die Engine beim Einbetten: Jede ID wird zu `<instanz>--<id>`, Verweise in `url(#…)` und `href` werden umgeschrieben.
 - Der Vertrag verbietet `<style>`-Elemente, weil CSS-Klassen über Dateien hinweg kollidieren würden.
-- **Raumteile** (`data-part` im Raum-SVG) blendet die Engine über `display` ein und aus und animiert sie mit GSAP. Sonst bleibt das Raum-SVG unverändert ([Asset-Vertrag: Raum](asset-vertrag/raum.md)). Welche Teile sichtbar sind, berechnet `partVisibility` in `core/scene/parts.ts`. Ändert sich ein Flag oder das Inventar, meldet die Laufzeit `partVisibilityChanged { part, visible }` je wechselndem Teil. `render/roomParts.ts` setzt danach `display` (FA-E-23).
+- **Raumteile** (`data-part` im Raum-SVG) blendet die Engine über `display` ein und aus und animiert sie mit GSAP. Sonst bleibt das Raum-SVG unverändert ([Asset-Vertrag: Raum](asset-vertrag/raum.md)). Welche Teile sichtbar sind, berechnet `partVisibility` in `core/scene/parts.ts`. Ändert sich ein Flag oder das Inventar, meldet die Laufzeit `partVisibilityChanged { part, visible }` je wechselndem Teil. `render/roomParts.ts` setzt danach `display` (FA-E-23). Raumanimationen laufen nur auf sichtbaren Teilen: `runningAnimations` (ebenda) wählt sie, `render/roomAnimation.ts` startet und stoppt sie (FA-E-24).
 
 ## Fehlerbehandlung
 
@@ -159,39 +161,3 @@ Die Formate im Detail regelt der [Asset-Vertrag](asset-vertrag/README.md).
 | Dialog | `content/dialogs/<id>.json` | Effekt `startDialog` |
 | Zwischensequenz | `content/cutscenes/<id>.json` | Effekt `startCutscene` |
 | Lösungsweg | `content/walkthrough.json` | NF-V-02, FA-DEV-02 |
-
-## Zuordnung der Architektur-IDs
-
-| Architektur | Projekt-ID | Anmerkung |
-|---|---|---|
-| E-01 | FA-E-01 | übernommen |
-| E-02 | FA-E-02 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-03 | FA-E-03 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-04 | FA-E-04 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-05 | FA-E-05 | übernommen, Kriterium 2026-11-21 an das Eingabemodell angepasst |
-| E-06 | FA-E-06 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-07 | FA-E-07 | übernommen, Kriterium 2026-11-21 auf viewBox-Einheiten umgestellt |
-| E-08 | FA-E-08 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-09 | FA-E-09 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-10 | FA-E-10 | übernommen |
-| E-11 | FA-E-11 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-12 | FA-E-12 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-13 | FA-G-09 | neu 2026-11-19, entspricht „Aufnehmen“ aus Issue #78, das Vorrang hat. Keine eigene FA-E-13. |
-| E-14 | FA-E-14 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-15 | FA-E-15 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-16 | FA-E-16 | übernommen |
-| E-17 | FA-E-17 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-18 | FA-E-18 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-19 | FA-E-19 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-20 | FA-E-20 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-21 | FA-E-21 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| E-22 | FA-E-22 | neu 2026-11-19, im Katalog seit 2026-11-21 |
-| N-01 | NF-W-01 | ersetzt die bisherige Fassung. Eingeordnet unter Wartbarkeit statt Akzeptanz, weil es um Erweiterbarkeit geht. |
-| N-04 | NF-V-04 | übernommen |
-| N-06 | NF-E-02 | übernommen, manuelle Messung |
-| N-07 | NF-E-03 | übernommen, Rückfrage zu den Messbedingungen |
-| N-11 | NF-W-02 | zusammengeführt. „React- oder DOM-APIs“ verstößt gegen die Regel „keine und/oder-Ketten“, daher „Browser-Abhängigkeiten“ mit Liste im Akzeptanzkriterium. |
-
-Die E-Liste der Architektur ist seit 2026-11-19 vollständig. Seit 2026-11-21 stehen alle zugeordneten IDs im Katalog. Die N-Liste hat noch Lücken (N-02, N-03, N-05, N-08 bis N-10).
-
-Die Gegenstandsanforderungen FA-G-01 bis FA-G-08 stammen von Creative ([Gegenstände](../creative/gegenstaende.md)) und haben keine E-Nummer. Die Engine setzt sie über das Inventar, `useItem`, `combine` und `craft` um.

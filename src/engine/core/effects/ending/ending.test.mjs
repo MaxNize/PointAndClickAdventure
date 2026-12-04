@@ -101,6 +101,22 @@ test("FA-E-22: endGame mitten im Laufen hält die Figur an, tick danach bewegt n
   assert.deepEqual(activities, ["player:walk", "figur-b:talk", "player:idle", "figur-b:idle"]);
 });
 
+test("FA-E-22: endGame während Laufen und Sprechen meldet actorActivityChanged idle für beide, auch wenn es im tick startet", () => {
+  const { rt } = setup();
+  const activities = [];
+  rt.events.on("actorActivityChanged", (e) => activities.push(`${e.actor}:${e.activity}`));
+  assert.deepEqual(rt.dispatch({ type: "walkTo", point: [1500, 950] }), { ok: true });
+  rt.speak("figur-b", 5000);
+  // endGame wartet hinter `wait` und startet erst im tick, der die Wartezeit beendet. Danach steht `tick` still.
+  rt.runEffects([{ type: "wait", ms: 100 }, END]);
+  assert.deepEqual(activities, ["player:walk", "figur-b:talk"]);
+  rt.tick(100);
+  assert.equal(rt.state.ended, true);
+  assert.deepEqual(activities, ["player:walk", "figur-b:talk", "player:idle", "figur-b:idle"]);
+  rt.tick(10_000);
+  assert.equal(activities.length, 4, "nach dem Ende keine weiteren Wechsel");
+});
+
 test("FA-E-22: nach replaceContent bleibt das Spiel beendet", () => {
   const { rt } = setup();
   rt.runEffects([END]);

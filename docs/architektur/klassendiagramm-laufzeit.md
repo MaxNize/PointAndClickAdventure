@@ -35,7 +35,7 @@ classDiagram
         room: string
         flags: Set~string~
         inventory: Map
-        speaking: Map
+        speaking: Map, ended: boolean
     }
     class PlayerState {
         <<type>>
@@ -68,7 +68,7 @@ classDiagram
         roomEntered
         flagChanged
         inventoryChanged
-        partVisibilityChanged
+        partVisibilityChanged, gameEnded
         error: RuntimeError
     }
     class World {
@@ -85,7 +85,7 @@ classDiagram
     }
     class EffectHandlers {
         <<Registry>>
-        if, setFlag, clearFlag, addItem, removeItem, wait
+        if, setFlag, clearFlag, addItem, removeItem, wait, endGame
     }
     class Command {
         <<Zod>>
@@ -155,6 +155,7 @@ classDiagram
         runEffects(effects) CommandResult
         setFlag(flag, on?)
         speak(actor, durationMs)
+        ended() boolean, errors() RuntimeError[]
     }
 
     Runtime *-- GameState
