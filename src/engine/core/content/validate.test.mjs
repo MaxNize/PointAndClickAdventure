@@ -50,7 +50,7 @@ test("NF-V-01: Ausgang auf fehlenden Spawn und Gegenstand nur mit item.json werd
 
 test("NF-V-01: gelesenes, aber nie gesetztes Flag meldet content.flag-never-set, taken-Flags sind ausgenommen", () => {
   const files = fixture();
-  files[ROOM].parts = { offen: { visibleIf: { flag: "tuer-auf" } }, weg: { visibleIf: { not: { flag: "item.testraum.kugel.taken" } } } };
+  files[ROOM].parts = { ...files[ROOM].parts, offen: { visibleIf: { flag: "tuer-auf" } }, weg: { visibleIf: { not: { flag: "item.testraum.kugel.taken" } } } };
   const svg = ROOM.replace("room.json", "room.svg");
   files[svg] = files[svg].replace('<g id="layer-background">', '<g id="layer-background"><g data-part="offen"/><g data-part="weg"/>');
   assert.deepEqual(found(files), [`content.flag-never-set ${ROOM} parts.offen.visibleIf: Flag „tuer-auf“ wird nirgends gesetzt`]);

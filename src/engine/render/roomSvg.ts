@@ -8,10 +8,20 @@ import type { ContentError } from "../core/schema/index.ts";
 import { ROOM_VIEWBOX } from "../core/svg/rules.ts";
 import { buildActor } from "./actorSvg.ts";
 import type { Pose } from "./actorPose.ts";
+import { roomParts, type RoomParts } from "./roomParts.ts";
 import { parseSvg, SVG_NS } from "./svgEmbed.ts";
 
-/** `layout` aufrufen, sobald `element` im Dokument hängt: setzt die Akteure auf ihre Position. */
-export type BuiltRoom = { element: SVGSVGElement; errors: ContentError[]; layout: () => void; place?: PlaceActor };
+/**
+ * `layout` aufrufen, sobald `element` im Dokument hängt: setzt die Akteure auf ihre Position.
+ * `parts` blendet die Raumteile ein und aus (FA-E-23).
+ */
+export type BuiltRoom = {
+  element: SVGSVGElement;
+  errors: ContentError[];
+  layout: () => void;
+  place?: PlaceActor;
+  parts?: RoomParts;
+};
 
 /** Setzt einen Akteur (Schlüssel wie `data-actor`) auf eine neue Pose, z. B. bei jeder Bewegung (FA-E-07). */
 export type PlaceActor = (actor: string, pose: Pose) => void;
@@ -33,6 +43,7 @@ export function buildRoomSvg(entry: RoomEntry, content: ContentIndex, actors: re
   for (const c of children) if (c.localName !== "g") element.append(document.importNode(c, true));
   const layouts: Array<() => void> = [];
   const places = new Map<string, (pose: Pose) => void>();
+  const layers: Element[] = [];
   for (const item of drawOrder(order, entry.def, actors)) {
     if ("actor" in item) {
       const built = buildActor(item.actor, content, entry.def);
@@ -45,7 +56,8 @@ export function buildRoomSvg(entry: RoomEntry, content: ContentIndex, actors: re
     const layer = document.importNode(groups.find((g) => g.getAttribute("id") === item.layer)!, true);
     if (item.layer === HOTSPOTS) layer.setAttribute("pointer-events", "all");
     element.append(layer);
+    layers.push(layer);
   }
   const place: PlaceActor = (actor, pose) => places.get(actor)?.(pose);
-  return { element, errors, layout: () => layouts.forEach((l) => l()), place };
+  return { element, errors, layout: () => layouts.forEach((l) => l()), place, parts: roomParts(layers, entry.def) };
 }

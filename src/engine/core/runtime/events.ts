@@ -12,6 +12,8 @@ export type EngineEvents = {
   roomEntered: { room: string };
   /** Ein Befehl ist gescheitert. */
   error: RuntimeError;
+  /** Ein Raumteil mit `visibleIf` im aktuellen Raum ist erschienen oder verschwunden (FA-E-23). */
+  partVisibilityChanged: { part: string; visible: boolean };
 };
 
 export type Listener<T> = (payload: T) => void;
