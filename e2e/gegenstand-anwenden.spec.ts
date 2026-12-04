@@ -133,7 +133,7 @@ test("FA-E-14: „Benutzen mit …“ nimmt den Gegenstand in die Hand, der näc
 
   await hold();
   await clickAt(page, kiste(page), "left");
-  await expect(inventoryEntry(page, "kugel")).toHaveCount(0);
+  await expect(inventoryEntry(page, "kugel"), "erst hinlaufen, dann Effekte").toHaveCount(0, { timeout: 15_000 });
   const state = await engineState(page);
   expect(state.flags).toContain("kugel-in-kiste");
   expect(distance(state.player, KISTE_WALK_TO)).toBeLessThanOrEqual(2);
