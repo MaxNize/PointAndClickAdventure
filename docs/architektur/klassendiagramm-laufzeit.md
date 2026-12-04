@@ -1,6 +1,6 @@
 # Klassendiagramm: Laufzeit und Schichten
 
-Stand: `main` am 03.12.2026. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-17. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -9,7 +9,7 @@ Stand: `main` am 03.12.2026. Markierungen und Pfeile wie im [Klassendiagramm: In
 | `<<nur DEV>>` | nur im Entwicklungs-Build (`window.__engine`) |
 | `..\|>` | erfüllt den Typ strukturell, ohne `implements` |
 
-`createRuntime`, `createEventBus` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo` ist der einzige Befehl, `actorMoved`, `roomEntered` und `error` sind die einzigen Ereignisse, `Clock` ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
+`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo` ist der einzige Befehl, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
 
 Reine Funktionsmodule wie Wegsuche, Geometrie, SVG-Prüfungen, Validator und Keyframe-Player haben kaum eigene Typen und fehlen deshalb.
 
@@ -21,15 +21,21 @@ classDiagram
         <<type>>
         state: GameState
         events: EventBus~EngineEvents~
+        busy: boolean
         dispatch(command) CommandResult
         tick(dtMs)
         start()
+        runEffects(effects)
+        setFlag(flag, on?)
+        speak(actor, durationMs)
+        replaceContent(content)
     }
     class GameState {
         <<type>>
         room: string
         flags: Set~string~
         inventory: Map
+        speaking: Map
     }
     class PlayerState {
         <<type>>
@@ -58,8 +64,28 @@ classDiagram
     class EngineEvents {
         <<type>>
         actorMoved
+        actorActivityChanged
         roomEntered
+        flagChanged
+        inventoryChanged
+        partVisibilityChanged
         error: RuntimeError
+    }
+    class World {
+        <<type>>
+        setFlag(flag, on?)
+        addItem(item)
+        removeItem(item)
+    }
+    class EffectRunner {
+        <<type>>
+        busy: boolean
+        run(effects)
+        tick(dtMs)
+    }
+    class EffectHandlers {
+        <<Registry>>
+        if, setFlag, clearFlag, addItem, removeItem, wait
     }
     class Command {
         <<Zod>>
@@ -126,6 +152,9 @@ classDiagram
         <<nur DEV>>
         getState() StateSnapshot
         dispatch(command) CommandResult
+        runEffects(effects) CommandResult
+        setFlag(flag, on?)
+        speak(actor, durationMs)
     }
 
     Runtime *-- GameState
@@ -133,6 +162,10 @@ classDiagram
     Runtime ..> ContentIndex : createRuntime liest
     Runtime ..> Command : dispatch prüft
     Runtime ..> CommandResult
+    Runtime *-- World : einziger Weg für Flags und Inventar
+    Runtime *-- EffectRunner : runEffects, tick
+    EffectRunner ..> EffectHandlers : ein Handler je Effekt-Typ
+    EffectHandlers ..> World
     GameState *-- PlayerState : player
     GameState ..|> WorldState : erfüllt strukturell
     GameState ..> StateSnapshot : snapshotState

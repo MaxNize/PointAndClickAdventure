@@ -13,7 +13,11 @@ export type EngineEvents = {
   actorActivityChanged: { actor: string; activity: ActorActivity };
   /** Ein Raum ist aktiv geworden. */
   roomEntered: { room: string };
-  /** Ein Befehl ist gescheitert. */
+  /** Ein Flag wurde gesetzt (`on`) oder gelöscht, nur bei echtem Wechsel (FA-E-17). */
+  flagChanged: { flag: string; on: boolean };
+  /** Die Anzahl eines Gegenstands im Inventar hat sich geändert, `count` ist die neue Anzahl (FA-E-17). */
+  inventoryChanged: { item: string; count: number };
+  /** Ein Befehl oder Effekt ist gescheitert. */
   error: RuntimeError;
   /** Ein Raumteil mit `visibleIf` im aktuellen Raum ist erschienen oder verschwunden (FA-E-23). */
   partVisibilityChanged: { part: string; visible: boolean };

@@ -1,0 +1,27 @@
+// Handler je Effekt-Typ (FA-E-17, Engine-Konzept: Modulschnitt „Registry statt switch“, Asset-Vertrag: Aktionen).
+// Neuer Effekt: Handler hier eintragen. Sofortige Effekte geben nichts zurück, blockierende ein `{ wait: Blocker }`.
+// Noch ohne Handler, folgen mit ihren Stories: say (FA-E-18), pickUp (FA-G-09), walkTo, face, playAnimation,
+// changeRoom (FA-E-16), startDialog (FA-E-19), startCutscene (FA-E-20), endGame (FA-E-22).
+import { evalCondition } from "../state/conditions.ts";
+import type { Blocker, EffectHandlers } from "./types.ts";
+
+/** Wartet `ms` Millisekunden Spielzeit und gibt die übrige Zeit an den nächsten Effekt weiter. */
+export function countdown(ms: number): Blocker {
+  let remaining = ms;
+  return {
+    advance(dtMs) {
+      remaining -= dtMs;
+      return remaining > 0 ? undefined : -remaining;
+    },
+  };
+}
+
+export const HANDLERS: EffectHandlers = {
+  // Die Bedingung gilt im Moment, in dem das `if` an der Reihe ist. Der Zweig läuft an seiner Stelle.
+  if: ({ state }, e) => ({ next: evalCondition(e.cond, state) ? e.then : (e.else ?? []) }),
+  setFlag: ({ world }, e) => world.setFlag(e.flag, true),
+  clearFlag: ({ world }, e) => world.setFlag(e.flag, false),
+  addItem: ({ world }, e) => world.addItem(e.item),
+  removeItem: ({ world }, e) => world.removeItem(e.item),
+  wait: (_ctx, e) => ({ wait: countdown(e.ms) }),
+};
