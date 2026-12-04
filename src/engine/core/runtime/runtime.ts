@@ -60,7 +60,9 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
   const state = initialGameState(content, start.room, start.spawn);
   const events = createEventBus<EngineEvents>();
   // Einziger Weg für Flag- und Inventarwechsel. `changeWorld` meldet dabei die Raumteile (FA-E-17, FA-E-23).
-  const world = createWorld(state, events, (apply) => changeWorld(content, state, events, apply));
+  // Die Höchstmenge kommt aus dem aktuellen Inhalt (FA-G-07).
+  const maxCountOf = (item: string) => content.items.get(item)?.def.maxCount;
+  const world = createWorld(state, events, (apply) => changeWorld(content, state, events, apply), maxCountOf);
   // `content` per Getter, weil `replaceContent` ihn ersetzt (FA-DEV-08).
   const effects = createEffectRunner({ get content() { return content; }, state, world, events });
   const speedOf = (c: ContentIndex) => c.characters.get(c.game?.player ?? "")?.def.speed ?? 0;

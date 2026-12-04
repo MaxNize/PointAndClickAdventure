@@ -49,10 +49,12 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `item.alchemie-max-forbidden` | Alchemiegegenstand mit Höchstmenge |
 | `item.world-missing` | Platzierter Gegenstand ohne `world.svg` |
 | `item.icon-missing` | `icon.svg` fehlt neben `item.json` |
+| `item.not-in-room` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum nicht platziert ist oder dessen `visibleIf` nicht erfüllt ist. Nichts ändert sich (FA-G-09) |
+| `item.already-taken` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum schon aufgenommen ist (`taken`-Flag gesetzt). Nichts ändert sich (FA-G-09) |
 | `recipe.result-quest` | Rezept erzeugt einen Questgegenstand |
 | `recipe.result-duplicate` | Zwei Rezepte für denselben Gegenstand |
 | `recipe.unlock-cleared` | Ein Effekt löscht ein Meilenstein-Flag |
-| `inventory.quest-limit` | Laufzeit: Erhalt über der Höchstmenge abgelehnt (FA-G-07) |
+| `inventory.quest-limit` | Laufzeit: Erhalt über der Höchstmenge abgelehnt (`addItem`, `pickUp`), gemeldet als Ereignis `error`. Der Bestand bleibt bei `maxCount` (FA-G-07) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |

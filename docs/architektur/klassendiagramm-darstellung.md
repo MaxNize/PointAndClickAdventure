@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026. Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase) und FA-G-10 (Inventar). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -66,6 +66,15 @@ classDiagram
     class ErrorRoom {
         <<React-Komponente>>
     }
+    class Inventory {
+        <<React-Komponente>>
+        onItemContextMenu(item, event)
+    }
+    class InventorySource {
+        <<type>>
+        subscribe(onChange)
+        getSnapshot() InventoryEntry[]
+    }
     class SpeechBubble {
         <<React-Komponente>>
         room: SVGSVGElement
@@ -85,6 +94,11 @@ classDiagram
     Game ..> BuiltRoom : baut
     Game --> RoomView
     Game --> ErrorRoom
+    Game --> Inventory
+    Inventory ..> InventorySource : useSyncExternalStore
+    InventorySource ..> Runtime : state.inventory, inventoryChanged
+    Inventory ..> ContentIndex : Name und icon.svg
+    BuiltRoom ..> WorldState : bindItems entfernt aufgenommene Gegenstände
     Game --> SpeechBubble
     SpeechBubble ..> Runtime : say, sayEnded, actorMoved
     SpeechBubble ..> ContentIndex : speechPoint

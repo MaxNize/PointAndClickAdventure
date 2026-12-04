@@ -2,6 +2,7 @@
 import type { ContentIndex, RoomEntry } from "../content/load.ts";
 import type { ContentError, Facing } from "../schema/index.ts";
 import { isVisible, type WorldState } from "../state/conditions.ts";
+import { isPlacedItemShown } from "../state/placedItems.ts";
 
 export type Actor = {
   /** eindeutig im Raum, dient als ID-Präfix beim Einbetten */
@@ -41,7 +42,7 @@ function addCharacters(c: Collect) {
 function addItems(c: Collect) {
   const roomId = c.room.def.id;
   for (const p of c.room.def.items ?? []) {
-    if (!isVisible(p.visibleIf, c.state) || c.state.flags.has(`item.${roomId}.${p.item}.taken`)) continue;
+    if (!isPlacedItemShown(roomId, p, c.state)) continue;
     if (c.content.items.get(p.item)?.worldSvg === undefined) missing(c, "item.world-missing", `Gegenstand „${p.item}“ hat kein world.svg`);
     else c.out.actors.push({ key: `gegenstand-${p.item}`, kind: "item", ref: p.item, x: p.x, y: p.y, facing: "front", baseline: p.y });
   }

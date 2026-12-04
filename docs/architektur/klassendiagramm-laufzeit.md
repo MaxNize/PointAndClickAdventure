@@ -1,6 +1,6 @@
 # Klassendiagramm: Laufzeit
 
-Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18. Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`). Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -83,8 +83,12 @@ classDiagram
     class World {
         <<type>>
         setFlag(flag, on?)
-        addItem(item)
+        addItem(item) lehnt über maxCount ab
         removeItem(item)
+    }
+    class MaxCountOf {
+        <<Funktion>>
+        call(item) number oder undefined
     }
     class EffectRunner {
         <<type>>
@@ -100,7 +104,11 @@ classDiagram
     }
     class EffectHandlers {
         <<Registry>>
-        if, setFlag, clearFlag, addItem, removeItem, wait, say
+        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say
+    }
+    class pickUp {
+        <<Handler>>
+        core/effects/items/pickUp.ts
     }
     class Command {
         <<Zod>>
@@ -138,6 +146,10 @@ classDiagram
     Runtime *-- EffectRunner : runEffects, tick, skip über dispatch
     EffectRunner ..> EffectHandlers : ein Handler je Effekt-Typ
     EffectHandlers ..> World
+    EffectHandlers *-- pickUp
+    pickUp ..> World : addItem, danach taken-Flag
+    World ..> MaxCountOf : Höchstmenge (FA-G-07)
+    Runtime ..> MaxCountOf : maxCount aus aktuellem Inhalt
     EffectRunner o-- Blocker : höchstens einer wartet, skip beendet ihn
     EffectHandlers ..> Blocker : say startet eine Uhr
     GameState *-- SpeechLine : laufender Sprechtext
