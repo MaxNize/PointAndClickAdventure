@@ -2,6 +2,7 @@
 // Befehle und `tick`. Er erfüllt `WorldState`, damit Bedingungen und Szenenaufbau ihn direkt lesen.
 import type { ContentIndex } from "../content/load.ts";
 import type { Facing, Point } from "../schema/index.ts";
+import type { SpeechLine } from "../speech/speech.ts";
 import type { Speaking } from "./activity.ts";
 
 export type PlayerState = {
@@ -20,6 +21,8 @@ export type GameState = {
   inventory: Map<string, number>;
   /** Wer gerade spricht (FA-E-12). Flüchtig, deshalb nicht in `StateSnapshot`. */
   speaking: Speaking;
+  /** Laufender Sprechtext aus dem Effekt `say` (FA-E-18). Flüchtig, deshalb nicht in `StateSnapshot`. */
+  speech?: SpeechLine | undefined;
 };
 
 /** Zustand als reines JSON, z. B. für den DEV-Testzugang und Vergleiche in Tests. */

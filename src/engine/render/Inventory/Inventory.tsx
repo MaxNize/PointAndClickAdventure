@@ -12,14 +12,19 @@ import "./inventory.css";
 export type ItemContextMenuHandler = (item: string, event: MouseEvent<HTMLLIElement>) => void;
 
 type Props = {
-  runtime: Runtime;
+  /** Ohne Laufzeit (Startraum nie betretbar, NF-V-04) zeigt das Inventar nichts. */
+  runtime?: Runtime;
   /** Aktueller Inhalt für Name und Icon, nach Hot Reload der neue (FA-DEV-08). */
   content: ContentIndex;
   /** Rechtsklick auf einen Eintrag. Ohne Handler passiert nichts Eigenes. */
   onItemContextMenu?: ItemContextMenuHandler;
 };
 
-export function Inventory({ runtime, content, onItemContextMenu }: Props) {
+export function Inventory({ runtime, ...rest }: Props) {
+  return runtime ? <InventoryList runtime={runtime} {...rest} /> : null;
+}
+
+function InventoryList({ runtime, content, onItemContextMenu }: Props & { runtime: Runtime }) {
   const source = useMemo(() => inventorySource(runtime), [runtime]);
   const entries = useSyncExternalStore(source.subscribe, source.getSnapshot);
   return (

@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026. Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase) und FA-G-10 (Inventar). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -75,6 +75,12 @@ classDiagram
         subscribe(onChange)
         getSnapshot() InventoryEntry[]
     }
+    class SpeechBubble {
+        <<React-Komponente>>
+        room: SVGSVGElement
+        runtime: Runtime
+        content: ContentIndex
+    }
 
     rafClock ..|> Clock
     Clock ..> Runtime : runLoop ruft tick
@@ -82,7 +88,7 @@ classDiagram
     Actor ..> ContentIndex : sceneActors
     Actor ..> WorldState : Sichtbarkeit
     BuiltRoom ..> Actor : buildRoomSvg
-    BuiltRoom ..> Runtime : bindRoom, Klick wird walkTo
+    BuiltRoom ..> Runtime : bindRoom, Klick wird walkTo oder skip
 
     Game ..> Runtime : useRuntime
     Game ..> BuiltRoom : baut
@@ -93,6 +99,9 @@ classDiagram
     InventorySource ..> Runtime : state.inventory, inventoryChanged
     Inventory ..> ContentIndex : Name und icon.svg
     BuiltRoom ..> WorldState : bindItems entfernt aufgenommene Gegenstände
+    Game --> SpeechBubble
+    SpeechBubble ..> Runtime : say, sayEnded, actorMoved
+    SpeechBubble ..> ContentIndex : speechPoint
     RoomView ..> BuiltRoom
     Component <|-- RoomBoundary
     RoomBoundary --> ErrorRoom : bei Ausnahme
