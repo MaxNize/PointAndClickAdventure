@@ -19,13 +19,19 @@ export type Runtime = {
   tick(dtMs: number): void;
   /** Meldet `roomEntered` für den aktuellen Raum. Aufrufen, sobald die Zuhörer angemeldet sind. */
   start(): void;
+  /**
+   * Ersetzt die Definitionen, z. B. nach einer Änderung unter content/ im Entwicklungs-Build (FA-DEV-08). Der Zustand
+   * bleibt unverändert. Fehlt der aktuelle Raum im neuen Inhalt, steht die Figur, bis er wieder da ist.
+   */
+  replaceContent(content: ContentIndex): void;
 };
 
 /** Laufzeit mit der Spielfigur aus game.json am Spawn `start.spawn` im Raum `start.room`. */
 export function createRuntime(content: ContentIndex, start: { room: string; spawn: string }): Runtime {
   const state = initialGameState(content, start.room, start.spawn);
   const events = createEventBus<EngineEvents>();
-  const speed = content.characters.get(content.game?.player ?? "")?.def.speed ?? 0;
+  const speedOf = (c: ContentIndex) => c.characters.get(c.game?.player ?? "")?.def.speed ?? 0;
+  let speed = speedOf(content);
 
   return {
     state,
@@ -43,6 +49,10 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
     },
     start() {
       events.emit("roomEntered", { room: state.room });
+    },
+    replaceContent(next) {
+      content = next; // `content` ist der Parameter von createRuntime, dispatch und tick lesen ihn bei jedem Aufruf.
+      speed = speedOf(next);
     },
   };
 }
