@@ -66,6 +66,12 @@ classDiagram
     class ErrorRoom {
         <<React-Komponente>>
     }
+    class SpeechBubble {
+        <<React-Komponente>>
+        room: SVGSVGElement
+        runtime: Runtime
+        content: ContentIndex
+    }
 
     rafClock ..|> Clock
     Clock ..> Runtime : runLoop ruft tick
@@ -73,12 +79,15 @@ classDiagram
     Actor ..> ContentIndex : sceneActors
     Actor ..> WorldState : Sichtbarkeit
     BuiltRoom ..> Actor : buildRoomSvg
-    BuiltRoom ..> Runtime : bindRoom, Klick wird walkTo
+    BuiltRoom ..> Runtime : bindRoom, Klick wird walkTo oder skip
 
     Game ..> Runtime : useRuntime
     Game ..> BuiltRoom : baut
     Game --> RoomView
     Game --> ErrorRoom
+    Game --> SpeechBubble
+    SpeechBubble ..> Runtime : say, sayEnded, actorMoved
+    SpeechBubble ..> ContentIndex : speechPoint
     RoomView ..> BuiltRoom
     Component <|-- RoomBoundary
     RoomBoundary --> ErrorRoom : bei Ausnahme

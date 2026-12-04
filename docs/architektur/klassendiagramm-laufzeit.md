@@ -1,13 +1,13 @@
 # Klassendiagramm: Laufzeit
 
-Stand: `main` am 04.12.2026 mit FA-E-17. Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18. Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
 | `<<nur DEV>>` | nur im Entwicklungs-Build (`window.__engine`) |
 | `..\|>` | erfüllt den Typ strukturell, ohne `implements` |
 
-`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo` ist der einzige Befehl, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` (im Diagramm der Darstellung) ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
+`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo` und `skip` sind die einzigen Befehle, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` (im Diagramm der Darstellung) ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
 
 Reine Funktionsmodule wie Wegsuche, Geometrie, SVG-Prüfungen, Validator und Keyframe-Player haben kaum eigene Typen und fehlen deshalb.
 
@@ -34,6 +34,15 @@ classDiagram
         flags: Set~string~
         inventory: Map
         speaking: Map
+        speech?: SpeechLine
+    }
+    class SpeechLine {
+        <<type>>
+        actor: string
+        character: string
+        text: string
+        durationMs: number
+        textColor: string
     }
     class PlayerState {
         <<type>>
@@ -67,6 +76,8 @@ classDiagram
         flagChanged
         inventoryChanged
         partVisibilityChanged
+        say: SpeechLine
+        sayEnded
         error: RuntimeError
     }
     class World {
@@ -80,14 +91,20 @@ classDiagram
         busy: boolean
         run(effects)
         tick(dtMs)
+        skip()
+    }
+    class Blocker {
+        <<type>>
+        advance(dtMs) number
+        skip?()
     }
     class EffectHandlers {
         <<Registry>>
-        if, setFlag, clearFlag, addItem, removeItem, wait
+        if, setFlag, clearFlag, addItem, removeItem, wait, say
     }
     class Command {
         <<Zod>>
-        type: walkTo
+        type: walkTo oder skip
         point: Point
     }
     class CommandResult {
@@ -118,9 +135,13 @@ classDiagram
     Runtime ..> Command : dispatch prüft
     Runtime ..> CommandResult
     Runtime *-- World : einziger Weg für Flags und Inventar
-    Runtime *-- EffectRunner : runEffects, tick
+    Runtime *-- EffectRunner : runEffects, tick, skip über dispatch
     EffectRunner ..> EffectHandlers : ein Handler je Effekt-Typ
     EffectHandlers ..> World
+    EffectRunner o-- Blocker : höchstens einer wartet, skip beendet ihn
+    EffectHandlers ..> Blocker : say startet eine Uhr
+    GameState *-- SpeechLine : laufender Sprechtext
+    EngineEvents ..> SpeechLine
     GameState *-- PlayerState : player
     GameState ..|> WorldState : erfüllt strukturell
     GameState ..> StateSnapshot : snapshotState

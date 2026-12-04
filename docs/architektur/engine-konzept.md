@@ -70,11 +70,11 @@ Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zäh
 - Der Keyframe-Player in `src/engine/render/animation/` spielt Keyframes auf Teile (`data-part`) ab, für Figuren und Raumteile gleich (FA-DEV-15). GSAP treibt nur die Zeit, das `transform` um den Drehpunkt schreibt der Player selbst.
 - Tests ticken in großen Schritten. Der Ablauf ist deterministisch.
 
-**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar), `events`, `dispatch(command)`, `tick(dtMs)`, `start()` (meldet `roomEntered`), `setFlag(flag, on?)` sowie `runEffects(effects)` und `busy` (FA-E-17). Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }`. Ereignisse (`events.ts`): `actorMoved`, `roomEntered`, `error`, `partVisibilityChanged`, `flagChanged`, `inventoryChanged`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo` und setzt bei `actorMoved` Transform und Ansicht.
+**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar, flüchtig `speaking` und `speech`), `events`, `dispatch(command)`, `tick(dtMs)`, `start()` (meldet `roomEntered`), `setFlag(flag, on?)` sowie `runEffects(effects)` und `busy` (FA-E-17). Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }` und `{ type: "skip" }` (FA-E-18). Ereignisse (`events.ts`): `actorMoved`, `actorActivityChanged`, `roomEntered`, `error`, `partVisibilityChanged`, `flagChanged`, `inventoryChanged`, `say`, `sayEnded`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo`, während eines Sprechtexts `skip`, und setzt bei `actorMoved` Transform und Ansicht.
 
 **Hot Reload (FA-DEV-08):** Speichern unter `content/` führt `Game.tsx` per Fast Refresh neu aus, ohne Neuladen der Seite. `useRuntime` hält die Laufzeit in einem Ref, das den Refresh überlebt, und ruft nur `replaceContent(content)`: Die Definitionen wechseln, der Zustand bleibt. Ist der aktuelle Raum ungültig oder fehlt er, zeigt die Darstellung den Fehlerraum und die Figur steht, bis der Raum wieder gültig ist.
 
-**Figurenzustand (FA-E-12):** `actorActivity(state, actor)` in `runtime.ts` liefert `walk` (Spielfigur hat einen Weg), sonst `talk` (Akteur spricht noch) oder `idle`. `runtime.speak(actor, ms)` lässt einen Akteur sprechen, `tick` zählt herunter. Dort dockt `say` an (FA-E-18), bis dahin ruft es nur der DEV-Testzugang (`speak`). Wechsel meldet `actorActivityChanged`. `render/actorAnimation.ts` spielt je Figur die gleichnamige Animation in der gezeigten Ansicht, fehlt sie dort, `idle`. `data-animation` am Akteur nennt die laufende.
+**Figurenzustand (FA-E-12):** `actorActivity(state, actor)` in `runtime.ts` liefert `walk` (Spielfigur hat einen Weg), sonst `talk` (Akteur spricht noch) oder `idle`. `runtime.speak(actor, ms)` lässt einen Akteur ohne Text sprechen, `tick` zählt herunter, nur für Tests über den DEV-Testzugang. Beim Effekt `say` gibt dessen Blocker die Restdauer vor (FA-E-18). Wechsel meldet `actorActivityChanged`. `render/actorAnimation.ts` spielt je Figur die gleichnamige Animation in der gezeigten Ansicht, fehlt sie dort, `idle`. `data-animation` am Akteur nennt die laufende.
 
 ## DEV-Testzugang
 
@@ -92,12 +92,15 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 | Linksklick | außerhalb der begehbaren Fläche | Spielfigur läuft zum nächstgelegenen Punkt der Fläche |
 | Linksklick | Ausgang-Hotspot | `exit`: hinlaufen zum `walkTo`-Punkt, dann Raumwechsel |
 | Linksklick | Hotspot ohne Ausgang, Figur, Gegenstand | Spielfigur läuft zum `walkTo`-Punkt des Ziels |
+| Linksklick | irgendwo, während eines Sprechtexts | `skip`: Text endet sofort, die Effektliste läuft weiter (FA-E-18) |
 | Rechtsklick | Hotspot, Figur, Gegenstand im Raum | Kontextmenü |
 | Rechtsklick | Gegenstand im Inventar | Kontextmenü: Ansehen, Kombinieren mit …, Benutzen mit … |
 
 **Kontextmenü:** „Ansehen“ steht immer im Menü. Dazu kommen die Verben, die das Ziel im JSON definiert. „Gegenstand benutzen …“ (bei Figuren „Geben …“) steht immer im Menü, sobald das Inventar nicht leer ist. So verrät das Menü keine Lösung (P-02). Gibt es für eine Kombination keine Aktion, erscheint der Standardtext aus `game.json`. Vor jeder Aktion läuft die Spielfigur zum `walkTo`-Punkt des Ziels und dreht sich in die angegebene Richtung.
 
 Während eines Dialogs oder einer Zwischensequenz nimmt der Kern nur `choose` und `skip` an. Andere Befehle verwirft er.
+
+**Sprechtext (FA-E-18):** Der Effekt `say` (`core/speech/`) meldet `say { actor, character, text, durationMs, textColor }` und hält die Effektliste für max(`text.minMs`, Zeichenzahl × `text.msPerChar`) an. Eine Uhr: Nur der Blocker zählt die Restdauer herunter, daraus enden Liste, `talk` und Textblase im selben `tick` (`sayEnded { actor }`). `render/SpeechBubble/` zeigt die Blase über dem Kopf (Fußpunkt minus `height` mal Tiefenskalierung, `speechPoint` im Kern), ohne eigenen Timer. Ein Linksklick während des Texts schickt `skip`: Der Läufer ruft `Blocker.skip()` und macht sofort weiter. Dort docken Zwischensequenzen an (FA-E-20).
 
 ## Raum, Koordinaten und Tiefe
 
