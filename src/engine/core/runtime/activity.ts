@@ -1,5 +1,5 @@
 // Figurenzustand `idle | walk | talk` (FA-E-12, Engine-Konzept: Zeitmodell). Abgeleitet aus Bewegung und Sprechen.
-// Sprechen ist eine Restdauer je Akteur, die `tick` herunterzählt. Hier dockt der Effekt `say` an (FA-E-18).
+// Sprechen ist eine Restdauer je Akteur, die `tick` herunterzählt. Beim Effekt `say` gibt der Blocker die Restdauer vor (FA-E-18).
 
 /** Zustand eines Akteurs. Die Darstellung spielt die gleichnamige Animation aus animations.json. */
 export type ActorActivity = "idle" | "walk" | "talk";

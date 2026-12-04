@@ -17,13 +17,20 @@ export type EffectContext = {
 };
 
 /**
- * Ein Effekt, der die Liste anhält, z. B. `wait`, später `say` oder `walkTo`. Der Läufer ruft `advance` gleich nach
+ * Ein Effekt, der die Liste anhält, z. B. `wait` oder `say`, später `walkTo`. Der Läufer ruft `advance` gleich nach
  * dem Start mit der übrigen Zeit des laufenden Ticks auf (außerhalb von `tick` mit 0), danach bei jedem `tick` mit
  * dessen Zeit und bei jedem `runEffects` während des Blockierens mit 0. Rückgabe: die übrige Zeit (≥ 0), sobald der
  * Effekt fertig ist, sonst `undefined`. Die übrige Zeit bekommt der nächste Effekt, so bleiben große Ticks
  * deterministisch. Ein Blocker ohne eigene Dauer (z. B. bis Dialogende) prüft seinen Zustand und gibt dann 0 zurück.
  */
-export type Blocker = { advance(dtMs: number): number | undefined };
+export type Blocker = {
+  advance(dtMs: number): number | undefined;
+  /**
+   * Beendet den Effekt sofort (Befehl `skip`, z. B. `say`, FA-E-18). Danach liefert `advance` die ganze Zeit als übrig.
+   * Ohne `skip` lässt sich der Effekt nicht überspringen. Hier docken später Zwischensequenzen an (FA-E-20).
+   */
+  skip?(): void;
+};
 
 /**
  * Ergebnis eines Handlers:

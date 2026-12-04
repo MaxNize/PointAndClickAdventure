@@ -1,5 +1,6 @@
 // Verbindet einen gezeichneten Raum mit der Laufzeit (FA-E-07, Engine-Konzept: Eingabe, Zeitmodell).
-// Linksklick → Befehl `walkTo` mit dem Punkt in viewBox-Einheiten. `actorMoved` → Transform des Akteurs über `place`.
+// Linksklick → Befehl `walkTo` mit dem Punkt in viewBox-Einheiten, während eines Sprechtexts `skip` (FA-E-18).
+// `actorMoved` → Transform des Akteurs über `place`.
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { PLAYER } from "../core/runtime/runtime.ts";
 import { bindAnimations } from "./actorAnimation.ts";
@@ -31,7 +32,8 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   const onClick = (event: MouseEvent) => {
     if (event.button !== 0) return;
     const point = toRoomPoint(room.element, event.clientX, event.clientY);
-    if (point) runtime.dispatch({ type: "walkTo", point });
+    if (runtime.state.speech) runtime.dispatch({ type: "skip" });
+    else if (point) runtime.dispatch({ type: "walkTo", point });
   };
   room.element.addEventListener("click", onClick);
   return () => {

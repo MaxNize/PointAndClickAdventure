@@ -1,6 +1,7 @@
 // Typisierter Event-Bus des Kerns (FA-E-07, Engine-Konzept: Befehle und Ereignisse). Der Kern meldet Änderungen,
 // die Darstellung hört zu. Jedes Ereignis hat einen Typ in `EngineEvents`. Neue Ereignisse kommen dort dazu.
 import type { Facing } from "../schema/index.ts";
+import type { SpeechLine } from "../speech/speech.ts";
 import type { ActorActivity } from "./activity.ts";
 
 /** Fehler zur Laufzeit mit stabilem Code `<bereich>.<grund>` (Asset-Vertrag: Fehlercodes). */
@@ -21,6 +22,10 @@ export type EngineEvents = {
   error: RuntimeError;
   /** Ein Raumteil mit `visibleIf` im aktuellen Raum ist erschienen oder verschwunden (FA-E-23). */
   partVisibilityChanged: { part: string; visible: boolean };
+  /** Ein Sprechtext beginnt (FA-E-18). Die Darstellung zeigt ihn über `actor`, bis `sayEnded` für ihn kommt. */
+  say: SpeechLine;
+  /** Der Sprechtext von `actor` ist vorbei: abgelaufen oder übersprungen (FA-E-18). */
+  sayEnded: { actor: string };
 };
 
 export type Listener<T> = (payload: T) => void;

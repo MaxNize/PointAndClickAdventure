@@ -47,7 +47,7 @@ Sichtbarkeit (`display`, `visibility`) der Ansichtsgruppen setzt die Engine. Ang
 | `schemaVersion`, `id`, `name` | – | ja | `name` erscheint im Kontextmenü |
 | `height` | Zahl | ja | Höhe der viewBox in Raumeinheiten bei Skalierung 1 |
 | `speed` | Zahl | ja | Laufgeschwindigkeit in Raumeinheiten je Sekunde bei Skalierung 1 |
-| `textColor` | Farbe `#rrggbb` | ja | Farbe der Sprechtexte |
+| `textColor` | Farbe `#rrggbb` | ja | Farbe der Sprechtexte in der Textblase (FA-E-18) |
 | `pivots` | Objekt `side\|front\|back → Teil → [x, y]` | ja | Drehpunkt je Teil und Ansicht in Figurkoordinaten |
 
 ```json

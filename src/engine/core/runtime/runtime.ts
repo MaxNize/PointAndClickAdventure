@@ -32,7 +32,8 @@ export type Runtime = {
   tick(dtMs: number): void;
   /**
    * Lässt einen Akteur (Schlüssel wie `data-actor`) `durationMs` lang sprechen, Zustand `talk` (FA-E-12). `tick` zählt
-   * die Dauer herunter. Hier dockt der Effekt `say` an (FA-E-18). Eine Dauer ≤ 0 beendet das Sprechen.
+   * die Dauer herunter. Ohne Text, für Tests. Sprechtext kommt über den Effekt `say` (FA-E-18). Eine Dauer ≤ 0 beendet
+   * das Sprechen.
    */
   speak(actor: string, durationMs: number): void;
   /** Meldet `roomEntered` für den aktuellen Raum. Aufrufen, sobald die Zuhörer angemeldet sind. */
@@ -87,7 +88,7 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
       return effects.busy;
     },
     dispatch(command) {
-      const result = runCommand({ content, state }, command);
+      const result = runCommand({ content, state, effects }, command);
       if (!result.ok) events.emit("error", result.error);
       syncActivities();
       return result;
