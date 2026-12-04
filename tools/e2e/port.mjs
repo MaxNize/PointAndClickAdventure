@@ -7,12 +7,15 @@ export const BASE_PORT = 5180;
 /** Ports 5180 bis 5379. Genug Abstand für viele Worktrees, weit weg von Vites Standardport 5173. */
 export const PORT_RANGE = 200;
 
-/** Stabiler Hash des Pfads (FNV-1a, 32 Bit), unabhängig von Schreibweise der Trenner und Großschreibung des Laufwerks. */
-function hashPath(dir) {
-  const normal = path.resolve(dir).replaceAll("\\", "/").toLowerCase();
+/**
+ * Port aus einem Pfad als Text: stabiler Hash (FNV-1a, 32 Bit), unabhängig von der Schreibweise der Trenner und von
+ * Groß- und Kleinschreibung. Reine Funktion des Textes, liest weder Dateisystem noch Arbeitsverzeichnis.
+ */
+export function portForPath(dir) {
+  const normal = dir.replaceAll("\\", "/").toLowerCase();
   let h = 0x811c9dc5;
   for (let i = 0; i < normal.length; i++) h = Math.imul(h ^ normal.charCodeAt(i), 0x01000193) >>> 0;
-  return h;
+  return BASE_PORT + (h % PORT_RANGE);
 }
 
 /**
@@ -27,5 +30,5 @@ export function e2ePort(cwd = process.cwd(), env = process.env) {
     return port;
   }
   if (env.CI) return BASE_PORT;
-  return BASE_PORT + (hashPath(cwd) % PORT_RANGE);
+  return portForPath(path.resolve(cwd));
 }
