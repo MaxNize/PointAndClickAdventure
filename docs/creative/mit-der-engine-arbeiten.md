@@ -1,6 +1,6 @@
 # Mit der Engine arbeiten
 
-Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-11-25. Das Zielbild steht im [Autoren-Workflow](../architektur/autoren-workflow.md), das Dateiformat im [Asset-Vertrag](../architektur/asset-vertrag/README.md).
+Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-01. Das Zielbild steht im [Autoren-Workflow](../architektur/autoren-workflow.md), das Dateiformat im [Asset-Vertrag](../architektur/asset-vertrag/README.md).
 
 ## Was schon geht
 
@@ -8,10 +8,11 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-11-25. Das Zie
 |---|---|
 | einen Raum mit Ebenen sehen | geht |
 | Figuren und Gegenstände im Raum sehen, nach Tiefe skaliert und richtig verdeckt | geht |
-| Fehler in deinen Dateien finden | geht: im Browser und mit `npm run validate` |
+| Fehler in deinen Dateien finden | geht: im Browser und mit `npm run validate`, auch in SVG-Dateien und Animationen, siehe [Fehler lesen](#fehler-lesen) |
+| Startdateien für Raum oder Figur anlegen | geht: `npm run scaffold -- room <raum-id>` bzw. `npm run scaffold -- character <figur-id>` (FA-DEV-09). Überschreibt nie etwas. Gegenstand und Rezept folgen. |
 | Hotspot-Aktionen, Dialoge und Zwischensequenzen schreiben | geht: der Validator prüft Form, Verweise, Flags und Dialogknoten, aber nicht, was bei welchem Spielstand passiert |
 | Dialoge und Aktionen im Spiel ausprobieren | noch nicht: Klicken, Kontextmenü, Dialoge abspielen folgen (FA-E-05, FA-E-06, FA-E-19) |
-| die Figur laufen lassen | noch nicht (FA-E-07, FA-E-12) |
+| die Figur laufen lassen | geht: in den Raum klicken. Die Figur geht um Hindernisse herum, bei einem Klick außerhalb der Fläche zum nächsten Punkt darauf, und zeigt die Ansicht ihrer Laufrichtung (FA-E-07, FA-E-08, FA-E-09, FA-E-11). Animationen beim Laufen folgen (FA-E-12). |
 | Animationen einer Figur ansehen | geht: in der Figuren-Vorschau, siehe [Figuren und Gegenstände](#figuren-und-gegenstände) |
 | Änderungen sehen, ohne von vorn zu spielen | geht: Speichern unter `content/` zeigt die Änderung ohne Neuladen. Raum, Position der Figur, Flags und Inventar bleiben (FA-DEV-08). |
 | Koordinaten mit der Maus setzen | teilweise: die begehbare Fläche im Raum-Overlay, Drehpunkte in der Figuren-Vorschau (FA-DEV-10). Spawns, `walkTo`, Tiefe und Basislinien noch im JSON. |
@@ -33,6 +34,7 @@ content/
   rooms/<raum-id>/room.json            Fläche, Tiefe, Spawns, Hotspots, Platzierungen
   characters/<figur-id>/character.svg  drei Ansichten, Teile, Anker
   characters/<figur-id>/character.json Name, Größe, Textfarbe, Drehpunkte
+  characters/<figur-id>/animations.json Animationen je Ansicht, darf vorerst fehlen
   items/<gegenstand-id>/world.svg      Gegenstand im Raum, mit Anker
   dialogs/<dialog-id>.json
   cutscenes/<sequenz-id>.json
@@ -89,4 +91,4 @@ Ist ein Raum ungültig, zeigt das Spiel an seiner Stelle den **Fehlerraum**: Feh
 
 ## Abgeben
 
-Wie bei allen Änderungen: eigener Branch, Pull Request, Freigabe durch eine andere Person ([Entwicklungsprozess](../prozess/entwicklungsprozess.md)). Vor dem PR muss `npm run validate` 0 Fehler melden.
+Wie bei allen Änderungen: eigener Branch, Pull Request, Review durch eine andere Person ist freiwillig ([Entwicklungsprozess](../prozess/entwicklungsprozess.md#review-freiwillig)). Vor dem PR muss `npm run validate` 0 Fehler melden.

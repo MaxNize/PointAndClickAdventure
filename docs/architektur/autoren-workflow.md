@@ -9,7 +9,7 @@ Die Engine stellt **schlanke Werkzeuge** bereit. Sie schreiben oder zeigen nur d
 | Weg | Bewertung |
 |---|---|
 | Spiellogik komplett von Hand in den Assets | verworfen. Räumliche Daten (Polygone, Laufpunkte, Drehpunkte) lassen sich ohne Blick aufs Bild nicht verlässlich setzen. Fehler fallen erst spät auf. |
-| Eigenes Adventure-Studio mit Timeline- und Knoten-Editor | verworfen. Übersteigt die Kapazität von zwei Fullstack-Entwicklern im Semester und konkurriert mit der Engine. |
+| Eigenes Adventure-Studio mit Timeline- und Knoten-Editor | verworfen. Übersteigt die Kapazität des Teams im Semester und konkurriert mit der Engine. |
 | **Schlanke Werkzeuge über dem JSON-Vertrag** | gewählt. Räumliches setzt Creative im Spiel, Erzählerisches schreibt ein Agent aus einer Prosa-Beschreibung. |
 
 ## Wer schreibt was
@@ -33,7 +33,7 @@ Die Engine stellt **schlanke Werkzeuge** bereit. Sie schreiben oder zeigen nur d
 5. **Interaktionen beschreiben:** In Prosa nach der Vorlage unten. Ein Agent schreibt daraus Hotspot-Aktionen, Dialoge und Zwischensequenzen und führt den Validator aus.
 6. **Im Spiel prüfen:** Hot Reload zeigt jede gespeicherte Änderung unter `content/` ohne Neuladen der Seite. Raum, Position, Blickrichtung, Flags und Inventar bleiben (FA-DEV-08). Dialoge und Sequenzen lassen sich direkt starten (FA-DEV-13, FA-DEV-14). Der Inhaltsgraph zeigt, wo Flags und Gegenstände gesetzt und gelesen werden (FA-DEV-12).
 7. **Lösungsweg ergänzen:** Den neuen Abschnitt im Entwicklungsmodus durchspielen, der Rekorder schreibt die Schritte in `walkthrough.json`, Checkpoints per Knopf (FA-DEV-11).
-8. **PR:** Validator und Lösungsweg-Test laufen im Gate (NF-V-01, NF-V-02). Freigabe nach der Freigaberegel in den [Entscheidungen](../entscheidungen.md), nie durch den Autor (EP-03).
+8. **PR:** Validator und Lösungsweg-Test laufen im Gate (NF-V-01, NF-V-02). Review freiwillig ([Entwicklungsprozess](../prozess/entwicklungsprozess.md#review-freiwillig), EP-03).
 
 ## Vorlage Prosa-Beschreibung
 
