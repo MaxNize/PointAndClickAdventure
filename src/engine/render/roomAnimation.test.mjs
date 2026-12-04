@@ -13,11 +13,16 @@ const ROOM = {
   walkable: { outer: [[0, 0], [1000, 0], [1000, 1000], [0, 1000]] },
   depth: { far: { y: 0, scale: 1 }, near: { y: 1080, scale: 1 } },
   spawns: { start: { x: 500, y: 500, facing: "front" } },
-  parts: { zu: { visibleIf: { not: { flag: "offen" } } }, auf: { visibleIf: { flag: "offen" } } },
+  parts: {
+    zu: { visibleIf: { not: { flag: "offen" } } },
+    auf: { visibleIf: { flag: "offen" } },
+    licht: { visibleIf: { hasItem: "kerze" } },
+  },
   animations: [
     { part: "flamme", duration: 1, keyframes: [step(0)] },
     { part: "zu", duration: 1, keyframes: [step(0)] },
     { part: "auf", duration: 1, keyframes: [step(0)] },
+    { part: "licht", duration: 1, keyframes: [step(0)] },
   ],
 };
 
@@ -80,4 +85,16 @@ test("FA-E-24: Binden, Lösen, erneut Binden lässt je Teil genau eine Animation
   assert.deepEqual(running(), ["flamme", "zu"]);
   animations.sync(rt.state);
   assert.deepEqual(running(), ["flamme", "zu"], "erneutes sync startet nichts doppelt");
+});
+
+test("FA-E-24: wechselt ein Flag oder das Inventar über Effekte (FA-E-17), stoppt und startet die Raumanimation", () => {
+  const { animations, running } = counted();
+  const rt = runtime();
+  bindRoomAnimations(animations, rt);
+  rt.runEffects([{ type: "setFlag", flag: "offen" }]);
+  assert.deepEqual(running(), ["auf", "flamme"]);
+  rt.runEffects([{ type: "addItem", item: "kerze" }]);
+  assert.deepEqual(running(), ["auf", "flamme", "licht"]);
+  rt.runEffects([{ type: "clearFlag", flag: "offen" }, { type: "removeItem", item: "kerze" }]);
+  assert.deepEqual(running(), ["flamme", "zu"]);
 });

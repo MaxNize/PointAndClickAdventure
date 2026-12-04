@@ -57,29 +57,31 @@ Die Darstellung übersetzt Klicks in **semantische Befehle**. Der Kern kennt kei
 | `skip()` | Sprechtext oder Zwischensequenz überspringen |
 | `save()` / `load(state)` | Spielstand speichern oder laden |
 
-Der Kern meldet Änderungen als Ereignisse über den Event-Bus, z. B. `roomEntered`, `actorMoved`, `say`, `inventoryChanged`, `dialogOpened`, `cutsceneStarted`, `gameEnded`, `error`. Jedes Ereignis hat einen Typ im Kern.
+Der Kern meldet Änderungen als Ereignisse über den Event-Bus, z. B. `roomEntered`, `actorMoved`, `say`, `flagChanged`, `inventoryChanged`, `dialogOpened`, `cutsceneStarted`, `gameEnded`, `error`. Jedes Ereignis hat einen Typ im Kern.
 
 Der [Lösungsweg](asset-vertrag/ablauf.md#lösungsweg) besteht aus denselben Befehlen. Deshalb kann ihn ein Test ohne Browser abspielen (NF-V-02).
 
 ## Zeitmodell
 
-Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zählt Textdauern herunter und schaltet Schritte von Zwischensequenzen weiter. Effekte wie `walkTo` oder `say` sind fertig, wenn der Kern es nach seiner eigenen Zeit entscheidet, nicht wenn die Darstellung es meldet.
+Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zählt Textdauern herunter und schaltet Effektlisten und Schritte von Zwischensequenzen weiter. Effekte wie `walkTo`, `say` oder `wait` sind fertig, wenn der Kern es nach seiner eigenen Zeit entscheidet, nicht wenn die Darstellung es meldet. `runtime.runEffects(effects)` startet eine Effektliste, `runtime.busy` zeigt, ob noch eine läuft ([Ablauf zur Laufzeit](asset-vertrag/aktionen.md#ablauf-zur-laufzeit), FA-E-17).
 
 - Die Darstellung ruft `tick` pro Frame auf und liest danach die Positionen. Sie setzt Transforms direkt über Refs, ohne React-Re-Render pro Frame (NF-E-02).
-- GSAP animiert nur die Teile einer Figur (`idle`, `walk`, `talk`). Die Position der Figur im Raum kommt immer aus dem Kern.
+- GSAP animiert nur Teile: die einer Figur (`idle`, `walk`, `talk`) und Raumteile (Raumanimationen, FA-E-24). Die Position der Figur im Raum kommt immer aus dem Kern.
 - Der Keyframe-Player in `src/engine/render/animation/` spielt Keyframes auf Teile (`data-part`) ab, für Figuren und Raumteile gleich (FA-DEV-15). GSAP treibt nur die Zeit, das `transform` um den Drehpunkt schreibt der Player selbst.
 - Tests ticken in großen Schritten. Der Ablauf ist deterministisch.
 
-**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar), `events`, `dispatch(command)`, `tick(dtMs)`, `start()` (meldet `roomEntered`) und `setFlag(flag, on?)`. Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }`. Ereignisse (`events.ts`): `actorMoved`, `roomEntered`, `error`, `partVisibilityChanged`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo` und setzt bei `actorMoved` Transform und Ansicht.
+**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar), `events`, `dispatch(command)`, `tick(dtMs)`, `start()` (meldet `roomEntered`), `setFlag(flag, on?)` sowie `runEffects(effects)` und `busy` (FA-E-17). Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }`. Ereignisse (`events.ts`): `actorMoved`, `roomEntered`, `error`, `partVisibilityChanged`, `flagChanged`, `inventoryChanged`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo` und setzt bei `actorMoved` Transform und Ansicht.
 
 **Hot Reload (FA-DEV-08):** Speichern unter `content/` führt `Game.tsx` per Fast Refresh neu aus, ohne Neuladen der Seite. `useRuntime` hält die Laufzeit in einem Ref, das den Refresh überlebt, und ruft nur `replaceContent(content)`: Die Definitionen wechseln, der Zustand bleibt. Ist der aktuelle Raum ungültig oder fehlt er, zeigt die Darstellung den Fehlerraum und die Figur steht, bis der Raum wieder gültig ist.
+
+**Figurenzustand (FA-E-12):** `actorActivity(state, actor)` in `runtime.ts` liefert `walk` (Spielfigur hat einen Weg), sonst `talk` (Akteur spricht noch) oder `idle`. `runtime.speak(actor, ms)` lässt einen Akteur sprechen, `tick` zählt herunter. Dort dockt `say` an (FA-E-18), bis dahin ruft es nur der DEV-Testzugang (`speak`). Wechsel meldet `actorActivityChanged`. `render/actorAnimation.ts` spielt je Figur die gleichnamige Animation in der gezeigten Ansicht, fehlt sie dort, `idle`. `data-animation` am Akteur nennt die laufende.
 
 ## DEV-Testzugang
 
 Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, für E2E-Tests und Werkzeuge:
 
 - `getState()` liefert den Zustand als JSON-Kopie (`StateSnapshot` in `core/runtime/state.ts`, Flags als sortierte Liste, Inventar als Objekt).
-- `dispatch(command)` schickt einen Befehl wie die Darstellung und liefert `{ ok: true }` oder `{ ok: false, error: { code, message } }`.
+- `dispatch(command)` schickt einen Befehl wie die Darstellung und liefert `{ ok: true }` oder `{ ok: false, error: { code, message } }`. `runEffects(effects)` führt eine Effektliste aus wie eine Aktion im Spiel und antwortet genauso (FA-E-17).
 - Der Zugang liegt in `src/engine/dev/testHandle.ts`. `render/useRuntime.ts` lädt ihn dynamisch, nur bei `import.meta.env.DEV`. Der Produktions-Build enthält ihn nicht (FA-DEV-06). Tests warten auf ihn (`waitForEngine` in `e2e/helpers/raum.ts`). `setFlag(flag, on?)` setzt oder löscht ein Flag (FA-E-23). Neue Funktionen kommen in `EngineTestHandle` dazu.
 
 ## Eingabe
@@ -125,7 +127,7 @@ Raum, Figuren und Gegenstände liegen inline im selben DOM.
 - Das **Raum-SVG** bleibt unverändert. Es ist immer nur ein Raum im DOM, und die `hotspot-`-IDs bleiben für FA-E-05, FA-DEV-05 und NF-V-01 direkt zählbar.
 - **Figuren und Gegenstände** präfixt die Engine beim Einbetten: Jede ID wird zu `<instanz>--<id>`, Verweise in `url(#…)` und `href` werden umgeschrieben.
 - Der Vertrag verbietet `<style>`-Elemente, weil CSS-Klassen über Dateien hinweg kollidieren würden.
-- **Raumteile** (`data-part` im Raum-SVG) blendet die Engine über `display` ein und aus und animiert sie mit GSAP. Sonst bleibt das Raum-SVG unverändert ([Asset-Vertrag: Raum](asset-vertrag/raum.md)). Welche Teile sichtbar sind, berechnet `partVisibility` in `core/scene/parts.ts`. Ändert sich ein Flag, meldet die Laufzeit `partVisibilityChanged { part, visible }` je wechselndem Teil. `render/roomParts.ts` setzt danach `display` (FA-E-23). Raumanimationen laufen nur auf sichtbaren Teilen: `runningAnimations` (ebenda) wählt sie, `render/roomAnimation.ts` startet und stoppt sie (FA-E-24).
+- **Raumteile** (`data-part` im Raum-SVG) blendet die Engine über `display` ein und aus und animiert sie mit GSAP. Sonst bleibt das Raum-SVG unverändert ([Asset-Vertrag: Raum](asset-vertrag/raum.md)). Welche Teile sichtbar sind, berechnet `partVisibility` in `core/scene/parts.ts`. Ändert sich ein Flag oder das Inventar, meldet die Laufzeit `partVisibilityChanged { part, visible }` je wechselndem Teil. `render/roomParts.ts` setzt danach `display` (FA-E-23). Raumanimationen laufen nur auf sichtbaren Teilen: `runningAnimations` (ebenda) wählt sie, `render/roomAnimation.ts` startet und stoppt sie (FA-E-24).
 
 ## Fehlerbehandlung
 
@@ -138,7 +140,7 @@ Raum, Figuren und Gegenstände liegen inline im selben DOM.
 
 NF-W-04 (Komplexität ≤ 10) und NF-W-05 (≤ 200 Zeilen) bestimmen den Schnitt:
 
-- Effekte und Bedingungen laufen über eine Registry mit einem Handler je Typ, nicht über ein großes `switch`.
+- Effekte und Bedingungen laufen über eine Registry mit einem Handler je Typ, nicht über ein großes `switch`. Effekt-Handler stehen in `core/effects/handlers.ts`, Flags und Inventar ändert nur `core/state/world.ts`.
 - Zod-Schemas liegen je Asset-Typ in eigenen Dateien.
 - Wegsuche, Polygon-Geometrie und Tiefe sind getrennte Module.
 

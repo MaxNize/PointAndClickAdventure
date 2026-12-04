@@ -1,15 +1,24 @@
 // DEV-Testzugang `window.__engine` (FA-E-07, Engine-Konzept: DEV-Testzugang). Nur im Entwicklungs-Build, dynamisch
 // geladen aus render/useRuntime.ts. E2E-Tests und Werkzeuge lesen den Zustand und schicken Befehle wie die Darstellung.
 // Neue Funktionen (z. B. `setFlag`, FA-E-23) kommen in `EngineTestHandle` und `installTestHandle` dazu.
+import { parseEffects } from "../core/effects/runner.ts";
 import type { CommandResult } from "../core/runtime/commands.ts";
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { snapshotState, type StateSnapshot } from "../core/runtime/state.ts";
 
 export type EngineTestHandle = {
+  /**
+   * Prüft eine Effektliste und führt sie aus wie eine Aktion im Spiel (FA-E-17), z. B.
+   * `[{ type: "if", cond: { flag: "tuer-offen" }, then: [{ type: "addItem", item: "schluessel" }] }]`.
+   * Liefert und meldet `effect.invalid`, wenn die Liste das Schema verletzt. Fehler beim Ausführen kommen als `error`.
+   */
+  runEffects(effects: unknown): CommandResult;
   /** Zustand als JSON-Kopie: Raum, Spielfigur (Position, Blickrichtung, Weg), Flags sortiert, Inventar. */
   getState(): StateSnapshot;
   /** Befehl wie aus der Darstellung, z. B. `{ type: "walkTo", point: [1500, 800] }`. */
   dispatch(command: unknown): CommandResult;
+  /** Lässt einen Akteur `durationMs` lang sprechen, z. B. `speak("player", 2000)` (FA-E-12, bis FA-E-18 nur hier). */
+  speak(actor: string, durationMs: number): void;
   /** Setzt (`on`, Vorgabe) oder löscht ein Flag, z. B. `setFlag("kiste-offen")` (FA-E-23). */
   setFlag(flag: string, on?: boolean): void;
 };
@@ -23,8 +32,18 @@ declare global {
 /** Setzt `window.__engine`. Die Rückgabe entfernt ihn wieder, falls er noch zu dieser Laufzeit gehört. */
 export function installTestHandle(runtime: Runtime): () => void {
   const handle: EngineTestHandle = {
+    runEffects: (effects) => {
+      const parsed = parseEffects(effects);
+      if (!parsed.ok) {
+        runtime.events.emit("error", parsed.error); // wie bei dispatch
+        return parsed;
+      }
+      runtime.runEffects(parsed.effects);
+      return { ok: true };
+    },
     getState: () => snapshotState(runtime.state),
     dispatch: (command) => runtime.dispatch(command),
+    speak: (actor, durationMs) => runtime.speak(actor, durationMs),
     setFlag: (flag, on) => runtime.setFlag(flag, on),
   };
   window.__engine = handle;

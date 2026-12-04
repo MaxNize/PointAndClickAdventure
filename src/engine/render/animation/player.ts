@@ -1,5 +1,6 @@
 // Keyframe-Player (FA-DEV-15): spielt Keyframes mit GSAP auf benannte Teile (`data-part`) ab. Genutzt von der
-// Figuren-Vorschau, den Raumanimationen (render/roomAnimation.ts, FA-E-24), später der Figurenanimation (FA-E-12).
+// Figuren-Vorschau, der Figurenanimation (FA-E-12, render/actorAnimation.ts) und den Raumanimationen (FA-E-24,
+// render/roomAnimation.ts).
 // GSAP treibt nur die Zeit (Kurven, Schleife, Verzögerung) und tweent je Spur ein Pose-Objekt. Das transform schreibt
 // timeline.ts, damit der Drehpunkt in Figur- bzw. Raumkoordinaten gilt, egal wie die Figur eingebettet ist.
 import gsap from "gsap";
