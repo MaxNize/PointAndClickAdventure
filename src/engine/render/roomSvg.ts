@@ -8,12 +8,13 @@ import type { ContentError } from "../core/schema/index.ts";
 import { ROOM_VIEWBOX } from "../core/svg/rules.ts";
 import { buildActor } from "./actorSvg.ts";
 import type { Pose } from "./actorPose.ts";
+import { roomAnimations, startInRoom, type RoomAnimations } from "./roomAnimation.ts";
 import { roomParts, type RoomParts } from "./roomParts.ts";
 import { parseSvg, SVG_NS } from "./svgEmbed.ts";
 
 /**
  * `layout` aufrufen, sobald `element` im Dokument hängt: setzt die Akteure auf ihre Position.
- * `parts` blendet die Raumteile ein und aus (FA-E-23).
+ * `parts` blendet die Raumteile ein und aus (FA-E-23), `animations` spielt die Raumanimationen (FA-E-24).
  */
 export type BuiltRoom = {
   element: SVGSVGElement;
@@ -21,6 +22,7 @@ export type BuiltRoom = {
   layout: () => void;
   place?: PlaceActor;
   parts?: RoomParts;
+  animations?: RoomAnimations;
 };
 
 /** Setzt einen Akteur (Schlüssel wie `data-actor`) auf eine neue Pose, z. B. bei jeder Bewegung (FA-E-07). */
@@ -59,5 +61,6 @@ export function buildRoomSvg(entry: RoomEntry, content: ContentIndex, actors: re
     layers.push(layer);
   }
   const place: PlaceActor = (actor, pose) => places.get(actor)?.(pose);
-  return { element, errors, layout: () => layouts.forEach((l) => l()), place, parts: roomParts(layers, entry.def) };
+  const animations = roomAnimations(entry.def, startInRoom(element));
+  return { element, errors, layout: () => layouts.forEach((l) => l()), place, parts: roomParts(layers, entry.def), animations };
 }
