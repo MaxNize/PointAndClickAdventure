@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm) und FA-E-06 (Kontextmenü). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü) und FA-E-19 (Dialogauswahl). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -94,6 +94,18 @@ classDiagram
     class EndScreen {
         <<React-Komponente>>
     }
+    class DialogChoices {
+        <<React-Komponente>>
+    }
+    class ChoicesSource {
+        <<type>>
+        subscribe(onChange)
+        getSnapshot() DialogChoice[]
+    }
+    class rightClickAction {
+        <<Funktion>>
+        call(runtime) menu, skip oder none
+    }
 
     rafClock ..|> Clock
     Clock ..> Runtime : runLoop ruft tick
@@ -118,10 +130,15 @@ classDiagram
     SpeechBubble ..> ContentIndex : speechPoint
     Game --> EndScreen
     EndScreen ..> Runtime : state.ended, gameEnded
+    Game --> DialogChoices
+    DialogChoices ..> ChoicesSource : useSyncExternalStore
+    ChoicesSource ..> Runtime : state.dialog, dialogOptions, dialogClosed, gameEnded
+    DialogChoices ..> Runtime : Klick wird choose, nach dem Ende nichts
     RoomView ..> BuiltRoom
     RoomView --> ContextMenu : useContextMenu, Rechtsklick
     RoomView ..> targetAt : Hit-Test im DOM
-    ContextMenu ..> Runtime : menuFor, Auswahl wird interact, im Sprechtext skip, nach dem Ende nichts
+    ContextMenu ..> Runtime : menuFor, Auswahl wird interact
+    ContextMenu ..> rightClickAction : Menü nur ohne Skript, im Sprechtext skip, nach dem Ende nichts
     Component <|-- RoomBoundary
     RoomBoundary --> ErrorRoom : bei Ausnahme
 ```

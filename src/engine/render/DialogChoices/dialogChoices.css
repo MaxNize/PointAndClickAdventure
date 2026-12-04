@@ -1,0 +1,36 @@
+/* Dialogauswahl (FA-E-19): schlichte Liste am unteren Rand der 16:9-Bühne, außerhalb des Raum-SVG. Die Größen hängen an
+   der Breite der Bühne (Letterbox wie in game.css und inventory.css), damit die Liste mit dem Spiel skaliert. Neutrale
+   Farben wie das Inventar, bis Creative das Artwork liefert. */
+.dialog-choices {
+  --stage-w: min(100vw, 100vh * 16 / 9);
+  --stage-h: min(100vh, 100vw * 9 / 16);
+  position: absolute;
+  left: calc((100vw - var(--stage-w)) / 2 + var(--stage-w) * 0.1);
+  right: calc((100vw - var(--stage-w)) / 2 + var(--stage-w) * 0.1);
+  bottom: calc((100vh - var(--stage-h)) / 2 + var(--stage-w) * 0.015);
+  margin: 0;
+  padding: calc(var(--stage-w) * 0.008);
+  list-style: none;
+  background: rgb(42 26 20 / 0.88);
+  border-radius: calc(var(--stage-w) * 0.006);
+  font-size: calc(var(--stage-w) * 0.017);
+}
+
+.dialog-choices button {
+  display: block;
+  width: 100%;
+  padding: 0.25em 0.6em;
+  border: 0;
+  border-radius: 0.2em;
+  background: none;
+  color: #f6ecd8;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dialog-choices button:hover,
+.dialog-choices button:focus-visible {
+  background: #5a3a2c;
+  outline: none;
+}

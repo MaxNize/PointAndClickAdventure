@@ -1,0 +1,134 @@
+// Dialog-Ablauf (FA-E-19, Asset-Vertrag: Dialog, Engine-Konzept: Zeitmodell). Eine Zustandsmaschine je offenem Dialog:
+// Zeilen und Effekte eines Knotens laufen über einen eigenen Effekt-Läufer, danach bietet der Dialog die Optionen mit
+// erfüllter Bedingung an und wartet auf `choose`. Die Option führt ihre Effekte aus und folgt `next` oder beendet bei
+// `end`. Nach außen ist der Dialog ein Blocker: Die Effektliste mit `startDialog` steht, bis der Dialog endet.
+// Der Dialog ist flüchtig und steht nicht im Spielstand. `state.dialog` sagt, ob einer offen ist (z. B. für `save.busy`).
+import { createEffectRunner } from "../effects/runner.ts";
+import type { Blocker, EffectContext } from "../effects/types.ts";
+import type { CommandContext, CommandResult } from "../runtime/commands.ts";
+import type { Dialog, DialogNode, Effect } from "../schema/index.ts";
+import { evalCondition } from "../state/conditions.ts";
+
+/** Angebotene Option, wie die Darstellung sie zeigt. */
+export type DialogChoice = { id: string; text: string };
+
+/** Offener Dialog in `GameState.dialog`. `options` ist leer, solange Zeilen oder Effekte laufen. */
+export type OpenDialog = { dialog: string; node: string; options: readonly DialogChoice[] };
+
+type Option = NonNullable<DialogNode["options"]>[number];
+type Phase = { kind: "node"; node: DialogNode } | { kind: "choosing"; offered: Option[] } | { kind: "chosen"; option: Option };
+
+const NONE: readonly DialogChoice[] = Object.freeze([]);
+
+/** Schlüssel der Spielfigur in `lines[].speaker` (Asset-Vertrag: Dialog). */
+const PLAYER_SPEAKER = "player";
+
+/** Wahl der Option je Spielzustand. Nur der offene Dialog steht hier, `choose` findet ihn darüber. */
+const choosers = new WeakMap<object, (option: string) => CommandResult>();
+
+const fail = (code: string, message: string): CommandResult => ({ ok: false, error: { code, message } });
+
+/** Zeile als Effekt `say`, damit sie denselben Weg nimmt wie jeder Sprechtext (FA-E-18). `player` heißt Spielfigur. */
+const lineEffect = (line: DialogNode["lines"][number]): Effect =>
+  line.speaker === PLAYER_SPEAKER ? { type: "say", text: line.text } : { type: "say", text: line.text, speaker: line.speaker };
+
+/**
+ * Öffnet `def` am Knoten `start` und liefert den Blocker für den Effekt-Läufer. Der Knoten muss existieren, das prüft
+ * der Aufrufer. Meldet `dialogOpened`, je Angebot `dialogOptions` und am Ende `dialogClosed`.
+ */
+export function openDialog(ctx: EffectContext, def: Dialog, start: string): Blocker {
+  const { state, events } = ctx;
+  const sub = createEffectRunner(ctx);
+  const view: OpenDialog = { dialog: def.id, node: start, options: NONE };
+  let phase: Phase;
+  let left = false;
+  let closed = false;
+  // Ein Raumwechsel (z. B. `changeRoom` an einer Option, FA-E-16) beendet den Dialog, sobald die laufenden Effekte fertig sind.
+  const offRoom = events.on("roomEntered", () => void (left = true));
+
+  const showOptions = (options: readonly DialogChoice[]) => {
+    view.options = options;
+    events.emit("dialogOptions", { dialog: def.id, node: view.node, options });
+  };
+
+  function close(): void {
+    closed = true;
+    offRoom();
+    choosers.delete(state);
+    if (state.dialog === view) state.dialog = undefined;
+    events.emit("dialogClosed", { dialog: def.id });
+  }
+
+  /** Knoten betreten: Zeilen als Sprechtext, danach die Effekte des Knotens. Liest den Inhalt neu (FA-DEV-08). */
+  function enter(id: string): void {
+    const node = ctx.content.dialogs.get(def.id)?.nodes[id];
+    if (!node) {
+      events.emit("error", { code: "effect.dialog-missing", message: `Dialog „${def.id}“ hat keinen Knoten „${id}“ mehr` });
+      return close();
+    }
+    view.node = id;
+    phase = { kind: "node", node };
+    sub.run([...node.lines.map(lineEffect), ...(node.effects ?? [])]);
+  }
+
+  /** Optionen anbieten, deren Bedingung jetzt erfüllt ist. Ohne solche Option endet der Dialog. */
+  function offer(node: DialogNode): void {
+    const offered = (node.options ?? []).filter((o) => o.if === undefined || evalCondition(o.if, state));
+    if (offered.length === 0) return close();
+    phase = { kind: "choosing", offered };
+    showOptions(offered.map(({ id, text }) => ({ id, text })));
+  }
+
+  /** Ein Schritt der Zustandsmaschine, sobald nichts mehr läuft. */
+  function step(): void {
+    if (left) return close();
+    if (phase.kind === "node") return offer(phase.node);
+    if (phase.kind === "chosen" && phase.option.next !== undefined) return enter(phase.option.next);
+    close();
+  }
+
+  /** Schaltet weiter, bis der Dialog wartet (Sprechtext, Effekt, Auswahl) oder endet. true: Dialog ist zu. */
+  function settle(): boolean {
+    while (!closed) {
+      if (state.ended) close(); // `endGame` verwirft alles, auch die eigenen Effekte (FA-E-22)
+      else if (sub.busy || phase.kind === "choosing") return false;
+      else step();
+    }
+    return true;
+  }
+
+  choosers.set(state, (option) => {
+    const chosen = phase.kind === "choosing" ? phase.offered.find((o) => o.id === option) : undefined;
+    if (!chosen) return fail("command.option-unknown", `Option „${option}“ wird im Dialog „${def.id}“ gerade nicht angeboten`);
+    phase = { kind: "chosen", option: chosen };
+    showOptions(NONE);
+    sub.run(chosen.effects ?? []);
+    settle();
+    return { ok: true };
+  });
+  state.dialog = view;
+  events.emit("dialogOpened", { dialog: def.id, node: start });
+  enter(start);
+
+  return {
+    advance(dtMs) {
+      sub.tick(dtMs);
+      return settle() ? 0 : undefined;
+    },
+    // `skip` überspringt nur die laufende Zeile (FA-E-18), nicht den Dialog.
+    skip: () => sub.skip(),
+  };
+}
+
+/**
+ * Befehl `choose(option)`: wählt eine angebotene Option des offenen Dialogs. Ohne offenen Dialog `command.no-dialog`,
+ * mit einer Option, die gerade nicht angeboten wird, `command.option-unknown`. In beiden Fällen bleibt der Zustand.
+ * Danach läuft der Effekt-Läufer gleich weiter, damit nach `end` der Rest der Liste ohne Warten auf `tick` startet.
+ */
+export function chooseOption(ctx: Pick<CommandContext, "state" | "runEffects">, cmd: { option: string }): CommandResult {
+  const choose = choosers.get(ctx.state);
+  if (!choose) return fail("command.no-dialog", "Kein Dialog offen, „choose“ hat nichts zu wählen");
+  const result = choose(cmd.option);
+  if (result.ok) ctx.runEffects([]);
+  return result;
+}

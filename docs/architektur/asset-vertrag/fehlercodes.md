@@ -69,8 +69,12 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `command.busy` | Laufzeit: Befehl abgelehnt, weil ein Skript läuft (`runtime.busy`). Kein Fehler für den Spieler, die Darstellung zeigt ihn nicht an (FA-E-06) |
 | `command.target-unknown` | Laufzeit: `interact` auf ein Ziel, das es im aktuellen Raum nicht gibt oder das nicht sichtbar ist (FA-E-06) |
 | `command.verb-unknown` | Laufzeit: `interact` mit einem Verb, das am Ziel nicht definiert ist (FA-E-06) |
+| `command.no-dialog` | Laufzeit: `choose` ohne offenen Dialog. Der Zustand bleibt unverändert (FA-E-19) |
+| `command.option-unknown` | Laufzeit: `choose` mit einer Option, die der offene Dialog gerade nicht anbietet (unbekannt, Bedingung nicht erfüllt oder Zeilen laufen noch). Der Zustand bleibt unverändert (FA-E-19) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
 | `effect.speaker-missing` | Laufzeit: Sprecher von `say` gibt es nicht oder er steht nicht sichtbar im aktuellen Raum. Der Text entfällt, die Liste läuft weiter (FA-E-18) |
+| `effect.dialog-missing` | Laufzeit: `startDialog` mit einem Dialog oder Knoten, den es nicht gibt, oder ein Knoten fehlt nach Hot Reload. Der Dialog startet nicht oder schließt, die Liste läuft weiter (FA-E-19) |
+| `effect.dialog-open` | Laufzeit: `startDialog`, während schon ein Dialog offen ist, z. B. als Effekt einer Option. Der Effekt entfällt, der offene Dialog läuft weiter (FA-E-19) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
 | `render.room-failed` | Laufzeit: Ausnahme beim Aufbau des Raums in der Darstellung, die Engine zeigt den Fehlerraum (NF-V-04) |

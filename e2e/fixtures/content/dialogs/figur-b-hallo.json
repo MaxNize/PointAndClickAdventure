@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "figur-b-hallo",
+  "start": "hallo",
+  "nodes": {
+    "hallo": {
+      "lines": [
+        { "speaker": "figur-b", "text": "Hallo." },
+        { "speaker": "player", "text": "Hallo, Figur B." }
+      ],
+      "options": [
+        { "id": "frage", "text": "Was machst du hier?", "next": "warten" },
+        { "id": "kiste", "text": "Die Kiste ist offen.", "if": { "flag": "kiste-offen" }, "next": "warten" },
+        { "id": "tschuess", "text": "Tschüss.", "end": true }
+      ]
+    },
+    "warten": {
+      "lines": [{ "speaker": "figur-b", "text": "Ich warte." }],
+      "options": [
+        {
+          "id": "danke",
+          "text": "Danke, bis später.",
+          "effects": [{ "type": "setFlag", "flag": "mit-figur-b-geredet" }],
+          "end": true
+        }
+      ]
+    }
+  }
+}
