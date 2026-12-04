@@ -8,8 +8,8 @@ Anders als die Klassendiagramme zeigen sie das **Zielmodell** aus dem [Asset-Ver
 
 | Stand | Entitäten |
 |---|---|
-| Zod-Schema in `src/engine/core/schema` | `GAME`, `ROOM` mit allem, was `room.json` enthält, `CHARACTER`, `ANIMATION`, `DIALOG` mit Knoten, Zeilen und Optionen, `CUTSCENE`, `EFFECT`, `CONDITION` |
-| nur Vertragsentwurf, noch ohne Schema | `ITEM`, `ITEM_COMBINATION`, `RECIPE` ([Gegenstand](asset-vertrag/gegenstand.md)), `WALKTHROUGH_STEP`, `STATE`, `INVENTORY_ENTRY` ([Lösungsweg und Zustand](asset-vertrag/ablauf.md)) |
+| Zod-Schema in `src/engine/core/schema` | `GAME`, `ROOM` mit allem, was `room.json` enthält, `CHARACTER`, `ANIMATION`, `DIALOG` mit Knoten, Zeilen und Optionen, `CUTSCENE`, `EFFECT`, `CONDITION`, `ITEM`, `ITEM_COMBINATION` |
+| nur Vertragsentwurf, noch ohne Schema | `RECIPE` ([Gegenstand](asset-vertrag/gegenstand.md)), `WALKTHROUGH_STEP`, `STATE`, `INVENTORY_ENTRY` ([Lösungsweg und Zustand](asset-vertrag/ablauf.md)) |
 | ohne eigene Datei | `FLAG` |
 
 ## Lesart
@@ -92,6 +92,7 @@ erDiagram
     ITEM {
         id id PK
         string name
+        string description
         string type "alchemie oder quest"
         int maxCount "nur bei quest"
     }

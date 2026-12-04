@@ -10,11 +10,12 @@ export type ContentFileKind =
   | "dialog"
   | "cutscene"
   | "item"
-  | "itemWorld";
+  | "itemWorld"
+  | "itemIcon";
 
 export type ClassifiedPath =
   | { kind: ContentFileKind; id: string }
-  /** im Vertrag vorgesehen, aber noch ohne Schema (Icons, Rezepte, Lösungsweg, Zustände) */
+  /** im Vertrag vorgesehen, aber noch ohne Schema (Rezepte, Lösungsweg, Zustände) */
   | { kind: "later" }
   | { kind: "unknown" };
 
@@ -31,7 +32,7 @@ const RULES: ReadonlyArray<[RegExp, ContentFileKind | "later"]> = [
   [new RegExp(`^content/cutscenes/${SEG}\\.json$`), "cutscene"],
   [new RegExp(`^content/items/${SEG}/world\\.svg$`), "itemWorld"],
   [new RegExp(`^content/items/${SEG}/item\\.json$`), "item"],
-  [/^content\/items\/[^/]+\/icon\.svg$/, "later"],
+  [new RegExp(`^content/items/${SEG}/icon\\.svg$`), "itemIcon"],
   [/^content\/recipes\/[^/]+\.json$/, "later"],
   [/^content\/walkthrough\.json$/, "later"],
   [/^content\/states\/(manual\/)?[^/]+\.json$/, "later"],

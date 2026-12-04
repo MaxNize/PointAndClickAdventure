@@ -37,7 +37,9 @@ content/
   characters/<figur-id>/character.svg  drei Ansichten, Teile, Anker
   characters/<figur-id>/character.json Name, Größe, Textfarbe, Drehpunkte
   characters/<figur-id>/animations.json Animationen je Ansicht, darf vorerst fehlen
+  items/<gegenstand-id>/item.json      Name, Beschreibung, Typ, Höchstmenge, Kombinationen
   items/<gegenstand-id>/world.svg      Gegenstand im Raum, mit Anker
+  items/<gegenstand-id>/icon.svg       Inventar-Icon, viewBox 0 0 128 128, Pflicht
   dialogs/<dialog-id>.json
   cutscenes/<sequenz-id>.json
 ```
@@ -70,6 +72,7 @@ Neue Punkte anlegen oder löschen geht noch nicht. Dafür die Punktliste in `wal
 - **Animationen ansehen:** `npm run dev` starten und `http://localhost:5173/?dev=figuren` öffnen (Port wie angezeigt). Die Figuren-Vorschau zeigt je Figur jede Animation aus `animations.json` in jeder Ansicht, in der sie definiert ist. „Abspielen“ startet sie, „Stopp“ setzt die Figur in die Ruhepose zurück. Nach einer Änderung an `animations.json` die Seite neu laden. Die Vorschau gibt es nur im Entwicklungsmodus (FA-DEV-15).
 - **Drehpunkte setzen:** In der Figuren-Vorschau bei einer Figur auf **Drehpunkte setzen** klicken. Je Ansicht erscheint die Figur mit einem Kreis je Teil: weiß gesetzt, hohl noch nicht gesetzt (er steht dann in der Mitte des Teils), gelb geändert. Kreise ziehen, dann **Drehpunkte speichern**. Das schreibt nur die geänderten Werte nach `pivots.<ansicht>.<teil>` in `character.json`, die Vorschau spielt danach ohne Neuladen mit den neuen Drehpunkten. Die Koordinaten gelten im Koordinatensystem des Elements, in dem das Teil liegt, wie im [Asset-Vertrag](../architektur/asset-vertrag/figur.md) (FA-DEV-10).
 - **Die vorhandenen Figuren aus den Generatoren** (`creative/temp`) passen noch nicht: eine Datei je Ansicht, CSS-Klassen, kein `data-part`, kein Anker. Ein Export-Schritt in den Generatoren soll sie umwandeln. Bis er steht, sind sie im Spiel nicht nutzbar.
+- Ein **Gegenstand** braucht eine gültige `item.json` mit `name`, `description` (Text bei „Ansehen“) und `type`: `quest` mit `maxCount` (Höchstmenge ≥ 1) oder `alchemie` ohne `maxCount`. Ohne sie gibt es den Gegenstand nicht, auch wenn `world.svg` da ist. Pflicht ist außerdem `icon.svg` mit viewBox `0 0 128 128` (sonst `item.icon-missing`). Liegt der Gegenstand in einem Raum, kommt `world.svg` mit genau einem `data-part="anchor"` dazu. Details: [Gegenstand](../architektur/asset-vertrag/gegenstand.md) (FA-G-11). Ein Gerüst für Gegenstände gibt es noch nicht.
 
 ## Dialoge und Zwischensequenzen
 

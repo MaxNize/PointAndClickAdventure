@@ -48,6 +48,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `item.quest-max-missing` | Questgegenstand ohne Höchstmenge |
 | `item.alchemie-max-forbidden` | Alchemiegegenstand mit Höchstmenge |
 | `item.world-missing` | Platzierter Gegenstand ohne `world.svg` |
+| `item.icon-missing` | `icon.svg` fehlt neben `item.json` |
 | `recipe.result-quest` | Rezept erzeugt einen Questgegenstand |
 | `recipe.result-duplicate` | Zwei Rezepte für denselben Gegenstand |
 | `recipe.unlock-cleared` | Ein Effekt löscht ein Meilenstein-Flag |
