@@ -25,7 +25,9 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 
 **Einsatzorte** sind die `useItem`-Einträge an Hotspots und die `give`-Einträge an Figuren. Ein Rätsel setzt dort ein Flag (FA-G-02), eine Information erscheint per `say` (FA-G-08). Ob ein Gegenstand beim Einsetzen verbraucht wird, legt jeder Einsatzort selbst mit `removeItem` fest.
 
-**Menge:** Das Inventar führt je Gegenstand eine Anzahl. `addItem` und `pickUp` erhöhen sie um 1. Bei einem Questgegenstand, der seine Höchstmenge erreicht hat, lehnt die Engine das ab (Ereignis `inventory.quest-limit`), und der Raumgegenstand bleibt liegen. Annahme bis zur Antwort von Creative: Die Höchstmenge gilt für den aktuellen Bestand, nicht für alle je erhaltenen Exemplare.
+**Menge:** Das Inventar führt je Gegenstand eine Anzahl. `addItem` und `pickUp` erhöhen sie um 1. Bei einem Questgegenstand, der seine Höchstmenge erreicht hat, lehnt die Engine das ab (Ereignis `error` mit Code `inventory.quest-limit`), der Bestand bleibt bei `maxCount`, und der Raumgegenstand bleibt liegen. Jeder Erhalt läuft über `world.addItem` in `core/state/world.ts`, dort steht die Prüfung (FA-G-07). Annahme bis zur Antwort von Creative: Die Höchstmenge gilt für den aktuellen Bestand, nicht für alle je erhaltenen Exemplare.
+
+**Inventar-Anzeige (FA-G-10):** Je Gegenstand mit Anzahl ≥ 1 ein Eintrag mit dem inline eingebetteten `icon.svg` (IDs mit Präfix `inventar-<gegenstand-id>--`), dem `name` als zugänglichem Text und der Anzahl ab 2. Die Einträge stehen in der Reihenfolge, in der die Gegenstände ins Inventar kamen.
 
 ```json
 {

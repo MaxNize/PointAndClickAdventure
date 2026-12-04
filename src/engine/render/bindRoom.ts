@@ -4,6 +4,7 @@ import type { Runtime } from "../core/runtime/runtime.ts";
 import { PLAYER } from "../core/runtime/runtime.ts";
 import { bindAnimations } from "./actorAnimation.ts";
 import type { Point } from "../core/schema/index.ts";
+import { bindItems } from "./items/roomItems.ts";
 import { bindParts } from "./roomParts.ts";
 import type { BuiltRoom } from "./roomSvg.ts";
 
@@ -27,6 +28,8 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   const offAnimations = bindAnimations(room.animators ?? new Map(), runtime);
   // Raumteile nach visibleIf (FA-E-23).
   const offParts = room.parts && bindParts(room.parts, runtime);
+  // Aufgenommene Gegenstände (FA-G-09).
+  const offItems = bindItems(room.element, runtime);
 
   const onClick = (event: MouseEvent) => {
     if (event.button !== 0) return;
@@ -38,6 +41,7 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
     off();
     offAnimations();
     offParts?.();
+    offItems();
     room.element.removeEventListener("click", onClick);
   };
 }
