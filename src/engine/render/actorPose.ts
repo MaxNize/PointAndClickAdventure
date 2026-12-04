@@ -1,7 +1,7 @@
 // Position, Skalierung und Ansicht eines eingebetteten Akteurs (FA-E-07, FA-E-10, FA-E-11). Läuft beim Aufbau und
 // bei jeder Bewegung und setzt nur Attribute, ohne React-Re-Render pro Frame (Engine-Konzept: Zeitmodell).
 import { depthScale } from "../core/scene/depth.ts";
-import { viewOfFacing } from "../core/scene/view.ts";
+import { viewOfFacing, type View } from "../core/scene/view.ts";
 import type { Facing, Room } from "../core/schema/index.ts";
 
 /** Wo ein Akteur steht und wohin er schaut, in viewBox-Einheiten des Raums. */
@@ -17,6 +17,8 @@ export type PoseTarget = {
   depth: Room["depth"];
   /** Raumeinheiten je Einheit der viewBox bei Skalierung 1 */
   unit: number;
+  /** Nach jedem Wechsel der Ansicht, mit Name und Gruppe der neuen Ansicht (Figurenanimation, FA-E-12). */
+  onView?: (view: View, group: Element) => void;
 };
 
 const ACTIVE = "data-active-anchor";
@@ -58,10 +60,13 @@ export function actorPlacer(t: PoseTarget): (pose: Pose) => void {
   return (pose) => {
     const view = viewElement(t, pose.facing) ?? shown;
     if (!view) return;
-    if (view !== shown) showView(t, view);
+    const changed = view !== shown;
+    if (changed) showView(t, view);
     shown = view;
     const p = offsets.get(view) ?? anchorOffset(t.body);
     offsets.set(view, p);
+    // Erst nach dem Messen, damit der Anker in der Ruhepose gemessen wird.
+    if (changed) t.onView?.(viewOfFacing(pose.facing).view, view);
     const scale = depthScale(pose.y, t.depth) * t.unit;
     const sx = viewOfFacing(pose.facing).flipped ? -scale : scale;
     t.outer.setAttribute("transform", `translate(${pose.x} ${pose.y}) scale(${sx} ${scale}) translate(${-p.x} ${-p.y})`);

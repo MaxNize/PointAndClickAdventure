@@ -74,6 +74,8 @@ Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zäh
 
 **Hot Reload (FA-DEV-08):** Speichern unter `content/` führt `Game.tsx` per Fast Refresh neu aus, ohne Neuladen der Seite. `useRuntime` hält die Laufzeit in einem Ref, das den Refresh überlebt, und ruft nur `replaceContent(content)`: Die Definitionen wechseln, der Zustand bleibt. Ist der aktuelle Raum ungültig oder fehlt er, zeigt die Darstellung den Fehlerraum und die Figur steht, bis der Raum wieder gültig ist.
 
+**Figurenzustand (FA-E-12):** `actorActivity(state, actor)` in `runtime.ts` liefert `walk` (Spielfigur hat einen Weg), sonst `talk` (Akteur spricht noch) oder `idle`. `runtime.speak(actor, ms)` lässt einen Akteur sprechen, `tick` zählt herunter. Dort dockt `say` an (FA-E-18), bis dahin ruft es nur der DEV-Testzugang (`speak`). Wechsel meldet `actorActivityChanged`. `render/actorAnimation.ts` spielt je Figur die gleichnamige Animation in der gezeigten Ansicht, fehlt sie dort, `idle`. `data-animation` am Akteur nennt die laufende.
+
 ## DEV-Testzugang
 
 Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, für E2E-Tests und Werkzeuge:

@@ -6,6 +6,7 @@ import { drawOrder } from "../core/scene/drawOrder.ts";
 import { HOTSPOTS, roomLayerOrder } from "../core/scene/layers.ts";
 import type { ContentError } from "../core/schema/index.ts";
 import { ROOM_VIEWBOX } from "../core/svg/rules.ts";
+import type { ActorAnimator } from "./actorAnimation.ts";
 import { buildActor } from "./actorSvg.ts";
 import type { Pose } from "./actorPose.ts";
 import { roomParts, type RoomParts } from "./roomParts.ts";
@@ -21,6 +22,8 @@ export type BuiltRoom = {
   layout: () => void;
   place?: PlaceActor;
   parts?: RoomParts;
+  /** Figurenanimation je Akteur (Schlüssel wie `data-actor`), nur Figuren (FA-E-12) */
+  animators?: ReadonlyMap<string, ActorAnimator>;
 };
 
 /** Setzt einen Akteur (Schlüssel wie `data-actor`) auf eine neue Pose, z. B. bei jeder Bewegung (FA-E-07). */
@@ -43,6 +46,7 @@ export function buildRoomSvg(entry: RoomEntry, content: ContentIndex, actors: re
   for (const c of children) if (c.localName !== "g") element.append(document.importNode(c, true));
   const layouts: Array<() => void> = [];
   const places = new Map<string, (pose: Pose) => void>();
+  const animators = new Map<string, ActorAnimator>();
   const layers: Element[] = [];
   for (const item of drawOrder(order, entry.def, actors)) {
     if ("actor" in item) {
@@ -51,6 +55,7 @@ export function buildRoomSvg(entry: RoomEntry, content: ContentIndex, actors: re
       if (built.element) element.append(built.element);
       layouts.push(built.layout);
       if (built.place) places.set(item.actor.key, built.place);
+      if (built.animator) animators.set(item.actor.key, built.animator);
       continue;
     }
     const layer = document.importNode(groups.find((g) => g.getAttribute("id") === item.layer)!, true);
@@ -59,5 +64,6 @@ export function buildRoomSvg(entry: RoomEntry, content: ContentIndex, actors: re
     layers.push(layer);
   }
   const place: PlaceActor = (actor, pose) => places.get(actor)?.(pose);
-  return { element, errors, layout: () => layouts.forEach((l) => l()), place, parts: roomParts(layers, entry.def) };
+  const layout = () => layouts.forEach((l) => l());
+  return { element, errors, layout, place, parts: roomParts(layers, entry.def), animators };
 }
