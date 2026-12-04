@@ -1,6 +1,7 @@
 // Laufzeit des Kerns (FA-E-07, Engine-Konzept: Zeitmodell, Befehle und Ereignisse). Besitzt Zustand und Zeit:
 // `dispatch` nimmt Befehle an, `tick` lässt die Zeit laufen, Änderungen kommen über den Event-Bus.
 import type { ContentIndex } from "../content/load.ts";
+import { refuseAfterEnd } from "../effects/ending/ending.ts";
 import { createEffectRunner } from "../effects/runner.ts";
 import { createApproach } from "../interaction/approach.ts";
 import { partChanges, partVisibility } from "../scene/parts.ts";
@@ -81,8 +82,10 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
   };
   // Hinlaufen, dann handeln (FA-E-06).
   const approach = createApproach({ get content() { return content; }, state, face });
-  // Ein leerer Weg gilt als Ankunft: Nach einem Raumwechsel darf keine Aktion aus dem alten Raum mehr feuern.
+  // Ein leerer Weg gilt als Ankunft: Nach einem Raumwechsel darf keine Aktion aus dem alten Raum mehr feuern, nach dem
+  // Spielende (`endGame` leert den Weg, FA-E-22) gar keine.
   events.on("roomEntered", () => approach.cancel());
+  events.on("gameEnded", () => approach.cancel());
   // Zuletzt gemeldeter Zustand je Akteur, fehlend heißt `idle`. Abgleich nach jedem Befehl und jedem Tick.
   const reported = new Map<string, ActorActivity>();
   const syncActivities = () => {
@@ -110,12 +113,13 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
     },
     dispatch(command) {
       const ctx = { content, state, effects, busy: effects.busy, approach, runEffects: (list: readonly Effect[]) => effects.run(list) };
-      const result = runCommand(ctx, command);
+      const result = refuseAfterEnd(state) ?? runCommand(ctx, command);
       if (!result.ok) events.emit("error", result.error);
       syncActivities();
       return result;
     },
     tick(dtMs) {
+      if (state.ended) return; // Nach dem Spielende steht die Zeit (FA-E-22).
       const room = content.rooms.get(state.room);
       if (room && advance(state.player, room.def, speed, dtMs)) {
         const { x, y, facing, path } = state.player;

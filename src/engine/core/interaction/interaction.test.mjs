@@ -270,3 +270,16 @@ test("FA-E-06: ein say bei Ankunft meldet talk im selben Tick, ohne idle dazwisc
   assert.deepEqual(activities, ["walk", "talk"], "Ankunft und Sprechbeginn im selben Tick");
   assert.equal(rt.state.speech?.text, "Eine Kiste.");
 });
+
+test("FA-E-22: das Spielende verwirft die vorgemerkte Aktion, obwohl endGame den Weg leert", () => {
+  const rt = createRuntime(content(), START);
+  const facings = [];
+  rt.events.on("actorMoved", (e) => facings.push(e.facing));
+  rt.dispatch({ type: "interact", target: "hotspot-kiste", verb: "open" });
+  rt.runEffects([{ type: "wait", ms: 100 }, { type: "endGame" }]);
+  rt.tick(200); // Weg läuft, dann endet das Spiel im selben Tick
+  assert.equal(rt.state.ended, true);
+  assert.deepEqual(rt.state.player.path, [], "endGame leert den Weg, das sähe wie eine Ankunft aus");
+  assert.ok(!facings.includes("back"), `keine Drehung zur Kiste: ${facings}`);
+  assert.equal(rt.state.flags.has("kiste-offen"), false);
+});

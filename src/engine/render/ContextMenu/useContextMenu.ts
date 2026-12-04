@@ -12,7 +12,8 @@ export type ContextMenuState = {
   menu: OpenMenu | undefined;
   /**
    * Rechtsklick in den Raum: unterdrückt das Browser-Menü, öffnet das Menü des getroffenen Ziels oder schließt es.
-   * Während eines Sprechtexts überspringt er ihn stattdessen (`skip`, FA-E-18), wie der Linksklick.
+   * Während eines Sprechtexts überspringt er ihn stattdessen (`skip`, FA-E-18), wie der Linksklick. Nach dem Spielende
+   * schickt er nichts und öffnet nichts (FA-E-22).
    */
   open(event: MouseEvent): void;
   close(): void;
@@ -24,12 +25,14 @@ export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
   const [menu, setMenu] = useState<OpenMenu>();
   const close = useCallback(() => setMenu(undefined), []);
 
-  // Raumwechsel schließt das Menü.
+  // Raumwechsel und Spielende schließen das Menü.
   useEffect(() => runtime?.events.on("roomEntered", close), [runtime, close]);
+  useEffect(() => runtime?.events.on("gameEnded", close), [runtime, close]);
 
   const open = useCallback(
     (event: MouseEvent) => {
       event.preventDefault();
+      if (runtime?.state.ended) return setMenu(undefined);
       if (runtime?.state.speech) {
         runtime.dispatch({ type: "skip" });
         return setMenu(undefined);
@@ -46,7 +49,7 @@ export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
       const target = menu?.target;
       setMenu(undefined);
       // `command.busy` (ein Skript läuft) ist kein Fehler für den Spieler, die Auswahl verfällt still.
-      if (runtime && target && entry.kind === "verb") runtime.dispatch({ type: "interact", target, verb: entry.verb });
+      if (runtime && !runtime.state.ended && target && entry.kind === "verb") runtime.dispatch({ type: "interact", target, verb: entry.verb });
     },
     [runtime, menu],
   );

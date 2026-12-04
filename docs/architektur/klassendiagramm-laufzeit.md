@@ -35,7 +35,7 @@ classDiagram
         flags: Set~string~
         inventory: Map
         speaking: Map
-        speech?: SpeechLine
+        speech?: SpeechLine, ended: boolean
     }
     class SpeechLine {
         <<type>>
@@ -78,7 +78,7 @@ classDiagram
         inventoryChanged
         partVisibilityChanged
         say: SpeechLine
-        sayEnded
+        sayEnded, gameEnded
         error: RuntimeError
     }
     class World {
@@ -105,7 +105,7 @@ classDiagram
     }
     class EffectHandlers {
         <<Registry>>
-        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say
+        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, endGame
     }
     class pickUp {
         <<Handler>>
@@ -114,27 +114,17 @@ classDiagram
     class Command {
         <<Zod>>
         type: walkTo, skip oder interact
-        point: Point
-        target, verb: nur interact
+        point: Point, bei interact target und verb
     }
     class CommandContext {
         <<type>>
-        content, state
-        effects: skip
-        busy: boolean
-        approach: Approach
-        runEffects(effects)
-    }
-    class ALLOWED_WHILE_BUSY {
-        <<Liste>>
-        skip, mit FA-E-19 choose
+        content, state, effects: skip
+        busy, approach, runEffects(effects)
     }
     class Approach {
         <<type>>
         pending: boolean
-        start(goal, then) Ergebnis
-        cancel()
-        arrive()
+        start(goal, then), cancel(), arrive()
     }
     class CommandResult {
         <<type>>
@@ -156,6 +146,7 @@ classDiagram
         runEffects(effects) CommandResult
         setFlag(flag, on?)
         speak(actor, durationMs)
+        ended() boolean, errors() RuntimeError[]
     }
 
     Runtime *-- GameState
@@ -163,8 +154,8 @@ classDiagram
     Runtime ..> ContentIndex : createRuntime liest
     Runtime ..> Command : dispatch prüft
     Runtime ..> CommandContext : je Befehl
-    CommandContext ..> ALLOWED_WHILE_BUSY : sonst command.busy
-    Runtime *-- Approach : arrive im tick, cancel bei roomEntered
+    CommandContext ..> ALLOWED_WHILE_BUSY : busy, sonst command.busy, Liste skip, mit FA-E-19 choose
+    Runtime *-- Approach : arrive im tick, cancel bei roomEntered und gameEnded
     CommandContext o-- Approach : interact, cancel je Befehl
     Runtime ..> CommandResult
     Runtime *-- World : einziger Weg für Flags und Inventar

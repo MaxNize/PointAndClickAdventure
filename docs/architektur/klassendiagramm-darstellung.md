@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar) und FA-E-06 (Kontextmenü). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm) und FA-E-06 (Kontextmenü). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -91,6 +91,9 @@ classDiagram
         <<Funktion>>
         call(element) Ziel-ID oder undefined
     }
+    class EndScreen {
+        <<React-Komponente>>
+    }
 
     rafClock ..|> Clock
     Clock ..> Runtime : runLoop ruft tick
@@ -113,10 +116,12 @@ classDiagram
     Game --> SpeechBubble
     SpeechBubble ..> Runtime : say, sayEnded, actorMoved
     SpeechBubble ..> ContentIndex : speechPoint
+    Game --> EndScreen
+    EndScreen ..> Runtime : state.ended, gameEnded
     RoomView ..> BuiltRoom
     RoomView --> ContextMenu : useContextMenu, Rechtsklick
     RoomView ..> targetAt : Hit-Test im DOM
-    ContextMenu ..> Runtime : menuFor, Auswahl wird interact, im Sprechtext skip
+    ContextMenu ..> Runtime : menuFor, Auswahl wird interact, im Sprechtext skip, nach dem Ende nichts
     Component <|-- RoomBoundary
     RoomBoundary --> ErrorRoom : bei Ausnahme
 ```
