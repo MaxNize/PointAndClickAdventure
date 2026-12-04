@@ -1,6 +1,7 @@
 // Zustand des Kontextmenüs in der Darstellung (FA-E-06, Engine-Konzept: Eingabe und Kontextmenü). Nur, ob und wo das
 // Menü offen ist. Was darin steht, sagt der Kern (`menuFor`), die Auswahl geht als Befehl `interact` an den Kern.
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { clickSkips } from "../../core/effects/cutscene/cutscene.ts";
 import { menuFor, type Menu, type MenuEntry } from "../../core/interaction/menu.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import { targetAt } from "../input/targetAt.ts";
@@ -12,8 +13,8 @@ export type ContextMenuState = {
   menu: OpenMenu | undefined;
   /**
    * Rechtsklick in den Raum: unterdrückt das Browser-Menü, öffnet das Menü des getroffenen Ziels oder schließt es.
-   * Während eines Sprechtexts überspringt er ihn stattdessen (`skip`, FA-E-18), wie der Linksklick. Nach dem Spielende
-   * schickt er nichts und öffnet nichts (FA-E-22).
+   * Während eines Sprechtexts oder einer Zwischensequenz schickt er stattdessen `skip` (FA-E-18, FA-E-20), wie der
+   * Linksklick. Nach dem Spielende schickt er nichts und öffnet nichts (FA-E-22).
    */
   open(event: MouseEvent): void;
   close(): void;
@@ -33,7 +34,7 @@ export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
     (event: MouseEvent) => {
       event.preventDefault();
       if (runtime?.state.ended) return setMenu(undefined);
-      if (runtime?.state.speech) {
+      if (runtime && clickSkips(runtime.state)) {
         runtime.dispatch({ type: "skip" });
         return setMenu(undefined);
       }

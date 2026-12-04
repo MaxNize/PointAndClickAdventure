@@ -14,6 +14,9 @@ export type PlayerState = {
   path: Point[];
 };
 
+/** Nebenfigur, die sich seit dem Betreten des Raums bewegt oder gedreht hat (FA-E-20), mit ihrer Figur-ID. */
+export type FigureState = PlayerState & { character: string };
+
 export type GameState = {
   room: string;
   player: PlayerState;
@@ -25,6 +28,15 @@ export type GameState = {
   speech?: SpeechLine | undefined;
   /** true nach dem Effekt `endGame` (FA-E-22). Danach lehnt der Kern Befehle ab. Nicht im Spielstand, nicht in `StateSnapshot`. */
   ended: boolean;
+  /**
+   * Nebenfiguren nach `walkTo` oder `face`: Akteur (`figur-<figur-id>`) → Pose (FA-E-20). Ohne Eintrag steht die Figur an
+   * ihrer Platzierung. Flüchtig für die Dauer des Raumaufenthalts, nicht in `StateSnapshot` und nicht im Spielstand.
+   */
+  figures: Map<string, FigureState>;
+  /** Akteur → laufende Animation aus `playAnimation` (FA-E-20). Flüchtig. */
+  animating: Map<string, string>;
+  /** Laufende Zwischensequenzen, äußerste zuerst (FA-E-20). Flüchtig. */
+  cutscenes: string[];
 };
 
 /** Zustand als reines JSON, z. B. für den DEV-Testzugang und Vergleiche in Tests. */
@@ -39,7 +51,8 @@ export type StateSnapshot = {
 /** Spielfigur am Spawn. Fehlt Raum oder Spawn, steht sie bei (0, 0). Das meldet der Content-Validator. */
 export function initialGameState(content: ContentIndex, room: string, spawn: string): GameState {
   const at = content.rooms.get(room)?.def.spawns[spawn] ?? { x: 0, y: 0, facing: "front" as const };
-  return { room, player: { x: at.x, y: at.y, facing: at.facing, path: [] }, flags: new Set(), inventory: new Map(), speaking: new Map(), ended: false };
+  return { room, player: { x: at.x, y: at.y, facing: at.facing, path: [] }, flags: new Set(), inventory: new Map(), speaking: new Map(), ended: false,
+    figures: new Map(), animating: new Map(), cutscenes: [] };
 }
 
 export function snapshotState(state: GameState): StateSnapshot {

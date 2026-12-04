@@ -1,6 +1,7 @@
 // Verbindet einen gezeichneten Raum mit der Laufzeit (FA-E-07, Engine-Konzept: Eingabe, Zeitmodell).
 // Linksklick → Befehl `walkTo` (auf ein Interaktionsziel zu dessen `walkTo`-Punkt, FA-E-06), während eines Sprechtexts
-// `skip` (FA-E-18). `actorMoved` → Transform des Akteurs über `place`.
+// und einer Zwischensequenz `skip` (FA-E-18, FA-E-20). `actorMoved` → Transform des Akteurs über `place`.
+import { clickSkips } from "../core/effects/cutscene/cutscene.ts";
 import { clickCommand } from "../core/interaction/menu.ts";
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { PLAYER } from "../core/runtime/runtime.ts";
@@ -29,6 +30,7 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   const off = runtime.events.on("actorMoved", (e) => room.place?.(e.actor, e));
   // Stand der Laufzeit übernehmen, falls er vom Spawn abweicht (z. B. nach erneutem Einhängen).
   room.place?.(PLAYER, runtime.state.player);
+  for (const [actor, pose] of runtime.state.figures) room.place?.(actor, pose); // bewegte Nebenfiguren (FA-E-20)
   // Nach `place`, damit jede Figur ihre Ansicht schon kennt (FA-E-12).
   const offAnimations = bindAnimations(room.animators ?? new Map(), runtime);
   // Raumteile nach visibleIf (FA-E-23).
@@ -42,7 +44,7 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
     if (event.button !== 0) return;
     if (runtime.state.ended) return; // Nach dem Spielende schickt die Darstellung keine Befehle mehr (FA-E-22).
     const point = toRoomPoint(room.element, event.clientX, event.clientY);
-    if (runtime.state.speech) runtime.dispatch({ type: "skip" });
+    if (clickSkips(runtime.state)) runtime.dispatch({ type: "skip" });
     else if (point) runtime.dispatch(clickCommand(runtime.content, runtime.state, targetAt(event.target), point));
   };
   room.element.addEventListener("click", onClick);

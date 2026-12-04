@@ -13,6 +13,7 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-04. Das Zie
 | Hotspot-Aktionen, Dialoge und Zwischensequenzen schreiben | geht: der Validator prüft Form, Verweise, Flags und Dialogknoten, aber nicht, was bei welchem Spielstand passiert |
 | Aktionen im Spiel ausprobieren | geht: Rechtsklick auf Hotspot, Figur oder Gegenstand öffnet das Kontextmenü mit „Ansehen“ und den Verben aus `room.json`. Nach der Auswahl läuft die Figur hin, dann laufen die Effekte, z. B. „Ansehen“ und „Reden“ mit Textblase, „Nehmen“ legt den Gegenstand ins Inventar. Ein Linksklick auf ein Ziel lässt die Figur zu dessen `walkTo`-Punkt laufen (FA-E-05, FA-E-06, FA-G-09). „Gegenstand benutzen …“ und „Geben …“ stehen im Menü, das Anwenden folgt (FA-E-14). |
 | Dialoge im Spiel abspielen | noch nicht (FA-E-19) |
+| Zwischensequenzen abspielen (`startCutscene`) | geht: die Schritte laufen ohne Eingabe nacheinander. Figuren laufen (`walkTo` mit `character` oder Spielfigur, zu Punkt oder Hotspot), drehen sich (`face`), spielen eine Animation aus `animations.json` einmal (`playAnimation`), sprechen, warten. Ein Klick überspringt den Rest: Flags, Inventar und Positionen gelten sofort, Texte entfallen. Eine Nebenfigur steht nach dem Betreten oder Neuladen wieder an ihrer Platzierung. Ausprobieren in der Browser-Konsole mit `window.__engine.runEffects([{ "type": "startCutscene", "cutscene": "<sequenz-id>" }])` (FA-E-20) |
 | die Figur laufen lassen | geht: in den Raum klicken. Die Figur geht um Hindernisse herum, bei einem Klick außerhalb der Fläche zum nächsten Punkt darauf, und zeigt die Ansicht ihrer Laufrichtung (FA-E-07, FA-E-08, FA-E-09, FA-E-11). Sie spielt dabei `walk`, im Stehen `idle` (FA-E-12). |
 | Figuren sprechen lassen (`say`) | geht: Textblase über dem Kopf in der `textColor` der Figur, die Figur spielt `talk`. Die Dauer kommt aus `text` in `game.json`, ein Klick überspringt den Text (FA-E-18). Auslösen über „Ansehen“ oder „Reden“ im Kontextmenü oder in der Browser-Konsole mit `window.__engine.runEffects([{ "type": "say", "text": "Hallo." }])` |
 | Raumteile je nach Spielstand zeigen (`parts` mit `visibleIf`) | geht: ein Teil erscheint oder verschwindet, sobald sich ein Flag ändert. Ausprobieren über eine Aktion mit `setFlag` im Kontextmenü oder in der Browser-Konsole mit `window.__engine.setFlag("<flag>")` (FA-E-23) |
@@ -80,7 +81,7 @@ Neue Punkte anlegen oder löschen geht noch nicht. Dafür die Punktliste in `wal
 
 ## Dialoge und Zwischensequenzen
 
-Gespräch oder kleine Szene skizzieren und Claude Code mit „Dialog anlegen“ bzw. „Zwischensequenz anlegen“ geben. Die Skills `dialog-anlegen` und `zwischensequenz-anlegen` schreiben die Dateien, schließen sie an Figur oder Hotspot an und prüfen sie. Abspielen im Spiel kommt später, der Validator meldet aber schon jetzt:
+Gespräch oder kleine Szene skizzieren und Claude Code mit „Dialog anlegen“ bzw. „Zwischensequenz anlegen“ geben. Die Skills `dialog-anlegen` und `zwischensequenz-anlegen` schreiben die Dateien, schließen sie an Figur oder Hotspot an und prüfen sie. Zwischensequenzen spielt das Spiel ab (FA-E-20), Dialoge kommen später. Der Validator meldet schon jetzt:
 
 - Knoten, die man nie erreicht, oder Gespräche ohne Ausgang,
 - Flags, die gelesen, aber nie gesetzt werden,

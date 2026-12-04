@@ -15,13 +15,21 @@ export type EffectRunner = {
    * Effekte danach dran. Ruft ein Zuhörer `run` während eines Effekts auf, gilt dasselbe.
    */
   run(effects: readonly Effect[]): void;
-  /** Lässt `dtMs` Millisekunden für den blockierenden Effekt vergehen und führt danach aus, was sofort geht. */
-  tick(dtMs: number): void;
+  /**
+   * Lässt `dtMs` Millisekunden für den blockierenden Effekt vergehen und führt danach aus, was sofort geht. Rückgabe: die
+   * übrige Zeit, wenn danach nichts mehr wartet, sonst `undefined` (für verschachtelte Läufer, FA-E-20).
+   */
+  tick(dtMs: number): number | undefined;
   /**
    * Überspringt den blockierenden Effekt, wenn er das kann (`Blocker.skip`, FA-E-18), und führt danach aus, was sofort
    * geht. Sonst passiert nichts.
    */
   skip(): void;
+  /**
+   * Vorspulen (FA-E-20): Jeder wartende und jeder folgende Effekt stellt sofort sein Endergebnis her (`Blocker.finish`),
+   * sofortige laufen normal. Hält an, wenn ein Effekt danach noch wartet.
+   */
+  fastForward(): void;
 };
 
 const unsupported = (type: string): RuntimeError => ({
@@ -33,39 +41,46 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
   const queue: Effect[] = [];
   let blocker: Blocker | undefined;
   let draining = false;
+  let forwarding = false;
+  const spawn = () => createEffectRunner(ctx, handlers);
 
   /** Startet einen Effekt über seinen Handler. */
   function start(effect: Effect): void {
     const handler = handlers[effect.type] as EffectHandler<EffectType> | undefined;
-    const outcome = handler ? handler(ctx, effect) : { error: unsupported(effect.type) };
+    const outcome = handler ? handler(ctx, effect, spawn) : { error: unsupported(effect.type) };
     if (!outcome) return;
     if ("next" in outcome) queue.unshift(...outcome.next);
     else if ("wait" in outcome) blocker = outcome.wait;
     else ctx.events.emit("error", outcome.error);
   }
 
-  function discard(): void {
+  function discard(left: number): number {
     queue.length = 0;
     blocker = undefined;
+    return left;
   }
 
-  /** Führt Effekte aus, bis einer blockiert oder die Schlange leer ist. `dtMs` ist die Zeit für Blockierer. */
-  function drain(dtMs: number): void {
-    if (draining) return;
+  /**
+   * Führt Effekte aus, bis einer blockiert oder die Schlange leer ist. `dtMs` ist die Zeit für Blockierer.
+   * Rückgabe: übrige Zeit bei leerer Schlange, sonst `undefined`.
+   */
+  function drain(dtMs: number): number | undefined {
+    if (draining) return undefined;
     draining = true;
     try {
       let left = dtMs;
       for (;;) {
-        // Nach `endGame` läuft nichts mehr (FA-E-22): Rest der Liste, vorgemerkte und neue Effekte fallen weg.
-        if (ctx.state.ended) return discard();
         if (blocker) {
-          const rest = blocker.advance(left);
-          if (rest === undefined) return;
+          const rest = forwarding ? finishNow(blocker, left) : blocker.advance(left);
+          if (rest === undefined) return undefined;
           blocker = undefined;
           left = rest;
         }
+        // Nach `endGame` läuft nichts mehr (FA-E-22): Rest der Liste, vorgemerkte und neue Effekte fallen weg. Nach dem
+        // Blocker geprüft, weil eine Zwischensequenz das Spiel in ihrem eigenen Läufer beenden kann (FA-E-20).
+        if (ctx.state.ended) return discard(left);
         const next = queue.shift();
-        if (!next) return;
+        if (!next) return left;
         start(next);
       }
     } finally {
@@ -82,14 +97,29 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
       drain(0);
     },
     tick(dtMs) {
-      if (dtMs > 0) drain(dtMs);
+      if (dtMs > 0) return drain(dtMs);
+      return blocker || queue.length > 0 ? undefined : 0;
     },
     skip() {
       if (!blocker?.skip) return;
       blocker.skip();
       drain(0);
     },
+    fastForward() {
+      forwarding = true;
+      try {
+        drain(0);
+      } finally {
+        forwarding = false;
+      }
+    },
   };
+}
+
+/** Vorspulen eines Blockers (FA-E-20): Endergebnis, dann unbegrenzte Zeit. Verbraucht keine Zeit des Ticks. */
+function finishNow(blocker: Blocker, left: number): number | undefined {
+  blocker.finish?.();
+  return blocker.advance(Infinity) === undefined ? undefined : left;
 }
 
 export type ParseEffectsResult = { ok: true; effects: Effect[] } | { ok: false; error: RuntimeError };

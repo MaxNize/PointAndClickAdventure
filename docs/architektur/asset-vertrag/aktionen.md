@@ -45,7 +45,7 @@ Ein Effekt ist ein Objekt mit `type`. Effektlisten laufen der Reihe nach. Warten
 | `addItem` | `item` | Anzahl im Inventar um 1 erhöhen, bei Questgegenständen höchstens bis `maxCount`. Ist die Höchstmenge erreicht, bleibt der Bestand und der Kern meldet das Ereignis `error` mit `inventory.quest-limit` (FA-G-07) | nein |
 | `removeItem` | `item` | Anzahl im Inventar um 1 senken | nein |
 | `pickUp` | `item` | `addItem` und Flag `item.<raum-id>.<gegenstand-id>.taken` für den aktuellen Raum, die Platzierung verschwindet. Bei erreichter Höchstmenge passiert nichts davon. Fehler: `item.not-in-room` (im aktuellen Raum nicht platziert oder `visibleIf` nicht erfüllt), `item.already-taken` | nein |
-| `walkTo` | `x`, `y` oder `hotspot`, `character?` | Figur läuft hin | ja |
+| `walkTo` | `x`, `y` oder `hotspot` (Schlüssel wie in `room.json`, z. B. `hotspot-kiste`), `character?` | Figur läuft hin | ja |
 | `face` | `facing`, `character?` | Blickrichtung setzen | nein |
 | `playAnimation` | `animation`, `character?` | Animation einmal abspielen | ja, eine `duration` |
 | `changeRoom` | `room`, `spawn` | Raumwechsel | ja |
@@ -70,9 +70,10 @@ Der Effekt-Läufer in `src/engine/core/effects/` führt Effektlisten aus (FA-E-1
 - Ein wartender Effekt hält die Schlange an. `tick(dtMs)` gibt ihm Spielzeit. Ist er fertig, bekommt der nächste Effekt die übrige Zeit im selben Tick.
 - `if` prüft seine Bedingung erst, wenn es an der Reihe ist, und setzt den gewählten Zweig an seine Stelle. Fehlt `else` und ist die Bedingung nicht erfüllt, läuft die Liste weiter.
 - Flags und Inventar ändern sich nur über `core/state/world.ts`, auch `runtime.setFlag` und der DEV-Testzugang. Jeder Erhalt läuft über `world.addItem`, dort gilt die Höchstmenge aus dem aktuellen Inhalt (FA-G-07). Bei echtem Wechsel meldet der Kern `flagChanged { flag, on }` oder `inventoryChanged { item, count }` und danach `partVisibilityChanged` für jedes Raumteil, dessen `visibleIf` umschlägt (FA-E-23).
-- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem`, `pickUp` (in `core/effects/items/pickUp.ts`, FA-G-09), `wait`, `say` und `endGame`. Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
+- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem`, `pickUp` (in `core/effects/items/pickUp.ts`, FA-G-09), `wait`, `say`, `endGame`, `walkTo`, `face`, `playAnimation` (in `core/effects/figures/`) und `startCutscene` (in `core/effects/cutscene/`, FA-E-20). Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
+- `walkTo`, `face` und `playAnimation` (FA-E-20) wirken ohne `character` auf die Spielfigur. Eine andere Figur muss sichtbar im aktuellen Raum platziert sein, sonst `effect.character-missing`. `walkTo` läuft über die Wegsuche (ein Ziel außerhalb der Fläche wird verschoben) und hält die Liste bis zur Ankunft an, die Figur zeigt `walk`. Bewegt wird in `tick` wie die Spielfigur, mit `speed` der Figur mal Tiefenskalierung. Ohne Weg kommt der Code der Wegsuche (`path.*`), bei unbekanntem Hotspot `effect.hotspot-unknown`. `face` setzt die Blickrichtung sofort. `playAnimation` hält die Liste für `duration` der Animation an, so lange ist ihr Name der Figurenzustand, die Darstellung spielt sie. Unbekannter Name: `effect.animation-unknown`. Jede Änderung an Position oder Blickrichtung meldet `actorMoved`. Die Pose einer Nebenfigur ist flüchtig ([Zustand](ablauf.md#zustand)).
 - `say` (FA-E-18, `core/speech/`) hält die Liste für die Sprechdauer aus `game.json` an. Die Figur zeigt so lange `talk`. Der Kern meldet `say { actor, character, text, durationMs, textColor }` beim Start und `sayEnded { actor }` am Ende. Die Darstellung zeigt dazwischen die Textblase über dem Kopf der Figur. Blase, `talk` und Liste enden im selben `tick`. Ohne `speaker` spricht die Spielfigur. Eine andere Figur muss im aktuellen Raum sichtbar platziert sein, sonst meldet der Kern `effect.speaker-missing` und die Liste läuft weiter.
-- Der Befehl `skip` beendet den laufenden Sprechtext sofort, die Liste läuft weiter. Ohne Sprechtext passiert nichts. Ein Linksklick während eines Sprechtexts schickt `skip` statt `walkTo`.
+- Der Befehl `skip` beendet den laufenden Sprechtext sofort, die Liste läuft weiter. Ohne Sprechtext passiert nichts. In einer Zwischensequenz spult `skip` die ganze Sequenz vor ([Zwischensequenz](#zwischensequenz)). `wait`, `walkTo` und `playAnimation` lassen sich außerhalb einer Sequenz nicht überspringen. Ein Linksklick während eines Sprechtexts oder einer Sequenz schickt `skip` statt `walkTo`.
 - `endGame` (FA-E-22) hält die Spielfigur an, beendet `talk` aller Figuren und meldet einmal `gameEnded`. Danach verwirft der Läufer den Rest der Liste, vorgemerkte und neue Effekte. `dispatch` lehnt jeden Befehl mit `game.ended` ab, auch `skip`, `tick` ändert nichts mehr, auch nach `replaceContent`. Die Darstellung zeigt den Endbildschirm (`data-end-screen`) und schickt keine Befehle mehr.
 - Die Warteschlange ist flüchtig und steht nicht im Spielstand.
 
@@ -127,6 +128,13 @@ Aktionen an Interaktionszielen startet der Befehl `interact(target, verb)` (FA-E
 ## Zwischensequenz
 
 `content/cutscenes/<id>.json` mit `schemaVersion`, `id` und `steps` (Effektliste). Während der Sequenz nimmt das Spiel keine Eingaben außer `skip` an. `skip` führt alle verbleibenden Zustandsänderungen sofort aus: Figuren stehen am Ziel, Flags und Inventar sind gesetzt, Texte entfallen.
+
+Zur Laufzeit (FA-E-20, `core/effects/cutscene/`):
+
+- `startCutscene` spielt `steps` in einem eigenen Läufer ab und hält die aufrufende Liste bis zum Ende an. Der Kern meldet `cutsceneStarted { cutscene }` und am Ende `cutsceneEnded { cutscene, skipped }`. Solange sie läuft, ist `runtime.busy` wahr, Befehle außer `skip` lehnt der Kern mit `command.busy` ab. `state.cutscenes` nennt die laufenden Sequenzen, flüchtig.
+- `skip` spult vor: Der wartende und jeder folgende Effekt stellen sofort ihr Endergebnis her (`Blocker.finish`, danach unbegrenzte Zeit), sofortige Effekte laufen normal. `walkTo` setzt die Figur ans Ziel mit der Blickrichtung des letzten Teilstücks, `say` und `wait` enden, `if` prüft seine Bedingung wie im Ablauf. Der Zustand ist danach derselbe wie nach vollständigem Ablauf. `endGame` in der Sequenz beendet das Spiel auch beim Vorspulen.
+- Eine Sequenz darf eine andere starten, sie läuft an ihrer Stelle, `skip` spult beide vor. Startet sie sich selbst, direkt oder über andere, meldet der Kern `effect.cutscene-recursive` und läuft ohne sie weiter. Eine unbekannte Sequenz meldet `effect.cutscene-unknown`.
+- Ein Effekt, der nach `finish` weiter wartet (später z. B. ein Dialog, FA-E-19), hält auch das Vorspulen an. Für FA-DEV-14 (ab Schritt n) spult der Läufer die Schritte 0 bis n−1 auf demselben Weg vor.
 
 ```json
 {

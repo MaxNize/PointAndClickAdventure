@@ -9,9 +9,13 @@ import type { EffectHandler } from "../types.ts";
 export const endGame: EffectHandler<"endGame"> = ({ state, events }) => {
   if (state.ended) return;
   state.ended = true;
-  // Alles steht: kein Weg, kein Sprechtext, damit unter dem Endbildschirm keine Lauf- oder Sprechanimation weiterläuft.
+  // Alles steht: kein Weg, kein Sprechtext, keine Animation aus `playAnimation`, keine Sequenz (FA-E-20), damit unter
+  // dem Endbildschirm nichts weiterläuft.
   state.player.path = [];
+  for (const figure of state.figures.values()) figure.path = [];
   state.speaking.clear();
+  state.animating.clear();
+  state.cutscenes.length = 0;
   events.emit("gameEnded", {});
 };
 

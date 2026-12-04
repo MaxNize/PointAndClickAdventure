@@ -1,10 +1,13 @@
 // Handler je Effekt-Typ (FA-E-17, Engine-Konzept: Modulschnitt „Registry statt switch“, Asset-Vertrag: Aktionen).
 // Neuer Effekt: Handler hier eintragen. Sofortige Effekte geben nichts zurück, blockierende ein `{ wait: Blocker }`.
-// Noch ohne Handler, folgen mit ihren Stories: walkTo, face, playAnimation,
-// changeRoom (FA-E-16), startDialog (FA-E-19), startCutscene (FA-E-20).
+// Noch ohne Handler, folgen mit ihren Stories: changeRoom (FA-E-16), startDialog (FA-E-19).
 import { sayEffect } from "../speech/say.ts";
 import { evalCondition } from "../state/conditions.ts";
+import { startCutscene } from "./cutscene/cutscene.ts";
 import { endGame } from "./ending/ending.ts";
+import { faceEffect } from "./figures/face.ts";
+import { playAnimationEffect } from "./figures/playAnimation.ts";
+import { walkToEffect } from "./figures/walkTo.ts";
 import { pickUp } from "./items/pickUp.ts";
 import type { Blocker, EffectHandlers } from "./types.ts";
 
@@ -30,4 +33,9 @@ export const HANDLERS: EffectHandlers = {
   wait: (_ctx, e) => ({ wait: countdown(e.ms) }),
   say: sayEffect,
   endGame,
+  // Figuren und Zwischensequenz (FA-E-20)
+  walkTo: walkToEffect,
+  face: faceEffect,
+  playAnimation: playAnimationEffect,
+  startCutscene,
 };

@@ -2,6 +2,7 @@
 // `dispatch` nimmt Befehle an, `tick` lässt die Zeit laufen, Änderungen kommen über den Event-Bus.
 import type { ContentIndex } from "../content/load.ts";
 import { refuseAfterEnd } from "../effects/ending/ending.ts";
+import { moveFigures } from "../effects/figures/figure.ts";
 import { createEffectRunner } from "../effects/runner.ts";
 import { createApproach } from "../interaction/approach.ts";
 import { partChanges, partVisibility } from "../scene/parts.ts";
@@ -57,9 +58,10 @@ export type Runtime = {
   replaceContent(content: ContentIndex): void;
 };
 
-/** Zustand eines Akteurs: Nur die Spielfigur läuft bisher, alle anderen stehen oder sprechen (FA-E-12). */
+/** Zustand eines Akteurs (FA-E-12): Spielfigur und bewegte Nebenfiguren laufen, dazu `playAnimation` (FA-E-20). */
 export function actorActivity(state: GameState, actor: string): ActorActivity {
-  return activityOf(actor === PLAYER && state.player.path.length > 0, state.speaking.has(actor));
+  const pose = actor === PLAYER ? state.player : state.figures.get(actor);
+  return activityOf((pose?.path.length ?? 0) > 0, state.speaking.has(actor), state.animating.get(actor));
 }
 
 /** Laufzeit mit der Spielfigur aus game.json am Spawn `start.spawn` im Raum `start.room`. */
@@ -85,11 +87,13 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
   // Ein leerer Weg gilt als Ankunft: Nach einem Raumwechsel darf keine Aktion aus dem alten Raum mehr feuern, nach dem
   // Spielende (`endGame` leert den Weg, FA-E-22) gar keine.
   events.on("roomEntered", () => approach.cancel());
+  // Nebenfiguren stehen beim Betreten wieder an ihrer Platzierung (FA-E-20, Asset-Vertrag: Zustand).
+  events.on("roomEntered", () => state.figures.clear());
   events.on("gameEnded", () => approach.cancel());
   // Zuletzt gemeldeter Zustand je Akteur, fehlend heißt `idle`. Abgleich nach jedem Befehl und jedem Tick.
   const reported = new Map<string, ActorActivity>();
   const syncActivities = () => {
-    for (const actor of new Set([PLAYER, ...state.speaking.keys(), ...reported.keys()])) {
+    for (const actor of new Set([PLAYER, ...state.speaking.keys(), ...state.figures.keys(), ...state.animating.keys(), ...reported.keys()])) {
       const activity = actorActivity(state, actor);
       if (activity === (reported.get(actor) ?? "idle")) continue;
       if (activity === "idle") reported.delete(actor);
@@ -125,6 +129,7 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
         const { x, y, facing, path } = state.player;
         events.emit("actorMoved", { actor: PLAYER, x, y, facing, moving: path.length > 0 });
       }
+      moveFigures(content, state, dtMs, events); // Nebenfiguren nach walkTo (FA-E-20)
       advanceSpeaking(state.speaking, dtMs);
       // Effekte nach Bewegung und Sprechen: Ein wartender Effekt sieht so schon den Stand dieses Ticks. Danach der
       // Abgleich, damit ein Effekt, der hier startet (z. B. `say`), im selben Tick gemeldet wird.

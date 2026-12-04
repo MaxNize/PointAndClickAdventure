@@ -49,7 +49,7 @@ Ein Format für Spielstand (NF-V-03, FA-E-21), Testzustände (FA-DEV-01, FA-DEV-
 Zwei Regeln halten das Format klein:
 
 - Gespeichert wird nur im Ruhezustand, also nicht während eines Dialogs, einer Zwischensequenz oder einer Laufbewegung. Ein Versuch liefert `save.busy`.
-- Nebenfiguren stehen nach dem Laden an ihrer Platzierung aus der Raumdefinition. Dauerhafte Änderungen laufen über Flags und `visibleIf`.
+- Nebenfiguren stehen nach dem Laden an ihrer Platzierung aus der Raumdefinition. Dauerhafte Änderungen laufen über Flags und `visibleIf`. Bewegt oder dreht ein Effekt eine Nebenfigur (`walkTo`, `face`, FA-E-20), gilt ihre neue Pose nur bis zum nächsten Betreten eines Raums und steht nicht in diesem Format.
 
 „Beendet“ (nach `endGame`, FA-E-22) ist kein Feld dieses Formats. Die Laufzeit hält es nur im Spielzustand.
 

@@ -28,6 +28,10 @@ export type EngineEvents = {
   sayEnded: { actor: string };
   /** Der Effekt `endGame` hat das Spiel beendet, genau einmal je Laufzeit (FA-E-22). */
   gameEnded: Record<string, never>;
+  /** Eine Zwischensequenz beginnt (FA-E-20). Bis `cutsceneEnded` schickt ein Klick `skip`. */
+  cutsceneStarted: { cutscene: string };
+  /** Eine Zwischensequenz ist vorbei, abgelaufen oder mit `skip` vorgespult (`skipped`, FA-E-20). */
+  cutsceneEnded: { cutscene: string; skipped: boolean };
 };
 
 export type Listener<T> = (payload: T) => void;

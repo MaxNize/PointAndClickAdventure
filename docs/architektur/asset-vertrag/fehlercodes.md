@@ -62,15 +62,20 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `walkthrough.step-invalid` | Schritt im aktuellen Zustand nicht ausführbar |
 | `walkthrough.unsolvable` | Lösungsweg erreicht das Spielende nicht |
 | `walkthrough.checkpoint-duplicate` | Checkpoint-ID doppelt |
-| `path.start-outside` | Laufzeit: Start der Wegsuche außerhalb der begehbaren Fläche (FA-E-08) |
+| `path.start-outside` | Laufzeit: Start der Wegsuche außerhalb der begehbaren Fläche (FA-E-08), auch beim Effekt `walkTo`, z. B. Nebenfigur außerhalb platziert (FA-E-20) |
 | `path.goal-outside` | Laufzeit: Ziel der Wegsuche außerhalb der begehbaren Fläche, vorher auf die Fläche verschieben (FA-E-09) |
-| `path.unreachable` | Laufzeit: Ziel liegt in der Fläche, aber kein Weg führt hin (FA-E-08) |
+| `path.unreachable` | Laufzeit: Ziel liegt in der Fläche, aber kein Weg führt hin (FA-E-08). Beim Effekt `walkTo` bleibt die Figur stehen, die Liste läuft weiter (FA-E-20) |
 | `command.invalid` | Laufzeit: Befehl unbekannt oder ungültig, z. B. über den DEV-Testzugang (FA-E-07) |
 | `command.busy` | Laufzeit: Befehl abgelehnt, weil ein Skript läuft (`runtime.busy`). Kein Fehler für den Spieler, die Darstellung zeigt ihn nicht an (FA-E-06) |
 | `command.target-unknown` | Laufzeit: `interact` auf ein Ziel, das es im aktuellen Raum nicht gibt oder das nicht sichtbar ist (FA-E-06) |
 | `command.verb-unknown` | Laufzeit: `interact` mit einem Verb, das am Ziel nicht definiert ist (FA-E-06) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
 | `effect.speaker-missing` | Laufzeit: Sprecher von `say` gibt es nicht oder er steht nicht sichtbar im aktuellen Raum. Der Text entfällt, die Liste läuft weiter (FA-E-18) |
+| `effect.character-missing` | Laufzeit: `walkTo`, `face` oder `playAnimation` mit einer Figur, die es nicht gibt oder die nicht sichtbar im aktuellen Raum steht. Der Effekt entfällt, die Liste läuft weiter (FA-E-20) |
+| `effect.hotspot-unknown` | Laufzeit: `walkTo` zu einem Hotspot, den es im aktuellen Raum nicht gibt (Schlüssel wie in `room.json`, z. B. `hotspot-kiste`). Die Liste läuft weiter (FA-E-20) |
+| `effect.animation-unknown` | Laufzeit: `playAnimation` mit einem Namen, den `animations.json` der Figur nicht hat. Die Liste läuft weiter (FA-E-20) |
+| `effect.cutscene-unknown` | Laufzeit: `startCutscene` mit einer Sequenz, die es nicht gibt. Die Liste läuft weiter (FA-E-20) |
+| `effect.cutscene-recursive` | Laufzeit: `startCutscene` mit einer Sequenz, die schon läuft, direkt oder über andere Sequenzen. Sie startet nicht noch einmal, die Liste läuft weiter (FA-E-20) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
 | `render.room-failed` | Laufzeit: Ausnahme beim Aufbau des Raums in der Darstellung, die Engine zeigt den Fehlerraum (NF-V-04) |

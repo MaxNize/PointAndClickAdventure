@@ -33,4 +33,4 @@ Eine Zwischensequenz ist eine Effektliste, die ohne Eingabe abläuft. Format: [A
 
 ## Was das Spiel schon kann
 
-Der Validator prüft Form und Verweise. Abspielen kommt mit FA-E-20, ab einem Schritt starten mit FA-DEV-14.
+Der Validator prüft Form und Verweise. Das Spiel spielt Sequenzen ab und überspringt sie per Klick (FA-E-20), ab einem Schritt starten kommt mit FA-DEV-14. Nicht vom Validator geprüft, erst beim Abspielen gemeldet: `walkTo.hotspot` (Schlüssel wie in `room.json`, z. B. `hotspot-kiste`, sonst `effect.hotspot-unknown`) und der Name bei `playAnimation` (sonst `effect.animation-unknown`). Eine Figur mit `character` muss sichtbar im aktuellen Raum platziert sein. Nach dem Betreten des Raums oder dem Laden steht sie wieder an ihrer Platzierung. Dass eine Figur dauerhaft woanders steht, geht noch nicht: sag das Creative.
