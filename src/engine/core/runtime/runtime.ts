@@ -3,7 +3,8 @@
 import type { ContentIndex } from "../content/load.ts";
 import { createEffectRunner } from "../effects/runner.ts";
 import { partChanges, partVisibility } from "../scene/parts.ts";
-import type { Effect } from "../schema/index.ts";
+import { onEnterOf } from "../effects/room/changeRoom.ts";
+import type { ContentError, Effect } from "../schema/index.ts";
 import { createWorld } from "../state/world.ts";
 import { activityOf, advanceSpeaking, startSpeaking, type ActorActivity } from "./activity.ts";
 import { runCommand, type CommandResult } from "./commands.ts";
@@ -32,10 +33,14 @@ export type Runtime = {
   tick(dtMs: number): void;
   /**
    * Lässt einen Akteur (Schlüssel wie `data-actor`) `durationMs` lang sprechen, Zustand `talk` (FA-E-12). `tick` zählt
-   * die Dauer herunter. Hier dockt der Effekt `say` an (FA-E-18). Eine Dauer ≤ 0 beendet das Sprechen.
+   * die Dauer herunter. Ohne Text, für Tests. Sprechtext kommt über den Effekt `say` (FA-E-18). Eine Dauer ≤ 0 beendet
+   * das Sprechen.
    */
   speak(actor: string, durationMs: number): void;
-  /** Meldet `roomEntered` für den aktuellen Raum. Aufrufen, sobald die Zuhörer angemeldet sind. */
+  /**
+   * Meldet `roomEntered` für den aktuellen Raum und lässt danach dessen `onEnter` laufen (FA-E-16). Einmal je Laufzeit
+   * aufrufen, sobald die Zuhörer angemeldet sind.
+   */
   start(): void;
   /**
    * Setzt (`on`, Vorgabe) oder löscht ein Flag, auf demselben Weg wie die Effekte `setFlag`/`clearFlag` (FA-E-17).
@@ -44,9 +49,10 @@ export type Runtime = {
   setFlag(flag: string, on?: boolean): void;
   /**
    * Ersetzt die Definitionen, z. B. nach einer Änderung unter content/ im Entwicklungs-Build (FA-DEV-08). Der Zustand
-   * bleibt unverändert. Fehlt der aktuelle Raum im neuen Inhalt, steht die Figur, bis er wieder da ist.
+   * bleibt unverändert, `onEnter` läuft nicht erneut. Fehlt der aktuelle Raum im neuen Inhalt, steht die Figur, bis er
+   * wieder da ist. `loadErrors` sind die Ladefehler des neuen Inhalts (FA-E-16: ungültige Räume).
    */
-  replaceContent(content: ContentIndex): void;
+  replaceContent(content: ContentIndex, loadErrors?: readonly ContentError[]): void;
 };
 
 /** Zustand eines Akteurs: Nur die Spielfigur läuft bisher, alle anderen stehen oder sprechen (FA-E-12). */
@@ -54,14 +60,19 @@ export function actorActivity(state: GameState, actor: string): ActorActivity {
   return activityOf(actor === PLAYER && state.player.path.length > 0, state.speaking.has(actor));
 }
 
-/** Laufzeit mit der Spielfigur aus game.json am Spawn `start.spawn` im Raum `start.room`. */
-export function createRuntime(content: ContentIndex, start: { room: string; spawn: string }): Runtime {
+/**
+ * Laufzeit mit der Spielfigur aus game.json am Spawn `start.spawn` im Raum `start.room`. `loadErrors` sind die Fehler
+ * beim Laden von `content`. Damit unterscheidet der Raumwechsel einen ungültigen von einem fehlenden Raum (FA-E-16).
+ */
+export function createRuntime(content: ContentIndex, start: { room: string; spawn: string }, loadErrors: readonly ContentError[] = []): Runtime {
   const state = initialGameState(content, start.room, start.spawn);
   const events = createEventBus<EngineEvents>();
   // Einziger Weg für Flag- und Inventarwechsel. `changeWorld` meldet dabei die Raumteile (FA-E-17, FA-E-23).
-  const world = createWorld(state, events, (apply) => changeWorld(content, state, events, apply));
+  // Die Höchstmenge kommt aus dem aktuellen Inhalt (FA-G-07).
+  const maxCountOf = (item: string) => content.items.get(item)?.def.maxCount;
+  const world = createWorld(state, events, (apply) => changeWorld(content, state, events, apply), maxCountOf);
   // `content` per Getter, weil `replaceContent` ihn ersetzt (FA-DEV-08).
-  const effects = createEffectRunner({ get content() { return content; }, state, world, events });
+  const effects = createEffectRunner({ get content() { return content; }, state, world, events, get loadErrors() { return loadErrors; } });
   const speedOf = (c: ContentIndex) => c.characters.get(c.game?.player ?? "")?.def.speed ?? 0;
   let speed = speedOf(content);
   // Zuletzt gemeldeter Zustand je Akteur, fehlend heißt `idle`. Abgleich nach jedem Befehl und jedem Tick.
@@ -87,7 +98,7 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
       return effects.busy;
     },
     dispatch(command) {
-      const result = runCommand({ content, state }, command);
+      const result = runCommand({ content, state, effects }, command);
       if (!result.ok) events.emit("error", result.error);
       syncActivities();
       return result;
@@ -110,10 +121,13 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
     },
     start() {
       events.emit("roomEntered", { room: state.room });
+      effects.run(onEnterOf(content, state.room));
+      syncActivities();
     },
     setFlag: (flag, on) => world.setFlag(flag, on),
-    replaceContent(next) {
+    replaceContent(next, nextErrors = []) {
       content = next; // `content` ist der Parameter von createRuntime, alle Methoden und die Effekte lesen ihn bei jedem Aufruf.
+      loadErrors = nextErrors;
       speed = speedOf(next);
     },
   };

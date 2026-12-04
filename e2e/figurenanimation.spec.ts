@@ -1,6 +1,7 @@
 // FA-E-12 Figurenanimation: Akzeptanzkriterium „stehen → `idle`, laufen → `walk`, sprechen → `talk`. Die Transforms
 // der animierten Teile ändern sich innerhalb von 500 ms.“ Welche Animation läuft, steht in `data-animation` am Akteur.
-// Sprechen löst bis FA-E-18 (Sprechtext) nur der DEV-Testzugang aus: `window.__engine.speak(akteur, ms)`.
+// Sprechen ohne Text löst hier der DEV-Testzugang aus: `window.__engine.speak(akteur, ms)`. Sprechtext mit `say`
+// testet e2e/sprechtext.spec.ts (FA-E-18).
 import { expect, test, type Page } from "@playwright/test";
 import { clickRoom, engineState, waitForEngine, type RoomPoint } from "./helpers/raum";
 
@@ -74,7 +75,7 @@ test("FA-E-12: nach Klick auf die Fläche walk, am Ziel wieder idle", async ({ p
   await expectMovesWithin500ms(page, "player", "idle");
 });
 
-test("FA-E-12: sprechend talk (DEV-Testzugang bis FA-E-18), nach der Dauer wieder idle", async ({ page }) => {
+test("FA-E-12: sprechend talk (über den DEV-Testzugang), nach der Dauer wieder idle", async ({ page }) => {
   const player = actor(page, "player");
   await expectMovesWithin500ms(page, "player", "talk", 1500);
   await expect(player).toHaveAttribute("data-animation", "talk");

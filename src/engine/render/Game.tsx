@@ -7,8 +7,10 @@ import { validateContent } from "../core/content/validate.ts";
 import { ContentErrors } from "./ContentErrors.tsx";
 import { buildRoomScene, resolveShownRoom, useRoomEntry } from "./current-room/currentRoom.ts";
 import { ErrorRoom } from "./ErrorRoom.tsx";
+import { Inventory } from "./Inventory/index.ts";
 import { RoomView } from "./RoomView.tsx";
 import { DevRoomOverlay } from "./DevRoomOverlay.tsx";
+import { SpeechBubble } from "./SpeechBubble/index.ts";
 import { useRuntime } from "./useRuntime.ts";
 import "./game.css";
 
@@ -30,6 +32,8 @@ export function Game() {
     <main className="game" data-testid="game">
       {shown && <DevRoomOverlay room={shown} />}
       {entered.ok ? scene && <RoomView room={scene.room} runtime={runtime} /> : <ErrorRoom error={entered.error} />}
+      <Inventory runtime={runtime} content={content} />
+      {entered.ok && scene && runtime && <SpeechBubble room={scene.room.element} runtime={runtime} content={content} />}
       <ContentErrors errors={[...loadErrors, ...(scene?.errors ?? [])]} />
     </main>
   );

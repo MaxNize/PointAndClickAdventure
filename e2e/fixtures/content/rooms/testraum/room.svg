@@ -10,6 +10,7 @@
     <rect x="550" y="600" width="120" height="100" fill="#808080"/>
     <g data-part="deckel-zu"><rect x="550" y="590" width="120" height="16" fill="#6a6a6a"/></g>
     <g data-part="deckel-auf"><rect x="550" y="560" width="120" height="40" fill="#9a9a9a"/></g>
+    <g data-part="lampe"><circle cx="1600" cy="200" r="40" fill="#ffe08a"/></g>
   </g>
   <g id="layer-mid-block">
     <rect x="800" y="760" width="200" height="140" fill="#505050"/>

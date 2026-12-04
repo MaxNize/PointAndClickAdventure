@@ -1,15 +1,13 @@
-# Klassendiagramm: Laufzeit und Schichten
+# Klassendiagramm: Laufzeit
 
-Stand: `main` am 04.12.2026 mit FA-E-17. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-16 (`changeRoom`, `onEnter`). Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
-| `<<port>>`, `<<adapter>>` | Port im Kern und seine Umsetzung im Browser ([Engine-Konzept: Schichten](engine-konzept.md#schichten)) |
-| `<<React-Komponente>>` | Funktionskomponente in `src/engine/render` |
 | `<<nur DEV>>` | nur im Entwicklungs-Build (`window.__engine`) |
 | `..\|>` | erfüllt den Typ strukturell, ohne `implements` |
 
-`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo` ist der einzige Befehl, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
+`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo` und `skip` sind die einzigen Befehle, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` (im Diagramm der Darstellung) ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
 
 Reine Funktionsmodule wie Wegsuche, Geometrie, SVG-Prüfungen, Validator und Keyframe-Player haben kaum eigene Typen und fehlen deshalb.
 
@@ -28,7 +26,7 @@ classDiagram
         runEffects(effects)
         setFlag(flag, on?)
         speak(actor, durationMs)
-        replaceContent(content)
+        replaceContent(content, loadErrors?)
     }
     class GameState {
         <<type>>
@@ -36,6 +34,15 @@ classDiagram
         flags: Set~string~
         inventory: Map
         speaking: Map
+        speech?: SpeechLine
+    }
+    class SpeechLine {
+        <<type>>
+        actor: string
+        character: string
+        text: string
+        durationMs: number
+        textColor: string
     }
     class PlayerState {
         <<type>>
@@ -69,27 +76,48 @@ classDiagram
         flagChanged
         inventoryChanged
         partVisibilityChanged
+        say: SpeechLine
+        sayEnded
         error: RuntimeError
     }
     class World {
         <<type>>
         setFlag(flag, on?)
-        addItem(item)
+        addItem(item) lehnt über maxCount ab
         removeItem(item)
+    }
+    class MaxCountOf {
+        <<Funktion>>
+        call(item) number oder undefined
     }
     class EffectRunner {
         <<type>>
         busy: boolean
         run(effects)
         tick(dtMs)
+        skip()
+    }
+    class Blocker {
+        <<type>>
+        advance(dtMs) number
+        skip?()
     }
     class EffectHandlers {
         <<Registry>>
-        if, setFlag, clearFlag, addItem, removeItem, wait
+        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, changeRoom
+    }
+    class changeRoom {
+        <<Handler>>
+        core/effects/room/changeRoom.ts
+        onEnterOf(content, room)$
+    }
+    class pickUp {
+        <<Handler>>
+        core/effects/items/pickUp.ts
     }
     class Command {
         <<Zod>>
-        type: walkTo
+        type: walkTo oder skip
         point: Point
     }
     class CommandResult {
@@ -102,51 +130,8 @@ classDiagram
         code: string
         message: string
     }
-    class Clock {
-        <<port>>
-        start(onFrame)
-    }
-    class rafClock {
-        <<adapter>>
-    }
     class ContentIndex {
         <<type>>
-    }
-    class Actor {
-        <<type>>
-        key: string
-        kind: character oder item
-        ref: string
-        x: number
-        y: number
-        facing: Facing
-        baseline: number
-    }
-    class BuiltRoom {
-        <<type>>
-        element: SVGSVGElement
-        errors: ContentError[]
-        layout()
-        place(actor, pose)
-    }
-    class Game {
-        <<React-Komponente>>
-    }
-    class RoomView {
-        <<React-Komponente>>
-    }
-    class RoomBoundary {
-        <<class>>
-        state: State
-        getDerivedStateFromError(e)$
-        getDerivedStateFromProps(props, state)$
-        render()
-    }
-    class Component {
-        <<React>>
-    }
-    class ErrorRoom {
-        <<React-Komponente>>
     }
     class EngineTestHandle {
         <<nur DEV>>
@@ -163,31 +148,25 @@ classDiagram
     Runtime ..> Command : dispatch prüft
     Runtime ..> CommandResult
     Runtime *-- World : einziger Weg für Flags und Inventar
-    Runtime *-- EffectRunner : runEffects, tick
+    Runtime *-- EffectRunner : runEffects, tick, skip über dispatch
     EffectRunner ..> EffectHandlers : ein Handler je Effekt-Typ
     EffectHandlers ..> World
+    EffectHandlers *-- pickUp
+    EffectHandlers *-- changeRoom
+    changeRoom ..> GameState : room, Spawn, roomEntered, danach onEnter
+    pickUp ..> World : addItem, danach taken-Flag
+    World ..> MaxCountOf : Höchstmenge (FA-G-07)
+    Runtime ..> MaxCountOf : maxCount aus aktuellem Inhalt
+    EffectRunner o-- Blocker : höchstens einer wartet, skip beendet ihn
+    EffectHandlers ..> Blocker : say startet eine Uhr
+    GameState *-- SpeechLine : laufender Sprechtext
+    EngineEvents ..> SpeechLine
     GameState *-- PlayerState : player
     GameState ..|> WorldState : erfüllt strukturell
     GameState ..> StateSnapshot : snapshotState
     EventBus ..> EngineEvents : typisiert durch
     EngineEvents ..> RuntimeError
     CommandResult ..> RuntimeError
-
-    rafClock ..|> Clock
-    Clock ..> Runtime : runLoop ruft tick
-
-    Actor ..> ContentIndex : sceneActors
-    Actor ..> WorldState : Sichtbarkeit
-    BuiltRoom ..> Actor : buildRoomSvg
-    BuiltRoom ..> Runtime : bindRoom, Klick wird walkTo
-
-    Game ..> Runtime : useRuntime
-    Game ..> BuiltRoom : baut
-    Game --> RoomView
-    Game --> ErrorRoom
-    RoomView ..> BuiltRoom
-    Component <|-- RoomBoundary
-    RoomBoundary --> ErrorRoom : bei Ausnahme
 
     EngineTestHandle --> Runtime : window.__engine
 ```

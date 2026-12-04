@@ -4,13 +4,13 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 
 ## Gegenstand
 
-Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creative/gegenstaende.md) (FA-G-01 bis FA-G-08).
+Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creative/gegenstaende.md) (FA-G-01 bis FA-G-08). Der Validator prüft `item.json` mit dem Zod-Schema [`item.ts`](../../../src/engine/core/schema/item.ts) und die Regeln unten (FA-G-11). Ohne gültige `item.json` gibt es den Gegenstand nicht, auch wenn `world.svg` vorhanden ist.
 
 | Datei | Inhalt |
 |---|---|
 | `item.json` | siehe Tabelle unten |
 | `world.svg` | Darstellung im Raum mit genau einem `data-part="anchor"` (Fehler `item.anchor-missing`). Gezeichnet in Raumeinheiten bei Skalierung 1. Entfällt bei Gegenständen, die nie im Raum liegen (z. B. nur herstellbare Alchemiegegenstände). |
-| `icon.svg` | Inventar-Icon, viewBox `0 0 128 128` |
+| `icon.svg` | Inventar-Icon, viewBox `0 0 128 128`. Pflicht für jeden Gegenstand, auch wenn er nie im Raum liegt (Fehler `item.icon-missing`). |
 
 **item.json**
 
@@ -25,7 +25,9 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 
 **Einsatzorte** sind die `useItem`-Einträge an Hotspots und die `give`-Einträge an Figuren. Ein Rätsel setzt dort ein Flag (FA-G-02), eine Information erscheint per `say` (FA-G-08). Ob ein Gegenstand beim Einsetzen verbraucht wird, legt jeder Einsatzort selbst mit `removeItem` fest.
 
-**Menge:** Das Inventar führt je Gegenstand eine Anzahl. `addItem` und `pickUp` erhöhen sie um 1. Bei einem Questgegenstand, der seine Höchstmenge erreicht hat, lehnt die Engine das ab (Ereignis `inventory.quest-limit`), und der Raumgegenstand bleibt liegen. Annahme bis zur Antwort von Creative: Die Höchstmenge gilt für den aktuellen Bestand, nicht für alle je erhaltenen Exemplare.
+**Menge:** Das Inventar führt je Gegenstand eine Anzahl. `addItem` und `pickUp` erhöhen sie um 1. Bei einem Questgegenstand, der seine Höchstmenge erreicht hat, lehnt die Engine das ab (Ereignis `error` mit Code `inventory.quest-limit`), der Bestand bleibt bei `maxCount`, und der Raumgegenstand bleibt liegen. Jeder Erhalt läuft über `world.addItem` in `core/state/world.ts`, dort steht die Prüfung (FA-G-07). Annahme bis zur Antwort von Creative: Die Höchstmenge gilt für den aktuellen Bestand, nicht für alle je erhaltenen Exemplare.
+
+**Inventar-Anzeige (FA-G-10):** Je Gegenstand mit Anzahl ≥ 1 ein Eintrag mit dem inline eingebetteten `icon.svg` (IDs mit Präfix `inventar-<gegenstand-id>--`), dem `name` als zugänglichem Text und der Anzahl ab 2. Die Einträge stehen in der Reihenfolge, in der die Gegenstände ins Inventar kamen.
 
 ```json
 {
@@ -46,6 +48,10 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 | `quest` ohne `maxCount` | `item.quest-max-missing` |
 | `alchemie` mit `maxCount` | `item.alchemie-max-forbidden` |
 | Ein Gegenstand, der in einem Raum platziert ist, hat `world.svg` | `item.world-missing` |
+| Dasselbe Paar steht in `combine` bei beiden Gegenständen | `item.combine-duplicate` |
+| Schlüssel und Effekte in `combine` verweisen auf vorhandene IDs | `content.ref-missing` |
+| Jeder Gegenstand hat `icon.svg` | `item.icon-missing` |
+| `icon.svg` hat die viewBox `0 0 128 128` | `svg.viewbox` |
 
 ## Rezept
 

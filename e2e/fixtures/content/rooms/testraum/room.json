@@ -66,6 +66,55 @@
       }
     }
   },
+  "animations": [
+    {
+      "part": "lampe",
+      "duration": 1.2,
+      "origin": [
+        1600,
+        200
+      ],
+      "keyframes": [
+        {
+          "t": 0,
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "t": 0.6,
+          "opacity": 0.6,
+          "scale": 1.15,
+          "ease": "inOut"
+        },
+        {
+          "t": 1.2,
+          "opacity": 1,
+          "scale": 1,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "deckel-zu",
+      "duration": 0.8,
+      "keyframes": [
+        {
+          "t": 0,
+          "y": 0
+        },
+        {
+          "t": 0.4,
+          "y": -6,
+          "ease": "out"
+        },
+        {
+          "t": 0.8,
+          "y": 0,
+          "ease": "in"
+        }
+      ]
+    }
+  ],
   "hotspots": {
     "hotspot-kiste": {
       "name": "Kiste",
@@ -158,6 +207,12 @@
           }
         ]
       }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "setFlag",
+      "flag": "testraum-betreten"
     }
   ]
 }

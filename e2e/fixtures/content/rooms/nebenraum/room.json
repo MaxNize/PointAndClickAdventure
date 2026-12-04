@@ -32,5 +32,6 @@
       "y": 850,
       "walkTo": { "x": 1000, "y": 880 }
     }
-  ]
+  ],
+  "onEnter": [{ "type": "setFlag", "flag": "nebenraum-betreten" }]
 }

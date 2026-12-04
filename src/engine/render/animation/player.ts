@@ -1,5 +1,6 @@
 // Keyframe-Player (FA-DEV-15): spielt Keyframes mit GSAP auf benannte Teile (`data-part`) ab. Genutzt von der
-// Figuren-Vorschau, später von der Figurenanimation (FA-E-12) und den Raumanimationen (FA-E-24).
+// Figuren-Vorschau, der Figurenanimation (FA-E-12, render/actorAnimation.ts) und den Raumanimationen (FA-E-24,
+// render/roomAnimation.ts).
 // GSAP treibt nur die Zeit (Kurven, Schleife, Verzögerung) und tweent je Spur ein Pose-Objekt. Das transform schreibt
 // timeline.ts, damit der Drehpunkt in Figur- bzw. Raumkoordinaten gilt, egal wie die Figur eingebettet ist.
 import gsap from "gsap";
@@ -19,7 +20,7 @@ type Target = { el: Element; pose: Pose; timeline: TrackTimeline; pivot?: Point;
 const actorOf = (el: Element) => el.closest("[data-actor]");
 
 /** Erstes Teil mit dem Namen unter `root`, das zur selben Figur gehört wie `root` (im Raum: zu keiner Figur). */
-function findPart(root: Element, part: string): Element | undefined {
+export function findPart(root: Element, part: string): Element | undefined {
   const owner = actorOf(root);
   return [...root.querySelectorAll(`[data-part="${part}"]`)].find((el) => actorOf(el) === owner);
 }
@@ -74,7 +75,8 @@ export function playTracks(root: Element, tracks: readonly PartTrack[], options:
   }
   const tl = buildTimeline(targets, options);
   tl.eventCallback("onUpdate", () => targets.forEach(apply));
-  tl.play(0);
+  // Mit `delay` (Raumanimation, z. B. versetzte Blasen): `play(0)` würde die Verzögerung überspringen.
+  tl.restart(true);
   return {
     missingParts,
     stop: () => {

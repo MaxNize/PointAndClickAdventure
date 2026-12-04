@@ -68,10 +68,12 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => Object.assign(window, { faE16NotReloaded: true }));
 });
 
-test("FA-E-16: Hot Reload im Zielraum zeigt die Änderung und behält Raum und Zustand", async ({ page }) => {
+test("FA-E-16: Hot Reload im Zielraum zeigt die Änderung, behält Raum und Zustand, onEnter läuft nicht erneut", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
+  // onEnter des Nebenraums setzt nebenraum-betreten. Gelöscht: Liefe onEnter beim Hot Reload, stünde es wieder da.
+  await runEffects(page, [{ type: "clearFlag", flag: "nebenraum-betreten" }]);
   const before = await engineState(page);
   const changed = original.replace(PLACED, `$1${MOVED_AT.x},`);
   expect(changed, "Ersetzung hat gegriffen").not.toBe(original);
@@ -91,24 +93,35 @@ test("FA-E-16: Hot Reload im Zielraum zeigt die Änderung und behält Raum und Z
   expect(errors).toEqual([]);
 });
 
-test("FA-E-16: wird der aktuelle Raum nach dem Wechsel ungültig, erscheint der Fehlerraum, das Spiel läuft weiter", async ({ page }) => {
+test("FA-E-16: Wechsel in einen ungültigen Raum zeigt den Fehlerraum, die Figur bleibt stehen, das Spiel läuft weiter", async ({ page }) => {
+  const errorRoom = page.getByTestId("error-room");
   try {
+    // Erst im Nebenraum: wird der aktuelle Raum ungültig, erscheint sein Fehlerraum.
     await save(`{ "fa-e-16": `);
-    const errorRoom = page.getByTestId("error-room");
     await expect(errorRoom).toHaveAttribute("data-code", "content.json-invalid");
     await expect(errorRoom.locator(".file")).toHaveText(FILE);
     await expect(page.locator("svg[data-room]")).toHaveCount(0);
 
-    // Die Laufzeit läuft weiter: Der Wechsel in den gültigen Testraum klappt aus dem Fehlerraum heraus.
+    // Aus dem Fehlerraum heraus klappt der Wechsel in den gültigen Testraum.
     await waitForEngine(page);
     await changeRoom(page, "testraum", "von-nebenraum");
     await expect(errorRoom).toHaveCount(0);
 
-    // Den ungültigen Raum betritt changeRoom nicht (content.ref-missing): Zustand und Testraum bleiben.
+    // Wechsel in den ungültigen Raum: Er wird betreten, der Fehlerraum nennt Code und Datei, die Figur steht.
+    await runEffects(page, [{ type: "clearFlag", flag: "nebenraum-betreten" }]);
     const before = await engineState(page);
     expect(await runEffects(page, [{ type: "changeRoom", room: "nebenraum", spawn: "von-testraum" }])).toEqual({ ok: true });
-    expect(await engineState(page)).toEqual(before);
-    await expect(page.locator('svg[data-room="testraum"]')).toBeVisible();
+    await expect(errorRoom).toHaveAttribute("data-code", "content.json-invalid");
+    await expect(errorRoom.locator(".file")).toHaveText(FILE);
+    await expect(page.locator("svg[data-room]")).toHaveCount(0);
+    const inBroken = await engineState(page);
+    expect(inBroken.room).toBe("nebenraum");
+    expect(inBroken.player, "Position beibehalten, Weg leer").toEqual({ ...before.player, path: [] });
+    expect(inBroken.flags, "onEnter entfällt im ungültigen Raum").toEqual(before.flags);
+
+    // Und wieder hinaus.
+    await changeRoom(page, "testraum", "von-nebenraum");
+    await expect(errorRoom).toHaveCount(0);
     expect(await notReloaded(page), "ohne Neuladen der Seite").toBe(true);
   } finally {
     await restore(page);
