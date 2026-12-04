@@ -66,7 +66,7 @@ Der [Lösungsweg](asset-vertrag/ablauf.md#lösungsweg) besteht aus denselben Bef
 Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zählt Textdauern herunter und schaltet Effektlisten und Schritte von Zwischensequenzen weiter. Effekte wie `walkTo`, `say` oder `wait` sind fertig, wenn der Kern es nach seiner eigenen Zeit entscheidet, nicht wenn die Darstellung es meldet. `runtime.runEffects(effects)` startet eine Effektliste, `runtime.busy` zeigt, ob noch eine läuft ([Ablauf zur Laufzeit](asset-vertrag/aktionen.md#ablauf-zur-laufzeit), FA-E-17).
 
 - Die Darstellung ruft `tick` pro Frame auf und liest danach die Positionen. Sie setzt Transforms direkt über Refs, ohne React-Re-Render pro Frame (NF-E-02).
-- GSAP animiert nur die Teile einer Figur (`idle`, `walk`, `talk`). Die Position der Figur im Raum kommt immer aus dem Kern.
+- GSAP animiert nur Teile: die einer Figur (`idle`, `walk`, `talk`) und Raumteile (Raumanimationen, FA-E-24). Die Position der Figur im Raum kommt immer aus dem Kern.
 - Der Keyframe-Player in `src/engine/render/animation/` spielt Keyframes auf Teile (`data-part`) ab, für Figuren und Raumteile gleich (FA-DEV-15). GSAP treibt nur die Zeit, das `transform` um den Drehpunkt schreibt der Player selbst.
 - Tests ticken in großen Schritten. Der Ablauf ist deterministisch.
 
@@ -127,7 +127,7 @@ Raum, Figuren und Gegenstände liegen inline im selben DOM.
 - Das **Raum-SVG** bleibt unverändert. Es ist immer nur ein Raum im DOM, und die `hotspot-`-IDs bleiben für FA-E-05, FA-DEV-05 und NF-V-01 direkt zählbar.
 - **Figuren und Gegenstände** präfixt die Engine beim Einbetten: Jede ID wird zu `<instanz>--<id>`, Verweise in `url(#…)` und `href` werden umgeschrieben.
 - Der Vertrag verbietet `<style>`-Elemente, weil CSS-Klassen über Dateien hinweg kollidieren würden.
-- **Raumteile** (`data-part` im Raum-SVG) blendet die Engine über `display` ein und aus und animiert sie mit GSAP. Sonst bleibt das Raum-SVG unverändert ([Asset-Vertrag: Raum](asset-vertrag/raum.md)). Welche Teile sichtbar sind, berechnet `partVisibility` in `core/scene/parts.ts`. Ändert sich ein Flag oder das Inventar, meldet die Laufzeit `partVisibilityChanged { part, visible }` je wechselndem Teil. `render/roomParts.ts` setzt danach `display` (FA-E-23).
+- **Raumteile** (`data-part` im Raum-SVG) blendet die Engine über `display` ein und aus und animiert sie mit GSAP. Sonst bleibt das Raum-SVG unverändert ([Asset-Vertrag: Raum](asset-vertrag/raum.md)). Welche Teile sichtbar sind, berechnet `partVisibility` in `core/scene/parts.ts`. Ändert sich ein Flag oder das Inventar, meldet die Laufzeit `partVisibilityChanged { part, visible }` je wechselndem Teil. `render/roomParts.ts` setzt danach `display` (FA-E-23). Raumanimationen laufen nur auf sichtbaren Teilen: `runningAnimations` (ebenda) wählt sie, `render/roomAnimation.ts` startet und stoppt sie (FA-E-24).
 
 ## Fehlerbehandlung
 

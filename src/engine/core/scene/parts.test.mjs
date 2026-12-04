@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRuntime } from "../runtime/runtime.ts";
-import { partChanges, partVisibility } from "./parts.ts";
+import { partChanges, partVisibility, runningAnimations } from "./parts.ts";
 
 const PARTS = {
   zu: { visibleIf: { not: { flag: "offen" } } },
@@ -112,4 +112,28 @@ test("FA-E-23: nach replaceContent meldet setFlag die Sichtbarkeit nach den neue
   assert.deepEqual(seen, [], "Teile aus dem alten Inhalt melden nichts mehr");
   rt.setFlag("licht");
   assert.deepEqual(seen, [{ part: "neu", visible: true }]);
+});
+
+// FA-E-24 Raumanimation: Das System muss jede Raumanimation in Schleife abspielen, solange ihr Teil sichtbar ist.
+const ANIMATIONS = [
+  { part: "flamme", duration: 1, keyframes: [{ t: 0, y: 0 }] },
+  { part: "zu", duration: 1, keyframes: [{ t: 0, y: 0 }] },
+  { part: "auf", duration: 1, keyframes: [{ t: 0, y: 0 }] },
+];
+const running = (state, animations = ANIMATIONS) => runningAnimations({ parts: PARTS, animations }, state);
+
+test("FA-E-24: Animationen auf Teilen ohne Eintrag in parts laufen immer, auf ausgeblendeten Teilen nie", () => {
+  assert.deepEqual(running(world()), [0, 1]);
+  assert.deepEqual(running(world(["offen"])), [0, 2]);
+});
+
+test("FA-E-24: ohne animations läuft nichts, auch nicht ohne parts", () => {
+  assert.deepEqual(runningAnimations({ parts: PARTS }, world()), []);
+  assert.deepEqual(runningAnimations({ animations: ANIMATIONS.slice(0, 1) }, world()), [0]);
+});
+
+test("FA-E-24: je Teil läuft höchstens eine Animation, die erste in animations", () => {
+  const doppelt = [...ANIMATIONS, { ...ANIMATIONS[0], duration: 2 }, { ...ANIMATIONS[1], duration: 2 }];
+  assert.deepEqual(running(world(), doppelt), [0, 1]);
+  assert.deepEqual(running(world(["offen"]), doppelt), [0, 2]);
 });
