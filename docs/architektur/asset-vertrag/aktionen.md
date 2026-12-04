@@ -60,6 +60,17 @@ Ohne `character` wirkt ein Effekt auf die Spielfigur.
 | Jede referenzierte Raum-, Figur-, Gegenstands-, Dialog-, Sequenz- und Animations-ID existiert | `content.ref-missing` |
 | Jedes gelesene Flag wird irgendwo gesetzt (Ausnahme: `item.<raum-id>.<gegenstand-id>.taken`) | `content.flag-never-set` |
 
+### Ablauf zur Laufzeit
+
+Der Effekt-Läufer in `src/engine/core/effects/` führt Effektlisten aus (FA-E-17):
+
+- `runtime.runEffects(effects)` hängt die Liste an die Warteschlange und führt sofort aus, was nicht wartet. Läuft schon eine Liste, kommt die neue danach dran. `runtime.busy` ist wahr, solange ein Effekt wartet oder Effekte anstehen.
+- Ein wartender Effekt hält die Schlange an. `tick(dtMs)` gibt ihm Spielzeit. Ist er fertig, bekommt der nächste Effekt die übrige Zeit im selben Tick.
+- `if` prüft seine Bedingung erst, wenn es an der Reihe ist, und setzt den gewählten Zweig an seine Stelle. Fehlt `else` und ist die Bedingung nicht erfüllt, läuft die Liste weiter.
+- Flags und Inventar ändern sich nur über `core/state/world.ts`. Bei echtem Wechsel meldet der Kern `flagChanged { flag, on }` oder `inventoryChanged { item, count }`.
+- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem` und `wait`. Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
+- Die Warteschlange ist flüchtig und steht nicht im Spielstand.
+
 ## Dialog
 
 `content/dialogs/<id>.json`

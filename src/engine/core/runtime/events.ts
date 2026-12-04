@@ -10,6 +10,10 @@ export type EngineEvents = {
   actorMoved: { actor: string; x: number; y: number; facing: Facing; moving: boolean };
   /** Ein Raum ist aktiv geworden. */
   roomEntered: { room: string };
+  /** Ein Flag wurde gesetzt (`on`) oder gelöscht, nur bei echtem Wechsel (FA-E-17). */
+  flagChanged: { flag: string; on: boolean };
+  /** Die Anzahl eines Gegenstands im Inventar hat sich geändert, `count` ist die neue Anzahl (FA-E-17). */
+  inventoryChanged: { item: string; count: number };
   /** Ein Befehl ist gescheitert. */
   error: RuntimeError;
 };

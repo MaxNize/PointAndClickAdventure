@@ -1,0 +1,42 @@
+// Typen des Effekt-Läufers (FA-E-17, Engine-Konzept: Modulschnitt und Zeitmodell, Asset-Vertrag: Aktionen).
+// Ein Handler je Effekt-Typ. Er ändert den Zustand über `ctx` und sagt mit seinem Ergebnis, wie es weitergeht.
+import type { ContentIndex } from "../content/load.ts";
+import type { EngineEvents, EventBus, RuntimeError } from "../runtime/events.ts";
+import type { GameState } from "../runtime/state.ts";
+import type { Effect } from "../schema/index.ts";
+import type { World } from "../state/world.ts";
+
+/** Alles, was ein Handler lesen und ändern darf. Folge-Stories ergänzen hier, was ihre Handler brauchen. */
+export type EffectContext = {
+  /** Aktueller Inhalt. Bei jedem Zugriff neu lesen, die Laufzeit kann ihn ersetzen (FA-DEV-08). */
+  readonly content: ContentIndex;
+  /** Lesen ja. Flags und Inventar nur über `world` ändern, damit Ereignisse und Folgen stimmen. */
+  readonly state: GameState;
+  readonly world: World;
+  readonly events: EventBus<EngineEvents>;
+};
+
+/**
+ * Ein Effekt, der die Liste anhält, z. B. `wait`, später `say` oder `walkTo`. Der Läufer ruft `advance` gleich nach
+ * dem Start mit der übrigen Zeit des laufenden Ticks auf (außerhalb von `tick` mit 0), danach bei jedem `tick` mit
+ * dessen Zeit und bei jedem `runEffects` während des Blockierens mit 0. Rückgabe: die übrige Zeit (≥ 0), sobald der
+ * Effekt fertig ist, sonst `undefined`. Die übrige Zeit bekommt der nächste Effekt, so bleiben große Ticks
+ * deterministisch. Ein Blocker ohne eigene Dauer (z. B. bis Dialogende) prüft seinen Zustand und gibt dann 0 zurück.
+ */
+export type Blocker = { advance(dtMs: number): number | undefined };
+
+/**
+ * Ergebnis eines Handlers:
+ * - nichts: fertig, der nächste Effekt läuft sofort.
+ * - `next`: fertig, diese Effekte laufen an seiner Stelle als Nächstes (`if`).
+ * - `wait`: blockiert, bis `wait.advance` fertig meldet.
+ * - `error`: gescheitert. Der Läufer meldet das Ereignis `error` und läuft mit dem nächsten Effekt weiter.
+ */
+export type Outcome = void | { next: readonly Effect[] } | { wait: Blocker } | { error: RuntimeError };
+
+export type EffectType = Effect["type"];
+export type EffectOf<K extends EffectType> = Extract<Effect, { type: K }>;
+export type EffectHandler<K extends EffectType> = (ctx: EffectContext, effect: EffectOf<K>) => Outcome;
+
+/** Registry: höchstens ein Handler je Typ. Fehlt einer, meldet der Läufer `effect.unsupported`. */
+export type EffectHandlers = { [K in EffectType]?: EffectHandler<K> };

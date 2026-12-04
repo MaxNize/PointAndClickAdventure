@@ -57,27 +57,27 @@ Die Darstellung übersetzt Klicks in **semantische Befehle**. Der Kern kennt kei
 | `skip()` | Sprechtext oder Zwischensequenz überspringen |
 | `save()` / `load(state)` | Spielstand speichern oder laden |
 
-Der Kern meldet Änderungen als Ereignisse über den Event-Bus, z. B. `roomEntered`, `actorMoved`, `say`, `inventoryChanged`, `dialogOpened`, `cutsceneStarted`, `gameEnded`, `error`. Jedes Ereignis hat einen Typ im Kern.
+Der Kern meldet Änderungen als Ereignisse über den Event-Bus, z. B. `roomEntered`, `actorMoved`, `say`, `flagChanged`, `inventoryChanged`, `dialogOpened`, `cutsceneStarted`, `gameEnded`, `error`. Jedes Ereignis hat einen Typ im Kern.
 
 Der [Lösungsweg](asset-vertrag/ablauf.md#lösungsweg) besteht aus denselben Befehlen. Deshalb kann ihn ein Test ohne Browser abspielen (NF-V-02).
 
 ## Zeitmodell
 
-Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zählt Textdauern herunter und schaltet Schritte von Zwischensequenzen weiter. Effekte wie `walkTo` oder `say` sind fertig, wenn der Kern es nach seiner eigenen Zeit entscheidet, nicht wenn die Darstellung es meldet.
+Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zählt Textdauern herunter und schaltet Effektlisten und Schritte von Zwischensequenzen weiter. Effekte wie `walkTo`, `say` oder `wait` sind fertig, wenn der Kern es nach seiner eigenen Zeit entscheidet, nicht wenn die Darstellung es meldet. `runtime.runEffects(effects)` startet eine Effektliste, `runtime.busy` zeigt, ob noch eine läuft ([Ablauf zur Laufzeit](asset-vertrag/aktionen.md#ablauf-zur-laufzeit), FA-E-17).
 
 - Die Darstellung ruft `tick` pro Frame auf und liest danach die Positionen. Sie setzt Transforms direkt über Refs, ohne React-Re-Render pro Frame (NF-E-02).
 - GSAP animiert nur die Teile einer Figur (`idle`, `walk`, `talk`). Die Position der Figur im Raum kommt immer aus dem Kern.
 - Der Keyframe-Player in `src/engine/render/animation/` spielt Keyframes auf Teile (`data-part`) ab, für Figuren und Raumteile gleich (FA-DEV-15). GSAP treibt nur die Zeit, das `transform` um den Drehpunkt schreibt der Player selbst.
 - Tests ticken in großen Schritten. Der Ablauf ist deterministisch.
 
-**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar), `events`, `dispatch(command)`, `tick(dtMs)` und `start()` (meldet `roomEntered`). Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }`. Ereignisse (`events.ts`): `actorMoved`, `roomEntered`, `error`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo` und setzt bei `actorMoved` Transform und Ansicht.
+**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar), `events`, `dispatch(command)`, `tick(dtMs)` und `start()` (meldet `roomEntered`). Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }`. Ereignisse (`events.ts`): `actorMoved`, `roomEntered`, `error`, `flagChanged`, `inventoryChanged`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo` und setzt bei `actorMoved` Transform und Ansicht.
 
 ## DEV-Testzugang
 
 Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, für E2E-Tests und Werkzeuge:
 
 - `getState()` liefert den Zustand als JSON-Kopie (`StateSnapshot` in `core/runtime/state.ts`, Flags als sortierte Liste, Inventar als Objekt).
-- `dispatch(command)` schickt einen Befehl wie die Darstellung und liefert `{ ok: true }` oder `{ ok: false, error: { code, message } }`.
+- `dispatch(command)` schickt einen Befehl wie die Darstellung und liefert `{ ok: true }` oder `{ ok: false, error: { code, message } }`. `runEffects(effects)` führt eine Effektliste aus wie eine Aktion im Spiel und antwortet genauso (FA-E-17).
 - Der Zugang liegt in `src/engine/dev/testHandle.ts`. `render/useRuntime.ts` lädt ihn dynamisch, nur bei `import.meta.env.DEV`. Der Produktions-Build enthält ihn nicht (FA-DEV-06). Tests warten auf ihn (`waitForEngine` in `e2e/helpers/raum.ts`). Neue Funktionen wie `setFlag` (FA-E-23) kommen in `EngineTestHandle` dazu.
 
 ## Eingabe
@@ -136,7 +136,7 @@ Raum, Figuren und Gegenstände liegen inline im selben DOM.
 
 NF-W-04 (Komplexität ≤ 10) und NF-W-05 (≤ 200 Zeilen) bestimmen den Schnitt:
 
-- Effekte und Bedingungen laufen über eine Registry mit einem Handler je Typ, nicht über ein großes `switch`.
+- Effekte und Bedingungen laufen über eine Registry mit einem Handler je Typ, nicht über ein großes `switch`. Effekt-Handler stehen in `core/effects/handlers.ts`, Flags und Inventar ändert nur `core/state/world.ts`.
 - Zod-Schemas liegen je Asset-Typ in eigenen Dateien.
 - Wegsuche, Polygon-Geometrie und Tiefe sind getrennte Module.
 
