@@ -49,21 +49,24 @@ test("FA-E-23: partChanges meldet nur Teile, deren Sichtbarkeit wechselt", () =>
   assert.deepEqual(partChanges(after, after), []);
 });
 
-function runtimeWithParts() {
+function contentWithParts(parts) {
   const def = {
     id: "r",
     walkable: { outer: [[0, 0], [1000, 0], [1000, 1000], [0, 1000]] },
     depth: { far: { y: 0, scale: 1 }, near: { y: 1080, scale: 1 } },
     spawns: { start: { x: 500, y: 500, facing: "front" } },
-    parts: PARTS,
+    parts,
   };
-  const content = {
+  return {
     game: { player: "figur-a" },
     rooms: new Map([["r", { def, svg: "", file: "content/rooms/r/room.json" }]]),
     characters: new Map([["figur-a", { def: { id: "figur-a", speed: 300 }, file: "" }]]),
     items: new Map(), dialogs: new Map(), cutscenes: new Map(),
   };
-  const rt = createRuntime(content, { room: "r", spawn: "start" });
+}
+
+function runtimeWithParts() {
+  const rt = createRuntime(contentWithParts(PARTS), { room: "r", spawn: "start" });
   const seen = [];
   rt.events.on("partVisibilityChanged", (e) => seen.push(e));
   return { rt, seen };
@@ -100,4 +103,13 @@ test("FA-E-23: ein Flag ohne Einfluss auf Teile meldet nichts", () => {
   rt.setFlag("licht");
   assert.equal(rt.state.flags.has("licht"), true);
   assert.deepEqual(seen, []);
+});
+
+test("FA-E-23: nach replaceContent meldet setFlag die Sichtbarkeit nach den neuen parts (FA-DEV-08)", () => {
+  const { rt, seen } = runtimeWithParts();
+  rt.replaceContent(contentWithParts({ neu: { visibleIf: { flag: "licht" } } }));
+  rt.setFlag("offen");
+  assert.deepEqual(seen, [], "Teile aus dem alten Inhalt melden nichts mehr");
+  rt.setFlag("licht");
+  assert.deepEqual(seen, [{ part: "neu", visible: true }]);
 });

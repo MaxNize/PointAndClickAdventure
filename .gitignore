@@ -9,3 +9,6 @@ playwright-report/
 
 # Persönliche Einstellungen von Claude Code (nicht versionieren)
 .claude/settings.local.json
+
+# Editor-Einstellungen (nicht versionieren)
+.vscode/

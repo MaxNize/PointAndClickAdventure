@@ -1,6 +1,6 @@
 # Mit der Engine arbeiten
 
-Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-11-25. Das Zielbild steht im [Autoren-Workflow](../architektur/autoren-workflow.md), das Dateiformat im [Asset-Vertrag](../architektur/asset-vertrag/README.md).
+Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-01. Das Zielbild steht im [Autoren-Workflow](../architektur/autoren-workflow.md), das Dateiformat im [Asset-Vertrag](../architektur/asset-vertrag/README.md).
 
 ## Was schon geht
 
@@ -8,13 +8,15 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-11-25. Das Zie
 |---|---|
 | einen Raum mit Ebenen sehen | geht |
 | Figuren und Gegenstände im Raum sehen, nach Tiefe skaliert und richtig verdeckt | geht |
-| Fehler in deinen Dateien finden | geht: im Browser und mit `npm run validate` |
+| Fehler in deinen Dateien finden | geht: im Browser und mit `npm run validate`, auch in SVG-Dateien und Animationen, siehe [Fehler lesen](#fehler-lesen) |
+| Startdateien für Raum oder Figur anlegen | geht: `npm run scaffold -- room <raum-id>` bzw. `npm run scaffold -- character <figur-id>` (FA-DEV-09). Überschreibt nie etwas. Gegenstand und Rezept folgen. |
 | Hotspot-Aktionen, Dialoge und Zwischensequenzen schreiben | geht: der Validator prüft Form, Verweise, Flags und Dialogknoten, aber nicht, was bei welchem Spielstand passiert |
 | Dialoge und Aktionen im Spiel ausprobieren | noch nicht: Klicken, Kontextmenü, Dialoge abspielen folgen (FA-E-05, FA-E-06, FA-E-19) |
-| die Figur laufen lassen | noch nicht (FA-E-07, FA-E-12) |
+| die Figur laufen lassen | geht: in den Raum klicken. Die Figur geht um Hindernisse herum, bei einem Klick außerhalb der Fläche zum nächsten Punkt darauf, und zeigt die Ansicht ihrer Laufrichtung (FA-E-07, FA-E-08, FA-E-09, FA-E-11). Animationen beim Laufen folgen (FA-E-12). |
 | Raumteile je nach Spielstand zeigen (`parts` mit `visibleIf`) | geht: ein Teil erscheint oder verschwindet, sobald sich ein Flag ändert. Ausprobieren in der Browser-Konsole mit `window.__engine.setFlag("<flag>")`, weil Aktionen noch keine Flags setzen (FA-E-23) |
 | Animationen einer Figur ansehen | geht: in der Figuren-Vorschau, siehe [Figuren und Gegenstände](#figuren-und-gegenstände) |
-| Koordinaten mit der Maus setzen | noch nicht (FA-DEV-10). Bis dahin Zahlen im JSON ändern und im Browser ansehen. |
+| Änderungen sehen, ohne von vorn zu spielen | geht: Speichern unter `content/` zeigt die Änderung ohne Neuladen. Raum, Position der Figur, Flags und Inventar bleiben (FA-DEV-08). |
+| Koordinaten mit der Maus setzen | teilweise: die begehbare Fläche im Raum-Overlay, Drehpunkte in der Figuren-Vorschau (FA-DEV-10). Spawns, `walkTo`, Tiefe und Basislinien noch im JSON. |
 
 ## Einmal einrichten
 
@@ -33,6 +35,7 @@ content/
   rooms/<raum-id>/room.json            Fläche, Tiefe, Spawns, Hotspots, Platzierungen
   characters/<figur-id>/character.svg  drei Ansichten, Teile, Anker
   characters/<figur-id>/character.json Name, Größe, Textfarbe, Drehpunkte
+  characters/<figur-id>/animations.json Animationen je Ansicht, darf vorerst fehlen
   items/<gegenstand-id>/world.svg      Gegenstand im Raum, mit Anker
   dialogs/<dialog-id>.json
   cutscenes/<sequenz-id>.json
@@ -46,13 +49,25 @@ IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `
 2. **Beschreibung:** In Prosa nach der [Vorlage](../architektur/autoren-workflow.md#vorlage-prosa-beschreibung) aufschreiben, was der Raum kann.
 3. **JSON schreiben lassen:** Claude Code im Repo starten und die Beschreibung mit „Raum anlegen“ geben. Der Skill `raum-anlegen` schreibt `room.json` und, falls nötig, `game.json`. Er fragt nach, statt zu raten.
 4. **Ansehen:** `npm run dev`. Fehler erscheinen unten in einer roten Liste mit Code und Datei, nach jedem Speichern ohne Neuladen.
-5. **Feinschliff:** Positionen (`walkTo`, Spawns, Fläche, Basislinien) im JSON anpassen, speichern, im Browser ansehen.
+5. **Feinschliff:** Die begehbare Fläche im Raum-Overlay setzen (siehe unten). Andere Positionen (`walkTo`, Spawns, Basislinien) im JSON anpassen, speichern, im Browser ansehen. Die Figur bleibt dabei stehen, wo sie gerade ist.
+
+## Begehbare Fläche mit der Maus setzen
+
+Nur mit `npm run dev`, im fertigen Spiel gibt es das Overlay nicht.
+
+1. Oben rechts auf **Raum-Overlay** klicken. Die begehbare Fläche erscheint blau über dem Raum, Löcher rot, jeder Eckpunkt als weißer Kreis. Mit der Maus über einem Punkt siehst du seine Koordinaten.
+2. Punkte ziehen. Koordinaten sind ganze Zahlen im Raum (0–1920 × 0–1080).
+3. **Speichern** schreibt die Punkte in `room.json` des Raums, sonst nichts. Das Spiel lädt die Änderung sofort. **Verwerfen** holt die Fläche aus der Datei zurück.
+4. `npm run validate` ausführen. Liegt danach ein Spawn oder `walkTo` außerhalb der Fläche, meldet der Validator `room.point-outside-walkable`.
+
+Neue Punkte anlegen oder löschen geht noch nicht. Dafür die Punktliste in `walkable` im JSON ändern.
 
 ## Figuren und Gegenstände
 
 - Eine Figur ist **eine** `character.svg` mit drei Gruppen `view-side` (blickt nach rechts), `view-front`, `view-back`. In jeder Ansicht liegt genau ein Element `data-part="anchor"` am Fußpunkt. Bewegliche Teile tragen `data-part`, z. B. `kopf`, `arm-links`. Details: [Figur](../architektur/asset-vertrag/figur.md).
 - `height` in `character.json` ist die Höhe der viewBox in Raumeinheiten bei Skalierung 1. Wie groß die Figur im Raum erscheint, bestimmt zusätzlich die Tiefe des Raums.
 - **Animationen ansehen:** `npm run dev` starten und `http://localhost:5173/?dev=figuren` öffnen (Port wie angezeigt). Die Figuren-Vorschau zeigt je Figur jede Animation aus `animations.json` in jeder Ansicht, in der sie definiert ist. „Abspielen“ startet sie, „Stopp“ setzt die Figur in die Ruhepose zurück. Nach einer Änderung an `animations.json` die Seite neu laden. Die Vorschau gibt es nur im Entwicklungsmodus (FA-DEV-15).
+- **Drehpunkte setzen:** In der Figuren-Vorschau bei einer Figur auf **Drehpunkte setzen** klicken. Je Ansicht erscheint die Figur mit einem Kreis je Teil: weiß gesetzt, hohl noch nicht gesetzt (er steht dann in der Mitte des Teils), gelb geändert. Kreise ziehen, dann **Drehpunkte speichern**. Das schreibt nur die geänderten Werte nach `pivots.<ansicht>.<teil>` in `character.json`, die Vorschau spielt danach ohne Neuladen mit den neuen Drehpunkten. Die Koordinaten gelten im Koordinatensystem des Elements, in dem das Teil liegt, wie im [Asset-Vertrag](../architektur/asset-vertrag/figur.md) (FA-DEV-10).
 - **Die vorhandenen Figuren aus den Generatoren** (`creative/temp`) passen noch nicht: eine Datei je Ansicht, CSS-Klassen, kein `data-part`, kein Anker. Ein Export-Schritt in den Generatoren soll sie umwandeln. Bis er steht, sind sie im Spiel nicht nutzbar.
 
 ## Dialoge und Zwischensequenzen
@@ -77,4 +92,4 @@ Ist ein Raum ungültig, zeigt das Spiel an seiner Stelle den **Fehlerraum**: Feh
 
 ## Abgeben
 
-Wie bei allen Änderungen: eigener Branch, Pull Request, Freigabe durch eine andere Person ([Entwicklungsprozess](../prozess/entwicklungsprozess.md)). Vor dem PR muss `npm run validate` 0 Fehler melden.
+Wie bei allen Änderungen: eigener Branch, Pull Request, Review durch eine andere Person ist freiwillig ([Entwicklungsprozess](../prozess/entwicklungsprozess.md#review-freiwillig)). Vor dem PR muss `npm run validate` 0 Fehler melden.

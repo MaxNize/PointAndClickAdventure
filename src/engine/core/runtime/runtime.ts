@@ -22,13 +22,19 @@ export type Runtime = {
   start(): void;
   /** Setzt (`on`, Vorgabe) oder löscht ein Flag. Meldet `partVisibilityChanged` je Raumteil, das dadurch wechselt. */
   setFlag(flag: string, on?: boolean): void;
+  /**
+   * Ersetzt die Definitionen, z. B. nach einer Änderung unter content/ im Entwicklungs-Build (FA-DEV-08). Der Zustand
+   * bleibt unverändert. Fehlt der aktuelle Raum im neuen Inhalt, steht die Figur, bis er wieder da ist.
+   */
+  replaceContent(content: ContentIndex): void;
 };
 
 /** Laufzeit mit der Spielfigur aus game.json am Spawn `start.spawn` im Raum `start.room`. */
 export function createRuntime(content: ContentIndex, start: { room: string; spawn: string }): Runtime {
   const state = initialGameState(content, start.room, start.spawn);
   const events = createEventBus<EngineEvents>();
-  const speed = content.characters.get(content.game?.player ?? "")?.def.speed ?? 0;
+  const speedOf = (c: ContentIndex) => c.characters.get(c.game?.player ?? "")?.def.speed ?? 0;
+  let speed = speedOf(content);
 
   return {
     state,
@@ -49,6 +55,10 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
     },
     setFlag(flag, on = true) {
       changeWorld(content, state, events, () => void (on ? state.flags.add(flag) : state.flags.delete(flag)));
+    },
+    replaceContent(next) {
+      content = next; // `content` ist der Parameter von createRuntime, dispatch, tick und setFlag lesen ihn bei jedem Aufruf.
+      speed = speedOf(next);
     },
   };
 }

@@ -72,6 +72,8 @@ Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zäh
 
 **Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar), `events`, `dispatch(command)`, `tick(dtMs)`, `start()` (meldet `roomEntered`) und `setFlag(flag, on?)`. Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }`. Ereignisse (`events.ts`): `actorMoved`, `roomEntered`, `error`, `partVisibilityChanged`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo` und setzt bei `actorMoved` Transform und Ansicht.
 
+**Hot Reload (FA-DEV-08):** Speichern unter `content/` führt `Game.tsx` per Fast Refresh neu aus, ohne Neuladen der Seite. `useRuntime` hält die Laufzeit in einem Ref, das den Refresh überlebt, und ruft nur `replaceContent(content)`: Die Definitionen wechseln, der Zustand bleibt. Ist der aktuelle Raum ungültig oder fehlt er, zeigt die Darstellung den Fehlerraum und die Figur steht, bis der Raum wieder gültig ist.
+
 ## DEV-Testzugang
 
 Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, für E2E-Tests und Werkzeuge:

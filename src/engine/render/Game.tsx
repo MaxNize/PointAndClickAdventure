@@ -10,6 +10,7 @@ import { ContentErrors } from "./ContentErrors.tsx";
 import { ErrorRoom } from "./ErrorRoom.tsx";
 import { RoomView } from "./RoomView.tsx";
 import { buildRoomSvg } from "./roomSvg.ts";
+import { DevRoomOverlay } from "./DevRoomOverlay.tsx";
 import { useRuntime } from "./useRuntime.ts";
 import "./game.css";
 
@@ -30,6 +31,7 @@ export function Game() {
   }, [game, start]);
   return (
     <main className="game" data-testid="game">
+      {start && <DevRoomOverlay room={start} />}
       {entered.ok ? scene && <RoomView room={scene.room} runtime={runtime} /> : <ErrorRoom error={entered.error} />}
       <ContentErrors errors={[...loadErrors, ...(scene?.errors ?? [])]} />
     </main>
