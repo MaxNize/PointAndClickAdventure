@@ -12,7 +12,7 @@ Der Code ist funktionales TypeScript. Bis auf die Error-Boundary `RoomBoundary` 
 | durchgezogene Raute | enthält |
 | gestrichelter Pfeil „per ID“ | Verweis über einen ID-String, meist über Dateigrenzen hinweg |
 
-Das Diagramm zeigt nur, was im Code steht. Ein Schema für Gegenstände und Rezepte gibt es noch nicht: `ItemEntry` kennt nur `worldSvg` und `file`. Die 14 einfachen Effekt-Typen (`say`, `setFlag`, `walkTo` usw.) stehen zusammengefasst als `Effect`. Das Format der Dateien regelt der [Asset-Vertrag](asset-vertrag/README.md).
+Das Diagramm zeigt nur, was im Code steht. Ein Schema für Rezepte gibt es noch nicht. Die 14 einfachen Effekt-Typen (`say`, `setFlag`, `walkTo` usw.) stehen zusammengefasst als `Effect`. Das Format der Dateien regelt der [Asset-Vertrag](asset-vertrag/README.md).
 
 `loadContent` in `src/engine/core/content/load.ts` baut aus den Dateien unter `content/` den `ContentIndex`.
 
@@ -112,7 +112,17 @@ classDiagram
     class ItemEntry {
         <<type>>
         worldSvg: string
+        iconSvg: string
         file: string
+    }
+    class Item {
+        <<Zod>>
+        id: id
+        name: string
+        description: string
+        type: ItemType
+        maxCount: number
+        combine
     }
     class Dialog {
         <<Zod>>
@@ -156,6 +166,10 @@ classDiagram
     CharacterEntry *-- Character : def
     CharacterEntry *-- "*" Animation : animations
     Animation *-- "*" Keyframe : tracks je Ansicht
+
+    ItemEntry *-- Item : def
+    Item *-- "*" Effect : combine
+    Item ..> ItemEntry : combine-Schlüssel per ID
 
     Dialog *-- "*" DialogNode : nodes
     DialogNode *-- "*" Effect : effects
