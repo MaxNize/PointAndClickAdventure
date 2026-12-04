@@ -3,6 +3,7 @@
 // Neue Befehle: Schema in `command` ergänzen, Handler in `HANDLERS` eintragen.
 import { z } from "zod";
 import type { ContentIndex } from "../content/load.ts";
+import { chooseOption } from "../dialog/session.ts";
 import { exit } from "../effects/room/exit.ts";
 import type { EffectRunner } from "../effects/runner.ts";
 import type { Approach } from "../interaction/approach.ts";
@@ -21,6 +22,8 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("skip") }),
   /** Verb auf ein Interaktionsziel anwenden: hinlaufen, dann die Effekte des Verbs (FA-E-06). */
   z.strictObject({ type: z.literal("interact"), target: z.string().min(1), verb: z.enum(VERBS) }),
+  /** Wählt eine angebotene Option des offenen Dialogs (FA-E-19). */
+  z.strictObject({ type: z.literal("choose"), option: z.string().min(1) }),
   /** Ausgang benutzen: hinlaufen zum `walkTo`-Punkt des Ausgang-Hotspots, dann Raumwechsel (FA-E-16). */
   z.strictObject({ type: z.literal("exit"), target: z.string().min(1) }),
 ]);
@@ -39,11 +42,11 @@ export type CommandContext = {
 };
 
 /**
- * Befehlstypen, die der Kern auch annimmt, während ein Skript läuft (`skip`, FA-E-18). FA-E-19 ergänzt `choose`.
+ * Befehlstypen, die der Kern auch annimmt, während ein Skript läuft: `skip` (FA-E-18) und `choose` (FA-E-19).
  * Alle anderen lehnt `runCommand` dann mit `command.busy` ab. Diese Befehle steuern das Skript und lassen eine
  * vorgemerkte Aktion (Anlaufweg) stehen.
  */
-export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip"];
+export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose"];
 
 type Handler<C extends Command> = (ctx: CommandContext, cmd: C) => CommandResult;
 type Handlers = { [K in Command["type"]]: Handler<Extract<Command, { type: K }>> };
@@ -61,6 +64,7 @@ const HANDLERS: Handlers = {
     return { ok: true };
   },
   interact,
+  choose: chooseOption,
   exit, // FA-E-16, effects/room/exit.ts
 };
 

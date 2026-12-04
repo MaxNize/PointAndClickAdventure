@@ -187,8 +187,8 @@
         ],
         "talk": [
           {
-            "type": "say",
-            "text": "Hallo."
+            "type": "startDialog",
+            "dialog": "figur-b-hallo"
           }
         ]
       }

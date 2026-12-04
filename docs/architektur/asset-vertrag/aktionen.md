@@ -70,7 +70,7 @@ Der Effekt-Läufer in `src/engine/core/effects/` führt Effektlisten aus (FA-E-1
 - Ein wartender Effekt hält die Schlange an. `tick(dtMs)` gibt ihm Spielzeit. Ist er fertig, bekommt der nächste Effekt die übrige Zeit im selben Tick.
 - `if` prüft seine Bedingung erst, wenn es an der Reihe ist, und setzt den gewählten Zweig an seine Stelle. Fehlt `else` und ist die Bedingung nicht erfüllt, läuft die Liste weiter.
 - Flags und Inventar ändern sich nur über `core/state/world.ts`, auch `runtime.setFlag` und der DEV-Testzugang. Jeder Erhalt läuft über `world.addItem`, dort gilt die Höchstmenge aus dem aktuellen Inhalt (FA-G-07). Bei echtem Wechsel meldet der Kern `flagChanged { flag, on }` oder `inventoryChanged { item, count }` und danach `partVisibilityChanged` für jedes Raumteil, dessen `visibleIf` umschlägt (FA-E-23).
-- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem`, `pickUp` (in `core/effects/items/pickUp.ts`, FA-G-09), `wait`, `say`, `endGame` und `changeRoom` (in `core/effects/room/changeRoom.ts`, FA-E-16). Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
+- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem`, `pickUp` (in `core/effects/items/pickUp.ts`, FA-G-09), `wait`, `say`, `endGame`, `changeRoom` (in `core/effects/room/changeRoom.ts`, FA-E-16) und `startDialog` (in `core/dialog/`, FA-E-19, siehe [Dialog zur Laufzeit](#dialog-zur-laufzeit)). Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
 - `say` (FA-E-18, `core/speech/`) hält die Liste für die Sprechdauer aus `game.json` an. Die Figur zeigt so lange `talk`. Der Kern meldet `say { actor, character, text, durationMs, textColor }` beim Start und `sayEnded { actor }` am Ende. Die Darstellung zeigt dazwischen die Textblase über dem Kopf der Figur. Blase, `talk` und Liste enden im selben `tick`. Ohne `speaker` spricht die Spielfigur. Eine andere Figur muss im aktuellen Raum sichtbar platziert sein, sonst meldet der Kern `effect.speaker-missing` und die Liste läuft weiter.
 - Der Befehl `skip` beendet den laufenden Sprechtext sofort, die Liste läuft weiter. Ohne Sprechtext passiert nichts. Ein Linksklick während eines Sprechtexts schickt `skip` statt `walkTo`.
 - `endGame` (FA-E-22) hält die Spielfigur an, beendet `talk` aller Figuren und meldet einmal `gameEnded`. Danach verwirft der Läufer den Rest der Liste, vorgemerkte und neue Effekte. `dispatch` lehnt jeden Befehl mit `game.ended` ab, auch `skip`, `tick` ändert nichts mehr, auch nach `replaceContent`. Die Darstellung zeigt den Endbildschirm (`data-end-screen`) und schickt keine Befehle mehr.
@@ -82,7 +82,7 @@ Aktionen an Interaktionszielen startet der Befehl `interact(target, verb)` (FA-E
 
 - Die Spielfigur läuft zuerst zum `walkTo`-Punkt des Ziels. Bei Ankunft dreht sie sich nach `facing` (nur Hotspots), danach startet die Effektliste des Verbs wie bei `runtime.runEffects`. Steht sie schon dort, startet die Liste sofort.
 - Der Anlaufweg zählt nicht zu `runtime.busy`. Jeder angenommene Befehl außer `skip` und `choose`, auch ein neues `walkTo`, jeder Raumwechsel (`roomEntered`) und das Spielende (`gameEnded`) verwerfen die vorgemerkte Aktion. Denselben Mechanismus „hinlaufen, dann handeln“ (`core/interaction/approach.ts`) nutzt der Befehl `exit(target)` (FA-E-16, Linksklick auf einen Ausgang-Hotspot): Bei Ankunft startet er `changeRoom` mit `exit.room` und `exit.spawn`. Ist `exit.if` dann nicht erfüllt, laufen stattdessen die Effekte aus `exit.else`. Ein Ziel ohne Ausgang meldet `command.exit-missing`.
-- Solange `runtime.busy` gilt, lehnt der Kern jeden Befehl mit `command.busy` ab. Ausnahmen stehen in `ALLOWED_WHILE_BUSY` (`core/runtime/commands.ts`): `skip` (FA-E-18), mit FA-E-19 `choose`. Während eines Sprechtexts schicken Links- und Rechtsklick `skip`. Die Darstellung zeigt `command.busy` nicht als Fehler an.
+- Solange `runtime.busy` gilt, lehnt der Kern jeden Befehl mit `command.busy` ab. Ausnahmen stehen in `ALLOWED_WHILE_BUSY` (`core/runtime/commands.ts`): `skip` (FA-E-18) und `choose` (FA-E-19). Während eines Sprechtexts schicken Links- und Rechtsklick `skip`. Solange sonst ein Skript läuft, öffnet der Rechtsklick kein Menü (FA-E-19). Die Darstellung zeigt `command.busy` nicht als Fehler an.
 
 ## Dialog
 
@@ -125,6 +125,19 @@ Aktionen an Interaktionszielen startet der Befehl `interact(target, verb)` (FA-E
 | Jeder Knoten ist vom Start aus erreichbar | `dialog.unreachable` |
 | Von jedem Knoten ist ein Ende erreichbar (Rücksprünge erlaubt) | `dialog.no-end` |
 | Options-IDs sind je Knoten eindeutig | `dialog.option-duplicate` |
+
+### Dialog zur Laufzeit
+
+`startDialog` (FA-E-19, `core/dialog/`) öffnet den Dialog am Knoten `start` und hält die Effektliste an, bis er endet. Der Kern meldet `dialogOpened { dialog, node }`.
+
+- Ein Knoten spielt zuerst seine Zeilen als Sprechtext wie `say`: Textblase, Sprechdauer, `skip` überspringt eine Zeile. `speaker: "player"` ist die Spielfigur. Danach laufen die `effects` des Knotens.
+- Danach wertet der Kern die `if` der Optionen am aktuellen Zustand aus, also nach den Effekten des Knotens. Die erfüllten meldet er als `dialogOptions { dialog, node, options: [{ id, text }] }`. Hat der Knoten keine Optionen oder ist keine erfüllt, endet der Dialog.
+- `choose(option)` wählt eine angebotene Option. Der Kern zieht das Angebot zurück (`dialogOptions` mit leerer Liste), führt die `effects` der Option aus und folgt dann `next` oder endet bei `end`. Den Text der Option spricht niemand aus.
+- Am Ende meldet der Kern `dialogClosed { dialog }`, die Effektliste läuft weiter.
+- Während des Dialogs nimmt der Kern nur `choose` und `skip` an, alles andere lehnt er mit `command.busy` ab. `choose` ohne Dialog liefert `command.no-dialog`, eine nicht angebotene Option `command.option-unknown`.
+- `endGame` schließt den Dialog sofort. Ein Raumwechsel (`changeRoom`, FA-E-16) schließt ihn ebenfalls sofort, `next` und ein Angebot entfallen. Die übrigen Effekte der Option und `onEnter` des Zielraums laufen danach zu Ende, `onEnter` darf selbst einen Dialog starten. `startDialog` in einem offenen Dialog meldet `effect.dialog-open` und entfällt.
+- Endet ein Dialog gleich beim Start (kein Sprecher im Raum, keine Option), hält er die Liste nicht an. Er zählt für `effect.loop` wie ein sofortiger Effekt. Mehr als 50 Dialogstarts ineinander ohne Pause (Raumwechsel im Dialog, `onEnter` startet wieder einen) meldet ebenfalls `effect.loop`.
+- Der offene Dialog steht flüchtig in `state.dialog` (`{ dialog, node, options }`), nicht im Spielstand. Solange er offen ist, gilt kein Ruhezustand ([Zustand](ablauf.md#zustand)).
 
 ## Zwischensequenz
 
