@@ -49,10 +49,12 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `item.alchemie-max-forbidden` | Alchemiegegenstand mit Höchstmenge |
 | `item.world-missing` | Platzierter Gegenstand ohne `world.svg` |
 | `item.icon-missing` | `icon.svg` fehlt neben `item.json` |
+| `item.not-in-room` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum nicht platziert ist oder dessen `visibleIf` nicht erfüllt ist. Nichts ändert sich (FA-G-09) |
+| `item.already-taken` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum schon aufgenommen ist (`taken`-Flag gesetzt). Nichts ändert sich (FA-G-09) |
 | `recipe.result-quest` | Rezept erzeugt einen Questgegenstand |
 | `recipe.result-duplicate` | Zwei Rezepte für denselben Gegenstand |
 | `recipe.unlock-cleared` | Ein Effekt löscht ein Meilenstein-Flag |
-| `inventory.quest-limit` | Laufzeit: Erhalt über der Höchstmenge abgelehnt (FA-G-07) |
+| `inventory.quest-limit` | Laufzeit: Erhalt über der Höchstmenge abgelehnt (`addItem`, `pickUp`), gemeldet als Ereignis `error`. Der Bestand bleibt bei `maxCount` (FA-G-07) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
@@ -65,6 +67,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `path.unreachable` | Laufzeit: Ziel liegt in der Fläche, aber kein Weg führt hin (FA-E-08) |
 | `command.invalid` | Laufzeit: Befehl unbekannt oder ungültig, z. B. über den DEV-Testzugang (FA-E-07) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
+| `effect.speaker-missing` | Laufzeit: Sprecher von `say` gibt es nicht oder er steht nicht sichtbar im aktuellen Raum. Der Text entfällt, die Liste läuft weiter (FA-E-18) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
 | `render.room-failed` | Laufzeit: Ausnahme beim Aufbau des Raums in der Darstellung, die Engine zeigt den Fehlerraum (NF-V-04) |

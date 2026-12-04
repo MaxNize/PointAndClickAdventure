@@ -110,3 +110,29 @@ test("FA-DEV-08: ungültige room.json zeigt den Fehlerraum, nach der Korrektur i
   await waitForEngine(page);
   expect(await engineState(page)).toEqual(before);
 });
+
+// FA-G-09: Der Raum wird beim Hot Reload neu aufgebaut. Ein aufgenommener Gegenstand bleibt trotzdem weg, solange
+// sein taken-Flag gesetzt ist, und das Inventar zeigt ihn weiter (FA-G-10).
+type EffectWindow = { __engine?: { runEffects(effects: unknown): unknown; setFlag(flag: string, on?: boolean): void } };
+const FIGUR_B = /("character": "figur-b",\s*"x": )1400,/;
+
+test("FA-G-09: aufgenommener Gegenstand bleibt nach Hot Reload aus dem Raum, das Inventar bleibt", async ({ page }) => {
+  const kugel = page.locator(`svg[data-room="testraum"] > g[data-actor="${KUGEL}"]`);
+  await page.evaluate(() => (window as unknown as EffectWindow).__engine!.runEffects([{ type: "pickUp", item: "kugel" }]));
+  await expect(kugel).toHaveCount(0);
+  const changed = original.replace(FIGUR_B, "$11450,");
+  expect(changed, "Ersetzung hat gegriffen").not.toBe(original);
+  try {
+    await save(changed);
+    const moved = async () => distance(await anchorOf(page, "figur-figur-b"), { x: 1450, y: 980 }) <= 2;
+    await expect.poll(moved, { timeout: BUDGET_MS, intervals: [50] }).toBe(true);
+    expect(await notReloaded(page), "ohne Neuladen der Seite").toBe(true);
+    await expect(kugel).toHaveCount(0);
+    await expect(page.locator('[data-inventory-item="kugel"]')).toHaveCount(1);
+  } finally {
+    // Flag löschen, damit die Kugel nach dem Wiederherstellen wieder im Raum liegt (`restore` wartet darauf).
+    await waitForEngine(page);
+    await page.evaluate(() => (window as unknown as EffectWindow).__engine!.setFlag("item.testraum.kugel.taken", false));
+    await restore(page);
+  }
+});

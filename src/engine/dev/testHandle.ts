@@ -16,9 +16,9 @@ export type EngineTestHandle = {
   runEffects(effects: unknown): CommandResult;
   /** Zustand als JSON-Kopie: Raum, Spielfigur (Position, Blickrichtung, Weg), Flags sortiert, Inventar. */
   getState(): StateSnapshot;
-  /** Befehl wie aus der Darstellung, z. B. `{ type: "walkTo", point: [1500, 800] }`. */
+  /** Befehl wie aus der Darstellung, z. B. `{ type: "walkTo", point: [1500, 800] }` oder `{ type: "skip" }` (FA-E-18). */
   dispatch(command: unknown): CommandResult;
-  /** Lässt einen Akteur `durationMs` lang sprechen, z. B. `speak("player", 2000)` (FA-E-12, bis FA-E-18 nur hier). */
+  /** Lässt einen Akteur `durationMs` lang sprechen, ohne Text, z. B. `speak("player", 2000)` (FA-E-12). Sprechtext: `say` (FA-E-18). */
   speak(actor: string, durationMs: number): void;
   /** Setzt (`on`, Vorgabe) oder löscht ein Flag, z. B. `setFlag("kiste-offen")` (FA-E-23). */
   setFlag(flag: string, on?: boolean): void;

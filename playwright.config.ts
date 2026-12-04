@@ -1,7 +1,9 @@
 // E2E-Tests im Browser. Der Dev-Server lädt die Testinhalte aus e2e/fixtures/content, nicht aus content/.
 import { defineConfig, devices } from "@playwright/test";
+import { e2ePort } from "./tools/e2e/port.mjs";
 
-const PORT = 5180;
+// Eigener Port je Worktree, damit parallele Läufe sich nicht stören (EP-14, tools/e2e/port.mjs). CI: 5180.
+const PORT = e2ePort();
 
 export default defineConfig({
   testDir: "e2e",

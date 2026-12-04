@@ -1,9 +1,11 @@
 // Verbindet einen gezeichneten Raum mit der Laufzeit (FA-E-07, Engine-Konzept: Eingabe, Zeitmodell).
-// Linksklick → Befehl `walkTo` mit dem Punkt in viewBox-Einheiten. `actorMoved` → Transform des Akteurs über `place`.
+// Linksklick → Befehl `walkTo` mit dem Punkt in viewBox-Einheiten, während eines Sprechtexts `skip` (FA-E-18).
+// `actorMoved` → Transform des Akteurs über `place`.
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { PLAYER } from "../core/runtime/runtime.ts";
 import { bindAnimations } from "./actorAnimation.ts";
 import type { Point } from "../core/schema/index.ts";
+import { bindItems } from "./items/roomItems.ts";
 import { bindRoomAnimations } from "./roomAnimation.ts";
 import { bindParts } from "./roomParts.ts";
 import type { BuiltRoom } from "./roomSvg.ts";
@@ -28,6 +30,8 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   const offAnimations = bindAnimations(room.animators ?? new Map(), runtime);
   // Raumteile nach visibleIf (FA-E-23).
   const offParts = room.parts && bindParts(room.parts, runtime);
+  // Aufgenommene Gegenstände (FA-G-09).
+  const offItems = bindItems(room.element, runtime);
   // Raumanimationen auf sichtbaren Teilen (FA-E-24).
   const offRoomAnimations = room.roomAnimations && bindRoomAnimations(room.roomAnimations, runtime);
 
@@ -35,13 +39,15 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
     if (event.button !== 0) return;
     if (runtime.state.ended) return; // Nach dem Spielende schickt die Darstellung keine Befehle mehr (FA-E-22).
     const point = toRoomPoint(room.element, event.clientX, event.clientY);
-    if (point) runtime.dispatch({ type: "walkTo", point });
+    if (runtime.state.speech) runtime.dispatch({ type: "skip" });
+    else if (point) runtime.dispatch({ type: "walkTo", point });
   };
   room.element.addEventListener("click", onClick);
   return () => {
     off();
     offAnimations();
     offParts?.();
+    offItems();
     offRoomAnimations?.();
     room.element.removeEventListener("click", onClick);
   };

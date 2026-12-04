@@ -70,11 +70,11 @@ Der Kern besitzt die Zeit. `tick(dtMs)` bewegt Figuren entlang ihres Pfads, zäh
 - Der Keyframe-Player in `src/engine/render/animation/` spielt Keyframes auf Teile (`data-part`) ab, für Figuren und Raumteile gleich (FA-DEV-15). GSAP treibt nur die Zeit, das `transform` um den Drehpunkt schreibt der Player selbst.
 - Tests ticken in großen Schritten. Der Ablauf ist deterministisch.
 
-**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar, `ended` nach `endGame`), `events`, `dispatch(command)`, `tick(dtMs)`, `start()` (meldet `roomEntered`), `setFlag(flag, on?)` sowie `runEffects(effects)` und `busy` (FA-E-17). Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }`. Ereignisse (`events.ts`): `actorMoved`, `roomEntered`, `error`, `partVisibilityChanged`, `flagChanged`, `inventoryChanged`, `gameEnded`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo` und setzt bei `actorMoved` Transform und Ansicht.
+**Laufzeit (FA-E-07):** `createRuntime(content, { room, spawn })` in `src/engine/core/runtime/runtime.ts` liefert `state` (`GameState`: Raum, Spielfigur mit Fußpunkt, Blickrichtung und Weg, Flags, Inventar, flüchtig `speaking` und `speech`, `ended` nach `endGame`), `events`, `dispatch(command)`, `tick(dtMs)`, `start()` (meldet `roomEntered`), `setFlag(flag, on?)` sowie `runEffects(effects)` und `busy` (FA-E-17). Befehle prüft ein Zod-Schema in `commands.ts`, ein Handler je Typ. Bisher gibt es `{ type: "walkTo", point: [x, y] }` und `{ type: "skip" }` (FA-E-18). Ereignisse (`events.ts`): `actorMoved`, `actorActivityChanged`, `roomEntered`, `error`, `partVisibilityChanged`, `flagChanged`, `inventoryChanged`, `say`, `sayEnded`, `gameEnded`. `tick` läuft mit `speed` mal Tiefenskalierung. Der Port `Clock` (`clock.ts`) liefert Frames, im Browser über `adapters/rafClock.ts`. In der Darstellung ruft `render/useRuntime.ts` je Frame `tick`, `render/bindRoom.ts` macht aus Linksklicks `walkTo`, während eines Sprechtexts `skip`, und setzt bei `actorMoved` Transform und Ansicht. Das Inventar zeigt `render/Inventory/` (FA-G-10): je Gegenstand das eingebettete `icon.svg` (ID-Präfix `inventar-<gegenstand-id>--`), Stand aus `state.inventory`, aktualisiert über `inventoryChanged`.
 
 **Hot Reload (FA-DEV-08):** Speichern unter `content/` führt `Game.tsx` per Fast Refresh neu aus, ohne Neuladen der Seite. `useRuntime` hält die Laufzeit in einem Ref, das den Refresh überlebt, und ruft nur `replaceContent(content)`: Die Definitionen wechseln, der Zustand bleibt. Ist der aktuelle Raum ungültig oder fehlt er, zeigt die Darstellung den Fehlerraum und die Figur steht, bis der Raum wieder gültig ist.
 
-**Figurenzustand (FA-E-12):** `actorActivity(state, actor)` in `runtime.ts` liefert `walk` (Spielfigur hat einen Weg), sonst `talk` (Akteur spricht noch) oder `idle`. `runtime.speak(actor, ms)` lässt einen Akteur sprechen, `tick` zählt herunter. Dort dockt `say` an (FA-E-18), bis dahin ruft es nur der DEV-Testzugang (`speak`). Wechsel meldet `actorActivityChanged`. `render/actorAnimation.ts` spielt je Figur die gleichnamige Animation in der gezeigten Ansicht, fehlt sie dort, `idle`. `data-animation` am Akteur nennt die laufende.
+**Figurenzustand (FA-E-12):** `actorActivity(state, actor)` in `runtime.ts` liefert `walk` (Spielfigur hat einen Weg), sonst `talk` (Akteur spricht noch) oder `idle`. `runtime.speak(actor, ms)` lässt einen Akteur ohne Text sprechen, `tick` zählt herunter, nur für Tests über den DEV-Testzugang. Beim Effekt `say` gibt dessen Blocker die Restdauer vor (FA-E-18). Wechsel meldet `actorActivityChanged`. `render/actorAnimation.ts` spielt je Figur die gleichnamige Animation in der gezeigten Ansicht, fehlt sie dort, `idle`. `data-animation` am Akteur nennt die laufende.
 
 ## DEV-Testzugang
 
@@ -92,6 +92,7 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 | Linksklick | außerhalb der begehbaren Fläche | Spielfigur läuft zum nächstgelegenen Punkt der Fläche |
 | Linksklick | Ausgang-Hotspot | `exit`: hinlaufen zum `walkTo`-Punkt, dann Raumwechsel |
 | Linksklick | Hotspot ohne Ausgang, Figur, Gegenstand | Spielfigur läuft zum `walkTo`-Punkt des Ziels |
+| Linksklick | irgendwo, während eines Sprechtexts | `skip`: Text endet sofort, die Effektliste läuft weiter (FA-E-18) |
 | Rechtsklick | Hotspot, Figur, Gegenstand im Raum | Kontextmenü |
 | Rechtsklick | Gegenstand im Inventar | Kontextmenü: Ansehen, Kombinieren mit …, Benutzen mit … |
 
@@ -99,7 +100,9 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 
 Während eines Dialogs oder einer Zwischensequenz nimmt der Kern nur `choose` und `skip` an. Andere Befehle verwirft er.
 
-**Spielende (FA-E-22):** Nach `endGame` lehnt der Kern jeden Befehl mit `game.ended` ab, `tick` ändert nichts mehr. Die Darstellung zeigt den Endbildschirm über dem Raum und schickt keine Befehle mehr.
+**Sprechtext (FA-E-18):** Der Effekt `say` (`core/speech/`) meldet `say { actor, character, text, durationMs, textColor }` und hält die Effektliste für max(`text.minMs`, Zeichenzahl × `text.msPerChar`) an. Eine Uhr: Nur der Blocker zählt die Restdauer herunter, daraus enden Liste, `talk` und Textblase im selben `tick` (`sayEnded { actor }`). `render/SpeechBubble/` zeigt die Blase über dem Kopf (Fußpunkt minus `height` mal Tiefenskalierung, `speechPoint` im Kern), ohne eigenen Timer. Ein Linksklick während des Texts schickt `skip`: Der Läufer ruft `Blocker.skip()` und macht sofort weiter. Dort docken Zwischensequenzen an (FA-E-20).
+
+**Spielende (FA-E-22):** Nach `endGame` lehnt der Kern jeden Befehl mit `game.ended` ab, auch `skip`, `tick` ändert nichts mehr. Die Darstellung zeigt den Endbildschirm über dem Raum und schickt keine Befehle mehr.
 
 ## Raum, Koordinaten und Tiefe
 
@@ -129,7 +132,7 @@ Raum, Figuren und Gegenstände liegen inline im selben DOM.
 - Das **Raum-SVG** bleibt unverändert. Es ist immer nur ein Raum im DOM, und die `hotspot-`-IDs bleiben für FA-E-05, FA-DEV-05 und NF-V-01 direkt zählbar.
 - **Figuren und Gegenstände** präfixt die Engine beim Einbetten: Jede ID wird zu `<instanz>--<id>`, Verweise in `url(#…)` und `href` werden umgeschrieben.
 - Der Vertrag verbietet `<style>`-Elemente, weil CSS-Klassen über Dateien hinweg kollidieren würden.
-- **Raumteile** (`data-part` im Raum-SVG) blendet die Engine über `display` ein und aus und animiert sie mit GSAP. Sonst bleibt das Raum-SVG unverändert ([Asset-Vertrag: Raum](asset-vertrag/raum.md)). Welche Teile sichtbar sind, berechnet `partVisibility` in `core/scene/parts.ts`. Ändert sich ein Flag oder das Inventar, meldet die Laufzeit `partVisibilityChanged { part, visible }` je wechselndem Teil. `render/roomParts.ts` setzt danach `display` (FA-E-23). Raumanimationen laufen nur auf sichtbaren Teilen: `runningAnimations` (ebenda) wählt sie, `render/roomAnimation.ts` startet und stoppt sie (FA-E-24).
+- **Raumteile** (`data-part` im Raum-SVG) blendet die Engine über `display` ein und aus und animiert sie mit GSAP. Sonst bleibt das Raum-SVG unverändert ([Asset-Vertrag: Raum](asset-vertrag/raum.md)). Welche Teile sichtbar sind, berechnet `partVisibility` in `core/scene/parts.ts`. Ändert sich ein Flag oder das Inventar, meldet die Laufzeit `partVisibilityChanged { part, visible }` je wechselndem Teil. `render/roomParts.ts` setzt danach `display` (FA-E-23). Raumanimationen laufen nur auf sichtbaren Teilen: `runningAnimations` (ebenda) wählt sie, `render/roomAnimation.ts` startet und stoppt sie (FA-E-24). Aufgenommene Gegenstände (Flag `item.<raum-id>.<gegenstand-id>.taken`) nimmt `render/items/roomItems.ts` beim Einhängen und bei `flagChanged` aus dem DOM (FA-G-09).
 
 ## Fehlerbehandlung
 
@@ -142,7 +145,7 @@ Raum, Figuren und Gegenstände liegen inline im selben DOM.
 
 NF-W-04 (Komplexität ≤ 10) und NF-W-05 (≤ 200 Zeilen) bestimmen den Schnitt:
 
-- Effekte und Bedingungen laufen über eine Registry mit einem Handler je Typ, nicht über ein großes `switch`. Effekt-Handler stehen in `core/effects/handlers.ts`, Flags und Inventar ändert nur `core/state/world.ts`.
+- Effekte und Bedingungen laufen über eine Registry mit einem Handler je Typ, nicht über ein großes `switch`. Effekt-Handler stehen in `core/effects/handlers.ts`, größere in eigenen Dateien darunter (z. B. `core/effects/items/pickUp.ts`). Flags und Inventar ändert nur `core/state/world.ts`. Jeder Erhalt läuft über `world.addItem`, dort gilt die Höchstmenge (FA-G-07).
 - Zod-Schemas liegen je Asset-Typ in eigenen Dateien.
 - Wegsuche, Polygon-Geometrie und Tiefe sind getrennte Module.
 
@@ -155,7 +158,7 @@ Die Formate im Detail regelt der [Asset-Vertrag](asset-vertrag/README.md).
 | Spiel | `content/game.json` (Startraum, Spielfigur, Standardtexte) | – |
 | Raum | `room.svg` mit Ebenen-Gruppen und Hotspots, `room.json` (begehbare Fläche, Tiefe, Ausgänge, Hotspot-Aktionen, Basislinien, platzierte Figuren und Gegenstände) | – |
 | Figur | `character.svg` mit den Ansichten `view-side`, `view-front`, `view-back`, Teilen per `data-part` und Anker, `character.json` (Name, Größe, Geschwindigkeit, Drehpunkte), `animations.json` | Raumdefinition platziert die Figur per ID |
-| Gegenstand | Ordner je Gegenstand: `item.json` (Name, Beschreibung, Typ `alchemie` oder `quest`, Höchstmenge, Kombinationen), `world.svg`, `icon.svg` | Raumdefinition platziert per ID. Beim Aufnehmen setzt die Engine das Flag `item.<raum-id>.<gegenstand-id>.taken` und meldet `inventoryChanged`. Das Inventar führt Mengen und lehnt Questgegenstände über der Höchstmenge ab (FA-G-07). |
+| Gegenstand | Ordner je Gegenstand: `item.json` (Name, Beschreibung, Typ `alchemie` oder `quest`, Höchstmenge, Kombinationen), `world.svg`, `icon.svg` | Raumdefinition platziert per ID. Beim Aufnehmen setzt die Engine das Flag `item.<raum-id>.<gegenstand-id>.taken` und meldet `inventoryChanged`. Das Inventar führt Mengen und lehnt Questgegenstände über der Höchstmenge ab: Ereignis `error` mit `inventory.quest-limit`, der Raumgegenstand bleibt liegen (FA-G-07). `pickUp` meldet `item.not-in-room` oder `item.already-taken` (FA-G-09). |
 | Rezept | `content/recipes/<id>.json` (erzeugter Alchemiegegenstand, freischaltendes Flag, Zutaten) | Rezeptbuch zeigt freigeschaltete Rezepte, `craft` legt den Gegenstand ins Inventar (FA-G-01, FA-G-03) |
 | Animation | `animations.json` je Figur, mindestens `idle`, `walk`, `talk`. Keyframes wenden Rotation, Verschiebung, Skalierung und Deckkraft auf benannte Teile an. | GSAP spielt sie ab |
 | Dialog | `content/dialogs/<id>.json` | Effekt `startDialog` |

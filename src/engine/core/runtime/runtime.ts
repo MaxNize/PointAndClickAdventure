@@ -33,7 +33,8 @@ export type Runtime = {
   tick(dtMs: number): void;
   /**
    * Lässt einen Akteur (Schlüssel wie `data-actor`) `durationMs` lang sprechen, Zustand `talk` (FA-E-12). `tick` zählt
-   * die Dauer herunter. Hier dockt der Effekt `say` an (FA-E-18). Eine Dauer ≤ 0 beendet das Sprechen.
+   * die Dauer herunter. Ohne Text, für Tests. Sprechtext kommt über den Effekt `say` (FA-E-18). Eine Dauer ≤ 0 beendet
+   * das Sprechen.
    */
   speak(actor: string, durationMs: number): void;
   /** Meldet `roomEntered` für den aktuellen Raum. Aufrufen, sobald die Zuhörer angemeldet sind. */
@@ -60,7 +61,9 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
   const state = initialGameState(content, start.room, start.spawn);
   const events = createEventBus<EngineEvents>();
   // Einziger Weg für Flag- und Inventarwechsel. `changeWorld` meldet dabei die Raumteile (FA-E-17, FA-E-23).
-  const world = createWorld(state, events, (apply) => changeWorld(content, state, events, apply));
+  // Die Höchstmenge kommt aus dem aktuellen Inhalt (FA-G-07).
+  const maxCountOf = (item: string) => content.items.get(item)?.def.maxCount;
+  const world = createWorld(state, events, (apply) => changeWorld(content, state, events, apply), maxCountOf);
   // `content` per Getter, weil `replaceContent` ihn ersetzt (FA-DEV-08).
   const effects = createEffectRunner({ get content() { return content; }, state, world, events });
   const speedOf = (c: ContentIndex) => c.characters.get(c.game?.player ?? "")?.def.speed ?? 0;
@@ -88,7 +91,7 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
       return effects.busy;
     },
     dispatch(command) {
-      const result = refuseAfterEnd(state) ?? runCommand({ content, state }, command);
+      const result = refuseAfterEnd(state) ?? runCommand({ content, state, effects }, command);
       if (!result.ok) events.emit("error", result.error);
       syncActivities();
       return result;

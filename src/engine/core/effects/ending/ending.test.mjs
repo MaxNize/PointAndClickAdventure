@@ -72,12 +72,12 @@ test("FA-E-22: dispatch nach dem Ende liefert game.ended, auch für ungültige B
   const { rt, log } = setup();
   rt.runEffects([set("a"), END]);
   const before = snapshotState(rt.state);
-  for (const command of [{ type: "walkTo", point: [1500, 800] }, { type: "fliegen" }]) {
+  for (const command of [{ type: "walkTo", point: [1500, 800] }, { type: "skip" }, { type: "fliegen" }]) {
     const result = rt.dispatch(command);
     assert.equal(result.ok, false);
     assert.equal(!result.ok && result.error.code, "game.ended");
   }
-  assert.deepEqual(log, ["+a", "ende", "game.ended", "game.ended"], "je Befehl genau ein error-Ereignis");
+  assert.deepEqual(log, ["+a", "ende", "game.ended", "game.ended", "game.ended"], "je Befehl genau ein error-Ereignis");
   assert.deepEqual(snapshotState(rt.state), before);
 });
 

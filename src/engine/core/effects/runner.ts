@@ -17,6 +17,11 @@ export type EffectRunner = {
   run(effects: readonly Effect[]): void;
   /** Lässt `dtMs` Millisekunden für den blockierenden Effekt vergehen und führt danach aus, was sofort geht. */
   tick(dtMs: number): void;
+  /**
+   * Überspringt den blockierenden Effekt, wenn er das kann (`Blocker.skip`, FA-E-18), und führt danach aus, was sofort
+   * geht. Sonst passiert nichts.
+   */
+  skip(): void;
 };
 
 const unsupported = (type: string): RuntimeError => ({
@@ -78,6 +83,11 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
     },
     tick(dtMs) {
       if (dtMs > 0) drain(dtMs);
+    },
+    skip() {
+      if (!blocker?.skip) return;
+      blocker.skip();
+      drain(0);
     },
   };
 }

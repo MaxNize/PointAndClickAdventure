@@ -87,3 +87,27 @@ test("FA-E-22: nach endGame ist der Endbildschirm sichtbar und Klicks auf den Ra
   expect(!refused.ok && refused.error.code).toBe("game.ended");
   expect(await endedErrors(page)).toBe(1);
 });
+
+test("FA-E-22: nach einem Sprechtext mit endGame danach lösen Klicks auf den Raum 0 Befehle aus, auch kein skip", async ({ page }) => {
+  const bubble = page.getByTestId("speech-bubble");
+  const endScreen = page.locator("[data-end-screen]");
+  // Sprechtext, danach das Ende. Gegenprobe: Der Klick während des Texts ist ein Befehl (`skip`), er beendet den
+  // Text sofort, und `endGame` läuft gleich danach.
+  expect(await runEffects(page, [{ type: "say", text: "Das war es. Hier endet die Geschichte." }, { type: "endGame" }])).toEqual({ ok: true });
+  await expect(bubble).toBeVisible();
+  await expect(endScreen).toHaveCount(0);
+  await clickRoomElement(page, { x: 900, y: 950 });
+  await expect(bubble).toBeHidden();
+  await expect(endScreen).toBeVisible();
+  const before = await engineState(page);
+
+  for (const target of TARGETS) {
+    await clickRoom(page, target);
+    await clickRoomElement(page, target);
+  }
+  await frames(page);
+
+  expect(await endedErrors(page), "Befehle nach dem Ende").toBe(0);
+  expect(await engineState(page)).toEqual(before);
+  await expect(bubble).toBeHidden();
+});
