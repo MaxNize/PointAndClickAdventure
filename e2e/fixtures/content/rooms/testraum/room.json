@@ -37,6 +37,11 @@
       "x": 300,
       "y": 950,
       "facing": "right"
+    },
+    "von-nebenraum": {
+      "x": 1700,
+      "y": 760,
+      "facing": "left"
     }
   },
   "layers": {
@@ -143,6 +148,25 @@
           }
         ]
       }
+    },
+    "hotspot-ausgang": {
+      "name": "Ausgang",
+      "walkTo": {
+        "x": 1750,
+        "y": 720
+      },
+      "exit": {
+        "room": "nebenraum",
+        "spawn": "von-testraum"
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Ein Durchgang."
+          }
+        ]
+      }
     }
   },
   "items": [
@@ -214,6 +238,12 @@
           }
         ]
       }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "setFlag",
+      "flag": "testraum-betreten"
     }
   ]
 }

@@ -89,3 +89,10 @@ test("FA-E-04: Bedingungen werten Flags, Inventar und Verknüpfungen aus", () =>
   assert.equal(evalCondition({ all: [{ flag: "a" }, { not: { flag: "b" } }] }, s), true);
   assert.equal(evalCondition({ any: [{ flag: "b" }, { hasItem: "leer" }] }, s), false);
 });
+
+test("FA-E-16: nach einem Raumwechsel steht die Spielfigur an der Pose aus der Laufzeit, Basislinie ist ihr y", () => {
+  const { actors } = sceneActors(content(), "r", { x: 1700, y: 900, facing: "left", path: [[1, 2]] }, initialState());
+  assert.deepEqual(actors.find((a) => a.key === "player"), {
+    key: "player", kind: "character", ref: "a", x: 1700, y: 900, facing: "left", baseline: 900,
+  });
+});

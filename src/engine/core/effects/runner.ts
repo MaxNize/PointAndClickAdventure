@@ -29,6 +29,14 @@ const unsupported = (type: string): RuntimeError => ({
   message: `Effekt „${type}“ wird noch nicht unterstützt und übersprungen`,
 });
 
+/**
+ * Höchstzahl an Effekten, die in einem Durchlauf ohne wartenden Effekt starten (FA-E-16). Zwei Räume, die sich per
+ * `onEnter` gegenseitig zurückschicken, liefen sonst synchron endlos und froren den Tab ein. Handgeschriebene Listen
+ * samt `if`-Zweigen und `onEnter` bleiben um Größenordnungen darunter, eine Schleife erreicht die Grenze in Millisekunden.
+ * Jeder wartende Effekt (`wait`, `say`) setzt den Zähler zurück.
+ */
+export const LOOP_LIMIT = 10_000;
+
 export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers = HANDLERS): EffectRunner {
   const queue: Effect[] = [];
   let blocker: Blocker | undefined;
@@ -55,6 +63,14 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
     draining = true;
     try {
       let left = dtMs;
+      let started = 0; // Effekte seit dem letzten wartenden Effekt, Schutz vor Endlosschleifen
+      const abortLoop = () => {
+        discard();
+        ctx.events.emit("error", {
+          code: "effect.loop",
+          message: `Mehr als ${LOOP_LIMIT} Effekte ohne Pause, vermutlich eine Schleife (z. B. onEnter mit changeRoom hin und zurück). Die Warteschlange wurde verworfen`,
+        });
+      };
       for (;;) {
         // Nach `endGame` läuft nichts mehr (FA-E-22): Rest der Liste, vorgemerkte und neue Effekte fallen weg.
         if (ctx.state.ended) return discard();
@@ -67,6 +83,8 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
         const next = queue.shift();
         if (!next) return;
         start(next);
+        started = blocker ? 0 : started + 1;
+        if (started > LOOP_LIMIT) return abortLoop();
       }
     } finally {
       draining = false;

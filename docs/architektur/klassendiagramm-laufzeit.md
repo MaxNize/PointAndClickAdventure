@@ -1,13 +1,13 @@
 # Klassendiagramm: Laufzeit
 
-Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-05 und FA-E-06 (`interact`, Anlaufweg). Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-05 und FA-E-06 (`interact`, Anlaufweg) FA-E-16 (`changeRoom`, `onEnter`, `exit`) sowie FA-E-14 und FA-E-15 (`useItem`, `combine`, `inspect`). Effekt-Läufer, Handler und `World` stehen im [Klassendiagramm: Effekte](klassendiagramm-effekte.md), Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
 | `<<nur DEV>>` | nur im Entwicklungs-Build (`window.__engine`) |
 | `..\|>` | erfüllt den Typ strukturell, ohne `implements` |
 
-`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner`, `createApproach` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo`, `skip` und `interact` sind die einzigen Befehle, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` (im Diagramm der Darstellung) ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
+`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner`, `createApproach` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo`, `skip`, `interact`, `exit`, `useItem`, `combine` und `inspect` sind die einzigen Befehle, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` (im Diagramm der Darstellung) ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
 
 Reine Funktionsmodule wie Wegsuche, Geometrie, SVG-Prüfungen, Validator und Keyframe-Player haben kaum eigene Typen und fehlen deshalb.
 
@@ -27,7 +27,7 @@ classDiagram
         runEffects(effects)
         setFlag(flag, on?)
         speak(actor, durationMs)
-        replaceContent(content)
+        replaceContent(content, loadErrors?)
     }
     class GameState {
         <<type>>
@@ -36,14 +36,6 @@ classDiagram
         inventory: Map
         speaking: Map
         speech?: SpeechLine, ended: boolean
-    }
-    class SpeechLine {
-        <<type>>
-        actor: string
-        character: string
-        text: string
-        durationMs: number
-        textColor: string
     }
     class PlayerState {
         <<type>>
@@ -81,40 +73,21 @@ classDiagram
         sayEnded, gameEnded
         error: RuntimeError
     }
-    class World {
-        <<type>>
-        setFlag(flag, on?)
-        addItem(item) lehnt über maxCount ab
-        removeItem(item)
-    }
-    class MaxCountOf {
-        <<Funktion>>
-        call(item) number oder undefined
-    }
-    class EffectRunner {
-        <<type>>
-        busy: boolean
-        run(effects)
-        tick(dtMs)
-        skip()
-    }
-    class Blocker {
-        <<type>>
-        advance(dtMs) number
-        skip?()
-    }
-    class EffectHandlers {
-        <<Registry>>
-        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, endGame
-    }
-    class pickUp {
-        <<Handler>>
-        core/effects/items/pickUp.ts
-    }
     class Command {
         <<Zod>>
-        type: walkTo, skip oder interact
-        point: Point, bei interact target und verb
+        type: walkTo, skip, interact, exit, useItem, combine, inspect
+        point: Point, bei interact target und verb, bei exit target
+        useItem item und target, combine a ≠ b, inspect item
+    }
+    class InventoryCommands {
+        <<Modul core/interaction/items>>
+        Befehle useItem, combine, inspect
+        Menüs inventoryMenu, itemPicks, heldClickCommand
+    }
+    class InteractionTarget {
+        <<type>>
+        id, kind, name, walkTo, facing?, verbs, exit
+        itemEffects?: useItem am Hotspot, give an der Figur
     }
     class CommandContext {
         <<type>>
@@ -157,17 +130,11 @@ classDiagram
     CommandContext ..> ALLOWED_WHILE_BUSY : busy, sonst command.busy, Liste skip, mit FA-E-19 choose
     Runtime *-- Approach : arrive im tick, cancel bei roomEntered und gameEnded
     CommandContext o-- Approach : interact, cancel je Befehl
+    CommandContext ..> InventoryCommands : useItem über Approach, combine und inspect sofort
+    InventoryCommands ..> InteractionTarget : findTarget, Eintrag oder Standardtext
     Runtime ..> CommandResult
     Runtime *-- World : einziger Weg für Flags und Inventar
     Runtime *-- EffectRunner : runEffects, tick, skip über dispatch
-    EffectRunner ..> EffectHandlers : ein Handler je Effekt-Typ
-    EffectHandlers ..> World
-    EffectHandlers *-- pickUp
-    pickUp ..> World : addItem, danach taken-Flag
-    World ..> MaxCountOf : Höchstmenge (FA-G-07)
-    Runtime ..> MaxCountOf : maxCount aus aktuellem Inhalt
-    EffectRunner o-- Blocker : höchstens einer wartet, skip beendet ihn
-    EffectHandlers ..> Blocker : say startet eine Uhr
     GameState *-- SpeechLine : laufender Sprechtext
     EngineEvents ..> SpeechLine
     GameState *-- PlayerState : player

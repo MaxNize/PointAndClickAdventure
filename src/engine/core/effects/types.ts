@@ -3,7 +3,7 @@
 import type { ContentIndex } from "../content/load.ts";
 import type { EngineEvents, EventBus, RuntimeError } from "../runtime/events.ts";
 import type { GameState } from "../runtime/state.ts";
-import type { Effect } from "../schema/index.ts";
+import type { ContentError, Effect } from "../schema/index.ts";
 import type { World } from "../state/world.ts";
 
 /** Alles, was ein Handler lesen und ändern darf. Folge-Stories ergänzen hier, was ihre Handler brauchen. */
@@ -14,6 +14,8 @@ export type EffectContext = {
   readonly state: GameState;
   readonly world: World;
   readonly events: EventBus<EngineEvents>;
+  /** Ladefehler zum aktuellen Inhalt, z. B. für ungültige Räume beim Raumwechsel (FA-E-16). Ohne Angabe keine. */
+  readonly loadErrors?: readonly ContentError[];
 };
 
 /**

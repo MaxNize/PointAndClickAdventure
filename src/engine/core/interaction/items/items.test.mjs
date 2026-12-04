@@ -27,6 +27,11 @@ function content() {
         useItem: { kugel: [set("kugel-in-kiste"), remove("kugel")] },
       },
       "hotspot-fach": { name: "Fach", visibleIf: { flag: "fach-gefunden" }, walkTo: at(900, 750), verbs: { look: [say("Ein Fach.")] } },
+      // Ausgang mit Einsatzort: der Schlüssel an der Tür (FA-E-16 trifft FA-E-14)
+      "hotspot-tuer": {
+        name: "Tür", walkTo: at(1750, 880), exit: { room: "r", spawn: "start" }, verbs: { look: [say("Eine Tür.")] },
+        useItem: { trank: [set("tuer-getraenkt")] },
+      },
     },
     items: [{ item: "stein", x: 500, y: 1000, walkTo: at(500, 1000) }],
     characters: [{
@@ -228,4 +233,19 @@ test("FA-E-14: Gegenstands-Auswahl und Inventar-Menü als reine Funktionen, unab
   assert.deepEqual(heldClickCommand(c, full, "kugel", "stein"), { type: "useItem", item: "kugel", target: "stein" });
   assert.equal(heldClickCommand(c, full, "kugel", undefined), undefined, "Klick ins Leere");
   assert.equal(heldClickCommand(c, full, "kugel", "hotspot-fach"), undefined, "unsichtbares Ziel");
+  assert.deepEqual(heldClickCommand(c, full, "kugel", "hotspot-tuer"), { type: "useItem", item: "kugel", target: "hotspot-tuer" }, "Ausgang: useItem, nicht exit");
+});
+
+test("FA-E-14: useItem auf einen Ausgang wendet den Gegenstand an, statt den Raum zu wechseln", () => {
+  const { rt, log } = setup();
+  const entered = [];
+  rt.events.on("roomEntered", (e) => entered.push(e.room));
+  rt.dispatch({ type: "useItem", item: "trank", target: "hotspot-tuer" });
+  walkUntilStill(rt);
+  rt.dispatch({ type: "skip" });
+  rt.dispatch({ type: "useItem", item: "kugel", target: "hotspot-tuer" });
+  rt.tick(50);
+  assert.deepEqual(log, ["+tuer-getraenkt", `figur-a: ${DEFAULTS.useItem}`], "Eintrag am Ausgang, sonst Standardtext");
+  assert.deepEqual(entered, [], "kein Raumwechsel");
+  assert.deepEqual([rt.state.player.x, rt.state.player.y], [1750, 880]);
 });

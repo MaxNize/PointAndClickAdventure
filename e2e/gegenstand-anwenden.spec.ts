@@ -151,3 +151,44 @@ test("FA-E-14: im Inventar überspringt ein Rechtsklick während eines Sprechtex
   await inventoryEntry(page, "kugel").dispatchEvent("contextmenu");
   await expect(menu(page)).toHaveCount(0);
 });
+
+const ausgang = (page: Page, room: string) => page.locator(`svg[data-room="${room}"] g#hotspots [id="hotspot-ausgang"]`);
+
+/** Rechtsklick auf die Kugel im Inventar und „Benutzen mit …“: die Kugel ist in der Hand. */
+async function holdKugel(page: Page) {
+  await inventoryEntry(page, "kugel").click({ button: "right" });
+  await entries(page).filter({ hasText: "Benutzen mit …" }).click();
+  await expect(inventoryEntry(page, "kugel")).toHaveAttribute("data-held", "true");
+}
+
+test("FA-E-14: mit einem Gegenstand in der Hand wendet ein Klick auf den Ausgang ihn an, statt den Raum zu wechseln", async ({ page }) => {
+  await runEffects(page, add("kugel"));
+  await holdKugel(page);
+  await clickAt(page, ausgang(page, "testraum"), "left");
+  await expectBubble(page, game.defaults.useItem!);
+  const state = await engineState(page);
+  expect(state.room, "kein Raumwechsel").toBe("testraum");
+  expect(state.inventory).toEqual({ kugel: 1 });
+  await expect(inventoryEntry(page, "kugel")).not.toHaveAttribute("data-held");
+});
+
+// Raumwechsel: erst der Ausgang (Befehl exit), auf dem langen Weg durch den Testraum dann Hand oder Menü. Beides
+// schickt keinen Befehl, die vorgemerkte Aktion bleibt.
+test("FA-E-14: ein Raumwechsel über den Ausgang legt den Gegenstand in der Hand zurück", async ({ page }) => {
+  await runEffects(page, add("kugel"));
+  await clickAt(page, ausgang(page, "testraum"), "left");
+  await holdKugel(page);
+  expect((await engineState(page)).room, "noch unterwegs").toBe("testraum");
+  await expect(page.locator('svg[data-room="nebenraum"]')).toBeVisible({ timeout: 15_000 });
+  await expect(inventoryEntry(page, "kugel"), "Raumwechsel legt zurück").not.toHaveAttribute("data-held");
+});
+
+test("FA-E-14: ein Raumwechsel über den Ausgang schließt das offene Inventar-Menü", async ({ page }) => {
+  await runEffects(page, add("kugel"));
+  await clickAt(page, ausgang(page, "testraum"), "left");
+  await inventoryEntry(page, "kugel").click({ button: "right" });
+  await expect(menu(page)).toHaveAttribute("data-target", "kugel");
+  expect((await engineState(page)).room, "noch unterwegs").toBe("testraum");
+  await expect(page.locator('svg[data-room="nebenraum"]')).toBeVisible({ timeout: 15_000 });
+  await expect(menu(page), "Raumwechsel schließt das Menü").toHaveCount(0);
+});

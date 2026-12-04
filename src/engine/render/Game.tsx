@@ -1,17 +1,15 @@
-// Einstieg der Darstellung: lädt alle Inhalte und zeigt den Startraum aus game.json mit der Spielfigur am Startspawn
-// (FA-E-01, FA-E-03). Fehler zeigt ContentErrors, im Entwicklungs-Build als Overlay (FA-DEV-07).
+// Einstieg der Darstellung: lädt alle Inhalte und zeigt den aktuellen Raum der Laufzeit, anfangs den Startraum aus
+// game.json mit der Spielfigur am Startspawn (FA-E-01, FA-E-03), nach einem Raumwechsel den Zielraum (FA-E-16).
+// Fehler zeigt ContentErrors, im Entwicklungs-Build als Overlay (FA-DEV-07).
 import { useMemo } from "react";
 import { browserContentFiles } from "../adapters/browserContent.ts";
-import { resolveStartRoom } from "../core/content/resolveRoom.ts";
 import { validateContent } from "../core/content/validate.ts";
-import { sceneActors } from "../core/scene/actors.ts";
-import { initialState } from "../core/state/conditions.ts";
 import { ContentErrors } from "./ContentErrors.tsx";
+import { buildRoomScene, resolveShownRoom, useRoomEntry } from "./current-room/currentRoom.ts";
 import { EndScreen } from "./EndScreen/index.ts";
 import { ErrorRoom } from "./ErrorRoom.tsx";
 import { ItemActions } from "./ItemActions/index.ts";
 import { RoomView } from "./RoomView.tsx";
-import { buildRoomSvg } from "./roomSvg.ts";
 import { DevRoomOverlay } from "./DevRoomOverlay.tsx";
 import { SpeechBubble } from "./SpeechBubble/index.ts";
 import { useRuntime } from "./useRuntime.ts";
@@ -22,19 +20,18 @@ const { content, errors: validateErrors } = validateContent(files.files);
 const loadErrors = [...files.errors, ...validateErrors];
 
 export function Game() {
-  const game = content.game;
-  const entered = resolveStartRoom(content, loadErrors);
-  const start = entered.ok ? entered.room : undefined;
   const runtime = useRuntime(content, loadErrors);
-  const scene = useMemo(() => {
-    if (!game || !start) return undefined;
-    const { actors, errors } = sceneActors(content, game.startRoom, game.startSpawn, initialState());
-    const room = buildRoomSvg(start, content, actors);
-    return { room, errors: [...errors, ...room.errors] };
-  }, [game, start]);
+  const roomEntry = useRoomEntry(runtime);
+  const entered = resolveShownRoom(content, loadErrors, runtime);
+  const shown = entered.ok ? entered.room : undefined;
+  // Neu aufgebaut bei jedem Raumwechsel (FA-E-16) und neuem Inhalt (Hot Reload), nicht bei jeder Zustandsänderung.
+  const scene = useMemo(
+    () => (shown && runtime ? buildRoomScene(content, shown, runtime) : undefined),
+    [shown, runtime, roomEntry],
+  );
   return (
     <main className="game" data-testid="game">
-      {start && <DevRoomOverlay room={start} />}
+      {shown && <DevRoomOverlay room={shown} />}
       {entered.ok ? scene && <RoomView room={scene.room} runtime={runtime} /> : <ErrorRoom error={entered.error} />}
       <ItemActions runtime={runtime} content={content} />
       {entered.ok && scene && runtime && <SpeechBubble room={scene.room.element} runtime={runtime} content={content} />}
