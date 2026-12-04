@@ -74,3 +74,12 @@ test("FA-E-20: Rechtsklick während der Sequenz öffnet kein Kontextmenü, sonde
   await expect(page.getByTestId("context-menu")).toHaveCount(0);
   await expectEndState(page);
 });
+
+test("FA-E-20: playAnimation spielt die benannte Animation an der Figur und kehrt danach zu idle zurück", async ({ page }) => {
+  const result = await page.evaluate(() =>
+    (window as unknown as EngineWindow).__engine!.runEffects([{ type: "playAnimation", character: "figur-b", animation: "talk" }]),
+  );
+  expect(result).toEqual({ ok: true });
+  await expect(actor(page, B)).toHaveAttribute("data-animation", "talk");
+  await expect(actor(page, B)).toHaveAttribute("data-animation", "idle");
+});

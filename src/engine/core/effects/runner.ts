@@ -70,6 +70,7 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
     try {
       let left = dtMs;
       for (;;) {
+        if (ctx.state.ended) return discard(left); // Spiel endete, während ein Effekt wartete (FA-E-22)
         if (blocker) {
           const rest = forwarding ? finishNow(blocker, left) : blocker.advance(left);
           if (rest === undefined) return undefined;
