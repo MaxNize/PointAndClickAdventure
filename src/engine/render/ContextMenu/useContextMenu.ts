@@ -6,6 +6,7 @@ import type { InventoryMenuEntry } from "../../core/interaction/items/itemMenu.t
 import { menuFor, type MenuEntry } from "../../core/interaction/menu.ts";
 import type { Command } from "../../core/runtime/commands.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
+import { rightClickAction } from "../input/rightClick.ts";
 import { targetAt } from "../input/targetAt.ts";
 import { iconPicks, type IconPick } from "../ItemIcon/index.ts";
 
@@ -19,8 +20,8 @@ export type ContextMenuState = {
   menu: OpenMenu | undefined;
   /**
    * Rechtsklick in den Raum: unterdrückt das Browser-Menü, öffnet das Menü des getroffenen Ziels oder schließt es.
-   * Während eines Sprechtexts überspringt er ihn stattdessen (`skip`, FA-E-18), wie der Linksklick. Nach dem Spielende
-   * schickt er nichts und öffnet nichts (FA-E-22).
+   * Während eines Sprechtexts überspringt er ihn stattdessen (`skip`, FA-E-18), wie der Linksklick. Solange sonst ein
+   * Skript läuft (z. B. ein Dialog, FA-E-19) und nach dem Spielende (FA-E-22) schickt er nichts und öffnet nichts.
    */
   open(event: MouseEvent): void;
   close(): void;
@@ -49,19 +50,17 @@ export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
   const [menu, setMenu] = useState<OpenMenu>();
   const close = useCallback(() => setMenu(undefined), []);
 
-  // Raumwechsel und Spielende schließen das Menü.
+  // Raumwechsel, Spielende und ein Dialog (FA-E-19) schließen das Menü.
   useEffect(() => runtime?.events.on("roomEntered", close), [runtime, close]);
   useEffect(() => runtime?.events.on("gameEnded", close), [runtime, close]);
+  useEffect(() => runtime?.events.on("dialogOpened", close), [runtime, close]);
 
   const open = useCallback(
     (event: MouseEvent) => {
       event.preventDefault();
-      if (runtime?.state.ended) return setMenu(undefined);
-      if (runtime?.state.speech) {
-        runtime.dispatch({ type: "skip" });
-        return setMenu(undefined);
-      }
-      const target = targetAt(event.target);
+      const action = rightClickAction(runtime);
+      if (action === "skip") runtime?.dispatch({ type: "skip" });
+      const target = action === "menu" ? targetAt(event.target) : undefined;
       const found = runtime && target !== undefined ? menuFor(runtime.content, runtime.state, target) : undefined;
       setMenu(found && { ...found, x: event.clientX, y: event.clientY });
     },

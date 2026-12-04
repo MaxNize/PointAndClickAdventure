@@ -11,7 +11,7 @@ const FIXTURES = fileURLToPath(new URL("fixtures/content/", import.meta.url));
 const readJson = <T>(file: string): T => JSON.parse(fs.readFileSync(`${FIXTURES}${file}`, "utf8")) as T;
 
 type Position = { x: number; y: number };
-type Verbs = Record<string, { type: string; text?: string }[]>;
+type Verbs = Record<string, { type: string; text?: string; dialog?: string }[]>;
 type Room = {
   hotspots: Record<string, { name: string; walkTo: Position; verbs: Verbs }>;
   characters: { character: string; walkTo: Position; visibleIf?: unknown; verbs: Verbs }[];
@@ -43,6 +43,14 @@ const TARGETS: Target[] = [
     locate: actor(`gegenstand-${i.item}`),
   })),
 ];
+
+type Dialog = { start: string; nodes: Record<string, { lines: { text: string }[] }> };
+/** Erster Sprechtext eines Effekts: `say` direkt, `startDialog` mit der ersten Zeile des Startknotens. */
+function firstTalkText(effect: { type: string; text?: string; dialog?: string }): string {
+  if (effect.type === "say") return effect.text!;
+  const dialog = readJson<Dialog>(`dialogs/${effect.dialog}.json`);
+  return dialog.nodes[dialog.start]!.lines[0]!.text;
+}
 
 type Result = { ok: boolean };
 type EngineWindow = { __engine: { runEffects(effects: unknown): Result } };
@@ -147,7 +155,8 @@ test("FA-E-06: Auswahl „Ansehen“ an der Kiste: hinlaufen, dann Textblase mit
 
 test("FA-E-06: Auswahl „Reden“ an Figur B: hinlaufen, dann Textblase mit dem talk-Text", async ({ page }) => {
   const figur = target("figur-b");
-  const talk = room.characters.find((c) => c.character === "figur-b")!.verbs.talk![0]!.text!;
+  // `talk` startet einen Dialog (FA-E-19): Der erste Text ist die erste Zeile seines Startknotens.
+  const talk = firstTalkText(room.characters.find((c) => c.character === "figur-b")!.verbs.talk![0]!);
   await openMenu(page, figur);
   await entries(page).filter({ hasText: "Reden" }).click();
   await expect(bubble(page)).toHaveText(talk, { timeout: 15_000 });

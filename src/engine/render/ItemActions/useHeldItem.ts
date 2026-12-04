@@ -1,7 +1,7 @@
 // Gegenstand „in der Hand“ (FA-E-14, Inventar-Menü „Benutzen mit …“). Solange ein Gegenstand in der Hand ist, schickt
 // der nächste Linksklick in den Raum `useItem` auf das getroffene Ziel (`heldClickCommand` im Kern). Ein Klick ins
-// Leere, Escape, ein Rechtsklick, ein Raumwechsel, das Spielende oder der Verlust des Gegenstands lassen ihn los. Nur
-// Darstellungszustand: welcher Gegenstand markiert ist. Der Kern kennt keine Hand.
+// Leere, Escape, ein Rechtsklick, ein Raumwechsel, ein Dialog, das Spielende oder der Verlust des Gegenstands lassen
+// ihn los. Nur Darstellungszustand: welcher Gegenstand markiert ist. Der Kern kennt keine Hand.
 import { useCallback, useEffect, useState } from "react";
 import { heldClickCommand } from "../../core/interaction/items/itemMenu.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
@@ -36,6 +36,7 @@ export function useHeldItem(runtime: Runtime): HeldItem {
 
   useEffect(() => runtime.events.on("roomEntered", cancel), [runtime, cancel]);
   useEffect(() => runtime.events.on("gameEnded", cancel), [runtime, cancel]);
+  useEffect(() => runtime.events.on("dialogOpened", cancel), [runtime, cancel]);
   useEffect(
     () => runtime.events.on("inventoryChanged", (e) => e.count === 0 && setHeld((h) => (h === e.item ? undefined : h))),
     [runtime],

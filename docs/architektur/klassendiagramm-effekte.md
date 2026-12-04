@@ -1,6 +1,6 @@
 # Klassendiagramm: Effekte
 
-Stand: `main` am 04.12.2026. Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Effekt-Läufer, wartende Effekte, Handler je Effekt-Typ und der eine Weg für Flags und Inventar (`core/effects/`, `core/state/world.ts`, `core/speech/`). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md).
+Stand: `main` am 04.12.2026. Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Effekt-Läufer, wartende Effekte, Handler je Effekt-Typ und der eine Weg für Flags und Inventar (`core/effects/`, `core/state/world.ts`, `core/speech/`, `core/dialog/`). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md).
 
 `Runtime` und `GameState` stehen hier nur als Anker, ihre Felder zeigt das Diagramm der Laufzeit. Wie Effektlisten ablaufen, beschreibt der [Asset-Vertrag: Aktionen](asset-vertrag/aktionen.md#ablauf-zur-laufzeit). Neue Handler kommen in die Registry und, wenn sie eine eigene Datei haben, als Klasse dazu.
 
@@ -46,7 +46,7 @@ classDiagram
     }
     class EffectHandlers {
         <<Registry>>
-        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, endGame, changeRoom
+        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, endGame, changeRoom, startDialog
     }
     class changeRoom {
         <<Handler>>
@@ -57,6 +57,16 @@ classDiagram
         <<Handler>>
         core/effects/items/pickUp.ts
     }
+    class startDialog {
+        <<Handler>>
+        core/dialog/startDialog.ts
+    }
+    class DialogSession {
+        <<Blocker>>
+        core/dialog/session.ts, openDialog
+        innerer EffectRunner
+        choose(option) über chooseOption
+    }
 
     Runtime *-- World : einziger Weg für Flags und Inventar
     Runtime *-- EffectRunner : runEffects, tick, skip über dispatch
@@ -64,11 +74,16 @@ classDiagram
     EffectHandlers ..> World
     EffectHandlers *-- pickUp
     EffectHandlers *-- changeRoom
+    EffectHandlers *-- startDialog
+    startDialog ..> DialogSession : wartet bis Dialogende, endet er sofort, kein Warten
+    DialogSession ..|> Blocker : skip überspringt nur die laufende Zeile
+    DialogSession *-- EffectRunner : Zeilen als say, Effekte von Knoten und Option
+    DialogSession ..> GameState : state.dialog, schließt bei roomEntered und endGame
     changeRoom ..> GameState : room, Spawn, roomEntered, danach onEnter
     pickUp ..> World : addItem, danach taken-Flag
     World ..> MaxCountOf : Höchstmenge (FA-G-07)
     Runtime ..> MaxCountOf : maxCount aus aktuellem Inhalt
-    EffectRunner o-- Blocker : höchstens einer wartet, skip beendet ihn
+    EffectRunner o-- Blocker : höchstens einer wartet, skip reicht an ihn weiter
     EffectHandlers ..> Blocker : say startet eine Uhr
     GameState *-- SpeechLine : laufender Sprechtext
 ```

@@ -2,27 +2,26 @@
 // `inspect`, „Kombinieren mit …“ zeigt im selben Menü die anderen Gegenstände, die Wahl schickt `combine`, „Benutzen
 // mit …“ nimmt den Gegenstand in die Hand (`useHeldItem`). Einträge aus dem Kern (`inventoryMenu`, `itemPicks`).
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { inventoryMenu } from "../../core/interaction/items/itemMenu.ts";
 import type { Command } from "../../core/runtime/commands.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import { withPicks, type MenuChoice, type OpenMenu } from "../ContextMenu/index.ts";
+import { inventoryRightClick } from "../input/rightClick.ts";
 
 export type ItemActionsState = {
   menu: OpenMenu | undefined;
-  /** Rechtsklick auf einen Inventar-Eintrag. Während eines Sprechtexts `skip`, nach dem Spielende nichts. */
+  /**
+   * Rechtsklick auf einen Inventar-Eintrag, Regel wie im Raum (`rightClick.ts`): während eines Sprechtexts `skip`,
+   * solange sonst ein Skript läuft (z. B. Dialog-Auswahl, FA-E-19) und nach dem Spielende nichts.
+   */
   open(item: string, event: MouseEvent): void;
   close(): void;
   select(entry: MenuChoice): void;
 };
 
 function openMenu(runtime: Runtime, item: string, event: MouseEvent): OpenMenu | undefined {
-  if (runtime.state.ended) return undefined;
-  if (runtime.state.speech) {
-    runtime.dispatch({ type: "skip" });
-    return undefined;
-  }
-  const found = inventoryMenu(runtime.content, runtime.state, item);
-  return found && { target: item, title: found.title, entries: found.entries, x: event.clientX, y: event.clientY };
+  const { action, menu } = inventoryRightClick(runtime, item);
+  if (action === "skip") runtime.dispatch({ type: "skip" });
+  return menu && { target: item, title: menu.title, entries: menu.entries, x: event.clientX, y: event.clientY };
 }
 
 /** Befehl für einen Eintrag im Menü des Gegenstands `item`, `undefined` für Einträge ohne Befehl. */
@@ -38,9 +37,10 @@ export function useItemActions(runtime: Runtime, hold: (item: string) => void): 
   const [menu, setMenu] = useState<OpenMenu>();
   const close = useCallback(() => setMenu(undefined), []);
 
-  // Raumwechsel und Spielende schließen das Menü.
+  // Raumwechsel, Spielende und ein Dialog (FA-E-19) schließen das Menü.
   useEffect(() => runtime.events.on("roomEntered", close), [runtime, close]);
   useEffect(() => runtime.events.on("gameEnded", close), [runtime, close]);
+  useEffect(() => runtime.events.on("dialogOpened", close), [runtime, close]);
 
   const open = useCallback(
     (item: string, event: MouseEvent) => {

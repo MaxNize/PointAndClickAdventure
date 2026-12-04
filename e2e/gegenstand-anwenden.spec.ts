@@ -192,3 +192,32 @@ test("FA-E-14: ein Raumwechsel über den Ausgang schließt das offene Inventar-M
   await expect(page.locator('svg[data-room="nebenraum"]')).toBeVisible({ timeout: 15_000 });
   await expect(menu(page), "Raumwechsel schließt das Menü").toHaveCount(0);
 });
+
+// Dialog (FA-E-19): Testdialog e2e/fixtures/content/dialogs/figur-b-hallo.json, gestartet über den DEV-Testzugang.
+const START_DIALOG = [{ type: "startDialog", dialog: "figur-b-hallo" }];
+const choices = (page: Page) => page.getByTestId("dialog-choices");
+
+test("FA-E-14: während einer offenen Dialog-Auswahl öffnet ein Rechtsklick ins Inventar kein Menü", async ({ page }) => {
+  await runEffects(page, [...add("kugel"), ...START_DIALOG]);
+  // Erst auf die Auswahl warten: Während der Zeilen wäre der Rechtsklick ein `skip`.
+  await expect(choices(page).getByRole("button").first()).toBeVisible({ timeout: 15_000 });
+  await expect(bubble(page)).toBeHidden();
+  await inventoryEntry(page, "kugel").click({ button: "right" });
+  await expect(menu(page)).toHaveCount(0);
+  await expect(choices(page), "die Auswahl bleibt").toBeVisible();
+});
+
+test("FA-E-14: ein Dialogstart legt den Gegenstand in der Hand zurück", async ({ page }) => {
+  await runEffects(page, add("kugel"));
+  await holdKugel(page);
+  await runEffects(page, START_DIALOG);
+  await expect(inventoryEntry(page, "kugel")).not.toHaveAttribute("data-held");
+});
+
+test("FA-E-14: ein Dialogstart schließt das offene Inventar-Menü", async ({ page }) => {
+  await runEffects(page, add("kugel"));
+  await inventoryEntry(page, "kugel").click({ button: "right" });
+  await expect(menu(page)).toHaveAttribute("data-target", "kugel");
+  await runEffects(page, START_DIALOG);
+  await expect(menu(page)).toHaveCount(0);
+});

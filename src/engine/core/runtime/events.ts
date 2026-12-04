@@ -1,5 +1,6 @@
 // Typisierter Event-Bus des Kerns (FA-E-07, Engine-Konzept: Befehle und Ereignisse). Der Kern meldet Änderungen,
 // die Darstellung hört zu. Jedes Ereignis hat einen Typ in `EngineEvents`. Neue Ereignisse kommen dort dazu.
+import type { DialogChoice } from "../dialog/session.ts";
 import type { Facing } from "../schema/index.ts";
 import type { SpeechLine } from "../speech/speech.ts";
 import type { ActorActivity } from "./activity.ts";
@@ -28,6 +29,12 @@ export type EngineEvents = {
   sayEnded: { actor: string };
   /** Der Effekt `endGame` hat das Spiel beendet, genau einmal je Laufzeit (FA-E-22). */
   gameEnded: Record<string, never>;
+  /** Ein Dialog hat am Knoten `node` begonnen (FA-E-19). */
+  dialogOpened: { dialog: string; node: string };
+  /** Der Dialog bietet `options` zur Wahl an (`choose`). Eine leere Liste nimmt das Angebot zurück, z. B. nach der Wahl. */
+  dialogOptions: { dialog: string; node: string; options: readonly DialogChoice[] };
+  /** Der Dialog ist zu: `end`, Knoten ohne angebotene Option, Raumwechsel oder Spielende (FA-E-19). */
+  dialogClosed: { dialog: string };
 };
 
 export type Listener<T> = (payload: T) => void;
