@@ -33,13 +33,20 @@ export function playCutscene(ctx: EffectContext, id: string, steps: readonly Eff
     skipped = true;
     inner.fastForward();
   };
+  // Zeit für den inneren Läufer. Mit 0 (z. B. nach `choose` eines Dialogs in der Sequenz, FA-E-19) trotzdem
+  // weiterschalten, `tick(0)` täte nichts.
+  const step = (dtMs: number): number | undefined => {
+    if (dtMs > 0) return inner.tick(dtMs);
+    inner.run([]);
+    return inner.busy ? undefined : 0;
+  };
   state.cutscenes.push(id);
   events.emit("cutsceneStarted", { cutscene: id });
   inner.run(steps);
   return {
     advance(dtMs) {
       if (done) return dtMs;
-      const rest = inner.busy ? inner.tick(dtMs) : dtMs;
+      const rest = inner.busy ? step(dtMs) : dtMs;
       if (rest === undefined) return undefined;
       end();
       return rest;

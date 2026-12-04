@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü) und FA-E-20 (Zwischensequenz). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü), FA-E-16 (Raumwechsel), FA-E-19 (Dialogauswahl) und FA-E-20 (Zwischensequenz). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -50,6 +50,12 @@ classDiagram
     class Game {
         <<React-Komponente>>
     }
+    class currentRoom {
+        <<Modul>>
+        useRoomEntry(runtime) string
+        resolveShownRoom(content, errors, runtime) RoomResult
+        buildRoomScene(content, entry, runtime) RoomScene
+    }
     class RoomView {
         <<React-Komponente>>
     }
@@ -94,6 +100,18 @@ classDiagram
     class EndScreen {
         <<React-Komponente>>
     }
+    class DialogChoices {
+        <<React-Komponente>>
+    }
+    class ChoicesSource {
+        <<type>>
+        subscribe(onChange)
+        getSnapshot() DialogChoice[]
+    }
+    class rightClickAction {
+        <<Funktion>>
+        call(runtime) menu, skip oder none
+    }
 
     rafClock ..|> Clock
     Clock ..> Runtime : runLoop ruft tick
@@ -106,7 +124,9 @@ classDiagram
     BuiltRoom ..> targetAt : Hit-Test im DOM
 
     Game ..> Runtime : useRuntime
-    Game ..> BuiltRoom : baut
+    Game ..> currentRoom : aktueller Raum (FA-E-16)
+    currentRoom ..> Runtime : roomEntered, state.room, Pose der Spielfigur
+    currentRoom ..> BuiltRoom : baut bei jedem roomEntered neu
     Game --> RoomView
     Game --> ErrorRoom
     Game --> Inventory
@@ -119,10 +139,15 @@ classDiagram
     SpeechBubble ..> ContentIndex : speechPoint, Nebenfigur an ihrer Pose aus state.figures
     Game --> EndScreen
     EndScreen ..> Runtime : state.ended, gameEnded
+    Game --> DialogChoices
+    DialogChoices ..> ChoicesSource : useSyncExternalStore
+    ChoicesSource ..> Runtime : state.dialog, dialogOptions, dialogClosed, gameEnded
+    DialogChoices ..> Runtime : Klick wird choose, nach dem Ende nichts
     RoomView ..> BuiltRoom
     RoomView --> ContextMenu : useContextMenu, Rechtsklick
     RoomView ..> targetAt : Hit-Test im DOM
-    ContextMenu ..> Runtime : menuFor, Auswahl wird interact, in Sprechtext oder Sequenz skip, nach dem Ende nichts
+    ContextMenu ..> Runtime : menuFor, Auswahl wird interact
+    ContextMenu ..> rightClickAction : Menü nur ohne Skript, in Sprechtext oder Sequenz skip (clickSkips), nach dem Ende nichts
     Component <|-- RoomBoundary
     RoomBoundary --> ErrorRoom : bei Ausnahme
 ```

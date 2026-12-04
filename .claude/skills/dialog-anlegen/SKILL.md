@@ -47,9 +47,12 @@ Creative skizziert ein Gespräch: wer spricht, welche Optionen der Spieler hat, 
 - **Jeder Knoten muss vom Start erreichbar sein, und von jedem Knoten muss ein Ende erreichbar sein.** Das prüft der Validator, aber **ohne die `if`-Bedingungen**. Deshalb: Die Option zum Gehen hat in jedem Knoten **nie** ein `if`. Dann gibt es bei jedem Spielstand einen Ausgang.
 - **Rücksprünge** (`next` auf einen früheren Knoten) sind erlaubt, spielen aber dessen Zeilen erneut ab. Spring also nicht auf die Begrüßung zurück, sondern auf einen Knoten mit kurzer Überleitung (z. B. `noch-etwas` mit „Noch was?“), der dieselben Optionen anbietet.
 
-**Noch offen im Vertrag** (nicht darauf bauen, im Bericht nennen, falls betroffen):
-- Ob die `if` der Optionen vor oder nach den `effects` desselben Knotens ausgewertet werden. Lass die Optionen eines Knotens nicht von Flags abhängen, die derselbe Knoten setzt.
-- Ob die Spielfigur den Text der gewählten Option selbst ausspricht. Wiederhole ihn nicht zusätzlich als `player`-Zeile.
+**So spielt die Engine einen Dialog ab** ([Dialog zur Laufzeit](../../../docs/architektur/asset-vertrag/aktionen.md#dialog-zur-laufzeit), FA-E-19):
+- Erst die Zeilen, dann die `effects` des Knotens, dann prüft sie die `if` der Optionen. Eine Option darf also von einem Flag abhängen, das ihr eigener Knoten setzt.
+- Den Text der gewählten Option spricht niemand aus. Soll die Spielfigur etwas sagen, schreib es als `player`-Zeile in den nächsten Knoten, ohne den Optionstext zu wiederholen.
+- Wird in einem Knoten keine Option angeboten, endet der Dialog. Die Option zum Gehen bleibt trotzdem ohne `if`.
+- `startDialog` an einer Option startet keinen zweiten Dialog (`effect.dialog-open`). Zum Verzweigen `next` nutzen.
+- `changeRoom` an einer Option oder im Knoten beendet den Dialog. Gib so einer Option `end: true`, `next` würde nicht mehr betreten.
 
 ## Ablauf
 
@@ -62,4 +65,4 @@ Creative skizziert ein Gespräch: wer spricht, welche Optionen der Spieler hat, 
 
 ## Was das Spiel schon kann
 
-Der Validator prüft Form, Verweise, Flags und den Knotengraphen, die Bedingungen der Optionen aber nicht. Abspielen im Spiel kommt mit FA-E-19, direkt starten zum Testen mit FA-DEV-13.
+Der Validator prüft Form, Verweise, Flags und den Knotengraphen, die Bedingungen der Optionen aber nicht. Im Spiel abspielen geht (FA-E-19): über das angeschlossene Verb im Kontextmenü oder in der Browser-Konsole mit `window.__engine.runEffects([{ "type": "startDialog", "dialog": "<dialog-id>" }])`. Direkt an einem Knoten starten kommt mit FA-DEV-13.

@@ -25,7 +25,7 @@ function dispatch(page: Page, command: unknown): Promise<Result> {
 
 /** Endzustand nach vollständigem Ablauf: Figur B am Ziel mit Blick nach vorn, Flag gesetzt, kein Text, Spielfigur am Spawn. */
 async function expectEndState(page: Page) {
-  await expect.poll(async () => (await engineState(page)).flags).toEqual(["sequenz-gesehen"]);
+  await expect.poll(async () => (await engineState(page)).flags).toContain("sequenz-gesehen");
   await expect(bubble(page)).toBeHidden();
   expect(distance(await anchorOf(page, B), TARGET), "Figur B steht am Ziel").toBeLessThan(2);
   await expect(actor(page, B).locator(`[id="${B}--view-front"]`)).toBeVisible();
@@ -53,7 +53,7 @@ test("FA-E-20: Sequenz läuft ohne Eingabe, Figur B läuft sichtbar und spricht,
   const figure = (await actor(page, B).boundingBox())!;
   const center = figure.x + figure.width / 2;
   expect(box.x <= center && center <= box.x + box.width, "Blase über der gelaufenen Figur B").toBe(true);
-  expect((await engineState(page)).flags, "Flag erst am Ende").toEqual([]);
+  expect((await engineState(page)).flags, "Flag erst am Ende").not.toContain("sequenz-gesehen");
 
   await clickRoom(page, { x: 1600, y: 800 });
   await expectEndState(page);
@@ -82,4 +82,27 @@ test("FA-E-20: playAnimation spielt die benannte Animation an der Figur und kehr
   expect(result).toEqual({ ok: true });
   await expect(actor(page, B)).toHaveAttribute("data-animation", "talk");
   await expect(actor(page, B)).toHaveAttribute("data-animation", "idle");
+});
+
+test("FA-E-20: Ausgang betritt einen Raum, dessen onEnter eine Sequenz startet, die Textblase erscheint im neuen Raum", async ({ page }) => {
+  // Der Auslöser im onEnter des Nebenraums hängt an einem Flag, das nur dieser Test setzt (über eine kleine Sequenz).
+  expect(await page.evaluate(() =>
+    (window as unknown as EngineWindow).__engine!.runEffects([{ type: "startCutscene", cutscene: "nebenraum-vorbereiten" }]),
+  )).toEqual({ ok: true });
+  const exit = (await page.locator('svg[data-room="testraum"] g#hotspots [id="hotspot-ausgang"]').boundingBox())!;
+  await page.mouse.click(exit.x + exit.width / 2, exit.y + exit.height / 2);
+  await expect(page.locator('svg[data-room="nebenraum"]')).toBeVisible({ timeout: 15_000 });
+  await expect(bubble(page)).toBeVisible();
+  await expect(bubble(page)).toHaveText("Hier war ich noch nie.");
+  await expect(bubble(page)).toHaveAttribute("data-speech-actor", "player");
+  const head = (await page.locator('svg[data-room="nebenraum"] > g[data-actor="player"]').boundingBox())!;
+  const box = (await bubble(page).boundingBox())!;
+  expect(box.y + box.height, "Blase über der Spielfigur im Nebenraum").toBeLessThanOrEqual(head.y + 1);
+  expect(await dispatch(page, { type: "walkTo", point: [800, 900] })).toMatchObject({ ok: false, error: { code: "command.busy" } });
+
+  await clickRoom(page, { x: 1200, y: 950 });
+  await expect.poll(async () => (await engineState(page)).flags).toContain("nebenraum-sequenz-gesehen");
+  await expect(bubble(page)).toBeHidden();
+  const state = await engineState(page);
+  expect([state.room, state.player.x, state.player.y, state.player.path], "Klick hat übersprungen, nicht gelaufen").toEqual(["nebenraum", 400, 900, []]);
 });

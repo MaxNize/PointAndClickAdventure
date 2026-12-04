@@ -23,9 +23,12 @@ type Collect = { content: ContentIndex; room: RoomEntry; state: WorldState; out:
 
 const missing = (c: Collect, code: string, message: string) => c.out.errors.push({ code, file: c.room.file, message });
 
-function addPlayer(c: Collect, spawn: string) {
+/** Wo die Spielfigur steht: Name eines Spawns im Raum oder eine Pose, z. B. aus der Laufzeit nach einem Raumwechsel. */
+export type PlayerAt = string | { x: number; y: number; facing: Facing };
+
+function addPlayer(c: Collect, spawn: PlayerAt) {
   const player = c.content.game?.player;
-  const at = c.room.def.spawns[spawn];
+  const at = typeof spawn === "string" ? c.room.def.spawns[spawn] : { x: spawn.x, y: spawn.y, facing: spawn.facing };
   if (!player || !at) return;
   if (!c.content.characters.has(player)) return missing(c, "content.ref-missing", `Spielfigur „${player}“ gibt es nicht`);
   c.out.actors.push({ key: "player", kind: "character", ref: player, ...at, baseline: at.y });
@@ -48,7 +51,7 @@ function addItems(c: Collect) {
   }
 }
 
-export function sceneActors(content: ContentIndex, roomId: string, spawn: string, state: WorldState): SceneActors {
+export function sceneActors(content: ContentIndex, roomId: string, spawn: PlayerAt, state: WorldState): SceneActors {
   const room = content.rooms.get(roomId);
   const out: SceneActors = { actors: [], errors: [] };
   if (!room) return out;

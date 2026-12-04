@@ -37,6 +37,15 @@ const unsupported = (type: string): RuntimeError => ({
   message: `Effekt „${type}“ wird noch nicht unterstützt und übersprungen`,
 });
 
+/**
+ * Höchstzahl an Effekten, die in einem Durchlauf ohne wartenden Effekt starten (FA-E-16). Zwei Räume, die sich per
+ * `onEnter` gegenseitig zurückschicken, liefen sonst synchron endlos und froren den Tab ein. Handgeschriebene Listen
+ * samt `if`-Zweigen und `onEnter` bleiben um Größenordnungen darunter, eine Schleife erreicht die Grenze in Millisekunden.
+ * Jeder wartende Effekt (`wait`, `say`) setzt den Zähler zurück, außer beim Vorspulen (FA-E-20): Dort endet er sofort,
+ * eine Schleife mit Pause würde sonst ohne Pause laufen.
+ */
+export const LOOP_LIMIT = 10_000;
+
 export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers = HANDLERS): EffectRunner {
   const queue: Effect[] = [];
   let blocker: Blocker | undefined;
@@ -60,6 +69,17 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
     return left;
   }
 
+  /** Gibt dem wartenden Effekt Zeit, beim Vorspulen sein Endergebnis. Rückgabe: übrige Zeit, sobald nichts mehr wartet. */
+  function release(left: number): number | undefined {
+    if (!blocker) return left;
+    const rest = forwarding ? finishNow(blocker, left) : blocker.advance(left);
+    if (rest !== undefined) blocker = undefined;
+    return rest;
+  }
+
+  /** Ein neuer wartender Effekt ist eine echte Pause für den Schleifenzähler, beim Vorspulen nicht (FA-E-20). */
+  const pauses = () => blocker !== undefined && !forwarding;
+
   /**
    * Führt Effekte aus, bis einer blockiert oder die Schlange leer ist. `dtMs` ist die Zeit für Blockierer.
    * Rückgabe: übrige Zeit bei leerer Schlange, sonst `undefined`.
@@ -69,20 +89,28 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
     draining = true;
     try {
       let left = dtMs;
+      let started = 0; // Effekte seit dem letzten wartenden Effekt, Schutz vor Endlosschleifen
+      const abortLoop = () => {
+        discard(left);
+        ctx.events.emit("error", {
+          code: "effect.loop",
+          message: `Mehr als ${LOOP_LIMIT} Effekte ohne Pause, vermutlich eine Schleife (z. B. onEnter mit changeRoom hin und zurück). Die Warteschlange wurde verworfen`,
+        });
+        return left;
+      };
       for (;;) {
-        if (ctx.state.ended) return discard(left); // Spiel endete, während ein Effekt wartete (FA-E-22)
-        if (blocker) {
-          const rest = forwarding ? finishNow(blocker, left) : blocker.advance(left);
-          if (rest === undefined) return undefined;
-          blocker = undefined;
-          left = rest;
-        }
-        // Nach `endGame` läuft nichts mehr (FA-E-22): Rest der Liste, vorgemerkte und neue Effekte fallen weg. Nach dem
-        // Blocker geprüft, weil eine Zwischensequenz das Spiel in ihrem eigenen Läufer beenden kann (FA-E-20).
+        // Nach `endGame` läuft nichts mehr (FA-E-22): Rest der Liste, vorgemerkte und neue Effekte fallen weg.
+        if (ctx.state.ended) return discard(left);
+        const rest = release(left);
+        if (rest === undefined) return undefined;
+        left = rest;
+        // Noch einmal nach dem Blocker: Eine Zwischensequenz kann das Spiel in ihrem eigenen Läufer beenden (FA-E-20).
         if (ctx.state.ended) return discard(left);
         const next = queue.shift();
         if (!next) return left;
         start(next);
+        started = pauses() ? 0 : started + 1;
+        if (started > LOOP_LIMIT) return abortLoop();
       }
     } finally {
       draining = false;

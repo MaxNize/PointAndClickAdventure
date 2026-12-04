@@ -8,7 +8,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.schema` | Datei verletzt das Zod-Schema (Detail nennt Feld und Erwartung) |
 | `content.id-mismatch` | `id` weicht vom Ordner- oder Dateinamen ab |
 | `content.unknown-file` | Datei passt nicht ins Verzeichnisschema |
-| `content.ref-missing` | Verweis auf eine nicht vorhandene ID |
+| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
@@ -68,9 +68,15 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `command.invalid` | Laufzeit: Befehl unbekannt oder ungültig, z. B. über den DEV-Testzugang (FA-E-07) |
 | `command.busy` | Laufzeit: Befehl abgelehnt, weil ein Skript läuft (`runtime.busy`). Kein Fehler für den Spieler, die Darstellung zeigt ihn nicht an (FA-E-06) |
 | `command.target-unknown` | Laufzeit: `interact` auf ein Ziel, das es im aktuellen Raum nicht gibt oder das nicht sichtbar ist (FA-E-06) |
+| `command.exit-missing` | Laufzeit: `exit` auf ein Ziel, das kein Ausgang ist (FA-E-16) |
 | `command.verb-unknown` | Laufzeit: `interact` mit einem Verb, das am Ziel nicht definiert ist (FA-E-06) |
+| `command.no-dialog` | Laufzeit: `choose` ohne offenen Dialog. Der Zustand bleibt unverändert (FA-E-19) |
+| `command.option-unknown` | Laufzeit: `choose` mit einer Option, die der offene Dialog gerade nicht anbietet (unbekannt, Bedingung nicht erfüllt oder Zeilen laufen noch). Der Zustand bleibt unverändert (FA-E-19) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
 | `effect.speaker-missing` | Laufzeit: Sprecher von `say` gibt es nicht oder er steht nicht sichtbar im aktuellen Raum. Der Text entfällt, die Liste läuft weiter (FA-E-18) |
+| `effect.dialog-missing` | Laufzeit: `startDialog` mit einem Dialog oder Knoten, den es nicht gibt, oder ein Knoten fehlt nach Hot Reload. Der Dialog startet nicht oder schließt, die Liste läuft weiter (FA-E-19) |
+| `effect.dialog-open` | Laufzeit: `startDialog`, während schon ein Dialog offen ist, z. B. als Effekt einer Option. Der Effekt entfällt, der offene Dialog läuft weiter (FA-E-19) |
+| `effect.loop` | Laufzeit: Mehr als 10 000 Effekte ohne wartenden Effekt, vermutlich eine Schleife (z. B. `onEnter` mit `changeRoom` hin und zurück). Die Warteschlange wird verworfen, das Spiel läuft weiter (FA-E-16). Ebenso bei mehr als 50 Dialogstarts ineinander ohne Pause, z. B. ein Dialog, der den Raum wechselt, dessen `onEnter` ihn wieder startet: Der Dialog startet nicht (FA-E-19). Beim Vorspulen einer Zwischensequenz zählt ein wartender Effekt nicht als Pause, eine solche Schleife endet dort ebenfalls mit `effect.loop` (FA-E-20) |
 | `effect.character-missing` | Laufzeit: `walkTo`, `face` oder `playAnimation` mit einer Figur, die es nicht gibt oder die nicht sichtbar im aktuellen Raum steht. Der Effekt entfällt, die Liste läuft weiter (FA-E-20) |
 | `effect.hotspot-unknown` | Laufzeit: `walkTo` zu einem Hotspot, den es im aktuellen Raum nicht gibt (Schlüssel wie in `room.json`, z. B. `hotspot-kiste`). Die Liste läuft weiter (FA-E-20) |
 | `effect.animation-unknown` | Laufzeit: `playAnimation` mit einem Namen, den `animations.json` der Figur nicht hat. Die Liste läuft weiter (FA-E-20) |

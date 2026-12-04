@@ -149,10 +149,13 @@ test("FA-G-11: Verweise in combine auf unbekannte Gegenstände und in den Effekt
 test("FA-G-11: platzierter Gegenstand ohne world.svg meldet item.world-missing, ohne item.json ist er unbekannt", () => {
   const noWorld = fixture();
   delete noWorld["content/items/kugel/world.svg"];
-  assert.deepEqual(found(noWorld), [`item.world-missing ${ROOM} items.0: Gegenstand „kugel“ hat kein world.svg`]);
+  // Die Kugel liegt in beiden Testräumen (FA-E-16: nebenraum), jede Platzierung meldet für sich.
+  const NEBENRAUM = "content/rooms/nebenraum/room.json";
+  const inBoth = (line) => [NEBENRAUM, ROOM].map((room) => `${line[0]} ${room} ${line[1]}`);
+  assert.deepEqual(found(noWorld), inBoth(["item.world-missing", "items.0: Gegenstand „kugel“ hat kein world.svg"]));
   const noJson = fixture();
   delete noJson[KUGEL];
-  assert.deepEqual(found(noJson), [`content.ref-missing ${ROOM} items.0: Gegenstand „kugel“ gibt es nicht`]);
+  assert.deepEqual(found(noJson), inBoth(["content.ref-missing", "items.0: Gegenstand „kugel“ gibt es nicht"]));
 });
 
 test("NF-V-01: npm run validate meldet Fehler mit Code und Datei und endet mit Exit-Code 1", () => {

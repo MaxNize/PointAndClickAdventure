@@ -48,12 +48,13 @@ export function menuFor(content: ContentIndex, state: TargetState, id: string): 
 }
 
 /**
- * Befehl für einen Linksklick auf `point` (viewBox-Einheiten), `id` ist das getroffene Interaktionsziel. Auf ein Ziel
- * ohne Ausgang läuft die Figur zu dessen `walkTo`-Punkt, sonst zum Klickpunkt. Ausgänge (`target.exit`) laufen bis
- * FA-E-16 wie ein Klick auf den Raum. Dort dockt `exit(target)` an.
+ * Befehl für einen Linksklick auf `point` (viewBox-Einheiten), `id` ist das getroffene Interaktionsziel. Auf einen
+ * Ausgang `exit(target)`: hinlaufen, dann Raumwechsel (FA-E-16). Auf ein anderes Ziel läuft die Figur zu dessen
+ * `walkTo`-Punkt, sonst zum Klickpunkt.
  */
 export function clickCommand(content: ContentIndex, state: TargetState, id: string | undefined, point: Point): Command {
   const target = id === undefined ? undefined : findTarget(content, state, id);
-  if (!target || target.exit) return { type: "walkTo", point };
+  if (!target) return { type: "walkTo", point };
+  if (target.exit) return { type: "exit", target: target.id };
   return { type: "walkTo", point: [target.walkTo.x, target.walkTo.y] };
 }
