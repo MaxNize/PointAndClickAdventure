@@ -66,6 +66,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `command.invalid` | Laufzeit: Befehl unbekannt oder ungültig, z. B. über den DEV-Testzugang (FA-E-07) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
+| `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
 | `render.room-failed` | Laufzeit: Ausnahme beim Aufbau des Raums in der Darstellung, die Engine zeigt den Fehlerraum (NF-V-04) |
 | `state.ref-missing` | Zustand verweist auf fehlende ID |
 | `state.quest-limit` | Zustand enthält mehr Exemplare als die Höchstmenge |

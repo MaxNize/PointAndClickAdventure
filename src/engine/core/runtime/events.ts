@@ -21,6 +21,8 @@ export type EngineEvents = {
   error: RuntimeError;
   /** Ein Raumteil mit `visibleIf` im aktuellen Raum ist erschienen oder verschwunden (FA-E-23). */
   partVisibilityChanged: { part: string; visible: boolean };
+  /** Der Effekt `endGame` hat das Spiel beendet, genau einmal je Laufzeit (FA-E-22). */
+  gameEnded: Record<string, never>;
 };
 
 export type Listener<T> = (payload: T) => void;

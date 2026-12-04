@@ -7,6 +7,7 @@ import { validateContent } from "../core/content/validate.ts";
 import { sceneActors } from "../core/scene/actors.ts";
 import { initialState } from "../core/state/conditions.ts";
 import { ContentErrors } from "./ContentErrors.tsx";
+import { EndScreen } from "./EndScreen/index.ts";
 import { ErrorRoom } from "./ErrorRoom.tsx";
 import { RoomView } from "./RoomView.tsx";
 import { buildRoomSvg } from "./roomSvg.ts";
@@ -33,6 +34,7 @@ export function Game() {
     <main className="game" data-testid="game">
       {start && <DevRoomOverlay room={start} />}
       {entered.ok ? scene && <RoomView room={scene.room} runtime={runtime} /> : <ErrorRoom error={entered.error} />}
+      <EndScreen runtime={runtime} title={game?.title ?? ""} />
       <ContentErrors errors={[...loadErrors, ...(scene?.errors ?? [])]} />
     </main>
   );

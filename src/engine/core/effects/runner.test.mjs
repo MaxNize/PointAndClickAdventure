@@ -111,9 +111,8 @@ test("FA-E-17: Effekt ohne Handler meldet effect.unsupported und der Läufer lä
     { type: "say", text: "Hallo." },
     { type: "changeRoom", room: "r", spawn: "start" },
     set("b"),
-    { type: "endGame" },
   ]);
-  assert.deepEqual(log, ["+a", "effect.unsupported", "effect.unsupported", "+b", "effect.unsupported"]);
+  assert.deepEqual(log, ["+a", "effect.unsupported", "effect.unsupported", "+b"]);
   assert.match(messages[0], /„say“/);
   assert.equal(rt.busy, false);
 });

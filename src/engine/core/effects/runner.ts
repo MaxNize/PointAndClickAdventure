@@ -39,6 +39,11 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
     else ctx.events.emit("error", outcome.error);
   }
 
+  function discard(): void {
+    queue.length = 0;
+    blocker = undefined;
+  }
+
   /** Führt Effekte aus, bis einer blockiert oder die Schlange leer ist. `dtMs` ist die Zeit für Blockierer. */
   function drain(dtMs: number): void {
     if (draining) return;
@@ -46,6 +51,8 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
     try {
       let left = dtMs;
       for (;;) {
+        // Nach `endGame` läuft nichts mehr (FA-E-22): Rest der Liste, vorgemerkte und neue Effekte fallen weg.
+        if (ctx.state.ended) return discard();
         if (blocker) {
           const rest = blocker.advance(left);
           if (rest === undefined) return;

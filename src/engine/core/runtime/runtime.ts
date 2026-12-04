@@ -1,6 +1,7 @@
 // Laufzeit des Kerns (FA-E-07, Engine-Konzept: Zeitmodell, Befehle und Ereignisse). Besitzt Zustand und Zeit:
 // `dispatch` nimmt Befehle an, `tick` lässt die Zeit laufen, Änderungen kommen über den Event-Bus.
 import type { ContentIndex } from "../content/load.ts";
+import { refuseAfterEnd } from "../effects/ending/ending.ts";
 import { createEffectRunner } from "../effects/runner.ts";
 import { partChanges, partVisibility } from "../scene/parts.ts";
 import type { Effect } from "../schema/index.ts";
@@ -87,12 +88,13 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
       return effects.busy;
     },
     dispatch(command) {
-      const result = runCommand({ content, state }, command);
+      const result = refuseAfterEnd(state) ?? runCommand({ content, state }, command);
       if (!result.ok) events.emit("error", result.error);
       syncActivities();
       return result;
     },
     tick(dtMs) {
+      if (state.ended) return; // Nach dem Spielende steht die Zeit (FA-E-22).
       const room = content.rooms.get(state.room);
       if (room && advance(state.player, room.def, speed, dtMs)) {
         const { x, y, facing, path } = state.player;

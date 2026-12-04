@@ -20,6 +20,8 @@ export type GameState = {
   inventory: Map<string, number>;
   /** Wer gerade spricht (FA-E-12). Flüchtig, deshalb nicht in `StateSnapshot`. */
   speaking: Speaking;
+  /** true nach dem Effekt `endGame` (FA-E-22). Danach lehnt der Kern Befehle ab. Nicht im Spielstand, nicht in `StateSnapshot`. */
+  ended: boolean;
 };
 
 /** Zustand als reines JSON, z. B. für den DEV-Testzugang und Vergleiche in Tests. */
@@ -34,7 +36,7 @@ export type StateSnapshot = {
 /** Spielfigur am Spawn. Fehlt Raum oder Spawn, steht sie bei (0, 0). Das meldet der Content-Validator. */
 export function initialGameState(content: ContentIndex, room: string, spawn: string): GameState {
   const at = content.rooms.get(room)?.def.spawns[spawn] ?? { x: 0, y: 0, facing: "front" as const };
-  return { room, player: { x: at.x, y: at.y, facing: at.facing, path: [] }, flags: new Set(), inventory: new Map(), speaking: new Map() };
+  return { room, player: { x: at.x, y: at.y, facing: at.facing, path: [] }, flags: new Set(), inventory: new Map(), speaking: new Map(), ended: false };
 }
 
 export function snapshotState(state: GameState): StateSnapshot {
