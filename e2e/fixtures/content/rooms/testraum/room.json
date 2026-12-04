@@ -160,6 +160,12 @@
             "type": "say",
             "text": "Figur B."
           }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Hallo."
+          }
         ]
       }
     },

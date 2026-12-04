@@ -3,8 +3,9 @@
 import type { ContentIndex } from "../content/load.ts";
 import { refuseAfterEnd } from "../effects/ending/ending.ts";
 import { createEffectRunner } from "../effects/runner.ts";
+import { createApproach } from "../interaction/approach.ts";
 import { partChanges, partVisibility } from "../scene/parts.ts";
-import type { Effect } from "../schema/index.ts";
+import type { Effect, Facing } from "../schema/index.ts";
 import { createWorld } from "../state/world.ts";
 import { activityOf, advanceSpeaking, startSpeaking, type ActorActivity } from "./activity.ts";
 import { runCommand, type CommandResult } from "./commands.ts";
@@ -19,11 +20,16 @@ export type Runtime = {
   /** Lesen ja, ändern nur über `dispatch`, `tick`, `runEffects`, `speak` und `setFlag`. */
   readonly state: GameState;
   readonly events: EventBus<EngineEvents>;
+  /** Aktueller Inhalt, z. B. für Kontextmenü und Klickziele der Darstellung (FA-E-06). Nur lesen. */
+  readonly content: ContentIndex;
   /** Führt Effekte der Reihe nach aus (FA-E-17). Läuft schon ein Skript, kommen sie danach dran. `tick` schaltet weiter. */
   runEffects(effects: readonly Effect[]): void;
   /** true, solange ein Effekt blockiert oder Effekte warten (FA-E-17). */
   readonly busy: boolean;
-  /** Prüft und führt einen Befehl aus. Ein Fehler wird zusätzlich als Ereignis `error` gemeldet. */
+  /**
+   * Prüft und führt einen Befehl aus. Ein Fehler wird zusätzlich als Ereignis `error` gemeldet. Solange `busy` gilt,
+   * lehnt er Befehle mit `command.busy` ab (Ausnahmen: `ALLOWED_WHILE_BUSY` in commands.ts).
+   */
   dispatch(command: unknown): CommandResult;
   /**
    * Lässt `dtMs` Millisekunden Spielzeit vergehen: Bewegung, Sprechdauer, dann wartende Effekte (FA-E-17). Meldet
@@ -68,6 +74,18 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
   const effects = createEffectRunner({ get content() { return content; }, state, world, events });
   const speedOf = (c: ContentIndex) => c.characters.get(c.game?.player ?? "")?.def.speed ?? 0;
   let speed = speedOf(content);
+  // Drehung bei Ankunft am Ziel einer Aktion (FA-E-06), gemeldet wie jede Bewegung.
+  const face = (facing: Facing) => {
+    state.player.facing = facing;
+    const { x, y } = state.player;
+    events.emit("actorMoved", { actor: PLAYER, x, y, facing, moving: false });
+  };
+  // Hinlaufen, dann handeln (FA-E-06).
+  const approach = createApproach({ get content() { return content; }, state, face });
+  // Ein leerer Weg gilt als Ankunft: Nach einem Raumwechsel darf keine Aktion aus dem alten Raum mehr feuern, nach dem
+  // Spielende (`endGame` leert den Weg, FA-E-22) gar keine.
+  events.on("roomEntered", () => approach.cancel());
+  events.on("gameEnded", () => approach.cancel());
   // Zuletzt gemeldeter Zustand je Akteur, fehlend heißt `idle`. Abgleich nach jedem Befehl und jedem Tick.
   const reported = new Map<string, ActorActivity>();
   const syncActivities = () => {
@@ -83,6 +101,9 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
   return {
     state,
     events,
+    get content() {
+      return content;
+    },
     runEffects(list) {
       effects.run(list);
       syncActivities();
@@ -91,7 +112,8 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
       return effects.busy;
     },
     dispatch(command) {
-      const result = refuseAfterEnd(state) ?? runCommand({ content, state, effects }, command);
+      const ctx = { content, state, effects, busy: effects.busy, approach, runEffects: (list: readonly Effect[]) => effects.run(list) };
+      const result = refuseAfterEnd(state) ?? runCommand(ctx, command);
       if (!result.ok) events.emit("error", result.error);
       syncActivities();
       return result;
@@ -107,6 +129,7 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
       // Effekte nach Bewegung und Sprechen: Ein wartender Effekt sieht so schon den Stand dieses Ticks. Danach der
       // Abgleich, damit ein Effekt, der hier startet (z. B. `say`), im selben Tick gemeldet wird.
       effects.tick(dtMs);
+      approach.arrive(); // nach den Effekten: Was hier startet, bekommt ab dem nächsten Tick Zeit (FA-E-06)
       syncActivities();
     },
     speak(actor, durationMs) {

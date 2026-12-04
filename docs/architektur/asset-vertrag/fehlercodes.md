@@ -66,6 +66,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `path.goal-outside` | Laufzeit: Ziel der Wegsuche außerhalb der begehbaren Fläche, vorher auf die Fläche verschieben (FA-E-09) |
 | `path.unreachable` | Laufzeit: Ziel liegt in der Fläche, aber kein Weg führt hin (FA-E-08) |
 | `command.invalid` | Laufzeit: Befehl unbekannt oder ungültig, z. B. über den DEV-Testzugang (FA-E-07) |
+| `command.busy` | Laufzeit: Befehl abgelehnt, weil ein Skript läuft (`runtime.busy`). Kein Fehler für den Spieler, die Darstellung zeigt ihn nicht an (FA-E-06) |
+| `command.target-unknown` | Laufzeit: `interact` auf ein Ziel, das es im aktuellen Raum nicht gibt oder das nicht sichtbar ist (FA-E-06) |
+| `command.verb-unknown` | Laufzeit: `interact` mit einem Verb, das am Ziel nicht definiert ist (FA-E-06) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
 | `effect.speaker-missing` | Laufzeit: Sprecher von `say` gibt es nicht oder er steht nicht sichtbar im aktuellen Raum. Der Text entfällt, die Liste läuft weiter (FA-E-18) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |

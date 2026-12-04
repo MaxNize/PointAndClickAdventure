@@ -3,7 +3,7 @@
 import type { ContentIndex, RoomEntry } from "../core/content/load.ts";
 import type { Actor } from "../core/scene/actors.ts";
 import { drawOrder } from "../core/scene/drawOrder.ts";
-import { HOTSPOTS, roomLayerOrder } from "../core/scene/layers.ts";
+import { BACKGROUND, HOTSPOTS, roomLayerOrder } from "../core/scene/layers.ts";
 import type { ContentError } from "../core/schema/index.ts";
 import { ROOM_VIEWBOX } from "../core/svg/rules.ts";
 import type { ActorAnimator } from "./actorAnimation.ts";
@@ -31,6 +31,9 @@ export type BuiltRoom = {
 
 /** Setzt einen Akteur (Schlüssel wie `data-actor`) auf eine neue Pose, z. B. bei jeder Bewegung (FA-E-07). */
 export type PlaceActor = (actor: string, pose: Pose) => void;
+
+/** Hotspots sind klickbar, Mittelebenen und Vordergrund lassen Klicks durch (Zeichenreihenfolge, FA-E-05). */
+const pointerEvents = (layer: string) => (layer === HOTSPOTS ? "all" : layer === BACKGROUND ? undefined : "none");
 
 // Fehler im Raum-SVG (Parsen, viewBox, Ebenen, Hotspots) meldet der Validator. Hier wird nur gezeichnet.
 export function buildRoomSvg(entry: RoomEntry, content: ContentIndex, actors: readonly Actor[]): BuiltRoom {
@@ -62,7 +65,8 @@ export function buildRoomSvg(entry: RoomEntry, content: ContentIndex, actors: re
       continue;
     }
     const layer = document.importNode(groups.find((g) => g.getAttribute("id") === item.layer)!, true);
-    if (item.layer === HOTSPOTS) layer.setAttribute("pointer-events", "all");
+    const events = pointerEvents(item.layer);
+    if (events) layer.setAttribute("pointer-events", events);
     element.append(layer);
     layers.push(layer);
   }

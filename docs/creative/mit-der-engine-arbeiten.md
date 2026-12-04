@@ -1,6 +1,6 @@
 # Mit der Engine arbeiten
 
-Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-01. Das Zielbild steht im [Autoren-Workflow](../architektur/autoren-workflow.md), das Dateiformat im [Asset-Vertrag](../architektur/asset-vertrag/README.md).
+Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-04. Das Zielbild steht im [Autoren-Workflow](../architektur/autoren-workflow.md), das Dateiformat im [Asset-Vertrag](../architektur/asset-vertrag/README.md).
 
 ## Was schon geht
 
@@ -11,11 +11,12 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-01. Das Zie
 | Fehler in deinen Dateien finden | geht: im Browser und mit `npm run validate`, auch in SVG-Dateien und Animationen, siehe [Fehler lesen](#fehler-lesen) |
 | Startdateien für Raum oder Figur anlegen | geht: `npm run scaffold -- room <raum-id>` bzw. `npm run scaffold -- character <figur-id>` (FA-DEV-09). Überschreibt nie etwas. Gegenstand und Rezept folgen. |
 | Hotspot-Aktionen, Dialoge und Zwischensequenzen schreiben | geht: der Validator prüft Form, Verweise, Flags und Dialogknoten, aber nicht, was bei welchem Spielstand passiert |
-| Dialoge und Aktionen im Spiel ausprobieren | noch nicht: Klicken, Kontextmenü, Dialoge abspielen folgen (FA-E-05, FA-E-06, FA-E-19) |
+| Aktionen im Spiel ausprobieren | geht: Rechtsklick auf Hotspot, Figur oder Gegenstand öffnet das Kontextmenü mit „Ansehen“ und den Verben aus `room.json`. Nach der Auswahl läuft die Figur hin, dann laufen die Effekte, z. B. „Ansehen“ und „Reden“ mit Textblase, „Nehmen“ legt den Gegenstand ins Inventar. Ein Linksklick auf ein Ziel lässt die Figur zu dessen `walkTo`-Punkt laufen (FA-E-05, FA-E-06, FA-G-09). „Gegenstand benutzen …“ und „Geben …“ stehen im Menü, das Anwenden folgt (FA-E-14). |
+| Dialoge im Spiel abspielen | noch nicht (FA-E-19) |
 | die Figur laufen lassen | geht: in den Raum klicken. Die Figur geht um Hindernisse herum, bei einem Klick außerhalb der Fläche zum nächsten Punkt darauf, und zeigt die Ansicht ihrer Laufrichtung (FA-E-07, FA-E-08, FA-E-09, FA-E-11). Sie spielt dabei `walk`, im Stehen `idle` (FA-E-12). |
-| Figuren sprechen lassen (`say`) | geht: Textblase über dem Kopf in der `textColor` der Figur, die Figur spielt `talk`. Die Dauer kommt aus `text` in `game.json`, ein Linksklick überspringt den Text (FA-E-18). Ausprobieren in der Browser-Konsole mit `window.__engine.runEffects([{ "type": "say", "text": "Hallo." }])`, weil Klicks auf Hotspots noch keine Aktionen auslösen |
-| Raumteile je nach Spielstand zeigen (`parts` mit `visibleIf`) | geht: ein Teil erscheint oder verschwindet, sobald sich ein Flag ändert. Ausprobieren in der Browser-Konsole mit `window.__engine.setFlag("<flag>")`, weil Aktionen noch keine Flags setzen (FA-E-23) |
-| Gegenstände aufnehmen und im Inventar sehen | teilweise: das Inventar oben links zeigt jedes `icon.svg` mit Anzahl (FA-G-10). Aufnehmen geht bis zum Kontextmenü nur in der Browser-Konsole: `window.__engine.runEffects([{ type: "pickUp", item: "<gegenstand-id>" }])`. Der Gegenstand verschwindet aus dem Raum (FA-G-09). Questgegenstände gibt es höchstens `maxCount` Mal (FA-G-07) |
+| Figuren sprechen lassen (`say`) | geht: Textblase über dem Kopf in der `textColor` der Figur, die Figur spielt `talk`. Die Dauer kommt aus `text` in `game.json`, ein Klick überspringt den Text (FA-E-18). Auslösen über „Ansehen“ oder „Reden“ im Kontextmenü oder in der Browser-Konsole mit `window.__engine.runEffects([{ "type": "say", "text": "Hallo." }])` |
+| Raumteile je nach Spielstand zeigen (`parts` mit `visibleIf`) | geht: ein Teil erscheint oder verschwindet, sobald sich ein Flag ändert. Ausprobieren über eine Aktion mit `setFlag` im Kontextmenü oder in der Browser-Konsole mit `window.__engine.setFlag("<flag>")` (FA-E-23) |
+| Gegenstände aufnehmen und im Inventar sehen | geht: „Nehmen“ im Kontextmenü des Gegenstands, er verschwindet aus dem Raum (FA-G-09). Das Inventar oben links zeigt jedes `icon.svg` mit Anzahl (FA-G-10). Questgegenstände gibt es höchstens `maxCount` Mal (FA-G-07) |
 | Teile im Raum bewegen (`animations` in `room.json`, z. B. Flamme, Blasen) | geht: jede Raumanimation läuft in Schleife, solange ihr Teil sichtbar ist (FA-E-24) |
 | das Spielende zeigen (`endGame`) | geht: der Endbildschirm zeigt den Titel aus `game.json` und „Ende“, danach reagiert der Raum nicht mehr. Ausprobieren in der Browser-Konsole mit `window.__engine.runEffects([{ type: "endGame" }])`, weil Aktionen noch keine Effekte auslösen. Ein eigener Abschlusstext geht noch nicht. Neu starten: Seite neu laden (FA-E-22) |
 | Animationen einer Figur ansehen | geht: in der Figuren-Vorschau, siehe [Figuren und Gegenstände](#figuren-und-gegenstände) |

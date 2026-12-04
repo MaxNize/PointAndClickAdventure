@@ -111,3 +111,34 @@ test("FA-E-22: nach einem Sprechtext mit endGame danach lösen Klicks auf den Ra
   expect(await engineState(page)).toEqual(before);
   await expect(bubble).toBeHidden();
 });
+
+/** Rechtsklick wie aus dem Browser, direkt auf dem Hotspot-Element: erreicht die Darstellung auch unter dem Endbildschirm. */
+async function contextMenuOnHotspot(page: Page, id: string): Promise<boolean> {
+  return page.locator(`svg[data-room] g#hotspots [id="${id}"]`).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 });
+    el.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+}
+
+test("FA-E-22: nach dem Ende öffnet ein Rechtsklick kein Kontextmenü und löst 0 Befehle aus, ein offenes Menü schließt", async ({ page }) => {
+  const menu = page.getByTestId("context-menu");
+  // Gegenprobe: Vor dem Ende öffnet derselbe künstliche Rechtsklick das Menü der Kiste.
+  expect(await contextMenuOnHotspot(page, "hotspot-kiste")).toBe(true);
+  await expect(menu).toHaveAttribute("data-target", "hotspot-kiste");
+
+  expect(await runEffects(page, [{ type: "endGame" }])).toEqual({ ok: true });
+  await expect(page.locator("[data-end-screen]")).toBeVisible();
+  await expect(menu, "gameEnded schließt das offene Menü").toHaveCount(0);
+  const before = await engineState(page);
+
+  expect(await contextMenuOnHotspot(page, "hotspot-kiste"), "Browser-Menü bleibt unterdrückt").toBe(true);
+  const kiste = await page.locator('svg[data-room] g#hotspots [id="hotspot-kiste"]').boundingBox();
+  await page.mouse.click(kiste!.x + kiste!.width / 2, kiste!.y + kiste!.height / 2, { button: "right" });
+  await frames(page);
+
+  await expect(menu).toHaveCount(0);
+  expect(await endedErrors(page), "Befehle nach dem Ende").toBe(0);
+  expect(await engineState(page)).toEqual(before);
+});
