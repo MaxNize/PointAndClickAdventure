@@ -17,7 +17,7 @@
 | – | [Mit der Engine arbeiten](creative/mit-der-engine-arbeiten.md) | Für Creative: Einrichten, Raum sichtbar machen, Inhalte mit Agenten-Skills schreiben, Fehler lesen |
 | – | [Anforderungsvorschläge](architektur/anforderungs-vorschlaege.md) | In den Katalog übernommen, zuletzt Raumteile (FA-E-23, FA-E-24). Keine offenen Vorschläge |
 | – | [Umsetzungsplan](architektur/umsetzungsplan.md) | Vorgeschlagene Reihenfolge der Erstimplementierung |
-| – | [Klassendiagramme](architektur/klassendiagramm-inhalte.md) | Typmodell als Mermaid: Inhaltsmodell, dazu [Laufzeit und Schichten](architektur/klassendiagramm-laufzeit.md) |
+| – | [Klassendiagramme](architektur/klassendiagramm-inhalte.md) | Typmodell als Mermaid: Inhaltsmodell, dazu [Laufzeit](architektur/klassendiagramm-laufzeit.md) und [Darstellung und Adapter](architektur/klassendiagramm-darstellung.md) |
 | – | [ER-Diagramm](architektur/er-diagramm-welt.md) | Datenmodell als Mermaid, Zielstand laut Asset-Vertrag: Welt, dazu [Ablauf und Spielstand](architektur/er-diagramm-ablauf.md) |
 
 Begleitend: [Teamvereinbarung (GRPI)](../README.md#team) · [Projektsteckbrief](projektsteckbrief.md) (Entwurf) · [Entwicklungsprozess](prozess/entwicklungsprozess.md) · [Issues aus Anforderungen anlegen](prozess/issues-aus-anforderungen.md) · [Doku-Gates](architektur/gates.md) · [Entscheidungen](entscheidungen.md) · [Offene Fragen](offene-fragen.md) · [Quellen](quellen.md)

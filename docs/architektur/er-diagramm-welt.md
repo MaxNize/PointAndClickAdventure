@@ -1,6 +1,6 @@
 # ER-Diagramm: Welt
 
-Stand: `main` am 03.12.2026. Gegenstück: [ER-Diagramm: Ablauf und Spielstand](er-diagramm-ablauf.md). Begleitend: [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), [Klassendiagramm: Laufzeit und Schichten](klassendiagramm-laufzeit.md).
+Stand: `main` am 03.12.2026. Gegenstück: [ER-Diagramm: Ablauf und Spielstand](er-diagramm-ablauf.md). Begleitend: [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), [Klassendiagramm: Laufzeit](klassendiagramm-laufzeit.md), [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md).
 
 Das Spiel hat keine Datenbank. Seine Daten sind die JSON- und SVG-Dateien unter `content/` und der Spielstand. Die beiden ER-Diagramme zeigen, welche Dinge es darin gibt, woran man sie erkennt und wie sie sich verweisen.
 
