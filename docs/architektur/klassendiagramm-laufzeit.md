@@ -1,6 +1,6 @@
 # Klassendiagramm: Laufzeit
 
-Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-05 und FA-E-06 (`interact`, Anlaufweg). Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-05 und FA-E-06 (`interact`, Anlaufweg) und FA-E-16 (`changeRoom`, `onEnter`, `exit`). Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -27,7 +27,7 @@ classDiagram
         runEffects(effects)
         setFlag(flag, on?)
         speak(actor, durationMs)
-        replaceContent(content)
+        replaceContent(content, loadErrors?)
     }
     class GameState {
         <<type>>
@@ -105,7 +105,12 @@ classDiagram
     }
     class EffectHandlers {
         <<Registry>>
-        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, endGame
+        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, endGame, changeRoom
+    }
+    class changeRoom {
+        <<Handler>>
+        core/effects/room/changeRoom.ts
+        onEnterOf(content, room)$
     }
     class pickUp {
         <<Handler>>
@@ -113,8 +118,8 @@ classDiagram
     }
     class Command {
         <<Zod>>
-        type: walkTo, skip oder interact
-        point: Point, bei interact target und verb
+        type: walkTo, skip, interact oder exit
+        point: Point, bei interact target und verb, bei exit target
     }
     class CommandContext {
         <<type>>
@@ -163,6 +168,8 @@ classDiagram
     EffectRunner ..> EffectHandlers : ein Handler je Effekt-Typ
     EffectHandlers ..> World
     EffectHandlers *-- pickUp
+    EffectHandlers *-- changeRoom
+    changeRoom ..> GameState : room, Spawn, roomEntered, danach onEnter
     pickUp ..> World : addItem, danach taken-Flag
     World ..> MaxCountOf : Höchstmenge (FA-G-07)
     Runtime ..> MaxCountOf : maxCount aus aktuellem Inhalt

@@ -13,7 +13,7 @@ import type { ContentError } from "../core/schema/index.ts";
 function startRuntime(content: ContentIndex, errors: readonly ContentError[]): Runtime | undefined {
   const game = content.game;
   if (!game || !resolveStartRoom(content, errors).ok) return undefined;
-  return createRuntime(content, { room: game.startRoom, spawn: game.startSpawn });
+  return createRuntime(content, { room: game.startRoom, spawn: game.startSpawn }, errors);
 }
 
 /**
@@ -27,7 +27,8 @@ export function useRuntime(content: ContentIndex, errors: readonly ContentError[
   const runtime = ref.current;
   const started = useRef<Runtime | undefined>(undefined);
 
-  useLayoutEffect(() => runtime?.replaceContent(content), [runtime, content]);
+  // Mit den Ladefehlern, damit der Raumwechsel ungültige Räume erkennt (FA-E-16).
+  useLayoutEffect(() => runtime?.replaceContent(content, errors), [runtime, content, errors]);
 
   useEffect(() => {
     if (!runtime) return;

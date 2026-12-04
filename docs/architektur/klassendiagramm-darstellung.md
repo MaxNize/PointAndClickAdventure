@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm) und FA-E-06 (Kontextmenü). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü) und FA-E-16 (Raumwechsel). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -49,6 +49,12 @@ classDiagram
     }
     class Game {
         <<React-Komponente>>
+    }
+    class currentRoom {
+        <<Modul>>
+        useRoomEntry(runtime) string
+        resolveShownRoom(content, errors, runtime) RoomResult
+        buildRoomScene(content, entry, runtime) RoomScene
     }
     class RoomView {
         <<React-Komponente>>
@@ -105,7 +111,9 @@ classDiagram
     BuiltRoom ..> targetAt : Hit-Test im DOM
 
     Game ..> Runtime : useRuntime
-    Game ..> BuiltRoom : baut
+    Game ..> currentRoom : aktueller Raum (FA-E-16)
+    currentRoom ..> Runtime : roomEntered, state.room, Pose der Spielfigur
+    currentRoom ..> BuiltRoom : baut bei jedem roomEntered neu
     Game --> RoomView
     Game --> ErrorRoom
     Game --> Inventory

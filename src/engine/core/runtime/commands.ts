@@ -3,6 +3,7 @@
 // Neue Befehle: Schema in `command` ergänzen, Handler in `HANDLERS` eintragen.
 import { z } from "zod";
 import type { ContentIndex } from "../content/load.ts";
+import { exit } from "../effects/room/exit.ts";
 import type { EffectRunner } from "../effects/runner.ts";
 import type { Approach } from "../interaction/approach.ts";
 import { interact } from "../interaction/interact.ts";
@@ -20,6 +21,8 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("skip") }),
   /** Verb auf ein Interaktionsziel anwenden: hinlaufen, dann die Effekte des Verbs (FA-E-06). */
   z.strictObject({ type: z.literal("interact"), target: z.string().min(1), verb: z.enum(VERBS) }),
+  /** Ausgang benutzen: hinlaufen zum `walkTo`-Punkt des Ausgang-Hotspots, dann Raumwechsel (FA-E-16). */
+  z.strictObject({ type: z.literal("exit"), target: z.string().min(1) }),
 ]);
 
 export type Command = z.infer<typeof command>;
@@ -58,6 +61,7 @@ const HANDLERS: Handlers = {
     return { ok: true };
   },
   interact,
+  exit, // FA-E-16, effects/room/exit.ts
 };
 
 /**

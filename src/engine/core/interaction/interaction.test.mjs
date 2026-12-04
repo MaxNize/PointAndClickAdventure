@@ -117,13 +117,13 @@ test("FA-E-06: VERBS deckt genau die Verben des Raum-Schemas ab, jedes hat eine 
   assert.deepEqual(Object.keys(VERB_LABELS).sort(), expected);
 });
 
-test("FA-E-06: Linksklick auf ein Ziel läuft zu dessen walkTo, sonst und bei Ausgängen zum Klickpunkt", () => {
+test("FA-E-06: Linksklick auf ein Ziel läuft zu dessen walkTo, sonst zum Klickpunkt, auf einen Ausgang exit (FA-E-16)", () => {
   const c = content();
   assert.deepEqual(clickCommand(c, world(), "hotspot-kiste", [610, 650]), { type: "walkTo", point: [600, 800] });
   assert.deepEqual(clickCommand(c, world(), "figur-b", [1400, 900]), { type: "walkTo", point: [1300, 980] });
   assert.deepEqual(clickCommand(c, world(), undefined, [1500, 800]), { type: "walkTo", point: [1500, 800] });
   assert.deepEqual(clickCommand(c, world(), "hotspot-fach", [900, 600]), { type: "walkTo", point: [900, 600] }, "unsichtbar");
-  assert.deepEqual(clickCommand(c, world(), "hotspot-tuer", [1760, 600]), { type: "walkTo", point: [1760, 600] }, "Ausgang: FA-E-16");
+  assert.deepEqual(clickCommand(c, world(), "hotspot-tuer", [1760, 600]), { type: "exit", target: "hotspot-tuer" }, "Ausgang: FA-E-16");
 });
 
 test("FA-E-06: interact läuft zuerst zum walkTo-Punkt, erst bei Ankunft laufen die Effekte, Blickrichtung des Hotspots", () => {
