@@ -51,6 +51,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `item.icon-missing` | `icon.svg` fehlt neben `item.json` |
 | `item.not-in-room` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum nicht platziert ist oder dessen `visibleIf` nicht erfüllt ist. Nichts ändert sich (FA-G-09) |
 | `item.already-taken` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum schon aufgenommen ist (`taken`-Flag gesetzt). Nichts ändert sich (FA-G-09) |
+| `item.not-in-inventory` | Laufzeit: `useItem`, `combine` oder `inspect` mit einem Gegenstand, der nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
+| `item.unknown` | Laufzeit: `useItem`, `combine` oder `inspect` mit einer Gegenstands-ID ohne `item.json`, die auch nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
 | `recipe.result-quest` | Rezept erzeugt einen Questgegenstand |
 | `recipe.result-duplicate` | Zwei Rezepte für denselben Gegenstand |
 | `recipe.unlock-cleared` | Ein Effekt löscht ein Meilenstein-Flag |
@@ -65,9 +67,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `path.start-outside` | Laufzeit: Start der Wegsuche außerhalb der begehbaren Fläche (FA-E-08) |
 | `path.goal-outside` | Laufzeit: Ziel der Wegsuche außerhalb der begehbaren Fläche, vorher auf die Fläche verschieben (FA-E-09) |
 | `path.unreachable` | Laufzeit: Ziel liegt in der Fläche, aber kein Weg führt hin (FA-E-08) |
-| `command.invalid` | Laufzeit: Befehl unbekannt oder ungültig, z. B. über den DEV-Testzugang (FA-E-07) |
+| `command.invalid` | Laufzeit: Befehl unbekannt oder ungültig, z. B. über den DEV-Testzugang (FA-E-07) oder `combine` mit zweimal demselben Gegenstand (FA-E-15) |
 | `command.busy` | Laufzeit: Befehl abgelehnt, weil ein Skript läuft (`runtime.busy`). Kein Fehler für den Spieler, die Darstellung zeigt ihn nicht an (FA-E-06) |
-| `command.target-unknown` | Laufzeit: `interact` auf ein Ziel, das es im aktuellen Raum nicht gibt oder das nicht sichtbar ist (FA-E-06) |
+| `command.target-unknown` | Laufzeit: `interact` oder `useItem` auf ein Ziel, das es im aktuellen Raum nicht gibt oder das nicht sichtbar ist (FA-E-06, FA-E-14) |
 | `command.exit-missing` | Laufzeit: `exit` auf ein Ziel, das kein Ausgang ist (FA-E-16) |
 | `command.verb-unknown` | Laufzeit: `interact` mit einem Verb, das am Ziel nicht definiert ist (FA-E-06) |
 | `command.no-dialog` | Laufzeit: `choose` ohne offenen Dialog. Der Zustand bleibt unverändert (FA-E-19) |

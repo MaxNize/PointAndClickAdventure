@@ -135,6 +135,18 @@
             "flag": "kiste-offen"
           }
         ]
+      },
+      "useItem": {
+        "kugel": [
+          {
+            "type": "setFlag",
+            "flag": "kugel-in-kiste"
+          },
+          {
+            "type": "removeItem",
+            "item": "kugel"
+          }
+        ]
       }
     },
     "hotspot-ausgang": {
@@ -189,6 +201,19 @@
           {
             "type": "startDialog",
             "dialog": "figur-b-hallo"
+          }
+        ]
+      },
+      "give": {
+        "trank": [
+          {
+            "type": "removeItem",
+            "item": "trank"
+          },
+          {
+            "type": "say",
+            "speaker": "figur-b",
+            "text": "Danke für den Trank."
           }
         ]
       }

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRuntime } from "../../core/runtime/runtime.ts";
-import { rightClickAction } from "./rightClick.ts";
+import { inventoryRightClick, rightClickAction } from "./rightClick.ts";
 
 const DIALOG = { schemaVersion: 1, id: "d", start: "a", nodes: { a: { lines: [{ speaker: "player", text: "Hm." }], options: [{ id: "x", text: "X", end: true }] } } };
 
@@ -37,4 +37,21 @@ test("FA-E-19: Rechtsklick öffnet das Menü nur im Ruhezustand, während eines 
   assert.equal(rightClickAction(rt), "menu", "nach dem Dialog wieder");
   rt.runEffects([{ type: "endGame" }]);
   assert.equal(rightClickAction(rt), "none", "nach dem Spielende");
+});
+
+test("FA-E-14: Rechtsklick auf einen Inventar-Eintrag folgt derselben Regel, das Menü gibt es nur im Ruhezustand", () => {
+  assert.deepEqual(inventoryRightClick(undefined, "kugel"), { action: "none" });
+  const rt = runtime();
+  assert.equal(inventoryRightClick(rt, "kugel").menu, undefined, "nicht im Inventar: kein Menü");
+  rt.runEffects([{ type: "addItem", item: "kugel" }]);
+  const idle = inventoryRightClick(rt, "kugel");
+  assert.equal(idle.action, "menu");
+  assert.deepEqual(idle.menu?.entries.map((e) => e.action), ["inspect", "hold"]);
+  rt.runEffects([{ type: "startDialog", dialog: "d" }]);
+  assert.deepEqual(inventoryRightClick(rt, "kugel"), { action: "skip" }, "Zeile des Dialogs läuft");
+  rt.dispatch({ type: "skip" });
+  assert.deepEqual(inventoryRightClick(rt, "kugel"), { action: "none" }, "Dialog-Auswahl offen: kein Menü");
+  rt.dispatch({ type: "choose", option: "x" });
+  rt.runEffects([{ type: "endGame" }]);
+  assert.deepEqual(inventoryRightClick(rt, "kugel"), { action: "none" }, "nach dem Spielende");
 });

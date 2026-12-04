@@ -8,7 +8,7 @@ import { ContentErrors } from "./ContentErrors.tsx";
 import { buildRoomScene, resolveShownRoom, useRoomEntry } from "./current-room/currentRoom.ts";
 import { EndScreen } from "./EndScreen/index.ts";
 import { ErrorRoom } from "./ErrorRoom.tsx";
-import { Inventory } from "./Inventory/index.ts";
+import { ItemActions } from "./ItemActions/index.ts";
 import { RoomView } from "./RoomView.tsx";
 import { DevRoomOverlay } from "./DevRoomOverlay.tsx";
 import { DialogChoices } from "./DialogChoices/index.ts";
@@ -34,7 +34,7 @@ export function Game() {
     <main className="game" data-testid="game">
       {shown && <DevRoomOverlay room={shown} />}
       {entered.ok ? scene && <RoomView room={scene.room} runtime={runtime} /> : <ErrorRoom error={entered.error} />}
-      <Inventory runtime={runtime} content={content} />
+      <ItemActions runtime={runtime} content={content} />
       {entered.ok && scene && runtime && <SpeechBubble room={scene.room.element} runtime={runtime} content={content} />}
       <DialogChoices runtime={runtime} />
       <EndScreen runtime={runtime} content={content} />

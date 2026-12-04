@@ -1,13 +1,20 @@
 // Zustand des Kontextmenüs in der Darstellung (FA-E-06, Engine-Konzept: Eingabe und Kontextmenü). Nur, ob und wo das
-// Menü offen ist. Was darin steht, sagt der Kern (`menuFor`), die Auswahl geht als Befehl `interact` an den Kern.
+// Menü offen ist. Was darin steht, sagt der Kern (`menuFor`, `itemPicks`), die Auswahl geht als Befehl an den Kern:
+// ein Verb als `interact`, ein Gegenstand aus „Gegenstand benutzen …“ bzw. „Geben …“ als `useItem` (FA-E-14).
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { menuFor, type Menu, type MenuEntry } from "../../core/interaction/menu.ts";
+import type { InventoryMenuEntry } from "../../core/interaction/items/itemMenu.ts";
+import { menuFor, type MenuEntry } from "../../core/interaction/menu.ts";
+import type { Command } from "../../core/runtime/commands.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import { rightClickAction } from "../input/rightClick.ts";
 import { targetAt } from "../input/targetAt.ts";
+import { iconPicks, type IconPick } from "../ItemIcon/index.ts";
 
-/** Offenes Menü mit Bildschirmposition des Rechtsklicks */
-export type OpenMenu = Menu & { x: number; y: number };
+/** Ein Eintrag im Menü: Verb oder Gegenstands-Eintrag eines Ziels, Eintrag des Inventar-Menüs oder ein Gegenstand zur Auswahl */
+export type MenuChoice = MenuEntry | InventoryMenuEntry | IconPick;
+
+/** Offenes Menü mit Bildschirmposition des Rechtsklicks. `target` ist die Ziel-ID, im Inventar die Gegenstands-ID. */
+export type OpenMenu = { target: string; title: string; entries: MenuChoice[]; x: number; y: number };
 
 export type ContextMenuState = {
   menu: OpenMenu | undefined;
@@ -18,9 +25,26 @@ export type ContextMenuState = {
    */
   open(event: MouseEvent): void;
   close(): void;
-  /** Schließt das Menü. Ein Verb schickt `interact`, der Gegenstands-Eintrag tut bis FA-E-14 nichts weiter. */
-  select(entry: MenuEntry): void;
+  /**
+   * Ein Verb schickt `interact` und schließt. „Gegenstand benutzen …“ bzw. „Geben …“ zeigt im selben Menü die
+   * Gegenstände des Inventars, die Wahl schickt `useItem` (FA-E-14). Nach dem Spielende schickt nichts mehr etwas.
+   */
+  select(entry: MenuChoice): void;
 };
+
+/** Menü mit der Gegenstands-Auswahl statt der Einträge. Ohne Gegenstände oder nach dem Spielende keins. */
+export function withPicks(runtime: Runtime | undefined, menu: OpenMenu | undefined, except?: string): OpenMenu | undefined {
+  if (!runtime || !menu || runtime.state.ended) return undefined;
+  const picks = iconPicks(runtime, except);
+  return picks.length > 0 ? { ...menu, entries: picks } : undefined;
+}
+
+/** Befehl für einen Eintrag im Menü des Ziels `target`, `undefined` für Einträge ohne Befehl. */
+function commandFor(target: string, entry: MenuChoice): Command | undefined {
+  if (entry.kind === "verb") return { type: "interact", target, verb: entry.verb };
+  if (entry.kind === "pick") return { type: "useItem", item: entry.item, target };
+  return undefined;
+}
 
 export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
   const [menu, setMenu] = useState<OpenMenu>();
@@ -44,11 +68,12 @@ export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
   );
 
   const select = useCallback(
-    (entry: MenuEntry) => {
-      const target = menu?.target;
+    (entry: MenuChoice) => {
+      if (entry.kind === "item") return setMenu(withPicks(runtime, menu));
       setMenu(undefined);
+      const command = menu && commandFor(menu.target, entry);
       // `command.busy` (ein Skript läuft) ist kein Fehler für den Spieler, die Auswahl verfällt still.
-      if (runtime && !runtime.state.ended && target && entry.kind === "verb") runtime.dispatch({ type: "interact", target, verb: entry.verb });
+      if (runtime && !runtime.state.ended && command) runtime.dispatch(command);
     },
     [runtime, menu],
   );
