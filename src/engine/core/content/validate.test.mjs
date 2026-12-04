@@ -44,7 +44,7 @@ test("NF-V-01: Ausgang auf fehlenden Spawn und Gegenstand nur mit item.json werd
   const files = fixture();
   files[ROOM].hotspots["hotspot-kiste"].exit = { room: "testraum", spawn: "hinten" };
   files[ROOM].hotspots["hotspot-kiste"].useItem = { trank: [say("Zisch.")] };
-  files["content/items/trank/item.json"] = { schemaVersion: 1, id: "trank" };
+  files["content/items/trank/item.json"] = { schemaVersion: 1, id: "trank", name: "Trank", description: "Blau.", type: "alchemie" };
   assert.deepEqual(found(files), [`content.ref-missing ${ROOM} hotspots.hotspot-kiste.exit: Spawn „hinten“ gibt es in „testraum“ nicht`]);
 });
 
@@ -79,6 +79,69 @@ test("NF-V-01: Dialog mit Rücksprung und Ende ist gültig, Sprecher player ist 
     b: { lines: [{ speaker: "figur-b", text: "!" }], options: [{ id: "zurueck", text: "…", next: "a" }] },
   });
   assert.deepEqual(found(files), []);
+});
+
+const ITEM = "content/items/stein/item.json";
+const KUGEL = "content/items/kugel/item.json";
+const stein = (fields = {}) => ({ schemaVersion: 1, id: "stein", name: "Stein", description: "Grau.", type: "quest", maxCount: 1, ...fields });
+const withStein = (item) => ({ ...fixture(), [ITEM]: item });
+const firstPart = (lines) => lines.map((l) => l.split(":")[0]);
+
+test("FA-G-11: Beispieldatei wird akzeptiert, Definition, world.svg und icon.svg stehen im Index", () => {
+  const { content, errors } = validateContent(withStein(stein({ combine: { kugel: [{ type: "removeItem", item: "kugel" }] } })));
+  assert.deepEqual(errors, []);
+  const kugel = content.items.get("kugel");
+  assert.deepEqual(kugel?.def, { schemaVersion: 1, id: "kugel", name: "Kugel", description: "Eine rote Kugel.", type: "quest", maxCount: 1 });
+  assert.match(kugel?.worldSvg ?? "", /data-part="anchor"/);
+  assert.match(kugel?.iconSvg ?? "", /viewBox="0 0 128 128"/);
+  assert.deepEqual(content.items.get("stein")?.def.combine, { kugel: [{ type: "removeItem", item: "kugel" }] });
+});
+
+test("FA-G-11: jede item.json mit fehlendem Pflichtfeld wird mit content.schema abgelehnt", () => {
+  for (const field of ["schemaVersion", "id", "name", "description", "type"]) {
+    const item = stein();
+    delete item[field];
+    const { content, errors } = validateContent(withStein(item));
+    assert.deepEqual(firstPart(errors.map((e) => `${e.code} ${e.file} ${e.message}`)), [`content.schema ${ITEM} ${field}`], field);
+    assert.equal(content.items.has("stein"), false, field);
+  }
+});
+
+test("FA-G-11: unbekannter Typ und Höchstmenge unter 1 werden mit content.schema abgelehnt", () => {
+  assert.deepEqual(firstPart(found(withStein(stein({ type: "werkzeug" })))), [`content.schema ${ITEM} type`]);
+  assert.deepEqual(firstPart(found(withStein(stein({ maxCount: 0 })))), [`content.schema ${ITEM} maxCount`]);
+});
+
+test("FA-G-11: Questgegenstand ohne maxCount und Alchemiegegenstand mit maxCount werden gemeldet", () => {
+  assert.deepEqual(found(withStein(stein({ maxCount: undefined }))), [`item.quest-max-missing ${ITEM} Questgegenstand braucht maxCount`]);
+  assert.deepEqual(found(withStein(stein({ type: "alchemie" }))), [`item.alchemie-max-forbidden ${ITEM} Alchemiegegenstand darf kein maxCount haben`]);
+  assert.deepEqual(found(withStein(stein({ type: "alchemie", maxCount: undefined }))), []);
+});
+
+test("FA-G-11: dieselbe Kombination bei beiden Gegenständen meldet item.combine-duplicate einmal", () => {
+  const files = withStein(stein({ combine: { kugel: [say("Klack.")] } }));
+  files[KUGEL].combine = { stein: [say("Klick.")] };
+  assert.deepEqual(found(files), [
+    `item.combine-duplicate ${KUGEL} combine.stein: Kombination steht auch bei „stein“ (combine.kugel), sie gehört nur zu einem`,
+  ]);
+});
+
+test("FA-G-11: Verweise in combine auf unbekannte Gegenstände und in den Effekten werden gemeldet", () => {
+  const files = withStein(stein({ combine: { glas: [{ type: "addItem", item: "kegel" }, { type: "setFlag", flag: "stein-genutzt" }] } }));
+  files[ROOM].hotspots["hotspot-kiste"].visibleIf = { flag: "stein-genutzt" };
+  assert.deepEqual(found(files), [
+    `content.ref-missing ${ITEM} combine.glas: Gegenstand „glas“ gibt es nicht`,
+    `content.ref-missing ${ITEM} combine.glas.0: Gegenstand „kegel“ gibt es nicht`,
+  ]);
+});
+
+test("FA-G-11: platzierter Gegenstand ohne world.svg meldet item.world-missing, ohne item.json ist er unbekannt", () => {
+  const noWorld = fixture();
+  delete noWorld["content/items/kugel/world.svg"];
+  assert.deepEqual(found(noWorld), [`item.world-missing ${ROOM} items.0: Gegenstand „kugel“ hat kein world.svg`]);
+  const noJson = fixture();
+  delete noJson[KUGEL];
+  assert.deepEqual(found(noJson), [`content.ref-missing ${ROOM} items.0: Gegenstand „kugel“ gibt es nicht`]);
 });
 
 test("NF-V-01: npm run validate meldet Fehler mit Code und Datei und endet mit Exit-Code 1", () => {

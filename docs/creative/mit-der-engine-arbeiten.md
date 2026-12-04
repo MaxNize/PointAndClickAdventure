@@ -35,7 +35,9 @@ content/
   characters/<figur-id>/character.svg  drei Ansichten, Teile, Anker
   characters/<figur-id>/character.json Name, Größe, Textfarbe, Drehpunkte
   characters/<figur-id>/animations.json Animationen je Ansicht, darf vorerst fehlen
+  items/<gegenstand-id>/item.json      Name, Beschreibung, Typ, Höchstmenge, Kombinationen
   items/<gegenstand-id>/world.svg      Gegenstand im Raum, mit Anker
+  items/<gegenstand-id>/icon.svg       Inventar-Icon, viewBox 0 0 128 128
   dialogs/<dialog-id>.json
   cutscenes/<sequenz-id>.json
 ```

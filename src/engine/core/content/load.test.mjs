@@ -56,7 +56,7 @@ test("FA-E-01: Schemafehler nennt Datei und Feld, der Rest wird trotzdem geladen
 test("FA-E-01: unbekannte Dateien werden gemeldet, vorgesehene ohne Schema übersprungen", () => {
   const files = readContent(FIXTURE);
   files["content/rooms/testraum/notizen.txt"] = "x";
-  files["content/items/kugel/item.json"] = {};
+  files["content/recipes/trank.json"] = {};
   assert.deepEqual(codes(loadContent(files)), ["content.unknown-file content/rooms/testraum/notizen.txt"]);
 });
 

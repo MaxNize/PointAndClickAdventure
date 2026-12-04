@@ -4,7 +4,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 
 ## Gegenstand
 
-Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creative/gegenstaende.md) (FA-G-01 bis FA-G-08).
+Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creative/gegenstaende.md) (FA-G-01 bis FA-G-08). Der Validator prüft `item.json` mit dem Zod-Schema [`item.ts`](../../../src/engine/core/schema/item.ts) und die Regeln unten (FA-G-11). Ohne gültige `item.json` gibt es den Gegenstand nicht, auch wenn `world.svg` vorhanden ist.
 
 | Datei | Inhalt |
 |---|---|
@@ -46,6 +46,9 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 | `quest` ohne `maxCount` | `item.quest-max-missing` |
 | `alchemie` mit `maxCount` | `item.alchemie-max-forbidden` |
 | Ein Gegenstand, der in einem Raum platziert ist, hat `world.svg` | `item.world-missing` |
+| Dasselbe Paar steht in `combine` bei beiden Gegenständen | `item.combine-duplicate` |
+| Schlüssel und Effekte in `combine` verweisen auf vorhandene IDs | `content.ref-missing` |
+| `icon.svg` hat die viewBox `0 0 128 128` | `svg.viewbox` |
 
 ## Rezept
 
