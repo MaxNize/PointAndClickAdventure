@@ -90,7 +90,7 @@ test("NF-V-01: Hotspot außerhalb der Gruppe hotspots meldet room.hotspot-outsid
 
 test("NF-V-01: Hotspot nur im SVG meldet svg.hotspot-unmapped, nur in room.json room.hotspot-missing-in-svg", () => {
   assert.deepEqual(found(replace(ROOM_SVG, "hotspot-kiste", "hotspot-truhe")), [
-    `svg.hotspot-unmapped ${ROOM_SVG} Zeile 22: „hotspot-truhe“ hat keinen Eintrag in room.json`,
+    `svg.hotspot-unmapped ${ROOM_SVG} Zeile 24: „hotspot-truhe“ hat keinen Eintrag in room.json`,
     `room.hotspot-missing-in-svg ${ROOM_JSON} hotspots.hotspot-kiste: kein Element im SVG`,
   ]);
 });

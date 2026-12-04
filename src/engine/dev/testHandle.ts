@@ -17,6 +17,10 @@ export type EngineTestHandle = {
   getState(): StateSnapshot;
   /** Befehl wie aus der Darstellung, z. B. `{ type: "walkTo", point: [1500, 800] }`. */
   dispatch(command: unknown): CommandResult;
+  /** Lässt einen Akteur `durationMs` lang sprechen, z. B. `speak("player", 2000)` (FA-E-12, bis FA-E-18 nur hier). */
+  speak(actor: string, durationMs: number): void;
+  /** Setzt (`on`, Vorgabe) oder löscht ein Flag, z. B. `setFlag("kiste-offen")` (FA-E-23). */
+  setFlag(flag: string, on?: boolean): void;
 };
 
 declare global {
@@ -39,6 +43,8 @@ export function installTestHandle(runtime: Runtime): () => void {
     },
     getState: () => snapshotState(runtime.state),
     dispatch: (command) => runtime.dispatch(command),
+    speak: (actor, durationMs) => runtime.speak(actor, durationMs),
+    setFlag: (flag, on) => runtime.setFlag(flag, on),
   };
   window.__engine = handle;
   return () => {

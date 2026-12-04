@@ -2,8 +2,10 @@
 // `dispatch` nimmt Befehle an, `tick` lässt die Zeit laufen, Änderungen kommen über den Event-Bus.
 import type { ContentIndex } from "../content/load.ts";
 import { createEffectRunner } from "../effects/runner.ts";
+import { partChanges, partVisibility } from "../scene/parts.ts";
 import type { Effect } from "../schema/index.ts";
 import { createWorld } from "../state/world.ts";
+import { activityOf, advanceSpeaking, startSpeaking, type ActorActivity } from "./activity.ts";
 import { runCommand, type CommandResult } from "./commands.ts";
 import { createEventBus, type EngineEvents, type EventBus } from "./events.ts";
 import { advance } from "./movement.ts";
@@ -13,7 +15,7 @@ import { initialGameState, type GameState } from "./state.ts";
 export const PLAYER = "player";
 
 export type Runtime = {
-  /** Lesen ja, ändern nur über `dispatch` und `tick`. */
+  /** Lesen ja, ändern nur über `dispatch`, `tick`, `runEffects`, `speak` und `setFlag`. */
   readonly state: GameState;
   readonly events: EventBus<EngineEvents>;
   /** Führt Effekte der Reihe nach aus (FA-E-17). Läuft schon ein Skript, kommen sie danach dran. `tick` schaltet weiter. */
@@ -22,42 +24,105 @@ export type Runtime = {
   readonly busy: boolean;
   /** Prüft und führt einen Befehl aus. Ein Fehler wird zusätzlich als Ereignis `error` gemeldet. */
   dispatch(command: unknown): CommandResult;
-  /** Lässt `dtMs` Millisekunden Spielzeit vergehen. Meldet `actorMoved`, wenn sich die Spielfigur bewegt. */
+  /**
+   * Lässt `dtMs` Millisekunden Spielzeit vergehen: Bewegung, Sprechdauer, dann wartende Effekte (FA-E-17). Meldet
+   * `actorMoved`, wenn sich die Spielfigur bewegt, und `actorActivityChanged`, wenn ein Akteur seinen Zustand wechselt
+   * (FA-E-12, auch nach `dispatch`, `runEffects` und `speak`).
+   */
   tick(dtMs: number): void;
+  /**
+   * Lässt einen Akteur (Schlüssel wie `data-actor`) `durationMs` lang sprechen, Zustand `talk` (FA-E-12). `tick` zählt
+   * die Dauer herunter. Hier dockt der Effekt `say` an (FA-E-18). Eine Dauer ≤ 0 beendet das Sprechen.
+   */
+  speak(actor: string, durationMs: number): void;
   /** Meldet `roomEntered` für den aktuellen Raum. Aufrufen, sobald die Zuhörer angemeldet sind. */
   start(): void;
+  /**
+   * Setzt (`on`, Vorgabe) oder löscht ein Flag, auf demselben Weg wie die Effekte `setFlag`/`clearFlag` (FA-E-17).
+   * Meldet bei echtem Wechsel `flagChanged` und `partVisibilityChanged` je Raumteil, das dadurch wechselt (FA-E-23).
+   */
+  setFlag(flag: string, on?: boolean): void;
+  /**
+   * Ersetzt die Definitionen, z. B. nach einer Änderung unter content/ im Entwicklungs-Build (FA-DEV-08). Der Zustand
+   * bleibt unverändert. Fehlt der aktuelle Raum im neuen Inhalt, steht die Figur, bis er wieder da ist.
+   */
+  replaceContent(content: ContentIndex): void;
 };
+
+/** Zustand eines Akteurs: Nur die Spielfigur läuft bisher, alle anderen stehen oder sprechen (FA-E-12). */
+export function actorActivity(state: GameState, actor: string): ActorActivity {
+  return activityOf(actor === PLAYER && state.player.path.length > 0, state.speaking.has(actor));
+}
 
 /** Laufzeit mit der Spielfigur aus game.json am Spawn `start.spawn` im Raum `start.room`. */
 export function createRuntime(content: ContentIndex, start: { room: string; spawn: string }): Runtime {
   const state = initialGameState(content, start.room, start.spawn);
   const events = createEventBus<EngineEvents>();
-  const world = createWorld(state, events);
-  // `content` per Getter, weil die Laufzeit den Inhalt ersetzen kann (FA-DEV-08).
+  // Einziger Weg für Flag- und Inventarwechsel. `changeWorld` meldet dabei die Raumteile (FA-E-17, FA-E-23).
+  const world = createWorld(state, events, (apply) => changeWorld(content, state, events, apply));
+  // `content` per Getter, weil `replaceContent` ihn ersetzt (FA-DEV-08).
   const effects = createEffectRunner({ get content() { return content; }, state, world, events });
-  const speed = content.characters.get(content.game?.player ?? "")?.def.speed ?? 0;
+  const speedOf = (c: ContentIndex) => c.characters.get(c.game?.player ?? "")?.def.speed ?? 0;
+  let speed = speedOf(content);
+  // Zuletzt gemeldeter Zustand je Akteur, fehlend heißt `idle`. Abgleich nach jedem Befehl und jedem Tick.
+  const reported = new Map<string, ActorActivity>();
+  const syncActivities = () => {
+    for (const actor of new Set([PLAYER, ...state.speaking.keys(), ...reported.keys()])) {
+      const activity = actorActivity(state, actor);
+      if (activity === (reported.get(actor) ?? "idle")) continue;
+      if (activity === "idle") reported.delete(actor);
+      else reported.set(actor, activity);
+      events.emit("actorActivityChanged", { actor, activity });
+    }
+  };
 
   return {
     state,
     events,
-    runEffects: (list) => effects.run(list),
+    runEffects(list) {
+      effects.run(list);
+      syncActivities();
+    },
     get busy() {
       return effects.busy;
     },
     dispatch(command) {
       const result = runCommand({ content, state }, command);
       if (!result.ok) events.emit("error", result.error);
+      syncActivities();
       return result;
     },
     tick(dtMs) {
-      effects.tick(dtMs);
       const room = content.rooms.get(state.room);
-      if (!room || !advance(state.player, room.def, speed, dtMs)) return;
-      const { x, y, facing, path } = state.player;
-      events.emit("actorMoved", { actor: PLAYER, x, y, facing, moving: path.length > 0 });
+      if (room && advance(state.player, room.def, speed, dtMs)) {
+        const { x, y, facing, path } = state.player;
+        events.emit("actorMoved", { actor: PLAYER, x, y, facing, moving: path.length > 0 });
+      }
+      advanceSpeaking(state.speaking, dtMs);
+      // Effekte nach Bewegung und Sprechen: Ein wartender Effekt sieht so schon den Stand dieses Ticks. Danach der
+      // Abgleich, damit ein Effekt, der hier startet (z. B. `say`), im selben Tick gemeldet wird.
+      effects.tick(dtMs);
+      syncActivities();
+    },
+    speak(actor, durationMs) {
+      startSpeaking(state.speaking, actor, durationMs);
+      syncActivities();
     },
     start() {
       events.emit("roomEntered", { room: state.room });
     },
+    setFlag: (flag, on) => world.setFlag(flag, on),
+    replaceContent(next) {
+      content = next; // `content` ist der Parameter von createRuntime, alle Methoden und die Effekte lesen ihn bei jedem Aufruf.
+      speed = speedOf(next);
+    },
   };
+}
+
+/** Umschließt jede Änderung an Flags oder Inventar (`around` in world.ts) und meldet jedes Raumteil, das dadurch wechselt. */
+function changeWorld(content: ContentIndex, state: GameState, events: EventBus<EngineEvents>, change: () => void) {
+  const room = content.rooms.get(state.room)?.def ?? {};
+  const before = partVisibility(room, state);
+  change();
+  for (const e of partChanges(before, partVisibility(room, state))) events.emit("partVisibilityChanged", e);
 }

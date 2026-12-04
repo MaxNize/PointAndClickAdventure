@@ -47,6 +47,20 @@
       "baseline": 750
     }
   },
+  "parts": {
+    "deckel-zu": {
+      "visibleIf": {
+        "not": {
+          "flag": "kiste-offen"
+        }
+      }
+    },
+    "deckel-auf": {
+      "visibleIf": {
+        "flag": "kiste-offen"
+      }
+    }
+  },
   "hotspots": {
     "hotspot-kiste": {
       "name": "Kiste",

@@ -2,6 +2,7 @@
 // Nur im Entwicklungs-Build, erreichbar über `/?dev=figuren`. main.tsx lädt die Seite dynamisch, der
 // Produktions-Build enthält sie nicht (FA-DEV-06).
 import type { CharacterEntry } from "../../core/content/load.ts";
+import { PivotEditor } from "../drehpunkte/PivotEditor.tsx";
 import { ErrorList } from "../../render/ErrorList.tsx";
 import { previewEntries } from "./entries.ts";
 import { PreviewCard } from "./PreviewCard.tsx";
@@ -23,6 +24,7 @@ function CharacterSection({ id, entry }: { id: string; entry: CharacterEntry }) 
         {entry.def.name} <code>{id}</code>
       </h2>
       <Note entry={entry} />
+      {svg !== undefined && <PivotEditor characterId={id} entry={entry} svg={svg} />}
       <div className="fv-grid">
         {entries.map((e) => (
           <PreviewCard key={`${e.animation}/${e.view}`} characterId={id} character={entry} svg={svg!} {...e} />
