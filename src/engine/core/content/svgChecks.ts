@@ -1,11 +1,12 @@
 // SVG-Prüfungen des Validators (NF-V-01): jede SVG-Datei unter content/ einmal parsen, dann die Regeln für alle
-// Dateien und die Struktur von Raum (Ebenen, Hotspots, Teile), Figur (Ansichten, Teile, Anker) und Gegenstand (Anker).
+// Dateien und die Struktur von Raum (Ebenen, Hotspots, Teile), Figur (Ansichten, Teile, Anker) und Gegenstand (Anker,
+// Inventar-Icon).
 import type { ContentError } from "../schema/index.ts";
 import { characterSvgErrors, itemSvgErrors } from "../svg/character.ts";
 import { roomSvgErrors } from "../svg/room.ts";
 import { svgRuleErrors, type SvgKind } from "../svg/rules.ts";
 import { parseSvgTree, type SvgNode } from "../svg/tree.ts";
-import type { ContentIndex } from "./load.ts";
+import type { ContentIndex, ItemEntry } from "./load.ts";
 
 type Source = { kind: SvgKind; text: string; file: string; then: (root: SvgNode) => ContentError[] };
 
@@ -21,10 +22,16 @@ function sources(content: ContentIndex): Source[] {
     const file = sibling(c.file, "character.svg");
     if (c.svg !== undefined) out.push({ kind: "character", text: c.svg, file, then: (root) => characterSvgErrors(root, c, file) });
   }
-  for (const i of content.items.values()) {
-    const file = sibling(i.file, "world.svg");
-    if (i.worldSvg !== undefined) out.push({ kind: "item", text: i.worldSvg, file, then: (root) => itemSvgErrors(root, file) });
-  }
+  for (const i of content.items.values()) out.push(...itemSources(i));
+  return out;
+}
+
+/** world.svg mit Anker, icon.svg nur mit den Regeln für alle Dateien (viewBox `0 0 128 128`). */
+function itemSources(i: ItemEntry): Source[] {
+  const out: Source[] = [];
+  const world = sibling(i.file, "world.svg");
+  if (i.worldSvg !== undefined) out.push({ kind: "item", text: i.worldSvg, file: world, then: (root) => itemSvgErrors(root, world) });
+  if (i.iconSvg !== undefined) out.push({ kind: "icon", text: i.iconSvg, file: sibling(i.file, "icon.svg"), then: () => [] });
   return out;
 }
 

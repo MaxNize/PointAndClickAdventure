@@ -1,6 +1,6 @@
 # ER-Diagramm: Welt
 
-Stand: `main` am 03.12.2026. Gegenstück: [ER-Diagramm: Ablauf und Spielstand](er-diagramm-ablauf.md). Begleitend: [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), [Klassendiagramm: Laufzeit und Schichten](klassendiagramm-laufzeit.md).
+Stand: `main` am 03.12.2026. Gegenstück: [ER-Diagramm: Ablauf und Spielstand](er-diagramm-ablauf.md). Begleitend: [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), [Klassendiagramm: Laufzeit](klassendiagramm-laufzeit.md), [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md).
 
 Das Spiel hat keine Datenbank. Seine Daten sind die JSON- und SVG-Dateien unter `content/` und der Spielstand. Die beiden ER-Diagramme zeigen, welche Dinge es darin gibt, woran man sie erkennt und wie sie sich verweisen.
 
@@ -8,8 +8,8 @@ Anders als die Klassendiagramme zeigen sie das **Zielmodell** aus dem [Asset-Ver
 
 | Stand | Entitäten |
 |---|---|
-| Zod-Schema in `src/engine/core/schema` | `GAME`, `ROOM` mit allem, was `room.json` enthält, `CHARACTER`, `ANIMATION`, `DIALOG` mit Knoten, Zeilen und Optionen, `CUTSCENE`, `EFFECT`, `CONDITION` |
-| nur Vertragsentwurf, noch ohne Schema | `ITEM`, `ITEM_COMBINATION`, `RECIPE` ([Gegenstand](asset-vertrag/gegenstand.md)), `WALKTHROUGH_STEP`, `STATE`, `INVENTORY_ENTRY` ([Lösungsweg und Zustand](asset-vertrag/ablauf.md)) |
+| Zod-Schema in `src/engine/core/schema` | `GAME`, `ROOM` mit allem, was `room.json` enthält, `CHARACTER`, `ANIMATION`, `DIALOG` mit Knoten, Zeilen und Optionen, `CUTSCENE`, `EFFECT`, `CONDITION`, `ITEM`, `ITEM_COMBINATION` |
+| nur Vertragsentwurf, noch ohne Schema | `RECIPE` ([Gegenstand](asset-vertrag/gegenstand.md)), `WALKTHROUGH_STEP`, `STATE`, `INVENTORY_ENTRY` ([Lösungsweg und Zustand](asset-vertrag/ablauf.md)) |
 | ohne eigene Datei | `FLAG` |
 
 ## Lesart
@@ -92,6 +92,7 @@ erDiagram
     ITEM {
         id id PK
         string name
+        string description
         string type "alchemie oder quest"
         int maxCount "nur bei quest"
     }

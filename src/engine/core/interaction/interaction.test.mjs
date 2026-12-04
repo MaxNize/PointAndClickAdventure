@@ -1,13 +1,15 @@
 // Tests der Interaktionsziele (FA-E-05 Hotspots, FA-E-06 Kontextmenü): Ziele finden, Menüeinträge als reine Funktion,
-// Linksklick, Befehl `interact` (hinlaufen, dann Effekte), Abbruch durch neuen Befehl und `command.busy`. Ohne Browser.
+// Linksklick, Befehl `interact` (hinlaufen, dann Effekte), Abbruch durch neuen Befehl oder Raumwechsel und
+// `command.busy`. Ohne Browser.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { room as roomSchema } from "../schema/room.ts";
 import { createRuntime } from "../runtime/runtime.ts";
 import { snapshotState } from "../runtime/state.ts";
 import { createApproach } from "./approach.ts";
 import { interact } from "./interact.ts";
-import { clickCommand, menuFor } from "./menu.ts";
-import { findTarget } from "./targets.ts";
+import { clickCommand, menuFor, VERB_LABELS } from "./menu.ts";
+import { findTarget, VERBS } from "./targets.ts";
 
 const say = (text) => ({ type: "say", text });
 const set = (flag) => ({ type: "setFlag", flag });
@@ -33,13 +35,15 @@ function content() {
     ],
   };
   return {
-    game: { player: "figur-a", defaults: { look: "Nichts Besonderes." } },
+    game: { player: "figur-a", defaults: { look: "Nichts Besonderes." }, text: { minMs: 1500, msPerChar: 70 } },
     rooms: new Map([["r", { def, svg: "", file: "content/rooms/r/room.json" }]]),
     characters: new Map([
-      ["figur-a", { def: { id: "figur-a", name: "Figur A", speed: 300 }, file: "" }],
-      ["figur-b", { def: { id: "figur-b", name: "Figur B", speed: 300 }, file: "" }],
+      ["figur-a", { def: { id: "figur-a", name: "Figur A", speed: 300, height: 300, textColor: "#ffffff" }, file: "" }],
+      ["figur-b", { def: { id: "figur-b", name: "Figur B", speed: 300, height: 300, textColor: "#ffd84a" }, file: "" }],
     ]),
-    items: new Map(), dialogs: new Map(), cutscenes: new Map(),
+    // `stein` ohne item.json: Titel ist die ID, Ansehen sagt defaults.look.
+    items: new Map([["kugel", { def: { id: "kugel", name: "Kugel", description: "Eine rote Kugel.", type: "quest", maxCount: 1 }, file: "" }]]),
+    dialogs: new Map(), cutscenes: new Map(),
   };
 }
 
@@ -68,6 +72,8 @@ test("FA-E-06: Menüeinträge je Ziel: Ansehen, definierte Verben in Vertragsrei
   assert.deepEqual(labels(menuFor(c, world(), "figur-b")), ["Ansehen", "Reden"]);
   assert.equal(menuFor(c, world(), "figur-b").title, "Figur B");
   assert.deepEqual(labels(menuFor(c, world(), "kugel")), ["Ansehen", "Nehmen"], "Gegenstand ohne verbs: Vorgaben");
+  assert.equal(menuFor(c, world(), "kugel").title, "Kugel", "name aus item.json");
+  assert.equal(menuFor(c, world(), "stein").title, "stein", "ohne item.json: die ID");
   assert.deepEqual(labels(menuFor(c, world(), "stein")), ["Ansehen", "Benutzen"], "eigene verbs ohne look: Ansehen bleibt");
   assert.deepEqual(menuFor(c, world(), "hotspot-kiste").entries[1], { kind: "verb", verb: "open", label: "Öffnen" });
 });
@@ -94,10 +100,21 @@ test("FA-E-05: Ziele nach ID, unsichtbare, aufgenommene und unbekannte Ziele hab
   assert.equal(menuFor(c, world(), "figur-a"), undefined, "die Spielfigur ist kein Ziel");
 });
 
-test("FA-E-06: Ansehen ohne look-Eintrag sagt defaults.look, Nehmen ohne verbs führt pickUp aus", () => {
+test("FA-E-06: Ansehen ohne look-Eintrag sagt description aus item.json, Nehmen ohne verbs führt pickUp aus", () => {
   const { verbs } = findTarget(content(), world(), "kugel");
-  assert.deepEqual(verbs.look, [say("Nichts Besonderes.")]);
+  assert.deepEqual(verbs.look, [say("Eine rote Kugel.")]);
   assert.deepEqual(verbs.take, [{ type: "pickUp", item: "kugel" }]);
+  assert.deepEqual(findTarget(content(), world(), "stein").verbs.look, [say("Nichts Besonderes.")], "ohne item.json: defaults.look");
+});
+
+test("FA-E-06: VERBS deckt genau die Verben des Raum-Schemas ab, jedes hat eine Beschriftung", () => {
+  const { hotspots, items, characters } = roomSchema.shape;
+  const keys = (shape) => Object.keys(shape).sort();
+  const expected = [...VERBS].sort();
+  assert.deepEqual(keys(hotspots.unwrap().valueType.shape.verbs.shape), expected, "Hotspot");
+  assert.deepEqual(keys(items.unwrap().element.shape.verbs.unwrap().shape), expected, "Gegenstand");
+  assert.deepEqual(keys(characters.unwrap().element.shape.verbs.shape), expected, "Figur");
+  assert.deepEqual(Object.keys(VERB_LABELS).sort(), expected);
 });
 
 test("FA-E-06: Linksklick auf ein Ziel läuft zu dessen walkTo, sonst und bei Ausgängen zum Klickpunkt", () => {
@@ -140,7 +157,7 @@ test("FA-E-06: steht die Figur schon am walkTo-Punkt, laufen die Effekte sofort,
   assert.deepEqual(log, ["+geredet"]);
 });
 
-test("FA-E-06: interact startet genau die Effektliste des Verbs, Ansehen ohne Eintrag mit defaults.look", () => {
+test("FA-E-06: interact startet genau die Effektliste des Verbs, Ansehen ohne Eintrag mit description", () => {
   const c = content();
   const state = createRuntime(c, START).state;
   const started = [];
@@ -149,7 +166,7 @@ test("FA-E-06: interact startet genau die Effektliste des Verbs, Ansehen ohne Ei
   state.player.x = 1150;
   state.player.y = 820;
   assert.deepEqual(interact(ctx, { target: "kugel", verb: "look" }), { ok: true });
-  assert.deepEqual(started, [[say("Nichts Besonderes.")]]);
+  assert.deepEqual(started, [[say("Eine rote Kugel.")]]);
   state.player.x = 600;
   state.player.y = 800;
   interact(ctx, { target: "hotspot-kiste", verb: "look" });
@@ -218,4 +235,38 @@ test("FA-E-06: ein Skript, das bei Ankunft startet, macht busy, bis es fertig is
   rt.tick(300);
   assert.equal(rt.busy, false);
   assert.ok(rt.state.flags.has("benutzt"));
+});
+
+test("FA-E-06: skip ist während eines Skripts erlaubt und lässt eine vorgemerkte Aktion stehen", () => {
+  const { rt, log } = setup();
+  rt.runEffects([say("Moment.")]);
+  assert.equal(rt.busy, true);
+  assert.deepEqual(rt.dispatch({ type: "skip" }), { ok: true });
+  assert.equal(rt.busy, false);
+  rt.dispatch({ type: "interact", target: "hotspot-kiste", verb: "open" });
+  rt.tick(100);
+  assert.deepEqual(rt.dispatch({ type: "skip" }), { ok: true }, "ohne Sprechtext passiert nichts");
+  walkUntilStill(rt);
+  assert.deepEqual(log, ["+kiste-offen"]);
+});
+
+test("FA-E-06: ein Raumwechsel (roomEntered) verwirft die vorgemerkte Aktion", () => {
+  const { rt, log } = setup();
+  rt.dispatch({ type: "interact", target: "hotspot-kiste", verb: "open" });
+  rt.tick(100);
+  rt.events.emit("roomEntered", { room: "r" }); // wie nach changeRoom (FA-E-16)
+  walkUntilStill(rt);
+  assert.deepEqual([rt.state.player.x, rt.state.player.y], [600, 800], "die Figur läuft weiter");
+  assert.deepEqual(log, [], "keine Aktion aus dem alten Raum");
+});
+
+test("FA-E-06: ein say bei Ankunft meldet talk im selben Tick, ohne idle dazwischen", () => {
+  const rt = createRuntime(content(), START);
+  const activities = [];
+  rt.events.on("actorActivityChanged", (e) => e.actor === "player" && activities.push(e.activity));
+  rt.dispatch({ type: "interact", target: "hotspot-kiste", verb: "look" });
+  assert.deepEqual(activities, ["walk"]);
+  while (rt.state.player.path.length > 0) rt.tick(50);
+  assert.deepEqual(activities, ["walk", "talk"], "Ankunft und Sprechbeginn im selben Tick");
+  assert.equal(rt.state.speech?.text, "Eine Kiste.");
 });

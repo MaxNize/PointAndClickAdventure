@@ -17,7 +17,7 @@ Hotspots, Figuren, Gegenstände, Dialoge und Zwischensequenzen nutzen dasselbe V
 | `talk` | Reden | Figuren, Hotspots |
 | `useItem` / `give` | Gegenstand benutzen … / Geben … | erscheint bei nichtleerem Inventar immer |
 
-Das Kontextmenü (FA-E-06) zeigt den Anzeigenamen des Ziels als Titel: Hotspot `name`, Figur `name` aus `character.json`, Gegenstand bis zum Schema für `item.json` seine ID. Darunter stehen die Verben des Ziels in der Reihenfolge dieser Tabelle, „Ansehen“ immer zuerst. Fehlt `look` (nur bei Gegenständen möglich), sagt „Ansehen“ den Standardtext `defaults.look` aus `game.json`. Der Gegenstands-Eintrag steht bei Figuren als „Geben …“, sonst als „Gegenstand benutzen …“.
+Das Kontextmenü (FA-E-06) zeigt den Anzeigenamen des Ziels als Titel: Hotspot `name`, Figur `name` aus `character.json`, Gegenstand `name` aus `item.json`. Darunter stehen die Verben des Ziels in der Reihenfolge dieser Tabelle, „Ansehen“ immer zuerst. Fehlt `look` (nur bei Gegenständen möglich), sagt „Ansehen“ die `description` aus `item.json`. Fehlt `item.json` (`content.ref-missing`), stehen dort die ID und der Standardtext `defaults.look` aus `game.json`. Der Gegenstands-Eintrag steht bei Figuren als „Geben …“, sonst als „Gegenstand benutzen …“.
 
 ### Bedingungen
 
@@ -42,9 +42,9 @@ Ein Effekt ist ein Objekt mit `type`. Effektlisten laufen der Reihe nach. Warten
 | `say` | `text`, `speaker?` (Figur-ID, Standard: Spielfigur) | Sprechtext über der Figur | ja, Sprechdauer |
 | `setFlag` | `flag` | Flag setzen | nein |
 | `clearFlag` | `flag` | Flag löschen | nein |
-| `addItem` | `item` | Anzahl im Inventar um 1 erhöhen, bei Questgegenständen höchstens bis `maxCount` (die Laufzeit prüft die Höchstmenge erst mit FA-G-07, bis dahin zählt sie ohne Grenze) | nein |
+| `addItem` | `item` | Anzahl im Inventar um 1 erhöhen, bei Questgegenständen höchstens bis `maxCount`. Ist die Höchstmenge erreicht, bleibt der Bestand und der Kern meldet das Ereignis `error` mit `inventory.quest-limit` (FA-G-07) | nein |
 | `removeItem` | `item` | Anzahl im Inventar um 1 senken | nein |
-| `pickUp` | `item` | `addItem` und Flag `item.<raum-id>.<gegenstand-id>.taken` für den aktuellen Raum, die Platzierung verschwindet. Bei erreichter Höchstmenge passiert nichts davon. | nein |
+| `pickUp` | `item` | `addItem` und Flag `item.<raum-id>.<gegenstand-id>.taken` für den aktuellen Raum, die Platzierung verschwindet. Bei erreichter Höchstmenge passiert nichts davon. Fehler: `item.not-in-room` (im aktuellen Raum nicht platziert oder `visibleIf` nicht erfüllt), `item.already-taken` | nein |
 | `walkTo` | `x`, `y` oder `hotspot`, `character?` | Figur läuft hin | ja |
 | `face` | `facing`, `character?` | Blickrichtung setzen | nein |
 | `playAnimation` | `animation`, `character?` | Animation einmal abspielen | ja, eine `duration` |
@@ -69,15 +69,17 @@ Der Effekt-Läufer in `src/engine/core/effects/` führt Effektlisten aus (FA-E-1
 - `runtime.runEffects(effects)` hängt die Liste an die Warteschlange und führt sofort aus, was nicht wartet. Läuft schon eine Liste, kommt die neue danach dran. `runtime.busy` ist wahr, solange ein Effekt wartet oder Effekte anstehen.
 - Ein wartender Effekt hält die Schlange an. `tick(dtMs)` gibt ihm Spielzeit. Ist er fertig, bekommt der nächste Effekt die übrige Zeit im selben Tick.
 - `if` prüft seine Bedingung erst, wenn es an der Reihe ist, und setzt den gewählten Zweig an seine Stelle. Fehlt `else` und ist die Bedingung nicht erfüllt, läuft die Liste weiter.
-- Flags und Inventar ändern sich nur über `core/state/world.ts`, auch `runtime.setFlag` und der DEV-Testzugang. Bei echtem Wechsel meldet der Kern `flagChanged { flag, on }` oder `inventoryChanged { item, count }` und danach `partVisibilityChanged` für jedes Raumteil, dessen `visibleIf` umschlägt (FA-E-23).
-- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem` und `wait`. Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
+- Flags und Inventar ändern sich nur über `core/state/world.ts`, auch `runtime.setFlag` und der DEV-Testzugang. Jeder Erhalt läuft über `world.addItem`, dort gilt die Höchstmenge aus dem aktuellen Inhalt (FA-G-07). Bei echtem Wechsel meldet der Kern `flagChanged { flag, on }` oder `inventoryChanged { item, count }` und danach `partVisibilityChanged` für jedes Raumteil, dessen `visibleIf` umschlägt (FA-E-23).
+- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem`, `pickUp` (in `core/effects/items/pickUp.ts`, FA-G-09), `wait` und `say`. Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
+- `say` (FA-E-18, `core/speech/`) hält die Liste für die Sprechdauer aus `game.json` an. Die Figur zeigt so lange `talk`. Der Kern meldet `say { actor, character, text, durationMs, textColor }` beim Start und `sayEnded { actor }` am Ende. Die Darstellung zeigt dazwischen die Textblase über dem Kopf der Figur. Blase, `talk` und Liste enden im selben `tick`. Ohne `speaker` spricht die Spielfigur. Eine andere Figur muss im aktuellen Raum sichtbar platziert sein, sonst meldet der Kern `effect.speaker-missing` und die Liste läuft weiter.
+- Der Befehl `skip` beendet den laufenden Sprechtext sofort, die Liste läuft weiter. Ohne Sprechtext passiert nichts. Ein Linksklick während eines Sprechtexts schickt `skip` statt `walkTo`.
 - Die Warteschlange ist flüchtig und steht nicht im Spielstand.
 
 Aktionen an Interaktionszielen startet der Befehl `interact(target, verb)` (FA-E-06). `target` ist `hotspot-<name>`, die Figur-ID einer platzierten Figur oder die Gegenstands-ID eines platzierten Gegenstands, wie im [Lösungsweg](ablauf.md#lösungsweg). Ziele mit nicht erfüllter `visibleIf` und aufgenommene Gegenstände gibt es nicht (`command.target-unknown`), ein Verb ohne Eintrag am Ziel meldet `command.verb-unknown`.
 
 - Die Spielfigur läuft zuerst zum `walkTo`-Punkt des Ziels. Bei Ankunft dreht sie sich nach `facing` (nur Hotspots), danach startet die Effektliste des Verbs wie bei `runtime.runEffects`. Steht sie schon dort, startet die Liste sofort.
-- Der Anlaufweg zählt nicht zu `runtime.busy`. Jeder angenommene Befehl, auch ein neues `walkTo`, verwirft die vorgemerkte Aktion. Den Mechanismus „hinlaufen, dann handeln“ (`core/interaction/approach.ts`) nutzt mit FA-E-16 auch `exit`.
-- Solange `runtime.busy` gilt, lehnt der Kern jeden Befehl mit `command.busy` ab. Ausnahmen stehen in `ALLOWED_WHILE_BUSY` (`core/runtime/commands.ts`), dort kommen `skip` (FA-E-18) und `choose` (FA-E-19) dazu. Die Darstellung zeigt `command.busy` nicht als Fehler an.
+- Der Anlaufweg zählt nicht zu `runtime.busy`. Jeder angenommene Befehl außer `skip` und `choose`, auch ein neues `walkTo`, und jeder Raumwechsel (`roomEntered`) verwerfen die vorgemerkte Aktion. Den Mechanismus „hinlaufen, dann handeln“ (`core/interaction/approach.ts`) nutzt mit FA-E-16 auch `exit`.
+- Solange `runtime.busy` gilt, lehnt der Kern jeden Befehl mit `command.busy` ab. Ausnahmen stehen in `ALLOWED_WHILE_BUSY` (`core/runtime/commands.ts`): `skip` (FA-E-18), mit FA-E-19 `choose`. Während eines Sprechtexts schicken Links- und Rechtsklick `skip`. Die Darstellung zeigt `command.busy` nicht als Fehler an.
 
 ## Dialog
 

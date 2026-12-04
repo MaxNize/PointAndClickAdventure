@@ -1,6 +1,6 @@
 # Mit der Engine arbeiten
 
-Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-01. Das Zielbild steht im [Autoren-Workflow](../architektur/autoren-workflow.md), das Dateiformat im [Asset-Vertrag](../architektur/asset-vertrag/README.md).
+Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-04. Das Zielbild steht im [Autoren-Workflow](../architektur/autoren-workflow.md), das Dateiformat im [Asset-Vertrag](../architektur/asset-vertrag/README.md).
 
 ## Was schon geht
 
@@ -11,10 +11,13 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-01. Das Zie
 | Fehler in deinen Dateien finden | geht: im Browser und mit `npm run validate`, auch in SVG-Dateien und Animationen, siehe [Fehler lesen](#fehler-lesen) |
 | Startdateien für Raum oder Figur anlegen | geht: `npm run scaffold -- room <raum-id>` bzw. `npm run scaffold -- character <figur-id>` (FA-DEV-09). Überschreibt nie etwas. Gegenstand und Rezept folgen. |
 | Hotspot-Aktionen, Dialoge und Zwischensequenzen schreiben | geht: der Validator prüft Form, Verweise, Flags und Dialogknoten, aber nicht, was bei welchem Spielstand passiert |
-| Aktionen im Spiel ausprobieren | teilweise: Rechtsklick auf Hotspot, Figur oder Gegenstand öffnet das Kontextmenü mit „Ansehen“ und den Verben aus `room.json`. Nach der Auswahl läuft die Figur hin, dann laufen die Effekte. Ein Linksklick auf ein Ziel lässt die Figur zu dessen `walkTo`-Punkt laufen (FA-E-05, FA-E-06). Sprechtext, Aufnehmen und Gegenstand benutzen folgen (FA-E-18, FA-G-09, FA-E-14). |
+| Aktionen im Spiel ausprobieren | geht: Rechtsklick auf Hotspot, Figur oder Gegenstand öffnet das Kontextmenü mit „Ansehen“ und den Verben aus `room.json`. Nach der Auswahl läuft die Figur hin, dann laufen die Effekte, z. B. „Ansehen“ und „Reden“ mit Textblase, „Nehmen“ legt den Gegenstand ins Inventar. Ein Linksklick auf ein Ziel lässt die Figur zu dessen `walkTo`-Punkt laufen (FA-E-05, FA-E-06, FA-G-09). „Gegenstand benutzen …“ und „Geben …“ stehen im Menü, das Anwenden folgt (FA-E-14). |
 | Dialoge im Spiel abspielen | noch nicht (FA-E-19) |
-| die Figur laufen lassen | geht: in den Raum klicken. Die Figur geht um Hindernisse herum, bei einem Klick außerhalb der Fläche zum nächsten Punkt darauf, und zeigt die Ansicht ihrer Laufrichtung (FA-E-07, FA-E-08, FA-E-09, FA-E-11). Sie spielt dabei `walk`, im Stehen `idle` (FA-E-12). `talk` kommt mit dem Sprechtext (FA-E-18). |
+| die Figur laufen lassen | geht: in den Raum klicken. Die Figur geht um Hindernisse herum, bei einem Klick außerhalb der Fläche zum nächsten Punkt darauf, und zeigt die Ansicht ihrer Laufrichtung (FA-E-07, FA-E-08, FA-E-09, FA-E-11). Sie spielt dabei `walk`, im Stehen `idle` (FA-E-12). |
+| Figuren sprechen lassen (`say`) | geht: Textblase über dem Kopf in der `textColor` der Figur, die Figur spielt `talk`. Die Dauer kommt aus `text` in `game.json`, ein Klick überspringt den Text (FA-E-18). Auslösen über „Ansehen“ oder „Reden“ im Kontextmenü oder in der Browser-Konsole mit `window.__engine.runEffects([{ "type": "say", "text": "Hallo." }])` |
 | Raumteile je nach Spielstand zeigen (`parts` mit `visibleIf`) | geht: ein Teil erscheint oder verschwindet, sobald sich ein Flag ändert. Ausprobieren über eine Aktion mit `setFlag` im Kontextmenü oder in der Browser-Konsole mit `window.__engine.setFlag("<flag>")` (FA-E-23) |
+| Gegenstände aufnehmen und im Inventar sehen | geht: „Nehmen“ im Kontextmenü des Gegenstands, er verschwindet aus dem Raum (FA-G-09). Das Inventar oben links zeigt jedes `icon.svg` mit Anzahl (FA-G-10). Questgegenstände gibt es höchstens `maxCount` Mal (FA-G-07) |
+| Teile im Raum bewegen (`animations` in `room.json`, z. B. Flamme, Blasen) | geht: jede Raumanimation läuft in Schleife, solange ihr Teil sichtbar ist (FA-E-24) |
 | Animationen einer Figur ansehen | geht: in der Figuren-Vorschau, siehe [Figuren und Gegenstände](#figuren-und-gegenstände) |
 | Änderungen sehen, ohne von vorn zu spielen | geht: Speichern unter `content/` zeigt die Änderung ohne Neuladen. Raum, Position der Figur, Flags und Inventar bleiben (FA-DEV-08). |
 | Koordinaten mit der Maus setzen | teilweise: die begehbare Fläche im Raum-Overlay, Drehpunkte in der Figuren-Vorschau (FA-DEV-10). Spawns, `walkTo`, Tiefe und Basislinien noch im JSON. |
@@ -37,7 +40,9 @@ content/
   characters/<figur-id>/character.svg  drei Ansichten, Teile, Anker
   characters/<figur-id>/character.json Name, Größe, Textfarbe, Drehpunkte
   characters/<figur-id>/animations.json Animationen je Ansicht, darf vorerst fehlen
+  items/<gegenstand-id>/item.json      Name, Beschreibung, Typ, Höchstmenge, Kombinationen
   items/<gegenstand-id>/world.svg      Gegenstand im Raum, mit Anker
+  items/<gegenstand-id>/icon.svg       Inventar-Icon, viewBox 0 0 128 128, Pflicht
   dialogs/<dialog-id>.json
   cutscenes/<sequenz-id>.json
 ```
@@ -70,6 +75,7 @@ Neue Punkte anlegen oder löschen geht noch nicht. Dafür die Punktliste in `wal
 - **Animationen ansehen:** `npm run dev` starten und `http://localhost:5173/?dev=figuren` öffnen (Port wie angezeigt). Die Figuren-Vorschau zeigt je Figur jede Animation aus `animations.json` in jeder Ansicht, in der sie definiert ist. „Abspielen“ startet sie, „Stopp“ setzt die Figur in die Ruhepose zurück. Nach einer Änderung an `animations.json` die Seite neu laden. Die Vorschau gibt es nur im Entwicklungsmodus (FA-DEV-15).
 - **Drehpunkte setzen:** In der Figuren-Vorschau bei einer Figur auf **Drehpunkte setzen** klicken. Je Ansicht erscheint die Figur mit einem Kreis je Teil: weiß gesetzt, hohl noch nicht gesetzt (er steht dann in der Mitte des Teils), gelb geändert. Kreise ziehen, dann **Drehpunkte speichern**. Das schreibt nur die geänderten Werte nach `pivots.<ansicht>.<teil>` in `character.json`, die Vorschau spielt danach ohne Neuladen mit den neuen Drehpunkten. Die Koordinaten gelten im Koordinatensystem des Elements, in dem das Teil liegt, wie im [Asset-Vertrag](../architektur/asset-vertrag/figur.md) (FA-DEV-10).
 - **Die vorhandenen Figuren aus den Generatoren** (`creative/temp`) passen noch nicht: eine Datei je Ansicht, CSS-Klassen, kein `data-part`, kein Anker. Ein Export-Schritt in den Generatoren soll sie umwandeln. Bis er steht, sind sie im Spiel nicht nutzbar.
+- Ein **Gegenstand** braucht eine gültige `item.json` mit `name`, `description` (Text bei „Ansehen“) und `type`: `quest` mit `maxCount` (Höchstmenge ≥ 1) oder `alchemie` ohne `maxCount`. Ohne sie gibt es den Gegenstand nicht, auch wenn `world.svg` da ist. Pflicht ist außerdem `icon.svg` mit viewBox `0 0 128 128` (sonst `item.icon-missing`). Liegt der Gegenstand in einem Raum, kommt `world.svg` mit genau einem `data-part="anchor"` dazu. Details: [Gegenstand](../architektur/asset-vertrag/gegenstand.md) (FA-G-11). Ein Gerüst für Gegenstände gibt es noch nicht.
 
 ## Dialoge und Zwischensequenzen
 

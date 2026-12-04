@@ -5,6 +5,7 @@
 import type { ContentIndex } from "../content/load.ts";
 import type { Effect, Facing, Position, Room } from "../schema/index.ts";
 import { isVisible, type WorldState } from "../state/conditions.ts";
+import { isPlacedItemShown } from "../state/placedItems.ts";
 
 /** Verben aus dem Asset-Vertrag (Aktionen), in der Reihenfolge des Kontextmenüs. */
 export const VERBS = ["look", "take", "use", "open", "talk"] as const;
@@ -14,7 +15,7 @@ export type VerbEffects = { look: readonly Effect[] } & Partial<Record<Verb, rea
 export type InteractionTarget = {
   id: string;
   kind: "hotspot" | "character" | "item";
-  /** Anzeigename: Hotspot `name`, Figur `name` aus character.json, Gegenstand vorerst seine ID */
+  /** Anzeigename: Hotspot `name`, Figur `name` aus character.json, Gegenstand `name` aus item.json */
   name: string;
   /** Hier steht die Spielfigur bei jeder Aktion. */
   walkTo: Position;
@@ -31,9 +32,14 @@ export type TargetState = WorldState & { room: string };
 
 type Lookup = { content: ContentIndex; room: Room; state: TargetState; id: string };
 
-/** „Ansehen“ ohne eigenen Eintrag: Standardtext `defaults.look` aus game.json. */
-const defaultLook = (content: ContentIndex): Effect[] =>
-  content.game ? [{ type: "say", text: content.game.defaults.look }] : [];
+/**
+ * „Ansehen“ ohne eigenen Eintrag: `description` aus item.json (Asset-Vertrag: Gegenstand). Fehlt item.json (meldet der
+ * Validator als `content.ref-missing`), der Standardtext `defaults.look` aus game.json.
+ */
+function defaultLook(content: ContentIndex, item: string): Effect[] {
+  const text = content.items.get(item)?.def.description ?? content.game?.defaults.look;
+  return text === undefined ? [] : [{ type: "say", text }];
+}
 
 function hotspotTarget({ room, state, id }: Lookup): InteractionTarget | undefined {
   const h = room.hotspots?.[id];
@@ -48,12 +54,13 @@ function characterTarget({ content, room, state, id }: Lookup): InteractionTarge
   return { id, kind: "character", name, walkTo: p.walkTo, verbs: p.verbs, exit: false };
 }
 
-/** Ohne eigene `verbs` gilt: Ansehen sagt den Standardtext, Nehmen führt `pickUp` aus (Asset-Vertrag: Raum). */
+/** Ohne eigene `verbs` gilt: Ansehen sagt `description`, Nehmen führt `pickUp` aus (Asset-Vertrag: Raum). */
 function itemTarget({ content, room, state, id }: Lookup): InteractionTarget | undefined {
   const p = room.items?.find((i) => i.item === id);
-  if (!p || !isVisible(p.visibleIf, state) || state.flags.has(`item.${room.id}.${id}.taken`)) return undefined;
+  if (!p || !isPlacedItemShown(room.id, p, state)) return undefined;
   const own: Partial<VerbEffects> = p.verbs ?? { take: [{ type: "pickUp", item: id }] };
-  return { id, kind: "item", name: id, walkTo: p.walkTo, verbs: { ...own, look: own.look ?? defaultLook(content) }, exit: false };
+  const name = content.items.get(id)?.def.name ?? id;
+  return { id, kind: "item", name, walkTo: p.walkTo, verbs: { ...own, look: own.look ?? defaultLook(content, id) }, exit: false };
 }
 
 /**

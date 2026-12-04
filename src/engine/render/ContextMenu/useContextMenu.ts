@@ -10,7 +10,10 @@ export type OpenMenu = Menu & { x: number; y: number };
 
 export type ContextMenuState = {
   menu: OpenMenu | undefined;
-  /** Rechtsklick in den Raum: unterdrückt das Browser-Menü, öffnet das Menü des getroffenen Ziels oder schließt es. */
+  /**
+   * Rechtsklick in den Raum: unterdrückt das Browser-Menü, öffnet das Menü des getroffenen Ziels oder schließt es.
+   * Während eines Sprechtexts überspringt er ihn stattdessen (`skip`, FA-E-18), wie der Linksklick.
+   */
   open(event: MouseEvent): void;
   close(): void;
   /** Schließt das Menü. Ein Verb schickt `interact`, der Gegenstands-Eintrag tut bis FA-E-14 nichts weiter. */
@@ -27,6 +30,10 @@ export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
   const open = useCallback(
     (event: MouseEvent) => {
       event.preventDefault();
+      if (runtime?.state.speech) {
+        runtime.dispatch({ type: "skip" });
+        return setMenu(undefined);
+      }
       const target = targetAt(event.target);
       const found = runtime && target !== undefined ? menuFor(runtime.content, runtime.state, target) : undefined;
       setMenu(found && { ...found, x: event.clientX, y: event.clientY });
