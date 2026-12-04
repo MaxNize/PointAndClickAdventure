@@ -17,6 +17,8 @@ Hotspots, Figuren, Gegenstände, Dialoge und Zwischensequenzen nutzen dasselbe V
 | `talk` | Reden | Figuren, Hotspots |
 | `useItem` / `give` | Gegenstand benutzen … / Geben … | erscheint bei nichtleerem Inventar immer |
 
+Das Kontextmenü (FA-E-06) zeigt den Anzeigenamen des Ziels als Titel: Hotspot `name`, Figur `name` aus `character.json`, Gegenstand bis zum Schema für `item.json` seine ID. Darunter stehen die Verben des Ziels in der Reihenfolge dieser Tabelle, „Ansehen“ immer zuerst. Fehlt `look` (nur bei Gegenständen möglich), sagt „Ansehen“ den Standardtext `defaults.look` aus `game.json`. Der Gegenstands-Eintrag steht bei Figuren als „Geben …“, sonst als „Gegenstand benutzen …“.
+
 ### Bedingungen
 
 Eine Bedingung ist ein Objekt mit genau einem Schlüssel.
@@ -70,6 +72,12 @@ Der Effekt-Läufer in `src/engine/core/effects/` führt Effektlisten aus (FA-E-1
 - Flags und Inventar ändern sich nur über `core/state/world.ts`, auch `runtime.setFlag` und der DEV-Testzugang. Bei echtem Wechsel meldet der Kern `flagChanged { flag, on }` oder `inventoryChanged { item, count }` und danach `partVisibilityChanged` für jedes Raumteil, dessen `visibleIf` umschlägt (FA-E-23).
 - Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem` und `wait`. Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
 - Die Warteschlange ist flüchtig und steht nicht im Spielstand.
+
+Aktionen an Interaktionszielen startet der Befehl `interact(target, verb)` (FA-E-06). `target` ist `hotspot-<name>`, die Figur-ID einer platzierten Figur oder die Gegenstands-ID eines platzierten Gegenstands, wie im [Lösungsweg](ablauf.md#lösungsweg). Ziele mit nicht erfüllter `visibleIf` und aufgenommene Gegenstände gibt es nicht (`command.target-unknown`), ein Verb ohne Eintrag am Ziel meldet `command.verb-unknown`.
+
+- Die Spielfigur läuft zuerst zum `walkTo`-Punkt des Ziels. Bei Ankunft dreht sie sich nach `facing` (nur Hotspots), danach startet die Effektliste des Verbs wie bei `runtime.runEffects`. Steht sie schon dort, startet die Liste sofort.
+- Der Anlaufweg zählt nicht zu `runtime.busy`. Jeder angenommene Befehl, auch ein neues `walkTo`, verwirft die vorgemerkte Aktion. Den Mechanismus „hinlaufen, dann handeln“ (`core/interaction/approach.ts`) nutzt mit FA-E-16 auch `exit`.
+- Solange `runtime.busy` gilt, lehnt der Kern jeden Befehl mit `command.busy` ab. Ausnahmen stehen in `ALLOWED_WHILE_BUSY` (`core/runtime/commands.ts`), dort kommen `skip` (FA-E-18) und `choose` (FA-E-19) dazu. Die Darstellung zeigt `command.busy` nicht als Fehler an.
 
 ## Dialog
 
