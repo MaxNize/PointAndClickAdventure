@@ -1,13 +1,13 @@
 # Klassendiagramm: Laufzeit
 
-Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-16 (`changeRoom`, `onEnter`). Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-05 und FA-E-06 (`interact`, Anlaufweg) und FA-E-16 (`changeRoom`, `onEnter`, `exit`). Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
 | `<<nur DEV>>` | nur im Entwicklungs-Build (`window.__engine`) |
 | `..\|>` | erfüllt den Typ strukturell, ohne `implements` |
 
-`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo` und `skip` sind die einzigen Befehle, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` (im Diagramm der Darstellung) ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
+`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner`, `createApproach` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo`, `skip` und `interact` sind die einzigen Befehle, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` (im Diagramm der Darstellung) ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
 
 Reine Funktionsmodule wie Wegsuche, Geometrie, SVG-Prüfungen, Validator und Keyframe-Player haben kaum eigene Typen und fehlen deshalb.
 
@@ -19,6 +19,7 @@ classDiagram
         <<type>>
         state: GameState
         events: EventBus~EngineEvents~
+        content: ContentIndex
         busy: boolean
         dispatch(command) CommandResult
         tick(dtMs)
@@ -34,7 +35,7 @@ classDiagram
         flags: Set~string~
         inventory: Map
         speaking: Map
-        speech?: SpeechLine
+        speech?: SpeechLine, ended: boolean
     }
     class SpeechLine {
         <<type>>
@@ -77,7 +78,7 @@ classDiagram
         inventoryChanged
         partVisibilityChanged
         say: SpeechLine
-        sayEnded
+        sayEnded, gameEnded
         error: RuntimeError
     }
     class World {
@@ -104,7 +105,7 @@ classDiagram
     }
     class EffectHandlers {
         <<Registry>>
-        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, changeRoom
+        if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, endGame, changeRoom
     }
     class changeRoom {
         <<Handler>>
@@ -117,8 +118,18 @@ classDiagram
     }
     class Command {
         <<Zod>>
-        type: walkTo oder skip
-        point: Point
+        type: walkTo, skip, interact oder exit
+        point: Point, bei interact target und verb, bei exit target
+    }
+    class CommandContext {
+        <<type>>
+        content, state, effects: skip
+        busy, approach, runEffects(effects)
+    }
+    class Approach {
+        <<type>>
+        pending: boolean
+        start(goal, then), cancel(), arrive()
     }
     class CommandResult {
         <<type>>
@@ -140,12 +151,17 @@ classDiagram
         runEffects(effects) CommandResult
         setFlag(flag, on?)
         speak(actor, durationMs)
+        ended() boolean, errors() RuntimeError[]
     }
 
     Runtime *-- GameState
     Runtime *-- EventBus
     Runtime ..> ContentIndex : createRuntime liest
     Runtime ..> Command : dispatch prüft
+    Runtime ..> CommandContext : je Befehl
+    CommandContext ..> ALLOWED_WHILE_BUSY : busy, sonst command.busy, Liste skip, mit FA-E-19 choose
+    Runtime *-- Approach : arrive im tick, cancel bei roomEntered und gameEnded
+    CommandContext o-- Approach : interact, cancel je Befehl
     Runtime ..> CommandResult
     Runtime *-- World : einziger Weg für Flags und Inventar
     Runtime *-- EffectRunner : runEffects, tick, skip über dispatch

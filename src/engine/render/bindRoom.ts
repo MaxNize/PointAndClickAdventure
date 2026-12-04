@@ -1,10 +1,12 @@
 // Verbindet einen gezeichneten Raum mit der Laufzeit (FA-E-07, Engine-Konzept: Eingabe, Zeitmodell).
-// Linksklick → Befehl `walkTo` mit dem Punkt in viewBox-Einheiten, während eines Sprechtexts `skip` (FA-E-18).
-// `actorMoved` → Transform des Akteurs über `place`.
+// Linksklick → Befehl `walkTo` (auf ein Interaktionsziel zu dessen `walkTo`-Punkt, FA-E-06), während eines Sprechtexts
+// `skip` (FA-E-18). `actorMoved` → Transform des Akteurs über `place`.
+import { clickCommand } from "../core/interaction/menu.ts";
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { PLAYER } from "../core/runtime/runtime.ts";
 import { bindAnimations } from "./actorAnimation.ts";
 import type { Point } from "../core/schema/index.ts";
+import { targetAt } from "./input/targetAt.ts";
 import { bindItems } from "./items/roomItems.ts";
 import { bindRoomAnimations } from "./roomAnimation.ts";
 import { bindParts } from "./roomParts.ts";
@@ -19,8 +21,9 @@ export function toRoomPoint(svg: SVGSVGElement, clientX: number, clientY: number
 }
 
 /**
- * Hängt Eingabe und Bewegung an. Die Rückgabe löst beides wieder. Klicks auf Hotspots und Akteure sind bis FA-E-05
- * ebenfalls Laufziele. Liegt der Punkt außerhalb der begehbaren Fläche, verschiebt ihn der Kern (FA-E-09).
+ * Hängt Eingabe und Bewegung an. Die Rückgabe löst beides wieder. Ein Linksklick auf ein Interaktionsziel führt zu
+ * dessen `walkTo`-Punkt (FA-E-06, `clickCommand`), sonst zum Klickpunkt. Liegt der Punkt außerhalb der begehbaren
+ * Fläche, verschiebt ihn der Kern (FA-E-09). Den Rechtsklick (Kontextmenü) bindet RoomView.
  */
 export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   const off = runtime.events.on("actorMoved", (e) => room.place?.(e.actor, e));
@@ -37,9 +40,10 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
 
   const onClick = (event: MouseEvent) => {
     if (event.button !== 0) return;
+    if (runtime.state.ended) return; // Nach dem Spielende schickt die Darstellung keine Befehle mehr (FA-E-22).
     const point = toRoomPoint(room.element, event.clientX, event.clientY);
     if (runtime.state.speech) runtime.dispatch({ type: "skip" });
-    else if (point) runtime.dispatch({ type: "walkTo", point });
+    else if (point) runtime.dispatch(clickCommand(runtime.content, runtime.state, targetAt(event.target), point));
   };
   room.element.addEventListener("click", onClick);
   return () => {

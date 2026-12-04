@@ -17,6 +17,8 @@ Hotspots, Figuren, Gegenstände, Dialoge und Zwischensequenzen nutzen dasselbe V
 | `talk` | Reden | Figuren, Hotspots |
 | `useItem` / `give` | Gegenstand benutzen … / Geben … | erscheint bei nichtleerem Inventar immer |
 
+Das Kontextmenü (FA-E-06) zeigt den Anzeigenamen des Ziels als Titel: Hotspot `name`, Figur `name` aus `character.json`, Gegenstand `name` aus `item.json`. Darunter stehen die Verben des Ziels in der Reihenfolge dieser Tabelle, „Ansehen“ immer zuerst. Fehlt `look` (nur bei Gegenständen möglich), sagt „Ansehen“ die `description` aus `item.json`. Fehlt `item.json` (`content.ref-missing`), stehen dort die ID und der Standardtext `defaults.look` aus `game.json`. Der Gegenstands-Eintrag steht bei Figuren als „Geben …“, sonst als „Gegenstand benutzen …“.
+
 ### Bedingungen
 
 Eine Bedingung ist ein Objekt mit genau einem Schlüssel.
@@ -51,7 +53,7 @@ Ein Effekt ist ein Objekt mit `type`. Effektlisten laufen der Reihe nach. Warten
 | `startCutscene` | `cutscene` | Zwischensequenz starten | ja, bis Sequenzende |
 | `if` | `cond`, `then`, `else?` | Verzweigung | wie der gewählte Zweig |
 | `wait` | `ms` | Pause | ja |
-| `endGame` | – | Spielende, Endbildschirm (FA-E-22) | – |
+| `endGame` | – | Spielende: Endbildschirm mit dem Titel aus `game.json`, danach keine Eingaben und keine Effekte mehr (FA-E-22) | – |
 
 Ohne `character` wirkt ein Effekt auf die Spielfigur.
 
@@ -68,11 +70,19 @@ Der Effekt-Läufer in `src/engine/core/effects/` führt Effektlisten aus (FA-E-1
 - Ein wartender Effekt hält die Schlange an. `tick(dtMs)` gibt ihm Spielzeit. Ist er fertig, bekommt der nächste Effekt die übrige Zeit im selben Tick.
 - `if` prüft seine Bedingung erst, wenn es an der Reihe ist, und setzt den gewählten Zweig an seine Stelle. Fehlt `else` und ist die Bedingung nicht erfüllt, läuft die Liste weiter.
 - Flags und Inventar ändern sich nur über `core/state/world.ts`, auch `runtime.setFlag` und der DEV-Testzugang. Jeder Erhalt läuft über `world.addItem`, dort gilt die Höchstmenge aus dem aktuellen Inhalt (FA-G-07). Bei echtem Wechsel meldet der Kern `flagChanged { flag, on }` oder `inventoryChanged { item, count }` und danach `partVisibilityChanged` für jedes Raumteil, dessen `visibleIf` umschlägt (FA-E-23).
-- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem`, `pickUp` (in `core/effects/items/pickUp.ts`, FA-G-09), `wait`, `say` und `changeRoom` (in `core/effects/room/changeRoom.ts`, FA-E-16). Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
+- Je Typ trägt `HANDLERS` in `core/effects/handlers.ts` einen Handler ein. Bisher gibt es `if`, `setFlag`, `clearFlag`, `addItem`, `removeItem`, `pickUp` (in `core/effects/items/pickUp.ts`, FA-G-09), `wait`, `say`, `endGame` und `changeRoom` (in `core/effects/room/changeRoom.ts`, FA-E-16). Für die übrigen Typen meldet der Läufer `effect.unsupported` und macht mit dem nächsten Effekt weiter.
 - `say` (FA-E-18, `core/speech/`) hält die Liste für die Sprechdauer aus `game.json` an. Die Figur zeigt so lange `talk`. Der Kern meldet `say { actor, character, text, durationMs, textColor }` beim Start und `sayEnded { actor }` am Ende. Die Darstellung zeigt dazwischen die Textblase über dem Kopf der Figur. Blase, `talk` und Liste enden im selben `tick`. Ohne `speaker` spricht die Spielfigur. Eine andere Figur muss im aktuellen Raum sichtbar platziert sein, sonst meldet der Kern `effect.speaker-missing` und die Liste läuft weiter.
 - Der Befehl `skip` beendet den laufenden Sprechtext sofort, die Liste läuft weiter. Ohne Sprechtext passiert nichts. Ein Linksklick während eines Sprechtexts schickt `skip` statt `walkTo`.
+- `endGame` (FA-E-22) hält die Spielfigur an, beendet `talk` aller Figuren und meldet einmal `gameEnded`. Danach verwirft der Läufer den Rest der Liste, vorgemerkte und neue Effekte. `dispatch` lehnt jeden Befehl mit `game.ended` ab, auch `skip`, `tick` ändert nichts mehr, auch nach `replaceContent`. Die Darstellung zeigt den Endbildschirm (`data-end-screen`) und schickt keine Befehle mehr.
 - Die Warteschlange ist flüchtig und steht nicht im Spielstand.
+- Startet der Läufer mehr als 10 000 Effekte, ohne dass einer wartet, bricht er mit `effect.loop` ab und verwirft die Warteschlange. Das fängt Schleifen ab, z. B. zwei Räume, die sich per `onEnter` gegenseitig zurückschicken. Jeder wartende Effekt setzt die Zählung zurück (FA-E-16).
 - `changeRoom` (FA-E-16, `core/effects/room/changeRoom.ts`) setzt den Raum, stellt die Spielfigur an den Spawn und meldet `roomEntered { room }`. Der vorgemerkte Weg endet, niemand spricht mehr. Raumteile und Bewegung meldet er nicht: Die Darstellung baut bei jedem `roomEntered` den Raum nach dem aktuellen Zustand neu auf, auch im selben Raum. Danach läuft `onEnter` des Zielraums an seiner Stelle, vor dem Rest der Liste. Der Rest läuft danach im Zielraum weiter. Fehlt der Raum ganz oder fehlt der Spawn, meldet er `content.ref-missing` und ändert nichts. Ist der Raum ungültig (Ladefehler in seinem Ordner), betritt er ihn trotzdem: Die Figur behält ihre Position, `onEnter` entfällt, die Darstellung zeigt den Fehlerraum (NF-V-04).
+
+Aktionen an Interaktionszielen startet der Befehl `interact(target, verb)` (FA-E-06). `target` ist `hotspot-<name>`, die Figur-ID einer platzierten Figur oder die Gegenstands-ID eines platzierten Gegenstands, wie im [Lösungsweg](ablauf.md#lösungsweg). Ziele mit nicht erfüllter `visibleIf` und aufgenommene Gegenstände gibt es nicht (`command.target-unknown`), ein Verb ohne Eintrag am Ziel meldet `command.verb-unknown`.
+
+- Die Spielfigur läuft zuerst zum `walkTo`-Punkt des Ziels. Bei Ankunft dreht sie sich nach `facing` (nur Hotspots), danach startet die Effektliste des Verbs wie bei `runtime.runEffects`. Steht sie schon dort, startet die Liste sofort.
+- Der Anlaufweg zählt nicht zu `runtime.busy`. Jeder angenommene Befehl außer `skip` und `choose`, auch ein neues `walkTo`, jeder Raumwechsel (`roomEntered`) und das Spielende (`gameEnded`) verwerfen die vorgemerkte Aktion. Denselben Mechanismus „hinlaufen, dann handeln“ (`core/interaction/approach.ts`) nutzt der Befehl `exit(target)` (FA-E-16, Linksklick auf einen Ausgang-Hotspot): Bei Ankunft startet er `changeRoom` mit `exit.room` und `exit.spawn`. Ist `exit.if` dann nicht erfüllt, laufen stattdessen die Effekte aus `exit.else`. Ein Ziel ohne Ausgang meldet `command.exit-missing`.
+- Solange `runtime.busy` gilt, lehnt der Kern jeden Befehl mit `command.busy` ab. Ausnahmen stehen in `ALLOWED_WHILE_BUSY` (`core/runtime/commands.ts`): `skip` (FA-E-18), mit FA-E-19 `choose`. Während eines Sprechtexts schicken Links- und Rechtsklick `skip`. Die Darstellung zeigt `command.busy` nicht als Fehler an.
 
 ## Dialog
 

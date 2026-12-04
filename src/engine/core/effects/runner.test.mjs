@@ -111,9 +111,8 @@ test("FA-E-17: Effekt ohne Handler meldet effect.unsupported und der Läufer lä
     { type: "face", facing: "left" },
     { type: "startCutscene", cutscene: "c" },
     set("b"),
-    { type: "endGame" },
   ]);
-  assert.deepEqual(log, ["+a", "effect.unsupported", "effect.unsupported", "+b", "effect.unsupported"]);
+  assert.deepEqual(log, ["+a", "effect.unsupported", "effect.unsupported", "+b"]);
   assert.match(messages[0], /„face“/);
   assert.equal(rt.busy, false);
 });

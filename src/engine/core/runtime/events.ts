@@ -26,6 +26,8 @@ export type EngineEvents = {
   say: SpeechLine;
   /** Der Sprechtext von `actor` ist vorbei: abgelaufen oder übersprungen (FA-E-18). */
   sayEnded: { actor: string };
+  /** Der Effekt `endGame` hat das Spiel beendet, genau einmal je Laufzeit (FA-E-22). */
+  gameEnded: Record<string, never>;
 };
 
 export type Listener<T> = (payload: T) => void;

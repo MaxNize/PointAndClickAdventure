@@ -104,3 +104,46 @@ test("FA-E-16: nach replaceContent gelten die neuen Ladefehler, ohne Fehler ist 
   rt.runEffects([change("a", "start"), change("kaputt", "egal")]);
   assert.deepEqual(log, ["room:kaputt", "room:a", "+in-a", "content.ref-missing"]);
 });
+
+/** Zwei Räume, die sich per onEnter gegenseitig zurückschicken. Mit `pause` wartet jeder vorher so viele ms. */
+function pingPong(pause) {
+  const c = content();
+  const wait = pause ? [{ type: "wait", ms: pause }] : [];
+  c.rooms.get("a").def.onEnter = [...wait, change("b", "von-a")];
+  c.rooms.get("b").def.onEnter = [...wait, change("a", "start")];
+  return c;
+}
+
+test("FA-E-16: onEnter-Schleife zwischen zwei Räumen bricht mit effect.loop ab, die Laufzeit bleibt benutzbar", () => {
+  const rt = createRuntime(pingPong(0), { room: "a", spawn: "start" });
+  const errors = [];
+  rt.events.on("error", (e) => errors.push(e.code));
+  rt.runEffects([change("b", "von-a")]);
+  assert.deepEqual(errors, ["effect.loop"]);
+  assert.equal(rt.busy, false, "Warteschlange verworfen");
+  rt.runEffects([set("danach")]);
+  assert.ok(rt.state.flags.has("danach"), "neue Effekte laufen wieder");
+  assert.deepEqual(rt.dispatch({ type: "walkTo", point: [1000, 900] }), { ok: true });
+});
+
+test("FA-E-16: eine lange Liste unter der Grenze läuft vollständig durch", async () => {
+  const { LOOP_LIMIT } = await import("../runner.ts");
+  const { rt, log } = setup();
+  const list = Array.from({ length: LOOP_LIMIT - 1 }, (_, i) => set(`f${i}`));
+  rt.runEffects(list);
+  assert.equal(rt.state.flags.size, LOOP_LIMIT - 1);
+  assert.ok(!log.includes("effect.loop"));
+});
+
+test("FA-E-16: ein wartender Effekt setzt den Zähler zurück, eine Schleife mit Pause läuft je tick weiter statt abzubrechen", () => {
+  const rt = createRuntime(pingPong(10), { room: "a", spawn: "start" });
+  const errors = [];
+  const rooms = [];
+  rt.events.on("error", (e) => errors.push(e.code));
+  rt.events.on("roomEntered", (e) => rooms.push(e.room));
+  rt.runEffects([change("b", "von-a")]);
+  for (let i = 0; i < 50; i++) rt.tick(10);
+  assert.deepEqual(errors, []);
+  assert.ok(rooms.length > 40, `Wechsel je Pause: ${rooms.length}`);
+  assert.equal(rt.busy, true);
+});

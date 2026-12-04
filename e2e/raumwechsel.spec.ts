@@ -1,6 +1,6 @@
-// FA-E-16 Raumwechsel, Teil ohne Klick: Der Effekt `changeRoom` über den DEV-Testzugang zeigt den Zielraum, die Figur
-// steht am Spawn (Eintrittspunkt). Den Klick auf den Ausgang-Hotspot (Befehl `exit`) prüft eine eigene Spec, sobald es
-// ihn gibt. Positionen in viewBox-Einheiten des Raums.
+// FA-E-16 Raumwechsel: „E2E-Test: Die Figur erscheint am definierten Eintrittspunkt.“ Linksklick auf den Ausgang-Hotspot
+// (Befehl `exit`) und der Effekt `changeRoom` über den DEV-Testzugang zeigen den Zielraum, die Figur steht am Spawn
+// (Eintrittspunkt). Positionen in viewBox-Einheiten des Raums.
 import { expect, test, type Page } from "@playwright/test";
 import { anchorOf, clickRoom, distance, engineState, waitForEngine } from "./helpers/raum";
 import { changeRoom, runEffects, spawnOf } from "./helpers/raumwechsel";
@@ -92,4 +92,34 @@ test("FA-E-16: unbekannter Zielraum ändert nichts, der Testraum bleibt", async 
   await expect(page.locator("svg[data-room]")).toHaveCount(1);
   await expect(page.locator('svg[data-room="testraum"]')).toBeVisible();
   await expect(page.getByTestId("error-room")).toHaveCount(0);
+});
+
+/** Linksklick auf die Mitte eines Hotspots. Was dort getroffen wird, entscheidet der Hit-Test im Browser. */
+async function clickHotspot(page: Page, room: string, id: string) {
+  const box = (await page.locator(`svg[data-room="${room}"] g#hotspots [id="${id}"]`).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+test("FA-E-16: Linksklick auf den Ausgang-Hotspot: die Figur läuft hin, der Nebenraum erscheint, die Figur steht am Eintrittspunkt", async ({ page }) => {
+  await clickHotspot(page, "testraum", "hotspot-ausgang");
+  const walking = await engineState(page);
+  expect(walking.room, "erst hinlaufen").toBe("testraum");
+  expect(walking.player.path.length, "die Figur läuft").toBeGreaterThan(0);
+  await expect(page.locator('svg[data-room="nebenraum"]')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("svg[data-room]")).toHaveCount(1);
+  await expectAtSpawn(page, "nebenraum", "von-testraum");
+
+  // Zurück über den Ausgang im Nebenraum.
+  await clickHotspot(page, "nebenraum", "hotspot-ausgang");
+  await expect(page.locator('svg[data-room="testraum"]')).toBeVisible({ timeout: 15_000 });
+  await expectAtSpawn(page, "testraum", "von-nebenraum");
+});
+
+test("FA-E-16: das Kontextmenü schließt beim Raumwechsel", async ({ page }) => {
+  const kiste = page.locator('svg[data-room="testraum"] g#hotspots [id="hotspot-kiste"]');
+  const box = (await kiste.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: "right" });
+  await expect(page.getByTestId("context-menu")).toBeVisible();
+  await changeRoom(page, "nebenraum", "von-testraum");
+  await expect(page.getByTestId("context-menu")).toHaveCount(0);
 });
