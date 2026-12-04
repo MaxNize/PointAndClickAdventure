@@ -80,7 +80,7 @@ Neue Punkte anlegen oder löschen geht noch nicht. Dafür die Punktliste in `wal
 
 ## Dialoge und Zwischensequenzen
 
-Gespräch oder kleine Szene skizzieren und Claude Code mit „Dialog anlegen“ bzw. „Zwischensequenz anlegen“ geben. Die Skills `dialog-anlegen` und `zwischensequenz-anlegen` schreiben die Dateien, schließen sie an Figur oder Hotspot an und prüfen sie. Abspielen im Spiel kommt später, der Validator meldet aber schon jetzt:
+Gespräch oder kleine Szene skizzieren und Claude Code mit „Dialog anlegen“ bzw. „Zwischensequenz anlegen“ geben. Die Skills `dialog-anlegen` und `zwischensequenz-anlegen` schreiben die Dateien, schließen sie an Figur oder Hotspot an und prüfen sie. Dialoge spielt das Spiel ab (FA-E-19), Zwischensequenzen kommen später. Der Validator meldet schon beim Schreiben:
 
 - Knoten, die man nie erreicht, oder Gespräche ohne Ausgang,
 - Flags, die gelesen, aber nie gesetzt werden,
