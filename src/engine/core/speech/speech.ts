@@ -54,7 +54,7 @@ export function textColorOf(content: ContentIndex, character: string): string {
   return content.characters.get(character)?.def.textColor ?? "#ffffff";
 }
 
-type PlayerPose = { room: string; player: { x: number; y: number } };
+type PlayerPose = { room: string; player: { x: number; y: number }; figures?: ReadonlyMap<string, { x: number; y: number }> };
 
 /**
  * Punkt mittig über dem Kopf des Sprechers in viewBox-Einheiten des Raums: Fußpunkt minus Figurenhöhe (`height`) mal
@@ -65,7 +65,9 @@ export function speechPoint(content: ContentIndex, state: PlayerPose, line: Spea
   const room = content.rooms.get(state.room)?.def;
   const height = content.characters.get(line.character)?.def.height;
   if (!room || height === undefined) return undefined;
-  const at = line.actor === PLAYER_KEY ? state.player : room.characters?.find((p) => p.character === line.character);
+  // Eine Nebenfigur nach `walkTo` steht an ihrer flüchtigen Pose, sonst an ihrer Platzierung (FA-E-20).
+  const placed = () => state.figures?.get(line.actor) ?? room.characters?.find((p) => p.character === line.character);
+  const at = line.actor === PLAYER_KEY ? state.player : placed();
   if (!at) return undefined;
   return [at.x, at.y - height * depthScale(at.y, room.depth)];
 }

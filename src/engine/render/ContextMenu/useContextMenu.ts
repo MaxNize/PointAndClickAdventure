@@ -20,8 +20,9 @@ export type ContextMenuState = {
   menu: OpenMenu | undefined;
   /**
    * Rechtsklick in den Raum: unterdrückt das Browser-Menü, öffnet das Menü des getroffenen Ziels oder schließt es.
-   * Während eines Sprechtexts überspringt er ihn stattdessen (`skip`, FA-E-18), wie der Linksklick. Solange sonst ein
-   * Skript läuft (z. B. ein Dialog, FA-E-19) und nach dem Spielende (FA-E-22) schickt er nichts und öffnet nichts.
+   * Während eines Sprechtexts oder einer Zwischensequenz schickt er stattdessen `skip` (FA-E-18, FA-E-20), wie der
+   * Linksklick. Solange sonst ein Skript läuft (z. B. ein Dialog, FA-E-19) und nach dem Spielende (FA-E-22) schickt er
+   * nichts und öffnet nichts (`rightClickAction`).
    */
   open(event: MouseEvent): void;
   close(): void;
@@ -50,10 +51,11 @@ export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
   const [menu, setMenu] = useState<OpenMenu>();
   const close = useCallback(() => setMenu(undefined), []);
 
-  // Raumwechsel, Spielende und ein Dialog (FA-E-19) schließen das Menü.
+  // Raumwechsel, Spielende, ein Dialog (FA-E-19) und eine Zwischensequenz (FA-E-20) schließen das Menü.
   useEffect(() => runtime?.events.on("roomEntered", close), [runtime, close]);
   useEffect(() => runtime?.events.on("gameEnded", close), [runtime, close]);
   useEffect(() => runtime?.events.on("dialogOpened", close), [runtime, close]);
+  useEffect(() => runtime?.events.on("cutsceneStarted", close), [runtime, close]);
 
   const open = useCallback(
     (event: MouseEvent) => {

@@ -1,10 +1,11 @@
 // Gegenstand „in der Hand“ (FA-E-14, Inventar-Menü „Benutzen mit …“). Solange ein Gegenstand in der Hand ist, schickt
 // der nächste Linksklick in den Raum `useItem` auf das getroffene Ziel (`heldClickCommand` im Kern). Ein Klick ins
-// Leere, Escape, ein Rechtsklick, ein Raumwechsel, ein Dialog, das Spielende oder der Verlust des Gegenstands lassen
+// Leere, Escape, ein Rechtsklick, ein Raumwechsel, ein Dialog, eine Zwischensequenz (FA-E-20), das Spielende oder der Verlust des Gegenstands lassen
 // ihn los. Nur Darstellungszustand: welcher Gegenstand markiert ist. Der Kern kennt keine Hand.
 import { useCallback, useEffect, useState } from "react";
 import { heldClickCommand } from "../../core/interaction/items/itemMenu.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
+import { leftClickAction } from "../input/rightClick.ts";
 import { targetAt } from "../input/targetAt.ts";
 
 export type HeldItem = {
@@ -15,12 +16,12 @@ export type HeldItem = {
 };
 
 /**
- * Linksklick mit `held` in der Hand. Während eines Sprechtexts bleibt der Gegenstand in der Hand, der Klick schickt
- * wie sonst `skip` (bindRoom). Sonst ist die Hand danach leer. Ein Klick in den Raum läuft nicht weiter zu `bindRoom`,
+ * Linksklick mit `held` in der Hand. Während eines Sprechtexts oder einer Zwischensequenz bleibt der Gegenstand in der
+ * Hand, der Klick schickt wie sonst `skip` (bindRoom, dieselbe Regel `leftClickAction`). Sonst ist die Hand danach leer. Ein Klick in den Raum läuft nicht weiter zu `bindRoom`,
  * die Figur läuft also nicht zum Klickpunkt. Nach dem Spielende geht kein Befehl mehr raus.
  */
 function clickWhileHeld(runtime: Runtime, held: string, event: MouseEvent, cancel: () => void) {
-  if (runtime.state.speech) return;
+  if (leftClickAction(runtime) === "skip") return;
   cancel();
   const inRoom = event.target instanceof Element && event.target.closest("svg[data-room]") !== null;
   if (!inRoom) return;
@@ -37,6 +38,7 @@ export function useHeldItem(runtime: Runtime): HeldItem {
   useEffect(() => runtime.events.on("roomEntered", cancel), [runtime, cancel]);
   useEffect(() => runtime.events.on("gameEnded", cancel), [runtime, cancel]);
   useEffect(() => runtime.events.on("dialogOpened", cancel), [runtime, cancel]);
+  useEffect(() => runtime.events.on("cutsceneStarted", cancel), [runtime, cancel]);
   useEffect(
     () => runtime.events.on("inventoryChanged", (e) => e.count === 0 && setHeld((h) => (h === e.item ? undefined : h))),
     [runtime],

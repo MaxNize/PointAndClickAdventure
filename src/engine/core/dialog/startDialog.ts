@@ -1,7 +1,7 @@
 // Effekt `startDialog` (FA-E-19, Asset-Vertrag: Aktionen und Dialog). Öffnet den Dialog am Startknoten und hält die
-// Effektliste an, bis er endet. Als Funktionsdeklaration, weil handlers.ts → session.ts → runner.ts → handlers.ts
-// einen Importzyklus bildet: So ist der Handler auch dann schon da, wenn ein Test zuerst dieses Modul lädt.
-import type { EffectContext, EffectOf, Outcome } from "../effects/types.ts";
+// Effektliste an, bis er endet. Den inneren Läufer liefert der Effekt-Läufer als `spawn` (wie bei der Zwischensequenz,
+// FA-E-20), deshalb importiert der Dialog den Läufer nicht und es gibt keinen Importzyklus über handlers.ts.
+import type { EffectContext, EffectOf, Outcome, SpawnRunner } from "../effects/types.ts";
 import { openDialog } from "./session.ts";
 
 const missing = (message: string): Outcome => ({ error: { code: "effect.dialog-missing", message } });
@@ -14,12 +14,17 @@ const missing = (message: string): Outcome => ({ error: { code: "effect.dialog-m
 const MAX_NESTED_STARTS = 50;
 const nested = new WeakMap<object, number>();
 
+/** Handler für `startDialog` in der Registry: Start am Knoten `start` des Dialogs. */
+export function startDialog(ctx: EffectContext, effect: EffectOf<"startDialog">, spawn: SpawnRunner): Outcome {
+  return startDialogAt(ctx, effect, spawn);
+}
+
 /**
- * Handler für `startDialog`. `node` startet an einem anderen Knoten als `start` (z. B. für FA-DEV-13). Fehler:
+ * Startet den Dialog, mit `node` an einem anderen Knoten als `start` (z. B. für FA-DEV-13). Fehler:
  * `effect.dialog-missing` (Dialog oder Knoten gibt es nicht), `effect.dialog-open` (es ist schon ein Dialog offen,
  * z. B. `startDialog` an einer Option). In beiden Fällen läuft die Liste weiter.
  */
-export function startDialog(ctx: EffectContext, effect: EffectOf<"startDialog">, node?: string): Outcome {
+export function startDialogAt(ctx: EffectContext, effect: EffectOf<"startDialog">, spawn: SpawnRunner, node?: string): Outcome {
   const def = ctx.content.dialogs.get(effect.dialog);
   if (!def) return missing(`Dialog „${effect.dialog}“ gibt es nicht`);
   const start = node ?? def.start;
@@ -37,7 +42,7 @@ export function startDialog(ctx: EffectContext, effect: EffectOf<"startDialog">,
   try {
     // Endet der Dialog sofort (kein Sprecher im Raum, keine Option), wartet die Liste nicht. So zählt er für den
     // Schleifenzähler des Läufers wie ein sofortiger Effekt (`LOOP_LIMIT`, FA-E-16).
-    const blocker = openDialog(ctx, def, start);
+    const blocker = openDialog(ctx, def, start, spawn);
     return blocker.advance(0) === undefined ? { wait: blocker } : undefined;
   } finally {
     nested.set(ctx.state, level);

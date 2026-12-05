@@ -6,8 +6,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRuntime } from "../runtime/runtime.ts";
 import { snapshotState } from "../runtime/state.ts";
+import { createEffectRunner } from "../effects/runner.ts";
 import { createWorld } from "../state/world.ts";
-import { startDialog } from "./startDialog.ts";
+import { startDialogAt } from "./startDialog.ts";
 
 const set = (flag) => ({ type: "setFlag", flag });
 const line = (speaker, text) => ({ speaker, text });
@@ -241,8 +242,9 @@ test("FA-E-19: startDialog meldet fehlende Dialoge und Knoten, ein zweiter Dialo
 
   const world = createWorld(rt.state, rt.events, (apply) => apply(), () => undefined);
   const ctx = { content: rt.content, state: rt.state, events: rt.events, world };
-  assert.equal(startDialog(ctx, start(), "fehlt").error.code, "effect.dialog-missing");
-  const at = startDialog(ctx, start(), "kiste");
+  const spawn = () => createEffectRunner(ctx);
+  assert.equal(startDialogAt(ctx, start(), spawn, "fehlt").error.code, "effect.dialog-missing");
+  const at = startDialogAt(ctx, start(), spawn, "kiste");
   assert.equal(rt.state.dialog.node, "kiste", "FA-DEV-13 kann an einem Knoten starten");
   assert.equal(at.wait.advance(10_000), undefined, "wartet auf choose");
   assert.deepEqual(offered(rt), ["danke", "zurueck"]);

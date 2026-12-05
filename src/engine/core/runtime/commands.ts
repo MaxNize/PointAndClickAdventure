@@ -20,7 +20,7 @@ import type { GameState } from "./state.ts";
 export const command = z.discriminatedUnion("type", [
   /** Spielfigur läuft zum Punkt in viewBox-Einheiten des Raums. */
   z.strictObject({ type: z.literal("walkTo"), point }),
-  /** Überspringt den laufenden Sprechtext (FA-E-18), später auch Zwischensequenzen (FA-E-20). Ohne ihn passiert nichts. */
+  /** Überspringt den laufenden Sprechtext (FA-E-18) oder spult eine Zwischensequenz vor (FA-E-20). Sonst passiert nichts. */
   z.strictObject({ type: z.literal("skip") }),
   /** Verb auf ein Interaktionsziel anwenden: hinlaufen, dann die Effekte des Verbs (FA-E-06). */
   z.strictObject({ type: z.literal("interact"), target: z.string().min(1), verb: z.enum(VERBS) }),

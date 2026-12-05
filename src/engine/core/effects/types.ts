@@ -5,6 +5,7 @@ import type { EngineEvents, EventBus, RuntimeError } from "../runtime/events.ts"
 import type { GameState } from "../runtime/state.ts";
 import type { ContentError, Effect } from "../schema/index.ts";
 import type { World } from "../state/world.ts";
+import type { EffectRunner } from "./runner.ts";
 
 /** Alles, was ein Handler lesen und ändern darf. Folge-Stories ergänzen hier, was ihre Handler brauchen. */
 export type EffectContext = {
@@ -30,9 +31,15 @@ export type Blocker = {
   /**
    * Befehl `skip`: beendet oder überspringt, was der Effekt als überspringbar anbietet. `say` endet sofort, danach
    * liefert `advance` die ganze Zeit als übrig (FA-E-18). Ein Dialog überspringt nur die laufende Zeile und wartet weiter
-   * (FA-E-19). Ohne `skip` lässt sich der Effekt nicht überspringen. Hier docken später Zwischensequenzen an (FA-E-20).
+   * (FA-E-19). Eine Zwischensequenz spult vor (FA-E-20). Ohne `skip` lässt sich der Effekt nicht überspringen.
    */
   skip?(): void;
+  /**
+   * Vorspulen einer Zwischensequenz (FA-E-20): stellt das Endergebnis sofort her, z. B. Figur am Ziel. Danach ruft der
+   * Läufer `advance(Infinity)`. Ohne `finish` reicht das allein (`wait`, `say`). Wartet der Effekt danach noch (z. B. auf
+   * eine Eingabe), hält er auch das Vorspulen an.
+   */
+  finish?(): void;
 };
 
 /**
@@ -46,7 +53,9 @@ export type Outcome = void | { next: readonly Effect[] } | { wait: Blocker } | {
 
 export type EffectType = Effect["type"];
 export type EffectOf<K extends EffectType> = Extract<Effect, { type: K }>;
-export type EffectHandler<K extends EffectType> = (ctx: EffectContext, effect: EffectOf<K>) => Outcome;
+/** Neuer, leerer Läufer mit demselben Kontext und denselben Handlern, für eigene Abschnitte (Zwischensequenz, FA-E-20). */
+export type SpawnRunner = () => EffectRunner;
+export type EffectHandler<K extends EffectType> = (ctx: EffectContext, effect: EffectOf<K>, spawn: SpawnRunner) => Outcome;
 
 /** Registry: höchstens ein Handler je Typ. Fehlt einer, meldet der Läufer `effect.unsupported`. */
 export type EffectHandlers = { [K in EffectType]?: EffectHandler<K> };

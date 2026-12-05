@@ -103,10 +103,13 @@ test("FA-E-17: if blockiert wie sein Zweig, danach geht es an der alten Stelle w
 });
 
 test("FA-E-17: Effekt ohne Handler meldet effect.unsupported und der Läufer läuft weiter", () => {
+  // Eigene Registry nur mit setFlag, damit der Test nicht von Folge-Stories abhängt, die Handler nachtragen (FA-E-20).
   const { rt, log } = setup();
   const messages = [];
   rt.events.on("error", (e) => messages.push(e.message));
-  rt.runEffects([
+  const world = { setFlag: (flag) => rt.setFlag(flag), addItem: () => {}, removeItem: () => {} };
+  const runner = createEffectRunner({ content: content(), state: rt.state, world, events: rt.events }, { setFlag: HANDLERS.setFlag });
+  runner.run([
     set("a"),
     { type: "face", facing: "left" },
     { type: "startCutscene", cutscene: "c" },
@@ -114,7 +117,7 @@ test("FA-E-17: Effekt ohne Handler meldet effect.unsupported und der Läufer lä
   ]);
   assert.deepEqual(log, ["+a", "effect.unsupported", "effect.unsupported", "+b"]);
   assert.match(messages[0], /„face“/);
-  assert.equal(rt.busy, false);
+  assert.equal(runner.busy, false);
 });
 
 test("FA-E-17: runEffects während eines laufenden Skripts hängt hinten an", () => {
