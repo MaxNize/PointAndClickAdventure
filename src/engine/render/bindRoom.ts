@@ -1,6 +1,7 @@
 // Verbindet einen gezeichneten Raum mit der Laufzeit (FA-E-07, Engine-Konzept: Eingabe, Zeitmodell).
 // Linksklick → Befehl `walkTo` (auf ein Interaktionsziel zu dessen `walkTo`-Punkt, FA-E-06), während eines Sprechtexts
-// und einer Zwischensequenz `skip` (FA-E-18, FA-E-20). `actorMoved` → Transform des Akteurs über `place`.
+// und einer Zwischensequenz `skip` (FA-E-18, FA-E-20). `actorMoved` → Transform des Akteurs und seine Stelle in der
+// Zeichenreihenfolge über `place` (FA-E-02).
 import { clickCommand } from "../core/interaction/menu.ts";
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { PLAYER } from "../core/runtime/runtime.ts";

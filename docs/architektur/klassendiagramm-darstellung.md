@@ -126,9 +126,10 @@ classDiagram
 
     Actor ..> ContentIndex : sceneActors
     Actor ..> WorldState : Sichtbarkeit
-    BuiltRoom ..> Actor : buildRoomSvg
+    BuiltRoom ..> Actor : buildRoomSvg, Zeichenreihenfolge (drawOrder)
     BuiltRoom ..> rightClickAction : bindRoom, Linksklick nach leftClickAction, Befehl über clickCommand
     BuiltRoom ..> Runtime : actorMoved für Spielfigur und Nebenfiguren, state.figures beim Binden
+    BuiltRoom ..> Runtime : place setzt Pose und führt die Zeichenreihenfolge nach (drawnAfter)
     BuiltRoom ..> targetAt : Hit-Test im DOM
 
     Game ..> Runtime : useRuntime
