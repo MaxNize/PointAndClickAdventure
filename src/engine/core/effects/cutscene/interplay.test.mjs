@@ -32,6 +32,9 @@ const CUTSCENES = {
   "dialog-weg": [{ type: "startDialog", dialog: "weg" }, set("nach-weg")],
   schleife: [change("ping")],
   endlos: [change("hin")],
+  "nach-cb": [change("cb")],
+  "nach-ca": [change("ca")],
+  "auf-der-stelle": [change("wa")],
 };
 
 function content() {
@@ -54,6 +57,10 @@ function content() {
       room("pong", { onEnter: [pause, change("ping")] }),
       room("hin", { onEnter: [change("her")] }),
       room("her", { onEnter: [change("hin")] }),
+      room("ca", { onEnter: [start("nach-cb")] }),
+      room("cb", { onEnter: [start("nach-ca")] }),
+      room("wa", { onEnter: [{ type: "walkTo", x: 300, y: 950 }, change("wb")] }),
+      room("wb", { onEnter: [{ type: "walkTo", x: 300, y: 950 }, change("wa")] }),
     ]),
     characters: new Map([character("figur-a"), character("figur-b")]),
     items: new Map(),
@@ -187,6 +194,17 @@ test("FA-E-20: Schleifenzähler greift auch im inneren Läufer einer Sequenz", (
   assert.equal(log.filter((l) => l === "effect.loop").length, 1);
   assert.equal(rt.busy, false);
   assert.ok(log.includes("+danach"), "die aufrufende Liste läuft weiter");
+});
+
+test("FA-E-20: Schleifenzähler ohne Vorspulen: walkTo auf die eigene Position zählt nicht als Pause, Sequenzketten enden ebenfalls", () => {
+  const zero = setup();
+  zero.rt.runEffects([start("auf-der-stelle")]);
+  assert.equal(zero.log.filter((l) => l === "effect.loop").length, 1, "walkTo ohne Weg ist keine Pause");
+  assert.equal(zero.rt.busy, false, "nichts friert ein");
+  const chain = setup();
+  chain.rt.runEffects([start("nach-cb")]);
+  assert.ok(chain.log.includes("effect.cutscene-recursive"), "die Sequenzkette endet an der Rekursionssperre");
+  assert.equal(chain.rt.busy, false);
 });
 
 test("FA-E-20: Raumwechsel an einer Dialogoption schließt den Dialog, skip spult auch dessen onEnter vor", () => {

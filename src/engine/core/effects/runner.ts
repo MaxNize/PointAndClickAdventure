@@ -41,8 +41,9 @@ const unsupported = (type: string): RuntimeError => ({
  * Höchstzahl an Effekten, die in einem Durchlauf ohne wartenden Effekt starten (FA-E-16). Zwei Räume, die sich per
  * `onEnter` gegenseitig zurückschicken, liefen sonst synchron endlos und froren den Tab ein. Handgeschriebene Listen
  * samt `if`-Zweigen und `onEnter` bleiben um Größenordnungen darunter, eine Schleife erreicht die Grenze in Millisekunden.
- * Jeder wartende Effekt (`wait`, `say`) setzt den Zähler zurück, außer beim Vorspulen (FA-E-20): Dort endet er sofort,
- * eine Schleife mit Pause würde sonst ohne Pause laufen.
+ * Nur verstrichene Zeit setzt den Zähler zurück: ein wartender Effekt (`wait`, `say`, Laufen), der vom Tick Zeit
+ * verbraucht. Ein wartender Effekt, der sofort fertig ist (z. B. `walkTo` auf die eigene Position), und das Vorspulen
+ * (FA-E-20) zählen nicht als Pause, eine Schleife liefe sonst ohne Pause.
  */
 export const LOOP_LIMIT = 10_000;
 
@@ -77,9 +78,6 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
     return rest;
   }
 
-  /** Ein neuer wartender Effekt ist eine echte Pause für den Schleifenzähler, beim Vorspulen nicht (FA-E-20). */
-  const pauses = () => blocker !== undefined && !forwarding;
-
   /**
    * Führt Effekte aus, bis einer blockiert oder die Schlange leer ist. `dtMs` ist die Zeit für Blockierer.
    * Rückgabe: übrige Zeit bei leerer Schlange, sonst `undefined`.
@@ -89,7 +87,7 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
     draining = true;
     try {
       let left = dtMs;
-      let started = 0; // Effekte seit dem letzten wartenden Effekt, Schutz vor Endlosschleifen
+      let started = 0; // Effekte seit der letzten verstrichenen Zeit, Schutz vor Endlosschleifen
       const abortLoop = () => {
         discard(left);
         ctx.events.emit("error", {
@@ -103,14 +101,14 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
         if (ctx.state.ended) return discard(left);
         const rest = release(left);
         if (rest === undefined) return undefined;
+        if (rest < left) started = 0; // Zeit verging: eine echte Pause (LOOP_LIMIT)
         left = rest;
         // Noch einmal nach dem Blocker: Eine Zwischensequenz kann das Spiel in ihrem eigenen Läufer beenden (FA-E-20).
         if (ctx.state.ended) return discard(left);
         const next = queue.shift();
         if (!next) return left;
         start(next);
-        started = pauses() ? 0 : started + 1;
-        if (started > LOOP_LIMIT) return abortLoop();
+        if (++started > LOOP_LIMIT) return abortLoop();
       }
     } finally {
       draining = false;

@@ -51,10 +51,11 @@ export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
   const [menu, setMenu] = useState<OpenMenu>();
   const close = useCallback(() => setMenu(undefined), []);
 
-  // Raumwechsel, Spielende und ein Dialog (FA-E-19) schließen das Menü.
+  // Raumwechsel, Spielende, ein Dialog (FA-E-19) und eine Zwischensequenz (FA-E-20) schließen das Menü.
   useEffect(() => runtime?.events.on("roomEntered", close), [runtime, close]);
   useEffect(() => runtime?.events.on("gameEnded", close), [runtime, close]);
   useEffect(() => runtime?.events.on("dialogOpened", close), [runtime, close]);
+  useEffect(() => runtime?.events.on("cutsceneStarted", close), [runtime, close]);
 
   const open = useCallback(
     (event: MouseEvent) => {
