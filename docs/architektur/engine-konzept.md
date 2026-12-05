@@ -136,6 +136,8 @@ DOM-Reihenfolge im Raum-`<svg>`:
 
 Figuren und Gegenstände liegen damit über den Hotspots und fangen deren Klicks ab. Mittelebenen und Vordergrund blockieren keine Klicks.
 
+Bei gleicher Basislinie liegt die Mittelebene hinter dem Akteur. Akteure untereinander behalten die Reihenfolge des Aufbaus: Spielfigur, dann Figuren und Gegenstände wie in `room.json`. Die Reihenfolge gilt jederzeit, nicht nur beim Raumaufbau: Überquert ein Akteur beim Laufen eine Basislinie, verschiebt die Darstellung sein Element an die Stelle, die `drawnAfter` im Kern nach derselben Regel bestimmt. Das Element wird nicht neu erzeugt, Animationen und Klickziele bleiben erhalten.
+
 ## SVG einbetten und ID-Namensraum
 
 Raum, Figuren und Gegenstände liegen inline im selben DOM.

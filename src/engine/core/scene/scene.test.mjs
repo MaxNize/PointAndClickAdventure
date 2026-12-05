@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sceneActors } from "./actors.ts";
 import { depthScale } from "./depth.ts";
-import { drawOrder } from "./drawOrder.ts";
+import { drawnAfter, drawOrder } from "./drawOrder.ts";
 import { evalCondition, initialState } from "../state/conditions.ts";
 
 const depth = { far: { y: 700, scale: 0.6 }, near: { y: 1060, scale: 1.0 } };
@@ -35,6 +35,41 @@ test("FA-E-02: Zeichenreihenfolge im Testraum aufsteigend nach Basislinie", () =
 test("FA-E-02: bei gleicher Basislinie liegt der Akteur vor der Ebene", () => {
   const order = drawOrder(["layer-background", "layer-mid-a"], { layers: { "layer-mid-a": { baseline: 900 } } }, [actor("a", 900)]);
   assert.deepEqual(names(order), ["layer-background", "layer-mid-a", "a"]);
+});
+
+// Testraum wie in akteure.spec.ts: Spielfigur bei 950, Kugel bei 800, Figur B bei 980.
+const testRoom = { layers: { "layer-mid-block": { baseline: 900 }, "layer-mid-saeule": { baseline: 750 } } };
+const testLayers = ["layer-background", "hotspots", "layer-mid-saeule", "layer-mid-block", "layer-foreground"];
+const testActors = (player, b = 980) => [actor("player", player), actor("figur-b", b), actor("kugel", 800)];
+const after = (actors, key) => names(drawnAfter(testLayers, testRoom, actors, key));
+
+test("FA-E-02: läuft die Figur über die Basislinie einer Mittelebene, liegt sie danach auf der anderen Seite (#218)", () => {
+  assert.deepEqual(after(testActors(850), "player"), ["layer-mid-block", "figur-b", "layer-foreground"]);
+  assert.deepEqual(after(testActors(950), "player"), ["figur-b", "layer-foreground"]);
+  assert.deepEqual(after(testActors(1000), "player"), ["layer-foreground"]);
+  assert.deepEqual(after(testActors(700), "player"), ["layer-mid-saeule", "kugel", "layer-mid-block", "figur-b", "layer-foreground"]);
+});
+
+test("FA-E-02: Stelle nach der Bewegung gleicht einer neu berechneten Zeichenreihenfolge, auch bei gleicher Basislinie", () => {
+  for (const [player, b] of [[900, 980], [980, 980], [800, 980], [950, 900], [950, 950], [1000, 750]]) {
+    const actors = testActors(player, b);
+    const order = names(drawOrder(testLayers, testRoom, actors));
+    for (const key of ["player", "figur-b", "kugel"])
+      assert.deepEqual(after(actors, key), order.slice(order.indexOf(key) + 1), `${key} bei Spieler ${player}, Figur B ${b}`);
+  }
+});
+
+test("FA-E-02: gleiche Basislinie entscheidet unabhängig von der Laufrichtung wie beim Aufbau", () => {
+  // Ebene vor Akteur, Akteure in der Reihenfolge des Aufbaus (Spielfigur zuerst), egal von welcher Seite sie kommt.
+  assert.deepEqual(after(testActors(900), "player"), ["figur-b", "layer-foreground"]);
+  assert.deepEqual(after(testActors(980), "player"), ["figur-b", "layer-foreground"]);
+  assert.deepEqual(after(testActors(950, 950), "figur-b"), ["layer-foreground"]);
+  assert.deepEqual(after(testActors(800), "kugel"), ["layer-mid-block", "figur-b", "layer-foreground"]);
+});
+
+test("FA-E-02: Nebenfigur wandert beim Laufen genauso, unbekannter Akteur ergibt keine Stelle", () => {
+  assert.deepEqual(after(testActors(950, 760), "figur-b"), ["kugel", "layer-mid-block", "player", "layer-foreground"]);
+  assert.deepEqual(after(testActors(950), "gibt-es-nicht"), []);
 });
 
 function content(roomPatch = {}) {
