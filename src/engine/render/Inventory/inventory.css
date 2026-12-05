@@ -35,6 +35,12 @@
   pointer-events: auto;
 }
 
+/* Gegenstand in der Hand (FA-E-14): bis zum nächsten Klick hervorgehoben. */
+.inventory__entry[data-held] {
+  background: #5a3a2c;
+  outline: 2px solid #fc9;
+}
+
 .inventory__icon,
 .inventory__icon > svg {
   display: block;

@@ -85,6 +85,14 @@ Aktionen an Interaktionszielen startet der Befehl `interact(target, verb)` (FA-E
 - Der Anlaufweg zählt nicht zu `runtime.busy`. Jeder angenommene Befehl außer `skip` und `choose`, auch ein neues `walkTo`, jeder Raumwechsel (`roomEntered`) und das Spielende (`gameEnded`) verwerfen die vorgemerkte Aktion. Denselben Mechanismus „hinlaufen, dann handeln“ (`core/interaction/approach.ts`) nutzt der Befehl `exit(target)` (FA-E-16, Linksklick auf einen Ausgang-Hotspot): Bei Ankunft startet er `changeRoom` mit `exit.room` und `exit.spawn`. Ist `exit.if` dann nicht erfüllt, laufen stattdessen die Effekte aus `exit.else`. Ein Ziel ohne Ausgang meldet `command.exit-missing`.
 - Solange `runtime.busy` gilt, lehnt der Kern jeden Befehl mit `command.busy` ab. Ausnahmen stehen in `ALLOWED_WHILE_BUSY` (`core/runtime/commands.ts`): `skip` (FA-E-18) und `choose` (FA-E-19). Während eines Sprechtexts schicken Links- und Rechtsklick `skip`. Solange sonst ein Skript läuft, öffnet der Rechtsklick kein Menü (FA-E-19). Die Darstellung zeigt `command.busy` nicht als Fehler an.
 
+Gegenstände aus dem Inventar wenden die Befehle `useItem(item, target)` (FA-E-14) und `combine(a, b)` (FA-E-15) an, `inspect(item)` sieht einen an. Busy, Spielende und Abbruch des Anlaufwegs gelten wie bei `interact`.
+
+- `useItem` läuft wie `interact` zum Ziel. Danach startet der Eintrag für `item` am Einsatzort: `useItem` am Hotspot, `give` an der Figur. Ohne Eintrag sagt die Spielfigur `defaults.useItem`, an einer Figur sagt die Figur selbst `defaults.give`. Platzierte Gegenstände haben keine Einsatzorte und bekommen immer `defaults.useItem`. Auch ein Ausgang-Hotspot ist ein Einsatzort: `useItem` dort wechselt den Raum nicht, außer der Eintrag enthält `changeRoom` (Schlüssel an der Tür).
+- `combine` braucht keinen Anlaufweg. Die Effekte der Kombination starten sofort, in beiden Reihenfolgen dieselben. Ohne Eintrag sagt die Spielfigur `defaults.combine`, das Inventar bleibt unverändert. `a` und `b` müssen verschieden sein, sonst `command.invalid`.
+- `inspect` sagt `description` aus `item.json`, ohne `item.json` `defaults.look`.
+- Liegt ein Gegenstand nicht im Inventar, ändert sich nichts: `item.not-in-inventory`, gibt es ihn gar nicht, `item.unknown`. Ein unbekanntes Ziel meldet `command.target-unknown`. Ein Gegenstand ohne `item.json`, der trotzdem im Inventar liegt, bekommt die Standardtexte.
+- Ob ein Gegenstand verbraucht wird, legt allein die Effektliste fest (`removeItem`).
+
 ## Dialog
 
 `content/dialogs/<id>.json`

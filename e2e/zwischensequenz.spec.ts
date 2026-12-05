@@ -106,3 +106,26 @@ test("FA-E-20: Ausgang betritt einen Raum, dessen onEnter eine Sequenz startet, 
   const state = await engineState(page);
   expect([state.room, state.player.x, state.player.y, state.player.path], "Klick hat übersprungen, nicht gelaufen").toEqual(["nebenraum", 400, 900, []]);
 });
+
+test("FA-E-20: Sequenzstart schließt das Inventar-Menü und legt den Gegenstand aus der Hand zurück, der Klick überspringt", async ({ page }) => {
+  const kugel = page.locator('[data-inventory-item="kugel"]');
+  const menu = page.getByTestId("context-menu");
+  expect(await page.evaluate(() => (window as unknown as EngineWindow).__engine!.runEffects([{ type: "addItem", item: "kugel" }]))).toEqual({ ok: true });
+  await kugel.click({ button: "right" });
+  await expect(menu).toHaveAttribute("data-target", "kugel");
+  expect(await startCutscene(page)).toEqual({ ok: true });
+  await expect(menu, "Sequenzstart schließt das Inventar-Menü").toHaveCount(0);
+  await clickRoom(page, { x: 1600, y: 800 });
+  await expectEndState(page);
+
+  await kugel.click({ button: "right" });
+  await menu.getByRole("menuitem").filter({ hasText: "Benutzen mit …" }).click();
+  await expect(kugel).toHaveAttribute("data-held", "true");
+  expect(await startCutscene(page)).toEqual({ ok: true });
+  await expect(kugel, "Sequenzstart legt zurück").not.toHaveAttribute("data-held");
+  await kugel.click({ button: "right" });
+  await expect(menu, "Rechtsklick ins Inventar in der Sequenz: kein Menü, sondern skip").toHaveCount(0);
+  await expect(bubble(page)).toBeHidden();
+  expect(await dispatch(page, { type: "walkTo", point: [400, 900] }), "Sequenz übersprungen, Befehle wieder frei").toEqual({ ok: true });
+  expect((await engineState(page)).inventory).toEqual({ kugel: 1 });
+});

@@ -3,5 +3,8 @@
   "id": "trank",
   "name": "Trank",
   "description": "Ein blauer Trank.",
-  "type": "alchemie"
+  "type": "alchemie",
+  "combine": {
+    "kugel": [{ "type": "removeItem", "item": "trank" }, { "type": "setFlag", "flag": "kugel-blau" }]
+  }
 }

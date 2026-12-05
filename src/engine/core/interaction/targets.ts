@@ -25,6 +25,8 @@ export type InteractionTarget = {
   verbs: VerbEffects;
   /** Hotspot mit `exit`: Linksklick heißt Raumwechsel (FA-E-16). */
   exit: boolean;
+  /** Einsatzorte (FA-E-14): `useItem` am Hotspot, `give` an der Figur, je Gegenstands-ID eine Effektliste */
+  itemEffects?: Readonly<Record<string, readonly Effect[]>> | undefined;
 };
 
 /** Zustand, den die Suche braucht: aktueller Raum, Flags und Inventar. `GameState` erfüllt ihn. */
@@ -44,14 +46,14 @@ function defaultLook(content: ContentIndex, item: string): Effect[] {
 function hotspotTarget({ room, state, id }: Lookup): InteractionTarget | undefined {
   const h = room.hotspots?.[id];
   if (!h || !isVisible(h.visibleIf, state)) return undefined;
-  return { id, kind: "hotspot", name: h.name, walkTo: h.walkTo, facing: h.facing, verbs: h.verbs, exit: h.exit !== undefined };
+  return { id, kind: "hotspot", name: h.name, walkTo: h.walkTo, facing: h.facing, verbs: h.verbs, exit: h.exit !== undefined, itemEffects: h.useItem };
 }
 
 function characterTarget({ content, room, state, id }: Lookup): InteractionTarget | undefined {
   const p = room.characters?.find((c) => c.character === id);
   if (!p || !isVisible(p.visibleIf, state)) return undefined;
   const name = content.characters.get(id)?.def.name ?? id;
-  return { id, kind: "character", name, walkTo: p.walkTo, verbs: p.verbs, exit: false };
+  return { id, kind: "character", name, walkTo: p.walkTo, verbs: p.verbs, exit: false, itemEffects: p.give };
 }
 
 /** Ohne eigene `verbs` gilt: Ansehen sagt `description`, Nehmen führt `pickUp` aus (Asset-Vertrag: Raum). */

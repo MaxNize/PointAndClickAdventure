@@ -1,13 +1,13 @@
 # Klassendiagramm: Laufzeit
 
-Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-05 und FA-E-06 (`interact`, Anlaufweg) und FA-E-16 (`changeRoom`, `onEnter`, `exit`) sowie FA-E-19 (`choose`, offener Dialog). Effekt-Läufer, Handler und `World` stehen im [Klassendiagramm: Effekte](klassendiagramm-effekte.md), Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-05 und FA-E-06 (`interact`, Anlaufweg) FA-E-16 (`changeRoom`, `onEnter`, `exit`), FA-E-19 (`choose`, offener Dialog) sowie FA-E-14 und FA-E-15 (`useItem`, `combine`, `inspect`). Effekt-Läufer, Handler und `World` stehen im [Klassendiagramm: Effekte](klassendiagramm-effekte.md), Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
 | `<<nur DEV>>` | nur im Entwicklungs-Build (`window.__engine`) |
 | `..\|>` | erfüllt den Typ strukturell, ohne `implements` |
 
-`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner`, `createApproach` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo`, `skip`, `interact`, `exit` und `choose` sind die einzigen Befehle, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` (im Diagramm der Darstellung) ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
+`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner`, `createApproach` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo`, `skip`, `interact`, `exit`, `choose`, `useItem`, `combine` und `inspect` sind die einzigen Befehle, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` (im Diagramm der Darstellung) ist der einzige Port. Die übrigen Befehle, Ereignisse und die Ports `ContentSource` und `SaveStore` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
 
 Reine Funktionsmodule wie Wegsuche, Geometrie, SVG-Prüfungen, Validator und Keyframe-Player haben kaum eigene Typen und fehlen deshalb.
 
@@ -87,8 +87,19 @@ classDiagram
     }
     class Command {
         <<Zod>>
-        type: walkTo, skip, interact, exit oder choose
+        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect
         point: Point, bei interact target und verb, bei exit target, bei choose option
+        useItem item und target, combine a ≠ b, inspect item
+    }
+    class InventoryCommands {
+        <<Modul core/interaction/items>>
+        Befehle useItem, combine, inspect
+        Menüs inventoryMenu, itemPicks, heldClickCommand
+    }
+    class InteractionTarget {
+        <<type>>
+        id, kind, name, walkTo, facing?, verbs, exit
+        itemEffects?: useItem am Hotspot, give an der Figur
     }
     class CommandContext {
         <<type>>
@@ -131,6 +142,8 @@ classDiagram
     CommandContext ..> ALLOWED_WHILE_BUSY : busy, sonst command.busy, Liste skip und choose
     Runtime *-- Approach : arrive im tick, cancel bei roomEntered und gameEnded
     CommandContext o-- Approach : interact, cancel je Befehl
+    CommandContext ..> InventoryCommands : useItem über Approach, combine und inspect sofort
+    InventoryCommands ..> InteractionTarget : findTarget, Eintrag oder Standardtext
     Runtime ..> CommandResult
     Runtime *-- World : einziger Weg für Flags und Inventar
     Runtime *-- EffectRunner : runEffects, tick, skip über dispatch

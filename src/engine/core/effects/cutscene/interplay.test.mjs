@@ -106,6 +106,10 @@ test("FA-E-20: skip spult bis zur Dialogauswahl vor und hält dort an, nach choo
   assert.equal(rt.state.speech, undefined);
   assert.equal(rt.busy, true);
   assert.deepEqual(rt.state.cutscenes, ["mit-dialog"]);
+  const atChoice = fullState(rt.state);
+  assert.deepEqual(rt.dispatch({ type: "skip" }), { ok: true });
+  rt.tick(500);
+  assert.deepEqual(fullState(rt.state), atChoice, "skip und Zeit an der offenen Auswahl ändern nichts");
 
   assert.deepEqual(rt.dispatch({ type: "choose", option: "ja" }), { ok: true });
   assert.deepEqual(snapshotState(rt.state).flags, ["ja", "nach-dialog"], "Rest läuft sofort weiter, bis zum wait");
