@@ -65,6 +65,8 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):**
 
 ### Wen die Regierung sucht
 
+*(Mahmud, Weltlore 7, ergänzt am 2026-12-05)*
+
 - Menschen mit starkem Willen haben meist eine stärkere Seele und können öfter beten, bevor sie leer werden. Darum sind sie die besten Versuchskaninchen.
 - **Erstes Ziel:** mehr Macht. Dafür sucht die Regierung die Stärksten.
 - **Zweites Ziel:** unendliche Macht. Dafür sucht sie einen Menschen, der beim Beten gar nicht leer wird. **Vita ist eine mögliche Kandidatin.**

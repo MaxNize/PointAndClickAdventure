@@ -8,7 +8,7 @@
 
 ## Darstellung
 
-- **Asset:** Lehrling (`creative/temp`, Stilreferenz auf `main` in `artstyle/lehrling-*.svg`). Junge mit Rucksack.
+- **Asset:** Lehrling (`docs/creative/charaktere/lehrling/`, Stilreferenz auf `main` in `artstyle/lehrling-*.svg`). Junge mit Rucksack.
 - **Leuchtfarbe:** Cyan `#7fe3ff` (Brillengläser, Glasröhre im Rucksack)
 
 ## Ideen (KI-Vorschlag)

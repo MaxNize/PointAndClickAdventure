@@ -8,7 +8,7 @@
 
 ## Darstellung
 
-- **Asset:** Meister (`creative/temp`, Stilreferenz auf `main` in `artstyle/meister-*.svg`). Kräftig, Maschinenmensch mit Brust-Reaktorkern.
+- **Asset:** Meister (`docs/creative/charaktere/meister/`, Stilreferenz auf `main` in `artstyle/meister-*.svg`). Kräftig, Maschinenmensch mit Brust-Reaktorkern.
 - **Leuchtfarbe:** Gelb `#ffe066`, Violett `#c38bff`, Rosa (Brust-Reaktorkern, Röhren, Brille)
 - **Laufstil:** selbstbewusst, aufrecht, lange Schritte, Schulterrollen
 

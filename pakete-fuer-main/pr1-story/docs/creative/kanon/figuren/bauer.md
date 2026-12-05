@@ -1,6 +1,6 @@
 # Der Bauer
 
-**Status:** bestätigt (aus dem Intro vor dem Prolog, Konzeptidee). Name offen.
+**Status:** Konzeptidee (Intro vor dem Prolog), beim Zusammenführen übernommen, **Fabian mitsehen**. Name offen.
 
 ## Kurzprofil
 

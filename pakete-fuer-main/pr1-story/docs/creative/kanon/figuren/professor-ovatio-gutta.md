@@ -67,7 +67,7 @@
 
 ## Darstellung
 
-- **Asset:** Professor (`creative/temp`, Dialoge noch als „Odilo Gernegroß“), Initialen O. G.
+- **Asset:** Professor (`docs/creative/charaktere/professor/`, Dialoge noch als „Odilo Gernegroß“), Initialen O. G.
 - **Leuchtfarbe:** offen. Vorschlag (FG-06): ein Funke in der Farbe der Splitter, nur in einer Szene.
 - **Gebetsname:** Vorname *Ovatio*, Nachname *Gutta*.
 

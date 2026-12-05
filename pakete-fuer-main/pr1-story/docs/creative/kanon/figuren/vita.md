@@ -17,10 +17,10 @@
 - **Name:** Vita trägt den Wunsch ihrer Mutter, die sich ihr Leben wünschte. Sie selbst hatte noch keinen. Sich selbst erfüllende Prophezeiung: Sie strebt nach ewigem Leben. *(Benedict, ST-04)*
 - **Traum:** die beste Alchemistin der Welt werden, mit ewigem Leben, um immer mehr zu lernen. *(Benedict, FG-13)*
 - **Ein Leben voller Lügen:** Die Regierung gab sie als „besonderes Mädchen“ an Adoptiveltern und lenkte sie zur Alchemie. Sie weiß nicht, dass sie adoptiert ist. *(Benedict, FG-13; Fabian, ST-13)*
-- **Kandidatin der Regierung:** Die Regierung hofft, dass sie beten kann, ohne leer zu werden. Sie wird an der Akademie mit Splittern geprüft, die als Belohnung getarnt sind. *(Benedict, FG-13; Fabian, Weltlore 7)*
+- **Kandidatin der Regierung:** Die Regierung hofft, dass sie beten kann, ohne leer zu werden. Sie wird an der Akademie mit Splittern geprüft, die als Belohnung getarnt sind. *(Benedict, FG-13; Fabian und Mahmud, Weltlore 7)*
 - **Ihre Gabe ist echt**, durch die Wiedergeburt wirklich angeboren. Gelogen ist, woher sie kommt und wozu man sie lenkt. *(Benedict)*
 - **Sie wird gefüllt, nicht geleert.** Bei Splittern geht Seele des Wesens auf sie über. Graue Dialogoptionen sind ersetzte Erinnerungen. *(Benedict, FG-15)*
-- **Ewige Flamme:** Sie hat ihre Seele durch den Meteor bekommen. Darum ist sie der perfekte Wirt für das Wesen. *(Fabian, Weltlore 9)*
+- **Ewige Flamme:** Sie hat ihre Seele durch den Meteor bekommen. Darum ist sie der perfekte Wirt für das Wesen. *(Mahmud, Weltlore 9)*
 - **Gesichtsblind:** Sie erkennt Materialien außergewöhnlich gut, Gesichter nicht. Vertraute erkennt sie. Silhouetten ändern sich mit der Beziehung. *(Benedict, FG-12)*
 - Beim Einführungsgebet spürt sie Wärme und Fülle, die anderen frösteln. *(Fabian, ST-24)*
 
@@ -47,7 +47,7 @@
 
 ## Darstellung
 
-- **Asset:** Alchemistin (`creative/temp`, Stilreferenz auf `main` in `artstyle/alchemistin-*.svg`)
+- **Asset:** Alchemistin (`docs/creative/charaktere/alchemistin/`, Stilreferenz auf `main` in `artstyle/alchemistin-*.svg`)
 - **Leuchtfarbe:** Bernstein `#ffcf6b`, Grün `#7dffb0` (Schutzbrille, Augen, Trank)
 - **Laufstil:** Standard-Gang
 - **Gebetsname:** Vorname *Vita*. Nachname offen (OP-07).

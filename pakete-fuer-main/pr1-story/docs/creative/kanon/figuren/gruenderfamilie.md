@@ -19,7 +19,7 @@
 - **Reichtum:** das Gold der Homunkulus-Opfer in ihrem **Tresor**.
 - **Weiß alles** über den Preis des Betens, **nichts** vom Wesen.
 - Belügt den Professor gezielt.
-- **Ziele:** erst mehr Macht (die Stärksten finden), dann unendliche Macht (einen Menschen finden, der beim Beten nicht leer wird). Vita ist eine Kandidatin. Profitieren soll nur die Familie.
+- **Ziele:** erst mehr Macht (die Stärksten finden), dann unendliche Macht (einen Menschen finden, der beim Beten nicht leer wird). Vita ist eine Kandidatin. *(Mahmud, Weltlore 7)* Profitieren soll nur die Familie. *(Fabian, Weltlore 8)*
 
 Durch das Intro neu *(Konzeptidee)*: Der Adel führte eine Gebetssteuer ein und erließ Regeln für das Beten. So wurde er zur Regierung.
 

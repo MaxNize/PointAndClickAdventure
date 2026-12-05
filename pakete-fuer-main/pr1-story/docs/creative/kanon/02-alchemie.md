@@ -25,7 +25,7 @@ Offen: Wie heißt das Gesetz in der Welt? „Äquivalenter Tausch“ ist ein fre
 - **Jeder Mensch hat eine Art Batterie.** Man nennt sie Seele.
 - Die Seele ist unterschiedlich stark. Je stärker, desto mehr Seele hat jemand.
 - **Je schwächer die Seele, desto schneller ist sie leer.**
-- Menschen mit starkem Willen haben meist eine stärkere Seele und können öfter beten, bevor sie leer werden. *(Fabian, Weltlore 7)*
+- Menschen mit starkem Willen haben meist eine stärkere Seele und können öfter beten, bevor sie leer werden. *(Mahmud, Weltlore 7)*
 - Pilger zahlen pro Gebet einen winzigen Teil und spüren nur ein paar Sekunden ein komisches Gefühl. *(Benedict, KI-03)*
 - **Man darf nur einmal pro Woche beten.** So werden die meisten nur langsam leer. Wer heimlich öfter betet, wird schneller leer. *(Fabian, Weltlore 6)*
 
@@ -42,7 +42,7 @@ Offen: Wie heißt das Gesetz in der Welt? „Äquivalenter Tausch“ ist ein fre
 
 ## Was mit Leeren passiert
 
-*(Fabian, Weltlore 10. Die Marionetten sind beim Zusammenführen gestrichen, siehe [meta/zusammenfuehrung.md](meta/zusammenfuehrung.md).)*
+*(Fabian, Weltlore 10. Die Marionetten sind beim Zusammenführen gestrichen, **Fabian mitsehen**, **Benedict mitsehen**, siehe [meta/zusammenfuehrung.md](meta/zusammenfuehrung.md).)*
 
 | Was mit einem Leeren passiert | Wer | Lebt er noch? |
 |---|---|---|

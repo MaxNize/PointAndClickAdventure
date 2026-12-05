@@ -4,7 +4,7 @@
 
 ## Darstellung
 
-- **Asset:** Schmied (`creative/temp`, Stilreferenz auf `main` in `artstyle/schmied-*.svg`). Hüne.
+- **Asset:** Schmied (`docs/creative/charaktere/schmied/`, Stilreferenz auf `main` in `artstyle/schmied-*.svg`). Hüne.
 - **Leuchtfarbe:** Rot `#ff6a3c`, Funken `#ffd27a` (glühender Barren in der Zange, Funken, Brille)
 - **Laufstil:** schwer und watschelnd
 

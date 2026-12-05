@@ -1,6 +1,6 @@
 # Zusammenführung vom 2026-12-05
 
-Was aus welcher Quelle übernommen wurde und was sich dadurch geändert hat. Quellen liegen auf dem Branch `creative/temp`, Commit `fd0be01`.
+Was aus welcher Quelle übernommen wurde und was sich dadurch geändert hat. Quellen liegen im Archiv-Tag `archiv/creative-temp` (früher Branch `creative/temp`), Commit `fd0be01`.
 
 ## Übernommen
 
@@ -30,7 +30,7 @@ Was aus welcher Quelle übernommen wurde und was sich dadurch geändert hat. Que
 
 ## Gestrichen
 
-- **Marionetten.** Leere, die die Regierung weiter benutzt und die in Wahrheit dem Incendium dienen (Benedict, NA-11, KI-19, Ausgangsidee Punkt 23). Gestrichen auf Wunsch beim Zusammenführen. Die „Fleischmarionette“ als Körper eines Homunkulus bleibt, das ist etwas anderes. **Benedict mitsehen.**
+- **Marionetten.** Leere, die die Regierung weiter benutzt und die in Wahrheit dem Incendium dienen (Benedict, NA-11, KI-19, Ausgangsidee Punkt 23). Gestrichen beim Zusammenführen (Commit `9f33267`, Mahmud). Wer das entschieden hat, ist nicht festgehalten. Die Weltlore (Fabian, Abschnitt 10) und die Änderungsvorschläge (Fabian) behielten sie. Die „Fleischmarionette“ als Körper eines Homunkulus bleibt, das ist etwas anderes. **Benedict mitsehen, Fabian mitsehen.**
 - **Selbstmord von Vitas Vater** (Benedict, Ausgangsidee Punkt 22, FG-02). Er lebt (Fabian).
 - **„Der echte Hausmeister lebt leer in den Verliesen“** (KI-11). Er ist Gold im Tresor (Fabian).
 - **„Der Professor gab dem Hausmeister Splitter, bis er leer war“** (FG-20). Der Hausmeister hat sich selbst leer gebetet (Fabian).
@@ -52,6 +52,15 @@ Diese Punkte ändern Entscheidungen von Benedict. Er sollte zustimmen, bevor sie
 6. Zeit seit dem Einschlag: 511 Jahre (ZL-01).
 7. Marionetten gestrichen (NA-11, KI-19).
 8. FG-17 (wer die Test-Splitter gibt) ist durch Weltlore 7 halb beantwortet. Benedict wollte das selbst klären.
+
+## Fabian mitsehen
+
+Diese Punkte ändern Fabians Weltlore oder schreiben ihm etwas zu, das er nicht selbst eingetragen hat. Er sollte zustimmen.
+
+1. Marionetten gestrichen. Weltlore Abschnitt 10 und die Änderungsvorschläge behielten sie.
+2. Das Intro ersetzt Weltlore Abschnitt 2 („Der erste Beter stammt aus der Gründerfamilie“). Daraus entsteht OP-01.
+3. Ergänzungen von Mahmud vom 2026-12-05 (Commit `fd0be01`) in Abschnitten der Weltlore, die mit *(Fabian)* überschrieben sind: wen die Regierung sucht und Vita als Kandidatin (Abschnitt 7), Homunkuli leben nur kurz und Vita als ewige Flamme (Abschnitt 9). Im Kanon stehen sie jetzt als *(Mahmud)*. Daraus entsteht OP-05.
+4. Erweitertes Intro von Mahmud: Der Bauer wird zusammengeschlagen, der Adel führt die Gebetssteuer ein und wird zur Regierung (Schritte 3 und 6 bis 9).
 
 ## Neu beim Zusammenführen erkannt
 

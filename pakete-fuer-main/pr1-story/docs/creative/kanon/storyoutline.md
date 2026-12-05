@@ -17,7 +17,7 @@ Vor 511 Jahren schlug ein Meteor ein, das *Incendium philosophorum*. Wer an ihm 
 
 ## 1. Intro vor dem Prolog: das Jahr 0
 
-Erzählt die Geschichte der Welt bis zur Regierung (Konzeptidee, ersetzt Weltlore Abschnitt 2). Die Form ist an ein Bildtafel-Intro mit Erzähltext angelehnt, der Inhalt ist eigen ([meta/abgrenzung.md](meta/abgrenzung.md)).
+Erzählt die Geschichte der Welt bis zur Regierung. Konzeptidee, eingetragen von Fabian, Schritte 3 und 6 bis 9 ergänzt von Mahmud. Dass das Intro Weltlore Abschnitt 2 ersetzt, wurde beim Zusammenführen festgelegt (**Fabian mitsehen**). Die Form ist an ein Bildtafel-Intro mit Erzähltext angelehnt, der Inhalt ist eigen ([meta/abgrenzung.md](meta/abgrenzung.md)).
 
 1. Ein armer Bauer lebt von seinem Feld.
 2. Ein Meteor schlägt in sein Feld ein. Das ist das Jahr 0 n. Ip.
@@ -109,7 +109,7 @@ Kein Rätsel hängt am Brief. Das Spiel bleibt ohne ihn lösbar (P-02).
 
 - Kein Kampf (Treffen).
 - Der Professor macht immer das Angebot: unvorstellbarer Reichtum für Vitas Seele und ihre Splitter. Keine Lüge, nur eine Halbwahrheit (Benedict, EN-15). Das Wesen spricht nie selbst, nur durch ihn (Benedict, KI-05).
-- Das Wesen braucht Vitas Wunsch für die größte Verwandlung: alles zu Gold. Vita ist die ewige Flamme, die dabei nicht leer wird (Benedict KI-21, Fabian Weltlore 9).
+- Das Wesen braucht Vitas Wunsch für die größte Verwandlung: alles zu Gold. Vita ist die ewige Flamme, die dabei nicht leer wird (Benedict, KI-21; Mahmud, Weltlore 9).
 
 **Offen:** Ablauf der Finalszene, wie man ablehnt, ab wann Ablehnen nicht mehr geht (EN-15, EN-22). Ob und wie Vita die Wahrheit über ihre Herkunft vorher erfährt.
 

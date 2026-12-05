@@ -2,7 +2,7 @@
 
 Gesammelt beim Zusammenführen am 2026-12-05. Alles hier ist **nicht entschieden**. Jeder Punkt hat einen Vorschlag der KI als Startpunkt.
 
-Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem Story-Ordner auf `creative/temp`.
+Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem alten Story-Ordner (Archiv-Tag `archiv/creative-temp`).
 
 ## Die wichtigsten fünf
 
@@ -150,11 +150,11 @@ Ist er als Homunkulus dabei? **Vorschlag:** ja, freundlich wie immer, ohne Danke
 
 ## Auffälligkeiten in den alten Dokumenten
 
-Aus `00-momentaner-stand.md`, hier schon bereinigt, auf `creative/temp` noch nicht:
+Aus `00-momentaner-stand.md`, hier schon bereinigt, in den alten Quellen im Archiv noch nicht:
 
 1. `00-ausgangsidee.md` Punkt 35 sagt „nur ein Name“, seit NA-15 sind es zwei.
 2. AL-04, EN-03, PL-09, FG-08, NA-09 sprechen noch von „Professor Gernegroß“ und alten NPC-Namen. Die Assets auch.
 3. In `07-figuren.md` enden FG-16 und FG-14 mit „Antwort: offen“, obwohl entschieden.
 4. `meta/kapitel-zitate.md` führte ME-01 als offen.
 5. ZL-10 nannte vier Kapitel mit Namen, die Zahl ist offen.
-6. Der Skill `story` auf `creative/temp` arbeitet mit `story/fragen.md` und `story/ki-plan.md`. Beide gibt es in diesem Ordner nicht ([arbeitsweise.md](arbeitsweise.md)).
+6. Der Skill `story` arbeitete mit `story/fragen.md` und `story/ki-plan.md`. Erledigt: Er arbeitet jetzt mit [fragen.md](fragen.md), [offene-punkte.md](offene-punkte.md) und [protokoll.md](protokoll.md).

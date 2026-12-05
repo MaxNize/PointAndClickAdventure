@@ -1,6 +1,6 @@
 # Arbeitsweise
 
-Wie Creative an der Story arbeitet. Gesammelt aus dem alten Story-Ordner (README, Beobachtungen in `ki-plan.md`) und dem Projektprozess.
+Wie Creative an der Story arbeitet. Gesammelt aus dem alten Story-Ordner (README, Beobachtungen im alten `ki-plan.md`) und dem Projektprozess.
 
 ## Wer entscheidet
 
@@ -17,7 +17,7 @@ Wie Creative an der Story arbeitet. Gesammelt aus dem alten Story-Ordner (README
 
 ## Regeln für die KI
 
-Aus Fehlern im bisherigen Verlauf gelernt (`ki-plan.md`, Abschnitt „Beobachtungen“):
+Aus Fehlern im bisherigen Verlauf gelernt (alter `ki-plan.md`, Abschnitt „Beobachtungen“):
 
 1. **Nur eintragen, was ausdrücklich gesagt wurde.** Zustimmung zu einer Idee („gute Idee“) ist keine Entscheidung über alle Details.
 2. **Eigene Ergänzungen immer als Vorschlag kennzeichnen.**
@@ -29,8 +29,8 @@ Aus Fehlern im bisherigen Verlauf gelernt (`ki-plan.md`, Abschnitt „Beobachtun
 
 ## Werkzeuge
 
-- Auf dem Branch `creative/temp` gibt es den Skill `story` (`.claude/skills/story/SKILL.md`). Er arbeitet mit `docs/creative/story/fragen.md` und `ki-plan.md`. **Diese Dateien gibt es in diesem Ordner nicht.** Wird dieser Ordner nach `main` gemergt, muss der Skill angepasst werden (eigene Aufgabe mit Label `prozess`), oder `fragen.md` und ein KI-Plan werden hier neu angelegt.
-- Figurengrafiken und Styleguide liegen noch auf `creative/temp` (`docs/creative/temp/`). Auf `main` gibt es den [Artstyle](../../artstyle.md) als Stilreferenz.
+- Der Skill `story` (`.claude/skills/story/SKILL.md`) betreut diesen Ordner. Ihr beantwortet die Fragen in [fragen.md](fragen.md) oder schreibt ihm im Chat. Er trägt die Antworten in die Themendateien ein, pflegt [offene-punkte.md](offene-punkte.md) und [protokoll.md](protokoll.md) und stellt die nächsten Fragen.
+- Figurengrafiken, Generatoren und der Figuren-Styleguide liegen unter `docs/creative/charaktere/`. Der [Artstyle](../../artstyle.md) ist die Stilreferenz für das ganze Spiel.
 
 ## Projektregeln, die auch für Creative gelten
 

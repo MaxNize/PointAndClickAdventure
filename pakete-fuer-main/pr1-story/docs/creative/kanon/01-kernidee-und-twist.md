@@ -25,11 +25,11 @@ Offen: Wie heißt das Wesen (KI-15, Idee Benedict: auch „Incendium“)? Bekomm
 ## Warum das Wesen Vita braucht
 
 - **Ein Feuer zündet sich nicht selbst an.** Eine Verwandlung braucht einen Wunsch, und wünschen kann nur eine Seele. Für die größte Verwandlung, die ganze Zivilisation zu Gold, braucht das Wesen jemanden, der wünscht, ohne leer zu werden. *(Benedict, KI-21)*
-- **Vita ist der perfekte Wirt.** Sie hat ihre Seele durch den Meteor bekommen. Darum ist sie eine **ewige Flamme**, die nicht ausgeht. *(Fabian, Weltlore 9)*
+- **Vita ist der perfekte Wirt.** Sie hat ihre Seele durch den Meteor bekommen. Darum ist sie eine **ewige Flamme**, die nicht ausgeht. *(Mahmud, Weltlore 9)*
 - **Sie wird gefüllt, nicht geleert.** Benutzt sie Splitter, geht Seele des Wesens auf sie über. Graue Dialogoptionen sind Erinnerungen, die durch seine ersetzt werden. *(Benedict, FG-15)*
 - Die Regierung sieht keine Leere und hält den Test für gelungen. Ihre Hoffnung scheint wahr, die Wahrheit ist schlimmer. *(Benedict, FG-15)*
 
-Gegenbild: Ein Homunkulus ist eine **lodernde Flamme**. Der letzte Wunsch brennt hell, geht aber schnell aus. *(Fabian, Weltlore 9)*
+Gegenbild: Ein Homunkulus ist eine **lodernde Flamme**. Der letzte Wunsch brennt hell, geht aber schnell aus. *(Mahmud, Weltlore 9)*
 
 ## Der Twist in drei Ebenen
 

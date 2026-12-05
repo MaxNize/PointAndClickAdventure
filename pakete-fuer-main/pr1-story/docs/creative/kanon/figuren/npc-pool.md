@@ -1,6 +1,6 @@
 # NPC-Pool (Assets)
 
-**Status:** Asset. Zehn NPCs mit Grafik, Laufstil und drei Sätzen. Liegen auf `creative/temp` unter `docs/creative/temp/Charaktere/npcs/`.
+**Status:** Asset. Zehn NPCs mit Grafik, Laufstil und drei Sätzen. Liegen unter `docs/creative/charaktere/npcs/`.
 
 **Die Namen passen nicht mehr.** Seit NA-10 (Benedict) gibt es Gebetsnamen auf Latein, keine Allerweltsnamen. Die Figuren sind ein Pool: Jede kann eine Rolle aus der Story bekommen und einen neuen Namen.
 

@@ -2,7 +2,7 @@
 
 Grundlage für Story-Vorschläge an die Architektur. Laut [AGENTS.md](../../../../AGENTS.md) braucht jede fehlende Engine-Funktion eine eigene Story, bevor jemand Code schreibt. Inhalte kommen nur als SVG und JSON (NF-W-01).
 
-Quelle: Abschnitt „An die Architektur“ in `ki-plan.md` (`creative/temp`), ergänzt um das, was durch Weltlore und Intro neu ist. Noch nichts davon ist als Story angelegt. Vor dem Anlegen prüfen, was die Engine auf `main` inzwischen schon kann ([Mit der Engine arbeiten](../../mit-der-engine-arbeiten.md)).
+Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `archiv/creative-temp`), ergänzt um das, was durch Weltlore und Intro neu ist. Noch nichts davon ist als Story angelegt. Vor dem Anlegen prüfen, was die Engine auf `main` inzwischen schon kann ([Mit der Engine arbeiten](../../mit-der-engine-arbeiten.md)).
 
 | Bedarf | Ausgelöst durch | Status |
 |---|---|---|

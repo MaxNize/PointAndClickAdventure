@@ -25,4 +25,4 @@ Felder mit *(KI-Vorschlag)* sind nicht entschieden.
 
 ## Zu den Assets
 
-Die Figurengrafiken liegen auf dem Branch `creative/temp` unter `docs/creative/temp/Charaktere/`, Stilreferenzen auf `main` unter [../../artstyle/](../../artstyle.md). Ihre Namen sind veraltet (z. B. „Odilo Gernegroß“, „Grombart“). Neue Namen folgen dem Gebetsnamen-Schema ([../05-nationen.md](../05-nationen.md#namen)).
+Die Figurengrafiken liegen unter `docs/creative/charaktere/`, Stilreferenzen auf `main` unter [../../artstyle/](../../artstyle.md). Ihre Namen sind veraltet (z. B. „Odilo Gernegroß“, „Grombart“). Neue Namen folgen dem Gebetsnamen-Schema ([../05-nationen.md](../05-nationen.md#namen)).
