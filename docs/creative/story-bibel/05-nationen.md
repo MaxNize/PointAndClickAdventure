@@ -1,0 +1,113 @@
+# Gesellschaft, Regierung und Akademie
+
+Wer die Welt regiert, wer was weiß und wie die Akademie dazu passt. Im alten Story-Ordner hieß das Thema „Nationen“ (Präfix `NA`).
+
+## Vor dem Meteor
+
+*(Fabian, Weltlore 1)*
+
+- Es gab schon Gesellschaft.
+- Es gab eine Art Regierung, aber keine festen Regeln. Im Intro ist das der Adel, der Steuern eintreibt. *(Konzeptidee Intro)*
+
+## Von der Religion zum Staat
+
+*(Konzeptidee Intro und Fabian, Weltlore 4 und 5)*
+
+1. Ein armer Bauer betet als Erster am Meteor und erlebt die erste Transmutation. Er verkündet die Religion, immer mehr Menschen beten.
+2. Der Adel sieht, dass Beter reich werden, und führt eine **Gebetssteuer** ein.
+3. Der Adel erlässt immer mehr Regeln für das Beten und den Meteor und wird so allmählich zur Regierung.
+4. Am Anfang betet die Familie an der Spitze selbst mit. Die Menschen um sie herum werden ruhiger und „leerer“. Jemand wird **zu Gold**. Die Familie entdeckt die Seele.
+5. Die Familie merkt: Wer selbst seine Seele behält, kann Seelenlose gut regieren. Sie hört auf, selbst zu beten.
+6. Die Religion wird immer mächtiger. Die Regierung hat **monarchistische Züge**. An der Spitze steht die **Gründerfamilie**.
+
+Die Gründerfamilie strebt nach immer mehr Macht. Ihr Reichtum ist das Gold der Homunkulus-Opfer in ihrem Tresor. *(Fabian, Weltlore 5)*
+
+**Offen (OP-01):** Ist die Gründerfamilie der Adel aus dem Intro, die Familie des Bauern oder beides? Vorschläge in [meta/offene-punkte.md](meta/offene-punkte.md).
+
+## Was wer weiß
+
+*(Fabian, Weltlore 6, **Benedict mitsehen**: präzisiert NA-12)*
+
+| Wer | Weiß, dass der Meteor Seelen verlangt | Weiß vom Wesen im Meteor |
+|---|---|---|
+| Gründerfamilie | ja, alles | nein |
+| Enge Eingeweihte | ja | nein |
+| Der Professor | glaubt, eingeweiht zu sein. Bekommt aber nur gesagt, was er hören will. | nein |
+| Das Volk | nein | nein |
+
+- **Das Volk ist in allem unwissend.** Es weiß nichts von der Seele, nichts vom Preis des Betens und nichts von „richtigem“ oder „falschem“ Beten. Leere hält es für „Schwermut“.
+- Verschwindet eine Person, wird es vertuscht.
+
+### Warum das Volk in 511 Jahren nichts merkt
+
+*(Fabian, Weltlore 6)*
+
+- **Man darf nur einmal pro Woche beten.** So werden die meisten nur langsam leer.
+- Wer heimlich öfter betet, wird schneller leer. Beispiel: der Mitschüler aus Kapitel 1.
+- **Leere werden schnell ersetzt** (Homunkulus) **oder es wird vertuscht** ([02-alchemie.md](02-alchemie.md#was-mit-leeren-passiert)).
+
+**Offen (OP-03):** Wie begründet die Religion offiziell „einmal pro Woche“? Vorschlag (KI): „Das Feuer braucht Ruhe“ oder „Wer öfter bittet, ist gierig und unwürdig“. Für den zweiten Durchgang ein stiller Hinweis.
+
+## Die Religion
+
+- Die Regierung macht das Beten sehr attraktiv und hat eine Religion darum gebaut. *(Benedict, NA-05)*
+- Der Bauer aus dem Intro hat sie verkündet. *(Konzeptidee Intro)*
+
+Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):** Der Bauer ist ihr Heiliger. Seine Geschichte erzählen Kinderlieder und Statuen, ohne den Teil mit den Schlägen und der Steuer.
+
+## Die Akademie
+
+*(Fabian, Weltlore 7, beantwortet NA-07)*
+
+- Die Regierung hat die Akademie gegründet.
+- **Nach außen:** Sie bringt Menschen Alchemie bei.
+- **In Wahrheit:** Sie sucht nach Talenten, die beim Beten keine Seele verlieren. Bisher vergebens.
+
+### Wen die Regierung sucht
+
+- Menschen mit starkem Willen haben meist eine stärkere Seele und können öfter beten, bevor sie leer werden. Darum sind sie die besten Versuchskaninchen.
+- **Erstes Ziel:** mehr Macht. Dafür sucht die Regierung die Stärksten.
+- **Zweites Ziel:** unendliche Macht. Dafür sucht sie einen Menschen, der beim Beten gar nicht leer wird. **Vita ist eine mögliche Kandidatin.**
+- Profitieren soll nur die Gründerfamilie selbst. *(Weltlore 8)*
+
+### Was mit Talenten passiert, die nicht passen
+
+*(Fabian, Weltlore 8)*
+
+- Sie verlieren Seele, bis sie „unbrauchbar“ sind.
+- Manche „verschwinden“: In Wahrheit sind sie tot. Beispiel: der Bruder der Zimmerpartnerin.
+- Andere sind einfach leer und tun nichts mehr.
+
+### Personen an der Akademie
+
+- Professor Ovatio Gutta, der Strippenzieher. *(Benedict)*
+- Vorschläge aus den Charakterkonzepten: Heilkunde-Professorin, Professor für Alchemiekommunikation, Professor für Organisation im Alchemieteam, Kommunikator zwischen Akademie und Regierung. Siehe [07-figuren.md](07-figuren.md).
+- Offen (NA-09): Wer leitet die Akademie, wie ist die Rangfolge? Der Erzalchemist ist als Asset da.
+
+**Vorschlag (KI):** Die Akademie hat ein eigenes Interesse am Schweigen, weil ihr Ruf am Meteor hängt (ST-22).
+
+## Widerstand
+
+- **Idee (Fabian, nicht entschieden):** Vitas leiblicher Vater ist gegen die Regierung und wird verfolgt. Laut Charakterkonzept wird er Anführer einer Rebellion und schreibt Gedichte, um die Leute zu „wecken“.
+- Offen (NA-06): Gibt es weitere Zweifler? **Vorschlag (KI):** Die Rebellion wirkt im ersten Durchgang wie Spinnerei und hat am Ende recht.
+
+## Namen
+
+- **Gebetsnamen:** Beim ersten Gebet, dem **Urwunsch**, prägt das Incendium den wahren Wunsch in eine **Plakette**. Der Name ändert sich nie. *(Benedict, NA-13)*
+- **Zwei Namen:** Der **Vorname** ist der immaterielle Wunsch und lässt sich verfälschen. Der **Nachname** ist das Material, das daraus wurde, und ist eindeutig. *(Benedict, NA-15)*
+- Die Plakette prägt den genauen Wunsch. Eine Nummer gibt es nur, wenn zwei Lebende genau denselben Wunsch haben. *(Benedict, NA-14)*
+- Fremde heißen im Spiel nach ihrem Material, bis sie sich vorstellen. Allerweltsnamen wie „Kurt“ passen nicht. *(Benedict, NA-10)*
+
+Offen:
+
+- NA-16: Wie lässt sich der Vorname verfälschen? (zurückgestellt, Fabian)
+- **OP-07:** Vitas Nachname. Sie hatte beim Gebet der Mutter keinen eigenen Wunsch, das Material war ihr eigener Körper. **Vorschlag (KI):** Die untere Zeile ihrer Plakette ist leer oder unlesbar, ein spätes Rätsel.
+- **OP-08:** Haben die Gründerfamilie und der Bauer Gebetsnamen? Wenn die Familie nicht mehr betet: Beten ihre Kinder noch den Urwunsch? **Vorschlag (KI):** Die Kinder der Familie beten einmal, für den Namen, und danach nie wieder. Das allein ist ein Hinweis für aufmerksame Spieler.
+- Name der Gründerfamilie und des Herrschers: kommt später (Fabian).
+
+## Weitere offene Fragen
+
+| ID | Frage |
+|---|---|
+| NA-01 bis NA-04 | Gibt es andere Länder oder Völker, oder regiert die Familie die ganze bekannte Welt? Gab es Krieg um den Meteor? |
+| NA-08 | Wer schickt Kinder auf die Akademie? Durch die Charakterkonzepte gibt es reiche und arme Schüler. Wie kommen Arme hinein (Stipendium, Talentsuche)? |

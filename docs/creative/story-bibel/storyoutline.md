@@ -1,0 +1,125 @@
+# Storyoutline
+
+Die Story von vorn nach hinten, so konkret wie der Stand es erlaubt. Stand: 2026-12-05.
+
+Entschiedenes steht ohne Zusatz, die Herkunft steht in Klammern. **Vorschlag (KI)** ist nicht entschieden. Lücken stehen als **Offen** mit ID. Welt und Regeln: [01-kernidee-und-twist.md](01-kernidee-und-twist.md), [02-alchemie.md](02-alchemie.md). Figuren: [figuren/](figuren/README.md).
+
+## Die Story in fünf Sätzen
+
+Vor 511 Jahren schlug ein Meteor ein, das *Incendium philosophorum*. Wer an ihm betet, macht Dinge wertvoller und zahlt mit Seele, ohne es zu wissen. Eine Gründerfamilie hat daraus Religion und Staat gemacht und sucht heimlich einen Menschen, der beten kann, ohne leer zu werden. Die 15-jährige **Vita** kommt an die Akademie der Alchemie, wo **Professor Ovatio Gutta** Leere durch Homunkuli ersetzt und damit unwissentlich das Wesen im Meteor nährt. Vita kann Menschen in ihrem Umfeld retten, oft ohne es zu merken, und muss am Ende ein Angebot ablehnen, das unendlichen Reichtum verspricht.
+
+## 0. Was jeden Abschnitt rahmt
+
+- Prolog und jedes Kapitel beginnen mit einem **Zitat** aus einem Werk dieser Welt, mit zwei Lesarten, nie erklärt (Fabian, [meta/kapitel-zitate.md](meta/kapitel-zitate.md)).
+- Etwa **ein Kapitel pro Schuljahr**, Zeitsprünge dazwischen (Fabian, ZL-07).
+- Jedes Kapitel hat einen eigenen Aufbau. Gerettet wird unbewusst, direkt oder durch Entlarven (Benedict, EN-04).
+- Etwa **zwei Splitter pro Kapitel** (Benedict, Arbeitsannahme, RS-09).
+
+## 1. Intro vor dem Prolog: das Jahr 0
+
+Erzählt die Geschichte der Welt bis zur Regierung (Konzeptidee, ersetzt Weltlore Abschnitt 2). Die Form ist an ein Bildtafel-Intro mit Erzähltext angelehnt, der Inhalt ist eigen ([meta/abgrenzung.md](meta/abgrenzung.md)).
+
+1. Ein armer Bauer lebt von seinem Feld.
+2. Ein Meteor schlägt in sein Feld ein. Das ist das Jahr 0 n. Ip.
+3. Er kann seine Steuern nicht mehr zahlen und wird dafür zusammengeschlagen.
+4. Er betet am Meteor.
+5. Er wird Zeuge der ersten Transmutation.
+6. Er verkündet die Religion. Immer mehr Leute beten am Meteor.
+7. Der Adel beobachtet, dass Leute, die am Meteor beten, reich werden.
+8. Der Adel führt eine Gebetssteuer ein.
+9. Der Adel erlässt immer mehr Regeln für das Beten und den Umgang mit dem Meteor. So wird er allmählich zur Regierung.
+10. Der Prolog beginnt.
+
+**Was der Spieler mitnimmt:** Der Meteor ist ein Wunder für die Armen, und die Mächtigen haben es sich genommen. Vom Preis erfährt er nichts.
+
+**Vorschlag (KI):**
+
+- Darstellung als Schattentheater aus Standbildern mit Text, wie der Epilog (EN-16). Das kostet wenig und rahmt das Spiel: Am Anfang wird ein Feld zu Gold, am Ende vielleicht die ganze Welt.
+- Erzählt wird in der Stimme eines Werks dieser Welt, z. B. einer Chronik der Regierung. Beim zweiten Durchgang fällt auf, was die Chronik weglässt (die Seele, die Leeren).
+- Bild 5 zeigt beim Bauern denselben kurzen Moment, den später alle Pilger spüren.
+
+**Offen:** Wie hängen Bauer, Adel und Gründerfamilie zusammen? Laut Weltlore stammt der erste Beter aus der Gründerfamilie, laut Intro ist er ein Bauer und der Adel wird zur Regierung (OP-01, [meta/offene-punkte.md](meta/offene-punkte.md)).
+
+## 2. Prolog: Ankunft an der Akademie (511 n. Ip)
+
+Vita ist 15 Jahre alt (Fabian).
+
+1. **Zitat** aus einem Werk dieser Welt (Fabian, KA-05).
+2. **Abschied.** Die Adoptivmutter fährt Vita in einem Gefährt mit Beinen statt Rädern zur Akademie und verabschiedet sie liebevoll (Benedict, ST-01). Vita erkennt sie als einzige Vertraute, alle Fremden sind dieselbe Silhouette (Benedict, FG-12). Die Mutter gibt ihr eine kleine **Box** und sagt kryptisch, Vita dürfe sie erst öffnen, wenn die Zeit gekommen ist (Fabian, ST-02, ST-05). Vita weiß nicht, dass sie adoptiert ist (Fabian, ST-13).
+3. **Abholung.** Der Professor holt Vita ab. Die Mutter kennt ihn nicht, sie weiß nur, dass eine Kontaktperson kommt (Fabian, ST-06, ST-08). Er stellt sich mit vollem Namen vor, **Ovatio Gutta**. Seine Silhouette bleibt die Einheitsform (Fabian, ST-10).
+4. **Zimmer.** Vita trifft ihre **Zimmerpartnerin**, ihre erste Mitschülerin und spätere engste Freundin. Der Professor wartet draußen (Fabian, ST-09, ST-11).
+5. **Weg zur Prüfung.** Der Professor gibt ihr das **Rezeptbuch**, „von großer Wichtigkeit“ für die Prüfung (Fabian, ST-14).
+6. **Aufnahmeprüfung.** Mit Tränken und Alchemiegegenständen kommt Vita an Questgegenstände. Das führt unbegrenzte Ressourcen (FA-G-06) und Questgegenstände mit fester Menge (FA-G-07) ein (Fabian, ST-12).
+7. **Belohnung.** Für die bestandene Prüfung bekommt Vita ihren **ersten Splitter** (Fabian, ST-15). In Wahrheit ist das der Test der Regierung: Sie will wissen, ob Vita Seele verliert (Benedict, FG-13). Der Professor verteilt Splitter, wenn die Regierung es will, und das ist Vitas Fall (Fabian, Weltlore 7). Wer ihn überreicht, ist offen (FG-17, **Benedict mitsehen**).
+8. **Erster Abend im Zimmer.** Die Zimmerpartnerin erzählt begeistert, was Splitter können, und schwärmt von ihrem älteren Bruder, einem Top-Absolventen der Akademie (Fabian, ST-16 bis ST-18, ST-20). Ende des Prologs.
+
+**Im Hintergrund, unsichtbar:** Der **Hausmeister** ist schon ein Homunkulus, der erste des Professors. Der echte Hausmeister hatte eine schwache Seele, hat sich durch Beten selbst geleert und liegt als Gold im Tresor der Gründerfamilie (Fabian, Änderungsvorschläge). Der **Kommunikator der Regierung** hat einen Hyperfokus auf Vita (Vorschlag, Konzeptidee).
+
+**Was der Spieler mitnimmt:** Die Mutter liebt Vita, das ist wahr. Der Professor wirkt wie ein hilfsbereiter Gönner. Splitter wirken wie eine praktische Hilfe ohne Nachteil.
+
+**Vorschlag (KI):**
+
+- Am Horizont steht das Incendium, ohne Erklärung.
+- Kleine Unstimmigkeiten beim Abschied (keine Kinderbilder, „seit du bei uns bist“) deuten die Adoption an.
+- Der Hausmeister erscheint im Prolog beiläufig. Vita spürt an seinem Material etwas „Falsches“, das sie nicht deuten kann.
+
+## 3. Kapitel 1: Das erste Schuljahr (511/512 n. Ip)
+
+**Art der Rettung:** unbewusst (Fabian, ST-26).
+
+1. **Einführungsgebet** am Incendium, ein feierliches Ritual. Alle haben als Kinder schon gebetet und tragen ihre Plakette (Fabian, ST-21, ST-23). Vita spürt Wärme und Fülle, alle anderen frösteln kurz (Fabian, ST-24). Der Professor sieht es und notiert sich etwas (Fabian, ST-25). Bei der Feier wird die Regel genannt: **Man darf nur einmal pro Woche beten** (Fabian, Weltlore 6, Ort der Nennung ist ein Vorschlag).
+2. **Unterricht.** Der **Mitschüler**, ein Streber aus armer Familie unter großem Notendruck, droht bei einer Transmutation zu versagen, die in der Prüfung wichtig wird (Fabian, ST-27, ST-31). Er gilt nicht als Talent und bekommt keine Splitter (Fabian, Änderungsvorschläge). Vita hilft ihm. Das Rätsel ist mit oder ohne Splitter lösbar. In den Freundeskreis kommt er in beiden Fällen (Fabian, ST-28).
+3. **Ohne Splitter gelöst:** Vita verspricht ihm Nachhilfe. Er versteht die Transmutation und besteht die Prüfung aus eigener Kraft. Er ist gerettet (Fabian, ST-28).
+4. **Mit Splitter gelöst:** Er lernt, dass man sich mit Wünschen am Meteor zum Erfolg schummeln kann. Er bricht heimlich die Regel und betet exzessiv. Weil seine Seele schwach ist, wird er schnell leer (Fabian, Änderungsvorschläge). Im Lauf des Schuljahres ersetzt ihn der Professor unbemerkt durch einen Homunkulus. Der Homunkulus bleibt im Freundeskreis (Fabian, ST-30).
+5. **Jahresabschlussfeier.** Ist er gerettet, sagt er einen leisen Dankessatz (Fabian, ST-29). Der Satz muss jetzt vom Beten handeln statt von Splittern. **Vorschlag (KI):** „Ich hab überlegt, heimlich öfter zum Incendium zu gehen. Jetzt kann ich es einfach selbst.“
+6. **Nachklang im Zimmer** mit Zimmerpartnerin und Mitschüler. Man sieht, dass eine Freundschaft entstanden ist (Fabian, ST-32).
+
+**Offen:** Ist der Mitschüler als Homunkulus beim Nachklang dabei (ST-33, Vorschlag: ja, ohne Dankessatz)? Woher er Splitter hat (ST-34) ist hinfällig, er bekommt keine.
+
+**Was der Spieler mitnimmt:** Vita ist anders, und es fühlt sich gut an. Dass sie gefüllt statt geleert wird, erfährt er nicht (Benedict, FG-15).
+
+**Vorschlag (KI):** Der Hausmeister steht beim Einführungsgebet abseits und betet nicht. Beim zweiten Durchgang ein stiller Hinweis.
+
+## 4. Kapitel 2 bis vorletztes Kapitel
+
+Noch nicht festgelegt. Die Zahl der Kapitel ergibt sich aus der Story (Benedict, KA-01). Kapitel 2 beginnt nach einem Zeitsprung (Einstieg offen, ST-35).
+
+Mögliche Kapitel ([09-kapitel.md](09-kapitel.md)):
+
+- **Werwolf-Kapitel** (Benedict): Ein Homunkulus soll sich verstecken. Vita entlarvt ihn durch Rätsel. Am Ende wird jemand angeklagt und geopfert. Trifft es den Falschen, zählt das als eine gerettete Person weniger (EN-19, Details offen).
+- **Spätes Kapitel der Zimmerpartnerin** (Fabian, nicht entschieden, ST-19): Ihr Bruder ist seit sechs Monaten „verschwunden“. In Wahrheit hat er leer am Meteor gebetet und ist zu Gold geworden, die Regierung verschweigt es (Fabian, ST-20, ST-22). Sie löst fast alle Probleme mit Splittern, wie eine Sucht.
+- **Kapitel des Schulbullys, des armen Mädchens oder des Klassenclowns** (Konzeptideen, „potenzielles Kapitel“, nicht entschieden).
+
+Fäden, die durch die Kapitel laufen können (KA-04 offen, **Vorschlag (KI)**):
+
+- Die Box der Mutter, die Vita bei sich trägt.
+- Der Kommunikator der Regierung, der Vita immer näher kommt.
+- Gedichte eines unbekannten Dichters, Vitas leiblichem Vater. Sie tauchen als Kapitelzitate, Flugblätter oder Bücher auf (Idee Fabian, nicht entschieden).
+- Splitter, die Vita bekommt. Erst spät werden Dialogoptionen grau (Benedict, EN-21).
+
+## 5. Gegen Ende: der Brief
+
+Nach dem vorletzten Schuljahr darf Vita die Box öffnen (Fabian, ST-07). Darin liegt ein Brief der Eltern. Er legt alles offen, was sie wissen, obwohl sie das nicht dürfen. Vita erfährt, dass sie adoptiert ist, dass die Eltern Geld und Vorteile angenommen haben, um sie zur Alchemie zu lenken, und dass sie sie trotzdem lieben (Fabian, Benedict, FG-14).
+
+Kein Rätsel hängt am Brief. Das Spiel bleibt ohne ihn lösbar (P-02).
+
+**Vorschlag (KI):** Die Eltern kennen den leiblichen Vater nicht. Der Brief nennt nur „ein Kind vom Incendium“. So bleibt die Wahrheit über die Herkunft für das Finale.
+
+## 6. Finale: das Angebot
+
+- Kein Kampf (Treffen).
+- Der Professor macht immer das Angebot: unvorstellbarer Reichtum für Vitas Seele und ihre Splitter. Keine Lüge, nur eine Halbwahrheit (Benedict, EN-15). Das Wesen spricht nie selbst, nur durch ihn (Benedict, KI-05).
+- Das Wesen braucht Vitas Wunsch für die größte Verwandlung: alles zu Gold. Vita ist die ewige Flamme, die dabei nicht leer wird (Benedict KI-21, Fabian Weltlore 9).
+
+**Offen:** Ablauf der Finalszene, wie man ablehnt, ab wann Ablehnen nicht mehr geht (EN-15, EN-22). Ob und wie Vita die Wahrheit über ihre Herkunft vorher erfährt.
+
+## 7. Die Enden
+
+- **Midas** ist das schlechte Ende: Alles wird zu Gold, die ganze Zivilisation. Vita ist so reich wie versprochen, in einer Welt ohne Menschen (Benedict, EN-06).
+- **Auslöser:** Vita nimmt an, oder zu wenige wurden gerettet (Benedict, EN-18).
+- **Warum Gerettete zählen:** Jeder Homunkulus wird über seinen Splitter-Kern Teil des Wesens. Jeder Gerettete ist ein Stück weniger, um das es wächst (Fabian, Weltlore 9).
+- **Ernte** als gutes Ende ist ein Vorschlag, nicht bestätigt (EN-14): Alles transmutierte Gold zerfällt, die Zivilisation ist arm, aber alle leben.
+
+**Vorschlag (KI) zur Lücke W-05:** Kommt Midas, weil zu wenige gerettet wurden, wünscht niemand. Lösung aus der Weltlore: Mit genug Homunkuli ist das Wesen stark genug, Vita zu überwältigen und durch sie zu wünschen.
+
+**Vorschlag (KI) zum Epilog:** Schattentheater aus Standbildern. Im Midas-Ende werden die Silhouetten golden, das einzige Mal, dass der Scherenschnitt Farbe bekommt (EN-16). Der Epilog zeigt, wen Vita gerettet hat (KA-03) und was die Splitter gekostet haben.

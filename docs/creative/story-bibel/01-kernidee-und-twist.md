@@ -1,0 +1,58 @@
+# Kernidee und Twist
+
+Meteor, Wesen, Gefäß und wie alles zusammenhängt. Regeln im Detail: [02-alchemie.md](02-alchemie.md).
+
+## Der Meteor
+
+- **Was er ist:** Masse, die ein Wesen auf dem Flug durchs All gesammelt und verdichtet hat. Das Wesen steckt darin. *(Benedict, KI-01)*
+- **Name:** *Incendium philosophorum* („Feuer der Weisen“). Er scheint Wünsche zu erfüllen wie der Stein der Weisen, ist aber das Feuer, das alles verbrennt, was zu abhängig von ihm wird. Ein Professor oder der Leiter erklärt den Namen im Spiel. *(Benedict, KI-02)*
+- **Einschlag:** im Feld eines armen Bauern, im Jahr 0 n. Ip. *(Konzeptidee Intro, [06-timeline.md](06-timeline.md))*
+- **Wachstum:** Der Meteor wird dünner, das Wesen wächst. Irgendwann bricht es aus. *(Treffen, KI-06)*
+- **Verdichtung:** Aus 10 kg Stein werden 100 g Gold. *(Benedict, KI-06)*
+
+Sprachhinweis: *philosophorum*, nicht *philosophum*.
+
+## Das Wesen
+
+- Stammt von einer weit fortgeschrittenen Zivilisation, die andere Planeten übernehmen will. Kein Selbsterhaltungstrieb, nur Ausbreitungstrieb. Viele seiner Art treiben sinnlos durchs All. *(Benedict, KI-04)*
+- Aussehen: menschenähnlich, übermenschlich, ein wenig „falsch“. *(Benedict, KI-04)*
+- Hat keine Wünsche, nur den Trieb. **Spricht nie selbst**, nur durch andere. *(Benedict, KI-05, KI-21)*
+- **Vom Wesen weiß niemand**, auch die Regierung nicht. *(Fabian, Weltlore 6)*
+- **Hive Mind:** Jeder Homunkulus trägt einen Splitter als Kern und wird dadurch Teil des Wesens. Die Homunkuli sind Ableger eines gemeinsamen Geistes. *(Fabian, Weltlore 9)*
+
+Offen: Wie heißt das Wesen (KI-15, Idee Benedict: auch „Incendium“)? Bekommt es eine Figur im Spiel (FG-11)? Wie zeigt sich seine Telepathie (EN-23)? Details: [figuren/das-wesen.md](figuren/das-wesen.md).
+
+## Warum das Wesen Vita braucht
+
+- **Ein Feuer zündet sich nicht selbst an.** Eine Verwandlung braucht einen Wunsch, und wünschen kann nur eine Seele. Für die größte Verwandlung, die ganze Zivilisation zu Gold, braucht das Wesen jemanden, der wünscht, ohne leer zu werden. *(Benedict, KI-21)*
+- **Vita ist der perfekte Wirt.** Sie hat ihre Seele durch den Meteor bekommen. Darum ist sie eine **ewige Flamme**, die nicht ausgeht. *(Fabian, Weltlore 9)*
+- **Sie wird gefüllt, nicht geleert.** Benutzt sie Splitter, geht Seele des Wesens auf sie über. Graue Dialogoptionen sind Erinnerungen, die durch seine ersetzt werden. *(Benedict, FG-15)*
+- Die Regierung sieht keine Leere und hält den Test für gelungen. Ihre Hoffnung scheint wahr, die Wahrheit ist schlimmer. *(Benedict, FG-15)*
+
+Gegenbild: Ein Homunkulus ist eine **lodernde Flamme**. Der letzte Wunsch brennt hell, geht aber schnell aus. *(Fabian, Weltlore 9)*
+
+## Der Twist in drei Ebenen
+
+| Ebene | Wer glaubt was | Die Wahrheit |
+|---|---|---|
+| Volk | Beten ist ein Segen, einmal pro Woche erlaubt. Leere sind „schwermütig“. | Jedes Beten kostet Seele. Leere werden ersetzt oder vertuscht. |
+| Gründerfamilie | Sie hält die Fäden: kennt den Preis, lässt andere beten, sammelt das Gold, sucht einen Menschen ohne Preis. | Sie weiß nichts vom Wesen. Der Mensch, den sie sucht, ist der Wirt, den das Wesen braucht. |
+| Professor | Richtig beten kostet nur einen Krümel, Splitter sind harmlos, er kann seine Mutter retten. | Er ist belogen. Mit jedem Homunkulus stärkt er das Wesen. |
+
+*(Fabian, Weltlore 6 bis 9; Tabelle als Zusammenfassung der KI)*
+
+## Was der Spieler wann versteht
+
+**Vorschlag (KI):**
+
+1. **Erster Durchgang, Anfang:** Der Meteor ist ein Wunder. Splitter sind Hilfe. Vita ist begabt.
+2. **Erster Durchgang, Mitte:** Leute verändern sich. Ein Bruder ist „verschwunden“. Graue Dialogoptionen tauchen auf.
+3. **Erster Durchgang, Ende:** Brief, Angebot, Midas oder Ernte. Der Spieler versteht den Preis.
+4. **Zweiter Durchgang:** Intro, Zitate, Hausmeister, Professor und Kommunikator lesen sich neu.
+
+## Offen
+
+- KI-09: Warum braucht der Professor gerade diese Menschen? Teilantwort (Fabian): Er braucht Leere, deren Fehlen auffallen würde.
+- KI-11: Kann man nach dem Austausch noch retten? Mit Weltlore 9 wohl nein, das Opfer ist Gold. Bestätigen.
+- KI-12, KI-13: Was passiert beim Ausbruch, zeigen wir ihn?
+- KI-15: Name des Wesens.

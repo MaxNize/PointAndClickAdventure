@@ -1,0 +1,64 @@
+# Zusammenführung vom 2026-12-05
+
+Was aus welcher Quelle übernommen wurde und was sich dadurch geändert hat. Quellen liegen auf dem Branch `creative/temp`, Commit `fd0be01`.
+
+## Übernommen
+
+| Quelle | Teil | Ziel |
+|---|---|---|
+| Weltlore | Zeitrechnung, Zeitleiste | [06-timeline.md](../06-timeline.md) |
+| Weltlore | 1 Vor dem Meteor | [05-nationen.md](../05-nationen.md), [02-alchemie.md](../02-alchemie.md) |
+| Weltlore | 2 Einschlag und das erste Beten | **ersetzt** durch das Intro vor dem Prolog |
+| Weltlore | 3 Regeln der Alchemie | [02-alchemie.md](../02-alchemie.md) |
+| Weltlore | 4 Die Seele | [02-alchemie.md](../02-alchemie.md), [figuren/gruenderfamilie.md](../figuren/gruenderfamilie.md) |
+| Weltlore | 5 Von der Religion zum Staat | [05-nationen.md](../05-nationen.md) |
+| Weltlore | 6 Was wer weiß | [05-nationen.md](../05-nationen.md) |
+| Weltlore | 7 Die Akademie und der Professor | [05-nationen.md](../05-nationen.md), [figuren/professor-ovatio-gutta.md](../figuren/professor-ovatio-gutta.md) |
+| Weltlore | 8 Die Splitter und der Plan | [04-ressourcen.md](../04-ressourcen.md), [05-nationen.md](../05-nationen.md) |
+| Weltlore | 9 Die Homunkuli | [02-alchemie.md](../02-alchemie.md), [01-kernidee-und-twist.md](../01-kernidee-und-twist.md) |
+| Weltlore | 10 Die Leeren, **ohne Marionetten** | [02-alchemie.md](../02-alchemie.md) |
+| Weltlore | 11 Vitas Herkunft | [figuren/vita.md](../figuren/vita.md), [figuren/vitas-vater.md](../figuren/vitas-vater.md) |
+| Weltlore | Noch offen, Logiklücken | nicht ausdrücklich übernommen, aber als offene Punkte in [offene-punkte.md](offene-punkte.md), weil sie wichtig sind |
+| Änderungsvorschläge | Figuren, Welt | in die jeweiligen Dateien eingearbeitet |
+| Änderungsvorschläge | „Was sich in der Story anpassen muss“ | in [storyoutline.md](../storyoutline.md) und [figuren/mitschueler.md](../figuren/mitschueler.md) umgesetzt oder als offen markiert |
+| Konzeptideen | Intro vor dem Prolog | [storyoutline.md](../storyoutline.md), [figuren/bauer.md](../figuren/bauer.md) |
+| Konzeptideen | Charakterkonzepte | je eine Datei in [figuren/](../figuren/README.md) |
+| Story-Ordner | alle Entscheidungen, die dem Obigen nicht widersprechen | in allen Dateien, mit Frage-ID |
+| Story-Ordner | offene Fragen mit Vorschlag | gekürzt in den Themendateien |
+| Story-Ordner | Ideen aus `ki-plan.md` | als „Ideen (KI-Vorschlag)“ in den Figurendateien und Themendateien |
+| `meta/kapitel-zitate.md` | ganz | [kapitel-zitate.md](kapitel-zitate.md), ME-01 bis ME-03 auf den entschiedenen Stand gebracht |
+
+## Gestrichen
+
+- **Marionetten.** Leere, die die Regierung weiter benutzt und die in Wahrheit dem Incendium dienen (Benedict, NA-11, KI-19, Ausgangsidee Punkt 23). Gestrichen auf Wunsch beim Zusammenführen. Die „Fleischmarionette“ als Körper eines Homunkulus bleibt, das ist etwas anderes. **Benedict mitsehen.**
+- **Selbstmord von Vitas Vater** (Benedict, Ausgangsidee Punkt 22, FG-02). Er lebt (Fabian).
+- **„Der echte Hausmeister lebt leer in den Verliesen“** (KI-11). Er ist Gold im Tresor (Fabian).
+- **„Der Professor gab dem Hausmeister Splitter, bis er leer war“** (FG-20). Der Hausmeister hat sich selbst leer gebetet (Fabian).
+- **Splitter als Questbelohnung von Schule und Händlern** (RS-09). Nur noch die Regierung schenkt sie Talenten (Fabian).
+- **„Der Mitschüler täuscht Leistung mit Splittern vor“** (ST-29) und die Frage, woher er sie hat (ST-34).
+- **„400 bis 1000 Jahre“** (ZL-01). Jetzt 511 Jahre.
+- **„Jeder hat nur einen Namen“** (Ausgangsidee Punkt 35). Seit NA-15 gibt es Vor- und Nachname.
+- **Alte Namen** (Gernegroß, Kurt, Grombart …). Nur noch als Asset-Namen in [figuren/npc-pool.md](../figuren/npc-pool.md).
+
+## Benedict mitsehen
+
+Diese Punkte ändern Entscheidungen von Benedict. Er sollte zustimmen, bevor sie als endgültig gelten.
+
+1. Vitas Vater lebt (statt Selbstmord, FG-02).
+2. Was der Professor weiß: Er weiß, dass der Meteor seine Mutter geleert hat, und ist von der Gründerfamilie belogen (statt „kennt die Ursache nicht“, KI-08 G1, KI-17). Seine drei Hoffnungen müssen neu gefasst werden (OP-15).
+3. Wer Splitter verteilt: Regierung an Talente, der Professor nur auf Wunsch (statt Schule, Quests, Gönner, RS-09).
+4. Die Leeren: Verliese nur für Leere, die niemand vermisst. Wer auffallen würde, wird Homunkulus (NA-11).
+5. Wer vom Seelenverlust weiß: nur Gründerfamilie und enge Eingeweihte (NA-12).
+6. Zeit seit dem Einschlag: 511 Jahre (ZL-01).
+7. Marionetten gestrichen (NA-11, KI-19).
+8. FG-17 (wer die Test-Splitter gibt) ist durch Weltlore 7 halb beantwortet. Benedict wollte das selbst klären.
+
+## Neu beim Zusammenführen erkannt
+
+Siehe [offene-punkte.md](offene-punkte.md). Die wichtigsten:
+
+- **OP-01:** Intro und Weltlore widersprechen sich, wer der erste Beter ist und wie die Gründerfamilie entsteht.
+- **OP-05:** Homunkuli leben nur kurz, der Hausmeister ist aber schon vor Spielbeginn ersetzt.
+- **OP-06:** Woher Vita etwa zwei Splitter pro Kapitel bekommt.
+- **OP-10:** Ist Vitas Familie arm (Schulbully) oder bezahlt (Adoptiveltern)?
+- **OP-19:** Die Mutter des Professors betete „jeden Tag“, die Regel erlaubt einmal pro Woche.
