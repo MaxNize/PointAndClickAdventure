@@ -46,8 +46,16 @@ async function walkAndWait(page: Page, target: RoomPoint) {
 
 test("FA-E-02: läuft die Figur über eine Basislinie, wandert sie im DOM mit, ohne neu erzeugt zu werden (#218)", async ({ page }) => {
   await waitForEngine(page);
-  // Markierung am Element: Bleibt sie erhalten, wurde die Figur verschoben und nicht neu gebaut.
-  await page.locator('svg[data-room] > g[data-actor="player"]').evaluate((g) => g.setAttribute("data-e2e-mark", ""));
+  // Markierung am Element: Bleibt sie erhalten, wurde die Figur verschoben und nicht neu gebaut. Der Beobachter zählt,
+  // wie oft sie neu eingehängt wird: nur beim Überqueren einer Basislinie, nicht in jedem Frame.
+  await page.locator('svg[data-room] > g[data-actor="player"]').evaluate((g) => {
+    g.setAttribute("data-e2e-mark", "");
+    const w = window as unknown as { e2eMoves: number };
+    w.e2eMoves = 0;
+    new MutationObserver((records) => {
+      w.e2eMoves += records.filter((r) => [...r.addedNodes].includes(g)).length;
+    }).observe(g.parentNode!, { childList: true });
+  });
   const around = (actor: string) => drawOrderOf(page).then((o) => o.slice(o.indexOf(actor) - 1, o.indexOf(actor) + 2));
 
   await walkAndWait(page, { x: 400, y: 850 }); // über die Basislinie 900 von layer-mid-block nach hinten
@@ -57,6 +65,10 @@ test("FA-E-02: läuft die Figur über eine Basislinie, wandert sie im DOM mit, o
   await walkAndWait(page, { x: 400, y: 850 });
   expect(await around("player")).toEqual(["gegenstand-kugel", "player", "layer-mid-block"]);
   await expect(page.locator('g[data-actor="player"][data-e2e-mark]')).toHaveCount(1);
+  // Fünf Überquerungen (900; 900 und 980; 980 und 900), zwei davon können in denselben Frame fallen.
+  const moves = await page.evaluate(() => (window as unknown as { e2eMoves: number }).e2eMoves);
+  expect(moves).toBeGreaterThanOrEqual(3);
+  expect(moves).toBeLessThanOrEqual(5);
 });
 
 test("FA-E-04: Figur mit Blickrichtung links zeigt die gespiegelte Seitenansicht", async ({ page }) => {
