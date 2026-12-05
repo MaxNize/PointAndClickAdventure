@@ -105,6 +105,14 @@ Die Jahre zwischen 0 und 496 n. Ip sind noch offen.
 - **Nach außen:** Sie bringt Menschen Alchemie bei.
 - **In Wahrheit:** Sie sucht nach Talenten, die beim Beten keine Seele verlieren. Bisher vergebens.
 
+### Wen die Regierung sucht
+
+- Menschen mit starkem Willen haben meist eine stärkere Seele.
+- Wer eine stärkere Seele hat, kann öfter beten, bevor er „leer“ wird.
+- Darum sind diese Menschen für die Regierung die besten Versuchskaninchen.
+- **Erstes Ziel:** mehr Macht. Dafür sucht die Regierung nach den Stärksten.
+- **Zweites Ziel:** unendliche Macht. Dafür sucht sie einen Menschen, der beim Beten gar nicht leer wird. **Vita ist eine mögliche Kandidatin.**
+
 ### Was der Professor glaubt
 
 - Der Professor glaubt, ein Eingeweihter zu sein. Die Regierung erzählt ihm aber genau das, was er hören will, und nutzt ihn so aus.
@@ -156,6 +164,8 @@ Die Jahre zwischen 0 und 496 n. Ip sind noch offen.
 - **Das Opfer wird zu Gold.** Laut Gründerfamilie verlangt der Meteor das. Das Gold kommt in den Tresor der Familie.
 - **Wozu die Homunkuli da sind:** Damit nicht auffällt, dass jemand zu Gold geworden, also tot ist.
 - **Der erste Homunkulus** ist der Hausmeister. Er hatte eine schwache Seele und hat sich durch Beten geleert. Der Professor nutzte die Chance für seinen ersten Versuch. Der echte Hausmeister liegt als Gold im Tresor der Gründerfamilie.
+- **Homunkuli leben nur kurz.** Der letzte Wunsch ist wie eine lodernde Flamme: Er brennt hell, geht aber schnell aus.
+- **Vita ist der perfekte Wirt für das Wesen (Incendium).** Sie hat ihre Seele durch den Meteor bekommen. Darum ist sie eine **ewige Flamme**, die nicht ausgeht.
 
 ## 10. Die Leeren
 

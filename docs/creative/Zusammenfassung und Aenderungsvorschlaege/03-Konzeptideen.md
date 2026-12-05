@@ -10,12 +10,14 @@ Ablauf:
 
 1. Ein armer Bauer lebt von seinem Feld.
 2. Ein Meteor schlägt in sein Feld ein.
-3. Er kann seine Steuern nicht mehr zahlen.
+3. Er kann seine Steuern nicht mehr zahlen und wird dafür zusammengeschlagen.
 4. Er betet am Meteor.
 5. Er wird Zeuge der ersten Transmutation.
-6. Er gibt die Religion kund.
-7. Die Religion wird zur Weltreligion, der Staat baut auf ihr auf.
-8. Der Prolog beginnt.
+6. Er gibt die Religion kund. Immer mehr Leute beten am Meteor.
+7. Der Adel beobachtet, dass Leute, die am Meteor beten, reich werden.
+8. Der Adel führt eine Gebetssteuer ein.
+9. Der Adel erlässt immer mehr Regeln für das Beten und den Umgang mit dem Meteor. So wird er allmählich zur Regierung.
+10. Der Prolog beginnt.
 
 ## Charakterkonzepte
 
