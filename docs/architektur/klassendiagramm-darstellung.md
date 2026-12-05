@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü), FA-E-16 (Raumwechsel), FA-E-19 (Dialogauswahl), FA-E-14 (Gegenstand anwenden) und FA-E-15 (Kombinieren). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü), FA-E-16 (Raumwechsel), FA-E-19 (Dialogauswahl), FA-E-14 (Gegenstand anwenden), FA-E-15 (Kombinieren) und FA-E-20 (Zwischensequenz). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -118,6 +118,7 @@ classDiagram
     class rightClickAction {
         <<Funktion>>
         call(runtime) menu, skip oder none
+        leftClickAction(runtime) command, skip oder none
     }
 
     rafClock ..|> Clock
@@ -126,8 +127,9 @@ classDiagram
     Actor ..> ContentIndex : sceneActors
     Actor ..> WorldState : Sichtbarkeit
     BuiltRoom ..> Actor : buildRoomSvg, Zeichenreihenfolge (drawOrder)
-    BuiltRoom ..> Runtime : actorMoved, place setzt Pose und führt die Zeichenreihenfolge nach (drawnAfter)
-    BuiltRoom ..> Runtime : bindRoom, Klick wird walkTo (clickCommand) oder skip
+    BuiltRoom ..> rightClickAction : bindRoom, Linksklick nach leftClickAction, Befehl über clickCommand
+    BuiltRoom ..> Runtime : actorMoved für Spielfigur und Nebenfiguren, state.figures beim Binden
+    BuiltRoom ..> Runtime : place setzt Pose und führt die Zeichenreihenfolge nach (drawnAfter)
     BuiltRoom ..> targetAt : Hit-Test im DOM
 
     Game ..> Runtime : useRuntime
@@ -139,7 +141,8 @@ classDiagram
     Game --> ItemActions
     ItemActions --> Inventory : onItemContextMenu, held
     ItemActions --> ContextMenu : Inventar-Menü, inventoryMenu und itemPicks
-    ItemActions ..> Runtime : useHeldItem, Klick mit Gegenstand in der Hand wird useItem (heldClickCommand)
+    ItemActions ..> Runtime : useHeldItem, Klick mit Gegenstand in der Hand wird useItem (heldClickCommand), in Sprechtext oder Sequenz skip
+    ItemActions ..> Runtime : dialogOpened und cutsceneStarted legen zurück und schließen das Inventar-Menü
     ItemActions ..> rightClickAction : Inventar-Rechtsklick, inventoryRightClick
     ContextMenu --> ItemIcon : Gegenstands-Auswahl
     Inventory ..> InventorySource : useSyncExternalStore
@@ -148,7 +151,7 @@ classDiagram
     BuiltRoom ..> WorldState : bindItems entfernt aufgenommene Gegenstände
     Game --> SpeechBubble
     SpeechBubble ..> Runtime : say, sayEnded, actorMoved
-    SpeechBubble ..> ContentIndex : speechPoint
+    SpeechBubble ..> ContentIndex : speechPoint, Nebenfigur an ihrer Pose aus state.figures
     Game --> EndScreen
     EndScreen ..> Runtime : state.ended, gameEnded
     Game --> DialogChoices
@@ -159,7 +162,7 @@ classDiagram
     RoomView --> ContextMenu : useContextMenu, Rechtsklick
     RoomView ..> targetAt : Hit-Test im DOM
     ContextMenu ..> Runtime : menuFor, Auswahl wird interact, useItem, combine oder inspect
-    ContextMenu ..> rightClickAction : Menü nur ohne Skript, im Sprechtext skip, nach dem Ende nichts
+    ContextMenu ..> rightClickAction : Menü nur ohne Skript, in Sprechtext oder Sequenz skip (clickSkips), nach dem Ende nichts
     Component <|-- RoomBoundary
     RoomBoundary --> ErrorRoom : bei Ausnahme
 ```

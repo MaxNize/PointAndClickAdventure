@@ -37,6 +37,9 @@ classDiagram
         speaking: Map
         speech?: SpeechLine, ended: boolean
         dialog?: OpenDialog
+        figures: Map Akteur zu FigureState
+        animating: Map Akteur zu Animation
+        cutscenes: string[]
     }
     class OpenDialog {
         <<type>>
@@ -79,6 +82,7 @@ classDiagram
         say: SpeechLine
         sayEnded, gameEnded
         dialogOpened, dialogOptions, dialogClosed
+        cutsceneStarted, cutsceneEnded mit skipped
         error: RuntimeError
     }
     class Command {
@@ -149,6 +153,7 @@ classDiagram
     EngineEvents ..> OpenDialog : dialogOptions meldet options
     EngineEvents ..> SpeechLine
     GameState *-- PlayerState : player
+    GameState *-- PlayerState : figures, Nebenfiguren nach walkTo/face, flüchtig, leer nach roomEntered (FA-E-20)
     GameState ..|> WorldState : erfüllt strukturell
     GameState ..> StateSnapshot : snapshotState
     EventBus ..> EngineEvents : typisiert durch

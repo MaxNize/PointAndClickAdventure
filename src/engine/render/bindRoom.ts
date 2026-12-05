@@ -1,12 +1,13 @@
 // Verbindet einen gezeichneten Raum mit der Laufzeit (FA-E-07, Engine-Konzept: Eingabe, Zeitmodell).
 // Linksklick → Befehl `walkTo` (auf ein Interaktionsziel zu dessen `walkTo`-Punkt, FA-E-06), während eines Sprechtexts
-// `skip` (FA-E-18). `actorMoved` → Transform des Akteurs und seine Stelle in der Zeichenreihenfolge über `place`
-// (FA-E-02).
+// und einer Zwischensequenz `skip` (FA-E-18, FA-E-20). `actorMoved` → Transform des Akteurs und seine Stelle in der
+// Zeichenreihenfolge über `place` (FA-E-02).
 import { clickCommand } from "../core/interaction/menu.ts";
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { PLAYER } from "../core/runtime/runtime.ts";
 import { bindAnimations } from "./actorAnimation.ts";
 import type { Point } from "../core/schema/index.ts";
+import { leftClickAction } from "./input/rightClick.ts";
 import { targetAt } from "./input/targetAt.ts";
 import { bindItems } from "./items/roomItems.ts";
 import { bindRoomAnimations } from "./roomAnimation.ts";
@@ -30,6 +31,7 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   const off = runtime.events.on("actorMoved", (e) => room.place?.(e.actor, e));
   // Stand der Laufzeit übernehmen, falls er vom Spawn abweicht (z. B. nach erneutem Einhängen).
   room.place?.(PLAYER, runtime.state.player);
+  for (const [actor, pose] of runtime.state.figures) room.place?.(actor, pose); // bewegte Nebenfiguren (FA-E-20)
   // Nach `place`, damit jede Figur ihre Ansicht schon kennt (FA-E-12).
   const offAnimations = bindAnimations(room.animators ?? new Map(), runtime);
   // Raumteile nach visibleIf (FA-E-23).
@@ -41,10 +43,11 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
 
   const onClick = (event: MouseEvent) => {
     if (event.button !== 0) return;
-    if (runtime.state.ended) return; // Nach dem Spielende schickt die Darstellung keine Befehle mehr (FA-E-22).
+    // Nach dem Spielende nichts (FA-E-22), in Sprechtext oder Zwischensequenz `skip` (FA-E-18, FA-E-20).
+    const action = leftClickAction(runtime);
     const point = toRoomPoint(room.element, event.clientX, event.clientY);
-    if (runtime.state.speech) runtime.dispatch({ type: "skip" });
-    else if (point) runtime.dispatch(clickCommand(runtime.content, runtime.state, targetAt(event.target), point));
+    if (action === "skip") runtime.dispatch({ type: "skip" });
+    else if (action === "command" && point) runtime.dispatch(clickCommand(runtime.content, runtime.state, targetAt(event.target), point));
   };
   room.element.addEventListener("click", onClick);
   return () => {

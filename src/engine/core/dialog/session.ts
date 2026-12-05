@@ -3,8 +3,7 @@
 // erfüllter Bedingung an und wartet auf `choose`. Die Option führt ihre Effekte aus und folgt `next` oder beendet bei
 // `end`. Nach außen ist der Dialog ein Blocker: Die Effektliste mit `startDialog` steht, bis der Dialog endet.
 // Der Dialog ist flüchtig und steht nicht im Spielstand. `state.dialog` sagt, ob einer offen ist (z. B. für `save.busy`).
-import { createEffectRunner } from "../effects/runner.ts";
-import type { Blocker, EffectContext } from "../effects/types.ts";
+import type { Blocker, EffectContext, SpawnRunner } from "../effects/types.ts";
 import type { CommandContext, CommandResult } from "../runtime/commands.ts";
 import type { Dialog, DialogNode, Effect } from "../schema/index.ts";
 import { evalCondition } from "../state/conditions.ts";
@@ -34,11 +33,12 @@ const lineEffect = (line: DialogNode["lines"][number]): Effect =>
 
 /**
  * Öffnet `def` am Knoten `start` und liefert den Blocker für den Effekt-Läufer. Der Knoten muss existieren, das prüft
- * der Aufrufer. Meldet `dialogOpened`, je Angebot `dialogOptions` und am Ende `dialogClosed`.
+ * der Aufrufer. Meldet `dialogOpened`, je Angebot `dialogOptions` und am Ende `dialogClosed`. `spawn` liefert den
+ * inneren Läufer für Zeilen und Effekte.
  */
-export function openDialog(ctx: EffectContext, def: Dialog, start: string): Blocker {
+export function openDialog(ctx: EffectContext, def: Dialog, start: string, spawn: SpawnRunner): Blocker {
   const { state, events } = ctx;
-  const sub = createEffectRunner(ctx);
+  const sub = spawn();
   const view: OpenDialog = { dialog: def.id, node: start, options: NONE };
   let phase: Phase;
   let closed = false;
@@ -124,6 +124,15 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string): Bloc
     },
     // `skip` überspringt nur die laufende Zeile (FA-E-18), nicht den Dialog.
     skip: () => sub.skip(),
+    // Vorspulen einer Zwischensequenz (FA-E-20): Zeilen und Effekte enden sofort, bis zur nächsten Auswahl oder zum
+    // Ende. Dort hält auch das Vorspulen an. Höchstens zwei Runden: Effekte der Option, dann der Knoten nach `next`.
+    // Auch nach dem Schließen (Raumwechsel an einer Option), solange der innere Läufer noch `onEnter` abarbeitet.
+    finish() {
+      for (let round = 0; round < 2 && phase.kind !== "choosing" && (!closed || sub.busy); round++) {
+        sub.fastForward();
+        if (!closed) settle();
+      }
+    },
   };
 }
 

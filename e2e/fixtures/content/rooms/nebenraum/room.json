@@ -33,5 +33,12 @@
       "walkTo": { "x": 1000, "y": 880 }
     }
   ],
-  "onEnter": [{ "type": "setFlag", "flag": "nebenraum-betreten" }]
+  "onEnter": [
+    { "type": "setFlag", "flag": "nebenraum-betreten" },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "sequenz-beim-betreten" }, { "not": { "flag": "nebenraum-sequenz-gesehen" } }] },
+      "then": [{ "type": "startCutscene", "cutscene": "nebenraum-sequenz" }]
+    }
+  ]
 }

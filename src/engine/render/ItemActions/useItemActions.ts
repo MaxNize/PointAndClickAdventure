@@ -10,8 +10,8 @@ import { inventoryRightClick } from "../input/rightClick.ts";
 export type ItemActionsState = {
   menu: OpenMenu | undefined;
   /**
-   * Rechtsklick auf einen Inventar-Eintrag, Regel wie im Raum (`rightClick.ts`): während eines Sprechtexts `skip`,
-   * solange sonst ein Skript läuft (z. B. Dialog-Auswahl, FA-E-19) und nach dem Spielende nichts.
+   * Rechtsklick auf einen Inventar-Eintrag, Regel wie im Raum (`rightClick.ts`): während eines Sprechtexts oder einer
+   * Zwischensequenz `skip`, solange sonst ein Skript läuft (z. B. Dialog-Auswahl, FA-E-19) und nach dem Spielende nichts.
    */
   open(item: string, event: MouseEvent): void;
   close(): void;
@@ -37,10 +37,11 @@ export function useItemActions(runtime: Runtime, hold: (item: string) => void): 
   const [menu, setMenu] = useState<OpenMenu>();
   const close = useCallback(() => setMenu(undefined), []);
 
-  // Raumwechsel, Spielende und ein Dialog (FA-E-19) schließen das Menü.
+  // Raumwechsel, Spielende, ein Dialog (FA-E-19) und eine Zwischensequenz (FA-E-20) schließen das Menü.
   useEffect(() => runtime.events.on("roomEntered", close), [runtime, close]);
   useEffect(() => runtime.events.on("gameEnded", close), [runtime, close]);
   useEffect(() => runtime.events.on("dialogOpened", close), [runtime, close]);
+  useEffect(() => runtime.events.on("cutsceneStarted", close), [runtime, close]);
 
   const open = useCallback(
     (item: string, event: MouseEvent) => {

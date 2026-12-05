@@ -1,6 +1,6 @@
 # Klassendiagramm: Effekte
 
-Stand: `main` am 04.12.2026. Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Effekt-Läufer, wartende Effekte, Handler je Effekt-Typ und der eine Weg für Flags und Inventar (`core/effects/`, `core/state/world.ts`, `core/speech/`, `core/dialog/`). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md).
+Stand: `main` am 04.12.2026 mit FA-E-20 (Zwischensequenz). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Effekt-Läufer, wartende Effekte, Handler je Effekt-Typ und der eine Weg für Flags und Inventar (`core/effects/`, `core/state/world.ts`, `core/speech/`, `core/dialog/`, `core/effects/figures/`, `core/effects/cutscene/`). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md).
 
 `Runtime` und `GameState` stehen hier nur als Anker, ihre Felder zeigt das Diagramm der Laufzeit. Wie Effektlisten ablaufen, beschreibt der [Asset-Vertrag: Aktionen](asset-vertrag/aktionen.md#ablauf-zur-laufzeit). Neue Handler kommen in die Registry und, wenn sie eine eigene Datei haben, als Klasse dazu.
 
@@ -36,17 +36,31 @@ classDiagram
         <<type>>
         busy: boolean
         run(effects)
-        tick(dtMs)
+        tick(dtMs) übrige Zeit oder undefined
         skip()
+        fastForward() Vorspulen
     }
     class Blocker {
         <<type>>
         advance(dtMs) number
         skip?()
+        finish?() Endergebnis beim Vorspulen
     }
     class EffectHandlers {
         <<Registry>>
         if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, endGame, changeRoom, startDialog
+        walkTo, face, playAnimation, startCutscene
+        Handler(ctx, effect, spawn)
+    }
+    class figures {
+        <<Handler>>
+        core/effects/figures/: walkTo, face, playAnimation
+        resolveFigure, moveFigures, finishWalk
+    }
+    class startCutscene {
+        <<Handler>>
+        core/effects/cutscene/cutscene.ts
+        playCutscene, clickSkips
     }
     class changeRoom {
         <<Handler>>
@@ -75,9 +89,15 @@ classDiagram
     EffectHandlers *-- pickUp
     EffectHandlers *-- changeRoom
     EffectHandlers *-- startDialog
+    EffectHandlers *-- figures
+    EffectHandlers *-- startCutscene
+    figures ..> GameState : player, figures, animating, actorMoved
+    figures ..> Blocker : walkTo bis Ankunft, playAnimation eine duration
+    startCutscene ..|> Blocker : skip und finish spulen den inneren Läufer vor
+    startCutscene *-- EffectRunner : innerer Läufer über spawn, state.cutscenes
     startDialog ..> DialogSession : wartet bis Dialogende, endet er sofort, kein Warten
     DialogSession ..|> Blocker : skip überspringt nur die laufende Zeile
-    DialogSession *-- EffectRunner : Zeilen als say, Effekte von Knoten und Option
+    DialogSession *-- EffectRunner : über spawn, Zeilen als say, Effekte von Knoten und Option, finish bis zur Auswahl
     DialogSession ..> GameState : state.dialog, schließt bei roomEntered und endGame
     changeRoom ..> GameState : room, Spawn, roomEntered, danach onEnter
     pickUp ..> World : addItem, danach taken-Flag

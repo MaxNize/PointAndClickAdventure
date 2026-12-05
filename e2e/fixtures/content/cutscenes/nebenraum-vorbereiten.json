@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "id": "nebenraum-vorbereiten",
+  "steps": [{ "type": "setFlag", "flag": "sequenz-beim-betreten" }]
+}

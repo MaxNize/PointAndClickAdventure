@@ -35,6 +35,10 @@ export type EngineEvents = {
   dialogOptions: { dialog: string; node: string; options: readonly DialogChoice[] };
   /** Der Dialog ist zu: `end`, Knoten ohne angebotene Option, Raumwechsel oder Spielende (FA-E-19). */
   dialogClosed: { dialog: string };
+  /** Eine Zwischensequenz beginnt (FA-E-20). Bis `cutsceneEnded` schickt ein Klick `skip`. */
+  cutsceneStarted: { cutscene: string };
+  /** Eine Zwischensequenz ist vorbei, abgelaufen oder mit `skip` vorgespult (`skipped`, FA-E-20). */
+  cutsceneEnded: { cutscene: string; skipped: boolean };
 };
 
 export type Listener<T> = (payload: T) => void;
