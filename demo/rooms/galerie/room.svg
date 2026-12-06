@@ -436,7 +436,7 @@
   <path d="M64,1006 C40,930 -10,900 -40,950 M64,1006 C46,880 18,820 -12,836 M64,1006 C66,870 76,800 108,806 M64,1006 C86,890 132,846 164,878 M64,1006 C96,950 150,920 184,962 M64,1006 C60,920 44,860 52,820" fill="none" stroke="#2e1c22" stroke-width="3"/>
   <path d="M24,1020 L106,1020 C104,1044 100,1064 96,1080 L34,1080 C30,1064 26,1044 24,1020 Z" fill="#2e1c22" stroke="#b5665a" stroke-width="1.3" stroke-linejoin="round"/>
   <path d="M27,1044 C52,1050 78,1050 103,1044" fill="none" stroke="#c9824a" stroke-width="2" opacity="0.7"/>
-  <path d="M16,1008 L114,1008 L112,1021 L18,1021 Z" fill="#33202a" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M18,1008 L112,1008 L111,1021 L19,1021 Z" fill="#33202a" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
   <!-- Absperrung, Kordel rechts lose eingehängt -->
   <path d="M374,970 L386,970 L386,1064 L374,1064 Z" fill="#2e1c22"/>
   <path d="M386,972 L386,1062" stroke="#d98a62" stroke-width="1.6"/>
