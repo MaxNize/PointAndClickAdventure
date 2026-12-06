@@ -64,6 +64,10 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `walkthrough.step-invalid` | Schritt im aktuellen Zustand nicht ausführbar |
 | `walkthrough.unsolvable` | Lösungsweg erreicht das Spielende nicht |
 | `walkthrough.checkpoint-duplicate` | Checkpoint-ID doppelt |
+| `walkthrough.missing` | Abspieler: `walkthrough.json` fehlt im Inhaltsordner (FA-DEV-16) |
+| `walkthrough.invalid` | Abspieler: `schemaVersion` oder die Liste `steps` fehlt |
+| `walkthrough.content-invalid` | Abspieler: Startraum des Inhalts nicht ladbar |
+| `walkthrough.step-stuck` | Abspieler: Ein Schritt kommt nicht zur Ruhe, z. B. Dialog ohne Auswahl oder endlose Sequenz. Die Meldung nennt Schritt und Grund |
 | `path.start-outside` | Laufzeit: Start der Wegsuche außerhalb der begehbaren Fläche (FA-E-08), auch beim Effekt `walkTo`, z. B. Nebenfigur außerhalb platziert (FA-E-20) |
 | `path.goal-outside` | Laufzeit: Ziel der Wegsuche außerhalb der begehbaren Fläche, vorher auf die Fläche verschieben (FA-E-09) |
 | `path.unreachable` | Laufzeit: Ziel liegt in der Fläche, aber kein Weg führt hin (FA-E-08). Beim Effekt `walkTo` bleibt die Figur stehen, die Liste läuft weiter (FA-E-20) |
