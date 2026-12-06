@@ -11,6 +11,7 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-06. Das Zie
 | Fehler in deinen Dateien finden | geht: im Browser und mit `npm run validate`, auch in SVG-Dateien und Animationen, siehe [Fehler lesen](#fehler-lesen) |
 | Startdateien für Raum oder Figur anlegen | geht: `npm run scaffold -- room <raum-id>` bzw. `npm run scaffold -- character <figur-id>` (FA-DEV-09). Überschreibt nie etwas. Gegenstand und Rezept folgen. |
 | Hotspot-Aktionen, Dialoge und Zwischensequenzen schreiben | geht: der Validator prüft Form, Verweise, Flags und Dialogknoten, aber nicht, was bei welchem Spielstand passiert |
+| sehen, wo ein Flag oder Gegenstand gesetzt und gelesen wird, und Dialogverläufe als Diagramm | geht: `npm run graph -- --mermaid` schreibt `inhaltsgraph.md` in den Repo-Ordner, siehe [Inhaltsgraph](#inhaltsgraph) (FA-DEV-12) |
 | Aktionen im Spiel ausprobieren | geht: Rechtsklick auf Hotspot, Figur oder Gegenstand öffnet das Kontextmenü mit „Ansehen“ und den Verben aus `room.json`. Nach der Auswahl läuft die Figur hin, dann laufen die Effekte, z. B. „Ansehen“ und „Reden“ mit Textblase, „Nehmen“ legt den Gegenstand ins Inventar. Ein Linksklick auf ein Ziel lässt die Figur zu dessen `walkTo`-Punkt laufen (FA-E-05, FA-E-06, FA-G-09). Mit Gegenständen im Inventar stehen dort „Gegenstand benutzen …“ bzw. „Geben …“, siehe nächste Zeile. |
 | Gegenstände anwenden, geben und kombinieren | geht: „Gegenstand benutzen …“ (bei Figuren „Geben …“) im Kontextmenü zeigt die Gegenstände des Inventars, nach der Wahl läuft die Figur hin, dann laufen die Effekte aus `useItem` am Hotspot bzw. `give` an der Figur (FA-E-14). Rechtsklick auf einen Gegenstand im Inventar: „Ansehen“ sagt `description`, „Kombinieren mit …“ führt `combine` aus `item.json` aus, in beiden Reihenfolgen (FA-E-15), „Benutzen mit …“ nimmt ihn in die Hand, der nächste Klick auf ein Ziel wendet ihn an. Ohne Eintrag erscheinen die Standardtexte aus `game.json`, nichts wird verbraucht. Verbrauchen geht nur mit `removeItem` im Eintrag. |
 | Dialoge im Spiel abspielen | geht: `startDialog` an einem Verb, z. B. `talk`. Die Zeilen erscheinen als Textblasen (ein Klick überspringt eine Zeile), danach unten die Auswahl mit den Optionen, deren `if` erfüllt ist. Ein Klick wählt (FA-E-19). Ohne Kontextmenü starten: Browser-Konsole, `window.__engine.runEffects([{ "type": "startDialog", "dialog": "<dialog-id>" }])`. Direkt an einem Knoten starten: `http://localhost:5173/?dialog=<dialog-id>&node=<knoten>` öffnen, ohne `node` am Startknoten. Ein unbekannter Dialog oder Knoten erscheint im Fehler-Overlay als `content.ref-missing`. Nur im Entwicklungsmodus (FA-DEV-13) |
@@ -25,6 +26,7 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-06. Das Zie
 | das Spielende zeigen (`endGame`) | geht: der Endbildschirm zeigt den Titel aus `game.json` und „Ende“, danach reagiert der Raum nicht mehr. Ausprobieren über eine Aktion mit `endGame` in `room.json` (z. B. ein Verb im Kontextmenü oder ein `useItem`-Eintrag) oder in der Browser-Konsole mit `window.__engine.runEffects([{ type: "endGame" }])`. Ein eigener Abschlusstext geht noch nicht. Neu starten: Seite neu laden (FA-E-22) |
 | Animationen einer Figur ansehen | geht: in der Figuren-Vorschau, siehe [Figuren und Gegenstände](#figuren-und-gegenstände) |
 | Änderungen sehen, ohne von vorn zu spielen | geht: Speichern unter `content/` zeigt die Änderung ohne Neuladen. Raum, Position der Figur, Flags und Inventar bleiben (FA-DEV-08). |
+| den Lösungsweg aufzeichnen | geht: durchspielen, dann im Rekorder **Lösungsweg speichern**, siehe [Lösungsweg aufzeichnen](#lösungsweg-aufzeichnen) (FA-DEV-11) |
 | Koordinaten mit der Maus setzen | teilweise: die begehbare Fläche im Raum-Overlay, Drehpunkte in der Figuren-Vorschau (FA-DEV-10). Spawns, `walkTo`, Tiefe und Basislinien noch im JSON. |
 
 ## Einmal einrichten
@@ -73,6 +75,18 @@ Nur mit `npm run dev`, im fertigen Spiel gibt es das Overlay nicht.
 
 Neue Punkte anlegen oder löschen geht noch nicht. Dafür die Punktliste in `walkable` im JSON ändern.
 
+## Lösungsweg aufzeichnen
+
+Nur mit `npm run dev`. Der Rekorder merkt sich ab dem Spielstart jeden Klick, der im Spiel etwas auslöst.
+
+1. Seite neu laden, damit die Aufnahme am Start beginnt. Dann das Spiel normal spielen.
+2. Unten rechts auf **Rekorder** klicken. Du siehst, wie viele Schritte aufgezeichnet sind.
+3. Optional: eine ID eintragen (z. B. `kiste-offen`) und **Checkpoint** klicken. Der Checkpoint gilt für den letzten Schritt.
+4. Warten, bis die Figur steht und niemand mehr spricht. Dann **Lösungsweg speichern**. Das ersetzt `content/walkthrough.json`.
+5. Prüfen: `node tools/content/demoPlay.mjs content` spielt den Lösungsweg ohne Browser ab. Reicht er noch nicht bis zum Spielende, meldet er `walkthrough.unsolvable`.
+
+Der Rekorder lehnt das Speichern ab, wenn sich der Weg nicht genau nachspielen lässt: Du hast etwas über die Browser-Konsole geändert (`window.__engine.setFlag`, `runEffects`), eine Datei unter `content/` geändert oder zwei Gegenstände kombiniert, während die Figur noch lief. Dann neu laden und neu aufnehmen, beim Kombinieren vorher stehen bleiben.
+
 ## Figuren und Gegenstände
 
 - Eine Figur ist **eine** `character.svg` mit drei Gruppen `view-side` (blickt nach rechts), `view-front`, `view-back`. In jeder Ansicht liegt genau ein Element `data-part="anchor"` am Fußpunkt. Bewegliche Teile tragen `data-part`, z. B. `kopf`, `arm-links`. Details: [Figur](../../architektur/asset-vertrag/figur.md).
@@ -90,6 +104,17 @@ Gespräch oder kleine Szene skizzieren und Claude Code mit „Dialog anlegen“ 
 - Flags, die gelesen, aber nie gesetzt werden,
 - Verweise auf Figuren, Gegenstände, Räume oder Dialoge, die es nicht gibt.
 
+### Inhaltsgraph
+
+`npm run graph -- --mermaid` erzeugt `inhaltsgraph.md` im Repo-Ordner (für einen anderen Inhaltsordner `npm run graph -- demo --mermaid`). Ansehen in einer Markdown-Vorschau, die Mermaid darstellt, oder einen Diagrammblock auf [mermaid.live](https://mermaid.live) einfügen. Die Datei zeigt:
+
+- **Nie gesetzte Flags** mit Datei und Ort.
+- **Flags und Gegenstände:** Pfeil von der Datei zum Flag heißt „setzt“, gestrichelt „löscht“, vom Flag zur Datei „liest“. Bei Gegenständen steht der Effekt am Pfeil, z. B. `addItem`, `pickUp`, `placed` (im Raum platziert), `hasItem`, `useItem`, `give`, `combine`. „Standard“ heißt: „Nehmen“ eines Gegenstands ohne eigene `verbs`, das steht nicht in der Datei, setzt aber `item.<raum>.<gegenstand>.taken`.
+- **pickUp ohne festen Raum:** `pickUp` in Dialog oder Zwischensequenz nimmt den Gegenstand im Raum, in dem es gerade läuft. Welches taken-Flag es setzt, steht deshalb nur hier.
+- **Je Dialog** die Knoten, die Optionen als Pfeile und „Ende“, auch für Knoten ohne Optionen.
+
+Die Datei wird nicht eingecheckt, nach jeder Änderung neu erzeugen. Ohne `--mermaid` kommt der Graph als JSON ins Terminal, für Agenten und Skripte.
+
 ## Fehler lesen
 
 Jeder Fehler hat die Form `<code> <datei> <ort>: <meldung>`, z. B.
@@ -98,7 +123,7 @@ Jeder Fehler hat die Form `<code> <datei> <ort>: <meldung>`, z. B.
 content.ref-missing content/rooms/labor/room.json hotspots.hotspot-tuer.exit: Raum „keller“ gibt es nicht
 ```
 
-Alle Codes stehen in den [Fehlercodes](../../architektur/asset-vertrag/fehlercodes.md). `npm run validate` prüft auch die SVG-Dateien und Animationen, z. B. verbotene Elemente, IDs, Ebenen, Hotspots und Raumteile im Abgleich mit `room.json`, Ansichten und Anker von Figuren, Drehpunkte und Keyframes. `animations.json` darf vorerst fehlen.
+Alle Codes stehen in den [Fehlercodes](../../architektur/asset-vertrag/fehlercodes.md). `npm run validate` prüft auch die SVG-Dateien und Animationen, z. B. verbotene Elemente, IDs, Ebenen, Hotspots und Raumteile im Abgleich mit `room.json`, Ansichten und Anker von Figuren, Drehpunkte und Keyframes. `animations.json` darf vorerst fehlen, aber jede Animation, die ein `playAnimation` nennt, muss darin stehen (`content.animation-missing`). `make ci` führt denselben Validator über `demo/` und `content/` aus, ein Fehler dort macht den Lauf rot.
 
 Ist ein Raum ungültig, zeigt das Spiel an seiner Stelle den **Fehlerraum**: Fehlercode, Datei und Meldung, z. B. `content.schema content/rooms/labor/room.json`. Das Spiel stürzt nicht ab. Datei korrigieren, dann erscheint der Raum wieder.
 

@@ -38,7 +38,7 @@ export async function readContentJson(path: string): Promise<unknown> {
   return JSON.parse(await call(path)) as unknown;
 }
 
-/** Schreibt `data` als JSON in eine vorhandene Datei unter content/. */
+/** Schreibt `data` als JSON in eine vorhandene Datei unter content/. Neu anlegen lässt sich nur content/walkthrough.json (FA-DEV-11). */
 export async function writeContentJson(path: string, data: unknown): Promise<void> {
   await call(path, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
 }

@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "validate": "node tools/content/validate.mjs",
     "validate:demo": "node tools/content/validate.mjs demo",
+    "graph": "node tools/content/graph.mjs",
     "demo": "node tools/content/demo.mjs",
     "demo:build": "node tools/content/demo.mjs build",
     "demo:preview": "node tools/content/demo.mjs preview",

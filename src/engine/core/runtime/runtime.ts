@@ -7,6 +7,7 @@ import { createEffectRunner } from "../effects/runner.ts";
 import { createApproach } from "../interaction/approach.ts";
 import { partChanges, partVisibility } from "../scene/parts.ts";
 import { onEnterOf } from "../effects/room/changeRoom.ts";
+import { memorySaveStore, type SaveStore } from "../save/saveStore.ts";
 import type { ContentError, Effect, Facing } from "../schema/index.ts";
 import { createWorld } from "../state/world.ts";
 import { activityOf, advanceSpeaking, startSpeaking, type ActorActivity } from "./activity.ts";
@@ -29,6 +30,8 @@ export type Runtime = {
   runEffects(effects: readonly Effect[]): void;
   /** true, solange ein Effekt blockiert oder Effekte warten (FA-E-17). */
   readonly busy: boolean;
+  /** true, solange eine Aktion auf die Ankunft der Spielfigur wartet (Anlaufweg, FA-E-06). Nur lesen, z. B. für den Rekorder (FA-DEV-11). */
+  readonly approaching: boolean;
   /**
    * Prüft und führt einen Befehl aus. Ein Fehler wird zusätzlich als Ereignis `error` gemeldet. Solange `busy` gilt,
    * lehnt er Befehle mit `command.busy` ab (Ausnahmen: `ALLOWED_WHILE_BUSY` in commands.ts).
@@ -62,7 +65,7 @@ export type Runtime = {
    * wieder da ist. `loadErrors` sind die Ladefehler des neuen Inhalts (FA-E-16: ungültige Räume).
    */
   replaceContent(content: ContentIndex, loadErrors?: readonly ContentError[]): void;
-} & StartAt; // startCutsceneAt, startDialogAt (FA-DEV-13, FA-DEV-14)
+} & StartAt; // startCutsceneAt, startDialogAt, starts (FA-DEV-13, FA-DEV-14)
 
 /** Zustand eines Akteurs (FA-E-12): Spielfigur und bewegte Nebenfiguren laufen, dazu `playAnimation` (FA-E-20). */
 export function actorActivity(state: GameState, actor: string): ActorActivity {
@@ -73,8 +76,11 @@ export function actorActivity(state: GameState, actor: string): ActorActivity {
 /**
  * Laufzeit mit der Spielfigur aus game.json am Spawn `start.spawn` im Raum `start.room`. `loadErrors` sind die Fehler
  * beim Laden von `content`. Damit unterscheidet der Raumwechsel einen ungültigen von einem fehlenden Raum (FA-E-16).
+ * `saveStore` ist der Speicherplatz für `save` (FA-E-21) und `load` (NF-V-03), ohne Angabe einer im Arbeitsspeicher.
  */
-export function createRuntime(content: ContentIndex, start: { room: string; spawn: string }, loadErrors: readonly ContentError[] = []): Runtime {
+export function createRuntime(
+  content: ContentIndex, start: { room: string; spawn: string }, loadErrors: readonly ContentError[] = [], saveStore: SaveStore = memorySaveStore(),
+): Runtime {
   const state = initialGameState(content, start.room, start.spawn);
   const events = createEventBus<EngineEvents>();
   // Einziger Weg für Flag- und Inventarwechsel. `changeWorld` meldet dabei die Raumteile (FA-E-17, FA-E-23).
@@ -124,8 +130,11 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
     get busy() {
       return effects.busy;
     },
+    get approaching() {
+      return approach.pending;
+    },
     dispatch(command) {
-      const ctx = { content, state, effects, busy: effects.busy, approach, runEffects: (list: readonly Effect[]) => effects.run(list) };
+      const ctx = { content, state, effects, busy: effects.busy, approach, runEffects: (list: readonly Effect[]) => effects.run(list), saveStore, events };
       const result = refuseAfterEnd(state) ?? runCommand(ctx, command);
       if (!result.ok) events.emit("error", result.error);
       syncActivities();
