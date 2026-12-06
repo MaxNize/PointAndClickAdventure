@@ -154,7 +154,7 @@ classDiagram
     GameState ..> SavedState : toSavedState, Inventar in Inventar-Reihenfolge
     CommandContext ..> SavedState : load im Ruhezustand, sonst load.busy, prüft (state.*), übernimmt, meldet zuletzt roomEntered
     Runtime *-- Approach : arrive im tick, cancel bei roomEntered und gameEnded
-    CommandContext o-- Approach : interact, cancel je Befehl
+    CommandContext o-- Approach : interact, cancel je Befehl außer skip, choose, save und load
     CommandContext ..> InventoryCommands : useItem über Approach, combine und inspect sofort
     InventoryCommands ..> InteractionTarget : findTarget, Eintrag oder Standardtext
     Runtime ..> CommandResult

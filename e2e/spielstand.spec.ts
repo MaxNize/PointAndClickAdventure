@@ -58,7 +58,9 @@ test("NF-V-03: speichern, neu laden, laden: abweichende Zustandsfelder 0", async
   await expect(page.locator('svg[data-room="nebenraum"] > g[data-actor="player"]')).toBeAttached();
   await expect(page.locator('svg[data-room="nebenraum"] [data-part="licht"]')).toBeVisible();
   expect(await inventoryOrder(page)).toEqual(["trank", "kugel"]);
+  await page.evaluate((key) => localStorage.removeItem(key), SAVE_KEY);
   await button(page, "Speichern").click();
+  await expect(feedback(page)).toHaveText("Gespeichert.");
   expect(await stored(page), "erneut gespeichert: derselbe Text, auch die Inventar-Reihenfolge").toBe(text);
 });
 

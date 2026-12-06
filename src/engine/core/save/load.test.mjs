@@ -75,7 +75,8 @@ test("NF-V-03: speichern, neue Laufzeit, laden: abweichende Zustandsfelder 0, In
   assert.deepEqual(load(rt), { ok: true });
   assert.deepEqual(deviations(snapshotState(rt.state), snapshotState(before.state)), []);
   assert.deepEqual([...rt.state.inventory], [["trank", 2], ["kugel", 1]], "Inventar-Reihenfolge");
-  rt.dispatch({ type: "save" });
+  store.write("überschrieben");
+  assert.deepEqual(rt.dispatch({ type: "save" }), { ok: true });
   assert.equal(store.read(), saved, "erneut gespeichert: derselbe Text");
 });
 
