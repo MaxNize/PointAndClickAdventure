@@ -31,7 +31,7 @@ export function steps(root) {
     },
     {
       id: "EP-09 Secrets", story: "EP-09", rule: "ci.secrets_found", file: ".gitleaks.toml",
-      cmd: ["gitleaks", "git", "--no-banner", "--redact", "--config", ".gitleaks.toml", "--log-opts=--all", "."],
+      cmd: ["gitleaks", "git", "--no-banner", "--verbose", "--redact", "--config", ".gitleaks.toml", "--log-opts=--all", "."],
       optional: true, probe: ["version"], install: "Installieren: docs/architektur/gates.md#secret-scan-ep-09",
       hint: "Bei Fund: Secret widerrufen, nicht allowlisten. Fehlt gitleaks: siehe docs/architektur/gates.md#secret-scan-ep-09",
     },

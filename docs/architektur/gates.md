@@ -19,7 +19,7 @@ Ein Fehler steht als `<regel> <datei> <meldung>` auf stderr, darüber die Ausgab
 
 ## Secret-Scan (EP-09)
 
-Gitleaks prüft die gesamte Git-History auf Secrets (Zusage: 0 Funde). Der Schritt steht in `make ci` (Regel `ci.secrets_found`), nicht als eigener Workflow-Schritt. Der Aufruf ist `gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=--all .`: alle Commits aller Branches, Funde ohne Secret-Wert in der Ausgabe.
+Gitleaks prüft die gesamte Git-History auf Secrets (Zusage: 0 Funde). Der Schritt steht in `make ci` (Regel `ci.secrets_found`), nicht als eigener Workflow-Schritt. Der Aufruf ist `gitleaks git --no-banner --verbose --redact --config .gitleaks.toml --log-opts=--all .`: alle Commits aller Branches, Funde stehen mit Datei, Commit und Regel in der Ausgabe, der Secret-Wert ist geschwärzt. Merge-Commits tragen keinen eigenen Diff und zählen nicht als gescannte Commits. In der CI zählen auch Remote-Branches: Ein Secret auf einem fremden, noch nicht gemergten Branch macht jeden PR rot, bis es widerrufen und der Branch bereinigt ist.
 
 | Wo | Verhalten |
 |---|---|

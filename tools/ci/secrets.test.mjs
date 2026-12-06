@@ -32,7 +32,7 @@ test("EP-09: Schrittliste scannt die gesamte History mit .gitleaks.toml und redi
   assert.ok(s, "gitleaks-Schritt fehlt");
   assert.equal(s.cmd[0], "gitleaks");
   assert.equal(s.optional, true);
-  for (const arg of ["git", "--redact", "--log-opts=--all", ".gitleaks.toml"]) assert.ok(s.cmd.includes(arg), `Argument fehlt: ${arg}`);
+  for (const arg of ["git", "--verbose", "--redact", "--log-opts=--all", ".gitleaks.toml"]) assert.ok(s.cmd.includes(arg), `Argument fehlt: ${arg}`);
 });
 
 test("EP-09: fehlendes gitleaks wird lokal sichtbar übersprungen und gezählt, kein stilles Grün", () => {
@@ -58,7 +58,7 @@ test("EP-09: .gitleaks.toml erweitert die Default-Regeln und hat keine Pfad-Allo
 test("EP-09: gitleaks läuft im Job ci-status über die ganze History, mit gepinnter Version und Prüfsumme", () => {
   const yml = read(".github/workflows/ci.yml").replaceAll("\r\n", "\n");
   const job = yml.slice(yml.indexOf("\n  ci-status:"));
-  assert.ok(job.length > 0, "Job ci-status fehlt");
+  assert.ok(yml.includes("\n  ci-status:"), "Job ci-status fehlt");
   assert.match(job, /fetch-depth: 0/, "checkout ohne fetch-depth: 0");
   assert.match(job, /is-shallow-repository/);
   assert.match(job, /GITLEAKS_VERSION: \d+\.\d+\.\d+/);
@@ -83,5 +83,9 @@ test("EP-09: gitleaks findet ein Secret in der History und meldet es ohne Wert",
   const args = cmd.slice(1).map((a) => (a === ".gitleaks.toml" ? path.join(ROOT, ".gitleaks.toml") : a));
   const r = spawnSync(cmd[0], args, { cwd: dir, encoding: "utf8" });
   assert.equal(r.status, 1, "Secret nur in älterem Commit muss gefunden werden: " + r.stderr);
-  assert.doesNotMatch(r.stdout + r.stderr, new RegExp(secret), "der Wert darf nicht in der Ausgabe stehen");
+  const out = r.stdout + r.stderr;
+  assert.match(out, /File:\s+config\.txt/, "Fund muss die Datei nennen");
+  assert.match(out, /RuleID:\s+github-pat/, "Fund muss die Regel nennen");
+  assert.match(out, /Commit:\s+[0-9a-f]{40}/, "Fund muss den Commit nennen");
+  assert.doesNotMatch(out, new RegExp(secret), "der Wert darf nicht in der Ausgabe stehen");
 });
