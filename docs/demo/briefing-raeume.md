@@ -1,8 +1,8 @@
 # Briefing für Claude Design: Räume
 
-> **Abgleich offen:** Hotspots und Raumteile stammen aus [raeume.md](raeume.md) und dem Vertrag des Demo-Pakets. Nach der Integration werden die Listen jeder Raumvorlage gegen die fertige `room.json` abgeglichen.
+> **Abgleich:** Galerie, Werkstatt, Bühne und Maschinenraum sind mit den fertigen `room.json` und `room.svg` abgeglichen. Die Foyer-Vorlage wird nach Fertigstellung des Foyers abgeglichen.
 
-Teil des [Briefings für Claude Design](briefing-uebersicht.md). Diese Datei enthält, was für alle fünf Räume gilt. Die Räume selbst stehen in je einer Datei: [foyer](briefing-raum-foyer.md), [galerie](briefing-raum-galerie.md), [werkstatt](briefing-raum-werkstatt.md), [buehne](briefing-raum-buehne.md), [maschinenraum](briefing-raum-maschinenraum.md). Regeln und Fehlercodes: [Asset-Vertrag: Raum](../architektur/asset-vertrag/raum.md).
+Teil des [Briefings für Claude Design](briefing-uebersicht.md). Diese Datei enthält, was für alle fünf Räume gilt. Die Räume selbst stehen in je einer Datei: [foyer](briefing-raum-foyer.md), [galerie](briefing-raum-galerie.md), [werkstatt](briefing-raum-werkstatt.md), [buehne](briefing-raum-buehne.md), [maschinenraum](briefing-raum-maschinenraum.md). Jede Raumvorlage enthält zusätzlich die Raumdaten aus der `room.json` (Logik, Bedingungen, Animationen). Sie sind für das Team gedacht, nicht für Claude Design. Regeln und Fehlercodes: [Asset-Vertrag: Raum](../architektur/asset-vertrag/raum.md).
 
 ## Was die Engine mit der Raum-SVG macht
 
@@ -39,11 +39,13 @@ Technische Vorgaben für jeden Raum (verbindlich):
 - Drehpunkte: Ein Teil, das sich dreht oder skaliert, ist um seinen Drehpunkt gezeichnet:
   Zahnräder genau zentriert, Pendelndes hängt am Drehpunkt, Flammen stehen mit dem Fuß darauf.
 - Kein transform-Attribut an Ebenen, Teilen und Gruppen dazwischen. Alle Koordinaten absolut.
+  Innerhalb eines Teils darf ein Element ein transform tragen, z. B. ein schief hängender Stempel.
 - Boden: Die begehbare Fläche ist freier Boden ohne Gegenstände.
 - Löcher: Jedes Loch der Fläche ist ein sichtbares Hindernis, das mit seinem Fuß genau im Loch steht.
 - Mittelebenen: Lage und Maße des Objekts wie im Raumblock, sein Fuß steht auf dem Loch.
   Es liegt in der Gruppe seiner Ebene und nirgends sonst.
 - Zeichne keine Personen und keine aufnehmbaren Gegenstände in den Raum.
+  Gemalte Bilder, Statuen und Büsten sind erlaubt, sie sind Exponate.
 - layer-foreground endet mit einer Vignette über das ganze Bild:
   <rect x="0" y="0" width="1920" height="1080" fill="url(#vignette)"/>,
   radialGradient Mitte (960,540), Schwarz, innen 0 %, außen 25 % Deckkraft.
@@ -89,7 +91,7 @@ Für jeden Raum, zusätzlich zur Checkliste in der Raumvorlage:
 1. Block „Stil“ aus der [Übersicht](briefing-uebersicht.md#block-stil) kopieren.
 2. Block des Raums aus seiner Vorlage darunter kopieren.
 3. Block „Raum, gemeinsam“ von oben darunter kopieren.
-4. Gerüst-SVG des Raums als Lageplan anhängen.
+4. Die aktuelle SVG des Raums als Lageplan anhängen. Den Abschnitt „Raumdaten“ nicht mitschicken.
 5. Ergebnis unter `demo/rooms/<raum-id>/room.svg` ablegen und den [Rückweg](briefing-uebersicht.md#rückweg) gehen.
 
 Ein Raum je Anfrage. Erst den nächsten Raum beginnen, wenn der Validator 0 Fehler meldet.

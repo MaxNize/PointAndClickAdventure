@@ -1,6 +1,6 @@
 # Briefing für Claude Design: Übersicht
 
-> **Abgleich offen:** Die Listen in diesem Briefing stammen aus [raeume.md](raeume.md), dem Vertrag des Demo-Pakets und dem Gerüst unter `demo/`. Die Raum-Agenten ergänzen parallel Hotspots und Raumteile. Nach der Integration werden alle IDs, Teile und Boxen gegen die fertigen `room.json` abgeglichen. Erst danach geht das Briefing an Claude Design.
+> **Abgleich:** Galerie, Werkstatt, Bühne, Maschinenraum, Figuren und Gegenstände sind gegen die fertigen Dateien unter `demo/` abgeglichen. Die Foyer-Vorlage wird nach Fertigstellung des Foyers abgeglichen. Bis dahin geht das Foyer nicht an Claude Design.
 
 Dieses Briefing beschreibt die 15 SVG-Dateien des Demo-Pakets „Das Kabinett der Kunststücke“ (FA-DEV-16). Claude Design zeichnet die Grafik neu, alle JSON-Dateien bleiben unverändert. Damit der Tausch ohne Nacharbeit gelingt, gibt jede Vorlage die Gestaltung und den technischen Vertrag vor. Format und Ablauf folgen dem [Briefing für Claude Design](../architektur/claude-design-briefing.md), der Stil dem [Artstyle](../creative/guides/artstyle.md), die Regeln dem [Asset-Vertrag](../architektur/asset-vertrag/README.md).
 
@@ -65,44 +65,45 @@ spielrelevanten Gegenständen. Wenige große Formen, ruhig und gut lesbar.
 2. Block des Assets aus seiner Datei: Gestaltung, danach „Technische Vorgaben … (verbindlich)“.
 3. Gemeinsamer Block der Asset-Art: [Raum](briefing-raeume.md#block-raum-gemeinsam), [Figur](briefing-figuren.md#block-figur-gemeinsam), [Gegenstand im Raum oder Icon](briefing-gegenstaende.md#gemeinsame-blöcke).
 
-Hänge die Gerüst-Datei vom Zielpfad an (Stand nach der Integration) und schreibe dazu: „Lageplan: Die angehängte Datei zeigt nur, wo die Objekte liegen. Gruppen, IDs, Teile und Hotspots stehen im Text. Bei Abweichung gilt der Text.“
+Hänge die aktuelle Datei vom Zielpfad an und schreibe dazu: „Lageplan: Die angehängte Datei zeigt, wo die Objekte liegen. Gruppen, IDs, Teile und Hotspots stehen im Text. Bei Abweichung gilt der Text.“
 
-Reihenfolge: Räume zuerst, sie legen Licht und Dunkelstufen fest. Danach die Figuren, sie müssen sich vom Raum abheben. Zuletzt die Gegenstände.
+Reihenfolge: erst die Gegenstände, sie sind klein und legen das Siegel-Motiv fest. Dann die Räume, sie legen Licht und Dunkelstufen fest. **Die Figuren zuletzt und nur mit exakter Geometrie:** Ihre Animationen sind an die gezeichneten Gelenke gebunden. Warum das der heikelste Teil ist, steht in den [Figuren](briefing-figuren.md#der-heikelste-teil).
 
 | Nr. | Asset | Vorlage | Zielpfad |
 |---|---|---|---|
-| 1 | Raum Foyer | [foyer](briefing-raum-foyer.md) | `demo/rooms/foyer/room.svg` |
-| 2 | Raum Galerie | [galerie](briefing-raum-galerie.md) | `demo/rooms/galerie/room.svg` |
-| 3 | Raum Werkstatt | [werkstatt](briefing-raum-werkstatt.md) | `demo/rooms/werkstatt/room.svg` |
-| 4 | Raum Bühne | [buehne](briefing-raum-buehne.md) | `demo/rooms/buehne/room.svg` |
-| 5 | Raum Maschinenraum | [maschinenraum](briefing-raum-maschinenraum.md) | `demo/rooms/maschinenraum/room.svg` |
-| 6 | Figur Lio | [Figuren](briefing-figuren.md#lio) | `demo/characters/lio/character.svg` |
-| 7 | Figur Kolben | [Figuren](briefing-figuren.md#kolben) | `demo/characters/kolben/character.svg` |
-| 8 | Figur Hubert | [Figuren](briefing-figuren.md#hubert) | `demo/characters/hubert/character.svg` |
-| 9 | Siegel im Raum | [Gegenstände](briefing-gegenstaende.md#siegel) | `demo/items/siegel/world.svg` |
-| 10 | Siegel, Icon | [Gegenstände](briefing-gegenstaende.md#siegel) | `demo/items/siegel/icon.svg` |
-| 11 | Ölkanne im Raum | [Gegenstände](briefing-gegenstaende.md#ölkanne) | `demo/items/oelkanne/world.svg` |
-| 12 | Ölkanne, Icon | [Gegenstände](briefing-gegenstaende.md#ölkanne) | `demo/items/oelkanne/icon.svg` |
-| 13 | Zahnrad, Icon | [Gegenstände](briefing-gegenstaende.md#zahnrad-und-geöltes-zahnrad) | `demo/items/zahnrad/icon.svg` |
-| 14 | Geöltes Zahnrad, Icon | [Gegenstände](briefing-gegenstaende.md#zahnrad-und-geöltes-zahnrad) | `demo/items/zahnrad-geoelt/icon.svg` |
-| 15 | Funkenpulver, Icon | [Gegenstände](briefing-gegenstaende.md#funkenpulver) | `demo/items/funkenpulver/icon.svg` |
+| 1 | Siegel im Raum | [Gegenstände](briefing-gegenstaende.md#siegel) | `demo/items/siegel/world.svg` |
+| 2 | Siegel, Icon | [Gegenstände](briefing-gegenstaende.md#siegel) | `demo/items/siegel/icon.svg` |
+| 3 | Ölkanne im Raum | [Gegenstände](briefing-gegenstaende.md#ölkanne) | `demo/items/oelkanne/world.svg` |
+| 4 | Ölkanne, Icon | [Gegenstände](briefing-gegenstaende.md#ölkanne) | `demo/items/oelkanne/icon.svg` |
+| 5 | Zahnrad, Icon | [Gegenstände](briefing-gegenstaende.md#zahnrad-und-geöltes-zahnrad) | `demo/items/zahnrad/icon.svg` |
+| 6 | Geöltes Zahnrad, Icon | [Gegenstände](briefing-gegenstaende.md#zahnrad-und-geöltes-zahnrad) | `demo/items/zahnrad-geoelt/icon.svg` |
+| 7 | Funkenpulver, Icon | [Gegenstände](briefing-gegenstaende.md#funkenpulver) | `demo/items/funkenpulver/icon.svg` |
+| 8 | Raum Galerie | [galerie](briefing-raum-galerie.md) | `demo/rooms/galerie/room.svg` |
+| 9 | Raum Werkstatt | [werkstatt](briefing-raum-werkstatt.md) | `demo/rooms/werkstatt/room.svg` |
+| 10 | Raum Bühne | [buehne](briefing-raum-buehne.md) | `demo/rooms/buehne/room.svg` |
+| 11 | Raum Maschinenraum | [maschinenraum](briefing-raum-maschinenraum.md) | `demo/rooms/maschinenraum/room.svg` |
+| 12 | Raum Foyer (erst nach dem Abgleich) | [foyer](briefing-raum-foyer.md) | `demo/rooms/foyer/room.svg` |
+| 13 | Figur Lio | [Figuren](briefing-figuren.md#lio) | `demo/characters/lio/character.svg` |
+| 14 | Figur Kolben | [Figuren](briefing-figuren.md#kolben) | `demo/characters/kolben/character.svg` |
+| 15 | Figur Hubert | [Figuren](briefing-figuren.md#hubert) | `demo/characters/hubert/character.svg` |
 
 ## Rückweg
 
 1. In Claude Design als einzelne SVG exportieren.
-2. Datei unter dem Zielpfad ablegen. Sie ersetzt das Gerüst, sonst ändert sich nichts unter `demo/`.
-3. `node tools/content/validate.mjs demo` ausführen. Erwartet: 0 Fehler.
+2. Datei unter dem Zielpfad ablegen. Sie ersetzt die bisherige Grafik, sonst ändert sich nichts unter `demo/`.
+3. `npm run validate:demo` ausführen (gleichwertig: `node tools/content/validate.mjs demo`). Erwartet: 0 Fehler.
 4. Meldet der Validator Fehler, die Meldung wörtlich an Claude Design geben („Korrigiere: `room.part-unmapped` – Teil „xyz“ …“) und neu exportieren.
-5. Spiel starten: PowerShell `$env:CONTENT_DIR="demo"; npm run dev`, Bash `CONTENT_DIR=demo npx vite`.
-6. Im Entwicklungsmodus Hotspots einblenden (FA-DEV-05) und die Abnahme-Checkliste der Vorlage abhaken.
+5. Spiel starten: `npm run demo`. Solange es das Skript noch nicht gibt: PowerShell `$env:CONTENT_DIR="demo"; npm run dev`, Bash `CONTENT_DIR=demo npx vite`.
+6. Die Abnahme-Checkliste der Vorlage abhaken. Fläche und Löcher zeigt das Raum-Overlay oben rechts. Figuren in der Figuren-Vorschau `/?dev=figuren` jede Animation abspielen lassen.
 7. Liegt ein Objekt neben seinem Hotspot, Loch oder Drehpunkt, wird die SVG korrigiert, nicht das JSON.
+8. Danach `git status`: Geändert ist nur die eine SVG. Hat ein Dev-Werkzeug in `demo/` geschrieben, mit `git restore demo/<pfad>` zurücksetzen.
 
-Nur wenn eine Korrektur der SVG nicht gelingt, dürfen im JSON `walkable`, `walkTo`, `spawns`, `origin`, Basislinien, `pivots` und Platzierungen nachgezogen werden. IDs, Teilnamen, Flags und Logik bleiben immer.
+Nur wenn eine Korrektur der SVG nicht gelingt, dürfen im JSON `walkable`, `walkTo`, `spawns`, `origin`, Basislinien und Platzierungen nachgezogen werden. IDs, Teilnamen, Flags und Logik bleiben immer. Bei Figuren hilft das Nachziehen von `pivots` nicht: Die Keyframes in `animations.json` rechnen mit der gezeichneten Geometrie.
 
 ## Abnahme-Checkliste
 
 - [ ] Alle 15 Dateien liegen unter ihrem Zielpfad, keine weitere Datei unter `demo/`.
-- [ ] `node tools/content/validate.mjs demo`: 0 Fehler.
+- [ ] `npm run validate:demo` (oder `node tools/content/validate.mjs demo`): 0 Fehler.
 - [ ] Jede Datei hat ihre eigene Checkliste bestanden.
 - [ ] Kein JSON geändert, oder jede Änderung betrifft nur die oben erlaubten Felder.
 - [ ] Alle Assets entstehen im Team, keine fremden Vorlagen ([Entscheidungen](../entscheidungen.md)).

@@ -1,6 +1,6 @@
 # Briefing für Claude Design: Gegenstände
 
-> **Abgleich offen:** Gegenstände, viewBoxen und Anker stammen aus dem Vertrag des Demo-Pakets und dem Gerüst unter `demo/items/`. Nach der Integration werden sie gegen die fertigen `item.json` und die Platzierungen in den `room.json` abgeglichen.
+> **Abgeglichen:** Arten, Höchstmengen, viewBoxen, Anker und Platzierungen stimmen mit `demo/items/*/item.json`, den SVGs und den `room.json` überein.
 
 Teil des [Briefings für Claude Design](briefing-uebersicht.md). Regeln und Fehlercodes: [Asset-Vertrag: Gegenstand](../architektur/asset-vertrag/gegenstand.md).
 
@@ -137,7 +137,7 @@ Ein helles Etikett mit angedeuteten Zeilen als Pfad. Über dem Deckel springen z
 
 ## Abnahme-Checkliste
 
-- [ ] `node tools/content/validate.mjs demo`: 0 Fehler, auch kein `item.anchor-missing`, `item.icon-missing`, `svg.viewbox`.
+- [ ] `npm run validate:demo` (oder `node tools/content/validate.mjs demo`): 0 Fehler, auch kein `item.anchor-missing`, `item.icon-missing`, `svg.viewbox`.
 - [ ] `siegel/world.svg` mit viewBox `0 0 80 80` und Anker (40,79), `oelkanne/world.svg` mit `0 0 90 110` und Anker (45,109).
 - [ ] Alle Icons mit viewBox `0 0 128 128`, ohne Hintergrund, Inhalt innerhalb 8–120.
 - [ ] Im Spiel: Siegel in der Galerie steht auf dem Boden und ist im Lichtkegel klar zu finden.
@@ -151,7 +151,7 @@ Ein helles Etikett mit angedeuteten Zeilen als Pfad. Über dem Deckel springen z
 1. Block „Stil“ aus der [Übersicht](briefing-uebersicht.md#block-stil) kopieren.
 2. Block des Gegenstands von oben darunter kopieren, bei Siegel und Ölkanne dazu den Block „im Raum“ oder „als Icon“.
 3. Für `world.svg` den Block „Gegenstand im Raum“, für `icon.svg` den Block „Inventar-Icon“ darunter kopieren.
-4. Gerüst-Datei vom Zielpfad als Lageplan anhängen.
+4. Die aktuelle Datei vom Zielpfad als Lageplan anhängen.
 5. Ergebnis zurück an den Zielpfad, `item.json` bleibt.
 
 Eine Datei je Anfrage, sieben Anfragen. Reihenfolge: Siegel im Raum, Siegel-Icon, Ölkanne im Raum, Ölkanne-Icon, Zahnrad, geöltes Zahnrad, Funkenpulver.
