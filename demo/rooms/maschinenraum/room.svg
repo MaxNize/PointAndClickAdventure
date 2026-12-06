@@ -126,10 +126,10 @@
     <rect x="1530" y="430" width="70" height="80" rx="6" fill="#4a2c33" stroke="#c9824a" stroke-width="2"/>
     <path d="M1542,452 L1588,452 M1542,468 L1588,468 M1542,484 L1576,484" stroke="#c9824a" stroke-width="3" stroke-linecap="round"/>
     <g fill="#c9824a"><circle cx="1538" cy="438" r="1.8"/><circle cx="1592" cy="438" r="1.8"/><circle cx="1538" cy="502" r="1.8"/><circle cx="1592" cy="502" r="1.8"/></g>
-    <path d="M1574,552 L1574,562" stroke="#33202a" stroke-width="3" stroke-linecap="round"/>
-    <path d="M1558,590 Q1558,562 1574,562 Q1590,562 1590,590" fill="none" stroke="#3a242b" stroke-width="5" stroke-linecap="round"/>
-    <path d="M1558,590 Q1558,562 1574,562 Q1590,562 1590,590" fill="none" stroke="#b5665a" stroke-width="1.2" opacity="0.7"/>
-    <g fill="#3a242b" stroke="#b5665a" stroke-width="1.3"><rect x="1550" y="584" width="14" height="22" rx="6"/><rect x="1584" y="584" width="14" height="22" rx="6"/></g>
+    <path d="M1574,514 L1574,524" stroke="#33202a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M1558,552 Q1558,524 1574,524 Q1590,524 1590,552" fill="none" stroke="#3a242b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M1558,552 Q1558,524 1574,524 Q1590,524 1590,552" fill="none" stroke="#b5665a" stroke-width="1.2" opacity="0.7"/>
+    <g fill="#3a242b" stroke="#b5665a" stroke-width="1.3"><rect x="1550" y="546" width="14" height="22" rx="6"/><rect x="1584" y="546" width="14" height="22" rx="6"/></g>
 
     <!-- Zahnradwerk: Ständer, Verbindungsarm, Schatten an der Wand -->
     <path d="M815,431 A104,104 0 1,0 607,431 A104,104 0 1,0 815,431 Z M789,431 A78,78 0 1,1 633,431 A78,78 0 1,1 789,431 Z" fill="#2a181d" fill-rule="evenodd" opacity="0.16"/>
@@ -429,6 +429,15 @@
     <!-- Boden mit Plattenfugen, Lichtfleck vor dem Pult, Glutschein vor dem Kessel -->
     <path d="M0,780 L1920,780 L1920,1080 L0,1080 Z" fill="url(#boden)"/>
     <g stroke="#6a3e42" stroke-width="1.8" opacity="0.6" fill="none"><path d="M0,812 L1920,812 M0,852 L1920,852 M0,902 L1920,902 M0,962 L1920,962 M0,1032 L1920,1032"/><path d="M120,780 L-93.6,1080 M360,780 L207.5,1080 M600,780 L508.5,1080 M840,780 L809.5,1080 M1080,780 L1110.5,1080 M1320,780 L1411.5,1080 M1560,780 L1712.5,1080 M1800,780 L2013.6,1080"/></g>
+    <!-- Kabelschacht unter dem Gitterrost -->
+    <path d="M0,894 L236,894 L131.9,1080 L0,1080 Z" fill="#2a181d"/>
+    <path d="M0,900 L234,900" stroke="#33202a" stroke-width="10"/>
+    <path d="M0,932 Q90,962 130,942 Q160,926 170.7,1000 M0,1012 Q60,992 90,1042 Q105,1066 127.9,1080" fill="none" stroke="#3a242b" stroke-width="9" stroke-linecap="round"/>
+    <path d="M0,932 Q90,962 130,942 Q160,926 170.7,1000 M0,1012 Q60,992 90,1042 Q105,1066 127.9,1080" fill="none" stroke="#6a3e42" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+    <path d="M1920,894 L1684,894 L1788.1,1080 L1920,1080 Z" fill="#2a181d"/>
+    <path d="M1920,900 L1686,900" stroke="#33202a" stroke-width="10"/>
+    <path d="M1920,930 Q1830,960 1790,940 Q1760,926 1737.3,1000 M1920,1010 Q1860,990 1830,1040 Q1815,1066 1784.1,1080" fill="none" stroke="#3a242b" stroke-width="9" stroke-linecap="round"/>
+    <path d="M1920,930 Q1830,960 1790,940 Q1760,926 1737.3,1000 M1920,1010 Q1860,990 1830,1040 Q1815,1066 1784.1,1080" fill="none" stroke="#6a3e42" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
     <rect x="0" y="780" width="1920" height="46" fill="url(#boden-ao)"/>
     <ellipse cx="1000" cy="920" rx="760" ry="140" fill="url(#lichtfleck)"/>
     <ellipse cx="1010" cy="826" rx="330" ry="62" fill="url(#lichtfleck-lampe)"/>
@@ -472,8 +481,8 @@
     </g>
     <path d="M250,850 L250,520 Q250,380 410,380 Q570,380 570,520 L570,850 Z" fill="url(#kessel)"/>
     <path d="M250,850 L250,520 Q250,380 410,380 Q570,380 570,520 L570,850 Z" fill="url(#kessel-feuerlicht)"/>
-    <path d="M250,560 Q250,380 410,380 Q570,380 570,520 L570,850" fill="none" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M250,560 L250,850" stroke="#b5665a" stroke-width="1.3"/>
+    <path d="M250,520 Q250,380 410,380 Q570,380 570,520 L570,850" fill="none" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M250,520 L250,850" stroke="#b5665a" stroke-width="1.3"/>
     <!-- Bänder und Nieten -->
     <path d="M250,516 L570,516 L570,530 L250,530 Z M250,694 L570,694 L570,706 L250,706 Z" fill="#33202a"/>
     <path d="M251,516.5 L569,516.5 M251,694.5 L569,694.5" stroke="#b5665a" stroke-width="1.3" opacity="0.8"/>
@@ -572,28 +581,18 @@
     </g>
   </g>
   <g id="layer-foreground">
-    <path d="M0,894 L236,894 L187.9,980 L0,980 Z" fill="#2a181d"/>
-    <path d="M0,914 Q70,934 150,920 Q190,914 217,929 M0,950 Q80,942 120,960 Q150,972 195.7,966" fill="none" stroke="#4a2c33" stroke-width="7" stroke-linecap="round"/>
-    <path d="M0,914 Q70,934 150,920 Q190,914 217,929 M0,950 Q80,942 120,960 Q150,972 195.7,966" fill="none" stroke="#6a3e42" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
-    <g fill="none" stroke="#3a242b" stroke-linecap="square"><path d="M39.3,897 L-19.7,977 M78.7,897 L22.1,977 M118,897 L64,977 M157.3,897 L105.8,977 M196.7,897 L147.7,977" stroke-width="5"/><path d="M0,906 L229.3,906 M0,920 L221.5,920 M0,936 L212.5,936 M0,955 L201.9,955" stroke-width="4"/></g>
-    <path d="M0,894 L236,894 L187.9,980 L0,980 Z" fill="none" stroke="#33202a" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M236,894 L187.9,980 L187.9,1080 L236,1080 Z" fill="#2a181d"/>
-    <path d="M0,980 L187.9,980 L187.9,1080 L0,1080 Z" fill="#2e1c22"/>
-    <path d="M0,1000 L187.9,1000" stroke="#3a242b" stroke-width="1.8"/>
-    <path d="M0,981 L187.9,981 L236,895" fill="none" stroke="#b5665a" stroke-width="1.3" stroke-linejoin="round"/>
-    <g fill="#4a2c33"><circle cx="14" cy="994" r="3"/><circle cx="14" cy="1066" r="3"/><circle cx="173.9" cy="994" r="3"/><circle cx="173.9" cy="1066" r="3"/><circle cx="93.9" cy="994" r="3"/></g>
-    <path d="M0,894 L236,894" stroke="#d98a62" stroke-width="1.6"/>
-    <path d="M1920,894 L1684,894 L1732.1,980 L1920,980 Z" fill="#2a181d"/>
-    <path d="M1920,912 Q1840,930 1760,918 Q1720,912 1701.3,926 M1920,952 Q1830,940 1790,960 Q1760,972 1723.2,964" fill="none" stroke="#4a2c33" stroke-width="7" stroke-linecap="round"/>
-    <path d="M1920,912 Q1840,930 1760,918 Q1720,912 1701.3,926 M1920,952 Q1830,940 1790,960 Q1760,972 1723.2,964" fill="none" stroke="#6a3e42" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
-    <g fill="none" stroke="#3a242b" stroke-linecap="square"><path d="M1880.7,897 L1939.7,977 M1841.3,897 L1897.9,977 M1802,897 L1856,977 M1762.7,897 L1814.2,977 M1723.3,897 L1772.3,977" stroke-width="5"/><path d="M1920,906 L1690.7,906 M1920,920 L1698.5,920 M1920,936 L1707.5,936 M1920,955 L1718.1,955" stroke-width="4"/></g>
-    <path d="M1920,894 L1684,894 L1732.1,980 L1920,980 Z" fill="none" stroke="#33202a" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M1684,894 L1732.1,980 L1732.1,1080 L1684,1080 Z" fill="#2a181d"/>
-    <path d="M1920,980 L1732.1,980 L1732.1,1080 L1920,1080 Z" fill="#2e1c22"/>
-    <path d="M1920,1000 L1732.1,1000" stroke="#3a242b" stroke-width="1.8"/>
-    <path d="M1920,981 L1732.1,981 L1684,895" fill="none" stroke="#b5665a" stroke-width="1.3" stroke-linejoin="round"/>
-    <g fill="#4a2c33"><circle cx="1906" cy="994" r="3"/><circle cx="1906" cy="1066" r="3"/><circle cx="1746.1" cy="994" r="3"/><circle cx="1746.1" cy="1066" r="3"/><circle cx="1826.1" cy="994" r="3"/></g>
-    <path d="M1920,894 L1684,894" stroke="#d98a62" stroke-width="1.6"/>
+    <g fill="none" stroke="#3a242b" stroke-linecap="butt"><path d="M47.2,894 L-84,1080 M94.4,894 L-30,1080 M141.6,894 L24,1080 M188.8,894 L77.9,1080" stroke-width="4"/><path d="M0,914 L224.8,914 M0,938 L211.4,938 M0,968 L194.6,968 M0,1004 L174.5,1004 M0,1048 L149.8,1048" stroke-width="4.5"/></g>
+    <path d="M0,912 L224.8,912 M0,936 L211.4,936 M0,966 L194.6,966 M0,1002 L174.5,1002 M0,1046 L149.8,1046" fill="none" stroke="#6a3e42" stroke-width="1"/>
+    <path d="M236,894 L131.9,1080" fill="none" stroke="#33202a" stroke-width="8"/>
+    <path d="M239,894 L134.9,1080" fill="none" stroke="#b5665a" stroke-width="1.3"/>
+    <path d="M0,894 L236,894" stroke="#33202a" stroke-width="7"/>
+    <path d="M0,891 L237,891" stroke="#d98a62" stroke-width="1.6"/>
+    <g fill="none" stroke="#3a242b" stroke-linecap="butt"><path d="M1872.8,894 L2004,1080 M1825.6,894 L1950,1080 M1778.4,894 L1896,1080 M1731.2,894 L1842.1,1080" stroke-width="4"/><path d="M1920,914 L1695.2,914 M1920,938 L1708.6,938 M1920,968 L1725.4,968 M1920,1004 L1745.5,1004 M1920,1048 L1770.2,1048" stroke-width="4.5"/></g>
+    <path d="M1920,912 L1695.2,912 M1920,936 L1708.6,936 M1920,966 L1725.4,966 M1920,1002 L1745.5,1002 M1920,1046 L1770.2,1046" fill="none" stroke="#6a3e42" stroke-width="1"/>
+    <path d="M1684,894 L1788.1,1080" fill="none" stroke="#33202a" stroke-width="8"/>
+    <path d="M1681,894 L1785.1,1080" fill="none" stroke="#b5665a" stroke-width="1.3"/>
+    <path d="M1920,894 L1684,894" stroke="#33202a" stroke-width="7"/>
+    <path d="M1920,891 L1683,891" stroke="#d98a62" stroke-width="1.6"/>
     <rect x="0" y="0" width="1920" height="1080" fill="url(#vignette)"/>
   </g>
   <g id="hotspots">
