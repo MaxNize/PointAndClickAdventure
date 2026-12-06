@@ -39,7 +39,7 @@ Dieses Briefing beschreibt die 15 SVG-Dateien des Demo-Pakets „Das Kabinett de
 | galerie | still, feierlich, sehr tief | Oberlicht in der Decke |
 | werkstatt | gemütlich, ölig, voller Kram | Bogenfenster in der Rückwand |
 | buehne | Lampenfieber, Samt und Pappe | Licht aus der Bühnenöffnung |
-| maschinenraum | heiß, laut, logisch | Kesselglut und Wandschein in der Mitte |
+| maschinenraum | heiß, laut, logisch | Kesselglut und Deckenlampe über dem Pult |
 
 ## Block „Stil“
 

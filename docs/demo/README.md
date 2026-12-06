@@ -39,14 +39,16 @@ Raum-Overlay und Drehpunkt-Werkzeug schreiben beim Speichern in `room.json` bzw.
 
 ## Drehbuch für die Vorführung (etwa 12 Minuten)
 
-Vorbereitung: `npm run demo` läuft, Browser im Vollbild, Entwicklerkonsole (F12) geschlossen, aber bereit. Ein zweiter Tab mit `/?dev=figuren` ist offen. `demo/rooms/buehne/room.json` liegt im Editor bereit. Ein Klick während einer Zwischensequenz spult sie vor, also ruhig klicken lassen.
+Vorbereitung: `npm run demo` läuft, Browser im Vollbild, Entwicklerkonsole (F12) geschlossen, aber bereit. Ein zweiter Tab mit `/?dev=figuren` ist offen. `demo/rooms/buehne/room.json` liegt im Editor bereit. Während Intro und Hubert-Rundgang nicht klicken: Ein Klick spult den ganzen Rest der Sequenz vor. Vorspulen zeigst du gezielt auf der Bühne.
+
+Steuerung: Linksklick läuft, auf ein Objekt geht Lio hin, auf eine Tür geht er durch. Rechtsklick auf ein Objekt oder eine Figur öffnet das Verbmenü (Ansehen, Nehmen, Benutzen, Öffnen, Reden, „Gegenstand benutzen …“, bei Figuren „Geben …“). Rechtsklick auf einen Gegenstand im Inventar: Ansehen, „Kombinieren mit …“, „Benutzen mit …“.
 
 | Zeit | Station | Was du klickst | Was du sagst | Feature |
 |---|---|---|---|---|
 | 0:00 | Foyer, Intro | Seite laden, Intro laufen lassen. Dann die Maschinenraum-Tür anklicken. | „Alles, was ihr gleich seht, ist JSON und SVG. Kein Raum hat eine Zeile Code.“ – „Die Tür ist gesperrt, bis ein Flag gesetzt ist.“ | `onEnter` startet eine Zwischensequenz, Raumanimationen, `exit.if` mit `else` |
 | 1:00 | Galerie | Tür zur Galerie. Hubert-Rundgang ansehen. Dann ganz hinten ins Licht klicken. | „Hubert läuft hinter die Statue: Die Basislinie in der `room.json` entscheidet, wer vorn ist.“ – „Lio sucht sich den Weg um fünf Hindernisse und schrumpft auf 45 Prozent.“ | Zeichenreihenfolge, Wegsuche, Tiefenskalierung |
 | 2:00 | Galerie | Rechtsklick auf das Siegel, „Nehmen“. Gemälde „Ansehen“. | „Lio dreht sich zum Bild, weil es so im Hotspot steht.“ | Kontextmenü, `pickUp`, `hotspot.facing` |
-| 2:30 | Galerie, Raum-Overlay | Oben rechts „Raum-Overlay“. Einen Eckpunkt von Vitrine 2 (rot) ziehen, „Speichern“, dann daneben klicken. | „Die Fläche ist blau, Löcher sind rot. Speichern schreibt in die `room.json`, das Spiel lädt sofort neu, Lio läuft den neuen Weg.“ | FA-DEV-10, Hot Reload ohne Verlust des Spielstands (FA-DEV-08) |
+| 2:30 | Galerie, Raum-Overlay | Oben rechts „Raum-Overlay“. Die obere linke Ecke von Vitrine 2 (740,750) nach links oben ziehen, etwa auf (650,720), „Speichern“, dann hinter die Vitrine klicken. Die Unterkante nicht verschieben: Bei (830,835) liegt ein `walkTo`, sonst meldet der Validator `room.point-outside-walkable`. | „Die Fläche ist blau, Löcher sind rot. Speichern schreibt in die `room.json`, das Spiel lädt sofort neu, Lio läuft den neuen Weg.“ | FA-DEV-10, Hot Reload ohne Verlust des Spielstands (FA-DEV-08) |
 | 3:00 | Werkstatt | Foyer, Tür zur Werkstatt. Fass: „Nehmen“. Spender: viermal „Benutzen“. | „Funkenpulver ist ein Alchemiegegenstand, unbegrenzt. Zahnräder sind Questgegenstände mit Höchstmenge drei.“ | Inventar mit Anzahl, Höchstmenge |
 | 4:00 | Werkstatt, Konsole | F12, `window.__engine.errors()` eintippen. | „Das vierte Zahnrad hat die Engine abgelehnt, mit stabilem Fehlercode.“ | `inventory.quest-limit` |
 | 4:30 | Werkstatt | Ölkanne „Nehmen“. Im Inventar Rechtsklick auf die Ölkanne, „Kombinieren mit …“, Zahnrad. Geöltes Zahnrad „Benutzen mit …“ Siegelpresse. Rechtsklick auf Hubert, „Geben …“, Ölkanne. | „Ein Flag, und die Presse tauscht ihr Bild. Hubert gibt uns dafür den Maschinenraum frei.“ | `combine`, `useItem`, Raumteile wechseln, `wait`, `give` |
@@ -60,6 +62,8 @@ Vorbereitung: `npm run demo` läuft, Browser im Vollbild, Entwicklerkonsole (F12
 | 11:45 | Produktions-Build | Vorher gebaut: `npm run demo:preview` öffnen. | „Dasselbe Spiel ohne Overlay, ohne Figuren-Vorschau, ohne `window.__engine`.“ | FA-DEV-06 |
 
 Danach [aufräumen](#aufräumen-nach-einer-vorführung).
+
+Hinweis: Das Foyer wird gerade ausgebaut. Intro, Tor und Finale beschreiben hier den geplanten Stand, die gesperrte Maschinenraum-Tür funktioniert schon. Bis zum Ausbau endet die Vorführung nach der Figuren-Vorschau.
 
 ## Abkürzungen über die Konsole
 
@@ -103,7 +107,7 @@ Bekommt die Engine ein neues Feature, bekommt die Demo ein neues Exponat.
 | Raumwechsel, Ausgänge, Spielende | Foyer |
 | ein ganz neuer Bereich (z. B. Spielstand, Alchemie) | neuer Saal mit Tür im Foyer, Spawn `von-<raum>`, `hotspot-tuer-foyer`, `hotspot-schild-<…>` |
 
-Dateien: die `room.json` und bei neuer Grafik die `room.svg` des Saals, bei Bedarf Dateien unter `demo/dialogs/`, `demo/cutscenes/`, `demo/items/` und den Lösungsweg `demo/walkthrough.json`.
+Dateien: die `room.json` und bei neuer Grafik die `room.svg` des Saals, dazu die Raumvorlage `docs/demo/briefing-raum-<raum>.md`, bei Bedarf Dateien unter `demo/dialogs/`, `demo/cutscenes/`, `demo/items/` und den Lösungsweg `demo/walkthrough.json`.
 
 Der Abdeckungstest `node --test tools/content/demo.test.mjs` vergleicht das Schema mit der Demo. Kommt ein neuer Effekt-Typ, ein neuer Bedingungstyp oder ein neues Verb ins Schema, wird er rot, bis die Demo es mindestens einmal spielbar zeigt. Er wird auch rot, wenn der Lösungsweg nicht mehr mit `endGame` endet.
 
@@ -111,7 +115,7 @@ Checkliste:
 
 - [ ] Exponat im passenden Saal, das Museumsschild oder ein Satz von Kolben erklärt es.
 - [ ] Flags folgen dem Besitzer: `<raum>.<name>`, nur der Saal setzt sie. Neue Flags in [raeume.md](raeume.md#flags) eintragen.
-- [ ] Neue Hotspots, Teile und Animationen in der Raumvorlage nachgezogen: technischer Block, Hotspot-Block wörtlich, Abschnitt „Raumdaten“, Checklisten-Zählung.
+- [ ] Neue Hotspots, Teile und Animationen in der Raumvorlage `briefing-raum-<raum>.md` nachgezogen: technischer Block, Hotspot-Block wörtlich, Abschnitt „Raumdaten“, Checklisten-Zählung.
 - [ ] Ändert sich der Weg zum Ende, `demo/walkthrough.json` und den [Lösungsweg](#lösungsweg-in-kurzform) nachziehen.
 - [ ] Lohnt es sich vorzuführen, eine Zeile im [Drehbuch](#drehbuch-für-die-vorführung-etwa-12-minuten).
 - [ ] `npm run validate:demo` meldet 0 Fehler, `node --test tools/content/demo.test.mjs` ist grün, `make ci` ist grün.

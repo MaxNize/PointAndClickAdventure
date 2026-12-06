@@ -63,7 +63,7 @@ Technische Vorgaben Figur (verbindlich). Die Animationen sind an diese Geometrie
   <g id="view-side"> Seitenansicht, Blick nach rechts
   <g id="view-front"> Vorderansicht
   <g id="view-back"> Rückansicht
-- Die drei Ansichten stehen deckungsgleich: Mittelachse x 200, Fußsohlen auf y 797, gleich groß und gleich massiv.
+- Die drei Ansichten stehen deckungsgleich: Mittelachse x 200, Fußsohlen auf y 797 (Hubert 798), gleich groß und gleich massiv.
 - In jeder Ansicht genau diese Teile als <g data-part="name">, jedes genau einmal:
   koerper, kopf, mund, arm-links, arm-rechts, bein-links, bein-rechts, dazu das Zusatzteil der Figur.
 - Verschachtelung: kopf liegt in koerper, mund liegt in kopf.
@@ -80,8 +80,8 @@ Technische Vorgaben Figur (verbindlich). Die Animationen sind an diese Geometrie
   side:  kopf 200,230 koerper 200,530 arm-links 200,270 arm-rechts 210,270 bein-links 190,530 bein-rechts 210,530
   front: kopf 200,230 koerper 200,530 arm-links 124,270 arm-rechts 274,270 bein-links 176,530 bein-rechts 224,530
   back:  kopf 200,230 koerper 200,530 arm-links 274,270 arm-rechts 124,270 bein-links 224,530 bein-rechts 176,530
-- Gliederlängen: Jedes Bein hängt senkrecht vom Hüftpunkt y 530 bis zur Sohle y 797.
-  Jeder Arm hängt vom Schulterpunkt y 270, die Hand endet zwischen y 520 und 555.
+- Gliederlängen: Jedes Bein hängt senkrecht vom Hüftpunkt y 530 bis zur Sohle y 797 (Hubert 798).
+  Jeder Arm hängt vom Schulterpunkt y 270, die Hand endet bei dem y aus dem Block der Figur.
   Hals in koerper von y 196 bis 260 (Hubert: Kopf sitzt direkt auf dem Rumpf), Kinn bei y 215 bis 234.
 - Gelenkscheiben: Jedes Glied beginnt mit einer runden Scheibe um seinen Drehpunkt
   (Schulter r 19 bis 26, Hüfte r 13 bis 22). Rock, Mantel oder Bauch decken den Beinansatz.
@@ -112,6 +112,7 @@ Schmal und jugendlich, Anime-Proportionen, großer Kopf mit Wuschelhaar und Wirb
 Langer Mantel mit hochgeschlagenem Kragen, Saum bei etwa y 700. Schmale Hose, flache Schuhe.
 Ein Schal liegt über der Schulter, seine Enden tragen zwei Streifen in #7fe3ff.
 Runde Brille, die Gläser leuchten #7fe3ff. Am Mantel ein schmaler Volontärsausweis in #7fe3ff.
+Geometrie: Sohle y 797, Hände enden bei y 551, Schulterscheibe r 19, Hüftscheibe r 16, Haaroberkante y 36 bis 44.
 Kein Zusatzteil. Umriss erkennbar an: Wuschelhaar, langem Mantel, Brille im Profil.
 ```
 
@@ -124,7 +125,10 @@ Kassandra Kolben, Kuratorin. Stolz auf „ihre“ Engine, spricht in Museumsschi
 Zierlich, Wespentaille, Puffärmel, Glockenrock mit Turnüre und Schleife, schmale Pumps.
 Hochsteckfrisur mit Dutt, quer durch den Dutt steckt ein Bleistift in #ffcf6b mit Kupferspitze.
 Am Kragen eine Brosche und auf der Brust ein Namensschild, beide #ffcf6b.
-Der untere Rock ist kein Teil und bleibt stehen, wenn sie sich verbeugt.
+Der untere Rock (etwa y 500 bis 700) ist kein Teil: eine Gruppe ohne data-part direkt in der Ansichtsgruppe,
+zwischen den Beinen und koerper. So bleibt er stehen, wenn sie sich verbeugt. koerper endet bei etwa y 578.
+Geometrie: Sohle y 797, Hand von arm-rechts endet bei y 520, Handscheibe r 11 bei y 490,
+Puffärmel um den Schulterpunkt (y 246 bis 310), Hüftscheibe r 13, Klemmbrett side x 180–234, y 474–556.
 Zusatzteil klemmbrett: ein Klemmbrett in der Hand von arm-links, Klemme in #ffcf6b, Zeilen in Kupfer #c9824a.
 Der andere Arm, arm-rechts, endet mit ausgestrecktem Zeigefinger, mit ihm zeigt sie auf Dinge.
 Umriss erkennbar an: Dutt mit Bleistift, Klemmbrett, Glockenrock.
@@ -141,6 +145,9 @@ abgespreizte Fäuste, dicke Beine, schwere Stiefel.
 Auf der Seite von arm-links ein Stift in der Brusttasche und ein Schlüsselbund am Gürtel, beide #ff6a3c.
 Zusatzteil besen: ein Straßenbesen in der Hand von arm-links, Stiel #1d1417, Bindung #ff6a3c.
 Die Borstenmitte berührt den Boden genau bei side (285,797), front (89,797), back (309,797).
+Der Besen liegt in arm-links vor der gedrehten Armgruppe, Stiel von (182,330) in side.
+Geometrie: Sohle y 798, Hand von arm-rechts endet bei y 542, Schulterscheibe r 25 bis 26, Hüftscheibe r 22,
+kein sichtbarer Hals, Mützenoberkante y 112.
 Umriss erkennbar an: Mütze, Bauch, Besen.
 ```
 

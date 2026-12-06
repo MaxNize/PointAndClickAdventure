@@ -36,7 +36,8 @@ Auf dem Boden zwei Ölflecken: einer vor der Presse, einer dort, wo die Ölkanne
 Technische Vorgaben Raum werkstatt (verbindlich):
 - Oberste Gruppen in dieser Reihenfolge: layer-background, layer-mid-werkbank, layer-foreground, hotspots.
 - layer-background, von hinten nach vorn:
-  Ziegelwand bis y 760, Deckenbalken y 60–92.
+  Ziegelwand bis y 760, Deckenbalken y 60–92, Wandpfeiler x 140–160 und x 1560–1580.
+  Rohrleitung unter der Decke bei y 104–118, sie knickt bei x 1356–1370 nach unten in die Presse.
   Bogenfenster x 760–1160, y 110–330 im Himmelsverlauf, hellster Punkt der Wand um (960,260).
   Fensterbank x 740–1180, y 330–348.
   Museumsschild genau auf x 900–1020, y 370–430.

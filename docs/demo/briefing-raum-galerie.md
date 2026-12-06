@@ -47,7 +47,7 @@ Technische Vorgaben Raum galerie (verbindlich):
   Büste auf Wandkonsole genau in x 1434–1504, y 554–736, mit Messingschild unter der Konsole.
   Sie hängt an der Wand, kein Fuß auf dem Boden.
   Boden: Trapez (660,620) (1260,620) (1866,1080) (54,1080), Fliesen laufen auf die Rückwand zu.
-  Siegelkissen flach um (960,640), höchstens 10 hoch.
+  Siegelkissen: flache rote Ellipse etwa 44 × 11 um (960,641).
   Vitrine 1 genau auf dem Loch (990,665) (1130,665) (1138,715) (982,715).
   Vitrine 2 genau auf dem Loch (740,750) (920,750) (928,815) (732,815).
   Vitrine 3 genau auf dem Loch (940,850) (1140,850) (1150,925) (930,925).

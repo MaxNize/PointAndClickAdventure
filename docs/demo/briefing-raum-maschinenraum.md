@@ -36,7 +36,8 @@ Vorn links und rechts liegt Gitterrost über einem Kabelschacht.
 Technische Vorgaben Raum maschinenraum (verbindlich):
 - Oberste Gruppen in dieser Reihenfolge: layer-background, layer-mid-rohre, layer-foreground, hotspots.
 - layer-background, von hinten nach vorn:
-  Nietenwand bis y 780 (Muster, 35 %), Träger y 80–106. Deckenlampe bei (1010,252), Lichtkegel bis zum Boden.
+  Nietenwand bis y 780 (Muster, 35 %), Träger y 80–106, Wandstützen x 860–882 und x 1500–1522.
+  Rohrleitung unter dem Träger bei y 170, Manometer bei (1160,222). Deckenlampe bei (1010,252), Lichtkegel bis zum Boden.
   Stahltür genau auf der Form von hotspot-tuer-foyer (x 1640–1800, y 500–782), Öffnung dunkel.
   Museumsschild genau auf x 1530–1600, y 430–510.
   Zahnradwerk: Ständer x 656–784, y 420–782, Arm von (720,420) nach (790,290).

@@ -63,12 +63,13 @@ Technische Vorgaben für jeden Raum (verbindlich):
 
 ## Zustände
 
-Jede Raumvorlage hat eine Tabelle „Zustände“. Zwei Arten kommen vor:
+Welcher Zustand wann zu sehen ist, steht in jeder Raumvorlage in der Teile-Tabelle unter „Raumdaten“, Spalte „Sichtbar“ (beim Foyer noch in der Tabelle „Zustände“). Drei Arten kommen vor:
 
-- **Paar:** Zwei Teile an derselben Stelle, die Engine zeigt genau eines (z. B. `tor-zu` und `tor-offen`). Beide Teile zeichnen.
+- **Paar:** Zwei Teile an derselben Stelle, die Engine zeigt genau eines (z. B. `presse-steht` und `presse-laeuft`, `schalter-aus` und `schalter-an`). Beide Teile zeichnen.
+- **Ruhend und bewegt:** Ein Paar aus derselben Zeichnung, nur das bewegte Teil hat eine Animation (z. B. `zahnrad-gross-steht` und `zahnrad-gross`). Beide deckungsgleich zeichnen.
 - **Nur an:** Ein Teil, das erscheint (z. B. eine leuchtende Lampe). Der Aus-Zustand ist feste Grafik in derselben Ebene darunter, ohne `data-part` (z. B. die dunkle Fassung). Für den Aus-Zustand gibt es keinen eigenen Teilnamen.
 
-Welche Bedingung ein Teil zeigt, steht in der `room.json`. Für die Grafik zählt nur: Beide Zustände passen an dieselbe Stelle.
+Für die Grafik zählt: Alle Zustände eines Objekts passen an dieselbe Stelle.
 
 ## Abnahme-Checkliste
 
@@ -77,7 +78,7 @@ Für jeden Raum, zusätzlich zur Checkliste in der Raumvorlage:
 - [ ] `node tools/content/validate.mjs demo`: 0 Fehler, auch kein `room.part-unmapped`, `room.part-unknown`, `room.hotspot-missing-in-svg`, `svg.hotspot-unmapped`, `room.unknown-layer`.
 - [ ] viewBox `0 0 1920 1080`, oberste Gruppen genau wie in der Vorlage, `hotspots` zuletzt.
 - [ ] Hotspot-Block unverändert übernommen.
-- [ ] Mit eingeblendeten Hotspots: Jede Form liegt über ihrem Objekt, jede Tür unter ihrem Tür-Hotspot.
+- [ ] Jede Hotspot-Form liegt über ihrem Objekt, jede Tür unter ihrem Tür-Hotspot. Prüfen: die SVG im Browser öffnen und in den Entwicklertools die Formen in `hotspots` mit der Maus überfahren (eine Hotspot-Anzeige im Spiel, FA-DEV-05, gibt es noch nicht).
 - [ ] Jedes Loch der begehbaren Fläche zeigt ein Hindernis. Kein Hindernis steht auf freiem Boden.
 - [ ] Figur läuft hinter und vor jeder Mittelebene durch: Die Verdeckung wechselt, wenn ihr Fußpunkt die Basislinie kreuzt.
 - [ ] Jedes animierte Teil bewegt sich um seinen Drehpunkt, ohne zu springen oder zu wandern.
