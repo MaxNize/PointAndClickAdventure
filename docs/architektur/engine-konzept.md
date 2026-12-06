@@ -58,7 +58,7 @@ Die Darstellung übersetzt Klicks in **semantische Befehle**. Der Kern kennt kei
 | `skip()` | Sprechtext oder Zwischensequenz überspringen |
 | `save()` / `load()` | Spielstand speichern (FA-E-21) oder aus dem Speicherplatz laden (NF-V-03), beides nur im Ruhezustand |
 
-Der Kern meldet Änderungen als Ereignisse über den Event-Bus, z. B. `roomEntered`, `actorMoved`, `say`, `flagChanged`, `inventoryChanged`, `dialogOpened`, `cutsceneStarted`, `gameEnded`, `error`, `startedAt` (Start an einer Stelle im Inhalt, z. B. Sequenz ab Schritt n, FA-DEV-14). Jedes Ereignis hat einen Typ im Kern.
+Der Kern meldet Änderungen als Ereignisse über den Event-Bus, z. B. `roomEntered`, `actorMoved`, `say`, `flagChanged`, `inventoryChanged`, `dialogOpened`, `cutsceneStarted`, `gameEnded`, `error`, `startedAt` (Start an einer Stelle im Inhalt: Sequenz ab Schritt n, FA-DEV-14, oder Dialog am Knoten, FA-DEV-13). Jedes Ereignis hat einen Typ im Kern.
 
 Der [Lösungsweg](asset-vertrag/ablauf.md#lösungsweg) besteht aus denselben Befehlen. Deshalb kann ihn ein Test ohne Browser abspielen (NF-V-02).
 

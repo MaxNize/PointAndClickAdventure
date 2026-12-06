@@ -94,7 +94,7 @@ classDiagram
         sayEnded, gameEnded
         dialogOpened, dialogOptions, dialogClosed
         cutsceneStarted, cutsceneEnded mit skipped
-        startedAt: start (FA-DEV-14)
+        startedAt: start (FA-DEV-13, FA-DEV-14)
         error: RuntimeError
     }
     class Command {
