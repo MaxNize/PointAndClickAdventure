@@ -17,6 +17,48 @@
     "layer-mid-buehnenrand": { "baseline": 700 },
     "layer-mid-stuhlreihe": { "baseline": 960 }
   },
+  "parts": {
+    "vorhang-zu": { "visibleIf": { "not": { "flag": "buehne.vorhang-offen" } } },
+    "vorhang-offen": { "visibleIf": { "flag": "buehne.vorhang-offen" } },
+    "spot": { "visibleIf": { "flag": "buehne.scheinwerfer-an" } }
+  },
+  "animations": [
+    {
+      "part": "spot",
+      "duration": 2.4,
+      "keyframes": [{ "t": 0, "opacity": 0.85 }, { "t": 1.2, "opacity": 1, "ease": "inOut" }, { "t": 2.4, "opacity": 0.85, "ease": "inOut" }]
+    },
+    {
+      "part": "kulisse-sterne",
+      "duration": 3.2,
+      "delay": 0.4,
+      "keyframes": [{ "t": 0, "y": 0 }, { "t": 1.6, "y": 7, "ease": "inOut" }, { "t": 3.2, "y": 0, "ease": "inOut" }]
+    },
+    {
+      "part": "kulisse-mond",
+      "duration": 4.4,
+      "delay": 1.1,
+      "origin": [1230, 180],
+      "keyframes": [{ "t": 0, "rotate": 0 }, { "t": 1.1, "rotate": 4, "ease": "inOut" }, { "t": 3.3, "rotate": -4, "ease": "inOut" }, { "t": 4.4, "rotate": 0, "ease": "inOut" }]
+    },
+    {
+      "part": "girlande",
+      "duration": 4,
+      "origin": [960, 170],
+      "keyframes": [{ "t": 0, "rotate": 0 }, { "t": 1, "rotate": 0.6, "ease": "inOut" }, { "t": 3, "rotate": -0.6, "ease": "inOut" }, { "t": 4, "rotate": 0, "ease": "inOut" }]
+    },
+    {
+      "part": "rampenlicht",
+      "duration": 1.9,
+      "keyframes": [{ "t": 0, "opacity": 1 }, { "t": 0.9, "opacity": 0.78, "ease": "inOut" }, { "t": 1.9, "opacity": 1, "ease": "inOut" }]
+    },
+    {
+      "part": "souffleur-augen",
+      "duration": 5,
+      "origin": [961, 632],
+      "keyframes": [{ "t": 0, "scaleY": 1 }, { "t": 4.4, "scaleY": 1 }, { "t": 4.5, "scaleY": 0.1 }, { "t": 4.65, "scaleY": 1 }]
+    }
+  ],
   "hotspots": {
     "hotspot-tuer-foyer": {
       "name": "Zur Rotunde",
@@ -32,7 +74,95 @@
       "walkTo": { "x": 1640, "y": 840 },
       "facing": "back",
       "verbs": {
-        "look": [{ "type": "say", "text": "„Bühne der Erzählung. Dialoge und Zwischensequenzen sind auch nur JSON. Das Drama liefert die Kuratorin.“" }]
+        "look": [
+          { "type": "say", "text": "„Bühne der Erzählung. Exponat: Dialog und Zwischensequenz. Alles, was hier gesprochen wird, steht in JSON.“" },
+          { "type": "say", "text": "„Auch dieser Satz. Hallo!“" }
+        ]
+      }
+    },
+    "hotspot-vorhang": {
+      "name": "Bühnenvorhang",
+      "walkTo": { "x": 960, "y": 1010 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "buehne.vorhang-offen" },
+            "then": [{ "type": "say", "text": "Offen. Dahinter Sterne aus Pappe an Fäden. Sie wackeln, weil jemand eine Raumanimation geschrieben hat." }],
+            "else": [{ "type": "say", "text": "Schwerer Samt, staubig und erwartungsvoll. Er wartet auf seinen Auftritt." }]
+          }
+        ],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "flag": "buehne.vorhang-offen" },
+            "then": [{ "type": "say", "text": "Offener wird er nicht. Ich hab’s versucht." }],
+            "else": [
+              { "type": "setFlag", "flag": "buehne.vorhang-offen" },
+              { "type": "say", "text": "Vorhang auf! … Und jetzt? Ich habe keinen Text." },
+              { "type": "say", "speaker": "kolben", "text": "Raumteile wechseln sofort mit dem Flag. Applaus für das Flag!" }
+            ]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "buehne.vorhang-offen" },
+            "then": [
+              { "type": "clearFlag", "flag": "buehne.vorhang-offen" },
+              { "type": "say", "text": "Ich ziehe an der Kordel. Vorhang zu. Pause!" }
+            ],
+            "else": [
+              { "type": "setFlag", "flag": "buehne.vorhang-offen" },
+              { "type": "say", "text": "Ich ziehe an der Kordel. Vorhang auf!" }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-scheinwerfer": {
+      "name": "Scheinwerfer",
+      "walkTo": { "x": 1500, "y": 850 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "buehne.scheinwerfer-an" },
+            "then": [{ "type": "say", "text": "Er brennt und zielt genau dorthin, wo Frau Kolben am liebsten stünde." }],
+            "else": [{ "type": "say", "text": "Ein Scheinwerfer an der Traverse. Aus. Er spart sich für den großen Moment." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "buehne.scheinwerfer-an" },
+            "then": [
+              { "type": "clearFlag", "flag": "buehne.scheinwerfer-an" },
+              { "type": "say", "text": "Klack. Licht aus, Spannung an." }
+            ],
+            "else": [
+              { "type": "setFlag", "flag": "buehne.scheinwerfer-an" },
+              { "type": "say", "text": "Klack. Es werde Licht." },
+              { "type": "say", "speaker": "kolben", "text": "Herrlich! Ein Raumteil mit Bedingung, live geschaltet." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-souffleurkasten": {
+      "name": "Souffleurkasten",
+      "walkTo": { "x": 960, "y": 820 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Souffleurkasten. Darin leuchten zwei grüne Augen. Sie blinzeln, wenn ich falsch stehe." }],
+        "talk": [
+          { "type": "say", "text": "Psst! Wie geht mein Text?" },
+          { "type": "say", "speaker": "kolben", "text": "Da sitzt niemand mehr. Seit der Engine steht jeder Text in einer JSON-Datei." },
+          { "type": "say", "text": "Und die zwei Augen da drin?" },
+          { "type": "say", "speaker": "kolben", "text": "Das ist der Validator. Der liest nur mit." }
+        ]
       }
     }
   },
@@ -46,6 +176,9 @@
       "verbs": {
         "look": [{ "type": "say", "text": "Frau Kolben wippt auf den Zehenspitzen. Sie will offensichtlich auf die Bühne." }],
         "talk": [{ "type": "startDialog", "dialog": "kolben-buehne" }]
+      },
+      "give": {
+        "funkenpulver": [{ "type": "say", "speaker": "kolben", "text": "Nicht auf meiner Bühne! Das heben wir fürs Finale auf." }]
       }
     }
   ],
@@ -55,7 +188,9 @@
       "cond": { "not": { "flag": "buehne.besucht" } },
       "then": [
         { "type": "setFlag", "flag": "buehne.besucht" },
-        { "type": "say", "speaker": "kolben", "text": "Die Bühne der Erzählung! Hier spielt die Engine Theater. Und ich spiele mit, ob Sie wollen oder nicht." }
+        { "type": "say", "speaker": "kolben", "text": "Die Bühne der Erzählung! Hier spielt die Engine Theater. Und ich spiele mit." },
+        { "type": "say", "text": "Brauche ich eine Eintrittskarte?" },
+        { "type": "say", "speaker": "kolben", "text": "Sie stehen im JSON. Das gilt als Ticket. Sprechen Sie mich an, dann geht’s los!" }
       ]
     }
   ]

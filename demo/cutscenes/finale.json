@@ -2,6 +2,35 @@
   "schemaVersion": 1,
   "id": "finale",
   "steps": [
-    { "type": "setFlag", "flag": "foyer.tor-offen" }
+    { "type": "setFlag", "flag": "foyer.tor-offen" },
+    { "type": "say", "text": "Es … geht auf." },
+    { "type": "walkTo", "x": 590, "y": 1000 },
+    { "type": "walkTo", "character": "kolben", "hotspot": "hotspot-tor" },
+    { "type": "face", "facing": "back" },
+    { "type": "face", "character": "kolben", "facing": "back" },
+    { "type": "say", "speaker": "kolben", "text": "Und zum krönenden Abschluss: Feuerwerk!" },
+    {
+      "type": "if",
+      "cond": { "hasItem": "funkenpulver" },
+      "then": [
+        { "type": "removeItem", "item": "funkenpulver" },
+        { "type": "setFlag", "flag": "foyer.feuerwerk-gross" },
+        { "type": "say", "text": "Mein Funkenpulver! Hubert, halten Sie den Besen fest!" }
+      ],
+      "else": [
+        { "type": "setFlag", "flag": "foyer.feuerwerk-klein" },
+        { "type": "say", "speaker": "kolben", "text": "Ohne Funkenpulver gibt’s nur Wunderkerzen." },
+        { "type": "say", "text": "Wunderkerzen sind auch Kerzen. Irgendwie." }
+      ]
+    },
+    { "type": "wait", "ms": 3000 },
+    { "type": "face", "character": "kolben", "facing": "front" },
+    { "type": "say", "speaker": "kolben", "text": "Meine Damen und Herren, das war das Kabinett der Kunststücke." },
+    { "type": "say", "speaker": "kolben", "text": "Alles, was Sie gesehen haben, ist JSON und SVG." },
+    { "type": "say", "speaker": "kolben", "text": "Kein Raum wurde programmiert. Nur ich, ein bisschen." },
+    { "type": "playAnimation", "character": "kolben", "animation": "verbeugen" },
+    { "type": "playAnimation", "animation": "jubeln" },
+    { "type": "wait", "ms": 1500 },
+    { "type": "endGame" }
   ]
 }

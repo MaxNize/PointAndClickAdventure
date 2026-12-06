@@ -20,7 +20,7 @@
 | – | [Klassendiagramme](architektur/klassendiagramm-inhalte.md) | Typmodell als Mermaid: Inhaltsmodell, dazu [Laufzeit](architektur/klassendiagramm-laufzeit.md), [Effekte](architektur/klassendiagramm-effekte.md) und [Darstellung und Adapter](architektur/klassendiagramm-darstellung.md) |
 | – | [ER-Diagramm](architektur/er-diagramm-welt.md) | Datenmodell als Mermaid, Zielstand laut Asset-Vertrag: Welt, dazu [Ablauf und Spielstand](architektur/er-diagramm-ablauf.md) |
 
-Begleitend: [Teamvereinbarung (GRPI)](../README.md#team) · [Projektsteckbrief](projektsteckbrief.md) (Entwurf) · [Entwicklungsprozess](prozess/entwicklungsprozess.md) · [Issues aus Anforderungen anlegen](prozess/issues-aus-anforderungen.md) · [Doku-Gates](architektur/gates.md) · [Entscheidungen](entscheidungen.md) · [Offene Fragen](offene-fragen.md) · [Quellen](quellen.md)
+Begleitend: [Teamvereinbarung (GRPI)](../README.md#team) · [Projektsteckbrief](projektsteckbrief.md) (Entwurf) · [Entwicklungsprozess](prozess/entwicklungsprozess.md) · [Issues aus Anforderungen anlegen](prozess/issues-aus-anforderungen.md) · [Doku-Gates](architektur/gates.md) · [Entscheidungen](entscheidungen.md) · [Offene Fragen](offene-fragen.md) · [Quellen](quellen.md) · [Demo „Das Kabinett der Kunststücke“](demo/README.md) (Vorführung, Drehbuch)
 
 ## ID-Schema
 

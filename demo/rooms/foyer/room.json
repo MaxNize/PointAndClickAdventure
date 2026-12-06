@@ -12,7 +12,7 @@
   },
   "depth": { "far": { "y": 740, "scale": 0.62 }, "near": { "y": 1060, "scale": 1.0 } },
   "spawns": {
-    "start": { "x": 960, "y": 1000, "facing": "back" },
+    "start": { "x": 800, "y": 1000, "facing": "back" },
     "von-galerie": { "x": 300, "y": 805, "facing": "front" },
     "von-werkstatt": { "x": 670, "y": 805, "facing": "front" },
     "von-buehne": { "x": 1250, "y": 805, "facing": "front" },
@@ -23,6 +23,170 @@
     "layer-mid-saeule-rechts": { "baseline": 820 },
     "layer-mid-brunnen": { "baseline": 900 }
   },
+  "parts": {
+    "siegel-galerie": { "visibleIf": { "flag": "item.galerie.siegel.taken" } },
+    "siegel-werkstatt": { "visibleIf": { "flag": "siegel.werkstatt" } },
+    "siegel-buehne": { "visibleIf": { "flag": "siegel.buehne" } },
+    "siegel-maschinenraum": { "visibleIf": { "flag": "siegel.maschinenraum" } },
+    "tafel-glanz": {
+      "visibleIf": {
+        "all": [
+          { "flag": "item.galerie.siegel.taken" },
+          { "flag": "siegel.werkstatt" },
+          { "flag": "siegel.buehne" },
+          { "flag": "siegel.maschinenraum" }
+        ]
+      }
+    },
+    "tor-zu": { "visibleIf": { "not": { "flag": "foyer.tor-offen" } } },
+    "tor-offen": { "visibleIf": { "flag": "foyer.tor-offen" } },
+    "sterne": { "visibleIf": { "flag": "foyer.tor-offen" } },
+    "nacht": { "visibleIf": { "flag": "foyer.tor-offen" } },
+    "partyhut": { "visibleIf": { "flag": "foyer.tor-offen" } },
+    "feuerwerk-1": { "visibleIf": { "any": [{ "flag": "foyer.feuerwerk-gross" }, { "flag": "foyer.feuerwerk-klein" }] } },
+    "feuerwerk-2": { "visibleIf": { "flag": "foyer.feuerwerk-gross" } },
+    "feuerwerk-3": { "visibleIf": { "flag": "foyer.feuerwerk-gross" } },
+    "feuerwerk-4": { "visibleIf": { "flag": "foyer.feuerwerk-gross" } }
+  },
+  "animations": [
+    {
+      "part": "kronleuchter",
+      "duration": 6,
+      "origin": [960, 0],
+      "keyframes": [
+        { "t": 0, "rotate": 0 },
+        { "t": 1.5, "rotate": 1.4, "ease": "inOut" },
+        { "t": 4.5, "rotate": -1.4, "ease": "inOut" },
+        { "t": 6, "rotate": 0, "ease": "inOut" }
+      ]
+    },
+    {
+      "part": "wasser",
+      "duration": 1.4,
+      "origin": [960, 872],
+      "keyframes": [
+        { "t": 0, "scaleY": 1 },
+        { "t": 0.5, "scaleY": 1.07, "ease": "out" },
+        { "t": 1, "scaleY": 0.96, "ease": "out" },
+        { "t": 1.4, "scaleY": 1, "ease": "out" }
+      ]
+    },
+    {
+      "part": "staub-1",
+      "duration": 7,
+      "delay": 0,
+      "keyframes": [
+        { "t": 0, "opacity": 0.55 },
+        { "t": 3.5, "opacity": 1, "ease": "inOut" },
+        { "t": 7, "opacity": 0.55, "ease": "inOut" }
+      ]
+    },
+    {
+      "part": "staub-2",
+      "duration": 7,
+      "delay": 1.3,
+      "keyframes": [
+        { "t": 0, "opacity": 1 },
+        { "t": 3.5, "opacity": 0.55, "ease": "inOut" },
+        { "t": 7, "opacity": 1, "ease": "inOut" }
+      ]
+    },
+    {
+      "part": "flamme-links",
+      "duration": 0.62,
+      "origin": [781, 440],
+      "keyframes": [
+        { "t": 0, "scaleX": 1, "scaleY": 1 },
+        { "t": 0.31, "scaleX": 0.94, "scaleY": 1.12, "ease": "inOut" },
+        { "t": 0.62, "scaleX": 1, "scaleY": 1, "ease": "inOut" }
+      ]
+    },
+    {
+      "part": "flamme-rechts",
+      "duration": 0.54,
+      "origin": [1139, 440],
+      "keyframes": [
+        { "t": 0, "scaleX": 1, "scaleY": 1 },
+        { "t": 0.27, "scaleX": 0.94, "scaleY": 1.12, "ease": "inOut" },
+        { "t": 0.54, "scaleX": 1, "scaleY": 1, "ease": "inOut" }
+      ]
+    },
+    {
+      "part": "tafel-glanz",
+      "duration": 2,
+      "keyframes": [
+        { "t": 0, "opacity": 0.6 },
+        { "t": 1, "opacity": 1, "ease": "inOut" },
+        { "t": 2, "opacity": 0.6, "ease": "inOut" }
+      ]
+    },
+    {
+      "part": "nacht",
+      "duration": 600,
+      "keyframes": [
+        { "t": 0, "opacity": 0 },
+        { "t": 2.5, "opacity": 1, "ease": "inOut" },
+        { "t": 600, "opacity": 1 }
+      ]
+    },
+    {
+      "part": "sterne",
+      "duration": 3,
+      "keyframes": [
+        { "t": 0, "opacity": 1 },
+        { "t": 1.5, "opacity": 0.45, "ease": "inOut" },
+        { "t": 3, "opacity": 1, "ease": "inOut" }
+      ]
+    },
+    {
+      "part": "feuerwerk-1",
+      "duration": 2.2,
+      "delay": 0,
+      "origin": [640, 300],
+      "keyframes": [
+        { "t": 0, "scale": 1, "opacity": 1 },
+        { "t": 0.8, "scale": 4.1, "opacity": 1, "ease": "out" },
+        { "t": 1.7, "scale": 4.5, "opacity": 0, "ease": "in" },
+        { "t": 2.2, "scale": 1, "opacity": 0 }
+      ]
+    },
+    {
+      "part": "feuerwerk-2",
+      "duration": 2.2,
+      "delay": 0.3,
+      "origin": [1280, 300],
+      "keyframes": [
+        { "t": 0, "scale": 1, "opacity": 1 },
+        { "t": 0.8, "scale": 4.1, "opacity": 1, "ease": "out" },
+        { "t": 1.7, "scale": 4.5, "opacity": 0, "ease": "in" },
+        { "t": 2.2, "scale": 1, "opacity": 0 }
+      ]
+    },
+    {
+      "part": "feuerwerk-3",
+      "duration": 2.2,
+      "delay": 0.7,
+      "origin": [820, 140],
+      "keyframes": [
+        { "t": 0, "scale": 1, "opacity": 1 },
+        { "t": 0.8, "scale": 4.1, "opacity": 1, "ease": "out" },
+        { "t": 1.7, "scale": 4.5, "opacity": 0, "ease": "in" },
+        { "t": 2.2, "scale": 1, "opacity": 0 }
+      ]
+    },
+    {
+      "part": "feuerwerk-4",
+      "duration": 2.2,
+      "delay": 1.1,
+      "origin": [1100, 140],
+      "keyframes": [
+        { "t": 0, "scale": 1, "opacity": 1 },
+        { "t": 0.8, "scale": 4.1, "opacity": 1, "ease": "out" },
+        { "t": 1.7, "scale": 4.5, "opacity": 0, "ease": "in" },
+        { "t": 2.2, "scale": 1, "opacity": 0 }
+      ]
+    }
+  ],
   "hotspots": {
     "hotspot-tuer-galerie": {
       "name": "Saal der Tiefe",
@@ -73,7 +237,132 @@
       "walkTo": { "x": 1510, "y": 780 },
       "facing": "back",
       "verbs": {
-        "look": [{ "type": "say", "text": "„Die Rotunde. Jede Tür ist ein Hotspot mit Ausgang: Klick drauf, und die Engine lädt den nächsten Raum. Sie brauchen dafür nicht einmal Schuhe.“" }]
+        "look": [{ "type": "say", "text": "„Die Rotunde. Jede Tür ist ein Hotspot mit Ausgang: Klick drauf, und die Engine lädt den nächsten Raum. Sie brauchen dafür nicht einmal Schuhe.“" }],
+        "take": [{ "type": "say", "text": "Das Schild bleibt hier. Ohne Schild wäre die Rotunde nur ein runder Flur." }]
+      }
+    },
+    "hotspot-siegeltafel": {
+      "name": "Siegeltafel",
+      "walkTo": { "x": 880, "y": 780 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [
+                { "flag": "item.galerie.siegel.taken" },
+                { "flag": "siegel.werkstatt" },
+                { "flag": "siegel.buehne" },
+                { "flag": "siegel.maschinenraum" }
+              ]
+            },
+            "then": [{ "type": "say", "text": "Alle vier Mulden voll. Die Tafel glänzt, als hätte sie das ganz allein geschafft." }],
+            "else": [
+              { "type": "say", "text": "Die Siegeltafel. Vier Mulden, eine für jeden Saal. Ein Fortschrittsbalken aus Messing." },
+              {
+                "type": "if",
+                "cond": {
+                  "any": [
+                    { "flag": "item.galerie.siegel.taken" },
+                    { "flag": "siegel.werkstatt" },
+                    { "flag": "siegel.buehne" },
+                    { "flag": "siegel.maschinenraum" }
+                  ]
+                },
+                "then": [{ "type": "say", "speaker": "kolben", "text": "Jede volle Mulde ist ein Raumteil mit Bedingung. Es erscheint, sobald das Flag steht. Live!" }],
+                "else": [{ "type": "say", "text": "Noch alle leer. Sie gucken mich erwartungsvoll an." }]
+              }
+            ]
+          }
+        ],
+        "use": [{ "type": "say", "text": "Ich drücke auf eine Mulde. Nichts. Siegel springen hier nur auf eigenen Wunsch hinein." }],
+        "take": [{ "type": "say", "text": "Die Tafel hängt drei Meter hoch und wiegt so viel wie Hubert. Ich lasse sie hängen." }]
+      },
+      "useItem": {
+        "siegel": [{ "type": "say", "text": "Ich halte das Siegel hoch. Unnötig: Seine Mulde ist schon voll. Die Engine war schneller als ich." }]
+      }
+    },
+    "hotspot-tor": {
+      "name": "Das Große Tor",
+      "walkTo": { "x": 1330, "y": 1000 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "foyer.tor-offen" },
+            "then": [{ "type": "say", "text": "Offen! Dahinter Nacht, Sterne und, wenn ich mich nicht irre, der Abspann." }],
+            "else": [
+              { "type": "say", "text": "Das Große Tor. Eiche, Messing und ein Lichtspalt, der „Finale“ flüstert." },
+              { "type": "say", "text": "Darüber die Siegeltafel. Ich ahne einen Zusammenhang." }
+            ]
+          }
+        ],
+        "open": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [
+                { "flag": "item.galerie.siegel.taken" },
+                { "flag": "siegel.werkstatt" },
+                { "flag": "siegel.buehne" },
+                { "flag": "siegel.maschinenraum" }
+              ]
+            },
+            "then": [{ "type": "startCutscene", "cutscene": "finale" }],
+            "else": [
+              { "type": "say", "text": "Ich drücke. Das Tor drückt zurück. Es will erst vier Siegel sehen." },
+              { "type": "if", "cond": { "not": { "flag": "item.galerie.siegel.taken" } }, "then": [{ "type": "say", "text": "Die Galerie-Mulde ist leer. Das Siegel liegt wohl ganz hinten, wo alles klein ist." }] },
+              { "type": "if", "cond": { "not": { "flag": "siegel.werkstatt" } }, "then": [{ "type": "say", "text": "Die Werkstatt-Mulde ist leer. Irgendwo quietscht eine Presse danach." }] },
+              { "type": "if", "cond": { "not": { "flag": "siegel.buehne" } }, "then": [{ "type": "say", "text": "Die Bühnen-Mulde ist leer. Vielleicht gibt es das Siegel nach der Vorstellung." }] },
+              { "type": "if", "cond": { "not": { "flag": "siegel.maschinenraum" } }, "then": [{ "type": "say", "text": "Die Maschinenraum-Mulde ist leer. Da hilft nur Logik. Oder Hubert." }] }
+            ]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [
+                { "flag": "item.galerie.siegel.taken" },
+                { "flag": "siegel.werkstatt" },
+                { "flag": "siegel.buehne" },
+                { "flag": "siegel.maschinenraum" }
+              ]
+            },
+            "then": [{ "type": "startCutscene", "cutscene": "finale" }],
+            "else": [
+              { "type": "say", "text": "Ich rüttle am Türring. Klong. Das Tor bleibt höflich, aber bestimmt zu." },
+              { "type": "if", "cond": { "not": { "flag": "item.galerie.siegel.taken" } }, "then": [{ "type": "say", "text": "Die Galerie-Mulde ist leer. Das Siegel liegt wohl ganz hinten, wo alles klein ist." }] },
+              { "type": "if", "cond": { "not": { "flag": "siegel.werkstatt" } }, "then": [{ "type": "say", "text": "Die Werkstatt-Mulde ist leer. Irgendwo quietscht eine Presse danach." }] },
+              { "type": "if", "cond": { "not": { "flag": "siegel.buehne" } }, "then": [{ "type": "say", "text": "Die Bühnen-Mulde ist leer. Vielleicht gibt es das Siegel nach der Vorstellung." }] },
+              { "type": "if", "cond": { "not": { "flag": "siegel.maschinenraum" } }, "then": [{ "type": "say", "text": "Die Maschinenraum-Mulde ist leer. Da hilft nur Logik. Oder Hubert." }] }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "siegel": [{ "type": "say", "text": "Das Tor hat kein Schlüsselloch für Siegel. Die gehören an die Tafel. Und da sind sie schon." }]
+      }
+    },
+    "hotspot-brunnen": {
+      "name": "Brunnen mit Putto",
+      "walkTo": { "x": 960, "y": 975 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein steinerner Putto mit Lupe und Klemmbrett. Er prüft das Tor seit 1887. Befund: noch zu." }],
+        "talk": [
+          { "type": "say", "text": "Guten Tag, kleiner Mann. Schon was entdeckt?" },
+          { "type": "wait", "ms": 700 },
+          { "type": "say", "text": "Der Brunnen plätschert zustimmend. Ich werte das als Ja." }
+        ],
+        "use": [{ "type": "say", "text": "Ich wasche mir die Hände. Saubere Finger für saubere Klicks." }],
+        "take": [{ "type": "say", "text": "Wasser passt nicht ins Inventar. Es läuft immer zwischen den Feldern durch." }]
+      },
+      "useItem": {
+        "funkenpulver": [{ "type": "say", "text": "Funkenpulver ins Wasser? Dann zischt es nur, und das Finale wird nass. Lieber nicht." }],
+        "zahnrad": [{ "type": "say", "text": "Ein Zahnrad als Glücksmünze? Ich wünsche mir, dass ich es behalte. Wunsch erfüllt." }]
       }
     }
   },
@@ -89,11 +378,35 @@
         "talk": [{ "type": "startDialog", "dialog": "kolben-foyer" }]
       },
       "give": {
-        "funkenpulver": [{ "type": "say", "speaker": "kolben", "text": "Fürs Finale aufheben!" }]
+        "funkenpulver": [{ "type": "say", "speaker": "kolben", "text": "Fürs Finale aufheben!" }],
+        "siegel": [{ "type": "say", "speaker": "kolben", "text": "Behalten Sie es! Die Tafel zählt Ihre Siegel, nicht meine Handtasche." }],
+        "oelkanne": [{ "type": "say", "speaker": "kolben", "text": "Das ist Huberts Kanne. Ich fasse nichts an, das quietscht oder tropft." }]
       }
     }
   ],
   "onEnter": [
-    { "type": "if", "cond": { "not": { "flag": "foyer.intro-gesehen" } }, "then": [{ "type": "startCutscene", "cutscene": "intro" }] }
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "foyer.intro-gesehen" } },
+      "then": [{ "type": "startCutscene", "cutscene": "intro" }],
+      "else": [
+        {
+          "type": "if",
+          "cond": {
+            "all": [
+              { "flag": "item.galerie.siegel.taken" },
+              { "flag": "siegel.werkstatt" },
+              { "flag": "siegel.buehne" },
+              { "flag": "siegel.maschinenraum" },
+              { "not": { "flag": "foyer.tor-offen" } }
+            ]
+          },
+          "then": [
+            { "type": "playAnimation", "character": "kolben", "animation": "zeigen" },
+            { "type": "say", "speaker": "kolben", "text": "Alle vier Siegel! Die Tafel glüht, das Tor wartet. Und worauf warten Sie?" }
+          ]
+        }
+      ]
+    }
   ]
 }
