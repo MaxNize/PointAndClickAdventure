@@ -15,6 +15,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `craft` | `recipe` |
 | `choose` | `option` (Options-ID, die der offene Dialog gerade anbietet, FA-E-19) |
 | `walkTo` | `x`, `y` |
+| `inspect` | `item` (Ansehen im Inventar) |
+| `skip` | – (überspringt Sprechtext oder spult eine laufende Zwischensequenz vor) |
 
 Jeder Schritt kann `"checkpoint": "<id>"` tragen. Nach diesem Schritt wird `content/states/<id>.json` erzeugt.
 
@@ -33,6 +35,8 @@ Jeder Schritt kann `"checkpoint": "<id>"` tragen. Nach diesem Schritt wird `cont
 | Jeder Schritt ist im jeweiligen Zustand ausführbar | `walkthrough.step-invalid` |
 | Nach dem letzten Schritt ist das Spiel beendet (`endGame`) | `walkthrough.unsolvable` |
 | Checkpoint-IDs sind eindeutig | `walkthrough.checkpoint-duplicate` |
+
+Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser gegen den Kern ab (FA-DEV-16), bisher für das Demo-Paket unter `demo/`. Er kennt `craft` und `checkpoint` noch nicht: `craft` lehnt er mit `walkthrough.step-invalid` ab, `checkpoint` ignoriert er. Zusätzliche Fehlercodes des Abspielers: `walkthrough.missing`, `walkthrough.invalid`, `walkthrough.content-invalid`, `walkthrough.step-stuck`.
 
 ## Zustand
 
