@@ -28,6 +28,10 @@ export function steps(root) {
       cmd: [NODE, "tools/check/docs/run-all.mjs"],
     },
     {
+      id: "NF-V-01 Inhalte", rule: "ci.content_invalid", file: "tools/ci/validate-content.mjs",
+      cmd: [NODE, "tools/ci/validate-content.mjs"], hint: "Fundliste oben, Einzelaufruf `npm run validate:demo`",
+    },
+    {
       id: "E2E-Tests", rule: "ci.e2e_failed", file: "playwright.config.ts",
       cmd: [NODE, "node_modules/@playwright/test/cli.js", "test"], hint: "Browser fehlt? `make setup` ausführen",
     },

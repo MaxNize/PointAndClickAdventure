@@ -109,7 +109,7 @@ Jeder Fehler hat die Form `<code> <datei> <ort>: <meldung>`, z. B.
 content.ref-missing content/rooms/labor/room.json hotspots.hotspot-tuer.exit: Raum „keller“ gibt es nicht
 ```
 
-Alle Codes stehen in den [Fehlercodes](../../architektur/asset-vertrag/fehlercodes.md). `npm run validate` prüft auch die SVG-Dateien und Animationen, z. B. verbotene Elemente, IDs, Ebenen, Hotspots und Raumteile im Abgleich mit `room.json`, Ansichten und Anker von Figuren, Drehpunkte und Keyframes. `animations.json` darf vorerst fehlen.
+Alle Codes stehen in den [Fehlercodes](../../architektur/asset-vertrag/fehlercodes.md). `npm run validate` prüft auch die SVG-Dateien und Animationen, z. B. verbotene Elemente, IDs, Ebenen, Hotspots und Raumteile im Abgleich mit `room.json`, Ansichten und Anker von Figuren, Drehpunkte und Keyframes. `animations.json` darf vorerst fehlen, aber jede Animation, die ein `playAnimation` nennt, muss darin stehen (`content.animation-missing`). `make ci` führt denselben Validator über `demo/` und `content/` aus, ein Fehler dort macht den Lauf rot.
 
 Ist ein Raum ungültig, zeigt das Spiel an seiner Stelle den **Fehlerraum**: Fehlercode, Datei und Meldung, z. B. `content.schema content/rooms/labor/room.json`. Das Spiel stürzt nicht ab. Datei korrigieren, dann erscheint der Raum wieder.
 

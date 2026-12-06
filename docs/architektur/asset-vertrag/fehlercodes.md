@@ -9,6 +9,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.id-mismatch` | `id` weicht vom Ordner- oder Dateinamen ab |
 | `content.unknown-file` | Datei passt nicht ins Verzeichnisschema |
 | `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16) |
+| `content.animation-missing` | `playAnimation` nennt eine Animation, die `animations.json` der Figur (ohne `character`: der Spielfigur) nicht hat. Dieselbe Prüfung zur Laufzeit meldet `effect.animation-unknown` (NF-V-01) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
