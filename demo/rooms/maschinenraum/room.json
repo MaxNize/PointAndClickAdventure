@@ -46,23 +46,23 @@
       "keyframes": [{ "t": 0, "rotate": 0 }, { "t": 12, "rotate": 360, "ease": "linear" }] },
     { "part": "zahnrad-klein", "duration": 12, "origin": [790, 290],
       "keyframes": [{ "t": 0, "rotate": 0 }, { "t": 12, "rotate": -720, "ease": "linear" }] },
-    { "part": "dampf-1", "duration": 1.8, "delay": 0, "origin": [300, 380],
+    { "part": "dampf-1", "duration": 1.8, "delay": 0, "origin": [300, 580],
       "keyframes": [
         { "t": 0, "y": 0, "opacity": 0, "scale": 0.5 },
-        { "t": 0.3, "opacity": 0.85, "ease": "out" },
-        { "t": 1.8, "y": -140, "opacity": 0, "scale": 1.5, "ease": "out" }
+        { "t": 0.25, "y": -190, "opacity": 0.85, "scale": 0.6, "ease": "linear" },
+        { "t": 1.8, "y": -340, "opacity": 0, "scale": 1.5, "ease": "out" }
       ] },
-    { "part": "dampf-2", "duration": 1.8, "delay": 0.4, "origin": [410, 380],
+    { "part": "dampf-2", "duration": 1.8, "delay": 0.4, "origin": [410, 580],
       "keyframes": [
         { "t": 0, "y": 0, "opacity": 0, "scale": 0.5 },
-        { "t": 0.3, "opacity": 0.85, "ease": "out" },
-        { "t": 1.8, "y": -140, "opacity": 0, "scale": 1.5, "ease": "out" }
+        { "t": 0.25, "y": -190, "opacity": 0.85, "scale": 0.6, "ease": "linear" },
+        { "t": 1.8, "y": -340, "opacity": 0, "scale": 1.5, "ease": "out" }
       ] },
-    { "part": "dampf-3", "duration": 1.8, "delay": 0.8, "origin": [520, 380],
+    { "part": "dampf-3", "duration": 1.8, "delay": 0.8, "origin": [520, 580],
       "keyframes": [
         { "t": 0, "y": 0, "opacity": 0, "scale": 0.5 },
-        { "t": 0.3, "opacity": 0.85, "ease": "out" },
-        { "t": 1.8, "y": -140, "opacity": 0, "scale": 1.5, "ease": "out" }
+        { "t": 0.25, "y": -190, "opacity": 0.85, "scale": 0.6, "ease": "linear" },
+        { "t": 1.8, "y": -340, "opacity": 0, "scale": 1.5, "ease": "out" }
       ] },
     { "part": "warnlampe", "duration": 0.9,
       "keyframes": [{ "t": 0, "opacity": 1 }, { "t": 0.45, "opacity": 0.15, "ease": "inOut" }, { "t": 0.9, "opacity": 1, "ease": "inOut" }] },
@@ -161,7 +161,7 @@
           { "type": "if", "cond": { "flag": "maschinenraum.laeuft" },
             "then": [
               { "type": "clearFlag", "flag": "maschinenraum.laeuft" },
-              { "type": "say", "speaker": "kolben", "text": "Ausgerechnet C! Die Maschine hält an. Das Siegel bleibt Ihnen trotzdem, so viel Gnade hat die Logik." }
+              { "type": "say", "speaker": "kolben", "text": "Ausgerechnet C! Die Maschine hält an. Der Schacht bleibt trotzdem offen, so viel Gnade hat die Logik." }
             ] }
         ]
       }
@@ -205,7 +205,9 @@
                   { "type": "wait", "ms": 800 },
                   { "type": "setFlag", "flag": "maschinenraum.laeuft" },
                   { "type": "if", "cond": { "flag": "maschinenraum.gelaufen" },
-                    "then": [{ "type": "say", "text": "Und sie läuft wieder. Diesmal ohne Überraschung im Schacht." }],
+                    "then": [{ "type": "if", "cond": { "flag": "siegel.maschinenraum" },
+                      "then": [{ "type": "say", "text": "Und sie läuft wieder. Diesmal ohne Überraschung im Schacht." }],
+                      "else": [{ "type": "say", "text": "Und sie läuft wieder. Das Siegel im Schacht wartet übrigens immer noch." }] }],
                     "else": [
                       { "type": "setFlag", "flag": "maschinenraum.gelaufen" },
                       { "type": "say", "text": "Sie läuft! Und da hinten ist eine Klappe aufgesprungen." },
