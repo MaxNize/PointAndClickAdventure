@@ -9,7 +9,7 @@
 | 1 | `git config core.hooksPath` ist `.githooks` (EP-24), sonst `make setup` | `ci.hooks_missing` |
 | 2 | Code-Gates NF-W-02, NF-W-04, NF-W-05 mit ESLint über `tools/lint/lint.mjs` | `ci.lint_failed` |
 | 3 | jede versionierte `*.test.mjs` einzeln mit `node --test` | `ci.test_failed` |
-| 4 | Doku-Gates EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
+| 4 | Doku-Gates EP-13 und EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
 | 5 | Inhalte konsistent (NF-V-01): Content-Validator über `demo/` (Pflicht) und `content/` (sobald Dateien darin liegen, sonst „übersprungen“ in der Ausgabe) über `tools/ci/validate-content.mjs`, 0 Fehler. Einzeln: `npm run validate:demo`, `npm run validate`. Noch nicht geprüft: Rezepte erzeugen keine Questgegenstände (blockiert durch #160). | `ci.content_invalid` |
 | 6 | Secret-Scan EP-09: gitleaks über die gesamte Git-History, Konfiguration [`.gitleaks.toml`](../../.gitleaks.toml). Fehlt gitleaks, überspringt `make ci` den Schritt lokal sichtbar, in der CI ist er Pflicht. Siehe [Secret-Scan](#secret-scan-ep-09). | `ci.secrets_found` |
 | 7 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
@@ -71,6 +71,9 @@ Prüfen Katalog, Doku und Backlog. Reines Node ohne Pakete, die Skripte liegen i
 | EP-21 | Katalog und Issues | `check-backlog.mjs` | `docs.backlog_missing`, `_duplicate`, `_drift`, `_orphan`, `_unavailable` | ja, `gh` |
 | EP-22 | Markdown-Größe | `check-doc-size.mjs` | `docs.file_too_long` | nein |
 | EP-23 | Repo-Root | `check-root.mjs` | `docs.root_unexpected` | nein |
+| EP-13 | Agentenregeln in `AGENTS.md` | `check-agents.mjs` | `docs.agents_missing`, `docs.agents_section_missing` | nein |
+
+**EP-13 prüft Merkmale, keine Sätze.** Jeder Pflichtabschnitt braucht alle seine Merkmale irgendwo in `AGENTS.md`, außerhalb von HTML-Kommentaren. Story-Referenz: „Story-ID“ oder „Story mit ID“ und „ohne Story … kein Code“. Gate-Lauf: `` `make ci` `` und „Exit-Code“. Worktree: „Worktree“ und „Hauptverzeichnis“. Verbotene Befehle: „verboten“, `` `--no-verify` `` und „Force-Push“. Die Liste steht in `SECTIONS` in [`check-agents.mjs`](../../tools/check/docs/check-agents.mjs).
 
 ### Aufruf einzeln
 
