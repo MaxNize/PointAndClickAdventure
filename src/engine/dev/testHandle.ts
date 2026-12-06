@@ -6,6 +6,7 @@ import type { CommandResult } from "../core/runtime/commands.ts";
 import type { RuntimeError } from "../core/runtime/events.ts";
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { snapshotState, type StateSnapshot } from "../core/runtime/state.ts";
+import { recordWalkthrough, type Recording } from "../core/walkthrough/recorder.ts";
 
 export type EngineTestHandle = {
   /**
@@ -28,6 +29,11 @@ export type EngineTestHandle = {
   save(): CommandResult;
   /** Alle Ereignisse `error` seit dem Anhängen des Testzugangs, als Kopie, z. B. um `game.ended` zu zählen (FA-E-22). */
   errors(): RuntimeError[];
+  /**
+   * Lösungsweg seit dem Spielstart (FA-DEV-11): `walkthrough` wie in walkthrough.json, `state` wie `getState()`, dazu
+   * `atRest` und `untracked` (Änderungen am Rekorder vorbei, z. B. `setFlag` hier im Testzugang).
+   */
+  getRecording(): Recording;
 };
 
 declare global {
@@ -39,6 +45,8 @@ declare global {
 /** Setzt `window.__engine`. Die Rückgabe entfernt ihn wieder, falls er noch zu dieser Laufzeit gehört. */
 export function installTestHandle(runtime: Runtime): () => void {
   const errors: RuntimeError[] = [];
+  // Einmal je Laufzeit, auch wenn Fast Refresh den Zugang neu anhängt. Ab hier laufen Befehle über den Rekorder.
+  const recorder = recordWalkthrough(runtime);
   const offErrors = runtime.events.on("error", (e) => errors.push(e));
   const handle: EngineTestHandle = {
     runEffects: (effects) => {
@@ -57,6 +65,7 @@ export function installTestHandle(runtime: Runtime): () => void {
     ended: () => runtime.state.ended,
     save: () => runtime.dispatch({ type: "save" }),
     errors: () => errors.map((e) => ({ ...e })),
+    getRecording: () => recorder.recording(),
   };
   window.__engine = handle;
   return () => {

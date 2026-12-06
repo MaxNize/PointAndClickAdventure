@@ -3,41 +3,55 @@ import type { Condition, Effect } from "../schema/index.ts";
 
 export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene";
 
+/**
+ * Wie ein Verweis einen Gegenstand verwendet (Inhaltsgraph, FA-DEV-12). Setzend: `addItem`, `pickUp` und die
+ * Platzierung in `room.items` (`placed`). Lesend: alle anderen.
+ */
+export type ItemUse = "addItem" | "pickUp" | "placed" | "removeItem" | "hasItem" | "useItem" | "give" | "combine";
+
+/** Fundstelle eines Flags: Datei und Ort darin. */
+export type FlagSite = { flag: string; file: string; where: string };
+
 export type Uses = {
-  refs: Array<{ kind: RefKind; id: string; file: string; where: string }>;
+  refs: Array<{ kind: RefKind; id: string; file: string; where: string; use?: ItemUse }>;
   spawns: Array<{ room: string; spawn: string; file: string; where: string }>;
-  flagsRead: Array<{ flag: string; file: string; where: string }>;
-  flagsSet: Set<string>;
+  flagsRead: FlagSite[];
+  /** `setFlag`. Nur diese Stellen zählen für `content.flag-never-set`. */
+  flagsSet: FlagSite[];
+  /** `clearFlag` */
+  flagsCleared: FlagSite[];
 };
 
-export const emptyUses = (): Uses => ({ refs: [], spawns: [], flagsRead: [], flagsSet: new Set() });
+export const emptyUses = (): Uses => ({ refs: [], spawns: [], flagsRead: [], flagsSet: [], flagsCleared: [] });
 
 /** Ort in einer Datei, an dem gerade gesammelt wird, z. B. `hotspots.hotspot-kiste.verbs.look`. */
 export type At = { uses: Uses; file: string; where: string };
 
 export const at = (a: At, where: string): At => ({ ...a, where: a.where ? `${a.where}.${where}` : where });
-export const ref = (a: At, kind: RefKind, id: string | undefined) => {
-  if (id !== undefined) a.uses.refs.push({ kind, id, file: a.file, where: a.where });
+export const ref = (a: At, kind: RefKind, id: string | undefined, use?: ItemUse) => {
+  if (id !== undefined) a.uses.refs.push({ kind, id, file: a.file, where: a.where, ...(use && { use }) });
 };
+const flagSite = (flag: string, a: At): FlagSite => ({ flag, file: a.file, where: a.where });
 
 export function walkCondition(cond: Condition | undefined, a: At): void {
   if (cond === undefined) return;
-  if ("flag" in cond) a.uses.flagsRead.push({ flag: cond.flag, file: a.file, where: a.where });
-  else if ("hasItem" in cond) ref(a, "item", cond.hasItem);
+  if ("flag" in cond) a.uses.flagsRead.push(flagSite(cond.flag, a));
+  else if ("hasItem" in cond) ref(a, "item", cond.hasItem, "hasItem");
   else if ("not" in cond) walkCondition(cond.not, a);
   else for (const c of "all" in cond ? cond.all : cond.any) walkCondition(c, a);
 }
 
 type Visitor<T extends Effect["type"]> = (e: Extract<Effect, { type: T }>, a: At) => void;
 const character = (e: { character?: string | undefined }, a: At) => ref(a, "character", e.character);
-const item = (e: { item: string }, a: At) => ref(a, "item", e.item);
+const item = (use: ItemUse) => (e: { item: string }, a: At) => ref(a, "item", e.item, use);
 
 const VISIT: { [T in Effect["type"]]?: Visitor<T> } = {
   say: (e, a) => ref(a, "character", e.speaker),
-  setFlag: (e, a) => void a.uses.flagsSet.add(e.flag),
-  addItem: item,
-  removeItem: item,
-  pickUp: item,
+  setFlag: (e, a) => void a.uses.flagsSet.push(flagSite(e.flag, a)),
+  clearFlag: (e, a) => void a.uses.flagsCleared.push(flagSite(e.flag, a)),
+  addItem: item("addItem"),
+  removeItem: item("removeItem"),
+  pickUp: item("pickUp"),
   walkTo: character,
   face: character,
   playAnimation: character,
@@ -58,12 +72,18 @@ export function walkEffects(effects: readonly Effect[] | undefined, a: At): void
   effects?.forEach((e, i) => (VISIT[e.type] as Visitor<typeof e.type> | undefined)?.(e as never, at(a, String(i))));
 }
 
-/** Verben, `useItem` bzw. `give` (Schlüssel sind Gegenstands-IDs) eines Interaktionsziels. */
-export function walkTarget(t: { visibleIf?: Condition; verbs?: Record<string, Effect[] | undefined> }, a: At, items?: Record<string, Effect[]>) {
+/**
+ * Verben, `useItem`, `give` bzw. `combine` (Schlüssel sind Gegenstands-IDs, `use` sagt, welches davon) eines
+ * Interaktionsziels.
+ */
+export function walkTarget(
+  t: { visibleIf?: Condition; verbs?: Record<string, Effect[] | undefined> }, a: At,
+  items?: Record<string, Effect[]>, use: ItemUse = "useItem",
+) {
   walkCondition(t.visibleIf, at(a, "visibleIf"));
   for (const [verb, list] of Object.entries(t.verbs ?? {})) walkEffects(list, at(a, `verbs.${verb}`));
   for (const [id, list] of Object.entries(items ?? {})) {
-    ref(at(a, id), "item", id);
+    ref(at(a, id), "item", id, use);
     walkEffects(list, at(a, id));
   }
 }

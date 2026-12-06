@@ -4,12 +4,15 @@
 //   PUT /__dev/content?path=content/<…>.json  Body: JSON (Content-Type application/json). Schreibt mit 2 Leerzeichen
 //                                             Einrückung und Zeilenumbruch am Ende, Schlüsselreihenfolge wie im Body.
 // Der Pfad ist logisch (`content/…`, wie in den Fehlermeldungen) und zeigt auf eine vorhandene .json-Datei im
-// Inhaltsordner (CONTENT_DIR). SVG und andere Endungen schreibt der Endpunkt nie. Fehler: `{ code, message }`.
+// Inhaltsordner (CONTENT_DIR). Neu anlegen darf PUT nur `CREATABLE`: den Lösungsweg aus dem Rekorder (FA-DEV-11).
+// SVG und andere Endungen schreibt der Endpunkt nie. Fehler: `{ code, message }`.
 import fs from "node:fs";
 import path from "node:path";
 
 export const ENDPOINT = "/__dev/content";
 const PREFIX = "content/";
+/** Dateien, die PUT neu anlegen darf, direkt im Inhaltsordner. Sonst legt der Endpunkt nichts an. */
+export const CREATABLE = Object.freeze(["content/walkthrough.json"]);
 const MAX_BYTES = 1_000_000;
 
 export class DevContentError extends Error {
@@ -41,14 +44,25 @@ const inside = (root, file) => {
   return back !== "" && !back.startsWith("..") && !path.isAbsolute(back);
 };
 
-/** Logischer Pfad `content/<…>.json` → absoluter Pfad einer vorhandenen Datei im Inhaltsordner. */
-export function resolveContentPath(contentDir, logical) {
+/** Fehlt `file` aus `CREATABLE` und gibt es den Inhaltsordner, darf PUT die Datei anlegen. */
+function creatable(root, file, logical) {
+  if (!CREATABLE.includes(logical) || !fs.statSync(root, { throwIfNoEntry: false })?.isDirectory()) return false;
+  // lstat: Ein Link ins Leere gilt nicht als fehlend, sonst ließe er sich über `create` nach außen beschreiben.
+  return !fs.lstatSync(file, { throwIfNoEntry: false });
+}
+
+/**
+ * Logischer Pfad `content/<…>.json` → absoluter Pfad einer vorhandenen Datei im Inhaltsordner. Mit `create` darf eine
+ * Datei aus `CREATABLE` fehlen, wenn es den Inhaltsordner gibt (FA-DEV-11).
+ */
+export function resolveContentPath(contentDir, logical, { create = false } = {}) {
   const rel = relativePart(logical);
   const root = path.resolve(contentDir);
   const file = path.resolve(root, rel);
   if (!inside(root, file)) throw forbidden(logical, "außerhalb");
+  if (create && creatable(root, file, logical)) return file;
   if (!fs.existsSync(file) || !fs.statSync(file).isFile())
-    throw new DevContentError("dev.not-found", 404, `„${logical}“ gibt es nicht, der Endpunkt legt keine Dateien an`);
+    throw new DevContentError("dev.not-found", 404, `„${logical}“ gibt es nicht, der Endpunkt legt außer ${CREATABLE.join(", ")} keine Dateien an`);
   // Symbolische Links dürfen nicht aus dem Inhaltsordner herausführen.
   if (!inside(fs.realpathSync(root), fs.realpathSync(file))) throw forbidden(logical, "Link nach außen");
   return file;
@@ -65,9 +79,9 @@ export function formatJson(text) {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-/** Schreibt `text` als JSON in die Datei hinter `logical`. Liefert den absoluten Pfad. */
+/** Schreibt `text` als JSON in die Datei hinter `logical`, legt nur Dateien aus `CREATABLE` neu an. Liefert den absoluten Pfad. */
 export function writeContentFile(contentDir, logical, text) {
-  const file = resolveContentPath(contentDir, logical);
+  const file = resolveContentPath(contentDir, logical, { create: true });
   fs.writeFileSync(file, formatJson(text));
   return file;
 }
@@ -114,7 +128,7 @@ async function handle(contentDir, req, res) {
   if (req.method !== "PUT")
     throw new DevContentError("dev.method-not-allowed", 405, `Methode ${req.method} nicht erlaubt, nur GET und PUT`);
   checkContentType(req);
-  resolveContentPath(contentDir, logical);
+  resolveContentPath(contentDir, logical, { create: true });
   writeContentFile(contentDir, logical, await readBody(req));
   send(res, 200, { path: logical });
 }

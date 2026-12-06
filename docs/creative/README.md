@@ -20,7 +20,8 @@ Was beim Zusammenführen geändert, gestrichen oder neu als Lücke erkannt wurde
 
 - *(Fabian)*, *(Benedict)*, *(Mahmud)*, *(Treffen)*: entschieden von dieser Person.
 - **Vorschlag (KI):** nicht entschieden. Ein Startpunkt, den ihr annehmt, ändert oder verwerft.
-- **Benedict mitsehen**, **Fabian mitsehen**, **Mahmud mitsehen:** Jemand hat eine frühere Entscheidung dieser Person geändert. Sie sollte zustimmen.
+- **Benedict mitsehen**, **Fabian mitsehen**, **Mahmud mitsehen:** Jemand hat eine frühere Entscheidung dieser Person geändert. Sie sollte zustimmen, am einfachsten mit dem Skill `mitsehen`.
+- **strittig (OP-nn):** Die Person hat die Änderung abgelehnt. Geklärt wird das über den offenen Punkt.
 - IDs wie `KI-03` verweisen auf die Fragen im alten Story-Ordner. Neue offene Punkte haben das Präfix `OP-` ([meta/offene-punkte.md](meta/offene-punkte.md)).
 
 ## Aufbau

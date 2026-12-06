@@ -11,6 +11,7 @@ import { ErrorRoom } from "./ErrorRoom.tsx";
 import { ItemActions } from "./ItemActions/index.ts";
 import { RoomView } from "./RoomView.tsx";
 import { SaveControls } from "./SaveControls/index.ts";
+import { DevRecorder } from "./DevRecorder.tsx";
 import { DevRoomOverlay } from "./DevRoomOverlay.tsx";
 import { DialogChoices } from "./DialogChoices/index.ts";
 import { SpeechBubble } from "./SpeechBubble/index.ts";
@@ -40,6 +41,7 @@ export function Game() {
       <DialogChoices runtime={runtime} />
       <SaveControls runtime={runtime} />
       <EndScreen runtime={runtime} content={content} />
+      <DevRecorder runtime={runtime} />
       <ContentErrors errors={[...loadErrors, ...(scene?.errors ?? [])]} />
     </main>
   );
