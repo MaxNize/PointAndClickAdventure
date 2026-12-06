@@ -289,12 +289,14 @@
   <ellipse cx="960" cy="690" rx="400" ry="120" fill="url(#lichtfleck)"/>
   <ellipse cx="960" cy="657" rx="170" ry="36" fill="url(#lichtpfuetze)"/>
   <ellipse cx="300" cy="960" rx="150" ry="46" fill="url(#lichtfleck)" opacity="0.8"/>
+  <!-- Bodenschatten der Statuensockel, vom Oberlicht weg -->
+  <ellipse cx="554" cy="852" rx="134" ry="40" fill="url(#schatten)"/>
+  <ellipse cx="1399" cy="965" rx="167" ry="57" fill="url(#schatten)"/>
   <!-- Kissen für das Siegel (960,640) -->
   <ellipse cx="960" cy="646" rx="31" ry="5" fill="#140e10" opacity="0.3"/>
-  <ellipse cx="960" cy="641" rx="22" ry="5.5" fill="#8e2c26" stroke="#ffcf6b" stroke-width="1" stroke-opacity="0.85"/>
-  <ellipse cx="960" cy="639.6" rx="16" ry="3" fill="#c8443a"/>
-  <path d="M946,638.6 Q960,635.6 974,638.6" fill="none" stroke="#ff6a5a" stroke-width="1.2" opacity="0.8"/>
-  <path d="M938.4,641.5 L936,646 M981.6,641.5 L984,646" stroke="#ffcf6b" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="960" cy="641" rx="22" ry="5.5" fill="#8e2c26"/>
+  <ellipse cx="960" cy="639" rx="20.5" ry="3.6" fill="#c8443a" stroke="#ffcf6b" stroke-width="0.9" stroke-opacity="0.8"/>
+  <path d="M946,638 Q960,635.4 974,638" fill="none" stroke="#ff6a5a" stroke-width="1.2" opacity="0.8"/>
   <ellipse cx="960" cy="652" rx="42" ry="6" fill="#ffcf6b" opacity="0.12"/>
   <!-- Vitrine 1: Riesenstiefel, flach, bleibt in ihrem Loch -->
   <ellipse cx="1078" cy="709" rx="96" ry="27" fill="url(#schatten)"/>
@@ -448,7 +450,7 @@
   <path d="M632,968 L648,968 L647,975 L633,975 Z M632,1056 L648,1056 L648,1062 L632,1062 Z" fill="#c9824a"/>
   <g data-part="kordel">
     <path d="M392,970 Q510,1032 626,970" fill="none" stroke="#8e2c26" stroke-width="9" stroke-linecap="round"/>
-    <path d="M392,970 Q510,1032 626,970" fill="none" stroke="#5e1a17" stroke-width="9" stroke-dasharray="2 6" opacity="0.5"/>
+    <path d="M392,970 Q510,1032 626,970" fill="none" stroke="#2a181d" stroke-width="9" stroke-dasharray="2 6" opacity="0.4"/>
     <path d="M396,967 Q510,1026 622,967" fill="none" stroke="#c8443a" stroke-width="2.5" stroke-linecap="round"/>
     <path d="M388,966 L400,966 L401,976 L389,976 Z M618,966 L630,966 L629,976 L617,976 Z" fill="#c9824a"/>
     <path d="M630,971 C640,968 642,976 636,980 C634,982 632,980 633,978" fill="none" stroke="#c9824a" stroke-width="2" stroke-linecap="round"/>
