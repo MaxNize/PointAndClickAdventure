@@ -10,11 +10,25 @@
 | 2 | Code-Gates NF-W-02, NF-W-04, NF-W-05 mit ESLint über `tools/lint/lint.mjs` | `ci.lint_failed` |
 | 3 | jede versionierte `*.test.mjs` einzeln mit `node --test` | `ci.test_failed` |
 | 4 | Doku-Gates EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
-| 5 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
+| 5 | Secret-Scan EP-09: gitleaks über die gesamte Git-History, Konfiguration [`.gitleaks.toml`](../../.gitleaks.toml). Fehlt gitleaks, überspringt `make ci` den Schritt lokal sichtbar, in der CI ist er Pflicht. Siehe [Secret-Scan](#secret-scan-ep-09). | `ci.secrets_found` |
+| 6 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
 
 Ein Fehler steht als `<regel> <datei> <meldung>` auf stderr, darüber die Ausgabe der Prüfung selbst (z. B. `docs.link_broken <datei>:<zeile>` oder der rote Test). Exit-Code ungleich 0.
 
-**Voraussetzungen:** GNU Make (Windows: `scoop install make`), Node ≥ 22.18 (`.nvmrc`; ab dieser Version führt Node TypeScript-Dateien ohne Build-Schritt aus), `gh` angemeldet (für EP-21), einmal pro Klon `make setup`. Es setzt die Hooks und installiert die Abhängigkeiten mit `npm ci`. Ohne `node_modules` schlägt der Test des Projektgerüsts fehl (EP-16).
+**Voraussetzungen:** GNU Make (Windows: `scoop install make`), Node ≥ 22.18 (`.nvmrc`; ab dieser Version führt Node TypeScript-Dateien ohne Build-Schritt aus), `gh` angemeldet (für EP-21), einmal pro Klon `make setup`, optional [gitleaks](#secret-scan-ep-09) (ohne läuft EP-09 lokal nicht). Es setzt die Hooks und installiert die Abhängigkeiten mit `npm ci`. Ohne `node_modules` schlägt der Test des Projektgerüsts fehl (EP-16).
+
+## Secret-Scan (EP-09)
+
+Gitleaks prüft die gesamte Git-History auf Secrets (Zusage: 0 Funde). Der Schritt steht in `make ci` (Regel `ci.secrets_found`), nicht als eigener Workflow-Schritt. Der Aufruf ist `gitleaks git --no-banner --verbose --redact --config .gitleaks.toml --log-opts=--all .`: alle Commits aller Branches, Funde stehen mit Datei, Commit und Regel in der Ausgabe, der Secret-Wert ist geschwärzt. Merge-Commits tragen keinen eigenen Diff und zählen nicht als gescannte Commits. In der CI zählen auch Remote-Branches: Ein Secret auf einem fremden, noch nicht gemergten Branch macht jeden PR rot, bis es widerrufen und der Branch bereinigt ist.
+
+| Wo | Verhalten |
+|---|---|
+| CI (Job `ci-status`) | Pflicht. Der Workflow holt die volle History (`fetch-depth: 0`), bricht bei einem flachen Klon ab, lädt gitleaks **8.30.1** als Binary von GitHub und prüft die SHA-256-Summe, bevor es auf den `PATH` kommt. Eine neue Version heißt: `GITLEAKS_VERSION` und `GITLEAKS_SHA256` in `.github/workflows/ci.yml` zusammen ändern. Das CLI statt `gitleaks-action`, weil die Action bei Organisationen eine Lizenz braucht und das Binary gepinnt und prüfbar ist. |
+| Lokal | Ist gitleaks installiert (`scoop install gitleaks`, `winget install gitleaks.gitleaks` oder `brew install gitleaks`), läuft der Schritt. Sonst meldet `make ci` „EP-09 übersprungen: gitleaks fehlt“ und am Ende „n übersprungen“, kein stilles Grün. Gilt als Hinweis, nicht als Freigabe: Die CI prüft trotzdem. |
+
+**Bei einem Fund:** das Secret beim Anbieter widerrufen, dann erst Code und History bereinigen. Die History wird nie umgeschrieben (EP-04). Einen Fund versteckt man nicht und gibt ihn nicht pauschal frei.
+
+**Konfiguration** [`.gitleaks.toml`](../../.gitleaks.toml) (Gate-Datei, EP-11): erweitert die Default-Regeln (`useDefault = true`). Ausnahmen nur einzeln, mit Begründung und konkretem Fingerprint oder Muster, nicht nach Pfad oder Regel. Aktuell gibt es keine.
 
 ## Code-Gates
 
