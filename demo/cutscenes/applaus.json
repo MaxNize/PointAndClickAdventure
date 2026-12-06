@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "applaus",
+  "steps": [
+    { "type": "say", "text": "Zugabe!" }
+  ]
+}

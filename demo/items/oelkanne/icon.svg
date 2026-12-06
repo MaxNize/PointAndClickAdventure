@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="kupfer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a5530"/>
+      <stop offset="0.4" stop-color="#e3a06a"/>
+      <stop offset="1" stop-color="#9a5e34"/>
+    </linearGradient>
+  </defs>
+  <path d="M40,52 Q24,52 24,70 Q24,84 36,88" fill="none" stroke="#9a5e34" stroke-width="7" stroke-linecap="round"/>
+  <path d="M84,74 L116,22 L121,25 L94,82 Z" fill="#c9824a" stroke="#8a5530" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M38,58 Q38,48 50,46 L78,46 Q90,48 90,58 L96,112 Q96,120 86,120 L42,120 Q32,120 32,112 Z" fill="url(#kupfer)" stroke="#8a5530" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M52,46 L54,32 Q64,26 74,32 L76,46 Z" fill="#b8c0cc" stroke="#6b727d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="58" y="22" width="12" height="10" rx="3" fill="#ffcf6b" stroke="#c9824a" stroke-width="1.5"/>
+  <path d="M36,96 L92,96" stroke="#8a5530" stroke-width="3"/>
+  <path d="M46,60 L48,108" stroke="#ffe2a0" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+  <path d="M118,30 C118,30 125,40 125,44 A7,7 0 0 1 111,44 C111,40 118,30 118,30 Z" fill="#ffcf6b" stroke="#c9824a" stroke-width="1.5"/>
+</svg>

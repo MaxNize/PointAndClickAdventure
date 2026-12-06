@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "kolben-buehne",
+  "start": "hallo",
+  "nodes": {
+    "hallo": {
+      "lines": [{ "speaker": "kolben", "text": "Psst! Hier wird gleich Theater gespielt. Mit mir. In der Hauptrolle." }],
+      "options": [{ "id": "tschuess", "text": "Tschüss.", "end": true }]
+    }
+  }
+}

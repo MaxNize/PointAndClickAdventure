@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "foyer",
+  "name": "Die Rotunde",
+  "walkable": {
+    "outer": [[140, 740], [1780, 740], [1880, 1060], [40, 1060]],
+    "holes": [
+      [[820, 840], [1100, 840], [1140, 930], [780, 930]],
+      [[450, 795], [550, 795], [556, 830], [444, 830]],
+      [[1370, 795], [1470, 795], [1476, 830], [1364, 830]]
+    ]
+  },
+  "depth": { "far": { "y": 740, "scale": 0.62 }, "near": { "y": 1060, "scale": 1.0 } },
+  "spawns": {
+    "start": { "x": 960, "y": 1000, "facing": "back" },
+    "von-galerie": { "x": 300, "y": 805, "facing": "front" },
+    "von-werkstatt": { "x": 670, "y": 805, "facing": "front" },
+    "von-buehne": { "x": 1250, "y": 805, "facing": "front" },
+    "von-maschinenraum": { "x": 1630, "y": 805, "facing": "front" }
+  },
+  "layers": {
+    "layer-mid-saeule-links": { "baseline": 820 },
+    "layer-mid-saeule-rechts": { "baseline": 820 },
+    "layer-mid-brunnen": { "baseline": 900 }
+  },
+  "hotspots": {
+    "hotspot-tuer-galerie": {
+      "name": "Saal der Tiefe",
+      "walkTo": { "x": 290, "y": 775 },
+      "facing": "back",
+      "exit": { "room": "galerie", "spawn": "von-foyer" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Saal der Tiefe. Hinten wird dort alles kleiner, sogar die Erwartungen." }]
+      }
+    },
+    "hotspot-tuer-werkstatt": {
+      "name": "Werkstatt der Dinge",
+      "walkTo": { "x": 670, "y": 775 },
+      "facing": "back",
+      "exit": { "room": "werkstatt", "spawn": "von-foyer" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Die Werkstatt der Dinge. Es riecht nach Öl und guten Absichten." }]
+      }
+    },
+    "hotspot-tuer-buehne": {
+      "name": "Bühne der Erzählung",
+      "walkTo": { "x": 1250, "y": 775 },
+      "facing": "back",
+      "exit": { "room": "buehne", "spawn": "von-foyer" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Die Bühne der Erzählung. Hinter der Tür räuspert sich jemand sehr dramatisch." }]
+      }
+    },
+    "hotspot-tuer-maschinenraum": {
+      "name": "Maschinenraum der Logik",
+      "walkTo": { "x": 1630, "y": 775 },
+      "facing": "back",
+      "exit": {
+        "room": "maschinenraum",
+        "spawn": "von-foyer",
+        "if": { "flag": "hubert.erlaubnis" },
+        "else": [
+          { "type": "say", "text": "Abgeschlossen. Auf dem Schild steht „Nur für Personal“." },
+          { "type": "say", "speaker": "kolben", "text": "Nur für Personal, junger Mann. Den Schlüssel hat Hubert. Die schlechte Laune auch." }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "„Maschinenraum. Nur für Personal.“ Volontäre sind fast Personal. Fast." }]
+      }
+    },
+    "hotspot-schild-foyer": {
+      "name": "Museumsschild",
+      "walkTo": { "x": 1510, "y": 780 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "„Die Rotunde. Jede Tür ist ein Hotspot mit Ausgang: Klick drauf, und die Engine lädt den nächsten Raum. Sie brauchen dafür nicht einmal Schuhe.“" }]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "kolben",
+      "x": 1170,
+      "y": 780,
+      "facing": "left",
+      "walkTo": { "x": 1080, "y": 800 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kuratorin Kassandra Kolben. Klemmbrett, Bleistift im Haar, keine Zeit." }],
+        "talk": [{ "type": "startDialog", "dialog": "kolben-foyer" }]
+      },
+      "give": {
+        "funkenpulver": [{ "type": "say", "speaker": "kolben", "text": "Fürs Finale aufheben!" }]
+      }
+    }
+  ],
+  "onEnter": [
+    { "type": "if", "cond": { "not": { "flag": "foyer.intro-gesehen" } }, "then": [{ "type": "startCutscene", "cutscene": "intro" }] }
+  ]
+}

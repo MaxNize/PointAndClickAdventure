@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "theaterstueck",
+  "steps": [
+    { "type": "setFlag", "flag": "buehne.vorhang-offen" },
+    { "type": "clearFlag", "flag": "buehne.vorhang-offen" },
+    { "type": "setFlag", "flag": "buehne.stueck-gesehen" }
+  ]
+}

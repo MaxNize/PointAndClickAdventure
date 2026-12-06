@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "werkstatt",
+  "name": "Werkstatt der Dinge",
+  "walkable": {
+    "outer": [[120, 760], [1800, 760], [1900, 1060], [20, 1060]],
+    "holes": [
+      [[700, 800], [1220, 800], [1230, 860], [690, 860]]
+    ]
+  },
+  "depth": { "far": { "y": 760, "scale": 0.7 }, "near": { "y": 1060, "scale": 1.0 } },
+  "spawns": {
+    "von-foyer": { "x": 1640, "y": 830, "facing": "left" }
+  },
+  "layers": {
+    "layer-mid-werkbank": { "baseline": 860 }
+  },
+  "hotspots": {
+    "hotspot-tuer-foyer": {
+      "name": "Zur Rotunde",
+      "walkTo": { "x": 1670, "y": 790 },
+      "facing": "back",
+      "exit": { "room": "foyer", "spawn": "von-werkstatt" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Die Tür zurück in die Rotunde. Ölverschmiert, aber ehrlich." }]
+      }
+    },
+    "hotspot-schild-dinge": {
+      "name": "Museumsschild",
+      "walkTo": { "x": 960, "y": 890 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "„Werkstatt der Dinge. Nehmen, benutzen, geben, kombinieren: alles steht im JSON, kein Gegenstand wurde für diese Ausstellung programmiert.“" }]
+      }
+    }
+  },
+  "items": [
+    {
+      "item": "oelkanne",
+      "x": 560,
+      "y": 935,
+      "walkTo": { "x": 480, "y": 945 },
+      "visibleIf": { "flag": "hubert.in-werkstatt" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Huberts Ölkanne. Sie steht da, als warte sie auf jemanden. Auf mich, hoffentlich." }],
+        "take": [
+          { "type": "pickUp", "item": "oelkanne" },
+          { "type": "say", "text": "Ausgeliehen. Für die Wissenschaft." }
+        ],
+        "talk": [{ "type": "say", "text": "Ich klopfe an. Sie gluckert zurück. Wir verstehen uns." }],
+        "use": [{ "type": "say", "text": "Erst nehmen, dann ölen. Sogar Ölkannen haben eine Reihenfolge." }]
+      }
+    }
+  ],
+  "characters": [
+    {
+      "character": "kolben",
+      "x": 330,
+      "y": 890,
+      "facing": "right",
+      "walkTo": { "x": 420, "y": 900 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Frau Kolben hält Abstand zur Werkbank. Wegen der Bluse, sagt sie." }]
+      }
+    },
+    {
+      "character": "hubert",
+      "x": 1480,
+      "y": 920,
+      "facing": "left",
+      "walkTo": { "x": 1380, "y": 930 },
+      "visibleIf": { "flag": "hubert.in-werkstatt" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Hubert. Er sucht etwas und tut so, als suche er nichts." }],
+        "talk": [{ "type": "startDialog", "dialog": "hubert-werkstatt" }]
+      },
+      "give": {
+        "oelkanne": [
+          { "type": "removeItem", "item": "oelkanne" },
+          { "type": "setFlag", "flag": "hubert.erlaubnis" },
+          { "type": "say", "speaker": "hubert", "text": "Meine Kanne! Na gut, Junge. Der Maschinenraum ist offen. Fass nichts an. Oder fass alles an, ist mir auch egal." }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "werkstatt.besucht" } },
+      "then": [
+        { "type": "setFlag", "flag": "werkstatt.besucht" },
+        { "type": "say", "speaker": "kolben", "text": "Die Werkstatt der Dinge! Alles hier lässt sich nehmen, benutzen oder kombinieren. Fast alles. Mich nicht." }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "hubert.in-werkstatt" } },
+      "then": [{ "type": "say", "speaker": "kolben", "text": "Hubert fegt noch in der Galerie." }]
+    }
+  ]
+}

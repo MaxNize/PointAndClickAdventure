@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800">
+  <!-- Hausmeister Hubert: Hüne mit Fassbauch, kleinem Kopf, Mütze und Besen im Arm „arm-links“.
+       Platzhalter-Silhouette, Teilnamen und Drehpunkte sind fest. -->
+  <g id="view-side">
+    <g data-part="arm-rechts">
+      <path d="M192,256 Q212,242 232,256 L230,500 Q212,516 194,500 Z" fill="#1d1417"/>
+      <circle cx="212" cy="508" r="17" fill="#1d1417"/>
+    </g>
+    <g data-part="bein-rechts">
+      <path d="M190,515 L232,515 L232,774 L262,782 L264,798 L188,798 L190,774 Z" fill="#1d1417"/>
+    </g>
+    <g data-part="bein-links">
+      <path d="M168,515 L210,515 L210,774 L240,782 L242,798 L166,798 L168,774 Z" fill="#140e10"/>
+    </g>
+    <g data-part="koerper">
+      <rect x="184" y="196" width="40" height="62" fill="#140e10"/>
+      <path d="M150,250 C178,230 238,230 262,256 Q304,330 304,422 Q302,502 268,548 L144,548 Q128,420 150,250 Z" fill="#140e10"/>
+      <path d="M146,470 L292,470" stroke="#261a1e" stroke-width="10"/>
+      <circle cx="170" cy="484" r="8" fill="none" stroke="#ff6a3c" stroke-width="3"/>
+      <path d="M166,490 L162,506 M172,491 L176,508" stroke="#ff6a3c" stroke-width="3" stroke-linecap="round"/>
+      <g data-part="kopf">
+        <ellipse cx="212" cy="170" rx="44" ry="48" fill="#140e10"/>
+        <path d="M164,152 Q168,112 212,110 Q252,112 258,146 L284,152 Q284,160 256,160 L166,160 Z" fill="#140e10"/>
+        <path d="M252,170 L264,184 L252,188 Z" fill="#140e10"/>
+        <path d="M222,196 Q240,214 256,200 L252,214 Q236,224 220,212 Z" fill="#140e10"/>
+        <g data-part="mund">
+          <path d="M240,200 Q247,203 254,200" fill="none" stroke="#2c1d22" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-links">
+      <g data-part="besen">
+        <path d="M168,330 L264,742" stroke="#3a242b" stroke-width="9" stroke-linecap="round"/>
+        <path d="M244,726 L282,716 L288,730 L250,740 Z" fill="#ff6a3c"/>
+        <path d="M248,736 L290,726 L322,792 L232,798 Z" fill="#2e1c22"/>
+        <path d="M256,748 L248,794 M272,744 L272,794 M288,740 L300,792" stroke="#4a2c33" stroke-width="2"/>
+      </g>
+      <path d="M182,256 Q202,242 222,256 L220,500 Q202,516 184,500 Z" fill="#140e10"/>
+      <circle cx="202" cy="508" r="17" fill="#140e10"/>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+  <g id="view-front">
+    <g data-part="bein-links">
+      <path d="M150,515 L196,515 L194,774 L198,798 L142,798 L148,774 Z" fill="#140e10"/>
+    </g>
+    <g data-part="bein-rechts">
+      <path d="M204,515 L250,515 L252,774 L258,798 L202,798 L206,774 Z" fill="#140e10"/>
+    </g>
+    <g data-part="koerper">
+      <rect x="180" y="196" width="40" height="62" fill="#140e10"/>
+      <path d="M116,262 Q200,230 284,262 Q300,340 300,420 Q298,510 276,548 L124,548 Q102,510 100,420 Q100,340 116,262 Z" fill="#140e10"/>
+      <path d="M108,470 L292,470" stroke="#261a1e" stroke-width="10"/>
+      <circle cx="240" cy="486" r="8" fill="none" stroke="#ff6a3c" stroke-width="3"/>
+      <path d="M236,492 L232,508 M244,493 L248,510" stroke="#ff6a3c" stroke-width="3" stroke-linecap="round"/>
+      <g data-part="kopf">
+        <ellipse cx="200" cy="170" rx="46" ry="48" fill="#140e10"/>
+        <path d="M150,152 Q152,112 200,108 Q248,112 250,152 L256,162 L144,162 Z" fill="#140e10"/>
+        <path d="M170,196 Q200,226 230,196 L226,214 Q200,232 174,214 Z" fill="#140e10"/>
+        <g data-part="mund">
+          <path d="M190,202 Q200,206 210,202" fill="none" stroke="#2c1d22" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-links">
+      <g data-part="besen">
+        <path d="M110,300 L110,742" stroke="#3a242b" stroke-width="9" stroke-linecap="round"/>
+        <rect x="92" y="722" width="36" height="14" fill="#ff6a3c"/>
+        <path d="M88,736 L132,736 L158,796 L62,796 Z" fill="#2e1c22"/>
+        <path d="M96,746 L84,794 M110,746 L110,794 M124,746 L136,794" stroke="#4a2c33" stroke-width="2"/>
+      </g>
+      <path d="M102,262 Q124,246 146,262 L140,500 Q122,516 104,500 Z" fill="#140e10"/>
+      <circle cx="122" cy="508" r="18" fill="#140e10"/>
+    </g>
+    <g data-part="arm-rechts">
+      <path d="M254,262 Q276,246 298,262 L296,500 Q278,516 260,500 Z" fill="#140e10"/>
+      <circle cx="278" cy="508" r="18" fill="#140e10"/>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+  <g id="view-back">
+    <g data-part="bein-rechts">
+      <path d="M150,515 L196,515 L194,774 L198,798 L142,798 L148,774 Z" fill="#140e10"/>
+    </g>
+    <g data-part="bein-links">
+      <path d="M204,515 L250,515 L252,774 L258,798 L202,798 L206,774 Z" fill="#140e10"/>
+    </g>
+    <g data-part="koerper">
+      <rect x="180" y="196" width="40" height="62" fill="#140e10"/>
+      <path d="M116,262 Q200,230 284,262 Q300,340 300,420 Q298,510 276,548 L124,548 Q102,510 100,420 Q100,340 116,262 Z" fill="#140e10"/>
+      <path d="M108,470 L292,470" stroke="#261a1e" stroke-width="10"/>
+      <g data-part="kopf">
+        <ellipse cx="200" cy="170" rx="46" ry="48" fill="#140e10"/>
+        <path d="M150,152 Q152,112 200,108 Q248,112 250,152 L256,166 L144,166 Z" fill="#140e10"/>
+        <g data-part="mund">
+          <rect x="196" y="206" width="8" height="4" fill="#140e10"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-rechts">
+      <path d="M102,262 Q124,246 146,262 L140,500 Q122,516 104,500 Z" fill="#140e10"/>
+      <circle cx="122" cy="508" r="18" fill="#140e10"/>
+    </g>
+    <g data-part="arm-links">
+      <g data-part="besen">
+        <path d="M290,300 L290,742" stroke="#3a242b" stroke-width="9" stroke-linecap="round"/>
+        <rect x="272" y="722" width="36" height="14" fill="#ff6a3c"/>
+        <path d="M268,736 L312,736 L338,796 L242,796 Z" fill="#2e1c22"/>
+      </g>
+      <path d="M254,262 Q276,246 298,262 L296,500 Q278,516 260,500 Z" fill="#140e10"/>
+      <circle cx="278" cy="508" r="18" fill="#140e10"/>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+</svg>

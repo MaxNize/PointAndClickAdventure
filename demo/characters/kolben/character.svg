@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800">
+  <!-- Kuratorin Kassandra Kolben: zierlich, Hochsteckfrisur mit Bleistift, Klemmbrett im Arm „arm-links“.
+       Platzhalter-Silhouette, Teilnamen und Drehpunkte sind fest. -->
+  <g id="view-side">
+    <g data-part="arm-rechts">
+      <path d="M199,258 Q210,250 221,258 L220,470 Q210,480 200,470 Z" fill="#1d1417"/>
+      <circle cx="210" cy="478" r="10" fill="#1d1417"/>
+    </g>
+    <g data-part="bein-rechts">
+      <path d="M200,515 L220,515 L219,776 L238,786 L238,796 L200,796 L201,776 Z" fill="#1d1417"/>
+    </g>
+    <g data-part="bein-links">
+      <path d="M180,515 L200,515 L199,776 L218,786 L218,796 L180,796 L181,776 Z" fill="#140e10"/>
+    </g>
+    <g data-part="koerper">
+      <rect x="192" y="212" width="18" height="44" fill="#140e10"/>
+      <path d="M176,250 C190,240 218,240 230,252 L236,410 L222,466 L262,640 Q205,654 150,640 L184,466 L172,410 Z" fill="#140e10"/>
+      <path d="M182,250 L204,232 L224,250 L204,268 Z" fill="#1d1417"/>
+      <g data-part="kopf">
+        <ellipse cx="206" cy="156" rx="56" ry="62" fill="#140e10"/>
+        <circle cx="194" cy="78" r="34" fill="#140e10"/>
+        <path d="M152,150 Q146,104 178,92 Q214,82 246,100 Q258,112 258,130 Q236,112 206,112 Q178,116 166,150 Z" fill="#140e10"/>
+        <path d="M150,54 L240,98" stroke="#ffcf6b" stroke-width="7" stroke-linecap="round"/>
+        <path d="M240,98 L252,104" stroke="#3a242b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M258,152 L270,168 L258,170 Z" fill="#140e10"/>
+        <g data-part="mund">
+          <path d="M246,190 Q253,194 260,190" fill="none" stroke="#2c1d22" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-links">
+      <path d="M189,258 Q200,250 211,258 L212,470 Q202,480 192,470 Z" fill="#140e10"/>
+      <circle cx="202" cy="478" r="10" fill="#140e10"/>
+      <g data-part="klemmbrett">
+        <rect x="200" y="392" width="46" height="66" rx="4" fill="#140e10" stroke="#ffcf6b" stroke-width="3"/>
+        <rect x="214" y="385" width="18" height="10" rx="2" fill="#ffcf6b"/>
+      </g>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+  <g id="view-front">
+    <g data-part="bein-links">
+      <path d="M166,515 L188,515 L186,778 L190,796 L162,796 L166,778 Z" fill="#140e10"/>
+    </g>
+    <g data-part="bein-rechts">
+      <path d="M212,515 L234,515 L234,778 L238,796 L210,796 L214,778 Z" fill="#140e10"/>
+    </g>
+    <g data-part="koerper">
+      <rect x="191" y="212" width="18" height="44" fill="#140e10"/>
+      <path d="M134,258 Q200,236 266,258 L246,320 L232,410 L224,466 L274,640 Q200,656 126,640 L176,466 L168,410 L154,320 Z" fill="#140e10"/>
+      <path d="M184,252 L200,270 L216,252 Z" fill="#1d1417"/>
+      <g data-part="kopf">
+        <ellipse cx="200" cy="156" rx="58" ry="62" fill="#140e10"/>
+        <circle cx="200" cy="76" r="36" fill="#140e10"/>
+        <path d="M142,156 Q138,102 176,92 Q200,86 224,92 Q262,102 258,156 Q250,118 226,110 Q200,122 174,110 Q150,118 142,156 Z" fill="#140e10"/>
+        <path d="M150,40 L250,104" stroke="#ffcf6b" stroke-width="7" stroke-linecap="round"/>
+        <g data-part="mund">
+          <path d="M191,192 Q200,197 209,192" fill="none" stroke="#2c1d22" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-links">
+      <path d="M113,262 Q126,252 139,262 L133,474 Q122,484 111,474 Z" fill="#140e10"/>
+      <circle cx="122" cy="482" r="11" fill="#140e10"/>
+      <g data-part="klemmbrett">
+        <rect x="94" y="430" width="58" height="76" rx="5" fill="#140e10" stroke="#ffcf6b" stroke-width="3"/>
+        <rect x="112" y="422" width="22" height="12" rx="2" fill="#ffcf6b"/>
+        <path d="M104,456 L142,456 M104,470 L142,470 M104,484 L132,484" stroke="#c9824a" stroke-width="2"/>
+      </g>
+    </g>
+    <g data-part="arm-rechts">
+      <path d="M261,262 Q274,252 287,262 L289,474 Q278,484 267,474 Z" fill="#140e10"/>
+      <circle cx="278" cy="482" r="11" fill="#140e10"/>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+  <g id="view-back">
+    <g data-part="bein-rechts">
+      <path d="M166,515 L188,515 L186,778 L190,796 L162,796 L166,778 Z" fill="#140e10"/>
+    </g>
+    <g data-part="bein-links">
+      <path d="M212,515 L234,515 L234,778 L238,796 L210,796 L214,778 Z" fill="#140e10"/>
+    </g>
+    <g data-part="koerper">
+      <rect x="191" y="212" width="18" height="44" fill="#140e10"/>
+      <path d="M134,258 Q200,236 266,258 L246,320 L232,410 L224,466 L274,640 Q200,656 126,640 L176,466 L168,410 L154,320 Z" fill="#140e10"/>
+      <g data-part="kopf">
+        <ellipse cx="200" cy="156" rx="58" ry="62" fill="#140e10"/>
+        <circle cx="200" cy="76" r="36" fill="#140e10"/>
+        <path d="M142,160 Q136,98 176,90 Q200,84 224,90 Q264,98 258,160 Q254,200 230,214 L170,214 Q146,200 142,160 Z" fill="#140e10"/>
+        <path d="M250,40 L150,104" stroke="#ffcf6b" stroke-width="7" stroke-linecap="round"/>
+        <g data-part="mund">
+          <rect x="196" y="196" width="8" height="4" fill="#140e10"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-rechts">
+      <path d="M113,262 Q126,252 139,262 L133,474 Q122,484 111,474 Z" fill="#140e10"/>
+      <circle cx="122" cy="482" r="11" fill="#140e10"/>
+    </g>
+    <g data-part="arm-links">
+      <path d="M261,262 Q274,252 287,262 L289,474 Q278,484 267,474 Z" fill="#140e10"/>
+      <circle cx="278" cy="482" r="11" fill="#140e10"/>
+      <g data-part="klemmbrett">
+        <rect x="250" y="430" width="58" height="76" rx="5" fill="#1d1417" stroke="#c9824a" stroke-width="2"/>
+      </g>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+</svg>

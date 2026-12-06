@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "finale",
+  "steps": [
+    { "type": "setFlag", "flag": "foyer.tor-offen" }
+  ]
+}

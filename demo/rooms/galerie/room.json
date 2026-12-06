@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "galerie",
+  "name": "Saal der Tiefe",
+  "walkable": {
+    "outer": [[660, 620], [1260, 620], [1840, 1060], [80, 1060]],
+    "holes": [
+      [[990, 665], [1130, 665], [1138, 715], [982, 715]],
+      [[740, 750], [920, 750], [928, 815], [732, 815]],
+      [[940, 850], [1140, 850], [1150, 925], [930, 925]],
+      [[550, 790], [680, 790], [690, 830], [540, 830]],
+      [[1240, 880], [1400, 880], [1410, 930], [1230, 930]]
+    ]
+  },
+  "depth": { "far": { "y": 620, "scale": 0.45 }, "near": { "y": 1060, "scale": 1.1 } },
+  "spawns": {
+    "von-foyer": { "x": 380, "y": 985, "facing": "right" }
+  },
+  "layers": {
+    "layer-mid-statue-links": { "baseline": 830 },
+    "layer-mid-statue-rechts": { "baseline": 930 }
+  },
+  "hotspots": {
+    "hotspot-tuer-foyer": {
+      "name": "Zur Rotunde",
+      "walkTo": { "x": 300, "y": 950 },
+      "facing": "left",
+      "exit": { "room": "foyer", "spawn": "von-galerie" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Weg zurück in die Rotunde. Von hier aus sieht sie riesig aus." }]
+      }
+    },
+    "hotspot-schild-tiefe": {
+      "name": "Museumsschild",
+      "walkTo": { "x": 480, "y": 850 },
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "„Saal der Tiefe. Je weiter hinten Sie stehen, desto kleiner zeichnet Sie die Engine. Das heißt Tiefenskalierung, nicht Diät.“" }]
+      }
+    }
+  },
+  "items": [
+    { "item": "siegel", "x": 960, "y": 640, "walkTo": { "x": 960, "y": 660 } }
+  ],
+  "characters": [
+    {
+      "character": "kolben",
+      "x": 560,
+      "y": 930,
+      "facing": "right",
+      "walkTo": { "x": 650, "y": 950 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Frau Kolben betrachtet den Saal, als hätte sie die Perspektive persönlich erfunden." }]
+      }
+    },
+    {
+      "character": "hubert",
+      "x": 1450,
+      "y": 990,
+      "facing": "left",
+      "walkTo": { "x": 1360, "y": 1000 },
+      "visibleIf": { "not": { "flag": "hubert.in-werkstatt" } },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Hubert, der Hausmeister. Er fegt, als hätte der Boden ihm etwas getan." }]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "galerie.besucht" } },
+      "then": [
+        { "type": "setFlag", "flag": "galerie.besucht" },
+        { "type": "say", "speaker": "kolben", "text": "Willkommen im Saal der Tiefe! Hier zeigt die Engine, wie weit weg weit weg ist." },
+        { "type": "say", "speaker": "kolben", "text": "Gehen Sie ruhig nach hinten. Sie werden kleiner. Das ist Absicht." },
+        { "type": "startCutscene", "cutscene": "hubert-rundgang" }
+      ]
+    }
+  ]
+}

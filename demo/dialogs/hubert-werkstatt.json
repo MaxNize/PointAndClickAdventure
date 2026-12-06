@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "hubert-werkstatt",
+  "start": "hallo",
+  "nodes": {
+    "hallo": {
+      "lines": [{ "speaker": "hubert", "text": "Was? Ich hab zu tun. Irgendwo ist meine Ölkanne, und irgendwer hat sie." }],
+      "options": [{ "id": "tschuess", "text": "Ich suche mit.", "end": true }]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "buehne",
+  "name": "Bühne der Erzählung",
+  "walkable": {
+    "outer": [[600, 570], [1320, 570], [1480, 690], [1480, 800], [1820, 800], [1900, 1060], [20, 1060], [100, 800], [440, 800], [440, 690]],
+    "holes": [
+      [[560, 690], [890, 690], [890, 640], [1030, 640], [1030, 690], [1360, 690], [1360, 790], [560, 790]],
+      [[560, 900], [1360, 900], [1372, 955], [548, 955]]
+    ]
+  },
+  "depth": { "far": { "y": 560, "scale": 0.55 }, "near": { "y": 1060, "scale": 1.0 } },
+  "spawns": {
+    "von-foyer": { "x": 330, "y": 860, "facing": "right" }
+  },
+  "layers": {
+    "layer-mid-buehnenrand": { "baseline": 700 },
+    "layer-mid-stuhlreihe": { "baseline": 960 }
+  },
+  "hotspots": {
+    "hotspot-tuer-foyer": {
+      "name": "Zur Rotunde",
+      "walkTo": { "x": 270, "y": 830 },
+      "facing": "back",
+      "exit": { "room": "foyer", "spawn": "von-buehne" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Ausgang. Ein Notausgang für Leute, die Theater nicht aushalten." }]
+      }
+    },
+    "hotspot-schild-erzaehlung": {
+      "name": "Museumsschild",
+      "walkTo": { "x": 1640, "y": 840 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "„Bühne der Erzählung. Dialoge und Zwischensequenzen sind auch nur JSON. Das Drama liefert die Kuratorin.“" }]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "kolben",
+      "x": 1620,
+      "y": 900,
+      "facing": "left",
+      "walkTo": { "x": 1520, "y": 910 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Frau Kolben wippt auf den Zehenspitzen. Sie will offensichtlich auf die Bühne." }],
+        "talk": [{ "type": "startDialog", "dialog": "kolben-buehne" }]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "buehne.besucht" } },
+      "then": [
+        { "type": "setFlag", "flag": "buehne.besucht" },
+        { "type": "say", "speaker": "kolben", "text": "Die Bühne der Erzählung! Hier spielt die Engine Theater. Und ich spiele mit, ob Sie wollen oder nicht." }
+      ]
+    }
+  ]
+}

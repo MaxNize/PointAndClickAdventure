@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "kolben-foyer",
+  "start": "hallo",
+  "nodes": {
+    "hallo": {
+      "lines": [{ "speaker": "kolben", "text": "Exponat Nummer eins: die Rotunde. Exponat Nummer zwei: ich. Fragen?" }],
+      "options": [{ "id": "tschuess", "text": "Später vielleicht.", "end": true }]
+    }
+  }
+}

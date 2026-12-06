@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800">
+  <!-- Lio, Volontär: schmal, langer Mantel, Brille. Platzhalter-Silhouette, Teilnamen und Drehpunkte sind fest. -->
+  <g id="view-side">
+    <g data-part="arm-rechts">
+      <path d="M197,258 Q210,248 223,258 L221,486 Q210,498 199,486 Z" fill="#1d1417"/>
+      <circle cx="210" cy="496" r="11" fill="#1d1417"/>
+    </g>
+    <g data-part="bein-rechts">
+      <path d="M197,515 L223,515 L223,772 L248,780 L250,796 L195,796 L197,772 Z" fill="#1d1417"/>
+    </g>
+    <g data-part="bein-links">
+      <path d="M177,515 L203,515 L203,772 L228,780 L230,796 L175,796 L177,772 Z" fill="#140e10"/>
+    </g>
+    <g data-part="koerper">
+      <rect x="190" y="210" width="22" height="46" fill="#140e10"/>
+      <path d="M168,250 C186,236 222,236 236,250 L248,430 L266,640 Q206,654 146,640 L156,430 Z" fill="#140e10"/>
+      <path d="M170,254 L176,212 L198,242 Z" fill="#140e10"/>
+      <path d="M150,300 Q140,330 146,380 L162,384 L166,300 Z" fill="#1d1417"/>
+      <rect x="152" y="318" width="8" height="50" rx="4" fill="#7fe3ff" opacity="0.85"/>
+      <g data-part="kopf">
+        <ellipse cx="204" cy="148" rx="62" ry="68" fill="#140e10"/>
+        <path d="M142,152 Q128,96 168,74 Q206,52 250,74 Q270,88 268,112 Q244,92 214,96 Q184,100 172,128 Q162,152 160,184 Q144,174 142,152 Z" fill="#140e10"/>
+        <path d="M264,146 L278,164 L264,168 Z" fill="#140e10"/>
+        <path d="M246,141 L212,139" stroke="#7fe3ff" stroke-width="3" stroke-linecap="round"/>
+        <rect x="244" y="134" width="24" height="16" rx="4" fill="#7fe3ff"/>
+        <g data-part="mund">
+          <path d="M250,188 Q258,192 266,188" fill="none" stroke="#2c1d22" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-links">
+      <path d="M187,258 Q200,248 213,258 L211,486 Q200,498 189,486 Z" fill="#140e10"/>
+      <circle cx="200" cy="496" r="11" fill="#140e10"/>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+  <g id="view-front">
+    <g data-part="bein-links">
+      <path d="M163,515 L190,515 L190,776 L194,796 L156,796 L163,776 Z" fill="#140e10"/>
+    </g>
+    <g data-part="bein-rechts">
+      <path d="M210,515 L237,515 L237,776 L244,796 L206,796 L210,776 Z" fill="#140e10"/>
+    </g>
+    <g data-part="koerper">
+      <rect x="189" y="210" width="22" height="46" fill="#140e10"/>
+      <path d="M140,252 Q200,234 260,252 L268,430 L286,646 Q200,662 114,646 L132,430 Z" fill="#140e10"/>
+      <path d="M160,250 L176,214 L196,256 Z M240,250 L224,214 L204,256 Z" fill="#140e10"/>
+      <path d="M200,262 L200,650" stroke="#261a1e" stroke-width="3"/>
+      <g data-part="kopf">
+        <ellipse cx="200" cy="148" rx="64" ry="68" fill="#140e10"/>
+        <path d="M134,152 Q126,88 176,70 Q200,60 228,70 Q276,88 266,152 Q256,112 232,104 Q216,120 198,104 Q172,120 150,112 Q138,130 134,152 Z" fill="#140e10"/>
+        <rect x="160" y="136" width="30" height="18" rx="5" fill="#7fe3ff"/>
+        <rect x="210" y="136" width="30" height="18" rx="5" fill="#7fe3ff"/>
+        <path d="M190,143 L210,143" stroke="#7fe3ff" stroke-width="3"/>
+        <g data-part="mund">
+          <path d="M190,190 Q200,195 210,190" fill="none" stroke="#2c1d22" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-links">
+      <path d="M111,258 Q125,248 139,260 L133,488 Q121,500 109,488 Z" fill="#140e10"/>
+      <circle cx="121" cy="497" r="12" fill="#140e10"/>
+    </g>
+    <g data-part="arm-rechts">
+      <path d="M261,260 Q275,248 289,258 L291,488 Q279,500 267,488 Z" fill="#140e10"/>
+      <circle cx="279" cy="497" r="12" fill="#140e10"/>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+  <g id="view-back">
+    <g data-part="bein-rechts">
+      <path d="M163,515 L190,515 L190,776 L194,796 L156,796 L163,776 Z" fill="#140e10"/>
+    </g>
+    <g data-part="bein-links">
+      <path d="M210,515 L237,515 L237,776 L244,796 L206,796 L210,776 Z" fill="#140e10"/>
+    </g>
+    <g data-part="koerper">
+      <rect x="189" y="210" width="22" height="46" fill="#140e10"/>
+      <path d="M140,252 Q200,234 260,252 L268,430 L286,646 Q200,662 114,646 L132,430 Z" fill="#140e10"/>
+      <path d="M156,254 L176,210 L224,210 L244,254 Z" fill="#140e10"/>
+      <path d="M160,290 Q200,276 240,290 L236,420 Q200,432 164,420 Z" fill="#1d1417"/>
+      <rect x="194" y="300" width="12" height="100" rx="6" fill="#7fe3ff" opacity="0.85"/>
+      <g data-part="kopf">
+        <ellipse cx="200" cy="148" rx="64" ry="68" fill="#140e10"/>
+        <path d="M134,156 Q124,86 176,68 Q200,60 228,68 Q278,86 266,156 Q262,196 236,212 L164,212 Q138,196 134,156 Z" fill="#140e10"/>
+        <g data-part="mund">
+          <rect x="196" y="196" width="8" height="4" fill="#140e10"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-rechts">
+      <path d="M111,258 Q125,248 139,260 L133,488 Q121,500 109,488 Z" fill="#140e10"/>
+      <circle cx="121" cy="497" r="12" fill="#140e10"/>
+    </g>
+    <g data-part="arm-links">
+      <path d="M261,260 Q275,248 289,258 L291,488 Q279,500 267,488 Z" fill="#140e10"/>
+      <circle cx="279" cy="497" r="12" fill="#140e10"/>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+</svg>

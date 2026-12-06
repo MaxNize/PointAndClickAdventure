@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 110">
+  <defs>
+    <radialGradient id="schein" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#c9824a" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#c9824a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="42" cy="78" rx="44" ry="34" fill="url(#schein)"/>
+  <path d="M24,56 Q10,56 10,70 Q10,82 20,85" fill="none" stroke="#3a242b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M58,74 L84,30 L88,32 L66,80 Z" fill="#3a242b" stroke="#c9824a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M22,62 Q22,52 32,50 L54,50 Q64,52 64,62 L68,104 Q68,109 62,109 L26,109 Q18,109 18,104 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M33,50 L35,38 Q43,33 51,38 L53,50 Z" fill="#33202a" stroke="#b5665a" stroke-width="1.3" stroke-linejoin="round"/>
+  <rect x="38" y="30" width="10" height="8" rx="2" fill="#ffcf6b"/>
+  <path d="M20,92 L66,92" stroke="#c9824a" stroke-width="2.5"/>
+  <path d="M86,36 C86,36 90,42 90,45 A4,4 0 0 1 82,45 C82,42 86,36 86,36 Z" fill="#ffcf6b"/>
+  <circle data-part="anchor" cx="45" cy="109" r="1" fill="none"/>
+</svg>

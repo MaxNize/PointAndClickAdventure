@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "hubert-rundgang",
+  "steps": [
+    { "type": "setFlag", "flag": "hubert.in-werkstatt" }
+  ]
+}

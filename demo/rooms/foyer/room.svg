@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <!-- Foyer „Die Rotunde“, Gerüst: Wände, Türen, Tor, Säulen, Brunnen. Inhalt (Raumteile, Animationen) folgt in Welle 2. -->
+  <defs>
+    <radialGradient id="wand" cx="960" cy="430" r="1050" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e8a16a"/>
+      <stop offset="0.45" stop-color="#9a4e44"/>
+      <stop offset="1" stop-color="#42243a"/>
+    </radialGradient>
+    <linearGradient id="boden" x1="0" y1="740" x2="0" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5e353a"/>
+      <stop offset="1" stop-color="#321d24"/>
+    </linearGradient>
+    <linearGradient id="torlicht" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe2a6"/>
+      <stop offset="1" stop-color="#f29a5e"/>
+    </linearGradient>
+    <radialGradient id="lichtfleck" cx="960" cy="800" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff9a5a" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="960" cy="540" r="1150" gradientUnits="userSpaceOnUse">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.25"/>
+    </radialGradient>
+  </defs>
+  <g id="layer-background">
+    <rect x="0" y="0" width="1920" height="1080" fill="url(#wand)"/>
+    <path d="M0,150 Q960,30 1920,150 L1920,190 Q960,70 0,190 Z" fill="#4a2c33" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M0,700 Q960,650 1920,700 L1920,742 L0,742 Z" fill="#4a2c33" stroke="#b5665a" stroke-width="1.3"/>
+    <g fill="#4a2c33" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round">
+      <rect x="140" y="200" width="36" height="500"/>
+      <rect x="770" y="190" width="30" height="500"/>
+      <rect x="1120" y="190" width="30" height="500"/>
+      <rect x="1744" y="200" width="36" height="500"/>
+    </g>
+    <g fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M206,742 L206,520 Q290,436 374,520 L374,742 Z"/>
+      <path d="M586,742 L586,520 Q670,436 754,520 L754,742 Z"/>
+      <path d="M1166,742 L1166,520 Q1250,436 1334,520 L1334,742 Z"/>
+      <path d="M1546,742 L1546,520 Q1630,436 1714,520 L1714,742 Z"/>
+    </g>
+    <g fill="#2a181d">
+      <path d="M222,742 L222,526 Q290,462 358,526 L358,742 Z"/>
+      <path d="M602,742 L602,526 Q670,462 738,526 L738,742 Z"/>
+      <path d="M1182,742 L1182,526 Q1250,462 1318,526 L1318,742 Z"/>
+      <path d="M1562,742 L1562,526 Q1630,462 1698,526 L1698,742 Z"/>
+    </g>
+    <g fill="none" stroke="#c9824a" stroke-width="3" stroke-linejoin="round">
+      <rect x="270" y="440" width="40" height="30" rx="2"/>
+      <path d="M278,462 L288,450 L296,458 L302,452"/>
+      <circle cx="670" cy="455" r="14"/>
+      <circle cx="670" cy="455" r="5"/>
+      <path d="M1236,446 Q1250,440 1264,446 L1262,462 Q1250,472 1238,462 Z"/>
+      <path d="M1622,442 L1636,442 L1628,456 L1640,456 L1620,474 L1626,460 L1616,460 Z"/>
+    </g>
+    <path d="M800,742 L800,470 Q960,290 1120,470 L1120,742 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M828,742 L828,482 Q960,334 1092,482 L1092,742 Z" fill="#4a2c33"/>
+    <path d="M960,370 L960,742" stroke="url(#torlicht)" stroke-width="5"/>
+    <g fill="none" stroke="#6a3e42" stroke-width="1.8">
+      <path d="M828,560 L1092,560 M828,650 L1092,650"/>
+      <path d="M894,420 L894,742 M1026,420 L1026,742"/>
+    </g>
+    <g fill="#c9824a">
+      <circle cx="944" cy="600" r="7"/>
+      <circle cx="976" cy="600" r="7"/>
+    </g>
+    <rect x="866" y="236" width="188" height="70" rx="10" fill="#4a2c33" stroke="#d98a62" stroke-width="1.6"/>
+    <g fill="#2a181d" stroke="#c9824a" stroke-width="2">
+      <circle cx="896" cy="271" r="18"/>
+      <circle cx="939" cy="271" r="18"/>
+      <circle cx="982" cy="271" r="18"/>
+      <circle cx="1025" cy="271" r="18"/>
+    </g>
+    <g fill="#33202a" stroke="#b5665a" stroke-width="1.3">
+      <path d="M766,440 L796,440 L790,452 L772,452 Z"/>
+      <path d="M1124,440 L1154,440 L1148,452 L1130,452 Z"/>
+    </g>
+    <rect x="1478" y="560" width="70" height="80" rx="6" fill="#4a2c33" stroke="#c9824a" stroke-width="2"/>
+    <path d="M1490,580 L1536,580 M1490,596 L1536,596 M1490,612 L1524,612" stroke="#c9824a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M0,740 L1920,740 L1920,1080 L0,1080 Z" fill="url(#boden)"/>
+    <g fill="none" stroke="#6a3e42" stroke-width="1.8" opacity="0.7">
+      <ellipse cx="960" cy="885" rx="420" ry="95"/>
+      <ellipse cx="960" cy="885" rx="640" ry="150"/>
+      <path d="M960,740 L960,790 M960,980 L960,1080 M540,885 L380,885 M1380,885 L1540,885"/>
+      <path d="M700,812 L520,760 M1220,812 L1400,760 M700,958 L420,1080 M1220,958 L1500,1080"/>
+    </g>
+    <ellipse cx="960" cy="860" rx="700" ry="200" fill="url(#lichtfleck)"/>
+  </g>
+  <g id="layer-mid-saeule-links">
+    <path d="M440,828 L560,828 L556,790 L444,790 Z" fill="#33202a" stroke="#b5665a" stroke-width="1.3"/>
+    <rect x="460" y="150" width="80" height="640" fill="#3a242b"/>
+    <path d="M460,150 L460,790" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M480,160 L480,780 M500,160 L500,780 M520,160 L520,780" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M444,122 L556,122 L548,152 L452,152 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+  </g>
+  <g id="layer-mid-saeule-rechts">
+    <path d="M1360,828 L1480,828 L1476,790 L1364,790 Z" fill="#33202a" stroke="#b5665a" stroke-width="1.3"/>
+    <rect x="1380" y="150" width="80" height="640" fill="#3a242b"/>
+    <path d="M1380,150 L1380,790" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M1400,160 L1400,780 M1420,160 L1420,780 M1440,160 L1440,780" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M1364,122 L1476,122 L1468,152 L1372,152 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+  </g>
+  <g id="layer-mid-brunnen">
+    <path d="M944,860 L944,740 L976,740 L976,860 Z" fill="#33202a"/>
+    <ellipse cx="960" cy="738" rx="70" ry="16" fill="#3a242b" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M948,724 Q940,680 954,650 Q946,632 960,620 Q974,632 966,650 Q980,680 972,724 Z" fill="#2e1c22"/>
+    <path d="M780,884 Q780,852 960,848 Q1140,852 1140,884 L1140,906 Q1140,932 960,934 Q780,932 780,906 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <ellipse cx="960" cy="872" rx="164" ry="18" fill="#5ac8ff" opacity="0.55"/>
+    <path d="M790,900 Q960,926 1130,900" fill="none" stroke="#6a3e42" stroke-width="1.8"/>
+  </g>
+  <g id="layer-foreground">
+    <path d="M0,870 L100,870 L112,890 L112,1080 L0,1080 Z" fill="#2e1c22" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <rect x="0" y="852" width="124" height="22" rx="6" fill="#2e1c22" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M1920,870 L1820,870 L1808,890 L1808,1080 L1920,1080 Z" fill="#2e1c22" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <rect x="1796" y="852" width="124" height="22" rx="6" fill="#2e1c22" stroke="#d98a62" stroke-width="1.6"/>
+    <rect x="0" y="0" width="1920" height="1080" fill="url(#vignette)"/>
+  </g>
+  <g id="hotspots">
+    <path id="hotspot-tuer-galerie" d="M206,742 L206,520 Q290,436 374,520 L374,742 Z" fill="transparent"/>
+    <path id="hotspot-tuer-werkstatt" d="M586,742 L586,520 Q670,436 754,520 L754,742 Z" fill="transparent"/>
+    <path id="hotspot-tuer-buehne" d="M1166,742 L1166,520 Q1250,436 1334,520 L1334,742 Z" fill="transparent"/>
+    <path id="hotspot-tuer-maschinenraum" d="M1546,742 L1546,520 Q1630,436 1714,520 L1714,742 Z" fill="transparent"/>
+    <rect id="hotspot-schild-foyer" x="1478" y="560" width="70" height="80" fill="transparent"/>
+  </g>
+</svg>

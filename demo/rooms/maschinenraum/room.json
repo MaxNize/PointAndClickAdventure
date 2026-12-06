@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "maschinenraum",
+  "name": "Maschinenraum der Logik",
+  "walkable": {
+    "outer": [[100, 780], [1820, 780], [1900, 1060], [20, 1060]],
+    "holes": [
+      [[240, 792], [580, 792], [600, 850], [220, 850]]
+    ]
+  },
+  "depth": { "far": { "y": 780, "scale": 0.68 }, "near": { "y": 1060, "scale": 1.0 } },
+  "spawns": {
+    "von-foyer": { "x": 1680, "y": 850, "facing": "left" }
+  },
+  "layers": {
+    "layer-mid-rohre": { "baseline": 800 }
+  },
+  "hotspots": {
+    "hotspot-tuer-foyer": {
+      "name": "Zur Rotunde",
+      "walkTo": { "x": 1720, "y": 810 },
+      "facing": "back",
+      "exit": { "room": "foyer", "spawn": "von-maschinenraum" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Die Tür zur Rotunde. Dahinter ist es leiser und weniger logisch." }]
+      }
+    },
+    "hotspot-schild-logik": {
+      "name": "Museumsschild",
+      "walkTo": { "x": 1565, "y": 820 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "„Maschinenraum der Logik. Flags, Bedingungen, wenn und sonst. Klingt trocken, dampft aber ordentlich.“" }]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "kolben",
+      "x": 1450,
+      "y": 920,
+      "facing": "left",
+      "walkTo": { "x": 1350, "y": 930 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Frau Kolben hält sich die Ohren zu und lächelt trotzdem. Das ist ihre Lieblingsmaschine." }]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "maschinenraum.besucht" } },
+      "then": [
+        { "type": "setFlag", "flag": "maschinenraum.besucht" },
+        { "type": "say", "speaker": "kolben", "text": "Der Maschinenraum der Logik! Hier entscheidet die Engine, was wahr ist. Meistens habe ich recht." }
+      ]
+    }
+  ]
+}
