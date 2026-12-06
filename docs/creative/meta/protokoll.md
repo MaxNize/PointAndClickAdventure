@@ -1,6 +1,6 @@
 # Protokoll
 
-Entscheidungen und Sitzungen, neueste oben. Pflegt der Skill `story`. Ältere Einträge bis 2026-12-05 stehen im alten `ki-plan.md` (Archiv-Tag `archiv/creative-temp`).
+Entscheidungen und Sitzungen, neueste oben. Pflegen die Skills `story` und `figur`. Ältere Einträge bis 2026-12-05 stehen im alten `ki-plan.md` (Archiv-Tag `archiv/creative-temp`).
 
 ## Entscheidungen
 

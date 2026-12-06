@@ -1,6 +1,6 @@
 # Ideen
 
-Ideen von Fabian, Benedict und Mahmud, die noch **nicht entschieden** sind und deshalb nicht im Kanon stehen. Der Skill `story` pflegt die Liste. Eigene Ideen der KI stehen nicht hier, sondern als „Ideen (KI)“ in der passenden Themen- oder Figurendatei.
+Ideen von Fabian, Benedict und Mahmud, die noch **nicht entschieden** sind und deshalb nicht im Kanon stehen. Die Skills `story` und `figur` pflegen die Liste. Eigene Ideen der KI stehen nicht hier, sondern als „Ideen (KI)“ in der passenden Themen- oder Figurendatei. Ein Konzept für eine ganz neue Figur steht auch nicht hier: Es wird mit dem Skill `figur` als Figur mit Status *Vorschlag* angelegt.
 
 - **Neue Idee:** eine Zeile mit der nächsten freien `IDEE-`Nummer, in euren Worten (gekürzt, nicht umgedeutet). IDs werden nie neu vergeben.
 - **Entschieden:** Die Idee wandert in die passende Themen- oder Figurendatei und wird hier gestrichen. Das Protokoll vermerkt die Entscheidung.
