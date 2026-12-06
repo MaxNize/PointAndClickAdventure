@@ -1,6 +1,6 @@
 # Briefing für Claude Design: Übersicht
 
-> **Abgleich:** Galerie, Werkstatt, Bühne, Maschinenraum, Figuren und Gegenstände sind gegen die fertigen Dateien unter `demo/` abgeglichen. Die Foyer-Vorlage wird nach Fertigstellung des Foyers abgeglichen. Bis dahin geht das Foyer nicht an Claude Design.
+> **Abgleich:** Alle fünf Räume, Figuren und Gegenstände sind gegen die fertigen Dateien unter `demo/` abgeglichen.
 
 Dieses Briefing beschreibt die 15 SVG-Dateien des Demo-Pakets „Das Kabinett der Kunststücke“ (FA-DEV-16). Claude Design zeichnet die Grafik neu, alle JSON-Dateien bleiben unverändert. Damit der Tausch ohne Nacharbeit gelingt, gibt jede Vorlage die Gestaltung und den technischen Vertrag vor. Format und Ablauf folgen dem [Briefing für Claude Design](../architektur/claude-design-briefing.md), der Stil dem [Artstyle](../creative/guides/artstyle.md), die Regeln dem [Asset-Vertrag](../architektur/asset-vertrag/README.md).
 
@@ -69,6 +69,8 @@ Hänge die aktuelle Datei vom Zielpfad an und schreibe dazu: „Lageplan: Die an
 
 Reihenfolge: erst die Gegenstände, sie sind klein und legen das Siegel-Motiv fest. Dann die Räume, sie legen Licht und Dunkelstufen fest. **Die Figuren zuletzt und nur mit exakter Geometrie:** Ihre Animationen sind an die gezeichneten Gelenke gebunden. Warum das der heikelste Teil ist, steht in den [Figuren](briefing-figuren.md#der-heikelste-teil).
 
+**Erst ein Pilot:** Der Weg durch Claude Design ist noch nicht erprobt. Beginne mit Nr. 5 (Zahnrad, Icon) und Nr. 9 (Raum Werkstatt, dort dreht sich `zahnrad-wand` um einen Drehpunkt). Erst wenn beide den Rückweg unten bestehen und im Spiel stimmen, folgen die übrigen Gegenstände und Räume.
+
 | Nr. | Asset | Vorlage | Zielpfad |
 |---|---|---|---|
 | 1 | Siegel im Raum | [Gegenstände](briefing-gegenstaende.md#siegel) | `demo/items/siegel/world.svg` |
@@ -82,7 +84,7 @@ Reihenfolge: erst die Gegenstände, sie sind klein und legen das Siegel-Motiv fe
 | 9 | Raum Werkstatt | [werkstatt](briefing-raum-werkstatt.md) | `demo/rooms/werkstatt/room.svg` |
 | 10 | Raum Bühne | [buehne](briefing-raum-buehne.md) | `demo/rooms/buehne/room.svg` |
 | 11 | Raum Maschinenraum | [maschinenraum](briefing-raum-maschinenraum.md) | `demo/rooms/maschinenraum/room.svg` |
-| 12 | Raum Foyer (erst nach dem Abgleich) | [foyer](briefing-raum-foyer.md) | `demo/rooms/foyer/room.svg` |
+| 12 | Raum Foyer | [foyer](briefing-raum-foyer.md) | `demo/rooms/foyer/room.svg` |
 | 13 | Figur Lio | [Figuren](briefing-figuren.md#lio) | `demo/characters/lio/character.svg` |
 | 14 | Figur Kolben | [Figuren](briefing-figuren.md#kolben) | `demo/characters/kolben/character.svg` |
 | 15 | Figur Hubert | [Figuren](briefing-figuren.md#hubert) | `demo/characters/hubert/character.svg` |
