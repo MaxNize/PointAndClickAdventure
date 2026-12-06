@@ -1,7 +1,7 @@
 // Inhaltsgraph als Befehl (FA-DEV-12), nur lesend: `npm run graph` liest content/, `npm run graph -- <ordner>` einen
 // anderen Ordner. Der Graph (src/engine/core/content/graph.ts) geht als JSON auf stdout, mit `--out <datei>` in eine
 // Datei. `--mermaid [<datei>.md]` schreibt ihn zusätzlich als Markdown mit Mermaid-Diagrammen, Standard
-// `inhaltsgraph.md` (nicht eingecheckt). Bericht auf stderr: Ladefehler und nie gesetzte Flags als
+// `inhaltsgraph.md` (nicht eingecheckt), stdout bleibt dann ohne `--out` leer. Bericht auf stderr: Ladefehler und nie gesetzte Flags als
 // `<code> <datei> <meldung>`, dann Exit-Code 1. Der Graph entsteht trotzdem, ohne die Dateien, die nicht laden.
 import fs from "node:fs";
 import path from "node:path";
@@ -112,7 +112,7 @@ function main(argv) {
   const { graph, problems } = graphDir(dir);
   const json = `${JSON.stringify(graph, null, 2)}\n`;
   if (opts.out) fs.writeFileSync(opts.out, json);
-  else process.stdout.write(json);
+  else if (!opts.mermaid) process.stdout.write(json);
   if (opts.mermaid) fs.writeFileSync(opts.mermaid, graphMarkdown(graph, source));
   for (const p of problems) console.error(`${p.code} ${p.file} ${p.message}`);
   const count = (o) => Object.keys(o).length;

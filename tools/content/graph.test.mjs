@@ -222,13 +222,14 @@ test("FA-DEV-12: jede Kante des Graphen erscheint im Mermaid-Diagramm, fehlende 
   assert.match(md, /## Nie gesetzte Flags\n\n- `geist` in `content\/rooms\/labor\/room.json` bei `onEnter.0.cond`/);
 });
 
-test("FA-DEV-12: Befehl gibt JSON aus, meldet nie gesetzte Flags auf stderr, Exit-Code 1, schreibt Mermaid", (t) => {
+test("FA-DEV-12: Befehl gibt JSON aus, meldet nie gesetzte Flags auf stderr, Exit-Code 1, schreibt Mermaid statt JSON", (t) => {
   const dir = writeFixture(t);
   const md = path.join(dir, "..", `${path.basename(dir)}.md`);
   t.after(() => fs.rmSync(md, { force: true }));
+  assert.deepEqual(JSON.parse(run([dir]).stdout), graph());
   const r = run([dir, "--mermaid", md]);
   assert.equal(r.status, 1, r.stderr);
-  assert.deepEqual(JSON.parse(r.stdout), graph());
+  assert.equal(r.stdout, "", "mit --mermaid ohne --out kein JSON im Terminal");
   assert.match(r.stderr, /^content\.flag-never-set content\/rooms\/labor\/room\.json onEnter\.0\.cond: Flag „geist“ wird nirgends gesetzt$/m);
   assert.match(r.stderr, /2 nie gesetzte Flags, 2 Meldungen/);
   assert.equal(fs.readFileSync(md, "utf8"), graphMarkdown(graph(), path.relative(process.cwd(), dir).split(path.sep).join("/")));

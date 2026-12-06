@@ -98,7 +98,7 @@ Gespräch oder kleine Szene skizzieren und Claude Code mit „Dialog anlegen“ 
 - **Flags und Gegenstände:** Pfeil von der Datei zum Flag heißt „setzt“, gestrichelt „löscht“, vom Flag zur Datei „liest“. Bei Gegenständen steht der Effekt am Pfeil, z. B. `addItem`, `pickUp`, `placed` (im Raum platziert), `hasItem`, `useItem`, `give`, `combine`.
 - **Je Dialog** die Knoten, die Optionen als Pfeile und „Ende“.
 
-Die Datei wird nicht eingecheckt, nach jeder Änderung neu erzeugen. Ohne `--mermaid` kommt der Graph als JSON, für Agenten und Skripte.
+Die Datei wird nicht eingecheckt, nach jeder Änderung neu erzeugen. Ohne `--mermaid` kommt der Graph als JSON ins Terminal, für Agenten und Skripte.
 
 ## Fehler lesen
 
