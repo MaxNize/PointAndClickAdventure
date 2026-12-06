@@ -89,14 +89,19 @@ Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 
 ## GitHub-Ruleset
 
-Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Eine Freigabe ist freiwillig (EP-03, EP-11). EP-02 und EP-11 ergänzen später dasselbe Ruleset.
+Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Eine Freigabe ist freiwillig (EP-03, EP-11). EP-11 ergänzt später dasselbe Ruleset.
 
 | ID | Regel im Ruleset | Wirkung |
 |---|---|---|
+| EP-02 | `required_status_checks` | Merge nur bei grünem Check `ci-status` (Job in [`ci.yml`](../../.github/workflows/ci.yml)) aus GitHub Actions (`integration_id` 15368). Der Branch muss nicht auf dem neuesten Stand von `main` sein (`strict_required_status_checks_policy: false`). |
 | EP-03 | `pull_request` | Merge nur per PR. Eine Freigabe ist freiwillig (0 Approvals). |
 | EP-04 | `non_fast_forward` | Force-Push auf `main` wird abgewiesen. |
 
-Einspielen kann nur ein Admin des Repos:
+Den Job `ci-status` nicht umbenennen und ihm keinen Pfadfilter geben: Sonst wartet jeder PR auf einen Check, der nie kommt. `tools/repo/ruleset.test.mjs` prüft das.
+
+**Stand 2026-12-06:** Auf GitHub ist das Ruleset noch nicht eingespielt (`rules/branches/main` liefert `[]`). Bis dahin erzwingt GitHub keine der Regeln.
+
+Einspielen kann nur ein Admin des Repos, vom aktuellen `main` aus:
 
 ```sh
 gh api --method POST repos/MaxNize/PointAndClickAdventure/rulesets --input .github/rulesets/main.json   # anlegen
@@ -104,5 +109,11 @@ gh api repos/MaxNize/PointAndClickAdventure/rulesets --jq '.[] | select(.name=="
 gh api --method PUT repos/MaxNize/PointAndClickAdventure/rulesets/<id> --input .github/rulesets/main.json  # aktualisieren
 gh api repos/MaxNize/PointAndClickAdventure/rules/branches/main                                        # prüfen, mit Schreibrecht
 ```
+
+### Nachweis nach dem Einspielen
+
+Wegwerf-PRs, die nie gemergt werden. Danach PR schließen und Branch löschen.
+
+- **EP-02:** Branch von `main`, eine Datei `tools/repo/rot.test.mjs` mit einem fehlschlagenden Test, PR auf `main`. Ist `ci-status` rot, zeigt `gh pr view <nr> --json mergeStateStatus` `BLOCKED`, `gh pr merge <nr> --merge` wird abgewiesen, auch für Admins.
 
 Notfall: Ein Admin setzt `enforcement` vorübergehend auf `disabled` und danach wieder auf `active`. `node --test tools/repo/ruleset.test.mjs` prüft nur die Datei.
