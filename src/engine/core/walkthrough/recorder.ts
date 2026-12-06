@@ -9,10 +9,14 @@
 // - Verwirft der Befehl nur die Aktion und die Figur läuft weiter (z. B. `inspect`, auch ein gescheiterter Befehl), wird
 //   der Schritt zu `walkTo` auf die Position, an der die Figur zum Stehen kommt. Ebenso, wenn sie vor dem Ziel stehen
 //   bleibt. Ein `walkTo`, das sein Ziel erreicht, bleibt, wie es war.
+// - Ein anderer Befehl ohne eigenen Weg (z. B. `combine`) liefe beim Abspielen erst nach der Ankunft, im Spiel lief er
+//   unterwegs, und seine Effekte (`face`, `walkTo`, Dialog) treffen die laufende Figur. Das lässt sich nicht
+//   nachspielen: Der Schritt steht im Lösungsweg, der Fall in `untracked`. Ausnahme `inspect`: sagt nur einen Text.
 // - `skip` ohne laufendes Skript ändert nichts und wird nicht aufgezeichnet.
 // Abgelehnte Befehle (`ok: false`) zeichnet er nicht auf. Befehlstypen ohne Schritt auch nicht (`toStep`): `save` ändert
-// den Zustand nicht, alle anderen (z. B. `load`) und `setFlag`/`runEffects` an der Laufzeit vorbei landen in
-// `untracked`. Dann führt der Lösungsweg nicht mehr zum aufgezeichneten Zustand.
+// den Zustand nicht, alle anderen (z. B. `load`), `setFlag`/`runEffects` an der Laufzeit vorbei und neuer Inhalt
+// (`replaceContent`, Hot Reload) landen in `untracked`. Dann führt der Lösungsweg nicht mehr zum aufgezeichneten Zustand.
+import type { ContentIndex } from "../content/load.ts";
 import { command, type Command, type CommandResult } from "../runtime/commands.ts";
 import { PLAYER, type Runtime } from "../runtime/runtime.ts";
 import { snapshotState, type StateSnapshot } from "../runtime/state.ts";
@@ -21,15 +25,20 @@ import { atRest, toStep, type Walkthrough, type WalkthroughStep } from "./steps.
 
 /** Befehlstypen ohne Schritt, die den Spielzustand nicht ändern. Sie fehlen im Lösungsweg, ohne ihn zu verfälschen. */
 export const STATE_NEUTRAL: readonly string[] = ["save"];
+/** Befehle ohne eigenen Weg, die während des Laufens nichts an der Figur ändern: `inspect` sagt nur die Beschreibung. */
+export const SAFE_WHILE_WALKING: readonly string[] = ["inspect"];
 
 export type Recording = {
   /** Aufgezeichnete Schritte seit dem Spielstart, als Kopie */
   walkthrough: Walkthrough;
   /** Zustand jetzt. Ruht die Laufzeit (`atRest`) und ist `untracked` leer, endet das Abspielen in genau diesem Zustand. */
   state: StateSnapshot;
-  /** Wie im Abspieler: Spiel beendet, Dialog wartet auf `choose` oder kein Skript läuft und die Spielfigur steht. */
+  /** Wie im Abspieler (Spiel beendet, Dialog wartet auf `choose` oder kein Skript läuft), dazu: Die Spielfigur steht. */
   atRest: boolean;
-  /** Änderungen am Rekorder vorbei, z. B. „setFlag“ oder „Befehl „load““. Leer heißt: Der Lösungsweg ist vollständig. */
+  /**
+   * Was der Lösungsweg nicht nachspielt, z. B. „setFlag“, „Befehl „load““, „Befehl „combine“ während des Laufens“ oder
+   * „Inhalt neu geladen“. Leer heißt: Der Lösungsweg ist vollständig.
+   */
   untracked: string[];
 };
 
@@ -46,12 +55,14 @@ export type Recorder = {
 type Inflight = { index: number; action: boolean; cancelled: boolean; goal: Point };
 
 const recorders = new WeakMap<Runtime, Recorder>();
+/** Inhalt als Text zum Vergleichen. Alle Einträge sind JSON, die Maps werden zu Listen. */
+const contentKey = (content: ContentIndex) => JSON.stringify(content, (_, v: unknown) => (v instanceof Map ? [...v] : v));
 const fail = (code: string, message: string): CommandResult => ({ ok: false, error: { code, message } });
 
 /**
  * Hängt den Rekorder an `runtime`, genau einmal je Laufzeit: Ein zweiter Aufruf liefert denselben Rekorder (Fast
- * Refresh installiert den DEV-Testzugang neu, FA-DEV-08). Ab hier laufen `dispatch`, `setFlag` und `runEffects` der
- * Laufzeit über den Rekorder. Aufrufen, bevor der erste Befehl kommt.
+ * Refresh installiert den DEV-Testzugang neu, FA-DEV-08). Ab hier laufen `dispatch`, `setFlag`, `runEffects` und
+ * `replaceContent` der Laufzeit über den Rekorder. Aufrufen, bevor der erste Befehl kommt.
  */
 export function recordWalkthrough(runtime: Runtime): Recorder {
   const existing = recorders.get(runtime);
@@ -89,21 +100,33 @@ function createRecorder(runtime: Runtime): Recorder {
     if (e.actor === PLAYER && !e.moving && !dispatching) arrive();
   });
 
+  /** Merkt, was der Lösungsweg nicht nachspielt (siehe Kopf der Datei). */
+  const noteUntracked = (type: string, hasStep: boolean, replanned: boolean, walking: boolean) => {
+    if (!hasStep && !STATE_NEUTRAL.includes(type)) untracked.push(`Befehl „${type}“`);
+    if (hasStep && walking && !replanned && !SAFE_WHILE_WALKING.includes(type)) untracked.push(`Befehl „${type}“ während des Laufens`);
+  };
+
   /** Angenommener Befehl → Schritt. `cmd` fehlt, wenn das Schema des Kerns den Befehl nicht kennt (z. B. `save` eines neueren Kerns). */
-  const record = (type: string, cmd: Command | undefined, busyBefore: boolean, replanned: boolean) => {
+  const record = (type: string, cmd: Command | undefined, busyBefore: boolean, replanned: boolean, walking: boolean) => {
     if (type === "skip" && !busyBefore) return;
     const step = cmd && toStep(cmd);
-    if (!step) {
-      if (!STATE_NEUTRAL.includes(type)) untracked.push(`Befehl „${type}“`);
-      return;
-    }
+    noteUntracked(type, step !== undefined, replanned, walking);
+    if (!step) return;
     steps.push(step);
     // Läuft die Figur wegen dieses Befehls: `walkTo` oder ein Anlaufweg. Ein Weg aus den Effekten des Befehls (Aktion
     // schon gelaufen, z. B. `walkTo` der Spielfigur in einer Sequenz) gehört nicht dazu, der Schritt bleibt.
-    const { path } = state.player;
-    const goal = path.at(-1);
+    const goal = state.player.path.at(-1);
     if (replanned && goal && (type === "walkTo" || runtime.approaching))
       inflight = { index: steps.length - 1, action: runtime.approaching, cancelled: false, goal: [goal[0], goal[1]] };
+  };
+
+  /** Ein Befehl kam, während der laufende Schritt noch lief: neuer Weg ab `at` oder nur die Aktion verworfen. */
+  const interrupt = (replanned: boolean, at: Point, approachingBefore: boolean) => {
+    if (!inflight) return;
+    if (replanned) {
+      walkTo(inflight.index, at);
+      inflight = undefined;
+    } else if (inflight.action && approachingBefore && !runtime.approaching) inflight = { ...inflight, action: false, cancelled: true };
   };
 
   const dispatch = runtime.dispatch;
@@ -124,16 +147,13 @@ function createRecorder(runtime: Runtime): Recorder {
     // `planWalk` setzt einen neuen Weg (neues Array), `advance` verkürzt den alten nur. So zeigt der Vergleich, ob der
     // Befehl die Figur umgelenkt oder angehalten hat.
     const replanned = state.player.path !== pathBefore;
-    if (inflight && pathBefore.length > 0) {
-      if (replanned) {
-        walkTo(inflight.index, at);
-        inflight = undefined;
-      } else if (inflight.action && approachingBefore && !runtime.approaching) inflight = { ...inflight, action: false, cancelled: true };
-    }
-    if (result.ok) record(String((input as { type?: unknown } | null)?.type), parsed.data, busyBefore, replanned);
+    // Die Figur lief wegen eines aufgezeichneten Schritts, als der Befehl kam.
+    const walking = inflight !== undefined && pathBefore.length > 0;
+    if (walking) interrupt(replanned, at, approachingBefore);
+    if (result.ok) record(String((input as { type?: unknown } | null)?.type), parsed.data, busyBefore, replanned, walking);
     return result;
   };
-  const { setFlag, runEffects } = runtime;
+  const { setFlag, runEffects, replaceContent } = runtime;
   runtime.setFlag = (flag, on) => {
     untracked.push("setFlag");
     setFlag(flag, on);
@@ -142,6 +162,12 @@ function createRecorder(runtime: Runtime): Recorder {
     untracked.push("runEffects");
     runEffects(list);
   };
+  // Hot Reload (FA-DEV-08): Der Lösungsweg liefe gegen anderen Inhalt. Gleicher Inhalt zählt nicht, z. B. das erste
+  // Rendern oder der Hot Reload nach dem Speichern von walkthrough.json selbst (gehört nicht zum ContentIndex).
+  runtime.replaceContent = (next, nextErrors) => {
+    if (next !== runtime.content && contentKey(next) !== contentKey(runtime.content)) untracked.push("Inhalt neu geladen");
+    replaceContent(next, nextErrors);
+  };
 
   return {
     recording() {
@@ -149,7 +175,8 @@ function createRecorder(runtime: Runtime): Recorder {
       return {
         walkthrough: { schemaVersion: 1, steps: steps.map((s) => ({ ...s })) },
         state: snapshotState(state),
-        atRest: atRest(runtime),
+        // Ein offener Dialog gilt im Abspieler als Ruhe, auch wenn die Figur noch läuft. Zum Speichern muss sie stehen.
+        atRest: atRest(runtime) && state.player.path.length === 0,
         untracked: [...untracked],
       };
     },

@@ -83,7 +83,7 @@ Nur mit `npm run dev`. Der Rekorder merkt sich ab dem Spielstart jeden Klick, de
 4. Warten, bis die Figur steht und niemand mehr spricht. Dann **Lösungsweg speichern**. Das ersetzt `content/walkthrough.json`.
 5. Prüfen: `node tools/content/demoPlay.mjs content` spielt den Lösungsweg ohne Browser ab. Reicht er noch nicht bis zum Spielende, meldet er `walkthrough.unsolvable`.
 
-Hast du unterwegs etwas über die Browser-Konsole geändert (`window.__engine.setFlag`, `runEffects`), lehnt der Rekorder das Speichern ab. Dann neu laden und neu aufnehmen.
+Der Rekorder lehnt das Speichern ab, wenn sich der Weg nicht genau nachspielen lässt: Du hast etwas über die Browser-Konsole geändert (`window.__engine.setFlag`, `runEffects`), eine Datei unter `content/` geändert oder zwei Gegenstände kombiniert, während die Figur noch lief. Dann neu laden und neu aufnehmen, beim Kombinieren vorher stehen bleiben.
 
 ## Figuren und Gegenstände
 

@@ -68,8 +68,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `walkthrough.invalid` | Abspieler: `schemaVersion` oder die Liste `steps` fehlt |
 | `walkthrough.content-invalid` | Abspieler: Startraum des Inhalts nicht ladbar |
 | `walkthrough.checkpoint-invalid` | Rekorder: Checkpoint ohne aufgezeichneten Schritt oder ID verletzt das ID-Format (FA-DEV-11) |
-| `walkthrough.not-at-rest` | Rekorder: Speichern abgelehnt, weil die Figur läuft oder ein Skript läuft (FA-DEV-11) |
-| `walkthrough.untracked` | Rekorder: Speichern abgelehnt, weil sich der Zustand am Rekorder vorbei geändert hat, z. B. `setFlag` über den DEV-Testzugang (FA-DEV-11) |
+| `walkthrough.not-at-rest` | Rekorder: Speichern abgelehnt, weil die Figur läuft (auch bei offenem Dialog) oder ein Skript läuft (FA-DEV-11) |
+| `walkthrough.untracked` | Rekorder: Speichern abgelehnt, weil der Lösungsweg den Zustand nicht nachspielt, z. B. `setFlag` über den DEV-Testzugang, `combine` während des Laufens oder geänderter Inhalt per Hot Reload (FA-DEV-11) |
 | `walkthrough.step-stuck` | Abspieler: Ein Schritt kommt nicht zur Ruhe, z. B. Dialog ohne Auswahl oder endlose Sequenz. Die Meldung nennt Schritt und Grund |
 | `path.start-outside` | Laufzeit: Start der Wegsuche außerhalb der begehbaren Fläche (FA-E-08), auch beim Effekt `walkTo`, z. B. Nebenfigur außerhalb platziert (FA-E-20) |
 | `path.goal-outside` | Laufzeit: Ziel der Wegsuche außerhalb der begehbaren Fläche, vorher auf die Fläche verschieben (FA-E-09) |

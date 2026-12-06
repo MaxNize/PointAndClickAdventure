@@ -193,6 +193,73 @@ test("FA-DEV-11: Unterbrechung auf der Kante eines Lochs, 0 abweichende Felder",
   assert.equal(rec.walkthrough.steps[1].y, 930);
 });
 
+/** Demo mit Ölkanne und Zahnrad im Inventar nach „Ansehen“ am Brunnen, `combine` der beiden mit `effects`. */
+function itemSession(effects) {
+  const files = demoFiles();
+  files["content/rooms/foyer/room.json"].hotspots["hotspot-brunnen"].verbs.look = [{ type: "addItem", item: "oelkanne" }, { type: "addItem", item: "zahnrad" }];
+  files["content/items/oelkanne/item.json"].combine.zahnrad = effects;
+  files["content/dialogs/kurz.json"] = { schemaVersion: 1, id: "kurz", start: "a", nodes: { a: { lines: [{ speaker: "lio", text: "Hm." }], options: [{ id: "x", text: "X", end: true }] } } };
+  const session = live(files);
+  ok(session.rt.dispatch({ type: "interact", target: "hotspot-brunnen", verb: "look" }));
+  session.wait();
+  return session;
+}
+
+const UNTERWEGS = "Befehl „combine“ während des Laufens";
+
+for (const [what, effects] of [
+  ["face (Blickrichtung wäre beim Abspielen eine andere)", [{ type: "face", facing: "left" }]],
+  ["say, dann walkTo der Spielfigur (Effekt ersetzt den Weg erst später)", [{ type: "say", text: "Moment." }, { type: "walkTo", x: 1100, y: 990 }]],
+]) {
+  test(`FA-DEV-11: combine während des Laufens mit ${what} landet in untracked, Speichern abgelehnt`, () => {
+    const session = itemSession(effects);
+    const { rt, recorder, frames, wait } = session;
+    ok(rt.dispatch({ type: "walkTo", point: [1700, 760] }));
+    frames(5);
+    assert.equal(walking(rt), true);
+    ok(rt.dispatch({ type: "combine", a: "oelkanne", b: "zahnrad" }));
+    wait();
+    const rec = recorder.recording();
+    assert.equal(rec.atRest, true);
+    assert.deepEqual(rec.untracked, [UNTERWEGS]);
+  });
+}
+
+test("FA-DEV-11: offener Dialog, während die Figur noch läuft, ist zum Speichern keine Ruhe", () => {
+  const { rt, recorder, frames } = itemSession([{ type: "startDialog", dialog: "kurz" }]);
+  ok(rt.dispatch({ type: "walkTo", point: [300, 1000] }));
+  frames(3);
+  ok(rt.dispatch({ type: "combine", a: "oelkanne", b: "zahnrad" }));
+  for (let i = 0; i < 1000 && !(rt.state.dialog?.options.length > 0); i++) frames(1);
+  assert.equal(walking(rt), true, "die Figur läuft noch, während der Dialog Optionen anbietet");
+  assert.equal(atRest(rt), true, "für den Abspieler ist das Ruhe");
+  const rec = recorder.recording();
+  assert.equal(rec.atRest, false);
+  assert.deepEqual(rec.untracked, [UNTERWEGS]);
+});
+
+test("FA-DEV-11: inspect während des Laufens sagt nur einen Text: 0 abweichende Felder", () => {
+  const session = itemSession([{ type: "face", facing: "left" }]);
+  const { rt, frames, wait } = session;
+  ok(rt.dispatch({ type: "walkTo", point: [1700, 760] }));
+  frames(5);
+  ok(rt.dispatch({ type: "inspect", item: "oelkanne" }));
+  wait();
+  const { diff, rec } = replay(session, { complete: false });
+  assert.deepEqual(diff, []);
+  assert.deepEqual(rec.walkthrough.steps.map((s) => s.do), ["interact", "walkTo", "inspect"]);
+});
+
+test("FA-DEV-11: Hot Reload mit geändertem Inhalt landet in untracked, gleicher Inhalt nicht", () => {
+  const { rt, recorder, files } = live();
+  rt.replaceContent(loadContent(structuredClone(files)).content); // z. B. nach dem Speichern von walkthrough.json
+  assert.deepEqual(recorder.recording().untracked, []);
+  const changed = structuredClone(files);
+  changed["content/rooms/foyer/room.json"].hotspots["hotspot-brunnen"].verbs.look = [{ type: "setFlag", flag: "neu" }];
+  rt.replaceContent(loadContent(changed).content);
+  assert.deepEqual(recorder.recording().untracked, ["Inhalt neu geladen"]);
+});
+
 test("FA-DEV-11: toStep ist die Umkehrung von toCommand für jedes do mit Befehl", () => {
   const steps = [
     { do: "interact", target: "hotspot-tor", verb: "open" },

@@ -44,14 +44,15 @@ Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser
 |---|---|
 | Befehl abgelehnt (`ok: false`) oder `skip` ohne laufendes Skript | kein Schritt |
 | Befehl ohne Schritt: `save` | kein Schritt, ändert den Zustand nicht |
-| anderer Befehl ohne Schritt (z. B. `load`), `setFlag` oder `runEffects` über den DEV-Testzugang | kein Schritt, Eintrag in `untracked`, Speichern abgelehnt (`walkthrough.untracked`) |
+| anderer Befehl ohne Schritt (z. B. `load`), `setFlag` oder `runEffects` über den DEV-Testzugang, geänderter Inhalt per Hot Reload | kein Schritt, Eintrag in `untracked`, Speichern abgelehnt (`walkthrough.untracked`) |
+| Befehl ohne eigenen Weg (z. B. `combine`), während die Figur noch läuft. Ausnahme `inspect`, das nur einen Text sagt | Schritt und Eintrag in `untracked`, Speichern abgelehnt. Seine Effekte (`face`, `walkTo`, Dialog) treffen im Spiel die laufende Figur, beim Abspielen die stehende |
 | neuer Befehl, während die Figur noch läuft, der einen neuen Weg plant | der laufende Schritt wird `walkTo` auf die Position in diesem Moment. Die Aktion eines Anlaufwegs lief nie |
 | neuer Befehl verwirft nur die Aktion, die Figur läuft weiter (z. B. `inspect`, auch ein gescheiterter Befehl) | der laufende Schritt wird `walkTo` auf den Punkt, an dem die Figur stehen bleibt |
 | `walkTo` kommt am Ziel an, auch nach einem Klick außerhalb der Fläche | bleibt wie geklickt. Hält die Figur vorher an (z. B. `endGame`), wird er `walkTo` auf den Haltepunkt |
 | Aktion lässt die Spielfigur laufen (Effekt `walkTo`) | bleibt, die Aktion lief schon |
-| Speichern, während die Figur läuft oder ein Skript läuft | abgelehnt (`walkthrough.not-at-rest`), Zustand wäre nicht der Endzustand |
+| Speichern, während die Figur läuft oder ein Skript läuft, auch bei offenem Dialog | abgelehnt (`walkthrough.not-at-rest`), Zustand wäre nicht der Endzustand |
 
-Grund: Der Abspieler gibt jeden Befehl erst in Ruhe, im Spiel kommt er auch während des Laufens. Bewegung endet im Kern genau auf dem Ziel (`advance`), deshalb liefert `walkTo` auf die aufgezeichnete Position dieselbe Position wie im Spiel, unabhängig von der Framerate. Offen: Liegt eine Unterbrechungsstelle genau auf einer schrägen Kante der Fläche, verschiebt `closestWalkablePoint` (ohne Toleranz) sie beim Abspielen womöglich in der letzten Stelle. Für waagerechte Kanten ist das getestet (`tools/content/rekorder.test.mjs`). Inhalt, den du während der Aufnahme änderst (Hot Reload), merkt der Rekorder nicht: danach neu aufnehmen.
+Grund: Der Abspieler gibt jeden Befehl erst in Ruhe, im Spiel kommt er auch während des Laufens. Bewegung endet im Kern genau auf dem Ziel (`advance`), deshalb liefert `walkTo` auf die aufgezeichnete Position dieselbe Position wie im Spiel, unabhängig von der Framerate. Offen: Liegt eine Unterbrechungsstelle genau auf einer schrägen Kante der Fläche, verschiebt `closestWalkablePoint` (ohne Toleranz) sie beim Abspielen womöglich in der letzten Stelle. Für waagerechte Kanten ist das getestet (`tools/content/rekorder.test.mjs`). Der Rekorder hängt sich mit dem DEV-Testzugang kurz nach dem Spielstart an, Befehle davor zeichnet er nicht auf.
 
 ## Zustand
 

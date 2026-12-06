@@ -2,7 +2,7 @@
 // Spielstart über den Schreibweg nach content/walkthrough.json, „Checkpoint“ markiert den letzten Schritt.
 // render/DevRecorder.tsx lädt dieses Modul nur im Entwicklungs-Build nach (FA-DEV-06). Die Aufnahme selbst läuft im
 // Kern (core/walkthrough/recorder.ts), angehängt mit dem DEV-Testzugang beim Spielstart.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import { recordWalkthrough } from "../../core/walkthrough/recorder.ts";
 import { WALKTHROUGH_FILE } from "../../core/walkthrough/steps.ts";
@@ -18,6 +18,13 @@ export default function RecorderPanel({ runtime }: { runtime: Runtime }) {
   const [checkpoint, setCheckpoint] = useState("");
   const [status, setStatus] = useState<Status>(IDLE);
   const count = recorder.recording().walkthrough.steps.length;
+  // Neue Befehle melden sich nicht beim Panel: Solange es offen ist, zählt es zweimal je Sekunde neu.
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    if (!open) return;
+    const timer = setInterval(() => refresh((n) => n + 1), 500);
+    return () => clearInterval(timer);
+  }, [open]);
 
   async function save() {
     const rec = recorder.recording();
