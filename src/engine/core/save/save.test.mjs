@@ -107,6 +107,28 @@ test("FA-E-21: Speichern während des Laufens liefert save.busy und bricht den A
   assert.deepEqual(save(rt), { ok: true });
 });
 
+test("FA-E-21: im Fehlerraum eines ungültigen Raums liefert Speichern state.ref-missing, der gute Spielstand bleibt", () => {
+  const store = memorySaveStore();
+  const errors = [{ code: "content.schema", file: "content/rooms/kaputt/room.json", message: "kaputt" }];
+  const rt = createRuntime(content(), { room: "r", spawn: "start" }, errors, store);
+  rt.start();
+  assert.deepEqual(save(rt), { ok: true });
+  const good = store.read();
+  rt.runEffects([{ type: "changeRoom", room: "kaputt", spawn: "start" }]);
+  assert.equal(rt.state.room, "kaputt", "der ungültige Raum ist betreten");
+  const result = save(rt);
+  assert.equal(code(result), "state.ref-missing");
+  assert.match(result.error.message, /^Speichern abgelehnt: /);
+  assert.equal(store.read(), good);
+});
+
+test("FA-E-21: Inventar über der Höchstmenge liefert beim Speichern state.quest-limit", () => {
+  const { rt, store } = setup();
+  rt.state.inventory.set("kugel", 2); // nur über einen Inhaltswechsel denkbar, hier direkt gesetzt
+  assert.equal(code(save(rt)), "state.quest-limit");
+  assert.equal(store.read(), undefined);
+});
+
 test("FA-E-21: atRest prüft Skript, Dialog, Zwischensequenz und Weg", () => {
   const rest = { dialog: undefined, cutscenes: [], player: { path: [] } };
   assert.equal(atRest(false, rest), true);
@@ -114,6 +136,7 @@ test("FA-E-21: atRest prüft Skript, Dialog, Zwischensequenz und Weg", () => {
   assert.equal(atRest(false, { ...rest, dialog: { dialog: "d", node: "a", options: [] } }), false, "Dialog");
   assert.equal(atRest(false, { ...rest, cutscenes: ["szene"] }), false, "Zwischensequenz");
   assert.equal(atRest(false, { ...rest, player: { path: [[1, 2]] } }), false, "Weg");
+  assert.equal(atRest(false, rest, true), false, "vorgemerkte Aktion");
 });
 
 test("FA-E-21: Fehler des Speichers liefert save.failed", () => {
