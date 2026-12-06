@@ -180,3 +180,13 @@ test("FA-DEV-14: skip während der Sequenz ab Schritt n spult den Rest vor und m
   assert.equal(log.at(-1), "end haupt skipped");
   assert.deepEqual(snapshotState(rt.state).flags, ["innen-gesehen", "sequenz-gesehen"]);
 });
+
+test("FA-DEV-14: nach dem Spielende lehnt startCutsceneAt mit game.ended ab wie andere Befehle", () => {
+  const { rt, log } = setup();
+  rt.runEffects([{ type: "endGame" }]);
+  const result = rt.startCutsceneAt("texte", 1);
+  assert.equal(result.error?.code, "game.ended");
+  assert.deepEqual(log, ["game.ended"]);
+  assert.deepEqual(rt.state.cutscenes, []);
+  assert.equal(rt.busy, false);
+});

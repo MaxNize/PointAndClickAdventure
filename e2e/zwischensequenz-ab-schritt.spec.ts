@@ -1,7 +1,7 @@
-// FA-DEV-14 Sequenz ab Schritt im Browser: `?cutscene=<id>&step=<n>` startet die Testsequenz `test-sequenz`
-// (e2e/fixtures/content/cutscenes) nach dem Laden ab Schritt n. Die Schritte davor sind sofort erledigt: Figur B steht am
-// Ziel. Das Akzeptanzkriterium prüft der Unit-Test (core/effects/cutscene/startAt.test.mjs), hier nur die Verdrahtung
-// über die URL und die Fehleranzeige im DEV-Overlay.
+// FA-DEV-14 Sequenz ab Schritt im Browser: `?cutscene=<id>&step=<n>` startet eine Testsequenz (`test-sequenz`,
+// `nebenraum-sequenz` in e2e/fixtures/content/cutscenes) nach dem Laden ab Schritt n. Die Schritte davor sind sofort
+// erledigt, ohne Spielzeit. Das Akzeptanzkriterium prüft der Unit-Test (core/effects/cutscene/startAt.test.mjs), hier
+// die Verdrahtung über die URL, die Wirkung von `step` und die Fehleranzeige im DEV-Overlay.
 import { expect, test, type Page } from "@playwright/test";
 import { anchorOf, distance, engineState, waitForEngine } from "./helpers/raum";
 
@@ -16,20 +16,21 @@ async function open(page: Page, search: string) {
   await waitForEngine(page);
 }
 
-test("FA-DEV-14: ?cutscene=test-sequenz&step=4 erledigt die Schritte 0 bis 3 sofort, Figur B steht am Ziel", async ({ page }) => {
+test("FA-DEV-14: ?cutscene=test-sequenz&step=4 erledigt die Schritte 0 bis 3 sofort: Figur B am Ziel, Flag schon gesetzt", async ({ page }) => {
   await open(page, "?cutscene=test-sequenz&step=4");
-  await expect.poll(async () => (await engineState(page)).flags).toContain("sequenz-gesehen");
-  expect(distance(await anchorOf(page, B), TARGET), "Figur B steht am Ziel").toBeLessThan(2);
+  // Der URL-Start kommt per eigenem dynamischem Import, eventuell erst nach dem Testzugang. Ab Schritt 0 käme das
+  // Flag erst nach Sprechtext und Wartezeit, also deutlich nach der Ankunft von Figur B.
+  await expect.poll(async () => distance(await anchorOf(page, B), TARGET), { message: "Figur B steht am Ziel" }).toBeLessThan(2);
+  expect((await engineState(page)).flags, "Flag aus Schritt 4 ist bei der Ankunft schon gesetzt").toContain("sequenz-gesehen");
   await expect(actor(page, B).locator(`[id="${B}--view-front"]`)).toBeVisible();
   await expect(page.getByTestId("speech-bubble")).toBeHidden();
   await expect(page.getByTestId("dev-overlay")).toBeHidden();
 });
 
-test("FA-DEV-14: ?cutscene=test-sequenz&step=2: Figur B ist schon angekommen, der Rest läuft bis zum Flag", async ({ page }) => {
-  await open(page, "?cutscene=test-sequenz&step=2");
-  // Der URL-Start kommt per eigenem dynamischem Import, eventuell erst nach dem Testzugang.
-  await expect.poll(async () => distance(await anchorOf(page, B), TARGET), { message: "Figur B steht am Ziel" }).toBeLessThan(2);
-  await expect.poll(async () => (await engineState(page)).flags, { timeout: 10_000 }).toContain("sequenz-gesehen");
+test("FA-DEV-14: ?cutscene=nebenraum-sequenz&step=2 überspringt Sprechtext und 5 s Wartezeit, das Flag kommt sofort", async ({ page }) => {
+  // Ab Schritt 0 dauert die Sequenz über 6 s Spielzeit, länger als das Poll-Fenster von 5 s.
+  await open(page, "?cutscene=nebenraum-sequenz&step=2");
+  await expect.poll(async () => (await engineState(page)).flags).toContain("nebenraum-sequenz-gesehen");
 });
 
 test("FA-DEV-14: unbekannte Sequenz und ungültiger Schritt erscheinen mit Fehlercode im DEV-Overlay", async ({ page }) => {
