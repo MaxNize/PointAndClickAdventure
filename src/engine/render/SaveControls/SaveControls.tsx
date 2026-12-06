@@ -1,6 +1,7 @@
-// Spielstand-Knöpfe (FA-E-21): „Speichern“ schickt den Befehl `save` an den Kern. Ob gespeichert werden darf, entscheidet
-// der Kern (Ruhezustand). Die Rückmeldung zeigt das Ergebnis, bei Fehlern mit Code wie in der Fehlerliste, z. B.
-// `save.busy` während eines Dialogs. Ein Speicherplatz, den hält der Adapter (adapters/localStorageSave.ts).
+// Spielstand-Knöpfe (FA-E-21, NF-V-03): „Speichern“ schickt den Befehl `save`, „Laden“ den Befehl `load` an den Kern. Ob
+// gespeichert oder geladen werden darf, entscheidet der Kern (Ruhezustand). Die Rückmeldung zeigt das Ergebnis, bei
+// Fehlern mit Code wie in der Fehlerliste, z. B. `save.busy` während eines Dialogs. Ein Speicherplatz, den hält der
+// Adapter (adapters/localStorageSave.ts). Nach dem Laden baut die Darstellung den Raum über `roomEntered` neu auf.
 import { useEffect, useState } from "react";
 import type { Command } from "../../core/runtime/commands.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
@@ -36,6 +37,9 @@ function Controls({ runtime }: { runtime: Runtime }) {
     <div className="save-controls" data-testid="save-controls" onContextMenu={(event) => event.preventDefault()}>
       <button type="button" onClick={() => run({ type: "save" }, "Gespeichert.")}>
         Speichern
+      </button>
+      <button type="button" onClick={() => run({ type: "load" }, "Geladen.")}>
+        Laden
       </button>
       {feedback && (
         <p className="save-controls__feedback" role="status" data-code={feedback.code} data-testid="save-feedback">

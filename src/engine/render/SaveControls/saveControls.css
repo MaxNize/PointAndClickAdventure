@@ -1,7 +1,7 @@
-/* Spielstand-Knöpfe (FA-E-21): HTML über dem Raum, unten links auf der 16:9-Bühne, links neben der Dialogauswahl (die
-   lässt links 10 % frei). Im Entwicklungs-Build liegen oben rechts das Raum-Overlay und unten rechts der Rekorder
-   (FA-DEV-11), beide fest am Fensterrand. Oben links steht das Inventar. Größen hängen an der Breite der Bühne
-   (Letterbox wie in game.css und inventory.css). Neutrale Farben wie Inventar und Dialogauswahl, bis Creative das
+/* Spielstand-Knöpfe (FA-E-21, NF-V-03): HTML über dem Raum, unten links auf der 16:9-Bühne, links neben der
+   Dialogauswahl (die lässt links 10 % frei). Im Entwicklungs-Build liegen oben rechts das Raum-Overlay und unten rechts
+   der Rekorder (FA-DEV-11), beide fest am Fensterrand. Oben links steht das Inventar. Größen hängen an der Breite der
+   Bühne (Letterbox wie in game.css und inventory.css). Neutrale Farben wie Inventar und Dialogauswahl, bis Creative das
    Artwork liefert. Die Rückmeldung steht über den Knöpfen und fängt keine Klicks ab. */
 .save-controls {
   --stage-w: min(100vw, 100vh * 16 / 9);

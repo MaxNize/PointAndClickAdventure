@@ -75,7 +75,7 @@ export function actorActivity(state: GameState, actor: string): ActorActivity {
 /**
  * Laufzeit mit der Spielfigur aus game.json am Spawn `start.spawn` im Raum `start.room`. `loadErrors` sind die Fehler
  * beim Laden von `content`. Damit unterscheidet der Raumwechsel einen ungültigen von einem fehlenden Raum (FA-E-16).
- * `saveStore` ist der Speicherplatz für `save` (FA-E-21), ohne Angabe einer im Arbeitsspeicher.
+ * `saveStore` ist der Speicherplatz für `save` (FA-E-21) und `load` (NF-V-03), ohne Angabe einer im Arbeitsspeicher.
  */
 export function createRuntime(
   content: ContentIndex, start: { room: string; spawn: string }, loadErrors: readonly ContentError[] = [], saveStore: SaveStore = memorySaveStore(),
@@ -133,7 +133,7 @@ export function createRuntime(
       return approach.pending;
     },
     dispatch(command) {
-      const ctx = { content, state, effects, busy: effects.busy, approach, runEffects: (list: readonly Effect[]) => effects.run(list), saveStore };
+      const ctx = { content, state, effects, busy: effects.busy, approach, runEffects: (list: readonly Effect[]) => effects.run(list), saveStore, events };
       const result = refuseAfterEnd(state) ?? runCommand(ctx, command);
       if (!result.ok) events.emit("error", result.error);
       syncActivities();

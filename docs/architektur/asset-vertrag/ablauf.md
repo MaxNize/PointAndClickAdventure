@@ -73,6 +73,8 @@ Zwei Regeln halten das Format klein:
 
 **Speichern (FA-E-21):** Der Befehl `save` (Knopf „Speichern“ in `render/SaveControls/`) schreibt den Zustand in diesem Format als JSON-Text in den einen Speicherplatz, den Port `SaveStore`. Im Browser ist das `localStorage` unter dem Schlüssel `point-and-click-adventure.spielstand` (`adapters/localStorageSave.ts`). Das Zod-Schema steht in `core/schema/state.ts`. Das Inventar steht in der Reihenfolge, in der die Gegenstände ins Inventar kamen, die Flags sortiert. Ein abgelehnter Versuch (`save.busy`) bricht einen Anlaufweg nicht ab, der alte Spielstand bleibt. Vor dem Schreiben prüft der Kern den Stand mit den Prüfungen unten (`core/save/checkState.ts`). Würde das Laden ihn ablehnen, z. B. im Fehlerraum eines ungültigen Raums, kommt dessen Code (`state.ref-missing` usw.) und der alte Spielstand bleibt. Scheitert das Schreiben, kommt `save.failed`. Nach dem Spielende lehnt der Kern `save` wie jeden Befehl mit `game.ended` ab.
 
+**Laden (NF-V-03):** Der Befehl `load` (Knopf „Laden“) liest den Speicherplatz, auch nach dem Neuladen der Seite. Er gilt wie `save` nur im Ruhezustand, sonst `load.busy`. Der Kern prüft erst alles (JSON, Schema, die Prüfungen unten, erneut, weil sich der Inhalt geändert haben kann) und übernimmt dann Raum, Spielfigur, Flags und Inventar in der gespeicherten Reihenfolge. Flags und Inventar ersetzen den bisherigen Stand, sie werden nicht zusammengeführt. Ein abgelehnter Spielstand ändert nichts. Flüchtiges endet wie beim Raumwechsel: kein Weg, niemand spricht, Nebenfiguren an ihrer Platzierung. `onEnter` läuft nicht, sonst wiche der Zustand vom gespeicherten ab. Der Kern meldet `flagChanged` und `inventoryChanged` je Wechsel (beim Inventar auch einen Platzwechsel) und zuletzt `roomEntered`. Wie beim Raumwechsel kommt kein `partVisibilityChanged`: Die Darstellung baut den Raum bei `roomEntered` nach dem Zustand neu auf. Ohne Spielstand kommt `load.missing`, ist der Speicher nicht lesbar `load.failed`, nach dem Spielende `game.ended`.
+
 „Beendet“ (nach `endGame`, FA-E-22) und der offene Dialog (`state.dialog`, FA-E-19) sind keine Felder dieses Formats. Die Laufzeit hält sie nur im Spielzustand. Ist ein Dialog offen, gilt kein Ruhezustand.
 
 Zustand nach dem Checkpoint `kiste-offen` aus dem Lösungsweg oben:
@@ -89,7 +91,9 @@ Zustand nach dem Checkpoint `kiste-offen` aus dem Lösungsweg oben:
 
 | Prüfung | Fehlercode |
 |---|---|
-| Alle IDs im Zustand existieren | `state.ref-missing` |
+| Text ist gültiges JSON | `state.json-invalid` |
+| Zustand besteht das Schema (`core/schema/state.ts`) | `state.schema` |
+| Alle IDs im Zustand existieren (Raum, Gegenstände) | `state.ref-missing` |
 | Keine Anzahl über der Höchstmenge eines Questgegenstands | `state.quest-limit` |
 | Spielfigur steht in der begehbaren Fläche | `state.player-outside-walkable` |
 | Unbekannte Zustands-ID bei `?state=` | `state.unknown` |

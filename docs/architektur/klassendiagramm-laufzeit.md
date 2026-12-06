@@ -1,13 +1,13 @@
 # Klassendiagramm: Laufzeit
 
-Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-05 und FA-E-06 (`interact`, Anlaufweg) FA-E-16 (`changeRoom`, `onEnter`, `exit`), FA-E-19 (`choose`, offener Dialog) sowie FA-E-14 und FA-E-15 (`useItem`, `combine`, `inspect`) und FA-E-21 (`save`). Effekt-Läufer, Handler und `World` stehen im [Klassendiagramm: Effekte](klassendiagramm-effekte.md), Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-17 und FA-E-18, dazu FA-G-07 und FA-G-09 (Höchstmenge, `pickUp`) sowie FA-E-05 und FA-E-06 (`interact`, Anlaufweg) FA-E-16 (`changeRoom`, `onEnter`, `exit`), FA-E-19 (`choose`, offener Dialog) sowie FA-E-14 und FA-E-15 (`useItem`, `combine`, `inspect`) FA-E-21 (`save`) und NF-V-03 (`load`). Effekt-Läufer, Handler und `World` stehen im [Klassendiagramm: Effekte](klassendiagramm-effekte.md), Zeitgeber, Szene und React-Komponenten stehen im [Klassendiagramm: Darstellung und Adapter](klassendiagramm-darstellung.md). Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
 | `<<nur DEV>>` | nur im Entwicklungs-Build (`window.__engine`) |
 | `..\|>` | erfüllt den Typ strukturell, ohne `implements` |
 
-`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner`, `createApproach` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo`, `skip`, `interact`, `exit`, `choose`, `useItem`, `combine`, `inspect` und `save` sind die einzigen Befehle, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` und `SaveStore` (im Diagramm der Darstellung) sind die einzigen Ports. Die übrigen Befehle, Ereignisse und den Port `ContentSource` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
+`createRuntime`, `createEventBus`, `createWorld`, `createEffectRunner`, `createApproach` und `loadContent` sind Fabrikfunktionen, keine Konstruktoren. Das Diagramm zeigt nur den heutigen Stand: `walkTo`, `skip`, `interact`, `exit`, `choose`, `useItem`, `combine`, `inspect`, `save` und `load` sind die einzigen Befehle, `EngineEvents` nennt alle heutigen Ereignisse, `Clock` und `SaveStore` (im Diagramm der Darstellung) sind die einzigen Ports. Die übrigen Befehle, Ereignisse und den Port `ContentSource` beschreibt das [Engine-Konzept](engine-konzept.md) als Ziel.
 
 Reine Funktionsmodule wie Wegsuche, Geometrie, SVG-Prüfungen, Validator und Keyframe-Player haben kaum eigene Typen und fehlen deshalb.
 
@@ -96,7 +96,7 @@ classDiagram
     }
     class Command {
         <<Zod>>
-        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, save
+        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, save, load
         point: Point, bei interact target und verb, bei exit target, bei choose option
         useItem item und target, combine a ≠ b, inspect item
     }
@@ -114,7 +114,7 @@ classDiagram
         <<type>>
         content, state, effects: skip
         busy, approach, runEffects(effects)
-        saveStore: SaveStore
+        saveStore: SaveStore, events
     }
     class Approach {
         <<type>>
@@ -142,7 +142,7 @@ classDiagram
         setFlag(flag, on?)
         speak(actor, durationMs)
         ended() boolean, errors() RuntimeError[]
-        save() CommandResult
+        save() CommandResult, load() CommandResult
         getRecording() Recording
     }
 
@@ -154,8 +154,9 @@ classDiagram
     CommandContext ..> ALLOWED_WHILE_BUSY : busy, sonst command.busy, Liste skip und choose
     CommandContext ..> SavedState : save prüft Ruhezustand (sonst save.busy) und Inhalt (checkSavedState, state.*), schreibt in saveStore
     GameState ..> SavedState : toSavedState, Inventar in Inventar-Reihenfolge
+    CommandContext ..> SavedState : load im Ruhezustand, sonst load.busy, prüft (state.*), übernimmt, meldet zuletzt roomEntered
     Runtime *-- Approach : arrive im tick, cancel bei roomEntered und gameEnded
-    CommandContext o-- Approach : interact, cancel je Befehl
+    CommandContext o-- Approach : interact, cancel je Befehl außer skip, choose, save und load
     CommandContext ..> InventoryCommands : useItem über Approach, combine und inspect sofort
     InventoryCommands ..> InteractionTarget : findTarget, Eintrag oder Standardtext
     Runtime ..> CommandResult

@@ -11,11 +11,11 @@ import { interact } from "../interaction/interact.ts";
 import { combine, inspect } from "../interaction/items/combine.ts";
 import { applyItem } from "../interaction/items/useItem.ts";
 import { VERBS } from "../interaction/targets.ts";
-import { save } from "../save/commands.ts";
+import { load, save } from "../save/commands.ts";
 import type { SaveStore } from "../save/saveStore.ts";
 import { point } from "../schema/common.ts";
 import type { Effect } from "../schema/index.ts";
-import type { RuntimeError } from "./events.ts";
+import type { EngineEvents, EventBus, RuntimeError } from "./events.ts";
 import { planWalk } from "./movement.ts";
 import type { GameState } from "./state.ts";
 
@@ -39,6 +39,8 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("inspect"), item: z.string().min(1) }),
   /** Spielstand in den Speicherplatz schreiben, nur im Ruhezustand, sonst `save.busy` (FA-E-21). */
   z.strictObject({ type: z.literal("save") }),
+  /** Spielstand aus dem Speicherplatz laden, nur im Ruhezustand, sonst `load.busy` (NF-V-03). */
+  z.strictObject({ type: z.literal("load") }),
 ]);
 
 export type Command = z.infer<typeof command>;
@@ -52,8 +54,10 @@ export type CommandContext = {
   /** Hinlaufen, dann handeln (FA-E-06). */
   approach: Approach;
   runEffects(effects: readonly Effect[]): void;
-  /** Speicherplatz für `save` (FA-E-21) */
+  /** Speicherplatz für `save` (FA-E-21) und `load` (NF-V-03) */
   saveStore: SaveStore;
+  /** Für `load`: meldet die übernommenen Wechsel (NF-V-03) */
+  events: EventBus<EngineEvents>;
 };
 
 /**
@@ -64,10 +68,11 @@ export type CommandContext = {
 export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose"];
 
 /**
- * Befehlstypen, die den Ruhezustand selbst prüfen und mit eigenem Code ablehnen: `save` (`save.busy`, FA-E-21).
+ * Befehlstypen, die den Ruhezustand selbst prüfen und mit eigenem Code ablehnen: `save` (`save.busy`, FA-E-21) und
+ * `load` (`load.busy`, NF-V-03).
  * `runCommand` lehnt sie nie mit `command.busy` ab und verwirft für sie keine vorgemerkte Aktion.
  */
-export const CHECK_REST_THEMSELVES: readonly string[] = ["save"];
+export const CHECK_REST_THEMSELVES: readonly string[] = ["save", "load"];
 
 type Handler<C extends Command> = (ctx: CommandContext, cmd: C) => CommandResult;
 type Handlers = { [K in Command["type"]]: Handler<Extract<Command, { type: K }>> };
@@ -91,6 +96,7 @@ const HANDLERS: Handlers = {
   combine,
   inspect,
   save, // FA-E-21, save/commands.ts
+  load, // NF-V-03, save/commands.ts
 };
 
 /**

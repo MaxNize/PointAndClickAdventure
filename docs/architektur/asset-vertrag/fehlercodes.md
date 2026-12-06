@@ -94,11 +94,16 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
 | `render.room-failed` | Laufzeit: Ausnahme beim Aufbau des Raums in der Darstellung, die Engine zeigt den Fehlerraum (NF-V-04) |
+| `state.json-invalid` | Laufzeit: Gespeicherter Spielstand ist kein gültiges JSON. Nichts ändert sich (NF-V-03) |
+| `state.schema` | Laufzeit: Spielstand verletzt das Zod-Schema des Zustandsformats, die Meldung nennt Feld und Erwartung. Nichts ändert sich (NF-V-03) |
 | `state.ref-missing` | Zustand verweist auf fehlende ID, auch `save` im Fehlerraum eines ungültigen Raums. Der alte Spielstand bleibt (FA-E-21) |
 | `state.quest-limit` | Zustand enthält mehr Exemplare als die Höchstmenge |
 | `state.player-outside-walkable` | Spielfigur außerhalb der Fläche |
 | `state.unknown` | Zustands-ID unbekannt (FA-DEV-04) |
 | `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, Zwischensequenz, Laufweg oder vorgemerkte Aktion). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
+| `load.busy` | Laufzeit: `load` außerhalb des Ruhezustands. Nichts ändert sich, ein Anlaufweg läuft weiter (NF-V-03) |
+| `load.missing` | Laufzeit: `load` ohne gespeicherten Spielstand (NF-V-03) |
+| `load.failed` | Laufzeit: Der Speicherplatz lässt sich nicht lesen, z. B. `localStorage` gesperrt (NF-V-03) |
 | `save.failed` | Laufzeit: Der Speicherplatz lässt sich nicht beschreiben, z. B. `localStorage` voll oder gesperrt. Der alte Spielstand bleibt (FA-E-21) |
 | `scaffold.kind-unknown` | Gerüst: Typ unbekannt, erlaubt sind `room` und `character` (FA-DEV-09) |
 | `scaffold.id-invalid` | Gerüst: ID verletzt das ID-Format (FA-DEV-09) |
