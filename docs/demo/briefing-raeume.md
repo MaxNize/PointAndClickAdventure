@@ -1,8 +1,8 @@
 # Briefing für Claude Design: Räume
 
-> **Abgleich offen:** Hotspots und Raumteile stammen aus [raeume.md](raeume.md) und dem Vertrag des Demo-Pakets. Nach der Integration werden die Listen jeder Raumvorlage gegen die fertige `room.json` abgeglichen.
+> **Abgleich:** Galerie, Werkstatt, Bühne und Maschinenraum sind mit den fertigen `room.json` und `room.svg` abgeglichen. Die Foyer-Vorlage wird nach Fertigstellung des Foyers abgeglichen.
 
-Teil des [Briefings für Claude Design](briefing-uebersicht.md). Diese Datei enthält, was für alle fünf Räume gilt. Die Räume selbst stehen in je einer Datei: [foyer](briefing-raum-foyer.md), [galerie](briefing-raum-galerie.md), [werkstatt](briefing-raum-werkstatt.md), [buehne](briefing-raum-buehne.md), [maschinenraum](briefing-raum-maschinenraum.md). Regeln und Fehlercodes: [Asset-Vertrag: Raum](../architektur/asset-vertrag/raum.md).
+Teil des [Briefings für Claude Design](briefing-uebersicht.md). Diese Datei enthält, was für alle fünf Räume gilt. Die Räume selbst stehen in je einer Datei: [foyer](briefing-raum-foyer.md), [galerie](briefing-raum-galerie.md), [werkstatt](briefing-raum-werkstatt.md), [buehne](briefing-raum-buehne.md), [maschinenraum](briefing-raum-maschinenraum.md). Jede Raumvorlage enthält zusätzlich die Raumdaten aus der `room.json` (Logik, Bedingungen, Animationen). Sie sind für das Team gedacht, nicht für Claude Design. Regeln und Fehlercodes: [Asset-Vertrag: Raum](../architektur/asset-vertrag/raum.md).
 
 ## Was die Engine mit der Raum-SVG macht
 
@@ -39,11 +39,13 @@ Technische Vorgaben für jeden Raum (verbindlich):
 - Drehpunkte: Ein Teil, das sich dreht oder skaliert, ist um seinen Drehpunkt gezeichnet:
   Zahnräder genau zentriert, Pendelndes hängt am Drehpunkt, Flammen stehen mit dem Fuß darauf.
 - Kein transform-Attribut an Ebenen, Teilen und Gruppen dazwischen. Alle Koordinaten absolut.
+  Innerhalb eines Teils darf ein Element ein transform tragen, z. B. ein schief hängender Stempel.
 - Boden: Die begehbare Fläche ist freier Boden ohne Gegenstände.
 - Löcher: Jedes Loch der Fläche ist ein sichtbares Hindernis, das mit seinem Fuß genau im Loch steht.
 - Mittelebenen: Lage und Maße des Objekts wie im Raumblock, sein Fuß steht auf dem Loch.
   Es liegt in der Gruppe seiner Ebene und nirgends sonst.
 - Zeichne keine Personen und keine aufnehmbaren Gegenstände in den Raum.
+  Gemalte Bilder, Statuen und Büsten sind erlaubt, sie sind Exponate.
 - layer-foreground endet mit einer Vignette über das ganze Bild:
   <rect x="0" y="0" width="1920" height="1080" fill="url(#vignette)"/>,
   radialGradient Mitte (960,540), Schwarz, innen 0 %, außen 25 % Deckkraft.
@@ -61,12 +63,13 @@ Technische Vorgaben für jeden Raum (verbindlich):
 
 ## Zustände
 
-Jede Raumvorlage hat eine Tabelle „Zustände“. Zwei Arten kommen vor:
+Welcher Zustand wann zu sehen ist, steht in jeder Raumvorlage in der Teile-Tabelle unter „Raumdaten“, Spalte „Sichtbar“ (beim Foyer noch in der Tabelle „Zustände“). Drei Arten kommen vor:
 
-- **Paar:** Zwei Teile an derselben Stelle, die Engine zeigt genau eines (z. B. `tor-zu` und `tor-offen`). Beide Teile zeichnen.
+- **Paar:** Zwei Teile an derselben Stelle, die Engine zeigt genau eines (z. B. `presse-steht` und `presse-laeuft`, `schalter-aus` und `schalter-an`). Beide Teile zeichnen.
+- **Ruhend und bewegt:** Ein Paar aus derselben Zeichnung, nur das bewegte Teil hat eine Animation (z. B. `zahnrad-gross-steht` und `zahnrad-gross`). Beide deckungsgleich zeichnen.
 - **Nur an:** Ein Teil, das erscheint (z. B. eine leuchtende Lampe). Der Aus-Zustand ist feste Grafik in derselben Ebene darunter, ohne `data-part` (z. B. die dunkle Fassung). Für den Aus-Zustand gibt es keinen eigenen Teilnamen.
 
-Welche Bedingung ein Teil zeigt, steht in der `room.json`. Für die Grafik zählt nur: Beide Zustände passen an dieselbe Stelle.
+Für die Grafik zählt: Alle Zustände eines Objekts passen an dieselbe Stelle.
 
 ## Abnahme-Checkliste
 
@@ -75,7 +78,7 @@ Für jeden Raum, zusätzlich zur Checkliste in der Raumvorlage:
 - [ ] `node tools/content/validate.mjs demo`: 0 Fehler, auch kein `room.part-unmapped`, `room.part-unknown`, `room.hotspot-missing-in-svg`, `svg.hotspot-unmapped`, `room.unknown-layer`.
 - [ ] viewBox `0 0 1920 1080`, oberste Gruppen genau wie in der Vorlage, `hotspots` zuletzt.
 - [ ] Hotspot-Block unverändert übernommen.
-- [ ] Mit eingeblendeten Hotspots: Jede Form liegt über ihrem Objekt, jede Tür unter ihrem Tür-Hotspot.
+- [ ] Jede Hotspot-Form liegt über ihrem Objekt, jede Tür unter ihrem Tür-Hotspot. Prüfen: die SVG im Browser öffnen und in den Entwicklertools die Formen in `hotspots` mit der Maus überfahren (eine Hotspot-Anzeige im Spiel, FA-DEV-05, gibt es noch nicht).
 - [ ] Jedes Loch der begehbaren Fläche zeigt ein Hindernis. Kein Hindernis steht auf freiem Boden.
 - [ ] Figur läuft hinter und vor jeder Mittelebene durch: Die Verdeckung wechselt, wenn ihr Fußpunkt die Basislinie kreuzt.
 - [ ] Jedes animierte Teil bewegt sich um seinen Drehpunkt, ohne zu springen oder zu wandern.
@@ -89,7 +92,7 @@ Für jeden Raum, zusätzlich zur Checkliste in der Raumvorlage:
 1. Block „Stil“ aus der [Übersicht](briefing-uebersicht.md#block-stil) kopieren.
 2. Block des Raums aus seiner Vorlage darunter kopieren.
 3. Block „Raum, gemeinsam“ von oben darunter kopieren.
-4. Gerüst-SVG des Raums als Lageplan anhängen.
+4. Die aktuelle SVG des Raums als Lageplan anhängen. Den Abschnitt „Raumdaten“ nicht mitschicken.
 5. Ergebnis unter `demo/rooms/<raum-id>/room.svg` ablegen und den [Rückweg](briefing-uebersicht.md#rückweg) gehen.
 
 Ein Raum je Anfrage. Erst den nächsten Raum beginnen, wenn der Validator 0 Fehler meldet.
