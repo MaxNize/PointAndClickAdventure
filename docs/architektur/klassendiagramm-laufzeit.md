@@ -150,7 +150,7 @@ classDiagram
     Runtime ..> Command : dispatch prüft
     Runtime ..> CommandContext : je Befehl
     CommandContext ..> ALLOWED_WHILE_BUSY : busy, sonst command.busy, Liste skip und choose
-    CommandContext ..> SavedState : save prüft den Ruhezustand selbst, sonst save.busy, schreibt in saveStore
+    CommandContext ..> SavedState : save prüft Ruhezustand (sonst save.busy) und Inhalt (checkSavedState, state.*), schreibt in saveStore
     GameState ..> SavedState : toSavedState, Inventar in Inventar-Reihenfolge
     Runtime *-- Approach : arrive im tick, cancel bei roomEntered und gameEnded
     CommandContext o-- Approach : interact, cancel je Befehl
