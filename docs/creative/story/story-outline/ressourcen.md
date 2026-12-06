@@ -1,6 +1,6 @@
 # Ressourcen
 
-Was die Welt antreibt, was wertvoll ist und wie das zum Alchemiesystem im Spiel passt ([Alchemie- und Questgegenstände](../../gegenstaende.md)).
+Was die Welt antreibt, was wertvoll ist und wie das zum Alchemiesystem im Spiel passt ([Alchemie- und Questgegenstände](../game/gegenstaende.md)).
 
 ## Meteorsplitter
 

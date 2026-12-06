@@ -42,7 +42,7 @@ Geprüft am 2026-11-25: Alle 16 Figuren laufen in der Engine (Prototyp, PRs #140
 
 ## In der Engine ansehen
 
-Die Engine braucht außerdem `content/game.json` und einen Raum. Den legt der Skill `raum-anlegen` an, die Anleitung dazu steht in [Mit der Engine arbeiten](../../mit-der-engine-arbeiten.md).
+Die Engine braucht außerdem `content/game.json` und einen Raum. Den legt der Skill `raum-anlegen` an, die Anleitung dazu steht in [Mit der Engine arbeiten](../../guides/mit-der-engine-arbeiten.md).
 
 ## Raum: Lehrsaal der Alchemie
 

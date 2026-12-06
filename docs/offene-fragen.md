@@ -26,10 +26,10 @@ Erledigte Fragen wandern mit Datum in die [Entscheidungen](entscheidungen.md).
 - [ ] **Verbrauch:** Wird ein Alchemiegegenstand beim Einsetzen verbraucht? Wird ein Questgegenstand beim Einsetzen verbraucht, und kann man ihn danach erneut erhalten (FA-G-07)? Der Asset-Vertrag lässt das je Einsatzort offen (`removeItem`). Annahme: Die Höchstmenge gilt für den Bestand im Inventar.
 - [ ] **Ungültige Kombination:** Bekommt der Spieler eine Rückmeldung, z. B. einen Text der Figur (FA-G-04)? Annahme im Asset-Vertrag: der Standardtext `defaults.combine` aus `game.json`.
 
-- [ ] **Artstyle:** Trägt Creative den Vorschlag „Scherenschnitt im Dämmerlicht“ mit ([Artstyle](creative/artstyle.md), Issue #1)?
+- [ ] **Artstyle:** Trägt Creative den Vorschlag „Scherenschnitt im Dämmerlicht“ mit ([Artstyle](creative/guides/artstyle.md), Issue #1)?
 
 ## Rückfragen an die Architektur (Lars, Benedict)
-- [ ] **Strukturgates (EP-25, EP-26):** Wollen Lars und Benedict die Grenze von 5 je Ordner? 16 Ordner liegen heute darüber (u. a. `tools/check/docs` mit 18 Dateien, `src/engine/render` mit 13, `docs/creative/artstyle` mit 16). Vorschlag: Baseline, damit nur neue Verstöße zählen. Und: Gibt es in `src/engine/render` schon Komponenten für EP-26, oder entsteht die Regel zu früh?
+- [ ] **Strukturgates (EP-25, EP-26):** Wollen Lars und Benedict die Grenze von 5 je Ordner? 16 Ordner liegen heute darüber (u. a. `tools/check/docs` mit 18 Dateien, `src/engine/render` mit 13, `docs/creative/guides/artstyle` mit 16). Vorschlag: Baseline, damit nur neue Verstöße zählen. Und: Gibt es in `src/engine/render` schon Komponenten für EP-26, oder entsteht die Regel zu früh?
 - [ ] **Umfang zählen (NF-V-05 bis NF-V-10):** Woran erkennt der Content-Validator ein Rätsel, einen Meilenstein und vor allem ein **Kapitel**? Ein Meilenstein ist laut Asset-Vertrag ein Flag. „Kapitel“ gibt es im Inhaltsformat noch nicht (Vorschlag: Feld in `game.json`). Bis zur Antwort ist die Zählregel von NF-V-10 offen.
 - [ ] **NF-E-03, Messbedingungen:** Vorschlag steht im Kriterium (Assets geladen, ungedrosselt, Median aus 5 Läufen). Architektur bestätigt?
 - [ ] **NF-E-02, Gate:** Die Bildrate wird manuell gemessen. Zusätzlich ein CI-Näherungswert (Playwright-Trace mit CPU-Drosselung, Frame-Zeit)?

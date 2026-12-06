@@ -6,4 +6,4 @@ Ein Ordner pro Szene: Raum, Spiellogik und Zusammenbau, dazu eine spielbare Vors
 |---|---|
 | [lehrsaal/](lehrsaal/README.md) | Lehrsaal der Alchemie: Demo mit Vita, Rätsel mit Eis, Pflanze, Kessel und Tür |
 
-Neue Szene: Ordner `<szene>/` mit `README.md`, `index.html` (Vorschau) und `source/` anlegen. Wie ein Raum ins Spiel kommt, steht in [Mit der Engine arbeiten](../mit-der-engine-arbeiten.md).
+Neue Szene: Ordner `<szene>/` mit `README.md`, `index.html` (Vorschau) und `source/` anlegen. Wie ein Raum ins Spiel kommt, steht in [Mit der Engine arbeiten](../guides/mit-der-engine-arbeiten.md).

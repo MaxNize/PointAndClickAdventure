@@ -1,6 +1,6 @@
 # Anforderungen
 
-Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md) (Abdeckung), [Engine-Konzept](../architektur/engine-konzept.md) (Architektur), [Gegenstände](../creative/gegenstaende.md) (Creative) und [Quellen](../quellen.md) (Referenzprojekte).
+Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md) (Abdeckung), [Engine-Konzept](../architektur/engine-konzept.md) (Architektur), [Gegenstände](../creative/story/game/gegenstaende.md) (Creative) und [Quellen](../quellen.md) (Referenzprojekte).
 
 ## Grundsätze
 
@@ -94,7 +94,7 @@ Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die 
 
 ### 2.2 Gegenstände
 
-Von Creative, Begriffe und Änderungen am Wortlaut: [Gegenstände](../creative/gegenstaende.md). FA-G-09 bis FA-G-11 stammen aus Issue #78.
+Von Creative, Begriffe und Änderungen am Wortlaut: [Gegenstände](../creative/story/game/gegenstaende.md). FA-G-09 bis FA-G-11 stammen aus Issue #78.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|

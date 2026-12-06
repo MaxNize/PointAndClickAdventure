@@ -25,6 +25,7 @@ Was von der Story ins Spiel kommt. Hierhin gehören später auch Rätselplan, Ra
 |---|---|
 | [kapitel.md](game/kapitel.md) | Kapitelregeln, Vorlage, Kapitel 1 und mögliche Kapitel |
 | [enden-und-hinweise.md](game/enden-und-hinweise.md) | Hinweise auf Homunkuli, Splitter-Preis, zwei Enden |
+| [gegenstaende.md](game/gegenstaende.md) | Alchemie- und Questgegenstände: Begriffe, Anforderungen FA-G-01 bis FA-G-08, ID-Zuordnung |
 
 ## storyboard
 

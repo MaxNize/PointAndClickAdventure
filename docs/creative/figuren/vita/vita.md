@@ -47,7 +47,7 @@
 
 ## Darstellung
 
-- **Asset:** Alchemistin (`docs/creative/figuren/vita/`, Stilreferenz auf `main` in `artstyle/alchemistin-*.svg`)
+- **Asset:** Alchemistin (`docs/creative/figuren/vita/`, Stilreferenz auf `main` in `guides/artstyle/alchemistin-*.svg`)
 - **Leuchtfarbe:** Bernstein `#ffcf6b`, Grün `#7dffb0` (Schutzbrille, Augen, Trank)
 - **Laufstil:** Standard-Gang
 - **Gebetsname:** Vorname *Vita*. Nachname offen (OP-07).

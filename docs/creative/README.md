@@ -27,18 +27,16 @@ Was beim Zusammenführen geändert, gestrichen oder neu als Lücke erkannt wurde
 
 | Ordner | Inhalt |
 |---|---|
-| [story/](story/README.md) | Die Story: [story-outline/](story/README.md#story-outline) (Outline, Welt und Regeln), [game/](story/README.md#game) (was davon ins Spiel kommt: Kapitel, Enden, Hinweise), [storyboard/](story/storyboard/README.md) (Bildabfolgen für Intro und Sequenzen) |
+| [story/](story/README.md) | Die Story: [story-outline/](story/README.md#story-outline) (Outline, Welt und Regeln), [game/](story/README.md#game) (was davon ins Spiel kommt: Kapitel, Enden, Hinweise, Gegenstände), [storyboard/](story/storyboard/README.md) (Bildabfolgen für Intro und Sequenzen) |
 | [figuren/](figuren/README.md) | Ein Ordner pro Figur mit Beschreibung (`<figur>.md`) und Assets, dazu die [Übersicht](figuren/uebersicht.md) mit Beziehungen |
 | [szenen/](szenen/README.md) | Ein Ordner pro Szene mit Raum, Spiellogik und spielbarer Vorschau |
-| [guides/](guides/figuren-styleguide/README.md) | Leitfäden: [Figuren-Styleguide](guides/figuren-styleguide/README.md) |
+| [guides/](guides/README.md) | Leitfäden: [Artstyle](guides/artstyle.md), [Figuren-Styleguide](guides/figuren-styleguide/README.md), [Mit der Engine arbeiten](guides/mit-der-engine-arbeiten.md) |
 | [meta/](meta/README.md) | Fragen an Creative, offene Punkte, Protokoll, Kapitelzitate, Glossar, Engine-Bedarf, Abgrenzung, Arbeitsweise |
-
-Außerdem hier: [Artstyle](artstyle.md), [Gegenstände](gegenstaende.md) und [Mit der Engine arbeiten](mit-der-engine-arbeiten.md).
 
 ## Leitplanken aus dem Projekt
 
 - **Kurzes Spiel.** Ein Semesterprojekt, im Browser von Anfang bis Ende lösbar ([Projektsteckbrief](../projektsteckbrief.md)). Die Welt darf groß sein, das Spiel zeigt nur wenige Räume. Was der Spieler nie sieht oder hört, braucht nur einen Satz.
-- **Scherenschnitt ist der Spielstil.** Figuren sind dunkle Silhouetten mit eigener Leuchtfarbe ([Artstyle](artstyle.md)).
+- **Scherenschnitt ist der Spielstil.** Figuren sind dunkle Silhouetten mit eigener Leuchtfarbe ([Artstyle](guides/artstyle.md)).
 - **Faire Rätsel ohne Sackgassen.** Persona P-02 erwartet das ([Personas](../voranalyse/02-personas.md)). Jedes Rätsel ist ohne Splitter lösbar. Der Twist hängt nicht vom Zufall ab.
 - **Inhalte nur als SVG und JSON** (NF-W-01). Braucht die Story etwas, das die Engine nicht kann, wird daraus ein Story-Vorschlag an die Architektur ([meta/engine-bedarf.md](meta/engine-bedarf.md)).
 - **Keine Nachbauten.** Vorbilder liefern nur Form oder Rolle, nie Figuren, Handlung oder Aussehen ([meta/abgrenzung.md](meta/abgrenzung.md)).

@@ -30,7 +30,7 @@ Aus Fehlern im bisherigen Verlauf gelernt (alter `ki-plan.md`, Abschnitt „Beob
 ## Werkzeuge
 
 - Der Skill `story` (`.claude/skills/story/SKILL.md`) betreut diesen Ordner. Ihr beantwortet die Fragen in [fragen.md](fragen.md) oder schreibt ihm im Chat. Er trägt die Antworten in die Themendateien ein, pflegt [offene-punkte.md](offene-punkte.md) und [protokoll.md](protokoll.md) und stellt die nächsten Fragen.
-- Figurengrafiken, Generatoren und der Figuren-Styleguide liegen unter `docs/creative/figuren/`. Der [Artstyle](../artstyle.md) ist die Stilreferenz für das ganze Spiel.
+- Figurengrafiken, Generatoren und der Figuren-Styleguide liegen unter `docs/creative/figuren/`. Der [Artstyle](../guides/artstyle.md) ist die Stilreferenz für das ganze Spiel.
 
 ## Projektregeln, die auch für Creative gelten
 

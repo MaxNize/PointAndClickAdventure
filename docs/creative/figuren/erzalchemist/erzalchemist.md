@@ -8,7 +8,7 @@
 
 ## Darstellung
 
-- **Asset:** Erzalchemist (`docs/creative/figuren/erzalchemist/`, Stilreferenz auf `main` in `artstyle/erzalchemist-*.svg`). Alt, gebeugt, Stab mit Glutkern.
+- **Asset:** Erzalchemist (`docs/creative/figuren/erzalchemist/`, Stilreferenz auf `main` in `guides/artstyle/erzalchemist-*.svg`). Alt, gebeugt, Stab mit Glutkern.
 - **Leuchtfarbe:** Ember-Orange `#ffb35a` (Stabkern, Brillenränder, Monokel)
 - **Laufstil:** gebrechlich, kurze Schritte, langsam
 

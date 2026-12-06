@@ -34,4 +34,4 @@ Teil des [Engine-Konzepts](engine-konzept.md). Die Architektur hat ihre Anforder
 
 Die E-Liste der Architektur ist seit 2026-11-19 vollständig. Seit 2026-11-21 stehen alle zugeordneten IDs im Katalog. Die N-Liste hat noch Lücken (N-02, N-03, N-05, N-08 bis N-10).
 
-Die Gegenstandsanforderungen FA-G-01 bis FA-G-08 stammen von Creative ([Gegenstände](../creative/gegenstaende.md)) und haben keine E-Nummer. Die Engine setzt sie über das Inventar, `useItem`, `combine` und `craft` um.
+Die Gegenstandsanforderungen FA-G-01 bis FA-G-08 stammen von Creative ([Gegenstände](../creative/story/game/gegenstaende.md)) und haben keine E-Nummer. Die Engine setzt sie über das Inventar, `useItem`, `combine` und `craft` um.

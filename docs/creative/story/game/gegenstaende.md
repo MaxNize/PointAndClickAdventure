@@ -1,6 +1,6 @@
 # Alchemie- und Questgegenstände
 
-Vorgabe von Creative (PR-04), eingegangen 2026-11-17. Die Anforderungen stehen mit Projekt-IDs `FA-G-nn` in [Anforderungen](../voranalyse/03-anforderungen.md), Abschnitt 2.2. Die Zuordnung und alle Änderungen am Wortlaut stehen unten.
+Vorgabe von Creative (PR-04), eingegangen 2026-11-17. Die Anforderungen stehen mit Projekt-IDs `FA-G-nn` in [Anforderungen](../../../voranalyse/03-anforderungen.md), Abschnitt 2.2. Die Zuordnung und alle Änderungen am Wortlaut stehen unten.
 
 ## Begriffe
 
@@ -10,12 +10,12 @@ Vorgabe von Creative (PR-04), eingegangen 2026-11-17. Die Anforderungen stehen m
 | Questgegenstand | Gegenstand für ein bestimmtes Rätsel. Nicht herstellbar, nur in festgelegter Menge erhältlich, nur in vorgesehenen Kombinationen nutzbar. | FA-04, FA-05, FA-07 |
 | Rezept | Eintrag im Rezeptbuch, der einen Alchemiegegenstand erzeugt. Wird über Meilensteine freigeschaltet. | FA-01, FA-03 |
 | Rezeptbuch | Übersicht aller freigeschalteten Rezepte | FA-01, FA-03 |
-| Meilenstein | noch nicht definiert (siehe [Offene Fragen](../offene-fragen.md)) | FA-03 |
+| Meilenstein | noch nicht definiert (siehe [Offene Fragen](../../../offene-fragen.md)) | FA-03 |
 | Ressource | Zutat für die Herstellung. Unbegrenzt verfügbar. | FA-06 |
 
 ## Zuordnung und Änderungen
 
-Inhalt und Absicht sind unverändert. Geändert wurde nur, wo die [Qualitätskriterien](../vorgaben-modul.md#qualitätskriterien) verletzt waren.
+Inhalt und Absicht sind unverändert. Geändert wurde nur, wo die [Qualitätskriterien](../../../vorgaben-modul.md#qualitätskriterien) verletzt waren.
 
 | Creative | Projekt-ID | Änderung | Grund |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Inhalt und Absicht sind unverändert. Geändert wurde nur, wo die [Qualitätskri
 
 ## Folgen für das Engine-Konzept
 
-Laut [Engine-Konzept](../architektur/engine-konzept.md) kommen alle Inhalte als JSON ins Spiel (NF-W-01). Die bisherige `items.json` kennt nur ID, Name und Beschreibung. Für FA-G braucht das Inhaltsformat zusätzlich:
+Laut [Engine-Konzept](../../../architektur/engine-konzept.md) kommen alle Inhalte als JSON ins Spiel (NF-W-01). Die bisherige `items.json` kennt nur ID, Name und Beschreibung. Für FA-G braucht das Inhaltsformat zusätzlich:
 
 - **Gegenstandstyp:** `alchemie` oder `quest` (FA-G-04, FA-G-05)
 - **Höchstmenge** je Questgegenstand (FA-G-07)
