@@ -9,7 +9,8 @@
         { "speaker": "kolben", "text": "Exponat: Dialog mit drei Sprechern. Hubert, Sie und ich als Fußnote." }
       ],
       "options": [
-        { "id": "presse", "text": "Was hat die Presse?", "next": "presse" },
+        { "id": "presse", "text": "Was hat die Presse?", "if": { "not": { "flag": "werkstatt.presse-repariert" } }, "next": "presse" },
+        { "id": "presse-laeuft", "text": "Die Presse läuft wieder!", "if": { "flag": "werkstatt.presse-repariert" }, "next": "presse-laeuft" },
         { "id": "kanne-suchen", "text": "Suchen Sie etwas?", "if": { "all": [{ "not": { "hasItem": "oelkanne" } }, { "not": { "flag": "hubert.erlaubnis" } }] }, "next": "kanne-suchen" },
         { "id": "kanne-gefunden", "text": "Ich habe Ihre Ölkanne.", "if": { "hasItem": "oelkanne" }, "next": "kanne-gefunden" },
         { "id": "maschinenraum", "text": "Darf ich in den Maschinenraum?", "if": { "not": { "flag": "hubert.erlaubnis" } }, "next": "maschinenraum" },
@@ -21,7 +22,8 @@
     "noch-was": {
       "lines": [{ "speaker": "hubert", "text": "Noch was? Der Boden fegt sich nicht von selbst. Hab ich ausprobiert." }],
       "options": [
-        { "id": "presse", "text": "Was hat die Presse?", "next": "presse" },
+        { "id": "presse", "text": "Was hat die Presse?", "if": { "not": { "flag": "werkstatt.presse-repariert" } }, "next": "presse" },
+        { "id": "presse-laeuft", "text": "Die Presse läuft wieder!", "if": { "flag": "werkstatt.presse-repariert" }, "next": "presse-laeuft" },
         { "id": "kanne-suchen", "text": "Suchen Sie etwas?", "if": { "all": [{ "not": { "hasItem": "oelkanne" } }, { "not": { "flag": "hubert.erlaubnis" } }] }, "next": "kanne-suchen" },
         { "id": "kanne-gefunden", "text": "Ich habe Ihre Ölkanne.", "if": { "hasItem": "oelkanne" }, "next": "kanne-gefunden" },
         { "id": "maschinenraum", "text": "Darf ich in den Maschinenraum?", "if": { "not": { "flag": "hubert.erlaubnis" } }, "next": "maschinenraum" },
@@ -42,6 +44,17 @@
         { "id": "tschuess", "text": "Dann mache ich mich mal ans Ölen.", "end": true }
       ]
     },
+    "presse-laeuft": {
+      "lines": [
+        { "speaker": "hubert", "text": "Hör mal. Hörst du das? Nichts. Kein Quietschen. Herrlich." },
+        { "speaker": "kolben", "text": "Exponat: Stille. Gilt in dieser Ausstellung als Feature." },
+        { "speaker": "player", "text": "Gern geschehen." }
+      ],
+      "options": [
+        { "id": "zurueck", "text": "Noch was …", "next": "noch-was" },
+        { "id": "tschuess", "text": "Ich genieße die Ruhe woanders.", "end": true }
+      ]
+    },
     "kanne-suchen": {
       "lines": [
         { "speaker": "hubert", "text": "Meine Ölkanne. Stand immer neben dem Fass. Jetzt steht sie da bestimmt immer noch, und ich seh sie nicht." },
@@ -56,8 +69,22 @@
     "kanne-gefunden": {
       "lines": [
         { "speaker": "hubert", "text": "Dann gib sie her! Reden ist nicht Geben." },
-        { "speaker": "kolben", "text": "Exponat: Geben. Kanne im Inventar wählen, dann auf Hubert klicken. Schon geschieht etwas, das im JSON steht." },
-        { "speaker": "hubert", "text": "Aber erst ölst du ein Zahnrad für die Presse. Sonst quietscht die mir bis Weihnachten." }
+        { "speaker": "kolben", "text": "Exponat: Geben. Rechtsklick auf Hubert, „Geben …“, Kanne wählen. Was dann passiert, steht im JSON." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "werkstatt.presse-repariert" },
+          "then": [{ "type": "say", "speaker": "hubert", "text": "Die Presse läuft, also brauchst du sie nicht mehr. Her damit." }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "hasItem": "zahnrad-geoelt" },
+              "then": [{ "type": "say", "speaker": "hubert", "text": "Zahnrad schon geölt? Gut. Dann kann die Kanne ja zurück zu Papa." }],
+              "else": [{ "type": "say", "speaker": "hubert", "text": "Aber erst ölst du ein Zahnrad für die Presse. Sonst quietscht die mir bis Weihnachten." }]
+            }
+          ]
+        }
       ],
       "options": [
         { "id": "zurueck", "text": "Kommt sofort. Noch was …", "next": "noch-was" },

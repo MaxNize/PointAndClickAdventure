@@ -106,7 +106,7 @@
             "else": [
               { "type": "addItem", "item": "zahnrad" },
               { "type": "say", "text": "Ich kurble. Klonk! Ein Zahnrad rollt in die Schale und von dort in meine Tasche." },
-              { "type": "say", "text": "Unten im Inventar steht es jetzt. Mit einer kleinen Eins. Ich bin gerührt." }
+              { "type": "say", "text": "Jetzt liegt es im Inventar. Ab dem zweiten steht sogar eine Zahl daneben. Ich bin jetzt schon gerührt." }
             ]
           }
         ],
@@ -234,7 +234,7 @@
                 "type": "if",
                 "cond": { "flag": "hubert.erlaubnis" },
                 "then": [{ "type": "say", "speaker": "kolben", "text": "Siegel gepresst, Hubert versöhnt. Der Maschinenraum wartet! Zurück durch die Rotunde." }],
-                "else": [{ "type": "say", "speaker": "kolben", "text": "Hubert hätte seine Kanne gern zurück. Gegenstand wählen, auf ihn anwenden. Exponat: Geben." }]
+                "else": [{ "type": "say", "speaker": "kolben", "text": "Hubert hätte seine Kanne gern zurück. Rechtsklick auf ihn, dann „Geben …“. Exponat: Geben." }]
               }
             ],
             "else": [
@@ -257,7 +257,14 @@
       "walkTo": { "x": 1440, "y": 940 },
       "visibleIf": { "flag": "hubert.in-werkstatt" },
       "verbs": {
-        "look": [{ "type": "say", "text": "Hubert. Er sucht etwas und tut so, als suche er nichts." }],
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "hubert.erlaubnis" },
+            "then": [{ "type": "say", "text": "Hubert. Er hat seine Kanne wieder und tut so, als hätte er sie nie vermisst." }],
+            "else": [{ "type": "say", "text": "Hubert. Er sucht etwas und tut so, als suche er nichts." }]
+          }
+        ],
         "talk": [{ "type": "startDialog", "dialog": "hubert-werkstatt" }]
       },
       "give": {
