@@ -66,13 +66,23 @@ Doku- und Prozessaufgaben laufen über Issues mit dem Label `prozess` und der Vo
 
 ## Branches und Worktrees
 
-Bis `make worktree` existiert (EP-14): Worktree unter `../worktrees/<kurzname>`, Branch `<typ>/<kurzname>` mit dem Typ des Conventional Commit (`docs`, `feat`, `fix`). Keine Arbeit im Hauptverzeichnis.
+Keine Arbeit im Hauptverzeichnis (EP-14). `make worktree STORY=<id>` holt `origin` und legt auf `origin/main` einen Worktree unter `../worktrees/<kurzname>` (neben dem Hauptverzeichnis) und einen Branch `<typ>/<id-klein>-<kurzname>` an. Aufrufbar im Hauptverzeichnis und in jedem Worktree.
+
+- **Kurzname:** aus dem Bereich der Katalogzeile, Umlaute umschrieben (`FA-E-09 Klick außerhalb` → `klick-ausserhalb`). `NAME=<kurzname>` überschreibt ihn.
+- **Typ:** der Typ des Conventional Commit, `ci` für EP, sonst `feat`. `TYPE=<typ>` überschreibt ihn, z. B. `TYPE=fix` oder `TYPE=docs`.
+- **Beispiel:** `make worktree STORY=FA-E-07` → `../worktrees/laufen`, Branch `feat/fa-e-07-laufen`.
+- **Danach:** `cd ../worktrees/<kurzname>`, `make check-worktree`, `make deps`. Der Branch verfolgt nicht `origin/main`, der erste Push ist `git push -u origin <branch>`.
+- **Fehler** (Exit-Code 1, Regeln in [Gates](../architektur/gates.md#isolation-ep-14)): Story fehlt, steht nicht im Katalog oder ist gestrichen, Branch oder Verzeichnis gibt es schon.
+
+Prozessaufgaben ohne Story-ID legen Worktree und Branch `docs/<kurzname>` von Hand an: `git worktree add ../worktrees/<kurzname> -b docs/<kurzname> origin/main`.
+
+Commit-Nachrichten folgen Conventional Commits, der `commit-msg`-Hook lehnt andere ab (EP-06, [Commit-Format](../architektur/gates.md#commit-format-ep-06)).
 
 ## Rhythmus im Sprint
 
 - **Planning:** Das Team schätzt `Aufwand` mit 1, 2, 3, 5, 8 und ordnet Stories dem Sprint zu. Alles über 8 wird geteilt. Alle Anforderungen im Katalog sind Zusagen.
 - **Burndown:** Der Scrum Master legt ihn aus dem Projekt an (Insights) und legt am Sprint-Ende einen Screenshot ab.
-- **Sprint-Zuordnung (EP-24):** Ein geschlossenes Ticket gehört dem Sprint, in dem es geschlossen wurde, egal welchen Sprint es vorher hatte. Das setzt `node tools/project/sync-sprint.mjs`. Der `pre-push`-Hook startet es bei jedem Push, ohne den Push zu blockieren. Einrichten, einmal pro Klon: `make setup`. Wirksam ist er nur bei Personen mit Schreibrecht im Projekt. Vor dem Review prüft `node tools/project/sync-sprint.mjs --check`, ob alles stimmt.
+- **Sprint-Zuordnung (EP-24):** Ein geschlossenes Ticket gehört dem Sprint, in dem es geschlossen wurde, egal welchen Sprint es vorher hatte. Das setzt `node tools/project/sync-sprint.mjs`. Der `pre-push`-Hook startet es bei jedem Push, ohne den Push zu blockieren. Einrichten, einmal pro Klon: `make setup`. Wirksam ist er nur bei Personen mit Schreibrecht im Projekt. Vor dem Review prüft `node tools/project/sync-sprint.mjs --check`, ob alles stimmt. Der `pre-push`-Hook prüft außerdem den Lint und bricht bei Befunden ab (EP-05, [Code-Gates](../architektur/gates.md#code-gates)). Beides wirkt nur in Klonen nach `make setup`.
 - **Review:** Am Review-Tag zeigt das Team die Ergebnisse. Der Burndown steht pro Sprint in `docs/prozess/sprint-<n>.md`.
 - **Retro:** einmal im Monat (GRPI-Abmachung, [README](../../README.md#team)), nicht mehr nach jedem Sprint. Der Scrum Master lädt ein. Die Notizen stehen in der `sprint-<n>.md` des Sprints, in dem die Retro stattfindet.
 

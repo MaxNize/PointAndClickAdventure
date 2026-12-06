@@ -38,6 +38,22 @@ Jeder Schritt kann `"checkpoint": "<id>"` tragen. Nach diesem Schritt wird `cont
 
 Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser gegen den Kern ab (FA-DEV-16), bisher für das Demo-Paket unter `demo/`. Er kennt `craft` und `checkpoint` noch nicht: `craft` lehnt er mit `walkthrough.step-invalid` ab, `checkpoint` ignoriert er. Zusätzliche Fehlercodes des Abspielers: `walkthrough.missing`, `walkthrough.invalid`, `walkthrough.content-invalid`, `walkthrough.step-stuck`.
 
+**Rekorder (FA-DEV-11):** Im Entwicklungs-Build zeichnet `src/engine/core/walkthrough/recorder.ts` ab dem Spielstart jeden angenommenen Befehl als Schritt auf. „Lösungsweg speichern“ im Rekorder (unten rechts) ersetzt `content/walkthrough.json` und legt sie an, falls sie fehlt. „Checkpoint“ setzt `checkpoint` am letzten Schritt. `toStep` und `toCommand` in `steps.ts` übersetzen Befehl und Schritt in beide Richtungen. Der Abspieler kommt zum aufgezeichneten Endzustand, dafür gelten diese Regeln:
+
+| Fall im Spiel | Aufzeichnung |
+|---|---|
+| Befehl abgelehnt (`ok: false`) oder `skip` ohne laufendes Skript | kein Schritt |
+| Befehl ohne Schritt: `save` | kein Schritt, ändert den Zustand nicht |
+| anderer Befehl ohne Schritt (z. B. `load`), `setFlag` oder `runEffects` über den DEV-Testzugang, geänderter Inhalt per Hot Reload | kein Schritt, Eintrag in `untracked`, Speichern abgelehnt (`walkthrough.untracked`) |
+| Befehl ohne eigenen Weg (z. B. `combine`), während die Figur noch läuft. Ausnahmen: `inspect`, das nur einen Text sagt, und `skip` | Schritt und Eintrag in `untracked`, Speichern abgelehnt. Seine Effekte (`face`, `walkTo`, Dialog) treffen im Spiel die laufende Figur, beim Abspielen die stehende |
+| neuer Befehl, während die Figur noch läuft, der einen neuen Weg plant | der laufende Schritt wird `walkTo` auf die Position in diesem Moment. Die Aktion eines Anlaufwegs lief nie |
+| neuer Befehl verwirft nur die Aktion, die Figur läuft weiter (z. B. `inspect`, auch ein gescheiterter Befehl) | der laufende Schritt wird `walkTo` auf den Punkt, an dem die Figur stehen bleibt |
+| `walkTo` kommt am Ziel an, auch nach einem Klick außerhalb der Fläche | bleibt wie geklickt. Hält die Figur vorher an (z. B. `endGame`), wird er `walkTo` auf den Haltepunkt |
+| Aktion lässt die Spielfigur laufen (Effekt `walkTo`) | bleibt, die Aktion lief schon |
+| Speichern, während die Figur läuft oder ein Skript läuft, auch bei offenem Dialog | abgelehnt (`walkthrough.not-at-rest`), Zustand wäre nicht der Endzustand |
+
+Grund: Der Abspieler gibt jeden Befehl erst in Ruhe, im Spiel kommt er auch während des Laufens. Bewegung endet im Kern genau auf dem Ziel (`advance`), deshalb liefert `walkTo` auf die aufgezeichnete Position dieselbe Position wie im Spiel, unabhängig von der Framerate. Offen: Liegt eine Unterbrechungsstelle genau auf einer schrägen Kante der Fläche, verschiebt `closestWalkablePoint` (ohne Toleranz) sie beim Abspielen womöglich in der letzten Stelle. Für waagerechte Kanten ist das getestet (`tools/content/rekorder.test.mjs`). Der Rekorder hängt sich mit dem DEV-Testzugang kurz nach dem Spielstart an, Befehle davor zeichnet er nicht auf.
+
 ## Zustand
 
 Ein Format für Spielstand (NF-V-03, FA-E-21), Testzustände (FA-DEV-01, FA-DEV-02) und Export (FA-DEV-03).
@@ -52,8 +68,12 @@ Ein Format für Spielstand (NF-V-03, FA-E-21), Testzustände (FA-DEV-01, FA-DEV-
 
 Zwei Regeln halten das Format klein:
 
-- Gespeichert wird nur im Ruhezustand, also nicht während eines Dialogs, einer Zwischensequenz oder einer Laufbewegung. Ein Versuch liefert `save.busy`.
+- Gespeichert wird nur im Ruhezustand, also nicht während eines Skripts (`runtime.busy`), eines Dialogs, einer Zwischensequenz, einer Laufbewegung oder mit vorgemerkter Aktion (Anlaufweg). Ein Versuch liefert `save.busy`.
 - Nebenfiguren stehen nach dem Laden an ihrer Platzierung aus der Raumdefinition. Dauerhafte Änderungen laufen über Flags und `visibleIf`. Bewegt oder dreht ein Effekt eine Nebenfigur (`walkTo`, `face`, FA-E-20), gilt ihre neue Pose nur bis zum nächsten Betreten eines Raums und steht nicht in diesem Format.
+
+**Speichern (FA-E-21):** Der Befehl `save` (Knopf „Speichern“ in `render/SaveControls/`) schreibt den Zustand in diesem Format als JSON-Text in den einen Speicherplatz, den Port `SaveStore`. Im Browser ist das `localStorage` unter dem Schlüssel `point-and-click-adventure.spielstand` (`adapters/localStorageSave.ts`). Das Zod-Schema steht in `core/schema/state.ts`. Das Inventar steht in der Reihenfolge, in der die Gegenstände ins Inventar kamen, die Flags sortiert. Ein abgelehnter Versuch (`save.busy`) bricht einen Anlaufweg nicht ab, der alte Spielstand bleibt. Vor dem Schreiben prüft der Kern den Stand mit den Prüfungen unten (`core/save/checkState.ts`). Würde das Laden ihn ablehnen, z. B. im Fehlerraum eines ungültigen Raums, kommt dessen Code (`state.ref-missing` usw.) und der alte Spielstand bleibt. Scheitert das Schreiben, kommt `save.failed`. Nach dem Spielende lehnt der Kern `save` wie jeden Befehl mit `game.ended` ab.
+
+**Laden (NF-V-03):** Der Befehl `load` (Knopf „Laden“) liest den Speicherplatz, auch nach dem Neuladen der Seite. Er gilt wie `save` nur im Ruhezustand, sonst `load.busy`. Der Kern prüft erst alles (JSON, Schema, die Prüfungen unten, erneut, weil sich der Inhalt geändert haben kann) und übernimmt dann Raum, Spielfigur, Flags und Inventar in der gespeicherten Reihenfolge. Flags und Inventar ersetzen den bisherigen Stand, sie werden nicht zusammengeführt. Ein abgelehnter Spielstand ändert nichts. Flüchtiges endet wie beim Raumwechsel: kein Weg, niemand spricht, Nebenfiguren an ihrer Platzierung. `onEnter` läuft nicht, sonst wiche der Zustand vom gespeicherten ab. Der Kern meldet `flagChanged` und `inventoryChanged` je Wechsel (beim Inventar auch einen Platzwechsel) und zuletzt `roomEntered`. Wie beim Raumwechsel kommt kein `partVisibilityChanged`: Die Darstellung baut den Raum bei `roomEntered` nach dem Zustand neu auf. Ohne Spielstand kommt `load.missing`, ist der Speicher nicht lesbar `load.failed`, nach dem Spielende `game.ended`.
 
 „Beendet“ (nach `endGame`, FA-E-22) und der offene Dialog (`state.dialog`, FA-E-19) sind keine Felder dieses Formats. Die Laufzeit hält sie nur im Spielzustand. Ist ein Dialog offen, gilt kein Ruhezustand.
 
@@ -71,7 +91,9 @@ Zustand nach dem Checkpoint `kiste-offen` aus dem Lösungsweg oben:
 
 | Prüfung | Fehlercode |
 |---|---|
-| Alle IDs im Zustand existieren | `state.ref-missing` |
+| Text ist gültiges JSON | `state.json-invalid` |
+| Zustand besteht das Schema (`core/schema/state.ts`) | `state.schema` |
+| Alle IDs im Zustand existieren (Raum, Gegenstände) | `state.ref-missing` |
 | Keine Anzahl über der Höchstmenge eines Questgegenstands | `state.quest-limit` |
 | Spielfigur steht in der begehbaren Fläche | `state.player-outside-walkable` |
 | Unbekannte Zustands-ID bei `?state=` | `state.unknown` |
