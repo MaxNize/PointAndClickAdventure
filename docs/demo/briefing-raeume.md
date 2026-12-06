@@ -41,7 +41,7 @@ Technische Vorgaben für jeden Raum (verbindlich):
 - Kein transform-Attribut an Ebenen, Teilen und Gruppen dazwischen. Alle Koordinaten absolut.
 - Boden: Die begehbare Fläche ist freier Boden ohne Gegenstände.
 - Löcher: Jedes Loch der Fläche ist ein sichtbares Hindernis, das mit seinem Fuß genau im Loch steht.
-- Mittelebenen: Das Objekt einer Mittelebene steht mit seiner Unterkante auf der Basislinie.
+- Mittelebenen: Lage und Maße des Objekts wie im Raumblock, sein Fuß steht auf dem Loch.
   Es liegt in der Gruppe seiner Ebene und nirgends sonst.
 - Zeichne keine Personen und keine aufnehmbaren Gegenstände in den Raum.
 - layer-foreground endet mit einer Vignette über das ganze Bild:
@@ -77,7 +77,7 @@ Für jeden Raum, zusätzlich zur Checkliste in der Raumvorlage:
 - [ ] Hotspot-Block unverändert übernommen.
 - [ ] Mit eingeblendeten Hotspots: Jede Form liegt über ihrem Objekt, jede Tür unter ihrem Tür-Hotspot.
 - [ ] Jedes Loch der begehbaren Fläche zeigt ein Hindernis. Kein Hindernis steht auf freiem Boden.
-- [ ] Figur läuft hinter und vor jeder Mittelebene durch: Verdeckung wechselt an der Unterkante des Objekts.
+- [ ] Figur läuft hinter und vor jeder Mittelebene durch: Die Verdeckung wechselt, wenn ihr Fußpunkt die Basislinie kreuzt.
 - [ ] Jedes animierte Teil bewegt sich um seinen Drehpunkt, ohne zu springen oder zu wandern.
 - [ ] Beide Zustände jedes Paars passen deckungsgleich an dieselbe Stelle.
 - [ ] Keine Personen und keine aufnehmbaren Gegenstände im Bild.

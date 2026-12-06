@@ -1,6 +1,6 @@
 # Briefing Raum: maschinenraum „Maschinenraum der Logik“
 
-> **Abgleich offen:** Hotspots und Teile stammen aus [raeume.md](raeume.md#maschinenraum-maschinenraum-der-logik) und dem Vertrag des Demo-Pakets. Nach der Integration wird diese Liste gegen die fertige `demo/rooms/maschinenraum/room.json` abgeglichen.
+> **Abgleich offen:** Hotspots und Teile stammen aus [raeume.md](raeume.md#maschinenraum-maschinenraum-der-logik) und dem Vertrag des Demo-Pakets. Nach der Integration wird diese Liste gegen die fertige `demo/rooms/maschinenraum/room.json` abgeglichen. Offen: was im Stillstand an der Stelle der Zahnräder zu sehen ist.
 
 Teil des [Briefings für Claude Design](briefing-uebersicht.md), gemeinsame Regeln in [Räume](briefing-raeume.md). Zielpfad: `demo/rooms/maschinenraum/room.svg`.
 
@@ -19,7 +19,7 @@ Rückwand aus genieteten Stahlplatten, oben ein Träger. Lichtquelle ist der Wan
 dazu glüht links im Kessel das Feuer #ff9a4f.
 Links der große Kessel mit Feuerloch, Abzugsrohren nach oben und einer Warnlampe auf der Schulter #ff6a5a.
 Darüber steigen Dampfwolken auf, hell #fff8e0 mit 20 bis 30 % Deckkraft.
-In der Mitte zwei ineinandergreifende Zahnräder an der Wand. Im Stillstand sind nur ihre Achsen zu sehen.
+In der Mitte zwei ineinandergreifende Zahnräder an der Wand. Sie drehen sich, sobald die Maschine läuft.
 Darunter das Steuerpult mit drei Hebeln A, B, C. Die Buchstaben sind Pfade in Kupfer #c9824a.
 Über dem Pult drei runde Lampen mit Messingfassung. Unter jeder Lampe ihr Zeichen als Pfad:
 das Gatter-Symbol für UND, für ODER und für NICHT. Aus sind die Gläser dunkel.
@@ -37,7 +37,7 @@ Technische Vorgaben Raum maschinenraum (verbindlich):
 - Oberste Gruppen in dieser Reihenfolge: layer-background, layer-mid-rohre, layer-foreground, hotspots.
 - layer-background, von hinten nach vorn:
   Nietenwand bis y 780 (Muster, 35 %), Träger y 80–106, hellster Punkt um (1000,420).
-  Achsen mit Halterung bei (720,420) und (790,290), ohne Zahnrad.
+  Achsen mit Halterung bei (720,420) und (790,290).
   Teil zahnrad-gross: Zahnrad, Mitte genau (720,420), Radius 100. Drehpunkt (720,420).
   Teil zahnrad-klein: Zahnrad, Mitte genau (790,290), Radius 48, Zähne greifen ins große. Drehpunkt (790,290).
   Steuerpult genau in x 880–1140, y 520–760.
@@ -95,7 +95,7 @@ Technische Vorgaben Raum maschinenraum (verbindlich):
 |---|---|---|
 | `hebel-a-oben`, `hebel-a-unten` (ebenso b, c) | Paar | – |
 | `lampe-und`, `lampe-oder`, `lampe-nicht` | nur an | Fassung mit dunklem Glas |
-| `zahnrad-gross`, `zahnrad-klein` | nur an (Maschine läuft), drehen sich | leere Achsen mit Halterung |
+| `zahnrad-gross`, `zahnrad-klein` | nur an (Maschine läuft), drehen sich | offen, siehe Abgleich-Hinweis |
 | `siegel-im-schacht` | nur an | leere dunkle Öffnung |
 | `warnlampe`, `dampf-1` bis `dampf-3` | Sichtbarkeit laut `room.json`, animiert | nichts |
 

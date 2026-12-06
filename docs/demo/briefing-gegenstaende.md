@@ -68,32 +68,44 @@ Technische Vorgaben Inventar-Icon (verbindlich):
 
 ## Siegel
 
-Zielpfade: `demo/items/siegel/world.svg`, `demo/items/siegel/icon.svg`.
+Zielpfade: `demo/items/siegel/world.svg`, `demo/items/siegel/icon.svg`. Zwei Anfragen: Block „Siegel“, dann „Siegel im Raum“ oder „Siegel als Icon“.
 
 ```
 Das Siegel: ein Siegel aus Wachs und Messing. Vier davon öffnen das Große Tor, sagt man. Man ist meistens Frau Kolben.
 Siegel-Motiv: runde Wachsscheibe mit welligem Rand (16 Wellen), Wachs #ff6a5a, Kante dunkler,
 darin ein goldenes Medaillon #ffcf6b mit fünfzackigem Stern in Kupfer #c9824a.
-Im Raum steht das Siegel aufrecht auf einem kleinen dunklen Sockel und glüht golden.
+```
+
+```
+Siegel im Raum: Das Siegel steht aufrecht auf einem kleinen dunklen Sockel und glüht golden.
 Es liegt im Lichtkegel der Galerie und erscheint dort nur etwa 38 Einheiten hoch:
 große Formen, starker Schein, keine feinen Details.
-Im Raum: viewBox "0 0 80 80", Scheibe etwa Radius 28 um (40,36), Sockel y 70–79,
-Anker <circle data-part="anchor" cx="40" cy="79" r="1" fill="none"/>.
-Als Icon: dieselbe Scheibe groß und mittig, unten zwei kurze rote Bandenden, Stern gut sichtbar.
+viewBox "0 0 80 80", Scheibe etwa Radius 28 um (40,36), Sockel y 70–79.
+Anker: <circle data-part="anchor" cx="40" cy="79" r="1" fill="none"/>
+```
+
+```
+Siegel als Icon: dieselbe Scheibe groß und mittig, unten zwei kurze rote Bandenden, Stern gut sichtbar.
 ```
 
 ## Ölkanne
 
-Zielpfade: `demo/items/oelkanne/world.svg`, `demo/items/oelkanne/icon.svg`.
+Zielpfade: `demo/items/oelkanne/world.svg`, `demo/items/oelkanne/icon.svg`. Zwei Anfragen: Block „Ölkanne“, dann „Ölkanne im Raum“ oder „Ölkanne als Icon“.
 
 ```
 Huberts Ölkanne: eine Ölkanne mit Schnabel und Vergangenheit. Kupfer, verbeult, geliebt.
 Bauchiger Körper, langer dünner Schnabel nach rechts oben, an dessen Spitze ein goldener Tropfen #ffcf6b hängt.
 Bügelgriff links, Schraubdeckel oben. Am Boden eingeritzt „HUBERT. FINGER WEG.“, nur angedeutet als Kratzlinien.
-Im Raum: Silhouette #3a242b mit Kupferband #c9824a und goldenem Tropfen, weicher Kupferschein,
-viewBox "0 0 90 110", Körper unten mittig, Standfläche auf y 109,
-Anker <circle data-part="anchor" cx="45" cy="109" r="1" fill="none"/>.
-Als Icon: Kupfer mit Glanzstreifen (#c9824a, heller #e3a06a), Deckel in Eisen #b8c0cc, Tropfen #ffcf6b.
+```
+
+```
+Ölkanne im Raum: Silhouette #3a242b mit Kupferband #c9824a und goldenem Tropfen, weicher Kupferschein.
+viewBox "0 0 90 110", Körper unten mittig, Standfläche auf y 109.
+Anker: <circle data-part="anchor" cx="45" cy="109" r="1" fill="none"/>
+```
+
+```
+Ölkanne als Icon: Kupfer mit Glanzstreifen (#c9824a, heller #e3a06a), Deckel in Eisen #b8c0cc, Tropfen #ffcf6b.
 ```
 
 ## Zahnrad und geöltes Zahnrad
@@ -137,7 +149,7 @@ Ein helles Etikett mit angedeuteten Zeilen als Pfad. Über dem Deckel springen z
 ## So übergibst du das an Claude Design
 
 1. Block „Stil“ aus der [Übersicht](briefing-uebersicht.md#block-stil) kopieren.
-2. Block des Gegenstands von oben darunter kopieren.
+2. Block des Gegenstands von oben darunter kopieren, bei Siegel und Ölkanne dazu den Block „im Raum“ oder „als Icon“.
 3. Für `world.svg` den Block „Gegenstand im Raum“, für `icon.svg` den Block „Inventar-Icon“ darunter kopieren.
 4. Gerüst-Datei vom Zielpfad als Lageplan anhängen.
 5. Ergebnis zurück an den Zielpfad, `item.json` bleibt.

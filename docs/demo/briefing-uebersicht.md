@@ -65,7 +65,7 @@ spielrelevanten Gegenständen. Wenige große Formen, ruhig und gut lesbar.
 2. Block des Assets aus seiner Datei: Gestaltung, danach „Technische Vorgaben … (verbindlich)“.
 3. Gemeinsamer Block der Asset-Art: [Raum](briefing-raeume.md#block-raum-gemeinsam), [Figur](briefing-figuren.md#block-figur-gemeinsam), [Gegenstand im Raum oder Icon](briefing-gegenstaende.md#gemeinsame-blöcke).
 
-Hänge die Gerüst-Datei vom Zielpfad an (Stand nach der Integration) und schreibe dazu: „Lageplan: Übernimm Gruppen, IDs, data-part, Hotspot-Formen und Anker aus der angehängten Datei. Ersetze nur die Grafik.“
+Hänge die Gerüst-Datei vom Zielpfad an (Stand nach der Integration) und schreibe dazu: „Lageplan: Die angehängte Datei zeigt nur, wo die Objekte liegen. Gruppen, IDs, Teile und Hotspots stehen im Text. Bei Abweichung gilt der Text.“
 
 Reihenfolge: Räume zuerst, sie legen Licht und Dunkelstufen fest. Danach die Figuren, sie müssen sich vom Raum abheben. Zuletzt die Gegenstände.
 

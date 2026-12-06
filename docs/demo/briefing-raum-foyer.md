@@ -1,6 +1,6 @@
 # Briefing Raum: foyer „Die Rotunde“
 
-> **Abgleich offen:** Hotspots und Teile stammen aus [raeume.md](raeume.md#foyer-die-rotunde) und dem Vertrag des Demo-Pakets. Nach der Integration wird diese Liste gegen die fertige `demo/rooms/foyer/room.json` abgeglichen.
+> **Abgleich offen:** Hotspots und Teile stammen aus [raeume.md](raeume.md#foyer-die-rotunde) und dem Vertrag des Demo-Pakets. Nach der Integration wird diese Liste gegen die fertige `demo/rooms/foyer/room.json` abgeglichen. Offen: Wer am Tor steht (960,775), steht hinter Brunnensäule und Putto (Basislinie 900) und ist bis etwa y 620 verdeckt, auch Kolben und Lio im Finale.
 
 Teil des [Briefings für Claude Design](briefing-uebersicht.md), gemeinsame Regeln in [Räume](briefing-raeume.md). Zielpfad: `demo/rooms/foyer/room.svg`.
 
@@ -115,7 +115,7 @@ Technische Vorgaben Raum foyer (verbindlich):
 - [ ] Kronleuchter pendelt an der Kette um (960,0), nicht um seine Mitte.
 - [ ] Wasser wächst aus der Wasserfläche nach oben, Flammen flackern über ihrem Halter.
 - [ ] Mit allen Siegeln und offenem Tor: Licht hinter dem Tor ist der hellste Punkt im Bild.
-- [ ] Lio geht von (960,1000) zum Tor (960,775): Dort verdeckt ihn der Brunnen.
+- [ ] Lio am Tor (960,775): Verdeckung durch den Brunnen geprüft, offener Punkt aus dem Abgleich-Hinweis geklärt.
 - [ ] Lio geht bei y 800 an einer Säule vorbei: Die Säule verdeckt ihn. Bei y 850 geht er davor.
 
 ## So übergibst du das an Claude Design
