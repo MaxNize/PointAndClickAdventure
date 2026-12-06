@@ -15,7 +15,7 @@
 // - `skip` ohne laufendes Skript ändert nichts und wird nicht aufgezeichnet.
 // Abgelehnte Befehle (`ok: false`) zeichnet er nicht auf. Befehlstypen ohne Schritt auch nicht (`toStep`): `save` ändert
 // den Zustand nicht, alle anderen (z. B. `load`), `setFlag`/`runEffects` an der Laufzeit vorbei, Starts an einer Stelle
-// im Inhalt (`runtime.starts`, z. B. `?cutscene=`) und neuer Inhalt (`replaceContent`, Hot Reload) landen in
+// im Inhalt (`runtime.starts`, `?cutscene=`, `?dialog=`) und neuer Inhalt (`replaceContent`, Hot Reload) landen in
 // `untracked`. Dann führt der Lösungsweg nicht mehr zum aufgezeichneten Zustand.
 import type { ContentIndex } from "../content/load.ts";
 import { command, type Command, type CommandResult } from "../runtime/commands.ts";
@@ -162,7 +162,7 @@ function createRecorder(runtime: Runtime): Recorder {
   const noting = <A extends unknown[]>(label: string, run: (...args: A) => void) => (...args: A) => (untracked.push(label), run(...args));
   runtime.setFlag = noting("setFlag", setFlag);
   runtime.runEffects = noting("runEffects", runEffects);
-  // Starts an einer Stelle im Inhalt (FA-DEV-14), auch die vor dem Anhängen: Der Lösungsweg beginnt beim Spielstart.
+  // Starts an einer Stelle im Inhalt (FA-DEV-13, FA-DEV-14), auch die vor dem Anhängen: Der Lösungsweg beginnt beim Spielstart.
   untracked.push(...runtime.starts);
   runtime.events.on("startedAt", (e) => untracked.push(e.start));
   // Hot Reload (FA-DEV-08): Der Lösungsweg liefe gegen anderen Inhalt. Gleicher Inhalt zählt nicht, z. B. das erste

@@ -65,7 +65,7 @@ export type Runtime = {
    * wieder da ist. `loadErrors` sind die Ladefehler des neuen Inhalts (FA-E-16: ungültige Räume).
    */
   replaceContent(content: ContentIndex, loadErrors?: readonly ContentError[]): void;
-} & StartAt; // startCutsceneAt, starts (FA-DEV-14)
+} & StartAt; // startCutsceneAt, startDialogAt, starts (FA-DEV-13, FA-DEV-14)
 
 /** Zustand eines Akteurs (FA-E-12): Spielfigur und bewegte Nebenfiguren laufen, dazu `playAnimation` (FA-E-20). */
 export function actorActivity(state: GameState, actor: string): ActorActivity {

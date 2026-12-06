@@ -121,6 +121,7 @@ classDiagram
     }
     class DialogChoices {
         <<React-Komponente>>
+        data-dialog, data-node (FA-DEV-13)
     }
     class ChoicesSource {
         <<type>>

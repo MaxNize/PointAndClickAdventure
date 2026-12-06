@@ -1,5 +1,6 @@
-// Tests für den DEV-Start über URL-Parameter (FA-DEV-14): Lesen von `?cutscene=<id>&step=<n>` und Start einmal je
-// Laufzeit. Den Start im Browser prüft e2e/zwischensequenz-ab-schritt.spec.ts.
+// Tests für den DEV-Start über URL-Parameter: Lesen von `?cutscene=<id>&step=<n>` (FA-DEV-14) und
+// `?dialog=<id>&node=<knoten>` (FA-DEV-13), Start einmal je Laufzeit. Den Start im Browser prüfen
+// e2e/zwischensequenz-ab-schritt.spec.ts und e2e/dialog-start.spec.ts.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseUrlStart, startFromUrl, urlStartErrors } from "./urlStart.ts";
@@ -23,6 +24,7 @@ test("FA-DEV-14: startFromUrl startet einmal je Laufzeit und gibt Fehler mit Cod
   const emitted = [];
   const fake = (result) => ({
     startCutsceneAt: (cutscene, step) => (calls.push([cutscene, step]), result),
+    startDialogAt: (dialog, node) => (calls.push([dialog, node]), result),
     events: { emit: (type, e) => emitted.push([type, e.code]) },
   });
   const ok = fake({ ok: true });
@@ -42,4 +44,19 @@ test("FA-DEV-14: startFromUrl startet einmal je Laufzeit und gibt Fehler mit Cod
     ["cutscene.step-invalid", "?cutscene=c&step=x"],
   ]);
   assert.deepEqual(emitted, [["error", "cutscene.step-invalid"]], "Lesefehler auch als Ereignis error, Fehler des Kerns meldet der Kern");
+});
+
+test("FA-DEV-13: ?dialog=<id>&node=<knoten> ergibt Dialog und Knoten, ohne node den Startknoten, nach einer Sequenz", () => {
+  assert.deepEqual(parseUrlStart("?dialog=figur-b-hallo&node=warten"), { starts: [{ kind: "dialog", dialog: "figur-b-hallo", node: "warten" }], errors: [] });
+  assert.deepEqual(parseUrlStart("?dialog=figur-b-hallo").starts, [{ kind: "dialog", dialog: "figur-b-hallo" }]);
+  assert.deepEqual(parseUrlStart("?dialog=figur-b-hallo&node=").starts, [{ kind: "dialog", dialog: "figur-b-hallo" }]);
+  assert.deepEqual(parseUrlStart("?node=warten").starts, [], "node allein startet nichts");
+  assert.deepEqual(parseUrlStart("?dialog=d&cutscene=s").starts.map((s) => s.kind), ["cutscene", "dialog"]);
+});
+
+test("FA-DEV-13: startFromUrl startet den Dialog über startDialogAt", () => {
+  const calls = [];
+  const runtime = { startDialogAt: (dialog, node) => (calls.push([dialog, node]), { ok: true }), events: { emit() {} } };
+  startFromUrl(runtime, "?dialog=figur-b-hallo&node=warten");
+  assert.deepEqual(calls, [["figur-b-hallo", "warten"]]);
 });

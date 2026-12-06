@@ -27,7 +27,8 @@ classDiagram
         start()
         runEffects(effects)
         setFlag(flag, on?)
-        startCutsceneAt(cutscene, step) CommandResult, starts, aus startAt.ts
+        startCutsceneAt(cutscene, step) CommandResult, aus startAt.ts
+        startDialogAt(dialog, node?) CommandResult, starts, aus startAt.ts
         speak(actor, durationMs)
         replaceContent(content, loadErrors?)
     }
@@ -93,7 +94,7 @@ classDiagram
         sayEnded, gameEnded
         dialogOpened, dialogOptions, dialogClosed
         cutsceneStarted, cutsceneEnded mit skipped
-        startedAt: start (FA-DEV-14)
+        startedAt: start (FA-DEV-13, FA-DEV-14)
         error: RuntimeError
     }
     class Command {
