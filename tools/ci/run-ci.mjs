@@ -11,6 +11,8 @@ const NODE = process.execPath;
 
 // Ein Schritt: `id` (Story oder Gate), `rule` (Fehlercode), `file` (geprüfte Datei),
 // `cmd` (Programm und Argumente), optional `expect` (erwartete Ausgabe) und `hint`.
+// `optional: true` heißt: Fehlt das Programm `cmd[0]` (Probe: `cmd[0] ...probe`), wird der Schritt lokal
+// sichtbar übersprungen (`story` und `install` stehen in der Meldung). In der CI (Umgebungsvariable `CI`) ist er Pflicht.
 export function steps(root) {
   const tests = trackedFiles(root).filter((f) => f.endsWith(".test.mjs")).sort();
   return [
@@ -26,6 +28,12 @@ export function steps(root) {
     {
       id: "EP-17 bis EP-23 Doku-Gates", rule: "ci.step_failed", file: "tools/check/docs/run-all.mjs",
       cmd: [NODE, "tools/check/docs/run-all.mjs"],
+    },
+    {
+      id: "EP-09 Secrets", story: "EP-09", rule: "ci.secrets_found", file: ".gitleaks.toml",
+      cmd: ["gitleaks", "git", "--no-banner", "--redact", "--config", ".gitleaks.toml", "--log-opts=--all", "."],
+      optional: true, probe: ["version"], install: "Installieren: docs/architektur/gates.md#secret-scan-ep-09",
+      hint: "Bei Fund: Secret widerrufen, nicht allowlisten. Fehlt gitleaks: siehe docs/architektur/gates.md#secret-scan-ep-09",
     },
     {
       id: "E2E-Tests", rule: "ci.e2e_failed", file: "playwright.config.ts",
@@ -58,15 +66,27 @@ function reportFailure(step, r, reason) {
   return Number.isInteger(r.status) && r.status !== 0 && step.expect === undefined ? r.status : 1;
 }
 
+// Ist das Programm eines optionalen Schritts installiert? Nur ein Startfehler gilt als „fehlt“.
+function installed(step, cwd) {
+  return !spawnSync(step.cmd[0], step.probe ?? ["--version"], { cwd, stdio: "ignore" }).error;
+}
+
 // Führt die Schritte aus und gibt den Exit-Code zurück: 0, wenn alle grün sind.
-export function runSteps(list, { cwd = repoRoot(), run = exec } = {}) {
+// Optionale Schritte ohne Programm überspringt es nur lokal (`ci` false), sichtbar und gezählt.
+export function runSteps(list, { cwd = repoRoot(), run = exec, ci = Boolean(process.env.CI), has = installed } = {}) {
+  let skipped = 0;
   for (const step of list) {
+    if (step.optional && !ci && !has(step, cwd)) {
+      console.log(`${step.story ?? step.id} übersprungen: ${step.cmd[0]} fehlt (lokal; in der CI ist der Schritt Pflicht). ${step.install ?? ""}`.trim());
+      skipped++;
+      continue;
+    }
     const r = run(step, cwd);
     const reason = failureReason(step, r);
     if (reason) return reportFailure(step, r, reason);
     console.log(`${step.id} ${step.file}: ok`);
   }
-  console.log(`make ci: alle ${list.length} Schritte ok.`);
+  console.log(skipped ? `make ci: ${list.length - skipped} von ${list.length} Schritten ok, ${skipped} übersprungen.` : `make ci: alle ${list.length} Schritte ok.`);
   return 0;
 }
 
