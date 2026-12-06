@@ -5,7 +5,7 @@ Vorgaben und Wissen, das für die ganze Story gilt, aber nicht selbst Story ist.
 | Datei | Inhalt |
 |---|---|
 | [fragen.md](fragen.md) | **Hauptschnittstelle zu Creative.** Höchstens 5 Fragen mit Antwortfeld. Der Skill `story` schreibt sie neu. |
-| [protokoll.md](protokoll.md) | Entscheidungen und Sitzungen, neueste oben. Pflegen die Skills `story` und `figur`. |
+| [protokoll.md](protokoll.md) | Entscheidungen und Sitzungen, neueste oben. Pflegen die Skills `story`, `figur` und `raetsel`. |
 | [zusammenfuehrung.md](zusammenfuehrung.md) | Was beim Zusammenführen übernommen, geändert und gestrichen wurde. Liste „Benedict mitsehen“. |
 | [offene-punkte.md](offene-punkte.md) | Logiklücken, Widersprüche und neue offene Fragen (`OP-`), mit Vorschlägen |
 | [kapitel-zitate.md](kapitel-zitate.md) | Vorgabe für die Zitate am Anfang von Prolog und Kapiteln |
