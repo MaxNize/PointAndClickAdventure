@@ -15,6 +15,70 @@
   "layers": {
     "layer-mid-rohre": { "baseline": 800 }
   },
+  "parts": {
+    "hebel-a-oben": { "visibleIf": { "flag": "maschinenraum.hebel-a" } },
+    "hebel-a-unten": { "visibleIf": { "not": { "flag": "maschinenraum.hebel-a" } } },
+    "hebel-b-oben": { "visibleIf": { "flag": "maschinenraum.hebel-b" } },
+    "hebel-b-unten": { "visibleIf": { "not": { "flag": "maschinenraum.hebel-b" } } },
+    "hebel-c-oben": { "visibleIf": { "flag": "maschinenraum.hebel-c" } },
+    "hebel-c-unten": { "visibleIf": { "not": { "flag": "maschinenraum.hebel-c" } } },
+    "lampe-und": { "visibleIf": { "all": [{ "flag": "maschinenraum.hebel-a" }, { "flag": "maschinenraum.hebel-b" }] } },
+    "lampe-oder": { "visibleIf": { "any": [{ "flag": "maschinenraum.hebel-b" }, { "flag": "maschinenraum.hebel-c" }] } },
+    "lampe-nicht": { "visibleIf": { "not": { "flag": "maschinenraum.hebel-c" } } },
+    "schalter-aus": { "visibleIf": { "not": { "flag": "maschinenraum.laeuft" } } },
+    "schalter-an": { "visibleIf": { "flag": "maschinenraum.laeuft" } },
+    "zahnrad-gross": { "visibleIf": { "flag": "maschinenraum.laeuft" } },
+    "zahnrad-klein": { "visibleIf": { "flag": "maschinenraum.laeuft" } },
+    "zahnrad-gross-steht": { "visibleIf": { "not": { "flag": "maschinenraum.laeuft" } } },
+    "zahnrad-klein-steht": { "visibleIf": { "not": { "flag": "maschinenraum.laeuft" } } },
+    "dampf-1": { "visibleIf": { "flag": "maschinenraum.laeuft" } },
+    "dampf-2": { "visibleIf": { "flag": "maschinenraum.laeuft" } },
+    "dampf-3": { "visibleIf": { "flag": "maschinenraum.laeuft" } },
+    "warnlampe": { "visibleIf": { "flag": "maschinenraum.laeuft" } },
+    "glut-stark": { "visibleIf": { "flag": "maschinenraum.laeuft" } },
+    "schacht-offen": { "visibleIf": { "flag": "maschinenraum.gelaufen" } },
+    "siegel-im-schacht": {
+      "visibleIf": { "all": [{ "flag": "maschinenraum.gelaufen" }, { "not": { "flag": "siegel.maschinenraum" } }] }
+    }
+  },
+  "animations": [
+    { "part": "zahnrad-gross", "duration": 12, "origin": [720, 420],
+      "keyframes": [{ "t": 0, "rotate": 0 }, { "t": 12, "rotate": 360, "ease": "linear" }] },
+    { "part": "zahnrad-klein", "duration": 12, "origin": [790, 290],
+      "keyframes": [{ "t": 0, "rotate": 0 }, { "t": 12, "rotate": -720, "ease": "linear" }] },
+    { "part": "dampf-1", "duration": 1.8, "delay": 0, "origin": [300, 380],
+      "keyframes": [
+        { "t": 0, "y": 0, "opacity": 0, "scale": 0.5 },
+        { "t": 0.3, "opacity": 0.85, "ease": "out" },
+        { "t": 1.8, "y": -140, "opacity": 0, "scale": 1.5, "ease": "out" }
+      ] },
+    { "part": "dampf-2", "duration": 1.8, "delay": 0.4, "origin": [410, 380],
+      "keyframes": [
+        { "t": 0, "y": 0, "opacity": 0, "scale": 0.5 },
+        { "t": 0.3, "opacity": 0.85, "ease": "out" },
+        { "t": 1.8, "y": -140, "opacity": 0, "scale": 1.5, "ease": "out" }
+      ] },
+    { "part": "dampf-3", "duration": 1.8, "delay": 0.8, "origin": [520, 380],
+      "keyframes": [
+        { "t": 0, "y": 0, "opacity": 0, "scale": 0.5 },
+        { "t": 0.3, "opacity": 0.85, "ease": "out" },
+        { "t": 1.8, "y": -140, "opacity": 0, "scale": 1.5, "ease": "out" }
+      ] },
+    { "part": "warnlampe", "duration": 0.9,
+      "keyframes": [{ "t": 0, "opacity": 1 }, { "t": 0.45, "opacity": 0.15, "ease": "inOut" }, { "t": 0.9, "opacity": 1, "ease": "inOut" }] },
+    { "part": "lampe-und", "duration": 2,
+      "keyframes": [{ "t": 0, "opacity": 1 }, { "t": 1, "opacity": 0.85, "ease": "inOut" }, { "t": 2, "opacity": 1, "ease": "inOut" }] },
+    { "part": "lampe-oder", "duration": 2, "delay": 0.3,
+      "keyframes": [{ "t": 0, "opacity": 1 }, { "t": 1, "opacity": 0.85, "ease": "inOut" }, { "t": 2, "opacity": 1, "ease": "inOut" }] },
+    { "part": "lampe-nicht", "duration": 2, "delay": 0.6,
+      "keyframes": [{ "t": 0, "opacity": 1 }, { "t": 1, "opacity": 0.85, "ease": "inOut" }, { "t": 2, "opacity": 1, "ease": "inOut" }] },
+    { "part": "glut", "duration": 0.6,
+      "keyframes": [{ "t": 0, "opacity": 0.8 }, { "t": 0.3, "opacity": 1, "ease": "inOut" }, { "t": 0.6, "opacity": 0.8, "ease": "inOut" }] },
+    { "part": "glut-stark", "duration": 0.35, "origin": [410, 850],
+      "keyframes": [{ "t": 0, "scaleY": 1, "scaleX": 1 }, { "t": 0.17, "scaleY": 1.12, "scaleX": 0.94, "ease": "inOut" }, { "t": 0.35, "scaleY": 1, "scaleX": 1, "ease": "inOut" }] },
+    { "part": "siegel-im-schacht", "duration": 2.4,
+      "keyframes": [{ "t": 0, "y": 0 }, { "t": 1.2, "y": -5, "ease": "inOut" }, { "t": 2.4, "y": 0, "ease": "inOut" }] }
+  ],
   "hotspots": {
     "hotspot-tuer-foyer": {
       "name": "Zur Rotunde",
@@ -30,19 +94,202 @@
       "walkTo": { "x": 1565, "y": 820 },
       "facing": "back",
       "verbs": {
-        "look": [{ "type": "say", "text": "„Maschinenraum der Logik. Flags, Bedingungen, wenn und sonst. Klingt trocken, dampft aber ordentlich.“" }]
+        "look": [
+          { "type": "say", "text": "„Exponat: Flags und Bedingungen. Jeder Hebel setzt ein Flag, jede Lampe ist eine Bedingung, der Rest ist wenn und sonst.“" },
+          { "type": "say", "text": "Kleingedruckt: „Kein Zahnrad in diesem Raum kennt TypeScript. Alles hier ist JSON und SVG.“" }
+        ]
+      }
+    },
+    "hotspot-hebel-a": {
+      "name": "Hebel A",
+      "walkTo": { "x": 930, "y": 830 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "if", "cond": { "flag": "maschinenraum.hebel-a" },
+            "then": [{ "type": "say", "text": "Hebel A steht oben. Für die Engine heißt das: Flag „maschinenraum.hebel-a“ ist gesetzt." }],
+            "else": [{ "type": "say", "text": "Hebel A steht unten. Flag „maschinenraum.hebel-a“: nicht gesetzt. Ein Hebel ist auch nur ein Ja oder Nein mit Griff." }] }
+        ],
+        "use": [
+          { "type": "if", "cond": { "flag": "maschinenraum.hebel-a" },
+            "then": [{ "type": "clearFlag", "flag": "maschinenraum.hebel-a" }],
+            "else": [{ "type": "setFlag", "flag": "maschinenraum.hebel-a" }] },
+          { "type": "if", "cond": { "flag": "maschinenraum.laeuft" },
+            "then": [
+              { "type": "clearFlag", "flag": "maschinenraum.laeuft" },
+              { "type": "say", "speaker": "kolben", "text": "Sicherung raus! „laeuft“ ist gelöscht, „gelaufen“ bleibt. Was einmal gelaufen ist, ist gelaufen." }
+            ] }
+        ]
+      }
+    },
+    "hotspot-hebel-b": {
+      "name": "Hebel B",
+      "walkTo": { "x": 1010, "y": 830 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "if", "cond": { "flag": "maschinenraum.hebel-b" },
+            "then": [{ "type": "say", "text": "Hebel B: oben. Flag gesetzt. Der Hebel wirkt sehr zufrieden mit sich." }],
+            "else": [{ "type": "say", "text": "Hebel B: unten. Flag nicht gesetzt. Er wartet auf seinen großen Moment." }] }
+        ],
+        "use": [
+          { "type": "if", "cond": { "flag": "maschinenraum.hebel-b" },
+            "then": [{ "type": "clearFlag", "flag": "maschinenraum.hebel-b" }],
+            "else": [{ "type": "setFlag", "flag": "maschinenraum.hebel-b" }] },
+          { "type": "if", "cond": { "flag": "maschinenraum.laeuft" },
+            "then": [
+              { "type": "clearFlag", "flag": "maschinenraum.laeuft" },
+              { "type": "say", "speaker": "kolben", "text": "Und sie steht. Ein Hebel verstellt, schon stimmt die Bedingung nicht mehr. Die Engine ist da sehr konsequent." }
+            ] }
+        ]
+      }
+    },
+    "hotspot-hebel-c": {
+      "name": "Hebel C",
+      "walkTo": { "x": 1090, "y": 830 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "if", "cond": { "flag": "maschinenraum.hebel-c" },
+            "then": [{ "type": "say", "text": "Hebel C ist oben. Die NICHT-Lampe guckt beleidigt weg." }],
+            "else": [{ "type": "say", "text": "Hebel C ist unten. Manchmal ist Nichtstun die richtige Bedingung." }] }
+        ],
+        "use": [
+          { "type": "if", "cond": { "flag": "maschinenraum.hebel-c" },
+            "then": [{ "type": "clearFlag", "flag": "maschinenraum.hebel-c" }],
+            "else": [{ "type": "setFlag", "flag": "maschinenraum.hebel-c" }] },
+          { "type": "if", "cond": { "flag": "maschinenraum.laeuft" },
+            "then": [
+              { "type": "clearFlag", "flag": "maschinenraum.laeuft" },
+              { "type": "say", "speaker": "kolben", "text": "Ausgerechnet C! Die Maschine hält an. Das Siegel bleibt Ihnen trotzdem, so viel Gnade hat die Logik." }
+            ] }
+        ]
+      }
+    },
+    "hotspot-lampen": {
+      "name": "Logiklampen",
+      "walkTo": { "x": 1010, "y": 830 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Drei Lampen mit Zeichen: ∧ heißt UND, ∨ heißt ODER, ¬ heißt NICHT. Mathematiker beschriften so, damit niemand fragt." },
+          { "type": "if", "cond": { "all": [{ "flag": "maschinenraum.hebel-a" }, { "flag": "maschinenraum.hebel-b" }, { "not": { "flag": "maschinenraum.hebel-c" } }] },
+            "then": [{ "type": "say", "speaker": "kolben", "text": "Alle drei leuchten! Jede Lampe ist eine Bedingung, und jede ist gerade wahr. Ich bin gerührt." }],
+            "else": [{ "type": "say", "speaker": "kolben", "text": "Jede Lampe prüft ihre Bedingung bei jeder Flag-Änderung neu. Ohne eine Zeile Code, nur mit JSON." }] }
+        ]
+      }
+    },
+    "hotspot-schalter": {
+      "name": "Hauptschalter",
+      "walkTo": { "x": 1150, "y": 835 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          { "type": "if", "cond": { "flag": "maschinenraum.laeuft" },
+            "then": [{ "type": "say", "text": "Der Hauptschalter steht auf AN. Er sieht aus, als hätte er das ganz allein geschafft." }],
+            "else": [{ "type": "say", "text": "Der Hauptschalter. Groß, rot und nur bereit, wenn die Hebel stimmen. Ein Türsteher mit Logikstudium." }] }
+        ],
+        "use": [
+          { "type": "if", "cond": { "flag": "maschinenraum.laeuft" },
+            "then": [{ "type": "say", "speaker": "kolben", "text": "Sie läuft doch schon! Zum Anhalten verstellen Sie einfach einen Hebel. Bitte nicht gleich." }],
+            "else": [
+              { "type": "if",
+                "cond": { "all": [{ "flag": "maschinenraum.hebel-a" }, { "flag": "maschinenraum.hebel-b" }, { "not": { "flag": "maschinenraum.hebel-c" } }] },
+                "then": [
+                  { "type": "say", "speaker": "kolben", "text": "Richtige Stellung! Jetzt kommt ein Countdown. Den spulen Sie nicht vor: Das ist eine Effektliste mit wait, keine Zwischensequenz." },
+                  { "type": "say", "speaker": "kolben", "text": "Drei …" },
+                  { "type": "wait", "ms": 500 },
+                  { "type": "say", "speaker": "kolben", "text": "Zwei …" },
+                  { "type": "wait", "ms": 500 },
+                  { "type": "say", "speaker": "kolben", "text": "Eins …" },
+                  { "type": "wait", "ms": 800 },
+                  { "type": "setFlag", "flag": "maschinenraum.laeuft" },
+                  { "type": "if", "cond": { "flag": "maschinenraum.gelaufen" },
+                    "then": [{ "type": "say", "text": "Und sie läuft wieder. Diesmal ohne Überraschung im Schacht." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "maschinenraum.gelaufen" },
+                      { "type": "say", "text": "Sie läuft! Und da hinten ist eine Klappe aufgesprungen." },
+                      { "type": "say", "speaker": "kolben", "text": "Der Schacht! Er war die ganze Zeit da, nur sein visibleIf war falsch. Jetzt nicht mehr." }
+                    ] }
+                ],
+                "else": [
+                  { "type": "say", "text": "Klack. Nichts. Die Maschine schweigt beleidigt." },
+                  { "type": "if", "cond": { "not": { "all": [{ "flag": "maschinenraum.hebel-a" }, { "flag": "maschinenraum.hebel-b" }] } },
+                    "then": [{ "type": "say", "speaker": "kolben", "text": "Die UND-Lampe ist dunkel. Sie leuchtet nur, wenn A und B beide oben sind. Beide, nicht einer." }] },
+                  { "type": "if", "cond": { "not": { "any": [{ "flag": "maschinenraum.hebel-b" }, { "flag": "maschinenraum.hebel-c" }] } },
+                    "then": [{ "type": "say", "speaker": "kolben", "text": "Auch die ODER-Lampe schläft. Ihr reicht B oder C, sie ist da nicht wählerisch." }] },
+                  { "type": "if", "cond": { "flag": "maschinenraum.hebel-c" },
+                    "then": [{ "type": "say", "speaker": "kolben", "text": "Und die NICHT-Lampe ist aus, weil C oben ist. Sie leuchtet nur, solange C unten bleibt." }] }
+                ] }
+            ] }
+        ]
+      }
+    },
+    "hotspot-schautafel": {
+      "name": "Schautafel",
+      "walkTo": { "x": 1390, "y": 830 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Auf der Tafel steht: A UND B, aber NICHT C. Darunter ein Zahnrad und ein Siegel. Subtil ist anders." },
+          { "type": "say", "speaker": "kolben", "text": "In JSON heißt das: all aus flag A, flag B und not flag C. Eine Bedingung, beliebig tief verschachtelt." }
+        ]
+      }
+    },
+    "hotspot-schacht": {
+      "name": "Schacht",
+      "visibleIf": { "all": [{ "flag": "maschinenraum.gelaufen" }, { "not": { "flag": "siegel.maschinenraum" } }] },
+      "walkTo": { "x": 1380, "y": 850 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Schacht, eben noch eine Wand. Darin glänzt ein Siegel und tut so, als wäre es nie weg gewesen." }],
+        "take": [
+          { "type": "addItem", "item": "siegel" },
+          { "type": "setFlag", "flag": "siegel.maschinenraum" },
+          { "type": "say", "text": "Ein Siegel! Noch warm. Riecht nach Logik und ein bisschen nach Kohle." },
+          { "type": "say", "speaker": "kolben", "text": "Das Siegel des Maschinenraums. Der Schacht hat jetzt nichts mehr zu bieten, sein visibleIf sieht das genauso." }
+        ]
+      }
+    },
+    "hotspot-kessel": {
+      "name": "Kessel",
+      "walkTo": { "x": 410, "y": 885 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "if", "cond": { "flag": "maschinenraum.laeuft" },
+            "then": [{ "type": "say", "text": "Der Kessel faucht und dampft. Er hat endlich etwas zu tun." }],
+            "else": [{ "type": "say", "text": "Ein Kessel, der vor sich hin glüht. Er heizt mit Flags, die nie jemand liest." }] }
+        ],
+        "use": [{ "type": "say", "text": "Ich fasse nichts an, was glüht. Das ist meine einzige feste Regel." }],
+        "talk": [
+          { "type": "say", "text": "Hallo, Kessel." },
+          { "type": "say", "speaker": "kolben", "text": "Er antwortet nur in Dampf. Und nur, wenn die Bedingung stimmt." }
+        ]
       }
     }
   },
   "characters": [
     {
       "character": "kolben",
-      "x": 1450,
-      "y": 920,
+      "x": 1520,
+      "y": 930,
       "facing": "left",
-      "walkTo": { "x": 1350, "y": 930 },
+      "walkTo": { "x": 1420, "y": 940 },
       "verbs": {
-        "look": [{ "type": "say", "text": "Frau Kolben hält sich die Ohren zu und lächelt trotzdem. Das ist ihre Lieblingsmaschine." }]
+        "look": [{ "type": "say", "text": "Frau Kolben hält sich die Ohren zu und lächelt trotzdem. Das ist ihre Lieblingsmaschine." }],
+        "talk": [
+          { "type": "if", "cond": { "flag": "siegel.maschinenraum" },
+            "then": [{ "type": "say", "speaker": "kolben", "text": "Sie haben das Siegel! Die Maschine ist stolz auf Sie. Ich auch, aber ich zeige es professioneller." }],
+            "else": [
+              { "type": "if", "cond": { "flag": "maschinenraum.gelaufen" },
+                "then": [{ "type": "say", "speaker": "kolben", "text": "Der Schacht ist offen, das Siegel wartet. Nehmen Sie es, bevor die Logik es sich anders überlegt." }],
+                "else": [
+                  { "type": "say", "speaker": "kolben", "text": "Drei Hebel, drei Lampen, ein Hauptschalter. Die Schautafel verrät die Stellung, ich verrate nichts." },
+                  { "type": "say", "speaker": "kolben", "text": "Na gut, ein bisschen: Jede Lampe ist eine Bedingung. Wenn die richtigen leuchten, drücken Sie den Schalter." }
+                ] }
+            ] }
+        ]
       }
     }
   ],
@@ -52,7 +299,8 @@
       "cond": { "not": { "flag": "maschinenraum.besucht" } },
       "then": [
         { "type": "setFlag", "flag": "maschinenraum.besucht" },
-        { "type": "say", "speaker": "kolben", "text": "Der Maschinenraum der Logik! Hier entscheidet die Engine, was wahr ist. Meistens habe ich recht." }
+        { "type": "say", "speaker": "kolben", "text": "Der Maschinenraum der Logik! Hier entscheidet die Engine, was wahr ist. Meistens habe ich recht." },
+        { "type": "say", "speaker": "kolben", "text": "Jeder Hebel ist ein Flag, jede Lampe eine Bedingung. Schauen Sie ruhig zu, wie sie live umschalten." }
       ]
     }
   ]
