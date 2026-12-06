@@ -11,6 +11,7 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-04. Das Zie
 | Fehler in deinen Dateien finden | geht: im Browser und mit `npm run validate`, auch in SVG-Dateien und Animationen, siehe [Fehler lesen](#fehler-lesen) |
 | Startdateien für Raum oder Figur anlegen | geht: `npm run scaffold -- room <raum-id>` bzw. `npm run scaffold -- character <figur-id>` (FA-DEV-09). Überschreibt nie etwas. Gegenstand und Rezept folgen. |
 | Hotspot-Aktionen, Dialoge und Zwischensequenzen schreiben | geht: der Validator prüft Form, Verweise, Flags und Dialogknoten, aber nicht, was bei welchem Spielstand passiert |
+| sehen, wo ein Flag oder Gegenstand gesetzt und gelesen wird, und Dialogverläufe als Diagramm | geht: `npm run graph -- --mermaid` schreibt `inhaltsgraph.md` in den Repo-Ordner, siehe [Inhaltsgraph](#inhaltsgraph) (FA-DEV-12) |
 | Aktionen im Spiel ausprobieren | geht: Rechtsklick auf Hotspot, Figur oder Gegenstand öffnet das Kontextmenü mit „Ansehen“ und den Verben aus `room.json`. Nach der Auswahl läuft die Figur hin, dann laufen die Effekte, z. B. „Ansehen“ und „Reden“ mit Textblase, „Nehmen“ legt den Gegenstand ins Inventar. Ein Linksklick auf ein Ziel lässt die Figur zu dessen `walkTo`-Punkt laufen (FA-E-05, FA-E-06, FA-G-09). Mit Gegenständen im Inventar stehen dort „Gegenstand benutzen …“ bzw. „Geben …“, siehe nächste Zeile. |
 | Gegenstände anwenden, geben und kombinieren | geht: „Gegenstand benutzen …“ (bei Figuren „Geben …“) im Kontextmenü zeigt die Gegenstände des Inventars, nach der Wahl läuft die Figur hin, dann laufen die Effekte aus `useItem` am Hotspot bzw. `give` an der Figur (FA-E-14). Rechtsklick auf einen Gegenstand im Inventar: „Ansehen“ sagt `description`, „Kombinieren mit …“ führt `combine` aus `item.json` aus, in beiden Reihenfolgen (FA-E-15), „Benutzen mit …“ nimmt ihn in die Hand, der nächste Klick auf ein Ziel wendet ihn an. Ohne Eintrag erscheinen die Standardtexte aus `game.json`, nichts wird verbraucht. Verbrauchen geht nur mit `removeItem` im Eintrag. |
 | Dialoge im Spiel abspielen | geht: `startDialog` an einem Verb, z. B. `talk`. Die Zeilen erscheinen als Textblasen (ein Klick überspringt eine Zeile), danach unten die Auswahl mit den Optionen, deren `if` erfüllt ist. Ein Klick wählt (FA-E-19). Ohne Kontextmenü starten: Browser-Konsole, `window.__engine.runEffects([{ "type": "startDialog", "dialog": "<dialog-id>" }])`. Direkt an einem Knoten starten folgt (FA-DEV-13) |
@@ -88,6 +89,17 @@ Gespräch oder kleine Szene skizzieren und Claude Code mit „Dialog anlegen“ 
 - Knoten, die man nie erreicht, oder Gespräche ohne Ausgang,
 - Flags, die gelesen, aber nie gesetzt werden,
 - Verweise auf Figuren, Gegenstände, Räume oder Dialoge, die es nicht gibt.
+
+### Inhaltsgraph
+
+`npm run graph -- --mermaid` erzeugt `inhaltsgraph.md` im Repo-Ordner (für einen anderen Inhaltsordner `npm run graph -- demo --mermaid`). Ansehen in einer Markdown-Vorschau, die Mermaid darstellt, oder einen Diagrammblock auf [mermaid.live](https://mermaid.live) einfügen. Die Datei zeigt:
+
+- **Nie gesetzte Flags** mit Datei und Ort.
+- **Flags und Gegenstände:** Pfeil von der Datei zum Flag heißt „setzt“, gestrichelt „löscht“, vom Flag zur Datei „liest“. Bei Gegenständen steht der Effekt am Pfeil, z. B. `addItem`, `pickUp`, `placed` (im Raum platziert), `hasItem`, `useItem`, `give`, `combine`. „Standard“ heißt: „Nehmen“ eines Gegenstands ohne eigene `verbs`, das steht nicht in der Datei, setzt aber `item.<raum>.<gegenstand>.taken`.
+- **pickUp ohne festen Raum:** `pickUp` in Dialog oder Zwischensequenz nimmt den Gegenstand im Raum, in dem es gerade läuft. Welches taken-Flag es setzt, steht deshalb nur hier.
+- **Je Dialog** die Knoten, die Optionen als Pfeile und „Ende“, auch für Knoten ohne Optionen.
+
+Die Datei wird nicht eingecheckt, nach jeder Änderung neu erzeugen. Ohne `--mermaid` kommt der Graph als JSON ins Terminal, für Agenten und Skripte.
 
 ## Fehler lesen
 
