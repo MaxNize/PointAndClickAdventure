@@ -1,0 +1,38 @@
+name: Kapitel
+description: Kapitel der Story, an dem Creative gerade arbeitet. Die Arbeit steckt in den Sub-Issues.
+title: "Kapitel: "
+labels: [prozess]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Creative arbeitet immer an genau einem Kapitel. Eröffne dieses Issue erst, wenn das vorige Kapitel-Issue geschlossen ist.
+        Lege danach die Sub-Issues `<Kapitel>: <Aufgabe>` mit der Vorlage „Prozessaufgabe“ an: Kapitel ausarbeiten, Storyboard erstellen, Rätsel und Gegenstände festlegen, Figuren-Assets erstellen, Räume und Szenen erstellen, Dialoge schreiben, Ins Spiel bringen, Durchspielen und abnehmen.
+        Ablauf: [Entwicklungsprozess](../blob/main/docs/prozess/entwicklungsprozess.md#creative-arbeit-in-kapiteln). Im Projekt setzen: Typ `Prozess`, Bereich `Creative`.
+  - type: textarea
+    id: ziel
+    attributes:
+      label: Ziel
+      description: Welches Kapitel, von wo bis wo, mit Verweis auf Storyoutline und kapitel.md
+    validations:
+      required: true
+  - type: input
+    id: zustaendig
+    attributes:
+      label: Zuständig
+      description: Name und Projektrolle (PR-01 bis PR-06)
+      value: Creative (PR-04)
+    validations:
+      required: true
+  - type: input
+    id: frist
+    attributes:
+      label: Frist
+      placeholder: TT.MM.JJJJ, Uhrzeit
+  - type: textarea
+    id: ergebnis
+    attributes:
+      label: Ergebnis
+      value: Alle Sub-Issues sind geschlossen. Das Kapitel ist im Spiel ohne Sackgasse durchspielbar.
+    validations:
+      required: true

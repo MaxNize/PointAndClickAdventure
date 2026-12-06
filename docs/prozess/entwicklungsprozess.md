@@ -64,6 +64,28 @@ Die Entscheidung steht in den [Entscheidungen](../entscheidungen.md).
 
 Doku- und Prozessaufgaben laufen über Issues mit dem Label `prozess` und der Vorlage „Prozessaufgabe“. Sie enthalten **keinen Code**. Für Code gilt immer: Story-ID, sonst kein Code.
 
+## Creative: Arbeit in Kapiteln
+
+Creative arbeitet immer an **genau einem Kapitel** der Story ([Kapitel](../creative/story/game/kapitel.md)).
+
+- **Kapitel-Issue:** Titel `Kapitel: <Name>`, Vorlage „Kapitel“, Label `prozess`, Typ `Prozess`, Bereich `Creative`.
+- **Sub-Issues:** Jedes Kapitel-Issue bekommt denselben Satz Sub-Issues mit dem Titel `<Kapitel>: <Aufgabe>`. Jedes Sub-Issue nutzt die Vorlage „Prozessaufgabe“. Pfade relativ zu [`docs/creative/`](../creative/README.md).
+
+  | Aufgabe | Ergebnis |
+  |---|---|
+  | Kapitel ausarbeiten | Vorlage pro Kapitel in `kapitel.md` ausgefüllt |
+  | Storyboard erstellen | `story/storyboard/<kapitel>.md` |
+  | Rätsel und Gegenstände festlegen | Rätsel und Gegenstände des Kapitels unter `story/game/` |
+  | Figuren-Assets erstellen | neue oder geänderte Figuren unter `figuren/<figur>/` |
+  | Räume und Szenen erstellen | Orte des Kapitels unter `szenen/<szene>/` |
+  | Dialoge schreiben | Dialogskizzen unter `story/game/` |
+  | Ins Spiel bringen | Inhalte unter `content/`, `npm run validate` ohne Fehler |
+  | Durchspielen und abnehmen | Lösungsweg des Kapitels mit Checkpoints, ohne Sackgasse durchgespielt |
+
+  Braucht ein Kapitel mehr, kommt ein Sub-Issue dazu, z. B. beim Prolog das Intro.
+- **Abschluss:** Das Kapitel-Issue wird geschlossen, wenn alle Sub-Issues geschlossen sind. **Erst dann** eröffnet Creative das Kapitel-Issue für das nächste Kapitel.
+- **Commitment:** Die Zahlen aus dem [Projektsteckbrief](../projektsteckbrief.md) (Räume, Rätsel, Rezepte, Kapitel) sammeln die Tickets #72, #73, #76 und #77 über alle Kapitel. Sie werden geschlossen, sobald die Zahl erreicht ist.
+
 ## Branches und Worktrees
 
 Bis `make worktree` existiert (EP-14): Worktree unter `../worktrees/<kurzname>`, Branch `<typ>/<kurzname>` mit dem Typ des Conventional Commit (`docs`, `feat`, `fix`). Keine Arbeit im Hauptverzeichnis.
