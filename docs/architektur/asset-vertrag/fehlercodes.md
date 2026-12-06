@@ -95,7 +95,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `state.quest-limit` | Zustand enthält mehr Exemplare als die Höchstmenge |
 | `state.player-outside-walkable` | Spielfigur außerhalb der Fläche |
 | `state.unknown` | Zustands-ID unbekannt (FA-DEV-04) |
-| `save.busy` | Speichern außerhalb des Ruhezustands |
+| `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, Zwischensequenz oder Laufweg). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
+| `save.failed` | Laufzeit: Der Speicherplatz lässt sich nicht beschreiben, z. B. `localStorage` voll oder gesperrt. Der alte Spielstand bleibt (FA-E-21) |
 | `scaffold.kind-unknown` | Gerüst: Typ unbekannt, erlaubt sind `room` und `character` (FA-DEV-09) |
 | `scaffold.id-invalid` | Gerüst: ID verletzt das ID-Format (FA-DEV-09) |
 | `scaffold.exists` | Gerüst: Ordner mit dieser ID gibt es schon, es wird nichts überschrieben (FA-DEV-09) |

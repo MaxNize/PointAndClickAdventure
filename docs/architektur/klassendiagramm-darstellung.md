@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü), FA-E-16 (Raumwechsel), FA-E-19 (Dialogauswahl), FA-E-14 (Gegenstand anwenden), FA-E-15 (Kombinieren) und FA-E-20 (Zwischensequenz). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü), FA-E-16 (Raumwechsel), FA-E-19 (Dialogauswahl), FA-E-14 (Gegenstand anwenden), FA-E-15 (Kombinieren) FA-E-20 (Zwischensequenz) und FA-E-21 (Speichern). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -26,6 +26,18 @@ classDiagram
     }
     class rafClock {
         <<adapter>>
+    }
+    class SaveStore {
+        <<port>>
+        read() string oder undefined
+        write(text)
+    }
+    class localStorageSave {
+        <<adapter>>
+        SAVE_KEY
+    }
+    class SaveControls {
+        <<React-Komponente>>
     }
     class ContentIndex {
         <<type>>
@@ -122,6 +134,9 @@ classDiagram
     }
 
     rafClock ..|> Clock
+    localStorageSave ..|> SaveStore
+    Game ..> localStorageSave : useRuntime gibt ihn createRuntime
+    Runtime ..> SaveStore : save schreibt den Spielstand als JSON-Text
     Clock ..> Runtime : runLoop ruft tick
 
     Actor ..> ContentIndex : sceneActors
@@ -155,6 +170,8 @@ classDiagram
     Game --> EndScreen
     EndScreen ..> Runtime : state.ended, gameEnded
     Game --> DialogChoices
+    Game --> SaveControls
+    SaveControls ..> Runtime : Klick wird save, Rückmeldung mit Fehlercode, z. B. save.busy
     DialogChoices ..> ChoicesSource : useSyncExternalStore
     ChoicesSource ..> Runtime : state.dialog, dialogOptions, dialogClosed, gameEnded
     DialogChoices ..> Runtime : Klick wird choose, nach dem Ende nichts

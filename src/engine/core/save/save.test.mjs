@@ -1,0 +1,150 @@
+// Tests des Spielstands (FA-E-21 Speichern). Akzeptanzkriterium: „Gespeicherter Zustand besteht die Schemaprüfung mit
+// 0 Fehlern. Speichern während eines Dialogs liefert `save.busy`.“ Den Weg über localStorage im Browser prüft
+// e2e/speichern.spec.ts. Ohne Browser, mit dem Speicher im Arbeitsspeicher, deterministisch mit `tick`.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRuntime } from "../runtime/runtime.ts";
+import { savedState } from "../schema/state.ts";
+import { atRest, toSavedState } from "./saveState.ts";
+import { memorySaveStore } from "./saveStore.ts";
+
+const line = (speaker, text) => ({ speaker, text });
+
+function content() {
+  const def = {
+    id: "r",
+    walkable: { outer: [[100, 700], [1820, 700], [1820, 1060], [100, 1060]] },
+    depth: { far: { y: 700, scale: 1 }, near: { y: 1060, scale: 1 } },
+    spawns: { start: { x: 300, y: 1000, facing: "right" } },
+    hotspots: { "hotspot-kiste": { name: "Kiste", walkTo: { x: 1500, y: 1000 }, verbs: { open: [{ type: "setFlag", flag: "kiste-offen" }] } } },
+    characters: [{ character: "figur-b", x: 1400, y: 980, facing: "left" }],
+  };
+  const character = (id) => [id, { def: { id, name: id, speed: 300, height: 300, textColor: "#ffffff" }, file: "" }];
+  const item = (id, extra) => [id, { def: { id, name: id, description: id, ...extra }, file: "" }];
+  const dialog = { schemaVersion: 1, id: "hallo", start: "a", nodes: { a: { lines: [line("figur-b", "Hallo.")], options: [{ id: "x", text: "Tschüss.", end: true }] } } };
+  return {
+    game: { player: "figur-a", text: { minMs: 1000, msPerChar: 10 } },
+    rooms: new Map([["r", { def, svg: "", file: "content/rooms/r/room.json" }]]),
+    characters: new Map([character("figur-a"), character("figur-b")]),
+    items: new Map([item("trank", { type: "alchemie" }), item("kugel", { type: "quest", maxCount: 1 })]),
+    dialogs: new Map([["hallo", dialog]]),
+    cutscenes: new Map([["szene", { schemaVersion: 1, id: "szene", steps: [{ type: "wait", ms: 500 }] }]]),
+  };
+}
+
+/** Laufzeit mit Speicher im Arbeitsspeicher. `errors` sammelt die Codes aller `error`-Ereignisse. */
+function setup(initial) {
+  const store = memorySaveStore(initial);
+  const rt = createRuntime(content(), { room: "r", spawn: "start" }, [], store);
+  const errors = [];
+  rt.events.on("error", (e) => errors.push(e.code));
+  rt.start();
+  return { rt, store, errors };
+}
+
+const code = (result) => (result.ok ? "ok" : result.error.code);
+const save = (rt) => rt.dispatch({ type: "save" });
+
+test("FA-E-21: Speichern im Ruhezustand schreibt einen Spielstand, der die Schemaprüfung mit 0 Fehlern besteht", () => {
+  const { rt, store } = setup();
+  rt.runEffects([{ type: "addItem", item: "trank" }, { type: "addItem", item: "kugel" }, { type: "addItem", item: "trank" }]);
+  rt.setFlag("kiste-offen");
+  rt.setFlag("b-flag");
+  assert.deepEqual(save(rt), { ok: true });
+
+  const parsed = savedState.safeParse(JSON.parse(store.read()));
+  assert.deepEqual(parsed.error?.issues ?? [], [], "Schemafehler");
+  assert.deepEqual(parsed.data, {
+    schemaVersion: 1,
+    room: "r",
+    player: { x: 300, y: 1000, facing: "right" },
+    inventory: [{ item: "trank", count: 2 }, { item: "kugel", count: 1 }],
+    flags: ["b-flag", "kiste-offen"],
+  });
+});
+
+test("FA-E-21: Inventar im Spielstand in Inventar-Reihenfolge, nicht alphabetisch", () => {
+  const { rt, store } = setup();
+  rt.runEffects([{ type: "addItem", item: "trank" }, { type: "addItem", item: "kugel" }]);
+  save(rt);
+  assert.deepEqual(JSON.parse(store.read()).inventory.map((e) => e.item), ["trank", "kugel"]);
+});
+
+test("FA-E-21: Speichern während eines Dialogs liefert save.busy, der alte Spielstand bleibt", () => {
+  const { rt, store, errors } = setup("alt");
+  rt.runEffects([{ type: "startDialog", dialog: "hallo" }]);
+  assert.equal(code(save(rt)), "save.busy", "während der Zeilen");
+  rt.tick(10_000);
+  assert.deepEqual(rt.state.dialog.options.map((o) => o.id), ["x"], "Auswahl offen");
+  assert.equal(code(save(rt)), "save.busy", "während der Auswahl");
+  assert.equal(store.read(), "alt");
+  assert.deepEqual(errors, ["save.busy", "save.busy"], "als Ereignis error gemeldet");
+
+  rt.dispatch({ type: "choose", option: "x" });
+  rt.tick(10_000);
+  assert.deepEqual(save(rt), { ok: true }, "nach dem Dialog wieder Ruhezustand");
+});
+
+test("FA-E-21: Speichern während einer Zwischensequenz oder eines Skripts liefert save.busy", () => {
+  const { rt, store } = setup();
+  rt.runEffects([{ type: "startCutscene", cutscene: "szene" }]);
+  assert.equal(code(save(rt)), "save.busy", "Zwischensequenz");
+  rt.tick(1000);
+  rt.runEffects([{ type: "wait", ms: 500 }]);
+  assert.equal(code(save(rt)), "save.busy", "Skript");
+  assert.equal(store.read(), undefined);
+});
+
+test("FA-E-21: Speichern während des Laufens liefert save.busy und bricht den Anlaufweg nicht ab", () => {
+  const { rt, store } = setup();
+  assert.deepEqual(rt.dispatch({ type: "interact", target: "hotspot-kiste", verb: "open" }), { ok: true });
+  const path = structuredClone(rt.state.player.path);
+  assert.equal(code(save(rt)), "save.busy");
+  assert.deepEqual(rt.state.player.path, path, "Weg unverändert");
+  assert.equal(store.read(), undefined);
+  rt.tick(60_000);
+  assert.ok(rt.state.flags.has("kiste-offen"), "vorgemerkte Aktion läuft bei Ankunft");
+  assert.deepEqual(save(rt), { ok: true });
+});
+
+test("FA-E-21: atRest prüft Skript, Dialog, Zwischensequenz und Weg", () => {
+  const rest = { dialog: undefined, cutscenes: [], player: { path: [] } };
+  assert.equal(atRest(false, rest), true);
+  assert.equal(atRest(true, rest), false, "busy");
+  assert.equal(atRest(false, { ...rest, dialog: { dialog: "d", node: "a", options: [] } }), false, "Dialog");
+  assert.equal(atRest(false, { ...rest, cutscenes: ["szene"] }), false, "Zwischensequenz");
+  assert.equal(atRest(false, { ...rest, player: { path: [[1, 2]] } }), false, "Weg");
+});
+
+test("FA-E-21: Fehler des Speichers liefert save.failed", () => {
+  const rt = createRuntime(content(), { room: "r", spawn: "start" }, [], { read: () => undefined, write: () => { throw new Error("voll"); } });
+  const result = save(rt);
+  assert.equal(code(result), "save.failed");
+  assert.match(result.error.message, /voll/);
+});
+
+test("FA-E-21: Speichern nach dem Spielende liefert game.ended", () => {
+  const { rt, store } = setup();
+  rt.runEffects([{ type: "endGame" }]);
+  assert.equal(code(save(rt)), "game.ended");
+  assert.equal(store.read(), undefined);
+});
+
+test("FA-E-21: toSavedState enthält nur die Felder des Zustandsformats", () => {
+  const { rt } = setup();
+  rt.speak("player", 1000);
+  assert.deepEqual(Object.keys(toSavedState(rt.state)).sort(), ["flags", "inventory", "player", "room", "schemaVersion"]);
+  assert.deepEqual(Object.keys(toSavedState(rt.state).player).sort(), ["facing", "x", "y"]);
+});
+
+test("FA-E-21: Schema lehnt doppelte Gegenstände, doppelte Flags und Anzahl 0 ab", () => {
+  const base = { schemaVersion: 1, room: "r", player: { x: 1, y: 2, facing: "left" }, inventory: [], flags: [] };
+  assert.equal(savedState.safeParse(base).success, true);
+  const bad = [
+    { ...base, inventory: [{ item: "a", count: 1 }, { item: "a", count: 1 }] },
+    { ...base, flags: ["a", "a"] },
+    { ...base, inventory: [{ item: "a", count: 0 }] },
+    { ...base, player: { x: 1, y: 2, facing: "left", path: [] } },
+  ];
+  for (const s of bad) assert.equal(savedState.safeParse(s).success, false, JSON.stringify(s));
+});
