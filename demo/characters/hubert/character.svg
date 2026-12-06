@@ -77,12 +77,12 @@
       <path d="M200,216 C176,216 160,222 150,232 Q112,240 98,262 Q92,282 106,302 Q100,360 104,422 Q108,500 120,560 L120,612 Q200,626 280,612 L280,560 Q292,500 296,422 Q300,360 294,302 Q308,282 302,262 Q288,240 250,232 C240,222 224,216 200,216 Z" fill="#1e1518"/>
       <path d="M200,236 L200,616" stroke="#140e10" stroke-width="5"/>
       <path d="M116,520 Q200,536 284,520" stroke="#140e10" stroke-width="5" fill="none"/>
-      <path d="M216,300 L250,300 L250,332 L216,332 Z" fill="#140e10"/>
-      <path d="M226,300 L230,276" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round"/>
+      <path d="M150,300 L184,300 L184,332 L150,332 Z" fill="#140e10"/>
+      <path d="M174,300 L170,276" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round"/>
       <path d="M150,232 Q176,246 200,248 Q224,246 250,232 L240,262 Q200,276 160,262 Z" fill="#140e10"/>
-      <circle cx="244" cy="548" r="26" fill="url(#hubert-glow)"/>
-      <circle cx="244" cy="544" r="10" fill="none" stroke="#ff6a3c" stroke-width="5"/>
-      <path d="M238,552 L232,576 L240,576 M248,553 L252,580 L258,574 M244,554 L245,582" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="156" cy="548" r="26" fill="url(#hubert-glow)"/>
+      <circle cx="156" cy="544" r="10" fill="none" stroke="#ff6a3c" stroke-width="5"/>
+      <path d="M150,552 L144,576 L152,576 M160,553 L164,580 L170,574 M156,554 L157,582" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round" fill="none"/>
       <g data-part="kopf">
         <circle cx="155" cy="182" r="10"/>
         <circle cx="245" cy="182" r="10"/>
@@ -144,9 +144,9 @@
       <path d="M150,230 Q200,212 250,230 L254,262 Q200,276 146,262 Z" fill="#140e10"/>
       <path d="M200,470 L200,616" stroke="#140e10" stroke-width="5"/>
       <path d="M140,440 L260,440 L260,456 L140,456 Z" fill="#140e10"/>
-      <circle cx="156" cy="548" r="26" fill="url(#hubert-glow)"/>
-      <circle cx="156" cy="544" r="10" fill="none" stroke="#ff6a3c" stroke-width="5"/>
-      <path d="M150,552 L144,576 L152,576 M160,553 L164,580 L170,574 M156,554 L157,582" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="244" cy="548" r="26" fill="url(#hubert-glow)"/>
+      <circle cx="244" cy="544" r="10" fill="none" stroke="#ff6a3c" stroke-width="5"/>
+      <path d="M238,552 L232,576 L240,576 M248,553 L252,580 L258,574 M244,554 L245,582" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round" fill="none"/>
     </g>
     <g data-part="arm-rechts" fill="#140e10">
       <g transform="rotate(8 124 270)">
