@@ -112,7 +112,7 @@ Stand der `room.json`. Fläche und Löcher stehen oben im Block. Tiefe far `y 62
 | `staub` | `layer-foreground` | immer | `y` 0 → 26 und `opacity` 0,35 ↔ 0,9, 8 s, `inOut` |
 | `kordel` | `layer-foreground` | immer | `rotate` ±0,8 Grad, 4 s, `origin` (388,968), `linear` |
 
-Platzierungen: `siegel` (960,640), `walkTo` (960,660), ohne eigene Verben (Nehmen = `pickUp`, setzt `item.galerie.siegel.taken`). `kolben` (560,930) right, `walkTo` (650,950), `talk` mit `if` auf das Siegel. `hubert` (1450,990) left, `walkTo` (1360,1000), `visibleIf` `not hubert.in-werkstatt`. `onEnter` beim ersten Besuch: `setFlag galerie.besucht`, zwei Sätze Kolben, `startCutscene hubert-rundgang`. Die Sequenz setzt am Ende `hubert.in-werkstatt`.
+Platzierungen: `siegel` (960,640), `walkTo` (900,660) seitlich, damit die Figur das Siegel nicht verdeckt, ohne eigene Verben (Nehmen = `pickUp`, setzt `item.galerie.siegel.taken`). `kolben` (560,930) right, `walkTo` (650,950), `talk` mit `if` auf das Siegel. `hubert` (1450,990) left, `walkTo` (1360,1000), `visibleIf` `not hubert.in-werkstatt`. `onEnter` beim ersten Besuch: `setFlag galerie.besucht`, zwei Sätze Kolben, `startCutscene hubert-rundgang`. Die Sequenz setzt am Ende `hubert.in-werkstatt`.
 
 ## Abnahme-Checkliste
 

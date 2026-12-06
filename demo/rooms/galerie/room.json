@@ -149,7 +149,7 @@
     }
   },
   "items": [
-    { "item": "siegel", "x": 960, "y": 640, "walkTo": { "x": 960, "y": 660 } }
+    { "item": "siegel", "x": 960, "y": 640, "walkTo": { "x": 900, "y": 660 } }
   ],
   "characters": [
     {
