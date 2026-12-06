@@ -1,0 +1,362 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <!-- Galerie „Saal der Tiefe“: Oberlicht als einzige Lichtquelle, Fluchtperspektive, drei flache Vitrinen (Löcher),
+       zwei Statuen (Mittelebenen), Vorhang und Kordel (Vordergrund). Raumteile: lichtkegel, staub, kordel, augen. -->
+  <defs>
+    <radialGradient id="rueckwand" cx="960" cy="330" r="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e8a16a"/>
+      <stop offset="0.55" stop-color="#9a4e44"/>
+      <stop offset="1" stop-color="#42243a"/>
+    </radialGradient>
+    <linearGradient id="seitenwand-links" x1="660" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9a4e44"/>
+      <stop offset="1" stop-color="#42243a"/>
+    </linearGradient>
+    <linearGradient id="seitenwand-rechts" x1="1260" y1="0" x2="1920" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9a4e44"/>
+      <stop offset="1" stop-color="#42243a"/>
+    </linearGradient>
+    <linearGradient id="decke" x1="0" y1="0" x2="0" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a181d"/>
+      <stop offset="1" stop-color="#4a2c33"/>
+    </linearGradient>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe2a6"/>
+      <stop offset="1" stop-color="#f29a5e"/>
+    </linearGradient>
+    <linearGradient id="bild-himmel" x1="0" y1="312" x2="0" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f29a5e"/>
+      <stop offset="1" stop-color="#ffe2a6"/>
+    </linearGradient>
+    <radialGradient id="bild-grund" cx="0.5" cy="0.45" r="0.7">
+      <stop offset="0" stop-color="#e8a16a"/>
+      <stop offset="1" stop-color="#9a4e44"/>
+    </radialGradient>
+    <linearGradient id="boden" x1="0" y1="620" x2="0" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5e353a"/>
+      <stop offset="1" stop-color="#321d24"/>
+    </linearGradient>
+    <radialGradient id="lichtfleck">
+      <stop offset="0" stop-color="#ff9a5a" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lichtpfuetze">
+      <stop offset="0" stop-color="#ffe2a6" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kegel" x1="0" y1="40" x2="0" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe2a6" stop-opacity="0.34"/>
+      <stop offset="0.7" stop-color="#ffe2a6" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ffe2a6" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="kegel-kern" x1="0" y1="40" x2="0" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff8e0" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#fff8e0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vorhang" x1="1640" y1="0" x2="1920" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3a242b"/>
+      <stop offset="0.35" stop-color="#2e1c22"/>
+      <stop offset="1" stop-color="#1e1216"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="960" cy="540" r="1150" gradientUnits="userSpaceOnUse">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.25"/>
+    </radialGradient>
+  </defs>
+
+  <g id="layer-background">
+    <!-- Decke mit Balken, die zum Oberlicht laufen -->
+    <path d="M0,0 L1920,0 L1260,160 L660,160 Z" fill="url(#decke)"/>
+    <g stroke="#33202a" stroke-width="10" stroke-linecap="round">
+      <path d="M300,0 L790,160 M1620,0 L1130,160 M960,0 L960,30"/>
+    </g>
+    <path d="M300,0 L790,160 M1620,0 L1130,160" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M856,32 L1064,32 L1056,128 L864,128 Z" fill="#33202a" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M870,40 L1050,40 L1036,120 L884,120 Z" fill="url(#himmel)"/>
+    <path d="M930,40 L926,120 M990,40 L994,120 M877,80 L1043,80" stroke="#33202a" stroke-width="5"/>
+    <circle cx="1010" cy="62" r="7" fill="#fff8e0"/>
+
+    <!-- Rückwand mit Gesims, Sockelleiste und Pilastern -->
+    <path d="M660,160 L1260,160 L1260,620 L660,620 Z" fill="url(#rueckwand)"/>
+    <path d="M660,160 L1260,160 L1260,178 L660,178 Z" fill="#4a2c33" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M660,186 L1260,186" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M660,560 L1260,560" stroke="#6a3e42" stroke-width="1.8"/>
+    <g fill="#4a2c33" stroke="#b5665a" stroke-width="1.3" stroke-linejoin="round">
+      <path d="M690,178 L716,178 L716,604 L690,604 Z"/>
+      <path d="M1204,178 L1230,178 L1230,604 L1204,604 Z"/>
+    </g>
+    <g fill="none" stroke="#6a3e42" stroke-width="1.8" opacity="0.6">
+      <path d="M740,568 L880,568 L880,598 L740,598 Z M1040,568 L1180,568 L1180,598 L1040,598 Z"/>
+    </g>
+    <path d="M660,604 L1260,604 L1260,620 L660,620 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+
+    <!-- Seitenwände mit Lambris -->
+    <path d="M0,0 L660,160 L660,620 L54,1080 L0,1080 Z" fill="url(#seitenwand-links)"/>
+    <path d="M1920,0 L1260,160 L1260,620 L1866,1080 L1920,1080 Z" fill="url(#seitenwand-rechts)"/>
+    <path d="M660,160 L660,620 M1260,160 L1260,620" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M0,0 L660,160 M1920,0 L1260,160" stroke="#b5665a" stroke-width="1.3"/>
+    <path d="M0,520 L660,540 M1920,520 L1260,540" stroke="#6a3e42" stroke-width="1.8"/>
+    <g stroke="#6a3e42" stroke-width="1.8" opacity="0.55">
+      <path d="M560,537 L560,696 M420,533 L420,802 M1360,537 L1360,696 M1500,533 L1500,802 M1640,529 L1640,908 M1780,525 L1780,1014"/>
+    </g>
+    <path d="M660,620 L54,1080 M1260,620 L1866,1080" stroke="#3a242b" stroke-width="10"/>
+    <path d="M660,614 L46,1074 M1260,614 L1874,1074" stroke="#b5665a" stroke-width="1.3"/>
+
+    <!-- Hauptgemälde „Fluchtpunkt“: Weg, Bäume und drei Wanderer, die nach hinten kleiner werden -->
+    <rect x="840" y="300" width="240" height="220" fill="#2a181d"/>
+    <rect x="852" y="312" width="216" height="120" fill="url(#bild-himmel)"/>
+    <circle cx="960" cy="432" r="24" fill="#fff8e0" opacity="0.9"/>
+    <path d="M852,432 L852,418 Q880,404 908,416 Q940,398 972,420 Q1004,402 1036,416 Q1054,410 1068,414 L1068,432 Z" fill="#9a4e44"/>
+    <rect x="852" y="432" width="216" height="76" fill="#4a2c33"/>
+    <path d="M960,432 L1022,508 L898,508 Z" fill="#6a3e42"/>
+    <path d="M960,438 L960,442 M960,452 L960,460 M960,474 L960,486 M960,496 L960,508" stroke="#c9824a" stroke-width="1.5"/>
+    <g fill="#2a181d">
+      <rect x="882" y="462" width="5" height="44"/><circle cx="884.5" cy="458" r="17"/>
+      <rect x="915" y="452" width="3" height="22"/><circle cx="916.5" cy="450" r="9"/>
+      <rect x="937" y="440" width="2" height="10"/><circle cx="938" cy="439" r="4.5"/>
+      <rect x="1033" y="462" width="5" height="44"/><circle cx="1035.5" cy="458" r="17"/>
+      <rect x="1002" y="452" width="3" height="22"/><circle cx="1003.5" cy="450" r="9"/>
+      <rect x="981" y="440" width="2" height="10"/><circle cx="982" cy="439" r="4.5"/>
+    </g>
+    <g fill="#140e10">
+      <g transform="translate(944,505)">
+        <circle cx="0" cy="-40" r="5.5"/>
+        <path d="M-6,-34 L6,-34 L8,-15 L4,-15 L6,0 L2,0 L0,-12 L-2,0 L-6,0 L-4,-15 L-8,-15 Z"/>
+        <path d="M8,-28 L14,-1" stroke="#140e10" stroke-width="1.6"/>
+      </g>
+      <g transform="translate(966,470) scale(0.45)">
+        <circle cx="0" cy="-40" r="5.5"/>
+        <path d="M-6,-34 L6,-34 L8,-15 L4,-15 L6,0 L2,0 L0,-12 L-2,0 L-6,0 L-4,-15 L-8,-15 Z"/>
+      </g>
+      <g transform="translate(958,448) scale(0.2)">
+        <circle cx="0" cy="-40" r="5.5"/>
+        <path d="M-6,-34 L6,-34 L8,-15 L4,-15 L6,0 L2,0 L0,-12 L-2,0 L-6,0 L-4,-15 L-8,-15 Z"/>
+      </g>
+    </g>
+    <rect x="840" y="300" width="240" height="220" fill="none" stroke="#c9824a" stroke-width="7"/>
+    <rect x="848" y="308" width="224" height="204" fill="none" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M836,296 L848,296 M1072,296 L1084,296 M836,524 L848,524 M1072,524 L1084,524" stroke="#ffcf6b" stroke-width="3"/>
+    <rect x="934" y="532" width="52" height="13" rx="2" fill="#c9824a"/>
+    <path d="M941,538.5 L979,538.5" stroke="#6a3e42" stroke-width="1.6" stroke-dasharray="6 3"/>
+
+    <!-- Kleine Rahmen an der Rückwand: Hubert mit Besen, daneben vier Siegel, eins davon schon in Gold -->
+    <rect x="738" y="332" width="68" height="88" fill="url(#bild-grund)" stroke="#c9824a" stroke-width="4"/>
+    <g fill="#2a181d">
+      <path d="M760,416 L758,384 Q760,368 772,366 L780,366 Q792,368 794,384 L792,416 Z"/>
+      <circle cx="776" cy="356" r="9"/>
+      <path d="M764,352 Q776,340 790,350 L794,354 L764,354 Z"/>
+      <path d="M796,358 L798,414" stroke="#2a181d" stroke-width="2.5"/>
+      <path d="M792,414 L804,414 L801,404 L795,404 Z"/>
+    </g>
+    <rect x="1114" y="332" width="68" height="88" fill="#4a2c33" stroke="#c9824a" stroke-width="4"/>
+    <circle cx="1134" cy="358" r="10" fill="#ffcf6b" stroke="#c9824a" stroke-width="2"/>
+    <circle cx="1162" cy="358" r="10" fill="none" stroke="#2a181d" stroke-width="3"/>
+    <circle cx="1134" cy="392" r="10" fill="none" stroke="#2a181d" stroke-width="3"/>
+    <circle cx="1162" cy="392" r="10" fill="none" stroke="#2a181d" stroke-width="3"/>
+    <path d="M1144,408 L1152,408" stroke="#c9824a" stroke-width="1.6"/>
+
+    <!-- Linke Wand: Porträt der Gründerin mit Hochsteckfrisur und Bleistift, die Augen blinzeln -->
+    <path d="M380,250 L520,286 L520,460 L380,456 Z" fill="#2a181d" stroke="#c9824a" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M388,261 L512,293 L512,452 L388,449 Z" fill="url(#bild-grund)"/>
+    <g fill="#2a181d">
+      <path d="M396,450 Q398,412 432,402 L438,390 Q426,380 426,358 Q426,334 450,330 Q474,330 476,356 Q477,380 464,392 L470,404 Q502,412 506,452 Z"/>
+      <circle cx="451" cy="320" r="14"/>
+      <path d="M436,326 Q451,334 466,326 L466,334 Q451,340 436,334 Z"/>
+    </g>
+    <path d="M436,302 L468,336" stroke="#ffcf6b" stroke-width="3" stroke-linecap="round"/>
+    <path d="M434,300 L438,304" stroke="#ff6a5a" stroke-width="3" stroke-linecap="round"/>
+    <g data-part="augen">
+      <ellipse cx="443" cy="360" rx="3" ry="2.6" fill="#ffcf6b"/>
+      <ellipse cx="459" cy="361" rx="3" ry="2.6" fill="#ffcf6b"/>
+    </g>
+    <path d="M430,472 L470,474 L470,484 L430,482 Z" fill="#c9824a"/>
+
+    <!-- Tür zur Rotunde mit Rahmen -->
+    <path d="M140,1014 L140,682 L340,572 L340,874 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M150,1007 L150,690 L330,590 L330,870 Z" fill="#33202a" stroke="#b5665a" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M166,994 L166,700 L314,618 L314,882 Z" fill="#2a181d"/>
+    <path d="M166,994 L166,940 L314,858 L314,882 Z" fill="#ff9a5a" opacity="0.12"/>
+    <path d="M150,672 L240,622 L330,572" fill="none" stroke="#c9824a" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Museumsschild -->
+    <path d="M440,640 L440,575 L500,555 L500,615 Z" fill="#4a2c33" stroke="#c9824a" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M450,590 L490,578 M450,604 L490,592 M450,618 L478,610" stroke="#c9824a" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Rechte Wand: Stillleben mit Ölkanne, Apfel und Zahnrad -->
+    <path d="M1540,250 L1400,286 L1400,460 L1540,456 Z" fill="#2a181d" stroke="#c9824a" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M1532,261 L1408,293 L1408,452 L1532,449 Z" fill="url(#bild-grund)"/>
+    <path d="M1408,420 L1532,414 L1532,449 L1408,452 Z" fill="#4a2c33"/>
+    <g fill="#2a181d">
+      <path d="M1446,420 L1440,380 Q1444,372 1458,370 L1464,358 L1470,358 L1474,370 Q1488,372 1490,380 L1486,420 Z"/>
+      <path d="M1442,384 L1414,350 L1418,346 L1450,378 Z"/>
+      <path d="M1488,380 Q1506,386 1500,404 Q1496,412 1486,410" fill="none" stroke="#2a181d" stroke-width="5"/>
+      <circle cx="1512" cy="410" r="9"/>
+      <path d="M1512,401 Q1514,394 1520,392" fill="none" stroke="#2a181d" stroke-width="2"/>
+    </g>
+    <circle cx="1424" cy="410" r="11" fill="none" stroke="#2a181d" stroke-width="7" stroke-dasharray="4 3.2"/>
+    <circle cx="1424" cy="410" r="8" fill="#2a181d"/>
+    <circle cx="1424" cy="410" r="3" fill="#c9824a"/>
+    <path d="M1452,476 L1488,472 L1488,482 L1452,486 Z" fill="#c9824a"/>
+
+    <!-- Rechte Wand: Büste von Professor Polygon auf einer Wandkonsole (kein Fuß auf der begehbaren Fläche) -->
+    <path d="M1446,664 L1492,664 L1480,700 Q1469,716 1458,700 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M1458,676 Q1469,684 1480,676" fill="none" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M1438,664 L1438,652 L1500,652 L1500,664 Z" fill="#33202a" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M1442,652 Q1440,624 1458,618 L1460,606 Q1446,598 1446,580 Q1446,560 1468,558 Q1488,558 1490,578 L1490,584 L1478,594 L1490,598 L1484,604 L1478,606 L1480,618 Q1498,624 1496,652 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M1450,572 Q1468,552 1488,568" fill="none" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M1456,722 L1482,722 L1482,732 L1456,732 Z" fill="#c9824a"/>
+
+    <!-- Boden: Fliesen in Fluchtlinien, Lichtfleck unter dem Oberlicht -->
+    <path d="M660,620 L1260,620 L1866,1080 L54,1080 Z" fill="url(#boden)"/>
+    <g stroke="#6a3e42" stroke-width="1.8" opacity="0.7">
+      <path d="M760,620 L388,1080 M860,620 L722,1080 M960,620 L960,1080 M1060,620 L1198,1080 M1160,620 L1532,1080"/>
+      <path d="M634,640 L1286,640 M581,680 L1339,680 M502,740 L1418,740 M397,820 L1523,820 M265,920 L1655,920"/>
+    </g>
+    <ellipse cx="960" cy="700" rx="320" ry="80" fill="url(#lichtfleck)"/>
+    <ellipse cx="960" cy="652" rx="170" ry="26" fill="url(#lichtpfuetze)"/>
+    <!-- Kissen für das Siegel (Platzierung 960,640) -->
+    <ellipse cx="960" cy="641" rx="22" ry="5.5" fill="#8e2c26" stroke="#c8443a" stroke-width="1.2"/>
+    <ellipse cx="960" cy="652" rx="34" ry="5" fill="#ffcf6b" opacity="0.12"/>
+
+    <!-- Vitrine 1 (hinten): Riesenstiefel. Flach gezeichnet, nie höher als ihr Loch tief ist -->
+    <g stroke-linejoin="round">
+      <path d="M982,715 L1138,715 L1138,698 L982,698 Z" fill="#33202a" stroke="#b5665a" stroke-width="1.3"/>
+      <path d="M990,665 L1130,665 L1138,698 L982,698 Z" fill="#2a181d"/>
+      <path d="M1030,692 L1032,672 L1050,670 L1054,684 Q1078,682 1088,692 Z" fill="#6a3e42" stroke="#c9824a" stroke-width="1"/>
+      <path d="M1030,692 L1088,692" stroke="#c9824a" stroke-width="2"/>
+      <path d="M990,665 L1130,665 L1138,698 L982,698 Z" fill="#bfe9f5" fill-opacity="0.22" stroke="#d8f6ff" stroke-width="1.3"/>
+      <path d="M1004,694 L1024,668 M1012,694 L1030,670" stroke="#fff8e0" stroke-width="1.4" opacity="0.45"/>
+      <rect x="1050" y="703" width="20" height="6" fill="#c9824a"/>
+    </g>
+    <!-- Vitrine 2: Kompass der Wegsuche -->
+    <g stroke-linejoin="round">
+      <path d="M732,815 L928,815 L928,790 L732,790 Z" fill="#33202a" stroke="#b5665a" stroke-width="1.3"/>
+      <path d="M740,750 L920,750 L928,790 L732,790 Z" fill="#2a181d"/>
+      <ellipse cx="830" cy="770" rx="30" ry="13" fill="#3a242b" stroke="#c9824a" stroke-width="2.5"/>
+      <ellipse cx="830" cy="770" rx="22" ry="9" fill="none" stroke="#6a3e42" stroke-width="1.5"/>
+      <path d="M806,765 L830,768 L856,776 L830,772 Z" fill="#ffcf6b"/>
+      <path d="M806,765 L830,768 L830,772 Z" fill="#ff6a5a"/>
+      <circle cx="830" cy="770" r="2" fill="#c9824a"/>
+      <path d="M740,750 L920,750 L928,790 L732,790 Z" fill="#bfe9f5" fill-opacity="0.22" stroke="#d8f6ff" stroke-width="1.3"/>
+      <path d="M754,786 L778,754 M764,786 L786,756" stroke="#fff8e0" stroke-width="1.4" opacity="0.45"/>
+      <rect x="818" y="799" width="24" height="7" fill="#c9824a"/>
+    </g>
+    <!-- Vitrine 3 (vorn): Lineal der Basislinie -->
+    <g stroke-linejoin="round">
+      <path d="M930,925 L1150,925 L1150,896 L930,896 Z" fill="#33202a" stroke="#b5665a" stroke-width="1.3"/>
+      <path d="M940,850 L1140,850 L1150,896 L930,896 Z" fill="#2a181d"/>
+      <path d="M966,880 L1112,866 L1116,876 L970,890 Z" fill="#c98a4e" stroke="#c9824a" stroke-width="1"/>
+      <path d="M984,877 L984,883 M1002,875 L1002,879 M1020,874 L1020,880 M1038,872 L1038,876 M1056,870 L1056,876 M1074,868 L1074,872 M1092,867 L1092,873" stroke="#33202a" stroke-width="1.5"/>
+      <path d="M948,890 L1134,868" stroke="#ff6a5a" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <path d="M940,850 L1140,850 L1150,896 L930,896 Z" fill="#bfe9f5" fill-opacity="0.22" stroke="#d8f6ff" stroke-width="1.3"/>
+      <path d="M956,892 L984,854 M968,892 L994,856" stroke="#fff8e0" stroke-width="1.4" opacity="0.45"/>
+      <rect x="1026" y="905" width="28" height="8" fill="#c9824a"/>
+    </g>
+  </g>
+
+  <g id="layer-mid-statue-links">
+    <!-- „Der Perspektivist“: rahmt den Saal mit einem Bilderrahmen ein -->
+    <path d="M550,790 L680,790 L690,802 L540,802 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <rect x="540" y="802" width="150" height="28" fill="#33202a"/>
+    <path d="M540,802 L690,802" stroke="#b5665a" stroke-width="1.3"/>
+    <rect x="596" y="809" width="38" height="12" fill="#c9824a"/>
+    <path d="M601,815 L629,815" stroke="#6a3e42" stroke-width="1.5" stroke-dasharray="4 2"/>
+    <g fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M584,790 L592,744 Q584,702 590,660 L584,616 Q588,596 606,592 L638,592 Q656,596 658,616 L652,660 Q660,702 652,744 L660,790 Z"/>
+      <path d="M612,594 L612,580 L630,580 L630,594 Z"/>
+      <circle cx="621" cy="564" r="18"/>
+      <path d="M606,552 Q621,540 636,552" fill="none" stroke="#b5665a" stroke-width="3"/>
+      <path d="M588,606 Q570,642 576,694 L590,694 Q586,652 600,620 Z"/>
+      <path d="M640,604 Q668,604 682,586 L690,594 Q676,616 646,620 Z"/>
+      <circle cx="684" cy="588" r="6"/>
+      <path d="M600,630 Q622,660 648,640 M596,700 Q622,720 650,704" fill="none" stroke="#6a3e42" stroke-width="1.8"/>
+    </g>
+    <rect x="674" y="546" width="44" height="38" fill="none" stroke="#3a242b" stroke-width="8"/>
+    <path d="M670,542 L722,542" stroke="#d98a62" stroke-width="1.6"/>
+  </g>
+
+  <g id="layer-mid-statue-rechts">
+    <!-- „Göttin der Geometrie“ mit Zirkel, breiter Mantel: dahinter verschwindet sogar Hubert -->
+    <path d="M1240,880 L1400,880 L1410,896 L1230,896 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <rect x="1230" y="896" width="180" height="34" fill="#33202a"/>
+    <path d="M1230,896 L1410,896" stroke="#b5665a" stroke-width="1.3"/>
+    <rect x="1294" y="905" width="54" height="14" fill="#c9824a"/>
+    <path d="M1300,912 L1342,912" stroke="#6a3e42" stroke-width="1.5" stroke-dasharray="5 2"/>
+    <g fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M1248,880 Q1262,800 1270,730 Q1262,690 1268,660 Q1272,640 1296,634 L1352,634 Q1378,640 1382,664 Q1388,700 1378,730 Q1388,800 1402,880 Z"/>
+      <path d="M1314,636 L1314,618 L1336,618 L1336,636 Z"/>
+      <circle cx="1325" cy="598" r="22"/>
+      <circle cx="1325" cy="572" r="10"/>
+      <path d="M1380,660 Q1404,694 1384,726 L1372,718 Q1386,694 1370,672 Z"/>
+      <path d="M1272,652 Q1250,662 1228,648 L1224,658 Q1250,678 1276,672 Z"/>
+      <circle cx="1226" cy="652" r="7"/>
+    </g>
+    <path d="M1286,700 Q1300,790 1290,872 M1326,690 Q1334,790 1326,874 M1364,700 Q1352,790 1362,872" fill="none" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M1226,640 L1204,730 M1226,640 L1248,728" stroke="#3a242b" stroke-width="7" stroke-linecap="round"/>
+    <path d="M1224,642 L1203,728 M1228,642 L1250,726" stroke="#d98a62" stroke-width="1.3"/>
+    <path d="M1210,700 Q1226,708 1244,700" fill="none" stroke="#3a242b" stroke-width="4"/>
+    <circle cx="1226" cy="638" r="5" fill="#c9824a"/>
+  </g>
+
+  <g id="layer-foreground">
+    <!-- Lichtkegel aus dem Oberlicht, liegt über allem und taucht Figuren hinten in Licht -->
+    <g data-part="lichtkegel">
+      <path d="M880,40 L1040,40 L1100,660 L820,660 Z" fill="url(#kegel)"/>
+      <path d="M914,40 L1006,40 L1040,660 L880,660 Z" fill="url(#kegel-kern)"/>
+    </g>
+    <g data-part="staub" fill="#fff8e0">
+      <circle cx="918" cy="180" r="2"/>
+      <circle cx="986" cy="230" r="1.6"/>
+      <circle cx="952" cy="300" r="2.2"/>
+      <circle cx="1010" cy="360" r="1.5"/>
+      <circle cx="900" cy="410" r="1.8"/>
+      <circle cx="972" cy="470" r="2"/>
+      <circle cx="1040" cy="520" r="1.6"/>
+      <circle cx="930" cy="560" r="1.8"/>
+      <circle cx="1002" cy="600" r="1.4"/>
+      <circle cx="946" cy="130" r="1.4"/>
+    </g>
+    <!-- Vorhang rechts mit Raffhalter -->
+    <path d="M1640,0 Q1600,300 1660,560 Q1700,820 1660,1080 L1920,1080 L1920,0 Z" fill="url(#vorhang)" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M1720,0 Q1700,400 1740,1080 M1800,0 Q1790,500 1820,1080 M1870,0 Q1866,500 1880,1080" fill="none" stroke="#4a2c33" stroke-width="4"/>
+    <path d="M1680,0 Q1650,280 1696,560 Q1730,800 1700,1080" fill="none" stroke="#3a242b" stroke-width="3"/>
+    <path d="M1650,560 Q1700,540 1740,580" fill="none" stroke="#c9824a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M1738,580 L1734,640 L1746,640 Z" fill="#c9824a"/>
+    <circle cx="1740" cy="578" r="7" fill="#ffcf6b"/>
+    <!-- Topfpalme links vorn, rahmt das Bild -->
+    <g fill="#2e1c22" stroke="#2e1c22" stroke-linejoin="round">
+      <path d="M58,1000 Q20,930 -20,912 Q30,914 66,990 Z"/>
+      <path d="M62,996 Q40,890 70,830 Q66,900 74,994 Z"/>
+      <path d="M70,996 Q100,900 150,880 Q114,920 80,1000 Z"/>
+      <path d="M66,998 Q120,950 170,962 Q118,966 76,1004 Z"/>
+      <path d="M60,1000 Q0,980 -30,1000 Q10,968 64,992 Z"/>
+    </g>
+    <path d="M18,1080 L112,1080 L104,1008 L26,1008 Z" fill="#2e1c22" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M22,1008 L108,1008 L108,1020 L22,1020 Z" fill="#33202a" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Kordelpfosten und Kordel -->
+    <g fill="#2e1c22" stroke="#d98a62" stroke-width="1.6">
+      <rect x="372" y="968" width="16" height="112"/>
+      <rect x="632" y="968" width="16" height="112"/>
+      <path d="M356,1080 L404,1080 L396,1064 L364,1064 Z"/>
+      <path d="M616,1080 L664,1080 L656,1064 L624,1064 Z"/>
+    </g>
+    <g data-part="kordel">
+      <path d="M388,968 Q510,1032 632,968" fill="none" stroke="#8e2c26" stroke-width="9" stroke-linecap="round"/>
+      <path d="M392,966 Q510,1026 628,966" fill="none" stroke="#c8443a" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <circle cx="380" cy="962" r="10" fill="#c9824a"/>
+    <circle cx="640" cy="962" r="10" fill="#c9824a"/>
+    <circle cx="377" cy="959" r="3" fill="#ffcf6b"/>
+    <circle cx="637" cy="959" r="3" fill="#ffcf6b"/>
+    <rect x="0" y="0" width="1920" height="1080" fill="url(#vignette)"/>
+  </g>
+
+  <g id="hotspots">
+    <path id="hotspot-tuer-foyer" d="M150,1007 L150,690 L330,590 L330,870 Z" fill="transparent"/>
+    <path id="hotspot-schild-tiefe" d="M440,640 L440,575 L500,555 L500,615 Z" fill="transparent"/>
+    <rect id="hotspot-gemaelde" x="840" y="300" width="240" height="220" fill="transparent"/>
+    <path id="hotspot-vitrine-1" d="M990,665 L1130,665 L1138,715 L982,715 Z" fill="transparent"/>
+    <path id="hotspot-vitrine-2" d="M740,750 L920,750 L928,815 L732,815 Z" fill="transparent"/>
+    <path id="hotspot-vitrine-3" d="M940,850 L1140,850 L1150,925 L930,925 Z" fill="transparent"/>
+    <rect id="hotspot-bueste" x="1434" y="554" width="70" height="182" fill="transparent"/>
+  </g>
+</svg>

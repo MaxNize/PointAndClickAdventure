@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800">
+  <!-- Lio, Volontär: schmal, langer Mantel mit hochgeschlagenem Kragen, Schal über der Schulter, Wuschelhaar mit Wirbel,
+       runde Brille in Cyan. Teilnamen und Drehpunkte sind fest (Vertrag). Gelenke enden in Scheiben um den Drehpunkt. -->
+  <defs>
+    <radialGradient id="lio-glow">
+      <stop offset="0" stop-color="#7fe3ff" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#7fe3ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="view-side">
+    <g data-part="arm-rechts" fill="#1d1417">
+      <g transform="rotate(-3 210 270)">
+        <circle cx="210" cy="272" r="19"/>
+        <path d="M192,268 C192,262 228,262 228,268 L225,400 L230,512 Q210,520 189,512 L195,400 Z"/>
+        <path d="M194,508 L226,508 Q229,530 220,543 Q210,551 200,543 Q191,530 194,508 Z"/>
+      </g>
+    </g>
+    <g data-part="bein-rechts" fill="#1d1417">
+      <circle cx="210" cy="530" r="16"/>
+      <path d="M195,520 L225,520 L224,770 L196,770 Z"/>
+      <path d="M192,764 L226,764 L232,770 Q254,775 258,787 Q258,797 248,797 L192,797 Z"/>
+    </g>
+    <g data-part="bein-links" fill="#140e10">
+      <circle cx="190" cy="530" r="16"/>
+      <path d="M175,520 L205,520 L204,770 L176,770 Z"/>
+      <path d="M172,764 L206,764 L212,770 Q234,775 238,787 Q238,797 228,797 L172,797 Z"/>
+    </g>
+    <g data-part="koerper" fill="#140e10">
+      <path d="M182,238 L198,248 L172,332 L154,396 L136,391 L152,328 Z" fill="#221619"/>
+      <path d="M141,380 L156,384 M145,366 L160,370" stroke="#7fe3ff" stroke-width="5"/>
+      <path d="M136,391 L134,404 L141,394 L143,406 L148,395 L151,407 L154,396 Z" fill="#221619"/>
+      <rect x="190" y="196" width="24" height="64"/>
+      <path d="M180,240 C196,232 222,234 232,246 L240,320 L234,420 L242,520 L263,686 Q198,701 130,693 L156,520 L162,420 L168,320 Z"/>
+      <path d="M162,412 L235,412 L236,428 L161,428 Z" fill="#1d1417"/>
+      <path d="M214,310 L238,310 L237,328 L215,328 Z" fill="#1d1417"/>
+      <rect x="221" y="288" width="10" height="30" rx="5" fill="#7fe3ff"/>
+      <path d="M178,254 L166,196 L202,238 Z"/>
+      <path d="M224,250 L240,208 L212,240 Z"/>
+      <path d="M180,222 L232,226 L237,252 L176,250 Z" fill="#221619"/>
+      <path d="M222,246 L238,248 L246,390 L226,394 Z" fill="#221619"/>
+      <path d="M227,362 L245,360 M228,375 L246,373" stroke="#7fe3ff" stroke-width="5"/>
+      <path d="M226,394 L228,406 L233,395 L237,407 L241,394 L245,404 L246,390 Z" fill="#221619"/>
+      <g data-part="kopf">
+        <path d="M184,220 C160,210 146,182 146,150 C146,108 172,84 206,84 C236,84 254,100 258,124 L260,136 L272,158 Q273,164 266,166 L262,168 L265,178 L260,184 L262,192 C258,206 244,214 226,216 L210,228 Z"/>
+        <path d="M267,128 L258,110 C250,84 228,70 202,68 L214,44 L188,68 C166,72 150,88 144,112 L128,120 L143,130 L139,158 L125,168 L142,176 L147,200 L162,194 L170,215 L186,206 C176,186 172,160 180,134 C194,116 222,108 248,114 Z"/>
+        <circle cx="244" cy="144" r="32" fill="url(#lio-glow)"/>
+        <path d="M232,142 L194,140" stroke="#7fe3ff" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="244" cy="144" r="14" fill="#7fe3ff" stroke="#140e10" stroke-width="4"/>
+        <circle cx="240" cy="139" r="3.5" fill="#ffffff" opacity="0.85"/>
+        <path d="M252,181 L266,179 L263,187 Z" fill="#2c1d22"/>
+        <g data-part="mund">
+          <path d="M238,180 L265,178 L260,184 L262,192 C258,206 244,214 226,216 L228,190 Z"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-links" fill="#140e10">
+      <g transform="rotate(-3 200 270)">
+        <circle cx="200" cy="272" r="19"/>
+        <path d="M182,268 C182,262 218,262 218,268 L215,400 L220,512 Q200,520 179,512 L185,400 Z"/>
+        <path d="M184,508 L216,508 Q219,530 210,543 Q200,551 190,543 Q181,530 184,508 Z"/>
+      </g>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+  <g id="view-front">
+    <g data-part="bein-links" fill="#140e10">
+      <circle cx="176" cy="530" r="16"/>
+      <path d="M161,520 L191,520 L190,770 L162,770 Z"/>
+      <path d="M158,764 L192,764 Q197,776 197,788 Q197,797 188,797 L152,797 Q145,797 147,789 Q150,776 158,764 Z"/>
+    </g>
+    <g data-part="bein-rechts" fill="#140e10">
+      <circle cx="224" cy="530" r="16"/>
+      <path d="M209,520 L239,520 L238,770 L210,770 Z"/>
+      <path d="M242,764 L208,764 Q203,776 203,788 Q203,797 212,797 L248,797 Q255,797 253,789 Q250,776 242,764 Z"/>
+    </g>
+    <g data-part="koerper" fill="#140e10">
+      <rect x="189" y="196" width="22" height="64"/>
+      <path d="M200,236 L174,238 C152,240 132,246 122,258 C116,272 138,288 147,302 L153,420 L146,500 L110,688 Q150,699 190,693 L200,616 L210,693 Q250,699 290,688 L254,500 L247,420 L253,302 C262,288 284,272 278,258 C268,246 248,240 226,238 Z"/>
+      <path d="M176,240 L200,330 L224,240 L212,238 L200,292 L188,238 Z" fill="#1d1417"/>
+      <path d="M200,330 L200,612" stroke="#261a1e" stroke-width="3"/>
+      <path d="M153,412 Q200,422 247,412 L247,428 Q200,438 153,428 Z" fill="#1d1417"/>
+      <path d="M150,312 L176,312 L175,330 L151,330 Z" fill="#1d1417"/>
+      <rect x="158" y="290" width="10" height="30" rx="5" fill="#7fe3ff"/>
+      <path d="M170,252 L146,194 L194,238 Z"/>
+      <path d="M230,252 L254,194 L206,238 Z"/>
+      <path d="M168,224 Q200,212 232,224 L238,252 Q200,264 162,252 Z" fill="#221619"/>
+      <path d="M212,248 L232,246 L238,392 L214,396 Z" fill="#221619"/>
+      <path d="M215,364 L237,361 M215,377 L238,374" stroke="#7fe3ff" stroke-width="5"/>
+      <path d="M214,396 L217,408 L222,397 L226,409 L230,396 L234,407 L238,392 Z" fill="#221619"/>
+      <g data-part="kopf">
+        <ellipse cx="144" cy="152" rx="8" ry="13"/>
+        <ellipse cx="256" cy="152" rx="8" ry="13"/>
+        <path d="M146,140 C146,102 170,86 200,86 C230,86 254,102 254,140 C254,180 232,212 200,215 C168,212 146,180 146,140 Z"/>
+        <path d="M140,156 L136,130 L126,120 L140,113 C138,84 160,64 192,60 L200,45 L211,60 C226,58 238,52 248,36 C249,52 246,62 253,71 C265,84 268,104 263,120 L274,127 L263,134 L260,156 C254,128 244,112 228,108 L214,120 L206,106 L186,118 L176,106 C160,112 148,128 146,156 Z"/>
+        <circle cx="176" cy="146" r="32" fill="url(#lio-glow)"/>
+        <circle cx="224" cy="146" r="32" fill="url(#lio-glow)"/>
+        <circle cx="176" cy="146" r="15" fill="#7fe3ff" stroke="#140e10" stroke-width="4"/>
+        <circle cx="224" cy="146" r="15" fill="#7fe3ff" stroke="#140e10" stroke-width="4"/>
+        <circle cx="171" cy="141" r="3.5" fill="#ffffff" opacity="0.85"/>
+        <circle cx="219" cy="141" r="3.5" fill="#ffffff" opacity="0.85"/>
+        <path d="M190,193 Q200,189 210,193 Q200,199 190,193 Z" fill="#2c1d22"/>
+        <g data-part="mund">
+          <path d="M168,189 L232,189 C228,204 216,214 200,215 C184,214 172,204 168,189 Z"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-links" fill="#140e10">
+      <g transform="rotate(4 124 270)">
+        <circle cx="124" cy="272" r="19"/>
+        <path d="M106,268 C106,262 142,262 142,268 L139,400 L144,512 Q124,520 103,512 L109,400 Z"/>
+        <path d="M108,508 L140,508 Q143,530 134,543 Q124,551 114,543 Q105,530 108,508 Z"/>
+      </g>
+    </g>
+    <g data-part="arm-rechts" fill="#140e10">
+      <g transform="rotate(-4 274 270)">
+        <circle cx="274" cy="272" r="19"/>
+        <path d="M256,268 C256,262 292,262 292,268 L289,400 L294,512 Q274,520 253,512 L259,400 Z"/>
+        <path d="M258,508 L290,508 Q293,530 284,543 Q274,551 264,543 Q255,530 258,508 Z"/>
+      </g>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+  <g id="view-back">
+    <g data-part="bein-rechts" fill="#140e10">
+      <circle cx="176" cy="530" r="16"/>
+      <path d="M161,520 L191,520 L190,770 L162,770 Z"/>
+      <path d="M158,764 L192,764 Q197,776 197,788 Q197,797 188,797 L152,797 Q145,797 147,789 Q150,776 158,764 Z"/>
+    </g>
+    <g data-part="bein-links" fill="#140e10">
+      <circle cx="224" cy="530" r="16"/>
+      <path d="M209,520 L239,520 L238,770 L210,770 Z"/>
+      <path d="M242,764 L208,764 Q203,776 203,788 Q203,797 212,797 L248,797 Q255,797 253,789 Q250,776 242,764 Z"/>
+    </g>
+    <g data-part="koerper" fill="#140e10">
+      <g data-part="kopf">
+        <ellipse cx="144" cy="152" rx="8" ry="13"/>
+        <ellipse cx="256" cy="152" rx="8" ry="13"/>
+        <path d="M146,140 C146,102 170,86 200,86 C230,86 254,102 254,140 C254,180 232,212 200,215 C168,212 146,180 146,140 Z"/>
+        <path d="M138,160 L127,130 L140,121 C137,86 158,64 189,60 C175,56 160,50 152,36 C168,46 182,52 196,57 L201,45 L209,60 C240,63 262,84 260,121 L273,128 L262,138 L262,160 C262,190 250,206 236,214 L226,205 L214,218 L200,207 L186,218 L174,205 L164,214 C150,206 140,190 138,160 Z"/>
+        <g data-part="mund">
+          <rect x="196" y="200" width="8" height="4"/>
+        </g>
+      </g>
+      <rect x="189" y="196" width="22" height="64"/>
+      <path d="M200,236 L174,238 C152,240 132,246 122,258 C116,272 138,288 147,302 L153,420 L146,500 L110,688 Q150,699 190,693 L200,616 L210,693 Q250,699 290,688 L254,500 L247,420 L253,302 C262,288 284,272 278,258 C268,246 248,240 226,238 Z"/>
+      <path d="M160,252 L150,198 Q200,186 250,198 L240,252 Q200,240 160,252 Z"/>
+      <path d="M200,500 L200,612" stroke="#261a1e" stroke-width="3"/>
+      <path d="M156,412 L244,412 L244,428 L156,428 Z" fill="#1d1417"/>
+      <path d="M216,240 L238,238 L244,386 L220,390 Z" fill="#221619"/>
+      <path d="M221,358 L243,355 M221,371 L244,368" stroke="#7fe3ff" stroke-width="5"/>
+      <path d="M220,390 L223,402 L228,391 L232,403 L236,390 L240,401 L244,386 Z" fill="#221619"/>
+    </g>
+    <g data-part="arm-rechts" fill="#140e10">
+      <g transform="rotate(4 124 270)">
+        <circle cx="124" cy="272" r="19"/>
+        <path d="M106,268 C106,262 142,262 142,268 L139,400 L144,512 Q124,520 103,512 L109,400 Z"/>
+        <path d="M108,508 L140,508 Q143,530 134,543 Q124,551 114,543 Q105,530 108,508 Z"/>
+      </g>
+    </g>
+    <g data-part="arm-links" fill="#140e10">
+      <g transform="rotate(-4 274 270)">
+        <circle cx="274" cy="272" r="19"/>
+        <path d="M256,268 C256,262 292,262 292,268 L289,400 L294,512 Q274,520 253,512 L259,400 Z"/>
+        <path d="M258,508 L290,508 Q293,530 284,543 Q274,551 264,543 Q255,530 258,508 Z"/>
+      </g>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+</svg>

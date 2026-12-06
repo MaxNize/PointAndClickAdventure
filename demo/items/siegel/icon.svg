@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="wachs" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ff8a7a"/>
+      <stop offset="1" stop-color="#c8443a"/>
+    </radialGradient>
+    <radialGradient id="messing" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffe2a0"/>
+      <stop offset="1" stop-color="#c9824a"/>
+    </radialGradient>
+  </defs>
+  <path d="M44,92 L30,120 L44,114 L52,124 L60,96 Z" fill="#c8443a"/>
+  <path d="M84,92 L98,120 L84,114 L76,124 L68,96 Z" fill="#a8362e"/>
+  <path d="M64,10 Q74,14 80,12 Q86,20 94,20 Q96,28 104,32 Q102,40 108,46 Q102,52 106,60 Q100,66 102,74 Q94,78 94,86 Q86,88 82,96 Q74,94 66,100 Q58,94 50,98 Q44,90 36,88 Q34,80 26,76 Q28,68 22,62 Q28,56 24,48 Q30,42 28,34 Q36,30 38,22 Q46,22 52,14 Q58,16 64,10 Z" fill="url(#wachs)" stroke="#8e2c26" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="64" cy="56" r="27" fill="url(#messing)" stroke="#ffcf6b" stroke-width="3"/>
+  <path d="M64,38 L68.5,50.5 L81.5,51 L71,59 L75,72 L64,64.5 L53,72 L57,59 L46.5,51 L59.5,50.5 Z" fill="#c9824a" stroke="#8a5530" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
