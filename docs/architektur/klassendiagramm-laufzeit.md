@@ -131,7 +131,6 @@ classDiagram
         dispatch(command) CommandResult
         runEffects(effects) CommandResult
         setFlag(flag, on?)
-        startCutsceneAt(cutscene, step) CommandResult
         speak(actor, durationMs)
         ended() boolean, errors() RuntimeError[]
     }
