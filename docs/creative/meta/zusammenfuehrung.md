@@ -42,7 +42,7 @@ Was aus welcher Quelle übernommen wurde und was sich dadurch geändert hat. Que
 
 ## Benedict mitsehen
 
-Diese Punkte ändern Entscheidungen von Benedict. Er sollte zustimmen, bevor sie als endgültig gelten.
+Diese Punkte ändern Entscheidungen von Benedict. Er sollte zustimmen, bevor sie als endgültig gelten. Erledigte Punkte entfernt der Skill `mitsehen`.
 
 1. Vitas Vater lebt (statt Selbstmord, FG-02).
 2. Was der Professor weiß: Er weiß, dass der Meteor seine Mutter geleert hat, und ist von der Gründerfamilie belogen (statt „kennt die Ursache nicht“, KI-08 G1, KI-17). Seine drei Hoffnungen müssen neu gefasst werden (OP-15).
@@ -55,7 +55,7 @@ Diese Punkte ändern Entscheidungen von Benedict. Er sollte zustimmen, bevor sie
 
 ## Fabian mitsehen
 
-Diese Punkte ändern Fabians Weltlore oder schreiben ihm etwas zu, das er nicht selbst eingetragen hat. Er sollte zustimmen.
+Diese Punkte ändern Fabians Weltlore oder schreiben ihm etwas zu, das er nicht selbst eingetragen hat. Er sollte zustimmen. Erledigte Punkte entfernt der Skill `mitsehen`.
 
 1. Marionetten gestrichen. Weltlore Abschnitt 10 und die Änderungsvorschläge behielten sie.
 2. Das Intro ersetzt Weltlore Abschnitt 2 („Der erste Beter stammt aus der Gründerfamilie“). Daraus entsteht OP-01.
