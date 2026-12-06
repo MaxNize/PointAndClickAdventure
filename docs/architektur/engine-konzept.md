@@ -58,7 +58,7 @@ Die Darstellung übersetzt Klicks in **semantische Befehle**. Der Kern kennt kei
 | `skip()` | Sprechtext oder Zwischensequenz überspringen |
 | `save()` / `load()` | Spielstand speichern (FA-E-21) oder aus dem Speicherplatz laden (NF-V-03), beides nur im Ruhezustand |
 
-Der Kern meldet Änderungen als Ereignisse über den Event-Bus, z. B. `roomEntered`, `actorMoved`, `say`, `flagChanged`, `inventoryChanged`, `dialogOpened`, `cutsceneStarted`, `gameEnded`, `error`. Jedes Ereignis hat einen Typ im Kern.
+Der Kern meldet Änderungen als Ereignisse über den Event-Bus, z. B. `roomEntered`, `actorMoved`, `say`, `flagChanged`, `inventoryChanged`, `dialogOpened`, `cutsceneStarted`, `gameEnded`, `error`, `startedAt` (Start an einer Stelle im Inhalt, z. B. Sequenz ab Schritt n, FA-DEV-14). Jedes Ereignis hat einen Typ im Kern.
 
 Der [Lösungsweg](asset-vertrag/ablauf.md#lösungsweg) besteht aus denselben Befehlen. Deshalb kann ihn ein Test ohne Browser abspielen (NF-V-02).
 
@@ -86,7 +86,7 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 - `getState()` liefert den Zustand als JSON-Kopie (`StateSnapshot` in `core/runtime/state.ts`, Flags als sortierte Liste, Inventar als Objekt).
 - `dispatch(command)` schickt einen Befehl wie die Darstellung und liefert `{ ok: true }` oder `{ ok: false, error: { code, message } }`. `runEffects(effects)` führt eine Effektliste aus wie eine Aktion im Spiel und antwortet genauso (FA-E-17).
 - Der Zugang liegt in `src/engine/dev/testHandle.ts`. `render/useRuntime.ts` lädt ihn dynamisch, nur bei `import.meta.env.DEV`. Der Produktions-Build enthält ihn nicht (FA-DEV-06). Tests warten auf ihn (`waitForEngine` in `e2e/helpers/raum.ts`). `setFlag(flag, on?)` setzt oder löscht ein Flag (FA-E-23). `ended()` sagt, ob das Spiel beendet ist, `errors()` liefert alle `error`-Ereignisse seit dem Laden (FA-E-22). `getRecording()` liefert den aufgezeichneten Lösungsweg mit Zustand, `atRest` und `untracked` (FA-DEV-11, [Rekorder](asset-vertrag/ablauf.md#lösungsweg)). `save()` und `load()` speichern und laden wie die Knöpfe (FA-E-21, NF-V-03). Neue Funktionen kommen in `EngineTestHandle` dazu.
-- URL-Parameter für Autoren liest `src/engine/dev/urlStart.ts`, ebenso dynamisch aus `useRuntime` geladen, nach `start()` und einmal je Laufzeit: `?cutscene=<id>&step=<n>` (FA-DEV-14). Fehler zeigt das DEV-Overlay mit Code.
+- URL-Parameter für Autoren liest `src/engine/dev/urlStart.ts`, ebenso dynamisch aus `useRuntime` geladen, nach `start()` und einmal je Laufzeit: `?cutscene=<id>&step=<n>` (FA-DEV-14, `startCutsceneAt` in `core/runtime/startAt.ts`). Fehler zeigt das DEV-Overlay mit Code.
 
 ## Eingabe
 
