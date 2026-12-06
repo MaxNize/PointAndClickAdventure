@@ -29,6 +29,8 @@ Was beim Zusammenführen geändert, gestrichen oder neu als Lücke erkannt wurde
 |---|---|
 | [story/](story/README.md) | Die Story: [story-outline/](story/README.md#story-outline) (Outline, Welt und Regeln), [game/](story/README.md#game) (was davon ins Spiel kommt: Kapitel, Enden, Hinweise), [storyboard/](story/storyboard/README.md) (Bildabfolgen für Intro und Sequenzen) |
 | [figuren/](figuren/README.md) | Ein Ordner pro Figur mit Beschreibung (`<figur>.md`) und Assets, dazu die [Übersicht](figuren/uebersicht.md) mit Beziehungen |
+| [szenen/](szenen/README.md) | Ein Ordner pro Szene mit Raum, Spiellogik und spielbarer Vorschau |
+| [guides/](guides/figuren-styleguide/README.md) | Leitfäden: [Figuren-Styleguide](guides/figuren-styleguide/README.md) |
 | [meta/](meta/README.md) | Fragen an Creative, offene Punkte, Protokoll, Kapitelzitate, Glossar, Engine-Bedarf, Abgrenzung, Arbeitsweise |
 
 Außerdem hier: [Artstyle](artstyle.md), [Gegenstände](gegenstaende.md) und [Mit der Engine arbeiten](mit-der-engine-arbeiten.md).
