@@ -90,7 +90,7 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):**
 
 ## Widerstand
 
-- **Idee (Fabian, nicht entschieden):** Vitas leiblicher Vater ist gegen die Regierung und wird verfolgt. Laut Charakterkonzept wird er Anführer einer Rebellion und schreibt Gedichte, um die Leute zu „wecken“.
+- Vitas leiblicher Vater als Rebell: Idee von Fabian, IDEE-01 in [ideen.md](../../meta/ideen.md).
 - Offen (NA-06): Gibt es weitere Zweifler? **Vorschlag (KI):** Die Rebellion wirkt im ersten Durchgang wie Spinnerei und hat am Ende recht.
 
 ## Namen

@@ -12,7 +12,7 @@ Wie Creative an der Story arbeitet. Gesammelt aus dem alten Story-Ordner (README
 
 - Entschieden: mit Name in Klammern, z. B. *(Fabian)*, und Frage-ID, wenn es eine gibt.
 - Nicht entschieden: **Vorschlag (KI)** oder *(KI-Vorschlag)*.
-- Ideen von euch, die noch nicht entschieden sind: **Idee (Name), nicht entschieden**.
+- Ideen von euch, die noch nicht entschieden sind: stehen mit Name und Datum in [ideen.md](ideen.md), nicht im Kanon.
 - Offene Fragen: alte ID (`KI-`, `AL-`, `PL-`, `RS-`, `NA-`, `ZL-`, `FG-`, `EN-`, `KA-`, `ST-`, `ME-`) oder neu `OP-nn` in [offene-punkte.md](offene-punkte.md).
 
 ## Regeln für die KI
@@ -29,7 +29,9 @@ Aus Fehlern im bisherigen Verlauf gelernt (alter `ki-plan.md`, Abschnitt „Beob
 
 ## Werkzeuge
 
-- Der Skill `story` (`.claude/skills/story/SKILL.md`) betreut diesen Ordner. Ihr beantwortet die Fragen in [fragen.md](fragen.md) oder schreibt ihm im Chat. Er trägt die Antworten in die Themendateien ein, pflegt [offene-punkte.md](offene-punkte.md) und [protokoll.md](protokoll.md) und stellt die nächsten Fragen.
+- Der Skill `story` (`.claude/skills/story/SKILL.md`) betreut diesen Ordner. Ihr beantwortet die Fragen in [fragen.md](fragen.md) oder schreibt ihm im Chat. Er trägt die Antworten in die Themendateien ein, legt die Rolle der Figuren in der Handlung fest, pflegt [offene-punkte.md](offene-punkte.md), [protokoll.md](protokoll.md), [glossar.md](glossar.md) und [ideen.md](ideen.md) und stellt die nächsten Fragen.
+- Nur `story` schreibt [fragen.md](fragen.md). Andere Creative-Skills legen ihre Fragen als `OP-` in [offene-punkte.md](offene-punkte.md) an, `story` stellt sie.
+- Die Skills committen und pushen nicht selbst. Ihr prüft die Änderungen und committet sie oder bittet den Skill ausdrücklich darum.
 - Figurengrafiken, Generatoren und der Figuren-Styleguide liegen unter `docs/creative/figuren/`. Der [Artstyle](../guides/artstyle.md) ist die Stilreferenz für das ganze Spiel.
 
 ## Projektregeln, die auch für Creative gelten
