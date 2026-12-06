@@ -47,6 +47,12 @@ test("NF-V-01: Figur ohne oder mit ungültiger viewBox meldet svg.viewbox", () =
   assert.deepEqual(codes(replace(FIGUR, 'viewBox="0 0 200 400"', 'viewBox="0 0 200 0"')), ["svg.viewbox"]);
 });
 
+test("FA-G-11: Inventar-Icon mit anderer viewBox als 0 0 128 128 meldet svg.viewbox", () => {
+  const ICON = "content/items/kugel/icon.svg";
+  assert.deepEqual(found(replace(ICON, 'viewBox="0 0 128 128"', 'viewBox="0 0 64 64"')), [`svg.viewbox ${ICON} viewBox muss „0 0 128 128“ sein`]);
+  assert.deepEqual(codes(append(ICON, '<rect onclick="x()" width="1" height="1"/>')), ["svg.forbidden-attribute"]);
+});
+
 for (const el of ["<image href=\"#x\"/>", "<text>Hallo</text>", "<script>1</script>", "<foreignObject/>", "<style>g{}</style>"]) {
   test(`NF-V-01: verbotenes Element ${el.match(/^<(\w+)/)[1]} meldet svg.forbidden-element`, () => {
     assert.deepEqual(codes(append(KUGEL, el)), ["svg.forbidden-element"]);
@@ -90,7 +96,7 @@ test("NF-V-01: Hotspot außerhalb der Gruppe hotspots meldet room.hotspot-outsid
 
 test("NF-V-01: Hotspot nur im SVG meldet svg.hotspot-unmapped, nur in room.json room.hotspot-missing-in-svg", () => {
   assert.deepEqual(found(replace(ROOM_SVG, "hotspot-kiste", "hotspot-truhe")), [
-    `svg.hotspot-unmapped ${ROOM_SVG} Zeile 22: „hotspot-truhe“ hat keinen Eintrag in room.json`,
+    `svg.hotspot-unmapped ${ROOM_SVG} Zeile 25: „hotspot-truhe“ hat keinen Eintrag in room.json`,
     `room.hotspot-missing-in-svg ${ROOM_JSON} hotspots.hotspot-kiste: kein Element im SVG`,
   ]);
 });

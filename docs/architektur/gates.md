@@ -10,7 +10,7 @@
 | 2 | Code-Gates NF-W-02, NF-W-04, NF-W-05 mit ESLint über `tools/lint/lint.mjs` | `ci.lint_failed` |
 | 3 | jede versionierte `*.test.mjs` einzeln mit `node --test` | `ci.test_failed` |
 | 4 | Doku-Gates EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
-| 5 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts`, Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
+| 5 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
 
 Ein Fehler steht als `<regel> <datei> <meldung>` auf stderr, darüber die Ausgabe der Prüfung selbst (z. B. `docs.link_broken <datei>:<zeile>` oder der rote Test). Exit-Code ungleich 0.
 
@@ -52,7 +52,7 @@ node --test "tools/check/docs/*.test.mjs"    # Tests der Gates
 
 Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 
-### Konfiguration (Gate-Dateien, Freigabe durch Architekten, EP-11)
+### Konfiguration (Gate-Dateien, Freigabe durch Architekten freiwillig, EP-11)
 
 | Datei | Inhalt |
 |---|---|
@@ -75,17 +75,17 @@ Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 
 ## GitHub-Ruleset
 
-Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Änderungen geben nur Architekten frei (EP-11). EP-11 ergänzt später dasselbe Ruleset.
+Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Eine Freigabe ist freiwillig (EP-03, EP-11). EP-11 ergänzt später dasselbe Ruleset.
 
 | ID | Regel im Ruleset | Wirkung |
 |---|---|---|
 | EP-02 | `required_status_checks` | Merge nur bei grünem Check `ci-status` (Job in [`ci.yml`](../../.github/workflows/ci.yml)) aus GitHub Actions (`integration_id` 15368). Der Branch muss nicht auf dem neuesten Stand von `main` sein (`strict_required_status_checks_policy: false`). |
-| EP-03 | `pull_request` | Merge nur per PR mit 1 Freigabe einer anderen Person. Neue Commits machen die Freigabe ungültig, den letzten Push gibt jemand anderes frei. |
+| EP-03 | `pull_request` | Merge nur per PR. Eine Freigabe ist freiwillig (0 Approvals). |
 | EP-04 | `non_fast_forward` | Force-Push auf `main` wird abgewiesen. |
 
 Den Job `ci-status` nicht umbenennen und ihm keinen Pfadfilter geben: Sonst wartet jeder PR auf einen Check, der nie kommt. `tools/repo/ruleset.test.mjs` prüft das.
 
-**Stand 2026-11-29:** Auf GitHub ist das Ruleset noch nicht eingespielt (`rules/branches/main` liefert `[]`). Bis dahin erzwingt GitHub keine der Regeln.
+**Stand 2026-12-06:** Auf GitHub ist das Ruleset noch nicht eingespielt (`rules/branches/main` liefert `[]`). Bis dahin erzwingt GitHub keine der Regeln.
 
 Einspielen kann nur ein Admin des Repos, vom aktuellen `main` aus:
 

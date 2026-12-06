@@ -9,7 +9,7 @@ Die Engine stellt **schlanke Werkzeuge** bereit. Sie schreiben oder zeigen nur d
 | Weg | Bewertung |
 |---|---|
 | Spiellogik komplett von Hand in den Assets | verworfen. Räumliche Daten (Polygone, Laufpunkte, Drehpunkte) lassen sich ohne Blick aufs Bild nicht verlässlich setzen. Fehler fallen erst spät auf. |
-| Eigenes Adventure-Studio mit Timeline- und Knoten-Editor | verworfen. Übersteigt die Kapazität von zwei Fullstack-Entwicklern im Semester und konkurriert mit der Engine. |
+| Eigenes Adventure-Studio mit Timeline- und Knoten-Editor | verworfen. Übersteigt die Kapazität des Teams im Semester und konkurriert mit der Engine. |
 | **Schlanke Werkzeuge über dem JSON-Vertrag** | gewählt. Räumliches setzt Creative im Spiel, Erzählerisches schreibt ein Agent aus einer Prosa-Beschreibung. |
 
 ## Wer schreibt was
@@ -29,11 +29,11 @@ Die Engine stellt **schlanke Werkzeuge** bereit. Sie schreiben oder zeigen nur d
 1. **Gerüst anlegen:** `make new-room ID=<raum-id>` erzeugt Ordner, `room.json` und einen leeren SVG-Rahmen (FA-DEV-09).
 2. **Grafik erzeugen:** Raum-SVG mit Claude Design nach [Briefing](claude-design-briefing.md), ablegen als `room.svg`.
 3. **Validator grün:** Der Validator im Watch-Modus zeigt Fehlercodes direkt im Spiel (FA-DEV-07).
-4. **Räumliches setzen:** Im Entwicklungsmodus das Raum-Overlay öffnen. Begehbare Fläche, Spawns, `walkTo`-Punkte, Tiefe und Basislinien per Klick setzen, Figur zur Probe durch den Raum ziehen. Speichern schreibt `room.json` (FA-DEV-10).
+4. **Räumliches setzen:** Im Entwicklungsmodus das Raum-Overlay öffnen. Begehbare Fläche, Spawns, `walkTo`-Punkte, Tiefe und Basislinien per Klick setzen, Figur zur Probe durch den Raum ziehen. Speichern schreibt `room.json` (FA-DEV-10). Stand: Das Overlay verschiebt bisher nur die Punkte der begehbaren Fläche, der Rest steht noch im JSON.
 5. **Interaktionen beschreiben:** In Prosa nach der Vorlage unten. Ein Agent schreibt daraus Hotspot-Aktionen, Dialoge und Zwischensequenzen und führt den Validator aus.
-6. **Im Spiel prüfen:** Hot Reload lädt jede Änderung am aktuellen Spielzustand (FA-DEV-08). Dialoge und Sequenzen lassen sich direkt starten (FA-DEV-13, FA-DEV-14). Der Inhaltsgraph zeigt, wo Flags und Gegenstände gesetzt und gelesen werden (FA-DEV-12).
+6. **Im Spiel prüfen:** Hot Reload zeigt jede gespeicherte Änderung unter `content/` ohne Neuladen der Seite. Raum, Position, Blickrichtung, Flags und Inventar bleiben (FA-DEV-08). Dialoge und Sequenzen lassen sich direkt starten (FA-DEV-13, FA-DEV-14). Der Inhaltsgraph zeigt, wo Flags und Gegenstände gesetzt und gelesen werden (FA-DEV-12).
 7. **Lösungsweg ergänzen:** Den neuen Abschnitt im Entwicklungsmodus durchspielen, der Rekorder schreibt die Schritte in `walkthrough.json`, Checkpoints per Knopf (FA-DEV-11).
-8. **PR:** Validator und Lösungsweg-Test laufen im Gate (NF-V-01, NF-V-02). Freigabe nach der Freigaberegel in den [Entscheidungen](../entscheidungen.md), nie durch den Autor (EP-03).
+8. **PR:** Validator und Lösungsweg-Test laufen im Gate (NF-V-01, NF-V-02). Review freiwillig ([Entwicklungsprozess](../prozess/entwicklungsprozess.md#review-freiwillig), EP-03).
 
 ## Vorlage Prosa-Beschreibung
 
@@ -67,16 +67,26 @@ Positionen beschreibt Creative nur grob. Die genauen Koordinaten setzt Creative 
 | FA-DEV-07 | Validator im Watch-Modus | Overlay im Spiel | Fehlercode und Datei sichtbar |
 | FA-DEV-08 | Hot Reload von `content/` | Entwicklungs-Build | Änderung sichtbar, Spielzustand bleibt |
 | FA-DEV-09 | Gerüst-Generator | `make new-room`, `make new-character`, `make new-item`, `make new-recipe` | vertragskonforme Startdateien |
-| FA-DEV-10 | Raum-Overlay | Overlay im Spiel, schreibend | Koordinaten in `room.json`, Drehpunkte in `character.json` |
+| FA-DEV-10 | Raum-Overlay, Drehpunkte in der Figuren-Vorschau | Overlay im Spiel und in `/?dev=figuren`, schreibend | Koordinaten in `room.json`, Drehpunkte in `character.json` |
 | FA-DEV-11 | Lösungsweg-Rekorder | Entwicklungsmodus | `walkthrough.json` mit Checkpoints |
 | FA-DEV-12 | Inhaltsgraph | Skript, nur lesend | Graph: wo jedes Flag und jeder Gegenstand gesetzt und gelesen wird, Dialogverläufe |
 | FA-DEV-13 | Dialog direkt starten | URL-Parameter `?dialog=<id>&node=<knoten>` | Dialog am gewählten Knoten |
 | FA-DEV-14 | Zwischensequenz ab Schritt | URL-Parameter `?cutscene=<id>&step=<n>` | Sequenz ab Schritt n |
 | FA-DEV-15 | Figuren-Vorschau | Seite im Entwicklungsmodus, `/?dev=figuren` | alle Animationen je Ansicht abspielbar |
 
-**Agenten-Skills** (Projektdateien, keine FA): „Raum aus Prosa-Beschreibung anlegen“, „Dialog anlegen“, „Zwischensequenz anlegen“, „Animation anlegen“. Jeder Skill liest den Asset-Vertrag, schreibt nur unter `content/` und endet mit dem Validator-Lauf (`npm run validate`). Die ersten drei liegen unter [`.claude/skills/`](../../.claude/skills/), „Animation anlegen“ folgt mit der Figuren-Vorschau (FA-DEV-15). Einstieg für Creative: [Mit der Engine arbeiten](../creative/mit-der-engine-arbeiten.md).
+**Agenten-Skills** (Projektdateien, keine FA): „Raum aus Prosa-Beschreibung anlegen“, „Dialog anlegen“, „Zwischensequenz anlegen“, „Animation anlegen“. Jeder Skill liest den Asset-Vertrag, schreibt nur unter `content/` und endet mit dem Validator-Lauf (`npm run validate`). Die ersten drei liegen unter [`.claude/skills/`](../../.claude/skills/), „Animation anlegen“ folgt mit der Figuren-Vorschau (FA-DEV-15). Einstieg für Creative: [Mit der Engine arbeiten](../creative/guides/mit-der-engine-arbeiten.md).
 
 **Schreibweg:** Werkzeuge im Browser schreiben über einen Endpunkt des Vite-Dev-Servers (`/__dev/content`). Er nimmt nur JSON-Dateien unter `content/` an und existiert nur im Entwicklungs-Build (FA-DEV-06). SVG-Dateien schreibt kein Werkzeug.
+
+Umgesetzt mit FA-DEV-10: Plugin in `tools/dev/devContent.mjs`, registriert in `vite.config.ts` nur für den Dev-Server (`apply: "serve"`), Browser-Seite in `src/engine/dev/schreibweg/devContent.ts`.
+
+| Anfrage | Antwort |
+|---|---|
+| `GET /__dev/content?path=content/<…>.json` | 200, Dateitext unverändert |
+| `PUT /__dev/content?path=content/<…>.json`, Body JSON, `Content-Type: application/json` | 200, `{ "path": "<pfad>" }`. Geschrieben mit 2 Leerzeichen Einrückung und Zeilenumbruch am Ende, Schlüssel in der Reihenfolge des Bodys |
+| Fehler | 4xx/5xx, `{ "code": "dev.<grund>", "message": "…" }`, Codes in den [Fehlercodes](asset-vertrag/fehlercodes.md) |
+
+`path` ist der logische Pfad wie in den Fehlermeldungen. Er zeigt auf eine vorhandene Datei im Inhaltsordner (`CONTENT_DIR`, im E2E-Lauf `e2e/fixtures/content`). Werkzeuge lesen die Datei frisch, ändern nur ihre Felder und schreiben die ganze Datei zurück, so bleiben Schlüsselreihenfolge und Änderungen von außen erhalten. Kompakt geschriebene Arrays wie `[[100, 700], …]` stehen nach dem ersten Speichern ausgeschrieben untereinander, `1.0` wird zu `1`.
 
 **Bewusst nicht gebaut:** Timeline-Editor für Zwischensequenzen, grafischer Dialog-Editor, eigenes Zeichenwerkzeug.
 

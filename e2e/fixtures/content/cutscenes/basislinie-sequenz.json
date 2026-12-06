@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "basislinie-sequenz",
+  "steps": [
+    { "type": "walkTo", "character": "figur-b", "x": 1000, "y": 850 },
+    { "type": "setFlag", "flag": "basislinie-sequenz-gesehen" }
+  ]
+}

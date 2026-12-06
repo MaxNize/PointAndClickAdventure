@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import gsap from "gsap";
-import { buildTimeline } from "./player.ts";
+import { buildTimeline, playRoomAnimation } from "./player.ts";
 import { trackTimeline } from "./timeline.ts";
 
 const track = (keyframes) => {
@@ -48,4 +48,29 @@ test("FA-DEV-15: delay verschiebt nur den Start, Deckkraft und Skalierung werden
   at(tl, 0.5);
   close(a.pose.opacity, 0.5);
   close(a.pose.scale, 1.5);
+});
+
+/** Teil und Raum ohne DOM: nur, was playTracks liest und schreibt. */
+function fakeRoom(part) {
+  const attrs = new Map();
+  const el = {
+    closest: () => null,
+    getAttribute: (n) => attrs.get(n) ?? null,
+    setAttribute: (n, v) => attrs.set(n, String(v)),
+    removeAttribute: (n) => attrs.delete(n),
+  };
+  const root = { closest: () => null, querySelectorAll: (sel) => (sel === `[data-part="${part}"]` ? [el] : []) };
+  return { root, el };
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test("FA-E-24: delay einer Raumanimation verschiebt den Start auch beim Abspielen, stop stellt die Ruhepose her", async () => {
+  const { root, el } = fakeRoom("blase");
+  const handle = playRoomAnimation(root, { part: "blase", duration: 1, delay: 1, keyframes: [{ t: 0, y: 0 }, { t: 1, y: -100 }] });
+  await wait(200);
+  assert.equal(el.getAttribute("transform"), null, "vor Ablauf von delay steht das Teil still");
+  await wait(1200);
+  assert.match(el.getAttribute("transform") ?? "", /^translate\(0 -\d/);
+  handle.stop();
+  assert.equal(el.getAttribute("transform"), null);
 });

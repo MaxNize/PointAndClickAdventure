@@ -1,6 +1,6 @@
 # Entwicklungsprozess
 
-Scrum im Projekt, für Menschen und Agenten. Das Board ist das [GitHub-Projekt Nr. 6](https://github.com/users/MaxNize/projects/6). Rollen stehen in [Stakeholder und Rollen](../voranalyse/01-stakeholder-und-rollen.md).
+Scrum im Projekt, für Menschen und Agenten. Das Board ist das [GitHub-Projekt Nr. 6](https://github.com/users/MaxNize/projects/6). Rollen stehen in [Stakeholder und Rollen](../voranalyse/01-stakeholder-und-rollen.md), die Teamvereinbarung als GRPI-Modell in der [README](../../README.md#team).
 
 ## Sprints
 
@@ -47,22 +47,18 @@ Ein Ticket ist fertig, wenn alles gilt:
 1. Das Akzeptanzkriterium ist durch einen Test belegt, der die Story-ID im Namen trägt (EP-07).
 2. `make ci` endet nach der letzten Änderung mit Exit-Code 0 (EP-01). Befehl und Exit-Code stehen im PR.
 3. Der PR nutzt die Vorlage, trägt die Story-ID im Titel (EP-08), enthält `Closes #n` und den Abschnitt „KI-Beteiligung“.
-4. Der PR ist freigegeben (siehe unten).
-5. Der PO hat die Story gegen das Akzeptanzkriterium abgenommen, **vor dem Merge**.
-6. Doku und Verweise sind im selben PR nachgezogen.
+4. Doku und Verweise sind im selben PR nachgezogen.
 
-## Freigabe und Abnahme
+## Review (freiwillig)
 
-| Thema | Freigabe durch |
-|---|---|
-| Anforderungen, Doku, Prozess | der PO |
-| Code, Pipeline, Konfiguration | Lars |
-| Gate-Dateien, `AGENTS.md` | die Architekten (EP-11) |
-| Kleinigkeiten, z. B. Tippfehler | jede Person außer dem Autor |
+Seit der Retro ist ein Review nicht mehr Pflicht. Ein PR lässt sich mit grünem `ci-status` (EP-02) auch ohne Freigabe mergen. Das Ruleset verlangt 0 Approvals (EP-03, [Ruleset](../architektur/gates.md#github-ruleset)). Das gilt auch für Gate-Dateien und `AGENTS.md` (EP-11): Eine Architekten-Freigabe ist freiwillig. Eine Abnahme durch den PO vor dem Merge gibt es nicht mehr.
 
-Der Autor gibt seinen PR nie selbst frei (EP-03). Wer einen Agenten startet, gilt als Autor. Die **Abnahme** ist davon getrennt: Der PO prüft die Story gegen das Akzeptanzkriterium und ist dafür Reviewer im PR. Hat der PO die Story selbst umgesetzt, nimmt der Scrum Master ab (PR-02).
+- **Wann ein Review sinnvoll ist:** bei Änderungen, die du selbst nicht sicher einschätzt, bei Gate-Dateien, bei größeren Umbauten der Engine. Wer prüfen soll, bittet die Person im PR.
+- **Wer reviewt:** jede Person außer dem Autor. Wer einen Agenten startet, gilt als Autor. Zuständigkeit als Orientierung: Anforderungen, Doku und Prozess der PO, Code, Pipeline und Konfiguration Lars, Gate-Dateien die Architekten.
+- **Gate-Regel bleibt:** Ein Gate wird nie geändert, um einen roten Lauf grün zu machen. Gate-Änderungen kommen in einen eigenen PR mit Begründung ([AGENTS.md](../../AGENTS.md)).
+- **Akzeptanzkriterium:** Der Autor prüft es selbst und belegt es durch den Test mit Story-ID (EP-07). Der PO kann die Story nach dem Merge ansehen und das Ticket zurücksetzen, wenn das Kriterium nicht erfüllt ist.
 
-Die Regel ist beschlossen ([Entscheidungen](../entscheidungen.md)). Das Ruleset für `main` erzwingt eine Freigabe durch eine andere Person als den Autor (EP-03, [Ruleset](../architektur/gates.md#github-ruleset)). Neue Commits nach der Freigabe brauchen eine neue Freigabe. Gemergt wird nur bei grünem Check `ci-status` (EP-02). Beides gilt, sobald ein Admin das Ruleset eingespielt hat. Wer nach Zuständigkeit freigibt, erzwingt erst `CODEOWNERS` (EP-11), bis dahin gilt das als Absprache.
+Die Entscheidung steht in den [Entscheidungen](../entscheidungen.md).
 
 ## Aufgaben ohne Story-ID
 
@@ -77,11 +73,12 @@ Bis `make worktree` existiert (EP-14): Worktree unter `../worktrees/<kurzname>`,
 - **Planning:** Das Team schätzt `Aufwand` mit 1, 2, 3, 5, 8 und ordnet Stories dem Sprint zu. Alles über 8 wird geteilt. Alle Anforderungen im Katalog sind Zusagen.
 - **Burndown:** Der Scrum Master legt ihn aus dem Projekt an (Insights) und legt am Sprint-Ende einen Screenshot ab.
 - **Sprint-Zuordnung (EP-24):** Ein geschlossenes Ticket gehört dem Sprint, in dem es geschlossen wurde, egal welchen Sprint es vorher hatte. Das setzt `node tools/project/sync-sprint.mjs`. Der `pre-push`-Hook startet es bei jedem Push, ohne den Push zu blockieren. Einrichten, einmal pro Klon: `make setup`. Wirksam ist er nur bei Personen mit Schreibrecht im Projekt. Vor dem Review prüft `node tools/project/sync-sprint.mjs --check`, ob alles stimmt.
-- **Review und Retro:** Am Review-Tag zeigt das Team die Ergebnisse. Die Retro-Notizen stehen mit dem Burndown in `docs/prozess/sprint-<n>.md`.
+- **Review:** Am Review-Tag zeigt das Team die Ergebnisse. Der Burndown steht pro Sprint in `docs/prozess/sprint-<n>.md`.
+- **Retro:** einmal im Monat (GRPI-Abmachung, [README](../../README.md#team)), nicht mehr nach jedem Sprint. Der Scrum Master lädt ein. Die Notizen stehen in der `sprint-<n>.md` des Sprints, in dem die Retro stattfindet.
 
 ## Belege für die Präsentation
 
 - **Empfohlen:** Bei Stories mit sichtbarer Wirkung ein Screenshot im PR, abgelegt unter `docs/praesentation/screenshots/<Story-ID>.png`.
-- **Pflicht für den Scrum Master:** Burndown und Retro pro Sprint (siehe oben).
+- **Pflicht für den Scrum Master:** Burndown pro Sprint, Retro-Notizen pro Retro (siehe oben).
 
 Aus diesen Dateien entsteht Teil 1 der Präsentation (Vorgehen), aus den Screenshots und dem Video Teil 2.

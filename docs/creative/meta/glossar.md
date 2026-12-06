@@ -1,0 +1,40 @@
+# Glossar
+
+Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dasselbe meinen.
+
+| Begriff | Bedeutung |
+|---|---|
+| **Incendium philosophorum** | Der Meteor. „Feuer der Weisen“. Scheint Wünsche zu erfüllen, verbrennt die, die zu abhängig werden. Kurz: das Incendium. |
+| **v. Ip / n. Ip** | vor / nach *Incendium philosophorum*. Zeitrechnung ab dem Einschlag. Die Story beginnt 511 n. Ip. |
+| **Das Wesen** | Das fremde Wesen im Meteor. Nur Ausbreitungstrieb, keine Wünsche. Name offen (KI-15). |
+| **Beten** | Am Meteor einen Wunsch äußern, während man etwas in der Hand hält. Das Ding wird wertvoller, man zahlt mit Seele. |
+| **Transmutation** | Verwandlung eines Materials. Ohne Meteor nur Gleichwertiges in Gleichwertiges, mit Meteor mit Mehrwert. |
+| **Seele** | Eine Art Batterie in jedem Menschen. Unterschiedlich stark. Bezahlt jede Transmutation mit Mehrwert. |
+| **Leer** | Wer seine Seele fast verbraucht hat. Still, antriebslos. Das Volk nennt es „Schwermut“. Genauer Unterschied zu „ganz leer“ offen (OP-21). |
+| **Zu Gold werden** | Was passiert, wenn ein Leerer betet: Der Körper zahlt und wird zu Material. Auch das Schicksal jedes Homunkulus-Opfers. |
+| **Einmal pro Woche** | Die Regel der Religion, wie oft man beten darf. Hält das Leerwerden langsam. |
+| **Gebetssteuer** | Steuer des Adels auf das Beten, im Intro der Anfang der Regierung. |
+| **Splitter** | Teil des Meteors und des Wesens. Löst im Spiel ein Rätsel sofort, kostet verborgen Seele. Nur „Talente“ bekommen welche. |
+| **Talent** | Wen die Regierung für eine starke Seele hält. Bekommt Splitter, angeblich zur Förderung. |
+| **Kompatibel** | Ein Mensch, der beim Beten nicht leer wird. Ziel der Regierung. Vita ist Kandidatin. |
+| **Wirt** | Vita als Gefäß für das Wesen. „Ewige Flamme“. |
+| **Gefüllt statt geleert** | Was Splitter bei Vita bewirken: Seele des Wesens ersetzt ihre Erinnerungen. |
+| **Homunkulus** | Ersatz für einen Leeren. Letzter Wunsch des Leeren in einer Fleischmarionette mit Splitter-Kern. Lebt kurz. Teil des Wesens. |
+| **Fleischmarionette** | Der Körper eines Homunkulus aus Nährschlamm mit Splitter-Kern. **Nicht** zu verwechseln mit den gestrichenen „Marionetten“. |
+| **Letzter Wunsch** | Was in einem Leeren übrig bleibt. Der Professor setzt ihn in die Fleischmarionette. |
+| **Hive Mind** | Alle Homunkuli sind über ihren Splitter-Kern Ableger eines gemeinsamen Geistes, des Wesens. |
+| **Nährschlamm** | Erde und Wasser. Zutat im Spiel und Körper der Homunkuli. |
+| **Verliese** | Wo die Regierung Leere wegsperrt, die niemand vermisst, und an ihnen forscht. |
+| **„Verschwunden“** | Vertuschung für Tote, meist gescheiterte Talente. |
+| **Tresor** | Wo die Gründerfamilie das Gold der Opfer aufbewahrt. Ihr Reichtum. |
+| **Gründerfamilie** | Herrscherfamilie an der Spitze von Religion und Staat. Kennt den Preis, betet nicht. |
+| **Enge Eingeweihte** | Wer neben der Familie vom Preis des Betens weiß. |
+| **Urwunsch** | Das erste Gebet. Prägt den wahren Wunsch in die Plakette. |
+| **Plakette** | Trägt den Gebetsnamen: oben der Wunsch (Vorname, verfälschbar), unten das Material (Nachname, eindeutig). |
+| **Gebetsname** | Name auf Latein aus Urwunsch und Material, z. B. *Ovatio Gutta*. |
+| **Materialname** | Wie Vita Fremde nennt, bis sie sich vorstellen, z. B. „Kupfer und Tinte“. |
+| **Einheitssilhouette** | Wie Vita Fremde sieht: alle gleich. Die eigene Silhouette kommt mit der Beziehung. |
+| **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium zu Beginn von Kapitel 1. |
+| **Midas** | Das schlechte Ende: alles wird zu Gold. |
+| **Ernte** | Vorschlag für das gute Ende: alles transmutierte Gold zerfällt. |
+| **Marionetten** | *Gestrichen* (2026-12-05). Früher: Leere, die die Regierung weiter benutzt. |
