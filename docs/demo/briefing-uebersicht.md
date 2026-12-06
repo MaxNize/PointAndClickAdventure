@@ -1,8 +1,8 @@
-# Briefing für Claude Design: Übersicht
+# Asset-Briefing der Demo: Übersicht
 
-> **Abgleich:** Alle fünf Räume, Figuren und Gegenstände sind gegen die fertigen Dateien unter `demo/` abgeglichen.
+> **Abgleich:** Alle fünf Räume, Figuren und Gegenstände sind gegen die überarbeiteten Dateien unter `demo/` abgeglichen.
 
-Dieses Briefing beschreibt die 15 SVG-Dateien des Demo-Pakets „Das Kabinett der Kunststücke“ (FA-DEV-16). Claude Design zeichnet die Grafik neu, alle JSON-Dateien bleiben unverändert. Damit der Tausch ohne Nacharbeit gelingt, gibt jede Vorlage die Gestaltung und den technischen Vertrag vor. Format und Ablauf folgen dem [Briefing für Claude Design](../architektur/claude-design-briefing.md), der Stil dem [Artstyle](../creative/guides/artstyle.md), die Regeln dem [Asset-Vertrag](../architektur/asset-vertrag/README.md).
+Dieses Briefing beschreibt jedes der 15 SVG-Assets des Demo-Pakets „Das Kabinett der Kunststücke“ (FA-DEV-16). Die Grafik der Demo haben Agenten im Repo gezeichnet und gegen Validator, Spiel und diese Vorlagen geprüft. Für das Creative-Team sind die Dateien eine Vorlage, wie ein vollständiges Asset-Briefing aussieht: Gestaltung plus verbindliche technische Vorgaben, so genau, dass ein neues Asset die JSON-Dateien unverändert lässt. Der Stil folgt dem [Artstyle](../creative/guides/artstyle.md), die Regeln dem [Asset-Vertrag](../architektur/asset-vertrag/README.md). Wer eigene Assets mit Claude Design zeichnen lässt, findet den Ablauf unten und im [Briefing für Claude Design](../architektur/claude-design-briefing.md).
 
 ## Teile
 
@@ -59,6 +59,8 @@ spielrelevanten Gegenständen. Wenige große Formen, ruhig und gut lesbar.
 
 ## So übergibst du das an Claude Design
 
+Anleitung für eigene Assets oder einen Neuentwurf der Demo-Grafik.
+
 **Eine Anfrage, ein Asset, eine SVG-Datei.** Jede Anfrage besteht aus drei Blöcken, unverändert kopiert und in dieser Reihenfolge:
 
 1. Block „Stil“ (oben).
@@ -69,7 +71,7 @@ Hänge die aktuelle Datei vom Zielpfad an und schreibe dazu: „Lageplan: Die an
 
 Reihenfolge: erst die Gegenstände, sie sind klein und legen das Siegel-Motiv fest. Dann die Räume, sie legen Licht und Dunkelstufen fest. **Die Figuren zuletzt und nur mit exakter Geometrie:** Ihre Animationen sind an die gezeichneten Gelenke gebunden. Warum das der heikelste Teil ist, steht in den [Figuren](briefing-figuren.md#der-heikelste-teil).
 
-**Erst ein Pilot:** Der Weg durch Claude Design ist noch nicht erprobt. Beginne mit Nr. 5 (Zahnrad, Icon) und Nr. 9 (Raum Werkstatt, dort dreht sich `zahnrad-wand` um einen Drehpunkt). Erst wenn beide den Rückweg unten bestehen und im Spiel stimmen, folgen die übrigen Gegenstände und Räume.
+**Für eigene Assets:** Der Weg über Claude Design ist für dieses Paket nicht erprobt, die Demo ist nicht so entstanden. Wer ihn ausprobiert, beginnt klein, etwa mit Nr. 5 (Zahnrad, Icon) und Nr. 9 (Raum Werkstatt, dort dreht sich `zahnrad-wand` um einen Drehpunkt), und geht erst nach bestandenem Rückweg weiter.
 
 | Nr. | Asset | Vorlage | Zielpfad |
 |---|---|---|---|
