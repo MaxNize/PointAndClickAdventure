@@ -71,13 +71,29 @@ function installed(step, cwd) {
   return !spawnSync(step.cmd[0], step.probe ?? ["--version"], { cwd, stdio: "ignore" }).error;
 }
 
+// Sichtbare Meldung für einen übersprungenen Schritt, nie stilles Grün.
+function reportSkip(step) {
+  const wo = `${step.story ?? step.id} übersprungen: ${step.cmd[0]} fehlt (lokal; in der CI ist der Schritt Pflicht).`;
+  console.log(step.install ? `${wo} ${step.install}` : wo);
+}
+
+// Nur ein optionaler Schritt, nur lokal, nur wenn das Programm fehlt.
+function skippable(step, ci, isInstalled) {
+  return Boolean(step.optional) && !ci && !isInstalled();
+}
+
+function summary(total, skipped) {
+  return skipped ? `${total - skipped} von ${total} Schritten ok, ${skipped} übersprungen` : `alle ${total} Schritte ok`;
+}
+
 // Führt die Schritte aus und gibt den Exit-Code zurück: 0, wenn alle grün sind.
 // Optionale Schritte ohne Programm überspringt es nur lokal (`ci` false), sichtbar und gezählt.
-export function runSteps(list, { cwd = repoRoot(), run = exec, ci = Boolean(process.env.CI), has = installed } = {}) {
+export function runSteps(list, options = {}) {
+  const { cwd = repoRoot(), run = exec, ci = Boolean(process.env.CI), has = installed } = options;
   let skipped = 0;
   for (const step of list) {
-    if (step.optional && !ci && !has(step, cwd)) {
-      console.log(`${step.story ?? step.id} übersprungen: ${step.cmd[0]} fehlt (lokal; in der CI ist der Schritt Pflicht). ${step.install ?? ""}`.trim());
+    if (skippable(step, ci, () => has(step, cwd))) {
+      reportSkip(step);
       skipped++;
       continue;
     }
@@ -86,7 +102,7 @@ export function runSteps(list, { cwd = repoRoot(), run = exec, ci = Boolean(proc
     if (reason) return reportFailure(step, r, reason);
     console.log(`${step.id} ${step.file}: ok`);
   }
-  console.log(skipped ? `make ci: ${list.length - skipped} von ${list.length} Schritten ok, ${skipped} übersprungen.` : `make ci: alle ${list.length} Schritte ok.`);
+  console.log(`make ci: ${summary(list.length, skipped)}.`);
   return 0;
 }
 

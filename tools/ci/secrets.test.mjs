@@ -55,14 +55,18 @@ test("EP-09: .gitleaks.toml erweitert die Default-Regeln und hat keine Pfad-Allo
   assert.doesNotMatch(toml, /^\s*paths\s*=/m, "Allowlist nach Pfad ist verboten, Ausnahmen nur einzeln begründet");
 });
 
-test("EP-09: Workflow holt die volle History und pinnt gitleaks mit Version und Prüfsumme im Job ci-status", () => {
-  const yml = read(".github/workflows/ci.yml");
-  assert.match(yml, /fetch-depth: 0/);
-  assert.match(yml, /is-shallow-repository/);
-  assert.match(yml, /GITLEAKS_VERSION: \d+\.\d+\.\d+/);
-  assert.match(yml, /GITLEAKS_SHA256: [0-9a-f]{64}/);
-  assert.match(yml, /sha256sum --check/);
-  assert.ok(yml.indexOf("GITLEAKS_VERSION") < yml.indexOf("run: make ci"), "gitleaks muss vor `make ci` installiert werden");
+test("EP-09: gitleaks läuft im Job ci-status über die ganze History, mit gepinnter Version und Prüfsumme", () => {
+  const yml = read(".github/workflows/ci.yml").replaceAll("\r\n", "\n");
+  const job = yml.slice(yml.indexOf("\n  ci-status:"));
+  assert.ok(job.length > 0, "Job ci-status fehlt");
+  assert.match(job, /fetch-depth: 0/, "checkout ohne fetch-depth: 0");
+  assert.match(job, /is-shallow-repository/);
+  assert.match(job, /GITLEAKS_VERSION: \d+\.\d+\.\d+/);
+  assert.match(job, /GITLEAKS_SHA256: [0-9a-f]{64}/);
+  assert.match(job, /sha256sum --check/);
+  assert.ok(job.indexOf("fetch-depth: 0") < job.indexOf("GITLEAKS_VERSION"), "History muss vor gitleaks geholt werden");
+  assert.ok(job.indexOf("GITLEAKS_VERSION") < job.indexOf("run: make ci"), "gitleaks muss vor `make ci` installiert werden");
+  assert.ok(fs.existsSync(path.join(ROOT, ".gitleaks.toml")), ".gitleaks.toml fehlt");
 });
 
 test("EP-09: gitleaks findet ein Secret in der History und meldet es ohne Wert", { skip: !gitleaksInstalled && "gitleaks fehlt (lokal übersprungen, in der CI Pflicht)" }, () => {
