@@ -4,7 +4,7 @@
 .PHONY: help setup hooks deps ci
 
 help: ## Alle Ziele mit Kurzbeschreibung
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 setup: hooks deps ## Klon einrichten: Git-Hooks aktivieren, Abhängigkeiten installieren
 
