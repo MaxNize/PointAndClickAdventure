@@ -1,14 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <!-- Siegel im Raum: aufrecht in einer Halterung auf einem kleinen Sockel, goldener Schein. Licht von oben (Oberlicht). -->
   <defs>
     <radialGradient id="schein" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffcf6b" stop-opacity="0.75"/>
+      <stop offset="0" stop-color="#ffcf6b" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#ffcf6b" stop-opacity="0.45"/>
       <stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="wachs" cx="0.42" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ff8d7e"/>
+      <stop offset="0.55" stop-color="#ff6a5a"/>
+      <stop offset="1" stop-color="#c8443a"/>
+    </radialGradient>
+    <linearGradient id="kante" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe2a6"/>
+      <stop offset="0.35" stop-color="#e0705e"/>
+      <stop offset="1" stop-color="#8e2c26"/>
+    </linearGradient>
   </defs>
-  <circle cx="40" cy="36" r="38" fill="url(#schein)"/>
-  <path d="M26,70 L54,70 L58,79 L22,79 Z" fill="#33202a" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M40,6 Q46,9 50,8 Q54,13 59,13 Q60,18 65,21 Q64,26 68,30 Q64,34 66,39 Q62,43 63,48 Q58,50 58,55 Q53,56 51,61 Q46,60 40,64 Q34,60 29,61 Q27,56 22,55 Q22,50 17,48 Q18,43 14,39 Q16,34 12,30 Q16,26 15,21 Q20,18 21,13 Q26,13 30,8 Q34,9 40,6 Z" fill="#c8443a" stroke="#8e2c26" stroke-width="1.5" stroke-linejoin="round"/>
-  <circle cx="40" cy="35" r="16" fill="#ffcf6b" stroke="#c9824a" stroke-width="2"/>
-  <path d="M40,24 L42.6,31.5 L50.5,31.8 L44.2,36.6 L46.6,44.4 L40,39.9 L33.4,44.4 L35.8,36.6 L29.5,31.8 L37.4,31.5 Z" fill="#c9824a"/>
+  <circle cx="40" cy="36" r="35" fill="url(#schein)"/>
+  <path d="M35,62 L45,62 L46.5,70.5 L33.5,70.5 Z" fill="#33202a"/>
+  <path d="M27,70 L53,70 L55.5,79 L24.5,79 Z" fill="#3a242b"/>
+  <path d="M27,70 L53,70" stroke="#d98a62" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M25.6,75 L54.4,75" stroke="#6a3e42" stroke-width="1"/>
+  <rect x="36" y="72.2" width="8" height="2" rx="0.6" fill="#c9824a"/>
+  <path d="M35,11.1 A5.5,5.5 0 0 1 45,11.1 A5.5,5.5 0 0 1 54.1,14.9 A5.5,5.5 0 0 1 61.1,21.9 A5.5,5.5 0 0 1 64.9,31 A5.5,5.5 0 0 1 64.9,41 A5.5,5.5 0 0 1 61.1,50.1 A5.5,5.5 0 0 1 54.1,57.1 A5.5,5.5 0 0 1 45,60.9 A5.5,5.5 0 0 1 35,60.9 A5.5,5.5 0 0 1 25.9,57.1 A5.5,5.5 0 0 1 18.9,50.1 A5.5,5.5 0 0 1 15.1,41 A5.5,5.5 0 0 1 15.1,31 A5.5,5.5 0 0 1 18.9,21.9 A5.5,5.5 0 0 1 25.9,14.9 A5.5,5.5 0 0 1 35,11.1 Z" fill="url(#wachs)" stroke="url(#kante)" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M59,58.7 A29.6,29.6 0 0 1 21,58.7 L25.2,54.9 A24,24 0 0 0 54.8,54.9 Z" fill="#3a242b"/>
+  <path d="M24.9,55.4 A24.6,24.6 0 0 0 55.1,55.4" fill="none" stroke="#d98a62" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="40" cy="36" r="16" fill="none" stroke="#a8362e" stroke-width="1.6"/>
+  <circle cx="40" cy="36" r="14.6" fill="#ffcf6b"/>
+  <path d="M28.3,31.8 A12.4,12.4 0 0 1 37.8,23.8" fill="none" stroke="#fff2c4" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M40,24.6 L42.9,32.4 L51.2,32.8 L44.8,37.9 L46.9,45.9 L40,41.4 L33.1,45.9 L35.2,37.9 L28.8,32.8 L37.1,32.4 Z" fill="#c9824a" stroke="#8a5530" stroke-width="1" stroke-linejoin="round"/>
   <circle data-part="anchor" cx="40" cy="79" r="1" fill="none"/>
 </svg>
