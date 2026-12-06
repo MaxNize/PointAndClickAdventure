@@ -8,6 +8,7 @@ const GATES = [
   ["EP-20", "./check-counts.mjs"],
   ["EP-22", "./check-doc-size.mjs"],
   ["EP-23", "./check-root.mjs"],
+  ["EP-13", "./check-agents.mjs"],
   ["EP-21", "./check-backlog.mjs"],
   ["EP-07", "./check-traceability.mjs"],
 ];

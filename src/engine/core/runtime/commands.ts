@@ -11,9 +11,11 @@ import { interact } from "../interaction/interact.ts";
 import { combine, inspect } from "../interaction/items/combine.ts";
 import { applyItem } from "../interaction/items/useItem.ts";
 import { VERBS } from "../interaction/targets.ts";
+import { load, save } from "../save/commands.ts";
+import type { SaveStore } from "../save/saveStore.ts";
 import { point } from "../schema/common.ts";
 import type { Effect } from "../schema/index.ts";
-import type { RuntimeError } from "./events.ts";
+import type { EngineEvents, EventBus, RuntimeError } from "./events.ts";
 import { planWalk } from "./movement.ts";
 import type { GameState } from "./state.ts";
 
@@ -35,6 +37,10 @@ export const command = z.discriminatedUnion("type", [
     .refine((c) => c.a !== c.b, "combine braucht zwei verschiedene Gegenstände"),
   /** Inventar-Gegenstand ansehen: Die Spielfigur sagt dessen Beschreibung (FA-E-14, Inventar-Menü). */
   z.strictObject({ type: z.literal("inspect"), item: z.string().min(1) }),
+  /** Spielstand in den Speicherplatz schreiben, nur im Ruhezustand, sonst `save.busy` (FA-E-21). */
+  z.strictObject({ type: z.literal("save") }),
+  /** Spielstand aus dem Speicherplatz laden, nur im Ruhezustand, sonst `load.busy` (NF-V-03). */
+  z.strictObject({ type: z.literal("load") }),
 ]);
 
 export type Command = z.infer<typeof command>;
@@ -48,6 +54,10 @@ export type CommandContext = {
   /** Hinlaufen, dann handeln (FA-E-06). */
   approach: Approach;
   runEffects(effects: readonly Effect[]): void;
+  /** Speicherplatz für `save` (FA-E-21) und `load` (NF-V-03) */
+  saveStore: SaveStore;
+  /** Für `load`: meldet die übernommenen Wechsel (NF-V-03) */
+  events: EventBus<EngineEvents>;
 };
 
 /**
@@ -56,6 +66,13 @@ export type CommandContext = {
  * vorgemerkte Aktion (Anlaufweg) stehen.
  */
 export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose"];
+
+/**
+ * Befehlstypen, die den Ruhezustand selbst prüfen und mit eigenem Code ablehnen: `save` (`save.busy`, FA-E-21) und
+ * `load` (`load.busy`, NF-V-03).
+ * `runCommand` lehnt sie nie mit `command.busy` ab und verwirft für sie keine vorgemerkte Aktion.
+ */
+export const CHECK_REST_THEMSELVES: readonly string[] = ["save", "load"];
 
 type Handler<C extends Command> = (ctx: CommandContext, cmd: C) => CommandResult;
 type Handlers = { [K in Command["type"]]: Handler<Extract<Command, { type: K }>> };
@@ -78,17 +95,20 @@ const HANDLERS: Handlers = {
   useItem: applyItem,
   combine,
   inspect,
+  save, // FA-E-21, save/commands.ts
+  load, // NF-V-03, save/commands.ts
 };
 
 /**
  * Prüft und führt einen Befehl aus. Unbekannte oder ungültige Befehle ändern nichts und liefern `command.invalid`.
- * Läuft ein Skript, liefern alle Befehle außer `ALLOWED_WHILE_BUSY` `command.busy`. Jeder andere angenommene Befehl
- * verwirft eine vorgemerkte Aktion (Anlaufweg, FA-E-06), auch wenn er danach scheitert.
+ * Läuft ein Skript, liefern alle Befehle außer `ALLOWED_WHILE_BUSY` und `CHECK_REST_THEMSELVES` `command.busy`. Jeder
+ * andere angenommene Befehl verwirft eine vorgemerkte Aktion (Anlaufweg, FA-E-06), auch wenn er danach scheitert.
  */
 export function runCommand(ctx: CommandContext, input: unknown): CommandResult {
   const parsed = command.safeParse(input);
   if (!parsed.success) return fail("command.invalid", `Befehl ungültig: ${parsed.error.issues.map((i) => i.message).join("; ")}`);
   const cmd = parsed.data;
+  if (CHECK_REST_THEMSELVES.includes(cmd.type)) return (HANDLERS[cmd.type] as Handler<Command>)(ctx, cmd);
   const scriptControl = ALLOWED_WHILE_BUSY.includes(cmd.type);
   if (ctx.busy && !scriptControl) return fail("command.busy", `Befehl „${cmd.type}“ abgelehnt: Ein Skript läuft`);
   if (!scriptControl) ctx.approach.cancel();

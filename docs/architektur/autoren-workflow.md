@@ -32,7 +32,7 @@ Die Engine stellt **schlanke Werkzeuge** bereit. Sie schreiben oder zeigen nur d
 4. **Räumliches setzen:** Im Entwicklungsmodus das Raum-Overlay öffnen. Begehbare Fläche, Spawns, `walkTo`-Punkte, Tiefe und Basislinien per Klick setzen, Figur zur Probe durch den Raum ziehen. Speichern schreibt `room.json` (FA-DEV-10). Stand: Das Overlay verschiebt bisher nur die Punkte der begehbaren Fläche, der Rest steht noch im JSON.
 5. **Interaktionen beschreiben:** In Prosa nach der Vorlage unten. Ein Agent schreibt daraus Hotspot-Aktionen, Dialoge und Zwischensequenzen und führt den Validator aus.
 6. **Im Spiel prüfen:** Hot Reload zeigt jede gespeicherte Änderung unter `content/` ohne Neuladen der Seite. Raum, Position, Blickrichtung, Flags und Inventar bleiben (FA-DEV-08). Dialoge und Sequenzen lassen sich direkt starten (FA-DEV-13, FA-DEV-14). Der Inhaltsgraph zeigt, wo Flags und Gegenstände gesetzt und gelesen werden (FA-DEV-12).
-7. **Lösungsweg ergänzen:** Den neuen Abschnitt im Entwicklungsmodus durchspielen, der Rekorder schreibt die Schritte in `walkthrough.json`, Checkpoints per Knopf (FA-DEV-11).
+7. **Lösungsweg ergänzen:** Im Entwicklungsmodus durchspielen, der Rekorder schreibt die Schritte in `walkthrough.json`, Checkpoints per Knopf (FA-DEV-11). Stand: Die Aufnahme beginnt beim Spielstart und ersetzt die Datei, Weiterspielen ab einem Checkpoint geht noch nicht. Regeln im [Asset-Vertrag](asset-vertrag/ablauf.md#lösungsweg).
 8. **PR:** Validator und Lösungsweg-Test laufen im Gate (NF-V-01, NF-V-02). Review freiwillig ([Entwicklungsprozess](../prozess/entwicklungsprozess.md#review-freiwillig), EP-03).
 
 ## Vorlage Prosa-Beschreibung
@@ -68,15 +68,15 @@ Positionen beschreibt Creative nur grob. Die genauen Koordinaten setzt Creative 
 | FA-DEV-08 | Hot Reload von `content/` | Entwicklungs-Build | Änderung sichtbar, Spielzustand bleibt |
 | FA-DEV-09 | Gerüst-Generator | `make new-room`, `make new-character`, `make new-item`, `make new-recipe` | vertragskonforme Startdateien |
 | FA-DEV-10 | Raum-Overlay, Drehpunkte in der Figuren-Vorschau | Overlay im Spiel und in `/?dev=figuren`, schreibend | Koordinaten in `room.json`, Drehpunkte in `character.json` |
-| FA-DEV-11 | Lösungsweg-Rekorder | Entwicklungsmodus | `walkthrough.json` mit Checkpoints |
-| FA-DEV-12 | Inhaltsgraph | Skript, nur lesend | Graph: wo jedes Flag und jeder Gegenstand gesetzt und gelesen wird, Dialogverläufe |
+| FA-DEV-11 | Lösungsweg-Rekorder | Entwicklungsmodus, Knopf „Rekorder“ unten rechts | `walkthrough.json` mit Checkpoints |
+| FA-DEV-12 | Inhaltsgraph | Skript, nur lesend: `npm run graph` | Graph als JSON: wo jedes Flag und jeder Gegenstand gesetzt und gelesen wird, Dialogverläufe, nie gesetzte Flags. Mit `--mermaid` zusätzlich als Diagramm (siehe unten) |
 | FA-DEV-13 | Dialog direkt starten | URL-Parameter `?dialog=<id>&node=<knoten>` | Dialog am gewählten Knoten |
 | FA-DEV-14 | Zwischensequenz ab Schritt | URL-Parameter `?cutscene=<id>&step=<n>` | Sequenz ab Schritt n |
 | FA-DEV-15 | Figuren-Vorschau | Seite im Entwicklungsmodus, `/?dev=figuren` | alle Animationen je Ansicht abspielbar |
 
 **Agenten-Skills** (Projektdateien, keine FA): „Raum aus Prosa-Beschreibung anlegen“, „Dialog anlegen“, „Zwischensequenz anlegen“, „Animation anlegen“. Jeder Skill liest den Asset-Vertrag, schreibt nur unter `content/` und endet mit dem Validator-Lauf (`npm run validate`). Die ersten drei liegen unter [`.claude/skills/`](../../.claude/skills/), „Animation anlegen“ folgt mit der Figuren-Vorschau (FA-DEV-15). Einstieg für Creative: [Mit der Engine arbeiten](../creative/guides/mit-der-engine-arbeiten.md).
 
-**Schreibweg:** Werkzeuge im Browser schreiben über einen Endpunkt des Vite-Dev-Servers (`/__dev/content`). Er nimmt nur JSON-Dateien unter `content/` an und existiert nur im Entwicklungs-Build (FA-DEV-06). SVG-Dateien schreibt kein Werkzeug.
+**Schreibweg:** Werkzeuge im Browser schreiben über einen Endpunkt des Vite-Dev-Servers (`/__dev/content`). Er nimmt nur JSON-Dateien unter `content/` an und existiert nur im Entwicklungs-Build (FA-DEV-06). Neu anlegen darf er nur `content/walkthrough.json` (FA-DEV-11). SVG-Dateien schreibt kein Werkzeug.
 
 Umgesetzt mit FA-DEV-10: Plugin in `tools/dev/devContent.mjs`, registriert in `vite.config.ts` nur für den Dev-Server (`apply: "serve"`), Browser-Seite in `src/engine/dev/schreibweg/devContent.ts`.
 
@@ -87,6 +87,8 @@ Umgesetzt mit FA-DEV-10: Plugin in `tools/dev/devContent.mjs`, registriert in `v
 | Fehler | 4xx/5xx, `{ "code": "dev.<grund>", "message": "…" }`, Codes in den [Fehlercodes](asset-vertrag/fehlercodes.md) |
 
 `path` ist der logische Pfad wie in den Fehlermeldungen. Er zeigt auf eine vorhandene Datei im Inhaltsordner (`CONTENT_DIR`, im E2E-Lauf `e2e/fixtures/content`). Werkzeuge lesen die Datei frisch, ändern nur ihre Felder und schreiben die ganze Datei zurück, so bleiben Schlüsselreihenfolge und Änderungen von außen erhalten. Kompakt geschriebene Arrays wie `[[100, 700], …]` stehen nach dem ersten Speichern ausgeschrieben untereinander, `1.0` wird zu `1`.
+
+**Inhaltsgraph (FA-DEV-12):** `npm run graph` liest `content/` (`npm run graph -- demo` einen anderen Ordner) mit demselben Kern wie der Validator (`src/engine/core/content/graph.ts`, Befehl in `tools/content/graph.mjs`) und gibt den Graphen als JSON auf stdout aus, `--out <datei>` schreibt ihn in eine Datei. Je Flag stehen die Stellen mit `setFlag` (`set`), `clearFlag` (`cleared`) und Bedingungen (`read`), je Gegenstand die setzenden (`addItem`, `pickUp`, Platzierung `placed`) und lesenden Stellen (`hasItem`, `removeItem`, `useItem`, `give`, `combine`), je Dialog Knoten, Übergänge und die Stellen mit `startDialog`. Eine Stelle ist Datei plus Ort wie in den Fehlermeldungen. `--mermaid [<datei>.md]` schreibt zusätzlich Markdown mit Mermaid-Diagrammen, Standard `inhaltsgraph.md` im Repo-Root, nicht eingecheckt (`.gitignore`). Das JSON geht dann nur mit `--out` in eine Datei, nicht ins Terminal. Nie gesetzte Flags und Ladefehler stehen auf stderr als `<code> <datei> <meldung>`, dann ist der Exit-Code 1, der Graph entsteht trotzdem. `item.<raum>.<gegenstand>.taken` setzt `pickUp` selbst: Steht `pickUp` in einer Raumdatei, führt der Graph die Stelle unter `set` dieses Flags mit `via: "pickUp"`, auch das „Nehmen“ einer Platzierung ohne `verbs` (`implicit: true`, Ort `items.<n>.verbs.take`). Ein `pickUp` in Dialog, Zwischensequenz oder Kombination hat keinen festen Raum, es gilt der Raum zur Laufzeit. Solche Stellen stehen unter `pickUpRoomUnknown` und als Hinweis `graph.pickup-room-unknown` auf stderr, der Exit-Code bleibt davon unberührt. Ein taken-Flag gilt nie als „nie gesetzt“, wie beim Validator. Knoten ohne Optionen beenden den Dialog (`nodes[].end`), im Diagramm als Pfeil „ohne Optionen“ zum Ende.
 
 **Bewusst nicht gebaut:** Timeline-Editor für Zwischensequenzen, grafischer Dialog-Editor, eigenes Zeichenwerkzeug.
 

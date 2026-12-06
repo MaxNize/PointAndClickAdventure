@@ -9,7 +9,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.id-mismatch` | `id` weicht vom Ordner- oder Dateinamen ab |
 | `content.unknown-file` | Datei passt nicht ins Verzeichnisschema |
 | `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16) |
+| `content.animation-missing` | `playAnimation` nennt eine Animation, die `animations.json` der Figur (ohne `character`: der Spielfigur) nicht hat. Dieselbe Prüfung zur Laufzeit meldet `effect.animation-unknown` (NF-V-01) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
+| `content.dir-missing` | Gate-Lauf: `demo/` fehlt oder ist leer, dann prüft `make ci` keine Inhalte (NF-V-01). `content/` darf fehlen, der Schritt meldet es als übersprungen |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
 | `svg.parse` | Datei ist kein gültiges SVG |
@@ -63,10 +65,13 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `dialog.option-duplicate` | Options-ID doppelt im Knoten |
 | `walkthrough.step-invalid` | Schritt im aktuellen Zustand nicht ausführbar |
 | `walkthrough.unsolvable` | Lösungsweg erreicht das Spielende nicht |
-| `walkthrough.checkpoint-duplicate` | Checkpoint-ID doppelt |
+| `walkthrough.checkpoint-duplicate` | Checkpoint-ID doppelt, auch beim Setzen im Rekorder (FA-DEV-11) |
 | `walkthrough.missing` | Abspieler: `walkthrough.json` fehlt im Inhaltsordner (FA-DEV-16) |
 | `walkthrough.invalid` | Abspieler: `schemaVersion` oder die Liste `steps` fehlt |
 | `walkthrough.content-invalid` | Abspieler: Startraum des Inhalts nicht ladbar |
+| `walkthrough.checkpoint-invalid` | Rekorder: Checkpoint ohne aufgezeichneten Schritt oder ID verletzt das ID-Format (FA-DEV-11) |
+| `walkthrough.not-at-rest` | Rekorder: Speichern abgelehnt, weil die Figur läuft (auch bei offenem Dialog) oder ein Skript läuft (FA-DEV-11) |
+| `walkthrough.untracked` | Rekorder: Speichern abgelehnt, weil der Lösungsweg den Zustand nicht nachspielt, z. B. `setFlag` über den DEV-Testzugang, `combine` während des Laufens oder geänderter Inhalt per Hot Reload (FA-DEV-11) |
 | `walkthrough.step-stuck` | Abspieler: Ein Schritt kommt nicht zur Ruhe, z. B. Dialog ohne Auswahl oder endlose Sequenz. Die Meldung nennt Schritt und Grund |
 | `path.start-outside` | Laufzeit: Start der Wegsuche außerhalb der begehbaren Fläche (FA-E-08), auch beim Effekt `walkTo`, z. B. Nebenfigur außerhalb platziert (FA-E-20) |
 | `path.goal-outside` | Laufzeit: Ziel der Wegsuche außerhalb der begehbaren Fläche, vorher auf die Fläche verschieben (FA-E-09) |
@@ -91,18 +96,26 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
 | `render.room-failed` | Laufzeit: Ausnahme beim Aufbau des Raums in der Darstellung, die Engine zeigt den Fehlerraum (NF-V-04) |
-| `state.ref-missing` | Zustand verweist auf fehlende ID |
+| `state.json-invalid` | Laufzeit: Gespeicherter Spielstand ist kein gültiges JSON. Nichts ändert sich (NF-V-03) |
+| `state.schema` | Laufzeit: Spielstand verletzt das Zod-Schema des Zustandsformats, die Meldung nennt Feld und Erwartung. Nichts ändert sich (NF-V-03) |
+| `state.ref-missing` | Zustand verweist auf fehlende ID, auch `save` im Fehlerraum eines ungültigen Raums. Der alte Spielstand bleibt (FA-E-21) |
 | `state.quest-limit` | Zustand enthält mehr Exemplare als die Höchstmenge |
 | `state.player-outside-walkable` | Spielfigur außerhalb der Fläche |
 | `state.unknown` | Zustands-ID unbekannt (FA-DEV-04) |
-| `save.busy` | Speichern außerhalb des Ruhezustands |
+| `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, Zwischensequenz, Laufweg oder vorgemerkte Aktion). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
+| `load.busy` | Laufzeit: `load` außerhalb des Ruhezustands. Nichts ändert sich, ein Anlaufweg läuft weiter (NF-V-03) |
+| `load.missing` | Laufzeit: `load` ohne gespeicherten Spielstand (NF-V-03) |
+| `load.failed` | Laufzeit: Der Speicherplatz lässt sich nicht lesen, z. B. `localStorage` gesperrt (NF-V-03) |
+| `save.failed` | Laufzeit: Der Speicherplatz lässt sich nicht beschreiben, z. B. `localStorage` voll oder gesperrt. Der alte Spielstand bleibt (FA-E-21) |
 | `scaffold.kind-unknown` | Gerüst: Typ unbekannt, erlaubt sind `room` und `character` (FA-DEV-09) |
 | `scaffold.id-invalid` | Gerüst: ID verletzt das ID-Format (FA-DEV-09) |
 | `scaffold.exists` | Gerüst: Ordner mit dieser ID gibt es schon, es wird nichts überschrieben (FA-DEV-09) |
 | `scaffold.usage` | Gerüst: Aufruf ohne Typ und ID (FA-DEV-09) |
+| `graph.usage` | Inhaltsgraph: unbekannte Option oder `--out` ohne Datei beim Aufruf von `npm run graph`, Exit-Code 2 (FA-DEV-12) |
+| `graph.pickup-room-unknown` | Inhaltsgraph, Hinweis: `pickUp` außerhalb einer Raumdatei, welches `item.<raum>.<gegenstand>.taken` es setzt, entscheidet der Raum zur Laufzeit. Ändert den Exit-Code nicht (FA-DEV-12) |
 | `dev.path-forbidden` | Schreibweg: Pfad liegt nicht im Inhaltsordner (`../`, absolut, ohne `content/`, Link nach außen) (FA-DEV-10) |
 | `dev.type-forbidden` | Schreibweg: keine `.json`-Datei, SVG schreibt kein Werkzeug (FA-DEV-10) |
-| `dev.not-found` | Schreibweg: Datei gibt es nicht, der Endpunkt legt keine an (FA-DEV-10) |
+| `dev.not-found` | Schreibweg: Datei gibt es nicht, der Endpunkt legt keine an, außer `content/walkthrough.json` beim Schreiben (FA-DEV-10, FA-DEV-11) |
 | `dev.json-invalid` | Schreibweg: Body ist kein gültiges JSON (FA-DEV-10) |
 | `dev.content-type` | Schreibweg: Schreiben ohne `Content-Type: application/json` (FA-DEV-10) |
 | `dev.method-not-allowed` | Schreibweg: andere Methode als GET oder PUT (FA-DEV-10) |

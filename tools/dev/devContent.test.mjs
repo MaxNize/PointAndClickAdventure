@@ -136,3 +136,44 @@ for (const [what, req, status, code] of rejected) {
     assert.equal(fs.readFileSync(path.join(base, "outside.json"), "utf8"), "{}");
   });
 }
+
+// FA-DEV-11: Der Rekorder speichert den Lösungsweg. Nur content/walkthrough.json darf PUT neu anlegen.
+
+test("FA-DEV-11: PUT legt content/walkthrough.json neu an, GET darauf bleibt dev.not-found, bis es die Datei gibt", async () => {
+  const { dir } = tempContent();
+  const file = path.join(dir, "walkthrough.json");
+  assert.equal(JSON.parse((await request(dir, { p: "content/walkthrough.json" })).text).code, "dev.not-found");
+  const body = JSON.stringify({ schemaVersion: 1, steps: [{ do: "walkTo", x: 1, y: 2 }] });
+  const r = await request(dir, { method: "PUT", p: "content/walkthrough.json", body, headers: JSON_HEADERS });
+  assert.equal(r.status, 200);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), JSON.parse(body));
+  assert.equal((await request(dir, { p: "content/walkthrough.json" })).status, 200);
+});
+
+test("FA-DEV-11: andere fehlende Dateien legt der Endpunkt weiter nicht an, auch nicht walkthrough.json in Unterordnern", () => {
+  const { dir } = tempContent();
+  for (const p of ["content/states/start.json", "content/rooms/a/walkthrough.json", "content/game.json"]) {
+    assert.equal(codeOf(() => writeContentFile(dir, p, "{}")), "dev.not-found", p);
+    assert.equal(fs.existsSync(path.join(dir, ...p.slice("content/".length).split("/"))), false, p);
+  }
+});
+
+test("FA-DEV-11: ohne Inhaltsordner legt der Endpunkt auch walkthrough.json nicht an", () => {
+  const { base } = tempContent();
+  const missing = path.join(base, "fehlt");
+  assert.equal(codeOf(() => writeContentFile(missing, "content/walkthrough.json", "{}")), "dev.not-found");
+  assert.equal(fs.existsSync(missing), false);
+});
+
+test("FA-DEV-11: walkthrough.json als Link ins Leere wird nicht neu angelegt", (t) => {
+  const { base, dir } = tempContent();
+  const target = path.join(base, "draussen.json");
+  try {
+    fs.symlinkSync(target, path.join(dir, "walkthrough.json"), "file");
+  } catch {
+    t.skip("symbolische Links sind hier nicht erlaubt (Windows ohne Entwicklermodus)");
+    return;
+  }
+  assert.equal(codeOf(() => writeContentFile(dir, "content/walkthrough.json", "{}")), "dev.not-found");
+  assert.equal(fs.existsSync(target), false);
+});
