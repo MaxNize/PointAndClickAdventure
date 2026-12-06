@@ -1,6 +1,7 @@
 // DEV-Start über URL-Parameter (Autoren-Workflow: Werkzeuge). Nur im Entwicklungs-Build, dynamisch geladen aus
 // render/useRuntime.ts nach `runtime.start()`. `?cutscene=<id>&step=<n>` spielt eine Zwischensequenz ab Schritt n
-// (FA-DEV-14), `?dialog=<id>&node=<knoten>` startet einen Dialog am Knoten (FA-DEV-13). Läuft noch `onEnter` des Startraums, kommt der Start danach dran (Warteschlange des Kerns).
+// (FA-DEV-14), `?dialog=<id>&node=<knoten>` startet einen Dialog am Knoten (FA-DEV-13). Läuft noch `onEnter` des
+// Startraums, kommt der Start danach dran (Warteschlange des Kerns).
 // Fehler zeigt das DEV-Overlay mit Code und den Parametern als Datei (`urlStartErrors`).
 import type { RuntimeError } from "../core/runtime/events.ts";
 import type { Runtime } from "../core/runtime/runtime.ts";

@@ -80,3 +80,11 @@ test("FA-DEV-13: läuft schon ein Skript (onEnter), öffnet sich der Dialog dana
   rt.tick(10_000);
   assert.ok(log.indexOf("+betreten") < log.indexOf("open test-dialog kiste"), log.join(", "));
 });
+
+test("FA-DEV-13: nach dem Spielende lehnt startDialogAt mit game.ended ab wie andere Befehle", () => {
+  const { rt, log } = setup();
+  rt.runEffects([{ type: "endGame" }]);
+  assert.equal(rt.startDialogAt("test-dialog", "kiste").error?.code, "game.ended");
+  assert.deepEqual(log, ["game.ended"]);
+  assert.equal(rt.state.dialog, undefined);
+});
