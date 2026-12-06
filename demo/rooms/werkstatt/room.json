@@ -87,8 +87,8 @@
     },
     "hotspot-spender": {
       "name": "Zahnrad-Spender",
-      "walkTo": { "x": 250, "y": 800 },
-      "facing": "back",
+      "walkTo": { "x": 150, "y": 800 },
+      "facing": "right",
       "verbs": {
         "look": [
           { "type": "say", "text": "Ein Zahnrad-Spender, angetrieben vom großen Rad an der Wand. Auf dem Schild: ein Zahnrad und drei Punkte." },
