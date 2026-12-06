@@ -1,6 +1,6 @@
-# Briefing für Claude Design: Figuren
+# Asset-Briefing: Figuren
 
-Teil des [Briefings für Claude Design](briefing-uebersicht.md). Regeln und Fehlercodes: [Asset-Vertrag: Figur](../architektur/asset-vertrag/figur.md). Abgeglichen mit `demo/characters/*/character.svg`, `character.json` und `animations.json`.
+Teil des [Asset-Briefings der Demo](briefing-uebersicht.md). Regeln und Fehlercodes: [Asset-Vertrag: Figur](../architektur/asset-vertrag/figur.md). Abgeglichen mit `demo/characters/*/character.svg`, `character.json` und `animations.json`.
 
 Der [Figuren-Styleguide](../creative/guides/figuren-styleguide/README.md) gilt hier nur für Umriss, Silhouette und Leuchtfarbe. Er beschreibt ein anderes Rig (Hüfte 352, Sohle 773) und Farben über CSS-Klassen. Für diese Demo gelten allein die Maße und das Format unten.
 

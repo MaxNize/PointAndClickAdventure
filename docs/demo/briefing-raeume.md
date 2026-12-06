@@ -1,8 +1,8 @@
-# Briefing für Claude Design: Räume
+# Asset-Briefing: Räume
 
 > **Abgleich:** Alle fünf Raumvorlagen sind mit den fertigen `room.json` und `room.svg` abgeglichen.
 
-Teil des [Briefings für Claude Design](briefing-uebersicht.md). Diese Datei enthält, was für alle fünf Räume gilt. Die Räume selbst stehen in je einer Datei: [foyer](briefing-raum-foyer.md), [galerie](briefing-raum-galerie.md), [werkstatt](briefing-raum-werkstatt.md), [buehne](briefing-raum-buehne.md), [maschinenraum](briefing-raum-maschinenraum.md). Jede Raumvorlage enthält zusätzlich die Raumdaten aus der `room.json` (Logik, Bedingungen, Animationen). Sie sind für das Team gedacht, nicht für Claude Design. Regeln und Fehlercodes: [Asset-Vertrag: Raum](../architektur/asset-vertrag/raum.md).
+Teil des [Asset-Briefings der Demo](briefing-uebersicht.md). Diese Datei enthält, was für alle fünf Räume gilt. Die Räume selbst stehen in je einer Datei: [foyer](briefing-raum-foyer.md), [galerie](briefing-raum-galerie.md), [werkstatt](briefing-raum-werkstatt.md), [buehne](briefing-raum-buehne.md), [maschinenraum](briefing-raum-maschinenraum.md). Jede Raumvorlage enthält zusätzlich die Raumdaten aus der `room.json` (Logik, Bedingungen, Animationen). Sie sind für das Team gedacht, nicht für Claude Design. Regeln und Fehlercodes: [Asset-Vertrag: Raum](../architektur/asset-vertrag/raum.md).
 
 ## Was die Engine mit der Raum-SVG macht
 

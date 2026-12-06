@@ -1,21 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Funkenpulver: Einmachglas mit Kupferdeckel, glühendes Pulver, Etikett mit angedeuteten Zeilen, Funken über dem Deckel. -->
   <defs>
+    <radialGradient id="glut" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff9a4f" stop-opacity="0.85"/>
+      <stop offset="0.6" stop-color="#ff9a4f" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#ff9a4f" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="innen">
+      <path d="M33.5,64 C33.5,57 38,53.5 45,52.5 L83,52.5 C90,53.5 94.5,57 94.5,64 L94.5,107 Q94.5,115.5 86,115.5 L42,115.5 Q33.5,115.5 33.5,107 Z"/>
+    </clipPath>
+    <linearGradient id="glas" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8f6ff" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#bfe9f5" stop-opacity="0.2"/>
+    </linearGradient>
     <linearGradient id="pulver" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffd84a"/>
       <stop offset="1" stop-color="#ff8a2a"/>
     </linearGradient>
-    <radialGradient id="glut" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ff9a4f" stop-opacity="0.9"/>
-      <stop offset="1" stop-color="#ff9a4f" stop-opacity="0"/>
+    <radialGradient id="kern" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6c0" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffd84a" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="deckel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3a06a"/>
+      <stop offset="0.5" stop-color="#c9824a"/>
+      <stop offset="1" stop-color="#8a5530"/>
+    </linearGradient>
+    <linearGradient id="etikett" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9c8a8"/>
+      <stop offset="0.35" stop-color="#f6ecd8"/>
+      <stop offset="1" stop-color="#cbb894"/>
+    </linearGradient>
   </defs>
-  <circle cx="64" cy="80" r="50" fill="url(#glut)" opacity="0.5"/>
-  <path d="M38,48 L90,48 L94,62 L94,112 Q94,120 86,120 L42,120 Q34,120 34,112 L34,62 Z" fill="#bfe9f5" fill-opacity="0.55" stroke="#d8f6ff" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M37,76 Q64,68 91,76 L91,111 Q91,117 85,117 L43,117 Q37,117 37,111 Z" fill="url(#pulver)"/>
-  <rect x="40" y="34" width="48" height="16" rx="4" fill="#c9824a" stroke="#8a5530" stroke-width="2"/>
-  <rect x="46" y="88" width="36" height="16" rx="3" fill="#f6ecd8" opacity="0.85"/>
-  <path d="M52,96 L76,96" stroke="#c9824a" stroke-width="3" stroke-linecap="round"/>
-  <path d="M64,6 L67,18 L78,14 L70,23 L80,30 L67,28 L64,32 L61,28 L48,30 L58,23 L50,14 L61,18 Z" fill="#ffd84a" stroke="#ff8a2a" stroke-width="1.5" stroke-linejoin="round"/>
-  <circle cx="96" cy="22" r="4" fill="#ffd84a"/>
-  <circle cx="30" cy="26" r="3" fill="#ff9a4f"/>
+  <ellipse cx="64" cy="84" rx="54" ry="36" fill="url(#glut)"/>
+  <path d="M31,64 C31,55 36,51 44,50 L84,50 C92,51 97,55 97,64 L97,108 Q97,118 87,118 L41,118 Q31,118 31,108 Z" fill="url(#glas)"/>
+  <g clip-path="url(#innen)">
+    <path d="M28,64 Q44,55 60,59 Q78,63 100,55 L100,120 L28,120 Z" fill="url(#pulver)"/>
+    <ellipse cx="62" cy="78" rx="28" ry="22" fill="url(#kern)"/>
+    <path d="M28,64 Q44,55 60,59 Q78,63 100,55" fill="none" stroke="#fff3a8" stroke-width="1.6"/>
+  </g>
+  <g fill="#fff8e0">
+    <path d="M44,66.8 Q44.6,69.4 47.2,70 Q44.6,70.6 44,73.2 Q43.4,70.6 40.8,70 Q43.4,69.4 44,66.8 Z"/><path d="M84,65.4 Q84.5,67.5 86.6,68 Q84.5,68.5 84,70.6 Q83.5,68.5 81.4,68 Q83.5,67.5 84,65.4 Z"/><path d="M40,106.8 Q40.4,108.6 42.2,109 Q40.4,109.4 40,111.2 Q39.6,109.4 37.8,109 Q39.6,108.6 40,106.8 Z"/><path d="M88,107.4 Q88.5,109.5 90.6,110 Q88.5,110.5 88,112.6 Q87.5,110.5 85.4,110 Q87.5,109.5 88,107.4 Z"/>
+  </g>
+  <g fill="#ff8a2a" opacity="0.6"><circle cx="54" cy="68" r="1"/><circle cx="72" cy="72" r="0.9"/><circle cx="66" cy="110" r="1.1"/><circle cx="50" cy="112" r="0.9"/></g>
+  <path d="M42,86 Q64,90 86,86 L86,105 Q64,109 42,105 Z" fill="url(#etikett)" stroke="#a88a5c" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M50,92 C47,95 47.5,99 50.5,100.5 C53.5,99 54,95.5 51.5,93.5 C51.5,95.5 50.5,96 50,92 Z" fill="#ff8a2a"/>
+  <path d="M58,94 Q68,95.4 80,94 M58,99.5 Q66,100.6 74,99.8" fill="none" stroke="#a8653a" stroke-width="2" stroke-linecap="round"/>
+  <path d="M31,64 C31,55 36,51 44,50 L84,50 C92,51 97,55 97,64 L97,108 Q97,118 87,118 L41,118 Q31,118 31,108 Z" fill="none" stroke="#d8f6ff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M37,66 L37,84 M37,108 L37,111" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M91.5,68 L91.5,80" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+  <path d="M40,54.5 Q43,52.5 48,52.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <path d="M42,43 L86,43 L86,50 L42,50 Z" fill="#bfe9f5" fill-opacity="0.3" stroke="#d8f6ff" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M43,46.5 L85,46.5" stroke="#d8f6ff" stroke-width="1" opacity="0.7"/>
+  <path d="M41,42.5 L87,42.5" stroke="#ffd84a" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+  <path d="M39,30 Q39,27 42,27 L86,27 Q89,27 89,30 L89,39 Q89,42 86,42 L42,42 Q39,42 39,39 Z" fill="url(#deckel)" stroke="#6e4224" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M46,30 L46,39.5 M53,30 L53,39.5 M60,30 L60,39.5 M67,30 L67,39.5 M74,30 L74,39.5 M81,30 L81,39.5" stroke="#8a5530" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M42.5,29.2 L85.5,29.2" stroke="#f6d0a6" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M65.5,24.5 Q65.8,21 68.5,18.5 M56,24.5 Q55,22.6 52.8,21.8 M80.5,24.5 Q83,22.6 87,22.4" fill="none" stroke="#ff9a4f" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+  <path d="M73,9 Q74.2,13.8 79,15 Q74.2,16.2 73,21 Q71.8,16.2 67,15 Q71.8,13.8 73,9 Z" fill="#ffd84a" stroke="#ff8a2a" stroke-width="1" stroke-linejoin="round"/>
+  <circle cx="73" cy="15" r="1.7" fill="#fff8e0"/>
+  <path d="M48,16 Q48.8,19.2 52,20 Q48.8,20.8 48,24 Q47.2,20.8 44,20 Q47.2,19.2 48,16 Z" fill="#ffd84a" stroke="#ff8a2a" stroke-width="0.8" stroke-linejoin="round"/>
+  <circle cx="91.5" cy="22" r="2.6" fill="#ffd84a"/>
+  <circle cx="58" cy="12" r="1.4" fill="#ff9a4f"/>
 </svg>
