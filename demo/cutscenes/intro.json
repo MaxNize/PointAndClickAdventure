@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "intro",
   "steps": [
-    { "type": "walkTo", "character": "kolben", "x": 1090, "y": 975 },
+    { "type": "walkTo", "character": "kolben", "x": 1120, "y": 985 },
     { "type": "face", "facing": "right" },
     { "type": "face", "character": "kolben", "facing": "left" },
     { "type": "say", "speaker": "kolben", "text": "Willkommen im Kabinett der Kunststücke!" },

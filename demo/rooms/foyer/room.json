@@ -12,7 +12,7 @@
   },
   "depth": { "far": { "y": 740, "scale": 0.62 }, "near": { "y": 1060, "scale": 1.0 } },
   "spawns": {
-    "start": { "x": 960, "y": 1000, "facing": "back" },
+    "start": { "x": 800, "y": 1000, "facing": "back" },
     "von-galerie": { "x": 300, "y": 805, "facing": "front" },
     "von-werkstatt": { "x": 670, "y": 805, "facing": "front" },
     "von-buehne": { "x": 1250, "y": 805, "facing": "front" },
