@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRuntime } from "../runtime/runtime.ts";
 import { savedState } from "../schema/state.ts";
+import { checkSavedState } from "./checkState.ts";
 import { atRest, toSavedState } from "./saveState.ts";
 import { memorySaveStore } from "./saveStore.ts";
 
@@ -170,4 +171,25 @@ test("FA-E-21: Schema lehnt doppelte Gegenstände, doppelte Flags und Anzahl 0 a
     { ...base, player: { x: 1, y: 2, facing: "left", path: [] } },
   ];
   for (const s of bad) assert.equal(savedState.safeParse(s).success, false, JSON.stringify(s));
+});
+
+test("FA-E-21: Figur nach Klick außerhalb steht auf dem Rand der Fläche, Speichern gelingt ohne state.player-outside-walkable", () => {
+  // Schräge Kanten, Ecken und ein Loch: Randpunkte sind hier keine ganzen Zahlen.
+  const walkable = { outer: [[100, 100], [1700, 300], [1500, 1000], [200, 900]], holes: [[[700, 450], [1000, 430], [950, 700], [720, 680]]] };
+  const goals = [[900, 50], [1900, 700], [50, 1050], [1800, 250], [850, 560], [1050, 600]];
+  for (const stepMs of [16, 600_000]) {
+    for (const goal of goals) {
+      const c = content();
+      const def = { ...c.rooms.get("r").def, walkable, spawns: { start: { x: 400, y: 500, facing: "right" } }, hotspots: {}, characters: [] };
+      c.rooms.set("r", { ...c.rooms.get("r"), def });
+      const store = memorySaveStore();
+      const rt = createRuntime(c, { room: "r", spawn: "start" }, [], store);
+      rt.start();
+      assert.deepEqual(rt.dispatch({ type: "walkTo", point: goal }), { ok: true }, `walkTo ${goal}`);
+      for (let i = 0; i < 100_000 && rt.state.player.path.length > 0; i++) rt.tick(stepMs);
+      const at = `${goal} (${stepMs} ms) → ${rt.state.player.x}, ${rt.state.player.y}`;
+      assert.deepEqual(save(rt), { ok: true }, at);
+      assert.equal(checkSavedState(c, JSON.parse(store.read())), undefined, at);
+    }
+  }
 });
