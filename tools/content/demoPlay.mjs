@@ -8,46 +8,19 @@ import { loadContent } from "../../src/engine/core/content/load.ts";
 import { resolveStartRoom } from "../../src/engine/core/content/resolveRoom.ts";
 import { createRuntime } from "../../src/engine/core/runtime/runtime.ts";
 import { snapshotState } from "../../src/engine/core/runtime/state.ts";
+import { atRest, toCommand, WALKTHROUGH_FILE } from "../../src/engine/core/walkthrough/steps.ts";
 import { readContent } from "./readContent.mjs";
 
-export const WALKTHROUGH_FILE = "content/walkthrough.json";
 /** Vorgaben: Tick in Millisekunden Spielzeit und Obergrenze je Schritt gegen Endlosschleifen. */
 export const DEFAULTS = Object.freeze({ tickMs: 50, maxStepMs: 300_000 });
 
-/**
- * `do` → Befehl des Kerns (runtime/commands.ts). Wie in ablauf.md: `interact`, `exit`, `useItem`, `combine`, `choose`,
- * `walkTo`. Erweiterung: `inspect` und `skip`, je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
- */
-const COMMANDS = {
-  interact: (s) => ({ type: "interact", target: s.target, verb: s.verb }),
-  exit: (s) => ({ type: "exit", target: s.target }),
-  useItem: (s) => ({ type: "useItem", item: s.item, target: s.target }),
-  combine: (s) => ({ type: "combine", a: s.a, b: s.b }),
-  choose: (s) => ({ type: "choose", option: s.option }),
-  walkTo: (s) => ({ type: "walkTo", point: [s.x, s.y] }),
-  inspect: (s) => ({ type: "inspect", item: s.item }),
-  skip: () => ({ type: "skip" }),
-};
+// Schritt → Befehl (`toCommand`) und Ruhe (`atRest`) liegen im Kern, der Rekorder (FA-DEV-11) nutzt sie im Browser.
+export { atRest, toCommand, WALKTHROUGH_FILE };
 
 const fail = (code, message, step) => ({ code, message, step });
 const show = (step) => JSON.stringify(step);
 /** „Schritt 3 {…}“, 1-basiert wie in einem Editor. Index -1 ist das `onEnter` des Startraums vor dem ersten Schritt. */
 const where = (i, step) => (i < 0 ? "Start (onEnter des Startraums)" : `Schritt ${i + 1} ${show(step)}`);
-
-/** Befehl zum Schritt oder Fehler `walkthrough.step-invalid` (z. B. `craft`, das noch keinen Befehl hat). */
-export function toCommand(step) {
-  const kind = step?.do;
-  if (typeof kind === "string" && Object.hasOwn(COMMANDS, kind)) return { ok: true, command: COMMANDS[kind](step) };
-  const known = Object.keys(COMMANDS).join(", ");
-  const why = kind === "craft" ? "„craft“ hat noch keinen Befehl im Kern (Rezepte ohne Schema)" : `unbekanntes „do“: ${show(kind)}`;
-  return { ok: false, message: `${why}. Erlaubt: ${known}` };
-}
-
-/** Ruhe: Spiel beendet, Dialog wartet auf `choose` oder kein Skript läuft und die Spielfigur steht. */
-export function atRest(rt) {
-  const { state } = rt;
-  return state.ended || (state.dialog?.options.length ?? 0) > 0 || (!rt.busy && state.player.path.length === 0);
-}
 
 /** Was die Ruhe verhindert, für die Meldung beim Hängen. */
 function restBlocker(rt) {
