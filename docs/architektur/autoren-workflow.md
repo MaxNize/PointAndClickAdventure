@@ -69,7 +69,7 @@ Positionen beschreibt Creative nur grob. Die genauen Koordinaten setzt Creative 
 | FA-DEV-09 | Gerüst-Generator | `make new-room`, `make new-character`, `make new-item`, `make new-recipe` | vertragskonforme Startdateien |
 | FA-DEV-10 | Raum-Overlay, Drehpunkte in der Figuren-Vorschau | Overlay im Spiel und in `/?dev=figuren`, schreibend | Koordinaten in `room.json`, Drehpunkte in `character.json` |
 | FA-DEV-11 | Lösungsweg-Rekorder | Entwicklungsmodus | `walkthrough.json` mit Checkpoints |
-| FA-DEV-12 | Inhaltsgraph | Skript, nur lesend | Graph: wo jedes Flag und jeder Gegenstand gesetzt und gelesen wird, Dialogverläufe |
+| FA-DEV-12 | Inhaltsgraph | Skript, nur lesend: `npm run graph` | Graph als JSON: wo jedes Flag und jeder Gegenstand gesetzt und gelesen wird, Dialogverläufe, nie gesetzte Flags. Mit `--mermaid` zusätzlich als Diagramm (siehe unten) |
 | FA-DEV-13 | Dialog direkt starten | URL-Parameter `?dialog=<id>&node=<knoten>` | Dialog am gewählten Knoten |
 | FA-DEV-14 | Zwischensequenz ab Schritt | URL-Parameter `?cutscene=<id>&step=<n>` | Sequenz ab Schritt n |
 | FA-DEV-15 | Figuren-Vorschau | Seite im Entwicklungsmodus, `/?dev=figuren` | alle Animationen je Ansicht abspielbar |
@@ -87,6 +87,8 @@ Umgesetzt mit FA-DEV-10: Plugin in `tools/dev/devContent.mjs`, registriert in `v
 | Fehler | 4xx/5xx, `{ "code": "dev.<grund>", "message": "…" }`, Codes in den [Fehlercodes](asset-vertrag/fehlercodes.md) |
 
 `path` ist der logische Pfad wie in den Fehlermeldungen. Er zeigt auf eine vorhandene Datei im Inhaltsordner (`CONTENT_DIR`, im E2E-Lauf `e2e/fixtures/content`). Werkzeuge lesen die Datei frisch, ändern nur ihre Felder und schreiben die ganze Datei zurück, so bleiben Schlüsselreihenfolge und Änderungen von außen erhalten. Kompakt geschriebene Arrays wie `[[100, 700], …]` stehen nach dem ersten Speichern ausgeschrieben untereinander, `1.0` wird zu `1`.
+
+**Inhaltsgraph (FA-DEV-12):** `npm run graph` liest `content/` (`npm run graph -- demo` einen anderen Ordner) mit demselben Kern wie der Validator (`src/engine/core/content/graph.ts`, Befehl in `tools/content/graph.mjs`) und gibt den Graphen als JSON auf stdout aus, `--out <datei>` schreibt ihn in eine Datei. Je Flag stehen die Stellen mit `setFlag` (`set`), `clearFlag` (`cleared`) und Bedingungen (`read`), je Gegenstand die setzenden (`addItem`, `pickUp`, Platzierung `placed`) und lesenden Stellen (`hasItem`, `removeItem`, `useItem`, `give`, `combine`), je Dialog Knoten, Übergänge und die Stellen mit `startDialog`. Eine Stelle ist Datei plus Ort wie in den Fehlermeldungen. `--mermaid [<datei>.md]` schreibt zusätzlich Markdown mit Mermaid-Diagrammen, Standard `inhaltsgraph.md` im Repo-Root, nicht eingecheckt (`.gitignore`). Nie gesetzte Flags und Ladefehler stehen auf stderr als `<code> <datei> <meldung>`, dann ist der Exit-Code 1, der Graph entsteht trotzdem. `item.<raum>.<gegenstand>.taken` setzt `pickUp` selbst, es gilt nie als „nie gesetzt“.
 
 **Bewusst nicht gebaut:** Timeline-Editor für Zwischensequenzen, grafischer Dialog-Editor, eigenes Zeichenwerkzeug.
 

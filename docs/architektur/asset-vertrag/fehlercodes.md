@@ -100,6 +100,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `scaffold.id-invalid` | Gerüst: ID verletzt das ID-Format (FA-DEV-09) |
 | `scaffold.exists` | Gerüst: Ordner mit dieser ID gibt es schon, es wird nichts überschrieben (FA-DEV-09) |
 | `scaffold.usage` | Gerüst: Aufruf ohne Typ und ID (FA-DEV-09) |
+| `graph.usage` | Inhaltsgraph: unbekannte Option beim Aufruf von `npm run graph`, Exit-Code 2 (FA-DEV-12) |
 | `dev.path-forbidden` | Schreibweg: Pfad liegt nicht im Inhaltsordner (`../`, absolut, ohne `content/`, Link nach außen) (FA-DEV-10) |
 | `dev.type-forbidden` | Schreibweg: keine `.json`-Datei, SVG schreibt kein Werkzeug (FA-DEV-10) |
 | `dev.not-found` | Schreibweg: Datei gibt es nicht, der Endpunkt legt keine an (FA-DEV-10) |
