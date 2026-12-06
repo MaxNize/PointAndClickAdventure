@@ -15,6 +15,55 @@
   "layers": {
     "layer-mid-werkbank": { "baseline": 860 }
   },
+  "parts": {
+    "presse-steht": { "visibleIf": { "not": { "flag": "werkstatt.presse-repariert" } } },
+    "quietsch-linien": { "visibleIf": { "not": { "flag": "werkstatt.presse-repariert" } } },
+    "presse-laeuft": { "visibleIf": { "flag": "werkstatt.presse-repariert" } },
+    "funken": { "visibleIf": { "flag": "werkstatt.presse-repariert" } }
+  },
+  "animations": [
+    {
+      "part": "presse-laeuft",
+      "duration": 1.6,
+      "keyframes": [
+        { "t": 0, "y": 0 },
+        { "t": 0.45, "y": 60, "ease": "in" },
+        { "t": 0.6, "y": 60 },
+        { "t": 1.3, "y": 0, "ease": "out" }
+      ]
+    },
+    {
+      "part": "funken",
+      "duration": 1.6,
+      "keyframes": [
+        { "t": 0, "opacity": 0 },
+        { "t": 0.43, "opacity": 0 },
+        { "t": 0.47, "opacity": 1 },
+        { "t": 0.85, "opacity": 0, "ease": "out" }
+      ]
+    },
+    {
+      "part": "quietsch-linien",
+      "duration": 1.4,
+      "origin": [1370, 420],
+      "keyframes": [
+        { "t": 0, "scaleX": 1 },
+        { "t": 0.1, "scaleX": 1.07, "ease": "out" },
+        { "t": 0.2, "scaleX": 0.96, "ease": "inOut" },
+        { "t": 0.3, "scaleX": 1.05, "ease": "inOut" },
+        { "t": 0.42, "scaleX": 1, "ease": "in" }
+      ]
+    },
+    {
+      "part": "zahnrad-wand",
+      "duration": 12,
+      "origin": [510, 250],
+      "keyframes": [
+        { "t": 0, "rotate": 0 },
+        { "t": 12, "rotate": 360, "ease": "linear" }
+      ]
+    }
+  ],
   "hotspots": {
     "hotspot-tuer-foyer": {
       "name": "Zur Rotunde",
@@ -30,7 +79,122 @@
       "walkTo": { "x": 960, "y": 890 },
       "facing": "back",
       "verbs": {
-        "look": [{ "type": "say", "text": "„Werkstatt der Dinge. Nehmen, benutzen, geben, kombinieren: alles steht im JSON, kein Gegenstand wurde für diese Ausstellung programmiert.“" }]
+        "look": [
+          { "type": "say", "text": "„Werkstatt der Dinge. Nehmen, benutzen, geben, kombinieren. Jeder Gegenstand hier ist eine JSON-Datei mit Bild, keiner wurde programmiert.“" },
+          { "type": "say", "text": "Darunter, kleiner: „Bitte nichts anfassen. Ausnahme: alles.“" }
+        ]
+      }
+    },
+    "hotspot-spender": {
+      "name": "Zahnrad-Spender",
+      "walkTo": { "x": 250, "y": 800 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Ein Zahnrad-Spender, angetrieben vom großen Rad an der Wand. Auf dem Schild: ein Zahnrad und drei Punkte." },
+          { "type": "say", "text": "Drei Punkte. Entweder „höchstens drei“ oder „und so weiter“. Ich tippe auf Ersteres." }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "zahnrad" },
+            "then": [
+              { "type": "addItem", "item": "zahnrad" },
+              { "type": "say", "text": "Ich kurble. Klonk." },
+              { "type": "say", "speaker": "kolben", "text": "Exponat: Höchstmenge. Drei Zahnräder pro Tasche. Danach klonkt der Spender nur noch, und die Zahl im Inventar bleibt stehen." }
+            ],
+            "else": [
+              { "type": "addItem", "item": "zahnrad" },
+              { "type": "say", "text": "Ich kurble. Klonk! Ein Zahnrad rollt in die Schale und von dort in meine Tasche." },
+              { "type": "say", "text": "Unten im Inventar steht es jetzt. Mit einer kleinen Eins. Ich bin gerührt." }
+            ]
+          }
+        ],
+        "take": [{ "type": "say", "text": "Den ganzen Spender? Der ist an die Wand geschraubt. Kurbeln reicht." }]
+      },
+      "useItem": {
+        "zahnrad": [{ "type": "say", "text": "Zurückstecken geht nicht. Der Spender kennt kein Umtauschrecht." }],
+        "zahnrad-geoelt": [{ "type": "say", "text": "Das geölte behalte ich. Das ist für Höheres bestimmt." }]
+      }
+    },
+    "hotspot-fass": {
+      "name": "Funkenpulver-Fass",
+      "walkTo": { "x": 420, "y": 800 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Fass voll Funkenpulver. Es knistert leise, wie ein Kamin, der Geheimnisse hat." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "funkenpulver" },
+            "then": [
+              { "type": "addItem", "item": "funkenpulver" },
+              { "type": "say", "text": "Noch eine Prise. Alchemiegegenstände haben keine Höchstmenge. Die Zahl wächst einfach mit." }
+            ],
+            "else": [
+              { "type": "addItem", "item": "funkenpulver" },
+              { "type": "say", "text": "Eine Prise Funkenpulver. Für ein großes Feuerwerk, steht auf dem Fass. Also, als Bild." },
+              { "type": "say", "speaker": "kolben", "text": "Exponat: Alchemiegegenstand. Unbegrenzt vorrätig. Bitte trotzdem nicht in der Nähe der Kuratorin schütteln." }
+            ]
+          }
+        ],
+        "use": [{ "type": "say", "text": "Mit der bloßen Hand darin rühren? Ich nehme lieber eine Prise. Ordentlich, mit „Nehmen“." }],
+        "talk": [{ "type": "say", "text": "Ich flüstere „Bumm“. Das Fass knistert verständnisvoll zurück." }]
+      }
+    },
+    "hotspot-siegelpresse": {
+      "name": "Siegelpresse",
+      "walkTo": { "x": 1240, "y": 800 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "werkstatt.presse-repariert" },
+            "then": [{ "type": "say", "text": "Die Siegelpresse stampft im Takt und sprüht Funken. Ein Raumteil mit Animation, sagt Kolben. Für mich ist es Liebe." }],
+            "else": [{ "type": "say", "text": "Die Siegelpresse. Der Stempel hängt schief, und rechts im Getriebe gähnt ein leeres Lager. Da fehlt ein Zahnrad." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "werkstatt.presse-repariert" },
+            "then": [{ "type": "say", "text": "Sie läuft. Ich fasse nichts an, was gerade funktioniert. Erste Regel jeder Vorführung." }],
+            "else": [{ "type": "say", "text": "Ich ziehe am Handrad. Die Presse klemmt und quietscht wie eine beleidigte Gans." }]
+          }
+        ],
+        "open": [{ "type": "say", "text": "Da ist nichts zu öffnen. Nur ein Loch, in das ein Zahnrad gehört." }]
+      },
+      "useItem": {
+        "zahnrad": [
+          {
+            "type": "if",
+            "cond": { "flag": "werkstatt.presse-repariert" },
+            "then": [{ "type": "say", "text": "Die Presse läuft schon. Ein Ersatzrad wäre Angeberei." }],
+            "else": [
+              { "type": "say", "text": "Ich drücke das Zahnrad ins Lager. Es kreischt, als hätte ich ihm etwas Gemeines gesagt." },
+              { "type": "say", "text": "Quietscht. Erst ölen." }
+            ]
+          }
+        ],
+        "zahnrad-geoelt": [
+          {
+            "type": "if",
+            "cond": { "flag": "werkstatt.presse-repariert" },
+            "then": [{ "type": "say", "text": "Die Presse läuft schon. Ein zweites Zahnrad wäre Angeberei." }],
+            "else": [
+              { "type": "removeItem", "item": "zahnrad-geoelt" },
+              { "type": "setFlag", "flag": "werkstatt.presse-repariert" },
+              { "type": "wait", "ms": 1200 },
+              { "type": "addItem", "item": "siegel" },
+              { "type": "setFlag", "flag": "siegel.werkstatt" },
+              { "type": "say", "speaker": "kolben", "text": "Exponat: Zustandswechsel! Ein Flag, und die Presse tauscht ihr Bild. Das Siegel zählt im Inventar eins hoch." },
+              { "type": "say", "text": "Ein Siegel, noch warm. Riecht nach Wachs und Erfolg." }
+            ]
+          }
+        ],
+        "oelkanne": [{ "type": "say", "text": "Die ganze Presse ölen? Ihr fehlt kein Öl, ihr fehlt ein Zahnrad. Erst das Zahnrad ölen, dann einsetzen." }],
+        "siegel": [{ "type": "say", "text": "Das Siegel noch mal pressen? Nein. Fertig ist fertig." }]
       }
     }
   },
@@ -45,10 +209,10 @@
         "look": [{ "type": "say", "text": "Huberts Ölkanne. Sie steht da, als warte sie auf jemanden. Auf mich, hoffentlich." }],
         "take": [
           { "type": "pickUp", "item": "oelkanne" },
-          { "type": "say", "text": "Ausgeliehen. Für die Wissenschaft." }
+          { "type": "say", "text": "Ausgeliehen. Für die Wissenschaft. Und für ein gewisses Zahnrad." }
         ],
         "talk": [{ "type": "say", "text": "Ich klopfe an. Sie gluckert zurück. Wir verstehen uns." }],
-        "use": [{ "type": "say", "text": "Erst nehmen, dann ölen. Sogar Ölkannen haben eine Reihenfolge." }]
+        "use": [{ "type": "say", "text": "Erst nehmen, dann im Inventar mit etwas kombinieren. Sogar Ölkannen haben eine Reihenfolge." }]
       }
     }
   ],
@@ -60,15 +224,37 @@
       "facing": "right",
       "walkTo": { "x": 420, "y": 900 },
       "verbs": {
-        "look": [{ "type": "say", "text": "Frau Kolben hält Abstand zur Werkbank. Wegen der Bluse, sagt sie." }]
+        "look": [{ "type": "say", "text": "Frau Kolben hält Abstand zur Werkbank. Wegen der Bluse, sagt sie." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "werkstatt.presse-repariert" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "hubert.erlaubnis" },
+                "then": [{ "type": "say", "speaker": "kolben", "text": "Siegel gepresst, Hubert versöhnt. Der Maschinenraum wartet! Zurück durch die Rotunde." }],
+                "else": [{ "type": "say", "speaker": "kolben", "text": "Hubert hätte seine Kanne gern zurück. Gegenstand wählen, auf ihn anwenden. Exponat: Geben." }]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "hubert.in-werkstatt" },
+                "then": [{ "type": "say", "speaker": "kolben", "text": "Die Presse braucht ein Zahnrad. Ein trockenes frisst sie nicht. Vielleicht steht irgendwo Öl herum. Rein zufällig." }],
+                "else": [{ "type": "say", "speaker": "kolben", "text": "Die Presse braucht ein Zahnrad und Öl. Das Öl hat Hubert. Und Hubert fegt in der Galerie." }]
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "character": "hubert",
-      "x": 1480,
-      "y": 920,
+      "x": 1540,
+      "y": 930,
       "facing": "left",
-      "walkTo": { "x": 1380, "y": 930 },
+      "walkTo": { "x": 1440, "y": 940 },
       "visibleIf": { "flag": "hubert.in-werkstatt" },
       "verbs": {
         "look": [{ "type": "say", "text": "Hubert. Er sucht etwas und tut so, als suche er nichts." }],
@@ -76,9 +262,18 @@
       },
       "give": {
         "oelkanne": [
-          { "type": "removeItem", "item": "oelkanne" },
-          { "type": "setFlag", "flag": "hubert.erlaubnis" },
-          { "type": "say", "speaker": "hubert", "text": "Meine Kanne! Na gut, Junge. Der Maschinenraum ist offen. Fass nichts an. Oder fass alles an, ist mir auch egal." }
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "werkstatt.presse-repariert" }, { "hasItem": "zahnrad-geoelt" }] },
+            "then": [
+              { "type": "removeItem", "item": "oelkanne" },
+              { "type": "setFlag", "flag": "hubert.erlaubnis" },
+              { "type": "say", "speaker": "hubert", "text": "Meine Kanne! Na gut, Junge. Der Maschinenraum ist offen. Fass nichts an. Oder fass alles an, ist mir auch egal." }
+            ],
+            "else": [
+              { "type": "say", "speaker": "hubert", "text": "Behalt sie noch. Die Presse quietscht seit Dienstag. Öl erst ein Zahnrad, dann will ich meine Kanne zurück." }
+            ]
+          }
         ]
       }
     }
@@ -89,13 +284,14 @@
       "cond": { "not": { "flag": "werkstatt.besucht" } },
       "then": [
         { "type": "setFlag", "flag": "werkstatt.besucht" },
-        { "type": "say", "speaker": "kolben", "text": "Die Werkstatt der Dinge! Alles hier lässt sich nehmen, benutzen oder kombinieren. Fast alles. Mich nicht." }
+        { "type": "say", "speaker": "kolben", "text": "Die Werkstatt der Dinge! Alles hier lässt sich nehmen, benutzen, geben oder kombinieren. Fast alles. Mich nicht." },
+        { "type": "say", "text": "Und die Presse dahinten quietscht ganz von allein." }
       ]
     },
     {
       "type": "if",
       "cond": { "not": { "flag": "hubert.in-werkstatt" } },
-      "then": [{ "type": "say", "speaker": "kolben", "text": "Hubert fegt noch in der Galerie." }]
+      "then": [{ "type": "say", "speaker": "kolben", "text": "Hubert fegt noch in der Galerie. Ohne ihn kein Öl, ohne Öl keine Presse. So ist das mit Hausmeistern." }]
     }
   ]
 }
