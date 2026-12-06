@@ -1,5 +1,5 @@
 // Führt alle Doku-Gates der Reihe nach aus und bricht beim ersten Fund ab.
-// `--offline` lässt den Backlog-Abgleich (EP-21) aus, weil er das Netz braucht.
+// `--offline` lässt die Gates aus, die das Netz brauchen (EP-21, EP-07), und meldet sie als übersprungen.
 import { format, repoRoot } from "./lib.mjs";
 
 const GATES = [
@@ -10,11 +10,13 @@ const GATES = [
   ["EP-23", "./check-root.mjs"],
   ["EP-13", "./check-agents.mjs"],
   ["EP-21", "./check-backlog.mjs"],
+  ["EP-07", "./check-traceability.mjs"],
 ];
+const NEEDS_NETWORK = ["backlog", "traceability"];
 const offline = process.argv.includes("--offline");
 
 for (const [name, file] of GATES) {
-  if (offline && file.includes("backlog")) { console.log(`${name}: übersprungen (--offline)`); continue; }
+  if (offline && NEEDS_NETWORK.some((n) => file.includes(n))) { console.log(`${name}: übersprungen (--offline)`); continue; }
   const { check } = await import(file);
   const findings = check(repoRoot());
   if (findings.length) {

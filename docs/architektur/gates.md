@@ -9,14 +9,14 @@
 | 1 | `git config core.hooksPath` ist `.githooks` (EP-24), sonst `make setup` | `ci.hooks_missing` |
 | 2 | Code-Gates NF-W-02, NF-W-04, NF-W-05 mit ESLint über `tools/lint/lint.mjs` | `ci.lint_failed` |
 | 3 | jede versionierte `*.test.mjs` einzeln mit `node --test` | `ci.test_failed` |
-| 4 | Doku-Gates EP-13 und EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
+| 4 | Doku-Gates EP-07, EP-13 und EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
 | 5 | Inhalte konsistent (NF-V-01): Content-Validator über `demo/` (Pflicht) und `content/` (sobald Dateien darin liegen, sonst „übersprungen“ in der Ausgabe) über `tools/ci/validate-content.mjs`, 0 Fehler. Einzeln: `npm run validate:demo`, `npm run validate`. Noch nicht geprüft: Rezepte erzeugen keine Questgegenstände (blockiert durch #160). | `ci.content_invalid` |
 | 6 | Secret-Scan EP-09: gitleaks über die gesamte Git-History, Konfiguration [`.gitleaks.toml`](../../.gitleaks.toml). Fehlt gitleaks, überspringt `make ci` den Schritt lokal sichtbar, in der CI ist er Pflicht. Siehe [Secret-Scan](#secret-scan-ep-09). | `ci.secrets_found` |
 | 7 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
 
 Ein Fehler steht als `<regel> <datei> <meldung>` auf stderr, darüber die Ausgabe der Prüfung selbst (z. B. `docs.link_broken <datei>:<zeile>` oder der rote Test). Exit-Code ungleich 0.
 
-**Voraussetzungen:** GNU Make (Windows: `scoop install make`), Node ≥ 22.18 (`.nvmrc`; ab dieser Version führt Node TypeScript-Dateien ohne Build-Schritt aus), `gh` angemeldet (für EP-21), einmal pro Klon `make setup`, optional [gitleaks](#secret-scan-ep-09) (ohne läuft EP-09 lokal nicht). Es setzt die Hooks und installiert die Abhängigkeiten mit `npm ci`. Ohne `node_modules` schlägt der Test des Projektgerüsts fehl (EP-16).
+**Voraussetzungen:** GNU Make (Windows: `scoop install make`), Node ≥ 22.18 (`.nvmrc`; ab dieser Version führt Node TypeScript-Dateien ohne Build-Schritt aus), `gh` angemeldet (für EP-21 und EP-07), einmal pro Klon `make setup`, optional [gitleaks](#secret-scan-ep-09) (ohne läuft EP-09 lokal nicht). Es setzt die Hooks und installiert die Abhängigkeiten mit `npm ci`. Ohne `node_modules` schlägt der Test des Projektgerüsts fehl (EP-16).
 
 ## Secret-Scan (EP-09)
 
@@ -69,6 +69,7 @@ Prüfen Katalog, Doku und Backlog. Reines Node ohne Pakete, die Skripte liegen i
 | EP-19 | ID-Verweis ins Leere | `check-ids.mjs` | `docs.id_undefined`, `docs.id_baseline_stale` | nein |
 | EP-20 | Zusage-Zahlen | `check-counts.mjs` | `docs.count_mismatch` | nein |
 | EP-21 | Katalog und Issues | `check-backlog.mjs` | `docs.backlog_missing`, `_duplicate`, `_drift`, `_orphan`, `_unavailable` | ja, `gh` |
+| EP-07 | Fertige Storys haben einen Test | `check-traceability.mjs` | `trace.test_missing`, `trace.unavailable` | ja, `gh` |
 | EP-22 | Markdown-Größe | `check-doc-size.mjs` | `docs.file_too_long` | nein |
 | EP-23 | Repo-Root | `check-root.mjs` | `docs.root_unexpected` | nein |
 | EP-13 | Agentenregeln in `AGENTS.md` | `check-agents.mjs` | `docs.agents_missing`, `docs.agents_section_missing` | nein |
@@ -79,7 +80,7 @@ Prüfen Katalog, Doku und Backlog. Reines Node ohne Pakete, die Skripte liegen i
 
 ```sh
 node tools/check/docs/run-all.mjs            # alle Doku-Gates, Abbruch beim ersten Fund
-node tools/check/docs/run-all.mjs --offline  # ohne EP-21
+node tools/check/docs/run-all.mjs --offline  # ohne EP-21 und EP-07 (melden „übersprungen (--offline)“)
 node --test "tools/check/docs/*.test.mjs"    # Tests der Gates
 ```
 
@@ -100,6 +101,7 @@ Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 - IDs: nur Projekt-IDs nach dem Schema `FA-(E|G|DEV)-nn`, `NF-(A|V|E|W)-nn`, `EP-nn`. Die Original-IDs von Creative und Architektur (`FA-01`, `E-01`) sind fremd.
 - Zeilen mit „gestrichen“ zählen in EP-20 nicht.
 - EP-21 überspringt Issues mit Label `prozess` und Issues ohne ID im Titel.
+- EP-07 zählt eine Story als fertig, wenn ihr Repo-Issue geschlossen ist (Grund nicht „not planned“ oder „duplicate“) und die ID am Titelanfang steht. Issues mit Label `prozess` und ohne ID zählen nicht, sonst gibt es keine Unterschiede nach Typ: FA, NF und EP, auch Enabler. Einen Test erkennt das Gate an `test("<ID>: …")` oder `it(…)` in versionierten `*.test.mjs` und `e2e/**/*.spec.ts`. Die ID steht am Anfang des Namens, mehrere gehen als `EP-03, EP-04:` oder `NF-W-02/04/05:`. `test.skip`, `test.fixme` und auskommentierte Tests belegen nichts. Es gibt keine Ausnahmeliste. Kann das Gate die Issues nicht lesen (`trace.unavailable`), ist der Lauf rot. In der CI liest `GH_TOKEN` (Recht `issues: read`) die Repo-Issues, nicht das Projekt.
 
 ### Offen
 
