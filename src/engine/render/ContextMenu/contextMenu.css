@@ -1,0 +1,36 @@
+/* Kontextmenü (FA-E-06): steht am Rechtsklick, über dem Raum. */
+.context-menu {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 10rem;
+  padding: 0.25rem 0;
+  background: rgb(20 20 28 / 0.95);
+  border: 1px solid #888;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.5);
+  font-size: 0.95rem;
+}
+
+.context-menu-title {
+  padding: 0.3rem 0.75rem;
+  color: #fc9;
+  border-bottom: 1px solid #444;
+}
+
+.context-menu button {
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.context-menu button:hover,
+.context-menu button:focus-visible {
+  background: #3a3a50;
+  outline: none;
+}

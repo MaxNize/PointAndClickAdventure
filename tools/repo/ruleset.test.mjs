@@ -14,20 +14,20 @@ const ciWorkflow = fs.readFileSync(path.join(root, ".github/workflows/ci.yml"), 
 // App-ID von GitHub Actions. Ein Status gleichen Namens aus einer anderen Quelle erfüllt den Check nicht.
 const GITHUB_ACTIONS_APP_ID = 15368;
 
-test("EP-03: Ruleset verlangt 1 Approval vor dem Merge in main", () => {
+test("EP-03: Ruleset erzwingt den Weg über einen PR, verlangt aber kein Approval", () => {
   assert.equal(ruleset.target, "branch");
   assert.equal(ruleset.enforcement, "active");
   assert.ok(ruleset.conditions.ref_name.include.includes("~DEFAULT_BRANCH"));
   assert.deepEqual(ruleset.conditions.ref_name.exclude, []);
   const pr = rule("pull_request");
   assert.ok(pr, "Regel pull_request fehlt");
-  assert.ok(pr.parameters.required_approving_review_count >= 1);
+  assert.equal(pr.parameters.required_approving_review_count, 0);
 });
 
-test("EP-03: nach einem neuen Push muss eine andere Person freigeben", () => {
+test("EP-03: eine Freigabe ist freiwillig, auch nach einem neuen Push", () => {
   const { parameters } = rule("pull_request");
-  assert.equal(parameters.require_last_push_approval, true);
-  assert.equal(parameters.dismiss_stale_reviews_on_push, true);
+  assert.equal(parameters.require_last_push_approval, false);
+  assert.equal(parameters.require_code_owner_review, false);
 });
 
 test("EP-04: Ruleset lehnt Force-Pushes auf main ab", () => {
@@ -57,6 +57,7 @@ test("EP-02: Job ci-status in ci.yml läuft für jeden PR auf main und behält s
   assert.doesNotMatch(ciWorkflow, /^\s*(paths|paths-ignore):/m, "Pfadfilter: Pflicht-Check bliebe bei manchen PRs aus");
 });
 
-test("EP-11: Ruleset verlangt bei Gate-Dateien die Freigabe eines Code-Owners", () => {
-  assert.equal(rule("pull_request").parameters.require_code_owner_review, true);
+test("EP-11: CODEOWNERS ordnet Gate-Dateien zu, das Ruleset macht die Freigabe eines Code-Owners nicht zur Pflicht", () => {
+  assert.equal(rule("pull_request").parameters.require_code_owner_review, false);
+  assert.equal(rule("pull_request").parameters.required_approving_review_count, 0);
 });

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "applaus",
+  "steps": [
+    { "type": "face", "facing": "back" },
+    { "type": "playAnimation", "animation": "klatschen" },
+    { "type": "say", "text": "Zugabe!" },
+    { "type": "say", "speaker": "kolben", "text": "Zugabe gibt’s im nächsten Sprint." }
+  ]
+}

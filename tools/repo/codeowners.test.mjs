@@ -21,7 +21,7 @@ const ARCHITECTS = ["@BenedictGlatz", "@lbolender"];
 const NOT_GATES = [
   "/.gitignore", "/.gitattributes", "/.editorconfig", "/.nvmrc", "/README.md", "/LICENSE",
   "/index.html", "/package.json", "/package-lock.json", "/tsconfig*.json", "/vite.config.*",
-  "/.github/ISSUE_TEMPLATE/", "/.github/pull_request_template.md",
+  "/.github/ISSUE_TEMPLATE/", "/.github/pull_request_template.md", "/.github/CONTRIBUTING.md",
   "/tools/content/", "/tools/dev/", "/tools/project/", "/tools/scaffold/", "/.claude/skills/",
 ];
 

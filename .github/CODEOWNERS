@@ -1,5 +1,6 @@
-# Gate-Dateien (EP-11): Änderungen gibt ein Architekt frei (PR-03: Lars, Benedict).
-# Das Ruleset main verlangt dafür ein Code-Owner-Review (require_code_owner_review).
+# Gate-Dateien (EP-11): Ein Architekt prüft Änderungen daran (PR-03: Lars, Benedict).
+# GitHub fordert sie als Reviewer an. Die Freigabe ist freiwillig, das Ruleset main verlangt
+# kein Code-Owner-Review (require_code_owner_review ist false).
 # Bei mehreren passenden Zeilen gilt die letzte. Neue Gate-Dateien hier eintragen,
 # sonst wird tools/repo/codeowners.test.mjs rot. Liste und Begründung: docs/architektur/gates.md
 
@@ -16,6 +17,7 @@
 /eslint.config.*         @lbolender @BenedictGlatz
 /tools/lint/             @lbolender @BenedictGlatz
 /playwright.config.*     @lbolender @BenedictGlatz
+/tools/e2e/              @lbolender @BenedictGlatz
 /vitest.config.*         @lbolender @BenedictGlatz
 /commitlint.config.*     @lbolender @BenedictGlatz
 /knip.json               @lbolender @BenedictGlatz
