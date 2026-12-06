@@ -60,7 +60,7 @@ export type Runtime = {
   /**
    * Spielt die Zwischensequenz `cutscene` ab Schritt `step` ab (FA-DEV-14, im DEV über `?cutscene=<id>&step=<n>`): Die
    * Schritte davor spult der Kern vor wie `skip`. Läuft schon ein Skript, kommt sie danach dran. Fehler
-   * (`content.ref-missing`, `cutscene.step-invalid`) liefert und meldet er als `error`, dann startet nichts.
+   * (`content.ref-missing`, `cutscene.step-invalid`, `game.ended`) liefert und meldet er als `error`, dann startet nichts.
    */
   startCutsceneAt(cutscene: string, step: number): CommandResult;
   /**
@@ -117,8 +117,11 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
       events.emit("actorActivityChanged", { actor, activity });
     }
   };
-  // Reiht eine Aufgabe ein (FA-DEV-14) oder liefert und meldet den Fehler, den die Prüfung vorab findet.
-  const queueTask = (error: RuntimeError | undefined, task: EffectTask): CommandResult => {
+  // Reiht eine Aufgabe ein (FA-DEV-14) oder liefert und meldet den Fehler: `game.ended` nach dem Spielende (FA-E-22),
+  // sonst den, den die Prüfung vorab findet.
+  const queueTask = (found: RuntimeError | undefined, task: EffectTask): CommandResult => {
+    const refused = refuseAfterEnd(state);
+    const error = refused && !refused.ok ? refused.error : found;
     if (error) events.emit("error", error);
     else effects.runTask(task);
     syncActivities();
