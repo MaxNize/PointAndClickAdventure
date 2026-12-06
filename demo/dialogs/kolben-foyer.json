@@ -5,7 +5,217 @@
   "nodes": {
     "hallo": {
       "lines": [{ "speaker": "kolben", "text": "Exponat Nummer eins: die Rotunde. Exponat Nummer zwei: ich. Fragen?" }],
-      "options": [{ "id": "tschuess", "text": "Später vielleicht.", "end": true }]
+      "options": [
+        { "id": "kabinett", "text": "Was ist das hier eigentlich?", "next": "kabinett" },
+        { "id": "siegel", "text": "Was hat es mit den Siegeln auf sich?", "next": "siegel" },
+        {
+          "id": "weiter",
+          "text": "Wo geht’s weiter?",
+          "if": {
+            "any": [
+              { "not": { "flag": "item.galerie.siegel.taken" } },
+              { "not": { "flag": "siegel.werkstatt" } },
+              { "not": { "flag": "siegel.buehne" } },
+              { "not": { "flag": "siegel.maschinenraum" } }
+            ]
+          },
+          "next": "weiter"
+        },
+        {
+          "id": "buehne",
+          "text": "Bringen Sie mich zur Bühne!",
+          "effects": [
+            { "type": "say", "speaker": "kolben", "text": "Mit Vergnügen! Ein changeRoom, und Sie stehen im Parkett. Ich nehme die Abkürzung." },
+            { "type": "changeRoom", "room": "buehne", "spawn": "von-foyer" }
+          ],
+          "end": true
+        },
+        {
+          "id": "alle-vier",
+          "text": "Ich habe alle vier!",
+          "if": {
+            "all": [
+              { "flag": "item.galerie.siegel.taken" },
+              { "flag": "siegel.werkstatt" },
+              { "flag": "siegel.buehne" },
+              { "flag": "siegel.maschinenraum" }
+            ]
+          },
+          "next": "alle-vier"
+        },
+        {
+          "id": "tschuess",
+          "text": "Bis gleich, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Laufen Sie nicht im Kreis. Obwohl, in einer Rotunde geht das kaum anders." }],
+          "end": true
+        }
+      ]
+    },
+    "ueberleitung": {
+      "lines": [{ "speaker": "kolben", "text": "Noch etwas? Ich habe exakt elf Minuten. Jetzt zehn." }],
+      "options": [
+        { "id": "kabinett", "text": "Was ist das hier eigentlich?", "next": "kabinett" },
+        { "id": "siegel", "text": "Was hat es mit den Siegeln auf sich?", "next": "siegel" },
+        {
+          "id": "weiter",
+          "text": "Wo geht’s weiter?",
+          "if": {
+            "any": [
+              { "not": { "flag": "item.galerie.siegel.taken" } },
+              { "not": { "flag": "siegel.werkstatt" } },
+              { "not": { "flag": "siegel.buehne" } },
+              { "not": { "flag": "siegel.maschinenraum" } }
+            ]
+          },
+          "next": "weiter"
+        },
+        {
+          "id": "buehne",
+          "text": "Bringen Sie mich zur Bühne!",
+          "effects": [
+            { "type": "say", "speaker": "kolben", "text": "Mit Vergnügen! Ein changeRoom, und Sie stehen im Parkett. Ich nehme die Abkürzung." },
+            { "type": "changeRoom", "room": "buehne", "spawn": "von-foyer" }
+          ],
+          "end": true
+        },
+        {
+          "id": "alle-vier",
+          "text": "Ich habe alle vier!",
+          "if": {
+            "all": [
+              { "flag": "item.galerie.siegel.taken" },
+              { "flag": "siegel.werkstatt" },
+              { "flag": "siegel.buehne" },
+              { "flag": "siegel.maschinenraum" }
+            ]
+          },
+          "next": "alle-vier"
+        },
+        {
+          "id": "tschuess",
+          "text": "Bis gleich, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Laufen Sie nicht im Kreis. Obwohl, in einer Rotunde geht das kaum anders." }],
+          "end": true
+        }
+      ]
+    },
+    "kabinett": {
+      "lines": [
+        { "speaker": "kolben", "text": "Das Kabinett der Kunststücke! Ein Museum, das eine Engine ausstellt." },
+        { "speaker": "kolben", "text": "Jeder Saal zeigt ein Kunststück: Tiefe, Dinge, Erzählung, Logik. Ich zeige auf alles. Das ist mein Beruf." },
+        { "speaker": "player", "text": "Und die Rotunde?" },
+        { "speaker": "kolben", "text": "Ist der Flur. Aber ein sehr runder." }
+      ],
+      "options": [
+        { "id": "noch-etwas", "text": "Noch eine Frage …", "next": "ueberleitung" },
+        {
+          "id": "tschuess",
+          "text": "Bis gleich, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Laufen Sie nicht im Kreis. Obwohl, in einer Rotunde geht das kaum anders." }],
+          "end": true
+        }
+      ]
+    },
+    "siegel": {
+      "lines": [
+        { "speaker": "kolben", "text": "Vier Säle, vier Siegel. Jedes springt in seine Mulde an der Tafel, sobald Sie es haben." },
+        { "speaker": "kolben", "text": "Sind alle vier da, öffnet sich das Große Tor. Was dahinter ist? Das Finale. Mehr verrate ich nicht." },
+        { "speaker": "player", "text": "Ein Feuerwerk?" },
+        { "speaker": "kolben", "text": "Ich sagte, mehr verrate ich nicht! … Bringen Sie Funkenpulver mit." }
+      ],
+      "options": [
+        { "id": "noch-etwas", "text": "Noch eine Frage …", "next": "ueberleitung" },
+        {
+          "id": "tschuess",
+          "text": "Bis gleich, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Laufen Sie nicht im Kreis. Obwohl, in einer Rotunde geht das kaum anders." }],
+          "end": true
+        }
+      ]
+    },
+    "weiter": {
+      "lines": [{ "speaker": "kolben", "text": "Moment, ich sehe auf mein Klemmbrett." }],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "not": { "flag": "item.galerie.siegel.taken" } },
+          "then": [{ "type": "say", "speaker": "kolben", "text": "Fangen Sie im Saal der Tiefe an, ganz links. Das Siegel liegt hinten im Licht." }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "not": { "flag": "siegel.werkstatt" } },
+              "then": [{ "type": "say", "speaker": "kolben", "text": "Die Werkstatt! Dort quietscht eine Siegelpresse. Hubert hat Öl, aber keine Lust." }],
+              "else": [
+                {
+                  "type": "if",
+                  "cond": { "not": { "flag": "siegel.maschinenraum" } },
+                  "then": [
+                    {
+                      "type": "if",
+                      "cond": { "flag": "hubert.erlaubnis" },
+                      "then": [{ "type": "say", "speaker": "kolben", "text": "Der Maschinenraum ist offen. Drei Hebel, eine Schautafel. Lesen Sie die Schautafel!" }],
+                      "else": [{ "type": "say", "speaker": "kolben", "text": "Der Maschinenraum. Den Schlüssel hat Hubert. Bringen Sie ihm seine Kanne, dann taut er auf." }]
+                    }
+                  ],
+                  "else": [{ "type": "say", "speaker": "kolben", "text": "Nur noch die Bühne! Ich spiele Ihnen etwas vor. Ich warne Sie: Ich bin großartig." }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": {
+            "all": [
+              { "not": { "flag": "siegel.buehne" } },
+              {
+                "any": [
+                  { "not": { "flag": "item.galerie.siegel.taken" } },
+                  { "not": { "flag": "siegel.werkstatt" } },
+                  { "not": { "flag": "siegel.maschinenraum" } }
+                ]
+              }
+            ]
+          },
+          "then": [{ "type": "say", "speaker": "kolben", "text": "Die Bühne geht übrigens jederzeit. Auf Wunsch bringe ich Sie hin." }]
+        }
+      ],
+      "options": [
+        {
+          "id": "buehne",
+          "text": "Bringen Sie mich zur Bühne!",
+          "effects": [
+            { "type": "say", "speaker": "kolben", "text": "Mit Vergnügen! Ein changeRoom, und Sie stehen im Parkett. Ich nehme die Abkürzung." },
+            { "type": "changeRoom", "room": "buehne", "spawn": "von-foyer" }
+          ],
+          "end": true
+        },
+        { "id": "noch-etwas", "text": "Noch eine Frage …", "next": "ueberleitung" },
+        {
+          "id": "tschuess",
+          "text": "Danke, ich gehe schon.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Laufen Sie nicht im Kreis. Obwohl, in einer Rotunde geht das kaum anders." }],
+          "end": true
+        }
+      ]
+    },
+    "alle-vier": {
+      "lines": [
+        { "speaker": "kolben", "text": "Alle vier? Zeigen Sie her!" },
+        { "speaker": "kolben", "text": "Tatsächlich. Und die Tafel leuchtet wie ein Weihnachtsbaum mit Bedingung." }
+      ],
+      "effects": [
+        { "type": "playAnimation", "character": "kolben", "animation": "zeigen" },
+        { "type": "say", "speaker": "kolben", "text": "Das Tor! Klicken müssen Sie selbst. Das ist der Sinn von Point-and-Click." }
+      ],
+      "options": [
+        {
+          "id": "unterwegs",
+          "text": "Bin schon unterwegs!",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Ich komme nach. Ich will die Gesichter sehen. Vor allem meins." }],
+          "end": true
+        }
+      ]
     }
   }
 }
