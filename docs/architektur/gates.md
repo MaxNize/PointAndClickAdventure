@@ -42,6 +42,8 @@ ESLint mit genau den Regeln aus dem Katalog, keine weiteren. Konfiguration in [`
 
 **Welche Dateien:** `.ts`, `.tsx`, `.mjs`, `.js` aus `git ls-files --cached --others --exclude-standard`. Neue Dateien werden also schon vor `git add` geprüft. Was `.gitignore` oder `.git/info/exclude` ausschließt, bleibt außen vor. Ausnahmen per `eslint-disable` sind nicht vorgesehen: Eine zu komplexe Funktion wird zerlegt.
 
+**Vor dem Push (EP-05):** [`.githooks/pre-push.d/20-lint`](../../.githooks/pre-push.d/20-lint) startet denselben Lint bei jedem `git push`, nach der Sprint-Zuordnung (EP-24), die weiter nie blockiert. Bei einem Befund steht unter der ESLint-Ausgabe `hook.lint_failed tools/lint/lint.mjs …`, der Push bricht mit Exit-Code 1 ab. Fehlt Node, bricht er mit `hook.node_missing` ab. Geprüft wird der Arbeitsstand wie bei `make ci`, also auch noch nicht committete Dateien. Laufzeit des ganzen Hooks am 2026-11-29 unter Windows: 5,4 bis 6,1 s, davon Lint 1,8 bis 2,3 s (Grenze 60 s, der Test prüft den Lint-Schritt). Aktiv nach `make setup`. Die CI wiederholt die Prüfung in Schritt 2.
+
 ## Isolation (EP-14)
 
 Jede Agentenaufgabe läuft in einem eigenen Worktree. Skript: [`tools/repo/worktree.mjs`](../../tools/repo/worktree.mjs), Tests in temporären Repos (`worktree.test.mjs`, läuft in Schritt 3). Bedienung und Namensregel im [Entwicklungsprozess](../prozess/entwicklungsprozess.md#branches-und-worktrees).
