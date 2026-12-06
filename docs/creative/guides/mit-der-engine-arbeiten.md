@@ -25,6 +25,7 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-04. Das Zie
 | das Spielende zeigen (`endGame`) | geht: der Endbildschirm zeigt den Titel aus `game.json` und „Ende“, danach reagiert der Raum nicht mehr. Ausprobieren über eine Aktion mit `endGame` in `room.json` (z. B. ein Verb im Kontextmenü oder ein `useItem`-Eintrag) oder in der Browser-Konsole mit `window.__engine.runEffects([{ type: "endGame" }])`. Ein eigener Abschlusstext geht noch nicht. Neu starten: Seite neu laden (FA-E-22) |
 | Animationen einer Figur ansehen | geht: in der Figuren-Vorschau, siehe [Figuren und Gegenstände](#figuren-und-gegenstände) |
 | Änderungen sehen, ohne von vorn zu spielen | geht: Speichern unter `content/` zeigt die Änderung ohne Neuladen. Raum, Position der Figur, Flags und Inventar bleiben (FA-DEV-08). |
+| den Lösungsweg aufzeichnen | geht: durchspielen, dann im Rekorder **Lösungsweg speichern**, siehe [Lösungsweg aufzeichnen](#lösungsweg-aufzeichnen) (FA-DEV-11) |
 | Koordinaten mit der Maus setzen | teilweise: die begehbare Fläche im Raum-Overlay, Drehpunkte in der Figuren-Vorschau (FA-DEV-10). Spawns, `walkTo`, Tiefe und Basislinien noch im JSON. |
 
 ## Einmal einrichten
@@ -72,6 +73,18 @@ Nur mit `npm run dev`, im fertigen Spiel gibt es das Overlay nicht.
 4. `npm run validate` ausführen. Liegt danach ein Spawn oder `walkTo` außerhalb der Fläche, meldet der Validator `room.point-outside-walkable`.
 
 Neue Punkte anlegen oder löschen geht noch nicht. Dafür die Punktliste in `walkable` im JSON ändern.
+
+## Lösungsweg aufzeichnen
+
+Nur mit `npm run dev`. Der Rekorder merkt sich ab dem Spielstart jeden Klick, der im Spiel etwas auslöst.
+
+1. Seite neu laden, damit die Aufnahme am Start beginnt. Dann das Spiel normal spielen.
+2. Unten rechts auf **Rekorder** klicken. Du siehst, wie viele Schritte aufgezeichnet sind.
+3. Optional: eine ID eintragen (z. B. `kiste-offen`) und **Checkpoint** klicken. Der Checkpoint gilt für den letzten Schritt.
+4. Warten, bis die Figur steht und niemand mehr spricht. Dann **Lösungsweg speichern**. Das ersetzt `content/walkthrough.json`.
+5. Prüfen: `node tools/content/demoPlay.mjs content` spielt den Lösungsweg ohne Browser ab. Reicht er noch nicht bis zum Spielende, meldet er `walkthrough.unsolvable`.
+
+Der Rekorder lehnt das Speichern ab, wenn sich der Weg nicht genau nachspielen lässt: Du hast etwas über die Browser-Konsole geändert (`window.__engine.setFlag`, `runEffects`), eine Datei unter `content/` geändert oder zwei Gegenstände kombiniert, während die Figur noch lief. Dann neu laden und neu aufnehmen, beim Kombinieren vorher stehen bleiben.
 
 ## Figuren und Gegenstände
 

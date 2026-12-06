@@ -72,7 +72,7 @@ Hinweis: Ein Klick während des Finales spult direkt bis zum Endbildschirm vor. 
 
 ## Abkürzungen über die Konsole
 
-Nur im Entwicklungs-Build. `window.__engine` (Datei `src/engine/dev/testHandle.ts`) bietet `getState()`, `setFlag(flag, on)`, `runEffects(liste)`, `dispatch(befehl)`, `errors()`, `ended()` und `speak(akteur, ms)`.
+Nur im Entwicklungs-Build. `window.__engine` (Datei `src/engine/dev/testHandle.ts`) bietet `getState()`, `setFlag(flag, on)`, `runEffects(liste)`, `dispatch(befehl)`, `errors()`, `ended()`, `speak(akteur, ms)` und `getRecording()` (Lösungsweg-Rekorder, FA-DEV-11).
 
 | Ziel | Eingabe |
 |---|---|

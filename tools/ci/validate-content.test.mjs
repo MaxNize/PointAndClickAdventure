@@ -70,5 +70,5 @@ test("NF-V-01: make ci führt den Validator vor den E2E-Tests aus", () => {
   const i = list.findIndex((s) => s.rule === "ci.content_invalid");
   assert.ok(i >= 0, "Validator-Schritt fehlt");
   assert.equal(list[i].file, "tools/ci/validate-content.mjs");
-  assert.equal(list[i + 1]?.rule, "ci.e2e_failed");
+  assert.ok(i < list.findIndex((s) => s.rule === "ci.e2e_failed"), "Validator läuft nach den E2E-Tests");
 });

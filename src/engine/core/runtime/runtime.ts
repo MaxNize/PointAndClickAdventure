@@ -28,6 +28,8 @@ export type Runtime = {
   runEffects(effects: readonly Effect[]): void;
   /** true, solange ein Effekt blockiert oder Effekte warten (FA-E-17). */
   readonly busy: boolean;
+  /** true, solange eine Aktion auf die Ankunft der Spielfigur wartet (Anlaufweg, FA-E-06). Nur lesen, z. B. für den Rekorder (FA-DEV-11). */
+  readonly approaching: boolean;
   /**
    * Prüft und führt einen Befehl aus. Ein Fehler wird zusätzlich als Ereignis `error` gemeldet. Solange `busy` gilt,
    * lehnt er Befehle mit `command.busy` ab (Ausnahmen: `ALLOWED_WHILE_BUSY` in commands.ts).
@@ -122,6 +124,9 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
     },
     get busy() {
       return effects.busy;
+    },
+    get approaching() {
+      return approach.pending;
     },
     dispatch(command) {
       const ctx = { content, state, effects, busy: effects.busy, approach, runEffects: (list: readonly Effect[]) => effects.run(list) };

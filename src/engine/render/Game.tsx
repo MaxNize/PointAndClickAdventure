@@ -10,6 +10,7 @@ import { EndScreen } from "./EndScreen/index.ts";
 import { ErrorRoom } from "./ErrorRoom.tsx";
 import { ItemActions } from "./ItemActions/index.ts";
 import { RoomView } from "./RoomView.tsx";
+import { DevRecorder } from "./DevRecorder.tsx";
 import { DevRoomOverlay } from "./DevRoomOverlay.tsx";
 import { DialogChoices } from "./DialogChoices/index.ts";
 import { SpeechBubble } from "./SpeechBubble/index.ts";
@@ -38,6 +39,7 @@ export function Game() {
       {entered.ok && scene && runtime && <SpeechBubble room={scene.room.element} runtime={runtime} content={content} />}
       <DialogChoices runtime={runtime} />
       <EndScreen runtime={runtime} content={content} />
+      <DevRecorder runtime={runtime} />
       <ContentErrors errors={[...loadErrors, ...(scene?.errors ?? [])]} />
     </main>
   );
