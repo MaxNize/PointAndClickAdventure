@@ -56,3 +56,8 @@ test("EP-02: Job ci-status in ci.yml läuft für jeden PR auf main und behält s
   assert.match(ciWorkflow, /^ {2}pull_request:\n {4}branches: \[main\]$/m);
   assert.doesNotMatch(ciWorkflow, /^\s*(paths|paths-ignore):/m, "Pfadfilter: Pflicht-Check bliebe bei manchen PRs aus");
 });
+
+test("EP-11: CODEOWNERS ordnet Gate-Dateien zu, das Ruleset macht die Freigabe eines Code-Owners nicht zur Pflicht", () => {
+  assert.equal(rule("pull_request").parameters.require_code_owner_review, false);
+  assert.equal(rule("pull_request").parameters.required_approving_review_count, 0);
+});

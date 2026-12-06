@@ -42,8 +42,7 @@
 
 ## Offen
 
-- **Idee (Fabian):** Seine Werke sind Quellen der Kapitelzitate. Passt zur Vorgabe „mehrere Werke“ (ME-02), wenn er nicht die einzige Quelle ist.
-- **Idee (Fabian):** Er ist gegen die Regierung und wird verfolgt.
+- Ideen von Fabian zu ihm (Rebell, Gedichte als Kapitelzitate): IDEE-01 und IDEE-02 in [ideen.md](../../meta/ideen.md).
 - Bekommt er eine Rolle in der Story? Trifft Vita ihn?
 - **OP-18:** Woher wusste er, was seine Frau vorhatte, wenn das Volk nichts vom Preis des Betens weiß? Vorschlag (KI): Er wusste nur, dass sie ein Wunder für ein totes Kind erbitten wollte, und hatte Angst vor dem Unbekannten. Den Preis kennt er erst durch ihren Tod.
 - Ist er in Gefahr, zu einem Leeren oder Homunkulus zu werden? Er betet als Gegner der Religion vermutlich nicht.
