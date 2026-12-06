@@ -147,3 +147,28 @@ test("NF-V-03: Fehler beim Lesen des Speichers liefert load.failed", () => {
   assert.equal(code(result), "load.failed");
   assert.match(result.error.message, /gesperrt/);
 });
+
+test("NF-V-03: Figur auf dem Rand der Fläche (Klick außerhalb): speichern, neue Laufzeit, laden, Position exakt gleich", () => {
+  // Schräge Kanten, Ecken und ein Loch wie im FA-E-21-Test: Randpunkte sind keine ganzen Zahlen.
+  const walkable = { outer: [[100, 100], [1700, 300], [1500, 1000], [200, 900]], holes: [[[700, 450], [1000, 430], [950, 700], [720, 680]]] };
+  const edgy = () => {
+    const c = content();
+    const def = { ...c.rooms.get("r").def, walkable, spawns: { start: { x: 400, y: 500, facing: "right" } } };
+    c.rooms.set("r", { ...c.rooms.get("r"), def });
+    return c;
+  };
+  for (const goal of [[900, 50], [1900, 700], [50, 1050], [850, 560]]) {
+    const store = memorySaveStore();
+    const before = createRuntime(edgy(), { room: "r", spawn: "start" }, [], store);
+    before.start();
+    before.dispatch({ type: "walkTo", point: goal });
+    for (let i = 0; i < 100_000 && before.state.player.path.length > 0; i++) before.tick(16);
+    assert.deepEqual(before.dispatch({ type: "save" }), { ok: true }, `save ${goal}`);
+
+    const rt = createRuntime(edgy(), { room: "r", spawn: "start" }, [], store);
+    rt.start();
+    assert.deepEqual(load(rt), { ok: true }, `load ${goal}`);
+    assert.equal(rt.state.player.x, before.state.player.x);
+    assert.equal(rt.state.player.y, before.state.player.y);
+  }
+});

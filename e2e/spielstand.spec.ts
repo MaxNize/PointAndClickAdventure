@@ -72,3 +72,33 @@ test("NF-V-03: Laden ohne Spielstand zeigt load.missing, der Zustand bleibt", as
   await expect(feedback(page)).toHaveAttribute("data-code", "load.missing");
   expect(deviations(await engineState(page), before)).toEqual([]);
 });
+
+test("NF-V-03: Laden im selben Raum ohne Neuladen: Raumteile, platzierter Gegenstand und Inventar folgen dem Spielstand", async ({ page }) => {
+  await page.goto("/");
+  await openGame(page);
+  const part = (name: string) => page.locator(`svg[data-room="testraum"] [data-part="${name}"]`);
+  const kugel = page.locator('svg[data-room="testraum"] > g[data-actor="gegenstand-kugel"]');
+  const inventory = page.locator("[data-inventory-item]");
+  await expect(part("deckel-zu")).toBeVisible();
+  await expect(part("deckel-auf")).toBeHidden();
+  await expect(kugel).toBeAttached();
+  await expect(inventory).toHaveCount(0);
+
+  await button(page, "Speichern").click();
+  await expect(feedback(page)).toHaveText("Gespeichert.");
+  const saved = await engineState(page);
+
+  expect(await runEffects(page, [{ type: "setFlag", flag: "kiste-offen" }, { type: "pickUp", item: "kugel" }])).toEqual({ ok: true });
+  await expect(part("deckel-zu"), "vor dem Laden: Flag blendet den Deckel aus").toBeHidden();
+  await expect(part("deckel-auf")).toBeVisible();
+  await expect(kugel, "vor dem Laden: Kugel aufgenommen").toHaveCount(0);
+  await expect(inventory).toHaveCount(1);
+
+  await button(page, "Laden").click();
+  await expect(feedback(page)).toHaveText("Geladen.");
+  await expect(part("deckel-zu")).toBeVisible();
+  await expect(part("deckel-auf")).toBeHidden();
+  await expect(kugel).toBeAttached();
+  await expect(inventory).toHaveCount(0);
+  expect(deviations(await engineState(page), saved), "abweichende Zustandsfelder").toEqual([]);
+});
