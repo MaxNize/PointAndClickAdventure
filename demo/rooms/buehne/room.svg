@@ -76,7 +76,7 @@
     <circle cx="676" cy="394" r="2" fill="#6a3e42"/><circle cx="736" cy="382" r="2" fill="#6a3e42"/>
     <path d="M600,180 L1320,180" stroke="#6a3e42" stroke-width="5"/>
     <g data-part="kulisse-sterne">
-      <path d="M708,180 L708,239 M790,180 L790,307 M860,180 L860,247 M930,180 L930,322 M1000,180 L1000,256 M1072,180 L1072,310 M1134,180 L1134,242 M1254,180 L1254,335" stroke="#b5665a" stroke-width="1.2"/>
+      <path d="M708,180 L708,239 M790,180 L790,307 M860,180 L860,247 M930,180 L930,322 M1000,180 L1000,256 M1072,180 L1072,310 M1134,180 L1134,242 M1172,180 L1172,335" stroke="#b5665a" stroke-width="1.2"/>
       <circle cx="708" cy="252" r="27" fill="url(#buehne-sternschein)"/>
       <use href="#buehne-sternpappe" transform="translate(710,254) scale(0.9)"/>
       <use href="#buehne-stern" transform="translate(708,252) scale(0.9)"/>
@@ -98,9 +98,9 @@
       <circle cx="1134" cy="256" r="30" fill="url(#buehne-sternschein)"/>
       <use href="#buehne-sternpappe" transform="translate(1136,258) scale(1)"/>
       <use href="#buehne-stern" transform="translate(1134,256) scale(1)"/>
-      <circle cx="1254" cy="345" r="21" fill="url(#buehne-sternschein)"/>
-      <use href="#buehne-sternpappe" transform="translate(1256,347) scale(0.7)"/>
-      <use href="#buehne-stern" transform="translate(1254,345) scale(0.7)"/>
+      <circle cx="1172" cy="345" r="21" fill="url(#buehne-sternschein)"/>
+      <use href="#buehne-sternpappe" transform="translate(1174,347) scale(0.7)"/>
+      <use href="#buehne-stern" transform="translate(1172,345) scale(0.7)"/>
     </g>
     <g data-part="kulisse-mond">
       <path d="M1230,180 L1230,223" stroke="#b5665a" stroke-width="1.2"/>
@@ -307,7 +307,7 @@
     <path d="M554,568 L1366,568 L1366,584 L554,584 Z" fill="#3a242b"/>
     <path d="M554,568.8 L1366,568.8" stroke="#d98a62" stroke-width="1.6"/>
     <path d="M554,583.6 L1366,583.6" stroke="#2a181d" stroke-width="1.8"/>
-    <circle cx="556" cy="576" r="5" fill="#c9824a"/><circle cx="1364" cy="576" r="5" fill="#c9824a"/>
+    <circle cx="559" cy="576" r="5" fill="#c9824a"/><circle cx="1361" cy="576" r="5" fill="#c9824a"/>
     <use href="#buehne-haube" x="620"/><use href="#buehne-haubenkante" x="620"/>
     <use href="#buehne-haube" x="700"/><use href="#buehne-haubenkante" x="700"/>
     <use href="#buehne-haube" x="780"/><use href="#buehne-haubenkante" x="780"/>
