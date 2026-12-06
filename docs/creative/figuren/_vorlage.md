@@ -33,6 +33,10 @@
 - über das Wesen:
 - über Vita:
 
+## Sprechproben
+
+- „…“ *(wer)*
+
 ## Darstellung
 
 - **Asset:**
@@ -43,7 +47,8 @@
 
 ## Offen
 
-- 
+- **Frage in Alltagssprache?** Ein Satz, warum das wichtig ist. Vorschlag (KI): …
+  **Antwort:**
 
 ## Ideen (KI-Vorschlag)
 

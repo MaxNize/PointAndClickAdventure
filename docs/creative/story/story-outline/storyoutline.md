@@ -94,7 +94,7 @@ Fäden, die durch die Kapitel laufen können (KA-04 offen, **Vorschlag (KI)**):
 
 - Die Box der Mutter, die Vita bei sich trägt.
 - Der Kommunikator der Regierung, der Vita immer näher kommt.
-- Gedichte eines unbekannten Dichters, Vitas leiblichem Vater. Sie tauchen als Kapitelzitate, Flugblätter oder Bücher auf (Idee Fabian, nicht entschieden).
+- Gedichte von Vitas leiblichem Vater: Idee von Fabian, IDEE-02 in [ideen.md](../../meta/ideen.md).
 - Splitter, die Vita bekommt. Erst spät werden Dialogoptionen grau (Benedict, EN-21).
 
 ## 5. Gegen Ende: der Brief

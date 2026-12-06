@@ -75,14 +75,19 @@ Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 
 ## GitHub-Ruleset
 
-Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Eine Freigabe ist freiwillig (EP-03, EP-11). EP-02 und EP-11 ergänzen später dasselbe Ruleset.
+Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.github/rulesets/main.json) ist die Quelle, im Format der REST-API. Ausnahmen gibt es keine, auch nicht für Admins. Eine Freigabe ist freiwillig (EP-03, EP-11). Die Zuordnung der Gate-Dateien an Architekten (EP-11) steht in `CODEOWNERS`, das Ruleset erzwingt dafür nichts.
 
 | ID | Regel im Ruleset | Wirkung |
 |---|---|---|
+| EP-02 | `required_status_checks` | Merge nur bei grünem Check `ci-status` (Job in [`ci.yml`](../../.github/workflows/ci.yml)) aus GitHub Actions (`integration_id` 15368). Der Branch muss nicht auf dem neuesten Stand von `main` sein (`strict_required_status_checks_policy: false`). |
 | EP-03 | `pull_request` | Merge nur per PR. Eine Freigabe ist freiwillig (0 Approvals). |
 | EP-04 | `non_fast_forward` | Force-Push auf `main` wird abgewiesen. |
 
-Einspielen kann nur ein Admin des Repos:
+Den Job `ci-status` nicht umbenennen und ihm keinen Pfadfilter geben: Sonst wartet jeder PR auf einen Check, der nie kommt. `tools/repo/ruleset.test.mjs` prüft das.
+
+**Stand 2026-12-06:** Auf GitHub ist das Ruleset noch nicht eingespielt (`rules/branches/main` liefert `[]`). Bis dahin erzwingt GitHub keine der Regeln.
+
+Einspielen kann nur ein Admin des Repos, vom aktuellen `main` aus:
 
 ```sh
 gh api --method POST repos/MaxNize/PointAndClickAdventure/rulesets --input .github/rulesets/main.json   # anlegen
@@ -91,4 +96,29 @@ gh api --method PUT repos/MaxNize/PointAndClickAdventure/rulesets/<id> --input .
 gh api repos/MaxNize/PointAndClickAdventure/rules/branches/main                                        # prüfen, mit Schreibrecht
 ```
 
+### Nachweis nach dem Einspielen
+
+Wegwerf-PRs, die nie gemergt werden. Danach PR schließen und Branch löschen.
+
+- **EP-02:** Branch von `main`, eine Datei `tools/repo/rot.test.mjs` mit einem fehlschlagenden Test, PR auf `main`. Ist `ci-status` rot, zeigt `gh pr view <nr> --json mergeStateStatus` `BLOCKED`, `gh pr merge <nr> --merge` wird abgewiesen, auch für Admins.
+- **EP-11:** Erst nach dem Merge wirksam, weil GitHub `CODEOWNERS` aus `main` liest. Ein Nicht-Architekt öffnet einen PR, der eine Zeile in `tools/check/docs/limits.json` ändert (z. B. `_comment`). GitHub fordert die Architekten automatisch als Reviewer an. Der PR bleibt auch ohne deren Freigabe mergbar, solange `ci-status` grün ist (EP-02). Vorher `gh api repos/MaxNize/PointAndClickAdventure/codeowners/errors` prüfen, Erwartung `{"errors":[]}`.
+
 Notfall: Ein Admin setzt `enforcement` vorübergehend auf `disabled` und danach wieder auf `active`. `node --test tools/repo/ruleset.test.mjs` prüft nur die Datei.
+
+## Gate-Dateien und CODEOWNERS
+
+[`.github/CODEOWNERS`](../../.github/CODEOWNERS) ordnet jede Gate-Datei den Architekten zu (PR-03: Lars `@lbolender`, Benedict `@BenedictGlatz`). GitHub fordert beim PR automatisch beide als Reviewer an. Die Freigabe ist freiwillig (EP-11), das Ruleset verlangt kein Code-Owner-Review. Verzeichnis-Muster erfassen auch neue Dateien, z. B. neue Hooks.
+
+| Bereich | Muster |
+|---|---|
+| Gate-Lauf, Pipeline | `/.github/workflows/`, `/Makefile`, `/tools/ci/` |
+| Git-Hooks | `/.githooks/`, `/tools/hooks/` (Skripte der Hooks, EP-05, EP-06) |
+| Lint- und Test-Konfiguration | `/eslint.config.*`, `/tools/lint/`, `/playwright.config.*`, `/tools/e2e/` (Port der E2E-Läufe, EP-14), dazu vorab die Konfigurationen aus `root-allowlist.json` (`vitest`, `commitlint`, `knip`, `jscpd`, `gitleaks`, `prettier`) |
+| Doku-Gates und Schwellenwerte | `/tools/check/` |
+| Ruleset, Schutz der Gates, Agentenregeln | `/.github/rulesets/`, `/tools/repo/`, `/.github/CODEOWNERS`, `/AGENTS.md`, `/CLAUDE.md` |
+
+Bewusst keine Gates: `package.json`, `package-lock.json`, `tsconfig*.json`, `vite.config.*` (Build, kein Schritt von `make ci`), Vorlagen in `.github/ISSUE_TEMPLATE/`, `pull_request_template.md` und `CONTRIBUTING.md` (Prozess), `tools/content/`, `tools/dev/`, `tools/project/`, `tools/scaffold/` (Werkzeuge, keine Prüfung), `.claude/skills/` (Anleitungen für Inhalte).
+
+`tools/repo/codeowners.test.mjs` prüft offline: Jede versionierte Datei im Root, in `.github/`, `.githooks/`, `.claude/` und `tools/` gehört laut `CODEOWNERS` den Architekten (die letzte passende Zeile zählt) oder steht in der Liste `NOT_GATES` des Tests. Hooks des Agenten-Werkzeugs (EP-12, EP-15) in `.claude/` brauchen also auch eine Entscheidung. Zeilen für andere Eigentümer außerhalb dieser Bereiche, z. B. Creative für `content/`, bleiben möglich. Kommt dort eine neue Datei ohne Entscheidung dazu, wird der Test rot. Beide Dateien gehören selbst den Architekten.
+
+**Folge:** Ein Architekt kann eigene Änderungen an Gate-Dateien auch allein mergen. Der Wert von `CODEOWNERS` liegt in der Zuordnung: Die Architekten sehen jede Änderung an Gate-Dateien als angeforderten Review und können sie prüfen (Beschluss der Retro, [Entscheidungen](../entscheidungen.md)).
