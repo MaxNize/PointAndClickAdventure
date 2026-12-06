@@ -11,7 +11,7 @@
 //   bleibt. Ein `walkTo`, das sein Ziel erreicht, bleibt, wie es war.
 // - Ein anderer Befehl ohne eigenen Weg (z. B. `combine`) liefe beim Abspielen erst nach der Ankunft, im Spiel lief er
 //   unterwegs, und seine Effekte (`face`, `walkTo`, Dialog) treffen die laufende Figur. Das lässt sich nicht
-//   nachspielen: Der Schritt steht im Lösungsweg, der Fall in `untracked`. Ausnahme `inspect`: sagt nur einen Text.
+//   nachspielen: Der Schritt steht im Lösungsweg, der Fall in `untracked`. Ausnahmen: `SAFE_WHILE_WALKING`.
 // - `skip` ohne laufendes Skript ändert nichts und wird nicht aufgezeichnet.
 // Abgelehnte Befehle (`ok: false`) zeichnet er nicht auf. Befehlstypen ohne Schritt auch nicht (`toStep`): `save` ändert
 // den Zustand nicht, alle anderen (z. B. `load`), `setFlag`/`runEffects` an der Laufzeit vorbei und neuer Inhalt
@@ -25,8 +25,12 @@ import { atRest, toStep, type Walkthrough, type WalkthroughStep } from "./steps.
 
 /** Befehlstypen ohne Schritt, die den Spielzustand nicht ändern. Sie fehlen im Lösungsweg, ohne ihn zu verfälschen. */
 export const STATE_NEUTRAL: readonly string[] = ["save"];
-/** Befehle ohne eigenen Weg, die während des Laufens nichts an der Figur ändern: `inspect` sagt nur die Beschreibung. */
-export const SAFE_WHILE_WALKING: readonly string[] = ["inspect"];
+/**
+ * Befehle ohne eigenen Weg, die während des Laufens nichts an der Figur ändern: `inspect` sagt nur die Beschreibung.
+ * `skip` überspringt ein laufendes Skript. Läuft eines, während ein aufgezeichneter Schritt läuft, kam es von einem
+ * Befehl unterwegs: `inspect` (nur Text) oder ein Befehl, der schon in `untracked` steht.
+ */
+export const SAFE_WHILE_WALKING: readonly string[] = ["inspect", "skip"];
 
 export type Recording = {
   /** Aufgezeichnete Schritte seit dem Spielstart, als Kopie */

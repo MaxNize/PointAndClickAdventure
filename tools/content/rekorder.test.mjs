@@ -250,6 +250,22 @@ test("FA-DEV-11: inspect während des Laufens sagt nur einen Text: 0 abweichende
   assert.deepEqual(rec.walkthrough.steps.map((s) => s.do), ["interact", "walkTo", "inspect"]);
 });
 
+test("FA-DEV-11: inspect und skip während des Laufens: Speichern erlaubt, 0 abweichende Felder", () => {
+  const session = itemSession([{ type: "face", facing: "left" }]);
+  const { rt, frames, wait } = session;
+  ok(rt.dispatch({ type: "walkTo", point: [1700, 760] }));
+  frames(3);
+  ok(rt.dispatch({ type: "inspect", item: "oelkanne" }));
+  frames(3);
+  assert.equal(rt.busy, true, "Sprechtext läuft");
+  ok(rt.dispatch({ type: "skip" }));
+  assert.equal(walking(rt), true, "die Figur läuft weiter");
+  wait();
+  const { diff, rec } = replay(session, { complete: false });
+  assert.deepEqual(diff, []);
+  assert.deepEqual(rec.walkthrough.steps.map((s) => s.do), ["interact", "walkTo", "inspect", "skip"]);
+});
+
 test("FA-DEV-11: Hot Reload mit geändertem Inhalt landet in untracked, gleicher Inhalt nicht", () => {
   const { rt, recorder, files } = live();
   rt.replaceContent(loadContent(structuredClone(files)).content); // z. B. nach dem Speichern von walkthrough.json

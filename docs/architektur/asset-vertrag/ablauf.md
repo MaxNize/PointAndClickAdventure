@@ -45,7 +45,7 @@ Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser
 | Befehl abgelehnt (`ok: false`) oder `skip` ohne laufendes Skript | kein Schritt |
 | Befehl ohne Schritt: `save` | kein Schritt, ändert den Zustand nicht |
 | anderer Befehl ohne Schritt (z. B. `load`), `setFlag` oder `runEffects` über den DEV-Testzugang, geänderter Inhalt per Hot Reload | kein Schritt, Eintrag in `untracked`, Speichern abgelehnt (`walkthrough.untracked`) |
-| Befehl ohne eigenen Weg (z. B. `combine`), während die Figur noch läuft. Ausnahme `inspect`, das nur einen Text sagt | Schritt und Eintrag in `untracked`, Speichern abgelehnt. Seine Effekte (`face`, `walkTo`, Dialog) treffen im Spiel die laufende Figur, beim Abspielen die stehende |
+| Befehl ohne eigenen Weg (z. B. `combine`), während die Figur noch läuft. Ausnahmen: `inspect`, das nur einen Text sagt, und `skip` | Schritt und Eintrag in `untracked`, Speichern abgelehnt. Seine Effekte (`face`, `walkTo`, Dialog) treffen im Spiel die laufende Figur, beim Abspielen die stehende |
 | neuer Befehl, während die Figur noch läuft, der einen neuen Weg plant | der laufende Schritt wird `walkTo` auf die Position in diesem Moment. Die Aktion eines Anlaufwegs lief nie |
 | neuer Befehl verwirft nur die Aktion, die Figur läuft weiter (z. B. `inspect`, auch ein gescheiterter Befehl) | der laufende Schritt wird `walkTo` auf den Punkt, an dem die Figur stehen bleibt |
 | `walkTo` kommt am Ziel an, auch nach einem Klick außerhalb der Fläche | bleibt wie geklickt. Hält die Figur vorher an (z. B. `endGame`), wird er `walkTo` auf den Haltepunkt |
