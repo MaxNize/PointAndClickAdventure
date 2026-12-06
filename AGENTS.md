@@ -2,13 +2,13 @@
 
 Regeln für KI-Agenten (Claude Code, Codex, Copilot, …) in diesem Repo. Menschen folgen denselben Regeln.
 
-**Stand:** Voranalyse, noch kein Spielcode. `make ci` gibt es (EP-01), `make worktree` entsteht mit EP-14. Bis dahin gilt die Worktree-Regel sinngemäß.
+**Stand:** Voranalyse, noch kein Spielcode. `make ci` gibt es (EP-01), `make worktree` auch (EP-14).
 
 ## Bevor du anfängst
 
 1. Lies [docs/README.md](docs/README.md). Die Anforderungen stehen in [docs/voranalyse/03-anforderungen.md](docs/voranalyse/03-anforderungen.md).
 2. Jede Code-Aufgabe gehört zu einer Story mit ID. Ohne Story kein Code: Schlag zuerst die Story vor (EP-08). Doku- und Prozessaufgaben laufen über ein Issue mit Label `prozess` und enthalten keinen Code.
-3. Arbeite in einem eigenen Git-Worktree mit eigenem Branch, nie im Hauptverzeichnis (EP-14).
+3. Arbeite in einem eigenen Git-Worktree mit eigenem Branch, nie im Hauptverzeichnis (EP-14). `make worktree STORY=<id>` legt beides auf `origin/main` an, Optionen im [Entwicklungsprozess](docs/prozess/entwicklungsprozess.md#branches-und-worktrees). Im neuen Worktree zuerst `make check-worktree`: Im Hauptverzeichnis bricht es ab (Skript Exit-Code 1, `make` meldet 2). Danach `make deps`.
 4. Lies [docs/prozess/entwicklungsprozess.md](docs/prozess/entwicklungsprozess.md). Nimm nur Stories im aktuellen Sprint mit Status „Bereit“ und ohne offene „Blocked by“-Beziehung.
 
 ## Während der Arbeit
@@ -24,7 +24,7 @@ Regeln für KI-Agenten (Claude Code, Codex, Copilot, …) in diesem Repo. Mensch
 
 ## Gates, die du nicht abschwächst
 
-Gate-Dateien legen fest, was „fertig“ heißt: CI-Workflows, Git-Hooks, Lint- und Test-Konfiguration, Schwellenwerte, `CODEOWNERS`, `AGENTS.md`. Änderungen daran gibt nur ein Architekt frei (EP-11).
+Gate-Dateien legen fest, was „fertig“ heißt: CI-Workflows, Git-Hooks, Lint- und Test-Konfiguration, Schwellenwerte, `CODEOWNERS`, `AGENTS.md`. Ein Architekt kann Änderungen daran prüfen, die Freigabe ist freiwillig (EP-11).
 
 - Ändere nie ein Gate, um einen roten Lauf grün zu machen. Ist eine Regel falsch, sag es und ändere sie in einem eigenen PR mit Begründung.
 - Verboten: `--no-verify` (EP-12), Force-Push (EP-04), direkter Push oder Merge auf `main` (EP-02).
@@ -33,4 +33,4 @@ Gate-Dateien legen fest, was „fertig“ heißt: CI-Workflows, Git-Hooks, Lint-
 
 1. Führe `make ci` nach deiner letzten Änderung aus. Berichte das Ergebnis ehrlich: Befehl, Exit-Code, bei Fehlern die Ausgabe. Nie „sollte funktionieren“ (EP-15).
 2. Committe nur, wenn du darum gebeten wirst. Format: Conventional Commits (EP-06).
-3. Öffne den PR mit der Vorlage, inklusive Abschnitt „KI-Beteiligung“, Story-ID im Titel und `Closes #n` im Text, sonst bleibt das Board stehen. Wer dich gestartet hat, gilt als Autor. Freigeben muss eine andere Person (EP-03), nach der Freigaberegel im Entwicklungsprozess. Die Abnahme gegen das Akzeptanzkriterium macht der PO vor dem Merge.
+3. Öffne den PR mit der Vorlage, inklusive Abschnitt „KI-Beteiligung“, Story-ID im Titel und `Closes #n` im Text, sonst bleibt das Board stehen. Wer dich gestartet hat, gilt als Autor. Ein Review ist freiwillig (EP-03). Wer eine Freigabe will, bittet im PR darum, siehe Entwicklungsprozess. Das Akzeptanzkriterium prüfst du selbst.

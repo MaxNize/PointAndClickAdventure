@@ -54,14 +54,14 @@ Hotspots dürfen unsichtbar sein (`fill="transparent"` oder `opacity="0"`). Die 
 | `walkable.holes` | Liste von Polygonen | nein | Hindernisse innerhalb der Fläche |
 | `depth.far` | `{ y, scale }` | ja | Skalierung am hinteren Rand |
 | `depth.near` | `{ y, scale }` | ja | Skalierung am vorderen Rand, `near.y > far.y` |
-| `spawns` | Objekt `name → { x, y, facing }` | ja | mind. ein Spawn, jeder innerhalb der begehbaren Fläche |
+| `spawns` | Objekt `name → { x, y, facing }` | ja | mind. ein Spawn, jeder innerhalb der begehbaren Fläche. Spawns sind die Eintrittspunkte: Startspawn aus `game.json`, `spawn` von `changeRoom` und `exit` (FA-E-16). |
 | `layers` | Objekt `layer-mid-<name> → { baseline }` | wenn Mittelebenen existieren | Basislinie je Mittelebene |
 | `hotspots` | Objekt `hotspot-<name> → Hotspot` | wenn Hotspots existieren | siehe unten |
 | `parts` | Objekt `Teilname → { visibleIf }` | nein | Teil nur sichtbar, solange die Bedingung erfüllt ist. Teile ohne Eintrag sind immer sichtbar. |
 | `animations` | Liste `Raumanimation` | nein | siehe unten |
 | `items` | Liste `Platzierung Gegenstand` | nein | siehe unten |
 | `characters` | Liste `Platzierung Figur` | nein | siehe unten |
-| `onEnter` | Effektliste | nein | läuft bei jedem Betreten |
+| `onEnter` | Effektliste | nein | läuft bei jedem Betreten: beim Spielstart im Startraum und nach jedem `changeRoom`, nach `roomEntered` und vor dem Rest der Liste mit dem `changeRoom`. Nicht erneut bei Hot Reload (FA-E-16). |
 
 **Hotspot**
 
@@ -71,7 +71,7 @@ Hotspots dürfen unsichtbar sein (`fill="transparent"` oder `opacity="0"`). Die 
 | `visibleIf` | Bedingung | nein | Hotspot nur klickbar, solange die Bedingung erfüllt ist |
 | `walkTo` | `{ x, y }` | ja | Hier steht die Spielfigur bei jeder Aktion. Innerhalb der begehbaren Fläche. |
 | `facing` | Blickrichtung | nein | Blickrichtung bei der Aktion |
-| `exit` | `{ room, spawn, if?, else? }` | nein | Macht den Hotspot zum Ausgang. `if` ist eine Bedingung, `else` eine Effektliste, wenn sie nicht erfüllt ist. |
+| `exit` | `{ room, spawn, if?, else? }` | nein | Macht den Hotspot zum Ausgang: hinlaufen zu `walkTo`, dann `changeRoom` nach `room` an `spawn`. `if` ist eine Bedingung, `else` eine Effektliste, wenn sie nicht erfüllt ist. |
 | `verbs.look` | Effektliste | ja | Ansehen |
 | `verbs.take`, `verbs.use`, `verbs.open`, `verbs.talk` | Effektliste | nein | Weitere Verben im Kontextmenü |
 | `useItem` | Objekt `Gegenstand-ID → Effektliste` | nein | Gegenstand auf diesen Hotspot anwenden |
@@ -80,7 +80,7 @@ Hotspots dürfen unsichtbar sein (`fill="transparent"` oder `opacity="0"`). Die 
 
 **Platzierung Figur:** `{ character, x, y, facing, walkTo, visibleIf?, verbs, give? }`. Wie bei Gegenständen muss nur `walkTo` in der begehbaren Fläche liegen. `verbs.look` ist Pflicht, `verbs.talk` meist ein `startDialog`. `give` ist ein Objekt `Gegenstand-ID → Effektliste`. Die Spielfigur wird nicht platziert, sie kommt über Spawns.
 
-**Raumanimation:** `{ part, duration, delay?, origin?, keyframes }`. Läuft in Schleife, solange das Teil sichtbar ist. `keyframes` wie in [`animations.json`](figur.md#animationsjson), Koordinaten in Raumeinheiten. `delay` verschiebt den Start in Sekunden (z. B. versetzte Blasen). `origin` ist der Drehpunkt `[x, y]` für `rotate`, `scale`, `scaleX` und `scaleY`. Erlaubt sind nur Transformationen und Deckkraft (Bildrate, NF-E-02).
+**Raumanimation:** `{ part, duration, delay?, origin?, keyframes }`. Läuft in Schleife, solange das Teil sichtbar ist. `keyframes` wie in [`animations.json`](figur.md#animationsjson), Koordinaten in Raumeinheiten. `delay` verschiebt den Start in Sekunden, einmal vor dem ersten Durchlauf, nicht vor jeder Schleife (z. B. versetzte Blasen). `origin` ist der Drehpunkt `[x, y]` für `rotate`, `scale`, `scaleX` und `scaleY`. Erlaubt sind nur Transformationen und Deckkraft (Bildrate, NF-E-02). Wird das Teil ausgeblendet (`parts`), stoppt die Animation und das Teil steht in der Ruhepose, beim Einblenden beginnt sie von vorn, auch mit `delay`. Je Teil läuft höchstens eine Raumanimation, die erste in der Liste. Solange sie läuft, trägt das Teil im Spiel `data-animation="animations.<index>"` (FA-E-24).
 
 ```json
 {

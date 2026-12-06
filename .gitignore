@@ -7,5 +7,11 @@ dist/
 test-results/
 playwright-report/
 
+# Inhaltsgraph als Mermaid-Diagramm, lokal erzeugt mit `npm run graph -- --mermaid` (FA-DEV-12)
+/inhaltsgraph.md
+
 # Persönliche Einstellungen von Claude Code (nicht versionieren)
 .claude/settings.local.json
+
+# Editor-Einstellungen (nicht versionieren)
+.vscode/

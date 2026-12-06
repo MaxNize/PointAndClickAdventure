@@ -3,11 +3,14 @@
 import type { ContentIndex } from "../core/content/load.ts";
 import type { Actor } from "../core/scene/actors.ts";
 import type { ContentError, Room } from "../core/schema/index.ts";
+import { animatorOf, type ActorAnimator } from "./actorAnimation.ts";
 import { actorPlacer, type Pose } from "./actorPose.ts";
 import { parseSvg, prefixIds, SVG_NS, viewBoxOf } from "./svgEmbed.ts";
 
 /** `place` setzt Position, Skalierung und Ansicht neu, z. B. bei jeder Bewegung (FA-E-07). */
-export type BuiltActor = { element?: SVGGElement; errors: ContentError[]; layout: () => void; place?: (pose: Pose) => void };
+export type BuiltActor = { element?: SVGGElement; errors: ContentError[]; layout: () => void; place?: (pose: Pose) => void;
+  /** nur bei Figuren: spielt die Animation des Zustands (FA-E-12) */
+  animator?: ActorAnimator };
 
 const VIEW_OF = { left: "view-side", right: "view-side", front: "view-front", back: "view-back" } as const;
 const VIEWS = Object.values(VIEW_OF);
@@ -49,6 +52,7 @@ export function buildActor(actor: Actor, content: ContentIndex, room: Room): Bui
   prefixIds(body, actor.key);
 
   const unit = source.unit(viewBoxOf(root)?.height ?? 1);
-  const place = actorPlacer({ outer, body, key: actor.key, kind: actor.kind, depth: room.depth, unit });
-  return { element: outer, errors: [], layout: () => place(actor), place };
+  const animator = animatorOf(actor.kind, outer, content.characters.get(actor.ref));
+  const place = actorPlacer({ outer, body, key: actor.key, kind: actor.kind, depth: room.depth, unit, onView: animator?.setView });
+  return { element: outer, errors: [], layout: () => place(actor), place, animator };
 }

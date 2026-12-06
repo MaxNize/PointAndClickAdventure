@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "zahnrad-geoelt",
+  "name": "Geöltes Zahnrad",
+  "description": "Glänzt, glitscht und dreht sich fast von allein. Die Siegelpresse wird begeistert sein.",
+  "type": "quest",
+  "maxCount": 1
+}

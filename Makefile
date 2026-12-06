@@ -1,10 +1,10 @@
 # Einstiegspunkt für Aufgaben, lokal und in der CI. `ci` ist der Gate-Lauf (EP-01).
-# EP-14 ergänzt `worktree`. `deps` installiert die Abhängigkeiten des Projektgerüsts (EP-16).
+# `worktree` und `check-worktree` sorgen für einen eigenen Worktree je Aufgabe (EP-14). `deps` installiert die Abhängigkeiten des Projektgerüsts (EP-16).
 .DEFAULT_GOAL := help
 .PHONY: help setup hooks deps ci
 
 help: ## Alle Ziele mit Kurzbeschreibung
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 setup: hooks deps ## Klon einrichten: Git-Hooks aktivieren, Abhängigkeiten installieren
 
@@ -17,3 +17,10 @@ deps: ## Abhängigkeiten exakt nach package-lock.json installieren (EP-16), Chro
 
 ci: ## Alle Prüfungen, Abbruch beim ersten Fehler (EP-01)
 	node tools/ci/run-ci.mjs
+
+.PHONY: worktree check-worktree
+worktree: ## Worktree und Branch für eine Story anlegen: STORY=<id> [NAME=<kurzname>] [TYPE=<typ>] (EP-14)
+	node tools/repo/worktree.mjs create --story "$(STORY)" --name "$(NAME)" --type "$(TYPE)"
+
+check-worktree: ## Vor Arbeitsbeginn: Abbruch im Hauptverzeichnis, ok im eigenen Worktree (EP-14)
+	node tools/repo/worktree.mjs check

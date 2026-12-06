@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "test-sequenz",
+  "steps": [
+    { "type": "walkTo", "character": "figur-b", "x": 1000, "y": 950 },
+    { "type": "face", "character": "figur-b", "facing": "front" },
+    { "type": "say", "speaker": "figur-b", "text": "Fertig." },
+    { "type": "wait", "ms": 1000 },
+    { "type": "setFlag", "flag": "sequenz-gesehen" }
+  ]
+}
