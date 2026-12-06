@@ -11,6 +11,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16) |
 | `content.animation-missing` | `playAnimation` nennt eine Animation, die `animations.json` der Figur (ohne `character`: der Spielfigur) nicht hat. Dieselbe Prüfung zur Laufzeit meldet `effect.animation-unknown` (NF-V-01) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
+| `content.dir-missing` | Gate-Lauf: `demo/` fehlt oder ist leer, dann prüft `make ci` keine Inhalte (NF-V-01). `content/` darf fehlen, der Schritt meldet es als übersprungen |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
 | `svg.parse` | Datei ist kein gültiges SVG |
