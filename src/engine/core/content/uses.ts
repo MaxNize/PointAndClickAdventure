@@ -15,6 +15,8 @@ export type FlagSite = { flag: string; file: string; where: string };
 export type Uses = {
   refs: Array<{ kind: RefKind; id: string; file: string; where: string; use?: ItemUse }>;
   spawns: Array<{ room: string; spawn: string; file: string; where: string }>;
+  /** `playAnimation`: `character` fehlt, wenn der Effekt auf die Spielfigur wirkt. */
+  animations: Array<{ character?: string; animation: string; file: string; where: string }>;
   flagsRead: FlagSite[];
   /** `setFlag`. Nur diese Stellen zählen für `content.flag-never-set`. */
   flagsSet: FlagSite[];
@@ -22,7 +24,7 @@ export type Uses = {
   flagsCleared: FlagSite[];
 };
 
-export const emptyUses = (): Uses => ({ refs: [], spawns: [], flagsRead: [], flagsSet: [], flagsCleared: [] });
+export const emptyUses = (): Uses => ({ refs: [], spawns: [], animations: [], flagsRead: [], flagsSet: [], flagsCleared: [] });
 
 /** Ort in einer Datei, an dem gerade gesammelt wird, z. B. `hotspots.hotspot-kiste.verbs.look`. */
 export type At = { uses: Uses; file: string; where: string };
@@ -54,7 +56,10 @@ const VISIT: { [T in Effect["type"]]?: Visitor<T> } = {
   pickUp: item("pickUp"),
   walkTo: character,
   face: character,
-  playAnimation: character,
+  playAnimation: (e, a) => {
+    character(e, a);
+    a.uses.animations.push({ ...(e.character !== undefined && { character: e.character }), animation: e.animation, file: a.file, where: a.where });
+  },
   changeRoom: (e, a) => {
     ref(a, "room", e.room);
     a.uses.spawns.push({ room: e.room, spawn: e.spawn, file: a.file, where: a.where });

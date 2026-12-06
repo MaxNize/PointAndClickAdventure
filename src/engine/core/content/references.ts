@@ -1,4 +1,5 @@
-// Prüfungen über Dateien hinweg (NF-V-01): content.ref-missing und content.flag-never-set (Asset-Vertrag: Aktionen).
+// Prüfungen über Dateien hinweg (NF-V-01): content.ref-missing, content.animation-missing und content.flag-never-set
+// (Asset-Vertrag: Aktionen).
 // `collectUses` und `neverSetFlags` nutzt auch der Inhaltsgraph (FA-DEV-12).
 import type { ContentError, Room } from "../schema/index.ts";
 import type { ContentIndex } from "./load.ts";
@@ -63,6 +64,16 @@ export function neverSetFlags(uses: Uses): FlagSite[] {
   return uses.flagsRead.filter((f) => !set.has(f.flag) && !TAKEN.test(f.flag));
 }
 
+/** Fehlermeldung für `playAnimation` auf eine Animation, die `animations.json` der Figur nicht hat, sonst undefined. */
+function missingAnimation(content: ContentIndex, a: Uses["animations"][number]): string | undefined {
+  const id = a.character ?? content.game?.player;
+  const character = id === undefined ? undefined : content.characters.get(id);
+  // Fehlt die Figur selbst, meldet das schon content.ref-missing.
+  if (!id || !character || character.animations?.[a.animation]) return undefined;
+  const who = a.character === undefined ? `Spielfigur „${id}“` : `Figur „${id}“`;
+  return `${a.where}: ${who} hat keine Animation „${a.animation}“ in animations.json`;
+}
+
 export function referenceErrors(content: ContentIndex): ContentError[] {
   const uses = collectUses(content);
   const known: Record<RefKind, { has(id: string): boolean }> = {
@@ -75,6 +86,10 @@ export function referenceErrors(content: ContentIndex): ContentError[] {
   for (const s of uses.spawns) {
     const room = content.rooms.get(s.room);
     if (room && !room.def.spawns[s.spawn]) add("content.ref-missing", s.file, `${s.where}: Spawn „${s.spawn}“ gibt es in „${s.room}“ nicht`);
+  }
+  for (const a of uses.animations) {
+    const message = missingAnimation(content, a);
+    if (message) add("content.animation-missing", a.file, message);
   }
   for (const f of neverSetFlags(uses)) add("content.flag-never-set", f.file, `${f.where}: Flag „${f.flag}“ wird nirgends gesetzt`);
   return errors;
