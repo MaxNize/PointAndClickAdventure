@@ -21,6 +21,7 @@ classDiagram
         events: EventBus~EngineEvents~
         content: ContentIndex
         busy: boolean
+        approaching: boolean
         dispatch(command) CommandResult
         tick(dtMs)
         start()
@@ -132,6 +133,7 @@ classDiagram
         setFlag(flag, on?)
         speak(actor, durationMs)
         ended() boolean, errors() RuntimeError[]
+        getRecording() Recording
     }
 
     Runtime *-- GameState

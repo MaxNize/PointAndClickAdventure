@@ -63,10 +63,13 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `dialog.option-duplicate` | Options-ID doppelt im Knoten |
 | `walkthrough.step-invalid` | Schritt im aktuellen Zustand nicht ausführbar |
 | `walkthrough.unsolvable` | Lösungsweg erreicht das Spielende nicht |
-| `walkthrough.checkpoint-duplicate` | Checkpoint-ID doppelt |
+| `walkthrough.checkpoint-duplicate` | Checkpoint-ID doppelt, auch beim Setzen im Rekorder (FA-DEV-11) |
 | `walkthrough.missing` | Abspieler: `walkthrough.json` fehlt im Inhaltsordner (FA-DEV-16) |
 | `walkthrough.invalid` | Abspieler: `schemaVersion` oder die Liste `steps` fehlt |
 | `walkthrough.content-invalid` | Abspieler: Startraum des Inhalts nicht ladbar |
+| `walkthrough.checkpoint-invalid` | Rekorder: Checkpoint ohne aufgezeichneten Schritt oder ID verletzt das ID-Format (FA-DEV-11) |
+| `walkthrough.not-at-rest` | Rekorder: Speichern abgelehnt, weil die Figur läuft oder ein Skript läuft (FA-DEV-11) |
+| `walkthrough.untracked` | Rekorder: Speichern abgelehnt, weil sich der Zustand am Rekorder vorbei geändert hat, z. B. `setFlag` über den DEV-Testzugang (FA-DEV-11) |
 | `walkthrough.step-stuck` | Abspieler: Ein Schritt kommt nicht zur Ruhe, z. B. Dialog ohne Auswahl oder endlose Sequenz. Die Meldung nennt Schritt und Grund |
 | `path.start-outside` | Laufzeit: Start der Wegsuche außerhalb der begehbaren Fläche (FA-E-08), auch beim Effekt `walkTo`, z. B. Nebenfigur außerhalb platziert (FA-E-20) |
 | `path.goal-outside` | Laufzeit: Ziel der Wegsuche außerhalb der begehbaren Fläche, vorher auf die Fläche verschieben (FA-E-09) |
@@ -102,7 +105,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `scaffold.usage` | Gerüst: Aufruf ohne Typ und ID (FA-DEV-09) |
 | `dev.path-forbidden` | Schreibweg: Pfad liegt nicht im Inhaltsordner (`../`, absolut, ohne `content/`, Link nach außen) (FA-DEV-10) |
 | `dev.type-forbidden` | Schreibweg: keine `.json`-Datei, SVG schreibt kein Werkzeug (FA-DEV-10) |
-| `dev.not-found` | Schreibweg: Datei gibt es nicht, der Endpunkt legt keine an (FA-DEV-10) |
+| `dev.not-found` | Schreibweg: Datei gibt es nicht, der Endpunkt legt keine an, außer `content/walkthrough.json` beim Schreiben (FA-DEV-10, FA-DEV-11) |
 | `dev.json-invalid` | Schreibweg: Body ist kein gültiges JSON (FA-DEV-10) |
 | `dev.content-type` | Schreibweg: Schreiben ohne `Content-Type: application/json` (FA-DEV-10) |
 | `dev.method-not-allowed` | Schreibweg: andere Methode als GET oder PUT (FA-DEV-10) |
