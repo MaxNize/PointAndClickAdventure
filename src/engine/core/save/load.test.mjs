@@ -80,7 +80,7 @@ test("NF-V-03: speichern, neue Laufzeit, laden: abweichende Zustandsfelder 0, In
   assert.equal(store.read(), saved, "erneut gespeichert: derselbe Text");
 });
 
-test("NF-V-03: Laden meldet Flag-, Inventar- und Raumteil-Wechsel und zuletzt roomEntered, onEnter läuft nicht", () => {
+test("NF-V-03: Laden meldet Flag- und Inventar-Wechsel und zuletzt roomEntered, keine Raumteile, onEnter läuft nicht", () => {
   const store = memorySaveStore(JSON.stringify({
     schemaVersion: 1, room: "r", player: { x: 500, y: 900, facing: "back" },
     inventory: [{ item: "kugel", count: 1 }], flags: ["licht-an"],
@@ -89,7 +89,7 @@ test("NF-V-03: Laden meldet Flag-, Inventar- und Raumteil-Wechsel und zuletzt ro
   rt.runEffects([{ type: "addItem", item: "trank" }]);
   log.length = 0;
   assert.deepEqual(load(rt), { ok: true });
-  assert.deepEqual(log, ["-r-betreten", "+licht-an", "inventory trank=0", "inventory kugel=1", "part licht=true", "roomEntered r"]);
+  assert.deepEqual(log, ["-r-betreten", "+licht-an", "inventory trank=0", "inventory kugel=1", "roomEntered r"]);
   assert.deepEqual(snapshotState(rt.state), {
     room: "r", player: { x: 500, y: 900, facing: "back", path: [] }, flags: ["licht-an"], inventory: { kugel: 1 },
   });

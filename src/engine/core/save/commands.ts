@@ -21,7 +21,7 @@ export type SaveCommandContext = {
   saveStore: SaveStore;
 };
 
-export type LoadCommandContext = SaveCommandContext & { content: ContentIndex; events: EventBus<EngineEvents> };
+export type LoadCommandContext = SaveCommandContext & { events: EventBus<EngineEvents> };
 
 export type SaveResult = { ok: true } | { ok: false; error: RuntimeError };
 
@@ -53,7 +53,7 @@ export function save({ content, state, busy, approach, saveStore }: SaveCommandC
  * bleibt der Zustand unverändert.
  */
 export function load(ctx: LoadCommandContext): SaveResult {
-  if (!atRest(ctx.busy, ctx.state))
+  if (!atRest(ctx.busy, ctx.state, ctx.approach.pending))
     return fail("load.busy", "Laden geht nur im Ruhezustand: kein Dialog, keine Zwischensequenz, kein Skript, die Figur steht");
   let text: string | undefined;
   try {

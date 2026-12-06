@@ -1,12 +1,9 @@
 // Spielstand laden (NF-V-03, Asset-Vertrag: Zustand). Erst prüfen, dann übernehmen: Ein abgelehnter Spielstand ändert
 // nichts. Übernommen werden Raum, Spielfigur, Flags und Inventar (in der gespeicherten Reihenfolge). Flüchtiges endet
 // wie beim Raumwechsel: kein Weg, niemand spricht, Nebenfiguren an ihrer Platzierung (über `roomEntered`). `onEnter`
-// läuft nicht, sonst wiche der Zustand vom gespeicherten ab.
-import type { ContentIndex } from "../content/load.ts";
-import { isInWalkable } from "../geometry/polygon.ts";
+// läuft nicht, sonst wiche der Zustand vom gespeicherten ab. Die Inhaltsprüfung steht in checkState.ts (auch für `save`).
 import type { EngineEvents, EventBus, RuntimeError } from "../runtime/events.ts";
 import type { GameState } from "../runtime/state.ts";
-import { partChanges, partVisibility } from "../scene/parts.ts";
 import { savedState, type SavedState } from "../schema/state.ts";
 
 export type Parsed = { ok: true; value: SavedState } | { ok: false; error: RuntimeError };
@@ -27,31 +24,16 @@ export function parseSavedState(text: string): Parsed {
   return { ok: false, error: error("state.schema", `Spielstand verletzt das Schema: ${issues.join("; ")}`) };
 }
 
-/** Prüft den Spielstand gegen den Inhalt. Der erste Verstoß kommt zurück, ohne Verstoß `undefined`. */
-export function checkSavedState(content: ContentIndex, s: SavedState): RuntimeError | undefined {
-  const room = content.rooms.get(s.room);
-  if (!room) return error("state.ref-missing", `Raum „${s.room}“ gibt es nicht`);
-  for (const { item, count } of s.inventory) {
-    const def = content.items.get(item)?.def;
-    if (!def) return error("state.ref-missing", `Gegenstand „${item}“ gibt es nicht`);
-    if (def.maxCount !== undefined && count > def.maxCount)
-      return error("state.quest-limit", `Gegenstand „${item}“: ${count} Exemplare, Höchstmenge ${def.maxCount}`);
-  }
-  if (!isInWalkable(room.def.walkable, [s.player.x, s.player.y]))
-    return error("state.player-outside-walkable", `Spielfigur bei (${s.player.x}, ${s.player.y}) liegt außerhalb der begehbaren Fläche von „${s.room}“`);
-  return undefined;
-}
-
-export type ApplyContext = { content: ContentIndex; state: GameState; events: EventBus<EngineEvents> };
+export type ApplyContext = { state: GameState; events: EventBus<EngineEvents> };
 
 type World = { flags: ReadonlySet<string>; inventory: ReadonlyMap<string, number> };
 
 /**
  * Übernimmt einen geprüften Spielstand. Meldet `flagChanged` je gewechseltem Flag, `inventoryChanged` je Gegenstand,
- * dessen Anzahl oder Platz sich ändert, `partVisibilityChanged` je Raumteil des neuen Raums und zuletzt `roomEntered`:
- * Die Darstellung baut den Raum daraus neu auf, auch im selben Raum.
+ * dessen Anzahl oder Platz sich ändert, und zuletzt `roomEntered`. Wie beim Raumwechsel (`changeRoom`) kein
+ * `partVisibilityChanged`: Die Darstellung baut bei `roomEntered` den Raum nach dem Zustand neu auf, auch im selben Raum.
  */
-export function applySavedState({ content, state, events }: ApplyContext, s: SavedState): void {
+export function applySavedState({ state, events }: ApplyContext, s: SavedState): void {
   const before: World = { flags: new Set(state.flags), inventory: new Map(state.inventory) };
   state.room = s.room;
   Object.assign(state.player, { x: s.player.x, y: s.player.y, facing: s.player.facing, path: [] });
@@ -63,8 +45,6 @@ export function applySavedState({ content, state, events }: ApplyContext, s: Sav
 
   emitFlagChanges(events, before.flags, state.flags);
   emitInventoryChanges(events, before.inventory, state.inventory);
-  const room = content.rooms.get(s.room)?.def ?? {};
-  for (const e of partChanges(partVisibility(room, before), partVisibility(room, state))) events.emit("partVisibilityChanged", e);
   events.emit("roomEntered", { room: s.room });
 }
 
