@@ -11,7 +11,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 
 **Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline.
 
-**Umfang der Zusage:** 22 NF, 49 FA (23 Engine, 11 Gegenstände, 15 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
+**Umfang der Zusage:** 22 NF, 50 FA (23 Engine, 11 Gegenstände, 16 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
 
 ## 1. Nicht-funktionale Anforderungen
 
@@ -112,7 +112,7 @@ Von Creative, Begriffe und Änderungen am Wortlaut: [Gegenstände](../creative/s
 
 ### 2.3 Entwicklungsmodus
 
-Beim Testen direkt an eine Stelle des Spiels springen (Persona P-03). Testzustände entstehen aus den Checkpoints des Lösungswegs, den Creative pflegt. Ändert sich ein Raum, fällt ein veralteter Zustand im Gate auf. FA-DEV-07 bis FA-DEV-15 sind Werkzeuge für Creative aus dem [Autoren-Workflow](../architektur/autoren-workflow.md). Wie der ganze Entwicklungsmodus gibt es sie nur im Entwicklungs-Build (FA-DEV-06).
+Beim Testen direkt an eine Stelle des Spiels springen (Persona P-03). Testzustände entstehen aus den Checkpoints des Lösungswegs, den Creative pflegt. Ändert sich ein Raum, fällt ein veralteter Zustand im Gate auf. FA-DEV-07 bis FA-DEV-15 sind Werkzeuge für Creative aus dem [Autoren-Workflow](../architektur/autoren-workflow.md). Wie der ganze Entwicklungsmodus gibt es sie nur im Entwicklungs-Build (FA-DEV-06). FA-DEV-16 ist kein Werkzeug, sondern ein Inhaltspaket für Vorführungen unter `demo/`, getrennt von `content/`. Es läuft auch im Produktions-Build.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
@@ -131,6 +131,7 @@ Beim Testen direkt an eine Stelle des Spiels springen (Persona P-03). Testzustä
 | FA-DEV-13 | Dialog starten | Entwickler | Das System muss einen Dialog über den URL-Parameter `?dialog=<id>&node=<knoten>` starten. | E2E-Test: Angezeigter Knoten = angegebener Knoten. Unbekannte ID: Fehlercode `content.ref-missing` sichtbar. |
 | FA-DEV-14 | Sequenz ab Schritt | Entwickler | Das System muss eine Zwischensequenz über `?cutscene=<id>&step=<n>` ab Schritt n abspielen. | Unit-Test: Erster ausgeführter Schritt = n. Zustand entspricht dem nach `skip` der Schritte 0 bis n−1. |
 | FA-DEV-15 | Figuren-Vorschau | Entwickler | Das System muss jede Animation einer Figur im Entwicklungsmodus je Ansicht abspielen. | E2E-Test: Anzahl abspielbarer Einträge = Anzahl Animation × Ansicht in `animations.json`. |
+| FA-DEV-16 | Demo-Inhaltspaket | Team | Das System muss ein Demo-Inhaltspaket enthalten, das jeden Effekt-Typ, jeden Bedingungstyp und jedes Verb des Asset-Vertrags mindestens einmal spielbar zeigt. | `node --test tools/content/demo.test.mjs`: Validator meldet für `demo/` 0 Fehler. Im Schema vorhandene, in `demo/` fehlende Effekt-Typen, Bedingungstypen und Verben: 0. Der Lösungsweg `demo/walkthrough.json` endet ohne Browser mit `endGame`, unerwartete Laufzeitfehler: 0. |
 
 Exportierte Zustände (FA-DEV-03) liegen unter `content/states/manual/`. Der Content-Validator prüft sie mit. Bricht eine Inhaltsänderung einen davon, wird er gelöscht oder neu exportiert.
 
