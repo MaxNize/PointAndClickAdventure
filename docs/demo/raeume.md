@@ -43,19 +43,19 @@ Die Dialoge `kolben-foyer`, `kolben-buehne`, `hubert-werkstatt` und die Sequenz 
 
 | Hotspot | Box | `walkTo`, Blick | Status |
 |---|---|---|---|
-| `hotspot-tuer-galerie` | x 206–374, y 436–742 | (290,775) back | da, `exit` galerie / `von-foyer` |
-| `hotspot-tuer-werkstatt` | x 586–754, y 436–742 | (670,775) back | da, `exit` werkstatt / `von-foyer` |
-| `hotspot-tuer-buehne` | x 1166–1334, y 436–742 | (1250,775) back | da, `exit` buehne / `von-foyer` |
-| `hotspot-tuer-maschinenraum` | x 1546–1714, y 436–742 | (1630,775) back | da, `exit` mit `if` `hubert.erlaubnis` |
+| `hotspot-tuer-galerie` | x 206–374, y 478–742 | (290,775) back | da, `exit` galerie / `von-foyer` |
+| `hotspot-tuer-werkstatt` | x 586–754, y 478–742 | (670,775) back | da, `exit` werkstatt / `von-foyer` |
+| `hotspot-tuer-buehne` | x 1166–1334, y 478–742 | (1250,775) back | da, `exit` buehne / `von-foyer` |
+| `hotspot-tuer-maschinenraum` | x 1546–1714, y 478–742 | (1630,775) back | da, `exit` mit `if` `hubert.erlaubnis` |
 | `hotspot-schild-foyer` | x 1478–1548, y 560–640 | (1510,780) back | da |
-| `hotspot-tor` | x 800–1120, y 290–742 | (960,775) back | geplant |
+| `hotspot-tor` | x 800–1120, y 380–742 | (960,775) back | geplant |
 | `hotspot-siegeltafel` | x 866–1054, y 236–306 | (880,780) back | geplant |
 | `hotspot-brunnen` | x 780–1140, y 620–934 | (960,975) back | geplant |
 
 | Teil | Lage | Sichtbarkeit / Animation |
 |---|---|---|
 | `siegel-galerie`, `siegel-werkstatt`, `siegel-buehne`, `siegel-maschinenraum` | Mulden r 18 in der Siegeltafel bei (896,271), (939,271), (982,271), (1025,271) | jeweiliges Siegel-Flag |
-| `tor-zu`, `tor-offen` | Torflügel x 828–1092, y 334–742 | `not foyer.tor-offen` / `foyer.tor-offen` |
+| `tor-zu`, `tor-offen` | Torflügel x 828–1092, y 408–742 | `not foyer.tor-offen` / `foyer.tor-offen` |
 | `kronleuchter` | x 860–1060, y 20–170 | `rotate`, `origin` (960,0) |
 | `wasser` | Strahl x 900–1020, y 700–872 | `scaleY`, `origin` (960,872) |
 | `staub-1`, `staub-2` | Lichtbahnen x 600–880 und 1040–1320, y 120–700 | `opacity`, `delay` 0 und 1.3 |
@@ -115,7 +115,7 @@ Wegpunkte `hubert-rundgang`: Start (1450,990) vor der rechten Statue, dann (1320
 
 | Hotspot | Box | `walkTo`, Blick | Status |
 |---|---|---|---|
-| `hotspot-tuer-foyer` | x 1590–1750, y 440–762 | (1670,790) back | da, `exit` foyer / `von-werkstatt` |
+| `hotspot-tuer-foyer` | x 1590–1750, y 470–762 | (1670,790) back | da, `exit` foyer / `von-werkstatt` |
 | `hotspot-schild-dinge` | x 900–1020, y 370–430 | (960,890) back | da |
 | `hotspot-spender` | an der Wand x 180–320, y 430–650 | (250,800) back | geplant |
 | `hotspot-fass` | x 360–480, y 610–760 | (420,800) back | geplant |
@@ -136,7 +136,7 @@ Platzierungen: `oelkanne` (560,935), `walkTo` (480,945), `visibleIf` `hubert.in-
 
 | Ebene | Basislinie | Inhalt |
 |---|---|---|
-| `layer-mid-buehnenrand` | 700 | Brüstung mit Rampenlicht x 560–1360, Oberkante y 600, Wand bis y 790, Souffleurkasten x 880–1040, y 566–692 |
+| `layer-mid-buehnenrand` | 700 | Brüstung mit Rampenlicht x 560–1360, Oberkante y 600, Wand bis y 790, Souffleurkasten x 880–1040, y 593–692 |
 | `layer-mid-stuhlreihe` | 960 | zehn Lehnen x 552–1366, y 846–955 |
 | `layer-foreground` | – | Logenvorhänge x 0–190 und 1730–1920 |
 
@@ -148,11 +148,11 @@ Platzierungen: `oelkanne` (560,935), `walkTo` (480,945), `visibleIf` `hubert.in-
 
 | Hotspot | Box | `walkTo`, Blick | Status |
 |---|---|---|---|
-| `hotspot-tuer-foyer` | x 200–340, y 500–802 | (270,830) back | da, `exit` foyer / `von-buehne` |
+| `hotspot-tuer-foyer` | x 200–340, y 530–802 | (270,830) back | da, `exit` foyer / `von-buehne` |
 | `hotspot-schild-erzaehlung` | x 1600–1680, y 560–640 | (1640,840) back | da |
 | `hotspot-vorhang` | Portalöffnung x 520–1400, y 170–600 | (960,1010) back | geplant |
 | `hotspot-scheinwerfer` | an der Traverse x 1500–1600, y 80–200 | (1500,850) back | geplant |
-| `hotspot-souffleurkasten` | x 880–1040, y 566–692 | (960,820) back | geplant |
+| `hotspot-souffleurkasten` | x 880–1040, y 593–692 | (960,820) back | geplant |
 
 | Teil | Lage | Sichtbarkeit / Animation |
 |---|---|---|

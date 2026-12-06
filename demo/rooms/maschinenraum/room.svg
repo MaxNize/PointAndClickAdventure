@@ -15,7 +15,7 @@
       <stop offset="0" stop-color="#ff9a4f" stop-opacity="0.9"/>
       <stop offset="1" stop-color="#ff9a4f" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="lichtfleck" cx="1000" cy="840" r="520" gradientUnits="userSpaceOnUse">
+    <radialGradient id="lichtfleck">
       <stop offset="0" stop-color="#ff9a5a" stop-opacity="0.2"/>
       <stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/>
     </radialGradient>
@@ -47,7 +47,7 @@
       <path d="M0,840 L1920,840 M0,930 L1920,930 M0,1030 L1920,1030"/>
       <path d="M400,780 L300,1080 M800,780 L760,1080 M1200,780 L1240,1080 M1600,780 L1680,1080"/>
     </g>
-    <ellipse cx="1000" cy="900" rx="760" ry="180" fill="url(#lichtfleck)"/>
+    <ellipse cx="1000" cy="920" rx="760" ry="140" fill="url(#lichtfleck)"/>
   </g>
   <g id="layer-mid-rohre">
     <path d="M250,850 L250,520 Q250,380 410,380 Q570,380 570,520 L570,850 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
