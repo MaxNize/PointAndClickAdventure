@@ -1,0 +1,53 @@
+# Die Zimmerpartnerin
+
+**Status:** bestätigt (Name offen)
+
+## Kurzprofil
+
+- **Rolle:** Vitas erste Mitschülerin und engste Freundin. In einem späteren Kapitel selbst in Gefahr.
+- **Kapitel:** Prolog, Kapitel 1, spätes Kapitel.
+- **In einem Satz:** Ein begeistertes Mädchen aus einer berühmten Akademie-Familie, das ihrem Bruder nacheifert und später an seinem Verschwinden zerbricht.
+
+## Was feststeht
+
+- Vitas erste Mitschülerin, wird ihre engste Freundin, ist später selbst in Gefahr. *(Fabian, ST-09, ST-11)*
+- Erzählt am ersten Abend begeistert, was Splitter können. *(Fabian, ST-16, ST-17)*
+- Ihr Wissen hat sie von ihrem älteren Bruder, einem Top-Absolventen der Akademie und ihrem Vorbild. *(Fabian, ST-18, ST-20)*
+- Ihre Familie besteht aus Top-Absolventen und ist sehr bekannt. *(Fabian, ST-22)*
+- Beim Nachklang in Kapitel 1 dabei. *(Fabian, ST-32)*
+
+## Charakter
+
+| Feld | Inhalt |
+|---|---|
+| Vibe | begeistert, offen *(KI-Vorschlag)* |
+| Werte | dem Bruder nacheifern, Familie *(KI-Vorschlag)* |
+| Funktion in der Story | Lieblingsfigur des Spielers (FG-09), Spiegel der Splitter-Sucht |
+| Quirk | *(offen)* |
+
+## Beziehungen
+
+- **+** Vita, ihr Bruder, der Mitschüler (ab Kapitel 1)
+- **−** *(offen)*
+
+## Was sie weiß
+
+- über die Seele: nichts
+- über ihren Bruder: Er ist „verschwunden“. Sie weiß nicht, dass er tot ist.
+
+## Darstellung
+
+- **Asset:** keins festgelegt. Kandidatin aus dem NPC-Pool: Lena oder Yara (Mitschülerinnen).
+- **Leuchtfarbe, Gebetsname:** offen
+
+## Offen
+
+- **ST-19:** Wird ihr spätes Kapitel die Splitter-Sucht? (zurückgestellt, Fabian)
+- **W-06:** Wie zeigt man ihren Verfall, ohne den Preis der Splitter zu früh zu verraten?
+- **OP-16: Ist sie ein „Talent“?** Nach der Weltlore bekommen nur Talente Splitter. Ihre Splitter-Sucht setzt voraus, dass sie welche bekommt. Vorschlag (KI): Ja, als Schwester eines Top-Absolventen gilt sie als Talent.
+
+## Ideen (KI-Vorschlag)
+
+- Drei Stufen derselben Sucht: Zimmerpartnerin (beginnt), Vita (wird gefüllt), Professor (leer).
+- Rettung ohne Kampf: Vita hilft ihr, ein Problem ohne Splitter zu lösen.
+- Der Nachklang am Ende von Kapitel 1 spiegelt den ersten Abend: gleicher Raum, ein Jahr später, eine Person mehr.

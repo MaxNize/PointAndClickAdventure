@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "kugel",
+  "name": "Kugel",
+  "description": "Eine rote Kugel.",
+  "type": "quest",
+  "maxCount": 1
+}

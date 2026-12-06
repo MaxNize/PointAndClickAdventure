@@ -13,8 +13,10 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `useItem` | `item`, `target` |
 | `combine` | `a`, `b` |
 | `craft` | `recipe` |
-| `choose` | `option` (Options-ID im aktuellen Dialogknoten) |
+| `choose` | `option` (Options-ID, die der offene Dialog gerade anbietet, FA-E-19) |
 | `walkTo` | `x`, `y` |
+| `inspect` | `item` (Ansehen im Inventar) |
+| `skip` | – (überspringt Sprechtext oder spult eine laufende Zwischensequenz vor) |
 
 Jeder Schritt kann `"checkpoint": "<id>"` tragen. Nach diesem Schritt wird `content/states/<id>.json` erzeugt.
 
@@ -34,6 +36,8 @@ Jeder Schritt kann `"checkpoint": "<id>"` tragen. Nach diesem Schritt wird `cont
 | Nach dem letzten Schritt ist das Spiel beendet (`endGame`) | `walkthrough.unsolvable` |
 | Checkpoint-IDs sind eindeutig | `walkthrough.checkpoint-duplicate` |
 
+Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser gegen den Kern ab (FA-DEV-16), bisher für das Demo-Paket unter `demo/`. Er kennt `craft` und `checkpoint` noch nicht: `craft` lehnt er mit `walkthrough.step-invalid` ab, `checkpoint` ignoriert er. Zusätzliche Fehlercodes des Abspielers: `walkthrough.missing`, `walkthrough.invalid`, `walkthrough.content-invalid`, `walkthrough.step-stuck`.
+
 ## Zustand
 
 Ein Format für Spielstand (NF-V-03, FA-E-21), Testzustände (FA-DEV-01, FA-DEV-02) und Export (FA-DEV-03).
@@ -49,7 +53,9 @@ Ein Format für Spielstand (NF-V-03, FA-E-21), Testzustände (FA-DEV-01, FA-DEV-
 Zwei Regeln halten das Format klein:
 
 - Gespeichert wird nur im Ruhezustand, also nicht während eines Dialogs, einer Zwischensequenz oder einer Laufbewegung. Ein Versuch liefert `save.busy`.
-- Nebenfiguren stehen nach dem Laden an ihrer Platzierung aus der Raumdefinition. Dauerhafte Änderungen laufen über Flags und `visibleIf`.
+- Nebenfiguren stehen nach dem Laden an ihrer Platzierung aus der Raumdefinition. Dauerhafte Änderungen laufen über Flags und `visibleIf`. Bewegt oder dreht ein Effekt eine Nebenfigur (`walkTo`, `face`, FA-E-20), gilt ihre neue Pose nur bis zum nächsten Betreten eines Raums und steht nicht in diesem Format.
+
+„Beendet“ (nach `endGame`, FA-E-22) und der offene Dialog (`state.dialog`, FA-E-19) sind keine Felder dieses Formats. Die Laufzeit hält sie nur im Spielzustand. Ist ein Dialog offen, gilt kein Ruhezustand.
 
 Zustand nach dem Checkpoint `kiste-offen` aus dem Lösungsweg oben:
 

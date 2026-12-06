@@ -42,9 +42,14 @@ const withAnimations = (edit = () => {}) => (files) => {
 // Raumteile
 
 const BG = '<g id="layer-background">';
+// Teile und Raumanimationen des Testraums (FA-E-23, FA-E-24) bleiben erhalten, `json.parts` kommt dazu,
+// `json.animations` kommt davor, damit die Fehlermeldungen mit `animations.0` beginnen.
+const prependAnimations = (room, animations) => ({ animations: [...animations, ...(room.animations ?? [])] });
 const withParts = (svgParts, json) => (files) => {
   replace(ROOM_SVG, BG, `${BG}${svgParts}`)(files);
-  Object.assign(files[ROOM_JSON], json);
+  const room = files[ROOM_JSON];
+  const animations = json.animations && prependAnimations(room, json.animations);
+  Object.assign(room, json, json.parts && { parts: { ...room.parts, ...json.parts } }, animations);
 };
 const flamme = { part: "flamme", duration: 1, origin: [0, 0], keyframes: [{ t: 0, scaleY: 1 }, { t: 1, scaleY: 1.1 }] };
 
@@ -73,7 +78,7 @@ test("NF-V-01: doppelter oder falsch geschriebener Teilname meldet room.part-dup
 test("NF-V-01: Teil in der Gruppe hotspots meldet room.part-in-hotspots", () => {
   const change = (f) => {
     replace(ROOM_SVG, '<g id="hotspots">', '<g id="hotspots"><g data-part="flamme"/>')(f);
-    f[ROOM_JSON].animations = [flamme];
+    Object.assign(f[ROOM_JSON], prependAnimations(f[ROOM_JSON], [flamme]));
   };
   assert.deepEqual(codes(change), ["room.part-in-hotspots"]);
 });

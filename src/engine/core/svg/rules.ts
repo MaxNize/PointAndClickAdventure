@@ -2,9 +2,11 @@
 import type { ContentError } from "../schema/index.ts";
 import { walk, type SvgNode } from "./tree.ts";
 
-export type SvgKind = "room" | "character" | "item";
+/** `item` ist world.svg (Gegenstand im Raum), `icon` ist icon.svg (Inventar). */
+export type SvgKind = "room" | "character" | "item" | "icon";
 
 export const ROOM_VIEWBOX = "0 0 1920 1080";
+export const ICON_VIEWBOX = "0 0 128 128";
 const FORBIDDEN = new Set(["image", "text", "script", "foreignObject", "style"]);
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const HREF = new Set(["href", "xlink:href"]);
@@ -28,10 +30,14 @@ const NODE_RULES: NodeRule[] = [
     kind === "character" && n.name === "filter" ? [{ code: "svg.filter-in-character", message: at(n, "<filter> in einer Figur") }] : [],
 ];
 
+/** Räume und Inventar-Icons haben eine feste viewBox, Figuren und Gegenstände im Raum eine beliebige gültige. */
+const FIXED_VIEWBOX: Partial<Record<SvgKind, string>> = { room: ROOM_VIEWBOX, icon: ICON_VIEWBOX };
+
 function viewBoxFinding(root: SvgNode, kind: SvgKind): Finding[] {
   const raw = root.attrs.viewBox;
-  if (kind === "room")
-    return raw?.trim().split(/[\s,]+/).join(" ") === ROOM_VIEWBOX ? [] : [{ code: "svg.viewbox", message: `viewBox muss „${ROOM_VIEWBOX}“ sein` }];
+  const fixed = FIXED_VIEWBOX[kind];
+  if (fixed !== undefined)
+    return raw?.trim().split(/[\s,]+/).join(" ") === fixed ? [] : [{ code: "svg.viewbox", message: `viewBox muss „${fixed}“ sein` }];
   const v = (raw ?? "").trim().split(/[\s,]+/).map(Number);
   const ok = v.length === 4 && v.every(Number.isFinite) && v[2]! > 0 && v[3]! > 0;
   return ok ? [] : [{ code: "svg.viewbox", message: raw === undefined ? "viewBox fehlt" : `viewBox „${raw}“ ist ungültig` }];

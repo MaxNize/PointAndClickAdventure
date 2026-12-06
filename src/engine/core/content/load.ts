@@ -1,6 +1,6 @@
 // Lädt alle Inhaltsdateien (FA-E-01, NF-W-01). Reiner Kern: Die Dateien liefert ein Adapter (Browser oder Node),
 // dieser Code kennt weder Dateisystem noch import.meta.glob.
-import type { Animations, Character, ContentError, ContentKind, Cutscene, Dialog, Game, Room } from "../schema/index.ts";
+import type { Animations, Character, ContentError, ContentKind, Cutscene, Dialog, Game, Item, Room } from "../schema/index.ts";
 import { parseContent } from "../schema/index.ts";
 import { classifyPath, type ContentFileKind } from "./paths.ts";
 
@@ -9,8 +9,11 @@ export type ContentFiles = Record<string, unknown>;
 
 export type RoomEntry = { def: Room; svg: string; file: string };
 export type CharacterEntry = { def: Character; svg?: string; animations?: Animations; file: string };
-/** Gegenstand. item.json wird erst mit dem Schema für Gegenstände geprüft, bis dahin zählt nur, dass es ihn gibt. */
-export type ItemEntry = { worldSvg?: string; file: string };
+/**
+ * Gegenstand (FA-G-11): geprüfte item.json, dazu world.svg (Darstellung im Raum) und icon.svg (Inventar), falls vorhanden.
+ * Typ und Höchstmenge passen erst nach `validateContent` sicher zusammen (item.quest-max-missing).
+ */
+export type ItemEntry = { def: Item; worldSvg?: string; iconSvg?: string; file: string };
 
 export type ContentIndex = {
   game?: Game;
@@ -74,16 +77,15 @@ const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
     if (def) ctx.content.cutscenes.set(id, def);
   },
   item: (ctx, id, file) => {
-    ctx.content.items.set(id, { ...ctx.content.items.get(id), file });
+    const def = parse(ctx, "item", id, file);
+    if (def) ctx.content.items.set(id, { def, worldSvg: siblingSvg(ctx, file, "world.svg"), iconSvg: siblingSvg(ctx, file, "icon.svg"), file });
   },
-  itemWorld: (ctx, id, file) => {
-    const svg = ctx.files[file];
-    if (typeof svg === "string") ctx.content.items.set(id, { file, ...ctx.content.items.get(id), worldSvg: svg });
-  },
-  // Raum- und Figuren-SVG sowie animations.json lädt der zugehörige JSON-Handler mit.
+  // SVGs und animations.json lädt der zugehörige JSON-Handler mit. Ohne gültige JSON-Datei gibt es den Eintrag nicht.
   roomSvg: undefined,
   characterSvg: undefined,
   animations: undefined,
+  itemWorld: undefined,
+  itemIcon: undefined,
 };
 
 function checkGame(ctx: Ctx) {

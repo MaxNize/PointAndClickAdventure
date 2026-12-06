@@ -1,0 +1,19 @@
+# Rätsel
+
+Die Rätsel des Spiels, eine Datei pro Kapitel. Ihr entwerft die Rätsel, der Skill `raetsel` hält sie fest, zeichnet die Rätselkette und prüft auf Sackgassen, ungenutzte Gegenstände und Fairness. Welche Gegenstände es gibt, steht in der [Gegenstandsliste](../gegenstandsliste.md), worum es im Kapitel geht, in [kapitel.md](../kapitel.md).
+
+Neue Datei: [_vorlage.md](_vorlage.md) als `<kapitel>.md` kopieren und unten eintragen.
+
+## Aufbau jeder Datei
+
+1. **Rätselkette:** Mermaid-Diagramm, Gegenstände → Rätsel → Ergebnis. Entwürfe gestrichelt.
+2. **Ein Abschnitt pro Rätsel** mit ID `<Kürzel>-Rnn`, Status (*Entwurf* oder *bestätigt*) und den Feldern Ziel, Ort, Braucht, Hinweis, Lösung, Ergebnis, Splitter, Story.
+3. **Prüfung:** Sackgassen, ungenutzte Gegenstände, Fairness, Umfang, Gegenstandsregeln, Engine, je mit Datum.
+4. **Offen:** Fragen zu den Rätseln dieses Kapitels, je mit Antwortfeld.
+5. **Ideen (KI-Vorschlag):** nur, wenn ihr danach gefragt habt.
+
+## Dateien
+
+| Kapitel | Kürzel | Datei |
+|---|---|---|
+| – | – | noch keine |

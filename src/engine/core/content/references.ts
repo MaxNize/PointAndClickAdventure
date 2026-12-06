@@ -43,6 +43,8 @@ function collect(content: ContentIndex): Uses {
     }
   }
   for (const [id, c] of content.cutscenes) walkEffects(c.steps, at(start(`content/cutscenes/${id}.json`), "steps"));
+  // Kombinationen (FA-G-11): Schlüssel ist eine Gegenstands-ID, dazu die Effekte.
+  for (const [, i] of content.items) walkTarget({}, at(start(i.file), "combine"), i.def.combine);
   return uses;
 }
 

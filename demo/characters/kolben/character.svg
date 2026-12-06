@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800">
+  <!-- Kuratorin Kassandra Kolben: zierlich, Wespentaille, Keulenärmel, Glockenrock mit Turnüre und Schleife,
+       Hochsteckfrisur mit Bleistift in Gold, Klemmbrett im Arm „arm-links“, Zeigefinger an „arm-rechts“.
+       Teilnamen und Drehpunkte sind fest (Vertrag). Gelenke enden in Scheiben um den Drehpunkt. -->
+  <defs>
+    <radialGradient id="kolben-glow">
+      <stop offset="0" stop-color="#ffcf6b" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="view-side">
+    <g data-part="arm-rechts" fill="#1d1417">
+      <g transform="rotate(-2 210 270)">
+        <path d="M210,246 C228,246 234,262 233,282 C232,300 224,310 210,310 C196,310 188,300 187,282 C186,262 192,246 210,246 Z"/>
+        <path d="M202,302 L218,302 L216,468 L204,468 Z"/>
+        <path d="M200,462 L220,462 L223,478 L197,478 Z"/>
+        <circle cx="210" cy="490" r="11"/>
+        <path d="M206,496 L214,496 L213,516 Q210,520 207,516 Z"/>
+      </g>
+    </g>
+    <g data-part="bein-rechts" fill="#1d1417">
+      <circle cx="210" cy="530" r="13"/>
+      <path d="M200,520 L220,520 L219,736 L201,736 Z"/>
+      <path d="M200,728 L221,728 L222,774 Q242,778 250,792 L250,797 L218,797 Q214,788 208,788 L207,797 L198,797 L200,774 Z"/>
+    </g>
+    <g data-part="bein-links" fill="#140e10">
+      <circle cx="190" cy="530" r="13"/>
+      <path d="M180,520 L200,520 L199,736 L181,736 Z"/>
+      <path d="M180,728 L201,728 L202,774 Q222,778 230,792 L230,797 L198,797 Q194,788 188,788 L187,797 L178,797 L180,774 Z"/>
+    </g>
+    <g fill="#140e10">
+      <!-- unterer Rock: kein Teil, bleibt stehen, wenn sich der Oberkörper verbeugt -->
+      <path d="M150,510 L238,510 Q246,600 264,684 Q196,699 122,688 Q132,600 150,510 Z"/>
+      <path d="M128,664 Q196,676 262,662 L264,684 Q196,699 122,688 Z" fill="#1d1417"/>
+    </g>
+    <g data-part="koerper" fill="#140e10">
+      <rect x="192" y="198" width="20" height="62"/>
+      <path d="M184,414 L220,414 Q232,470 242,530 Q244,566 200,578 Q160,574 150,540 Q124,522 127,488 Q136,452 184,414 Z"/>
+      <path d="M186,246 C200,238 218,240 226,252 Q234,282 230,316 Q222,360 220,418 L184,418 Q182,360 178,320 Q174,280 186,246 Z"/>
+      <path d="M182,410 L222,410 L222,424 L182,424 Z" fill="#1d1417"/>
+      <path d="M180,410 Q150,388 140,404 Q138,424 178,424 Z M178,422 L150,470 L164,474 L184,426 Z" fill="#1d1417"/>
+      <path d="M188,212 L214,212 L220,250 L184,250 Z"/>
+      <path d="M214,214 L222,220 L216,226 L224,232 L218,238 L226,246 L220,250 Z"/>
+      <circle cx="222" cy="260" r="20" fill="url(#kolben-glow)"/>
+      <ellipse cx="222" cy="260" rx="7" ry="9" fill="#ffcf6b"/>
+      <rect x="206" y="296" width="18" height="12" rx="2" fill="#ffcf6b"/>
+      <g data-part="kopf">
+        <ellipse cx="178" cy="86" rx="33" ry="26"/>
+        <circle cx="164" cy="58" r="17"/>
+        <path d="M188,222 C166,212 154,186 154,158 C154,122 176,104 206,104 C232,104 248,118 252,138 L254,150 L264,170 Q265,175 258,176 L256,184 L258,190 L254,194 L256,202 C252,212 240,218 226,218 L210,228 Z"/>
+        <path d="M258,142 C258,112 236,94 206,94 C176,94 156,110 152,140 L150,170 Q156,196 170,214 L188,214 C176,196 172,168 180,148 C196,132 228,128 256,148 Z"/>
+        <path d="M126,44 L214,94" stroke="#ffcf6b" stroke-width="9" stroke-linecap="round"/>
+        <path d="M210,88 L230,104 L216,98 Z" fill="#c9824a" stroke="#c9824a" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M126,44 L118,40" stroke="#c9824a" stroke-width="9" stroke-linecap="round"/>
+        <path d="M246,191 L258,190 L256,197 Z" fill="#2c1d22"/>
+        <g data-part="mund">
+          <path d="M238,192 L258,190 L254,194 L256,202 C252,212 240,218 226,218 L228,194 Z"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-links" fill="#140e10">
+      <g transform="rotate(-2 200 270)">
+        <path d="M200,246 C218,246 224,262 223,282 C222,300 214,310 200,310 C186,310 178,300 177,282 C176,262 182,246 200,246 Z"/>
+        <path d="M192,302 L208,302 L206,468 L194,468 Z"/>
+        <path d="M190,462 L210,462 L213,478 L187,478 Z"/>
+        <g data-part="klemmbrett">
+          <rect x="180" y="482" width="54" height="74" rx="5" fill="#1d1417" stroke="#c9824a" stroke-width="4"/>
+          <path d="M188,506 L226,506 M188,520 L226,520 M188,534 L216,534" stroke="#c9824a" stroke-width="3"/>
+          <rect x="195" y="474" width="24" height="14" rx="3" fill="#ffcf6b"/>
+        </g>
+        <circle cx="200" cy="490" r="11"/>
+      </g>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+  <g id="view-front">
+    <g data-part="bein-links" fill="#140e10">
+      <circle cx="176" cy="530" r="13"/>
+      <path d="M166,520 L186,520 L185,736 L167,736 Z"/>
+      <path d="M165,728 L187,728 L188,780 L195,797 L159,797 L164,780 Z"/>
+    </g>
+    <g data-part="bein-rechts" fill="#140e10">
+      <circle cx="224" cy="530" r="13"/>
+      <path d="M214,520 L234,520 L233,736 L215,736 Z"/>
+      <path d="M213,728 L235,728 L236,780 L241,797 L205,797 L212,780 Z"/>
+    </g>
+    <g fill="#140e10">
+      <!-- unterer Rock: kein Teil, bleibt stehen, wenn sich der Oberkörper verbeugt -->
+      <path d="M159,500 L241,500 Q262,580 292,684 Q200,700 108,684 Q138,580 159,500 Z"/>
+      <path d="M113,664 Q200,680 287,664 L292,684 Q200,700 108,684 Z" fill="#1d1417"/>
+    </g>
+    <g data-part="koerper" fill="#140e10">
+      <rect x="191" y="198" width="18" height="62"/>
+      <path d="M180,414 L220,414 Q236,470 246,530 Q246,568 200,574 Q154,568 154,530 Q164,470 180,414 Z"/>
+      <path d="M200,240 C176,240 150,246 140,264 Q142,288 160,302 Q172,340 178,418 L222,418 Q228,340 240,302 Q258,288 260,264 C250,246 224,240 200,240 Z"/>
+      <path d="M178,410 L222,410 L222,424 L178,424 Z" fill="#1d1417"/>
+      <path d="M186,212 L214,212 L218,252 L182,252 Z"/>
+      <path d="M184,214 L216,214 L212,222 L206,216 L200,224 L194,216 L188,222 Z"/>
+      <circle cx="200" cy="262" r="20" fill="url(#kolben-glow)"/>
+      <ellipse cx="200" cy="262" rx="9" ry="11" fill="#ffcf6b"/>
+      <rect x="164" y="298" width="20" height="13" rx="2" fill="#ffcf6b"/>
+      <g data-part="kopf">
+        <ellipse cx="200" cy="78" rx="34" ry="26"/>
+        <circle cx="200" cy="48" r="18"/>
+        <path d="M154,160 C154,124 174,105 200,105 C226,105 246,124 246,160 C246,192 226,214 200,215 C174,214 154,192 154,160 Z"/>
+        <path d="M150,178 C140,140 146,106 176,96 Q200,88 224,96 C254,106 260,140 250,178 C246,152 236,130 216,126 Q200,134 184,126 C164,130 154,152 150,178 Z"/>
+        <path d="M146,38 L234,90" stroke="#ffcf6b" stroke-width="9" stroke-linecap="round"/>
+        <path d="M230,84 L252,100 L236,96 Z" fill="#c9824a" stroke="#c9824a" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M146,38 L138,33" stroke="#c9824a" stroke-width="9" stroke-linecap="round"/>
+        <path d="M191,194 Q200,190 209,194 Q200,200 191,194 Z" fill="#2c1d22"/>
+        <g data-part="mund">
+          <path d="M172,190 L228,190 C224,204 214,214 200,215 C186,214 176,204 172,190 Z"/>
+        </g>
+      </g>
+    </g>
+    <g data-part="arm-links" fill="#140e10">
+      <g transform="rotate(-5 124 270)">
+        <path d="M124,246 C150,246 156,266 154,288 C152,306 140,316 124,316 C108,316 96,306 94,288 C92,266 98,246 124,246 Z"/>
+        <path d="M112,300 L136,300 L132,468 L116,468 Z"/>
+        <path d="M112,462 L136,462 L140,478 L108,478 Z"/>
+        <g data-part="klemmbrett">
+          <rect x="96" y="482" width="56" height="76" rx="5" fill="#1d1417" stroke="#c9824a" stroke-width="4"/>
+          <path d="M104,508 L144,508 M104,522 L144,522 M104,536 L132,536" stroke="#c9824a" stroke-width="3"/>
+          <rect x="112" y="474" width="24" height="14" rx="3" fill="#ffcf6b"/>
+        </g>
+        <circle cx="124" cy="490" r="11"/>
+      </g>
+    </g>
+    <g data-part="arm-rechts" fill="#140e10">
+      <g transform="rotate(5 274 270)">
+        <path d="M274,246 C300,246 306,266 304,288 C302,306 290,316 274,316 C258,316 246,306 244,288 C242,266 248,246 274,246 Z"/>
+        <path d="M262,300 L286,300 L282,468 L266,468 Z"/>
+        <path d="M262,462 L286,462 L290,478 L258,478 Z"/>
+        <circle cx="274" cy="490" r="11"/>
+        <path d="M270,496 L278,496 L277,516 Q274,520 271,516 Z"/>
+      </g>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+  <g id="view-back">
+    <g data-part="bein-rechts" fill="#140e10">
+      <circle cx="176" cy="530" r="13"/>
+      <path d="M166,520 L186,520 L185,736 L167,736 Z"/>
+      <path d="M165,728 L187,728 L188,780 L195,797 L159,797 L164,780 Z"/>
+    </g>
+    <g data-part="bein-links" fill="#140e10">
+      <circle cx="224" cy="530" r="13"/>
+      <path d="M214,520 L234,520 L233,736 L215,736 Z"/>
+      <path d="M213,728 L235,728 L236,780 L241,797 L205,797 L212,780 Z"/>
+    </g>
+    <g fill="#140e10">
+      <!-- unterer Rock: kein Teil, bleibt stehen, wenn sich der Oberkörper verbeugt -->
+      <path d="M159,500 L241,500 Q262,580 292,684 Q200,700 108,684 Q138,580 159,500 Z"/>
+      <path d="M113,664 Q200,680 287,664 L292,684 Q200,700 108,684 Z" fill="#1d1417"/>
+    </g>
+    <g data-part="koerper" fill="#140e10">
+      <g data-part="kopf">
+        <path d="M154,160 C154,124 174,105 200,105 C226,105 246,124 246,160 C246,192 226,214 200,215 C174,214 154,192 154,160 Z"/>
+        <path d="M150,176 C140,130 156,98 200,96 C244,98 260,130 250,176 C246,200 230,214 214,218 L186,218 C170,214 154,200 150,176 Z"/>
+        <ellipse cx="200" cy="78" rx="34" ry="26"/>
+        <circle cx="200" cy="48" r="18"/>
+        <path d="M254,38 L166,90" stroke="#ffcf6b" stroke-width="9" stroke-linecap="round"/>
+        <path d="M170,84 L148,100 L164,96 Z" fill="#c9824a" stroke="#c9824a" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M254,38 L262,33" stroke="#c9824a" stroke-width="9" stroke-linecap="round"/>
+        <g data-part="mund">
+          <rect x="196" y="204" width="8" height="4"/>
+        </g>
+      </g>
+      <rect x="191" y="198" width="18" height="62"/>
+      <path d="M180,414 L220,414 Q236,470 246,530 Q246,568 200,574 Q154,568 154,530 Q164,470 180,414 Z"/>
+      <path d="M200,240 C176,240 150,246 140,264 Q142,288 160,302 Q172,340 178,418 L222,418 Q228,340 240,302 Q258,288 260,264 C250,246 224,240 200,240 Z"/>
+      <path d="M184,206 L216,206 L220,252 L180,252 Z"/>
+      <path d="M178,410 L222,410 L222,424 L178,424 Z" fill="#1d1417"/>
+      <path d="M194,412 Q160,384 146,398 Q140,424 194,424 Z M206,412 Q240,384 254,398 Q260,424 206,424 Z" fill="#1d1417"/>
+      <path d="M194,420 L176,500 L190,504 L200,424 Z M206,420 L224,500 L210,504 L200,424 Z" fill="#1d1417"/>
+      <rect x="192" y="408" width="16" height="20" rx="3" fill="#221619"/>
+    </g>
+    <g data-part="arm-rechts" fill="#140e10">
+      <g transform="rotate(-5 124 270)">
+        <path d="M124,246 C150,246 156,266 154,288 C152,306 140,316 124,316 C108,316 96,306 94,288 C92,266 98,246 124,246 Z"/>
+        <path d="M112,300 L136,300 L132,468 L116,468 Z"/>
+        <path d="M112,462 L136,462 L140,478 L108,478 Z"/>
+        <circle cx="124" cy="490" r="11"/>
+        <path d="M120,496 L128,496 L127,516 Q124,520 121,516 Z"/>
+      </g>
+    </g>
+    <g data-part="arm-links" fill="#140e10">
+      <g transform="rotate(5 274 270)">
+        <path d="M274,246 C300,246 306,266 304,288 C302,306 290,316 274,316 C258,316 246,306 244,288 C242,266 248,246 274,246 Z"/>
+        <path d="M262,300 L286,300 L282,468 L266,468 Z"/>
+        <path d="M262,462 L286,462 L290,478 L258,478 Z"/>
+        <g data-part="klemmbrett">
+          <rect x="246" y="482" width="56" height="76" rx="5" fill="#1d1417" stroke="#c9824a" stroke-width="4"/>
+          <rect x="262" y="474" width="24" height="14" rx="3" fill="#ffcf6b"/>
+        </g>
+        <circle cx="274" cy="490" r="11"/>
+      </g>
+    </g>
+    <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
+  </g>
+</svg>

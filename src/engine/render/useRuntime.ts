@@ -1,6 +1,8 @@
 // Laufzeit für die Darstellung (FA-E-07, Engine-Konzept: Zeitmodell). Legt die Laufzeit für den Startraum an,
 // ruft je Frame `tick` (requestAnimationFrame) und hängt im Entwicklungs-Build den DEV-Testzugang `window.__engine` an.
-import { useEffect, useMemo } from "react";
+// Hot Reload (FA-DEV-08): Eine Änderung unter content/ führt Game.tsx per Fast Refresh neu aus und liefert neuen
+// Inhalt. Die Laufzeit liegt in einem Ref, das den Refresh überlebt, und bekommt nur die neuen Definitionen.
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { rafClock } from "../adapters/rafClock.ts";
 import type { ContentIndex } from "../core/content/load.ts";
 import { resolveStartRoom } from "../core/content/resolveRoom.ts";
@@ -8,21 +10,32 @@ import { runLoop } from "../core/runtime/clock.ts";
 import { createRuntime, type Runtime } from "../core/runtime/runtime.ts";
 import type { ContentError } from "../core/schema/index.ts";
 
+function startRuntime(content: ContentIndex, errors: readonly ContentError[]): Runtime | undefined {
+  const game = content.game;
+  if (!game || !resolveStartRoom(content, errors).ok) return undefined;
+  return createRuntime(content, { room: game.startRoom, spawn: game.startSpawn }, errors);
+}
+
 /**
- * `undefined`, wenn sich der Startraum nicht betreten lässt (`resolveStartRoom`, NF-V-04). Dann zeigt die Darstellung
- * den Fehlerraum. `errors` sind die Fehler beim Laden der Inhalte.
+ * `undefined`, solange sich der Startraum noch nie betreten ließ (`resolveStartRoom`, NF-V-04). Dann zeigt die
+ * Darstellung den Fehlerraum. Einmal angelegt, bleibt die Laufzeit samt Zustand, auch wenn neuer Inhalt ungültig ist.
+ * `errors` sind die Fehler beim Laden der Inhalte.
  */
 export function useRuntime(content: ContentIndex, errors: readonly ContentError[]): Runtime | undefined {
-  const runtime = useMemo(() => {
-    const game = content.game;
-    if (!game || !resolveStartRoom(content, errors).ok) return undefined;
-    return createRuntime(content, { room: game.startRoom, spawn: game.startSpawn });
-  }, [content, errors]);
+  const ref = useRef<Runtime | undefined>(undefined);
+  ref.current ??= startRuntime(content, errors);
+  const runtime = ref.current;
+  const started = useRef<Runtime | undefined>(undefined);
+
+  // Mit den Ladefehlern, damit der Raumwechsel ungültige Räume erkennt (FA-E-16).
+  useLayoutEffect(() => runtime?.replaceContent(content, errors), [runtime, content, errors]);
 
   useEffect(() => {
     if (!runtime) return;
     const stop = runLoop(runtime, rafClock);
-    runtime.start();
+    // Fast Refresh führt Effekte erneut aus. `roomEntered` gilt aber nur einmal je Laufzeit, nicht je Speichern.
+    if (started.current !== runtime) runtime.start();
+    started.current = runtime;
     let cancelled = false;
     let uninstall: (() => void) | undefined;
     // Nur im Entwicklungs-Build. Vite entfernt den Zweig und den Chunk im Produktions-Build (FA-DEV-06).
