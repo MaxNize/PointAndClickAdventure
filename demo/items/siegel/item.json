@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "siegel",
+  "name": "Siegel",
+  "description": "Ein Siegel aus Messing und Wachs. Vier davon öffnen das Große Tor, sagt man. Man ist meistens Frau Kolben.",
+  "type": "quest",
+  "maxCount": 4
+}

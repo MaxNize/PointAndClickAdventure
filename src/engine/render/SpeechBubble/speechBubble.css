@@ -1,0 +1,22 @@
+/* Textblase für Sprechtext (FA-E-18). Position, Schriftgröße und Breite setzt bindSpeech.ts passend zum Raum. */
+.speech-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: max-content;
+  padding: 0.3em 0.6em;
+  border-radius: 0.5em;
+  background: rgb(0 0 0 / 0.65);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  /* Klicks gehen durch die Blase an den Raum, dort wird daraus `skip`. */
+  pointer-events: none;
+}
+
+.speech-bubble[hidden] {
+  display: none;
+}

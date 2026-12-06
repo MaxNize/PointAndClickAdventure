@@ -1,0 +1,69 @@
+/* Inventar (FA-G-10): schlichte Leiste oben links auf der 16:9-Bühne, außerhalb des Raum-SVG. Die Größen hängen an
+   der Breite der Bühne (Letterbox wie in game.css), damit das Inventar mit dem Spiel skaliert. Farben aus dem
+   Artstyle (Oberfläche), bis Creative das Artwork liefert. Die Leiste fängt keine Klicks ab, nur die Einträge. */
+.inventory {
+  --stage-w: min(100vw, 100vh * 16 / 9);
+  --stage-h: min(100vh, 100vw * 9 / 16);
+  --slot: calc(var(--stage-w) * 0.045);
+  position: absolute;
+  top: calc((100vh - var(--stage-h)) / 2 + var(--stage-w) * 0.01);
+  left: calc((100vw - var(--stage-w)) / 2 + var(--stage-w) * 0.01);
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--slot) * 0.12);
+  max-width: calc(var(--stage-w) * 0.6);
+  margin: 0;
+  padding: calc(var(--slot) * 0.12);
+  list-style: none;
+  background: rgb(42 26 20 / 0.85);
+  border-radius: calc(var(--slot) * 0.15);
+  pointer-events: none;
+}
+
+.inventory:empty {
+  display: none;
+}
+
+.inventory__entry {
+  position: relative;
+  width: var(--slot);
+  height: var(--slot);
+  box-sizing: border-box;
+  background: #3b2620;
+  border: 1px solid #5a3a2c;
+  border-radius: calc(var(--slot) * 0.12);
+  pointer-events: auto;
+}
+
+/* Gegenstand in der Hand (FA-E-14): bis zum nächsten Klick hervorgehoben. */
+.inventory__entry[data-held] {
+  background: #5a3a2c;
+  outline: 2px solid #fc9;
+}
+
+.inventory__icon,
+.inventory__icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Name nur für Screenreader und Tests, sichtbar bleibt das Icon (Tooltip über `title`). */
+.inventory__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.inventory__count {
+  position: absolute;
+  right: 0.15em;
+  bottom: 0.05em;
+  font-size: calc(var(--slot) * 0.28);
+  line-height: 1;
+  color: #f6ecd8;
+  text-shadow: 0 0 2px #000;
+}

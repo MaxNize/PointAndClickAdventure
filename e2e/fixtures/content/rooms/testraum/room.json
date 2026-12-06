@@ -37,6 +37,11 @@
       "x": 300,
       "y": 950,
       "facing": "right"
+    },
+    "von-nebenraum": {
+      "x": 1700,
+      "y": 760,
+      "facing": "left"
     }
   },
   "layers": {
@@ -47,6 +52,69 @@
       "baseline": 750
     }
   },
+  "parts": {
+    "deckel-zu": {
+      "visibleIf": {
+        "not": {
+          "flag": "kiste-offen"
+        }
+      }
+    },
+    "deckel-auf": {
+      "visibleIf": {
+        "flag": "kiste-offen"
+      }
+    }
+  },
+  "animations": [
+    {
+      "part": "lampe",
+      "duration": 1.2,
+      "origin": [
+        1600,
+        200
+      ],
+      "keyframes": [
+        {
+          "t": 0,
+          "opacity": 1,
+          "scale": 1
+        },
+        {
+          "t": 0.6,
+          "opacity": 0.6,
+          "scale": 1.15,
+          "ease": "inOut"
+        },
+        {
+          "t": 1.2,
+          "opacity": 1,
+          "scale": 1,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "part": "deckel-zu",
+      "duration": 0.8,
+      "keyframes": [
+        {
+          "t": 0,
+          "y": 0
+        },
+        {
+          "t": 0.4,
+          "y": -6,
+          "ease": "out"
+        },
+        {
+          "t": 0.8,
+          "y": 0,
+          "ease": "in"
+        }
+      ]
+    }
+  ],
   "hotspots": {
     "hotspot-kiste": {
       "name": "Kiste",
@@ -65,6 +133,37 @@
           {
             "type": "setFlag",
             "flag": "kiste-offen"
+          }
+        ]
+      },
+      "useItem": {
+        "kugel": [
+          {
+            "type": "setFlag",
+            "flag": "kugel-in-kiste"
+          },
+          {
+            "type": "removeItem",
+            "item": "kugel"
+          }
+        ]
+      }
+    },
+    "hotspot-ausgang": {
+      "name": "Ausgang",
+      "walkTo": {
+        "x": 1750,
+        "y": 720
+      },
+      "exit": {
+        "room": "nebenraum",
+        "spawn": "von-testraum"
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Ein Durchgang."
           }
         ]
       }
@@ -97,6 +196,25 @@
             "type": "say",
             "text": "Figur B."
           }
+        ],
+        "talk": [
+          {
+            "type": "startDialog",
+            "dialog": "figur-b-hallo"
+          }
+        ]
+      },
+      "give": {
+        "trank": [
+          {
+            "type": "removeItem",
+            "item": "trank"
+          },
+          {
+            "type": "say",
+            "speaker": "figur-b",
+            "text": "Danke für den Trank."
+          }
         ]
       }
     },
@@ -120,6 +238,12 @@
           }
         ]
       }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "setFlag",
+      "flag": "testraum-betreten"
     }
   ]
 }

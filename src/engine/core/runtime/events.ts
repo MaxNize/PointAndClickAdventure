@@ -1,6 +1,9 @@
 // Typisierter Event-Bus des Kerns (FA-E-07, Engine-Konzept: Befehle und Ereignisse). Der Kern meldet Änderungen,
 // die Darstellung hört zu. Jedes Ereignis hat einen Typ in `EngineEvents`. Neue Ereignisse kommen dort dazu.
+import type { DialogChoice } from "../dialog/session.ts";
 import type { Facing } from "../schema/index.ts";
+import type { SpeechLine } from "../speech/speech.ts";
+import type { ActorActivity } from "./activity.ts";
 
 /** Fehler zur Laufzeit mit stabilem Code `<bereich>.<grund>` (Asset-Vertrag: Fehlercodes). */
 export type RuntimeError = { code: string; message: string };
@@ -8,10 +11,34 @@ export type RuntimeError = { code: string; message: string };
 export type EngineEvents = {
   /** Ein Akteur hat sich bewegt. `actor` ist der Schlüssel wie in `data-actor`, die Spielfigur heißt `player`. */
   actorMoved: { actor: string; x: number; y: number; facing: Facing; moving: boolean };
+  /** Der Zustand eines Akteurs hat gewechselt, z. B. von `idle` zu `walk` (FA-E-12). Jeder Akteur beginnt mit `idle`. */
+  actorActivityChanged: { actor: string; activity: ActorActivity };
   /** Ein Raum ist aktiv geworden. */
   roomEntered: { room: string };
-  /** Ein Befehl ist gescheitert. */
+  /** Ein Flag wurde gesetzt (`on`) oder gelöscht, nur bei echtem Wechsel (FA-E-17). */
+  flagChanged: { flag: string; on: boolean };
+  /** Die Anzahl eines Gegenstands im Inventar hat sich geändert, `count` ist die neue Anzahl (FA-E-17). */
+  inventoryChanged: { item: string; count: number };
+  /** Ein Befehl oder Effekt ist gescheitert. */
   error: RuntimeError;
+  /** Ein Raumteil mit `visibleIf` im aktuellen Raum ist erschienen oder verschwunden (FA-E-23). */
+  partVisibilityChanged: { part: string; visible: boolean };
+  /** Ein Sprechtext beginnt (FA-E-18). Die Darstellung zeigt ihn über `actor`, bis `sayEnded` für ihn kommt. */
+  say: SpeechLine;
+  /** Der Sprechtext von `actor` ist vorbei: abgelaufen oder übersprungen (FA-E-18). */
+  sayEnded: { actor: string };
+  /** Der Effekt `endGame` hat das Spiel beendet, genau einmal je Laufzeit (FA-E-22). */
+  gameEnded: Record<string, never>;
+  /** Ein Dialog hat am Knoten `node` begonnen (FA-E-19). */
+  dialogOpened: { dialog: string; node: string };
+  /** Der Dialog bietet `options` zur Wahl an (`choose`). Eine leere Liste nimmt das Angebot zurück, z. B. nach der Wahl. */
+  dialogOptions: { dialog: string; node: string; options: readonly DialogChoice[] };
+  /** Der Dialog ist zu: `end`, Knoten ohne angebotene Option, Raumwechsel oder Spielende (FA-E-19). */
+  dialogClosed: { dialog: string };
+  /** Eine Zwischensequenz beginnt (FA-E-20). Bis `cutsceneEnded` schickt ein Klick `skip`. */
+  cutsceneStarted: { cutscene: string };
+  /** Eine Zwischensequenz ist vorbei, abgelaufen oder mit `skip` vorgespult (`skipped`, FA-E-20). */
+  cutsceneEnded: { cutscene: string; skipped: boolean };
 };
 
 export type Listener<T> = (payload: T) => void;

@@ -8,7 +8,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.schema` | Datei verletzt das Zod-Schema (Detail nennt Feld und Erwartung) |
 | `content.id-mismatch` | `id` weicht vom Ordner- oder Dateinamen ab |
 | `content.unknown-file` | Datei passt nicht ins Verzeichnisschema |
-| `content.ref-missing` | Verweis auf eine nicht vorhandene ID |
+| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
@@ -48,21 +48,51 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `item.quest-max-missing` | Questgegenstand ohne Höchstmenge |
 | `item.alchemie-max-forbidden` | Alchemiegegenstand mit Höchstmenge |
 | `item.world-missing` | Platzierter Gegenstand ohne `world.svg` |
+| `item.icon-missing` | `icon.svg` fehlt neben `item.json` |
+| `item.not-in-room` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum nicht platziert ist oder dessen `visibleIf` nicht erfüllt ist. Nichts ändert sich (FA-G-09) |
+| `item.already-taken` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum schon aufgenommen ist (`taken`-Flag gesetzt). Nichts ändert sich (FA-G-09) |
+| `item.not-in-inventory` | Laufzeit: `useItem`, `combine` oder `inspect` mit einem Gegenstand, der nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
+| `item.unknown` | Laufzeit: `useItem`, `combine` oder `inspect` mit einer Gegenstands-ID ohne `item.json`, die auch nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
 | `recipe.result-quest` | Rezept erzeugt einen Questgegenstand |
 | `recipe.result-duplicate` | Zwei Rezepte für denselben Gegenstand |
 | `recipe.unlock-cleared` | Ein Effekt löscht ein Meilenstein-Flag |
-| `inventory.quest-limit` | Laufzeit: Erhalt über der Höchstmenge abgelehnt (FA-G-07) |
+| `inventory.quest-limit` | Laufzeit: Erhalt über der Höchstmenge abgelehnt (`addItem`, `pickUp`), gemeldet als Ereignis `error`. Der Bestand bleibt bei `maxCount` (FA-G-07) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
 | `dialog.option-duplicate` | Options-ID doppelt im Knoten |
 | `walkthrough.step-invalid` | Schritt im aktuellen Zustand nicht ausführbar |
 | `walkthrough.unsolvable` | Lösungsweg erreicht das Spielende nicht |
-| `walkthrough.checkpoint-duplicate` | Checkpoint-ID doppelt |
-| `path.start-outside` | Laufzeit: Start der Wegsuche außerhalb der begehbaren Fläche (FA-E-08) |
+| `walkthrough.checkpoint-duplicate` | Checkpoint-ID doppelt, auch beim Setzen im Rekorder (FA-DEV-11) |
+| `walkthrough.missing` | Abspieler: `walkthrough.json` fehlt im Inhaltsordner (FA-DEV-16) |
+| `walkthrough.invalid` | Abspieler: `schemaVersion` oder die Liste `steps` fehlt |
+| `walkthrough.content-invalid` | Abspieler: Startraum des Inhalts nicht ladbar |
+| `walkthrough.checkpoint-invalid` | Rekorder: Checkpoint ohne aufgezeichneten Schritt oder ID verletzt das ID-Format (FA-DEV-11) |
+| `walkthrough.not-at-rest` | Rekorder: Speichern abgelehnt, weil die Figur läuft (auch bei offenem Dialog) oder ein Skript läuft (FA-DEV-11) |
+| `walkthrough.untracked` | Rekorder: Speichern abgelehnt, weil der Lösungsweg den Zustand nicht nachspielt, z. B. `setFlag` über den DEV-Testzugang, `combine` während des Laufens oder geänderter Inhalt per Hot Reload (FA-DEV-11) |
+| `walkthrough.step-stuck` | Abspieler: Ein Schritt kommt nicht zur Ruhe, z. B. Dialog ohne Auswahl oder endlose Sequenz. Die Meldung nennt Schritt und Grund |
+| `path.start-outside` | Laufzeit: Start der Wegsuche außerhalb der begehbaren Fläche (FA-E-08), auch beim Effekt `walkTo`, z. B. Nebenfigur außerhalb platziert (FA-E-20) |
 | `path.goal-outside` | Laufzeit: Ziel der Wegsuche außerhalb der begehbaren Fläche, vorher auf die Fläche verschieben (FA-E-09) |
-| `path.unreachable` | Laufzeit: Ziel liegt in der Fläche, aber kein Weg führt hin (FA-E-08) |
-| `command.invalid` | Laufzeit: Befehl unbekannt oder ungültig, z. B. über den DEV-Testzugang (FA-E-07) |
+| `path.unreachable` | Laufzeit: Ziel liegt in der Fläche, aber kein Weg führt hin (FA-E-08). Beim Effekt `walkTo` bleibt die Figur stehen, die Liste läuft weiter (FA-E-20) |
+| `command.invalid` | Laufzeit: Befehl unbekannt oder ungültig, z. B. über den DEV-Testzugang (FA-E-07) oder `combine` mit zweimal demselben Gegenstand (FA-E-15) |
+| `command.busy` | Laufzeit: Befehl abgelehnt, weil ein Skript läuft (`runtime.busy`). Kein Fehler für den Spieler, die Darstellung zeigt ihn nicht an (FA-E-06) |
+| `command.target-unknown` | Laufzeit: `interact` oder `useItem` auf ein Ziel, das es im aktuellen Raum nicht gibt oder das nicht sichtbar ist (FA-E-06, FA-E-14) |
+| `command.exit-missing` | Laufzeit: `exit` auf ein Ziel, das kein Ausgang ist (FA-E-16) |
+| `command.verb-unknown` | Laufzeit: `interact` mit einem Verb, das am Ziel nicht definiert ist (FA-E-06) |
+| `command.no-dialog` | Laufzeit: `choose` ohne offenen Dialog. Der Zustand bleibt unverändert (FA-E-19) |
+| `command.option-unknown` | Laufzeit: `choose` mit einer Option, die der offene Dialog gerade nicht anbietet (unbekannt, Bedingung nicht erfüllt oder Zeilen laufen noch). Der Zustand bleibt unverändert (FA-E-19) |
+| `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
+| `effect.speaker-missing` | Laufzeit: Sprecher von `say` gibt es nicht oder er steht nicht sichtbar im aktuellen Raum. Der Text entfällt, die Liste läuft weiter (FA-E-18) |
+| `effect.dialog-missing` | Laufzeit: `startDialog` mit einem Dialog oder Knoten, den es nicht gibt, oder ein Knoten fehlt nach Hot Reload. Der Dialog startet nicht oder schließt, die Liste läuft weiter (FA-E-19) |
+| `effect.dialog-open` | Laufzeit: `startDialog`, während schon ein Dialog offen ist, z. B. als Effekt einer Option. Der Effekt entfällt, der offene Dialog läuft weiter (FA-E-19) |
+| `effect.loop` | Laufzeit: Mehr als 10 000 Effekte, ohne dass Spielzeit vergeht, vermutlich eine Schleife (z. B. `onEnter` mit `changeRoom` hin und zurück). Die Warteschlange wird verworfen, das Spiel läuft weiter (FA-E-16). Ebenso bei mehr als 50 Dialogstarts ineinander ohne Pause, z. B. ein Dialog, der den Raum wechselt, dessen `onEnter` ihn wieder startet: Der Dialog startet nicht (FA-E-19). Beim Vorspulen einer Zwischensequenz zählt ein wartender Effekt nicht als Pause, eine solche Schleife endet dort ebenfalls mit `effect.loop` (FA-E-20) |
+| `effect.character-missing` | Laufzeit: `walkTo`, `face` oder `playAnimation` mit einer Figur, die es nicht gibt oder die nicht sichtbar im aktuellen Raum steht. Der Effekt entfällt, die Liste läuft weiter (FA-E-20) |
+| `effect.hotspot-unknown` | Laufzeit: `walkTo` zu einem Hotspot, den es im aktuellen Raum nicht gibt (Schlüssel wie in `room.json`, z. B. `hotspot-kiste`). Die Liste läuft weiter (FA-E-20) |
+| `effect.animation-unknown` | Laufzeit: `playAnimation` mit einem Namen, den `animations.json` der Figur nicht hat. Die Liste läuft weiter (FA-E-20) |
+| `effect.cutscene-unknown` | Laufzeit: `startCutscene` mit einer Sequenz, die es nicht gibt. Die Liste läuft weiter (FA-E-20) |
+| `effect.cutscene-recursive` | Laufzeit: `startCutscene` mit einer Sequenz, die schon läuft, direkt oder über andere Sequenzen. Sie startet nicht noch einmal, die Liste läuft weiter (FA-E-20) |
+| `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
+| `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
 | `render.room-failed` | Laufzeit: Ausnahme beim Aufbau des Raums in der Darstellung, die Engine zeigt den Fehlerraum (NF-V-04) |
 | `state.ref-missing` | Zustand verweist auf fehlende ID |
 | `state.quest-limit` | Zustand enthält mehr Exemplare als die Höchstmenge |
@@ -73,4 +103,18 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `scaffold.id-invalid` | Gerüst: ID verletzt das ID-Format (FA-DEV-09) |
 | `scaffold.exists` | Gerüst: Ordner mit dieser ID gibt es schon, es wird nichts überschrieben (FA-DEV-09) |
 | `scaffold.usage` | Gerüst: Aufruf ohne Typ und ID (FA-DEV-09) |
+| `graph.usage` | Inhaltsgraph: unbekannte Option oder `--out` ohne Datei beim Aufruf von `npm run graph`, Exit-Code 2 (FA-DEV-12) |
+| `graph.pickup-room-unknown` | Inhaltsgraph, Hinweis: `pickUp` außerhalb einer Raumdatei, welches `item.<raum>.<gegenstand>.taken` es setzt, entscheidet der Raum zur Laufzeit. Ändert den Exit-Code nicht (FA-DEV-12) |
+| `dev.path-forbidden` | Schreibweg: Pfad liegt nicht im Inhaltsordner (`../`, absolut, ohne `content/`, Link nach außen) (FA-DEV-10) |
+| `dev.type-forbidden` | Schreibweg: keine `.json`-Datei, SVG schreibt kein Werkzeug (FA-DEV-10) |
+| `dev.not-found` | Schreibweg: Datei gibt es nicht, der Endpunkt legt keine an, außer `content/walkthrough.json` beim Schreiben (FA-DEV-10, FA-DEV-11) |
+| `dev.json-invalid` | Schreibweg: Body ist kein gültiges JSON (FA-DEV-10) |
+| `dev.content-type` | Schreibweg: Schreiben ohne `Content-Type: application/json` (FA-DEV-10) |
+| `dev.method-not-allowed` | Schreibweg: andere Methode als GET oder PUT (FA-DEV-10) |
+| `dev.origin-forbidden` | Schreibweg: Anfrage von einer fremden Website (FA-DEV-10) |
+| `dev.body-too-large` | Schreibweg: Body größer als 1 MB (FA-DEV-10) |
+| `dev.write-failed` | Schreibweg: Lesen oder Schreiben auf der Platte gescheitert (FA-DEV-10) |
+| `dev.unreachable` | Werkzeug im Browser: Dev-Server nicht erreichbar (FA-DEV-10) |
+| `dev.room-invalid` | Raum-Overlay: `room.json` hat kein Objekt `walkable` (FA-DEV-10) |
+| `dev.character-invalid` | Drehpunkte setzen: `character.json` hat kein Objekt `pivots` (FA-DEV-10) |
 

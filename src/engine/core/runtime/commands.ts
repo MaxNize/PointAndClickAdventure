@@ -3,7 +3,16 @@
 // Neue Befehle: Schema in `command` ergänzen, Handler in `HANDLERS` eintragen.
 import { z } from "zod";
 import type { ContentIndex } from "../content/load.ts";
+import { chooseOption } from "../dialog/session.ts";
+import { exit } from "../effects/room/exit.ts";
+import type { EffectRunner } from "../effects/runner.ts";
+import type { Approach } from "../interaction/approach.ts";
+import { interact } from "../interaction/interact.ts";
+import { combine, inspect } from "../interaction/items/combine.ts";
+import { applyItem } from "../interaction/items/useItem.ts";
+import { VERBS } from "../interaction/targets.ts";
 import { point } from "../schema/common.ts";
+import type { Effect } from "../schema/index.ts";
 import type { RuntimeError } from "./events.ts";
 import { planWalk } from "./movement.ts";
 import type { GameState } from "./state.ts";
@@ -11,11 +20,42 @@ import type { GameState } from "./state.ts";
 export const command = z.discriminatedUnion("type", [
   /** Spielfigur läuft zum Punkt in viewBox-Einheiten des Raums. */
   z.strictObject({ type: z.literal("walkTo"), point }),
+  /** Überspringt den laufenden Sprechtext (FA-E-18) oder spult eine Zwischensequenz vor (FA-E-20). Sonst passiert nichts. */
+  z.strictObject({ type: z.literal("skip") }),
+  /** Verb auf ein Interaktionsziel anwenden: hinlaufen, dann die Effekte des Verbs (FA-E-06). */
+  z.strictObject({ type: z.literal("interact"), target: z.string().min(1), verb: z.enum(VERBS) }),
+  /** Wählt eine angebotene Option des offenen Dialogs (FA-E-19). */
+  z.strictObject({ type: z.literal("choose"), option: z.string().min(1) }),
+  /** Ausgang benutzen: hinlaufen zum `walkTo`-Punkt des Ausgang-Hotspots, dann Raumwechsel (FA-E-16). */
+  z.strictObject({ type: z.literal("exit"), target: z.string().min(1) }),
+  /** Inventar-Gegenstand auf ein Interaktionsziel anwenden, bei Figuren geben: hinlaufen, dann Effekte (FA-E-14). */
+  z.strictObject({ type: z.literal("useItem"), item: z.string().min(1), target: z.string().min(1) }),
+  /** Zwei verschiedene Inventar-Gegenstände kombinieren, ohne Anlaufweg (FA-E-15). */
+  z.strictObject({ type: z.literal("combine"), a: z.string().min(1), b: z.string().min(1) })
+    .refine((c) => c.a !== c.b, "combine braucht zwei verschiedene Gegenstände"),
+  /** Inventar-Gegenstand ansehen: Die Spielfigur sagt dessen Beschreibung (FA-E-14, Inventar-Menü). */
+  z.strictObject({ type: z.literal("inspect"), item: z.string().min(1) }),
 ]);
 
 export type Command = z.infer<typeof command>;
 export type CommandResult = { ok: true } | { ok: false; error: RuntimeError };
-export type CommandContext = { content: ContentIndex; state: GameState };
+export type CommandContext = {
+  content: ContentIndex;
+  state: GameState;
+  effects: Pick<EffectRunner, "skip">;
+  /** Ein Effekt wartet oder Effekte stehen an (`runtime.busy`, FA-E-17). */
+  busy: boolean;
+  /** Hinlaufen, dann handeln (FA-E-06). */
+  approach: Approach;
+  runEffects(effects: readonly Effect[]): void;
+};
+
+/**
+ * Befehlstypen, die der Kern auch annimmt, während ein Skript läuft: `skip` (FA-E-18) und `choose` (FA-E-19).
+ * Alle anderen lehnt `runCommand` dann mit `command.busy` ab. Diese Befehle steuern das Skript und lassen eine
+ * vorgemerkte Aktion (Anlaufweg) stehen.
+ */
+export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose"];
 
 type Handler<C extends Command> = (ctx: CommandContext, cmd: C) => CommandResult;
 type Handlers = { [K in Command["type"]]: Handler<Extract<Command, { type: K }>> };
@@ -28,12 +68,29 @@ const HANDLERS: Handlers = {
     if (!room) return fail("state.ref-missing", `Raum „${state.room}“ gibt es nicht`);
     return planWalk(room.def.walkable, state.player, cmd.point);
   },
+  skip: ({ effects }) => {
+    effects.skip();
+    return { ok: true };
+  },
+  interact,
+  choose: chooseOption,
+  exit, // FA-E-16, effects/room/exit.ts
+  useItem: applyItem,
+  combine,
+  inspect,
 };
 
-/** Prüft und führt einen Befehl aus. Unbekannte oder ungültige Befehle ändern nichts und liefern `command.invalid`. */
+/**
+ * Prüft und führt einen Befehl aus. Unbekannte oder ungültige Befehle ändern nichts und liefern `command.invalid`.
+ * Läuft ein Skript, liefern alle Befehle außer `ALLOWED_WHILE_BUSY` `command.busy`. Jeder andere angenommene Befehl
+ * verwirft eine vorgemerkte Aktion (Anlaufweg, FA-E-06), auch wenn er danach scheitert.
+ */
 export function runCommand(ctx: CommandContext, input: unknown): CommandResult {
   const parsed = command.safeParse(input);
   if (!parsed.success) return fail("command.invalid", `Befehl ungültig: ${parsed.error.issues.map((i) => i.message).join("; ")}`);
   const cmd = parsed.data;
+  const scriptControl = ALLOWED_WHILE_BUSY.includes(cmd.type);
+  if (ctx.busy && !scriptControl) return fail("command.busy", `Befehl „${cmd.type}“ abgelehnt: Ein Skript läuft`);
+  if (!scriptControl) ctx.approach.cancel();
   return (HANDLERS[cmd.type] as Handler<Command>)(ctx, cmd);
 }
