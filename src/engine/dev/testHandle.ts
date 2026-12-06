@@ -25,6 +25,10 @@ export type EngineTestHandle = {
   setFlag(flag: string, on?: boolean): void;
   /** true nach dem Effekt `endGame` (FA-E-22). Steht bewusst nicht in `getState()`, wie im Spielstand. */
   ended(): boolean;
+  /** Speichert wie der Knopf „Speichern“ (`dispatch({ type: "save" })`, FA-E-21): im Ruhezustand `{ ok: true }`, sonst `save.busy`. */
+  save(): CommandResult;
+  /** Lädt wie der Knopf „Laden“ (`dispatch({ type: "load" })`, NF-V-03): im Ruhezustand mit gültigem Spielstand `{ ok: true }`. */
+  load(): CommandResult;
   /** Alle Ereignisse `error` seit dem Anhängen des Testzugangs, als Kopie, z. B. um `game.ended` zu zählen (FA-E-22). */
   errors(): RuntimeError[];
   /**
@@ -61,6 +65,8 @@ export function installTestHandle(runtime: Runtime): () => void {
     speak: (actor, durationMs) => runtime.speak(actor, durationMs),
     setFlag: (flag, on) => runtime.setFlag(flag, on),
     ended: () => runtime.state.ended,
+    save: () => runtime.dispatch({ type: "save" }),
+    load: () => runtime.dispatch({ type: "load" }),
     errors: () => errors.map((e) => ({ ...e })),
     getRecording: () => recorder.recording(),
   };

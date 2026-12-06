@@ -97,4 +97,4 @@ erDiagram
 
 Auch `ITEM_PLACEMENT` (`verbs`) und `ROOM_PART` (`visibleIf`) haben Effekte oder Bedingungen. Sie fehlen im Bild, damit es lesbar bleibt. `target` im Lösungsweg kann auch eine platzierte Figur oder ein platzierter Gegenstand sein.
 
-`STATE` folgt dem Format aus dem Vertrag: Das Inventar ist eine Liste `{ item, count }` in Anzeigereihenfolge, die Spielfigur steht mit `x`, `y` und `facing` darin. Der heutige `StateSnapshot` im Code hält das Inventar als Objekt. Testzustände unter `content/states/` entstehen aus Checkpoints des Lösungswegs (FA-DEV-02), Spielstände aus `save` (FA-E-21).
+`STATE` folgt dem Format aus dem Vertrag: Das Inventar ist eine Liste `{ item, count }` in Anzeigereihenfolge, die Spielfigur steht mit `x`, `y` und `facing` darin. Das Zod-Schema dazu steht in `core/schema/state.ts`. Der `StateSnapshot` des DEV-Testzugangs hält das Inventar dagegen als Objekt. Testzustände unter `content/states/` entstehen aus Checkpoints des Lösungswegs (FA-DEV-02), Spielstände aus `save` (FA-E-21), `load` stellt sie wieder her (NF-V-03).

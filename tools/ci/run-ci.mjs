@@ -30,6 +30,10 @@ export function steps(root) {
       cmd: [NODE, "tools/check/docs/run-all.mjs"],
     },
     {
+      id: "NF-V-01 Inhalte", rule: "ci.content_invalid", file: "tools/ci/validate-content.mjs",
+      cmd: [NODE, "tools/ci/validate-content.mjs"], hint: "Fundliste oben, Einzelaufruf `npm run validate:demo`",
+    },
+    {
       id: "EP-09 Secrets", story: "EP-09", rule: "ci.secrets_found", file: ".gitleaks.toml",
       cmd: ["gitleaks", "git", "--no-banner", "--verbose", "--redact", "--config", ".gitleaks.toml", "--log-opts=--all", "."],
       optional: true, probe: ["version"], install: "Installieren: docs/architektur/gates.md#secret-scan-ep-09",

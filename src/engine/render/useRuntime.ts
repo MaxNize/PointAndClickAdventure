@@ -1,8 +1,10 @@
 // Laufzeit für die Darstellung (FA-E-07, Engine-Konzept: Zeitmodell). Legt die Laufzeit für den Startraum an,
-// ruft je Frame `tick` (requestAnimationFrame) und hängt im Entwicklungs-Build den DEV-Testzugang `window.__engine` an.
+// ruft je Frame `tick` (requestAnimationFrame), gibt ihr localStorage als Speicherplatz (FA-E-21) und hängt im
+// Entwicklungs-Build den DEV-Testzugang `window.__engine` an.
 // Hot Reload (FA-DEV-08): Eine Änderung unter content/ führt Game.tsx per Fast Refresh neu aus und liefert neuen
 // Inhalt. Die Laufzeit liegt in einem Ref, das den Refresh überlebt, und bekommt nur die neuen Definitionen.
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { localStorageSave } from "../adapters/localStorageSave.ts";
 import { rafClock } from "../adapters/rafClock.ts";
 import type { ContentIndex } from "../core/content/load.ts";
 import { resolveStartRoom } from "../core/content/resolveRoom.ts";
@@ -13,7 +15,8 @@ import type { ContentError } from "../core/schema/index.ts";
 function startRuntime(content: ContentIndex, errors: readonly ContentError[]): Runtime | undefined {
   const game = content.game;
   if (!game || !resolveStartRoom(content, errors).ok) return undefined;
-  return createRuntime(content, { room: game.startRoom, spawn: game.startSpawn }, errors);
+  // Spielstand in localStorage (FA-E-21).
+  return createRuntime(content, { room: game.startRoom, spawn: game.startSpawn }, errors, localStorageSave());
 }
 
 /**

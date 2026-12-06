@@ -1,0 +1,8 @@
+#!/bin/sh
+# EP-06: lehnt Commit-Nachrichten ab, die nicht Conventional Commits folgen. Die Logik steht in
+# tools/hooks/commit-msg.mjs. Einrichten (einmal pro Klon): make setup
+if ! command -v node >/dev/null 2>&1; then
+  echo "hook.node_missing .githooks/commit-msg Node fehlt im PATH, Commit abgebrochen (EP-06)." >&2
+  exit 1
+fi
+exec node "$(dirname "$0")/../tools/hooks/commit-msg.mjs" "$1"

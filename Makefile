@@ -8,7 +8,7 @@ help: ## Alle Ziele mit Kurzbeschreibung
 
 setup: hooks deps ## Klon einrichten: Git-Hooks aktivieren, Abhängigkeiten installieren
 
-hooks: ## Git-Hooks aus .githooks/ aktivieren (pre-push, EP-24)
+hooks: ## Git-Hooks aus .githooks/ aktivieren (commit-msg, pre-push)
 	git config core.hooksPath .githooks
 
 deps: ## Abhängigkeiten exakt nach package-lock.json installieren (EP-16), Chromium für die E2E-Tests

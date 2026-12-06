@@ -10,8 +10,9 @@
 | 2 | Code-Gates NF-W-02, NF-W-04, NF-W-05 mit ESLint über `tools/lint/lint.mjs` | `ci.lint_failed` |
 | 3 | jede versionierte `*.test.mjs` einzeln mit `node --test` | `ci.test_failed` |
 | 4 | Doku-Gates EP-13 und EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
-| 5 | Secret-Scan EP-09: gitleaks über die gesamte Git-History, Konfiguration [`.gitleaks.toml`](../../.gitleaks.toml). Fehlt gitleaks, überspringt `make ci` den Schritt lokal sichtbar, in der CI ist er Pflicht. Siehe [Secret-Scan](#secret-scan-ep-09). | `ci.secrets_found` |
-| 6 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
+| 5 | Inhalte konsistent (NF-V-01): Content-Validator über `demo/` (Pflicht) und `content/` (sobald Dateien darin liegen, sonst „übersprungen“ in der Ausgabe) über `tools/ci/validate-content.mjs`, 0 Fehler. Einzeln: `npm run validate:demo`, `npm run validate`. Noch nicht geprüft: Rezepte erzeugen keine Questgegenstände (blockiert durch #160). | `ci.content_invalid` |
+| 6 | Secret-Scan EP-09: gitleaks über die gesamte Git-History, Konfiguration [`.gitleaks.toml`](../../.gitleaks.toml). Fehlt gitleaks, überspringt `make ci` den Schritt lokal sichtbar, in der CI ist er Pflicht. Siehe [Secret-Scan](#secret-scan-ep-09). | `ci.secrets_found` |
+| 7 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
 
 Ein Fehler steht als `<regel> <datei> <meldung>` auf stderr, darüber die Ausgabe der Prüfung selbst (z. B. `docs.link_broken <datei>:<zeile>` oder der rote Test). Exit-Code ungleich 0.
 
@@ -104,6 +105,29 @@ Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 
 - markdownlint kommt, sobald das Projektgerüst (npm) steht.
 - Ein Skript, das die Zusage-Zahlen automatisch schreibt, ist nicht zugesagt.
+
+## Commit-Format (EP-06)
+
+Der Hook [`.githooks/commit-msg`](../../.githooks/commit-msg) lehnt jede Commit-Nachricht ab, die nicht [Conventional Commits 1.0.0](https://www.conventionalcommits.org/de/v1.0.0/) folgt. Die Logik steht in [`tools/hooks/commit-msg.mjs`](../../tools/hooks/commit-msg.mjs), der Hook ruft nur Node auf. Aktiv nach `make setup`.
+
+Form der Kopfzeile: `<typ>(<bereich>)!: <beschreibung>`, Bereich und `!` optional, z. B. `feat(engine): Raum aus room.json laden (FA-E-01)`. Die Story-ID am Ende ist üblich, aber kein Muss.
+
+| Regel bei Fehler | Prüfung |
+|---|---|
+| `commit.header_invalid` | Kopfzeile hat die Form oben, nach dem Doppelpunkt genau ein Leerzeichen |
+| `commit.type_unknown` | Typ ist einer von `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`, `wip` (Groß- und Kleinschreibung egal) |
+| `commit.scope_invalid` | Bereich in Klammern ist nicht leer und ohne Leerzeichen |
+| `commit.subject_empty` | Beschreibung nach `<typ>: ` fehlt |
+| `commit.body_separator` | Zwischen Kopfzeile und Text steht eine Leerzeile |
+| `hook.node_missing` | Node fehlt im `PATH` |
+
+Der Fehler steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, darunter Form, erlaubte Typen und ein Beispiel. Git behält die abgelehnte Nachricht, `git commit -e -F <datei>` holt sie zurück.
+
+**Was durchgeht:** Nachrichten, die Git selbst schreibt: `Merge …` (auch `git merge origin/main` mit Konflikten), `Revert "…"`, `Reapply "…"`, `fixup!`, `squash!`, `amend!`. Kommentarzeilen (`#`) und alles ab der Schere von `git commit -v` zählen nicht. Bleibt danach nichts übrig, lehnt der Hook ab (`commit.header_invalid`), denn mit `-m` übernimmt Git Zeilen mit `#`.
+
+**Zwischenstände:** Statt `git stash` (der Stash gehört dem ganzen Repo und damit allen Worktrees paralleler Sitzungen) gilt ein Commit mit dem Typ `wip`, z. B. `wip(engine): Raumwechsel halb fertig`. Conventional Commits 1.0.0 erlaubt außer `feat` und `fix` beliebige weitere Typen, `wip` verletzt den Standard also nicht. Die Projektliste führt ihn ausdrücklich, damit das Gate Zwischenstände nicht ablehnt. Das Gate verlangt nicht, `wip`-Commits vor dem PR zusammenzufassen.
+
+**Offen:** Die CI prüft die Commit-Nachrichten noch nicht nach. Das verlangt erst EP-12.
 
 ## GitHub-Ruleset
 
