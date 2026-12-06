@@ -69,6 +69,8 @@ Hänge die aktuelle Datei vom Zielpfad an und schreibe dazu: „Lageplan: Die an
 
 Reihenfolge: erst die Gegenstände, sie sind klein und legen das Siegel-Motiv fest. Dann die Räume, sie legen Licht und Dunkelstufen fest. **Die Figuren zuletzt und nur mit exakter Geometrie:** Ihre Animationen sind an die gezeichneten Gelenke gebunden. Warum das der heikelste Teil ist, steht in den [Figuren](briefing-figuren.md#der-heikelste-teil).
 
+**Erst ein Pilot:** Der Weg durch Claude Design ist noch nicht erprobt. Beginne mit Nr. 5 (Zahnrad, Icon) und Nr. 9 (Raum Werkstatt, dort dreht sich `zahnrad-wand` um einen Drehpunkt). Erst wenn beide den Rückweg unten bestehen und im Spiel stimmen, folgen die übrigen Gegenstände und Räume.
+
 | Nr. | Asset | Vorlage | Zielpfad |
 |---|---|---|---|
 | 1 | Siegel im Raum | [Gegenstände](briefing-gegenstaende.md#siegel) | `demo/items/siegel/world.svg` |
