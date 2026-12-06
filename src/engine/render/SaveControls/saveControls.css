@@ -1,0 +1,57 @@
+/* Spielstand-Knöpfe (FA-E-21): HTML über dem Raum, unten links auf der 16:9-Bühne, links neben der Dialogauswahl (die
+   lässt links 10 % frei). Im Entwicklungs-Build liegen oben rechts das Raum-Overlay und unten rechts der Rekorder
+   (FA-DEV-11), beide fest am Fensterrand. Oben links steht das Inventar. Größen hängen an der Breite der Bühne
+   (Letterbox wie in game.css und inventory.css). Neutrale Farben wie Inventar und Dialogauswahl, bis Creative das
+   Artwork liefert. Die Rückmeldung steht über den Knöpfen und fängt keine Klicks ab. */
+.save-controls {
+  --stage-w: min(100vw, 100vh * 16 / 9);
+  --stage-h: min(100vh, 100vw * 9 / 16);
+  position: absolute;
+  bottom: calc((100vh - var(--stage-h)) / 2 + var(--stage-w) * 0.015);
+  left: calc((100vw - var(--stage-w)) / 2 + var(--stage-w) * 0.01);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--stage-w) * 0.004);
+  width: calc(var(--stage-w) * 0.08);
+  font-size: calc(var(--stage-w) * 0.011);
+}
+
+.save-controls button {
+  padding: 0.3em 0.8em;
+  border: 1px solid #5a3a2c;
+  border-radius: 0.25em;
+  background: rgb(42 26 20 / 0.85);
+  color: #f6ecd8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.save-controls button:hover,
+.save-controls button:focus-visible {
+  background: #5a3a2c;
+  outline: none;
+}
+
+.save-controls__feedback {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--stage-w) * 0.004);
+  width: max-content;
+  max-width: calc(var(--stage-w) * 0.3);
+  margin: 0;
+  pointer-events: none;
+  padding: 0.3em 0.6em;
+  border-radius: 0.25em;
+  background: rgb(42 26 20 / 0.85);
+  color: #f6ecd8;
+}
+
+.save-controls__feedback[data-code] {
+  background: rgb(60 0 0 / 0.9);
+  border: 1px solid #f66;
+}
+
+.save-controls__feedback code {
+  color: #f99;
+}
