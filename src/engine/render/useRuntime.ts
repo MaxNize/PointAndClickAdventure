@@ -1,5 +1,6 @@
 // Laufzeit für die Darstellung (FA-E-07, Engine-Konzept: Zeitmodell). Legt die Laufzeit für den Startraum an,
-// ruft je Frame `tick` (requestAnimationFrame) und hängt im Entwicklungs-Build den DEV-Testzugang `window.__engine` an.
+// ruft je Frame `tick` (requestAnimationFrame) und hängt im Entwicklungs-Build den DEV-Testzugang `window.__engine` an
+// und startet, was URL-Parameter verlangen (dev/urlStart.ts).
 // Hot Reload (FA-DEV-08): Eine Änderung unter content/ führt Game.tsx per Fast Refresh neu aus und liefert neuen
 // Inhalt. Die Laufzeit liegt in einem Ref, das den Refresh überlebt, und bekommt nur die neuen Definitionen.
 import { useEffect, useLayoutEffect, useRef } from "react";
@@ -43,6 +44,8 @@ export function useRuntime(content: ContentIndex, errors: readonly ContentError[
       void import("../dev/testHandle.ts").then((m) => {
         if (!cancelled) uninstall = m.installTestHandle(runtime);
       });
+    // DEV-Start über URL-Parameter wie `?cutscene=<id>&step=<n>` (FA-DEV-14), nach `start`, einmal je Laufzeit.
+    if (import.meta.env.DEV) void import("../dev/urlStart.ts").then((m) => cancelled || m.startFromUrl(runtime, location.search));
     return () => {
       cancelled = true;
       stop();

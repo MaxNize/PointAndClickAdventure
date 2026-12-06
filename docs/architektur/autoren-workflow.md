@@ -71,7 +71,7 @@ Positionen beschreibt Creative nur grob. Die genauen Koordinaten setzt Creative 
 | FA-DEV-11 | Lösungsweg-Rekorder | Entwicklungsmodus | `walkthrough.json` mit Checkpoints |
 | FA-DEV-12 | Inhaltsgraph | Skript, nur lesend | Graph: wo jedes Flag und jeder Gegenstand gesetzt und gelesen wird, Dialogverläufe |
 | FA-DEV-13 | Dialog direkt starten | URL-Parameter `?dialog=<id>&node=<knoten>` | Dialog am gewählten Knoten |
-| FA-DEV-14 | Zwischensequenz ab Schritt | URL-Parameter `?cutscene=<id>&step=<n>` | Sequenz ab Schritt n |
+| FA-DEV-14 | Zwischensequenz ab Schritt | URL-Parameter `?cutscene=<id>&step=<n>`, Schritte davor vorgespult | Sequenz ab Schritt n |
 | FA-DEV-15 | Figuren-Vorschau | Seite im Entwicklungsmodus, `/?dev=figuren` | alle Animationen je Ansicht abspielbar |
 
 **Agenten-Skills** (Projektdateien, keine FA): „Raum aus Prosa-Beschreibung anlegen“, „Dialog anlegen“, „Zwischensequenz anlegen“, „Animation anlegen“. Jeder Skill liest den Asset-Vertrag, schreibt nur unter `content/` und endet mit dem Validator-Lauf (`npm run validate`). Die ersten drei liegen unter [`.claude/skills/`](../../.claude/skills/), „Animation anlegen“ folgt mit der Figuren-Vorschau (FA-DEV-15). Einstieg für Creative: [Mit der Engine arbeiten](../creative/guides/mit-der-engine-arbeiten.md).

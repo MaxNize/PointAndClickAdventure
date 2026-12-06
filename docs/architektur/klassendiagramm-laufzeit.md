@@ -26,6 +26,7 @@ classDiagram
         start()
         runEffects(effects)
         setFlag(flag, on?)
+        startCutsceneAt(cutscene, step) CommandResult
         speak(actor, durationMs)
         replaceContent(content, loadErrors?)
     }
@@ -130,6 +131,7 @@ classDiagram
         dispatch(command) CommandResult
         runEffects(effects) CommandResult
         setFlag(flag, on?)
+        startCutsceneAt(cutscene, step) CommandResult
         speak(actor, durationMs)
         ended() boolean, errors() RuntimeError[]
     }

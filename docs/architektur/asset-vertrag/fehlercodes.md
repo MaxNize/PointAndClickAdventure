@@ -8,7 +8,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.schema` | Datei verletzt das Zod-Schema (Detail nennt Feld und Erwartung) |
 | `content.id-mismatch` | `id` weicht vom Ordner- oder Dateinamen ab |
 | `content.unknown-file` | Datei passt nicht ins Verzeichnisschema |
-| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16) |
+| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16), im Entwicklungs-Build `?cutscene=<id>` mit unbekannter Sequenz, sichtbar im DEV-Overlay (FA-DEV-14) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
@@ -88,6 +88,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.animation-unknown` | Laufzeit: `playAnimation` mit einem Namen, den `animations.json` der Figur nicht hat. Die Liste läuft weiter (FA-E-20) |
 | `effect.cutscene-unknown` | Laufzeit: `startCutscene` mit einer Sequenz, die es nicht gibt. Die Liste läuft weiter (FA-E-20) |
 | `effect.cutscene-recursive` | Laufzeit: `startCutscene` mit einer Sequenz, die schon läuft, direkt oder über andere Sequenzen. Sie startet nicht noch einmal, die Liste läuft weiter (FA-E-20) |
+| `cutscene.step-invalid` | Entwicklungs-Build: `?cutscene=<id>&step=<n>` mit einem Schritt, der keine ganze Zahl von 0 bis Schrittzahl−1 ist. Die Sequenz startet nicht, das DEV-Overlay zeigt den Fehler (FA-DEV-14) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
 | `render.room-failed` | Laufzeit: Ausnahme beim Aufbau des Raums in der Darstellung, die Engine zeigt den Fehlerraum (NF-V-04) |

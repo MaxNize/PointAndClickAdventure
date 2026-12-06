@@ -2,16 +2,18 @@
 // `dispatch` nimmt Befehle an, `tick` lässt die Zeit laufen, Änderungen kommen über den Event-Bus.
 import type { ContentIndex } from "../content/load.ts";
 import { refuseAfterEnd } from "../effects/ending/ending.ts";
+import { cutsceneAt, cutsceneStartError } from "../effects/cutscene/cutscene.ts";
 import { moveFigures } from "../effects/figures/figure.ts";
 import { createEffectRunner } from "../effects/runner.ts";
 import { createApproach } from "../interaction/approach.ts";
 import { partChanges, partVisibility } from "../scene/parts.ts";
 import { onEnterOf } from "../effects/room/changeRoom.ts";
+import type { EffectTask } from "../effects/types.ts";
 import type { ContentError, Effect, Facing } from "../schema/index.ts";
 import { createWorld } from "../state/world.ts";
 import { activityOf, advanceSpeaking, startSpeaking, type ActorActivity } from "./activity.ts";
 import { runCommand, type CommandResult } from "./commands.ts";
-import { createEventBus, type EngineEvents, type EventBus } from "./events.ts";
+import { createEventBus, type EngineEvents, type EventBus, type RuntimeError } from "./events.ts";
 import { advance } from "./movement.ts";
 import { initialGameState, type GameState } from "./state.ts";
 
@@ -55,6 +57,12 @@ export type Runtime = {
    * Meldet bei echtem Wechsel `flagChanged` und `partVisibilityChanged` je Raumteil, das dadurch wechselt (FA-E-23).
    */
   setFlag(flag: string, on?: boolean): void;
+  /**
+   * Spielt die Zwischensequenz `cutscene` ab Schritt `step` ab (FA-DEV-14, im DEV über `?cutscene=<id>&step=<n>`): Die
+   * Schritte davor spult der Kern vor wie `skip`. Läuft schon ein Skript, kommt sie danach dran. Fehler
+   * (`content.ref-missing`, `cutscene.step-invalid`) liefert und meldet er als `error`, dann startet nichts.
+   */
+  startCutsceneAt(cutscene: string, step: number): CommandResult;
   /**
    * Ersetzt die Definitionen, z. B. nach einer Änderung unter content/ im Entwicklungs-Build (FA-DEV-08). Der Zustand
    * bleibt unverändert, `onEnter` läuft nicht erneut. Fehlt der aktuelle Raum im neuen Inhalt, steht die Figur, bis er
@@ -109,6 +117,13 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
       events.emit("actorActivityChanged", { actor, activity });
     }
   };
+  // Reiht eine Aufgabe ein (FA-DEV-14) oder liefert und meldet den Fehler, den die Prüfung vorab findet.
+  const queueTask = (error: RuntimeError | undefined, task: EffectTask): CommandResult => {
+    if (error) events.emit("error", error);
+    else effects.runTask(task);
+    syncActivities();
+    return error ? { ok: false, error } : { ok: true };
+  };
 
   return {
     state,
@@ -155,6 +170,7 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
       syncActivities();
     },
     setFlag: (flag, on) => world.setFlag(flag, on),
+    startCutsceneAt: (cutscene, step) => queueTask(cutsceneStartError(content, cutscene, step), cutsceneAt(cutscene, step)),
     replaceContent(next, nextErrors = []) {
       content = next; // `content` ist der Parameter von createRuntime, alle Methoden und die Effekte lesen ihn bei jedem Aufruf.
       loadErrors = nextErrors;
