@@ -1,6 +1,6 @@
 # Briefing für Claude Design: Übersicht
 
-> **Abgleich:** Galerie, Werkstatt, Bühne, Maschinenraum, Figuren und Gegenstände sind gegen die fertigen Dateien unter `demo/` abgeglichen. Die Foyer-Vorlage wird nach Fertigstellung des Foyers abgeglichen. Bis dahin geht das Foyer nicht an Claude Design.
+> **Abgleich:** Alle fünf Räume, Figuren und Gegenstände sind gegen die fertigen Dateien unter `demo/` abgeglichen.
 
 Dieses Briefing beschreibt die 15 SVG-Dateien des Demo-Pakets „Das Kabinett der Kunststücke“ (FA-DEV-16). Claude Design zeichnet die Grafik neu, alle JSON-Dateien bleiben unverändert. Damit der Tausch ohne Nacharbeit gelingt, gibt jede Vorlage die Gestaltung und den technischen Vertrag vor. Format und Ablauf folgen dem [Briefing für Claude Design](../architektur/claude-design-briefing.md), der Stil dem [Artstyle](../creative/guides/artstyle.md), die Regeln dem [Asset-Vertrag](../architektur/asset-vertrag/README.md).
 
@@ -82,7 +82,7 @@ Reihenfolge: erst die Gegenstände, sie sind klein und legen das Siegel-Motiv fe
 | 9 | Raum Werkstatt | [werkstatt](briefing-raum-werkstatt.md) | `demo/rooms/werkstatt/room.svg` |
 | 10 | Raum Bühne | [buehne](briefing-raum-buehne.md) | `demo/rooms/buehne/room.svg` |
 | 11 | Raum Maschinenraum | [maschinenraum](briefing-raum-maschinenraum.md) | `demo/rooms/maschinenraum/room.svg` |
-| 12 | Raum Foyer (erst nach dem Abgleich) | [foyer](briefing-raum-foyer.md) | `demo/rooms/foyer/room.svg` |
+| 12 | Raum Foyer | [foyer](briefing-raum-foyer.md) | `demo/rooms/foyer/room.svg` |
 | 13 | Figur Lio | [Figuren](briefing-figuren.md#lio) | `demo/characters/lio/character.svg` |
 | 14 | Figur Kolben | [Figuren](briefing-figuren.md#kolben) | `demo/characters/kolben/character.svg` |
 | 15 | Figur Hubert | [Figuren](briefing-figuren.md#hubert) | `demo/characters/hubert/character.svg` |

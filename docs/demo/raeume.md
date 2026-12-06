@@ -1,6 +1,6 @@
 # Demo-Räume: Übersicht und Regeln
 
-Stand: Galerie, Werkstatt, Bühne und Maschinenraum sind fertig, das Foyer wird gerade ausgebaut. Diese Datei hält fest, was für alle Räume des Demo-Pakets „Das Kabinett der Kunststücke“ gilt, welche Flags es gibt und wo die Daten jedes Raums stehen. Einstieg in die Demo: [README](README.md). Formate: [Asset-Vertrag: Raum](../architektur/asset-vertrag/raum.md), Stil: [Artstyle](../creative/guides/artstyle.md).
+Stand: Alle fünf Räume sind fertig. Diese Datei hält fest, was für alle Räume des Demo-Pakets „Das Kabinett der Kunststücke“ gilt, welche Flags es gibt und wo die Daten jedes Raums stehen. Einstieg in die Demo: [README](README.md). Formate: [Asset-Vertrag: Raum](../architektur/asset-vertrag/raum.md), Stil: [Artstyle](../creative/guides/artstyle.md).
 
 ## Wo die Daten eines Raums stehen
 
@@ -8,7 +8,7 @@ Je Raum gibt es genau eine Datei, die Grafik und Raumdaten zusammen beschreibt: 
 
 | Raum | Name | zeigt | Raumvorlage | Inhalt |
 |---|---|---|---|---|
-| `foyer` | Die Rotunde | Verteiler, Ausgänge, Intro, Finale | [briefing-raum-foyer.md](briefing-raum-foyer.md), Lage [unten](#foyer-die-rotunde) | [room.json](../../demo/rooms/foyer/room.json) |
+| `foyer` | Die Rotunde | Verteiler, Ausgänge, Intro, Finale | [briefing-raum-foyer.md](briefing-raum-foyer.md#raumdaten) | [room.json](../../demo/rooms/foyer/room.json) |
 | `galerie` | Saal der Tiefe | Laufen, Wegsuche, Tiefe, Zeichenreihenfolge | [briefing-raum-galerie.md](briefing-raum-galerie.md#raumdaten) | [room.json](../../demo/rooms/galerie/room.json) |
 | `werkstatt` | Werkstatt der Dinge | Gegenstände, Inventar, Anwenden, Geben, Kombinieren | [briefing-raum-werkstatt.md](briefing-raum-werkstatt.md#raumdaten) | [room.json](../../demo/rooms/werkstatt/room.json) |
 | `buehne` | Bühne der Erzählung | Dialog, Zwischensequenz, Sprechtext, Figurenanimation | [briefing-raum-buehne.md](briefing-raum-buehne.md#raumdaten) | [room.json](../../demo/rooms/buehne/room.json) |
@@ -33,57 +33,19 @@ Stand der Inhalte unter `demo/`. Wer ein Flag besitzt, setzt es. Die anderen les
 | Flag | gesetzt in | gelesen in |
 |---|---|---|
 | `foyer.intro-gesehen` | Sequenz `intro` | `onEnter` Foyer |
-| `foyer.tor-offen` | Sequenz `finale` | noch nicht (Foyer im Ausbau) |
+| `foyer.tor-offen` | Sequenz `finale` | Foyer: Tor, Nacht, Sterne, Partyhut, `look` am Tor, `onEnter` |
+| `foyer.feuerwerk-gross`, `foyer.feuerwerk-klein` | Sequenz `finale` (mit bzw. ohne Funkenpulver) | Foyer: Feuerwerksteile |
 | `galerie.besucht`, `werkstatt.besucht`, `buehne.besucht`, `maschinenraum.besucht` | `onEnter` des Raums | `onEnter` des Raums |
-| `item.galerie.siegel.taken` | die Engine beim Nehmen des Siegels | Kolben in der Galerie |
+| `item.galerie.siegel.taken` | die Engine beim Nehmen des Siegels | Kolben in der Galerie, Foyer, Dialog `kolben-foyer` |
 | `hubert.in-werkstatt` | Sequenz `hubert-rundgang` | `visibleIf` Hubert (Galerie, Werkstatt) und Ölkanne, `onEnter` Werkstatt |
 | `werkstatt.presse-repariert` | Siegelpresse `useItem.zahnrad-geoelt` | Werkstatt, Dialog `hubert-werkstatt` |
-| `siegel.werkstatt` | Siegelpresse | noch nicht (Siegeltafel im Foyer) |
-| `hubert.erlaubnis` | Hubert `give.oelkanne` | `exit.if` der Maschinenraum-Tür im Foyer, Werkstatt, Dialog `hubert-werkstatt` |
+| `siegel.werkstatt` | Siegelpresse | Foyer, Dialog `kolben-foyer` |
+| `hubert.erlaubnis` | Hubert `give.oelkanne` | `exit.if` der Maschinenraum-Tür im Foyer, Werkstatt, Dialoge `hubert-werkstatt` und `kolben-foyer` |
 | `buehne.vorhang-offen`, `buehne.scheinwerfer-an` | Bühne (Schalter), Sequenz `theaterstueck` | Bühne, Sequenz `theaterstueck` |
 | `buehne.stueck-gesehen` | Sequenz `theaterstueck` | Dialog `kolben-buehne` |
-| `buehne.dialog-erklaert`, `siegel.buehne` | Dialog `kolben-buehne` | Dialog `kolben-buehne` |
-| `maschinenraum.hebel-a`, `-b`, `-c`, `maschinenraum.laeuft`, `maschinenraum.gelaufen`, `siegel.maschinenraum` | Maschinenraum | Maschinenraum |
+| `buehne.dialog-erklaert` | Dialog `kolben-buehne` | Dialog `kolben-buehne` |
+| `siegel.buehne` | Dialog `kolben-buehne` | Dialog `kolben-buehne`, Foyer, Dialog `kolben-foyer` |
+| `maschinenraum.hebel-a`, `-b`, `-c`, `maschinenraum.laeuft`, `maschinenraum.gelaufen` | Maschinenraum | Maschinenraum |
+| `siegel.maschinenraum` | Maschinenraum | Maschinenraum, Foyer, Dialog `kolben-foyer` |
 
-Die Siegeltafel und das Tor im Foyer lesen nach dem Ausbau die vier Siegel-Flags `item.galerie.siegel.taken`, `siegel.werkstatt`, `siegel.buehne`, `siegel.maschinenraum`.
-
-## foyer „Die Rotunde“
-
-> **Wird nach Fertigstellung des Foyers abgeglichen.** Dieser Abschnitt ist noch der Stand des Gerüsts. Status in den Tabellen: **da** = im Gerüst angelegt, **geplant** = Lage festgelegt, legt der Foyer-Ausbau an.
-
-[room.json](../../demo/rooms/foyer/room.json), [room.svg](../../demo/rooms/foyer/room.svg). Tiefe: far `y 740, scale 0.62`, near `y 1060, scale 1.0`. Lichtquelle: Wandverlauf hinter dem Tor.
-
-| Ebene | Basislinie | Inhalt |
-|---|---|---|
-| `layer-mid-saeule-links` | 820 | Säule x 444–560, y 122–828 |
-| `layer-mid-saeule-rechts` | 820 | Säule x 1360–1480, y 122–828 |
-| `layer-mid-brunnen` | 900 | Becken x 780–1140, y 848–934, Mittelsäule mit Figur x 890–1030, y 620–860 |
-| `layer-foreground` | – | Geländerenden x 0–124 und 1796–1920, y 852–1080 |
-
-- Fläche `outer`: `[[140,740],[1780,740],[1880,1060],[40,1060]]`
-- Loch Brunnen: `[[820,840],[1100,840],[1140,930],[780,930]]`
-- Loch Säule links: `[[450,795],[550,795],[556,830],[444,830]]`, Loch Säule rechts: `[[1370,795],[1470,795],[1476,830],[1364,830]]`
-- Spawns: `start` (960,1000) back, `von-galerie` (300,805), `von-werkstatt` (670,805), `von-buehne` (1250,805), `von-maschinenraum` (1630,805), alle front
-
-| Hotspot | Box | `walkTo`, Blick | Status |
-|---|---|---|---|
-| `hotspot-tuer-galerie` | x 206–374, y 478–742 | (290,775) back | da, `exit` galerie / `von-foyer` |
-| `hotspot-tuer-werkstatt` | x 586–754, y 478–742 | (670,775) back | da, `exit` werkstatt / `von-foyer` |
-| `hotspot-tuer-buehne` | x 1166–1334, y 478–742 | (1250,775) back | da, `exit` buehne / `von-foyer` |
-| `hotspot-tuer-maschinenraum` | x 1546–1714, y 478–742 | (1630,775) back | da, `exit` mit `if` `hubert.erlaubnis` |
-| `hotspot-schild-foyer` | x 1478–1548, y 560–640 | (1510,780) back | da |
-| `hotspot-tor` | x 800–1120, y 380–742 | (960,775) back | geplant |
-| `hotspot-siegeltafel` | x 866–1054, y 236–306 | (880,780) back | geplant |
-| `hotspot-brunnen` | x 780–1140, y 620–934 | (960,975) back | geplant |
-
-| Teil | Lage | Sichtbarkeit / Animation |
-|---|---|---|
-| `siegel-galerie`, `siegel-werkstatt`, `siegel-buehne`, `siegel-maschinenraum` | Mulden r 18 in der Siegeltafel bei (896,271), (939,271), (982,271), (1025,271) | jeweiliges Siegel-Flag |
-| `tor-zu`, `tor-offen` | Torflügel x 828–1092, y 408–742 | `not foyer.tor-offen` / `foyer.tor-offen` |
-| `kronleuchter` | x 860–1060, y 20–170 | `rotate`, `origin` (960,0) |
-| `wasser` | Strahl x 900–1020, y 700–872 | `scaleY`, `origin` (960,872) |
-| `staub-1`, `staub-2` | Lichtbahnen x 600–880 und 1040–1320, y 120–700 | `opacity`, `delay` 0 und 1.3 |
-| `flamme-links`, `flamme-rechts` | über den Wandhaltern, Flammenfuß (781,440) und (1139,440) | `scaleX`/`scaleY`, `origin` am Flammenfuß |
-| `feuerwerk-1` bis `feuerwerk-4` | Mitten (640,300), (1280,300), (820,140), (1100,140), je r 90 | `scale` + `opacity`, `origin` = Mitte |
-
-Platzierung: `kolben` (1170,780) left, `walkTo` (1080,800). Intro-Ziel Kolben (1090,975) Blick left. Finale: Kolben `walkTo` `hotspot-tor` (960,775).
+Die vier Siegel-Flags `item.galerie.siegel.taken`, `siegel.werkstatt`, `siegel.buehne` und `siegel.maschinenraum` liest das Foyer an vielen Stellen: jede Mulde der Siegeltafel ihr Flag, `tafel-glanz`, `look` an der Tafel, `open` und `use` am Tor, `onEnter` sowie die Optionen „Wo geht’s weiter?“ und „Ich habe alle vier!“ im Dialog `kolben-foyer`. Erst mit allen vier startet das Tor die Sequenz `finale`.

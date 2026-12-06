@@ -1,6 +1,6 @@
 # Briefing für Claude Design: Räume
 
-> **Abgleich:** Galerie, Werkstatt, Bühne und Maschinenraum sind mit den fertigen `room.json` und `room.svg` abgeglichen. Die Foyer-Vorlage wird nach Fertigstellung des Foyers abgeglichen.
+> **Abgleich:** Alle fünf Raumvorlagen sind mit den fertigen `room.json` und `room.svg` abgeglichen.
 
 Teil des [Briefings für Claude Design](briefing-uebersicht.md). Diese Datei enthält, was für alle fünf Räume gilt. Die Räume selbst stehen in je einer Datei: [foyer](briefing-raum-foyer.md), [galerie](briefing-raum-galerie.md), [werkstatt](briefing-raum-werkstatt.md), [buehne](briefing-raum-buehne.md), [maschinenraum](briefing-raum-maschinenraum.md). Jede Raumvorlage enthält zusätzlich die Raumdaten aus der `room.json` (Logik, Bedingungen, Animationen). Sie sind für das Team gedacht, nicht für Claude Design. Regeln und Fehlercodes: [Asset-Vertrag: Raum](../architektur/asset-vertrag/raum.md).
 
@@ -63,7 +63,7 @@ Technische Vorgaben für jeden Raum (verbindlich):
 
 ## Zustände
 
-Welcher Zustand wann zu sehen ist, steht in jeder Raumvorlage in der Teile-Tabelle unter „Raumdaten“, Spalte „Sichtbar“ (beim Foyer noch in der Tabelle „Zustände“). Drei Arten kommen vor:
+Welcher Zustand wann zu sehen ist, steht in jeder Raumvorlage in der Teile-Tabelle unter „Raumdaten“, Spalte „Sichtbar“. Drei Arten kommen vor:
 
 - **Paar:** Zwei Teile an derselben Stelle, die Engine zeigt genau eines (z. B. `presse-steht` und `presse-laeuft`, `schalter-aus` und `schalter-an`). Beide Teile zeichnen.
 - **Ruhend und bewegt:** Ein Paar aus derselben Zeichnung, nur das bewegte Teil hat eine Animation (z. B. `zahnrad-gross-steht` und `zahnrad-gross`). Beide deckungsgleich zeichnen.
