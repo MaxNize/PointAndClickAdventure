@@ -27,6 +27,13 @@ for (const msg of VALID) {
   });
 }
 
+test("EP-06: Typ wip ist für Zwischenstände erlaubt, auch mit Bereich und ohne Story-ID", () => {
+  assert.equal(rule("wip: Raumwechsel halb fertig"), null);
+  assert.equal(rule("wip(engine): Raumwechsel halb fertig"), null);
+  assert.equal(rule("WIP: Raumwechsel halb fertig"), null);
+  assert.equal(rule("wip Raumwechsel halb fertig"), "commit.header_invalid");
+});
+
 const GIT_GENERATED = [
   "Merge pull request #167 from MaxNize/feat/fa-e-07-laufen",
   "Merge remote-tracking branch 'origin/main' into feat/fa-e-07-laufen\n\n# Conflicts:\n#\tREADME.md\n",

@@ -1,0 +1,34 @@
+# Was die Story von der Engine braucht
+
+Grundlage für Story-Vorschläge an die Architektur. Laut [AGENTS.md](../../../AGENTS.md) braucht jede fehlende Engine-Funktion eine eigene Story, bevor jemand Code schreibt. Inhalte kommen nur als SVG und JSON (NF-W-01).
+
+Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `archiv/creative-temp`), ergänzt um das, was durch Weltlore und Intro neu ist. Noch nichts davon ist als Story angelegt. Vor dem Anlegen prüfen, was die Engine auf `main` inzwischen schon kann ([Mit der Engine arbeiten](../guides/mit-der-engine-arbeiten.md)).
+
+| Bedarf | Ausgelöst durch | Status |
+|---|---|---|
+| Zähler für Gerettete | EN-04, EN-18 | Bedarf steht fest |
+| Zähler für benutzte Splitter oder Flag je Erinnerung | EN-17 | Bedarf steht fest |
+| Dialogoptionen, die nach Spielstand ausgegraut oder versteckt sind | EN-17, EN-21 | Bedarf steht fest |
+| Splitter an jedem Hotspot und Rezept, löst das Rätsel sofort | EN-20 | Bedarf steht fest |
+| Flag „ohne Splitter gelöst“ je Rätsel, Folgedialoge lesen es | ST-28, ST-29 | Bedarf steht fest |
+| Warnzeichen nach Splitterzahl (Bildschwanken) | EN-21 | Bedarf steht fest |
+| Figurvarianten nach Spielstand: SVG, Leuchtfarbe, Laufstil, Dialog. Einheitssilhouette, bis eine Bedingung erfüllt ist | EN-01, FG-12 | Bedarf steht fest |
+| Anzeigename nach Spielstand (Materialname, bis vorgestellt) | NA-10, FG-12 | Bedarf steht fest |
+| Figur wird im Lauf eines Kapitels durch eine Homunkulus-Variante ersetzt, wenn ein Flag fehlt | ST-30 | Bedarf steht fest |
+| Kapitel- bzw. Schuljahrstand mit anderer Raum- und Figurenbelegung | ZL-07 | Bedarf steht fest |
+| Gegenstand, der sich erst gegen Ende öffnen lässt und einen Brief freigibt (Box) | ST-02, ST-07 | wartet |
+| Textkarte vor dem ersten Raum (Kapitelzitat aus JSON) | KA-05 | wartet |
+| Lesbare Bücher in der Bibliothek, längerer Text aus JSON | ME-03 | Bedarf steht fest |
+| **Intro als Folge von Standbildern mit Text** | Konzeptidee Intro | **neu**, wartet |
+| Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold | EN-16 | wartet |
+| Laufendes Gefährt mit Beinen (Prolog) | ST-01 | wartet, vermutlich mit Raumanimationen lösbar |
+| Anklage-Auswahl im Werwolf-Kapitel, Ergebnis als Flag | EN-19 | wartet |
+| Fremder Text, der je nach Splitterzahl teilweise übersetzt erscheint | EN-23 | wartet |
+| **Homunkulus „brennt aus“: Figur ändert sich nach Zeit oder Kapitel** | Weltlore 9, OP-05 | **neu**, wartet auf Entscheidung |
+| Zwei Enden im Lösbarkeitstest, Lösbarkeit ohne Splitter | EN-07, EN-12, P-02 | wartet |
+
+## Regeln für Anforderungen
+
+- Splitter berühren FA-G-06 (unbegrenzte Ressourcen) und FA-G-07 (begrenzte Questgegenstände). Splitter als Questgegenstand mit Höchstmenge passt zu FA-G-07. Kein Rezept darf einen Splitter brauchen.
+- Neue Anforderungen erfüllen die Qualitätskriterien: „Das System muss …“, eine Anforderung pro Zeile, messbar ([Vorgaben](../../vorgaben-modul.md#qualitätskriterien)).
+- Issues aus Anforderungen nach [Issues aus Anforderungen](../../prozess/issues-aus-anforderungen.md), mit Vorschau für den PO.

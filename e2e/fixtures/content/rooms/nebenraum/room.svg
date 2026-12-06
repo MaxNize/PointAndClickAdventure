@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <g id="layer-background">
+    <rect x="0" y="0" width="1920" height="1080" fill="#2f4a3a"/>
+    <rect x="0" y="760" width="1920" height="320" fill="#5a6a50"/>
+    <rect x="200" y="500" width="110" height="260" fill="#3a2a20"/>
+    <g data-part="licht"><circle cx="960" cy="200" r="60" fill="#ffe27a"/></g>
+  </g>
+  <g id="hotspots">
+    <rect id="hotspot-ausgang" x="200" y="500" width="110" height="260" fill="transparent"/>
+  </g>
+</svg>

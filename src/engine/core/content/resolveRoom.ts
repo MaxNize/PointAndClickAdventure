@@ -18,9 +18,18 @@ const fail = (error: ContentError): RoomResult => ({ ok: false, error });
 export function resolveRoom(content: ContentIndex, errors: readonly ContentError[], roomId: string): RoomResult {
   const room = content.rooms.get(roomId);
   if (room) return { ok: true, room };
-  const dir = `content/rooms/${roomId}/`;
-  const own = errors.find((e) => e.file.startsWith(dir));
-  return fail(own ?? { code: "content.ref-missing", file: `${dir}room.json`, message: `Raum „${roomId}“ gibt es nicht` });
+  const own = errors.find((e) => e.file.startsWith(roomDir(roomId)));
+  return fail(own ?? { code: "content.ref-missing", file: `${roomDir(roomId)}room.json`, message: `Raum „${roomId}“ gibt es nicht` });
+}
+
+const roomDir = (roomId: string) => `content/rooms/${roomId}/`;
+
+/**
+ * Gibt es den Raum als Ordner, aber ungültig? Dann fehlt er in `content.rooms`, und eine seiner Dateien hat einen
+ * Ladefehler. Der Raumwechsel betritt ihn trotzdem, die Darstellung zeigt den Fehlerraum (FA-E-16, NF-V-04).
+ */
+export function isRoomInvalid(content: ContentIndex, errors: readonly ContentError[], roomId: string): boolean {
+  return !content.rooms.has(roomId) && errors.some((e) => e.file.startsWith(roomDir(roomId)));
 }
 
 /** Startraum aus game.json. Fehlt game.json oder ist sie ungültig, ist ihr Fehler der Grund. */

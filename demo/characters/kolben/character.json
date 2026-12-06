@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "kolben",
+  "name": "Kassandra Kolben",
+  "height": 400,
+  "speed": 360,
+  "textColor": "#ffcf6b",
+  "pivots": {
+    "side": { "kopf": [200, 230], "koerper": [200, 530], "arm-links": [200, 270], "arm-rechts": [210, 270], "bein-links": [190, 530], "bein-rechts": [210, 530] },
+    "front": { "kopf": [200, 230], "koerper": [200, 530], "arm-links": [124, 270], "arm-rechts": [274, 270], "bein-links": [176, 530], "bein-rechts": [224, 530] },
+    "back": { "kopf": [200, 230], "koerper": [200, 530], "arm-links": [274, 270], "arm-rechts": [124, 270], "bein-links": [224, 530], "bein-rechts": [176, 530] }
+  }
+}

@@ -26,7 +26,7 @@ Stand 2026-11-19, Vorschlag der Architektur. Vorgeschlagene Reihenfolge der Stor
 | 6 | Erzählung | *FA-E-19*, *FA-E-20*, *FA-E-22*, NF-V-02, *FA-DEV-11*, *FA-DEV-12*, *FA-DEV-13*, *FA-DEV-14* | #10, #77 Lösungsweg |
 | 7 | Spielstand und Testzustände | *FA-E-21*, NF-V-03, FA-DEV-01 bis FA-DEV-04, FA-DEV-06 | #11, #36 bis #39, #41 |
 
-Gate-Stories aus Schritt 0 sind Gate-Änderungen. Sie gehen als eigene PRs mit Freigabe der Architektur (EP-11).
+Gate-Stories aus Schritt 0 sind Gate-Änderungen. Sie gehen als eigene PRs, die Freigabe der Architektur ist freiwillig (EP-11).
 
 ## Parallele Arbeit nach Bereich
 

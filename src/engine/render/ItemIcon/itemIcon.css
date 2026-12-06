@@ -1,0 +1,12 @@
+/* Icon in der Gegenstands-Auswahl (FA-E-14, FA-E-15): so hoch wie die Zeile des Menüs. */
+.item-icon,
+.item-icon > svg {
+  display: inline-block;
+  width: 1.6em;
+  height: 1.6em;
+  vertical-align: middle;
+}
+
+.item-icon {
+  margin-right: 0.5em;
+}

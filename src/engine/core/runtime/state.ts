@@ -1,7 +1,10 @@
 // Veränderlicher Spielzustand der Laufzeit (FA-E-07, Engine-Konzept: Zeitmodell). Nur der Kern ändert ihn, über
 // Befehle und `tick`. Er erfüllt `WorldState`, damit Bedingungen und Szenenaufbau ihn direkt lesen.
 import type { ContentIndex } from "../content/load.ts";
+import type { OpenDialog } from "../dialog/session.ts";
 import type { Facing, Point } from "../schema/index.ts";
+import type { SpeechLine } from "../speech/speech.ts";
+import type { Speaking } from "./activity.ts";
 
 export type PlayerState = {
   /** Fußpunkt in viewBox-Einheiten des Raums */
@@ -12,11 +15,31 @@ export type PlayerState = {
   path: Point[];
 };
 
+/** Nebenfigur, die sich seit dem Betreten des Raums bewegt oder gedreht hat (FA-E-20), mit ihrer Figur-ID. */
+export type FigureState = PlayerState & { character: string };
+
 export type GameState = {
   room: string;
   player: PlayerState;
   flags: Set<string>;
   inventory: Map<string, number>;
+  /** Wer gerade spricht (FA-E-12). Flüchtig, deshalb nicht in `StateSnapshot`. */
+  speaking: Speaking;
+  /** Laufender Sprechtext aus dem Effekt `say` (FA-E-18). Flüchtig, deshalb nicht in `StateSnapshot`. */
+  speech?: SpeechLine | undefined;
+  /** Offener Dialog (FA-E-19). Flüchtig, deshalb nicht in `StateSnapshot`. Gesetzt heißt: kein Ruhezustand (`save.busy`). */
+  dialog?: OpenDialog | undefined;
+  /** true nach dem Effekt `endGame` (FA-E-22). Danach lehnt der Kern Befehle ab. Nicht im Spielstand, nicht in `StateSnapshot`. */
+  ended: boolean;
+  /**
+   * Nebenfiguren nach `walkTo` oder `face`: Akteur (`figur-<figur-id>`) → Pose (FA-E-20). Ohne Eintrag steht die Figur an
+   * ihrer Platzierung. Flüchtig für die Dauer des Raumaufenthalts, nicht in `StateSnapshot` und nicht im Spielstand.
+   */
+  figures: Map<string, FigureState>;
+  /** Akteur → laufende Animation aus `playAnimation` (FA-E-20). Flüchtig. */
+  animating: Map<string, string>;
+  /** Laufende Zwischensequenzen, äußerste zuerst (FA-E-20). Flüchtig. */
+  cutscenes: string[];
 };
 
 /** Zustand als reines JSON, z. B. für den DEV-Testzugang und Vergleiche in Tests. */
@@ -31,7 +54,8 @@ export type StateSnapshot = {
 /** Spielfigur am Spawn. Fehlt Raum oder Spawn, steht sie bei (0, 0). Das meldet der Content-Validator. */
 export function initialGameState(content: ContentIndex, room: string, spawn: string): GameState {
   const at = content.rooms.get(room)?.def.spawns[spawn] ?? { x: 0, y: 0, facing: "front" as const };
-  return { room, player: { x: at.x, y: at.y, facing: at.facing, path: [] }, flags: new Set(), inventory: new Map() };
+  return { room, player: { x: at.x, y: at.y, facing: at.facing, path: [] }, flags: new Set(), inventory: new Map(), speaking: new Map(), ended: false,
+    figures: new Map(), animating: new Map(), cutscenes: [] };
 }
 
 export function snapshotState(state: GameState): StateSnapshot {

@@ -1,0 +1,83 @@
+# Kapitelzitate
+
+Vorgabe für Prolog und alle Kapitel. Angelegt am 2026-11-28 von Fabian, aktualisiert beim Zusammenführen am 2026-12-05. Das Konzept ist festgelegt. Die Beispielzitate sind nur Entwürfe.
+
+## Vorgabe
+
+*(Fabian)*
+
+- Prolog und jedes Kapitel beginnen mit einem **Ausschnitt aus einem Werk dieser Welt**, so wie vor den Kapiteln der Witcher-Bücher. Nur die Form ist Inspiration.
+- **Im ersten Durchgang** wirkt das Zitat rätselhaft oder einfach schön.
+- **Im erneuten Durchspielen** bekommt es eine andere Bedeutung, weil der Spieler den Twist kennt.
+- Das Spiel **erklärt die Zitate nie** und zeigt sie am Ende nicht noch einmal.
+- **Kein Gedicht:** Die Zitate ergeben zusammen kein Gedicht (ME-01).
+- **Mehrere Werke:** Die Zitate stammen aus verschiedenen Werken (ME-02).
+- **Bibliothek:** Optional findet man die Werke in der Bibliothek der Akademie, mit derselben Passage und etwas Umgebung davor und danach, ohne Deutung (ME-03). Kein Rätsel hängt daran.
+
+## Regeln für jedes Zitat
+
+1. **Zwei Lesarten.** Die erste klingt harmlos oder schön. Die zweite ergibt sich erst mit Wissen über den Twist.
+2. **Der erste Durchgang bleibt ohne Deutung gut.** Atmosphäre, kein Rätsel.
+3. **Kein Spoiler.** Rätselhaft heißt nicht „Warnung“.
+4. **Die zweite Lesart ist im Spiel verankert**, in Figuren, Orten, Dialogen oder dem Ende.
+5. **Kurz.** Richtwert ein bis vier Zeilen. Ein Ausschnitt darf länger sein, die Länge bleibt offen, bis die ersten Entwürfe da sind.
+6. **Poetisch, nicht erklärend.** Bilder statt Aussagen.
+7. **Erfunden und eingeordnet.** Quelle ist ein Werk der Spielwelt. Die Quelle selbst darf ein Hinweis sein.
+8. **Passend zu den Themen:** Abhängigkeit, Seele als Preis, Fäden und Strippenzieher, Wert und Sinn.
+9. **Jedes Zitat gehört zu seinem Kapitel.**
+
+## Mögliche Werke der Welt
+
+Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
+
+| Werk | Autor | Warum es passt |
+|---|---|---|
+| Gedichte eines Unbekannten | Vitas leiblicher Vater | **Idee Fabian.** Schreibt über seine verlorene Familie und die „Wahrheit“. Beim zweiten Durchgang weiß man, wer er ist und von wem er schreibt. |
+| Chronik des Jahres 0 | Regierung | Dieselbe Geschichte wie das Intro, geschönt. Was fehlt, ist der Hinweis. |
+| Pilgerlied, Kinderreim | Volk | Wie Beten schöngeredet wird. |
+| Lehrbuch der Transmutation | Ovatio Gutta | Sein Name heißt „Beifall“ und „Tropfen“. Beim zweiten Durchgang verräterisch. |
+| Brief | Mutter des Professors oder Vitas Mutter | Ein privates Werk zwischen den offiziellen. |
+| Regelwerk für das Beten | Regierung | „Einmal pro Woche“ mit offizieller Begründung (OP-03). |
+
+## Vorlage pro Kapitel
+
+| Punkt | Inhalt |
+|---|---|
+| Kapitel | Name aus [kapitel.md](../story/game/kapitel.md) |
+| Zitat | der Text, wie er im Spiel steht |
+| Quelle | Werk und Autor in der Spielwelt |
+| Erste Lesart | was der Spieler im ersten Durchgang versteht |
+| Zweite Lesart | was es mit Wissen über den Twist bedeutet |
+| Bezug im Kapitel | welche Szene, Figur oder welcher Ort die zweite Lesart trägt |
+| Spoiler-Check | verrät das Zitat im ersten Durchgang etwas? |
+
+## Entwürfe (nicht festgelegt)
+
+### Beispiel A: Kapitel mit unbewusster Rettung
+
+> „Wer die Tür nur anlehnt, hat sie noch nicht geschlossen.“
+> *Hausspruch der Akademie*
+
+- Erste Lesart: ein Spruch über Gastfreundschaft oder Schlamperei.
+- Zweite Lesart: Eine kleine, unbedachte Tat hat jemanden gerettet.
+
+### Beispiel B: Werwolf-Kapitel
+
+> „Ich kenne dein Gesicht so gut, dass ich es nie ansehe.“
+> *Brief, ohne Absender*
+
+- Erste Lesart: ein Brief an einen Vertrauten.
+- Zweite Lesart: Wer jemanden zu gut zu kennen glaubt, prüft ihn nicht mehr.
+- Prüfen: Bei Vita (gesichtsblind) gibt es eine dritte Lesart. Stupst das den Twist zu sehr an? „Ohne Absender“ passt auch zum Vater, der nie unterschreibt.
+
+### Beispiel C: Kapitel mit direkter Rettung
+
+> „Das Feuer fragt nicht, wer es zuerst gerufen hat.“
+> *Pilgerlied, dritte Strophe*
+
+- Erste Lesart: ein frommes Lied über die Wärme des Meteors.
+- Zweite Lesart: Das Incendium verbrennt jeden, der von ihm abhängt. Neu durch das Intro: auch den Bauern, der es zuerst gerufen hat.
+
+## Umsetzung
+
+Zitate sind Inhalt und kommen als Daten ins Spiel (NF-W-01): Zitat und Quelle im Kapitel-JSON, Anzeige als Textkarte vor dem ersten Raum. Gibt es die Funktion nicht, ist das ein Story-Vorschlag an die Architektur ([engine-bedarf.md](engine-bedarf.md)).
