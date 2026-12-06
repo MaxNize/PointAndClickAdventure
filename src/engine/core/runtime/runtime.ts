@@ -2,6 +2,7 @@
 // `dispatch` nimmt Befehle an, `tick` lässt die Zeit laufen, Änderungen kommen über den Event-Bus.
 import type { ContentIndex } from "../content/load.ts";
 import { refuseAfterEnd } from "../effects/ending/ending.ts";
+import { dialogAt, dialogStartError } from "../dialog/startDialog.ts";
 import { cutsceneAt, cutsceneStartError } from "../effects/cutscene/cutscene.ts";
 import { moveFigures } from "../effects/figures/figure.ts";
 import { createEffectRunner } from "../effects/runner.ts";
@@ -64,6 +65,11 @@ export type Runtime = {
    */
   startCutsceneAt(cutscene: string, step: number): CommandResult;
   /**
+   * Startet den Dialog `dialog` am Knoten `node`, ohne `node` am Startknoten (FA-DEV-13, im DEV über
+   * `?dialog=<id>&node=<knoten>`). Sonst wie `startCutsceneAt`, Fehler: `content.ref-missing`.
+   */
+  startDialogAt(dialog: string, node?: string): CommandResult;
+  /**
    * Ersetzt die Definitionen, z. B. nach einer Änderung unter content/ im Entwicklungs-Build (FA-DEV-08). Der Zustand
    * bleibt unverändert, `onEnter` läuft nicht erneut. Fehlt der aktuelle Raum im neuen Inhalt, steht die Figur, bis er
    * wieder da ist. `loadErrors` sind die Ladefehler des neuen Inhalts (FA-E-16: ungültige Räume).
@@ -117,7 +123,7 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
       events.emit("actorActivityChanged", { actor, activity });
     }
   };
-  // Reiht eine Aufgabe ein (FA-DEV-14) oder liefert und meldet den Fehler, den die Prüfung vorab findet.
+  // Reiht eine Aufgabe ein (FA-DEV-13, FA-DEV-14) oder liefert und meldet den Fehler, den die Prüfung vorab findet.
   const queueTask = (error: RuntimeError | undefined, task: EffectTask): CommandResult => {
     if (error) events.emit("error", error);
     else effects.runTask(task);
@@ -171,6 +177,7 @@ export function createRuntime(content: ContentIndex, start: { room: string; spaw
     },
     setFlag: (flag, on) => world.setFlag(flag, on),
     startCutsceneAt: (cutscene, step) => queueTask(cutsceneStartError(content, cutscene, step), cutsceneAt(cutscene, step)),
+    startDialogAt: (dialog, node) => queueTask(dialogStartError(content, dialog, node), dialogAt(dialog, node)),
     replaceContent(next, nextErrors = []) {
       content = next; // `content` ist der Parameter von createRuntime, alle Methoden und die Effekte lesen ihn bei jedem Aufruf.
       loadErrors = nextErrors;

@@ -76,6 +76,7 @@ classDiagram
     class startDialog {
         <<Handler>>
         core/dialog/startDialog.ts
+        startDialogAt, dialogAt, dialogStartError (FA-DEV-13)
     }
     class DialogSession {
         <<Blocker>>

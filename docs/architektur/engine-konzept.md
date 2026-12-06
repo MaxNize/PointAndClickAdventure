@@ -86,7 +86,7 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 - `getState()` liefert den Zustand als JSON-Kopie (`StateSnapshot` in `core/runtime/state.ts`, Flags als sortierte Liste, Inventar als Objekt).
 - `dispatch(command)` schickt einen Befehl wie die Darstellung und liefert `{ ok: true }` oder `{ ok: false, error: { code, message } }`. `runEffects(effects)` führt eine Effektliste aus wie eine Aktion im Spiel und antwortet genauso (FA-E-17).
 - Der Zugang liegt in `src/engine/dev/testHandle.ts`. `render/useRuntime.ts` lädt ihn dynamisch, nur bei `import.meta.env.DEV`. Der Produktions-Build enthält ihn nicht (FA-DEV-06). Tests warten auf ihn (`waitForEngine` in `e2e/helpers/raum.ts`). `setFlag(flag, on?)` setzt oder löscht ein Flag (FA-E-23). `ended()` sagt, ob das Spiel beendet ist, `errors()` liefert alle `error`-Ereignisse seit dem Laden (FA-E-22). Neue Funktionen kommen in `EngineTestHandle` dazu.
-- URL-Parameter für Autoren liest `src/engine/dev/urlStart.ts`, ebenso dynamisch aus `useRuntime` geladen, nach `start()` und einmal je Laufzeit: `?cutscene=<id>&step=<n>` (FA-DEV-14). Fehler zeigt das DEV-Overlay mit Code.
+- URL-Parameter für Autoren liest `src/engine/dev/urlStart.ts`, ebenso dynamisch aus `useRuntime` geladen, nach `start()` und einmal je Laufzeit: `?cutscene=<id>&step=<n>` (FA-DEV-14), `?dialog=<id>&node=<knoten>` (FA-DEV-13, `runtime.startDialogAt`). Fehler zeigt das DEV-Overlay mit Code.
 
 ## Eingabe
 
