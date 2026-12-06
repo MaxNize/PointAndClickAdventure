@@ -76,6 +76,8 @@ Keine Arbeit im Hauptverzeichnis (EP-14). `make worktree STORY=<id>` holt `origi
 
 Prozessaufgaben ohne Story-ID legen Worktree und Branch `docs/<kurzname>` von Hand an: `git worktree add ../worktrees/<kurzname> -b docs/<kurzname> origin/main`.
 
+Commit-Nachrichten folgen Conventional Commits, der `commit-msg`-Hook lehnt andere ab (EP-06, [Commit-Format](../architektur/gates.md#commit-format-ep-06)).
+
 ## Rhythmus im Sprint
 
 - **Planning:** Das Team schätzt `Aufwand` mit 1, 2, 3, 5, 8 und ordnet Stories dem Sprint zu. Alles über 8 wird geteilt. Alle Anforderungen im Katalog sind Zusagen.
