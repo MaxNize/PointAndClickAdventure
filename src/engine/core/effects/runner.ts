@@ -5,7 +5,7 @@
 import type { RuntimeError } from "../runtime/events.ts";
 import { effectList, type Effect } from "../schema/effect.ts";
 import { HANDLERS } from "./handlers.ts";
-import type { Blocker, EffectContext, EffectHandler, EffectHandlers, EffectType } from "./types.ts";
+import type { Blocker, EffectContext, EffectHandler, EffectHandlers, EffectTask, EffectType, Outcome } from "./types.ts";
 
 export type EffectRunner = {
   /** true, solange ein Effekt blockiert oder Effekte warten. */
@@ -15,6 +15,8 @@ export type EffectRunner = {
    * Effekte danach dran. Ruft ein Zuhörer `run` während eines Effekts auf, gilt dasselbe.
    */
   run(effects: readonly Effect[]): void;
+  /** Wie `run` mit einem Eintrag, der kein Effekt aus dem Vertrag ist, z. B. Sequenz ab Schritt n (FA-DEV-14). */
+  runTask(task: EffectTask): void;
   /**
    * Lässt `dtMs` Millisekunden für den blockierenden Effekt vergehen und führt danach aus, was sofort geht. Rückgabe: die
    * übrige Zeit, wenn danach nichts mehr wartet, sonst `undefined` (für verschachtelte Läufer, FA-E-20).
@@ -48,16 +50,20 @@ const unsupported = (type: string): RuntimeError => ({
 export const LOOP_LIMIT = 10_000;
 
 export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers = HANDLERS): EffectRunner {
-  const queue: Effect[] = [];
+  const queue: (Effect | EffectTask)[] = [];
   let blocker: Blocker | undefined;
   let draining = false;
   let forwarding = false;
   const spawn = () => createEffectRunner(ctx, handlers);
 
-  /** Startet einen Effekt über seinen Handler. */
-  function start(effect: Effect): void {
+  function handle(effect: Effect): Outcome {
     const handler = handlers[effect.type] as EffectHandler<EffectType> | undefined;
-    const outcome = handler ? handler(ctx, effect, spawn) : { error: unsupported(effect.type) };
+    return handler ? handler(ctx, effect, spawn) : { error: unsupported(effect.type) };
+  }
+
+  /** Startet einen Effekt über seinen Handler, eine Aufgabe (`runTask`) direkt. */
+  function start(effect: Effect | EffectTask): void {
+    const outcome = typeof effect === "function" ? effect(ctx, spawn) : handle(effect);
     if (!outcome) return;
     if ("next" in outcome) queue.unshift(...outcome.next);
     else if ("wait" in outcome) blocker = outcome.wait;
@@ -121,6 +127,10 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
     },
     run(effects) {
       queue.push(...effects);
+      drain(0);
+    },
+    runTask(task) {
+      queue.push(task);
       drain(0);
     },
     tick(dtMs) {

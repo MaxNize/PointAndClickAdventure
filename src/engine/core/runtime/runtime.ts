@@ -14,6 +14,7 @@ import { activityOf, advanceSpeaking, startSpeaking, type ActorActivity } from "
 import { runCommand, type CommandResult } from "./commands.ts";
 import { createEventBus, type EngineEvents, type EventBus } from "./events.ts";
 import { advance } from "./movement.ts";
+import { createStartAt, type StartAt } from "./startAt.ts";
 import { initialGameState, type GameState } from "./state.ts";
 
 /** Schlüssel der Spielfigur in Ereignissen, wie `data-actor` in der Darstellung. */
@@ -64,7 +65,7 @@ export type Runtime = {
    * wieder da ist. `loadErrors` sind die Ladefehler des neuen Inhalts (FA-E-16: ungültige Räume).
    */
   replaceContent(content: ContentIndex, loadErrors?: readonly ContentError[]): void;
-};
+} & StartAt; // startCutsceneAt, starts (FA-DEV-14)
 
 /** Zustand eines Akteurs (FA-E-12): Spielfigur und bewegte Nebenfiguren laufen, dazu `playAnimation` (FA-E-20). */
 export function actorActivity(state: GameState, actor: string): ActorActivity {
@@ -164,6 +165,7 @@ export function createRuntime(
       syncActivities();
     },
     setFlag: (flag, on) => world.setFlag(flag, on),
+    ...createStartAt({ content: () => content, state, effects, events, sync: syncActivities }),
     replaceContent(next, nextErrors = []) {
       content = next; // `content` ist der Parameter von createRuntime, alle Methoden und die Effekte lesen ihn bei jedem Aufruf.
       loadErrors = nextErrors;

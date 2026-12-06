@@ -39,6 +39,8 @@ export type EngineEvents = {
   cutsceneStarted: { cutscene: string };
   /** Eine Zwischensequenz ist vorbei, abgelaufen oder mit `skip` vorgespult (`skipped`, FA-E-20). */
   cutsceneEnded: { cutscene: string; skipped: boolean };
+  /** Ein Start an einer Stelle im Inhalt ist eingereiht, z. B. Sequenz ab Schritt n (FA-DEV-14, `runtime.starts`). */
+  startedAt: { start: string };
 };
 
 export type Listener<T> = (payload: T) => void;

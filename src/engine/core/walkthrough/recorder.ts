@@ -14,8 +14,9 @@
 //   nachspielen: Der Schritt steht im Lösungsweg, der Fall in `untracked`. Ausnahmen: `SAFE_WHILE_WALKING`.
 // - `skip` ohne laufendes Skript ändert nichts und wird nicht aufgezeichnet.
 // Abgelehnte Befehle (`ok: false`) zeichnet er nicht auf. Befehlstypen ohne Schritt auch nicht (`toStep`): `save` ändert
-// den Zustand nicht, alle anderen (z. B. `load`), `setFlag`/`runEffects` an der Laufzeit vorbei und neuer Inhalt
-// (`replaceContent`, Hot Reload) landen in `untracked`. Dann führt der Lösungsweg nicht mehr zum aufgezeichneten Zustand.
+// den Zustand nicht, alle anderen (z. B. `load`), `setFlag`/`runEffects` an der Laufzeit vorbei, Starts an einer Stelle
+// im Inhalt (`runtime.starts`, z. B. `?cutscene=`) und neuer Inhalt (`replaceContent`, Hot Reload) landen in
+// `untracked`. Dann führt der Lösungsweg nicht mehr zum aufgezeichneten Zustand.
 import type { ContentIndex } from "../content/load.ts";
 import { command, type Command, type CommandResult } from "../runtime/commands.ts";
 import { PLAYER, type Runtime } from "../runtime/runtime.ts";
@@ -158,14 +159,12 @@ function createRecorder(runtime: Runtime): Recorder {
     return result;
   };
   const { setFlag, runEffects, replaceContent } = runtime;
-  runtime.setFlag = (flag, on) => {
-    untracked.push("setFlag");
-    setFlag(flag, on);
-  };
-  runtime.runEffects = (list) => {
-    untracked.push("runEffects");
-    runEffects(list);
-  };
+  const noting = <A extends unknown[]>(label: string, run: (...args: A) => void) => (...args: A) => (untracked.push(label), run(...args));
+  runtime.setFlag = noting("setFlag", setFlag);
+  runtime.runEffects = noting("runEffects", runEffects);
+  // Starts an einer Stelle im Inhalt (FA-DEV-14), auch die vor dem Anhängen: Der Lösungsweg beginnt beim Spielstart.
+  untracked.push(...runtime.starts);
+  runtime.events.on("startedAt", (e) => untracked.push(e.start));
   // Hot Reload (FA-DEV-08): Der Lösungsweg liefe gegen anderen Inhalt. Gleicher Inhalt zählt nicht, z. B. das erste
   // Rendern oder der Hot Reload nach dem Speichern von walkthrough.json selbst (gehört nicht zum ContentIndex).
   runtime.replaceContent = (next, nextErrors) => {
