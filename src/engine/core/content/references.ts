@@ -1,13 +1,14 @@
 // Prüfungen über Dateien hinweg (NF-V-01): content.ref-missing und content.flag-never-set (Asset-Vertrag: Aktionen).
+// `collectUses` und `neverSetFlags` nutzt auch der Inhaltsgraph (FA-DEV-12).
 import type { ContentError, Room } from "../schema/index.ts";
 import type { ContentIndex } from "./load.ts";
-import { at, emptyUses, ref, walkCondition, walkEffects, walkTarget, type At, type RefKind, type Uses } from "./uses.ts";
+import { at, emptyUses, ref, walkCondition, walkEffects, walkTarget, type At, type FlagSite, type RefKind, type Uses } from "./uses.ts";
 
 function walkRoom(room: Room, a: At) {
   walkEffects(room.onEnter, at(a, "onEnter"));
   for (const [name, h] of Object.entries(room.hotspots ?? {})) {
     const ha = at(a, `hotspots.${name}`);
-    walkTarget(h, ha, h.useItem);
+    walkTarget(h, ha, h.useItem, "useItem");
     if (h.exit) {
       ref(at(ha, "exit"), "room", h.exit.room);
       a.uses.spawns.push({ room: h.exit.room, spawn: h.exit.spawn, file: a.file, where: `${ha.where}.exit` });
@@ -17,16 +18,17 @@ function walkRoom(room: Room, a: At) {
   }
   for (const [name, p] of Object.entries(room.parts ?? {})) walkCondition(p.visibleIf, at(a, `parts.${name}.visibleIf`));
   room.items?.forEach((p, i) => {
-    ref(at(a, `items.${i}`), "item", p.item);
+    ref(at(a, `items.${i}`), "item", p.item, "placed");
     walkTarget(p, at(a, `items.${i}`));
   });
   room.characters?.forEach((p, i) => {
     ref(at(a, `characters.${i}`), "character", p.character);
-    walkTarget(p, at(a, `characters.${i}`), p.give);
+    walkTarget(p, at(a, `characters.${i}`), p.give, "give");
   });
 }
 
-function collect(content: ContentIndex): Uses {
+/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Dialog, Sequenz, Gegenstand). */
+export function collectUses(content: ContentIndex): Uses {
   const uses = emptyUses();
   const start = (file: string): At => ({ uses, file, where: "" });
   if (content.game) ref(at(start("content/game.json"), "player"), "character", content.game.player);
@@ -43,16 +45,26 @@ function collect(content: ContentIndex): Uses {
     }
   }
   for (const [id, c] of content.cutscenes) walkEffects(c.steps, at(start(`content/cutscenes/${id}.json`), "steps"));
-  // Kombinationen (FA-G-11): Schlüssel ist eine Gegenstands-ID, dazu die Effekte.
-  for (const [, i] of content.items) walkTarget({}, at(start(i.file), "combine"), i.def.combine);
+  // Kombinationen (FA-G-11): Schlüssel ist eine Gegenstands-ID, dazu die Effekte. Der Besitzer liest mit.
+  for (const [id, i] of content.items) {
+    const a = at(start(i.file), "combine");
+    for (const other of Object.keys(i.def.combine ?? {})) ref(at(a, other), "item", id, "combine");
+    walkTarget({}, a, i.def.combine, "combine");
+  }
   return uses;
 }
 
 const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz" };
 const TAKEN = /^item\.[^.]+\.[^.]+\.taken$/;
 
+/** Lesestellen von Flags, die kein `setFlag` setzt. `item.<raum>.<gegenstand>.taken` setzt `pickUp` selbst. */
+export function neverSetFlags(uses: Uses): FlagSite[] {
+  const set = new Set(uses.flagsSet.map((f) => f.flag));
+  return uses.flagsRead.filter((f) => !set.has(f.flag) && !TAKEN.test(f.flag));
+}
+
 export function referenceErrors(content: ContentIndex): ContentError[] {
-  const uses = collect(content);
+  const uses = collectUses(content);
   const known: Record<RefKind, { has(id: string): boolean }> = {
     room: content.rooms, character: content.characters, item: content.items, dialog: content.dialogs, cutscene: content.cutscenes,
   };
@@ -64,7 +76,6 @@ export function referenceErrors(content: ContentIndex): ContentError[] {
     const room = content.rooms.get(s.room);
     if (room && !room.def.spawns[s.spawn]) add("content.ref-missing", s.file, `${s.where}: Spawn „${s.spawn}“ gibt es in „${s.room}“ nicht`);
   }
-  for (const f of uses.flagsRead)
-    if (!uses.flagsSet.has(f.flag) && !TAKEN.test(f.flag)) add("content.flag-never-set", f.file, `${f.where}: Flag „${f.flag}“ wird nirgends gesetzt`);
+  for (const f of neverSetFlags(uses)) add("content.flag-never-set", f.file, `${f.where}: Flag „${f.flag}“ wird nirgends gesetzt`);
   return errors;
 }

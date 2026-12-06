@@ -38,6 +38,22 @@ Jeder Schritt kann `"checkpoint": "<id>"` tragen. Nach diesem Schritt wird `cont
 
 Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser gegen den Kern ab (FA-DEV-16), bisher für das Demo-Paket unter `demo/`. Er kennt `craft` und `checkpoint` noch nicht: `craft` lehnt er mit `walkthrough.step-invalid` ab, `checkpoint` ignoriert er. Zusätzliche Fehlercodes des Abspielers: `walkthrough.missing`, `walkthrough.invalid`, `walkthrough.content-invalid`, `walkthrough.step-stuck`.
 
+**Rekorder (FA-DEV-11):** Im Entwicklungs-Build zeichnet `src/engine/core/walkthrough/recorder.ts` ab dem Spielstart jeden angenommenen Befehl als Schritt auf. „Lösungsweg speichern“ im Rekorder (unten rechts) ersetzt `content/walkthrough.json` und legt sie an, falls sie fehlt. „Checkpoint“ setzt `checkpoint` am letzten Schritt. `toStep` und `toCommand` in `steps.ts` übersetzen Befehl und Schritt in beide Richtungen. Der Abspieler kommt zum aufgezeichneten Endzustand, dafür gelten diese Regeln:
+
+| Fall im Spiel | Aufzeichnung |
+|---|---|
+| Befehl abgelehnt (`ok: false`) oder `skip` ohne laufendes Skript | kein Schritt |
+| Befehl ohne Schritt: `save` | kein Schritt, ändert den Zustand nicht |
+| anderer Befehl ohne Schritt (z. B. `load`), `setFlag` oder `runEffects` über den DEV-Testzugang, geänderter Inhalt per Hot Reload | kein Schritt, Eintrag in `untracked`, Speichern abgelehnt (`walkthrough.untracked`) |
+| Befehl ohne eigenen Weg (z. B. `combine`), während die Figur noch läuft. Ausnahmen: `inspect`, das nur einen Text sagt, und `skip` | Schritt und Eintrag in `untracked`, Speichern abgelehnt. Seine Effekte (`face`, `walkTo`, Dialog) treffen im Spiel die laufende Figur, beim Abspielen die stehende |
+| neuer Befehl, während die Figur noch läuft, der einen neuen Weg plant | der laufende Schritt wird `walkTo` auf die Position in diesem Moment. Die Aktion eines Anlaufwegs lief nie |
+| neuer Befehl verwirft nur die Aktion, die Figur läuft weiter (z. B. `inspect`, auch ein gescheiterter Befehl) | der laufende Schritt wird `walkTo` auf den Punkt, an dem die Figur stehen bleibt |
+| `walkTo` kommt am Ziel an, auch nach einem Klick außerhalb der Fläche | bleibt wie geklickt. Hält die Figur vorher an (z. B. `endGame`), wird er `walkTo` auf den Haltepunkt |
+| Aktion lässt die Spielfigur laufen (Effekt `walkTo`) | bleibt, die Aktion lief schon |
+| Speichern, während die Figur läuft oder ein Skript läuft, auch bei offenem Dialog | abgelehnt (`walkthrough.not-at-rest`), Zustand wäre nicht der Endzustand |
+
+Grund: Der Abspieler gibt jeden Befehl erst in Ruhe, im Spiel kommt er auch während des Laufens. Bewegung endet im Kern genau auf dem Ziel (`advance`), deshalb liefert `walkTo` auf die aufgezeichnete Position dieselbe Position wie im Spiel, unabhängig von der Framerate. Offen: Liegt eine Unterbrechungsstelle genau auf einer schrägen Kante der Fläche, verschiebt `closestWalkablePoint` (ohne Toleranz) sie beim Abspielen womöglich in der letzten Stelle. Für waagerechte Kanten ist das getestet (`tools/content/rekorder.test.mjs`). Der Rekorder hängt sich mit dem DEV-Testzugang kurz nach dem Spielstart an, Befehle davor zeichnet er nicht auf.
+
 ## Zustand
 
 Ein Format für Spielstand (NF-V-03, FA-E-21), Testzustände (FA-DEV-01, FA-DEV-02) und Export (FA-DEV-03).
