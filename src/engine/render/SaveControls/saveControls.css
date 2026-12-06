@@ -1,4 +1,4 @@
-/* Spielstand-Knöpfe (FA-E-21): unten rechts auf der 16:9-Bühne, außerhalb des Raum-SVG und neben der Dialogauswahl
+/* Spielstand-Knöpfe (FA-E-21, NF-V-03): unten rechts auf der 16:9-Bühne, außerhalb des Raum-SVG und neben der Dialogauswahl
    (die lässt rechts 10 % frei). Oben rechts liegt im Entwicklungs-Build das Raum-Overlay. Größen hängen an der Breite der
    Bühne (Letterbox wie in game.css und inventory.css). Neutrale Farben wie Inventar und Dialogauswahl, bis Creative das
    Artwork liefert. Die Rückmeldung steht über den Knöpfen und fängt keine Klicks ab. */
