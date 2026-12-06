@@ -100,6 +100,6 @@ gh api repos/MaxNize/PointAndClickAdventure/rules/branches/main                 
 
 Wegwerf-PRs, die nie gemergt werden. Danach PR schließen und Branch löschen.
 
-- **EP-02:** Branch von `main`, eine Datei `tools/repo/rot.test.mjs` mit einem fehlschlagenden Test, PR auf `main`. Ist `ci-status` rot, gibt eine andere Person den PR frei, damit nur noch der Check fehlt. `gh pr view <nr> --json mergeStateStatus` zeigt `BLOCKED`, `gh pr merge <nr> --merge` wird abgewiesen, auch für Admins.
+- **EP-02:** Branch von `main`, eine Datei `tools/repo/rot.test.mjs` mit einem fehlschlagenden Test, PR auf `main`. Ist `ci-status` rot, zeigt `gh pr view <nr> --json mergeStateStatus` `BLOCKED`, `gh pr merge <nr> --merge` wird abgewiesen, auch für Admins.
 
 Notfall: Ein Admin setzt `enforcement` vorübergehend auf `disabled` und danach wieder auf `active`. `node --test tools/repo/ruleset.test.mjs` prüft nur die Datei.
