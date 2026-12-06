@@ -95,8 +95,9 @@ Gespräch oder kleine Szene skizzieren und Claude Code mit „Dialog anlegen“ 
 `npm run graph -- --mermaid` erzeugt `inhaltsgraph.md` im Repo-Ordner (für einen anderen Inhaltsordner `npm run graph -- demo --mermaid`). Ansehen in einer Markdown-Vorschau, die Mermaid darstellt, oder einen Diagrammblock auf [mermaid.live](https://mermaid.live) einfügen. Die Datei zeigt:
 
 - **Nie gesetzte Flags** mit Datei und Ort.
-- **Flags und Gegenstände:** Pfeil von der Datei zum Flag heißt „setzt“, gestrichelt „löscht“, vom Flag zur Datei „liest“. Bei Gegenständen steht der Effekt am Pfeil, z. B. `addItem`, `pickUp`, `placed` (im Raum platziert), `hasItem`, `useItem`, `give`, `combine`.
-- **Je Dialog** die Knoten, die Optionen als Pfeile und „Ende“.
+- **Flags und Gegenstände:** Pfeil von der Datei zum Flag heißt „setzt“, gestrichelt „löscht“, vom Flag zur Datei „liest“. Bei Gegenständen steht der Effekt am Pfeil, z. B. `addItem`, `pickUp`, `placed` (im Raum platziert), `hasItem`, `useItem`, `give`, `combine`. „Standard“ heißt: „Nehmen“ eines Gegenstands ohne eigene `verbs`, das steht nicht in der Datei, setzt aber `item.<raum>.<gegenstand>.taken`.
+- **pickUp ohne festen Raum:** `pickUp` in Dialog oder Zwischensequenz nimmt den Gegenstand im Raum, in dem es gerade läuft. Welches taken-Flag es setzt, steht deshalb nur hier.
+- **Je Dialog** die Knoten, die Optionen als Pfeile und „Ende“, auch für Knoten ohne Optionen.
 
 Die Datei wird nicht eingecheckt, nach jeder Änderung neu erzeugen. Ohne `--mermaid` kommt der Graph als JSON ins Terminal, für Agenten und Skripte.
 

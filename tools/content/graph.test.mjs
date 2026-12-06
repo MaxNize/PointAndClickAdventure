@@ -45,7 +45,11 @@ function room() {
       },
     },
     parts: { licht: { visibleIf: { not: { flag: "strom-an" } } }, sirene: { visibleIf: { flag: "alarm" } } },
-    items: [{ item: "trank", x: 20, y: 20, walkTo: at, verbs: { take: [{ type: "pickUp", item: "trank" }] } }],
+    items: [
+      { item: "trank", x: 20, y: 20, walkTo: at, verbs: { take: [{ type: "pickUp", item: "trank" }] } },
+      // ohne verbs: „Nehmen“ führt pickUp aus, ohne Eintrag in der Datei
+      { item: "schluessel", x: 40, y: 40, walkTo: at },
+    ],
     characters: [{
       character: "wache", x: 30, y: 30, facing: "left", walkTo: at, visibleIf: { flag: "item.labor.trank.taken" },
       verbs: { look: [], talk: [{ type: "startDialog", dialog: "wache" }] },
@@ -91,7 +95,10 @@ const FILES = {
   [D]: dialog,
   [C]: {
     schemaVersion: 1, id: "intro",
-    steps: [say("Los."), { type: "if", cond: { hasItem: "schluessel" }, then: [set("intro-gesehen")] }, { type: "clearFlag", flag: "alarm" }],
+    steps: [
+      say("Los."), { type: "if", cond: { hasItem: "schluessel" }, then: [set("intro-gesehen")] },
+      { type: "clearFlag", flag: "alarm" }, { type: "pickUp", item: "trank" },
+    ],
   },
   "content/items/schluessel/item.json": item("schluessel", { type: "quest", maxCount: 1 }),
   [T]: item("trank", {
@@ -102,6 +109,7 @@ const FILES = {
 
 // Erwartung von Hand: je Flag und Gegenstand die setzenden und lesenden Stellen, je Dialog Knoten und Übergänge.
 const s = (file, where, use) => (use ? { file, where, use } : { file, where });
+const taken = (where, implicit) => ({ ...s(R, where), via: "pickUp", ...(implicit && { implicit: true }) });
 const flag = ({ set = [], cleared = [], read = [] }) => ({ set, cleared, read });
 const FLAGS = {
   "alarm": flag({ cleared: [s(C, "steps.2")], read: [s(R, "parts.sirene.visibleIf")] }),
@@ -109,7 +117,8 @@ const FLAGS = {
   "geist": flag({ read: [s(R, "onEnter.0.cond")] }),
   "gemischt": flag({ set: [s(T, "combine.schluessel.1")] }),
   "intro-gesehen": flag({ set: [s(C, "steps.1.then.0")] }),
-  "item.labor.trank.taken": flag({ read: [s(R, "characters.0.visibleIf")] }),
+  "item.labor.schluessel.taken": flag({ set: [taken("items.1.verbs.take", true)] }),
+  "item.labor.trank.taken": flag({ set: [taken("items.0.verbs.take.0")], read: [s(R, "characters.0.visibleIf")] }),
   "strom-an": flag({
     set: [s(R, "onEnter.0.then.0")],
     cleared: [s(R, "hotspots.hotspot-kiste.trank.1")],
@@ -121,7 +130,10 @@ const FLAGS = {
 };
 const ITEMS = {
   schluessel: {
-    set: [s(R, "hotspots.hotspot-kiste.verbs.open.1", "addItem")],
+    set: [
+      s(R, "hotspots.hotspot-kiste.verbs.open.1", "addItem"), s(R, "items.1", "placed"),
+      { ...s(R, "items.1.verbs.take", "pickUp"), implicit: true },
+    ],
     read: [
       s(R, "hotspots.hotspot-tuer.exit.if", "hasItem"), s(R, "characters.0.schluessel", "give"),
       s(D, "nodes.antwort.options.1.if", "hasItem"), s(C, "steps.1.cond", "hasItem"),
@@ -129,7 +141,10 @@ const ITEMS = {
     ],
   },
   trank: {
-    set: [s(R, "items.0", "placed"), s(R, "items.0.verbs.take.0", "pickUp"), s(D, "nodes.antwort.options.0.effects.0", "addItem")],
+    set: [
+      s(R, "items.0", "placed"), s(R, "items.0.verbs.take.0", "pickUp"), s(D, "nodes.antwort.options.0.effects.0", "addItem"),
+      s(C, "steps.3", "pickUp"),
+    ],
     read: [s(R, "hotspots.hotspot-kiste.trank", "useItem"), s(R, "hotspots.hotspot-kiste.trank.0", "removeItem"), s(T, "combine.schluessel", "combine")],
   },
 };
@@ -144,8 +159,9 @@ const DIALOGS = {
   },
 };
 const NEVER_SET = [{ flag: "geist", ...s(R, "onEnter.0.cond") }, { flag: "alarm", ...s(R, "parts.sirene.visibleIf") }];
-/** Von Hand gezählt: Flags 17, Gegenstände 13, Dialog 4 Übergänge und 1 Start. */
-const EDGES = 35;
+const PICKUP_ROOM_UNKNOWN = [{ item: "trank", ...s(C, "steps.3") }];
+/** Von Hand gezählt: Flags 19, Gegenstände 16, Dialog 4 Übergänge, 1 Start und 1 Ende ohne Optionen (`abschied`). */
+const EDGES = 41;
 
 // Reihenfolge der Fundstellen gehört nicht zum Kriterium, Vergleich daher sortiert.
 const key = (x) => `${x.file} ${x.where} ${x.use ?? ""}`;
@@ -185,6 +201,12 @@ test("FA-DEV-12: Graph enthält je Dialog alle Knoten und Übergänge, fehlende 
   assert.equal(edgeCount(graph()), EDGES);
 });
 
+test("FA-DEV-12: pickUp in Raumdateien setzt das taken-Flag des Raums, sonst steht es unter pickUpRoomUnknown", () => {
+  assert.deepEqual(graph().pickUpRoomUnknown, PICKUP_ROOM_UNKNOWN);
+  for (const [f, e] of Object.entries(graph().flags))
+    if (f.endsWith(".taken")) assert.ok(e.set.length > 0, `Setzstelle für ${f} fehlt`);
+});
+
 test("FA-DEV-12: nie gesetzte Flags werden gemeldet, wie beim Validator, ohne taken-Flags", () => {
   assert.deepEqual(bySite(graph().neverSet), bySite(NEVER_SET));
   const validator = validateContent(FILES).errors.filter((e) => e.code === "content.flag-never-set");
@@ -203,23 +225,27 @@ test("FA-DEV-12: jede Kante des Graphen erscheint im Mermaid-Diagramm, fehlende 
   const id = (text) => u.get(text) ?? assert.fail(`Knoten „${text}“ fehlt`);
   const expected = [];
   for (const [f, e] of Object.entries(FLAGS)) {
-    expected.push(...e.set.map((x) => `${id(x.file)} -->|"setzt ${x.where}"| ${id(`Flag ${f}`)}`));
+    const via = (x) => (x.via ? `(${x.via}${x.implicit ? ", Standard" : ""}) ` : "");
+    expected.push(...e.set.map((x) => `${id(x.file)} -->|"setzt ${via(x)}${x.where}"| ${id(`Flag ${f}`)}`));
     expected.push(...e.cleared.map((x) => `${id(x.file)} -.->|"löscht ${x.where}"| ${id(`Flag ${f}`)}`));
     expected.push(...e.read.map((x) => `${id(`Flag ${f}`)} -->|"liest ${x.where}"| ${id(x.file)}`));
   }
   for (const [i, e] of Object.entries(ITEMS)) {
-    expected.push(...e.set.map((x) => `${id(x.file)} -->|"${x.use} ${x.where}"| ${id(`Gegenstand ${i}`)}`));
-    expected.push(...e.read.map((x) => `${id(`Gegenstand ${i}`)} -->|"${x.use} ${x.where}"| ${id(x.file)}`));
+    const use = (x) => `${x.use}${x.implicit ? " (Standard)" : ""}`;
+    expected.push(...e.set.map((x) => `${id(x.file)} -->|"${use(x)} ${x.where}"| ${id(`Gegenstand ${i}`)}`));
+    expected.push(...e.read.map((x) => `${id(`Gegenstand ${i}`)} -->|"${use(x)} ${x.where}"| ${id(x.file)}`));
   }
   const w = nodeIds(wache);
   const n = (text) => w.get(text) ?? assert.fail(`Knoten „${text}“ fehlt`);
   expected.push(`${n("Dialog wache")} -->|"start"| ${n("hallo")}`);
   expected.push(`${n(R)} -->|"startDialog characters.0.verbs.talk.0"| ${n("Dialog wache")}`);
   for (const e of DIALOGS.wache.edges) expected.push(`${n(e.from)} -->|"${e.option}"| ${n(e.end ? "Ende" : e.to)}`);
+  expected.push(`${n("abschied")} -->|"ohne Optionen"| ${n("Ende")}`);
   const actual = [...edgeLines(uses), ...edgeLines(wache)].map((l) => l.trim());
   assert.deepEqual([...actual].sort(), [...expected].sort());
   assert.equal(actual.length, EDGES + 1, "dazu nur die Startkante des Dialogs");
   assert.match(md, /## Nie gesetzte Flags\n\n- `geist` in `content\/rooms\/labor\/room.json` bei `onEnter.0.cond`/);
+  assert.match(md, /## pickUp ohne festen Raum\n\n.*\n\n- `trank` in `content\/cutscenes\/intro.json` bei `steps.3`/);
 });
 
 test("FA-DEV-12: Befehl gibt JSON aus, meldet nie gesetzte Flags auf stderr, Exit-Code 1, schreibt Mermaid statt JSON", (t) => {
@@ -231,7 +257,8 @@ test("FA-DEV-12: Befehl gibt JSON aus, meldet nie gesetzte Flags auf stderr, Exi
   assert.equal(r.status, 1, r.stderr);
   assert.equal(r.stdout, "", "mit --mermaid ohne --out kein JSON im Terminal");
   assert.match(r.stderr, /^content\.flag-never-set content\/rooms\/labor\/room\.json onEnter\.0\.cond: Flag „geist“ wird nirgends gesetzt$/m);
-  assert.match(r.stderr, /2 nie gesetzte Flags, 2 Meldungen/);
+  assert.match(r.stderr, /2 nie gesetzte Flags, 2 Meldungen, 1 Hinweise/);
+  assert.match(r.stderr, /^graph\.pickup-room-unknown content\/cutscenes\/intro\.json steps\.3: pickUp „trank“ /m);
   assert.equal(fs.readFileSync(md, "utf8"), graphMarkdown(graph(), path.relative(process.cwd(), dir).split(path.sep).join("/")));
 });
 
@@ -249,10 +276,13 @@ test("FA-DEV-12: ohne nie gesetzte Flags Exit-Code 0, --out schreibt das JSON in
   assert.deepEqual(graphDir(dir).problems, []);
 });
 
-test("FA-DEV-12: Aufruf mit unbekannter Option meldet graph.usage, Exit-Code 2", () => {
+test("FA-DEV-12: Aufruf mit unbekannter Option oder --out ohne Datei meldet graph.usage, Exit-Code 2", () => {
   assert.deepEqual(parseArgs(["demo", "--mermaid"]), { dir: "demo", mermaid: MERMAID_DEFAULT });
   assert.deepEqual(parseArgs(["--mermaid", "a.md", "x"]), { dir: "x", mermaid: "a.md" });
   const r = run(["--falsch"]);
   assert.equal(r.status, 2);
   assert.match(r.stderr, /^graph\.usage /);
+  const out = run(["--out"]);
+  assert.equal(out.status, 2);
+  assert.match(out.stderr, /^graph\.usage .*--out braucht einen Dateinamen/);
 });
