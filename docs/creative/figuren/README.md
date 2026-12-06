@@ -7,16 +7,18 @@ Ein Ordner pro Figur, egal ob bestätigt oder Vorschlag. Darin liegen die Beschr
 
 ## So ist jede Beschreibung aufgebaut
 
-Neue Figur: Ordner `<figur>/` anlegen (Kleinbuchstaben, Bindestriche), [_vorlage.md](_vorlage.md) als `<figur>/<figur>.md` hineinkopieren und ausfüllen.
+Neue Figur: Ordner `<figur>/` anlegen (Kleinbuchstaben, Bindestriche), [_vorlage.md](_vorlage.md) als `<figur>/<figur>.md` hineinkopieren und ausfüllen. Oder den Skill `figur` aufrufen: Er fragt, an welcher Figur ihr weiterarbeiten wollt oder ob eine neue entsteht. Neue Charakterkonzepte werden immer so als Figur mit Status *Vorschlag* angelegt.
 
 1. **Status:** bestätigt, Vorschlag oder Asset.
-2. **Kurzprofil:** Rolle, Kapitel, ein Satz zur Figur.
+2. **Kurzprofil:** Rolle, Kapitel, ein Satz zur Figur. Die Rolle in der Handlung legt der Skill `story` fest.
 3. **Was feststeht:** mit Herkunft (Fabian, Benedict, Weltlore …).
 4. **Charakter:** Vibe, Werte, Funktion, Quirk (Felder aus den Charakterkonzepten).
 5. **Beziehungen:** + mag, − mag nicht.
 6. **Was die Figur weiß.**
-7. **Darstellung:** Asset, Leuchtfarbe, Laufstil, Gebetsname.
-8. **Offen** und **Ideen (KI)**.
+7. **Sprechproben:** typische Sätze, mit Namen dessen, der sie geschrieben hat.
+8. **Darstellung:** Asset, Leuchtfarbe, Laufstil, Gebetsname.
+9. **Offen:** offene Fragen zu dieser Figur, je mit Antwortfeld. Fragen, die über die Figur hinausgehen, stehen in [offene-punkte.md](../meta/offene-punkte.md).
+10. **Ideen (KI)**.
 
 Felder mit *(KI-Vorschlag)* sind nicht entschieden.
 
