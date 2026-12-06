@@ -2,8 +2,36 @@
   "schemaVersion": 1,
   "id": "theaterstueck",
   "steps": [
+    { "type": "say", "speaker": "kolben", "text": "Handys aus, Vorhang auf!" },
     { "type": "setFlag", "flag": "buehne.vorhang-offen" },
+    { "type": "walkTo", "character": "kolben", "x": 760, "y": 670 },
+    { "type": "face", "character": "kolben", "facing": "front" },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "buehne.scheinwerfer-an" } },
+      "then": [
+        { "type": "say", "speaker": "kolben", "text": "Licht, bitte!" },
+        { "type": "setFlag", "flag": "buehne.scheinwerfer-an" }
+      ],
+      "else": [{ "type": "say", "speaker": "kolben", "text": "Oh, Licht ist schon an. Profis im Saal." }]
+    },
+    { "type": "say", "speaker": "kolben", "text": "„Die Engine“. Ein Stück in einem Akt und zwei Dateiformaten." },
+    { "type": "say", "speaker": "kolben", "text": "Es war einmal eine Engine. Kein Code im Herzen, nur JSON." },
+    { "type": "say", "speaker": "kolben", "text": "Und ein bisschen SVG um die Hüften." },
+    { "type": "playAnimation", "character": "kolben", "animation": "zeigen" },
+    { "type": "say", "speaker": "kolben", "text": "Sie sah zu den Sternen und fragte: „JSON oder nicht JSON?“" },
+    { "type": "say", "text": "Fangfrage? Hier ist doch alles JSON." },
+    { "type": "say", "speaker": "kolben", "text": "Ruhe im Parkett! Das war rhetorisch." },
+    { "type": "say", "speaker": "kolben", "text": "Da kam ein Programmierer und wollte ihr ein if einbauen." },
+    { "type": "say", "speaker": "kolben", "text": "Sie rief: „Nie! Mein if steht im Inhalt. Mit any und all!“" },
+    { "type": "say", "speaker": "kolben", "text": "Er weinte, schrieb Tests, und alle Gates wurden grün. Ende." },
+    { "type": "playAnimation", "character": "kolben", "animation": "verbeugen" },
+    { "type": "startCutscene", "cutscene": "applaus" },
+    { "type": "wait", "ms": 500 },
     { "type": "clearFlag", "flag": "buehne.vorhang-offen" },
+    { "type": "walkTo", "character": "kolben", "x": 1620, "y": 900 },
+    { "type": "face", "character": "kolben", "facing": "left" },
+    { "type": "face", "facing": "right" },
     { "type": "setFlag", "flag": "buehne.stueck-gesehen" }
   ]
 }
