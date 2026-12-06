@@ -28,6 +28,19 @@ ESLint mit genau den Regeln aus dem Katalog, keine weiteren. Konfiguration in [`
 
 **Welche Dateien:** `.ts`, `.tsx`, `.mjs`, `.js` aus `git ls-files --cached --others --exclude-standard`. Neue Dateien werden also schon vor `git add` geprüft. Was `.gitignore` oder `.git/info/exclude` ausschließt, bleibt außen vor. Ausnahmen per `eslint-disable` sind nicht vorgesehen: Eine zu komplexe Funktion wird zerlegt.
 
+## Isolation (EP-14)
+
+Jede Agentenaufgabe läuft in einem eigenen Worktree. Skript: [`tools/repo/worktree.mjs`](../../tools/repo/worktree.mjs), Tests in temporären Repos (`worktree.test.mjs`, läuft in Schritt 3). Bedienung und Namensregel im [Entwicklungsprozess](../prozess/entwicklungsprozess.md#branches-und-worktrees).
+
+| Aufruf | Wirkung | Regel bei Fehler |
+|---|---|---|
+| `make worktree STORY=<id> [NAME=…] [TYPE=…]` | `git fetch origin`, Story im Katalog auf `origin/main` suchen, `git worktree add --no-track -b <typ>/<id>-<kurzname> ../worktrees/<kurzname> origin/main` | `worktree.` + `story_missing`, `story_unknown`, `name_invalid`, `type_invalid`, `branch_exists`, `path_exists`, `fetch_failed`, `catalog_missing`, `add_failed` |
+| `make check-worktree` | Exit-Code 0 in einem verknüpften Worktree, 1 im Hauptverzeichnis (auch in Unterordnern) | `worktree.main_dir`, `worktree.no_repo` |
+
+**Hauptverzeichnis:** der Arbeitsbaum, dessen Git-Verzeichnis das gemeinsame ist (`git rev-parse --git-dir` gleich `--git-common-dir`). Das Skript endet dort mit Exit-Code 1. `make` selbst meldet bei jedem fehlgeschlagenen Ziel 2.
+
+**Nicht in `make ci`:** Die CI checkt ins Hauptverzeichnis aus, und Menschen dürfen dort `make ci` laufen lassen. Agenten rufen `make check-worktree` vor Arbeitsbeginn auf, so steht es in `AGENTS.md`.
+
 ## Doku-Gates
 
 Prüfen Katalog, Doku und Backlog. Reines Node ohne Pakete, die Skripte liegen in [`tools/check/docs/`](../../tools/check/docs/). `make ci` startet sie (Schritt 4).
