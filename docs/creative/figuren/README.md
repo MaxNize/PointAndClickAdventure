@@ -2,7 +2,7 @@
 
 Ein Ordner pro Figur, egal ob bestätigt oder Vorschlag. Darin liegen die Beschreibung `<figur>.md` und die Assets der Figur, sofern es welche gibt. Hier arbeitet ihr an den Figuren weiter. Übersicht und Beziehungen: [uebersicht.md](uebersicht.md).
 
-- **Stil:** [Figuren-Styleguide](../guides/figuren-styleguide/README.md), für das ganze Spiel der [Artstyle](../artstyle.md)
+- **Stil:** [Figuren-Styleguide](../guides/figuren-styleguide/README.md), für das ganze Spiel der [Artstyle](../guides/artstyle.md)
 - **In die Engine:** [Export](_export/README.md) erzeugt aus den Scherenschnitt-SVGs `content/characters/<figur>/` und aus der Szene [Lehrsaal](../szenen/lehrsaal/README.md) den Raum `content/rooms/lehrsaal/`
 
 ## So ist jede Beschreibung aufgebaut
@@ -48,7 +48,7 @@ Figuren ohne Grafik haben nur die `<figur>.md`. Der Asset-Name in den Dateinamen
 
 Die Generatoren schreiben in den aktuellen Ordner. Aufruf deshalb im Ordner `source/` und die Ergebnisse danach nach `svg/` bzw. eine Ebene höher verschieben. Die Dateien `scene_template.html` in den `source/`-Ordnern sind Vorlagen für die Generator-Skripte und keine Vorschauen.
 
-Stilreferenzen auf `main` liegen unter [../artstyle/](../artstyle.md). Die Namen der Assets sind veraltet (z. B. „Odilo Gernegroß“, „Grombart“). Neue Namen folgen dem Gebetsnamen-Schema ([nationen.md](../story/story-outline/nationen.md#namen)).
+Stilreferenzen auf `main` liegen unter [../guides/artstyle/](../guides/artstyle.md). Die Namen der Assets sind veraltet (z. B. „Odilo Gernegroß“, „Grombart“). Neue Namen folgen dem Gebetsnamen-Schema ([nationen.md](../story/story-outline/nationen.md#namen)).
 
 ## Vorschau ansehen
 

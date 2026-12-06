@@ -9,7 +9,7 @@ So arbeitest du im Projekt, ob Mensch oder Agent. Die Details stehen in den verl
 3. **Branch und Worktree:** Arbeite nie im Hauptverzeichnis. Branch `<typ>/<kurzname>` mit dem Typ des Conventional Commit (`feat`, `fix`, `docs`).
 4. **Umsetzen:**
    - Tests tragen die Story-ID im Namen.
-   - Neue Inhalte (Räume, Figuren, Gegenstände) kommen als SVG und JSON ins Spiel, ohne Codeänderung. Dafür gibt es die [Anleitung für Creative](../docs/creative/mit-der-engine-arbeiten.md).
+   - Neue Inhalte (Räume, Figuren, Gegenstände) kommen als SVG und JSON ins Spiel, ohne Codeänderung. Dafür gibt es die [Anleitung für Creative](../docs/creative/guides/mit-der-engine-arbeiten.md).
    - Vor einer Engine-Änderung das [Engine-Konzept](../docs/architektur/engine-konzept.md) lesen.
 5. **Prüfen:** `make ci` nach der letzten Änderung, Exit-Code 0.
 6. **Commit:** Conventional Commits auf Deutsch, z. B. `feat: Figur läuft zum Klickpunkt`. Kein `--no-verify`.

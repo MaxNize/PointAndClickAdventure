@@ -4,7 +4,7 @@ Mit diesem Dokument lässt sich der Stil der bisherigen Figuren (Alchemistin, Le
 
 > **Kurzfassung:** Jede Figur besteht aus **SVG-Vektorformen** mit **CSS-Klassen statt fester Farben**. Sie hat **drei Ansichten** (Front, Seite, Rücken) mit **identischen Gruppen-IDs und Gelenkpunkten**. Im Spiel erscheint sie als **Scherenschnitt**: fast schwarz, ohne Außenlinien, mit **eigener Leuchtfarbe**. Erkennbar muss sie **am Umriss** sein.
 
-Der Styleguide gilt für Figuren. Für Räume, Gegenstände, Palette und Oberfläche gilt der [Artstyle](../../artstyle.md). Wie die Dateien technisch für die Engine aussehen müssen, steht im [Asset-Vertrag](../../../architektur/asset-vertrag/figur.md). Den Weg vom Generator dahin beschreibt der [Export](../../figuren/_export/README.md).
+Der Styleguide gilt für Figuren. Für Räume, Gegenstände, Palette und Oberfläche gilt der [Artstyle](../artstyle.md). Wie die Dateien technisch für die Engine aussehen müssen, steht im [Asset-Vertrag](../../../architektur/asset-vertrag/figur.md). Den Weg vom Generator dahin beschreibt der [Export](../../figuren/_export/README.md).
 
 | Datei | Abschnitte |
 |---|---|

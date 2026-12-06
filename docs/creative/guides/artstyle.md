@@ -1,8 +1,8 @@
 # Artstyle
 
-**Status: Entwurf** zu Issue #1. Vorgeschlagen von Benedict auf Grundlage der Demo-Szene „Akademie der Alchemie – Lehrsaal“ (Stand 19.11.2026). Die Abstimmung mit Fabian (Creative, PR-04) steht aus. Alle Assets entstehen im Team, keine Fremdlizenzen ([Entscheidungen](../entscheidungen.md)).
+**Status: Entwurf** zu Issue #1. Vorgeschlagen von Benedict auf Grundlage der Demo-Szene „Akademie der Alchemie – Lehrsaal“ (Stand 19.11.2026). Die Abstimmung mit Fabian (Creative, PR-04) steht aus. Alle Assets entstehen im Team, keine Fremdlizenzen ([Entscheidungen](../../entscheidungen.md)).
 
-Dieses Dokument legt fest, wie Räume, Figuren, Gegenstände und Animationen aussehen. Wie die Dateien technisch aufgebaut sind, steht im [Asset-Vertrag](../architektur/asset-vertrag/README.md). Die Prompt-Vorlagen stehen im [Briefing für Claude Design](../architektur/claude-design-briefing.md).
+Dieses Dokument legt fest, wie Räume, Figuren, Gegenstände und Animationen aussehen. Wie die Dateien technisch aufgebaut sind, steht im [Asset-Vertrag](../../architektur/asset-vertrag/README.md). Die Prompt-Vorlagen stehen im [Briefing für Claude Design](../../architektur/claude-design-briefing.md).
 
 ## Leitbild: Scherenschnitt im Dämmerlicht
 
@@ -149,7 +149,7 @@ Langsam und sparsam, damit das Bild ruhig bleibt.
 | Figur im Stand (`idle`) | leichtes Auf und Ab des Körpers |
 | Figur läuft (`walk`) | Beine und Arme schwingen gegenläufig |
 
-Figuren-Animationen stehen in `animations.json` ([Asset-Vertrag: Figur](../architektur/asset-vertrag/figur.md)). Animationen im Raum (Flamme, Blasen, Blinzeln) und Grafik, die sich mit dem Zustand ändert (Feuer an, Tür offen, Ranke gewachsen), laufen über Raumteile ([Asset-Vertrag: Raum](../architektur/asset-vertrag/raum.md)).
+Figuren-Animationen stehen in `animations.json` ([Asset-Vertrag: Figur](../../architektur/asset-vertrag/figur.md)). Animationen im Raum (Flamme, Blasen, Blinzeln) und Grafik, die sich mit dem Zustand ändert (Feuer an, Tür offen, Ranke gewachsen), laufen über Raumteile ([Asset-Vertrag: Raum](../../architektur/asset-vertrag/raum.md)).
 
 ## Baustein für Claude Design
 
@@ -168,7 +168,7 @@ spielrelevanten Gegenständen. Wenige große Formen, ruhig und gut lesbar.
 
 ## Von der Demo zum Asset
 
-Die Demo ist ein Stil-Muster, kein Asset. Der Vertrag wurde um Raumteile erweitert, damit alles aus der Demo abbildbar ist. Die übrigen Regeln bleiben, der Generator der Demo wird angepasst ([Entscheidungen](../entscheidungen.md), 2026-11-20).
+Die Demo ist ein Stil-Muster, kein Asset. Der Vertrag wurde um Raumteile erweitert, damit alles aus der Demo abbildbar ist. Die übrigen Regeln bleiben, der Generator der Demo wird angepasst ([Entscheidungen](../../entscheidungen.md), 2026-11-20).
 
 | Demo | Vertrag | Wer passt an |
 |---|---|---|
@@ -183,7 +183,7 @@ Die Demo ist ein Stil-Muster, kein Asset. Der Vertrag wurde um Raumteile erweite
 
 ## Offene Punkte
 
-- Abstimmung mit Fabian, danach Status „Festgelegt“ und Eintrag in den [Entscheidungen](../entscheidungen.md).
-- Die Engine-Funktion für Raumteile steht im [Katalog](../voranalyse/03-anforderungen.md): FA-E-23 (Raumteile) und FA-E-24 (Raumanimation).
+- Abstimmung mit Fabian, danach Status „Festgelegt“ und Eintrag in den [Entscheidungen](../../entscheidungen.md).
+- Die Engine-Funktion für Raumteile steht im [Katalog](../../voranalyse/03-anforderungen.md): FA-E-23 (Raumteile) und FA-E-24 (Raumanimation).
 - Kontrast der Leuchtfarben auf den dunklen Silhouetten im echten Spiel prüfen, vor allem `#c9824a` auf `#3a242b`.
-- Das Rig der Figuren-Demos (Knie- und Ellbogengelenke, Laufstil je Figur) ist feiner als das Standard-Rig im [Asset-Vertrag: Figur](../architektur/asset-vertrag/figur.md). Bei der Übernahme der ersten Figur (#75) abgleichen.
+- Das Rig der Figuren-Demos (Knie- und Ellbogengelenke, Laufstil je Figur) ist feiner als das Standard-Rig im [Asset-Vertrag: Figur](../../architektur/asset-vertrag/figur.md). Bei der Übernahme der ersten Figur (#75) abgleichen.

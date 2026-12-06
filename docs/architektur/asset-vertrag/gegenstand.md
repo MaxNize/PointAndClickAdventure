@@ -4,7 +4,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 
 ## Gegenstand
 
-Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creative/gegenstaende.md) (FA-G-01 bis FA-G-08). Der Validator prüft `item.json` mit dem Zod-Schema [`item.ts`](../../../src/engine/core/schema/item.ts) und die Regeln unten (FA-G-11). Ohne gültige `item.json` gibt es den Gegenstand nicht, auch wenn `world.svg` vorhanden ist.
+Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creative/story/game/gegenstaende.md) (FA-G-01 bis FA-G-08). Der Validator prüft `item.json` mit dem Zod-Schema [`item.ts`](../../../src/engine/core/schema/item.ts) und die Regeln unten (FA-G-11). Ohne gültige `item.json` gibt es den Gegenstand nicht, auch wenn `world.svg` vorhanden ist.
 
 | Datei | Inhalt |
 |---|---|

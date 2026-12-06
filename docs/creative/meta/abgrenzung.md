@@ -26,4 +26,4 @@ Projektregel: keine Nachbauten bekannter Werke. Vorbilder liefern nur Form, Prin
 
 - **AL-10:** Eigener Name für das Gesetz des Ausgleichs. Vorschläge: „Gesetz der Waage“, „das Gleichgewicht“.
 - Homunkuli bleiben stille Kopien ohne eigene Kräfte (Vorschlag AL-10 B).
-- Beim Intro auf eigene Bildsprache achten: Scherenschnitt im Dämmerlicht ([Artstyle](../artstyle.md)).
+- Beim Intro auf eigene Bildsprache achten: Scherenschnitt im Dämmerlicht ([Artstyle](../guides/artstyle.md)).

@@ -1,6 +1,6 @@
 # Mit der Engine arbeiten
 
-Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-04. Das Zielbild steht im [Autoren-Workflow](../architektur/autoren-workflow.md), das Dateiformat im [Asset-Vertrag](../architektur/asset-vertrag/README.md).
+Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-04. Das Zielbild steht im [Autoren-Workflow](../../architektur/autoren-workflow.md), das Dateiformat im [Asset-Vertrag](../../architektur/asset-vertrag/README.md).
 
 ## Was schon geht
 
@@ -55,8 +55,8 @@ IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `
 
 ## Einen Raum sichtbar machen
 
-1. **Grafik:** `room.svg` mit viewBox `0 0 1920 1080`, oberste Gruppen `layer-background`, optional `layer-mid-<name>` und `layer-foreground`, Klickflächen als `hotspot-<name>` in der Gruppe `hotspots`. Keine `<style>`- und `<text>`-Elemente, Farben als Attribute. Details: [Raum](../architektur/asset-vertrag/raum.md).
-2. **Beschreibung:** In Prosa nach der [Vorlage](../architektur/autoren-workflow.md#vorlage-prosa-beschreibung) aufschreiben, was der Raum kann.
+1. **Grafik:** `room.svg` mit viewBox `0 0 1920 1080`, oberste Gruppen `layer-background`, optional `layer-mid-<name>` und `layer-foreground`, Klickflächen als `hotspot-<name>` in der Gruppe `hotspots`. Keine `<style>`- und `<text>`-Elemente, Farben als Attribute. Details: [Raum](../../architektur/asset-vertrag/raum.md).
+2. **Beschreibung:** In Prosa nach der [Vorlage](../../architektur/autoren-workflow.md#vorlage-prosa-beschreibung) aufschreiben, was der Raum kann.
 3. **JSON schreiben lassen:** Claude Code im Repo starten und die Beschreibung mit „Raum anlegen“ geben. Der Skill `raum-anlegen` schreibt `room.json` und, falls nötig, `game.json`. Er fragt nach, statt zu raten.
 4. **Ansehen:** `npm run dev`. Fehler erscheinen unten in einer roten Liste mit Code und Datei, nach jedem Speichern ohne Neuladen.
 5. **Feinschliff:** Die begehbare Fläche im Raum-Overlay setzen (siehe unten). Andere Positionen (`walkTo`, Spawns, Basislinien) im JSON anpassen, speichern, im Browser ansehen. Die Figur bleibt dabei stehen, wo sie gerade ist.
@@ -74,12 +74,12 @@ Neue Punkte anlegen oder löschen geht noch nicht. Dafür die Punktliste in `wal
 
 ## Figuren und Gegenstände
 
-- Eine Figur ist **eine** `character.svg` mit drei Gruppen `view-side` (blickt nach rechts), `view-front`, `view-back`. In jeder Ansicht liegt genau ein Element `data-part="anchor"` am Fußpunkt. Bewegliche Teile tragen `data-part`, z. B. `kopf`, `arm-links`. Details: [Figur](../architektur/asset-vertrag/figur.md).
+- Eine Figur ist **eine** `character.svg` mit drei Gruppen `view-side` (blickt nach rechts), `view-front`, `view-back`. In jeder Ansicht liegt genau ein Element `data-part="anchor"` am Fußpunkt. Bewegliche Teile tragen `data-part`, z. B. `kopf`, `arm-links`. Details: [Figur](../../architektur/asset-vertrag/figur.md).
 - `height` in `character.json` ist die Höhe der viewBox in Raumeinheiten bei Skalierung 1. Wie groß die Figur im Raum erscheint, bestimmt zusätzlich die Tiefe des Raums.
 - **Animationen ansehen:** `npm run dev` starten und `http://localhost:5173/?dev=figuren` öffnen (Port wie angezeigt). Die Figuren-Vorschau zeigt je Figur jede Animation aus `animations.json` in jeder Ansicht, in der sie definiert ist. „Abspielen“ startet sie, „Stopp“ setzt die Figur in die Ruhepose zurück. Nach einer Änderung an `animations.json` die Seite neu laden. Die Vorschau gibt es nur im Entwicklungsmodus (FA-DEV-15).
-- **Drehpunkte setzen:** In der Figuren-Vorschau bei einer Figur auf **Drehpunkte setzen** klicken. Je Ansicht erscheint die Figur mit einem Kreis je Teil: weiß gesetzt, hohl noch nicht gesetzt (er steht dann in der Mitte des Teils), gelb geändert. Kreise ziehen, dann **Drehpunkte speichern**. Das schreibt nur die geänderten Werte nach `pivots.<ansicht>.<teil>` in `character.json`, die Vorschau spielt danach ohne Neuladen mit den neuen Drehpunkten. Die Koordinaten gelten im Koordinatensystem des Elements, in dem das Teil liegt, wie im [Asset-Vertrag](../architektur/asset-vertrag/figur.md) (FA-DEV-10).
+- **Drehpunkte setzen:** In der Figuren-Vorschau bei einer Figur auf **Drehpunkte setzen** klicken. Je Ansicht erscheint die Figur mit einem Kreis je Teil: weiß gesetzt, hohl noch nicht gesetzt (er steht dann in der Mitte des Teils), gelb geändert. Kreise ziehen, dann **Drehpunkte speichern**. Das schreibt nur die geänderten Werte nach `pivots.<ansicht>.<teil>` in `character.json`, die Vorschau spielt danach ohne Neuladen mit den neuen Drehpunkten. Die Koordinaten gelten im Koordinatensystem des Elements, in dem das Teil liegt, wie im [Asset-Vertrag](../../architektur/asset-vertrag/figur.md) (FA-DEV-10).
 - **Die vorhandenen Figuren aus den Generatoren** (`creative/temp`) passen noch nicht: eine Datei je Ansicht, CSS-Klassen, kein `data-part`, kein Anker. Ein Export-Schritt in den Generatoren soll sie umwandeln. Bis er steht, sind sie im Spiel nicht nutzbar.
-- Ein **Gegenstand** braucht eine gültige `item.json` mit `name`, `description` (Text bei „Ansehen“) und `type`: `quest` mit `maxCount` (Höchstmenge ≥ 1) oder `alchemie` ohne `maxCount`. Ohne sie gibt es den Gegenstand nicht, auch wenn `world.svg` da ist. Pflicht ist außerdem `icon.svg` mit viewBox `0 0 128 128` (sonst `item.icon-missing`). Liegt der Gegenstand in einem Raum, kommt `world.svg` mit genau einem `data-part="anchor"` dazu. Details: [Gegenstand](../architektur/asset-vertrag/gegenstand.md) (FA-G-11). Ein Gerüst für Gegenstände gibt es noch nicht.
+- Ein **Gegenstand** braucht eine gültige `item.json` mit `name`, `description` (Text bei „Ansehen“) und `type`: `quest` mit `maxCount` (Höchstmenge ≥ 1) oder `alchemie` ohne `maxCount`. Ohne sie gibt es den Gegenstand nicht, auch wenn `world.svg` da ist. Pflicht ist außerdem `icon.svg` mit viewBox `0 0 128 128` (sonst `item.icon-missing`). Liegt der Gegenstand in einem Raum, kommt `world.svg` mit genau einem `data-part="anchor"` dazu. Details: [Gegenstand](../../architektur/asset-vertrag/gegenstand.md) (FA-G-11). Ein Gerüst für Gegenstände gibt es noch nicht.
 
 ## Dialoge und Zwischensequenzen
 
@@ -97,10 +97,10 @@ Jeder Fehler hat die Form `<code> <datei> <ort>: <meldung>`, z. B.
 content.ref-missing content/rooms/labor/room.json hotspots.hotspot-tuer.exit: Raum „keller“ gibt es nicht
 ```
 
-Alle Codes stehen in den [Fehlercodes](../architektur/asset-vertrag/fehlercodes.md). `npm run validate` prüft auch die SVG-Dateien und Animationen, z. B. verbotene Elemente, IDs, Ebenen, Hotspots und Raumteile im Abgleich mit `room.json`, Ansichten und Anker von Figuren, Drehpunkte und Keyframes. `animations.json` darf vorerst fehlen.
+Alle Codes stehen in den [Fehlercodes](../../architektur/asset-vertrag/fehlercodes.md). `npm run validate` prüft auch die SVG-Dateien und Animationen, z. B. verbotene Elemente, IDs, Ebenen, Hotspots und Raumteile im Abgleich mit `room.json`, Ansichten und Anker von Figuren, Drehpunkte und Keyframes. `animations.json` darf vorerst fehlen.
 
 Ist ein Raum ungültig, zeigt das Spiel an seiner Stelle den **Fehlerraum**: Fehlercode, Datei und Meldung, z. B. `content.schema content/rooms/labor/room.json`. Das Spiel stürzt nicht ab. Datei korrigieren, dann erscheint der Raum wieder.
 
 ## Abgeben
 
-Wie bei allen Änderungen: eigener Branch, Pull Request, Review durch eine andere Person ist freiwillig ([Entwicklungsprozess](../prozess/entwicklungsprozess.md#review-freiwillig)). Vor dem PR muss `npm run validate` 0 Fehler melden.
+Wie bei allen Änderungen: eigener Branch, Pull Request, Review durch eine andere Person ist freiwillig ([Entwicklungsprozess](../../prozess/entwicklungsprozess.md#review-freiwillig)). Vor dem PR muss `npm run validate` 0 Fehler melden.
