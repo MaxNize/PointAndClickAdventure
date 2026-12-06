@@ -28,7 +28,7 @@ Voraussetzungen: Node.js wie im Projekt, `npm ci` einmal ausgeführt, saubere Ar
 
 Neu beginnen: Seite neu laden. Die Demo speichert keinen Spielstand.
 
-Browser: Geprobt in Chromium (ganzer Durchlauf) und Firefox (Feuerwerk), Safari ist ungetestet. Fenstergröße beliebig, das Bild steht immer in 16:9 mit schwarzem Rand. Geprüft von 1000 bis 2560 px Breite und mit Geräteskalierung 1,5. Am besten Vollbild (F11).
+Browser: Der ganze Durchlauf ist in Chromium bei 1600 × 900 geprobt, das Feuerwerk zusätzlich in Firefox, Safari ist ungetestet. Das Bild steht immer in 16:9 mit schwarzem Rand. Feuerwerk und Inventar sind von 1000 bis 2560 px Breite und mit Geräteskalierung 1,5 geprüft, das übrige Spiel nur bei 1600 × 900. Am besten Vollbild (F11).
 
 ## Aufräumen nach einer Vorführung
 
