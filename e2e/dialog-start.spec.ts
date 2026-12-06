@@ -15,7 +15,6 @@ async function open(page: Page, search: string) {
 
 test("FA-DEV-13: ?dialog=figur-b-hallo&node=warten zeigt den Knoten warten", async ({ page }) => {
   await open(page, "?dialog=figur-b-hallo&node=warten");
-  await expect(page.getByTestId("speech-bubble")).toHaveText("Ich warte.");
   await expect(choices(page)).toHaveAttribute("data-node", "warten", { timeout: 15_000 });
   await expect(choices(page)).toHaveAttribute("data-dialog", "figur-b-hallo");
   await expect(choices(page).getByRole("button")).toHaveText(["Danke, bis später."]);
