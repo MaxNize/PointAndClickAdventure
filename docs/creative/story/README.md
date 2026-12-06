@@ -19,13 +19,15 @@ Die Story von vorn nach hinten und die Welt, in der sie spielt.
 
 ## game
 
-Was von der Story ins Spiel kommt. Hierhin gehören später auch Rätselplan, Raumliste und Lösungsweg.
+Was von der Story ins Spiel kommt. Hierhin gehören später auch Raumliste und Lösungsweg.
 
 | Datei | Inhalt |
 |---|---|
 | [kapitel.md](game/kapitel.md) | Kapitelregeln, Vorlage, Kapitel 1 und mögliche Kapitel |
 | [enden-und-hinweise.md](game/enden-und-hinweise.md) | Hinweise auf Homunkuli, Splitter-Preis, zwei Enden |
 | [gegenstaende.md](game/gegenstaende.md) | Alchemie- und Questgegenstände: Begriffe, Anforderungen FA-G-01 bis FA-G-08, ID-Zuordnung |
+| [gegenstandsliste.md](game/gegenstandsliste.md) | Alle Gegenstände und Rezepte im Spiel, über alle Kapitel. Pflegt der Skill `raetsel`. |
+| [raetsel/](game/raetsel/README.md) | Rätsel pro Kapitel: Rätselkette, Rätsel, Prüfung, offene Fragen. Pflegt der Skill `raetsel`. |
 
 ## storyboard
 
