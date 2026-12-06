@@ -1,114 +1,172 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800">
-  <!-- Hausmeister Hubert: Hüne mit Fassbauch, kleinem Kopf, Mütze und Besen im Arm „arm-links“.
-       Platzhalter-Silhouette, Teilnamen und Drehpunkte sind fest. -->
+  <!-- Hausmeister Hubert: Hüne im Kittel mit Fassbauch, kleiner Kopf tief zwischen den Schultern, Schiebermütze,
+       Walrossbart, abgespreizte Fäuste, Schlüsselbund in Glutorange, Straßenbesen in „arm-links“.
+       Teilnamen und Drehpunkte sind fest (Vertrag). Gelenke enden in Scheiben um den Drehpunkt. -->
+  <defs>
+    <radialGradient id="hubert-glow">
+      <stop offset="0" stop-color="#ff6a3c" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ff6a3c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
   <g id="view-side">
-    <g data-part="arm-rechts">
-      <path d="M192,256 Q212,242 232,256 L230,500 Q212,516 194,500 Z" fill="#1d1417"/>
-      <circle cx="212" cy="508" r="17" fill="#1d1417"/>
+    <g data-part="arm-rechts" fill="#1d1417">
+      <g transform="rotate(-2 210 270)">
+        <circle cx="210" cy="272" r="25"/>
+        <path d="M188,268 L232,268 L230,470 L234,500 L186,500 L190,470 Z"/>
+        <circle cx="212" cy="520" r="21"/>
+      </g>
     </g>
-    <g data-part="bein-rechts">
-      <path d="M190,515 L232,515 L232,774 L262,782 L264,798 L188,798 L190,774 Z" fill="#1d1417"/>
+    <g data-part="bein-rechts" fill="#1d1417">
+      <circle cx="210" cy="530" r="22"/>
+      <path d="M188,520 L232,520 L230,770 L190,770 Z"/>
+      <path d="M184,750 L232,750 L238,758 Q270,764 276,782 Q278,798 264,798 L182,798 Z"/>
     </g>
-    <g data-part="bein-links">
-      <path d="M168,515 L210,515 L210,774 L240,782 L242,798 L166,798 L168,774 Z" fill="#140e10"/>
+    <g data-part="bein-links" fill="#140e10">
+      <circle cx="190" cy="530" r="22"/>
+      <path d="M168,520 L212,520 L210,770 L170,770 Z"/>
+      <path d="M164,750 L212,750 L218,758 Q250,764 256,782 Q258,798 244,798 L162,798 Z"/>
     </g>
-    <g data-part="koerper">
-      <rect x="184" y="196" width="40" height="62" fill="#140e10"/>
-      <path d="M150,250 C178,230 238,230 262,256 Q304,330 304,422 Q302,502 268,548 L144,548 Q128,420 150,250 Z" fill="#140e10"/>
-      <path d="M146,470 L292,470" stroke="#261a1e" stroke-width="10"/>
-      <circle cx="170" cy="484" r="8" fill="none" stroke="#ff6a3c" stroke-width="3"/>
-      <path d="M166,490 L162,506 M172,491 L176,508" stroke="#ff6a3c" stroke-width="3" stroke-linecap="round"/>
+    <g data-part="koerper" fill="#140e10">
+      <path d="M166,228 C190,212 228,214 246,232 Q270,262 282,300 Q308,360 306,432 Q302,504 272,560 L270,612 Q200,624 138,614 L140,560 Q132,470 136,380 Q138,300 148,262 Q154,240 166,228 Z" fill="#1e1518"/>
+      <path d="M270,560 L270,612 Q200,624 138,614 L140,560 Z" fill="#1e1518"/>
+      <path d="M140,520 Q206,532 274,516" stroke="#140e10" stroke-width="5" fill="none"/>
+      <path d="M232,300 L262,300 L262,330 L232,330 Z" fill="#140e10"/>
+      <path d="M240,300 L246,276" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="160" cy="548" r="26" fill="url(#hubert-glow)"/>
+      <circle cx="160" cy="544" r="10" fill="none" stroke="#ff6a3c" stroke-width="5"/>
+      <path d="M154,552 L148,576 L156,576 M164,553 L168,580 L174,574 M160,554 L161,582" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round" fill="none"/>
       <g data-part="kopf">
-        <ellipse cx="212" cy="170" rx="44" ry="48" fill="#140e10"/>
-        <path d="M164,152 Q168,112 212,110 Q252,112 258,146 L284,152 Q284,160 256,160 L166,160 Z" fill="#140e10"/>
-        <path d="M252,170 L264,184 L252,188 Z" fill="#140e10"/>
-        <path d="M222,196 Q240,214 256,200 L252,214 Q236,224 220,212 Z" fill="#140e10"/>
+        <path d="M190,222 C176,206 172,186 174,166 C176,140 194,128 216,128 C238,128 252,140 254,160 L256,168 Q274,170 272,186 Q270,198 256,196 L256,202 L254,212 C250,222 236,228 220,228 L206,234 Z"/>
+        <path d="M166,160 C162,130 188,114 220,116 C246,118 264,130 270,148 L292,152 Q296,161 284,163 L166,163 Z"/>
+        <path d="M164,158 L192,158 Q186,190 196,216 L182,216 Q166,196 164,158 Z"/>
+        <path d="M244,206 L256,204 L254,212 Z" fill="#2c1d22"/>
         <g data-part="mund">
-          <path d="M240,200 Q247,203 254,200" fill="none" stroke="#2c1d22" stroke-width="3" stroke-linecap="round"/>
+          <path d="M226,206 L256,204 L254,214 C250,222 236,228 220,228 Z"/>
         </g>
+        <path d="M234,190 Q256,184 270,195 Q281,210 271,224 Q256,210 236,212 Z"/>
       </g>
     </g>
-    <g data-part="arm-links">
+    <g data-part="arm-links" fill="#140e10">
       <g data-part="besen">
-        <path d="M168,330 L264,742" stroke="#3a242b" stroke-width="9" stroke-linecap="round"/>
-        <path d="M244,726 L282,716 L288,730 L250,740 Z" fill="#ff6a3c"/>
-        <path d="M248,736 L290,726 L322,792 L232,798 Z" fill="#2e1c22"/>
-        <path d="M256,748 L248,794 M272,744 L272,794 M288,740 L300,792" stroke="#4a2c33" stroke-width="2"/>
+        <path d="M182,330 L286,752" stroke="#1d1417" stroke-width="10" stroke-linecap="round"/>
+        <path d="M270,732 L298,726 L301,740 L273,746 Z" fill="#ff6a3c"/>
+        <path d="M258,746 L312,746 L314,768 L256,768 Z" fill="#1d1417"/>
+        <path d="M258,768 L312,768 L320,797 L250,797 Z" fill="#1d1417"/>
+        <path d="M264,772 L260,795 M276,772 L274,795 M288,772 L288,795 M300,772 L304,795" stroke="#2e1c22" stroke-width="2"/>
       </g>
-      <path d="M182,256 Q202,242 222,256 L220,500 Q202,516 184,500 Z" fill="#140e10"/>
-      <circle cx="202" cy="508" r="17" fill="#140e10"/>
+      <g transform="rotate(-6 200 270)">
+        <circle cx="200" cy="272" r="25"/>
+        <path d="M178,268 L222,268 L220,470 L224,500 L176,500 L180,470 Z"/>
+        <circle cx="202" cy="520" r="21"/>
+      </g>
     </g>
     <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
   </g>
   <g id="view-front">
-    <g data-part="bein-links">
-      <path d="M150,515 L196,515 L194,774 L198,798 L142,798 L148,774 Z" fill="#140e10"/>
+    <g data-part="bein-links" fill="#140e10">
+      <circle cx="176" cy="530" r="22"/>
+      <path d="M154,520 L198,520 L196,770 L156,770 Z"/>
+      <path d="M150,752 L200,752 L204,782 Q204,798 192,798 L144,798 Q137,798 139,786 Z"/>
     </g>
-    <g data-part="bein-rechts">
-      <path d="M204,515 L250,515 L252,774 L258,798 L202,798 L206,774 Z" fill="#140e10"/>
+    <g data-part="bein-rechts" fill="#140e10">
+      <circle cx="224" cy="530" r="22"/>
+      <path d="M202,520 L246,520 L244,770 L204,770 Z"/>
+      <path d="M250,752 L200,752 L196,782 Q196,798 208,798 L256,798 Q263,798 261,786 Z"/>
     </g>
-    <g data-part="koerper">
-      <rect x="180" y="196" width="40" height="62" fill="#140e10"/>
-      <path d="M116,262 Q200,230 284,262 Q300,340 300,420 Q298,510 276,548 L124,548 Q102,510 100,420 Q100,340 116,262 Z" fill="#140e10"/>
-      <path d="M108,470 L292,470" stroke="#261a1e" stroke-width="10"/>
-      <circle cx="240" cy="486" r="8" fill="none" stroke="#ff6a3c" stroke-width="3"/>
-      <path d="M236,492 L232,508 M244,493 L248,510" stroke="#ff6a3c" stroke-width="3" stroke-linecap="round"/>
+    <g data-part="koerper" fill="#140e10">
+      <path d="M200,216 C176,216 160,222 150,232 Q112,240 98,262 Q92,282 106,302 Q100,360 104,422 Q108,500 120,560 L120,612 Q200,626 280,612 L280,560 Q292,500 296,422 Q300,360 294,302 Q308,282 302,262 Q288,240 250,232 C240,222 224,216 200,216 Z" fill="#1e1518"/>
+      <path d="M200,236 L200,616" stroke="#140e10" stroke-width="5"/>
+      <path d="M116,520 Q200,536 284,520" stroke="#140e10" stroke-width="5" fill="none"/>
+      <path d="M216,300 L250,300 L250,332 L216,332 Z" fill="#140e10"/>
+      <path d="M226,300 L230,276" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round"/>
+      <path d="M150,232 Q176,246 200,248 Q224,246 250,232 L240,262 Q200,276 160,262 Z" fill="#140e10"/>
+      <circle cx="244" cy="548" r="26" fill="url(#hubert-glow)"/>
+      <circle cx="244" cy="544" r="10" fill="none" stroke="#ff6a3c" stroke-width="5"/>
+      <path d="M238,552 L232,576 L240,576 M248,553 L252,580 L258,574 M244,554 L245,582" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round" fill="none"/>
       <g data-part="kopf">
-        <ellipse cx="200" cy="170" rx="46" ry="48" fill="#140e10"/>
-        <path d="M150,152 Q152,112 200,108 Q248,112 250,152 L256,162 L144,162 Z" fill="#140e10"/>
-        <path d="M170,196 Q200,226 230,196 L226,214 Q200,232 174,214 Z" fill="#140e10"/>
+        <circle cx="155" cy="182" r="10"/>
+        <circle cx="245" cy="182" r="10"/>
+        <path d="M155,172 C155,146 176,132 200,132 C224,132 245,146 245,172 L247,200 Q244,224 200,227 Q156,224 153,200 Z"/>
+        <path d="M142,156 Q138,126 170,118 Q200,112 230,118 Q262,126 258,156 L262,158 Q262,167 252,167 L148,167 Q138,167 138,158 Z"/>
+        <path d="M190,214 Q200,210 210,214 Q200,220 190,214 Z" fill="#2c1d22"/>
         <g data-part="mund">
-          <path d="M190,202 Q200,206 210,202" fill="none" stroke="#2c1d22" stroke-width="3" stroke-linecap="round"/>
+          <path d="M172,212 L228,212 C226,222 214,227 200,227 C186,227 174,222 172,212 Z"/>
         </g>
+        <path d="M164,197 Q182,187 200,194 Q218,187 236,197 Q252,203 260,214 Q244,216 232,212 Q216,216 200,216 Q184,216 168,212 Q156,216 140,214 Q148,203 164,197 Z"/>
       </g>
     </g>
-    <g data-part="arm-links">
+    <g data-part="arm-links" fill="#140e10">
       <g data-part="besen">
-        <path d="M110,300 L110,742" stroke="#3a242b" stroke-width="9" stroke-linecap="round"/>
-        <rect x="92" y="722" width="36" height="14" fill="#ff6a3c"/>
-        <path d="M88,736 L132,736 L158,796 L62,796 Z" fill="#2e1c22"/>
-        <path d="M96,746 L84,794 M110,746 L110,794 M124,746 L136,794" stroke="#4a2c33" stroke-width="2"/>
+        <path d="M89,330 L89,752" stroke="#1d1417" stroke-width="10" stroke-linecap="round"/>
+        <path d="M74,732 L104,732 L104,746 L74,746 Z" fill="#ff6a3c"/>
+        <path d="M50,746 L128,746 L130,768 L48,768 Z" fill="#1d1417"/>
+        <path d="M52,768 L126,768 L134,797 L44,797 Z" fill="#1d1417"/>
+        <path d="M58,772 L52,795 M74,772 L70,795 M90,772 L90,795 M106,772 L110,795 M120,772 L126,795" stroke="#2e1c22" stroke-width="2"/>
       </g>
-      <path d="M102,262 Q124,246 146,262 L140,500 Q122,516 104,500 Z" fill="#140e10"/>
-      <circle cx="122" cy="508" r="18" fill="#140e10"/>
+      <g transform="rotate(8 124 270)">
+        <circle cx="124" cy="272" r="26"/>
+        <path d="M100,268 L148,268 L146,470 L150,500 L98,500 L102,470 Z"/>
+        <circle cx="124" cy="520" r="22"/>
+      </g>
     </g>
-    <g data-part="arm-rechts">
-      <path d="M254,262 Q276,246 298,262 L296,500 Q278,516 260,500 Z" fill="#140e10"/>
-      <circle cx="278" cy="508" r="18" fill="#140e10"/>
+    <g data-part="arm-rechts" fill="#140e10">
+      <g transform="rotate(-8 274 270)">
+        <circle cx="274" cy="272" r="26"/>
+        <path d="M250,268 L298,268 L296,470 L300,500 L248,500 L252,470 Z"/>
+        <circle cx="274" cy="520" r="22"/>
+      </g>
     </g>
     <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
   </g>
   <g id="view-back">
-    <g data-part="bein-rechts">
-      <path d="M150,515 L196,515 L194,774 L198,798 L142,798 L148,774 Z" fill="#140e10"/>
+    <g data-part="bein-rechts" fill="#140e10">
+      <circle cx="176" cy="530" r="22"/>
+      <path d="M154,520 L198,520 L196,770 L156,770 Z"/>
+      <path d="M150,752 L200,752 L204,782 Q204,798 192,798 L144,798 Q137,798 139,786 Z"/>
     </g>
-    <g data-part="bein-links">
-      <path d="M204,515 L250,515 L252,774 L258,798 L202,798 L206,774 Z" fill="#140e10"/>
+    <g data-part="bein-links" fill="#140e10">
+      <circle cx="224" cy="530" r="22"/>
+      <path d="M202,520 L246,520 L244,770 L204,770 Z"/>
+      <path d="M250,752 L200,752 L196,782 Q196,798 208,798 L256,798 Q263,798 261,786 Z"/>
     </g>
-    <g data-part="koerper">
-      <rect x="180" y="196" width="40" height="62" fill="#140e10"/>
-      <path d="M116,262 Q200,230 284,262 Q300,340 300,420 Q298,510 276,548 L124,548 Q102,510 100,420 Q100,340 116,262 Z" fill="#140e10"/>
-      <path d="M108,470 L292,470" stroke="#261a1e" stroke-width="10"/>
+    <g data-part="koerper" fill="#140e10">
       <g data-part="kopf">
-        <ellipse cx="200" cy="170" rx="46" ry="48" fill="#140e10"/>
-        <path d="M150,152 Q152,112 200,108 Q248,112 250,152 L256,166 L144,166 Z" fill="#140e10"/>
+        <circle cx="155" cy="182" r="10"/>
+        <circle cx="245" cy="182" r="10"/>
+        <path d="M155,172 C155,146 176,132 200,132 C224,132 245,146 245,172 L247,200 Q244,224 200,227 Q156,224 153,200 Z"/>
+        <path d="M142,156 Q138,126 170,118 Q200,112 230,118 Q262,126 258,156 L258,166 L142,166 Z"/>
+        <path d="M158,190 L156,228 L244,228 L242,190 Z"/>
         <g data-part="mund">
-          <rect x="196" y="206" width="8" height="4" fill="#140e10"/>
+          <rect x="196" y="210" width="8" height="4"/>
         </g>
       </g>
+      <path d="M200,216 C176,216 160,222 150,232 Q112,240 98,262 Q92,282 106,302 Q100,360 104,422 Q108,500 120,560 L120,612 Q200,626 280,612 L280,560 Q292,500 296,422 Q300,360 294,302 Q308,282 302,262 Q288,240 250,232 C240,222 224,216 200,216 Z" fill="#1e1518"/>
+      <path d="M150,230 Q200,212 250,230 L254,262 Q200,276 146,262 Z" fill="#140e10"/>
+      <path d="M200,470 L200,616" stroke="#140e10" stroke-width="5"/>
+      <path d="M140,440 L260,440 L260,456 L140,456 Z" fill="#140e10"/>
+      <circle cx="156" cy="548" r="26" fill="url(#hubert-glow)"/>
+      <circle cx="156" cy="544" r="10" fill="none" stroke="#ff6a3c" stroke-width="5"/>
+      <path d="M150,552 L144,576 L152,576 M160,553 L164,580 L170,574 M156,554 L157,582" stroke="#ff6a3c" stroke-width="5" stroke-linecap="round" fill="none"/>
     </g>
-    <g data-part="arm-rechts">
-      <path d="M102,262 Q124,246 146,262 L140,500 Q122,516 104,500 Z" fill="#140e10"/>
-      <circle cx="122" cy="508" r="18" fill="#140e10"/>
-    </g>
-    <g data-part="arm-links">
-      <g data-part="besen">
-        <path d="M290,300 L290,742" stroke="#3a242b" stroke-width="9" stroke-linecap="round"/>
-        <rect x="272" y="722" width="36" height="14" fill="#ff6a3c"/>
-        <path d="M268,736 L312,736 L338,796 L242,796 Z" fill="#2e1c22"/>
+    <g data-part="arm-rechts" fill="#140e10">
+      <g transform="rotate(8 124 270)">
+        <circle cx="124" cy="272" r="26"/>
+        <path d="M100,268 L148,268 L146,470 L150,500 L98,500 L102,470 Z"/>
+        <circle cx="124" cy="520" r="22"/>
       </g>
-      <path d="M254,262 Q276,246 298,262 L296,500 Q278,516 260,500 Z" fill="#140e10"/>
-      <circle cx="278" cy="508" r="18" fill="#140e10"/>
+    </g>
+    <g data-part="arm-links" fill="#140e10">
+      <g data-part="besen">
+        <path d="M309,330 L309,752" stroke="#1d1417" stroke-width="10" stroke-linecap="round"/>
+        <path d="M294,732 L324,732 L324,746 L294,746 Z" fill="#ff6a3c"/>
+        <path d="M270,746 L348,746 L350,768 L268,768 Z" fill="#1d1417"/>
+        <path d="M272,768 L346,768 L354,797 L264,797 Z" fill="#1d1417"/>
+      </g>
+      <g transform="rotate(-8 274 270)">
+        <circle cx="274" cy="272" r="26"/>
+        <path d="M250,268 L298,268 L296,470 L300,500 L248,500 L252,470 Z"/>
+        <circle cx="274" cy="520" r="22"/>
+      </g>
     </g>
     <circle data-part="anchor" cx="200" cy="799" r="1" fill="none"/>
   </g>
