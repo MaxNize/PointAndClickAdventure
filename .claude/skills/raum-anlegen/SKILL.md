@@ -1,6 +1,6 @@
 ---
 name: raum-anlegen
-description: Einen Raum für das Adventure aus einer Prosa-Beschreibung von Creative anlegen oder erweitern (room.json, bei Bedarf Platzhalter-room.svg und game.json). Verwenden, wenn jemand einen Raum, Hotspots, Ausgänge, platzierte Figuren oder Gegenstände beschreibt oder „Raum anlegen“ sagt.
+description: Einen Raum für das Adventure aus einer Prosa-Beschreibung von Creative anlegen oder erweitern (room.json, bei Bedarf Platzhalter-room.svg und game.json). Verwenden, wenn jemand einen Raum, Hotspots, Ausgänge, platzierte Figuren, Gegenstände oder Deko (Props) beschreibt oder „Raum anlegen“ sagt.
 ---
 
 # Raum aus Prosa-Beschreibung anlegen
@@ -29,6 +29,8 @@ Creative beschreibt einen Raum in Prosa nach der [Vorlage](../../../docs/archite
    - Gibt es einen platzierten Gegenstand noch nicht, leg `content/items/<gegenstand-id>/` nach [gegenstand.md](../../../docs/architektur/asset-vertrag/gegenstand.md) an. Ohne gültige `item.json` gibt es den Gegenstand nicht, auch wenn `world.svg` vorhanden ist:
      - `item.json` mit `schemaVersion`, `id`, `name`, `description` und `type`. Bei `quest` ist `maxCount` (ganze Zahl ≥ 1) Pflicht, bei `alchemie` verboten. Name, Beschreibung, Typ und Höchstmenge gehören zur Handlung: frag nach.
      - `icon.svg` mit viewBox `0 0 128 128` ist Pflicht (`item.icon-missing`), für platzierte Gegenstände auch `world.svg` mit genau einem `data-part="anchor"` am Fußpunkt (`item.world-missing`). Fehlt die Grafik, leg Platzhalter an wie beim Raum und sag Creative, dass die Grafik fehlt.
+     - **Ordner nach Typ:** Erst wenn FA-G-12 umgesetzt ist, darf ein neuer Gegenstand nach `content/items/quest/<id>/` oder `content/items/alchemie/<id>/`, passend zu `type`. Solange [gegenstand.md](../../../docs/architektur/asset-vertrag/gegenstand.md) dafür „gilt ab FA-G-12“ sagt, leg ihn flach an, sonst meldet der Validator `content.unknown-file`. Liegt ein Gegenstand schon irgendwo, leg ihn nicht ein zweites Mal an. Verweise nennen immer nur die ID.
+   - **Deko (Props):** Was nur zu sehen ist (Möbel, Pflanzen, Lampen), ist ein Prop nach [prop.md](../../../docs/architektur/asset-vertrag/prop.md). Erst wenn FA-E-25, FA-E-27 und FA-E-28 umgesetzt sind und prop.md kein „gilt ab“ mehr nennt, platzierst du ihn unter `props` in `room.json`: zuerst unter `content/props/` nach einem passenden Prop suchen und ihn wiederverwenden, sonst `content/props/<kategorie>/<prop-id>/` mit `prop.json` und `prop.svg` anlegen. Kategorie und Tags fragst du bei Creative nach. Bis dahin gehört Deko in die Ebenen von `room.svg`.
    - Flags: Benenne sie nach dem, was passiert ist, z. B. `kiste-offen` oder `<raum-id>.kerze-an`. Jedes gelesene Flag muss irgendwo gesetzt werden.
 4. **game.json:** Fehlt sie, leg sie an. Frag nach Titel und Spielfigur. Der erste Raum wird `startRoom`, sein erster Spawn `startSpawn`. Standardtexte schlägst du vor und markierst sie als Vorschlag.
 5. **Prüfen:** `npm run validate`. Behebe jeden Fehler. Der Code steht in [Fehlercodes](../../../docs/architektur/asset-vertrag/fehlercodes.md).

@@ -11,15 +11,16 @@ Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, 
 | [README.md](README.md) | Grundsätze, Begriffe, Verzeichnis, SVG-Regeln für alle Dateien, `game.json`, Spike |
 | [raum.md](raum.md) | `room.svg`, `room.json` |
 | [figur.md](figur.md) | `character.svg`, `character.json`, `animations.json` |
-| [gegenstand.md](gegenstand.md) | `item.json`, `world.svg`, `icon.svg`, Rezepte |
+| [gegenstand.md](gegenstand.md) | `item.json`, `world.svg`, `icon.svg`, Ordner nach Typ, Rezepte |
+| [prop.md](prop.md) | Wiederverwendbare Deko: `prop.json`, `prop.svg`, Platzierung in `room.json` |
 | [aktionen.md](aktionen.md) | Verben, Bedingungen, Effekte, Dialoge, Zwischensequenzen |
 | [ablauf.md](ablauf.md) | Lösungsweg, Zustand und Spielstand |
 | [fehlercodes.md](fehlercodes.md) | alle Fehlercodes |
 
 ## Grundsätze
 
-- **Eine Regel, eine Prüfung.** Jede Regel hier hat eine Prüfung im Content-Validator mit Fehlercode `<bereich>.<grund>`. Eine Regel ohne Prüfung gehört nicht in diesen Vertrag. Prüfen: `npm run validate` für `content/`, `npm run validate -- <ordner>` für einen anderen Ordner. Dieselben Fehler zeigt das Spiel im Browser. Noch ohne Prüfung: begehbare Fläche (`room.walkable-invalid`, `room.point-outside-walkable`), `room.item-placed-twice`, Rezepte, Lösungsweg und Zustände.
-- **Zod ist die Quelle.** Die Zod-Schemas in [`src/engine/core/schema/`](../../../src/engine/core/schema/) sind maßgeblich. Dieses Dokument ist ihre lesbare Fassung und wird in derselben Änderung nachgezogen. Die JSON-Beispiele für Spiel, Raum, Figur, Animationen, Gegenstand, Dialog und Zwischensequenz sind Testfälle: Besteht eines sein Schema nicht, ist `make ci` rot (NF-V-01). Rezepte haben noch kein Schema.
+- **Eine Regel, eine Prüfung.** Jede Regel hier hat eine Prüfung im Content-Validator mit Fehlercode `<bereich>.<grund>`. Eine Regel ohne Prüfung gehört nicht in diesen Vertrag. Prüfen: `npm run validate` für `content/`, `npm run validate -- <ordner>` für einen anderen Ordner. Dieselben Fehler zeigt das Spiel im Browser. Noch ohne Prüfung: begehbare Fläche (`room.walkable-invalid`, `room.point-outside-walkable`), `room.item-placed-twice`, Rezepte, Lösungsweg und Zustände, Gegenstände in Typordnern (FA-G-12 bis FA-G-14) und Props (FA-E-25 bis FA-E-27).
+- **Zod ist die Quelle.** Die Zod-Schemas in [`src/engine/core/schema/`](../../../src/engine/core/schema/) sind maßgeblich. Dieses Dokument ist ihre lesbare Fassung und wird in derselben Änderung nachgezogen. Die JSON-Beispiele für Spiel, Raum, Figur, Animationen, Gegenstand, Dialog und Zwischensequenz sind Testfälle: Besteht eines sein Schema nicht, ist `make ci` rot (NF-V-01). Rezepte und Props haben noch kein Schema.
 - **SVG ist Grafik, JSON ist Spiel.** SVG-Dateien enthalten nur Grafik und Namen. Alles, was das Spiel tut, und alle Koordinaten, die Werkzeuge setzen, stehen im JSON. So bleiben die SVGs aus Claude Design unverändert.
 - **Version:** Jede JSON-Datei beginnt mit `"schemaVersion": 1`. Bricht eine Vertragsänderung bestehende Dateien, steigt die Version.
 - **Texte** stehen auf Deutsch direkt im JSON.
@@ -35,8 +36,9 @@ Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, 
 | Flag | Boolescher Schalter im Spielzustand. Name aus IDs mit Punkt getrennt, z. B. `kiste-offen`, `item.testraum.kugel.taken`. |
 | Akteur | Figur oder Gegenstand, der in einem Raum platziert ist |
 | Interaktionsziel | Hotspot, platzierte Figur oder platzierter Gegenstand |
-| Anker | Punkt einer Figur oder eines Gegenstands, der auf der Position im Raum steht (Fußpunkt). Element mit `data-part="anchor"`, maßgeblich ist die Mitte seiner Bounding Box. |
-| Basislinie | y-Wert, nach dem Akteure und Mittelebenen sortiert gezeichnet werden. Größeres y liegt weiter vorn. |
+| Anker | Punkt einer Figur, eines Gegenstands oder eines Props, der auf der Position im Raum steht (Fußpunkt). Element mit `data-part="anchor"`, maßgeblich ist die Mitte seiner Bounding Box. |
+| Prop | Wiederverwendbare Deko, in Räumen platziert, ohne Verben und ohne Inventar. Kein Akteur und kein Interaktionsziel, aber wie ein Akteur nach Basislinie gezeichnet und mit der Tiefe skaliert ([Prop](prop.md), gilt ab FA-E-25). |
+| Basislinie | y-Wert, nach dem Akteure, Props und Mittelebenen sortiert gezeichnet werden. Größeres y liegt weiter vorn. |
 | Spawn | Benannter Startpunkt in einem Raum mit Blickrichtung |
 | Blickrichtung | `left`, `right`, `front`, `back` |
 
@@ -53,6 +55,10 @@ content/
   items/<gegenstand-id>/item.json
   items/<gegenstand-id>/world.svg
   items/<gegenstand-id>/icon.svg
+  items/quest/<gegenstand-id>/…        (ab FA-G-12, Dateien wie oben)
+  items/alchemie/<gegenstand-id>/…     (ab FA-G-12, Dateien wie oben)
+  props/<kategorie>/<prop-id>/prop.json  (ab FA-E-25)
+  props/<kategorie>/<prop-id>/prop.svg   (ab FA-E-25)
   recipes/<rezept-id>.json
   dialogs/<dialog-id>.json
   cutscenes/<sequenz-id>.json
@@ -61,7 +67,7 @@ content/
   states/manual/<id>.json
 ```
 
-Der Ordnername ist die ID. Das Feld `id` in der JSON-Datei muss ihm gleichen (`content.id-mismatch`). Dateien außerhalb dieses Schemas meldet der Validator (`content.unknown-file`).
+Der Ordnername ist die ID, bei Typordnern und Prop-Kategorien der innere. Das Feld `id` in der JSON-Datei muss ihm gleichen (`content.id-mismatch`). Dateien außerhalb dieses Schemas meldet der Validator (`content.unknown-file`).
 
 ## SVG-Regeln für alle Dateien
 

@@ -1,6 +1,6 @@
 # Testraum
 
-Entwicklungsansicht zum Beurteilen von Figuren, Animationen und anderen Assets, erreichbar unter `/?dev=testraum`. Sie steht als FA-DEV-17 bis FA-DEV-24 im [Katalog](../voranalyse/03-anforderungen.md) und ergänzt die Werkzeuge aus dem [Autoren-Workflow](autoren-workflow.md). Wie der ganze Entwicklungsmodus fehlt sie im Produktions-Build (FA-DEV-06).
+Entwicklungsansicht zum Beurteilen von Figuren, Animationen und anderen Assets, erreichbar unter `/?dev=testraum`. Sie steht als FA-DEV-17 bis FA-DEV-25 im [Katalog](../voranalyse/03-anforderungen.md) und ergänzt die Werkzeuge aus dem [Autoren-Workflow](autoren-workflow.md). Wie der ganze Entwicklungsmodus fehlt sie im Produktions-Build (FA-DEV-06).
 
 Der Name meint hier die Ansicht, nicht den Raum `testraum` des Testinhalts unter `e2e/fixtures/content`.
 
@@ -35,6 +35,7 @@ Die ID `_buehne` verstößt absichtlich gegen die ID-Regel des [Asset-Vertrags](
 | FA-DEV-22 | Werte abstimmen | `height`, `speed` und `duration` ändern und in die Inhaltsdatei schreiben |
 | FA-DEV-23 | Asset-Galerie | alle Gegenstände, Räume und Figuren je Ansicht |
 | FA-DEV-24 | Bühne wählen | Studio oder ein Raum des Inhalts als Bühne |
+| FA-DEV-25 | Asset-Galerie | auch alle [Props](asset-vertrag/prop.md) mit Kategorie und Tags, gezählt getrennt von den Kacheln aus FA-DEV-23 |
 
 Jede Story ergänzt hier ihren Abschnitt, sobald sie umgesetzt ist.
 
