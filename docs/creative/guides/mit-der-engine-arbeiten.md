@@ -51,11 +51,14 @@ content/
   items/<gegenstand-id>/item.json      Name, Beschreibung, Typ, Höchstmenge, Kombinationen
   items/<gegenstand-id>/world.svg      Gegenstand im Raum, mit Anker
   items/<gegenstand-id>/icon.svg       Inventar-Icon, viewBox 0 0 128 128, Pflicht
+  items/quest/<gegenstand-id>/…        wie oben, nach Typ geordnet (erst ab FA-G-12)
+  items/alchemie/<gegenstand-id>/…     wie oben, nach Typ geordnet (erst ab FA-G-12)
+  props/<kategorie>/<prop-id>/…        Deko: prop.json und prop.svg (erst ab FA-E-25)
   dialogs/<dialog-id>.json
   cutscenes/<sequenz-id>.json
 ```
 
-IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `oe`, `ue`, `ss`. Der Ordnername ist die ID.
+IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `oe`, `ue`, `ss`. Der Ordnername ist die ID. Typordner und Prop-Kategorien beschreiben [Gegenstand](../../architektur/asset-vertrag/gegenstand.md) und [Prop](../../architektur/asset-vertrag/prop.md). Lege dort nichts an, solange der Vertrag „gilt ab“ nennt, sonst meldet der Validator `content.unknown-file`.
 
 ## Einen Raum sichtbar machen
 
