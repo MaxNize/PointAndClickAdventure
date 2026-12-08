@@ -48,4 +48,4 @@ export type { Game } from "./game.ts";
 export type { Item, ItemType } from "./item.ts";
 export { ITEM_TYPES } from "./item.ts";
 export type { Prop } from "./prop.ts";
-export type { CharacterPlacement, Hotspot, ItemPlacement, Room, RoomAnimation } from "./room.ts";
+export type { CharacterPlacement, Hotspot, ItemPlacement, PropPlacement, Room, RoomAnimation } from "./room.ts";

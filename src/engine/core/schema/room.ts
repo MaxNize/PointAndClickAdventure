@@ -47,6 +47,15 @@ const characterPlacement = z.strictObject({
   give: itemEffects.optional(),
 });
 
+/** Wiederverwendbare Deko ohne Verben (FA-E-27). `flip` spiegelt waagerecht um den Anker, angezeigt ab FA-E-28. */
+const propPlacement = z.strictObject({
+  prop: id,
+  x: z.number(),
+  y: z.number(),
+  flip: z.boolean().optional(),
+  visibleIf: condition.optional(),
+});
+
 const roomAnimation = z.strictObject({
   part: id,
   duration: positive,
@@ -78,6 +87,7 @@ export const room = z.strictObject({
   animations: z.array(roomAnimation).optional(),
   items: z.array(itemPlacement).optional(),
   characters: z.array(characterPlacement).optional(),
+  props: z.array(propPlacement).optional(),
   onEnter: effectList.optional(),
 });
 
@@ -85,4 +95,5 @@ export type Room = z.infer<typeof room>;
 export type Hotspot = z.infer<typeof hotspot>;
 export type CharacterPlacement = z.infer<typeof characterPlacement>;
 export type ItemPlacement = z.infer<typeof itemPlacement>;
+export type PropPlacement = z.infer<typeof propPlacement>;
 export type RoomAnimation = z.infer<typeof roomAnimation>;

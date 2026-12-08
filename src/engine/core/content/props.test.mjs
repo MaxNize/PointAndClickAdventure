@@ -5,6 +5,9 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { repoRoot } from "../../../../tools/check/docs/lib.mjs";
 import { readContent } from "../../../../tools/content/readContent.mjs";
+import { createRuntime } from "../runtime/runtime.ts";
+import { initialGameState } from "../runtime/state.ts";
+import { sceneActors } from "../scene/actors.ts";
 import { classifyPath } from "./paths.ts";
 import { validateContent } from "./validate.ts";
 
@@ -109,6 +112,65 @@ test("FA-E-26: auch eine ungültige erste Datei belegt die ID, die zweite wird n
   const { content, errors } = validateContent(files);
   assert.deepEqual(codes(errors), ["content.schema content/props/deko/hocker/prop.json", "prop.id-duplicate content/props/moebel/hocker/prop.json"]);
   assert.equal(content.props.has("hocker"), false);
+});
+
+const ROOM = "content/rooms/testraum/room.json";
+/** Testinhalt mit Prop `stuhl-holz` und den Platzierungen `placements` im Raum `testraum`. */
+function withPlacements(placements) {
+  const files = withProp(fixture(), "moebel", "stuhl-holz");
+  files[ROOM] = { ...files[ROOM], props: placements };
+  return files;
+}
+
+test("FA-E-27: 1 Platzierung auf eine nicht vorhandene Prop-ID ergibt genau 1 Fehler content.ref-missing mit Feldpfad props.0", () => {
+  const { errors } = validateContent(withPlacements([{ prop: "gibt-es-nicht", x: 500, y: 900 }]));
+  assert.deepEqual(errors.map((e) => `${e.code} ${e.file} ${e.message}`), [
+    `content.ref-missing ${ROOM} props.0: Prop „gibt-es-nicht“ gibt es nicht`,
+  ]);
+});
+
+test("FA-E-27: Platzierungen vorhandener Props ergeben 0 Fehler, auch mehrfach, gespiegelt und mit visibleIf", () => {
+  const files = withPlacements([
+    { prop: "stuhl-holz", x: 500, y: 900 },
+    { prop: "stuhl-holz", x: 800, y: 980, flip: true },
+    { prop: "stuhl-holz", x: 1100, y: 950, flip: false, visibleIf: { not: { flag: "kugel-blau" } } },
+  ]);
+  const { content, errors } = validateContent(files);
+  assert.deepEqual(errors, []);
+  assert.equal(content.rooms.get("testraum")?.def.props?.length, 3);
+});
+
+test("FA-E-27: visibleIf einer Platzierung zählt für content.flag-never-set", () => {
+  const { errors } = validateContent(withPlacements([{ prop: "stuhl-holz", x: 500, y: 900, visibleIf: { flag: "nie-gesetzt" } }]));
+  assert.deepEqual(errors.map((e) => `${e.code} ${e.message}`), ["content.flag-never-set props.0.visibleIf: Flag „nie-gesetzt“ wird nirgends gesetzt"]);
+});
+
+test("FA-E-27: Platzierung ohne Pflichtfeld, mit Verben oder flip als Text wird mit content.schema abgelehnt", () => {
+  const cases = [
+    [{ prop: "stuhl-holz", x: 500 }, /props\.0\.y/],
+    [{ prop: "stuhl-holz", x: 500, y: 900, verbs: { look: [] } }, /props\.0/],
+    [{ prop: "stuhl-holz", x: 500, y: 900, flip: "ja" }, /props\.0\.flip/],
+  ];
+  for (const [placement, where] of cases) {
+    // Ohne gültige room.json fehlt der Raum, Folgefehler in anderen Dateien zählen hier nicht.
+    const inRoom = validateContent(withPlacements([placement])).errors.filter((e) => e.file === ROOM);
+    assert.ok(inRoom.length > 0 && inRoom.every((e) => e.code === "content.schema"), JSON.stringify(placement));
+    assert.match(inRoom.map((e) => e.message).join("\n"), where);
+  }
+});
+
+test("FA-E-27: ein Raum mit props stört das Spiel nicht, die Platzierungen werden bis FA-E-28 nicht gezeichnet", () => {
+  const files = withPlacements([{ prop: "stuhl-holz", x: 500, y: 900, flip: true }]);
+  const { content, errors } = validateContent(files);
+  assert.deepEqual(errors, []);
+  const without = validateContent(fixture()).content;
+  const state = initialGameState(content, "testraum", "start");
+  const keys = (c) => sceneActors(c, "testraum", "start", state).actors.map((a) => a.key);
+  assert.deepEqual(keys(content), keys(without));
+  const rt = createRuntime(content, { room: "testraum", spawn: "start" });
+  assert.deepEqual(rt.dispatch({ type: "walkTo", point: [600, 900] }), { ok: true });
+  for (let i = 0; i < 1000 && rt.state.player.path.length > 0; i++) rt.tick(50);
+  assert.equal(rt.state.player.path.length, 0);
 });
 
 test("FA-E-25: Pfade unter content/props/ werden mit Kategorie zugeordnet, Props ohne Kategorie sind unbekannt", () => {

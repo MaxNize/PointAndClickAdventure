@@ -8,7 +8,7 @@ Anders als die Klassendiagramme zeigen sie das **Zielmodell** aus dem [Asset-Ver
 
 | Stand | Entitäten |
 |---|---|
-| Zod-Schema in `src/engine/core/schema` | `GAME`, `ROOM` mit allem, was `room.json` enthält, `CHARACTER`, `ANIMATION`, `DIALOG` mit Knoten, Zeilen und Optionen, `CUTSCENE`, `EFFECT`, `CONDITION`, `ITEM`, `ITEM_COMBINATION`, `PROP` |
+| Zod-Schema in `src/engine/core/schema` | `GAME`, `ROOM` mit allem, was `room.json` enthält, `CHARACTER`, `ANIMATION`, `DIALOG` mit Knoten, Zeilen und Optionen, `CUTSCENE`, `EFFECT`, `CONDITION`, `ITEM`, `ITEM_COMBINATION`, `PROP`, `PROP_PLACEMENT` |
 | nur Vertragsentwurf, noch ohne Schema | `RECIPE` ([Gegenstand](asset-vertrag/gegenstand.md)), `WALKTHROUGH_STEP`, `STATE`, `INVENTORY_ENTRY` ([Lösungsweg und Zustand](asset-vertrag/ablauf.md)) |
 | ohne eigene Datei | `FLAG` |
 
@@ -79,6 +79,12 @@ erDiagram
         int index PK
         id character FK
     }
+    PROP_PLACEMENT {
+        id room PK, FK
+        int index PK "derselbe Prop darf mehrfach stehen"
+        id prop FK
+        boolean flip
+    }
     CHARACTER {
         id id PK
         string name
@@ -125,6 +131,8 @@ erDiagram
     ITEM ||..o{ ITEM_PLACEMENT : "item"
     ROOM ||--o{ CHARACTER_PLACEMENT : "characters"
     CHARACTER ||..o{ CHARACTER_PLACEMENT : "character"
+    ROOM ||--o{ PROP_PLACEMENT : "props"
+    PROP ||..o{ PROP_PLACEMENT : "prop"
     CHARACTER ||--o{ ANIMATION : "animations.json"
     ITEM ||--o{ ITEM_COMBINATION : "combine"
     ITEM ||..o{ ITEM_COMBINATION : "Partner"

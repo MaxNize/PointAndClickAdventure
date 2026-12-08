@@ -162,6 +162,7 @@ classDiagram
     Room *-- "*" Hotspot : hotspots
     Room *-- "*" CharacterPlacement : characters
     Room *-- "*" ItemPlacement : items
+    Room *-- "*" PropPlacement : props, mit flip und visibleIf
     Room *-- "*" RoomAnimation : animations
     RoomAnimation *-- "1..*" Keyframe
 
@@ -189,8 +190,10 @@ classDiagram
     Hotspot ..> RoomEntry : exit.room per ID
     CharacterPlacement ..> CharacterEntry : per ID
     ItemPlacement ..> ItemEntry : per ID
+    PropPlacement ..> PropEntry : per ID
     Effect ..> Dialog : startDialog per ID
     Effect ..> Cutscene : startCutscene per ID
     <<type>> PropEntry
     <<Zod>> Prop
+    <<Zod>> PropPlacement
 ```
