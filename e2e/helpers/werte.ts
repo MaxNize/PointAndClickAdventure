@@ -12,6 +12,19 @@ export const characterFile = (id: string) => fixturePath(`content/characters/${i
 export const animationsFile = (id: string) => fixturePath(`content/characters/${id}/animations.json`);
 export const readJson = <T>(file: string) => JSON.parse(fs.readFileSync(file, "utf8")) as T;
 
+/**
+ * Wie `readJson`, aber `undefined`, solange die Datei kein vollständiges JSON ist: Der Dev-Server schreibt sie nicht
+ * atomar, ein Lesen mitten im Schreiben sieht sie leer oder halb. Für `expect.poll`, das bei einer Ausnahme abbricht.
+ */
+export function readJsonWhenComplete<T>(file: string): T | undefined {
+  try {
+    return readJson<T>(file);
+  } catch (e) {
+    if (e instanceof SyntaxError) return undefined;
+    throw e;
+  }
+}
+
 /** Feld des Panels, `field` wie `data-field`: `height`, `speed` oder `duration:<animation>`. */
 export const valueRow = (page: Page, field: string) => page.locator(`[data-tool="werte"] [data-field="${field}"]`);
 

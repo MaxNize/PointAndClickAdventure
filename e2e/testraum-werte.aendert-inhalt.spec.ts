@@ -10,7 +10,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { fixtureCharacters, openTestraum } from "./helpers/testraum";
-import { animationsFile, characterFile, readJson, setValue, valueRow, werteParam, type AnimationsJson, type CharacterJson } from "./helpers/werte";
+import { animationsFile, characterFile, readJson, readJsonWhenComplete, setValue, valueRow, werteParam, type AnimationsJson, type CharacterJson } from "./helpers/werte";
 
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const CONTENT = "e2e/fixtures/content/";
@@ -122,7 +122,7 @@ test("FA-DEV-22: Speichern schreibt height, speed und duration in die Dateien, n
     const before = outsideSnapshot();
     await saveButton(page).click();
     await expect(page.getByTestId("testraum-werte-status")).toHaveAttribute("data-state", "saved");
-    await expect.poll(() => readJson<CharacterJson>(FILES[0]!).speed).toBe(next.speed);
+    await expect.poll(() => readJsonWhenComplete<CharacterJson>(FILES[0]!)?.speed).toBe(next.speed);
     // Nur die geänderten Felder, Reihenfolge der Schlüssel wie vorher.
     expect(JSON.stringify(readJson(FILES[0]!))).toBe(JSON.stringify({ ...character, height: next.height, speed: next.speed }));
     expect(JSON.stringify(readJson(FILES[1]!))).toBe(JSON.stringify({ ...animations, walk: { ...animations.walk, duration: next.walk } }));
@@ -155,7 +155,7 @@ test("FA-DEV-22: Speichern direkt nach dem Tippen, ohne Enter und ohne andere Ä
     await valueRow(page, "speed").locator("input").fill(String(character.speed + 25));
     await saveButton(page).click();
     await expect(page.getByTestId("testraum-werte-status")).toHaveAttribute("data-state", "saved");
-    await expect.poll(() => readJson<CharacterJson>(FILES[0]!).speed).toBe(character.speed + 25);
+    await expect.poll(() => readJsonWhenComplete<CharacterJson>(FILES[0]!)?.speed).toBe(character.speed + 25);
     await expectShownOriginals(page, { speed: character.speed + 25 });
   });
 });
@@ -193,7 +193,7 @@ test("FA-DEV-22: scheitert das Schreiben der zweiten Datei, nennt die Meldung di
     await expect(status).toHaveAttribute("data-code", "dev.write-failed");
     await expect(status).toContainText(`Geschrieben: ${LOGICAL[0]}`);
     await expect(status).toContainText(`Nicht geschrieben: ${LOGICAL[1]}`);
-    await expect.poll(() => readJson<CharacterJson>(FILES[0]!).speed).toBe(character.speed * 2);
+    await expect.poll(() => readJsonWhenComplete<CharacterJson>(FILES[0]!)?.speed).toBe(character.speed * 2);
     expect(readJson<AnimationsJson>(FILES[1]!).walk!.duration, "animations.json unverändert").toBe(walk);
     await expectShownOriginals(page, { speed: character.speed * 2 });
   });
