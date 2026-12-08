@@ -137,5 +137,6 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `testraum.tool-invalid` | Testraum: `werkzeuge/<gruppe>/<werkzeug>/index.ts` exportiert kein Werkzeug als Default (FA-DEV-17) |
 | `testraum.tool-duplicate` | Testraum: zwei Werkzeuge mit derselben `id`, das zweite fehlt (FA-DEV-17) |
 | `testraum.tool-failed` | Testraum: Ein Werkzeug warf bei einem Zeigerereignis auf der Bühne. Die anderen Werkzeuge und der Klick laufen weiter (FA-DEV-17) |
+| `testraum.hilfslinien-invalid` | Testraum: `w.hilfslinien` ist keine Liste ohne Doppelte aus `flaeche`, `weg`, `fuss`, `drehpunkte`, `rahmen`, `tiefe`. Die Einstellung fällt aus dem Setup, keine Hilfe ist an (FA-DEV-21) |
 | `render.frame-failed` | Testraum: Ausnahme in einem Frame, z. B. ein rohes Asset beim Zeichnen. Die Schleife läuft weiter, die Statuszeile meldet es einmal je Fehlerfolge (FA-DEV-17) |
 

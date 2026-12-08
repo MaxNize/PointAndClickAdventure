@@ -106,6 +106,12 @@ Eine Geste reicht vom `down` bis zum nächsten `down`. Ein verbrauchtes `down` v
 
 **Tests:** Unit-Tests liegen neben dem Code. E2E-Helfer in `e2e/helpers/testraum.ts`: `openTestraum`, `playerActor`, `waitForEpoch`, `clickStage` und `walkTo` (Ziel ist der Raumpunkt des geklickten Pixels, ein Pixel misst auf der Bühne mehr als 2 Einheiten, `unitsPerPixel`), `stageValues`, `engineErrors`, `fixtureCharacters`. Anker und Zustand wie im Spiel aus `e2e/helpers/raum.ts`. Hot Reload erreicht die Seite per Fast Refresh ohne Neuladen (`e2e/testraum.aendert-inhalt.spec.ts`). `src/main.tsx` darf keine Fast-Refresh-Grenze sein (keine großgeschriebene Variable auf oberster Ebene): Sonst importiert es sich selbst mit Zeitstempel und läuft bei einer Inhaltsänderung während des Ladens zweimal, mit zwei Seiten im DOM. Den Fall prüft dieselbe Spec. `tools/dev/auslieferung.test.mjs` baut für die Produktion und prüft, dass Testraum und Figuren-Vorschau fehlen, auch ihr CSS.
 
+### FA-DEV-21 Hilfslinien
+
+Feld **Hilfslinien** (`werkzeuge/ansicht/hilfslinien/`): Kästchen blenden über der Bühne begehbare Fläche mit Löchern, Restweg, Fußpunkt, Drehpunkte der gezeigten Ansicht, Rahmen und Tiefenlinien (fern, nah) des gewählten Akteurs (`ctx.selected`) ein. Einstellung `w.hilfslinien=["weg","drehpunkte",…]`, ungültig: `testraum.hilfslinien-invalid`. Darunter Pose, Ansicht, Zustand, laufende Animation, Tiefenskalierung (`depthScale`), effektives Tempo (`speed` × Skalierung wie in `advance`, Einheiten je Sekunde Spielzeit) und, mit `walk` in der Ansicht, die Strecke je Durchlauf, auch in Figurkoordinaten (`speed` × `duration` × viewBox-Höhe / `height`): Weicht sie von der Schrittlänge der Beine ab, rutscht die Figur.
+
+Eine Drehpunkt-Marke liegt am `pivots`-Punkt durch die Bildschirmmatrix des Elternelements seines Teils, also mit Pose, Tiefe, Spiegelung und laufender Animation der Elternteile. Kein Re-Render je Frame: `ui/live.ts` setzt DOM-Attribute nach jedem Render (Pause, `restage`, Hot Reload), synchron bei `actorMoved` und `actorActivityChanged` (die Pose hinkt keinen Frame nach) und je Frame für alles, was GSAP bewegt. Jede Zeile trägt den ungerundeten Wert in `data-value` (`data-testid="hilfslinien-<feld>"`), jede Marke `data-guide="pivot"` und `data-part`. Wirft der Abgleich: `testraum.tool-failed`.
+
 ## Grenzen
 
 - Je Figur steht höchstens ein Exemplar auf der Bühne, weil der Schlüssel eines Akteurs aus der Figur-ID entsteht.
