@@ -1,0 +1,116 @@
+// Tests zum Ziehen auf der Bühne (FA-DEV-18): Ein gesetzter Akteur folgt dem Zeiger und landet beim Loslassen genau
+// am Ablegepunkt im Setup, ein Klick wählt nur aus, `cancel` stellt zurück, der Klick nach dem Ziehen läuft nicht,
+// Doppelklick übernimmt eine gesetzte Figur als Spielfigur. Kontext und Bühne sind Attrappen ohne DOM.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { deriveContent } from "../../../../buehne/derive.ts";
+import { emptySetup, place } from "../../../../setup/setup.ts";
+import { createDragHandler, DRAG_THRESHOLD_PX } from "./ziehen.ts";
+
+const base = {
+  rooms: new Map(), dialogs: new Map(), cutscenes: new Map(),
+  characters: new Map(["figur-a", "figur-b"].map((id) => [id, { def: { name: id }, svg: "<svg/>", file: "" }])),
+  items: new Map([["kugel", { def: { name: "Kugel" }, worldSvg: "<svg/>", file: "" }]]),
+};
+const B = "figur-figur-b";
+
+function fakeCtx() {
+  const setup = [
+    place({ kind: "character", ref: "figur-b", x: 300, y: 700, facing: "left" }),
+    place({ kind: "item", ref: "kugel", x: 1500, y: 900, facing: "front" }),
+  ].reduce((s, change) => change(s), emptySetup("figur-a"));
+  const log = { placed: [], restaged: [], selected: [], captured: [] };
+  const ctx = {
+    base: { content: base, errors: [] }, content: deriveContent(base, setup), setup,
+    runtime: { state: { player: { x: 960, y: 860, facing: "front", path: [] }, figures: new Map() } },
+    scene: { element: { setPointerCapture: (id) => log.captured.push(id) }, place: (key, pose) => log.placed.push([key, pose]) },
+    restage: (change) => log.restaged.push(change(setup)),
+    select: (key) => log.selected.push(key),
+  };
+  return { ctx, log };
+}
+const ev = (type, [x, y], actor, extra = {}) => ({
+  type, point: [x, y], ...(actor ? { actor } : {}),
+  event: { button: 0, pointerId: 7, clientX: x / 2, clientY: y / 2, detail: 1, ...extra },
+});
+
+test("FA-DEV-18: Ziehen: Akteur folgt dem Zeiger, beim Loslassen genau am Ablegepunkt im Setup, Klick danach läuft nicht", () => {
+  const { ctx, log } = fakeCtx();
+  const drag = createDragHandler();
+  assert.equal(drag(ctx, ev("down", [300, 690], B)), true);
+  assert.deepEqual(log.selected, [B]);
+  assert.deepEqual(log.captured, [7]);
+  assert.equal(drag(ctx, ev("move", [600, 800])), true);
+  assert.deepEqual(log.placed.at(-1), [B, { x: 600, y: 800, facing: "left" }]);
+  assert.equal(drag(ctx, ev("up", [1000.4, 900.6])), true);
+  assert.equal(log.restaged.length, 1);
+  assert.deepEqual(log.restaged[0].placed[0], { kind: "character", ref: "figur-b", x: 1000, y: 901, facing: "left" });
+  // Nach dem Loslassen: `cancel` (lostpointercapture) ändert nichts, das `click` derselben Geste ist verbraucht.
+  assert.equal(drag(ctx, ev("cancel", [1000, 900])), false);
+  assert.equal(drag(ctx, ev("click", [1000, 900])), true);
+  assert.equal(drag(ctx, ev("click", [1000, 900])), false, "ein späterer Klick läuft wieder");
+  assert.equal(log.restaged.length, 1);
+});
+
+test("FA-DEV-18: Ziehen: Ablegepunkt außerhalb der begehbaren Fläche wird wie im Setup in die Fläche geholt", () => {
+  const { ctx, log } = fakeCtx();
+  const drag = createDragHandler();
+  drag(ctx, ev("down", [1500, 890], "gegenstand-kugel"));
+  drag(ctx, ev("move", [1500, 300]));
+  drag(ctx, ev("up", [1500, 300]));
+  assert.deepEqual(log.placed.at(-1), ["gegenstand-kugel", { x: 1500, y: 600, facing: "front" }]);
+  assert.deepEqual(log.restaged[0].placed[1], { kind: "item", ref: "kugel", x: 1500, y: 600, facing: "front" });
+});
+
+test("FA-DEV-18: Klick ohne Bewegung wählt nur aus, cancel mitten im Ziehen stellt den Akteur zurück", () => {
+  const { ctx, log } = fakeCtx();
+  const drag = createDragHandler();
+  drag(ctx, ev("down", [300, 690], B));
+  const small = DRAG_THRESHOLD_PX - 1;
+  assert.equal(drag(ctx, { ...ev("move", [300, 690]), event: { clientX: 150 + small, clientY: 345 } }), true);
+  assert.deepEqual(log.placed, [], "unter der Schwelle bewegt sich nichts");
+  drag(ctx, ev("up", [300, 690]));
+  assert.equal(drag(ctx, ev("click", [300, 690])), true);
+  assert.deepEqual(log.restaged, []);
+
+  drag(ctx, ev("down", [300, 690], B));
+  drag(ctx, ev("move", [800, 900]));
+  assert.equal(drag(ctx, ev("cancel", [800, 900])), true);
+  assert.deepEqual(log.placed.at(-1), [B, { x: 300, y: 700, facing: "left" }]);
+  assert.equal(drag(ctx, ev("up", [800, 900])), false);
+  assert.deepEqual(log.restaged, []);
+});
+
+test("FA-DEV-18: Spielfigur, leere Bühne und rechte Taste gehören nicht dem Werkzeug", () => {
+  const { ctx, log } = fakeCtx();
+  const drag = createDragHandler();
+  assert.equal(drag(ctx, ev("down", [960, 850], "player")), false);
+  assert.equal(drag(ctx, ev("move", [970, 850])), false);
+  assert.equal(drag(ctx, ev("click", [960, 850], "player")), false);
+  assert.equal(drag(ctx, ev("down", [100, 100])), false);
+  assert.equal(drag(ctx, ev("down", [300, 690], B, { button: 2 })), false);
+  assert.deepEqual(log.selected, []);
+});
+
+test("FA-DEV-18: Doppelklick auf eine gesetzte Figur macht sie zur Spielfigur, die bisherige steht an ihrer Stelle", () => {
+  const { ctx, log } = fakeCtx();
+  const drag = createDragHandler();
+  drag(ctx, ev("down", [300, 690], B));
+  drag(ctx, ev("up", [300, 690]));
+  drag(ctx, ev("click", [300, 690]));
+  assert.deepEqual(log.restaged, []);
+  drag(ctx, ev("down", [300, 690], B));
+  drag(ctx, ev("up", [300, 690]));
+  // Mit Pointer-Capture trifft das `click` die Bühne, nicht den Akteur.
+  assert.equal(drag(ctx, ev("click", [300, 690], undefined, { detail: 2 })), true);
+  assert.equal(log.restaged.length, 1);
+  assert.equal(log.restaged[0].player, "figur-b");
+  assert.deepEqual(log.restaged[0].playerAt, { x: 300, y: 700, facing: "left" });
+  assert.deepEqual(log.restaged[0].placed.find((p) => p.ref === "figur-a"), { kind: "character", ref: "figur-a", x: 960, y: 860, facing: "front" });
+  assert.equal(log.selected.at(-1), "player");
+
+  drag(ctx, ev("down", [1500, 890], "gegenstand-kugel"));
+  drag(ctx, ev("up", [1500, 890]));
+  drag(ctx, ev("click", [1500, 890], undefined, { detail: 2 }));
+  assert.equal(log.restaged.length, 1, "Gegenstände werden keine Spielfigur");
+});
