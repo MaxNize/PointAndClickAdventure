@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { emptySetup } from "../../../setup/setup.ts";
-import { animationNote, animationRows, formatSeconds, missingParts, parseLoop, playOnce, turnTo } from "./animation.ts";
+import { animationNote, animationRows, formatSeconds, loopState, loopText, missingParts, parseLoop, playOnce, turnTo } from "./animation.ts";
 
 const track = (part) => ({ part, keyframes: [{ t: 0, rotate: 0 }] });
 const ANIMATIONS = {
@@ -64,4 +64,18 @@ test("FA-DEV-19: Blickrichtung ändert nur facing, für Spielfigur und gesetzte 
 test("FA-DEV-19: Dauer mit Dezimalkomma", () => {
   assert.equal(formatSeconds(0.8), "0,8 s");
   assert.equal(formatSeconds(2), "2 s");
+});
+
+test("FA-DEV-19: Schleife nur erzwungen, wenn es Akteur und Animation gibt, sonst sagt das Feld warum", () => {
+  const loop = { actor: "player", name: "wink" };
+  const ref = { kind: "character", ref: "figur-a" };
+  assert.equal(loopState(undefined, ref, ANIMATIONS), "none");
+  assert.equal(loopState(loop, undefined, ANIMATIONS), "off-stage");
+  assert.equal(loopState(loop, ref, { idle: ANIMATIONS.idle }), "missing");
+  assert.equal(loopState(loop, ref, undefined), "missing");
+  assert.equal(loopState(loop, ref, ANIMATIONS), "running");
+  assert.equal(loopText(undefined, "none"), "Keine Schleife.");
+  assert.equal(loopText(loop, "running"), "Schleife: wink (player)");
+  assert.match(loopText(loop, "missing"), /Animation fehlt/);
+  assert.match(loopText(loop, "off-stage"), /nicht auf der Bühne/);
 });

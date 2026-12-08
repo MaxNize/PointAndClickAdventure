@@ -70,24 +70,25 @@ export function playOnceAndRecord(page: Page, name: string, durationS: number): 
 
 /**
  * `steady`: `data-animation` war die ganze Wartezeit `name`. `ms`: Zeit nach der Wartezeit bis zur ersten Änderung
- * eines transform von Frame zu Frame, -1 ohne Änderung binnen 1 s. `animation`: `data-animation` in diesem Moment.
+ * von transform oder opacity eines Teils von Frame zu Frame, -1 ohne Änderung im Fenster. `animation`:
+ * `data-animation` in diesem Moment.
  */
 export type StillRunning = { steady: boolean; ms: number; animation: string | null };
 
 /**
  * Wartet im Browser `waitS` Sekunden (das Kriterium misst diese Zeit) und prüft dann je Frame, ob sich ein Teil der
- * sichtbaren Ansicht noch bewegt. Verglichen wird mit dem vorigen Frame: Eine Schleife steht nach ganzen Durchläufen
+ * sichtbaren Ansicht noch bewegt, höchstens `windowS` Sekunden lang (mindestens 1 s). Verglichen wird mit dem vorigen Frame: Eine Schleife steht nach ganzen Durchläufen
  * wieder in der Startpose, ein Vergleich mit der Ruhepose bewiese nichts.
  */
-export function stillRunningAfter(page: Page, name: string, waitS: number): Promise<StillRunning> {
+export function stillRunningAfter(page: Page, name: string, waitS: number, windowS = 1): Promise<StillRunning> {
   return playerActor(page).evaluate(
-    (outer, { name, waitMs }) =>
+    (outer, { name, waitMs, windowMs }) =>
       new Promise<StillRunning>((resolve) => {
         const parts = () =>
           [...outer.querySelectorAll('[id^="player--view-"]:not([display="none"]) [data-part]')].filter(
             (p) => p.getAttribute("data-part") !== "anchor",
           );
-        const pose = () => parts().map((p) => p.getAttribute("transform")).join("|");
+        const pose = () => parts().map((p) => `${p.getAttribute("transform")};${p.getAttribute("opacity")}`).join("|");
         const start = performance.now();
         let steady = true;
         let previous: string | undefined;
@@ -98,13 +99,13 @@ export function stillRunningAfter(page: Page, name: string, waitS: number): Prom
           else {
             const current = pose();
             if (previous !== undefined && current !== previous) return resolve({ steady, ms: now - start - waitMs, animation });
-            if (now - start - waitMs > 1000) return resolve({ steady, ms: -1, animation });
+            if (now - start - waitMs > windowMs) return resolve({ steady, ms: -1, animation });
             previous = current;
           }
           requestAnimationFrame(frame);
         };
         requestAnimationFrame(frame);
       }),
-    { name, waitMs: waitS * 1000 },
+    { name, waitMs: waitS * 1000, windowMs: Math.max(1, windowS) * 1000 },
   );
 }

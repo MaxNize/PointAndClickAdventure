@@ -8,8 +8,8 @@ import type { BuiltRoom } from "../../../../../render/roomSvg.ts";
 import { setTool } from "../../../setup/setup.ts";
 import { actorRef, toolSetting, type ActorRef, type TestraumContext } from "../../../shell/tool.ts";
 import {
-  animationNote, animationRows, FACINGS, formatSeconds, parseLoop, playOnce, SPEAK_MS, TOOL_ID, turnTo,
-  type AnimationRow, type LoopSetting,
+  animationNote, animationRows, FACINGS, formatSeconds, loopState, loopText, parseLoop, playOnce, SPEAK_MS, TOOL_ID, turnTo,
+  type AnimationRow, type LoopSetting, type LoopState,
 } from "./animation.ts";
 import "./animation.css";
 
@@ -21,12 +21,19 @@ function viewParts(scene: BuiltRoom | undefined, actor: string, view: View): Rea
   return new Set([...(group?.querySelectorAll("[data-part]") ?? [])].map((el) => el.getAttribute("data-part") ?? ""));
 }
 
-/** Schleife aus dem Setup am Animator der Bühne erzwingen. Ungültige Einstellung: melden und entfernen. */
-function useForcedLoop(ctx: TestraumContext): LoopSetting | undefined {
+type Loop = { loop: LoopSetting | undefined; state: LoopState };
+
+/**
+ * Schleife aus dem Setup am Animator der Bühne erzwingen, nur wenn es die Animation gibt. Sonst gilt der Zustand und
+ * das Feld sagt, warum. Ungültige Einstellung: melden und entfernen.
+ */
+function useForcedLoop(ctx: TestraumContext): Loop {
   const raw = toolSetting(ctx.setup, TOOL_ID);
   const loop = parseLoop(raw);
   const invalid = raw !== undefined && !loop;
-  const animator = loop ? ctx.scene?.animators?.get(loop.actor) : undefined;
+  const ref = loop && actorRef(ctx, loop.actor);
+  const state = loopState(loop, ref, ref && ctx.content.characters.get(ref.ref)?.animations);
+  const animator = state === "running" ? ctx.scene?.animators?.get(loop!.actor) : undefined;
   const name = loop?.name;
   useEffect(() => {
     if (!animator || name === undefined) return undefined;
@@ -39,7 +46,7 @@ function useForcedLoop(ctx: TestraumContext): LoopSetting | undefined {
     report({ code: "testraum.animation-invalid", message: `w.${TOOL_ID}: erwartet {"actor":"<akteur>","name":"<animation>"}` });
     update(setTool(TOOL_ID, undefined));
   }, [invalid, report, update]);
-  return loop;
+  return { loop, state };
 }
 
 function Row({ row, looping, onOnce, onLoop }: { row: AnimationRow; looping: boolean; onOnce(): void; onLoop(): void }) {
@@ -86,12 +93,11 @@ function AnimationList({ ctx, actor, target, loop }: Props & { actor: string; ta
   );
 }
 
-function LoopControls({ ctx, loop }: Props & { loop: LoopSetting | undefined }) {
-  const missing = loop !== undefined && !ctx.scene?.animators?.has(loop.actor);
+function LoopControls({ ctx, loop, state }: Props & Loop) {
   return (
     <div className="tr-anim-loop">
-      <p className="tr-note" data-testid="animation-schleife">
-        {loop ? `Schleife: ${loop.name} (${loop.actor})${missing ? ", Akteur steht nicht auf der Bühne" : ""}` : "Keine Schleife."}
+      <p className="tr-note" data-testid="animation-schleife" data-state={state}>
+        {loopText(loop, state)}
       </p>
       <button type="button" data-testid="animation-stopp" disabled={!loop} onClick={() => ctx.update(setTool(TOOL_ID, undefined))}>
         Stopp
@@ -100,7 +106,7 @@ function LoopControls({ ctx, loop }: Props & { loop: LoopSetting | undefined }) 
   );
 }
 
-function PoseControls({ ctx, actor }: Props & { actor: string }) {
+function PoseControls({ ctx, actor, looping }: Props & { actor: string; looping: boolean }) {
   return (
     <div className="tr-anim-pose">
       <span>Blickrichtung</span>
@@ -111,9 +117,10 @@ function PoseControls({ ctx, actor }: Props & { actor: string }) {
           </button>
         ))}
       </div>
-      <button type="button" data-testid="animation-sprechen" onClick={() => ctx.runtime.speak(actor, SPEAK_MS)}>
+      <button type="button" data-testid="animation-sprechen" disabled={looping} onClick={() => ctx.runtime.speak(actor, SPEAK_MS)}>
         Sprechen ({formatSeconds(SPEAK_MS / 1000)})
       </button>
+      {looping && <p className="tr-note">Die Schleife verdeckt talk. Zum Sprechen erst „Stopp“.</p>}
     </div>
   );
 }
@@ -121,7 +128,7 @@ function PoseControls({ ctx, actor }: Props & { actor: string }) {
 export function AnimationPanel({ ctx }: Props) {
   const actor = ctx.selected;
   const ref = actorRef(ctx, actor);
-  const loop = useForcedLoop(ctx);
+  const { loop, state } = useForcedLoop(ctx);
   const note = animationNote(ref, ref && ctx.content.characters.get(ref.ref));
   return (
     <>
@@ -137,8 +144,8 @@ export function AnimationPanel({ ctx }: Props) {
           <AnimationList ctx={ctx} actor={actor} target={ref} loop={loop} />
         </>
       )}
-      <LoopControls ctx={ctx} loop={loop} />
-      {ref?.kind === "character" && <PoseControls ctx={ctx} actor={actor} />}
+      <LoopControls ctx={ctx} loop={loop} state={state} />
+      {ref?.kind === "character" && <PoseControls ctx={ctx} actor={actor} looping={state === "running" && loop?.actor === actor} />}
     </>
   );
 }

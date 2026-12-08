@@ -61,6 +61,27 @@ export function parseLoop(value: unknown): LoopSetting | undefined {
   return isText(actor) && isText(name) ? { actor, name } : undefined;
 }
 
+/**
+ * Zustand der Schleife: `off-stage`, wenn der Akteur nicht auf der Bühne steht, `missing`, wenn seine animations.json
+ * die Animation nicht (mehr) hat, z. B. nach Hot Reload. Nur bei `running` wird sie erzwungen, sonst gilt der Zustand.
+ */
+export type LoopState = "none" | "off-stage" | "missing" | "running";
+
+export function loopState(loop: LoopSetting | undefined, ref: ActorRef | undefined, animations: Animations | undefined): LoopState {
+  if (!loop) return "none";
+  if (!ref) return "off-stage";
+  return animations?.[loop.name] ? "running" : "missing";
+}
+
+/** Text zur Schleife im Feld */
+export function loopText(loop: LoopSetting | undefined, state: LoopState): string {
+  if (!loop || state === "none") return "Keine Schleife.";
+  const head = `Schleife: ${loop.name} (${loop.actor})`;
+  if (state === "off-stage") return `${head}. Der Akteur steht nicht auf der Bühne.`;
+  if (state === "missing") return `${head}. Animation fehlt in animations.json, es läuft der Zustand.`;
+  return head;
+}
+
 /** Effekt für „Einmal“, wie im Spiel: `playAnimation`, für die Spielfigur ohne `character`. */
 export function playOnce(actor: string, ref: ActorRef, name: string): Effect {
   return actor === PLAYER ? { type: "playAnimation", animation: name } : { type: "playAnimation", animation: name, character: ref.ref };

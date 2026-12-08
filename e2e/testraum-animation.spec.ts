@@ -26,7 +26,7 @@ async function loopAndStop(page: Page, name: string, duration: number, view: { v
   await animationRow(page, name).getByRole("button", { name: "Schleife" }).click();
   await expect(player).toHaveAttribute("data-animation-forced", name);
   await expect(player).toHaveAttribute("data-animation", name);
-  const running = await stillRunningAfter(page, name, 2 * duration);
+  const running = await stillRunningAfter(page, name, 2 * duration, duration);
   expect(running.steady, `${view.view}: data-animation blieb die gewählte`).toBe(true);
   expect(running.animation, `${view.view}: data-animation nach 2 × duration`).toBe(name);
   if (view.tracks > 0) expect(running.ms, `${view.view}: ms bis zur nächsten Bewegung (-1: keine)`).toBeGreaterThanOrEqual(0);
@@ -74,11 +74,13 @@ test("FA-DEV-19: das Feld listet jede Animation der Figur, ohne fehlende Teile",
 });
 
 test("FA-DEV-19: Blickrichtung über das Setup, die Schleife übersteht den Wechsel und das Neuladen", async ({ page }) => {
-  const c = animationCases().find((x) => x.name !== "idle")!;
-  await openTestraum(page, `figur=${c.character}&at=${AT},right`);
+  // Eine Animation mit side, aber ohne back (z. B. talk von figur-a): So läuft auch der Rückfall auf idle.
+  const c = animationCases().find((x) => x.views.some((v) => v.view === "side") && !x.views.some((v) => v.view === "back"));
+  expect(c, "Testfigur mit einer Animation in side, aber ohne back").toBeDefined();
+  await openTestraum(page, `figur=${c!.character}&at=${AT},right`);
   const player = playerActor(page);
-  await animationRow(page, c.name).getByRole("button", { name: "Schleife" }).click();
-  await expect(player).toHaveAttribute("data-animation", c.name);
+  await animationRow(page, c!.name).getByRole("button", { name: "Schleife" }).click();
+  await expect(player).toHaveAttribute("data-animation", c!.name);
 
   const facings = [["back", "back"], ["front", "front"], ["left", "side"]] as const;
   for (const [i, [facing, view]] of facings.entries()) {
@@ -86,17 +88,16 @@ test("FA-DEV-19: Blickrichtung über das Setup, die Schleife übersteht den Wech
     await waitForEpoch(page, i + 1);
     await expect(playerView(page, view)).toBeVisible();
     expect(new URL(page.url()).searchParams.get("at")).toBe(`${AT},${facing}`);
-    await expect(player).toHaveAttribute("data-animation-forced", c.name);
-    // Fehlt der Animation die Ansicht, spielt die Figur dort idle.
-    const defined = c.views.some((v) => v.view === view);
-    await expect(player).toHaveAttribute("data-animation", defined ? c.name : "idle");
+    await expect(player).toHaveAttribute("data-animation-forced", c!.name);
+    // In back fehlt die Animation: Die Figur spielt dort idle, die Schleife bleibt erzwungen.
+    await expect(player).toHaveAttribute("data-animation", view === "back" ? "idle" : c!.name);
   }
 
-  expect(JSON.parse(new URL(page.url()).searchParams.get("w.animation")!)).toEqual({ actor: "player", name: c.name });
+  expect(JSON.parse(new URL(page.url()).searchParams.get("w.animation")!)).toEqual({ actor: "player", name: c!.name });
   await page.reload();
   await waitForEpoch(page, 0);
-  await expect(player).toHaveAttribute("data-animation-forced", c.name);
-  await expect(player).toHaveAttribute("data-animation", c.name);
+  await expect(player).toHaveAttribute("data-animation-forced", c!.name);
+  await expect(player).toHaveAttribute("data-animation", c!.name);
   await page.getByTestId("animation-stopp").click();
   await expect(player).not.toHaveAttribute("data-animation-forced");
   expect(new URL(page.url()).searchParams.has("w.animation")).toBe(false);
@@ -132,6 +133,25 @@ test("FA-DEV-19: Sprechen zeigt talk und endet nach der Dauer", async ({ page })
   await page.getByTestId("animation-sprechen").click();
   await expect(player).toHaveAttribute("data-animation", "talk");
   await expect(player).toHaveAttribute("data-animation", "idle", { timeout: 6000 });
+
+  // Während einer Schleife verdeckte sie talk: Der Knopf ist gesperrt, bis „Stopp“.
+  await animationRow(page, "idle").getByRole("button", { name: "Schleife" }).click();
+  await expect(page.getByTestId("animation-sprechen")).toBeDisabled();
+  await page.getByTestId("animation-stopp").click();
+  await expect(page.getByTestId("animation-sprechen")).toBeEnabled();
+});
+
+test("FA-DEV-19: unbekannte Animation in der Schleife: Hinweis im Feld, es läuft der Zustand", async ({ page }) => {
+  await openTestraum(page, `w.animation=${encodeURIComponent('{"actor":"player","name":"gibt-es-nicht"}')}`);
+  const status = page.getByTestId("animation-schleife");
+  await expect(status).toHaveAttribute("data-state", "missing");
+  await expect(status).toContainText("Animation fehlt");
+  await expect(playerActor(page)).not.toHaveAttribute("data-animation-forced");
+  await expect(playerActor(page)).toHaveAttribute("data-animation", "idle");
+  await expect(page.getByTestId("animation-sprechen")).toBeEnabled();
+  // Stopp räumt die Einstellung weg.
+  await page.getByTestId("animation-stopp").click();
+  await expect(status).toHaveAttribute("data-state", "none");
 });
 
 test("FA-DEV-19: ungültige Einstellung in der URL fällt weg und wird gemeldet", async ({ page }) => {
