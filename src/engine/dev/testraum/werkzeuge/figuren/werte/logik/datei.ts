@@ -1,11 +1,10 @@
 // Speichern der Werte (FA-DEV-22) über den Schreibweg des Dev-Servers (FA-DEV-10, schreibweg/devContent.ts): Datei
-// frisch lesen, nur die geänderten Felder ersetzen, zurückschreiben. Die Schlüsselreihenfolge bleibt. Der Endpunkt
-// schreibt aber jede Datei neu mit 2 Leerzeichen Einrückung, LF und Zeilenumbruch am Ende (tools/dev/devContent.mjs).
-// Ist eine Datei anders formatiert (z. B. kompakt), wird sie dabei ganz umformatiert: `reformats` erkennt das vorher,
-// das Feld warnt. Zwei Dateien werden nacheinander geschrieben, nicht atomar: Scheitert die zweite, steht die erste
-// schon auf der Platte, und der Fehler nennt beide. Die Ein-/Ausgabe ist austauschbar, damit Node es testet.
+// frisch lesen, nur die geänderten Felder ersetzen, das ganze Dokument zurückschreiben. Die Schlüsselreihenfolge bleibt,
+// und der Endpunkt erhält das Format der Datei (FA-DEV-26, tools/dev/jsonPreserve.mjs): Nur Zeilen mit geänderten Werten
+// ändern sich. Zwei Dateien werden nacheinander geschrieben, nicht atomar: Scheitert die zweite, steht die erste schon
+// auf der Platte, und der Fehler nennt beide. Die Ein-/Ausgabe ist austauschbar, damit Node es testet.
 import type { CharacterEntry } from "../../../../../../core/content/load.ts";
-import { DEV_CONTENT_ENDPOINT, readContentJson, writeContentJson } from "../../../../../schreibweg/devContent.ts";
+import { readContentJson, writeContentJson } from "../../../../../schreibweg/devContent.ts";
 import { FIELDS, own, type Override } from "./werte.ts";
 
 /** Fehler mit stabilem Code, z. B. `testraum.werte-file-invalid` oder vom Schreibweg `dev.unreachable`. */
@@ -87,31 +86,4 @@ export async function saveOverride(entry: Pick<CharacterEntry, "file">, o: Overr
 export function saveError(e: unknown): { code: string; message: string } {
   const code = e instanceof Error && "code" in e && typeof e.code === "string" ? e.code : "testraum.werte-save-failed";
   return { code, message: e instanceof Error ? e.message : String(e) };
-}
-
-/**
- * true, wenn der Schreibweg die Datei über die geänderten Felder hinaus umformatieren würde: Ihr Text weicht schon
- * unverändert von dem ab, was der Endpunkt schriebe (2 Leerzeichen, Zeilenumbruch am Ende). Zeilenenden (CRLF/LF) und
- * ein fehlender Zeilenumbruch am Ende zählen nicht, sie ergeben keinen großen Diff. Kein JSON: false (Speichern meldet
- * den Fehler selbst).
- */
-export function reformats(text: string): boolean {
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    return false;
-  }
-  const lf = text.replace(/\r\n/g, "\n").replace(/\n?$/, "\n");
-  return lf !== `${JSON.stringify(value, null, 2)}\n`;
-}
-
-/** Rohtext einer Datei über den Lesweg des Dev-Servers (GET liefert den Dateitext unverändert), `undefined` bei Fehler. */
-export async function readContentText(path: string): Promise<string | undefined> {
-  try {
-    const res = await fetch(`${DEV_CONTENT_ENDPOINT}?path=${encodeURIComponent(path)}`, { cache: "no-store" });
-    return res.ok ? await res.text() : undefined;
-  } catch {
-    return undefined;
-  }
 }

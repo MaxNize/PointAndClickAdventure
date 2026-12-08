@@ -52,6 +52,26 @@ async function expectShownOriginals(page: Page, values: Record<string, number>, 
     await expect(valueRow(page, field).locator("[data-original]"), field).toHaveAttribute("data-original", String(value), { timeout });
 }
 
+/**
+ * Erwarteter Dateitext: der alte Text, in dem `change` einzelne Zeilen ersetzt (`undefined` = unverändert). Geteilt wird
+ * an `\n`, ein `\r` davor bleibt an der Zeile, das Dateiende ebenso.
+ */
+function replaceLines(text: string, change: (line: string, i: number, lines: string[]) => string | undefined): string {
+  const lines = text.split("\n");
+  return lines.map((line, i) => change(line, i, lines) ?? line).join("\n");
+}
+
+/** Zeile mit der ersten Zahl ersetzt, Einrückung, Komma und Zeilenende bleiben. */
+const withNumber = (line: string, value: number) => line.replace(/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/, String(value));
+
+/** Index der Zeile `"duration": …` der Animation `walk` (erste nach `"walk": {`). */
+function walkDurationLine(lines: string[]): number {
+  const walk = lines.findIndex((l) => /^\s*"walk":\s*\{/.test(l));
+  const i = lines.findIndex((l, j) => j > walk && /^\s*"duration":/.test(l));
+  if (walk < 0 || i < 0) throw new Error("e2e.fixture_unsuitable: walk.duration steht nicht auf eigener Zeile");
+  return i;
+}
+
 type Originals = { character: CharacterJson; animations: AnimationsJson; walk: number; texts: string[] };
 
 /**
@@ -106,6 +126,18 @@ test("FA-DEV-22: Speichern schreibt height, speed und duration in die Dateien, n
     // Nur die geänderten Felder, Reihenfolge der Schlüssel wie vorher.
     expect(JSON.stringify(readJson(FILES[0]!))).toBe(JSON.stringify({ ...character, height: next.height, speed: next.speed }));
     expect(JSON.stringify(readJson(FILES[1]!))).toBe(JSON.stringify({ ...animations, walk: { ...animations.walk, duration: next.walk } }));
+    // Format erhalten (Schreibweg, FA-DEV-26): Byte für Byte der alte Text, nur die Zeilen der geänderten Werte tragen
+    // die neue Zahl. Damit bleiben alle anderen Zeilen, die Zeilenenden (CRLF im Windows-Checkout) und das Dateiende.
+    const fieldOf = (line: string) => /^\s*"(height|speed)":/.exec(line)?.[1] as "height" | "speed" | undefined;
+    expect(fs.readFileSync(FILES[0]!, "utf8"), "character.json: nur die Zeilen von height und speed").toBe(
+      replaceLines(texts[0]!, (line) => {
+        const field = fieldOf(line);
+        return field && withNumber(line, next[field]);
+      }),
+    );
+    expect(fs.readFileSync(FILES[1]!, "utf8"), "animations.json: nur die Zeile von walk.duration").toBe(
+      replaceLines(texts[1]!, (line, i, lines) => (i === walkDurationLine(lines) ? withNumber(line, next.walk) : undefined)),
+    );
     expectValidAndInside(before);
 
     // Hot Reload bringt die gespeicherten Werte als Original, die Überschreibungen fallen aus dem Setup.

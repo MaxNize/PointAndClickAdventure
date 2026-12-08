@@ -144,7 +144,7 @@ Feld **Werte** (`werkzeuge/figuren/werte/`) für den gewählten Akteur, nur Figu
 
 **Schrittweite** gegen Fußrutschen: `speed` × Tiefenskalierung am Fußpunkt × `duration` von `walk`, also die Strecke je Durchlauf der Laufanimation.
 
-**Speichern** liest die Dateien frisch über den Schreibweg (FA-DEV-10), ersetzt nur die geänderten Felder (Reihenfolge bleibt, der Endpunkt schreibt 2 Leerzeichen Einrückung, LF und Zeilenumbruch am Ende) und schreibt nur Dateien mit Änderungen, nacheinander und nicht atomar: Scheitert die zweite, nennt die Meldung die geschriebene und die nicht geschriebene Datei. Ist eine Datei anders formatiert (z. B. kompakt wie unter `demo/`), formatiert Speichern sie ganz um. Das Feld warnt davor („Speichern formatiert … neu“), bis FA-DEV-26 (#301) das Format erhält. Bringt der Hot Reload die Werte, fallen sie aus dem Setup. Fehler zeigen Feld und Statuszeile mit Code (`dev.*`, `testraum.werte-file-invalid`). E2E: `e2e/testraum-werte.spec.ts`, Speichern in `e2e/testraum-werte.aendert-inhalt.spec.ts`.
+**Speichern** liest die Dateien frisch über den Schreibweg (FA-DEV-10), ersetzt nur die geänderten Felder (Reihenfolge bleibt, der Endpunkt erhält das Format der Datei, FA-DEV-26: nur Zeilen mit geänderten Werten ändern sich) und schreibt nur Dateien mit Änderungen, nacheinander und nicht atomar: Scheitert die zweite, nennt die Meldung die geschriebene und die nicht geschriebene Datei. Bringt der Hot Reload die Werte, fallen sie aus dem Setup. Fehler zeigen Feld und Statuszeile mit Code (`dev.*`, `testraum.werte-file-invalid`). E2E: `e2e/testraum-werte.spec.ts`, Speichern in `e2e/testraum-werte.aendert-inhalt.spec.ts`.
 
 ## FA-DEV-23: Asset-Galerie
 

@@ -1,9 +1,9 @@
 // Tests zum Speichern im Werkzeug „Werte“ (FA-DEV-22): nur geänderte Felder, Reihenfolge der Schlüssel erhalten, nur
 // Dateien mit Änderungen, kaputte Datei: Fehler mit Code und nichts geschrieben, teilweises Schreiben nennt beide
-// Dateien, Erkennung einer Umformatierung durch den Schreibweg.
+// Dateien.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { animationsFile, applyToAnimations, applyToCharacter, filesFor, reformats, saveError, saveOverride } from "./datei.ts";
+import { animationsFile, applyToAnimations, applyToCharacter, filesFor, saveError, saveOverride } from "./datei.ts";
 
 const FILE = "content/characters/figur-a/character.json";
 const ANIMS = "content/characters/figur-a/animations.json";
@@ -79,15 +79,4 @@ test("FA-DEV-22: Animation „constructor“ gibt es in keiner Datei, Speichern 
   assert.deepEqual(filesFor({ file: FILE }, { height: 1 }), [FILE]);
   assert.deepEqual(filesFor({ file: FILE }, { duration: { walk: 1 } }), [ANIMS]);
   assert.deepEqual(filesFor({ file: FILE }, {}), []);
-});
-
-test("FA-DEV-22: Umformatieren erkannt: kompakte Datei ja, 2 Leerzeichen nein (auch mit CRLF, ohne Zeilenumbruch am Ende)", () => {
-  const pretty = JSON.stringify(character, null, 2);
-  assert.equal(reformats(`${pretty}\n`), false);
-  assert.equal(reformats(pretty), false, "ohne Zeilenumbruch am Ende");
-  assert.equal(reformats(pretty.replace(/\n/g, "\r\n")), false, "CRLF");
-  assert.equal(reformats(JSON.stringify(character)), true, "kompakt");
-  assert.equal(reformats(JSON.stringify(character, null, 4)), true, "4 Leerzeichen");
-  assert.equal(reformats('{ "a": [1, 2] }'), true, "Arrays in einer Zeile");
-  assert.equal(reformats("kein json"), false);
 });

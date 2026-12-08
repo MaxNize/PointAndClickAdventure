@@ -1,8 +1,7 @@
 // FA-DEV-22 Werte abstimmen, Teil ohne Speichern. Akzeptanzkriterium: „E2E-Test: Doppeltes `speed` ohne Speichern
 // verdoppelt den Weg in 1 s, Abweichung höchstens 10 %.“ Dazu: Größe wirkt sofort und übersteht Neuladen, ungültige
-// Eingaben und ungültige Einstellungen in der URL (auch `constructor`, `__proto__`) werden nicht übernommen, eine
-// Umformatierung durch den Schreibweg wird angekündigt (Lesweg abgefangen). Speichern und Schreibfehler:
-// testraum-werte.aendert-inhalt.spec.ts.
+// Eingaben und ungültige Einstellungen in der URL (auch `constructor`, `__proto__`) werden nicht übernommen. Speichern
+// und Schreibfehler: testraum-werte.aendert-inhalt.spec.ts.
 // Erwartungen kommen aus den Fixture-Dateien. Gelaufen wird waagerecht, damit die Tiefenskalierung gleich bleibt.
 import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
@@ -157,27 +156,6 @@ for (const [name, setting] of [
     expect(pageErrors).toEqual([]);
   });
 }
-
-test("FA-DEV-22: Warnung, wenn Speichern eine anders formatierte Datei ganz umformatieren würde", async ({ page }) => {
-  // Die Fixtures sind mit 2 Leerzeichen formatiert wie der Schreibweg: keine Warnung.
-  await openTestraum(page, `figur=${ID}`);
-  await expect(page.getByTestId("testraum-werte-status")).toBeVisible();
-  await expect(page.getByTestId("testraum-werte-format")).toHaveCount(0);
-  // Kompakt wie die Figuren unter demo/: Der Lesweg (GET) liefert die Datei hier kompakt, geschrieben wird nichts.
-  const compact = JSON.stringify(readJson(characterFile(ID)));
-  let served = 0;
-  await page.route(/\/__dev\/content\?path=.*character\.json/, (route) => {
-    if (route.request().method() !== "GET") return route.abort();
-    served += 1;
-    return route.fulfill({ status: 200, contentType: "application/json", body: compact });
-  });
-  await page.reload();
-  const warning = page.getByTestId("testraum-werte-format");
-  await expect(warning).toHaveCount(1);
-  await expect(warning).toHaveAttribute("data-file", `content/characters/${ID}/character.json`);
-  await expect(warning).toContainText("Speichern formatiert");
-  expect(served).toBeGreaterThan(0);
-});
 
 const actorOnStage = (page: Page, key: string) => page.locator(`svg[data-room="${STAGE}"] > g[data-actor="${key}"]`);
 const heightOf = async (page: Page, key: string) => (await actorOnStage(page, key).boundingBox())!.height;
