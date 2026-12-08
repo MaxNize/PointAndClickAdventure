@@ -1,13 +1,19 @@
 // Asset-Galerie im Testraum (FA-DEV-23). Akzeptanzkriterium: „E2E-Test: Anzahl Kacheln = Anzahl `icon.svg` + Anzahl
 // `world.svg` + Anzahl Räume + Anzahl Figur × Ansicht im Testinhalt.“ Die Erwartung kommt aus den Dateien unter
 // e2e/fixtures/content, je Art getrennt und als Summe. Ansicht heißt eine der drei Ansichtsgruppen des Vertrags. Props
-// (FA-DEV-25) zählen nicht mit: Die Summe läuft nur über die vier Arten dieser Story.
+// zählen nicht mit: Die Summe läuft nur über die vier Arten von FA-DEV-23. FA-DEV-25 (Kriterium: „E2E-Test: Anzahl
+// Prop-Kacheln = Anzahl Props im Testinhalt, gezählt getrennt von den Kacheln aus FA-DEV-23. Kategorie und Tags jeder
+// Prop-Kachel weichen in 0 Fällen von Ordner und `prop.json` ab.“) zählt die Prop-Kacheln für sich.
+import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import { anchorOf, distance, engineState } from "./helpers/raum";
+import { fixturePath } from "./helpers/raumwechsel";
 import { actorMotion, assetLine, dragActor, extraActors } from "./helpers/einsetzen";
 import { animationCases } from "./helpers/testraum-animation";
 import { engineErrors, fixtureCharacters, openTestraum, playerActor, STAGE, waitForEpoch } from "./helpers/testraum";
-import { fixtureItemTypes, fixtureTiles, gallery, gallerySetting, missingViews, openGallery, shownTiles, TILE_KINDS, tiles } from "./helpers/testraum-galerie";
+import {
+  fixtureItemTypes, fixtureProps, fixtureTiles, gallery, gallerySetting, missingViews, openGallery, propTiles, shownProps, shownTiles, TILE_KINDS, tiles,
+} from "./helpers/testraum-galerie";
 
 test("FA-DEV-23: der Testinhalt hat Kacheln jeder Art", () => {
   const expected = fixtureTiles();
@@ -33,6 +39,59 @@ test("FA-DEV-23: Anzahl Kacheln = icon.svg + world.svg + Räume + Figur × Ansic
   expect(marked.sort()).toEqual(missing.sort());
   await expect(tiles(page).locator(".tr-gal-thumb > svg")).toHaveCount(sum - missing.length);
   expect(await engineErrors(page)).toEqual([]);
+});
+
+test("FA-DEV-25: der Testinhalt hat Props in zwei Kategorien, einen ohne tags, und mehr Platzierungen als Props", () => {
+  const props = fixtureProps();
+  expect(props.length).toBeGreaterThan(0);
+  expect(new Set(props.map((p) => p.category)).size).toBeGreaterThan(1);
+  expect(props.some((p) => p.tags.length === 0)).toBe(true);
+  expect(props.some((p) => p.tags.length > 0)).toBe(true);
+  const room = JSON.parse(fs.readFileSync(fixturePath("content/rooms/testraum/room.json"), "utf8")) as { props: unknown[] };
+  expect(room.props.length, "gezählt wird je Prop, nicht je Platzierung").toBeGreaterThan(props.length);
+});
+
+test("FA-DEV-25: Anzahl Prop-Kacheln = Props im Testinhalt, Kategorie und Tags wie Ordner und prop.json", async ({ page }) => {
+  const expected = fixtureProps();
+  await openTestraum(page);
+  await page.getByRole("tab", { name: "Asset-Galerie", exact: true }).click();
+  await expect(gallery(page)).toBeVisible();
+  await expect(propTiles(page)).toHaveCount(expected.length);
+  const shown = await shownProps(page);
+  expect(shown.map((p) => p.id)).toEqual(expected.map((p) => p.id));
+  // Abweichungen von Ordner und prop.json: Kategorie, Tags im Attribut, Tags wie sichtbar, Kategorie in der Beschriftung.
+  const deviations = expected.flatMap((e, i) => {
+    const s = shown[i]!;
+    const same = s.category === e.category && s.attrTags === e.tags.join("|") && JSON.stringify(s.visibleTags) === JSON.stringify(e.tags) && s.caption.includes(`${e.category}/`);
+    return same ? [] : [{ expected: e, shown: s }];
+  });
+  expect(deviations).toEqual([]);
+  // Getrennt gezählt: Die Kacheln aus FA-DEV-23 bleiben bei ihrer Summe, alle Kacheln sind beide zusammen.
+  const sum = TILE_KINDS.reduce((n, kind) => n + fixtureTiles()[kind].length, 0);
+  await expect(tiles(page)).toHaveCount(sum);
+  await expect(gallery(page).locator("[data-tile]")).toHaveCount(sum + expected.length);
+  await expect(propTiles(page).locator(".tr-gal-thumb > svg")).toHaveCount(expected.length);
+  await expect(gallery(page).locator('[data-group="props"] h2')).toContainText(`(${expected.length})`);
+  await expect(propTiles(page).locator("[data-auf-buehne]")).toHaveCount(0);
+  await expect(propTiles(page).and(page.locator("[data-error]"))).toHaveCount(0);
+  expect(await engineErrors(page)).toEqual([]);
+});
+
+test("FA-DEV-25: der Filter findet Props über ID, Kategorie und Tags, ohne die Kacheln aus FA-DEV-23 zu ändern", async ({ page }) => {
+  const props = fixtureProps();
+  const [withTags] = props.filter((p) => p.tags.length > 0);
+  const sum = TILE_KINDS.reduce((n, kind) => n + fixtureTiles()[kind].length, 0);
+  await openGallery(page);
+  for (const query of [withTags!.tags[0]!, withTags!.category, props.at(-1)!.id]) {
+    await page.getByTestId("galerie-filter").fill(query.toUpperCase());
+    const hits = props.filter((p) => [p.id, p.category, ...p.tags].some((t) => t.toLowerCase().includes(query.toLowerCase())));
+    expect(hits.length, query).toBeGreaterThan(0);
+    await expect(propTiles(page), query).toHaveCount(hits.length);
+    expect((await shownProps(page)).map((p) => p.id), query).toEqual(hits.map((p) => p.id));
+  }
+  await page.getByTestId("galerie-filter").fill("");
+  await expect(propTiles(page)).toHaveCount(props.length);
+  await expect(tiles(page)).toHaveCount(sum);
 });
 
 test("FA-DEV-23: eine Figur-Kachel zeigt nur die eigene Ansichtsgruppe", async ({ page }) => {

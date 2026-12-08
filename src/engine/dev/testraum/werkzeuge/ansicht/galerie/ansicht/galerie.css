@@ -80,8 +80,16 @@
 }
 
 .tr-gal-kind,
+.tr-gal-name,
 .tr-gal-size {
   color: #9aa0aa;
+}
+
+.tr-gal-tag {
+  padding: 0 0.35rem;
+  border-radius: 3px;
+  background: #2a2e37;
+  color: #c9ced8;
 }
 
 .tr-gal-problem {

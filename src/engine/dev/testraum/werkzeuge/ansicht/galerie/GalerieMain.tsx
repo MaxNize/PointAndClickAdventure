@@ -1,5 +1,5 @@
 // Hauptansicht der Asset-Galerie (FA-DEV-23): ersetzt als eigener Reiter die Bühne. Kacheln in Gruppen (Gegenstände,
-// Räume, Figuren), Hintergrund und Kachelgröße aus den Einstellungen. „Auf die Bühne“ ändert die Aufstellung
+// Räume, Figuren, Props), Hintergrund und Kachelgröße aus den Einstellungen. „Auf die Bühne“ ändert die Aufstellung
 // (`restage`) und wechselt zum Reiter Bühne.
 import { STAGE_TAB, type TestraumContext } from "../../../shell/tool.ts";
 import { TileCard } from "./ansicht/Tile.tsx";

@@ -1,5 +1,5 @@
-// Tests zur Asset-Galerie (FA-DEV-23): Kacheln je Art aus einem ContentIndex, Fehler an der Kachel, Props nicht dabei,
-// und „Auf die Bühne“ als Änderung am Setup.
+// Tests zur Asset-Galerie (FA-DEV-23): Kacheln je Art aus einem ContentIndex, Fehler an der Kachel, Props nicht in der
+// Summe, und „Auf die Bühne“ als Änderung am Setup. Dazu die Prop-Kacheln mit Kategorie und Tags (FA-DEV-25).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { emptyContentIndex } from "../../../../../../core/content/load.ts";
@@ -13,6 +13,8 @@ const item = (id, type, dir = `content/items/${id}`, svgs = { iconSvg: SVG, worl
 ];
 const anim = (...views) => ({ views: Object.fromEntries(views.map((v) => [v, { tracks: [] }])) });
 const character = (id, animations, svg = SVG) => [id, { def: { id, name: id }, svg: svg || undefined, animations, file: `content/characters/${id}/character.json` }];
+
+const prop = (id, category, tags, svg = SVG) => [id, { def: { id, name: id, ...(tags === undefined ? {} : { tags }) }, svg: svg || undefined, category, file: `content/props/${category}/${id}/prop.json` }];
 
 const content = () => ({
   ...emptyContentIndex(),
@@ -28,11 +30,17 @@ const content = () => ({
     character("figur-b", { idle: anim("front") }, ""),
     character("figur-c", undefined),
   ]),
-  props: new Map([["hocker", { def: { id: "hocker" }, svg: SVG, category: "moebel", file: "content/props/moebel/hocker/prop.json" }]]),
+  props: new Map([
+    prop("hocker", "moebel", ["testraum", "holz"]),
+    prop("farn", "pflanzen", undefined),
+    prop("alt", "pflanzen", [], ""),
+  ]),
 });
 
-/** Nur die Arten dieser Story: Kacheln weiterer Arten (Props, FA-DEV-25) ändern die Zählung nicht. */
-const tiles = (groups) => groups.flatMap((g) => g.tiles).filter((t) => TILE_KINDS.includes(t.kind));
+/** Nur die Arten von FA-DEV-23: Prop-Kacheln (FA-DEV-25) zählen getrennt davon. */
+const KINDS_23 = TILE_KINDS.filter((k) => k !== "prop");
+const tiles = (groups) => groups.flatMap((g) => g.tiles).filter((t) => KINDS_23.includes(t.kind));
+const propTiles = (groups) => groups.flatMap((g) => g.tiles).filter((t) => t.kind === "prop");
 const keys = (groups, kind) => tiles(groups).filter((t) => t.kind === kind).map((t) => t.key);
 const views = (id) => ["side", "front", "back"].map((v) => `character-view:${id}:${v}`);
 
@@ -64,10 +72,42 @@ test("FA-DEV-23: Summe der Kacheln = icon.svg + world.svg + Räume + Figur × An
 });
 
 test("FA-DEV-23: eine weitere Art kommt als weitere Quelle dazu", () => {
-  const props = { group: "props", title: "Props", tiles: (c) => [...c.props.keys()].map((id) => ({ kind: "prop", key: `prop:${id}`, id, svg: SVG, file: "" })) };
-  const groups = galleryGroups(content(), [], [...TILE_SOURCES, props]);
-  assert.deepEqual(groups.map((g) => g.group), ["items", "rooms", "characters", "props"]);
-  assert.deepEqual(groups.at(-1).tiles.map((t) => t.key), ["prop:hocker"]);
+  const extra = { group: "extra", title: "Extra", tiles: () => [{ kind: "icon", key: "icon:extra", id: "extra", svg: SVG, file: "" }] };
+  const groups = galleryGroups(content(), [], [...TILE_SOURCES, extra]);
+  assert.deepEqual(groups.map((g) => g.group), ["items", "rooms", "characters", "props", "extra"]);
+  assert.deepEqual(groups.at(-1).tiles.map((t) => t.key), ["icon:extra"]);
+});
+
+test("FA-DEV-25: je Prop genau eine Kachel mit Kategorie (Ordner) und Tags (prop.json), nach ID sortiert", () => {
+  const groups = galleryGroups(content(), []);
+  assert.deepEqual(propTiles(groups).map((t) => t.key), ["prop:alt", "prop:farn", "prop:hocker"]);
+  assert.equal(groups.find((g) => g.group === "props").title, "Props");
+  const byId = Object.fromEntries(propTiles(groups).map((t) => [t.id, t]));
+  assert.deepEqual([byId.hocker.category, byId.hocker.tags], ["moebel", ["testraum", "holz"]]);
+  // Ohne `tags` in prop.json: leere Liste, die Kategorie bleibt der Ordner.
+  assert.deepEqual([byId.farn.category, byId.farn.tags], ["pflanzen", []]);
+  assert.equal(byId.hocker.file, "content/props/moebel/hocker/prop.svg");
+  assert.equal(byId.hocker.svg, SVG);
+});
+
+test("FA-DEV-25: Prop-Kacheln zählen getrennt, die Kacheln aus FA-DEV-23 bleiben gleich", () => {
+  const groups = galleryGroups(content(), []);
+  assert.equal(propTiles(groups).length, 3);
+  assert.equal(tiles(groups).length, 2 + 2 + 2 + 3 * 3);
+  assert.equal(tiles(groups).some((t) => t.kind === "prop"), false);
+  // Ohne Props im Inhalt gibt es die Gruppe weiter, leer.
+  assert.deepEqual(galleryGroups(emptyContentIndex(), []).find((g) => g.group === "props").tiles, []);
+});
+
+test("FA-DEV-25: ohne prop.svg bleibt die Kachel, Befunde zu prop.svg markieren sie, Befunde zu prop.json nicht", () => {
+  const errors = [
+    { code: "svg.parse", file: "content/props/moebel/hocker/prop.svg", message: "" },
+    { code: "content.schema", file: "content/props/moebel/hocker/prop.json", message: "" },
+  ];
+  const byId = Object.fromEntries(propTiles(galleryGroups(content(), errors)).map((t) => [t.id, t]));
+  assert.deepEqual(byId.hocker.errors.map((e) => e.code), ["svg.parse"]);
+  assert.deepEqual(byId.farn.errors, []);
+  assert.equal(byId.alt.svg, undefined);
 });
 
 test("FA-DEV-23: nur Befunde zur SVG-Datei markieren die Kachel, bei Figuren nur zur eigenen Ansicht", () => {
