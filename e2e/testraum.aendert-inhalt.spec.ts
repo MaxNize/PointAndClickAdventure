@@ -40,3 +40,29 @@ test("FA-DEV-17: character.json ändern → innerhalb von 2 s auf der Bühne, Se
   }
   await expect.poll(async () => Math.abs((await shownHeight(page)) / before.height - 1), { timeout: 5000 }).toBeLessThan(0.02);
 });
+
+// Regression: Ändert sich Inhalt zwischen dem Laden von index.html und dem Abruf von main.tsx, darf main.tsx nicht
+// zweimal laufen (zweites createRoot, doppelte Seite). Die Route hält main.tsx an, bis Vite die Änderung verarbeitet hat:
+// Dann liefert der Server main.tsx mit neuen Zeitstempeln an den Importen.
+test("FA-DEV-17: Inhalt ändert sich, während die Seite lädt: genau eine Seite, kein zweites createRoot", async ({ page, baseURL }) => {
+  const original = fs.readFileSync(FILE, "utf8");
+  if (!HEIGHT.test(original)) throw new Error("e2e.fixture_dirty: figur-a/character.json ist noch verändert, „git checkout“ ausführen");
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const served = async (path: string) => (await fetch(`${baseURL}${path}`)).text();
+  const before = await served("/src/main.tsx");
+  await page.route(/\/src\/main\.tsx/, async (route) => {
+    fs.writeFileSync(FILE, original.replace(HEIGHT, '"height": 330,'));
+    await expect.poll(() => served("/src/main.tsx"), { timeout: 5000 }).not.toBe(before);
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await openTestraum(page, "figur=figur-a");
+    await expect(page.getByTestId("dev-testraum")).toHaveCount(1);
+    await expect(playerActor(page)).toHaveCount(1);
+  } finally {
+    fs.writeFileSync(FILE, original);
+  }
+  await expect.poll(() => served("/e2e/fixtures/content/characters/figur-a/character.json?raw"), { timeout: 5000 }).toContain('"height": 300,');
+  expect(errors).toEqual([]);
+});

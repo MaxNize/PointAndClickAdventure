@@ -1,4 +1,4 @@
-import { lazy, StrictMode, Suspense, type ComponentType, type LazyExoticComponent } from "react";
+import { createElement, lazy, StrictMode, Suspense, type ComponentType, type LazyExoticComponent } from "react";
 import { createRoot } from "react-dom/client";
 import { Game } from "./engine/render/Game.tsx";
 import { onCaughtError, RoomBoundary } from "./engine/render/RoomBoundary.tsx";
@@ -15,15 +15,16 @@ const DEV_PAGES: ReadonlyMap<string, LazyExoticComponent<ComponentType>> = impor
       ["testraum", lazy(() => import("./engine/dev/testraum/index.ts"))],
     ])
   : new Map();
-const DevPage = DEV_PAGES.get(new URLSearchParams(location.search).get("dev") ?? "");
+// Klein geschrieben und per createElement gezeigt: Eine großgeschriebene Variable auf oberster Ebene meldet React Refresh
+// als Komponente an. Dann wird main.tsx zur Fast-Refresh-Grenze und importiert sich selbst mit Zeitstempel. Ändert sich
+// Inhalt, während die Seite lädt, liefe main.tsx so zweimal und riefe createRoot zweimal auf (doppelte Seite).
+const devPage = DEV_PAGES.get(new URLSearchParams(location.search).get("dev") ?? "");
 
 // RoomBoundary fängt Ausnahmen beim Aufbau des Raums und zeigt den Fehlerraum (NF-V-04).
 createRoot(root, { onCaughtError }).render(
   <StrictMode>
-    {DevPage ? (
-      <Suspense fallback={null}>
-        <DevPage />
-      </Suspense>
+    {devPage ? (
+      <Suspense fallback={null}>{createElement(devPage)}</Suspense>
     ) : (
       <RoomBoundary>
         <Game />
