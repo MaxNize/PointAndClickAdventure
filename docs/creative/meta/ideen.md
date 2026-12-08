@@ -10,3 +10,34 @@ Ideen von Fabian, Benedict und Mahmud, die noch **nicht entschieden** sind und d
 |---|---|---|---|---|
 | IDEE-01 | Vitas leiblicher Vater ist gegen die Regierung und wird verfolgt. Laut Charakterkonzept wird er Anführer einer Rebellion und schreibt Gedichte, um die Leute zu „wecken“. | Fabian | 2026-12-02 | [vitas-vater.md](../figuren/vitas-vater/vitas-vater.md), [nationen.md](../story/story-outline/nationen.md) (Widerstand), NA-06 |
 | IDEE-02 | Seine Werke sind Quellen der Kapitelzitate. Die Gedichte eines unbekannten Dichters tauchen als Kapitelzitate, Flugblätter oder Bücher auf. Passt zur Vorgabe „mehrere Werke“ (ME-02), wenn er nicht die einzige Quelle ist. | Fabian | 2026-12-05 | [kapitel-zitate.md](kapitel-zitate.md), [storyoutline.md](../story/story-outline/storyoutline.md) (Fäden, KA-04) |
+| IDEE-03 | Kapitelablauf vom Prolog bis zum Finale mit zwei Enden. Details im Abschnitt [IDEE-03: Kapitelablauf](#idee-03-kapitelablauf). | Fabian | 2026-12-08 | [storyoutline.md](../story/story-outline/storyoutline.md), [kapitel.md](../story/game/kapitel.md), KA-01, EN-19, ST-19, IDEE-01 |
+
+## IDEE-03: Kapitelablauf
+
+*(Fabian, 2026-12-08)*
+
+**Umfang:** So sieht das Optimum aus, das MVP ist kleiner. Kapitel 1 bis 6 dauern drei Schuljahre, zwei Kapitel pro Jahr wie Semester. Kapitel 7 ist der Abschluss. Das würde Fabians Entscheidung „etwa ein Kapitel pro Schuljahr“ (ZL-07) ändern.
+
+1. **Prolog:** so, wie er momentan ist.
+2. **Kapitel 1:** Einen Schüler davor retten, ein Homunkulus zu werden. Einleben in die Akademie.
+3. **Kapitel 2:** Vita bekommt mehr Freunde. Auch hier wird jemand gerettet.
+4. **Kapitel 3:** Einen oder mehrere retten. Alles wird komischer. Eventuell das Werwolf-Kapitel, ist aber nur eine Möglichkeit (OP-28).
+5. **Kapitel 4:** Leute verschwinden aktiv, die Situation wird düsterer. Wer sie verschwinden lässt, ist offen (OP-27).
+6. **Kapitel 5:** Das Kapitel, in dem Vita die Zimmerpartnerin rettet.
+7. **Kapitel 6:**
+   - Beim Erschaffen eines Homunkulus sagt dieser „ausbreiten“ oder etwas in die Richtung. Der Professor beginnt im Hintergrund zu forschen. Er erfährt die Wahrheit über den Meteor und vermutet ein Lebewesen darin. Er erfährt auch, dass es dem Meteor egal ist, wie treu er ist, und merkt so, dass er belogen wurde.
+   - Er ist fast leer. Mit seiner letzten Seele beginnt er zu bereuen. Er hört auf, Homunkuli zu machen. Dass die Leeren dann auffallen, ist gewollt.
+   - Vita wird wegen „ihrer guten Leistungen“ zum Essen mit der Gründerfamilie eingeladen. Sie bekommt dort Förderungen und komische Angebote.
+8. **Kapitel 7: der Abschluss.**
+   - Aus seinen Notizen schließt der Professor, dass Vita besonders ist: ein Programm der Regierung „ohne Eltern“.
+   - Etwa seit Vitas Geburt ist die Stimme von Vitas Vater laut geworden, weil ihm Frau und Kind durch den Meteor fehlen. Bei seinen Nachforschungen erfährt der Professor von der Rebellion und ihrem Anführer und vermutet eine Verbindung zu Vita. Er schließt sich der Rebellion an und bittet den Vater um eine Audienz.
+   - Vita ist erwachsen und hat die Akademie fast abgeschlossen. Darum darf sie die Box öffnen.
+   - Der Professor organisiert ein geheimes Treffen zwischen Vita und ihrem echten Vater. Dort erfährt der Spieler, was der Professor herausgefunden hat.
+9. **Finale:** Es wird länger. Was alles hineinkommt, steht noch nicht zu 100 Prozent fest.
+   - Der Professor will alles wiedergutmachen und geht zum Meteor. Vita und ihr Vater stoßen dazu.
+   - Die Homunkuli überwältigen den Vater und den Professor. Das ist kein Kampf.
+   - Ein Homunkulus bietet Vita an, die Welt von der Regierung zu befreien. Wer das Angebot macht, ist noch zu besprechen (OP-26).
+   - **Annehmen:** Midas-Ende. Die Welt ist tatsächlich von der Regierung befreit, weil alle außer Vita sterben. Vita wird mit Halbwahrheiten hereingelegt.
+   - **Zu wenige gerettet:** Auch dann kommt Midas, mit derselben Begründung wie bisher (EN-18).
+   - **Ablehnen:** Vita hat sich vorbereitet, etwa mit etwas Alchemischem, einer Art Bombe. Die drei zerstören den Meteor. Danach ist spielbar, wie die Regierung mit Hilfe der Rebellion gestürzt wird. Ein Epilog zeigt, was danach mit der Gesellschaft passiert. Sie muss sich komplett neu strukturieren.
+   - Offen: Was passiert bei der Zerstörung mit dem Wesen, den Homunkuli, den Splittern und dem Gold?

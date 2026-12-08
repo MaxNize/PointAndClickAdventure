@@ -13,9 +13,12 @@ Entscheidungen und Sitzungen, neueste oben. Pflegen die Creative-Skills (`story`
 
 | Datum | Input | Geänderte Dateien | Commit vorher |
 |---|---|---|---|
+| 2026-12-08 | Fabian: Kapitelablauf vom Prolog bis zum Finale als IDEE-03 festgehalten. Logiklücken durchgesprochen, Antworten in IDEE-03 ergänzt, OP-26 bis OP-28 vertagt. | meta/ideen.md, meta/offene-punkte.md, meta/protokoll.md | `f649c10` |
 | 2026-12-06 | Fabian: Ideen IDEE-01 und IDEE-02 aus dem Kanon nach `ideen.md` verschoben | meta/ideen.md, meta/protokoll.md, figuren/vitas-vater/vitas-vater.md, story/story-outline/nationen.md, story/story-outline/storyoutline.md | `8f11624` |
 | 2026-12-05 | Zusammenführung aus Story-Ordner, Weltlore, Änderungsvorschlägen, Konzeptideen | ganzer Ordner | `fd0be01` |
 
 ## Hinweise zur Zusammenarbeit
 
 Siehe [arbeitsweise.md](arbeitsweise.md), Abschnitt „Regeln für die KI“. Neue Beobachtungen kommen hierher und, wenn sie dauerhaft gelten, nach `arbeitsweise.md`.
+
+- 2026-12-08, Fabian: Fabian gibt den Ablauf vor. Vorschläge der KI zu Logiklücken oder Ideen nur, wenn er danach fragt.

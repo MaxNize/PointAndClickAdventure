@@ -148,6 +148,18 @@ Ist er als Homunkulus dabei? **Vorschlag:** ja, freundlich wie immer, ohne Danke
 
 **Vorschlag:** ein Gerücht, jemand an der Akademie sei „nicht mehr er selbst“. Führt zum Werwolf-Kapitel.
 
+### OP-26 Wer macht im Finale das Angebot?
+
+Im Kanon macht der Professor das Angebot, das Wesen spricht durch ihn (Benedict, EN-15). In IDEE-03 (Fabian) bereut der Professor und hilft Vita, und ein Homunkulus macht das Angebot. Mit Benedict zu besprechen (Fabian).
+
+### OP-27 Wer lässt in Kapitel 4 Leute verschwinden?
+
+IDEE-03 (Fabian): Leute verschwinden aktiv. Bisher ersetzt der Professor Leere, gerade damit niemand verschwindet. Offen gelassen (Fabian).
+
+### OP-28 Werwolf-Gerücht und Geheimhaltung
+
+Das Gerücht „ein Homunkulus versteckt sich“ (EN-19) setzt voraus, dass die Leute von Homunkuli wissen. Bisher wissen das nur der Professor und die Gründerfamilie. In IDEE-03 wäre es Kapitel 3, also früh (W-06). Später zu besprechen (Fabian).
+
 ## Auffälligkeiten in den alten Dokumenten
 
 Aus `00-momentaner-stand.md`, hier schon bereinigt, in den alten Quellen im Archiv noch nicht:
