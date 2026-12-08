@@ -1,0 +1,76 @@
+/* Werkzeug „Werte“ des Testraums (FA-DEV-22). Nur eigene Klassen mit Präfix tr-werte-. */
+.tr-werte-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 0.5rem;
+  margin-top: 0.5rem;
+  align-items: end;
+}
+
+.tr-werte-row input {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #2a2e37;
+  color: #e6e6e6;
+}
+
+.tr-werte-row[data-changed="true"] input {
+  border-color: #e6b84a;
+}
+
+.tr-werte-row input[aria-invalid="true"] {
+  border-color: #ff6b5a;
+}
+
+.tr-werte-original {
+  grid-column: 1;
+  font-size: 0.8rem;
+  color: #9aa0aa;
+}
+
+.tr-werte-mark {
+  color: #e6b84a;
+}
+
+.tr-werte-row button,
+.tr-werte-actions button {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #2a2e37;
+  color: #e6e6e6;
+}
+
+.tr-werte-row button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.tr-werte-invalid {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8rem;
+  color: #ff9a8a;
+}
+
+.tr-werte-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.tr-werte-status {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: #9aa0aa;
+}
+
+.tr-werte-status[data-state="error"] {
+  color: #ff9a8a;
+}

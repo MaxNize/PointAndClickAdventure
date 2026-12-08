@@ -139,6 +139,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `testraum.tool-invalid` | Testraum: `werkzeuge/<gruppe>/<werkzeug>/index.ts` exportiert kein Werkzeug als Default (FA-DEV-17) |
 | `testraum.tool-duplicate` | Testraum: zwei Werkzeuge mit derselben `id`, das zweite fehlt (FA-DEV-17) |
 | `testraum.tool-failed` | Testraum: Ein Werkzeug warf bei einem Zeigerereignis auf der Bühne. Die anderen Werkzeuge und der Klick laufen weiter (FA-DEV-17) |
+| `testraum.werte-invalid` | Testraum, Werte: Einstellung `w.werte` in der URL hat die falsche Form (Figur → `height`, `speed`, `duration` je Animation, Zahlen größer 0 in den Grenzen, kein `__proto__`) oder nennt eine Animation, die die Figur nicht hat. Die Einstellung bzw. dieser Wert fällt weg (FA-DEV-22) |
+| `testraum.werte-file-invalid` | Testraum, Werte: `character.json` oder `animations.json` ist beim Speichern kein Objekt oder die Animation fehlt darin. Keine Datei wird geschrieben (FA-DEV-22) |
+| `testraum.werte-save-failed` | Testraum, Werte: Speichern scheiterte ohne eigenen Code (FA-DEV-22) |
 | `testraum.zeit-invalid` | Testraum: Einstellung `w.zeit` der Zeitsteuerung ungültig, z. B. Tempo außerhalb 0,1 bis 2. Es gilt die Vorgabe, der Wert fällt weg (FA-DEV-20) |
 | `testraum.zeit-gsap-busy` | Testraum: Eine zweite Uhr wollte GSAP übernehmen, während schon eine die Animationen treibt. Die zweite treibt keine Animation (FA-DEV-20) |
 | `testraum.animation-invalid` | Testraum, Werkzeug „Animation auslösen“: Einstellung `w.animation` ist gültiges JSON, aber nicht `{"actor":"<akteur>","name":"<animation>"}`. Sie fällt weg, keine Schleife (FA-DEV-19) |
