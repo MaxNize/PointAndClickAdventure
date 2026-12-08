@@ -40,7 +40,7 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   // Aufgenommene Gegenstände (FA-G-09).
   const offItems = bindItems(room.element, runtime);
   // Props nach visibleIf (FA-E-28).
-  const offProps = bindProps(room.element, runtime);
+  const offProps = room.props && bindProps(room.props, runtime);
   // Raumanimationen auf sichtbaren Teilen (FA-E-24).
   const offRoomAnimations = room.roomAnimations && bindRoomAnimations(room.roomAnimations, runtime);
 
@@ -58,7 +58,7 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
     offAnimations();
     offParts?.();
     offItems();
-    offProps();
+    offProps?.();
     offRoomAnimations?.();
     room.element.removeEventListener("click", onClick);
   };

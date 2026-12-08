@@ -61,7 +61,7 @@ Jeder Ordnername nach der ID-Regel ist eine Kategorie. Die Engine führt keine f
 
 - **Größe:** Der Anker steht auf `x`, `y`. Die Skalierung folgt `depth` des Raums an `y`, wie bei Figuren und Gegenständen (FA-E-29).
 - **Verdeckung:** Props werden mit Mittelebenen und Akteuren nach ihrer Basislinie sortiert gezeichnet (FA-E-30, Regel aus FA-E-02). Steht die Figur mit dem Fußpunkt unter der Basislinie eines Props, liegt sie vor ihm.
-- **Klicks:** Ein Prop fängt keine Klicks ab. Ein Klick auf ihn wirkt wie ein Klick auf die Stelle darunter, also auf einen Hotspot oder den Boden.
+- **Klicks:** Ein Prop fängt keine Klicks ab, auch wenn `prop.svg` selbst `pointer-events` setzt: Die Engine entfernt das beim Einbetten. Ein Klick auf ihn wirkt wie ein Klick auf die Stelle darunter, also auf einen Hotspot oder den Boden.
 - **Mehrfach:** Derselbe Prop darf im selben Raum mehrmals stehen. Im Spiel ist jede Platzierung eine eigene Gruppe `data-actor="prop-<index>"` (Index in `props`) mit `data-prop="<prop-id>"`, ohne `data-character` und `data-item`. Die IDs ihres SVG bekommen dieses Präfix, damit Verläufe und Masken nicht kollidieren. Ausgeblendete Props bleiben an ihrer Stelle im DOM, mit `display: none`.
 
 **Bewusst nicht vorgesehen:**

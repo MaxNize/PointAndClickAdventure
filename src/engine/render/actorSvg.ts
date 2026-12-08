@@ -5,6 +5,7 @@ import type { Actor } from "../core/scene/actors.ts";
 import type { ContentError, Room } from "../core/schema/index.ts";
 import { animatorOf, type ActorAnimator } from "./actorAnimation.ts";
 import { actorPlacer, type Pose } from "./actorPose.ts";
+import { makeInert } from "./props/roomProps.ts";
 import { parseSvg, prefixIds, SVG_NS, viewBoxOf } from "./svgEmbed.ts";
 
 /** `place` setzt Position, Skalierung und Ansicht neu, z. B. bei jeder Bewegung (FA-E-07). */
@@ -36,12 +37,16 @@ function selectView(root: Element, actor: Actor): Element | undefined {
 
 const none = (): BuiltActor => ({ errors: [], layout: () => {} });
 
-/** Äußere Gruppe mit `data-actor` und `data-<art>`. Props fangen keine Klicks ab, sie haben keine Verben (FA-E-28). */
-function outerGroup(actor: Actor): SVGGElement {
+/**
+ * Äußere Gruppe mit `data-actor` und `data-<art>` um die eingebettete Kopie `body`. Props fangen keine Klicks ab, sie
+ * haben keine Verben (FA-E-28).
+ */
+function outerGroup(actor: Actor, body: SVGGElement): SVGGElement {
   const outer = document.createElementNS(SVG_NS, "g");
   outer.setAttribute("data-actor", actor.key);
   outer.setAttribute(`data-${actor.kind}`, actor.ref);
-  if (actor.kind === "prop") outer.setAttribute("pointer-events", "none");
+  outer.append(body);
+  if (actor.kind === "prop") makeInert(outer);
   return outer;
 }
 
@@ -57,10 +62,9 @@ export function buildActor(actor: Actor, content: ContentIndex, room: Room): Bui
   if (!source || !root || !anchor) return none();
 
   anchor.setAttribute("data-active-anchor", "");
-  const outer = outerGroup(actor);
   const body = document.createElementNS(SVG_NS, "g");
   body.append(...[...root.childNodes].map((n) => document.importNode(n, true)));
-  outer.append(body);
+  const outer = outerGroup(actor, body);
   prefixIds(body, actor.key);
 
   const unit = source.unit(viewBoxOf(root)?.height ?? 1);

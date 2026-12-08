@@ -6,8 +6,6 @@ import path from "node:path";
 import { repoRoot } from "../../../../tools/check/docs/lib.mjs";
 import { readContent } from "../../../../tools/content/readContent.mjs";
 import { createRuntime } from "../runtime/runtime.ts";
-import { initialGameState } from "../runtime/state.ts";
-import { sceneActors } from "../scene/actors.ts";
 import { classifyPath } from "./paths.ts";
 import { validateContent } from "./validate.ts";
 

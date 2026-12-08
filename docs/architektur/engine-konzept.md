@@ -135,7 +135,7 @@ DOM-Reihenfolge im Raum-`<svg>`:
 
 1. `layer-background`
 2. `hotspots` (unsichtbar, von der Engine mit `pointer-events: all` klickbar gemacht)
-3. Akteure, sortiert nach Basislinie, aufsteigend: Figuren (Fußpunkt y), platzierte Gegenstände und Props (Platzierung y, FA-E-30) und Mittelebenen `layer-mid-*` (Basislinie aus `room.json`, `pointer-events: none`)
+3. Akteure, sortiert nach Basislinie, aufsteigend: Figuren (Fußpunkt y), platzierte Gegenstände und Props (Platzierung y, FA-E-30; ein Prop ist nur hier ein Akteur, im Spiel keiner, siehe [Asset-Vertrag: Begriffe](asset-vertrag/README.md#begriffe)) und Mittelebenen `layer-mid-*` (Basislinie aus `room.json`, `pointer-events: none`)
 4. `layer-foreground` (`pointer-events: none`)
 
 Figuren und Gegenstände liegen damit über den Hotspots und fangen deren Klicks ab. Props (`pointer-events: none`, FA-E-28), Mittelebenen und Vordergrund blockieren keine Klicks.
