@@ -25,6 +25,7 @@ Für Creative: vom eigenen Asset zur sichtbaren Szene. Stand 2026-12-06. Das Zie
 | Teile im Raum bewegen (`animations` in `room.json`, z. B. Flamme, Blasen) | geht: jede Raumanimation läuft in Schleife, solange ihr Teil sichtbar ist (FA-E-24) |
 | das Spielende zeigen (`endGame`) | geht: der Endbildschirm zeigt den Titel aus `game.json` und „Ende“, danach reagiert der Raum nicht mehr. Ausprobieren über eine Aktion mit `endGame` in `room.json` (z. B. ein Verb im Kontextmenü oder ein `useItem`-Eintrag) oder in der Browser-Konsole mit `window.__engine.runEffects([{ type: "endGame" }])`. Ein eigener Abschlusstext geht noch nicht. Neu starten: Seite neu laden (FA-E-22) |
 | Animationen einer Figur ansehen | geht: in der Figuren-Vorschau, siehe [Figuren und Gegenstände](#figuren-und-gegenstände) |
+| eine Figur auf einer Bühne laufen sehen | geht: im Testraum, siehe [Figuren und Gegenstände](#figuren-und-gegenstände) |
 | Änderungen sehen, ohne von vorn zu spielen | geht: Speichern unter `content/` zeigt die Änderung ohne Neuladen. Raum, Position der Figur, Flags und Inventar bleiben (FA-DEV-08). |
 | den Lösungsweg aufzeichnen | geht: durchspielen, dann im Rekorder **Lösungsweg speichern**, siehe [Lösungsweg aufzeichnen](#lösungsweg-aufzeichnen) (FA-DEV-11) |
 | Koordinaten mit der Maus setzen | teilweise: die begehbare Fläche im Raum-Overlay, Drehpunkte in der Figuren-Vorschau (FA-DEV-10). Spawns, `walkTo`, Tiefe und Basislinien noch im JSON. |
@@ -50,14 +51,14 @@ content/
   items/<gegenstand-id>/item.json      Name, Beschreibung, Typ, Höchstmenge, Kombinationen
   items/<gegenstand-id>/world.svg      Gegenstand im Raum, mit Anker
   items/<gegenstand-id>/icon.svg       Inventar-Icon, viewBox 0 0 128 128, Pflicht
-  items/quest/<gegenstand-id>/…        wie oben, nach Typ geordnet (erst ab FA-G-12)
-  items/alchemie/<gegenstand-id>/…     wie oben, nach Typ geordnet (erst ab FA-G-12)
+  items/quest/<gegenstand-id>/…        wie oben, nach Typ geordnet
+  items/alchemie/<gegenstand-id>/…     wie oben, nach Typ geordnet
   props/<kategorie>/<prop-id>/…        Deko: prop.json und prop.svg (erst ab FA-E-25)
   dialogs/<dialog-id>.json
   cutscenes/<sequenz-id>.json
 ```
 
-IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `oe`, `ue`, `ss`. Der Ordnername ist die ID. Typordner und Prop-Kategorien beschreiben [Gegenstand](../../architektur/asset-vertrag/gegenstand.md) und [Prop](../../architektur/asset-vertrag/prop.md). Lege dort nichts an, solange der Vertrag „gilt ab“ nennt, sonst meldet der Validator `content.unknown-file`.
+IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `oe`, `ue`, `ss`. Der Ordnername ist die ID. Ein Gegenstand liegt flach oder im Typordner `quest/` bzw. `alchemie/`, siehe [Gegenstand](../../architektur/asset-vertrag/gegenstand.md). Props beschreibt [Prop](../../architektur/asset-vertrag/prop.md). Lege dort nichts an, solange der Vertrag „gilt ab“ nennt, sonst meldet der Validator `content.unknown-file`.
 
 ## Einen Raum sichtbar machen
 
@@ -96,6 +97,7 @@ Der Rekorder lehnt das Speichern ab, wenn sich der Weg nicht genau nachspielen l
 - `height` in `character.json` ist die Höhe der viewBox in Raumeinheiten bei Skalierung 1. Wie groß die Figur im Raum erscheint, bestimmt zusätzlich die Tiefe des Raums.
 - **Animationen ansehen:** `npm run dev` starten und `http://localhost:5173/?dev=figuren` öffnen (Port wie angezeigt). Die Figuren-Vorschau zeigt je Figur jede Animation aus `animations.json` in jeder Ansicht, in der sie definiert ist. „Abspielen“ startet sie, „Stopp“ setzt die Figur in die Ruhepose zurück. Nach einer Änderung an `animations.json` die Seite neu laden. Die Vorschau gibt es nur im Entwicklungsmodus (FA-DEV-15).
 - **Drehpunkte setzen:** In der Figuren-Vorschau bei einer Figur auf **Drehpunkte setzen** klicken. Je Ansicht erscheint die Figur mit einem Kreis je Teil: weiß gesetzt, hohl noch nicht gesetzt (er steht dann in der Mitte des Teils), gelb geändert. Kreise ziehen, dann **Drehpunkte speichern**. Das schreibt nur die geänderten Werte nach `pivots.<ansicht>.<teil>` in `character.json`, die Vorschau spielt danach ohne Neuladen mit den neuen Drehpunkten. Die Koordinaten gelten im Koordinatensystem des Elements, in dem das Teil liegt, wie im [Asset-Vertrag](../../architektur/asset-vertrag/figur.md) (FA-DEV-10).
+- **Figur auf der Bühne ansehen:** `http://localhost:5173/?dev=testraum` öffnen. Links die Figur wählen, ein Klick auf die Bühne lässt sie dorthin laufen, wie im Spiel mit Tiefe und Lauf-Animation. Die Einstellungen stehen in der Adresse, ein Link zeigt anderen dieselbe Ansicht. Gespeicherte Änderungen an Figur-Dateien erscheinen ohne Neuladen, die Figur bleibt stehen, wo sie war. Fehlt `animations.json`, sagt das Feld links das. Nur im Entwicklungsmodus (FA-DEV-17, [Testraum](../../architektur/testraum.md)).
 - **Die vorhandenen Figuren aus den Generatoren** (`creative/temp`) passen noch nicht: eine Datei je Ansicht, CSS-Klassen, kein `data-part`, kein Anker. Ein Export-Schritt in den Generatoren soll sie umwandeln. Bis er steht, sind sie im Spiel nicht nutzbar.
 - Ein **Gegenstand** braucht eine gültige `item.json` mit `name`, `description` (Text bei „Ansehen“) und `type`: `quest` mit `maxCount` (Höchstmenge ≥ 1) oder `alchemie` ohne `maxCount`. Ohne sie gibt es den Gegenstand nicht, auch wenn `world.svg` da ist. Pflicht ist außerdem `icon.svg` mit viewBox `0 0 128 128` (sonst `item.icon-missing`). Liegt der Gegenstand in einem Raum, kommt `world.svg` mit genau einem `data-part="anchor"` dazu. Details: [Gegenstand](../../architektur/asset-vertrag/gegenstand.md) (FA-G-11). Ein Gerüst für Gegenstände gibt es noch nicht.
 
