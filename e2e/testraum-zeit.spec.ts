@@ -3,8 +3,8 @@
 // und die Animation sichtbar weiter. Exakt geprüft sind Tempo, Pause und Einzelschritt für Kern und Animation im
 // Unit-Test (src/engine/dev/testraum/werkzeuge/ansicht/zeit/zeit.test.mjs), das Tempo hier nur grob.
 import { expect, test, type Page } from "@playwright/test";
-import { anchorOf, distance } from "./helpers/raum";
-import { clickStage, engineErrors, fixtureCharacters, openTestraum } from "./helpers/testraum";
+import { anchorOf, distance, waitForEngine } from "./helpers/raum";
+import { clickStage, engineErrors, fixtureCharacters, openTestraum, playerActor } from "./helpers/testraum";
 import { measuredSpeed, movedFrom, partTransforms, playerPoint, setPaused, zeitPanel } from "./helpers/testraumZeit";
 
 // Flache Tiefe (Skala überall 1): Ein Frame Laufen ist genau `speed` / 60 Einheiten. Die Figuren des Testinhalts
@@ -68,6 +68,12 @@ test("FA-DEV-20: Einzelschritt nur in der Pause, Leertaste schaltet Pause außer
   await page.keyboard.press(" ");
   await expect(zeitPanel(page)).toHaveAttribute("data-paused", "true");
   await expect(page.getByTestId("zeit-schritt")).toBeEnabled();
+  // Die Pause steht in der URL und übersteht Neuladen: Die Bühne steht, obwohl der Kern keinen Frame bekommt.
+  await expect.poll(() => JSON.parse(new URL(page.url()).searchParams.get("w.zeit") ?? "null")).toEqual({ paused: true, tempo: 1 });
+  await page.reload();
+  await expect(zeitPanel(page)).toHaveAttribute("data-paused", "true");
+  await expect(playerActor(page)).toBeVisible();
+  await waitForEngine(page);
   // Im Schieberegler gehört die Taste dem Feld.
   const slider = page.getByTestId("zeit-regler");
   await slider.press(" ");
