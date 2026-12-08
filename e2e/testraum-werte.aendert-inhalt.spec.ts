@@ -2,7 +2,7 @@
 // Validator: 0 Fehler, geänderte Dateien außerhalb des Inhaltsordners: 0.“ Inhaltsordner im E2E-Lauf ist
 // e2e/fixtures/content (CONTENT_DIR). Die Spec überschreibt character.json und animations.json einer Figur und läuft
 // deshalb nach allen anderen Specs (*.aendert-inhalt.spec.ts). Im `finally` kommt der Originaltext zurück, danach wartet
-// sie, bis die Seite wieder die Originalwerte zeigt. Erwartungen kommen aus den Fixture-Dateien.
+// sie, bis der Dev-Server ihn ausliefert und die Seite wieder die Originalwerte zeigt. Erwartungen kommen aus den Fixture-Dateien.
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -36,8 +36,18 @@ async function expectShownOriginals(page: Page, values: Record<string, number>) 
     await expect(valueRow(page, field).locator("[data-original]"), field).toHaveAttribute("data-original", String(value), { timeout: 10_000 });
 }
 
-test("FA-DEV-22: Speichern schreibt height, speed und duration in die Dateien, nur diese Felder", async ({ page }) => {
+/** Wartet, bis der Dev-Server `file` (unter dem Inhaltsordner) wieder mit `text` ausliefert: Vites Dateiwächter hat den Stand. */
+async function waitUntilServed(baseURL: string, file: string, text: string) {
+  const url = new URL(`/${CONTENT}${file}?raw`, baseURL);
+  const lf = (s: string) => s.replace(/\r\n/g, "\n");
+  await expect.poll(async () => lf(await (await fetch(url)).text()), { timeout: 10_000, message: `Dev-Server liefert ${file}` }).toBe(lf(text));
+}
+
+test("FA-DEV-22: Speichern schreibt height, speed und duration in die Dateien, nur diese Felder", async ({ page, baseURL }) => {
   const files = [characterFile(ID), animationsFile(ID)];
+  const served = [`characters/${ID}/character.json`, `characters/${ID}/animations.json`];
+  const dirty = gitStatus().filter((l) => served.some((f) => pathOf(l) === `${CONTENT}${f}`));
+  if (dirty.length > 0) throw new Error(`e2e.fixture_dirty: ${dirty.join(", ")} ist noch verändert, „git checkout“ ausführen`);
   const originals = files.map((f) => fs.readFileSync(f, "utf8"));
   const character = JSON.parse(originals[0]!) as CharacterJson;
   const animations = JSON.parse(originals[1]!) as AnimationsJson;
@@ -71,6 +81,8 @@ test("FA-DEV-22: Speichern schreibt height, speed und duration in die Dateien, n
     expect(pageErrors).toEqual([]);
   } finally {
     files.forEach((f, i) => fs.writeFileSync(f, originals[i]!));
+    // Auch nach einem Fehler: erst weiter, wenn der Dev-Server den Ausgangszustand hat (nächste Spec ändert dieselbe Figur).
+    for (const [i, f] of served.entries()) await waitUntilServed(baseURL!, f, originals[i]!);
   }
   await expectShownOriginals(page, { height: character.height, speed: character.speed, "duration:walk": walk });
 });

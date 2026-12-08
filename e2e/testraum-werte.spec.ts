@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 import { engineState } from "./helpers/raum";
 import { fixtureCharacters, openTestraum, playerActor } from "./helpers/testraum";
 import {
-  animationsFile, characterFile, distanceInOneSecond, readJson, setValue, valueRow, waitUntilStanding, werteParam,
+  animationsFile, characterFile, distanceInOneSecond, readJson, setValue, stillAfter, valueRow, waitUntilStanding, werteParam,
   type AnimationsJson, type CharacterJson,
 } from "./helpers/werte";
 
@@ -85,6 +85,19 @@ test("FA-DEV-22: duration je Animation aus animations.json, Schrittweite = speed
   await expect.poll(length).toBeCloseTo(before, 6);
 });
 
+test("FA-DEV-22: duration wirkt sofort auf der Bühne: idle mit langer Pause hält nach dem letzten Keyframe still", async ({ page }) => {
+  const idle = readJson<AnimationsJson>(animationsFile(ID)).idle as unknown as Walk & { duration: number };
+  // Ohne Pause im Original (letzter Keyframe = duration) bewegt sich die Figur ständig, mit 10-facher Dauer nicht mehr.
+  expect(lastKeyframe(idle), "idle ohne Pause in der Fixture").toBe(idle.duration);
+  await openTestraum(page, `figur=${ID}`);
+  await expect(playerActor(page)).toHaveAttribute("data-animation", "idle");
+  await playerActor(page).evaluate((el) => el.setAttribute("data-werte-alt", ""));
+  await setValue(page, "duration:idle", String(idle.duration * 10));
+  await expect(page.locator("[data-werte-alt]"), "Szene neu gebaut").toHaveCount(0);
+  await expect(playerActor(page)).toHaveAttribute("data-animation", "idle");
+  expect(await stillAfter(page, 500, (idle.duration + 1.5) * 1000), "bewegt, dann still").toBeGreaterThan(0);
+});
+
 test("FA-DEV-22: ungültige Eingaben und eine ungültige Einstellung in der URL werden nicht übernommen", async ({ page }) => {
   const { speed } = readJson<CharacterJson>(characterFile(ID));
   await openTestraum(page, `figur=${ID}&w.werte=${encodeURIComponent(JSON.stringify({ [ID]: { speed: -1 } }))}`);
@@ -105,16 +118,16 @@ test("FA-DEV-22: ungültige Eingaben und eine ungültige Einstellung in der URL 
 
   // duration kürzer als der letzte Keyframe der Laufanimation: Der Validator meldete animation.keyframes-invalid.
   const walk = readJson<AnimationsJson>(animationsFile(ID)).walk as unknown as Walk;
-  const lastKeyframe = Math.max(...Object.values(walk.views).flatMap((v) => v.tracks.map((t) => t.keyframes.at(-1)!.t)));
-  expect(lastKeyframe).toBeGreaterThan(0);
+  expect(lastKeyframe(walk)).toBeGreaterThan(0);
   const duration = valueRow(page, "duration:walk").locator("input");
-  await duration.fill(String(lastKeyframe / 2));
+  await duration.fill(String(lastKeyframe(walk) / 2));
   await duration.press("Enter");
   await expect(duration).toHaveAttribute("aria-invalid", "true");
   await expect.poll(() => werteParam(page)).toBeNull();
 });
 
 type Walk = { views: Record<string, { tracks: { keyframes: { t: number }[] }[] }> };
+const lastKeyframe = (a: Walk) => Math.max(...Object.values(a.views).flatMap((v) => v.tracks.map((t) => t.keyframes.at(-1)!.t)));
 
 test("FA-DEV-22: Schreibfehler erscheint mit Code, die Überschreibung bleibt", async ({ page }) => {
   const { speed } = readJson<CharacterJson>(characterFile(ID));

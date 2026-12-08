@@ -59,6 +59,37 @@ export async function distanceInOneSecond(page: Page, to: { x: number; y: number
   }, to);
 }
 
+/**
+ * Misst im Browser je Frame die `transform` der Teile in der sichtbaren Ansicht der Spielfigur. Liefert die Zeit in ms
+ * (rAF-Zeitstempel), nach der sie sich erst bewegt und danach `stillMs` lang nicht geändert haben, `-1`, wenn das
+ * innerhalb von `timeoutMs` nicht geschieht. Eine laufende Animation ohne Pause steht nie still, eine fehlende bewegt nichts.
+ */
+export function stillAfter(page: Page, stillMs: number, timeoutMs: number): Promise<number> {
+  return page.locator('svg[data-room] > g[data-actor="player"]').evaluate(
+    (outer, { stillMs, timeoutMs }) =>
+      new Promise<number>((resolve) => {
+        const parts = [...outer.querySelectorAll('[id^="player--view-"]:not([display="none"]) [data-part]')];
+        const pose = () => parts.map((p) => p.getAttribute("transform")).join("|");
+        let last = { pose: pose(), since: -1 };
+        let start = -1;
+        let moved = false;
+        const frame = (t: number) => {
+          if (start < 0) start = last.since = t;
+          const now = pose();
+          if (now !== last.pose) {
+            last = { pose: now, since: t };
+            moved = true;
+          }
+          if (moved && t - last.since >= stillMs) return resolve(t - start);
+          if (t - start > timeoutMs) return resolve(-1);
+          requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      }),
+    { stillMs, timeoutMs },
+  );
+}
+
 /** Wartet, bis die Spielfigur steht. */
 export async function waitUntilStanding(page: Page): Promise<void> {
   await expect.poll(async () => (await engineState(page)).player.path.length, { timeout: 15_000 }).toBe(0);
