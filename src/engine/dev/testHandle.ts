@@ -1,12 +1,14 @@
 // DEV-Testzugang `window.__engine` (FA-E-07, Engine-Konzept: DEV-Testzugang). Nur im Entwicklungs-Build, dynamisch
 // geladen aus render/useRuntime.ts. E2E-Tests und Werkzeuge lesen den Zustand und schicken Befehle wie die Darstellung.
-// Neue Funktionen (z. B. `setFlag`, FA-E-23) kommen in `EngineTestHandle` und `installTestHandle` dazu.
+// Neue Funktionen (z. B. `setFlag`, FA-E-23) kommen in `EngineTestHandle` und `installTestHandle` dazu. Der Testraum
+// (FA-DEV-17) hängt ihn ohne Rekorder an: Seine Laufzeit spielt kein Spiel, ein Lösungsweg daraus wäre wertlos.
 import { parseEffects } from "../core/effects/runner.ts";
 import type { CommandResult } from "../core/runtime/commands.ts";
 import type { RuntimeError } from "../core/runtime/events.ts";
 import type { Runtime } from "../core/runtime/runtime.ts";
 import { snapshotState, type StateSnapshot } from "../core/runtime/state.ts";
 import { recordWalkthrough, type Recording } from "../core/walkthrough/recorder.ts";
+import { atRest } from "../core/walkthrough/steps.ts";
 
 export type EngineTestHandle = {
   /**
@@ -44,11 +46,22 @@ declare global {
   }
 }
 
+/** `record: false` (Testraum, FA-DEV-17): ohne Rekorder. `getRecording()` liefert dann keine Schritte und nennt das in `untracked`. */
+export type TestHandleOptions = { record?: boolean };
+
+/** Ersatz für den Rekorder, wenn keiner läuft: kein Schritt, der Lösungsweg gilt deshalb nie als vollständig. */
+const noRecording = (runtime: Runtime): Recording => ({
+  walkthrough: { schemaVersion: 1, steps: [] },
+  state: snapshotState(runtime.state),
+  atRest: atRest(runtime) && runtime.state.player.path.length === 0,
+  untracked: ["Rekorder aus"],
+});
+
 /** Setzt `window.__engine`. Die Rückgabe entfernt ihn wieder, falls er noch zu dieser Laufzeit gehört. */
-export function installTestHandle(runtime: Runtime): () => void {
+export function installTestHandle(runtime: Runtime, options: TestHandleOptions = {}): () => void {
   const errors: RuntimeError[] = [];
   // Einmal je Laufzeit, auch wenn Fast Refresh den Zugang neu anhängt. Ab hier laufen Befehle über den Rekorder.
-  const recorder = recordWalkthrough(runtime);
+  const recorder = options.record === false ? undefined : recordWalkthrough(runtime);
   const offErrors = runtime.events.on("error", (e) => errors.push(e));
   const handle: EngineTestHandle = {
     runEffects: (effects) => {
@@ -68,7 +81,7 @@ export function installTestHandle(runtime: Runtime): () => void {
     save: () => runtime.dispatch({ type: "save" }),
     load: () => runtime.dispatch({ type: "load" }),
     errors: () => errors.map((e) => ({ ...e })),
-    getRecording: () => recorder.recording(),
+    getRecording: () => recorder?.recording() ?? noRecording(runtime),
   };
   window.__engine = handle;
   return () => {
