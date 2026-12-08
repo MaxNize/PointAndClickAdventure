@@ -135,3 +135,20 @@ test("FA-G-12: Pfade im Typordner werden mit Typordner zugeordnet, flache ohne",
   assert.deepEqual(classifyPath("content/items/werkzeug/hammer/item.json"), { kind: "unknown" });
   assert.deepEqual(classifyPath("content/items/quest/item.json"), { kind: "unknown" });
 });
+
+test("FA-G-12: der Punkt vor der Dateiendung ist maskiert, ein anderes Zeichen an seiner Stelle ergibt unknown", () => {
+  const paths = [
+    "content/items/quest/schluessel/itemXjson",
+    "content/items/alchemie/dampf/worldXsvg",
+    "content/items/alchemie/dampf/iconXsvg",
+    "content/items/stein/itemXjson",
+    "content/rooms/halle/roomXjson",
+    "content/rooms/halle/roomXsvg",
+    "content/characters/lehrling/characterXjson",
+    "content/characters/lehrling/characterXsvg",
+    "content/characters/lehrling/animationsXjson",
+    "content/dialogs/begruessungXjson",
+    "content/cutscenes/introXjson",
+  ];
+  for (const p of paths) assert.deepEqual(classifyPath(p), { kind: "unknown" }, p);
+});
