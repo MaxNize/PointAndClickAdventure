@@ -31,6 +31,9 @@ export function acquireGsap(report: (error: RuntimeError) => void): AnimationDri
     release() {
       if (owner !== driver) return;
       owner = undefined;
+      // totalTime richtet die Wurzel an der Zeit des letzten Ticks aus. Ein Tick von Hand holt sie auf jetzt, sonst
+      // spränge die Wurzel beim nächsten Tick um die Zeit seit dem letzten (updateRoot hängt hier noch nicht am Ticker).
+      gsap.ticker.tick();
       root.totalTime(root.rawTime());
       gsap.ticker.add(gsap.updateRoot);
     },
