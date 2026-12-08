@@ -37,7 +37,7 @@ Die ID `_buehne` verstößt absichtlich gegen die ID-Regel des [Asset-Vertrags](
 | FA-DEV-24 | Bühne wählen | Studio oder ein Raum des Inhalts als Bühne |
 | FA-DEV-25 | Asset-Galerie | auch alle [Props](asset-vertrag/prop.md) mit Kategorie und Tags, gezählt getrennt von den Kacheln aus FA-DEV-23 |
 
-Jede Story ergänzt hier ihren Abschnitt, sobald sie umgesetzt ist.
+Jede Story hat unten ihren Abschnitt.
 
 ## FA-DEV-17: Testraum
 
