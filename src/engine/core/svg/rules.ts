@@ -2,8 +2,8 @@
 import type { ContentError } from "../schema/index.ts";
 import { walk, type SvgNode } from "./tree.ts";
 
-/** `item` ist world.svg (Gegenstand im Raum), `icon` ist icon.svg (Inventar). */
-export type SvgKind = "room" | "character" | "item" | "icon";
+/** `item` ist world.svg (Gegenstand im Raum), `icon` ist icon.svg (Inventar), `prop` ist prop.svg (FA-E-25). */
+export type SvgKind = "room" | "character" | "item" | "icon" | "prop";
 
 export const ROOM_VIEWBOX = "0 0 1920 1080";
 export const ICON_VIEWBOX = "0 0 128 128";
