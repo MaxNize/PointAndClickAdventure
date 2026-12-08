@@ -4,7 +4,7 @@
 # was `make ci` voraussetzt (Werkzeuge installieren, volle History holen).
 # Der Browser der E2E-Tests kommt aus dem Cache, Schlüssel ist package-lock.json (dort steht die Playwright-Version).
 # Systempakete installiert `make setup` nicht nach: Das Runner-Image bringt die Bibliotheken für Chromium mit, und der
-# apt-Spiegel des Runners hing wiederholt so lange, dass der Lauf am Zeitlimit abbrach (docs/architektur/gates.md).
+# apt-Spiegel des Runners hing wiederholt so lange, dass der Lauf am Zeitlimit abbrach (docs/architektur/gates.md). Zeitlimit: siehe dort.
 name: CI
 
 on:
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   ci-status:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
