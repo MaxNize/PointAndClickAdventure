@@ -81,6 +81,36 @@ test("FA-E-25: tags ist optional, die Engine führt keine feste Kategorienliste"
   assert.equal(content.props.get("lampe")?.category, "irgendwas-neues");
 });
 
+test("FA-E-26: dieselbe Prop-ID in 2 Kategorien ergibt genau 1 Fehler prop.id-duplicate, die Meldung nennt beide Pfade", () => {
+  const files = fixture();
+  withProp(files, "moebel", "hocker");
+  withProp(files, "deko", "hocker");
+  const { content, errors } = validateContent(files);
+  assert.deepEqual(codes(errors), ["prop.id-duplicate content/props/moebel/hocker/prop.json"]);
+  assert.match(errors[0].message, /content\/props\/deko\/hocker\/prop\.json/);
+  assert.match(errors[0].message, /content\/props\/moebel\/hocker\/prop\.json/);
+  assert.equal(content.props.get("hocker")?.category, "deko", "die erste Datei in Sortierreihenfolge gilt");
+});
+
+test("FA-E-26: verschiedene IDs in 2 Kategorien ergeben 0 Fehler prop.id-duplicate", () => {
+  const files = fixture();
+  withProp(files, "moebel", "hocker");
+  withProp(files, "deko", "vase");
+  const { content, errors } = validateContent(files);
+  assert.deepEqual(errors.filter((e) => e.code === "prop.id-duplicate"), []);
+  assert.deepEqual(errors, []);
+  assert.equal(content.props.size, 2);
+});
+
+test("FA-E-26: auch eine ungültige erste Datei belegt die ID, die zweite wird nicht still geladen", () => {
+  const files = fixture();
+  withProp(files, "deko", "hocker", { json: def("hocker", { name: "" }) });
+  withProp(files, "moebel", "hocker");
+  const { content, errors } = validateContent(files);
+  assert.deepEqual(codes(errors), ["content.schema content/props/deko/hocker/prop.json", "prop.id-duplicate content/props/moebel/hocker/prop.json"]);
+  assert.equal(content.props.has("hocker"), false);
+});
+
 test("FA-E-25: Pfade unter content/props/ werden mit Kategorie zugeordnet, Props ohne Kategorie sind unbekannt", () => {
   assert.deepEqual(classifyPath("content/props/moebel/stuhl-holz/prop.json"), { kind: "prop", id: "stuhl-holz", folder: "moebel" });
   assert.deepEqual(classifyPath("content/props/moebel/stuhl-holz/prop.svg"), { kind: "propSvg", id: "stuhl-holz", folder: "moebel" });

@@ -56,7 +56,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `prop.category-invalid` | Kategorieordner unter `content/props/` verletzt das ID-Format (FA-E-25) |
 | `prop.svg-missing` | `prop.svg` fehlt neben `prop.json` (FA-E-25) |
 | `prop.anchor-missing` | `prop.svg` hat nicht genau einen Anker (FA-E-25) |
-| `prop.id-duplicate` | Prop-ID in mehr als einer Kategorie (ab FA-E-26) |
+| `prop.id-duplicate` | Prop-ID in mehr als einer Kategorie, die doppelte Datei wird nicht geladen (FA-E-26) |
 | `item.not-in-room` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum nicht platziert ist oder dessen `visibleIf` nicht erfüllt ist. Nichts ändert sich (FA-G-09) |
 | `item.already-taken` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum schon aufgenommen ist (`taken`-Flag gesetzt). Nichts ändert sich (FA-G-09) |
 | `item.not-in-inventory` | Laufzeit: `useItem`, `combine` oder `inspect` mit einem Gegenstand, der nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |

@@ -78,5 +78,5 @@ Jeder Ordnername nach der ID-Regel ist eine Kategorie. Die Engine führt keine f
 | `prop.json` besteht das Schema, `id` gleicht dem Ordnernamen (FA-E-25) | `content.schema`, `content.id-mismatch` |
 | `prop.svg` liegt neben `prop.json` (FA-E-25) | `prop.svg-missing` |
 | `prop.svg` hat genau einen `data-part="anchor"` (FA-E-25) | `prop.anchor-missing` |
-| Eine Prop-ID in höchstens einer Kategorie (ab FA-E-26) | `prop.id-duplicate` |
+| Eine Prop-ID in höchstens einer Kategorie, die doppelte Datei wird nicht geladen (FA-E-26) | `prop.id-duplicate` |
 | `props[].prop` in `room.json` verweist auf einen vorhandenen Prop (ab FA-E-27) | `content.ref-missing` |
