@@ -26,7 +26,8 @@ export type ContentIndex = {
 
 export type LoadResult = { content: ContentIndex; errors: ContentError[] };
 
-type Ctx = { files: ContentFiles; content: ContentIndex; errors: ContentError[] };
+/** `itemFiles`: erste item.json je Gegenstands-ID, auch wenn sie ungültig ist (FA-G-14) */
+type Ctx = { files: ContentFiles; content: ContentIndex; errors: ContentError[]; itemFiles: Map<string, string> };
 type Handler = (ctx: Ctx, id: string, file: string) => void;
 
 const err = (code: string, file: string, message: string): ContentError => ({ code, file, message });
@@ -76,7 +77,14 @@ const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
     const def = parse(ctx, "cutscene", id, file);
     if (def) ctx.content.cutscenes.set(id, def);
   },
+  // Eine ID an mehreren Orten (flach, quest/, alchemie/): die erste Datei in Sortierreihenfolge gilt (FA-G-14).
   item: (ctx, id, file) => {
+    const first = ctx.itemFiles.get(id);
+    if (first !== undefined) {
+      ctx.errors.push(err("item.id-duplicate", file, `Gegenstand „${id}“ gibt es unter ${first} und ${file}`));
+      return;
+    }
+    ctx.itemFiles.set(id, file);
     const def = parse(ctx, "item", id, file);
     if (def) ctx.content.items.set(id, { def, worldSvg: siblingSvg(ctx, file, "world.svg"), iconSvg: siblingSvg(ctx, file, "icon.svg"), file });
   },
@@ -104,7 +112,7 @@ export function loadContent(files: ContentFiles): LoadResult {
   const content: ContentIndex = {
     rooms: new Map(), characters: new Map(), items: new Map(), dialogs: new Map(), cutscenes: new Map(),
   };
-  const ctx: Ctx = { files, content, errors: [] };
+  const ctx: Ctx = { files, content, errors: [], itemFiles: new Map() };
   for (const file of Object.keys(files).sort()) {
     const c = classifyPath(file);
     if (c.kind === "unknown") ctx.errors.push(err("content.unknown-file", file, "Datei passt nicht ins Verzeichnisschema"));

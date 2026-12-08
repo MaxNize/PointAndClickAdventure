@@ -96,6 +96,37 @@ test("FA-G-13: passender Typordner ergibt 0 Fehler item.type-folder-mismatch", (
   assert.deepEqual(mismatch(validateContent(THREE()).errors), []);
 });
 
+const PLACES = { flach: "", quest: "quest/", alchemie: "alchemie/" };
+const typeOf = (place) => (place === "alchemie" ? "alchemie" : "quest");
+
+test("FA-G-14: je Paar der 3 Orte genau 1 Fehler item.id-duplicate, die Meldung nennt beide Pfade", () => {
+  const pairs = [["flach", "quest"], ["flach", "alchemie"], ["quest", "alchemie"]];
+  for (const [a, b] of pairs) {
+    const files = content(["kiesel"]);
+    // Typ passend zum Ort, damit nur die ID-Prüfung anschlägt.
+    withItem(files, `${PLACES[a]}kiesel`, item("kiesel", typeOf(a)));
+    withItem(files, `${PLACES[b]}kiesel`, item("kiesel", typeOf(b)));
+    const dup = validateContent(files).errors.filter((e) => e.code === "item.id-duplicate");
+    assert.equal(dup.length, 1, `${a}/${b}`);
+    for (const place of [a, b]) assert.ok(dup[0].message.includes(`content/items/${PLACES[place]}kiesel/item.json`), `${a}/${b}: ${place}`);
+  }
+});
+
+test("FA-G-14: verschiedene IDs an allen 3 Orten ergeben 0 Fehler item.id-duplicate", () => {
+  const { errors } = validateContent(THREE());
+  assert.deepEqual(errors.filter((e) => e.code === "item.id-duplicate"), []);
+  assert.deepEqual(errors, []);
+});
+
+test("FA-G-14: die doppelte Datei überschreibt den zuerst geladenen Gegenstand nicht", () => {
+  const files = content(["kiesel"]);
+  withItem(files, "kiesel", { ...item("kiesel", "quest"), name: "flach" });
+  withItem(files, "quest/kiesel", { ...item("kiesel", "quest"), name: "im Typordner" });
+  const { content: index, errors } = validateContent(files);
+  assert.deepEqual(codes(errors), ["item.id-duplicate content/items/quest/kiesel/item.json"]);
+  assert.equal(index.items.get("kiesel")?.def.name, "flach");
+});
+
 test("FA-G-12: Pfade im Typordner werden mit Typordner zugeordnet, flache ohne", () => {
   assert.deepEqual(classifyPath("content/items/quest/schluessel/item.json"), { kind: "item", id: "schluessel", folder: "quest" });
   assert.deepEqual(classifyPath("content/items/alchemie/dampf/world.svg"), { kind: "itemWorld", id: "dampf", folder: "alchemie" });
