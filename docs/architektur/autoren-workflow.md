@@ -73,7 +73,7 @@ Positionen beschreibt Creative nur grob. Die genauen Koordinaten setzt Creative 
 | FA-DEV-13 | Dialog direkt starten | URL-Parameter `?dialog=<id>&node=<knoten>` | Dialog am gewählten Knoten |
 | FA-DEV-14 | Zwischensequenz ab Schritt | URL-Parameter `?cutscene=<id>&step=<n>`, Schritte davor vorgespult | Sequenz ab Schritt n |
 | FA-DEV-15 | Figuren-Vorschau | Seite im Entwicklungsmodus, `/?dev=figuren` | alle Animationen je Ansicht abspielbar |
-| FA-DEV-17 | Testraum | Seite im Entwicklungsmodus, `/?dev=testraum`, Einstellungen in der URL ([Testraum](testraum.md)) | Figur als Spielfigur auf einer Bühne, per Klick laufen lassen |
+| FA-DEV-17 bis FA-DEV-25 | Testraum | Seite im Entwicklungsmodus, `/?dev=testraum`, Einstellungen in der URL ([Testraum](testraum.md)). Schreibend nur „Werte abstimmen“ über den Schreibweg | Figuren und Gegenstände auf einer Bühne oder in einem Raum: laufen lassen, Animationen einzeln oder in Schleife, Pause und Zeitlupe, Hilfslinien, `height`, `speed` und `duration` abstimmen und speichern, Galerie aller Assets samt Props |
 
 **Agenten-Skills** (Projektdateien, keine FA): „Raum aus Prosa-Beschreibung anlegen“, „Dialog anlegen“, „Zwischensequenz anlegen“, „Animation anlegen“. Jeder Skill liest den Asset-Vertrag, schreibt nur unter `content/` und endet mit dem Validator-Lauf (`npm run validate`). Die ersten drei liegen unter [`.claude/skills/`](../../.claude/skills/), „Animation anlegen“ folgt mit der Figuren-Vorschau (FA-DEV-15). Einstieg für Creative: [Mit der Engine arbeiten](../creative/guides/mit-der-engine-arbeiten.md).
 
