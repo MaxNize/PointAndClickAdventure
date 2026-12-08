@@ -11,7 +11,8 @@ const zeit: TestraumTool = {
   title: "Zeit",
   order: 50,
   Panel: ZeitPanel,
-  wrapClock: (clock, ctx) => timeControl.wrap(clock, () => readTimeSetting(toolSetting(ctx().setup, TOOL_ID)).setting, acquireGsap),
+  wrapClock: (clock, ctx) =>
+    timeControl.wrap(clock, () => readTimeSetting(toolSetting(ctx().setup, TOOL_ID)).setting, () => acquireGsap(ctx().report)),
 };
 
 export default zeit;

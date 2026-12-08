@@ -4,22 +4,37 @@
 // Pause hält jede Animation an, Tempo skaliert sie, ein Einzelschritt rückt sie um genau einen Frame vor.
 // `release` gibt die Wurzel an den Ticker zurück, ohne Sprung (`globalTimeline.totalTime` richtet ihren Start auf die
 // Tickerzeit aus). Gestoppt wird bei jedem Wechsel der Laufzeit, beim Verlassen der Seite und bei Fast Refresh.
+// Es treibt immer höchstens eine Uhr: Eine zweite Übernahme meldet `testraum.zeit-gsap-busy` und treibt nichts.
 import gsap from "gsap";
+import type { RuntimeError } from "../../../../../core/runtime/events.ts";
 import type { AnimationDriver } from "./zeit.ts";
 
-export function acquireGsap(): AnimationDriver {
+/** Die laufende Übernahme, `undefined`, solange der Ticker die Wurzel treibt. */
+let owner: AnimationDriver | undefined;
+
+const idle: AnimationDriver = { advance() {}, release() {} };
+
+export function acquireGsap(report: (error: RuntimeError) => void): AnimationDriver {
+  if (owner) {
+    report({ code: "testraum.zeit-gsap-busy", message: "Zeitsteuerung: GSAP hängt schon an einer Uhr, die zweite Uhr treibt keine Animation." });
+    return idle;
+  }
   const root = gsap.globalTimeline;
   // updateRoot(t) zeichnet die Wurzel bei t − Start (Zeitskala der Wurzel ist 1). So geht sie ohne Sprung weiter.
   let time = root.startTime() + root.rawTime();
   gsap.ticker.remove(gsap.updateRoot);
-  return {
+  const driver: AnimationDriver = {
     advance(ms) {
       time += ms / 1000;
       gsap.updateRoot(time);
     },
     release() {
+      if (owner !== driver) return;
+      owner = undefined;
       root.totalTime(root.rawTime());
       gsap.ticker.add(gsap.updateRoot);
     },
   };
+  owner = driver;
+  return driver;
 }

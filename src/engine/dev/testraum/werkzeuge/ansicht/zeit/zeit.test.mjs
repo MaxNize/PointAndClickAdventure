@@ -1,9 +1,11 @@
 // Tests zur Zeitsteuerung des Testraums (FA-DEV-20). Akzeptanzkriterium, Unit-Teil: „Vergangene Spielzeit = Tempo ×
 // Echtzeit, Abweichung höchstens 1 %. In der Pause vergehen 0 ms, ein Einzelschritt ist genau 1 Frame.“ Jede Aussage
-// gilt für den Kern (`onFrame`) und die Animation (`advance`, im Browser GSAP) gleich. Der E2E-Teil:
-// e2e/testraum-zeit.spec.ts.
-import test from "node:test";
+// gilt für den Kern (`onFrame`) und die Animation (`advance`) gleich, die letzten Tests prüfen das an GSAP selbst
+// (gsapZeit.ts). Der E2E-Teil: e2e/testraum-zeit.spec.ts.
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
+import gsap from "gsap";
+import { acquireGsap } from "./gsapZeit.ts";
 import { clampTempo, createTimeControl, DEFAULT_TIME, FRAME_MS, readTimeSetting, TEMPO_PRESETS, toToolValue } from "./zeit.ts";
 
 /** Uhr von Hand: `frame(dt)` ruft den angemeldeten Frame mit `dt` Millisekunden Echtzeit. */
@@ -118,4 +120,66 @@ test("FA-DEV-20: Vorgabe steht nicht im Setup, Tempo bleibt in 0,1 bis 2", () =>
   assert.equal(toToolValue(DEFAULT_TIME), undefined);
   assert.deepEqual(toToolValue({ paused: false, tempo: 0.5 }), { paused: false, tempo: 0.5 });
   assert.deepEqual([clampTempo(0), clampTempo(0.35000000000000003), clampTempo(9), clampTempo(Number.NaN)], [0.1, 0.35, 2, 1]);
+});
+
+const rootTime = () => gsap.globalTimeline.rawTime();
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// GSAP weckt seinen Ticker (in Node per setTimeout), sobald eine Zeitleiste läuft. Danach schlafen legen, sonst endet
+// der Prozess nicht.
+after(() => gsap.ticker.sleep());
+const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-6, `${label}: ${actual} statt ${expected}`);
+
+test("FA-DEV-20: GSAP an der Uhr: Pause 0 s, Einzelschritt genau 1/60 s, Tempo 0,5 halbiert, Rückgabe ohne Sprung", async () => {
+  // Zeitleiste auf der GSAP-Wurzel wie im Keyframe-Player: x läuft in 10 s linear von 0 auf 100.
+  const pose = { x: 0 };
+  const tl = gsap.timeline({ repeat: -1 }).fromTo(pose, { x: 0 }, { x: 100, duration: 10, ease: "none", immediateRender: false }, 0);
+  const errors = [];
+  const { clock, frame } = manualClock();
+  const control = createTimeControl();
+  let setting = { paused: true, tempo: 1 };
+  const stop = control.wrap(clock, () => setting, () => acquireGsap((e) => errors.push(e))).start(() => {});
+  const [t0, x0] = [rootTime(), pose.x];
+  await wait(100);
+  [16, 17, 16].forEach(frame);
+  assert.equal(rootTime(), t0, "Pause: Die Wurzel steht trotz Echtzeit, Ticker und Frames");
+
+  control.step();
+  frame(16);
+  near(rootTime() - t0, 1 / 60, "Einzelschritt");
+  near(pose.x - x0, 100 / 600, "die Zeitleiste folgt der Wurzel");
+
+  setting = { paused: false, tempo: 0.5 };
+  const t1 = rootTime();
+  REAL_FRAMES.forEach(frame);
+  near(rootTime() - t1, (0.5 * REAL_MS) / 1000, "Tempo 0,5");
+
+  // Gespielt sind gut 1 s bei gut 0,1 s Echtzeit: Ohne Ausrichten spränge die Wurzel beim nächsten Tick zurück.
+  const before = rootTime();
+  stop();
+  gsap.ticker.tick();
+  assert.ok(Math.abs(rootTime() - before) <= 1 / 60, `Sprung nach der Rückgabe: ${rootTime() - before} s`);
+  await wait(50);
+  assert.ok(rootTime() > before, "danach treibt wieder der Ticker");
+  assert.deepEqual(errors, []);
+  tl.kill();
+});
+
+test("FA-DEV-20: zweite Übernahme von GSAP meldet testraum.zeit-gsap-busy und treibt nichts", () => {
+  const codes = [];
+  const report = (e) => codes.push(e.code);
+  const first = acquireGsap(report);
+  const second = acquireGsap(report);
+  assert.deepEqual(codes, ["testraum.zeit-gsap-busy"]);
+  const t0 = rootTime();
+  second.advance(1000);
+  second.release();
+  assert.equal(rootTime(), t0, "die zweite Uhr treibt nicht");
+  first.advance(FRAME_MS);
+  near(rootTime() - t0, 1 / 60, "die erste Uhr treibt weiter");
+  acquireGsap(report);
+  assert.equal(codes.length, 2, "die Rückgabe der zweiten gibt die erste nicht frei");
+  first.release();
+  first.release();
+  acquireGsap(report).release();
+  assert.equal(codes.length, 2, "nach der Rückgabe ist GSAP wieder frei");
 });

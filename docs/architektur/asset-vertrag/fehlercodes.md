@@ -138,5 +138,6 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `testraum.tool-duplicate` | Testraum: zwei Werkzeuge mit derselben `id`, das zweite fehlt (FA-DEV-17) |
 | `testraum.tool-failed` | Testraum: Ein Werkzeug warf bei einem Zeigerereignis auf der Bühne. Die anderen Werkzeuge und der Klick laufen weiter (FA-DEV-17) |
 | `testraum.zeit-invalid` | Testraum: Einstellung `w.zeit` der Zeitsteuerung ungültig, z. B. Tempo außerhalb 0,1 bis 2. Es gilt die Vorgabe, der Wert fällt weg (FA-DEV-20) |
+| `testraum.zeit-gsap-busy` | Testraum: Eine zweite Uhr wollte GSAP übernehmen, während schon eine die Animationen treibt. Die zweite treibt keine Animation (FA-DEV-20) |
 | `render.frame-failed` | Testraum: Ausnahme in einem Frame, z. B. ein rohes Asset beim Zeichnen. Die Schleife läuft weiter, die Statuszeile meldet es einmal je Fehlerfolge (FA-DEV-17) |
 

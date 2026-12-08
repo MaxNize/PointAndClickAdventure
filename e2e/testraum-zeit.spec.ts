@@ -52,13 +52,17 @@ test("FA-DEV-20: ein Einzelschritt bewegt die Figur um genau einen Frame, die An
   await page.getByTestId("zeit-schritt").click();
   const after = await movedFrom(page, before);
   expect(distance(after, before), "ein Frame Laufen").toBeCloseTo(FRAME_UNITS, 6);
+  const stepped = await partTransforms(page);
   await page.waitForTimeout(300);
   expect(distance(await playerPoint(page), after), "nach dem Schritt steht die Figur wieder").toBe(0);
 
-  // Fünf Schritte per Taste: fünf Frames, die Laufanimation ist sichtbar weiter als vor dem ersten Schritt.
+  // Fünf Schritte per Taste: fünf Frames.
   for (let i = 0; i < 5; i++) await page.keyboard.press(".");
   await expect.poll(async () => distance(await playerPoint(page), after)).toBeCloseTo(5 * FRAME_UNITS, 6);
-  expect(await partTransforms(page)).not.toEqual(parts);
+  // Die Laufanimation geht mit. Nicht nur Anfang und Ende vergleichen: Die Beine schwingen symmetrisch, nach 0,1 s kann
+  // dieselbe Pose wiederkehren. Vor, nach einem und nach sechs Frames sind aber nie alle drei gleich.
+  const poses = new Set([parts, stepped, await partTransforms(page)].map((p) => JSON.stringify(p)));
+  expect(poses.size, "verschiedene Posen der Laufanimation").toBeGreaterThan(1);
   expect(await engineErrors(page)).toEqual([]);
 });
 
@@ -87,10 +91,11 @@ test("FA-DEV-20: Tempo-Stufe steht in der URL und gilt beim Öffnen dieser URL, 
   await openTestraum(page);
   await page.getByTestId("zeit-stufe-0.5").click();
   await expect(zeitPanel(page)).toHaveAttribute("data-tempo", "0.5");
-  const setting = new URL(page.url()).searchParams.get("w.zeit");
-  expect(JSON.parse(setting!)).toEqual({ paused: false, tempo: 0.5 });
+  // Die URL schreibt ein Effekt nach dem Rendern: lesen, sobald sie steht.
+  const zeitParam = () => new URL(page.url()).searchParams.get("w.zeit");
+  await expect.poll(() => JSON.parse(zeitParam() ?? "null")).toEqual({ paused: false, tempo: 0.5 });
 
-  await startWalking(page, `&w.zeit=${encodeURIComponent(setting!)}`);
+  await startWalking(page, `&w.zeit=${encodeURIComponent(zeitParam()!)}`);
   await expect(zeitPanel(page)).toHaveAttribute("data-tempo", "0.5");
   await expect(page.getByTestId("zeit-tempo")).toHaveText("0,5×");
   // Grob, exakt ist der Unit-Test: halbes Tempo, Toleranz ±40 %.

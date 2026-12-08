@@ -12,15 +12,25 @@ const formatTempo = (t: number) => `${t.toLocaleString("de-DE", { maximumFractio
 const isTextEntry = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName));
 
-/** Leertaste und Punkt, solange kein Eingabefeld den Fokus hat. Auf einem Knopf löst die Leertaste den Knopf aus. */
+/** Fokus auf einem Bedienelement: Die Leertaste löst es selbst aus (Knopf, Link, Aufklapper, Feld). */
+const isControl = (el: EventTarget | null) =>
+  isTextEntry(el) || (el instanceof HTMLElement && ["BUTTON", "SUMMARY", "A"].includes(el.tagName));
+
+/** Taste gehört schon jemand anderem: Kombination, schon behandelt oder Eingabefeld. */
+const taken = (e: KeyboardEvent) => e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || isTextEntry(e.target);
+
+/**
+ * Leertaste schaltet Pause und Weiter, nicht wiederholt und nicht auf einem Bedienelement. Punkt schaltet einen Frame
+ * weiter, auch gehalten und auf einem Knopf (z. B. nach einem Klick auf „Einzelschritt“), nur nicht in Eingabefeldern.
+ */
 function useShortcuts(togglePause: () => void, step: () => void) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || isTextEntry(e.target)) return;
-      if (e.key === " " && !(e.target instanceof HTMLButtonElement)) {
-        e.preventDefault();
-        togglePause();
-      } else if (e.key === ".") step();
+      if (taken(e)) return;
+      if (e.key === ".") step();
+      if (e.key !== " " || e.repeat || isControl(e.target)) return;
+      e.preventDefault();
+      togglePause();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
