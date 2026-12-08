@@ -1,13 +1,13 @@
 // Werkzeug „Bühne wählen“ des Testraums (FA-DEV-24): Studio oder ein gültiger Raum des Inhalts als Bühne, Wechsel per
 // `restage`. Für das Studio die Tiefe in Grenzen, für einen Raum Tiefe, Fläche, seine Fehler und Schalter für die Flags,
-// von denen seine Raumteile abhängen. Die Flags stehen in `w.buehnenwahl` und gelten nach jedem Neuaufbau der Laufzeit.
-import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
+// von denen seine Raumteile und Props abhängen. Die Flags stehen in `w.buehnenwahl`, jede neue Laufzeit setzt sie (`onRuntime`).
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { Room } from "../../../../../core/schema/index.ts";
 import { DEFAULT_DEPTH, setStudioDepth, setTool, studio } from "../../../setup/setup.ts";
 import { STUDIO_PARAM } from "../../../setup/url.ts";
 import type { TestraumContext } from "../../../shell/tool.ts";
 import {
-  depthBounds, depthEdit, depthValue, flagStates, missingRoom, partConditions, readSetting, roomErrors, roomFacts,
+  depthBounds, depthEdit, depthValue, missingRoom, partConditions, readSetting, roomErrors, roomFacts,
   settingOf, stageOptions, stageValue, switchStage, toggled, SETTING_INVALID, TOOL_ID, type DepthField,
 } from "./buehnenwahl.ts";
 import "./buehnenwahl.css";
@@ -79,19 +79,6 @@ function StudioDepth({ ctx, depth }: Props & { depth: Room["depth"] }) {
   );
 }
 
-/**
- * Setzt die Flags der Raumteile in jeder neuen Laufzeit auf den Stand der Einstellung. Im Layout-Effekt: Die Seitenleiste
- * kommt vor der Bühne, so stehen die Flags, bevor die Bühne Teile und Raumanimationen bindet und das erste Bild entsteht.
- */
-function useFlags(ctx: TestraumContext, roomFlags: readonly string[], chosen: readonly string[]) {
-  const states = flagStates(roomFlags, chosen);
-  const key = JSON.stringify(states);
-  const { runtime } = ctx;
-  useLayoutEffect(() => {
-    for (const [flag, on] of JSON.parse(key) as [string, boolean][]) runtime.setFlag(flag, on);
-  }, [runtime, key]);
-}
-
 /** Einstellung in falscher Form: einmal in der Statuszeile melden und aus dem Setup nehmen, es gilt die Vorgabe. */
 function useSettingCheck(ctx: TestraumContext) {
   const raw = ctx.setup.tools[TOOL_ID];
@@ -110,13 +97,16 @@ function useSettingCheck(ctx: TestraumContext) {
 function PartFlags({ ctx, def }: Props & { def: Room | undefined }) {
   const { flags, items } = partConditions(def);
   const setting = readSetting(ctx.setup.tools[TOOL_ID]);
-  useFlags(ctx, flags, setting.flags);
-  const toggle = (flag: string, on: boolean) => ctx.update(setTool(TOOL_ID, settingOf(toggled(setting.flags, flag, on))));
+  // Gleiche Laufzeit: das Flag direkt setzen. Eine neue Laufzeit setzt die Flags aus der Einstellung (`onRuntime`).
+  const toggle = (flag: string, on: boolean) => {
+    ctx.runtime.setFlag(flag, on);
+    ctx.update(setTool(TOOL_ID, settingOf(toggled(setting.flags, flag, on))));
+  };
   return (
     <>
       {flags.length > 0 && (
         <fieldset className="tr-buehne-flags" data-testid="testraum-buehne-flags">
-          <legend>Flags der Raumteile</legend>
+          <legend>Flags der Raumteile und Props</legend>
           {flags.map((flag) => (
             <label key={flag}>
               <input type="checkbox" data-flag={flag} checked={setting.flags.includes(flag)} onChange={(e) => toggle(flag, e.target.checked)} />
@@ -125,7 +115,7 @@ function PartFlags({ ctx, def }: Props & { def: Room | undefined }) {
           ))}
         </fieldset>
       )}
-      {items.length > 0 && <p className="tr-note">Raumteile lesen auch Gegenstände ({items.join(", ")}). Die Bühne hat kein Inventar, sie gelten als nicht da.</p>}
+      {items.length > 0 && <p className="tr-note">Raumteile oder Props lesen auch Gegenstände ({items.join(", ")}). Die Bühne hat kein Inventar, sie gelten als nicht da.</p>}
     </>
   );
 }

@@ -4,15 +4,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   clampDepth, depthBounds, depthEdit, flagStates, missingRoom, partConditions, readSetting, roomErrors, roomFacts,
-  settingOf, SETTING_INVALID, stageOptions, stageValue, switchStage, toggled,
+  settingOf, SETTING_INVALID, stageFlagStates, stageOptions, stageValue, switchStage, toggled,
 } from "./buehnenwahl.ts";
+import { emptyContentIndex } from "../../../../../core/content/load.ts";
 
 const room = (id, extra = {}) => ({
   def: { id, name: `Raum ${id}`, walkable: { outer: [[100, 700], [1800, 700], [1800, 1060], [100, 1060]] },
     depth: { far: { y: 700, scale: 0.6 }, near: { y: 1060, scale: 1 } }, spawns: {}, ...extra },
   svg: "<svg/>", file: `content/rooms/${id}/room.json`,
 });
-const content = { rooms: new Map([["zimmer", room("zimmer")], ["halle", room("halle")]]) };
+const content = { ...emptyContentIndex(), rooms: new Map([["zimmer", room("zimmer")], ["halle", room("halle")]]) };
 const err = (code, file) => ({ code, file, message: `Meldung ${code}` });
 const depth = { far: { y: 600, scale: 0.5 }, near: { y: 1040, scale: 1 } };
 
@@ -51,6 +52,25 @@ test("FA-DEV-24: Flags und Gegenstände aus visibleIf der Raumteile, auch versch
   assert.deepEqual(partConditions({ parts }), { flags: ["kiste-offen", "licht"], items: ["kerze"] });
   assert.deepEqual(partConditions({}), { flags: [], items: [] });
   assert.deepEqual(partConditions(undefined), { flags: [], items: [] });
+});
+
+test("FA-DEV-24: Flags aus visibleIf der Props zählen mit, Props ohne Bedingung nicht", () => {
+  const props = [
+    { prop: "fass", x: 0, y: 0, visibleIf: { not: { flag: "fass-weg" } } },
+    { prop: "kerze", x: 0, y: 0, visibleIf: { any: [{ flag: "licht" }, { hasItem: "streichholz" }] } },
+    { prop: "tisch", x: 0, y: 0 },
+  ];
+  assert.deepEqual(partConditions({ props, parts: { a: { visibleIf: { flag: "licht" } } } }), { flags: ["fass-weg", "licht"], items: ["streichholz"] });
+});
+
+test("FA-DEV-24: Soll-Stand der Flags für eine neue Laufzeit aus Bühne und Einstellung", () => {
+  const stage = room("_buehne", { parts: { a: { visibleIf: { flag: "a" } }, b: { visibleIf: { flag: "b" } } } });
+  const derived = { ...emptyContentIndex(), rooms: new Map([["_buehne", stage]]) };
+  const setup = (value) => ({ stage: { kind: "room", id: "halle" }, player: "", placed: [], tools: value === undefined ? {} : { buehnenwahl: value } });
+  assert.deepEqual(stageFlagStates(derived, setup({ flags: ["b", "x"] })), [["a", false], ["b", true]]);
+  assert.deepEqual(stageFlagStates(derived, setup(undefined)), [["a", false], ["b", false]]);
+  assert.deepEqual(stageFlagStates(derived, setup({ flags: "b" })), [["a", false], ["b", false]], "falsche Form: keine Flags");
+  assert.deepEqual(stageFlagStates(emptyContentIndex(), setup({ flags: ["b"] })), []);
 });
 
 test("FA-DEV-24: Einstellung aus der URL wird geprüft", () => {

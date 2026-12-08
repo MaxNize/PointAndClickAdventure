@@ -5,6 +5,7 @@ import type { ContentIndex } from "../../../../../core/content/load.ts";
 import type { Condition, ContentError, Room } from "../../../../../core/schema/index.ts";
 import { setStage, type StageSource, type TestraumSetup } from "../../../setup/setup.ts";
 import { STUDIO_PARAM } from "../../../setup/url.ts";
+import { STAGE_ID } from "../../../buehne/studio.ts";
 
 export const TOOL_ID = "buehnenwahl";
 const ROOMS = "content/rooms/";
@@ -55,9 +56,10 @@ function collect(c: Condition, out: Reads): void {
 /** Bedingungen im Bild des Raums, die über seine Sichtbarkeit entscheiden. Eine weitere Quelle ist eine Zeile. */
 const CONDITION_SOURCES: ((room: Partial<Room>) => (Condition | undefined)[])[] = [
   (room) => Object.values(room.parts ?? {}).map((p) => p.visibleIf),
+  (room) => (room.props ?? []).map((p) => p.visibleIf),
 ];
 
-/** Flags und Gegenstände, die `visibleIf` der Raumteile liest, je sortiert. Gegenstände lassen sich nicht schalten. */
+/** Flags und Gegenstände, die `visibleIf` der Raumteile und Props liest, je sortiert. Gegenstände lassen sich nicht schalten. */
 export function partConditions(room: Partial<Room> | undefined): { flags: string[]; items: string[] } {
   const out: Reads = { flags: new Set(), items: new Set() };
   for (const c of CONDITION_SOURCES.flatMap((source) => (room ? source(room) : []))) if (c) collect(c, out);
@@ -85,6 +87,10 @@ export const toggled = (flags: readonly string[], flag: string, on: boolean): st
 /** Soll-Stand je Flag der Raumteile: gesetzt, wenn die Einstellung es nennt, sonst gelöscht. */
 export const flagStates = (roomFlags: readonly string[], chosen: readonly string[]): [string, boolean][] =>
   roomFlags.map((f) => [f, chosen.includes(f)]);
+
+/** Soll-Stand je Flag der Bühne im abgeleiteten Inhalt nach der Einstellung im Setup, z. B. für eine neue Laufzeit. */
+export const stageFlagStates = (content: ContentIndex, setup: TestraumSetup): [string, boolean][] =>
+  flagStates(partConditions(content.rooms.get(STAGE_ID)?.def).flags, readSetting(setup.tools[TOOL_ID]).flags);
 
 /** Setup nach dem Wechsel der Bühne: Es bleiben nur Flags, die der neue Raum liest. Studio mit Vorgabe-Tiefe. */
 export function switchStage(setup: TestraumSetup, source: StageSource, room: Partial<Room> | undefined): TestraumSetup {
