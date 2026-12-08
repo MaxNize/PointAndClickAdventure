@@ -2,7 +2,7 @@
 
 Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 
-**Gilt ab FA-E-25** (Laden), die Platzierung in `room.json` ab FA-E-27 (Prüfung) und FA-E-28 (Anzeige). Bis dahin meldet der Validator jede Datei unter `content/props/` als `content.unknown-file` und das Feld `props` in `room.json` als `content.schema`. Lege vorher keine Props an. Deko gehört bis dahin in die Ebenen von `room.svg`.
+**Gilt ab FA-E-25** (Laden), die Platzierung in `room.json` ab FA-E-27 (Prüfung), FA-E-28 (Anzeige, Spiegelung), FA-E-29 (Tiefe) und FA-E-30 (Verdeckung). Bis dahin meldet der Validator jede Datei unter `content/props/` als `content.unknown-file` und das Feld `props` in `room.json` als `content.schema`. Lege vorher keine Props an. Deko gehört bis dahin in die Ebenen von `room.svg`.
 
 Ein Prop ist wiederverwendbare Deko, z. B. ein Möbel, eine Pflanze, ein Gerät oder eine Lampe. `room.json` platziert ihn, in beliebig vielen Räumen und beliebig oft im selben Raum. Ein Prop hat keine Verben, kommt nie ins Inventar und ist kein Interaktionsziel. Was der Spieler ansehen, benutzen oder aufnehmen soll, ist ein Hotspot, eine Figur oder ein [Gegenstand](gegenstand.md). Herkunft: Issue #269, [Entscheidungen](../../entscheidungen.md) vom 2026-12-08.
 
@@ -38,19 +38,20 @@ Jeder Ordnername nach der ID-Regel ist eine Kategorie. Die Engine führt keine f
 
 ## Platzierung im Raum
 
-`room.json` bekommt die Liste `props` mit Einträgen `{ prop, x, y, visibleIf? }` (ab FA-E-27).
+`room.json` bekommt die Liste `props` mit Einträgen `{ prop, x, y, flip?, visibleIf? }` (ab FA-E-27).
 
 | Feld | Typ | Pflicht | Bedeutung |
 |---|---|---|---|
 | `prop` | Prop-ID | ja | Der Prop muss existieren (`content.ref-missing`, FA-E-27). |
 | `x`, `y` | Zahl | ja | Position des Ankers in Raumeinheiten. Darf außerhalb der begehbaren Fläche liegen, z. B. an der Wand. `y` ist die Basislinie. |
+| `flip` | Wahrheitswert | nein | `true` spiegelt den Prop waagerecht um seinen Anker, Vorgabe `false` (FA-E-28). So dient derselbe Stuhl nach links und nach rechts. |
 | `visibleIf` | Bedingung | nein | Prop nur sichtbar, solange die Bedingung erfüllt ist. Die Anzeige folgt dem Spielzustand ohne Raumwechsel wie bei Raumteilen (FA-E-28). |
 
 ```json
 {
   "props": [
     { "prop": "stuhl-holz", "x": 640, "y": 860 },
-    { "prop": "stuhl-holz", "x": 900, "y": 980 },
+    { "prop": "stuhl-holz", "x": 900, "y": 980, "flip": true },
     { "prop": "vase-scherben", "x": 1500, "y": 900, "visibleIf": { "flag": "vase-zerbrochen" } }
   ]
 }
@@ -59,14 +60,13 @@ Jeder Ordnername nach der ID-Regel ist eine Kategorie. Die Engine führt keine f
 **Darstellung:**
 
 - **Größe:** Der Anker steht auf `x`, `y`. Die Skalierung folgt `depth` des Raums an `y`, wie bei Figuren und Gegenständen (FA-E-29).
-- **Verdeckung:** Props werden mit Mittelebenen und Akteuren nach ihrer Basislinie sortiert gezeichnet (FA-E-02). Steht die Figur mit dem Fußpunkt unter der Basislinie eines Props, liegt sie vor ihm.
+- **Verdeckung:** Props werden mit Mittelebenen und Akteuren nach ihrer Basislinie sortiert gezeichnet (FA-E-30, Regel aus FA-E-02). Steht die Figur mit dem Fußpunkt unter der Basislinie eines Props, liegt sie vor ihm.
 - **Klicks:** Ein Prop fängt keine Klicks ab. Ein Klick auf ihn wirkt wie ein Klick auf die Stelle darunter, also auf einen Hotspot oder den Boden.
 - **Mehrfach:** Derselbe Prop darf im selben Raum mehrmals stehen. Jede Platzierung bekommt im Spiel ein eigenes Präfix für die IDs ihres SVG, damit Verläufe und Masken nicht kollidieren.
 
 **Bewusst nicht vorgesehen:**
 
 - **Eigene Skalierung je Platzierung:** Ein Prop ist in Raumeinheiten gezeichnet und wird nur über die Tiefe skaliert. So passt derselbe Stuhl in jedem Raum zur Größe der Figuren. Ein größerer Stuhl ist ein eigener Prop.
-- **Spiegelung:** nicht Teil der Entscheidung. Ein gespiegelter Prop ist vorerst eine eigene Datei. Ein optionales Feld wie `flip` lässt sich später ohne neue `schemaVersion` ergänzen, weil bestehende Dateien gültig bleiben.
 - **Verben, `walkTo`, Inventar:** Dafür gibt es Hotspots und Gegenstände.
 - **Animation:** Props sind vorerst unbewegt. Was sich bewegt, ist ein Raumteil mit [Raumanimation](raum.md#roomjson).
 

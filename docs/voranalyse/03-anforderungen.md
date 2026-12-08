@@ -9,7 +9,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 - **Startwerte** (markiert) stammen aus Referenz-Repos oder Google-Schwellen. Sie werden nach der ersten Messung fest und danach nur verschärft.
 - **Stack** laut [Engine-Konzept](../architektur/engine-konzept.md): React, TypeScript, Vite, SVG-Räume, Zod, GSAP. Prüfwerkzeuge: Vitest, Playwright, Lighthouse, ESLint, jscpd, knip.
 
-**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 67 FA (28 Engine, 14 Gegenstände, 25 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
+**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 68 FA (29 Engine, 14 Gegenstände, 25 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
 
 ## 1. Nicht-funktionale Anforderungen
 
@@ -61,7 +61,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 
 ### 2.1 Engine
 
-Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-29 stammen aus Issue #269, ein Prop ist ein Element im Sinne von FA-E-02.
+Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-30 stammen aus Issue #269, FA-E-30 wendet die Zeichenreihenfolge aus FA-E-02 auf Props an.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
@@ -92,8 +92,9 @@ Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die 
 | FA-E-25 | Props laden | Team | Das System muss Props aus `content/props/<kategorie>/<id>/` mit jedem Kategorienamen nach der ID-Regel laden. | Validator-Test mit Props in 2 Kategorien: Anzahl geladener Props = Anzahl Prop-Ordner, 0 Fehler. Je Testfall (fehlendes Pflichtfeld in `prop.json`, fehlende `prop.svg`, 0 oder 2 Elemente mit `data-part="anchor"` in `prop.svg`, Kategoriename gegen die ID-Regel): genau 1 Fehler mit Fehlercode. |
 | FA-E-26 | Prop-ID eindeutig | Team | Das System muss eine Prop-ID, die in mehr als einer Kategorie vorkommt, mit dem Fehlercode `prop.id-duplicate` melden. | Validator-Test mit derselben Prop-ID in 2 Kategorien: genau 1 Fehler `prop.id-duplicate`, die Meldung nennt beide Pfade. Verschiedene IDs in 2 Kategorien: 0 Fehler dieses Codes. |
 | FA-E-27 | Prop-Verweise | Team | Das System muss jede Prop-Platzierung in `room.json`, deren Prop-ID es nicht gibt, mit dem Fehlercode `content.ref-missing` melden. | Validator-Test mit 1 Platzierung auf eine nicht vorhandene Prop-ID: genau 1 Fehler `content.ref-missing` mit Feldpfad `props.0`. Platzierungen vorhandener Props: 0 Fehler. |
-| FA-E-28 | Props platzieren | Spieler | Das System muss jeden Prop an seiner Position aus `room.json` anzeigen, solange seine `visibleIf`-Bedingung erfüllt ist. | E2E-Test im Raum `testraum` des Testinhalts: Anker jedes angezeigten Props höchstens 2 Einheiten von der Position entfernt. Nach Setzen des Flags wechselt die Anzeige innerhalb von 100 ms, angezeigte Props mit nicht erfüllter Bedingung: 0. |
+| FA-E-28 | Props platzieren | Spieler | Das System muss jeden Prop an seiner Position und in seiner Ausrichtung aus `room.json` anzeigen, solange seine `visibleIf`-Bedingung erfüllt ist. | E2E-Test im Raum `testraum` des Testinhalts: Anker jedes angezeigten Props höchstens 2 Einheiten von der Position entfernt. Waagerechte Skalierung eines Props mit `flip: true` negativ, ohne `flip` positiv, Abweichungen: 0. Nach Setzen des Flags wechselt die Anzeige innerhalb von 100 ms, angezeigte Props mit nicht erfüllter Bedingung: 0. |
 | FA-E-29 | Prop-Tiefe | Spieler | Das System muss jeden Prop abhängig von der y-Position seiner Platzierung skalieren. | Unit-Test: Die Skalierung eines Props bei `depth.far.y` und bei `depth.near.y` weicht höchstens 1 % vom `scale` des jeweiligen Tiefenpunkts ab. |
+| FA-E-30 | Prop-Verdeckung | Spieler | Das System muss jeden Prop nach der Basislinie seiner Platzierung zwischen Mittelebenen und Akteure einsortiert zeichnen. | E2E-Test im Raum `testraum` des Testinhalts: Die Spielfigur mit Fußpunkt unter der Basislinie eines Props liegt im DOM nach dem Prop, mit Fußpunkt darüber davor. |
 
 ### 2.2 Gegenstände
 
