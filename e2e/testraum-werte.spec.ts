@@ -1,12 +1,13 @@
 // FA-DEV-22 Werte abstimmen, Teil ohne Speichern. Akzeptanzkriterium: „E2E-Test: Doppeltes `speed` ohne Speichern
 // verdoppelt den Weg in 1 s, Abweichung höchstens 10 %.“ Dazu: Größe wirkt sofort und übersteht Neuladen, ungültige
-// Eingaben, eine ungültige Einstellung in der URL und ein Schreibfehler (Antwort abgefangen, keine Datei berührt).
-// Speichern: testraum-werte.aendert-inhalt.spec.ts.
+// Eingaben und ungültige Einstellungen in der URL (auch `constructor`, `__proto__`) werden nicht übernommen, eine
+// Umformatierung durch den Schreibweg wird angekündigt (Lesweg abgefangen). Speichern und Schreibfehler:
+// testraum-werte.aendert-inhalt.spec.ts.
 // Erwartungen kommen aus den Fixture-Dateien. Gelaufen wird waagerecht, damit die Tiefenskalierung gleich bleibt.
 import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import { engineState } from "./helpers/raum";
-import { fixtureCharacters, openTestraum, playerActor } from "./helpers/testraum";
+import { engineErrors, fixtureCharacters, openTestraum, playerActor } from "./helpers/testraum";
 import {
   animationsFile, characterFile, distanceInOneSecond, readJson, setValue, stillAfter, valueRow, waitUntilStanding, werteParam,
   type AnimationsJson, type CharacterJson,
@@ -113,6 +114,13 @@ test("FA-DEV-22: ungültige Eingaben und eine ungültige Einstellung in der URL 
     await expect(page.getByTestId("testraum-werte-ungueltig")).toBeVisible();
     await expect.poll(() => werteParam(page), bad).toBeNull();
   }
+  for (const bad of ["0x10", "1e3", "100000"]) { // 100000: über der Obergrenze für speed (LIMITS in logik/werte.ts)
+    const input = valueRow(page, "speed").locator("input");
+    await input.fill(bad);
+    await input.press("Enter");
+    await expect(input, bad).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByTestId("testraum-werte").getByRole("button", { name: "Speichern" }), "gesperrt bei ungültiger Eingabe").toBeDisabled();
+  }
   await valueRow(page, "speed").locator("input").press("Escape");
   await expect(valueRow(page, "speed")).toHaveAttribute("data-changed", "false");
 
@@ -129,15 +137,42 @@ test("FA-DEV-22: ungültige Eingaben und eine ungültige Einstellung in der URL 
 type Walk = { views: Record<string, { tracks: { keyframes: { t: number }[] }[] }> };
 const lastKeyframe = (a: Walk) => Math.max(...Object.values(a.views).flatMap((v) => v.tracks.map((t) => t.keyframes.at(-1)!.t)));
 
-test("FA-DEV-22: Schreibfehler erscheint mit Code, die Überschreibung bleibt", async ({ page }) => {
-  const { speed } = readJson<CharacterJson>(characterFile(ID));
+for (const [name, setting] of [
+  ["Animation constructor", { [ID]: { duration: { constructor: 1 } } }],
+  ["Schlüssel __proto__", "__proto__"],
+] as const) {
+  test(`FA-DEV-22: URL mit ${name}: nur testraum.werte-invalid, die Seite steht, die Einstellung fällt weg`, async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (e) => pageErrors.push(e.message));
+    // `__proto__` als Schlüssel lässt sich nicht per Objekt-Literal bauen, nur als JSON-Text.
+    const json = setting === "__proto__" ? '{"__proto__":{"speed":600}}' : JSON.stringify(setting);
+    await openTestraum(page, `figur=${ID}&w.werte=${encodeURIComponent(json)}`);
+    await expect(page.getByTestId("testraum-status")).toHaveAttribute("data-code", "testraum.werte-invalid");
+    await expect(playerActor(page)).toBeVisible();
+    await expect(page.getByTestId("testraum-werte")).toBeVisible();
+    await expect.poll(() => werteParam(page)).toBeNull();
+    expect(await engineErrors(page)).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+}
+
+test("FA-DEV-22: Warnung, wenn Speichern eine anders formatierte Datei ganz umformatieren würde", async ({ page }) => {
+  // Die Fixtures sind mit 2 Leerzeichen formatiert wie der Schreibweg: keine Warnung.
   await openTestraum(page, `figur=${ID}`);
-  await page.route(/\/__dev\/content/, (route) =>
-    route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "dev.path-forbidden", message: "gesperrt" }) }));
-  await setValue(page, "speed", String(speed * 2));
-  await page.getByTestId("testraum-werte").getByRole("button", { name: "Speichern" }).click();
-  await expect(page.getByTestId("testraum-werte-status")).toHaveAttribute("data-code", "dev.path-forbidden");
-  await expect(page.getByTestId("testraum-status")).toHaveAttribute("data-code", "dev.path-forbidden");
-  await expect.poll(() => werteParam(page)).toEqual({ [ID]: { speed: speed * 2 } });
-  expect(readJson<CharacterJson>(characterFile(ID)).speed).toBe(speed);
+  await expect(page.getByTestId("testraum-werte-status")).toBeVisible();
+  await expect(page.getByTestId("testraum-werte-format")).toHaveCount(0);
+  // Kompakt wie die Figuren unter demo/: Der Lesweg (GET) liefert die Datei hier kompakt, geschrieben wird nichts.
+  const compact = JSON.stringify(readJson(characterFile(ID)));
+  let served = 0;
+  await page.route(/\/__dev\/content\?path=.*character\.json/, (route) => {
+    if (route.request().method() !== "GET") return route.abort();
+    served += 1;
+    return route.fulfill({ status: 200, contentType: "application/json", body: compact });
+  });
+  await page.reload();
+  const warning = page.getByTestId("testraum-werte-format");
+  await expect(warning).toHaveCount(1);
+  await expect(warning).toHaveAttribute("data-file", `content/characters/${ID}/character.json`);
+  await expect(warning).toContainText("Speichern formatiert");
+  expect(served).toBeGreaterThan(0);
 });

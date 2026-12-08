@@ -7,7 +7,7 @@ import { emptyContentIndex } from "../../../../../../core/content/load.ts";
 import { DEFAULT_DEPTH, emptySetup, setTool } from "../../../../setup/setup.ts";
 import { stepOf } from "./schritt.ts";
 import {
-  createDerive, countValues, durationAllowed, minDuration, parseInput, parseSetting, pruneSaved, setDuration, setField, unsaved, withOverride,
+  cleanSetting, createDerive, countValues, durationAllowed, LIMITS, minDuration, overrideOf, parseInput, parseSetting, pruneSaved, setDuration, setField, unsaved, withOverride,
 } from "./werte.ts";
 
 const anim = (duration) => ({ loop: true, duration, views: {} });
@@ -72,10 +72,16 @@ test("FA-DEV-22: Setzen, Zurücksetzen je Wert und gesamt, gleich dem Original h
   assert.equal(withOverride(s, "figur-a", undefined), undefined);
 });
 
-test("FA-DEV-22: Eingaben nur als positive, endliche Zahl, auch mit Komma", () => {
-  assert.equal(parseInput("600"), 600);
-  assert.equal(parseInput(" 0,75 "), 0.75);
-  for (const bad of ["", "0", "-3", "abc", "Infinity", "1e999", "NaN"]) assert.equal(parseInput(bad), undefined, bad);
+test("FA-DEV-22: Eingaben nur als Dezimalzahl größer 0 bis zur Obergrenze, auch mit Komma", () => {
+  assert.equal(parseInput("600", 5000), 600);
+  assert.equal(parseInput(" 0,75 ", 60), 0.75);
+  assert.equal(parseInput(".5", 60), 0.5);
+  assert.equal(parseInput("5000", LIMITS.speed), 5000);
+  for (const bad of ["", "0", "-3", "abc", "Infinity", "1e999", "NaN", "0x10", "0b11", "1e3", "1E2", "+5", "1.2.3", "1,5,0"])
+    assert.equal(parseInput(bad, 5000), undefined, bad);
+  assert.equal(parseInput("5000.5", LIMITS.speed), undefined, "über der Obergrenze");
+  assert.equal(parseInput("2161", LIMITS.height), undefined);
+  assert.equal(parseInput("61", LIMITS.duration), undefined);
 });
 
 test("FA-DEV-22: Nach dem Hot Reload fallen gespeicherte Werte aus der Einstellung, ungespeicherte bleiben", () => {
@@ -109,4 +115,45 @@ test("FA-DEV-22: duration nicht kürzer als der letzte Keyframe (sonst animation
   const out = createDerive()(contentWith({ "figur-a": a }), setupWith({ "figur-a": { duration: { walk: 0.5 } } }));
   assert.equal(out.characters.get("figur-a").animations.walk.duration, 1);
   assert.deepEqual(unsaved({ duration: { walk: 0.5 } }, a), { duration: {} });
+});
+
+test("FA-DEV-22: Schlüssel aus dem Prototyp (constructor, __proto__) wirken nicht und stürzen nicht ab", () => {
+  const content = contentWith({ "figur-a": entry() });
+  const derive = createDerive();
+  const ctor = { "figur-a": { duration: { constructor: 1, walk: 1 } } };
+  assert.equal(parseSetting(ctor).ok, true, "gültige ID");
+  const out = derive(content, setupWith(ctor));
+  assert.equal(out.characters.get("figur-a").animations.walk.duration, 1);
+  assert.equal(Object.hasOwn(out.characters.get("figur-a").animations, "constructor"), false);
+  assert.equal(durationAllowed(entry(), "constructor", 1), false);
+  assert.equal(durationAllowed(entry(), "toString", 1), false);
+  assert.deepEqual(unsaved(ctor["figur-a"], entry()), { duration: { walk: 1 } });
+  assert.deepEqual(setDuration({}, entry(), "figur-a", "constructor", 1), { "figur-a": { duration: { constructor: 1 } } });
+  assert.deepEqual(overrideOf({}, "constructor"), {});
+  assert.deepEqual(setField({}, entry(), "constructor", "speed", 2), { constructor: { speed: 2 } });
+  for (const raw of ['{"__proto__":{"speed":2}}', '{"figur-a":{"duration":{"__proto__":1}}}', '{"figur-a":{"__proto__":{}}}'])
+    assert.equal(parseSetting(JSON.parse(raw)).ok, false, raw);
+});
+
+test("FA-DEV-22: Einstellung mit Werten über der Obergrenze ist ungültig", () => {
+  assert.equal(parseSetting({ "figur-a": { speed: LIMITS.speed } }).ok, true);
+  assert.equal(parseSetting({ "figur-a": { speed: LIMITS.speed + 1 } }).ok, false);
+  assert.equal(parseSetting({ "figur-a": { height: LIMITS.height + 1 } }).ok, false);
+  assert.equal(parseSetting({ "figur-a": { duration: { walk: LIMITS.duration + 1 } } }).ok, false);
+});
+
+test("FA-DEV-22: Einstellung gegen den Inhalt: falsche Form fällt ganz weg, unbekannte Animationen einzeln, beides gemeldet", () => {
+  const { characters } = contentWith({ "figur-a": entry() });
+  const ok = { "figur-a": { speed: 600, duration: { walk: 1 } }, "figur-x": { duration: { fliegen: 1 } } };
+  assert.deepEqual(cleanSetting(ok, characters), { setting: ok }, "unbekannte Figur bleibt (Hot Reload)");
+  assert.deepEqual(cleanSetting(undefined, characters), { setting: {} });
+  const ctor = cleanSetting({ "figur-a": { speed: 600, duration: { constructor: 1, walk: 1 } } }, characters);
+  assert.deepEqual(ctor.setting, { "figur-a": { speed: 600, duration: { walk: 1 } } });
+  assert.match(ctor.problem, /unbekannte Animation „constructor“ bei figur-a/);
+  const only = cleanSetting({ "figur-a": { duration: { constructor: 1 } } }, characters);
+  assert.equal(only.setting, undefined);
+  assert.ok(only.problem);
+  const proto = cleanSetting(JSON.parse('{"__proto__":{"speed":2}}'), characters);
+  assert.equal(proto.setting, undefined);
+  assert.match(proto.problem, /Form ungültig/);
 });

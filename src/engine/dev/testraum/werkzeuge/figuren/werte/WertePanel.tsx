@@ -1,37 +1,44 @@
 // Werkzeug „Werte“ des Testraums (FA-DEV-22): `height`, `speed` und `duration` je Animation der gewählten Figur ändern.
 // Änderungen stehen als `w.werte` im Setup und wirken sofort (derive), „Speichern“ schreibt sie in die Dateien. Danach
 // bringt der Hot Reload die Datei, und Werte, die schon im Inhalt stehen, fallen aus dem Setup.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CharacterEntry } from "../../../../../core/content/load.ts";
 import { STAGE_ID } from "../../../buehne/studio.ts";
 import { setTool, type TestraumSetup } from "../../../setup/setup.ts";
 import { actorRef, type TestraumContext } from "../../../shell/tool.ts";
-import { StepInfo, ValueRow } from "./Felder.tsx";
-import { saveError, saveOverride } from "./logik/datei.ts";
+import { StepInfo, ValueRow, type DraftState } from "./Felder.tsx";
 import {
-  countValues, FIELDS, minDuration, parseSetting, pruneSaved, setDuration, setField, settingOf, TOOL_ID, unsaved, withOverride, type WerteSetting,
+  cleanSetting, FIELDS, LIMITS, minDuration, own, pruneSaved, setDuration, setField, settingOf, TOOL_ID, type WerteSetting,
 } from "./logik/werte.ts";
+import { SaveBar, type Change } from "./Speichern.tsx";
 import "./werte.css";
 
 const LABELS = { height: "Größe (height)", speed: "Tempo (speed)" } as const;
 const UNITS = { height: "Einheiten", speed: "Einheiten/s" } as const;
 
-type Status = { kind: "idle" | "saving" | "saved" | "error"; text: string; code?: string };
-const IDLE: Status = { kind: "idle", text: "Änderungen wirken sofort, gespeichert wird erst mit „Speichern“." };
-
 /** Ändert die Einstellung auf dem aktuellen Setup, `undefined` nimmt sie heraus. */
 const changeSetting = (next: (s: WerteSetting) => WerteSetting | undefined) => (s: TestraumSetup) => setTool(TOOL_ID, next(settingOf(s)))(s);
 
-/** Prüft `w.werte` (falsche Form: Meldung, Einstellung fällt weg) und räumt gespeicherte Werte nach dem Hot Reload weg. */
+/**
+ * Prüft `w.werte` (falsche Form: Meldung, Einstellung fällt weg; unbekannte Animation: Meldung, ihr Wert fällt weg) und
+ * räumt gespeicherte Werte nach dem Hot Reload weg.
+ */
 function useSettingUpkeep(ctx: TestraumContext) {
-  const valid = parseSetting(ctx.setup.tools[TOOL_ID]).ok;
   const { report, update } = ctx;
-  useEffect(() => {
-    if (valid) return;
-    report({ code: "testraum.werte-invalid", message: "w.werte: Form ungültig (Figur → height, speed, duration je Animation, positive Zahlen)" });
-    update(setTool(TOOL_ID, undefined));
-  }, [valid, report, update]);
   const characters = ctx.base.content.characters;
+  const { problem } = cleanSetting(ctx.setup.tools[TOOL_ID], characters);
+  // Genau eine Meldung je Fund, auch wenn StrictMode den Effekt wiederholt.
+  const reported = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const repeated = reported.current === problem;
+    reported.current = problem;
+    if (!problem || repeated) return;
+    report({ code: "testraum.werte-invalid", message: `w.werte: ${problem}` });
+    update((s) => {
+      const clean = cleanSetting(s.tools[TOOL_ID], characters);
+      return clean.problem ? setTool(TOOL_ID, clean.setting)(s) : s;
+    });
+  }, [problem, characters, report, update]);
   const setup = useRef(ctx.setup);
   setup.current = ctx.setup;
   useEffect(() => {
@@ -56,7 +63,8 @@ export function WertePanel({ ctx }: { ctx: TestraumContext }) {
 }
 
 type Props = { ctx: TestraumContext; id: string; original: CharacterEntry };
-type Change = (next: (s: WerteSetting) => WerteSetting | undefined) => void;
+type Rows = { id: string; original: CharacterEntry; shown: CharacterEntry; change: Change; onDraft: RowDraft };
+type RowDraft = (field: string, state: DraftState) => void;
 
 /** Tiefe der Bühne und Fußpunkt-y der Figur ohne Pose in der Laufzeit: ihr Platz oder der Spawn. */
 function stageOf(ctx: TestraumContext, id: string) {
@@ -69,58 +77,32 @@ function CharacterValues({ ctx, id, original }: Props) {
   const shown = ctx.content.characters.get(id) ?? original;
   const change: Change = (next) => ctx.update(changeSetting(next));
   const stage = stageOf(ctx, id);
+  const [drafts, setDrafts] = useState<Record<string, DraftState>>({});
+  const onDraft = useCallback<RowDraft>((field, state) => setDrafts((d) => (d[field] === state ? d : { ...d, [field]: state })), []);
+  const rows: Rows = { id, original, shown, change, onDraft };
   return (
-    <div className="tr-werte" data-testid="testraum-werte" data-character={id}>
+    <div className="tr-werte-root" data-testid="testraum-werte" data-character={id}>
       <p className="tr-note">Figur „{original.def.name}“ ({id})</p>
-      {FIELDS.map((field) => (
-        <ValueRow key={field} field={field} label={LABELS[field]} unit={UNITS[field]} original={original.def[field]} value={shown.def[field]}
-          onCommit={(v) => change((s) => setField(s, original, id, field, v))} />
-      ))}
-      <DurationRows id={id} original={original} shown={shown} change={change} />
+      <FieldRows {...rows} />
+      <DurationRows {...rows} />
       {stage && <StepInfo runtime={ctx.runtime} actor={ctx.selected} entry={shown} depth={stage.depth} fallbackY={stage.y} />}
-      <SaveBar ctx={ctx} id={id} original={original} change={change} />
+      <SaveBar ctx={ctx} id={id} original={original} change={change} drafts={drafts} />
     </div>
   );
 }
 
-function DurationRows({ id, original, shown, change }: { id: string; original: CharacterEntry; shown: CharacterEntry; change: Change }) {
-  if (!original.animations) return <p className="tr-note">Keine animations.json: nur height und speed.</p>;
-  return Object.entries(original.animations).map(([name, animation]) => (
-    <ValueRow key={name} field={`duration:${name}`} label={`Dauer „${name}“ (duration)`} unit="s" original={animation.duration} min={minDuration(animation)}
-      value={shown.animations?.[name]?.duration ?? animation.duration} onCommit={(v) => change((s) => setDuration(s, original, id, name, v))} />
+function FieldRows({ id, original, shown, change, onDraft }: Rows) {
+  return FIELDS.map((field) => (
+    <ValueRow key={field} field={field} label={LABELS[field]} unit={UNITS[field]} original={original.def[field]} value={shown.def[field]}
+      max={LIMITS[field]} onDraft={onDraft} onCommit={(v) => change((s) => setField(s, original, id, field, v))} />
   ));
 }
 
-/** Zahl der ungespeicherten Änderungen, „Speichern“, „Alle auf Original“ und Ergebnis des Speicherns. */
-function SaveBar({ ctx, id, original, change }: Props & { change: Change }) {
-  const [status, setStatus] = useState(IDLE);
-  const pending = unsaved(settingOf(ctx.setup)[id] ?? {}, original);
-  const count = countValues(pending);
-
-  async function save() {
-    setStatus({ kind: "saving", text: "Speichert …" });
-    try {
-      const files = await saveOverride(original, pending);
-      setStatus({ kind: "saved", text: `Gespeichert: ${files.join(", ")}` });
-    } catch (e) {
-      const error = saveError(e);
-      setStatus({ kind: "error", text: error.message, code: error.code });
-      ctx.report(error);
-    }
-  }
-
-  return (
-    <>
-      <p className="tr-note" data-testid="testraum-werte-ungespeichert" data-count={count}>
-        {count === 0 ? "Keine ungespeicherten Änderungen." : `${count} ungespeicherte Änderung${count === 1 ? "" : "en"}.`}
-      </p>
-      <div className="tr-werte-actions">
-        <button type="button" disabled={count === 0 || status.kind === "saving"} onClick={() => void save()}>Speichern</button>
-        <button type="button" disabled={count === 0} onClick={() => change((s) => withOverride(s, id, undefined))}>Alle auf Original</button>
-      </div>
-      <p className="tr-werte-status" data-testid="testraum-werte-status" data-state={status.kind} data-code={status.code}>
-        {status.code && <code>{status.code}</code>} {status.text}
-      </p>
-    </>
-  );
+function DurationRows({ id, original, shown, change, onDraft }: Rows) {
+  if (!original.animations) return <p className="tr-note">Keine animations.json: nur height und speed.</p>;
+  return Object.entries(original.animations).map(([name, animation]) => (
+    <ValueRow key={name} field={`duration:${name}`} label={`Dauer „${name}“ (duration)`} unit="s" original={animation.duration}
+      min={minDuration(animation)} max={LIMITS.duration} onDraft={onDraft}
+      value={own(shown.animations, name)?.duration ?? animation.duration} onCommit={(v) => change((s) => setDuration(s, original, id, name, v))} />
+  ));
 }

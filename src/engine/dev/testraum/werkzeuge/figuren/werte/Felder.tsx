@@ -1,7 +1,7 @@
 // Felder des Werkzeugs „Werte“ (FA-DEV-22): ein Wert mit Original aus der Datei, Kennzeichnung und Knopf „Original“
 // (setzt zurück; nicht „Zurücksetzen“, das heißt auf derselben Seite schon der Knopf der Bühnenwahl, FA-DEV-24),
 // dazu die Schrittweite der Laufanimation am aktuellen Fußpunkt.
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { CharacterEntry } from "../../../../../core/content/load.ts";
 import { PLAYER, type Runtime } from "../../../../../core/runtime/runtime.ts";
 import type { Room } from "../../../../../core/schema/index.ts";
@@ -9,6 +9,9 @@ import { stepOf, WALK } from "./logik/schritt.ts";
 import { parseInput } from "./logik/werte.ts";
 
 const format = (n: number) => String(Math.round(n * 1000) / 1000);
+
+/** Zustand der Eingabe eines Felds, solange sie nicht übernommen ist. */
+export type DraftState = "none" | "valid" | "invalid";
 
 type RowProps = {
   /** `height`, `speed` oder `duration:<animation>` */
@@ -20,21 +23,27 @@ type RowProps = {
   value: number;
   /** Kleinster erlaubter Wert, z. B. letzter Keyframe bei `duration` */
   min?: number;
+  /** Größter erlaubter Wert (`LIMITS`) */
+  max: number;
   /** Neuer Wert, `undefined` setzt zurück */
   onCommit(value: number | undefined): void;
+  /** Meldet, ob eine Eingabe noch nicht übernommen ist, damit „Speichern“ sie berücksichtigt */
+  onDraft(field: string, state: DraftState): void;
 };
 
-/** Eingabe wird mit Enter oder beim Verlassen übernommen, ungültige Eingaben nie. Escape verwirft sie. */
-/** Eingabe im Feld, solange sie nicht übernommen ist. `next`: der Wert, falls gültig und mindestens `min`. */
-function useDraft(min: number) {
+/** Eingabe im Feld, solange sie nicht übernommen ist. `next`: der Wert, falls gültig und zwischen `min` und `max`. */
+function useDraft(field: string, min: number, max: number, onDraft: RowProps["onDraft"]) {
   const [draft, setDraft] = useState<string>();
-  const parsed = draft === undefined ? undefined : parseInput(draft);
+  const parsed = draft === undefined ? undefined : parseInput(draft, max);
   const next = parsed !== undefined && parsed >= min ? parsed : undefined;
-  return { draft, setDraft, next, invalid: draft !== undefined && next === undefined };
+  const state: DraftState = draft === undefined ? "none" : next === undefined ? "invalid" : "valid";
+  useEffect(() => onDraft(field, state), [field, state, onDraft]);
+  return { draft, setDraft, next, invalid: state === "invalid" };
 }
 
-export function ValueRow({ field, label, unit, original, value, min = 0, onCommit }: RowProps) {
-  const { draft, setDraft, next, invalid } = useDraft(min);
+/** Eingabe wird mit Enter oder beim Verlassen übernommen (auch per Klick auf „Speichern“), ungültige nie. Escape verwirft sie. */
+export function ValueRow({ field, label, unit, original, value, min = 0, max, onCommit, onDraft }: RowProps) {
+  const { draft, setDraft, next, invalid } = useDraft(field, min, max, onDraft);
   const changed = value !== original;
   const commit = () => {
     if (next === undefined) return;
@@ -63,15 +72,16 @@ export function ValueRow({ field, label, unit, original, value, min = 0, onCommi
       <button type="button" disabled={!changed && draft === undefined} onClick={reset}>
         Original
       </button>
-      {invalid && <InvalidNote min={min} unit={unit} />}
+      {invalid && <InvalidNote min={min} max={max} unit={unit} />}
     </div>
   );
 }
 
-function InvalidNote({ min, unit }: { min: number; unit: string }) {
+function InvalidNote({ min, max, unit }: { min: number; max: number; unit: string }) {
+  const range = min > 0 ? `${format(min)} (letzter Keyframe) bis ${format(max)} ${unit}` : `größer 0 bis ${format(max)} ${unit}`;
   return (
     <p className="tr-werte-invalid" data-testid="testraum-werte-ungueltig">
-      {min > 0 ? `Mindestens ${format(min)} ${unit} (letzter Keyframe)` : "Nur positive Zahlen"}, wird nicht übernommen.
+      Nur Dezimalzahlen {range}, wird nicht übernommen.
     </p>
   );
 }

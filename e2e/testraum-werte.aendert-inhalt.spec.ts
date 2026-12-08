@@ -1,9 +1,11 @@
 // FA-DEV-22 Werte abstimmen, Teil mit Speichern. Akzeptanzkriterium: „Nach dem Speichern enthält die Datei den Wert.
 // Validator: 0 Fehler, geänderte Dateien außerhalb des Inhaltsordners: 0.“ Inhaltsordner im E2E-Lauf ist
 // e2e/fixtures/content (CONTENT_DIR). Die Spec überschreibt character.json und animations.json einer Figur und läuft
-// deshalb nach allen anderen Specs (*.aendert-inhalt.spec.ts). Im `finally` kommt der Originaltext zurück, danach wartet
-// sie, bis der Dev-Server ihn ausliefert und die Seite wieder die Originalwerte zeigt. Erwartungen kommen aus den Fixture-Dateien.
+// deshalb nach allen anderen Specs (*.aendert-inhalt.spec.ts). Dazu Schreibfehler (PUT abgefangen) und teilweises
+// Schreiben: Auch sie stehen hier, damit eine nicht greifende Route nie eine parallele Spec stört. Jeder Test stellt im
+// `finally` den Originaltext her und wartet, bis eine frisch geöffnete Seite die Originalwerte zeigt.
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
@@ -13,11 +15,25 @@ import { animationsFile, characterFile, readJson, setValue, valueRow, werteParam
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const CONTENT = "e2e/fixtures/content/";
 const ID = fixtureCharacters()[0]!;
+const FILES = [characterFile(ID), animationsFile(ID)];
+const LOGICAL = [`content/characters/${ID}/character.json`, `content/characters/${ID}/animations.json`];
 
 /** Zeilen von `git status --porcelain`, einzelne Dateien statt Ordner. */
 const gitStatus = () =>
   execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], { cwd: REPO, encoding: "utf8" }).split("\n").filter(Boolean);
 const pathOf = (line: string) => line.slice(3).split(" -> ").pop()!.replace(/^"|"$/g, "");
+
+/** Geänderte Dateien außerhalb des Inhaltsordners mit Hash ihres Inhalts: Auch eine schon geänderte, die sich erneut ändert, fällt auf. */
+function outsideSnapshot(): string[] {
+  return gitStatus()
+    .map(pathOf)
+    .filter((p) => !p.startsWith(CONTENT))
+    .map((p) => {
+      const file = `${REPO}/${p}`;
+      const hash = fs.existsSync(file) && fs.statSync(file).isFile() ? createHash("sha256").update(fs.readFileSync(file)).digest("hex") : "-";
+      return `${p} ${hash}`;
+    });
+}
 
 /** Validator 0 Fehler und keine geänderte Datei außerhalb des Inhaltsordners, gemessen gegen `before`. */
 function expectValidAndInside(before: string[]) {
@@ -25,9 +41,9 @@ function expectValidAndInside(before: string[]) {
   expect(v.stderr, "Validator-Funde").toBe("");
   expect(v.status, "Exit-Code des Validators").toBe(0);
   expect(v.stdout).toMatch(/ 0 Fehler/);
-  const after = gitStatus();
+  const after = outsideSnapshot();
   const changed = [...after.filter((l) => !before.includes(l)), ...before.filter((l) => !after.includes(l))];
-  expect(changed.map(pathOf).filter((p) => !p.startsWith(CONTENT)), "geänderte Dateien außerhalb").toEqual([]);
+  expect(changed, "geänderte Dateien außerhalb").toEqual([]);
 }
 
 /** Originalwerte, wie das Panel sie aus der Datei zeigt (`data-original`). */
@@ -36,42 +52,55 @@ async function expectShownOriginals(page: Page, values: Record<string, number>) 
     await expect(valueRow(page, field).locator("[data-original]"), field).toHaveAttribute("data-original", String(value), { timeout: 10_000 });
 }
 
-/** Wartet, bis der Dev-Server `file` (unter dem Inhaltsordner) wieder mit `text` ausliefert: Vites Dateiwächter hat den Stand. */
-async function waitUntilServed(baseURL: string, file: string, text: string) {
-  const url = new URL(`/${CONTENT}${file}?raw`, baseURL);
-  const lf = (s: string) => s.replace(/\r\n/g, "\n");
-  await expect.poll(async () => lf(await (await fetch(url)).text()), { timeout: 10_000, message: `Dev-Server liefert ${file}` }).toBe(lf(text));
+type Originals = { character: CharacterJson; animations: AnimationsJson; walk: number; texts: string[] };
+
+/**
+ * Führt `body` aus und stellt danach beide Dateien der Figur wieder her. Sind sie schon verändert, bricht er laut ab.
+ * Im `finally` wartet er, bis eine frisch geöffnete Seite die Originalwerte zeigt: Erst dann hat der Dev-Server den
+ * Ausgangszustand, auch wenn `body` scheiterte (außer bei einer Zeitüberschreitung, siehe unten).
+ */
+async function withRestore(page: Page, body: (o: Originals) => Promise<void>) {
+  const dirty = gitStatus().filter((l) => LOGICAL.some((f) => pathOf(l) === `e2e/fixtures/${f}`));
+  if (dirty.length > 0) throw new Error(`e2e.fixture_dirty: ${dirty.join(", ")} ist noch verändert, „git checkout“ ausführen`);
+  const texts = FILES.map((f) => fs.readFileSync(f, "utf8"));
+  const o: Originals = { character: JSON.parse(texts[0]!), animations: JSON.parse(texts[1]!), walk: 0, texts };
+  o.walk = o.animations.walk!.duration;
+  try {
+    await body(o);
+  } finally {
+    FILES.forEach((f, i) => fs.writeFileSync(f, texts[i]!));
+    // Nach einer Zeitüberschreitung ist die Seite zu und Playwright nimmt keine Aufrufe mehr an: Dann bleibt es beim
+    // Zurückschreiben, sonst verdeckte ein Folgefehler die eigentliche Ursache.
+    if (!page.isClosed()) {
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+      await openTestraum(page, `figur=${ID}`);
+      await expectShownOriginals(page, { height: o.character.height, speed: o.character.speed, "duration:walk": o.walk });
+    }
+  }
 }
 
-test("FA-DEV-22: Speichern schreibt height, speed und duration in die Dateien, nur diese Felder", async ({ page, baseURL }) => {
-  const files = [characterFile(ID), animationsFile(ID)];
-  const served = [`characters/${ID}/character.json`, `characters/${ID}/animations.json`];
-  const dirty = gitStatus().filter((l) => served.some((f) => pathOf(l) === `${CONTENT}${f}`));
-  if (dirty.length > 0) throw new Error(`e2e.fixture_dirty: ${dirty.join(", ")} ist noch verändert, „git checkout“ ausführen`);
-  const originals = files.map((f) => fs.readFileSync(f, "utf8"));
-  const character = JSON.parse(originals[0]!) as CharacterJson;
-  const animations = JSON.parse(originals[1]!) as AnimationsJson;
-  const walk = animations.walk!.duration;
-  // Länger, nicht kürzer: Unter dem letzten Keyframe meldete der Validator animation.keyframes-invalid.
-  const next = { height: character.height + 60, speed: character.speed * 2, walk: Math.round(walk * 125) / 100 };
+const saveButton = (page: Page) => page.getByTestId("testraum-werte").getByRole("button", { name: "Speichern" });
+
+test("FA-DEV-22: Speichern schreibt height, speed und duration in die Dateien, nur diese Felder", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (e) => pageErrors.push(e.message));
-
-  try {
+  await withRestore(page, async ({ character, animations, walk, texts }) => {
+    // Länger, nicht kürzer: Unter dem letzten Keyframe meldete der Validator animation.keyframes-invalid.
+    const next = { height: character.height + 60, speed: character.speed * 2, walk: Math.round(walk * 125) / 100 };
     await openTestraum(page, `figur=${ID}`);
     await setValue(page, "height", String(next.height));
-    await setValue(page, "speed", String(next.speed));
-    await setValue(page, "duration:walk", String(next.walk));
-    await expect(page.getByTestId("testraum-werte-ungespeichert")).toHaveAttribute("data-count", "3");
-    expect(fs.readFileSync(files[0]!, "utf8"), "vor dem Speichern unverändert").toBe(originals[0]);
+    // Ohne Enter: Der Wechsel ins nächste Feld bzw. der Klick auf „Speichern“ übernimmt die Eingabe.
+    await valueRow(page, "speed").locator("input").fill(String(next.speed));
+    await valueRow(page, "duration:walk").locator("input").fill(String(next.walk));
+    expect(fs.readFileSync(FILES[0]!, "utf8"), "vor dem Speichern unverändert").toBe(texts[0]);
 
-    const before = gitStatus();
-    await page.getByTestId("testraum-werte").getByRole("button", { name: "Speichern" }).click();
+    const before = outsideSnapshot();
+    await saveButton(page).click();
     await expect(page.getByTestId("testraum-werte-status")).toHaveAttribute("data-state", "saved");
-    await expect.poll(() => readJson<CharacterJson>(files[0]!).speed).toBe(next.speed);
+    await expect.poll(() => readJson<CharacterJson>(FILES[0]!).speed).toBe(next.speed);
     // Nur die geänderten Felder, Reihenfolge der Schlüssel wie vorher.
-    expect(JSON.stringify(readJson(files[0]!))).toBe(JSON.stringify({ ...character, height: next.height, speed: next.speed }));
-    expect(JSON.stringify(readJson(files[1]!))).toBe(JSON.stringify({ ...animations, walk: { ...animations.walk, duration: next.walk } }));
+    expect(JSON.stringify(readJson(FILES[0]!))).toBe(JSON.stringify({ ...character, height: next.height, speed: next.speed }));
+    expect(JSON.stringify(readJson(FILES[1]!))).toBe(JSON.stringify({ ...animations, walk: { ...animations.walk, duration: next.walk } }));
     expectValidAndInside(before);
 
     // Hot Reload bringt die gespeicherten Werte als Original, die Überschreibungen fallen aus dem Setup.
@@ -79,10 +108,54 @@ test("FA-DEV-22: Speichern schreibt height, speed und duration in die Dateien, n
     await expect.poll(() => werteParam(page)).toBeNull();
     await expect(page.getByTestId("testraum-werte-ungespeichert")).toHaveAttribute("data-count", "0");
     expect(pageErrors).toEqual([]);
-  } finally {
-    files.forEach((f, i) => fs.writeFileSync(f, originals[i]!));
-    // Auch nach einem Fehler: erst weiter, wenn der Dev-Server den Ausgangszustand hat (nächste Spec ändert dieselbe Figur).
-    for (const [i, f] of served.entries()) await waitUntilServed(baseURL!, f, originals[i]!);
-  }
-  await expectShownOriginals(page, { height: character.height, speed: character.speed, "duration:walk": walk });
+  });
+});
+
+test("FA-DEV-22: Speichern direkt nach dem Tippen, ohne Enter und ohne andere Änderung, speichert den getippten Wert", async ({ page }) => {
+  await withRestore(page, async ({ character }) => {
+    await openTestraum(page, `figur=${ID}`);
+    await expect(page.getByTestId("testraum-werte-ungespeichert")).toHaveAttribute("data-count", "0");
+    await valueRow(page, "speed").locator("input").fill(String(character.speed + 25));
+    await saveButton(page).click();
+    await expect(page.getByTestId("testraum-werte-status")).toHaveAttribute("data-state", "saved");
+    await expect.poll(() => readJson<CharacterJson>(FILES[0]!).speed).toBe(character.speed + 25);
+  });
+});
+
+test("FA-DEV-22: Schreibfehler erscheint mit Code, nichts geschrieben, die Überschreibung bleibt", async ({ page }) => {
+  await withRestore(page, async ({ character }) => {
+    await openTestraum(page, `figur=${ID}`);
+    let puts = 0;
+    await page.route(/\/__dev\/content/, (route) => {
+      if (route.request().method() !== "PUT") return route.fallback();
+      puts += 1;
+      return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "dev.path-forbidden", message: "gesperrt" }) });
+    });
+    await setValue(page, "speed", String(character.speed * 2));
+    await saveButton(page).click();
+    await expect(page.getByTestId("testraum-werte-status")).toHaveAttribute("data-code", "dev.path-forbidden");
+    await expect(page.getByTestId("testraum-status")).toHaveAttribute("data-code", "dev.path-forbidden");
+    expect(puts, "die Route hat das Schreiben abgefangen").toBe(1);
+    await expect.poll(() => werteParam(page)).toEqual({ [ID]: { speed: character.speed * 2 } });
+    expect(readJson<CharacterJson>(FILES[0]!).speed).toBe(character.speed);
+  });
+});
+
+test("FA-DEV-22: scheitert das Schreiben der zweiten Datei, nennt die Meldung die geschriebene und die nicht geschriebene", async ({ page }) => {
+  await withRestore(page, async ({ character, walk }) => {
+    await openTestraum(page, `figur=${ID}`);
+    await page.route(/\/__dev\/content\?path=.*animations\.json/, (route) =>
+      route.request().method() !== "PUT"
+        ? route.fallback()
+        : route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ code: "dev.write-failed", message: "Platte voll" }) }));
+    await setValue(page, "speed", String(character.speed * 2));
+    await setValue(page, "duration:walk", String(walk * 2));
+    await saveButton(page).click();
+    const status = page.getByTestId("testraum-werte-status");
+    await expect(status).toHaveAttribute("data-code", "dev.write-failed");
+    await expect(status).toContainText(`Geschrieben: ${LOGICAL[0]}`);
+    await expect(status).toContainText(`Nicht geschrieben: ${LOGICAL[1]}`);
+    await expect.poll(() => readJson<CharacterJson>(FILES[0]!).speed).toBe(character.speed * 2);
+    expect(readJson<AnimationsJson>(FILES[1]!).walk!.duration, "animations.json unverändert").toBe(walk);
+  });
 });
