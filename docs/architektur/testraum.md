@@ -106,6 +106,12 @@ Eine Geste reicht vom `down` bis zum nächsten `down`. Ein verbrauchtes `down` v
 
 **Tests:** Unit-Tests liegen neben dem Code. E2E-Helfer in `e2e/helpers/testraum.ts`: `openTestraum`, `playerActor`, `waitForEpoch`, `clickStage` und `walkTo` (Ziel ist der Raumpunkt des geklickten Pixels, ein Pixel misst auf der Bühne mehr als 2 Einheiten, `unitsPerPixel`), `stageValues`, `engineErrors`, `fixtureCharacters`. Anker und Zustand wie im Spiel aus `e2e/helpers/raum.ts`. Hot Reload erreicht die Seite per Fast Refresh ohne Neuladen (`e2e/testraum.aendert-inhalt.spec.ts`). `src/main.tsx` darf keine Fast-Refresh-Grenze sein (keine großgeschriebene Variable auf oberster Ebene): Sonst importiert es sich selbst mit Zeitstempel und läuft bei einer Inhaltsänderung während des Ladens zweimal, mit zwei Seiten im DOM. Den Fall prüft dieselbe Spec. `tools/dev/auslieferung.test.mjs` baut für die Produktion und prüft, dass Testraum und Figuren-Vorschau fehlen, auch ihr CSS.
 
+### FA-DEV-23 Asset-Galerie
+
+Reiter **Asset-Galerie** (`werkzeuge/ansicht/galerie/`, `Main` statt der Bühne): je `icon.svg` und `world.svg` eines Gegenstands, je Raum und je Figur × Ansicht eine Kachel mit `data-tile` (`icon`, `world`, `room`, `character-view`), `data-id`, bei Figuren `data-view`. Quelle ist der geladene Inhalt (`ctx.base`). Ansichten einer Figur wie in der Figuren-Vorschau (`previewEntries`), ohne `animations.json` keine Kachel, die Galerie nennt die Figur. Eine weitere Art ist ein Eintrag in `TILE_SOURCES` (`logik/tiles.ts`), Props kommen mit FA-DEV-25. SVGs eingebettet mit `parseSvg` und `prefixIds` je Kachel, einmal je SVG gebaut.
+
+Inhaltsfehler zu einer Datei der Kachel markieren sie (`data-error`), die Kachel bleibt und zählt. Ein Asset mit ungültiger JSON-Datei fehlt im Index und damit auch in der Galerie. Das Feld wählt Hintergrund (hell, dunkel, Schachbrett), Kachelgröße, Filter nach ID und Gegenstandstyp (Typordner und flacher Pfad). **Auf die Bühne:** Figur wird Spielfigur mit dem Blick der Ansicht, Raum wird Bühne, Gegenstand mit `world.svg` steht neben der Spielfigur, dann Reiter Bühne. `w.galerie={open,bg,size,q,typ}` hält nur Abweichungen, auch den offenen Reiter, weil das Gerüst ihn nicht in die URL legt. Falsche Form: `testraum.galerie-invalid`.
+
 ## Grenzen
 
 - Je Figur steht höchstens ein Exemplar auf der Bühne, weil der Schlüssel eines Akteurs aus der Figur-ID entsteht.

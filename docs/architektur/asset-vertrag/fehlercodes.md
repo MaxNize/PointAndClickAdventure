@@ -137,5 +137,6 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `testraum.tool-invalid` | Testraum: `werkzeuge/<gruppe>/<werkzeug>/index.ts` exportiert kein Werkzeug als Default (FA-DEV-17) |
 | `testraum.tool-duplicate` | Testraum: zwei Werkzeuge mit derselben `id`, das zweite fehlt (FA-DEV-17) |
 | `testraum.tool-failed` | Testraum: Ein Werkzeug warf bei einem Zeigerereignis auf der Bühne. Die anderen Werkzeuge und der Klick laufen weiter (FA-DEV-17) |
+| `testraum.galerie-invalid` | Testraum, Asset-Galerie: `w.galerie` hat nicht die Form `{ open?, bg?, size?, q?, typ? }`. Die Einstellung fällt weg, es gilt die Vorgabe (FA-DEV-23) |
 | `render.frame-failed` | Testraum: Ausnahme in einem Frame, z. B. ein rohes Asset beim Zeichnen. Die Schleife läuft weiter, die Statuszeile meldet es einmal je Fehlerfolge (FA-DEV-17) |
 
