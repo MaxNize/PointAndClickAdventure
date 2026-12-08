@@ -55,3 +55,13 @@ test("FA-DEV-23: Typ ohne passenden Gegenstand gilt als „alle“, statt alles 
   assert.equal(activeItemType(groups, "quest"), "quest");
   assert.deepEqual(ids(filterGroups(groups, { query: "", itemType: "werkzeug" })), ids(groups));
 });
+
+test("FA-DEV-25: der Textfilter findet Props auch über Kategorie und Tags", () => {
+  const prop = (id, category, tags) => ({ ...tile("prop", id), category, tags });
+  const gs = [{ group: "props", title: "", tiles: [prop("hocker", "moebel", ["testraum", "Holz"]), prop("farn", "pflanzen", [])] }];
+  assert.deepEqual(ids(filterGroups(gs, { query: "moebel", itemType: "" })), ["prop:hocker"]);
+  assert.deepEqual(ids(filterGroups(gs, { query: " HOLZ ", itemType: "" })), ["prop:hocker"]);
+  assert.deepEqual(ids(filterGroups(gs, { query: "pflanz", itemType: "" })), ["prop:farn"]);
+  assert.deepEqual(ids(filterGroups(gs, { query: "farn", itemType: "alchemie" })), ["prop:farn"]);
+  assert.deepEqual(ids(filterGroups(gs, { query: "nichts", itemType: "" })), []);
+});

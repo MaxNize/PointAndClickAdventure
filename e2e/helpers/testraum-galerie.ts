@@ -1,6 +1,6 @@
-// Helfer der E2E-Tests zur Asset-Galerie im Testraum (FA-DEV-23): erwartete Kacheln, unabhängig vom Code der Galerie
-// aus den Dateien des Testinhalts berechnet, und die Kacheln auf der Seite. Keine Spec-Datei, damit Playwright hier
-// keine Tests sucht.
+// Helfer der E2E-Tests zur Asset-Galerie im Testraum (FA-DEV-23, FA-DEV-25): erwartete Kacheln, unabhängig vom Code der
+// Galerie aus den Dateien des Testinhalts berechnet, und die Kacheln auf der Seite. Keine Spec-Datei, damit Playwright
+// hier keine Tests sucht. `TILE_KINDS` sind die vier Arten von FA-DEV-23, Prop-Kacheln (FA-DEV-25) zählen getrennt.
 import fs from "node:fs";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
@@ -58,10 +58,44 @@ export function fixtureTiles(): Record<TileKind, string[]> {
   };
 }
 
+export type ExpectedProp = { id: string; category: string; tags: string[] };
+
+/** Props des Testinhalts aus den Dateien: Kategorie ist der Ordner unter `props/`, Tags stehen in `prop.json`. Nach ID sortiert. */
+export function fixtureProps(): ExpectedProp[] {
+  const root = fixturePath("content/props");
+  return dirs(root).flatMap((category) =>
+    dirs(path.join(root, category))
+      .filter((id) => fs.existsSync(path.join(root, category, id, "prop.json")))
+      .map((id) => {
+        const json = JSON.parse(fs.readFileSync(path.join(root, category, id, "prop.json"), "utf8")) as { tags?: string[] };
+        return { id, category, tags: json.tags ?? [] };
+      }),
+  ).sort((a, b) => a.id.localeCompare(b.id));
+}
+
 export const gallery = (page: Page) => page.getByTestId("testraum-galerie");
 /** Kacheln einer Art, ohne Art die aller vier Arten dieser Story (Prop-Kacheln aus FA-DEV-25 zählen nicht mit). */
 export const tiles = (page: Page, kind?: TileKind) =>
   gallery(page).locator((kind ? [kind] : TILE_KINDS).map((k) => `[data-tile="${k}"]`).join(", "));
+
+/** Prop-Kacheln (FA-DEV-25), getrennt von den Kacheln der vier Arten aus FA-DEV-23. */
+export const propTiles = (page: Page) => gallery(page).locator('[data-tile="prop"]');
+
+/** Prop-Kacheln auf der Seite: ID, Kategorie und Tags aus den Attributen, dazu die Tags, wie sie sichtbar dastehen. */
+export async function shownProps(page: Page): Promise<Array<ExpectedProp & { attrTags: string; visibleTags: string[]; caption: string }>> {
+  return propTiles(page).evaluateAll((els) =>
+    els
+      .map((el) => ({
+        id: el.getAttribute("data-id") ?? "",
+        category: el.getAttribute("data-category") ?? "",
+        attrTags: el.getAttribute("data-tags") ?? "",
+        tags: (el.getAttribute("data-tags") ?? "").split("|").filter(Boolean),
+        visibleTags: [...el.querySelectorAll("[data-tag]")].map((t) => t.textContent ?? ""),
+        caption: el.querySelector(".tr-gal-kind")?.textContent ?? "",
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id)),
+  );
+}
 
 /** Kacheln einer Art auf der Seite, wie `fixtureTiles` geschrieben. */
 export async function shownTiles(page: Page, kind: TileKind): Promise<string[]> {
