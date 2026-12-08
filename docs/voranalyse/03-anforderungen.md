@@ -112,7 +112,7 @@ Von Creative, Begriffe und Änderungen am Wortlaut: [Gegenstände](../creative/s
 
 ### 2.3 Entwicklungsmodus
 
-Beim Testen direkt an eine Stelle des Spiels springen (Persona P-03). Testzustände entstehen aus den Checkpoints des Lösungswegs, den Creative pflegt. Ändert sich ein Raum, fällt ein veralteter Zustand im Gate auf. FA-DEV-07 bis FA-DEV-15 sind Werkzeuge für Creative aus dem [Autoren-Workflow](../architektur/autoren-workflow.md). Wie der ganze Entwicklungsmodus gibt es sie nur im Entwicklungs-Build (FA-DEV-06). FA-DEV-16 ist kein Werkzeug, sondern ein Inhaltspaket für Vorführungen unter `demo/`, getrennt von `content/`. Es läuft auch im Produktions-Build.
+Beim Testen direkt an eine Stelle des Spiels springen (Persona P-03). Testzustände entstehen aus den Checkpoints des Lösungswegs, den Creative pflegt. Ändert sich ein Raum, fällt ein veralteter Zustand im Gate auf. FA-DEV-07 bis FA-DEV-15 sind Werkzeuge für Creative aus dem [Autoren-Workflow](../architektur/autoren-workflow.md). Wie der ganze Entwicklungsmodus gibt es sie nur im Entwicklungs-Build (FA-DEV-06). FA-DEV-16 ist kein Werkzeug, sondern ein Inhaltspaket für Vorführungen unter `demo/`, getrennt von `content/`. Es läuft auch im Produktions-Build. FA-DEV-17 bis FA-DEV-24 bilden den [Testraum](../architektur/testraum.md), eine Ansicht zum Beurteilen von Figuren, Animationen und anderen Assets.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
