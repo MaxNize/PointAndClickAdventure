@@ -2,8 +2,8 @@
 // aufgezeichneten Endzustand: 0.“ Hier im echten Browser-Takt: Klicks in den Raum (der zweite unterbricht den ersten
 // Weg), ein Befehl über den DEV-Testzugang, Checkpoint und „Lösungsweg speichern“ im Rekorder. Danach spielt der
 // Abspieler die gespeicherte Datei ohne Browser ab. Die Spec legt e2e/fixtures/content/walkthrough.json an und läuft
-// deshalb nach allen anderen Specs (*.aendert-inhalt.spec.ts). Im `finally` löscht sie die Datei wieder und wartet, bis
-// der Dev-Server sie nicht mehr ausliefert, sonst lädt die Seite der nächsten Spec nicht (#288, helpers/inhalt.ts).
+// deshalb nach allen anderen Specs (*.aendert-inhalt.spec.ts). Im `finally` löscht sie die Datei wieder. Der Browser-Adapter
+// bindet walkthrough.json nicht ein (#294), Anlegen und Löschen lösen kein Neuladen aus.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
@@ -59,19 +59,72 @@ test("FA-DEV-11: im Browser aufgezeichnet und gespeichert, ohne Browser abgespie
   }
 });
 
-// #288: Lädt eine Seite, bevor der Dev-Server das Löschen verarbeitet hat, fordert sie die Datei noch an (500, ENOENT)
-// und bleibt leer. Nach `removeContentFile` lädt sie sofort ohne Serverfehler.
-test("FA-DEV-11: nach dem Löschen von walkthrough.json lädt die nächste Seite sofort ohne Serverfehler", async ({ page, baseURL }) => {
+// #288, #294: walkthrough.json ist nicht im Glob des Browser-Adapters. Anlegen und Löschen lösen deshalb weder Neuladen
+// noch eine Fehlerantwort aus, und eine Seite, die direkt nach dem Löschen lädt, bekommt keinen 500 (ENOENT).
+test("FA-DEV-11: Anlegen und Löschen von walkthrough.json lösen weder Neuladen noch Antwort ab 400 aus", async ({ page, baseURL }) => {
   if (fs.existsSync(WALKTHROUGH)) throw new Error(`e2e.fixture_dirty: ${WALKTHROUGH} gibt es schon, Datei löschen`);
+  const failed: string[] = [];
+  const navigations: string[] = [];
+  page.on("response", (r) => r.status() >= 400 && failed.push(`${r.status()} ${r.url()}`));
+  page.on("framenavigated", (f) => f === page.mainFrame() && navigations.push(f.url()));
   try {
-    fs.writeFileSync(WALKTHROUGH, `${JSON.stringify({ schemaVersion: 1, steps: [] }, null, 2)}\n`);
-    await expect.poll(() => servedByAdapter(baseURL!, "content/walkthrough.json"), { timeout: 10_000 }).toBe(true);
+    await page.goto("/");
+    await expect(page.locator('svg[data-room="testraum"] > g[data-actor="player"]')).toBeAttached();
+    await page.evaluate(() => Object.assign(window, { faDev11NotReloaded: true }));
+    navigations.length = 0;
+
+    fs.writeFileSync(WALKTHROUGH, `${JSON.stringify({ schemaVersion: 1, steps: [] }, null, 2)}
+`);
+    await page.waitForTimeout(1_500); // Vite meldet Dateiänderungen erst nach einigen hundert Millisekunden.
+    expect(await servedByAdapter(baseURL!, "content/walkthrough.json")).toBe(false);
+    fs.rmSync(WALKTHROUGH);
+    await page.waitForTimeout(1_500);
+    expect(await page.evaluate(() => "faDev11NotReloaded" in window), "Seite wurde neu geladen").toBe(true);
+    expect(navigations).toEqual([]);
+
+    await page.goto("/"); // Direkt nach dem Löschen: kein Import der fehlenden Datei, kein 500.
+    await expect(page.locator('svg[data-room="testraum"] > g[data-actor="player"]')).toBeAttached();
+    expect(failed).toEqual([]);
   } finally {
     await removeContentFile(baseURL!, "content/walkthrough.json");
   }
+});
+
+// #294: Anlegen und Löschen von walkthrough.json änderte das Modul des Browser-Adapters, Vite lud die Seite neu, mitten
+// im Speichern. Zweimal speichern mit Löschen dazwischen legt die Datei in derselben Server-Sitzung neu an.
+test("FA-DEV-11: erneutes Speichern nach dem Löschen von walkthrough.json lädt die Seite nicht neu, keine Antwort ab 400", async ({ page, baseURL }) => {
+  if (fs.existsSync(WALKTHROUGH)) throw new Error(`e2e.fixture_dirty: ${WALKTHROUGH} gibt es schon, Datei löschen`);
   const failed: string[] = [];
+  const navigations: string[] = [];
   page.on("response", (r) => r.status() >= 400 && failed.push(`${r.status()} ${r.url()}`));
-  await page.goto("/");
-  await expect(page.locator('svg[data-room="testraum"] > g[data-actor="player"]')).toBeAttached();
-  expect(failed).toEqual([]);
+  page.on("framenavigated", (f) => f === page.mainFrame() && navigations.push(f.url()));
+  const notReloaded = () => page.evaluate(() => "faDev11NotReloaded" in window);
+  const saveRecording = async (expectedSteps: number) => {
+    await page.getByTestId("recorder-save").click();
+    await expect(page.getByTestId("recorder-status")).toHaveText(`Gespeichert: content/walkthrough.json (${expectedSteps} Schritte)`);
+    await page.waitForTimeout(1_500); // Vite meldet Dateiänderungen erst nach einigen hundert Millisekunden.
+    expect(await notReloaded(), "Seite wurde neu geladen").toBe(true);
+    expect(fs.existsSync(WALKTHROUGH)).toBe(true);
+  };
+  try {
+    await page.goto("/");
+    await expect(page.locator('svg[data-room="testraum"] > g[data-actor="player"]')).toBeAttached();
+    await waitForEngine(page);
+    await page.getByTestId("recorder-toggle").click();
+    await clickRoom(page, { x: 1500, y: 800 });
+    await expect.poll(async () => (await recording(page)).atRest, { timeout: 15_000 }).toBe(true);
+    await page.evaluate(() => Object.assign(window, { faDev11NotReloaded: true }));
+    navigations.length = 0;
+
+    await saveRecording(1);
+    await removeContentFile(baseURL!, "content/walkthrough.json");
+    await clickRoom(page, { x: 900, y: 1000 });
+    await expect.poll(async () => (await recording(page)).atRest, { timeout: 15_000 }).toBe(true);
+    await saveRecording(2);
+
+    expect(navigations).toEqual([]);
+    expect(failed).toEqual([]);
+  } finally {
+    await removeContentFile(baseURL!, "content/walkthrough.json");
+  }
 });
