@@ -10,7 +10,7 @@ type Active = { key: object; cleanups: { id: string; run: () => void }[] };
  * einmal tut nichts, deshalb läuft ein Haken auch bei StrictMode und Fast Refresh nur einmal. `undefined` räumt nur
  * auf (z. B. keine Szene). Wirft ein Haken oder eine Aufräumfunktion: `testraum.tool-failed`, die anderen laufen.
  */
-export function createToolHooks(hook: "onRuntime" | "onScene", tools: readonly TestraumTool[], ctx: () => TestraumContext) {
+export function createToolHooks(hook: "onRuntime" | "onScene", tools: () => readonly TestraumTool[], ctx: () => TestraumContext) {
   let active: Active | undefined;
   const guard = (id: string, run: () => void) => {
     try {
@@ -31,7 +31,7 @@ export function createToolHooks(hook: "onRuntime" | "onScene", tools: readonly T
     active = undefined;
     if (key === undefined) return;
     const cleanups: Active["cleanups"] = [];
-    for (const t of tools) {
+    for (const t of tools()) {
       const h = t[hook];
       if (h) call(t.id, h, cleanups);
     }

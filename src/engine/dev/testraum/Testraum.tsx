@@ -64,10 +64,13 @@ export default function Testraum() {
     runtime: stage.runtime, scene: built.scene?.room, selected, select, tab, showTab, report,
   };
   current.current = ctx;
-  // Haken der Werkzeuge: nach dem Start der Laufzeit (useStage) und dem Einhängen der Bühne, vor dem ersten Bild.
+  // Haken der Werkzeuge: nach dem Start der Laufzeit (useStage) und dem Einhängen der Bühne, vor dem ersten Bild. Die
+  // Werkzeuge je Render lesen, damit nach Fast Refresh die nächste Laufzeit bzw. Szene den neuen Code nutzt.
+  const tools = useRef(TOOLS.tools);
+  tools.current = TOOLS.tools;
   const [hooks] = useState(() => ({
-    runtime: createToolHooks("onRuntime", TOOLS.tools, () => current.current!),
-    scene: createToolHooks("onScene", TOOLS.tools, () => current.current!),
+    runtime: createToolHooks("onRuntime", () => tools.current, () => current.current!),
+    scene: createToolHooks("onScene", () => tools.current, () => current.current!),
   }));
   useLayoutEffect(() => hooks.runtime(stage.runtime), [hooks, stage.runtime]);
   useLayoutEffect(() => hooks.scene(built.scene?.room), [hooks, built.scene]);

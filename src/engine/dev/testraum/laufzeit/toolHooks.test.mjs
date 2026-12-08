@@ -9,12 +9,12 @@ const tool = (id, extra = {}) => ({ id, title: id, order: 0, ...extra });
 test("FA-DEV-17: onRuntime läuft einmal je Laufzeit, nicht je Render und nicht doppelt in StrictMode", () => {
   const log = [];
   let ctx = { runtime: "r1" };
-  const tools = [
+  let tools = [
     tool("a", { onRuntime: (c) => (log.push(`a:${c.runtime}`), () => log.push(`a-weg:${c.runtime}`)) }),
     tool("ohne"),
     tool("b", { onRuntime: (c) => void log.push(`b:${c.runtime}`), onScene: () => void log.push("b:szene") }),
   ];
-  const attach = createToolHooks("onRuntime", tools, () => ctx);
+  const attach = createToolHooks("onRuntime", () => tools, () => ctx);
   attach("r1");
   // Jeder Render und StrictMode wiederholen den Layout-Effekt mit derselben Laufzeit.
   attach("r1");
@@ -23,6 +23,14 @@ test("FA-DEV-17: onRuntime läuft einmal je Laufzeit, nicht je Render und nicht 
   ctx = { runtime: "r2" };
   attach("r2");
   assert.deepEqual(log, ["a:r1", "b:r1", "a-weg:r1", "a:r2", "b:r2"], "Aufräumen vor dem Haken der nächsten Laufzeit");
+  // Fast Refresh: neuer Code eines Hakens läuft nicht sofort, sondern ab der nächsten Laufzeit.
+  log.length = 0;
+  tools = [tool("a", { onRuntime: (c) => void log.push(`a2:${c.runtime}`) })];
+  attach("r2");
+  assert.deepEqual(log, []);
+  ctx = { runtime: "r3" };
+  attach("r3");
+  assert.deepEqual(log, ["a-weg:r2", "a2:r3"]);
 });
 
 test("FA-DEV-17: onScene je Szene, ohne Szene nur aufräumen", () => {
@@ -31,7 +39,7 @@ test("FA-DEV-17: onScene je Szene, ohne Szene nur aufräumen", () => {
   const sceneB = {};
   const tools = [tool("s", { onScene: (c) => (log.push(`an:${c.name}`), () => log.push(`ab:${c.name}`)) })];
   let ctx = { name: "A" };
-  const attach = createToolHooks("onScene", tools, () => ctx);
+  const attach = createToolHooks("onScene", () => tools, () => ctx);
   attach(undefined);
   attach(sceneA);
   ctx = { name: "B" };
@@ -50,7 +58,7 @@ test("FA-DEV-17: werfender Haken oder werfendes Aufräumen meldet testraum.tool-
     tool("aufraeumen", { onRuntime: () => () => { throw new Error("weg"); } }),
     tool("heil", { onRuntime: () => (log.push("heil"), () => log.push("heil-weg")) }),
   ];
-  const attach = createToolHooks("onRuntime", tools, () => ctx);
+  const attach = createToolHooks("onRuntime", () => tools, () => ctx);
   attach("r1");
   attach("r2");
   assert.deepEqual(log, ["heil", "heil-weg", "heil"]);
