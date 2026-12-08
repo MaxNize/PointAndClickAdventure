@@ -18,6 +18,8 @@ Ein Fehler steht als `<regel> <datei> <meldung>` auf stderr, darüber die Ausgab
 
 **Voraussetzungen:** GNU Make (Windows: `scoop install make`), Node ≥ 22.18 (`.nvmrc`; ab dieser Version führt Node TypeScript-Dateien ohne Build-Schritt aus), `gh` angemeldet (für EP-21 und EP-07), einmal pro Klon `make setup`, optional [gitleaks](#secret-scan-ep-09) (ohne läuft EP-09 lokal nicht). Es setzt die Hooks und installiert die Abhängigkeiten mit `npm ci`. Ohne `node_modules` schlägt der Test des Projektgerüsts fehl (EP-16).
 
+**Browser in der CI:** Der Workflow hält den Chromium der E2E-Tests in einem Cache, Schlüssel ist `package-lock.json` mit der Playwright-Version. `make setup` installiert keine Systempakete nach (`playwright install` ohne `--with-deps`): Das Runner-Image `ubuntu-24.04` bringt die Bibliotheken mit, nachgeladen wurden nur Schriften. Der apt-Spiegel des Runners hing dabei wiederholt mehrere Minuten, drei von sechs Läufen am 2026-12-08 brachen am Zeitlimit von 10 Minuten ab. Fehlt einem neuen Image eine Bibliothek, meldet Playwright das beim Start der E2E-Tests (`ci.e2e_failed`).
+
 ## Secret-Scan (EP-09)
 
 Gitleaks prüft die gesamte Git-History auf Secrets (Zusage: 0 Funde). Der Schritt steht in `make ci` (Regel `ci.secrets_found`), nicht als eigener Workflow-Schritt. Der Aufruf ist `gitleaks git --no-banner --verbose --redact --config .gitleaks.toml --log-opts=--all .`: alle Commits aller Branches, Funde stehen mit Datei, Commit und Regel in der Ausgabe, der Secret-Wert ist geschwärzt. Merge-Commits tragen keinen eigenen Diff und zählen nicht als gescannte Commits. In der CI zählen auch Remote-Branches: Ein Secret auf einem fremden, noch nicht gemergten Branch macht jeden PR rot, bis es widerrufen und der Branch bereinigt ist.
