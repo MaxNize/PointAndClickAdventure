@@ -6,12 +6,14 @@
 // Spuren). „Nicht mehr“ heißt: Die erzwungene Schleife ist weg (`data-animation-forced` fehlt) und es läuft wieder,
 // was der Zustand vorgibt, hier `idle`.
 import { expect, test, type Page } from "@playwright/test";
-import { engineErrors, openTestraum, playerActor, waitForEpoch } from "./helpers/testraum";
+import { engineState } from "./helpers/raum";
+import { clickStage, engineErrors, openTestraum, playerActor, waitForEpoch } from "./helpers/testraum";
 import {
   animationCases, animationRow, FACING_OF, fixtureAnimations, playerView, playOnceAndRecord, stillRunningAfter, type View,
 } from "./helpers/testraum-animation";
 
 const AT = "960,860";
+type EngineWindow = { __engine?: { getState(): { player: { path: unknown[] } } } };
 
 // Die Fälle warten zusammen etwa eine Minute (2 × duration je Ansicht), parallel verteilen sie sich auf die Worker.
 test.describe.configure({ mode: "parallel", timeout: 60_000 });
@@ -98,6 +100,28 @@ test("FA-DEV-19: Blickrichtung über das Setup, die Schleife übersteht den Wech
   await page.getByTestId("animation-stopp").click();
   await expect(player).not.toHaveAttribute("data-animation-forced");
   expect(new URL(page.url()).searchParams.has("w.animation")).toBe(false);
+});
+
+test("FA-DEV-19: die Schleife geht beim Laufen vor walk und übersteht den Ansichtswechsel ohne neue Laufzeit", async ({ page }) => {
+  const c = animationCases().find((x) => x.name !== "walk" && x.name !== "idle" && ["side", "front"].every((v) => x.views.some((w) => w.view === v)));
+  expect(c, "Testfigur mit einer Animation außer idle und walk in side und front").toBeDefined();
+  await openTestraum(page, `figur=${c!.character}&at=960,620,right`);
+  const player = playerActor(page);
+  await animationRow(page, c!.name).getByRole("button", { name: "Schleife" }).click();
+  await expect(player).toHaveAttribute("data-animation", c!.name);
+
+  // Nach unten laufen: Die Ansicht wechselt auf front, der Zustand ist walk, es bleibt dieselbe Laufzeit.
+  await clickStage(page, { x: 960, y: 1040 });
+  await expect(playerView(page, "front")).toBeVisible();
+  const during = await page.evaluate(() => ({
+    path: (window as unknown as EngineWindow).__engine!.getState().player.path.length,
+    animation: document.querySelector('svg[data-room] > g[data-actor="player"]')!.getAttribute("data-animation"),
+  }));
+  expect(during.path, "läuft noch").toBeGreaterThan(0);
+  expect(during.animation, "erzwungen vor walk").toBe(c!.name);
+  await expect(page.getByTestId("dev-testraum")).toHaveAttribute("data-epoch", "0");
+  await expect.poll(async () => (await engineState(page)).player.path.length, { timeout: 15_000 }).toBe(0);
+  await expect(player).toHaveAttribute("data-animation", c!.name);
 });
 
 test("FA-DEV-19: Sprechen zeigt talk und endet nach der Dauer", async ({ page }) => {
