@@ -1,5 +1,5 @@
-// Props: wiederverwendbare Deko (Asset-Vertrag: Prop). Grundlage ist der Testinhalt aus e2e/fixtures/content, der selbst
-// keine Props hat. Jeder Test legt seine Props hier an.
+// Props: wiederverwendbare Deko (Asset-Vertrag: Prop). Grundlage ist der Testinhalt aus e2e/fixtures/content ohne seine
+// Props. Jeder Test legt seine Props hier an.
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -11,7 +11,18 @@ import { sceneActors } from "../scene/actors.ts";
 import { classifyPath } from "./paths.ts";
 import { validateContent } from "./validate.ts";
 
-const FIXTURE = readContent(path.join(repoRoot(), "e2e", "fixtures", "content")).files;
+const ROOM = "content/rooms/testraum/room.json";
+
+/**
+ * Testinhalt ohne seine Props: Seit FA-E-28 hat der Testraum den Prop `hocker` mit drei Platzierungen. Die Tests hier
+ * zählen Props und Fehler und legen ihre Props deshalb selbst an.
+ */
+function withoutProps(files) {
+  const out = Object.fromEntries(Object.entries(files).filter(([f]) => !f.startsWith("content/props/")));
+  const { props: _props, ...room } = out[ROOM];
+  return { ...out, [ROOM]: room };
+}
+const FIXTURE = withoutProps(readContent(path.join(repoRoot(), "e2e", "fixtures", "content")).files);
 const fixture = () => structuredClone(FIXTURE);
 
 const ANCHOR = '<circle data-part="anchor" cx="40" cy="118" r="1" fill="none"/>';
@@ -114,7 +125,6 @@ test("FA-E-26: auch eine ungültige erste Datei belegt die ID, die zweite wird n
   assert.equal(content.props.has("hocker"), false);
 });
 
-const ROOM = "content/rooms/testraum/room.json";
 /** Testinhalt mit Prop `stuhl-holz` und den Platzierungen `placements` im Raum `testraum`. */
 function withPlacements(placements) {
   const files = withProp(fixture(), "moebel", "stuhl-holz");
@@ -159,14 +169,10 @@ test("FA-E-27: Platzierung ohne Pflichtfeld, mit Verben oder flip als Text wird 
   }
 });
 
-test("FA-E-27: ein Raum mit props stört das Spiel nicht, die Platzierungen werden bis FA-E-28 nicht gezeichnet", () => {
+test("FA-E-27: ein Raum mit props läuft ohne Fehler, die Laufzeit kennt Props nicht", () => {
   const files = withPlacements([{ prop: "stuhl-holz", x: 500, y: 900, flip: true }]);
   const { content, errors } = validateContent(files);
   assert.deepEqual(errors, []);
-  const without = validateContent(fixture()).content;
-  const state = initialGameState(content, "testraum", "start");
-  const keys = (c) => sceneActors(c, "testraum", "start", state).actors.map((a) => a.key);
-  assert.deepEqual(keys(content), keys(without));
   const rt = createRuntime(content, { room: "testraum", spawn: "start" });
   assert.deepEqual(rt.dispatch({ type: "walkTo", point: [600, 900] }), { ok: true });
   for (let i = 0; i < 1000 && rt.state.player.path.length > 0; i++) rt.tick(50);

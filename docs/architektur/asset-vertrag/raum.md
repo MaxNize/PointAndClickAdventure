@@ -61,7 +61,7 @@ Hotspots dürfen unsichtbar sein (`fill="transparent"` oder `opacity="0"`). Die 
 | `animations` | Liste `Raumanimation` | nein | siehe unten |
 | `items` | Liste `Platzierung Gegenstand` | nein | siehe unten |
 | `characters` | Liste `Platzierung Figur` | nein | siehe unten |
-| `props` | Liste `Platzierung Prop` | nein | Wiederverwendbare Deko ohne Verben: `{ prop, x, y, flip?, visibleIf? }`, `flip: true` spiegelt waagerecht um den Anker, siehe [Prop](prop.md#platzierung-im-raum). Geprüft ab FA-E-27, im Spiel angezeigt erst ab FA-E-28. |
+| `props` | Liste `Platzierung Prop` | nein | Wiederverwendbare Deko ohne Verben: `{ prop, x, y, flip?, visibleIf? }`, `flip: true` spiegelt waagerecht um den Anker, siehe [Prop](prop.md#platzierung-im-raum). Geprüft (FA-E-27) und im Spiel angezeigt (FA-E-28 bis FA-E-30). |
 | `onEnter` | Effektliste | nein | läuft bei jedem Betreten: beim Spielstart im Startraum und nach jedem `changeRoom`, nach `roomEntered` und vor dem Rest der Liste mit dem `changeRoom`. Nicht erneut bei Hot Reload (FA-E-16). |
 
 **Hotspot**

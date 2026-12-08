@@ -37,7 +37,7 @@ Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, 
 | Akteur | Figur oder Gegenstand, der in einem Raum platziert ist |
 | Interaktionsziel | Hotspot, platzierte Figur oder platzierter Gegenstand |
 | Anker | Punkt einer Figur, eines Gegenstands oder eines Props, der auf der Position im Raum steht (Fußpunkt). Element mit `data-part="anchor"`, maßgeblich ist die Mitte seiner Bounding Box. |
-| Prop | Wiederverwendbare Deko, in Räumen platziert, ohne Verben und ohne Inventar. Kein Akteur und kein Interaktionsziel, aber wie ein Akteur nach Basislinie gezeichnet und mit der Tiefe skaliert ([Prop](prop.md), geladen und geprüft ab FA-E-25, angezeigt ab FA-E-28). |
+| Prop | Wiederverwendbare Deko, in Räumen platziert, ohne Verben und ohne Inventar. Kein Akteur und kein Interaktionsziel, aber wie ein Akteur nach Basislinie gezeichnet und mit der Tiefe skaliert ([Prop](prop.md), FA-E-25 bis FA-E-30). |
 | Basislinie | y-Wert, nach dem Akteure, Props und Mittelebenen sortiert gezeichnet werden. Größeres y liegt weiter vorn. |
 | Spawn | Benannter Startpunkt in einem Raum mit Blickrichtung |
 | Blickrichtung | `left`, `right`, `front`, `back` |

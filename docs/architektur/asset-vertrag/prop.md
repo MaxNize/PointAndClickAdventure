@@ -2,7 +2,7 @@
 
 Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 
-**Stand:** Die Dateien unter `content/props/` lädt und prüft der Validator (FA-E-25). Die Platzierung in `room.json` prüft er ebenfalls (FA-E-27). Anzeige und Spiegelung (FA-E-28), Tiefe (FA-E-29) und Verdeckung (FA-E-30) fehlen noch: **Im Spiel sind Props noch nicht zu sehen**, ein Raum mit `props` läuft aber ohne Fehler. Deko, die man sehen soll, gehört bis dahin in die Ebenen von `room.svg`.
+**Stand:** Der Validator lädt und prüft Props und ihre Platzierungen (FA-E-25 bis FA-E-27). Das Spiel zeigt jede Platzierung an ihrer Position, gespiegelt mit `flip` und ein- und ausgeblendet nach `visibleIf` (FA-E-28), skaliert nach der Tiefe (FA-E-29) und nach Basislinie zwischen Mittelebenen und Akteuren einsortiert (FA-E-30).
 
 Ein Prop ist wiederverwendbare Deko, z. B. ein Möbel, eine Pflanze, ein Gerät oder eine Lampe. `room.json` platziert ihn, in beliebig vielen Räumen und beliebig oft im selben Raum. Ein Prop hat keine Verben, kommt nie ins Inventar und ist kein Interaktionsziel. Was der Spieler ansehen, benutzen oder aufnehmen soll, ist ein Hotspot, eine Figur oder ein [Gegenstand](gegenstand.md). Herkunft: Issue #269, [Entscheidungen](../../entscheidungen.md) vom 2026-12-08.
 
@@ -62,7 +62,7 @@ Jeder Ordnername nach der ID-Regel ist eine Kategorie. Die Engine führt keine f
 - **Größe:** Der Anker steht auf `x`, `y`. Die Skalierung folgt `depth` des Raums an `y`, wie bei Figuren und Gegenständen (FA-E-29).
 - **Verdeckung:** Props werden mit Mittelebenen und Akteuren nach ihrer Basislinie sortiert gezeichnet (FA-E-30, Regel aus FA-E-02). Steht die Figur mit dem Fußpunkt unter der Basislinie eines Props, liegt sie vor ihm.
 - **Klicks:** Ein Prop fängt keine Klicks ab. Ein Klick auf ihn wirkt wie ein Klick auf die Stelle darunter, also auf einen Hotspot oder den Boden.
-- **Mehrfach:** Derselbe Prop darf im selben Raum mehrmals stehen. Jede Platzierung bekommt im Spiel ein eigenes Präfix für die IDs ihres SVG, damit Verläufe und Masken nicht kollidieren.
+- **Mehrfach:** Derselbe Prop darf im selben Raum mehrmals stehen. Im Spiel ist jede Platzierung eine eigene Gruppe `data-actor="prop-<index>"` (Index in `props`) mit `data-prop="<prop-id>"`, ohne `data-character` und `data-item`. Die IDs ihres SVG bekommen dieses Präfix, damit Verläufe und Masken nicht kollidieren. Ausgeblendete Props bleiben an ihrer Stelle im DOM, mit `display: none`.
 
 **Bewusst nicht vorgesehen:**
 

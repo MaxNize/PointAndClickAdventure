@@ -135,12 +135,12 @@ DOM-Reihenfolge im Raum-`<svg>`:
 
 1. `layer-background`
 2. `hotspots` (unsichtbar, von der Engine mit `pointer-events: all` klickbar gemacht)
-3. Akteure, sortiert nach Basislinie, aufsteigend: Figuren (Fußpunkt y), platzierte Gegenstände (Platzierung y) und Mittelebenen `layer-mid-*` (Basislinie aus `room.json`, `pointer-events: none`)
+3. Akteure, sortiert nach Basislinie, aufsteigend: Figuren (Fußpunkt y), platzierte Gegenstände und Props (Platzierung y, FA-E-30) und Mittelebenen `layer-mid-*` (Basislinie aus `room.json`, `pointer-events: none`)
 4. `layer-foreground` (`pointer-events: none`)
 
-Figuren und Gegenstände liegen damit über den Hotspots und fangen deren Klicks ab. Mittelebenen und Vordergrund blockieren keine Klicks.
+Figuren und Gegenstände liegen damit über den Hotspots und fangen deren Klicks ab. Props (`pointer-events: none`, FA-E-28), Mittelebenen und Vordergrund blockieren keine Klicks.
 
-Bei gleicher Basislinie liegt die Mittelebene hinter dem Akteur. Akteure untereinander behalten die Reihenfolge des Aufbaus: Spielfigur, dann Figuren und Gegenstände wie in `room.json`. Die Reihenfolge gilt jederzeit, nicht nur beim Raumaufbau: Überquert ein Akteur beim Laufen eine Basislinie, verschiebt die Darstellung sein Element an die Stelle, die `drawnAfter` im Kern nach derselben Regel bestimmt. Das Element wird nicht neu erzeugt, Animationen und Klickziele bleiben erhalten.
+Bei gleicher Basislinie liegt die Mittelebene hinter dem Akteur. Akteure untereinander behalten die Reihenfolge des Aufbaus: Spielfigur, dann Figuren, Gegenstände und Props wie in `room.json`. Die Reihenfolge gilt jederzeit, nicht nur beim Raumaufbau: Überquert ein Akteur beim Laufen eine Basislinie, verschiebt die Darstellung sein Element an die Stelle, die `drawnAfter` im Kern nach derselben Regel bestimmt. Das Element wird nicht neu erzeugt, Animationen und Klickziele bleiben erhalten.
 
 ## SVG einbetten und ID-Namensraum
 
