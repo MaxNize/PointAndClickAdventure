@@ -42,7 +42,15 @@ export default function Testraum() {
   const clock = useMemo(() => composeClock(TOOLS.tools, stageClock(rafClock, report)), []);
   const stage = useStage(base, () => decoded.setup, { steps: deriveSteps(TOOLS.tools), clock, report });
   const [selected, select] = useState(PLAYER);
-  const built = useMemo(() => buildStage(stage.content, stage.runtime), [stage.content, stage.runtime]);
+  // Neu gebaut nur, wenn sich ändert, was die Bühne zeigt: Laufzeit, Raum, Figuren, Gegenstände, Spielfigur. Eine reine
+  // Werkzeug-Einstellung über `update` baut sie nicht neu, Animationen laufen weiter.
+  const { characters, items, game } = stage.content;
+  const entry = stage.content.rooms.get(STAGE_ID);
+  const roomKey = JSON.stringify(entry?.def ?? null);
+  const built = useMemo(
+    () => buildStage(stage.content, stage.runtime),
+    [stage.runtime, roomKey, entry?.svg, characters, items, game?.player],
+  );
   useEffect(() => {
     if (built.error) report(built.error);
   }, [built]);

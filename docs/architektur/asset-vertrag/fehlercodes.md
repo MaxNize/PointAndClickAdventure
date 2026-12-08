@@ -126,4 +126,10 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `dev.unreachable` | Werkzeug im Browser: Dev-Server nicht erreichbar (FA-DEV-10) |
 | `dev.room-invalid` | Raum-Overlay: `room.json` hat kein Objekt `walkable` (FA-DEV-10) |
 | `dev.character-invalid` | Drehpunkte setzen: `character.json` hat kein Objekt `pivots` (FA-DEV-10) |
+| `testraum.ref-unknown` | Testraum: URL nennt eine Figur, einen Gegenstand oder einen Raum, den es im Inhalt nicht gibt. Der Wert fällt weg, es gilt die Vorgabe (FA-DEV-17) |
+| `testraum.param-invalid` | Testraum: URL-Parameter unlesbar, z. B. `at` ohne gültige Blickrichtung, `tiefe` mit nahY ≤ fernY oder Werkzeug-Abschnitt `w.<id>` ohne gültiges JSON. Der Wert fällt weg (FA-DEV-17) |
+| `testraum.tool-invalid` | Testraum: `werkzeuge/<gruppe>/<werkzeug>/index.ts` exportiert kein Werkzeug als Default (FA-DEV-17) |
+| `testraum.tool-duplicate` | Testraum: zwei Werkzeuge mit derselben `id`, das zweite fehlt (FA-DEV-17) |
+| `testraum.tool-failed` | Testraum: Ein Werkzeug warf bei einem Zeigerereignis auf der Bühne. Die anderen Werkzeuge und der Klick laufen weiter (FA-DEV-17) |
+| `render.frame-failed` | Testraum: Ausnahme in einem Frame, z. B. ein rohes Asset beim Zeichnen. Die Schleife läuft weiter, die Statuszeile meldet es einmal je Fehlerfolge (FA-DEV-17) |
 
