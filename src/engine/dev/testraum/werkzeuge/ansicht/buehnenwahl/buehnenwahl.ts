@@ -3,7 +3,7 @@
 // abhängen (Schalter im Panel, Einstellung `w.buehnenwahl`). Reine Funktionen, ohne DOM, in Node testbar.
 import type { ContentIndex } from "../../../../../core/content/load.ts";
 import type { Condition, ContentError, Room } from "../../../../../core/schema/index.ts";
-import type { StageSource, TestraumSetup } from "../../../setup/setup.ts";
+import { setStage, type StageSource, type TestraumSetup } from "../../../setup/setup.ts";
 import { STUDIO_PARAM } from "../../../setup/url.ts";
 
 export const TOOL_ID = "buehnenwahl";
@@ -15,7 +15,8 @@ export type StageOption = { value: string; label: string; disabled: boolean; rea
 function invalidRooms(content: ContentIndex, errors: readonly ContentError[]): Map<string, ContentError> {
   const out = new Map<string, ContentError>();
   for (const e of errors) {
-    const id = e.file.startsWith(ROOMS) ? e.file.slice(ROOMS.length).split("/")[0] : undefined;
+    // Nur Dateien in einem Raumordner: `content/rooms/notiz.txt` ist kein Raum.
+    const id = /^content\/rooms\/([^/]+)\//.exec(e.file)?.[1];
     if (id && !content.rooms.has(id) && !out.has(id)) out.set(id, e);
   }
   return out;
@@ -83,7 +84,7 @@ export function switchStage(setup: TestraumSetup, source: StageSource, room: Pic
   const kept = readSetting(setup.tools[TOOL_ID]).flags.filter((f) => roomFlags.includes(f));
   const { [TOOL_ID]: _, ...tools } = setup.tools;
   const value = settingOf(kept);
-  return { ...setup, stage: source, tools: value ? { ...tools, [TOOL_ID]: value } : tools };
+  return setStage(source)({ ...setup, tools: value ? { ...tools, [TOOL_ID]: value } : tools });
 }
 
 export type DepthField = "farY" | "farScale" | "nearY" | "nearScale";
@@ -103,8 +104,9 @@ export const depthBounds = (d: Room["depth"]): Record<DepthField, Bounds> => ({
 export const depthValue = (d: Room["depth"], field: DepthField): number =>
   ({ farY: d.far.y, farScale: d.far.scale, nearY: d.near.y, nearScale: d.near.scale })[field];
 
-/** Setzt ein Feld, in seine Grenzen geholt und gerundet (y ganz, Skala auf 2 Stellen). Unlesbar: unverändert. */
-export function withDepthField(d: Room["depth"], field: DepthField, value: number): Room["depth"] {
+/** Setzt ein Feld, in seine Grenzen geholt und gerundet (y ganz, Skala auf 2 Stellen). Leer oder unlesbar: unverändert. */
+export function withDepthField(d: Room["depth"], field: DepthField, raw: string): Room["depth"] {
+  const value = raw.trim() === "" ? NaN : Number(raw);
   if (!Number.isFinite(value)) return d;
   const { min, max } = depthBounds(d)[field];
   const factor = field.endsWith("Y") ? 1 : 100;

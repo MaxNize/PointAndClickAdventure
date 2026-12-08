@@ -109,9 +109,9 @@ Das Feld **Bühne** (`werkzeuge/ansicht/buehnenwahl/`, order 80) wählt das Stud
 
 **Flags der Raumteile:** Ohne Spielstand sind alle Flags aus, Teile mit `visibleIf: { flag }` wären nie zu sehen. Deshalb hat das Feld je Flag, das `visibleIf` eines Raumteils liest (auch in `not`, `all`, `any`), einen Schalter. Die gesetzten Flags stehen in `w.buehnenwahl={"flags":[…]}` und gelten nach jedem Neuaufbau der Laufzeit wieder (`runtime.setFlag` im Panel). Ein Wechsel der Bühne behält nur Flags, die der neue Raum liest. `hasItem` lässt sich nicht schalten, die Bühne hat kein Inventar. Das Feld nennt solche Gegenstände.
 
-**Studio-Tiefe:** fern y, fern Skala, nah y und nah Skala über `setStudioDepth`, übernommen beim Verlassen des Feldes oder mit Enter. Skalen 0,1 bis 3, y 0 bis 1080, nah y mindestens 10 über fern y. Werte außerhalb holt das Feld an die Grenze, so übersteht die Tiefe die URL. **Zurücksetzen** stellt die Vorgabe her.
+**Studio-Tiefe:** fern y, fern Skala, nah y und nah Skala über `setStudioDepth`, übernommen beim Verlassen des Feldes oder mit Enter. Skalen 0,1 bis 3, y 0 bis 1080, nah y mindestens 10 über fern y. Werte außerhalb holt das Feld an die Grenze, so übersteht die Tiefe die URL. Ein leeres oder unlesbares Feld ändert nichts. **Zurücksetzen** stellt die Vorgabe her.
 
-**Tests:** Unit-Tests in `buehnenwahl.test.mjs`. E2E in `e2e/testraum-buehne.spec.ts`, Helfer in `e2e/helpers/buehnenwahl.ts`: je Raum des Testinhalts der Hintergrund wie im Raum-SVG, nur die Spielfigur auf der Bühne, ein Klick auf jeden früheren Ausgang lässt den Raum `_buehne` und meldet 0 Fehler. Dazu Neuladen, Flags und Studio-Tiefe.
+**Tests:** Unit-Tests in `buehnenwahl.test.mjs`. E2E in `e2e/testraum-buehne.spec.ts`, Helfer in `e2e/helpers/buehnenwahl.ts`: je Raum des Testinhalts der Hintergrund wie im Raum-SVG, nur die Spielfigur auf der Bühne, Raumanimationen laufen, ein Klick auf jeden früheren Ausgang lässt den Raum `_buehne` und meldet 0 Fehler. Dazu Neuladen, Flags und Studio-Tiefe.
 
 ## Grenzen
 

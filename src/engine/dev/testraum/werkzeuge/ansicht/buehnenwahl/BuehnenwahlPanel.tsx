@@ -48,16 +48,18 @@ const DEPTH_FIELDS: [DepthField, string][] = [["farY", "fern y"], ["farScale", "
 function DepthInput({ ctx, depth, field, label }: Props & { depth: Room["depth"]; field: DepthField; label: string }) {
   const { min, max, step } = depthBounds(depth)[field];
   const value = depthValue(depth, field);
-  const commit = (raw: string) => {
-    const next = withDepthField(depth, field, Number(raw));
+  // Ohne Änderung (leer, unlesbar oder an der Grenze) zeigt das Feld wieder den geltenden Wert.
+  const commit = (input: HTMLInputElement) => {
+    const next = withDepthField(depth, field, input.value);
     if (depthValue(next, field) !== value) ctx.restage(setStudioDepth(next));
+    else input.value = String(value);
   };
-  const onKey = (e: KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && commit(e.currentTarget.value);
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && commit(e.currentTarget);
   return (
     <label>
       {label}
       <input key={value} type="number" data-testid={`testraum-tiefe-${field}`} defaultValue={value} min={min} max={max} step={step}
-        onBlur={(e) => commit(e.currentTarget.value)} onKeyDown={onKey} />
+        onBlur={(e) => commit(e.currentTarget)} onKeyDown={onKey} />
     </label>
   );
 }

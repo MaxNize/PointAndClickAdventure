@@ -3,7 +3,7 @@
 // hält die Bühne, platzierte Figuren und Gegenstände des Raums fehlen, Flags der Raumteile, Tiefe des Studios.
 import { expect, test, type Page } from "@playwright/test";
 import {
-  chooseStage, exitHotspots, firstBackground, fixtureRoom, fixtureRooms, hotspotCenter, insideWalkable, stageActors,
+  animatedParts, chooseStage, exitHotspots, firstBackground, fixtureRoom, fixtureRooms, hotspotCenter, insideWalkable, stageActors,
 } from "./helpers/buehnenwahl";
 import { engineState } from "./helpers/raum";
 import { engineErrors, fixtureCharacters, openTestraum, STAGE, stageValues, waitForEpoch, walkTo } from "./helpers/testraum";
@@ -11,9 +11,10 @@ import { engineErrors, fixtureCharacters, openTestraum, STAGE, stageValues, wait
 const stageSvg = (page: Page) => page.locator(`svg[data-room="${STAGE}"]`);
 const part = (page: Page, name: string) => stageSvg(page).locator(`[data-part="${name}"]`);
 
-test("FA-DEV-24: der Testinhalt hat Räume mit Ausgängen", () => {
+test("FA-DEV-24: der Testinhalt hat Räume mit Ausgängen und Raumanimationen", () => {
   expect(fixtureRooms().length).toBeGreaterThan(0);
   expect(fixtureRooms().flatMap(exitHotspots).length).toBeGreaterThan(0);
+  expect(fixtureRooms().flatMap(animatedParts).length).toBeGreaterThan(0);
 });
 
 for (const room of fixtureRooms()) {
@@ -28,6 +29,12 @@ for (const room of fixtureRooms()) {
     // Nur die Spielfigur: Figuren und Gegenstände, die der Raum platziert, stehen nicht auf der Bühne.
     await expect(stageActors(page)).toHaveCount(1);
     expect(insideWalkable(room, (await engineState(page)).player), "Spielfigur in der Fläche des Raums").toBe(true);
+    // Raumanimationen laufen auch auf der Bühne: `transform` oder `opacity` des Teils ändern sich (wie raumanimation.spec.ts).
+    for (const name of animatedParts(room)) {
+      const look = () => part(page, name).first().evaluate((el) => `${el.getAttribute("transform")}|${el.getAttribute("opacity")}`);
+      const first = await look();
+      await expect.poll(look, { message: `Raumanimation ${name}` }).not.toBe(first);
+    }
 
     for (const hotspot of exitHotspots(room)) {
       await walkTo(page, await hotspotCenter(page, hotspot));
@@ -98,6 +105,12 @@ test("FA-DEV-24: Tiefe des Studios einstellen, in Grenzen halten und zurücksetz
   await farY.press("Enter");
   await waitForEpoch(page, 2);
   await expect(page.locator(".tr-stage")).toHaveAttribute("data-depth", "1030,0.4,1040,1");
+
+  // Leeres Feld: keine Änderung, das Feld zeigt wieder den geltenden Wert.
+  await farY.fill("");
+  await farY.press("Enter");
+  await expect(farY).toHaveValue("1030");
+  await expect(page.getByTestId("dev-testraum")).toHaveAttribute("data-epoch", "2");
 
   await page.getByRole("button", { name: "Zurücksetzen" }).click();
   await waitForEpoch(page, 3);

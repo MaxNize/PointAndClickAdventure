@@ -6,7 +6,12 @@ import type { RoomPoint } from "./raum";
 import { fixturePath } from "./raumwechsel";
 import { STAGE, waitForEpoch } from "./testraum";
 
-type FixtureRoom = { walkable: { outer: [number, number][] }; hotspots?: Record<string, { exit?: unknown }> };
+type FixtureRoom = {
+  walkable: { outer: [number, number][] };
+  hotspots?: Record<string, { exit?: unknown }>;
+  parts?: Record<string, unknown>;
+  animations?: { part: string }[];
+};
 
 /** IDs aller Räume des Testinhalts (Ordner mit room.json), sortiert. */
 export function fixtureRooms(): string[] {
@@ -21,6 +26,12 @@ export const fixtureRoomSvg = (id: string): string => fs.readFileSync(fixturePat
 /** Hotspots mit `exit` aus room.json. */
 export const exitHotspots = (id: string): string[] =>
   Object.entries(fixtureRoom(id).hotspots ?? {}).filter(([, h]) => h.exit !== undefined).map(([hotspot]) => hotspot);
+
+/** Teile mit Raumanimation, die ohne Flags sichtbar sind (kein Eintrag in `parts`): Ihre Animation läuft sofort. */
+export const animatedParts = (id: string): string[] => {
+  const { parts = {}, animations = [] } = fixtureRoom(id);
+  return [...new Set(animations.map((a) => a.part))].filter((p) => !(p in parts));
+};
 
 /** Wählt die Bühne im Panel (`_studio` oder Raum-ID) und wartet auf die neue Laufzeit `epoch`. */
 export async function chooseStage(page: Page, value: string, epoch: number): Promise<void> {

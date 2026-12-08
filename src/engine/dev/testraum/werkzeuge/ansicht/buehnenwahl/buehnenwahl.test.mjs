@@ -16,12 +16,13 @@ const content = { rooms: new Map([["zimmer", room("zimmer")], ["halle", room("ha
 const err = (code, file) => ({ code, file, message: `Meldung ${code}` });
 const depth = { far: { y: 600, scale: 0.5 }, near: { y: 1040, scale: 1 } };
 
-test("FA-DEV-24: Studio zuerst, dann Räume nach ID, ungültige nicht wählbar mit erstem Fehler als Grund", () => {
+test("FA-DEV-24: Studio zuerst, dann Räume nach ID, ungültige nicht wählbar mit erstem Fehler als Grund, lose Dateien sind kein Raum", () => {
   const errors = [
     err("content.schema", "content/rooms/kaputt/room.json"),
     err("room.svg-missing", "content/rooms/kaputt/room.json"),
     err("room.unknown-layer", "content/rooms/zimmer/room.svg"),
     err("content.schema", "content/characters/figur/character.json"),
+    err("content.unknown-file", "content/rooms/notiz.txt"),
   ];
   const options = stageOptions(content, errors);
   assert.deepEqual(options.map((o) => [o.value, o.disabled]), [["_studio", false], ["halle", false], ["kaputt", true], ["zimmer", false]]);
@@ -77,12 +78,13 @@ test("FA-DEV-24: Wechsel der Bühne behält nur Flags, die der neue Raum liest",
 test("FA-DEV-24: Studio-Tiefe bleibt in ihren Grenzen, nahY immer über fernY", () => {
   assert.deepEqual(depthBounds(depth).farY, { min: 0, max: 1030, step: 10 });
   assert.deepEqual(depthBounds(depth).nearY, { min: 610, max: 1080, step: 10 });
-  assert.equal(withDepthField(depth, "farY", 2000).far.y, 1030);
-  assert.equal(withDepthField(depth, "nearY", 0).near.y, 610);
-  assert.equal(withDepthField(depth, "farScale", 0).far.scale, 0.1);
-  assert.equal(withDepthField(depth, "nearScale", 1.234).near.scale, 1.23);
-  assert.equal(withDepthField(depth, "farY", Number.NaN), depth);
-  assert.deepEqual(withDepthField(depth, "farY", 580), { far: { y: 580, scale: 0.5 }, near: depth.near });
+  assert.equal(withDepthField(depth, "farY", "2000").far.y, 1030);
+  assert.equal(withDepthField(depth, "nearY", "0").near.y, 610);
+  assert.equal(withDepthField(depth, "farScale", "0").far.scale, 0.1);
+  assert.equal(withDepthField(depth, "nearScale", "1.234").near.scale, 1.23);
+  assert.equal(withDepthField(depth, "farY", "abc"), depth);
+  assert.equal(withDepthField(depth, "farY", " "), depth, "leeres Feld");
+  assert.deepEqual(withDepthField(depth, "farY", "580"), { far: { y: 580, scale: 0.5 }, near: depth.near });
 });
 
 test("FA-DEV-24: Tiefe und Fläche eines Raums als Text", () => {
