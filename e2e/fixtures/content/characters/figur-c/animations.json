@@ -260,5 +260,57 @@
         "tracks": []
       }
     }
+  },
+  "nicken": {
+    "loop": false,
+    "duration": 0.6,
+    "views": {
+      "side": {
+        "tracks": [
+          {
+            "part": "kopf",
+            "keyframes": [
+              {
+                "t": 0,
+                "rotate": 0
+              },
+              {
+                "t": 0.3,
+                "rotate": 12,
+                "ease": "out"
+              },
+              {
+                "t": 0.6,
+                "rotate": 0,
+                "ease": "in"
+              }
+            ]
+          }
+        ]
+      },
+      "front": {
+        "tracks": [
+          {
+            "part": "kopf",
+            "keyframes": [
+              {
+                "t": 0,
+                "y": 0
+              },
+              {
+                "t": 0.3,
+                "y": 6,
+                "ease": "out"
+              },
+              {
+                "t": 0.6,
+                "y": 0,
+                "ease": "in"
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 }

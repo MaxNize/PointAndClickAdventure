@@ -2,7 +2,7 @@
 // Linksklick → `walkTo`, Bewegung, Animation), aber ohne Kontextmenü. Darüber liegen die Ebenen der Werkzeuge
 // (`Overlay`) und die Textblase. Ein Capture-Listener gibt Zeigerereignisse zuerst an die Werkzeuge (`onStagePointer`).
 // Verbraucht keines das Ereignis, läuft der normale Klick.
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuntimeError } from "../../../core/runtime/events.ts";
 import type { Runtime } from "../../../core/runtime/runtime.ts";
 import type { BuiltRoom } from "../../../render/roomSvg.ts";
@@ -14,6 +14,7 @@ import { createPointerRouter, type StagePointer, type TestraumContext, type Test
 
 const EVENTS = {
   pointerdown: "down", pointermove: "move", pointerup: "up", pointercancel: "cancel", lostpointercapture: "cancel", click: "click",
+  dblclick: "dblclick",
 } as const;
 
 /** Wert für `data-depth`: Tiefe der gezeigten Bühne, z. B. für den E2E-Vergleich nach Neuladen. */
@@ -22,7 +23,7 @@ function depthOf(ctx: TestraumContext): string {
   return d ? `${d.far.y},${d.far.scale},${d.near.y},${d.near.scale}` : "";
 }
 
-/** DOM-Ereignis → `StagePointer`, `undefined` ohne Raumpunkt. `click` ist ein MouseEvent, alles andere ein PointerEvent. */
+/** DOM-Ereignis → `StagePointer`, `undefined` ohne Raumpunkt. `click`/`dblclick` sind MouseEvents, der Rest PointerEvents. */
 function toStagePointer(event: Event, svg: SVGSVGElement): StagePointer | undefined {
   const e = event as MouseEvent;
   const point = toRoomPoint(svg, e.clientX, e.clientY);
@@ -30,7 +31,8 @@ function toStagePointer(event: Event, svg: SVGSVGElement): StagePointer | undefi
   const actor = (e.target as Element | null)?.closest?.("[data-actor]")?.getAttribute("data-actor") ?? undefined;
   const at = { point, ...(actor ? { actor } : {}) };
   const type = EVENTS[event.type as keyof typeof EVENTS];
-  return type === "click" ? { ...at, type, event: e } : { ...at, type, event: e as PointerEvent };
+  if (type === "click" || type === "dblclick") return { ...at, type, event: e };
+  return { ...at, type, event: e as PointerEvent };
 }
 
 /** Hängt die Zeiger-Listener an `host` (Capture). Ohne Spielfigur verbraucht die Bühne jeden Klick selbst. */
@@ -76,11 +78,12 @@ export function Stage({ ctx, tools }: { ctx: TestraumContext; tools: readonly Te
 
   useLayoutEffect(() => mount(host.current, scene, runtime, (e) => latest.current.ctx.report(e)), [scene, runtime]);
 
+  // Einmal je Bühne, nicht je Szene: Eine Geste übersteht ein `restage` mitten in ihr (z. B. `click` nach dem Ziehen).
+  const [route] = useState(() => createPointerRouter(() => latest.current.tools, () => latest.current.ctx));
   useEffect(() => {
     if (!scene || !host.current) return;
-    const route = createPointerRouter(() => latest.current.tools, () => latest.current.ctx);
     return bindPointers(host.current, scene.element, route, () => latest.current.ctx);
-  }, [scene]);
+  }, [scene, route]);
 
   const stage = ctx.setup.stage;
   return (

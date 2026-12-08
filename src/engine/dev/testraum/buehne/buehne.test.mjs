@@ -2,6 +2,7 @@
 // Bühne ohne Handlung (stageRoom.ts, Grundlage für FA-DEV-24), der abgeleitete Inhalt hat genau die Bühne als Raum.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { emptyContentIndex } from "../../../core/content/load.ts";
 import { svgErrors } from "../../../core/content/svgChecks.ts";
 import { parseContent } from "../../../core/schema/index.ts";
 import { DEFAULT_DEPTH, emptySetup, place } from "../setup/setup.ts";
@@ -9,7 +10,7 @@ import { deriveContent, DEFAULT_GAME } from "./derive.ts";
 import { stageFromRoom } from "./stageRoom.ts";
 import { STAGE_ID, studioRoom, studioSvg } from "./studio.ts";
 
-const contentWith = (rooms, extra = {}) => ({ rooms: new Map(rooms), characters: new Map(), items: new Map(), dialogs: new Map(), cutscenes: new Map(), ...extra });
+const contentWith = (rooms, extra = {}) => ({ ...emptyContentIndex(), rooms: new Map(rooms), ...extra });
 
 test("FA-DEV-17: Studio-Raum erfüllt das Raum-Schema, abweichend nur die absichtlich ungültige ID", () => {
   const { def } = studioRoom(DEFAULT_DEPTH);

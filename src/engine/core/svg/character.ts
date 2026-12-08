@@ -1,4 +1,4 @@
-// Struktur von character.svg und world.svg (Asset-Vertrag: Figur, Gegenstand): Ansichten, Teile, Anker, dazu die
+// Struktur von character.svg, world.svg und prop.svg (Asset-Vertrag: Figur, Gegenstand, Prop): Ansichten, Teile, Anker, dazu die
 // Teile aus animations.json im Abgleich mit der Ansicht (NF-V-01).
 import type { CharacterEntry } from "../content/load.ts";
 import type { ContentError } from "../schema/index.ts";
@@ -54,9 +54,13 @@ export function characterSvgErrors(root: SvgNode, entry: CharacterEntry, file: s
   return errors;
 }
 
-export function itemSvgErrors(root: SvgNode, file: string): ContentError[] {
+/** Genau ein Anker in einer Datei ohne Ansichten: world.svg eines Gegenstands oder prop.svg (FA-E-25). */
+function singleAnchorErrors(root: SvgNode, file: string, where: string, code: string): ContentError[] {
   const errors: ContentError[] = [];
   const count = dataParts(root).filter((p) => p.name === ANCHOR).length;
-  anchorFinding(count, "world.svg", "item.anchor-missing", (code, message) => errors.push({ code, file, message }));
+  anchorFinding(count, where, code, (c, message) => errors.push({ code: c, file, message }));
   return errors;
 }
+
+export const itemSvgErrors = (root: SvgNode, file: string) => singleAnchorErrors(root, file, "world.svg", "item.anchor-missing");
+export const propSvgErrors = (root: SvgNode, file: string) => singleAnchorErrors(root, file, "prop.svg", "prop.anchor-missing");

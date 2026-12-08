@@ -115,3 +115,29 @@ test("FA-DEV-20: ungültige Einstellung in der URL: Vorgabe, Fehler testraum.zei
   await expect(zeitPanel(page)).toHaveAttribute("data-paused", "false");
   await expect.poll(() => new URL(page.url()).searchParams.has("w.zeit")).toBe(false);
 });
+
+test("FA-DEV-20: erzwungene Schleife (FA-DEV-19) läuft in Zeitlupe, steht in der Pause und geht im Einzelschritt weiter", async ({ page }) => {
+  // figur-c nickt in der Datei einmal (`loop: false`), das Werkzeug „Animation“ erzwingt die Schleife über die URL.
+  const loop = encodeURIComponent(JSON.stringify({ actor: "player", name: "nicken" }));
+  const slow = encodeURIComponent(JSON.stringify({ paused: false, tempo: 0.5 }));
+  await openTestraum(page, `figur=figur-c&at=960,860,right&w.animation=${loop}&w.zeit=${slow}`);
+  await expect(playerActor(page)).toHaveAttribute("data-animation-forced", "nicken");
+  await expect(zeitPanel(page)).toHaveAttribute("data-tempo", "0.5");
+  // Zeitlupe: Nach 2 × duration Echtzeit (1,2 s) bewegt sich der Kopf noch.
+  await page.waitForTimeout(1200);
+  const slowPose = await partTransforms(page);
+  await expect.poll(() => partTransforms(page)).not.toEqual(slowPose);
+
+  await setPaused(page, true);
+  const paused = await partTransforms(page);
+  await page.waitForTimeout(500);
+  expect(await partTransforms(page), "Pause: die Schleife steht").toEqual(paused);
+
+  // Einzelschritte, bis sich der Kopf sichtbar bewegt (an den Umkehrpunkten ändert ein Frame kaum etwas).
+  await expect.poll(async () => (await page.keyboard.press("."), partTransforms(page))).not.toEqual(paused);
+  const stepped = await partTransforms(page);
+  await page.waitForTimeout(300);
+  expect(await partTransforms(page), "nach den Schritten steht sie wieder").toEqual(stepped);
+  await expect(playerActor(page)).toHaveAttribute("data-animation-forced", "nicken");
+  expect(await engineErrors(page)).toEqual([]);
+});

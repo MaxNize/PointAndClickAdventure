@@ -2,9 +2,13 @@
 // GSAP-Wurzelzeitleiste, die sonst der GSAP-Ticker je requestAnimationFrame treibt. Solange die Uhr des Testraums läuft,
 // nimmt `acquireGsap` `gsap.updateRoot` vom Ticker und treibt die Wurzel selbst mit der Spielzeit der Zeitsteuerung:
 // Pause hält jede Animation an, Tempo skaliert sie, ein Einzelschritt rückt sie um genau einen Frame vor.
-// `release` gibt die Wurzel an den Ticker zurück, ohne Sprung (`globalTimeline.totalTime` richtet ihren Start auf die
-// Tickerzeit aus). Gestoppt wird bei jedem Wechsel der Laufzeit, beim Verlassen der Seite und bei Fast Refresh.
-// Es treibt immer höchstens eine Uhr: Eine zweite Übernahme meldet `testraum.zeit-gsap-busy` und treibt nichts.
+// Start aus `globalTimeline.startTime() + rawTime()`, damit die Wurzel ohne Sprung weiterläuft. `release` gibt sie an den
+// Ticker zurück: Ein Tick von Hand holt die Tickerzeit auf jetzt, `globalTimeline.totalTime(rawTime())` richtet den
+// Start der Wurzel darauf aus, dann treibt wieder der Ticker. Gestoppt wird bei jedem Wechsel der Laufzeit, beim
+// Verlassen der Seite und bei Fast Refresh. Nebenwirkungen im Testraum: GSAP glättet lange Frames nicht mehr
+// (`lagSmoothing`), Ausnahmen aus GSAP-Callbacks fallen in den Frame der Uhr und kommen als `render.frame-failed`.
+// Es treibt immer höchstens eine Uhr: Eine zweite Übernahme meldet `testraum.zeit-gsap-busy` und treibt nichts, ihre
+// Rückgabe gibt die erste nicht frei.
 import gsap from "gsap";
 import type { RuntimeError } from "../../../../../core/runtime/events.ts";
 import type { AnimationDriver } from "./zeit.ts";

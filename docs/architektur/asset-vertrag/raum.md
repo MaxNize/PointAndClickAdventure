@@ -61,7 +61,7 @@ Hotspots dürfen unsichtbar sein (`fill="transparent"` oder `opacity="0"`). Die 
 | `animations` | Liste `Raumanimation` | nein | siehe unten |
 | `items` | Liste `Platzierung Gegenstand` | nein | siehe unten |
 | `characters` | Liste `Platzierung Figur` | nein | siehe unten |
-| `props` | Liste `Platzierung Prop` | nein | Wiederverwendbare Deko ohne Verben: `{ prop, x, y, flip?, visibleIf? }`, `flip: true` spiegelt waagerecht um den Anker, siehe [Prop](prop.md#platzierung-im-raum). Gilt ab FA-E-27, bis dahin meldet der Validator das Feld als `content.schema`. |
+| `props` | Liste `Platzierung Prop` | nein | Wiederverwendbare Deko ohne Verben: `{ prop, x, y, flip?, visibleIf? }`, `flip: true` spiegelt waagerecht um den Anker, siehe [Prop](prop.md#platzierung-im-raum). Geprüft (FA-E-27) und im Spiel angezeigt (FA-E-28 bis FA-E-30). |
 | `onEnter` | Effektliste | nein | läuft bei jedem Betreten: beim Spielstart im Startraum und nach jedem `changeRoom`, nach `roomEntered` und vor dem Rest der Liste mit dem `changeRoom`. Nicht erneut bei Hot Reload (FA-E-16). |
 
 **Hotspot**
@@ -146,7 +146,7 @@ Hotspots dürfen unsichtbar sein (`fill="transparent"` oder `opacity="0"`). Die 
 | Alle `walkTo`-Punkte und Spawns liegen in der begehbaren Fläche (Platzierungen dürfen außerhalb liegen) | `room.point-outside-walkable` |
 | Polygon gültig: mind. 3 Punkte, nicht selbstschneidend, Löcher innerhalb | `room.walkable-invalid` |
 | `exit.room` und `exit.spawn` existieren | `content.ref-missing` |
-| Jeder Prop in `props` existiert (ab FA-E-27) | `content.ref-missing` |
+| Jeder Prop in `props` existiert (FA-E-27) | `content.ref-missing` |
 | Jeder Teilname in `parts` und `animations` hat ein `data-part` im SVG | `room.part-unknown` |
 | Jede Raumanimation mit `rotate`, `scale`, `scaleX` oder `scaleY` hat `origin` | `room.animation-origin-missing` |
 | Keyframes streng aufsteigend nach `t`, letztes `t` ≤ `duration` | `animation.keyframes-invalid` |

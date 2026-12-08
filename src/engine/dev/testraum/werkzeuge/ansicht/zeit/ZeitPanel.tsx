@@ -1,6 +1,6 @@
 // Werkzeug „Zeit“ des Testraums (FA-DEV-20): Pause und Weiter, Einzelschritt in der Pause, Tempo 0,1 bis 2 per
 // Schieberegler oder Stufe. Die Einstellung steht in `setup.tools.zeit` und damit in der URL, der Einzelschritt geht
-// direkt an die Uhr (`timeControl`). Tasten: Leertaste Pause/Weiter, Punkt Einzelschritt, nicht in Eingabefeldern.
+// direkt an die Uhr (`timeControl`). Tasten (Regeln an `useShortcuts`): Leertaste Pause/Weiter, Punkt Einzelschritt.
 import { useEffect } from "react";
 import { setTool } from "../../../setup/setup.ts";
 import { toolSetting, type TestraumContext } from "../../../shell/tool.ts";
