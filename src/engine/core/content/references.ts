@@ -26,6 +26,11 @@ function walkRoom(room: Room, a: At) {
     ref(at(a, `characters.${i}`), "character", p.character);
     walkTarget(p, at(a, `characters.${i}`), p.give, "give");
   });
+  // Props (FA-E-27): Verweis auf die Prop-ID, Flags aus visibleIf zählen für content.flag-never-set.
+  room.props?.forEach((p, i) => {
+    ref(at(a, `props.${i}`), "prop", p.prop);
+    walkCondition(p.visibleIf, at(a, `props.${i}.visibleIf`));
+  });
 }
 
 /** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Dialog, Sequenz, Gegenstand). */
@@ -55,7 +60,7 @@ export function collectUses(content: ContentIndex): Uses {
   return uses;
 }
 
-const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz" };
+const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop" };
 const TAKEN = /^item\.[^.]+\.[^.]+\.taken$/;
 
 /** Lesestellen von Flags, die kein `setFlag` setzt. `item.<raum>.<gegenstand>.taken` setzt `pickUp` selbst. */
@@ -78,6 +83,7 @@ export function referenceErrors(content: ContentIndex): ContentError[] {
   const uses = collectUses(content);
   const known: Record<RefKind, { has(id: string): boolean }> = {
     room: content.rooms, character: content.characters, item: content.items, dialog: content.dialogs, cutscene: content.cutscenes,
+    prop: content.props,
   };
   const errors: ContentError[] = [];
   const add = (code: string, file: string, message: string) => errors.push({ code, file, message });

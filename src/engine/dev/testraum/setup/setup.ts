@@ -32,6 +32,11 @@ export const emptySetup = (player = ""): TestraumSetup => ({ stage: studio(), pl
 
 const samePlacement = (kind: Placement["kind"], ref: string) => (p: Placement) => p.kind === kind && p.ref === ref;
 
+/**
+ * Wechselt die Spielfigur. Ein gesetztes Exemplar der neuen Spielfigur bleibt versteckt in `placed` (die Bühne zeigt
+ * je Figur nur ein Exemplar) und steht wieder an seinem Platz, sobald eine andere Figur Spielfigur wird. So geht beim
+ * Durchprobieren im Figur-Feld keine Aufstellung verloren. Doppelt steht keine Figur in `placed` (`place`, `takeOver`).
+ */
 export const setPlayer = (player: string): SetupChange => (s) => ({ ...s, player });
 
 export const setPlayerAt = (playerAt: Pose | undefined): SetupChange => ({ playerAt: _, ...s }) =>

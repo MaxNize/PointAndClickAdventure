@@ -10,6 +10,7 @@ import type { Point } from "../core/schema/index.ts";
 import { leftClickAction } from "./input/rightClick.ts";
 import { targetAt } from "./input/targetAt.ts";
 import { bindItems } from "./items/roomItems.ts";
+import { bindProps } from "./props/roomProps.ts";
 import { bindRoomAnimations } from "./roomAnimation.ts";
 import { bindParts } from "./roomParts.ts";
 import type { BuiltRoom } from "./roomSvg.ts";
@@ -38,6 +39,8 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   const offParts = room.parts && bindParts(room.parts, runtime);
   // Aufgenommene Gegenstände (FA-G-09).
   const offItems = bindItems(room.element, runtime);
+  // Props nach visibleIf (FA-E-28).
+  const offProps = room.props && bindProps(room.props, runtime);
   // Raumanimationen auf sichtbaren Teilen (FA-E-24).
   const offRoomAnimations = room.roomAnimations && bindRoomAnimations(room.roomAnimations, runtime);
 
@@ -55,6 +58,7 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
     offAnimations();
     offParts?.();
     offItems();
+    offProps?.();
     offRoomAnimations?.();
     room.element.removeEventListener("click", onClick);
   };

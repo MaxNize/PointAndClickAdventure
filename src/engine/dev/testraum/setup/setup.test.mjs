@@ -57,3 +57,27 @@ test("FA-DEV-17: takeOver (Grundlage für FA-DEV-18) macht eine gesetzte Figur z
   assert.deepEqual(next.placed, [{ kind: "character", ref: "figur-a", x: 900, y: 800, facing: "front" }]);
   assert.equal(takeOver(s0, "figur-x", state({ x: 1, y: 2, facing: "front" })).player, "figur-a");
 });
+
+test("FA-DEV-17: setPlayer behält ein gesetztes Exemplar der neuen Spielfigur versteckt, eine andere Spielfigur zeigt es wieder", () => {
+  const b = { kind: "character", ref: "figur-b", x: 100, y: 700, facing: "left" };
+  const s1 = setPlayer("figur-b")(place(b)(emptySetup("figur-a")));
+  assert.deepEqual(s1.placed, [b], "versteckt, nicht entfernt");
+  assert.deepEqual(setPlayer("figur-a")(s1).placed, [b]);
+});
+
+test("FA-DEV-17: nach takeOver steht jede Figur höchstens einmal in placed, die bisherige Spielfigur mit ihrer letzten Pose", () => {
+  // Spielfigur A, B gesetzt, B wird über das Figur-Feld Spielfigur (bleibt versteckt in placed) und läuft weiter,
+  // A wird gesetzt und übernommen.
+  const b = { kind: "character", ref: "figur-b", x: 100, y: 700, facing: "left" };
+  const a = { kind: "character", ref: "figur-a", x: 300, y: 650, facing: "right" };
+  const s0 = place(a)(setPlayer("figur-b")(place(b)(emptySetup("figur-a"))));
+  const walked = state({ x: 1500, y: 900, facing: "front" });
+  const next = takeOver(s0, "figur-a", walked);
+  assert.equal(next.player, "figur-a");
+  assert.deepEqual(next.playerAt, { x: 300, y: 650, facing: "right" });
+  assert.deepEqual(next.placed, [{ kind: "character", ref: "figur-b", x: 1500, y: 900, facing: "front" }]);
+  // Verträglich mit einem Werkzeug, das den Eintrag der Spielfigur vorher selbst entfernt (FA-DEV-18).
+  assert.deepEqual(takeOver(removePlaced("character", "figur-b")(s0), "figur-a", walked), next);
+  // Die Spielfigur selbst zu übernehmen ändert nichts außer den Posen.
+  assert.deepEqual(takeOver(s0, "figur-b", walked), captureSetup(s0, walked));
+});
