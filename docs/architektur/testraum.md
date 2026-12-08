@@ -101,6 +101,18 @@ Ein verbrauchtes `down` verbraucht auch das folgende `click`. `cancel` kommt bei
 
 **Tests:** Unit-Tests liegen neben dem Code. E2E-Helfer in `e2e/helpers/testraum.ts`: `openTestraum`, `playerActor`, `waitForEpoch`, `clickStage` und `walkTo` (Ziel ist der Raumpunkt des geklickten Pixels, ein Pixel misst auf der Bühne mehr als 2 Einheiten, `unitsPerPixel`), `stageValues`, `engineErrors`, `fixtureCharacters`. Anker und Zustand wie im Spiel aus `e2e/helpers/raum.ts`. Hot Reload erreicht die Seite per Fast Refresh ohne Neuladen (`e2e/testraum.aendert-inhalt.spec.ts`). `src/main.tsx` darf keine Fast-Refresh-Grenze sein (keine großgeschriebene Variable auf oberster Ebene): Sonst importiert es sich selbst mit Zeitstempel und läuft bei einer Inhaltsänderung während des Ladens zweimal, mit zwei Seiten im DOM. Den Fall prüft dieselbe Spec. `tools/dev/auslieferung.test.mjs` baut für die Produktion und prüft, dass Testraum und Figuren-Vorschau fehlen, auch ihr CSS.
 
+## FA-DEV-20: Zeitsteuerung
+
+Das Feld **Zeit** (`werkzeuge/ansicht/zeit/`, `order` 50) hält Bewegung und Animation gemeinsam an, schaltet in der Pause um genau einen Frame (1000/60 ms) weiter und spielt mit Tempo 0,1 bis 2 ab: Schieberegler in Schritten von 0,05 und Stufen 0,1 · 0,25 · 0,5 · 1 · 2. Tasten: Leertaste Pause und Weiter, Punkt Einzelschritt, nicht solange ein Eingabefeld den Fokus hat (auf einem Knopf löst die Leertaste den Knopf aus).
+
+**Einstellung:** `setup.tools.zeit = { paused, tempo }`, in der URL `w.zeit={"paused":true,"tempo":0.5}`. Die Vorgabe (`paused` false, `tempo` 1) steht nicht in der URL. Ungültig (Tempo außerhalb 0,1 bis 2, falsche Typen, unbekannte Schlüssel): Vorgabe, `testraum.zeit-invalid` in der Statuszeile, der Wert fällt aus dem Setup. Der Einzelschritt ist kein Setup, er geht direkt an die Uhr (`timeControl.step()`).
+
+**Eine Spielzeit für Kern und Animation** (`zeit.ts`, ohne DOM und GSAP): `wrapClock` legt sich um die Uhr der Laufzeit. Je Frame entsteht genau eine Spielzeit: läuft die Zeit, Tempo × Echtzeit; in der Pause kein Frame; bei angefordertem Einzelschritt genau 1000/60 ms, unabhängig vom Tempo, ein Schritt je Frame der Uhr. Schritte, die außerhalb der Pause angefordert werden, verfallen. Diese Spielzeit bekommt der Kern (`tick`) und, auch wenn `tick` wirft, die Animation. Ohne Einstellung reicht die Uhr jeden Frame unverändert durch.
+
+**GSAP** (`gsapZeit.ts`): Figuren- und Raumanimationen laufen auf der GSAP-Wurzelzeitleiste. Solange die Uhr läuft, nimmt das Werkzeug `gsap.updateRoot` vom GSAP-Ticker und ruft es selbst mit der Spielzeit auf (`gsap.updateRoot(start + zeit)`, Start aus `globalTimeline.startTime() + rawTime()`, damit die Wurzel ohne Sprung weiterläuft). Beim Stoppen (neue Laufzeit, Verlassen, Fast Refresh) richtet `globalTimeline.totalTime(rawTime())` die Wurzel auf die Tickerzeit aus, dann treibt wieder der Ticker. Dadurch sind Pause und Einzelschritt auch für Animationen exakt. Nebenwirkung: Im Testraum glättet GSAP lange Frames nicht mehr (`lagSmoothing`), Animationen bekommen dieselbe Zeit wie der Kern. Ausnahmen aus GSAP-Callbacks fallen jetzt in den Frame der Uhr und kommen als `render.frame-failed` in die Statuszeile.
+
+**Tests:** `zeit.test.mjs` prüft die drei Aussagen des Akzeptanzkriteriums für Kern und Animation, `e2e/testraum-zeit.spec.ts` (Helfer `e2e/helpers/testraumZeit.ts`) die Pause an Zustand, Anker und Teilen der Laufanimation, den Einzelschritt auf flacher Tiefe (genau `speed` / 60 Einheiten) und das Tempo grob.
+
 ## Grenzen
 
 - Je Figur steht höchstens ein Exemplar auf der Bühne, weil der Schlüssel eines Akteurs aus der Figur-ID entsteht.

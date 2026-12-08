@@ -1,0 +1,106 @@
+// Zeitsteuerung im Testraum (FA-DEV-20). Akzeptanzkriterium, E2E-Teil: „Positionsänderung der laufenden Figur in 500 ms
+// Pause: 0.“ Dazu: In der Pause steht auch die Animation, ein Einzelschritt rückt die Figur um genau einen Frame vor
+// und die Animation sichtbar weiter. Exakt geprüft sind Tempo, Pause und Einzelschritt für Kern und Animation im
+// Unit-Test (src/engine/dev/testraum/werkzeuge/ansicht/zeit/zeit.test.mjs), das Tempo hier nur grob.
+import { expect, test, type Page } from "@playwright/test";
+import { anchorOf, distance } from "./helpers/raum";
+import { clickStage, engineErrors, fixtureCharacters, openTestraum } from "./helpers/testraum";
+import { measuredSpeed, movedFrom, partTransforms, playerPoint, setPaused, zeitPanel } from "./helpers/testraumZeit";
+
+// Flache Tiefe (Skala überall 1): Ein Frame Laufen ist genau `speed` / 60 Einheiten. Die Figuren des Testinhalts
+// laufen mit `speed` 300, also 5 Einheiten je Frame. Das Ziel liegt weit weg auf derselben Höhe, der Weg ist gerade.
+const FLAT = "tiefe=600,1,1040,1&at=200,900,right";
+const FAR = { x: 1800, y: 900 };
+const SPEED = 300;
+const FRAME_UNITS = SPEED / 60;
+
+async function startWalking(page: Page, query = "") {
+  await openTestraum(page, `figur=${fixtureCharacters()[0]}&${FLAT}${query}`);
+  const start = await playerPoint(page);
+  await clickStage(page, FAR);
+  await movedFrom(page, start);
+}
+
+test("FA-DEV-20: Positionsänderung der laufenden Figur in 500 ms Pause: 0, die Animation steht auch", async ({ page }) => {
+  await startWalking(page);
+  // Die Laufanimation läuft: Ohne Pause ändern sich die Teile.
+  const running = await partTransforms(page);
+  await expect.poll(() => partTransforms(page)).not.toEqual(running);
+
+  await setPaused(page, true);
+  const state = await playerPoint(page);
+  const anchor = await anchorOf(page, "player");
+  const parts = await partTransforms(page);
+  await page.waitForTimeout(500);
+
+  expect(distance(await playerPoint(page), state), "Zustand der Laufzeit").toBe(0);
+  expect(distance(await anchorOf(page, "player"), anchor), "gezeigter Anker").toBe(0);
+  expect(await partTransforms(page), "Teile der Laufanimation").toEqual(parts);
+  expect(distance(state, FAR), "die Figur ist noch unterwegs").toBeGreaterThan(100);
+
+  await setPaused(page, false);
+  await movedFrom(page, state);
+  expect(await engineErrors(page)).toEqual([]);
+});
+
+test("FA-DEV-20: ein Einzelschritt bewegt die Figur um genau einen Frame, die Animation läuft mit", async ({ page }) => {
+  await startWalking(page);
+  await setPaused(page, true);
+  const before = await playerPoint(page);
+  const parts = await partTransforms(page);
+
+  await page.getByTestId("zeit-schritt").click();
+  const after = await movedFrom(page, before);
+  expect(distance(after, before), "ein Frame Laufen").toBeCloseTo(FRAME_UNITS, 6);
+  await page.waitForTimeout(300);
+  expect(distance(await playerPoint(page), after), "nach dem Schritt steht die Figur wieder").toBe(0);
+
+  // Fünf Schritte per Taste: fünf Frames, die Laufanimation ist sichtbar weiter als vor dem ersten Schritt.
+  for (let i = 0; i < 5; i++) await page.keyboard.press(".");
+  await expect.poll(async () => distance(await playerPoint(page), after)).toBeCloseTo(5 * FRAME_UNITS, 6);
+  expect(await partTransforms(page)).not.toEqual(parts);
+  expect(await engineErrors(page)).toEqual([]);
+});
+
+test("FA-DEV-20: Einzelschritt nur in der Pause, Leertaste schaltet Pause außerhalb von Eingabefeldern", async ({ page }) => {
+  await openTestraum(page);
+  await expect(page.getByTestId("zeit-schritt")).toBeDisabled();
+  await page.keyboard.press(" ");
+  await expect(zeitPanel(page)).toHaveAttribute("data-paused", "true");
+  await expect(page.getByTestId("zeit-schritt")).toBeEnabled();
+  // Im Schieberegler gehört die Taste dem Feld.
+  const slider = page.getByTestId("zeit-regler");
+  await slider.press(" ");
+  await expect(zeitPanel(page)).toHaveAttribute("data-paused", "true");
+  await slider.evaluate((el) => (el as HTMLElement).blur());
+  await page.keyboard.press(" ");
+  await expect(zeitPanel(page)).toHaveAttribute("data-paused", "false");
+});
+
+test("FA-DEV-20: Tempo-Stufe steht in der URL und gilt beim Öffnen dieser URL, die Figur läuft grob mit diesem Tempo", async ({ page }) => {
+  await openTestraum(page);
+  await page.getByTestId("zeit-stufe-0.5").click();
+  await expect(zeitPanel(page)).toHaveAttribute("data-tempo", "0.5");
+  const setting = new URL(page.url()).searchParams.get("w.zeit");
+  expect(JSON.parse(setting!)).toEqual({ paused: false, tempo: 0.5 });
+
+  await startWalking(page, `&w.zeit=${encodeURIComponent(setting!)}`);
+  await expect(zeitPanel(page)).toHaveAttribute("data-tempo", "0.5");
+  await expect(page.getByTestId("zeit-tempo")).toHaveText("0,5×");
+  // Grob, exakt ist der Unit-Test: halbes Tempo, Toleranz ±40 %.
+  const speed = await measuredSpeed(page, 600);
+  expect(speed / (SPEED * 0.5)).toBeGreaterThan(0.6);
+  expect(speed / (SPEED * 0.5)).toBeLessThan(1.4);
+
+  await page.getByTestId("zeit-stufe-1").click();
+  await expect(zeitPanel(page)).toHaveAttribute("data-tempo", "1");
+  await expect.poll(() => new URL(page.url()).searchParams.has("w.zeit"), "Vorgabe steht nicht in der URL").toBe(false);
+});
+
+test("FA-DEV-20: ungültige Einstellung in der URL: Vorgabe, Fehler testraum.zeit-invalid in der Statuszeile", async ({ page }) => {
+  await openTestraum(page, `w.zeit=${encodeURIComponent(JSON.stringify({ tempo: 5 }))}`);
+  await expect(page.getByTestId("testraum-status")).toHaveAttribute("data-code", "testraum.zeit-invalid");
+  await expect(zeitPanel(page)).toHaveAttribute("data-tempo", "1");
+  await expect(zeitPanel(page)).toHaveAttribute("data-paused", "false");
+  await expect.poll(() => new URL(page.url()).searchParams.has("w.zeit")).toBe(false);
+});
