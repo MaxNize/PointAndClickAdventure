@@ -40,13 +40,23 @@ export type TestraumContext = {
 /**
  * Zeigerereignis auf der Bühne. `cancel` kommt bei `pointercancel` und `lostpointercapture`, also auch nach dem
  * `up` einer Geste mit Pointer-Capture: Ein Werkzeug beendet dann ein laufendes Ziehen, falls noch nicht geschehen.
+ * `dblclick` kommt nach dem zweiten `click`, beide `click` kommen vorher wie gewohnt.
  */
 export type StagePointer = {
   /** In Raumeinheiten (viewBox 1920 × 1080) */
   point: Point;
-  /** Akteur unter dem Zeiger (`data-actor`), z. B. `player` oder `figur-<id>` */
+  /** Akteur unter dem Zeiger (`data-actor`), z. B. `player` oder `figur-<id>`. Mit Pointer-Capture fehlt er. */
   actor?: string;
-} & ({ type: "down" | "move" | "up" | "cancel"; event: PointerEvent } | { type: "click"; event: MouseEvent });
+  /** Akteur unter dem `down` dieser Geste, bei `up`, `cancel`, `click` und `dblclick`. Auch mit Capture und nach `restage`. */
+  downActor?: string;
+} & (
+  | { type: "down" | "move" | "up" | "cancel"; event: PointerEvent }
+  | { type: "click"; event: MouseEvent }
+  | { type: "dblclick"; event: MouseEvent }
+);
+
+/** Haken eines Werkzeugs je Laufzeit bzw. Szene. Eine zurückgegebene Funktion räumt auf, bevor die nächste kommt. */
+export type ToolHook = (ctx: TestraumContext) => void | (() => void);
 
 export type TestraumTool = {
   /** Eindeutig, Schlüssel in `setup.tools` und URL-Abschnitt `w.<id>` */
@@ -67,9 +77,15 @@ export type TestraumTool = {
   /**
    * Legt sich um die Uhr der Laufzeit (Bewegung, Sprechdauer, Effekte), z. B. Pause und Tempo (FA-DEV-20). Einmal beim
    * Laden der Seite aufgerufen. `ctx()` liefert in jedem Frame den aktuellen Kontext, z. B. `ctx().setup.tools[id]`.
-   * Figuren- und Raumanimationen laufen auf dem GSAP-Ticker, nicht über diese Uhr.
+   * Von sich aus laufen Figuren- und Raumanimationen auf dem GSAP-Ticker, nicht über diese Uhr. Ein Werkzeug kann GSAP
+   * hier übernehmen und aus derselben Uhr treiben (so die Zeitsteuerung, FA-DEV-20), dann fängt `stageClock` auch Ausnahmen
+   * aus GSAP-Callbacks.
    */
   wrapClock?(clock: Clock, ctx: () => TestraumContext): Clock;
+  /** Einmal je neuer Laufzeit, nach `runtime.start()`, vor dem ersten Bild. Z. B. Flags setzen (FA-DEV-24). */
+  onRuntime?: ToolHook;
+  /** Einmal je neu gebauter Szene (auch ohne neue Laufzeit, z. B. Hot Reload), nach `onRuntime`. Z. B. Animator (FA-DEV-19). */
+  onScene?: ToolHook;
 };
 
 export type ToolModule = { default?: TestraumTool };
@@ -122,29 +138,4 @@ export function actorRef(ctx: Pick<TestraumContext, "content">, key: string): Ac
 /** Einstellung eines Werkzeugs aus dem Setup. Prüfen muss das Werkzeug selbst, sie kommt als JSON aus der URL. */
 export const toolSetting = (setup: TestraumSetup, id: string): unknown => setup.tools[id];
 
-/**
- * Gibt Zeigerereignisse der Reihe nach an die Werkzeuge, bis eines sie verbraucht. Verbraucht ein Werkzeug `down`,
- * gehört die ganze Geste ihm: Auch das folgende `click` ist verbraucht, sonst liefe die Figur nach dem Ziehen los.
- * Wirft ein Werkzeug, meldet `report` das als `testraum.tool-failed`, die anderen kommen trotzdem dran.
- */
-export function createPointerRouter(tools: () => readonly TestraumTool[], ctx: () => TestraumContext) {
-  let gesture = false;
-  const offer = (e: StagePointer) =>
-    tools().some((t) => {
-      try {
-        return t.onStagePointer?.(ctx(), e) === true;
-      } catch (error) {
-        ctx().report({ code: "testraum.tool-failed", message: `${t.id}: ${error instanceof Error ? error.message : String(error)}` });
-        return false;
-      }
-    });
-  // `cancel` lässt die Geste stehen: Nach `lostpointercapture` folgt noch das `click` derselben Geste.
-  return (e: StagePointer): boolean => {
-    const consumed = offer(e);
-    if (e.type === "down") gesture = consumed;
-    if (e.type !== "click") return consumed;
-    const swallowed = consumed || gesture;
-    gesture = false;
-    return swallowed;
-  };
-}
+export { createPointerRouter } from "./pointer.ts";
