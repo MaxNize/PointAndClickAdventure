@@ -9,9 +9,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 - **Startwerte** (markiert) stammen aus Referenz-Repos oder Google-Schwellen. Sie werden nach der ersten Messung fest und danach nur verschärft.
 - **Stack** laut [Engine-Konzept](../architektur/engine-konzept.md): React, TypeScript, Vite, SVG-Räume, Zod, GSAP. Prüfwerkzeuge: Vitest, Playwright, Lighthouse, ESLint, jscpd, knip.
 
-**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline.
-
-**Umfang der Zusage:** 22 NF, 58 FA (23 Engine, 11 Gegenstände, 24 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
+**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 68 FA (29 Engine, 14 Gegenstände, 25 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
 
 ## 1. Nicht-funktionale Anforderungen
 
@@ -63,7 +61,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 
 ### 2.1 Engine
 
-Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../architektur/asset-vertrag/README.md#begriffe).
+Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-30 stammen aus Issue #269, FA-E-30 wendet die Zeichenreihenfolge aus FA-E-02 auf Props an.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
@@ -91,10 +89,16 @@ Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die 
 | FA-E-22 | Spielende | Spieler | Das System muss nach dem Effekt `endGame` den Endbildschirm anzeigen. | E2E-Test ab Testzustand vor dem Ende: Endbildschirm sichtbar, Klicks auf den Raum lösen 0 Befehle aus. |
 | FA-E-23 | Raumteile | Spieler | Das System muss jedes Raumteil mit `visibleIf` nur anzeigen, solange seine Bedingung erfüllt ist. | E2E-Test im Testraum: Nach Setzen des Flags wechselt die Anzeige innerhalb von 100 ms, angezeigte Teile mit nicht erfüllter Bedingung: 0. |
 | FA-E-24 | Raumanimation | Spieler | Das System muss jede Raumanimation in Schleife abspielen, solange ihr Teil sichtbar ist. | E2E-Test: Transform oder Deckkraft jedes animierten Teils ändert sich innerhalb von 500 ms. Ausgeblendete Teile: 0 laufende Animationen. |
+| FA-E-25 | Props laden | Team | Das System muss Props aus `content/props/<kategorie>/<id>/` mit jedem Kategorienamen nach der ID-Regel laden. | Validator-Test mit Props in 2 Kategorien: Anzahl geladener Props = Anzahl Prop-Ordner, 0 Fehler. Je Testfall (fehlendes Pflichtfeld in `prop.json`, fehlende `prop.svg`, 0 oder 2 Elemente mit `data-part="anchor"` in `prop.svg`, Kategoriename gegen die ID-Regel): genau 1 Fehler mit Fehlercode. |
+| FA-E-26 | Prop-ID eindeutig | Team | Das System muss eine Prop-ID, die in mehr als einer Kategorie vorkommt, mit dem Fehlercode `prop.id-duplicate` melden. | Validator-Test mit derselben Prop-ID in 2 Kategorien: genau 1 Fehler `prop.id-duplicate`, die Meldung nennt beide Pfade. Verschiedene IDs in 2 Kategorien: 0 Fehler dieses Codes. |
+| FA-E-27 | Prop-Verweise | Team | Das System muss jede Prop-Platzierung in `room.json`, deren Prop-ID es nicht gibt, mit dem Fehlercode `content.ref-missing` melden. | Validator-Test mit 1 Platzierung auf eine nicht vorhandene Prop-ID: genau 1 Fehler `content.ref-missing` mit Feldpfad `props.0`. Platzierungen vorhandener Props: 0 Fehler. |
+| FA-E-28 | Props platzieren | Spieler | Das System muss jeden Prop an seiner Position und in seiner Ausrichtung aus `room.json` anzeigen, solange seine `visibleIf`-Bedingung erfüllt ist. | E2E-Test im Raum `testraum` des Testinhalts: Anker jedes angezeigten Props höchstens 2 Einheiten von der Position entfernt. Waagerechte Skalierung eines Props mit `flip: true` negativ, ohne `flip` positiv, Abweichungen: 0. Nach Setzen des Flags wechselt die Anzeige innerhalb von 100 ms, angezeigte Props mit nicht erfüllter Bedingung: 0. |
+| FA-E-29 | Prop-Tiefe | Spieler | Das System muss jeden Prop abhängig von der y-Position seiner Platzierung skalieren. | Unit-Test: Die Skalierung eines Props bei `depth.far.y` und bei `depth.near.y` weicht höchstens 1 % vom `scale` des jeweiligen Tiefenpunkts ab. |
+| FA-E-30 | Prop-Verdeckung | Spieler | Das System muss jeden Prop nach der Basislinie seiner Platzierung zwischen Mittelebenen und Akteure einsortiert zeichnen. | E2E-Test im Raum `testraum` des Testinhalts: Die Spielfigur mit Fußpunkt unter der Basislinie eines Props liegt im DOM nach dem Prop, mit Fußpunkt darüber davor. |
 
 ### 2.2 Gegenstände
 
-Von Creative, Begriffe und Änderungen am Wortlaut: [Gegenstände](../creative/story/game/gegenstaende.md). FA-G-09 bis FA-G-11 stammen aus Issue #78.
+Von Creative, Begriffe und Änderungen am Wortlaut: [Gegenstände](../creative/story/game/gegenstaende.md). FA-G-09 bis FA-G-11 stammen aus Issue #78, FA-G-12 bis FA-G-14 aus Issue #269.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
@@ -109,10 +113,13 @@ Von Creative, Begriffe und Änderungen am Wortlaut: [Gegenstände](../creative/s
 | FA-G-09 | Aufnehmen | Spieler | Das System muss dem Spieler ermöglichen, einen Gegenstand aus dem Raum aufzunehmen. | E2E-Test: Rechtsklick auf den Gegenstand → „Nehmen“ entfernt ihn aus dem Raum und setzt das Flag der Raumdefinition. |
 | FA-G-10 | Inventar | Spieler | Das System muss aufgenommene und hergestellte Gegenstände im Inventar anzeigen. | E2E-Test: Nach dem Aufnehmen zeigt das Inventar genau 1 Eintrag mit dem Icon des Gegenstands. |
 | FA-G-11 | Inhaltsformat Gegenstände | Team | Das System muss Gegenstandstyp, Höchstmenge, Rezepte, erlaubte Kombinationen und Einsatzorte aus JSON-Dateien mit Zod-Schema laden. | Validator-Test: Eine Beispieldatei wird akzeptiert, jede Datei mit einem fehlenden Pflichtfeld wird mit Fehlercode abgelehnt. |
+| FA-G-12 | Typordner | Team | Das System muss Gegenstände außer aus `content/items/<id>/` auch aus den Typordnern `content/items/quest/<id>/` und `content/items/alchemie/<id>/` laden. | Validator-Test mit je 1 Gegenstand unter `items/<id>/`, `items/quest/<id>/` und `items/alchemie/<id>/`: 3 geladene Gegenstände, 0 Fehler. Ein Raum, der alle 3 per ID platziert, besteht die Verweisprüfung mit 0 Fehlern. Eine `item.json` direkt in `items/quest/` oder `items/alchemie/`: genau 1 Fehler `content.unknown-file`. |
+| FA-G-13 | Typ gegen Ordner | Team | Das System muss einen Gegenstand im Typordner, dessen `type` nicht zum Ordnernamen passt, mit dem Fehlercode `item.type-folder-mismatch` melden. | Validator-Test: Ein Questgegenstand unter `items/alchemie/` und ein Alchemiegegenstand unter `items/quest/` ergeben je genau 1 Fehler `item.type-folder-mismatch`. Gegenstände beider Typen unter `items/<id>/`: 0 Fehler dieses Codes. |
+| FA-G-14 | Gegenstands-ID eindeutig | Team | Das System muss eine Gegenstands-ID, die an mehr als einem der Orte `content/items/<id>/`, `content/items/quest/<id>/` und `content/items/alchemie/<id>/` vorkommt, mit dem Fehlercode `item.id-duplicate` melden. | Validator-Test je Paar der 3 Orte: genau 1 Fehler `item.id-duplicate`, die Meldung nennt beide Pfade. Verschiedene IDs an allen 3 Orten: 0 Fehler dieses Codes. |
 
 ### 2.3 Entwicklungsmodus
 
-Beim Testen direkt an eine Stelle des Spiels springen (Persona P-03). Testzustände entstehen aus den Checkpoints des Lösungswegs, den Creative pflegt. Ändert sich ein Raum, fällt ein veralteter Zustand im Gate auf. FA-DEV-07 bis FA-DEV-15 sind Werkzeuge für Creative aus dem [Autoren-Workflow](../architektur/autoren-workflow.md). Wie der ganze Entwicklungsmodus gibt es sie nur im Entwicklungs-Build (FA-DEV-06). FA-DEV-16 ist kein Werkzeug, sondern ein Inhaltspaket für Vorführungen unter `demo/`, getrennt von `content/`. Es läuft auch im Produktions-Build. FA-DEV-17 bis FA-DEV-24 bilden den [Testraum](../architektur/testraum.md), eine Ansicht zum Beurteilen von Figuren, Animationen und anderen Assets.
+Beim Testen direkt an eine Stelle des Spiels springen (Persona P-03). Testzustände entstehen aus den Checkpoints des Lösungswegs, den Creative pflegt. Ändert sich ein Raum, fällt ein veralteter Zustand im Gate auf. Exportierte Zustände (FA-DEV-03) liegen unter `content/states/manual/`. Der Content-Validator prüft sie mit. Bricht eine Inhaltsänderung einen davon, wird er gelöscht oder neu exportiert. FA-DEV-07 bis FA-DEV-15 sind Werkzeuge für Creative aus dem [Autoren-Workflow](../architektur/autoren-workflow.md). Wie der ganze Entwicklungsmodus gibt es sie nur im Entwicklungs-Build (FA-DEV-06). FA-DEV-16 ist kein Werkzeug, sondern ein Inhaltspaket für Vorführungen unter `demo/`, getrennt von `content/`. Es läuft auch im Produktions-Build. FA-DEV-17 bis FA-DEV-25 bilden den [Testraum](../architektur/testraum.md), eine Ansicht zum Beurteilen von Figuren, Animationen und anderen Assets.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
@@ -140,12 +147,11 @@ Beim Testen direkt an eine Stelle des Spiels springen (Persona P-03). Testzustä
 | FA-DEV-22 | Werte abstimmen | Entwickler | Das System muss im Testraum `height` und `speed` einer Figur und `duration` einer Animation ändern und in die zugehörige Inhaltsdatei schreiben. | E2E-Test: Doppeltes `speed` ohne Speichern verdoppelt den Weg in 1 s, Abweichung höchstens 10 %. Nach dem Speichern enthält die Datei den Wert. Validator: 0 Fehler, geänderte Dateien außerhalb des Inhaltsordners: 0. |
 | FA-DEV-23 | Asset-Galerie | Entwickler | Das System muss im Testraum jeden Gegenstand, jeden Raum und jede Figur je Ansicht in einer Galerie zeigen. | E2E-Test: Anzahl Kacheln = Anzahl `icon.svg` + Anzahl `world.svg` + Anzahl Räume + Anzahl Figur × Ansicht im Testinhalt. |
 | FA-DEV-24 | Bühne wählen | Entwickler | Das System muss im Testraum jeden gültigen Raum des Inhalts als Bühne ohne Ausgänge und Hotspot-Aktionen zeigen. | E2E-Test je Raum des Testinhalts: Der Hintergrund des Raums ist sichtbar. Ein Klick auf einen Ausgang lässt den Raum der Laufzeit unverändert, Laufzeitfehler: 0. |
-
-Exportierte Zustände (FA-DEV-03) liegen unter `content/states/manual/`. Der Content-Validator prüft sie mit. Bricht eine Inhaltsänderung einen davon, wird er gelöscht oder neu exportiert.
+| FA-DEV-25 | Props in der Galerie | Entwickler | Das System muss in der Asset-Galerie des Testraums jeden Prop mit Kategorie und Tags zeigen. | E2E-Test: Anzahl Prop-Kacheln = Anzahl Props im Testinhalt, gezählt getrennt von den Kacheln aus FA-DEV-23. Kategorie und Tags jeder Prop-Kachel weichen in 0 Fällen von Ordner und `prop.json` ab. |
 
 ## 3. Entwicklungsprozess und Gates
 
-Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zählen weder zu FA noch zu NF. Ohne sie könnte ein Agent ein Gate abschwächen, um einen roten Lauf grün zu machen.
+Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zählen weder zu FA noch zu NF. Ohne sie könnte ein Agent ein Gate abschwächen, um einen roten Lauf grün zu machen. EP-02 bis EP-04 und EP-11 wirken über den Git-Hoster, also für jedes Agenten-Werkzeug. EP-12 und EP-15 brauchen Hooks im Agenten-Werkzeug. Fehlen sie, fängt die CI denselben Fehler später.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
@@ -175,8 +181,6 @@ Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zäh
 | EP-24 | Sprint-Zuordnung | Team | Das System muss jedes geschlossene Ticket dem Sprint zuordnen, in dem es geschlossen wurde. | `node --test tools/project/sync-sprint.test.mjs`: Ein an einem Sprint-Tag geschlossenes Ticket erhält diesen Sprint, auch wenn es vorher keinen oder einen späteren hatte. Ein zweiter Lauf ändert 0 Tickets. `node tools/project/sync-sprint.mjs --check` nennt falsch zugeordnete Tickets mit `project.sprint_mismatch` und der Ticketnummer. Der `pre-push`-Hook startet das Skript, ohne den Push zu blockieren. Nach `make setup` zeigt `git config core.hooksPath` den Wert `.githooks`. |
 | EP-25 | Ordnergröße | Team | Das System muss die Zahl der Dateien und die Zahl der Ordner je Ordner auf höchstens 5 begrenzen. | Prüfskript über alle versionierten Ordner: 0 Ordner über 5 Dateien oder über 5 Ordnern, die nicht in der Baseline stehen. Die Baseline enthält die heutigen Verstöße und wird nur kleiner. Fehler nennt `structure.too_many_entries`, Ordner und Anzahl (Startwert, Vorbild AdventskalenderTombola DOC-1 und DOC-2). |
 | EP-26 | Komponentenstruktur | Team | Das System muss jede React-Komponente in einem eigenen Ordner mit Barrel `index.ts` ablegen. | Prüfskript über `src/engine/render`: 0 lose Komponentendateien neben ihrem Komponentenordner, 0 Komponentenordner ohne `index.ts`. Fehler nennt `structure.component_stray` oder `structure.barrel_missing` und die Datei (Vorbild AdventskalenderTombola FE-1, FE-4, FE-5). |
-
-EP-02 bis EP-04 und EP-11 wirken über den Git-Hoster, also für jedes Agenten-Werkzeug. EP-12 und EP-15 brauchen Hooks im Agenten-Werkzeug. Fehlen sie, fängt die CI denselben Fehler später.
 
 ## 4. Nicht zugesagt
 
