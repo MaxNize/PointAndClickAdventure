@@ -20,6 +20,24 @@ export const partTransforms = (page: Page) =>
   playerActor(page).locator("[data-part]").evaluateAll((els) => els.map((el) => el.getAttribute("transform") ?? ""));
 
 /**
+ * Pose der Spielfigur, sobald sie über zwei Frames gleich bleibt. Ein Einzelschritt wirkt erst im nächsten Frame der Uhr:
+ * Wer direkt nach dem Tastendruck liest, liest sonst mal vor und mal nach dem Schritt (#304).
+ */
+export async function settledTransforms(page: Page): Promise<string[]> {
+  const twoFrames = () => page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+  let pose = await partTransforms(page);
+  await expect
+    .poll(async () => {
+      const before = pose;
+      await twoFrames();
+      pose = await partTransforms(page);
+      return pose.join("|") === before.join("|");
+    }, { message: "Pose bleibt über zwei Frames gleich" })
+    .toBe(true);
+  return pose;
+}
+
+/**
  * Weg der Spielfigur je Echtzeit über `ms` Millisekunden, gemessen im Browser (Raumeinheiten je Sekunde). Grob: Der
  * Zeitraum endet nicht genau an einem Frame.
  */
