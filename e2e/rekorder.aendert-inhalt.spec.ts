@@ -82,7 +82,9 @@ test("FA-DEV-11: Anlegen und Löschen von walkthrough.json lösen weder Neuladen
     expect(await page.evaluate(() => "faDev11NotReloaded" in window), "Seite wurde neu geladen").toBe(true);
     expect(navigations).toEqual([]);
 
-    await page.goto("/"); // Direkt nach dem Löschen: kein Import der fehlenden Datei, kein 500.
+    fs.writeFileSync(WALKTHROUGH, "{}");
+    fs.rmSync(WALKTHROUGH);
+    await page.goto("/"); // Sofort nach dem Löschen: kein Import der fehlenden Datei, kein 500.
     await expect(page.locator('svg[data-room="testraum"] > g[data-actor="player"]')).toBeAttached();
     expect(failed).toEqual([]);
   } finally {
