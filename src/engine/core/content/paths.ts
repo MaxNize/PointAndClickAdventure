@@ -11,10 +11,15 @@ export type ContentFileKind =
   | "cutscene"
   | "item"
   | "itemWorld"
-  | "itemIcon";
+  | "itemIcon"
+  | "prop"
+  | "propSvg";
 
 export type ClassifiedPath =
-  /** `folder`: Typordner eines Gegenstands (`quest`, `alchemie`), fehlt beim flachen Pfad `items/<id>/` (FA-G-12) */
+  /**
+   * `folder`: Typordner eines Gegenstands (`quest`, `alchemie`), fehlt beim flachen Pfad `items/<id>/` (FA-G-12).
+   * Bei Props die Kategorie, ungeprüft: Das ID-Format prüft der Loader (`prop.category-invalid`, FA-E-25).
+   */
   | { kind: ContentFileKind; id: string; folder?: string }
   /** im Vertrag vorgesehen, aber noch ohne Schema (Rezepte, Lösungsweg, Zustände) */
   | { kind: "later" }
@@ -26,6 +31,8 @@ const SEG = "(?<id>[^/]+)";
  * `quest` und `alchemie` sind direkt unter `items/` immer Typordner, nie eine flache ID.
  */
 const ITEM = "content/items/(?:(?<folder>quest|alchemie)/)?(?!(?:quest|alchemie)/)(?<id>[^/]+)";
+/** Prop: `props/<kategorie>/<prop-id>/` (FA-E-25). Jeder Ordnername ist eine Kategorie, die Engine führt keine Liste. */
+const PROP = "content/props/(?<folder>[^/]+)/(?<id>[^/]+)";
 
 const RULES: ReadonlyArray<[RegExp, ContentFileKind | "later"]> = [
   [/^content\/game\.json$/, "game"],
@@ -39,6 +46,8 @@ const RULES: ReadonlyArray<[RegExp, ContentFileKind | "later"]> = [
   [new RegExp(`^${ITEM}/world\\.svg$`), "itemWorld"],
   [new RegExp(`^${ITEM}/item\\.json$`), "item"],
   [new RegExp(`^${ITEM}/icon\\.svg$`), "itemIcon"],
+  [new RegExp(`^${PROP}/prop\\.json$`), "prop"],
+  [new RegExp(`^${PROP}/prop\\.svg$`), "propSvg"],
   [/^content\/recipes\/[^/]+\.json$/, "later"],
   [/^content\/walkthrough\.json$/, "later"],
   [/^content\/states\/(manual\/)?[^/]+\.json$/, "later"],

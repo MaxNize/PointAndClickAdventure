@@ -1,0 +1,90 @@
+// Props: wiederverwendbare Deko (Asset-Vertrag: Prop). Grundlage ist der Testinhalt aus e2e/fixtures/content, der selbst
+// keine Props hat. Jeder Test legt seine Props hier an.
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { repoRoot } from "../../../../tools/check/docs/lib.mjs";
+import { readContent } from "../../../../tools/content/readContent.mjs";
+import { classifyPath } from "./paths.ts";
+import { validateContent } from "./validate.ts";
+
+const FIXTURE = readContent(path.join(repoRoot(), "e2e", "fixtures", "content")).files;
+const fixture = () => structuredClone(FIXTURE);
+
+const ANCHOR = '<circle data-part="anchor" cx="40" cy="118" r="1" fill="none"/>';
+const svg = (anchors = 1) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 120"><rect width="80" height="110" fill="#665544"/>${ANCHOR.repeat(anchors)}</svg>`;
+const def = (id, fields = {}) => ({ schemaVersion: 1, id, name: `Prop ${id}`, tags: ["holz"], ...fields });
+
+/** Legt `content/props/<category>/<id>/` mit prop.json und prop.svg an. `propSvg: null` lässt prop.svg weg. */
+function withProp(files, category, id, { json = def(id), propSvg = svg() } = {}) {
+  const dir = `content/props/${category}/${id}`;
+  files[`${dir}/prop.json`] = json;
+  if (propSvg !== null) files[`${dir}/prop.svg`] = propSvg;
+  return files;
+}
+
+const codes = (errors) => errors.map((e) => `${e.code} ${e.file}`);
+const propDirs = (files) => new Set(Object.keys(files).filter((f) => f.startsWith("content/props/")).map((f) => f.replace(/\/[^/]+$/, "")));
+
+test("FA-E-25: Props in 2 Kategorien werden geladen, Anzahl geladener Props = Anzahl Prop-Ordner, 0 Fehler", () => {
+  const files = fixture();
+  withProp(files, "moebel", "stuhl-holz");
+  withProp(files, "moebel", "tisch");
+  withProp(files, "pflanzen", "farn");
+  const { content, errors } = validateContent(files);
+  assert.deepEqual(errors, []);
+  assert.equal(propDirs(files).size, 3);
+  assert.equal(content.props.size, propDirs(files).size);
+  const stuhl = content.props.get("stuhl-holz");
+  assert.equal(stuhl?.category, "moebel");
+  assert.deepEqual(stuhl?.def, def("stuhl-holz"));
+  assert.match(stuhl?.svg ?? "", /data-part="anchor"/);
+  assert.equal(content.props.get("farn")?.category, "pflanzen");
+});
+
+test("FA-E-25: jedes fehlende Pflichtfeld in prop.json ergibt genau 1 Fehler content.schema", () => {
+  for (const field of ["schemaVersion", "id", "name"]) {
+    const json = def("stuhl-holz");
+    delete json[field];
+    const { content, errors } = validateContent(withProp(fixture(), "moebel", "stuhl-holz", { json }));
+    assert.deepEqual(codes(errors), ["content.schema content/props/moebel/stuhl-holz/prop.json"], field);
+    assert.match(errors[0].message, new RegExp(`^${field}:`), field);
+    assert.equal(content.props.has("stuhl-holz"), false, field);
+  }
+});
+
+test("FA-E-25: fehlende prop.svg ergibt genau 1 Fehler prop.svg-missing", () => {
+  const { errors } = validateContent(withProp(fixture(), "moebel", "stuhl-holz", { propSvg: null }));
+  assert.deepEqual(codes(errors), ["prop.svg-missing content/props/moebel/stuhl-holz/prop.json"]);
+});
+
+test("FA-E-25: 0 oder 2 Elemente mit data-part=\"anchor\" in prop.svg ergeben je genau 1 Fehler prop.anchor-missing", () => {
+  for (const anchors of [0, 2]) {
+    const { errors } = validateContent(withProp(fixture(), "moebel", "stuhl-holz", { propSvg: svg(anchors) }));
+    assert.deepEqual(codes(errors), ["prop.anchor-missing content/props/moebel/stuhl-holz/prop.svg"], `${anchors} Anker`);
+  }
+});
+
+test("FA-E-25: Kategoriename gegen die ID-Regel ergibt genau 1 Fehler prop.category-invalid", () => {
+  for (const category of ["Moebel", "alte_deko", "möbel"]) {
+    const { content, errors } = validateContent(withProp(fixture(), category, "stuhl-holz"));
+    assert.deepEqual(codes(errors), [`prop.category-invalid content/props/${category}/stuhl-holz/prop.json`], category);
+    assert.equal(content.props.size, 0, category);
+  }
+});
+
+test("FA-E-25: tags ist optional, die Engine führt keine feste Kategorienliste", () => {
+  const files = withProp(fixture(), "irgendwas-neues", "lampe", { json: def("lampe", { tags: undefined }) });
+  const { content, errors } = validateContent(files);
+  assert.deepEqual(errors, []);
+  assert.equal(content.props.get("lampe")?.category, "irgendwas-neues");
+});
+
+test("FA-E-25: Pfade unter content/props/ werden mit Kategorie zugeordnet, Props ohne Kategorie sind unbekannt", () => {
+  assert.deepEqual(classifyPath("content/props/moebel/stuhl-holz/prop.json"), { kind: "prop", id: "stuhl-holz", folder: "moebel" });
+  assert.deepEqual(classifyPath("content/props/moebel/stuhl-holz/prop.svg"), { kind: "propSvg", id: "stuhl-holz", folder: "moebel" });
+  assert.deepEqual(classifyPath("content/props/stuhl-holz/prop.json"), { kind: "unknown" });
+  assert.deepEqual(classifyPath("content/props/moebel/stuhl-holz/propXjson"), { kind: "unknown" });
+  assert.deepEqual(classifyPath("content/props/moebel/stuhl-holz/propXsvg"), { kind: "unknown" });
+});

@@ -2,7 +2,7 @@
 
 Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 
-**Gilt ab FA-E-25** (Laden), die Platzierung in `room.json` ab FA-E-27 (Prüfung), FA-E-28 (Anzeige, Spiegelung), FA-E-29 (Tiefe) und FA-E-30 (Verdeckung). Bis dahin meldet der Validator jede Datei unter `content/props/` als `content.unknown-file` und das Feld `props` in `room.json` als `content.schema`. Lege vorher keine Props an. Deko gehört bis dahin in die Ebenen von `room.svg`.
+**Stand:** Die Dateien unter `content/props/` lädt und prüft der Validator (FA-E-25). Die Platzierung in `room.json` gilt ab FA-E-27 (Prüfung), FA-E-28 (Anzeige, Spiegelung), FA-E-29 (Tiefe) und FA-E-30 (Verdeckung). Bis dahin meldet der Validator das Feld `props` in `room.json` als `content.schema`. **Im Spiel sind Props noch nicht zu sehen**, das kommt mit FA-E-28. Deko, die man sehen soll, gehört bis dahin in die Ebenen von `room.svg`.
 
 Ein Prop ist wiederverwendbare Deko, z. B. ein Möbel, eine Pflanze, ein Gerät oder eine Lampe. `room.json` platziert ihn, in beliebig vielen Räumen und beliebig oft im selben Raum. Ein Prop hat keine Verben, kommt nie ins Inventar und ist kein Interaktionsziel. Was der Spieler ansehen, benutzen oder aufnehmen soll, ist ein Hotspot, eine Figur oder ein [Gegenstand](gegenstand.md). Herkunft: Issue #269, [Entscheidungen](../../entscheidungen.md) vom 2026-12-08.
 
@@ -74,9 +74,9 @@ Jeder Ordnername nach der ID-Regel ist eine Kategorie. Die Engine führt keine f
 
 | Prüfung | Fehlercode |
 |---|---|
-| Kategoriename folgt dem ID-Format (ab FA-E-25) | `prop.category-invalid` |
-| `prop.json` besteht das Schema, `id` gleicht dem Ordnernamen (ab FA-E-25) | `content.schema`, `content.id-mismatch` |
-| `prop.svg` liegt neben `prop.json` (ab FA-E-25) | `prop.svg-missing` |
-| `prop.svg` hat genau einen `data-part="anchor"` (ab FA-E-25) | `prop.anchor-missing` |
+| Kategoriename folgt dem ID-Format (FA-E-25) | `prop.category-invalid` |
+| `prop.json` besteht das Schema, `id` gleicht dem Ordnernamen (FA-E-25) | `content.schema`, `content.id-mismatch` |
+| `prop.svg` liegt neben `prop.json` (FA-E-25) | `prop.svg-missing` |
+| `prop.svg` hat genau einen `data-part="anchor"` (FA-E-25) | `prop.anchor-missing` |
 | Eine Prop-ID in höchstens einer Kategorie (ab FA-E-26) | `prop.id-duplicate` |
 | `props[].prop` in `room.json` verweist auf einen vorhandenen Prop (ab FA-E-27) | `content.ref-missing` |

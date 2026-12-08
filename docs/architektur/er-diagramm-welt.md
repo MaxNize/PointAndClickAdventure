@@ -8,7 +8,7 @@ Anders als die Klassendiagramme zeigen sie das **Zielmodell** aus dem [Asset-Ver
 
 | Stand | Entitäten |
 |---|---|
-| Zod-Schema in `src/engine/core/schema` | `GAME`, `ROOM` mit allem, was `room.json` enthält, `CHARACTER`, `ANIMATION`, `DIALOG` mit Knoten, Zeilen und Optionen, `CUTSCENE`, `EFFECT`, `CONDITION`, `ITEM`, `ITEM_COMBINATION` |
+| Zod-Schema in `src/engine/core/schema` | `GAME`, `ROOM` mit allem, was `room.json` enthält, `CHARACTER`, `ANIMATION`, `DIALOG` mit Knoten, Zeilen und Optionen, `CUTSCENE`, `EFFECT`, `CONDITION`, `ITEM`, `ITEM_COMBINATION`, `PROP` |
 | nur Vertragsentwurf, noch ohne Schema | `RECIPE` ([Gegenstand](asset-vertrag/gegenstand.md)), `WALKTHROUGH_STEP`, `STATE`, `INVENTORY_ENTRY` ([Lösungsweg und Zustand](asset-vertrag/ablauf.md)) |
 | ohne eigene Datei | `FLAG` |
 
@@ -30,7 +30,7 @@ Die Entitätsnamen sind die englischen Typnamen aus dem Code. `ROOM_PART` und `M
 
 ## Diagramm
 
-Spiel, Räume, Figuren, Gegenstände und Rezepte. Effekte, Dialoge, Flags und Spielstand zeigt das [zweite Diagramm](er-diagramm-ablauf.md).
+Spiel, Räume, Figuren, Gegenstände, Props und Rezepte. Effekte, Dialoge, Flags und Spielstand zeigt das [zweite Diagramm](er-diagramm-ablauf.md).
 
 ```mermaid
 erDiagram
@@ -99,6 +99,11 @@ erDiagram
     ITEM_COMBINATION {
         id item PK, FK "trägt den Eintrag"
         id partner PK, FK
+    }
+    PROP {
+        id id PK "eindeutig über alle Kategorien"
+        string category "Ordnername"
+        string name
     }
     RECIPE {
         id id PK

@@ -53,9 +53,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `item.icon-missing` | `icon.svg` fehlt neben `item.json` |
 | `item.type-folder-mismatch` | `type` in `item.json` passt nicht zum Typordner `quest/` oder `alchemie/` (FA-G-13) |
 | `item.id-duplicate` | Gegenstands-ID an mehr als einem der Orte `items/<id>/`, `items/quest/<id>/`, `items/alchemie/<id>/`, die doppelte Datei wird nicht geladen (FA-G-14) |
-| `prop.category-invalid` | Kategorieordner unter `content/props/` verletzt das ID-Format (ab FA-E-25) |
-| `prop.svg-missing` | `prop.svg` fehlt neben `prop.json` (ab FA-E-25) |
-| `prop.anchor-missing` | `prop.svg` hat nicht genau einen Anker (ab FA-E-25) |
+| `prop.category-invalid` | Kategorieordner unter `content/props/` verletzt das ID-Format (FA-E-25) |
+| `prop.svg-missing` | `prop.svg` fehlt neben `prop.json` (FA-E-25) |
+| `prop.anchor-missing` | `prop.svg` hat nicht genau einen Anker (FA-E-25) |
 | `prop.id-duplicate` | Prop-ID in mehr als einer Kategorie (ab FA-E-26) |
 | `item.not-in-room` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum nicht platziert ist oder dessen `visibleIf` nicht erfüllt ist. Nichts ändert sich (FA-G-09) |
 | `item.already-taken` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum schon aufgenommen ist (`taken`-Flag gesetzt). Nichts ändert sich (FA-G-09) |

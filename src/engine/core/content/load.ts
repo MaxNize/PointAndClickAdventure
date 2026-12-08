@@ -1,6 +1,7 @@
 // Lädt alle Inhaltsdateien (FA-E-01, NF-W-01). Reiner Kern: Die Dateien liefert ein Adapter (Browser oder Node),
 // dieser Code kennt weder Dateisystem noch import.meta.glob.
-import type { Animations, Character, ContentError, ContentKind, Cutscene, Dialog, Game, Item, Room } from "../schema/index.ts";
+import { id as idFormat } from "../schema/common.ts";
+import type { Animations, Character, ContentError, ContentKind, Cutscene, Dialog, Game, Item, Prop, Room } from "../schema/index.ts";
 import { parseContent } from "../schema/index.ts";
 import { classifyPath, type ContentFileKind } from "./paths.ts";
 
@@ -14,6 +15,8 @@ export type CharacterEntry = { def: Character; svg?: string; animations?: Animat
  * Typ und Höchstmenge passen erst nach `validateContent` sicher zusammen (item.quest-max-missing).
  */
 export type ItemEntry = { def: Item; worldSvg?: string; iconSvg?: string; file: string };
+/** Prop (FA-E-25): geprüfte prop.json, dazu prop.svg, falls vorhanden, und die Kategorie aus dem Pfad. */
+export type PropEntry = { def: Prop; svg?: string; category: string; file: string };
 
 export type ContentIndex = {
   game?: Game;
@@ -22,13 +25,21 @@ export type ContentIndex = {
   items: Map<string, ItemEntry>;
   dialogs: Map<string, Dialog>;
   cutscenes: Map<string, Cutscene>;
+  /** wiederverwendbare Deko, Schlüssel ist die Prop-ID (FA-E-25) */
+  props: Map<string, PropEntry>;
 };
+
+/** Leerer Index. Wer einen Index von Hand baut, beginnt hier oder übernimmt einen vorhandenen per Spread. */
+export const emptyContentIndex = (): ContentIndex => ({
+  rooms: new Map(), characters: new Map(), items: new Map(), dialogs: new Map(), cutscenes: new Map(), props: new Map(),
+});
 
 export type LoadResult = { content: ContentIndex; errors: ContentError[] };
 
 /** `itemFiles`: erste item.json je Gegenstands-ID, auch wenn sie ungültig ist (FA-G-14) */
 type Ctx = { files: ContentFiles; content: ContentIndex; errors: ContentError[]; itemFiles: Map<string, string> };
-type Handler = (ctx: Ctx, id: string, file: string) => void;
+/** `folder`: Typordner eines Gegenstands oder Kategorie eines Props, siehe `classifyPath` */
+type Handler = (ctx: Ctx, id: string, file: string, folder?: string) => void;
 
 const err = (code: string, file: string, message: string): ContentError => ({ code, file, message });
 
@@ -88,12 +99,25 @@ const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
     const def = parse(ctx, "item", id, file);
     if (def) ctx.content.items.set(id, { def, worldSvg: siblingSvg(ctx, file, "world.svg"), iconSvg: siblingSvg(ctx, file, "icon.svg"), file });
   },
+  // Kategorie nach der ID-Regel, prop.json nach Schema, prop.svg daneben (FA-E-25).
+  prop: (ctx, id, file, category = "") => {
+    if (!idFormat.safeParse(category).success) {
+      ctx.errors.push(err("prop.category-invalid", file, `Kategorie „${category}“ verletzt das ID-Format`));
+      return;
+    }
+    const def = parse(ctx, "prop", id, file);
+    if (!def) return;
+    const svg = siblingSvg(ctx, file, "prop.svg");
+    if (svg === undefined) ctx.errors.push(err("prop.svg-missing", file, "prop.svg fehlt neben prop.json"));
+    ctx.content.props.set(id, { def, svg, category, file });
+  },
   // SVGs und animations.json lädt der zugehörige JSON-Handler mit. Ohne gültige JSON-Datei gibt es den Eintrag nicht.
   roomSvg: undefined,
   characterSvg: undefined,
   animations: undefined,
   itemWorld: undefined,
   itemIcon: undefined,
+  propSvg: undefined,
 };
 
 function checkGame(ctx: Ctx) {
@@ -109,14 +133,12 @@ function checkGame(ctx: Ctx) {
 }
 
 export function loadContent(files: ContentFiles): LoadResult {
-  const content: ContentIndex = {
-    rooms: new Map(), characters: new Map(), items: new Map(), dialogs: new Map(), cutscenes: new Map(),
-  };
+  const content = emptyContentIndex();
   const ctx: Ctx = { files, content, errors: [], itemFiles: new Map() };
   for (const file of Object.keys(files).sort()) {
     const c = classifyPath(file);
     if (c.kind === "unknown") ctx.errors.push(err("content.unknown-file", file, "Datei passt nicht ins Verzeichnisschema"));
-    else if (c.kind !== "later") HANDLERS[c.kind]?.(ctx, c.id, file);
+    else if (c.kind !== "later") HANDLERS[c.kind]?.(ctx, c.id, file, c.folder);
   }
   checkGame(ctx);
   return { content, errors: ctx.errors };

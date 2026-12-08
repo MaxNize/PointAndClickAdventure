@@ -1,8 +1,8 @@
 // SVG-Prüfungen des Validators (NF-V-01): jede SVG-Datei unter content/ einmal parsen, dann die Regeln für alle
 // Dateien und die Struktur von Raum (Ebenen, Hotspots, Teile), Figur (Ansichten, Teile, Anker) und Gegenstand (Anker,
-// Inventar-Icon).
+// Inventar-Icon) und Prop (Anker, FA-E-25).
 import type { ContentError } from "../schema/index.ts";
-import { characterSvgErrors, itemSvgErrors } from "../svg/character.ts";
+import { characterSvgErrors, itemSvgErrors, propSvgErrors } from "../svg/character.ts";
 import { roomSvgErrors } from "../svg/room.ts";
 import { svgRuleErrors, type SvgKind } from "../svg/rules.ts";
 import { parseSvgTree, type SvgNode } from "../svg/tree.ts";
@@ -23,6 +23,10 @@ function sources(content: ContentIndex): Source[] {
     if (c.svg !== undefined) out.push({ kind: "character", text: c.svg, file, then: (root) => characterSvgErrors(root, c, file) });
   }
   for (const i of content.items.values()) out.push(...itemSources(i));
+  for (const p of content.props.values()) {
+    const file = sibling(p.file, "prop.svg");
+    if (p.svg !== undefined) out.push({ kind: "prop", text: p.svg, file, then: (root) => propSvgErrors(root, file) });
+  }
   return out;
 }
 

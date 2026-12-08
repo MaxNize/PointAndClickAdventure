@@ -155,6 +155,8 @@ classDiagram
     ContentIndex "1" *-- "*" ItemEntry : items
     ContentIndex "1" *-- "*" Dialog : dialogs
     ContentIndex "1" *-- "*" Cutscene : cutscenes
+    ContentIndex "1" *-- "*" PropEntry : props
+    PropEntry *-- Prop : def, svg, category
 
     RoomEntry *-- Room : def
     Room *-- "*" Hotspot : hotspots
@@ -189,4 +191,6 @@ classDiagram
     ItemPlacement ..> ItemEntry : per ID
     Effect ..> Dialog : startDialog per ID
     Effect ..> Cutscene : startCutscene per ID
+    <<type>> PropEntry
+    <<Zod>> Prop
 ```
