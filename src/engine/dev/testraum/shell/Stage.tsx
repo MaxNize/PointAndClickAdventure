@@ -1,0 +1,69 @@
+// Bühne des Testraums (FA-DEV-17, Architektur: Testraum). Zeigt den gebauten Raum `_buehne` wie das Spiel (bindRoom:
+// Linksklick → `walkTo`, Bewegung, Animation), aber ohne Kontextmenü. Darüber liegen die Ebenen der Werkzeuge
+// (`Overlay`) und die Textblase. Ein Capture-Listener gibt Zeigerereignisse zuerst an die Werkzeuge (`onStagePointer`).
+// Verbraucht keines das Ereignis, läuft der normale Klick.
+import { useEffect, useLayoutEffect, useRef } from "react";
+import type { Point } from "../../../core/schema/index.ts";
+import { bindRoom, toRoomPoint } from "../../../render/bindRoom.ts";
+import { SpeechBubble } from "../../../render/SpeechBubble/index.ts";
+import { STAGE_ID } from "../buehne/studio.ts";
+import { createPointerRouter, type StagePointer, type TestraumContext, type TestraumTool } from "./tool.ts";
+
+const EVENTS = { pointerdown: "down", pointermove: "move", pointerup: "up", click: "click" } as const;
+
+/** Wert für `data-depth`: Tiefe der gezeigten Bühne, z. B. für den E2E-Vergleich nach Neuladen. */
+function depthOf(ctx: TestraumContext): string {
+  const d = ctx.content.rooms.get(STAGE_ID)?.def.depth;
+  return d ? `${d.far.y},${d.far.scale},${d.near.y},${d.near.scale}` : "";
+}
+
+/** Hängt die Zeiger-Listener an `host` (Capture). Ohne Spielfigur verbraucht die Bühne jeden Klick selbst. */
+function bindPointers(host: HTMLElement, svg: SVGSVGElement, route: (e: StagePointer) => boolean, ctx: () => TestraumContext) {
+  const listener = (event: Event) => {
+    const e = event as MouseEvent;
+    const point: Point | undefined = toRoomPoint(svg, e.clientX, e.clientY);
+    if (!point) return;
+    const actor = (e.target as Element | null)?.closest?.("[data-actor]")?.getAttribute("data-actor") ?? undefined;
+    const type = EVENTS[event.type as keyof typeof EVENTS];
+    const consumed = route({ type, point, ...(actor ? { actor } : {}), event: e });
+    if (consumed || (type === "click" && ctx().setup.player === "")) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  };
+  for (const name of Object.keys(EVENTS)) host.addEventListener(name, listener, { capture: true });
+  return () => {
+    for (const name of Object.keys(EVENTS)) host.removeEventListener(name, listener, { capture: true });
+  };
+}
+
+export function Stage({ ctx, tools }: { ctx: TestraumContext; tools: readonly TestraumTool[] }) {
+  const host = useRef<HTMLDivElement>(null);
+  const latest = useRef({ ctx, tools });
+  latest.current = { ctx, tools };
+  const { scene, runtime, content } = ctx;
+
+  useLayoutEffect(() => {
+    if (!scene || !host.current) return;
+    host.current.replaceChildren(scene.element);
+    scene.layout();
+    return bindRoom(scene, runtime);
+  }, [scene, runtime]);
+
+  useEffect(() => {
+    if (!scene || !host.current) return;
+    const route = createPointerRouter(() => latest.current.tools, () => latest.current.ctx);
+    return bindPointers(host.current, scene.element, route, () => latest.current.ctx);
+  }, [scene]);
+
+  const stage = ctx.setup.stage;
+  return (
+    <div className="tr-stage" data-stage={stage.kind === "studio" ? "studio" : stage.id} data-depth={depthOf(ctx)}>
+      <div ref={host} className="room tr-stage-room" />
+      <div className="tr-overlays">
+        {tools.map(({ id, Overlay }) => (Overlay ? <Overlay key={id} ctx={ctx} /> : null))}
+      </div>
+      {scene && <SpeechBubble room={scene.element} runtime={runtime} content={content} />}
+    </div>
+  );
+}

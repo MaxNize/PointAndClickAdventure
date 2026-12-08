@@ -92,3 +92,7 @@
   position: static;
   margin-top: 1.5rem;
 }
+
+.figuren-vorschau header a {
+  color: #8fb3f5;
+}
