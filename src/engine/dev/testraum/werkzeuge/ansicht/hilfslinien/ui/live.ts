@@ -29,7 +29,13 @@ export function useLive(ctx: TestraumContext, sync: Sync): void {
   useLayoutEffect(run);
   const { events } = ctx.runtime;
   useLayoutEffect(() => {
-    const offs = [events.on("actorMoved", run), events.on("actorActivityChanged", run)];
+    // Synchron für die Werte aus dem Zustand. Die Bühne setzt die Figur erst in ihrem eigenen Zuhörer, der nach diesem
+    // angemeldet ist (die Ebene ist Kind der Bühne): Drehpunkte und Rahmen misst deshalb ein Mikrotask danach, vor dem Bild.
+    const onChange = () => {
+      run();
+      queueMicrotask(run);
+    };
+    const offs = [events.on("actorMoved", onChange), events.on("actorActivityChanged", onChange)];
     return () => offs.forEach((off) => off());
   }, [events, run]);
   useLayoutEffect(() => {
