@@ -44,7 +44,7 @@ test("FA-DEV-22: doppeltes speed ohne Speichern verdoppelt den Weg in 1 s (± 10
   expect(fs.readFileSync(characterFile(ID), "utf8"), "ohne Speichern: Datei unverändert").toBe(fileBefore);
 });
 
-test("FA-DEV-22: height wirkt sofort, übersteht Neuladen, Zurücksetzen stellt das Original her", async ({ page }) => {
+test("FA-DEV-22: height wirkt sofort, übersteht Neuladen, „Original“ stellt den Wert aus der Datei her", async ({ page }) => {
   const { height } = readJson<CharacterJson>(characterFile(ID));
   await openTestraum(page, `figur=${ID}`);
   const shown = async () => (await playerActor(page).boundingBox())!.height;
@@ -59,7 +59,7 @@ test("FA-DEV-22: height wirkt sofort, übersteht Neuladen, Zurücksetzen stellt 
   await expect.poll(async () => (await shown()) / before).toBeCloseTo(1.5, 1);
   await expect(valueRow(page, "height")).toHaveAttribute("data-changed", "true");
 
-  await valueRow(page, "height").getByRole("button", { name: "Zurücksetzen" }).click();
+  await valueRow(page, "height").getByRole("button", { name: "Original", exact: true }).click();
   await expect.poll(async () => (await shown()) / before).toBeCloseTo(1, 1);
   await expect.poll(() => werteParam(page)).toBeNull();
 });
@@ -80,7 +80,7 @@ test("FA-DEV-22: duration je Animation aus animations.json, Schrittweite = speed
   await setValue(page, "speed", String(speed / 2));
   await expect.poll(length).toBeCloseTo(before, 6);
   await expect.poll(() => werteParam(page)).toEqual({ [ID]: { speed: speed / 2, duration: { walk: animations.walk!.duration * 2 } } });
-  await page.getByRole("button", { name: "Alles zurücksetzen" }).click();
+  await page.getByTestId("testraum-werte").getByRole("button", { name: "Alle auf Original" }).click();
   await expect.poll(() => werteParam(page)).toBeNull();
   await expect.poll(length).toBeCloseTo(before, 6);
 });

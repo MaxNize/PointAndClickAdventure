@@ -91,7 +91,7 @@ function DurationRows({ id, original, shown, change }: { id: string; original: C
   ));
 }
 
-/** Zahl der ungespeicherten Änderungen, „Speichern“, „Alles zurücksetzen“ und Ergebnis des Speicherns. */
+/** Zahl der ungespeicherten Änderungen, „Speichern“, „Alle auf Original“ und Ergebnis des Speicherns. */
 function SaveBar({ ctx, id, original, change }: Props & { change: Change }) {
   const [status, setStatus] = useState(IDLE);
   const pending = unsaved(settingOf(ctx.setup)[id] ?? {}, original);
@@ -116,7 +116,7 @@ function SaveBar({ ctx, id, original, change }: Props & { change: Change }) {
       </p>
       <div className="tr-werte-actions">
         <button type="button" disabled={count === 0 || status.kind === "saving"} onClick={() => void save()}>Speichern</button>
-        <button type="button" disabled={count === 0} onClick={() => change((s) => withOverride(s, id, undefined))}>Alles zurücksetzen</button>
+        <button type="button" disabled={count === 0} onClick={() => change((s) => withOverride(s, id, undefined))}>Alle auf Original</button>
       </div>
       <p className="tr-werte-status" data-testid="testraum-werte-status" data-state={status.kind} data-code={status.code}>
         {status.code && <code>{status.code}</code>} {status.text}

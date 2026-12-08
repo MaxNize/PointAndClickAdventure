@@ -1,4 +1,5 @@
-// Felder des Werkzeugs „Werte“ (FA-DEV-22): ein Wert mit Original aus der Datei, Kennzeichnung und „Zurücksetzen“,
+// Felder des Werkzeugs „Werte“ (FA-DEV-22): ein Wert mit Original aus der Datei, Kennzeichnung und Knopf „Original“
+// (setzt zurück; nicht „Zurücksetzen“, das heißt auf derselben Seite schon der Knopf der Bühnenwahl, FA-DEV-24),
 // dazu die Schrittweite der Laufanimation am aktuellen Fußpunkt.
 import { useCallback, useState, useSyncExternalStore } from "react";
 import type { CharacterEntry } from "../../../../../core/content/load.ts";
@@ -60,7 +61,7 @@ export function ValueRow({ field, label, unit, original, value, min = 0, onCommi
         {changed && <strong className="tr-werte-mark"> geändert</strong>}
       </span>
       <button type="button" disabled={!changed && draft === undefined} onClick={reset}>
-        Zurücksetzen
+        Original
       </button>
       {invalid && <InvalidNote min={min} unit={unit} />}
     </div>
