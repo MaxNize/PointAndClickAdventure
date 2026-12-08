@@ -20,6 +20,15 @@ function itemsWith(name: string): string[] {
   return files.filter((f) => path.basename(f) === name).map((f) => path.basename(path.dirname(f)));
 }
 
+/** Typ (`type` aus item.json) je Gegenstands-ID, flach oder im Typordner. */
+export function fixtureItemTypes(): Record<string, string> {
+  const dir = fixturePath("content/items");
+  const files = fs.readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => path.basename(f) === "item.json");
+  return Object.fromEntries(
+    files.map((f) => [path.basename(path.dirname(f)), JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).type as string]),
+  );
+}
+
 /** Je Figur jede Ansicht, die in animations.json für mindestens eine Animation steht, als `<figur>:<ansicht>`. */
 function characterViews(): string[] {
   const dir = fixturePath("content/characters");
