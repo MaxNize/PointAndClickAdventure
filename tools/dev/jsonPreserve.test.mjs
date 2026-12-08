@@ -106,11 +106,15 @@ function assertLines(c, format, oldText, result, eol) {
   assert.equal(changed, c.lines[format]);
 }
 
+// Einzige Ausnahme: Ein neues Mitglied in einer mehrzeiligen Datei braucht ein Komma hinter dem letzten Geschwister.
+const expectation = (c, format) =>
+  c.insert?.[format] ? "nur neue Zeilen, die Zeile davor bekommt ein Komma" : "0 Zeilen ohne geänderten Wert abweichend";
+
 for (const c of CASES)
   for (const [format, shape] of Object.entries(FORMATS))
     for (const [eolName, eol] of Object.entries(ENDINGS))
       for (const eof of [true, false])
-        test(`FA-DEV-26: ${c.name}, ${format}, ${eolName}, ${eof ? "mit" : "ohne"} Umbruch am Dateiende: 0 Zeilen ohne geänderten Wert abweichend`, () => {
+        test(`FA-DEV-26: ${c.name}, ${format}, ${eolName}, ${eof ? "mit" : "ohne"} Umbruch am Dateiende: ${expectation(c, format)}`, () => {
           const oldText = withEnding(shape(demoText(c.file)), eol, eof);
           const next = c.change(JSON.parse(oldText));
           const { dir, file, logical } = tempFile(c.file, oldText);
@@ -151,6 +155,34 @@ test("FA-DEV-26: entfernter Schlüssel: nur seine Zeile fehlt, 1.0 und alle ande
   const { name, ...next } = JSON.parse(oldText);
   const { removed, added } = middle(oldText, preserveJson(oldText, next), "\n");
   assert.deepEqual([removed, added], [[`  "name": ${JSON.stringify(name)},`], []]);
+});
+
+test("FA-DEV-26: neue Ansicht in kompakten pivots: einzeilig im Stil der Geschwister, auch die Arrays darin", () => {
+  const oldText = withEnding(demoText("character"), "\n", true);
+  const next = JSON.parse(oldText);
+  next.pivots.extra = { kopf: [1, 2], arm: [3, 4] };
+  const { removed, added } = middle(oldText, preserveJson(oldText, next), "\n");
+  assert.deepEqual(added, [`${removed[0]},`, '    "extra": { "kopf": [1, 2], "arm": [3, 4] }']);
+});
+
+test("FA-DEV-26: echte eingerückte Datei ohne Umbruch am Dateiende (e2e/fixtures, figur-a): nur die Zeilen der Werte ändern sich", () => {
+  const fixture = fileURLToPath(new URL("../../e2e/fixtures/content/characters/figur-a/character.json", import.meta.url));
+  const oldText = fs.readFileSync(fixture, "utf8").replaceAll("\r\n", "\n").replaceAll("\n", "\r\n");
+  const doc = JSON.parse(oldText);
+  const next = applyPivots({ ...doc, speed: 310 }, setPivot({}, "front", "kopf", [101, 116]));
+  const result = preserveJson(oldText, next);
+  const [a, b] = [oldText.split("\r\n"), result.split("\r\n")];
+  const changed = a.flatMap((line, i) => (line === b[i] ? [] : [[line.trim(), b[i].trim()]]));
+  assert.deepEqual(changed, [['"speed": 300,', '"speed": 310,'], ["100,", "101,"], ["115", "116"]]);
+  assert.equal(b.length, a.length);
+  assert.equal(result.endsWith("}"), oldText.endsWith("}"));
+});
+
+test("FA-DEV-26: vorhandene walkthrough.json mit anderer Schrittzahl: wie bisher 2 Leerzeichen, Zeilenende \\r\\n bleibt", () => {
+  const steps = (n) => ({ schemaVersion: 1, steps: Array.from({ length: n }, (_, i) => ({ do: "walkTo", x: i, y: 2 })) });
+  const oldText = JSON.stringify(steps(2), null, 2).replaceAll("\n", "\r\n") + "\r\n";
+  const result = preserveJson(oldText, steps(3));
+  assert.equal(result, JSON.stringify(steps(3), null, 2).replaceAll("\n", "\r\n") + "\r\n");
 });
 
 // Absicherung: Lässt sich das Format nicht erhalten, wird die Datei ganz neu geschrieben, Zeilenende und Dateiende bleiben.

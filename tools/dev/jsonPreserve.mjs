@@ -9,7 +9,7 @@
 // Liest sich das Ergebnis nicht genau als neues Dokument (Grenzfall oder Fehler) oder ist der alte Text kein gültiges
 // JSON, wird die Datei ganz neu geschrieben (2 Leerzeichen), Zeilenende und Dateiende wie im alten Text.
 import { scanJson } from "./jsonScan.mjs";
-import { DEFAULT_STYLE, lineIndent, render, same, styleFor, styleOf } from "./jsonStyle.mjs";
+import { DEFAULT_STYLE, lineIndent, render, same, styleFor, styleOf, twinOf } from "./jsonStyle.mjs";
 
 const BOM = /^﻿/;
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -26,12 +26,13 @@ function appendOnly(oldV, newV) {
 
 /** Ersetzt `node` ganz durch den neuen Wert, im Stil des alten Werts oder seiner Geschwister. */
 function replaceNode(ctx, node, oldV, newV, parent) {
+  const { text } = ctx.doc;
   const kind = Array.isArray(newV) ? "array" : isObject(newV) ? "object" : "scalar";
-  const own = node.kind === kind ? styleOf(ctx.doc.text, node) : undefined;
-  const style = own ?? styleFor(ctx.doc.text, parent, parent && styleOf(ctx.doc.text, parent), newV);
-  const src = node.kind === kind && kind !== "scalar" ? { node, value: oldV } : undefined;
-  const text = render(ctx.doc, newV, style, lineIndent(ctx.doc.text, node.start), src);
-  ctx.edits.push({ start: node.start, end: node.end, text });
+  const own = node.kind === kind ? styleOf(text, node) : undefined;
+  const twin = twinOf(text, parent, newV);
+  const style = own ?? styleFor(text, twin, parent && styleOf(text, parent));
+  const from = own ? { src: { node, value: oldV } } : { ex: twin };
+  ctx.edits.push({ start: node.start, end: node.end, text: render(ctx.doc, newV, style, lineIndent(text, node.start), from) });
 }
 
 /** Neue Schlüssel hinter dem letzten Mitglied einfügen, Trenner und Einrückung wie die Geschwister. */
@@ -42,7 +43,8 @@ function insertMembers(ctx, node, newV, keys) {
   const indent = style.multi ? lineIndent(text, last.keyStart) : "";
   const sep = style.multi ? `,${eol}${indent}` : style.sep;
   const added = keys.map((k) => {
-    const v = render(ctx.doc, newV[k], styleFor(text, node, style, newV[k]), indent);
+    const twin = twinOf(text, node, newV[k]);
+    const v = render(ctx.doc, newV[k], styleFor(text, twin, style), indent, { ex: twin });
     return `${sep}${JSON.stringify(k)}${style.colon}${v}`;
   });
   ctx.edits.push({ start: last.value.end, end: last.value.end, text: added.join("") });

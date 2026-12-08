@@ -42,15 +42,15 @@ export function styleOf(text, node) {
   return { multi, unit: multi ? unitOf(text, node) : DEFAULT_STYLE.unit, pad, sep, colon };
 }
 
-/**
- * Stil für den neuen Wert `value` unter `parent`: das erste Geschwister gleicher Art (Array oder Objekt) mit Kindern,
- * sonst der Stil des Elternknotens (`parentStyle`).
- */
-export function styleFor(text, parent, parentStyle, value) {
+/** Vorbild für den neuen Wert `value` unter `parent`: das erste Kind gleicher Art (Array oder Objekt) mit Kindern. */
+export function twinOf(text, parent, value) {
   const kind = kindOf(value);
-  const twin = parent && parent.kind !== "scalar" ? children(parent).find((c) => c.kind === kind && styleOf(text, c)) : undefined;
-  return twin ? styleOf(text, twin) : parentStyle ?? DEFAULT_STYLE;
+  if (!parent || parent.kind === "scalar" || kind === "scalar") return undefined;
+  return children(parent).find((c) => c.kind === kind && styleOf(text, c));
 }
+
+/** Stil des Vorbilds `twin`, ohne Vorbild `fallback` (Stil des Elternknotens). */
+export const styleFor = (text, twin, fallback) => (twin ? styleOf(text, twin) : fallback ?? DEFAULT_STYLE);
 
 /** Altes Kind `key` aus `src` (`{ node, value }`), sonst undefined. */
 function oldChild(src, key) {
@@ -60,20 +60,22 @@ function oldChild(src, key) {
   return m ? { node: m.value, value: src.value[key] } : undefined;
 }
 
-function renderChild(doc, src, key, v, style, indent) {
-  const old = oldChild(src, key);
+function renderChild(doc, from, key, v, style, indent) {
+  const old = oldChild(from.src, key);
   if (old && same(old.value, v)) return doc.text.slice(old.node.start, old.node.end);
-  const fit = old && old.node.kind === kindOf(v) ? old : undefined;
-  const childStyle = (fit && styleOf(doc.text, fit.node)) ?? styleFor(doc.text, src?.node, style, v);
-  return render(doc, v, childStyle, indent, fit);
+  const fit = old && old.node.kind === kindOf(v) && styleOf(doc.text, old.node) ? old : undefined;
+  if (fit) return render(doc, v, styleOf(doc.text, fit.node), indent, { src: fit });
+  const twin = twinOf(doc.text, from.src?.node ?? from.ex, v);
+  return render(doc, v, styleFor(doc.text, twin, style), indent, { ex: twin });
 }
 
 /**
  * Schreibt `value` in eine Zeile mit der Einrückung `indent` im Stil `style`. `doc` ist `{ text, eol }` des alten
- * Texts. `src` (`{ node, value }`, alter Wert an derselben Stelle): unveränderte Kinder behalten ihren Originaltext,
- * neue nehmen den Stil eines Geschwisters gleicher Art.
+ * Texts. `from.src` (`{ node, value }`, alter Wert an derselben Stelle): unveränderte Kinder behalten ihren
+ * Originaltext. Neue Kinder nehmen den Stil eines Kinds gleicher Art aus `from.src` oder, bei einem ganz neuen Wert,
+ * aus dem Vorbild `from.ex` (Knoten).
  */
-export function render(doc, value, style, indent, src) {
+export function render(doc, value, style, indent, from = {}) {
   const kind = kindOf(value);
   if (kind === "scalar") return JSON.stringify(value);
   const keys = kind === "array" ? value.map((_, i) => i) : Object.keys(value);
@@ -82,7 +84,7 @@ export function render(doc, value, style, indent, src) {
   const inner = style.multi ? indent + style.unit : indent;
   const parts = keys.map((k) => {
     const head = kind === "object" ? JSON.stringify(k) + style.colon : "";
-    return head + renderChild(doc, src, k, value[k], style, inner);
+    return head + renderChild(doc, from, k, value[k], style, inner);
   });
   if (!style.multi) return open + style.pad + parts.join(style.sep) + style.pad + close;
   return open + doc.eol + inner + parts.join(`,${doc.eol}${inner}`) + doc.eol + indent + close;
