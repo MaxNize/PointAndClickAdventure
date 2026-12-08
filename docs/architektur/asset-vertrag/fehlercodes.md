@@ -137,6 +137,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `testraum.tool-invalid` | Testraum: `werkzeuge/<gruppe>/<werkzeug>/index.ts` exportiert kein Werkzeug als Default (FA-DEV-17) |
 | `testraum.tool-duplicate` | Testraum: zwei Werkzeuge mit derselben `id`, das zweite fehlt (FA-DEV-17) |
 | `testraum.tool-failed` | Testraum: Ein Werkzeug warf bei einem Zeigerereignis auf der Bühne. Die anderen Werkzeuge und der Klick laufen weiter (FA-DEV-17) |
+| `testraum.animation-invalid` | Testraum, Werkzeug „Animation auslösen“: Einstellung `w.animation` ist gültiges JSON, aber nicht `{"actor":"<akteur>","name":"<animation>"}`. Sie fällt weg, keine Schleife (FA-DEV-19) |
 | `testraum.buehnenwahl-invalid` | Testraum: Einstellung `w.buehnenwahl` ist gültiges JSON, aber nicht `{"flags":["<flag>", …]}`. Die Statuszeile meldet es einmal, die Einstellung fällt aus dem Setup, es gilt keine Flag (FA-DEV-24) |
 | `render.frame-failed` | Testraum: Ausnahme in einem Frame, z. B. ein rohes Asset beim Zeichnen. Die Schleife läuft weiter, die Statuszeile meldet es einmal je Fehlerfolge (FA-DEV-17) |
 
