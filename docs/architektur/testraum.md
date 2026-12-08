@@ -101,6 +101,18 @@ Ein verbrauchtes `down` verbraucht auch das folgende `click`. `cancel` kommt bei
 
 **Tests:** Unit-Tests liegen neben dem Code. E2E-Helfer in `e2e/helpers/testraum.ts`: `openTestraum`, `playerActor`, `waitForEpoch`, `clickStage` und `walkTo` (Ziel ist der Raumpunkt des geklickten Pixels, ein Pixel misst auf der Bühne mehr als 2 Einheiten, `unitsPerPixel`), `stageValues`, `engineErrors`, `fixtureCharacters`. Anker und Zustand wie im Spiel aus `e2e/helpers/raum.ts`. Hot Reload erreicht die Seite per Fast Refresh ohne Neuladen (`e2e/testraum.aendert-inhalt.spec.ts`). `src/main.tsx` darf keine Fast-Refresh-Grenze sein (keine großgeschriebene Variable auf oberster Ebene): Sonst importiert es sich selbst mit Zeitstempel und läuft bei einer Inhaltsänderung während des Ladens zweimal, mit zwei Seiten im DOM. Den Fall prüft dieselbe Spec. `tools/dev/auslieferung.test.mjs` baut für die Produktion und prüft, dass Testraum und Figuren-Vorschau fehlen, auch ihr CSS.
 
+## FA-DEV-24: Bühne wählen
+
+Das Feld **Bühne** (`werkzeuge/ansicht/buehnenwahl/`, order 80) wählt das Studio oder einen Raum des Inhalts. Wählbar sind die gültigen Räume, also die in `content.rooms` (wie `resolveRoom`). Ein Raumordner mit Ladefehler, der deshalb fehlt, steht ausgegraut in der Liste, mit seinem ersten Fehler als Grund. Ein Wechsel läuft über `restage` mit `setStage`: neue Laufzeit, in der URL `buehne=<raum>`. Die Spielfigur und gesetzte Assets holt `deriveContent` in die begehbare Fläche des neuen Raums, das Werkzeug muss dafür nichts tun. Fehlt der gewählte Raum nach einer Inhaltsänderung, steht das Studio da und das Feld sagt das.
+
+**Ein Raum als Bühne** (`stageFromRoom`) zeigt Bild, Mittelebenen mit Basislinien, Vordergrund, Raumteile und Raumanimationen. Es fehlen Hotspots samt Ausgängen, `onEnter` und die im Raum platzierten Figuren und Gegenstände. Die Gruppe `hotspots` bleibt im SVG, ihre Flächen haben aber keine Definition mehr: Ein Klick darauf wird zu `walkTo`, die Figur läuft bis an den Rand der Fläche. Alle anderen Felder des Raums bleiben erhalten, auch künftige wie Props (FA-E-28), weil `stageFromRoom` nur die genannten Felder entfernt. Das Feld zeigt Tiefe und Fläche des Raums nur an und listet die Fehler des Validators unter `content/rooms/<id>/`.
+
+**Flags der Raumteile:** Ohne Spielstand sind alle Flags aus, Teile mit `visibleIf: { flag }` wären nie zu sehen. Deshalb hat das Feld je Flag, das `visibleIf` eines Raumteils liest (auch in `not`, `all`, `any`), einen Schalter. Die gesetzten Flags stehen in `w.buehnenwahl={"flags":[…]}` und gelten nach jedem Neuaufbau der Laufzeit wieder (`runtime.setFlag` im Panel). Ein Wechsel der Bühne behält nur Flags, die der neue Raum liest. `hasItem` lässt sich nicht schalten, die Bühne hat kein Inventar. Das Feld nennt solche Gegenstände.
+
+**Studio-Tiefe:** fern y, fern Skala, nah y und nah Skala über `setStudioDepth`, übernommen beim Verlassen des Feldes oder mit Enter. Skalen 0,1 bis 3, y 0 bis 1080, nah y mindestens 10 über fern y. Werte außerhalb holt das Feld an die Grenze, so übersteht die Tiefe die URL. **Zurücksetzen** stellt die Vorgabe her.
+
+**Tests:** Unit-Tests in `buehnenwahl.test.mjs`. E2E in `e2e/testraum-buehne.spec.ts`, Helfer in `e2e/helpers/buehnenwahl.ts`: je Raum des Testinhalts der Hintergrund wie im Raum-SVG, nur die Spielfigur auf der Bühne, ein Klick auf jeden früheren Ausgang lässt den Raum `_buehne` und meldet 0 Fehler. Dazu Neuladen, Flags und Studio-Tiefe.
+
 ## Grenzen
 
 - Je Figur steht höchstens ein Exemplar auf der Bühne, weil der Schlüssel eines Akteurs aus der Figur-ID entsteht.
