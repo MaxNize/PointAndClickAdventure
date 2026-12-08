@@ -7,7 +7,8 @@ import { fixturePath } from "./raumwechsel";
 import { STAGE, waitForEpoch } from "./testraum";
 
 type FixtureRoom = {
-  walkable: { outer: [number, number][] };
+  walkable: { outer: [number, number][]; holes?: [number, number][][] };
+  depth: { far: { y: number; scale: number }; near: { y: number; scale: number } };
   hotspots?: Record<string, { exit?: unknown }>;
   parts?: Record<string, unknown>;
   animations?: { part: string }[];
@@ -67,11 +68,41 @@ export async function hotspotCenter(page: Page, hotspot: string): Promise<RoomPo
   });
 }
 
-/** Liegt `p` in der begehbaren Fläche des Raums (Punkt im Polygon `outer`, Rand zählt mit, Toleranz 1 Einheit)? */
+/** ID des obersten Elements mit ID am Raumpunkt `at`, gemessen am Bildschirmpixel wie `clickStage` (elementFromPoint). */
+export async function idAt(page: Page, at: RoomPoint): Promise<string | undefined> {
+  return page.locator(`svg[data-room="${STAGE}"]`).evaluate((svg, p) => {
+    const s = new DOMPoint(p.x, p.y).matrixTransform((svg as SVGSVGElement).getScreenCTM()!);
+    return document.elementFromPoint(Math.round(s.x), Math.round(s.y))?.closest("[id]")?.id;
+  }, at);
+}
+
+// Geometrie der begehbaren Fläche, unabhängig vom Kern nachgerechnet: Außenrand `outer` ohne die Löcher `holes`.
+type Ring = [number, number][];
+const edges = (ring: Ring) => ring.map((a, i) => [a, ring[(i + 1) % ring.length]!] as const);
+
+function closestOnEdge(p: RoomPoint, [a, b]: readonly [[number, number], [number, number]]): RoomPoint {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const len2 = dx * dx + dy * dy;
+  const t = len2 === 0 ? 0 : Math.min(1, Math.max(0, ((p.x - a[0]) * dx + (p.y - a[1]) * dy) / len2));
+  return { x: a[0] + t * dx, y: a[1] + t * dy };
+}
+
+/** Strahltest gerade-ungerade. */
+const inRing = (p: RoomPoint, ring: Ring) =>
+  edges(ring).filter(([a, b]) => a[1] > p.y !== b[1] > p.y && a[0] + ((p.y - a[1]) * (b[0] - a[0])) / (b[1] - a[1]) > p.x).length % 2 === 1;
+
+const rings = (room: string): Ring[] => [fixtureRoom(room).walkable.outer, ...(fixtureRoom(room).walkable.holes ?? [])];
+
+/** Nächster Punkt auf einem Rand der Fläche (Außenrand oder Loch). */
+export function closestEdgePoint(room: string, p: RoomPoint): RoomPoint {
+  const candidates = rings(room).flatMap(edges).map((e) => closestOnEdge(p, e));
+  return candidates.reduce((best, c) => (Math.hypot(c.x - p.x, c.y - p.y) < Math.hypot(best.x - p.x, best.y - p.y) ? c : best));
+}
+
+/** Liegt `p` in der begehbaren Fläche (im Außenrand, in keinem Loch)? Der Rand zählt mit, Toleranz 1 Einheit. */
 export function insideWalkable(room: string, p: RoomPoint): boolean {
-  const outer = fixtureRoom(room).walkable.outer;
-  const xs = outer.map(([x]) => x);
-  const ys = outer.map(([, y]) => y);
-  // Die Räume des Testinhalts haben rechteckige Flächen: Das umschließende Rechteck genügt.
-  return p.x >= Math.min(...xs) - 1 && p.x <= Math.max(...xs) + 1 && p.y >= Math.min(...ys) - 1 && p.y <= Math.max(...ys) + 1;
+  const [outer, ...holes] = rings(room);
+  const edge = closestEdgePoint(room, p);
+  if (Math.hypot(edge.x - p.x, edge.y - p.y) <= 1) return true;
+  return inRing(p, outer!) && !holes.some((h) => inRing(p, h));
 }

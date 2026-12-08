@@ -52,12 +52,20 @@ function collect(c: Condition, out: Reads): void {
   else ("all" in c ? c.all : c.any).forEach((sub) => collect(sub, out));
 }
 
+/** Bedingungen im Bild des Raums, die über seine Sichtbarkeit entscheiden. Eine weitere Quelle ist eine Zeile. */
+const CONDITION_SOURCES: ((room: Partial<Room>) => (Condition | undefined)[])[] = [
+  (room) => Object.values(room.parts ?? {}).map((p) => p.visibleIf),
+];
+
 /** Flags und Gegenstände, die `visibleIf` der Raumteile liest, je sortiert. Gegenstände lassen sich nicht schalten. */
-export function partConditions(room: Pick<Room, "parts"> | undefined): { flags: string[]; items: string[] } {
+export function partConditions(room: Partial<Room> | undefined): { flags: string[]; items: string[] } {
   const out: Reads = { flags: new Set(), items: new Set() };
-  for (const part of Object.values(room?.parts ?? {})) collect(part.visibleIf, out);
+  for (const c of CONDITION_SOURCES.flatMap((source) => (room ? source(room) : []))) if (c) collect(c, out);
   return { flags: [...out.flags].sort(), items: [...out.items].sort() };
 }
+
+/** Fehlercode für eine Einstellung `w.buehnenwahl` in falscher Form. */
+export const SETTING_INVALID = "testraum.buehnenwahl-invalid";
 
 /** Einstellung aus der URL: `{ flags: string[] }`. Sonst keine Flags, `invalid` sagt warum nicht. */
 export function readSetting(value: unknown): { flags: string[]; invalid: boolean } {
@@ -79,7 +87,7 @@ export const flagStates = (roomFlags: readonly string[], chosen: readonly string
   roomFlags.map((f) => [f, chosen.includes(f)]);
 
 /** Setup nach dem Wechsel der Bühne: Es bleiben nur Flags, die der neue Raum liest. Studio mit Vorgabe-Tiefe. */
-export function switchStage(setup: TestraumSetup, source: StageSource, room: Pick<Room, "parts"> | undefined): TestraumSetup {
+export function switchStage(setup: TestraumSetup, source: StageSource, room: Partial<Room> | undefined): TestraumSetup {
   const roomFlags = partConditions(room).flags;
   const kept = readSetting(setup.tools[TOOL_ID]).flags.filter((f) => roomFlags.includes(f));
   const { [TOOL_ID]: _, ...tools } = setup.tools;
@@ -90,30 +98,48 @@ export function switchStage(setup: TestraumSetup, source: StageSource, room: Pic
 export type DepthField = "farY" | "farScale" | "nearY" | "nearScale";
 export type Bounds = { min: number; max: number; step: number };
 const Y_GAP = 10;
+const Y_MAX = 1080;
 const SCALE: Bounds = { min: 0.1, max: 3, step: 0.05 };
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+const clampScale = (s: number) => clamp(s, SCALE.min, SCALE.max);
 
-/** Grenzen je Feld. nahY bleibt mindestens 10 unter fernY: So bleibt die Tiefe gültig und übersteht die URL. */
-export const depthBounds = (d: Room["depth"]): Record<DepthField, Bounds> => ({
-  farY: { min: 0, max: d.near.y - Y_GAP, step: Y_GAP },
-  farScale: SCALE,
-  nearY: { min: d.far.y + Y_GAP, max: 1080, step: Y_GAP },
-  nearScale: SCALE,
-});
+/** Tiefe in den Grenzen: Skalen 0,1 bis 3, fern y 0 bis 1070, nah y von fern y + 10 bis 1080. Auch für Werte aus der URL. */
+export function clampDepth(d: Room["depth"]): Room["depth"] {
+  const farY = clamp(d.far.y, 0, Y_MAX - Y_GAP);
+  return { far: { y: farY, scale: clampScale(d.far.scale) }, near: { y: clamp(d.near.y, farY + Y_GAP, Y_MAX), scale: clampScale(d.near.scale) } };
+}
+
+/** Grenzen je Feld, gemessen an der begrenzten Tiefe. nah y bleibt mindestens 10 über fern y, so übersteht die Tiefe die URL. */
+export function depthBounds(depth: Room["depth"]): Record<DepthField, Bounds> {
+  const d = clampDepth(depth);
+  return {
+    farY: { min: 0, max: d.near.y - Y_GAP, step: Y_GAP },
+    farScale: SCALE,
+    nearY: { min: d.far.y + Y_GAP, max: Y_MAX, step: Y_GAP },
+    nearScale: SCALE,
+  };
+}
 
 /** Liest ein Feld der Tiefe. */
 export const depthValue = (d: Room["depth"], field: DepthField): number =>
   ({ farY: d.far.y, farScale: d.far.scale, nearY: d.near.y, nearScale: d.near.scale })[field];
 
-/** Setzt ein Feld, in seine Grenzen geholt und gerundet (y ganz, Skala auf 2 Stellen). Leer oder unlesbar: unverändert. */
-export function withDepthField(d: Room["depth"], field: DepthField, raw: string): Room["depth"] {
+const sameDepth = (a: Room["depth"], b: Room["depth"]) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Tiefe nach einer Eingabe `raw` in `field`: gerundet (y ganz, Skala auf 2 Stellen), dann in die Grenzen geholt, die
+ * übrigen Felder ebenso. `undefined`, wenn sich nichts ändert: leer, unlesbar, gleich dem angezeigten Wert oder gleiche Tiefe.
+ */
+export function depthEdit(d: Room["depth"], field: DepthField, raw: string): Room["depth"] | undefined {
   const value = raw.trim() === "" ? NaN : Number(raw);
-  if (!Number.isFinite(value)) return d;
-  const { min, max } = depthBounds(d)[field];
+  if (!Number.isFinite(value) || value === depthValue(d, field)) return undefined;
+  const base = clampDepth(d);
+  const { min, max } = depthBounds(base)[field];
   const factor = field.endsWith("Y") ? 1 : 100;
-  const v = Math.round(Math.min(max, Math.max(min, value)) * factor) / factor;
+  const v = clamp(Math.round(value * factor) / factor, min, max);
   const key = field.startsWith("far") ? "far" : "near";
-  const prop = field.endsWith("Y") ? "y" : "scale";
-  return { ...d, [key]: { ...d[key], [prop]: v } };
+  const next = { ...base, [key]: { ...base[key], [field.endsWith("Y") ? "y" : "scale"]: v } };
+  return sameDepth(next, d) ? undefined : next;
 }
 
 /** Zahl mit Dezimalkomma. */

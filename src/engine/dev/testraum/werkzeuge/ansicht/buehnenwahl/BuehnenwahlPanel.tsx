@@ -1,14 +1,14 @@
 // Werkzeug „Bühne wählen“ des Testraums (FA-DEV-24): Studio oder ein gültiger Raum des Inhalts als Bühne, Wechsel per
 // `restage`. Für das Studio die Tiefe in Grenzen, für einen Raum Tiefe, Fläche, seine Fehler und Schalter für die Flags,
 // von denen seine Raumteile abhängen. Die Flags stehen in `w.buehnenwahl` und gelten nach jedem Neuaufbau der Laufzeit.
-import { useEffect, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import type { Room } from "../../../../../core/schema/index.ts";
 import { DEFAULT_DEPTH, setStudioDepth, setTool, studio } from "../../../setup/setup.ts";
 import { STUDIO_PARAM } from "../../../setup/url.ts";
 import type { TestraumContext } from "../../../shell/tool.ts";
 import {
-  depthBounds, depthValue, flagStates, missingRoom, partConditions, readSetting, roomErrors, roomFacts, settingOf,
-  stageOptions, stageValue, switchStage, toggled, withDepthField, TOOL_ID, type DepthField,
+  depthBounds, depthEdit, depthValue, flagStates, missingRoom, partConditions, readSetting, roomErrors, roomFacts,
+  settingOf, stageOptions, stageValue, switchStage, toggled, SETTING_INVALID, TOOL_ID, type DepthField,
 } from "./buehnenwahl.ts";
 import "./buehnenwahl.css";
 
@@ -48,10 +48,10 @@ const DEPTH_FIELDS: [DepthField, string][] = [["farY", "fern y"], ["farScale", "
 function DepthInput({ ctx, depth, field, label }: Props & { depth: Room["depth"]; field: DepthField; label: string }) {
   const { min, max, step } = depthBounds(depth)[field];
   const value = depthValue(depth, field);
-  // Ohne Änderung (leer, unlesbar oder an der Grenze) zeigt das Feld wieder den geltenden Wert.
+  // Ohne Änderung (leer, unlesbar, gleich dem angezeigten Wert) zeigt das Feld wieder den geltenden Wert.
   const commit = (input: HTMLInputElement) => {
-    const next = withDepthField(depth, field, input.value);
-    if (depthValue(next, field) !== value) ctx.restage(setStudioDepth(next));
+    const next = depthEdit(depth, field, input.value);
+    if (next) ctx.restage(setStudioDepth(next));
     else input.value = String(value);
   };
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && commit(e.currentTarget);
@@ -79,14 +79,32 @@ function StudioDepth({ ctx, depth }: Props & { depth: Room["depth"] }) {
   );
 }
 
-/** Setzt die Flags der Raumteile in jeder neuen Laufzeit auf den Stand der Einstellung. */
+/**
+ * Setzt die Flags der Raumteile in jeder neuen Laufzeit auf den Stand der Einstellung. Im Layout-Effekt: Die Seitenleiste
+ * kommt vor der Bühne, so stehen die Flags, bevor die Bühne Teile und Raumanimationen bindet und das erste Bild entsteht.
+ */
 function useFlags(ctx: TestraumContext, roomFlags: readonly string[], chosen: readonly string[]) {
   const states = flagStates(roomFlags, chosen);
   const key = JSON.stringify(states);
   const { runtime } = ctx;
-  useEffect(() => {
+  useLayoutEffect(() => {
     for (const [flag, on] of JSON.parse(key) as [string, boolean][]) runtime.setFlag(flag, on);
   }, [runtime, key]);
+}
+
+/** Einstellung in falscher Form: einmal in der Statuszeile melden und aus dem Setup nehmen, es gilt die Vorgabe. */
+function useSettingCheck(ctx: TestraumContext) {
+  const raw = ctx.setup.tools[TOOL_ID];
+  const invalid = readSetting(raw).invalid;
+  const { report, update } = ctx;
+  const reported = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!invalid) return;
+    const text = JSON.stringify(raw);
+    if (reported.current !== text) report({ code: SETTING_INVALID, message: `w.${TOOL_ID}=${text}: erwartet {"flags":["<flag>", …]}, es gilt keine Flag` });
+    reported.current = text;
+    update(setTool(TOOL_ID, undefined));
+  }, [invalid, raw, report, update]);
 }
 
 function PartFlags({ ctx, def }: Props & { def: Room | undefined }) {
@@ -96,11 +114,6 @@ function PartFlags({ ctx, def }: Props & { def: Room | undefined }) {
   const toggle = (flag: string, on: boolean) => ctx.update(setTool(TOOL_ID, settingOf(toggled(setting.flags, flag, on))));
   return (
     <>
-      {setting.invalid && (
-        <p className="tr-note" data-code="testraum.param-invalid">
-          w.{TOOL_ID} erwartet {"{"}"flags":[…]{"}"}, Flags bleiben aus.
-        </p>
-      )}
       {flags.length > 0 && (
         <fieldset className="tr-buehne-flags" data-testid="testraum-buehne-flags">
           <legend>Flags der Raumteile</legend>
@@ -148,6 +161,7 @@ function RoomInfo({ ctx, id }: Props & { id: string }) {
 export function BuehnenwahlPanel({ ctx }: Props) {
   const { stage } = ctx.setup;
   const missing = missingRoom(ctx.base.content, stage);
+  useSettingCheck(ctx);
   return (
     <>
       <StagePicker ctx={ctx} />
