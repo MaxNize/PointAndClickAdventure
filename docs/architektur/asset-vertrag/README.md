@@ -19,7 +19,7 @@ Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, 
 
 ## Grundsätze
 
-- **Eine Regel, eine Prüfung.** Jede Regel hier hat eine Prüfung im Content-Validator mit Fehlercode `<bereich>.<grund>`. Eine Regel ohne Prüfung gehört nicht in diesen Vertrag. Prüfen: `npm run validate` für `content/`, `npm run validate -- <ordner>` für einen anderen Ordner. Dieselben Fehler zeigt das Spiel im Browser. Noch ohne Prüfung: begehbare Fläche (`room.walkable-invalid`, `room.point-outside-walkable`), `room.item-placed-twice`, Rezepte, Lösungsweg und Zustände, Gegenstände in Typordnern (FA-G-12 bis FA-G-14) und Props (FA-E-25 bis FA-E-27).
+- **Eine Regel, eine Prüfung.** Jede Regel hier hat eine Prüfung im Content-Validator mit Fehlercode `<bereich>.<grund>`. Eine Regel ohne Prüfung gehört nicht in diesen Vertrag. Prüfen: `npm run validate` für `content/`, `npm run validate -- <ordner>` für einen anderen Ordner. Dieselben Fehler zeigt das Spiel im Browser. Noch ohne Prüfung: begehbare Fläche (`room.walkable-invalid`, `room.point-outside-walkable`), `room.item-placed-twice`, Rezepte, Lösungsweg, Zustände und Props (FA-E-25 bis FA-E-27).
 - **Zod ist die Quelle.** Die Zod-Schemas in [`src/engine/core/schema/`](../../../src/engine/core/schema/) sind maßgeblich. Dieses Dokument ist ihre lesbare Fassung und wird in derselben Änderung nachgezogen. Die JSON-Beispiele für Spiel, Raum, Figur, Animationen, Gegenstand, Dialog und Zwischensequenz sind Testfälle: Besteht eines sein Schema nicht, ist `make ci` rot (NF-V-01). Rezepte und Props haben noch kein Schema.
 - **SVG ist Grafik, JSON ist Spiel.** SVG-Dateien enthalten nur Grafik und Namen. Alles, was das Spiel tut, und alle Koordinaten, die Werkzeuge setzen, stehen im JSON. So bleiben die SVGs aus Claude Design unverändert.
 - **Version:** Jede JSON-Datei beginnt mit `"schemaVersion": 1`. Bricht eine Vertragsänderung bestehende Dateien, steigt die Version.
@@ -55,8 +55,8 @@ content/
   items/<gegenstand-id>/item.json
   items/<gegenstand-id>/world.svg
   items/<gegenstand-id>/icon.svg
-  items/quest/<gegenstand-id>/…        (ab FA-G-12, Dateien wie oben)
-  items/alchemie/<gegenstand-id>/…     (ab FA-G-12, Dateien wie oben)
+  items/quest/<gegenstand-id>/…        (Dateien wie oben, FA-G-12)
+  items/alchemie/<gegenstand-id>/…     (Dateien wie oben, FA-G-12)
   props/<kategorie>/<prop-id>/prop.json  (ab FA-E-25)
   props/<kategorie>/<prop-id>/prop.svg   (ab FA-E-25)
   recipes/<rezept-id>.json
