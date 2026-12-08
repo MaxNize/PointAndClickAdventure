@@ -28,7 +28,8 @@ export type ClassifiedPath =
 const SEG = "(?<id>[^/]+)";
 /**
  * Gegenstand flach (`items/<id>/`) oder im Typordner (`items/quest/<id>/`, `items/alchemie/<id>/`, FA-G-12).
- * `quest` und `alchemie` sind direkt unter `items/` immer Typordner, nie eine flache ID.
+ * `quest` und `alchemie` sind direkt unter `items/` immer Typordner und als Gegenstands-ID nicht möglich, weder flach
+ * noch im Typordner.
  */
 const ITEM = "content/items/(?:(?<folder>quest|alchemie)/)?(?!(?:quest|alchemie)/)(?<id>[^/]+)";
 /** Prop: `props/<kategorie>/<prop-id>/` (FA-E-25). Jeder Ordnername ist eine Kategorie, die Engine führt keine Liste. */
