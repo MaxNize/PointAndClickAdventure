@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { emptySetup, setTool } from "../../../../setup/setup.ts";
-import { changeSettings, DEFAULT_SETTINGS, filterGroups, itemTypes, parseSettings, storeSettings } from "./filter.ts";
+import { activeItemType, changeSettings, DEFAULT_SETTINGS, filterGroups, itemTypes, parseSettings, storeSettings } from "./filter.ts";
 
 test("FA-DEV-23: ohne w.galerie gilt die Vorgabe, ohne Fehler", () => {
   assert.deepEqual(parseSettings(undefined), { settings: DEFAULT_SETTINGS });
@@ -18,7 +18,7 @@ test("FA-DEV-23: gültige Einstellung wird gelesen und ohne Verlust wieder gespe
 });
 
 test("FA-DEV-23: falsche Form ergibt Vorgabe und Meldung", () => {
-  for (const raw of [null, 3, "x", [], { bg: "rot" }, { open: "ja" }, { size: 2 }, { q: 1 }, { unbekannt: 1 }]) {
+  for (const raw of [null, 3, "x", [], { bg: "rot" }, { open: "ja" }, { size: 2 }, { q: 1 }, { unbekannt: 1 }, { toString: 1 }, { constructor: {} }, JSON.parse('{"__proto__":1}'), JSON.parse('{"hasOwnProperty":"x"}')]) {
     const parsed = parseSettings(raw);
     assert.deepEqual(parsed.settings, DEFAULT_SETTINGS, JSON.stringify(raw));
     assert.equal(typeof parsed.error, "string", JSON.stringify(raw));
@@ -35,7 +35,7 @@ test("FA-DEV-23: changeSettings ändert das aktuelle Setup, ohne Abweichung fehl
   assert.deepEqual(changeSettings({ size: "klein" })(setTool("galerie", { bg: 1 })(s)).tools.galerie, { size: "klein" });
 });
 
-const tile = (kind, id, itemType) => ({ kind, key: `${kind}:${id}`, id, svg: "", files: [], errors: [], ...(itemType ? { itemType } : {}) });
+const tile = (kind, id, itemType) => ({ kind, key: `${kind}:${id}`, id, svg: "", file: "", errors: [], ...(itemType ? { itemType } : {}) });
 const groups = [
   { group: "items", title: "", tiles: [tile("icon", "kugel", "quest"), tile("world", "kugel", "quest"), tile("icon", "trank", "alchemie")] },
   { group: "rooms", title: "", tiles: [tile("room", "kugelraum"), tile("room", "flur")] },
@@ -48,4 +48,10 @@ test("FA-DEV-23: Textfilter auf die ID ohne Groß- und Kleinschreibung, Typ nur 
   assert.deepEqual(ids(filterGroups(groups, { query: "", itemType: "alchemie" })), ["icon:trank", "room:kugelraum", "room:flur"]);
   assert.deepEqual(filterGroups(groups, { query: "nichts", itemType: "" }).map((g) => g.tiles.length), [0, 0]);
   assert.deepEqual(itemTypes(groups), ["alchemie", "quest"]);
+});
+
+test("FA-DEV-23: Typ ohne passenden Gegenstand gilt als „alle“, statt alles wegzufiltern", () => {
+  assert.equal(activeItemType(groups, "werkzeug"), "");
+  assert.equal(activeItemType(groups, "quest"), "quest");
+  assert.deepEqual(ids(filterGroups(groups, { query: "", itemType: "werkzeug" })), ids(groups));
 });

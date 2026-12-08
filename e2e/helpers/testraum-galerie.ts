@@ -29,17 +29,22 @@ export function fixtureItemTypes(): Record<string, string> {
   );
 }
 
-/** Je Figur jede Ansicht, die in animations.json für mindestens eine Animation steht, als `<figur>:<ansicht>`. */
-function characterViews(): string[] {
+const characterIds = () => {
   const dir = fixturePath("content/characters");
-  return dirs(dir)
-    .filter((id) => fs.existsSync(path.join(dir, id, "character.json")))
-    .flatMap((id) => {
-      const file = path.join(dir, id, "animations.json");
-      const animations: Record<string, { views: Record<string, unknown> }> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-      const used = new Set(Object.values(animations).flatMap((a) => Object.keys(a.views)));
-      return VIEWS.filter((v) => used.has(v)).map((v) => `${id}:${v}`);
-    });
+  return dirs(dir).filter((id) => fs.existsSync(path.join(dir, id, "character.json")));
+};
+
+/** Je Figur die drei Ansichten des Vertrags (`view-side`, `view-front`, `view-back`), als `<figur>:<ansicht>`. */
+const characterViews = () => characterIds().flatMap((id) => VIEWS.map((v) => `${id}:${v}`));
+
+/** Ansichten, deren Gruppe in character.svg fehlt (oder ohne character.svg): Ihre Kachel muss markiert sein. */
+export function missingViews(): string[] {
+  const dir = fixturePath("content/characters");
+  return characterIds().flatMap((id) => {
+    const file = path.join(dir, id, "character.svg");
+    const svg = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+    return VIEWS.filter((v) => !svg.includes(`id="view-${v}"`)).map((v) => `${id}:${v}`);
+  });
 }
 
 /** Erwartete Kacheln je Art im Testinhalt, jede als `<id>` bzw. `<figur>:<ansicht>`, sortiert. */
@@ -54,7 +59,9 @@ export function fixtureTiles(): Record<TileKind, string[]> {
 }
 
 export const gallery = (page: Page) => page.getByTestId("testraum-galerie");
-export const tiles = (page: Page, kind?: TileKind) => gallery(page).locator(kind ? `[data-tile="${kind}"]` : "[data-tile]");
+/** Kacheln einer Art, ohne Art die aller vier Arten dieser Story (Prop-Kacheln aus FA-DEV-25 zählen nicht mit). */
+export const tiles = (page: Page, kind?: TileKind) =>
+  gallery(page).locator((kind ? [kind] : TILE_KINDS).map((k) => `[data-tile="${k}"]`).join(", "));
 
 /** Kacheln einer Art auf der Seite, wie `fixtureTiles` geschrieben. */
 export async function shownTiles(page: Page, kind: TileKind): Promise<string[]> {

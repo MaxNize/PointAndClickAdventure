@@ -2,7 +2,7 @@
 // nennt die Art, `data-id` das Asset, `data-view` die Ansicht einer Figur. Fehlerhafte Assets bleiben sichtbar
 // (`data-error`). Kein `data-actor`, `data-character` oder `data-item`: Die zählen Akteure auf der Bühne.
 import { useLayoutEffect, useRef } from "react";
-import { KIND_LABEL, type Tile } from "../logik/tiles.ts";
+import { KIND_LABEL, summarizeErrors, VIEW_LABEL, type Tile } from "../logik/tiles.ts";
 import { embedTile, sizeLabel } from "./embed.ts";
 
 type Props = { tile: Tile; onStage?: () => void };
@@ -29,7 +29,7 @@ function Thumb({ tile }: { tile: Tile }) {
 }
 
 const kindText = (tile: Tile) =>
-  tile.kind === "character-view" ? `${KIND_LABEL[tile.kind]} ${tile.view}` : tile.folder ? `${KIND_LABEL[tile.kind]}, ${tile.folder}/` : KIND_LABEL[tile.kind];
+  tile.kind === "character-view" ? `${KIND_LABEL[tile.kind]} ${VIEW_LABEL[tile.view!]}` : tile.folder ? `${KIND_LABEL[tile.kind]}, ${tile.folder}/` : KIND_LABEL[tile.kind];
 
 export function TileCard({ tile, onStage }: Props) {
   const failed = tile.errors.length > 0 || "code" in embedTile(tile);
@@ -39,9 +39,9 @@ export function TileCard({ tile, onStage }: Props) {
       <figcaption>
         <code className="tr-gal-id">{tile.id}</code>
         <span className="tr-gal-kind">{kindText(tile)}</span>
-        {tile.errors.map((e, i) => (
-          <span key={i} className="tr-gal-problem" data-code={e.code} title={`${e.file}: ${e.message}`}>
-            {e.code}
+        {summarizeErrors(tile.errors).map((e) => (
+          <span key={e.code} className="tr-gal-problem" data-code={e.code} title={`${tile.file}: ${e.messages.join(" | ")}`}>
+            {e.count > 1 ? `${e.code} ×${e.count}` : e.code}
           </span>
         ))}
       </figcaption>

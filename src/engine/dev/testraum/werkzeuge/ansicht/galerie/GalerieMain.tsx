@@ -8,7 +8,7 @@ import type { Tile } from "./logik/tiles.ts";
 import { useGallery } from "./useGallery.ts";
 
 export function GalerieMain({ ctx }: { ctx: TestraumContext }) {
-  const { settings, filtered, withoutView } = useGallery(ctx);
+  const { settings, filtered } = useGallery(ctx);
   const onStage = (tile: Tile) => {
     const change = stageChange(tile);
     if (!change) return undefined;
@@ -29,8 +29,10 @@ export function GalerieMain({ ctx }: { ctx: TestraumContext }) {
               <TileCard key={t.key} tile={t} onStage={onStage(t)} />
             ))}
           </div>
-          {g.group === "characters" && withoutView.length > 0 && (
-            <p className="tr-note">Ohne Ansicht in animations.json, deshalb ohne Kachel: {withoutView.join(", ")}</p>
+          {g.without.length > 0 && (
+            <p className="tr-note" data-without={g.group}>
+              Ohne Kachel: {g.without.join(", ")}
+            </p>
           )}
         </section>
       ))}

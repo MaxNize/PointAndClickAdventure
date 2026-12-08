@@ -69,5 +69,10 @@ export function embedTile(tile: Tile): Embedded {
   return result;
 }
 
+/** Gibt gebaute SVGs frei, deren Kachel es im Inhalt nicht mehr gibt (Hot Reload, gelöschtes Asset). */
+export function releaseTiles(keep: ReadonlySet<string>): void {
+  for (const key of cache.keys()) if (!keep.has(key)) cache.delete(key);
+}
+
 /** Breite × Höhe der viewBox für die Beschriftung. */
 export const sizeLabel = (size: Size | undefined) => (size ? `${size.width} × ${size.height}` : "ohne viewBox");

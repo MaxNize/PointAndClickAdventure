@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { emptyContentIndex } from "../../../../../../core/content/load.ts";
 import { emptySetup } from "../../../../setup/setup.ts";
 import { stageChange } from "./stage.ts";
-import { charactersWithoutView, galleryGroups, TILE_SOURCES } from "./tiles.ts";
+import { galleryGroups, summarizeErrors, TILE_KINDS, TILE_SOURCES } from "./tiles.ts";
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>';
 const item = (id, type, dir = `content/items/${id}`, svgs = { iconSvg: SVG, worldSvg: SVG }) => [
@@ -20,71 +20,90 @@ const content = () => ({
     item("kugel", "quest"),
     item("trank", "alchemie", "content/items/alchemie/trank", { iconSvg: SVG }),
     item("stein", "quest", "content/items/stein", { worldSvg: SVG }),
+    item("leer", "quest", "content/items/leer", {}),
   ]),
   rooms: new Map([["raum-b", { def: { id: "raum-b" }, svg: SVG, file: "content/rooms/raum-b/room.json" }], ["raum-a", { def: { id: "raum-a" }, svg: SVG, file: "content/rooms/raum-a/room.json" }]]),
   characters: new Map([
-    character("figur-a", { idle: anim("side", "front"), talk: anim("side", "back") }),
+    character("figur-a", { idle: anim("side", "front") }),
     character("figur-b", { idle: anim("front") }, ""),
     character("figur-c", undefined),
   ]),
   props: new Map([["hocker", { def: { id: "hocker" }, svg: SVG, category: "moebel", file: "content/props/moebel/hocker/prop.json" }]]),
 });
 
-const tiles = (groups) => groups.flatMap((g) => g.tiles);
+/** Nur die Arten dieser Story: Kacheln weiterer Arten (Props, FA-DEV-25) ändern die Zählung nicht. */
+const tiles = (groups) => groups.flatMap((g) => g.tiles).filter((t) => TILE_KINDS.includes(t.kind));
 const keys = (groups, kind) => tiles(groups).filter((t) => t.kind === kind).map((t) => t.key);
+const views = (id) => ["side", "front", "back"].map((v) => `character-view:${id}:${v}`);
 
-test("FA-DEV-23: je icon.svg und je world.svg eines Gegenstands eine Kachel", () => {
+test("FA-DEV-23: je icon.svg und je world.svg eines Gegenstands eine Kachel, ohne beide ein Hinweis", () => {
   const groups = galleryGroups(content(), []);
   assert.deepEqual(keys(groups, "icon"), ["icon:kugel", "icon:trank"]);
   assert.deepEqual(keys(groups, "world"), ["world:kugel", "world:stein"]);
+  assert.deepEqual(groups.find((g) => g.group === "items").without, ["leer (ohne icon.svg und world.svg)"]);
 });
 
 test("FA-DEV-23: je Raum eine Kachel, nach ID", () => {
   assert.deepEqual(keys(galleryGroups(content(), []), "room"), ["room:raum-a", "room:raum-b"]);
 });
 
-test("FA-DEV-23: je Figur und Ansicht eine Kachel, Ansichten wie in der Figuren-Vorschau", () => {
+test("FA-DEV-23: je Figur die drei Ansichten des Vertrags, auch ohne animations.json und ohne character.svg", () => {
   const groups = galleryGroups(content(), []);
-  assert.deepEqual(keys(groups, "character-view"), [
-    "character-view:figur-a:side", "character-view:figur-a:front", "character-view:figur-a:back", "character-view:figur-b:front",
-  ]);
+  assert.deepEqual(keys(groups, "character-view"), [...views("figur-a"), ...views("figur-b"), ...views("figur-c")]);
+  // figur-c hat keine animations.json, figur-a nutzt in animations.json nur zwei Ansichten: trotzdem je drei Kacheln.
+  assert.equal(tiles(groups).find((t) => t.id === "figur-c").svg, SVG);
   // Ohne character.svg bleibt die Kachel, die Darstellung meldet den Fehler.
   assert.equal(tiles(groups).find((t) => t.id === "figur-b").svg, undefined);
-  assert.deepEqual(charactersWithoutView(content()), ["figur-c"]);
+  assert.deepEqual(groups.find((g) => g.group === "characters").without, []);
 });
 
-test("FA-DEV-23: Summe der Kacheln = icon.svg + world.svg + Räume + Figur × Ansicht, ohne Props", () => {
+test("FA-DEV-23: Summe der Kacheln = icon.svg + world.svg + Räume + Figur × Ansicht, Props nicht darunter", () => {
   const all = tiles(galleryGroups(content(), []));
-  assert.equal(all.length, 2 + 2 + 2 + 4);
-  assert.deepEqual([...new Set(all.map((t) => t.kind))].sort(), ["character-view", "icon", "room", "world"]);
+  assert.equal(all.length, 2 + 2 + 2 + 3 * 3);
   assert.equal(all.some((t) => t.id === "hocker"), false);
 });
 
-test("FA-DEV-23: eine weitere Art ist eine weitere Quelle", () => {
-  const props = { group: "props", title: "Props", tiles: (c) => [...c.props.keys()].map((id) => ({ kind: "prop", key: `prop:${id}`, id, svg: SVG, files: [] })) };
+test("FA-DEV-23: eine weitere Art kommt als weitere Quelle dazu", () => {
+  const props = { group: "props", title: "Props", tiles: (c) => [...c.props.keys()].map((id) => ({ kind: "prop", key: `prop:${id}`, id, svg: SVG, file: "" })) };
   const groups = galleryGroups(content(), [], [...TILE_SOURCES, props]);
   assert.deepEqual(groups.map((g) => g.group), ["items", "rooms", "characters", "props"]);
-  assert.deepEqual(keys(groups, "prop"), ["prop:hocker"]);
+  assert.deepEqual(groups.at(-1).tiles.map((t) => t.key), ["prop:hocker"]);
 });
 
-test("FA-DEV-23: Inhaltsfehler markieren die Kachel ihrer Datei, die Kachel bleibt", () => {
+test("FA-DEV-23: nur Befunde zur SVG-Datei markieren die Kachel, bei Figuren nur zur eigenen Ansicht", () => {
+  const svg = "content/characters/figur-a/character.svg";
   const errors = [
     { code: "svg.parse", file: "content/items/kugel/icon.svg", message: "" },
     { code: "item.x", file: "content/items/alchemie/trank/item.json", message: "" },
-    { code: "character.svg-missing", file: "content/characters/figur-b/character.json", message: "" },
+    { code: "content.flag-never-set", file: "content/rooms/raum-a/room.json", message: "" },
+    { code: "character.view-missing", file: svg, message: "Ansichtsgruppe „view-back“ fehlt" },
+    { code: "character.anchor-missing", file: svg, message: 'view-side: Anker data-part="anchor" fehlt' },
+    { code: "svg.viewbox", file: svg, message: "viewBox fehlt" },
     { code: "anderes", file: "content/items/kugelx/icon.svg", message: "" },
   ];
   const byKey = new Map(tiles(galleryGroups(content(), errors)).map((t) => [t.key, t.errors.map((e) => e.code)]));
   assert.deepEqual(byKey.get("icon:kugel"), ["svg.parse"]);
   assert.deepEqual(byKey.get("world:kugel"), []);
-  assert.deepEqual(byKey.get("icon:trank"), ["item.x"]);
-  assert.deepEqual(byKey.get("character-view:figur-b:front"), ["character.svg-missing"]);
-  assert.equal(byKey.size, 10);
+  assert.deepEqual(byKey.get("icon:trank"), []);
+  assert.deepEqual(byKey.get("room:raum-a"), []);
+  assert.deepEqual(byKey.get("character-view:figur-a:back"), ["character.view-missing", "svg.viewbox"]);
+  assert.deepEqual(byKey.get("character-view:figur-a:side"), ["character.anchor-missing", "svg.viewbox"]);
+  assert.deepEqual(byKey.get("character-view:figur-a:front"), ["svg.viewbox"]);
+  assert.equal(byKey.size, 15);
+});
+
+test("FA-DEV-23: gleiche Fehlercodes zusammengefasst", () => {
+  const e = (code, message) => ({ code, file: "f", message });
+  assert.deepEqual(summarizeErrors([e("a", "1"), e("b", "2"), e("a", "3")]), [
+    { code: "a", count: 2, messages: ["1", "3"] }, { code: "b", count: 1, messages: ["2"] },
+  ]);
 });
 
 test("FA-DEV-23: Gegenstand mit Typ und Typordner, flacher Pfad ohne Typordner", () => {
   const all = tiles(galleryGroups(content(), []));
-  assert.deepEqual(all.find((t) => t.key === "icon:trank"), { ...all.find((t) => t.key === "icon:trank"), itemType: "alchemie", folder: "alchemie" });
+  const trank = all.find((t) => t.key === "icon:trank");
+  assert.equal(trank.itemType, "alchemie");
+  assert.equal(trank.folder, "alchemie");
   const kugel = all.find((t) => t.key === "icon:kugel");
   assert.equal(kugel.itemType, "quest");
   assert.equal("folder" in kugel, false);

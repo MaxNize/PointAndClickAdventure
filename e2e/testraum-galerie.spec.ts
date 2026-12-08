@@ -1,9 +1,11 @@
 // Asset-Galerie im Testraum (FA-DEV-23). Akzeptanzkriterium: „E2E-Test: Anzahl Kacheln = Anzahl `icon.svg` + Anzahl
 // `world.svg` + Anzahl Räume + Anzahl Figur × Ansicht im Testinhalt.“ Die Erwartung kommt aus den Dateien unter
-// e2e/fixtures/content, je Art getrennt und als Summe. Props (FA-DEV-25) zählen nicht mit.
+// e2e/fixtures/content, je Art getrennt und als Summe. Ansicht heißt eine der drei Ansichtsgruppen des Vertrags. Props
+// (FA-DEV-25) zählen nicht mit: Die Summe läuft nur über die vier Arten dieser Story.
 import { expect, test } from "@playwright/test";
+import { engineState } from "./helpers/raum";
 import { engineErrors, fixtureCharacters, openTestraum, playerActor, STAGE, waitForEpoch } from "./helpers/testraum";
-import { fixtureItemTypes, fixtureTiles, gallery, gallerySetting, openGallery, shownTiles, TILE_KINDS, tiles } from "./helpers/testraum-galerie";
+import { fixtureItemTypes, fixtureTiles, gallery, gallerySetting, missingViews, openGallery, shownTiles, TILE_KINDS, tiles } from "./helpers/testraum-galerie";
 
 test("FA-DEV-23: der Testinhalt hat Kacheln jeder Art", () => {
   const expected = fixtureTiles();
@@ -21,9 +23,23 @@ test("FA-DEV-23: Anzahl Kacheln = icon.svg + world.svg + Räume + Figur × Ansic
   }
   const sum = TILE_KINDS.reduce((n, kind) => n + expected[kind].length, 0);
   await expect(tiles(page)).toHaveCount(sum);
-  await expect(gallery(page).locator("[data-tile][data-error]")).toHaveCount(0);
-  await expect(gallery(page).locator("[data-tile] .tr-gal-thumb > svg")).toHaveCount(sum);
+  // Eine fehlende Ansichtsgruppe fällt als markierte Kachel ohne Bild auf, sonst ist keine Kachel markiert.
+  const missing = missingViews();
+  const marked = await tiles(page).evaluateAll((els) =>
+    els.filter((el) => el.hasAttribute("data-error")).map((el) => [el.getAttribute("data-id"), el.getAttribute("data-view")].filter(Boolean).join(":")),
+  );
+  expect(marked.sort()).toEqual(missing.sort());
+  await expect(tiles(page).locator(".tr-gal-thumb > svg")).toHaveCount(sum - missing.length);
   expect(await engineErrors(page)).toEqual([]);
+});
+
+test("FA-DEV-23: eine Figur-Kachel zeigt nur die eigene Ansichtsgruppe", async ({ page }) => {
+  await openGallery(page);
+  const groups = await tiles(page, "character-view").evaluateAll((els) =>
+    els.map((el) => ({ view: el.getAttribute("data-view"), groups: [...el.querySelectorAll('svg g[id*="--view-"]')].map((g) => g.id.replace(/^.*--/, "")) })),
+  );
+  expect(groups.length).toBe(fixtureTiles()["character-view"].length);
+  for (const g of groups) expect(g.groups).toEqual([`view-${g.view}`]);
 });
 
 test("FA-DEV-23: Hintergrund wechseln setzt das Attribut, Reiter und Einstellung überstehen Neuladen", async ({ page }) => {
@@ -55,8 +71,12 @@ test("FA-DEV-23: Auf die Bühne: die Figur der Kachel wird Spielfigur", async ({
   await waitForEpoch(page, 1);
   await expect(playerActor(page)).toHaveAttribute("data-character", target!);
   await expect(gallery(page)).toHaveCount(0);
-  expect(new URL(page.url()).searchParams.get("figur")).toBe(target);
-  expect(gallerySetting(page)).toBeNull();
+  await expect.poll(() => new URL(page.url()).searchParams.get("figur")).toBe(target);
+  await expect.poll(() => gallerySetting(page)).toBeNull();
+  // Die Figur blickt in die Ansicht der Kachel, nach links spiegelt die Engine `side`, also rechts.
+  const facing = ({ side: "right", front: "front", back: "back" } as Record<string, string>)[view!];
+  expect((await engineState(page)).player.facing).toBe(facing);
+  await expect.poll(() => new URL(page.url()).searchParams.get("at")?.split(",").at(-1)).toBe(facing);
   expect(await engineErrors(page)).toEqual([]);
 });
 
@@ -66,12 +86,14 @@ test("FA-DEV-23: Auf die Bühne: Raum wird Bühne, Gegenstand mit world.svg steh
   await gallery(page).locator(`[data-tile="room"][data-id="${room}"]`).getByRole("button", { name: "Auf die Bühne" }).click();
   await waitForEpoch(page, 1);
   await expect(page.locator(".tr-stage")).toHaveAttribute("data-stage", room!);
+  await expect.poll(() => new URL(page.url()).searchParams.get("buehne")).toBe(room);
 
   await page.getByRole("tab", { name: "Asset-Galerie", exact: true }).click();
   await expect(gallery(page).locator('[data-tile="icon"] button')).toHaveCount(0);
   await gallery(page).locator(`[data-tile="world"][data-id="${item}"]`).getByRole("button", { name: "Auf die Bühne" }).click();
   await waitForEpoch(page, 2);
   await expect(page.locator(`svg[data-room="${STAGE}"] [data-item="${item}"]`)).toHaveCount(1);
+  await expect.poll(() => new URL(page.url()).searchParams.get("p")?.split(";").some((p) => p.startsWith(`i:${item}@`))).toBe(true);
 });
 
 test("FA-DEV-23: Filter nach ID und nach Typ der Gegenstände", async ({ page }) => {
@@ -94,8 +116,11 @@ test("FA-DEV-23: Filter nach ID und nach Typ der Gegenstände", async ({ page })
   await expect.poll(() => gallerySetting(page)).toEqual({ open: true, typ: type });
 });
 
-test("FA-DEV-23: falsche Einstellung meldet testraum.galerie-invalid und fällt weg", async ({ page }) => {
-  await openTestraum(page, `w.galerie=${encodeURIComponent('{"bg":"rot"}')}`);
-  await expect(page.getByTestId("testraum-status")).toHaveAttribute("data-code", "testraum.galerie-invalid");
-  await expect.poll(() => gallerySetting(page)).toBeNull();
-});
+for (const raw of ['{"bg":"rot"}', '{"__proto__":1}', '{"toString":1}']) {
+  test(`FA-DEV-23: falsche Einstellung ${raw} meldet testraum.galerie-invalid und fällt weg`, async ({ page }) => {
+    await openTestraum(page, `w.galerie=${encodeURIComponent(raw)}`);
+    await expect(page.getByTestId("testraum-status")).toHaveAttribute("data-code", "testraum.galerie-invalid");
+    await expect.poll(() => gallerySetting(page)).toBeNull();
+    await expect(page.getByTestId("dev-testraum")).toBeVisible();
+  });
+}

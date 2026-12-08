@@ -40,7 +40,7 @@ export type ParsedSettings = { settings: GallerySettings; error?: string };
 export function parseSettings(raw: unknown): ParsedSettings {
   if (raw === undefined) return { settings: DEFAULT_SETTINGS };
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return { settings: DEFAULT_SETTINGS, error: "erwartet ein Objekt" };
-  const wrong = Object.entries(raw).find(([k, v]) => !(k in CHECKS) || !CHECKS[k as keyof Stored](v));
+  const wrong = Object.entries(raw).find(([k, v]) => !Object.hasOwn(CHECKS, k) || !CHECKS[k as keyof Stored](v));
   if (wrong) return { settings: DEFAULT_SETTINGS, error: `„${wrong[0]}“: ${JSON.stringify(wrong[1])} passt nicht` };
   const read = Object.entries(raw).map(([k, v]) => [KEYS[k as keyof Stored], v]);
   return { settings: { ...DEFAULT_SETTINGS, ...Object.fromEntries(read) } };
@@ -56,13 +56,18 @@ export function storeSettings(s: GallerySettings): Stored | undefined {
 export const changeSettings = (patch: Partial<GallerySettings>): SetupChange => (s) =>
   setTool(GALLERY_ID, storeSettings({ ...parseSettings(s.tools[GALLERY_ID]).settings, ...patch }))(s);
 
+/** Typ für den Filter: Gibt es keinen Gegenstand dieses Typs, gelten alle (`""`), statt alles wegzufiltern. */
+export const activeItemType = (groups: readonly TileGroup[], itemType: string): string =>
+  itemTypes(groups).includes(itemType) ? itemType : "";
+
 /** Kacheln nach ID-Text, Gegenstände zusätzlich nach Typ. Leere Gruppen bleiben, damit ihr Titel „0“ zeigen kann. */
 export function filterGroups(groups: readonly TileGroup[], s: Pick<GallerySettings, "query" | "itemType">): TileGroup[] {
   const query = s.query.trim().toLowerCase();
+  const type = activeItemType(groups, s.itemType);
   return groups.map((g) => ({
     ...g,
     tiles: g.tiles.filter(
-      (t) => t.id.toLowerCase().includes(query) && (s.itemType === "" || t.itemType === undefined || t.itemType === s.itemType),
+      (t) => t.id.toLowerCase().includes(query) && (type === "" || t.itemType === undefined || t.itemType === type),
     ),
   }));
 }

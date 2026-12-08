@@ -51,7 +51,7 @@ function Choice(props: { label: string; testId: string; value: string; options: 
 }
 
 export function GaleriePanel({ ctx }: { ctx: TestraumContext }) {
-  const { settings, error, groups, filtered } = useGallery(ctx);
+  const { settings, error, groups, filtered, itemType } = useGallery(ctx);
   useTabSetting(ctx, settings.open);
   useSettingCheck(ctx, error);
   const set = (patch: Partial<GallerySettings>) => ctx.update(changeSettings(patch));
@@ -69,7 +69,7 @@ export function GaleriePanel({ ctx }: { ctx: TestraumContext }) {
         Filter nach ID
         <input type="search" data-testid="galerie-filter" value={settings.query} onChange={(e) => set({ query: e.target.value })} />
       </label>
-      <Choice label="Gegenstände nach Typ (Typordner)" testId="galerie-typ" value={settings.itemType}
+      <Choice label="Typ der Gegenstände" testId="galerie-typ" value={itemType}
         options={[{ value: "", label: "alle" }, ...itemTypes(groups).map((t) => ({ value: t, label: t }))]} onChange={(v) => set({ itemType: v })} />
     </div>
   );
