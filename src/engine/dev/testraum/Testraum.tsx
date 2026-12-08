@@ -3,7 +3,7 @@
 // (laufzeit/useStage.ts). Werkzeuge unter werkzeuge/ bringen Felder, Ebenen und Hauptansichten mit (shell/tool.ts).
 // Nur im Entwicklungs-Build: main.tsx lädt die Seite dynamisch, der Produktions-Build enthält sie nicht (FA-DEV-06).
 // Exportiert nur die Komponente, damit Fast Refresh die Seite bei neuem Inhalt neu ausführt, statt sie neu zu laden.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { rafClock } from "../../adapters/rafClock.ts";
 import type { ContentIndex } from "../../core/content/load.ts";
 import type { RuntimeError } from "../../core/runtime/events.ts";
@@ -12,6 +12,7 @@ import type { ContentError } from "../../core/schema/index.ts";
 import { buildRoomScene, type RoomScene } from "../../render/current-room/currentRoom.ts";
 import { STAGE_ID } from "./buehne/studio.ts";
 import { stageClock } from "./laufzeit/stageClock.ts";
+import { createToolHooks } from "./laufzeit/toolHooks.ts";
 import { useStage } from "./laufzeit/useStage.ts";
 import { decodeSetup } from "./setup/url.ts";
 import { ContentErrors, MainArea, Sidebar, StatusLine } from "./shell/Shell.tsx";
@@ -63,6 +64,13 @@ export default function Testraum() {
     runtime: stage.runtime, scene: built.scene?.room, selected, select, tab, showTab, report,
   };
   current.current = ctx;
+  // Haken der Werkzeuge: nach dem Start der Laufzeit (useStage) und dem Einhängen der Bühne, vor dem ersten Bild.
+  const [hooks] = useState(() => ({
+    runtime: createToolHooks("onRuntime", TOOLS.tools, () => current.current!),
+    scene: createToolHooks("onScene", TOOLS.tools, () => current.current!),
+  }));
+  useLayoutEffect(() => hooks.runtime(stage.runtime), [hooks, stage.runtime]);
+  useLayoutEffect(() => hooks.scene(built.scene?.room), [hooks, built.scene]);
   // Verschwindet der gewählte Akteur (z. B. nach `restage`), gilt wieder die Spielfigur.
   const lost = selected !== PLAYER && !actorRef(ctx, selected);
   useEffect(() => {
