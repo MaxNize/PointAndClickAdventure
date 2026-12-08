@@ -5,6 +5,7 @@ import { setTool } from "../../../setup/setup.ts";
 import { toolSetting, type TestraumTool } from "../../../shell/tool.ts";
 import { readGuides, TOOL_ID } from "./einstellung.ts";
 import { HilfslinienOverlay } from "./ui/HilfslinienOverlay.tsx";
+import { afterClockFrames } from "./ui/live.ts";
 import { HilfslinienPanel } from "./ui/HilfslinienPanel.tsx";
 
 const hilfslinien: TestraumTool = {
@@ -13,6 +14,8 @@ const hilfslinien: TestraumTool = {
   order: 60,
   Panel: HilfslinienPanel,
   Overlay: HilfslinienOverlay,
+  // Außen um die Uhr (auch um die Zeitsteuerung, order 50): nach jedem Frame ein Abgleich, wenn GSAP schon vorgerückt ist.
+  wrapClock: afterClockFrames,
   onRuntime(ctx) {
     const { error } = readGuides(toolSetting(ctx.setup, TOOL_ID));
     if (!error) return;

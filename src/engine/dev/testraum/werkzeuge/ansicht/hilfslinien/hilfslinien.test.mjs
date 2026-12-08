@@ -8,7 +8,7 @@ import { depthScale } from "../../../../../core/scene/depth.ts";
 import { viewOfFacing } from "../../../../../core/scene/view.ts";
 import { shownValues } from "./anzeige.ts";
 import { readGuides, toggleGuide } from "./einstellung.ts";
-import { applyMatrix, readout, viewBoxHeight } from "./werte.ts";
+import { applyMatrix, parseViewBox, readout, viewBoxHeight, walkablePath } from "./werte.ts";
 
 const DEPTH = { far: { y: 600, scale: 0.5 }, near: { y: 1040, scale: 1.2 } };
 const PIVOTS = { side: { kopf: [100, 115], "bein-links": [88, 267], "bein-rechts": [112, 267] }, front: { kopf: [100, 115] }, back: {} };
@@ -120,4 +120,19 @@ test("FA-DEV-21: Lage eines Drehpunkts: Matrix wie translate, scale (gespiegelt)
   assert.deepEqual(applyMatrix(m, [112, 267]), [960 - 0.75 * 12, 860 - 0.75 * 132]);
   assert.equal(viewBoxHeight(SVG), 400);
   assert.equal(viewBoxHeight("<svg/>"), undefined);
+});
+
+test("FA-DEV-21: viewBox mit Kommas und mehreren Leerzeichen, sonst keine", () => {
+  assert.deepEqual(parseViewBox("0 0 1920 1080"), [0, 0, 1920, 1080]);
+  assert.deepEqual(parseViewBox("  0,0 , 1600   900 "), [0, 0, 1600, 900]);
+  assert.deepEqual(parseViewBox("0\t0\n800 600"), [0, 0, 800, 600]);
+  for (const bad of [undefined, null, "", "0 0 1920", "0 0 a 1080", "0 0 1920 1080 5"]) assert.equal(parseViewBox(bad), undefined, String(bad));
+  assert.equal(viewBoxHeight("<svg viewBox='0,0,200,400'/>"), 400);
+});
+
+test("FA-DEV-21: begehbare Fläche als ein Pfad, je Loch ein Teilpfad (evenodd lässt es frei)", () => {
+  const outer = [[100, 600], [1800, 600], [1800, 1000], [100, 1000]];
+  const hole = [[800, 700], [1000, 700], [900, 850]];
+  assert.equal(walkablePath({ outer }), "M100 600L1800 600L1800 1000L100 1000Z");
+  assert.equal(walkablePath({ outer, holes: [hole, hole] }), "M100 600L1800 600L1800 1000L100 1000ZM800 700L1000 700L900 850ZM800 700L1000 700L900 850Z");
 });

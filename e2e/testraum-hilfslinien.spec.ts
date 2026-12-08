@@ -5,7 +5,7 @@
 import { expect, test } from "@playwright/test";
 import { distance, engineState } from "./helpers/raum";
 import { clickStage, engineErrors, fixtureCharacters, openTestraum, waitForEpoch } from "./helpers/testraum";
-import { characterDef, guidesQuery, measurePivots, pivotCases, pivotsByView, sampleFrames, shownValue } from "./helpers/testraum-hilfslinien";
+import { characterDef, guidesQuery, measureFootAndBox, measurePivots, pivotCases, pivotsByView, sampleFrames, shownValue } from "./helpers/testraum-hilfslinien";
 
 const PIVOT_MARKERS = '.tr-overlays [data-guide="pivot"]';
 /**
@@ -74,6 +74,22 @@ test("FA-DEV-21: angezeigte Position höchstens 1 Einheit vom Zustand, beim Lauf
   await expect(page.getByTestId("hilfslinien-akteur")).toContainText(second!);
   await clickStage(page, { x: 600, y: 700 });
   for (const s of await sampleFrames(page, 10, pivotsByView(second!))) expect(distance(s.shown, s.state)).toBeLessThanOrEqual(1);
+  expect(await engineErrors(page)).toEqual([]);
+});
+
+test("FA-DEV-21: Fußpunkt-Marke am Zustand, Rahmen um die gezeichnete Figur, im Stand und nach dem Laufen", async ({ page }) => {
+  const [first] = fixtureCharacters();
+  await openTestraum(page, `figur=${first}&at=700,800,left&${guidesQuery(["fuss", "rahmen"])}`);
+  await expect(page.locator('.tr-overlays [data-guide="rahmen"]:not([display="none"])')).toHaveCount(1);
+  const check = async (when: string) => {
+    const m = await measureFootAndBox(page);
+    expect(distance(m.foot, m.state), `Fußpunkt ${when}`).toBeLessThanOrEqual(1);
+    expect(m.boxPx, `Rahmen ${when} (px)`).toBeLessThanOrEqual(PIVOT_TOLERANCE_PX);
+  };
+  await check("im Stand");
+  await clickStage(page, { x: 1300, y: 950 });
+  await expect.poll(async () => (await engineState(page)).player.path.length, { timeout: 15_000 }).toBe(0);
+  await check("nach dem Laufen");
   expect(await engineErrors(page)).toEqual([]);
 });
 

@@ -47,10 +47,16 @@ export function poseOf({ content, state }: Stage, key: string, ref: ActorRef): A
   return state.figures.get(key) ?? placementOf(content.rooms.get(STAGE_ID)?.def, ref);
 }
 
+/** Werte eines viewBox-Attributs (`min-x min-y breite höhe`, Leerzeichen oder Kommas), `undefined` ohne vier Zahlen. */
+export function parseViewBox(value: string | null | undefined): [number, number, number, number] | undefined {
+  const box = value?.trim().split(/[\s,]+/).map(Number);
+  return box?.length === 4 && box.every(Number.isFinite) ? (box as [number, number, number, number]) : undefined;
+}
+
 /** Höhe der viewBox eines SVG-Texts, wie `viewBoxOf` in der Darstellung, ohne DOM. */
 export function viewBoxHeight(svg: string | undefined): number | undefined {
-  const box = svg?.match(/viewBox\s*=\s*["']([^"']+)["']/)?.[1]?.trim().split(/[\s,]+/).map(Number);
-  return box?.length === 4 && box[3]! > 0 ? box[3] : undefined;
+  const height = parseViewBox(svg?.match(/viewBox\s*=\s*["']([^"']+)["']/)?.[1])?.[3];
+  return height !== undefined && height > 0 ? height : undefined;
 }
 
 function walkOf(stage: Stage, ref: string, view: View, tempo: number) {
@@ -93,3 +99,7 @@ export type Matrix = { a: number; b: number; c: number; d: number; e: number; f:
 
 /** Punkt durch eine Matrix, wie `DOMPoint.matrixTransform`. */
 export const applyMatrix = (m: Matrix, [x, y]: Point): Point => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+
+/** Pfad der begehbaren Fläche: Außenrand und je Loch ein Teilpfad. Mit `fill-rule="evenodd"` bleiben die Löcher frei. */
+export const walkablePath = ({ outer, holes = [] }: Room["walkable"]): string =>
+  [outer, ...holes].map((ring) => `M${ring.map(([x, y]) => `${x} ${y}`).join("L")}Z`).join("");

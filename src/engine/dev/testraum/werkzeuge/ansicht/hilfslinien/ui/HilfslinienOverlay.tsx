@@ -2,19 +2,17 @@
 // Tiefenlinien, Restweg, Rahmen, Drehpunkte der gezeigten Ansicht und Fußpunkt des gewählten Akteurs. Fläche und Tiefe
 // rendert React (ändern sich nur mit dem Inhalt), alles Bewegte setzt `useLive` direkt im DOM.
 import { Fragment, useRef, type ReactNode, type RefObject } from "react";
-import type { Point, Room } from "../../../../../../core/schema/index.ts";
+import type { Room } from "../../../../../../core/schema/index.ts";
 import { STAGE_ID } from "../../../../buehne/studio.ts";
 import { toolSetting, type TestraumContext } from "../../../../shell/tool.ts";
 import { formatNumber } from "../anzeige.ts";
 import { GUIDES, readGuides, TOOL_ID, type Guide } from "../einstellung.ts";
-import { readout, type Readout } from "../werte.ts";
+import { parseViewBox, readout, walkablePath, type Readout } from "../werte.ts";
 import { actorBox, pivotPoints, setAttr, useLive } from "./live.ts";
 import "./hilfslinien.css";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 type Refs = { weg: RefObject<SVGPolylineElement | null>; fuss: RefObject<SVGGElement | null>; drehpunkte: RefObject<SVGGElement | null>; rahmen: RefObject<SVGRectElement | null> };
-
-const ring = (points: readonly Point[]) => `M${points.map(([x, y]) => `${x} ${y}`).join("L")}Z`;
 
 function pivotMarker(part: string): SVGGElement {
   const g = document.createElementNS(SVG_NS, "g");
@@ -90,8 +88,7 @@ function DepthLines({ depth, width }: { depth: Room["depth"]; width: number }) {
 }
 
 function Walkable({ room }: { room: Room }) {
-  const { outer, holes = [] } = room.walkable;
-  return <path data-guide="flaeche" fillRule="evenodd" d={[outer, ...holes].map(ring).join("")} />;
+  return <path data-guide="flaeche" fillRule="evenodd" d={walkablePath(room.walkable)} />;
 }
 
 function Foot({ refs }: { refs: Refs }) {
@@ -119,11 +116,13 @@ const LAYERS: Record<Guide, (p: LayerProps) => ReactNode> = {
 export function HilfslinienOverlay({ ctx }: { ctx: TestraumContext }) {
   const { guides } = readGuides(toolSetting(ctx.setup, TOOL_ID));
   const refs: Refs = { weg: useRef(null), fuss: useRef(null), drehpunkte: useRef(null), rahmen: useRef(null) };
-  useLive(ctx, (c) => syncOverlay(c, refs));
   const room = ctx.content.rooms.get(STAGE_ID)?.def;
-  if (guides.size === 0 || !room) return null;
+  const shown = guides.size > 0 && room !== undefined;
+  // Ohne eingeschaltete Hilfe nur der Abgleich nach Render und Ereignissen, keine Schleife je Frame.
+  useLive(ctx, (c) => syncOverlay(c, refs), shown);
+  if (!shown) return null;
   const viewBox = ctx.scene?.element.getAttribute("viewBox") ?? "0 0 1920 1080";
-  const props = { room, width: Number(viewBox.split(" ").filter(Boolean)[2] ?? 1920), refs };
+  const props = { room, width: parseViewBox(viewBox)?.[2] ?? 1920, refs };
   return (
     <svg className="tr-hl-overlay" data-testid="hilfslinien-ebene" viewBox={viewBox}>
       {GUIDES.filter((g) => guides.has(g)).map((g) => (

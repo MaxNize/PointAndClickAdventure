@@ -3,7 +3,7 @@
 // `data-value` (ungerundet, für Tests) in jedem Frame und bei jeder Bewegung direkt.
 import { Fragment, useRef } from "react";
 import { setTool, type SetupChange } from "../../../../setup/setup.ts";
-import { toolSetting, type TestraumContext } from "../../../../shell/tool.ts";
+import { STAGE_TAB, toolSetting, type TestraumContext } from "../../../../shell/tool.ts";
 import { FIELDS, shownValues } from "../anzeige.ts";
 import { GUIDE_TITLES, GUIDES, readGuides, toggleGuide, TOOL_ID } from "../einstellung.ts";
 import { readout } from "../werte.ts";
@@ -26,7 +26,8 @@ function syncValues(ctx: TestraumContext, list: HTMLDListElement | null) {
 export function HilfslinienPanel({ ctx }: { ctx: TestraumContext }) {
   const { guides } = readGuides(toolSetting(ctx.setup, TOOL_ID));
   const values = useRef<HTMLDListElement>(null);
-  useLive(ctx, (c) => syncValues(c, values.current));
+  // Schleife je Frame nur, solange die Bühne zu sehen ist. Ersetzt ein Reiter sie, folgen die Werte Render und Ereignissen.
+  useLive(ctx, (c) => syncValues(c, values.current), ctx.tab === STAGE_TAB);
   const toggle = (guide: (typeof GUIDES)[number], on: boolean): SetupChange => setTool(TOOL_ID, toggleGuide(guides, guide, on));
   return (
     <>

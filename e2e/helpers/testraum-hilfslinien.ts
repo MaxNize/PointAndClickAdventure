@@ -120,5 +120,27 @@ export async function sampleFrames(page: Page, frames: number, pivots: PivotsByV
   }, { frames, pivots, stage: STAGE });
 }
 
+export type FootAndBox = {
+  /** Mitte der Fußpunkt-Marke in Raumeinheiten und der Zustand der Spielfigur im selben Moment */
+  foot: { x: number; y: number }; state: { x: number; y: number };
+  /** Größter Abstand einer Kante des Rahmens von der gezeichneten Spielfigur, in Bildschirmpixeln */
+  boxPx: number;
+};
+
+/** In einem Zug: Fußpunkt-Marke gegen Zustand, Rahmen gegen die Bildschirmbox der Spielfigur. */
+export async function measureFootAndBox(page: Page): Promise<FootAndBox> {
+  return page.evaluate((stage) => {
+    type W = { __engine: { getState(): { player: { x: number; y: number } } } };
+    const room = document.querySelector(`svg[data-room="${stage}"]`) as SVGSVGElement;
+    const c = document.querySelector('.tr-overlays [data-guide="fuss"] circle')!.getBoundingClientRect();
+    const foot = new DOMPoint(c.x + c.width / 2, c.y + c.height / 2).matrixTransform(room.getScreenCTM()!.inverse());
+    const box = document.querySelector('.tr-overlays [data-guide="rahmen"]')!.getBoundingClientRect();
+    const actor = room.querySelector('g[data-actor="player"]')!.getBoundingClientRect();
+    const edges = [box.left - actor.left, box.top - actor.top, box.right - actor.right, box.bottom - actor.bottom];
+    const { player } = (window as unknown as W).__engine.getState();
+    return { foot: { x: foot.x, y: foot.y }, state: { x: player.x, y: player.y }, boxPx: Math.max(...edges.map(Math.abs)) };
+  }, STAGE);
+}
+
 /** Wert einer Zeile des Felds, ungerundet aus `data-value`. */
 export const shownValue = (page: Page, field: string) => page.getByTestId(`hilfslinien-${field}`).getAttribute("data-value");
