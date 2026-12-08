@@ -106,6 +106,14 @@ Eine Geste reicht vom `down` bis zum nächsten `down`. Ein verbrauchtes `down` v
 
 **Tests:** Unit-Tests liegen neben dem Code. E2E-Helfer in `e2e/helpers/testraum.ts`: `openTestraum`, `playerActor`, `waitForEpoch`, `clickStage` und `walkTo` (Ziel ist der Raumpunkt des geklickten Pixels, ein Pixel misst auf der Bühne mehr als 2 Einheiten, `unitsPerPixel`), `stageValues`, `engineErrors`, `fixtureCharacters`. Anker und Zustand wie im Spiel aus `e2e/helpers/raum.ts`. Hot Reload erreicht die Seite per Fast Refresh ohne Neuladen (`e2e/testraum.aendert-inhalt.spec.ts`). `src/main.tsx` darf keine Fast-Refresh-Grenze sein (keine großgeschriebene Variable auf oberster Ebene): Sonst importiert es sich selbst mit Zeitstempel und läuft bei einer Inhaltsänderung während des Ladens zweimal, mit zwei Seiten im DOM. Den Fall prüft dieselbe Spec. `tools/dev/auslieferung.test.mjs` baut für die Produktion und prüft, dass Testraum und Figuren-Vorschau fehlen, auch ihr CSS.
 
+### FA-DEV-22 Werte abstimmen
+
+Feld **Werte** (`werkzeuge/figuren/werte/`) für den gewählten Akteur, nur Figuren: `height` und `speed` aus `character.json`, `duration` je Animation aus `animations.json`, daneben der Wert aus der Datei, „Zurücksetzen“ je Wert und für die ganze Figur, Zahl der ungespeicherten Änderungen. Übernommen wird mit Enter oder beim Verlassen des Felds, nur positive Zahlen (Schema), `duration` nicht kürzer als der letzte Keyframe. Die Werte stehen absolut als `w.werte={"<figur>":{"speed":600,"duration":{"walk":1}}}` im Setup, der `derive`-Schritt rechnet sie ein (memoisiert). `update` bringt sie per `replaceContent` in die Laufzeit (`speed` sofort), und die geänderte Figur baut die Szene neu: `height` und `duration` gelten sofort, die laufende Animation startet dabei neu. Falsche Form in der URL: `testraum.werte-invalid`, die Einstellung fällt weg.
+
+**Schrittweite** gegen Fußrutschen: `speed` × Tiefenskalierung am Fußpunkt × `duration` von `walk`, also die Strecke je Durchlauf der Laufanimation.
+
+**Speichern** liest die Dateien frisch über den Schreibweg (FA-DEV-10), ersetzt nur die geänderten Felder (Reihenfolge bleibt, der Endpunkt schreibt 2 Leerzeichen Einrückung, LF und Zeilenumbruch am Ende) und schreibt nur Dateien mit Änderungen. Bringt der Hot Reload die Werte, fallen sie aus dem Setup. Fehler zeigen Feld und Statuszeile mit Code (`dev.*`, `testraum.werte-file-invalid`). E2E: `e2e/testraum-werte.spec.ts`, Speichern in `e2e/testraum-werte.aendert-inhalt.spec.ts`.
+
 ## Grenzen
 
 - Je Figur steht höchstens ein Exemplar auf der Bühne, weil der Schlüssel eines Akteurs aus der Figur-ID entsteht.
