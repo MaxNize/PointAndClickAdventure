@@ -142,5 +142,6 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `testraum.animation-invalid` | Testraum, Werkzeug „Animation auslösen“: Einstellung `w.animation` ist gültiges JSON, aber nicht `{"actor":"<akteur>","name":"<animation>"}`. Sie fällt weg, keine Schleife (FA-DEV-19) |
 | `testraum.buehnenwahl-invalid` | Testraum: Einstellung `w.buehnenwahl` ist gültiges JSON, aber nicht `{"flags":["<flag>", …]}`. Die Statuszeile meldet es einmal, die Einstellung fällt aus dem Setup, es gilt keine Flag (FA-DEV-24) |
 | `testraum.galerie-invalid` | Testraum, Asset-Galerie: `w.galerie` hat nicht die Form `{ open?, bg?, size?, q?, typ? }`. Die Einstellung fällt weg, es gilt die Vorgabe (FA-DEV-23) |
+| `testraum.hilfslinien-invalid` | Testraum: `w.hilfslinien` ist keine Liste ohne Doppelte aus `flaeche`, `weg`, `fuss`, `drehpunkte`, `rahmen`, `tiefe`. Die Einstellung fällt aus dem Setup, keine Hilfe ist an (FA-DEV-21) |
 | `render.frame-failed` | Testraum: Ausnahme in einem Frame, z. B. ein rohes Asset beim Zeichnen. Die Schleife läuft weiter, die Statuszeile meldet es einmal je Fehlerfolge (FA-DEV-17) |
 
