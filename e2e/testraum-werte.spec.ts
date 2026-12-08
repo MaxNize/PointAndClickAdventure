@@ -5,9 +5,11 @@
 // testraum-werte.aendert-inhalt.spec.ts.
 // Erwartungen kommen aus den Fixture-Dateien. Gelaufen wird waagerecht, damit die Tiefenskalierung gleich bleibt.
 import fs from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { engineState } from "./helpers/raum";
-import { engineErrors, fixtureCharacters, openTestraum, playerActor } from "./helpers/testraum";
+import { actorMotion, clickActor } from "./helpers/einsetzen";
+import { guidesQuery, measurePivots, pivotCases } from "./helpers/testraum-hilfslinien";
+import { engineErrors, fixtureCharacters, openTestraum, playerActor, STAGE } from "./helpers/testraum";
 import {
   animationsFile, characterFile, distanceInOneSecond, readJson, setValue, stillAfter, valueRow, waitUntilStanding, werteParam,
   type AnimationsJson, type CharacterJson,
@@ -175,4 +177,64 @@ test("FA-DEV-22: Warnung, wenn Speichern eine anders formatierte Datei ganz umfo
   await expect(warning).toHaveAttribute("data-file", `content/characters/${ID}/character.json`);
   await expect(warning).toContainText("Speichern formatiert");
   expect(served).toBeGreaterThan(0);
+});
+
+const actorOnStage = (page: Page, key: string) => page.locator(`svg[data-room="${STAGE}"] > g[data-actor="${key}"]`);
+const heightOf = async (page: Page, key: string) => (await actorOnStage(page, key).boundingBox())!.height;
+
+test("FA-DEV-22: gesetzte Figur anklicken: das Feld zeigt ihre Werte, ein geänderter Wert wirkt nur an ihr", async ({ page }) => {
+  const others = fixtureCharacters().filter((id) => id !== ID);
+  expect(others.length, "der Testinhalt hat eine zweite Figur").toBeGreaterThan(0);
+  // Eine Figur, deren Werte sich von denen der Spielfigur unterscheiden, sonst bewiese die Anzeige nichts.
+  const own = readJson<CharacterJson>(characterFile(ID));
+  const other = others.find((id) => readJson<CharacterJson>(characterFile(id)).height !== own.height) ?? others[0]!;
+  const def = readJson<CharacterJson>(characterFile(other));
+  const key = `figur-${other}`;
+  await openTestraum(page, `figur=${ID}&p=c:${other}@700,860,front`);
+  await expect(page.getByTestId("testraum-werte")).toHaveAttribute("data-character", ID);
+  await clickActor(page, key);
+  const panel = page.getByTestId("testraum-werte");
+  await expect(panel).toHaveAttribute("data-character", other);
+  await expect(valueRow(page, "height").locator("[data-original]")).toHaveAttribute("data-original", String(def.height));
+  await expect(valueRow(page, "speed").locator("[data-original]")).toHaveAttribute("data-original", String(def.speed));
+  const animations = readJson<AnimationsJson>(animationsFile(other));
+  await expect(panel.locator('[data-field^="duration:"]')).toHaveCount(Object.keys(animations).length);
+  for (const [name, a] of Object.entries(animations))
+    await expect(valueRow(page, `duration:${name}`).locator("[data-original]")).toHaveAttribute("data-original", String(a.duration));
+
+  const before = { other: await heightOf(page, key), player: await heightOf(page, "player") };
+  await setValue(page, "height", String(def.height * 1.5));
+  await expect.poll(async () => (await heightOf(page, key)) / before.other).toBeCloseTo(1.5, 1);
+  expect((await heightOf(page, "player")) / before.player, "Spielfigur unverändert").toBeCloseTo(1, 2);
+  await expect.poll(() => werteParam(page)).toEqual({ [other]: { height: def.height * 1.5 } });
+  expect(await engineErrors(page)).toEqual([]);
+});
+
+/** Marke gegen Drehpunkt im DOM in Bildschirmpixeln, Toleranz wie in testraum-hilfslinien.spec.ts. */
+const PIVOT_TOLERANCE_PX = 0.5;
+
+test("FA-DEV-22: Wert ändern baut die Szene neu: erzwungene Schleife läuft weiter, Drehpunkt-Marken an der Figur, 0 Fehler", async ({ page }) => {
+  const c = pivotCases().find((x) => x.character === ID && x.facing === "right" && x.pivots.length > 0);
+  expect(c, "Fall mit Drehpunkten in der Seitenansicht").toBeDefined();
+  const animations = readJson<AnimationsJson>(animationsFile(ID)) as unknown as Record<string, { views: Record<string, unknown> }>;
+  const name = Object.keys(animations).find((n) => n !== "idle" && animations[n]!.views[c!.view]);
+  expect(name, "Animation außer idle in der Ansicht").toBeDefined();
+  const { height } = readJson<CharacterJson>(characterFile(ID));
+  const loop = `w.animation=${encodeURIComponent(JSON.stringify({ actor: "player", name }))}`;
+  await openTestraum(page, `figur=${ID}&at=960,860,${c!.facing}&${loop}&${guidesQuery(["drehpunkte"])}`);
+  await expect(playerActor(page)).toHaveAttribute("data-animation-forced", name!);
+  await playerActor(page).evaluate((el) => el.setAttribute("data-werte-alt", ""));
+
+  await setValue(page, "height", String(height * 1.2));
+  await expect(page.locator("[data-werte-alt]"), "Szene neu gebaut").toHaveCount(0);
+  await expect(playerActor(page)).toHaveAttribute("data-animation-forced", name!);
+  expect(await actorMotion(page, "player"), "die Schleife läuft weiter").toEqual({ forced: name, animation: name, moving: true });
+  const measured = await measurePivots(page, c!);
+  expect(measured.map((m) => m.part)).toEqual(c!.pivots.map(([part]) => part));
+  for (const m of measured) {
+    expect(m.marker, `Marke ${m.part} sichtbar`).not.toBeNull();
+    expect(Math.hypot(m.marker!.x - m.dom!.x, m.marker!.y - m.dom!.y), `Marke ${m.part} gegen DOM (px)`).toBeLessThanOrEqual(PIVOT_TOLERANCE_PX);
+  }
+  await expect(page.getByTestId("testraum-status")).not.toHaveAttribute("data-code", /.+/);
+  expect(await engineErrors(page)).toEqual([]);
 });

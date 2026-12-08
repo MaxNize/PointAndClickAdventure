@@ -47,9 +47,9 @@ function expectValidAndInside(before: string[]) {
 }
 
 /** Originalwerte, wie das Panel sie aus der Datei zeigt (`data-original`). */
-async function expectShownOriginals(page: Page, values: Record<string, number>) {
+async function expectShownOriginals(page: Page, values: Record<string, number>, timeout = 10_000) {
   for (const [field, value] of Object.entries(values))
-    await expect(valueRow(page, field).locator("[data-original]"), field).toHaveAttribute("data-original", String(value), { timeout: 10_000 });
+    await expect(valueRow(page, field).locator("[data-original]"), field).toHaveAttribute("data-original", String(value), { timeout });
 }
 
 type Originals = { character: CharacterJson; animations: AnimationsJson; walk: number; texts: string[] };
@@ -73,8 +73,13 @@ async function withRestore(page: Page, body: (o: Originals) => Promise<void>) {
     // Zurückschreiben, sonst verdeckte ein Folgefehler die eigentliche Ursache.
     if (!page.isClosed()) {
       await page.unrouteAll({ behavior: "ignoreErrors" });
-      await openTestraum(page, `figur=${ID}`);
-      await expectShownOriginals(page, { height: o.character.height, speed: o.character.speed, "duration:walk": o.walk });
+      // Vites Dateiwächter verwirft Änderungen in schneller Folge (siehe hot-reload.aendert-inhalt.spec.ts): Zeigt die
+      // Seite die Originalwerte nicht, schreibt jeder Versuch die Dateien erneut.
+      await expect(async () => {
+        FILES.forEach((f, i) => fs.writeFileSync(f, texts[i]!));
+        await openTestraum(page, `figur=${ID}`);
+        await expectShownOriginals(page, { height: o.character.height, speed: o.character.speed, "duration:walk": o.walk }, 3000);
+      }, "Dev-Server zeigt wieder die Originalwerte").toPass({ timeout: 30_000 });
     }
   }
 }
@@ -119,6 +124,7 @@ test("FA-DEV-22: Speichern direkt nach dem Tippen, ohne Enter und ohne andere Ä
     await saveButton(page).click();
     await expect(page.getByTestId("testraum-werte-status")).toHaveAttribute("data-state", "saved");
     await expect.poll(() => readJson<CharacterJson>(FILES[0]!).speed).toBe(character.speed + 25);
+    await expectShownOriginals(page, { speed: character.speed + 25 });
   });
 });
 
@@ -157,5 +163,6 @@ test("FA-DEV-22: scheitert das Schreiben der zweiten Datei, nennt die Meldung di
     await expect(status).toContainText(`Nicht geschrieben: ${LOGICAL[1]}`);
     await expect.poll(() => readJson<CharacterJson>(FILES[0]!).speed).toBe(character.speed * 2);
     expect(readJson<AnimationsJson>(FILES[1]!).walk!.duration, "animations.json unverändert").toBe(walk);
+    await expectShownOriginals(page, { speed: character.speed * 2 });
   });
 });
