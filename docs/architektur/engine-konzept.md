@@ -32,14 +32,14 @@ Das Spiel ist eine Webanwendung mit React, TypeScript und Vite. Jeder Raum wird 
 |---|---|---|---|
 | Kern | `src/engine/core` | Zustand, Regeln, Befehle, Zeit, Wegsuche, Tiefe, Zeichenreihenfolge, Dialog- und Sequenz-Ablauf, Zod-Schemas, Spielstand (de)serialisieren | `react`, `react-dom`, `gsap`, Browser-Globals importieren oder nutzen (NF-W-02) |
 | Ports | Interfaces im Kern | `ContentSource` liefert Inhalte, `SaveStore` speichert Spielstände, `Clock` liefert Zeit | – |
-| Browser-Adapter | `src/engine/adapters` | `import.meta.glob` über `content/**` (JSON und SVG als `?raw`, JSON parst der Adapter selbst, kaputtes JSON wird `content.json-invalid`), `localStorage`, `requestAnimationFrame` | Spiellogik enthalten |
+| Browser-Adapter | `src/engine/adapters` | `import.meta.glob` über `content/**` außer `walkthrough.json` (JSON und SVG als `?raw`, JSON parst der Adapter selbst, kaputtes JSON wird `content.json-invalid`), `localStorage`, `requestAnimationFrame` | Spiellogik enthalten |
 | Darstellung | `src/engine/render` | SVG einbetten, Hit-Test über das DOM, Kontextmenü, Inventar, Rezeptbuch, Textblasen, Dialogauswahl, GSAP für Teil-Animationen | Zustand ändern, außer über Befehle |
 | Entwicklungsmodus | `src/engine/dev` | Testzustände, Overlays, Werkzeuge aus dem [Autoren-Workflow](autoren-workflow.md) | im Produktions-Build enthalten sein (FA-DEV-06) |
 | Werkzeuge | `tools/` (Node) | Content-Validator, Gerüst-Generator, Inhaltsgraph, Lösungsweg-Lauf | – |
 
 Der Kern läuft in Node und im Browser gleich. Der Content-Validator und der Lösungsweg-Test (NF-V-02) nutzen dieselben Zod-Schemas und denselben Kern wie das Spiel.
 
-**Inhalte finden:** Der Browser-Adapter sammelt alle Dateien unter `content/` per `import.meta.glob`. Ein neuer Raum braucht deshalb keinen Eintrag im Code (NF-W-01). Der Node-Adapter liest dieselben Dateien vom Dateisystem.
+**Inhalte finden:** Der Browser-Adapter sammelt alle Dateien unter `content/` per `import.meta.glob`, außer `content/walkthrough.json`. Ein neuer Raum braucht deshalb keinen Eintrag im Code (NF-W-01). Den Lösungsweg liest der Browser nie, der Rekorder schreibt ihn nur. Läge er im Glob, änderte jedes Anlegen und Löschen das Adapter-Modul, und Vite lüde die Seite neu (#294). Der Node-Adapter liest dieselben Dateien vom Dateisystem.
 
 ## Befehle und Ereignisse
 
