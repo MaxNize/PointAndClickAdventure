@@ -9,6 +9,7 @@ import { readContent } from "../../../../tools/content/readContent.mjs";
 import { validateContent } from "../content/validate.ts";
 import { initialGameState } from "../runtime/state.ts";
 import { sceneActors } from "./actors.ts";
+import { placementScale } from "./depth.ts";
 import { propVisibility } from "./props.ts";
 
 const FILES = readContent(path.join(repoRoot(), "e2e", "fixtures", "content")).files;
@@ -54,4 +55,28 @@ test("FA-E-28: Figuren und Gegenstände bleiben unverändert, Props tragen weder
   const withoutProps = { ...FILES, [ROOM]: { ...FILES[ROOM], props: undefined } };
   const plain = setup(withoutProps);
   assert.deepEqual(sceneActors(plain.content, "testraum", "start", plain.state).actors.map((a) => a.key), ["player", "figur-figur-b", "gegenstand-kugel"]);
+});
+
+// FA-E-29: „Unit-Test: Die Skalierung eines Props bei `depth.far.y` und bei `depth.near.y` weicht höchstens 1 % vom
+// `scale` des jeweiligen Tiefenpunkts ab.“ Die Darstellung skaliert mit `placementScale` (render/actorPose.ts).
+test("FA-E-29: Skalierung eines Props bei depth.far.y und depth.near.y weicht höchstens 1 % vom scale des Tiefenpunkts ab", () => {
+  const { content, state } = setup();
+  const room = content.rooms.get("testraum");
+  const { far, near } = room.def.depth;
+  room.def = { ...room.def, props: [{ prop: "hocker", x: 400, y: far.y }, { prop: "hocker", x: 600, y: near.y, flip: true }] };
+  const [atFar, atNear] = props(sceneActors(content, "testraum", "start", state).actors);
+  const off = (actual, expected) => Math.abs(actual - expected) / expected;
+  for (const [actor, point] of [[atFar, far], [atNear, near]]) {
+    const s = placementScale(actor.y, room.def.depth, 1, actor.flip);
+    assert.ok(off(s.y, point.scale) <= 0.01, `${actor.key}: senkrecht ${s.y} statt ${point.scale}`);
+    assert.ok(off(Math.abs(s.x), point.scale) <= 0.01, `${actor.key}: waagerecht ${s.x} statt ${point.scale}`);
+  }
+  assert.ok(placementScale(atNear.y, room.def.depth, 1, atNear.flip).x < 0, "flip bleibt beim Skalieren erhalten");
+});
+
+test("FA-E-29: zwischen den Tiefenpunkten linear, außerhalb geklemmt", () => {
+  const depth = { far: { y: 700, scale: 0.6 }, near: { y: 1060, scale: 1 } };
+  assert.ok(Math.abs(placementScale(880, depth).y - 0.8) < 1e-9);
+  assert.equal(placementScale(500, depth).y, 0.6);
+  assert.equal(placementScale(1080, depth).y, 1);
 });

@@ -1,6 +1,6 @@
 // Position, Skalierung und Ansicht eines eingebetteten Akteurs (FA-E-07, FA-E-10, FA-E-11, Spiegelung FA-E-28). Läuft beim Aufbau und
 // bei jeder Bewegung und setzt nur Attribute, ohne React-Re-Render pro Frame (Engine-Konzept: Zeitmodell).
-import { depthScale } from "../core/scene/depth.ts";
+import { placementScale } from "../core/scene/depth.ts";
 import { viewOfFacing, type View } from "../core/scene/view.ts";
 import type { Facing, Room } from "../core/schema/index.ts";
 
@@ -69,9 +69,8 @@ export function actorPlacer(t: PoseTarget): (pose: Pose) => void {
     offsets.set(view, p);
     // Erst nach dem Messen, damit der Anker in der Ruhepose gemessen wird.
     if (changed) t.onView?.(viewOfFacing(pose.facing).view, view);
-    const scale = depthScale(pose.y, t.depth) * t.unit;
     // Gespiegelt durch die Ansicht (Figur nach links) oder durch `flip` der Platzierung (Prop, FA-E-28).
-    const sx = viewOfFacing(pose.facing).flipped !== (t.flip === true) ? -scale : scale;
-    t.outer.setAttribute("transform", `translate(${pose.x} ${pose.y}) scale(${sx} ${scale}) translate(${-p.x} ${-p.y})`);
+    const s = placementScale(pose.y, t.depth, t.unit, viewOfFacing(pose.facing).flipped !== (t.flip === true));
+    t.outer.setAttribute("transform", `translate(${pose.x} ${pose.y}) scale(${s.x} ${s.y}) translate(${-p.x} ${-p.y})`);
   };
 }
