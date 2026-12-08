@@ -9,7 +9,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 - **Startwerte** (markiert) stammen aus Referenz-Repos oder Google-Schwellen. Sie werden nach der ersten Messung fest und danach nur verschärft.
 - **Stack** laut [Engine-Konzept](../architektur/engine-konzept.md): React, TypeScript, Vite, SVG-Räume, Zod, GSAP. Prüfwerkzeuge: Vitest, Playwright, Lighthouse, ESLint, jscpd, knip.
 
-**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 68 FA (29 Engine, 14 Gegenstände, 25 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
+**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 69 FA (29 Engine, 14 Gegenstände, 26 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
 
 ## 1. Nicht-funktionale Anforderungen
 
@@ -148,6 +148,7 @@ Beim Testen direkt an eine Stelle des Spiels springen (Persona P-03). Testzustä
 | FA-DEV-23 | Asset-Galerie | Entwickler | Das System muss im Testraum jeden Gegenstand, jeden Raum und jede Figur je Ansicht in einer Galerie zeigen. | E2E-Test: Anzahl Kacheln = Anzahl `icon.svg` + Anzahl `world.svg` + Anzahl Räume + Anzahl Figur × Ansicht im Testinhalt. |
 | FA-DEV-24 | Bühne wählen | Entwickler | Das System muss im Testraum jeden gültigen Raum des Inhalts als Bühne ohne Ausgänge und Hotspot-Aktionen zeigen. | E2E-Test je Raum des Testinhalts: Der Hintergrund des Raums ist sichtbar. Ein Klick auf einen Ausgang lässt den Raum der Laufzeit unverändert, Laufzeitfehler: 0. |
 | FA-DEV-25 | Props in der Galerie | Entwickler | Das System muss in der Asset-Galerie des Testraums jeden Prop mit Kategorie und Tags zeigen. | E2E-Test: Anzahl Prop-Kacheln = Anzahl Props im Testinhalt, gezählt getrennt von den Kacheln aus FA-DEV-23. Kategorie und Tags jeder Prop-Kachel weichen in 0 Fällen von Ordner und `prop.json` ab. |
+| FA-DEV-26 | Dateiformat erhalten | Entwickler | Das System muss beim Schreiben einer Inhaltsdatei im Entwicklungsmodus jede Zeile unverändert lassen, die keinen geänderten Wert enthält. | Unit-Test je Schreibfall (Polygonpunkt, Drehpunkt, `height`, `speed`, `duration`) mit je einer kompakt und einer eingerückt formatierten Datei: abweichende Zeilen ohne geänderten Wert: 0. Zeilenenden und Dateiende weichen in 0 Fällen vom Original ab. Validator: 0 Fehler. |
 
 ## 3. Entwicklungsprozess und Gates
 
