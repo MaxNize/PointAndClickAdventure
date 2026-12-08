@@ -3,7 +3,9 @@
 // e2e/fixtures/content, je Art getrennt und als Summe. Ansicht heißt eine der drei Ansichtsgruppen des Vertrags. Props
 // (FA-DEV-25) zählen nicht mit: Die Summe läuft nur über die vier Arten dieser Story.
 import { expect, test } from "@playwright/test";
-import { engineState } from "./helpers/raum";
+import { anchorOf, distance, engineState } from "./helpers/raum";
+import { actorMotion, assetLine, dragActor, extraActors } from "./helpers/einsetzen";
+import { animationCases } from "./helpers/testraum-animation";
 import { engineErrors, fixtureCharacters, openTestraum, playerActor, STAGE, waitForEpoch } from "./helpers/testraum";
 import { fixtureItemTypes, fixtureTiles, gallery, gallerySetting, missingViews, openGallery, shownTiles, TILE_KINDS, tiles } from "./helpers/testraum-galerie";
 
@@ -94,6 +96,17 @@ test("FA-DEV-23: Auf die Bühne: Raum wird Bühne, Gegenstand mit world.svg steh
   await waitForEpoch(page, 2);
   await expect(page.locator(`svg[data-room="${STAGE}"] [data-item="${item}"]`)).toHaveCount(1);
   await expect.poll(() => new URL(page.url()).searchParams.get("p")?.split(";").some((p) => p.startsWith(`i:${item}@`))).toBe(true);
+
+  // Das Werkzeug „Assets einsetzen“ (FA-DEV-18) kennt den so gesetzten Gegenstand: ziehen und entfernen.
+  const key = `gegenstand-${item}`;
+  await expect(assetLine(page, key)).toHaveAttribute("data-on-stage", "true");
+  const drop = await dragActor(page, key, { x: 700, y: 950 });
+  await waitForEpoch(page, 3);
+  expect(distance(await anchorOf(page, key), drop)).toBeLessThanOrEqual(2);
+  await assetLine(page, key).getByRole("button", { name: "Entfernen" }).click();
+  await waitForEpoch(page, 4);
+  await expect(extraActors(page)).toHaveCount(0);
+  expect(await engineErrors(page)).toEqual([]);
 });
 
 test("FA-DEV-23: Filter nach ID und nach Typ der Gegenstände", async ({ page }) => {
@@ -114,6 +127,44 @@ test("FA-DEV-23: Filter nach ID und nach Typ der Gegenstände", async ({ page })
   }
   for (const kind of ["room", "character-view"] as const) await expect(tiles(page, kind), kind).toHaveCount(expected[kind].length);
   await expect.poll(() => gallerySetting(page)).toEqual({ open: true, typ: type });
+});
+
+test("FA-DEV-23: Galerie und zurück: gesetzte Figur, erzwungene Schleife und Zeit bleiben, Leertaste im Filter bleibt im Feld", async ({ page }) => {
+  const [first] = fixtureCharacters();
+  // Eine Animation einer anderen Figur mit Vorderansicht, aus den Dateien berechnet.
+  const loop = animationCases().find((c) => c.character !== first && c.views.some((v) => v.view === "front" && v.tracks > 0))!;
+  expect(loop).toBeDefined();
+  const key = `figur-${loop.character}`;
+  const zeit = { tempo: 0.5 };
+  const query = [
+    `figur=${first}`, `p=c:${loop.character}@700,900,front`,
+    `w.animation=${encodeURIComponent(JSON.stringify({ actor: key, name: loop.name }))}`, `w.zeit=${encodeURIComponent(JSON.stringify(zeit))}`,
+  ].join("&");
+  await openTestraum(page, query);
+  const actor = page.locator(`svg[data-room="${STAGE}"] > g[data-actor="${key}"]`);
+  await expect(actor).toHaveAttribute("data-animation-forced", loop.name);
+  const before = await anchorOf(page, key);
+
+  await page.getByRole("tab", { name: "Asset-Galerie", exact: true }).click();
+  await expect(gallery(page)).toBeVisible();
+  await expect(page.locator(`svg[data-room="${STAGE}"]`)).toHaveCount(0);
+  // Leertaste im Filterfeld: ein Zeichen im Feld, keine Pause.
+  await page.getByTestId("galerie-filter").fill("figur");
+  await page.getByTestId("galerie-filter").press(" ");
+  await expect(page.getByTestId("galerie-filter")).toHaveValue("figur ");
+  await expect(page.getByTestId("testraum-zeit")).toHaveAttribute("data-paused", "false");
+
+  await page.getByRole("tab", { name: "Bühne", exact: true }).click();
+  await expect(actor).toHaveAttribute("data-animation-forced", loop.name);
+  expect(distance(await anchorOf(page, key), before)).toBeLessThanOrEqual(2);
+  expect((await actorMotion(page, key, 3000)).moving).toBe(true);
+  await expect(page.getByTestId("dev-testraum")).toHaveAttribute("data-epoch", "0");
+  const url = new URL(page.url()).searchParams;
+  expect(JSON.parse(url.get("w.zeit")!)).toEqual(zeit);
+  expect(JSON.parse(url.get("w.animation")!)).toEqual({ actor: key, name: loop.name });
+  expect(JSON.parse(url.get("w.galerie")!)).toEqual({ q: "figur " });
+  await expect(page.getByTestId("testraum-status")).not.toHaveAttribute("data-code", /.+/);
+  expect(await engineErrors(page)).toEqual([]);
 });
 
 for (const raw of ['{"bg":"rot"}', '{"__proto__":1}', '{"toString":1}']) {

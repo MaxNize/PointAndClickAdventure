@@ -22,7 +22,7 @@ const content = () => ({
     item("stein", "quest", "content/items/stein", { worldSvg: SVG }),
     item("leer", "quest", "content/items/leer", {}),
   ]),
-  rooms: new Map([["raum-b", { def: { id: "raum-b" }, svg: SVG, file: "content/rooms/raum-b/room.json" }], ["raum-a", { def: { id: "raum-a" }, svg: SVG, file: "content/rooms/raum-a/room.json" }]]),
+  rooms: new Map([["raum-b", { def: { id: "raum-b" }, svg: SVG, file: "content/rooms/raum-b/room.json" }], ["raum-a", { def: { id: "raum-a", props: [{ prop: "hocker", x: 100, y: 900 }] }, svg: SVG, file: "content/rooms/raum-a/room.json" }]]),
   characters: new Map([
     character("figur-a", { idle: anim("side", "front") }),
     character("figur-b", { idle: anim("front") }, ""),
