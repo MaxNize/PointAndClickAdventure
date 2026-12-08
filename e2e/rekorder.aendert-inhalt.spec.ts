@@ -73,8 +73,7 @@ test("FA-DEV-11: Anlegen und Löschen von walkthrough.json lösen weder Neuladen
     await page.evaluate(() => Object.assign(window, { faDev11NotReloaded: true }));
     navigations.length = 0;
 
-    fs.writeFileSync(WALKTHROUGH, `${JSON.stringify({ schemaVersion: 1, steps: [] }, null, 2)}
-`);
+    fs.writeFileSync(WALKTHROUGH, `${JSON.stringify({ schemaVersion: 1, steps: [] }, null, 2)}\n`);
     await page.waitForTimeout(1_500); // Vite meldet Dateiänderungen erst nach einigen hundert Millisekunden.
     expect(await servedByAdapter(baseURL!, "content/walkthrough.json")).toBe(false);
     fs.rmSync(WALKTHROUGH);
