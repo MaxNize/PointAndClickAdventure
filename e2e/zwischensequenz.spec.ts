@@ -135,8 +135,10 @@ test("FA-E-20: Sequenzstart schließt das Inventar-Menü und legt den Gegenstand
 // von layer-mid-block. Danach liegt sie im DOM vor beiden, egal ob die Sequenz durchläuft oder übersprungen wird.
 const drawOrderOf = (page: Page) =>
   page.locator("svg[data-room] > g").evaluateAll((gs) => gs.map((g) => g.id || g.getAttribute("data-actor")));
-const BEFORE = ["layer-background", "hotspots", "layer-mid-saeule", "gegenstand-kugel", "layer-mid-block", "player", B, "layer-foreground"];
-const AFTER = ["layer-background", "hotspots", "layer-mid-saeule", "gegenstand-kugel", B, "layer-mid-block", "player", "layer-foreground"];
+// Die Hocker des Testraums (y 770 bis 790, FA-E-28) liegen vor der Kugel und kreuzen den Weg von Figur B nicht.
+const PROPS = ["prop-2", "prop-0", "prop-1"];
+const BEFORE = ["layer-background", "hotspots", "layer-mid-saeule", ...PROPS, "gegenstand-kugel", "layer-mid-block", "player", B, "layer-foreground"];
+const AFTER = ["layer-background", "hotspots", "layer-mid-saeule", ...PROPS, "gegenstand-kugel", B, "layer-mid-block", "player", "layer-foreground"];
 
 function startBaselineCutscene(page: Page): Promise<Result> {
   return page.evaluate(() =>

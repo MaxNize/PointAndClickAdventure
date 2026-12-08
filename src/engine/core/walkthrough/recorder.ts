@@ -166,7 +166,7 @@ function createRecorder(runtime: Runtime): Recorder {
   untracked.push(...runtime.starts);
   runtime.events.on("startedAt", (e) => untracked.push(e.start));
   // Hot Reload (FA-DEV-08): Der Lösungsweg liefe gegen anderen Inhalt. Gleicher Inhalt zählt nicht, z. B. das erste
-  // Rendern oder der Hot Reload nach dem Speichern von walkthrough.json selbst (gehört nicht zum ContentIndex).
+  // Rendern. walkthrough.json selbst löst keinen Hot Reload aus, sie ist nicht im Glob des Browser-Adapters (#294).
   runtime.replaceContent = (next, nextErrors) => {
     if (next !== runtime.content && contentKey(next) !== contentKey(runtime.content)) untracked.push("Inhalt neu geladen");
     replaceContent(next, nextErrors);
