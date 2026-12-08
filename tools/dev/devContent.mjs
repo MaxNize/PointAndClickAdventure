@@ -1,13 +1,16 @@
 // Schreibweg für Werkzeuge im Browser (FA-DEV-10, Autoren-Workflow: Schreibweg). Ein Vite-Plugin nur für `serve`
 // hängt den Endpunkt /__dev/content an den Dev-Server, im Produktions-Build gibt es ihn nicht (FA-DEV-06).
 //   GET /__dev/content?path=content/<…>.json  liefert den Dateitext unverändert.
-//   PUT /__dev/content?path=content/<…>.json  Body: JSON (Content-Type application/json). Schreibt mit 2 Leerzeichen
-//                                             Einrückung und Zeilenumbruch am Ende, Schlüsselreihenfolge wie im Body.
+//   PUT /__dev/content?path=content/<…>.json  Body: das ganze Dokument als JSON (Content-Type application/json).
+//                                             Eine vorhandene Datei behält ihr Format (FA-DEV-26, jsonPreserve.mjs):
+//                                             Zeilen ohne geänderten Wert, Zeilenenden und Dateiende bleiben. Eine neue
+//                                             Datei bekommt 2 Leerzeichen Einrückung und \n am Ende.
 // Der Pfad ist logisch (`content/…`, wie in den Fehlermeldungen) und zeigt auf eine vorhandene .json-Datei im
 // Inhaltsordner (CONTENT_DIR). Neu anlegen darf PUT nur `CREATABLE`: den Lösungsweg aus dem Rekorder (FA-DEV-11).
 // SVG und andere Endungen schreibt der Endpunkt nie. Fehler: `{ code, message }`.
 import fs from "node:fs";
 import path from "node:path";
+import { preserveJson } from "./jsonPreserve.mjs";
 
 export const ENDPOINT = "/__dev/content";
 const PREFIX = "content/";
@@ -68,21 +71,29 @@ export function resolveContentPath(contentDir, logical, { create = false } = {})
   return file;
 }
 
-/** JSON-Text → Dateiinhalt im Projektformat. Wirft `dev.json-invalid`. */
-export function formatJson(text) {
-  let value;
+function parseBody(text) {
   try {
-    value = JSON.parse(text);
+    return JSON.parse(text);
   } catch (e) {
     throw new DevContentError("dev.json-invalid", 400, `Body ist kein gültiges JSON (${e.message})`);
   }
-  return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-/** Schreibt `text` als JSON in die Datei hinter `logical`, legt nur Dateien aus `CREATABLE` neu an. Liefert den absoluten Pfad. */
+/** JSON-Text → Inhalt einer neuen Datei: 2 Leerzeichen Einrückung, `\n` am Ende. Wirft `dev.json-invalid`. */
+export function formatJson(text) {
+  return `${JSON.stringify(parseBody(text), null, 2)}\n`;
+}
+
+/**
+ * Schreibt `text` als JSON in die Datei hinter `logical`, legt nur Dateien aus `CREATABLE` neu an. Eine vorhandene
+ * Datei behält ihr Format (FA-DEV-26). Ist sie selbst kein gültiges JSON, wird sie ganz neu geschrieben, mit ihrem
+ * Zeilenende und Dateiende. Liefert den absoluten Pfad.
+ */
 export function writeContentFile(contentDir, logical, text) {
   const file = resolveContentPath(contentDir, logical, { create: true });
-  fs.writeFileSync(file, formatJson(text));
+  const value = parseBody(text);
+  const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : undefined;
+  fs.writeFileSync(file, old === undefined ? `${JSON.stringify(value, null, 2)}\n` : preserveJson(old, value));
   return file;
 }
 

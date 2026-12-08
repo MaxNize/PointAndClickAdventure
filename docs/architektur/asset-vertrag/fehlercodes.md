@@ -129,6 +129,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `dev.origin-forbidden` | Schreibweg: Anfrage von einer fremden Website (FA-DEV-10) |
 | `dev.body-too-large` | Schreibweg: Body größer als 1 MB (FA-DEV-10) |
 | `dev.write-failed` | Schreibweg: Lesen oder Schreiben auf der Platte gescheitert (FA-DEV-10) |
+| `dev.preserve-failed` | Schreibweg, intern: Der Scanner versteht den alten Dateitext nicht. Die Datei wird ganz neu geschrieben, Zeilenende und Dateiende bleiben. Keine Meldung an das Werkzeug (FA-DEV-26) |
+| `dev.duplicate-key` | Schreibweg, intern: Ein Schlüssel steht in der alten Datei doppelt. Weiter wie bei `dev.preserve-failed` (FA-DEV-26) |
 | `dev.unreachable` | Werkzeug im Browser: Dev-Server nicht erreichbar (FA-DEV-10) |
 | `dev.room-invalid` | Raum-Overlay: `room.json` hat kein Objekt `walkable` (FA-DEV-10) |
 | `dev.character-invalid` | Drehpunkte setzen: `character.json` hat kein Objekt `pivots` (FA-DEV-10) |
