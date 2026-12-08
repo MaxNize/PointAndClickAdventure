@@ -18,6 +18,7 @@ const KIND_BY_HEADING = {
   "aktionen.md#Dialog": "dialog",
   "aktionen.md#Zwischensequenz": "cutscene",
   "gegenstand.md#Gegenstand": "item",
+  "prop.md#prop.json": "prop",
 };
 
 function contractExamples() {

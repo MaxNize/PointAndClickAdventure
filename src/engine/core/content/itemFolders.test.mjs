@@ -152,3 +152,17 @@ test("FA-G-12: der Punkt vor der Dateiendung ist maskiert, ein anderes Zeichen a
   ];
   for (const p of paths) assert.deepEqual(classifyPath(p), { kind: "unknown" }, p);
 });
+
+test("FA-G-12: quest und alchemie sind als Gegenstands-ID nicht möglich, weder flach noch im Typordner", () => {
+  for (const folder of ["quest", "alchemie"])
+    for (const id of ["quest", "alchemie"]) {
+      const file = `content/items/${folder}/${id}/item.json`;
+      assert.deepEqual(classifyPath(file), { kind: "unknown" }, file);
+      const files = THREE();
+      withItem(files, `${folder}/${id}`, item(id, folder));
+      const unknown = validateContent(files).errors.filter((e) => e.code === "content.unknown-file").map((e) => e.file);
+      assert.ok(unknown.includes(file), file);
+    }
+  // Flach ist `items/quest/item.json` der Typordner selbst, siehe Test oben.
+  assert.deepEqual(classifyPath("content/items/quest/item.json"), { kind: "unknown" });
+});

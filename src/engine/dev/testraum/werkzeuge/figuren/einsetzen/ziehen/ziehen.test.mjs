@@ -1,15 +1,17 @@
 // Tests zum Ziehen auf der Bühne (FA-DEV-18): Ein gesetzter Akteur folgt dem Zeiger und landet beim Loslassen genau
-// am Ablegepunkt im Setup, ein Klick wählt nur aus, `cancel` stellt zurück, der Klick nach dem Ziehen läuft nicht,
-// Doppelklick übernimmt eine gesetzte Figur als Spielfigur, ein verpasstes Loslassen lässt nichts hängen. Kontext und
-// Bühne sind Attrappen ohne DOM.
+// am Ablegepunkt im Setup, ein Klick wählt nur aus, `cancel` stellt zurück, der Klick nach dem Ziehen läuft nicht
+// (über den echten Zeiger-Router), `dblclick` übernimmt eine gesetzte Figur als Spielfigur, ein verpasstes Loslassen
+// lässt nichts hängen. Kontext und Bühne sind Attrappen ohne DOM.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { emptyContentIndex } from "../../../../../../core/content/load.ts";
 import { deriveContent } from "../../../../buehne/derive.ts";
 import { emptySetup, place } from "../../../../setup/setup.ts";
+import { createPointerRouter } from "../../../../shell/tool.ts";
 import { createDragHandler, DRAG_THRESHOLD_PX } from "./ziehen.ts";
 
 const base = {
-  rooms: new Map(), dialogs: new Map(), cutscenes: new Map(),
+  ...emptyContentIndex(),
   characters: new Map(["figur-a", "figur-b"].map((id) => [id, { def: { name: id }, svg: "<svg/>", file: "" }])),
   items: new Map([["kugel", { def: { name: "Kugel" }, worldSvg: "<svg/>", file: "" }]]),
 };
@@ -30,7 +32,9 @@ function fakeCtx() {
   };
   return { ctx, log };
 }
-const ev = (type, [x, y], actor, extra = {}) => ({
+/** Ereignis wie vom Zeiger-Router: `downActor` ist der Akteur unter dem `down` der Geste. */
+const ev = (type, [x, y], actor, extra = {}, downActor) => ({
+  ...(downActor ? { downActor } : {}),
   type, point: [x, y], ...(actor ? { actor } : {}),
   event: { button: 0, buttons: 1, pointerId: 7, clientX: x / 2, clientY: y / 2, detail: 1, ...extra },
 });
@@ -46,11 +50,24 @@ test("FA-DEV-18: Ziehen: Akteur folgt dem Zeiger, beim Loslassen genau am Ablege
   assert.equal(drag(ctx, ev("up", [1000.4, 900.6])), true);
   assert.equal(log.restaged.length, 1);
   assert.deepEqual(log.restaged[0].placed[0], { kind: "character", ref: "figur-b", x: 1000, y: 901, facing: "left" });
-  // Nach dem Loslassen: `cancel` (lostpointercapture) ändert nichts, das `click` derselben Geste ist verbraucht.
+  // Nach dem Loslassen ändert `cancel` (lostpointercapture) nichts.
   assert.equal(drag(ctx, ev("cancel", [1000, 900])), false);
-  assert.equal(drag(ctx, ev("click", [1000, 900])), true);
-  assert.equal(drag(ctx, ev("click", [1000, 900])), false, "ein späterer Klick läuft wieder");
   assert.equal(log.restaged.length, 1);
+});
+
+test("FA-DEV-18: über den Zeiger-Router: das click nach dem Ziehen ist verbraucht, ein Klick auf die freie Bühne läuft", () => {
+  const { ctx, log } = fakeCtx();
+  const tools = [{ id: "einsetzen", title: "", order: 20, onStagePointer: createDragHandler() }];
+  const route = createPointerRouter(() => tools, () => ctx);
+  assert.equal(route(ev("down", [300, 690], B)), true);
+  route(ev("move", [600, 800]));
+  assert.equal(route(ev("up", [600, 800])), true);
+  assert.equal(log.restaged.length, 1);
+  assert.equal(route(ev("cancel", [600, 800])), false);
+  assert.equal(route(ev("click", [600, 800])), true, "die Spielfigur läuft nicht los");
+  assert.equal(route(ev("down", [100, 900])), false);
+  assert.equal(route(ev("up", [100, 900])), false);
+  assert.equal(route(ev("click", [100, 900])), false, "Klick auf die freie Bühne lässt die Spielfigur laufen");
 });
 
 test("FA-DEV-18: Ziehen: Ablegepunkt außerhalb der begehbaren Fläche wird wie im Setup in die Fläche geholt", () => {
@@ -71,8 +88,9 @@ test("FA-DEV-18: Klick ohne Bewegung wählt nur aus, cancel mitten im Ziehen ste
   assert.equal(drag(ctx, { ...ev("move", [300, 690]), event: { buttons: 1, pointerId: 7, clientX: 150 + small, clientY: 345 } }), true);
   assert.deepEqual(log.placed, [], "unter der Schwelle bewegt sich nichts");
   drag(ctx, ev("up", [300, 690]));
-  assert.equal(drag(ctx, ev("click", [300, 690])), true);
+  assert.equal(drag(ctx, ev("click", [300, 690], undefined, {}, B)), true);
   assert.deepEqual(log.restaged, []);
+  assert.deepEqual(log.selected, [B], "gewählt für alle Werkzeuge");
 
   drag(ctx, ev("down", [300, 690], B));
   drag(ctx, ev("move", [800, 900]));
@@ -82,13 +100,14 @@ test("FA-DEV-18: Klick ohne Bewegung wählt nur aus, cancel mitten im Ziehen ste
   assert.deepEqual(log.restaged, []);
 });
 
-test("FA-DEV-18: Spielfigur, leere Bühne und rechte Taste gehören nicht dem Werkzeug", () => {
+test("FA-DEV-18: Spielfigur, Props, leere Bühne und rechte Taste gehören nicht dem Werkzeug", () => {
   const { ctx, log } = fakeCtx();
   const drag = createDragHandler();
   assert.equal(drag(ctx, ev("down", [960, 850], "player")), false);
   assert.equal(drag(ctx, ev("move", [970, 850])), false);
   assert.equal(drag(ctx, ev("click", [960, 850], "player")), false);
   assert.equal(drag(ctx, ev("down", [100, 100])), false);
+  assert.equal(drag(ctx, ev("down", [180, 780], "prop-0")), false, "Props sind keine Akteure des Werkzeugs");
   assert.equal(drag(ctx, ev("down", [300, 690], B, { button: 2 })), false);
   assert.deepEqual(log.selected, []);
 });
@@ -96,24 +115,23 @@ test("FA-DEV-18: Spielfigur, leere Bühne und rechte Taste gehören nicht dem We
 test("FA-DEV-18: Doppelklick auf eine gesetzte Figur macht sie zur Spielfigur, die bisherige steht an ihrer Stelle", () => {
   const { ctx, log } = fakeCtx();
   const drag = createDragHandler();
-  drag(ctx, ev("down", [300, 690], B));
-  drag(ctx, ev("up", [300, 690]));
-  drag(ctx, ev("click", [300, 690]));
-  assert.deepEqual(log.restaged, []);
-  drag(ctx, ev("down", [300, 690], B));
-  drag(ctx, ev("up", [300, 690]));
-  // Mit Pointer-Capture trifft das `click` die Bühne, nicht den Akteur.
-  assert.equal(drag(ctx, ev("click", [300, 690], undefined, { detail: 2 })), true);
+  for (let i = 0; i < 2; i++) {
+    drag(ctx, ev("down", [300, 690], B));
+    drag(ctx, ev("up", [300, 690], undefined, {}, B));
+    drag(ctx, ev("click", [300, 690], undefined, {}, B));
+  }
+  assert.deepEqual(log.restaged, [], "zwei Klicks übernehmen nicht");
+  // Mit Pointer-Capture trifft `dblclick` die Bühne, nicht den Akteur: Es zählt `downActor`.
+  assert.equal(drag(ctx, ev("dblclick", [300, 690], undefined, {}, B)), true);
   assert.equal(log.restaged.length, 1);
   assert.equal(log.restaged[0].player, "figur-b");
   assert.deepEqual(log.restaged[0].playerAt, { x: 300, y: 700, facing: "left" });
   assert.deepEqual(log.restaged[0].placed.find((p) => p.ref === "figur-a"), { kind: "character", ref: "figur-a", x: 960, y: 860, facing: "front" });
   assert.equal(log.selected.at(-1), "player");
 
-  drag(ctx, ev("down", [1500, 890], "gegenstand-kugel"));
-  drag(ctx, ev("up", [1500, 890]));
-  drag(ctx, ev("click", [1500, 890], undefined, { detail: 2 }));
-  assert.equal(log.restaged.length, 1, "Gegenstände werden keine Spielfigur");
+  assert.equal(drag(ctx, ev("dblclick", [1500, 890], undefined, {}, "gegenstand-kugel")), false, "Gegenstände werden keine Spielfigur");
+  assert.equal(drag(ctx, ev("dblclick", [960, 850], "player", {}, "player")), false);
+  assert.equal(log.restaged.length, 1);
 });
 
 test("FA-DEV-18: move ohne gedrückte Taste beendet ein hängendes Ziehen wie cancel, andere Zeiger zählen nicht", () => {

@@ -1,13 +1,12 @@
 // Werkzeug „Assets einsetzen“ des Testraums (FA-DEV-18, Architektur: Testraum): Liste der Figuren und Gegenstände,
-// „Alle aufstellen“ zum Größenvergleich, Übernehmen als Spielfigur und die Platzierung als Schnipsel für room.json.
+// „Alle aufstellen“ zum Größenvergleich und die Platzierung als Schnipsel für room.json.
 // Reine Funktionen, in Node testbar. Was auf der Bühne steht, kommt aus dem abgeleiteten Inhalt (geklemmt in die
 // begehbare Fläche, ohne die Spielfigur). Wo die Plätze liegen, rechnet aufstellung/aufstellung.ts.
 import type { ContentIndex } from "../../../../../core/content/load.ts";
-import type { GameState } from "../../../../../core/runtime/state.ts";
 import { stageEntry } from "../../../buehne/derive.ts";
 import { STAGE_ID } from "../../../buehne/studio.ts";
-import { placedKey, takeOver } from "../../../setup/capture.ts";
-import { place, removePlaced, type Placement, type Pose, type SetupChange, type TestraumSetup } from "../../../setup/setup.ts";
+import { placedKey } from "../../../setup/capture.ts";
+import { place, type Placement, type Pose, type SetupChange, type TestraumSetup } from "../../../setup/setup.ts";
 import { assetWidth, layout } from "./aufstellung/aufstellung.ts";
 
 type Kind = Placement["kind"];
@@ -86,13 +85,6 @@ export const placeAsset = (base: ContentIndex, kind: Kind, ref: string): SetupCh
 
 /** „Alle entfernen“: Die Spielfigur bleibt, auch versteckte Einträge (z. B. der Spielfigur) fallen weg. */
 export const removeAll: SetupChange = (s) => ({ ...s, placed: [] });
-
-/**
- * Eine gesetzte Figur wird Spielfigur (`takeOver`). Ein versteckter Eintrag der bisherigen Spielfigur in `placed`
- * (sie war gesetzt, bevor sie Spielfigur wurde) fällt vorher weg, sonst stünde sie mit der alten Pose zweimal darin.
- */
-export const adopt = (character: string, state: GameState): SetupChange => (s) =>
-  takeOver(removePlaced("character", s.player)(s), character, state);
 
 /** Platzierung des Akteurs `key` für `characters` bzw. `items` in room.json, gültig nach dem Raum-Schema, ganze Einheiten. */
 export function snippet(content: ContentIndex, key: string): string | undefined {

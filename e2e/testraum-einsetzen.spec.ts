@@ -2,10 +2,11 @@
 // = Anzahl Figuren + Anzahl Gegenstände mit `world.svg`. Nach dem Ziehen liegt der Akteur höchstens 2 Einheiten vom
 // Ablegepunkt. Nach dem Übernehmen ist die Spielfigur die angeklickte Figur. Nach dem Entfernen aller: zusätzliche
 // Akteure: 0.“ Ablegepunkt ist der Raumpunkt des Pixels, an dem die Maus losgelassen wurde (ein Pixel misst rund
-// 2 Einheiten). Die reine Logik testen einsetzen.test.mjs und ziehen/ziehen.test.mjs.
+// 2 Einheiten). Dazu das Zusammenspiel mit der Schleife aus FA-DEV-19 an einer gesetzten Figur und mit Props auf einem
+// Raum als Bühne. Die reine Logik testen einsetzen.test.mjs, aufstellung/aufstellung.test.mjs und ziehen/ziehen.test.mjs.
 import { expect, test } from "@playwright/test";
 import { anchorOf, distance, engineState } from "./helpers/raum";
-import { assetLine, clickActor, dragActor, einsetzenPanel, extraActors, fixtureCharactersWithSvg, fixtureItems, snippetOf, stageActors } from "./helpers/einsetzen";
+import { actorMotion, assetLine, clickActor, dragActor, einsetzenPanel, extraActors, fixtureCharactersWithSvg, fixtureItems, snippetOf, stageActors, stageProps } from "./helpers/einsetzen";
 import { engineErrors, fixtureCharacters, openTestraum, playerActor, waitForEpoch } from "./helpers/testraum";
 
 const [FIRST, SECOND] = fixtureCharacters();
@@ -105,4 +106,46 @@ test("FA-DEV-18: Doppelklick auf eine gesetzte Figur macht sie zur Spielfigur", 
   await waitForEpoch(page, 2);
   await expect(playerActor(page)).toHaveAttribute("data-character", SECOND!);
   await expect(extraActors(page)).toHaveCount(1);
+});
+
+test("FA-DEV-18: Klick wählt eine gesetzte Figur für das Animationsfeld, ihre Schleife läuft nur an ihr, nach Übernehmen verwaist sie", async ({ page }) => {
+  const id = "figur-c";
+  await openTestraum(page, `figur=${FIRST}&p=c:${id}@700,860,front`);
+  await clickActor(page, figur(id));
+  await expect(einsetzenPanel(page).getByTestId("einsetzen-auswahl")).toHaveAttribute("data-key", figur(id));
+  const animation = page.locator('[data-tool="animation"]');
+  await expect(animation.getByTestId("animation-akteur")).toContainText(figur(id));
+  await animation.locator('[data-animation-row="nicken"] [data-action="loop"]').click();
+  expect(new URL(page.url()).searchParams.get("w.animation")).toBe(JSON.stringify({ actor: figur(id), name: "nicken" }));
+
+  const placed = await actorMotion(page, figur(id));
+  expect(placed).toEqual({ forced: "nicken", animation: "nicken", moving: true });
+  const player = await actorMotion(page, "player", 300);
+  expect(player.forced, "die Spielfigur hat keine erzwungene Schleife").toBeNull();
+  expect(player.animation).not.toBe("nicken");
+  expect((await engineState(page)).player.path).toEqual([]);
+
+  // Übernehmen: Die Figur heißt jetzt `player`, die Schleife gilt weiter `figur-figur-c` und verwaist.
+  await einsetzenPanel(page).getByTestId("einsetzen-uebernehmen").click();
+  await waitForEpoch(page, 1);
+  await expect(playerActor(page)).toHaveAttribute("data-character", id);
+  await expect(playerActor(page)).not.toHaveAttribute("data-animation-forced", /.*/);
+  await expect(animation.getByTestId("animation-schleife")).toHaveAttribute("data-state", "off-stage");
+  expect(await engineErrors(page)).toEqual([]);
+});
+
+test("FA-DEV-18: Raum mit Props als Bühne: Props zählen nicht, Alle aufstellen und Ziehen gehen", async ({ page }) => {
+  await openTestraum(page, `figur=${FIRST}&buehne=testraum`);
+  const props = await stageProps(page).count();
+  expect(props, "der Testraum zeigt Props").toBeGreaterThan(0);
+  await expect(stageActors(page)).toHaveCount(1);
+  await einsetzenPanel(page).getByTestId("einsetzen-alle").click();
+  await waitForEpoch(page, 1);
+  await expect(stageActors(page)).toHaveCount(fixtureCharactersWithSvg().length + fixtureItems().filter((i) => i.worldSvg).length);
+  await expect(stageProps(page)).toHaveCount(props);
+  const drop = await dragActor(page, figur(SECOND!), { x: 900, y: 1000 });
+  await waitForEpoch(page, 2);
+  expect(distance(await anchorOf(page, figur(SECOND!)), drop)).toBeLessThanOrEqual(2);
+  await expect(stageProps(page)).toHaveCount(props);
+  expect(await engineErrors(page)).toEqual([]);
 });

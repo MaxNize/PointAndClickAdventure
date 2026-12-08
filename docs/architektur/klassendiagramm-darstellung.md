@@ -45,7 +45,7 @@ classDiagram
     class Actor {
         <<type>>
         key: string
-        kind: character oder item
+        kind: character, item oder prop
         ref: string
         x: number
         y: number

@@ -53,12 +53,12 @@ content/
   items/<gegenstand-id>/icon.svg       Inventar-Icon, viewBox 0 0 128 128, Pflicht
   items/quest/<gegenstand-id>/…        wie oben, nach Typ geordnet
   items/alchemie/<gegenstand-id>/…     wie oben, nach Typ geordnet
-  props/<kategorie>/<prop-id>/…        Deko: prop.json und prop.svg (erst ab FA-E-25)
+  props/<kategorie>/<prop-id>/…        Deko: prop.json und prop.svg, wiederverwendbar
   dialogs/<dialog-id>.json
   cutscenes/<sequenz-id>.json
 ```
 
-IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `oe`, `ue`, `ss`. Der Ordnername ist die ID. Ein Gegenstand liegt flach oder im Typordner `quest/` bzw. `alchemie/`, siehe [Gegenstand](../../architektur/asset-vertrag/gegenstand.md). Props beschreibt [Prop](../../architektur/asset-vertrag/prop.md). Lege dort nichts an, solange der Vertrag „gilt ab“ nennt, sonst meldet der Validator `content.unknown-file`.
+IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, Umlaute als `ae`, `oe`, `ue`, `ss`. Der Ordnername ist die ID. Ein Gegenstand liegt flach oder im Typordner `quest/` bzw. `alchemie/`, siehe [Gegenstand](../../architektur/asset-vertrag/gegenstand.md). Props beschreibt [Prop](../../architektur/asset-vertrag/prop.md): Ein Prop ist Deko ohne Verben, die `room.json` unter `props` beliebig oft platziert, auch gespiegelt.
 
 ## Einen Raum sichtbar machen
 

@@ -89,3 +89,36 @@ export async function clickActor(page: Page, key: string, clickCount = 1): Promi
 export async function snippetOf(page: Page): Promise<Record<string, unknown>> {
   return JSON.parse(await einsetzenPanel(page).getByTestId("einsetzen-schnipsel").inputValue()) as Record<string, unknown>;
 }
+
+/** Props auf der Bühne (`data-prop`). Sie zählen nicht als Akteure des Werkzeugs. */
+export const stageProps = (page: Page) => page.locator(`svg[data-room="${STAGE}"] > g[data-prop]`);
+
+export type ActorMotion = { forced: string | null; animation: string | null; moving: boolean };
+
+/**
+ * Beobachtet den Akteur `key` im Browser bis zu `ms` Millisekunden: erzwungene Schleife (`data-animation-forced`),
+ * laufende Animation und ob sich ein Teil der sichtbaren Ansicht von Frame zu Frame bewegt (transform, opacity).
+ */
+export function actorMotion(page: Page, key: string, ms = 1500): Promise<ActorMotion> {
+  return page.locator(`svg[data-room="${STAGE}"] > g[data-actor="${key}"]`).evaluate(
+    (outer, { key, ms }) =>
+      new Promise<ActorMotion>((resolve) => {
+        const pose = () =>
+          [...outer.querySelectorAll(`[id^="${key}--view-"]:not([display="none"]) [data-part]`)]
+            .filter((p) => p.getAttribute("data-part") !== "anchor")
+            .map((p) => `${p.getAttribute("transform")};${p.getAttribute("opacity")}`)
+            .join("|");
+        const done = (moving: boolean) =>
+          resolve({ forced: outer.getAttribute("data-animation-forced"), animation: outer.getAttribute("data-animation"), moving });
+        const start = performance.now();
+        const first = pose();
+        const frame = () => {
+          if (pose() !== first) return done(true);
+          if (performance.now() - start > ms) return done(false);
+          requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      }),
+    { key, ms },
+  );
+}

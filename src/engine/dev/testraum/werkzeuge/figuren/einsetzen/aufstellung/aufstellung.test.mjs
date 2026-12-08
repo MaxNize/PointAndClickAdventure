@@ -2,6 +2,7 @@
 // begehbaren Fläche, Breite aus der viewBox, mehrere Reihen bei vielen Figuren mit Mindestabstand.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { emptyContentIndex } from "../../../../../../core/content/load.ts";
 import { isInWalkable } from "../../../../../../core/geometry/polygon.ts";
 import { studioDef } from "../../../../buehne/studio.ts";
 import { DEFAULT_DEPTH } from "../../../../setup/setup.ts";
@@ -42,6 +43,7 @@ test("FA-DEV-18: Plätze gleichmäßig über die Gesamtlänge der Abschnitte, ke
 
 test("FA-DEV-18: Breite eines Assets aus Höhe und viewBox, Gegenstand aus der viewBox", () => {
   const base = {
+    ...emptyContentIndex(),
     characters: new Map([["a", { def: { height: 500 }, svg: '<svg viewBox="0 0 100 200">' }], ["b", { def: { height: 300 } }]]),
     items: new Map([["k", { worldSvg: "<svg viewBox='-5 -5 60 60'/>" }], ["x", {}]]),
   };

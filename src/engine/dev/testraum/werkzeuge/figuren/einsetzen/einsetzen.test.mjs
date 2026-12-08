@@ -4,17 +4,18 @@
 // Gerechnet auf dem abgeleiteten Inhalt wie im Browser. Die Lage der Plätze testet aufstellung/aufstellung.test.mjs.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { emptyContentIndex } from "../../../../../core/content/load.ts";
 import { parseContent } from "../../../../../core/schema/index.ts";
 import { deriveContent } from "../../../buehne/derive.ts";
 import { STAGE_ID } from "../../../buehne/studio.ts";
-import { captureSetup } from "../../../setup/capture.ts";
+import { captureSetup, takeOver } from "../../../setup/capture.ts";
 import { emptySetup, place, setPlayer, setStage } from "../../../setup/setup.ts";
-import { adopt, assetRows, lineUp, lineUpPlan, NO_CHARACTER_SVG, NO_WORLD_SVG, placeAsset, PLAYER_REASON, removeAll, snippet, stagePlacements } from "./einsetzen.ts";
+import { assetRows, lineUp, lineUpPlan, NO_CHARACTER_SVG, NO_WORLD_SVG, placeAsset, PLAYER_REASON, removeAll, snippet, stagePlacements } from "./einsetzen.ts";
 
 const character = (name, svg = "<svg/>") => ({ def: { name, height: 300 }, ...(svg ? { svg } : {}), file: "" });
 const item = (name, worldSvg) => ({ def: { name }, ...(worldSvg ? { worldSvg } : {}), file: "" });
 const base = (extra = {}) => ({
-  rooms: new Map(), dialogs: new Map(), cutscenes: new Map(),
+  ...emptyContentIndex(),
   characters: new Map([["figur-c", character("C")], ["figur-a", character("A")], ["figur-b", character("B")]]),
   items: new Map([["trank", item("Trank")], ["kugel", item("Kugel", "<svg/>")]]),
   ...extra,
@@ -96,7 +97,7 @@ test("FA-DEV-18: Übernehmen nach Wechsel der Spielfigur: die bisherige steht ei
   assert.equal(s.placed.length > 0, true, "„Alle entfernen“ bleibt aktiv, solange etwas in placed steht");
   const walked = state({ x: 1500, y: 950, facing: "right" });
   s = placeAsset(b, "character", "figur-a")(captureSetup(s, walked));
-  const next = adopt("figur-a", walked)(captureSetup(s, walked));
+  const next = takeOver(captureSetup(s, walked), "figur-a", walked);
   assert.equal(next.player, "figur-a");
   assert.deepEqual(next.placed.filter((p) => p.ref === "figur-b"), [{ kind: "character", ref: "figur-b", x: 1500, y: 950, facing: "right" }]);
   assert.deepEqual(stagePlacements(deriveContent(b, next)).get("figur-figur-b"), { kind: "character", ref: "figur-b", x: 1500, y: 950, facing: "right" });
