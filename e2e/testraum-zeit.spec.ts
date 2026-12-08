@@ -5,7 +5,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { anchorOf, distance, waitForEngine } from "./helpers/raum";
 import { clickStage, engineErrors, fixtureCharacters, openTestraum, playerActor } from "./helpers/testraum";
-import { measuredSpeed, movedFrom, partTransforms, playerPoint, setPaused, zeitPanel } from "./helpers/testraumZeit";
+import { measuredSpeed, movedFrom, partTransforms, settledTransforms, playerPoint, setPaused, zeitPanel } from "./helpers/testraumZeit";
 
 // Flache Tiefe (Skala überall 1): Ein Frame Laufen ist genau `speed` / 60 Einheiten. Die Figuren des Testinhalts
 // laufen mit `speed` 300, also 5 Einheiten je Frame. Das Ziel liegt weit weg auf derselben Höhe, der Weg ist gerade.
@@ -52,7 +52,8 @@ test("FA-DEV-20: ein Einzelschritt bewegt die Figur um genau einen Frame, die An
   await page.getByTestId("zeit-schritt").click();
   const after = await movedFrom(page, before);
   expect(distance(after, before), "ein Frame Laufen").toBeCloseTo(FRAME_UNITS, 6);
-  const stepped = await partTransforms(page);
+  // Der Schritt wirkt erst im nächsten Frame der Uhr: warten, bis die Pose über zwei Frames gleich bleibt (#304).
+  const stepped = await settledTransforms(page);
   await page.waitForTimeout(300);
   expect(distance(await playerPoint(page), after), "nach dem Schritt steht die Figur wieder").toBe(0);
 
@@ -135,7 +136,9 @@ test("FA-DEV-20: erzwungene Schleife (FA-DEV-19) läuft in Zeitlupe, steht in de
 
   // Einzelschritte, bis sich der Kopf sichtbar bewegt (an den Umkehrpunkten ändert ein Frame kaum etwas).
   await expect.poll(async () => (await page.keyboard.press("."), partTransforms(page))).not.toEqual(paused);
-  const stepped = await partTransforms(page);
+  // Der letzte Tastendruck wirkt erst im nächsten Frame der Uhr: Ohne dieses Warten liegt die Lesung mal vor, mal nach
+  // dem letzten Schritt, und die Kontrolle 300 ms später sieht einen Frame Unterschied (#304).
+  const stepped = await settledTransforms(page);
   await page.waitForTimeout(300);
   expect(await partTransforms(page), "nach den Schritten steht sie wieder").toEqual(stepped);
   await expect(playerActor(page)).toHaveAttribute("data-animation-forced", "nicken");
