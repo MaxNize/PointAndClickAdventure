@@ -42,7 +42,7 @@ Jede Story ergänzt hier ihren Abschnitt, sobald sie umgesetzt ist.
 
 `npm run dev` starten, `/?dev=testraum` öffnen. Links wählt das Feld **Figur** die Spielfigur, ein Linksklick auf die Bühne lässt sie laufen. Die neue Figur steht dort, wo die alte stand. Fehlt `animations.json`, steht die Figur ohne Animation und das Feld sagt das. Fehler des Validators zur Figur stehen darunter, alle Inhaltsfehler zum Aufklappen unten, die Statuszeile zeigt das letzte Fehler-Ereignis. Der Kopf verlinkt die Figuren-Vorschau und umgekehrt.
 
-**URL:** `?dev=testraum&figur=<id>&at=<x>,<y>,<blick>&buehne=studio|<raum>&tiefe=<fernY>,<fernSkala>,<nahY>,<nahSkala>&p=c:<figur>@<x>,<y>,<blick>;i:<gegenstand>@…&w.<werkzeug>=<JSON>`. Ohne `figur` gilt die Spielfigur aus `game.json`, sonst die erste Figur nach ID, ohne `buehne` das Studio. `tiefe` steht nur da, wenn sie von der Vorgabe abweicht. Unbekannte IDs fallen weg (`testraum.ref-unknown`), unlesbare Werte auch (`testraum.param-invalid`). Kodieren und Dekodieren sind verlustfrei (`setup/url.ts`).
+**URL:** `?dev=testraum&figur=<id>&at=<x>,<y>,<blick>&buehne=_studio|<raum>&tiefe=<fernY>,<fernSkala>,<nahY>,<nahSkala>&p=c:<figur>@<x>,<y>,<blick>;i:<gegenstand>@…&w.<werkzeug>=<JSON>`. Ohne `figur` gilt die Spielfigur aus `game.json`, sonst die erste Figur nach ID. Das Studio heißt `buehne=_studio`, keine gültige ID, damit ein Raum namens `studio` nicht kollidiert. Ohne `buehne` gilt das Studio. `tiefe` steht nur da, wenn sie von der Vorgabe abweicht. Unbekannte IDs fallen weg (`testraum.ref-unknown`), unlesbare Werte auch (`testraum.param-invalid`). Kodieren und Dekodieren sind verlustfrei (`setup/url.ts`).
 
 **Setup und Laufzeit:** Das Setup ist die Wahrheit, die Laufzeit Wegwerfware (`laufzeit/useStage.ts`). Dev-Code ändert `runtime.state` nie direkt.
 
@@ -52,31 +52,56 @@ Jede Story ergänzt hier ihren Abschnitt, sobald sie umgesetzt ist.
 | `update(change)` | Definitionen und Werkzeug-Einstellungen | gleiche Laufzeit, `replaceContent` mit neu abgeleitetem Inhalt. Die Bühne wird nur neu gebaut, wenn sich Raum, Figuren, Gegenstände oder Spielfigur im abgeleiteten Inhalt ändern. Ändert `change` doch die Aufstellung, gilt `restage` |
 | neuer Inhalt (Hot Reload) | Datei unter `content/` gespeichert | wie `update` |
 
-Die Laufzeit entsteht mit `createRuntime(abgeleitet, { room: "_buehne", spawn: "start" }, [])`, ohne Speicher: Der Testraum berührt den Spielstand nie. `window.__engine` hängt ohne Rekorder an (`installTestHandle(runtime, { record: false })`), im selben Commit wie die Bühne. Die Uhr (`laufzeit/stageClock.ts`) fängt Ausnahmen je Frame ab und meldet `render.frame-failed`, die Schleife läuft weiter.
+Die Laufzeit entsteht mit `createRuntime(abgeleitet, { room: "_buehne", spawn: "start" }, [])`, ohne Speicher: Der Testraum berührt den Spielstand nie. `window.__engine` hängt ohne Rekorder an (`installTestHandle(runtime, { record: false })`), im selben Commit wie die Bühne. Die Uhr (`laufzeit/stageClock.ts`) treibt `tick` (Bewegung, Sprechdauer, Effekte), fängt Ausnahmen je Frame ab und meldet `render.frame-failed`, die Schleife läuft weiter. Figuren- und Raumanimationen laufen auf dem GSAP-Ticker, nicht über diese Uhr: Ein Zeitwerkzeug muss GSAP selbst anhalten bzw. skalieren, und Ausnahmen aus GSAP-Callbacks fängt `stageClock` nicht. Wirft der Aufbau oder das Binden der Bühne, meldet die Statuszeile `render.room-failed`.
 
-**Abgeleiteter Inhalt** (`buehne/derive.ts`): `deriveContent(base, setup, steps)` baut ohne Zod einen `ContentIndex` mit nur der Bühne `_buehne` und `game = { ...(base.game ?? DEFAULT_GAME), startRoom: "_buehne", startSpawn: "start", player }`. Gesetzte Assets kommen als `characters`/`items` der Bühne dazu, wenn es sie gibt, sie nicht die Spielfigur sind, ein Gegenstand `world.svg` hat und je `ref` nur das erste. `playerAt` holt `closestWalkablePoint` in die Fläche. Danach laufen die `derive`-Schritte der Werkzeuge.
+**Abgeleiteter Inhalt** (`buehne/derive.ts`): `deriveContent(base, setup, steps)` baut ohne Zod einen `ContentIndex` mit nur der Bühne `_buehne` und `game = { ...(base.game ?? DEFAULT_GAME), startRoom: "_buehne", startSpawn: "start", player }`. Gesetzte Assets kommen als `characters`/`items` der Bühne dazu, wenn es sie gibt, sie nicht die Spielfigur sind, ein Gegenstand `world.svg` hat und je `ref` nur das erste. `closestWalkablePoint` holt sie und `playerAt` in die begehbare Fläche, `walkTo` ist der Platz selbst. Danach laufen die `derive`-Schritte der Werkzeuge.
 
 **Studio** (`buehne/studio.ts`): heller, neutraler Hintergrund für dunkle Scherenschnitt-Figuren, Boden mit Raster und Horizont bei y = 560, begehbar ist der Boden (40 bis 1880 × 600 bis 1050), Spawn `start` bei (960, 860). Tiefe aus dem Setup, Vorgabe fern y 600 Skala 0,5, nah y 1040 Skala 1. `stageFromRoom` (`buehne/stageRoom.ts`) macht einen Raum des Inhalts zur Bühne ohne Hotspots, Ausgänge, `onEnter` und Platzierungen, mit Spawn `start`. Wählbar wird das mit FA-DEV-24.
 
 ### Ein Werkzeug anlegen
 
-Ordner `src/engine/dev/testraum/werkzeuge/<gruppe>/<werkzeug>/` mit `index.ts`, Default-Export ein `TestraumTool` (`shell/tool.ts`, Typen auch aus `testraum/index.ts`). `werkzeuge.ts` findet es per `import.meta.glob`, keine gemeinsame Datei ändert sich. Gruppen: `figuren/` (figur, einsetzen, animation, werte) und `ansicht/` (zeit, hilfslinien, galerie, buehnenwahl). `order` in dieser Reihenfolge: 10, 20, …, 80. Vorlage ist `werkzeuge/figuren/figur/`.
+Ordner `src/engine/dev/testraum/werkzeuge/<gruppe>/<werkzeug>/` mit `index.ts`, Default-Export ein `TestraumTool`. `werkzeuge.ts` findet es per `import.meta.glob`. Gruppen: `figuren/` (figur, einsetzen, animation, werte) und `ansicht/` (zeit, hilfslinien, galerie, buehnenwahl), `order` in dieser Reihenfolge 10, 20, …, 80. Vorlage ist `werkzeuge/figuren/figur/`. Typen und Werte (`actorRef`, `STAGE_TAB`, `toolSetting`) kommen aus `shell/tool.ts`, nicht aus `testraum/index.ts` (sonst Zyklus über `Testraum.tsx`).
 
-| Feld | Wirkung |
-|---|---|
-| `Panel` | Feld in der Seitenleiste, `<section data-tool="<id>">` |
-| `Overlay` | eigenes `<svg viewBox="0 0 1920 1080">` über der Bühne, Koordinaten wie der Raum. Die Ebene lässt Zeigerereignisse durch (`pointer-events: none`), das Werkzeug setzt sie, wo es sie braucht |
-| `Main` | Hauptansicht als eigener Reiter neben „Bühne“ |
-| `onStagePointer(ctx, e)` | `down`, `move`, `up`, `click` auf der Bühne mit Punkt in Raumeinheiten und Akteur (`data-actor`), vor dem Laufen. `true` verbraucht das Ereignis, ein verbrauchtes `down` auch das folgende `click`. Wirft das Werkzeug: `testraum.tool-failed` |
-| `derive` | `(content, setup) => content` auf dem abgeleiteten Inhalt |
-| `wrapClock(clock)` | legt sich um die Uhr, außen um `stageClock` |
-| `setup.tools[id]` | eigene Einstellung, als `w.<id>=<JSON>` in der URL. Ändern mit `ctx.update(setTool(id, wert))`, prüfen muss das Werkzeug selbst |
+Regeln, damit die Folgestories parallel und ohne Konflikt arbeiten:
 
-`TestraumContext`: `base` (geladener Inhalt und Fehler), `content` (abgeleitet), `setup`, `update`, `restage`, `runtime`, `scene` (gebaute Bühne), `selected`/`select` (Akteur, anfangs `player`), `report` (Statuszeile). Reine Änderungen am Setup: `setPlayer`, `setPlayerAt`, `place`, `removePlaced`, `movePlaced`, `setStage`, `setStudioDepth`, `setTool` (`setup/setup.ts`), dazu `captureSetup` und `takeOver` (`setup/capture.ts`).
+- Eigenes CSS liegt im Werkzeugordner und wird dort importiert. `testraum.css` bleibt unangetastet.
+- E2E-Helfer eines Werkzeugs kommen in eine eigene Datei unter `e2e/helpers/`. `e2e/helpers/testraum.ts` bleibt unangetastet.
+- Ein `derive`-Schritt liefert bei gleicher Einstellung dieselben Referenzen (memoisieren). Sonst baut jedes `update` die Bühne neu.
+- Jede Story ergänzt hier nur ihren eigenen Abschnitt und in den [Fehlercodes](asset-vertrag/fehlercodes.md) nur eigene Zeilen.
+- Aufstellung ändern nur über `ctx.restage`, Einstellungen über `ctx.update(setTool(id, wert))`, als `w.<id>=<JSON>` in der URL. Prüfen muss das Werkzeug seine Einstellung selbst.
 
-**Tests:** Unit-Tests liegen neben dem Code. E2E-Helfer in `e2e/helpers/testraum.ts`: `openTestraum`, `playerActor`, `waitForEpoch`, `clickStage` und `walkTo` (Ziel ist der Raumpunkt des geklickten Pixels, ein Pixel misst auf der Bühne mehr als 2 Einheiten), `stageValues`, `engineErrors`, `fixtureCharacters`. Anker und Zustand wie im Spiel aus `e2e/helpers/raum.ts`. Hot Reload erreicht die Seite per Fast Refresh ohne Neuladen (`e2e/testraum.aendert-inhalt.spec.ts`). `tools/dev/auslieferung.test.mjs` baut für die Produktion und prüft, dass Testraum und Figuren-Vorschau fehlen.
+```ts
+type TestraumTool = {
+  id: string; title: string; order: number;
+  Panel?: ComponentType<{ ctx: TestraumContext }>;   // Feld in der Seitenleiste, <section data-tool="<id>">
+  Overlay?: ComponentType<{ ctx: TestraumContext }>; // eigenes <svg viewBox="0 0 1920 1080"> über der Bühne, pointer-events: none
+  Main?: ComponentType<{ ctx: TestraumContext }>;    // Hauptansicht als Reiter neben „Bühne“, hängt die Bühne aus
+  onStagePointer?(ctx: TestraumContext, e: StagePointer): boolean; // true = verbraucht, vor dem Laufen per Klick
+  derive?: DeriveStep;                               // (content, setup) => ContentIndex
+  wrapClock?(clock: Clock, ctx: () => TestraumContext): Clock; // einmal beim Laden, ctx() je Frame aktuell
+};
+type TestraumContext = {
+  base: { content: ContentIndex; errors: readonly ContentError[] }; // geladener Inhalt
+  content: ContentIndex;               // abgeleitet, nur der Raum _buehne
+  setup: TestraumSetup;
+  update(change: SetupChange): void;   // gleiche Laufzeit, bei geänderter Aufstellung wie restage
+  restage(change: SetupChange): void;  // Posen übernehmen, neue Laufzeit, data-epoch + 1
+  runtime: Runtime;
+  scene: BuiltRoom | undefined;
+  selected: string; select(actor: string): void;  // Akteur-Schlüssel, verschwindet er: wieder "player"
+  tab: string; showTab(id: string): void;         // STAGE_TAB oder id eines Werkzeugs mit Main
+  report(error: RuntimeError): void;              // Statuszeile
+};
+type StagePointer = { point: Point; actor?: string } & // Raumeinheiten, data-actor unter dem Zeiger
+  ({ type: "down" | "move" | "up" | "cancel"; event: PointerEvent } | { type: "click"; event: MouseEvent });
+```
+
+Ein verbrauchtes `down` verbraucht auch das folgende `click`. `cancel` kommt bei `pointercancel` und `lostpointercapture` (auch nach dem `up` einer Geste mit Pointer-Capture). Wirft ein Werkzeug: `testraum.tool-failed`. Ohne Spielfigur schluckt die Bühne jeden Klick. `actorRef(ctx, key)` liefert zu einem Akteur-Schlüssel `{ kind, ref }` (Figur- bzw. Gegenstands-ID, auch für `player`) oder `undefined`. Reine Änderungen am Setup: `setPlayer`, `setPlayerAt`, `place`, `removePlaced`, `movePlaced`, `setStage`, `setStudioDepth`, `setTool` (`setup/setup.ts`), dazu `captureSetup` und `takeOver` (`setup/capture.ts`).
+
+**Tests:** Unit-Tests liegen neben dem Code. E2E-Helfer in `e2e/helpers/testraum.ts`: `openTestraum`, `playerActor`, `waitForEpoch`, `clickStage` und `walkTo` (Ziel ist der Raumpunkt des geklickten Pixels, ein Pixel misst auf der Bühne mehr als 2 Einheiten, `unitsPerPixel`), `stageValues`, `engineErrors`, `fixtureCharacters`. Anker und Zustand wie im Spiel aus `e2e/helpers/raum.ts`. Hot Reload erreicht die Seite per Fast Refresh ohne Neuladen (`e2e/testraum.aendert-inhalt.spec.ts`). `tools/dev/auslieferung.test.mjs` baut für die Produktion und prüft, dass Testraum und Figuren-Vorschau fehlen, auch ihr CSS.
 
 ## Grenzen
 
 - Je Figur steht höchstens ein Exemplar auf der Bühne, weil der Schlüssel eines Akteurs aus der Figur-ID entsteht.
 - Gegenstände ohne `world.svg` lassen sich nicht auf die Bühne setzen. Sie erscheinen in der Galerie.
+- `src/engine/dev/` hat mit `testraum/` sechs Unterordner, einen mehr als EP-25 erlaubt. Das Gate gibt es noch nicht, der Umbau der Dev-Ordner ist eine eigene Aufgabe.

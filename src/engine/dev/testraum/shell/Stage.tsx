@@ -3,13 +3,18 @@
 // (`Overlay`) und die Textblase. Ein Capture-Listener gibt Zeigerereignisse zuerst an die Werkzeuge (`onStagePointer`).
 // Verbraucht keines das Ereignis, läuft der normale Klick.
 import { useEffect, useLayoutEffect, useRef } from "react";
-import type { Point } from "../../../core/schema/index.ts";
+import type { RuntimeError } from "../../../core/runtime/events.ts";
+import type { Runtime } from "../../../core/runtime/runtime.ts";
+import type { BuiltRoom } from "../../../render/roomSvg.ts";
 import { bindRoom, toRoomPoint } from "../../../render/bindRoom.ts";
 import { SpeechBubble } from "../../../render/SpeechBubble/index.ts";
 import { STAGE_ID } from "../buehne/studio.ts";
+import { STUDIO_PARAM } from "../setup/url.ts";
 import { createPointerRouter, type StagePointer, type TestraumContext, type TestraumTool } from "./tool.ts";
 
-const EVENTS = { pointerdown: "down", pointermove: "move", pointerup: "up", click: "click" } as const;
+const EVENTS = {
+  pointerdown: "down", pointermove: "move", pointerup: "up", pointercancel: "cancel", lostpointercapture: "cancel", click: "click",
+} as const;
 
 /** Wert für `data-depth`: Tiefe der gezeigten Bühne, z. B. für den E2E-Vergleich nach Neuladen. */
 function depthOf(ctx: TestraumContext): string {
@@ -17,16 +22,25 @@ function depthOf(ctx: TestraumContext): string {
   return d ? `${d.far.y},${d.far.scale},${d.near.y},${d.near.scale}` : "";
 }
 
+/** DOM-Ereignis → `StagePointer`, `undefined` ohne Raumpunkt. `click` ist ein MouseEvent, alles andere ein PointerEvent. */
+function toStagePointer(event: Event, svg: SVGSVGElement): StagePointer | undefined {
+  const e = event as MouseEvent;
+  const point = toRoomPoint(svg, e.clientX, e.clientY);
+  if (!point) return undefined;
+  const actor = (e.target as Element | null)?.closest?.("[data-actor]")?.getAttribute("data-actor") ?? undefined;
+  const at = { point, ...(actor ? { actor } : {}) };
+  const type = EVENTS[event.type as keyof typeof EVENTS];
+  return type === "click" ? { ...at, type, event: e } : { ...at, type, event: e as PointerEvent };
+}
+
 /** Hängt die Zeiger-Listener an `host` (Capture). Ohne Spielfigur verbraucht die Bühne jeden Klick selbst. */
 function bindPointers(host: HTMLElement, svg: SVGSVGElement, route: (e: StagePointer) => boolean, ctx: () => TestraumContext) {
   const listener = (event: Event) => {
-    const e = event as MouseEvent;
-    const point: Point | undefined = toRoomPoint(svg, e.clientX, e.clientY);
-    if (!point) return;
-    const actor = (e.target as Element | null)?.closest?.("[data-actor]")?.getAttribute("data-actor") ?? undefined;
-    const type = EVENTS[event.type as keyof typeof EVENTS];
-    const consumed = route({ type, point, ...(actor ? { actor } : {}), event: e });
-    if (consumed || (type === "click" && ctx().setup.player === "")) {
+    const pointer = toStagePointer(event, svg);
+    if (!pointer) return;
+    const consumed = route(pointer);
+    if (consumed || (pointer.type === "click" && ctx().content.game?.player === "")) {
+      const e = pointer.event;
       e.stopPropagation();
       e.preventDefault();
     }
@@ -37,18 +51,30 @@ function bindPointers(host: HTMLElement, svg: SVGSVGElement, route: (e: StagePoi
   };
 }
 
+/**
+ * Hängt die Szene in `host` und bindet sie an die Laufzeit. Ohne Szene bleibt der Host leer. Wirft `layout` oder
+ * `bindRoom`, meldet die Statuszeile `render.room-failed`, die Seite bleibt stehen.
+ */
+function mount(host: HTMLElement | null, scene: BuiltRoom | undefined, runtime: Runtime, report: (e: RuntimeError) => void) {
+  if (!host) return undefined;
+  host.replaceChildren(...(scene ? [scene.element] : []));
+  if (!scene) return undefined;
+  try {
+    scene.layout();
+    return bindRoom(scene, runtime);
+  } catch (e) {
+    report({ code: "render.room-failed", message: `Bühne: ${e instanceof Error ? e.message : String(e)}` });
+    return undefined;
+  }
+}
+
 export function Stage({ ctx, tools }: { ctx: TestraumContext; tools: readonly TestraumTool[] }) {
   const host = useRef<HTMLDivElement>(null);
   const latest = useRef({ ctx, tools });
   latest.current = { ctx, tools };
   const { scene, runtime, content } = ctx;
 
-  useLayoutEffect(() => {
-    if (!scene || !host.current) return;
-    host.current.replaceChildren(scene.element);
-    scene.layout();
-    return bindRoom(scene, runtime);
-  }, [scene, runtime]);
+  useLayoutEffect(() => mount(host.current, scene, runtime, (e) => latest.current.ctx.report(e)), [scene, runtime]);
 
   useEffect(() => {
     if (!scene || !host.current) return;
@@ -58,7 +84,7 @@ export function Stage({ ctx, tools }: { ctx: TestraumContext; tools: readonly Te
 
   const stage = ctx.setup.stage;
   return (
-    <div className="tr-stage" data-stage={stage.kind === "studio" ? "studio" : stage.id} data-depth={depthOf(ctx)}>
+    <div className="tr-stage" data-stage={stage.kind === "studio" ? STUDIO_PARAM : stage.id} data-depth={depthOf(ctx)}>
       <div ref={host} className="room tr-stage-room" />
       <div className="tr-overlays">
         {tools.map(({ id, Overlay }) => (Overlay ? <Overlay key={id} ctx={ctx} /> : null))}

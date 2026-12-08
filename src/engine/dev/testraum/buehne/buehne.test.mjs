@@ -79,3 +79,17 @@ test("FA-DEV-17: Platzierungen gefiltert, playerAt in die begehbare Fläche geho
   const step = (content, s) => ({ ...content, game: { ...content.game, title: `Schritt ${s.player}` } });
   assert.equal(deriveContent(base, place(at("kugel", "item"))(setup), [step]).game.title, "Schritt figur-a");
 });
+
+test("FA-DEV-17: gesetzte Assets außerhalb der begehbaren Fläche stehen am nächsten Punkt darin", () => {
+  const base = contentWith([], {
+    characters: new Map([["figur-a", { def: {}, file: "" }], ["figur-b", { def: {}, file: "" }]]),
+    items: new Map([["kugel", { def: {}, worldSvg: "<svg/>", file: "" }]]),
+  });
+  const setup = { ...emptySetup("figur-a"), placed: [
+    { kind: "character", ref: "figur-b", x: 960, y: 100, facing: "left" },
+    { kind: "item", ref: "kugel", x: 2500, y: 800, facing: "front" },
+  ] };
+  const room = deriveContent(base, setup).rooms.get(STAGE_ID).def;
+  assert.deepEqual(room.characters.map(({ x, y, walkTo }) => [x, y, walkTo]), [[960, 600, { x: 960, y: 600 }]]);
+  assert.deepEqual(room.items.map(({ x, y, walkTo }) => [x, y, walkTo]), [[1880, 800, { x: 1880, y: 800 }]]);
+});

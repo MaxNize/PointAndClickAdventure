@@ -16,6 +16,7 @@ const DEV_ONLY = [
   ["dev-testraum", "src/engine/dev/testraum/Testraum.tsx"],
   ["_buehne", "src/engine/dev/testraum/buehne/studio.ts"],
   ["figuren-vorschau", "src/engine/dev/figuren-vorschau/FigurenVorschau.tsx"],
+  [".tr-stage", "src/engine/dev/testraum/testraum.css"],
 ];
 /** Steht im Einstieg main.tsx und muss deshalb im Build stehen. */
 const SHIPPED = "render.root_missing";

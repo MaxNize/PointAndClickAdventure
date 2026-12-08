@@ -51,6 +51,11 @@ export async function clickStage(page: Page, at: RoomPoint): Promise<RoomPoint> 
   return target;
 }
 
+/** Größe eines Bildschirmpixels auf der Bühne in Raumeinheiten, aus der gemessenen Breite der gezeigten viewBox. */
+export async function unitsPerPixel(page: Page): Promise<number> {
+  return page.locator(`svg[data-room="${STAGE}"]`).evaluate((el) => 1 / (el as SVGSVGElement).getScreenCTM()!.a);
+}
+
 /** Klick wie `clickStage`, wartet, bis die Spielfigur steht. Liefert das Ziel in Raumeinheiten. */
 export async function walkTo(page: Page, at: RoomPoint): Promise<RoomPoint> {
   const target = await clickStage(page, at);

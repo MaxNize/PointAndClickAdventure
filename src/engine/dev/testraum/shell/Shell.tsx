@@ -1,7 +1,6 @@
 // Rahmen des Testraums (FA-DEV-17, Architektur: Testraum): Seitenleiste mit den Feldern der Werkzeuge (`Panel`),
 // Hauptansicht mit Reitern (Bühne und jedes Werkzeug mit `Main`), Statuszeile mit dem letzten Fehler-Ereignis und die
 // Inhaltsfehler zum Aufklappen.
-import { useState } from "react";
 import type { RuntimeError } from "../../../core/runtime/events.ts";
 import type { ContentError } from "../../../core/schema/index.ts";
 import { ErrorList } from "../../../render/ErrorList.tsx";
@@ -27,15 +26,14 @@ export function Sidebar({ ctx, tools }: Props) {
 
 export function MainArea({ ctx, tools }: Props) {
   const tabs = mainTabs(tools);
-  const [chosen, choose] = useState(STAGE_TAB);
-  const active = tabs.some((t) => t.id === chosen) ? chosen : STAGE_TAB;
+  const active = tabs.some((t) => t.id === ctx.tab) ? ctx.tab : STAGE_TAB;
   const Main = tools.find((t) => t.id === active)?.Main;
   return (
     <div className="tr-main">
       {tabs.length > 1 && (
         <nav className="tr-tabs" role="tablist">
           {tabs.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={t.id === active} onClick={() => choose(t.id)}>
+            <button key={t.id} type="button" role="tab" aria-selected={t.id === active} onClick={() => ctx.showTab(t.id)}>
               {t.title}
             </button>
           ))}

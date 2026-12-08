@@ -3,7 +3,7 @@
 // (laufzeit/useStage.ts). Werkzeuge unter werkzeuge/ bringen Felder, Ebenen und Hauptansichten mit (shell/tool.ts).
 // Nur im Entwicklungs-Build: main.tsx lädt die Seite dynamisch, der Produktions-Build enthält sie nicht (FA-DEV-06).
 // Exportiert nur die Komponente, damit Fast Refresh die Seite bei neuem Inhalt neu ausführt, statt sie neu zu laden.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { rafClock } from "../../adapters/rafClock.ts";
 import type { ContentIndex } from "../../core/content/load.ts";
 import type { RuntimeError } from "../../core/runtime/events.ts";
@@ -15,7 +15,7 @@ import { stageClock } from "./laufzeit/stageClock.ts";
 import { useStage } from "./laufzeit/useStage.ts";
 import { decodeSetup } from "./setup/url.ts";
 import { ContentErrors, MainArea, Sidebar, StatusLine } from "./shell/Shell.tsx";
-import { composeClock, deriveSteps, type TestraumContext } from "./shell/tool.ts";
+import { actorRef, composeClock, deriveSteps, STAGE_TAB, type TestraumContext } from "./shell/tool.ts";
 import { testraumContent } from "./testraumContent.ts";
 import { TOOLS } from "./werkzeuge.ts";
 import "./testraum.css";
@@ -39,9 +39,12 @@ export default function Testraum() {
   const { content: base, errors } = testraumContent;
   const [decoded] = useState(() => decodeSetup(location.search, base));
   const [status, report] = useState<RuntimeError | undefined>(() => decoded.errors.at(-1));
-  const clock = useMemo(() => composeClock(TOOLS.tools, stageClock(rafClock, report)), []);
+  // Die Uhr entsteht einmal, liest aber je Frame den aktuellen Kontext (Einstellungen der Werkzeuge, FA-DEV-20).
+  const current = useRef<TestraumContext | undefined>(undefined);
+  const clock = useMemo(() => composeClock(TOOLS.tools, stageClock(rafClock, report), () => current.current!), []);
   const stage = useStage(base, () => decoded.setup, { steps: deriveSteps(TOOLS.tools), clock, report });
   const [selected, select] = useState(PLAYER);
+  const [tab, showTab] = useState(STAGE_TAB);
   // Neu gebaut nur, wenn sich ändert, was die Bühne zeigt: Laufzeit, Raum, Figuren, Gegenstände, Spielfigur. Eine reine
   // Werkzeug-Einstellung über `update` baut sie nicht neu, Animationen laufen weiter.
   const { characters, items, game } = stage.content;
@@ -57,8 +60,14 @@ export default function Testraum() {
 
   const ctx: TestraumContext = {
     base: testraumContent, content: stage.content, setup: stage.setup, update: stage.update, restage: stage.restage,
-    runtime: stage.runtime, scene: built.scene?.room, selected, select, report,
+    runtime: stage.runtime, scene: built.scene?.room, selected, select, tab, showTab, report,
   };
+  current.current = ctx;
+  // Verschwindet der gewählte Akteur (z. B. nach `restage`), gilt wieder die Spielfigur.
+  const lost = selected !== PLAYER && !actorRef(ctx, selected);
+  useEffect(() => {
+    if (lost) select(PLAYER);
+  }, [lost]);
   const shownErrors = [...errors, ...(built.scene?.errors ?? []), ...withFile(decoded.errors, "URL"), ...withFile(TOOLS.errors, "werkzeuge")];
   return (
     <main className="testraum" data-testid="dev-testraum" data-epoch={stage.epoch}>

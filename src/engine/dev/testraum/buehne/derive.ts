@@ -50,15 +50,13 @@ export function shownPlacements(base: ContentIndex, setup: TestraumSetup, player
   });
 }
 
+/** Gesetzte Assets wie die Spielfigur in die begehbare Fläche geholt, `walkTo` ist der Platz selbst. */
 function withPlacements(def: Room, placed: readonly Placement[]): Room {
-  const walkTo = (p: Placement) => {
-    const at = inside(def.walkable, p);
-    return { x: at.x, y: at.y };
-  };
-  const characters: CharacterPlacement[] = placed
+  const shown = placed.map((p) => ({ ...p, ...inside(def.walkable, p) }));
+  const characters: CharacterPlacement[] = shown
     .filter((p) => p.kind === "character")
-    .map((p) => ({ character: p.ref, x: p.x, y: p.y, facing: p.facing, walkTo: walkTo(p), verbs: { look: [] } }));
-  const items: ItemPlacement[] = placed.filter((p) => p.kind === "item").map((p) => ({ item: p.ref, x: p.x, y: p.y, walkTo: walkTo(p) }));
+    .map((p) => ({ character: p.ref, x: p.x, y: p.y, facing: p.facing, walkTo: { x: p.x, y: p.y }, verbs: { look: [] } }));
+  const items: ItemPlacement[] = shown.filter((p) => p.kind === "item").map((p) => ({ item: p.ref, x: p.x, y: p.y, walkTo: { x: p.x, y: p.y } }));
   return { ...def, characters, items };
 }
 

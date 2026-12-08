@@ -1,5 +1,5 @@
 // Setup in der URL (FA-DEV-17, Architektur: Testraum). Eine Ansicht lässt sich so weitergeben und übersteht Neuladen.
-// Form: `?dev=testraum&figur=<id>&at=<x>,<y>,<blick>&buehne=studio|<raum>&tiefe=<fernY>,<fernSkala>,<nahY>,<nahSkala>`
+// Form: `?dev=testraum&figur=<id>&at=<x>,<y>,<blick>&buehne=_studio|<raum>&tiefe=<fernY>,<fernSkala>,<nahY>,<nahSkala>`
 // `&p=c:<figur>@<x>,<y>,<blick>;i:<gegenstand>@…&w.<werkzeug>=<JSON>`. Kodieren und Dekodieren sind verlustfrei:
 // `decodeSetup(encodeSetup(s), base).setup` ist `s`, solange jede ID im Inhalt steht. `decodeSetup` ist die einzige
 // Prüfung der Werte, der abgeleitete Inhalt läuft nicht durch Zod. Unbekannte IDs fallen weg (`testraum.ref-unknown`),
@@ -11,6 +11,8 @@ import { DEFAULT_DEPTH, studio, type Placement, type Pose, type StageSource, typ
 
 export type DecodedSetup = { setup: TestraumSetup; errors: RuntimeError[] };
 
+/** Wert von `buehne` für das Studio. Keine gültige ID, deshalb nie gleich einem Raum, auch nicht einem namens `studio`. */
+export const STUDIO_PARAM = "_studio";
 /** Präfix der Abschnitte je Werkzeug, z. B. `w.zeit={"tempo":0.5}`. */
 export const TOOL_PARAM = "w.";
 const FACINGS: readonly string[] = ["left", "right", "front", "back"] satisfies Facing[];
@@ -66,7 +68,7 @@ function decodeStudio(raw: string | null, errors: Errors): StageSource {
 
 function decodeStage(params: URLSearchParams, base: ContentIndex, errors: Errors): StageSource {
   const raw = params.get("buehne");
-  if (raw === null || raw === "studio") return decodeStudio(params.get("tiefe"), errors);
+  if (raw === null || raw === STUDIO_PARAM) return decodeStudio(params.get("tiefe"), errors);
   if (base.rooms.has(raw)) return { kind: "room", id: raw };
   unknown(errors, "Raum", raw);
   return studio();
@@ -128,7 +130,7 @@ const sameDepth = (a: Room["depth"], b: Room["depth"]) => depth(a) === depth(b);
 
 function stageParams(stage: StageSource): [string, string][] {
   if (stage.kind === "room") return [["buehne", stage.id]];
-  return sameDepth(stage.depth, DEFAULT_DEPTH) ? [["buehne", "studio"]] : [["buehne", "studio"], ["tiefe", depth(stage.depth)]];
+  return sameDepth(stage.depth, DEFAULT_DEPTH) ? [["buehne", STUDIO_PARAM]] : [["buehne", STUDIO_PARAM], ["tiefe", depth(stage.depth)]];
 }
 
 // Komma, Doppelpunkt, @ und Semikolon bleiben lesbar. URLSearchParams liest sie unverändert.

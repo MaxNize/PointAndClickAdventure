@@ -37,7 +37,7 @@ test("FA-DEV-17: Kodieren und Dekodieren sind verlustfrei", () => {
 test("FA-DEV-17: Kodierung ist lesbar und beginnt mit dev=testraum", () => {
   const setup = { stage: { kind: "studio", depth: DEFAULT_DEPTH }, player: "figur-a", playerAt: { x: 10, y: 20, facing: "left" },
     placed: [{ kind: "character", ref: "figur-b", x: 1, y: 2, facing: "front" }], tools: {} };
-  assert.equal(encodeSetup(setup), "dev=testraum&figur=figur-a&at=10,20,left&buehne=studio&p=c:figur-b@1,2,front");
+  assert.equal(encodeSetup(setup), "dev=testraum&figur=figur-a&at=10,20,left&buehne=_studio&p=c:figur-b@1,2,front");
 });
 
 test("FA-DEV-17: ohne Angaben Studio, Spielfigur aus game.json, sonst erste Figur nach ID", () => {
@@ -69,4 +69,14 @@ test("FA-DEV-17: unlesbare Werte fallen weg und erscheinen als testraum.param-in
     assert.deepEqual(r.setup.placed, [], q);
     assert.deepEqual(r.setup.tools, {}, q);
   }
+});
+
+test("FA-DEV-17: ein Raum namens studio ist kein Studio, beide überstehen die URL", () => {
+  const content = base(undefined);
+  content.rooms.set("studio", { def: { id: "studio" }, svg: "", file: "content/rooms/studio/room.json" });
+  const room = { stage: { kind: "room", id: "studio" }, player: "figur-a", placed: [], tools: {} };
+  const own = { stage: { kind: "studio", depth: DEFAULT_DEPTH }, player: "figur-a", placed: [], tools: {} };
+  for (const setup of [room, own]) assert.deepEqual(decodeSetup(encodeSetup(setup), content), { setup, errors: [] });
+  assert.match(encodeSetup(room), /buehne=studio(&|$)/);
+  assert.match(encodeSetup(own), /buehne=_studio(&|$)/);
 });
