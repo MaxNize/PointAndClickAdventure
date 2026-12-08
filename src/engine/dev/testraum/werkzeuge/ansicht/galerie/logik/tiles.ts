@@ -1,5 +1,5 @@
 // Kacheln der Asset-Galerie (FA-DEV-23, Architektur: Testraum): je icon.svg und je world.svg eines Gegenstands eine
-// Kachel, je Raum eine, je Figur und Ansicht eine. Ansichten sind die drei Pflichtgruppen des Vertrags (`view-side`,
+// Kachel, je Raum eine, je Figur und Ansicht eine, dazu je Prop eine (FA-DEV-25, mit Kategorie und Tags). Ansichten sind die drei Pflichtgruppen des Vertrags (`view-side`,
 // `view-front`, `view-back`, Asset-Vertrag: Figur), unabhängig von animations.json, die fehlen darf. Nach links
 // spiegelt die Engine `view-side`, das ist keine eigene Ansicht. Fehlt eine Gruppe oder character.svg, bleibt die
 // Kachel und zeigt den Fehler. Jede Art kommt aus einer Quelle in `TILE_SOURCES`. Reine Funktionen, in Node testbar.
@@ -9,8 +9,8 @@ import type { View } from "../../../../../../core/scene/view.ts";
 import type { ContentError, Room } from "../../../../../../core/schema/index.ts";
 import { VIEWS } from "../../../../../figuren-vorschau/entries.ts";
 
-/** Arten dieser Story. Eine weitere Art (Props, FA-DEV-25) ergänzt den Typ, `KIND_LABEL` und eine Quelle. */
-export const TILE_KINDS = ["icon", "world", "room", "character-view"] as const;
+/** Arten der Galerie. Eine weitere Art ergänzt den Typ, `KIND_LABEL` und eine Quelle. */
+export const TILE_KINDS = ["icon", "world", "room", "character-view", "prop"] as const;
 export type TileKind = (typeof TILE_KINDS)[number];
 
 export type Tile = {
@@ -30,6 +30,10 @@ export type Tile = {
   folder?: string;
   /** Raum: Definition für die Reihenfolge der Ebenen */
   room?: Room;
+  /** Prop: `name` und `tags` aus prop.json (ohne `tags` leer), Kategorie ist der Ordnername unter `content/props/` */
+  name?: string;
+  category?: string;
+  tags?: string[];
 };
 
 export type TileDraft = Omit<Tile, "errors">;
@@ -43,7 +47,7 @@ export type TileSource = {
 export type TileGroup = { group: string; title: string; tiles: Tile[]; without: string[] };
 
 export const KIND_LABEL: Readonly<Record<TileKind, string>> = {
-  icon: "Icon", world: "im Raum", room: "Raum", "character-view": "Ansicht",
+  icon: "Icon", world: "im Raum", room: "Raum", "character-view": "Ansicht", prop: "Prop",
 };
 export const VIEW_LABEL: Readonly<Record<View, string>> = { side: "Seite", front: "Vorn", back: "Hinten" };
 
@@ -90,8 +94,19 @@ const characters: TileSource = {
     ),
 };
 
-/** Quellen der Galerie in ihrer Reihenfolge. Props (FA-DEV-25) kommen als weitere Quelle dazu. */
-export const TILE_SOURCES: readonly TileSource[] = [items, rooms, characters];
+// Je Prop eine Kachel, nicht je Platzierung. Kategorie ist der Ordner, Tags stehen in prop.json (Asset-Vertrag: Prop).
+const props: TileSource = {
+  group: "props",
+  title: "Props",
+  tiles: (content) =>
+    byId(content.props).map(([id, entry]) => ({
+      kind: "prop", key: `prop:${id}`, id, svg: entry.svg, file: sibling(entry.file, "prop.svg"),
+      name: entry.def.name, category: entry.category, tags: entry.def.tags ?? [],
+    })),
+};
+
+/** Quellen der Galerie in ihrer Reihenfolge. */
+export const TILE_SOURCES: readonly TileSource[] = [items, rooms, characters, props];
 
 /** Betrifft der Befund die gezeigte Grafik? Datei der Kachel, bei Figuren nur Befunde ohne oder zu ihrer Ansicht. */
 export function concerns(tile: TileDraft, e: ContentError): boolean {

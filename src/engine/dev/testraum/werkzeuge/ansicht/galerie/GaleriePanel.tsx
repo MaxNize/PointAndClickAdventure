@@ -1,4 +1,4 @@
-// Feld der Asset-Galerie (FA-DEV-23) in der Seitenleiste: Hintergrund, Kachelgröße, Filter nach ID und Typ. Das Feld
+// Feld der Asset-Galerie (FA-DEV-23) in der Seitenleiste: Hintergrund, Kachelgröße, Filter nach Text (ID, bei Props auch Kategorie und Tags) und Typ. Das Feld
 // ist immer eingehängt und hält den Reiter im Setup (`w.galerie`): Beim Laden öffnet es die Galerie wieder, ein Wechsel
 // des Reiters landet in der URL. Eine Einstellung mit falscher Form meldet `testraum.galerie-invalid` und fällt weg.
 import { useEffect, useRef } from "react";
@@ -66,7 +66,7 @@ export function GaleriePanel({ ctx }: { ctx: TestraumContext }) {
       <Choice label="Kachelgröße" testId="galerie-groesse" value={settings.size}
         options={SIZES.map((s) => ({ value: s, label: SIZE_LABEL[s] }))} onChange={(v) => set({ size: v as Size })} />
       <label>
-        Filter nach ID
+        Filter (ID, Kategorie, Tags)
         <input type="search" data-testid="galerie-filter" value={settings.query} onChange={(e) => set({ query: e.target.value })} />
       </label>
       <Choice label="Typ der Gegenstände" testId="galerie-typ" value={itemType}

@@ -2,7 +2,7 @@
 // `w.galerie=<JSON>`, auch ob die Galerie als Reiter offen ist: Das Gerüst hält den Reiter nicht in der URL. Nur
 // abweichende Werte stehen darin, ohne Abweichung fehlt `w.galerie`. Reine Funktionen, in Node testbar.
 import { setTool, type SetupChange } from "../../../../setup/setup.ts";
-import type { TileGroup } from "./tiles.ts";
+import type { Tile, TileGroup } from "./tiles.ts";
 
 export const GALLERY_ID = "galerie";
 export const BACKGROUNDS = ["hell", "dunkel", "schach"] as const;
@@ -15,7 +15,7 @@ export type GallerySettings = {
   open: boolean;
   background: Background;
   size: Size;
-  /** Textfilter auf die ID, ohne Groß- und Kleinschreibung */
+  /** Textfilter auf die ID, bei Props auch auf Kategorie und Tags, ohne Groß- und Kleinschreibung */
   query: string;
   /** Gegenstände nur dieses Typs (`quest`, `alchemie`, …), `""` alle */
   itemType: string;
@@ -60,14 +60,17 @@ export const changeSettings = (patch: Partial<GallerySettings>): SetupChange => 
 export const activeItemType = (groups: readonly TileGroup[], itemType: string): string =>
   itemTypes(groups).includes(itemType) ? itemType : "";
 
-/** Kacheln nach ID-Text, Gegenstände zusätzlich nach Typ. Leere Gruppen bleiben, damit ihr Titel „0“ zeigen kann. */
+const matches = (t: Tile, query: string) =>
+  [t.id, t.category ?? "", ...(t.tags ?? [])].some((text) => text.toLowerCase().includes(query));
+
+/** Kacheln nach Text (ID, bei Props auch Kategorie und Tags), Gegenstände zusätzlich nach Typ. Leere Gruppen bleiben, damit ihr Titel „0“ zeigen kann. */
 export function filterGroups(groups: readonly TileGroup[], s: Pick<GallerySettings, "query" | "itemType">): TileGroup[] {
   const query = s.query.trim().toLowerCase();
   const type = activeItemType(groups, s.itemType);
   return groups.map((g) => ({
     ...g,
     tiles: g.tiles.filter(
-      (t) => t.id.toLowerCase().includes(query) && (type === "" || t.itemType === undefined || t.itemType === type),
+      (t) => matches(t, query) && (type === "" || t.itemType === undefined || t.itemType === type),
     ),
   }));
 }
