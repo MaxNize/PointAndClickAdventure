@@ -81,6 +81,65 @@ test("FA-DEV-17: Zeigerereignis geht an das erste Werkzeug, das es verbraucht, e
   assert.ok(reports.every((c) => c === "testraum.tool-failed"));
 });
 
+test("FA-DEV-17: dblclick geht nach dem zweiten click an die Werkzeuge und kann verbraucht werden", () => {
+  const seen = [];
+  let wants = true;
+  const tools = [
+    tool("doppelt", 1, { onStagePointer: (_c, e) => (seen.push(`doppelt:${e.type}`), wants && e.type === "dblclick") }),
+    tool("danach", 2, { onStagePointer: (_c, e) => (seen.push(`danach:${e.type}`), false) }),
+  ];
+  const route = createPointerRouter(() => tools, () => ({}));
+  for (const type of ["down", "up", "click", "down", "up", "click"]) assert.equal(route(pointer(type)), false, type);
+  assert.equal(route(pointer("dblclick")), true, "verbraucht: die Bühne stoppt es");
+  assert.equal(seen.at(-1), "doppelt:dblclick", "danach kommt nicht mehr dran");
+  wants = false;
+  assert.equal(route(pointer("dblclick")), false);
+  assert.equal(seen.at(-1), "danach:dblclick");
+});
+
+test("FA-DEV-17: Geste über einen Szenenwechsel: click nach verbrauchtem down bleibt verbraucht, das nächste down setzt zurück", () => {
+  // Das Werkzeug zieht: verbraucht `down`, löst beim `up` `restage` aus (neue Szene, neuer Kontext), das `click` nicht.
+  let scene = 1;
+  const ctxs = [];
+  const zieher = tool("zieher", 1, {
+    onStagePointer: (ctx, e) => {
+      ctxs.push(`${e.type}:${ctx.scene}`);
+      if (e.type === "up") ctx.restage();
+      return e.type === "down" && e.actor === "figur-b";
+    },
+  });
+  const route = createPointerRouter(() => [zieher], () => ({ scene, restage: () => (scene += 1) }));
+  assert.equal(route({ ...pointer("down"), actor: "figur-b" }), true);
+  assert.equal(route(pointer("up")), false);
+  assert.equal(route(pointer("cancel")), false);
+  assert.equal(route(pointer("click")), true, "click derselben Geste nach restage");
+  assert.deepEqual(ctxs, ["down:1", "up:1", "cancel:2", "click:2"]);
+  assert.equal(route(pointer("click")), false, "nur das erste click der Geste");
+  assert.equal(route(pointer("down")), false);
+  assert.equal(route(pointer("click")), false, "neue Geste ohne verbrauchtes down");
+});
+
+test("FA-DEV-17: up, cancel, click und dblclick tragen den Akteur aus dem down, move nur den unter dem Zeiger", () => {
+  const seen = [];
+  const route = createPointerRouter(() => [tool("log", 1, { onStagePointer: (_c, e) => (seen.push([e.type, e.actor, e.downActor]), false) })], () => ({}));
+  route({ ...pointer("down"), actor: "figur-figur-b" });
+  route({ ...pointer("move"), actor: "player" });
+  // Mit Pointer-Capture fehlt `actor` ab hier.
+  for (const type of ["up", "cancel", "click", "dblclick"]) route(pointer(type));
+  route(pointer("down"));
+  route({ ...pointer("click"), actor: "player" });
+  assert.deepEqual(seen, [
+    ["down", "figur-figur-b", undefined],
+    ["move", "player", undefined],
+    ["up", undefined, "figur-figur-b"],
+    ["cancel", undefined, "figur-figur-b"],
+    ["click", undefined, "figur-figur-b"],
+    ["dblclick", undefined, "figur-figur-b"],
+    ["down", undefined, undefined],
+    ["click", "player", undefined],
+  ]);
+});
+
 test("FA-DEV-17: actorRef bildet Akteur-Schlüssel auf Figur- bzw. Gegenstands-ID der Bühne ab", () => {
   const room = { def: { characters: [{ character: "figur-b" }], items: [{ item: "kugel" }] } };
   const ctx = { content: { game: { player: "figur-a" }, rooms: new Map([["_buehne", room]]) } };

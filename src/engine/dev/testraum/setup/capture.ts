@@ -20,13 +20,16 @@ export function captureSetup(setup: TestraumSetup, state: GameState): TestraumSe
 
 /**
  * Eine gesetzte Figur wird Spielfigur (FA-DEV-18): Sie übernimmt deren Pose, die bisherige Spielfigur steht als gesetzte
- * Figur an ihrer Stelle. Ist `character` nicht gesetzt, bleibt das Setup bis auf die übernommenen Posen gleich.
+ * Figur an ihrer Stelle. Ist `character` nicht gesetzt oder schon die Spielfigur, bleibt das Setup bis auf die
+ * übernommenen Posen gleich. Danach steht jede Figur höchstens einmal in `placed`: Ein verstecktes Exemplar der
+ * bisherigen Spielfigur (siehe `setPlayer`) weicht dem Eintrag mit ihrer letzten Pose.
  */
 export function takeOver(setup: TestraumSetup, character: string, state: GameState): TestraumSetup {
   const captured = captureSetup(setup, state);
-  const target = captured.placed.find((p) => p.kind === "character" && p.ref === character);
-  if (!target) return captured;
-  const rest = captured.placed.filter((p) => p !== target);
+  const isCharacter = (ref: string) => (p: Placement) => p.kind === "character" && p.ref === ref;
+  const target = captured.placed.find(isCharacter(character));
+  if (!target || character === captured.player) return captured;
+  const rest = captured.placed.filter((p) => !isCharacter(character)(p) && !isCharacter(captured.player)(p));
   const old = captured.player && captured.playerAt ? [{ kind: "character" as const, ref: captured.player, ...captured.playerAt }] : [];
   const { x, y, facing } = target;
   return { ...captured, player: character, playerAt: { x, y, facing }, placed: [...rest, ...old] };
