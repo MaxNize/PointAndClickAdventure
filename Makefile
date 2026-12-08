@@ -13,7 +13,7 @@ hooks: ## Git-Hooks aus .githooks/ aktivieren (commit-msg, pre-push)
 
 deps: ## Abhängigkeiten exakt nach package-lock.json installieren (EP-16), Chromium für die E2E-Tests
 	npm ci
-	npx playwright install $(if $(CI),--with-deps) chromium
+	npx playwright install chromium
 
 ci: ## Alle Prüfungen, Abbruch beim ersten Fehler (EP-01)
 	node tools/ci/run-ci.mjs

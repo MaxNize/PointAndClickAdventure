@@ -2,6 +2,9 @@
 # Der Job heißt `ci-status`, damit EP-02 ihn als Pflicht-Check eintragen kann. Neue Prüfungen
 # kommen in `tools/ci/run-ci.mjs` dazu, nicht als eigene Schritte hier. Ausnahme ist nur,
 # was `make ci` voraussetzt (Werkzeuge installieren, volle History holen).
+# Der Browser der E2E-Tests kommt aus dem Cache, Schlüssel ist package-lock.json (dort steht die Playwright-Version).
+# Systempakete installiert `make setup` nicht nach: Das Runner-Image bringt die Bibliotheken für Chromium mit, und der
+# apt-Spiegel des Runners hing wiederholt so lange, dass der Lauf am Zeitlimit abbrach (docs/architektur/gates.md).
 name: CI
 
 on:
@@ -33,6 +36,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+      - name: Browser der E2E-Tests aus dem Cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Klon einrichten
         run: make setup
       - name: History vollständig prüfen (EP-09)

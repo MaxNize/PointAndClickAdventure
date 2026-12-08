@@ -1,7 +1,7 @@
 // Sammelt, worauf Inhalte verweisen und welche Flags sie lesen oder setzen (Asset-Vertrag: Aktionen).
 import type { Condition, Effect } from "../schema/index.ts";
 
-export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene";
+export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop";
 
 /**
  * Wie ein Verweis einen Gegenstand verwendet (Inhaltsgraph, FA-DEV-12). Setzend: `addItem`, `pickUp` und die
