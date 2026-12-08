@@ -51,7 +51,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `item.alchemie-max-forbidden` | Alchemiegegenstand mit Höchstmenge |
 | `item.world-missing` | Platzierter Gegenstand ohne `world.svg` |
 | `item.icon-missing` | `icon.svg` fehlt neben `item.json` |
-| `item.type-folder-mismatch` | `type` in `item.json` passt nicht zum Typordner `quest/` oder `alchemie/` (ab FA-G-13) |
+| `item.type-folder-mismatch` | `type` in `item.json` passt nicht zum Typordner `quest/` oder `alchemie/` (FA-G-13) |
 | `item.id-duplicate` | Gegenstands-ID an mehr als einem der Orte `items/<id>/`, `items/quest/<id>/`, `items/alchemie/<id>/` (ab FA-G-14) |
 | `prop.category-invalid` | Kategorieordner unter `content/props/` verletzt das ID-Format (ab FA-E-25) |
 | `prop.svg-missing` | `prop.svg` fehlt neben `prop.json` (ab FA-E-25) |

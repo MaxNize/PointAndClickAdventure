@@ -1,8 +1,9 @@
-// Prüfungen der Gegenstände (FA-G-11, Asset-Vertrag: Gegenstand): Typ und Höchstmenge, icon.svg vorhanden, doppelte
-// Kombinationen und world.svg für platzierte Gegenstände. Verweise in `combine` prüft references.ts, Anker und
+// Prüfungen der Gegenstände (FA-G-11, Asset-Vertrag: Gegenstand): Typ und Höchstmenge, Typ gegen Typordner (FA-G-13),
+// icon.svg vorhanden, doppelte Kombinationen und world.svg für platzierte Gegenstände. Verweise in `combine` prüft references.ts, Anker und
 // viewBox der SVGs svgChecks.ts.
 import type { ContentError } from "../schema/index.ts";
 import type { ContentIndex, ItemEntry } from "./load.ts";
+import { classifyPath } from "./paths.ts";
 
 type Add = (code: string, file: string, message: string) => void;
 
@@ -10,6 +11,14 @@ function countErrors(i: ItemEntry, add: Add) {
   const { type, maxCount } = i.def;
   if (type === "quest" && maxCount === undefined) add("item.quest-max-missing", i.file, "Questgegenstand braucht maxCount");
   if (type === "alchemie" && maxCount !== undefined) add("item.alchemie-max-forbidden", i.file, "Alchemiegegenstand darf kein maxCount haben");
+}
+
+/** Im Typordner `quest/` oder `alchemie/` muss `type` zum Ordner passen. Flache Gegenstände prüft das nicht (FA-G-13). */
+function folderErrors(i: ItemEntry, add: Add) {
+  const c = classifyPath(i.file);
+  const folder = "folder" in c ? c.folder : undefined;
+  if (folder !== undefined && folder !== i.def.type)
+    add("item.type-folder-mismatch", i.file, `type „${i.def.type}“ passt nicht zum Typordner „${folder}“`);
 }
 
 /** Jeder Gegenstand braucht ein Inventar-Icon, auch wenn er nie im Raum liegt. */
@@ -38,6 +47,7 @@ export function itemErrors(content: ContentIndex): ContentError[] {
   const add: Add = (code, file, message) => errors.push({ code, file, message });
   for (const [id, i] of content.items) {
     countErrors(i, add);
+    folderErrors(i, add);
     iconErrors(i, add);
     combineErrors(id, i, content, add);
   }

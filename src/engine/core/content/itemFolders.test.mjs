@@ -72,6 +72,30 @@ test("FA-G-12: eine item.json direkt in items/quest/ oder items/alchemie/ ergibt
   }
 });
 
+const mismatch = (errors) => errors.filter((e) => e.code === "item.type-folder-mismatch").map((e) => e.file);
+
+test("FA-G-13: Questgegenstand unter items/alchemie/ und Alchemiegegenstand unter items/quest/ ergeben je genau 1 Fehler item.type-folder-mismatch", () => {
+  const files = content(["schluessel", "dampf"]);
+  withItem(files, "alchemie/schluessel", item("schluessel", "quest"));
+  withItem(files, "quest/dampf", item("dampf", "alchemie"));
+  const { errors } = validateContent(files);
+  assert.deepEqual(mismatch(errors), ["content/items/alchemie/schluessel/item.json", "content/items/quest/dampf/item.json"]);
+  assert.deepEqual(codes(errors), ["item.type-folder-mismatch content/items/alchemie/schluessel/item.json", "item.type-folder-mismatch content/items/quest/dampf/item.json"]);
+});
+
+test("FA-G-13: Gegenstände beider Typen unter items/<id>/ ergeben 0 Fehler item.type-folder-mismatch", () => {
+  const files = content(["stein", "dampf"]);
+  withItem(files, "stein", item("stein", "quest"));
+  withItem(files, "dampf", item("dampf", "alchemie"));
+  const { errors } = validateContent(files);
+  assert.deepEqual(mismatch(errors), []);
+  assert.deepEqual(errors, []);
+});
+
+test("FA-G-13: passender Typordner ergibt 0 Fehler item.type-folder-mismatch", () => {
+  assert.deepEqual(mismatch(validateContent(THREE()).errors), []);
+});
+
 test("FA-G-12: Pfade im Typordner werden mit Typordner zugeordnet, flache ohne", () => {
   assert.deepEqual(classifyPath("content/items/quest/schluessel/item.json"), { kind: "item", id: "schluessel", folder: "quest" });
   assert.deepEqual(classifyPath("content/items/alchemie/dampf/world.svg"), { kind: "itemWorld", id: "dampf", folder: "alchemie" });

@@ -12,7 +12,7 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 | `world.svg` | Darstellung im Raum mit genau einem `data-part="anchor"` (Fehler `item.anchor-missing`). Gezeichnet in Raumeinheiten bei Skalierung 1. Entfällt bei Gegenständen, die nie im Raum liegen (z. B. nur herstellbare Alchemiegegenstände). |
 | `icon.svg` | Inventar-Icon, viewBox `0 0 128 128`. Pflicht für jeden Gegenstand, auch wenn er nie im Raum liegt (Fehler `item.icon-missing`). |
 
-**Ordner nach Typ** (FA-G-12, Prüfungen ab FA-G-13 und FA-G-14): Ein Gegenstand liegt entweder flach unter `content/items/<id>/` oder im Typordner `content/items/quest/<id>/` bzw. `content/items/alchemie/<id>/`. Beide Formen gelten nebeneinander, `demo/` und die Testinhalte bleiben flach. Die Dateien im Ordner sind dieselben. Im Typordner muss `type` zum Ordnernamen passen (`item.type-folder-mismatch`). Der Ordner spiegelt `type`, er ersetzt das Feld nicht. Eine ID gibt es über alle drei Orte nur einmal (`item.id-duplicate`). `quest` und `alchemie` sind direkt unter `items/` immer Typordner: Eine `item.json` direkt darin ist `content.unknown-file`, flache Gegenstände mit diesen IDs gibt es nicht. Verweise in Räumen, Dialogen, Effekten und Rezepten bleiben reine IDs ohne Pfad, ein Umzug zwischen flach und Typordner ändert keinen Verweis.
+**Ordner nach Typ** (FA-G-12, FA-G-13, Prüfung der IDs ab FA-G-14): Ein Gegenstand liegt entweder flach unter `content/items/<id>/` oder im Typordner `content/items/quest/<id>/` bzw. `content/items/alchemie/<id>/`. Beide Formen gelten nebeneinander, `demo/` und die Testinhalte bleiben flach. Die Dateien im Ordner sind dieselben. Im Typordner muss `type` zum Ordnernamen passen (`item.type-folder-mismatch`). Der Ordner spiegelt `type`, er ersetzt das Feld nicht. Eine ID gibt es über alle drei Orte nur einmal (`item.id-duplicate`). `quest` und `alchemie` sind direkt unter `items/` immer Typordner: Eine `item.json` direkt darin ist `content.unknown-file`, flache Gegenstände mit diesen IDs gibt es nicht. Verweise in Räumen, Dialogen, Effekten und Rezepten bleiben reine IDs ohne Pfad, ein Umzug zwischen flach und Typordner ändert keinen Verweis.
 
 **item.json**
 
@@ -54,7 +54,7 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 | Schlüssel und Effekte in `combine` verweisen auf vorhandene IDs | `content.ref-missing` |
 | Jeder Gegenstand hat `icon.svg` | `item.icon-missing` |
 | `icon.svg` hat die viewBox `0 0 128 128` | `svg.viewbox` |
-| Im Typordner passt `type` zum Ordnernamen (ab FA-G-13) | `item.type-folder-mismatch` |
+| Im Typordner passt `type` zum Ordnernamen, flache Gegenstände sind ausgenommen (FA-G-13) | `item.type-folder-mismatch` |
 | Eine Gegenstands-ID an höchstens einem der drei Orte (ab FA-G-14) | `item.id-duplicate` |
 
 ## Rezept
