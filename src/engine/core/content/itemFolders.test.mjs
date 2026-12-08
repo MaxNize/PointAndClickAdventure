@@ -1,0 +1,82 @@
+// Gegenstände nach Typ (Asset-Vertrag: Gegenstand, Ordner nach Typ). Der Testinhalt entsteht hier im Test: Spiel und
+// Figuren aus e2e/fixtures/content, dazu ein eigener Raum mit Gegenständen an den drei Orten.
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { repoRoot } from "../../../../tools/check/docs/lib.mjs";
+import { readContent } from "../../../../tools/content/readContent.mjs";
+import { classifyPath } from "./paths.ts";
+import { referenceErrors } from "./references.ts";
+import { validateContent } from "./validate.ts";
+
+const FIXTURE = readContent(path.join(repoRoot(), "e2e", "fixtures", "content")).files;
+const ROOM_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"><g id="layer-background"><rect width="1920" height="1080" fill="#ccc"/></g></svg>';
+
+const item = (id, type) => ({ schemaVersion: 1, id, name: id, description: "Test.", type, ...(type === "quest" ? { maxCount: 1 } : {}) });
+const placement = (id, x) => ({ item: id, x, y: 900, walkTo: { x, y: 950 } });
+const room = (ids) => ({
+  schemaVersion: 1, id: "lager", name: "Lager",
+  walkable: { outer: [[100, 700], [1820, 700], [1820, 1060], [100, 1060]] },
+  depth: { far: { y: 700, scale: 0.6 }, near: { y: 1060, scale: 1 } },
+  spawns: { start: { x: 300, y: 950, facing: "right" } },
+  items: ids.map((id, i) => placement(id, 400 + 300 * i)),
+});
+
+/** Gegenstand mit item.json, icon.svg und world.svg unter `dir` (relativ zu content/items/). */
+function withItem(files, dir, def) {
+  const base = `content/items/${dir}`;
+  files[`${base}/item.json`] = def;
+  files[`${base}/icon.svg`] = FIXTURE["content/items/kugel/icon.svg"];
+  files[`${base}/world.svg`] = FIXTURE["content/items/kugel/world.svg"];
+  return files;
+}
+
+/** Spiel, Figuren und Raum `lager`, der die Gegenstände `ids` platziert. Noch ohne Gegenstände. */
+function content(ids) {
+  const files = { "content/game.json": { ...FIXTURE["content/game.json"], startRoom: "lager" } };
+  for (const [file, data] of Object.entries(FIXTURE)) if (file.startsWith("content/characters/")) files[file] = data;
+  files["content/rooms/lager/room.json"] = room(ids);
+  files["content/rooms/lager/room.svg"] = ROOM_SVG;
+  return files;
+}
+
+const THREE = () => {
+  const files = content(["stein", "schluessel", "dampf"]);
+  withItem(files, "stein", item("stein", "quest"));
+  withItem(files, "quest/schluessel", item("schluessel", "quest"));
+  return withItem(files, "alchemie/dampf", item("dampf", "alchemie"));
+};
+const codes = (errors) => errors.map((e) => `${e.code} ${e.file}`);
+
+test("FA-G-12: je 1 Gegenstand unter items/<id>/, items/quest/<id>/ und items/alchemie/<id>/ ergibt 3 Gegenstände, 0 Fehler", () => {
+  const { content: index, errors } = validateContent(THREE());
+  assert.deepEqual(errors, []);
+  assert.equal(index.items.size, 3);
+  assert.deepEqual([...index.items.keys()].sort(), ["dampf", "schluessel", "stein"]);
+  assert.equal(index.items.get("schluessel")?.file, "content/items/quest/schluessel/item.json");
+  assert.match(index.items.get("dampf")?.worldSvg ?? "", /data-part="anchor"/);
+  assert.match(index.items.get("dampf")?.iconSvg ?? "", /viewBox="0 0 128 128"/);
+});
+
+test("FA-G-12: ein Raum, der alle 3 per ID platziert, besteht die Verweisprüfung mit 0 Fehlern", () => {
+  const { content: index } = validateContent(THREE());
+  assert.deepEqual(index.rooms.get("lager")?.def.items?.map((p) => p.item), ["stein", "schluessel", "dampf"]);
+  assert.deepEqual(referenceErrors(index), []);
+});
+
+test("FA-G-12: eine item.json direkt in items/quest/ oder items/alchemie/ ergibt genau 1 Fehler content.unknown-file", () => {
+  for (const folder of ["quest", "alchemie"]) {
+    const files = THREE();
+    files[`content/items/${folder}/item.json`] = item(folder, folder);
+    assert.deepEqual(codes(validateContent(files).errors), [`content.unknown-file content/items/${folder}/item.json`], folder);
+  }
+});
+
+test("FA-G-12: Pfade im Typordner werden mit Typordner zugeordnet, flache ohne", () => {
+  assert.deepEqual(classifyPath("content/items/quest/schluessel/item.json"), { kind: "item", id: "schluessel", folder: "quest" });
+  assert.deepEqual(classifyPath("content/items/alchemie/dampf/world.svg"), { kind: "itemWorld", id: "dampf", folder: "alchemie" });
+  assert.deepEqual(classifyPath("content/items/alchemie/dampf/icon.svg"), { kind: "itemIcon", id: "dampf", folder: "alchemie" });
+  assert.deepEqual(classifyPath("content/items/stein/item.json"), { kind: "item", id: "stein" });
+  assert.deepEqual(classifyPath("content/items/werkzeug/hammer/item.json"), { kind: "unknown" });
+  assert.deepEqual(classifyPath("content/items/quest/item.json"), { kind: "unknown" });
+});

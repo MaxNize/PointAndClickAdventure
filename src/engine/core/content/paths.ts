@@ -14,25 +14,31 @@ export type ContentFileKind =
   | "itemIcon";
 
 export type ClassifiedPath =
-  | { kind: ContentFileKind; id: string }
+  /** `folder`: Typordner eines Gegenstands (`quest`, `alchemie`), fehlt beim flachen Pfad `items/<id>/` (FA-G-12) */
+  | { kind: ContentFileKind; id: string; folder?: string }
   /** im Vertrag vorgesehen, aber noch ohne Schema (Rezepte, Lösungsweg, Zustände) */
   | { kind: "later" }
   | { kind: "unknown" };
 
-const SEG = "([^/]+)";
+const SEG = "(?<id>[^/]+)";
+/**
+ * Gegenstand flach (`items/<id>/`) oder im Typordner (`items/quest/<id>/`, `items/alchemie/<id>/`, FA-G-12).
+ * `quest` und `alchemie` sind direkt unter `items/` immer Typordner, nie eine flache ID.
+ */
+const ITEM = "content/items/(?:(?<folder>quest|alchemie)/)?(?!(?:quest|alchemie)/)(?<id>[^/]+)";
 
 const RULES: ReadonlyArray<[RegExp, ContentFileKind | "later"]> = [
   [/^content\/game\.json$/, "game"],
-  [new RegExp(`^content/rooms/${SEG}/room\\.json$`), "room"],
-  [new RegExp(`^content/rooms/${SEG}/room\\.svg$`), "roomSvg"],
-  [new RegExp(`^content/characters/${SEG}/character\\.json$`), "character"],
-  [new RegExp(`^content/characters/${SEG}/character\\.svg$`), "characterSvg"],
-  [new RegExp(`^content/characters/${SEG}/animations\\.json$`), "animations"],
-  [new RegExp(`^content/dialogs/${SEG}\\.json$`), "dialog"],
-  [new RegExp(`^content/cutscenes/${SEG}\\.json$`), "cutscene"],
-  [new RegExp(`^content/items/${SEG}/world\\.svg$`), "itemWorld"],
-  [new RegExp(`^content/items/${SEG}/item\\.json$`), "item"],
-  [new RegExp(`^content/items/${SEG}/icon\\.svg$`), "itemIcon"],
+  [new RegExp(`^content/rooms/${SEG}/room\.json$`), "room"],
+  [new RegExp(`^content/rooms/${SEG}/room\.svg$`), "roomSvg"],
+  [new RegExp(`^content/characters/${SEG}/character\.json$`), "character"],
+  [new RegExp(`^content/characters/${SEG}/character\.svg$`), "characterSvg"],
+  [new RegExp(`^content/characters/${SEG}/animations\.json$`), "animations"],
+  [new RegExp(`^content/dialogs/${SEG}\.json$`), "dialog"],
+  [new RegExp(`^content/cutscenes/${SEG}\.json$`), "cutscene"],
+  [new RegExp(`^${ITEM}/world\.svg$`), "itemWorld"],
+  [new RegExp(`^${ITEM}/item\.json$`), "item"],
+  [new RegExp(`^${ITEM}/icon\.svg$`), "itemIcon"],
   [/^content\/recipes\/[^/]+\.json$/, "later"],
   [/^content\/walkthrough\.json$/, "later"],
   [/^content\/states\/(manual\/)?[^/]+\.json$/, "later"],
@@ -42,7 +48,9 @@ export function classifyPath(path: string): ClassifiedPath {
   for (const [re, kind] of RULES) {
     const m = re.exec(path);
     if (!m) continue;
-    return kind === "later" ? { kind } : { kind, id: m[1] ?? "" };
+    if (kind === "later") return { kind };
+    const { id = "", folder } = m.groups ?? {};
+    return folder === undefined ? { kind, id } : { kind, id, folder };
   }
   return { kind: "unknown" };
 }
