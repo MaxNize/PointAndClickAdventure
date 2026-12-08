@@ -1,6 +1,7 @@
 // Tests zum Ziehen auf der Bühne (FA-DEV-18): Ein gesetzter Akteur folgt dem Zeiger und landet beim Loslassen genau
 // am Ablegepunkt im Setup, ein Klick wählt nur aus, `cancel` stellt zurück, der Klick nach dem Ziehen läuft nicht,
-// Doppelklick übernimmt eine gesetzte Figur als Spielfigur. Kontext und Bühne sind Attrappen ohne DOM.
+// Doppelklick übernimmt eine gesetzte Figur als Spielfigur, ein verpasstes Loslassen lässt nichts hängen. Kontext und
+// Bühne sind Attrappen ohne DOM.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { deriveContent } from "../../../../buehne/derive.ts";
@@ -31,7 +32,7 @@ function fakeCtx() {
 }
 const ev = (type, [x, y], actor, extra = {}) => ({
   type, point: [x, y], ...(actor ? { actor } : {}),
-  event: { button: 0, pointerId: 7, clientX: x / 2, clientY: y / 2, detail: 1, ...extra },
+  event: { button: 0, buttons: 1, pointerId: 7, clientX: x / 2, clientY: y / 2, detail: 1, ...extra },
 });
 
 test("FA-DEV-18: Ziehen: Akteur folgt dem Zeiger, beim Loslassen genau am Ablegepunkt im Setup, Klick danach läuft nicht", () => {
@@ -67,7 +68,7 @@ test("FA-DEV-18: Klick ohne Bewegung wählt nur aus, cancel mitten im Ziehen ste
   const drag = createDragHandler();
   drag(ctx, ev("down", [300, 690], B));
   const small = DRAG_THRESHOLD_PX - 1;
-  assert.equal(drag(ctx, { ...ev("move", [300, 690]), event: { clientX: 150 + small, clientY: 345 } }), true);
+  assert.equal(drag(ctx, { ...ev("move", [300, 690]), event: { buttons: 1, pointerId: 7, clientX: 150 + small, clientY: 345 } }), true);
   assert.deepEqual(log.placed, [], "unter der Schwelle bewegt sich nichts");
   drag(ctx, ev("up", [300, 690]));
   assert.equal(drag(ctx, ev("click", [300, 690])), true);
@@ -113,4 +114,21 @@ test("FA-DEV-18: Doppelklick auf eine gesetzte Figur macht sie zur Spielfigur, d
   drag(ctx, ev("up", [1500, 890]));
   drag(ctx, ev("click", [1500, 890], undefined, { detail: 2 }));
   assert.equal(log.restaged.length, 1, "Gegenstände werden keine Spielfigur");
+});
+
+test("FA-DEV-18: move ohne gedrückte Taste beendet ein hängendes Ziehen wie cancel, andere Zeiger zählen nicht", () => {
+  const { ctx, log } = fakeCtx();
+  const drag = createDragHandler();
+  drag(ctx, ev("down", [300, 690], B));
+  drag(ctx, ev("move", [800, 900]));
+  // Ein zweiter Zeiger stört das Ziehen nicht.
+  assert.equal(drag(ctx, ev("move", [100, 100], undefined, { pointerId: 9 })), false);
+  assert.equal(drag(ctx, ev("up", [100, 100], undefined, { pointerId: 9 })), false);
+  assert.deepEqual(log.placed.at(-1), [B, { x: 800, y: 900, facing: "left" }]);
+  // Das Loslassen ging verloren: Das nächste move ohne Taste stellt zurück, ohne neue Laufzeit.
+  assert.equal(drag(ctx, ev("move", [900, 900], undefined, { buttons: 0 })), true);
+  assert.deepEqual(log.placed.at(-1), [B, { x: 300, y: 700, facing: "left" }]);
+  assert.equal(drag(ctx, ev("move", [950, 900])), false, "kein Ziehen mehr");
+  assert.equal(drag(ctx, ev("up", [950, 900])), false);
+  assert.deepEqual(log.restaged, []);
 });

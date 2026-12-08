@@ -4,7 +4,7 @@
 import { PLAYER } from "../../../../../core/runtime/runtime.ts";
 import { removePlaced } from "../../../setup/setup.ts";
 import { actorRef, type TestraumContext } from "../../../shell/tool.ts";
-import { assetRows, lineUp, placeAsset, removeAll, snippet, stagePlacements, type AssetRow } from "./einsetzen.ts";
+import { assetRows, lineUp, lineUpPlan, placeAsset, removeAll, snippet, stagePlacements, type AssetRow } from "./einsetzen.ts";
 import { takeOverActor } from "./ziehen/ziehen.ts";
 import "./einsetzen.css";
 
@@ -51,16 +51,22 @@ function Selected({ ctx }: Props) {
 
 export function EinsetzenPanel({ ctx }: Props) {
   const rows = assetRows(ctx.base.content, ctx.content);
+  const lines = lineUpPlan(ctx.base.content, ctx.setup).rows;
   return (
     <div className="ei-panel">
       <div className="ei-actions">
         <button type="button" data-testid="einsetzen-alle" disabled={rows.length === 0} onClick={() => ctx.restage(lineUp(ctx.base.content))}>
           Alle aufstellen
         </button>
-        <button type="button" data-testid="einsetzen-keine" disabled={!rows.some((r) => r.onStage)} onClick={() => ctx.restage(removeAll)}>
+        <button type="button" data-testid="einsetzen-keine" disabled={ctx.setup.placed.length === 0} onClick={() => ctx.restage(removeAll)}>
           Alle entfernen
         </button>
       </div>
+      {lines > 1 && (
+        <p className="tr-note" data-testid="einsetzen-reihen">
+          Eine Reihe reicht nicht für alle: „Alle aufstellen“ nutzt {lines} Reihen, Größen nur innerhalb einer Reihe vergleichen.
+        </p>
+      )}
       <ul className="ei-list" aria-label="Figuren und Gegenstände">
         {rows.map((row) => (
           <AssetLine key={row.key} ctx={ctx} row={row} />

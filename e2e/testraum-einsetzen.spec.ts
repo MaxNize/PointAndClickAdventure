@@ -5,7 +5,7 @@
 // 2 Einheiten). Die reine Logik testen einsetzen.test.mjs und ziehen/ziehen.test.mjs.
 import { expect, test } from "@playwright/test";
 import { anchorOf, distance, engineState } from "./helpers/raum";
-import { assetLine, clickActor, dragActor, einsetzenPanel, extraActors, fixtureItems, snippetOf, stageActors } from "./helpers/einsetzen";
+import { assetLine, clickActor, dragActor, einsetzenPanel, extraActors, fixtureCharactersWithSvg, fixtureItems, snippetOf, stageActors } from "./helpers/einsetzen";
 import { engineErrors, fixtureCharacters, openTestraum, playerActor, waitForEpoch } from "./helpers/testraum";
 
 const [FIRST, SECOND] = fixtureCharacters();
@@ -17,7 +17,7 @@ test("FA-DEV-18: der Testinhalt hat zwei Figuren, Gegenstände mit und ohne worl
   expect(fixtureItems().filter((i) => !i.worldSvg).length).toBeGreaterThan(0);
 });
 
-test("FA-DEV-18: Alle aufstellen: Anzahl Akteure = Figuren + Gegenstände mit world.svg, Alle entfernen: zusätzliche Akteure 0", async ({ page }) => {
+test("FA-DEV-18: Alle aufstellen: Anzahl Akteure = Figuren mit SVG + Gegenstände mit world.svg, Alle entfernen: zusätzliche Akteure 0", async ({ page }) => {
   const items = fixtureItems();
   await openTestraum(page, `figur=${FIRST}`);
   await expect(stageActors(page)).toHaveCount(1);
@@ -29,10 +29,11 @@ test("FA-DEV-18: Alle aufstellen: Anzahl Akteure = Figuren + Gegenstände mit wo
 
   await einsetzenPanel(page).getByTestId("einsetzen-alle").click();
   await waitForEpoch(page, 1);
-  await expect(stageActors(page)).toHaveCount(fixtureCharacters().length + items.filter((i) => i.worldSvg).length);
+  await expect(stageActors(page)).toHaveCount(fixtureCharactersWithSvg().length + items.filter((i) => i.worldSvg).length);
+  await expect(einsetzenPanel(page).getByTestId("einsetzen-reihen")).toHaveCount(0);
   await expect(playerActor(page)).toHaveAttribute("data-character", FIRST!);
   // Größenvergleich: alle Figuren auf einer gemeinsamen Basislinie.
-  const feet = await Promise.all(fixtureCharacters().map((id) => anchorOf(page, id === FIRST ? "player" : figur(id))));
+  const feet = await Promise.all(fixtureCharactersWithSvg().map((id) => anchorOf(page, id === FIRST ? "player" : figur(id))));
   for (const foot of feet) expect(Math.abs(foot.y - feet[0]!.y)).toBeLessThanOrEqual(2);
 
   await einsetzenPanel(page).getByTestId("einsetzen-keine").click();

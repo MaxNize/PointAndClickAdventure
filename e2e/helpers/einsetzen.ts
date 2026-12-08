@@ -6,7 +6,7 @@ import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 import type { RoomPoint } from "./raum";
 import { fixturePath } from "./raumwechsel";
-import { STAGE } from "./testraum";
+import { fixtureCharacters, STAGE } from "./testraum";
 
 export type FixtureItem = { id: string; worldSvg: boolean };
 
@@ -24,6 +24,10 @@ export function fixtureItems(): FixtureItem[] {
   walk(fixturePath("content/items"));
   return found.sort((a, b) => a.id.localeCompare(b.id));
 }
+
+/** Figuren des Testinhalts mit character.svg: Nur sie stellt „Alle aufstellen“ auf. */
+export const fixtureCharactersWithSvg = (): string[] =>
+  fixtureCharacters().filter((id) => fs.existsSync(fixturePath(`content/characters/${id}/character.svg`)));
 
 /** Feld des Werkzeugs in der Seitenleiste. */
 export const einsetzenPanel = (page: Page) => page.locator('section[data-tool="einsetzen"]');

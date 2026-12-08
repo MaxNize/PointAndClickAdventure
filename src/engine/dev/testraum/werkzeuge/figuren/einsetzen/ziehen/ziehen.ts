@@ -1,19 +1,18 @@
 // Ziehen auf der Bühne (FA-DEV-18, Architektur: Testraum): Ein gesetzter Akteur folgt mit seinem Fußpunkt dem Zeiger,
 // live über `scene.place`, ohne neue Laufzeit. Erst beim Loslassen ändert `restage` das Setup (`movePlaced`). Ein Klick
 // ohne Bewegung wählt den Akteur nur aus, ein Doppelklick auf eine gesetzte Figur macht sie zur Spielfigur. `cancel`
-// mitten im Ziehen stellt den Akteur zurück. Ohne DOM: Das Zeigerereignis liefert Koordinaten, Knopf und Pointer-ID.
+// mitten im Ziehen oder ein `move` ohne gedrückte Taste (Loslassen verpasst) stellt den Akteur zurück. Ohne DOM: Das Zeigerereignis liefert Koordinaten, Knopf und Pointer-ID.
 import { closestWalkablePoint } from "../../../../../../core/geometry/closestPoint.ts";
 import { PLAYER } from "../../../../../../core/runtime/runtime.ts";
 import { STAGE_ID } from "../../../../buehne/studio.ts";
-import { takeOver } from "../../../../setup/capture.ts";
 import { movePlaced, type Pose } from "../../../../setup/setup.ts";
 import { actorRef, type ActorRef, type StagePointer, type TestraumContext } from "../../../../shell/tool.ts";
-import { stagePlacements } from "../einsetzen.ts";
+import { adopt, stagePlacements } from "../einsetzen.ts";
 
 /** Ab so vielen Bildschirmpixeln Weg gilt eine Geste als Ziehen, darunter als Klick. */
 export const DRAG_THRESHOLD_PX = 4;
 
-type Drag = ActorRef & { key: string; from: Pose; start: { x: number; y: number }; moved: boolean };
+type Drag = ActorRef & { key: string; pointerId: number; from: Pose; start: { x: number; y: number }; moved: boolean };
 type Ctx = TestraumContext;
 type Press = Extract<StagePointer, { type: "down" | "move" | "up" | "cancel" }>;
 type Click = Extract<StagePointer, { type: "click" }>;
@@ -33,10 +32,10 @@ function poseAt(ctx: Ctx, point: StagePointer["point"], facing: Pose["facing"]):
   return { x, y, facing };
 }
 
-/** Eine gesetzte Figur wird Spielfigur, die bisherige steht an ihrer Stelle (`takeOver`). */
+/** Eine gesetzte Figur wird Spielfigur, die bisherige steht an ihrer Stelle (`adopt`). */
 export function takeOverActor(ctx: Ctx, character: string): void {
   const state = ctx.runtime.state;
-  ctx.restage((s) => takeOver(s, character, state));
+  ctx.restage(adopt(character, state));
   ctx.select(PLAYER);
 }
 
@@ -47,6 +46,8 @@ export function createDragHandler() {
   // Nach einem Ziehen baut `restage` eine neue Bühne samt Zeiger-Router, der die Geste nicht mehr kennt. Das folgende
   // `click` verbraucht deshalb das Werkzeug selbst, sonst liefe die Spielfigur los. Das nächste `down` setzt zurück.
   let swallowClick = false;
+  /** Ereignis desselben Zeigers wie das laufende Ziehen. Andere Zeiger (z. B. ein zweiter Finger) zählen nicht. */
+  const ours = (e: Press) => drag !== undefined && e.event.pointerId === drag.pointerId;
 
   function down(ctx: Ctx, e: Press): boolean {
     swallowClick = false;
@@ -61,12 +62,14 @@ export function createDragHandler() {
     } catch {
       // Ohne Capture geht das Ziehen auch, solange der Zeiger über der Bühne bleibt.
     }
-    drag = { kind: actor.kind, ref: actor.ref, key: actor.key, from: actor.pose, start: { x: e.event.clientX, y: e.event.clientY }, moved: false };
+    drag = { kind: actor.kind, ref: actor.ref, key: actor.key, pointerId: e.event.pointerId, from: actor.pose, start: { x: e.event.clientX, y: e.event.clientY }, moved: false };
     return true;
   }
 
   function move(ctx: Ctx, e: Press): boolean {
-    if (!drag) return false;
+    if (!drag || !ours(e)) return false;
+    // Keine Taste mehr gedrückt: Das Loslassen ging verloren (z. B. außerhalb des Fensters). Nicht weiter hängen.
+    if (e.event.buttons === 0) return cancel(ctx, e);
     const far = Math.hypot(e.event.clientX - drag.start.x, e.event.clientY - drag.start.y) >= DRAG_THRESHOLD_PX;
     if (!drag.moved && !far) return true;
     drag.moved = true;
@@ -75,9 +78,9 @@ export function createDragHandler() {
   }
 
   function up(ctx: Ctx, e: Press): boolean {
-    const d = drag;
+    if (!ours(e)) return false;
+    const d = drag!;
     drag = undefined;
-    if (!d) return false;
     if (!d.moved) return true;
     const to = poseAt(ctx, e.point, d.from.facing);
     ctx.scene?.place?.(d.key, to);
@@ -86,10 +89,10 @@ export function createDragHandler() {
     return true;
   }
 
-  function cancel(ctx: Ctx): boolean {
-    const d = drag;
+  function cancel(ctx: Ctx, e: Press): boolean {
+    if (!ours(e)) return false;
+    const d = drag!;
     drag = undefined;
-    if (!d) return false;
     if (d.moved) ctx.scene?.place?.(d.key, d.from);
     return true;
   }
@@ -113,7 +116,7 @@ export function createDragHandler() {
       case "down": return down(ctx, e);
       case "move": return move(ctx, e);
       case "up": return up(ctx, e);
-      case "cancel": return cancel(ctx);
+      case "cancel": return cancel(ctx, e);
       case "click": return click(ctx, e);
     }
   };
