@@ -52,6 +52,7 @@ Diese Punkte ändern Entscheidungen von Benedict. Er sollte zustimmen, bevor sie
 6. Zeit seit dem Einschlag: 511 Jahre (ZL-01).
 7. Marionetten gestrichen (NA-11, KI-19).
 8. FG-17 (wer die Test-Splitter gibt) ist durch Weltlore 7 halb beantwortet. Benedict wollte das selbst klären.
+9. Der Professor erfährt in Kapitel 6 vom Wesen und bereut (statt „weiß nichts vom Wesen“, KI-17). Er macht das Angebot weiter, aber aus eigenem Willen, er ist für den Meteor (EN-15). Ob das Wesen noch durch ihn spricht (KI-05), ist offen (OP-37). *(Mahmud und Fabian, OP-29, OP-26, 2026-12-09)*
 
 ## Fabian mitsehen
 

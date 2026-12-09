@@ -26,6 +26,7 @@ Ideen von Fabian, Benedict und Mahmud, die noch **nicht entschieden** sind und d
 6. **Kapitel 5:** Das Kapitel, in dem Vita die Zimmerpartnerin rettet.
 7. **Kapitel 6:**
    - Beim Erschaffen eines Homunkulus sagt dieser „ausbreiten“ oder etwas in die Richtung. Der Professor beginnt im Hintergrund zu forschen. Er erfährt die Wahrheit über den Meteor und vermutet ein Lebewesen darin. Er erfährt auch, dass es dem Meteor egal ist, wie treu er ist, und merkt so, dass er belogen wurde.
+   - *Entschieden (Mahmud und Fabian, 2026-12-09, OP-29):* Kapitel 6 bleibt sein Wendepunkt. Seine Forschung zeigt ihm das Wesen im Meteor und dass seine Mutter so nicht zu retten ist. Erst dann bereut er. Steht in [seiner Datei](../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md). Dass er erst hier merkt, belogen worden zu sein, gilt seit dem Treffen vom 2026-12-09 nicht mehr.
    - Er ist fast leer. Mit seiner letzten Seele beginnt er zu bereuen. Er hört auf, Homunkuli zu machen. Dass die Leeren dann auffallen, ist gewollt.
    - Vita wird wegen „ihrer guten Leistungen“ zum Essen mit der Gründerfamilie eingeladen. Sie bekommt dort Förderungen und komische Angebote.
 8. **Kapitel 7: der Abschluss.**
@@ -37,6 +38,7 @@ Ideen von Fabian, Benedict und Mahmud, die noch **nicht entschieden** sind und d
    - Der Professor will alles wiedergutmachen und geht zum Meteor. Vita und ihr Vater stoßen dazu.
    - Die Homunkuli überwältigen den Vater und den Professor. Das ist kein Kampf.
    - Ein Homunkulus bietet Vita an, die Welt von der Regierung zu befreien. Wer das Angebot macht, ist noch zu besprechen (OP-26).
+   - *Entschieden (Mahmud und Fabian, 2026-12-09, OP-26):* Der Professor macht das Angebot, aus eigenem Willen, er ist für den Meteor. Was er anbietet: OP-36.
    - **Annehmen:** Midas-Ende. Die Welt ist tatsächlich von der Regierung befreit, weil alle außer Vita sterben. Vita wird mit Halbwahrheiten hereingelegt.
    - **Zu wenige gerettet:** Auch dann kommt Midas, mit derselben Begründung wie bisher (EN-18).
    - **Ablehnen:** Vita hat sich vorbereitet, etwa mit etwas Alchemischem, einer Art Bombe. Die drei zerstören den Meteor. Danach ist spielbar, wie die Regierung mit Hilfe der Rebellion gestürzt wird. Ein Epilog zeigt, was danach mit der Gesellschaft passiert. Sie muss sich komplett neu strukturieren.

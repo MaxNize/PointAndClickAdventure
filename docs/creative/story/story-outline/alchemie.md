@@ -62,7 +62,7 @@ In den Verliesen erforscht die Regierung z. B., was passiert, wenn ein Leerer be
 - **Aufbau:** Splitter als Kern, Körper aus Nährschlamm. *(beantwortet AL-05)*
 - **Das Opfer wird zu Gold.** Laut Gründerfamilie verlangt der Meteor das. Das Gold kommt in den Tresor der Familie.
 - **Der Splitter-Kern macht jeden Homunkulus zum Teil des Wesens.** Der Professor stärkt das Wesen, ohne es zu wissen. *(beantwortet KI-16)*
-- **Homunkuli leben nur kurz.** Der letzte Wunsch brennt hell, geht aber schnell aus.
+- **Homunkuli leben nur kurz.** Der letzte Wunsch brennt hell, geht aber schnell aus. Ein Homunkulus lebt vier Jahre. *(Mahmud und Fabian, OP-05)*
 - **Der erste Homunkulus** ist der Hausmeister ([figuren/hausmeister](../../figuren/hausmeister/hausmeister.md)).
 
 Begriff: „Fleischmarionette“ ist der Körper eines Homunkulus. Mit den gestrichenen „Marionetten“ der Regierung hat das nichts zu tun ([meta/glossar.md](../../meta/glossar.md)).

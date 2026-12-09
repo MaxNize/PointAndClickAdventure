@@ -12,7 +12,7 @@
 
 *(Fabian, Weltlore 4 bis 9)*
 
-- Am Anfang betete die Familie selbst mit. Die Menschen um sie herum wurden ruhiger und „leerer“. Jemand wurde zu Gold. Die Familie entdeckte die Seele.
+- Am Anfang betete die Familie selbst mit. Die Menschen um sie herum wurden ruhiger und „leerer“. Jemand wurde zu Gold, und zwar der Bauer aus dem Intro *(Mahmud und Fabian, OP-01)*. Die Familie entdeckte die Seele.
 - Sie hörte auf, selbst zu beten.
 - Aus der Religion ging die Regierung hervor, mit **monarchistischen Zügen** und der Familie an der Spitze.
 - Sie strebt nach Macht und immer mehr Macht.
@@ -22,6 +22,8 @@
 - **Ziele:** erst mehr Macht (die Stärksten finden), dann unendliche Macht (einen Menschen finden, der beim Beten nicht leer wird). Vita ist eine Kandidatin. *(Mahmud, Weltlore 7)* Profitieren soll nur die Familie. *(Fabian, Weltlore 8)*
 
 Durch das Intro neu *(Konzeptidee)*: Der Adel führte eine Gebetssteuer ein und erließ Regeln für das Beten. So wurde er zur Regierung.
+
+**Der Adel aus dem Intro ist die Gründerfamilie.** Sie machte den goldenen Bauern zum Heiligen und verschweigt, woran er starb. *(Mahmud und Fabian, OP-01)*
 
 ## Charakter
 
@@ -40,7 +42,6 @@ Durch das Intro neu *(Konzeptidee)*: Der Adel führte eine Gebetssteuer ein und 
 ## Offen
 
 - Name der Familie und des Herrschers (Fabian: später).
-- **OP-01:** Ist die Familie der Adel aus dem Intro, die Familie des Bauern oder beides?
 - **OP-08:** Haben die Familienmitglieder Gebetsnamen, wenn sie nicht beten?
 - **OP-12:** Was passiert mit ihr in den Enden?
 - Tritt ein Mitglied im Spiel auf? Vorschlag (KI): nein, nur der Kommunikator als Gesicht der Regierung, und vielleicht der Herrscher im Finale.

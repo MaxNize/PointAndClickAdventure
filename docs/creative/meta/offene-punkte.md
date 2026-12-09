@@ -6,27 +6,15 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 
 ## Die wichtigsten fünf
 
-1. **OP-31** Wie der Professor den Leeren spielt (Widerspruch zu seiner lauten Art)
-2. **OP-30** Was der Professor erforscht und was er weiß
-3. **OP-29** Neues Professor-Konzept und Kapitelablauf (IDEE-03)
-4. **OP-01** Bauer, Adel und Gründerfamilie (Widerspruch Intro ↔ Weltlore)
-5. **OP-05** Lebensdauer der Homunkuli und der Hausmeister
+1. **OP-36** Was der Professor im Finale anbietet (Nachfrage zu OP-26, Benedict)
+2. **OP-37** Ob das Wesen noch durch den Professor spricht (Benedict)
+3. **OP-35** Ob der Hausmeister im Spiel ausbrennt (Nachfrage zu OP-05)
+4. **OP-14** Ist der Professor selbst leer
+5. **W-05 / OP-23** Midas ohne Vitas Wunsch
 
-Danach: **W-05 / OP-23** Midas ohne Vitas Wunsch, **OP-11** Zahl der Figuren.
+Danach: **OP-33** Verrät ihn sein Vorname, **OP-11** Zahl der Figuren.
 
 ## Welt und Geschichte
-
-### OP-01 Wer ist die Gründerfamilie?
-
-**Problem:** Die Weltlore sagte: „Der erste Beter stammt aus der späteren Gründerfamilie.“ Das Intro, das diesen Teil ersetzt, macht einen armen Bauern zum ersten Beter. Der **Adel** führt die Gebetssteuer ein und wird zur Regierung. Laut Weltlore 4 und 5 betete die Familie an der Spitze anfangs selbst mit und hörte auf, als sie die Seele entdeckte.
-
-**Optionen (KI):**
-
-- A) **Der Adel ist die Gründerfamilie.** Der Bauer ist nur der Prophet. Der Adel betet anfangs mit, entdeckt die Seele und hört auf. Einfach, passt zum Intro.
-- B) **Der Bauer ist der Stammvater.** Er wird reich, heiratet in den Adel ein oder wird geadelt. Passt zur alten Weltlore, macht das Intro aber zur Aufstiegsgeschichte.
-- C) **A, und der Bauer ist das erste Opfer.** Er betet am meisten und wird als Erster zu Gold. Der Adel sieht es, entdeckt die Seele, hört auf zu beten und macht den goldenen Bauern zum Heiligen. Die Religion verschweigt, woran er starb.
-
-**Vorschlag:** C. Es verbindet Intro, Weltlore 4 („jemand wird zu Gold“) und das Thema, und beim zweiten Durchgang ist der Heilige der Religion das erste Midas-Opfer.
 
 ### OP-03 Wie begründet die Religion „einmal pro Woche“?
 
@@ -65,13 +53,19 @@ Logiklücke 4 der Weltlore. Ein Leerer hat noch einen letzten Wunsch, ist also n
 
 Logiklücke 1 der Weltlore. Sein Fehlen fällt auf (berühmte Familie, die Schwester leidet). **Vorschlag:** Ein Homunkulus geht nur, solange der Leere seinen letzten Wunsch hat. Der Bruder wurde beim Beten sofort zu Gold, der Professor kam zu spät. Darum sucht der Professor gezielt Menschen, die kurz davor sind, leer zu werden.
 
-### OP-05 Wie lange lebt ein Homunkulus?
+### OP-35 Brennt der Hausmeister im Spiel aus?
 
-**Problem:** Homunkuli leben nur kurz (Weltlore 9). Der Hausmeister ist aber schon vor Spielbeginn ersetzt und soll über mehrere Schuljahre im Spiel sein. **Vorschlag:** „Kurz“ heißt einige Jahre. Der Hausmeister wurde erst kurz vor Spielbeginn ersetzt und brennt im Lauf des Spiels aus. Sein Ausbrennen ist ein spätes, deutliches Zeichen, und der Professor braucht einen neuen Homunkulus für ihn. Das Werwolf-Gerücht kann hier beginnen.
+Nachfrage zu OP-05. Entschieden: Ein Homunkulus lebt vier Jahre *(Mahmud und Fabian, OP-05)*. Der Hausmeister ist schon vor Spielbeginn ersetzt, und das Spiel dauert mehrere Schuljahre (ZL-07, Zahl offen: KA-01). Dasselbe trifft den Homunkulus des Mitschülers aus Kapitel 1 (ST-33, Nachklang). **Optionen (KI):**
+
+- A) Kurz vor Spielbeginn ersetzt. Er brennt in einem späten Kapitel aus, ein deutliches Zeichen.
+- B) Länger vorher ersetzt. Er brennt früh aus, und der Professor ersetzt ihn heimlich durch einen neuen Homunkulus.
+- C) Er brennt erst nach dem Spiel aus. Im Spiel sieht man nichts davon.
+
+**Vorschlag:** A. Das Werwolf-Gerücht kann hier beginnen. Danach offen: Was bleibt von einem ausgebrannten Homunkulus? Braucht eine Engine-Funktion ([engine-bedarf.md](engine-bedarf.md)).
 
 ### OP-14 Ist der Professor selbst leer?
 
-Benedict (KI-17): Er hat seine Seele bei Splitter-Experimenten verloren. **Stand 2026-12-09 (Treffen):** Er gaukelt der Regierung vor, leer zu sein. Dass er Splitter für harmlos hält, gilt nicht mehr sicher (OP-30). Offen: Ist er wirklich halb leer, oder spielt er es nur? **Vorschlag:** Er ist teilweise leer, durch seine eigenen Versuche, und spielt den Rest. Dann bleibt die Maske glaubwürdig.
+Benedict (KI-17): Er hat seine Seele bei Splitter-Experimenten verloren. In IDEE-03 (Fabian) ist er in Kapitel 6 fast leer und bereut mit seiner letzten Seele. **Stand 2026-12-09 (Treffen):** Er gaukelt der Regierung vor, leer zu sein. Die Regierung hält seine Eitelkeit für Leere *(Mahmud und Fabian, OP-31)*. Offen: Ist er wirklich halb leer, oder spielt er es nur? **Vorschlag:** Er ist teilweise leer, durch seine eigenen Versuche, und spielt den Rest. Dann bleibt die Maske glaubwürdig.
 
 ### OP-25 Hilft der Professor beim Leerwerden nach?
 
@@ -79,23 +73,9 @@ Er braucht Leere, die auffallen würden. Wartet er, bis jemand sich leer betet, 
 
 ## Figuren
 
-### OP-29 Professor-Konzept und Kapitelablauf
+### OP-33 Verrät ihn sein Vorname?
 
-Im Treffen vom 2026-12-09 wurde festgelegt: Der Professor durchschaut die Lügen der Regierung und forscht verdeckt. In IDEE-03 (Fabian) erfährt er dagegen erst in Kapitel 6 die Wahrheit, merkt dann, dass er belogen wurde, bereut und schließt sich in Kapitel 7 der Rebellion an. **Vorschlag:** Kapitel 6 bleibt der Wendepunkt, aber mit anderem Auslöser. Seine Forschung zeigt ihm, dass im Meteor ein Lebewesen steckt und seine Mutter so nicht zu retten ist. Erst dann bereut er. Hängt mit OP-26 zusammen.
-
-### OP-30 Was erforscht der Professor
-
-Er forscht verdeckt und hat seine Mutter als Motiv (Treffen, 2026-12-09). Offen: Was genau will er herausfinden? Was weiß er über Seele, Splitter und das Wesen? Die alte Tabelle „Er glaubt / Stimmt das?“ gilt nicht mehr. Passt das Vorbild Viktor („Forscher mit guter Absicht“, Benedict, KI-17) noch, wenn er jedes Opfer in Kauf nimmt? **Vorschlag:** Er sucht einen Weg, verbrauchte Seele zurückzugeben. Die Homunkuli sind seine Versuche. Er weiß, dass Beten und Splitter Seele kosten. Vom Wesen weiß er nichts bis Kapitel 6. Viktor passt weiter: gute Absicht, rücksichtslose Mittel.
-
-### OP-31 Wie spielt der Professor den Leeren
-
-**Widerspruch:** Leere sind still und antriebslos (Glossar). Der Professor ist eitel und laut, als Maske, weil innen kaum noch etwas ist (Benedict, FG-04). Jetzt gaukelt er der Regierung vor, leer zu sein (Treffen, 2026-12-09). Offen ist auch, warum der Regierung das nützt und ob sein Vorname *Cognitio* („Erkenntnis“) auf der Plakette ihn verrät (NA-16, Vorname verfälschen). **Optionen (KI):**
-
-- A) Vor der Regierung still und leer, vor Schülern laut und eitel. Zwei Masken.
-- B) Die Eitelkeit ist genau das, was die Regierung für Leere hält: hohles Getue ohne eigenen Willen.
-- C) Die laute Art fällt weg. Er wirkt überall still und leer.
-
-**Vorschlag:** B. FG-04 bleibt fast wörtlich, und der Regierung erscheint er als leeres, harmloses Werkzeug.
+Rest von OP-31. Seine Plakette zeigt *Cognitio* („Erkenntnis“). Wer sie liest, könnte merken, dass er nicht leer ist (NA-16, Vorname verfälschbar). **Vorschlag:** Er stellt sich weiter als *Ovatio* vor. Nur die Plakette zeigt *Cognitio*, und die Regierung hält den Namen für Eitelkeit.
 
 ### OP-19 Die Mutter des Professors betete „jeden Tag“
 
@@ -164,9 +144,25 @@ Ist er als Homunkulus dabei? **Vorschlag:** ja, freundlich wie immer, ohne Danke
 
 **Vorschlag:** ein Gerücht, jemand an der Akademie sei „nicht mehr er selbst“. Führt zum Werwolf-Kapitel.
 
-### OP-26 Wer macht im Finale das Angebot?
+### OP-36 Was bietet der Professor im Finale an?
 
-Im Kanon macht der Professor das Angebot, das Wesen spricht durch ihn (Benedict, EN-15). In IDEE-03 (Fabian) bereut der Professor und hilft Vita, und ein Homunkulus macht das Angebot. Mit Benedict zu besprechen (Fabian).
+Nachfrage zu OP-26. Entschieden: Der Professor macht das Angebot aus eigenem Willen, er ist für den Meteor *(Mahmud und Fabian, OP-26)*. Nach seiner Reue will er mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-32)*. Im Kanon bietet er Reichtum für Vitas Seele und Splitter an (Benedict, EN-15). In IDEE-03 (Fabian) bietet er an, die Welt von der Regierung zu befreien. **Optionen (KI):**
+
+- A) Reichtum für Seele und Splitter, wie bisher (EN-15)
+- B) Die Welt von der Regierung befreien (IDEE-03). Wer annimmt, bekommt Midas.
+- C) Beides: Freiheit von der Regierung und Reichtum für alle
+
+**Vorschlag:** B. Das passt zu seinem neuen Ziel, und es bleibt eine Halbwahrheit: Midas befreit die Welt wirklich von der Regierung. Benedict sollte mitentscheiden (EN-15).
+
+### OP-37 Spricht das Wesen noch durch den Professor?
+
+Nachfrage zu OP-26. Bisher spricht das Wesen nie selbst, nur durch den Professor (Benedict, KI-05, EN-15). Jetzt macht er das Angebot aus eigenem Willen *(Mahmud und Fabian, OP-26)*. **Optionen (KI):**
+
+- A) Nein. Er spricht nur für sich, das Wesen spricht im Finale gar nicht (ändert KI-05).
+- B) Ja, zusätzlich. Er meint jedes Wort, aber die Halbwahrheiten kommen vom Wesen, ohne dass er es merkt.
+- C) Das Wesen hat ihm die Idee eingegeben. Er hält sie für seine eigene.
+
+**Vorschlag:** B. Sein Wille bleibt seiner, und KI-05 gilt weiter. Benedict sollte mitentscheiden.
 
 ### OP-27 Wer lässt in Kapitel 4 Leute verschwinden?
 

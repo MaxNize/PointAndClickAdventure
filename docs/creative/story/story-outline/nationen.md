@@ -16,13 +16,13 @@ Wer die Welt regiert, wer was weiß und wie die Akademie dazu passt. Im alten St
 1. Ein armer Bauer betet als Erster am Meteor und erlebt die erste Transmutation. Er verkündet die Religion, immer mehr Menschen beten.
 2. Der Adel sieht, dass Beter reich werden, und führt eine **Gebetssteuer** ein.
 3. Der Adel erlässt immer mehr Regeln für das Beten und den Meteor und wird so allmählich zur Regierung.
-4. Am Anfang betet die Familie an der Spitze selbst mit. Die Menschen um sie herum werden ruhiger und „leerer“. Jemand wird **zu Gold**. Die Familie entdeckt die Seele.
+4. Am Anfang betet die Familie an der Spitze selbst mit. Die Menschen um sie herum werden ruhiger und „leerer“. Der Bauer, der am meisten betet, wird als Erster **zu Gold** *(Mahmud und Fabian, OP-01)*. Die Familie entdeckt die Seele.
 5. Die Familie merkt: Wer selbst seine Seele behält, kann Seelenlose gut regieren. Sie hört auf, selbst zu beten.
 6. Die Religion wird immer mächtiger. Die Regierung hat **monarchistische Züge**. An der Spitze steht die **Gründerfamilie**.
 
 Die Gründerfamilie strebt nach immer mehr Macht. Ihr Reichtum ist das Gold der Homunkulus-Opfer in ihrem Tresor. *(Fabian, Weltlore 5)*
 
-**Offen (OP-01):** Ist die Gründerfamilie der Adel aus dem Intro, die Familie des Bauern oder beides? Vorschläge in [meta/offene-punkte.md](../../meta/offene-punkte.md).
+**Der Adel aus dem Intro ist die Gründerfamilie.** Sie macht den goldenen Bauern zum Heiligen. Die Religion verschweigt, woran er starb. *(Mahmud und Fabian, OP-01)*
 
 ## Was wer weiß
 
@@ -52,8 +52,10 @@ Die Gründerfamilie strebt nach immer mehr Macht. Ihr Reichtum ist das Gold der 
 
 - Die Regierung macht das Beten sehr attraktiv und hat eine Religion darum gebaut. *(Benedict, NA-05)*
 - Der Bauer aus dem Intro hat sie verkündet. *(Konzeptidee Intro)*
+- Der Bauer ist ihr Heiliger. Sie verschweigt, dass er beim Beten zu Gold wurde. *(Mahmud und Fabian, OP-01)*
+- Keine Statue des Heiligen. Ein Lied über ihn: „die Lied-Idee klingt gut“. *(Mahmud und Fabian, OP-34)*
 
-Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):** Der Bauer ist ihr Heiliger. Seine Geschichte erzählen Kinderlieder und Statuen, ohne den Teil mit den Schlägen und der Steuer.
+Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):** Die Geschichte des Bauern erzählen Kinderlieder, ohne den Teil mit den Schlägen und der Steuer.
 
 ## Die Akademie
 

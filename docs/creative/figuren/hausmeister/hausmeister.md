@@ -26,7 +26,7 @@
 
 ## Offen
 
-- **OP-05:** Homunkuli leben nur kurz (Weltlore 9). Wie lange ist er schon ersetzt? Brennt er im Lauf des Spiels aus? Was passiert dann?
+- **OP-35:** Ein Homunkulus lebt vier Jahre *(Mahmud und Fabian, OP-05)*. Wie lange ist er schon ersetzt, brennt er im Lauf des Spiels aus? Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-35-brennt-der-hausmeister-im-spiel-aus).
 - **OP-20:** Wenn er jahrelang mit schwacher Seele gebetet hat, warum hat er die Regel „einmal pro Woche“ gebrochen? Vorschlag (KI): aus Unglück im Job, wie der Mitschüler aus Notendruck.
 
 ## Ideen (KI-Vorschlag)

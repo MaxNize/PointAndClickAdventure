@@ -4,7 +4,7 @@
 
 ## Kurzprofil
 
-- **Rolle:** erster Beter, Zeuge der ersten Transmutation, verkündet die Religion.
+- **Rolle:** erster Beter, Zeuge der ersten Transmutation, verkündet die Religion. Wird als Erster zu Gold und als Heiliger verehrt. *(Mahmud und Fabian, OP-01)*
 - **Kapitel:** Intro vor dem Prolog (Jahr 0 n. Ip).
 - **In einem Satz:** Ein armer Bauer, in dessen Feld der Meteor einschlägt und der aus Not zum Propheten wird.
 
@@ -19,14 +19,16 @@
 5. Er wird Zeuge der ersten Transmutation.
 6. Er verkündet die Religion. Immer mehr Leute beten am Meteor.
 
+**Sein Ende** *(Mahmud und Fabian, OP-01)*: Er betet am meisten und wird als Erster zu Gold. Der Adel sieht es, entdeckt die Seele, hört auf zu beten und macht den goldenen Bauern zum Heiligen. Die Religion verschweigt, woran er starb.
+
+**Im Intro und im Spiel** *(Mahmud und Fabian, OP-34)*: Das Intro zeigt nicht, dass er zu Gold wird. Er taucht erst im Spiel auf, nicht als Statue. Ein Lied über ihn: „die Lied-Idee klingt gut“.
+
 ## Offen
 
-- **OP-01:** Ist er Stammvater der Gründerfamilie? Die Weltlore sagte: „Der erste Beter stammt aus der Gründerfamilie.“ Das Intro ersetzt diesen Abschnitt.
-- Was wurde aus ihm? Wurde er reich, wurde er leer, wurde er zu Gold?
-- ZL-03: Gibt es eine Gründungslegende mit Namen, Statue, Lied?
+- ZL-03: Hat er einen Namen? Wie geht das Lied über ihn, und wo hört man es?
 
 ## Ideen (KI-Vorschlag)
 
-- **Er ist der Erste, der zu Gold wird.** Wer am meisten betet, wird zuerst leer. Die Familie an der Spitze sieht es und entdeckt so die Seele (Weltlore 4). Die Religion erzählt, der Meteor habe ihn „zu sich genommen“, und verehrt die goldene Gestalt als Heiligen.
+- Die Religion erzählt, der Meteor habe ihn „zu sich genommen“.
 - Sein Gebetsname ist der erste Name der Welt. Er hatte keinen, bevor er betete.
 - Beim zweiten Durchgang ist sein Schicksal dasselbe wie das des Bruders der Zimmerpartnerin, nur 511 Jahre früher.

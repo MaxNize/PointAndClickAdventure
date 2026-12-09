@@ -4,18 +4,18 @@
 
 ## Kurzprofil
 
-- **Rolle:** der Strippenzieher. Gaukelt der Regierung vor, leer zu sein, und forscht verdeckt. Ersetzt Leere durch Homunkuli. Macht im Finale das Angebot.
+- **Rolle:** der Strippenzieher. Gaukelt der Regierung vor, leer zu sein, und forscht verdeckt. Ersetzt Leere durch Homunkuli. Bereut ab Kapitel 6 *(Mahmud und Fabian, OP-29)* und will danach mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-32)*. Macht im Finale das Angebot, aus eigenem Willen *(Mahmud und Fabian, OP-26)*.
 - **Kapitel:** alle, ab der Abholung im Prolog.
-- **In einem Satz:** Ein Forscher, der die Regierung täuscht, ihr Programm um den Meteor für seine eigene Forschung nutzt und dafür jedes Opfer in Kauf nimmt.
+- **In einem Satz:** Ein Forscher, der die Regierung täuscht, ihr Programm um den Meteor erst für seine Mutter und dann für die Macht des Meteors nutzt, jedes Opfer in Kauf nimmt und nach seiner Reue in Kapitel 6 mit dem Meteor und Vita die Regierung stürzen will.
 
 ## Was feststeht
 
 - Die Figur des Professors aus den Assets (bisher „Odilo Gernegroß“). *(Benedict, FG-04)*
 - **Name:** *Cognitio* („Erkenntnis“) passt zu seinen wahren Absichten. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)* Bisher hieß er *Ovatio* („Beifall“). *Gutta* („Tropfen“) ist das Material seines Urwunschs: Arznei für seine Mutter, die zu einem einzigen Tropfen wurde. *(Benedict, FG-16)*
-- Seine eitle, laute Art ist eine Maske, weil innen kaum noch etwas ist. *(Benedict, FG-04)* Wie das zum Leer-Spielen passt, ist offen (OP-31).
+- Seine eitle, laute Art ist eine Maske, weil innen kaum noch etwas ist. *(Benedict, FG-04)* Genau diese Eitelkeit hält die Regierung für Leere: hohles Getue ohne eigenen Willen. *(Mahmud und Fabian, OP-31)*
 - Vorbild für die Rolle: Viktor aus *Arcane*, nur die Rolle (Forscher mit guter Absicht, der eine Kraft nutzt, die er nicht versteht). *(Benedict, KI-17)*
 - Holt Vita im Prolog ab, stellt sich vor, gibt ihr das Rezeptbuch, notiert sich beim Einführungsgebet etwas. *(Fabian, ST-06 bis ST-25)*
-- Er macht im Finale immer das Angebot. Das Wesen spricht durch ihn. *(Benedict, EN-15)*
+- Er macht im Finale immer das Angebot. Das Wesen spricht durch ihn. *(Benedict, EN-15)* Er macht es aus eigenem Willen, er ist für den Meteor. *(Mahmud und Fabian, OP-26)* **Benedict mitsehen** (EN-15, KI-05)
 
 ### Sein Doppelspiel
 
@@ -25,6 +25,9 @@
 - Er nutzt ihr **Programm rund um den Meteor** als Chance, **verdeckt zu forschen**.
 - Dafür nimmt er **jegliche Opfer** in Kauf, auch die Homunkuli.
 - **Seine Mutter bleibt sein Motiv.** Er durchschaut die Lügen der Regierung und spielt nur mit.
+- **Ziel seiner Forschung:** Am Anfang sucht er einen Weg, verbrauchte Seele zurückzugeben. Die Homunkuli sind seine Versuche. Gegen Ende will er die Macht des Meteors selbst verstehen und nutzen. *(Mahmud und Fabian, OP-30)* Das Ziel kippt schleichend, schon vor Kapitel 6. *(Mahmud und Fabian, OP-32)*
+- **Wendepunkt in Kapitel 6:** Seine Forschung zeigt ihm das Wesen im Meteor und dass seine Mutter so nicht zu retten ist. Erst dann bereut er. *(Mahmud und Fabian, OP-29)* **Benedict mitsehen** (KI-17, EN-15)
+- **Nach der Reue:** Durch seine Reue kommt er auf die Idee, den Meteor und Vita zu nutzen, um die Regierung zu stürzen. *(Mahmud und Fabian, OP-32)*
 
 ### Seine Vorgeschichte
 
@@ -32,7 +35,7 @@
 
 - Seine Mutter hat sich durch Beten geleert. **Er weiß, dass es der Meteor war.**
 - Die Gründerfamilie erzählt ihm, es sei ein **Versehen** gewesen, weil seine Mutter falsch gebetet hat, und er könne sie retten, wenn er **dem Meteor treu lebt**. Er durchschaut diese Lüge. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
-- Seine drei Hoffnungen (Benedict, KI-08) beruhten auf dieser Lüge und gelten so nicht mehr (früher OP-15). Was er stattdessen erreichen will: OP-30.
+- Seine drei Hoffnungen (Benedict, KI-08) beruhten auf dieser Lüge und gelten so nicht mehr (früher OP-15). Was er stattdessen erreichen will, steht unter „Sein Doppelspiel“.
 
 ### Was er tut
 
@@ -42,15 +45,15 @@
 - Er ersetzt Leere, deren Fehlen auffallen würde. Das Opfer wird zu Gold und geht in den Tresor der Gründerfamilie.
 - Sein erster Homunkulus ist der Hausmeister. Er nutzte die Chance, als dieser sich selbst leer gebetet hatte.
 - Er verteilt Splitter nur an Leute, die er fördern will, oder wenn die Regierung es so will (Vitas Fall).
-- Er stärkt mit jedem Homunkulus das Wesen. Ob er davon weiß, ist offen (OP-30).
+- Er stärkt mit jedem Homunkulus das Wesen. Davon erfährt er erst in Kapitel 6. *(Mahmud und Fabian, OP-29)*
 
 ## Charakter
 
 | Feld | Inhalt |
 |---|---|
-| Vibe | eitel, laut, „siebenfach verbessert“, die Witzfigur der Akademie *(aus FG-04 und alten Asset-Dialogen)*. Vor der Regierung spielt er den Leeren *(Treffen)*, wie beides zusammengeht: OP-31 |
+| Vibe | eitel, laut, „siebenfach verbessert“, die Witzfigur der Akademie *(aus FG-04 und alten Asset-Dialogen)*. Vor der Regierung spielt er den Leeren *(Treffen)*. Sie hält seine Eitelkeit für Leere *(Mahmud und Fabian, OP-31)* |
 | Werte | Erkenntnis um jeden Preis, seine Mutter retten *(Treffen)*. „Würde“ und „Treue zum Meteor“ sind nur noch gespielt *(KI-Vorschlag)* |
-| Funktion in der Story | Strippenzieher, der die Regierung täuscht und verdeckt forscht *(Treffen)* |
+| Funktion in der Story | Strippenzieher, der die Regierung täuscht und verdeckt forscht *(Treffen)*. Bereut ab Kapitel 6 und will dann mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-29, OP-32)* |
 | Quirk | *(offen)* |
 
 ## Beziehungen
@@ -61,8 +64,8 @@
 
 ## Was er weiß
 
-- über die Seele: dass Beten leer macht. Er durchschaut die Lügen der Regierung *(Treffen)*. Wie viel er sonst weiß (Splitter, Gold): OP-30.
-- über das Wesen: bisher nichts *(Benedict, KI-17; Fabian, Weltlore 6)*. Ob seine Forschung daran etwas ändert: OP-30.
+- über die Seele: dass Beten leer macht. Er durchschaut die Lügen der Regierung *(Treffen)*. Wie viel er sonst weiß (Splitter, Gold), ist offen.
+- über das Wesen: nichts *(Benedict, KI-17; Fabian, Weltlore 6)*, bis ihm seine Forschung in Kapitel 6 das Wesen im Meteor zeigt *(Mahmud und Fabian, OP-29)*.
 - über Vita: dass die Regierung sie testet
 
 ## Darstellung
@@ -73,9 +76,9 @@
 
 ## Offen
 
-- **OP-31: Wie spielt er den Leeren?** Leere sind still, er ist laut und eitel. Verrät ihn sein Vorname *Cognitio* auf der Plakette? Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-31-wie-spielt-der-professor-den-leeren).
-- **OP-30: Was erforscht er, und was weiß er?** Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-30-was-erforscht-der-professor).
-- **OP-29: Wendepunkt in Kapitel 6** passt nicht mehr zu IDEE-03 (dort merkt er erst spät, dass er belogen wurde). Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-29-professor-konzept-und-kapitelablauf).
+- **OP-36: Was bietet er im Finale an?** Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-36-was-bietet-der-professor-im-finale-an).
+- **OP-37: Spricht das Wesen noch durch ihn?** Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-37-spricht-das-wesen-noch-durch-den-professor).
+- **OP-33: Verrät ihn sein Vorname** *Cognitio* auf der Plakette? Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-33-verrät-ihn-sein-vorname).
 - **OP-14: Ist er selbst leer** oder spielt er es nur? Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-14-ist-der-professor-selbst-leer).
 - Lebt seine Mutter noch, und wo? ([mutter-des-professors.md](../mutter-des-professors/mutter-des-professors.md))
 - Sucht er gezielt Menschen, die kurz vor dem Leerwerden sind (Logiklücke 1)? Hilft er nach (OP-25)?

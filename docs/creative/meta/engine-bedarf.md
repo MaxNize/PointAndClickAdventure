@@ -24,7 +24,7 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | Laufendes Gefährt mit Beinen (Prolog) | ST-01 | wartet, vermutlich mit Raumanimationen lösbar |
 | Anklage-Auswahl im Werwolf-Kapitel, Ergebnis als Flag | EN-19 | wartet |
 | Fremder Text, der je nach Splitterzahl teilweise übersetzt erscheint | EN-23 | wartet |
-| **Homunkulus „brennt aus“: Figur ändert sich nach Zeit oder Kapitel** | Weltlore 9, OP-05 | **neu**, wartet auf Entscheidung |
+| **Homunkulus „brennt aus“: Figur ändert sich nach Zeit oder Kapitel** | Weltlore 9, OP-05, OP-35 | **neu**, Lebensdauer entschieden (vier Jahre), ob es im Spiel passiert: OP-35 |
 | Zwei Enden im Lösbarkeitstest, Lösbarkeit ohne Splitter | EN-07, EN-12, P-02 | wartet |
 
 ## Regeln für Anforderungen

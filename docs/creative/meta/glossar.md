@@ -14,12 +14,13 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Zu Gold werden** | Was passiert, wenn ein Leerer betet: Der Körper zahlt und wird zu Material. Auch das Schicksal jedes Homunkulus-Opfers. |
 | **Einmal pro Woche** | Die Regel der Religion, wie oft man beten darf. Hält das Leerwerden langsam. |
 | **Gebetssteuer** | Steuer des Adels auf das Beten, im Intro der Anfang der Regierung. |
+| **Der Heilige** | Der Bauer aus dem Intro, erster Beter und erstes Opfer. Wurde als Erster zu Gold. Die Religion verehrt ihn und verschweigt, woran er starb. Name offen (ZL-03). |
 | **Splitter** | Teil des Meteors und des Wesens. Löst im Spiel ein Rätsel sofort, kostet verborgen Seele. Nur „Talente“ bekommen welche. |
 | **Talent** | Wen die Regierung für eine starke Seele hält. Bekommt Splitter, angeblich zur Förderung. |
 | **Kompatibel** | Ein Mensch, der beim Beten nicht leer wird. Ziel der Regierung. Vita ist Kandidatin. |
 | **Wirt** | Vita als Gefäß für das Wesen. „Ewige Flamme“. |
 | **Gefüllt statt geleert** | Was Splitter bei Vita bewirken: Seele des Wesens ersetzt ihre Erinnerungen. |
-| **Homunkulus** | Ersatz für einen Leeren. Letzter Wunsch des Leeren in einer Fleischmarionette mit Splitter-Kern. Lebt kurz. Teil des Wesens. |
+| **Homunkulus** | Ersatz für einen Leeren. Letzter Wunsch des Leeren in einer Fleischmarionette mit Splitter-Kern. Lebt vier Jahre. Teil des Wesens. |
 | **Fleischmarionette** | Der Körper eines Homunkulus aus Nährschlamm mit Splitter-Kern. **Nicht** zu verwechseln mit den gestrichenen „Marionetten“. |
 | **Letzter Wunsch** | Was in einem Leeren übrig bleibt. Der Professor setzt ihn in die Fleischmarionette. |
 | **Hive Mind** | Alle Homunkuli sind über ihren Splitter-Kern Ableger eines gemeinsamen Geistes, des Wesens. |
@@ -27,7 +28,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Verliese** | Wo die Regierung Leere wegsperrt, die niemand vermisst, und an ihnen forscht. |
 | **„Verschwunden“** | Vertuschung für Tote, meist gescheiterte Talente. |
 | **Tresor** | Wo die Gründerfamilie das Gold der Opfer aufbewahrt. Ihr Reichtum. |
-| **Gründerfamilie** | Herrscherfamilie an der Spitze von Religion und Staat. Kennt den Preis, betet nicht. |
+| **Gründerfamilie** | Herrscherfamilie an der Spitze von Religion und Staat, der Adel aus dem Intro. Kennt den Preis, betet nicht. |
 | **Rebellion** | Widerstand gegen die Regierung, angeführt von Vitas leiblichem Vater. |
 | **Enge Eingeweihte** | Wer neben der Familie vom Preis des Betens weiß. |
 | **Urwunsch** | Das erste Gebet. Prägt den wahren Wunsch in die Plakette. |

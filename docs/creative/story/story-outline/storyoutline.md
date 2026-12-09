@@ -38,7 +38,7 @@ Erzählt die Geschichte der Welt bis zur Regierung. Konzeptidee, eingetragen von
 - Erzählt wird in der Stimme eines Werks dieser Welt, z. B. einer Chronik der Regierung. Beim zweiten Durchgang fällt auf, was die Chronik weglässt (die Seele, die Leeren).
 - Bild 5 zeigt beim Bauern denselben kurzen Moment, den später alle Pilger spüren.
 
-**Offen:** Wie hängen Bauer, Adel und Gründerfamilie zusammen? Laut Weltlore stammt der erste Beter aus der Gründerfamilie, laut Intro ist er ein Bauer und der Adel wird zur Regierung (OP-01, [meta/offene-punkte.md](../../meta/offene-punkte.md)).
+**Bauer, Adel und Gründerfamilie** *(Mahmud und Fabian, OP-01)*: Der Adel ist die Gründerfamilie. Der Bauer ist das erste Opfer: Er wird als Erster zu Gold, und der Adel macht ihn zum Heiligen. Das Intro zeigt das nicht. Der Heilige taucht erst im Spiel auf, nicht als Statue *(Mahmud und Fabian, OP-34)*.
 
 ## 2. Prolog: Ankunft an der Akademie (511 n. Ip)
 
@@ -108,7 +108,7 @@ Kein Rätsel hängt am Brief. Das Spiel bleibt ohne ihn lösbar (P-02).
 ## 6. Finale: das Angebot
 
 - Kein Kampf (Treffen).
-- Der Professor macht immer das Angebot: unvorstellbarer Reichtum für Vitas Seele und ihre Splitter. Keine Lüge, nur eine Halbwahrheit (Benedict, EN-15). Das Wesen spricht nie selbst, nur durch ihn (Benedict, KI-05).
+- Der Professor macht immer das Angebot: unvorstellbarer Reichtum für Vitas Seele und ihre Splitter. Keine Lüge, nur eine Halbwahrheit (Benedict, EN-15). Das Wesen spricht nie selbst, nur durch ihn (Benedict, KI-05). Er macht es aus eigenem Willen, er ist für den Meteor. Nach seiner Reue will er mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-26, OP-32)*. **Benedict mitsehen** Was er anbietet und ob das Wesen noch durch ihn spricht, ist offen (OP-36, OP-37).
 - Das Wesen braucht Vitas Wunsch für die größte Verwandlung: alles zu Gold. Vita ist die ewige Flamme, die dabei nicht leer wird (Benedict, KI-21; Mahmud, Weltlore 9).
 
 **Offen:** Ablauf der Finalszene, wie man ablehnt, ab wann Ablehnen nicht mehr geht (EN-15, EN-22). Ob und wie Vita die Wahrheit über ihre Herkunft vorher erfährt.
