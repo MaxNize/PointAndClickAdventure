@@ -37,7 +37,7 @@ Die ID `_buehne` verstößt absichtlich gegen die ID-Regel des [Asset-Vertrags](
 | FA-DEV-24 | Bühne wählen | Studio oder ein Raum des Inhalts als Bühne |
 | FA-DEV-25 | Asset-Galerie | auch alle [Props](asset-vertrag/prop.md) mit Kategorie und Tags, gezählt getrennt von den Kacheln aus FA-DEV-23 |
 
-Jede Story ergänzt hier ihren Abschnitt, sobald sie umgesetzt ist.
+Jede Story hat unten ihren Abschnitt.
 
 ## FA-DEV-17: Testraum
 
@@ -132,6 +132,27 @@ Das Feld **Zeit** (`werkzeuge/ansicht/zeit/`, `order` 50): Pause und Weiter (Lee
 
 **Tests:** `zeit.test.mjs` (die drei Aussagen des Unit-Kriteriums, auch an GSAP selbst), E2E `e2e/testraum-zeit.spec.ts` mit Helfern in `e2e/helpers/testraumZeit.ts`: Pause an Zustand, Anker und Teilen der laufenden Figur, Einzelschritt auf flacher Tiefe genau `speed` / 60 Einheiten, Schleife in Pause, Einzelschritt und Zeitlupe.
 
+## FA-DEV-21: Hilfslinien
+
+Feld **Hilfslinien** (`werkzeuge/ansicht/hilfslinien/`): Kästchen blenden über der Bühne begehbare Fläche mit Löchern, Restweg, Fußpunkt, Drehpunkte der gezeigten Ansicht, Rahmen und Tiefenlinien (fern, nah) des gewählten Akteurs (`ctx.selected`) ein. Einstellung `w.hilfslinien=["weg","drehpunkte",…]`, ungültig: `testraum.hilfslinien-invalid`. Darunter Pose, Ansicht, Zustand, laufende Animation, Tiefenskalierung (`depthScale`), effektives Tempo (`speed` × Skalierung wie in `advance`, Einheiten je Sekunde Spielzeit) und, mit `walk` in der Ansicht, die Strecke je Durchlauf, auch in Figurkoordinaten (`speed` × `duration` × viewBox-Höhe / `height`): Weicht sie von der Schrittlänge der Beine ab, rutscht die Figur.
+
+Eine Drehpunkt-Marke liegt am `pivots`-Punkt durch die Bildschirmmatrix des Elternelements seines Teils, also mit Pose, Tiefe, Spiegelung und laufender Animation der Elternteile. Kein Re-Render je Frame: `ui/live.ts` setzt DOM-Attribute nach jedem Render (Pause, `restage`, Hot Reload), synchron bei `actorMoved` und `actorActivityChanged` des gewählten Akteurs (die Pose hinkt keinen Frame nach), Drehpunkte und Rahmen einen Mikrotask danach (erst dann hat die Bühne die Figur gesetzt). Solange eine Hilfe an bzw. die Bühne zu sehen ist (nicht in der Galerie), dazu je Bildschirm-Frame und einen Mikrotask nach jedem Frame der Uhr (`wrapClock` außen um die Zeitsteuerung, also nach dem Vorrücken von GSAP): Die Marken liegen im selben Frame wie die Animation, auch in Pause und Einzelschritt (E2E `testraum-hilfslinien-frames.spec.ts`, ohne `wrapClock` rund 0,4 Einheiten Verzug). Jede Zeile trägt den ungerundeten Wert in `data-value` (`data-testid="hilfslinien-<feld>"`), jede Marke `data-guide="pivot"` und `data-part`. Wirft der Abgleich: `testraum.tool-failed`.
+
+## FA-DEV-22: Werte abstimmen
+
+Feld **Werte** (`werkzeuge/figuren/werte/`) für den gewählten Akteur, nur Figuren: `height` und `speed` aus `character.json`, `duration` je Animation aus `animations.json`, daneben der Wert aus der Datei, Knopf „Original“ je Wert und „Alle auf Original“ für die Figur (setzen zurück), Zahl der ungespeicherten Änderungen. Übernommen wird mit Enter, beim Verlassen des Felds oder per Klick auf „Speichern“, nur Dezimalzahlen größer 0 (Schema) bis `height` 2160, `speed` 5000, `duration` 60 s, `duration` nicht kürzer als der letzte Keyframe. Die Werte stehen absolut als `w.werte={"<figur>":{"speed":600,"duration":{"walk":1}}}` im Setup, der `derive`-Schritt rechnet sie ein (memoisiert). `update` bringt sie per `replaceContent` in die Laufzeit (`speed` sofort), und die geänderte Figur baut die Szene neu: `height` und `duration` gelten sofort, die laufende Animation startet dabei neu. Falsche Form in der URL (auch `__proto__`): `testraum.werte-invalid`, die Einstellung fällt weg. Eine Animation, die die Figur nicht hat (auch `constructor`), meldet dasselbe, nur ihr Wert fällt weg.
+
+**Schrittweite** gegen Fußrutschen: `speed` × Tiefenskalierung am Fußpunkt × `duration` von `walk`, also die Strecke je Durchlauf der Laufanimation.
+
+**Speichern** liest die Dateien frisch über den Schreibweg (FA-DEV-10), ersetzt nur die geänderten Felder (Reihenfolge bleibt, der Endpunkt erhält das Format der Datei, FA-DEV-26: nur Zeilen mit geänderten Werten ändern sich) und schreibt nur Dateien mit Änderungen, nacheinander und nicht atomar: Scheitert die zweite, nennt die Meldung die geschriebene und die nicht geschriebene Datei. Bringt der Hot Reload die Werte, fallen sie aus dem Setup. Fehler zeigen Feld und Statuszeile mit Code (`dev.*`, `testraum.werte-file-invalid`). E2E: `e2e/testraum-werte.spec.ts`, Speichern in `e2e/testraum-werte.aendert-inhalt.spec.ts`.
+
+## FA-DEV-23: Asset-Galerie
+
+Reiter **Asset-Galerie** (`werkzeuge/ansicht/galerie/`, order 70, `Main` hängt die Bühne aus): je `icon.svg` und `world.svg` eines Gegenstands, je Raum und je Figur × Ansicht eine Kachel mit `data-tile` (`icon`, `world`, `room`, `character-view`), `data-id`, bei Figuren `data-view`, aus dem geladenen Inhalt (`ctx.base`). Ansichten sind die drei Pflichtgruppen `view-side`, `view-front`, `view-back`, unabhängig von `animations.json`. Fehlt eine Gruppe oder `character.svg`, bleibt die Kachel markiert (`data-error`), ebenso bei Befunden zur SVG-Datei (Figuren: zur eigenen Ansicht), gleiche Codes zusammengefasst. Ein Gegenstand ohne SVG steht als Hinweis da, ein Asset mit ungültiger JSON-Datei fehlt im Index und damit hier. Props zählen zu dieser Summe nicht, sie haben ihre Kacheln seit [FA-DEV-25](#fa-dev-25-props-in-der-galerie). Eine weitere Art braucht eine Quelle in `TILE_SOURCES` und ihre Art in `TileKind` und `KIND_LABEL` (`logik/tiles.ts`). SVGs mit `parseSvg` und `prefixIds` je Kachel, einmal je SVG gebaut.
+
+Das Feld wählt Hintergrund (hell, dunkel, Schachbrett), Kachelgröße, Filter nach Text (ID, bei Props auch Kategorie und Tags) und nach `type` der Gegenstände (ein unbekannter Typ gilt als „alle“). `w.galerie={open,bg,size,q,typ}` hält nur Abweichungen, auch den offenen Reiter, weil das Gerüst ihn nicht in die URL legt, falsche Form: `testraum.galerie-invalid`. **Auf die Bühne** (`restage`, dann Reiter Bühne): Figur wird Spielfigur mit dem Blick der Ansicht, Raum wird Bühne (`setStage`), Gegenstand mit `world.svg` steht neben der Spielfigur (`place`). Grenze: „Auf die Bühne“ aus der Galerie lässt `w.buehnenwahl` unverändert, Flags, die der neue Raum nicht liest, wirken nicht, bleiben aber in der URL.
+
+**Tests:** `logik/*.test.mjs`, E2E `e2e/testraum-galerie.spec.ts` mit Helfern in `e2e/helpers/testraum-galerie.ts`: Kacheln je Art und als Summe aus den Dateien des Testinhalts, Hintergrund, Neuladen, Filter, „Auf die Bühne“, und dass nach dem Wechsel Galerie → Bühne gesetzte Figuren, erzwungene Schleife und `w.zeit` erhalten bleiben.
 ## FA-DEV-24: Bühne wählen
 
 Das Feld **Bühne** (`werkzeuge/ansicht/buehnenwahl/`, order 80) wählt das Studio oder einen Raum des Inhalts. Wählbar sind die gültigen Räume, also die in `content.rooms` (wie `resolveRoom`). Ein Raumordner mit Ladefehler, der deshalb fehlt, steht ausgegraut in der Liste, mit seinem ersten Fehler als Grund. Ein Wechsel läuft über `restage` mit `setStage`: neue Laufzeit, in der URL `buehne=<raum>`. Die Spielfigur und gesetzte Assets holt `deriveContent` in die begehbare Fläche des neuen Raums, das Werkzeug muss dafür nichts tun. Fehlt der gewählte Raum nach einer Inhaltsänderung, steht das Studio da und das Feld sagt das.
@@ -143,6 +164,19 @@ Das Feld **Bühne** (`werkzeuge/ansicht/buehnenwahl/`, order 80) wählt das Stud
 **Studio-Tiefe:** fern y, fern Skala, nah y und nah Skala über `setStudioDepth`, übernommen beim Verlassen des Feldes oder mit Enter. Skalen 0,1 bis 3, y 0 bis 1080, nah y mindestens 10 über fern y. Werte außerhalb holt das Feld an die Grenze, die übrigen Felder ebenso, auch wenn die URL eine Tiefe außerhalb der Grenzen mitbringt. So schreibt das Feld nie eine ungültige Tiefe ins Setup. Ein leeres, unlesbares oder unverändertes Feld ändert nichts. **Zurücksetzen** stellt die Vorgabe her.
 
 **Tests:** Unit-Tests in `buehnenwahl.test.mjs`. E2E in `e2e/testraum-buehne.spec.ts`, Helfer in `e2e/helpers/buehnenwahl.ts`: je Raum des Testinhalts der Hintergrund wie im Raum-SVG, nur die Spielfigur auf der Bühne, Raumanimationen laufen, Tiefe und Fläche wie in `room.json`. Vor dem Klick auf jeden früheren Ausgang liegt am Klickpunkt dessen Hotspot-Fläche (`elementFromPoint`). Danach ist der Raum `_buehne`, die Figur steht am nächsten Randpunkt der Fläche, aus `room.json` nachgerechnet (Punkt im Polygon mit Löchern), und es gibt 0 Fehler. Dazu Neuladen, Flags ein und aus, Flags vor dem ersten Bild, Einstellung in falscher Form und Studio-Tiefe.
+
+## FA-DEV-25: Props in der Galerie
+
+Die Galerie (`werkzeuge/ansicht/galerie/`) zeigt in der Gruppe **Props** je [Prop](asset-vertrag/prop.md) eine Kachel mit `data-tile="prop"`, `data-id` (Prop-ID), `data-category` und `data-tags`. Gezählt wird je Prop, nicht je Platzierung in `room.json`: Der `hocker` des Testinhalts steht dreimal im Testraum und hat eine Kachel. Neu sind nur die Quelle `props` in `TILE_SOURCES`, die Art `prop` in `TileKind` und `KIND_LABEL` und die Felder `category`, `tags` und `name` am `Tile` (`logik/tiles.ts`).
+
+- **Kategorie** ist der Ordner unter `content/props/` (`PropEntry.category` aus dem Ladepfad). `prop.json` kennt kein Feld dafür. Die Beschriftung zeigt sie wie bei Gegenständen der Typordner (`Prop, moebel/`).
+- **Tags** stammen aus `prop.json`, ohne `tags` ist die Liste leer. `data-tags` verbindet sie mit `|` und ist ohne Tags leer. Sichtbar steht jeder Tag als eigenes Element `[data-tag]`, dazu der `name` aus `prop.json`.
+- **Fehler:** Fehlt `prop.svg`, bleibt die Kachel ohne Bild und meldet `prop.svg-missing`. Befunde zu `prop.svg` markieren die Kachel (`data-error`), Befunde zu `prop.json` nicht. Ein Prop mit ungültiger `prop.json` fehlt im Index und damit hier.
+- **Getrennte Zählung:** `TILE_KINDS` in `logik/tiles.ts` enthält `prop`, der E2E-Helfer `e2e/helpers/testraum-galerie.ts` hat dagegen eine eigene Liste der vier Arten aus FA-DEV-23. Deren Summe und die Prop-Kacheln werden unabhängig gezählt, alle Kacheln zusammen sind die Summe plus die Anzahl der Props.
+- **Filter:** Der Textfilter findet Props auch über Kategorie und Tags, ohne Groß- und Kleinschreibung.
+- **Grenze:** Props haben kein „Auf die Bühne“. Die Bühne setzt Figuren, Gegenstände und Räume. Einen Prop zeigt der Raum als Bühne (FA-DEV-24) über seine Platzierung in `room.json`.
+
+**Tests:** `logik/tiles.test.mjs` und `logik/filter.test.mjs` (Kachel je Prop mit Kategorie und Tags, getrennte Zählung, Fehlerzuordnung, Filter). E2E `e2e/testraum-galerie.spec.ts` mit `fixtureProps()` und `shownProps()` in `e2e/helpers/testraum-galerie.ts`: Die erwartete Liste (ID, Kategorie = Ordner, Tags = `prop.json`) kommt aus den Dateien unter `e2e/fixtures/content/props/`. Der Test zählt `[data-tile="prop"]`, vergleicht Kategorie und Tags je Kachel (0 Abweichungen) und prüft, dass die Summe der vier Arten aus FA-DEV-23 unverändert ist. Der Testinhalt hat dafür zwei Props in zwei Kategorien: `hocker` (`moebel`, mit Tags) und `topfpflanze` (`pflanzen`, ohne `tags`, in keinem Raum platziert).
 
 ## Grenzen
 

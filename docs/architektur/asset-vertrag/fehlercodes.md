@@ -129,6 +129,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `dev.origin-forbidden` | Schreibweg: Anfrage von einer fremden Website (FA-DEV-10) |
 | `dev.body-too-large` | Schreibweg: Body größer als 1 MB (FA-DEV-10) |
 | `dev.write-failed` | Schreibweg: Lesen oder Schreiben auf der Platte gescheitert (FA-DEV-10) |
+| `dev.preserve-failed` | Schreibweg, intern: Der Scanner versteht den alten Dateitext nicht. Die Datei wird ganz neu geschrieben, Zeilenende und Dateiende bleiben. Keine Meldung an das Werkzeug (FA-DEV-26) |
+| `dev.duplicate-key` | Schreibweg, intern: Ein Schlüssel steht in der alten Datei doppelt. Weiter wie bei `dev.preserve-failed` (FA-DEV-26) |
 | `dev.unreachable` | Werkzeug im Browser: Dev-Server nicht erreichbar (FA-DEV-10) |
 | `dev.room-invalid` | Raum-Overlay: `room.json` hat kein Objekt `walkable` (FA-DEV-10) |
 | `dev.character-invalid` | Drehpunkte setzen: `character.json` hat kein Objekt `pivots` (FA-DEV-10) |
@@ -137,9 +139,14 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `testraum.tool-invalid` | Testraum: `werkzeuge/<gruppe>/<werkzeug>/index.ts` exportiert kein Werkzeug als Default (FA-DEV-17) |
 | `testraum.tool-duplicate` | Testraum: zwei Werkzeuge mit derselben `id`, das zweite fehlt (FA-DEV-17) |
 | `testraum.tool-failed` | Testraum: Ein Werkzeug warf bei einem Zeigerereignis auf der Bühne. Die anderen Werkzeuge und der Klick laufen weiter (FA-DEV-17) |
+| `testraum.werte-invalid` | Testraum, Werte: Einstellung `w.werte` in der URL hat die falsche Form (Figur → `height`, `speed`, `duration` je Animation, Zahlen größer 0 in den Grenzen, kein `__proto__`) oder nennt eine Animation, die die Figur nicht hat. Die Einstellung bzw. dieser Wert fällt weg (FA-DEV-22) |
+| `testraum.werte-file-invalid` | Testraum, Werte: `character.json` oder `animations.json` ist beim Speichern kein Objekt oder die Animation fehlt darin. Keine Datei wird geschrieben (FA-DEV-22) |
+| `testraum.werte-save-failed` | Testraum, Werte: Speichern scheiterte ohne eigenen Code (FA-DEV-22) |
 | `testraum.zeit-invalid` | Testraum: Einstellung `w.zeit` der Zeitsteuerung ungültig, z. B. Tempo außerhalb 0,1 bis 2. Es gilt die Vorgabe, der Wert fällt weg (FA-DEV-20) |
 | `testraum.zeit-gsap-busy` | Testraum: Eine zweite Uhr wollte GSAP übernehmen, während schon eine die Animationen treibt. Die zweite treibt keine Animation (FA-DEV-20) |
 | `testraum.animation-invalid` | Testraum, Werkzeug „Animation auslösen“: Einstellung `w.animation` ist gültiges JSON, aber nicht `{"actor":"<akteur>","name":"<animation>"}`. Sie fällt weg, keine Schleife (FA-DEV-19) |
 | `testraum.buehnenwahl-invalid` | Testraum: Einstellung `w.buehnenwahl` ist gültiges JSON, aber nicht `{"flags":["<flag>", …]}`. Die Statuszeile meldet es einmal, die Einstellung fällt aus dem Setup, es gilt keine Flag (FA-DEV-24) |
+| `testraum.galerie-invalid` | Testraum, Asset-Galerie: `w.galerie` hat nicht die Form `{ open?, bg?, size?, q?, typ? }`. Die Einstellung fällt weg, es gilt die Vorgabe (FA-DEV-23) |
+| `testraum.hilfslinien-invalid` | Testraum: `w.hilfslinien` ist keine Liste ohne Doppelte aus `flaeche`, `weg`, `fuss`, `drehpunkte`, `rahmen`, `tiefe`. Die Einstellung fällt aus dem Setup, keine Hilfe ist an (FA-DEV-21) |
 | `render.frame-failed` | Testraum: Ausnahme in einem Frame, z. B. ein rohes Asset beim Zeichnen. Die Schleife läuft weiter, die Statuszeile meldet es einmal je Fehlerfolge (FA-DEV-17) |
 

@@ -25,7 +25,7 @@ Jeder Ordnername nach der ID-Regel ist eine Kategorie. Die Engine führt keine f
 | Feld | Typ | Pflicht | Bedeutung |
 |---|---|---|---|
 | `schemaVersion`, `id`, `name` | – | ja | `name` erscheint im Spiel nicht, er dient der Übersicht und der Asset-Galerie (FA-DEV-25) |
-| `tags` | Liste von Texten | nein | Suchbegriffe, z. B. Ort, Material, Kapitel. Die Asset-Galerie zeigt sie (FA-DEV-25), das Spiel wertet sie nicht aus. |
+| `tags` | Liste von Texten | nein | Suchbegriffe, z. B. Ort, Material, Kapitel. Die Asset-Galerie zeigt sie (FA-DEV-25, [Testraum](../testraum.md#fa-dev-25-props-in-der-galerie)), das Spiel wertet sie nicht aus. |
 
 ```json
 {

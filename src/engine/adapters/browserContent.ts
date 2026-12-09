@@ -2,9 +2,12 @@
 // ein neuer Raum braucht deshalb keinen Eintrag im Code (NF-W-01). `@content` zeigt standardmäßig auf content/,
 // für Tests über die Umgebungsvariable CONTENT_DIR auf einen anderen Ordner (vite.config.ts).
 // JSON kommt als Text und wird in contentFiles.ts geparst, damit kaputtes JSON als Fehler mit Pfad erscheint (FA-DEV-07).
+// Ausgenommen ist content/walkthrough.json (#294): Der Browser liest sie nie (paths.ts: `later`), der Rekorder schreibt sie
+// über /__dev/content. Wäre sie im Glob, änderte jedes Anlegen und Löschen dieses Modul, Vite lüde die Seite neu und
+// lieferte nach dem Löschen kurz noch einen Import der fehlenden Datei aus (500, ENOENT). Nur die Datei im Stamm.
 import { parseContentFiles, type ParsedContentFiles } from "./contentFiles.ts";
 
-const raw = import.meta.glob<string>(["@content/**/*.json", "@content/**/*.svg"], {
+const raw = import.meta.glob<string>(["@content/**/*.json", "@content/**/*.svg", "!@content/walkthrough.json"], {
   eager: true, query: "?raw", import: "default",
 });
 

@@ -73,12 +73,21 @@ test("FA-DEV-10: ungültiges JSON wird mit dev.json-invalid abgelehnt, die Datei
   assert.equal(fs.readFileSync(path.join(dir, "rooms", "a", "room.json"), "utf8"), ROOM);
 });
 
-test("FA-DEV-10: Schreiben mit 2 Leerzeichen, Zeilenumbruch am Ende und gleicher Schlüsselreihenfolge", () => {
+// Seit FA-DEV-26 gilt das volle Einrücken nur für neu angelegte Dateien. Vorhandene behalten ihr Format
+// (tools/dev/jsonPreserve.test.mjs).
+test("FA-DEV-10: neue Datei mit 2 Leerzeichen, Zeilenumbruch am Ende und gleicher Schlüsselreihenfolge", () => {
   const { dir } = tempContent();
-  writeContentFile(dir, "content/rooms/a/room.json", '{"z":1,"a":{"y":[1,2],"b":true}}');
-  const text = fs.readFileSync(path.join(dir, "rooms", "a", "room.json"), "utf8");
+  writeContentFile(dir, "content/walkthrough.json", '{"z":1,"a":{"y":[1,2],"b":true}}');
+  const text = fs.readFileSync(path.join(dir, "walkthrough.json"), "utf8");
   assert.equal(text, '{\n  "z": 1,\n  "a": {\n    "y": [\n      1,\n      2\n    ],\n    "b": true\n  }\n}\n');
   assert.equal(formatJson("[]"), "[]\n");
+});
+
+test("FA-DEV-10: vorhandene Datei: Schlüsselreihenfolge wie im Body, Format der Datei bleibt (FA-DEV-26)", () => {
+  const { dir } = tempContent();
+  writeContentFile(dir, "content/rooms/a/room.json", '{"walkable":{"outer":[[1,2]]},"id":"b"}');
+  const text = fs.readFileSync(path.join(dir, "rooms", "a", "room.json"), "utf8");
+  assert.equal(text, '{\n  "walkable": { "outer": [[1, 2]] },\n  "id": "b"\n}');
 });
 
 /** Startet den Handler auf einem freien Port und schickt eine Anfrage. */
