@@ -27,7 +27,7 @@ Ideen von Fabian, Benedict und Mahmud, die noch **nicht entschieden** sind und d
 7. **Kapitel 6:**
    - Beim Erschaffen eines Homunkulus sagt dieser „ausbreiten“ oder etwas in die Richtung. Der Professor beginnt im Hintergrund zu forschen. Er erfährt die Wahrheit über den Meteor und vermutet ein Lebewesen darin. Er erfährt auch, dass es dem Meteor egal ist, wie treu er ist, und merkt so, dass er belogen wurde.
    - *Entschieden (Mahmud und Fabian, 2026-12-09, OP-29):* Kapitel 6 bleibt sein Wendepunkt. Seine Forschung zeigt ihm das Wesen im Meteor und dass seine Mutter so nicht zu retten ist. Erst dann bereut er. Steht in [seiner Datei](../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md). Dass er erst hier merkt, belogen worden zu sein, gilt seit dem Treffen vom 2026-12-09 nicht mehr.
-   - Er ist fast leer. Mit seiner letzten Seele beginnt er zu bereuen. Er hört auf, Homunkuli zu machen. Dass die Leeren dann auffallen, ist gewollt.
+   - Er ist fast leer. Mit seiner letzten Seele beginnt er zu bereuen. *Entschieden (Mahmud und Fabian, 2026-12-09, OP-14):* Er ist nur teilweise leer. Er hört auf, Homunkuli zu machen. Dass die Leeren dann auffallen, ist gewollt.
    - Vita wird wegen „ihrer guten Leistungen“ zum Essen mit der Gründerfamilie eingeladen. Sie bekommt dort Förderungen und komische Angebote.
 8. **Kapitel 7: der Abschluss.**
    - Aus seinen Notizen schließt der Professor, dass Vita besonders ist: ein Programm der Regierung „ohne Eltern“.

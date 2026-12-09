@@ -9,10 +9,10 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 1. **OP-36** Was der Professor im Finale anbietet (Nachfrage zu OP-26, Benedict)
 2. **OP-37** Ob das Wesen noch durch den Professor spricht (Benedict)
 3. **OP-35** Ob der Hausmeister im Spiel ausbrennt (Nachfrage zu OP-05)
-4. **OP-14** Ist der Professor selbst leer
+4. **OP-38** Wie der Professor eine Mutter retten will, die Gold ist
 5. **W-05 / OP-23** Midas ohne Vitas Wunsch
 
-Danach: **OP-33** Verrät ihn sein Vorname, **OP-11** Zahl der Figuren.
+Danach: **OP-11** Zahl der Figuren, **OP-02** Warum der Bruder nicht ersetzt wurde.
 
 ## Welt und Geschichte
 
@@ -65,17 +65,17 @@ Nachfrage zu OP-05. Entschieden: Ein Homunkulus lebt vier Jahre *(Mahmud und Fab
 
 ### OP-14 Ist der Professor selbst leer?
 
-Benedict (KI-17): Er hat seine Seele bei Splitter-Experimenten verloren. In IDEE-03 (Fabian) ist er in Kapitel 6 fast leer und bereut mit seiner letzten Seele. **Stand 2026-12-09 (Treffen):** Er gaukelt der Regierung vor, leer zu sein. Die Regierung hält seine Eitelkeit für Leere *(Mahmud und Fabian, OP-31)*. Offen: Ist er wirklich halb leer, oder spielt er es nur? **Vorschlag:** Er ist teilweise leer, durch seine eigenen Versuche, und spielt den Rest. Dann bleibt die Maske glaubwürdig.
+**Entschieden:** Er ist teilweise leer, durch seine Experimente. Das fällt kaum auf. Den Rest spielt er *(Mahmud und Fabian, OP-14)*. Steht in [seiner Datei](../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md). Der Skill `story` entfernt den Punkt, wenn er die nächste [fragen.md](fragen.md) schreibt.
 
-### OP-25 Hilft der Professor beim Leerwerden nach?
+### OP-38 Wie will der Professor eine Mutter retten, die Gold ist?
 
-Er braucht Leere, die auffallen würden. Wartet er, bis jemand sich leer betet, oder hilft er nach? **Stand 2026-12-09 (Treffen):** Er nimmt jegliche Opfer in Kauf. Den Glauben an den „Krümel“ gibt es nicht mehr. **Vorschlag:** Er hilft gezielt nach, wenn er für seine Forschung einen Leeren braucht, und lässt es wie Zufall aussehen.
+*(aus Skill `figur`)* Entschieden: Seine Mutter ist tot und liegt als Gold im Tresor *(Mahmud und Fabian, 2026-12-09)*. Bisher gilt: Am Anfang will er verbrauchte Seele zurückgeben, seine Mutter bleibt sein Motiv, und in Kapitel 6 merkt er, dass sie „so nicht zu retten ist“ *(OP-29, OP-30)*. Offen: Was heißt „retten“ bei einer Toten? **Optionen (KI):**
 
-## Figuren
+- A) Er will Gold zurück in Mensch verwandeln. Die Homunkuli sind Vorstufen, ihr Gold im Tresor ist sein Ziel.
+- B) Er will sie nicht mehr retten. Sein Motiv ist, dass niemand mehr so endet wie sie.
+- C) Er weiß zu Beginn nicht, dass sie Gold ist. Die Regierung sagt ihm, sie lebe leer in den Verliesen.
 
-### OP-33 Verrät ihn sein Vorname?
-
-Rest von OP-31. Seine Plakette zeigt *Cognitio* („Erkenntnis“). Wer sie liest, könnte merken, dass er nicht leer ist (NA-16, Vorname verfälschbar). **Vorschlag:** Er stellt sich weiter als *Ovatio* vor. Nur die Plakette zeigt *Cognitio*, und die Regierung hält den Namen für Eitelkeit.
+**Vorschlag:** A. Dann passt „verbrauchte Seele zurückgeben“, und Kapitel 6 bleibt sein Wendepunkt.
 
 ### OP-19 Die Mutter des Professors betete „jeden Tag“
 

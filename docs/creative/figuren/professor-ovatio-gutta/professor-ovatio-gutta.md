@@ -11,7 +11,8 @@
 ## Was feststeht
 
 - Die Figur des Professors aus den Assets (bisher „Odilo Gernegroß“). *(Benedict, FG-04)*
-- **Name:** *Cognitio* („Erkenntnis“) passt zu seinen wahren Absichten. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)* Bisher hieß er *Ovatio* („Beifall“). *Gutta* („Tropfen“) ist das Material seines Urwunschs: Arznei für seine Mutter, die zu einem einzigen Tropfen wurde. *(Benedict, FG-16)*
+- **Name:** *Cognitio* („Erkenntnis“) passt zu seinen wahren Absichten. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)* Bisher hieß er *Ovatio* („Beifall“). *Gutta* („Tropfen“) ist das Material seines Urwunschs: Arznei für seine Mutter, die zu einem einzigen Tropfen wurde. *(Benedict, FG-16)* Er heißt überall *Cognitio*. Die Regierung hält den Namen für Eitelkeit. *(Mahmud und Fabian, OP-33)*
+- **Er ist teilweise leer,** durch seine Experimente. Das fällt kaum auf. Den Rest spielt er. *(Mahmud und Fabian, OP-14)*
 - Seine eitle, laute Art ist eine Maske, weil innen kaum noch etwas ist. *(Benedict, FG-04)* Genau diese Eitelkeit hält die Regierung für Leere: hohles Getue ohne eigenen Willen. *(Mahmud und Fabian, OP-31)*
 - Vorbild für die Rolle: Viktor aus *Arcane*, nur die Rolle (Forscher mit guter Absicht, der eine Kraft nutzt, die er nicht versteht). *(Benedict, KI-17)*
 - Holt Vita im Prolog ab, stellt sich vor, gibt ihr das Rezeptbuch, notiert sich beim Einführungsgebet etwas. *(Fabian, ST-06 bis ST-25)*
@@ -24,6 +25,7 @@
 - Er hat der Regierung **vorgegaukelt, leer zu sein**.
 - Er nutzt ihr **Programm rund um den Meteor** als Chance, **verdeckt zu forschen**.
 - Dafür nimmt er **jegliche Opfer** in Kauf, auch die Homunkuli.
+- **Seine Grenze:** Er hilft beim Leerwerden nicht nach. Er wartet und sucht Leute, die kurz davor sind. Leere nutzt er nur als Versuchsobjekte. Jedes Opfer nimmt er in Kauf, solange er nicht „direkt“ für den Tod verantwortlich ist, denn ein Leerer würde beim nächsten Gebet sowieso sterben. *(Mahmud und Fabian, OP-25)* **Benedict mitsehen** (präzisiert „jegliche Opfer“ vom Treffen)
 - **Seine Mutter bleibt sein Motiv.** Er durchschaut die Lügen der Regierung und spielt nur mit.
 - **Ziel seiner Forschung:** Am Anfang sucht er einen Weg, verbrauchte Seele zurückzugeben. Die Homunkuli sind seine Versuche. Gegen Ende will er die Macht des Meteors selbst verstehen und nutzen. *(Mahmud und Fabian, OP-30)* Das Ziel kippt schleichend, schon vor Kapitel 6. *(Mahmud und Fabian, OP-32)*
 - **Wendepunkt in Kapitel 6:** Seine Forschung zeigt ihm das Wesen im Meteor und dass seine Mutter so nicht zu retten ist. Erst dann bereut er. *(Mahmud und Fabian, OP-29)* **Benedict mitsehen** (KI-17, EN-15)
@@ -34,6 +36,7 @@
 *(Fabian, Weltlore 7; seit dem Treffen 2026-12-09 ohne den Teil „er glaubt, eingeweiht zu sein“)*
 
 - Seine Mutter hat sich durch Beten geleert. **Er weiß, dass es der Meteor war.**
+- Sie ist tot und liegt als Gold im Tresor der Gründerfamilie. *(Mahmud und Fabian, 2026-12-09)* Wie er sie dann retten will: OP-38.
 - Die Gründerfamilie erzählt ihm, es sei ein **Versehen** gewesen, weil seine Mutter falsch gebetet hat, und er könne sie retten, wenn er **dem Meteor treu lebt**. Er durchschaut diese Lüge. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
 - Seine drei Hoffnungen (Benedict, KI-08) beruhten auf dieser Lüge und gelten so nicht mehr (früher OP-15). Was er stattdessen erreichen will, steht unter „Sein Doppelspiel“.
 
@@ -54,7 +57,7 @@
 | Vibe | eitel, laut, „siebenfach verbessert“, die Witzfigur der Akademie *(aus FG-04 und alten Asset-Dialogen)*. Vor der Regierung spielt er den Leeren *(Treffen)*. Sie hält seine Eitelkeit für Leere *(Mahmud und Fabian, OP-31)* |
 | Werte | Erkenntnis um jeden Preis, seine Mutter retten *(Treffen)*. „Würde“ und „Treue zum Meteor“ sind nur noch gespielt *(KI-Vorschlag)* |
 | Funktion in der Story | Strippenzieher, der die Regierung täuscht und verdeckt forscht *(Treffen)*. Bereut ab Kapitel 6 und will dann mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-29, OP-32)* |
-| Quirk | *(offen)* |
+| Quirk | Er schreibt alles in ein Notizbuch, auch beim Einführungsgebet. *(Mahmud und Fabian, 2026-12-09)* |
 
 ## Beziehungen
 
@@ -78,15 +81,13 @@
 
 - **OP-36: Was bietet er im Finale an?** Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-36-was-bietet-der-professor-im-finale-an).
 - **OP-37: Spricht das Wesen noch durch ihn?** Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-37-spricht-das-wesen-noch-durch-den-professor).
-- **OP-33: Verrät ihn sein Vorname** *Cognitio* auf der Plakette? Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-33-verrät-ihn-sein-vorname).
-- **OP-14: Ist er selbst leer** oder spielt er es nur? Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-14-ist-der-professor-selbst-leer).
-- Lebt seine Mutter noch, und wo? ([mutter-des-professors.md](../mutter-des-professors/mutter-des-professors.md))
-- Sucht er gezielt Menschen, die kurz vor dem Leerwerden sind (Logiklücke 1)? Hilft er nach (OP-25)?
+- **OP-38: Wie will er seine Mutter retten,** wenn sie schon Gold ist? Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-38-wie-will-der-professor-eine-mutter-retten-die-gold-ist).
+- **Leuchtfarbe:** Hat er eine, und welche? Der Export nutzt bis dahin einen Platzhalter. Vorschlag (KI, FG-06): ein Funke in der Farbe der Splitter, nur in einer Szene.
+  **Antwort:**
 - Was passiert mit ihm in den Enden (OP-12)?
 
 ## Ideen (KI-Vorschlag)
 
-- Ein Notizbuch mit Beobachtungen über Vita, später als Fund.
-- Er stellt sich Fremden mit verfälschtem Vornamen vor (z. B. weiter als *Ovatio*). Nur seine Plakette zeigt *Cognitio*.
-- Ein Lehrbuch von Ovatio Gutta ist eines der Werke in der Bibliothek, Quelle eines Kapitelzitats.
+- Sein Notizbuch enthält Beobachtungen über Vita und ist später ein Fund.
+- Ein Lehrbuch von Cognitio Gutta ist eines der Werke in der Bibliothek, Quelle eines Kapitelzitats.
 - Im Finale versteht er nicht, warum jemand Gold ablehnt. Das Wesen versteht Wert nur als Dichte.
