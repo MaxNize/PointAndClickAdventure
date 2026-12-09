@@ -68,7 +68,7 @@ Die Seite öffnet sich als Tab in VS Code. Zieh den Tab neben den Code, dann sie
 | Meister | [meister_vorschau.html](meister/meister_vorschau.html) |
 | Erzalchemist | [erzalchemist_vorschau.html](erzalchemist/erzalchemist_vorschau.html) |
 | Schmied | [schmied_vorschau.html](schmied/schmied_vorschau.html) |
-| Professor Ovatio Gutta | [professor_vorschau.html](professor-ovatio-gutta/professor_vorschau.html) |
+| Professor Cognitio Gutta | [professor_vorschau.html](professor-ovatio-gutta/professor_vorschau.html) |
 | NPC-Pool (alle zehn) | [npc_vorschau.html](npc-pool/npc_vorschau.html) |
 
 ## Bekannte Lücken

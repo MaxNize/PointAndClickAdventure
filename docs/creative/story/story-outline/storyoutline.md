@@ -6,7 +6,7 @@ Entschiedenes steht ohne Zusatz, die Herkunft steht in Klammern. **Vorschlag (KI
 
 ## Die Story in fünf Sätzen
 
-Vor 511 Jahren schlug ein Meteor ein, das *Incendium philosophorum*. Wer an ihm betet, macht Dinge wertvoller und zahlt mit Seele, ohne es zu wissen. Eine Gründerfamilie hat daraus Religion und Staat gemacht und sucht heimlich einen Menschen, der beten kann, ohne leer zu werden. Die 15-jährige **Vita** kommt an die Akademie der Alchemie, wo **Professor Ovatio Gutta** Leere durch Homunkuli ersetzt und damit unwissentlich das Wesen im Meteor nährt. Vita kann Menschen in ihrem Umfeld retten, oft ohne es zu merken, und muss am Ende ein Angebot ablehnen, das unendlichen Reichtum verspricht.
+Vor 511 Jahren schlug ein Meteor ein, das *Incendium philosophorum*. Wer an ihm betet, macht Dinge wertvoller und zahlt mit Seele, ohne es zu wissen. Eine Gründerfamilie hat daraus Religion und Staat gemacht und sucht heimlich einen Menschen, der beten kann, ohne leer zu werden. Die 15-jährige **Vita** kommt an die Akademie der Alchemie, wo **Professor Cognitio Gutta** der Regierung vorgaukelt, leer zu sein, und unter dem Deckmantel ihres Meteor-Programms verdeckt forscht. Dafür ersetzt er Leere durch Homunkuli, nimmt jedes Opfer in Kauf und nährt damit das Wesen im Meteor. Vita kann Menschen in ihrem Umfeld retten, oft ohne es zu merken, und muss am Ende ein Angebot ablehnen, das unendlichen Reichtum verspricht.
 
 ## 0. Was jeden Abschnitt rahmt
 
@@ -46,7 +46,7 @@ Vita ist 15 Jahre alt (Fabian).
 
 1. **Zitat** aus einem Werk dieser Welt (Fabian, KA-05).
 2. **Abschied.** Die Adoptivmutter fährt Vita in einem Gefährt mit Beinen statt Rädern zur Akademie und verabschiedet sie liebevoll (Benedict, ST-01). Vita erkennt sie als einzige Vertraute, alle Fremden sind dieselbe Silhouette (Benedict, FG-12). Die Mutter gibt ihr eine kleine **Box** und sagt kryptisch, Vita dürfe sie erst öffnen, wenn die Zeit gekommen ist (Fabian, ST-02, ST-05). Vita weiß nicht, dass sie adoptiert ist (Fabian, ST-13).
-3. **Abholung.** Der Professor holt Vita ab. Die Mutter kennt ihn nicht, sie weiß nur, dass eine Kontaktperson kommt (Fabian, ST-06, ST-08). Er stellt sich mit vollem Namen vor, **Ovatio Gutta**. Seine Silhouette bleibt die Einheitsform (Fabian, ST-10).
+3. **Abholung.** Der Professor holt Vita ab. Die Mutter kennt ihn nicht, sie weiß nur, dass eine Kontaktperson kommt (Fabian, ST-06, ST-08). Er stellt sich mit vollem Namen vor, **Cognitio Gutta** (Treffen, 2026-12-09, statt *Ovatio*). Seine Silhouette bleibt die Einheitsform (Fabian, ST-10).
 4. **Zimmer.** Vita trifft ihre **Zimmerpartnerin**, ihre erste Mitschülerin und spätere engste Freundin. Der Professor wartet draußen (Fabian, ST-09, ST-11).
 5. **Weg zur Prüfung.** Der Professor gibt ihr das **Rezeptbuch**, „von großer Wichtigkeit“ für die Prüfung (Fabian, ST-14).
 6. **Aufnahmeprüfung.** Mit Tränken und Alchemiegegenständen kommt Vita an Questgegenstände. Das führt unbegrenzte Ressourcen (FA-G-06) und Questgegenstände mit fester Menge (FA-G-07) ein (Fabian, ST-12).

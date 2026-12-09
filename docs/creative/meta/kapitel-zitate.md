@@ -35,7 +35,7 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Gedichte eines Unbekannten | Vitas leiblicher Vater | **Idee Fabian.** Schreibt über seine verlorene Familie und die „Wahrheit“. Beim zweiten Durchgang weiß man, wer er ist und von wem er schreibt. |
 | Chronik des Jahres 0 | Regierung | Dieselbe Geschichte wie das Intro, geschönt. Was fehlt, ist der Hinweis. |
 | Pilgerlied, Kinderreim | Volk | Wie Beten schöngeredet wird. |
-| Lehrbuch der Transmutation | Ovatio Gutta | Sein Name heißt „Beifall“ und „Tropfen“. Beim zweiten Durchgang verräterisch. |
+| Lehrbuch der Transmutation | Cognitio Gutta | Sein Name heißt „Erkenntnis“ und „Tropfen“. Beim zweiten Durchgang verräterisch. |
 | Brief | Mutter des Professors oder Vitas Mutter | Ein privates Werk zwischen den offiziellen. |
 | Regelwerk für das Beten | Regierung | „Einmal pro Woche“ mit offizieller Begründung (OP-03). |
 

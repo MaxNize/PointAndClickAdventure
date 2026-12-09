@@ -9,7 +9,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
 | Vita | Protagonistin, Erstjährige, Wirt des Wesens | bestätigt | [vita.md](vita/vita.md) |
-| Professor Ovatio Gutta | Strippenzieher, macht Homunkuli, macht im Finale das Angebot | bestätigt | [professor-ovatio-gutta.md](professor-ovatio-gutta/professor-ovatio-gutta.md) |
+| Professor Cognitio Gutta | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, macht im Finale das Angebot | bestätigt | [professor-ovatio-gutta.md](professor-ovatio-gutta/professor-ovatio-gutta.md) |
 | Die Zimmerpartnerin | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [zimmerpartnerin.md](zimmerpartnerin/zimmerpartnerin.md) |
 | Der Mitschüler | in Kapitel 1 in Gefahr, unbewusste Rettung | bestätigt | [mitschueler.md](mitschueler/mitschueler.md) |
 | Das Wesen | im Meteor, spricht nie selbst | bestätigt | [das-wesen.md](das-wesen/das-wesen.md) |
@@ -20,7 +20,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 |---|---|---|---|
 | Die Adoptivmutter (und der Adoptivvater) | lieben Vita, lenken sie gegen Geld zur Alchemie, Box mit Brief | bestätigt | [adoptivmutter.md](adoptivmutter/adoptivmutter.md) |
 | Vitas leibliche Mutter | gab ihre ganze Seele für Vitas Leben, tot | bestätigt | [vitas-mutter.md](vitas-mutter/vitas-mutter.md) |
-| Vitas leiblicher Vater | lebt, glaubt Vita tot. Dichter und Rebell als Idee | bestätigt (lebt), Rolle Vorschlag | [vitas-vater.md](vitas-vater/vitas-vater.md) |
+| Vitas leiblicher Vater | lebt, glaubt Vita tot, führt die Rebellion an. Dichter als Idee | bestätigt | [vitas-vater.md](vitas-vater/vitas-vater.md) |
 | Die Mutter des Professors | hat sich durch Beten geleert, Kern seiner Vorgeschichte | bestätigt | [mutter-des-professors.md](mutter-des-professors/mutter-des-professors.md) |
 | Der Bruder der Zimmerpartnerin | Top-Absolvent, leer gebetet, zu Gold, „verschwunden“ | bestätigt | [bruder-der-zimmerpartnerin.md](bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md) |
 
@@ -63,7 +63,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 ## Beziehungen auf einen Blick
 
 ```text
-Gründerfamilie ──belügt──▶ Professor Gutta ──ersetzt Leere──▶ Homunkuli (Hausmeister, ggf. Mitschüler)
+Gründerfamilie ◀─täuscht── Professor Gutta ──ersetzt Leere──▶ Homunkuli (Hausmeister, ggf. Mitschüler)
       │                          │                                   │
       │ sucht kompatibles        │ gibt Splitter, beobachtet         │ Splitter-Kern
       ▼ Talent                   ▼                                   ▼
@@ -72,7 +72,7 @@ Kommunikator ──beobachtet──▶ VITA ◀──────── füllt �
              Freundschaft ◀───┘  └── Box, Liebe gegen Geld ── Adoptivmutter
              Zimmerpartnerin, Mitschüler, (armes Mädchen, Klassenclown)
              Gegner im Alltag: Schulbully + Schleimer
-Leibliche Mutter ── gab ihre Seele ──▶ Vita ◀── glaubt sie tot ── leiblicher Vater (Dichter, Rebell)
+Leibliche Mutter ── gab ihre Seele ──▶ Vita ◀── glaubt sie tot ── leiblicher Vater (Rebellionsführer)
 ```
 
 ## Offene Fragen zu Figuren

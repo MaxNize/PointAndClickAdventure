@@ -28,10 +28,11 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **„Verschwunden“** | Vertuschung für Tote, meist gescheiterte Talente. |
 | **Tresor** | Wo die Gründerfamilie das Gold der Opfer aufbewahrt. Ihr Reichtum. |
 | **Gründerfamilie** | Herrscherfamilie an der Spitze von Religion und Staat. Kennt den Preis, betet nicht. |
+| **Rebellion** | Widerstand gegen die Regierung, angeführt von Vitas leiblichem Vater. |
 | **Enge Eingeweihte** | Wer neben der Familie vom Preis des Betens weiß. |
 | **Urwunsch** | Das erste Gebet. Prägt den wahren Wunsch in die Plakette. |
 | **Plakette** | Trägt den Gebetsnamen: oben der Wunsch (Vorname, verfälschbar), unten das Material (Nachname, eindeutig). |
-| **Gebetsname** | Name auf Latein aus Urwunsch und Material, z. B. *Ovatio Gutta*. |
+| **Gebetsname** | Name auf Latein aus Urwunsch und Material, z. B. *Cognitio Gutta*. |
 | **Materialname** | Wie Vita Fremde nennt, bis sie sich vorstellen, z. B. „Kupfer und Tinte“. |
 | **Einheitssilhouette** | Wie Vita Fremde sieht: alle gleich. Die eigene Silhouette kommt mit der Beziehung. |
 | **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium zu Beginn von Kapitel 1. |

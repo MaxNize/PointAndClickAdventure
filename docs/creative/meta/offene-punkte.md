@@ -6,11 +6,13 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 
 ## Die wichtigsten fünf
 
-1. **OP-01** Bauer, Adel und Gründerfamilie (Widerspruch Intro ↔ Weltlore)
-2. **OP-05** Lebensdauer der Homunkuli und der Hausmeister
-3. **W-05 / OP-23** Midas ohne Vitas Wunsch
-4. **OP-15** Die drei Hoffnungen des Professors passen nicht mehr
-5. **OP-11** Zahl der Figuren für ein kurzes Spiel
+1. **OP-31** Wie der Professor den Leeren spielt (Widerspruch zu seiner lauten Art)
+2. **OP-30** Was der Professor erforscht und was er weiß
+3. **OP-29** Neues Professor-Konzept und Kapitelablauf (IDEE-03)
+4. **OP-01** Bauer, Adel und Gründerfamilie (Widerspruch Intro ↔ Weltlore)
+5. **OP-05** Lebensdauer der Homunkuli und der Hausmeister
+
+Danach: **W-05 / OP-23** Midas ohne Vitas Wunsch, **OP-11** Zahl der Figuren.
 
 ## Welt und Geschichte
 
@@ -69,17 +71,31 @@ Logiklücke 1 der Weltlore. Sein Fehlen fällt auf (berühmte Familie, die Schwe
 
 ### OP-14 Ist der Professor selbst leer?
 
-Benedict (KI-17): Er hat seine Seele bei Splitter-Experimenten verloren. Weltlore 7: Er glaubt, Splitter seien harmlos. **Vorschlag:** Beides gilt: Gerade weil er Splitter für harmlos hält, hat er viele benutzt und ist fast leer.
+Benedict (KI-17): Er hat seine Seele bei Splitter-Experimenten verloren. **Stand 2026-12-09 (Treffen):** Er gaukelt der Regierung vor, leer zu sein. Dass er Splitter für harmlos hält, gilt nicht mehr sicher (OP-30). Offen: Ist er wirklich halb leer, oder spielt er es nur? **Vorschlag:** Er ist teilweise leer, durch seine eigenen Versuche, und spielt den Rest. Dann bleibt die Maske glaubwürdig.
 
 ### OP-25 Hilft der Professor beim Leerwerden nach?
 
-Er braucht Leere, die auffallen würden. Wartet er, bis jemand sich leer betet, oder hilft er nach? **Vorschlag:** Er schubst nur: Er lobt, macht Druck, erzählt vom „richtigen Beten“. Das passt zu seinem Glauben, Beten koste nur einen Krümel.
+Er braucht Leere, die auffallen würden. Wartet er, bis jemand sich leer betet, oder hilft er nach? **Stand 2026-12-09 (Treffen):** Er nimmt jegliche Opfer in Kauf. Den Glauben an den „Krümel“ gibt es nicht mehr. **Vorschlag:** Er hilft gezielt nach, wenn er für seine Forschung einen Leeren braucht, und lässt es wie Zufall aussehen.
 
 ## Figuren
 
-### OP-15 Die drei Hoffnungen des Professors
+### OP-29 Professor-Konzept und Kapitelablauf
 
-Benedicts Hoffnungen (KI-08) setzen voraus, dass er nicht sicher weiß, ob es der Stein war. Er weiß es jetzt. **Vorschlag:** 1) Sie hat falsch gebetet, richtiges Beten kann sie zurückholen. 2) Lebt er dem Meteor treu, heilt der Meteor sie. 3) Ihn selbst trifft es nicht, weil er richtig betet. **Benedict mitsehen.**
+Im Treffen vom 2026-12-09 wurde festgelegt: Der Professor durchschaut die Lügen der Regierung und forscht verdeckt. In IDEE-03 (Fabian) erfährt er dagegen erst in Kapitel 6 die Wahrheit, merkt dann, dass er belogen wurde, bereut und schließt sich in Kapitel 7 der Rebellion an. **Vorschlag:** Kapitel 6 bleibt der Wendepunkt, aber mit anderem Auslöser. Seine Forschung zeigt ihm, dass im Meteor ein Lebewesen steckt und seine Mutter so nicht zu retten ist. Erst dann bereut er. Hängt mit OP-26 zusammen.
+
+### OP-30 Was erforscht der Professor
+
+Er forscht verdeckt und hat seine Mutter als Motiv (Treffen, 2026-12-09). Offen: Was genau will er herausfinden? Was weiß er über Seele, Splitter und das Wesen? Die alte Tabelle „Er glaubt / Stimmt das?“ gilt nicht mehr. Passt das Vorbild Viktor („Forscher mit guter Absicht“, Benedict, KI-17) noch, wenn er jedes Opfer in Kauf nimmt? **Vorschlag:** Er sucht einen Weg, verbrauchte Seele zurückzugeben. Die Homunkuli sind seine Versuche. Er weiß, dass Beten und Splitter Seele kosten. Vom Wesen weiß er nichts bis Kapitel 6. Viktor passt weiter: gute Absicht, rücksichtslose Mittel.
+
+### OP-31 Wie spielt der Professor den Leeren
+
+**Widerspruch:** Leere sind still und antriebslos (Glossar). Der Professor ist eitel und laut, als Maske, weil innen kaum noch etwas ist (Benedict, FG-04). Jetzt gaukelt er der Regierung vor, leer zu sein (Treffen, 2026-12-09). Offen ist auch, warum der Regierung das nützt und ob sein Vorname *Cognitio* („Erkenntnis“) auf der Plakette ihn verrät (NA-16, Vorname verfälschen). **Optionen (KI):**
+
+- A) Vor der Regierung still und leer, vor Schülern laut und eitel. Zwei Masken.
+- B) Die Eitelkeit ist genau das, was die Regierung für Leere hält: hohles Getue ohne eigenen Willen.
+- C) Die laute Art fällt weg. Er wirkt überall still und leer.
+
+**Vorschlag:** B. FG-04 bleibt fast wörtlich, und der Regierung erscheint er als leeres, harmloses Werkzeug.
 
 ### OP-19 Die Mutter des Professors betete „jeden Tag“
 

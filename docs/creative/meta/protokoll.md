@@ -6,6 +6,9 @@ Entscheidungen und Sitzungen, neueste oben. Pflegen die Creative-Skills (`story`
 
 | Datum | ID | Entscheidung | Von | Datei |
 |---|---|---|---|---|
+| 2026-12-09 | IDEE-01 | Vitas leiblicher Vater ist der Anführer der Rebellion. Rest von IDEE-01 (verfolgt, Gedichte) bleibt Idee. | Treffen (Fabian, Benedict, Mahmud) | [vitas-vater.md](../figuren/vitas-vater/vitas-vater.md), [nationen.md](../story/story-outline/nationen.md) |
+| 2026-12-09 | – | Professor neu gefasst: gaukelt der Regierung vor, leer zu sein, forscht verdeckt unter dem Deckmantel ihres Meteor-Programms, nimmt jegliche Opfer in Kauf. Seine Mutter bleibt Motiv, er durchschaut die Lügen der Regierung. Ersetzt „von der Gründerfamilie belogen“ (Weltlore 7). OP-15 damit hinfällig. | Treffen (Fabian, Benedict, Mahmud) | [professor-ovatio-gutta.md](../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md) |
+| 2026-12-09 | FG-16 | Neuer Name des Professors: *Cognitio Gutta* („Erkenntnis“, „Tropfen“) statt *Ovatio Gutta*. | Treffen (Fabian, Benedict, Mahmud) | [professor-ovatio-gutta.md](../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md) |
 | 2026-12-06 | – | Ideen von Menschen stehen in `ideen.md` statt im Kanon. Die Skills committen nicht mehr selbst. | Fabian (#245) | [ideen.md](ideen.md), [arbeitsweise.md](arbeitsweise.md) |
 | 2026-12-05 | – | Alle Quellen zu diesem Ordner zusammengeführt, Marionetten gestrichen (Benedict und Fabian mitsehen) | Mahmud (Commit `9f33267`) | [zusammenfuehrung.md](zusammenfuehrung.md) |
 
@@ -13,6 +16,7 @@ Entscheidungen und Sitzungen, neueste oben. Pflegen die Creative-Skills (`story`
 
 | Datum | Input | Geänderte Dateien | Commit vorher |
 |---|---|---|---|
+| 2026-12-09 | Treffen (Fabian, Benedict, Mahmud): Vater als Rebellionsführer, Professor neu gefasst und umbenannt (Skills story und figur). OP-15 geschlossen, OP-14 und OP-25 mit Stand, OP-29 bis OP-31 neu. | meta/ideen.md, meta/glossar.md, meta/kapitel-zitate.md, meta/offene-punkte.md, meta/protokoll.md, meta/fragen.md, story/story-outline/nationen.md, story/story-outline/storyoutline.md, figuren/README.md, figuren/uebersicht.md, figuren/professor-ovatio-gutta/professor-ovatio-gutta.md, figuren/mutter-des-professors/mutter-des-professors.md, figuren/vitas-vater/vitas-vater.md | `520b1cc` |
 | 2026-12-08 | Fabian: Kapitelablauf vom Prolog bis zum Finale als IDEE-03 festgehalten. Logiklücken durchgesprochen, Antworten in IDEE-03 ergänzt, OP-26 bis OP-28 vertagt. | meta/ideen.md, meta/offene-punkte.md, meta/protokoll.md | `f649c10` |
 | 2026-12-06 | Fabian: Ideen IDEE-01 und IDEE-02 aus dem Kanon nach `ideen.md` verschoben | meta/ideen.md, meta/protokoll.md, figuren/vitas-vater/vitas-vater.md, story/story-outline/nationen.md, story/story-outline/storyoutline.md | `8f11624` |
 | 2026-12-05 | Zusammenführung aus Story-Ordner, Weltlore, Änderungsvorschlägen, Konzeptideen | ganzer Ordner | `fd0be01` |

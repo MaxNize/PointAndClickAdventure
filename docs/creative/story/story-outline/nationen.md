@@ -82,7 +82,7 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):**
 
 ### Personen an der Akademie
 
-- Professor Ovatio Gutta, der Strippenzieher. *(Benedict)*
+- Professor Cognitio Gutta, der Strippenzieher. *(Benedict)* Er gaukelt der Regierung vor, leer zu sein, und forscht verdeckt unter dem Deckmantel ihres Programms rund um den Meteor. Neuer Vorname statt *Ovatio*. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
 - Vorschläge aus den Charakterkonzepten: Heilkunde-Professorin, Professor für Alchemiekommunikation, Professor für Organisation im Alchemieteam, Kommunikator zwischen Akademie und Regierung. Siehe [uebersicht.md](../../figuren/uebersicht.md).
 - Offen (NA-09): Wer leitet die Akademie, wie ist die Rangfolge? Der Erzalchemist ist als Asset da.
 
@@ -90,7 +90,8 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):**
 
 ## Widerstand
 
-- Vitas leiblicher Vater als Rebell: Idee von Fabian, IDEE-01 in [ideen.md](../../meta/ideen.md).
+- Vitas leiblicher Vater ist der Anführer der Rebellion. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
+- Dass er verfolgt wird und Gedichte schreibt: Idee von Fabian, IDEE-01 in [ideen.md](../../meta/ideen.md).
 - Offen (NA-06): Gibt es weitere Zweifler? **Vorschlag (KI):** Die Rebellion wirkt im ersten Durchgang wie Spinnerei und hat am Ende recht.
 
 ## Namen
