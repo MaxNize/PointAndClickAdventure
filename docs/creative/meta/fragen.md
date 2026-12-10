@@ -44,7 +44,7 @@ Mein Vorschlag: A, dann bleibt es bei drei Arten, und der Mitschüler passt scho
 
 **Deine Antwort:**
 
-<sub>Details: [Kapitel 1](../story/game/kapitel.md#kapitel-1-einleben-in-der-akademie)</sub>
+<sub>Details: [Kapitel 1](../story/game/kapitel-1.md)</sub>
 
 ## 4. Wohin kommen die früheren Kapitelideen?
 
@@ -76,11 +76,11 @@ Mein Vorschlag: A, ein Buch von vor dem Meteor über das Unbekannte passt zum Pr
 
 ## Zuletzt entschieden
 
+- Kapitel 1, Semester 1 steht: Woche 4 Mobbing des armen Mädchens, Woche 6 Brief, Woche 19 Prüfung, fünf passive Rettungen. Semester etwa 20 Wochen, der Mitschüler wird ohne Rettung in den Ferien ersetzt. Abschluss mit Notenvergabe, Abend im Zimmer und Abschied an den Toren vor einem Monat Ferien (Fabian, 2026-12-10).
+- Kapitel 1, Woche 2: Mitschüler bittet außerhalb der Vorlesung um Hilfe, Projekt mit dem Klassenclown (gerettet, wenn Vita den Splitter übernimmt), Kommunikator geht zu Gutta, Abend im Zimmer (Fabian, 2026-12-10).
+- Kapitel 1, Woche 1: Grundlagen der Alchemie (Professor für Alchemiekommunikation), Religion mit Einführungsgebet am Meteor (Gutta), Alchemie-Techniken (Professor für Organisation) (Fabian, 2026-12-10).
+- Zitat von Kapitel 1: Stelle aus *Never Know*, sinngemäß, aus einem Lied von Vitas Vater (Fabian, 2026-12-10).
 - Prolog-Zitat: eigene Nachdichtung aus *De metu tenebrarum* von *Christophorus Immotus* (Fabian, 2026-12-10).
-- Kapitelstruktur: Prolog bleibt, Kapitel 1 „Einleben in der Akademie“ (ein Schuljahr), Kapitel 2 erste ungewöhnliche Dinge (ein Schuljahr), Kapitel 3 alles kommt zusammen mit Finale (Fabian, mit dem Team abgesprochen, 2026-12-10).
-- Der Professor ist teilweise leer, durch seine Experimente (Mahmud und Fabian, 2026-12-09).
-- Das Ziel des Professors kippt schleichend. Durch die Reue will er mit Meteor und Vita die Regierung stürzen (Mahmud und Fabian, 2026-12-09).
-- Ein Homunkulus lebt vier Jahre (Mahmud und Fabian, 2026-12-09).
 
 ## Sonstiger Input
 

@@ -1,0 +1,105 @@
+# Kapitel 1: Einleben in der Akademie
+
+Ausgelagert aus [kapitel.md](kapitel.md), dort stehen Grundsätze und Vorlage. Die Story im Überblick: [storyoutline.md](../story-outline/storyoutline.md#3-kapitel-1-einleben-in-der-akademie-511512-n-ip).
+
+Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihren Aktionen kann sie Schüler retten, passiv oder direkt. Umfasst ein Schuljahr, also zwei Semester. *(Fabian, mit dem Team abgesprochen, 2026-12-10)*
+
+**Stand:** Kapitel 1 wird gerade durchgeplant, Woche für Woche. Semester 1 steht. Als Nächstes: Semester 2.
+
+## Semester 1, Woche 1
+
+*(Fabian, 2026-12-10)*
+
+1. **Zitat** aus einem Lied von Vitas Vater ([kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-1)).
+2. **Erste Vorlesung: Grundlagen der Alchemie.** Das Spiel beginnt mit Semester 1, Woche 1. Der Professor ist noch nicht da. Es ist der [Professor für Alchemiekommunikation](../../figuren/professor-alchemiekommunikation/professor-alchemiekommunikation.md), er hat also ein anderes Fach als geplant.
+3. **Gespräch mit Mitschülern**, um sie kennenzulernen.
+4. **Der Professor kommt herein**, dann eine Vorstellungsrunde.
+5. **Er zeigt Rezepte**, die auch im Rezeptbuch der Schüler stehen, und zeigt ihre Wirkung.
+6. **Ende der Vorlesung.**
+7. **Zweite Vorlesung: Religion** bei [Professor Gutta](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md). Als Einstieg ein Ausflug zum Meteor.
+8. **Einführungsgebet am Meteor.** Gutta notiert sich, dass Vita nicht gefröstelt hat.
+9. **Zurück in der Akademie:** Gespräch mit Mitschülern.
+10. **Dritte Vorlesung: Alchemie-Techniken** beim [Professor für Organisation](../../figuren/professor-organisation/professor-organisation.md). Er kommt nicht. Vita sucht ihn im Professorenzimmer (Rätsel).
+11. **Sie findet ihn, die Vorlesung beginnt.** Er zeigt: Normale Alchemie verwandelt nur in Gleichwertiges. Der Meteor ist besonders, mit ihm kann man etwas in einen wertvolleren Gegenstand formen.
+12. **Ende der Vorlesung, Woche 1 ist vorbei.**
+
+## Semester 1, Woche 2
+
+*(Fabian, 2026-12-10)*
+
+1. **Der Mitschüler kämpft mit einer Transmutation** und fragt Vita um Hilfe, außerhalb der Vorlesung statt in ihr. Sonst bleibt das Konzept gleich: Gerettet ist er nur, wenn Vita es ohne Splitter löst (ST-28).
+2. **Freunde unterhalten sich** noch ein bisschen.
+3. **Vorlesung: Trends in Alchemie.** Für diese eine Vorlesung machen die Schüler ein Projekt und experimentieren ein bisschen herum, z. B. mit Splittern. Zwei Gruppen werden zufällig eingeteilt. Vita ist mit dem [Klassenclown](../../figuren/klassenclown/klassenclown.md) in einer Gruppe. Es gibt eine ähnliche Situation wie mit dem Mitschüler. Fabians Idee: Sie experimentieren an Splittern, und Vita muss irgendetwas übernehmen.
+
+4. **Zurück zum Zimmer:** Vita sieht, wie der [Kommunikator](../../figuren/kommunikator/kommunikator.md) in Guttas Zimmer geht, die Folge von Guttas Notiz. Sie sieht nur eine fremde Silhouette. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
+5. **Abend im Zimmer:** Die [Zimmerpartnerin](../../figuren/zimmerpartnerin/zimmerpartnerin.md) fragt: „Hast du beim Gebet nicht gefroren? Alle frieren.“ Der Spieler merkt, dass Vita anders ist. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
+
+**Projekt mit dem Klassenclown** *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*:
+
+- Jede Gruppe bekommt für die Stunde einen Splitterkrümel, geliehen und unter Aufsicht. Splitter sind der „Trend“. Behalten dürfen sie weiter nur Talente.
+- Einer muss den Splitter halten und sich etwas wünschen, der andere bereitet den Gegenstand nach Rezept vor. Der Clown will unbedingt den Splitter, aus Spaß.
+- **Vita muss etwas übernehmen:** den Splitter-Teil selbst oder die Vorbereitung, dann hält der Clown den Splitter.
+- **Clown hält den Splitter:** Er wünscht sich Albernes, es klappt, alle lachen. Danach ist er kurz still und lacht es weg. Er will das Gefühl wieder und geht heimlich öfter zum Meteor. Im Lauf des Schuljahres wird er leer und ersetzt. Der Homunkulus macht dieselben Witze ohne Timing (Idee in seiner Datei).
+- **Vita übernimmt den Splitter:** Ihr macht es nichts aus, es fühlt sich sogar gut an. Der Clown bleibt, wie er ist. Gerettet, ohne dass sie es merkt.
+- Unterschied zum Mitschüler: Dort zählt, *wie* Vita ein Rätsel löst, hier, *wer* den Splitter anfasst. Die Rettung kostet Vita selbst eine Splitter-Nutzung, was der Spieler erst am Ende versteht.
+
+## Semester 1, Woche 3 und 4
+
+*(Fabian, 2026-12-10)*
+
+- **Woche 3:** kleiner Zeitsprung, wird nicht gespielt.
+- **Woche 4:**
+  1. **Erste Vorlesung: Geschichte der Alchemie** bei einer Professorin (wer, ist offen). Die Klasse muss die Geschichtsbücher in der Bibliothek abholen und ausleihen (vielleicht ein Rätsel).
+  2. **Nach der Vorlesung** bekommt Vita mit, dass das [arme Mädchen](../../figuren/armes-maedchen/armes-maedchen.md) vom [Schulbully](../../figuren/schulbully/schulbully.md) gemobbt wird. Sie geht dazwischen. Es stellt sich heraus: Sie wird gemobbt, weil ihre Familie arm ist. Hier liegt eine der passiven Rettungen *(Fabian, 2026-12-10)*, Ablauf in der Tabelle unten (Nr. 3).
+
+## Semester 1, Woche 5 bis zur Notenvergabe
+
+*(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
+
+- **Woche 5:** Zeitsprung.
+- **Woche 6:** Botengang (Nr. 4). Briefe von zu Hause kommen an. Den Brief gibt der Professor für Alchemiekommunikation weiter, der sich für Schüler einsetzt.
+- **Woche 7 bis 18:** Zeitsprung. Ein Semester dauert etwa fünf Monate, also etwa 20 Wochen *(Fabian, 2026-12-10)*.
+- **Woche 19, Prüfungswoche:** Prüfung, bei der der Kommunikator nach Talenten sucht (Nr. 5). In derselben Prüfung zeigt sich, ob der Mitschüler aus eigener Kraft besteht (ST-28). Die Prüfung liegt kurz vor dem Abschluss, damit die Nachhilfe Zeit hat *(Fabian, aus einem KI-Vorschlag, 2026-12-10, ersetzt Woche 8)*.
+- **Woche 20:** Abschluss von Semester 1.
+
+## Abschluss von Semester 1
+
+*(Fabian, 2026-12-10)*
+
+1. **Notenvergabe** und die Ankündigung: Jetzt ist einen Monat Ferien, die verbringen alle zu Hause bei der Familie.
+2. **Letzter Abend im Zimmer** mit der [Zimmerpartnerin](../../figuren/zimmerpartnerin/zimmerpartnerin.md) und dem [Mitschüler](../../figuren/mitschueler/mitschueler.md) aus der ersten Rettung. Er ist hier noch er selbst. Wurde er nicht gerettet, ist er nach den Ferien ein Homunkulus *(Fabian, 2026-12-10, ST-33)*.
+3. **Abschied für einen Monat** an den Toren der Akademie. Die [Mutter](../../figuren/adoptivmutter/adoptivmutter.md) holt Vita ab. Ende von Semester 1.
+
+## Rettungen in Semester 1
+
+*(Fabian, 2026-12-10)*: mindestens 8 Rettungen in Kapitel 1, davon etwa 5 in Semester 1. In Semester 1 sind sie passiv und verteilen sich bis zur Notenvergabe.
+
+| Nr. | Wer | Woche | Was Vita tut | Ohne Rettung | Weg |
+|---|---|---|---|---|---|
+| 1 | [Mitschüler](../../figuren/mitschueler/mitschueler.md) | 2 | löst seine Aufgabe ohne Splitter *(Fabian, ST-28)* | betet heimlich zu oft, nach den Ferien Homunkulus *(Fabian, ST-30, ST-33)* | 1 |
+| 2 | Klassenclown | 2 | übernimmt im Projekt selbst den Splitter | betet öfter, um das Gefühl wiederzuhaben, Homunkulus | 2, 1 |
+| 3 | armes Mädchen | 4 | nimmt sie nach dem Dazwischengehen mit zu den Freunden | Der Bully, ein Talent, lässt sie seine Aufgaben mit seinem Splitter erledigen. Sie traut sich nicht, Nein zu sagen. Leer, von niemandem vermisst: Verliese. | 2, 5 |
+| 4 | Schüler mit kranker Mutter | 6 | bringt ihm einen Brief: Seiner Mutter geht es besser | Er fährt heim und gibt in einem einzigen Gebet seine Seele für sie. | 3 |
+| 5 | ehrgeiziger Mitschüler | 19 | löst die Aufgabe selbst und glänzt, während der Kommunikator zuschaut | Hält sie sich zurück, fällt er auf, wird Talent, scheitert und „verschwindet“ wie der Bruder der Zimmerpartnerin. | 4 |
+
+Nr. 2 bis 5: *Fabian, aus KI-Vorschlägen, 2026-12-10*. Nr. 5 zieht dabei den Blick der Regierung noch stärker auf Vita.
+
+**Wege zum Opfer** (aus [alchemie.md](../story-outline/alchemie.md)): (1) zu oft beten, (2) Splitter benutzen, (3) ein einziges großes Gebet für einen anderen Menschen, denn Seele geht nur gegen Seele, (4) als Talent Splitter bekommen, scheitern und „verschwinden“, (5) leer und von niemandem vermisst, dann Verliese. **Nicht:** Wer den Willen verliert, hat deshalb keine schwächere Seele, denn Wille kann auch nur kurz verloren gehen *(Fabian, 2026-12-10)*.
+
+**Reserve für Semester 2, Vorschlag (KI):** Tausch. Ein Schüler braucht Geld für Schulden der Familie, Vita tauscht ihm in einer Nebenaufgabe etwas Wertvolles. Ohne Rettung meldet er sich beim Kommunikator als Talent (Weg 4).
+
+| Punkt | Inhalt |
+|---|---|
+| Name | Einleben in der Akademie (Arbeitstitel, Fabian) |
+| Schuljahr | 511/512 n. Ip, zwei Semester |
+| Zitat | Stelle aus *Never Know* (Bad Omens) sinngemäß auf Deutsch, Werk ist ein Lied von Vitas Vater, Autor offen *(Fabian, 2026-12-10, OP-43)*. Text und Titel: Vorschlag (KI) |
+| Art der Rettung | passiv oder direkt *(Fabian, 2026-12-10)*. In Semester 1 passiv *(Fabian, 2026-12-10)*. Beim Mitschüler unbewusst *(Fabian, ST-26)* |
+| Wer ist in Gefahr | Semester 1: siehe [Rettungen in Semester 1](#rettungen-in-semester-1) |
+| Wie die Gefahr entsteht | Mitschüler: Hilft Vita mit Splitter, betet er heimlich exzessiv am Meteor und wird leer *(Fabian, Änderungsvorschläge)*. Die anderen: siehe Wege zum Opfer |
+| Orte | Raum der ersten Vorlesung, Incendium (Ausflug, Einführungsgebet), Professorenzimmer, Bibliothek, Tore der Akademie *(Fabian, 2026-12-10)*. Bisher: Lehrsaal, Prüfungsraum, Festsaal, Zimmer |
+| Ablauf | Woche 1: Grundlagen der Alchemie → Religion mit Ausflug und Einführungsgebet → Alchemie-Techniken mit Suche im Professorenzimmer. Woche 2: Mitschüler bittet um Hilfe → Freunde reden → Trends in Alchemie mit dem Clown → Kommunikator geht zu Gutta → Abend im Zimmer. Woche 3 Zeitsprung. Woche 4: Geschichte der Alchemie mit Bibliothek → Mobbing durch den Bully *(Fabian, 2026-12-10)*. Woche 6 Botengang, Woche 19 Prüfung, Woche 20 Notenvergabe und Ferien → letzter Abend im Zimmer → Abschied an den Toren *(Fabian, 2026-12-10)*. Semester 2 → … Bisheriger Stand: Nachhilfe oder nicht → Jahresabschlussfeier → Nachklang im Zimmer |
+| Rettung Mitschüler | das Rätsel ohne Splitter lösen, dann Nachhilfe *(Fabian, ST-28)* |
+| Ohne Rettung Mitschüler | Er bleibt als Homunkulus im Freundeskreis, ohne Dankessatz *(Fabian, ST-30)*. Ersetzt wird er in den Ferien nach Semester 1 *(Fabian, ST-33)* |
+| Splitter | erster Splitter aus dem Prolog, Verlockung beim Helfen des Mitschülers, Experiment in Trends in Alchemie *(Fabian, 2026-12-10)* |
+| Hinweise | Gutta notiert sich beim Einführungsgebet, dass Vita nicht gefröstelt hat *(Fabian, ST-25, 2026-12-10)*. Danach geht der Kommunikator zu Gutta *(Fabian, 2026-12-10)*. Der Hausmeister betet nicht *(Vorschlag)*. |
+

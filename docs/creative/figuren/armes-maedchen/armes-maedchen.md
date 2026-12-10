@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** wird gemobbt. Spiegelt Vitas eigene Herkunft.
-- **Kapitel:** potenzielles eigenes Kapitel.
+- **Kapitel:** 1, Semester 1, Woche 4: wird vom Bully wegen ihrer armen Familie gemobbt, Vita geht dazwischen. Eine der passiven Rettungen *(Fabian, 2026-12-10)*. Früher als eigenes Kapitel gedacht.
 
 ## Charakter
 

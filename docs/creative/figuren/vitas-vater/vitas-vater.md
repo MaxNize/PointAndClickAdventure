@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** Anführer der Rebellion gegen die Regierung. Glaubt, sein Kind sei tot.
-- **Kapitel:** offen. Vielleicht nur über seine Gedichte.
+- **Kapitel:** 1 über ein Lied von ihm, aus dem das Kapitelzitat stammt *(Fabian, 2026-12-10)*. Sonst offen.
 - **In einem Satz:** Ein Mann, dem man Frau und Kind genommen hat und der mit Worten zurückschlägt.
 
 ## Was feststeht

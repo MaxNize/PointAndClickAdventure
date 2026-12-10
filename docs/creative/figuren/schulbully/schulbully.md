@@ -4,8 +4,8 @@
 
 ## Kurzprofil
 
-- **Rolle:** Gegenspieler im Schulalltag.
-- **Kapitel:** potenzielles eigenes Kapitel.
+- **Rolle:** Gegenspieler im Schulalltag. Ein Talent mit Splitter. Lässt das arme Mädchen seine Aufgaben mit seinem Splitter erledigen, wenn Vita sie nicht rettet *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
+- **Kapitel:** 1, Semester 1, Woche 4: mobbt das arme Mädchen wegen ihrer armen Familie, Vita geht dazwischen *(Fabian, 2026-12-10)*. Früher als eigenes Kapitel gedacht.
 - **In einem Satz:** Ein höflicher Bully aus reicher Familie, der Vita nicht gönnt, dass sie gut ist.
 
 ## Charakter

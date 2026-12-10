@@ -37,24 +37,7 @@ Siehe [storyoutline.md](../story-outline/storyoutline.md#1-intro-vor-dem-prolog-
 
 ## Kapitel 1: Einleben in der Akademie
 
-Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihren Aktionen kann sie Schüler retten, passiv oder direkt. Umfasst ein Schuljahr, also zwei Semester. *(Fabian, mit dem Team abgesprochen, 2026-12-10)*
-
-**Stand:** Kapitel 1 wird gerade durchgeplant. Die Tabelle zeigt den bisherigen Stand, der Mitschüler ist der erste Baustein.
-
-| Punkt | Inhalt |
-|---|---|
-| Name | Einleben in der Akademie (Arbeitstitel, Fabian) |
-| Schuljahr | 511/512 n. Ip, zwei Semester |
-| Zitat | offen. Vorschlag (KI): etwas über Abkürzungen oder Hilfe, das beim zweiten Durchgang an den Splitter erinnert |
-| Art der Rettung | passiv oder direkt *(Fabian, 2026-12-10)*. Beim Mitschüler unbewusst *(Fabian, ST-26)* |
-| Wer ist in Gefahr | Schüler *(Fabian, 2026-12-10)*, bisher festgelegt: der Mitschüler *(Fabian, ST-27)* |
-| Wie die Gefahr entsteht | Hilft Vita mit Splitter, betet er heimlich exzessiv am Meteor und wird leer *(Fabian, Änderungsvorschläge)* |
-| Orte | Incendium (Einführungsgebet), Lehrsaal, Prüfungsraum, Festsaal, Zimmer |
-| Ablauf | Einführungsgebet → Transmutation im Unterricht → Nachhilfe oder nicht → Jahresabschlussfeier → Nachklang im Zimmer |
-| Rettung | das Rätsel ohne Splitter lösen, dann Nachhilfe *(Fabian, ST-28)* |
-| Ohne Rettung | Er bleibt als Homunkulus im Freundeskreis, ohne Dankessatz *(Fabian, ST-30; Nachklang offen, ST-33)* |
-| Splitter | erster Splitter aus dem Prolog, Verlockung im Unterrichtsrätsel |
-| Hinweise | Gutta notiert sich etwas beim Einführungsgebet *(Fabian, ST-25)*. Der Hausmeister betet nicht *(Vorschlag)*. |
+Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Umfasst ein Schuljahr, also zwei Semester. *(Fabian, mit dem Team abgesprochen, 2026-12-10)* Wird Woche für Woche durchgeplant: [kapitel-1.md](kapitel-1.md).
 
 ## Kapitel 2: Erste ungewöhnliche Dinge
 
@@ -89,7 +72,7 @@ Früher als eigene Kapitel gedacht. Mit drei Kapiteln wird daraus Inhalt für Ka
 
 ### Kapitel des armen Mädchens
 
-*(Konzeptidee: „potenzielles Kapitel“)*
+*(Konzeptidee: „potenzielles Kapitel“)* Seit 2026-12-10 in Kapitel 1, Woche 4 eingeplant (Fabian, [kapitel-1.md](kapitel-1.md#semester-1-woche-3-und-4)).
 
 **Vorschlag (KI):** Das Mädchen wird gemobbt und ist schlecht in der Schule. Sie gilt nicht als Talent. Wie der Mitschüler könnte sie anfangen, heimlich öfter zu beten. Rettung direkt: Vita stellt sich gegen den Bully, oder sie hilft ihr ohne Splitter. Prüfen, ob sie sich zu sehr mit dem Mitschüler aus Kapitel 1 überschneidet (OP-11).
 

@@ -4,8 +4,8 @@
 
 ## Kurzprofil
 
-- **Rolle:** Professor für Alchemiekommunikation an der Akademie. Feel-Good-Charakter.
-- **Kapitel:** offen
+- **Rolle:** Professor an der Akademie. Hält die Vorlesung *Grundlagen der Alchemie*, hat also ein anderes Fach als ursprünglich geplant *(Fabian, 2026-12-10)*. Feel-Good-Charakter.
+- **Kapitel:** 1, erste Vorlesung in Semester 1, Woche 1 *(Fabian, 2026-12-10)*
 
 ## Charakter
 
@@ -16,7 +16,7 @@
 | Beschreibung | Professor für Alchemiekommunikation an der Akademie. |
 | Vibe | Chillig, der coole Professor. Hört allen zu und setzt sich für die Schüler ein. |
 | Werte | Der neuen Generation Möglichkeiten geben. Am Erfolg der Schüler interessiert. |
-| Funktion in der Story | Feel-Good-Charakter. |
+| Funktion in der Story | Feel-Good-Charakter. Hält die erste Vorlesung des Spiels, stellt sich vor und zeigt Rezepte aus dem Rezeptbuch mit ihrer Wirkung *(Fabian, 2026-12-10)*. |
 | Quirk | Mag den Strippenzieher-Professor nicht. |
 
 ## Beziehungen

@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** liebt Vita wirklich und hat Geld genommen, um sie zur Alchemie zu lenken.
-- **Kapitel:** Prolog (Abschied), Brief gegen Ende.
+- **Kapitel:** Prolog (Abschied), Kapitel 1 (holt Vita am Ende von Semester 1 an den Toren der Akademie für einen Monat Ferien ab, *Fabian, 2026-12-10*), Brief gegen Ende.
 - **In einem Satz:** Eine echte Mutter mit einem gekauften Auftrag.
 
 ## Was feststeht

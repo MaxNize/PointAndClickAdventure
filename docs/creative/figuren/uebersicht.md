@@ -9,7 +9,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
 | Vita | Protagonistin, Erstjährige, Wirt des Wesens | bestätigt | [vita.md](vita/vita.md) |
-| Professor Cognitio Gutta | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut ab Kapitel 6 (alte Zählung, Einordnung offen: OP-40) und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26) | bestätigt | [professor-ovatio-gutta.md](professor-ovatio-gutta/professor-ovatio-gutta.md) |
+| Professor Cognitio Gutta | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut ab Kapitel 6 (alte Zählung, Einordnung offen: OP-40) und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26). Hält die Vorlesung *Religion* (Fabian, 2026-12-10) | bestätigt | [professor-ovatio-gutta.md](professor-ovatio-gutta/professor-ovatio-gutta.md) |
 | Die Zimmerpartnerin | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [zimmerpartnerin.md](zimmerpartnerin/zimmerpartnerin.md) |
 | Der Mitschüler | in Kapitel 1 in Gefahr, unbewusste Rettung | bestätigt | [mitschueler.md](mitschueler/mitschueler.md) |
 | Das Wesen | im Meteor, spricht nie selbst | bestätigt | [das-wesen.md](das-wesen/das-wesen.md) |
@@ -31,15 +31,15 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Die Gründerfamilie und der Herrscher | der Adel aus dem Intro, regiert, kennt den Preis, sammelt Gold | bestätigt, Namen offen | [gruenderfamilie.md](gruenderfamilie/gruenderfamilie.md) |
 | Der Bauer | erster Beter, verkündet die Religion, wird als Erster zu Gold und zum Heiligen (Intro, OP-01) | bestätigt (Intro) | [bauer.md](bauer/bauer.md) |
 | Der Hausmeister | erster Homunkulus, schon bei Spielbeginn ersetzt | bestätigt | [hausmeister.md](hausmeister/hausmeister.md) |
-| Der Kommunikator | Verbindungsmann der Regierung, Spitzel, Hyperfokus auf Vita | Vorschlag | [kommunikator.md](kommunikator/kommunikator.md) |
+| Der Kommunikator | Verbindungsmann der Regierung, Spitzel, Hyperfokus auf Vita. Geht in Kapitel 1, Woche 2 zu Gutta (Fabian, 2026-12-10) | Vorschlag | [kommunikator.md](kommunikator/kommunikator.md) |
 
 ## Akademie: Lehrkräfte
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
 | Die Heilkunde-Professorin | nett, aber hart, guter und böser Cop | Vorschlag | [heilkunde-professorin.md](heilkunde-professorin/heilkunde-professorin.md) |
-| Der Professor für Alchemiekommunikation | der coole Professor, mag Gutta nicht | Vorschlag | [professor-alchemiekommunikation.md](professor-alchemiekommunikation/professor-alchemiekommunikation.md) |
-| Der Professor für Organisation | entspannt, „Mühe fällt nicht durch“ | Vorschlag | [professor-organisation.md](professor-organisation/professor-organisation.md) |
+| Der Professor für Alchemiekommunikation | der coole Professor, mag Gutta nicht. Hält die Vorlesung *Grundlagen der Alchemie*, erste Vorlesung in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-alchemiekommunikation.md](professor-alchemiekommunikation/professor-alchemiekommunikation.md) |
+| Der Professor für Organisation | entspannt, „Mühe fällt nicht durch“. Hält die Vorlesung *Alchemie-Techniken* in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-organisation.md](professor-organisation/professor-organisation.md) |
 | Der Meister | Rolle offen, nicht der Aufpasser der Regierung | Asset | [meister.md](meister/meister.md) |
 | Der Erzalchemist | Rolle offen, vielleicht Leitung | Asset | [erzalchemist.md](erzalchemist/erzalchemist.md) |
 
@@ -47,10 +47,12 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
-| Der Schulbully | diplomatischer Bully aus reicher Familie, verachtet Vita | Vorschlag | [schulbully.md](schulbully/schulbully.md) |
+| Der Schulbully | diplomatischer Bully aus reicher Familie, verachtet Vita. Talent mit Splitter. Mobbt in Kapitel 1, Woche 4 das arme Mädchen (Fabian, 2026-12-10) | Vorschlag | [schulbully.md](schulbully/schulbully.md) |
 | Der Schleimer | Mitläufer des Bullys | Vorschlag | [schleimer.md](schleimer/schleimer.md) |
-| Das arme Mädchen | wird gemobbt, nimmt alles hin | Vorschlag | [armes-maedchen.md](armes-maedchen/armes-maedchen.md) |
-| Der Klassenclown | gute Laune, mit allen gut außer dem Bully | Vorschlag | [klassenclown.md](klassenclown/klassenclown.md) |
+| Das arme Mädchen | wird gemobbt, nimmt alles hin. In Kapitel 1, Woche 4 vom Bully gemobbt, passive Rettung (Fabian, 2026-12-10) | Vorschlag | [armes-maedchen.md](armes-maedchen/armes-maedchen.md) |
+| Der Klassenclown | gute Laune, mit allen gut außer dem Bully. In Kapitel 1, Woche 2 mit Vita in einer Projektgruppe und ähnlich in Gefahr wie der Mitschüler (Fabian, 2026-12-10) | Vorschlag | [klassenclown.md](klassenclown/klassenclown.md) |
+| Der Schüler mit kranker Mutter | Kapitel 1, Woche 6: Vita bringt ihm einen Brief. Sonst gibt er seine Seele für die Mutter (Fabian, 2026-12-10). Vielleicht aus dem NPC-Pool | Vorschlag, Datei fehlt | – |
+| Der ehrgeizige Mitschüler | Kapitel 1, Prüfungswoche: Glänzt Vita nicht, wird er Talent und „verschwindet“ (Fabian, 2026-12-10). Vielleicht aus dem NPC-Pool | Vorschlag, Datei fehlt | – |
 | Der Lehrling | Nebenfigur, Rolle offen | Asset | [lehrling.md](lehrling/lehrling.md) |
 
 ## Weitere Assets
@@ -82,7 +84,7 @@ Leibliche Mutter ── gab ihre Seele ──▶ Vita ◀── glaubt sie tot �
 | FG-03 | Kann Vita selbst ausgetauscht werden? | nein, sie ist der Wirt, kein Homunkulus |
 | FG-05 | Wer ist die falsche Fährte? | der Kommunikator: Stalker-Vibes und Hyperfokus auf Vita ziehen den Verdacht von Gutta ab |
 | FG-06 | Hat Gutta eine Leuchtfarbe, die ihn verrät? | ein Funke in der Farbe der Splitter, nur in einer Szene |
-| FG-07, FG-08 | Wie viele Personen sind in Gefahr, wer, in welcher Reihenfolge? | aus dem Freundeskreis: Mitschüler (K1), armes Mädchen oder Klassenclown, Zimmerpartnerin (spät) |
+| FG-07, FG-08 | Wie viele Personen sind in Gefahr, wer, in welcher Reihenfolge? | aus dem Freundeskreis: Mitschüler (K1), armes Mädchen oder Klassenclown, Zimmerpartnerin (spät). Klassenclown in Kapitel 1 entschieden (Fabian, 2026-12-10) |
 | FG-09 | Gibt es ein Lieblingsopfer? | die Zimmerpartnerin |
 | FG-10 | Wer hilft im guten Ende? | Heilkunde-Professorin, Professor für Alchemiekommunikation, gerettete Freunde, der leibliche Vater |
 | FG-11 | Bekommt das Wesen eine Figur? | nur Licht, Geräusch und eine zu lange Silhouette im Finale |

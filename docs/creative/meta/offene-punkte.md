@@ -12,7 +12,7 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 4. **OP-42** Ob der Autor des Prolog-Zitats einen Gebetsnamen trägt
 5. **OP-36** Was der Professor im Finale anbietet (Nachfrage zu OP-26, Benedict)
 
-Danach: **OP-37** Wesen und Professor (Benedict), **OP-35** Hausmeister, **OP-38** Mutter des Professors, **W-05 / OP-23** Midas ohne Wunsch, **OP-11** Zahl der Figuren, **OP-02** Bruder.
+Danach: **OP-37** Wesen und Professor (Benedict), **OP-35** Hausmeister, **OP-38** Mutter des Professors, **W-05 / OP-23** Midas ohne Wunsch, **OP-11** Zahl der Figuren, **OP-02** Bruder, **OP-43** Name von Vitas Vater.
 
 ## Welt und Geschichte
 
@@ -134,7 +134,7 @@ Sieht der Spieler ihren Verfall früh und verbindet ihn mit Splittern, ist der P
 
 ### ST-33 Mitschüler beim Nachklang
 
-Ist er als Homunkulus dabei? **Vorschlag:** ja, freundlich wie immer, ohne Dankessatz.
+Ist er am Jahresende als Homunkulus dabei? Teilantwort: Am Ende von Semester 1 ist er noch er selbst, ohne Rettung ist er nach den Ferien ein Homunkulus *(Fabian, 2026-12-10)*. **Vorschlag:** ja, freundlich wie immer, ohne Dankessatz.
 
 ### ST-35 Einstieg Kapitel 2
 
@@ -184,6 +184,10 @@ Werwolf (EN-19), Zimmerpartnerin (ST-19), armes Mädchen, Bully, Clown und die K
 
 Entschieden: *Christophorus Immotus* (Fabian, 2026-12-10). Namen der Welt sind sonst Gebetsnamen aus Urwunsch und Material, z. B. *Cognitio Gutta*. „Christophorus“ ist kein Wunsch, „Immotus“ (reglos) kein Material. **Optionen (KI):** A) So lassen, das Werk ist älter als der Meteor (v. Ip), damals gab es keine Gebetsnamen, B) ein Künstlername, C) als Gebetsname umbauen, z. B. *Immotus Cerussa* (Cerussa: Bleiweiß, spielt auf „White“ und Cerulli an). **Vorschlag:** A. Ein Buch von vor dem Meteor über das Unbekannte passt zum Prolog.
 
+### OP-43 Wie heißt Vitas Vater, und wie steht er unter dem Zitat von Kapitel 1?
+
+Entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von Vitas Vater. Der Autor bleibt offen, bis sein Name feststeht *(Fabian, 2026-12-10)*. Hängt an den Gebetsnamen (OP-42) und an seinem Quirk, nie mit Namen zu unterschreiben (KI-Vorschlag in seiner Datei).
+
 ## Auffälligkeiten in den alten Dokumenten
 
 Aus `00-momentaner-stand.md`, hier schon bereinigt, in den alten Quellen im Archiv noch nicht:
@@ -192,5 +196,3 @@ Aus `00-momentaner-stand.md`, hier schon bereinigt, in den alten Quellen im Arch
 2. AL-04, EN-03, PL-09, FG-08, NA-09 sprechen noch von „Professor Gernegroß“ und alten NPC-Namen. Die Assets auch.
 3. In `07-figuren.md` enden FG-16 und FG-14 mit „Antwort: offen“, obwohl entschieden.
 4. `meta/kapitel-zitate.md` führte ME-01 als offen.
-5. ZL-10 nannte vier Kapitel mit Namen. Erledigt: Prolog und drei Kapitel (Fabian, KA-01, 2026-12-10).
-6. Der Skill `story` arbeitete mit `story/fragen.md` und `story/ki-plan.md`. Erledigt: Er arbeitet jetzt mit [fragen.md](fragen.md), [offene-punkte.md](offene-punkte.md) und [protokoll.md](protokoll.md).

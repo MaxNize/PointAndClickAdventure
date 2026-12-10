@@ -39,6 +39,7 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Brief | Mutter des Professors oder Vitas Mutter | Ein privates Werk zwischen den offiziellen. |
 | Regelwerk für das Beten | Regierung | „Einmal pro Woche“ mit offizieller Begründung (OP-03). |
 | *De metu tenebrarum* („Von der Furcht vor dem Dunkel“) | Christophorus Immotus | **Entschieden (Fabian, 2026-12-10).** Quelle des Prolog-Zitats. Titel und Autor sind eine Anspielung auf ein Lied ([abgrenzung.md](abgrenzung.md)). |
+| ein Lied, Titel offen | Vitas leiblicher Vater, Name offen | **Entschieden (Fabian, 2026-12-10).** Quelle des Zitats von Kapitel 1. Das Werk darf auf ein echtes Lied anspielen ([abgrenzung.md](abgrenzung.md)). |
 
 ## Prolog
 
@@ -59,6 +60,28 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Bezug im Kapitel | Box, Abholung durch den Professor, erster Splitter |
 | Spoiler-Check | Im ersten Durchgang eine Frage über Mut und Loslassen. Nichts deutet auf Beten oder Seele. |
 | Offen | Passt der Name zur Regel der Gebetsnamen (OP-42)? |
+
+## Kapitel 1
+
+*(Fabian, 2026-12-10)* Vorgabe wie beim Prolog: eine Stelle aus dem Lied *Never Know* von Bad Omens, sinngemäß auf Deutsch, passend zur Story. Das Werk ist ein Lied und darf auf das echte Lied anspielen. Geschrieben hat es Vitas Vater. Der Autor bleibt offen, bis sein Name feststeht (OP-43).
+
+**Vorschlag (KI), Text und Titel zur Abnahme:**
+
+> „Wohin ich geh, glänzt alles golden,
+> und keiner fragt, woher der Glanz.
+> Sie nennen es den Garten der Gnade –
+> mir ist es Feuer, das nicht wärmt.“
+>
+> *Numquam scire* („Niemals wissen“), Lied, Autor offen
+
+| Punkt | Inhalt |
+|---|---|
+| Quelle | freie Nachdichtung einer Liedstelle, kein übersetzter Liedtext *(Fabian)*. Werk: ein Lied von Vitas Vater *(Fabian)*. Titel: Vorschlag (KI), Anspielung auf den Liedtitel |
+| Erste Lesart | Ein Außenseiter, dem der Reichtum der Welt nichts bedeutet. Passt zur neuen Schülerin, die noch fremd ist. |
+| Zweite Lesart | Der Glanz ist das Gold der Opfer im Tresor. „Garten der Gnade“ ist das, was die Religion verspricht. Das Feuer ist das Incendium: Alle frösteln beim Beten, nur Vita nicht (ST-24). Der Vater weiß nicht, dass Vita lebt („Niemals wissen“). |
+| Bezug im Kapitel | Einführungsgebet, Gold, Vitas Vater |
+| Spoiler-Check | „Woher der Glanz“ fragt nach der Herkunft des Reichtums. Im ersten Durchgang klingt das nach Arm und Reich, nicht nach Seele. |
+| Offen | Wie der Autor unter dem Zitat steht (OP-43) |
 
 ## Vorlage pro Kapitel
 

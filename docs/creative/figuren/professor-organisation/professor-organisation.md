@@ -4,8 +4,8 @@
 
 ## Kurzprofil
 
-- **Rolle:** Professor für Organisation im Alchemieteam an der Akademie. Feel-Good-Charakter.
-- **Kapitel:** offen
+- **Rolle:** Professor für Organisation im Alchemieteam an der Akademie. Hält die Vorlesung *Alchemie-Techniken* *(Fabian, 2026-12-10)*. Feel-Good-Charakter.
+- **Kapitel:** 1, dritte Vorlesung in Semester 1, Woche 1 *(Fabian, 2026-12-10)*
 
 ## Charakter
 
@@ -16,7 +16,7 @@
 | Beschreibung | Professor für Organisation im Alchemieteam an der Akademie. |
 | Vibe | Entspannt, lässt kreativen Spielraum. |
 | Werte | Wenn Mühe drinsteckt, kann es nicht durchfallen. |
-| Funktion in der Story | Feel-Good-Charakter. |
+| Funktion in der Story | Feel-Good-Charakter. Kommt zur ersten Vorlesung nicht, Vita sucht ihn im Professorenzimmer. Zeigt dann, dass normale Alchemie nur in Gleichwertiges verwandelt und der Meteor in Wertvolleres *(Fabian, 2026-12-10)*. |
 | Quirk | Versteht sich gut mit dem Professor für Alchemiekommunikation. |
 
 ## Beziehungen

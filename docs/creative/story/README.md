@@ -23,7 +23,8 @@ Was von der Story ins Spiel kommt. Hierhin gehören später auch Raumliste und L
 
 | Datei | Inhalt |
 |---|---|
-| [kapitel.md](game/kapitel.md) | Kapitelregeln, Vorlage, Kapitel 1 und mögliche Kapitel |
+| [kapitel.md](game/kapitel.md) | Kapitelregeln, Vorlage, Kapitel 2 und 3, mögliche Kapitelinhalte |
+| [kapitel-1.md](game/kapitel-1.md) | Kapitel 1 Woche für Woche: Ablauf, Rettungen, Hinweise |
 | [enden-und-hinweise.md](game/enden-und-hinweise.md) | Hinweise auf Homunkuli, Splitter-Preis, zwei Enden |
 | [gegenstaende.md](game/gegenstaende.md) | Alchemie- und Questgegenstände: Begriffe, Anforderungen FA-G-01 bis FA-G-08, ID-Zuordnung |
 | [gegenstandsliste.md](game/gegenstandsliste.md) | Alle Gegenstände und Rezepte im Spiel, über alle Kapitel. Pflegt der Skill `raetsel`. |

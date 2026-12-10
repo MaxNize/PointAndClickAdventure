@@ -11,6 +11,7 @@ Projektregel: keine Nachbauten bekannter Werke. Vorbilder liefern nur Form, Prin
 | *Prometheus* | die Idee eines überlegenen, menschenähnlichen Wesens | Aussehen | KI-04 |
 | *The Witcher* (Bücher) | die Form: Zitat aus einem Werk der Welt vor jedem Kapitel | Inhalt, Texte | KA-05 |
 | *Afraid of the Dark* (Lied von Motionless in White) | Motiv einer Stelle als Vorlage für das Prolog-Zitat, eigene Nachdichtung. Anspielung in Werktitel *De metu tenebrarum* und Autor *Christophorus Immotus* *(Fabian, 2026-12-10)* | Liedtext, Übersetzung des Liedtexts | KA-05 |
+| *Never Know* (Lied von Bad Omens) | Motiv einer Stelle als Vorlage für das Zitat von Kapitel 1, sinngemäß auf Deutsch. Das Werk der Spielwelt ist ein Lied und darf auf das echte anspielen *(Fabian, 2026-12-10)* | Liedtext, Übersetzung des Liedtexts | KA-05 |
 | *The Legend of Zelda: The Wind Waker* (Intro) | die Form: Vorgeschichte der Welt als Bildtafeln mit Erzähltext vor dem Spiel | Bildstil, Figuren, Geschichte, Musik, Text | Konzeptidee Intro |
 | König Midas (Mythos) | das Motiv „alles wird zu Gold“ | – (gemeinfrei) | EN-06 |
 | Alchemie (Geschichte) | Stein der Weisen, Homunkulus, Großes Werk, Tria Prima | – (gemeinfrei) | – |

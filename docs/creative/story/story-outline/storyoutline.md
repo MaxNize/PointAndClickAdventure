@@ -65,18 +65,40 @@ Vita ist 15 Jahre alt (Fabian). Der Prolog bleibt vorerst, wie er ist (Fabian, 2
 
 ## 3. Kapitel 1: Einleben in der Akademie (511/512 n. Ip)
 
-Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Ein Schuljahr, zwei Semester. Mit ihren Aktionen kann sie Schüler retten, passiv oder direkt (Fabian, mit dem Team abgesprochen, 2026-12-10). Das Kapitel wird gerade durchgeplant. Die Schritte unten sind der bisherige Stand.
+Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Ein Schuljahr, zwei Semester. Mit ihren Aktionen kann sie Schüler retten, passiv oder direkt (Fabian, mit dem Team abgesprochen, 2026-12-10). Das Kapitel wird gerade Woche für Woche durchgeplant.
 
-**Art der Rettung beim Mitschüler:** unbewusst (Fabian, ST-26).
+**Zitat:** eine Stelle aus *Never Know* von Bad Omens, sinngemäß auf Deutsch. Das Werk ist ein Lied von Vitas Vater, der Autor bleibt offen, bis sein Name feststeht (Fabian, 2026-12-10, OP-43). Text: [kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-1).
 
-1. **Einführungsgebet** am Incendium, ein feierliches Ritual. Alle haben als Kinder schon gebetet und tragen ihre Plakette (Fabian, ST-21, ST-23). Vita spürt Wärme und Fülle, alle anderen frösteln kurz (Fabian, ST-24). Der Professor sieht es und notiert sich etwas (Fabian, ST-25). Bei der Feier wird die Regel genannt: **Man darf nur einmal pro Woche beten** (Fabian, Weltlore 6, Ort der Nennung ist ein Vorschlag).
-2. **Unterricht.** Der **Mitschüler**, ein Streber aus armer Familie unter großem Notendruck, droht bei einer Transmutation zu versagen, die in der Prüfung wichtig wird (Fabian, ST-27, ST-31). Er gilt nicht als Talent und bekommt keine Splitter (Fabian, Änderungsvorschläge). Vita hilft ihm. Das Rätsel ist mit oder ohne Splitter lösbar. In den Freundeskreis kommt er in beiden Fällen (Fabian, ST-28).
-3. **Ohne Splitter gelöst:** Vita verspricht ihm Nachhilfe. Er versteht die Transmutation und besteht die Prüfung aus eigener Kraft. Er ist gerettet (Fabian, ST-28).
-4. **Mit Splitter gelöst:** Er lernt, dass man sich mit Wünschen am Meteor zum Erfolg schummeln kann. Er bricht heimlich die Regel und betet exzessiv. Weil seine Seele schwach ist, wird er schnell leer (Fabian, Änderungsvorschläge). Im Lauf des Schuljahres ersetzt ihn der Professor unbemerkt durch einen Homunkulus. Der Homunkulus bleibt im Freundeskreis (Fabian, ST-30).
-5. **Jahresabschlussfeier.** Ist er gerettet, sagt er einen leisen Dankessatz (Fabian, ST-29). Der Satz muss jetzt vom Beten handeln statt von Splittern. **Vorschlag (KI):** „Ich hab überlegt, heimlich öfter zum Incendium zu gehen. Jetzt kann ich es einfach selbst.“
-6. **Nachklang im Zimmer** mit Zimmerpartnerin und Mitschüler. Man sieht, dass eine Freundschaft entstanden ist (Fabian, ST-32).
+**Semester 1, Woche 1** (Fabian, 2026-12-10):
 
-**Offen:** Ist der Mitschüler als Homunkulus beim Nachklang dabei (ST-33, Vorschlag: ja, ohne Dankessatz)? Woher er Splitter hat (ST-34) ist hinfällig, er bekommt keine.
+1. **Grundlagen der Alchemie.** Das Spiel beginnt mit der ersten Vorlesung. Der Professor ist noch nicht da. Es ist der Professor für Alchemiekommunikation, er hat also ein anderes Fach als geplant. Vita spricht mit Mitschülern, um sie kennenzulernen. Der Professor kommt herein, dann folgt eine Vorstellungsrunde. Er zeigt Rezepte, die auch im Rezeptbuch der Schüler stehen, und ihre Wirkung. Dann endet die Vorlesung.
+2. **Religion bei Professor Gutta.** Als Einstieg ein Ausflug zum Meteor. Dort findet das **Einführungsgebet** statt (Fabian, 2026-12-10), ein feierliches Ritual. Alle haben als Kinder schon gebetet und tragen ihre Plakette (Fabian, ST-21, ST-23). Vita spürt Wärme und Fülle, alle anderen frösteln kurz (Fabian, ST-24). Gutta notiert sich, dass Vita nicht gefröstelt hat (Fabian, ST-25, 2026-12-10). Dabei wird die Regel genannt: **Man darf nur einmal pro Woche beten** (Fabian, Weltlore 6, Ort der Nennung ist ein Vorschlag).
+3. **Alchemie-Techniken beim Professor für Organisation.** Zurück in der Akademie spricht Vita mit Mitschülern. Der Professor kommt nicht. Vita sucht ihn im Professorenzimmer (Rätsel). Als sie ihn gefunden hat, beginnt die Vorlesung. Er zeigt: Normale Alchemie verwandelt nur in Gleichwertiges. Der Meteor ist besonders, mit ihm kann man etwas in einen wertvolleren Gegenstand formen. Ende der Vorlesung, Woche 1 ist vorbei.
+
+**Semester 1, Woche 2** (Fabian, 2026-12-10). Art der Rettung beim Mitschüler: unbewusst (Fabian, ST-26).
+
+1. **Der Mitschüler bittet um Hilfe, außerhalb der Vorlesung** (Fabian, 2026-12-10). Er ist ein Streber aus armer Familie unter großem Notendruck und droht bei einer Transmutation zu versagen, die in der Prüfung wichtig wird (Fabian, ST-27, ST-31). Er gilt nicht als Talent und bekommt keine Splitter (Fabian, Änderungsvorschläge). Vita hilft ihm. Das Rätsel ist mit oder ohne Splitter lösbar. In den Freundeskreis kommt er in beiden Fällen (Fabian, ST-28).
+2. **Ohne Splitter gelöst:** Vita verspricht ihm Nachhilfe. Er versteht die Transmutation und besteht die Prüfung aus eigener Kraft. Er ist gerettet (Fabian, ST-28).
+3. **Mit Splitter gelöst:** Er lernt, dass man sich mit Wünschen am Meteor zum Erfolg schummeln kann. Er bricht heimlich die Regel und betet exzessiv. Weil seine Seele schwach ist, wird er schnell leer (Fabian, Änderungsvorschläge). In den Ferien nach Semester 1 ersetzt ihn der Professor unbemerkt durch einen Homunkulus (Fabian, 2026-12-10, ST-33). Der Homunkulus bleibt im Freundeskreis (Fabian, ST-30).
+4. **Freunde unterhalten sich** noch ein bisschen (Fabian, 2026-12-10).
+5. **Trends in Alchemie.** Für diese eine Vorlesung machen die Schüler ein Projekt und experimentieren herum, z. B. mit Splittern. Zwei Gruppen werden zufällig eingeteilt, Vita ist mit dem **Klassenclown** in einer. Es gibt eine ähnliche Situation wie mit dem Mitschüler (Fabian, 2026-12-10). Jede Gruppe bekommt einen geliehenen Splitterkrümel. Einer wünscht mit dem Splitter, der andere bereitet nach Rezept vor. Nimmt der Clown den Splitter, will er das Gefühl wieder, betet heimlich öfter und wird im Lauf des Jahres ersetzt. Übernimmt Vita den Splitter, ist er gerettet, ohne dass sie es merkt (Fabian, aus einem KI-Vorschlag, 2026-12-10). Details: [kapitel-1.md](../game/kapitel-1.md#semester-1-woche-2).
+6. **Zurück zum Zimmer.** Vita sieht, wie der Kommunikator in Guttas Zimmer geht, die Folge von Guttas Notiz (Fabian, aus einem KI-Vorschlag, 2026-12-10).
+7. **Abend im Zimmer.** Die Zimmerpartnerin fragt, ob Vita beim Gebet nicht gefroren hat, alle frieren. Der Spieler merkt, dass Vita anders ist (Fabian, aus einem KI-Vorschlag, 2026-12-10).
+
+**Semester 1, Woche 3 und 4** (Fabian, 2026-12-10). Woche 3 ist ein kleiner Zeitsprung. In Woche 4 hat Vita die erste Vorlesung in **Geschichte der Alchemie** bei einer Professorin (wer, ist offen). Die Klasse muss die Geschichtsbücher in der Bibliothek abholen und ausleihen (vielleicht ein Rätsel). Nach der Vorlesung bekommt Vita mit, dass das **arme Mädchen** vom **Schulbully** gemobbt wird. Sie geht dazwischen. Das Mädchen wird gemobbt, weil ihre Familie arm ist. Nimmt Vita sie danach mit zu den Freunden, ist sie gerettet. Sonst lässt der Bully, ein Talent, sie seine Aufgaben mit seinem Splitter erledigen, bis sie leer ist und in den Verliesen landet (Fabian, aus einem KI-Vorschlag, 2026-12-10).
+
+**Bis zur Notenvergabe** (Fabian, aus KI-Vorschlägen, 2026-12-10): In Woche 6 bringt Vita einem Schüler einen Brief, dass es seiner kranken Mutter besser geht. Sonst gibt er in einem einzigen Gebet seine Seele für sie. In der Prüfungswoche 19 kurz vor dem Abschluss glänzt Vita, während der Kommunikator nach Talenten sucht. Sonst fällt ein ehrgeiziger Mitschüler auf, wird Talent und „verschwindet“. Ein Semester dauert etwa fünf Monate, also etwa 20 Wochen (Fabian).
+
+**Abschluss von Semester 1** (Fabian, 2026-12-10). Notenvergabe und die Ankündigung: Jetzt ist einen Monat Ferien zu Hause bei der Familie. Ein letzter Abend im Zimmer mit der Zimmerpartnerin und dem Mitschüler. Dann der Abschied für einen Monat an den Toren der Akademie, wo die Mutter Vita abholt.
+
+**Rettungen** (Fabian, 2026-12-10): mindestens 8 in Kapitel 1, davon etwa 5 passive in Semester 1: Mitschüler, Klassenclown, armes Mädchen, Schüler mit kranker Mutter, ehrgeiziger Mitschüler. Übersicht und Wege zum Opfer: [kapitel-1.md](../game/kapitel-1.md#rettungen-in-semester-1).
+
+**Später im Schuljahr, bisheriger Stand:**
+
+1. **Jahresabschlussfeier.** Ist er gerettet, sagt er einen leisen Dankessatz (Fabian, ST-29). Der Satz muss jetzt vom Beten handeln statt von Splittern. **Vorschlag (KI):** „Ich hab überlegt, heimlich öfter zum Incendium zu gehen. Jetzt kann ich es einfach selbst.“
+2. **Nachklang im Zimmer** mit Zimmerpartnerin und Mitschüler. Man sieht, dass eine Freundschaft entstanden ist (Fabian, ST-32).
+
+**Offen:** Ist der Mitschüler als Homunkulus beim Nachklang am Jahresende dabei (ST-33, Vorschlag: ja, ohne Dankessatz)? Am Ende von Semester 1 ist er noch er selbst (Fabian). Woher er Splitter hat (ST-34) ist hinfällig, er bekommt keine.
 
 **Was der Spieler mitnimmt:** Vita ist anders, und es fühlt sich gut an. Dass sie gefüllt statt geleert wird, erfährt er nicht (Benedict, FG-15).
 

@@ -37,7 +37,15 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Materialname** | Wie Vita Fremde nennt, bis sie sich vorstellen, z. B. „Kupfer und Tinte“. |
 | **De metu tenebrarum** | „Von der Furcht vor dem Dunkel“, Werk von Christophorus Immotus. Aus ihm stammt das Prolog-Zitat. |
 | **Einheitssilhouette** | Wie Vita Fremde sieht: alle gleich. Die eigene Silhouette kommt mit der Beziehung. |
-| **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium zu Beginn von Kapitel 1. |
+| **Numquam scire** | **Vorschlag (KI):** „Niemals wissen“, Titel des Lieds von Vitas Vater, aus dem das Zitat von Kapitel 1 stammt. |
+| **Grundlagen der Alchemie** | Vorlesung des Professors für Alchemiekommunikation. Die erste Vorlesung in Semester 1, Woche 1, ist der Einstieg ins Spiel. |
+| **Religion** | Vorlesung von Professor Gutta. Die erste beginnt mit einem Ausflug zum Meteor und dem Einführungsgebet. |
+| **Alchemie-Techniken** | Vorlesung des Professors für Organisation. Zeigt, dass normale Alchemie nur Gleichwertiges schafft und der Meteor Wertvolleres. |
+| **Trends in Alchemie** | Vorlesung in Kapitel 1, Woche 2. Die Schüler machen in zwei zufälligen Gruppen ein Projekt und experimentieren, z. B. mit Splittern. |
+| **Geschichte der Alchemie** | Vorlesung bei einer Professorin (wer, ist offen), ab Kapitel 1, Woche 4. Die Bücher dafür leiht die Klasse in der Bibliothek aus. |
+| **Notenvergabe** | Ende eines Semesters. Bis zur Notenvergabe von Semester 1 verteilen sich dessen Rettungen. |
+| **Semester** | Halbes Schuljahr an der Akademie, etwa fünf Monate. Danach ein Monat Ferien zu Hause bei der Familie. |
+| **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium, beim Ausflug der ersten Religionsvorlesung in Kapitel 1, Woche 1. |
 | **Midas** | Das schlechte Ende: alles wird zu Gold. |
 | **Ernte** | Vorschlag für das gute Ende: alles transmutierte Gold zerfällt. |
 | **Marionetten** | *Gestrichen* (2026-12-05). Früher: Leere, die die Regierung weiter benutzt. |
