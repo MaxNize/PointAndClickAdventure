@@ -35,6 +35,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Plakette** | Trägt den Gebetsnamen: oben der Wunsch (Vorname, verfälschbar), unten das Material (Nachname, eindeutig). |
 | **Gebetsname** | Name auf Latein aus Urwunsch und Material, z. B. *Cognitio Gutta*. |
 | **Materialname** | Wie Vita Fremde nennt, bis sie sich vorstellen, z. B. „Kupfer und Tinte“. |
+| **De metu tenebrarum** | „Von der Furcht vor dem Dunkel“, Werk von Christophorus Immotus. Aus ihm stammt das Prolog-Zitat. |
 | **Einheitssilhouette** | Wie Vita Fremde sieht: alle gleich. Die eigene Silhouette kommt mit der Beziehung. |
 | **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium zu Beginn von Kapitel 1. |
 | **Midas** | Das schlechte Ende: alles wird zu Gold. |

@@ -10,6 +10,7 @@ Projektregel: keine Nachbauten bekannter Werke. Vorbilder liefern nur Form, Prin
 | *Attack on Titan* | Prinzipien des Worldbuildings (Geheimnis der Herrschenden, eine Schutzordnung gegen die eigenen Leute) | Titanen, Mauern, Figuren, Handlung | FG-02 |
 | *Prometheus* | die Idee eines überlegenen, menschenähnlichen Wesens | Aussehen | KI-04 |
 | *The Witcher* (Bücher) | die Form: Zitat aus einem Werk der Welt vor jedem Kapitel | Inhalt, Texte | KA-05 |
+| *Afraid of the Dark* (Lied von Motionless in White) | Motiv einer Stelle als Vorlage für das Prolog-Zitat, eigene Nachdichtung. Anspielung in Werktitel *De metu tenebrarum* und Autor *Christophorus Immotus* *(Fabian, 2026-12-10)* | Liedtext, Übersetzung des Liedtexts | KA-05 |
 | *The Legend of Zelda: The Wind Waker* (Intro) | die Form: Vorgeschichte der Welt als Bildtafeln mit Erzähltext vor dem Spiel | Bildstil, Figuren, Geschichte, Musik, Text | Konzeptidee Intro |
 | König Midas (Mythos) | das Motiv „alles wird zu Gold“ | – (gemeinfrei) | EN-06 |
 | Alchemie (Geschichte) | Stein der Weisen, Homunkulus, Großes Werk, Tria Prima | – (gemeinfrei) | – |

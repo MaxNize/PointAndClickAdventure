@@ -37,7 +37,7 @@ Gegenbild: Ein Homunkulus ist eine **lodernde Flamme**. Der letzte Wunsch brennt
 |---|---|---|
 | Volk | Beten ist ein Segen, einmal pro Woche erlaubt. Leere sind „schwermütig“. Der Bauer ist ein Heiliger. | Jedes Beten kostet Seele. Leere werden ersetzt oder vertuscht. Der Heilige war das erste Opfer *(Mahmud und Fabian, OP-01)*. |
 | Gründerfamilie | Sie hält die Fäden: kennt den Preis, lässt andere beten, sammelt das Gold, sucht einen Menschen ohne Preis. | Sie weiß nichts vom Wesen. Der Mensch, den sie sucht, ist der Wirt, den das Wesen braucht. |
-| Professor | Er durchschaut die Regierung *(Treffen)* und glaubt, mit seiner Forschung verbrauchte Seele zurückgeben zu können *(Mahmud und Fabian, OP-30)*. | Mit jedem Homunkulus stärkt er das Wesen. Das erfährt er erst in Kapitel 6 *(Mahmud und Fabian, OP-29)*. |
+| Professor | Er durchschaut die Regierung *(Treffen)* und glaubt, mit seiner Forschung verbrauchte Seele zurückgeben zu können *(Mahmud und Fabian, OP-30)*. | Mit jedem Homunkulus stärkt er das Wesen. Das erfährt er erst in Kapitel 6 *(Mahmud und Fabian, OP-29)*, alte Zählung, Einordnung offen (OP-40). |
 
 *(Fabian, Weltlore 6 bis 9; Tabelle als Zusammenfassung der KI)*
 

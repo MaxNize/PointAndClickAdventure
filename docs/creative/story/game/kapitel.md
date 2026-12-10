@@ -6,7 +6,7 @@ Aufbau der einzelnen Kapitel. Die Story selbst steht in [storyoutline.md](../sto
 
 - Kapitel sind weitgehend unabhängig. In jedem rettet man oder rettet nicht, meist Freunde, aber nicht nur. *(Benedict)*
 - Jedes Kapitel hat einen eigenen Aufbau. Gerettet wird unbewusst, direkt oder durch Entlarven. *(Benedict, EN-04)*
-- Etwa ein Kapitel pro Schuljahr, Zeitsprünge dazwischen. *(Fabian, ZL-07)*
+- **Aufbau:** Prolog, Kapitel 1, Kapitel 2, Kapitel 3. Kapitel 1 und 2 umfassen je ein Schuljahr, also zwei Semester. Kapitel 3 führt alles zusammen und endet mit dem Finale. *(Fabian, mit dem Team abgesprochen, 2026-12-10, KA-01)* Ersetzt „etwa ein Kapitel pro Schuljahr“ (ZL-07) und die Kapitelzahl aus IDEE-03. Wie lange Kapitel 3 dauert, ist offen (OP-39).
 - Etwa zwei Splitter pro Kapitel. *(Benedict, Arbeitsannahme)*
 - Ein verpasstes Kapitel blockiert nie. Die Folgen zeigen sich am Ende. *(Projektvorgabe P-02)*
 - Prolog und jedes Kapitel beginnen mit einem Zitat aus einem Werk dieser Welt ([meta/kapitel-zitate.md](../../meta/kapitel-zitate.md)). *(Fabian)*
@@ -31,17 +31,23 @@ Aufbau der einzelnen Kapitel. Die Story selbst steht in [storyoutline.md](../sto
 
 ## Intro und Prolog
 
-Siehe [storyoutline.md](../story-outline/storyoutline.md#1-intro-vor-dem-prolog-das-jahr-0). Der Prolog ist ein Tutorial: Gesichtsblindheit, Alchemie, Questgegenstände, erster Splitter.
+Siehe [storyoutline.md](../story-outline/storyoutline.md#1-intro-vor-dem-prolog-das-jahr-0). Der Prolog ist ein Tutorial: Gesichtsblindheit, Alchemie, Questgegenstände, erster Splitter. Er bleibt vorerst, wie er ist. *(Fabian, 2026-12-10)*
 
-## Kapitel 1: Das erste Schuljahr
+**Zitat des Prologs** *(Fabian, 2026-12-10)*: aus *De metu tenebrarum* von *Christophorus Immotus*. Text und Lesarten: [kapitel-zitate.md](../../meta/kapitel-zitate.md#prolog).
+
+## Kapitel 1: Einleben in der Akademie
+
+Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihren Aktionen kann sie Schüler retten, passiv oder direkt. Umfasst ein Schuljahr, also zwei Semester. *(Fabian, mit dem Team abgesprochen, 2026-12-10)*
+
+**Stand:** Kapitel 1 wird gerade durchgeplant. Die Tabelle zeigt den bisherigen Stand, der Mitschüler ist der erste Baustein.
 
 | Punkt | Inhalt |
 |---|---|
-| Name | offen |
-| Schuljahr | 511/512 n. Ip |
+| Name | Einleben in der Akademie (Arbeitstitel, Fabian) |
+| Schuljahr | 511/512 n. Ip, zwei Semester |
 | Zitat | offen. Vorschlag (KI): etwas über Abkürzungen oder Hilfe, das beim zweiten Durchgang an den Splitter erinnert |
-| Art der Rettung | unbewusst *(Fabian, ST-26)* |
-| Wer ist in Gefahr | der Mitschüler *(Fabian, ST-27)* |
+| Art der Rettung | passiv oder direkt *(Fabian, 2026-12-10)*. Beim Mitschüler unbewusst *(Fabian, ST-26)* |
+| Wer ist in Gefahr | Schüler *(Fabian, 2026-12-10)*, bisher festgelegt: der Mitschüler *(Fabian, ST-27)* |
 | Wie die Gefahr entsteht | Hilft Vita mit Splitter, betet er heimlich exzessiv am Meteor und wird leer *(Fabian, Änderungsvorschläge)* |
 | Orte | Incendium (Einführungsgebet), Lehrsaal, Prüfungsraum, Festsaal, Zimmer |
 | Ablauf | Einführungsgebet → Transmutation im Unterricht → Nachhilfe oder nicht → Jahresabschlussfeier → Nachklang im Zimmer |
@@ -50,7 +56,17 @@ Siehe [storyoutline.md](../story-outline/storyoutline.md#1-intro-vor-dem-prolog-
 | Splitter | erster Splitter aus dem Prolog, Verlockung im Unterrichtsrätsel |
 | Hinweise | Gutta notiert sich etwas beim Einführungsgebet *(Fabian, ST-25)*. Der Hausmeister betet nicht *(Vorschlag)*. |
 
-## Mögliche Kapitel (nicht entschieden)
+## Kapitel 2: Erste ungewöhnliche Dinge
+
+Erste komische und ungewöhnliche Dinge passieren. Umfasst ein Schuljahr, also zwei Semester (512/513 n. Ip). *(Fabian, mit dem Team abgesprochen, 2026-12-10)* Noch nicht durchgeplant. Einstieg offen (ST-35).
+
+## Kapitel 3: Alles kommt zusammen
+
+Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem Team abgesprochen, 2026-12-10)* Dauer offen (OP-39). Brief, Angebot und Enden: [storyoutline.md](../story-outline/storyoutline.md), Abschnitte 5 bis 7.
+
+## Mögliche Inhalte für Kapitel 2 und 3 (nicht entschieden)
+
+Früher als eigene Kapitel gedacht. Mit drei Kapiteln wird daraus Inhalt für Kapitel 2 oder 3. Wohin was gehört, ist offen (OP-41). Dazu kommen die Kapitel 2 bis 7 aus Fabians Kapitelablauf (IDEE-03 in [ideen.md](../../meta/ideen.md)).
 
 ### Werwolf-Kapitel
 
@@ -93,9 +109,11 @@ Siehe [storyoutline.md](../story-outline/storyoutline.md#1-intro-vor-dem-prolog-
 
 | ID | Frage | Stand |
 |---|---|---|
-| KA-01 | Wie viele Kapitel? | ergibt sich aus der Story (Benedict). Etwa ein Kapitel pro Schuljahr. Vorschlag: drei Kapitel und Finale. |
-| KA-02 | Welche Art der Rettung pro Kapitel? | Kapitel 1 unbewusst. Vorschlag: 2 Werwolf, 3 direkt (Zimmerpartnerin). |
+| KA-02 | Welche Art der Rettung pro Kapitel? | Kapitel 1 passiv oder direkt (Fabian). Ob „passiv“ dasselbe ist wie „unbewusst“, ist offen. Vorschlag: 2 Entlarven (Werwolf), 3 direkt (Zimmerpartnerin). |
 | KA-03 | Erfährt der Spieler, wen er gerettet hat? | Vorschlag: im Epilog |
 | KA-04 | Was verbindet die Kapitel? | Vorschläge: Box, Kommunikator, Gedichte des Vaters, graue Dialogoptionen |
-| ST-35 | Womit beginnt Kapitel 2? | Vorschlag: mit einem Gerücht, jemand sei „nicht mehr er selbst“ |
-| OP-13 | Kapitelnamen? | alter Vorschlag: Stufen des Großen Werks (Nigredo, Albedo, Citrinitas, Rubedo). Hängt an KA-01. |
+| ST-35 | Womit beginnt Kapitel 2? | Thema: erste komische Dinge (Fabian). Vorschlag: mit einem Gerücht, jemand sei „nicht mehr er selbst“ |
+| OP-13 | Kapitelnamen? | Vorschlag (KI): Prolog und drei Kapitel sind vier Abschnitte, so viele wie die Stufen des Großen Werks (Nigredo, Albedo, Citrinitas, Rubedo). |
+| OP-39 | Wie lange dauert Kapitel 3? | offen |
+| OP-40 | Wo liegt der Wendepunkt des Professors („Kapitel 6“ aus IDEE-03)? | offen |
+| OP-41 | Welche früheren Kapitelideen kommen in Kapitel 2, welche in 3? | offen |

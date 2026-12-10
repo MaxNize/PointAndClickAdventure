@@ -6,13 +6,13 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 
 ## Die wichtigsten fünf
 
-1. **OP-36** Was der Professor im Finale anbietet (Nachfrage zu OP-26, Benedict)
-2. **OP-37** Ob das Wesen noch durch den Professor spricht (Benedict)
-3. **OP-35** Ob der Hausmeister im Spiel ausbrennt (Nachfrage zu OP-05)
-4. **OP-38** Wie der Professor eine Mutter retten will, die Gold ist
-5. **W-05 / OP-23** Midas ohne Vitas Wunsch
+1. **OP-40** Wo der Wendepunkt des Professors liegt, seit es kein Kapitel 6 mehr gibt
+2. **OP-39** Wie lange Kapitel 3 dauert
+3. **OP-41** Welche früheren Kapitelideen in Kapitel 2, welche in 3 gehören
+4. **OP-42** Ob der Autor des Prolog-Zitats einen Gebetsnamen trägt
+5. **OP-36** Was der Professor im Finale anbietet (Nachfrage zu OP-26, Benedict)
 
-Danach: **OP-11** Zahl der Figuren, **OP-02** Warum der Bruder nicht ersetzt wurde.
+Danach: **OP-37** Wesen und Professor (Benedict), **OP-35** Hausmeister, **OP-38** Mutter des Professors, **W-05 / OP-23** Midas ohne Wunsch, **OP-11** Zahl der Figuren, **OP-02** Bruder.
 
 ## Welt und Geschichte
 
@@ -55,17 +55,13 @@ Logiklücke 1 der Weltlore. Sein Fehlen fällt auf (berühmte Familie, die Schwe
 
 ### OP-35 Brennt der Hausmeister im Spiel aus?
 
-Nachfrage zu OP-05. Entschieden: Ein Homunkulus lebt vier Jahre *(Mahmud und Fabian, OP-05)*. Der Hausmeister ist schon vor Spielbeginn ersetzt, und das Spiel dauert mehrere Schuljahre (ZL-07, Zahl offen: KA-01). Dasselbe trifft den Homunkulus des Mitschülers aus Kapitel 1 (ST-33, Nachklang). **Optionen (KI):**
+Nachfrage zu OP-05. Entschieden: Ein Homunkulus lebt vier Jahre *(Mahmud und Fabian, OP-05)*. Der Hausmeister ist schon vor Spielbeginn ersetzt, und das Spiel dauert mindestens zwei Schuljahre plus Kapitel 3 (KA-01, Dauer von Kapitel 3: OP-39). Dasselbe trifft den Homunkulus des Mitschülers aus Kapitel 1 (ST-33, Nachklang). **Optionen (KI):**
 
 - A) Kurz vor Spielbeginn ersetzt. Er brennt in einem späten Kapitel aus, ein deutliches Zeichen.
 - B) Länger vorher ersetzt. Er brennt früh aus, und der Professor ersetzt ihn heimlich durch einen neuen Homunkulus.
 - C) Er brennt erst nach dem Spiel aus. Im Spiel sieht man nichts davon.
 
 **Vorschlag:** A. Das Werwolf-Gerücht kann hier beginnen. Danach offen: Was bleibt von einem ausgebrannten Homunkulus? Braucht eine Engine-Funktion ([engine-bedarf.md](engine-bedarf.md)).
-
-### OP-14 Ist der Professor selbst leer?
-
-**Entschieden:** Er ist teilweise leer, durch seine Experimente. Das fällt kaum auf. Den Rest spielt er *(Mahmud und Fabian, OP-14)*. Steht in [seiner Datei](../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md). Der Skill `story` entfernt den Punkt, wenn er die nächste [fragen.md](fragen.md) schreibt.
 
 ### OP-38 Wie will der Professor eine Mutter retten, die Gold ist?
 
@@ -130,7 +126,7 @@ Etwa zwei pro Kapitel (RS-09), aber Questbelohnungen sind als Quelle nicht mehr 
 
 ### OP-13 Kapitelnamen
 
-Alter Vorschlag: Nigredo, Albedo, Citrinitas, Rubedo. Hängt an der Kapitelzahl (KA-01).
+Alter Vorschlag: Nigredo, Albedo, Citrinitas, Rubedo. Mit Prolog und drei Kapiteln (KA-01, Fabian) sind es genau vier Abschnitte.
 
 ### W-06 Zimmerpartnerin und verborgener Preis
 
@@ -142,7 +138,7 @@ Ist er als Homunkulus dabei? **Vorschlag:** ja, freundlich wie immer, ohne Danke
 
 ### ST-35 Einstieg Kapitel 2
 
-**Vorschlag:** ein Gerücht, jemand an der Akademie sei „nicht mehr er selbst“. Führt zum Werwolf-Kapitel.
+Thema von Kapitel 2: erste komische und ungewöhnliche Dinge (Fabian, 2026-12-10). **Vorschlag:** ein Gerücht, jemand an der Akademie sei „nicht mehr er selbst“. Führt zum Werwolf-Kapitel.
 
 ### OP-36 Was bietet der Professor im Finale an?
 
@@ -166,11 +162,27 @@ Nachfrage zu OP-26. Bisher spricht das Wesen nie selbst, nur durch den Professor
 
 ### OP-27 Wer lässt in Kapitel 4 Leute verschwinden?
 
-IDEE-03 (Fabian): Leute verschwinden aktiv. Bisher ersetzt der Professor Leere, gerade damit niemand verschwindet. Offen gelassen (Fabian).
+IDEE-03 (Fabian): Leute verschwinden aktiv. Bisher ersetzt der Professor Leere, gerade damit niemand verschwindet. Offen gelassen (Fabian). Kapitel 4 ist die alte Zählung aus IDEE-03, mit drei Kapiteln wohl Kapitel 2 (OP-41).
 
 ### OP-28 Werwolf-Gerücht und Geheimhaltung
 
-Das Gerücht „ein Homunkulus versteckt sich“ (EN-19) setzt voraus, dass die Leute von Homunkuli wissen. Bisher wissen das nur der Professor und die Gründerfamilie. In IDEE-03 wäre es Kapitel 3, also früh (W-06). Später zu besprechen (Fabian).
+Das Gerücht „ein Homunkulus versteckt sich“ (EN-19) setzt voraus, dass die Leute von Homunkuli wissen. Bisher wissen das nur der Professor und die Gründerfamilie. In IDEE-03 wäre es Kapitel 3 von 7, also früh (W-06). Später zu besprechen (Fabian).
+
+### OP-39 Wie lange dauert Kapitel 3?
+
+Kapitel 1 und 2 sind je ein Schuljahr (Fabian, KA-01). Die Box öffnet sich „nach dem vorletzten Schuljahr“ (ST-07), in IDEE-03 ist Vita dann „fast fertig mit der Akademie“. **Optionen (KI):** A) ein drittes, letztes Schuljahr, B) ein Semester, C) wenige Tage bis zum Finale. **Vorschlag:** A. Dann ist Kapitel 2 das vorletzte Schuljahr, und ST-07 und IDEE-03 passen ohne Änderung. Spielzeit hängt an den Szenen, nicht an der erzählten Zeit.
+
+### OP-40 Wo liegt der Wendepunkt des Professors?
+
+Entschieden: Wendepunkt „in Kapitel 6“, sein Ziel kippt schleichend davor *(Mahmud und Fabian, OP-29, OP-32)*. Kapitel 6 gibt es mit drei Kapiteln nicht mehr (KA-01). Betrifft seine Figurendatei, [uebersicht.md](../figuren/uebersicht.md), [kernidee-und-twist.md](../story/story-outline/kernidee-und-twist.md), OP-38. **Optionen (KI):** A) Ende von Kapitel 2, B) Anfang von Kapitel 3, C) erst kurz vor dem Finale. **Vorschlag:** A. In IDEE-03 kommt nach Kapitel 6 nur noch der Abschluss, und Kapitel 3 bleibt frei für Vater, Box und Treffen. Mahmud sollte mitentscheiden.
+
+### OP-41 Wohin mit den früheren Kapitelideen?
+
+Werwolf (EN-19), Zimmerpartnerin (ST-19), armes Mädchen, Bully, Clown und die Kapitel 2 bis 5 aus IDEE-03 brauchen einen Platz in Kapitel 1 bis 3. **Optionen (KI):** A) Werwolf in 2, Zimmerpartnerin in 3, die anderen als Schüler in 1, B) Werwolf und Zimmerpartnerin beide in 2, C) erst beim jeweiligen Kapitel entscheiden. **Vorschlag:** A. Das Werwolf-Gerücht trägt die „komischen Dinge“, der Verfall der Zimmerpartnerin muss spät kommen (W-06).
+
+### OP-42 Trägt der Autor des Prolog-Zitats einen Gebetsnamen?
+
+Entschieden: *Christophorus Immotus* (Fabian, 2026-12-10). Namen der Welt sind sonst Gebetsnamen aus Urwunsch und Material, z. B. *Cognitio Gutta*. „Christophorus“ ist kein Wunsch, „Immotus“ (reglos) kein Material. **Optionen (KI):** A) So lassen, das Werk ist älter als der Meteor (v. Ip), damals gab es keine Gebetsnamen, B) ein Künstlername, C) als Gebetsname umbauen, z. B. *Immotus Cerussa* (Cerussa: Bleiweiß, spielt auf „White“ und Cerulli an). **Vorschlag:** A. Ein Buch von vor dem Meteor über das Unbekannte passt zum Prolog.
 
 ## Auffälligkeiten in den alten Dokumenten
 
@@ -180,5 +192,5 @@ Aus `00-momentaner-stand.md`, hier schon bereinigt, in den alten Quellen im Arch
 2. AL-04, EN-03, PL-09, FG-08, NA-09 sprechen noch von „Professor Gernegroß“ und alten NPC-Namen. Die Assets auch.
 3. In `07-figuren.md` enden FG-16 und FG-14 mit „Antwort: offen“, obwohl entschieden.
 4. `meta/kapitel-zitate.md` führte ME-01 als offen.
-5. ZL-10 nannte vier Kapitel mit Namen, die Zahl ist offen.
+5. ZL-10 nannte vier Kapitel mit Namen. Erledigt: Prolog und drei Kapitel (Fabian, KA-01, 2026-12-10).
 6. Der Skill `story` arbeitete mit `story/fragen.md` und `story/ki-plan.md`. Erledigt: Er arbeitet jetzt mit [fragen.md](fragen.md), [offene-punkte.md](offene-punkte.md) und [protokoll.md](protokoll.md).

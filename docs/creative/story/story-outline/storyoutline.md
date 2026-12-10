@@ -11,7 +11,7 @@ Vor 511 Jahren schlug ein Meteor ein, das *Incendium philosophorum*. Wer an ihm 
 ## 0. Was jeden Abschnitt rahmt
 
 - Prolog und jedes Kapitel beginnen mit einem **Zitat** aus einem Werk dieser Welt, mit zwei Lesarten, nie erklärt (Fabian, [meta/kapitel-zitate.md](../../meta/kapitel-zitate.md)).
-- Etwa **ein Kapitel pro Schuljahr**, Zeitsprünge dazwischen (Fabian, ZL-07).
+- **Prolog und drei Kapitel.** Kapitel 1 und 2 umfassen je ein Schuljahr, also zwei Semester. Kapitel 3 führt alles zusammen und endet mit dem Finale (Fabian, mit dem Team abgesprochen, 2026-12-10, KA-01). Ersetzt „etwa ein Kapitel pro Schuljahr“ (ZL-07). Dauer von Kapitel 3 offen (OP-39).
 - Jedes Kapitel hat einen eigenen Aufbau. Gerettet wird unbewusst, direkt oder durch Entlarven (Benedict, EN-04).
 - Etwa **zwei Splitter pro Kapitel** (Benedict, Arbeitsannahme, RS-09).
 
@@ -42,9 +42,9 @@ Erzählt die Geschichte der Welt bis zur Regierung. Konzeptidee, eingetragen von
 
 ## 2. Prolog: Ankunft an der Akademie (511 n. Ip)
 
-Vita ist 15 Jahre alt (Fabian).
+Vita ist 15 Jahre alt (Fabian). Der Prolog bleibt vorerst, wie er ist (Fabian, 2026-12-10).
 
-1. **Zitat** aus einem Werk dieser Welt (Fabian, KA-05).
+1. **Zitat** aus *De metu tenebrarum* von *Christophorus Immotus* (Fabian, KA-05, 2026-12-10). Text: [kapitel-zitate.md](../../meta/kapitel-zitate.md#prolog).
 2. **Abschied.** Die Adoptivmutter fährt Vita in einem Gefährt mit Beinen statt Rädern zur Akademie und verabschiedet sie liebevoll (Benedict, ST-01). Vita erkennt sie als einzige Vertraute, alle Fremden sind dieselbe Silhouette (Benedict, FG-12). Die Mutter gibt ihr eine kleine **Box** und sagt kryptisch, Vita dürfe sie erst öffnen, wenn die Zeit gekommen ist (Fabian, ST-02, ST-05). Vita weiß nicht, dass sie adoptiert ist (Fabian, ST-13).
 3. **Abholung.** Der Professor holt Vita ab. Die Mutter kennt ihn nicht, sie weiß nur, dass eine Kontaktperson kommt (Fabian, ST-06, ST-08). Er stellt sich mit vollem Namen vor, **Cognitio Gutta** (Treffen, 2026-12-09, statt *Ovatio*). Seine Silhouette bleibt die Einheitsform (Fabian, ST-10).
 4. **Zimmer.** Vita trifft ihre **Zimmerpartnerin**, ihre erste Mitschülerin und spätere engste Freundin. Der Professor wartet draußen (Fabian, ST-09, ST-11).
@@ -63,9 +63,11 @@ Vita ist 15 Jahre alt (Fabian).
 - Kleine Unstimmigkeiten beim Abschied (keine Kinderbilder, „seit du bei uns bist“) deuten die Adoption an.
 - Der Hausmeister erscheint im Prolog beiläufig. Vita spürt an seinem Material etwas „Falsches“, das sie nicht deuten kann.
 
-## 3. Kapitel 1: Das erste Schuljahr (511/512 n. Ip)
+## 3. Kapitel 1: Einleben in der Akademie (511/512 n. Ip)
 
-**Art der Rettung:** unbewusst (Fabian, ST-26).
+Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Ein Schuljahr, zwei Semester. Mit ihren Aktionen kann sie Schüler retten, passiv oder direkt (Fabian, mit dem Team abgesprochen, 2026-12-10). Das Kapitel wird gerade durchgeplant. Die Schritte unten sind der bisherige Stand.
+
+**Art der Rettung beim Mitschüler:** unbewusst (Fabian, ST-26).
 
 1. **Einführungsgebet** am Incendium, ein feierliches Ritual. Alle haben als Kinder schon gebetet und tragen ihre Plakette (Fabian, ST-21, ST-23). Vita spürt Wärme und Fülle, alle anderen frösteln kurz (Fabian, ST-24). Der Professor sieht es und notiert sich etwas (Fabian, ST-25). Bei der Feier wird die Regel genannt: **Man darf nur einmal pro Woche beten** (Fabian, Weltlore 6, Ort der Nennung ist ein Vorschlag).
 2. **Unterricht.** Der **Mitschüler**, ein Streber aus armer Familie unter großem Notendruck, droht bei einer Transmutation zu versagen, die in der Prüfung wichtig wird (Fabian, ST-27, ST-31). Er gilt nicht als Talent und bekommt keine Splitter (Fabian, Änderungsvorschläge). Vita hilft ihm. Das Rätsel ist mit oder ohne Splitter lösbar. In den Freundeskreis kommt er in beiden Fällen (Fabian, ST-28).
@@ -80,11 +82,13 @@ Vita ist 15 Jahre alt (Fabian).
 
 **Vorschlag (KI):** Der Hausmeister steht beim Einführungsgebet abseits und betet nicht. Beim zweiten Durchgang ein stiller Hinweis.
 
-## 4. Kapitel 2 bis vorletztes Kapitel
+## 4. Kapitel 2 und 3
 
-Noch nicht festgelegt. Die Zahl der Kapitel ergibt sich aus der Story (Benedict, KA-01). Kapitel 2 beginnt nach einem Zeitsprung (Einstieg offen, ST-35).
+**Kapitel 2: Erste ungewöhnliche Dinge (512/513 n. Ip).** Erste komische und ungewöhnliche Dinge passieren. Ein Schuljahr, zwei Semester (Fabian, mit dem Team abgesprochen, 2026-12-10). Noch nicht durchgeplant. Kapitel 2 beginnt nach einem Zeitsprung (Einstieg offen, ST-35).
 
-Mögliche Kapitel ([kapitel.md](../game/kapitel.md)):
+**Kapitel 3: Alles kommt zusammen.** Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale (Abschnitte 5 bis 7) (Fabian, mit dem Team abgesprochen, 2026-12-10). Dauer offen (OP-39).
+
+Mögliche Inhalte für Kapitel 2 und 3, früher als eigene Kapitel gedacht. Wohin was gehört, ist offen (OP-41). Dazu kommt Fabians Kapitelablauf (IDEE-03). Details: [kapitel.md](../game/kapitel.md).
 
 - **Werwolf-Kapitel** (Benedict): Ein Homunkulus soll sich verstecken. Vita entlarvt ihn durch Rätsel. Am Ende wird jemand angeklagt und geopfert. Trifft es den Falschen, zählt das als eine gerettete Person weniger (EN-19, Details offen).
 - **Spätes Kapitel der Zimmerpartnerin** (Fabian, nicht entschieden, ST-19): Ihr Bruder ist seit sechs Monaten „verschwunden“. In Wahrheit hat er leer am Meteor gebetet und ist zu Gold geworden, die Regierung verschweigt es (Fabian, ST-20, ST-22). Sie löst fast alle Probleme mit Splittern, wie eine Sucht.
@@ -106,6 +110,8 @@ Kein Rätsel hängt am Brief. Das Spiel bleibt ohne ihn lösbar (P-02).
 **Vorschlag (KI):** Die Eltern kennen den leiblichen Vater nicht. Der Brief nennt nur „ein Kind vom Incendium“. So bleibt die Wahrheit über die Herkunft für das Finale.
 
 ## 6. Finale: das Angebot
+
+Teil von Kapitel 3 (Fabian, 2026-12-10).
 
 - Kein Kampf (Treffen).
 - Der Professor macht immer das Angebot: unvorstellbarer Reichtum für Vitas Seele und ihre Splitter. Keine Lüge, nur eine Halbwahrheit (Benedict, EN-15). Das Wesen spricht nie selbst, nur durch ihn (Benedict, KI-05). Er macht es aus eigenem Willen, er ist für den Meteor. Nach seiner Reue will er mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-26, OP-32)*. **Benedict mitsehen** Was er anbietet und ob das Wesen noch durch ihn spricht, ist offen (OP-36, OP-37).

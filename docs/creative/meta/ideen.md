@@ -18,6 +18,8 @@ Ideen von Fabian, Benedict und Mahmud, die noch **nicht entschieden** sind und d
 
 **Umfang:** So sieht das Optimum aus, das MVP ist kleiner. Kapitel 1 bis 6 dauern drei Schuljahre, zwei Kapitel pro Jahr wie Semester. Kapitel 7 ist der Abschluss. Das würde Fabians Entscheidung „etwa ein Kapitel pro Schuljahr“ (ZL-07) ändern.
 
+**Kapitelzahl überholt (Fabian, mit dem Team abgesprochen, 2026-12-10, KA-01):** Entschieden sind Prolog und drei Kapitel, siehe [kapitel.md](../story/game/kapitel.md). Punkt 2 (Kapitel 1) ist darin aufgegangen. Wohin die Punkte 3 bis 8 gehören, wird beim Durchplanen von Kapitel 2 und 3 entschieden (OP-40, OP-41). Die Kapitelnummern unten sind die alten.
+
 1. **Prolog:** so, wie er momentan ist.
 2. **Kapitel 1:** Einen Schüler davor retten, ein Homunkulus zu werden. Einleben in die Akademie.
 3. **Kapitel 2:** Vita bekommt mehr Freunde. Auch hier wird jemand gerettet.

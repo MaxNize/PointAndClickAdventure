@@ -38,6 +38,27 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Lehrbuch der Transmutation | Cognitio Gutta | Sein Name heißt „Erkenntnis“ und „Tropfen“. Beim zweiten Durchgang verräterisch. |
 | Brief | Mutter des Professors oder Vitas Mutter | Ein privates Werk zwischen den offiziellen. |
 | Regelwerk für das Beten | Regierung | „Einmal pro Woche“ mit offizieller Begründung (OP-03). |
+| *De metu tenebrarum* („Von der Furcht vor dem Dunkel“) | Christophorus Immotus | **Entschieden (Fabian, 2026-12-10).** Quelle des Prolog-Zitats. Titel und Autor sind eine Anspielung auf ein Lied ([abgrenzung.md](abgrenzung.md)). |
+
+## Prolog
+
+*(Fabian, 2026-12-10)* Text, Werk und Autor sind entschieden, die Lesarten sind ein **Vorschlag (KI)**.
+
+> „Wer im Dunkel nach der Antwort sucht,
+> fragt der noch, wohin sein Weg ihn führt?
+> Und ließe sich das Gestern schmerzlos lassen –
+> wem gehörte dann das Morgen?“
+>
+> *Christophorus Immotus, De metu tenebrarum*
+
+| Punkt | Inhalt |
+|---|---|
+| Quelle | freie Nachdichtung einer Liedstelle, kein übersetzter Liedtext *(Fabian)* |
+| Erste Lesart | Aufbruch in ein neues Leben: die Box, die Vita noch nicht öffnen darf, der Abschied, der Blick nach vorn |
+| Zweite Lesart | Die Antwort im Dunkel ist Vitas Herkunft. Den Weg zeigt ihr der Professor, und sie fragt nicht nach. „Schmerzlos lassen“ ist das Beten: Man gibt Seele her und merkt es nicht. Das Morgen gehört dann dem Wesen und der Regierung. |
+| Bezug im Kapitel | Box, Abholung durch den Professor, erster Splitter |
+| Spoiler-Check | Im ersten Durchgang eine Frage über Mut und Loslassen. Nichts deutet auf Beten oder Seele. |
+| Offen | Passt der Name zur Regel der Gebetsnamen (OP-42)? |
 
 ## Vorlage pro Kapitel
 
