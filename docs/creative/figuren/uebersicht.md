@@ -9,7 +9,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
 | Vita | Protagonistin, Erstjährige, Wirt des Wesens | bestätigt | [vita.md](vita/vita.md) |
-| Professor Cognitio Gutta | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut ab Kapitel 6 (alte Zählung, Einordnung offen: OP-40) und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26). Hält die Vorlesung *Religion* (Fabian, 2026-12-10) | bestätigt | [professor-ovatio-gutta.md](professor-ovatio-gutta/professor-ovatio-gutta.md) |
+| Professor Cognitio Gutta | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut ab Kapitel 6 (alte Zählung, Einordnung offen: OP-40) und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26). Hält die Vorlesungen *Religion* und *Incendiumkunde* (Fabian, 2026-12-10) | bestätigt | [professor-ovatio-gutta.md](professor-ovatio-gutta/professor-ovatio-gutta.md) |
 | Die Zimmerpartnerin | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [zimmerpartnerin.md](zimmerpartnerin/zimmerpartnerin.md) |
 | Der Mitschüler | in Kapitel 1 in Gefahr, unbewusste Rettung | bestätigt | [mitschueler.md](mitschueler/mitschueler.md) |
 | Das Wesen | im Meteor, spricht nie selbst | bestätigt | [das-wesen.md](das-wesen/das-wesen.md) |
@@ -37,7 +37,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
-| Die Heilkunde-Professorin | nett, aber hart, guter und böser Cop | Vorschlag | [heilkunde-professorin.md](heilkunde-professorin/heilkunde-professorin.md) |
+| Die Heilkunde-Professorin | nett, aber hart, guter und böser Cop. Hält *Heilkunde* in Kapitel 1, Semester 2 (Fabian, 2026-12-10) | Vorschlag | [heilkunde-professorin.md](heilkunde-professorin/heilkunde-professorin.md) |
 | Der Professor für Alchemiekommunikation | der coole Professor, mag Gutta nicht. Hält die Vorlesung *Grundlagen der Alchemie*, erste Vorlesung in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-alchemiekommunikation.md](professor-alchemiekommunikation/professor-alchemiekommunikation.md) |
 | Der Professor für Organisation | entspannt, „Mühe fällt nicht durch“. Hält die Vorlesung *Alchemie-Techniken* in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-organisation.md](professor-organisation/professor-organisation.md) |
 | Der Meister | Rolle offen, nicht der Aufpasser der Regierung | Asset | [meister.md](meister/meister.md) |
@@ -47,8 +47,8 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
-| Der Schulbully | diplomatischer Bully aus reicher Familie, verachtet Vita. Talent mit Splitter. Mobbt in Kapitel 1, Woche 4 das arme Mädchen (Fabian, 2026-12-10) | Vorschlag | [schulbully.md](schulbully/schulbully.md) |
-| Der Schleimer | Mitläufer des Bullys | Vorschlag | [schleimer.md](schleimer/schleimer.md) |
+| Der Schulbully | diplomatischer Bully aus reicher Familie, verachtet Vita. Talent mit Splitter. Mobbt in Kapitel 1, Woche 4 das arme Mädchen, in Semester 2 selbst in Gefahr (Fabian, 2026-12-10) | Vorschlag | [schulbully.md](schulbully/schulbully.md) |
+| Der Schleimer | Mitläufer des Bullys. Rettung in Kapitel 1, Semester 2, Woche 14 in der Plakettenkunde (Fabian, 2026-12-10) | Vorschlag | [schleimer.md](schleimer/schleimer.md) |
 | Das arme Mädchen | wird gemobbt, nimmt alles hin. In Kapitel 1, Woche 4 vom Bully gemobbt, passive Rettung (Fabian, 2026-12-10) | Vorschlag | [armes-maedchen.md](armes-maedchen/armes-maedchen.md) |
 | Der Klassenclown | gute Laune, mit allen gut außer dem Bully. In Kapitel 1, Woche 2 mit Vita in einer Projektgruppe und ähnlich in Gefahr wie der Mitschüler (Fabian, 2026-12-10) | Vorschlag | [klassenclown.md](klassenclown/klassenclown.md) |
 | Der Schüler mit kranker Mutter | Kapitel 1, Woche 6: Vita bringt ihm einen Brief. Sonst gibt er seine Seele für die Mutter (Fabian, 2026-12-10). Vielleicht aus dem NPC-Pool | Vorschlag, Datei fehlt | – |

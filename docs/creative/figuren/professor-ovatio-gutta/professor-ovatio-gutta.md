@@ -4,7 +4,7 @@
 
 ## Kurzprofil
 
-- **Rolle:** der Strippenzieher. Gaukelt der Regierung vor, leer zu sein, und forscht verdeckt. Ersetzt Leere durch Homunkuli. Bereut ab Kapitel 6 *(Mahmud und Fabian, OP-29)* (alte Zählung aus IDEE-03, Einordnung in die drei Kapitel offen: OP-40) und will danach mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-32)*. Macht im Finale das Angebot, aus eigenem Willen *(Mahmud und Fabian, OP-26)*. Hält an der Akademie die Vorlesung *Religion* *(Fabian, 2026-12-10)*.
+- **Rolle:** der Strippenzieher. Gaukelt der Regierung vor, leer zu sein, und forscht verdeckt. Ersetzt Leere durch Homunkuli. Bereut ab Kapitel 6 *(Mahmud und Fabian, OP-29)* (alte Zählung aus IDEE-03, Einordnung in die drei Kapitel offen: OP-40) und will danach mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-32)*. Macht im Finale das Angebot, aus eigenem Willen *(Mahmud und Fabian, OP-26)*. Hält an der Akademie die Vorlesungen *Religion* und *Incendiumkunde* *(Fabian, 2026-12-10)*.
 - **Kapitel:** alle, ab der Abholung im Prolog. In Kapitel 1, Woche 1: Religionsvorlesung mit Ausflug zum Meteor und Einführungsgebet *(Fabian, 2026-12-10)*.
 - **In einem Satz:** Ein Forscher, der die Regierung täuscht, ihr Programm um den Meteor erst für seine Mutter und dann für die Macht des Meteors nutzt, jedes Opfer in Kauf nimmt und nach seiner Reue in Kapitel 6 mit dem Meteor und Vita die Regierung stürzen will.
 

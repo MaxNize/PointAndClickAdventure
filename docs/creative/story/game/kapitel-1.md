@@ -4,7 +4,7 @@ Ausgelagert aus [kapitel.md](kapitel.md), dort stehen Grundsätze und Vorlage. D
 
 Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihren Aktionen kann sie Schüler retten, passiv oder direkt. Umfasst ein Schuljahr, also zwei Semester. *(Fabian, mit dem Team abgesprochen, 2026-12-10)*
 
-**Stand:** Kapitel 1 wird gerade durchgeplant, Woche für Woche. Semester 1 steht. Als Nächstes: Semester 2.
+**Stand:** Kapitel 1 ist für das MVP fürs Erste fertig geplant *(Fabian, 2026-12-10)*. Als Nächstes: die Rätsel (Skill `raetsel`).
 
 ## Semester 1, Woche 1
 
@@ -86,7 +86,34 @@ Nr. 2 bis 5: *Fabian, aus KI-Vorschlägen, 2026-12-10*. Nr. 5 zieht dabei den Bl
 
 **Wege zum Opfer** (aus [alchemie.md](../story-outline/alchemie.md)): (1) zu oft beten, (2) Splitter benutzen, (3) ein einziges großes Gebet für einen anderen Menschen, denn Seele geht nur gegen Seele, (4) als Talent Splitter bekommen, scheitern und „verschwinden“, (5) leer und von niemandem vermisst, dann Verliese. **Nicht:** Wer den Willen verliert, hat deshalb keine schwächere Seele, denn Wille kann auch nur kurz verloren gehen *(Fabian, 2026-12-10)*.
 
-**Reserve für Semester 2, Vorschlag (KI):** Tausch. Ein Schüler braucht Geld für Schulden der Familie, Vita tauscht ihm in einer Nebenaufgabe etwas Wertvolles. Ohne Rettung meldet er sich beim Kommunikator als Talent (Weg 4).
+## Semester 2
+
+*(Fabian, 2026-12-10)* Für das MVP fürs Erste fertig.
+
+- **Woche 1:** Rückkehr an die Akademie. Erstes Gespräch mit der Zimmerpartnerin, sie reden darüber, was sie in den Ferien gemacht haben.
+- **Ab jetzt** merkt man bei manchen, nicht bei vielen, dezent, dass sie leerer werden.
+- **Neue Vorlesungen** *(Fabian, aus KI-Vorschlägen)*:
+  - ***Incendiumkunde*** bei [Gutta](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md): was der Meteor ist, nach den Lügen der Regierung (der Meteor als Geschenk, der Heilige, Leere als „Schwermut“). Gutta lehrt Lügen, die er durchschaut. Beim zweiten Durchgang hört man das bei jedem Satz.
+  - ***Heilkunde*** bei der [Heilkunde-Professorin](../../figuren/heilkunde-professorin/heilkunde-professorin.md): „Schwermut“ als Krankheit, es gibt mehr Fälle. Ihre Heiltränke stehen im Rezeptbuch, das braucht Rettung 7.
+  - ***Plakettenkunde:*** Gebetsnamen lesen, Urwunsch und Material. Erklärt, wie Vita Fremde über ihre Materialnamen erkennt.
+- **Wochen:** Incendiumkunde ab Woche 2, Heilkunde ab Woche 5 (vor Rettung 7), Plakettenkunde ab Woche 13 (vor Rettung 9) *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
+- **Woche 20, Ende:** nach Jahresabschlussfeier und Nachklang sieht Vita nachts den [Hausmeister](../../figuren/hausmeister/hausmeister.md) reglos am Meteor stehen. Er betet nicht. Er dreht sich zu ihr um. Schnitt. Ein offenes Ende, das Kapitel 2 anteasert *(Fabian, aus einem KI-Vorschlag)*.
+- **Werwolf** kommt in Kapitel 2, nicht in Kapitel 1.
+
+## Rettungen in Semester 2
+
+*(Fabian, aus KI-Vorschlägen, 2026-12-10)*: noch 4 Rettungen, etwas sichtbarer, aber nicht zu verratend. Wer nicht gerettet wird, wird noch in Semester 2 ein Homunkulus.
+
+| Nr. | Woche | Wer | Was Vita tut | Ohne Rettung | Weg |
+|---|---|---|---|---|---|
+| 6 | 3 | Schüler mit Schulden der Familie | gibt ihm im Tausch etwas Wertvolles, im Hauptablauf, nicht als Nebenaufgabe | meldet sich beim Kommunikator als Talent, bekommt Splitter, wird leer, Homunkulus | 4, 2 |
+| 7 | 6 | Freund eines verletzten Schülers | braut nach einem Unfall in Alchemie-Techniken rechtzeitig einen Heiltrank (Rätsel) | wünscht am Meteor die Heilung, gibt dafür fast seine ganze Seele, Homunkulus | 3 |
+| 8 | 10 | [Schulbully](../../figuren/schulbully/schulbully.md) | Er wird stiller und netter, was wie Besserung aussieht. Er will Vitas Splitter für einen Talent-Test, sie gibt ihn nicht her. Er fällt durch und verliert den Status. | besteht mit ihrem Splitter, braucht immer mehr, wird leer, Homunkulus | 2 |
+| 9 | 14 | [Schleimer](../../figuren/schleimer/schleimer.md) | In der Plakettenkunde liest jeder seinen Gebetsnamen vor. Sein Urwunsch ist peinlich, z. B. *Placere* („gefallen“), der Bully-Kreis lacht. Vita liest ihren Namen direkt danach vor und lenkt das Lachen auf sich, oder sie sagt etwas Gutes über seinen Namen. | betet nachts am Meteor einen erneuten Wunsch, um seinen Namen zu verfälschen, das kostet viel Seele, Homunkulus | 6 |
+
+Nr. 9: *Fabian, aus einem KI-Vorschlag, 2026-12-10.* Dazu die Regel *(Fabian, 2026-12-10)*: Der Wunsch auf der Plakette lässt sich mit einem erneuten Wunsch nur verfälschen, nicht ersetzen. Das kostet viel Seele. Damit ist auch NA-16 beantwortet.
+
+**Weg 6** *(Fabian, 2026-12-10)*: den eigenen Namen auf der Plakette durch einen erneuten Wunsch verfälschen.
 
 | Punkt | Inhalt |
 |---|---|
@@ -94,12 +121,12 @@ Nr. 2 bis 5: *Fabian, aus KI-Vorschlägen, 2026-12-10*. Nr. 5 zieht dabei den Bl
 | Schuljahr | 511/512 n. Ip, zwei Semester |
 | Zitat | Stelle aus *Never Know* (Bad Omens) sinngemäß auf Deutsch, Werk ist ein Lied von Vitas Vater, Autor offen *(Fabian, 2026-12-10, OP-43)*. Text und Titel: Vorschlag (KI) |
 | Art der Rettung | passiv oder direkt *(Fabian, 2026-12-10)*. In Semester 1 passiv *(Fabian, 2026-12-10)*. Beim Mitschüler unbewusst *(Fabian, ST-26)* |
-| Wer ist in Gefahr | Semester 1: siehe [Rettungen in Semester 1](#rettungen-in-semester-1) |
+| Wer ist in Gefahr | siehe [Rettungen in Semester 1](#rettungen-in-semester-1) und [in Semester 2](#rettungen-in-semester-2) |
 | Wie die Gefahr entsteht | Mitschüler: Hilft Vita mit Splitter, betet er heimlich exzessiv am Meteor und wird leer *(Fabian, Änderungsvorschläge)*. Die anderen: siehe Wege zum Opfer |
 | Orte | Raum der ersten Vorlesung, Incendium (Ausflug, Einführungsgebet), Professorenzimmer, Bibliothek, Tore der Akademie *(Fabian, 2026-12-10)*. Bisher: Lehrsaal, Prüfungsraum, Festsaal, Zimmer |
-| Ablauf | Woche 1: Grundlagen der Alchemie → Religion mit Ausflug und Einführungsgebet → Alchemie-Techniken mit Suche im Professorenzimmer. Woche 2: Mitschüler bittet um Hilfe → Freunde reden → Trends in Alchemie mit dem Clown → Kommunikator geht zu Gutta → Abend im Zimmer. Woche 3 Zeitsprung. Woche 4: Geschichte der Alchemie mit Bibliothek → Mobbing durch den Bully *(Fabian, 2026-12-10)*. Woche 6 Botengang, Woche 19 Prüfung, Woche 20 Notenvergabe und Ferien → letzter Abend im Zimmer → Abschied an den Toren *(Fabian, 2026-12-10)*. Semester 2 → … Bisheriger Stand: Nachhilfe oder nicht → Jahresabschlussfeier → Nachklang im Zimmer |
+| Ablauf | Woche 1: Grundlagen der Alchemie → Religion mit Ausflug und Einführungsgebet → Alchemie-Techniken mit Suche im Professorenzimmer. Woche 2: Mitschüler bittet um Hilfe → Freunde reden → Trends in Alchemie mit dem Clown → Kommunikator geht zu Gutta → Abend im Zimmer. Woche 3 Zeitsprung. Woche 4: Geschichte der Alchemie mit Bibliothek → Mobbing durch den Bully *(Fabian, 2026-12-10)*. Woche 6 Botengang, Woche 19 Prüfung, Woche 20 Notenvergabe und Ferien → letzter Abend im Zimmer → Abschied an den Toren *(Fabian, 2026-12-10)*. Semester 2: Rückkehr → Incendiumkunde, Heilkunde, Plakettenkunde → Rettungen in Woche 3, 6, 10, 14 → Jahresabschlussfeier → Nachklang im Zimmer → Hausmeister am Meteor *(Fabian, 2026-12-10)* |
 | Rettung Mitschüler | das Rätsel ohne Splitter lösen, dann Nachhilfe *(Fabian, ST-28)* |
-| Ohne Rettung Mitschüler | Er bleibt als Homunkulus im Freundeskreis, ohne Dankessatz *(Fabian, ST-30)*. Ersetzt wird er in den Ferien nach Semester 1 *(Fabian, ST-33)* |
+| Ohne Rettung Mitschüler | Er bleibt als Homunkulus im Freundeskreis *(Fabian, ST-30)*. Auf der Feier sagt auch er etwas, nur im anderen Ton *(Fabian, OP-44)*. Ersetzt wird er in den Ferien nach Semester 1 *(Fabian, ST-33)* |
 | Splitter | erster Splitter aus dem Prolog, Verlockung beim Helfen des Mitschülers, Experiment in Trends in Alchemie *(Fabian, 2026-12-10)* |
-| Hinweise | Gutta notiert sich beim Einführungsgebet, dass Vita nicht gefröstelt hat *(Fabian, ST-25, 2026-12-10)*. Danach geht der Kommunikator zu Gutta *(Fabian, 2026-12-10)*. Der Hausmeister betet nicht *(Vorschlag)*. |
+| Hinweise | Gutta notiert sich beim Einführungsgebet, dass Vita nicht gefröstelt hat *(Fabian, ST-25, 2026-12-10)*. Danach geht der Kommunikator zu Gutta *(Fabian, 2026-12-10)*. Der Hausmeister betet nicht *(Vorschlag)*. Am Ende steht er nachts reglos am Meteor *(Fabian, 2026-12-10)*. |
 

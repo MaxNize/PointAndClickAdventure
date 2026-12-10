@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** Professorin für Heilkunde an der Akademie.
-- **Kapitel:** offen
+- **Kapitel:** 1, Semester 2: Vorlesung *Heilkunde*, lehrt „Schwermut“ als Krankheit *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
 
 ## Charakter
 

@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** Vitas erste Mitschülerin und engste Freundin. In einem späteren Kapitel selbst in Gefahr.
-- **Kapitel:** Prolog, Kapitel 1, spätes Kapitel. In Kapitel 1, Woche 2 fragt sie Vita am Abend, ob sie beim Gebet nicht gefroren hat. Letzter Abend im Zimmer vor den Ferien am Ende von Semester 1 *(Fabian, 2026-12-10)*.
+- **Kapitel:** Prolog, Kapitel 1, spätes Kapitel. In Kapitel 1, Woche 2 fragt sie Vita am Abend, ob sie beim Gebet nicht gefroren hat. Letzter Abend im Zimmer vor den Ferien am Ende von Semester 1. Erstes Gespräch nach den Ferien in Semester 2, Woche 1 *(Fabian, 2026-12-10)*.
 - **In einem Satz:** Ein begeistertes Mädchen aus einer berühmten Akademie-Familie, das ihrem Bruder nacheifert und später an seinem Verschwinden zerbricht.
 
 ## Was feststeht

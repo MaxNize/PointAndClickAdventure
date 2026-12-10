@@ -11,6 +11,8 @@ Aufbau der einzelnen Kapitel. Die Story selbst steht in [storyoutline.md](../sto
 - Ein verpasstes Kapitel blockiert nie. Die Folgen zeigen sich am Ende. *(Projektvorgabe P-02)*
 - Prolog und jedes Kapitel beginnen mit einem Zitat aus einem Werk dieser Welt ([meta/kapitel-zitate.md](../../meta/kapitel-zitate.md)). *(Fabian)*
 - Vor dem Prolog steht das Intro über das Jahr 0. *(Konzeptidee)*
+- **Vorerst keine Nebenaufgaben.** *(Fabian, 2026-12-10)*
+- **Keine Entscheidungen, durch die ein NPC andere Dialoge bekommt,** zumindest nicht am Anfang des Spiels. *(Fabian, 2026-12-10)* Beim Mitschüler auf der Jahresabschlussfeier sagen deshalb beide etwas, der Gerettete und der Homunkulus, nur der Ton ist anders *(Fabian, OP-44)*.
 
 ## Vorlage pro Kapitel
 
@@ -53,7 +55,7 @@ Früher als eigene Kapitel gedacht. Mit drei Kapiteln wird daraus Inhalt für Ka
 
 ### Werwolf-Kapitel
 
-*(Benedict, EN-19)*
+*(Benedict, EN-19)* Kommt in Kapitel 2 *(Fabian, 2026-12-10, OP-41)*.
 
 - Es heißt, ein Homunkulus verstecke sich unter den Leuten. Vita entlarvt ihn durch Rätsel und Kombinieren.
 - Am Ende wird jemand angeklagt und geopfert. War es nicht der Homunkulus, zählt das als eine gerettete Person weniger.

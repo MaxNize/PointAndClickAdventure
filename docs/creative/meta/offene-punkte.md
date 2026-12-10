@@ -8,7 +8,7 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 
 1. **OP-40** Wo der Wendepunkt des Professors liegt, seit es kein Kapitel 6 mehr gibt
 2. **OP-39** Wie lange Kapitel 3 dauert
-3. **OP-41** Welche früheren Kapitelideen in Kapitel 2, welche in 3 gehören
+3. **OP-41** Wohin die Zimmerpartnerin gehört
 4. **OP-42** Ob der Autor des Prolog-Zitats einen Gebetsnamen trägt
 5. **OP-36** Was der Professor im Finale anbietet (Nachfrage zu OP-26, Benedict)
 
@@ -134,7 +134,7 @@ Sieht der Spieler ihren Verfall früh und verbindet ihn mit Splittern, ist der P
 
 ### ST-33 Mitschüler beim Nachklang
 
-Ist er am Jahresende als Homunkulus dabei? Teilantwort: Am Ende von Semester 1 ist er noch er selbst, ohne Rettung ist er nach den Ferien ein Homunkulus *(Fabian, 2026-12-10)*. **Vorschlag:** ja, freundlich wie immer, ohne Dankessatz.
+Ist er am Jahresende als Homunkulus dabei? Teilantwort: Am Ende von Semester 1 ist er noch er selbst, ohne Rettung ist er nach den Ferien ein Homunkulus. Auch als Homunkulus sagt er auf der Feier etwas, nur der Ton ist anders *(Fabian, 2026-12-10, OP-44)*. **Vorschlag:** ja, er ist beim Nachklang dabei, freundlich wie immer.
 
 ### ST-35 Einstieg Kapitel 2
 
@@ -178,7 +178,7 @@ Entschieden: Wendepunkt „in Kapitel 6“, sein Ziel kippt schleichend davor *(
 
 ### OP-41 Wohin mit den früheren Kapitelideen?
 
-Werwolf (EN-19), Zimmerpartnerin (ST-19), armes Mädchen, Bully, Clown und die Kapitel 2 bis 5 aus IDEE-03 brauchen einen Platz in Kapitel 1 bis 3. **Optionen (KI):** A) Werwolf in 2, Zimmerpartnerin in 3, die anderen als Schüler in 1, B) Werwolf und Zimmerpartnerin beide in 2, C) erst beim jeweiligen Kapitel entscheiden. **Vorschlag:** A. Das Werwolf-Gerücht trägt die „komischen Dinge“, der Verfall der Zimmerpartnerin muss spät kommen (W-06).
+Teilweise entschieden: Werwolf in Kapitel 2 *(Fabian, 2026-12-10)*. Armes Mädchen, Bully, Clown und Schleimer sind in Kapitel 1 eingeplant *(Fabian, 2026-12-10)*. Offen: Zimmerpartnerin (ST-19) und die Kapitel 2 bis 5 aus IDEE-03. **Optionen (KI):** A) Zimmerpartnerin in 3, B) in 2, C) erst beim jeweiligen Kapitel entscheiden. **Vorschlag:** A. Ihr Verfall muss spät kommen (W-06).
 
 ### OP-42 Trägt der Autor des Prolog-Zitats einen Gebetsnamen?
 
@@ -187,12 +187,3 @@ Entschieden: *Christophorus Immotus* (Fabian, 2026-12-10). Namen der Welt sind s
 ### OP-43 Wie heißt Vitas Vater, und wie steht er unter dem Zitat von Kapitel 1?
 
 Entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von Vitas Vater. Der Autor bleibt offen, bis sein Name feststeht *(Fabian, 2026-12-10)*. Hängt an den Gebetsnamen (OP-42) und an seinem Quirk, nie mit Namen zu unterschreiben (KI-Vorschlag in seiner Datei).
-
-## Auffälligkeiten in den alten Dokumenten
-
-Aus `00-momentaner-stand.md`, hier schon bereinigt, in den alten Quellen im Archiv noch nicht:
-
-1. `00-ausgangsidee.md` Punkt 35 sagt „nur ein Name“, seit NA-15 sind es zwei.
-2. AL-04, EN-03, PL-09, FG-08, NA-09 sprechen noch von „Professor Gernegroß“ und alten NPC-Namen. Die Assets auch.
-3. In `07-figuren.md` enden FG-16 und FG-14 mit „Antwort: offen“, obwohl entschieden.
-4. `meta/kapitel-zitate.md` führte ME-01 als offen.

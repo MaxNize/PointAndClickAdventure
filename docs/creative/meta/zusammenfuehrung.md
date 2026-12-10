@@ -72,3 +72,12 @@ Siehe [offene-punkte.md](offene-punkte.md). Die wichtigsten:
 - **OP-06:** Woher Vita etwa zwei Splitter pro Kapitel bekommt.
 - **OP-10:** Ist Vitas Familie arm (Schulbully) oder bezahlt (Adoptiveltern)?
 - **OP-19:** Die Mutter des Professors betete „jeden Tag“, die Regel erlaubt einmal pro Woche.
+
+## Auffälligkeiten in den alten Dokumenten
+
+Aus `00-momentaner-stand.md`, hier schon bereinigt, in den alten Quellen im Archiv noch nicht:
+
+1. `00-ausgangsidee.md` Punkt 35 sagt „nur ein Name“, seit NA-15 sind es zwei.
+2. AL-04, EN-03, PL-09, FG-08, NA-09 sprechen noch von „Professor Gernegroß“ und alten NPC-Namen. Die Assets auch.
+3. In `07-figuren.md` enden FG-16 und FG-14 mit „Antwort: offen“, obwohl entschieden.
+4. `meta/kapitel-zitate.md` führte ME-01 als offen.

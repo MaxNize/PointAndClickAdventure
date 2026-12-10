@@ -65,7 +65,7 @@ Vita ist 15 Jahre alt (Fabian). Der Prolog bleibt vorerst, wie er ist (Fabian, 2
 
 ## 3. Kapitel 1: Einleben in der Akademie (511/512 n. Ip)
 
-Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Ein Schuljahr, zwei Semester. Mit ihren Aktionen kann sie Schüler retten, passiv oder direkt (Fabian, mit dem Team abgesprochen, 2026-12-10). Das Kapitel wird gerade Woche für Woche durchgeplant.
+Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Ein Schuljahr, zwei Semester. Mit ihren Aktionen kann sie Schüler retten, passiv oder direkt (Fabian, mit dem Team abgesprochen, 2026-12-10). Für das MVP fürs Erste fertig geplant (Fabian, 2026-12-10). Ablauf Woche für Woche: [kapitel-1.md](../game/kapitel-1.md).
 
 **Zitat:** eine Stelle aus *Never Know* von Bad Omens, sinngemäß auf Deutsch. Das Werk ist ein Lied von Vitas Vater, der Autor bleibt offen, bis sein Name feststeht (Fabian, 2026-12-10, OP-43). Text: [kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-1).
 
@@ -93,12 +93,14 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Ein Sch
 
 **Rettungen** (Fabian, 2026-12-10): mindestens 8 in Kapitel 1, davon etwa 5 passive in Semester 1: Mitschüler, Klassenclown, armes Mädchen, Schüler mit kranker Mutter, ehrgeiziger Mitschüler. Übersicht und Wege zum Opfer: [kapitel-1.md](../game/kapitel-1.md#rettungen-in-semester-1).
 
+**Semester 2** (Fabian, 2026-12-10), für das MVP fürs Erste fertig. In Woche 1 kehrt Vita an die Akademie zurück und spricht mit der Zimmerpartnerin über die Ferien. Ab jetzt merkt man bei manchen, nicht bei vielen, dezent, dass sie leerer werden. Neue Vorlesungen: *Incendiumkunde* bei Gutta, die auf den Lügen der Regierung beruht, *Heilkunde* und *Plakettenkunde* (Fabian, aus KI-Vorschlägen). Vier Rettungen, etwas sichtbarer: in Woche 3 ein Schüler mit Schulden der Familie, in Woche 6 der Freund eines verletzten Schülers, in Woche 10 der Schulbully, in Woche 14 der Schleimer, der ohne Rettung seinen Namen auf der Plakette verfälschen will. Wer nicht gerettet wird, wird noch im Semester ein Homunkulus (Fabian, aus KI-Vorschlägen). Das Kapitel endet offen: Nach Jahresabschlussfeier und Nachklang steht der Hausmeister nachts reglos am Meteor, betet nicht und dreht sich zu Vita um (Fabian, aus einem KI-Vorschlag). Details: [kapitel-1.md](../game/kapitel-1.md#semester-2).
+
 **Später im Schuljahr, bisheriger Stand:**
 
-1. **Jahresabschlussfeier.** Ist er gerettet, sagt er einen leisen Dankessatz (Fabian, ST-29). Der Satz muss jetzt vom Beten handeln statt von Splittern. **Vorschlag (KI):** „Ich hab überlegt, heimlich öfter zum Incendium zu gehen. Jetzt kann ich es einfach selbst.“
+1. **Jahresabschlussfeier.** Ist er gerettet, sagt er einen leisen Dankessatz (Fabian, ST-29). Als Homunkulus sagt er auch etwas, nur der Ton ist anders (Fabian, 2026-12-10, OP-44). Der Satz muss jetzt vom Beten handeln statt von Splittern. **Vorschlag (KI):** „Ich hab überlegt, heimlich öfter zum Incendium zu gehen. Jetzt kann ich es einfach selbst.“
 2. **Nachklang im Zimmer** mit Zimmerpartnerin und Mitschüler. Man sieht, dass eine Freundschaft entstanden ist (Fabian, ST-32).
 
-**Offen:** Ist der Mitschüler als Homunkulus beim Nachklang am Jahresende dabei (ST-33, Vorschlag: ja, ohne Dankessatz)? Am Ende von Semester 1 ist er noch er selbst (Fabian). Woher er Splitter hat (ST-34) ist hinfällig, er bekommt keine.
+**Offen:** Ist der Mitschüler als Homunkulus beim Nachklang am Jahresende dabei (ST-33, Vorschlag: ja)? Am Ende von Semester 1 ist er noch er selbst (Fabian). Woher er Splitter hat (ST-34) ist hinfällig, er bekommt keine.
 
 **Was der Spieler mitnimmt:** Vita ist anders, und es fühlt sich gut an. Dass sie gefüllt statt geleert wird, erfährt er nicht (Benedict, FG-15).
 
@@ -112,7 +114,7 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Ein Sch
 
 Mögliche Inhalte für Kapitel 2 und 3, früher als eigene Kapitel gedacht. Wohin was gehört, ist offen (OP-41). Dazu kommt Fabians Kapitelablauf (IDEE-03). Details: [kapitel.md](../game/kapitel.md).
 
-- **Werwolf-Kapitel** (Benedict): Ein Homunkulus soll sich verstecken. Vita entlarvt ihn durch Rätsel. Am Ende wird jemand angeklagt und geopfert. Trifft es den Falschen, zählt das als eine gerettete Person weniger (EN-19, Details offen).
+- **Werwolf-Kapitel** (Benedict), kommt in Kapitel 2 (Fabian, 2026-12-10): Ein Homunkulus soll sich verstecken. Vita entlarvt ihn durch Rätsel. Am Ende wird jemand angeklagt und geopfert. Trifft es den Falschen, zählt das als eine gerettete Person weniger (EN-19, Details offen).
 - **Spätes Kapitel der Zimmerpartnerin** (Fabian, nicht entschieden, ST-19): Ihr Bruder ist seit sechs Monaten „verschwunden“. In Wahrheit hat er leer am Meteor gebetet und ist zu Gold geworden, die Regierung verschweigt es (Fabian, ST-20, ST-22). Sie löst fast alle Probleme mit Splittern, wie eine Sucht.
 - **Kapitel des Schulbullys, des armen Mädchens oder des Klassenclowns** (Konzeptideen, „potenzielles Kapitel“, nicht entschieden).
 

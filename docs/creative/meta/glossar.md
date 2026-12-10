@@ -32,7 +32,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Rebellion** | Widerstand gegen die Regierung, angeführt von Vitas leiblichem Vater. |
 | **Enge Eingeweihte** | Wer neben der Familie vom Preis des Betens weiß. |
 | **Urwunsch** | Das erste Gebet. Prägt den wahren Wunsch in die Plakette. |
-| **Plakette** | Trägt den Gebetsnamen: oben der Wunsch (Vorname, verfälschbar), unten das Material (Nachname, eindeutig). |
+| **Plakette** | Trägt den Gebetsnamen: oben der Wunsch (Vorname, verfälschbar), unten das Material (Nachname, eindeutig). Verfälschen geht nur mit einem erneuten Wunsch und kostet viel Seele (Fabian, NA-16). |
 | **Gebetsname** | Name auf Latein aus Urwunsch und Material, z. B. *Cognitio Gutta*. |
 | **Materialname** | Wie Vita Fremde nennt, bis sie sich vorstellen, z. B. „Kupfer und Tinte“. |
 | **De metu tenebrarum** | „Von der Furcht vor dem Dunkel“, Werk von Christophorus Immotus. Aus ihm stammt das Prolog-Zitat. |
@@ -45,6 +45,9 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Geschichte der Alchemie** | Vorlesung bei einer Professorin (wer, ist offen), ab Kapitel 1, Woche 4. Die Bücher dafür leiht die Klasse in der Bibliothek aus. |
 | **Notenvergabe** | Ende eines Semesters. Bis zur Notenvergabe von Semester 1 verteilen sich dessen Rettungen. |
 | **Semester** | Halbes Schuljahr an der Akademie, etwa fünf Monate. Danach ein Monat Ferien zu Hause bei der Familie. |
+| **Incendiumkunde** | Vorlesung von Gutta über den Meteor, nach den Lügen der Regierung. |
+| **Heilkunde** | Vorlesung der Heilkunde-Professorin. Lehrt „Schwermut“ als Krankheit. |
+| **Plakettenkunde** | Vorlesung über Gebetsnamen: Urwunsch und Material auf der Plakette lesen. |
 | **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium, beim Ausflug der ersten Religionsvorlesung in Kapitel 1, Woche 1. |
 | **Midas** | Das schlechte Ende: alles wird zu Gold. |
 | **Ernte** | Vorschlag für das gute Ende: alles transmutierte Gold zerfällt. |

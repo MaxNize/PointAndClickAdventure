@@ -105,7 +105,7 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):**
 
 Offen:
 
-- NA-16: Wie lässt sich der Vorname verfälschen? (zurückgestellt, Fabian)
+- NA-16: Wie lässt sich der Vorname verfälschen? Beantwortet: nur mit einem erneuten Wunsch, das kostet viel Seele. Er wird verfälscht, nicht ersetzt *(Fabian, 2026-12-10)*.
 - **OP-07:** Vitas Nachname. Sie hatte beim Gebet der Mutter keinen eigenen Wunsch, das Material war ihr eigener Körper. **Vorschlag (KI):** Die untere Zeile ihrer Plakette ist leer oder unlesbar, ein spätes Rätsel.
 - **OP-08:** Haben die Gründerfamilie und der Bauer Gebetsnamen? Wenn die Familie nicht mehr betet: Beten ihre Kinder noch den Urwunsch? **Vorschlag (KI):** Die Kinder der Familie beten einmal, für den Namen, und danach nie wieder. Das allein ist ein Hinweis für aufmerksame Spieler.
 - Name der Gründerfamilie und des Herrschers: kommt später (Fabian).

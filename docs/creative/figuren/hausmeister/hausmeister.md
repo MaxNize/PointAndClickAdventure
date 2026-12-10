@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** zu Spielbeginn schon ein Homunkulus, der erste des Professors. Trägt die erste stille Spur.
-- **Kapitel:** überall auf dem Gelände, ab dem Prolog.
+- **Kapitel:** überall auf dem Gelände, ab dem Prolog. Letztes Bild von Kapitel 1: Er steht nachts reglos am Meteor, betet nicht und dreht sich zu Vita um *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
 
 ## Was feststeht
 

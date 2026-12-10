@@ -1,6 +1,6 @@
 # Fragen an Creative
 
-**Stand:** Die Kapitelstruktur steht: Prolog, Kapitel 1 bis 3 (Fabian, 2026-12-10). Das Prolog-Zitat steht. Kapitel 1 wird gerade im Chat durchgeplant. Diese Fragen sind Folgefragen, sie haben Zeit. Die Fragen an Benedict zum Finale (OP-36, OP-37) kommen danach wieder.
+**Stand:** Die Kapitelstruktur steht: Prolog, Kapitel 1 bis 3 (Fabian, 2026-12-10). Das Prolog-Zitat steht. Kapitel 1 ist für das MVP fürs Erste fertig geplant, als Nächstes kommen seine Rätsel. Diese Fragen sind Folgefragen, sie haben Zeit. Die Fragen an Benedict zum Finale (OP-36, OP-37) kommen danach wieder.
 
 Ihr tragt eure Antwort unter „Deine Antwort“ ein oder antwortet im Chat.
 
@@ -46,15 +46,15 @@ Mein Vorschlag: A, dann bleibt es bei drei Arten, und der Mitschüler passt scho
 
 <sub>Details: [Kapitel 1](../story/game/kapitel-1.md)</sub>
 
-## 4. Wohin kommen die früheren Kapitelideen?
+## 4. Wann zerbricht die Zimmerpartnerin an den Splittern?
 
-Werwolf-Gerücht, Zimmerpartnerin mit Splitter-Sucht, armes Mädchen, Bully und Clown waren als eigene Kapitel gedacht, dazu die Kapitel 2 bis 5 aus Fabians Kapitelablauf.
+Werwolf kommt in Kapitel 2, armes Mädchen, Bully, Clown und Schleimer sind in Kapitel 1. Offen ist nur noch die Zimmerpartnerin, die Probleme mit Splittern löst wie eine Sucht.
 
-- **A** Werwolf in Kapitel 2, Zimmerpartnerin in Kapitel 3, die anderen als Schüler in Kapitel 1
-- **B** Werwolf und Zimmerpartnerin beide in Kapitel 2
-- **C** erst entscheiden, wenn wir beim jeweiligen Kapitel sind
+- **A** in Kapitel 3
+- **B** in Kapitel 2, neben dem Werwolf
+- **C** erst entscheiden, wenn wir bei Kapitel 2 sind
 
-Mein Vorschlag: A, das Werwolf-Gerücht trägt die „komischen Dinge“, der Verfall der Zimmerpartnerin muss spät kommen.
+Mein Vorschlag: A, ihr Verfall muss spät kommen, sonst ist der Preis der Splitter zu früh verraten.
 
 **Deine Antwort:**
 
@@ -77,8 +77,8 @@ Mein Vorschlag: A, ein Buch von vor dem Meteor über das Unbekannte passt zum Pr
 ## Zuletzt entschieden
 
 - Kapitel 1, Semester 1 steht: Woche 4 Mobbing des armen Mädchens, Woche 6 Brief, Woche 19 Prüfung, fünf passive Rettungen. Semester etwa 20 Wochen, der Mitschüler wird ohne Rettung in den Ferien ersetzt. Abschluss mit Notenvergabe, Abend im Zimmer und Abschied an den Toren vor einem Monat Ferien (Fabian, 2026-12-10).
-- Kapitel 1, Woche 2: Mitschüler bittet außerhalb der Vorlesung um Hilfe, Projekt mit dem Klassenclown (gerettet, wenn Vita den Splitter übernimmt), Kommunikator geht zu Gutta, Abend im Zimmer (Fabian, 2026-12-10).
-- Kapitel 1, Woche 1: Grundlagen der Alchemie (Professor für Alchemiekommunikation), Religion mit Einführungsgebet am Meteor (Gutta), Alchemie-Techniken (Professor für Organisation) (Fabian, 2026-12-10).
+- Kapitel 1, Semester 2: Incendiumkunde (Gutta), Heilkunde, Plakettenkunde, Rettungen in Woche 3, 6, 10, 14 (ohne Rettung Homunkulus), Ende mit dem Hausmeister am Meteor. Werwolf in Kapitel 2. Vorerst keine Nebenaufgaben, keine anderen NPC-Dialoge durch Entscheidungen am Anfang (Fabian, 2026-12-10).
+- Schleimer in Woche 14: Ohne Rettung verfälscht er seinen Namen auf der Plakette. Verfälschen geht nur mit einem erneuten Wunsch und kostet viel Seele. Beim Mitschüler sagen Geretteter und Homunkulus auf der Feier beide etwas, nur der Ton ist anders (Fabian, 2026-12-10).
 - Zitat von Kapitel 1: Stelle aus *Never Know*, sinngemäß, aus einem Lied von Vitas Vater (Fabian, 2026-12-10).
 - Prolog-Zitat: eigene Nachdichtung aus *De metu tenebrarum* von *Christophorus Immotus* (Fabian, 2026-12-10).
 
