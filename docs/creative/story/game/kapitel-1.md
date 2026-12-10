@@ -6,6 +6,8 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 
 **Stand:** Kapitel 1 ist für das MVP fürs Erste fertig geplant *(Fabian, 2026-12-10)*. Als Nächstes: die Rätsel (Skill `raetsel`).
 
+**Länge:** Geschätzt etwa 2 Stunden beim ersten Durchspielen. Das passt, die Grenze nach oben war offen. Beide Semester bleiben im MVP *(Fabian, 2026-12-11)*. Ob es im MVP weniger Rettungen gibt, bespricht Fabian mit dem Team ([IDEE-04](../../meta/ideen.md)).
+
 ## Semester 1, Woche 1
 
 *(Fabian, 2026-12-10)*

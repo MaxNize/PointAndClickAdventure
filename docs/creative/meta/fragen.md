@@ -1,6 +1,6 @@
 # Fragen an Creative
 
-**Stand:** Die Kapitelstruktur steht: Prolog, Kapitel 1 bis 3 (Fabian, 2026-12-10). Das Prolog-Zitat steht. Kapitel 1 ist für das MVP fürs Erste fertig geplant, als Nächstes kommen seine Rätsel. Diese Fragen sind Folgefragen, sie haben Zeit. Die Fragen an Benedict zum Finale (OP-36, OP-37) kommen danach wieder.
+**Stand:** Die Kapitelstruktur steht: Prolog, Kapitel 1 bis 3 (Fabian, 2026-12-10). Das Prolog-Zitat steht. Kapitel 1 ist für das MVP fürs Erste fertig geplant, seine Länge von etwa 2 Stunden passt. Die Rätsel von Kapitel 1 sind angefangen. Diese Fragen sind Folgefragen, sie haben Zeit. Die Fragen an Benedict zum Finale (OP-36, OP-37) kommen danach wieder.
 
 Ihr tragt eure Antwort unter „Deine Antwort“ ein oder antwortet im Chat.
 
@@ -76,11 +76,11 @@ Mein Vorschlag: A, ein Buch von vor dem Meteor über das Unbekannte passt zum Pr
 
 ## Zuletzt entschieden
 
+- Kapitel 1 darf etwa 2 Stunden dauern, die Grenze nach oben war offen. Beide Semester bleiben im MVP. Weniger Rettungen im MVP bespricht Fabian mit dem Team (IDEE-04) (Fabian, 2026-12-11).
 - Kapitel 1, Semester 1 steht: Woche 4 Mobbing des armen Mädchens, Woche 6 Brief, Woche 19 Prüfung, fünf passive Rettungen. Semester etwa 20 Wochen, der Mitschüler wird ohne Rettung in den Ferien ersetzt. Abschluss mit Notenvergabe, Abend im Zimmer und Abschied an den Toren vor einem Monat Ferien (Fabian, 2026-12-10).
 - Kapitel 1, Semester 2: Incendiumkunde (Gutta), Heilkunde, Plakettenkunde, Rettungen in Woche 3, 6, 10, 14 (ohne Rettung Homunkulus), Ende mit dem Hausmeister am Meteor. Werwolf in Kapitel 2. Vorerst keine Nebenaufgaben, keine anderen NPC-Dialoge durch Entscheidungen am Anfang (Fabian, 2026-12-10).
 - Schleimer in Woche 14: Ohne Rettung verfälscht er seinen Namen auf der Plakette. Verfälschen geht nur mit einem erneuten Wunsch und kostet viel Seele. Beim Mitschüler sagen Geretteter und Homunkulus auf der Feier beide etwas, nur der Ton ist anders (Fabian, 2026-12-10).
 - Zitat von Kapitel 1: Stelle aus *Never Know*, sinngemäß, aus einem Lied von Vitas Vater (Fabian, 2026-12-10).
-- Prolog-Zitat: eigene Nachdichtung aus *De metu tenebrarum* von *Christophorus Immotus* (Fabian, 2026-12-10).
 
 ## Sonstiger Input
 

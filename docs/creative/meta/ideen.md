@@ -11,6 +11,7 @@ Ideen von Fabian, Benedict und Mahmud, die noch **nicht entschieden** sind und d
 | IDEE-01 | Vitas leiblicher Vater wird verfolgt. Laut Charakterkonzept schreibt er Gedichte, um die Leute zu „wecken“. (Dass er die Rebellion anführt, ist seit 2026-12-09 entschieden und steht in seiner Datei.) | Fabian | 2026-12-02 | [vitas-vater.md](../figuren/vitas-vater/vitas-vater.md), [nationen.md](../story/story-outline/nationen.md) (Widerstand), NA-06 |
 | IDEE-02 | Seine Werke sind Quellen der Kapitelzitate. Die Gedichte eines unbekannten Dichters tauchen als Kapitelzitate, Flugblätter oder Bücher auf. Passt zur Vorgabe „mehrere Werke“ (ME-02), wenn er nicht die einzige Quelle ist. (Seit 2026-12-10 entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von ihm, siehe [kapitel-zitate.md](kapitel-zitate.md#kapitel-1).) | Fabian | 2026-12-05 | [kapitel-zitate.md](kapitel-zitate.md), [storyoutline.md](../story/story-outline/storyoutline.md) (Fäden, KA-04) |
 | IDEE-03 | Kapitelablauf vom Prolog bis zum Finale mit zwei Enden. Details im Abschnitt [IDEE-03: Kapitelablauf](#idee-03-kapitelablauf). | Fabian | 2026-12-08 | [storyoutline.md](../story/story-outline/storyoutline.md), [kapitel.md](../story/game/kapitel.md), KA-01, EN-19, ST-19, IDEE-01 |
+| IDEE-04 | Für das MVP eventuell weniger Schüler zu retten in Kapitel 1. Die zwei Semester bleiben. Will Fabian mit den anderen besprechen. | Fabian | 2026-12-11 | [kapitel-1.md](../story/game/kapitel-1.md), OP-11 |
 
 ## IDEE-03: Kapitelablauf
 

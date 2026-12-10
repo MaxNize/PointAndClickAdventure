@@ -11,8 +11,12 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 
 | ID | Name | Typ | Höchstmenge | Herkunft | Verwendet in | Von |
 |---|---|---|---|---|---|---|
+| splitterkruemel | Splitterkrümel | quest (Vorschlag) | 1 (Vorschlag) | für die Stunde in Trends in Alchemie geliehen, unter Aufsicht | K1-R03 | Fabian, aus einem KI-Vorschlag |
+| geschichtsbuch | Geschichtsbuch | quest (Vorschlag) | offen | Bibliothek, ausleihen für Geschichte der Alchemie | K1-R04 | Fabian |
+| heiltrank | Heiltrank | alchemie | – | Rezept aus der Heilkunde | K1-R06 | Fabian, aus einem KI-Vorschlag |
 
 ## Rezepte
 
 | Ergebnis (ID) | Zutaten | Freigeschaltet durch | Verwendet in | Von |
 |---|---|---|---|---|
+| heiltrank | offen | Vorlesung Heilkunde, Semester 2 ab Woche 5 | K1-R06 | Fabian, aus einem KI-Vorschlag |

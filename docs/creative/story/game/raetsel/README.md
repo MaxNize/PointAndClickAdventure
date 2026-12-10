@@ -16,4 +16,4 @@ Neue Datei: [_vorlage.md](_vorlage.md) als `<kapitel>.md` kopieren und unten ein
 
 | Kapitel | Kürzel | Datei |
 |---|---|---|
-| – | – | noch keine |
+| Kapitel 1: Einleben in der Akademie | K1 | [kapitel-1.md](kapitel-1.md) |

@@ -106,6 +106,8 @@ Die Charakterkonzepte bringen acht neue Figuren, dazu Familie, Gründerfamilie u
 - Vorhandene Assets für neue Rollen nutzen (Meister, Erzalchemist, Lehrling, NPC-Pool).
 - Die Einheitssilhouette spart Grafik für Nebenfiguren, die Vita kaum kennt.
 
+**Stand (2026-12-11):** Kapitel 1 dauert geschätzt etwa 2 Stunden, das passt *(Fabian)*. Weniger Rettungen im MVP würden auch Figuren sparen, das bespricht Fabian mit dem Team (IDEE-04).
+
 ### OP-07 Vitas Nachname
 
 Ihr Nachname ist das Material ihres Urwunschs. Sie hatte keinen eigenen Wunsch, das Material war ihr Körper. **Vorschlag:** Die untere Zeile ihrer Plakette ist leer oder unlesbar. Ein spätes Rätsel.
