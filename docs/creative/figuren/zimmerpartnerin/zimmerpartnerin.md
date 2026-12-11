@@ -4,8 +4,8 @@
 
 ## Kurzprofil
 
-- **Rolle:** Vitas erste Mitschülerin und engste Freundin. In einem späteren Kapitel selbst in Gefahr.
-- **Kapitel:** Prolog, Kapitel 1, spätes Kapitel. In Kapitel 1, Woche 2 fragt sie Vita am Abend, ob sie beim Gebet nicht gefroren hat. Letzter Abend im Zimmer vor den Ferien am Ende von Semester 1. Erstes Gespräch nach den Ferien in Semester 2, Woche 1 *(Fabian, 2026-12-10)*.
+- **Rolle:** Vitas erste Mitschülerin und engste Freundin. In Kapitel 2 selbst in Gefahr, durch ihre Splitter-Sucht. Eine der zwei Rettungen in Kapitel 2 *(Fabian, 2026-12-11)*.
+- **Kapitel:** Prolog, Kapitel 1, Kapitel 2 *(Fabian, 2026-12-11)*. Zu Beginn von Kapitel 2 erzählt Vita ihr, wie sie den Hausmeister nachts am Meteor gesehen hat. Zur selben Zeit verschwindet ihr Bruder. In Woche 17 erfährt sie davon, sagt es Vita aber noch nicht, und benutzt in einer kurzen Szene einen Splitter. In Semester 4 lösen die beiden den Fall des Bruders und finden dabei das Seltsame am Hausmeister heraus. Gerettet wird sie, wenn Vita eine Mindestanzahl der Rätsel in diesem Fall ohne Splitter löst. Ohne Rettung wird sie zu Gold wie ihr Bruder, ihre Statue kommt neben seine *(Fabian, 2026-12-11)*. In Kapitel 1, Woche 2 fragt sie Vita am Abend, ob sie beim Gebet nicht gefroren hat. Letzter Abend im Zimmer vor den Ferien am Ende von Semester 1. Erstes Gespräch nach den Ferien in Semester 2, Woche 1 *(Fabian, 2026-12-10)*.
 - **In einem Satz:** Ein begeistertes Mädchen aus einer berühmten Akademie-Familie, das ihrem Bruder nacheifert und später an seinem Verschwinden zerbricht.
 
 ## Was feststeht
@@ -22,7 +22,7 @@
 |---|---|
 | Vibe | begeistert, offen *(KI-Vorschlag)* |
 | Werte | dem Bruder nacheifern, Familie *(KI-Vorschlag)* |
-| Funktion in der Story | Lieblingsfigur des Spielers (FG-09), Spiegel der Splitter-Sucht |
+| Funktion in der Story | Lieblingsfigur des Spielers (FG-09), Spiegel der Splitter-Sucht. In Kapitel 2 der „Enabler“ vor dem Werwolf: An ihr kann der Spieler Homunkuli erahnen *(Fabian, 2026-12-11)* |
 | Quirk | *(offen)* |
 
 ## Beziehungen

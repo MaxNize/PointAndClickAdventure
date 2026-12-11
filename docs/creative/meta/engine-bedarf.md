@@ -11,6 +11,7 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | Dialogoptionen, die nach Spielstand ausgegraut oder versteckt sind | EN-17, EN-21 | Bedarf steht fest |
 | Splitter an jedem Hotspot und Rezept, löst das Rätsel sofort | EN-20 | Bedarf steht fest |
 | Flag „ohne Splitter gelöst“ je Rätsel, Folgedialoge lesen es | ST-28, ST-29 | Bedarf steht fest |
+| Bedingung „mindestens n von m Rätseln ohne Splitter gelöst“ (Rettung der Zimmerpartnerin) | Kapitel 2, W-06 | **neu**, Bedarf steht fest |
 | Warnzeichen nach Splitterzahl (Bildschwanken) | EN-21 | Bedarf steht fest |
 | Figurvarianten nach Spielstand: SVG, Leuchtfarbe, Laufstil, Dialog. Einheitssilhouette, bis eine Bedingung erfüllt ist | EN-01, FG-12 | Bedarf steht fest |
 | Anzeigename nach Spielstand (Materialname, bis vorgestellt) | NA-10, FG-12 | Bedarf steht fest |

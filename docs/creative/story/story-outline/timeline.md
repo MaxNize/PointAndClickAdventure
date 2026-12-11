@@ -34,7 +34,7 @@ Weltlore von Fabian, die ersten Schritte nach dem Einschlag aus dem Intro (Konze
 | 511/512 | Kapitel 1 „Einleben in der Akademie“, das erste Schuljahr, zwei Semester | ST-21, KA-01 |
 | 512/513 | Kapitel 2, erste ungewöhnliche Dinge, zwei Semester | KA-01 |
 | danach | Kapitel 3, alles kommt zusammen, Finale. Dauer offen (OP-39) | KA-01 |
-| während Vitas Schulzeit | Der Bruder der Zimmerpartnerin betet leer am Meteor, wird zu Gold und gilt als „verschwunden“. Sechs Monate später beginnt das späte Kapitel der Zimmerpartnerin (nicht entschieden). | ST-20, ST-22 |
+| 512 n. Ip, Kapitel 2, Semester 3, Woche 1 | Der Bruder der Zimmerpartnerin betet leer am Meteor, wird zu Gold und gilt als „verschwunden“ (Zeitpunkt: Fabian, 2026-12-11). Ihre Splitter-Sucht und der Fall des Bruders folgen in Kapitel 2 (Fabian, 2026-12-11). | ST-20, ST-22 |
 | nach dem vorletzten Schuljahr | Vita darf die Box öffnen. | ST-07 |
 | Spielende | Angebot, Midas oder Ernte | EN-15 |
 

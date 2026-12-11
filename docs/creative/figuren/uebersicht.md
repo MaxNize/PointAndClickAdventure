@@ -9,7 +9,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
 | Vita | Protagonistin, Erstjährige, Wirt des Wesens | bestätigt | [vita.md](vita/vita.md) |
-| Professor Cognitio Gutta | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut ab Kapitel 6 (alte Zählung, Einordnung offen: OP-40) und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26). Hält die Vorlesungen *Religion* und *Incendiumkunde* (Fabian, 2026-12-10) | bestätigt | [professor-ovatio-gutta.md](professor-ovatio-gutta/professor-ovatio-gutta.md) |
+| Professor Cognitio Gutta | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut am Ende von Kapitel 2, ausgelöst durch den Werwolf (Fabian, 2026-12-11, **Mahmud mitsehen**), und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26). Hält die Vorlesungen *Religion* und *Incendiumkunde* (Fabian, 2026-12-10) | bestätigt | [professor-ovatio-gutta.md](professor-ovatio-gutta/professor-ovatio-gutta.md) |
 | Die Zimmerpartnerin | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [zimmerpartnerin.md](zimmerpartnerin/zimmerpartnerin.md) |
 | Der Mitschüler | in Kapitel 1 in Gefahr, unbewusste Rettung | bestätigt | [mitschueler.md](mitschueler/mitschueler.md) |
 | Das Wesen | im Meteor, spricht nie selbst | bestätigt | [das-wesen.md](das-wesen/das-wesen.md) |

@@ -6,13 +6,13 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 
 ## Die wichtigsten fünf
 
-1. **OP-40** Wo der Wendepunkt des Professors liegt, seit es kein Kapitel 6 mehr gibt
-2. **OP-39** Wie lange Kapitel 3 dauert
-3. **OP-41** Wohin die Zimmerpartnerin gehört
-4. **OP-42** Ob der Autor des Prolog-Zitats einen Gebetsnamen trägt
-5. **OP-36** Was der Professor im Finale anbietet (Nachfrage zu OP-26, Benedict)
+1. **OP-47** Ob der Vorschlag für die Verschränkung in Semester 4 passt
+2. **W-06** Zeitfolge: Zimmerpartnerin und Reue des Professors
+3. **OP-50** Angebot der Gründerfamilie und Guttas Fund
+4. **OP-49** Welche Mitschüler die neuen Freunde sind
+5. **OP-39** Wie lange Kapitel 3 dauert, dazu **OP-51** Zimmerpartnerin als Gold in Kapitel 3
 
-Danach: **OP-37** Wesen und Professor (Benedict), **OP-35** Hausmeister, **OP-38** Mutter des Professors, **W-05 / OP-23** Midas ohne Wunsch, **OP-11** Zahl der Figuren, **OP-02** Bruder, **OP-43** Name von Vitas Vater.
+Danach: **OP-42** Gebetsname des Autors des Prolog-Zitats, **OP-36** Angebot im Finale (Benedict), **OP-37** Wesen und Professor (Benedict), **OP-35** Hausmeister, **OP-38** Mutter des Professors, **W-05 / OP-23** Midas ohne Wunsch, **OP-11** Zahl der Figuren, **OP-02** Bruder, **OP-43** Name von Vitas Vater.
 
 ## Welt und Geschichte
 
@@ -65,13 +65,13 @@ Nachfrage zu OP-05. Entschieden: Ein Homunkulus lebt vier Jahre *(Mahmud und Fab
 
 ### OP-38 Wie will der Professor eine Mutter retten, die Gold ist?
 
-*(aus Skill `figur`)* Entschieden: Seine Mutter ist tot und liegt als Gold im Tresor *(Mahmud und Fabian, 2026-12-09)*. Bisher gilt: Am Anfang will er verbrauchte Seele zurückgeben, seine Mutter bleibt sein Motiv, und in Kapitel 6 merkt er, dass sie „so nicht zu retten ist“ *(OP-29, OP-30)*. Offen: Was heißt „retten“ bei einer Toten? **Optionen (KI):**
+*(aus Skill `figur`)* Entschieden: Seine Mutter ist tot und liegt als Gold im Tresor *(Mahmud und Fabian, 2026-12-09)*. Bisher gilt: Am Anfang will er verbrauchte Seele zurückgeben, seine Mutter bleibt sein Motiv, und an seinem Wendepunkt merkt er, dass sie „so nicht zu retten ist“ *(OP-29, OP-30)*. Der Wendepunkt liegt jetzt am Ende von Kapitel 2, früher „Kapitel 6“ *(Fabian, 2026-12-11, **Mahmud mitsehen**)*. Offen: Was heißt „retten“ bei einer Toten? **Optionen (KI):**
 
 - A) Er will Gold zurück in Mensch verwandeln. Die Homunkuli sind Vorstufen, ihr Gold im Tresor ist sein Ziel.
 - B) Er will sie nicht mehr retten. Sein Motiv ist, dass niemand mehr so endet wie sie.
 - C) Er weiß zu Beginn nicht, dass sie Gold ist. Die Regierung sagt ihm, sie lebe leer in den Verliesen.
 
-**Vorschlag:** A. Dann passt „verbrauchte Seele zurückgeben“, und Kapitel 6 bleibt sein Wendepunkt.
+**Vorschlag:** A. Dann passt „verbrauchte Seele zurückgeben“, und der Wendepunkt am Ende von Kapitel 2 bleibt.
 
 ### OP-19 Die Mutter des Professors betete „jeden Tag“
 
@@ -87,7 +87,7 @@ Der Schulbully verachtet Vita, weil sie aus einer ärmeren Familie kommt (Konzep
 
 ### OP-16 Ist die Zimmerpartnerin ein Talent?
 
-Nur Talente bekommen Splitter. Ihr spätes Kapitel braucht Splitter. **Vorschlag:** Ja, als Schwester eines Top-Absolventen.
+Nur Talente bekommen Splitter. Ihre Splitter-Sucht in Kapitel 2 braucht Splitter. **Vorschlag:** Ja, als Schwester eines Top-Absolventen.
 
 ### OP-17 Wie kommt der Mitschüler vom Splitter zum Beten?
 
@@ -132,15 +132,11 @@ Alter Vorschlag: Nigredo, Albedo, Citrinitas, Rubedo. Mit Prolog und drei Kapite
 
 ### W-06 Zimmerpartnerin und verborgener Preis
 
-Sieht der Spieler ihren Verfall früh und verbindet ihn mit Splittern, ist der Preis verraten. **Vorschlag:** spätes Kapitel, ihr Verfall wirkt wie Trauer um den Bruder.
+Sieht der Spieler ihren Verfall früh und verbindet ihn mit Splittern, ist der Preis verraten. Stand: Sie kommt in Kapitel 2, vor dem Werwolf, als „Enabler“: An ihr kann der Spieler Homunkuli erahnen *(Fabian, 2026-12-11)*. Sie und Vita forschen wegen des Bruders nach und finden dabei gemeinsam das Seltsame am Hausmeister heraus. Gerettet wird sie über die Rätselkette im Fall des Bruders, eine Mindestanzahl davon ohne Splitter *(Fabian, 2026-12-11)*. Sichtbar wird ihre Sucht in Semester 3, Woche 17, in einer kurzen Szene mit einem Splitter. Ohne Rettung wird sie kein Homunkulus: Der Professor bereut schon und weiß, dass Vita ihm dann nicht helfen würde. Sie wird zu Gold, ihre Statue kommt neben die Gedenkstatue des Bruders *(Fabian, 2026-12-11)*. **Nachfrage, Zeitfolge:** Über sie wird vor dem Ende von Kapitel 2 entschieden, der Professor bereut erst am Ende. **Optionen (KI):** A) „Er bereut schon“ heißt: Er zweifelt schon, die volle Reue kommt mit dem Werwolf, B) Ihr Schicksal entscheidet sich erst am Ende, zusammen mit dem Werwolf, C) Er bereut früher, der Werwolf bestätigt es nur. **Vorschlag:** A.
 
 ### ST-33 Mitschüler beim Nachklang
 
 Ist er am Jahresende als Homunkulus dabei? Teilantwort: Am Ende von Semester 1 ist er noch er selbst, ohne Rettung ist er nach den Ferien ein Homunkulus. Auch als Homunkulus sagt er auf der Feier etwas, nur der Ton ist anders *(Fabian, 2026-12-10, OP-44)*. **Vorschlag:** ja, er ist beim Nachklang dabei, freundlich wie immer.
-
-### ST-35 Einstieg Kapitel 2
-
-Thema von Kapitel 2: erste komische und ungewöhnliche Dinge (Fabian, 2026-12-10). **Vorschlag:** ein Gerücht, jemand an der Akademie sei „nicht mehr er selbst“. Führt zum Werwolf-Kapitel.
 
 ### OP-36 Was bietet der Professor im Finale an?
 
@@ -166,21 +162,29 @@ Nachfrage zu OP-26. Bisher spricht das Wesen nie selbst, nur durch den Professor
 
 IDEE-03 (Fabian): Leute verschwinden aktiv. Bisher ersetzt der Professor Leere, gerade damit niemand verschwindet. Offen gelassen (Fabian). Kapitel 4 ist die alte Zählung aus IDEE-03, mit drei Kapiteln wohl Kapitel 2 (OP-41).
 
-### OP-28 Werwolf-Gerücht und Geheimhaltung
+### OP-47 Wie ist Semester 4 aufgebaut?
 
-Das Gerücht „ein Homunkulus versteckt sich“ (EN-19) setzt voraus, dass die Leute von Homunkuli wissen. Bisher wissen das nur der Professor und die Gründerfamilie. In IDEE-03 wäre es Kapitel 3 von 7, also früh (W-06). Später zu besprechen (Fabian).
+Semester 4 ist der Hauptfokus von Kapitel 2. Darin liegen der Fall des Bruders und der Werwolf-Fall, beide aus mehreren kleineren Events *(Fabian, 2026-12-11)*. Entschieden: verschränkt, die Spur im Fall des Bruders führt in den Werwolf-Fall *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Fabian fragt, wie das aussehen kann. **Vorschlag (KI)** in sechs Schritten: [kapitel-2.md](../story/game/kapitel-2.md#semester-4). Offen: ob er so passt.
+
+### OP-49 Welche Mitschüler sind die neuen Freunde?
+
+Mitschüler, die Vita schon länger kennt, haben jetzt mehr mit ihr zu tun und sind später Verdächtige im Werwolf-Fall *(Fabian, 2026-12-11)*. Gerettete aus Kapitel 1 können inzwischen Homunkuli sein. **Optionen (KI):** A) Mitschüler aus dem NPC-Pool, die in Kapitel 1 im Hintergrund waren, B) Gerettete aus Kapitel 1, je nach Spielstand, C) eine feste Figur aus Kapitel 1 ohne Rettung. **Vorschlag:** A, dann hängt nichts am Spielstand.
+
+### OP-50 Was bietet die Gründerfamilie an, und was findet Gutta?
+
+Auf dem Anwesen macht die Familie Vita ein großes Angebot für die Zeit nach dem Abschluss. Gutta schnüffelt herum *(Fabian, 2026-12-11)*. **Angebot (KI):** A) eine Forschungsstelle am Meteor im inneren Kreis, B) Splitter ohne Grenze und Reichtum für ihre Familie, C) ein Amt als „Stimme des Meteors“. **Vorschlag:** A, bindet Vita an den Meteor. **Fund (KI):** A) alte Aufzeichnungen, dass im Meteor etwas lebt, B) Unterlagen über Vita, C) das Gold im Tresor. **Vorschlag:** A, nährt seinen Zweifel in Semester 4.
+
+### OP-51 Was ist in Kapitel 3, wenn die Zimmerpartnerin Gold ist?
+
+Ohne Rettung wird sie in Kapitel 2 zu Gold *(Fabian, 2026-12-11)*. Kapitel 3 und das Finale müssen ohne sie funktionieren. **Vorschlag (KI):** Ihre Rolle in Kapitel 3 ist klein genug, dass Vita sie allein übernimmt, ihre Statue erinnert daran.
 
 ### OP-39 Wie lange dauert Kapitel 3?
 
 Kapitel 1 und 2 sind je ein Schuljahr (Fabian, KA-01). Die Box öffnet sich „nach dem vorletzten Schuljahr“ (ST-07), in IDEE-03 ist Vita dann „fast fertig mit der Akademie“. **Optionen (KI):** A) ein drittes, letztes Schuljahr, B) ein Semester, C) wenige Tage bis zum Finale. **Vorschlag:** A. Dann ist Kapitel 2 das vorletzte Schuljahr, und ST-07 und IDEE-03 passen ohne Änderung. Spielzeit hängt an den Szenen, nicht an der erzählten Zeit.
 
-### OP-40 Wo liegt der Wendepunkt des Professors?
-
-Entschieden: Wendepunkt „in Kapitel 6“, sein Ziel kippt schleichend davor *(Mahmud und Fabian, OP-29, OP-32)*. Kapitel 6 gibt es mit drei Kapiteln nicht mehr (KA-01). Betrifft seine Figurendatei, [uebersicht.md](../figuren/uebersicht.md), [kernidee-und-twist.md](../story/story-outline/kernidee-und-twist.md), OP-38. **Optionen (KI):** A) Ende von Kapitel 2, B) Anfang von Kapitel 3, C) erst kurz vor dem Finale. **Vorschlag:** A. In IDEE-03 kommt nach Kapitel 6 nur noch der Abschluss, und Kapitel 3 bleibt frei für Vater, Box und Treffen. Mahmud sollte mitentscheiden.
-
 ### OP-41 Wohin mit den früheren Kapitelideen?
 
-Teilweise entschieden: Werwolf in Kapitel 2 *(Fabian, 2026-12-10)*. Armes Mädchen, Bully, Clown und Schleimer sind in Kapitel 1 eingeplant *(Fabian, 2026-12-10)*. Offen: Zimmerpartnerin (ST-19) und die Kapitel 2 bis 5 aus IDEE-03. **Optionen (KI):** A) Zimmerpartnerin in 3, B) in 2, C) erst beim jeweiligen Kapitel entscheiden. **Vorschlag:** A. Ihr Verfall muss spät kommen (W-06).
+Teilweise entschieden: Werwolf in Kapitel 2 *(Fabian, 2026-12-10)*. Armes Mädchen, Bully, Clown und Schleimer sind in Kapitel 1 eingeplant *(Fabian, 2026-12-10)*. Zimmerpartnerin in Kapitel 2, vor dem Werwolf, mehr Freunde in Semester 3 *(Fabian, 2026-12-11)*. Offen: Leute verschwinden aktiv (IDEE-03, Punkt 5, OP-27). **Vorschlag:** als Event in Kapitel 2 oder in Kapitel 3, beim Durchplanen entscheiden.
 
 ### OP-42 Trägt der Autor des Prolog-Zitats einen Gebetsnamen?
 
@@ -192,4 +196,4 @@ Entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von Vitas Vater. Der 
 
 ### OP-45 Was kommt ins Rezeptbuch?
 
-*(aus Skill `raetsel`, 2026-12-11)* Fabian: K1-R07 braucht ein Rezept aus der ersten Vorlesung, „wir müssten mal überlegen, was alles ins Rezeptbuch kommt“. Betrifft Prolog (Tutorial), Kapitel 1 (Woche 1, Heilkunde) und später. Dazu fehlt, was ein Meilenstein ist, der Rezepte freischaltet (FA-G-03). Stand: Erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen (Option C) *(Fabian, 2026-12-11)*. Für Kapitel 1 entschieden: Bindeleim, Klärwasser, Leuchtstein (Woche 1) und Heiltrank (Heilkunde), unendlich oft herstellbar *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*, siehe [raetsel/kapitel-1.md](../story/game/raetsel/kapitel-1.md#rezepte-in-kapitel-1). Für den Prolog entschieden: Am Anfang stehen nur Bindeleim und Klärwasser im Rezeptbuch *(Fabian, 2026-12-11)*, siehe [raetsel/prolog.md](../story/game/raetsel/prolog.md). Offen bleiben die Meilensteine und die Rezepte für spätere Kapitel. **Optionen (KI):** A) Jedes Rezept nur, wenn ein Rätsel es braucht, B) ein fester Grundstock in Woche 1, dazu je Vorlesung neue, C) erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen. **Vorschlag:** A, freigeschaltet über Vorlesungen als Meilensteine. Dann gibt es keine ungenutzten Rezepte, und die [Gegenstandsliste](../story/game/gegenstandsliste.md) zeigt den Stand.
+*(aus Skill `raetsel`, 2026-12-11)* Fabian: K1-R07 braucht ein Rezept aus der ersten Vorlesung, „wir müssten mal überlegen, was alles ins Rezeptbuch kommt“. Betrifft Prolog (Tutorial), Kapitel 1 (Woche 1, Heilkunde) und später. Dazu fehlt, was ein Meilenstein ist, der Rezepte freischaltet (FA-G-03). Stand: Erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen (Option C) *(Fabian, 2026-12-11)*. Für Kapitel 1 entschieden: Bindeleim, Klärwasser, Leuchtstein (Woche 1) und Heiltrank (Heilkunde), unendlich oft herstellbar *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*, siehe [raetsel/kapitel-1.md](../story/game/raetsel/kapitel-1.md#rezepte-in-kapitel-1). Für den Prolog entschieden: Am Anfang stehen nur Bindeleim und Klärwasser im Rezeptbuch *(Fabian, 2026-12-11)*, siehe [raetsel/prolog.md](../story/game/raetsel/prolog.md). Kapitel 2: neue Rezepte in der Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-11)*, welche, ist offen. Offen bleiben die Meilensteine und die Rezepte für spätere Kapitel. **Optionen (KI):** A) Jedes Rezept nur, wenn ein Rätsel es braucht, B) ein fester Grundstock in Woche 1, dazu je Vorlesung neue, C) erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen. **Vorschlag:** A, freigeschaltet über Vorlesungen als Meilensteine. Dann gibt es keine ungenutzten Rezepte, und die [Gegenstandsliste](../story/game/gegenstandsliste.md) zeigt den Stand.

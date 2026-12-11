@@ -19,7 +19,7 @@ Ideen von Fabian, Benedict und Mahmud, die noch **nicht entschieden** sind und d
 
 **Umfang:** So sieht das Optimum aus, das MVP ist kleiner. Kapitel 1 bis 6 dauern drei Schuljahre, zwei Kapitel pro Jahr wie Semester. Kapitel 7 ist der Abschluss. Das würde Fabians Entscheidung „etwa ein Kapitel pro Schuljahr“ (ZL-07) ändern.
 
-**Kapitelzahl überholt (Fabian, mit dem Team abgesprochen, 2026-12-10, KA-01):** Entschieden sind Prolog und drei Kapitel, siehe [kapitel.md](../story/game/kapitel.md). Punkt 2 (Kapitel 1) ist darin aufgegangen. Wohin die Punkte 3 bis 8 gehören, wird beim Durchplanen von Kapitel 2 und 3 entschieden (OP-40, OP-41). Die Kapitelnummern unten sind die alten.
+**Kapitelzahl überholt (Fabian, mit dem Team abgesprochen, 2026-12-10, KA-01):** Entschieden sind Prolog und drei Kapitel, siehe [kapitel.md](../story/game/kapitel.md). Punkt 2 (Kapitel 1) ist darin aufgegangen. Wohin die Punkte 3 bis 8 gehören, wird beim Durchplanen von Kapitel 2 und 3 entschieden (OP-40, OP-41). In Kapitel 2 aufgegangen sind Punkt 3 (mehr Freunde, Semester 3), der Werwolf aus Punkt 4, Punkt 6 (Zimmerpartnerin) und aus Punkt 7 der Wendepunkt des Professors (Ende von Kapitel 2, ausgelöst durch den Werwolf, „ausbreiten“) und das Essen mit der Gründerfamilie (Ende von Semester 3) *(Fabian, 2026-12-11, [kapitel-2.md](../story/game/kapitel-2.md))*. Die Kapitelnummern unten sind die alten.
 
 1. **Prolog:** so, wie er momentan ist.
 2. **Kapitel 1:** Einen Schüler davor retten, ein Homunkulus zu werden. Einleben in die Akademie.

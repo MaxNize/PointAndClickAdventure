@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** Vorbild der Zimmerpartnerin. Gescheitertes Talent, „verschwunden“, in Wahrheit tot.
-- **Kapitel:** erzählt im Prolog, Auslöser im späten Kapitel.
+- **Kapitel:** erzählt im Prolog. Verschwindet in Kapitel 2, Semester 3, Woche 1. Seine Schwester erfährt es in Woche 17. Sein Verschwinden ist in Semester 4 ein eigener Fall aus mehreren kleineren Events. In Semester 4 stellt die Akademie eine goldene Statue von ihm zu seinem Gedenken aus *(Fabian, 2026-12-11)*.
 
 ## Was feststeht
 

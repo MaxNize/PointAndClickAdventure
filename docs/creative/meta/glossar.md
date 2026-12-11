@@ -43,11 +43,14 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Alchemie-Techniken** | Vorlesung des Professors für Organisation. Zeigt, dass normale Alchemie nur Gleichwertiges schafft und der Meteor Wertvolleres. |
 | **Trends in Alchemie** | Vorlesung in Kapitel 1, Woche 2. Die Schüler machen in zwei zufälligen Gruppen ein Projekt und experimentieren, z. B. mit Splittern. |
 | **Geschichte der Alchemie** | Vorlesung bei einer Professorin (wer, ist offen), ab Kapitel 1, Woche 4. Die Bücher dafür leiht die Klasse in der Bibliothek aus. |
-| **Notenvergabe** | Ende eines Semesters. Bis zur Notenvergabe von Semester 1 verteilen sich dessen Rettungen. |
-| **Semester** | Halbes Schuljahr an der Akademie, etwa fünf Monate. Danach ein Monat Ferien zu Hause bei der Familie. |
+| **Notenvergabe** | Ende eines Semesters. Bis zur Notenvergabe von Semester 1 verteilen sich dessen Rettungen. Wer sich stark geleert hat, bekommt schlechtere Noten (ab Semester 3). |
+| **Semester** | Halbes Schuljahr an der Akademie, etwa fünf Monate. Danach ein Monat Ferien zu Hause bei der Familie. Durchgezählt: Kapitel 1 hat Semester 1 und 2, Kapitel 2 Semester 3 und 4. |
 | **Incendiumkunde** | Vorlesung von Gutta über den Meteor, nach den Lügen der Regierung. |
 | **Heilkunde** | Vorlesung der Heilkunde-Professorin. Lehrt „Schwermut“ als Krankheit. |
 | **Plakettenkunde** | Vorlesung über Gebetsnamen: Urwunsch und Material auf der Plakette lesen. |
+| **Fortgeschrittene Alchemie** | Vorlesung ab Kapitel 2, Semester 3, bringt neue Rezepte. Wer sie hält, ist offen. |
+| **Gedenkstatue** | Goldene Statue des Bruders der Zimmerpartnerin, ab Kapitel 2, Semester 4 in der Akademie ausgestellt. In Wahrheit ist sie er selbst. |
+| **Krankenflügel** | Ab Kapitel 2, Semester 3, Woche 4: Hilfe für alle, die sich „schwermütig“ fühlen, unter Aufsicht von Gutta und der Heilkunde-Professorin. |
 | **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium, beim Ausflug der ersten Religionsvorlesung in Kapitel 1, Woche 1. |
 | **Midas** | Das schlechte Ende: alles wird zu Gold. |
 | **Ernte** | Vorschlag für das gute Ende: alles transmutierte Gold zerfällt. |

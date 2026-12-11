@@ -108,14 +108,14 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Ein Sch
 
 ## 4. Kapitel 2 und 3
 
-**Kapitel 2: Erste ungewöhnliche Dinge (512/513 n. Ip).** Erste komische und ungewöhnliche Dinge passieren. Ein Schuljahr, zwei Semester (Fabian, mit dem Team abgesprochen, 2026-12-10). Noch nicht durchgeplant. Kapitel 2 beginnt nach einem Zeitsprung (Einstieg offen, ST-35).
+**Kapitel 2: Erste ungewöhnliche Dinge (512/513 n. Ip).** Erste komische und ungewöhnliche Dinge passieren. Ein Schuljahr, zwei Semester (Fabian, mit dem Team abgesprochen, 2026-12-10). Semester 3 und 4. Mehr besondere, düstere Events als Akademieleben. Einstieg: Vita erzählt der Zimmerpartnerin, wie sie den Hausmeister nachts am Meteor gesehen hat. Semester 3 neue Freunde und erste komische Dinge, Semester 4 der Werwolf. Die Zimmerpartnerin kommt mit ihrer Splitter-Sucht davor und lässt den Spieler Homunkuli erahnen. Zwei Rettungen: Zimmerpartnerin und Werwolf. Das Kapitel endet mit beiden (Fabian, 2026-12-11). In Semester 3 verschwindet der Bruder der Zimmerpartnerin, ein Krankenflügel für die „Schwermütigen“ entsteht unter Aufsicht des Professors, in Woche 17 benutzt die Zimmerpartnerin zum ersten Mal sichtbar einen Splitter, am Ende lädt die Gründerfamilie Vita auf ihr Anwesen und macht ihr ein großes Angebot, während Gutta dort herumschnüffelt. Semester 4 ist der Hauptfokus: der Fall des Bruders, verschränkt mit dem Werwolf-Fall. Der Bruder steht als goldene Gedenkstatue in der Akademie. Ohne Rettung wird die Zimmerpartnerin zu Gold und steht neben ihm. Der Werwolf ist der letzte Auslöser für die Reue des Professors (Fabian, 2026-12-11, **Mahmud mitsehen**). Ablauf: [kapitel-2.md](../game/kapitel-2.md).
 
 **Kapitel 3: Alles kommt zusammen.** Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale (Abschnitte 5 bis 7) (Fabian, mit dem Team abgesprochen, 2026-12-10). Dauer offen (OP-39).
 
-Mögliche Inhalte für Kapitel 2 und 3, früher als eigene Kapitel gedacht. Wohin was gehört, ist offen (OP-41). Dazu kommt Fabians Kapitelablauf (IDEE-03). Details: [kapitel.md](../game/kapitel.md).
+Mögliche Inhalte für Kapitel 2 und 3, früher als eigene Kapitel gedacht. Werwolf und Zimmerpartnerin sind in Kapitel 2 (Fabian), der Rest ist offen (OP-41). Dazu kommt Fabians Kapitelablauf (IDEE-03). Details: [kapitel.md](../game/kapitel.md).
 
 - **Werwolf-Kapitel** (Benedict), kommt in Kapitel 2 (Fabian, 2026-12-10): Ein Homunkulus soll sich verstecken. Vita entlarvt ihn durch Rätsel. Am Ende wird jemand angeklagt und geopfert. Trifft es den Falschen, zählt das als eine gerettete Person weniger (EN-19, Details offen).
-- **Spätes Kapitel der Zimmerpartnerin** (Fabian, nicht entschieden, ST-19): Ihr Bruder ist seit sechs Monaten „verschwunden“. In Wahrheit hat er leer am Meteor gebetet und ist zu Gold geworden, die Regierung verschweigt es (Fabian, ST-20, ST-22). Sie löst fast alle Probleme mit Splittern, wie eine Sucht.
+- **Die Zimmerpartnerin und die Splitter** (Fabian, ST-19), kommt in Kapitel 2, vor dem Werwolf (Fabian, 2026-12-11): Ihr Bruder ist seit sechs Monaten „verschwunden“. In Wahrheit hat er leer am Meteor gebetet und ist zu Gold geworden, die Regierung verschweigt es (Fabian, ST-20, ST-22). Sie löst fast alle Probleme mit Splittern, wie eine Sucht.
 - **Kapitel des Schulbullys, des armen Mädchens oder des Klassenclowns** (Konzeptideen, „potenzielles Kapitel“, nicht entschieden).
 
 Fäden, die durch die Kapitel laufen können (KA-04 offen, **Vorschlag (KI)**):

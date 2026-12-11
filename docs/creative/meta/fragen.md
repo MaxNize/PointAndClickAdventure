@@ -1,86 +1,82 @@
 # Fragen an Creative
 
-**Stand:** Die Kapitelstruktur steht: Prolog, Kapitel 1 bis 3 (Fabian, 2026-12-10). Das Prolog-Zitat steht. Kapitel 1 ist für das MVP fürs Erste fertig geplant, seine Länge von etwa 2 Stunden passt. Die Rätsel von Kapitel 1 sind angefangen. Diese Fragen sind Folgefragen, sie haben Zeit. Die Fragen an Benedict zum Finale (OP-36, OP-37) kommen danach wieder.
+**Stand:** Kapitel 2, Semester 3 ist fertig geplant, bis zu den Ferien (Fabian, 2026-12-11). Für Semester 4 steht ein Vorschlag, wie Bruder- und Werwolf-Fall verschränkt sind. Als Nächstes Semester 4 ab dem ersten Tag.
 
 Ihr tragt eure Antwort unter „Deine Antwort“ ein oder antwortet im Chat.
 
-## 1. Wann bereut der Professor, jetzt wo es kein Kapitel 6 mehr gibt?
+## 1. Passt mein Vorschlag für die Verschränkung in Semester 4?
 
-Mahmud und Fabian haben seinen Wendepunkt in „Kapitel 6“ gelegt. Mit drei Kapiteln muss er einen neuen Platz bekommen.
+Kurz: Die Zimmerpartnerin erzählt vom Bruder, die Gedenkstatue steht → Spuren zum Meteor und zum Hausmeister → Kellerflügel, das Seltsame am Hausmeister → Entscheidung über die Zimmerpartnerin → Werwolf-Gerücht, Vita entlarvt mit dem, was sie am Hausmeister gelernt hat → Anklage, Reue des Professors.
 
-- **A** am Ende von Kapitel 2
-- **B** am Anfang von Kapitel 3
-- **C** erst kurz vor dem Finale
+- **A** Ja, so.
+- **B** Ja, aber mit Änderungen (bitte nennen).
+- **C** Nein, anders.
 
-Mein Vorschlag: A, dann bleibt Kapitel 3 frei für Vater, Box und das geheime Treffen.
-
-**Deine Antwort:**
-
-<sub>Details: [OP-40](offene-punkte.md#op-40-wo-liegt-der-wendepunkt-des-professors)</sub>
-
-## 2. Wie lange dauert Kapitel 3?
-
-Kapitel 1 und 2 sind je ein Schuljahr. Davon hängt ab, wann Vita die Box öffnet.
-
-- **A** ein drittes, letztes Schuljahr
-- **B** ein Semester
-- **C** nur wenige Tage bis zum Finale
-
-Mein Vorschlag: A, dann öffnet sich die Box wie geplant nach dem vorletzten Schuljahr.
+Mein Vorschlag: A, dann ist das Seltsame am Hausmeister die Brücke zwischen beiden Fällen.
 
 **Deine Antwort:**
 
-<sub>Details: [OP-39](offene-punkte.md#op-39-wie-lange-dauert-kapitel-3)</sub>
+<sub>Details: [Kapitel 2, Semester 4](../story/game/kapitel-2.md#semester-4)</sub>
 
-## 3. Ist „passiv retten“ dasselbe wie „unbewusst retten“?
+## 2. Wie passt „der Professor bereut schon“ zur Zeitfolge?
 
-Bisher gibt es drei Arten zu retten: unbewusst, direkt, entlarven (Benedict). Für Kapitel 1 heißt es jetzt „passiv oder direkt“.
+Über die Zimmerpartnerin wird vor dem Ende entschieden, seine Reue kommt aber erst am Ende mit dem Werwolf.
 
-- **A** Ja, passiv heißt unbewusst: Vita merkt nicht, dass sie jemanden rettet.
-- **B** Nein, passiv ist eine eigene Art: Vita ahnt etwas, greift aber nicht ein.
-- **C** Passiv ist der Oberbegriff für unbewusst und entlarven.
+- **A** Er zweifelt da schon, die volle Reue kommt mit dem Werwolf.
+- **B** Ihr Schicksal entscheidet sich erst am Ende, zusammen mit dem Werwolf.
+- **C** Er bereut früher, der Werwolf bestätigt es nur.
 
-Mein Vorschlag: A, dann bleibt es bei drei Arten, und der Mitschüler passt schon.
-
-**Deine Antwort:**
-
-<sub>Details: [Kapitel 1](../story/game/kapitel-1.md)</sub>
-
-## 4. Wann zerbricht die Zimmerpartnerin an den Splittern?
-
-Werwolf kommt in Kapitel 2, armes Mädchen, Bully, Clown und Schleimer sind in Kapitel 1. Offen ist nur noch die Zimmerpartnerin, die Probleme mit Splittern löst wie eine Sucht.
-
-- **A** in Kapitel 3
-- **B** in Kapitel 2, neben dem Werwolf
-- **C** erst entscheiden, wenn wir bei Kapitel 2 sind
-
-Mein Vorschlag: A, ihr Verfall muss spät kommen, sonst ist der Preis der Splitter zu früh verraten.
+Mein Vorschlag: A, das passt zu seinem schleichenden Wandel.
 
 **Deine Antwort:**
 
-<sub>Details: [OP-41](offene-punkte.md#op-41-wohin-mit-den-früheren-kapitelideen)</sub>
+<sub>Details: [W-06](offene-punkte.md#w-06-zimmerpartnerin-und-verborgener-preis)</sub>
 
-## 5. Warum heißt Christophorus Immotus nicht wie alle anderen?
+## 3. Was bietet die Gründerfamilie Vita auf dem Anwesen an?
 
-Namen in der Welt sind Gebetsnamen aus Wunsch und Material, z. B. *Cognitio Gutta*. „Christophorus Immotus“ passt nicht in dieses Muster.
+- **A** Eine Forschungsstelle am Meteor, im inneren Kreis.
+- **B** Splitter ohne Grenze und Reichtum für ihre Familie.
+- **C** Ein Amt als „Stimme des Meteors“.
 
-- **A** So lassen: Das Buch ist älter als der Meteor, damals gab es keine Gebetsnamen.
-- **B** Es ist ein Künstlername.
-- **C** Umbauen zu einem Gebetsnamen, z. B. *Immotus Cerussa* (Cerussa heißt Bleiweiß).
-
-Mein Vorschlag: A, ein Buch von vor dem Meteor über das Unbekannte passt zum Prolog.
+Mein Vorschlag: A, das bindet Vita an den Meteor, und die Regierung will sie ohnehin testen.
 
 **Deine Antwort:**
 
-<sub>Details: [OP-42](offene-punkte.md#op-42-trägt-der-autor-des-prolog-zitats-einen-gebetsnamen)</sub>
+<sub>Details: [OP-50](offene-punkte.md#op-50-was-bietet-die-gründerfamilie-an-und-was-findet-gutta)</sub>
+
+## 4. Was findet Gutta, als er im Anwesen herumschnüffelt?
+
+- **A** Alte Aufzeichnungen, dass im Meteor etwas lebt.
+- **B** Unterlagen über Vita.
+- **C** Das Gold im Tresor.
+
+Mein Vorschlag: A, das nährt seinen Zweifel in Semester 4.
+
+**Deine Antwort:**
+
+<sub>Details: [OP-50](offene-punkte.md#op-50-was-bietet-die-gründerfamilie-an-und-was-findet-gutta)</sub>
+
+## 5. Welche Mitschüler sind die neuen Freunde?
+
+Gerettete aus Kapitel 1 können inzwischen Homunkuli sein.
+
+- **A** Mitschüler aus dem NPC-Pool, die in Kapitel 1 im Hintergrund waren.
+- **B** Gerettete aus Kapitel 1, je nach Spielstand.
+- **C** Eine feste Figur aus Kapitel 1, an der keine Rettung hängt.
+
+Mein Vorschlag: A, dann hängt nichts am Spielstand.
+
+**Deine Antwort:**
+
+<sub>Details: [OP-49](offene-punkte.md#op-49-welche-mitschüler-sind-die-neuen-freunde)</sub>
 
 ## Zuletzt entschieden
 
-- Kapitel 1 darf etwa 2 Stunden dauern, die Grenze nach oben war offen. Beide Semester bleiben im MVP. Weniger Rettungen im MVP bespricht Fabian mit dem Team (IDEE-04) (Fabian, 2026-12-11).
-- Kapitel 1, Semester 1 steht: Woche 4 Mobbing des armen Mädchens, Woche 6 Brief, Woche 19 Prüfung, fünf passive Rettungen. Semester etwa 20 Wochen, der Mitschüler wird ohne Rettung in den Ferien ersetzt. Abschluss mit Notenvergabe, Abend im Zimmer und Abschied an den Toren vor einem Monat Ferien (Fabian, 2026-12-10).
-- Kapitel 1, Semester 2: Incendiumkunde (Gutta), Heilkunde, Plakettenkunde, Rettungen in Woche 3, 6, 10, 14 (ohne Rettung Homunkulus), Ende mit dem Hausmeister am Meteor. Werwolf in Kapitel 2. Vorerst keine Nebenaufgaben, keine anderen NPC-Dialoge durch Entscheidungen am Anfang (Fabian, 2026-12-10).
-- Schleimer in Woche 14: Ohne Rettung verfälscht er seinen Namen auf der Plakette. Verfälschen geht nur mit einem erneuten Wunsch und kostet viel Seele. Beim Mitschüler sagen Geretteter und Homunkulus auf der Feier beide etwas, nur der Ton ist anders (Fabian, 2026-12-10).
-- Zitat von Kapitel 1: Stelle aus *Never Know*, sinngemäß, aus einem Lied von Vitas Vater (Fabian, 2026-12-10).
+- Semester 3, Woche 17: Die Zimmerpartnerin erfährt vom Bruder, sagt es noch nicht und benutzt in einer kurzen Szene einen Splitter. Woche 20: Gutta und der Kommunikator laden Vita aufs Anwesen der Gründerfamilie ein, großes Angebot für nach dem Abschluss, Gutta schnüffelt herum. Danach Ferien (Fabian, 2026-12-11).
+- Bruder- und Werwolf-Fall sind verschränkt. Über den Bruder finden die beiden nur heraus, dass „verschwunden“ etwas anderes heißt (Fabian, 2026-12-11).
+- In Semester 4 steht eine goldene Gedenkstatue des Bruders in der Akademie. Ohne Rettung wird die Zimmerpartnerin kein Homunkulus, sondern Gold, ihre Statue kommt neben seine (Fabian, 2026-12-11).
+- Die neuen Freunde sind Mitschüler, die Vita schon kennt, jetzt aber mehr mit ihr zu tun haben, später Verdächtige im Werwolf-Fall (Fabian, 2026-12-11).
+- Der Professor bereut am Ende von Kapitel 2, der Werwolf ist der letzte Auslöser (Fabian, 2026-12-11, Mahmud mitsehen).
 
 ## Sonstiger Input
 

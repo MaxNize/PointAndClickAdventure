@@ -43,7 +43,7 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Umfasst
 
 ## Kapitel 2: Erste ungewöhnliche Dinge
 
-Erste komische und ungewöhnliche Dinge passieren. Umfasst ein Schuljahr, also zwei Semester (512/513 n. Ip). *(Fabian, mit dem Team abgesprochen, 2026-12-10)* Noch nicht durchgeplant. Einstieg offen (ST-35).
+Erste komische und ungewöhnliche Dinge passieren. Umfasst ein Schuljahr, also zwei Semester (512/513 n. Ip). *(Fabian, mit dem Team abgesprochen, 2026-12-10)* Semester 3 und 4, mehr besondere Events als Akademieleben, zwei Rettungen: Zimmerpartnerin und Werwolf. Am Ende bereut der Professor *(Fabian, 2026-12-11)*. Ablauf: [kapitel-2.md](kapitel-2.md).
 
 ## Kapitel 3: Alles kommt zusammen
 
@@ -59,18 +59,19 @@ Früher als eigene Kapitel gedacht. Mit drei Kapiteln wird daraus Inhalt für Ka
 
 - Es heißt, ein Homunkulus verstecke sich unter den Leuten. Vita entlarvt ihn durch Rätsel und Kombinieren.
 - Am Ende wird jemand angeklagt und geopfert. War es nicht der Homunkulus, zählt das als eine gerettete Person weniger.
-- Offen: Wer klagt an? Was passiert dem Angeklagten? Woher kommt das Gerücht?
+- Das Gerücht spricht nicht von Homunkuli, nur von Leuten, die „nicht mehr sie selbst“ sind. Nur Vita und die Zimmerpartnerin verstehen, was gemeint ist *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-28)*. Der entlarvte Homunkulus gehört dem Professor und sagt „ausbreiten“, das löst seine Reue aus *(Fabian, 2026-12-11, OP-40)*. Ablauf in [kapitel-2.md](kapitel-2.md#semester-4).
+- Offen: Wer klagt an? Was passiert dem Angeklagten? Wer streut das Gerücht?
 - **Vorschlag (KI):** Der Professor streut das Gerücht selbst. Der Kommunikator leitet das Tribunal für die Regierung und ist die falsche Fährte. Ein Homunkulus „brennt aus“ (Weltlore 9), darum fällt er auf.
 
-### Spätes Kapitel: die Zimmerpartnerin und die Splitter
+### Die Zimmerpartnerin und die Splitter
 
-*(Fabian, ST-19, zurückgestellt)*
+*(Fabian, ST-19)* Kommt in Kapitel 2, thematisch vor dem Werwolf, als „Enabler“: An ihr kann der Spieler Homunkuli erahnen *(Fabian, 2026-12-11, OP-41)*.
 
-- Ihr Bruder ist seit sechs Monaten „verschwunden“. In Wahrheit hat er leer am Meteor gebetet und ist zu Gold geworden.
+- Ihr Bruder verschwindet in Kapitel 2, Semester 3, Woche 1 *(Fabian, 2026-12-11)*. Bisher hieß es: seit sechs Monaten „verschwunden“. In Wahrheit hat er leer am Meteor gebetet und ist zu Gold geworden.
 - Sie löst fast alle Probleme mit Splittern, wie eine Sucht. In ihrer Verfassung schafft sie selbst einfache Dinge nicht anders.
-- **Spannung (W-06):** Der Preis der Splitter ist verborgen. Sieht der Spieler ihren Verfall zu früh, ist der Twist verraten. Darum spät.
+- **Spannung (W-06):** Der Preis der Splitter ist verborgen. Sieht der Spieler ihren Verfall zu früh, ist der Twist verraten. Bisher hieß das: spät. Jetzt kommt sie in Kapitel 2 *(Fabian, 2026-12-11)*. Wie ihr Verfall sichtbar wird, ohne den Preis zu verraten, bleibt offen (W-06).
 - **Neu durch die Weltlore (Vorschlag, KI):** Sie ist ein „Talent“ aus berühmter Familie. Darum bekommt sie Splitter von der Regierung. Die Regierung testet sie genauso wie Vita, nur ohne Erfolg.
-- Rettung (Vorschlag): Vita hilft ihr, ein Problem ohne Splitter zu lösen.
+- Rettung: Vita löst mit ihr den Fall des Bruders, eine Rätselkette. Eine Mindestanzahl der Rätsel muss ohne Splitter gelöst werden. Ohne Rettung wird sie zu Gold, ihre Statue kommt neben die Gedenkstatue des Bruders *(Fabian, 2026-12-11)*.
 
 ### Kapitel des armen Mädchens
 
@@ -94,11 +95,10 @@ Früher als eigene Kapitel gedacht. Mit drei Kapiteln wird daraus Inhalt für Ka
 
 | ID | Frage | Stand |
 |---|---|---|
-| KA-02 | Welche Art der Rettung pro Kapitel? | Kapitel 1 passiv oder direkt (Fabian). Ob „passiv“ dasselbe ist wie „unbewusst“, ist offen. Vorschlag: 2 Entlarven (Werwolf), 3 direkt (Zimmerpartnerin). |
+| KA-02 | Welche Art der Rettung pro Kapitel? | Kapitel 1 passiv oder direkt (Fabian). Ob „passiv“ dasselbe ist wie „unbewusst“, ist offen. Vorschlag: 2 Entlarven (Werwolf), 3 direkt (Zimmerpartnerin). Kapitel 2 hat nur zwei Rettungen: Zimmerpartnerin und Werwolf *(Fabian, 2026-12-11)*. |
+| W-06 | Wie zeigt man den Verfall der Zimmerpartnerin, ohne den Preis der Splitter zu verraten? | offen, siehe [offene-punkte.md](../../meta/offene-punkte.md#w-06-zimmerpartnerin-und-verborgener-preis) |
 | KA-03 | Erfährt der Spieler, wen er gerettet hat? | Vorschlag: im Epilog |
 | KA-04 | Was verbindet die Kapitel? | Vorschläge: Box, Kommunikator, Gedichte des Vaters, graue Dialogoptionen |
-| ST-35 | Womit beginnt Kapitel 2? | Thema: erste komische Dinge (Fabian). Vorschlag: mit einem Gerücht, jemand sei „nicht mehr er selbst“ |
 | OP-13 | Kapitelnamen? | Vorschlag (KI): Prolog und drei Kapitel sind vier Abschnitte, so viele wie die Stufen des Großen Werks (Nigredo, Albedo, Citrinitas, Rubedo). |
 | OP-39 | Wie lange dauert Kapitel 3? | offen |
-| OP-40 | Wo liegt der Wendepunkt des Professors („Kapitel 6“ aus IDEE-03)? | offen |
-| OP-41 | Welche früheren Kapitelideen kommen in Kapitel 2, welche in 3? | offen |
+| OP-41 | Welche früheren Kapitelideen kommen in Kapitel 2, welche in 3? | Werwolf und Zimmerpartnerin in Kapitel 2 *(Fabian)*. Offen: Leute verschwinden aktiv (IDEE-03, OP-27) |

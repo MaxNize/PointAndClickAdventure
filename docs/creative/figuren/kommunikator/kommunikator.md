@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** Verbindungsmann der Regierung an der Akademie. Talent-Scout und Spitzel.
-- **Kapitel:** 1, Semester 1, Woche 2: Vita sieht, wie er in Guttas Zimmer geht, nach Guttas Notiz beim Einführungsgebet *(Fabian, 2026-12-10)*. Sucht bei der Semesterprüfung in Woche 19 nach Talenten *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*. Sonst offen.
+- **Kapitel:** 1, Semester 1, Woche 2: Vita sieht, wie er in Guttas Zimmer geht, nach Guttas Notiz beim Einführungsgebet *(Fabian, 2026-12-10)*. Sucht bei der Semesterprüfung in Woche 19 nach Talenten *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*. Kapitel 2, Semester 3, Woche 20: lädt Vita mit Gutta zum Anwesen der Gründerfamilie ein *(Fabian, 2026-12-11)*. Sonst offen.
 - **In einem Satz:** Ein Mann, der zu nah steht und zu viel weiß, und alles über Vita sammelt.
 
 ## Charakter
