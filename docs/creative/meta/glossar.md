@@ -35,7 +35,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Plakette** | Trägt den Gebetsnamen: oben der Wunsch (Vorname, verfälschbar), unten das Material (Nachname, eindeutig). Verfälschen geht nur mit einem erneuten Wunsch und kostet viel Seele (Fabian, NA-16). |
 | **Gebetsname** | Name auf Latein aus Urwunsch und Material, z. B. *Cognitio Gutta*. |
 | **Materialname** | Wie Vita Fremde nennt, bis sie sich vorstellen, z. B. „Kupfer und Tinte“. |
-| **De metu tenebrarum** | „Von der Furcht vor dem Dunkel“, Werk von Christophorus Immotus. Aus ihm stammt das Prolog-Zitat. |
+| **De metu tenebrarum** | „Von der Furcht vor dem Dunkel“, Werk von Immotus Cerussa (Gebetsname, Fabian, OP-42). Aus ihm stammt das Prolog-Zitat. |
 | **Einheitssilhouette** | Wie Vita Fremde sieht: alle gleich. Die eigene Silhouette kommt mit der Beziehung. |
 | **Numquam scire** | **Vorschlag (KI):** „Niemals wissen“, Titel des Lieds von Vitas Vater, aus dem das Zitat von Kapitel 1 stammt. |
 | **Grundlagen der Alchemie** | Vorlesung des Professors für Alchemiekommunikation. Die erste Vorlesung in Semester 1, Woche 1, ist der Einstieg ins Spiel. |
@@ -45,10 +45,12 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Geschichte der Alchemie** | Vorlesung bei einer Professorin (wer, ist offen), ab Kapitel 1, Woche 4. Die Bücher dafür leiht die Klasse in der Bibliothek aus. |
 | **Notenvergabe** | Ende eines Semesters. Bis zur Notenvergabe von Semester 1 verteilen sich dessen Rettungen. Wer sich stark geleert hat, bekommt schlechtere Noten (ab Semester 3). |
 | **Semester** | Halbes Schuljahr an der Akademie, etwa fünf Monate. Danach ein Monat Ferien zu Hause bei der Familie. Durchgezählt: Kapitel 1 hat Semester 1 und 2, Kapitel 2 Semester 3 und 4. |
+| **Nigredo, Albedo, Citrinitas, Rubedo** | Die vier Stufen des Großen Werks der Alchemie (Schwärzung, Weißung, Gelbung, Rötung). Namen von Prolog und Kapitel 1 bis 3, jeweils mit deutschem Untertitel. |
 | **Incendiumkunde** | Vorlesung von Gutta über den Meteor, nach den Lügen der Regierung. |
 | **Heilkunde** | Vorlesung der Heilkunde-Professorin. Lehrt „Schwermut“ als Krankheit. |
 | **Plakettenkunde** | Vorlesung über Gebetsnamen: Urwunsch und Material auf der Plakette lesen. |
 | **Fortgeschrittene Alchemie** | Vorlesung ab Kapitel 2, Semester 3, bringt neue Rezepte. Wer sie hält, ist offen. |
+| **Akademieverweis** | Strafe im Werwolf-Fall: Wer angeklagt wird, darf die Akademie auf Lebenszeit nicht mehr betreten, auch Erwachsene, die dort dann nicht mehr arbeiten dürfen. |
 | **Gedenkstatue** | Goldene Statue des Bruders der Zimmerpartnerin, ab Kapitel 2, Semester 4 in der Akademie ausgestellt. In Wahrheit ist sie er selbst. |
 | **Krankenflügel** | Ab Kapitel 2, Semester 3, Woche 4: Hilfe für alle, die sich „schwermütig“ fühlen, unter Aufsicht von Gutta und der Heilkunde-Professorin. |
 | **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium, beim Ausflug der ersten Religionsvorlesung in Kapitel 1, Woche 1. |

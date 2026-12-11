@@ -6,48 +6,72 @@ Erste komische und ungewöhnliche Dinge passieren. Umfasst ein Schuljahr, also z
 
 **Ton:** Das Kapitel weicht mehr vom Akademieleben ab und zeigt eher besondere Events. Ab und zu Akademieleben, aber mehr düstere, komische Sachen. *(Fabian, 2026-12-11)*
 
-**Stand:** Semester 3 ist geplant. Der Hauptfokus liegt auf Semester 4, das als Nächstes kommt. *(Fabian, 2026-12-11)*
+**Stand:** Die Story von Kapitel 2 ist vorerst fertig *(Fabian, 2026-12-11)*. Der Werwolf-Fall ist mit den einzelnen Verdachten ausgearbeitet. Die Wochen von Semester 4 sind ein von Fabian übernommener Vorschlag (KI).
 
 ## Aufbau
 
 *(Fabian, 2026-12-11, teils aus KI-Vorschlägen)*
 
-- **Semester 3:** neue Freunde und erste komische Dinge. Die neuen Freunde sind Mitschüler, die Vita schon länger kennt, die aber jetzt mehr mit ihr zu tun haben. Später sind sie Verdächtige im Werwolf-Fall *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-49)*.
+- **Semester 3:** neue Freunde und erste komische Dinge. Die neuen Freunde sind zwei zusätzliche Schüler, die man in Kapitel 1 weder retten noch verlieren konnte. Sie werden schon in Kapitel 1 angeteast und haben jetzt mehr mit Vita zu tun. Später sind sie Verdächtige im Werwolf-Fall *(Fabian, 2026-12-11, OP-49)*.
 - **Semester 4:** der [Werwolf](kapitel.md#werwolf-kapitel) mit der Anklage am Ende.
-- **Zwei große Fälle:** der Fall des Bruders und der Werwolf-Fall. Beide bestehen aus mehreren kleineren Events, damit es größere Abschnitte werden, denn sie verraten viel. *(Fabian)*
+- **Zwei große Fälle:** der Fall des Bruders und der Werwolf-Fall. Beide bestehen aus mehreren kleineren Events, damit es größere Abschnitte werden, denn sie verraten viel. Sie sind verschränkt: Die Spur im Fall des Bruders führt in den Werwolf-Fall *(Fabian, OP-47)*.
 - **Zimmerpartnerin:** kommt mit ihrer Splitter-Sucht in Kapitel 2, thematisch vor dem Werwolf. Sie ist der „Enabler“: An ihr kann der Spieler Homunkuli erahnen *(Fabian, OP-41, ST-19)*. Sie und Vita forschen wegen ihres Bruders nach und finden dabei gemeinsam das Seltsame am Hausmeister heraus *(Fabian, W-06)*.
-- **Ende:** Kapitel 2 endet mit dem Werwolf und der Zimmerpartnerin. *(Fabian)*
 
 ## Semester 3
 
 *(Fabian, 2026-12-11)*
 
-- **Woche 1:** Vita erzählt der [Zimmerpartnerin](../../figuren/zimmerpartnerin/zimmerpartnerin.md), wie sie den [Hausmeister](../../figuren/hausmeister/hausmeister.md) nachts reglos am Meteor gesehen hat (Anknüpfung an das Ende von Kapitel 1, ST-35). Parallel verschwindet der [Bruder der Zimmerpartnerin](../../figuren/bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md), damit alles chronologisch Sinn ergibt.
+- **Woche 1:** Vita erzählt der [Zimmerpartnerin](../../figuren/zimmerpartnerin/zimmerpartnerin.md), wie sie den [Hausmeister](../../figuren/hausmeister/hausmeister.md) nachts reglos am Meteor gesehen hat (Anknüpfung an das Ende von Kapitel 1, ST-35). Parallel verschwindet der [Bruder der Zimmerpartnerin](../../figuren/bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md), damit alles chronologisch Sinn ergibt. Er wird beim Beten sofort zu Gold, der Professor kommt zu spät, um ihn zu ersetzen. Danach sucht der Professor gezielt Menschen, die kurz davor sind, leer zu werden *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-02)*.
 - **Woche 1:** neue Vorlesung ***Fortgeschrittene Alchemie***, in der neue Rezepte beigebracht werden. Damit das erste kleine Rätsel. Wer sie hält, ist offen.
-- **Woche 4:** Der Krankenflügel wird eingerichtet. Angekündigt wird Hilfe für alle, die sich schwermütig fühlen, unter Aufsicht des [Professors](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md) und der [Heilkunde-Professorin](../../figuren/heilkunde-professorin/heilkunde-professorin.md). Dazu eine kleine Questreihe für den Professor mit 2 Rätseln. Der Professor beginnt, das Phänomen weiter zu untersuchen. Daher kommt sein schleichender Stimmungswandel.
-- **Woche 17:** Die Zimmerpartnerin erfährt, dass ihr Bruder verschwunden ist. Sie erzählt es Vita noch nicht. In einer kurzen Szene erledigt sie etwas und verwendet dabei einen Splitter. Damit wird ihre Splitter-Sucht zum ersten Mal sichtbar *(Fabian, 2026-12-11, W-06)*.
+- **Woche 4:** Der Krankenflügel wird eingerichtet. Angekündigt wird Hilfe für alle, die sich schwermütig fühlen, unter Aufsicht des [Professors](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md) und der [Heilkunde-Professorin](../../figuren/heilkunde-professorin/heilkunde-professorin.md). Dazu eine kleine Questreihe für den Professor mit 2 Rätseln. Der Professor beginnt, das Phänomen weiter zu untersuchen. Daher kommt sein schleichender Stimmungswandel. Unter den Schwermütigen ist die Bibliothekarin, der Professor beobachtet sie *(Fabian, OP-57)*. Als Lob für die Questreihe bekommt Vita einen Splitter *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06)*.
+- **Woche 17:** Die Zimmerpartnerin erfährt, dass ihr Bruder verschwunden ist. Sie erzählt es Vita noch nicht. In einer kurzen Szene erledigt sie etwas und verwendet dabei einen Splitter. Damit wird ihre Splitter-Sucht zum ersten Mal sichtbar *(Fabian, W-06)*.
 - **Woche 20:** Abschluss des Semesters, Notenvergabe. Wer sich stark geleert hat, bekommt schlechtere Noten.
-- **Woche 20, nach der Notenvergabe:** Gutta und der [Kommunikator](../../figuren/kommunikator/kommunikator.md) laden Vita zum Anwesen der [Gründerfamilie](../../figuren/gruenderfamilie/gruenderfamilie.md) ein. Die Familie macht ihr ein großes Angebot für die Zeit nach dem Abschluss der Akademie. Gutta nutzt die Chance, um herumzuschnüffeln: Er verschwindet kurz und kommt später im Anwesen wieder dazu *(Fabian, 2026-12-11)*. Das ist das Essen mit der Gründerfamilie aus den Events *(Fabian, aus einem KI-Vorschlag, OP-46, IDEE-03)*.
-- **Danach:** Ferien und Zeitsprung zum ersten Tag von Semester 4 *(Fabian, 2026-12-11)*.
+- **Woche 20, nach der Notenvergabe:** Gutta und der [Kommunikator](../../figuren/kommunikator/kommunikator.md) laden Vita zum Anwesen der [Gründerfamilie](../../figuren/gruenderfamilie/gruenderfamilie.md) ein. Die Familie bietet ihr für die Zeit nach dem Abschluss eine Forschungsstelle am Meteor an, im inneren Kreis *(Fabian, aus einem KI-Vorschlag, OP-50)*. Dazu schenkt sie Vita einen Splitter *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06)*. Gutta nutzt die Chance, um herumzuschnüffeln: Er verschwindet kurz und kommt später im Anwesen wieder dazu. Er findet alte Aufzeichnungen, dass im Meteor etwas lebt, und Unterlagen über Vita *(Fabian, aus einem KI-Vorschlag, OP-50)*.
+- **Danach:** Ferien und Zeitsprung zum ersten Tag von Semester 4.
 
 ## Semester 4
 
 Hauptfokus des Kapitels *(Fabian)*. Fest steht:
 
-- **Der Fall des Bruders und der Werwolf-Fall sind verschränkt:** Die Spur im Fall des Bruders führt in den Werwolf-Fall *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-47)*. Wie genau: Vorschlag (KI) unten.
-- **Gedenkstatue:** In der Akademie wird eine goldene Statue des Bruders zu seinem Gedenken ausgestellt *(Fabian, 2026-12-11)*.
-- **Der Fall des Bruders:** mehrere kleinere Events. Ein Teilevent ist der gesperrte Kellerflügel: Nachts hört Vita Geräusche von unten, eine Spur zu den Verliesen *(Fabian, aus einem KI-Vorschlag, OP-46)*. Vita und die Zimmerpartnerin finden nur heraus, dass er am Meteor war und „verschwunden“ hier etwas anderes heißt. Die Spur führt in den Kellerflügel. Die ganze Wahrheit bleibt für Kapitel 3 *(Fabian, aus einem KI-Vorschlag, OP-48)*.
-- **Der Werwolf-Fall:** mehrere kleinere Events, die Anklage am Ende. Das Gerücht spricht nicht von Homunkuli. Es heißt nur, Leute seien „nicht mehr sie selbst“. Nur Vita und die Zimmerpartnerin verstehen, was gemeint ist *(Fabian, aus einem KI-Vorschlag, OP-28)*.
-- **Der Professor** wirkt über das Semester immer mehr in Gedanken vertieft, als ob er sich hinterfragt. Der Werwolf ist der letzte Auslöser, den es braucht: Der entlarvte Homunkulus ist seiner und sagt „ausbreiten“. Am Ende von Kapitel 2 bereut er *(Fabian, aus einem KI-Vorschlag, OP-40, **Mahmud mitsehen**)*.
+- **Gedenkstatue:** In der Akademie wird eine goldene Statue des Bruders zu seinem Gedenken ausgestellt *(Fabian)*.
+- **Der Fall des Bruders:** mehrere kleinere Events, darunter der gesperrte Kellerflügel. Vita und die Zimmerpartnerin finden nur heraus, dass er am Meteor war und „verschwunden“ hier etwas anderes heißt. Die ganze Wahrheit bleibt für Kapitel 3 *(Fabian, aus KI-Vorschlägen, OP-46, OP-48)*.
+- **Der Werwolf-Fall:** mehrere kleinere Events, die Anklage am Ende. Das Gerücht spricht nicht von Homunkuli, nur von Leuten, die „nicht mehr sie selbst“ sind. Nur Vita und die Zimmerpartnerin verstehen, was gemeint ist *(Fabian, aus einem KI-Vorschlag, OP-28)*.
+- **Der Werwolf** ist eine erwachsene Nebenfigur, die der Professor zum Homunkulus gemacht hat *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Es ist die Bibliothekarin. Der Professor macht sie in den Ferien vor Semester 4 zum Homunkulus, damit der Homunkulus nicht zu lange schon existiert und in Semester 4 neu ist *(Fabian, 2026-12-11, OP-53)*. Sie ist in Semester 3 schwermütig im Krankenflügel, der Professor beobachtet sie dort. In den Ferien betet sie sich leer *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-57)*.
+- **Der Professor:** Beim Erschaffen dieses Homunkulus sagt der „ausbreiten“. Ab da beginnt der Professor zu bereuen *(Fabian, 2026-12-11)*. Über Semester 4 wirkt er immer mehr in Gedanken vertieft, als ob er sich hinterfragt. Am Ende des Werwolf-Falls bereut er, egal wie der Fall ausgeht. Die Auswirkungen seiner Reue sind am Anfang von Kapitel 3 wichtig *(Fabian, 2026-12-11, OP-40, **Mahmud mitsehen**)*.
+- **Strafe:** Wer am Ende angeklagt wird, bekommt einen Akademieverweis auf Lebenszeit statt geopfert zu werden. Das trifft auch Erwachsene, sie dürfen dort nicht mehr arbeiten *(Fabian, 2026-12-11, **Benedict mitsehen**)*.
+- **Ende des Kapitels** *(Fabian, 2026-12-11)*:
+  1. Ob die Zimmerpartnerin „verschwindet“, zeigt sich erst am Ende des Kapitels. Ihre Statue ist am Anfang von Kapitel 3 zu sehen.
+  2. Vita hat Geburtstag, ist alt genug und darf die Box öffnen. Das hängt an ihrem Alter, nicht mehr am Schuljahr *(Fabian, 2026-12-11, ST-07)*. Sie wird 18, damit sie es als Erwachsene erfährt *(Fabian, 2026-12-11, OP-55)*. Sie erfährt, was ihre Eltern wissen: ein spannender Reveal ([Brief der Eltern](../story-outline/storyoutline.md#5-gegen-ende-der-brief)).
+  3. Direkt danach schiebt jemand einen Brief ohne Absender unter der Tür durch. Darin steht: Wenn Vita die Wahrheit erfahren will, soll sie zu Zeitpunkt X an Ort X sein. Der Brief ist von Gutta. Ende von Kapitel 2.
 
-**Vorschlag (KI), wie die beiden Fälle verschränkt sind** (nicht entschieden):
+### Vorschlag (KI): Wochen in Semester 4
 
-1. **Woche 1:** Rückkehr. Die Zimmerpartnerin erzählt Vita endlich, dass ihr Bruder verschwunden ist. In der Halle steht seine goldene Gedenkstatue.
-2. **Fall des Bruders, erster Teil:** Sie suchen nach seinen letzten Tagen. Zeugen haben ihn nachts am Meteor gesehen, der Hausmeister war auch dort. Die ersten Rätsel der Kette.
-3. **Kellerflügel:** Sie folgen dem Hausmeister nachts nach unten. Sie hören Geräusche und verstehen, dass „verschwunden“ etwas anderes heißt. Am Hausmeister merken sie das Seltsame: Er betet nie, sein Material fühlt sich für Vita falsch an.
-4. **Entscheidung über die Zimmerpartnerin:** Haben sie genug Rätsel ohne Splitter gelöst, lässt sie die Splitter und bleibt Vitas Partnerin. Sonst betet sie leer und wird zu Gold, ihre Statue kommt neben die des Bruders.
-5. **Werwolf-Fall:** Kurz darauf das Gerücht, Leute seien „nicht mehr sie selbst“. Verstehen kann es nur, wer das Seltsame am Hausmeister kennt. Verdächtige sind die Mitschüler, die jetzt mehr mit Vita zu tun haben. Was Vita am Hausmeister gelernt hat, ist ihr Werkzeug zum Entlarven.
-6. **Ende:** die Anklage. Der entlarvte Homunkulus sagt „ausbreiten“, der Professor bereut. Neben dem Werwolf zeigt das Ende die Zimmerpartnerin: gerettet an Vitas Seite oder als Statue neben ihrem Bruder.
+Passt *(Fabian, 2026-12-11)*, mit den Änderungen beim Werwolf: Verweis statt Opfer, der Professor bereut in jedem Fall.
+
+| Woche | Was passiert |
+|---|---|
+| 1 | Rückkehr. Die Zimmerpartnerin erzählt Vita endlich vom Bruder. In der Halle steht seine Gedenkstatue. Gutta wirkt abwesend. |
+| 2 bis 6 | Fall des Bruders: seine letzten Tage. Zeugen sahen ihn nachts am Meteor, der Hausmeister war auch dort. Erste Rätsel der Kette. |
+| 7 und 8 | Kellerflügel: Die beiden folgen dem Hausmeister nachts nach unten, hören Geräusche, verstehen, dass „verschwunden“ etwas anderes heißt. Das Seltsame am Hausmeister: Er betet nie, sein Material fühlt sich für Vita falsch an. Letzte Rätsel der Kette. |
+| 9 | Das Gerücht kommt auf: Jemand an der Akademie sei „nicht mehr er selbst“. |
+| 10 | Der Kommunikator kündigt für das Semesterende eine Anhörung an. Wer jemanden verdächtigt, soll ihn melden. |
+| 11 bis 16 | Werwolf-Fall: Vita prüft die Verdächtigen, siehe unten. |
+| 17 | Gutta bemerkt, dass Vita nachforscht. Kurzes Gespräch, er ist kaum bei der Sache. |
+| 19 | Die Anhörung: Vita legt ihre Beweise vor. Der Angeklagte bekommt einen Akademieverweis auf Lebenszeit. Gutta bereut. |
+| 20 | Notenvergabe, Ausgang bei der Zimmerpartnerin, Vitas Geburtstag mit der Box, Brief unter der Tür. |
+
+### Der Werwolf-Fall
+
+Aus einem Vorschlag (KI), im Grundsatz in Ordnung *(Fabian, 2026-12-11)*, die Verdachte im Einzelnen *(Fabian, 2026-12-11, OP-58 bis OP-62)*. Der Kern: Leer und Homunkulus sehen beide aus wie „nicht mehr er selbst“. Vita muss sie unterscheiden.
+
+1. **Das Gerücht (Woche 9):** Die Bibliothekarin ist nach den Ferien plötzlich fröhlich. Alle halten das für eine Heilung durch den Krankenflügel. Das Gerücht sagt nur: Jemand an der Akademie ist „nicht mehr er selbst“. Der Kommunikator macht daraus für die Regierung eine Anhörung *(Fabian, aus KI-Vorschlägen, OP-56, OP-58)*.
+2. **Die Angst (Woche 10):** Der Kommunikator leitet die Anhörung für die Regierung *(Fabian, OP-56)*. Vorschlag (KI): Er ist zugleich die falsche Fährte.
+3. **Drei Verdächtige (Woche 11 bis 16), je ein kleines Event mit Rätsel:**
+   - **Ein Schwermütiger aus dem Krankenflügel:** leer, aber lebendig, die falsche Fährte, die das Volk sieht. Der Kommunikator setzt ihn selbst auf die Liste, weil die Regierung schnell einen Schuldigen will. Daraus lässt sich mehr machen, z. B. findet Vita Notizen des Kommunikators *(Fabian, OP-59)*.
+   - **Einer der neuen Freunde:** Er hat als Erster gemerkt, dass mit der Bibliothekarin etwas nicht stimmt. Niemand glaubt ihm, aus Angst wird er still und ernst, dann meldet ihn jemand. Er gibt Vita den ersten Hinweis *(Fabian, aus einem KI-Vorschlag, OP-60)*.
+   - **Die Bibliothekarin, der echte Homunkulus:** freundlich und lebhaft. Vita kommt über zwei Hinweise auf sie: Im Krankenflügel sah sie sie in Semester 3 schwermütig, jetzt ist sie zu fröhlich. In der Bibliothek kennt sie die Fakten von Vitas Ausleihe aus Kapitel 1 (K1-R04), aber nicht das Gefühl dazu *(Fabian, aus einem KI-Vorschlag, OP-61)*.
+4. **Vitas Werkzeuge:** was sie am Hausmeister gelernt hat. Betet er am Gebetstag? Fühlt sich sein Material falsch an? Kennt er zu einer Erinnerung die Fakten, aber nicht das Gefühl (Vorschlag aus AL-07)? Seine Plakette lesen (Plakettenkunde).
+5. **Die Anhörung (Woche 19):** Der Spieler wählt, wer verwiesen wird. Jeder der drei ist wählbar. Vorher bekommt der Spieler alle Beweise sicher, damit er nichts übersehen kann und fair auf Grundlage der Beweise rätselt *(Fabian, OP-62)*. Richtig: Der Homunkulus wird entlarvt und verwiesen. Falsch: Ein Unschuldiger bekommt den Akademieverweis auf Lebenszeit *(Fabian, 2026-12-11)*. Das zählt weiter als eine gerettete Person weniger (Benedict, EN-19), weil der Verwiesene ohne Akademie aus Verzweiflung leer betet *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-54)*. Gutta bereut in beiden Fällen *(Fabian)*.
 
 ## Rettungen
 
@@ -55,31 +79,29 @@ Hauptfokus des Kapitels *(Fabian)*. Fest steht:
 
 | Wer | Was Vita tut | Ohne Rettung |
 |---|---|---|
-| Zimmerpartnerin | löst mit ihr den Fall des Bruders, eine Rätselkette aus mehreren Rätseln. Eine Mindestanzahl davon muss ohne Splitter gelöst werden *(Fabian, W-06)* | Sie wird kein Homunkulus: Der Professor bereut schon und weiß, dass Vita ihm dann nicht helfen würde. Sie wird zu Gold wie ihr Bruder, ihre Statue kommt neben seine *(Fabian, 2026-12-11, W-06)* |
-| Werwolf | Vita entlarvt den versteckten Homunkulus durch Rätsel und Kombinieren *(Benedict, EN-19)* | Wird der Falsche angeklagt und geopfert, zählt das als eine gerettete Person weniger *(Benedict, EN-19)* |
+| Zimmerpartnerin | löst mit ihr den Fall des Bruders, eine Rätselkette aus mehreren Rätseln. Eine Mindestanzahl davon muss ohne Splitter gelöst werden *(Fabian, W-06)* | Sie wird kein Homunkulus: Der Professor bereut schon und weiß, dass Vita ihm dann nicht helfen würde. Sie wird zu Gold wie ihr Bruder, ihre Statue kommt neben seine. Das zeigt sich am Ende des Kapitels, die Statue am Anfang von Kapitel 3 *(Fabian, 2026-12-11)* |
+| Werwolf | Vita entlarvt den versteckten Homunkulus durch Rätsel und Kombinieren *(Benedict, EN-19)* | Der Falsche bekommt einen Akademieverweis auf Lebenszeit statt geopfert zu werden *(Fabian, 2026-12-11, **Benedict mitsehen**)*. Er betet aus Verzweiflung leer, das zählt als eine gerettete Person weniger *(Fabian, OP-54)* |
 
 ## Überblick
 
 | Punkt | Inhalt |
 |---|---|
-| Name | Erste ungewöhnliche Dinge (Arbeitstitel, Fabian) |
+| Name | *Citrinitas – Goldene Statuen* *(Fabian, 2026-12-11, OP-13)*. Früherer Arbeitstitel: Erste ungewöhnliche Dinge |
 | Schuljahr | 512/513 n. Ip, Semester 3 und 4 *(Fabian)* |
 | Zitat | offen |
 | Art der Rettung | Werwolf: entlarven *(Benedict, EN-19)*. Zimmerpartnerin: über eine Rätselkette, mit Mindestanzahl ohne Splitter *(Fabian)* |
 | Wer ist in Gefahr | Zimmerpartnerin, wer im Werwolf-Fall zu Unrecht angeklagt wird |
 | Wie die Gefahr entsteht | Zimmerpartnerin: Sie löst Probleme mit Splittern wie eine Sucht *(Fabian, ST-19)* |
-| Orte | Vorlesungsraum Fortgeschrittene Alchemie, Krankenflügel, Anwesen der Gründerfamilie, Halle mit der Gedenkstatue, Kellerflügel *(aus Fabians Ablauf)* |
-| Ablauf | Semester 3: Erlebnis am Meteor, der Bruder verschwindet, Fortgeschrittene Alchemie → Woche 4 Krankenflügel und Questreihe für den Professor → Woche 17 Splitter-Szene der Zimmerpartnerin → Woche 20 Notenvergabe, Einladung aufs Anwesen → Ferien. Semester 4: Fall des Bruders, verschränkt mit dem Werwolf-Fall → Reue des Professors |
+| Orte | Vorlesungsraum Fortgeschrittene Alchemie, Krankenflügel, Anwesen der Gründerfamilie, Halle mit der Gedenkstatue, Kellerflügel, Ort der Anhörung, Vitas Zimmer *(aus Fabians Ablauf)* |
+| Ablauf | Semester 3: Erlebnis am Meteor, der Bruder verschwindet, Fortgeschrittene Alchemie → Krankenflügel, Questreihe → Splitter-Szene → Notenvergabe, Anwesen → Ferien. Semester 4: Fall des Bruders → Werwolf-Fall → Reue des Professors → Ausgang Zimmerpartnerin → Box → Brief von Gutta |
 | Rätsel | Semester 3: 1 in Fortgeschrittener Alchemie, 2 in der Questreihe für den Professor. Semester 4: Rätselkette im Fall des Bruders, Werwolf |
-| Splitter | offen. Etwa zwei pro Kapitel *(Benedict, Arbeitsannahme)* |
-| Hinweise auf den Professor und die Regierung | Krankenflügel unter seiner Aufsicht, sein schleichender Stimmungswandel, er schnüffelt im Anwesen der Gründerfamilie, ihr großes Angebot an Vita, die goldene Gedenkstatue, an der Zimmerpartnerin erahnt der Spieler Homunkuli |
+| Splitter | zwei: einer als Lob für Guttas Questreihe (Semester 3, Woche 4), einer als Geschenk der Gründerfamilie auf dem Anwesen (Woche 20) *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06)*. Etwa zwei pro Kapitel *(Benedict, Arbeitsannahme)* |
+| Hinweise auf den Professor und die Regierung | Krankenflügel unter seiner Aufsicht, sein schleichender Stimmungswandel, er schnüffelt im Anwesen, das Angebot der Familie, die Gedenkstatue, sein Brief am Ende |
 
 ## Offen
 
 Die Fragen stehen in [fragen.md](../../meta/fragen.md).
 
-- Ist die Verschränkung so richtig, wie oben vorgeschlagen? (OP-47)
-- Zeitfolge: Über die Zimmerpartnerin wird vor dem Ende entschieden, der Professor bereut aber erst am Ende. Wie passt „er bereut schon“? (W-06)
-- Was bietet die Gründerfamilie Vita an, und was findet Gutta beim Herumschnüffeln? (OP-50)
-- Welche Mitschüler sind die neuen Freunde? (OP-49)
+- Später, nicht dringend: Zitat und Name des Kapitels (OP-13), wer Fortgeschrittene Alchemie hält und welche Rezepte dazukommen (OP-45, Skill `raetsel`).
+- Wie heißen die zwei neuen Schüler, und wie sind sie? (OP-49, Skill `figur`)
 - Wer hält Fortgeschrittene Alchemie, und welche Rezepte kommen dazu? (OP-45)

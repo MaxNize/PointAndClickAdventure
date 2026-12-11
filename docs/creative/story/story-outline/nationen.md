@@ -94,6 +94,7 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):**
 
 - Vitas leiblicher Vater ist der Anführer der Rebellion. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
 - Dass er verfolgt wird und Gedichte schreibt: Idee von Fabian, IDEE-01 in [ideen.md](../../meta/ideen.md).
+- Gutta ist schon länger Mitglied des Widerstands, als Infospion. Darum weiß die Rebellion über die Story verteilt immer mehr. Er steht ganz auf ihrer Seite, verfolgt aber seinen eigenen Plan mit dem Meteor, gegen den Plan des Widerstands. Das ist wichtig für das Finale. *(Fabian, 2026-12-11, **Mahmud mitsehen**, **Benedict mitsehen**, OP-52)*
 - Offen (NA-06): Gibt es weitere Zweifler? **Vorschlag (KI):** Die Rebellion wirkt im ersten Durchgang wie Spinnerei und hat am Ende recht.
 
 ## Namen

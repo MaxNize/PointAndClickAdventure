@@ -19,7 +19,11 @@ Regeln für die Umsetzung:
 - Jedes Rätsel ist ohne Splitter lösbar (P-02).
 - Splitter passen als Questgegenstand mit Höchstmenge (FA-G-07).
 
-**Offen (OP-06):** Woher bekommt Vita im Spiel ihre etwa zwei Splitter pro Kapitel, wenn Questbelohnungen nicht mehr als Quelle genannt sind? **Vorschlag (KI):** Alle Splitter kommen über die Akademie als „Förderung“ für Talente. Der Professor oder der Kommunikator überreicht sie als Lob für gelöste Aufgaben.
+**Prolog und Kapitel 1:** einer nach der Aufnahmeprüfung, einer als „Förderung“ vom Professor nach dem Einführungsgebet, einer als Lob vom Kommunikator in Semester 2 (Fabian, 2026-12-11, OP-06).
+
+**Kapitel 2:** einer als Lob für Guttas Questreihe, einer als Geschenk der Gründerfamilie (Fabian, 2026-12-11, OP-06, [kapitel-2.md](../game/kapitel-2.md)).
+
+**Offen (OP-06):** Woher bekommt Vita in Kapitel 3 ihre etwa zwei Splitter, wenn Questbelohnungen nicht mehr als Quelle genannt sind? **Vorschlag (KI):** Alle Splitter kommen über die Akademie als „Förderung“ für Talente. Der Professor oder der Kommunikator überreicht sie als Lob für gelöste Aufgaben.
 
 ## Gold
 

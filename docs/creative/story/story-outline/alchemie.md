@@ -74,4 +74,4 @@ Begriff: „Fleischmarionette“ ist der Körper eines Homunkulus. Mit den gestr
 - **AL-08** Wissen Homunkuli, was sie sind? Vorschlag: nein.
 - **AL-09** Kann man einen Homunkulus entlarven oder zurückverwandeln? Durch Weltlore 9 ist das Original tot, zurückverwandeln geht also kaum.
 - **OP-05** Was passiert, wenn ein Homunkulus „ausbrennt“? Kurze Lebensdauer heißt: Der Professor muss ständig neue machen, und Ersetzte fallen irgendwann doch auf ([meta/offene-punkte.md](../../meta/offene-punkte.md)).
-- **OP-02** Warum wurde der Bruder der Zimmerpartnerin nicht ersetzt? Vorschlag: Ein Homunkulus geht nur, solange der Leere seinen letzten Wunsch noch hat.
+- **Entschieden (OP-02):** Der Bruder der Zimmerpartnerin wurde beim Beten sofort zu Gold, der Professor kam zu spät, um ihn zu ersetzen. Danach sucht er gezielt Menschen, die kurz davor sind, leer zu werden (Fabian, aus einem KI-Vorschlag, 2026-12-11). Dahinter steht der Vorschlag: Ein Homunkulus geht nur, solange der Leere seinen letzten Wunsch noch hat.

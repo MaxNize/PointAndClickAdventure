@@ -19,13 +19,13 @@ Ideen von Fabian, Benedict und Mahmud, die noch **nicht entschieden** sind und d
 
 **Umfang:** So sieht das Optimum aus, das MVP ist kleiner. Kapitel 1 bis 6 dauern drei Schuljahre, zwei Kapitel pro Jahr wie Semester. Kapitel 7 ist der Abschluss. Das würde Fabians Entscheidung „etwa ein Kapitel pro Schuljahr“ (ZL-07) ändern.
 
-**Kapitelzahl überholt (Fabian, mit dem Team abgesprochen, 2026-12-10, KA-01):** Entschieden sind Prolog und drei Kapitel, siehe [kapitel.md](../story/game/kapitel.md). Punkt 2 (Kapitel 1) ist darin aufgegangen. Wohin die Punkte 3 bis 8 gehören, wird beim Durchplanen von Kapitel 2 und 3 entschieden (OP-40, OP-41). In Kapitel 2 aufgegangen sind Punkt 3 (mehr Freunde, Semester 3), der Werwolf aus Punkt 4, Punkt 6 (Zimmerpartnerin) und aus Punkt 7 der Wendepunkt des Professors (Ende von Kapitel 2, ausgelöst durch den Werwolf, „ausbreiten“) und das Essen mit der Gründerfamilie (Ende von Semester 3) *(Fabian, 2026-12-11, [kapitel-2.md](../story/game/kapitel-2.md))*. Die Kapitelnummern unten sind die alten.
+**Kapitelzahl überholt (Fabian, mit dem Team abgesprochen, 2026-12-10, KA-01):** Entschieden sind Prolog und drei Kapitel, siehe [kapitel.md](../story/game/kapitel.md). Punkt 2 (Kapitel 1) ist darin aufgegangen. Wohin die Punkte 3 bis 8 gehören, wird beim Durchplanen von Kapitel 2 und 3 entschieden (OP-40, OP-41). In Kapitel 2 aufgegangen sind Punkt 3 (mehr Freunde, Semester 3), der Werwolf aus Punkt 4, Punkt 6 (Zimmerpartnerin) und aus Punkt 7 der Wendepunkt des Professors (das „ausbreiten“ beim Erschaffen des Werwolf-Homunkulus in den Ferien vor Semester 4, die Reue am Ende von Kapitel 2) und das Essen mit der Gründerfamilie (Ende von Semester 3) *(Fabian, 2026-12-11, [kapitel-2.md](../story/game/kapitel-2.md))*. Aus Punkt 8: Die Box öffnet Vita an ihrem Geburtstag am Ende von Kapitel 2. Statt sich spät der Rebellion anzuschließen, ist der Professor schon länger ihr Infospion, mit eigenem Plan für den Meteor, und erzählt Vita am Anfang von Kapitel 3 die Wahrheit *(Fabian, 2026-12-11, OP-52)*. Die Kapitelnummern unten sind die alten.
 
 1. **Prolog:** so, wie er momentan ist.
 2. **Kapitel 1:** Einen Schüler davor retten, ein Homunkulus zu werden. Einleben in die Akademie.
 3. **Kapitel 2:** Vita bekommt mehr Freunde. Auch hier wird jemand gerettet.
 4. **Kapitel 3:** Einen oder mehrere retten. Alles wird komischer. Eventuell das Werwolf-Kapitel, ist aber nur eine Möglichkeit (OP-28).
-5. **Kapitel 4:** Leute verschwinden aktiv, die Situation wird düsterer. Wer sie verschwinden lässt, ist offen (OP-27).
+5. **Kapitel 4:** Leute verschwinden aktiv, die Situation wird düsterer. In Kapitel 2 mit dem Bruder erledigt *(Fabian, 2026-12-11, OP-27)*.
 6. **Kapitel 5:** Das Kapitel, in dem Vita die Zimmerpartnerin rettet.
 7. **Kapitel 6:**
    - Beim Erschaffen eines Homunkulus sagt dieser „ausbreiten“ oder etwas in die Richtung. Der Professor beginnt im Hintergrund zu forschen. Er erfährt die Wahrheit über den Meteor und vermutet ein Lebewesen darin. Er erfährt auch, dass es dem Meteor egal ist, wie treu er ist, und merkt so, dass er belogen wurde.

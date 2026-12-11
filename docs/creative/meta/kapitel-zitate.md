@@ -38,7 +38,7 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Lehrbuch der Transmutation | Cognitio Gutta | Sein Name heißt „Erkenntnis“ und „Tropfen“. Beim zweiten Durchgang verräterisch. |
 | Brief | Mutter des Professors oder Vitas Mutter | Ein privates Werk zwischen den offiziellen. |
 | Regelwerk für das Beten | Regierung | „Einmal pro Woche“ mit offizieller Begründung (OP-03). |
-| *De metu tenebrarum* („Von der Furcht vor dem Dunkel“) | Christophorus Immotus | **Entschieden (Fabian, 2026-12-10).** Quelle des Prolog-Zitats. Titel und Autor sind eine Anspielung auf ein Lied ([abgrenzung.md](abgrenzung.md)). |
+| *De metu tenebrarum* („Von der Furcht vor dem Dunkel“) | Immotus Cerussa | **Entschieden (Fabian, 2026-12-10), Autor als Gebetsname umgebaut (Fabian, 2026-12-11, OP-42).** Quelle des Prolog-Zitats. Titel und Autor sind eine Anspielung auf ein Lied ([abgrenzung.md](abgrenzung.md)). |
 | ein Lied, Titel offen | Vitas leiblicher Vater, Name offen | **Entschieden (Fabian, 2026-12-10).** Quelle des Zitats von Kapitel 1. Das Werk darf auf ein echtes Lied anspielen ([abgrenzung.md](abgrenzung.md)). |
 
 ## Prolog
@@ -50,7 +50,7 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 > Und ließe sich das Gestern schmerzlos lassen –
 > wem gehörte dann das Morgen?“
 >
-> *Christophorus Immotus, De metu tenebrarum*
+> *Immotus Cerussa, De metu tenebrarum*
 
 | Punkt | Inhalt |
 |---|---|

@@ -8,6 +8,8 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 
 **Länge:** Geschätzt etwa 2 Stunden beim ersten Durchspielen. Das passt, die Grenze nach oben war offen. Beide Semester bleiben im MVP *(Fabian, 2026-12-11)*. Ob es im MVP weniger Rettungen gibt, bespricht Fabian mit dem Team ([IDEE-04](../../meta/ideen.md)).
 
+**Teaser für Kapitel 2:** Zwei zusätzliche Schüler werden schon in Kapitel 1 angeteast. Man kann sie weder retten noch verlieren. In Kapitel 2 werden sie Vitas neue Freunde *(Fabian, 2026-12-11, [kapitel-2.md](kapitel-2.md))*. Sie sitzen in der ersten Vorlesung (Woche 1) neben Vita und tauchen auf der Jahresabschlussfeier (Woche 20 von Semester 2) wieder auf *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-49)*. Namen und Charakter sind offen.
+
 ## Semester 1, Woche 1
 
 *(Fabian, 2026-12-10)*
@@ -19,7 +21,7 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 5. **Er zeigt Rezepte**, die auch im Rezeptbuch der Schüler stehen, und zeigt ihre Wirkung.
 6. **Ende der Vorlesung.**
 7. **Zweite Vorlesung: Religion** bei [Professor Gutta](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md). Als Einstieg ein Ausflug zum Meteor.
-8. **Einführungsgebet am Meteor.** Gutta notiert sich, dass Vita nicht gefröstelt hat.
+8. **Einführungsgebet am Meteor.** Gutta notiert sich, dass Vita nicht gefröstelt hat. Danach gibt er ihr einen Splitter als „Förderung“ für Talente *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06)*.
 9. **Zurück in der Akademie:** Gespräch mit Mitschülern.
 10. **Dritte Vorlesung: Alchemie-Techniken** beim [Professor für Organisation](../../figuren/professor-organisation/professor-organisation.md). Er kommt nicht. Vita sucht ihn im Professorenzimmer (Rätsel).
 11. **Sie findet ihn, die Vorlesung beginnt.** Er zeigt: Normale Alchemie verwandelt nur in Gleichwertiges. Der Meteor ist besonders, mit ihm kann man etwas in einen wertvolleren Gegenstand formen.
@@ -119,7 +121,7 @@ Nr. 9: *Fabian, aus einem KI-Vorschlag, 2026-12-10.* Dazu die Regel *(Fabian, 20
 
 | Punkt | Inhalt |
 |---|---|
-| Name | Einleben in der Akademie (Arbeitstitel, Fabian) |
+| Name | *Albedo – Stille Gesichter* *(Fabian, 2026-12-11, OP-13)*. Früherer Arbeitstitel: Einleben in der Akademie |
 | Schuljahr | 511/512 n. Ip, zwei Semester |
 | Zitat | Stelle aus *Never Know* (Bad Omens) sinngemäß auf Deutsch, Werk ist ein Lied von Vitas Vater, Autor offen *(Fabian, 2026-12-10, OP-43)*. Text und Titel: Vorschlag (KI) |
 | Art der Rettung | passiv oder direkt *(Fabian, 2026-12-10)*. In Semester 1 passiv *(Fabian, 2026-12-10)*. Beim Mitschüler unbewusst *(Fabian, ST-26)* |
@@ -129,6 +131,6 @@ Nr. 9: *Fabian, aus einem KI-Vorschlag, 2026-12-10.* Dazu die Regel *(Fabian, 20
 | Ablauf | Woche 1: Grundlagen der Alchemie → Religion mit Ausflug und Einführungsgebet → Alchemie-Techniken mit Suche im Professorenzimmer. Woche 2: Mitschüler bittet um Hilfe → Freunde reden → Trends in Alchemie mit dem Clown → Kommunikator geht zu Gutta → Abend im Zimmer. Woche 3 Zeitsprung. Woche 4: Geschichte der Alchemie mit Bibliothek → Mobbing durch den Bully *(Fabian, 2026-12-10)*. Woche 6 Botengang, Woche 19 Prüfung, Woche 20 Notenvergabe und Ferien → letzter Abend im Zimmer → Abschied an den Toren *(Fabian, 2026-12-10)*. Semester 2: Rückkehr → Incendiumkunde, Heilkunde, Plakettenkunde → Rettungen in Woche 3, 6, 10, 14 → Jahresabschlussfeier → Nachklang im Zimmer → Hausmeister am Meteor *(Fabian, 2026-12-10)* |
 | Rettung Mitschüler | das Rätsel ohne Splitter lösen, dann Nachhilfe *(Fabian, ST-28)* |
 | Ohne Rettung Mitschüler | Er bleibt als Homunkulus im Freundeskreis *(Fabian, ST-30)*. Auf der Feier sagt auch er etwas, nur im anderen Ton *(Fabian, OP-44)*. Ersetzt wird er in den Ferien nach Semester 1 *(Fabian, ST-33)* |
-| Splitter | erster Splitter aus dem Prolog, Verlockung beim Helfen des Mitschülers, Experiment in Trends in Alchemie *(Fabian, 2026-12-10)* |
+| Splitter | erster Splitter aus dem Prolog, Verlockung beim Helfen des Mitschülers, Experiment in Trends in Alchemie *(Fabian, 2026-12-10)*. Vita bekommt einen nach der Aufnahmeprüfung im Prolog, einen als „Förderung“ vom Professor nach dem Einführungsgebet (Woche 1) und einen als Lob vom Kommunikator in Semester 2 *(Fabian, aus KI-Vorschlägen, 2026-12-11, OP-06)* |
 | Hinweise | Gutta notiert sich beim Einführungsgebet, dass Vita nicht gefröstelt hat *(Fabian, ST-25, 2026-12-10)*. Danach geht der Kommunikator zu Gutta *(Fabian, 2026-12-10)*. Der Hausmeister betet nicht *(Vorschlag)*. Am Ende steht er nachts reglos am Meteor *(Fabian, 2026-12-10)*. |
 

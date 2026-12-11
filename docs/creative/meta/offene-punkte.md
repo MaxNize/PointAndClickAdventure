@@ -6,13 +6,15 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 
 ## Die wichtigsten fünf
 
-1. **OP-47** Ob der Vorschlag für die Verschränkung in Semester 4 passt
-2. **W-06** Zeitfolge: Zimmerpartnerin und Reue des Professors
-3. **OP-50** Angebot der Gründerfamilie und Guttas Fund
-4. **OP-49** Welche Mitschüler die neuen Freunde sind
-5. **OP-39** Wie lange Kapitel 3 dauert, dazu **OP-51** Zimmerpartnerin als Gold in Kapitel 3
+Als Nächstes kommt Kapitel 3 *(Fabian, 2026-12-11)*.
 
-Danach: **OP-42** Gebetsname des Autors des Prolog-Zitats, **OP-36** Angebot im Finale (Benedict), **OP-37** Wesen und Professor (Benedict), **OP-35** Hausmeister, **OP-38** Mutter des Professors, **W-05 / OP-23** Midas ohne Wunsch, **OP-11** Zahl der Figuren, **OP-02** Bruder, **OP-43** Name von Vitas Vater.
+1. **OP-36** Angebot des Professors im Finale (Benedict)
+2. **OP-51** Kapitel 3 ohne die Zimmerpartnerin, wenn sie Gold ist
+3. **OP-63** Die Bibliothekarin nach der Anhörung
+4. **OP-35** Was vom ausgebrannten Hausmeister bleibt
+5. **OP-37** Spricht das Wesen noch durch den Professor (Benedict)
+
+Danach: **OP-06** Splitter in Kapitel 3, **OP-38** Mutter des Professors, **W-05 / OP-23** Midas ohne Wunsch, **OP-12** Familie und Professor in den Enden, **OP-43** Name von Vitas Vater, **OP-11** Zahl der Figuren. Andere Skills: **OP-49** Namen der zwei neuen Schüler (`figur`), **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
 
 ## Welt und Geschichte
 
@@ -20,7 +22,7 @@ Danach: **OP-42** Gebetsname des Autors des Prolog-Zitats, **OP-36** Angebot im 
 
 Logiklücke 3 der Weltlore. Das Volk braucht einen offiziellen Grund. **Vorschlag:** „Das Feuer braucht Ruhe“ oder „Wer öfter bittet, ist gierig und unwürdig“. Für den zweiten Durchgang ein stiller Hinweis.
 
-### OP-04 Was geschah zwischen 0 und 496 n. Ip?
+### OP-04 Was geschah zwischen 0 und 495 n. Ip?
 
 Offen laut Weltlore: Wann wurde aus der Religion ein Staat, wann wurde die Akademie gegründet? **Vorschlag:** Nur so viel festlegen, wie das Spiel zeigt: Die Akademie ist alt genug für berühmte Absolventen-Familien.
 
@@ -49,19 +51,9 @@ Logiklücke 4 der Weltlore. Ein Leerer hat noch einen letzten Wunsch, ist also n
 - **Leer:** Nur der letzte Wunsch ist übrig. Still, antriebslos, aber lebendig.
 - **Ganz leer:** Auch der letzte Wunsch ist weg. Der Körper zahlt und wird zu Gold.
 
-### OP-02 Warum wurde der Bruder der Zimmerpartnerin nicht ersetzt?
-
-Logiklücke 1 der Weltlore. Sein Fehlen fällt auf (berühmte Familie, die Schwester leidet). **Vorschlag:** Ein Homunkulus geht nur, solange der Leere seinen letzten Wunsch hat. Der Bruder wurde beim Beten sofort zu Gold, der Professor kam zu spät. Darum sucht der Professor gezielt Menschen, die kurz davor sind, leer zu werden.
-
 ### OP-35 Brennt der Hausmeister im Spiel aus?
 
-Nachfrage zu OP-05. Entschieden: Ein Homunkulus lebt vier Jahre *(Mahmud und Fabian, OP-05)*. Der Hausmeister ist schon vor Spielbeginn ersetzt, und das Spiel dauert mindestens zwei Schuljahre plus Kapitel 3 (KA-01, Dauer von Kapitel 3: OP-39). Dasselbe trifft den Homunkulus des Mitschülers aus Kapitel 1 (ST-33, Nachklang). **Optionen (KI):**
-
-- A) Kurz vor Spielbeginn ersetzt. Er brennt in einem späten Kapitel aus, ein deutliches Zeichen.
-- B) Länger vorher ersetzt. Er brennt früh aus, und der Professor ersetzt ihn heimlich durch einen neuen Homunkulus.
-- C) Er brennt erst nach dem Spiel aus. Im Spiel sieht man nichts davon.
-
-**Vorschlag:** A. Das Werwolf-Gerücht kann hier beginnen. Danach offen: Was bleibt von einem ausgebrannten Homunkulus? Braucht eine Engine-Funktion ([engine-bedarf.md](engine-bedarf.md)).
+Nachfrage zu OP-05. Entschieden: Ein Homunkulus lebt vier Jahre *(Mahmud und Fabian, OP-05)*. Der Hausmeister ist schon vor Spielbeginn ersetzt, und das Spiel dauert bis Semester 6, das Finale ist während Semester 6 *(Fabian, 2026-12-11)*. Dasselbe trifft den Homunkulus des Mitschülers aus Kapitel 1 (ST-33, Nachklang). Entschieden: Er wurde kurz vor Spielbeginn ersetzt und brennt in Kapitel 3 aus, ein deutliches Zeichen *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Offen für Kapitel 3: Was bleibt von einem ausgebrannten Homunkulus? Braucht eine Engine-Funktion ([engine-bedarf.md](engine-bedarf.md)).
 
 ### OP-38 Wie will der Professor eine Mutter retten, die Gold ist?
 
@@ -120,19 +112,11 @@ Logiklücke 5 der Weltlore. Midas braucht Vitas Wunsch (KI-21). Kommt Midas, wei
 
 ### OP-06 Woher kommen Vitas Splitter im Spiel?
 
-Etwa zwei pro Kapitel (RS-09), aber Questbelohnungen sind als Quelle nicht mehr genannt. **Vorschlag:** Alle kommen als „Förderung“ der Akademie für Talente, überreicht vom Professor oder vom Kommunikator, als Lob für gelöste Aufgaben.
+Etwa zwei pro Kapitel (RS-09), aber Questbelohnungen sind als Quelle nicht mehr genannt. Entschieden: Prolog einer nach der Aufnahmeprüfung. Kapitel 1 einer als „Förderung“ vom Professor nach dem Einführungsgebet, einer als Lob vom Kommunikator in Semester 2 *(Fabian, aus KI-Vorschlägen, 2026-12-11)*. Kapitel 2 einer als Lob für Guttas Questreihe, einer als Geschenk der Gründerfamilie *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Offen für Kapitel 3. **Vorschlag:** wieder als getarnte Belohnung, beim Ausarbeiten von Kapitel 3 festlegen.
 
 ### OP-12 Was passiert mit Gründerfamilie und Professor in den Enden?
 
 **Vorschlag:** Midas trifft alle gleich, auch die Familie, die nie gebetet hat. Ernte lässt den Tresor zerfallen und nimmt der Familie ihre Macht.
-
-### OP-13 Kapitelnamen
-
-Alter Vorschlag: Nigredo, Albedo, Citrinitas, Rubedo. Mit Prolog und drei Kapiteln (KA-01, Fabian) sind es genau vier Abschnitte.
-
-### W-06 Zimmerpartnerin und verborgener Preis
-
-Sieht der Spieler ihren Verfall früh und verbindet ihn mit Splittern, ist der Preis verraten. Stand: Sie kommt in Kapitel 2, vor dem Werwolf, als „Enabler“: An ihr kann der Spieler Homunkuli erahnen *(Fabian, 2026-12-11)*. Sie und Vita forschen wegen des Bruders nach und finden dabei gemeinsam das Seltsame am Hausmeister heraus. Gerettet wird sie über die Rätselkette im Fall des Bruders, eine Mindestanzahl davon ohne Splitter *(Fabian, 2026-12-11)*. Sichtbar wird ihre Sucht in Semester 3, Woche 17, in einer kurzen Szene mit einem Splitter. Ohne Rettung wird sie kein Homunkulus: Der Professor bereut schon und weiß, dass Vita ihm dann nicht helfen würde. Sie wird zu Gold, ihre Statue kommt neben die Gedenkstatue des Bruders *(Fabian, 2026-12-11)*. **Nachfrage, Zeitfolge:** Über sie wird vor dem Ende von Kapitel 2 entschieden, der Professor bereut erst am Ende. **Optionen (KI):** A) „Er bereut schon“ heißt: Er zweifelt schon, die volle Reue kommt mit dem Werwolf, B) Ihr Schicksal entscheidet sich erst am Ende, zusammen mit dem Werwolf, C) Er bereut früher, der Werwolf bestätigt es nur. **Vorschlag:** A.
 
 ### ST-33 Mitschüler beim Nachklang
 
@@ -140,7 +124,7 @@ Ist er am Jahresende als Homunkulus dabei? Teilantwort: Am Ende von Semester 1 i
 
 ### OP-36 Was bietet der Professor im Finale an?
 
-Nachfrage zu OP-26. Entschieden: Der Professor macht das Angebot aus eigenem Willen, er ist für den Meteor *(Mahmud und Fabian, OP-26)*. Nach seiner Reue will er mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-32)*. Im Kanon bietet er Reichtum für Vitas Seele und Splitter an (Benedict, EN-15). In IDEE-03 (Fabian) bietet er an, die Welt von der Regierung zu befreien. **Optionen (KI):**
+Nachfrage zu OP-26. Entschieden: Der Professor macht das Angebot aus eigenem Willen, er ist für den Meteor *(Mahmud und Fabian, OP-26)*. Nach seiner Reue will er mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-32)*. Im Kanon bietet er Reichtum für Vitas Seele und Splitter an (Benedict, EN-15). In IDEE-03 (Fabian) bietet er an, die Welt von der Regierung zu befreien. Neu: Gutta steht ganz auf der Seite des Widerstands, verfolgt aber seinen eigenen Plan mit dem Meteor, gegen den Plan des Widerstands. Das ist wichtig für das Finale *(Fabian, 2026-12-11)*. Zurückgestellt, bis Kapitel 3 ausgearbeitet wird *(Fabian, 2026-12-11)*. **Optionen (KI):**
 
 - A) Reichtum für Seele und Splitter, wie bisher (EN-15)
 - B) Die Welt von der Regierung befreien (IDEE-03). Wer annimmt, bekommt Midas.
@@ -158,41 +142,21 @@ Nachfrage zu OP-26. Bisher spricht das Wesen nie selbst, nur durch den Professor
 
 **Vorschlag:** B. Sein Wille bleibt seiner, und KI-05 gilt weiter. Benedict sollte mitentscheiden.
 
-### OP-27 Wer lässt in Kapitel 4 Leute verschwinden?
+### OP-49 Wer sind die zwei neuen Schüler?
 
-IDEE-03 (Fabian): Leute verschwinden aktiv. Bisher ersetzt der Professor Leere, gerade damit niemand verschwindet. Offen gelassen (Fabian). Kapitel 4 ist die alte Zählung aus IDEE-03, mit drei Kapiteln wohl Kapitel 2 (OP-41).
+Zwei zusätzliche Mitschüler, in Kapitel 1 angeteast, dort weder zu retten noch zu verlieren. In Kapitel 2 Vitas neue Freunde und Verdächtige im Werwolf-Fall *(Fabian, 2026-12-11)*. Sie sitzen in der ersten Vorlesung neben Vita und tauchen bei der Jahresabschlussfeier wieder auf *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Offen: Namen und Charakter, das arbeitet der Skill `figur` aus.
 
-### OP-47 Wie ist Semester 4 aufgebaut?
+### OP-63 Was wird aus der Bibliothekarin nach der Anhörung?
 
-Semester 4 ist der Hauptfokus von Kapitel 2. Darin liegen der Fall des Bruders und der Werwolf-Fall, beide aus mehreren kleineren Events *(Fabian, 2026-12-11)*. Entschieden: verschränkt, die Spur im Fall des Bruders führt in den Werwolf-Fall *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Fabian fragt, wie das aussehen kann. **Vorschlag (KI)** in sechs Schritten: [kapitel-2.md](../story/game/kapitel-2.md#semester-4). Offen: ob er so passt.
-
-### OP-49 Welche Mitschüler sind die neuen Freunde?
-
-Mitschüler, die Vita schon länger kennt, haben jetzt mehr mit ihr zu tun und sind später Verdächtige im Werwolf-Fall *(Fabian, 2026-12-11)*. Gerettete aus Kapitel 1 können inzwischen Homunkuli sein. **Optionen (KI):** A) Mitschüler aus dem NPC-Pool, die in Kapitel 1 im Hintergrund waren, B) Gerettete aus Kapitel 1, je nach Spielstand, C) eine feste Figur aus Kapitel 1 ohne Rettung. **Vorschlag:** A, dann hängt nichts am Spielstand.
-
-### OP-50 Was bietet die Gründerfamilie an, und was findet Gutta?
-
-Auf dem Anwesen macht die Familie Vita ein großes Angebot für die Zeit nach dem Abschluss. Gutta schnüffelt herum *(Fabian, 2026-12-11)*. **Angebot (KI):** A) eine Forschungsstelle am Meteor im inneren Kreis, B) Splitter ohne Grenze und Reichtum für ihre Familie, C) ein Amt als „Stimme des Meteors“. **Vorschlag:** A, bindet Vita an den Meteor. **Fund (KI):** A) alte Aufzeichnungen, dass im Meteor etwas lebt, B) Unterlagen über Vita, C) das Gold im Tresor. **Vorschlag:** A, nährt seinen Zweifel in Semester 4.
+Im Werwolf-Fall wählt der Spieler, wer verwiesen wird *(Fabian, OP-62)*. Wird sie entlarvt, ist ein Homunkulus des Professors außerhalb der Akademie. Wird sie es nicht, bleibt sie in der Bibliothek. Betrifft Kapitel 3. **Vorschlag (KI):** In beiden Fällen taucht sie in Kapitel 3 noch einmal auf, als Zeichen dafür, dass sich das Wesen „ausbreitet“.
 
 ### OP-51 Was ist in Kapitel 3, wenn die Zimmerpartnerin Gold ist?
 
-Ohne Rettung wird sie in Kapitel 2 zu Gold *(Fabian, 2026-12-11)*. Kapitel 3 und das Finale müssen ohne sie funktionieren. **Vorschlag (KI):** Ihre Rolle in Kapitel 3 ist klein genug, dass Vita sie allein übernimmt, ihre Statue erinnert daran.
-
-### OP-39 Wie lange dauert Kapitel 3?
-
-Kapitel 1 und 2 sind je ein Schuljahr (Fabian, KA-01). Die Box öffnet sich „nach dem vorletzten Schuljahr“ (ST-07), in IDEE-03 ist Vita dann „fast fertig mit der Akademie“. **Optionen (KI):** A) ein drittes, letztes Schuljahr, B) ein Semester, C) wenige Tage bis zum Finale. **Vorschlag:** A. Dann ist Kapitel 2 das vorletzte Schuljahr, und ST-07 und IDEE-03 passen ohne Änderung. Spielzeit hängt an den Szenen, nicht an der erzählten Zeit.
-
-### OP-41 Wohin mit den früheren Kapitelideen?
-
-Teilweise entschieden: Werwolf in Kapitel 2 *(Fabian, 2026-12-10)*. Armes Mädchen, Bully, Clown und Schleimer sind in Kapitel 1 eingeplant *(Fabian, 2026-12-10)*. Zimmerpartnerin in Kapitel 2, vor dem Werwolf, mehr Freunde in Semester 3 *(Fabian, 2026-12-11)*. Offen: Leute verschwinden aktiv (IDEE-03, Punkt 5, OP-27). **Vorschlag:** als Event in Kapitel 2 oder in Kapitel 3, beim Durchplanen entscheiden.
-
-### OP-42 Trägt der Autor des Prolog-Zitats einen Gebetsnamen?
-
-Entschieden: *Christophorus Immotus* (Fabian, 2026-12-10). Namen der Welt sind sonst Gebetsnamen aus Urwunsch und Material, z. B. *Cognitio Gutta*. „Christophorus“ ist kein Wunsch, „Immotus“ (reglos) kein Material. **Optionen (KI):** A) So lassen, das Werk ist älter als der Meteor (v. Ip), damals gab es keine Gebetsnamen, B) ein Künstlername, C) als Gebetsname umbauen, z. B. *Immotus Cerussa* (Cerussa: Bleiweiß, spielt auf „White“ und Cerulli an). **Vorschlag:** A. Ein Buch von vor dem Meteor über das Unbekannte passt zum Prolog.
+Ohne Rettung wird sie in Kapitel 2 zu Gold, ihre Statue ist am Anfang von Kapitel 3 zu sehen *(Fabian, 2026-12-11)*. Kapitel 3 und das Finale müssen ohne sie funktionieren. **Vorschlag (KI):** Ihre Rolle in Kapitel 3 ist klein genug, dass Vita sie allein übernimmt, ihre Statue erinnert daran.
 
 ### OP-43 Wie heißt Vitas Vater, und wie steht er unter dem Zitat von Kapitel 1?
 
-Entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von Vitas Vater. Der Autor bleibt offen, bis sein Name feststeht *(Fabian, 2026-12-10)*. Hängt an den Gebetsnamen (OP-42) und an seinem Quirk, nie mit Namen zu unterschreiben (KI-Vorschlag in seiner Datei).
+Entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von Vitas Vater. Der Autor bleibt offen, bis sein Name feststeht *(Fabian, 2026-12-10)*. Er trägt einen Gebetsnamen, wie auch der Autor des Prolog-Zitats *Immotus Cerussa* *(Fabian, 2026-12-11, OP-42)*. Hängt außerdem an seinem Quirk, nie mit Namen zu unterschreiben (KI-Vorschlag in seiner Datei).
 
 ### OP-45 Was kommt ins Rezeptbuch?
 
