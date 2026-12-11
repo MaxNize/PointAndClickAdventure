@@ -16,4 +16,6 @@ Neue Datei: [_vorlage.md](_vorlage.md) als `<kapitel>.md` kopieren und unten ein
 
 | Kapitel | Kürzel | Datei |
 |---|---|---|
-| Kapitel 1: Einleben in der Akademie | K1 | [kapitel-1.md](kapitel-1.md) |
+| Kapitel 1: Einleben in der Akademie | K1 | [kapitel-1.md](kapitel-1.md) (Überblick, Kette, Rezepte, Prüfung, Offen), [kapitel-1-raetsel.md](kapitel-1-raetsel.md) (die einzelnen Rätsel) |
+
+Wird eine Datei länger als 200 Zeilen (EP-22), kommen die einzelnen Rätsel in eine zweite Datei `<kapitel>-raetsel.md`.
