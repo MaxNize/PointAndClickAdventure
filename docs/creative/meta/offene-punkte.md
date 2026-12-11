@@ -189,3 +189,7 @@ Entschieden: *Christophorus Immotus* (Fabian, 2026-12-10). Namen der Welt sind s
 ### OP-43 Wie heißt Vitas Vater, und wie steht er unter dem Zitat von Kapitel 1?
 
 Entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von Vitas Vater. Der Autor bleibt offen, bis sein Name feststeht *(Fabian, 2026-12-10)*. Hängt an den Gebetsnamen (OP-42) und an seinem Quirk, nie mit Namen zu unterschreiben (KI-Vorschlag in seiner Datei).
+
+### OP-45 Was kommt ins Rezeptbuch?
+
+*(aus Skill `raetsel`, 2026-12-11)* Fabian: K1-R07 braucht ein Rezept aus der ersten Vorlesung, „wir müssten mal überlegen, was alles ins Rezeptbuch kommt“. Betrifft Prolog (Tutorial), Kapitel 1 (Woche 1, Heilkunde) und später. Dazu fehlt, was ein Meilenstein ist, der Rezepte freischaltet (FA-G-03). Stand: Erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen (Option C) *(Fabian, 2026-12-11)*. **Optionen (KI):** A) Jedes Rezept nur, wenn ein Rätsel es braucht, B) ein fester Grundstock in Woche 1, dazu je Vorlesung neue, C) erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen. **Vorschlag:** A, freigeschaltet über Vorlesungen als Meilensteine. Dann gibt es keine ungenutzten Rezepte, und die [Gegenstandsliste](../story/game/gegenstandsliste.md) zeigt den Stand.
