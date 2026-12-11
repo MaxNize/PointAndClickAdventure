@@ -28,7 +28,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 | Ziel | dem [Mitschüler](../../../figuren/mitschueler/mitschueler.md) bei einer Transmutation helfen, mit der er kämpft *(Fabian)* |
 | Ort | außerhalb der Vorlesung *(Fabian, 2026-12-10)*, Raum offen |
 | Braucht | `klaerwasser`, `bindeleim` *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
-| Hinweis | Beide Wirkungen zeigt der Professor in der ersten Vorlesung, Bindeleim kennt Vita aus K1-R01 *(ebenso)* |
+| Hinweis | Beide Wirkungen zeigt der Professor in der ersten Vorlesung, Bindeleim kennt Vita aus K1-R01 *(ebenso)*. Das Vorgehen, trennen und neu verbinden, kennt sie aus dem Prolog ([P-R01](prolog.md#p-r01-trennen-und-neu-verbinden), *Fabian, 2026-12-11*) |
 | Lösung | Sein Material ist verunreinigt, darum scheitert die Transmutation. Vita trennt es mit Klärwasser und verbindet es mit Bindeleim richtig neu. Das erste Rätsel mit zwei Rezepten *(ebenso)* |
 | Ergebnis | ohne Splitter gelöst: Rettung 1, danach Nachhilfe *(Fabian, ST-28)*. Vita kennt jetzt die Art Transmutation aus der Prüfung (K1-R05) |
 | Splitter | löst das Rätsel sofort. Dann betet der Mitschüler heimlich zu oft am Meteor und ist nach den Ferien ein Homunkulus *(Fabian, ST-30, ST-33)* |

@@ -10,12 +10,12 @@ Aufgenommen sind die Stellen, die im Kapitel schon als Rätsel oder Aufgabe steh
 
 ## Rezepte in Kapitel 1
 
-*(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Unendlich oft herstellbar *(Fabian)*. Die drei aus Woche 1 zeigt der Professor in der ersten Vorlesung mit ihrer Wirkung. Zutaten und Freischaltung: [Gegenstandsliste](../gegenstandsliste.md#rezepte).
+*(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Unendlich oft herstellbar *(Fabian)*. Bindeleim und Klärwasser stehen schon ab dem Prolog im Rezeptbuch *(Fabian, 2026-12-11)*, siehe [prolog.md](prolog.md). Alle drei aus Woche 1 zeigt der Professor in der ersten Vorlesung mit ihrer Wirkung. Zutaten und Freischaltung: [Gegenstandsliste](../gegenstandsliste.md#rezepte).
 
 | Rezept | Wirkung | Ab | Gebraucht in |
 |---|---|---|---|
-| `bindeleim` | verbindet, was zusammengehört | Woche 1 | R01, R02, R05 |
-| `klaerwasser` | trennt, was nicht zusammengehört | Woche 1 | R02, R05, R07, R06 |
+| `bindeleim` | verbindet, was zusammengehört | Prolog | P-R01, R01, R02, R05 |
+| `klaerwasser` | trennt, was nicht zusammengehört | Prolog | P-R01, R02, R05, R07, R06 |
 | `leuchtstein` | gibt Licht | Woche 1 | R03 (vorläufig), R04 |
 | `heiltrank` | heilt | Heilkunde, Semester 2, Woche 5 | R06 |
 

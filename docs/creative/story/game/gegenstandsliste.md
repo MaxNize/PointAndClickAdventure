@@ -14,9 +14,10 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 | splitterkruemel | Splitterkrümel | quest (Vorschlag) | 1 (Vorschlag) | für die Stunde in Trends in Alchemie geliehen, unter Aufsicht | K1-R03 | Fabian, aus einem KI-Vorschlag |
 | geschichtsbuch | Geschichtsbuch | quest (Vorschlag) | offen | Bibliothek, ausleihen für Geschichte der Alchemie | K1-R04, K1-R05 (Hinweis) | Fabian |
 | heiltrank | Heiltrank | alchemie | – | Rezept aus der Heilkunde | K1-R06, mit `heilkraut` kombiniert | Fabian, aus einem KI-Vorschlag |
-| bindeleim | Bindeleim | alchemie | – | Rezept aus Woche 1 | K1-R01, K1-R02, K1-R05 | Fabian, aus einem KI-Vorschlag |
-| klaerwasser | Klärwasser | alchemie | – | Rezept aus Woche 1 | K1-R02, K1-R05, K1-R06, K1-R07 | Fabian, aus einem KI-Vorschlag |
+| bindeleim | Bindeleim | alchemie | – | Rezept ab dem Prolog *(Fabian, 2026-12-11)* | P-R01, K1-R01, K1-R02, K1-R05 | Fabian, aus einem KI-Vorschlag |
+| klaerwasser | Klärwasser | alchemie | – | Rezept ab dem Prolog *(Fabian, 2026-12-11)* | P-R01, K1-R02, K1-R05, K1-R06, K1-R07 | Fabian, aus einem KI-Vorschlag |
 | leuchtstein | Leuchtstein | alchemie | – | Rezept aus Woche 1 | K1-R03 (vorläufig), K1-R04 | Fabian, aus einem KI-Vorschlag |
+| pruefungsstueck | Prüfungsstück: richtig zusammengesetzte Figur, Form offen | quest (Vorschlag) | 1 (Vorschlag) | P-R01, entsteht beim Trennen und Neuverbinden in der Aufnahmeprüfung | P-R01, Abgabe in der Prüfung | Fabian, aus einem KI-Vorschlag |
 | pruefungspreis | Prüfungspreis, Form offen | quest (Vorschlag) | 1 (Vorschlag) | Prüfung in Semester 1, Woche 19 (K1-R05) | K1-R08 | Fabian |
 | brief-kranke-mutter | Brief über die kranke Mutter | quest (Vorschlag) | 1 (Vorschlag) | Professor für Alchemiekommunikation gibt ihn in Woche 6 weiter | K1-R07 | Fabian |
 | abgebrochener-schluessel | Abgebrochener Schlüssel | quest (Vorschlag) | 1 (Vorschlag) | Professorenzimmer, Woche 1 | K1-R01, mit `bindeleim` zum `lagerschluessel` | Fabian, aus einem KI-Vorschlag |
@@ -29,8 +30,8 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 
 | Ergebnis (ID) | Zutaten | Freigeschaltet durch | Verwendet in | Von |
 |---|---|---|---|---|
-| bindeleim | offen | Rezeptbuch, gezeigt in der ersten Vorlesung, Woche 1 | K1-R01, K1-R02, K1-R05 | Fabian, aus einem KI-Vorschlag |
-| klaerwasser | offen | Rezeptbuch, gezeigt in der ersten Vorlesung, Woche 1 | K1-R02, K1-R05, K1-R06, K1-R07 | Fabian, aus einem KI-Vorschlag |
+| bindeleim | offen | im Rezeptbuch von Anfang an, Prolog *(Fabian, 2026-12-11)*. Wirkung zeigt der Professor in der ersten Vorlesung, Woche 1 | P-R01, K1-R01, K1-R02, K1-R05 | Fabian, aus einem KI-Vorschlag |
+| klaerwasser | offen | im Rezeptbuch von Anfang an, Prolog *(Fabian, 2026-12-11)*. Wirkung zeigt der Professor in der ersten Vorlesung, Woche 1 | P-R01, K1-R02, K1-R05, K1-R06, K1-R07 | Fabian, aus einem KI-Vorschlag |
 | leuchtstein | offen | Rezeptbuch, gezeigt in der ersten Vorlesung, Woche 1 | K1-R03 (vorläufig), K1-R04 | Fabian, aus einem KI-Vorschlag |
 | heiltrank | offen | Vorlesung Heilkunde, Semester 2 ab Woche 5 | K1-R06 | Fabian, aus einem KI-Vorschlag |
 
