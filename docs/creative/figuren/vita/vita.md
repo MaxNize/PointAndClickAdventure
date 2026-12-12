@@ -11,56 +11,72 @@
 ## Was feststeht
 
 - Die Alchemistin aus den Assets. *(Benedict, FG-01)*
-- **Alter:** 15 Jahre zu Spielbeginn (511 n. Ip), geboren um 496 n. Ip. *(Fabian, Weltlore)*
+- **Alter:** 16 Jahre zu Spielbeginn (511 n. Ip), geboren um 495 n. Ip. Am Ende von Kapitel 2 (513) wird sie 18, damit sie die Wahrheit als Erwachsene erfährt. *(Fabian, 2026-12-11, OP-55, früher 15 Jahre)*
 - **Herkunft:** Totgeburt. Die leibliche Mutter betete mit dem toten Kind im Arm am Meteor. Das Kind lebte, die Mutter gab ihre ganze Seele und ist wirklich tot. Vertuscht. Vita erinnert sich an nichts. *(Benedict, FG-02; Fabian, Weltlore 11)*
-- **Der leibliche Vater lebt** und glaubt, sein Kind sei tot. *(Fabian, Weltlore 11, **Benedict mitsehen**: ersetzt den Selbstmord des Vaters)*
+- **Der leibliche Vater lebt** und glaubt, sein Kind sei tot. *(Fabian, Weltlore 11, **Benedict mitsehen**: ersetzt den Selbstmord des Vaters)* In Kapitel 3 trifft sie ihn und geht mit ihm ins Finale. *(Fabian, 2026-12-12)*
 - **Name:** Vita trägt den Wunsch ihrer Mutter, die sich ihr Leben wünschte. Sie selbst hatte noch keinen. Sich selbst erfüllende Prophezeiung: Sie strebt nach ewigem Leben. *(Benedict, ST-04)*
-- **Traum:** die beste Alchemistin der Welt werden, mit ewigem Leben, um immer mehr zu lernen. *(Benedict, FG-13)*
+- **Traum:** die beste Alchemistin der Welt werden, mit ewigem Leben, um immer mehr zu lernen. *(Benedict, FG-13)* Im Finale bietet Gutta ihr genau das an: ewiges Leben mit unendlicher Macht. *(Fabian, 2026-12-12, OP-36, **Benedict mitsehen**)*
 - **Ein Leben voller Lügen:** Die Regierung gab sie als „besonderes Mädchen“ an Adoptiveltern und lenkte sie zur Alchemie. Sie weiß nicht, dass sie adoptiert ist. *(Benedict, FG-13; Fabian, ST-13)*
 - **Kandidatin der Regierung:** Die Regierung hofft, dass sie beten kann, ohne leer zu werden. Sie wird an der Akademie mit Splittern geprüft, die als Belohnung getarnt sind. *(Benedict, FG-13; Fabian und Mahmud, Weltlore 7)*
 - **Ihre Gabe ist echt**, durch die Wiedergeburt wirklich angeboren. Gelogen ist, woher sie kommt und wozu man sie lenkt. *(Benedict)*
-- **Sie wird gefüllt, nicht geleert.** Bei Splittern geht Seele des Wesens auf sie über. Graue Dialogoptionen sind ersetzte Erinnerungen. *(Benedict, FG-15)*
+- **Sie wird gefüllt, nicht geleert.** Bei Splittern geht Seele des Wesens auf sie über. Graue Dialogoptionen sind ersetzte Erinnerungen. *(Benedict, FG-15)* Mit einem Splitter weiß sie Dinge als fremde Erinnerung, und Homunkuli lassen sie vorbei, weil das Wesen seinen Wirt schützt. *(Fabian, 2026-12-12, OP-83)*
 - **Ewige Flamme:** Sie hat ihre Seele durch den Meteor bekommen. Darum ist sie der perfekte Wirt für das Wesen. *(Mahmud, Weltlore 9)*
 - **Gesichtsblind:** Sie erkennt Materialien außergewöhnlich gut, Gesichter nicht. Vertraute erkennt sie. Silhouetten ändern sich mit der Beziehung. *(Benedict, FG-12)*
 - Beim Einführungsgebet spürt sie Wärme und Fülle, die anderen frösteln. *(Fabian, ST-24)*
+- **Ihr eigener Wunsch am Ende:** kein ewiges Leben, sondern ein eigenes, endliches. Im guten Ende lehnt sie genau das ab, was ihr Name versprochen hat *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
+- **Familie:** Die Familie war arm und ist durch das Geld der Regierung bescheiden wohlhabend geworden. Für reiche Familien bleibt sie arm. *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-10)*
 
 ## Charakter
 
 | Feld | Inhalt |
 |---|---|
-| Vibe | wissbegierig, begabt *(KI-Vorschlag)* |
+| Beschreibung | |
+| Vibe | neugierig und ehrgeizig: Sie will alles sofort verstehen und glänzen *(Fabian, aus einem KI-Vorschlag, 2026-12-13)* |
+| Schwäche | Ehrgeiz: Sie will glänzen, darum lockt der Splitter. Die Splitter-Versuchung des Spielers ist auch ihre eigene *(Fabian, aus einem KI-Vorschlag, 2026-12-13)* |
 | Werte | Wissen, Können, immer mehr lernen *(aus FG-13)* |
 | Funktion in der Story | Spielfigur. Ihr Bogen ist das Thema: zugeschriebener Sinn gegen selbst gegebenen *(KI-Vorschlag)* |
 | Quirk | nennt Fremde nach ihrem Material („Kupfer und Tinte“) *(aus NA-10, Formulierung KI)* |
 
 ## Beziehungen
 
-- **+** Adoptivmutter, Zimmerpartnerin, Mitschüler, armes Mädchen und Klassenclown *(KI-Vorschlag)*
+- **+** Adoptivmutter, Zimmerpartnerin, Mitschüler, armes Mädchen und Klassenclown *(KI-Vorschlag)*. Ab Kapitel 2 die zwei neuen Freunde *(Fabian, OP-49)*.
+- **+** Ihr Vater: erst skeptisch, dann vertraut er ihr. Im guten Ende vertraut sie ihm und lehnt das Angebot ab. *(Fabian, 2026-12-12)*
+- **±** Gutta: ihr Lehrer und Förderer. Nach seinen Notizen im Labor vertraut sie ihm nicht mehr und geht allein zum Widerstand. *(Fabian, 2026-12-12, OP-74)*
 - **−** Schulbully und Schleimer verachten sie *(Konzeptidee)*
 - Beobachtet von: Professor Gutta, Kommunikator, Regierung
 
 ## Was Vita weiß
 
-- über die Seele: nichts
-- über das Wesen: nichts
-- über sich: nicht, dass sie adoptiert ist. Erfährt es aus dem Brief gegen Ende.
+Bis zum Ende von Kapitel 2 weiß sie nichts über Seele, Wesen und ihre Herkunft. Danach **Vorschlag (KI)**, abgeleitet aus dem Ablauf ([kapitel-3.md](../../story/game/kapitel-3.md#was-vita-wann-weiß)):
+
+| Nach | Vita weiß |
+|---|---|
+| Box, 18. Geburtstag (Ende Kapitel 2) | Sie ist adoptiert. Ihre Eltern haben Geld angenommen und lieben sie. *(Box: Fabian, OP-55)* |
+| Gespräch mit Gutta (Kapitel 3) | Preis des Betens, das Wesen im Meteor, Homunkuli, Gründerfamilie, Vater und Widerstand. Sie kam tot zur Welt, ihre Mutter gab ihre Seele für sie. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
+| Ausbrennen des Hausmeisters | Das Wesen kann sprechen und will etwas von ihr. |
+| Guttas Labor | Sie ist der Wirt, den das Wesen braucht. Gutta hat es gewusst und verschwiegen. *(Fabian, 2026-12-12)* |
+
+## Sprechproben
+
+*(Fabian, aus einem KI-Vorschlag, 2026-12-13)*
+
+- „Kupfer und Tinte, richtig? Entschuldige, ich merke mir Gesichter schlecht. Material nie.“ (zu einem Fremden, Prolog)
+- „Das ist kein Gold. Das ist Messing, schlecht gemischt. Wer hat das gemacht? Kann ich es noch mal machen?“ (Vorlesung, Kapitel 1)
+- „Ich weiß es einfach. Nur nicht, woher.“ (nach einem Splitter, Kapitel 2, OP-83)
+- „Ich will nicht ewig leben. Ich will mein eigenes Leben.“ (Finale, Ende *Erwachen*)
 
 ## Darstellung
 
 - **Asset:** Alchemistin (`docs/creative/figuren/vita/`, Stilreferenz auf `main` in `guides/artstyle/alchemistin-*.svg`)
 - **Leuchtfarbe:** Bernstein `#ffcf6b`, Grün `#7dffb0` (Schutzbrille, Augen, Trank)
 - **Laufstil:** Standard-Gang
-- **Gebetsname:** Vorname *Vita*. Nachname offen (OP-07).
+- **Gebetsname:** Vorname *Vita*. Nachname offen (OP-07, steht in [fragen.md](../../meta/fragen.md)).
 
 ## Offen
 
-- OP-07: Vitas Nachname, Inhalt der unteren Zeile ihrer Plakette.
-- OP-10: Ist ihre Adoptivfamilie arm oder wohlhabend? Der Schulbully hält sie für arm, die Eltern bekamen Geld von der Regierung.
-- Erfährt sie vor dem Finale, dass sie vom Meteor wiederbelebt wurde? Wie?
-- Ewiges Leben als persönliche Verlockung im Finale (Idee, nicht vorziehen).
+- OP-07: Vitas Nachname, Inhalt der unteren Zeile ihrer Plakette. Wird in [fragen.md](../../meta/fragen.md) gestellt.
 
 ## Ideen (KI-Vorschlag)
 
 - Ihre Gesichtsblindheit ist eine Folge der Wiederbelebung: Sie sieht die Welt wie das Wesen, als Material und Dichte. Erst spät aufdecken.
 - Der Kommunikator hat einen Hyperfokus auf sie. Sie merkt es, kann ihn aber nicht am Gesicht erkennen, nur an seinem Material. Das macht ihn unheimlich.
-- Sie trägt den Namen ihrer Mutter, einen fremden Wunsch. Am Ende findet sie ihren eigenen.

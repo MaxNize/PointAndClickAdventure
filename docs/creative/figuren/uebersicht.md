@@ -85,13 +85,11 @@ Leibliche Mutter ── gab ihre Seele ──▶ Vita ◀── glaubt sie tot �
 |---|---|---|
 | FG-03 | Kann Vita selbst ausgetauscht werden? | nein, sie ist der Wirt, kein Homunkulus |
 | FG-05 | Wer ist die falsche Fährte? | der Kommunikator: Stalker-Vibes und Hyperfokus auf Vita ziehen den Verdacht von Gutta ab |
-| FG-06 | Hat Gutta eine Leuchtfarbe, die ihn verrät? | ein Funke in der Farbe der Splitter, nur in einer Szene |
 | FG-07, FG-08 | Wie viele Personen sind in Gefahr, wer, in welcher Reihenfolge? | aus dem Freundeskreis: Mitschüler (K1), armes Mädchen oder Klassenclown, Zimmerpartnerin (spät). Klassenclown in Kapitel 1 entschieden (Fabian, 2026-12-10) |
 | FG-09 | Gibt es ein Lieblingsopfer? | die Zimmerpartnerin |
 | FG-10 | Wer hilft im guten Ende? | Heilkunde-Professorin, Professor für Alchemiekommunikation, gerettete Freunde, der leibliche Vater |
 | FG-11 | Bekommt das Wesen eine Figur? | nur Licht, Geräusch und eine zu lange Silhouette im Finale |
 | FG-17 | Wer gibt Vita die Test-Splitter? | Der Professor, wenn die Regierung es will (Weltlore 7). Übergabe durch Gutta oder den Kommunikator. **Benedict mitsehen.** |
-| OP-10 | Ist Vitas Familie arm oder reich? | siehe [meta/offene-punkte.md](../meta/offene-punkte.md) |
 | OP-11 | Zu viele Figuren für ein kurzes Spiel? | siehe [meta/offene-punkte.md](../meta/offene-punkte.md) |
 
 ## Regeln für alle Figuren

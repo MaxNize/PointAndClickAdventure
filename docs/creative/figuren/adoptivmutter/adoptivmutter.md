@@ -48,7 +48,7 @@ Kommt bisher nur als „die Eltern“ vor. Offen: Gibt es ihn im Spiel? Ist er d
 
 ## Offen
 
-- OP-10: Ist die Familie arm oder wohlhabend?
+- OP-10 beantwortet: Die Familie war arm und ist durch das Geld der Regierung bescheiden wohlhabend geworden. Für reiche Familien bleibt sie arm. *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-10)*
 - Ahnt die Regierung vom Brief? Was bedeutet das für die Eltern?
 - Weiß sie etwas über Vitas leiblichen Vater? Vorschlag: nein.
 

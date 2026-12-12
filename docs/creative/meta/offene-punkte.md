@@ -63,14 +63,6 @@ Die Regel erlaubt einmal pro Woche. **Vorschlag:** Sie brach die Regel heimlich,
 
 **Vorschlag:** aus Unglück im Job. Er suchte Trost im Beten, wie andere im Trinken.
 
-### OP-10 Ist Vitas Familie arm oder wohlhabend?
-
-Der Schulbully verachtet Vita, weil sie aus einer ärmeren Familie kommt (Konzept). Die Adoptiveltern haben Geld und Vorteile angenommen (FG-14). **Vorschlag:** Die Familie war arm und ist durch die Regierung nur bescheiden wohlhabend geworden. Für reiche Familien bleibt sie arm. Die Eltern geben das Geld für Vita aus, nicht für sich.
-
-### OP-16 Ist die Zimmerpartnerin ein Talent?
-
-Nur Talente bekommen Splitter. Ihre Splitter-Sucht in Kapitel 2 braucht Splitter. **Vorschlag:** Ja, als Schwester eines Top-Absolventen.
-
 ### OP-17 Wie kommt der Mitschüler vom Splitter zum Beten?
 
 Hilft Vita mit Splitter, „lernt er, dass man sich mit Wünschen am Meteor zum Erfolg schummeln kann“. Er muss wissen, dass Splitter und Meteor dasselbe sind. **Vorschlag:** Vita oder die Zimmerpartnerin sagt beiläufig, ein Splitter sei „ein Stück vom Incendium“.

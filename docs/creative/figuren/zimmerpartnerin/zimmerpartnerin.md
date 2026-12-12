@@ -1,6 +1,6 @@
 # Die Zimmerpartnerin
 
-**Status:** bestätigt (Name offen)
+**Status:** bestätigt
 
 ## Kurzprofil
 
@@ -15,36 +15,45 @@
 - Ihr Wissen hat sie von ihrem älteren Bruder, einem Top-Absolventen der Akademie und ihrem Vorbild. *(Fabian, ST-18, ST-20)*
 - Ihre Familie besteht aus Top-Absolventen und ist sehr bekannt. *(Fabian, ST-22)*
 - Beim Nachklang in Kapitel 1 dabei. *(Fabian, ST-32)*
+- Glaubt nicht, dass ihr Bruder heilig geworden ist, weil er ihr zu nahe stand. *(Treffen, 2026-12-12)*
+- Bleibt in Kapitel 2, Woche 1 lange vor der Replika ihres Bruders stehen. *(Fabian, 2026-12-12)*
+- Bietet Vita im Fall des Bruders bei jedem Rätsel ihren Splitter an. Gerettet ist sie, wenn Vita 3 von 4 Rätseln ohne Splitter löst. *(Fabian, W-06)*
+- Findet mit Vita im Notizbuch des Bruders sein Lied *Exustus* (K2-R04). Sieht beim Verfolgen, wie der Hausmeister sich umdreht, Vita ansieht und weitergeht (K2-R07). *(Fabian, 2026-12-12)*
+- Gilt als Talent, als Schwester eines Top-Absolventen. Darum bekommt sie Splitter. *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-16)*
+- Versteht im Werwolf-Fall mit Vita als Einzige, wer mit „nicht mehr sie selbst“ gemeint ist. *(Fabian)*
 
 ## Charakter
 
 | Feld | Inhalt |
 |---|---|
-| Vibe | begeistert, offen *(KI-Vorschlag)* |
+| Vibe | nach außen begeistert, innen unsicher: Sie lebt im Schatten einer berühmten Familie *(Fabian, aus einem KI-Vorschlag, 2026-12-13)* |
 | Werte | dem Bruder nacheifern, Familie *(KI-Vorschlag)* |
 | Funktion in der Story | Lieblingsfigur des Spielers (FG-09), Spiegel der Splitter-Sucht. In Kapitel 2 der „Enabler“ vor dem Werwolf: An ihr kann der Spieler Homunkuli erahnen *(Fabian, 2026-12-11)*. Ihr Zweifel an „heilig geworden“ treibt den Fall des Bruders an *(Treffen, 2026-12-12)* |
-| Quirk | *(offen)* |
+| Quirk | sagt dauernd „Mein Bruder sagt …“. Ab Kapitel 2 wird daraus „sagte“ *(Fabian, aus einem KI-Vorschlag, 2026-12-13)* |
 
 ## Beziehungen
 
-- **+** Vita, ihr Bruder, der Mitschüler (ab Kapitel 1)
-- **−** *(offen)*
+- **+** Vita, der Mitschüler (ab Kapitel 1). Ihr Bruder, ihr Vorbild *(Fabian, ST-20)*.
+- **−** Der Hausmeister: Ab Kapitel 2 misstraut sie ihm, seit Vita ihr erzählt hat, wie er nachts reglos am Meteor stand *(Fabian, 2026-12-11)*.
 
 ## Was sie weiß
 
 - über die Seele: nichts
-- über ihren Bruder: Er ist „verschwunden“. Sie weiß nicht, dass er tot ist.
+- über ihren Bruder: offiziell „heilig geworden“. Sie glaubt es nicht. Im Fall des Bruders findet sie nur heraus, dass er am Meteor war und „heilig geworden“ hier etwas anderes heißt. Dass er tot ist, weiß sie nicht sicher. *(Treffen, 2026-12-12)*
+- über Splitter: Sie hält sie für ein Geschenk an Talente und nutzt sie wie eine Sucht. Den Preis kennt sie nicht. *(Fabian, ST-19)*
+- über Homunkuli: kein Wort dafür. Ab dem Werwolf-Fall ahnt sie mit Vita, dass manche „nicht mehr sie selbst“ sind. *(Fabian)*
+- über Vita: Ihr fällt in Kapitel 1 auf, dass Vita beim Gebet nicht friert. *(Fabian, 2026-12-10)*
 
 ## Darstellung
 
-- **Asset:** keins festgelegt. Kandidatin aus dem NPC-Pool: Lena oder Yara (Mitschülerinnen).
-- **Leuchtfarbe, Gebetsname:** offen
+- **Asset:** keins festgelegt. Kandidatin aus dem NPC-Pool: Lena oder Yara (Mitschülerinnen), nur als Vorlage für die Grafik. Ihr Name ist der Gebetsname.
+- **Gebetsname:** *Aemula Argentum*, „Nacheiferin“ und „Silber“. Sie wollte glänzen wie ihr Bruder und wurde Zweite *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
+- **Leuchtfarbe:** Silberweiß, Vorschlag `#dfe6f0`, als Gegensatz zum Gold, zu dem sie vielleicht wird *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Wird der Meteor silbern (RS-01), muss sie neu gewählt werden.
 
 ## Offen
 
 - **ST-19:** Wird ihr spätes Kapitel die Splitter-Sucht? (zurückgestellt, Fabian)
 - **W-06:** Wie zeigt man ihren Verfall, ohne den Preis der Splitter zu früh zu verraten?
-- **OP-16: Ist sie ein „Talent“?** Nach der Weltlore bekommen nur Talente Splitter. Ihre Splitter-Sucht setzt voraus, dass sie welche bekommt. Vorschlag (KI): Ja, als Schwester eines Top-Absolventen gilt sie als Talent.
 
 ## Ideen (KI-Vorschlag)
 

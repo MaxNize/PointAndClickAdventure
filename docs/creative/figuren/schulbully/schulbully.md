@@ -27,7 +27,7 @@
 
 ## Offen
 
-- OP-10: Vita „aus einer ärmeren Familie“ prüfen. Ihre Adoptiveltern haben Geld von der Regierung angenommen.
+- OP-10 beantwortet: Vitas Familie ist für ihn arm, auch wenn sie durch das Geld der Regierung bescheiden wohlhabend geworden ist *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-10)*.
 - Woher kommt der Reichtum seiner Familie? Gold vom Meteor, also vom Beten?
 
 ## Ideen (KI-Vorschlag)

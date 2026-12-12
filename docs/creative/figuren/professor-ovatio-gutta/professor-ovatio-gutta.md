@@ -17,7 +17,8 @@
 - Seine eitle, laute Art ist eine Maske, weil innen kaum noch etwas ist. *(Benedict, FG-04)* Genau diese Eitelkeit hält die Regierung für Leere: hohles Getue ohne eigenen Willen. *(Mahmud und Fabian, OP-31)*
 - Vorbild für die Rolle: Viktor aus *Arcane*, nur die Rolle (Forscher mit guter Absicht, der eine Kraft nutzt, die er nicht versteht). *(Benedict, KI-17)*
 - Holt Vita im Prolog ab, stellt sich vor, gibt ihr das Rezeptbuch, notiert sich beim Einführungsgebet etwas. *(Fabian, ST-06 bis ST-25)*
-- Er macht im Finale immer das Angebot. Das Wesen spricht durch ihn. *(Benedict, EN-15)* Er macht es aus eigenem Willen, er ist für den Meteor. *(Mahmud und Fabian, OP-26)* **Benedict mitsehen** (EN-15, KI-05)
+- Er macht im Finale immer das Angebot. *(Benedict, EN-15)* Er macht es aus eigenem Willen, er ist für den Meteor. *(Mahmud und Fabian, OP-26)* **Benedict mitsehen** (EN-15, KI-05) ~~Das Wesen spricht durch ihn.~~ Das Wesen spricht im Finale nicht durch ihn *(Fabian, 2026-12-12, OP-37, **Benedict mitsehen**)*.
+- **In den Enden:** Bei *Midas* geht er mit unter. Bei *Erwachen* versucht er es selbst, um seine Mutter aus Gold zurückzuholen, und wird zu Gold, weil sein Wunsch zu groß für seine Seele war. *(Fabian, 2026-12-12, OP-12, OP-38, OP-75)*
 
 ### Sein Doppelspiel
 
@@ -28,8 +29,8 @@
 - Dafür nimmt er **jegliche Opfer** in Kauf, auch die Homunkuli.
 - **Seine Grenze:** Er hilft beim Leerwerden nicht nach. Er wartet und sucht Leute, die kurz davor sind. Leere nutzt er nur als Versuchsobjekte. Jedes Opfer nimmt er in Kauf, solange er nicht „direkt“ für den Tod verantwortlich ist, denn ein Leerer würde beim nächsten Gebet sowieso sterben. *(Mahmud und Fabian, OP-25)* **Benedict mitsehen** (präzisiert „jegliche Opfer“ vom Treffen)
 - **Seine Mutter bleibt sein Motiv.** Er durchschaut die Lügen der Regierung und spielt nur mit.
-- **Ziel seiner Forschung:** Am Anfang sucht er einen Weg, verbrauchte Seele zurückzugeben. Die Homunkuli sind seine Versuche. Gegen Ende will er die Macht des Meteors selbst verstehen und nutzen. *(Mahmud und Fabian, OP-30)* Das Ziel kippt schleichend, schon vor Kapitel 6. *(Mahmud und Fabian, OP-32)*
-- **Wendepunkt in Kapitel 6:** Seine Forschung zeigt ihm das Wesen im Meteor und dass seine Mutter so nicht zu retten ist. Erst dann bereut er. *(Mahmud und Fabian, OP-29)* **Benedict mitsehen** (KI-17, EN-15)
+- **Ziel seiner Forschung:** Am Anfang sucht er einen Weg, verbrauchte Seele zurückzugeben. Die Homunkuli sind seine Versuche. Gegen Ende will er die Macht des Meteors selbst verstehen und nutzen. *(Mahmud und Fabian, OP-30)* Das Ziel kippt schleichend, schon vor seiner Reue. *(Mahmud und Fabian, OP-32; „Kapitel 6“ heißt jetzt Ende von Kapitel 2, Fabian, OP-40)*
+- **Wendepunkt am Ende von Kapitel 2** (früher „Kapitel 6“, *Fabian, 2026-12-11, OP-40*): Seine Forschung zeigt ihm das Wesen im Meteor und dass seine Mutter so nicht zu retten ist. Erst dann bereut er. *(Mahmud und Fabian, OP-29)* **Benedict mitsehen** (KI-17, EN-15) Auf dem Anwesen findet er Aufzeichnungen, dass im Meteor etwas lebt *(Fabian, 2026-12-11, OP-50)*. Beim Erschaffen der Bibliothekarin sagt der Homunkulus „ausbreiten“. Am Ende des Werwolf-Falls bereut er *(Fabian, 2026-12-11)*.
 - **Nach der Reue:** Durch seine Reue kommt er auf die Idee, den Meteor und Vita zu nutzen, um die Regierung zu stürzen. *(Mahmud und Fabian, OP-32)*
 
 ### Seine Vorgeschichte
@@ -49,13 +50,15 @@
 - Er ersetzt Leere, deren Fehlen auffallen würde. Das Opfer wird zu Gold und geht in den Tresor der Gründerfamilie.
 - Sein erster Homunkulus ist der Hausmeister. Er nutzte die Chance, als dieser sich selbst leer gebetet hatte.
 - Er verteilt Splitter nur an Leute, die er fördern will, oder wenn die Regierung es so will (Vitas Fall).
-- Er stärkt mit jedem Homunkulus das Wesen. Davon erfährt er erst in Kapitel 6. *(Mahmud und Fabian, OP-29)*
+- Er stärkt mit jedem Homunkulus das Wesen. Davon erfährt er erst am Ende von Kapitel 2. *(Mahmud und Fabian, OP-29; Zeitpunkt: Fabian, OP-40)*
+- Er kam beim Bruder der Zimmerpartnerin zu spät, um ihn zu ersetzen. Danach sucht er gezielt Menschen, die kurz davor sind, leer zu werden. *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-02)*
+- Der zweite Homunkulus, von dem die Story erzählt, ist die Bibliothekarin, in den Ferien vor Semester 4. *(Fabian, 2026-12-11, OP-53)*
 
 ## Charakter
 
 | Feld | Inhalt |
 |---|---|
-| Vibe | eitel, laut, „siebenfach verbessert“, die Witzfigur der Akademie *(aus FG-04 und alten Asset-Dialogen)*. Vor der Regierung spielt er den Leeren *(Treffen)*. Sie hält seine Eitelkeit für Leere *(Mahmud und Fabian, OP-31)* |
+| Vibe | eitel, laut, „siebenfach verbessert“, die Witzfigur der Akademie *(aus FG-04 und alten Asset-Dialogen)*. Vor der Regierung spielt er den Leeren *(Treffen)*. Sie hält seine Eitelkeit für Leere *(Mahmud und Fabian, OP-31)*. **Nach der Reue:** Nach außen bleibt er eitel und laut, nur mit Vita allein ist er ehrlich. Die Regierung darf nichts merken *(Fabian, aus einem KI-Vorschlag, 2026-12-13)* |
 | Werte | Erkenntnis um jeden Preis, seine Mutter retten *(Treffen)*. „Würde“ und „Treue zum Meteor“ sind nur noch gespielt *(KI-Vorschlag)* |
 | Funktion in der Story | Strippenzieher, der die Regierung täuscht und verdeckt forscht *(Treffen)*. Bereut ab dem „ausbreiten“ des Werwolf-Homunkulus, ganz am Ende von Kapitel 2 *(Fabian, 2026-12-11, **Mahmud mitsehen**)*. Infospion des Widerstands mit eigenem Ziel *(Fabian, OP-52)*. Will dann mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-29, OP-32)* |
 | Quirk | Er schreibt alles in ein Notizbuch, auch beim Einführungsgebet. *(Mahmud und Fabian, 2026-12-09)* |
@@ -63,32 +66,39 @@
 ## Beziehungen
 
 - **+** seine Mutter, „Talente“ wie Vita
+- **+** Vita: Er mag sie wirklich, wie eine gute Schülerin, und benutzt sie trotzdem *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
+- **+** der Widerstand und Vitas Vater: Er ist schon länger ihr Infospion, verfolgt aber ein eigenes Ziel *(Fabian, OP-52)*. Er bietet Vita das Treffen mit ihrem Vater an *(Fabian, OP-66)*.
+- **±** die Heilkunde-Professorin: gemeinsame Aufsicht über den Krankenflügel *(Fabian, 2026-12-11)*
+- **±** Hausmeister und Bibliothekarin: seine Homunkuli *(Fabian)*
 - **±** Gründerfamilie: nach außen treu und „leer“, in Wahrheit nutzt er ihr Programm für sich *(Treffen)*
 - **−** Professor für Alchemiekommunikation mag ihn nicht *(Konzeptidee)*. Der Kommunikator tut nur so, als sei er gut mit ihm *(Konzeptidee)*.
 
 ## Was er weiß
 
-- über die Seele: dass Beten leer macht. Er durchschaut die Lügen der Regierung *(Treffen)*. Wie viel er sonst weiß (Splitter, Gold), ist offen.
-- über das Wesen: nichts *(Benedict, KI-17; Fabian, Weltlore 6)*, bis ihm seine Forschung in Kapitel 6 das Wesen im Meteor zeigt *(Mahmud und Fabian, OP-29)*.
-- über Vita: dass die Regierung sie testet
+- über die Seele: dass Beten leer macht. Er durchschaut die Lügen der Regierung *(Treffen)*. Er weiß, dass Splitter Seele kosten, und gibt sie Vita gerade deshalb: Beim Einführungsgebet hat er notiert, dass sie nicht fröstelt *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Dass die Opfer zu Gold werden, weiß er, er macht sie ja selbst dazu *(Fabian, Weltlore 9)*.
+- über das Wesen: nichts *(Benedict, KI-17; Fabian, Weltlore 6)*, bis ihm seine Forschung am Ende von Kapitel 2 das Wesen im Meteor zeigt *(Mahmud und Fabian, OP-29; Zeitpunkt: Fabian, OP-40)*. In Kapitel 3 weiß er, dass es sich ausbreiten will und Vita als Wirt braucht, und verschweigt es *(Fabian, 2026-12-12, OP-64)*.
+- über Vita: dass die Regierung sie testet. Auf dem Anwesen findet er Unterlagen über sie *(Fabian, OP-50)*. In Kapitel 3 kennt er ihre Herkunft und ihre Verbindung zum Wesen, das steht in seinen Notizen *(Fabian, 2026-12-12)*.
+
+## Sprechproben
+
+*(Fabian, aus einem KI-Vorschlag, 2026-12-13)*
+
+- „Cognitio Gutta, Professor, Forscher, siebenfach verbessert. Du darfst mich bewundern, aber bitte leise.“ (Abholung, Prolog, Maske)
+- „Du hast nicht gefroren? Interessant. Sehr interessant.“ (schreibt ins Notizbuch, Einführungsgebet, Kapitel 1)
+- „Ich habe dir viel beigebracht, Vita. Das Wichtigste nicht: Wer fragt, bezahlt.“ (allein mit Vita, nach der Reue, Kapitel 3)
+- „Ewig, Vita. Du müsstest nie wieder aufhören zu lernen.“ (Angebot im Finale)
 
 ## Darstellung
 
 - **Asset:** Professor (`docs/creative/figuren/professor-ovatio-gutta/`, Dialoge noch als „Odilo Gernegroß“). Ordnername und Initialen (bisher O. G., jetzt C. G.) passen noch nicht zum neuen Namen.
-- **Leuchtfarbe:** offen. Vorschlag (FG-06): ein Funke in der Farbe der Splitter, nur in einer Szene.
+- **Leuchtfarbe:** mattes, gedämpftes Kupfer. Er ist teilweise leer, darum leuchtet er schwach *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Farbwert **Vorschlag (KI):** `#b0784f`, deutlich dunkler und matter als das Ember-Orange des Erzalchemisten `#ffb35a`. Die Quelle des Assets (`source/prof.py`) nennt noch Magenta.
 - **Gebetsname:** Vorname *Cognitio*, Nachname *Gutta*. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
 
 ## Offen
 
-- **OP-36, OP-75, OP-77** sind entschieden: Angebot ewiges Leben, er glaubt selbst daran. Lehnt Vita ab, versucht er es selbst und wird zu Gold *(Fabian, 2026-12-12)*.
-- **OP-37** ist entschieden: Das Wesen spricht im Finale nicht durch ihn *(Fabian, 2026-12-12, **Benedict mitsehen**)*.
-- **OP-38** ist entschieden: Er will seine Mutter aus Gold zurückholen. Der Wunsch ist zu groß, er wird selbst zu Gold, sonst passiert nichts *(Fabian, 2026-12-12)*.
-- **Leuchtfarbe:** Hat er eine, und welche? Der Export nutzt bis dahin einen Platzhalter. Vorschlag (KI, FG-06): ein Funke in der Farbe der Splitter, nur in einer Szene.
-  **Antwort:**
-- Was passiert mit ihm in den Enden (OP-12)?
+- *(keine offenen Fragen zur Figur)*
 
 ## Ideen (KI-Vorschlag)
 
-- Sein Notizbuch enthält Beobachtungen über Vita und ist später ein Fund.
-- Ein Lehrbuch von Cognitio Gutta ist eines der Werke in der Bibliothek, Quelle eines Kapitelzitats.
+- Ein Lehrbuch von Cognitio Gutta steht in der Bibliothek. Kein Kapitelzitat mehr, die stehen alle fest.
 - Im Finale versteht er nicht, warum jemand Gold ablehnt. Das Wesen versteht Wert nur als Dichte.
