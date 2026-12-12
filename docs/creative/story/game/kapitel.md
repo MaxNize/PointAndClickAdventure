@@ -69,9 +69,9 @@ Früher als eigene Kapitel gedacht. Mit drei Kapiteln wird daraus Inhalt für Ka
 
 *(Fabian, ST-19)* Kommt in Kapitel 2, thematisch vor dem Werwolf, als „Enabler“: An ihr kann der Spieler Homunkuli erahnen *(Fabian, 2026-12-11, OP-41)*.
 
-- Ihr Bruder verschwindet in Kapitel 2, Semester 3, Woche 1 *(Fabian, 2026-12-11)*. Bisher hieß es: seit sechs Monaten „verschwunden“. In Wahrheit hat er leer am Meteor gebetet und ist zu Gold geworden.
+- Ihr Bruder wird in Kapitel 2, Semester 3, Woche 1 zu Gold *(Fabian, 2026-12-11)*. In Wahrheit hat er leer am Meteor gebetet und ist zu Gold geworden. Offiziell ist er heilig geworden. Sie wird skeptisch, weil ihr Bruder ihr zu nahe stand, als dass sie das als Erklärung abkauft *(Treffen, 2026-12-12)*.
 - Sie löst fast alle Probleme mit Splittern, wie eine Sucht. In ihrer Verfassung schafft sie selbst einfache Dinge nicht anders.
-- **Spannung (W-06):** Der Preis der Splitter ist verborgen. Sieht der Spieler ihren Verfall zu früh, ist der Twist verraten. Bisher hieß das: spät. Jetzt kommt sie in Kapitel 2. Sichtbar wird ihre Sucht in einer kurzen Szene in Semester 3, Woche 17. Ob sie „verschwindet“, zeigt sich erst am Ende von Kapitel 2 *(Fabian, 2026-12-11, W-06)*.
+- **Spannung (W-06):** Der Preis der Splitter ist verborgen. Sieht der Spieler ihren Verfall zu früh, ist der Twist verraten. Bisher hieß das: spät. Jetzt kommt sie in Kapitel 2. Sichtbar wird ihre Sucht in einer kurzen Szene in Semester 3, Woche 17. Ob sie zu Gold wird, zeigt sich erst am Ende von Kapitel 2 *(Fabian, 2026-12-11, W-06)*.
 - **Neu durch die Weltlore (Vorschlag, KI):** Sie ist ein „Talent“ aus berühmter Familie. Darum bekommt sie Splitter von der Regierung. Die Regierung testet sie genauso wie Vita, nur ohne Erfolg.
 - Rettung: Vita löst mit ihr den Fall des Bruders, eine Rätselkette. Eine Mindestanzahl der Rätsel muss ohne Splitter gelöst werden. Ohne Rettung wird sie zu Gold, ihre Statue kommt neben die Gedenkstatue des Bruders *(Fabian, 2026-12-11)*.
 

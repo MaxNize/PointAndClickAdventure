@@ -4,8 +4,8 @@
 
 ## Kurzprofil
 
-- **Rolle:** Vorbild der Zimmerpartnerin. Gescheitertes Talent, „verschwunden“, in Wahrheit tot.
-- **Kapitel:** erzählt im Prolog. Verschwindet in Kapitel 2, Semester 3, Woche 1. Seine Schwester erfährt es in Woche 17. Sein Verschwinden ist in Semester 4 ein eigener Fall aus mehreren kleineren Events. In Semester 4 stellt die Akademie eine goldene Statue von ihm zu seinem Gedenken aus *(Fabian, 2026-12-11)*.
+- **Rolle:** Vorbild der Zimmerpartnerin. Gescheitertes Talent, offiziell „heilig geworden“, in Wahrheit tot *(Treffen, 2026-12-12)*.
+- **Kapitel:** erzählt im Prolog. Wird in Kapitel 2, Semester 3, Woche 1 zu Gold. Seine Schwester erfährt in Woche 17, er sei heilig geworden, und glaubt es nicht *(Treffen, 2026-12-12)*. Sein Tod ist in Semester 4 ein eigener Fall aus mehreren kleineren Events. In Semester 4 stellt die Akademie eine goldene Statue von ihm zu seinem Gedenken aus *(Fabian, 2026-12-11)*, eine „Replika der Heiligen“, in Wahrheit er selbst *(Treffen, 2026-12-12)*.
 
 ## Was feststeht
 

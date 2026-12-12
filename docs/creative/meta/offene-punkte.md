@@ -12,15 +12,15 @@ Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Als Nächstes will Fabian 
 2. **EN-03** Gibt es einen Moment, der die Regel lehrt
 3. **OP-07** Vitas Nachname auf der Plakette, wichtig für K3-R02
 4. **OP-43** Steht der Name des Vaters unter dem Zitat von Kapitel 1
-5. **EN-07** Nur zwei Enden oder Zwischenstufen im Epilog
+5. **OP-82** Wer bekommt eine Replika der Heiligen
 
-Danach: **OP-80** Zitat von Kapitel 3 (macht Fabian später), **OP-11** Zahl der Figuren, **OP-03** Begründung für „einmal pro Woche“. Andere Skills: **OP-49** Namen der zwei neuen Schüler (`figur`), **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
+Danach: **EN-07** Nur zwei Enden oder Zwischenstufen, **OP-80** Zitat von Kapitel 3 (macht Fabian später), **OP-11** Zahl der Figuren, **OP-03** Begründung für „einmal pro Woche“. Andere Skills: **OP-49** Namen der zwei neuen Schüler (`figur`), **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
 
 ## Welt und Geschichte
 
 ### OP-03 Wie begründet die Religion „einmal pro Woche“?
 
-Logiklücke 3 der Weltlore. Das Volk braucht einen offiziellen Grund. **Vorschlag:** „Das Feuer braucht Ruhe“ oder „Wer öfter bittet, ist gierig und unwürdig“. Für den zweiten Durchgang ein stiller Hinweis.
+Logiklücke 3 der Weltlore. Das Volk braucht einen offiziellen Grund. Neu: Wer beim Beten zu Gold wird, gilt als heilig geworden *(Treffen, 2026-12-12)*. Die Begründung muss also auch erklären, warum niemand öfter betet, um heilig zu werden. **Vorschlag:** „Das Feuer braucht Ruhe“ oder „Wer öfter bittet, ist gierig und unwürdig“. Für den zweiten Durchgang ein stiller Hinweis.
 
 ### OP-04 Was geschah zwischen 0 und 495 n. Ip?
 
@@ -32,7 +32,7 @@ Offen laut Weltlore: Wann wurde aus der Religion ein Staat, wann wurde die Akade
 
 ### OP-22 Wie wurde vor dem Professor vertuscht?
 
-Logiklücke 2 der Weltlore. Der Hausmeister ist der erste Homunkulus, die Welt gibt es aber seit 511 Jahren. **Vorschlag:** Vorher gab es nur Vertuschen und „Verschwinden“. Homunkuli sind die neue, bessere Methode des Professors. Darum ist er für die Familie so wertvoll. Das Gold kam vorher von Leeren, die beim Beten zu Gold wurden.
+Logiklücke 2 der Weltlore. Der Hausmeister ist der erste Homunkulus, die Welt gibt es aber seit 511 Jahren. **Vorschlag:** Vorher gab es nur Vertuschen: Wer beim Beten zu Gold wurde, war „heilig geworden“ *(Begriff: Treffen, 2026-12-12)*. Homunkuli sind die neue, bessere Methode des Professors, denn zu viele Heilige würden auffallen. Darum ist er für die Familie so wertvoll. Das Gold kam vorher von Leeren, die beim Beten zu Gold wurden.
 
 ### OP-24 Wie beten Menschen, die weit weg vom Meteor leben?
 
@@ -41,6 +41,10 @@ Logiklücke 2 der Weltlore. Der Hausmeister ist der erste Homunkulus, die Welt g
 ### OP-08 Gebetsnamen der Gründerfamilie
 
 Wenn die Familie nicht betet, hat sie dann Gebetsnamen? **Vorschlag:** Ihre Kinder beten genau einmal, für den Urwunsch, und nie wieder.
+
+### OP-82 Wer bekommt eine Replika der Heiligen?
+
+Entschieden: Wer beim Beten zu Gold wird, gilt als heilig geworden. Manche werden als „Replika der Heiligen“ ausgestellt, in Wahrheit ihre Goldversion, z. B. der Bauer und der Bruder der Zimmerpartnerin *(Treffen, 2026-12-12)*. Offen: Wer bekommt eine, wo stehen sie, und was erzählt die Religion über den fehlenden Körper? **Optionen (KI):** A) Nur Berühmte, wie der Bauer und Kinder bekannter Familien. Das Gold der anderen geht in den Tresor. B) Jeder Heilige bekommt eine, die Halle wird immer voller. C) Nur die Akademie stellt Replika aus, für ihre eigenen Leute. **Vorschlag:** A. Das passt zum Tresor als Reichtum der Familie und erklärt, warum die Statue der Zimmerpartnerin neben der ihres Bruders steht. Zum Körper: „Das Feuer hat ihn zu sich genommen“ (Idee aus [bauer.md](../figuren/bauer/bauer.md#ideen-ki-vorschlag)).
 
 ## Regeln von Seele und Homunkuli
 

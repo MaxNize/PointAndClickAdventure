@@ -48,7 +48,7 @@ Offen: Wie heißt das Gesetz in der Welt? „Äquivalenter Tausch“ ist ein fre
 |---|---|---|
 | **Homunkulus:** Der Professor ersetzt ihn, der Körper wird zu Gold. | Leere, deren Fehlen auffallen würde | nein |
 | **Verliese:** Er wird weggesperrt, an ihm wird experimentiert. | nur Leere, die niemand vermisst | ja |
-| **„Verschwunden“:** Er ist tot, es heißt, er sei einfach weg. | z. B. gescheiterte Talente wie der Bruder der Zimmerpartnerin | nein |
+| **„Heilig geworden“:** Er ist beim Beten zu Gold geworden, also tot. Es heißt, er sei ein Heiliger geworden. Manche werden als „Replika der Heiligen“ ausgestellt, in Wahrheit ihre Goldversion *(Treffen, 2026-12-12)*. | jeder, der beim Beten zu Gold wird und nicht ersetzt wurde, z. B. gescheiterte Talente wie der Bruder der Zimmerpartnerin | nein |
 | **Einfach leer:** Er tut nichts mehr. | gescheiterte Talente | ja |
 
 In den Verliesen erforscht die Regierung z. B., was passiert, wenn ein Leerer betet. *(Benedict, NA-11, AL-11)*

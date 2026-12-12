@@ -21,10 +21,10 @@ Erste komische und ungewöhnliche Dinge passieren. Umfasst ein Schuljahr, also z
 
 *(Fabian, 2026-12-11)*
 
-- **Woche 1:** Vita erzählt der [Zimmerpartnerin](../../figuren/zimmerpartnerin/zimmerpartnerin.md), wie sie den [Hausmeister](../../figuren/hausmeister/hausmeister.md) nachts reglos am Meteor gesehen hat (Anknüpfung an das Ende von Kapitel 1, ST-35). Parallel verschwindet der [Bruder der Zimmerpartnerin](../../figuren/bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md), damit alles chronologisch Sinn ergibt. Er wird beim Beten sofort zu Gold, der Professor kommt zu spät, um ihn zu ersetzen. Danach sucht der Professor gezielt Menschen, die kurz davor sind, leer zu werden *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-02)*.
+- **Woche 1:** Vita erzählt der [Zimmerpartnerin](../../figuren/zimmerpartnerin/zimmerpartnerin.md), wie sie den [Hausmeister](../../figuren/hausmeister/hausmeister.md) nachts reglos am Meteor gesehen hat (Anknüpfung an das Ende von Kapitel 1, ST-35). Parallel stirbt der [Bruder der Zimmerpartnerin](../../figuren/bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md), damit alles chronologisch Sinn ergibt. Er wird beim Beten sofort zu Gold, der Professor kommt zu spät, um ihn zu ersetzen. Danach sucht der Professor gezielt Menschen, die kurz davor sind, leer zu werden *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-02)*. Offiziell ist der Bruder heilig geworden, wie jeder, der beim Beten zu Gold wird *(Treffen, 2026-12-12)*.
 - **Woche 1:** neue Vorlesung ***Fortgeschrittene Alchemie***, in der neue Rezepte beigebracht werden. Damit das erste kleine Rätsel. Wer sie hält, ist offen.
 - **Woche 4:** Der Krankenflügel wird eingerichtet. Angekündigt wird Hilfe für alle, die sich schwermütig fühlen, unter Aufsicht des [Professors](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md) und der [Heilkunde-Professorin](../../figuren/heilkunde-professorin/heilkunde-professorin.md). Dazu eine kleine Questreihe für den Professor mit 2 Rätseln. Der Professor beginnt, das Phänomen weiter zu untersuchen. Daher kommt sein schleichender Stimmungswandel. Unter den Schwermütigen ist die Bibliothekarin, der Professor beobachtet sie *(Fabian, OP-57)*. Als Lob für die Questreihe bekommt Vita einen Splitter *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06)*.
-- **Woche 17:** Die Zimmerpartnerin erfährt, dass ihr Bruder verschwunden ist. Sie erzählt es Vita noch nicht. In einer kurzen Szene erledigt sie etwas und verwendet dabei einen Splitter. Damit wird ihre Splitter-Sucht zum ersten Mal sichtbar *(Fabian, W-06)*.
+- **Woche 17:** Die Zimmerpartnerin erfährt, dass ihr Bruder heilig geworden ist. Sie wird skeptisch, weil ihr Bruder ihr zu nahe stand, als dass sie das als Erklärung abkauft *(Treffen, 2026-12-12)*. Sie erzählt es Vita noch nicht. In einer kurzen Szene erledigt sie etwas und verwendet dabei einen Splitter. Damit wird ihre Splitter-Sucht zum ersten Mal sichtbar *(Fabian, W-06)*.
 - **Woche 20:** Abschluss des Semesters, Notenvergabe. Wer sich stark geleert hat, bekommt schlechtere Noten.
 - **Woche 20, nach der Notenvergabe:** Gutta und der [Kommunikator](../../figuren/kommunikator/kommunikator.md) laden Vita zum Anwesen der [Gründerfamilie](../../figuren/gruenderfamilie/gruenderfamilie.md) ein. Die Familie bietet ihr für die Zeit nach dem Abschluss eine Forschungsstelle am Meteor an, im inneren Kreis *(Fabian, aus einem KI-Vorschlag, OP-50)*. Dazu schenkt sie Vita einen Splitter *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06)*. Gutta nutzt die Chance, um herumzuschnüffeln: Er verschwindet kurz und kommt später im Anwesen wieder dazu. Er findet alte Aufzeichnungen, dass im Meteor etwas lebt, und Unterlagen über Vita *(Fabian, aus einem KI-Vorschlag, OP-50)*.
 - **Danach:** Ferien und Zeitsprung zum ersten Tag von Semester 4.
@@ -33,14 +33,14 @@ Erste komische und ungewöhnliche Dinge passieren. Umfasst ein Schuljahr, also z
 
 Hauptfokus des Kapitels *(Fabian)*. Fest steht:
 
-- **Gedenkstatue:** In der Akademie wird eine goldene Statue des Bruders zu seinem Gedenken ausgestellt *(Fabian)*.
-- **Der Fall des Bruders:** mehrere kleinere Events, darunter der gesperrte Kellerflügel. Vita und die Zimmerpartnerin finden nur heraus, dass er am Meteor war und „verschwunden“ hier etwas anderes heißt. Die ganze Wahrheit bleibt für Kapitel 3 *(Fabian, aus KI-Vorschlägen, OP-46, OP-48)*.
+- **Gedenkstatue:** In der Akademie wird eine goldene Statue des Bruders zu seinem Gedenken ausgestellt *(Fabian)*. Sie ist eine „Replika der Heiligen“: angeblich eine Nachbildung, in Wahrheit seine Goldversion *(Treffen, 2026-12-12)*.
+- **Der Fall des Bruders:** mehrere kleinere Events, darunter der gesperrte Kellerflügel. Vita und die Zimmerpartnerin finden nur heraus, dass er am Meteor war und „heilig geworden“ hier etwas anderes heißt *(Treffen, 2026-12-12)*. Die ganze Wahrheit bleibt für Kapitel 3 *(Fabian, aus KI-Vorschlägen, OP-46, OP-48)*.
 - **Der Werwolf-Fall:** mehrere kleinere Events, die Anklage am Ende. Das Gerücht spricht nicht von Homunkuli, nur von Leuten, die „nicht mehr sie selbst“ sind. Nur Vita und die Zimmerpartnerin verstehen, was gemeint ist *(Fabian, aus einem KI-Vorschlag, OP-28)*.
 - **Der Werwolf** ist eine erwachsene Nebenfigur, die der Professor zum Homunkulus gemacht hat *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Es ist die Bibliothekarin. Der Professor macht sie in den Ferien vor Semester 4 zum Homunkulus, damit der Homunkulus nicht zu lange schon existiert und in Semester 4 neu ist *(Fabian, 2026-12-11, OP-53)*. Sie ist in Semester 3 schwermütig im Krankenflügel, der Professor beobachtet sie dort. In den Ferien betet sie sich leer *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-57)*.
 - **Der Professor:** Beim Erschaffen dieses Homunkulus sagt der „ausbreiten“. Ab da beginnt der Professor zu bereuen *(Fabian, 2026-12-11)*. Über Semester 4 wirkt er immer mehr in Gedanken vertieft, als ob er sich hinterfragt. Am Ende des Werwolf-Falls bereut er, egal wie der Fall ausgeht. Die Auswirkungen seiner Reue sind am Anfang von Kapitel 3 wichtig *(Fabian, 2026-12-11, OP-40, **Mahmud mitsehen**)*.
 - **Strafe:** Wer am Ende angeklagt wird, bekommt einen Akademieverweis auf Lebenszeit statt geopfert zu werden. Das trifft auch Erwachsene, sie dürfen dort nicht mehr arbeiten *(Fabian, 2026-12-11, **Benedict mitsehen**)*.
 - **Ende des Kapitels** *(Fabian, 2026-12-11)*:
-  1. Ob die Zimmerpartnerin „verschwindet“, zeigt sich erst am Ende des Kapitels. Ihre Statue ist am Anfang von Kapitel 3 zu sehen.
+  1. Ob die Zimmerpartnerin zu Gold wird, zeigt sich erst am Ende des Kapitels. Ihre Statue ist am Anfang von Kapitel 3 zu sehen.
   2. Vita hat Geburtstag, ist alt genug und darf die Box öffnen. Das hängt an ihrem Alter, nicht mehr am Schuljahr *(Fabian, 2026-12-11, ST-07)*. Sie wird 18, damit sie es als Erwachsene erfährt *(Fabian, 2026-12-11, OP-55)*. Sie erfährt, was ihre Eltern wissen: ein spannender Reveal ([Brief der Eltern](../story-outline/storyoutline.md#5-gegen-ende-der-brief)).
   3. Direkt danach schiebt jemand einen Brief ohne Absender unter der Tür durch. Darin steht: Wenn Vita die Wahrheit erfahren will, soll sie zu Zeitpunkt X an Ort X sein. Der Brief ist von Gutta. Ende von Kapitel 2.
 
@@ -50,9 +50,9 @@ Passt *(Fabian, 2026-12-11)*, mit den Änderungen beim Werwolf: Verweis statt Op
 
 | Woche | Was passiert |
 |---|---|
-| 1 | Rückkehr. Die Zimmerpartnerin erzählt Vita endlich vom Bruder. In der Halle steht seine Gedenkstatue. Gutta wirkt abwesend. |
+| 1 | Rückkehr. Die Zimmerpartnerin erzählt Vita endlich vom Bruder. In der Halle steht seine Gedenkstatue, die Replika des Heiligen. Gutta wirkt abwesend. |
 | 2 bis 6 | Fall des Bruders: seine letzten Tage. Zeugen sahen ihn nachts am Meteor, der Hausmeister war auch dort. Erste Rätsel der Kette. |
-| 7 und 8 | Kellerflügel: Die beiden folgen dem Hausmeister nachts nach unten, hören Geräusche, verstehen, dass „verschwunden“ etwas anderes heißt. Das Seltsame am Hausmeister: Er betet nie, sein Material fühlt sich für Vita falsch an. Letzte Rätsel der Kette. |
+| 7 und 8 | Kellerflügel: Die beiden folgen dem Hausmeister nachts nach unten, hören Geräusche, verstehen, dass „heilig geworden“ etwas anderes heißt. Das Seltsame am Hausmeister: Er betet nie, sein Material fühlt sich für Vita falsch an. Letzte Rätsel der Kette. |
 | 9 | Das Gerücht kommt auf: Jemand an der Akademie sei „nicht mehr er selbst“. |
 | 10 | Der Kommunikator kündigt für das Semesterende eine Anhörung an. Wer jemanden verdächtigt, soll ihn melden. |
 | 11 bis 16 | Werwolf-Fall: Vita prüft die Verdächtigen, siehe unten. |
@@ -93,7 +93,7 @@ Aus einem Vorschlag (KI), im Grundsatz in Ordnung *(Fabian, 2026-12-11)*, die Ve
 | Wer ist in Gefahr | Zimmerpartnerin, wer im Werwolf-Fall zu Unrecht angeklagt wird |
 | Wie die Gefahr entsteht | Zimmerpartnerin: Sie löst Probleme mit Splittern wie eine Sucht *(Fabian, ST-19)* |
 | Orte | Vorlesungsraum Fortgeschrittene Alchemie, Krankenflügel, Anwesen der Gründerfamilie, Halle mit der Gedenkstatue, Kellerflügel, Ort der Anhörung, Vitas Zimmer *(aus Fabians Ablauf)* |
-| Ablauf | Semester 3: Erlebnis am Meteor, der Bruder verschwindet, Fortgeschrittene Alchemie → Krankenflügel, Questreihe → Splitter-Szene → Notenvergabe, Anwesen → Ferien. Semester 4: Fall des Bruders → Werwolf-Fall → Reue des Professors → Ausgang Zimmerpartnerin → Box → Brief von Gutta |
+| Ablauf | Semester 3: Erlebnis am Meteor, der Bruder wird „heilig“, Fortgeschrittene Alchemie → Krankenflügel, Questreihe → Splitter-Szene → Notenvergabe, Anwesen → Ferien. Semester 4: Fall des Bruders → Werwolf-Fall → Reue des Professors → Ausgang Zimmerpartnerin → Box → Brief von Gutta |
 | Rätsel | Semester 3: 1 in Fortgeschrittener Alchemie, 2 in der Questreihe für den Professor. Semester 4: Rätselkette im Fall des Bruders, Werwolf |
 | Splitter | zwei: einer als Lob für Guttas Questreihe (Semester 3, Woche 4), einer als Geschenk der Gründerfamilie auf dem Anwesen (Woche 20) *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06)*. Etwa zwei pro Kapitel *(Benedict, Arbeitsannahme)* |
 | Hinweise auf den Professor und die Regierung | Krankenflügel unter seiner Aufsicht, sein schleichender Stimmungswandel, er schnüffelt im Anwesen, das Angebot der Familie, die Gedenkstatue, sein Brief am Ende |

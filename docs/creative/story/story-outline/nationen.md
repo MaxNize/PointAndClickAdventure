@@ -36,7 +36,7 @@ Die Gründerfamilie strebt nach immer mehr Macht. Ihr Reichtum ist das Gold der 
 | Das Volk | nein | nein |
 
 - **Das Volk ist in allem unwissend.** Es weiß nichts von der Seele, nichts vom Preis des Betens und nichts von „richtigem“ oder „falschem“ Beten. Leere hält es für „Schwermut“.
-- Verschwindet eine Person, wird es vertuscht.
+- Wird jemand beim Beten zu Gold, heißt es, er sei ein Heiliger geworden. Das ersetzt „verschwunden“ *(Treffen, 2026-12-12)*.
 
 ### Warum das Volk in 511 Jahren nichts merkt
 
@@ -52,8 +52,9 @@ Die Gründerfamilie strebt nach immer mehr Macht. Ihr Reichtum ist das Gold der 
 
 - Die Regierung macht das Beten sehr attraktiv und hat eine Religion darum gebaut. *(Benedict, NA-05)*
 - Der Bauer aus dem Intro hat sie verkündet. *(Konzeptidee Intro)*
-- Der Bauer ist ihr Heiliger. Sie verschweigt, dass er beim Beten zu Gold wurde. *(Mahmud und Fabian, OP-01)*
-- Keine Statue des Heiligen. Ein Lied über ihn: „die Lied-Idee klingt gut“. *(Mahmud und Fabian, OP-34)*
+- Der Bauer ist ihr erster Heiliger. Sie verschweigt, dass er beim Beten zu Gold wurde. *(Mahmud und Fabian, OP-01)*
+- **Heilig werden:** Jeder, der beim Beten zu Gold wird, ist offiziell ein Heiliger geworden. Manche stellt die Religion als „Replika der Heiligen“ aus. Angeblich ist das eine goldene Nachbildung, in Wahrheit ist es die Goldversion der Person. Beispiele: der Bauer aus dem Jahr 0 und der Bruder der Zimmerpartnerin *(Treffen, 2026-12-12)*.
+- ~~Keine Statue des Heiligen~~: Der Bauer steht als Replika aus *(Treffen, 2026-12-12, **Mahmud mitsehen**)*. Ein Lied über ihn: „die Lied-Idee klingt gut“. *(Mahmud und Fabian, OP-34)*
 
 Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):** Die Geschichte des Bauern erzählen Kinderlieder, ohne den Teil mit den Schlägen und der Steuer.
 
@@ -79,7 +80,7 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):**
 *(Fabian, Weltlore 8)*
 
 - Sie verlieren Seele, bis sie „unbrauchbar“ sind.
-- Manche „verschwinden“: In Wahrheit sind sie tot. Beispiel: der Bruder der Zimmerpartnerin.
+- Manche beten weiter, werden zu Gold und gelten als „heilig geworden“ *(Treffen, 2026-12-12)*. Beispiel: der Bruder der Zimmerpartnerin.
 - Andere sind einfach leer und tun nichts mehr.
 
 ### Personen an der Akademie

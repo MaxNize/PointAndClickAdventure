@@ -36,7 +36,7 @@ Gegenbild: Ein Homunkulus ist eine **lodernde Flamme**. Der letzte Wunsch brennt
 
 | Ebene | Wer glaubt was | Die Wahrheit |
 |---|---|---|
-| Volk | Beten ist ein Segen, einmal pro Woche erlaubt. Leere sind „schwermütig“. Der Bauer ist ein Heiliger. | Jedes Beten kostet Seele. Leere werden ersetzt oder vertuscht. Der Heilige war das erste Opfer *(Mahmud und Fabian, OP-01)*. |
+| Volk | Beten ist ein Segen, einmal pro Woche erlaubt. Leere sind „schwermütig“. Wer beim Beten zu Gold wird, ist ein Heiliger geworden, der Bauer als Erster *(Treffen, 2026-12-12)*. | Jedes Beten kostet Seele. Leere werden ersetzt oder vertuscht. Der Heilige war das erste Opfer *(Mahmud und Fabian, OP-01)*. Die Heiligen sind Tote, ihre Replika sind sie selbst *(Treffen, 2026-12-12)*. |
 | Gründerfamilie | Sie hält die Fäden: kennt den Preis, lässt andere beten, sammelt das Gold, sucht einen Menschen ohne Preis. | Sie weiß nichts vom Wesen. Der Mensch, den sie sucht, ist der Wirt, den das Wesen braucht. |
 | Professor | Er durchschaut die Regierung *(Treffen)* und glaubt, mit seiner Forschung verbrauchte Seele zurückgeben zu können *(Mahmud und Fabian, OP-30)*. | Mit jedem Homunkulus stärkt er das Wesen. Das erfährt er erst an seinem Wendepunkt *(Mahmud und Fabian, OP-29)*, am Ende von Kapitel 2 *(Fabian, 2026-12-11, OP-40, **Mahmud mitsehen**)*. |
 
@@ -47,7 +47,7 @@ Gegenbild: Ein Homunkulus ist eine **lodernde Flamme**. Der letzte Wunsch brennt
 **Vorschlag (KI):**
 
 1. **Erster Durchgang, Anfang:** Der Meteor ist ein Wunder. Splitter sind Hilfe. Vita ist begabt.
-2. **Erster Durchgang, Mitte:** Leute verändern sich. Ein Bruder ist „verschwunden“. Graue Dialogoptionen tauchen auf.
+2. **Erster Durchgang, Mitte:** Leute verändern sich. Ein Bruder ist „heilig geworden“, seine Schwester glaubt es nicht *(Treffen, 2026-12-12)*. Graue Dialogoptionen tauchen auf.
 3. **Erster Durchgang, Ende:** Brief, Angebot, Midas oder Erwachen. Der Spieler versteht den Preis.
 4. **Zweiter Durchgang:** Intro, Zitate, Hausmeister, Professor und Kommunikator lesen sich neu.
 

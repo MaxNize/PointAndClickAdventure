@@ -14,7 +14,9 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Zu Gold werden** | Was passiert, wenn ein Leerer betet: Der Körper zahlt und wird zu Material. Auch das Schicksal jedes Homunkulus-Opfers. Nicht umkehrbar. |
 | **Einmal pro Woche** | Die Regel der Religion, wie oft man beten darf. Hält das Leerwerden langsam. |
 | **Gebetssteuer** | Steuer des Adels auf das Beten, im Intro der Anfang der Regierung. |
-| **Der Heilige** | Der Bauer aus dem Intro, erster Beter und erstes Opfer. Wurde als Erster zu Gold. Die Religion verehrt ihn und verschweigt, woran er starb. Name offen (ZL-03). |
+| **Der Heilige** | Der Bauer aus dem Intro, erster Beter und erstes Opfer. Wurde als Erster zu Gold. Die Religion verehrt ihn als ersten Heiligen und verschweigt, woran er starb. Name offen (ZL-03). |
+| **Heilig geworden** | Offizielle Erklärung, wenn jemand beim Beten zu Gold wird. In Wahrheit ist er tot (Treffen, 2026-12-12). Ersetzt „verschwunden“. |
+| **Replika der Heiligen** | Goldene Figur eines Heiligen, die die Religion ausstellt. Angeblich eine Nachbildung, in Wahrheit die Goldversion der Person selbst, z. B. der Bauer oder der Bruder der Zimmerpartnerin (Treffen, 2026-12-12). |
 | **Splitter** | Teil des Meteors und des Wesens. Löst im Spiel ein Rätsel sofort, kostet verborgen Seele. Nur „Talente“ bekommen welche. |
 | **Talent** | Wen die Regierung für eine starke Seele hält. Bekommt Splitter, angeblich zur Förderung. |
 | **Kompatibel** | Ein Mensch, der beim Beten nicht leer wird. Ziel der Regierung. Vita ist Kandidatin. |
@@ -27,7 +29,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Hive Mind** | Alle Homunkuli sind über ihren Splitter-Kern Ableger eines gemeinsamen Geistes, des Wesens. |
 | **Nährschlamm** | Erde und Wasser. Zutat im Spiel und Körper der Homunkuli. |
 | **Verliese** | Wo die Regierung Leere wegsperrt, die niemand vermisst, und an ihnen forscht. |
-| **„Verschwunden“** | Vertuschung für Tote, meist gescheiterte Talente. |
+| **„Verschwunden“** | *Gestrichen* (2026-12-12): früher die Vertuschung für Tote. Jetzt heißt es „heilig geworden“. |
 | **Tresor** | Wo die Gründerfamilie das Gold der Opfer aufbewahrt. Ihr Reichtum. |
 | **Gründerfamilie** | Herrscherfamilie an der Spitze von Religion und Staat, der Adel aus dem Intro. Kennt den Preis, betet nicht. |
 | **Rebellion** | Widerstand gegen die Regierung, angeführt von Vitas leiblichem Vater. Will das Volk mit der Wahrheit wecken, damit niemand mehr betet, und die Regierung stürzen. |
@@ -52,7 +54,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Plakettenkunde** | Vorlesung über Gebetsnamen: Urwunsch und Material auf der Plakette lesen. |
 | **Fortgeschrittene Alchemie** | Vorlesung ab Kapitel 2, Semester 3, bringt neue Rezepte. Wer sie hält, ist offen. |
 | **Akademieverweis** | Strafe im Werwolf-Fall: Wer angeklagt wird, darf die Akademie auf Lebenszeit nicht mehr betreten, auch Erwachsene, die dort dann nicht mehr arbeiten dürfen. |
-| **Gedenkstatue** | Goldene Statue des Bruders der Zimmerpartnerin, ab Kapitel 2, Semester 4 in der Akademie ausgestellt. In Wahrheit ist sie er selbst. |
+| **Gedenkstatue** | Goldene Statue des Bruders der Zimmerpartnerin, ab Kapitel 2, Semester 4 in der Akademie ausgestellt. Eine Replika der Heiligen, in Wahrheit ist sie er selbst. |
 | **Krankenflügel** | Ab Kapitel 2, Semester 3, Woche 4: Hilfe für alle, die sich „schwermütig“ fühlen, unter Aufsicht von Gutta und der Heilkunde-Professorin. |
 | **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium, beim Ausflug der ersten Religionsvorlesung in Kapitel 1, Woche 1. |
 | **Midas** | Das schlechte Ende: Vita verbindet sich mit dem Meteor oder kann nicht mehr ablehnen, er verschlingt die Welt, alles wird zu Gold. |

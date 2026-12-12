@@ -84,11 +84,11 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 | 2 | Klassenclown | 2 | übernimmt im Projekt selbst den Splitter | betet öfter, um das Gefühl wiederzuhaben, Homunkulus | 2, 1 |
 | 3 | armes Mädchen | 4 | nimmt sie nach dem Dazwischengehen mit zu den Freunden | Der Bully, ein Talent, lässt sie seine Aufgaben mit seinem Splitter erledigen. Sie traut sich nicht, Nein zu sagen. Leer, von niemandem vermisst: Verliese. | 2, 5 |
 | 4 | Schüler mit kranker Mutter | 6 | bringt ihm einen Brief: Seiner Mutter geht es besser | Er fährt heim und gibt in einem einzigen Gebet seine Seele für sie. | 3 |
-| 5 | ehrgeiziger Mitschüler | 19 | löst die Aufgabe selbst und glänzt, während der Kommunikator zuschaut | Hält sie sich zurück, fällt er auf, wird Talent, scheitert und „verschwindet“ wie der Bruder der Zimmerpartnerin. | 4 |
+| 5 | ehrgeiziger Mitschüler | 19 | löst die Aufgabe selbst und glänzt, während der Kommunikator zuschaut | Hält sie sich zurück, fällt er auf, wird Talent, scheitert, wird beim Beten zu Gold und gilt als „heilig geworden“ wie später der Bruder der Zimmerpartnerin *(Treffen, 2026-12-12)*. | 4 |
 
 Nr. 2 bis 5: *Fabian, aus KI-Vorschlägen, 2026-12-10*. Nr. 5 zieht dabei den Blick der Regierung noch stärker auf Vita.
 
-**Wege zum Opfer** (aus [alchemie.md](../story-outline/alchemie.md)): (1) zu oft beten, (2) Splitter benutzen, (3) ein einziges großes Gebet für einen anderen Menschen, denn Seele geht nur gegen Seele, (4) als Talent Splitter bekommen, scheitern und „verschwinden“, (5) leer und von niemandem vermisst, dann Verliese. **Nicht:** Wer den Willen verliert, hat deshalb keine schwächere Seele, denn Wille kann auch nur kurz verloren gehen *(Fabian, 2026-12-10)*.
+**Wege zum Opfer** (aus [alchemie.md](../story-outline/alchemie.md)): (1) zu oft beten, (2) Splitter benutzen, (3) ein einziges großes Gebet für einen anderen Menschen, denn Seele geht nur gegen Seele, (4) als Talent Splitter bekommen, scheitern und „heilig werden“ *(Treffen, 2026-12-12)*, (5) leer und von niemandem vermisst, dann Verliese. **Nicht:** Wer den Willen verliert, hat deshalb keine schwächere Seele, denn Wille kann auch nur kurz verloren gehen *(Fabian, 2026-12-10)*.
 
 ## Semester 2
 
@@ -97,7 +97,7 @@ Nr. 2 bis 5: *Fabian, aus KI-Vorschlägen, 2026-12-10*. Nr. 5 zieht dabei den Bl
 - **Woche 1:** Rückkehr an die Akademie. Erstes Gespräch mit der Zimmerpartnerin, sie reden darüber, was sie in den Ferien gemacht haben.
 - **Ab jetzt** merkt man bei manchen, nicht bei vielen, dezent, dass sie leerer werden.
 - **Neue Vorlesungen** *(Fabian, aus KI-Vorschlägen)*:
-  - ***Incendiumkunde*** bei [Gutta](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md): was der Meteor ist, nach den Lügen der Regierung (der Meteor als Geschenk, der Heilige, Leere als „Schwermut“). Gutta lehrt Lügen, die er durchschaut. Beim zweiten Durchgang hört man das bei jedem Satz.
+  - ***Incendiumkunde*** bei [Gutta](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md): was der Meteor ist, nach den Lügen der Regierung (der Meteor als Geschenk, die Heiligen, Leere als „Schwermut“). Gutta lehrt Lügen, die er durchschaut. Beim zweiten Durchgang hört man das bei jedem Satz.
   - ***Heilkunde*** bei der [Heilkunde-Professorin](../../figuren/heilkunde-professorin/heilkunde-professorin.md): „Schwermut“ als Krankheit, es gibt mehr Fälle. Ihre Heiltränke stehen im Rezeptbuch, das braucht Rettung 7.
   - ***Plakettenkunde:*** Gebetsnamen lesen, Urwunsch und Material. Erklärt, wie Vita Fremde über ihre Materialnamen erkennt.
 - **Wochen:** Incendiumkunde ab Woche 2, Heilkunde ab Woche 5 (vor Rettung 7), Plakettenkunde ab Woche 13 (vor Rettung 9) *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.

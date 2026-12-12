@@ -22,14 +22,14 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Vitas leibliche Mutter | gab ihre ganze Seele für Vitas Leben, tot | bestätigt | [vitas-mutter.md](vitas-mutter/vitas-mutter.md) |
 | Vitas leiblicher Vater | *Vox Atramentum* (Fabian, 2026-12-12). Lebt, glaubt Vita tot, führt die Rebellion an. Trifft Vita in Kapitel 3 und geht mit ihr ins Finale. Dichter als Idee | bestätigt | [vitas-vater.md](vitas-vater/vitas-vater.md) |
 | Die Mutter des Professors | hat sich durch Beten geleert, Kern seiner Vorgeschichte | bestätigt | [mutter-des-professors.md](mutter-des-professors/mutter-des-professors.md) |
-| Der Bruder der Zimmerpartnerin | Top-Absolvent, leer gebetet, zu Gold, „verschwunden“ | bestätigt | [bruder-der-zimmerpartnerin.md](bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md) |
+| Der Bruder der Zimmerpartnerin | Top-Absolvent, leer gebetet, zu Gold, offiziell „heilig geworden“, als Replika ausgestellt (Treffen, 2026-12-12) | bestätigt | [bruder-der-zimmerpartnerin.md](bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md) |
 
 ## Welt und Macht
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
 | Die Gründerfamilie und der Herrscher | der Adel aus dem Intro, regiert, kennt den Preis, sammelt Gold | bestätigt, Namen offen | [gruenderfamilie.md](gruenderfamilie/gruenderfamilie.md) |
-| Der Bauer | erster Beter, verkündet die Religion, wird als Erster zu Gold und zum Heiligen (Intro, OP-01) | bestätigt (Intro) | [bauer.md](bauer/bauer.md) |
+| Der Bauer | erster Beter, verkündet die Religion, wird als Erster zu Gold und zum Heiligen (Intro, OP-01), steht als Replika der Heiligen aus (Treffen, 2026-12-12, **Mahmud mitsehen**) | bestätigt (Intro) | [bauer.md](bauer/bauer.md) |
 | Der Hausmeister | erster Homunkulus, schon bei Spielbeginn ersetzt | bestätigt | [hausmeister.md](hausmeister/hausmeister.md) |
 | Der Kommunikator | Verbindungsmann der Regierung, Spitzel, Hyperfokus auf Vita. Geht in Kapitel 1, Woche 2 zu Gutta (Fabian, 2026-12-10) | Vorschlag | [kommunikator.md](kommunikator/kommunikator.md) |
 
@@ -54,7 +54,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Das arme Mädchen | wird gemobbt, nimmt alles hin. In Kapitel 1, Woche 4 vom Bully gemobbt, passive Rettung (Fabian, 2026-12-10) | Vorschlag | [armes-maedchen.md](armes-maedchen/armes-maedchen.md) |
 | Der Klassenclown | gute Laune, mit allen gut außer dem Bully. In Kapitel 1, Woche 2 mit Vita in einer Projektgruppe und ähnlich in Gefahr wie der Mitschüler (Fabian, 2026-12-10) | Vorschlag | [klassenclown.md](klassenclown/klassenclown.md) |
 | Der Schüler mit kranker Mutter | Kapitel 1, Woche 6: Vita bringt ihm einen Brief. Sonst gibt er seine Seele für die Mutter (Fabian, 2026-12-10). Vielleicht aus dem NPC-Pool | Vorschlag, Datei fehlt | – |
-| Der ehrgeizige Mitschüler | Kapitel 1, Prüfungswoche: Glänzt Vita nicht, wird er Talent und „verschwindet“ (Fabian, 2026-12-10). Vielleicht aus dem NPC-Pool | Vorschlag, Datei fehlt | – |
+| Der ehrgeizige Mitschüler | Kapitel 1, Prüfungswoche: Glänzt Vita nicht, wird er Talent und wird zu Gold, offiziell „heilig geworden“ (Fabian, 2026-12-10, Begriff: Treffen, 2026-12-12). Vielleicht aus dem NPC-Pool | Vorschlag, Datei fehlt | – |
 | Der Lehrling | Nebenfigur, Rolle offen | Asset | [lehrling.md](lehrling/lehrling.md) |
 
 ## Weitere Assets

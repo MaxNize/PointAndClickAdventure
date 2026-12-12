@@ -60,27 +60,27 @@ Mein Vorschlag: B, verrät nichts, und in Kapitel 3 erfährt Vita, dass das Lied
 
 <sub>Details: [OP-43](offene-punkte.md#op-43-wie-heißt-vitas-vater-und-wie-steht-er-unter-dem-zitat-von-kapitel-1)</sub>
 
-## 5. Nur zwei Enden, oder Zwischenstufen?
+## 5. Wer bekommt eine Replika der Heiligen?
 
-Es gibt *Midas* und *Erwachen*. Offen ist, ob die Zahl der Geretteten mehr ändert.
+Die Replika des Bruders steht in Kapitel 2 in der Halle. Offen ist, ob jeder Heilige so ausgestellt wird.
 
-- **A** Zwei Enden. Die Geretteten tauchen in den Standbildern des Abspanns auf.
-- **B** Zwei Enden, aber *Erwachen* hat zwei Stufen, je nachdem, wie viele gerettet wurden.
-- **C** Nur zwei Enden, sonst nichts.
+- **A** Nur Berühmte, wie der Bauer oder Kinder bekannter Familien. Das Gold der anderen kommt in den Tresor.
+- **B** Jeder Heilige bekommt eine.
+- **C** Nur die Akademie stellt Replika aus, für ihre eigenen Leute.
 
-Mein Vorschlag: A, wenig Aufwand, und der Spieler sieht, was er erreicht hat.
+Mein Vorschlag: A, passt zum Tresor und erklärt, warum die Zimmerpartnerin neben ihrem Bruder steht.
 
 **Deine Antwort:**
 
-<sub>Details: [EN-07](../story/game/enden-und-hinweise.md#die-enden)</sub>
+<sub>Details: [OP-82](offene-punkte.md#op-82-wer-bekommt-eine-replika-der-heiligen)</sub>
 
 ## Zuletzt entschieden
 
+- „Verschwunden“ heißt jetzt „heilig geworden“, manche Tote stehen als Replika der Heiligen aus (Treffen, 2026-12-12).
 - Vitas Vater heißt *Vox Atramentum* (Fabian, 2026-12-12).
 - Das gute Ende heißt *Erwachen* (Fabian, 2026-12-12).
 - Homunkuli erkennt man an Dialog, Gang und einem Bildhinweis, erst kaum merkbar, dann deutlicher (Fabian, 2026-12-12).
 - Der Abspann ist ein Schattentheater aus Standbildern, bei Midas golden (Fabian, 2026-12-12).
-- Das Wesen hat keinen eigenen Namen, der Professor nennt es *Incendium* (Fabian, 2026-12-12).
 
 ## Sonstiger Input
 

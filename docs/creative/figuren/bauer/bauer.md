@@ -4,7 +4,7 @@
 
 ## Kurzprofil
 
-- **Rolle:** erster Beter, Zeuge der ersten Transmutation, verkündet die Religion. Wird als Erster zu Gold und als Heiliger verehrt. *(Mahmud und Fabian, OP-01)*
+- **Rolle:** erster Beter, Zeuge der ersten Transmutation, verkündet die Religion. Wird als Erster zu Gold und als Heiliger verehrt. *(Mahmud und Fabian, OP-01)* Seine Goldversion steht als „Replika der Heiligen“ aus *(Treffen, 2026-12-12, **Mahmud mitsehen**, widerspricht „nicht als Statue“ aus OP-34)*.
 - **Kapitel:** Intro vor dem Prolog (Jahr 0 n. Ip).
 - **In einem Satz:** Ein armer Bauer, in dessen Feld der Meteor einschlägt und der aus Not zum Propheten wird.
 

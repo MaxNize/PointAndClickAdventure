@@ -12,7 +12,7 @@ Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem
 - Gutta hat ihr einen Brief ohne Absender unter der Tür durchgeschoben: Wenn sie die Wahrheit erfahren will, soll sie zu Zeitpunkt X an Ort X sein *(Fabian, 2026-12-11)*. Der Ort ist sein Labor im Kellerflügel *(Fabian, 2026-12-12, OP-68)*.
 - Gutta bereut, egal wie der Werwolf-Fall ausging *(Fabian, 2026-12-11, OP-40, **Mahmud mitsehen**)*.
 - Gutta hat auf dem Anwesen der Gründerfamilie Aufzeichnungen gefunden, dass im Meteor etwas lebt, und Unterlagen über Vita *(Fabian, 2026-12-11)*.
-- Wurde die Zimmerpartnerin nicht gerettet, steht ihre Statue neben der Gedenkstatue des Bruders *(Fabian, 2026-12-11)*. Lebt sie, verabschiedet sich Vita vor dem Finale kurz von ihr *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-51)*.
+- Wurde die Zimmerpartnerin nicht gerettet, steht ihre Statue neben der Gedenkstatue des Bruders *(Fabian, 2026-12-11)*. Beide gelten als Replika der Heiligen *(Treffen, 2026-12-12)*. Lebt sie, verabschiedet sich Vita vor dem Finale kurz von ihr *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-51)*.
 - Die Bibliothekarin kommt in Kapitel 3 nur noch in Guttas Geständnis vor *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-63)*.
 
 ## Ablauf
