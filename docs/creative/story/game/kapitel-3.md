@@ -1,5 +1,7 @@
 # Kapitel 3: Alles kommt zusammen
 
+**Zitat:** „Die einen tragen Kronen, die andern knien im Staub …“ aus *De humanitate amissa* von Vox Atramentum *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-80)*, siehe [kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-3).
+
 Ausgelagert aus [kapitel.md](kapitel.md), dort stehen Grundsätze und Vorlage. Die Story im Überblick: [storyoutline.md](../story-outline/storyoutline.md#4-kapitel-2-und-3). Brief, Angebot und Enden: [storyoutline.md](../story-outline/storyoutline.md#5-gegen-ende-der-brief), Abschnitte 5 bis 7.
 
 Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem Team abgesprochen, 2026-12-10)* Semester 5 und die erste Hälfte von Semester 6, das Finale ist während Semester 6 *(Fabian, 2026-12-11, OP-39)*. Name: *Rubedo – Der Preis der Seele* *(Fabian, 2026-12-11, OP-13)*.
@@ -133,6 +135,4 @@ Keine neuen Rettungen. Die Zahl der Geretteten steht nach Kapitel 2. Im Gespräc
 
 Die Fragen stehen in [fragen.md](../../meta/fragen.md), Details in [offene-punkte.md](../../meta/offene-punkte.md#kapitel-3).
 
-- OP-43 Steht der Name des Vaters, *Vox Atramentum*, unter dem Zitat von Kapitel 1?
-- OP-80 Welches Zitat eröffnet Kapitel 3? Macht Fabian später.
 - Rätsel: Hinweis für K3-R03 ([raetsel/kapitel-3.md](raetsel/kapitel-3.md#offen)).

@@ -11,10 +11,10 @@ Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Als Nächstes will Fabian 
 1. **EN-01** Welcher Bildhinweis zeigt einen Homunkulus ([enden-und-hinweise.md](../story/game/enden-und-hinweise.md#hinweise-auf-homunkuli))
 2. **EN-03** Gibt es einen Moment, der die Regel lehrt
 3. **OP-07** Vitas Nachname auf der Plakette, wichtig für K3-R02
-4. **OP-43** Steht der Name des Vaters unter dem Zitat von Kapitel 1
-5. **OP-82** Wer bekommt eine Replika der Heiligen
+4. **OP-82** Wer bekommt eine Replika der Heiligen
+5. **EN-07** Nur zwei Enden oder Zwischenstufen im Epilog
 
-Danach: **EN-07** Nur zwei Enden oder Zwischenstufen, **OP-80** Zitat von Kapitel 3 (macht Fabian später), **OP-11** Zahl der Figuren, **OP-03** Begründung für „einmal pro Woche“. Andere Skills: **OP-49** Namen der zwei neuen Schüler (`figur`), **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
+Danach: **OP-11** Zahl der Figuren, **OP-03** Begründung für „einmal pro Woche“. Andere Skills: **OP-49** Namen der zwei neuen Schüler (`figur`), **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
 
 ## Welt und Geschichte
 
@@ -104,10 +104,6 @@ Ist er am Jahresende als Homunkulus dabei? Teilantwort: Am Ende von Semester 1 i
 
 Zwei zusätzliche Mitschüler, in Kapitel 1 angeteast, dort weder zu retten noch zu verlieren. In Kapitel 2 Vitas neue Freunde und Verdächtige im Werwolf-Fall *(Fabian, 2026-12-11)*. Sie sitzen in der ersten Vorlesung neben Vita und tauchen bei der Jahresabschlussfeier wieder auf *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Offen: Namen und Charakter, das arbeitet der Skill `figur` aus.
 
-### OP-43 Wie heißt Vitas Vater, und wie steht er unter dem Zitat von Kapitel 1?
-
-Entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von Vitas Vater *(Fabian, 2026-12-10)*. Er heißt *Vox Atramentum* *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Offen bleibt, wie er unter dem Zitat steht. **Optionen (KI):** A) Mit Namen. Beim zweiten Durchgang erkennt man ihn. B) Anonym, „Verfasser unbekannt“. Das passt zum KI-Vorschlag in seiner Datei, dass er nie mit Namen unterschreibt. C) Nur der Titel, ohne Verfasser. **Vorschlag:** B. Im ersten Durchgang verrät es nichts, und in Kapitel 3 kann Vita erfahren, dass das Lied von ihm ist.
-
 ### OP-45 Was kommt ins Rezeptbuch?
 
 *(aus Skill `raetsel`, 2026-12-11)* Fabian: K1-R07 braucht ein Rezept aus der ersten Vorlesung, „wir müssten mal überlegen, was alles ins Rezeptbuch kommt“. Betrifft Prolog (Tutorial), Kapitel 1 (Woche 1, Heilkunde) und später. Dazu fehlt, was ein Meilenstein ist, der Rezepte freischaltet (FA-G-03). Stand: Erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen (Option C) *(Fabian, 2026-12-11)*. Für Kapitel 1 entschieden: Bindeleim, Klärwasser, Leuchtstein (Woche 1) und Heiltrank (Heilkunde), unendlich oft herstellbar *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*, siehe [raetsel/kapitel-1.md](../story/game/raetsel/kapitel-1.md#rezepte-in-kapitel-1). Für den Prolog entschieden: Am Anfang stehen nur Bindeleim und Klärwasser im Rezeptbuch *(Fabian, 2026-12-11)*, siehe [raetsel/prolog.md](../story/game/raetsel/prolog.md). Kapitel 2: neue Rezepte in der Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-11)*. Es sind zwei, beigebracht in der ersten Vorlesung, Richtung unsichtbar oder getarnt *(Fabian, 2026-12-12)*. Übernommen: `schattentinktur` und `tarnlack`, die Vorlesung hält der Professor für Alchemiekommunikation *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*, siehe [raetsel/kapitel-2.md](../story/game/raetsel/kapitel-2.md#rezepte-in-kapitel-2). Offen bleiben die Meilensteine und die Rezepte für spätere Kapitel. **Optionen (KI):** A) Jedes Rezept nur, wenn ein Rätsel es braucht, B) ein fester Grundstock in Woche 1, dazu je Vorlesung neue, C) erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen. **Vorschlag:** A, freigeschaltet über Vorlesungen als Meilensteine. Dann gibt es keine ungenutzten Rezepte, und die [Gegenstandsliste](../story/game/gegenstandsliste.md) zeigt den Stand.
@@ -116,6 +112,3 @@ Entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von Vitas Vater *(Fab
 
 Entschieden: Ablauf, Finale und Enden von Kapitel 3 (OP-38, OP-51, OP-63, OP-64 bis OP-79) *(Fabian, 2026-12-12)*. Siehe [kapitel-3.md](../story/game/kapitel-3.md#7-finale-am-meteor). Damit sind auch W-05 / OP-23 (Midas ohne Vitas Wunsch: Ist „Dem Vater vertrauen“ ausgegraut, bleibt nur Annehmen) und OP-12 (Familie und Professor in den Enden) beantwortet.
 
-### OP-80 Welches Zitat eröffnet Kapitel 3?
-
-Jedes Kapitel beginnt mit einem Zitat aus einem Werk dieser Welt *(Fabian)*. Prolog und Kapitel 1 haben eins, Kapitel 2 und 3 noch nicht ([kapitel-zitate.md](kapitel-zitate.md)). **Optionen (KI):** A) Ein weiteres Lied oder Gedicht von Vitas Vater, jetzt, wo er auftritt. B) Ein Satz aus Guttas Notizbuch. C) Ein Satz aus einer Schrift der Religion über das Incendium. **Vorschlag:** A. Das erste Zitat aus Kapitel 1 stammt auch von ihm, so schließt sich der Kreis.

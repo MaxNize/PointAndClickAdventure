@@ -39,7 +39,7 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Brief | Mutter des Professors oder Vitas Mutter | Ein privates Werk zwischen den offiziellen. |
 | Regelwerk für das Beten | Regierung | „Einmal pro Woche“ mit offizieller Begründung (OP-03). |
 | *De metu tenebrarum* („Von der Furcht vor dem Dunkel“) | Immotus Cerussa | **Entschieden (Fabian, 2026-12-10), Autor als Gebetsname umgebaut (Fabian, 2026-12-11, OP-42).** Quelle des Prolog-Zitats. Titel und Autor sind eine Anspielung auf ein Lied ([abgrenzung.md](abgrenzung.md)). |
-| ein Lied, Titel offen | Vitas leiblicher Vater, Name offen | **Entschieden (Fabian, 2026-12-10).** Quelle des Zitats von Kapitel 1. Das Werk darf auf ein echtes Lied anspielen ([abgrenzung.md](abgrenzung.md)). |
+| zwei Lieder, Kapitel 1 und 3 | Vitas leiblicher Vater *Vox Atramentum* | **Entschieden (Fabian, 2026-12-10).** Quelle des Zitats von Kapitel 1. Das Werk darf auf ein echtes Lied anspielen ([abgrenzung.md](abgrenzung.md)). |
 
 ## Prolog
 
@@ -72,7 +72,7 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 > Sie nennen es den Garten der Gnade –
 > mir ist es Feuer, das nicht wärmt.“
 >
-> *Numquam scire* („Niemals wissen“), Lied, Autor offen
+> *Vox Atramentum, Numquam scire* („Niemals wissen“)
 
 | Punkt | Inhalt |
 |---|---|
@@ -81,7 +81,7 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Zweite Lesart | Der Glanz ist das Gold der Opfer im Tresor. „Garten der Gnade“ ist das, was die Religion verspricht. Das Feuer ist das Incendium: Alle frösteln beim Beten, nur Vita nicht (ST-24). Der Vater weiß nicht, dass Vita lebt („Niemals wissen“). |
 | Bezug im Kapitel | Einführungsgebet, Gold, Vitas Vater |
 | Spoiler-Check | „Woher der Glanz“ fragt nach der Herkunft des Reichtums. Im ersten Durchgang klingt das nach Arm und Reich, nicht nach Seele. |
-| Offen | Der Vater heißt *Vox Atramentum* *(Fabian, 2026-12-12, OP-43)*. Ob der Name unter dem Zitat steht oder das Lied anonym ist, ist offen (OP-43) |
+| Autor | *Vox Atramentum* steht schon unter diesem Zitat, sonst verbindet der Spieler das erste Lied nicht mit ihm *(Fabian, 2026-12-13, OP-43)* |
 
 ## Kapitel 2
 
@@ -102,6 +102,25 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Zweite Lesart | Der Glanz ist das Gold: Der Bruder hat sich wirklich „im Glanz verloren“, er steht als Replika in der Halle. Die goldnen Worte sind „heilig geworden“. Das Geheimnis ist der Preis des Betens. „Ausgebrannt“ ist das Ende eines Homunkulus. |
 | Bezug im Kapitel | Fall des Bruders, Replika der Heiligen, Notizbuch, Kapitelname *Goldene Statuen* |
 | Spoiler-Check | Im ersten Durchgang ein Lied über Lügen und Reichtum. Dass der Autor der Bruder ist, erfährt der Spieler erst im Kapitel. |
+
+## Kapitel 3
+
+*(Fabian, 2026-12-12)* Ein Lied von Vitas Vater *Vox Atramentum*. Vorlage ist eine Stelle aus *Dehumanized* von Bring Me The Horizon, weniger brutal und passend zur Welt. Das Konzept der „Entmenschlichung“ durch den Meteor ergibt Sinn. Im Lied kritisiert er die Regierung *(Fabian, 2026-12-13)*. Titel: ***De humanitate amissa*** („Von der verlorenen Menschlichkeit“) *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Text: Fassung F *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-80)*. Die Lesarten sind ein **Vorschlag (KI)**.
+
+> „Die einen tragen Kronen,
+> die andern knien im Staub.
+> So schickt mich an das Feuer –
+> dann seht ihr, wer ich bin.“
+>
+> *Vox Atramentum, De humanitate amissa*
+
+| Punkt | Inhalt |
+|---|---|
+| Quelle | freie Nachdichtung einer Liedstelle, kein übersetzter Liedtext *(Fabian)*. Werk: *De humanitate amissa* („Von der verlorenen Menschlichkeit“), Lied von Vitas Vater *(Fabian)*. Der Titel spielt auf *Dehumanized* an |
+| Erste Lesart | Ein trotziges Protestlied: Die Herrscher tragen Kronen, das Volk kniet. Wer sie herausfordert, will zeigen, dass er sich nicht beugt. Passt zum Widerstand. |
+| Zweite Lesart | Knien ist Beten. Die Kronen trägt die Gründerfamilie, die nie selbst betet. Das Feuer ist das Incendium. „Dann seht ihr, wer ich bin“: Im Finale steht Vita am Feuer, und es zeigt sich, dass sie weder Krone noch Kniende ist, sondern der Wirt. |
+| Bezug im Kapitel | Vater und Widerstand, Gutta über die Gründerfamilie, Finale am Meteor |
+| Spoiler-Check | Im ersten Durchgang Kritik an Herrschern und Armut. Dass Knien Beten heißt und das Feuer der Meteor ist, versteht man erst mit dem Twist. |
 
 ## Vorlage pro Kapitel
 

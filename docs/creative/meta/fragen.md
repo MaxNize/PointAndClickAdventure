@@ -1,6 +1,6 @@
 # Fragen an Creative
 
-**Stand:** Die Story von Kapitel 3 steht (Fabian, 2026-12-12). Als Nächstes kommen die Rätsel von Kapitel 2. Dafür zuerst, woran man Homunkuli erkennt.
+**Stand:** Prolog und alle Kapitel haben ihr Zitat (Fabian, 2026-12-13). Offen sind noch die Fragen hier.
 
 Ihr tragt eure Antwort unter „Deine Antwort“ ein oder antwortet im Chat.
 
@@ -46,21 +46,7 @@ Mein Vorschlag: A, der Vater erkennt sie an der leeren Zeile und dem Vornamen, d
 
 <sub>Details: [OP-07](offene-punkte.md#op-07-vitas-nachname)</sub>
 
-## 4. Steht der Name des Vaters unter dem Zitat von Kapitel 1?
-
-Er heißt jetzt *Vox Atramentum*. Das Zitat ist ein Lied von ihm.
-
-- **A** Ja, mit Namen. Beim zweiten Durchgang erkennt man ihn.
-- **B** Anonym: „Verfasser unbekannt“.
-- **C** Nur der Titel, ohne Verfasser.
-
-Mein Vorschlag: B, verrät nichts, und in Kapitel 3 erfährt Vita, dass das Lied von ihm ist.
-
-**Deine Antwort:**
-
-<sub>Details: [OP-43](offene-punkte.md#op-43-wie-heißt-vitas-vater-und-wie-steht-er-unter-dem-zitat-von-kapitel-1)</sub>
-
-## 5. Wer bekommt eine Replika der Heiligen?
+## 4. Wer bekommt eine Replika der Heiligen?
 
 Die Replika des Bruders steht in Kapitel 2 in der Halle. Offen ist, ob jeder Heilige so ausgestellt wird.
 
@@ -74,13 +60,27 @@ Mein Vorschlag: A, passt zum Tresor und erklärt, warum die Zimmerpartnerin nebe
 
 <sub>Details: [OP-82](offene-punkte.md#op-82-wer-bekommt-eine-replika-der-heiligen)</sub>
 
+## 5. Nur zwei Enden, oder Zwischenstufen?
+
+Es gibt *Midas* und *Erwachen*. Offen ist, ob die Zahl der Geretteten mehr ändert.
+
+- **A** Zwei Enden. Die Geretteten tauchen in den Standbildern des Abspanns auf.
+- **B** Zwei Enden, aber *Erwachen* hat zwei Stufen, je nachdem, wie viele gerettet wurden.
+- **C** Nur zwei Enden, sonst nichts.
+
+Mein Vorschlag: A, wenig Aufwand, und der Spieler sieht, was er erreicht hat.
+
+**Deine Antwort:**
+
+<sub>Details: [EN-07](../story/game/enden-und-hinweise.md#die-enden)</sub>
+
 ## Zuletzt entschieden
 
+- Zitat von Kapitel 3: „Die einen tragen Kronen …“ aus *De humanitate amissa* von Vox Atramentum (Fabian, 2026-12-13).
+- Der Name *Vox Atramentum* steht schon unter dem Zitat von Kapitel 1 (Fabian, 2026-12-13).
 - Zitat von Kapitel 2: „Sag, kannst du ein Geheimnis wahren? …“ aus *Exustus* von Requies Pix, dem Bruder der Zimmerpartnerin (Fabian, 2026-12-12).
 - Splitter verwandeln Gegenstände, geben Wissen als fremde Erinnerung und Homunkuli lassen Vita vorbei (Fabian, 2026-12-12).
 - „Verschwunden“ heißt jetzt „heilig geworden“, manche Tote stehen als Replika der Heiligen aus (Treffen, 2026-12-12).
-- Vitas Vater heißt *Vox Atramentum* (Fabian, 2026-12-12).
-- Das gute Ende heißt *Erwachen* (Fabian, 2026-12-12).
 
 ## Sonstiger Input
 

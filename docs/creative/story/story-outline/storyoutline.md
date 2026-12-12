@@ -67,7 +67,7 @@ Vita ist 16 Jahre alt, am Ende von Kapitel 2 wird sie 18 (Fabian, 2026-12-11, OP
 
 Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Ein Schuljahr, zwei Semester. Mit ihren Aktionen kann sie Schüler retten, passiv oder direkt (Fabian, mit dem Team abgesprochen, 2026-12-10). Für das MVP fürs Erste fertig geplant (Fabian, 2026-12-10). Ablauf Woche für Woche: [kapitel-1.md](../game/kapitel-1.md).
 
-**Zitat:** eine Stelle aus *Never Know* von Bad Omens, sinngemäß auf Deutsch. Das Werk ist ein Lied von Vitas Vater, der Autor bleibt offen, bis sein Name feststeht (Fabian, 2026-12-10, OP-43). Text: [kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-1).
+**Zitat:** eine Stelle aus *Never Know* von Bad Omens, sinngemäß auf Deutsch. Das Werk ist ein Lied von Vitas Vater (Fabian, 2026-12-10). Darunter steht sein Name *Vox Atramentum*, damit der Spieler das Lied mit ihm verbindet (Fabian, 2026-12-13, OP-43). Text: [kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-1).
 
 **Semester 1, Woche 1** (Fabian, 2026-12-10):
 

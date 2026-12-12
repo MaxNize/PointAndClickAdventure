@@ -40,6 +40,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Materialname** | Wie Vita Fremde nennt, bis sie sich vorstellen, z. B. „Kupfer und Tinte“. |
 | **De metu tenebrarum** | „Von der Furcht vor dem Dunkel“, Werk von Immotus Cerussa (Gebetsname, Fabian, OP-42). Aus ihm stammt das Prolog-Zitat. |
 | **Exustus** | „Ausgebrannt“, Lied von Requies Pix, dem Bruder der Zimmerpartnerin. Aus ihm stammt das Zitat von Kapitel 2 (Fabian, OP-84). |
+| **De humanitate amissa** | „Von der verlorenen Menschlichkeit“, Lied von Vox Atramentum, Vitas Vater. Aus ihm stammt das Zitat von Kapitel 3 (Fabian, OP-80). |
 | **Einheitssilhouette** | Wie Vita Fremde sieht: alle gleich. Die eigene Silhouette kommt mit der Beziehung. |
 | **Numquam scire** | **Vorschlag (KI):** „Niemals wissen“, Titel des Lieds von Vitas Vater, aus dem das Zitat von Kapitel 1 stammt. |
 | **Grundlagen der Alchemie** | Vorlesung des Professors für Alchemiekommunikation. Die erste Vorlesung in Semester 1, Woche 1, ist der Einstieg ins Spiel. |

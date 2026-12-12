@@ -123,7 +123,7 @@ Nr. 9: *Fabian, aus einem KI-Vorschlag, 2026-12-10.* Dazu die Regel *(Fabian, 20
 |---|---|
 | Name | *Albedo – Stille Gesichter* *(Fabian, 2026-12-11, OP-13)*. Früherer Arbeitstitel: Einleben in der Akademie |
 | Schuljahr | 511/512 n. Ip, zwei Semester |
-| Zitat | Stelle aus *Never Know* (Bad Omens) sinngemäß auf Deutsch, Werk ist ein Lied von Vitas Vater, Autor offen *(Fabian, 2026-12-10, OP-43)*. Text und Titel: Vorschlag (KI) |
+| Zitat | Stelle aus *Never Know* (Bad Omens) sinngemäß auf Deutsch, Werk ist ein Lied von Vitas Vater *(Fabian, 2026-12-10)*. Darunter steht sein Name *Vox Atramentum* *(Fabian, 2026-12-13, OP-43)*. Text und Titel: Vorschlag (KI) |
 | Art der Rettung | passiv oder direkt *(Fabian, 2026-12-10)*. In Semester 1 passiv *(Fabian, 2026-12-10)*. Beim Mitschüler unbewusst *(Fabian, ST-26)* |
 | Wer ist in Gefahr | siehe [Rettungen in Semester 1](#rettungen-in-semester-1) und [in Semester 2](#rettungen-in-semester-2) |
 | Wie die Gefahr entsteht | Mitschüler: Hilft Vita mit Splitter, betet er heimlich exzessiv am Meteor und wird leer *(Fabian, Änderungsvorschläge)*. Die anderen: siehe Wege zum Opfer |
