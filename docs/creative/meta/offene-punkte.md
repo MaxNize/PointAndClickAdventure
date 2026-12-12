@@ -67,10 +67,6 @@ Die Regel erlaubt einmal pro Woche. **Vorschlag:** Sie brach die Regel heimlich,
 
 Hilft Vita mit Splitter, „lernt er, dass man sich mit Wünschen am Meteor zum Erfolg schummeln kann“. Er muss wissen, dass Splitter und Meteor dasselbe sind. **Vorschlag:** Vita oder die Zimmerpartnerin sagt beiläufig, ein Splitter sei „ein Stück vom Incendium“.
 
-### OP-18 Woher wusste Vitas Vater, was seine Frau vorhatte?
-
-Das Volk weiß nichts vom Preis. **Vorschlag:** Er wusste nur, dass sie ein Wunder für ein totes Kind erbitten wollte, und hatte Angst vor dem Unbekannten.
-
 ### OP-11 Zu viele Figuren für ein kurzes Spiel?
 
 Die Charakterkonzepte bringen acht neue Figuren, dazu Familie, Gründerfamilie und Assets. Jede Figur kostet Grafik, Dialoge und Hinweise. **Vorschlag:**

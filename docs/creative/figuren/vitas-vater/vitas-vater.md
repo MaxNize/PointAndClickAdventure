@@ -1,6 +1,6 @@
 # Vitas leiblicher Vater
 
-**Status:** bestätigt (lebt, Rebellionsführer). Rolle als Dichter: Idee (IDEE-01).
+**Status:** bestätigt (lebt, Rebellionsführer, schreibt Lieder). Dass er verfolgt wird, ist eine Idee (IDEE-01).
 
 ## Kurzprofil
 
@@ -17,37 +17,57 @@
 - Er wusste, was seine Frau vorhatte, und wollte sie davon abhalten.
 - Die Gründerfamilie hat ihm gesagt, seine Frau sei jetzt auch tot. Das stimmt.
 - **Die Lüge ist, dass Vita nicht existiert.** Er glaubt, sein Kind sei tot geboren und tot geblieben.
+- Seit dem Tod seiner Frau betet er nie mehr. Darum wird er nicht leer. *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*
 - **Er ist der Anführer der Rebellion.** *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
+- Er schreibt Lieder. Zwei davon sind Kapitelzitate: *Numquam scire* (Kapitel 1) und *De humanitate amissa* (Kapitel 3), ein Protestlied gegen die Regierung. *(Fabian, 2026-12-10 und 2026-12-13, OP-43, OP-80)*
+- Der Widerstand will das Volk mit der Wahrheit wecken, damit niemand mehr betet, und die Regierung stürzen. *(Fabian, OP-65)*
+- Gutta ist schon länger Infospion des Widerstands. *(Fabian, OP-52)*
+- Beim Treffen in Kapitel 3 überzeugen ihn Beweise aus Vitas Inventar, z. B. Plakette und Brief der Eltern (K3-R02, Entwurf). Mit Splitter kennt Vita den Wunsch der Mutter Wort für Wort. Dann glaubt er ihr, sieht aber erschrocken die Farbe des Meteors in ihren Augen. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*
+- Im guten Ende vertraut Vita ihm. Im Abspann wird die Regierung gestürzt. *(Fabian, 2026-12-12)*
 
 ## Charakter
 
-*(Charakterkonzept, nicht entschieden)*
+*(Charakterkonzept, nicht entschieden, außer wo ein Name steht)*
 
 | Feld | Inhalt |
 |---|---|
-| Beschreibung | Hat nach der Totgeburt und dem Verlust seiner Frau die Hoffnung verloren. Wird Anführer einer Rebellion (seit 2026-12-09 entschieden). |
-| Vibe | verachtet die Regierung, hoffnungslos |
+| Beschreibung | Hat nach der Totgeburt und dem Verlust seiner Frau die Hoffnung verloren. Wird Anführer einer Rebellion *(Treffen, 2026-12-09)*. |
+| Vibe | verachtet die Regierung. Hoffnungslos, bis Vita auftaucht, dann kommt die Hoffnung zurück *(Fabian, aus einem KI-Vorschlag, 2026-12-13)* |
 | Werte | Aufklärung schaffen, Leute „wecken“, die Regierung bloßstellen und stürzen |
 | Funktion in der Story | Schreibt Poesie, um die Leute zu „wecken“. Schreibt über seine verlorene Familie und über die „Wahrheit“, so wie er sie sieht. |
-| Quirk | Unterschreibt seine Gedichte nie mit seinem Namen. *(KI-Vorschlag)* |
+| Quirk | Tinte an den Fingern, schreibt mit, während er redet *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. ~~Unterschreibt seine Gedichte nie mit seinem Namen~~ (gestrichen, widerspricht dem Namen unter den Zitaten) |
 
 ## Beziehungen
 
-- **+** seine tote Frau, die Rebellion, Vita (ohne zu wissen, dass sie lebt)
+- **+** seine tote Frau, die Rebellion. Vita: Bis Kapitel 3 hält er sie für tot. Beim Treffen erst skeptisch, dann vertraut er ihr und geht mit ihr ins Finale *(Fabian, 2026-12-12)*.
+- **±** Gutta: Infospion des Widerstands *(Fabian, OP-52)*. Am Meteor nennt er ihn einen Verräter *(Fabian, 2026-12-12)*.
 - **−** Regierung, Gründerfamilie *(KI-Vorschlag)*
 
 ## Was er weiß
 
-- über die Seele: Er wusste, dass seine Frau ihr Leben gibt. Weiß er also, dass Beten Seele kostet? Offen (OP-18).
-- über das Wesen: nichts
-- über Vita: nichts, er hält sie für tot
+- über die Seele: Er wusste, dass seine Frau ihr Leben gibt. Heute will der Widerstand, dass niemand mehr betet *(Fabian, OP-65)*. Damals wusste er nur, dass sie ein Wunder für ihr totes Kind erbitten wollte. Den Preis kennt er erst durch ihren Tod *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-18)*.
+- über das Wesen: nichts. Ab K3-R02 sieht er die Farbe des Meteors in Vitas Augen, ohne sie zu deuten.
+- über Vita: Bis Kapitel 3 hält er sie für tot. Ab dem Treffen weiß er, dass sie lebt.
+- über Gutta: dass er Infospion ist. Guttas eigenen Plan mit dem Meteor kennt er erst am Meteor, darum „Verräter“.
+
+## Sprechproben
+
+*(Fabian, aus einem KI-Vorschlag, 2026-12-13)*
+
+- „Ich unterschreibe nichts. Ein Name kann sterben. Ein Lied nicht.“
+- „Sie haben mir gesagt, du hättest nie geatmet. Ich habe ihnen geglaubt. Das verzeihe ich mir nicht.“
+- (zu Gutta, am Meteor) „Du hast uns Nachrichten gebracht und dabei dein eigenes Feuer geschürt. Verräter.“
+- (zu Vita) „Das ist nicht die Lösung. Ich verliere dich nicht ein zweites Mal.“
+
+## Darstellung
+
+- **Asset:** keins festgelegt
+- **Leuchtfarbe:** Tintenblau, Vorschlag `#5b7cff`, passend zu *Atramentum* *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*
+- **Gebetsname:** *Vox Atramentum*, siehe Kurzprofil
 
 ## Offen
 
-- Ideen von Fabian zu ihm (verfolgt, Gedichte als Kapitelzitate): IDEE-01 und IDEE-02 in [ideen.md](../../meta/ideen.md).
-- Bekommt er eine Rolle in der Story? Trifft Vita ihn?
-- **OP-18:** Woher wusste er, was seine Frau vorhatte, wenn das Volk nichts vom Preis des Betens weiß? Vorschlag (KI): Er wusste nur, dass sie ein Wunder für ein totes Kind erbitten wollte, und hatte Angst vor dem Unbekannten. Den Preis kennt er erst durch ihren Tod.
-- Ist er in Gefahr, zu einem Leeren oder Homunkulus zu werden? Er betet als Gegner der Religion vermutlich nicht.
+- Idee von Fabian, dass er verfolgt wird: IDEE-01 in [ideen.md](../../meta/ideen.md). IDEE-02 (seine Werke als Kapitelzitate) ist mit OP-43 und OP-80 umgesetzt.
 
 ## Ideen (KI-Vorschlag)
 
