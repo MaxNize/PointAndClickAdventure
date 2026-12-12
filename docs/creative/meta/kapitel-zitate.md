@@ -81,7 +81,7 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Zweite Lesart | Der Glanz ist das Gold der Opfer im Tresor. „Garten der Gnade“ ist das, was die Religion verspricht. Das Feuer ist das Incendium: Alle frösteln beim Beten, nur Vita nicht (ST-24). Der Vater weiß nicht, dass Vita lebt („Niemals wissen“). |
 | Bezug im Kapitel | Einführungsgebet, Gold, Vitas Vater |
 | Spoiler-Check | „Woher der Glanz“ fragt nach der Herkunft des Reichtums. Im ersten Durchgang klingt das nach Arm und Reich, nicht nach Seele. |
-| Offen | Wie der Autor unter dem Zitat steht (OP-43) |
+| Offen | Der Vater heißt *Vox Atramentum* *(Fabian, 2026-12-12, OP-43)*. Ob der Name unter dem Zitat steht oder das Lied anonym ist, ist offen (OP-43) |
 
 ## Vorlage pro Kapitel
 

@@ -53,6 +53,10 @@ Diese Punkte ändern Entscheidungen von Benedict. Er sollte zustimmen, bevor sie
 7. Marionetten gestrichen (NA-11, KI-19).
 8. FG-17 (wer die Test-Splitter gibt) ist durch Weltlore 7 halb beantwortet. Benedict wollte das selbst klären.
 9. Der Professor erfährt in Kapitel 6 vom Wesen und bereut (statt „weiß nichts vom Wesen“, KI-17). Er macht das Angebot weiter, aber aus eigenem Willen, er ist für den Meteor (EN-15). Ob das Wesen noch durch ihn spricht (KI-05), ist offen (OP-37). *(Mahmud und Fabian, OP-29, OP-26, 2026-12-09)*
+10. Kapitel 3 hat keine neuen Rettungen, Gutta erzählt im Gespräch, wer ein Homunkulus ist (statt „In jedem Kapitel rettet man oder rettet nicht“). *(Fabian, 2026-12-12, OP-70)*
+11. Das Angebot im Finale ist ewiges Leben mit unendlicher Macht durch Verbindung mit dem Meteor (statt Reichtum für Seele und Splitter, EN-15). *(Fabian, 2026-12-12, OP-36)*
+12. Das Wesen spricht im Finale nicht durch den Professor (statt „Das Wesen spricht durch ihn“, EN-15). Sonst spricht es weiter nur durch andere (KI-05). *(Fabian, 2026-12-12, OP-37)*
+13. Im Midas-Ende lebt Vita ewig als Hülle des Wesens in einer goldenen Welt (statt „so reich wie versprochen, in einer Welt ohne Menschen“, EN-06). *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-78)*
 
 ## Fabian mitsehen
 

@@ -18,9 +18,10 @@ Sprachhinweis: *philosophorum*, nicht *philosophum*.
 - Aussehen: menschenähnlich, übermenschlich, ein wenig „falsch“. *(Benedict, KI-04)*
 - Hat keine Wünsche, nur den Trieb. **Spricht nie selbst**, nur durch andere. *(Benedict, KI-05, KI-21)*
 - **Vom Wesen weiß niemand**, auch die Regierung nicht. *(Fabian, Weltlore 6)*
+- **Name:** keiner, im Spiel heißt es „das Wesen“. Der Professor nennt es *Incendium* *(Fabian, 2026-12-12, KI-15)*.
 - **Hive Mind:** Jeder Homunkulus trägt einen Splitter als Kern und wird dadurch Teil des Wesens. Die Homunkuli sind Ableger eines gemeinsamen Geistes. *(Fabian, Weltlore 9)*
 
-Offen: Wie heißt das Wesen (KI-15, Idee Benedict: auch „Incendium“)? Bekommt es eine Figur im Spiel (FG-11)? Wie zeigt sich seine Telepathie (EN-23)? Details: [figuren/das-wesen](../../figuren/das-wesen/das-wesen.md).
+Offen: Bekommt es eine Figur im Spiel (FG-11)? Wie zeigt sich seine Telepathie (EN-23)? Details: [figuren/das-wesen](../../figuren/das-wesen/das-wesen.md).
 
 ## Warum das Wesen Vita braucht
 
@@ -47,12 +48,12 @@ Gegenbild: Ein Homunkulus ist eine **lodernde Flamme**. Der letzte Wunsch brennt
 
 1. **Erster Durchgang, Anfang:** Der Meteor ist ein Wunder. Splitter sind Hilfe. Vita ist begabt.
 2. **Erster Durchgang, Mitte:** Leute verändern sich. Ein Bruder ist „verschwunden“. Graue Dialogoptionen tauchen auf.
-3. **Erster Durchgang, Ende:** Brief, Angebot, Midas oder Ernte. Der Spieler versteht den Preis.
+3. **Erster Durchgang, Ende:** Brief, Angebot, Midas oder Erwachen. Der Spieler versteht den Preis.
 4. **Zweiter Durchgang:** Intro, Zitate, Hausmeister, Professor und Kommunikator lesen sich neu.
 
 ## Offen
 
 - KI-09: Warum braucht der Professor gerade diese Menschen? Teilantwort (Fabian): Er braucht Leere, deren Fehlen auffallen würde.
-- KI-11: Kann man nach dem Austausch noch retten? Mit Weltlore 9 wohl nein, das Opfer ist Gold. Bestätigen.
+- KI-11: Kann man nach dem Austausch noch retten? Nein: Gold ist nicht umkehrbar, der körperliche Teil fehlt komplett *(Fabian, 2026-12-12, OP-38)*.
 - KI-12, KI-13: Was passiert beim Ausbruch, zeigen wir ihn?
-- KI-15: Name des Wesens.
+- KI-15 beantwortet: Das Wesen hat keinen eigenen Namen. Der Professor nennt es *Incendium* *(Fabian, 2026-12-12)*, wie Benedicts Idee.

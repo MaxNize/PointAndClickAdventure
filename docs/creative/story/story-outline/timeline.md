@@ -28,16 +28,16 @@ Weltlore von Fabian, die ersten Schritte nach dem Einschlag aus dem Intro (Konze
 | danach | Die Regierung gründet die Akademie. | Weltlore 7 |
 | ? | Die Mutter des Professors betet sich leer. Die Gründerfamilie erzählt ihm, sie habe „falsch gebetet“. | Weltlore 7 |
 | um 495 n. Ip | Vita kommt tot zur Welt. Ihre Mutter betet mit ihr am Meteor, Vita lebt, die Mutter stirbt. Dem Vater sagt man, Frau und Kind seien tot. Vita kommt zu Adoptiveltern. | Weltlore 11, FG-02 |
-| kurz vor 511 | Der Hausmeister betet sich leer. Der Professor macht daraus seinen ersten Homunkulus. Ein Homunkulus lebt vier Jahre, der Hausmeister brennt darum in Kapitel 3 aus (Fabian, 2026-12-11). | Änderungsvorschläge, OP-05, OP-35 |
+| um 510 | Der Hausmeister betet sich leer, etwa ein Jahr vor Spielbeginn (Fabian, 2026-12-12, OP-71). Der Professor macht daraus seinen ersten Homunkulus. Ein Homunkulus lebt vier Jahre, der Hausmeister brennt darum in Kapitel 3 aus (Fabian, 2026-12-11). | Änderungsvorschläge, OP-05, OP-35 |
 | vor 511 | Der Bruder der Zimmerpartnerin schließt die Akademie als Top-Absolvent ab. | ST-20 |
 | 511 n. Ip | Beginn der Story: Prolog. Die Suche nach einem kompatiblen Talent war bisher vergebens. | Weltlore |
 | 511/512 | Kapitel 1 „Einleben in der Akademie“, das erste Schuljahr, zwei Semester | ST-21, KA-01 |
 | 512/513 | Kapitel 2, erste ungewöhnliche Dinge, zwei Semester | KA-01 |
-| 513/514 | Kapitel 3, alles kommt zusammen: Semester 5 und die erste Hälfte von Semester 6, Finale während Semester 6 (Fabian, 2026-12-11) | KA-01, OP-39 |
+| 513/514 | Kapitel 3, alles kommt zusammen: Semester 5 und die erste Hälfte von Semester 6, Finale während Semester 6 (Fabian, 2026-12-11). Gespräch mit Gutta, Treffen mit dem Vater, der Hausmeister brennt aus, Finale am Meteor (Fabian, 2026-12-12). Gespräch in den Ferien vor Semester 5, Treffen Anfang Semester 5, Kommunikator Mitte Semester 5, Hausmeister, Labor und Brief in Semester 6 (Fabian, aus einem KI-Vorschlag, OP-73) | KA-01, OP-39 |
 | 512 n. Ip, Kapitel 2, Semester 3, Woche 1 | Der Bruder der Zimmerpartnerin betet leer am Meteor, wird zu Gold und gilt als „verschwunden“ (Zeitpunkt: Fabian, 2026-12-11). Ihre Splitter-Sucht und der Fall des Bruders folgen in Kapitel 2 (Fabian, 2026-12-11). | ST-20, ST-22 |
 | Ferien vor Semester 4 (Kapitel 2) | Die Bibliothekarin, in Semester 3 schwermütig im Krankenflügel, betet sich leer. Der Professor macht sie zum Homunkulus. Sie sagt „ausbreiten“, ab da bereut er (Fabian, 2026-12-11). Im Werwolf-Fall ist sie der versteckte Homunkulus. | OP-53 |
 | 513, Ende von Kapitel 2 | Vita wird 18 und darf die Box öffnen. Danach Guttas Brief ohne Absender (Fabian, 2026-12-11). | ST-07 |
-| Spielende | Angebot, Midas oder Ernte | EN-15 |
+| Spielende | Angebot, Midas oder Erwachen (Fabian, 2026-12-12) | EN-15 |
 
 ## Offen
 

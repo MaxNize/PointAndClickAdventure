@@ -22,8 +22,8 @@ Neu durch Weltlore 9 (**Vorschlag, KI**): Ein Homunkulus wünscht sich die Erinn
 
 ### Offen
 
-- **EN-01** Welche Kanäle nutzen wir? Vorschlag: Dialog und Gang für alle, dazu ein visueller Hinweis.
-- **EN-02** Wie subtil? Vorschlag: Der erste Austausch ist kaum zu merken, der letzte fast offensichtlich.
+- **EN-01** Welche Kanäle? Entschieden: Dialog und Gang bei allen Homunkuli, dazu ein Bildhinweis, z. B. kein Glanz im Auge *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Welcher Bildhinweis genau, ist offen.
+- **EN-02** Wie subtil? Entschieden: Erst kaum merkbar, mit jedem Kapitel deutlicher *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*.
 - **EN-03** Gibt es einen Moment, der die Regel lehrt? Vorschlag: eine Unterrichtsstunde mit einem Versuchs-Homunkulus (Ratte, Puppe). Wer sie hält, ist offen. Die Heilkunde-Professorin oder Gutta selbst bieten sich an.
 
 ## Wann gilt jemand als gerettet
@@ -44,32 +44,32 @@ Durch die Weltlore heißt Retten jetzt oft: verhindern, dass jemand sich leer be
 - Warnzeichen erst kurz vor zu spät: graue Dialogoptionen ohne Erklärung, Schwindel nach dem Benutzen. *(Benedict, EN-21)*
 - Bei Vita: Sie wird gefüllt, nicht geleert. Graue Optionen sind ersetzte Erinnerungen. *(Benedict, FG-15)*
 
-Offen: **EN-22** Ab wann kann Vita das Angebot nicht mehr ablehnen? **EN-23** Wie zeigen wir die Telepathie des Wesens (Vorschlag: fremder Text, mit jedem Splitter lesbarer)?
+Offen: **EN-22** Ab wann kann Vita das Angebot nicht mehr ablehnen? Teilantwort: wenn sie zu viele Splitter benutzt hat *(Fabian, 2026-12-12)*, ein gemeinsamer Wert aus Splittern und nicht Geretteten, ist er zu hoch, ist „Dem Vater vertrauen“ ausgegraut *(Fabian, 2026-12-12, OP-76)*. **EN-23** Wie zeigen wir die Telepathie des Wesens (Vorschlag: fremder Text, mit jedem Splitter lesbarer)?
 
 ## Die Enden
 
 - **Zwei Enden, kein Kampf.** *(Treffen)*
 - **Midas ist das schlechte Ende.** Alles wird zu Gold, die ganze Zivilisation. Vita ist so reich wie versprochen, in einer Welt ohne Menschen. *(Benedict, EN-06)*
-- **Auslöser für Midas:** zu wenige Gerettete, oder Vita nimmt das Angebot an. *(Benedict, EN-18)*
+- **Auslöser für Midas:** zu wenige Gerettete, oder Vita nimmt das Angebot an. *(Benedict, EN-18)* Oder Vita hat zu viele Splitter benutzt, dann ist ihre Seele zu stark mit der des Wesens verwoben, und das gute Ende geht nicht. *(Fabian, 2026-12-12)* Beides zählt als ein Wert, dann ist „Dem Vater vertrauen“ ausgegraut *(OP-76)*.
 - **Warum Gerettete zählen:** Jeder Homunkulus wird über seinen Splitter-Kern Teil des Wesens. Jeder Gerettete ist ein Stück weniger, um das es wächst. *(Fabian, Weltlore 9)*
-- **Das Angebot** macht immer der Professor: unvorstellbarer Reichtum für Vitas Seele und ihre Splitter. Keine Lüge, nur eine Halbwahrheit. *(Benedict, EN-15)*
-- **Ernte** als gutes Ende ist ein Vorschlag (EN-14): Alles transmutierte Gold zerfällt, auch der Meteor. Die Zivilisation ist arm, aber alle leben.
+- **Das Angebot** macht immer der Professor. Keine Lüge, nur eine Halbwahrheit. *(Benedict, EN-15)* Er bietet ewiges Leben mit unendlicher Macht, indem Vita sich mit dem Meteor verbindet, statt Reichtum für Seele und Splitter. Der Vater stellt sich dagegen. *(Fabian, 2026-12-12, OP-36, **Benedict mitsehen**)* Ablauf: [kapitel-3.md](kapitel-3.md#7-finale-am-meteor).
+- **Erwachen (gutes Ende):** Vita vertraut dem Vater und lehnt ab. Im erzählten Abspann wird die Regierung gestürzt, den Meteor zu nutzen ist verboten. Alle sind ärmer, die Zivilisation muss sich neu aufstellen. *(Fabian, 2026-12-12)* Der Widerstand öffnet den Tresor und zeigt allen die goldenen Toten. Das Gold zerfällt nicht *(Fabian, 2026-12-12, OP-79)*. Der Professor wird zu Gold *(OP-75)*. Das Ende heißt *Erwachen* *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-81)*.
 
-**Vorschlag (KI) zu W-05** (Midas ohne Vitas Wunsch): Mit genug Homunkuli (Hive Mind) ist das Wesen stark genug, Vita zu überwältigen und durch sie zu wünschen. *(aus den Logiklücken der Weltlore)*
+**W-05** (Midas ohne Vitas Wunsch) ist beantwortet: Ist „Dem Vater vertrauen“ ausgegraut, bleibt Vita nur das Annehmen *(Fabian, 2026-12-12, OP-76)*.
 
-**Vorschlag (KI) zur Ernte, neu durch die Weltlore:** Zerfällt alles Gold, zerfällt auch der Tresor der Gründerfamilie. Ihre Macht ist weg, und die Goldkörper der Opfer werden wieder sichtbar als das, was sie waren. Ob sie zurückkommen, ist offen: Laut Weltlore sind sie tot.
+**Früherer Vorschlag (KI) zur Ernte, nicht übernommen (OP-79):** Zerfällt alles Gold, zerfällt auch der Tresor der Gründerfamilie. Ihre Macht ist weg, und die Goldkörper der Opfer werden wieder sichtbar als das, was sie waren. Ob sie zurückkommen, ist offen: Laut Weltlore sind sie tot.
 
 ### Offen
 
 | ID | Frage |
 |---|---|
-| EN-05, EN-14 | Was passiert im guten Ende? Ist es Ernte? |
+| EN-05, EN-14 | Was passiert im guten Ende? Teilantwort: Regierung gestürzt, Meteor verboten, alle ärmer *(Fabian, 2026-12-12)*. Der Tresor wird geöffnet, das Gold zerfällt nicht (OP-79). Name: *Erwachen* (OP-81). |
 | EN-07 | Nur zwei Enden oder Zwischenstufen? Vorschlag: zwei, die Zahl der Geretteten ändert Details im Epilog. |
 | EN-08 | Erfährt der Spieler im schlechten Ende, dass es ein anderes gibt? |
-| EN-15 | Ablauf der Finalszene, wie man ablehnt. Vorschlag: Vita hält etwas ohne Geldwert hin, das Geschenk eines Freundes oder den Brief. |
-| EN-16 | Wie zeigen wir die Enden? Vorschlag: Schattentheater aus Standbildern, wie das Intro. |
+| EN-15 | Ablauf der Finalszene steht *(Fabian, 2026-12-12)*, siehe [kapitel-3.md](kapitel-3.md#7-finale-am-meteor). Man lehnt ab, indem man dem Vater vertraut. |
+| EN-16 | Entschieden: Schattentheater aus Standbildern mit Text, wie das Intro. Bei Midas werden die Silhouetten golden *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. |
 | EN-19 | Wie funktioniert das Werwolf-Kapitel? |
-| OP-12 | Was passiert mit der Gründerfamilie und dem Professor in den Enden? |
+| OP-12 | beantwortet: Midas verschlingt alles Leben. Gutes Ende: Regierung gestürzt, Tresor geöffnet, der Professor wird zu Gold *(Fabian, 2026-12-12, OP-75, OP-79)*. |
 
 ## Folgen für das Projekt
 

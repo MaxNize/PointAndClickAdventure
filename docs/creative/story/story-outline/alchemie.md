@@ -53,6 +53,8 @@ Offen: Wie heißt das Gesetz in der Welt? „Äquivalenter Tausch“ ist ein fre
 
 In den Verliesen erforscht die Regierung z. B., was passiert, wenn ein Leerer betet. *(Benedict, NA-11, AL-11)*
 
+**Gold ist nicht umkehrbar.** Wer zu Gold geworden ist, lässt sich nicht zurückverwandeln, weil der körperliche Teil komplett fehlt. Der Professor will seine Mutter so zurückholen. Im guten Ende versucht er es, der Wunsch ist zu groß, er wird selbst zu Gold, und sonst passiert nichts *(Fabian, 2026-12-12, OP-38)*.
+
 ## Homunkuli
 
 *(Fabian, Weltlore 9, wenn nicht anders angegeben)*

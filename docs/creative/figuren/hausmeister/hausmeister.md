@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** zu Spielbeginn schon ein Homunkulus, der erste des Professors. Trägt die erste stille Spur.
-- **Kapitel:** überall auf dem Gelände, ab dem Prolog. Letztes Bild von Kapitel 1: Er steht nachts reglos am Meteor, betet nicht und dreht sich zu Vita um *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*. In Kapitel 2 finden Vita und die Zimmerpartnerin bei ihren Nachforschungen zum Bruder das Seltsame an ihm heraus *(Fabian, 2026-12-11)*. Kurz vor Spielbeginn ersetzt, brennt er in Kapitel 3 aus *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-35)*.
+- **Kapitel:** überall auf dem Gelände, ab dem Prolog. Letztes Bild von Kapitel 1: Er steht nachts reglos am Meteor, betet nicht und dreht sich zu Vita um *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*. In Kapitel 2 finden Vita und die Zimmerpartnerin bei ihren Nachforschungen zum Bruder das Seltsame an ihm heraus *(Fabian, 2026-12-11)*. Etwa ein Jahr vor Spielbeginn ersetzt *(Fabian, 2026-12-12, OP-71)*, brennt er in Kapitel 3 aus *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-35)*. Vita sieht es nach einem Zeitsprung. Dabei sagt er zu ihr etwas wie „ausbreiten“ oder „komm zu mir“: Das Wesen spricht aus ihm *(Fabian, 2026-12-12)*. Danach zerfällt er zu Nährschlamm *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-35)*.
 
 ## Was feststeht
 
@@ -26,7 +26,7 @@
 
 ## Offen
 
-- **OP-35:** Ein Homunkulus lebt vier Jahre *(Mahmud und Fabian, OP-05)*. Wie lange ist er schon ersetzt, brennt er im Lauf des Spiels aus? Siehe [offene-punkte.md](../../meta/offene-punkte.md#op-35-brennt-der-hausmeister-im-spiel-aus).
+- **OP-35** ist entschieden: etwa ein Jahr vor Spielbeginn ersetzt, brennt in Kapitel 3 aus und zerfällt zu Nährschlamm *(Fabian, 2026-12-12, OP-71)*. Siehe [kapitel-3.md](../../story/game/kapitel-3.md#4-der-hausmeister-brennt-aus).
 - **OP-20:** Wenn er jahrelang mit schwacher Seele gebetet hat, warum hat er die Regel „einmal pro Woche“ gebrochen? Vorschlag (KI): aus Unglück im Job, wie der Mitschüler aus Notendruck.
 
 ## Ideen (KI-Vorschlag)

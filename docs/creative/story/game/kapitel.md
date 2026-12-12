@@ -4,7 +4,7 @@ Aufbau der einzelnen Kapitel. Die Story selbst steht in [storyoutline.md](../sto
 
 ## Grundsätze
 
-- Kapitel sind weitgehend unabhängig. In jedem rettet man oder rettet nicht, meist Freunde, aber nicht nur. *(Benedict)*
+- Kapitel sind weitgehend unabhängig. In jedem rettet man oder rettet nicht, meist Freunde, aber nicht nur. *(Benedict)* Ausnahme: Kapitel 3 hat keine neuen Rettungen, dort erzählt Gutta, wer ein Homunkulus ist *(Fabian, 2026-12-12, OP-70, **Benedict mitsehen**)*.
 - Jedes Kapitel hat einen eigenen Aufbau. Gerettet wird unbewusst, direkt oder durch Entlarven. *(Benedict, EN-04)*
 - **Aufbau:** Prolog, Kapitel 1, Kapitel 2, Kapitel 3. Kapitel 1 und 2 umfassen je ein Schuljahr, also zwei Semester. Kapitel 3 führt alles zusammen und endet mit dem Finale. *(Fabian, mit dem Team abgesprochen, 2026-12-10, KA-01)* Ersetzt „etwa ein Kapitel pro Schuljahr“ (ZL-07) und die Kapitelzahl aus IDEE-03. Kapitel 3 bricht die Zwei-Semester-Regel leicht: Das Finale findet während Semester 6 statt, erzählt werden also nur anderthalb Semester *(Fabian, 2026-12-11, OP-39)*.
 - **Namen:** Prolog *Nigredo – Der erste Schnitt*, Kapitel 1 *Albedo – Stille Gesichter*, Kapitel 2 *Citrinitas – Goldene Statuen*, Kapitel 3 *Rubedo – Der Preis der Seele* *(Fabian, 2026-12-11, OP-13)*. Die Stufen des Großen Werks: Schwärzung, Weißung, Gelbung, Rötung.
@@ -48,7 +48,7 @@ Erste komische und ungewöhnliche Dinge passieren. Umfasst ein Schuljahr, also z
 
 ## Kapitel 3: Alles kommt zusammen
 
-Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem Team abgesprochen, 2026-12-10)* Semester 5 und die erste Hälfte von Semester 6, das Finale ist während Semester 6 *(Fabian, 2026-12-11, OP-39)*. **Anfang** *(Fabian, 2026-12-11)*: Vita folgt dem Brief ohne Absender vom Ende von Kapitel 2. Am Ort X erzählt ihr Gutta die Wahrheit über ihren Vater und die Regierung. Die Auswirkungen seiner Reue sind hier wichtig. Wurde die Zimmerpartnerin nicht gerettet, steht ihre Statue neben der des Bruders. Der Hausmeister wurde kurz vor Spielbeginn ersetzt und brennt in Kapitel 3 aus, ein deutliches Zeichen *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-35)*. Wird später ausgearbeitet. Brief, Angebot und Enden: [storyoutline.md](../story-outline/storyoutline.md), Abschnitte 5 bis 7.
+Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem Team abgesprochen, 2026-12-10)* Semester 5 und die erste Hälfte von Semester 6, das Finale ist während Semester 6 *(Fabian, 2026-12-11, OP-39)*. Die Auswirkungen von Guttas Reue sind am Anfang wichtig. Wurde die Zimmerpartnerin nicht gerettet, steht ihre Statue neben der des Bruders *(Fabian, 2026-12-11)*. **Ablauf** *(Fabian, 2026-12-12)*: Vita folgt Guttas Brief in sein Labor im Kellerflügel. Er deckt den Meteor, die Gründerfamilie, Vita, ihren Vater und den Widerstand auf, erzählt aber vor allem beim Meteor Halbwahrheiten. Er organisiert ein Treffen mit dem Vater. Später ahnt der Kommunikator, dass sich etwas aufbaut. Nach einem Zeitsprung brennt der Hausmeister aus, das Wesen spricht aus ihm. Vita schleicht sich ins Labor und findet Guttas Notizen über das Wesen und sich. Beim Widerstand erreicht sie sein Brief „Triff mich am Meteor“, sie geht mit ihrem Vater hin. Im Finale bietet Gutta ihr ewiges Leben mit unendlicher Macht durch Verbindung mit dem Meteor, der Vater stellt sich dagegen. Vertraut sie ihm und hat nicht zu viele Splitter benutzt, wird die Regierung gestürzt. Details: [kapitel-3.md](kapitel-3.md). Brief, Angebot und Enden: [storyoutline.md](../story-outline/storyoutline.md), Abschnitte 5 bis 7.
 
 ## Mögliche Inhalte für Kapitel 2 und 3 (nicht entschieden)
 
@@ -97,6 +97,6 @@ Früher als eigene Kapitel gedacht. Mit drei Kapiteln wird daraus Inhalt für Ka
 
 | ID | Frage | Stand |
 |---|---|---|
-| KA-02 | Welche Art der Rettung pro Kapitel? | Kapitel 1 passiv oder direkt (Fabian). Ob „passiv“ dasselbe ist wie „unbewusst“, ist offen. Vorschlag: 2 Entlarven (Werwolf), 3 direkt (Zimmerpartnerin). Kapitel 2 hat nur zwei Rettungen: Zimmerpartnerin und Werwolf *(Fabian, 2026-12-11)*. |
-| KA-03 | Erfährt der Spieler, wen er gerettet hat? | Vorschlag: im Epilog |
+| KA-02 | Welche Art der Rettung pro Kapitel? | Kapitel 1 passiv oder direkt (Fabian). Ob „passiv“ dasselbe ist wie „unbewusst“, ist offen. Vorschlag: 2 Entlarven (Werwolf), 3 direkt (Zimmerpartnerin). Kapitel 2 hat nur zwei Rettungen: Zimmerpartnerin und Werwolf *(Fabian, 2026-12-11)*. Kapitel 3 hat keine neuen Rettungen *(Fabian, 2026-12-12, OP-70, **Benedict mitsehen**)*. |
+| KA-03 | Erfährt der Spieler, wen er gerettet hat? | In Kapitel 3: Gutta zählt im Gespräch auf, wer alles ein Homunkulus ist *(Fabian, 2026-12-12, OP-70)*. Ob der Epilog es noch einmal zeigt, ist offen. |
 | KA-04 | Was verbindet die Kapitel? | Vorschläge: Box, Kommunikator, Gedichte des Vaters, graue Dialogoptionen |

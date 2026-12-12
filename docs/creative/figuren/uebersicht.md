@@ -20,7 +20,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 |---|---|---|---|
 | Die Adoptivmutter (und der Adoptivvater) | lieben Vita, lenken sie gegen Geld zur Alchemie, Box mit Brief | bestätigt | [adoptivmutter.md](adoptivmutter/adoptivmutter.md) |
 | Vitas leibliche Mutter | gab ihre ganze Seele für Vitas Leben, tot | bestätigt | [vitas-mutter.md](vitas-mutter/vitas-mutter.md) |
-| Vitas leiblicher Vater | lebt, glaubt Vita tot, führt die Rebellion an. Dichter als Idee | bestätigt | [vitas-vater.md](vitas-vater/vitas-vater.md) |
+| Vitas leiblicher Vater | *Vox Atramentum* (Fabian, 2026-12-12). Lebt, glaubt Vita tot, führt die Rebellion an. Trifft Vita in Kapitel 3 und geht mit ihr ins Finale. Dichter als Idee | bestätigt | [vitas-vater.md](vitas-vater/vitas-vater.md) |
 | Die Mutter des Professors | hat sich durch Beten geleert, Kern seiner Vorgeschichte | bestätigt | [mutter-des-professors.md](mutter-des-professors/mutter-des-professors.md) |
 | Der Bruder der Zimmerpartnerin | Top-Absolvent, leer gebetet, zu Gold, „verschwunden“ | bestätigt | [bruder-der-zimmerpartnerin.md](bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md) |
 

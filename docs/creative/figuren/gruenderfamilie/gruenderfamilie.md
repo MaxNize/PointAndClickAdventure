@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** regiert die Welt über Religion und Staat. Kennt den Preis des Betens, betet selbst nicht.
-- **Kapitel:** im Hintergrund, über Regierung, Akademie und Kommunikator. Kapitel 2, Ende von Semester 3: Vita ist auf ihrem Anwesen zu Gast, die Familie bietet ihr für die Zeit nach dem Abschluss eine Forschungsstelle am Meteor im inneren Kreis an *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*.
+- **Kapitel:** im Hintergrund, über Regierung, Akademie und Kommunikator. Kapitel 2, Ende von Semester 3: Vita ist auf ihrem Anwesen zu Gast, die Familie bietet ihr für die Zeit nach dem Abschluss eine Forschungsstelle am Meteor im inneren Kreis an *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Im guten Ende wird die Regierung gestürzt, der Widerstand öffnet ihren Tresor und zeigt allen die goldenen Toten *(Fabian, 2026-12-12)*.
 - **In einem Satz:** Eine Familie, die gemerkt hat, dass man Seelenlose gut regieren kann, wenn man selbst seine Seele behält.
 
 ## Was feststeht

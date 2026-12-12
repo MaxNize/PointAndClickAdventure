@@ -1,71 +1,86 @@
 # Fragen an Creative
 
-**Stand:** Die Story von Kapitel 2 ist vorerst fertig, die Kapitelnamen stehen. Als Nächstes kommt Kapitel 3 (Fabian, 2026-12-11). Die Fragen hier sind lose Enden, die Kapitel 3 betreffen. Wenn du lieber erst den Ablauf von Kapitel 3 erzählst, geht das genauso.
+**Stand:** Die Story von Kapitel 3 steht (Fabian, 2026-12-12). Als Nächstes kommen die Rätsel von Kapitel 2. Dafür zuerst, woran man Homunkuli erkennt.
 
 Ihr tragt eure Antwort unter „Deine Antwort“ ein oder antwortet im Chat.
 
-## 1. Was bietet der Professor Vita im Finale an?
+## 1. Welcher Bildhinweis zeigt einen Homunkulus?
 
-Er steht beim Widerstand, verfolgt aber einen eigenen Plan mit dem Meteor. Bisher bietet er Reichtum für Vitas Seele und Splitter an (Benedict).
+Entschieden sind Dialog und Gang, dazu ein Bildhinweis, erst kaum merkbar, dann deutlicher. Die Figuren sind Scherenschnitte, das schränkt die Wahl ein.
 
-- **A** Reichtum für Seele und Splitter, wie bisher.
-- **B** Die Welt von der Regierung befreien. Wer annimmt, bekommt Midas.
-- **C** Beides.
+- **A** Kein Glanz im Auge.
+- **B** Die Leuchtfarbe der Figur verblasst und wird später zur Farbe des Meteors.
+- **C** Eine feine Naht in der Silhouette.
 
-Mein Vorschlag: B, eine Halbwahrheit, die zu seinem eigenen Plan passt. Benedict sollte mitentscheiden.
-
-**Deine Antwort:**
-
-<sub>Details: [OP-36](offene-punkte.md#op-36-was-bietet-der-professor-im-finale-an)</sub>
-
-## 2. Was wird aus der Bibliothekarin nach der Anhörung?
-
-Wird sie entlarvt, lebt ein Homunkulus des Professors außerhalb der Akademie. Sonst bleibt sie in der Bibliothek.
-
-- **A** Sie taucht in Kapitel 3 in beiden Fällen wieder auf, als Zeichen, dass sich das Wesen „ausbreitet“.
-- **B** Nur wenn sie nicht entlarvt wurde, spielt sie in Kapitel 3 noch eine Rolle.
-- **C** Sie spielt in Kapitel 3 keine Rolle mehr.
-
-Mein Vorschlag: A, so hat die Wahl in der Anhörung Folgen.
+Mein Vorschlag: B, Leuchtfarben gibt es schon, und sie lassen sich gut in Stufen steigern.
 
 **Deine Antwort:**
 
-<sub>Details: [OP-63](offene-punkte.md#op-63-was-wird-aus-der-bibliothekarin-nach-der-anhörung)</sub>
+<sub>Details: [EN-01](../story/game/enden-und-hinweise.md#hinweise-auf-homunkuli)</sub>
 
-## 3. Was bleibt vom Hausmeister, wenn er in Kapitel 3 ausbrennt?
+## 2. Wie lernt der Spieler, woran man einen Homunkulus erkennt?
 
-Der Körper eines Homunkulus ist aus Nährschlamm, also Erde und Wasser.
+Ohne diesen Moment sind die Hinweise für viele Spieler unsichtbar.
 
-- **A** Er zerfällt zu Nährschlamm.
-- **B** Er bleibt reglos stehen wie eine leere Puppe.
-- **C** Er wird zu Gold wie die Leeren.
+- **A** Eine Unterrichtsstunde mit einem Versuchs-Homunkulus, z. B. einer Ratte.
+- **B** Am Hausmeister: Vita und die Zimmerpartnerin finden in Kapitel 2 das Seltsame an ihm heraus.
+- **C** Ein Buch in der Bibliothek beschreibt die Merkmale.
 
-Mein Vorschlag: A, das passt zu den Regeln der Welt und ist ein deutliches Bild.
-
-**Deine Antwort:**
-
-<sub>Details: [OP-35](offene-punkte.md#op-35-brennt-der-hausmeister-im-spiel-aus)</sub>
-
-## 4. Wie funktioniert Kapitel 3 ohne die Zimmerpartnerin, wenn sie Gold ist?
-
-Ohne Rettung steht ihre Statue am Anfang von Kapitel 3 neben der des Bruders.
-
-- **A** Ihre Rolle ist klein, Vita übernimmt sie allein. Die Statue erinnert daran.
-- **B** Einer der neuen Freunde übernimmt ihre Rolle.
-- **C** Kapitel 3 zeigt dann eine eigene, dunklere Szene.
-
-Mein Vorschlag: A, das hält Kapitel 3 einfach.
+Mein Vorschlag: B, das steht schon so in Kapitel 2 und braucht keine neue Szene.
 
 **Deine Antwort:**
 
-<sub>Details: [OP-51](offene-punkte.md#op-51-was-ist-in-kapitel-3-wenn-die-zimmerpartnerin-gold-ist)</sub>
+<sub>Details: [EN-03](../story/game/enden-und-hinweise.md#hinweise-auf-homunkuli)</sub>
+
+## 3. Was steht in Vitas Nachnamen auf der Plakette?
+
+Der Nachname ist das Material des ersten Wunsches. Vita hatte keinen eigenen, ihre Mutter hat für sie gewünscht. Die Plakette ist ein Beweis im Rätsel mit dem Vater.
+
+- **A** Die untere Zeile ist leer.
+- **B** Dort steht das Material ihres Körpers, z. B. *Caro* („Fleisch“).
+- **C** Dort steht etwas, das zum Meteor gehört, ein Hinweis auf das Wesen.
+
+Mein Vorschlag: A, der Vater erkennt sie an der leeren Zeile und dem Vornamen, dem Wunsch seiner Frau.
+
+**Deine Antwort:**
+
+<sub>Details: [OP-07](offene-punkte.md#op-07-vitas-nachname)</sub>
+
+## 4. Steht der Name des Vaters unter dem Zitat von Kapitel 1?
+
+Er heißt jetzt *Vox Atramentum*. Das Zitat ist ein Lied von ihm.
+
+- **A** Ja, mit Namen. Beim zweiten Durchgang erkennt man ihn.
+- **B** Anonym: „Verfasser unbekannt“.
+- **C** Nur der Titel, ohne Verfasser.
+
+Mein Vorschlag: B, verrät nichts, und in Kapitel 3 erfährt Vita, dass das Lied von ihm ist.
+
+**Deine Antwort:**
+
+<sub>Details: [OP-43](offene-punkte.md#op-43-wie-heißt-vitas-vater-und-wie-steht-er-unter-dem-zitat-von-kapitel-1)</sub>
+
+## 5. Nur zwei Enden, oder Zwischenstufen?
+
+Es gibt *Midas* und *Erwachen*. Offen ist, ob die Zahl der Geretteten mehr ändert.
+
+- **A** Zwei Enden. Die Geretteten tauchen in den Standbildern des Abspanns auf.
+- **B** Zwei Enden, aber *Erwachen* hat zwei Stufen, je nachdem, wie viele gerettet wurden.
+- **C** Nur zwei Enden, sonst nichts.
+
+Mein Vorschlag: A, wenig Aufwand, und der Spieler sieht, was er erreicht hat.
+
+**Deine Antwort:**
+
+<sub>Details: [EN-07](../story/game/enden-und-hinweise.md#die-enden)</sub>
 
 ## Zuletzt entschieden
 
-- Kapitelnamen: Nigredo – Der erste Schnitt, Albedo – Stille Gesichter, Citrinitas – Goldene Statuen, Rubedo – Der Preis der Seele (Fabian, 2026-12-11).
-- Splitter: einer nach der Aufnahmeprüfung im Prolog, in Kapitel 1 einer vom Professor nach dem Einführungsgebet und einer vom Kommunikator in Semester 2 (Fabian, 2026-12-11).
-- Der Autor des Prolog-Zitats heißt jetzt *Immotus Cerussa*, ein Gebetsname (Fabian, 2026-12-11).
-- Werwolf-Fall ausgearbeitet, die Story von Kapitel 2 ist vorerst fertig (Fabian, 2026-12-11).
+- Vitas Vater heißt *Vox Atramentum* (Fabian, 2026-12-12).
+- Das gute Ende heißt *Erwachen* (Fabian, 2026-12-12).
+- Homunkuli erkennt man an Dialog, Gang und einem Bildhinweis, erst kaum merkbar, dann deutlicher (Fabian, 2026-12-12).
+- Der Abspann ist ein Schattentheater aus Standbildern, bei Midas golden (Fabian, 2026-12-12).
+- Das Wesen hat keinen eigenen Namen, der Professor nennt es *Incendium* (Fabian, 2026-12-12).
 
 ## Sonstiger Input
 

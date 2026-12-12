@@ -5,7 +5,8 @@
 ## Kurzprofil
 
 - **Rolle:** Anführer der Rebellion gegen die Regierung. Glaubt, sein Kind sei tot.
-- **Kapitel:** 1 über ein Lied von ihm, aus dem das Kapitelzitat stammt *(Fabian, 2026-12-10)*. Sonst offen.
+- **Kapitel:** 1 über ein Lied von ihm, aus dem das Kapitelzitat stammt *(Fabian, 2026-12-10)*. In Kapitel 3 erfährt Vita im Gespräch mit dem Professor von ihm und dem Widerstand. Gutta organisiert ein Treffen. Der Vater ist erst skeptisch, baut im Gespräch Vertrauen auf und sieht in Vita die Chance, die Regierung bloßzustellen und die Welt von den Plagen des Meteors zu befreien. Vor dem Finale ist Vita noch einmal bei ihm, und er geht mit ihr zum Meteor. Dort streitet er mit dem Professor, nennt ihn einen Verräter und sagt Vita, dass das nicht die Lösung ist und dass er sie nicht noch einmal verlieren will. Vertraut sie ihm, kommt das gute Ende *(Fabian, 2026-12-12)*.
+- **Gebetsname:** *Vox Atramentum*, „Stimme“ und „Tinte“. Als Kind wollte er gehört werden, heute schreibt er *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-43)*.
 - **In einem Satz:** Ein Mann, dem man Frau und Kind genommen hat und der mit Worten zurückschlägt.
 
 ## Was feststeht

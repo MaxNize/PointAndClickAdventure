@@ -23,7 +23,7 @@ Regeln für die Umsetzung:
 
 **Kapitel 2:** einer als Lob für Guttas Questreihe, einer als Geschenk der Gründerfamilie (Fabian, 2026-12-11, OP-06, [kapitel-2.md](../game/kapitel-2.md)).
 
-**Offen (OP-06):** Woher bekommt Vita in Kapitel 3 ihre etwa zwei Splitter, wenn Questbelohnungen nicht mehr als Quelle genannt sind? **Vorschlag (KI):** Alle Splitter kommen über die Akademie als „Förderung“ für Talente. Der Professor oder der Kommunikator überreicht sie als Lob für gelöste Aufgaben.
+**Kapitel 3:** Der Kommunikator gibt Vita weiter Splitter, die Regierung testet weiter. Vita weiß jetzt, was sie sind, und kann sie bewusst nehmen oder liegen lassen. Wer zu viele benutzt hat, kann das Angebot im Finale nicht mehr ablehnen (Fabian, 2026-12-12, OP-06, [kapitel-3.md](../game/kapitel-3.md)).
 
 ## Gold
 

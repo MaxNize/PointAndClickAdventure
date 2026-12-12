@@ -6,12 +6,12 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 |---|---|
 | **Incendium philosophorum** | Der Meteor. „Feuer der Weisen“. Scheint Wünsche zu erfüllen, verbrennt die, die zu abhängig werden. Kurz: das Incendium. |
 | **v. Ip / n. Ip** | vor / nach *Incendium philosophorum*. Zeitrechnung ab dem Einschlag. Die Story beginnt 511 n. Ip. |
-| **Das Wesen** | Das fremde Wesen im Meteor. Nur Ausbreitungstrieb, keine Wünsche. Name offen (KI-15). |
+| **Das Wesen** | Das fremde Wesen im Meteor. Nur Ausbreitungstrieb, keine Wünsche. Hat keinen eigenen Namen, der Professor nennt es *Incendium*. |
 | **Beten** | Am Meteor einen Wunsch äußern, während man etwas in der Hand hält. Das Ding wird wertvoller, man zahlt mit Seele. |
 | **Transmutation** | Verwandlung eines Materials. Ohne Meteor nur Gleichwertiges in Gleichwertiges, mit Meteor mit Mehrwert. |
 | **Seele** | Eine Art Batterie in jedem Menschen. Unterschiedlich stark. Bezahlt jede Transmutation mit Mehrwert. |
 | **Leer** | Wer seine Seele fast verbraucht hat. Still, antriebslos. Das Volk nennt es „Schwermut“. Genauer Unterschied zu „ganz leer“ offen (OP-21). |
-| **Zu Gold werden** | Was passiert, wenn ein Leerer betet: Der Körper zahlt und wird zu Material. Auch das Schicksal jedes Homunkulus-Opfers. |
+| **Zu Gold werden** | Was passiert, wenn ein Leerer betet: Der Körper zahlt und wird zu Material. Auch das Schicksal jedes Homunkulus-Opfers. Nicht umkehrbar. |
 | **Einmal pro Woche** | Die Regel der Religion, wie oft man beten darf. Hält das Leerwerden langsam. |
 | **Gebetssteuer** | Steuer des Adels auf das Beten, im Intro der Anfang der Regierung. |
 | **Der Heilige** | Der Bauer aus dem Intro, erster Beter und erstes Opfer. Wurde als Erster zu Gold. Die Religion verehrt ihn und verschweigt, woran er starb. Name offen (ZL-03). |
@@ -21,6 +21,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Wirt** | Vita als Gefäß für das Wesen. „Ewige Flamme“. |
 | **Gefüllt statt geleert** | Was Splitter bei Vita bewirken: Seele des Wesens ersetzt ihre Erinnerungen. |
 | **Homunkulus** | Ersatz für einen Leeren. Letzter Wunsch des Leeren in einer Fleischmarionette mit Splitter-Kern. Lebt vier Jahre. Teil des Wesens. |
+| **Ausbrennen** | Das Ende eines Homunkulus, wenn seine Lebenszeit um ist. Der Hausmeister brennt in Kapitel 3 aus, dabei spricht das Wesen aus ihm. Was bleibt, ist offen (OP-35). |
 | **Fleischmarionette** | Der Körper eines Homunkulus aus Nährschlamm mit Splitter-Kern. **Nicht** zu verwechseln mit den gestrichenen „Marionetten“. |
 | **Letzter Wunsch** | Was in einem Leeren übrig bleibt. Der Professor setzt ihn in die Fleischmarionette. |
 | **Hive Mind** | Alle Homunkuli sind über ihren Splitter-Kern Ableger eines gemeinsamen Geistes, des Wesens. |
@@ -29,7 +30,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **„Verschwunden“** | Vertuschung für Tote, meist gescheiterte Talente. |
 | **Tresor** | Wo die Gründerfamilie das Gold der Opfer aufbewahrt. Ihr Reichtum. |
 | **Gründerfamilie** | Herrscherfamilie an der Spitze von Religion und Staat, der Adel aus dem Intro. Kennt den Preis, betet nicht. |
-| **Rebellion** | Widerstand gegen die Regierung, angeführt von Vitas leiblichem Vater. |
+| **Rebellion** | Widerstand gegen die Regierung, angeführt von Vitas leiblichem Vater. Will das Volk mit der Wahrheit wecken, damit niemand mehr betet, und die Regierung stürzen. |
 | **Enge Eingeweihte** | Wer neben der Familie vom Preis des Betens weiß. |
 | **Urwunsch** | Das erste Gebet. Prägt den wahren Wunsch in die Plakette. |
 | **Plakette** | Trägt den Gebetsnamen: oben der Wunsch (Vorname, verfälschbar), unten das Material (Nachname, eindeutig). Verfälschen geht nur mit einem erneuten Wunsch und kostet viel Seele (Fabian, NA-16). |
@@ -54,6 +55,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Gedenkstatue** | Goldene Statue des Bruders der Zimmerpartnerin, ab Kapitel 2, Semester 4 in der Akademie ausgestellt. In Wahrheit ist sie er selbst. |
 | **Krankenflügel** | Ab Kapitel 2, Semester 3, Woche 4: Hilfe für alle, die sich „schwermütig“ fühlen, unter Aufsicht von Gutta und der Heilkunde-Professorin. |
 | **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium, beim Ausflug der ersten Religionsvorlesung in Kapitel 1, Woche 1. |
-| **Midas** | Das schlechte Ende: alles wird zu Gold. |
-| **Ernte** | Vorschlag für das gute Ende: alles transmutierte Gold zerfällt. |
+| **Midas** | Das schlechte Ende: Vita verbindet sich mit dem Meteor oder kann nicht mehr ablehnen, er verschlingt die Welt, alles wird zu Gold. |
+| **Ernte** | *Gestrichen* (2026-12-12): früher Vorschlag für den Namen des guten Endes. Das gute Ende heißt jetzt *Erwachen*. |
+| **Erwachen** | Das gute Ende: Vita vertraut ihrem Vater und lehnt ab. Die Regierung wird gestürzt, den Meteor zu nutzen ist verboten, alle sind ärmer, der Tresor wird geöffnet. |
 | **Marionetten** | *Gestrichen* (2026-12-05). Früher: Leere, die die Regierung weiter benutzt. |

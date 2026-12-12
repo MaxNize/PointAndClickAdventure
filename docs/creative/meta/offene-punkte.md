@@ -6,15 +6,15 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 
 ## Die wichtigsten fünf
 
-Als Nächstes kommt Kapitel 3 *(Fabian, 2026-12-11)*.
+Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Als Nächstes will Fabian die Rätsel von Kapitel 2 machen. Dafür zuerst, woran man Homunkuli erkennt.
 
-1. **OP-36** Angebot des Professors im Finale (Benedict)
-2. **OP-51** Kapitel 3 ohne die Zimmerpartnerin, wenn sie Gold ist
-3. **OP-63** Die Bibliothekarin nach der Anhörung
-4. **OP-35** Was vom ausgebrannten Hausmeister bleibt
-5. **OP-37** Spricht das Wesen noch durch den Professor (Benedict)
+1. **EN-01** Welcher Bildhinweis zeigt einen Homunkulus ([enden-und-hinweise.md](../story/game/enden-und-hinweise.md#hinweise-auf-homunkuli))
+2. **EN-03** Gibt es einen Moment, der die Regel lehrt
+3. **OP-07** Vitas Nachname auf der Plakette, wichtig für K3-R02
+4. **OP-43** Steht der Name des Vaters unter dem Zitat von Kapitel 1
+5. **EN-07** Nur zwei Enden oder Zwischenstufen im Epilog
 
-Danach: **OP-06** Splitter in Kapitel 3, **OP-38** Mutter des Professors, **W-05 / OP-23** Midas ohne Wunsch, **OP-12** Familie und Professor in den Enden, **OP-43** Name von Vitas Vater, **OP-11** Zahl der Figuren. Andere Skills: **OP-49** Namen der zwei neuen Schüler (`figur`), **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
+Danach: **OP-80** Zitat von Kapitel 3 (macht Fabian später), **OP-11** Zahl der Figuren, **OP-03** Begründung für „einmal pro Woche“. Andere Skills: **OP-49** Namen der zwei neuen Schüler (`figur`), **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
 
 ## Welt und Geschichte
 
@@ -50,20 +50,6 @@ Logiklücke 4 der Weltlore. Ein Leerer hat noch einen letzten Wunsch, ist also n
 
 - **Leer:** Nur der letzte Wunsch ist übrig. Still, antriebslos, aber lebendig.
 - **Ganz leer:** Auch der letzte Wunsch ist weg. Der Körper zahlt und wird zu Gold.
-
-### OP-35 Brennt der Hausmeister im Spiel aus?
-
-Nachfrage zu OP-05. Entschieden: Ein Homunkulus lebt vier Jahre *(Mahmud und Fabian, OP-05)*. Der Hausmeister ist schon vor Spielbeginn ersetzt, und das Spiel dauert bis Semester 6, das Finale ist während Semester 6 *(Fabian, 2026-12-11)*. Dasselbe trifft den Homunkulus des Mitschülers aus Kapitel 1 (ST-33, Nachklang). Entschieden: Er wurde kurz vor Spielbeginn ersetzt und brennt in Kapitel 3 aus, ein deutliches Zeichen *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Offen für Kapitel 3: Was bleibt von einem ausgebrannten Homunkulus? Braucht eine Engine-Funktion ([engine-bedarf.md](engine-bedarf.md)).
-
-### OP-38 Wie will der Professor eine Mutter retten, die Gold ist?
-
-*(aus Skill `figur`)* Entschieden: Seine Mutter ist tot und liegt als Gold im Tresor *(Mahmud und Fabian, 2026-12-09)*. Bisher gilt: Am Anfang will er verbrauchte Seele zurückgeben, seine Mutter bleibt sein Motiv, und an seinem Wendepunkt merkt er, dass sie „so nicht zu retten ist“ *(OP-29, OP-30)*. Der Wendepunkt liegt jetzt am Ende von Kapitel 2, früher „Kapitel 6“ *(Fabian, 2026-12-11, **Mahmud mitsehen**)*. Offen: Was heißt „retten“ bei einer Toten? **Optionen (KI):**
-
-- A) Er will Gold zurück in Mensch verwandeln. Die Homunkuli sind Vorstufen, ihr Gold im Tresor ist sein Ziel.
-- B) Er will sie nicht mehr retten. Sein Motiv ist, dass niemand mehr so endet wie sie.
-- C) Er weiß zu Beginn nicht, dass sie Gold ist. Die Regierung sagt ihm, sie lebe leer in den Verliesen.
-
-**Vorschlag:** A. Dann passt „verbrauchte Seele zurückgeben“, und der Wendepunkt am Ende von Kapitel 2 bleibt.
 
 ### OP-19 Die Mutter des Professors betete „jeden Tag“
 
@@ -106,58 +92,26 @@ Ihr Nachname ist das Material ihres Urwunschs. Sie hatte keinen eigenen Wunsch, 
 
 ## Story und Enden
 
-### W-05 / OP-23 Midas ohne Vitas Wunsch
-
-Logiklücke 5 der Weltlore. Midas braucht Vitas Wunsch (KI-21). Kommt Midas, weil zu wenige gerettet wurden, wünscht niemand. **Vorschlag:** Mit genug Homunkuli (Hive Mind) ist das Wesen stark genug, Vita zu überwältigen und durch sie zu wünschen.
-
-### OP-06 Woher kommen Vitas Splitter im Spiel?
-
-Etwa zwei pro Kapitel (RS-09), aber Questbelohnungen sind als Quelle nicht mehr genannt. Entschieden: Prolog einer nach der Aufnahmeprüfung. Kapitel 1 einer als „Förderung“ vom Professor nach dem Einführungsgebet, einer als Lob vom Kommunikator in Semester 2 *(Fabian, aus KI-Vorschlägen, 2026-12-11)*. Kapitel 2 einer als Lob für Guttas Questreihe, einer als Geschenk der Gründerfamilie *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Offen für Kapitel 3. **Vorschlag:** wieder als getarnte Belohnung, beim Ausarbeiten von Kapitel 3 festlegen.
-
-### OP-12 Was passiert mit Gründerfamilie und Professor in den Enden?
-
-**Vorschlag:** Midas trifft alle gleich, auch die Familie, die nie gebetet hat. Ernte lässt den Tresor zerfallen und nimmt der Familie ihre Macht.
-
 ### ST-33 Mitschüler beim Nachklang
 
 Ist er am Jahresende als Homunkulus dabei? Teilantwort: Am Ende von Semester 1 ist er noch er selbst, ohne Rettung ist er nach den Ferien ein Homunkulus. Auch als Homunkulus sagt er auf der Feier etwas, nur der Ton ist anders *(Fabian, 2026-12-10, OP-44)*. **Vorschlag:** ja, er ist beim Nachklang dabei, freundlich wie immer.
-
-### OP-36 Was bietet der Professor im Finale an?
-
-Nachfrage zu OP-26. Entschieden: Der Professor macht das Angebot aus eigenem Willen, er ist für den Meteor *(Mahmud und Fabian, OP-26)*. Nach seiner Reue will er mit dem Meteor und Vita die Regierung stürzen *(Mahmud und Fabian, OP-32)*. Im Kanon bietet er Reichtum für Vitas Seele und Splitter an (Benedict, EN-15). In IDEE-03 (Fabian) bietet er an, die Welt von der Regierung zu befreien. Neu: Gutta steht ganz auf der Seite des Widerstands, verfolgt aber seinen eigenen Plan mit dem Meteor, gegen den Plan des Widerstands. Das ist wichtig für das Finale *(Fabian, 2026-12-11)*. Zurückgestellt, bis Kapitel 3 ausgearbeitet wird *(Fabian, 2026-12-11)*. **Optionen (KI):**
-
-- A) Reichtum für Seele und Splitter, wie bisher (EN-15)
-- B) Die Welt von der Regierung befreien (IDEE-03). Wer annimmt, bekommt Midas.
-- C) Beides: Freiheit von der Regierung und Reichtum für alle
-
-**Vorschlag:** B. Das passt zu seinem neuen Ziel, und es bleibt eine Halbwahrheit: Midas befreit die Welt wirklich von der Regierung. Benedict sollte mitentscheiden (EN-15).
-
-### OP-37 Spricht das Wesen noch durch den Professor?
-
-Nachfrage zu OP-26. Bisher spricht das Wesen nie selbst, nur durch den Professor (Benedict, KI-05, EN-15). Jetzt macht er das Angebot aus eigenem Willen *(Mahmud und Fabian, OP-26)*. **Optionen (KI):**
-
-- A) Nein. Er spricht nur für sich, das Wesen spricht im Finale gar nicht (ändert KI-05).
-- B) Ja, zusätzlich. Er meint jedes Wort, aber die Halbwahrheiten kommen vom Wesen, ohne dass er es merkt.
-- C) Das Wesen hat ihm die Idee eingegeben. Er hält sie für seine eigene.
-
-**Vorschlag:** B. Sein Wille bleibt seiner, und KI-05 gilt weiter. Benedict sollte mitentscheiden.
 
 ### OP-49 Wer sind die zwei neuen Schüler?
 
 Zwei zusätzliche Mitschüler, in Kapitel 1 angeteast, dort weder zu retten noch zu verlieren. In Kapitel 2 Vitas neue Freunde und Verdächtige im Werwolf-Fall *(Fabian, 2026-12-11)*. Sie sitzen in der ersten Vorlesung neben Vita und tauchen bei der Jahresabschlussfeier wieder auf *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Offen: Namen und Charakter, das arbeitet der Skill `figur` aus.
 
-### OP-63 Was wird aus der Bibliothekarin nach der Anhörung?
-
-Im Werwolf-Fall wählt der Spieler, wer verwiesen wird *(Fabian, OP-62)*. Wird sie entlarvt, ist ein Homunkulus des Professors außerhalb der Akademie. Wird sie es nicht, bleibt sie in der Bibliothek. Betrifft Kapitel 3. **Vorschlag (KI):** In beiden Fällen taucht sie in Kapitel 3 noch einmal auf, als Zeichen dafür, dass sich das Wesen „ausbreitet“.
-
-### OP-51 Was ist in Kapitel 3, wenn die Zimmerpartnerin Gold ist?
-
-Ohne Rettung wird sie in Kapitel 2 zu Gold, ihre Statue ist am Anfang von Kapitel 3 zu sehen *(Fabian, 2026-12-11)*. Kapitel 3 und das Finale müssen ohne sie funktionieren. **Vorschlag (KI):** Ihre Rolle in Kapitel 3 ist klein genug, dass Vita sie allein übernimmt, ihre Statue erinnert daran.
-
 ### OP-43 Wie heißt Vitas Vater, und wie steht er unter dem Zitat von Kapitel 1?
 
-Entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von Vitas Vater. Der Autor bleibt offen, bis sein Name feststeht *(Fabian, 2026-12-10)*. Er trägt einen Gebetsnamen, wie auch der Autor des Prolog-Zitats *Immotus Cerussa* *(Fabian, 2026-12-11, OP-42)*. Hängt außerdem an seinem Quirk, nie mit Namen zu unterschreiben (KI-Vorschlag in seiner Datei).
+Entschieden: Das Zitat von Kapitel 1 stammt aus einem Lied von Vitas Vater *(Fabian, 2026-12-10)*. Er heißt *Vox Atramentum* *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Offen bleibt, wie er unter dem Zitat steht. **Optionen (KI):** A) Mit Namen. Beim zweiten Durchgang erkennt man ihn. B) Anonym, „Verfasser unbekannt“. Das passt zum KI-Vorschlag in seiner Datei, dass er nie mit Namen unterschreibt. C) Nur der Titel, ohne Verfasser. **Vorschlag:** B. Im ersten Durchgang verrät es nichts, und in Kapitel 3 kann Vita erfahren, dass das Lied von ihm ist.
 
 ### OP-45 Was kommt ins Rezeptbuch?
 
 *(aus Skill `raetsel`, 2026-12-11)* Fabian: K1-R07 braucht ein Rezept aus der ersten Vorlesung, „wir müssten mal überlegen, was alles ins Rezeptbuch kommt“. Betrifft Prolog (Tutorial), Kapitel 1 (Woche 1, Heilkunde) und später. Dazu fehlt, was ein Meilenstein ist, der Rezepte freischaltet (FA-G-03). Stand: Erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen (Option C) *(Fabian, 2026-12-11)*. Für Kapitel 1 entschieden: Bindeleim, Klärwasser, Leuchtstein (Woche 1) und Heiltrank (Heilkunde), unendlich oft herstellbar *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*, siehe [raetsel/kapitel-1.md](../story/game/raetsel/kapitel-1.md#rezepte-in-kapitel-1). Für den Prolog entschieden: Am Anfang stehen nur Bindeleim und Klärwasser im Rezeptbuch *(Fabian, 2026-12-11)*, siehe [raetsel/prolog.md](../story/game/raetsel/prolog.md). Kapitel 2: neue Rezepte in der Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-11)*, welche, ist offen. Offen bleiben die Meilensteine und die Rezepte für spätere Kapitel. **Optionen (KI):** A) Jedes Rezept nur, wenn ein Rätsel es braucht, B) ein fester Grundstock in Woche 1, dazu je Vorlesung neue, C) erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen. **Vorschlag:** A, freigeschaltet über Vorlesungen als Meilensteine. Dann gibt es keine ungenutzten Rezepte, und die [Gegenstandsliste](../story/game/gegenstandsliste.md) zeigt den Stand.
+
+## Kapitel 3
+
+Entschieden: Ablauf, Finale und Enden von Kapitel 3 (OP-38, OP-51, OP-63, OP-64 bis OP-79) *(Fabian, 2026-12-12)*. Siehe [kapitel-3.md](../story/game/kapitel-3.md#7-finale-am-meteor). Damit sind auch W-05 / OP-23 (Midas ohne Vitas Wunsch: Ist „Dem Vater vertrauen“ ausgegraut, bleibt nur Annehmen) und OP-12 (Familie und Professor in den Enden) beantwortet.
+
+### OP-80 Welches Zitat eröffnet Kapitel 3?
+
+Jedes Kapitel beginnt mit einem Zitat aus einem Werk dieser Welt *(Fabian)*. Prolog und Kapitel 1 haben eins, Kapitel 2 und 3 noch nicht ([kapitel-zitate.md](kapitel-zitate.md)). **Optionen (KI):** A) Ein weiteres Lied oder Gedicht von Vitas Vater, jetzt, wo er auftritt. B) Ein Satz aus Guttas Notizbuch. C) Ein Satz aus einer Schrift der Religion über das Incendium. **Vorschlag:** A. Das erste Zitat aus Kapitel 1 stammt auch von ihm, so schließt sich der Kreis.
