@@ -1,4 +1,4 @@
-# Der Professor für Alchemiekommunikation
+# Der Professor für Alchemie (früher: Alchemiekommunikation)
 
 **Status:** Vorschlag (Charakterkonzept)
 

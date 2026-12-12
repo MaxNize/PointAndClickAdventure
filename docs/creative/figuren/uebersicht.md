@@ -1,6 +1,6 @@
 # Figuren: Übersicht
 
-Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](README.md), dort wird an ihr weitergearbeitet.
+Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](README.md), dort wird an ihr weitergearbeitet. Steht der Gebetsname fest, trägt der Ordner den Gebetsnamen und dahinter die Rolle in der Story, z. B. `vox-atramentum-vitas-vater/`. Die Überschrift lautet dann „Vox Atramentum (Vitas leiblicher Vater)“. Nur der lateinische Name wäre verwirrend. Ohne Gebetsnamen heißt der Ordner nach der heutigen Rolle *(Fabian, 2026-12-13)*.
 
 **Status:** *bestätigt* heißt, die Figur und ihre Rolle sind entschieden (Details können offen sein). *Vorschlag* heißt, die Figur ist eine Idee, z. B. aus den Charakterkonzepten. *Asset* heißt, es gibt Grafik, aber noch keine Rolle.
 
@@ -9,8 +9,8 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
 | Vita | Protagonistin, Erstjährige, Wirt des Wesens | bestätigt | [vita.md](vita/vita.md) |
-| Professor Cognitio Gutta | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut ab dem „ausbreiten“ des Werwolf-Homunkulus, ganz am Ende von Kapitel 2 (Fabian, 2026-12-11, **Mahmud mitsehen**), ist schon länger Infospion des Widerstands, verfolgt aber seinen eigenen Plan mit dem Meteor (Fabian, 2026-12-11, **Mahmud mitsehen**, **Benedict mitsehen**, OP-52), und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26). Hält die Vorlesungen *Religion* und *Incendiumkunde* (Fabian, 2026-12-10) | bestätigt | [professor-ovatio-gutta.md](professor-ovatio-gutta/professor-ovatio-gutta.md) |
-| Die Zimmerpartnerin | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [zimmerpartnerin.md](zimmerpartnerin/zimmerpartnerin.md) |
+| Cognitio Gutta (der Professor) | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut ab dem „ausbreiten“ des Werwolf-Homunkulus, ganz am Ende von Kapitel 2 (Fabian, 2026-12-11, **Mahmud mitsehen**), ist schon länger Infospion des Widerstands, verfolgt aber seinen eigenen Plan mit dem Meteor (Fabian, 2026-12-11, **Mahmud mitsehen**, **Benedict mitsehen**, OP-52), und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26). Hält die Vorlesungen *Religion* und *Incendiumkunde* (Fabian, 2026-12-10) | bestätigt | [cognitio-gutta-professor.md](cognitio-gutta-professor/cognitio-gutta-professor.md) |
+| Aemula Argentum (Vitas Zimmerpartnerin) | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [aemula-argentum-zimmerpartnerin.md](aemula-argentum-zimmerpartnerin/aemula-argentum-zimmerpartnerin.md) |
 | Der Mitschüler | in Kapitel 1 in Gefahr, unbewusste Rettung | bestätigt | [mitschueler.md](mitschueler/mitschueler.md) |
 | Das Wesen | im Meteor, spricht nie selbst | bestätigt | [das-wesen.md](das-wesen/das-wesen.md) |
 
@@ -20,9 +20,9 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 |---|---|---|---|
 | Die Adoptivmutter (und der Adoptivvater) | lieben Vita, lenken sie gegen Geld zur Alchemie, Box mit Brief | bestätigt | [adoptivmutter.md](adoptivmutter/adoptivmutter.md) |
 | Vitas leibliche Mutter | gab ihre ganze Seele für Vitas Leben, tot | bestätigt | [vitas-mutter.md](vitas-mutter/vitas-mutter.md) |
-| Vitas leiblicher Vater | *Vox Atramentum* (Fabian, 2026-12-12). Lebt, glaubt Vita tot, führt die Rebellion an. Trifft Vita in Kapitel 3 und geht mit ihr ins Finale. Dichter als Idee | bestätigt | [vitas-vater.md](vitas-vater/vitas-vater.md) |
+| Vox Atramentum (Vitas leiblicher Vater) | *Vox Atramentum* (Fabian, 2026-12-12). Lebt, glaubt Vita tot, führt die Rebellion an. Trifft Vita in Kapitel 3 und geht mit ihr ins Finale. Dichter als Idee | bestätigt | [vox-atramentum-vitas-vater.md](vox-atramentum-vitas-vater/vox-atramentum-vitas-vater.md) |
 | Die Mutter des Professors | hat sich durch Beten geleert, Kern seiner Vorgeschichte | bestätigt | [mutter-des-professors.md](mutter-des-professors/mutter-des-professors.md) |
-| Der Bruder der Zimmerpartnerin | Top-Absolvent, leer gebetet, zu Gold, offiziell „heilig geworden“, als Replika ausgestellt (Treffen, 2026-12-12). Gebetsname *Requies Pix*, schrieb das Lied *Exustus* (Fabian, 2026-12-12) | bestätigt | [bruder-der-zimmerpartnerin.md](bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md) |
+| Requies Pix (Bruder der Zimmerpartnerin) | Top-Absolvent, leer gebetet, zu Gold, offiziell „heilig geworden“, als Replika ausgestellt (Treffen, 2026-12-12). Gebetsname *Requies Pix*, schrieb das Lied *Exustus* (Fabian, 2026-12-12) | bestätigt | [requies-pix-bruder-der-zimmerpartnerin.md](requies-pix-bruder-der-zimmerpartnerin/requies-pix-bruder-der-zimmerpartnerin.md) |
 
 ## Welt und Macht
 
@@ -31,15 +31,15 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Die Gründerfamilie und der Herrscher | der Adel aus dem Intro, regiert, kennt den Preis, sammelt Gold | bestätigt, Namen offen | [gruenderfamilie.md](gruenderfamilie/gruenderfamilie.md) |
 | Der Bauer | erster Beter, verkündet die Religion, wird als Erster zu Gold und zum Heiligen (Intro, OP-01), steht als Replika der Heiligen aus (Treffen, 2026-12-12, **Mahmud mitsehen**) | bestätigt (Intro) | [bauer.md](bauer/bauer.md) |
 | Der Hausmeister | erster Homunkulus, schon bei Spielbeginn ersetzt | bestätigt | [hausmeister.md](hausmeister/hausmeister.md) |
-| Der Kommunikator | Verbindungsmann der Regierung, Spitzel, Hyperfokus auf Vita. Geht in Kapitel 1, Woche 2 zu Gutta (Fabian, 2026-12-10) | Vorschlag | [kommunikator.md](kommunikator/kommunikator.md) |
+| Ordo Cera (der Kommunikator) | Verbindungsmann der Regierung, Spitzel, Hyperfokus auf Vita. Geht in Kapitel 1, Woche 2 zu Gutta (Fabian, 2026-12-10) | bestätigt | [ordo-cera-kommunikator.md](ordo-cera-kommunikator/ordo-cera-kommunikator.md) |
 
 ## Akademie: Lehrkräfte
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
 | Die Heilkunde-Professorin | nett, aber hart, guter und böser Cop. Hält *Heilkunde* in Kapitel 1, Semester 2 (Fabian, 2026-12-10) | Vorschlag | [heilkunde-professorin.md](heilkunde-professorin/heilkunde-professorin.md) |
-| Der Professor für Alchemiekommunikation | der coole Professor, mag Gutta nicht. Hält die Vorlesung *Grundlagen der Alchemie*, erste Vorlesung in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-alchemiekommunikation.md](professor-alchemiekommunikation/professor-alchemiekommunikation.md) |
-| Der Professor für Organisation | entspannt, „Mühe fällt nicht durch“. Hält die Vorlesung *Alchemie-Techniken* in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-organisation.md](professor-organisation/professor-organisation.md) |
+| Der Professor für Alchemie (früher: Alchemiekommunikation) | der coole Professor, mag Gutta nicht. Hält die Vorlesung *Grundlagen der Alchemie*, erste Vorlesung in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-alchemie.md](professor-alchemie/professor-alchemie.md) |
+| Der Professor für Alchemie-Techniken (früher: Organisation) | entspannt, „Mühe fällt nicht durch“. Hält die Vorlesung *Alchemie-Techniken* in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-alchemie-techniken.md](professor-alchemie-techniken/professor-alchemie-techniken.md) |
 | Zwei neue Freunde (Namen offen) | zwei Mitschüler, in Kapitel 1 angeteast (erste Vorlesung neben Vita, Jahresabschlussfeier), weder zu retten noch zu verlieren. In Kapitel 2 Vitas neue Freunde und Verdächtige im Werwolf-Fall (Fabian, 2026-12-11, OP-49) | Vorschlag | noch keine (Skill `figur`) |
 | Der Werwolf | die Bibliothekarin aus dem NPC-Pool. In Semester 3 schwermütig im Krankenflügel, betet sich in den Ferien leer (OP-57). Der Professor macht sie dann zum Homunkulus, beim Erschaffen sagt sie „ausbreiten“ (Fabian, 2026-12-11, OP-53) | Vorschlag | noch keine (Skill `figur`, Vorlage [npc-pool.md](npc-pool/npc-pool.md)) |
 | Der Meister | Rolle offen, nicht der Aufpasser der Regierung | Asset | [meister.md](meister/meister.md) |

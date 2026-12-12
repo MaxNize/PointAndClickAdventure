@@ -1,4 +1,4 @@
-# Vitas leiblicher Vater
+# Vox Atramentum (Vitas leiblicher Vater)
 
 **Status:** bestätigt (lebt, Rebellionsführer, schreibt Lieder). Dass er verfolgt wird, ist eine Idee (IDEE-01).
 

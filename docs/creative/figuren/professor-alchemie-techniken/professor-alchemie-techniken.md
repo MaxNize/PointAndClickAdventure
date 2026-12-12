@@ -1,4 +1,4 @@
-# Der Professor für Organisation im Alchemieteam
+# Der Professor für Alchemie-Techniken (früher: Organisation im Alchemieteam)
 
 **Status:** Vorschlag (Charakterkonzept)
 

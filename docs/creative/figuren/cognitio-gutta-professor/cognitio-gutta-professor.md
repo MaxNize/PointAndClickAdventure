@@ -1,4 +1,4 @@
-# Professor Cognitio Gutta
+# Cognitio Gutta (der Professor)
 
 **Status:** bestätigt. Konzept am 2026-12-09 neu gefasst *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*.
 
@@ -90,7 +90,7 @@
 
 ## Darstellung
 
-- **Asset:** Professor (`docs/creative/figuren/professor-ovatio-gutta/`, Dialoge noch als „Odilo Gernegroß“). Ordnername und Initialen (bisher O. G., jetzt C. G.) passen noch nicht zum neuen Namen.
+- **Asset:** Professor (`docs/creative/figuren/cognitio-gutta-professor/`, Dialoge noch als „Odilo Gernegroß“). Ordnername und Initialen (bisher O. G., jetzt C. G.) passen noch nicht zum neuen Namen.
 - **Leuchtfarbe:** mattes, gedämpftes Kupfer. Er ist teilweise leer, darum leuchtet er schwach *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Farbwert **Vorschlag (KI):** `#b0784f`, deutlich dunkler und matter als das Ember-Orange des Erzalchemisten `#ffb35a`. Die Quelle des Assets (`source/prof.py`) nennt noch Magenta.
 - **Gebetsname:** Vorname *Cognitio*, Nachname *Gutta*. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
 

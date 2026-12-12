@@ -15,15 +15,15 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 *(Fabian, 2026-12-10)*
 
 1. **Zitat** aus einem Lied von Vitas Vater ([kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-1)).
-2. **Erste Vorlesung: Grundlagen der Alchemie.** Das Spiel beginnt mit Semester 1, Woche 1. Der Professor ist noch nicht da. Es ist der [Professor für Alchemiekommunikation](../../figuren/professor-alchemiekommunikation/professor-alchemiekommunikation.md), er hat also ein anderes Fach als geplant.
+2. **Erste Vorlesung: Grundlagen der Alchemie.** Das Spiel beginnt mit Semester 1, Woche 1. Der Professor ist noch nicht da. Es ist der [Professor für Alchemiekommunikation](../../figuren/professor-alchemie/professor-alchemie.md), er hat also ein anderes Fach als geplant.
 3. **Gespräch mit Mitschülern**, um sie kennenzulernen.
 4. **Der Professor kommt herein**, dann eine Vorstellungsrunde.
 5. **Er zeigt Rezepte**, die auch im Rezeptbuch der Schüler stehen, und zeigt ihre Wirkung.
 6. **Ende der Vorlesung.**
-7. **Zweite Vorlesung: Religion** bei [Professor Gutta](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md). Als Einstieg ein Ausflug zum Meteor.
+7. **Zweite Vorlesung: Religion** bei [Professor Gutta](../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md). Als Einstieg ein Ausflug zum Meteor.
 8. **Einführungsgebet am Meteor.** Gutta notiert sich, dass Vita nicht gefröstelt hat. Danach gibt er ihr einen Splitter als „Förderung“ für Talente *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06)*.
 9. **Zurück in der Akademie:** Gespräch mit Mitschülern.
-10. **Dritte Vorlesung: Alchemie-Techniken** beim [Professor für Organisation](../../figuren/professor-organisation/professor-organisation.md). Er kommt nicht. Vita sucht ihn im Professorenzimmer (Rätsel).
+10. **Dritte Vorlesung: Alchemie-Techniken** beim [Professor für Organisation](../../figuren/professor-alchemie-techniken/professor-alchemie-techniken.md). Er kommt nicht. Vita sucht ihn im Professorenzimmer (Rätsel).
 11. **Sie findet ihn, die Vorlesung beginnt.** Er zeigt: Normale Alchemie verwandelt nur in Gleichwertiges. Der Meteor ist besonders, mit ihm kann man etwas in einen wertvolleren Gegenstand formen.
 12. **Ende der Vorlesung, Woche 1 ist vorbei.**
 
@@ -35,8 +35,8 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 2. **Freunde unterhalten sich** noch ein bisschen.
 3. **Vorlesung: Trends in Alchemie.** Für diese eine Vorlesung machen die Schüler ein Projekt und experimentieren ein bisschen herum, z. B. mit Splittern. Zwei Gruppen werden zufällig eingeteilt. Vita ist mit dem [Klassenclown](../../figuren/klassenclown/klassenclown.md) in einer Gruppe. Es gibt eine ähnliche Situation wie mit dem Mitschüler. Fabians Idee: Sie experimentieren an Splittern, und Vita muss irgendetwas übernehmen.
 
-4. **Zurück zum Zimmer:** Vita sieht, wie der [Kommunikator](../../figuren/kommunikator/kommunikator.md) in Guttas Zimmer geht, die Folge von Guttas Notiz. Sie sieht nur eine fremde Silhouette. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
-5. **Abend im Zimmer:** Die [Zimmerpartnerin](../../figuren/zimmerpartnerin/zimmerpartnerin.md) fragt: „Hast du beim Gebet nicht gefroren? Alle frieren.“ Der Spieler merkt, dass Vita anders ist. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
+4. **Zurück zum Zimmer:** Vita sieht, wie der [Kommunikator](../../figuren/ordo-cera-kommunikator/ordo-cera-kommunikator.md) in Guttas Zimmer geht, die Folge von Guttas Notiz. Sie sieht nur eine fremde Silhouette. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
+5. **Abend im Zimmer:** Die [Zimmerpartnerin](../../figuren/aemula-argentum-zimmerpartnerin/aemula-argentum-zimmerpartnerin.md) fragt: „Hast du beim Gebet nicht gefroren? Alle frieren.“ Der Spieler merkt, dass Vita anders ist. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
 
 **Projekt mit dem Klassenclown** *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*:
 
@@ -71,7 +71,7 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 *(Fabian, 2026-12-10)*
 
 1. **Notenvergabe** und die Ankündigung: Jetzt ist einen Monat Ferien, die verbringen alle zu Hause bei der Familie.
-2. **Letzter Abend im Zimmer** mit der [Zimmerpartnerin](../../figuren/zimmerpartnerin/zimmerpartnerin.md) und dem [Mitschüler](../../figuren/mitschueler/mitschueler.md) aus der ersten Rettung. Er ist hier noch er selbst. Wurde er nicht gerettet, ist er nach den Ferien ein Homunkulus *(Fabian, 2026-12-10, ST-33)*.
+2. **Letzter Abend im Zimmer** mit der [Zimmerpartnerin](../../figuren/aemula-argentum-zimmerpartnerin/aemula-argentum-zimmerpartnerin.md) und dem [Mitschüler](../../figuren/mitschueler/mitschueler.md) aus der ersten Rettung. Er ist hier noch er selbst. Wurde er nicht gerettet, ist er nach den Ferien ein Homunkulus *(Fabian, 2026-12-10, ST-33)*.
 3. **Abschied für einen Monat** an den Toren der Akademie. Die [Mutter](../../figuren/adoptivmutter/adoptivmutter.md) holt Vita ab. Ende von Semester 1.
 
 ## Rettungen in Semester 1
@@ -97,7 +97,7 @@ Nr. 2 bis 5: *Fabian, aus KI-Vorschlägen, 2026-12-10*. Nr. 5 zieht dabei den Bl
 - **Woche 1:** Rückkehr an die Akademie. Erstes Gespräch mit der Zimmerpartnerin, sie reden darüber, was sie in den Ferien gemacht haben.
 - **Ab jetzt** merkt man bei manchen, nicht bei vielen, dezent, dass sie leerer werden.
 - **Neue Vorlesungen** *(Fabian, aus KI-Vorschlägen)*:
-  - ***Incendiumkunde*** bei [Gutta](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md): was der Meteor ist, nach den Lügen der Regierung (der Meteor als Geschenk, die Heiligen, Leere als „Schwermut“). Gutta lehrt Lügen, die er durchschaut. Beim zweiten Durchgang hört man das bei jedem Satz.
+  - ***Incendiumkunde*** bei [Gutta](../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md): was der Meteor ist, nach den Lügen der Regierung (der Meteor als Geschenk, die Heiligen, Leere als „Schwermut“). Gutta lehrt Lügen, die er durchschaut. Beim zweiten Durchgang hört man das bei jedem Satz.
   - ***Heilkunde*** bei der [Heilkunde-Professorin](../../figuren/heilkunde-professorin/heilkunde-professorin.md): „Schwermut“ als Krankheit, es gibt mehr Fälle. Ihre Heiltränke stehen im Rezeptbuch, das braucht Rettung 7.
   - ***Plakettenkunde:*** Gebetsnamen lesen, Urwunsch und Material. Erklärt, wie Vita Fremde über ihre Materialnamen erkennt.
 - **Wochen:** Incendiumkunde ab Woche 2, Heilkunde ab Woche 5 (vor Rettung 7), Plakettenkunde ab Woche 13 (vor Rettung 9) *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
