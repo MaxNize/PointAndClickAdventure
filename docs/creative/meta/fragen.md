@@ -76,11 +76,11 @@ Mein Vorschlag: A, passt zum Tresor und erklärt, warum die Zimmerpartnerin nebe
 
 ## Zuletzt entschieden
 
+- Zitat von Kapitel 2: „Sag, kannst du ein Geheimnis wahren? …“ aus *Exustus* von Requies Pix, dem Bruder der Zimmerpartnerin (Fabian, 2026-12-12).
+- Splitter verwandeln Gegenstände, geben Wissen als fremde Erinnerung und Homunkuli lassen Vita vorbei (Fabian, 2026-12-12).
 - „Verschwunden“ heißt jetzt „heilig geworden“, manche Tote stehen als Replika der Heiligen aus (Treffen, 2026-12-12).
 - Vitas Vater heißt *Vox Atramentum* (Fabian, 2026-12-12).
 - Das gute Ende heißt *Erwachen* (Fabian, 2026-12-12).
-- Homunkuli erkennt man an Dialog, Gang und einem Bildhinweis, erst kaum merkbar, dann deutlicher (Fabian, 2026-12-12).
-- Der Abspann ist ein Schattentheater aus Standbildern, bei Midas golden (Fabian, 2026-12-12).
 
 ## Sonstiger Input
 

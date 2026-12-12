@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** Professor an der Akademie. Hält die Vorlesung *Grundlagen der Alchemie*, hat also ein anderes Fach als ursprünglich geplant *(Fabian, 2026-12-10)*. Feel-Good-Charakter.
-- **Kapitel:** 1, erste Vorlesung in Semester 1, Woche 1 *(Fabian, 2026-12-10)*
+- **Kapitel:** 1, erste Vorlesung in Semester 1, Woche 1 *(Fabian, 2026-12-10)*. 2: hält Fortgeschrittene Alchemie ab Semester 3, Woche 1, mit Schattentinktur und Tarnlack *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*
 
 ## Charakter
 

@@ -23,7 +23,7 @@
 
 ## Splitter in Kapitel 2
 
-**Entschieden:** Gegenstände verwandelt der Splitter direkt, Wissen kommt als fremde Erinnerung des Wesens *(Fabian, 2026-12-12, OP-83)*.
+**Entschieden:** Gegenstände verwandelt der Splitter direkt, Wissen kommt als fremde Erinnerung des Wesens *(Fabian, 2026-12-12, OP-83)*. Die Regel steht in [ressourcen.md](../../story-outline/ressourcen.md#meteorsplitter).
 
 **Übernommen *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* für Rätsel, bei denen Vita etwas tut:** Sie zählen nach ihrem Ergebnis. Muss Vita an einem Homunkulus vorbei, schützt das Wesen seinen Wirt *(Fabian, 2026-12-12)*. Wissen kommt immer von einem Splitter oder Homunkulus in der Nähe. Die Erinnerung läuft als verschwommene Zwischensequenz in der Farbe des Meteors, danach sagt Vita: „Ich weiß es einfach. Nur nicht, woher.“ Beim zweiten Durchgang ist jede Quelle ein Hinweis.
 
@@ -97,7 +97,7 @@ Geprüft ist der übernommene Entwurf.
 
 ## Offen
 
-- **Was macht ein Splitter bei einem Rätsel, das Wissen statt eines Gegenstands bringt?** Betrifft R02, R05, R07 bis R10 und alle Kapitel, darum in [OP-83](../../../meta/offene-punkte.md#op-83-wie-erklärt-sich-dass-ein-splitter-ein-rätsel-löst).
+Keine offenen Fragen.
 
 ## Ideen (KI-Vorschlag)
 

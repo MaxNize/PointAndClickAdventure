@@ -22,7 +22,7 @@ Erste komische und ungewöhnliche Dinge passieren. Umfasst ein Schuljahr, also z
 *(Fabian, 2026-12-11)*
 
 - **Woche 1:** Vita erzählt der [Zimmerpartnerin](../../figuren/zimmerpartnerin/zimmerpartnerin.md), wie sie den [Hausmeister](../../figuren/hausmeister/hausmeister.md) nachts reglos am Meteor gesehen hat (Anknüpfung an das Ende von Kapitel 1, ST-35). Parallel stirbt der [Bruder der Zimmerpartnerin](../../figuren/bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md), damit alles chronologisch Sinn ergibt. Er wird beim Beten sofort zu Gold, der Professor kommt zu spät, um ihn zu ersetzen. Danach sucht der Professor gezielt Menschen, die kurz davor sind, leer zu werden *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-02)*. Offiziell ist der Bruder heilig geworden, wie jeder, der beim Beten zu Gold wird *(Treffen, 2026-12-12)*.
-- **Woche 1:** neue Vorlesung ***Fortgeschrittene Alchemie***, in der neue Rezepte beigebracht werden. Damit das erste kleine Rätsel. Wer sie hält, ist offen.
+- **Woche 1:** neue Vorlesung ***Fortgeschrittene Alchemie***, in der neue Rezepte beigebracht werden. Damit das erste kleine Rätsel. Sie hält der [Professor für Alchemiekommunikation](../../figuren/professor-alchemiekommunikation/professor-alchemiekommunikation.md) und bringt zwei neue Rezepte bei, Schattentinktur und Tarnlack *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Rätsel: [raetsel/kapitel-2.md](raetsel/kapitel-2.md).
 - **Woche 4:** Der Krankenflügel wird eingerichtet. Angekündigt wird Hilfe für alle, die sich schwermütig fühlen, unter Aufsicht des [Professors](../../figuren/professor-ovatio-gutta/professor-ovatio-gutta.md) und der [Heilkunde-Professorin](../../figuren/heilkunde-professorin/heilkunde-professorin.md). Dazu eine kleine Questreihe für den Professor mit 2 Rätseln. Der Professor beginnt, das Phänomen weiter zu untersuchen. Daher kommt sein schleichender Stimmungswandel. Unter den Schwermütigen ist die Bibliothekarin, der Professor beobachtet sie *(Fabian, OP-57)*. Als Lob für die Questreihe bekommt Vita einen Splitter *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06)*.
 - **Woche 17:** Die Zimmerpartnerin erfährt, dass ihr Bruder heilig geworden ist. Sie wird skeptisch, weil ihr Bruder ihr zu nahe stand, als dass sie das als Erklärung abkauft *(Treffen, 2026-12-12)*. Sie erzählt es Vita noch nicht. In einer kurzen Szene erledigt sie etwas und verwendet dabei einen Splitter. Damit wird ihre Splitter-Sucht zum ersten Mal sichtbar *(Fabian, W-06)*.
 - **Woche 20:** Abschluss des Semesters, Notenvergabe. Wer sich stark geleert hat, bekommt schlechtere Noten.
@@ -88,7 +88,7 @@ Aus einem Vorschlag (KI), im Grundsatz in Ordnung *(Fabian, 2026-12-11)*, die Ve
 |---|---|
 | Name | *Citrinitas – Goldene Statuen* *(Fabian, 2026-12-11, OP-13)*. Früherer Arbeitstitel: Erste ungewöhnliche Dinge |
 | Schuljahr | 512/513 n. Ip, Semester 3 und 4 *(Fabian)* |
-| Zitat | offen |
+| Zitat | „Sag, kannst du ein Geheimnis wahren? …“ aus *Exustus* von Requies Pix, dem Bruder der Zimmerpartnerin *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-84)*, siehe [kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-2) |
 | Art der Rettung | Werwolf: entlarven *(Benedict, EN-19)*. Zimmerpartnerin: über eine Rätselkette, mit Mindestanzahl ohne Splitter *(Fabian)* |
 | Wer ist in Gefahr | Zimmerpartnerin, wer im Werwolf-Fall zu Unrecht angeklagt wird |
 | Wie die Gefahr entsteht | Zimmerpartnerin: Sie löst Probleme mit Splittern wie eine Sucht *(Fabian, ST-19)* |
@@ -102,6 +102,4 @@ Aus einem Vorschlag (KI), im Grundsatz in Ordnung *(Fabian, 2026-12-11)*, die Ve
 
 Die Fragen stehen in [fragen.md](../../meta/fragen.md).
 
-- Später, nicht dringend: Zitat und Name des Kapitels (OP-13), wer Fortgeschrittene Alchemie hält und welche Rezepte dazukommen (OP-45, Skill `raetsel`).
 - Wie heißen die zwei neuen Schüler, und wie sind sie? (OP-49, Skill `figur`)
-- Wer hält Fortgeschrittene Alchemie, und welche Rezepte kommen dazu? (OP-45)

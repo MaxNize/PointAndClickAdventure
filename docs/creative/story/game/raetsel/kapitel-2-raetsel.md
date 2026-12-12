@@ -18,7 +18,7 @@ Alle Rätsel sind Entwurf, übernommen aus einem Vorschlag (KI) *(Fabian, aus ei
 | Hinweis | Der Professor für Alchemiekommunikation hält die Vorlesung *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Er zeigt beide neuen Rezepte und sagt, was sie aufhebt: Licht die Tinktur, Klärwasser den Lack |
 | Lösung | Er hat drei Übungsgegenstände mit Tarnlack versteckt und steht selbst mit Schattentinktur in einer dunklen Ecke. Vita macht die Gegenstände mit Klärwasser sichtbar und findet ihn mit Leuchtstein. |
 | Ergebnis | `schattentinktur` und `tarnlack` im Rezeptbuch *(Fabian, 2026-12-12)* |
-| Splitter | löst die Übung sofort, der Dozent lobt Vita vor allen (wie, siehe OP-83) |
+| Splitter | löst die Übung sofort, Lack und Schatten zerfallen zu Goldstaub, der Professor lobt Vita vor allen |
 | Story | Die zwei neuen Freunde sind Vitas Partner bei der Übung. So lernt der Spieler sie kennen *(Aufbau: Fabian, OP-49)*. |
 
 ### K2-R02 Im Krankenflügel lauschen
@@ -66,7 +66,7 @@ Rätselkette mit Mindestanzahl ohne Splitter für die Rettung der Zimmerpartneri
 | Braucht | `klaerwasser`, `bindeleim` |
 | Hinweis | Die letzten Seiten sind leer, aber dicker als die anderen. Eine ist herausgerissen. |
 | Lösung | Vita klebt die herausgerissene Seite mit Bindeleim zurück und löst den Lack mit Klärwasser. |
-| Ergebnis | `notizbuch-bruder`: Er war nachts am Meteor, „die Wächter reden, wenn sie glauben, allein zu sein“. |
+| Ergebnis | `notizbuch-bruder`: Er war nachts am Meteor, „die Wächter reden, wenn sie glauben, allein zu sein“. Darin steht auch sein Lied *Exustus*, das Zitat des Kapitels *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-84)*. |
 | Splitter | löst das Rätsel sofort, zählt nicht für die Rettung |
 | Story | Der Bruder kannte als Top-Absolvent den Tarnlack und hat etwas versteckt. Die Zimmerpartnerin sieht: Er hatte Angst. |
 
@@ -161,5 +161,5 @@ Je ein kleines Event mit Rätsel pro Verdächtigem *(Fabian, OP-58 bis OP-62)*. 
 | Hinweis | die Aussage des Freundes und Vitas Werkzeuge: Betet sie? Wie fühlt sich ihr Material an? Kennt sie zu einer Erinnerung nur die Fakten? *(Fabian, OP-61)* |
 | Lösung | Vita gibt ihr das Geschichtsbuch und fragt nach der Ausleihe aus Kapitel 1. Sie kennt Tag und Seite, aber nicht, was dabei passiert ist. Die Krankenliste zeigt: In Semester 3 war sie schwermütig, jetzt ist sie zu fröhlich. |
 | Ergebnis | Beweise für die Anhörung (Woche 19) |
-| Splitter | Was der Splitter hier gibt, hängt an [OP-83](../../../meta/offene-punkte.md#op-83-wie-erklärt-sich-dass-ein-splitter-ein-rätsel-löst). Der Spieler wählt in der Anhörung trotzdem selbst. |
+| Splitter | Vita sieht die Bibliothekarin am Gebetstag am Meteor stehen, ohne zu beten *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Der Spieler wählt in der Anhörung trotzdem selbst. |
 | Story | Vita kommt über Krankenflügel und Bibliothek auf sie *(Fabian, OP-61)*. |
