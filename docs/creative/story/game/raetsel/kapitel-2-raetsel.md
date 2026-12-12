@@ -1,0 +1,165 @@
+# Rätsel: Kapitel 2, die einzelnen Rätsel
+
+**Überblick:** [kapitel-2.md](kapitel-2.md) mit Rezepten, Rätselkette, Prüfung und offenen Fragen · **Kapitel:** [kapitel-2.md](../kapitel-2.md) · **Kürzel:** K2
+
+Alle Rätsel sind Entwurf, übernommen aus einem Vorschlag (KI) *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Was aus der Story kommt, trägt dazu den Namen dessen, der es dort entschieden hat.
+
+## Semester 3
+
+### K2-R01 Die erste Übung
+
+**Status:** Entwurf, kleiner
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | die erste Übung in Fortgeschrittener Alchemie bestehen |
+| Ort | Vorlesungsraum Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-11)* |
+| Braucht | `klaerwasser`, `leuchtstein` |
+| Hinweis | Der Professor für Alchemiekommunikation hält die Vorlesung *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Er zeigt beide neuen Rezepte und sagt, was sie aufhebt: Licht die Tinktur, Klärwasser den Lack |
+| Lösung | Er hat drei Übungsgegenstände mit Tarnlack versteckt und steht selbst mit Schattentinktur in einer dunklen Ecke. Vita macht die Gegenstände mit Klärwasser sichtbar und findet ihn mit Leuchtstein. |
+| Ergebnis | `schattentinktur` und `tarnlack` im Rezeptbuch *(Fabian, 2026-12-12)* |
+| Splitter | löst die Übung sofort, der Dozent lobt Vita vor allen (wie, siehe OP-83) |
+| Story | Die zwei neuen Freunde sind Vitas Partner bei der Übung. So lernt der Spieler sie kennen *(Aufbau: Fabian, OP-49)*. |
+
+### K2-R02 Im Krankenflügel lauschen
+
+**Status:** Entwurf. Erstes Rätsel der Questreihe für Gutta *(Platz: Fabian, 2026-12-11)*
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | für Gutta herausfinden, was die Schwermütigen der Heilkunde-Professorin erzählen. Wenn er dabei ist, schweigen sie. |
+| Ort | Krankenflügel, Semester 3, Woche 4 *(Fabian)* |
+| Braucht | `schattentinktur` |
+| Hinweis | Die Professorin trägt eine Lampe von Bett zu Bett. Ihr Lichtkegel ist zu sehen. |
+| Lösung | Vita sucht die Ecke, die der Lichtkegel nicht erreicht, und trägt dort die Tinktur auf. |
+| Ergebnis | Vita hört die Schwermütigen, darunter die Bibliothekarin: Sie spürt nichts mehr beim Lesen. Gutta bittet Vita, die Namen aufzuschreiben: `krankenliste`, ein Beweis in K2-R10. |
+| Splitter | löst das Rätsel sofort |
+| Story | Die Bibliothekarin ist schwermütig, der Professor beobachtet sie *(Fabian, OP-57)*. Der Spieler hört es selbst, nicht nur erzählt. |
+
+### K2-R03 Die Akte für Gutta
+
+**Status:** Entwurf. Zweites Rätsel der Questreihe *(Platz: Fabian)*
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | Gutta eine Krankenakte bringen, bevor der Kommunikator am Abend alle Akten für die Regierung einsammelt |
+| Ort | Krankenflügel, Schreibtisch der Professorin |
+| Braucht | `tarnlack`, `klaerwasser` |
+| Hinweis | aus K2-R01: Was stillliegt, macht der Lack unsichtbar |
+| Lösung | Vita lackiert eine Akte auf dem Tisch. Der Kommunikator übersieht sie beim Einsammeln. Danach macht Vita sie mit Klärwasser wieder sichtbar und bringt sie Gutta. |
+| Ergebnis | Gutta lobt Vita und schenkt ihr einen Splitter *(Fabian, aus einem KI-Vorschlag, OP-06)* |
+| Splitter | löst das Rätsel sofort |
+| Story | Der Kommunikator sammelt die Akten der Schwermütigen für die Regierung. Ein früher Hinweis, dass die Regierung die Leeren beobachtet. |
+
+## Semester 4: der Fall des Bruders
+
+Rätselkette mit Mindestanzahl ohne Splitter für die Rettung der Zimmerpartnerin *(Fabian, W-06)*. Die Zimmerpartnerin bietet bei jedem Rätsel ihren Splitter an. Es müssen 3 von 4 sein, ein Fehler ist erlaubt *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*.
+
+### K2-R04 Das Notizbuch des Bruders
+
+**Status:** Entwurf, mehr Umfang
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | herausfinden, was der Bruder in seinen letzten Tagen tat |
+| Ort | Vitas Zimmer, Semester 4, Woche 2. Die Familie hat der Zimmerpartnerin seine Sachen geschickt. |
+| Braucht | `klaerwasser`, `bindeleim` |
+| Hinweis | Die letzten Seiten sind leer, aber dicker als die anderen. Eine ist herausgerissen. |
+| Lösung | Vita klebt die herausgerissene Seite mit Bindeleim zurück und löst den Lack mit Klärwasser. |
+| Ergebnis | `notizbuch-bruder`: Er war nachts am Meteor, „die Wächter reden, wenn sie glauben, allein zu sein“. |
+| Splitter | löst das Rätsel sofort, zählt nicht für die Rettung |
+| Story | Der Bruder kannte als Top-Absolvent den Tarnlack und hat etwas versteckt. Die Zimmerpartnerin sieht: Er hatte Angst. |
+
+### K2-R05 Die Wächter am Meteor
+
+**Status:** Entwurf
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | die Wächter belauschen, die den Bruder nachts am Meteor gesehen haben |
+| Ort | am Meteor, nachts. Zeugen sahen ihn dort, der Hausmeister war auch da *(Fabian, aus einem KI-Vorschlag)* |
+| Braucht | `schattentinktur`, `notizbuch-bruder` als Hinweis |
+| Hinweis | das Notizbuch. Die Fackeln am Meteor zeigen, wo es dunkel bleibt. |
+| Lösung | Vita versteckt sich zwischen zwei Fackeln im Schatten und hört zu. |
+| Ergebnis | Die Wächter reden von einem, der „heilig wurde“, und davon, dass der Hausmeister danach etwas in den Kellerflügel trug. Spur zum Kellerflügel. |
+| Splitter | löst das Rätsel sofort, zählt nicht für die Rettung |
+| Story | „Heilig geworden“ stimmt nicht. Was es heißt, bleibt offen *(Fabian, OP-48)*. |
+
+### K2-R06 Die Tür zum Kellerflügel
+
+**Status:** Entwurf
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | dafür sorgen, dass die Tür zum gesperrten Kellerflügel nachts nicht ins Schloss fällt |
+| Ort | Tür zum Kellerflügel, tagsüber. Materiallager. |
+| Braucht | `lagernotiz` aus K1-R01, `holzkeil`, `tarnlack` |
+| Hinweis | Der Hausmeister schließt jeden Abend ab und prüft die Tür mit einem Blick. |
+| Lösung | Mit der Lagernotiz holt Vita einen Holzkeil aus dem Materiallager, legt ihn in den Türspalt und lackiert ihn. Der Hausmeister sieht ihn nicht. |
+| Ergebnis | Weg in den Kellerflügel bei Nacht |
+| Splitter | öffnet die Tür sofort, zählt nicht für die Rettung |
+| Story | Die Lagernotiz aus Kapitel 1 zahlt sich aus. |
+
+### K2-R07 Dem Hausmeister folgen
+
+**Status:** Entwurf, mehr Umfang. Letztes Rätsel der Kette
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | dem Hausmeister nachts nach unten folgen, ohne entdeckt zu werden *(Fabian, aus einem KI-Vorschlag, Woche 7 und 8)* |
+| Ort | Kellerflügel, nachts |
+| Braucht | `schattentinktur` |
+| Hinweis | Seine Lampe wirft einen Lichtkegel. Er bleibt an festen Stellen stehen und dreht sich um. |
+| Lösung | Vita und die Zimmerpartnerin gehen von Schatten zu Schatten, immer wenn er sich abwendet. Wer ins Licht tritt, wird verscheucht und versucht es sofort neu *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Kein Zeitdruck. |
+| Ergebnis | Sie hören Geräusche und verstehen, dass „heilig geworden“ etwas anderes heißt. Das Seltsame am Hausmeister: Er betet nie, sein Material fühlt sich falsch an *(Fabian, aus einem KI-Vorschlag)*. Werkzeuge für K2-R10. |
+| Splitter | Der Hausmeister dreht sich um, sieht Vita an und geht weiter. Das Wesen schützt seinen Wirt *(Fabian, 2026-12-12)*. Zählt nicht für die Rettung. |
+| Story | Ende der Kette. Danach entscheidet sich, ob die Zimmerpartnerin gerettet ist *(Fabian, W-06)*. |
+
+## Semester 4: der Werwolf-Fall
+
+Je ein kleines Event mit Rätsel pro Verdächtigem *(Fabian, OP-58 bis OP-62)*. Alle Beweise bekommt der Spieler sicher *(Fabian, OP-62)*.
+
+### K2-R08 Die Liste des Kommunikators
+
+**Status:** Entwurf, kleiner. Verdächtiger: der Schwermütige
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | herausfinden, warum der Schwermütige auf der Liste steht |
+| Ort | Büro des Kommunikators, abends |
+| Braucht | `schattentinktur` |
+| Hinweis | Er löscht beim Gehen immer die Lampe auf dem Schreibtisch. |
+| Lösung | Vita wartet im Schatten des Regals. Sie hört, wie er sagt, die Regierung brauche schnell einen Schuldigen. Nach dem Löschen der Lampe nimmt sie seine Notizen. |
+| Ergebnis | `notizen-kommunikator`: entlastet den Schwermütigen in der Anhörung *(Notizen: Fabian, OP-59)* |
+| Splitter | löst das Rätsel sofort |
+| Story | Der Kommunikator ist die falsche Fährte, die das Volk sieht. |
+
+### K2-R09 Der Freund hat Angst
+
+**Status:** Entwurf, kleiner. Verdächtiger: einer der neuen Freunde
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | mit dem Freund reden, der beobachtet wird und schweigt |
+| Ort | Gang vor seinem Zimmer |
+| Braucht | `schattentinktur` |
+| Hinweis | Er sagt: „Nicht hier, sie sehen alles.“ |
+| Lösung | Vita gibt ihm die Tinktur. Im Schatten spricht er. |
+| Ergebnis | Seine Aussage: Die Bibliothekarin wusste, welches Buch er ausgeliehen hatte, aber nicht, dass sie darüber gelacht hatten. Erster Hinweis auf sie *(Fabian, OP-60)*. |
+| Splitter | löst das Rätsel sofort |
+| Story | Er hat sie als Erster durchschaut, niemand glaubt ihm *(Fabian, OP-60)*. |
+
+### K2-R10 Fakten ohne Gefühl
+
+**Status:** Entwurf, mehr Umfang. Verdächtige: die Bibliothekarin, der echte Homunkulus
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | Beweise sammeln, dass die Bibliothekarin nicht mehr sie selbst ist |
+| Ort | Bibliothek |
+| Braucht | `geschichtsbuch` aus K1-R04, `krankenliste` aus K2-R02, die Aussage aus K2-R09, die Werkzeuge aus K2-R07 |
+| Hinweis | die Aussage des Freundes und Vitas Werkzeuge: Betet sie? Wie fühlt sich ihr Material an? Kennt sie zu einer Erinnerung nur die Fakten? *(Fabian, OP-61)* |
+| Lösung | Vita gibt ihr das Geschichtsbuch und fragt nach der Ausleihe aus Kapitel 1. Sie kennt Tag und Seite, aber nicht, was dabei passiert ist. Die Krankenliste zeigt: In Semester 3 war sie schwermütig, jetzt ist sie zu fröhlich. |
+| Ergebnis | Beweise für die Anhörung (Woche 19) |
+| Splitter | Was der Splitter hier gibt, hängt an [OP-83](../../../meta/offene-punkte.md#op-83-wie-erklärt-sich-dass-ein-splitter-ein-rätsel-löst). Der Spieler wählt in der Anhörung trotzdem selbst. |
+| Story | Vita kommt über Krankenflügel und Bibliothek auf sie *(Fabian, OP-61)*. |

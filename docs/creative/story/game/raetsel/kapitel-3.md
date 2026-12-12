@@ -36,7 +36,7 @@ flowchart LR
 | Hinweis | Im Gespräch reißt Gutta bei einer Meteor-Frage eine Seite aus seinem Notizbuch und wirft sie ins Becken *(Konzept)*. Den Weg kennt Vita aus Kapitel 2, Woche 7 und 8. |
 | Lösung | Mit Leuchtstein durch den dunklen Kellerflügel. Mit Klärwasser das trübe Becken mit Nährschlamm durchsichtig machen. Mit Bindeleim die herausgerissenen Seiten über Vita zusammensetzen, wie im Prolog-Rätsel P-R01 *(Konzept)* |
 | Ergebnis | Vita findet Guttas Notizen über das Wesen und ihre Verbindung dazu *(Fabian)* |
-| Splitter | |
+| Splitter | Wissen: Vita sieht die Notizen, ohne sie zu finden. Quelle: die Splitter-Kerne im Labor, aus denen Gutta Homunkuli macht. Dazu spricht das Wesen offen in fremdem Text (EN-23): „Er hat dir nicht alles gesagt.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Story | Vita erfährt, was Gutta verschwiegen hat: Das Wesen braucht sie als Wirt *(Fabian)* |
 
 ## K3-R02 Vertrauen des Vaters
@@ -51,7 +51,7 @@ flowchart LR
 | Hinweis | Im Gespräch erzählt Gutta von Vitas Geburt und dem Wunsch der Mutter *(Konzept)* |
 | Lösung | Vita zeigt die richtigen Beweise. Ein falsches Stück löst Misstrauen aus, man kann es erneut versuchen. Prinzip wie die Anhörung im Werwolf-Fall *(Konzept)* |
 | Ergebnis | Der Vater fasst Vertrauen und sieht in Vita die Chance, die Regierung bloßzustellen *(Fabian)* |
-| Splitter | |
+| Splitter | Wissen: Vita kennt den Wunsch, den ihre Mutter am Meteor gesprochen hat, Wort für Wort. Quelle: das Wesen selbst, durch das der Wunsch ging. Der Vater glaubt ihr, sieht aber erschrocken die Farbe des Meteors in ihren Augen. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Story | Vater und Tochter finden sich *(Fabian)* |
 
 ## K3-R03 Hinausschleichen
@@ -66,7 +66,7 @@ flowchart LR
 | Hinweis | Die Kontrollen sind schärfer, weil der Kommunikator seinen Verdacht gemeldet hat *(Fabian, OP-72)*. Vita nutzt, was sie über die Akademie weiß, z. B. den Weg des Hausmeisters aus Kapitel 2 *(Konzept)* |
 | Lösung | offen |
 | Ergebnis | Vita ist beim Widerstand, dort kommt Guttas Brief „Triff mich am Meteor“ an *(Fabian)* |
-| Splitter | |
+| Splitter | Verwandlung: Das Schloss am Tor wird weich wie in K2-R06. Stehen Homunkuli am Weg, die Vita nicht gerettet hat, drehen sie sich um und lassen sie vorbei, wie der Hausmeister in K2-R07. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Story | Nach den Notizen vertraut Vita Gutta nicht mehr und geht allein zu ihrem Vater |
 
 ## Prüfung

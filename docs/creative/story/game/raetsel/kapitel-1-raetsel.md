@@ -16,7 +16,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 | Hinweis | Die Wirkung von Bindeleim zeigt der Professor in der ersten Vorlesung *(ebenso)* |
 | Lösung | Der Professor hat sich im Materiallager eingesperrt, der Schlüssel ist abgebrochen. Vita findet die Hälfte im Professorenzimmer, klebt sie mit Bindeleim zum `lagerschluessel` und schließt auf *(ebenso)* |
 | Ergebnis | Den Schlüssel behält er, er darf ihn nicht hergeben. Vita bekommt die `lagernotiz`: Zugang zum Materiallager mit seiner Erlaubnis, für K1-R06 *(Fabian, 2026-12-11)*. Die Vorlesung beginnt: Normale Alchemie verwandelt nur in Gleichwertiges, der Meteor in Wertvolleres *(Fabian)* |
-| Splitter | |
+| Splitter | Verwandlung: Die zwei Schlüsselhälften verschmelzen, die Bruchstelle glänzt golden. Vita bekommt trotzdem die Lagernotiz. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Story | Semester 1, Woche 1, dritte Vorlesung. Das erste Rätsel des Spiels nach dem Prolog. |
 
 ## K1-R02 Transmutation des Mitschülers
@@ -61,7 +61,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 | Hinweis | Ein Schild am Regal erklärt die Signaturen *(ebenso)* |
 | Lösung | mit dem Leuchtstein ins Magazin, die Signatur lesen, Regal und Buch finden. Bringt nebenbei die Zeitrechnung der Welt bei *(ebenso)* |
 | Ergebnis | `geschichtsbuch`, gibt später den Hinweis für K1-R05 *(ebenso)*. Vita darf es bis zum Abschluss behalten *(Fabian, 2026-12-11)* |
-| Splitter | |
+| Splitter | Wissen: Vita weiß plötzlich, in welchem Regal das Buch steht, und denkt, sie hätte es sich gemerkt. Quelle: der Hausmeister, der das Magazin einräumt. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Story | Semester 1, Woche 4, vor dem Mobbing durch den Bully |
 
 ## K1-R05 Prüfung
@@ -76,7 +76,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 | Hinweis | aus dem `geschichtsbuch` (K1-R04), was genau, ist offen. Dazu die Erinnerung an K1-R02 *(ebenso)* |
 | Lösung | dieselbe Art Transmutation wie in K1-R02: trennen, dann richtig neu verbinden. Sie wird in der Prüfung wichtig (ST-31) *(ebenso)* |
 | Ergebnis | Vita glänzt, während der Kommunikator nach Talenten sucht: Rettung 5, der ehrgeizige Mitschüler fällt nicht auf. Zugleich zeigt sich, ob der Mitschüler aus eigener Kraft besteht (ST-28). Vita bekommt den `pruefungspreis` für K1-R08 *(Fabian, 2026-12-11)*, fürs Bestehen, auch wenn sie sich zurückhält. Glänzen zählt nur für Rettung 5 *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. |
-| Splitter | |
+| Splitter | Verwandlung: Das Material setzt sich von selbst richtig zusammen und glänzt golden. Der Kommunikator sieht es und notiert sich Vita. Rettung 5 zählt trotzdem, weil Vita glänzt. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Story | Semester 1, Woche 19. Zieht den Blick der Regierung noch stärker auf Vita. |
 
 ## K1-R06 Heiltrank
@@ -91,7 +91,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 | Hinweis | Die Heiltränke der [Heilkunde-Professorin](../../../figuren/heilkunde-professorin/heilkunde-professorin.md) stehen im Rezeptbuch, Heilkunde läuft ab Woche 5. Der Schüler aus K1-R07 sagt über das Heilkraut: „Meine Mutter schwört darauf.“ *(ebenso)* |
 | Lösung | Vita zeigt dem [Hausmeister](../../../figuren/hausmeister/hausmeister.md) die Lagernotiz, er schließt das Materiallager auf *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Sie reinigt die Wunde mit Klärwasser. Der Heiltrank allein reicht bei der schweren Wunde nicht. Im Inventar mit dem Heilkraut kombiniert, ergibt er den `starker-heiltrank`, der hilft *(ebenso)*. Hier läuft das Schuljahr zusammen. |
 | Ergebnis | Rettung 7: Der Freund des Verletzten wünscht sich die Heilung nicht am Meteor. |
-| Splitter | |
+| Splitter | Verwandlung: Die Wunde schließt sich ohne Heilkraut, die Narbe schimmert golden. Rettung 7 zählt trotzdem, der Freund muss nicht beten. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Story | Semester 2, Woche 6. Das Abschlussrätsel des Kapitels. Ein kurzer, unauffälliger Moment mit dem Hausmeister vor dem Kapitelende, an dem er nachts am Meteor steht. |
 
 ## K1-R07 Botengang
@@ -106,7 +106,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 | Hinweis | Die Wirkung von Klärwasser kennt Vita aus Woche 1. Der Empfänger packt schon für die Heimreise: Es eilt, ohne Zeitlimit *(ebenso)* |
 | Lösung | Der Brief ist unterwegs nass geworden. Vita kombiniert ihn mit Klärwasser, das Wasser löst sich von der Tinte. Dann fragt sie herum, wer der Empfänger ist *(ebenso)* |
 | Ergebnis | Rettung 4. Zum Dank gibt der Schüler ihr ein `heilkraut` von zu Hause, für K1-R06 *(ebenso)* |
-| Splitter | |
+| Splitter | Verwandlung und Wissen: Die Tinte wird wieder lesbar, und Vita weiß, wer den Brief erwartet. Quelle: der Splitter des Bullys, der den Empfänger kennt. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Story | Semester 1, Woche 6. Ohne Rettung fährt er heim und gibt in einem einzigen Gebet seine Seele für die Mutter. |
 
 ## K1-R08 Tausch
