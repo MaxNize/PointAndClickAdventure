@@ -26,7 +26,7 @@ Was beim Zusammenführen geändert, gestrichen oder neu als Lücke erkannt wurde
 
 ## Wie wir arbeiten
 
-Kapitel für Kapitel: Pro Kapitel gibt es ein Kapitel-Issue mit Sub-Issues (Ausarbeiten, Storyboard, Assets, Dialoge, ins Spiel bringen, abnehmen). Das nächste Kapitel beginnt erst, wenn das aktuelle abgeschlossen ist ([Creative: Arbeit in Kapiteln](../prozess/entwicklungsprozess.md#creative-arbeit-in-kapiteln)).
+Jede Person hat einen festen Bereich: Rätsel, Assets, Storyboard, Dialoge oder Umsetzen. Sie arbeitet ihn Kapitel für Kapitel ab und geht nach ihrem Teil sofort ins nächste Kapitel. Für jedes Kapitel gibt es ein Kapitel-Issue mit einem Sub-Issue je Bereich ([Creative: Arbeit in Kapiteln](../prozess/entwicklungsprozess.md#creative-arbeit-in-kapiteln)).
 
 ## Aufbau
 
