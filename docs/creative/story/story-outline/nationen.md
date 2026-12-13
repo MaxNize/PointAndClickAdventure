@@ -45,8 +45,10 @@ Die Gründerfamilie strebt nach immer mehr Macht. Ihr Reichtum ist das Gold der 
 - **Man darf nur einmal pro Woche beten.** So werden die meisten nur langsam leer.
 - Wer heimlich öfter betet, wird schneller leer. Beispiel: der Mitschüler aus Kapitel 1.
 - **Leere werden schnell ersetzt** (Homunkulus) **oder es wird vertuscht** ([alchemie.md](alchemie.md#was-mit-leeren-passiert)).
+- Homunkuli gibt es erst seit dem Professor, der Hausmeister ist der erste. Vorher gab es nur „heilig geworden“ und die Verliese. Homunkuli sind seine neue, bessere Methode, denn zu viele Heilige würden auffallen. Darum ist er für die Familie so wertvoll *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-22)*.
+- Die Angestellten der Akademie stellt die Regierung selbst ein und misst ihren ungefähren Seelenstand. Sie will den Schein wahren, dass alles in Ordnung ist *(Fabian, 2026-12-13, OP-87)*.
 
-**Offen (OP-03):** Wie begründet die Religion offiziell „einmal pro Woche“? Vorschlag (KI): „Das Feuer braucht Ruhe“ oder „Wer öfter bittet, ist gierig und unwürdig“. Für den zweiten Durchgang ein stiller Hinweis.
+**Offizielle Begründung (OP-03):** „Das Feuer braucht Ruhe.“ Laut Regierung hat jeder einen individuellen „Cooldown“, in Wahrheit gibt es keinen. Die Regierung spielt sich als Gönner auf, weil sie sich aufopfert, die Leute zu tracken. Sie gaukelt vor, dass die Leute möglichst schnell wieder beten können. In Wahrheit verzögert sie es, damit es weniger auffällt *(Fabian, aus einem KI-Vorschlag erweitert, 2026-12-13)*. Wie das zu „einmal pro Woche“ passt, ist offen ([OP-94](../../meta/offene-punkte.md#op-94-individueller-cooldown-und-einmal-pro-woche)). Im zweiten Durchgang liest sich der Satz neu: Das Feuer geht wirklich aus.
 
 ## Die Religion
 
@@ -110,7 +112,7 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):**
 Offen:
 
 - NA-16: Wie lässt sich der Vorname verfälschen? Beantwortet: nur mit einem erneuten Wunsch, das kostet viel Seele. Er wird verfälscht, nicht ersetzt *(Fabian, 2026-12-10)*.
-- **OP-07:** Vitas Nachname. Sie hatte beim Gebet der Mutter keinen eigenen Wunsch, das Material war ihr eigener Körper. **Vorschlag (KI):** Die untere Zeile ihrer Plakette ist leer oder unlesbar, ein spätes Rätsel.
+- **Vitas Nachname:** Sie hat eigentlich keinen Nachnamen. Die Regierung gibt ihr einen, damit sie nicht zu auffällig ist: *Ignis*. Das passt zum Incendium (Meteor und Feuer) und zum Grundgedanken „das Feuer des Lebens“ *(Fabian, 2026-12-13, OP-07)*. Ihre Plakette ist unten leer, „Ignis“ steht nur in den Akten. Vita trägt die Plakette verdeckt *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-07)*.
 - **OP-08:** Haben die Gründerfamilie und der Bauer Gebetsnamen? Wenn die Familie nicht mehr betet: Beten ihre Kinder noch den Urwunsch? **Vorschlag (KI):** Die Kinder der Familie beten einmal, für den Namen, und danach nie wieder. Das allein ist ein Hinweis für aufmerksame Spieler.
 - Name der Gründerfamilie und des Herrschers: kommt später (Fabian).
 

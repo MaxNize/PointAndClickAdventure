@@ -63,7 +63,7 @@ Bis zum Ende von Kapitel 2 weiß sie nichts über Seele, Wesen und ihre Herkunft
 - „Kupfer und Tinte, richtig? Entschuldige, ich merke mir Gesichter schlecht. Material nie.“ (zu einem Fremden, Prolog)
 - „Das ist kein Gold. Das ist Messing, schlecht gemischt. Wer hat das gemacht? Kann ich es noch mal machen?“ (Vorlesung, Kapitel 1)
 - „Ich weiß es einfach. Nur nicht, woher.“ (nach einem Splitter, Kapitel 2, OP-83)
-- „Ich will nicht ewig leben. Ich will mein eigenes Leben.“ (Finale, Ende *Erwachen*)
+- „Ich will nicht ewig leben. Ich will mein eigenes Leben.“ (Finale, Ende *Ernte*)
 
 ## Darstellung
 

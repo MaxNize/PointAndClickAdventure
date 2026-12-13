@@ -8,8 +8,8 @@ Figuren sind Silhouetten. Der Umriss eines Homunkulus ist gleich. Hinweise laufe
 
 | Kanal | Möglicher Hinweis | Umsetzung |
 |---|---|---|
-| Leuchtfarbe | wird zur Farbe des Meteors, verblasst oder fehlt | anderes Figuren-SVG oder CSS-Klasse |
-| Glanzpunkt im Auge | fehlt | eigene SVG-Variante |
+| Leuchtfarbe | wandert bei allen Richtung Gold, je leerer sie sind. Homunkuli sind immer Gold *(Fabian, 2026-12-13, EN-01, OP-91)* | anderes Figuren-SVG oder CSS-Klasse |
+| Glanzpunkt im Auge | fehlt *(Fabian, 2026-12-13, EN-01)* | eigene SVG-Variante |
 | Gang | alle Homunkuli haben denselben `WALK_STYLE` | Laufstil in JSON |
 | Dialog | Fakten stimmen, Gefühl fehlt. Sätze wiederholen sich. Gewohnheiten fehlen. | Dialog-JSON |
 | Verhalten | steht am falschen Ort, isst nicht, ist nachts wach | Raum-JSON |
@@ -22,9 +22,9 @@ Neu durch Weltlore 9 (**Vorschlag, KI**): Ein Homunkulus wünscht sich die Erinn
 
 ### Offen
 
-- **EN-01** Welche Kanäle? Entschieden: Dialog und Gang bei allen Homunkuli, dazu ein Bildhinweis, z. B. kein Glanz im Auge *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Welcher Bildhinweis genau, ist offen.
+- **EN-01** Welche Kanäle? Entschieden: Dialog und Gang bei allen Homunkuli, dazu ein Bildhinweis *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Bildhinweis: kein Glanz im Auge und die Leuchtfarbe. Je leerer jemand ist, desto mehr geht seine einzigartige Farbe auf dem Farbspektrum Richtung Gold. Homunkuli sind immer Gold. Die Silhouette bleibt gleich, nur die individuelle Farbe ändert sich, z. B. die der Augen *(Fabian, 2026-12-13, OP-91)*.
 - **EN-02** Wie subtil? Entschieden: Erst kaum merkbar, mit jedem Kapitel deutlicher *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*.
-- **EN-03** Gibt es einen Moment, der die Regel lehrt? Vorschlag: eine Unterrichtsstunde mit einem Versuchs-Homunkulus (Ratte, Puppe). Wer sie hält, ist offen. Die Heilkunde-Professorin oder Gutta selbst bieten sich an.
+- **EN-03** Gibt es einen Moment, der die Regel lehrt? Entschieden: am Hausmeister. Im Teil mit der Zimmerpartnerin (Fall des Bruders) findet man nur Anzeichen. Das komplette Verständnis kommt erst mit dem Werwolf-Fall *(Fabian, 2026-12-13)*.
 
 ## Wann gilt jemand als gerettet
 
@@ -48,28 +48,26 @@ Offen: **EN-22** Ab wann kann Vita das Angebot nicht mehr ablehnen? Teilantwort:
 
 ## Die Enden
 
-- **Zwei Enden, kein Kampf.** *(Treffen)*
-- **Midas ist das schlechte Ende.** Alles wird zu Gold, die ganze Zivilisation. Vita ist so reich wie versprochen, in einer Welt ohne Menschen. *(Benedict, EN-06)*
+- **Zwei Enden, kein Kampf.** *(Treffen)* Keine Zwischenstufen *(Fabian, 2026-12-13, EN-07)*.
+- **Midas ist das schlechte Ende.** Alles wird zu Gold, die ganze Zivilisation. Vita ist so reich wie versprochen, in einer Welt ohne Menschen. *(Benedict, EN-06)* Vita und das Wesen teilen sich den Körper und beeinflussen gegenseitig ihre Persönlichkeit. Das Wesen hat nur einen Ausbreitungstrieb und sonst nichts. Darum behält Vita ihre Persönlichkeit größtenteils, ergänzt um den Ausbreitungsgedanken *(Fabian, 2026-12-13)*. Mit Vita als Wirt bekommt das fast aufgebrauchte Wesen neue Kraft, ihre Seele ist durch die Splitter schon mit ihm verwoben *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-93)*.
 - **Auslöser für Midas:** zu wenige Gerettete, oder Vita nimmt das Angebot an. *(Benedict, EN-18)* Oder Vita hat zu viele Splitter benutzt, dann ist ihre Seele zu stark mit der des Wesens verwoben, und das gute Ende geht nicht. *(Fabian, 2026-12-12)* Beides zählt als ein Wert, dann ist „Dem Vater vertrauen“ ausgegraut *(OP-76)*.
 - **Warum Gerettete zählen:** Jeder Homunkulus wird über seinen Splitter-Kern Teil des Wesens. Jeder Gerettete ist ein Stück weniger, um das es wächst. *(Fabian, Weltlore 9)*
 - **Das Angebot** macht immer der Professor. Keine Lüge, nur eine Halbwahrheit. *(Benedict, EN-15)* Er bietet ewiges Leben mit unendlicher Macht, indem Vita sich mit dem Meteor verbindet, statt Reichtum für Seele und Splitter. Der Vater stellt sich dagegen. *(Fabian, 2026-12-12, OP-36, **Benedict mitsehen**)* Ablauf: [kapitel-3.md](kapitel-3.md#7-finale-am-meteor).
-- **Erwachen (gutes Ende):** Vita vertraut dem Vater und lehnt ab. Im erzählten Abspann wird die Regierung gestürzt, den Meteor zu nutzen ist verboten. Alle sind ärmer, die Zivilisation muss sich neu aufstellen. *(Fabian, 2026-12-12)* Der Widerstand öffnet den Tresor und zeigt allen die goldenen Toten. Das Gold zerfällt nicht *(Fabian, 2026-12-12, OP-79)*. Der Professor wird zu Gold *(OP-75)*. Das Ende heißt *Erwachen* *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-81)*.
+- **Die Wahl** *(Treffen, 2026-12-13)*: Der Spieler entscheidet zwischen zwei Welten. *Midas:* Alles ist vergoldet, aber es gibt keine Menschen und Wesen mehr, die diesem Gold einen Sinn verleihen können. *Ernte:* Alles vom Meteor Aufgewertete, worauf die ganze Gesellschaft gebaut ist, zerfällt. Aber die Menschen und Wesen sind da, die ihrem Leben einen Sinn verleihen können. Sie beschließen, wieder auf dieses Niveau zu kommen, diesmal aus eigener Kraft, ohne Hilfe einer fremden, unbekannten Macht.
+- **Ernte (gutes Ende):** Vita vertraut dem Vater und lehnt ab *(Fabian, 2026-12-12)*. Alles vom Meteor Aufgewertete zerfällt, die Menschen bauen aus eigener Kraft neu auf *(Treffen, 2026-12-13)*. Ersetzt „alle sind ärmer, die Zivilisation muss sich neu aufstellen“. Es zerfällt alles, was der Meteor gemacht hat, auch das Gold der Toten und die Replika der Heiligen *(Fabian, 2026-12-13, OP-92)*. Ersetzt „das Gold zerfällt nicht“ (OP-79). Auslöser: Der Meteor ist fast aufgebraucht. Lehnt Vita ab, bietet sich der Professor selbst als Wirt an. Beim Übernehmen ist seine Seele noch stark genug für einen letzten Wunsch: Alles, was durch den Meteor entstanden ist, soll rückgängig gemacht werden. Wirklich alles, auch Vita, denn sie existiert durch den Meteor. Vita sieht, wie die Stadt zu Staub zerfällt und langsam ihre Hand. Dann begreift sie es und redet ein letztes Mal mit ihrem Vater *(Fabian, 2026-12-13)*. Ersetzt „der Professor wird zu Gold“ (OP-75). Abspann: Der Vater und die Geretteten bauen neu auf. Mit dem Gold verlieren Gründerfamilie und Regierung ihre Macht *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-92)*. Das Ende heißt *Ernte* *(Fabian, 2026-12-13, ersetzt *Erwachen* aus OP-81)*.
 
 **W-05** (Midas ohne Vitas Wunsch) ist beantwortet: Ist „Dem Vater vertrauen“ ausgegraut, bleibt Vita nur das Annehmen *(Fabian, 2026-12-12, OP-76)*.
-
-**Früherer Vorschlag (KI) zur Ernte, nicht übernommen (OP-79):** Zerfällt alles Gold, zerfällt auch der Tresor der Gründerfamilie. Ihre Macht ist weg, und die Goldkörper der Opfer werden wieder sichtbar als das, was sie waren. Ob sie zurückkommen, ist offen: Laut Weltlore sind sie tot.
 
 ### Offen
 
 | ID | Frage |
 |---|---|
-| EN-05, EN-14 | Was passiert im guten Ende? Teilantwort: Regierung gestürzt, Meteor verboten, alle ärmer *(Fabian, 2026-12-12)*. Der Tresor wird geöffnet, das Gold zerfällt nicht (OP-79). Name: *Erwachen* (OP-81). |
-| EN-07 | Nur zwei Enden oder Zwischenstufen? Vorschlag: zwei, die Zahl der Geretteten ändert Details im Epilog. |
+| EN-05, EN-14 | Was passiert im guten Ende? Teilantwort: Alles vom Meteor Aufgewertete zerfällt, die Menschen bauen aus eigener Kraft neu auf *(Treffen, 2026-12-13)*. Name: *Ernte* *(Fabian, 2026-12-13)*. Auch das Gold der Toten und die Replika zerfallen *(Fabian, 2026-12-13)*. Abspann: Der Vater und die Geretteten bauen neu auf. Mit dem Gold verlieren Gründerfamilie und Regierung ihre Macht *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-92)*. |
 | EN-08 | Erfährt der Spieler im schlechten Ende, dass es ein anderes gibt? |
 | EN-15 | Ablauf der Finalszene steht *(Fabian, 2026-12-12)*, siehe [kapitel-3.md](kapitel-3.md#7-finale-am-meteor). Man lehnt ab, indem man dem Vater vertraut. |
 | EN-16 | Entschieden: Schattentheater aus Standbildern mit Text, wie das Intro. Bei Midas werden die Silhouetten golden *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. |
 | EN-19 | Wie funktioniert das Werwolf-Kapitel? |
-| OP-12 | beantwortet: Midas verschlingt alles Leben. Gutes Ende: Regierung gestürzt, Tresor geöffnet, der Professor wird zu Gold *(Fabian, 2026-12-12, OP-75, OP-79)*. |
+| OP-12 | beantwortet: Midas verschlingt alles Leben. Gutes Ende: Regierung gestürzt, Tresor geöffnet, der Professor wird zu Gold *(Fabian, 2026-12-12, OP-75, OP-79)*. Ersetzt: Der Professor macht als Wirt alles rückgängig, was der Meteor gemacht hat *(Fabian, 2026-12-13)*. |
 
 ## Folgen für das Projekt
 

@@ -97,5 +97,5 @@ Leibliche Mutter ── gab ihre Seele ──▶ Vita ◀── glaubt sie tot �
 - **Gesichtsblindheit:** Unbekannte sind eine Einheitssilhouette. Die eigene Silhouette erscheint, wenn sich jemand vorstellt und Vita mehr mit ihm zu tun hat, oder nach einem einprägsamen Ereignis. *(Benedict, FG-12)*
 - **Materialnamen:** Wer sich nicht vorgestellt hat, heißt nach seinem Material. *(Benedict, NA-10)*
 - **Gebetsnamen:** Vorname (Wunsch, verfälschbar) und Nachname (Material, eindeutig), auf Latein. *(Benedict, NA-13 bis NA-15)*
-- **Leuchtfarbe:** Jede Figur hat eine eigene. Die Farbe des Meteors bekommt keine Figur. *(Styleguide, Vorschlag RS-01)*
+- **Leuchtfarbe:** Jede Figur hat eine eigene. Die Farbe des Meteors bekommt keine Figur. *(Styleguide, Vorschlag RS-01)* Je leerer jemand ist, desto mehr geht seine Farbe Richtung Gold. Homunkuli sind immer Gold. Die Silhouette bleibt gleich, nur die individuelle Farbe ändert sich, z. B. die der Augen *(Fabian, 2026-12-13, OP-91)*.
 - **Homunkuli** behalten die Silhouette. Hinweise laufen über Dialog, Gang, Verhalten und Licht ([enden-und-hinweise.md](../story/game/enden-und-hinweise.md)).

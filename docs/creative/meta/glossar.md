@@ -12,11 +12,11 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Seele** | Eine Art Batterie in jedem Menschen. Unterschiedlich stark. Bezahlt jede Transmutation mit Mehrwert. |
 | **Leer** | Wer seine Seele fast verbraucht hat. Still, antriebslos. Das Volk nennt es „Schwermut“. Genauer Unterschied zu „ganz leer“ offen (OP-21). |
 | **Zu Gold werden** | Was passiert, wenn ein Leerer betet: Der Körper zahlt und wird zu Material. Auch das Schicksal jedes Homunkulus-Opfers. Nicht umkehrbar. |
-| **Einmal pro Woche** | Die Regel der Religion, wie oft man beten darf. Hält das Leerwerden langsam. |
+| **Einmal pro Woche** | Die Regel der Religion, wie oft man beten darf. Hält das Leerwerden langsam. Offizielle Begründung: „Das Feuer braucht Ruhe“, dazu ein angeblich individueller „Cooldown“, den die Regierung für jeden verfolgt (Fabian, 2026-12-13, OP-03). |
 | **Gebetssteuer** | Steuer des Adels auf das Beten, im Intro der Anfang der Regierung. |
 | **Der Heilige** | Der Bauer aus dem Intro, erster Beter und erstes Opfer. Wurde als Erster zu Gold. Die Religion verehrt ihn als ersten Heiligen und verschweigt, woran er starb. Name offen (ZL-03). |
 | **Heilig geworden** | Offizielle Erklärung, wenn jemand beim Beten zu Gold wird. In Wahrheit ist er tot (Treffen, 2026-12-12). Ersetzt „verschwunden“. |
-| **Replika der Heiligen** | Goldene Figur eines Heiligen, die die Religion ausstellt. Angeblich eine Nachbildung, in Wahrheit die Goldversion der Person selbst, z. B. der Bauer oder der Bruder der Zimmerpartnerin (Treffen, 2026-12-12). |
+| **Replika der Heiligen** | Goldene Figur eines Heiligen, die die Religion ausstellt. Angeblich eine Nachbildung, in Wahrheit die Goldversion der Person selbst, z. B. der Bauer oder der Bruder der Zimmerpartnerin (Treffen, 2026-12-12). Nur Berühmte bekommen eine, das Gold der anderen kommt in den Tresor (Fabian, OP-82). |
 | **Splitter** | Teil des Meteors und des Wesens. Löst im Spiel ein Rätsel sofort, kostet verborgen Seele. Nur „Talente“ bekommen welche. |
 | **Talent** | Wen die Regierung für eine starke Seele hält. Bekommt Splitter, angeblich zur Förderung. |
 | **Kompatibel** | Ein Mensch, der beim Beten nicht leer wird. Ziel der Regierung. Vita ist Kandidatin. |
@@ -37,6 +37,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Urwunsch** | Das erste Gebet. Prägt den wahren Wunsch in die Plakette. |
 | **Plakette** | Trägt den Gebetsnamen: oben der Wunsch (Vorname, verfälschbar), unten das Material (Nachname, eindeutig). Verfälschen geht nur mit einem erneuten Wunsch und kostet viel Seele (Fabian, NA-16). |
 | **Gebetsname** | Name auf Latein aus Urwunsch und Material, z. B. *Cognitio Gutta*. |
+| **Ignis** | „Feuer“. Vitas Nachname, den ihr die Regierung gibt, damit sie nicht auffällt. Eigentlich hat sie keinen, ihre Plakette ist unten leer, „Ignis“ steht nur in den Akten (Fabian, 2026-12-13). |
 | **Materialname** | Wie Vita Fremde nennt, bis sie sich vorstellen, z. B. „Kupfer und Tinte“. |
 | **De metu tenebrarum** | „Von der Furcht vor dem Dunkel“, Werk von Immotus Cerussa (Gebetsname, Fabian, OP-42). Aus ihm stammt das Prolog-Zitat. |
 | **Exustus** | „Ausgebrannt“, Lied von Requies Pix, dem Bruder der Zimmerpartnerin. Aus ihm stammt das Zitat von Kapitel 2 (Fabian, OP-84). |
@@ -57,11 +58,11 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Fortgeschrittene Alchemie** | Vorlesung ab Kapitel 2, Semester 3, beim Professor für Alchemiekommunikation. Bringt Schattentinktur und Tarnlack. |
 | **Schattentinktur** | Rezept aus Kapitel 2: Wer sie aufträgt, verschwindet im Schatten. Licht hebt sie auf. |
 | **Tarnlack** | Rezept aus Kapitel 2: Ein Gegenstand, der stillliegt, wird unsichtbar. Klärwasser löst ihn. |
-| **Akademieverweis** | Strafe im Werwolf-Fall: Wer angeklagt wird, darf die Akademie auf Lebenszeit nicht mehr betreten, auch Erwachsene, die dort dann nicht mehr arbeiten dürfen. |
+| **Akademieverweis** | Strafe im Werwolf-Fall: Wer angeklagt wird, darf die Akademie auf Lebenszeit nicht mehr betreten, auch Erwachsene, die dort dann nicht mehr arbeiten dürfen. Ein unschuldig Verwiesener will sich wieder „rein beten“ und wird zum Heiligen (Fabian, 2026-12-13). |
 | **Gedenkstatue** | Goldene Statue des Bruders der Zimmerpartnerin, ab Kapitel 2, Semester 4 in der Akademie ausgestellt. Eine Replika der Heiligen, in Wahrheit ist sie er selbst. |
-| **Krankenflügel** | Ab Kapitel 2, Semester 3, Woche 4: Hilfe für alle, die sich „schwermütig“ fühlen, unter Aufsicht von Gutta und der Heilkunde-Professorin. |
+| **Krankenflügel** | Gibt es an der Akademie schon immer, geleitet von der Heilkunde-Professorin, ab Kapitel 2, Semester 3, Woche 4 von Gutta. Sie arbeitet dann unter ihm weiter. |
 | **Einführungsgebet** | Feierliches Gebet der Erstjährigen am Incendium, beim Ausflug der ersten Religionsvorlesung in Kapitel 1, Woche 1. |
-| **Midas** | Das schlechte Ende: Vita verbindet sich mit dem Meteor oder kann nicht mehr ablehnen, er verschlingt die Welt, alles wird zu Gold. |
-| **Ernte** | *Gestrichen* (2026-12-12): früher Vorschlag für den Namen des guten Endes. Das gute Ende heißt jetzt *Erwachen*. |
-| **Erwachen** | Das gute Ende: Vita vertraut ihrem Vater und lehnt ab. Die Regierung wird gestürzt, den Meteor zu nutzen ist verboten, alle sind ärmer, der Tresor wird geöffnet. |
+| **Midas** | Das schlechte Ende: Vita verbindet sich mit dem Meteor oder kann nicht mehr ablehnen, er verschlingt die Welt, alles wird zu Gold. Niemand ist mehr da, der dem Gold einen Sinn gibt (Treffen, 2026-12-13). Vita und das Wesen teilen sich den Körper, Vita bleibt größtenteils sie selbst, ergänzt um den Ausbreitungsgedanken (Fabian, 2026-12-13). |
+| **Ernte** | Das gute Ende: Vita vertraut ihrem Vater und lehnt ab. Alles vom Meteor Aufgewertete zerfällt, die Menschen bauen aus eigener Kraft neu auf (Treffen, 2026-12-13). Auch das Gold der Toten und die Replika zerfallen. Auslöser ist der letzte Wunsch des Professors als Wirt, auch Vita zerfällt (Fabian, 2026-12-13). Der Name gilt wieder (Fabian, 2026-12-13). |
+| **Erwachen** | *Gestrichen* (2026-12-13): kurz der Name des guten Endes, jetzt wieder *Ernte*. |
 | **Marionetten** | *Gestrichen* (2026-12-05). Früher: Leere, die die Regierung weiter benutzt. |

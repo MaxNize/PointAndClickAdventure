@@ -1,86 +1,79 @@
 # Fragen an Creative
 
-**Stand:** Prolog und alle Kapitel haben ihr Zitat (Fabian, 2026-12-13). Offen sind noch die Fragen hier.
+**Stand:** Beide Enden stehen, das gute heißt wieder *Ernte* (Fabian, 2026-12-13). Jetzt kommen die älteren Weltfragen.
 
 Ihr tragt eure Antwort unter „Deine Antwort“ ein oder antwortet im Chat.
 
-## 1. Welcher Bildhinweis zeigt einen Homunkulus?
+## 1. Gilt „einmal pro Woche“ neben dem individuellen Cooldown weiter?
 
-Entschieden sind Dialog und Gang, dazu ein Bildhinweis, erst kaum merkbar, dann deutlicher. Die Figuren sind Scherenschnitte, das schränkt die Wahl ein.
+Der Gebetstag, die Wochen der Kapitel und Figuren wie der Hausmeister bauen auf „einmal pro Woche“ auf.
 
-- **A** Kein Glanz im Auge.
-- **B** Die Leuchtfarbe der Figur verblasst und wird später zur Farbe des Meteors.
-- **C** Eine feine Naht in der Silhouette.
+- **A** Ja, als Gebetstag und Höchstmaß. Der Cooldown kommt obendrauf: Die Regierung sagt jedem, an welchem Gebetstag er wieder darf.
+- **B** Nein, der individuelle Cooldown ersetzt die feste Woche.
 
-Mein Vorschlag: B, Leuchtfarben gibt es schon, und sie lassen sich gut in Stufen steigern.
-
-**Deine Antwort:**
-
-<sub>Details: [EN-01](../story/game/enden-und-hinweise.md#hinweise-auf-homunkuli)</sub>
-
-## 2. Wie lernt der Spieler, woran man einen Homunkulus erkennt?
-
-Ohne diesen Moment sind die Hinweise für viele Spieler unsichtbar.
-
-- **A** Eine Unterrichtsstunde mit einem Versuchs-Homunkulus, z. B. einer Ratte.
-- **B** Am Hausmeister: Vita und die Zimmerpartnerin finden in Kapitel 2 das Seltsame an ihm heraus.
-- **C** Ein Buch in der Bibliothek beschreibt die Merkmale.
-
-Mein Vorschlag: B, das steht schon so in Kapitel 2 und braucht keine neue Szene.
+Mein Vorschlag: A, dann bleibt alles Bisherige gültig. Im Spiel könnte der Cooldown „Ruhezeit“ heißen.
 
 **Deine Antwort:**
 
-<sub>Details: [EN-03](../story/game/enden-und-hinweise.md#hinweise-auf-homunkuli)</sub>
+<sub>Details: [OP-94](offene-punkte.md#op-94-individueller-cooldown-und-einmal-pro-woche)</sub>
 
-## 3. Was steht in Vitas Nachnamen auf der Plakette?
+## 2. Was heißt „leer“ genau?
 
-Der Nachname ist das Material des ersten Wunsches. Vita hatte keinen eigenen, ihre Mutter hat für sie gewünscht. Die Plakette ist ein Beweis im Rätsel mit dem Vater.
+Ein Leerer hat noch einen letzten Wunsch. Den nimmt der Professor für den Homunkulus, bei der Bibliothekarin war es Freude.
 
-- **A** Die untere Zeile ist leer.
-- **B** Dort steht das Material ihres Körpers, z. B. *Caro* („Fleisch“).
-- **C** Dort steht etwas, das zum Meteor gehört, ein Hinweis auf das Wesen.
+- **A** Leer: Nur der letzte Wunsch ist übrig, still, aber lebendig. Ganz leer: Auch der ist weg, der Körper zahlt und wird zu Gold.
+- **B** Es gibt nur „leer“: Beim nächsten Gebet wird man zu Gold, einen letzten Wunsch gibt es nicht.
 
-Mein Vorschlag: A, der Vater erkennt sie an der leeren Zeile und dem Vornamen, dem Wunsch seiner Frau.
-
-**Deine Antwort:**
-
-<sub>Details: [OP-07](offene-punkte.md#op-07-vitas-nachname)</sub>
-
-## 4. Wer bekommt eine Replika der Heiligen?
-
-Die Replika des Bruders steht in Kapitel 2 in der Halle. Offen ist, ob jeder Heilige so ausgestellt wird.
-
-- **A** Nur Berühmte, wie der Bauer oder Kinder bekannter Familien. Das Gold der anderen kommt in den Tresor.
-- **B** Jeder Heilige bekommt eine.
-- **C** Nur die Akademie stellt Replika aus, für ihre eigenen Leute.
-
-Mein Vorschlag: A, passt zum Tresor und erklärt, warum die Zimmerpartnerin neben ihrem Bruder steht.
+Mein Vorschlag: A, sonst funktionieren die Homunkuli nicht.
 
 **Deine Antwort:**
 
-<sub>Details: [OP-82](offene-punkte.md#op-82-wer-bekommt-eine-replika-der-heiligen)</sub>
+<sub>Details: [OP-21](offene-punkte.md#op-21-was-heißt-leer-genau)</sub>
 
-## 5. Nur zwei Enden, oder Zwischenstufen?
+## 3. Wie konnte die Mutter des Professors „jeden Tag“ beten?
 
-Es gibt *Midas* und *Erwachen*. Offen ist, ob die Zahl der Geretteten mehr ändert.
+Die Regel erlaubt einmal pro Woche.
 
-- **A** Zwei Enden. Die Geretteten tauchen in den Standbildern des Abspanns auf.
-- **B** Zwei Enden, aber *Erwachen* hat zwei Stufen, je nachdem, wie viele gerettet wurden.
-- **C** Nur zwei Enden, sonst nichts.
+- **A** Sie brach die Regel heimlich, wie später der Mitschüler. Die Gründerfamilie nennt das „falsch gebetet“.
+- **B** Ihr wurde ein besonders kurzer Cooldown versprochen, die Regierung ließ sie gewähren.
 
-Mein Vorschlag: A, wenig Aufwand, und der Spieler sieht, was er erreicht hat.
+Mein Vorschlag: A, so ist die Lüge der Gründerfamilie halb wahr.
 
 **Deine Antwort:**
 
-<sub>Details: [EN-07](../story/game/enden-und-hinweise.md#die-enden)</sub>
+<sub>Details: [OP-19](offene-punkte.md#op-19-die-mutter-des-professors-betete-jeden-tag)</sub>
+
+## 4. Wie beten Menschen, die weit weg vom Meteor leben?
+
+Beten geht nur am Meteor.
+
+- **A** Sie pilgern selten und bleiben darum lange „voll“. Leere gibt es vor allem in der Stadt und an der Akademie.
+- **B** In anderen Städten gibt es Gebetsstätten mit Splittern.
+
+Mein Vorschlag: A, Gebetsstätten mit Splittern würden den Meteor zu sehr verteilen.
+
+**Deine Antwort:**
+
+<sub>Details: [OP-24](offene-punkte.md#op-24-wie-beten-menschen-die-weit-weg-vom-meteor-leben)</sub>
+
+## 5. Warum hat in 511 Jahren niemand den Zusammenhang aufgeschrieben?
+
+- **A** Die Regierung kontrolliert Bücher. Die gesperrten Bände der Bibliothek enthalten Spuren.
+- **B** Wer es aufschrieb, wurde angeblich „heilig“, in Wahrheit ließ die Regierung ihn verschwinden.
+
+Mein Vorschlag: A, Bibliothek und gesperrte Bände gibt es schon im Spiel.
+
+**Deine Antwort:**
+
+<sub>Details: [OP-09](offene-punkte.md#op-09-warum-hat-in-511-jahren-niemand-den-zusammenhang-aufgeschrieben)</sub>
 
 ## Zuletzt entschieden
 
-- Zitat von Kapitel 3: „Die einen tragen Kronen …“ aus *De humanitate amissa* von Vox Atramentum (Fabian, 2026-12-13).
-- Der Name *Vox Atramentum* steht schon unter dem Zitat von Kapitel 1 (Fabian, 2026-12-13).
-- Zitat von Kapitel 2: „Sag, kannst du ein Geheimnis wahren? …“ aus *Exustus* von Requies Pix, dem Bruder der Zimmerpartnerin (Fabian, 2026-12-12).
-- Splitter verwandeln Gegenstände, geben Wissen als fremde Erinnerung und Homunkuli lassen Vita vorbei (Fabian, 2026-12-12).
-- „Verschwunden“ heißt jetzt „heilig geworden“, manche Tote stehen als Replika der Heiligen aus (Treffen, 2026-12-12).
+- Das gute Ende heißt wieder *Ernte* (Fabian, 2026-12-13).
+- Midas: Vita und das Wesen teilen sich den Körper, Vita bleibt größtenteils sie selbst, ergänzt um den Ausbreitungsgedanken (Fabian, 2026-12-13).
+- „Das Feuer braucht Ruhe“, dazu ein angeblich individueller Cooldown, den es nicht gibt (Fabian, 2026-12-13).
+- Vita liest im Labor, dass der Meteor fast aufgebraucht ist (Fabian, 2026-12-13).
+- Homunkuli gibt es erst seit dem Professor (Fabian, 2026-12-13).
 
 ## Sonstiger Input
 

@@ -13,7 +13,8 @@ Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem
 - Vita hat an ihrem 18. Geburtstag die Box geöffnet und weiß, was ihre Adoptiveltern wissen *(Fabian, OP-55)*.
 - Gutta hat ihr einen Brief ohne Absender unter der Tür durchgeschoben: Wenn sie die Wahrheit erfahren will, soll sie zu Zeitpunkt X an Ort X sein *(Fabian, 2026-12-11)*. Der Ort ist sein Labor im Kellerflügel *(Fabian, 2026-12-12, OP-68)*.
 - Gutta bereut, egal wie der Werwolf-Fall ausging *(Fabian, 2026-12-11, OP-40, **Mahmud mitsehen**)*.
-- Gutta hat auf dem Anwesen der Gründerfamilie Aufzeichnungen gefunden, dass im Meteor etwas lebt, und Unterlagen über Vita *(Fabian, 2026-12-11)*.
+- Gutta hat gelauscht, als Vita dem Kommunikator ihr Ergebnis im Werwolf-Fall meldete. Er ist in Zugzwang, sonst kommt die Regierung auf seine Fährten *(Fabian, 2026-12-13)*. Vitas Beweise führen zum Kellerflügel und zum Hausmeister, also zu seinem Labor, bei jeder Wahl *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-89)*.
+- Gutta hat auf dem Anwesen der Gründerfamilie Unterlagen über Vita gefunden *(Fabian, 2026-12-11)*. Dass im Meteor etwas lebt, weiß er nicht vom Anwesen *(Fabian, 2026-12-13)*, sondern aus seiner Forschung *(Mahmud und Fabian, OP-29)*.
 - Wurde die Zimmerpartnerin nicht gerettet, steht ihre Statue neben der Gedenkstatue des Bruders *(Fabian, 2026-12-11)*. Beide gelten als Replika der Heiligen *(Treffen, 2026-12-12)*. Lebt sie, verabschiedet sich Vita vor dem Finale kurz von ihr *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-51)*.
 - Die Bibliothekarin kommt in Kapitel 3 nur noch in Guttas Geständnis vor *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-63)*.
 
@@ -34,6 +35,8 @@ Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem
 ## 1. Das Gespräch mit dem Professor
 
 *(Fabian, 2026-12-12)* Vita folgt seinem Brief. Im Gespräch wird aufgedeckt, was es mit dem Meteor auf sich hat, und alles rund um die Gründerfamilie, um Vita, ihren Vater und den Widerstand. Gutta verfolgt eigene Ziele, die denen des Widerstands entgegenstehen. Deshalb antwortet er bei manchen Sachen ungern oder erzählt Halbwahrheiten, vor allem rund um den Meteor. Ort ist sein Labor im Kellerflügel *(OP-68)*.
+
+**Warum er offenlegt** *(Fabian, 2026-12-13)*: Er ist in Zugzwang, weil die Regierung sonst auf seine Fährten kommt. Darum legt er Vita alles offen. Ohne diesen Grund würde Vita ihn eher hinterfragen. Außerdem will er ihr Vertrauen gewinnen, damit sie, wenn sie mit dem Meteor verschmilzt, vielleicht auch seine Mutter rettet. „Alles“ heißt das, was in der Tabelle steht, auch mit den Halbwahrheiten über den Meteor *(Fabian, 2026-12-13, OP-90)*.
 
 | Thema | Was er offen sagt | Wo er ausweicht oder eine Halbwahrheit erzählt |
 |---|---|---|
@@ -67,7 +70,7 @@ Er wurde etwa ein Jahr vor Spielbeginn ersetzt, darum sind seine vier Jahre in K
 
 ## 5. Im Labor des Professors
 
-*(Fabian, 2026-12-12)* Vita geht dem nach und schleicht sich in das Labor des Professors. Sie findet seine Notizen darüber, was er über das Wesen herausgefunden hat und über die Verbindung zu Vita. Damit erfährt sie, was er im Gespräch verschwiegen hat. Rätsel K3-R01, Konzept übernommen, Ausarbeitung nach den Rätseln von Kapitel 2 *(Fabian, 2026-12-12)*.
+*(Fabian, 2026-12-12)* Vita geht dem nach und schleicht sich in das Labor des Professors. Sie findet seine Notizen darüber, was er über das Wesen herausgefunden hat und über die Verbindung zu Vita. Damit erfährt sie, was er im Gespräch verschwiegen hat. Dort steht auch, dass der Meteor fast aufgebraucht ist *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-93)*. Rätsel K3-R01, Konzept übernommen, Ausarbeitung nach den Rätseln von Kapitel 2 *(Fabian, 2026-12-12)*.
 
 ## 6. Zuspitzung beim Widerstand
 
@@ -80,20 +83,24 @@ Er wurde etwa ein Jahr vor Spielbeginn ersetzt, darum sind seine vier Jahre in K
 *(Fabian, 2026-12-12)* Kein Kampf *(Treffen)*.
 
 1. Vita und ihr Vater kommen am Meteor an. Der Professor steht etwas komisch da und bittet Vita ein letztes Mal um Hilfe.
-2. Er fragt, warum ihr Vater mitgekommen ist, sagt aber, das sei jetzt egal, weil sowieso alles zu einem Ende kommt.
+2. Er fragt, warum ihr Vater mitgekommen ist, sagt aber, das sei jetzt egal, weil sowieso alles zu einem Ende kommt. Der Meteor ist fast komplett aufgebraucht. Darum ist der Professor in Zugzwang, einen letzten Zug zu machen *(Fabian, 2026-12-13)*. Der Spieler weiß es schon: Vita hat es in Guttas Notizen im Labor gelesen *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-93)*.
 3. **Das Angebot:** ewiges Leben mit unendlicher Macht, indem Vita sich mit dem Meteor verbindet *(OP-36, ersetzt „Reichtum für Seele und Splitter“, **Benedict mitsehen**)*. Der Professor glaubt, es würde nur Vitas Seele ersetzen. Weil er dem Meteor geholfen hat, eine ewige Hülle zu bekommen, würde der Meteor ihm helfen. Er spricht nur für sich, das Wesen spricht im Finale nicht durch ihn *(OP-37, **Benedict mitsehen**)*. Er glaubt, Vita lebe verbunden ewig weiter. Für ihn ist das Angebot keine Lüge *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-77)*.
 4. **Der Vater** spricht auch. Er streitet mit dem Professor und nennt ihn einen Verräter. Er erklärt Vita, dass das nicht die Lösung ist und dass er sie nicht noch einmal verlieren will.
 5. **Vita entscheidet:** dem Professor folgen oder dem Vater vertrauen.
+6. **Der letzte Zug des Professors:** Lehnt Vita ab, bietet sich der Professor selbst als Wirt an. Beim Übernehmen ist seine Seele noch stark genug für einen letzten Wunsch: Alles, was durch den Meteor entstanden ist, soll rückgängig gemacht werden. Wirklich alles, auch Vita, denn sie existiert durch den Meteor. Vita sieht, wie die Stadt zu Staub zerfällt und langsam ihre Hand. Dann begreift sie es und redet ein letztes Mal mit ihrem Vater *(Fabian, 2026-12-13)*. Ersetzt: Er versucht, seine Mutter zurückzuholen, und wird zu Gold (OP-75, OP-38).
+
+**Idee (KI):** Sein Wunsch kostet den Professor auch die Hoffnung auf seine Mutter, denn auch ihr Gold zerfällt. Das zeigt, wie ernst seine Reue ist.
 
 ### Die Enden
 
 *(Fabian, 2026-12-12, teils aus KI-Vorschlägen)*
 
-| | Midas (schlechtes Ende) | Erwachen (gutes Ende) |
+| | Midas (schlechtes Ende) | Ernte (gutes Ende) |
 |---|---|---|
 | Auslöser | Vita nimmt an. Oder „Dem Vater vertrauen“ ist ausgegraut, dann bleibt nur Annehmen (siehe unten). | Vita vertraut dem Vater und lehnt ab. |
-| Was passiert | Statt nur Vitas Seele zu ersetzen, verschlingt der Meteor die Welt und alles Leben. Vita lebt ewig als Hülle des Wesens in einer goldenen Welt, das Versprechen wird wörtlich wahr *(OP-78, ersetzt „so reich wie versprochen“ aus EN-06, **Benedict mitsehen**)*. | Im erzählten Abspann wird die Regierung gestürzt. Den Meteor zu nutzen ist verboten. Alle sind ärmer, die Zivilisation muss sich in manchen Punkten neu aufstellen. Der Widerstand öffnet den Tresor und zeigt allen die goldenen Toten *(OP-79)*. |
-| Der Professor | geht mit unter | Er versucht es selbst: Er will seine Mutter aus Gold zurückholen. Der Wunsch ist zu groß, er wird zu Gold, und sonst passiert nichts, denn Gold ist nicht umkehrbar *(OP-75, OP-38)*. |
+| Die Wahl *(Treffen, 2026-12-13)* | Alles ist vergoldet, aber es gibt keine Menschen und Wesen mehr, die diesem Gold einen Sinn verleihen können. | Alles vom Meteor Aufgewertete, worauf die ganze Gesellschaft gebaut ist, zerfällt. Aber die Menschen und Wesen sind da, die ihrem Leben einen Sinn verleihen können. Sie beschließen, wieder auf dieses Niveau zu kommen, diesmal aus eigener Kraft, ohne Hilfe einer fremden, unbekannten Macht. |
+| Was passiert | Statt nur Vitas Seele zu ersetzen, verschlingt der Meteor die Welt und alles Leben. Vita lebt ewig als Hülle des Wesens in einer goldenen Welt, das Versprechen wird wörtlich wahr *(OP-78, ersetzt „so reich wie versprochen“ aus EN-06, **Benedict mitsehen**)*. Vita und das Wesen teilen sich den Körper und beeinflussen gegenseitig ihre Persönlichkeit. Das Wesen hat nur einen Ausbreitungstrieb und sonst nichts. Darum behält Vita ihre Persönlichkeit größtenteils, ergänzt um den Ausbreitungsgedanken *(Fabian, 2026-12-13)*. Mit Vita als Wirt bekommt das fast aufgebrauchte Wesen neue Kraft, ihre Seele ist durch die Splitter schon mit ihm verwoben *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-93)*. | Siehe „Die Wahl“ *(Treffen, 2026-12-13)*. Ersetzt „alle sind ärmer, die Zivilisation muss sich neu aufstellen“. Es zerfällt alles, was der Meteor gemacht hat, auch das Gold der Toten und die Replika *(Fabian, 2026-12-13)*. Auslöser ist der letzte Wunsch des Professors, auch Vita zerfällt (Schritt 6) *(Fabian, 2026-12-13)*. Abspann: Der Vater und die Geretteten bauen neu auf. Mit dem Gold verlieren Gründerfamilie und Regierung ihre Macht *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-92)*. |
+| Der Professor | geht mit unter | Er bietet sich als Wirt an und wünscht sich, dass alles rückgängig gemacht wird, was durch den Meteor entstanden ist *(Fabian, 2026-12-13)*. Ersetzt: Er versucht, seine Mutter zurückzuholen, und wird zu Gold (OP-75, OP-38). |
 
 **Wann „Dem Vater vertrauen“ wählbar ist** *(OP-76)*: Ein gemeinsamer Wert aus benutzten Splittern und Homunkuli, also nicht Geretteten. Splitter verweben Vitas Seele mit der des Wesens, jeder Homunkulus macht es stärker. Ist der Wert zu hoch, ist die Option ausgegraut, wie die grauen Dialogoptionen durch Splitter. Die Homunkuli sind am Meteor nicht zu sehen. Der Professor würde sie nicht mitbringen, das wäre zu auffällig *(Fabian)*. Wie hoch die Schwelle liegt, wird beim Bauen festgelegt.
 ## Was Vita wann weiß
@@ -105,7 +112,8 @@ Er wurde etwa ein Jahr vor Spielbeginn ersetzt, darum sind seine vier Jahre in K
 | Box (Ende Kapitel 2) | Sie ist adoptiert, ihre Eltern haben Geld angenommen und lieben sie. |
 | Gespräch | Preis des Betens, das Wesen im Meteor, Homunkuli, Gründerfamilie, Vater und Widerstand. |
 | Hausmeister | Das Wesen kann sprechen und will etwas von ihr. |
-| Labor | Sie ist der Wirt, den das Wesen braucht. Gutta hat es gewusst und verschwiegen. |
+| Labor | Sie ist der Wirt, den das Wesen braucht. Gutta hat es gewusst und verschwiegen. Der Meteor ist fast aufgebraucht *(OP-93)*. |
+| Ende *Ernte* | Sie existiert durch den Meteor und zerfällt mit allem, was er gemacht hat *(Fabian, 2026-12-13)*. |
 
 ## Rettungen
 

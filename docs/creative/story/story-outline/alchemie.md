@@ -34,6 +34,7 @@ Offen: Wie heißt das Gesetz in der Welt? „Äquivalenter Tausch“ ist ein fre
 - Wer viel betet, wird ruhiger und „leerer“. *(Fabian, Weltlore 4)*
 - **Betet ein Leerer, zahlt der Körper:** Er wird zu Material, z. B. zu Gold. *(Benedict, AL-11)*
 - Das Volk hält Leere für „Schwermut“. *(Benedict, NA-12)*
+- Je leerer jemand ist, desto mehr geht seine einzigartige Farbe auf dem Farbspektrum Richtung Gold. Homunkuli sind immer Gold. Die Silhouette bleibt gleich, nur die individuelle Farbe ändert sich, z. B. die der Augen *(Fabian, 2026-12-13, OP-91)*.
 
 **Vorschlag (KI, aus den Logiklücken der Weltlore), nicht entschieden:**
 
@@ -48,12 +49,12 @@ Offen: Wie heißt das Gesetz in der Welt? „Äquivalenter Tausch“ ist ein fre
 |---|---|---|
 | **Homunkulus:** Der Professor ersetzt ihn, der Körper wird zu Gold. | Leere, deren Fehlen auffallen würde | nein |
 | **Verliese:** Er wird weggesperrt, an ihm wird experimentiert. | nur Leere, die niemand vermisst | ja |
-| **„Heilig geworden“:** Er ist beim Beten zu Gold geworden, also tot. Es heißt, er sei ein Heiliger geworden. Manche werden als „Replika der Heiligen“ ausgestellt, in Wahrheit ihre Goldversion *(Treffen, 2026-12-12)*. | jeder, der beim Beten zu Gold wird und nicht ersetzt wurde, z. B. gescheiterte Talente wie der Bruder der Zimmerpartnerin | nein |
+| **„Heilig geworden“:** Er ist beim Beten zu Gold geworden, also tot. Es heißt, er sei ein Heiliger geworden. Manche werden als „Replika der Heiligen“ ausgestellt, in Wahrheit ihre Goldversion *(Treffen, 2026-12-12)*. Nur Berühmte, wie der Bauer oder Kinder bekannter Familien. Das Gold der anderen kommt in den Tresor *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-82)*. | jeder, der beim Beten zu Gold wird und nicht ersetzt wurde, z. B. gescheiterte Talente wie der Bruder der Zimmerpartnerin | nein |
 | **Einfach leer:** Er tut nichts mehr. | gescheiterte Talente | ja |
 
 In den Verliesen erforscht die Regierung z. B., was passiert, wenn ein Leerer betet. *(Benedict, NA-11, AL-11)*
 
-**Gold ist nicht umkehrbar.** Wer zu Gold geworden ist, lässt sich nicht zurückverwandeln, weil der körperliche Teil komplett fehlt. Der Professor will seine Mutter so zurückholen. Im guten Ende versucht er es, der Wunsch ist zu groß, er wird selbst zu Gold, und sonst passiert nichts *(Fabian, 2026-12-12, OP-38)*.
+**Gold ist nicht umkehrbar.** Wer zu Gold geworden ist, lässt sich nicht zurückverwandeln, weil der körperliche Teil komplett fehlt. Der Professor will seine Mutter so zurückholen *(Fabian, 2026-12-12, OP-38)*. Im guten Ende wünscht er sich stattdessen, dass alles rückgängig gemacht wird, was durch den Meteor entstanden ist. Dann zerfällt alles Gold zu Staub *(Fabian, 2026-12-13)*.
 
 ## Homunkuli
 

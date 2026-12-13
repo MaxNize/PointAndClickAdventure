@@ -48,7 +48,7 @@ Gegenbild: Ein Homunkulus ist eine **lodernde Flamme**. Der letzte Wunsch brennt
 
 1. **Erster Durchgang, Anfang:** Der Meteor ist ein Wunder. Splitter sind Hilfe. Vita ist begabt.
 2. **Erster Durchgang, Mitte:** Leute verändern sich. Ein Bruder ist „heilig geworden“, seine Schwester glaubt es nicht *(Treffen, 2026-12-12)*. Graue Dialogoptionen tauchen auf.
-3. **Erster Durchgang, Ende:** Brief, Angebot, Midas oder Erwachen. Der Spieler versteht den Preis.
+3. **Erster Durchgang, Ende:** Brief, Angebot, Midas oder Ernte. Der Spieler versteht den Preis.
 4. **Zweiter Durchgang:** Intro, Zitate, Hausmeister, Professor und Kommunikator lesen sich neu.
 
 ## Offen

@@ -13,9 +13,9 @@
 - Vita sieht ihn in Kapitel 1 nur als fremde Silhouette. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
 - Bei der Prüfung in Kapitel 1, Woche 19 sieht er Vitas Material golden glänzen, wenn sie einen Splitter nutzt, und notiert sich Vita. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*
 - Wer Talent sein will, meldet sich bei ihm und bekommt Splitter (Kapitel 1, Rettung 6). Vita gibt er in Semester 2 einen Splitter als Lob *(Fabian, OP-06)*.
-- In Kapitel 2 sammelt er die Akten der Schwermütigen für die Regierung (K2-R03). Aus dem Gerücht um die Bibliothekarin macht er eine Anhörung und leitet sie für die Regierung *(Fabian, OP-56)*. Einen Schwermütigen setzt er selbst auf die Liste, weil die Regierung schnell einen Schuldigen will *(Fabian, OP-59)*.
+- In Kapitel 2 sammelt er die Akten der Schwermütigen für die Regierung (K2-R03). Eine Anhörung gibt es nicht mehr: Am Ende des Werwolf-Falls meldet Vita ihm ihr Ergebnis, Gutta wird hinausgeschickt *(Fabian, 2026-12-13, ersetzt OP-56)*. ~~Einen Schwermütigen setzt er selbst auf die Liste.~~ Gestrichen: Vita findet die Verdächtigen selbst *(Fabian, 2026-12-13, OP-89)*.
 - Er ist ein Beamter der Regierung, der aufsteigen will, nicht aus der Gründerfamilie. *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*
-- Er hat ein Büro an der Akademie. Dort liegen seine Notizen über die Verdächtigen (K2-R08). *(Fabian, aus einem KI-Vorschlag)*
+- Er hat ein Büro an der Akademie. Dort liegen seine Notizen über die Verdächtigen (K2-R08). Zu prüfen, seit Vita die Verdächtigen selbst findet (OP-89). *(Fabian, aus einem KI-Vorschlag)*
 
 ## Charakter
 
@@ -64,5 +64,5 @@ Er ist ein enger Eingeweihter (Weltlore 6): Er kennt den Preis des Betens, weiß
 - **Falsche Fährte (FG-05):** Seine Stalker-Vibes lassen Spieler ihn für den Strippenzieher halten. Der echte sitzt daneben und ist laut und lustig.
 - ~~**Test-Splitter (FG-17):** Er überreicht die Splitter, die die Regierung Vita gibt, und meldet die Folgen.~~ Umgesetzt (OP-06).
 - Er notiert jede graue Dialogoption als Messwert und deutet sie falsch.
-- ~~Im Werwolf-Kapitel leitet er das Tribunal.~~ Umgesetzt als Anhörung (OP-56).
+- ~~Im Werwolf-Kapitel leitet er das Tribunal.~~ Umgesetzt als Anhörung (OP-56), die Anhörung ist gestrichen *(Fabian, 2026-12-13)*.
 - Vita erkennt ihn nicht am Gesicht. Er taucht als Einheitssilhouette immer wieder auf, und erst sein Material verrät ihn. Tinte gehört schon zu Vox Atramentum.

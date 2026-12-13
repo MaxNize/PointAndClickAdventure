@@ -6,21 +6,17 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 
 ## Die wichtigsten fünf
 
-Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Als Nächstes will Fabian die Rätsel von Kapitel 2 machen. Dafür zuerst, woran man Homunkuli erkennt.
+Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Kapitel 2 ist nachgeschärft, das gute Ende neu gefasst *(Treffen, 2026-12-13)*. Das Finale steht *(Fabian, 2026-12-13)*. Die Enden stehen. Als Nächstes die alten Weltfragen.
 
-1. **EN-01** Welcher Bildhinweis zeigt einen Homunkulus ([enden-und-hinweise.md](../story/game/enden-und-hinweise.md#hinweise-auf-homunkuli))
-2. **EN-03** Gibt es einen Moment, der die Regel lehrt
-3. **OP-07** Vitas Nachname auf der Plakette, wichtig für K3-R02
-4. **OP-82** Wer bekommt eine Replika der Heiligen
-5. **EN-07** Nur zwei Enden oder Zwischenstufen im Epilog
+1. **OP-94** Individueller Cooldown und „einmal pro Woche“
+2. **OP-21** Was heißt „leer“ genau
+3. **OP-19** Die Mutter des Professors betete „jeden Tag“
+4. **OP-24** Wie beten Menschen, die weit weg vom Meteor leben
+5. **OP-09** Warum hat in 511 Jahren niemand den Zusammenhang aufgeschrieben
 
-Danach: **OP-11** Zahl der Figuren, **OP-03** Begründung für „einmal pro Woche“. Andere Skills: **OP-49** Namen der zwei neuen Schüler (`figur`), **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
+Danach: **OP-04**, **OP-08**, **OP-17**, **OP-11**. Andere Skills: **OP-49** Namen der zwei neuen Schüler (`figur`), **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
 
 ## Welt und Geschichte
-
-### OP-03 Wie begründet die Religion „einmal pro Woche“?
-
-Logiklücke 3 der Weltlore. Das Volk braucht einen offiziellen Grund. Neu: Wer beim Beten zu Gold wird, gilt als heilig geworden *(Treffen, 2026-12-12)*. Die Begründung muss also auch erklären, warum niemand öfter betet, um heilig zu werden. **Vorschlag:** „Das Feuer braucht Ruhe“ oder „Wer öfter bittet, ist gierig und unwürdig“. Für den zweiten Durchgang ein stiller Hinweis.
 
 ### OP-04 Was geschah zwischen 0 und 495 n. Ip?
 
@@ -30,10 +26,6 @@ Offen laut Weltlore: Wann wurde aus der Religion ein Staat, wann wurde die Akade
 
 **Vorschlag:** Die Regierung kontrolliert Bücher. Die gesperrten Bände der Bibliothek („Band zwei ist für Erstjährige gesperrt“) enthalten Spuren.
 
-### OP-22 Wie wurde vor dem Professor vertuscht?
-
-Logiklücke 2 der Weltlore. Der Hausmeister ist der erste Homunkulus, die Welt gibt es aber seit 511 Jahren. **Vorschlag:** Vorher gab es nur Vertuschen: Wer beim Beten zu Gold wurde, war „heilig geworden“ *(Begriff: Treffen, 2026-12-12)*. Homunkuli sind die neue, bessere Methode des Professors, denn zu viele Heilige würden auffallen. Darum ist er für die Familie so wertvoll. Das Gold kam vorher von Leeren, die beim Beten zu Gold wurden.
-
 ### OP-24 Wie beten Menschen, die weit weg vom Meteor leben?
 
 **Problem:** „Einmal pro Woche“ setzt voraus, dass man jede Woche zum Meteor kann. Der alte Story-Ordner sprach von Pilgern. **Vorschlag:** Einmal pro Woche ist das Höchstmaß, keine Pflicht. Wer weit weg lebt, pilgert selten und bleibt darum lange „voll“. Leere gibt es vor allem in der Stadt um den Meteor und an der Akademie, wo man jede Woche beten kann.
@@ -41,10 +33,6 @@ Logiklücke 2 der Weltlore. Der Hausmeister ist der erste Homunkulus, die Welt g
 ### OP-08 Gebetsnamen der Gründerfamilie
 
 Wenn die Familie nicht betet, hat sie dann Gebetsnamen? **Vorschlag:** Ihre Kinder beten genau einmal, für den Urwunsch, und nie wieder.
-
-### OP-82 Wer bekommt eine Replika der Heiligen?
-
-Entschieden: Wer beim Beten zu Gold wird, gilt als heilig geworden. Manche werden als „Replika der Heiligen“ ausgestellt, in Wahrheit ihre Goldversion, z. B. der Bauer und der Bruder der Zimmerpartnerin *(Treffen, 2026-12-12)*. Offen: Wer bekommt eine, wo stehen sie, und was erzählt die Religion über den fehlenden Körper? **Optionen (KI):** A) Nur Berühmte, wie der Bauer und Kinder bekannter Familien. Das Gold der anderen geht in den Tresor. B) Jeder Heilige bekommt eine, die Halle wird immer voller. C) Nur die Akademie stellt Replika aus, für ihre eigenen Leute. **Vorschlag:** A. Das passt zum Tresor als Reichtum der Familie und erklärt, warum die Statue der Zimmerpartnerin neben der ihres Bruders steht. Zum Körper: „Das Feuer hat ihn zu sich genommen“ (Idee aus [bauer.md](../figuren/bauer/bauer.md#ideen-ki-vorschlag)).
 
 ## Regeln von Seele und Homunkuli
 
@@ -74,10 +62,6 @@ Die Charakterkonzepte bringen acht neue Figuren, dazu Familie, Gründerfamilie u
 
 **Stand (2026-12-11):** Kapitel 1 dauert geschätzt etwa 2 Stunden, das passt *(Fabian)*. Weniger Rettungen im MVP würden auch Figuren sparen, das bespricht Fabian mit dem Team (IDEE-04).
 
-### OP-07 Vitas Nachname
-
-Ihr Nachname ist das Material ihres Urwunschs. Sie hatte keinen eigenen Wunsch, das Material war ihr Körper. **Vorschlag:** Die untere Zeile ihrer Plakette ist leer oder unlesbar. Ein spätes Rätsel.
-
 ## Story und Enden
 
 ### ST-33 Mitschüler beim Nachklang
@@ -91,6 +75,10 @@ Zwei zusätzliche Mitschüler, in Kapitel 1 angeteast, dort weder zu retten noch
 ### OP-45 Was kommt ins Rezeptbuch?
 
 *(aus Skill `raetsel`, 2026-12-11)* Fabian: K1-R07 braucht ein Rezept aus der ersten Vorlesung, „wir müssten mal überlegen, was alles ins Rezeptbuch kommt“. Betrifft Prolog (Tutorial), Kapitel 1 (Woche 1, Heilkunde) und später. Dazu fehlt, was ein Meilenstein ist, der Rezepte freischaltet (FA-G-03). Stand: Erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen (Option C) *(Fabian, 2026-12-11)*. Für Kapitel 1 entschieden: Bindeleim, Klärwasser, Leuchtstein (Woche 1) und Heiltrank (Heilkunde), unendlich oft herstellbar *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*, siehe [raetsel/kapitel-1.md](../story/game/raetsel/kapitel-1.md#rezepte-in-kapitel-1). Für den Prolog entschieden: Am Anfang stehen nur Bindeleim und Klärwasser im Rezeptbuch *(Fabian, 2026-12-11)*, siehe [raetsel/prolog.md](../story/game/raetsel/prolog.md). Kapitel 2: neue Rezepte in der Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-11)*. Es sind zwei, beigebracht in der ersten Vorlesung, Richtung unsichtbar oder getarnt *(Fabian, 2026-12-12)*. Übernommen: `schattentinktur` und `tarnlack`, die Vorlesung hält der Professor für Alchemiekommunikation *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*, siehe [raetsel/kapitel-2.md](../story/game/raetsel/kapitel-2.md#rezepte-in-kapitel-2). Offen bleiben die Meilensteine und die Rezepte für spätere Kapitel. **Optionen (KI):** A) Jedes Rezept nur, wenn ein Rätsel es braucht, B) ein fester Grundstock in Woche 1, dazu je Vorlesung neue, C) erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen. **Vorschlag:** A, freigeschaltet über Vorlesungen als Meilensteine. Dann gibt es keine ungenutzten Rezepte, und die [Gegenstandsliste](../story/game/gegenstandsliste.md) zeigt den Stand.
+
+### OP-94 Individueller Cooldown und „einmal pro Woche“
+
+Entschieden: Offizielle Begründung „Das Feuer braucht Ruhe“. Laut Regierung hat jeder einen individuellen „Cooldown“, in Wahrheit gibt es keinen. Die Regierung spielt sich als Gönner auf, weil sie die Leute aufopfernd trackt. Sie gaukelt vor, dass man möglichst schnell wieder beten kann, verzögert es aber, damit es weniger auffällt *(Fabian, 2026-12-13, OP-03)*. Offen: Gilt „einmal pro Woche“ weiter? Der Gebetstag, die Wochen der Kapitel und Figuren wie der Hausmeister („brach die Regel einmal pro Woche“) bauen darauf auf. **Optionen (KI):** A) „Einmal pro Woche“ bleibt der Gebetstag und das Höchstmaß. Der individuelle Cooldown kommt obendrauf und ist meist länger: Die Regierung sagt jedem, an welchem Gebetstag er wieder darf. B) Der individuelle Cooldown ersetzt die feste Woche. **Vorschlag:** A, dann bleibt alles Bisherige gültig, und die Lüge sitzt obendrauf. Im Spiel könnte der Cooldown deutsch heißen, z. B. „Ruhezeit“, passend zu „Das Feuer braucht Ruhe“.
 
 ## Kapitel 3
 

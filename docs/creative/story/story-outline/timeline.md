@@ -37,7 +37,7 @@ Weltlore von Fabian, die ersten Schritte nach dem Einschlag aus dem Intro (Konze
 | 512 n. Ip, Kapitel 2, Semester 3, Woche 1 | Der Bruder der Zimmerpartnerin betet leer am Meteor, wird zu Gold und gilt als „heilig geworden“ (Zeitpunkt: Fabian, 2026-12-11, Begriff: Treffen, 2026-12-12). Ihre Splitter-Sucht und der Fall des Bruders folgen in Kapitel 2 (Fabian, 2026-12-11). | ST-20, ST-22 |
 | Ferien vor Semester 4 (Kapitel 2) | Die Bibliothekarin, in Semester 3 schwermütig im Krankenflügel, betet sich leer. Der Professor macht sie zum Homunkulus. Sie sagt „ausbreiten“, ab da bereut er (Fabian, 2026-12-11). Im Werwolf-Fall ist sie der versteckte Homunkulus. | OP-53 |
 | 513, Ende von Kapitel 2 | Vita wird 18 und darf die Box öffnen. Danach Guttas Brief ohne Absender (Fabian, 2026-12-11). | ST-07 |
-| Spielende | Angebot, Midas oder Erwachen (Fabian, 2026-12-12) | EN-15 |
+| Spielende | Angebot, Midas oder Ernte (Fabian, 2026-12-12) | EN-15 |
 
 ## Offen
 
