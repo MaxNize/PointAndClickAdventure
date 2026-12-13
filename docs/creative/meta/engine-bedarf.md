@@ -11,20 +11,23 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | Dialogoptionen, die nach Spielstand ausgegraut oder versteckt sind | EN-17, EN-21 | Bedarf steht fest |
 | Splitter an jedem Hotspot und Rezept, löst das Rätsel sofort | EN-20 | Bedarf steht fest |
 | Flag „ohne Splitter gelöst“ je Rätsel, Folgedialoge lesen es | ST-28, ST-29 | Bedarf steht fest |
+| Bedingung „mindestens n von m Rätseln ohne Splitter gelöst“ (Rettung der Zimmerpartnerin) | Kapitel 2, W-06 | **neu**, Bedarf steht fest |
 | Warnzeichen nach Splitterzahl (Bildschwanken) | EN-21 | Bedarf steht fest |
 | Figurvarianten nach Spielstand: SVG, Leuchtfarbe, Laufstil, Dialog. Einheitssilhouette, bis eine Bedingung erfüllt ist | EN-01, FG-12 | Bedarf steht fest |
 | Anzeigename nach Spielstand (Materialname, bis vorgestellt) | NA-10, FG-12 | Bedarf steht fest |
 | Figur wird im Lauf eines Kapitels durch eine Homunkulus-Variante ersetzt, wenn ein Flag fehlt | ST-30 | Bedarf steht fest |
-| Kapitel- bzw. Schuljahrstand mit anderer Raum- und Figurenbelegung | ZL-07 | Bedarf steht fest |
+| Kapitel- bzw. Schuljahrstand mit anderer Raum- und Figurenbelegung | ZL-07, KA-01 | Bedarf steht fest |
 | Gegenstand, der sich erst gegen Ende öffnen lässt und einen Brief freigibt (Box) | ST-02, ST-07 | wartet |
 | Textkarte vor dem ersten Raum (Kapitelzitat aus JSON) | KA-05 | wartet |
 | Lesbare Bücher in der Bibliothek, längerer Text aus JSON | ME-03 | Bedarf steht fest |
 | **Intro als Folge von Standbildern mit Text** | Konzeptidee Intro | **neu**, wartet |
-| Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold | EN-16 | wartet |
+| Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold | EN-16 | Bedarf steht fest (Fabian, 2026-12-12) |
 | Laufendes Gefährt mit Beinen (Prolog) | ST-01 | wartet, vermutlich mit Raumanimationen lösbar |
 | Anklage-Auswahl im Werwolf-Kapitel, Ergebnis als Flag | EN-19 | wartet |
 | Fremder Text, der je nach Splitterzahl teilweise übersetzt erscheint | EN-23 | wartet |
-| **Homunkulus „brennt aus“: Figur ändert sich nach Zeit oder Kapitel** | Weltlore 9, OP-05 | **neu**, wartet auf Entscheidung |
+| **Homunkulus „brennt aus“: Figur spricht, zerfällt dann zu Nährschlamm, an ihrer Stelle bleibt ein Haufen** | Weltlore 9, OP-05, OP-35 | Bedarf steht fest: Der Hausmeister brennt in Kapitel 3 aus und zerfällt zu Nährschlamm (Fabian, 2026-12-12). Vermutlich als Zwischensequenz mit Figurwechsel lösbar |
+| **Bedingung im Finale: Gerettete und benutzte Splitter entscheiden, ob „Dem Vater vertrauen“ wählbar ist** | Fabian 2026-12-12, OP-76 | **neu**, Bedarf steht fest: ein Wert aus benutzten Splittern und nicht Geretteten gegen eine Schwelle, darüber ist die Option ausgegraut (Fabian, 2026-12-12) |
+| **Aufgabenanzeige: aktuelle Mission und Aufgabe aus JSON, die nächste Aufgabe folgt nach Flag** | [spielablauf.md](../story/game/spielablauf.md), Fabian 2026-12-13 | **neu**, wartet: 31 Missionen, 77 Aufgaben, keine Nebenaufgaben (Vorschlag, KI) |
 | Zwei Enden im Lösbarkeitstest, Lösbarkeit ohne Splitter | EN-07, EN-12, P-02 | wartet |
 
 ## Regeln für Anforderungen

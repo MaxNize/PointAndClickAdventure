@@ -1,6 +1,6 @@
 # Figuren: Übersicht
 
-Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](README.md), dort wird an ihr weitergearbeitet.
+Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](README.md), dort wird an ihr weitergearbeitet. Steht der Gebetsname fest, trägt der Ordner den Gebetsnamen und dahinter die Rolle in der Story, z. B. `vox-atramentum-vitas-vater/`. Die Überschrift lautet dann „Vox Atramentum (Vitas leiblicher Vater)“. Nur der lateinische Name wäre verwirrend. Ohne Gebetsnamen heißt der Ordner nach der heutigen Rolle *(Fabian, 2026-12-13)*.
 
 **Status:** *bestätigt* heißt, die Figur und ihre Rolle sind entschieden (Details können offen sein). *Vorschlag* heißt, die Figur ist eine Idee, z. B. aus den Charakterkonzepten. *Asset* heißt, es gibt Grafik, aber noch keine Rolle.
 
@@ -9,8 +9,8 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
 | Vita | Protagonistin, Erstjährige, Wirt des Wesens | bestätigt | [vita.md](vita/vita.md) |
-| Professor Ovatio Gutta | Strippenzieher, macht Homunkuli, macht im Finale das Angebot | bestätigt | [professor-ovatio-gutta.md](professor-ovatio-gutta/professor-ovatio-gutta.md) |
-| Die Zimmerpartnerin | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [zimmerpartnerin.md](zimmerpartnerin/zimmerpartnerin.md) |
+| Cognitio Gutta (der Professor) | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut ab dem „ausbreiten“ des Werwolf-Homunkulus, ganz am Ende von Kapitel 2 (Fabian, 2026-12-11, **Mahmud mitsehen**), ist schon länger Infospion des Widerstands, verfolgt aber seinen eigenen Plan mit dem Meteor (Fabian, 2026-12-11, **Mahmud mitsehen**, **Benedict mitsehen**, OP-52), und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26). Hält die Vorlesungen *Religion* und *Incendiumkunde* (Fabian, 2026-12-10) | bestätigt | [cognitio-gutta-professor.md](cognitio-gutta-professor/cognitio-gutta-professor.md) |
+| Aemula Argentum (Vitas Zimmerpartnerin) | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [aemula-argentum-zimmerpartnerin.md](aemula-argentum-zimmerpartnerin/aemula-argentum-zimmerpartnerin.md) |
 | Der Mitschüler | in Kapitel 1 in Gefahr, unbewusste Rettung | bestätigt | [mitschueler.md](mitschueler/mitschueler.md) |
 | Das Wesen | im Meteor, spricht nie selbst | bestätigt | [das-wesen.md](das-wesen/das-wesen.md) |
 
@@ -20,26 +20,28 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 |---|---|---|---|
 | Die Adoptivmutter (und der Adoptivvater) | lieben Vita, lenken sie gegen Geld zur Alchemie, Box mit Brief | bestätigt | [adoptivmutter.md](adoptivmutter/adoptivmutter.md) |
 | Vitas leibliche Mutter | gab ihre ganze Seele für Vitas Leben, tot | bestätigt | [vitas-mutter.md](vitas-mutter/vitas-mutter.md) |
-| Vitas leiblicher Vater | lebt, glaubt Vita tot. Dichter und Rebell als Idee | bestätigt (lebt), Rolle Vorschlag | [vitas-vater.md](vitas-vater/vitas-vater.md) |
+| Vox Atramentum (Vitas leiblicher Vater) | *Vox Atramentum* (Fabian, 2026-12-12). Lebt, glaubt Vita tot, führt die Rebellion an. Trifft Vita in Kapitel 3 und geht mit ihr ins Finale. Dichter als Idee | bestätigt | [vox-atramentum-vitas-vater.md](vox-atramentum-vitas-vater/vox-atramentum-vitas-vater.md) |
 | Die Mutter des Professors | hat sich durch Beten geleert, Kern seiner Vorgeschichte | bestätigt | [mutter-des-professors.md](mutter-des-professors/mutter-des-professors.md) |
-| Der Bruder der Zimmerpartnerin | Top-Absolvent, leer gebetet, zu Gold, „verschwunden“ | bestätigt | [bruder-der-zimmerpartnerin.md](bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md) |
+| Requies Pix (Bruder der Zimmerpartnerin) | Top-Absolvent, leer gebetet, zu Gold, offiziell „heilig geworden“, als Replika ausgestellt (Treffen, 2026-12-12). Gebetsname *Requies Pix*, schrieb das Lied *Exustus* (Fabian, 2026-12-12) | bestätigt | [requies-pix-bruder-der-zimmerpartnerin.md](requies-pix-bruder-der-zimmerpartnerin/requies-pix-bruder-der-zimmerpartnerin.md) |
 
 ## Welt und Macht
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
-| Die Gründerfamilie und der Herrscher | regiert, kennt den Preis, sammelt Gold | bestätigt, Namen offen | [gruenderfamilie.md](gruenderfamilie/gruenderfamilie.md) |
-| Der Bauer | erster Beter, verkündet die Religion (Intro) | bestätigt (Intro) | [bauer.md](bauer/bauer.md) |
-| Der Hausmeister | erster Homunkulus, schon bei Spielbeginn ersetzt | bestätigt | [hausmeister.md](hausmeister/hausmeister.md) |
-| Der Kommunikator | Verbindungsmann der Regierung, Spitzel, Hyperfokus auf Vita | Vorschlag | [kommunikator.md](kommunikator/kommunikator.md) |
+| Die Gründerfamilie und der Herrscher | der Adel aus dem Intro, regiert, kennt den Preis, sammelt Gold | bestätigt, Namen offen | [gruenderfamilie.md](gruenderfamilie/gruenderfamilie.md) |
+| Der Bauer | erster Beter, verkündet die Religion, wird als Erster zu Gold und zum Heiligen (Intro, OP-01), steht als Replika der Heiligen aus (Treffen, 2026-12-12, **Mahmud mitsehen**) | bestätigt (Intro) | [bauer.md](bauer/bauer.md) |
+| Domus Lignum (der Hausmeister) | erster Homunkulus, schon bei Spielbeginn ersetzt | bestätigt | [domus-lignum-hausmeister.md](domus-lignum-hausmeister/domus-lignum-hausmeister.md) |
+| Ordo Cera (der Kommunikator) | Verbindungsmann der Regierung, Spitzel, Hyperfokus auf Vita. Geht in Kapitel 1, Woche 2 zu Gutta (Fabian, 2026-12-10) | bestätigt | [ordo-cera-kommunikator.md](ordo-cera-kommunikator/ordo-cera-kommunikator.md) |
 
 ## Akademie: Lehrkräfte
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
-| Die Heilkunde-Professorin | nett, aber hart, guter und böser Cop | Vorschlag | [heilkunde-professorin.md](heilkunde-professorin/heilkunde-professorin.md) |
-| Der Professor für Alchemiekommunikation | der coole Professor, mag Gutta nicht | Vorschlag | [professor-alchemiekommunikation.md](professor-alchemiekommunikation/professor-alchemiekommunikation.md) |
-| Der Professor für Organisation | entspannt, „Mühe fällt nicht durch“ | Vorschlag | [professor-organisation.md](professor-organisation/professor-organisation.md) |
+| Die Heilkunde-Professorin | nett, aber hart, guter und böser Cop. Hält *Heilkunde* in Kapitel 1, Semester 2 (Fabian, 2026-12-10) | Vorschlag | [heilkunde-professorin.md](heilkunde-professorin/heilkunde-professorin.md) |
+| Der Professor für Alchemie (früher: Alchemiekommunikation) | der coole Professor, mag Gutta nicht. Hält die Vorlesung *Grundlagen der Alchemie*, erste Vorlesung in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-alchemie.md](professor-alchemie/professor-alchemie.md) |
+| Der Professor für Alchemie-Techniken (früher: Organisation) | entspannt, „Mühe fällt nicht durch“. Hält die Vorlesung *Alchemie-Techniken* in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-alchemie-techniken.md](professor-alchemie-techniken/professor-alchemie-techniken.md) |
+| Zwei neue Freunde (Namen offen) | zwei Mitschüler, in Kapitel 1 angeteast (erste Vorlesung neben Vita, Jahresabschlussfeier), weder zu retten noch zu verlieren. In Kapitel 2 Vitas neue Freunde und Verdächtige im Werwolf-Fall (Fabian, 2026-12-11, OP-49) | Vorschlag | noch keine (Skill `figur`) |
+| Der Werwolf | die Bibliothekarin aus dem NPC-Pool. In Semester 3 schwermütig im Krankenflügel, betet sich in den Ferien leer (OP-57). Der Professor macht sie dann zum Homunkulus, beim Erschaffen sagt sie „ausbreiten“ (Fabian, 2026-12-11, OP-53) | Vorschlag | noch keine (Skill `figur`, Vorlage [npc-pool.md](npc-pool/npc-pool.md)) |
 | Der Meister | Rolle offen, nicht der Aufpasser der Regierung | Asset | [meister.md](meister/meister.md) |
 | Der Erzalchemist | Rolle offen, vielleicht Leitung | Asset | [erzalchemist.md](erzalchemist/erzalchemist.md) |
 
@@ -47,10 +49,12 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
-| Der Schulbully | diplomatischer Bully aus reicher Familie, verachtet Vita | Vorschlag | [schulbully.md](schulbully/schulbully.md) |
-| Der Schleimer | Mitläufer des Bullys | Vorschlag | [schleimer.md](schleimer/schleimer.md) |
-| Das arme Mädchen | wird gemobbt, nimmt alles hin | Vorschlag | [armes-maedchen.md](armes-maedchen/armes-maedchen.md) |
-| Der Klassenclown | gute Laune, mit allen gut außer dem Bully | Vorschlag | [klassenclown.md](klassenclown/klassenclown.md) |
+| Der Schulbully | diplomatischer Bully aus reicher Familie, verachtet Vita. Talent mit Splitter. Mobbt in Kapitel 1, Woche 4 das arme Mädchen, in Semester 2 selbst in Gefahr (Fabian, 2026-12-10) | Vorschlag | [schulbully.md](schulbully/schulbully.md) |
+| Der Schleimer | Mitläufer des Bullys. Rettung in Kapitel 1, Semester 2, Woche 14 in der Plakettenkunde (Fabian, 2026-12-10) | Vorschlag | [schleimer.md](schleimer/schleimer.md) |
+| Das arme Mädchen | wird gemobbt, nimmt alles hin. In Kapitel 1, Woche 4 vom Bully gemobbt, passive Rettung (Fabian, 2026-12-10) | Vorschlag | [armes-maedchen.md](armes-maedchen/armes-maedchen.md) |
+| Der Klassenclown | gute Laune, mit allen gut außer dem Bully. In Kapitel 1, Woche 2 mit Vita in einer Projektgruppe und ähnlich in Gefahr wie der Mitschüler (Fabian, 2026-12-10) | Vorschlag | [klassenclown.md](klassenclown/klassenclown.md) |
+| Der Schüler mit kranker Mutter | Kapitel 1, Woche 6: Vita bringt ihm einen Brief. Sonst gibt er seine Seele für die Mutter (Fabian, 2026-12-10). Vielleicht aus dem NPC-Pool | Vorschlag, Datei fehlt | – |
+| Der ehrgeizige Mitschüler | Kapitel 1, Prüfungswoche: Glänzt Vita nicht, wird er Talent und wird zu Gold, offiziell „heilig geworden“ (Fabian, 2026-12-10, Begriff: Treffen, 2026-12-12). Vielleicht aus dem NPC-Pool | Vorschlag, Datei fehlt | – |
 | Der Lehrling | Nebenfigur, Rolle offen | Asset | [lehrling.md](lehrling/lehrling.md) |
 
 ## Weitere Assets
@@ -63,7 +67,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 ## Beziehungen auf einen Blick
 
 ```text
-Gründerfamilie ──belügt──▶ Professor Gutta ──ersetzt Leere──▶ Homunkuli (Hausmeister, ggf. Mitschüler)
+Gründerfamilie ◀─täuscht── Professor Gutta ──ersetzt Leere──▶ Homunkuli (Hausmeister, ggf. Mitschüler)
       │                          │                                   │
       │ sucht kompatibles        │ gibt Splitter, beobachtet         │ Splitter-Kern
       ▼ Talent                   ▼                                   ▼
@@ -72,7 +76,7 @@ Kommunikator ──beobachtet──▶ VITA ◀──────── füllt �
              Freundschaft ◀───┘  └── Box, Liebe gegen Geld ── Adoptivmutter
              Zimmerpartnerin, Mitschüler, (armes Mädchen, Klassenclown)
              Gegner im Alltag: Schulbully + Schleimer
-Leibliche Mutter ── gab ihre Seele ──▶ Vita ◀── glaubt sie tot ── leiblicher Vater (Dichter, Rebell)
+Leibliche Mutter ── gab ihre Seele ──▶ Vita ◀── glaubt sie tot ── leiblicher Vater (Rebellionsführer)
 ```
 
 ## Offene Fragen zu Figuren
@@ -81,13 +85,11 @@ Leibliche Mutter ── gab ihre Seele ──▶ Vita ◀── glaubt sie tot �
 |---|---|---|
 | FG-03 | Kann Vita selbst ausgetauscht werden? | nein, sie ist der Wirt, kein Homunkulus |
 | FG-05 | Wer ist die falsche Fährte? | der Kommunikator: Stalker-Vibes und Hyperfokus auf Vita ziehen den Verdacht von Gutta ab |
-| FG-06 | Hat Gutta eine Leuchtfarbe, die ihn verrät? | ein Funke in der Farbe der Splitter, nur in einer Szene |
-| FG-07, FG-08 | Wie viele Personen sind in Gefahr, wer, in welcher Reihenfolge? | aus dem Freundeskreis: Mitschüler (K1), armes Mädchen oder Klassenclown, Zimmerpartnerin (spät) |
+| FG-07, FG-08 | Wie viele Personen sind in Gefahr, wer, in welcher Reihenfolge? | aus dem Freundeskreis: Mitschüler (K1), armes Mädchen oder Klassenclown, Zimmerpartnerin (spät). Klassenclown in Kapitel 1 entschieden (Fabian, 2026-12-10) |
 | FG-09 | Gibt es ein Lieblingsopfer? | die Zimmerpartnerin |
 | FG-10 | Wer hilft im guten Ende? | Heilkunde-Professorin, Professor für Alchemiekommunikation, gerettete Freunde, der leibliche Vater |
 | FG-11 | Bekommt das Wesen eine Figur? | nur Licht, Geräusch und eine zu lange Silhouette im Finale |
 | FG-17 | Wer gibt Vita die Test-Splitter? | Der Professor, wenn die Regierung es will (Weltlore 7). Übergabe durch Gutta oder den Kommunikator. **Benedict mitsehen.** |
-| OP-10 | Ist Vitas Familie arm oder reich? | siehe [meta/offene-punkte.md](../meta/offene-punkte.md) |
 | OP-11 | Zu viele Figuren für ein kurzes Spiel? | siehe [meta/offene-punkte.md](../meta/offene-punkte.md) |
 
 ## Regeln für alle Figuren
@@ -95,5 +97,5 @@ Leibliche Mutter ── gab ihre Seele ──▶ Vita ◀── glaubt sie tot �
 - **Gesichtsblindheit:** Unbekannte sind eine Einheitssilhouette. Die eigene Silhouette erscheint, wenn sich jemand vorstellt und Vita mehr mit ihm zu tun hat, oder nach einem einprägsamen Ereignis. *(Benedict, FG-12)*
 - **Materialnamen:** Wer sich nicht vorgestellt hat, heißt nach seinem Material. *(Benedict, NA-10)*
 - **Gebetsnamen:** Vorname (Wunsch, verfälschbar) und Nachname (Material, eindeutig), auf Latein. *(Benedict, NA-13 bis NA-15)*
-- **Leuchtfarbe:** Jede Figur hat eine eigene. Die Farbe des Meteors bekommt keine Figur. *(Styleguide, Vorschlag RS-01)*
+- **Leuchtfarbe:** Jede Figur hat eine eigene. Die Farbe des Meteors bekommt keine Figur. *(Styleguide, Vorschlag RS-01)* Je leerer jemand ist, desto mehr geht seine Farbe Richtung Gold. Homunkuli sind immer Gold. Die Silhouette bleibt gleich, nur die individuelle Farbe ändert sich, z. B. die der Augen *(Fabian, 2026-12-13, OP-91)*.
 - **Homunkuli** behalten die Silhouette. Hinweise laufen über Dialog, Gang, Verhalten und Licht ([enden-und-hinweise.md](../story/game/enden-und-hinweise.md)).

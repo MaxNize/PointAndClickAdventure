@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** Mitläufer des Schulbullys.
-- **Kapitel:** –
+- **Kapitel:** 1, Semester 2, Woche 14: In der Plakettenkunde lacht der Bully-Kreis über seinen Urwunsch. Ohne Rettung verfälscht er nachts am Meteor seinen Namen und wird Homunkulus *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
 
 ## Charakter
 

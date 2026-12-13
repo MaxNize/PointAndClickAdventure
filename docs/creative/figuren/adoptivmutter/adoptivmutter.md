@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** liebt Vita wirklich und hat Geld genommen, um sie zur Alchemie zu lenken.
-- **Kapitel:** Prolog (Abschied), Brief gegen Ende.
+- **Kapitel:** Prolog (Abschied), Kapitel 1 (holt Vita am Ende von Semester 1 an den Toren der Akademie für einen Monat Ferien ab, *Fabian, 2026-12-10*), Brief gegen Ende.
 - **In einem Satz:** Eine echte Mutter mit einem gekauften Auftrag.
 
 ## Was feststeht
@@ -48,7 +48,7 @@ Kommt bisher nur als „die Eltern“ vor. Offen: Gibt es ihn im Spiel? Ist er d
 
 ## Offen
 
-- OP-10: Ist die Familie arm oder wohlhabend?
+- OP-10 beantwortet: Die Familie war arm und ist durch das Geld der Regierung bescheiden wohlhabend geworden. Für reiche Familien bleibt sie arm. *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-10)*
 - Ahnt die Regierung vom Brief? Was bedeutet das für die Eltern?
 - Weiß sie etwas über Vitas leiblichen Vater? Vorschlag: nein.
 

@@ -10,6 +10,12 @@ Was die Welt antreibt, was wertvoll ist und wie das zum Alchemiesystem im Spiel 
 - **Im Spiel:** begrenzt und wertvoll. Wer einen hat, kann ihn überall einsetzen, auch beim Brauen. Ein Splitter löst ein Rätsel sofort. *(Benedict, EN-17, EN-20)*
 - **Preis:** Jeder Gebrauch kostet Seele. Dialogoptionen fallen weg, irgendwann kann man Freunde nicht mehr retten. **Der Preis bleibt verborgen**, auch vor Vita. *(Benedict, EN-17)*
 - **Bei Vita:** Sie wird gefüllt statt geleert. Graue Dialogoptionen sind Erinnerungen, die durch die des Wesens ersetzt werden. *(Benedict, FG-15)*
+- **Was ein Splitter bei einem Rätsel tut** *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-83)*. Rätsel, bei denen Vita etwas tut, zählen nach ihrem Ergebnis.
+  - **Verwandlung:** Gegenstände und Hindernisse verwandelt er sofort. Ein goldener Schimmer bleibt.
+  - **Wissen:** kommt als fremde Erinnerung des Wesens. Die Quelle ist immer ein Splitter oder Homunkulus in der Nähe, durch sie hört und sieht das Wesen.
+  - **Schutz:** Muss Vita an einem Homunkulus vorbei, sieht er sie an und lässt sie gehen. Das Wesen schützt seinen Wirt *(Fabian, 2026-12-12)*.
+  - **Steigerung** wie bei den Hinweisen (EN-01): In Kapitel 1 glaubt Vita, sie hätte es selbst gewusst. In Kapitel 2 sagt sie: „Ich weiß es einfach. Nur nicht, woher.“ In Kapitel 3 spricht das Wesen offen.
+  - Wirkung je Rätsel: Splitter-Felder in [raetsel/](../game/raetsel/README.md).
 - **Warnzeichen** erst kurz vor zu spät: graue Dialogoptionen ohne Erklärung, Schwindel nach dem Benutzen. *(Benedict, EN-21)*
 - **Menge:** etwa zwei pro Kapitel (Arbeitsannahme). *(Benedict, RS-09)*
 
@@ -19,7 +25,11 @@ Regeln für die Umsetzung:
 - Jedes Rätsel ist ohne Splitter lösbar (P-02).
 - Splitter passen als Questgegenstand mit Höchstmenge (FA-G-07).
 
-**Offen (OP-06):** Woher bekommt Vita im Spiel ihre etwa zwei Splitter pro Kapitel, wenn Questbelohnungen nicht mehr als Quelle genannt sind? **Vorschlag (KI):** Alle Splitter kommen über die Akademie als „Förderung“ für Talente. Der Professor oder der Kommunikator überreicht sie als Lob für gelöste Aufgaben.
+**Prolog und Kapitel 1:** einer nach der Aufnahmeprüfung, einer als „Förderung“ vom Professor nach dem Einführungsgebet, einer als Lob vom Kommunikator (Fabian, 2026-12-11, OP-06), nach der Prüfung in Semester 1, Woche 19 (Fabian, 2026-12-13, ersetzt „in Semester 2“).
+
+**Kapitel 2:** einer als Lob für Guttas Questreihe, einer als Geschenk der Gründerfamilie (Fabian, 2026-12-11, OP-06, [kapitel-2.md](../game/kapitel-2.md)).
+
+**Kapitel 3:** Der Kommunikator gibt Vita weiter Splitter, die Regierung testet weiter. Vita weiß jetzt, was sie sind, und kann sie bewusst nehmen oder liegen lassen. Wer zu viele benutzt hat, kann das Angebot im Finale nicht mehr ablehnen (Fabian, 2026-12-12, OP-06, [kapitel-3.md](../game/kapitel-3.md)).
 
 ## Gold
 

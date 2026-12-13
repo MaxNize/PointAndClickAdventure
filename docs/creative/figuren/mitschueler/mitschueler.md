@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** in Kapitel 1 in Gefahr. Vita rettet ihn unbewusst.
-- **Kapitel:** Kapitel 1, danach im Freundeskreis (als er selbst oder als Homunkulus).
+- **Kapitel:** Kapitel 1, danach im Freundeskreis (als er selbst oder als Homunkulus). In Semester 1, Woche 2 bittet er Vita außerhalb der Vorlesung um Hilfe, am Ende von Semester 1 ist er beim letzten Abend im Zimmer dabei *(Fabian, 2026-12-10)*.
 - **In einem Satz:** Ein Streber aus armer Familie unter Notendruck, der fast lernt, sich am Meteor zum Erfolg zu schummeln.
 
 ## Was feststeht

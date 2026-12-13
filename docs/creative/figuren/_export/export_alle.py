@@ -29,7 +29,7 @@ FIGUREN = [
     ("meister", "Meister", "#ffe066", scherenschnitt(os.path.join("meister", "svg"), "meister")),
     ("erzalchemist", "Erzalchemist", "#ffb35a", scherenschnitt(os.path.join("erzalchemist", "svg"), "erzalchemist")),
     ("schmied", "Schmied", "#ff6a3c", scherenschnitt(os.path.join("schmied", "svg"), "schmied")),
-    ("professor", "Professor Odilo Gernegroß", NEUTRAL, scherenschnitt(os.path.join("professor-ovatio-gutta", "svg"), "professor")),
+    ("professor", "Professor Odilo Gernegroß", NEUTRAL, scherenschnitt(os.path.join("cognitio-gutta-professor", "svg"), "professor")),
 ] + [
     (nid, name, NEUTRAL, scherenschnitt(os.path.join("npc-pool", "svg"), f"npc_{nid}"))
     for nid, name in [("lena", "Lena"), ("tobi", "Tobi"), ("grombart", "Herr Grombart"), ("seidel", "Frau Seidel"),

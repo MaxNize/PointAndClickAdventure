@@ -46,7 +46,7 @@ Nur, wenn eine neue Figur gewählt wurde.
 
 1. Frag nach Name oder Arbeitstitel, einem Satz zum Konzept und danach, von wem die Idee stammt, falls das noch nicht gesagt wurde.
 2. Prüf, ob es eine ähnliche Figur schon gibt. Wenn ja, frag, ob die bestehende gemeint ist.
-3. Ordnername: Kleinbuchstaben, Bindestriche, Umlaute als `ae`, `oe`, `ue`, `ss`. Kopier `_vorlage.md` als `<figur>/<figur>.md`.
+3. Ordnername: der Gebetsname und dahinter die Rolle in der Story, sobald der Gebetsname feststeht (z. B. `vox-atramentum-vitas-vater`), sonst nur die heutige Rolle. Kleinbuchstaben, Bindestriche, Umlaute als `ae`, `oe`, `ue`, `ss`. Die Überschrift lautet dann „<Gebetsname> (<Rolle>)“. Steht der Gebetsname einer bestehenden Figur fest, benenn Ordner und Datei mit `git mv` um und pass alle Links an. Kopier `_vorlage.md` als `<figur>/<figur>.md`.
 4. **Status:** Vorschlag. Trag nur ein, was der Mensch gesagt hat, mit Namen. Hier darfst du auch Rolle und Kapitel ausfüllen, so wie der Mensch sie beschreibt. Leere Felder bleiben leer. Eigene Einfälle kommen nur unter „Ideen (KI-Vorschlag)“.
 5. Trag die Figur in `uebersicht.md` (im passenden Abschnitt, Status *Vorschlag*) und in die Liste in `figuren/README.md` ein.
 
