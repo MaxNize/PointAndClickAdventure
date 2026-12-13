@@ -1,0 +1,89 @@
+/* Werkzeug „Assets einsetzen“ des Testraums (FA-DEV-18). Nur innerhalb des eigenen Felds und der eigenen Ebene. */
+[data-tool="einsetzen"] button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #2a2e37;
+  color: #e6e6e6;
+  cursor: pointer;
+}
+
+[data-tool="einsetzen"] button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+[data-tool="einsetzen"] .ei-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+[data-tool="einsetzen"] .ei-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+[data-tool="einsetzen"] .ei-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 0.4rem;
+  align-items: center;
+}
+
+[data-tool="einsetzen"] .ei-list li[data-selected="true"] .ei-name {
+  border-color: #5a8dee;
+}
+
+[data-tool="einsetzen"] .ei-name {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-tool="einsetzen"] .ei-name:disabled {
+  opacity: 1;
+  border-color: transparent;
+  background: none;
+}
+
+[data-tool="einsetzen"] .ei-name small {
+  color: #9aa0aa;
+}
+
+[data-tool="einsetzen"] .ei-reason {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  color: #9aa0aa;
+}
+
+[data-tool="einsetzen"] .ei-selected {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+[data-tool="einsetzen"] textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  resize: vertical;
+  background: #14161b;
+  color: #e6e6e6;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+}
+
+.ei-overlay ellipse {
+  fill: none;
+  stroke: #5a8dee;
+  stroke-width: 4;
+  stroke-dasharray: 12 8;
+}

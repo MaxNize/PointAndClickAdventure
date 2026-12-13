@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 70">
+  <!-- Prop ohne tags in prop.json, in einer zweiten Kategorie und in keinem Raum platziert: Die Asset-Galerie
+       (FA-DEV-25) muss ihn trotzdem mit Kategorie `pflanzen` und leeren Tags zeigen. -->
+  <path d="M25 40 C10 34 8 14 14 4 C26 12 30 26 25 40 Z" fill="#3f7a3a"/>
+  <path d="M25 40 C38 32 44 18 40 8 C30 14 22 26 25 40 Z" fill="#2f6030"/>
+  <path d="M12 42 H38 L34 68 H16 Z" fill="#a0522d"/>
+  <circle data-part="anchor" cx="25" cy="69" r="1" fill="none"/>
+</svg>

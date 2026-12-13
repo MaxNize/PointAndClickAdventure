@@ -1,0 +1,34 @@
+/* Lösungsweg-Rekorder im Entwicklungs-Build (FA-DEV-11): unten rechts, das Raum-Overlay belegt oben rechts. */
+.recorder-panel {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1001;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 28rem;
+  padding: 0.4rem 0.6rem;
+  background: rgb(0 0 0 / 0.75);
+  border: 1px solid #fc0;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.recorder-panel input {
+  width: 9rem;
+}
+
+.recorder-status {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.recorder-status.saved {
+  color: #8f8;
+}
+
+.recorder-status.error {
+  color: #f88;
+}

@@ -240,6 +240,27 @@
       }
     }
   ],
+  "props": [
+    {
+      "prop": "hocker",
+      "x": 180,
+      "y": 780
+    },
+    {
+      "prop": "hocker",
+      "x": 1720,
+      "y": 790,
+      "flip": true
+    },
+    {
+      "prop": "hocker",
+      "x": 1600,
+      "y": 770,
+      "visibleIf": {
+        "flag": "kiste-offen"
+      }
+    }
+  ],
   "onEnter": [
     {
       "type": "setFlag",

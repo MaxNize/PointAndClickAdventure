@@ -65,4 +65,4 @@ Creative skizziert ein Gespräch: wer spricht, welche Optionen der Spieler hat, 
 
 ## Was das Spiel schon kann
 
-Der Validator prüft Form, Verweise, Flags und den Knotengraphen, die Bedingungen der Optionen aber nicht. Im Spiel abspielen geht (FA-E-19): über das angeschlossene Verb im Kontextmenü oder in der Browser-Konsole mit `window.__engine.runEffects([{ "type": "startDialog", "dialog": "<dialog-id>" }])`. Direkt an einem Knoten starten kommt mit FA-DEV-13.
+Der Validator prüft Form, Verweise, Flags und den Knotengraphen, die Bedingungen der Optionen aber nicht. Im Spiel abspielen geht (FA-E-19): über das angeschlossene Verb im Kontextmenü oder in der Browser-Konsole mit `window.__engine.runEffects([{ "type": "startDialog", "dialog": "<dialog-id>" }])`. Direkt an einem Knoten starten geht im Entwicklungsmodus mit `?dialog=<dialog-id>&node=<knoten>`, ohne `node` am Startknoten (FA-DEV-13). Ein unbekannter Dialog oder Knoten erscheint im Fehler-Overlay als `content.ref-missing`.

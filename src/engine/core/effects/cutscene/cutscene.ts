@@ -2,10 +2,12 @@
 // `steps` der Sequenz in einem eigenen Läufer ab und hält die aufrufende Liste bis zum Ende an. Solange sie läuft, ist
 // die Laufzeit busy: Befehle außer `skip` lehnt der Kern ab. `skip` spult den Rest vor: Jeder Effekt stellt sofort sein
 // Endergebnis her (Figuren am Ziel, Flags und Inventar gesetzt, Texte entfallen), sofortige laufen normal.
-// FA-DEV-14 (ab Schritt n) dockt an `playCutscene` an: Schritte 0 bis n−1 laufen lassen und vorspulen, dann der Rest.
+// FA-DEV-14 (ab Schritt n, `cutsceneAt`): Schritte 0 bis n−1 laufen und werden vorgespult wie bei `skip`, dann der Rest.
+import type { ContentIndex } from "../../content/load.ts";
+import type { RuntimeError } from "../../runtime/events.ts";
 import type { GameState } from "../../runtime/state.ts";
 import type { Effect } from "../../schema/index.ts";
-import type { Blocker, EffectContext, EffectHandler, SpawnRunner } from "../types.ts";
+import type { Blocker, EffectContext, EffectHandler, EffectTask, SpawnRunner } from "../types.ts";
 
 /** true, solange eine Zwischensequenz läuft. */
 export const inCutscene = (state: Pick<GameState, "cutscenes">): boolean => state.cutscenes.length > 0;
@@ -15,9 +17,10 @@ export const clickSkips = (state: Pick<GameState, "cutscenes" | "speech">): bool
 
 /**
  * Startet die Sequenz `id` mit `steps` in einem eigenen Läufer und meldet `cutsceneStarted`. Der Blocker gibt dem
- * Läufer die Zeit jedes Ticks und meldet am Ende `cutsceneEnded`, mit `skipped`, wenn vorgespult wurde.
+ * Läufer die Zeit jedes Ticks und meldet am Ende `cutsceneEnded`, mit `skipped`, wenn vorgespult wurde. Ab `from`
+ * (FA-DEV-14) spult der Läufer die Schritte davor sofort vor, `skipped` bleibt dabei false.
  */
-export function playCutscene(ctx: EffectContext, id: string, steps: readonly Effect[], spawn: SpawnRunner): Blocker {
+export function playCutscene(ctx: EffectContext, id: string, steps: readonly Effect[], spawn: SpawnRunner, from = 0): Blocker {
   const { state, events } = ctx;
   const inner = spawn();
   let skipped = false;
@@ -42,7 +45,13 @@ export function playCutscene(ctx: EffectContext, id: string, steps: readonly Eff
   };
   state.cutscenes.push(id);
   events.emit("cutsceneStarted", { cutscene: id });
-  inner.run(steps);
+  // Vorspulen gilt nur während `fastForward`, der Rest kommt danach in die Schlange und läuft normal. Hält ein Dialog
+  // das Vorspulen an seiner Auswahl an, läuft alles danach in normaler Geschwindigkeit, wie nach `skip`.
+  if (from > 0) {
+    inner.run(steps.slice(0, from));
+    inner.fastForward();
+  }
+  inner.run(steps.slice(from));
   return {
     advance(dtMs) {
       if (done) return dtMs;
@@ -67,3 +76,25 @@ export const startCutscene: EffectHandler<"startCutscene"> = (ctx, { cutscene },
     return { error: { code: "effect.cutscene-recursive", message: `Zwischensequenz „${cutscene}“ läuft schon und startet sich selbst` } };
   return { wait: playCutscene(ctx, cutscene, def.steps, spawn) };
 };
+
+/**
+ * Prüft einen Start ab Schritt `step` (FA-DEV-14): `content.ref-missing`, wenn es die Sequenz nicht gibt,
+ * `cutscene.step-invalid`, wenn `step` keine ganze Zahl von 0 bis Schrittzahl−1 ist.
+ */
+export function cutsceneStartError(content: ContentIndex, cutscene: string, step: number): RuntimeError | undefined {
+  const def = content.cutscenes.get(cutscene);
+  if (!def) return { code: "content.ref-missing", message: `Zwischensequenz „${cutscene}“ gibt es nicht` };
+  const count = def.steps.length;
+  if (Number.isInteger(step) && step >= 0 && step < count) return undefined;
+  const range = count > 0 ? `die Schritte 0 bis ${count - 1}` : "keine Schritte";
+  return { code: "cutscene.step-invalid", message: `Zwischensequenz „${cutscene}“ hat ${range}, Schritt „${step}“ gibt es nicht` };
+}
+
+/** Aufgabe für den Läufer (`runTask`): spielt die Sequenz ab Schritt `step` ab (FA-DEV-14). Fehler wie `cutsceneStartError`. */
+export const cutsceneAt =
+  (cutscene: string, step: number): EffectTask =>
+  (ctx, spawn) => {
+    const error = cutsceneStartError(ctx.content, cutscene, step);
+    if (error) return { error };
+    return { wait: playCutscene(ctx, cutscene, ctx.content.cutscenes.get(cutscene)!.steps, spawn, step) };
+  };

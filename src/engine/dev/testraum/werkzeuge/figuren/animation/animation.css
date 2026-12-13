@@ -1,0 +1,67 @@
+/* Werkzeug „Animation auslösen“ des Testraums (FA-DEV-19): Liste der Animationen mit Knöpfen, Schleife, Blickrichtung. */
+.tr-anim-list {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.tr-anim-row {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #2c3039;
+  border-radius: 4px;
+}
+
+.tr-anim-views {
+  color: #9aa0aa;
+}
+
+.tr-anim-missing {
+  margin: 0.2rem 0 0;
+  color: #ff9a8a;
+}
+
+.tr-anim-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.tr-panel .tr-anim-buttons button,
+.tr-anim-loop button,
+.tr-anim-pose > button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #2a2e37;
+  color: #e6e6e6;
+  cursor: pointer;
+}
+
+.tr-anim-buttons button[aria-pressed="true"] {
+  background: #5a8dee;
+  border-color: #5a8dee;
+  color: #fff;
+}
+
+.tr-anim-loop button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tr-anim-loop,
+.tr-anim-pose {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: #9aa0aa;
+}

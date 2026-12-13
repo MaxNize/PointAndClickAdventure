@@ -1,0 +1,127 @@
+/* Asset-Galerie (FA-DEV-23), nur im Entwicklungs-Build. Kacheln in Gruppen, Hintergrund hell, dunkel oder Schachbrett
+   (zeigt, wo ein SVG durchsichtig ist), Kachelgröße über --tr-gal-size. */
+.tr-gal {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  --tr-gal-size: 10rem;
+  --tr-gal-bg: #f2f2ee;
+}
+
+.tr-gal[data-size="klein"] {
+  --tr-gal-size: 6rem;
+}
+
+.tr-gal[data-size="gross"] {
+  --tr-gal-size: 16rem;
+}
+
+.tr-gal[data-background="dunkel"] {
+  --tr-gal-bg: #101216;
+}
+
+.tr-gal[data-background="schach"] {
+  --tr-gal-bg: repeating-conic-gradient(#c8c8c8 0% 25%, #f4f4f4 0% 50%) 0 0 / 16px 16px;
+}
+
+.tr-gal-group h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.tr-gal-count {
+  color: #9aa0aa;
+  font-weight: normal;
+}
+
+.tr-gal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tr-gal-size), 1fr));
+  gap: 0.75rem;
+}
+
+.tr-gal-tile {
+  margin: 0;
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 1px solid #2c3039;
+  border-radius: 6px;
+  background: #1e2128;
+  font-size: 0.8rem;
+}
+
+.tr-gal-tile[data-error] {
+  border-color: #ff6a55;
+  box-shadow: 0 0 0 1px #ff6a55;
+}
+
+.tr-gal-thumb {
+  height: var(--tr-gal-size);
+  background: var(--tr-gal-bg);
+  border-radius: 4px;
+}
+
+.tr-gal-thumb > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tr-gal-tile figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  align-items: baseline;
+}
+
+.tr-gal-kind,
+.tr-gal-name,
+.tr-gal-size {
+  color: #9aa0aa;
+}
+
+.tr-gal-tag {
+  padding: 0 0.35rem;
+  border-radius: 3px;
+  background: #2a2e37;
+  color: #c9ced8;
+}
+
+.tr-gal-problem {
+  margin: 0;
+  color: #ff9a8a;
+}
+
+.tr-gal-tile button,
+.tr-gal-panel input {
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #2a2e37;
+  color: #e6e6e6;
+}
+
+.tr-gal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tr-gal-panel .tr-note {
+  margin: 0;
+}
+
+.tr-gal-panel select {
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #2a2e37;
+  color: #e6e6e6;
+}

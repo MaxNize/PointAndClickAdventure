@@ -41,7 +41,10 @@ export default function FigurenVorschau() {
     <main className="figuren-vorschau" data-testid="figuren-vorschau">
       <header>
         <h1>Figuren-Vorschau</h1>
-        <p>Jede Animation aus animations.json je Ansicht. Nur im Entwicklungs-Build.</p>
+        <p>
+          Jede Animation aus animations.json je Ansicht. Nur im Entwicklungs-Build. Figuren auf einer Bühne laufen lassen:{" "}
+          <a href="?dev=testraum">Testraum</a>
+        </p>
       </header>
       {characters.length === 0 && <p className="fv-note">Keine Figur unter content/characters/.</p>}
       {characters.map(([id, entry]) => (

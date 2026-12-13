@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "id": "kolben-buehne",
+  "start": "hallo",
+  "nodes": {
+    "hallo": {
+      "lines": [
+        { "speaker": "kolben", "text": "Ah, Publikum! Endlich. Die letzten Zuschauer waren Testskripte. Die klatschen so gleichmäßig." }
+      ],
+      "options": [
+        {
+          "id": "stueck",
+          "text": "Zeigen Sie mir ein Theaterstück.",
+          "if": { "not": { "flag": "buehne.stueck-gesehen" } },
+          "effects": [{ "type": "startCutscene", "cutscene": "theaterstueck" }],
+          "next": "nach-stueck"
+        },
+        {
+          "id": "nochmal",
+          "text": "Noch einmal, bitte!",
+          "if": { "flag": "buehne.stueck-gesehen" },
+          "effects": [
+            { "type": "say", "speaker": "kolben", "text": "Eine Wiederaufnahme! Gleiche Besetzung, gleiche Gage: keine." },
+            { "type": "startCutscene", "cutscene": "theaterstueck" }
+          ],
+          "next": "nach-stueck"
+        },
+        { "id": "funkenpulver", "text": "Ich hätte Funkenpulver. Für die Effekte?", "if": { "hasItem": "funkenpulver" }, "next": "funkenpulver" },
+        { "id": "dialoge", "text": "Wie funktionieren Dialoge eigentlich?", "next": "dialoge-erklaert" },
+        {
+          "id": "engine",
+          "text": "Was kann die Engine noch?",
+          "if": { "any": [{ "flag": "buehne.dialog-erklaert" }, { "flag": "buehne.stueck-gesehen" }] },
+          "next": "engine"
+        },
+        {
+          "id": "siegel",
+          "text": "Bravo! Bekomme ich ein Siegel?",
+          "if": { "all": [{ "flag": "buehne.stueck-gesehen" }, { "not": { "flag": "siegel.buehne" } }] },
+          "effects": [
+            { "type": "addItem", "item": "siegel" },
+            { "type": "setFlag", "flag": "siegel.buehne" }
+          ],
+          "next": "siegel"
+        },
+        {
+          "id": "tschuess",
+          "text": "Tschüss, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Toi, toi, toi! Und fallen Sie nicht in den Souffleurkasten." }],
+          "end": true
+        }
+      ]
+    },
+    "ueberleitung": {
+      "lines": [{ "speaker": "kolben", "text": "Noch etwas? Die Bühne gehört uns, bis Hubert abschließt." }],
+      "options": [
+        {
+          "id": "stueck",
+          "text": "Zeigen Sie mir ein Theaterstück.",
+          "if": { "not": { "flag": "buehne.stueck-gesehen" } },
+          "effects": [{ "type": "startCutscene", "cutscene": "theaterstueck" }],
+          "next": "nach-stueck"
+        },
+        {
+          "id": "nochmal",
+          "text": "Noch einmal, bitte!",
+          "if": { "flag": "buehne.stueck-gesehen" },
+          "effects": [
+            { "type": "say", "speaker": "kolben", "text": "Eine Wiederaufnahme! Gleiche Besetzung, gleiche Gage: keine." },
+            { "type": "startCutscene", "cutscene": "theaterstueck" }
+          ],
+          "next": "nach-stueck"
+        },
+        { "id": "funkenpulver", "text": "Ich hätte Funkenpulver. Für die Effekte?", "if": { "hasItem": "funkenpulver" }, "next": "funkenpulver" },
+        { "id": "dialoge", "text": "Wie funktionieren Dialoge eigentlich?", "next": "dialoge-erklaert" },
+        {
+          "id": "engine",
+          "text": "Was kann die Engine noch?",
+          "if": { "any": [{ "flag": "buehne.dialog-erklaert" }, { "flag": "buehne.stueck-gesehen" }] },
+          "next": "engine"
+        },
+        {
+          "id": "siegel",
+          "text": "Bravo! Bekomme ich ein Siegel?",
+          "if": { "all": [{ "flag": "buehne.stueck-gesehen" }, { "not": { "flag": "siegel.buehne" } }] },
+          "effects": [
+            { "type": "addItem", "item": "siegel" },
+            { "type": "setFlag", "flag": "siegel.buehne" }
+          ],
+          "next": "siegel"
+        },
+        {
+          "id": "tschuess",
+          "text": "Tschüss, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Toi, toi, toi! Und fallen Sie nicht in den Souffleurkasten." }],
+          "end": true
+        }
+      ]
+    },
+    "nach-stueck": {
+      "lines": [
+        { "speaker": "kolben", "text": "Danke, danke! Uraufführung oder Wiederaufnahme, für die Engine ist das dieselbe Datei." },
+        { "speaker": "player", "text": "Ich bin ergriffen. Und ein bisschen verwirrt." }
+      ],
+      "options": [
+        {
+          "id": "stueck",
+          "text": "Zeigen Sie mir ein Theaterstück.",
+          "if": { "not": { "flag": "buehne.stueck-gesehen" } },
+          "effects": [{ "type": "startCutscene", "cutscene": "theaterstueck" }],
+          "next": "nach-stueck"
+        },
+        {
+          "id": "nochmal",
+          "text": "Noch einmal, bitte!",
+          "if": { "flag": "buehne.stueck-gesehen" },
+          "effects": [
+            { "type": "say", "speaker": "kolben", "text": "Eine Wiederaufnahme! Gleiche Besetzung, gleiche Gage: keine." },
+            { "type": "startCutscene", "cutscene": "theaterstueck" }
+          ],
+          "next": "nach-stueck"
+        },
+        { "id": "funkenpulver", "text": "Ich hätte Funkenpulver. Für die Effekte?", "if": { "hasItem": "funkenpulver" }, "next": "funkenpulver" },
+        { "id": "dialoge", "text": "Wie funktionieren Dialoge eigentlich?", "next": "dialoge-erklaert" },
+        {
+          "id": "engine",
+          "text": "Was kann die Engine noch?",
+          "if": { "any": [{ "flag": "buehne.dialog-erklaert" }, { "flag": "buehne.stueck-gesehen" }] },
+          "next": "engine"
+        },
+        {
+          "id": "siegel",
+          "text": "Bravo! Bekomme ich ein Siegel?",
+          "if": { "all": [{ "flag": "buehne.stueck-gesehen" }, { "not": { "flag": "siegel.buehne" } }] },
+          "effects": [
+            { "type": "addItem", "item": "siegel" },
+            { "type": "setFlag", "flag": "siegel.buehne" }
+          ],
+          "next": "siegel"
+        },
+        {
+          "id": "tschuess",
+          "text": "Tschüss, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Toi, toi, toi! Und fallen Sie nicht in den Souffleurkasten." }],
+          "end": true
+        }
+      ]
+    },
+    "dialoge-erklaert": {
+      "lines": [
+        { "speaker": "kolben", "text": "Ganz einfach: Ich sage etwas, Sie wählen eine Antwort, die Engine springt zum nächsten Knoten." },
+        { "speaker": "kolben", "text": "Wie im echten Leben. Nur mit weniger Ausreden." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "all": [{ "not": { "flag": "buehne.dialog-erklaert" } }, { "not": { "flag": "buehne.stueck-gesehen" } }] },
+          "then": [
+            { "type": "say", "speaker": "kolben", "text": "Jede Antwort darf eine Bedingung haben. Ich setze jetzt ein Flag. Zack!" },
+            { "type": "say", "speaker": "kolben", "text": "Sehen Sie? In der Auswahl ist gerade eine neue Antwort aufgetaucht." }
+          ]
+        },
+        { "type": "setFlag", "flag": "buehne.dialog-erklaert" }
+      ],
+      "options": [
+        {
+          "id": "stueck",
+          "text": "Zeigen Sie mir ein Theaterstück.",
+          "if": { "not": { "flag": "buehne.stueck-gesehen" } },
+          "effects": [{ "type": "startCutscene", "cutscene": "theaterstueck" }],
+          "next": "nach-stueck"
+        },
+        {
+          "id": "nochmal",
+          "text": "Noch einmal, bitte!",
+          "if": { "flag": "buehne.stueck-gesehen" },
+          "effects": [
+            { "type": "say", "speaker": "kolben", "text": "Eine Wiederaufnahme! Gleiche Besetzung, gleiche Gage: keine." },
+            { "type": "startCutscene", "cutscene": "theaterstueck" }
+          ],
+          "next": "nach-stueck"
+        },
+        { "id": "funkenpulver", "text": "Ich hätte Funkenpulver. Für die Effekte?", "if": { "hasItem": "funkenpulver" }, "next": "funkenpulver" },
+        { "id": "dialoge", "text": "Wie funktionieren Dialoge eigentlich?", "next": "dialoge-erklaert" },
+        {
+          "id": "engine",
+          "text": "Was kann die Engine noch?",
+          "if": { "any": [{ "flag": "buehne.dialog-erklaert" }, { "flag": "buehne.stueck-gesehen" }] },
+          "next": "engine"
+        },
+        {
+          "id": "siegel",
+          "text": "Bravo! Bekomme ich ein Siegel?",
+          "if": { "all": [{ "flag": "buehne.stueck-gesehen" }, { "not": { "flag": "siegel.buehne" } }] },
+          "effects": [
+            { "type": "addItem", "item": "siegel" },
+            { "type": "setFlag", "flag": "siegel.buehne" }
+          ],
+          "next": "siegel"
+        },
+        {
+          "id": "tschuess",
+          "text": "Tschüss, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Toi, toi, toi! Und fallen Sie nicht in den Souffleurkasten." }],
+          "end": true
+        }
+      ]
+    },
+    "engine": {
+      "lines": [
+        { "speaker": "kolben", "text": "Räume, Figuren, Gegenstände, Rätsel: alles SVG und JSON. Für diesen Satz hat niemand programmiert." },
+        { "speaker": "kolben", "text": "Nur ich musste ihn auswendig lernen." }
+      ],
+      "options": [
+        { "id": "noch-etwas", "text": "Noch eine Frage …", "next": "ueberleitung" },
+        {
+          "id": "tschuess",
+          "text": "Tschüss, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Toi, toi, toi! Und fallen Sie nicht in den Souffleurkasten." }],
+          "end": true
+        }
+      ]
+    },
+    "funkenpulver": {
+      "lines": [
+        { "speaker": "kolben", "text": "Funkenpulver? Auf meiner Bühne? Der Brandschutz sperrt mich in eine Vitrine!" },
+        { "speaker": "kolben", "text": "Heben Sie es fürs Finale auf. Da darf es knallen." }
+      ],
+      "options": [
+        { "id": "noch-etwas", "text": "Noch eine Frage …", "next": "ueberleitung" },
+        {
+          "id": "tschuess",
+          "text": "Tschüss, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Toi, toi, toi! Und fallen Sie nicht in den Souffleurkasten." }],
+          "end": true
+        }
+      ]
+    },
+    "siegel": {
+      "lines": [
+        { "speaker": "kolben", "text": "Verdient! Das Siegel ist schon in Ihrem Inventar. Die Engine war schneller als meine Übergabe." },
+        { "speaker": "player", "text": "Ich hätte trotzdem gern eine Zeremonie." }
+      ],
+      "effects": [
+        { "type": "playAnimation", "character": "kolben", "animation": "verbeugen" },
+        { "type": "say", "speaker": "kolben", "text": "Bitte sehr. Zeremonie." }
+      ],
+      "options": [
+        { "id": "noch-etwas", "text": "Noch eine Frage …", "next": "ueberleitung" },
+        {
+          "id": "tschuess",
+          "text": "Tschüss, Frau Kolben.",
+          "effects": [{ "type": "say", "speaker": "kolben", "text": "Toi, toi, toi! Und fallen Sie nicht in den Souffleurkasten." }],
+          "end": true
+        }
+      ]
+    }
+  }
+}

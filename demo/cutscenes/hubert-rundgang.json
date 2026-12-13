@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "hubert-rundgang",
+  "steps": [
+    { "type": "say", "speaker": "hubert", "text": "Fußspuren! Bis ganz nach hinten! Wer läuft denn bitte in die Tiefe?" },
+    { "type": "walkTo", "character": "hubert", "x": 1290, "y": 982 },
+    { "type": "playAnimation", "character": "hubert", "animation": "fegen" },
+    { "type": "walkTo", "character": "hubert", "x": 1320, "y": 860 },
+    { "type": "playAnimation", "character": "hubert", "animation": "fegen" },
+    { "type": "face", "character": "hubert", "facing": "front" },
+    { "type": "say", "speaker": "hubert", "text": "Und in der Werkstatt quietscht die Siegelpresse. Seit drei Sprints. Quiiieek. Quiiieek." },
+    { "type": "say", "speaker": "hubert", "text": "Ich würde sie ja ölen. Wenn ich wüsste, wo meine Ölkanne ist." },
+    { "type": "playAnimation", "character": "kolben", "animation": "zeigen" },
+    { "type": "say", "speaker": "kolben", "text": "Sehen Sie? Eben stand er vor der Statue, jetzt steckt er dahinter. Das regelt die Basislinie." },
+    { "type": "say", "speaker": "kolben", "text": "Hubert gehört zum Inventar. Nicht zu Ihrem." },
+    { "type": "say", "text": "Keine Sorge. Hubert passt in kein Inventarfeld." },
+    { "type": "walkTo", "character": "hubert", "x": 1770, "y": 1040 },
+    { "type": "say", "speaker": "kolben", "text": "Und das Siegel dort hinten im Licht nehmen Sie bitte mit. Hubert hat extra drumherum gefegt." },
+    { "type": "setFlag", "flag": "hubert.in-werkstatt" }
+  ]
+}

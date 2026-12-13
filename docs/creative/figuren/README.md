@@ -7,23 +7,25 @@ Ein Ordner pro Figur, egal ob bestätigt oder Vorschlag. Darin liegen die Beschr
 
 ## So ist jede Beschreibung aufgebaut
 
-Neue Figur: Ordner `<figur>/` anlegen (Kleinbuchstaben, Bindestriche), [_vorlage.md](_vorlage.md) als `<figur>/<figur>.md` hineinkopieren und ausfüllen.
+Neue Figur: Ordner `<figur>/` anlegen (Kleinbuchstaben, Bindestriche; Gebetsname und dahinter die Rolle, sobald er feststeht, sonst nur die Rolle, siehe [uebersicht.md](uebersicht.md)), [_vorlage.md](_vorlage.md) als `<figur>/<figur>.md` hineinkopieren und ausfüllen. Oder den Skill `figur` aufrufen: Er fragt, an welcher Figur ihr weiterarbeiten wollt oder ob eine neue entsteht. Neue Charakterkonzepte werden immer so als Figur mit Status *Vorschlag* angelegt.
 
 1. **Status:** bestätigt, Vorschlag oder Asset.
-2. **Kurzprofil:** Rolle, Kapitel, ein Satz zur Figur.
+2. **Kurzprofil:** Rolle, Kapitel, ein Satz zur Figur. Die Rolle in der Handlung legt der Skill `story` fest.
 3. **Was feststeht:** mit Herkunft (Fabian, Benedict, Weltlore …).
 4. **Charakter:** Vibe, Werte, Funktion, Quirk (Felder aus den Charakterkonzepten).
 5. **Beziehungen:** + mag, − mag nicht.
 6. **Was die Figur weiß.**
-7. **Darstellung:** Asset, Leuchtfarbe, Laufstil, Gebetsname.
-8. **Offen** und **Ideen (KI)**.
+7. **Sprechproben:** typische Sätze, mit Namen dessen, der sie geschrieben hat.
+8. **Darstellung:** Asset, Leuchtfarbe, Laufstil, Gebetsname.
+9. **Offen:** offene Fragen zu dieser Figur, je mit Antwortfeld. Fragen, die über die Figur hinausgehen, stehen in [offene-punkte.md](../meta/offene-punkte.md).
+10. **Ideen (KI)**.
 
 Felder mit *(KI-Vorschlag)* sind nicht entschieden.
 
 ## Figuren
 
-- Bestätigt: [vita](vita/vita.md), [professor-ovatio-gutta](professor-ovatio-gutta/professor-ovatio-gutta.md), [zimmerpartnerin](zimmerpartnerin/zimmerpartnerin.md), [mitschueler](mitschueler/mitschueler.md), [das-wesen](das-wesen/das-wesen.md), [adoptivmutter](adoptivmutter/adoptivmutter.md), [vitas-mutter](vitas-mutter/vitas-mutter.md), [vitas-vater](vitas-vater/vitas-vater.md), [mutter-des-professors](mutter-des-professors/mutter-des-professors.md), [bruder-der-zimmerpartnerin](bruder-der-zimmerpartnerin/bruder-der-zimmerpartnerin.md), [gruenderfamilie](gruenderfamilie/gruenderfamilie.md), [bauer](bauer/bauer.md), [hausmeister](hausmeister/hausmeister.md)
-- Vorschlag (Charakterkonzepte): [kommunikator](kommunikator/kommunikator.md), [heilkunde-professorin](heilkunde-professorin/heilkunde-professorin.md), [professor-alchemiekommunikation](professor-alchemiekommunikation/professor-alchemiekommunikation.md), [professor-organisation](professor-organisation/professor-organisation.md), [schulbully](schulbully/schulbully.md), [schleimer](schleimer/schleimer.md), [armes-maedchen](armes-maedchen/armes-maedchen.md), [klassenclown](klassenclown/klassenclown.md)
+- Bestätigt: [vita](vita/vita.md), [ordo-cera-kommunikator](ordo-cera-kommunikator/ordo-cera-kommunikator.md), [cognitio-gutta-professor](cognitio-gutta-professor/cognitio-gutta-professor.md), [aemula-argentum-zimmerpartnerin](aemula-argentum-zimmerpartnerin/aemula-argentum-zimmerpartnerin.md), [mitschueler](mitschueler/mitschueler.md), [das-wesen](das-wesen/das-wesen.md), [adoptivmutter](adoptivmutter/adoptivmutter.md), [vitas-mutter](vitas-mutter/vitas-mutter.md), [vox-atramentum-vitas-vater](vox-atramentum-vitas-vater/vox-atramentum-vitas-vater.md), [mutter-des-professors](mutter-des-professors/mutter-des-professors.md), [requies-pix-bruder-der-zimmerpartnerin](requies-pix-bruder-der-zimmerpartnerin/requies-pix-bruder-der-zimmerpartnerin.md), [gruenderfamilie](gruenderfamilie/gruenderfamilie.md), [bauer](bauer/bauer.md), [domus-lignum-hausmeister](domus-lignum-hausmeister/domus-lignum-hausmeister.md)
+- Vorschlag (Charakterkonzepte): [heilkunde-professorin](heilkunde-professorin/heilkunde-professorin.md), [professor-alchemie](professor-alchemie/professor-alchemie.md), [professor-alchemie-techniken](professor-alchemie-techniken/professor-alchemie-techniken.md), [schulbully](schulbully/schulbully.md), [schleimer](schleimer/schleimer.md), [armes-maedchen](armes-maedchen/armes-maedchen.md), [klassenclown](klassenclown/klassenclown.md)
 - Asset ohne Rolle: [meister](meister/meister.md), [erzalchemist](erzalchemist/erzalchemist.md), [schmied](schmied/schmied.md), [lehrling](lehrling/lehrling.md), [npc-pool](npc-pool/npc-pool.md)
 
 ## Aufbau eines Figurenordners
@@ -42,7 +44,7 @@ Figuren ohne Grafik haben nur die `<figur>.md`. Der Asset-Name in den Dateinamen
 | Ordner | Asset-Name | Besonderheit |
 |---|---|---|
 | [vita/](vita/vita.md) | `alchemistin` | `svg/` hat nur die drei farbigen Ansichten. Die spielbare Demo liegt als Szene unter [../szenen/lehrsaal/](../szenen/lehrsaal/README.md). |
-| [professor-ovatio-gutta/](professor-ovatio-gutta/professor-ovatio-gutta.md) | `professor` | zusätzlich `dialoge.json` |
+| [cognitio-gutta-professor/](cognitio-gutta-professor/cognitio-gutta-professor.md) | `professor` | zusätzlich `dialoge.json` |
 | [npc-pool/](npc-pool/npc-pool.md) | `npc_<name>` | zehn Figuren aus einem gemeinsamen Generator, ihre Sätze in `npc_dialoge.json`. Der Hausmeister ist `npc_grombart`. |
 | [lehrling/](lehrling/lehrling.md), [meister/](meister/meister.md), [erzalchemist/](erzalchemist/erzalchemist.md), [schmied/](schmied/schmied.md) | wie der Ordner | |
 
@@ -66,7 +68,7 @@ Die Seite öffnet sich als Tab in VS Code. Zieh den Tab neben den Code, dann sie
 | Meister | [meister_vorschau.html](meister/meister_vorschau.html) |
 | Erzalchemist | [erzalchemist_vorschau.html](erzalchemist/erzalchemist_vorschau.html) |
 | Schmied | [schmied_vorschau.html](schmied/schmied_vorschau.html) |
-| Professor Ovatio Gutta | [professor_vorschau.html](professor-ovatio-gutta/professor_vorschau.html) |
+| Cognitio Gutta (der Professor) | [professor_vorschau.html](cognitio-gutta-professor/professor_vorschau.html) |
 | NPC-Pool (alle zehn) | [npc_vorschau.html](npc-pool/npc_vorschau.html) |
 
 ## Bekannte Lücken

@@ -4,8 +4,8 @@
 
 ## Kurzprofil
 
-- **Rolle:** Gegenspieler im Schulalltag.
-- **Kapitel:** potenzielles eigenes Kapitel.
+- **Rolle:** Gegenspieler im Schulalltag. Ein Talent mit Splitter. Lässt das arme Mädchen seine Aufgaben mit seinem Splitter erledigen, wenn Vita sie nicht rettet. In Semester 2 selbst in Gefahr: Er will Vitas Splitter für einen Talent-Test, ohne Rettung wird er Homunkulus *(Fabian, aus KI-Vorschlägen, 2026-12-10)*.
+- **Kapitel:** 1, Semester 1, Woche 4: mobbt das arme Mädchen wegen ihrer armen Familie, Vita geht dazwischen *(Fabian, 2026-12-10)*. Früher als eigenes Kapitel gedacht.
 - **In einem Satz:** Ein höflicher Bully aus reicher Familie, der Vita nicht gönnt, dass sie gut ist.
 
 ## Charakter
@@ -27,7 +27,7 @@
 
 ## Offen
 
-- OP-10: Vita „aus einer ärmeren Familie“ prüfen. Ihre Adoptiveltern haben Geld von der Regierung angenommen.
+- OP-10 beantwortet: Vitas Familie ist für ihn arm, auch wenn sie durch das Geld der Regierung bescheiden wohlhabend geworden ist *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-10)*.
 - Woher kommt der Reichtum seiner Familie? Gold vom Meteor, also vom Beten?
 
 ## Ideen (KI-Vorschlag)

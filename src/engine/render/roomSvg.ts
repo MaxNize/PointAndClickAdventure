@@ -11,6 +11,7 @@ import type { ActorAnimator } from "./actorAnimation.ts";
 import { buildActor } from "./actorSvg.ts";
 import type { Pose } from "./actorPose.ts";
 import { roomAnimations, startInRoom, type RoomAnimations } from "./roomAnimation.ts";
+import { roomProps, type RoomProps } from "./props/roomProps.ts";
 import { roomParts, type RoomParts } from "./roomParts.ts";
 import { parseSvg, SVG_NS } from "./svgEmbed.ts";
 
@@ -24,6 +25,8 @@ export type BuiltRoom = {
   layout: () => void;
   place?: PlaceActor;
   parts?: RoomParts;
+  /** blendet die Props nach `visibleIf` der Definition ein und aus, mit der der Raum gebaut wurde (FA-E-28) */
+  props?: RoomProps;
   /** Raumanimationen auf den Teilen des Raum-SVG, nicht der Figuren (FA-E-24) */
   roomAnimations?: RoomAnimations;
   /** Figurenanimation je Akteur (Schlüssel wie `data-actor`), nur Figuren (FA-E-12) */
@@ -115,5 +118,5 @@ export function buildRoomSvg(entry: RoomEntry, content: ContentIndex, actors: re
   };
   const layout = () => layouts.forEach((l) => l());
   const parts = roomParts([...layers.values()], entry.def);
-  return { element, errors, layout, place, parts, roomAnimations: roomAnimations(entry.def, startInRoom(element)), animators };
+  return { element, errors, layout, place, parts, props: roomProps(element, entry.def), roomAnimations: roomAnimations(entry.def, startInRoom(element)), animators };
 }

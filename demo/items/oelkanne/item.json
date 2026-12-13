@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "oelkanne",
+  "name": "Huberts Ölkanne",
+  "description": "Eine Ölkanne mit Schnabel und Vergangenheit. Auf dem Boden steht eingeritzt: „HUBERT. FINGER WEG.“",
+  "type": "quest",
+  "maxCount": 1,
+  "combine": {
+    "zahnrad": [
+      {
+        "type": "if",
+        "cond": { "hasItem": "zahnrad-geoelt" },
+        "then": [{ "type": "say", "text": "Ein geöltes Zahnrad habe ich schon. Noch mehr Öl, und Hubert schreibt mir eine Rechnung." }],
+        "else": [
+          { "type": "removeItem", "item": "zahnrad" },
+          { "type": "addItem", "item": "zahnrad-geoelt" },
+          { "type": "say", "text": "Ein Tropfen Öl, und das Zahnrad schnurrt wie frisch aus der Fabrik. Kombinieren kann so einfach sein." }
+        ]
+      }
+    ]
+  }
+}

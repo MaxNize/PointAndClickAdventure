@@ -1,0 +1,101 @@
+/* Werkzeug „Hilfslinien“ des Testraums (FA-DEV-21). Die Ebene liegt in .tr-overlays über der Bühne, in Raumeinheiten.
+   Linien behalten ihre Bildschirmbreite (non-scaling-stroke), Farben kräftig gegen Studio und Räume. */
+.tr-hl-overlay {
+  pointer-events: none;
+  overflow: visible;
+}
+
+.tr-hl-overlay * {
+  vector-effect: non-scaling-stroke;
+}
+
+.tr-hl-overlay [data-guide="flaeche"] {
+  fill: rgba(80, 200, 120, 0.18);
+  stroke: #3cb46e;
+  stroke-width: 2;
+}
+
+.tr-hl-overlay [data-guide="tiefe"] line {
+  stroke: #5a8dee;
+  stroke-width: 1.5;
+  stroke-dasharray: 10 6;
+}
+
+.tr-hl-overlay text {
+  font: 22px system-ui, sans-serif;
+  fill: #1d3f8f;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 3;
+}
+
+.tr-hl-overlay [data-guide="weg"] {
+  fill: none;
+  stroke: #ff8c1a;
+  stroke-width: 2.5;
+  stroke-dasharray: 8 5;
+}
+
+.tr-hl-overlay [data-guide="rahmen"] {
+  fill: none;
+  stroke: #c040c0;
+  stroke-width: 1.5;
+}
+
+.tr-hl-overlay [data-guide="pivot"] circle {
+  fill: #ff2d55;
+  stroke: #fff;
+  stroke-width: 1;
+}
+
+.tr-hl-overlay [data-guide="pivot"] text {
+  font-size: 14px;
+  fill: #8a0020;
+}
+
+.tr-hl-overlay [data-guide="fuss"] line,
+.tr-hl-overlay [data-guide="fuss"] circle {
+  fill: none;
+  stroke: #e0002a;
+  stroke-width: 2;
+}
+
+.tr-hl-guides {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem 0.5rem;
+}
+
+.tr-hl-guides legend {
+  padding: 0;
+  margin-bottom: 0.3rem;
+  color: #9aa0aa;
+  font-size: 0.85rem;
+}
+
+.tr-panel .tr-hl-toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  color: #e6e6e6;
+}
+
+.tr-hl-values {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.6rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+}
+
+.tr-hl-values dt {
+  color: #9aa0aa;
+}
+
+.tr-hl-values dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

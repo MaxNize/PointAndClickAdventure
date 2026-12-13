@@ -1,20 +1,24 @@
-// Sichtbare Akteure eines Raums (FA-E-03, FA-E-04): Spielfigur am Spawn, platzierte Figuren und Gegenstände.
+// Sichtbare Akteure eines Raums (FA-E-03, FA-E-04): Spielfigur am Spawn, platzierte Figuren und Gegenstände, dazu die
+// Props (FA-E-28). Props sind keine Interaktionsziele, sie stehen hier nur für Zeichenreihenfolge und Tiefe.
 import type { ContentIndex, RoomEntry } from "../content/load.ts";
 import type { ContentError, Facing } from "../schema/index.ts";
 import { isVisible, type WorldState } from "../state/conditions.ts";
 import { isPlacedItemShown } from "../state/placedItems.ts";
+import { propKey } from "./props.ts";
 
 export type Actor = {
   /** eindeutig im Raum, dient als ID-Präfix beim Einbetten */
   key: string;
-  kind: "character" | "item";
-  /** Figur- bzw. Gegenstands-ID */
+  kind: "character" | "item" | "prop";
+  /** Figur-, Gegenstands- bzw. Prop-ID */
   ref: string;
   x: number;
   y: number;
   facing: Facing;
   /** Basislinie für die Zeichenreihenfolge (Fußpunkt bzw. Platzierung y) */
   baseline: number;
+  /** nur Props: waagerecht gespiegelt um den Anker (FA-E-28) */
+  flip?: boolean;
 };
 
 export type SceneActors = { actors: Actor[]; errors: ContentError[] };
@@ -51,6 +55,17 @@ function addItems(c: Collect) {
   }
 }
 
+/**
+ * Jede Platzierung mit Prop und prop.svg, auch die mit nicht erfüllter Bedingung: Die Darstellung blendet sie nach
+ * `propVisibility` ein und aus. Fehler im Inhalt meldet der Validator (FA-E-25, FA-E-27), hier fehlt der Prop dann nur.
+ */
+function addProps(c: Collect) {
+  c.room.def.props?.forEach((p, i) => {
+    if (c.content.props.get(p.prop)?.svg === undefined) return;
+    c.out.actors.push({ key: propKey(i), kind: "prop", ref: p.prop, x: p.x, y: p.y, facing: "front", baseline: p.y, flip: p.flip ?? false });
+  });
+}
+
 export function sceneActors(content: ContentIndex, roomId: string, spawn: PlayerAt, state: WorldState): SceneActors {
   const room = content.rooms.get(roomId);
   const out: SceneActors = { actors: [], errors: [] };
@@ -59,5 +74,6 @@ export function sceneActors(content: ContentIndex, roomId: string, spawn: Player
   addPlayer(c, spawn);
   addCharacters(c);
   addItems(c);
+  addProps(c);
   return out;
 }

@@ -1,5 +1,5 @@
 // Prüfungen eines Dialogs (NF-V-01, Asset-Vertrag: Dialog): Knotenverweise, Erreichbarkeit, Weg zu einem Ende,
-// eindeutige Options-IDs.
+// eindeutige Options-IDs. Dazu Knoten und Übergänge für den Inhaltsgraphen (FA-DEV-12).
 import type { ContentError, Dialog } from "../schema/index.ts";
 
 const nextOf = (d: Dialog, id: string) => (d.nodes[id]?.options ?? []).flatMap((o) => (o.next ? [o.next] : []));
@@ -41,6 +41,18 @@ function referenceErrors(d: Dialog, add: (code: string, message: string) => void
       seen.add(o.id);
     });
   }
+}
+
+/** Übergang über eine Option: zu einem Knoten (`to`, auch wenn es ihn nicht gibt) oder zum Ende (`end`). */
+export type DialogEdge = { from: string; option: string; to?: string; end?: true };
+/** Knoten mit `end`, wenn er den Dialog beenden kann (keine Optionen oder eine Option mit `end`). */
+export type DialogTransitions = { start: string; nodes: Array<{ id: string; end: boolean }>; edges: DialogEdge[] };
+
+/** Alle Knoten und Übergänge eines Dialogs für den Inhaltsgraphen (FA-DEV-12), in der Reihenfolge der Datei. */
+export function dialogTransitions(d: Dialog): DialogTransitions {
+  const edges = Object.entries(d.nodes).flatMap(([from, node]) =>
+    (node.options ?? []).map((o): DialogEdge => (o.next !== undefined ? { from, option: o.id, to: o.next } : { from, option: o.id, end: true })));
+  return { start: d.start, nodes: Object.keys(d.nodes).map((id) => ({ id, end: ends(d, id) })), edges };
 }
 
 export function dialogErrors(d: Dialog, file: string): ContentError[] {

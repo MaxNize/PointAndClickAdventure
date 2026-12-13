@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "intro",
+  "steps": [
+    { "type": "walkTo", "character": "kolben", "x": 1120, "y": 985 },
+    { "type": "face", "facing": "right" },
+    { "type": "face", "character": "kolben", "facing": "left" },
+    { "type": "say", "speaker": "kolben", "text": "Willkommen im Kabinett der Kunststücke!" },
+    { "type": "playAnimation", "character": "kolben", "animation": "verbeugen" },
+    { "type": "say", "speaker": "kolben", "text": "Kassandra Kolben, Kuratorin. Sie sind der neue Volontär." },
+    { "type": "say", "text": "Lio. Was mache ich hier?" },
+    { "type": "playAnimation", "character": "kolben", "animation": "zeigen" },
+    { "type": "say", "speaker": "kolben", "text": "Vier Säle, vier Siegel." },
+    { "type": "say", "speaker": "kolben", "text": "Alle vier an die Tafel, dann öffnet sich das Große Tor." },
+    { "type": "say", "speaker": "kolben", "text": "Linksklick läuft, Rechtsklick zeigt alle Verben. Ich warte am Tor." },
+    { "type": "walkTo", "character": "kolben", "x": 1170, "y": 780 },
+    { "type": "face", "character": "kolben", "facing": "left" },
+    { "type": "setFlag", "flag": "foyer.intro-gesehen" }
+  ]
+}

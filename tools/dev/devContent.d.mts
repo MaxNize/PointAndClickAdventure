@@ -9,7 +9,8 @@ export declare class DevContentError extends Error {
   status: number;
   detail: string;
 }
-export declare function resolveContentPath(contentDir: string, logical: unknown): string;
+export declare const CREATABLE: readonly string[];
+export declare function resolveContentPath(contentDir: string, logical: unknown, options?: { create?: boolean }): string;
 export declare function formatJson(text: string): string;
 export declare function writeContentFile(contentDir: string, logical: string, text: string): string;
 export declare function createHandler(contentDir: string): (req: IncomingMessage, res: ServerResponse) => void;

@@ -5,9 +5,10 @@ import { animations, character } from "./character.ts";
 import { cutscene, dialog } from "./dialog.ts";
 import { game } from "./game.ts";
 import { item } from "./item.ts";
+import { prop } from "./prop.ts";
 import { room } from "./room.ts";
 
-export const contentSchemas = { game, room, character, animations, dialog, cutscene, item } as const;
+export const contentSchemas = { game, room, character, animations, dialog, cutscene, item, prop } as const;
 
 export type ContentKind = keyof typeof contentSchemas;
 export type ContentOf<K extends ContentKind> = z.infer<(typeof contentSchemas)[K]>;
@@ -46,4 +47,5 @@ export { EFFECT_TYPES } from "./effect.ts";
 export type { Game } from "./game.ts";
 export type { Item, ItemType } from "./item.ts";
 export { ITEM_TYPES } from "./item.ts";
-export type { CharacterPlacement, Hotspot, ItemPlacement, Room, RoomAnimation } from "./room.ts";
+export type { Prop } from "./prop.ts";
+export type { CharacterPlacement, Hotspot, ItemPlacement, PropPlacement, Room, RoomAnimation } from "./room.ts";

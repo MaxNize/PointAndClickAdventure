@@ -173,3 +173,34 @@ test("NF-V-01: npm run validate meldet Fehler mit Code und Datei und endet mit E
   assert.equal(good.status, 0, good.stderr);
   assert.match(good.stdout, /0 Fehler/);
 });
+
+test("NF-V-01: playAnimation auf eine Animation, die animations.json der Figur nicht hat, meldet content.animation-missing", () => {
+  const files = fixture();
+  files[ROOM].hotspots["hotspot-kiste"].verbs.use = [
+    { type: "playAnimation", animation: "talk" },
+    { type: "playAnimation", animation: "jubeln" },
+    { type: "playAnimation", character: "figur-b", animation: "talk" },
+    { type: "if", cond: { hasItem: "kugel" }, then: [{ type: "playAnimation", character: "figur-b", animation: "tanzen" }] },
+  ];
+  files["content/cutscenes/test-sequenz.json"].steps.push({ type: "playAnimation", character: "figur-c", animation: "verbeugen" });
+  const messages = validateContent(files).errors.filter((e) => e.code === "content.animation-missing").map((e) => `${e.file} ${e.message}`);
+  assert.deepEqual(messages, [
+    `${ROOM} hotspots.hotspot-kiste.verbs.use.1: Spielfigur „figur-a“ hat keine Animation „jubeln“ in animations.json`,
+    `${ROOM} hotspots.hotspot-kiste.verbs.use.3.then.0: Figur „figur-b“ hat keine Animation „tanzen“ in animations.json`,
+    `content/cutscenes/test-sequenz.json steps.${files["content/cutscenes/test-sequenz.json"].steps.length - 1}: Figur „figur-c“ hat keine Animation „verbeugen“ in animations.json`,
+  ]);
+});
+
+test("NF-V-01: playAnimation auf eine Figur ohne animations.json meldet content.animation-missing, auf eine fehlende Figur nur content.ref-missing", () => {
+  const files = fixture();
+  delete files["content/characters/figur-b/animations.json"];
+  files[ROOM].hotspots["hotspot-kiste"].verbs.use = [
+    { type: "playAnimation", character: "figur-b", animation: "talk" },
+    { type: "playAnimation", character: "geist", animation: "talk" },
+  ];
+  const codes = validateContent(files).errors.filter((e) => e.file === ROOM).map((e) => `${e.code} ${e.message}`);
+  assert.deepEqual(codes, [
+    "content.ref-missing hotspots.hotspot-kiste.verbs.use.1: Figur „geist“ gibt es nicht",
+    "content.animation-missing hotspots.hotspot-kiste.verbs.use.0: Figur „figur-b“ hat keine Animation „talk“ in animations.json",
+  ]);
+});

@@ -1,7 +1,9 @@
 // Effekt `startDialog` (FA-E-19, Asset-Vertrag: Aktionen und Dialog). Öffnet den Dialog am Startknoten und hält die
 // Effektliste an, bis er endet. Den inneren Läufer liefert der Effekt-Läufer als `spawn` (wie bei der Zwischensequenz,
 // FA-E-20), deshalb importiert der Dialog den Läufer nicht und es gibt keinen Importzyklus über handlers.ts.
-import type { EffectContext, EffectOf, Outcome, SpawnRunner } from "../effects/types.ts";
+import type { ContentIndex } from "../content/load.ts";
+import type { EffectContext, EffectOf, EffectTask, Outcome, SpawnRunner } from "../effects/types.ts";
+import type { RuntimeError } from "../runtime/events.ts";
 import { openDialog } from "./session.ts";
 
 const missing = (message: string): Outcome => ({ error: { code: "effect.dialog-missing", message } });
@@ -48,3 +50,20 @@ export function startDialogAt(ctx: EffectContext, effect: EffectOf<"startDialog"
     nested.set(ctx.state, level);
   }
 }
+
+/**
+ * Prüft einen Start am Knoten `node` (FA-DEV-13, `?dialog=<id>&node=<knoten>`): `content.ref-missing`, wenn es den
+ * Dialog oder den Knoten nicht gibt. Ohne `node` gilt der Startknoten.
+ */
+export function dialogStartError(content: ContentIndex, dialog: string, node?: string): RuntimeError | undefined {
+  const def = content.dialogs.get(dialog);
+  if (!def) return { code: "content.ref-missing", message: `Dialog „${dialog}“ gibt es nicht` };
+  if (node !== undefined && !(node in def.nodes)) return { code: "content.ref-missing", message: `Dialog „${dialog}“ hat keinen Knoten „${node}“` };
+  return undefined;
+}
+
+/** Aufgabe für den Läufer (`runTask`): startet den Dialog am Knoten `node` wie `startDialog` (FA-DEV-13). */
+export const dialogAt =
+  (dialog: string, node?: string): EffectTask =>
+  (ctx, spawn) =>
+    startDialogAt(ctx, { type: "startDialog", dialog }, spawn, node);

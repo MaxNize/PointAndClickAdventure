@@ -1,0 +1,15 @@
+# Secret-Scan (EP-09): gitleaks über die gesamte Git-History, in der CI und bei `make ci`.
+# Die Default-Regeln von gitleaks gelten unverändert. Ausnahmen nur einzeln und begründet,
+# nie pauschal nach Pfad oder Regel. Ein Fund wird behoben (Secret widerrufen), nicht versteckt.
+# Gate-Datei (EP-11): nicht ändern, um einen roten Lauf grün zu machen.
+title = "PointAndClickAdventure"
+
+[extend]
+useDefault = true
+
+# Ausnahmen (Format je Eintrag: Beschreibung, Fingerprint `<commit>:<datei>:<regel>:<zeile>`
+# oder konkrete Regex mit Pfad). Aktuell gibt es keine.
+# [[allowlists]]
+# description = "Begründung"
+# regexTarget = "match"
+# regexes = ['''...''']

@@ -29,7 +29,7 @@ Was das Spiel aussagen will und warum die Bausteine zusammenpassen. Quelle: `00-
 | Vita | ein vom Meteor wiederbelebtes Kind, gefüllt statt geleert, die ewige Flamme für das Wesen |
 | Professor | ersetzt Leere durch Homunkuli und nährt damit unwissentlich das Wesen |
 | Spieler | rettet Menschen, oft ohne es zu wissen. Splitter helfen und kosten verborgen |
-| Ende | ein Angebot: Reichtum gegen Seele. Midas (alles Gold) oder, als Vorschlag, Ernte (alles Gold zerfällt) |
+| Ende | ein Angebot: ewiges Leben gegen Seele *(Fabian, 2026-12-12)*. Midas: alles Gold, aber niemand mehr, der ihm Sinn gibt. *Ernte*: Alles vom Meteor Aufgewertete zerfällt, die Menschen bauen aus eigener Kraft neu auf, ohne fremde Macht *(Treffen, 2026-12-13)* |
 
 ## Was stark ist
 

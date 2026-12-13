@@ -1,0 +1,72 @@
+/* Werkzeug „Bühne wählen“ (FA-DEV-24), nur im Entwicklungs-Build. Felder für die Studio-Tiefe, Fakten des Raums und
+   Schalter für die Flags der Raumteile, im Stil der Seitenleiste aus testraum.css. */
+.tr-panel .tr-buehne-tiefe,
+.tr-panel .tr-buehne-flags {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.6rem 0.6rem;
+  border: 1px solid #2c3039;
+  border-radius: 4px;
+}
+
+.tr-panel .tr-buehne-tiefe {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 0.6rem;
+}
+
+.tr-buehne-tiefe legend,
+.tr-buehne-flags legend {
+  padding: 0 0.3rem;
+  color: #9aa0aa;
+  font-size: 0.8rem;
+}
+
+.tr-buehne-tiefe input {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #2a2e37;
+  color: #e6e6e6;
+}
+
+.tr-buehne-tiefe button {
+  grid-column: 1 / -1;
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #2a2e37;
+  color: #e6e6e6;
+  cursor: pointer;
+}
+
+.tr-buehne-tiefe button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tr-panel .tr-buehne-flags label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  color: #e6e6e6;
+}
+
+.tr-buehne-fakten {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.6rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+}
+
+.tr-buehne-fakten dt {
+  color: #9aa0aa;
+}
+
+.tr-buehne-fakten dd {
+  margin: 0;
+}

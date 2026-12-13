@@ -56,6 +56,8 @@ export type EffectOf<K extends EffectType> = Extract<Effect, { type: K }>;
 /** Neuer, leerer Läufer mit demselben Kontext und denselben Handlern, für eigene Abschnitte (Zwischensequenz, FA-E-20). */
 export type SpawnRunner = () => EffectRunner;
 export type EffectHandler<K extends EffectType> = (ctx: EffectContext, effect: EffectOf<K>, spawn: SpawnRunner) => Outcome;
+/** Eintrag der Warteschlange ohne Effekt-Typ aus dem Vertrag, z. B. Sequenz ab Schritt n (FA-DEV-14). Läuft wie ein Handler. */
+export type EffectTask = (ctx: EffectContext, spawn: SpawnRunner) => Outcome;
 
 /** Registry: höchstens ein Handler je Typ. Fehlt einer, meldet der Läufer `effect.unsupported`. */
 export type EffectHandlers = { [K in EffectType]?: EffectHandler<K> };

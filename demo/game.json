@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "title": "Das Kabinett der Kunststücke",
+  "startRoom": "foyer",
+  "startSpawn": "start",
+  "player": "lio",
+  "defaults": {
+    "look": "Ein Exponat ohne Schild. Skandal.",
+    "useItem": "Das gehört da nicht hin.",
+    "give": "Behalten Sie das mal schön.",
+    "combine": "Das passt nicht zusammen. Auch nicht mit Gewalt."
+  },
+  "text": { "minMs": 1500, "msPerChar": 60 }
+}

@@ -4,8 +4,8 @@
 
 ## Kurzprofil
 
-- **Rolle:** gute Laune an der Akademie, auch in düsteren Zeiten.
-- **Kapitel:** potenzielles eigenes Kapitel.
+- **Rolle:** gute Laune an der Akademie, auch in düsteren Zeiten. In Kapitel 1 in einer ähnlichen Gefahr wie der Mitschüler *(Fabian, 2026-12-10)*.
+- **Kapitel:** 1, Semester 1, Woche 2: zufällig mit Vita in einer Projektgruppe in *Trends in Alchemie* *(Fabian, 2026-12-10)*. Nimmt er dort den Splitter, wird er im Lauf des Jahres leer und ersetzt. Übernimmt Vita den Splitter, ist er gerettet *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*. Details: [kapitel-1.md](../../story/game/kapitel-1.md#semester-1-woche-2).
 
 ## Charakter
 

@@ -17,7 +17,8 @@ test("FA-E-03: nach dem Start ist startRoom aktiv und die Spielfigur steht am Sp
 
 test("FA-E-04: Anker jedes Akteurs höchstens 2 Einheiten von seiner Position", async ({ page }) => {
   const positions = { player: { x: 300, y: 950 }, "figur-figur-b": { x: 1400, y: 980 }, "gegenstand-kugel": { x: 1200, y: 800 } };
-  const shown = await page.locator("svg[data-room] > g[data-actor]").evaluateAll((gs) => gs.map((g) => g.getAttribute("data-actor")));
+  // Props sind Akteure der Darstellung, aber keine Akteure des Vertrags. Ihre Anker prüft e2e/props.spec.ts (FA-E-28).
+  const shown = await page.locator("svg[data-room] > g[data-actor]:not([data-prop])").evaluateAll((gs) => gs.map((g) => g.getAttribute("data-actor")));
   expect(shown.sort()).toEqual(Object.keys(positions).sort());
   for (const [actor, pos] of Object.entries(positions))
     expect(distance(await anchorOf(page, actor), pos), actor).toBeLessThanOrEqual(2);
@@ -31,6 +32,9 @@ test("FA-E-02: Figur mit Fußpunkt unter der Basislinie einer Mittelebene liegt 
   expect(await drawOrderOf(page)).toEqual([
     "layer-background", "hotspots",
     "layer-mid-saeule", // Basislinie 750
+    "prop-2", // Hocker, y 770, ausgeblendet bis kiste-offen, liegt trotzdem an seiner Stelle (FA-E-28)
+    "prop-0", // Hocker, y 780
+    "prop-1", // Hocker gespiegelt, y 790
     "gegenstand-kugel", // y 800
     "layer-mid-block", // Basislinie 900
     "player", // y 950

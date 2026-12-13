@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "id": "hubert-werkstatt",
+  "start": "hallo",
+  "nodes": {
+    "hallo": {
+      "lines": [
+        { "speaker": "hubert", "text": "Was ist? Ich hab zu tun." },
+        { "speaker": "kolben", "text": "Exponat: Dialog mit drei Sprechern. Hubert, Sie und ich als Fußnote." }
+      ],
+      "options": [
+        { "id": "presse", "text": "Was hat die Presse?", "if": { "not": { "flag": "werkstatt.presse-repariert" } }, "next": "presse" },
+        { "id": "presse-laeuft", "text": "Die Presse läuft wieder!", "if": { "flag": "werkstatt.presse-repariert" }, "next": "presse-laeuft" },
+        { "id": "kanne-suchen", "text": "Suchen Sie etwas?", "if": { "all": [{ "not": { "hasItem": "oelkanne" } }, { "not": { "flag": "hubert.erlaubnis" } }] }, "next": "kanne-suchen" },
+        { "id": "kanne-gefunden", "text": "Ich habe Ihre Ölkanne.", "if": { "hasItem": "oelkanne" }, "next": "kanne-gefunden" },
+        { "id": "maschinenraum", "text": "Darf ich in den Maschinenraum?", "if": { "not": { "flag": "hubert.erlaubnis" } }, "next": "maschinenraum" },
+        { "id": "danke", "text": "Danke für die Erlaubnis!", "if": { "flag": "hubert.erlaubnis" }, "next": "danke" },
+        { "id": "besen", "text": "Schöner Besen.", "next": "besen" },
+        { "id": "tschuess", "text": "Ich lass Sie mal weiterfegen.", "end": true }
+      ]
+    },
+    "noch-was": {
+      "lines": [{ "speaker": "hubert", "text": "Noch was? Der Boden fegt sich nicht von selbst. Hab ich ausprobiert." }],
+      "options": [
+        { "id": "presse", "text": "Was hat die Presse?", "if": { "not": { "flag": "werkstatt.presse-repariert" } }, "next": "presse" },
+        { "id": "presse-laeuft", "text": "Die Presse läuft wieder!", "if": { "flag": "werkstatt.presse-repariert" }, "next": "presse-laeuft" },
+        { "id": "kanne-suchen", "text": "Suchen Sie etwas?", "if": { "all": [{ "not": { "hasItem": "oelkanne" } }, { "not": { "flag": "hubert.erlaubnis" } }] }, "next": "kanne-suchen" },
+        { "id": "kanne-gefunden", "text": "Ich habe Ihre Ölkanne.", "if": { "hasItem": "oelkanne" }, "next": "kanne-gefunden" },
+        { "id": "maschinenraum", "text": "Darf ich in den Maschinenraum?", "if": { "not": { "flag": "hubert.erlaubnis" } }, "next": "maschinenraum" },
+        { "id": "danke", "text": "Danke für die Erlaubnis!", "if": { "flag": "hubert.erlaubnis" }, "next": "danke" },
+        { "id": "besen", "text": "Schöner Besen.", "next": "besen" },
+        { "id": "tschuess", "text": "Ich lass Sie mal weiterfegen.", "end": true }
+      ]
+    },
+    "presse": {
+      "lines": [
+        { "speaker": "hubert", "text": "Die Presse? Da fehlt ein Zahnrad. Und ein trockenes frisst sie nicht, die feine Dame." },
+        { "speaker": "kolben", "text": "Siegelpresse, Baujahr unbekannt, Zustand: beleidigt." },
+        { "speaker": "player", "text": "Zahnräder gibt’s im Spender. Öl gibt’s …?" },
+        { "speaker": "hubert", "text": "Bei mir. Theoretisch." }
+      ],
+      "options": [
+        { "id": "zurueck", "text": "Verstehe. Noch was …", "next": "noch-was" },
+        { "id": "tschuess", "text": "Dann mache ich mich mal ans Ölen.", "end": true }
+      ]
+    },
+    "presse-laeuft": {
+      "lines": [
+        { "speaker": "hubert", "text": "Hör mal. Hörst du das? Nichts. Kein Quietschen. Herrlich." },
+        { "speaker": "kolben", "text": "Exponat: Stille. Gilt in dieser Ausstellung als Feature." },
+        { "speaker": "player", "text": "Gern geschehen." }
+      ],
+      "options": [
+        { "id": "zurueck", "text": "Noch was …", "next": "noch-was" },
+        { "id": "tschuess", "text": "Ich genieße die Ruhe woanders.", "end": true }
+      ]
+    },
+    "kanne-suchen": {
+      "lines": [
+        { "speaker": "hubert", "text": "Meine Ölkanne. Stand immer neben dem Fass. Jetzt steht sie da bestimmt immer noch, und ich seh sie nicht." },
+        { "speaker": "player", "text": "Soll ich mal nachsehen?" },
+        { "speaker": "hubert", "text": "Untersteh dich. Und wenn du sie findest, bring sie her." }
+      ],
+      "options": [
+        { "id": "zurueck", "text": "Mach ich. Noch was …", "next": "noch-was" },
+        { "id": "tschuess", "text": "Ich halte die Augen offen.", "end": true }
+      ]
+    },
+    "kanne-gefunden": {
+      "lines": [
+        { "speaker": "hubert", "text": "Dann gib sie her! Reden ist nicht Geben." },
+        { "speaker": "kolben", "text": "Exponat: Geben. Rechtsklick auf Hubert, „Geben …“, Kanne wählen. Was dann passiert, steht im JSON." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "werkstatt.presse-repariert" },
+          "then": [{ "type": "say", "speaker": "hubert", "text": "Die Presse läuft, also brauchst du sie nicht mehr. Her damit." }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "hasItem": "zahnrad-geoelt" },
+              "then": [{ "type": "say", "speaker": "hubert", "text": "Zahnrad schon geölt? Gut. Dann kann die Kanne ja zurück zu Papa." }],
+              "else": [{ "type": "say", "speaker": "hubert", "text": "Aber erst ölst du ein Zahnrad für die Presse. Sonst quietscht die mir bis Weihnachten." }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        { "id": "zurueck", "text": "Kommt sofort. Noch was …", "next": "noch-was" },
+        { "id": "tschuess", "text": "Bin gleich zurück.", "end": true }
+      ]
+    },
+    "maschinenraum": {
+      "lines": [
+        { "speaker": "hubert", "text": "Nur Personal. Und Leute, die mir meine Kanne wiederbringen." },
+        { "speaker": "kolben", "text": "Tauschhandel. Ältestes Rätsel der Welt, und immer noch im Lehrplan." }
+      ],
+      "options": [
+        { "id": "zurueck", "text": "Deal. Noch was …", "next": "noch-was" },
+        { "id": "tschuess", "text": "Ich schau, was ich tun kann.", "end": true }
+      ]
+    },
+    "danke": {
+      "lines": [
+        { "speaker": "hubert", "text": "Ja, ja. Fass nichts an. Außer den Hebeln. Die musst du anfassen." },
+        { "speaker": "player", "text": "Welche Hebel?" },
+        { "speaker": "hubert", "text": "Wirst du sehen. Logisch, oder?" }
+      ],
+      "options": [
+        { "id": "zurueck", "text": "Logisch. Noch was …", "next": "noch-was" },
+        { "id": "tschuess", "text": "Auf in den Maschinenraum!", "end": true }
+      ]
+    },
+    "besen": {
+      "lines": [
+        { "speaker": "hubert", "text": "Das ist kein Besen. Das ist ein Werkzeug mit Haltung." },
+        { "speaker": "player", "text": "Und was macht es?" },
+        { "speaker": "hubert", "text": "Es fegt. Mit Haltung." },
+        { "speaker": "kolben", "text": "Steht leider nicht im Asset-Vertrag. Noch nicht." }
+      ],
+      "options": [
+        { "id": "zurueck", "text": "Respekt. Noch was …", "next": "noch-was" },
+        { "id": "tschuess", "text": "Ich lass euch zwei allein.", "end": true }
+      ]
+    }
+  }
+}

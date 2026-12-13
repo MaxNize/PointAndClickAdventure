@@ -89,7 +89,8 @@ test("FA-DEV-10: Polygonpunkt im Raum-Overlay verschieben und speichern → room
     await expect(corner).toHaveAttribute("cy", String(CORNER[1]));
 
     const before = gitStatus();
-    await page.getByRole("button", { name: "Speichern" }).click();
+    // Im Panel suchen: Unten rechts steht auch der Knopf „Speichern“ für den Spielstand (FA-E-21).
+    await page.getByTestId("room-overlay-panel").getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByTestId("room-overlay-status")).toHaveText(/^Gespeichert: content\/rooms\/testraum\/room\.json/);
     await expect.poll(() => readJson<Room>(ROOM_FILE).walkable.outer[0]).toEqual(CORNER);
     expectValidAndInside(before);

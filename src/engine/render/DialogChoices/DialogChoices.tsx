@@ -1,6 +1,7 @@
 // Dialogauswahl (FA-E-19, Engine-Konzept: Darstellung „Dialogauswahl“): zeigt die Optionen, die der Kern gerade anbietet,
 // als Liste am unteren Rand der Bühne. Ein Klick schickt `choose`. Was angeboten wird und was danach passiert, entscheidet
-// der Kern. Die Liste erscheint erst nach den Zeilen eines Knotens und verdeckt so nie eine Textblase.
+// der Kern. Die Liste erscheint erst nach den Zeilen eines Knotens und verdeckt so nie eine Textblase. `data-dialog` und
+// `data-node` nennen Dialog und Knoten, z. B. für den Start über `?dialog=<id>&node=<knoten>` (FA-DEV-13).
 import { useMemo, useSyncExternalStore } from "react";
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import { choicesSource } from "./choicesSource.ts";
@@ -27,6 +28,7 @@ function ChoiceList({ runtime }: { runtime: Runtime }) {
       aria-label="Dialogauswahl"
       data-testid="dialog-choices"
       data-dialog={runtime.state.dialog?.dialog}
+      data-node={runtime.state.dialog?.node}
       onContextMenu={(event) => event.preventDefault()}
     >
       {options.map((o) => (

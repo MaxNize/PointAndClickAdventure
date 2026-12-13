@@ -11,7 +11,7 @@ Ein Point-and-Click-Adventure als Web App. Teamprojekt im Modul Agile Software E
 
 ## Lokal starten
 
-Voraussetzungen: Node 22.18 oder neuer (siehe `.nvmrc`), GNU Make (Windows: `scoop install make`).
+Voraussetzungen: Node 22.18 oder neuer (siehe `.nvmrc`), GNU Make (Windows: `scoop install make`), optional gitleaks für den Secret-Scan in `make ci` ([Gates](docs/architektur/gates.md#secret-scan-ep-09)).
 
 ```sh
 make setup      # einmal pro Klon: Git-Hooks und Abhängigkeiten (npm ci)

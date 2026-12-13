@@ -25,7 +25,7 @@
 
 ## Offen
 
-- KI-15: Wie heißt es? Idee Benedict: auch „Incendium“.
+- KI-15 beantwortet: kein eigener Name, der Professor nennt es *Incendium* *(Fabian, 2026-12-12)*.
 - FG-11: Bekommt es eine Figur im Spiel?
 - EN-23: Telepathie. Idee Benedict: Wer einen Splitter benutzt hat, empfängt es in abstrakten Worten.
 - KI-12: Was passiert beim Ausbruch?

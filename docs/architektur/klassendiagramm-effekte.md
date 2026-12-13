@@ -36,6 +36,7 @@ classDiagram
         <<type>>
         busy: boolean
         run(effects)
+        runTask(task) z. B. Sequenz ab Schritt
         tick(dtMs) übrige Zeit oder undefined
         skip()
         fastForward() Vorspulen
@@ -61,6 +62,7 @@ classDiagram
         <<Handler>>
         core/effects/cutscene/cutscene.ts
         playCutscene, clickSkips
+        cutsceneAt, cutsceneStartError (FA-DEV-14)
     }
     class changeRoom {
         <<Handler>>
@@ -74,6 +76,7 @@ classDiagram
     class startDialog {
         <<Handler>>
         core/dialog/startDialog.ts
+        startDialogAt, dialogAt, dialogStartError (FA-DEV-13)
     }
     class DialogSession {
         <<Blocker>>
