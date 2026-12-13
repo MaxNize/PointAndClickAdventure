@@ -15,7 +15,7 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 | geschichtsbuch | Geschichtsbuch | quest (Vorschlag) | offen | Bibliothek, ausleihen für Geschichte der Alchemie | K1-R04, K1-R05 (Hinweis), K2-R10 | Fabian |
 | heiltrank | Heiltrank | alchemie | – | Rezept aus der Heilkunde | K1-R06, mit `heilkraut` kombiniert | Fabian, aus einem KI-Vorschlag |
 | bindeleim | Bindeleim | alchemie | – | Rezept ab dem Prolog *(Fabian, 2026-12-11)* | P-R01, K1-R01, K1-R02, K1-R05, K2-R04, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
-| klaerwasser | Klärwasser | alchemie | – | Rezept ab dem Prolog *(Fabian, 2026-12-11)* | P-R01, K1-R02, K1-R05, K1-R06, K1-R07, K2-R01, K2-R03, K2-R04, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
+| klaerwasser | Klärwasser | alchemie | – | Rezept ab dem Prolog *(Fabian, 2026-12-11)* | P-R01, K1-R02, K1-R05, K1-R06, K1-R07, K2-R01, K2-R03, K2-R04, K2-R08, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
 | leuchtstein | Leuchtstein | alchemie | – | Rezept aus Woche 1 | K1-R03 (vorläufig), K1-R04, K2-R01, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
 | pruefungsstueck | Prüfungsstück: richtig zusammengesetzte Figur, Form offen | quest (Vorschlag) | 1 (Vorschlag) | P-R01, entsteht beim Trennen und Neuverbinden in der Aufnahmeprüfung | P-R01, Abgabe in der Prüfung | Fabian, aus einem KI-Vorschlag |
 | pruefungspreis | Prüfungspreis, Form offen | quest (Vorschlag) | 1 (Vorschlag) | Prüfung in Semester 1, Woche 19 (K1-R05) | K1-R08 | Fabian |
@@ -25,10 +25,10 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 | lagernotiz | Notiz: Zugang zum Materiallager mit Erlaubnis des Professors | quest (Vorschlag) | 1 (Vorschlag) | Professor für Organisation nach K1-R01, er darf den Schlüssel nicht hergeben | K1-R06, K2-R06 | Fabian |
 | heilkraut | Heilkraut von zu Hause | quest (Vorschlag) | 1 (Vorschlag) | Dank des Schülers aus K1-R07 | K1-R06, mit `heiltrank` kombiniert | Fabian, aus einem KI-Vorschlag |
 | starker-heiltrank | Starker Heiltrank | quest (Vorschlag) | 1 (Vorschlag) | Kombination aus `heiltrank` und `heilkraut` im Inventar, kein Rezept | K1-R06 | Fabian, aus einem KI-Vorschlag |
-| krankenliste | Abschrift: Namen der Schwermütigen im Krankenflügel | quest | 1 | K2-R02, für Gutta aufgeschrieben | K2-R10 | Fabian, aus einem KI-Vorschlag |
+| krankenliste | Abschrift: Namen der Schwermütigen im Krankenflügel | quest | 1 | K2-R02, für Gutta aufgeschrieben | K2-R08 | Fabian, aus einem KI-Vorschlag |
 | notizbuch-bruder | Notizbuch des Bruders der Zimmerpartnerin | quest | 1 | Sachen des Bruders, freigelegt in K2-R04 | K2-R04, K2-R05 (Hinweis) | Fabian, aus einem KI-Vorschlag |
 | holzkeil | Holzkeil | quest | 1 | Materiallager, mit der `lagernotiz` | K2-R06 | Fabian, aus einem KI-Vorschlag |
-| notizen-kommunikator | Notizen des Kommunikators über die Verdächtigen | quest | 1 | Büro des Kommunikators, K2-R08 | Anhörung im Werwolf-Fall | Fabian, aus einem KI-Vorschlag |
+| ~~notizen-kommunikator~~ | *Gestrichen (2026-12-13):* Vita findet die Verdächtigen ohne den Kommunikator, die Anhörung gibt es nicht mehr *(Fabian, OP-89, OP-86)* | – | – | – | – | Fabian |
 | plakette | Vitas Plakette mit ihrem Gebetsnamen | quest (Vorschlag) | 1 (Vorschlag) | trägt Vita seit ihrem ersten Gebet, alle haben eine | K3-R02 (Konzept) | Fabian, aus einem KI-Vorschlag |
 | brief-der-eltern | Brief der Adoptiveltern aus der Box | quest (Vorschlag) | 1 (Vorschlag) | Box der Mutter, an Vitas 18. Geburtstag am Ende von Kapitel 2 | K3-R02 (Konzept) | Fabian, aus einem KI-Vorschlag |
 
@@ -37,9 +37,9 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 | Ergebnis (ID) | Zutaten | Freigeschaltet durch | Verwendet in | Von |
 |---|---|---|---|---|
 | bindeleim | offen | im Rezeptbuch von Anfang an, Prolog *(Fabian, 2026-12-11)*. Wirkung zeigt der Professor in der ersten Vorlesung, Woche 1 | P-R01, K1-R01, K1-R02, K1-R05, K2-R04, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
-| klaerwasser | offen | im Rezeptbuch von Anfang an, Prolog *(Fabian, 2026-12-11)*. Wirkung zeigt der Professor in der ersten Vorlesung, Woche 1 | P-R01, K1-R02, K1-R05, K1-R06, K1-R07, K2-R01, K2-R03, K2-R04, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
+| klaerwasser | offen | im Rezeptbuch von Anfang an, Prolog *(Fabian, 2026-12-11)*. Wirkung zeigt der Professor in der ersten Vorlesung, Woche 1 | P-R01, K1-R02, K1-R05, K1-R06, K1-R07, K2-R01, K2-R03, K2-R04, K2-R08, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
 | leuchtstein | offen | Rezeptbuch, gezeigt in der ersten Vorlesung, Woche 1 | K1-R03 (vorläufig), K1-R04, K2-R01, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
-| schattentinktur | offen | Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-12)* | K2-R01, K2-R02, K2-R05, K2-R07, K2-R08, K2-R09 | Fabian, aus einem KI-Vorschlag |
+| schattentinktur | offen | Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-12)* | K2-R01, K2-R02, K2-R05, K2-R07, K2-R09 | Fabian, aus einem KI-Vorschlag |
 | tarnlack | offen | ebenso | K2-R01, K2-R03, K2-R04, K2-R06 | Fabian, aus einem KI-Vorschlag |
 | heiltrank | offen | Vorlesung Heilkunde, Semester 2 ab Woche 5 | K1-R06 | Fabian, aus einem KI-Vorschlag |
 

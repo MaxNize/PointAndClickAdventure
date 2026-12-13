@@ -75,7 +75,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 | Braucht | `klaerwasser`, `bindeleim` *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
 | Hinweis | aus dem `geschichtsbuch` (K1-R04), was genau, ist offen. Dazu die Erinnerung an K1-R02 *(ebenso)* |
 | Lösung | dieselbe Art Transmutation wie in K1-R02: trennen, dann richtig neu verbinden. Sie wird in der Prüfung wichtig (ST-31) *(ebenso)* |
-| Ergebnis | Vita glänzt, während der Kommunikator nach Talenten sucht: Rettung 5, der ehrgeizige Mitschüler fällt nicht auf. Zugleich zeigt sich, ob der Mitschüler aus eigener Kraft besteht (ST-28). Vita bekommt den `pruefungspreis` für K1-R08 *(Fabian, 2026-12-11)*, fürs Bestehen, auch wenn sie sich zurückhält. Glänzen zählt nur für Rettung 5 *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. |
+| Ergebnis | Vita glänzt, während der Kommunikator nach Talenten sucht: Rettung 5, der ehrgeizige Mitschüler fällt nicht auf. Zugleich zeigt sich, ob der Mitschüler aus eigener Kraft besteht (ST-28). Vita bekommt den `pruefungspreis` für K1-R08 *(Fabian, 2026-12-11)*, fürs Bestehen, auch wenn sie sich zurückhält. Glänzen zählt nur für Rettung 5 *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Nach der Prüfung lobt der Kommunikator Vita und gibt ihr einen Splitter *(Fabian, 2026-12-13, OP-06)*. |
 | Splitter | Verwandlung: Das Material setzt sich von selbst richtig zusammen und glänzt golden. Der Kommunikator sieht es und notiert sich Vita. Rettung 5 zählt trotzdem, weil Vita glänzt. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Story | Semester 1, Woche 19. Zieht den Blick der Regierung noch stärker auf Vita. |
 

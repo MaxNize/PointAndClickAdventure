@@ -25,7 +25,7 @@ Regeln für die Umsetzung:
 - Jedes Rätsel ist ohne Splitter lösbar (P-02).
 - Splitter passen als Questgegenstand mit Höchstmenge (FA-G-07).
 
-**Prolog und Kapitel 1:** einer nach der Aufnahmeprüfung, einer als „Förderung“ vom Professor nach dem Einführungsgebet, einer als Lob vom Kommunikator in Semester 2 (Fabian, 2026-12-11, OP-06).
+**Prolog und Kapitel 1:** einer nach der Aufnahmeprüfung, einer als „Förderung“ vom Professor nach dem Einführungsgebet, einer als Lob vom Kommunikator (Fabian, 2026-12-11, OP-06), nach der Prüfung in Semester 1, Woche 19 (Fabian, 2026-12-13, ersetzt „in Semester 2“).
 
 **Kapitel 2:** einer als Lob für Guttas Questreihe, einer als Geschenk der Gründerfamilie (Fabian, 2026-12-11, OP-06, [kapitel-2.md](../game/kapitel-2.md)).
 

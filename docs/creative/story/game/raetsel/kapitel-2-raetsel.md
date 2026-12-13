@@ -117,22 +117,24 @@ Rätselkette mit Mindestanzahl ohne Splitter für die Rettung der Zimmerpartneri
 
 ## Semester 4: der Werwolf-Fall
 
-Je ein kleines Event mit Rätsel pro Verdächtigem *(Fabian, OP-58 bis OP-62)*. Alle Beweise bekommt der Spieler sicher *(Fabian, OP-62)*.
+Je ein kleines Event mit Rätsel pro Verdächtigem *(Fabian, OP-58 bis OP-62)*. Alle Beweise bekommt der Spieler sicher *(Fabian, OP-62)*. Vita findet die Verdächtigen selbst, ohne den Kommunikator *(Fabian, 2026-12-13, OP-89)*. Kein Gerichtsprozess: Am Ende meldet Vita ihr Ergebnis dem Kommunikator (Woche 19) *(Fabian, 2026-12-13)*.
 
-### K2-R08 Die Liste des Kommunikators
+**Übernommen** *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-95)*: K2-R08 neu, K2-R09 angepasst, K2-R10 erweitert. Jedes Rätsel liefert eine Antwort auf dieselbe Frage: Ist die Person leer oder ein Homunkulus? Leere fühlen noch, Homunkuli kennen nur Fakten, beten nicht, ihr Material fühlt sich falsch an (Werkzeuge aus K2-R07).
 
-**Status:** Entwurf, kleiner. Verdächtiger: der Schwermütige
+### K2-R08 Der Kranke, der noch fühlt
+
+**Status:** Entwurf, kleiner. Verdächtiger: der Schwermütige. Ersetzt „Die Liste des Kommunikators“ *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-95)*
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | herausfinden, warum der Schwermütige auf der Liste steht |
-| Ort | Büro des Kommunikators, abends |
-| Braucht | `schattentinktur` |
-| Hinweis | Er löscht beim Gehen immer die Lampe auf dem Schreibtisch. |
-| Lösung | Vita wartet im Schatten des Regals. Sie hört, wie er sagt, die Regierung brauche schnell einen Schuldigen. Nach dem Löschen der Lampe nimmt sie seine Notizen. |
-| Ergebnis | `notizen-kommunikator`: entlastet den Schwermütigen in der Anhörung *(Notizen: Fabian, OP-59)* |
-| Splitter | löst das Rätsel sofort |
-| Story | Der Kommunikator ist die falsche Fährte, die das Volk sieht. |
+| Ziel | herausfinden, wer sich seit Semester 3 verändert hat, und ob der Kranke noch er selbst ist |
+| Ort | Krankenflügel, Woche 10 bis 12 |
+| Braucht | `krankenliste` aus K2-R02, `klaerwasser` |
+| Hinweis | Die Krankenliste: Fast alle Namen sind entlassen. Zwei fallen auf: die Bibliothekarin, „geheilt“ und zu fröhlich, und ein Kranker, der noch da ist und schlechter aussieht. Aus der Plakettenkunde weiß Vita: Der Gebetsname verrät den Urwunsch. |
+| Lösung | Vita vergleicht die Liste mit den Betten und findet so zwei Verdächtige selbst. Der Kranke spricht nicht. Seine Plakette ist angelaufen und unlesbar. Vita trennt den Belag mit Klärwasser ab und liest seinen Gebetsnamen. Sie spricht ihn auf seinen Urwunsch an, er weint. |
+| Ergebnis | Beweis: Er fühlt noch, er ist leer, aber er selbst. Dazu die Spur zur Bibliothekarin für K2-R10. |
+| Splitter | Wissen: Vita kennt seinen Urwunsch, ohne die Plakette zu lesen. Quelle: Guttas Versuchssplitter im Krankenflügel (wie K2-R02). |
+| Story | Er ist die falsche Fährte, die das Volk sieht: still, abwesend, „nicht mehr er selbst“ *(Fabian, OP-59, OP-89)*. Wer ihn meldet, verweist einen Unschuldigen. |
 
 ### K2-R09 Der Freund hat Angst
 
@@ -145,21 +147,21 @@ Je ein kleines Event mit Rätsel pro Verdächtigem *(Fabian, OP-58 bis OP-62)*. 
 | Braucht | `schattentinktur` |
 | Hinweis | Er sagt: „Nicht hier, sie sehen alles.“ |
 | Lösung | Vita gibt ihm die Tinktur. Im Schatten spricht er. |
-| Ergebnis | Seine Aussage: Die Bibliothekarin wusste, welches Buch er ausgeliehen hatte, aber nicht, dass sie darüber gelacht hatten. Erster Hinweis auf sie *(Fabian, OP-60)*. |
+| Ergebnis | Seine Aussage: Die Bibliothekarin wusste, welches Buch er ausgeliehen hatte, aber nicht, dass sie darüber gelacht hatten. Erster Hinweis auf sie *(Fabian, OP-60)*. Beweis gegen ihn selbst: Er hat Angst, also fühlt er *(Fabian, aus einem KI-Vorschlag, OP-95)*. |
 | Splitter | löst das Rätsel sofort |
-| Story | Er hat sie als Erster durchschaut, niemand glaubt ihm *(Fabian, OP-60)*. |
+| Story | Er hat sie als Erster durchschaut, niemand glaubt ihm *(Fabian, OP-60)*. Vita stößt selbst auf ihn, weil er im Freundeskreis plötzlich still und ernst ist *(Fabian, 2026-12-13, OP-89)*. |
 
 ### K2-R10 Fakten ohne Gefühl
 
-**Status:** Entwurf, mehr Umfang. Verdächtige: die Bibliothekarin, der echte Homunkulus
+**Status:** Entwurf, mehr Umfang. Verdächtige: die Bibliothekarin, der echte Homunkulus. Zweiter Teil am Gebetstag neu *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-95)*
 
 | Feld | Inhalt |
 |---|---|
 | Ziel | Beweise sammeln, dass die Bibliothekarin nicht mehr sie selbst ist |
-| Ort | Bibliothek |
-| Braucht | `geschichtsbuch` aus K1-R04, `krankenliste` aus K2-R02, die Aussage aus K2-R09, die Werkzeuge aus K2-R07 |
+| Ort | Bibliothek, danach der Meteor am Gebetstag |
+| Braucht | `geschichtsbuch` aus K1-R04, die Spur aus K2-R08, die Aussage aus K2-R09, die Werkzeuge aus K2-R07 |
 | Hinweis | die Aussage des Freundes und Vitas Werkzeuge: Betet sie? Wie fühlt sich ihr Material an? Kennt sie zu einer Erinnerung nur die Fakten? *(Fabian, OP-61)* |
-| Lösung | Vita gibt ihr das Geschichtsbuch und fragt nach der Ausleihe aus Kapitel 1. Sie kennt Tag und Seite, aber nicht, was dabei passiert ist. Die Krankenliste zeigt: In Semester 3 war sie schwermütig, jetzt ist sie zu fröhlich. |
-| Ergebnis | Beweise für die Anhörung (Woche 19) |
-| Splitter | Vita sieht die Bibliothekarin am Gebetstag am Meteor stehen, ohne zu beten *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Der Spieler wählt in der Anhörung trotzdem selbst. |
-| Story | Vita kommt über Krankenflügel und Bibliothek auf sie *(Fabian, OP-61)*. |
+| Lösung | **Teil 1, Bibliothek:** Vita gibt ihr das Geschichtsbuch und fragt nach der Ausleihe aus Kapitel 1. Sie kennt Tag und Seite, aber nicht, was dabei passiert ist. **Teil 2, Gebetstag:** Am Meteor sehen alle Fremden gleich aus. Vita sucht die Bibliothekarin über ihr Material. Sie kniet nicht, sie steht neben dem Hausmeister. Danach gehen beide zur Akademie zurück, Richtung Kellerflügel. |
+| Ergebnis | Beweise für die Meldung beim Kommunikator (Woche 19). Die Spur führt über die Bibliothekarin zum Hausmeister und zum Kellerflügel, also zu Guttas Labor, bei jeder Wahl *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-89)*. |
+| Splitter | Vita sieht die Bibliothekarin am Gebetstag am Meteor stehen, ohne zu beten *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Damit ist Teil 2 sofort gelöst. Der Spieler wählt bei der Meldung trotzdem selbst. |
+| Story | Vita kommt über Krankenflügel und Bibliothek auf sie *(Fabian, OP-61)*. Teil 2 verbindet den Werwolf-Fall mit dem Fall des Bruders: Dort hat Vita gelernt, dass der Hausmeister nie betet. |

@@ -14,7 +14,7 @@
 
 | Rezept | Wirkung | Gegenmittel | Gebraucht in |
 |---|---|---|---|
-| `schattentinktur` | Wer sie aufträgt, verschwindet im Schatten. Wirkt nur im Dunkeln. | Licht: `leuchtstein`, jede Lampe | R01, R02, R05, R07, R08, R09 |
+| `schattentinktur` | Wer sie aufträgt, verschwindet im Schatten. Wirkt nur im Dunkeln. | Licht: `leuchtstein`, jede Lampe | R01, R02, R05, R07, R09 |
 | `tarnlack` | Ein Gegenstand, der stillliegt, wird unsichtbar. | `klaerwasser` (trennt, was nicht zusammengehört) | R01, R03, R04, R06 |
 
 - **Passt zum Stil:** Im Scherenschnitt verschmilzt Vitas Silhouette mit dem schwarzen Hintergrund. Das kostet keine neue Grafik, nur eine Figurvariante.
@@ -36,7 +36,7 @@
 | R05 Wächter | Vita erinnert sich an das Gespräch der Wächter | der Hausmeister, der dabei war |
 | R06 Tür | Das Schloss wird weich wie warmes Gold | – (Verwandlung) |
 | R07 Hausmeister folgen | Der Hausmeister dreht sich um, sieht Vita an und geht weiter. Das Wesen schützt seinen Wirt *(Fabian, 2026-12-12)*. Die Zimmerpartnerin sieht es auch. | – (Schutz) |
-| R08 Kommunikator | Vita erinnert sich an das Gespräch im Büro | seine Splitter |
+| R08 Kranker | Vita kennt seinen Urwunsch, ohne die Plakette zu lesen *(Fabian, aus einem KI-Vorschlag, OP-95)* | Guttas Versuchssplitter im Krankenflügel |
 | R09 Freund | Vita erinnert sich, wie der Freund die Bibliothekarin nach dem Lachen fragte und sie nicht verstand | die Bibliothekarin, ein Homunkulus |
 | R10 Bibliothekarin | Vita sieht sie am Gebetstag am Meteor stehen, ohne zu beten | die Bibliothekarin selbst |
 
@@ -70,16 +70,20 @@ flowchart LR
   schatten -.-> K2_R07
   K2_R07 -.-> rettung[Rettung Zimmerpartnerin: Mindestanzahl ohne Splitter]
   K2_R07 -.-> werkzeuge[Werkzeuge: betet nie, Material falsch]
-  schatten -.-> K2_R08{{K2-R08 Die Liste des Kommunikators}}
-  K2_R08 -.-> notizen[notizen-kommunikator]
+  liste -.-> K2_R08{{K2-R08 Der Kranke, der noch fühlt}}
+  klaerwasser -.-> K2_R08
+  K2_R08 -.-> fuehlt[Beweis: Er fühlt noch]
+  K2_R08 -.-> spur[Spur zur Bibliothekarin]
   schatten -.-> K2_R09{{K2-R09 Der Freund hat Angst}}
   K2_R09 -.-> aussage[Aussage des Freundes]
-  liste -.-> K2_R10{{K2-R10 Fakten ohne Gefühl}}
+  spur -.-> K2_R10{{K2-R10 Fakten ohne Gefühl}}
   aussage -.-> K2_R10
   werkzeuge -.-> K2_R10
   buch[geschichtsbuch aus K1] -.-> K2_R10
-  K2_R10 -.-> anhoerung[Beweise für die Anhörung]
-  notizen -.-> anhoerung
+  K2_R10 -.-> meldung[Meldung beim Kommunikator, Woche 19]
+  fuehlt -.-> meldung
+  aussage -.-> meldung
+  K2_R10 -.-> labor[Spur: Hausmeister, Kellerflügel, Guttas Labor]
 ```
 
 ## Prüfung
@@ -90,10 +94,10 @@ Geprüft ist der übernommene Entwurf.
 |---|---|---|
 | Sackgassen | Keine Funde. Rezepte sind unendlich herstellbar. Die `lagernotiz` aus K1-R01 behält Vita *(Fabian)*, damit kommt sie an den `holzkeil`. Tritt Vita beim Lauschen ins Licht, wird sie verscheucht und versucht es sofort neu *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. | 2026-12-12 |
 | Ungenutzte Gegenstände | Keine Funde. Jedes neue Rezept wird mindestens viermal gebraucht, jeder neue Questgegenstand einmal. `leuchtstein` und `klaerwasser` aus Kapitel 1 kommen als Gegenmittel wieder vor. | 2026-12-12 |
-| Fairness | Der Dozent zeigt in R01 beide Wirkungen und beide Gegenmittel. Das ist der Hinweis für alle späteren Einsätze. In R07 sieht der Spieler den Lichtkegel der Lampe, kein Zeitdruck, kein Zufall. Alle Beweise der Anhörung kommen aus Rätseln im Hauptablauf, so bekommt der Spieler sie sicher *(Fabian, OP-62)*. Jedes Rätsel ist ohne Splitter lösbar. | 2026-12-12 |
-| Umfang | 10 Rätsel: 3 in Semester 3, 4 im Fall des Bruders, 3 im Werwolf-Fall. Kapitel 1 hat 8. Kleiner: R01, R08, R09. Mehr Umfang: R04, R07, R10. Zehn passen *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. | 2026-12-12 |
-| Gegenstandsregeln | Neue Questgegenstände (Vorschlag, Höchstmenge 1): `krankenliste`, `notizbuch-bruder`, `holzkeil`, `notizen-kommunikator`. Kein Rezept erzeugt oder braucht einen Questgegenstand. Tarnlack wirkt auf Hotspots (Akte, Tür), nicht auf Questgegenstände im Inventar. Alle stehen in der [Gegenstandsliste](../gegenstandsliste.md). | 2026-12-12 |
-| Engine | Keine neue Funktion nötig. Tinktur oder Lack an einem Hotspot benutzen setzt ein Flag, danach läuft die Szene als Zwischensequenz. Vita im Schatten ist eine Figurvariante nach Spielstand, steht schon in [engine-bedarf.md](../../../meta/engine-bedarf.md). Die Mindestanzahl ohne Splitter für die Zimmerpartnerin steht dort auch. | 2026-12-12 |
+| Fairness | Der Dozent zeigt in R01 beide Wirkungen und beide Gegenmittel. Das ist der Hinweis für alle späteren Einsätze. In R07 sieht der Spieler den Lichtkegel der Lampe, kein Zeitdruck, kein Zufall. Alle Beweise für die Meldung kommen aus Rätseln im Hauptablauf, so bekommt der Spieler sie sicher *(Fabian, OP-62)*. Jedes Rätsel ist ohne Splitter lösbar. Seit OP-95: R08 braucht den Hinweis aus der Plakettenkunde (Kapitel 1), R10 Teil 2 das Erkennen über Material, beides hat der Spieler vorher geübt. | 2026-12-13 |
+| Umfang | 10 Rätsel: 3 in Semester 3, 4 im Fall des Bruders, 3 im Werwolf-Fall. Kapitel 1 hat 8. Kleiner: R01, R08, R09. Mehr Umfang: R04, R07, R10. Zehn passen *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. OP-95 ändert die Zahl nicht, R10 wird mit Teil 2 etwas länger. | 2026-12-13 |
+| Gegenstandsregeln | Neue Questgegenstände (Vorschlag, Höchstmenge 1): `krankenliste`, `notizbuch-bruder`, `holzkeil`. `notizen-kommunikator` ist seit OP-89 gestrichen *(Fabian, 2026-12-13)*. Die `krankenliste` wird jetzt in R08 gebraucht. Kein Rezept erzeugt oder braucht einen Questgegenstand. Tarnlack wirkt auf Hotspots (Akte, Tür), nicht auf Questgegenstände im Inventar. Alle stehen in der [Gegenstandsliste](../gegenstandsliste.md). | 2026-12-12 |
+| Engine | Keine neue Funktion nötig. Tinktur oder Lack an einem Hotspot benutzen setzt ein Flag, danach läuft die Szene als Zwischensequenz. Vita im Schatten ist eine Figurvariante nach Spielstand, steht schon in [engine-bedarf.md](../../../meta/engine-bedarf.md). Die Mindestanzahl ohne Splitter für die Zimmerpartnerin steht dort auch. R10 Teil 2 braucht Figuren, die Vita erst über ihr Material erkennt: Figurvarianten und Anzeigename nach Spielstand, stehen schon im Engine-Bedarf. Die Meldung in Woche 19 ist die Anklage-Auswahl aus dem Engine-Bedarf. | 2026-12-13 |
 
 ## Offen
 

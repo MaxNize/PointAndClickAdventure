@@ -12,7 +12,7 @@ Aufbau der einzelnen Kapitel. Die Story selbst steht in [storyoutline.md](../sto
 - Ein verpasstes Kapitel blockiert nie. Die Folgen zeigen sich am Ende. *(Projektvorgabe P-02)*
 - Prolog und jedes Kapitel beginnen mit einem Zitat aus einem Werk dieser Welt ([meta/kapitel-zitate.md](../../meta/kapitel-zitate.md)). *(Fabian)*
 - Vor dem Prolog steht das Intro über das Jahr 0. *(Konzeptidee)*
-- **Vorerst keine Nebenaufgaben.** *(Fabian, 2026-12-10)*
+- **Keine Nebenaufgaben.** *(Fabian, 2026-12-10)* Alles, was in den Kapiteln steht, kommt so ins Spiel, als Hauptaufgabe *(Fabian, 2026-12-13)*. Der Ablauf als Missionen und Aufgaben: [spielablauf.md](spielablauf.md).
 - **Keine Entscheidungen, durch die ein NPC andere Dialoge bekommt,** zumindest nicht am Anfang des Spiels. *(Fabian, 2026-12-10)* Beim Mitschüler auf der Jahresabschlussfeier sagen deshalb beide etwas, der Gerettete und der Homunkulus, nur der Ton ist anders *(Fabian, OP-44)*.
 
 ## Vorlage pro Kapitel

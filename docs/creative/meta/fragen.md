@@ -73,7 +73,7 @@ Mein Vorschlag: A, Bibliothek und gesperrte Bände gibt es schon im Spiel.
 - Midas: Vita und das Wesen teilen sich den Körper, Vita bleibt größtenteils sie selbst, ergänzt um den Ausbreitungsgedanken (Fabian, 2026-12-13).
 - „Das Feuer braucht Ruhe“, dazu ein angeblich individueller Cooldown, den es nicht gibt (Fabian, 2026-12-13).
 - Vita liest im Labor, dass der Meteor fast aufgebraucht ist (Fabian, 2026-12-13).
-- Homunkuli gibt es erst seit dem Professor (Fabian, 2026-12-13).
+- Alles aus den Kapiteln kommt als Hauptaufgabe ins Spiel, keine Nebenaufgaben: [spielablauf.md](../story/game/spielablauf.md) (Fabian, 2026-12-13).
 
 ## Sonstiger Input
 
