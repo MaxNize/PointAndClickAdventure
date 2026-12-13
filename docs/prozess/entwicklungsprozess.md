@@ -64,6 +64,27 @@ Die Entscheidung steht in den [Entscheidungen](../entscheidungen.md).
 
 Doku- und Prozessaufgaben laufen über Issues mit dem Label `prozess` und der Vorlage „Prozessaufgabe“. Sie enthalten **keinen Code**. Für Code gilt immer: Story-ID, sonst kein Code.
 
+## Creative: Arbeit in Kapiteln
+
+Alle Kapitel sind fertig entworfen ([Kapitel](../creative/story/game/kapitel.md), [Spielablauf](../creative/story/game/spielablauf.md)). Jede Person in Creative hat deshalb **einen festen Bereich** und arbeitet ihn Kapitel für Kapitel ab: Prolog, Kapitel 1, Kapitel 2, Kapitel 3. Ist ihr Teil eines Kapitels fertig, macht sie sofort im nächsten Kapitel weiter. Sie wartet nicht auf die anderen Bereiche.
+
+- **Kapitel-Issues:** Für jedes Kapitel gibt es von Anfang an ein Issue. Titel `Kapitel: <Name>`, Vorlage „Kapitel“, Label `prozess`, Typ `Prozess`, Bereich `Creative`.
+- **Sub-Issues:** Jedes Kapitel-Issue bekommt ein Sub-Issue je Bereich mit dem Titel `<Kapitel>: <Bereich>`. Jedes Sub-Issue nutzt die Vorlage „Prozessaufgabe“ und ist der zuständigen Person zugewiesen. Pfade relativ zu [`docs/creative/`](../creative/README.md).
+
+  | Bereich | Zuständig | Ergebnis je Kapitel |
+  |---|---|---|
+  | Rätsel | Fabian | Rätsel des Kapitels bestätigt in `story/game/raetsel/`, Gegenstände und Rezepte in der Gegenstandsliste |
+  | Assets | Benedict | Figuren unter `figuren/<figur>/`, Räume unter `szenen/<szene>/`, Gegenstände als Grafik |
+  | Storyboard | Mahmud, Hilfe von Dimitrios | Bildabfolgen der Zwischensequenzen unter `story/storyboard/`, eine Datei pro Sequenz |
+  | Dialoge | Dimitrios | Dialogskizzen aller Gespräche des Kapitels |
+  | Umsetzen | Fabian und Benedict, bei Bedarf Ivan | Inhalte unter `content/`, `npm run validate` ohne Fehler |
+  | Durchspielen und abnehmen | Ivan | Lösungsweg des Kapitels mit Checkpoints, ohne Sackgasse durchgespielt |
+
+  Braucht ein Kapitel mehr, kommt ein Sub-Issue dazu, z. B. beim Prolog das Intro.
+- **Abhängigkeiten:** Rätsel, Assets, Storyboard und Dialoge laufen parallel. „Umsetzen“ ist blockiert durch die vier Sub-Issues desselben Kapitels (native „Blocked by“-Beziehung), „Durchspielen und abnehmen“ durch „Umsetzen“.
+- **Abschluss:** Das Kapitel-Issue wird geschlossen, wenn alle Sub-Issues geschlossen sind.
+- **Commitment:** Die Zahlen aus dem [Projektsteckbrief](../projektsteckbrief.md) (Räume, Rätsel, Rezepte, Kapitel) sammeln die Tickets #72, #73, #76 und #77 über alle Kapitel. Sie werden geschlossen, sobald die Zahl erreicht ist.
+
 ## Branches und Worktrees
 
 Keine Arbeit im Hauptverzeichnis (EP-14). `make worktree STORY=<id>` holt `origin` und legt auf `origin/main` einen Worktree unter `../worktrees/<kurzname>` (neben dem Hauptverzeichnis) und einen Branch `<typ>/<id-klein>-<kurzname>` an. Aufrufbar im Hauptverzeichnis und in jedem Worktree.

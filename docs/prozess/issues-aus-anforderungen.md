@@ -25,6 +25,7 @@ Ein Agent legt keine Issues im Block an, bevor ein Mensch die Vorschau gesehen h
 | Label | `story` für `FA-*`, `enabler` für `NF-*` und `EP-*`, `prozess` für Aufgaben ohne Story-ID |
 | Body | Die Überschriften des Templates [`story.yml`](../../.github/ISSUE_TEMPLATE/story.yml): `### Story-ID`, `### Anforderung`, `### Akzeptanzkriterium`, `### Abhängigkeiten`. Anforderung und Kriterium **unverändert** aus dem Katalog kopieren. Weicht ein Issue ab, gilt der Katalog. |
 | Aufgaben ohne Story-ID | Template [`prozess.yml`](../../.github/ISSUE_TEMPLATE/prozess.yml), Label `prozess`, Typ `Prozess` |
+| Kapitel von Creative | Template [`kapitel.yml`](../../.github/ISSUE_TEMPLATE/kapitel.yml), Sub-Issues mit `prozess.yml`, Ablauf in [Creative: Arbeit in Kapiteln](entwicklungsprozess.md#creative-arbeit-in-kapiteln) |
 
 ## Felder im Projekt
 

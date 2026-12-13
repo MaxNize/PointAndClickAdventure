@@ -24,6 +24,10 @@ Was beim Zusammenführen geändert, gestrichen oder neu als Lücke erkannt wurde
 - **strittig (OP-nn):** Die Person hat die Änderung abgelehnt. Geklärt wird das über den offenen Punkt.
 - IDs wie `KI-03` verweisen auf die Fragen im alten Story-Ordner. Neue offene Punkte haben das Präfix `OP-` ([meta/offene-punkte.md](meta/offene-punkte.md)).
 
+## Wie wir arbeiten
+
+Jede Person hat einen festen Bereich: Rätsel, Assets, Storyboard, Dialoge oder Umsetzen. Sie arbeitet ihn Kapitel für Kapitel ab und geht nach ihrem Teil sofort ins nächste Kapitel. Für jedes Kapitel gibt es ein Kapitel-Issue mit einem Sub-Issue je Bereich ([Creative: Arbeit in Kapiteln](../prozess/entwicklungsprozess.md#creative-arbeit-in-kapiteln)).
+
 ## Aufbau
 
 | Ordner | Inhalt |
