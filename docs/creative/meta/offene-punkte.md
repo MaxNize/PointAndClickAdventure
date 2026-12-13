@@ -59,10 +59,6 @@ Logiklücke 4 der Weltlore. Ein Leerer hat noch einen letzten Wunsch, ist also n
 
 Die Regel erlaubt einmal pro Woche. **Vorschlag:** Sie brach die Regel heimlich, wie später der Mitschüler. Die Gründerfamilie nennt das „falsch gebetet“. So ist die Lüge halb wahr.
 
-### OP-20 Warum brach der Hausmeister die Regel?
-
-**Vorschlag:** aus Unglück im Job. Er suchte Trost im Beten, wie andere im Trinken.
-
 ### OP-17 Wie kommt der Mitschüler vom Splitter zum Beten?
 
 Hilft Vita mit Splitter, „lernt er, dass man sich mit Wünschen am Meteor zum Erfolg schummeln kann“. Er muss wissen, dass Splitter und Meteor dasselbe sind. **Vorschlag:** Vita oder die Zimmerpartnerin sagt beiläufig, ein Splitter sei „ein Stück vom Incendium“.

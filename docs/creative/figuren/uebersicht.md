@@ -30,7 +30,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 |---|---|---|---|
 | Die Gründerfamilie und der Herrscher | der Adel aus dem Intro, regiert, kennt den Preis, sammelt Gold | bestätigt, Namen offen | [gruenderfamilie.md](gruenderfamilie/gruenderfamilie.md) |
 | Der Bauer | erster Beter, verkündet die Religion, wird als Erster zu Gold und zum Heiligen (Intro, OP-01), steht als Replika der Heiligen aus (Treffen, 2026-12-12, **Mahmud mitsehen**) | bestätigt (Intro) | [bauer.md](bauer/bauer.md) |
-| Der Hausmeister | erster Homunkulus, schon bei Spielbeginn ersetzt | bestätigt | [hausmeister.md](hausmeister/hausmeister.md) |
+| Domus Lignum (der Hausmeister) | erster Homunkulus, schon bei Spielbeginn ersetzt | bestätigt | [domus-lignum-hausmeister.md](domus-lignum-hausmeister/domus-lignum-hausmeister.md) |
 | Ordo Cera (der Kommunikator) | Verbindungsmann der Regierung, Spitzel, Hyperfokus auf Vita. Geht in Kapitel 1, Woche 2 zu Gutta (Fabian, 2026-12-10) | bestätigt | [ordo-cera-kommunikator.md](ordo-cera-kommunikator/ordo-cera-kommunikator.md) |
 
 ## Akademie: Lehrkräfte

@@ -101,7 +101,7 @@ Nr. 2 bis 5: *Fabian, aus KI-Vorschlägen, 2026-12-10*. Nr. 5 zieht dabei den Bl
   - ***Heilkunde*** bei der [Heilkunde-Professorin](../../figuren/heilkunde-professorin/heilkunde-professorin.md): „Schwermut“ als Krankheit, es gibt mehr Fälle. Ihre Heiltränke stehen im Rezeptbuch, das braucht Rettung 7.
   - ***Plakettenkunde:*** Gebetsnamen lesen, Urwunsch und Material. Erklärt, wie Vita Fremde über ihre Materialnamen erkennt.
 - **Wochen:** Incendiumkunde ab Woche 2, Heilkunde ab Woche 5 (vor Rettung 7), Plakettenkunde ab Woche 13 (vor Rettung 9) *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
-- **Woche 20, Ende:** nach Jahresabschlussfeier und Nachklang sieht Vita nachts den [Hausmeister](../../figuren/hausmeister/hausmeister.md) reglos am Meteor stehen. Er betet nicht. Er dreht sich zu ihr um. Schnitt. Ein offenes Ende, das Kapitel 2 anteasert *(Fabian, aus einem KI-Vorschlag)*.
+- **Woche 20, Ende:** nach Jahresabschlussfeier und Nachklang sieht Vita nachts den [Hausmeister](../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) reglos am Meteor stehen. Er betet nicht. Er dreht sich zu ihr um. Schnitt. Ein offenes Ende, das Kapitel 2 anteasert *(Fabian, aus einem KI-Vorschlag)*.
 - **Werwolf** kommt in Kapitel 2, nicht in Kapitel 1.
 
 ## Rettungen in Semester 2
