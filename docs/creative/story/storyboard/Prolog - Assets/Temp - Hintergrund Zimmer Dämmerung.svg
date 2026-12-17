@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 1104" width="1560" height="1104"><title>Zimmer bei Dämmerung (neu)</title><defs><radialGradient id="gA"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".9"/><stop offset=".5" stop-color="#ffcf6b" stop-opacity=".3"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient><radialGradient id="sun"><stop offset="0" stop-color="#fff1c8" stop-opacity="1"/><stop offset=".3" stop-color="#ffd9a0" stop-opacity=".6"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2e3a"/><stop offset="0.7" stop-color="#9a4e44"/><stop offset="1" stop-color="#b8634e"/></linearGradient><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#42243a"/><stop offset="0.45" stop-color="#9a4e44"/><stop offset="0.8" stop-color="#e8a16a"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient></defs><rect width="1560" height="1104" fill="url(#wall)"/>
+<rect x="858.0000000000001" y="132.48" width="343.2" height="463.68" rx="171.6" ry="171.6" fill="url(#sk)"/>
+
+<circle cx="1029.6000000000001" cy="364.32" r="417.312" fill="url(#gA)" opacity="0.5"/>
+<path d="M1029.6000000000001,132.48 V596.16 M858.0000000000001,387.504 H1201.2" stroke="#140e10" stroke-width="10"/>
+<rect x="844.0000000000001" y="596.16" width="371.2" height="16" fill="#140e10"/>
+<path d="M62.4,949.4399999999999 V198.72 H312 V949.4399999999999" fill="#1e1416"/><rect x="85.8" y="220.8" width="202.8" height="728.64" fill="#c06a4e" opacity="0.5"/>
+<path d="M374.4,949.4399999999999 V794.88 h265.20000000000005 v-55.2 h39 V949.4399999999999Z" fill="#140e10"/>
+<path d="M1248,949.4399999999999 V739.6800000000001 h39 v55.2 h273 V949.4399999999999Z" fill="#140e10"/>
+
+<rect y="949.4399999999999" width="1560" height="154.56" fill="#140e10"/></svg>

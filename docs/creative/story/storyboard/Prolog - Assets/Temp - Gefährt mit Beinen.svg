@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440"><title>Gefährt mit Beinen (neu)</title><defs><radialGradient id="gA"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".95"/><stop offset=".5" stop-color="#ffcf6b" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient><radialGradient id="gG"><stop offset="0" stop-color="#8dffbd" stop-opacity=".95"/><stop offset=".5" stop-color="#8dffbd" stop-opacity=".35"/><stop offset="1" stop-color="#8dffbd" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="320" cy="428" rx="250" ry="9" fill="#140e10" opacity=".35"/>
+<g fill="none" stroke="#140e10" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+<path d="M170,250 L110,300 L92,424"/><path d="M230,262 L200,330 L214,424"/><path d="M300,266 L300,340 L282,424"/>
+<path d="M370,266 L400,330 L380,424"/><path d="M440,260 L500,316 L478,424"/><path d="M490,246 L566,290 L590,424"/></g>
+<g fill="#140e10"><circle cx="110" cy="300" r="10"/><circle cx="200" cy="330" r="10"/><circle cx="300" cy="340" r="10"/><circle cx="400" cy="330" r="10"/><circle cx="500" cy="316" r="10"/><circle cx="566" cy="290" r="10"/>
+<path d="M88,424 h14 l6,8 h-26z M208,424 h14 l6,8 h-26z M276,424 h14 l6,8 h-26z M374,424 h14 l6,8 h-26z M472,424 h14 l6,8 h-26z M584,424 h14 l6,8 h-26z"/>
+<path d="M120,250 C120,206 150,190 200,186 L470,186 C520,190 548,214 552,250 C548,270 520,276 470,278 L200,278 C150,276 122,270 120,250 Z"/>
+<path d="M170,190 C176,120 210,90 280,84 L420,84 C470,90 494,120 500,190 Z"/>
+<path d="M250,84 L262,58 L408,58 L420,84 Z"/>
+<path d="M510,200 C540,196 570,204 590,222 L600,240 C580,236 560,234 540,238 Z"/></g>
+<rect x="214" y="110" width="88" height="62" rx="10" fill="#e8a16a" opacity=".55"/><rect x="322" y="110" width="88" height="62" rx="10" fill="#e8a16a" opacity=".55"/>
+<path d="M258,110 v62 M366,110 v62" stroke="#140e10" stroke-width="5"/>
+<path d="M596,236 v28" stroke="#140e10" stroke-width="5"/><circle cx="596" cy="276" r="44" fill="url(#gA)"/><circle cx="596" cy="276" r="10" fill="#ffcf6b"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<title>Intro 9: Die Regierung</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#42243a"/><stop offset="1" stop-color="#9a4e44"/></linearGradient>
+<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e353a"/><stop offset="1" stop-color="#321d24"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd84a" stop-opacity=".95"/><stop offset=".45" stop-color="#ff8a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+<radialGradient id="goldglow"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<rect y="640" width="1600" height="260" fill="url(#ground)"/>
+
+<circle cx="800" cy="360" r="360" fill="url(#glow)" opacity=".9"/>
+<g fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"><path d="M300,660 L300,380 L360,380 L360,350 L400,350 L400,380 L1200,380 L1200,350 L1240,350 L1240,380 L1300,380 L1300,660 Z"/><path d="M720,380 L720,250 L800,190 L880,250 L880,380 Z"/></g><rect x="760" y="560" width="80" height="100" rx="40" fill="#2a181d"/>
+<rect x="420" y="470" width="44" height="60" fill="#fff8e0" opacity=".75"/><rect x="500" y="470" width="44" height="60" fill="#fff8e0" opacity=".75"/><rect x="1060" y="470" width="44" height="60" fill="#fff8e0" opacity=".75"/><rect x="1140" y="470" width="44" height="60" fill="#fff8e0" opacity=".75"/>
+<g id="statue-vorschlag"><g transform="translate(640,660) scale(0.8,0.8)" fill="#ffcf6b"><circle cx="20" cy="-116" r="15"/><path d="M-14,-128 L52,-128 L32,-144 L8,-144 Z"/><path d="M-38,0 L26,0 L24,-14 L-4,-20 L0,-56 L10,-100 L-8,-106 L-30,-62 L-38,-22 Z"/><path d="M4,-96 L44,-72 L42,-62 L0,-80 Z"/></g></g>
+
+<g transform="translate(520,690) scale(0.9,0.9)" fill="#140e10"><circle cx="0" cy="-196" r="16"/><path d="M-20,-208 L20,-208 L16,-226 L-16,-226 Z"/><path d="M-22,-178 Q0,-186 22,-178 L30,-90 L18,-60 L16,0 L4,0 L2,-60 L-2,-60 L-4,0 L-16,0 L-18,-60 L-30,-90 Z"/><path d="M-18,-165 L-30,-100 L-23,-97 L-11,-148 Z"/><path d="M18,-165 L30,-100 L23,-97 L11,-148 Z"/></g>
+<g transform="translate(1080,690) scale(0.9,0.9)" fill="#140e10"><circle cx="0" cy="-196" r="16"/><path d="M-20,-208 L20,-208 L16,-226 L-16,-226 Z"/><path d="M-22,-178 Q0,-186 22,-178 L30,-90 L18,-60 L16,0 L4,0 L2,-60 L-2,-60 L-4,0 L-16,0 L-18,-60 L-30,-90 Z"/><path d="M-18,-165 L-30,-100 L-23,-97 L-11,-148 Z"/><path d="M18,-165 L30,-100 L23,-97 L11,-148 Z"/></g>
+</svg>

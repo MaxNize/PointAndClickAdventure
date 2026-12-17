@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" width="700" height="320"><title>Prüfungstisch mit Tränken (neu)</title><defs><radialGradient id="gA"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".95"/><stop offset=".5" stop-color="#ffcf6b" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient><radialGradient id="gG"><stop offset="0" stop-color="#8dffbd" stop-opacity=".95"/><stop offset=".5" stop-color="#8dffbd" stop-opacity=".35"/><stop offset="1" stop-color="#8dffbd" stop-opacity="0"/></radialGradient></defs>
+<path fill="#140e10" d="M20,176 L680,176 L680,198 L20,198 Z M60,198 h26 v122 h-26z M614,198 h26 v122 h-26z"/>
+<path d="M20,176 L680,176" stroke="#e8a16a" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="140" cy="120" r="60" fill="url(#gG)"/><path fill="#140e10" d="M130,70 h20 v24 c22,10 34,30 34,52 c0,18 -14,30 -44,30 c-30,0 -44,-12 -44,-30 c0,-22 12,-42 34,-52z"/><path d="M108,140 c10,12 54,12 64,0 c0,14 -12,28 -32,28 c-20,0 -32,-14 -32,-28z" fill="#8dffbd"/>
+<circle cx="300" cy="130" r="52" fill="url(#gA)"/><path fill="#140e10" d="M292,62 h16 v40 l24,60 c4,10 -2,14 -10,14 h-44 c-8,0 -14,-4 -10,-14 l24,-60z"/><path d="M280,150 h40 l8,20 c2,4 0,6 -4,6 h-48 c-4,0 -6,-2 -4,-6z" fill="#ffcf6b"/>
+<path fill="#140e10" d="M420,176 c-6,-40 6,-70 50,-70 c44,0 56,30 50,70z M412,104 h116 v10 h-116z"/><ellipse cx="470" cy="108" rx="50" ry="8" fill="#d4a8ff" opacity=".85"/><circle cx="470" cy="100" r="50" fill="#d4a8ff" opacity=".18"/>
+<path fill="#140e10" d="M560,150 h70 v26 h-70z M570,120 h50 v30 h-50z"/><path d="M590,118 v-30 l16,-10" stroke="#140e10" stroke-width="6" fill="none"/>
+<path d="M200,176 l20,-26 l14,8 l-16,22z" fill="#140e10"/>
+</svg>

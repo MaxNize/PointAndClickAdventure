@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240"><title>Splitter (neu)</title><defs><radialGradient id="gA"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".95"/><stop offset=".5" stop-color="#ffcf6b" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient><radialGradient id="gG"><stop offset="0" stop-color="#8dffbd" stop-opacity=".95"/><stop offset=".5" stop-color="#8dffbd" stop-opacity=".35"/><stop offset="1" stop-color="#8dffbd" stop-opacity="0"/></radialGradient><linearGradient id="cr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eafff3"/><stop offset=".5" stop-color="#8dffbd"/><stop offset="1" stop-color="#2f8f64"/></linearGradient></defs>
+<circle cx="100" cy="120" r="100" fill="url(#gG)"/>
+<path d="M100,30 L132,96 L118,200 L84,206 L70,104 Z" fill="url(#cr)"/><path d="M100,30 L104,110 L118,200 M70,104 L104,110 L132,96" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/>
+<g fill="#eafff3"><circle cx="50" cy="70" r="3"/><circle cx="158" cy="60" r="2.5"/><circle cx="160" cy="170" r="3"/><circle cx="40" cy="160" r="2"/></g>
+</svg>

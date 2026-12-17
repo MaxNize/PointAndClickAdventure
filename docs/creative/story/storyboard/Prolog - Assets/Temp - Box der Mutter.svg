@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200"><title>Box der Mutter (neu)</title><defs><radialGradient id="gA"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".95"/><stop offset=".5" stop-color="#ffcf6b" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient><radialGradient id="gG"><stop offset="0" stop-color="#8dffbd" stop-opacity=".95"/><stop offset=".5" stop-color="#8dffbd" stop-opacity=".35"/><stop offset="1" stop-color="#8dffbd" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="120" cy="104" rx="120" ry="90" fill="url(#gA)" opacity=".6"/>
+<path fill="#140e10" d="M40,92 L200,92 L208,176 L32,176 Z"/><path fill="#140e10" d="M30,70 C30,58 40,52 52,52 L188,52 C200,52 210,58 210,70 L210,96 L30,96 Z"/>
+<path d="M32,95 L208,95" stroke="#ffcf6b" stroke-width="3" stroke-opacity=".9"/>
+<rect x="108" y="82" width="24" height="30" rx="4" fill="#140e10" stroke="#ffcf6b" stroke-width="2" stroke-opacity=".8"/><circle cx="120" cy="96" r="4" fill="#ffcf6b"/>
+<path d="M60,60 v110 M180,60 v110" stroke="#2a1d20" stroke-width="6"/>
+</svg>

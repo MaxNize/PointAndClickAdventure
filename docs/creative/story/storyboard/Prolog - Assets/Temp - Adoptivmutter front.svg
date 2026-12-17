@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 400 820" width="400" height="820"><title>Adoptivmutter – front (neu)</title><defs><radialGradient id="gA"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".95"/><stop offset=".5" stop-color="#ffcf6b" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient><radialGradient id="gG"><stop offset="0" stop-color="#8dffbd" stop-opacity=".95"/><stop offset=".5" stop-color="#8dffbd" stop-opacity=".35"/><stop offset="1" stop-color="#8dffbd" stop-opacity="0"/></radialGradient><linearGradient id="shawlEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".9"/><stop offset="1" stop-color="#e8a16a" stop-opacity=".6"/></linearGradient></defs>
+<ellipse cx="200" cy="773" rx="60" ry="6" fill="#140e10" opacity=".35"/>
+<path fill="#140e10" d="M200,92 c-30,0 -46,22 -46,50 c0,30 18,52 46,52 c28,0 46,-22 46,-52 c0,-28 -16,-50 -46,-50z"/>
+<path fill="#140e10" d="M170,96 c-4,-26 16,-44 34,-44 c22,0 40,16 34,42 c10,-6 24,-4 26,10 c2,16 -16,24 -28,18 z"/>
+<circle cx="258" cy="108" r="17" fill="#140e10"/>
+<path fill="#140e10" d="M186,186 L214,186 L216,214 L184,214 Z"/>
+<path fill="#140e10" d="M150,214 C176,204 224,204 250,214 L262,330 L250,420 L244,520 C262,600 280,690 292,764 L108,764 C120,690 138,600 156,520 L150,420 L138,330 Z"/>
+<path fill="#140e10" d="M150,222 C132,250 124,300 122,360 C120,400 126,440 132,470 L148,468 C146,430 146,390 150,350 Z"/>
+<path fill="#140e10" d="M250,222 C268,250 276,300 278,360 C280,400 274,440 268,470 L252,468 C254,430 254,390 250,350 Z"/>
+<circle cx="138" cy="476" r="13" fill="#140e10"/><circle cx="262" cy="476" r="13" fill="#140e10"/>
+<path fill="#140e10" d="M140,210 C170,236 230,236 260,210 L282,300 C250,330 150,330 118,300 Z"/>
+<path fill="none" stroke="url(#shawlEdge)" stroke-width="5" stroke-linecap="round" d="M120,300 C150,328 250,328 280,300"/>
+<path fill="none" stroke="#ffcf6b" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2 7" d="M124,310 C154,336 246,336 276,310"/>
+<circle cx="200" cy="262" r="26" fill="url(#gA)"/><circle cx="200" cy="262" r="7" fill="#ffcf6b"/><circle cx="200" cy="262" r="3" fill="#fff4d6"/>
+<path fill="#140e10" d="M164,760 h30 v10 h-34 z M206,760 h30 l4,10 h-34 z"/>
+</svg>

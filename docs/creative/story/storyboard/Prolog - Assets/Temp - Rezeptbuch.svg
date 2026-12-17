@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200"><title>Rezeptbuch (neu)</title><defs><radialGradient id="gA"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".95"/><stop offset=".5" stop-color="#ffcf6b" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient><radialGradient id="gG"><stop offset="0" stop-color="#8dffbd" stop-opacity=".95"/><stop offset=".5" stop-color="#8dffbd" stop-opacity=".35"/><stop offset="1" stop-color="#8dffbd" stop-opacity="0"/></radialGradient></defs>
+<path fill="#140e10" d="M34,40 C34,30 42,24 52,24 L214,24 C222,24 228,30 228,38 L228,170 C228,178 222,184 214,184 L52,184 C42,184 34,178 34,168 Z"/>
+<path fill="#2a1d20" d="M48,24 L60,24 L60,184 L48,184 Z"/><path d="M228,40 L236,44 L236,176 L228,170" fill="#e8d2b0" opacity=".5"/>
+<circle cx="146" cy="100" r="38" fill="none" stroke="#8dffbd" stroke-opacity=".75" stroke-width="3"/>
+<path d="M146,66 L176,118 L116,118 Z" fill="none" stroke="#8dffbd" stroke-opacity=".75" stroke-width="3"/><circle cx="146" cy="100" r="6" fill="#8dffbd"/>
+<rect x="220" y="88" width="24" height="28" rx="5" fill="#140e10" stroke="#8dffbd" stroke-opacity=".8" stroke-width="2"/><circle cx="146" cy="100" r="60" fill="url(#gG)" opacity=".5"/>
+</svg>

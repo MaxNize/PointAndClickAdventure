@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 840" width="1560" height="840"><title>Zimmer am Abend (neu)</title><defs><radialGradient id="gA"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".9"/><stop offset=".5" stop-color="#ffcf6b" stop-opacity=".3"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient><radialGradient id="sun"><stop offset="0" stop-color="#fff1c8" stop-opacity="1"/><stop offset=".3" stop-color="#ffd9a0" stop-opacity=".6"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1c2c"/><stop offset="0.6" stop-color="#5a3238"/><stop offset="1" stop-color="#7a4440"/></linearGradient><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1028"/><stop offset="0.5" stop-color="#342040"/><stop offset="0.85" stop-color="#6a3a4a"/><stop offset="1" stop-color="#8a4a44"/></linearGradient></defs><rect width="1560" height="840" fill="url(#wall)"/>
+<rect x="858.0000000000001" y="100.8" width="343.2" height="352.8" rx="171.6" ry="171.6" fill="url(#sk)"/>
+<circle cx="1091.3760000000002" cy="213.696" r="41.184" fill="#fff1c8"/><g fill="#fff1c8"><circle cx="926.6400000000001" cy="206.64" r="3"/><circle cx="978.1200000000001" cy="294.84000000000003" r="3"/><circle cx="1132.5600000000002" cy="312.48" r="3"/><circle cx="1029.6000000000001" cy="171.36" r="3"/></g>
+<circle cx="1029.6000000000001" cy="277.2" r="317.52000000000004" fill="url(#gA)" opacity="0.2"/>
+<path d="M1029.6000000000001,100.8 V453.6 M858.0000000000001,294.84000000000003 H1201.2" stroke="#140e10" stroke-width="10"/>
+<rect x="844.0000000000001" y="453.6" width="371.2" height="16" fill="#140e10"/>
+<path d="M62.4,722.4 V151.2 H312 V722.4" fill="#1e1416"/><rect x="85.8" y="168" width="202.8" height="554.4" fill="#c06a4e" opacity="0.3"/>
+<path d="M374.4,722.4 V604.8 h265.20000000000005 v-42 h39 V722.4Z" fill="#140e10"/>
+<path d="M1248,722.4 V562.8000000000001 h39 v42 h273 V722.4Z" fill="#140e10"/>
+<circle cx="780" cy="504" r="403.2" fill="url(#gA)" opacity=".9"/><path d="M733.2,588 h93.6 v134.4 h-93.6z" fill="#140e10"/><path d="M756.6,571.2 h46.8 l-9.36,-50.4 h-28.08z" fill="#ffcf6b"/>
+<rect y="722.4" width="1560" height="117.60000000000001" fill="#140e10"/></svg>
