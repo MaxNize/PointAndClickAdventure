@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<title>Intro 5: Die erste Transmutation</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a4e44"/><stop offset="1" stop-color="#42243a"/></linearGradient>
+<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e353a"/><stop offset="1" stop-color="#321d24"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd84a" stop-opacity=".95"/><stop offset=".45" stop-color="#ff8a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+<radialGradient id="goldglow"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<rect y="660" width="1600" height="240" fill="url(#ground)"/>
+
+<ellipse cx="900" cy="700" rx="350.0" ry="77.77777777777777" fill="#2a181d"/>
+<circle cx="980" cy="560" r="380" fill="url(#glow)" opacity=".7"/>
+<g transform="translate(1100,700) scale(1.6)"><circle cx="0" cy="-60" r="170" fill="url(#glow)"/><path d="M-80,0 L-92,-50 L-60,-104 L-6,-124 L52,-108 L90,-64 L84,0 Z" fill="#2e1c22" stroke="#d98a62" stroke-width="2.5" stroke-linejoin="round"/><path d="M-50,-20 L-24,-62 L-2,-50 L22,-94 M10,-40 L44,-70 M-60,-70 L-30,-84" fill="none" stroke="#ff8a2a" stroke-width="5" stroke-linecap="round"/><path d="M-24,-62 L-2,-50 L22,-94" fill="none" stroke="#ffd84a" stroke-width="2"/></g>
+<g transform="translate(620,820) scale(1.9,1.9)" fill="#140e10"><circle cx="20" cy="-116" r="15"/><path d="M-14,-128 L52,-128 L32,-144 L8,-144 Z"/><path d="M-38,0 L26,0 L24,-14 L-4,-20 L0,-56 L10,-100 L-8,-106 L-30,-62 L-38,-22 Z"/><path d="M6,-98 L40,-150 L47,-146 L16,-88 Z"/></g>
+<circle cx="700" cy="520" r="140" fill="url(#goldglow)"/>
+<path d="M664,520 L700,490 L738,508 L730,548 L682,552 Z" fill="#ffcf6b"/>
+<path id="hauch" d="M600,580 q-30,-10 -50,-34 q-18,-22 -48,-20" fill="none" stroke="#fff8e0" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+</svg>

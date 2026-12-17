@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 400 820" width="400" height="820"><title>Bauer – predigt, Gold bis zur Brust (neu)</title><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".35" stop-color="#ffcf4b"/><stop offset=".7" stop-color="#c8862e"/><stop offset="1" stop-color="#7a4a18"/></linearGradient><radialGradient id="spark"><stop offset="0" stop-color="#fff6d0" stop-opacity="1"/><stop offset="1" stop-color="#ffcf4b" stop-opacity="0"/></radialGradient><clipPath id="below"><rect x="0" y="250" width="400" height="590"/></clipPath></defs>
+<ellipse cx="200" cy="790" rx="70" ry="6" fill="#140e10" opacity=".35"/>
+<g fill="#140e10"><path d="M160,206 C140,190 92,142 40,90 L28,102 C76,156 124,206 146,232 Z"/><circle cx="34" cy="94" r="14"/>
+<path d="M240,206 C260,190 308,142 360,90 L372,102 C324,156 276,206 254,232 Z"/><circle cx="366" cy="94" r="14"/>
+<rect x="186" y="164" width="28" height="34"/>
+<path d="M156,196 C178,186 222,186 244,196 L256,330 L246,470 L154,470 L144,330 Z"/>
+<path d="M166,470 L184,470 L188,778 L166,778 Z M216,470 L234,470 L236,778 L214,778 Z"/><path d="M160,776 h32 v12 h-38z M212,776 h34 l6,12 h-40z"/>
+<path d="M168,170 C160,150 160,118 172,98 C184,82 216,82 228,98 C240,118 240,150 232,170 C222,182 178,182 168,170 Z"/></g>
+<g fill="url(#gold)" stroke="#7a4a18" stroke-width="2" clip-path="url(#below)"><path d="M160,206 C140,190 92,142 40,90 L28,102 C76,156 124,206 146,232 Z"/><circle cx="34" cy="94" r="14"/>
+<path d="M240,206 C260,190 308,142 360,90 L372,102 C324,156 276,206 254,232 Z"/><circle cx="366" cy="94" r="14"/>
+<rect x="186" y="164" width="28" height="34"/>
+<path d="M156,196 C178,186 222,186 244,196 L256,330 L246,470 L154,470 L144,330 Z"/>
+<path d="M166,470 L184,470 L188,778 L166,778 Z M216,470 L234,470 L236,778 L214,778 Z"/><path d="M160,776 h32 v12 h-38z M212,776 h34 l6,12 h-40z"/>
+<path d="M168,170 C160,150 160,118 172,98 C184,82 216,82 228,98 C240,118 240,150 232,170 C222,182 178,182 168,170 Z"/></g>
+<g fill="url(#gold)" stroke="#7a4a18" stroke-width="2"><ellipse cx="300" cy="782" rx="54" ry="10"/><path d="M276,780 C280,756 320,756 324,780 Z"/></g>
+<clipPath id="bodyClip"><path d="M160,206 C140,190 92,142 40,90 L28,102 C76,156 124,206 146,232 Z"/><circle cx="34" cy="94" r="14"/>
+<path d="M240,206 C260,190 308,142 360,90 L372,102 C324,156 276,206 254,232 Z"/><circle cx="366" cy="94" r="14"/>
+<rect x="186" y="164" width="28" height="34"/>
+<path d="M156,196 C178,186 222,186 244,196 L256,330 L246,470 L154,470 L144,330 Z"/>
+<path d="M166,470 L184,470 L188,778 L166,778 Z M216,470 L234,470 L236,778 L214,778 Z"/><path d="M160,776 h32 v12 h-38z M212,776 h34 l6,12 h-40z"/>
+<path d="M168,170 C160,150 160,118 172,98 C184,82 216,82 228,98 C240,118 240,150 232,170 C222,182 178,182 168,170 Z"/></clipPath><rect x="0" y="246" width="400" height="8" fill="#fff6d0" opacity=".9" clip-path="url(#bodyClip)"/>
+<circle cx="150" cy="240" r="10" fill="url(#spark)"/><circle cx="150" cy="240" r="2.5" fill="#fff6d0"/><circle cx="250" cy="244" r="10" fill="url(#spark)"/><circle cx="250" cy="244" r="2.5" fill="#fff6d0"/><circle cx="176" cy="232" r="10" fill="url(#spark)"/><circle cx="176" cy="232" r="2.5" fill="#fff6d0"/><circle cx="232" cy="236" r="10" fill="url(#spark)"/><circle cx="232" cy="236" r="2.5" fill="#fff6d0"/><circle cx="200" cy="226" r="10" fill="url(#spark)"/><circle cx="200" cy="226" r="2.5" fill="#fff6d0"/>
+</svg>
