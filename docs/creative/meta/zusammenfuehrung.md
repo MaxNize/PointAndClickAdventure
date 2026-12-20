@@ -17,7 +17,7 @@ Was aus welcher Quelle übernommen wurde und was sich dadurch geändert hat. Que
 | Weltlore | 8 Die Splitter und der Plan | [ressourcen.md](../story/story-outline/ressourcen.md), [nationen.md](../story/story-outline/nationen.md) |
 | Weltlore | 9 Die Homunkuli | [alchemie.md](../story/story-outline/alchemie.md), [kernidee-und-twist.md](../story/story-outline/kernidee-und-twist.md) |
 | Weltlore | 10 Die Leeren, **ohne Marionetten** | [alchemie.md](../story/story-outline/alchemie.md) |
-| Weltlore | 11 Vitas Herkunft | [figuren/vita](../figuren/vita/vita.md), [figuren/vox-atramentum-vitas-vater](../figuren/vox-atramentum-vitas-vater/vox-atramentum-vitas-vater.md) |
+| Weltlore | 11 Vitas Herkunft | [figuren/vita](../figuren/vita/vita.md), [figuren/assentior-atramentum-vitas-vater](../figuren/assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) |
 | Weltlore | Noch offen, Logiklücken | nicht ausdrücklich übernommen, aber als offene Punkte in [offene-punkte.md](offene-punkte.md), weil sie wichtig sind |
 | Änderungsvorschläge | Figuren, Welt | in die jeweiligen Dateien eingearbeitet |
 | Änderungsvorschläge | „Was sich in der Story anpassen muss“ | in [storyoutline.md](../story/story-outline/storyoutline.md) und [figuren/mitschueler](../figuren/mitschueler/mitschueler.md) umgesetzt oder als offen markiert |

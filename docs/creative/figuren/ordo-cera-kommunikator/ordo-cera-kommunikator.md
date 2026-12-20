@@ -65,4 +65,4 @@ Er ist ein enger Eingeweihter (Weltlore 6): Er kennt den Preis des Betens, weiß
 - ~~**Test-Splitter (FG-17):** Er überreicht die Splitter, die die Regierung Vita gibt, und meldet die Folgen.~~ Umgesetzt (OP-06).
 - Er notiert jede graue Dialogoption als Messwert und deutet sie falsch.
 - ~~Im Werwolf-Kapitel leitet er das Tribunal.~~ Umgesetzt als Anhörung (OP-56), die Anhörung ist gestrichen *(Fabian, 2026-12-13)*.
-- Vita erkennt ihn nicht am Gesicht. Er taucht als Einheitssilhouette immer wieder auf, und erst sein Material verrät ihn. Tinte gehört schon zu Vox Atramentum.
+- Vita erkennt ihn nicht am Gesicht. Er taucht als Einheitssilhouette immer wieder auf, und erst sein Material verrät ihn. Tinte gehört schon zu Assentior Atramentum.

@@ -40,7 +40,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | das Projekt in Trends in Alchemie mit dem [Klassenclown](../../../figuren/klassenclown/klassenclown.md) abschließen |
+| Ziel | das Projekt in Trends in Alchemie mit dem [Klassenclown](../../../figuren/dominae-feroces-klassenclown/dominae-feroces-klassenclown.md) abschließen |
 | Ort | Vorlesung Trends in Alchemie, Raum offen |
 | Braucht | `splitterkruemel` (geliehen, unter Aufsicht). Gegenstand nach Rezept: `leuchtstein`, vorläufig, noch nicht ganz fest *(Fabian, 2026-12-11)* |
 | Hinweis | |

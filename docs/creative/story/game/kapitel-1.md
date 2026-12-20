@@ -33,10 +33,10 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 
 1. **Der Mitschüler kämpft mit einer Transmutation** und fragt Vita um Hilfe, außerhalb der Vorlesung statt in ihr. Sonst bleibt das Konzept gleich: Gerettet ist er nur, wenn Vita es ohne Splitter löst (ST-28).
 2. **Freunde unterhalten sich** noch ein bisschen.
-3. **Vorlesung: Trends in Alchemie.** Für diese eine Vorlesung machen die Schüler ein Projekt und experimentieren ein bisschen herum, z. B. mit Splittern. Zwei Gruppen werden zufällig eingeteilt. Vita ist mit dem [Klassenclown](../../figuren/klassenclown/klassenclown.md) in einer Gruppe. Es gibt eine ähnliche Situation wie mit dem Mitschüler. Fabians Idee: Sie experimentieren an Splittern, und Vita muss irgendetwas übernehmen.
+3. **Vorlesung: Trends in Alchemie.** Für diese eine Vorlesung machen die Schüler ein Projekt und experimentieren ein bisschen herum, z. B. mit Splittern. Zwei Gruppen werden zufällig eingeteilt. Vita ist mit dem [Klassenclown](../../figuren/dominae-feroces-klassenclown/dominae-feroces-klassenclown.md) in einer Gruppe. Es gibt eine ähnliche Situation wie mit dem Mitschüler. Fabians Idee: Sie experimentieren an Splittern, und Vita muss irgendetwas übernehmen.
 
 4. **Zurück zum Zimmer:** Vita sieht, wie der [Kommunikator](../../figuren/ordo-cera-kommunikator/ordo-cera-kommunikator.md) in Guttas Zimmer geht, die Folge von Guttas Notiz. Sie sieht nur eine fremde Silhouette. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
-5. **Abend im Zimmer:** Die [Zimmerpartnerin](../../figuren/aemula-argentum-zimmerpartnerin/aemula-argentum-zimmerpartnerin.md) fragt: „Hast du beim Gebet nicht gefroren? Alle frieren.“ Der Spieler merkt, dass Vita anders ist. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
+5. **Abend im Zimmer:** Die [Zimmerpartnerin](../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) fragt: „Hast du beim Gebet nicht gefroren? Alle frieren.“ Der Spieler merkt, dass Vita anders ist. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
 
 **Projekt mit dem Klassenclown** *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*:
 
@@ -71,7 +71,7 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 *(Fabian, 2026-12-10)*
 
 1. **Notenvergabe** und die Ankündigung: Jetzt ist einen Monat Ferien, die verbringen alle zu Hause bei der Familie.
-2. **Letzter Abend im Zimmer** mit der [Zimmerpartnerin](../../figuren/aemula-argentum-zimmerpartnerin/aemula-argentum-zimmerpartnerin.md) und dem [Mitschüler](../../figuren/mitschueler/mitschueler.md) aus der ersten Rettung. Er ist hier noch er selbst. Wurde er nicht gerettet, ist er nach den Ferien ein Homunkulus *(Fabian, 2026-12-10, ST-33)*.
+2. **Letzter Abend im Zimmer** mit der [Zimmerpartnerin](../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) und dem [Mitschüler](../../figuren/mitschueler/mitschueler.md) aus der ersten Rettung. Er ist hier noch er selbst. Wurde er nicht gerettet, ist er nach den Ferien ein Homunkulus *(Fabian, 2026-12-10, ST-33)*.
 3. **Abschied für einen Monat** an den Toren der Akademie. Die [Mutter](../../figuren/adoptivmutter/adoptivmutter.md) holt Vita ab. Ende von Semester 1.
 
 ## Rettungen in Semester 1
@@ -123,7 +123,7 @@ Nr. 9: *Fabian, aus einem KI-Vorschlag, 2026-12-10.* Dazu die Regel *(Fabian, 20
 |---|---|
 | Name | *Albedo – Stille Gesichter* *(Fabian, 2026-12-11, OP-13)*. Früherer Arbeitstitel: Einleben in der Akademie |
 | Schuljahr | 511/512 n. Ip, zwei Semester |
-| Zitat | Stelle aus *Never Know* (Bad Omens) sinngemäß auf Deutsch, Werk ist ein Lied von Vitas Vater *(Fabian, 2026-12-10)*. Darunter steht sein Name *Vox Atramentum* *(Fabian, 2026-12-13, OP-43)*. Text und Titel: Vorschlag (KI) |
+| Zitat | Stelle aus *Never Know* (Bad Omens) sinngemäß auf Deutsch, Werk ist ein Lied von Vitas Vater *(Fabian, 2026-12-10)*. Darunter steht sein Name *Assentior Atramentum* *(Fabian, 2026-12-13, OP-43)*. Text und Titel: Vorschlag (KI) |
 | Art der Rettung | passiv oder direkt *(Fabian, 2026-12-10)*. In Semester 1 passiv *(Fabian, 2026-12-10)*. Beim Mitschüler unbewusst *(Fabian, ST-26)* |
 | Wer ist in Gefahr | siehe [Rettungen in Semester 1](#rettungen-in-semester-1) und [in Semester 2](#rettungen-in-semester-2) |
 | Wie die Gefahr entsteht | Mitschüler: Hilft Vita mit Splitter, betet er heimlich exzessiv am Meteor und wird leer *(Fabian, Änderungsvorschläge)*. Die anderen: siehe Wege zum Opfer |

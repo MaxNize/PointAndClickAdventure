@@ -1,4 +1,4 @@
-# Vox Atramentum (Vitas leiblicher Vater)
+# Assentior Atramentum (Vitas leiblicher Vater)
 
 **Status:** bestätigt (lebt, Rebellionsführer, schreibt Lieder). Dass er verfolgt wird, ist eine Idee (IDEE-01).
 
@@ -6,7 +6,7 @@
 
 - **Rolle:** Anführer der Rebellion gegen die Regierung. Glaubt, sein Kind sei tot.
 - **Kapitel:** 1 über ein Lied von ihm, aus dem das Kapitelzitat stammt *(Fabian, 2026-12-10)*. In Kapitel 3 erfährt Vita im Gespräch mit dem Professor von ihm und dem Widerstand. Gutta organisiert ein Treffen. Der Vater ist erst skeptisch, baut im Gespräch Vertrauen auf und sieht in Vita die Chance, die Regierung bloßzustellen und die Welt von den Plagen des Meteors zu befreien. Vor dem Finale ist Vita noch einmal bei ihm, und er geht mit ihr zum Meteor. Dort streitet er mit dem Professor, nennt ihn einen Verräter und sagt Vita, dass das nicht die Lösung ist und dass er sie nicht noch einmal verlieren will. Vertraut sie ihm, kommt das gute Ende *(Fabian, 2026-12-12)*.
-- **Gebetsname:** *Vox Atramentum*, „Stimme“ und „Tinte“. Als Kind wollte er gehört werden, heute schreibt er *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-43)*. Sein Name steht unter den Zitaten von Kapitel 1 (*Numquam scire*) und Kapitel 3 (*De humanitate amissa*) *(Fabian, 2026-12-13, OP-43)*.
+- **Gebetsname:** *Assentior Atramentum*, „Stimme“ und „Tinte“. Als Kind wollte er gehört werden, heute schreibt er *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-43)*. Der Wunsch bleibt gleich, *Assentior* ist nur eine besser klingende Übersetzung als *Vox* *(Fabian, 2026-12-20)*. ~~*Vox Atramentum*~~. Sein Name steht unter den Zitaten von Kapitel 1 (*Numquam scire*) und Kapitel 3 (*De humanitate amissa*) *(Fabian, 2026-12-13, OP-43)*.
 - **In einem Satz:** Ein Mann, dem man Frau und Kind genommen hat und der mit Worten zurückschlägt.
 
 ## Was feststeht
@@ -35,7 +35,7 @@
 | Vibe | verachtet die Regierung. Hoffnungslos, bis Vita auftaucht, dann kommt die Hoffnung zurück *(Fabian, aus einem KI-Vorschlag, 2026-12-13)* |
 | Werte | Aufklärung schaffen, Leute „wecken“, die Regierung bloßstellen und stürzen |
 | Funktion in der Story | Schreibt Poesie, um die Leute zu „wecken“. Schreibt über seine verlorene Familie und über die „Wahrheit“, so wie er sie sieht. |
-| Quirk | Tinte an den Fingern, schreibt mit, während er redet *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. ~~Unterschreibt seine Gedichte nie mit seinem Namen~~ (gestrichen, widerspricht dem Namen unter den Zitaten) |
+| Quirk | schreibt mit, während er redet, aber in sein imaginäres Buch. Sobald er fertig ist, „schließt“ er das Buch und packt es in seinen Gedankenpalast *(Fabian, 2026-12-20)*. ~~Tinte an den Fingern~~ ~~Unterschreibt seine Gedichte nie mit seinem Namen~~ (gestrichen, widerspricht dem Namen unter den Zitaten) |
 
 ## Beziehungen
 
@@ -54,7 +54,7 @@
 
 *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*
 
-- „Ich unterschreibe nichts. Ein Name kann sterben. Ein Lied nicht.“
+- „Ein Name kann sterben. Ein Lied nicht.“ ~~„Ich unterschreibe nichts.“~~ *(gekürzt: Fabian, aus einem KI-Vorschlag, 2026-12-20)*
 - „Sie haben mir gesagt, du hättest nie geatmet. Ich habe ihnen geglaubt. Das verzeihe ich mir nicht.“
 - (zu Gutta, am Meteor) „Du hast uns Nachrichten gebracht und dabei dein eigenes Feuer geschürt. Verräter.“
 - (zu Vita) „Das ist nicht die Lösung. Ich verliere dich nicht ein zweites Mal.“
@@ -63,7 +63,8 @@
 
 - **Asset:** keins festgelegt
 - **Leuchtfarbe:** Tintenblau, Vorschlag `#5b7cff`, passend zu *Atramentum* *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*
-- **Gebetsname:** *Vox Atramentum*, siehe Kurzprofil
+- **Geste für den Quirk:** in seiner Sprechanimation schreibt die Hand in die Luft, klappt das Buch zu und tippt an die Schläfe *(Fabian, aus einem KI-Vorschlag, 2026-12-20)*
+- **Gebetsname:** *Assentior Atramentum*, siehe Kurzprofil
 
 ## Offen
 

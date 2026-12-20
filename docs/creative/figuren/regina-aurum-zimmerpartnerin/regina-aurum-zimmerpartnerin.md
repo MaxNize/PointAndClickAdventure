@@ -1,4 +1,4 @@
-# Aemula Argentum (Vitas Zimmerpartnerin)
+# Regina Aurum (Vitas Zimmerpartnerin)
 
 **Status:** bestätigt
 
@@ -29,7 +29,7 @@
 | Vibe | nach außen begeistert, innen unsicher: Sie lebt im Schatten einer berühmten Familie *(Fabian, aus einem KI-Vorschlag, 2026-12-13)* |
 | Werte | dem Bruder nacheifern, Familie *(KI-Vorschlag)* |
 | Funktion in der Story | Lieblingsfigur des Spielers (FG-09), Spiegel der Splitter-Sucht. In Kapitel 2 der „Enabler“ vor dem Werwolf: An ihr kann der Spieler Homunkuli erahnen *(Fabian, 2026-12-11)*. Ihr Zweifel an „heilig geworden“ treibt den Fall des Bruders an *(Treffen, 2026-12-12)* |
-| Quirk | sagt dauernd „Mein Bruder sagt …“. Ab Kapitel 2 wird daraus „sagte“ *(Fabian, aus einem KI-Vorschlag, 2026-12-13)* |
+| Quirk | fragt sich immer, was ihr Bruder tun würde: „Was würde er tun …“ *(Fabian, 2026-12-20)*. Ab Kapitel 2 bricht sie den Satz öfter ab *(Fabian, aus einem KI-Vorschlag, 2026-12-20)*. ~~sagt dauernd „Mein Bruder sagt …“, ab Kapitel 2 „sagte“~~ |
 
 ## Beziehungen
 
@@ -47,8 +47,8 @@
 ## Darstellung
 
 - **Asset:** keins festgelegt. Kandidatin aus dem NPC-Pool: Lena oder Yara (Mitschülerinnen), nur als Vorlage für die Grafik. Ihr Name ist der Gebetsname.
-- **Gebetsname:** *Aemula Argentum*, „Nacheiferin“ und „Silber“. Sie wollte glänzen wie ihr Bruder und wurde Zweite *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
-- **Leuchtfarbe:** Silberweiß, Vorschlag `#dfe6f0`, als Gegensatz zum Gold, zu dem sie vielleicht wird *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Wird der Meteor silbern (RS-01), muss sie neu gewählt werden.
+- **Gebetsname:** *Regina Aurum*, „Königin“ und „Gold“. Beim Urwunsch wünschte sie sich innere Stärke, weil sie ihr selbst fehlte *(Fabian, 2026-12-20)*. *Aurum* passt, obwohl Gold im Spiel für Leere und Tod steht: Die Stärke, die sie sich wünschte, „kam“ vom Meteor, eher als Placebo-Effekt *(Fabian, 2026-12-20)*. ~~*Aemula Argentum*, „Nacheiferin“ und „Silber“~~
+- **Leuchtfarbe:** Silberweiß, Vorschlag `#dfe6f0`, als Gegensatz zum Gold, zu dem sie vielleicht wird *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Bleibt auch mit dem Namen *Aurum* *(Fabian, 2026-12-20)*. Wird der Meteor silbern (RS-01), muss sie neu gewählt werden.
 
 ## Offen
 
@@ -60,3 +60,4 @@
 - Drei Stufen derselben Sucht: Zimmerpartnerin (beginnt), Vita (wird gefüllt), Professor (leer).
 - Rettung ohne Kampf: Vita hilft ihr, ein Problem ohne Splitter zu lösen.
 - Der Nachklang am Ende von Kapitel 1 spiegelt den ersten Abend: gleicher Raum, ein Jahr später, eine Person mehr.
+- Wird sie im Werwolf-Fall gerettet, fragt sie einmal „Was würde *ich* tun?“ statt „Was würde er tun …“.

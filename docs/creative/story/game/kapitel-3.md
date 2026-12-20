@@ -1,6 +1,6 @@
 # Kapitel 3: Alles kommt zusammen
 
-**Zitat:** „Die einen tragen Kronen, die andern knien im Staub …“ aus *De humanitate amissa* von Vox Atramentum *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-80)*, siehe [kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-3).
+**Zitat:** „Die einen tragen Kronen, die andern knien im Staub …“ aus *De humanitate amissa* von Assentior Atramentum *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-80)*, siehe [kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-3).
 
 Ausgelagert aus [kapitel.md](kapitel.md), dort stehen Grundsätze und Vorlage. Die Story im Überblick: [storyoutline.md](../story-outline/storyoutline.md#4-kapitel-2-und-3). Brief, Angebot und Enden: [storyoutline.md](../story-outline/storyoutline.md#5-gegen-ende-der-brief), Abschnitte 5 bis 7.
 

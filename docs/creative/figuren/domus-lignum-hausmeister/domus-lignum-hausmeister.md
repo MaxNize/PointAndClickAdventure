@@ -27,7 +27,7 @@
 ## Beziehungen
 
 - **+** Gutta, sein Schöpfer. Das Wesen, durch seinen Splitter-Kern: Es schützt Vita durch ihn und spricht beim Ausbrennen aus ihm *(Fabian, 2026-12-12)*.
-- **−** Aemula Argentum (die Zimmerpartnerin) misstraut ihm ab Kapitel 2 *(Fabian, 2026-12-11)*.
+- **−** Regina Aurum (die Zimmerpartnerin) misstraut ihm ab Kapitel 2 *(Fabian, 2026-12-11)*.
 
 ## Was er als Homunkulus weiß
 

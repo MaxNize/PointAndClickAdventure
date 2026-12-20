@@ -1,6 +1,6 @@
 # Figuren: Übersicht
 
-Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](README.md), dort wird an ihr weitergearbeitet. Steht der Gebetsname fest, trägt der Ordner den Gebetsnamen und dahinter die Rolle in der Story, z. B. `vox-atramentum-vitas-vater/`. Die Überschrift lautet dann „Vox Atramentum (Vitas leiblicher Vater)“. Nur der lateinische Name wäre verwirrend. Ohne Gebetsnamen heißt der Ordner nach der heutigen Rolle *(Fabian, 2026-12-13)*.
+Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](README.md), dort wird an ihr weitergearbeitet. Steht der Gebetsname fest, trägt der Ordner den Gebetsnamen und dahinter die Rolle in der Story, z. B. `assentior-atramentum-vitas-vater/`. Die Überschrift lautet dann „Assentior Atramentum (Vitas leiblicher Vater)“. Nur der lateinische Name wäre verwirrend. Ohne Gebetsnamen heißt der Ordner nach der heutigen Rolle *(Fabian, 2026-12-13)*.
 
 **Status:** *bestätigt* heißt, die Figur und ihre Rolle sind entschieden (Details können offen sein). *Vorschlag* heißt, die Figur ist eine Idee, z. B. aus den Charakterkonzepten. *Asset* heißt, es gibt Grafik, aber noch keine Rolle.
 
@@ -10,7 +10,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 |---|---|---|---|
 | Vita | Protagonistin, Erstjährige, Wirt des Wesens | bestätigt | [vita.md](vita/vita.md) |
 | Cognitio Gutta (der Professor) | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut ab dem „ausbreiten“ des Werwolf-Homunkulus, ganz am Ende von Kapitel 2 (Fabian, 2026-12-11, **Mahmud mitsehen**), ist schon länger Infospion des Widerstands, verfolgt aber seinen eigenen Plan mit dem Meteor (Fabian, 2026-12-11, **Mahmud mitsehen**, **Benedict mitsehen**, OP-52), und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26). Hält die Vorlesungen *Religion* und *Incendiumkunde* (Fabian, 2026-12-10) | bestätigt | [cognitio-gutta-professor.md](cognitio-gutta-professor/cognitio-gutta-professor.md) |
-| Aemula Argentum (Vitas Zimmerpartnerin) | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [aemula-argentum-zimmerpartnerin.md](aemula-argentum-zimmerpartnerin/aemula-argentum-zimmerpartnerin.md) |
+| Regina Aurum (Vitas Zimmerpartnerin) | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [regina-aurum-zimmerpartnerin.md](regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) |
 | Der Mitschüler | in Kapitel 1 in Gefahr, unbewusste Rettung | bestätigt | [mitschueler.md](mitschueler/mitschueler.md) |
 | Das Wesen | im Meteor, spricht nie selbst | bestätigt | [das-wesen.md](das-wesen/das-wesen.md) |
 
@@ -20,9 +20,9 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 |---|---|---|---|
 | Die Adoptivmutter (und der Adoptivvater) | lieben Vita, lenken sie gegen Geld zur Alchemie, Box mit Brief | bestätigt | [adoptivmutter.md](adoptivmutter/adoptivmutter.md) |
 | Vitas leibliche Mutter | gab ihre ganze Seele für Vitas Leben, tot | bestätigt | [vitas-mutter.md](vitas-mutter/vitas-mutter.md) |
-| Vox Atramentum (Vitas leiblicher Vater) | *Vox Atramentum* (Fabian, 2026-12-12). Lebt, glaubt Vita tot, führt die Rebellion an. Trifft Vita in Kapitel 3 und geht mit ihr ins Finale. Dichter als Idee | bestätigt | [vox-atramentum-vitas-vater.md](vox-atramentum-vitas-vater/vox-atramentum-vitas-vater.md) |
+| Assentior Atramentum (Vitas leiblicher Vater) | *Assentior Atramentum* (Fabian, 2026-12-20). Lebt, glaubt Vita tot, führt die Rebellion an. Trifft Vita in Kapitel 3 und geht mit ihr ins Finale. Dichter als Idee | bestätigt | [assentior-atramentum-vitas-vater.md](assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) |
 | Die Mutter des Professors | hat sich durch Beten geleert, Kern seiner Vorgeschichte | bestätigt | [mutter-des-professors.md](mutter-des-professors/mutter-des-professors.md) |
-| Requies Pix (Bruder der Zimmerpartnerin) | Top-Absolvent, leer gebetet, zu Gold, offiziell „heilig geworden“, als Replika ausgestellt (Treffen, 2026-12-12). Gebetsname *Requies Pix*, schrieb das Lied *Exustus* (Fabian, 2026-12-12) | bestätigt | [requies-pix-bruder-der-zimmerpartnerin.md](requies-pix-bruder-der-zimmerpartnerin/requies-pix-bruder-der-zimmerpartnerin.md) |
+| Sonorum Penna (Bruder der Zimmerpartnerin) | Top-Absolvent, leer gebetet, zu Gold, offiziell „heilig geworden“, als Replika ausgestellt (Treffen, 2026-12-12). Schrieb das Lied *Exustus* (Fabian, 2026-12-12). Gebetsname *Sonorum Penna* (Fabian, 2026-12-20) | bestätigt | [sonorum-penna-bruder-der-zimmerpartnerin.md](sonorum-penna-bruder-der-zimmerpartnerin/sonorum-penna-bruder-der-zimmerpartnerin.md) |
 
 ## Welt und Macht
 
@@ -52,7 +52,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Der Schulbully | diplomatischer Bully aus reicher Familie, verachtet Vita. Talent mit Splitter. Mobbt in Kapitel 1, Woche 4 das arme Mädchen, in Semester 2 selbst in Gefahr (Fabian, 2026-12-10) | Vorschlag | [schulbully.md](schulbully/schulbully.md) |
 | Der Schleimer | Mitläufer des Bullys. Rettung in Kapitel 1, Semester 2, Woche 14 in der Plakettenkunde (Fabian, 2026-12-10) | Vorschlag | [schleimer.md](schleimer/schleimer.md) |
 | Das arme Mädchen | wird gemobbt, nimmt alles hin. In Kapitel 1, Woche 4 vom Bully gemobbt, passive Rettung (Fabian, 2026-12-10) | Vorschlag | [armes-maedchen.md](armes-maedchen/armes-maedchen.md) |
-| Der Klassenclown | gute Laune, mit allen gut außer dem Bully. In Kapitel 1, Woche 2 mit Vita in einer Projektgruppe und ähnlich in Gefahr wie der Mitschüler (Fabian, 2026-12-10) | Vorschlag | [klassenclown.md](klassenclown/klassenclown.md) |
+| Dominae Feroces (Klassenclown) | gute Laune, mit allen gut außer dem Bully. In Kapitel 1, Woche 2 mit Vita in einer Projektgruppe und ähnlich in Gefahr wie der Mitschüler (Fabian, 2026-12-10) | Vorschlag | [dominae-feroces-klassenclown.md](dominae-feroces-klassenclown/dominae-feroces-klassenclown.md) |
 | Der Schüler mit kranker Mutter | Kapitel 1, Woche 6: Vita bringt ihm einen Brief. Sonst gibt er seine Seele für die Mutter (Fabian, 2026-12-10). Vielleicht aus dem NPC-Pool | Vorschlag, Datei fehlt | – |
 | Der ehrgeizige Mitschüler | Kapitel 1, Prüfungswoche: Glänzt Vita nicht, wird er Talent und wird zu Gold, offiziell „heilig geworden“ (Fabian, 2026-12-10, Begriff: Treffen, 2026-12-12). Vielleicht aus dem NPC-Pool | Vorschlag, Datei fehlt | – |
 | Der Lehrling | Nebenfigur, Rolle offen | Asset | [lehrling.md](lehrling/lehrling.md) |
