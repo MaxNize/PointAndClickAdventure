@@ -88,7 +88,7 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete. **Vorschlag (KI):**
 ### Personen an der Akademie
 
 - Professor Cognitio Gutta, der Strippenzieher. *(Benedict)* Er gaukelt der Regierung vor, leer zu sein, und forscht verdeckt unter dem Deckmantel ihres Programms rund um den Meteor. Neuer Vorname statt *Ovatio*. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
-- Vorschläge aus den Charakterkonzepten: Heilkunde-Professorin, Professor für Alchemiekommunikation, Professor für Organisation im Alchemieteam, Kommunikator zwischen Akademie und Regierung. Siehe [uebersicht.md](../../figuren/uebersicht.md).
+- Vorschläge aus den Charakterkonzepten: Heilkunde-Professorin, Professor für Alchemie, Professor für Organisation im Alchemieteam, Kommunikator zwischen Akademie und Regierung. Siehe [uebersicht.md](../../figuren/uebersicht.md).
 - Offen (NA-09): Wer leitet die Akademie, wie ist die Rangfolge? Der Erzalchemist ist als Asset da.
 
 **Vorschlag (KI):** Die Akademie hat ein eigenes Interesse am Schweigen, weil ihr Ruf am Meteor hängt (ST-22).

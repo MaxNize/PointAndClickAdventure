@@ -102,7 +102,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 |---|---|
 | Ziel | dem Schüler mit kranker Mutter einen Brief bringen: Seiner Mutter geht es besser *(Fabian)* |
 | Ort | |
-| Braucht | `brief-kranke-mutter`, den der [Professor für Alchemiekommunikation](../../../figuren/professor-alchemie/professor-alchemie.md) weitergibt *(Fabian)*, und `klaerwasser` *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
+| Braucht | `brief-kranke-mutter`, den der [Professor für Alchemie](../../../figuren/iuvare-sal-professor-alchemie/iuvare-sal-professor-alchemie.md) weitergibt *(Fabian)*, und `klaerwasser` *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
 | Hinweis | Die Wirkung von Klärwasser kennt Vita aus Woche 1. Der Empfänger packt schon für die Heimreise: Es eilt, ohne Zeitlimit *(ebenso)* |
 | Lösung | Der Brief ist unterwegs nass geworden. Vita kombiniert ihn mit Klärwasser, das Wasser löst sich von der Tinte. Dann fragt sie herum, wer der Empfänger ist *(ebenso)* |
 | Ergebnis | Rettung 4. Zum Dank gibt der Schüler ihr ein `heilkraut` von zu Hause, für K1-R06 *(ebenso)* |

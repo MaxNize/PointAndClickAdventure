@@ -10,7 +10,7 @@
 
 **Entschieden:** Zwei neue Rezepte kommen ins Rezeptbuch. Beigebracht werden sie in der ersten Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-12)*. Richtung: unsichtbar oder getarnt sein, um z. B. geheime Gespräche zu belauschen oder einen Gegenstand irgendwohin zu schmuggeln *(Fabian, Idee)*.
 
-**Übernommen** *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*: ein Rezept für Vita, eins für Gegenstände. Beigebracht vom Professor für Alchemiekommunikation, der Fortgeschrittene Alchemie hält. Jedes hat ein Gegenmittel aus Kapitel 1. So entsteht ein kleines Regelsystem, das der Spieler durchschauen kann.
+**Übernommen** *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*: ein Rezept für Vita, eins für Gegenstände. Beigebracht vom Professor für Alchemie, der Fortgeschrittene Alchemie hält. Jedes hat ein Gegenmittel aus Kapitel 1. So entsteht ein kleines Regelsystem, das der Spieler durchschauen kann.
 
 | Rezept | Wirkung | Gegenmittel | Gebraucht in |
 |---|---|---|---|

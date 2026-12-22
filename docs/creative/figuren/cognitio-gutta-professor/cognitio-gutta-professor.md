@@ -71,7 +71,7 @@
 - **±** die Heilkunde-Professorin: gemeinsame Aufsicht über den Krankenflügel *(Fabian, 2026-12-11)*
 - **±** Hausmeister und Bibliothekarin: seine Homunkuli *(Fabian)*
 - **±** Gründerfamilie: nach außen treu und „leer“, in Wahrheit nutzt er ihr Programm für sich *(Treffen)*
-- **−** Professor für Alchemiekommunikation mag ihn nicht *(Konzeptidee)*. Der Kommunikator tut nur so, als sei er gut mit ihm *(Konzeptidee)*.
+- **−** Iuvare Sal (Professor für Alchemie) mag ihn nicht *(Konzeptidee)*: Ihm fällt auf, dass Guttas Lieblingsschüler immer stiller werden. Er hält das für zu viel Druck *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Der Kommunikator tut nur so, als sei er gut mit ihm *(Konzeptidee)*.
 
 ## Was er weiß
 

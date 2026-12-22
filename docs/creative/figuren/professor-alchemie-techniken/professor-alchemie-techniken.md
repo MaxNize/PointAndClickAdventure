@@ -17,11 +17,11 @@
 | Vibe | Entspannt, lässt kreativen Spielraum. |
 | Werte | Wenn Mühe drinsteckt, kann es nicht durchfallen. |
 | Funktion in der Story | Feel-Good-Charakter. Kommt zur ersten Vorlesung nicht, Vita sucht ihn im Professorenzimmer. Zeigt dann, dass normale Alchemie nur in Gleichwertiges verwandelt und der Meteor in Wertvolleres *(Fabian, 2026-12-10)*. |
-| Quirk | Versteht sich gut mit dem Professor für Alchemiekommunikation. |
+| Quirk | Versteht sich gut mit dem Professor für Alchemie. |
 
 ## Beziehungen
 
-- **+** Professor für Alchemiekommunikation, Schüler, die sich Mühe geben *(KI-Vorschlag)*
+- **+** Iuvare Sal (Professor für Alchemie), Schüler, die sich Mühe geben *(KI-Vorschlag)*
 - **−** Schüler, die sich mit Splittern oder Beten am Meteor die Arbeit sparen *(KI-Vorschlag)*
 
 ## Offen

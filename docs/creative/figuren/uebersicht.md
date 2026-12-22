@@ -38,7 +38,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
 | Die Heilkunde-Professorin | nett, aber hart, guter und böser Cop. Hält *Heilkunde* in Kapitel 1, Semester 2 (Fabian, 2026-12-10) | Vorschlag | [heilkunde-professorin.md](heilkunde-professorin/heilkunde-professorin.md) |
-| Der Professor für Alchemie (früher: Alchemiekommunikation) | der coole Professor, mag Gutta nicht. Hält die Vorlesung *Grundlagen der Alchemie*, erste Vorlesung in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-alchemie.md](professor-alchemie/professor-alchemie.md) |
+| Iuvare Sal (Professor für Alchemie) | der coole Professor, mag Gutta nicht. Hält die Vorlesung *Grundlagen der Alchemie*, erste Vorlesung in Kapitel 1 (Fabian, 2026-12-10) | bestätigt | [iuvare-sal-professor-alchemie.md](iuvare-sal-professor-alchemie/iuvare-sal-professor-alchemie.md) |
 | Der Professor für Alchemie-Techniken (früher: Organisation) | entspannt, „Mühe fällt nicht durch“. Hält die Vorlesung *Alchemie-Techniken* in Kapitel 1 (Fabian, 2026-12-10) | Vorschlag | [professor-alchemie-techniken.md](professor-alchemie-techniken/professor-alchemie-techniken.md) |
 | Fabula Membrana (die Bibliothekarin, der Werwolf) | die Bibliothekarin aus dem NPC-Pool. Gebetsname *Fabula Membrana* (Fabian, 2026-12-22). In Semester 3 schwermütig im Krankenflügel, betet sich in den Ferien leer (OP-57). Der Professor macht sie dann zum Homunkulus, beim Erschaffen sagt sie „ausbreiten“ (Fabian, 2026-12-11, OP-53) | bestätigt | [fabula-membrana-bibliothekarin.md](fabula-membrana-bibliothekarin/fabula-membrana-bibliothekarin.md) |
 | Der Meister | Rolle offen, nicht der Aufpasser der Regierung | Asset | [meister.md](meister/meister.md) |
@@ -48,9 +48,9 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
-| Der Schulbully | diplomatischer Bully aus reicher Familie, verachtet Vita. Talent mit Splitter. Mobbt in Kapitel 1, Woche 4 das arme Mädchen, in Semester 2 selbst in Gefahr (Fabian, 2026-12-10) | Vorschlag | [schulbully.md](schulbully/schulbully.md) |
+| Plus Argentum (der Schulbully) | diplomatischer Bully aus reicher Familie, verachtet Vita. Talent mit Splitter. Mobbt in Kapitel 1, Woche 4 das arme Mädchen, in Semester 2 selbst in Gefahr (Fabian, 2026-12-10) | bestätigt | [plus-argentum-schulbully.md](plus-argentum-schulbully/plus-argentum-schulbully.md) |
 | Der Schleimer | Mitläufer des Bullys. Rettung in Kapitel 1, Semester 2, Woche 14 in der Plakettenkunde (Fabian, 2026-12-10) | Vorschlag | [schleimer.md](schleimer/schleimer.md) |
-| Das arme Mädchen | wird gemobbt, nimmt alles hin. In Kapitel 1, Woche 4 vom Bully gemobbt, passive Rettung (Fabian, 2026-12-10) | Vorschlag | [armes-maedchen.md](armes-maedchen/armes-maedchen.md) |
+| Venia Argilla (das arme Mädchen) | wird gemobbt, nimmt alles hin. In Kapitel 1, Woche 4 vom Bully gemobbt, passive Rettung (Fabian, 2026-12-10) | bestätigt | [venia-argilla-armes-maedchen.md](venia-argilla-armes-maedchen/venia-argilla-armes-maedchen.md) |
 | Dominae Feroces (Klassenclown) | gute Laune, mit allen gut außer dem Bully. In Kapitel 1, Woche 2 mit Vita in einer Projektgruppe und ähnlich in Gefahr wie der Mitschüler (Fabian, 2026-12-10) | bestätigt | [dominae-feroces-klassenclown.md](dominae-feroces-klassenclown/dominae-feroces-klassenclown.md) |
 | Fides Stannum (der neue Freund) | in Kapitel 1 angeteast (erste Vorlesung neben Vita, Jahresabschlussfeier), weder zu retten noch zu verlieren. In Kapitel 2 Vitas neuer Freund. Merkt als Erster, dass mit der Bibliothekarin etwas nicht stimmt, und wird selbst verdächtig (Fabian, 2026-12-11, OP-49, OP-60) | bestätigt | [fides-stannum-neuer-freund.md](fides-stannum-neuer-freund/fides-stannum-neuer-freund.md) |
 | Audacia Ferrum (die neue Freundin) | wie Fides in Kapitel 1 angeteast, seine beste Freundin. Glaubt ihm nicht und schämt sich später (Fabian, 2026-12-11, OP-49, 2026-12-22) | bestätigt | [audacia-ferrum-neue-freundin.md](audacia-ferrum-neue-freundin/audacia-ferrum-neue-freundin.md) |
@@ -88,7 +88,7 @@ Leibliche Mutter ── gab ihre Seele ──▶ Vita ◀── glaubt sie tot �
 | FG-05 | Wer ist die falsche Fährte? | der Kommunikator: Stalker-Vibes und Hyperfokus auf Vita ziehen den Verdacht von Gutta ab |
 | FG-07, FG-08 | Wie viele Personen sind in Gefahr, wer, in welcher Reihenfolge? | aus dem Freundeskreis: Mitschüler (K1), armes Mädchen oder Klassenclown, Zimmerpartnerin (spät). Klassenclown in Kapitel 1 entschieden (Fabian, 2026-12-10) |
 | FG-09 | Gibt es ein Lieblingsopfer? | die Zimmerpartnerin |
-| FG-10 | Wer hilft im guten Ende? | Heilkunde-Professorin, Professor für Alchemiekommunikation, gerettete Freunde, der leibliche Vater |
+| FG-10 | Wer hilft im guten Ende? | Heilkunde-Professorin, Professor für Alchemie, gerettete Freunde, der leibliche Vater |
 | FG-11 | Bekommt das Wesen eine Figur? | nur Licht, Geräusch und eine zu lange Silhouette im Finale |
 | FG-17 | Wer gibt Vita die Test-Splitter? | Der Professor, wenn die Regierung es will (Weltlore 7). Übergabe durch Gutta oder den Kommunikator. **Benedict mitsehen.** |
 | OP-11 | Zu viele Figuren für ein kurzes Spiel? | siehe [meta/offene-punkte.md](../meta/offene-punkte.md) |

@@ -34,7 +34,7 @@
 - **+** Regierung. Gutta, aber nur gespielt *(Konzeptidee)*. Gemeinsam laden sie Vita zum Anwesen der Gründerfamilie ein *(Fabian, 2026-12-11)*.
 - **±** Vita: Hyperfokus, beobachtet sie, gibt ihr Splitter *(Fabian, OP-06)*. In Kapitel 3 ahnt er, dass sich etwas aufbaut, und meldet es *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-72)*.
 - **−** Fides Stannum (der neue Freund): Als der laut über die Bibliothekarin redet, fragt er ihn sehr freundlich, was er damit meint. Seitdem hat Fides Angst vor ihm *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
-- **−** Der Professor für Alchemie, der Schüler vor ihm schützt *(KI-Vorschlag)*
+- **−** Iuvare Sal (Professor für Alchemie), der Schüler vor ihm schützt *(KI-Vorschlag)*
 
 ## Was er weiß
 

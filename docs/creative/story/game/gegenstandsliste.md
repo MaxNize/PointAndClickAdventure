@@ -19,7 +19,7 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 | leuchtstein | Leuchtstein | alchemie | – | Rezept aus Woche 1 | K1-R03 (vorläufig), K1-R04, K2-R01, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
 | pruefungsstueck | Prüfungsstück: richtig zusammengesetzte Figur, Form offen | quest (Vorschlag) | 1 (Vorschlag) | P-R01, entsteht beim Trennen und Neuverbinden in der Aufnahmeprüfung | P-R01, Abgabe in der Prüfung | Fabian, aus einem KI-Vorschlag |
 | pruefungspreis | Prüfungspreis, Form offen | quest (Vorschlag) | 1 (Vorschlag) | Prüfung in Semester 1, Woche 19 (K1-R05) | K1-R08 | Fabian |
-| brief-kranke-mutter | Brief über die kranke Mutter | quest (Vorschlag) | 1 (Vorschlag) | Professor für Alchemiekommunikation gibt ihn in Woche 6 weiter | K1-R07 | Fabian |
+| brief-kranke-mutter | Brief über die kranke Mutter | quest (Vorschlag) | 1 (Vorschlag) | Professor für Alchemie gibt ihn in Woche 6 weiter | K1-R07 | Fabian |
 | abgebrochener-schluessel | Abgebrochener Schlüssel | quest (Vorschlag) | 1 (Vorschlag) | Professorenzimmer, Woche 1 | K1-R01, mit `bindeleim` zum `lagerschluessel` | Fabian, aus einem KI-Vorschlag |
 | lagerschluessel | Schlüssel zum Materiallager | quest (Vorschlag) | 1 (Vorschlag) | K1-R01 aus Schlüssel und Bindeleim, bleibt danach beim Professor | K1-R01 | Fabian, aus einem KI-Vorschlag |
 | lagernotiz | Notiz: Zugang zum Materiallager mit Erlaubnis des Professors | quest (Vorschlag) | 1 (Vorschlag) | Professor für Organisation nach K1-R01, er darf den Schlüssel nicht hergeben | K1-R06, K2-R06 | Fabian |

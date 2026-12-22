@@ -21,7 +21,7 @@
 
 ## Beziehungen
 
-- **+** Schulbully
+- **+** Plus Argentum (Schulbully)
 - **−** alle, die der Schulbully verachtet *(KI-Vorschlag)*
 
 ## Ideen (KI-Vorschlag)

@@ -15,7 +15,7 @@ Alle Rätsel sind Entwurf, übernommen aus einem Vorschlag (KI) *(Fabian, aus ei
 | Ziel | die erste Übung in Fortgeschrittener Alchemie bestehen |
 | Ort | Vorlesungsraum Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-11)* |
 | Braucht | `klaerwasser`, `leuchtstein` |
-| Hinweis | Der Professor für Alchemiekommunikation hält die Vorlesung *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Er zeigt beide neuen Rezepte und sagt, was sie aufhebt: Licht die Tinktur, Klärwasser den Lack |
+| Hinweis | Der Professor für Alchemie hält die Vorlesung *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Er zeigt beide neuen Rezepte und sagt, was sie aufhebt: Licht die Tinktur, Klärwasser den Lack |
 | Lösung | Er hat drei Übungsgegenstände mit Tarnlack versteckt und steht selbst mit Schattentinktur in einer dunklen Ecke. Vita macht die Gegenstände mit Klärwasser sichtbar und findet ihn mit Leuchtstein. |
 | Ergebnis | `schattentinktur` und `tarnlack` im Rezeptbuch *(Fabian, 2026-12-12)* |
 | Splitter | löst die Übung sofort, Lack und Schatten zerfallen zu Goldstaub, der Professor lobt Vita vor allen |

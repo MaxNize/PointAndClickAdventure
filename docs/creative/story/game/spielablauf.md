@@ -57,7 +57,7 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | **K1-M08 Ärger im Gang** (S1, W4) | K1-A16 | Geh dazwischen. | Der Bully geht | – |
 | | K1-A17 | Sprich mit dem Mädchen. | Gespräch zu Ende | Rettung 3, wenn Vita sie mitnimmt |
 | | | *Szene:* Zeitsprung über Woche 5 | | |
-| **K1-M09 Post von zu Hause** (S1, W6) | K1-A18 | Hol die Post beim Professor für Alchemiekommunikation ab. | Brief im Inventar | – |
+| **K1-M09 Post von zu Hause** (S1, W6) | K1-A18 | Hol die Post beim Professor für Alchemie ab. | Brief im Inventar | – |
 | | K1-A19 | Bring den Brief zu seinem Empfänger. | Brief übergeben, `heilkraut` im Inventar | K1-R07, Rettung 4 |
 | | | *Szene:* Zeitsprung bis Woche 19 | | |
 | **K1-M10 Die Prüfungswoche** (S1, W19) | K1-A20 | Lös deine Prüfungsaufgabe. | Prüfung abgegeben, `pruefungspreis` im Inventar, Splitter als Lob vom Kommunikator *(Fabian, 2026-12-13)* | K1-R05, Rettung 5, wenn Vita glänzt |

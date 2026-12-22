@@ -44,7 +44,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **De humanitate amissa** | „Von der verlorenen Menschlichkeit“, Lied von Assentior Atramentum, Vitas Vater. Aus ihm stammt das Zitat von Kapitel 3 (Fabian, OP-80). |
 | **Einheitssilhouette** | Wie Vita Fremde sieht: alle gleich. Die eigene Silhouette kommt mit der Beziehung. |
 | **Numquam scire** | **Vorschlag (KI):** „Niemals wissen“, Titel des Lieds von Vitas Vater, aus dem das Zitat von Kapitel 1 stammt. |
-| **Grundlagen der Alchemie** | Vorlesung des Professors für Alchemiekommunikation. Die erste Vorlesung in Semester 1, Woche 1, ist der Einstieg ins Spiel. |
+| **Grundlagen der Alchemie** | Vorlesung des Professors für Alchemie. Die erste Vorlesung in Semester 1, Woche 1, ist der Einstieg ins Spiel. |
 | **Religion** | Vorlesung von Professor Gutta. Die erste beginnt mit einem Ausflug zum Meteor und dem Einführungsgebet. |
 | **Alchemie-Techniken** | Vorlesung des Professors für Organisation. Zeigt, dass normale Alchemie nur Gleichwertiges schafft und der Meteor Wertvolleres. |
 | **Trends in Alchemie** | Vorlesung in Kapitel 1, Woche 2. Die Schüler machen in zwei zufälligen Gruppen ein Projekt und experimentieren, z. B. mit Splittern. |
@@ -55,7 +55,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Incendiumkunde** | Vorlesung von Gutta über den Meteor, nach den Lügen der Regierung. |
 | **Heilkunde** | Vorlesung der Heilkunde-Professorin. Lehrt „Schwermut“ als Krankheit. |
 | **Plakettenkunde** | Vorlesung über Gebetsnamen: Urwunsch und Material auf der Plakette lesen. |
-| **Fortgeschrittene Alchemie** | Vorlesung ab Kapitel 2, Semester 3, beim Professor für Alchemiekommunikation. Bringt Schattentinktur und Tarnlack. |
+| **Fortgeschrittene Alchemie** | Vorlesung ab Kapitel 2, Semester 3, beim Professor für Alchemie. Bringt Schattentinktur und Tarnlack. |
 | **Schattentinktur** | Rezept aus Kapitel 2: Wer sie aufträgt, verschwindet im Schatten. Licht hebt sie auf. |
 | **Tarnlack** | Rezept aus Kapitel 2: Ein Gegenstand, der stillliegt, wird unsichtbar. Klärwasser löst ihn. |
 | **Akademieverweis** | Strafe im Werwolf-Fall: Wer angeklagt wird, darf die Akademie auf Lebenszeit nicht mehr betreten, auch Erwachsene, die dort dann nicht mehr arbeiten dürfen. Ein unschuldig Verwiesener will sich wieder „rein beten“ und wird zum Heiligen (Fabian, 2026-12-13). |

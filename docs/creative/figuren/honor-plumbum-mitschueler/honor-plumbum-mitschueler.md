@@ -62,4 +62,4 @@
 
 ## Ideen (KI-Vorschlag)
 
-- Überschneidung mit dem armen Mädchen prüfen (beide arm, beide unter Druck). Eine Figur könnte die andere ersetzen.
+- Bleibt vom armen Mädchen getrennt: Er will zu viel, sie will nichts mehr *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.

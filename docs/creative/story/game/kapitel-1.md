@@ -15,7 +15,7 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 *(Fabian, 2026-12-10)*
 
 1. **Zitat** aus einem Lied von Vitas Vater ([kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-1)).
-2. **Erste Vorlesung: Grundlagen der Alchemie.** Das Spiel beginnt mit Semester 1, Woche 1. Der Professor ist noch nicht da. Es ist der [Professor für Alchemiekommunikation](../../figuren/professor-alchemie/professor-alchemie.md), er hat also ein anderes Fach als geplant.
+2. **Erste Vorlesung: Grundlagen der Alchemie.** Das Spiel beginnt mit Semester 1, Woche 1. Der Professor ist noch nicht da. Es ist der [Professor für Alchemie](../../figuren/iuvare-sal-professor-alchemie/iuvare-sal-professor-alchemie.md), früher als Professor für Alchemiekommunikation geplant *(Fabian, 2026-12-22)*.
 3. **Gespräch mit Mitschülern**, um sie kennenzulernen.
 4. **Der Professor kommt herein**, dann eine Vorstellungsrunde.
 5. **Er zeigt Rezepte**, die auch im Rezeptbuch der Schüler stehen, und zeigt ihre Wirkung.
@@ -54,14 +54,14 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 - **Woche 3:** kleiner Zeitsprung, wird nicht gespielt.
 - **Woche 4:**
   1. **Erste Vorlesung: Geschichte der Alchemie** bei einer Professorin (wer, ist offen). Die Klasse muss die Geschichtsbücher in der Bibliothek abholen und ausleihen (vielleicht ein Rätsel).
-  2. **Nach der Vorlesung** bekommt Vita mit, dass das [arme Mädchen](../../figuren/armes-maedchen/armes-maedchen.md) vom [Schulbully](../../figuren/schulbully/schulbully.md) gemobbt wird. Sie geht dazwischen. Es stellt sich heraus: Sie wird gemobbt, weil ihre Familie arm ist. Hier liegt eine der passiven Rettungen *(Fabian, 2026-12-10)*, Ablauf in der Tabelle unten (Nr. 3).
+  2. **Nach der Vorlesung** bekommt Vita mit, dass das [arme Mädchen](../../figuren/venia-argilla-armes-maedchen/venia-argilla-armes-maedchen.md) vom [Schulbully](../../figuren/plus-argentum-schulbully/plus-argentum-schulbully.md) gemobbt wird. Sie geht dazwischen. Es stellt sich heraus: Sie wird gemobbt, weil ihre Familie arm ist. Hier liegt eine der passiven Rettungen *(Fabian, 2026-12-10)*, Ablauf in der Tabelle unten (Nr. 3).
 
 ## Semester 1, Woche 5 bis zur Notenvergabe
 
 *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
 
 - **Woche 5:** Zeitsprung.
-- **Woche 6:** Botengang (Nr. 4). Briefe von zu Hause kommen an. Den Brief gibt der Professor für Alchemiekommunikation weiter, der sich für Schüler einsetzt.
+- **Woche 6:** Botengang (Nr. 4). Briefe von zu Hause kommen an. Den Brief gibt der Professor für Alchemie weiter, der sich für Schüler einsetzt.
 - **Woche 7 bis 18:** Zeitsprung. Ein Semester dauert etwa fünf Monate, also etwa 20 Wochen *(Fabian, 2026-12-10)*.
 - **Woche 19, Prüfungswoche:** Prüfung, bei der der Kommunikator nach Talenten sucht (Nr. 5). In derselben Prüfung zeigt sich, ob der Mitschüler aus eigener Kraft besteht (ST-28). Die Prüfung liegt kurz vor dem Abschluss, damit die Nachhilfe Zeit hat *(Fabian, aus einem KI-Vorschlag, 2026-12-10, ersetzt Woche 8)*. Nach der Prüfung lobt der Kommunikator Vita und gibt ihr einen Splitter *(Fabian, 2026-12-13, OP-06, ersetzt „in Semester 2“)*.
 - **Woche 20:** Abschluss von Semester 1.
@@ -112,7 +112,7 @@ Nr. 2 bis 5: *Fabian, aus KI-Vorschlägen, 2026-12-10*. Nr. 5 zieht dabei den Bl
 |---|---|---|---|---|---|
 | 6 | 3 | Schüler mit Schulden der Familie | gibt ihm im Tausch etwas Wertvolles, im Hauptablauf, nicht als Nebenaufgabe | meldet sich beim Kommunikator als Talent, bekommt Splitter, wird leer, Homunkulus | 4, 2 |
 | 7 | 6 | Freund eines verletzten Schülers | braut nach einem Unfall in Alchemie-Techniken rechtzeitig einen Heiltrank (Rätsel) | wünscht am Meteor die Heilung, gibt dafür fast seine ganze Seele, Homunkulus | 3 |
-| 8 | 10 | [Schulbully](../../figuren/schulbully/schulbully.md) | Er wird stiller und netter, was wie Besserung aussieht. Er will Vitas Splitter für einen Talent-Test, sie gibt ihn nicht her. Er fällt durch und verliert den Status. | besteht mit ihrem Splitter, braucht immer mehr, wird leer, Homunkulus | 2 |
+| 8 | 10 | [Schulbully](../../figuren/plus-argentum-schulbully/plus-argentum-schulbully.md) | Er wird stiller und netter, was wie Besserung aussieht. Er will Vitas Splitter für einen Talent-Test, sie gibt ihn nicht her. Er fällt durch und verliert den Status. | besteht mit ihrem Splitter, braucht immer mehr, wird leer, Homunkulus | 2 |
 | 9 | 14 | [Schleimer](../../figuren/schleimer/schleimer.md) | In der Plakettenkunde liest jeder seinen Gebetsnamen vor. Sein Urwunsch ist peinlich, z. B. *Placere* („gefallen“), der Bully-Kreis lacht. Vita liest ihren Namen direkt danach vor und lenkt das Lachen auf sich, oder sie sagt etwas Gutes über seinen Namen. | betet nachts am Meteor einen erneuten Wunsch, um seinen Namen zu verfälschen, das kostet viel Seele, Homunkulus | 6 |
 
 Nr. 9: *Fabian, aus einem KI-Vorschlag, 2026-12-10.* Dazu die Regel *(Fabian, 2026-12-10)*: Der Wunsch auf der Plakette lässt sich mit einem erneuten Wunsch nur verfälschen, nicht ersetzen. Das kostet viel Seele. Damit ist auch NA-16 beantwortet.
