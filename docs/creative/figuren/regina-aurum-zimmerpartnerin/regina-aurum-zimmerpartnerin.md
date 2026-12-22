@@ -29,7 +29,7 @@
 | Vibe | nach außen begeistert, innen unsicher: Sie lebt im Schatten einer berühmten Familie *(Fabian, aus einem KI-Vorschlag, 2026-12-13)* |
 | Werte | dem Bruder nacheifern, Familie *(KI-Vorschlag)* |
 | Funktion in der Story | Lieblingsfigur des Spielers (FG-09), Spiegel der Splitter-Sucht. In Kapitel 2 der „Enabler“ vor dem Werwolf: An ihr kann der Spieler Homunkuli erahnen *(Fabian, 2026-12-11)*. Ihr Zweifel an „heilig geworden“ treibt den Fall des Bruders an *(Treffen, 2026-12-12)* |
-| Quirk | fragt sich immer, was ihr Bruder tun würde: „Was würde er tun …“ *(Fabian, 2026-12-20)*. Ab Kapitel 2 bricht sie den Satz öfter ab *(Fabian, aus einem KI-Vorschlag, 2026-12-20)*. ~~sagt dauernd „Mein Bruder sagt …“, ab Kapitel 2 „sagte“~~ |
+| Quirk | fragt sich immer, was ihr Bruder tun würde: „Was würde er tun …“ *(Fabian, 2026-12-20)*. Ab Kapitel 2 bricht sie den Satz öfter ab *(Fabian, aus einem KI-Vorschlag, 2026-12-20)*. ~~sagt dauernd „Mein Bruder sagt …“, ab Kapitel 2 „sagte“~~ Rettet Vita sie, fragt sie einmal „Was würde *ich* tun?“ *(Fabian, aus einem KI-Vorschlag, 2026-12-22)* |
 
 ## Beziehungen
 
@@ -39,25 +39,34 @@
 ## Was sie weiß
 
 - über die Seele: nichts
-- über ihren Bruder: offiziell „heilig geworden“. Sie glaubt es nicht. Im Fall des Bruders findet sie nur heraus, dass er am Meteor war und „heilig geworden“ hier etwas anderes heißt. Dass er tot ist, weiß sie nicht sicher. *(Treffen, 2026-12-12)*
+- über ihren Bruder: offiziell „heilig geworden“. Sie glaubt es nicht. Im Fall des Bruders findet sie nur heraus, dass er am Meteor war und „heilig geworden“ hier etwas anderes heißt. Dass er tot ist, weiß sie nicht sicher. *(Treffen, 2026-12-12)* Beim Abschied in Kapitel 3 erzählt Vita ihr, was mit ihm passiert ist *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
+- über das Wesen: nichts, auch nach dem Abschied in Kapitel 3 *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - über Splitter: Sie hält sie für ein Geschenk an Talente und nutzt sie wie eine Sucht. Den Preis kennt sie nicht. *(Fabian, ST-19)*
 - über Homunkuli: kein Wort dafür. Ab dem Werwolf-Fall ahnt sie mit Vita, dass manche „nicht mehr sie selbst“ sind. *(Fabian)*
 - über Vita: Ihr fällt in Kapitel 1 auf, dass Vita beim Gebet nicht friert. *(Fabian, 2026-12-10)*
 
+## Sprechproben
+
+*(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+
+- (Prolog, erster Abend) „Mit so einem Splitter geht einfach alles! Mein Bruder hat Sachen gemacht, die stehen in keinem Rezeptbuch.“
+- (Kapitel 2, Semester 3, Woche 17, allein mit dem Splitter) „Nur noch dieses eine Mal. Was würde er …“
+- (Kapitel 2, über ihren Bruder) „Heilig? Er konnte nicht mal beim Essen stillsitzen. So jemand wird nicht einfach heilig, Vita.“
+- (Kapitel 2, Fall des Bruders, bietet ihren Splitter an) „Nimm meinen Splitter. Dann ist es vorbei, und wir müssen nicht mehr darüber nachdenken.“
+
 ## Darstellung
 
-- **Asset:** keins festgelegt. Kandidatin aus dem NPC-Pool: Lena oder Yara (Mitschülerinnen), nur als Vorlage für die Grafik. Ihr Name ist der Gebetsname.
+- **Asset:** bewusst offen, volle Freiheit für das Asset-Team *(Fabian, 2026-12-22)*
+- **Materialname, solange unbekannt:** keiner. Sie stellt sich im Prolog sofort vor *(Fabian, 2026-12-22)*.
 - **Gebetsname:** *Regina Aurum*, „Königin“ und „Gold“. Beim Urwunsch wünschte sie sich innere Stärke, weil sie ihr selbst fehlte *(Fabian, 2026-12-20)*. *Aurum* passt, obwohl Gold im Spiel für Leere und Tod steht: Die Stärke, die sie sich wünschte, „kam“ vom Meteor, eher als Placebo-Effekt *(Fabian, 2026-12-20)*. ~~*Aemula Argentum*, „Nacheiferin“ und „Silber“~~
 - **Leuchtfarbe:** Silberweiß, Vorschlag `#dfe6f0`, als Gegensatz zum Gold, zu dem sie vielleicht wird *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Bleibt auch mit dem Namen *Aurum* *(Fabian, 2026-12-20)*. Wird der Meteor silbern (RS-01), muss sie neu gewählt werden.
 
 ## Offen
 
-- **ST-19:** Wird ihr spätes Kapitel die Splitter-Sucht? (zurückgestellt, Fabian)
-- **W-06:** Wie zeigt man ihren Verfall, ohne den Preis der Splitter zu früh zu verraten?
+*(keine offenen Fragen zur Figur)*
 
 ## Ideen (KI-Vorschlag)
 
 - Drei Stufen derselben Sucht: Zimmerpartnerin (beginnt), Vita (wird gefüllt), Professor (leer).
 - Rettung ohne Kampf: Vita hilft ihr, ein Problem ohne Splitter zu lösen.
 - Der Nachklang am Ende von Kapitel 1 spiegelt den ersten Abend: gleicher Raum, ein Jahr später, eine Person mehr.
-- Wird sie im Werwolf-Fall gerettet, fragt sie einmal „Was würde *ich* tun?“ statt „Was würde er tun …“.

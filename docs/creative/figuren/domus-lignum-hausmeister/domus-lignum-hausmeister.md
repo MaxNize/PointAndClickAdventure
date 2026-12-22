@@ -27,6 +27,7 @@
 ## Beziehungen
 
 - **+** Gutta, sein Schöpfer. Das Wesen, durch seinen Splitter-Kern: Es schützt Vita durch ihn und spricht beim Ausbrennen aus ihm *(Fabian, 2026-12-12)*.
+- **±** Fabula Membrana (die Bibliothekarin), ab Semester 4 auch ein Homunkulus: Am Gebetstag stehen beide am Meteor, ohne zu beten, danach gehen sie Richtung Kellerflügel (K2-R10) *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-95)*.
 - **−** Regina Aurum (die Zimmerpartnerin) misstraut ihm ab Kapitel 2 *(Fabian, 2026-12-11)*.
 
 ## Was er als Homunkulus weiß
