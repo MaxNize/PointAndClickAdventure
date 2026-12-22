@@ -29,7 +29,8 @@
 
 ## Beziehungen
 
-- **+** Schleimer, reiche Familien
+- **+** Placere Mel (Schleimer): Der steht neben ihm, weil er dort sicher ist *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
+- **+** reiche Familien
 - **−** Vita, armes Mädchen
 - **−** Dominae Feroces (Klassenclown): Der Bully lacht nie mit Leuten, nur über sie *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
 

@@ -16,19 +16,38 @@
 - Zum späten Kapitel ist er seit sechs Monaten weg. *(Fabian, ST-20)*
 - Er wurde nicht durch einen Homunkulus ersetzt: Er wurde beim Beten sofort zu Gold, der Professor kam zu spät *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-02)*.
 - Sein Gold steht als Replika der Heiligen in der Akademie, weil seine Familie berühmt ist. Das Gold der anderen kommt in den Tresor *(Treffen, 2026-12-12; Fabian, OP-82)*.
+- **Wie er leer wurde:** durch die Splitter, die er als Talent bekam. Genau die bietet Regina Vita bei jedem Rätsel an. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+
+## Charakter
+
+| Feld | Inhalt |
+|---|---|
+| Vibe | vor anderen strahlend und unruhig. Im Notizbuch wird er gegen Ende still und bekommt Angst. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)* |
+| Quirk | Summt ständig eine Melodie. Regina fällt erst später auf, wann er damit aufhörte. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)* |
+
+## Beziehungen
+
+- **+** Regina Aurum (Zimmerpartnerin): seine jüngere Schwester, er ist ihr großes Vorbild *(Fabian, ST-18, ST-20)*
+
+## Sprechproben
+
+Er tritt nicht selbst auf. Die Sätze stehen im Notizbuch, oder Regina erinnert sich daran. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+
+- (Regina erinnert sich) „Mit einem Splitter schreibt sich ein Lied von allein, Kleine.“
+- (Notizbuch, früh) „Heute wieder der Beste. Der Splitter war warm. Ich habe den ganzen Weg gesummt.“
+- (Notizbuch, später) „Ich habe das Lied zu Ende geschrieben. Es ist gut, glaube ich. Ich merke es nicht mehr.“
+- (Notizbuch, letzte Seite, K2-R04) „Die Wächter reden, wenn sie glauben, allein zu sein. Ich gehe heute Nacht noch einmal hin. Vielleicht kommt es zurück.“
 
 ## Darstellung
 
+- **Asset:** bewusst offen, volle Freiheit für das Asset-Team *(Fabian, 2026-12-22, gilt für alle Figuren)*
+- **Urwunsch:** Er wollte Lieder schreiben, die bleiben. Geblieben sind ein Lied im Notizbuch und seine goldene Statue. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+- **Anspielung:** Der Liedtitel *Exustus* reicht, die Anspielung über *Requies* fällt weg. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **Gebetsname:** *Sonorum Penna*, „Feder der Klänge“ *(Fabian, 2026-12-20)*. Vorname *Sonorum* ist der Wunsch (Klänge), Nachname *Penna* das Material (Feder), so passt der Name zur Regel aus NA-15 *(Fabian, aus einem KI-Vorschlag, 2026-12-20, OP-96)*. Unter diesem Namen steht er auch als Autor von *Exustus*. ~~*Penna Sonorum*~~ ~~*Requies Pix*, „Ruhe“ und „Pech“~~
 
 ## Offen
 
-- **Wie wurde er leer?** Davon hängt ab, was seine Schwester im Fall des Bruders findet. Vorschlag (KI): durch die Splitter, die er als Talent bekam.
-  **Antwort:**
-- **Was wünschte er sich beim Urwunsch?** Bei *Requies Pix* war es Ruhe, er bekam die ewige Ruhe als Heiliger. Für den neuen Namen fehlt das. Vorschlag (KI): Er wollte Lieder schreiben, die bleiben. Bitter: Geblieben ist nur ein Lied im Notizbuch und seine goldene Statue.
-  **Antwort:**
-- **Fällt die Anspielung auf Noah weg?** *Requies* („Ruhe“) spielte auf den Sänger von *Burning Out* an, die Vorlage für das Zitat von Kapitel 2. Vorschlag (KI): Ja. Die Vorlage bleibt im Liedtitel *Exustus* erkennbar, der neue Name passt besser zu einem Liedschreiber.
-  **Antwort:**
+*(keine offenen Fragen zur Figur)*
 
 ## Ideen (KI-Vorschlag)
 

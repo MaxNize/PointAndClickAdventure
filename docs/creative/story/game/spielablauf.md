@@ -44,7 +44,7 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | **K1-M02 Ausflug zum Meteor** (S1, W1) | K1-A04 | Geh mit Professor Gutta zum Meteor. | Vita ist am Incendium | Vorlesung Religion |
 | | K1-A05 | Sprich das Einführungsgebet. | Gebet gesprochen, Splitter als „Förderung“ | Gutta notiert: Sie hat nicht gefröstelt |
 | | K1-A06 | Sprich mit deinen Mitschülern. | Gespräch zurück in der Akademie | – |
-| **K1-M03 Wo bleibt der Professor?** (S1, W1) | K1-A07 | Such den Professor für Organisation. | Er ist gefunden, `lagernotiz` im Inventar | K1-R01 |
+| **K1-M03 Wo bleibt der Professor?** (S1, W1) | K1-A07 | Such den Professor für Alchemie-Techniken. | Er ist gefunden, `lagernotiz` im Inventar | K1-R01 |
 | | K1-A08 | Geh zur Vorlesung Alchemie-Techniken. | Vorlesung zu Ende, Ende von Woche 1 | – |
 | **K1-M04 Eine Bitte um Hilfe** (S1, W2) | K1-A09 | Hilf deinem Mitschüler bei seiner Transmutation. | Transmutation gelungen | K1-R02, Rettung 1 nur ohne Splitter |
 | | K1-A10 | Sprich mit deinen Freunden. | Gespräch zu Ende | – |

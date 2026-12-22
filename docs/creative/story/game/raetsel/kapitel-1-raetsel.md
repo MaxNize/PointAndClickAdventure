@@ -10,7 +10,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | den Professor für Organisation finden, damit die Vorlesung Alchemie-Techniken beginnt *(Fabian)* |
+| Ziel | den Professor für Alchemie-Techniken finden, damit die Vorlesung Alchemie-Techniken beginnt *(Fabian)* |
 | Ort | Professorenzimmer *(Fabian)*, daneben das Materiallager *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
 | Braucht | `abgebrochener-schluessel`, `bindeleim` *(ebenso)* |
 | Hinweis | Die Wirkung von Bindeleim zeigt der Professor in der ersten Vorlesung *(ebenso)* |
@@ -88,7 +88,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 | Ziel | nach einem Unfall in Alchemie-Techniken rechtzeitig einen Heiltrank brauen |
 | Ort | Unfallort offen, dazu das Materiallager *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
 | Braucht | `lagernotiz` (K1-R01), `klaerwasser`, `heiltrank`, `heilkraut` (K1-R07), daraus `starker-heiltrank` *(ebenso)* |
-| Hinweis | Die Heiltränke der [Heilkunde-Professorin](../../../figuren/heilkunde-professorin/heilkunde-professorin.md) stehen im Rezeptbuch, Heilkunde läuft ab Woche 5. Der Schüler aus K1-R07 sagt über das Heilkraut: „Meine Mutter schwört darauf.“ *(ebenso)* |
+| Hinweis | Die Heiltränke der [Heilkunde-Professorin](../../../figuren/sanare-spina-heilkunde-professorin/sanare-spina-heilkunde-professorin.md) stehen im Rezeptbuch, Heilkunde läuft ab Woche 5. Der Schüler aus K1-R07 sagt über das Heilkraut: „Meine Mutter schwört darauf.“ *(ebenso)* |
 | Lösung | Vita zeigt dem [Hausmeister](../../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) die Lagernotiz, er schließt das Materiallager auf *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Sie reinigt die Wunde mit Klärwasser. Der Heiltrank allein reicht bei der schweren Wunde nicht. Im Inventar mit dem Heilkraut kombiniert, ergibt er den `starker-heiltrank`, der hilft *(ebenso)*. Hier läuft das Schuljahr zusammen. |
 | Ergebnis | Rettung 7: Der Freund des Verletzten wünscht sich die Heilung nicht am Meteor. |
 | Splitter | Verwandlung: Die Wunde schließt sich ohne Heilkraut, die Narbe schimmert golden. Rettung 7 zählt trotzdem, der Freund muss nicht beten. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |

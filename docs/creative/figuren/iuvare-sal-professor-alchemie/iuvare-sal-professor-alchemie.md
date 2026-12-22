@@ -26,7 +26,7 @@
 
 ## Beziehungen
 
-- **+** die Schüler, besonders die, die sonst keiner fördert (Vita, Venia Argilla) *(KI-Vorschlag)*. Versteht sich gut mit dem Professor für Organisation *(Konzept)*.
+- **+** die Schüler, besonders die, die sonst keiner fördert (Vita, Venia Argilla) *(KI-Vorschlag)*. Versteht sich gut mit Creare Creta (Professor für Alchemie-Techniken) *(Konzept)*.
 - **−** Cognitio Gutta (Strippenzieher-Professor): Ihm fällt auf, dass Guttas Lieblingsschüler immer stiller werden. Er hält das für zu viel Druck. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **−** Ordo Cera (Kommunikator) *(KI-Vorschlag)*
 

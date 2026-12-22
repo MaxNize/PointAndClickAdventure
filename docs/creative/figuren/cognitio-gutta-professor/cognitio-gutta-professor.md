@@ -68,7 +68,7 @@
 - **+** seine Mutter, „Talente“ wie Vita
 - **+** Vita: Er mag sie wirklich, wie eine gute Schülerin, und benutzt sie trotzdem *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
 - **+** der Widerstand und Vitas Vater: Er ist schon länger ihr Infospion, verfolgt aber ein eigenes Ziel *(Fabian, OP-52)*. Er bietet Vita das Treffen mit ihrem Vater an *(Fabian, OP-66)*.
-- **±** die Heilkunde-Professorin: gemeinsame Aufsicht über den Krankenflügel *(Fabian, 2026-12-11)*
+- **±** Sanare Spina (Heilkunde-Professorin): gemeinsame Aufsicht über den Krankenflügel *(Fabian, 2026-12-11)*. Dass er ihr die Leitung abgenommen hat, kränkt sie. Sie merkt, dass die Kranken schweigen, sobald er da ist *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
 - **±** Hausmeister und Bibliothekarin: seine Homunkuli *(Fabian)*
 - **±** Gründerfamilie: nach außen treu und „leer“, in Wahrheit nutzt er ihr Programm für sich *(Treffen)*
 - **−** Iuvare Sal (Professor für Alchemie) mag ihn nicht *(Konzeptidee)*: Ihm fällt auf, dass Guttas Lieblingsschüler immer stiller werden. Er hält das für zu viel Druck *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Der Kommunikator tut nur so, als sei er gut mit ihm *(Konzeptidee)*.

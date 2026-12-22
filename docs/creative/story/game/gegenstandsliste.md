@@ -22,7 +22,7 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 | brief-kranke-mutter | Brief über die kranke Mutter | quest (Vorschlag) | 1 (Vorschlag) | Professor für Alchemie gibt ihn in Woche 6 weiter | K1-R07 | Fabian |
 | abgebrochener-schluessel | Abgebrochener Schlüssel | quest (Vorschlag) | 1 (Vorschlag) | Professorenzimmer, Woche 1 | K1-R01, mit `bindeleim` zum `lagerschluessel` | Fabian, aus einem KI-Vorschlag |
 | lagerschluessel | Schlüssel zum Materiallager | quest (Vorschlag) | 1 (Vorschlag) | K1-R01 aus Schlüssel und Bindeleim, bleibt danach beim Professor | K1-R01 | Fabian, aus einem KI-Vorschlag |
-| lagernotiz | Notiz: Zugang zum Materiallager mit Erlaubnis des Professors | quest (Vorschlag) | 1 (Vorschlag) | Professor für Organisation nach K1-R01, er darf den Schlüssel nicht hergeben | K1-R06, K2-R06 | Fabian |
+| lagernotiz | Notiz: Zugang zum Materiallager mit Erlaubnis des Professors | quest (Vorschlag) | 1 (Vorschlag) | Professor für Alchemie-Techniken nach K1-R01, er darf den Schlüssel nicht hergeben | K1-R06, K2-R06 | Fabian |
 | heilkraut | Heilkraut von zu Hause | quest (Vorschlag) | 1 (Vorschlag) | Dank des Schülers aus K1-R07 | K1-R06, mit `heiltrank` kombiniert | Fabian, aus einem KI-Vorschlag |
 | starker-heiltrank | Starker Heiltrank | quest (Vorschlag) | 1 (Vorschlag) | Kombination aus `heiltrank` und `heilkraut` im Inventar, kein Rezept | K1-R06 | Fabian, aus einem KI-Vorschlag |
 | krankenliste | Abschrift: Namen der Schwermütigen im Krankenflügel | quest | 1 | K2-R02, für Gutta aufgeschrieben | K2-R08 | Fabian, aus einem KI-Vorschlag |

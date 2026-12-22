@@ -33,7 +33,7 @@
 
 ## Beziehungen
 
-- **+** Vita, Honor Plumbum (der Mitschüler, ab Kapitel 1). Ihr Bruder, ihr Vorbild *(Fabian, ST-20)*.
+- **+** Vita, Honor Plumbum (der Mitschüler, ab Kapitel 1). Ihr Bruder Sonorum Penna, ihr Vorbild *(Fabian, ST-20)*. Er summte ständig, ihr fällt erst später auf, wann er damit aufhörte *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
 - **−** Der Hausmeister: Ab Kapitel 2 misstraut sie ihm, seit Vita ihr erzählt hat, wie er nachts reglos am Meteor stand *(Fabian, 2026-12-11)*.
 
 ## Was sie weiß

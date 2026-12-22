@@ -46,7 +46,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Numquam scire** | **Vorschlag (KI):** „Niemals wissen“, Titel des Lieds von Vitas Vater, aus dem das Zitat von Kapitel 1 stammt. |
 | **Grundlagen der Alchemie** | Vorlesung des Professors für Alchemie. Die erste Vorlesung in Semester 1, Woche 1, ist der Einstieg ins Spiel. |
 | **Religion** | Vorlesung von Professor Gutta. Die erste beginnt mit einem Ausflug zum Meteor und dem Einführungsgebet. |
-| **Alchemie-Techniken** | Vorlesung des Professors für Organisation. Zeigt, dass normale Alchemie nur Gleichwertiges schafft und der Meteor Wertvolleres. |
+| **Alchemie-Techniken** | Vorlesung des Professors für Alchemie-Techniken. Zeigt, dass normale Alchemie nur Gleichwertiges schafft und der Meteor Wertvolleres. |
 | **Trends in Alchemie** | Vorlesung in Kapitel 1, Woche 2. Die Schüler machen in zwei zufälligen Gruppen ein Projekt und experimentieren, z. B. mit Splittern. |
 | **Geschichte der Alchemie** | Vorlesung bei einer Professorin (wer, ist offen), ab Kapitel 1, Woche 4. Die Bücher dafür leiht die Klasse in der Bibliothek aus. |
 | **Notenvergabe** | Ende eines Semesters. Bis zur Notenvergabe von Semester 1 verteilen sich dessen Rettungen. Wer sich stark geleert hat, bekommt schlechtere Noten (ab Semester 3). |

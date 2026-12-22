@@ -29,7 +29,7 @@
 ## Beziehungen
 
 - **+** Vita, Klassenclown
-- **−** Schleimer *(KI-Vorschlag)*
+- **−** Placere Mel (Schleimer) *(KI-Vorschlag)*
 - **−** Plus Argentum (Schulbully): mobbt sie wegen ihrer armen Familie. Rettet Vita ihn in Semester 2, lässt er sie in Ruhe *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
 
 ## Sprechproben

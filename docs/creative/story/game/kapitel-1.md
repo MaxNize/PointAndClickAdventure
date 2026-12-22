@@ -23,7 +23,7 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 7. **Zweite Vorlesung: Religion** bei [Professor Gutta](../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md). Als Einstieg ein Ausflug zum Meteor.
 8. **Einführungsgebet am Meteor.** Gutta notiert sich, dass Vita nicht gefröstelt hat. Danach gibt er ihr einen Splitter als „Förderung“ für Talente *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06)*.
 9. **Zurück in der Akademie:** Gespräch mit Mitschülern.
-10. **Dritte Vorlesung: Alchemie-Techniken** beim [Professor für Organisation](../../figuren/professor-alchemie-techniken/professor-alchemie-techniken.md). Er kommt nicht. Vita sucht ihn im Professorenzimmer (Rätsel).
+10. **Dritte Vorlesung: Alchemie-Techniken** beim [Professor für Alchemie-Techniken](../../figuren/creare-creta-professor-alchemie-techniken/creare-creta-professor-alchemie-techniken.md). Er kommt nicht. Vita sucht ihn im Professorenzimmer (Rätsel).
 11. **Sie findet ihn, die Vorlesung beginnt.** Er zeigt: Normale Alchemie verwandelt nur in Gleichwertiges. Der Meteor ist besonders, mit ihm kann man etwas in einen wertvolleren Gegenstand formen.
 12. **Ende der Vorlesung, Woche 1 ist vorbei.**
 
@@ -98,7 +98,7 @@ Nr. 2 bis 5: *Fabian, aus KI-Vorschlägen, 2026-12-10*. Nr. 5 zieht dabei den Bl
 - **Ab jetzt** merkt man bei manchen, nicht bei vielen, dezent, dass sie leerer werden.
 - **Neue Vorlesungen** *(Fabian, aus KI-Vorschlägen)*:
   - ***Incendiumkunde*** bei [Gutta](../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md): was der Meteor ist, nach den Lügen der Regierung (der Meteor als Geschenk, die Heiligen, Leere als „Schwermut“). Gutta lehrt Lügen, die er durchschaut. Beim zweiten Durchgang hört man das bei jedem Satz.
-  - ***Heilkunde*** bei der [Heilkunde-Professorin](../../figuren/heilkunde-professorin/heilkunde-professorin.md): „Schwermut“ als Krankheit, es gibt mehr Fälle. Ihre Heiltränke stehen im Rezeptbuch, das braucht Rettung 7.
+  - ***Heilkunde*** bei der [Heilkunde-Professorin](../../figuren/sanare-spina-heilkunde-professorin/sanare-spina-heilkunde-professorin.md): „Schwermut“ als Krankheit, es gibt mehr Fälle. Ihre Heiltränke stehen im Rezeptbuch, das braucht Rettung 7.
   - ***Plakettenkunde:*** Gebetsnamen lesen, Urwunsch und Material. Erklärt, wie Vita Fremde über ihre Materialnamen erkennt.
 - **Wochen:** Incendiumkunde ab Woche 2, Heilkunde ab Woche 5 (vor Rettung 7), Plakettenkunde ab Woche 13 (vor Rettung 9) *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
 - **Woche 20, Ende:** nach Jahresabschlussfeier und Nachklang sieht Vita nachts den [Hausmeister](../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) reglos am Meteor stehen. Er betet nicht. Er dreht sich zu ihr um. Schnitt. Ein offenes Ende, das Kapitel 2 anteasert *(Fabian, aus einem KI-Vorschlag)*.
@@ -113,7 +113,7 @@ Nr. 2 bis 5: *Fabian, aus KI-Vorschlägen, 2026-12-10*. Nr. 5 zieht dabei den Bl
 | 6 | 3 | Schüler mit Schulden der Familie | gibt ihm im Tausch etwas Wertvolles, im Hauptablauf, nicht als Nebenaufgabe | meldet sich beim Kommunikator als Talent, bekommt Splitter, wird leer, Homunkulus | 4, 2 |
 | 7 | 6 | Freund eines verletzten Schülers | braut nach einem Unfall in Alchemie-Techniken rechtzeitig einen Heiltrank (Rätsel) | wünscht am Meteor die Heilung, gibt dafür fast seine ganze Seele, Homunkulus | 3 |
 | 8 | 10 | [Schulbully](../../figuren/plus-argentum-schulbully/plus-argentum-schulbully.md) | Er wird stiller und netter, was wie Besserung aussieht. Er will Vitas Splitter für einen Talent-Test, sie gibt ihn nicht her. Er fällt durch und verliert den Status. | besteht mit ihrem Splitter, braucht immer mehr, wird leer, Homunkulus | 2 |
-| 9 | 14 | [Schleimer](../../figuren/schleimer/schleimer.md) | In der Plakettenkunde liest jeder seinen Gebetsnamen vor. Sein Urwunsch ist peinlich, z. B. *Placere* („gefallen“), der Bully-Kreis lacht. Vita liest ihren Namen direkt danach vor und lenkt das Lachen auf sich, oder sie sagt etwas Gutes über seinen Namen. | betet nachts am Meteor einen erneuten Wunsch, um seinen Namen zu verfälschen, das kostet viel Seele, Homunkulus | 6 |
+| 9 | 14 | [Schleimer](../../figuren/placere-mel-schleimer/placere-mel-schleimer.md) | In der Plakettenkunde liest jeder seinen Gebetsnamen vor. Sein Urwunsch ist peinlich, z. B. *Placere* („gefallen“), der Bully-Kreis lacht. Vita liest ihren Namen direkt danach vor und lenkt das Lachen auf sich, oder sie sagt etwas Gutes über seinen Namen. | betet nachts am Meteor einen erneuten Wunsch, um seinen Namen zu verfälschen, das kostet viel Seele, Homunkulus | 6 |
 
 Nr. 9: *Fabian, aus einem KI-Vorschlag, 2026-12-10.* Dazu die Regel *(Fabian, 2026-12-10)*: Der Wunsch auf der Plakette lässt sich mit einem erneuten Wunsch nur verfälschen, nicht ersetzen. Das kostet viel Seele. Damit ist auch NA-16 beantwortet.
 

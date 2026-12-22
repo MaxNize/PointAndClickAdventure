@@ -48,7 +48,7 @@ Die Regel erlaubt einmal pro Woche. **Vorschlag:** Sie brach die Regel heimlich,
 Die Charakterkonzepte bringen acht neue Figuren, dazu Familie, Gründerfamilie und Assets. Jede Figur kostet Grafik, Dialoge und Hinweise. **Vorschlag:**
 
 - ~~Mitschüler aus Kapitel 1 und armes Mädchen prüfen: zusammenlegen oder klar trennen.~~ Entschieden: trennen *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
-- Die zwei Feel-Good-Professoren zu einem zusammenlegen, wenn es eng wird.
+- ~~Die zwei Feel-Good-Professoren zu einem zusammenlegen, wenn es eng wird.~~ Entschieden: getrennt lassen *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
 - Vorhandene Assets für neue Rollen nutzen (Meister, Erzalchemist, Lehrling, NPC-Pool).
 - Die Einheitssilhouette spart Grafik für Nebenfiguren, die Vita kaum kennt.
 

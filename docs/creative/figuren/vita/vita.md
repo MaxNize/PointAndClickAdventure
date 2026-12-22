@@ -44,7 +44,7 @@
 - **+** Cura Lana (Adoptivmutter), Regina Aurum (Zimmerpartnerin), Honor Plumbum (Mitschüler), Venia Argilla (armes Mädchen) und Klassenclown *(KI-Vorschlag)*. Ab Kapitel 2 die zwei neuen Freunde Fides Stannum und Audacia Ferrum *(Fabian, OP-49)*.
 - **+** Ihr Vater: erst skeptisch, dann vertraut er ihr. Im guten Ende vertraut sie ihm und lehnt das Angebot ab. *(Fabian, 2026-12-12)*
 - **±** Gutta: ihr Lehrer und Förderer. Nach seinen Notizen im Labor vertraut sie ihm nicht mehr und geht allein zum Widerstand. *(Fabian, 2026-12-12, OP-74)*
-- **−** Plus Argentum (Schulbully) und der Schleimer verachten sie *(Konzeptidee)*. Rettet sie den Bully, dankt er ihr nie und gibt ihr die Schuld *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
+- **−** Plus Argentum (Schulbully) und Placere Mel (Schleimer) verachten sie *(Konzeptidee)*. Rettet sie den Bully, dankt er ihr nie und gibt ihr die Schuld. Rettet sie den Schleimer, lacht er nicht mehr über sie *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
 - Beobachtet von: Professor Gutta, Kommunikator, Regierung
 
 ## Was Vita weiß
