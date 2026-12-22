@@ -1,6 +1,6 @@
-# Die Mutter des Professors
+# Constans Lapis (die Mutter des Professors)
 
-**Status:** bestätigt (Name offen)
+**Status:** bestätigt *(Fabian, 2026-12-23)*
 
 ## Kurzprofil
 
@@ -14,12 +14,23 @@
 - Die Gründerfamilie erzählt ihm, sie habe falsch gebetet, und er könne sie retten, wenn er dem Meteor treu lebt. *(Fabian, Weltlore 7)* Er durchschaut die Lüge. Sie bleibt sein Motiv. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
 - Sein Urwunsch war Arznei für sie. Sie wurde zu einem einzigen Tropfen (*Gutta*). *(Benedict, FG-16)*
 - Sie ist tot und liegt als Gold im Tresor der Gründerfamilie. *(Mahmud und Fabian, 2026-12-09)*
+- **Jeden Tag beten, obwohl nur einmal pro Woche erlaubt ist:** Sie brach die Regel heimlich, wie später Honor Plumbum. Darum ist die Lüge der Gründerfamilie, sie habe „falsch gebetet“, halb wahr. *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-19)*
+- **Gold ist nicht umkehrbar:** Ihr Sohn wollte sie zurückholen, das geht nicht *(Fabian, 2026-12-12, OP-38)*. Im guten Ende zerfällt auch ihr Gold *(Fabian, 2026-12-13)*.
+
+## Sprechproben
+
+*(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+
+- (Gutta erinnert sich) „Nur noch einmal, Cognitio. Morgen geht es mir besser.“
+
+## Darstellung
+
+- **Asset:** bewusst offen, volle Freiheit für das Asset-Team *(Fabian, 2026-12-22, gilt für alle Figuren)*
+- **Gebetsname:** *Constans Lapis*, „beständig“ und „Stein“. Sie ging jeden Tag denselben Weg zum Meteor. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
 
 ## Offen
 
-- **OP-19:** „Jeden Tag gepilgert“ widerspricht der Regel „einmal pro Woche“. Vorschlag (KI): Die Regel gab es damals noch nicht, oder sie brach sie heimlich wie der Mitschüler. Das zweite macht sie zum Vorbild für den Mitschüler.
-- **OP-38** ist entschieden: Ihr Sohn will sie aus Gold zurückholen. Im guten Ende versucht er es, der Wunsch ist zu groß, er wird selbst zu Gold. Gold ist nicht umkehrbar, der körperliche Teil fehlt komplett *(Fabian, 2026-12-12)*.
-- Name, Gebetsname.
+*(keine offenen Fragen zur Figur)*
 
 ## Ideen (KI-Vorschlag)
 

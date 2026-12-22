@@ -1,6 +1,6 @@
-# Vitas leibliche Mutter
+# Spes Linum (Vitas leibliche Mutter)
 
-**Status:** bestätigt (Name offen)
+**Status:** bestätigt *(Fabian, 2026-12-23)*
 
 ## Kurzprofil
 
@@ -16,14 +16,24 @@
 - Ihr Wunsch war Vitas Leben. Darum heißt Vita so. *(Benedict, ST-04)*
 - Ihr Mann wusste, was sie vorhatte, und wollte sie abhalten. *(Fabian, Weltlore 11)*
 - Die Geschichte wurde vertuscht. *(Benedict, FG-02)*
+- **Ihr Körper** wurde zu Gold. Sie steht heimlich im Tresor der Gründerfamilie, eine goldene Frau mit leeren Armen. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+- **Wie die Regierung von Vita erfuhr:** Ein Wächter am Meteor hörte das tote Kind schreien und meldete es. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+
+## Sprechproben
+
+*(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+
+- (ihr Wunsch am Meteor, K3-R02) „Nimm alles. Aber lass sie atmen.“
+
+## Darstellung
+
+- **Asset:** bewusst offen, volle Freiheit für das Asset-Team *(Fabian, 2026-12-22, gilt für alle Figuren)*
+- **Gebetsname:** *Spes Linum*, „Hoffnung“ und „Leinen“. Das Tuch, in dem sie ihr Kind zum Meteor trug. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
 
 ## Offen
 
-- Name, Gebetsname.
-- Wurde ihr Körper zu Gold? Nach den Regeln zahlt der Körper, wenn die Seele leer ist (AL-11). Liegt sie im Tresor der Gründerfamilie?
-- Wie hat die Regierung von Vita erfahren und sie an sich genommen?
+*(keine offenen Fragen zur Figur)*
 
 ## Ideen (KI-Vorschlag)
 
 - Ein Werk in der Bibliothek, ein Kinderreim oder Lied über ihren Wunsch, ist Quelle des Prolog-Zitats.
-- Im Tresor der Gründerfamilie steht eine goldene Frau mit leeren Armen.

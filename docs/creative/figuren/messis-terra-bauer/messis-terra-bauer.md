@@ -1,6 +1,6 @@
-# Der Bauer
+# Messis Terra (der Bauer)
 
-**Status:** Konzeptidee (Intro vor dem Prolog), beim Zusammenführen übernommen, **Fabian mitsehen**. Name offen.
+**Status:** bestätigt *(Fabian, 2026-12-23)*. Das Intro wurde beim Zusammenführen übernommen, **Fabian mitsehen**.
 
 ## Kurzprofil
 
@@ -23,9 +23,27 @@
 
 **Im Intro und im Spiel** *(Mahmud und Fabian, OP-34)*: Das Intro zeigt nicht, dass er zu Gold wird. Er taucht erst im Spiel auf, nicht als Statue. Ein Lied über ihn: „die Lied-Idee klingt gut“.
 
+**Das Lied über ihn** *(Fabian, aus einem KI-Vorschlag, 2026-12-23, ZL-03)*: ein Kinderlied, zu hören beim Ausflug zum Meteor in Kapitel 1.
+
+> Der Bauer fand das Feuer,\
+> das Feuer fand sein Feld.\
+> Er bat um eine Ernte\
+> und bekam die ganze Welt.
+
+## Sprechproben
+
+*(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+
+- (verkündet die Religion) „Kommt und seht. Mich hat er erhört. Er wird auch euch erhören.“
+
+## Darstellung
+
+- **Asset:** bewusst offen, volle Freiheit für das Asset-Team *(Fabian, 2026-12-22, gilt für alle Figuren)*
+- **Gebetsname:** *Messis Terra*, „Ernte“ und „Erde“. Sein erstes Gold war eine Erdscholle, und das gute Ende heißt *Ernte*. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+
 ## Offen
 
-- ZL-03: Hat er einen Namen? Wie geht das Lied über ihn, und wo hört man es?
+*(keine offenen Fragen zur Figur)*
 
 ## Ideen (KI-Vorschlag)
 

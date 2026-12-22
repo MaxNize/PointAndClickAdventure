@@ -65,7 +65,7 @@
 
 ## Beziehungen
 
-- **+** seine Mutter, „Talente“ wie Vita
+- **+** seine Mutter Constans Lapis, „Talente“ wie Vita
 - **+** Vita: Er mag sie wirklich, wie eine gute Schülerin, und benutzt sie trotzdem *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
 - **+** der Widerstand und Vitas Vater: Er ist schon länger ihr Infospion, verfolgt aber ein eigenes Ziel *(Fabian, OP-52)*. Er bietet Vita das Treffen mit ihrem Vater an *(Fabian, OP-66)*.
 - **±** Sanare Spina (Heilkunde-Professorin): gemeinsame Aufsicht über den Krankenflügel *(Fabian, 2026-12-11)*. Dass er ihr die Leitung abgenommen hat, kränkt sie. Sie merkt, dass die Kranken schweigen, sobald er da ist *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.

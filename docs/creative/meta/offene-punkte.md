@@ -10,9 +10,8 @@ Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Kapitel 2 ist nachgeschär
 
 1. **OP-94** Individueller Cooldown und „einmal pro Woche“
 2. **OP-21** Was heißt „leer“ genau
-3. **OP-19** Die Mutter des Professors betete „jeden Tag“
-4. **OP-24** Wie beten Menschen, die weit weg vom Meteor leben
-5. **OP-09** Warum hat in 511 Jahren niemand den Zusammenhang aufgeschrieben
+3. **OP-24** Wie beten Menschen, die weit weg vom Meteor leben
+4. **OP-09** Warum hat in 511 Jahren niemand den Zusammenhang aufgeschrieben
 
 Danach: **OP-04**, **OP-11**. Andere Skills: **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
 
@@ -41,7 +40,7 @@ Logiklücke 4 der Weltlore. Ein Leerer hat noch einen letzten Wunsch, ist also n
 
 ### OP-19 Die Mutter des Professors betete „jeden Tag“
 
-Die Regel erlaubt einmal pro Woche. **Vorschlag:** Sie brach die Regel heimlich, wie später der Mitschüler. Die Gründerfamilie nennt das „falsch gebetet“. So ist die Lüge halb wahr.
+**Entschieden** *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*, bleibt hier stehen, bis der Skill `story` die Frage in [fragen.md](fragen.md) schließt. Die Regel erlaubt einmal pro Woche. Sie brach die Regel heimlich, wie später der Mitschüler. Die Gründerfamilie nennt das „falsch gebetet“. So ist die Lüge halb wahr.
 
 ### OP-11 Zu viele Figuren für ein kurzes Spiel?
 

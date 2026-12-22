@@ -27,6 +27,7 @@
 ## Beziehungen
 
 - **+** Schüler, die ernsthaft lernen *(KI-Vorschlag)*
+- **+** Redire Cinis (der Kranke): Sie pflegt ihn *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 - **−** Schüler, die Alchemie leichtfertig nutzen *(KI-Vorschlag)*
 - **±** Cognitio Gutta (Professor): gemeinsame Aufsicht über den Krankenflügel *(Fabian, 2026-12-11)*. Dass er ihr die Leitung abgenommen hat, kränkt sie. Sie merkt, dass die Kranken schweigen, sobald er da ist *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
 
