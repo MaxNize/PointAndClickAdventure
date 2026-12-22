@@ -41,7 +41,7 @@
 
 ## Beziehungen
 
-- **+** Adoptivmutter, Zimmerpartnerin, Mitschüler, armes Mädchen und Klassenclown *(KI-Vorschlag)*. Ab Kapitel 2 die zwei neuen Freunde Fides Stannum und Audacia Ferrum *(Fabian, OP-49)*.
+- **+** Cura Lana (Adoptivmutter), Regina Aurum (Zimmerpartnerin), Honor Plumbum (Mitschüler), armes Mädchen und Klassenclown *(KI-Vorschlag)*. Ab Kapitel 2 die zwei neuen Freunde Fides Stannum und Audacia Ferrum *(Fabian, OP-49)*.
 - **+** Ihr Vater: erst skeptisch, dann vertraut er ihr. Im guten Ende vertraut sie ihm und lehnt das Angebot ab. *(Fabian, 2026-12-12)*
 - **±** Gutta: ihr Lehrer und Förderer. Nach seinen Notizen im Labor vertraut sie ihm nicht mehr und geht allein zum Widerstand. *(Fabian, 2026-12-12, OP-74)*
 - **−** Schulbully und Schleimer verachten sie *(Konzeptidee)*
@@ -65,6 +65,7 @@ Bis zum Ende von Kapitel 2 weiß sie nichts über Seele, Wesen und ihre Herkunft
 
 - „Kupfer und Tinte, richtig? Entschuldige, ich merke mir Gesichter schlecht. Material nie.“ (zu einem Fremden, Prolog)
 - „Das ist kein Gold. Das ist Messing, schlecht gemischt. Wer hat das gemacht? Kann ich es noch mal machen?“ (Vorlesung, Kapitel 1)
+- „Ein Splitter ist ja nur ein Stück vom Incendium.“ (zu Honor, nur wenn sie ihm mit Splitter hilft, Kapitel 1, 2026-12-22, OP-17)
 - „Ich weiß es einfach. Nur nicht, woher.“ (nach einem Splitter, Kapitel 2, OP-83)
 - „Ich will nicht ewig leben. Ich will mein eigenes Leben.“ (Finale, Ende *Ernte*)
 

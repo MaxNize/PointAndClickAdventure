@@ -20,7 +20,7 @@ Was aus welcher Quelle übernommen wurde und was sich dadurch geändert hat. Que
 | Weltlore | 11 Vitas Herkunft | [figuren/vita](../figuren/vita/vita.md), [figuren/assentior-atramentum-vitas-vater](../figuren/assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) |
 | Weltlore | Noch offen, Logiklücken | nicht ausdrücklich übernommen, aber als offene Punkte in [offene-punkte.md](offene-punkte.md), weil sie wichtig sind |
 | Änderungsvorschläge | Figuren, Welt | in die jeweiligen Dateien eingearbeitet |
-| Änderungsvorschläge | „Was sich in der Story anpassen muss“ | in [storyoutline.md](../story/story-outline/storyoutline.md) und [figuren/mitschueler](../figuren/mitschueler/mitschueler.md) umgesetzt oder als offen markiert |
+| Änderungsvorschläge | „Was sich in der Story anpassen muss“ | in [storyoutline.md](../story/story-outline/storyoutline.md) und [figuren/mitschueler](../figuren/honor-plumbum-mitschueler/honor-plumbum-mitschueler.md) umgesetzt oder als offen markiert |
 | Konzeptideen | Intro vor dem Prolog | [storyoutline.md](../story/story-outline/storyoutline.md), [figuren/bauer](../figuren/bauer/bauer.md) |
 | Konzeptideen | Charakterkonzepte | je eine Datei in [figuren/](../figuren/README.md) |
 | Story-Ordner | alle Entscheidungen, die dem Obigen nicht widersprechen | in allen Dateien, mit Frage-ID |

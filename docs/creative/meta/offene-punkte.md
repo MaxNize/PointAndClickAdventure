@@ -14,7 +14,7 @@ Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Kapitel 2 ist nachgeschär
 4. **OP-24** Wie beten Menschen, die weit weg vom Meteor leben
 5. **OP-09** Warum hat in 511 Jahren niemand den Zusammenhang aufgeschrieben
 
-Danach: **OP-04**, **OP-08**, **OP-17**, **OP-11**. Andere Skills: **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
+Danach: **OP-04**, **OP-11**. Andere Skills: **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
 
 ## Welt und Geschichte
 
@@ -30,10 +30,6 @@ Offen laut Weltlore: Wann wurde aus der Religion ein Staat, wann wurde die Akade
 
 **Problem:** „Einmal pro Woche“ setzt voraus, dass man jede Woche zum Meteor kann. Der alte Story-Ordner sprach von Pilgern. **Vorschlag:** Einmal pro Woche ist das Höchstmaß, keine Pflicht. Wer weit weg lebt, pilgert selten und bleibt darum lange „voll“. Leere gibt es vor allem in der Stadt um den Meteor und an der Akademie, wo man jede Woche beten kann.
 
-### OP-08 Gebetsnamen der Gründerfamilie
-
-Wenn die Familie nicht betet, hat sie dann Gebetsnamen? **Vorschlag:** Ihre Kinder beten genau einmal, für den Urwunsch, und nie wieder.
-
 ## Regeln von Seele und Homunkuli
 
 ### OP-21 Was heißt „leer“ genau?
@@ -47,10 +43,6 @@ Logiklücke 4 der Weltlore. Ein Leerer hat noch einen letzten Wunsch, ist also n
 
 Die Regel erlaubt einmal pro Woche. **Vorschlag:** Sie brach die Regel heimlich, wie später der Mitschüler. Die Gründerfamilie nennt das „falsch gebetet“. So ist die Lüge halb wahr.
 
-### OP-17 Wie kommt der Mitschüler vom Splitter zum Beten?
-
-Hilft Vita mit Splitter, „lernt er, dass man sich mit Wünschen am Meteor zum Erfolg schummeln kann“. Er muss wissen, dass Splitter und Meteor dasselbe sind. **Vorschlag:** Vita oder die Zimmerpartnerin sagt beiläufig, ein Splitter sei „ein Stück vom Incendium“.
-
 ### OP-11 Zu viele Figuren für ein kurzes Spiel?
 
 Die Charakterkonzepte bringen acht neue Figuren, dazu Familie, Gründerfamilie und Assets. Jede Figur kostet Grafik, Dialoge und Hinweise. **Vorschlag:**
@@ -63,10 +55,6 @@ Die Charakterkonzepte bringen acht neue Figuren, dazu Familie, Gründerfamilie u
 **Stand (2026-12-11):** Kapitel 1 dauert geschätzt etwa 2 Stunden, das passt *(Fabian)*. Weniger Rettungen im MVP würden auch Figuren sparen, das bespricht Fabian mit dem Team (IDEE-04).
 
 ## Story und Enden
-
-### ST-33 Mitschüler beim Nachklang
-
-Ist er am Jahresende als Homunkulus dabei? Teilantwort: Am Ende von Semester 1 ist er noch er selbst, ohne Rettung ist er nach den Ferien ein Homunkulus. Auch als Homunkulus sagt er auf der Feier etwas, nur der Ton ist anders *(Fabian, 2026-12-10, OP-44)*. **Vorschlag:** ja, er ist beim Nachklang dabei, freundlich wie immer.
 
 ### OP-45 Was kommt ins Rezeptbuch?
 

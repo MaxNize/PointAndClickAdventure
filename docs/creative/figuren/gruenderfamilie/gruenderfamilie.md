@@ -1,6 +1,6 @@
 # Die Gründerfamilie und der Herrscher
 
-**Status:** bestätigt (Namen kommen später, Fabian)
+**Status:** bestätigt (Name der Familie kommt später, Fabian)
 
 ## Kurzprofil
 
@@ -25,13 +25,30 @@ Durch das Intro neu *(Konzeptidee)*: Der Adel führte eine Gebetssteuer ein und 
 
 **Der Adel aus dem Intro ist die Gründerfamilie.** Sie machte den goldenen Bauern zum Heiligen und verschweigt, woran er starb. *(Mahmud und Fabian, OP-01)*
 
+**Auf dem Anwesen** (Kapitel 2, Ende von Semester 3):
+
+- Nur das Oberhaupt spricht mit Vita, eine alte Frau. Der Rest der Familie sitzt stumm als Silhouetten am Tisch. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+- Sie bietet Vita die Forschungsstelle an und schenkt ihr einen Splitter. *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06, OP-50)*
+
+**Gebetsnamen:** Die Kinder der Familie beten genau einmal für ihren Namen und danach nie wieder. *(Fabian, aus einem KI-Vorschlag, 2026-12-22, OP-08)*
+
+**In den Enden:** Bei *Midas* verschlingt der Meteor alles Leben, auch sie *(Fabian, 2026-12-12)*. Bei *Ernte* zerfällt das Gold, und mit ihm verlieren Gründerfamilie und Regierung ihre Macht *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-92)*.
+
 ## Charakter
 
 | Feld | Inhalt |
 |---|---|
-| Vibe | *(offen)* |
+| Vibe | nach außen herzlich und großzügig, wie Großeltern *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Das spielen sie nur vor, eigentlich sind sie kalt und kalkulierend *(Fabian, 2026-12-22)* |
 | Werte | Macht, Kontrolle, Gold |
 | Funktion in der Story | die menschlichen Täter. Halten sich für die, die die Fäden ziehen, und spielen dem Wesen in die Hände. |
+| Quirk | Sie sprechen von sich immer als „wir“. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)* |
+
+## Beziehungen
+
+- **±** Vita: Kandidatin für die unendliche Macht. Freundlich zu ihr, solange sie nützt *(Kandidatin: Mahmud, Weltlore 7; Rest folgt aus dem Vibe)*.
+- **±** Cognitio Gutta: belügt ihn über seine Mutter und hält ihn für leer. Er durchschaut sie *(Treffen, 2026-12-09)*.
+- **+** Ordo Cera (der Kommunikator): ihr Beamter an der Akademie *(Fabian, 2026-12-13)*.
+- **−** Assentior Atramentum (Vitas Vater): Sie hat ihm verschwiegen, dass Vita lebt *(Fabian, Weltlore 11)*.
 
 ## Was sie weiß
 
@@ -39,13 +56,25 @@ Durch das Intro neu *(Konzeptidee)*: Der Adel führte eine Gebetssteuer ein und 
 - über das Wesen: nichts
 - über Vita: Sie ist eine Kandidatin. Die Familie hält die Tests für gelungen, weil Vita nicht leer wird.
 
+## Sprechproben
+
+Das Oberhaupt auf dem Anwesen *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
+
+- (über das Beten) „Wir beten nicht für uns, Kind. Wir sorgen dafür, dass alle anderen es können.“
+- (beim Angebot) „Frag nicht, was es kostet. Dich kostet es nichts.“
+- (beim Splitter) „Ein kleines Geschenk. Wir sind so gespannt, was du daraus machst.“
+
+## Darstellung
+
+- **Asset:** bewusst offen, volle Freiheit für das Asset-Team *(Fabian, 2026-12-22, gilt für alle Figuren)*
+- **Leuchtfarbe:** offen
+- **Gebetsname des Oberhaupts:** *Aeternitas Marmor*, „Ewigkeit“ und „Marmor“ *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+
 ## Offen
 
-- Name der Familie und des Herrschers (Fabian: später).
-- **OP-08:** Haben die Familienmitglieder Gebetsnamen, wenn sie nicht beten?
-- **OP-12:** Was passiert mit ihr in den Enden?
-- Tritt ein Mitglied im Spiel auf? Vorschlag (KI): nein, nur der Kommunikator als Gesicht der Regierung, und vielleicht der Herrscher im Finale.
-- Enge Eingeweihte: Wer gehört dazu?
+- **Name der Familie:** kommt später *(Fabian)*.
+- **Ist die alte Frau auch die Herrscherin?** Im Kanon steht nur „der Herrscher“ und „die Familie an der Spitze“. Vorschlag (KI): Ja. Eine Figur für beides, und Vita erfährt erst in Kapitel 3, mit wem sie am Tisch saß.
+  **Antwort:**
 
 ## Ideen (KI-Vorschlag)
 

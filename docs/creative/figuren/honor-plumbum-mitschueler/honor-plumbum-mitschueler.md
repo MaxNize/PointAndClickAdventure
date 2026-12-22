@@ -1,0 +1,65 @@
+# Honor Plumbum (der Mitschüler)
+
+**Status:** bestätigt
+
+## Kurzprofil
+
+- **Rolle:** in Kapitel 1 in Gefahr. Vita rettet ihn unbewusst.
+- **Kapitel:** Kapitel 1, danach im Freundeskreis (als er selbst oder als Homunkulus). In Semester 1, Woche 2 bittet er Vita außerhalb der Vorlesung um Hilfe, am Ende von Semester 1 ist er beim letzten Abend im Zimmer dabei *(Fabian, 2026-12-10)*.
+- **In einem Satz:** Ein Streber aus armer Familie unter Notendruck, der fast lernt, sich am Meteor zum Erfolg zu schummeln.
+
+## Was feststeht
+
+- Streber aus einer armen Familie, unter großem Druck, gute Noten zu schaffen. *(Fabian, ST-27)*
+- **Er gilt nicht als Talent und bekommt keine Splitter.** *(Fabian, Änderungsvorschläge)*
+- Droht bei einer Transmutation im Unterricht zu versagen, die in der Prüfung wichtig wird. Vita hilft ihm. *(Fabian, ST-31)*
+- In den Freundeskreis kommt er in jedem Fall. *(Fabian, ST-28)*
+- **Ohne Splitter gelöst:** Nachhilfe, er versteht die Transmutation, besteht aus eigener Kraft, ist gerettet. *(Fabian, ST-28)*
+- **Mit Splitter gelöst:** Er lernt, dass man sich mit Wünschen am Meteor zum Erfolg schummeln kann. Er bricht heimlich die Regel „einmal pro Woche“ und betet exzessiv. Weil seine Seele schwach ist, wird er schnell leer. *(Fabian, Änderungsvorschläge)* Er wird im Lauf des Schuljahres durch einen Homunkulus ersetzt und bleibt im Freundeskreis. *(Fabian, ST-30)*
+- **Wie er aufs Beten kommt:** Hilft Vita mit Splitter, sagt sie ihm nebenbei: „Ein Splitter ist ja nur ein Stück vom Incendium.“ Beim zweiten Durchspielen merkt man, dass sie ihn selbst darauf gebracht hat. *(Fabian, aus einem KI-Vorschlag, 2026-12-22, OP-17)*
+- Als Homunkulus ist er am Jahresende beim Nachklang im Zimmer dabei, freundlich wie immer, nur etwas fehlt. *(Fabian, aus einem KI-Vorschlag, 2026-12-22, ST-33)*
+- Gerettet sagt er bei der Jahresabschlussfeier einen leisen Dankessatz. *(Fabian, ST-29)* Als Homunkulus sagt er auch etwas, nur der Ton ist anders. *(Fabian, 2026-12-10, OP-44)*
+
+## Charakter
+
+| Feld | Inhalt |
+|---|---|
+| Vibe | ehrgeizig, angespannt *(KI-Vorschlag)* |
+| Werte | Leistung, die Familie stolz machen *(KI-Vorschlag)* |
+| Funktion in der Story | lehrt die unbewusste Rettung. Gegenstück zum Hausmeister: Beide haben eine schwache Seele, einer wird gerettet. |
+| Quirk | Er rechnet alles in Punkte um: „Das gibt drei Punkte Abzug.“ Der Homunkulus zählt nie mehr. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)* |
+
+## Beziehungen
+
+- **+** Vita, Regina Aurum (die Zimmerpartnerin, ab Kapitel 1)
+- **−** *(offen)*
+
+## Was die Figur weiß
+
+- über die Seele und den Preis des Betens: nichts *(KI-Vorschlag)*
+- über Splitter: dass sie ein Stück vom Incendium sind, aber nur, wenn Vita ihm mit Splitter hilft *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+- über das Wesen: nichts *(KI-Vorschlag)*
+
+## Sprechproben
+
+*(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+
+- (Kapitel 1, Woche 2, bittet um Hilfe) „Hast du kurz Zeit? Wirklich nur kurz. Wenn das in der Prüfung drankommt, sind das zehn Punkte. Zehn!“
+- (Kapitel 1, letzter Abend in Semester 1) „Meine Mutter hängt meine Noten an die Tür. Außen. Damit die Nachbarn sie sehen.“
+- (Jahresabschlussfeier, gerettet, leise) „Ich hab überlegt, heimlich öfter zum Incendium zu gehen. Jetzt kann ich es einfach selbst.“
+- (Jahresabschlussfeier, Homunkulus) „Danke für deine Hilfe damals. Sie war hilfreich.“
+
+## Darstellung
+
+- **Asset:** bewusst offen, volle Freiheit für das Asset-Team *(Fabian, 2026-12-22, gilt für alle Figuren)*
+- **Leuchtfarbe:** offen, als Homunkulus Gold *(Fabian, 2026-12-13, OP-91)*
+- **Gebetsname:** *Honor Plumbum*, „Ehre“ und „Blei“. Er will seine Familie stolz machen. Alchemisten wollten immer Blei zu Gold machen, und genau das passiert ihm ohne Rettung *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
+- **Materialname, solange unbekannt:** Blei
+
+## Offen
+
+*(keine offenen Fragen zur Figur)*
+
+## Ideen (KI-Vorschlag)
+
+- Überschneidung mit dem armen Mädchen prüfen (beide arm, beide unter Druck). Eine Figur könnte die andere ersetzen.

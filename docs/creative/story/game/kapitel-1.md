@@ -71,8 +71,8 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 *(Fabian, 2026-12-10)*
 
 1. **Notenvergabe** und die Ankündigung: Jetzt ist einen Monat Ferien, die verbringen alle zu Hause bei der Familie.
-2. **Letzter Abend im Zimmer** mit der [Zimmerpartnerin](../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) und dem [Mitschüler](../../figuren/mitschueler/mitschueler.md) aus der ersten Rettung. Er ist hier noch er selbst. Wurde er nicht gerettet, ist er nach den Ferien ein Homunkulus *(Fabian, 2026-12-10, ST-33)*.
-3. **Abschied für einen Monat** an den Toren der Akademie. Die [Mutter](../../figuren/adoptivmutter/adoptivmutter.md) holt Vita ab. Ende von Semester 1.
+2. **Letzter Abend im Zimmer** mit der [Zimmerpartnerin](../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) und dem [Mitschüler](../../figuren/honor-plumbum-mitschueler/honor-plumbum-mitschueler.md) aus der ersten Rettung. Er ist hier noch er selbst. Wurde er nicht gerettet, ist er nach den Ferien ein Homunkulus *(Fabian, 2026-12-10, ST-33)*.
+3. **Abschied für einen Monat** an den Toren der Akademie. Die [Mutter](../../figuren/cura-lana-adoptivmutter/cura-lana-adoptivmutter.md) holt Vita ab. Ende von Semester 1.
 
 ## Rettungen in Semester 1
 
@@ -80,7 +80,7 @@ Vita lebt sich an der Akademie ein und lernt Schüler und Lehrer kennen. Mit ihr
 
 | Nr. | Wer | Woche | Was Vita tut | Ohne Rettung | Weg |
 |---|---|---|---|---|---|
-| 1 | [Mitschüler](../../figuren/mitschueler/mitschueler.md) | 2 | löst seine Aufgabe ohne Splitter *(Fabian, ST-28)* | betet heimlich zu oft, nach den Ferien Homunkulus *(Fabian, ST-30, ST-33)* | 1 |
+| 1 | [Mitschüler](../../figuren/honor-plumbum-mitschueler/honor-plumbum-mitschueler.md) | 2 | löst seine Aufgabe ohne Splitter *(Fabian, ST-28)* | betet heimlich zu oft, nach den Ferien Homunkulus *(Fabian, ST-30, ST-33)* | 1 |
 | 2 | Klassenclown | 2 | übernimmt im Projekt selbst den Splitter | betet öfter, um das Gefühl wiederzuhaben, Homunkulus | 2, 1 |
 | 3 | armes Mädchen | 4 | nimmt sie nach dem Dazwischengehen mit zu den Freunden | Der Bully, ein Talent, lässt sie seine Aufgaben mit seinem Splitter erledigen. Sie traut sich nicht, Nein zu sagen. Leer, von niemandem vermisst: Verliese. | 2, 5 |
 | 4 | Schüler mit kranker Mutter | 6 | bringt ihm einen Brief: Seiner Mutter geht es besser | Er fährt heim und gibt in einem einzigen Gebet seine Seele für sie. | 3 |

@@ -25,7 +25,7 @@ Alle Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* he
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | dem [Mitschüler](../../../figuren/mitschueler/mitschueler.md) bei einer Transmutation helfen, mit der er kämpft *(Fabian)* |
+| Ziel | dem [Mitschüler](../../../figuren/honor-plumbum-mitschueler/honor-plumbum-mitschueler.md) bei einer Transmutation helfen, mit der er kämpft *(Fabian)* |
 | Ort | außerhalb der Vorlesung *(Fabian, 2026-12-10)*, Raum offen |
 | Braucht | `klaerwasser`, `bindeleim` *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
 | Hinweis | Beide Wirkungen zeigt der Professor in der ersten Vorlesung, Bindeleim kennt Vita aus K1-R01 *(ebenso)*. Das Vorgehen, trennen und neu verbinden, kennt sie aus dem Prolog ([P-R01](prolog.md#p-r01-trennen-und-neu-verbinden), *Fabian, 2026-12-11*) |
