@@ -40,7 +40,7 @@
 ## Beziehungen
 
 - **+** Die Heilkunde-Professorin: Ihr vertrauen die Kranken *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-85)*.
-- **+** Einer der zwei neuen Freunde: Sie haben zusammen über ein Buch gelacht. Er merkt als Erster, dass etwas nicht stimmt *(Fabian, aus einem KI-Vorschlag, OP-60)*.
+- **+** Fides Stannum (der neue Freund): Sie haben zusammen über ein Buch gelacht. Er merkt als Erster, dass etwas nicht stimmt *(Fabian, aus einem KI-Vorschlag, OP-60)*.
 - **±** Gutta: beobachtet sie, macht sie dann zum Homunkulus *(Fabian, 2026-12-11)*.
 - **±** Der Hausmeister: als Homunkulus steht sie am Gebetstag neben ihm, danach gehen beide Richtung Kellerflügel (K2-R10) *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-95)*.
 

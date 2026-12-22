@@ -14,7 +14,7 @@ Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Kapitel 2 ist nachgeschär
 4. **OP-24** Wie beten Menschen, die weit weg vom Meteor leben
 5. **OP-09** Warum hat in 511 Jahren niemand den Zusammenhang aufgeschrieben
 
-Danach: **OP-04**, **OP-08**, **OP-17**, **OP-11**. Andere Skills: **OP-49** Namen der zwei neuen Schüler (`figur`), **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
+Danach: **OP-04**, **OP-08**, **OP-17**, **OP-11**. Andere Skills: **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
 
 ## Welt und Geschichte
 
@@ -67,10 +67,6 @@ Die Charakterkonzepte bringen acht neue Figuren, dazu Familie, Gründerfamilie u
 ### ST-33 Mitschüler beim Nachklang
 
 Ist er am Jahresende als Homunkulus dabei? Teilantwort: Am Ende von Semester 1 ist er noch er selbst, ohne Rettung ist er nach den Ferien ein Homunkulus. Auch als Homunkulus sagt er auf der Feier etwas, nur der Ton ist anders *(Fabian, 2026-12-10, OP-44)*. **Vorschlag:** ja, er ist beim Nachklang dabei, freundlich wie immer.
-
-### OP-49 Wer sind die zwei neuen Schüler?
-
-Zwei zusätzliche Mitschüler, in Kapitel 1 angeteast, dort weder zu retten noch zu verlieren. In Kapitel 2 Vitas neue Freunde und Verdächtige im Werwolf-Fall *(Fabian, 2026-12-11)*. Sie sitzen in der ersten Vorlesung neben Vita und tauchen bei der Jahresabschlussfeier wieder auf *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Offen: Namen und Charakter, das arbeitet der Skill `figur` aus.
 
 ### OP-45 Was kommt ins Rezeptbuch?
 

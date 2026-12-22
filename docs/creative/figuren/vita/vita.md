@@ -41,7 +41,7 @@
 
 ## Beziehungen
 
-- **+** Adoptivmutter, Zimmerpartnerin, Mitschüler, armes Mädchen und Klassenclown *(KI-Vorschlag)*. Ab Kapitel 2 die zwei neuen Freunde *(Fabian, OP-49)*.
+- **+** Adoptivmutter, Zimmerpartnerin, Mitschüler, armes Mädchen und Klassenclown *(KI-Vorschlag)*. Ab Kapitel 2 die zwei neuen Freunde Fides Stannum und Audacia Ferrum *(Fabian, OP-49)*.
 - **+** Ihr Vater: erst skeptisch, dann vertraut er ihr. Im guten Ende vertraut sie ihm und lehnt das Angebot ab. *(Fabian, 2026-12-12)*
 - **±** Gutta: ihr Lehrer und Förderer. Nach seinen Notizen im Labor vertraut sie ihm nicht mehr und geht allein zum Widerstand. *(Fabian, 2026-12-12, OP-74)*
 - **−** Schulbully und Schleimer verachten sie *(Konzeptidee)*
