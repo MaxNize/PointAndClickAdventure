@@ -24,7 +24,7 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold | EN-16 | Bedarf steht fest (Fabian, 2026-12-12) |
 | Laufendes Gefährt mit Beinen (Prolog) | ST-01 | wartet, vermutlich mit Raumanimationen lösbar |
 | Anklage-Auswahl im Werwolf-Kapitel, Ergebnis als Flag | EN-19 | wartet |
-| Fremder Text, der je nach Splitterzahl teilweise übersetzt erscheint | EN-23 | wartet |
+| Fremder Text, der je nach Splitterzahl teilweise übersetzt erscheint | EN-23 | Bedarf steht fest: Das Wesen meldet sich so bei Vita, mit jedem benutzten Splitter lesbarer (Fabian, 2026-12-22) |
 | **Homunkulus „brennt aus“: Figur spricht, zerfällt dann zu Nährschlamm, an ihrer Stelle bleibt ein Haufen** | Weltlore 9, OP-05, OP-35 | Bedarf steht fest: Der Hausmeister brennt in Kapitel 3 aus und zerfällt zu Nährschlamm (Fabian, 2026-12-12). Vermutlich als Zwischensequenz mit Figurwechsel lösbar |
 | **Bedingung im Finale: Gerettete und benutzte Splitter entscheiden, ob „Dem Vater vertrauen“ wählbar ist** | Fabian 2026-12-12, OP-76 | **neu**, Bedarf steht fest: ein Wert aus benutzten Splittern und nicht Geretteten gegen eine Schwelle, darüber ist die Option ausgegraut (Fabian, 2026-12-12) |
 | **Aufgabenanzeige: aktuelle Mission und Aufgabe aus JSON, die nächste Aufgabe folgt nach Flag** | [spielablauf.md](../story/game/spielablauf.md), Fabian 2026-12-13 | **neu**, wartet: 31 Missionen, 77 Aufgaben, keine Nebenaufgaben (Vorschlag, KI) |

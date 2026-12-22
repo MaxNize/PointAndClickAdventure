@@ -77,7 +77,7 @@
 
 - über die Seele: dass Beten leer macht. Er durchschaut die Lügen der Regierung *(Treffen)*. Er weiß, dass Splitter Seele kosten, und gibt sie Vita gerade deshalb: Beim Einführungsgebet hat er notiert, dass sie nicht fröstelt *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Dass die Opfer zu Gold werden, weiß er, er macht sie ja selbst dazu *(Fabian, Weltlore 9)*.
 - über das Wesen: nichts *(Benedict, KI-17; Fabian, Weltlore 6)*, bis ihm seine Forschung am Ende von Kapitel 2 das Wesen im Meteor zeigt *(Mahmud und Fabian, OP-29; Zeitpunkt: Fabian, OP-40)*. In Kapitel 3 weiß er, dass es sich ausbreiten will und Vita als Wirt braucht, und verschweigt es *(Fabian, 2026-12-12, OP-64)*.
-- über Vita: dass die Regierung sie testet. Auf dem Anwesen findet er Unterlagen über sie *(Fabian, OP-50)*. In Kapitel 3 kennt er ihre Herkunft und ihre Verbindung zum Wesen, das steht in seinen Notizen *(Fabian, 2026-12-12)*.
+- über Vita: dass die Regierung sie testet. Auf dem Anwesen findet er Unterlagen über sie *(Fabian, OP-50)*. In Kapitel 3 kennt er ihre Herkunft und ihre Verbindung zum Wesen, das steht in seinen Notizen *(Fabian, 2026-12-12)*. Er weiß auch, dass ihre Mutter als Gold im Tresor steht, und sagt es ihr am Anfang von Kapitel 3 *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-97)*.
 
 ## Sprechproben
 

@@ -15,11 +15,11 @@ Alle Rätsel sind Entwurf, übernommen aus einem Vorschlag (KI) *(Fabian, aus ei
 | Ziel | die erste Übung in Fortgeschrittener Alchemie bestehen |
 | Ort | Vorlesungsraum Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-11)* |
 | Braucht | `klaerwasser`, `leuchtstein` |
-| Hinweis | Der Professor für Alchemie hält die Vorlesung *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Er zeigt beide neuen Rezepte und sagt, was sie aufhebt: Licht die Tinktur, Klärwasser den Lack |
-| Lösung | Er hat drei Übungsgegenstände mit Tarnlack versteckt und steht selbst mit Schattentinktur in einer dunklen Ecke. Vita macht die Gegenstände mit Klärwasser sichtbar und findet ihn mit Leuchtstein. |
+| Hinweis | [Iuvare Sal](../../../figuren/iuvare-sal-professor-alchemie/iuvare-sal-professor-alchemie.md) (Professor für Alchemie) hält die Vorlesung *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Er zeigt beide neuen Rezepte und sagt, was sie aufhebt: Licht die Tinktur, Klärwasser den Lack |
+| Lösung | Er hat drei Übungsgegenstände mit Tarnlack versteckt und steht selbst mit Schattentinktur in einer dunklen Ecke. [Vita](../../../figuren/vita/vita.md) macht die Gegenstände mit Klärwasser sichtbar und findet ihn mit Leuchtstein. |
 | Ergebnis | `schattentinktur` und `tarnlack` im Rezeptbuch *(Fabian, 2026-12-12)* |
 | Splitter | löst die Übung sofort, Lack und Schatten zerfallen zu Goldstaub, der Professor lobt Vita vor allen |
-| Story | Die zwei neuen Freunde sind Vitas Partner bei der Übung. So lernt der Spieler sie kennen *(Aufbau: Fabian, OP-49)*. |
+| Story | Die zwei neuen Freunde [Fides Stannum](../../../figuren/fides-stannum-neuer-freund/fides-stannum-neuer-freund.md) und [Audacia Ferrum](../../../figuren/audacia-ferrum-neue-freundin/audacia-ferrum-neue-freundin.md) sind Vitas Partner bei der Übung. So lernt der Spieler sie kennen *(Aufbau: Fabian, OP-49)*. |
 
 ### K2-R02 Im Krankenflügel lauschen
 
@@ -27,12 +27,12 @@ Alle Rätsel sind Entwurf, übernommen aus einem Vorschlag (KI) *(Fabian, aus ei
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | für Gutta herausfinden, was die Schwermütigen der Heilkunde-Professorin erzählen. Wenn er dabei ist, schweigen sie. |
+| Ziel | für [Cognitio Gutta](../../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md) (der Professor) herausfinden, was die Schwermütigen [Sanare Spina](../../../figuren/sanare-spina-heilkunde-professorin/sanare-spina-heilkunde-professorin.md) (Heilkunde-Professorin) erzählen. Wenn er dabei ist, schweigen sie. |
 | Ort | Krankenflügel, Semester 3, Woche 4 *(Fabian)* |
 | Braucht | `schattentinktur` |
 | Hinweis | Die Professorin trägt eine Lampe von Bett zu Bett. Ihr Lichtkegel ist zu sehen. |
 | Lösung | Vita sucht die Ecke, die der Lichtkegel nicht erreicht, und trägt dort die Tinktur auf. |
-| Ergebnis | Vita hört die Schwermütigen, darunter die Bibliothekarin: Sie spürt nichts mehr beim Lesen. Gutta bittet Vita, die Namen aufzuschreiben: `krankenliste`, ein Beweis in K2-R10. |
+| Ergebnis | Vita hört die Schwermütigen, darunter [Fabula Membrana](../../../figuren/fabula-membrana-bibliothekarin/fabula-membrana-bibliothekarin.md) (Bibliothekarin): Sie spürt nichts mehr beim Lesen. Gutta bittet Vita, die Namen aufzuschreiben: `krankenliste`, ein Beweis in K2-R10. |
 | Splitter | löst das Rätsel sofort |
 | Story | Die Bibliothekarin ist schwermütig, der Professor beobachtet sie *(Fabian, OP-57)*. Der Spieler hört es selbst, nicht nur erzählt. |
 
@@ -42,7 +42,7 @@ Alle Rätsel sind Entwurf, übernommen aus einem Vorschlag (KI) *(Fabian, aus ei
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | Gutta eine Krankenakte bringen, bevor der Kommunikator am Abend alle Akten für die Regierung einsammelt |
+| Ziel | Gutta eine Krankenakte bringen, bevor [Ordo Cera](../../../figuren/ordo-cera-kommunikator/ordo-cera-kommunikator.md) (Kommunikator) am Abend alle Akten für die Regierung einsammelt |
 | Ort | Krankenflügel, Schreibtisch der Professorin |
 | Braucht | `tarnlack`, `klaerwasser` |
 | Hinweis | aus K2-R01: Was stillliegt, macht der Lack unsichtbar |
@@ -53,7 +53,7 @@ Alle Rätsel sind Entwurf, übernommen aus einem Vorschlag (KI) *(Fabian, aus ei
 
 ## Semester 4: der Fall des Bruders
 
-Rätselkette mit Mindestanzahl ohne Splitter für die Rettung der Zimmerpartnerin *(Fabian, W-06)*. Die Zimmerpartnerin bietet bei jedem Rätsel ihren Splitter an. Es müssen 3 von 4 sein, ein Fehler ist erlaubt *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*.
+Rätselkette mit Mindestanzahl ohne Splitter für die Rettung von [Regina Aurum](../../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) (Zimmerpartnerin) *(Fabian, W-06)*. Sie bietet bei jedem Rätsel ihren Splitter an. Es müssen 3 von 4 sein, ein Fehler ist erlaubt *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*.
 
 ### K2-R04 Das Notizbuch des Bruders
 
@@ -61,12 +61,12 @@ Rätselkette mit Mindestanzahl ohne Splitter für die Rettung der Zimmerpartneri
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | herausfinden, was der Bruder in seinen letzten Tagen tat |
+| Ziel | herausfinden, was [Sonorum Penna](../../../figuren/sonorum-penna-bruder-der-zimmerpartnerin/sonorum-penna-bruder-der-zimmerpartnerin.md) (Bruder der Zimmerpartnerin) in seinen letzten Tagen tat |
 | Ort | Vitas Zimmer, Semester 4, Woche 2. Die Familie hat der Zimmerpartnerin seine Sachen geschickt. |
 | Braucht | `klaerwasser`, `bindeleim` |
 | Hinweis | Die letzten Seiten sind leer, aber dicker als die anderen. Eine ist herausgerissen. |
 | Lösung | Vita klebt die herausgerissene Seite mit Bindeleim zurück und löst den Lack mit Klärwasser. |
-| Ergebnis | `notizbuch-bruder`: Er war nachts am Meteor, „die Wächter reden, wenn sie glauben, allein zu sein“. Darin steht auch sein Lied *Exustus*, das Zitat des Kapitels *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-84)*. |
+| Ergebnis | `notizbuch-bruder`: Er war nachts am Meteor, „die Wächter reden, wenn sie glauben, allein zu sein“. Darin steht auch sein Lied *Exustus*, das Zitat des Kapitels *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-84)*. Letzte Seite: „Die Wächter reden, wenn sie glauben, allein zu sein. Ich gehe heute Nacht noch einmal hin. Vielleicht kommt es zurück.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-22)* |
 | Splitter | löst das Rätsel sofort, zählt nicht für die Rettung |
 | Story | Der Bruder kannte als Top-Absolvent den Tarnlack und hat etwas versteckt. Die Zimmerpartnerin sieht: Er hatte Angst. |
 
@@ -77,7 +77,7 @@ Rätselkette mit Mindestanzahl ohne Splitter für die Rettung der Zimmerpartneri
 | Feld | Inhalt |
 |---|---|
 | Ziel | die Wächter belauschen, die den Bruder nachts am Meteor gesehen haben |
-| Ort | am Meteor, nachts. Zeugen sahen ihn dort, der Hausmeister war auch da *(Fabian, aus einem KI-Vorschlag)* |
+| Ort | am Meteor, nachts. Zeugen sahen ihn dort, [Domus Lignum](../../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) (Hausmeister) war auch da *(Fabian, aus einem KI-Vorschlag)* |
 | Braucht | `schattentinktur`, `notizbuch-bruder` als Hinweis |
 | Hinweis | das Notizbuch. Die Fackeln am Meteor zeigen, wo es dunkel bleibt. |
 | Lösung | Vita versteckt sich zwischen zwei Fackeln im Schatten und hört zu. |
@@ -130,11 +130,11 @@ Je ein kleines Event mit Rätsel pro Verdächtigem *(Fabian, OP-58 bis OP-62)*. 
 | Ziel | herausfinden, wer sich seit Semester 3 verändert hat, und ob der Kranke noch er selbst ist |
 | Ort | Krankenflügel, Woche 10 bis 12 |
 | Braucht | `krankenliste` aus K2-R02, `klaerwasser` |
-| Hinweis | Die Krankenliste: Fast alle Namen sind entlassen. Zwei fallen auf: die Bibliothekarin, „geheilt“ und zu fröhlich, und ein Kranker, der noch da ist und schlechter aussieht. Aus der Plakettenkunde weiß Vita: Der Gebetsname verrät den Urwunsch. |
-| Lösung | Vita vergleicht die Liste mit den Betten und findet so zwei Verdächtige selbst. Der Kranke spricht nicht. Seine Plakette ist angelaufen und unlesbar. Vita trennt den Belag mit Klärwasser ab und liest seinen Gebetsnamen. Sie spricht ihn auf seinen Urwunsch an, er weint. |
+| Hinweis | Die Krankenliste: Fast alle Namen sind entlassen. Zwei fallen auf: die Bibliothekarin, „geheilt“ und zu fröhlich, und [Redire Cinis](../../../figuren/redire-cinis-der-kranke/redire-cinis-der-kranke.md) (der Kranke), der noch da ist und schlechter aussieht. Aus der Plakettenkunde weiß Vita: Der Gebetsname verrät den Urwunsch. |
+| Lösung | Vita vergleicht die Liste mit den Betten und findet so zwei Verdächtige selbst. Der Kranke spricht nicht. Seine Plakette ist angelaufen und unlesbar. Vita trennt den Belag mit Klärwasser ab und liest seinen Gebetsnamen. Sie spricht ihn auf seinen Urwunsch an, er weint. Der Urwunsch ist *Redire* („zurückkommen“): Als Kind wünschte er sich, dass sein Bruder zurückkommt *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. |
 | Ergebnis | Beweis: Er fühlt noch, er ist leer, aber er selbst. Dazu die Spur zur Bibliothekarin für K2-R10. |
 | Splitter | Wissen: Vita kennt seinen Urwunsch, ohne die Plakette zu lesen. Quelle: Guttas Versuchssplitter im Krankenflügel (wie K2-R02). |
-| Story | Er ist die falsche Fährte, die das Volk sieht: still, abwesend, „nicht mehr er selbst“ *(Fabian, OP-59, OP-89)*. Wer ihn meldet, verweist einen Unschuldigen. |
+| Story | Er ist die falsche Fährte, die das Volk sieht: still, abwesend, „nicht mehr er selbst“ *(Fabian, OP-59, OP-89)*. Wer ihn meldet, verweist einen Unschuldigen. Ungemeldet bleibt er bei der Heilkunde-Professorin, weder gesund noch ersetzt *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. |
 
 ### K2-R09 Der Freund hat Angst
 
@@ -142,7 +142,7 @@ Je ein kleines Event mit Rätsel pro Verdächtigem *(Fabian, OP-58 bis OP-62)*. 
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | mit dem Freund reden, der beobachtet wird und schweigt |
+| Ziel | mit Fides reden, der schweigt. Der Kommunikator hat ihn nach seinem Gerede über die Bibliothekarin sehr freundlich ausgefragt *(Fabian, aus einem KI-Vorschlag, 2026-12-22)* |
 | Ort | Gang vor seinem Zimmer |
 | Braucht | `schattentinktur` |
 | Hinweis | Er sagt: „Nicht hier, sie sehen alles.“ |
@@ -161,7 +161,7 @@ Je ein kleines Event mit Rätsel pro Verdächtigem *(Fabian, OP-58 bis OP-62)*. 
 | Ort | Bibliothek, danach der Meteor am Gebetstag |
 | Braucht | `geschichtsbuch` aus K1-R04, die Spur aus K2-R08, die Aussage aus K2-R09, die Werkzeuge aus K2-R07 |
 | Hinweis | die Aussage des Freundes und Vitas Werkzeuge: Betet sie? Wie fühlt sich ihr Material an? Kennt sie zu einer Erinnerung nur die Fakten? *(Fabian, OP-61)* |
-| Lösung | **Teil 1, Bibliothek:** Vita gibt ihr das Geschichtsbuch und fragt nach der Ausleihe aus Kapitel 1. Sie kennt Tag und Seite, aber nicht, was dabei passiert ist. **Teil 2, Gebetstag:** Am Meteor sehen alle Fremden gleich aus. Vita sucht die Bibliothekarin über ihr Material. Sie kniet nicht, sie steht neben dem Hausmeister. Danach gehen beide zur Akademie zurück, Richtung Kellerflügel. |
+| Lösung | **Teil 1, Bibliothek:** Vita gibt ihr das Geschichtsbuch und fragt nach der Ausleihe aus Kapitel 1. Sie kennt Tag und Seite, aber nicht, was dabei passiert ist: Zu Seite zwölf erzählt sie nicht mehr vom Suppenfleck (K1-R04), sondern von einem Kapitän, der sein Schiff verliert *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. **Teil 2, Gebetstag:** Am Meteor sehen alle Fremden gleich aus. Vita sucht die Bibliothekarin über ihr Material. Sie kniet nicht, sie steht neben dem Hausmeister. Danach gehen beide zur Akademie zurück, Richtung Kellerflügel. |
 | Ergebnis | Beweise für die Meldung beim Kommunikator (Woche 19). Die Spur führt über die Bibliothekarin zum Hausmeister und zum Kellerflügel, also zu Guttas Labor, bei jeder Wahl *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-89)*. |
 | Splitter | Vita sieht die Bibliothekarin am Gebetstag am Meteor stehen, ohne zu beten *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Damit ist Teil 2 sofort gelöst. Der Spieler wählt bei der Meldung trotzdem selbst. |
 | Story | Vita kommt über Krankenflügel und Bibliothek auf sie *(Fabian, OP-61)*. Teil 2 verbindet den Werwolf-Fall mit dem Fall des Bruders: Dort hat Vita gelernt, dass der Hausmeister nie betet. |

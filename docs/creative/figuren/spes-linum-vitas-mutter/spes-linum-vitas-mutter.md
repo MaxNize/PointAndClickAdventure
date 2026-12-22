@@ -16,7 +16,7 @@
 - Ihr Wunsch war Vitas Leben. Darum heißt Vita so. *(Benedict, ST-04)*
 - Ihr Mann wusste, was sie vorhatte, und wollte sie abhalten. *(Fabian, Weltlore 11)*
 - Die Geschichte wurde vertuscht. *(Benedict, FG-02)*
-- **Ihr Körper** wurde zu Gold. Sie steht heimlich im Tresor der Gründerfamilie, eine goldene Frau mit leeren Armen. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+- **Ihr Körper** wurde zu Gold. Sie steht heimlich im Tresor der Gründerfamilie, eine goldene Frau mit leeren Armen. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* Vita erfährt es von Gutta am Anfang von Kapitel 3, gesehen wird sie nie. *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-97)*
 - **Wie die Regierung von Vita erfuhr:** Ein Wächter am Meteor hörte das tote Kind schreien und meldete es. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
 
 ## Sprechproben

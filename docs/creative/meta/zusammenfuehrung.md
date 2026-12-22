@@ -57,6 +57,8 @@ Diese Punkte ändern Entscheidungen von Benedict. Er sollte zustimmen, bevor sie
 11. Das Angebot im Finale ist ewiges Leben mit unendlicher Macht durch Verbindung mit dem Meteor (statt Reichtum für Seele und Splitter, EN-15). *(Fabian, 2026-12-12, OP-36)*
 12. Das Wesen spricht im Finale nicht durch den Professor (statt „Das Wesen spricht durch ihn“, EN-15). Sonst spricht es weiter nur durch andere (KI-05). *(Fabian, 2026-12-12, OP-37)*
 13. Im Midas-Ende lebt Vita ewig als Hülle des Wesens in einer goldenen Welt (statt „so reich wie versprochen, in einer Welt ohne Menschen“, EN-06). *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-78)*
+14. Das Wesen meldet sich bei Vita als fremder Text und spricht in Kapitel 3 offen (statt „Spricht nie selbst, nur durch andere“, KI-05). *(Fabian, aus einem KI-Vorschlag, 2026-12-22, EN-23)*
+15. Der Klassenclown *Dominae Feroces* ist die einzige Ausnahme von der Namensregel (NA-15). *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 
 ## Fabian mitsehen
 
@@ -75,7 +77,7 @@ Siehe [offene-punkte.md](offene-punkte.md). Die wichtigsten:
 - **OP-05:** Homunkuli leben nur kurz, der Hausmeister ist aber schon vor Spielbeginn ersetzt.
 - **OP-06:** Woher Vita etwa zwei Splitter pro Kapitel bekommt.
 - **OP-10:** Ist Vitas Familie arm (Schulbully) oder bezahlt (Adoptiveltern)?
-- **OP-19:** Die Mutter des Professors betete „jeden Tag“, die Regel erlaubt einmal pro Woche.
+- **OP-19:** Die Mutter des Professors betete „jeden Tag“, die Regel erlaubt einmal pro Woche. Entschieden: Sie brach die Regel heimlich *(Fabian, 2026-12-23)*.
 
 ## Auffälligkeiten in den alten Dokumenten
 

@@ -6,7 +6,7 @@
 
 - **Rolle:** Vitas erste Mitschülerin und engste Freundin. In Kapitel 2 selbst in Gefahr, durch ihre Splitter-Sucht. Eine der zwei Rettungen in Kapitel 2 *(Fabian, 2026-12-11)*.
 - **Kapitel:** Prolog, Kapitel 1, Kapitel 2 *(Fabian, 2026-12-11)*. In Kapitel 3, wenn sie lebt, ein kurzer Abschied vor dem Finale *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-51)*. Zu Beginn von Kapitel 2 erzählt Vita ihr, wie sie den Hausmeister nachts am Meteor gesehen hat. Zur selben Zeit wird ihr Bruder zu Gold. In Woche 17 erfährt sie, er sei heilig geworden. Sie wird skeptisch, weil ihr Bruder ihr zu nahe stand, als dass sie das als Erklärung abkauft *(Treffen, 2026-12-12)*. Sie sagt es Vita noch nicht, und benutzt in einer kurzen Szene einen Splitter. In Semester 4 lösen die beiden den Fall des Bruders und finden dabei das Seltsame am Hausmeister heraus. Danach eröffnet sie den Werwolf-Fall: Sie teilt ihren Verdacht nur Vita mit *(Fabian, 2026-12-13)*. Gerettet wird sie, wenn Vita eine Mindestanzahl der Rätsel in diesem Fall ohne Splitter löst. Ohne Rettung wird sie zu Gold wie ihr Bruder, ihre Statue kommt neben seine. Das zeigt sich am Ende von Kapitel 2, die Statue am Anfang von Kapitel 3 *(Fabian, 2026-12-11)*. In Kapitel 1, Woche 2 fragt sie Vita am Abend, ob sie beim Gebet nicht gefroren hat. Letzter Abend im Zimmer vor den Ferien am Ende von Semester 1. Erstes Gespräch nach den Ferien in Semester 2, Woche 1 *(Fabian, 2026-12-10)*.
-- **In einem Satz:** Ein begeistertes Mädchen aus einer berühmten Akademie-Familie, das ihrem Bruder nacheifert und später an seinem Verschwinden zerbricht.
+- **In einem Satz:** Ein begeistertes Mädchen aus einer berühmten Akademie-Familie, das ihrem Bruder nacheifert und später an seinem Verlust zerbricht.
 
 ## Was feststeht
 
@@ -39,7 +39,7 @@
 ## Was sie weiß
 
 - über die Seele: nichts
-- über ihren Bruder: offiziell „heilig geworden“. Sie glaubt es nicht. Im Fall des Bruders findet sie nur heraus, dass er am Meteor war und „heilig geworden“ hier etwas anderes heißt. Dass er tot ist, weiß sie nicht sicher. *(Treffen, 2026-12-12)* Beim Abschied in Kapitel 3 erzählt Vita ihr, was mit ihm passiert ist *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
+- über ihren Bruder: offiziell „heilig geworden“. Sie glaubt es nicht. Im Fall des Bruders findet sie nur heraus, dass er am Meteor war und „heilig geworden“ hier etwas anderes heißt. Dass er tot ist, weiß sie nicht sicher. *(Treffen, 2026-12-12)* Beim Abschied in Kapitel 3 erzählt Vita ihr, was mit ihm passiert ist *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Sie wusste es längst und wollte es nur einmal hören *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-99)*.
 - über das Wesen: nichts, auch nach dem Abschied in Kapitel 3 *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - über Splitter: Sie hält sie für ein Geschenk an Talente und nutzt sie wie eine Sucht. Den Preis kennt sie nicht. *(Fabian, ST-19)*
 - über Homunkuli: kein Wort dafür. Ab dem Werwolf-Fall ahnt sie mit Vita, dass manche „nicht mehr sie selbst“ sind. *(Fabian)*

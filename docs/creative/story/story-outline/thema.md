@@ -8,13 +8,13 @@ Was das Spiel aussagen will und warum die Bausteine zusammenpassen. Quelle: `00-
 
 - An sich hat nichts einen Sinn (Nihilismus). Erst der Mensch gibt den Dingen Wert und Sinn (Existenzialismus). Eine Welt ohne Menschen hätte keinen Sinn, weil niemand ihr einen gibt.
 - Geld ist nur so viel wert, wie Menschen ihm zuschreiben. Oft verliert sich der Mensch für das, was andere wertvoll finden.
-- **Abhängigkeit:** Was alle Wünsche zu erfüllen scheint, verbrennt die, die zu abhängig davon werden. Das gilt für die Zivilisation, die Gründerfamilie, den Professor, seine Mutter und den Spieler (über die Splitter).
+- **Abhängigkeit:** Was alle Wünsche zu erfüllen scheint, verbrennt die, die zu abhängig davon werden. Das gilt für die Zivilisation, die [Gründerfamilie](../../figuren/gruenderfamilie/gruenderfamilie.md), [Cognitio Gutta](../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md) (den Professor), seine Mutter [Constans Lapis](../../figuren/constans-lapis-mutter-des-professors/constans-lapis-mutter-des-professors.md) und den Spieler (über die Splitter).
 
 ## Wie das Thema in der Story steckt
 
-- **Das Midas-Ende** ist die Probe aufs Exempel: Vita wird so reich wie versprochen, aber Gold ohne Menschen bedeutet nichts. *(KI-Deutung, aus der Ausgangsidee)*
+- **Das Midas-Ende** ist die Probe aufs Exempel: [Vita](../../figuren/vita/vita.md) wird so reich wie versprochen, aber Gold ohne Menschen bedeutet nichts. *(KI-Deutung, aus der Ausgangsidee)*
 - **Die Splitter** machen den Spieler zum Beteiligten. Wer sie benutzt, tauscht im Kleinen Seele gegen Vorteil, wie die Pilger.
-- **Vitas Name** ist ein fremder Wunsch, der Wunsch ihrer Mutter. Ihren eigenen Sinn muss sie selbst finden. *(Vorschlag, KI)*
+- **Vitas Name** ist ein fremder Wunsch, der Wunsch ihrer Mutter [Spes Linum](../../figuren/spes-linum-vitas-mutter/spes-linum-vitas-mutter.md). Ihren eigenen Sinn muss sie selbst finden. *(Vorschlag, KI)*
 - **Die Gründerfamilie** ist reich durch das Gold ihrer Opfer. Ihr Tresor ist der Midas-Moment im Kleinen. *(Fabian, Weltlore 5 und 9; Deutung KI)*
 - **Der Professor** glaubt, er beherrscht das Beten, und ist der Gefangene derer, die ihn belügen. *(Fabian, Weltlore 7)*
 

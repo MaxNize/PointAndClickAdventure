@@ -14,6 +14,7 @@ Wie Creative an der Story arbeitet. Gesammelt aus dem alten Story-Ordner (README
 - Nicht entschieden: **Vorschlag (KI)** oder *(KI-Vorschlag)*.
 - Ideen von euch, die noch nicht entschieden sind: stehen mit Name und Datum in [ideen.md](ideen.md), nicht im Kanon. Ausnahme: Ein Konzept für eine ganz neue Figur wird als Figur mit Status *Vorschlag* angelegt.
 - Offene Fragen zu einer einzelnen Figur stehen in ihrer Datei unter „Offen“, mit Antwortfeld.
+- Figuren in Story- und Rätseldateien: bei der ersten Erwähnung der verlinkte Name mit Rolle, z. B. „Regina Aurum (Zimmerpartnerin)“, danach reicht die Rolle *(Fabian, 2026-12-23)*.
 - Offene Fragen: alte ID (`KI-`, `AL-`, `PL-`, `RS-`, `NA-`, `ZL-`, `FG-`, `EN-`, `KA-`, `ST-`, `ME-`) oder neu `OP-nn` in [offene-punkte.md](offene-punkte.md).
 
 ## Regeln für die KI

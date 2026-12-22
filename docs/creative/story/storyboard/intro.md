@@ -16,7 +16,7 @@ Storyboard zu Issue #226. Neun Bildtafeln mit Erzähltext nach den Schritten 1 b
 
 | Nr. | Skizze | Bild | Text (Chronik) | Bewegung |
 |---|---|---|---|---|
-| 1 | ![Tafel 1](intro/intro-01.svg) | Ein armer Bauer mit Hacke auf seinem Feld, dahinter seine Hütte. Weites Land, tiefe Sonne. | „Bevor die Jahre gezählt wurden, lebte ein Bauer von seinem Feld. Es gab ihm, was es konnte, und mehr verlangte er nicht.“ | Langsamer Schwenk von links (Hütte) nach rechts (Bauer). Der Bauer hackt im Takt. |
+| 1 | ![Tafel 1](intro/intro-01.svg) | Ein armer Bauer, [Messis Terra](../../figuren/messis-terra-bauer/messis-terra-bauer.md), mit Hacke auf seinem Feld, dahinter seine Hütte. Weites Land, tiefe Sonne. | „Bevor die Jahre gezählt wurden, lebte ein Bauer von seinem Feld. Es gab ihm, was es konnte, und mehr verlangte er nicht.“ | Langsamer Schwenk von links (Hütte) nach rechts (Bauer). Der Bauer hackt im Takt. |
 | 2 | ![Tafel 2](intro/intro-02.svg) | Ein Feuerstreif fällt vom Himmel und schlägt mitten im Feld ein. Der Bauer wirft sich zu Boden. Der Stein glüht in Rissen. | „Da fiel Feuer vom Himmel, mitten in sein Feld. Mit diesem Tag beginnt unsere Zählung: das Jahr 0 nach dem Incendium.“ | Der Streif zieht von oben rechts ins Bild. Weißer Blitz, das Bild bebt kurz. Danach Stille, nur das Glühen pulsiert. |
 | 3 | ![Tafel 3](intro/intro-03.svg) | Abend. Zwei Eintreiber des Adels stehen über dem Bauern, der am Boden liegt. Einer hebt den Knüppel. Hinten raucht der Krater. | „Ein Feld voll Asche trägt keine Ernte. Doch die Ordnung jener Zeit verlangte ihren Teil, von jedem.“ *(Die Chronik verschweigt die Schläge, das Bild zeigt sie.)* | Der Knüppel saust nach unten, Schnitt kurz vor dem Schlag. Nur ein dumpfer Ton. |
 | 4 | ![Tafel 4](intro/intro-04.svg) | Nacht. Der Bauer kniet allein vor dem glühenden Stein im Krater. | „In seiner Not kniete er vor dem Stein und bat um das Einzige, was ihm fehlte.“ | Langsamer Zoom auf den Bauern. Das Glühen wird mit jedem Atemzug heller. |
@@ -32,11 +32,11 @@ Wie in der Storyoutline: Der Meteor ist ein Wunder für die Armen, und die Mäch
 
 ## Hinweise für den zweiten Durchgang
 
-- **Tafel 5 und 6, das Frösteln:** Es ist derselbe Moment, den in Kapitel 1 alle beim Einführungsgebet spüren, nur Vita nicht (ST-24). Das Intro zeigt den Preis also schon, die Chronik nennt ihn „warm ums Herz“.
-- **Tafel 9, das goldene Bildnis (Vorschlag, KI):** Die Chronik nennt es ein Denkmal. In Wahrheit hat sich der Bauer leer gebetet und ist selbst zu Gold geworden, wie später der Hausmeister und der Bruder der Zimmerpartnerin. Das ist eine neue Festlegung. Wird sie nicht gewollt, fällt die Figur weg, in der Skizze ist sie die Gruppe `statue-vorschlag`.
+- **Tafel 5 und 6, das Frösteln:** Es ist derselbe Moment, den in Kapitel 1 alle beim Einführungsgebet spüren, nur [Vita](../../figuren/vita/vita.md) nicht (ST-24). Das Intro zeigt den Preis also schon, die Chronik nennt ihn „warm ums Herz“.
+- **Tafel 9, das goldene Bildnis (Vorschlag, KI):** Die Chronik nennt es ein Denkmal. In Wahrheit hat sich der Bauer leer gebetet und ist selbst zu Gold geworden, wie später [Domus Lignum](../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) (Hausmeister) und [Sonorum Penna](../../figuren/sonorum-penna-bruder-der-zimmerpartnerin/sonorum-penna-bruder-der-zimmerpartnerin.md) (Bruder der Zimmerpartnerin). Das ist eine neue Festlegung. Wird sie nicht gewollt, fällt die Figur weg, in der Skizze ist sie die Gruppe `statue-vorschlag`.
 
 ## Offen
 
-- **OP-01:** Wie hängen Bauer, Adel und Gründerfamilie zusammen? Dieses Storyboard folgt dem Intro: Der erste Beter ist ein Bauer, der Adel wird zur Regierung. Eine Gründerfamilie kommt nicht vor. Sie könnte in Tafel 7 einer der beiden Adligen sein, ohne dass sich das Bild ändert.
+- **OP-01:** Wie hängen Bauer, Adel und [Gründerfamilie](../../figuren/gruenderfamilie/gruenderfamilie.md) zusammen? Dieses Storyboard folgt dem Intro: Der erste Beter ist ein Bauer, der Adel wird zur Regierung. Eine Gründerfamilie kommt nicht vor. Sie könnte in Tafel 7 einer der beiden Adligen sein, ohne dass sich das Bild ändert.
 - **Länge:** Neun Tafeln mit je 6 bis 10 Sekunden ergeben etwa 1 bis 1,5 Minuten. Ob das Intro übersprungen werden kann, ist offen.
 - **Technik:** Wie die Tafeln ins Spiel kommen (eigene Bildfolge oder `startCutscene`), steht noch nicht fest ([Mit der Engine arbeiten](../../guides/mit-der-engine-arbeiten.md)).

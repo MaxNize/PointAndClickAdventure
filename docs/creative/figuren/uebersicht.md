@@ -28,7 +28,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 
 | Figur | Rolle | Status | Datei |
 |---|---|---|---|
-| Die Gründerfamilie und der Herrscher | der Adel aus dem Intro, regiert, kennt den Preis, sammelt Gold. Auf dem Anwesen spricht nur das Oberhaupt, *Aeternitas Marmor* (Fabian, 2026-12-22) | bestätigt, Familienname offen | [gruenderfamilie.md](gruenderfamilie/gruenderfamilie.md) |
+| Die Gründerfamilie und die Herrscherin | der Adel aus dem Intro, regiert, kennt den Preis, sammelt Gold. Auf dem Anwesen spricht nur das Oberhaupt, *Aeternitas Marmor* (Fabian, 2026-12-22). Sie ist die Herrscherin (Fabian, 2026-12-23) | bestätigt, Familienname offen | [gruenderfamilie.md](gruenderfamilie/gruenderfamilie.md) |
 | Messis Terra (der Bauer) | erster Beter, verkündet die Religion, wird als Erster zu Gold und zum Heiligen (Intro, OP-01), steht als Replika der Heiligen aus (Treffen, 2026-12-12, **Mahmud mitsehen**) | bestätigt (Intro) | [messis-terra-bauer.md](messis-terra-bauer/messis-terra-bauer.md) |
 | Domus Lignum (der Hausmeister) | erster Homunkulus, schon bei Spielbeginn ersetzt | bestätigt | [domus-lignum-hausmeister.md](domus-lignum-hausmeister/domus-lignum-hausmeister.md) |
 | Ordo Cera (der Kommunikator) | Verbindungsmann der Regierung, Spitzel, Hyperfokus auf Vita. Geht in Kapitel 1, Woche 2 zu Gutta (Fabian, 2026-12-10) | bestätigt | [ordo-cera-kommunikator.md](ordo-cera-kommunikator/ordo-cera-kommunikator.md) |

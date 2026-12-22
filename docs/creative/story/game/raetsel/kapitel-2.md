@@ -2,15 +2,15 @@
 
 **Kapitel:** [kapitel-2.md](../kapitel-2.md) · **Kürzel:** K2 · **Die einzelnen Rätsel:** [kapitel-2-raetsel.md](kapitel-2-raetsel.md)
 
-**Stand:** Rezepte, Dozent, die zehn Rätsel und ihre Verbindungen sind aus einem Vorschlag (KI) übernommen *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Die Rätsel bleiben Entwurf, bis sie ausgearbeitet sind. Die Plätze kommen aus der Story: 1 Rätsel in Fortgeschrittener Alchemie, 2 in Guttas Questreihe, eine Rätselkette im Fall des Bruders, je ein kleines Event mit Rätsel pro Verdächtigem im Werwolf-Fall *(Fabian, 2026-12-11)*.
+**Stand:** Rezepte, Dozent, die zehn Rätsel und ihre Verbindungen sind aus einem Vorschlag (KI) übernommen *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Die Rätsel bleiben Entwurf, bis sie ausgearbeitet sind. Die Plätze kommen aus der Story: 1 Rätsel in Fortgeschrittener Alchemie, 2 in der Questreihe von [Cognitio Gutta](../../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md) (der Professor), eine Rätselkette im Fall von [Sonorum Penna](../../../figuren/sonorum-penna-bruder-der-zimmerpartnerin/sonorum-penna-bruder-der-zimmerpartnerin.md) (Bruder der Zimmerpartnerin), je ein kleines Event mit Rätsel pro Verdächtigem im Werwolf-Fall *(Fabian, 2026-12-11)*.
 
-**Verbindungen:** wie in Kapitel 1. Vita bekommt Gegenstände und Wissen, die sie später woanders braucht. Gegenstände aus Kapitel 1 kommen wieder vor (`lagernotiz`, `geschichtsbuch`).
+**Verbindungen:** wie in Kapitel 1. [Vita](../../../figuren/vita/vita.md) bekommt Gegenstände und Wissen, die sie später woanders braucht. Gegenstände aus Kapitel 1 kommen wieder vor (`lagernotiz`, `geschichtsbuch`).
 
 ## Rezepte in Kapitel 2
 
 **Entschieden:** Zwei neue Rezepte kommen ins Rezeptbuch. Beigebracht werden sie in der ersten Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-12)*. Richtung: unsichtbar oder getarnt sein, um z. B. geheime Gespräche zu belauschen oder einen Gegenstand irgendwohin zu schmuggeln *(Fabian, Idee)*.
 
-**Übernommen** *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*: ein Rezept für Vita, eins für Gegenstände. Beigebracht vom Professor für Alchemie, der Fortgeschrittene Alchemie hält. Jedes hat ein Gegenmittel aus Kapitel 1. So entsteht ein kleines Regelsystem, das der Spieler durchschauen kann.
+**Übernommen** *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*: ein Rezept für Vita, eins für Gegenstände. Beigebracht von [Iuvare Sal](../../../figuren/iuvare-sal-professor-alchemie/iuvare-sal-professor-alchemie.md) (Professor für Alchemie), der Fortgeschrittene Alchemie hält. Jedes hat ein Gegenmittel aus Kapitel 1. So entsteht ein kleines Regelsystem, das der Spieler durchschauen kann.
 
 | Rezept | Wirkung | Gegenmittel | Gebraucht in |
 |---|---|---|---|
@@ -31,13 +31,13 @@
 |---|---|---|
 | R01 Übung | Der Lack fällt als Goldstaub ab, die Schatten lösen sich auf | – (Verwandlung) |
 | R02 Krankenflügel | Vita erinnert sich an das Gespräch an den Betten | Guttas Versuchssplitter im Krankenflügel |
-| R03 Akte | Vita weiß, was in der Akte steht, und schreibt es Gutta auf | die Splitter, die der Kommunikator bei sich trägt |
+| R03 Akte | Vita weiß, was in der Akte steht, und schreibt es Gutta auf | die Splitter, die [Ordo Cera](../../../figuren/ordo-cera-kommunikator/ordo-cera-kommunikator.md) (Kommunikator) bei sich trägt |
 | R04 Notizbuch | Lack und Riss verschwinden | – (Verwandlung) |
-| R05 Wächter | Vita erinnert sich an das Gespräch der Wächter | der Hausmeister, der dabei war |
+| R05 Wächter | Vita erinnert sich an das Gespräch der Wächter | [Domus Lignum](../../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) (Hausmeister), der dabei war |
 | R06 Tür | Das Schloss wird weich wie warmes Gold | – (Verwandlung) |
-| R07 Hausmeister folgen | Der Hausmeister dreht sich um, sieht Vita an und geht weiter. Das Wesen schützt seinen Wirt *(Fabian, 2026-12-12)*. Die Zimmerpartnerin sieht es auch. | – (Schutz) |
-| R08 Kranker | Vita kennt seinen Urwunsch, ohne die Plakette zu lesen *(Fabian, aus einem KI-Vorschlag, OP-95)* | Guttas Versuchssplitter im Krankenflügel |
-| R09 Freund | Vita erinnert sich, wie der Freund die Bibliothekarin nach dem Lachen fragte und sie nicht verstand | die Bibliothekarin, ein Homunkulus |
+| R07 Hausmeister folgen | Der Hausmeister dreht sich um, sieht Vita an und geht weiter. Das Wesen schützt seinen Wirt *(Fabian, 2026-12-12)*. [Regina Aurum](../../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) (Zimmerpartnerin) sieht es auch. | – (Schutz) |
+| R08 Kranker | Vita kennt den Urwunsch von [Redire Cinis](../../../figuren/redire-cinis-der-kranke/redire-cinis-der-kranke.md) (der Kranke), ohne die Plakette zu lesen *(Fabian, aus einem KI-Vorschlag, OP-95)* | Guttas Versuchssplitter im Krankenflügel |
+| R09 Freund | Vita erinnert sich, wie [Fides Stannum](../../../figuren/fides-stannum-neuer-freund/fides-stannum-neuer-freund.md) (der neue Freund) [Fabula Membrana](../../../figuren/fabula-membrana-bibliothekarin/fabula-membrana-bibliothekarin.md) (Bibliothekarin) nach dem Lachen fragte und sie nicht verstand | die Bibliothekarin, ein Homunkulus |
 | R10 Bibliothekarin | Vita sieht sie am Gebetstag am Meteor stehen, ohne zu beten | die Bibliothekarin selbst |
 
 ## Rätselkette

@@ -1,11 +1,11 @@
-# Die Gründerfamilie und der Herrscher
+# Die Gründerfamilie und die Herrscherin
 
 **Status:** bestätigt (Name der Familie kommt später, Fabian)
 
 ## Kurzprofil
 
 - **Rolle:** regiert die Welt über Religion und Staat. Kennt den Preis des Betens, betet selbst nicht.
-- **Kapitel:** im Hintergrund, über Regierung, Akademie und Kommunikator. Kapitel 2, Ende von Semester 3: Vita ist auf ihrem Anwesen zu Gast, die Familie bietet ihr für die Zeit nach dem Abschluss eine Forschungsstelle am Meteor im inneren Kreis an *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Im guten Ende wird die Regierung gestürzt, der Widerstand öffnet ihren Tresor und zeigt allen die goldenen Toten *(Fabian, 2026-12-12)*.
+- **Kapitel:** im Hintergrund, über Regierung, Akademie und Kommunikator. Kapitel 2, Ende von Semester 3: Vita ist auf ihrem Anwesen zu Gast, die Familie bietet ihr für die Zeit nach dem Abschluss eine Forschungsstelle am Meteor im inneren Kreis an *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Im guten Ende zerfällt ihr Gold, damit verlieren sie und die Regierung ihre Macht *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-92)*.
 - **In einem Satz:** Eine Familie, die gemerkt hat, dass man Seelenlose gut regieren kann, wenn man selbst seine Seele behält.
 
 ## Was feststeht
@@ -27,6 +27,7 @@ Durch das Intro neu *(Konzeptidee)*: Der Adel führte eine Gebetssteuer ein und 
 
 **Auf dem Anwesen** (Kapitel 2, Ende von Semester 3):
 
+- **Die alte Frau ist die Herrscherin.** Vita erfährt erst in Kapitel 3, mit wem sie am Tisch saß. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* Ihr Vater erkennt sie an Vitas Beschreibung. *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-98)*
 - Nur das Oberhaupt spricht mit Vita, eine alte Frau. Der Rest der Familie sitzt stumm als Silhouetten am Tisch. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - Sie bietet Vita die Forschungsstelle an und schenkt ihr einen Splitter. *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-06, OP-50)*
 
@@ -73,8 +74,6 @@ Das Oberhaupt auf dem Anwesen *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
 ## Offen
 
 - **Name der Familie:** kommt später *(Fabian)*.
-- **Ist die alte Frau auch die Herrscherin?** Im Kanon steht nur „der Herrscher“ und „die Familie an der Spitze“. Vorschlag (KI): Ja. Eine Figur für beides, und Vita erfährt erst in Kapitel 3, mit wem sie am Tisch saß.
-  **Antwort:**
 
 ## Ideen (KI-Vorschlag)
 

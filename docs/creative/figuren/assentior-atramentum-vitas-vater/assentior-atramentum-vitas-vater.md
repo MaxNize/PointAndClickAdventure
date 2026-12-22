@@ -48,6 +48,7 @@
 - über die Seele: Er wusste, dass seine Frau ihr Leben gibt. Heute will der Widerstand, dass niemand mehr betet *(Fabian, OP-65)*. Damals wusste er nur, dass sie ein Wunder für ihr totes Kind erbitten wollte. Den Preis kennt er erst durch ihren Tod *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-18)*.
 - über das Wesen: nichts. Ab K3-R02 sieht er die Farbe des Meteors in Vitas Augen, ohne sie zu deuten.
 - über Vita: Bis Kapitel 3 hält er sie für tot. Ab dem Treffen weiß er, dass sie lebt.
+- über die Gründerfamilie: Er weiß, wie die Herrscherin aussieht. Beim ersten Treffen erkennt er sie an Vitas Beschreibung *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-98)*.
 - über Gutta: dass er Infospion ist. Guttas eigenen Plan mit dem Meteor kennt er erst am Meteor, darum „Verräter“.
 
 ## Sprechproben
