@@ -29,6 +29,10 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | **Bedingung im Finale: Gerettete und benutzte Splitter entscheiden, ob „Dem Vater vertrauen“ wählbar ist** | Fabian 2026-12-12, OP-76 | **neu**, Bedarf steht fest: ein Wert aus benutzten Splittern und nicht Geretteten gegen eine Schwelle, darüber ist die Option ausgegraut (Fabian, 2026-12-12) |
 | **Aufgabenanzeige: aktuelle Mission und Aufgabe aus JSON, die nächste Aufgabe folgt nach Flag** | [spielablauf.md](../story/game/spielablauf.md), Fabian 2026-12-13 | **neu**, wartet: 31 Missionen, 77 Aufgaben, keine Nebenaufgaben (Vorschlag, KI) |
 | **Anzeige für Splitter außerhalb des Inventars** | P-R01, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Nahansicht mit Puzzle: Stücke frei drehen und schieben, beim Kleben prüfen, je nach Ergebnis (richtig oder falsch) laufen andere Effekte. Stücke und Ziel aus SVG und JSON** | K1-R01, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Minispiel im Takt: Blasen steigen in einem Muster auf, der Klick muss passen, Muster wechselt, Fehler lassen einen Füllstand steigen. Muster und Toleranz aus JSON** | K1-R03, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Minispiel Zuschauen und Rufen: Eine Figur macht Fehler, der Spieler wählt rechtzeitig den passenden Ruf** | K1-R03, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Lichtstand eines Gegenstands: sinkt mit jedem Abschnitt, steigt an Lampen, bei null Effekte (zurück zum Eingang). Sichtbar als Helligkeit im Raum** | K1-R04, Fabian 2026-12-23 | **neu**, Bedarf steht fest. Mit Flags nur umständlich möglich, die Engine hat keine Zähler |
 | Zwei Enden im Lösbarkeitstest, Lösbarkeit ohne Splitter | EN-07, EN-12, P-02 | wartet |
 
 ## Regeln für Anforderungen
