@@ -11,6 +11,8 @@
 
 - **Sein Urwunsch:** Als Kind meinte er wilde Kriegerinnen aus einem Märchen. Heute tut er so, als wäre der Name Absicht gewesen. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **Hinter der guten Laune:** Er hält Stille nicht aus. Darum lässt ihn das Gefühl vom Splitter nicht mehr los. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+- **Das Rezept im Projekt (K1-R03)** hat er in der Pause heimlich ausprobiert, es ging schief *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Die fehlenden Schritte verrät er nur in Witzen *(Fabian, 2026-12-23)*.
+- **Sein stiller Moment:** Hält er den Splitter, lacht er nach seinem Wunsch nicht mit und schaut auf seine leere Hand *(Fabian, 2026-12-23)*.
 
 ## Charakter
 
@@ -34,6 +36,7 @@
 *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 
 - (Kapitel 1, Woche 2, Projekt) „Digga, gib mir den Splitter, ich mach uns beide zur Legende!“
+- (K1-R03, über seinen Versuch) „Komplett lost. Zweimal.“ *(2026-12-23)*
 - (wenn ein Trank misslingt) „Der Trank ist komplett lost.“
 - (zu Vita, gerettet) „Sheesh, Vita, du bist ja voll der Main Character. Kein Cap.“
 - (als Homunkulus, Slang falsch) „Das Wetter ist heute sehr Digga. Kein Cap auf dem Kopf.“

@@ -10,7 +10,7 @@
 ## Was feststeht
 
 - **Getrennt von Iuvare Sal:** Iuvare Sal kümmert sich um die Menschen, er sich ums Handwerk. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
-- **In Woche 1** sperrt er sich im Materiallager ein, der Schlüssel bricht ab. Vita befreit ihn *(Fabian, K1-R01)*.
+- **In Woche 1** sperrt er sich im Materiallager ein. Sein oft geklebter Schlüssel zerspringt in fünf Stücke. Durch die Tür sagt er Vita, wo sie liegen, aber seitenverkehrt. Dabei schaut er durchs Schlüsselloch. Vita befreit ihn *(Fabian, K1-R01, 2026-12-23)*.
 - **Nach dem Unfall in Semester 2** gibt er sich die Schuld und ist zum ersten Mal ernst. Seine Lockerheit hat Folgen. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 
 ## Charakter
@@ -36,6 +36,7 @@
 *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 
 - (im Materiallager, durch die Tür) „Ah, Besuch! Die Tür ist kaputt. Also, der Schlüssel. Also, ich war’s.“
+- (im Materiallager, gibt Tipps) „Links vom Regal!“ *(Fabian, 2026-12-23)*
 - (Vorlesung) „Blei wird Zinn, Zinn wird Blei. Gleiches gegen Gleiches. Wer mehr will, muss zum Meteor.“
 - (Vita löst etwas ohne Splitter) „Krumm, aber selbst gemacht. Das ist mir lieber als perfekt.“
 - (nach dem Unfall) „Ich hab immer gesagt, das kann man kleben. Das hier nicht.“

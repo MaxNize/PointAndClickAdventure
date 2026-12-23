@@ -12,6 +12,7 @@
 - **Warum er am Bully hängt:** Er wurde früher selbst gemobbt. Wer neben dem Bully steht, ist sicher. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **Gerettet:** Er bleibt beim Bully, lacht aber nicht mehr mit, wenn es gegen Vita geht. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **Nicht gerettet:** Als Homunkulus wiederholt er die letzten Worte von jedem, egal wer spricht, und lacht an der falschen Stelle. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+- **Im Streit in Woche 4 (K1-R09)** wiederholt er lachend das Wort, auf das es ankommt. Damit hilft er Vita, ohne es zu merken *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 
 ## Charakter
 

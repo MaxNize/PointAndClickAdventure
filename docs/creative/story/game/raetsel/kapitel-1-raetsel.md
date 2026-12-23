@@ -2,7 +2,7 @@
 
 **Überblick:** [kapitel-1.md](kapitel-1.md) mit Rätselkette, Rezepten, Prüfung und offenen Fragen · **Kapitel:** [kapitel-1.md](../kapitel-1.md) · **Kürzel:** K1
 
-K1-R01 bis K1-R04 sind bestätigt, alle anderen Rätsel sind Entwürfe. Leere Felder sind noch nicht entworfen. *ebenso* heißt: dieselbe Herkunft wie das Feld darüber.
+Alle Rätsel, K1-R01 bis K1-R09, sind bestätigt. K1-R09 kam zuletzt dazu und spielt zwischen K1-R04 und K1-R07. Leere Felder sind noch nicht entworfen. *ebenso* heißt: dieselbe Herkunft wie das Feld darüber.
 
 ## K1-R01 Suche nach dem Professor
 
@@ -43,7 +43,7 @@ K1-R01 bis K1-R04 sind bestätigt, alle anderen Rätsel sind Entwürfe. Leere Fe
 | Feld | Inhalt |
 |---|---|
 | Ziel | das Projekt in Trends in Alchemie mit [Dominae Feroces](../../../figuren/dominae-feroces-klassenclown/dominae-feroces-klassenclown.md) (Klassenclown) abschließen: zusammen einen Leuchtstein herstellen und ihn mit einem geliehenen Splitterkrümel aufwerten *(Fabian, 2026-12-23)* |
-| Ort | Vorlesung Trends in Alchemie bei [Novitas Fumus](../../../figuren/novitas-fumus-trends-in-alchemie/novitas-fumus-trends-in-alchemie.md) (Professor für Trends in Alchemie), Raum offen |
+| Ort | Vorlesung Trends in Alchemie bei [Novitas Fumus](../../../figuren/novitas-fumus-trends-in-alchemie/novitas-fumus-trends-in-alchemie.md) (Professor für Trends in Alchemie), im Lehrsaal, dort steht auch der Kessel aus K1-R06 *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
 | Braucht | `splitterkruemel` (geliehen, unter Aufsicht). Gegenstand nach Rezept: `leuchtstein` *(Fabian, 2026-12-23)* |
 | Hinweis | Im Rezept fehlen Schritte. Dominae kennt sie, verrät sie aber nur in Witzen *(Fabian, 2026-12-23)*. Er hat das Rezept in der Pause heimlich ausprobiert, und es ging schief: „Komplett lost. Zweimal.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* Es ist nicht das Rezept aus Vitas Rezeptbuch, sondern ein eigenes des Professors für einen Leuchtstein zum Aufwerten *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Er hat es mit Alchemie schreiben lassen, dabei wurden Schritte weggelassen, und er hat es nicht nachgeprüft. Sein Ziel ist, alles zu automatisieren *(Fabian, 2026-12-23)* |
 | Lösung | Zuerst das Rezept: Der Spieler wählt für jede Lücke aus drei Schritten den, der zum Witz passt. Falsch gewählt, lacht Dominae, und man versucht es neu *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Dann hält einer den Splitter und wünscht sich etwas, der andere bereitet den Gegenstand nach Rezept vor. Vita wählt, welchen Teil sie übernimmt. Der Wunsch macht den Leuchtstein wertvoller, so sieht man die Meteor-Regel einmal wirklich *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*. Die Wahl bestimmt das Minispiel *(Fabian, 2026-12-23)*:<br>**Dominae hält den Splitter, Vita rührt:** Im Kessel steigen Blasen in einem festen Muster auf: blubb, blubb, Pause, blubb. Kommt eine Blase oben an, klickt der Spieler, und Vita rührt einmal um. Zu früh oder zu spät lässt den Kessel höher schäumen. Nach mehreren Fehlern kocht er über, und sie beginnen neu. Der Splitter macht die Flüssigkeit unruhig, darum wechselt das Muster zweimal. Man sieht die Blasen, es geht auch ohne Ton.<br>**Vita hält den Splitter, Dominae rührt:** Er macht im selben Kessel Unsinn: zu schnell, falsch herum oder mit dem falschen Löffel. Der Spieler sieht es und ruft rechtzeitig „langsamer“, „andersherum“ oder „stopp“ *(Fabian, 2026-12-23)*.<br>**Hilfe:** Nach dem zweiten Überkochen dreht der Professor das Feuer kleiner, alles läuft langsamer. Neu versuchen geht beliebig oft *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
@@ -70,60 +70,80 @@ K1-R01 bis K1-R04 sind bestätigt, alle anderen Rätsel sind Entwürfe. Leere Fe
 
 ## K1-R05 Prüfung
 
-**Status:** Entwurf *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
+**Status:** bestätigt *(Fabian, 2026-12-23)*
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | die Prüfungsaufgabe selbst lösen |
-| Ort | Prüfungsraum |
+| Ziel | die Prüfungsaufgabe selbst lösen und glänzen, bevor die Sanduhr abläuft *(Fabian, 2026-12-23)* |
+| Ort | Prüfungsraum, an einem Alchemietisch wie in K1-R02 *(Fabian, 2026-12-23)* |
 | Braucht | `klaerwasser`, `bindeleim` *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
-| Hinweis | aus dem `geschichtsbuch` (K1-R04), was genau, ist offen. Er muss allein reichen, auch wenn K1-R02 misslungen ist oder der Splitter es gelöst hat *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Dazu die Erinnerung an K1-R02 *(ebenso)* |
-| Lösung | dieselbe Art Transmutation wie in K1-R02: trennen, dann richtig neu verbinden. Sie wird in der Prüfung wichtig (ST-31) *(ebenso)* |
-| Ergebnis | Vita glänzt, während [Ordo Cera](../../../figuren/ordo-cera-kommunikator/ordo-cera-kommunikator.md) (Kommunikator) nach Talenten sucht: Rettung 5, [Gloria Vitrum](../../../figuren/gloria-vitrum-ehrgeiziger-mitschueler/gloria-vitrum-ehrgeiziger-mitschueler.md) (ehrgeiziger Mitschüler) fällt nicht auf. Zugleich zeigt sich, ob der Mitschüler aus eigener Kraft besteht (ST-28). Vita bekommt den `pruefungspreis` für K1-R08 *(Fabian, 2026-12-11)*, fürs Bestehen, auch wenn sie sich zurückhält. Glänzen zählt nur für Rettung 5 *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Nach der Prüfung lobt der Kommunikator Vita und gibt ihr einen Splitter *(Fabian, 2026-12-13, OP-06)*. |
-| Splitter | Verwandlung: Das Material setzt sich von selbst richtig zusammen und glänzt golden. Der Kommunikator sieht es und notiert sich Vita. Rettung 5 zählt trotzdem, weil Vita glänzt. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
+| Hinweis | Im `geschichtsbuch` (K1-R04) steht, dass der verklumpende Stoff früher erst erwärmt wurde. Vita kann in der Prüfung nachschlagen, die Sanduhr läuft aber weiter. Wer das Buch vorher gelesen hat, ist im Vorteil *(Fabian, 2026-12-23)*. Der Text steht auf Seite zwölf, neben dem Suppenfleck, von dem die Bibliothekarin erzählt: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* Der Hinweis muss allein reichen, auch wenn K1-R02 misslungen ist oder der Splitter es gelöst hat *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Dazu die Erinnerung an K1-R02 *(ebenso)* |
+| Lösung | Der Spieler wählt eine leichte oder eine schwere Aufgabe *(Fabian, 2026-12-23)*. Bei der schweren läuft eine Sanduhr, die leichte hat keine. Der Prüfer sagt vorher: „Die schwere sehen sich die Herren von der Regierung an.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* Es ist dieselbe Art Transmutation wie in K1-R02: trennen, dann richtig neu verbinden (ST-31) *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Mitten in der Prüfung verhält sich ein Stoff anders als gelernt: Er verklumpt, statt sich zu trennen. Er muss zuerst erwärmt werden *(Fabian, 2026-12-23)*. Der Stoff ist Schwefel. Ein Fehler kostet nur Zeit: Vita holt neues Material. In Gesprächen und Menüs steht die Sanduhr still, beim Nachschlagen nicht *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Ergebnis | **Schwere Aufgabe rechtzeitig geschafft:** Vita glänzt, während [Ordo Cera](../../../figuren/ordo-cera-kommunikator/ordo-cera-kommunikator.md) (Kommunikator) nach Talenten sucht: Rettung 5, [Gloria Vitrum](../../../figuren/gloria-vitrum-ehrgeiziger-mitschueler/gloria-vitrum-ehrgeiziger-mitschueler.md) (ehrgeiziger Mitschüler) fällt nicht auf. **Sanduhr abgelaufen:** Vita besteht knapp, und Gloria fällt auf *(Fabian, 2026-12-23)*. **Leichte Aufgabe:** Vita besteht, der Kommunikator schaut aber nicht hin, und Gloria fällt auf *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Zugleich zeigt sich, ob der Mitschüler aus eigener Kraft besteht (ST-28). Vita bekommt den `pruefungspreis` für K1-R08 *(Fabian, 2026-12-11)*, fürs Bestehen, auch wenn sie sich zurückhält. Glänzen zählt nur für Rettung 5 *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Nach der Prüfung lobt der Kommunikator Vita und gibt ihr einen Splitter *(Fabian, 2026-12-13, OP-06)*, auch wenn sie nur knapp besteht: „Knapp. Und trotzdem interessant.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Splitter | Die Sanduhr macht ihn verlockend *(Fabian, 2026-12-23)*. Verwandlung: Das Material setzt sich von selbst richtig zusammen und glänzt golden. Der Kommunikator sieht es und notiert sich Vita. Rettung 5 zählt trotzdem, weil Vita glänzt. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Story | Semester 1, Woche 19. Zieht den Blick der Regierung noch stärker auf Vita. |
+| Wiederspielen | die schwere Aufgabe mit Zeit übrig *(Fabian, 2026-12-23)* |
 
 ## K1-R06 Heiltrank
 
-**Status:** Entwurf, mehr Umfang *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
+**Status:** bestätigt *(Fabian, 2026-12-23)*, mehr Umfang *(Fabian, 2026-12-11)*
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | nach einem Unfall in Alchemie-Techniken rechtzeitig einen Heiltrank für [Cautus Corium](../../../figuren/cautus-corium-verletzter-schueler/cautus-corium-verletzter-schueler.md) (verletzter Schüler) brauen |
-| Ort | Unfallort offen, dazu das Materiallager *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
-| Braucht | `lagernotiz` (K1-R01), `klaerwasser`, `heiltrank`, `heilkraut` (K1-R07), daraus `starker-heiltrank` *(ebenso)* |
-| Hinweis | Die Heiltränke von [Sanare Spina](../../../figuren/sanare-spina-heilkunde-professorin/sanare-spina-heilkunde-professorin.md) (Heilkunde-Professorin) stehen im Rezeptbuch, Heilkunde läuft ab Woche 5. Der Schüler aus K1-R07 sagt über das Heilkraut: „Meine Mutter schwört darauf.“ *(ebenso)* |
-| Lösung | Vita zeigt dem [Hausmeister](../../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) die Lagernotiz, er schließt das Materiallager auf *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Sie reinigt die Wunde mit Klärwasser. Der Heiltrank allein reicht bei der schweren Wunde nicht. Im Inventar mit dem Heilkraut kombiniert, ergibt er den `starker-heiltrank`, der hilft *(ebenso)*. Hier läuft das Schuljahr zusammen. |
-| Ergebnis | Rettung 7: [Semper Filum](../../../figuren/semper-filum-freund-des-verletzten/semper-filum-freund-des-verletzten.md) (Freund des Verletzten) wünscht sich die Heilung nicht am Meteor. |
+| Ziel | nach einem Unfall in Alchemie-Techniken einen starken Heiltrank für [Cautus Corium](../../../figuren/cautus-corium-verletzter-schueler/cautus-corium-verletzter-schueler.md) (verletzter Schüler) brauen, der schwer verletzt ist *(Fabian, 2026-12-23)* |
+| Ort | Lehrsaal, dort steht der Kessel *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*, dazu das Materiallager *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
+| Braucht | `lagernotiz` (K1-R01), `klaerwasser`, `heiltrank`, `heilkraut` (K1-R07) *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*, dazu `mondtau` und `pilze` aus dem Lager, daraus `starker-heiltrank` *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Hinweis | Die Heiltränke von [Sanare Spina](../../../figuren/sanare-spina-heilkunde-professorin/sanare-spina-heilkunde-professorin.md) (Heilkunde-Professorin) stehen im Rezeptbuch, Heilkunde läuft ab Woche 5. Der Schüler aus K1-R07 sagt über das Heilkraut: „Meine Mutter schwört darauf.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* Ist er nicht gerettet, steht es im Brief seiner Mutter *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Wunde, Puls und Haut zeigen, was Cautus braucht *(Fabian, 2026-12-23)* |
+| Lösung | **1. Untersuchen:** Vita untersucht Wunde, Puls und Haut und entscheidet, was zu tun ist *(Fabian, 2026-12-23)*. Eine falsche Entscheidung macht das Brauen schwerer *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Richtig ist: schmutzige Wunde mit Klärwasser reinigen, bei rasendem Puls Ruhe, bei kalter Haut eine Decke. Das kennt sie aus der Heilkunde *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.<br>**2. Zutaten holen:** Sie zeigt dem [Hausmeister](../../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) die Lagernotiz, er schließt das Materiallager auf *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Dort holt sie Zutaten *(Fabian, 2026-12-23)*, Mondtau und Pilze *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.<br>**3. Semper beruhigen:** Er gerät in Panik, weil er schuld ist. Gibt Vita ihm eine Aufgabe, beruhigt er sich und hält das Feuer gleichmäßig, sonst flackert es *(Fabian, 2026-12-23)*.<br>**4. Brauen:** Der Spieler regelt die Hitze und gibt jede Zutat im richtigen Moment hinein, zuletzt das Heilkraut. Misslingt der Trank, braut Vita neu *(Fabian, 2026-12-23)*. Grundlage ist der normale `heiltrank` aus dem Rezeptbuch. Das Heilkraut kommt erst hinein, wenn alles davor stimmt, so geht es nie verloren. Nach dem zweiten Überkochen wird das Brauen leichter, wie bei K1-R03 *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Der normale Heiltrank allein reicht bei der schweren Wunde nicht *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. |
+| Ergebnis | Rettung 7: [Semper Filum](../../../figuren/semper-filum-freund-des-verletzten/semper-filum-freund-des-verletzten.md) (Freund des Verletzten) wünscht sich die Heilung nicht am Meteor. **Nicht gerettet:** Gibt Vita ihm keine Aufgabe, hält er das Warten nicht aus und läuft während des Brauens zum Meteor. Vorher sagt er: „Wir müssen doch was tun. Irgendwas!“ *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
 | Splitter | Verwandlung: Die Wunde schließt sich ohne Heilkraut, die Narbe schimmert golden. Rettung 7 zählt trotzdem, der Freund muss nicht beten. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
-| Story | Semester 2, Woche 6. Der Unfall ist Sempers Schuld *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*, die Schuld gibt sich aber der Professor für Alchemie-Techniken *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Das Abschlussrätsel des Kapitels. Ein kurzer, unauffälliger Moment mit dem Hausmeister vor dem Kapitelende, an dem er nachts am Meteor steht. |
+| Story | Semester 2, Woche 6. Untersuchen, beruhigen und brauen wechseln sich ab, Gegenstände aus dem ganzen Jahr werden wichtig *(Fabian, 2026-12-23)*. Der Professor für Alchemie-Techniken holt die Heilkunde-Professorin, die im Krankenflügel bei den Schwermütigen ist. Sie kommt erst am Ende: „Gut gemacht, Vita. Zwei Tropfen mehr, und er wäre TOT. Möchtest du einen Tee?“ *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* Der Unfall ist Sempers Schuld *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*, die Schuld gibt sich aber der Professor für Alchemie-Techniken *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Das Abschlussrätsel des Kapitels. Ein kurzer, unauffälliger Moment mit dem Hausmeister vor dem Kapitelende, an dem er nachts am Meteor steht. |
+| Wiederspielen | ein perfekter Trank, der nie überkocht *(Fabian, 2026-12-23)* |
 
 ## K1-R07 Botengang
 
-**Status:** Entwurf, kleineres Rätsel *(Fabian, 2026-12-11)*
+**Status:** bestätigt *(Fabian, 2026-12-23)*, kleineres Rätsel *(Fabian, 2026-12-11)*
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | [Salus Herba](../../../figuren/salus-herba-schueler-mit-kranker-mutter/salus-herba-schueler-mit-kranker-mutter.md) (Schüler mit kranker Mutter) einen Brief bringen: Seiner Mutter geht es besser *(Fabian)* |
-| Ort | |
+| Ziel | [Salus Herba](../../../figuren/salus-herba-schueler-mit-kranker-mutter/salus-herba-schueler-mit-kranker-mutter.md) (Schüler mit kranker Mutter) einen Brief bringen: Seiner Mutter geht es besser *(Fabian)*. Der Brief ist nass, der Name nicht mehr lesbar *(Fabian, 2026-12-23)* |
+| Ort | Festsaal, beim Verteilen der Post *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
 | Braucht | `brief-kranke-mutter`, den der [Professor für Alchemie](../../../figuren/iuvare-sal-professor-alchemie/iuvare-sal-professor-alchemie.md) weitergibt *(Fabian)*, und `klaerwasser` *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
-| Hinweis | Die Wirkung von Klärwasser kennt Vita aus Woche 1. Der Empfänger packt schon für die Heimreise: Es eilt, ohne Zeitlimit *(ebenso)* |
-| Lösung | Der Brief ist unterwegs nass geworden. Vita kombiniert ihn mit Klärwasser, das Wasser löst sich von der Tinte. Dann fragt sie herum, wer der Empfänger ist *(ebenso)* |
-| Ergebnis | Rettung 4. Zum Dank gibt der Schüler ihr ein `heilkraut` von zu Hause, für K1-R06 *(ebenso)* |
-| Splitter | Verwandlung und Wissen: Die Tinte wird wieder lesbar, und Vita weiß, wer den Brief erwartet. Quelle: der Splitter des Bullys, der den Empfänger kennt. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
-| Story | Semester 1, Woche 6. Ohne Rettung fährt er heim und gibt in einem einzigen Gebet seine Seele für die Mutter. |
+| Hinweis | Die Wirkung von Klärwasser kennt Vita aus Woche 1. Der Empfänger packt schon für die Heimreise: Es eilt, ohne Zeitlimit *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Hinweise auf den Empfänger geben die lesbaren Wörter, das Siegel und der Kräutergeruch des Papiers *(Fabian, 2026-12-23)* |
+| Lösung | Vita kombiniert den Brief mit Klärwasser *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Einzelne Wörter werden lesbar, etwa „Mutter“ und „besser“. Zwei Schüler sagen, der Brief sei für sie. Einer lügt, weil er selbst seit Monaten auf Post wartet *(Fabian, 2026-12-23)*. Er ist ein Schüler ohne eigene Rolle aus dem NPC-Pool *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Vita stellt beiden Fragen und vergleicht die Antworten mit den Wörtern, dem Siegel und dem Geruch *(Fabian, 2026-12-23)*. Salus nennt die Mutter, einen Kräuterzweig und Thymian. Der andere rät: „Von meiner Mutter. Es wird bestimmt alles besser.“ Das passt zufällig zu den Wörtern, Siegel und Geruch kennt er nicht *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Gibt sie ihn dem Falschen, bringt er ihn beschämt zurück, und sie versucht es neu. **Leichterer Weg:** Vita darf den Brief auch ganz lesen, das verletzt aber den Empfänger *(Fabian, 2026-12-23)*. Der Umschlag warnt: „Nur für dich.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Ergebnis | **Zugestellt, ohne ihn zu lesen:** Rettung 4. Zum Dank gibt der Schüler ihr ein `heilkraut` von zu Hause, für K1-R06 *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. **Brief ganz gelesen:** nicht gerettet. Salus ist so verletzt, dass er ihn ungelesen einsteckt und aufbricht. Auch Vitas Worten glaubt er nicht: „Das sagst du jetzt nur.“ In Semester 2, vor dem Unfall, bekommt Vita dann ein Päckchen von seiner Mutter: „Mir geht es wieder gut, es ist wie ein Wunder. Mein Junge hat von dir geschrieben. Jetzt schreibt er nicht mehr. Ist er bei euch?“ Das `heilkraut` liegt bei, dazu der Satz: „Leg es in jeden Heiltrank. Ich schwöre darauf.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Splitter | Verwandlung und Wissen: Nur der Name wird wieder lesbar, golden schimmernd. Das zählt nicht als gelesen, Salus ist gerettet *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Vita weiß, wer den Brief erwartet. Quelle: der Splitter des Bullys, der den Empfänger kennt. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
+| Story | Semester 1, Woche 6. Ohne Rettung geht er vor der Abreise noch einmal zum Meteor und gibt dort in einem einzigen Gebet seine Seele für die Mutter. Zu Hause kommt er nie an *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. |
+| Wiederspielen | richtig zustellen, ohne den Brief zu lesen *(Fabian, 2026-12-23)* |
 
 ## K1-R08 Tausch
 
-**Status:** Entwurf, kleineres Rätsel *(Fabian, 2026-12-11)*
+**Status:** bestätigt *(Fabian, 2026-12-23)*, kleineres Rätsel *(Fabian, 2026-12-11)*
 
 | Feld | Inhalt |
 |---|---|
-| Ziel | [Fortuna Cuprum](../../../figuren/fortuna-cuprum-schueler-mit-schulden/fortuna-cuprum-schueler-mit-schulden.md) (Schüler mit Schulden der Familie) im Tausch etwas Wertvolles geben *(Fabian)* |
-| Ort | |
-| Braucht | `pruefungspreis`, den Preis für die Prüfung aus K1-R05 *(Fabian, 2026-12-11)*. Nicht die Box der Mutter: Sie ist das Abschiedsgeschenk, und in ihr liegt der Brief *(Fabian, 2026-12-11)* |
-| Hinweis | die Regel aus Alchemie-Techniken (nach K1-R01): Ohne Meteor geht nur Gleichwertiges *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
-| Lösung | Vita versucht zuerst, Wertloses in Wertvolles zu verwandeln. Das scheitert mit klarer Rückmeldung. Sie gibt etwas Wertvolles her, das sie schon besitzt *(ebenso)* |
-| Ergebnis | Rettung 6 |
-| Splitter | würde den Wert steigern, kostet aber Seele und ist nicht nötig *(ebenso)* |
-| Story | Semester 2, Woche 3, im Hauptablauf, nicht als Nebenaufgabe *(Fabian)*. Ohne Rettung meldet er sich als Talent, bekommt Splitter, wird leer. |
+| Ziel | [Fortuna Cuprum](../../../figuren/fortuna-cuprum-schueler-mit-schulden/fortuna-cuprum-schueler-mit-schulden.md) (Schüler mit Schulden der Familie) im Tausch etwas Wertvolles geben *(Fabian)*. Seine Familie hat Schulden, Vita will helfen *(Fabian, 2026-12-23)* |
+| Ort | Vitas Zimmer, dort liegen ihre Dinge *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Braucht | `pruefungspreis`, den Preis für die Prüfung aus K1-R05 *(Fabian, 2026-12-11)*, eine silberne Medaille mit Vitas Namen *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Nicht die Box der Mutter: Sie ist das Abschiedsgeschenk, und in ihr liegt der Brief *(Fabian, 2026-12-11)*. Dazu eigene Dinge von Vita *(Fabian, 2026-12-23)*: `wolltuch`, `alchemiebuch` und `haarspange`. Bei allem, was sie noch braucht, sagt sie: „Das brauche ich noch.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Hinweis | die Regel aus Alchemie-Techniken (nach K1-R01): Ohne Meteor geht nur Gleichwertiges *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Man versteht sie durch Ausprobieren an der Waage *(Fabian, 2026-12-23)* |
+| Lösung | Vita versucht zuerst, Wertloses in Wertvolles zu verwandeln. Das scheitert mit klarer Rückmeldung *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Links auf einer Waage liegt die Schuld. Rechts legt der Spieler Vitas eigene Dinge auf, bis beide Seiten gleich stehen *(Fabian, 2026-12-23)*. Es ist eine alchemistische Waage aus Alchemie-Techniken. Sie misst, was es den Geber kostet. Bei Gleichstand wird die rechte Seite zu Silber, genau so viel wie die Schuld *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Der Wert überrascht: Ein Erinnerungsstück wiegt schwerer als Silber, weil es Vita etwas bedeutet. Der Spieler entscheidet, wovon sie sich trennt. Der `pruefungspreis` reicht immer als sichere Lösung *(Fabian, 2026-12-23)* |
+| Ergebnis | **Vita gibt genug her:** Rettung 6. **Sie benutzt einen Splitter oder will nichts hergeben:** nicht gerettet. Fehlt später das Wolltuch, fragt [Regina Aurum](../../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) (Zimmerpartnerin): „Wo ist eigentlich dein Tuch?“ Mehr passiert nicht *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Splitter | würde den Wert steigern, kostet aber Seele und ist nicht nötig *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*. Fortuna sieht, wie leicht Gold entsteht: „So einfach geht das? Wetten, ich krieg auch so einen?“ Dann meldet er sich als Talent *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Story | Semester 2, Woche 3, im Hauptablauf, nicht als Nebenaufgabe *(Fabian)*. Ohne Rettung meldet er sich als Talent, bekommt Splitter, wird leer. Die Waage deutet an, was Beten kostet *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. |
+| Wiederspielen | andere Dinge hergeben oder mit möglichst wenigen auskommen *(Fabian, 2026-12-23)* |
+
+## K1-R09 Streit im Gang
+
+**Status:** bestätigt *(Fabian, 2026-12-23)*
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | Plus Argentum (Schulbully) schikaniert [Venia Argilla](../../../figuren/venia-argilla-armes-maedchen/venia-argilla-armes-maedchen.md) (armes Mädchen). Vita geht dazwischen *(Fabian, 2026-12-23)* |
+| Ort | im Gang *(Fabian, 2026-12-23)* |
+| Braucht | nichts. Vita muss vorher nichts aufschnappen, alle Antworten stehen von Anfang an zur Wahl *(Fabian, 2026-12-23)* |
+| Hinweis | Plus bleibt immer höflich, seine Beleidigung steckt in einem Kompliment. Der Spieler muss erkennen, was er wirklich meint. [Placere Mel](../../../figuren/placere-mel-schleimer/placere-mel-schleimer.md) (Schleimer) wiederholt lachend das Wort, auf das es ankommt *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Lösung | Gekämpft wird mit Worten. Plus beleidigt Vita, der Spieler wählt aus mehreren Antworten den Konter, der genau darauf passt. Nach drei Treffern zieht Plus ab. Das Prinzip ist wie in *Life is Strange: Before the Storm*: aus mehreren Kontern den richtigen wählen. Die Sprüche werden noch geschrieben *(Fabian, 2026-12-23)* |
+| Ergebnis | Plus geht. Nach drei falschen Kontern verliert Vita. Plus sagt: „Es war mir ein Vergnügen.“ Der Streit beginnt neu, sonst kostet es nichts *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Danach das Gespräch mit Venia: Nimmt Vita sie mit zu den Freunden, ist es Rettung 3 *(Fabian, 2026-12-10)* |
+| Splitter | hilft hier nicht *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Story | Semester 1, Woche 4, nach der Vorlesung in Geschichte der Alchemie, Aufgabe K1-A16. Eigene Sprüche, und das Rätsel kommt nur einmal im Spiel vor *(Fabian, 2026-12-23)*. |
+| Wiederspielen | alle Konter finden und keine Runde verlieren *(Fabian, 2026-12-23)* |

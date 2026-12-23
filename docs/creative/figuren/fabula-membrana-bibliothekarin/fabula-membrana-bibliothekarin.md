@@ -55,6 +55,7 @@
 *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 
 - (Kapitel 1, Ausleihe) „Das Geschichtsbuch? Schlag mal Seite zwölf auf. Siehst du den Fleck? Suppe. Der Schüler ist durchgefallen, zweimal, und dann ist er hier Professor geworden.“
+- (K1-R04, vor dem Magazin, über den Leuchtstein) „Einer. Die alten Seiten vertragen kein Licht.“ *(2026-12-23)*
 - (Kapitel 2, Semester 3, Krankenflügel) „Ich lese die Seite zu Ende, und dann merke ich, dass nichts passiert ist. Nur Wörter.“
 - (Kapitel 2, Semester 4, Homunkulus) „Das Geschichtsbuch! Vierte Woche, Seite zwölf, ich weiß es genau. Das ist das mit dem Kapitän, der sein Schiff verliert. Zum Totlachen!“
 

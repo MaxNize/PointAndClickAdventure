@@ -4,14 +4,14 @@
 
 ## Kurzprofil
 
-- **Rolle:** Rettung 7 in Kapitel 1. Vita braut nach dem Unfall rechtzeitig einen starken Heiltrank *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
+- **Rolle:** Rettung 7 in Kapitel 1. Vita braut nach dem Unfall einen starken Heiltrank *(Fabian, aus einem KI-Vorschlag, 2026-12-10)* und gibt ihm dabei eine Aufgabe *(Fabian, 2026-12-23)*.
 - **Kapitel:** 1, Semester 2, Woche 6 (K1-R06)
 - **In einem Satz:** Ein treuer Freund, der ohne den anderen nicht vollständig ist. *(KI-Vorschlag)*
 
 ## Was feststeht
 
-- **Gerettet:** Der Heiltrank hilft, er muss nicht am Meteor beten *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*.
-- **Nicht gerettet:** Er wünscht sich am Meteor die Heilung, gibt dafür fast seine ganze Seele und wird Homunkulus *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
+- **Gerettet:** Vita gibt ihm eine Aufgabe. Er beruhigt sich und hält das Feuer gleichmäßig *(Fabian, 2026-12-23)*. Der Heiltrank hilft, er muss nicht am Meteor beten *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*.
+- **Nicht gerettet:** Ohne Aufgabe hält er das Warten nicht aus und läuft während des Brauens zum Meteor *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Er wünscht sich am Meteor die Heilung, gibt dafür fast seine ganze Seele und wird Homunkulus *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
 - **Auf der Jahresabschlussfeier** sagt er Vita einen kurzen Satz, wenn er gerettet ist *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 - **Der Unfall** ist seine Schuld, nicht die von Cautus *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 
@@ -33,6 +33,7 @@
 
 - (vor dem Unfall, zu Cautus) „Was soll schon passieren?“
 - (nach dem Unfall) „Wir haben nicht aufgepasst. Wir kriegen das hin. Wir müssen das hinkriegen.“
+- (während des Brauens, ohne Aufgabe) „Wir müssen doch was tun. Irgendwas!“
 - (nach dem Heiltrank) „Er atmet ruhiger. Ich wollte schon zum Meteor. Gut, dass du schneller warst.“
 
 ## Darstellung

@@ -27,6 +27,7 @@
 - **Ende *Ernte*:** Sie lehnt ab. Guttas letzter Wunsch macht alles rückgängig, was durch den Meteor entstanden ist, auch sie. Sie sieht ihre Hand zerfallen, begreift es und redet ein letztes Mal mit ihrem Vater. *(Fabian, 2026-12-13)*
 - **Ende *Midas*:** Sie lebt ewig als Hülle des Wesens in einer goldenen Welt. Beide teilen sich den Körper. Vita bleibt größtenteils sie selbst, ergänzt um den Ausbreitungsgedanken. *(Fabian, 2026-12-12 und 2026-12-13, OP-78, **Benedict mitsehen**)*
 - **Familie:** Die Familie war arm und ist durch das Geld der Regierung bescheiden wohlhabend geworden. Für reiche Familien bleibt sie arm. *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-10)*
+- **In ihrem Zimmer** liegen ein Wolltuch von Cura Lana, ihr erstes Alchemiebuch und eine silberne Haarspange. In K1-R08 kann sie davon etwas hergeben *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 
 ## Charakter
 

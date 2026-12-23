@@ -13,8 +13,6 @@ Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Kapitel 2 ist nachgeschär
 3. **OP-04** Was geschah zwischen 0 und 495 n. Ip
 4. **OP-11** Zu viele Figuren für ein kurzes Spiel
 
-Andere Skills: **OP-45** Rezepte in Fortgeschrittener Alchemie (`raetsel`).
-
 ## Welt und Geschichte
 
 ### OP-04 Was geschah zwischen 0 und 495 n. Ip?
@@ -44,9 +42,7 @@ Die Charakterkonzepte bringen acht neue Figuren, dazu Familie, Gründerfamilie u
 
 ## Story und Enden
 
-### OP-45 Was kommt ins Rezeptbuch?
-
-*(aus Skill `raetsel`, 2026-12-11)* Fabian: K1-R07 braucht ein Rezept aus der ersten Vorlesung, „wir müssten mal überlegen, was alles ins Rezeptbuch kommt“. Betrifft Prolog (Tutorial), Kapitel 1 (Woche 1, Heilkunde) und später. Dazu fehlt, was ein Meilenstein ist, der Rezepte freischaltet (FA-G-03). Stand: Erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen (Option C) *(Fabian, 2026-12-11)*. Für Kapitel 1 entschieden: Bindeleim, Klärwasser, Leuchtstein (Woche 1) und Heiltrank (Heilkunde), unendlich oft herstellbar *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*, siehe [raetsel/kapitel-1.md](../story/game/raetsel/kapitel-1.md#rezepte-in-kapitel-1). Für den Prolog entschieden: Am Anfang stehen nur Bindeleim und Klärwasser im Rezeptbuch *(Fabian, 2026-12-11)*, siehe [raetsel/prolog.md](../story/game/raetsel/prolog.md). Kapitel 2: neue Rezepte in der Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-11)*. Es sind zwei, beigebracht in der ersten Vorlesung, Richtung unsichtbar oder getarnt *(Fabian, 2026-12-12)*. Übernommen: `schattentinktur` und `tarnlack`, die Vorlesung hält der Professor für Alchemie *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*, siehe [raetsel/kapitel-2.md](../story/game/raetsel/kapitel-2.md#rezepte-in-kapitel-2). Offen bleiben die Meilensteine und die Rezepte für spätere Kapitel. **Optionen (KI):** A) Jedes Rezept nur, wenn ein Rätsel es braucht, B) ein fester Grundstock in Woche 1, dazu je Vorlesung neue, C) erst entscheiden, wenn alle Rätsel von Kapitel 1 stehen. **Vorschlag:** A, freigeschaltet über Vorlesungen als Meilensteine. Dann gibt es keine ungenutzten Rezepte, und die [Gegenstandsliste](../story/game/gegenstandsliste.md) zeigt den Stand.
+*(derzeit keine offenen Punkte)*
 
 ## Kapitel 3
 

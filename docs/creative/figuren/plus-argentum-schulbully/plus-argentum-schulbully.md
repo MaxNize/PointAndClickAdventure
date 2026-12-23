@@ -14,6 +14,7 @@
 - **Was ihn antreibt:** Zu Hause zählt nur, wer Talent ist. Er hat Angst, durchschnittlich zu sein, und Vita zeigt ihm das jeden Tag. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **Gerettet:** Er fällt durch den Talent-Test. Er dankt Vita nie und gibt ihr die Schuld, lässt aber das arme Mädchen in Ruhe. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **Nicht gerettet:** Als Homunkulus ist er nett zu allen, aber seine Höflichkeit sitzt an der falschen Stelle. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+- **Der Streit in Woche 4 (K1-R09)** ist ein Wortgefecht *(Fabian, 2026-12-23)*. Jede Beleidigung steckt in einem Kompliment *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Nach drei passenden Kontern zieht er ab *(Fabian, 2026-12-23)*.
 
 ## Charakter
 
@@ -44,6 +45,7 @@
 
 - (zum armen Mädchen) „Verzeih, ich wollte nicht stören. Ich wusste nur nicht, dass man hier auch Fußvolk aufnimmt.“
 - (zu Vita) „Deine Note ist beachtlich. Für jemanden von dort, wo du herkommst.“
+- (K1-R09, wenn Vita den Streit verliert) „Es war mir ein Vergnügen.“ *(2026-12-23)*
 - (Semester 2, will den Splitter) „Ich bitte dich ungern. Du verstehst sicher, wie ungern.“
 - (als Homunkulus, zur Begrüßung) „Es war mir ein Vergnügen. Auf Wiedersehen. Wie heißt du?“
 
