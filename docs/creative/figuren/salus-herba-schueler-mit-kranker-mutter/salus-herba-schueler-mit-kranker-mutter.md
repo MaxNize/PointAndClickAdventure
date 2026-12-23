@@ -11,7 +11,8 @@
 ## Was feststeht
 
 - **Gerettet:** Er bleibt an der Akademie und schenkt Vita zum Dank das Heilkraut für K1-R06 *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*.
-- **Nicht gerettet:** Er fährt heim und gibt in einem einzigen Gebet seine Seele für seine Mutter *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
+- **Nicht gerettet:** Vita hat den Brief ganz gelesen. Er ist so verletzt, dass er ihn ungelesen einsteckt und ihr nicht glaubt. Vor der Abreise geht er zum Meteor und gibt dort in einem einzigen Gebet seine Seele für seine Mutter. Zu Hause kommt er nie an *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
+- **Der Brief** riecht nach Kräutern. Salus erkennt ihn am Kräuterzweig im Siegel und am Thymian (K1-R07) *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 - **Auf der Jahresabschlussfeier** sagt er Vita einen kurzen Satz, wenn er gerettet ist *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 
 ## Charakter
@@ -23,8 +24,8 @@
 
 ## Beziehungen
 
-- **+** seine Mutter
-- **+** Vita, wenn sie ihm den Brief bringt
+- **+** seine Mutter. Ist er nicht gerettet, sucht sie ihn in Semester 2 und schickt Vita ein Päckchen mit Heilkraut *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+- **+** Vita, wenn sie ihm den Brief ungelesen bringt
 
 ## Sprechproben
 
@@ -32,6 +33,8 @@
 
 - (packt für die Heimreise) „Hast du schon gegessen? Ich nicht. Ich muss nach Hause, bevor es zu spät ist.“
 - (nach dem Brief) „Es geht ihr besser. Hier, nimm das. Meine Mutter schwört darauf.“
+- (nicht gerettet, Vita hat den Brief gelesen) „Das sagst du jetzt nur.“
+- (seine Mutter, im Päckchen) „Mir geht es wieder gut, es ist wie ein Wunder. Mein Junge hat von dir geschrieben. Jetzt schreibt er nicht mehr. Ist er bei euch?“
 
 ## Darstellung
 

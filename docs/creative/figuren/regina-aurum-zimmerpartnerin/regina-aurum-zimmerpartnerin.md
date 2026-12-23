@@ -50,6 +50,7 @@
 *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 
 - (Prolog, erster Abend) „Mit so einem Splitter geht einfach alles! Mein Bruder hat Sachen gemacht, die stehen in keinem Rezeptbuch.“
+- (Kapitel 1, Semester 2, wenn Vita das Wolltuch hergegeben hat) „Wo ist eigentlich dein Tuch?“ *(2026-12-23)*
 - (Kapitel 2, Semester 3, Woche 17, allein mit dem Splitter) „Nur noch dieses eine Mal. Was würde er …“
 - (Kapitel 2, über ihren Bruder) „Heilig? Er konnte nicht mal beim Essen stillsitzen. So jemand wird nicht einfach heilig, Vita.“
 - (Kapitel 2, Fall des Bruders, bietet ihren Splitter an) „Nimm meinen Splitter. Dann ist es vorbei, und wir müssen nicht mehr darüber nachdenken.“

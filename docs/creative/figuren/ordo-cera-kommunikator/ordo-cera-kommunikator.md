@@ -48,6 +48,7 @@ Er ist ein enger Eingeweihter (Weltlore 6): Er kennt den Preis des Betens, weiß
 
 - „Keine Sorge. Ich schreibe nur auf, was ohnehin geschieht.“
 - „Die Regierung fördert Talente. Und Talente zeigen sich, früher oder später.“
+- (Kapitel 1, nach der Prüfung, wenn Vita nur knapp besteht) „Knapp. Und trotzdem interessant.“ *(2026-12-23)*
 - (Kapitel 3, zu Vita) „Du lächelst anders als im ersten Jahr. Ich frage mich, wem du jetzt zulächelst.“
 
 ## Darstellung

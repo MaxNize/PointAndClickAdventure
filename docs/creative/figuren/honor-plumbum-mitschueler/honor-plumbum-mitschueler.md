@@ -16,6 +16,8 @@
 - In den Freundeskreis kommt er in jedem Fall. *(Fabian, ST-28)*
 - **Ohne Splitter gelöst:** Nachhilfe, er versteht die Transmutation, besteht aus eigener Kraft, ist gerettet. *(Fabian, ST-28)*
 - **Mit Splitter gelöst:** Er lernt, dass man sich mit Wünschen am Meteor zum Erfolg schummeln kann. Er bricht heimlich die Regel „einmal pro Woche“ und betet exzessiv. Weil seine Seele schwach ist, wird er schnell leer. *(Fabian, Änderungsvorschläge)* Er wird im Lauf des Schuljahres durch einen Homunkulus ersetzt und bleibt im Freundeskreis. *(Fabian, ST-30)*
+- **Drei Versuche (K1-R02):** Sein Material reicht nur dafür. Nach dem dritten Fehler betet er heimlich und ist nicht gerettet, wie mit Splitter *(Fabian, 2026-12-23)*.
+- **In K1-R01** sucht auch er nach dem Professor, wenn Vita den Schlüssel falsch geklebt hat *(Fabian, 2026-12-23)*.
 - **Wie er aufs Beten kommt:** Hilft Vita mit Splitter, sagt sie ihm nebenbei: „Ein Splitter ist ja nur ein Stück vom Incendium.“ Beim zweiten Durchspielen merkt man, dass sie ihn selbst darauf gebracht hat. *(Fabian, aus einem KI-Vorschlag, 2026-12-22, OP-17)*
 - Als Homunkulus ist er am Jahresende beim Nachklang im Zimmer dabei, freundlich wie immer, nur etwas fehlt. *(Fabian, aus einem KI-Vorschlag, 2026-12-22, ST-33)*
 - Gerettet sagt er bei der Jahresabschlussfeier einen leisen Dankessatz. *(Fabian, ST-29)* Als Homunkulus sagt er auch etwas, nur der Ton ist anders. *(Fabian, 2026-12-10, OP-44)*
@@ -45,6 +47,9 @@
 *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 
 - (Kapitel 1, Woche 2, bittet um Hilfe) „Hast du kurz Zeit? Wirklich nur kurz. Wenn das in der Prüfung drankommt, sind das zehn Punkte. Zehn!“
+- (K1-R02, das Klärwasser wird trüb) „Das wird immer so. Weiter.“ *(2026-12-23)*
+- (K1-R02, nach einem Fehler) „Du hast doch einen Splitter?“ *(Fabian, 2026-12-23)*
+- (K1-R02, nach dem dritten Fehler) „Lass gut sein. Da hilft nur noch beten.“ *(2026-12-23)*
 - (Kapitel 1, letzter Abend in Semester 1) „Meine Mutter hängt meine Noten an die Tür. Außen. Damit die Nachbarn sie sehen.“
 - (Jahresabschlussfeier, gerettet, leise) „Ich hab überlegt, heimlich öfter zum Incendium zu gehen. Jetzt kann ich es einfach selbst.“
 - (Jahresabschlussfeier, Homunkulus) „Danke für deine Hilfe damals. Sie war hilfreich.“

@@ -28,7 +28,7 @@ flowchart LR
   P_R01 --> stueck[pruefungsstueck: die Kupferfigur]
   stueck --> abgabe[Abgabe in der Aufnahmeprüfung]
   abgabe --> splitter[erster Splitter als Belohnung]
-  P_R01 -.-> K1_R02{{K1-R02 Transmutation des Mitschülers}}
+  P_R01 --> K1_R02{{K1-R02 Transmutation des Mitschülers}}
 ```
 
 ## P-R01 Trennen und neu verbinden

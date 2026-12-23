@@ -54,4 +54,4 @@ Regeln für die Umsetzung:
 | RS-04, RS-05 | Womit läuft der Steampunk, wer baut die Maschinen? | – |
 | RS-06 | Was macht das Pilger-Gold mit der Wirtschaft? | Gebetssteuer, einmal pro Woche, Gold im Tresor statt im Umlauf |
 | RS-07 | Kommen Spielressourcen aus dem Meteor? | nur als Erzählung, ohne Spielfolge |
-| RS-08 | Welche Zutaten gibt es? | Kräuter, Pilze, Mondtau, Schwefel, Nährschlamm. Nährschlamm ist auch der Körper der Homunkuli. |
+| RS-08 | Welche Zutaten gibt es? | Für Prolog und Kapitel 1 entschieden: Harz, Nährschlamm, Quellwasser, Holzkohle, Schwerspat, Ringelblume, Honig *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*, siehe [Gegenstandsliste](../game/gegenstandsliste.md#rezepte). Offen: die Zutaten der Rezepte aus Kapitel 2. Nährschlamm ist auch der Körper der Homunkuli. |

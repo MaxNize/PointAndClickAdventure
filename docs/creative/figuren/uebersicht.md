@@ -57,10 +57,10 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Dominae Feroces (Klassenclown) | gute Laune, mit allen gut außer dem Bully. In Kapitel 1, Woche 2 mit Vita in einer Projektgruppe und ähnlich in Gefahr wie der Mitschüler (Fabian, 2026-12-10) | bestätigt | [dominae-feroces-klassenclown.md](dominae-feroces-klassenclown/dominae-feroces-klassenclown.md) |
 | Fides Stannum (der neue Freund) | in Kapitel 1 angeteast (erste Vorlesung neben Vita, Jahresabschlussfeier), weder zu retten noch zu verlieren. In Kapitel 2 Vitas neuer Freund. Merkt als Erster, dass mit der Bibliothekarin etwas nicht stimmt, und wird selbst verdächtig (Fabian, 2026-12-11, OP-49, OP-60) | bestätigt | [fides-stannum-neuer-freund.md](fides-stannum-neuer-freund/fides-stannum-neuer-freund.md) |
 | Audacia Ferrum (die neue Freundin) | wie Fides in Kapitel 1 angeteast, seine beste Freundin. Glaubt ihm nicht und schämt sich später (Fabian, 2026-12-11, OP-49, 2026-12-22) | bestätigt | [audacia-ferrum-neue-freundin.md](audacia-ferrum-neue-freundin/audacia-ferrum-neue-freundin.md) |
-| Salus Herba (Schüler mit kranker Mutter) | Kapitel 1, Woche 6: Vita bringt ihm einen Brief. Sonst gibt er seine Seele für die Mutter (Fabian, 2026-12-10) | bestätigt | [salus-herba-schueler-mit-kranker-mutter.md](salus-herba-schueler-mit-kranker-mutter/salus-herba-schueler-mit-kranker-mutter.md) |
+| Salus Herba (Schüler mit kranker Mutter) | Kapitel 1, Woche 6: Vita bringt ihm einen Brief, ohne ihn ganz zu lesen. Sonst gibt er seine Seele für die Mutter (Fabian, 2026-12-10, 2026-12-23) | bestätigt | [salus-herba-schueler-mit-kranker-mutter.md](salus-herba-schueler-mit-kranker-mutter/salus-herba-schueler-mit-kranker-mutter.md) |
 | Gloria Vitrum (der ehrgeizige Mitschüler) | Kapitel 1, Prüfungswoche: Glänzt Vita nicht, wird er Talent und wird zu Gold, offiziell „heilig geworden“ (Fabian, 2026-12-10, Begriff: Treffen, 2026-12-12) | bestätigt | [gloria-vitrum-ehrgeiziger-mitschueler.md](gloria-vitrum-ehrgeiziger-mitschueler/gloria-vitrum-ehrgeiziger-mitschueler.md) |
 | Fortuna Cuprum (Schüler mit Schulden der Familie) | Kapitel 1, Semester 2, Woche 3: Vita gibt ihm im Tausch etwas Wertvolles. Sonst wird er Talent, leer und Homunkulus (Fabian, 2026-12-10) | bestätigt | [fortuna-cuprum-schueler-mit-schulden.md](fortuna-cuprum-schueler-mit-schulden/fortuna-cuprum-schueler-mit-schulden.md) |
-| Semper Filum (Freund des verletzten Schülers) | Kapitel 1, Semester 2, Woche 6: Vita braut den Heiltrank rechtzeitig. Sonst gibt er am Meteor fast seine ganze Seele und wird Homunkulus (Fabian, 2026-12-10) | bestätigt | [semper-filum-freund-des-verletzten.md](semper-filum-freund-des-verletzten/semper-filum-freund-des-verletzten.md) |
+| Semper Filum (Freund des verletzten Schülers) | Kapitel 1, Semester 2, Woche 6: Vita gibt ihm eine Aufgabe, während sie den Heiltrank braut. Sonst gibt er am Meteor fast seine ganze Seele und wird Homunkulus (Fabian, 2026-12-10, 2026-12-23) | bestätigt | [semper-filum-freund-des-verletzten.md](semper-filum-freund-des-verletzten/semper-filum-freund-des-verletzten.md) |
 | Cautus Corium (der verletzte Schüler) | Kapitel 1, Semester 2, Woche 6: Unfall in Alchemie-Techniken, bekommt den Heiltrank (Fabian, 2026-12-10) | bestätigt | [cautus-corium-verletzter-schueler.md](cautus-corium-verletzter-schueler/cautus-corium-verletzter-schueler.md) |
 | Redire Cinis (der Kranke im Krankenflügel) | Kapitel 2, K2-R08: leer, aber noch er selbst, falsche Fährte im Werwolf-Fall (Fabian, 2026-12-13, OP-95) | bestätigt | [redire-cinis-der-kranke.md](redire-cinis-der-kranke/redire-cinis-der-kranke.md) |
 | Der Lehrling | Nebenfigur, Rolle offen | Asset | [lehrling.md](lehrling/lehrling.md) |
@@ -78,7 +78,8 @@ Ohne eigene Datei, aber mit Bedarf an Assets *(Fabian, 2026-12-23)*. Auftritte a
 
 | Statist | Wo | Anzahl |
 |---|---|---|
-| Prüfer | Prolog, Aufnahmeprüfung (P-R01) | 1 |
+| Prüfer | Prolog, Aufnahmeprüfung (P-R01), Kapitel 1, Prüfung (K1-R05) | 1 |
+| Schüler, der auf Post wartet und lügt | Kapitel 1, Semester 1, Woche 6 (K1-R07), aus dem NPC-Pool | 1 |
 | Wächter am Meteor | Kapitel 2, Fall des Bruders (K2-R05) | mindestens 2, sie reden miteinander |
 | Schwermütige im Krankenflügel | Kapitel 2, Semester 3, Woche 4 (K2-R02) | offen |
 | Betende am Gebetstag | Kapitel 2 (K2-R10) | offen |

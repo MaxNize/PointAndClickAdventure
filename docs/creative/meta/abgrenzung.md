@@ -15,6 +15,8 @@ Projektregel: keine Nachbauten bekannter Werke. Vorbilder liefern nur Form, Prin
 | *Burning Out* (Lied von Bad Omens) | Motiv einer Stelle als Vorlage für das Zitat von Kapitel 2, sinngemäß auf Deutsch. Das Werk ist ein Lied der Spielwelt *(Fabian, 2026-12-12)*. Werk *Exustus* *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*, Autor *Sonorum Penna* *(Fabian, 2026-12-20)*. ~~Autor *Requies Pix*, Anspielung auf Noah, den Sänger~~ | Liedtext, Übersetzung des Liedtexts | KA-05 |
 | *Dehumanized* (Lied von Bring Me The Horizon) | Motiv einer Stelle als Vorlage für das Zitat von Kapitel 3, weniger brutal und sinngemäß auf Deutsch. Werk: ein Lied von Vitas Vater, Titel angelehnt an die „Entmenschlichung“ *(Fabian, 2026-12-12)* | Liedtext, Übersetzung des Liedtexts, Bild des Schlachthauses | KA-05 |
 | *The Legend of Zelda: The Wind Waker* (Intro) | die Form: Vorgeschichte der Welt als Bildtafeln mit Erzähltext vor dem Spiel | Bildstil, Figuren, Geschichte, Musik, Text | Konzeptidee Intro |
+| *Life is Strange: Before the Storm* | das Prinzip für K1-R09: in einem Wortgefecht aus mehreren Kontern den richtigen wählen *(Fabian, 2026-12-23)* | Figuren, Handlung, Dialoge |
+| *Monkey Island* | – (Nähe ist ein Risiko, K1-R09). Eigen sind die höflichen Beleidigungen, das Echo des Schleimers und die Sprüche. Nur einmal im Spiel *(Fabian, 2026-12-23)* | Beleidigungsfechten mit gesammelten Kontern, Sprüche, Piraten |
 | König Midas (Mythos) | das Motiv „alles wird zu Gold“ | – (gemeinfrei) | EN-06 |
 | Alchemie (Geschichte) | Stein der Weisen, Homunkulus, Großes Werk, Tria Prima | – (gemeinfrei) | – |
 

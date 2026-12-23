@@ -7,6 +7,11 @@
 - **Rolle:** Professor für Trends in Alchemie *(Fabian, 2026-12-23)*. Lässt die Klasse in zwei Gruppen mit einem geliehenen Splitterkrümel experimentieren (K1-R03).
 - **Kapitel:** 1, Semester 1, Woche 2 *(Fabian, 2026-12-10)*
 
+## Was feststeht
+
+- **Sein Ziel:** Er will alles automatisieren. Das Rezept für das Projekt hat er mit Alchemie schreiben lassen und nicht nachgeprüft, darum fehlen Schritte *(Fabian, 2026-12-23)*.
+- **Hilfe:** Kocht der Kessel zweimal über, dreht er das Feuer kleiner. Den fertigen Leuchtstein behält er als Vorzeigestück *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
+
 ## Charakter
 
 | Feld | Inhalt |

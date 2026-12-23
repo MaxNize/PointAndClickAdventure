@@ -19,6 +19,7 @@
 - Kennt den Professor nicht, weiß nur, dass eine Kontaktperson kommt. *(Fabian, ST-08)*
 - Vita erkennt sie als Einzige von Anfang an (eigene Silhouette). *(Benedict, ST-03)*
 - Die Familie war arm und ist durch das Geld der Regierung bescheiden wohlhabend geworden. Für reiche Familien bleibt sie arm. *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-10)*
+- Von ihr hat Vita ein Wolltuch. In K1-R08 kann Vita es für Fortuna Cuprum hergeben *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 
 ## Charakter
 

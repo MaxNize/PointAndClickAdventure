@@ -19,7 +19,7 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | Kapitel- bzw. Schuljahrstand mit anderer Raum- und Figurenbelegung | ZL-07, KA-01 | Bedarf steht fest |
 | Gegenstand, der sich erst gegen Ende öffnen lässt und einen Brief freigibt (Box) | ST-02, ST-07 | wartet |
 | Textkarte vor dem ersten Raum (Kapitelzitat aus JSON) | KA-05 | wartet |
-| Lesbare Bücher in der Bibliothek, längerer Text aus JSON | ME-03 | Bedarf steht fest |
+| Lesbare Bücher in der Bibliothek, längerer Text aus JSON. Das Geschichtsbuch auch aus dem Inventar, während die Sanduhr läuft (K1-R05) | ME-03, K1-R05 | Bedarf steht fest |
 | **Intro als Folge von Standbildern mit Text** | Konzeptidee Intro | **neu**, wartet |
 | Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold | EN-16 | Bedarf steht fest (Fabian, 2026-12-12) |
 | Laufendes Gefährt mit Beinen (Prolog) | ST-01 | wartet, vermutlich mit Raumanimationen lösbar |
@@ -29,6 +29,13 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | **Bedingung im Finale: Gerettete und benutzte Splitter entscheiden, ob „Dem Vater vertrauen“ wählbar ist** | Fabian 2026-12-12, OP-76 | **neu**, Bedarf steht fest: ein Wert aus benutzten Splittern und nicht Geretteten gegen eine Schwelle, darüber ist die Option ausgegraut (Fabian, 2026-12-12) |
 | **Aufgabenanzeige: aktuelle Mission und Aufgabe aus JSON, die nächste Aufgabe folgt nach Flag** | [spielablauf.md](../story/game/spielablauf.md), Fabian 2026-12-13 | **neu**, wartet: 31 Missionen, 77 Aufgaben, keine Nebenaufgaben (Vorschlag, KI) |
 | **Anzeige für Splitter außerhalb des Inventars** | P-R01, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Nahansicht mit Puzzle: Stücke frei drehen und schieben, beim Kleben prüfen, je nach Ergebnis (richtig oder falsch) laufen andere Effekte. Stücke und Ziel aus SVG und JSON** | K1-R01, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Minispiel im Takt: Blasen steigen in einem Muster auf, der Klick muss passen, Muster wechselt, Fehler lassen einen Füllstand steigen. Muster und Toleranz aus JSON** | K1-R03, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Minispiel Zuschauen und Rufen: Eine Figur macht Fehler, der Spieler wählt rechtzeitig den passenden Ruf** | K1-R03, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Lichtstand eines Gegenstands: sinkt mit jedem Abschnitt, steigt an Lampen, bei null Effekte (zurück zum Eingang). Sichtbar als Helligkeit im Raum** | K1-R04, Fabian 2026-12-23 | **neu**, Bedarf steht fest. Mit Flags nur umständlich möglich, die Engine hat keine Zähler |
+| **Sanduhr: sichtbare Zeit läuft in der Zeit des Kerns ab, bei null Effekte. Steht in Gesprächen und Menüs still (Vorschlag, KI)** | K1-R05, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Minispiel Brauen: Hitze regeln und Zutaten im richtigen Moment hineingeben, Feuer ruhig oder flackernd je nach Flag, Schwierigkeit je nach Flag, Überkochen führt zum Neustart. Kann sich den Kessel mit dem Takt-Minispiel teilen (Vorschlag, KI)** | K1-R06, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Waage: Gegenstände auflegen und wieder wegnehmen, jeder hat einen Wert, die Waage zeigt den Stand. Bei Gleichstand Effekte. Werte aus JSON** | K1-R08, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
 | Zwei Enden im Lösbarkeitstest, Lösbarkeit ohne Splitter | EN-07, EN-12, P-02 | wartet |
 
 ## Regeln für Anforderungen

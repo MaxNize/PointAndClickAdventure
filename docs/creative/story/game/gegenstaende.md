@@ -10,7 +10,7 @@ Vorgabe von Creative (PR-04), eingegangen 2026-11-17. Die Anforderungen stehen m
 | Questgegenstand | Gegenstand für ein bestimmtes Rätsel. Nicht herstellbar, nur in festgelegter Menge erhältlich, nur in vorgesehenen Kombinationen nutzbar. | FA-04, FA-05, FA-07 |
 | Rezept | Eintrag im Rezeptbuch, der einen Alchemiegegenstand erzeugt. Wird über Meilensteine freigeschaltet. | FA-01, FA-03 |
 | Rezeptbuch | Übersicht aller freigeschalteten Rezepte | FA-01, FA-03 |
-| Meilenstein | noch nicht definiert (siehe [Offene Fragen](../../../offene-fragen.md)) | FA-03 |
+| Meilenstein | Vorlesung, in der Vita ein Rezept lernt. Bindeleim und Klärwasser kennt sie von Anfang an *(Fabian, 2026-12-23, OP-45)* | FA-03 |
 | Ressource | Zutat für die Herstellung. Unbegrenzt verfügbar. | FA-06 |
 
 ## Zuordnung und Änderungen

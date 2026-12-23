@@ -10,8 +10,8 @@
 
 ## Was feststeht
 
-- **Gerettet:** Vita gibt ihm den Preis aus der Prüfung *(Fabian, 2026-12-11)*.
-- **Nicht gerettet:** Er meldet sich beim Kommunikator als Talent, bekommt Splitter, wird leer und Homunkulus *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
+- **Gerettet:** Vita gibt ihm den Preis aus der Prüfung *(Fabian, 2026-12-11)* oder andere eigene Dinge, bis die Waage gleich steht *(Fabian, 2026-12-23)*.
+- **Nicht gerettet:** Vita benutzt einen Splitter oder will nichts hergeben *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Er meldet sich beim Kommunikator als Talent, bekommt Splitter, wird leer und Homunkulus *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
 - **Auf der Jahresabschlussfeier** sagt er Vita einen kurzen Satz, wenn er gerettet ist *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 
 ## Charakter
@@ -31,6 +31,7 @@
 *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
 
 - (vor dem Tausch) „Wetten, ich hab das Geld bis Freitag? Der Kommunikator sagt, Talente haben keine Schulden.“
+- (Vita benutzt einen Splitter) „So einfach geht das? Wetten, ich krieg auch so einen?“
 - (nach dem Tausch) „Das kann ich nicht annehmen. … Doch, kann ich. Danke.“
 
 ## Darstellung

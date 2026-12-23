@@ -50,7 +50,7 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | | K1-A06 | Sprich mit deinen Mitschülern. | Gespräch zurück in der Akademie | – |
 | **K1-M03 Wo bleibt der Professor?** (S1, W1) | K1-A07 | Such den Professor für Alchemie-Techniken. | Er ist gefunden, `lagernotiz` im Inventar | K1-R01 |
 | | K1-A08 | Geh zur Vorlesung Alchemie-Techniken. | Vorlesung zu Ende, Ende von Woche 1 | – |
-| **K1-M04 Eine Bitte um Hilfe** (S1, W2) | K1-A09 | Hilf deinem Mitschüler bei seiner Transmutation. | Transmutation gelungen | K1-R02, Rettung 1 nur ohne Splitter |
+| **K1-M04 Eine Bitte um Hilfe** (S1, W2) | K1-A09 | Hilf deinem Mitschüler bei seiner Transmutation. | Transmutation gelungen oder dritter Fehler | K1-R02, Rettung 1 nur ohne Splitter und mit höchstens zwei Fehlern *(Fabian, 2026-12-23)* |
 | | K1-A10 | Sprich mit deinen Freunden. | Gespräch zu Ende | – |
 | **K1-M05 Trends in Alchemie** (S1, W2) | K1-A11 | Schließ das Projekt mit deinem Gruppenpartner ab. | Projekt abgegeben | K1-R03, Rettung 2, wenn Vita den Splitter hält |
 | **K1-M06 Ein Besucher** (S1, W2) | K1-A12 | Geh zurück in dein Zimmer. | Vita ist im Zimmer | *Szene:* der Kommunikator geht zu Gutta |
@@ -58,22 +58,22 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | | | *Szene:* Zeitsprung über Woche 3 | | |
 | **K1-M07 Geschichte der Alchemie** (S1, W4) | K1-A14 | Geh zur Vorlesung Geschichte der Alchemie. | Auftrag: Bücher holen | – |
 | | K1-A15 | Hol die Geschichtsbücher aus der Bibliothek. | `geschichtsbuch` im Inventar | K1-R04. Die Bibliothekarin erzählt eine Geschichte zum Buch *(Fabian, 2026-12-22)* |
-| **K1-M08 Ärger im Gang** (S1, W4) | K1-A16 | Geh dazwischen. | Der Bully geht | – |
+| **K1-M08 Ärger im Gang** (S1, W4) | K1-A16 | Geh dazwischen. | Der Bully geht | K1-R09 *(Fabian, 2026-12-23)* |
 | | K1-A17 | Sprich mit dem Mädchen. | Gespräch zu Ende | Rettung 3, wenn Vita sie mitnimmt |
 | | | *Szene:* Zeitsprung über Woche 5 | | |
 | **K1-M09 Post von zu Hause** (S1, W6) | K1-A18 | Hol die Post beim Professor für Alchemie ab. | Brief im Inventar | – |
-| | K1-A19 | Bring den Brief zu seinem Empfänger. | Brief übergeben, `heilkraut` im Inventar | K1-R07, Rettung 4 |
+| | K1-A19 | Bring den Brief zu seinem Empfänger. | Brief übergeben | K1-R07. Rettung 4 und `heilkraut`, wenn Vita den Brief nicht ganz liest *(Fabian, 2026-12-23)* |
 | | | *Szene:* Zeitsprung bis Woche 19 | | |
-| **K1-M10 Die Prüfungswoche** (S1, W19) | K1-A20 | Lös deine Prüfungsaufgabe. | Prüfung abgegeben, `pruefungspreis` im Inventar, Splitter als Lob vom Kommunikator *(Fabian, 2026-12-13)* | K1-R05, Rettung 5, wenn Vita glänzt |
+| **K1-M10 Die Prüfungswoche** (S1, W19) | K1-A20 | Lös deine Prüfungsaufgabe. | Prüfung abgegeben, `pruefungspreis` im Inventar, Splitter als Lob vom Kommunikator *(Fabian, 2026-12-13)* | K1-R05, Rettung 5, wenn Vita die schwere Aufgabe rechtzeitig löst *(Fabian, 2026-12-23)* |
 | **K1-M11 Ferien** (S1, W20) | K1-A21 | Hol deine Noten ab. | Notenvergabe zu Ende | – |
 | | K1-A22 | Verbring den letzten Abend mit deinen Freunden. | Gespräch zu Ende | Mitschüler noch er selbst |
 | | K1-A23 | Geh zu den Toren der Akademie. | Die Mutter holt Vita ab, Ende von Semester 1 | – |
 | **K1-M12 Zurück an der Akademie** (S2, W1–2) | K1-A24 | Erzähl deiner Zimmerpartnerin von den Ferien. | Gespräch zu Ende | Mitschüler ist Homunkulus, wenn nicht gerettet |
 | | K1-A25 | Geh zur Vorlesung Incendiumkunde. | Vorlesung zu Ende | – |
-| **K1-M13 Schulden** (S2, W3) | K1-A26 | Finde etwas Wertvolles zum Tauschen. *(KI)* | Tausch gelungen | K1-R08, Rettung 6 |
-| **K1-M14 Ein Unfall** (S2, W5–6) | K1-A27 | Geh zur Vorlesung Heilkunde. | Heiltrank im Rezeptbuch | – |
+| **K1-M13 Schulden** (S2, W3) | K1-A26 | Finde etwas Wertvolles zum Tauschen. *(KI)* | Tausch gelungen oder abgelehnt | K1-R08, Rettung 6 nur mit Tausch und ohne Splitter *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| **K1-M14 Ein Unfall** (S2, W5–6) | K1-A27 | Geh zur Vorlesung Heilkunde. | Heiltrank im Rezeptbuch | Ohne Rettung 4 kommt vor dem Unfall ein Päckchen von Salus’ Mutter, `heilkraut` im Inventar *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
 | | K1-A28 | Hol Zutaten aus dem Materiallager. | Der Hausmeister hat aufgeschlossen | K1-R06 |
-| | K1-A29 | Braue einen starken Heiltrank für den Verletzten. | Trank übergeben | K1-R06, Rettung 7 |
+| | K1-A29 | Braue einen starken Heiltrank für den Verletzten. | Trank übergeben | K1-R06, Rettung 7, wenn Semper eine Aufgabe bekommt *(Fabian, 2026-12-23)* |
 | **K1-M15 Ein Test für Talente** (S2, W10) | K1-A30 | Sprich mit dem Bully. | Gespräch zu Ende | Rettung 8, wenn Vita den Splitter behält |
 | **K1-M16 Plakettenkunde** (S2, W13–14) | K1-A31 | Geh zur Vorlesung Plakettenkunde. | Vorlesung zu Ende | – |
 | | K1-A32 | Lies deinen Gebetsnamen vor. | Alle haben vorgelesen | Rettung 9, je nach Vitas Wahl |

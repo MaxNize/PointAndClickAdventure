@@ -1,6 +1,6 @@
 # Fragen an Creative
 
-**Stand:** Alle Figuren mit Rolle sind ausgearbeitet, und die Fragen aus Kapitel 3 sind beantwortet (Fabian, 2026-12-23). Übrig sind drei alte Weltfragen. Keine davon hält Figuren oder Rätsel auf.
+**Stand:** Alle Figuren mit Rolle sind ausgearbeitet, und alle Rätsel von Kapitel 1 sind bestätigt (Fabian, 2026-12-23). Übrig sind drei alte Weltfragen. Keine davon hält Figuren oder Rätsel auf.
 
 Ihr tragt eure Antwort unter „Deine Antwort“ ein oder antwortet im Chat.
 
@@ -52,6 +52,6 @@ Mein Vorschlag: A, mehr sieht der Spieler nicht.
 - Vitas Vater erkennt die Herrscherin an ihrer Beschreibung (Fabian, 2026-12-23).
 - Regina wusste das mit ihrem Bruder längst und wollte es nur einmal hören (Fabian, 2026-12-23).
 - Einmal pro Woche bleibt das Höchstmaß, die persönliche Wartezeit kommt obendrauf (Fabian, 2026-12-23).
-- Leer heißt: Der letzte Wunsch ist noch da. Ganz leer heißt: Auch der ist weg, der Körper wird zu Gold (Fabian, 2026-12-23).
+- Rezepte lernt Vita in den Vorlesungen, und jedes wird für mindestens ein Rätsel gebraucht (Fabian, 2026-12-23).
 
 ## Sonstiger Input

@@ -10,8 +10,8 @@
 
 ## Was feststeht
 
-- **Gerettet:** Vita glänzt, er wird nur Zweiter und nicht Talent *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
-- **Nicht gerettet:** Er wird Talent, scheitert, wird beim Beten zu Gold und gilt als „heilig geworden“ *(Treffen, 2026-12-12)*.
+- **Gerettet:** Vita löst die schwere Aufgabe rechtzeitig und glänzt, er wird nur Zweiter und nicht Talent *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
+- **Nicht gerettet:** Vita nimmt die leichte Aufgabe, oder die Sanduhr läuft ab. Dann fällt er auf *(Fabian, 2026-12-23)*. Er wird Talent, scheitert, wird beim Beten zu Gold und gilt als „heilig geworden“ *(Treffen, 2026-12-12)*.
 - **Auf der Jahresabschlussfeier** sagt er Vita einen kurzen Satz, wenn er gerettet ist *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 
 ## Charakter
