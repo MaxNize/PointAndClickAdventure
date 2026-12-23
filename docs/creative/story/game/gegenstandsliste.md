@@ -17,7 +17,10 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 | bindeleim | Bindeleim | alchemie | – | Rezept ab dem Prolog *(Fabian, 2026-12-11)* | P-R01, K1-R01, K1-R02, K1-R05, K2-R04, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
 | klaerwasser | Klärwasser | alchemie | – | Rezept ab dem Prolog *(Fabian, 2026-12-11)* | P-R01, K1-R02, K1-R05, K1-R06, K1-R07, K2-R01, K2-R03, K2-R04, K2-R08, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
 | leuchtstein | Leuchtstein | alchemie | – | Rezept aus Woche 1 | K1-R03 (vorläufig), K1-R04, K2-R01, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
-| pruefungsstueck | Prüfungsstück: richtig zusammengesetzte Figur, Form offen | quest (Vorschlag) | 1 (Vorschlag) | P-R01, entsteht beim Trennen und Neuverbinden in der Aufnahmeprüfung | P-R01, Abgabe in der Prüfung | Fabian, aus einem KI-Vorschlag |
+| box | Box der Mutter | quest | 1 | Abschiedsgeschenk von [Cura Lana](../../figuren/cura-lana-adoptivmutter/cura-lana-adoptivmutter.md) (Adoptivmutter) im Prolog | kein Rätsel. Vita öffnet sie an ihrem 18. Geburtstag am Ende von Kapitel 2, darin liegt der `brief-der-eltern` | Fabian |
+| kupferkopf | Kopf der Kupferfigur | quest | 1 | P-R01, mit `klaerwasser` vom Zinnkörper gelöst | P-R01, mit `bindeleim` zum `pruefungsstueck` | Fabian, aus einem KI-Vorschlag |
+| zinnkopf | Kopf der Zinnfigur | quest | 1 | P-R01, mit `klaerwasser` vom Kupferkörper gelöst | P-R01, der Prüfer nimmt ihn bei der Abgabe zurück. Mit `bindeleim` auf den Zinnkörper kleben ist freiwillig | Fabian, aus einem KI-Vorschlag |
+| pruefungsstueck | Prüfungsstück: richtig zusammengesetzte kleine Figur, ganz aus Kupfer | quest | 1 | P-R01, entsteht beim Trennen und Neuverbinden in der Aufnahmeprüfung | P-R01, Abgabe in der Prüfung | Fabian, aus einem KI-Vorschlag |
 | pruefungspreis | Prüfungspreis, Form offen | quest (Vorschlag) | 1 (Vorschlag) | Prüfung in Semester 1, Woche 19 (K1-R05) | K1-R08 | Fabian |
 | brief-kranke-mutter | Brief über die kranke Mutter | quest (Vorschlag) | 1 (Vorschlag) | [Iuvare Sal](../../figuren/iuvare-sal-professor-alchemie/iuvare-sal-professor-alchemie.md) (Professor für Alchemie) gibt ihn in Woche 6 weiter | K1-R07 | Fabian |
 | abgebrochener-schluessel | Abgebrochener Schlüssel | quest (Vorschlag) | 1 (Vorschlag) | Professorenzimmer, Woche 1 | K1-R01, mit `bindeleim` zum `lagerschluessel` | Fabian, aus einem KI-Vorschlag |
@@ -31,6 +34,8 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 | ~~notizen-kommunikator~~ | *Gestrichen (2026-12-13):* Vita findet die Verdächtigen ohne den Kommunikator, die Anhörung gibt es nicht mehr *(Fabian, OP-89, OP-86)* | – | – | – | – | Fabian |
 | plakette | Vitas Plakette mit ihrem Gebetsnamen | quest (Vorschlag) | 1 (Vorschlag) | trägt Vita seit ihrem ersten Gebet, alle haben eine | K3-R02 (Konzept) | Fabian, aus einem KI-Vorschlag |
 | brief-der-eltern | Brief der Adoptiveltern aus der Box | quest (Vorschlag) | 1 (Vorschlag) | Box von [Cura Lana](../../figuren/cura-lana-adoptivmutter/cura-lana-adoptivmutter.md) (Adoptivmutter), an Vitas 18. Geburtstag am Ende von Kapitel 2 | K3-R02 (Konzept) | Fabian, aus einem KI-Vorschlag |
+
+Rezeptbuch und Splitter stehen nicht in der Liste: Sie haben eine eigene Anzeige und liegen nicht im Inventar *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 
 ## Rezepte
 
