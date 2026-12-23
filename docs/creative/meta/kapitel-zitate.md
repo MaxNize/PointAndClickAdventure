@@ -39,7 +39,7 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Brief | Mutter des Professors oder Vitas Mutter | Ein privates Werk zwischen den offiziellen. |
 | Regelwerk für das Beten | Regierung | „Einmal pro Woche“ mit offizieller Begründung (OP-03). |
 | *De metu tenebrarum* („Von der Furcht vor dem Dunkel“) | Immotus Cerussa | **Entschieden (Fabian, 2026-12-10), Autor als Gebetsname umgebaut (Fabian, 2026-12-11, OP-42).** Quelle des Prolog-Zitats. Titel und Autor sind eine Anspielung auf ein Lied ([abgrenzung.md](abgrenzung.md)). |
-| zwei Lieder, Kapitel 1 und 3 | Vitas leiblicher Vater *Vox Atramentum* | **Entschieden (Fabian, 2026-12-10).** Quelle des Zitats von Kapitel 1. Das Werk darf auf ein echtes Lied anspielen ([abgrenzung.md](abgrenzung.md)). |
+| zwei Lieder, Kapitel 1 und 3 | Vitas leiblicher Vater *Assentior Atramentum* | **Entschieden (Fabian, 2026-12-10).** Quelle des Zitats von Kapitel 1. Das Werk darf auf ein echtes Lied anspielen ([abgrenzung.md](abgrenzung.md)). |
 
 ## Prolog
 
@@ -72,7 +72,7 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 > Sie nennen es den Garten der Gnade –
 > mir ist es Feuer, das nicht wärmt.“
 >
-> *Vox Atramentum, Numquam scire* („Niemals wissen“)
+> *Assentior Atramentum, Numquam scire* („Niemals wissen“)
 
 | Punkt | Inhalt |
 |---|---|
@@ -81,23 +81,23 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 | Zweite Lesart | Der Glanz ist das Gold der Opfer im Tresor. „Garten der Gnade“ ist das, was die Religion verspricht. Das Feuer ist das Incendium: Alle frösteln beim Beten, nur Vita nicht (ST-24). Der Vater weiß nicht, dass Vita lebt („Niemals wissen“). |
 | Bezug im Kapitel | Einführungsgebet, Gold, Vitas Vater |
 | Spoiler-Check | „Woher der Glanz“ fragt nach der Herkunft des Reichtums. Im ersten Durchgang klingt das nach Arm und Reich, nicht nach Seele. |
-| Autor | *Vox Atramentum* steht schon unter diesem Zitat, sonst verbindet der Spieler das erste Lied nicht mit ihm *(Fabian, 2026-12-13, OP-43)* |
+| Autor | *Assentior Atramentum* steht schon unter diesem Zitat, sonst verbindet der Spieler das erste Lied nicht mit ihm *(Fabian, 2026-12-13, OP-43)* |
 
 ## Kapitel 2
 
-*(Fabian, 2026-12-12)* Vorgabe wie bei Prolog und Kapitel 1: eine Stelle aus dem Lied *Burning Out* von Bad Omens, sinngemäß auf Deutsch, passend zur Welt. Das Werk ist ein Lied. Der Autorname spielt wie beim Prolog an, diesmal auf Noah, den Sänger. Text (Fassung C), Autor, Titel und Herkunft vom Bruder sind entschieden *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-84)*. Die Lesarten sind ein **Vorschlag (KI)**. Letzte Zeile neu: „das Feuer, das ich einst beschworen“ statt „die Wahrheit, die du nie geschworen“ *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-88)*.
+*(Fabian, 2026-12-12)* Vorgabe wie bei Prolog und Kapitel 1: eine Stelle aus dem Lied *Burning Out* von Bad Omens, sinngemäß auf Deutsch, passend zur Welt. Das Werk ist ein Lied. ~~Der Autorname spielt wie beim Prolog an, diesmal auf Noah, den Sänger.~~ Autor jetzt *Sonorum Penna* *(Fabian, 2026-12-20)*. Text (Fassung C), Autor, Titel und Herkunft vom Bruder sind entschieden *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-84)*. Die Lesarten sind ein **Vorschlag (KI)**. Letzte Zeile neu: „das Feuer, das ich einst beschworen“ statt „die Wahrheit, die du nie geschworen“ *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-88)*.
 
 > „Sag, kannst du ein Geheimnis wahren?
 > Ich hab mich selbst im Glanz verloren
 > und such in jedem goldnen Wort
 > das Feuer, das ich einst beschworen.“
 >
-> *Requies Pix, Exustus*
+> *Sonorum Penna, Exustus*
 
 | Punkt | Inhalt |
 |---|---|
 | Quelle | freie Nachdichtung einer Liedstelle, kein übersetzter Liedtext *(Fabian)*. Werk: das Lied *Exustus* („Ausgebrannt“), Anspielung auf den Liedtitel |
-| Autor | *Requies Pix*, der Gebetsname des Bruders der Zimmerpartnerin. *Requies* „Ruhe“ ist die Bedeutung des Namens Noah. *Pix* „Pech“ ist Unglück (Bad Omens) und das Pech, mit dem die Arche abgedichtet war. Die Zimmerpartnerin findet das Lied in seinem Notizbuch (K2-R04). Er wünschte sich Ruhe und bekam die ewige Ruhe als Heiliger. |
+| Autor | *Sonorum Penna*, „Feder der Klänge“, der Gebetsname des Bruders der Zimmerpartnerin *(Fabian, 2026-12-20)*. Die Zimmerpartnerin findet das Lied in seinem Notizbuch (K2-R04). ~~*Requies Pix*: Ruhe (Noah) und Pech (Unglück, Arche), er wünschte sich Ruhe und bekam die ewige Ruhe als Heiliger~~ |
 | Erste Lesart | Jemand hat sich im Glanz verloren und sucht nach dem Feuer, mit dem alles anfing. Passt zur Zimmerpartnerin, die in den Worten ihres Bruders nach ihm sucht und nicht glaubt, dass er heilig geworden ist. |
 | Zweite Lesart | Der Glanz ist das Gold: Der Bruder hat sich wirklich „im Glanz verloren“, er steht als Replika in der Halle. Die goldnen Worte sind „heilig geworden“. Das Feuer ist das Incendium, „beschworen“ heißt gebetet: Er hat gebetet und sich dabei zu Gold verloren. Das Geheimnis ist der Preis des Betens. „Ausgebrannt“ ist das Ende eines Homunkulus. |
 | Bezug im Kapitel | Fall des Bruders, Replika der Heiligen, Notizbuch, Kapitelname *Goldene Statuen* |
@@ -105,14 +105,14 @@ Neu durch die Weltlore. **Vorschläge, nicht entschieden**, außer wo vermerkt.
 
 ## Kapitel 3
 
-*(Fabian, 2026-12-12)* Ein Lied von Vitas Vater *Vox Atramentum*. Vorlage ist eine Stelle aus *Dehumanized* von Bring Me The Horizon, weniger brutal und passend zur Welt. Das Konzept der „Entmenschlichung“ durch den Meteor ergibt Sinn. Im Lied kritisiert er die Regierung *(Fabian, 2026-12-13)*. Titel: ***De humanitate amissa*** („Von der verlorenen Menschlichkeit“) *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Text: Fassung F *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-80)*. Die Lesarten sind ein **Vorschlag (KI)**.
+*(Fabian, 2026-12-12)* Ein Lied von Vitas Vater *Assentior Atramentum*. Vorlage ist eine Stelle aus *Dehumanized* von Bring Me The Horizon, weniger brutal und passend zur Welt. Das Konzept der „Entmenschlichung“ durch den Meteor ergibt Sinn. Im Lied kritisiert er die Regierung *(Fabian, 2026-12-13)*. Titel: ***De humanitate amissa*** („Von der verlorenen Menschlichkeit“) *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Text: Fassung F *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-80)*. Die Lesarten sind ein **Vorschlag (KI)**.
 
 > „Die einen tragen Kronen,
 > die andern knien im Staub.
 > So schickt mich an das Feuer –
 > dann seht ihr, wer ich bin.“
 >
-> *Vox Atramentum, De humanitate amissa*
+> *Assentior Atramentum, De humanitate amissa*
 
 | Punkt | Inhalt |
 |---|---|

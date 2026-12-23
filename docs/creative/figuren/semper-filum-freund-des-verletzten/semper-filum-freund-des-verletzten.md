@@ -1,0 +1,50 @@
+# Semper Filum (Freund des verletzten Schülers)
+
+**Status:** bestätigt *(Fabian, 2026-12-23)*
+
+## Kurzprofil
+
+- **Rolle:** Rettung 7 in Kapitel 1. Vita braut nach dem Unfall rechtzeitig einen starken Heiltrank *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
+- **Kapitel:** 1, Semester 2, Woche 6 (K1-R06)
+- **In einem Satz:** Ein treuer Freund, der ohne den anderen nicht vollständig ist. *(KI-Vorschlag)*
+
+## Was feststeht
+
+- **Gerettet:** Der Heiltrank hilft, er muss nicht am Meteor beten *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*.
+- **Nicht gerettet:** Er wünscht sich am Meteor die Heilung, gibt dafür fast seine ganze Seele und wird Homunkulus *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
+- **Auf der Jahresabschlussfeier** sagt er Vita einen kurzen Satz, wenn er gerettet ist *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
+- **Der Unfall** ist seine Schuld, nicht die von Cautus *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
+
+## Charakter
+
+| Feld | Inhalt |
+|---|---|
+| Vibe | treu und besorgt *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| Quirk | Redet immer in „wir“, auch wenn er allein ist. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+
+## Beziehungen
+
+- **+** [Cautus Corium](../cautus-corium-verletzter-schueler/cautus-corium-verletzter-schueler.md) (der verletzte Schüler): sein bester Freund
+- **+** Vita, nach dem Heiltrank
+
+## Sprechproben
+
+*(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+
+- (vor dem Unfall, zu Cautus) „Was soll schon passieren?“
+- (nach dem Unfall) „Wir haben nicht aufgepasst. Wir kriegen das hin. Wir müssen das hinkriegen.“
+- (nach dem Heiltrank) „Er atmet ruhiger. Ich wollte schon zum Meteor. Gut, dass du schneller warst.“
+
+## Darstellung
+
+- **Asset:** bewusst offen, volle Freiheit für das Asset-Team *(Fabian, 2026-12-22, gilt für alle Figuren)*
+- **Leuchtfarbe:** offen, als Homunkulus Gold *(Fabian, 2026-12-13, OP-91)*
+- **Gebetsname:** *Semper Filum*, „immer“ und „Faden“. Die beiden hält etwas zusammen. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+
+## Offen
+
+*(keine offenen Fragen zur Figur)*
+
+## Ideen (KI-Vorschlag)
+
+- Als Homunkulus sagt er „ich“ statt „wir“, auch wenn sein Freund neben ihm steht.

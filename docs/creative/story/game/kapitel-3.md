@@ -1,6 +1,6 @@
 # Kapitel 3: Alles kommt zusammen
 
-**Zitat:** „Die einen tragen Kronen, die andern knien im Staub …“ aus *De humanitate amissa* von Vox Atramentum *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-80)*, siehe [kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-3).
+**Zitat:** „Die einen tragen Kronen, die andern knien im Staub …“ aus *De humanitate amissa* von [Assentior Atramentum](../../figuren/assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) (Vitas Vater) *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-80)*, siehe [kapitel-zitate.md](../../meta/kapitel-zitate.md#kapitel-3).
 
 Ausgelagert aus [kapitel.md](kapitel.md), dort stehen Grundsätze und Vorlage. Die Story im Überblick: [storyoutline.md](../story-outline/storyoutline.md#4-kapitel-2-und-3). Brief, Angebot und Enden: [storyoutline.md](../story-outline/storyoutline.md#5-gegen-ende-der-brief), Abschnitte 5 bis 7.
 
@@ -10,13 +10,14 @@ Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem
 
 ## Was vom Ende von Kapitel 2 mitkommt
 
-- Vita hat an ihrem 18. Geburtstag die Box geöffnet und weiß, was ihre Adoptiveltern wissen *(Fabian, OP-55)*.
-- Gutta hat ihr einen Brief ohne Absender unter der Tür durchgeschoben: Wenn sie die Wahrheit erfahren will, soll sie zu Zeitpunkt X an Ort X sein *(Fabian, 2026-12-11)*. Der Ort ist sein Labor im Kellerflügel *(Fabian, 2026-12-12, OP-68)*.
+- [Vita](../../figuren/vita/vita.md) hat an ihrem 18. Geburtstag die Box geöffnet und weiß, was ihre Adoptiveltern wissen ([Cura Lana](../../figuren/cura-lana-adoptivmutter/cura-lana-adoptivmutter.md) und ihr Mann) *(Fabian, OP-55)*.
+- [Cognitio Gutta](../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md) (der Professor) hat ihr einen Brief ohne Absender unter der Tür durchgeschoben: Wenn sie die Wahrheit erfahren will, soll sie zu Zeitpunkt X an Ort X sein *(Fabian, 2026-12-11)*. Der Ort ist sein Labor im Kellerflügel *(Fabian, 2026-12-12, OP-68)*.
 - Gutta bereut, egal wie der Werwolf-Fall ausging *(Fabian, 2026-12-11, OP-40, **Mahmud mitsehen**)*.
-- Gutta hat gelauscht, als Vita dem Kommunikator ihr Ergebnis im Werwolf-Fall meldete. Er ist in Zugzwang, sonst kommt die Regierung auf seine Fährten *(Fabian, 2026-12-13)*. Vitas Beweise führen zum Kellerflügel und zum Hausmeister, also zu seinem Labor, bei jeder Wahl *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-89)*.
-- Gutta hat auf dem Anwesen der Gründerfamilie Unterlagen über Vita gefunden *(Fabian, 2026-12-11)*. Dass im Meteor etwas lebt, weiß er nicht vom Anwesen *(Fabian, 2026-12-13)*, sondern aus seiner Forschung *(Mahmud und Fabian, OP-29)*.
-- Wurde die Zimmerpartnerin nicht gerettet, steht ihre Statue neben der Gedenkstatue des Bruders *(Fabian, 2026-12-11)*. Beide gelten als Replika der Heiligen *(Treffen, 2026-12-12)*. Lebt sie, verabschiedet sich Vita vor dem Finale kurz von ihr *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-51)*.
-- Die Bibliothekarin kommt in Kapitel 3 nur noch in Guttas Geständnis vor *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-63)*.
+- Gutta hat gelauscht, als Vita [Ordo Cera](../../figuren/ordo-cera-kommunikator/ordo-cera-kommunikator.md) (Kommunikator) ihr Ergebnis im Werwolf-Fall meldete. Er ist in Zugzwang, sonst kommt die Regierung auf seine Fährten *(Fabian, 2026-12-13)*. Vitas Beweise führen zum Kellerflügel und zu [Domus Lignum](../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) (Hausmeister), also zu seinem Labor, bei jeder Wahl *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-89)*.
+- Vita saß auf dem Anwesen der [Gründerfamilie](../../figuren/gruenderfamilie/gruenderfamilie.md) mit der Herrscherin *Aeternitas Marmor* am Tisch, ohne es zu wissen. Das erfährt sie erst in diesem Kapitel *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*, von ihrem Vater beim ersten Treffen *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-98)*.
+- Gutta hat auf dem Anwesen Unterlagen über Vita gefunden *(Fabian, 2026-12-11)*. Dass im Meteor etwas lebt, weiß er nicht vom Anwesen *(Fabian, 2026-12-13)*, sondern aus seiner Forschung *(Mahmud und Fabian, OP-29)*.
+- Wurde [Regina Aurum](../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) (Zimmerpartnerin) nicht gerettet, steht ihre Statue neben der Gedenkstatue ihres Bruders [Sonorum Penna](../../figuren/sonorum-penna-bruder-der-zimmerpartnerin/sonorum-penna-bruder-der-zimmerpartnerin.md) *(Fabian, 2026-12-11)*. Beide gelten als Replika der Heiligen *(Treffen, 2026-12-12)*. Lebt sie, verabschiedet sich Vita vor dem Finale kurz von ihr *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-51)*.
+- [Fabula Membrana](../../figuren/fabula-membrana-bibliothekarin/fabula-membrana-bibliothekarin.md) (Bibliothekarin) kommt in Kapitel 3 nur noch in Guttas Geständnis vor *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-63)*.
 
 ## Ablauf
 
@@ -36,23 +37,25 @@ Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem
 
 *(Fabian, 2026-12-12)* Vita folgt seinem Brief. Im Gespräch wird aufgedeckt, was es mit dem Meteor auf sich hat, und alles rund um die Gründerfamilie, um Vita, ihren Vater und den Widerstand. Gutta verfolgt eigene Ziele, die denen des Widerstands entgegenstehen. Deshalb antwortet er bei manchen Sachen ungern oder erzählt Halbwahrheiten, vor allem rund um den Meteor. Ort ist sein Labor im Kellerflügel *(OP-68)*.
 
-**Warum er offenlegt** *(Fabian, 2026-12-13)*: Er ist in Zugzwang, weil die Regierung sonst auf seine Fährten kommt. Darum legt er Vita alles offen. Ohne diesen Grund würde Vita ihn eher hinterfragen. Außerdem will er ihr Vertrauen gewinnen, damit sie, wenn sie mit dem Meteor verschmilzt, vielleicht auch seine Mutter rettet. „Alles“ heißt das, was in der Tabelle steht, auch mit den Halbwahrheiten über den Meteor *(Fabian, 2026-12-13, OP-90)*.
+**Warum er offenlegt** *(Fabian, 2026-12-13)*: Er ist in Zugzwang, weil die Regierung sonst auf seine Fährten kommt. Darum legt er Vita alles offen. Ohne diesen Grund würde Vita ihn eher hinterfragen. Außerdem will er ihr Vertrauen gewinnen, damit sie, wenn sie mit dem Meteor verschmilzt, vielleicht auch seine Mutter [Constans Lapis](../../figuren/constans-lapis-mutter-des-professors/constans-lapis-mutter-des-professors.md) rettet. „Alles“ heißt das, was in der Tabelle steht, auch mit den Halbwahrheiten über den Meteor *(Fabian, 2026-12-13, OP-90)*.
 
 | Thema | Was er offen sagt | Wo er ausweicht oder eine Halbwahrheit erzählt |
 |---|---|---|
-| Der Meteor | Im Meteor lebt ein Wesen *(Fabian, OP-64)*. | Er verschweigt, dass es sich ausbreiten will und Vita als Wirt braucht *(Fabian, OP-64)*. |
+| Der Meteor | Im Meteor lebt ein [Wesen](../../figuren/das-wesen/das-wesen.md) *(Fabian, OP-64)*. | Er verschweigt, dass es sich ausbreiten will und Vita als Wirt braucht *(Fabian, OP-64)*. |
 | Er selbst | Er gesteht die Homunkuli ganz, auch Hausmeister und Bibliothekarin *(Fabian, OP-67)*. Er zählt auf, wer alles ein Homunkulus ist. So erfährt der Spieler, wen er gerettet hat und wen nicht *(Fabian, 2026-12-12, OP-70)*. Hier zeigt sich seine Reue. | **Vorschlag (KI):** Dass jeder Homunkulus das Wesen stärkt, verschweigt er. Das gehört zur Halbwahrheit über den Meteor. |
 | Ihr Vater | Er lebt, führt den Widerstand und weiß nicht, dass Vita lebt. Gutta sagt ihr das offen und bietet an, ein Treffen zu organisieren. Das Treffen findet statt *(Fabian, OP-66)*. | – |
 | Der Widerstand | Gutta ist sein Infospion. Der Widerstand will das Volk mit der Wahrheit wecken, damit niemand mehr betet, und im selben Zug, wie Gutta, die Regierung stürzen *(Fabian, OP-65)*. | **Vorschlag (KI):** Dass sein eigener Plan dagegen läuft, sagt er nicht. Er will die Regierung mit dem Meteor und Vita stürzen *(OP-32)*. |
 | Beten und Seele | Jedes Gebet kostet Seele. „Schwermütige“ sind Leere. Wer leer betet, wird zu Gold, auch der Bruder der Zimmerpartnerin. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* | – |
 | Gründerfamilie | Sie kennt den Preis, betet selbst nicht, sammelt das Gold der Toten im Tresor und sucht jemanden, der beim Beten nicht leer wird. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* | – |
-| Vita | Sie kam tot zur Welt, ihre Mutter gab am Meteor ihre ganze Seele für sie. Die Regierung testet sie mit den Splittern. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* | **Vorschlag (KI):** Dass die Splitter sie mit dem Wesen „füllen“, sagt er nicht. |
+| Vita | Sie kam tot zur Welt, ihre Mutter [Spes Linum](../../figuren/spes-linum-vitas-mutter/spes-linum-vitas-mutter.md) gab am Meteor ihre ganze Seele für sie. Die Regierung testet sie mit den Splittern. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* Gutta erzählt ihr auch, dass ihre Mutter als Gold im Tresor der Gründerfamilie steht. Gesehen wird sie nie *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-97)*. | **Vorschlag (KI):** Dass die Splitter sie mit dem Wesen „füllen“, sagt er nicht. |
 
 **Wie das im Spiel aussehen kann (Vorschlag, KI):** ein langer Dialog mit Themen, die Vita in beliebiger Reihenfolge anspricht. Er endet erst, wenn alle Themen besprochen sind, damit niemand etwas verpasst (P-02). Bei Fragen zum Meteor wechselt Gutta das Thema oder antwortet zu glatt.
 
 ## 2. Das Treffen mit dem Vater
 
 *(Fabian, 2026-12-12)* Erst wirkt der Vater skeptisch. Im Gespräch baut er Vertrauen auf. Er sieht in Vita die Chance, die Regierung bloßzustellen und die Welt von den Plagen des Meteors zu befreien.
+
+Vita beschreibt ihm die alte Frau, mit der sie auf dem Anwesen am Tisch saß. Er erkennt sie: Es ist die Herrscherin *Aeternitas Marmor* *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-98)*.
 
 Der Widerstand hat ein Versteck in der Stadt um den Meteor. Gutta schleust Vita an einem freien Tag aus der Akademie hinaus *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-69)*. Braucht einen neuen Raum.
 
@@ -74,7 +77,7 @@ Er wurde etwa ein Jahr vor Spielbeginn ersetzt, darum sind seine vier Jahre in K
 
 ## 6. Zuspitzung beim Widerstand
 
-**Abschied:** Lebt die Zimmerpartnerin, verabschiedet sich Vita kurz von ihr *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-51)*. **Vorschlag (KI):** bevor sie sich hinausschleicht, in ihrem Zimmer, wo alles angefangen hat. Ist die Zimmerpartnerin Gold, steht Vita kurz vor ihrer Statue.
+**Abschied:** Lebt die Zimmerpartnerin, verabschiedet sich Vita kurz von ihr *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-51)*. Vita erzählt ihr, was mit ihrem Bruder passiert ist, aber nichts vom Wesen *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Sie wusste es längst und wollte es nur einmal hören *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-99)*. **Vorschlag (KI):** bevor sie sich hinausschleicht, in ihrem Zimmer, wo alles angefangen hat. Ist die Zimmerpartnerin Gold, steht Vita kurz vor ihrer Statue.
 
 *(Fabian, 2026-12-12)* Vita schleicht sich allein aus der Akademie, ein kleines Rätsel (K3-R03) *(Fabian, aus einem KI-Vorschlag, OP-74)*. Sie ist noch einmal beim Widerstand, bei ihrem Vater. Ein Brief des Professors kommt für Vita an: „Triff mich am Meteor.“ Vita will nicht allein hin und geht mit ihrem Vater.
 

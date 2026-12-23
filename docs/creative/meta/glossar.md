@@ -6,15 +6,16 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 |---|---|
 | **Incendium philosophorum** | Der Meteor. „Feuer der Weisen“. Scheint Wünsche zu erfüllen, verbrennt die, die zu abhängig werden. Kurz: das Incendium. |
 | **v. Ip / n. Ip** | vor / nach *Incendium philosophorum*. Zeitrechnung ab dem Einschlag. Die Story beginnt 511 n. Ip. |
-| **Das Wesen** | Das fremde Wesen im Meteor. Nur Ausbreitungstrieb, keine Wünsche. Hat keinen eigenen Namen, der Professor nennt es *Incendium*. |
+| **Das Wesen** | Das fremde Wesen im Meteor. Nur Ausbreitungstrieb, keine Wünsche. Hat keinen eigenen Namen, der Professor nennt es *Incendium*. Man sieht es nie direkt, bei Vita meldet es sich als fremder Text, der mit jedem Splitter lesbarer wird (Fabian, 2026-12-22, FG-11, EN-23). |
 | **Beten** | Am Meteor einen Wunsch äußern, während man etwas in der Hand hält. Das Ding wird wertvoller, man zahlt mit Seele. |
 | **Transmutation** | Verwandlung eines Materials. Ohne Meteor nur Gleichwertiges in Gleichwertiges, mit Meteor mit Mehrwert. |
 | **Seele** | Eine Art Batterie in jedem Menschen. Unterschiedlich stark. Bezahlt jede Transmutation mit Mehrwert. |
-| **Leer** | Wer seine Seele fast verbraucht hat. Still, antriebslos. Das Volk nennt es „Schwermut“. Genauer Unterschied zu „ganz leer“ offen (OP-21). |
+| **Leer** | Wer seine Seele bis auf den letzten Wunsch verbraucht hat. Still, aber lebendig. Das Volk nennt es „Schwermut“ (Fabian, 2026-12-23, OP-21). |
+| **Ganz leer** | Auch der letzte Wunsch ist weg. Der Körper zahlt und wird zu Gold (Fabian, 2026-12-23, OP-21). |
 | **Zu Gold werden** | Was passiert, wenn ein Leerer betet: Der Körper zahlt und wird zu Material. Auch das Schicksal jedes Homunkulus-Opfers. Nicht umkehrbar. |
-| **Einmal pro Woche** | Die Regel der Religion, wie oft man beten darf. Hält das Leerwerden langsam. Offizielle Begründung: „Das Feuer braucht Ruhe“, dazu ein angeblich individueller „Cooldown“, den die Regierung für jeden verfolgt (Fabian, 2026-12-13, OP-03). |
+| **Einmal pro Woche** | Die Regel der Religion, wie oft man beten darf. Hält das Leerwerden langsam. Offizielle Begründung: „Das Feuer braucht Ruhe“, dazu ein angeblich individueller „Cooldown“, den die Regierung für jeden verfolgt (Fabian, 2026-12-13, OP-03). Einmal pro Woche ist der Gebetstag und das Höchstmaß, der „Cooldown“ kommt obendrauf (Fabian, 2026-12-23, OP-94). |
 | **Gebetssteuer** | Steuer des Adels auf das Beten, im Intro der Anfang der Regierung. |
-| **Der Heilige** | Der Bauer aus dem Intro, erster Beter und erstes Opfer. Wurde als Erster zu Gold. Die Religion verehrt ihn als ersten Heiligen und verschweigt, woran er starb. Name offen (ZL-03). |
+| **Der Heilige** | Der Bauer aus dem Intro, erster Beter und erstes Opfer. Wurde als Erster zu Gold. Die Religion verehrt ihn als ersten Heiligen und verschweigt, woran er starb. Heißt [Messis Terra](../figuren/messis-terra-bauer/messis-terra-bauer.md) (Fabian, 2026-12-23, ZL-03). |
 | **Heilig geworden** | Offizielle Erklärung, wenn jemand beim Beten zu Gold wird. In Wahrheit ist er tot (Treffen, 2026-12-12). Ersetzt „verschwunden“. |
 | **Replika der Heiligen** | Goldene Figur eines Heiligen, die die Religion ausstellt. Angeblich eine Nachbildung, in Wahrheit die Goldversion der Person selbst, z. B. der Bauer oder der Bruder der Zimmerpartnerin (Treffen, 2026-12-12). Nur Berühmte bekommen eine, das Gold der anderen kommt in den Tresor (Fabian, OP-82). |
 | **Splitter** | Teil des Meteors und des Wesens. Löst im Spiel ein Rätsel sofort, kostet verborgen Seele. Nur „Talente“ bekommen welche. |
@@ -23,7 +24,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Wirt** | Vita als Gefäß für das Wesen. „Ewige Flamme“. |
 | **Gefüllt statt geleert** | Was Splitter bei Vita bewirken: Seele des Wesens ersetzt ihre Erinnerungen. |
 | **Homunkulus** | Ersatz für einen Leeren. Letzter Wunsch des Leeren in einer Fleischmarionette mit Splitter-Kern. Lebt vier Jahre. Teil des Wesens. |
-| **Ausbrennen** | Das Ende eines Homunkulus, wenn seine Lebenszeit um ist. Der Hausmeister brennt in Kapitel 3 aus, dabei spricht das Wesen aus ihm. Was bleibt, ist offen (OP-35). |
+| **Ausbrennen** | Das Ende eines Homunkulus, wenn seine Lebenszeit um ist. Der Hausmeister brennt in Kapitel 3 aus, dabei spricht das Wesen aus ihm. Zurück bleibt Nährschlamm (Fabian, 2026-12-12, OP-35). |
 | **Fleischmarionette** | Der Körper eines Homunkulus aus Nährschlamm mit Splitter-Kern. **Nicht** zu verwechseln mit den gestrichenen „Marionetten“. |
 | **Letzter Wunsch** | Was in einem Leeren übrig bleibt. Der Professor setzt ihn in die Fleischmarionette. |
 | **Hive Mind** | Alle Homunkuli sind über ihren Splitter-Kern Ableger eines gemeinsamen Geistes, des Wesens. |
@@ -31,7 +32,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Verliese** | Wo die Regierung Leere wegsperrt, die niemand vermisst, und an ihnen forscht. |
 | **„Verschwunden“** | *Gestrichen* (2026-12-12): früher die Vertuschung für Tote. Jetzt heißt es „heilig geworden“. |
 | **Tresor** | Wo die Gründerfamilie das Gold der Opfer aufbewahrt. Ihr Reichtum. |
-| **Gründerfamilie** | Herrscherfamilie an der Spitze von Religion und Staat, der Adel aus dem Intro. Kennt den Preis, betet nicht. |
+| **Gründerfamilie** | Herrscherfamilie an der Spitze von Religion und Staat, der Adel aus dem Intro. Kennt den Preis, betet nicht. Ihre Kinder beten genau einmal, für ihren Namen (Fabian, 2026-12-22, OP-08). Oberhaupt und Herrscherin ist [Aeternitas Marmor](../figuren/gruenderfamilie/gruenderfamilie.md) (Fabian, 2026-12-23). |
 | **Rebellion** | Widerstand gegen die Regierung, angeführt von Vitas leiblichem Vater. Will das Volk mit der Wahrheit wecken, damit niemand mehr betet, und die Regierung stürzen. |
 | **Enge Eingeweihte** | Wer neben der Familie vom Preis des Betens weiß. |
 | **Urwunsch** | Das erste Gebet. Prägt den wahren Wunsch in die Plakette. |
@@ -40,22 +41,22 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Ignis** | „Feuer“. Vitas Nachname, den ihr die Regierung gibt, damit sie nicht auffällt. Eigentlich hat sie keinen, ihre Plakette ist unten leer, „Ignis“ steht nur in den Akten (Fabian, 2026-12-13). |
 | **Materialname** | Wie Vita Fremde nennt, bis sie sich vorstellen, z. B. „Kupfer und Tinte“. |
 | **De metu tenebrarum** | „Von der Furcht vor dem Dunkel“, Werk von Immotus Cerussa (Gebetsname, Fabian, OP-42). Aus ihm stammt das Prolog-Zitat. |
-| **Exustus** | „Ausgebrannt“, Lied von Requies Pix, dem Bruder der Zimmerpartnerin. Aus ihm stammt das Zitat von Kapitel 2 (Fabian, OP-84). |
-| **De humanitate amissa** | „Von der verlorenen Menschlichkeit“, Lied von Vox Atramentum, Vitas Vater. Aus ihm stammt das Zitat von Kapitel 3 (Fabian, OP-80). |
+| **Exustus** | „Ausgebrannt“, Lied von Sonorum Penna, dem Bruder der Zimmerpartnerin. Aus ihm stammt das Zitat von Kapitel 2 (Fabian, OP-84). |
+| **De humanitate amissa** | „Von der verlorenen Menschlichkeit“, Lied von Assentior Atramentum, Vitas Vater. Aus ihm stammt das Zitat von Kapitel 3 (Fabian, OP-80). |
 | **Einheitssilhouette** | Wie Vita Fremde sieht: alle gleich. Die eigene Silhouette kommt mit der Beziehung. |
 | **Numquam scire** | **Vorschlag (KI):** „Niemals wissen“, Titel des Lieds von Vitas Vater, aus dem das Zitat von Kapitel 1 stammt. |
-| **Grundlagen der Alchemie** | Vorlesung des Professors für Alchemiekommunikation. Die erste Vorlesung in Semester 1, Woche 1, ist der Einstieg ins Spiel. |
-| **Religion** | Vorlesung von Professor Gutta. Die erste beginnt mit einem Ausflug zum Meteor und dem Einführungsgebet. |
-| **Alchemie-Techniken** | Vorlesung des Professors für Organisation. Zeigt, dass normale Alchemie nur Gleichwertiges schafft und der Meteor Wertvolleres. |
-| **Trends in Alchemie** | Vorlesung in Kapitel 1, Woche 2. Die Schüler machen in zwei zufälligen Gruppen ein Projekt und experimentieren, z. B. mit Splittern. |
-| **Geschichte der Alchemie** | Vorlesung bei einer Professorin (wer, ist offen), ab Kapitel 1, Woche 4. Die Bücher dafür leiht die Klasse in der Bibliothek aus. |
+| **Grundlagen der Alchemie** | Vorlesung von [Iuvare Sal](../figuren/iuvare-sal-professor-alchemie/iuvare-sal-professor-alchemie.md) (Professor für Alchemie). Die erste Vorlesung in Semester 1, Woche 1, ist der Einstieg ins Spiel. |
+| **Religion** | Vorlesung von [Cognitio Gutta](../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md) (der Professor). Die erste beginnt mit einem Ausflug zum Meteor und dem Einführungsgebet. |
+| **Alchemie-Techniken** | Vorlesung von [Creare Creta](../figuren/creare-creta-professor-alchemie-techniken/creare-creta-professor-alchemie-techniken.md) (Professor für Alchemie-Techniken). Zeigt, dass normale Alchemie nur Gleichwertiges schafft und der Meteor Wertvolleres. |
+| **Trends in Alchemie** | Vorlesung von [Novitas Fumus](../figuren/novitas-fumus-trends-in-alchemie/novitas-fumus-trends-in-alchemie.md) (Professor für Trends in Alchemie) in Kapitel 1, Woche 2. Die Schüler machen in zwei zufälligen Gruppen ein Projekt und experimentieren, z. B. mit Splittern. |
+| **Geschichte der Alchemie** | Vorlesung von [Memoria Pulvis](../figuren/memoria-pulvis-geschichte-der-alchemie/memoria-pulvis-geschichte-der-alchemie.md) (Professorin für Geschichte der Alchemie), ab Kapitel 1, Woche 4. Die Bücher dafür leiht die Klasse in der Bibliothek aus. |
 | **Notenvergabe** | Ende eines Semesters. Bis zur Notenvergabe von Semester 1 verteilen sich dessen Rettungen. Wer sich stark geleert hat, bekommt schlechtere Noten (ab Semester 3). |
 | **Semester** | Halbes Schuljahr an der Akademie, etwa fünf Monate. Danach ein Monat Ferien zu Hause bei der Familie. Durchgezählt: Kapitel 1 hat Semester 1 und 2, Kapitel 2 Semester 3 und 4. |
 | **Nigredo, Albedo, Citrinitas, Rubedo** | Die vier Stufen des Großen Werks der Alchemie (Schwärzung, Weißung, Gelbung, Rötung). Namen von Prolog und Kapitel 1 bis 3, jeweils mit deutschem Untertitel. |
 | **Incendiumkunde** | Vorlesung von Gutta über den Meteor, nach den Lügen der Regierung. |
-| **Heilkunde** | Vorlesung der Heilkunde-Professorin. Lehrt „Schwermut“ als Krankheit. |
-| **Plakettenkunde** | Vorlesung über Gebetsnamen: Urwunsch und Material auf der Plakette lesen. |
-| **Fortgeschrittene Alchemie** | Vorlesung ab Kapitel 2, Semester 3, beim Professor für Alchemiekommunikation. Bringt Schattentinktur und Tarnlack. |
+| **Heilkunde** | Vorlesung von [Sanare Spina](../figuren/sanare-spina-heilkunde-professorin/sanare-spina-heilkunde-professorin.md) (Heilkunde-Professorin). Lehrt „Schwermut“ als Krankheit. |
+| **Plakettenkunde** | Vorlesung von [Legere Aes](../figuren/legere-aes-plakettenkunde/legere-aes-plakettenkunde.md) (Professor für Plakettenkunde) über Gebetsnamen: Urwunsch und Material auf der Plakette lesen. |
+| **Fortgeschrittene Alchemie** | Vorlesung ab Kapitel 2, Semester 3, beim Professor für Alchemie. Bringt Schattentinktur und Tarnlack. |
 | **Schattentinktur** | Rezept aus Kapitel 2: Wer sie aufträgt, verschwindet im Schatten. Licht hebt sie auf. |
 | **Tarnlack** | Rezept aus Kapitel 2: Ein Gegenstand, der stillliegt, wird unsichtbar. Klärwasser löst ihn. |
 | **Akademieverweis** | Strafe im Werwolf-Fall: Wer angeklagt wird, darf die Akademie auf Lebenszeit nicht mehr betreten, auch Erwachsene, die dort dann nicht mehr arbeiten dürfen. Ein unschuldig Verwiesener will sich wieder „rein beten“ und wird zum Heiligen (Fabian, 2026-12-13). |

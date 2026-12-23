@@ -22,6 +22,8 @@ Der ganze Spielablauf als Folge von Missionen und Aufgaben, so wie sie im Spiel 
 
 Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 
+**Figuren (neu hier):** [Vita](../../figuren/vita/vita.md), [Cura Lana](../../figuren/cura-lana-adoptivmutter/cura-lana-adoptivmutter.md) (Adoptivmutter), [Cognitio Gutta](../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md) (der Professor), [Regina Aurum](../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) (Zimmerpartnerin).
+
 | Mission | Nr. | Aufgabe im Spiel | Erledigt, wenn | Rätsel, Folgen |
 |---|---|---|---|---|
 | **P-M1 Ankunft** | P-A01 | Verabschiede dich von deiner Mutter. | Gespräch zu Ende, die Box ist im Inventar | – |
@@ -36,15 +38,17 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 
 511/512 n. Ip, Semester 1 und 2.
 
+**Figuren (neu hier):** [Iuvare Sal](../../figuren/iuvare-sal-professor-alchemie/iuvare-sal-professor-alchemie.md) (Professor für Alchemie), [Fides Stannum](../../figuren/fides-stannum-neuer-freund/fides-stannum-neuer-freund.md) (Sitznachbar), [Audacia Ferrum](../../figuren/audacia-ferrum-neue-freundin/audacia-ferrum-neue-freundin.md) (Sitznachbarin), [Creare Creta](../../figuren/creare-creta-professor-alchemie-techniken/creare-creta-professor-alchemie-techniken.md) (Professor für Alchemie-Techniken), [Honor Plumbum](../../figuren/honor-plumbum-mitschueler/honor-plumbum-mitschueler.md) (Mitschüler), [Novitas Fumus](../../figuren/novitas-fumus-trends-in-alchemie/novitas-fumus-trends-in-alchemie.md) (Professor für Trends in Alchemie), [Dominae Feroces](../../figuren/dominae-feroces-klassenclown/dominae-feroces-klassenclown.md) (Klassenclown), [Ordo Cera](../../figuren/ordo-cera-kommunikator/ordo-cera-kommunikator.md) (Kommunikator), [Memoria Pulvis](../../figuren/memoria-pulvis-geschichte-der-alchemie/memoria-pulvis-geschichte-der-alchemie.md) (Professorin für Geschichte der Alchemie), [Fabula Membrana](../../figuren/fabula-membrana-bibliothekarin/fabula-membrana-bibliothekarin.md) (Bibliothekarin), [Venia Argilla](../../figuren/venia-argilla-armes-maedchen/venia-argilla-armes-maedchen.md) (armes Mädchen), [Plus Argentum](../../figuren/plus-argentum-schulbully/plus-argentum-schulbully.md) (Schulbully), [Salus Herba](../../figuren/salus-herba-schueler-mit-kranker-mutter/salus-herba-schueler-mit-kranker-mutter.md) (Schüler mit kranker Mutter), [Gloria Vitrum](../../figuren/gloria-vitrum-ehrgeiziger-mitschueler/gloria-vitrum-ehrgeiziger-mitschueler.md) (ehrgeiziger Mitschüler), [Fortuna Cuprum](../../figuren/fortuna-cuprum-schueler-mit-schulden/fortuna-cuprum-schueler-mit-schulden.md) (Schüler mit Schulden), [Sanare Spina](../../figuren/sanare-spina-heilkunde-professorin/sanare-spina-heilkunde-professorin.md) (Heilkunde-Professorin), [Cautus Corium](../../figuren/cautus-corium-verletzter-schueler/cautus-corium-verletzter-schueler.md) (verletzter Schüler), [Semper Filum](../../figuren/semper-filum-freund-des-verletzten/semper-filum-freund-des-verletzten.md) (sein Freund), [Legere Aes](../../figuren/legere-aes-plakettenkunde/legere-aes-plakettenkunde.md) (Professor für Plakettenkunde), [Placere Mel](../../figuren/placere-mel-schleimer/placere-mel-schleimer.md) (Schleimer), [Domus Lignum](../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) (Hausmeister).
+
 | Mission | Nr. | Aufgabe im Spiel | Erledigt, wenn | Rätsel, Folgen |
 |---|---|---|---|---|
 | **K1-M01 Der erste Tag** (S1, W1) | K1-A01 | Geh zur ersten Vorlesung: Grundlagen der Alchemie. | Vita sitzt im Raum | – |
 | | K1-A02 | Lerne deine Sitznachbarn kennen. | Gespräch zu Ende | die zwei Schüler für Kapitel 2 |
 | | K1-A03 | Hör dem Professor zu. | Vorlesung zu Ende, Leuchtstein im Rezeptbuch | – |
-| **K1-M02 Ausflug zum Meteor** (S1, W1) | K1-A04 | Geh mit Professor Gutta zum Meteor. | Vita ist am Incendium | Vorlesung Religion |
+| **K1-M02 Ausflug zum Meteor** (S1, W1) | K1-A04 | Geh mit Professor Gutta zum Meteor. | Vita ist am Incendium | Vorlesung Religion. Dort ist das Kinderlied über den Bauern [Messis Terra](../../figuren/messis-terra-bauer/messis-terra-bauer.md) zu hören *(Fabian, aus einem KI-Vorschlag, 2026-12-23, ZL-03)* |
 | | K1-A05 | Sprich das Einführungsgebet. | Gebet gesprochen, Splitter als „Förderung“ | Gutta notiert: Sie hat nicht gefröstelt |
 | | K1-A06 | Sprich mit deinen Mitschülern. | Gespräch zurück in der Akademie | – |
-| **K1-M03 Wo bleibt der Professor?** (S1, W1) | K1-A07 | Such den Professor für Organisation. | Er ist gefunden, `lagernotiz` im Inventar | K1-R01 |
+| **K1-M03 Wo bleibt der Professor?** (S1, W1) | K1-A07 | Such den Professor für Alchemie-Techniken. | Er ist gefunden, `lagernotiz` im Inventar | K1-R01 |
 | | K1-A08 | Geh zur Vorlesung Alchemie-Techniken. | Vorlesung zu Ende, Ende von Woche 1 | – |
 | **K1-M04 Eine Bitte um Hilfe** (S1, W2) | K1-A09 | Hilf deinem Mitschüler bei seiner Transmutation. | Transmutation gelungen | K1-R02, Rettung 1 nur ohne Splitter |
 | | K1-A10 | Sprich mit deinen Freunden. | Gespräch zu Ende | – |
@@ -53,11 +57,11 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | | K1-A13 | Sprich mit deiner Zimmerpartnerin. | „Hast du nicht gefroren?“ | – |
 | | | *Szene:* Zeitsprung über Woche 3 | | |
 | **K1-M07 Geschichte der Alchemie** (S1, W4) | K1-A14 | Geh zur Vorlesung Geschichte der Alchemie. | Auftrag: Bücher holen | – |
-| | K1-A15 | Hol die Geschichtsbücher aus der Bibliothek. | `geschichtsbuch` im Inventar | K1-R04 |
+| | K1-A15 | Hol die Geschichtsbücher aus der Bibliothek. | `geschichtsbuch` im Inventar | K1-R04. Die Bibliothekarin erzählt eine Geschichte zum Buch *(Fabian, 2026-12-22)* |
 | **K1-M08 Ärger im Gang** (S1, W4) | K1-A16 | Geh dazwischen. | Der Bully geht | – |
 | | K1-A17 | Sprich mit dem Mädchen. | Gespräch zu Ende | Rettung 3, wenn Vita sie mitnimmt |
 | | | *Szene:* Zeitsprung über Woche 5 | | |
-| **K1-M09 Post von zu Hause** (S1, W6) | K1-A18 | Hol die Post beim Professor für Alchemiekommunikation ab. | Brief im Inventar | – |
+| **K1-M09 Post von zu Hause** (S1, W6) | K1-A18 | Hol die Post beim Professor für Alchemie ab. | Brief im Inventar | – |
 | | K1-A19 | Bring den Brief zu seinem Empfänger. | Brief übergeben, `heilkraut` im Inventar | K1-R07, Rettung 4 |
 | | | *Szene:* Zeitsprung bis Woche 19 | | |
 | **K1-M10 Die Prüfungswoche** (S1, W19) | K1-A20 | Lös deine Prüfungsaufgabe. | Prüfung abgegeben, `pruefungspreis` im Inventar, Splitter als Lob vom Kommunikator *(Fabian, 2026-12-13)* | K1-R05, Rettung 5, wenn Vita glänzt |
@@ -74,12 +78,14 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | **K1-M16 Plakettenkunde** (S2, W13–14) | K1-A31 | Geh zur Vorlesung Plakettenkunde. | Vorlesung zu Ende | – |
 | | K1-A32 | Lies deinen Gebetsnamen vor. | Alle haben vorgelesen | Rettung 9, je nach Vitas Wahl |
 | **K1-M17 Das Jahresabschlussfest** (S2, W20) | K1-A33 | Geh zur Jahresabschlussfeier. | Vita ist im Festsaal | – |
-| | K1-A34 | Sprich mit deinen Freunden. | Gespräch zu Ende | Gerettete und Homunkuli sprechen, nur der Ton ist anders |
+| | K1-A34 | Sprich mit deinen Freunden. | Gespräch zu Ende | Der Mitschüler spricht gerettet und als Homunkulus, nur der Ton ist anders. Die Geretteten aus Rettung 4 bis 7 sagen je einen kurzen Satz *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
 | | K1-A35 | Geh zurück in dein Zimmer. | Nachklang zu Ende | *Szene:* der Hausmeister nachts am Meteor, Ende von Kapitel 1 |
 
 ## Kapitel 2: *Citrinitas – Goldene Statuen*
 
 512/513 n. Ip, Semester 3 und 4.
+
+**Figuren (neu hier):** [Aeternitas Marmor](../../figuren/gruenderfamilie/gruenderfamilie.md) (Herrscherin, Oberhaupt der Gründerfamilie), [Sonorum Penna](../../figuren/sonorum-penna-bruder-der-zimmerpartnerin/sonorum-penna-bruder-der-zimmerpartnerin.md) (Bruder der Zimmerpartnerin), [Redire Cinis](../../figuren/redire-cinis-der-kranke/redire-cinis-der-kranke.md) (der Kranke).
 
 | Mission | Nr. | Aufgabe im Spiel | Erledigt, wenn | Rätsel, Folgen |
 |---|---|---|---|---|
@@ -92,7 +98,7 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | | | *Szene:* W17, die Zimmerpartnerin benutzt einen Splitter | | |
 | **K2-M03 Die Einladung** (S3, W20) | K2-A07 | Hol deine Noten ab. | Notenvergabe zu Ende | – |
 | | K2-A08 | Folge Gutta und dem Kommunikator zum Anwesen. | Vita ist im Anwesen | – |
-| | K2-A09 | Sprich mit der Gründerfamilie. | Angebot gehört, Splitter als Geschenk | *Szene:* Gutta verschwindet kurz, dann Ferien |
+| | K2-A09 | Sprich mit der Gründerfamilie. | Angebot gehört, Splitter als Geschenk | *Szene:* Gutta verschwindet kurz, dann Ferien. Dass die alte Frau die Herrscherin ist, erfährt Vita erst in Kapitel 3 *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
 | **K2-M04 Der Fall des Bruders** (S4, W1–8) | K2-A10 | Sprich mit deiner Zimmerpartnerin. | Sie hat vom Bruder erzählt | Gedenkstatue in der Halle |
 | | K2-A11 | Find heraus, was ihr Bruder in seinen letzten Tagen tat. | `notizbuch-bruder` im Inventar | K2-R04 |
 | | K2-A12 | Belausch die Wächter am Meteor. | Spur zum Kellerflügel | K2-R05 |
@@ -113,18 +119,20 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 
 Ferien vor Semester 5 bis Mitte Semester 6. Keine neuen Rettungen.
 
+**Figuren (neu hier):** [Assentior Atramentum](../../figuren/assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) (Vitas Vater), [Wesen](../../figuren/das-wesen/das-wesen.md) (spricht durch den Hausmeister).
+
 | Mission | Nr. | Aufgabe im Spiel | Erledigt, wenn | Rätsel, Folgen |
 |---|---|---|---|---|
 | **K3-M01 Die Wahrheit** (Ferien vor S5) | K3-A01 | Geh zum Ort aus dem Brief. | Vita ist in Guttas Labor | – |
-| | K3-A02 | Sprich mit Gutta über alles, was er weiß. | Alle Themen besprochen | Gutta zählt auf, wer ein Homunkulus ist |
+| | K3-A02 | Sprich mit Gutta über alles, was er weiß. | Alle Themen besprochen | Gutta zählt auf, wer ein Homunkulus ist, und sagt, dass Vitas Mutter als Gold im Tresor steht |
 | **K3-M02 Der Vater** (Anfang S5) | K3-A03 | Geh mit Gutta in die Stadt. | Vita ist im Versteck des Widerstands | – |
-| | K3-A04 | Überzeug deinen Vater, dass du seine Tochter bist. | Der Vater vertraut ihr | K3-R02 |
+| | K3-A04 | Überzeug deinen Vater, dass du seine Tochter bist. | Der Vater vertraut ihr | K3-R02. Er erkennt an Vitas Beschreibung die Herrscherin |
 | **K3-M03 Ein Verdacht** (Mitte S5) | K3-A05 | Sprich mit dem Kommunikator. | Gespräch zu Ende | Kontrollen schärfer, Splitter weiter angeboten |
 | | | *Szene:* Zeitsprung über die Ferien | | |
 | **K3-M04 Ausgebrannt** (S6) | | *Szene:* der Hausmeister brennt aus, das Wesen spricht | | |
 | | K3-A06 | Find heraus, was Gutta dir verschwiegen hat. | Vita ist unbemerkt im Labor | K3-R01 |
 | | K3-A07 | Lies Guttas Notizen. | Notizen gelesen | Meteor fast aufgebraucht |
-| **K3-M05 Aufbruch** (S6) | K3-A08 | Verabschiede dich von deiner Zimmerpartnerin. Ist sie Gold: Geh zu ihrer Statue. | Gespräch oder Szene zu Ende | – |
+| **K3-M05 Aufbruch** (S6) | K3-A08 | Verabschiede dich von deiner Zimmerpartnerin. Ist sie Gold: Geh zu ihrer Statue. | Gespräch oder Szene zu Ende | Vita erzählt ihr, was mit ihrem Bruder passiert ist *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Sie wusste es längst *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-99)* |
 | | K3-A09 | Schleich dich aus der Akademie. | Vita ist draußen | K3-R03 |
 | | K3-A10 | Geh zu deinem Vater. | Guttas Brief „Triff mich am Meteor“ ist da | – |
 | **K3-M06 Am Meteor** (S6) | K3-A11 | Geh mit deinem Vater zum Meteor. | Beide sind am Meteor | – |

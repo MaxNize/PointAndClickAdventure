@@ -1,79 +1,57 @@
 # Fragen an Creative
 
-**Stand:** Beide Enden stehen, das gute heißt wieder *Ernte* (Fabian, 2026-12-13). Jetzt kommen die älteren Weltfragen.
+**Stand:** Alle Figuren mit Rolle sind ausgearbeitet, und die Fragen aus Kapitel 3 sind beantwortet (Fabian, 2026-12-23). Übrig sind drei alte Weltfragen. Keine davon hält Figuren oder Rätsel auf.
 
 Ihr tragt eure Antwort unter „Deine Antwort“ ein oder antwortet im Chat.
 
-## 1. Gilt „einmal pro Woche“ neben dem individuellen Cooldown weiter?
+## 1. Wie beten Menschen, die weit weg vom Meteor leben?
 
-Der Gebetstag, die Wochen der Kapitel und Figuren wie der Hausmeister bauen auf „einmal pro Woche“ auf.
+Gebetet wird am Meteor, höchstens einmal pro Woche. Wer weit weg wohnt, kann nicht jede Woche dorthin.
 
-- **A** Ja, als Gebetstag und Höchstmaß. Der Cooldown kommt obendrauf: Die Regierung sagt jedem, an welchem Gebetstag er wieder darf.
-- **B** Nein, der individuelle Cooldown ersetzt die feste Woche.
+- **A** Sie pilgern selten und behalten ihre Seele darum länger. Leere gibt es vor allem in der Stadt und an der Akademie.
+- **B** In jeder Stadt steht ein kleines Stück vom Meteor zum Beten.
+- **C** Niemand lebt weit weg, alle sind in die Nähe des Meteors gezogen.
 
-Mein Vorschlag: A, dann bleibt alles Bisherige gültig. Im Spiel könnte der Cooldown „Ruhezeit“ heißen.
-
-**Deine Antwort:**
-
-<sub>Details: [OP-94](offene-punkte.md#op-94-individueller-cooldown-und-einmal-pro-woche)</sub>
-
-## 2. Was heißt „leer“ genau?
-
-Ein Leerer hat noch einen letzten Wunsch. Den nimmt der Professor für den Homunkulus, bei der Bibliothekarin war es Freude.
-
-- **A** Leer: Nur der letzte Wunsch ist übrig, still, aber lebendig. Ganz leer: Auch der ist weg, der Körper zahlt und wird zu Gold.
-- **B** Es gibt nur „leer“: Beim nächsten Gebet wird man zu Gold, einen letzten Wunsch gibt es nicht.
-
-Mein Vorschlag: A, sonst funktionieren die Homunkuli nicht.
-
-**Deine Antwort:**
-
-<sub>Details: [OP-21](offene-punkte.md#op-21-was-heißt-leer-genau)</sub>
-
-## 3. Wie konnte die Mutter des Professors „jeden Tag“ beten?
-
-Die Regel erlaubt einmal pro Woche.
-
-- **A** Sie brach die Regel heimlich, wie später der Mitschüler. Die Gründerfamilie nennt das „falsch gebetet“.
-- **B** Ihr wurde ein besonders kurzer Cooldown versprochen, die Regierung ließ sie gewähren.
-
-Mein Vorschlag: A, so ist die Lüge der Gründerfamilie halb wahr.
-
-**Deine Antwort:**
-
-<sub>Details: [OP-19](offene-punkte.md#op-19-die-mutter-des-professors-betete-jeden-tag)</sub>
-
-## 4. Wie beten Menschen, die weit weg vom Meteor leben?
-
-Beten geht nur am Meteor.
-
-- **A** Sie pilgern selten und bleiben darum lange „voll“. Leere gibt es vor allem in der Stadt und an der Akademie.
-- **B** In anderen Städten gibt es Gebetsstätten mit Splittern.
-
-Mein Vorschlag: A, Gebetsstätten mit Splittern würden den Meteor zu sehr verteilen.
+Mein Vorschlag: A, das braucht keine neuen Orte und erklärt, warum es an der Akademie so viele trifft.
 
 **Deine Antwort:**
 
 <sub>Details: [OP-24](offene-punkte.md#op-24-wie-beten-menschen-die-weit-weg-vom-meteor-leben)</sub>
 
-## 5. Warum hat in 511 Jahren niemand den Zusammenhang aufgeschrieben?
+## 2. Warum hat in 511 Jahren niemand aufgeschrieben, dass Beten leer macht?
 
-- **A** Die Regierung kontrolliert Bücher. Die gesperrten Bände der Bibliothek enthalten Spuren.
-- **B** Wer es aufschrieb, wurde angeblich „heilig“, in Wahrheit ließ die Regierung ihn verschwinden.
+Irgendwem müsste es aufgefallen sein. Der Spieler wird sich das auch fragen.
 
-Mein Vorschlag: A, Bibliothek und gesperrte Bände gibt es schon im Spiel.
+- **A** Jemand hat es getan. Die Regierung kontrolliert die Bücher, die Spuren stehen in den gesperrten Bänden der Bibliothek.
+- **B** Es gab Bücher darüber, die Regierung hat alle verbrannt. Nur der Widerstand weiß noch davon.
+- **C** Es ist wirklich niemandem aufgefallen, alle glauben an „Schwermut“.
+
+Mein Vorschlag: A, die gesperrten Bände gibt es schon, und Memoria Pulvis merkt, dass Quellen fehlen.
 
 **Deine Antwort:**
 
 <sub>Details: [OP-09](offene-punkte.md#op-09-warum-hat-in-511-jahren-niemand-den-zusammenhang-aufgeschrieben)</sub>
 
+## 3. Wie genau legen wir fest, was zwischen dem Einschlag und Vitas Geburt geschah?
+
+Das sind 495 Jahre. Offen ist, wann aus der Religion ein Staat wurde und wann die Akademie entstand.
+
+- **A** Nur so viel, wie das Spiel zeigt: Die Akademie ist alt genug für berühmte Familien.
+- **B** Zwei feste Jahreszahlen, eine für den Staat und eine für die Akademie.
+- **C** Eine ausführliche Zeitleiste.
+
+Mein Vorschlag: A, mehr sieht der Spieler nicht.
+
+**Deine Antwort:**
+
+<sub>Details: [OP-04](offene-punkte.md#op-04-was-geschah-zwischen-0-und-495-n-ip)</sub>
+
 ## Zuletzt entschieden
 
-- Das gute Ende heißt wieder *Ernte* (Fabian, 2026-12-13).
-- Midas: Vita und das Wesen teilen sich den Körper, Vita bleibt größtenteils sie selbst, ergänzt um den Ausbreitungsgedanken (Fabian, 2026-12-13).
-- „Das Feuer braucht Ruhe“, dazu ein angeblich individueller Cooldown, den es nicht gibt (Fabian, 2026-12-13).
-- Vita liest im Labor, dass der Meteor fast aufgebraucht ist (Fabian, 2026-12-13).
-- Alles aus den Kapiteln kommt als Hauptaufgabe ins Spiel, keine Nebenaufgaben: [spielablauf.md](../story/game/spielablauf.md) (Fabian, 2026-12-13).
+- Gutta erzählt Vita, dass ihre Mutter als Gold im Tresor steht, gesehen wird sie nie (Fabian, 2026-12-23).
+- Vitas Vater erkennt die Herrscherin an ihrer Beschreibung (Fabian, 2026-12-23).
+- Regina wusste das mit ihrem Bruder längst und wollte es nur einmal hören (Fabian, 2026-12-23).
+- Einmal pro Woche bleibt das Höchstmaß, die persönliche Wartezeit kommt obendrauf (Fabian, 2026-12-23).
+- Leer heißt: Der letzte Wunsch ist noch da. Ganz leer heißt: Auch der ist weg, der Körper wird zu Gold (Fabian, 2026-12-23).
 
 ## Sonstiger Input
-

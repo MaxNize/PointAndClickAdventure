@@ -65,19 +65,19 @@
 
 ## Beziehungen
 
-- **+** seine Mutter, „Talente“ wie Vita
+- **+** seine Mutter Constans Lapis, „Talente“ wie Vita
 - **+** Vita: Er mag sie wirklich, wie eine gute Schülerin, und benutzt sie trotzdem *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
 - **+** der Widerstand und Vitas Vater: Er ist schon länger ihr Infospion, verfolgt aber ein eigenes Ziel *(Fabian, OP-52)*. Er bietet Vita das Treffen mit ihrem Vater an *(Fabian, OP-66)*.
-- **±** die Heilkunde-Professorin: gemeinsame Aufsicht über den Krankenflügel *(Fabian, 2026-12-11)*
+- **±** Sanare Spina (Heilkunde-Professorin): gemeinsame Aufsicht über den Krankenflügel *(Fabian, 2026-12-11)*. Dass er ihr die Leitung abgenommen hat, kränkt sie. Sie merkt, dass die Kranken schweigen, sobald er da ist *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
 - **±** Hausmeister und Bibliothekarin: seine Homunkuli *(Fabian)*
 - **±** Gründerfamilie: nach außen treu und „leer“, in Wahrheit nutzt er ihr Programm für sich *(Treffen)*
-- **−** Professor für Alchemiekommunikation mag ihn nicht *(Konzeptidee)*. Der Kommunikator tut nur so, als sei er gut mit ihm *(Konzeptidee)*.
+- **−** Iuvare Sal (Professor für Alchemie) mag ihn nicht *(Konzeptidee)*: Ihm fällt auf, dass Guttas Lieblingsschüler immer stiller werden. Er hält das für zu viel Druck *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Der Kommunikator tut nur so, als sei er gut mit ihm *(Konzeptidee)*.
 
 ## Was er weiß
 
 - über die Seele: dass Beten leer macht. Er durchschaut die Lügen der Regierung *(Treffen)*. Er weiß, dass Splitter Seele kosten, und gibt sie Vita gerade deshalb: Beim Einführungsgebet hat er notiert, dass sie nicht fröstelt *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Dass die Opfer zu Gold werden, weiß er, er macht sie ja selbst dazu *(Fabian, Weltlore 9)*.
 - über das Wesen: nichts *(Benedict, KI-17; Fabian, Weltlore 6)*, bis ihm seine Forschung am Ende von Kapitel 2 das Wesen im Meteor zeigt *(Mahmud und Fabian, OP-29; Zeitpunkt: Fabian, OP-40)*. In Kapitel 3 weiß er, dass es sich ausbreiten will und Vita als Wirt braucht, und verschweigt es *(Fabian, 2026-12-12, OP-64)*.
-- über Vita: dass die Regierung sie testet. Auf dem Anwesen findet er Unterlagen über sie *(Fabian, OP-50)*. In Kapitel 3 kennt er ihre Herkunft und ihre Verbindung zum Wesen, das steht in seinen Notizen *(Fabian, 2026-12-12)*.
+- über Vita: dass die Regierung sie testet. Auf dem Anwesen findet er Unterlagen über sie *(Fabian, OP-50)*. In Kapitel 3 kennt er ihre Herkunft und ihre Verbindung zum Wesen, das steht in seinen Notizen *(Fabian, 2026-12-12)*. Er weiß auch, dass ihre Mutter als Gold im Tresor steht, und sagt es ihr am Anfang von Kapitel 3 *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-97)*.
 
 ## Sprechproben
 

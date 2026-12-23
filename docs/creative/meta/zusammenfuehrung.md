@@ -17,11 +17,11 @@ Was aus welcher Quelle übernommen wurde und was sich dadurch geändert hat. Que
 | Weltlore | 8 Die Splitter und der Plan | [ressourcen.md](../story/story-outline/ressourcen.md), [nationen.md](../story/story-outline/nationen.md) |
 | Weltlore | 9 Die Homunkuli | [alchemie.md](../story/story-outline/alchemie.md), [kernidee-und-twist.md](../story/story-outline/kernidee-und-twist.md) |
 | Weltlore | 10 Die Leeren, **ohne Marionetten** | [alchemie.md](../story/story-outline/alchemie.md) |
-| Weltlore | 11 Vitas Herkunft | [figuren/vita](../figuren/vita/vita.md), [figuren/vox-atramentum-vitas-vater](../figuren/vox-atramentum-vitas-vater/vox-atramentum-vitas-vater.md) |
+| Weltlore | 11 Vitas Herkunft | [figuren/vita](../figuren/vita/vita.md), [figuren/assentior-atramentum-vitas-vater](../figuren/assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) |
 | Weltlore | Noch offen, Logiklücken | nicht ausdrücklich übernommen, aber als offene Punkte in [offene-punkte.md](offene-punkte.md), weil sie wichtig sind |
 | Änderungsvorschläge | Figuren, Welt | in die jeweiligen Dateien eingearbeitet |
-| Änderungsvorschläge | „Was sich in der Story anpassen muss“ | in [storyoutline.md](../story/story-outline/storyoutline.md) und [figuren/mitschueler](../figuren/mitschueler/mitschueler.md) umgesetzt oder als offen markiert |
-| Konzeptideen | Intro vor dem Prolog | [storyoutline.md](../story/story-outline/storyoutline.md), [figuren/bauer](../figuren/bauer/bauer.md) |
+| Änderungsvorschläge | „Was sich in der Story anpassen muss“ | in [storyoutline.md](../story/story-outline/storyoutline.md) und [figuren/mitschueler](../figuren/honor-plumbum-mitschueler/honor-plumbum-mitschueler.md) umgesetzt oder als offen markiert |
+| Konzeptideen | Intro vor dem Prolog | [storyoutline.md](../story/story-outline/storyoutline.md), [figuren/bauer](../figuren/messis-terra-bauer/messis-terra-bauer.md) |
 | Konzeptideen | Charakterkonzepte | je eine Datei in [figuren/](../figuren/README.md) |
 | Story-Ordner | alle Entscheidungen, die dem Obigen nicht widersprechen | in allen Dateien, mit Frage-ID |
 | Story-Ordner | offene Fragen mit Vorschlag | gekürzt in den Themendateien |
@@ -57,6 +57,8 @@ Diese Punkte ändern Entscheidungen von Benedict. Er sollte zustimmen, bevor sie
 11. Das Angebot im Finale ist ewiges Leben mit unendlicher Macht durch Verbindung mit dem Meteor (statt Reichtum für Seele und Splitter, EN-15). *(Fabian, 2026-12-12, OP-36)*
 12. Das Wesen spricht im Finale nicht durch den Professor (statt „Das Wesen spricht durch ihn“, EN-15). Sonst spricht es weiter nur durch andere (KI-05). *(Fabian, 2026-12-12, OP-37)*
 13. Im Midas-Ende lebt Vita ewig als Hülle des Wesens in einer goldenen Welt (statt „so reich wie versprochen, in einer Welt ohne Menschen“, EN-06). *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-78)*
+14. Das Wesen meldet sich bei Vita als fremder Text und spricht in Kapitel 3 offen (statt „Spricht nie selbst, nur durch andere“, KI-05). *(Fabian, aus einem KI-Vorschlag, 2026-12-22, EN-23)*
+15. Der Klassenclown *Dominae Feroces* ist die einzige Ausnahme von der Namensregel (NA-15). *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 
 ## Fabian mitsehen
 
@@ -75,7 +77,7 @@ Siehe [offene-punkte.md](offene-punkte.md). Die wichtigsten:
 - **OP-05:** Homunkuli leben nur kurz, der Hausmeister ist aber schon vor Spielbeginn ersetzt.
 - **OP-06:** Woher Vita etwa zwei Splitter pro Kapitel bekommt.
 - **OP-10:** Ist Vitas Familie arm (Schulbully) oder bezahlt (Adoptiveltern)?
-- **OP-19:** Die Mutter des Professors betete „jeden Tag“, die Regel erlaubt einmal pro Woche.
+- **OP-19:** Die Mutter des Professors betete „jeden Tag“, die Regel erlaubt einmal pro Woche. Entschieden: Sie brach die Regel heimlich *(Fabian, 2026-12-23)*.
 
 ## Auffälligkeiten in den alten Dokumenten
 

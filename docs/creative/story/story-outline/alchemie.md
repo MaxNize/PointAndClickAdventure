@@ -13,7 +13,7 @@ Die Regeln der Welt. Feste Regeln machen Rätsel fair: Der Spieler kann aus ihne
 
 - **Vor dem Meteor** wäre Gleichwertiges in Gleichwertiges möglich gewesen. Versucht, Alchemie zu verstehen, hat man erst mit dem Meteor. *(Fabian, Weltlore 1, beantwortet AL-01)*
 - **Ausgleich:** Seele plus Material ergibt besseres Material. *(Benedict, AL-02, KI-20)*
-- **Seele nur gegen Seele:** Eine Seele herstellen oder retten kann man nur mit einer Seele. Darum hat Vitas Mutter ihre ganze Seele gegeben. *(Benedict, AL-02)*
+- **Seele nur gegen Seele:** Eine Seele herstellen oder retten kann man nur mit einer Seele. Darum hat [Spes Linum](../../figuren/spes-linum-vitas-mutter/spes-linum-vitas-mutter.md) (Vitas Mutter) ihre ganze Seele gegeben. *(Benedict, AL-02)*
 - **Splitter** sind Teile des Meteors und kosten darum ebenfalls Seele. *(Benedict, EN-17; Fabian, Weltlore 7)*
 
 Offen: Wie heißt das Gesetz in der Welt? „Äquivalenter Tausch“ ist ein fremder Begriff (AL-10, [meta/abgrenzung.md](../../meta/abgrenzung.md)). Wie sieht Alchemie aus: Zirkel, Apparate, Tränke (AL-04)? Nutzen wir die Tria Prima als Fachsprache (AL-03)?
@@ -36,9 +36,9 @@ Offen: Wie heißt das Gesetz in der Welt? „Äquivalenter Tausch“ ist ein fre
 - Das Volk hält Leere für „Schwermut“. *(Benedict, NA-12)*
 - Je leerer jemand ist, desto mehr geht seine einzigartige Farbe auf dem Farbspektrum Richtung Gold. Homunkuli sind immer Gold. Die Silhouette bleibt gleich, nur die individuelle Farbe ändert sich, z. B. die der Augen *(Fabian, 2026-12-13, OP-91)*.
 
-**Vorschlag (KI, aus den Logiklücken der Weltlore), nicht entschieden:**
+**Leer oder ganz leer** *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-21)*:
 
-- **Leer:** Nur der letzte Wunsch ist übrig. Still, antriebslos, aber lebendig.
+- **Leer:** Nur der letzte Wunsch ist übrig. Still, aber lebendig.
 - **Ganz leer:** Auch der letzte Wunsch ist weg. Der Körper zahlt und wird zu Gold.
 
 ## Was mit Leeren passiert
@@ -47,14 +47,14 @@ Offen: Wie heißt das Gesetz in der Welt? „Äquivalenter Tausch“ ist ein fre
 
 | Was mit einem Leeren passiert | Wer | Lebt er noch? |
 |---|---|---|
-| **Homunkulus:** Der Professor ersetzt ihn, der Körper wird zu Gold. | Leere, deren Fehlen auffallen würde | nein |
+| **Homunkulus:** [Cognitio Gutta](../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md) (der Professor) ersetzt ihn, der Körper wird zu Gold. | Leere, deren Fehlen auffallen würde | nein |
 | **Verliese:** Er wird weggesperrt, an ihm wird experimentiert. | nur Leere, die niemand vermisst | ja |
-| **„Heilig geworden“:** Er ist beim Beten zu Gold geworden, also tot. Es heißt, er sei ein Heiliger geworden. Manche werden als „Replika der Heiligen“ ausgestellt, in Wahrheit ihre Goldversion *(Treffen, 2026-12-12)*. Nur Berühmte, wie der Bauer oder Kinder bekannter Familien. Das Gold der anderen kommt in den Tresor *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-82)*. | jeder, der beim Beten zu Gold wird und nicht ersetzt wurde, z. B. gescheiterte Talente wie der Bruder der Zimmerpartnerin | nein |
+| **„Heilig geworden“:** Er ist beim Beten zu Gold geworden, also tot. Es heißt, er sei ein Heiliger geworden. Manche werden als „Replika der Heiligen“ ausgestellt, in Wahrheit ihre Goldversion *(Treffen, 2026-12-12)*. Nur Berühmte, wie [Messis Terra](../../figuren/messis-terra-bauer/messis-terra-bauer.md) (der Bauer) oder Kinder bekannter Familien. Das Gold der anderen kommt in den Tresor *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-82)*. | jeder, der beim Beten zu Gold wird und nicht ersetzt wurde, z. B. gescheiterte Talente wie [Sonorum Penna](../../figuren/sonorum-penna-bruder-der-zimmerpartnerin/sonorum-penna-bruder-der-zimmerpartnerin.md) (Bruder der Zimmerpartnerin) | nein |
 | **Einfach leer:** Er tut nichts mehr. | gescheiterte Talente | ja |
 
 In den Verliesen erforscht die Regierung z. B., was passiert, wenn ein Leerer betet. *(Benedict, NA-11, AL-11)*
 
-**Gold ist nicht umkehrbar.** Wer zu Gold geworden ist, lässt sich nicht zurückverwandeln, weil der körperliche Teil komplett fehlt. Der Professor will seine Mutter so zurückholen *(Fabian, 2026-12-12, OP-38)*. Im guten Ende wünscht er sich stattdessen, dass alles rückgängig gemacht wird, was durch den Meteor entstanden ist. Dann zerfällt alles Gold zu Staub *(Fabian, 2026-12-13)*.
+**Gold ist nicht umkehrbar.** Wer zu Gold geworden ist, lässt sich nicht zurückverwandeln, weil der körperliche Teil komplett fehlt. Der Professor will seine Mutter [Constans Lapis](../../figuren/constans-lapis-mutter-des-professors/constans-lapis-mutter-des-professors.md) so zurückholen *(Fabian, 2026-12-12, OP-38)*. Im guten Ende wünscht er sich stattdessen, dass alles rückgängig gemacht wird, was durch den Meteor entstanden ist. Dann zerfällt alles Gold zu Staub *(Fabian, 2026-12-13)*.
 
 ## Homunkuli
 
@@ -63,10 +63,10 @@ In den Verliesen erforscht die Regierung z. B., was passiert, wenn ein Leerer be
 - **Wozu:** Damit nicht auffällt, dass jemand zu Gold geworden, also tot ist. *(beantwortet KI-10)*
 - **So entsteht einer:** Der Professor entzieht einem Leeren seinen **letzten Wunsch** und setzt ihn in eine **Fleischmarionette**. Die Fleischmarionette wünscht sich die Erinnerungen der Person.
 - **Aufbau:** Splitter als Kern, Körper aus Nährschlamm. *(beantwortet AL-05)*
-- **Das Opfer wird zu Gold.** Laut Gründerfamilie verlangt der Meteor das. Das Gold kommt in den Tresor der Familie.
+- **Das Opfer wird zu Gold.** Laut [Gründerfamilie](../../figuren/gruenderfamilie/gruenderfamilie.md) verlangt der Meteor das. Das Gold kommt in den Tresor der Familie.
 - **Der Splitter-Kern macht jeden Homunkulus zum Teil des Wesens.** Der Professor stärkt das Wesen, ohne es zu wissen. *(beantwortet KI-16)*
 - **Homunkuli leben nur kurz.** Der letzte Wunsch brennt hell, geht aber schnell aus. Ein Homunkulus lebt vier Jahre. *(Mahmud und Fabian, OP-05)*
-- **Der erste Homunkulus** ist der Hausmeister ([figuren/domus-lignum-hausmeister](../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md)).
+- **Der erste Homunkulus** ist [Domus Lignum](../../figuren/domus-lignum-hausmeister/domus-lignum-hausmeister.md) (Hausmeister).
 
 Begriff: „Fleischmarionette“ ist der Körper eines Homunkulus. Mit den gestrichenen „Marionetten“ der Regierung hat das nichts zu tun ([meta/glossar.md](../../meta/glossar.md)).
 

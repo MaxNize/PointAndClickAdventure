@@ -2,7 +2,7 @@
 
 **Kapitel:** [kapitel.md](../kapitel.md#intro-und-prolog), Ablauf in der [Storyoutline](../../story-outline/storyoutline.md#2-prolog-ankunft-an-der-akademie-511-n-ip) · **Kürzel:** P
 
-Der Prolog ist ein Tutorial: Gesichtsblindheit, Alchemie, Questgegenstände, erster Splitter *(Fabian, 2026-12-10)*. Vita bekommt das Rezeptbuch auf dem Weg zur Aufnahmeprüfung *(Fabian, ST-14)*. In der Prüfung kommt sie mit Tränken und Alchemiegegenständen an Questgegenstände *(Fabian, ST-12)*.
+Der Prolog ist ein Tutorial: Gesichtsblindheit, Alchemie, Questgegenstände, erster Splitter *(Fabian, 2026-12-10)*. [Vita](../../../figuren/vita/vita.md) bekommt das Rezeptbuch auf dem Weg zur Aufnahmeprüfung *(Fabian, ST-14)*. In der Prüfung kommt sie mit Tränken und Alchemiegegenständen an Questgegenstände *(Fabian, ST-12)*.
 
 ## Rezepte im Prolog
 
@@ -43,7 +43,7 @@ flowchart LR
 | Lösung | Eine Figur, eine Büste oder ein Bild ist falsch zusammengesetzt, z. B. sind Köpfe und Körper vertauscht. Vita trennt die Teile mit Klärwasser und verbindet sie mit Bindeleim richtig neu. Gesichter kann sie nicht lesen, sie sortiert nach Kleidung, Wappen oder Material *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
 | Ergebnis | Beim Trennen oder Neuverbinden entsteht ein Questgegenstand, den es nur einmal gibt: `pruefungsstueck`. Vita gibt ihn in der Prüfung ab *(ebenso)* |
 | Splitter | Vita hat noch keinen. Den ersten bekommt sie erst als Belohnung für die Prüfung *(Fabian, ST-15)* |
-| Story | Tutorial für Alchemie, Questgegenstände und Gesichtsblindheit in einem Rätsel. Es lehrt das Vorgehen, das K1-R02 am verunreinigten Material des Mitschülers wieder braucht. Dort ist die Verunreinigung nicht zu sehen *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
+| Story | Tutorial für Alchemie, Questgegenstände und Gesichtsblindheit in einem Rätsel. Es lehrt das Vorgehen, das K1-R02 am verunreinigten Material von [Honor Plumbum](../../../figuren/honor-plumbum-mitschueler/honor-plumbum-mitschueler.md) (Mitschüler) wieder braucht. Dort ist die Verunreinigung nicht zu sehen *(Fabian, aus einem KI-Vorschlag, 2026-12-11)* |
 
 ## Prüfung
 
