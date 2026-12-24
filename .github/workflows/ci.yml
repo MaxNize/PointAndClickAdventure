@@ -123,15 +123,15 @@ jobs:
           node-version: 22
       - name: Pakete installieren
         run: npm ci
-      # Der Schlüssel enthält alles, was den Bau beeinflusst. Kein `restore-keys`: `isFresh` in tools/assets/build.mjs kennt
-      # nur das Kit und den eigenen Ordner, Assets importieren aber auch voneinander. Eine alte GLB gälte sonst als frisch.
+      # Der Schlüssel enthält alles, was den Bau beeinflusst (geprüft in engine3d/tools/assets/build.test.mjs). Kein `restore-keys`:
+      # Die CI ist die Gegenprobe zum Fingerabdruck je Asset und baut nach jeder Änderung an den Quellen alle neu.
       - name: Gebaute Assets aus dem Cache, nur bei unveränderten Quellen
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: |
             engine3d/assets-out/*.glb
             engine3d/assets-out/*.report.json
-          key: glb-${{ matrix.anteil }}-${{ hashFiles('engine3d/assets-src/**', 'engine3d/tools/assets/**', 'engine3d/tools/lib/**', 'engine3d/src/materials/names.ts', 'engine3d/src/world/ik.ts', 'package-lock.json') }}
+          key: glb-${{ matrix.anteil }}-${{ hashFiles('engine3d/assets-src/**', 'engine3d/tools/assets/**', 'engine3d/tools/lib/**', 'engine3d/src/materials/names.ts', 'engine3d/src/world/ik.ts', 'engine3d/src/world/walk/leg.ts', 'package-lock.json') }}
       - name: Gate-Lauf
         run: make ci-teil TEIL=${{ matrix.teil }} ANTEIL=${{ matrix.anteil }}
       - name: Gebaute Assets weitergeben
