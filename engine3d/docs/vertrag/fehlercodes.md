@@ -162,7 +162,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | Codes | Bedeutung |
 |---|---|
 | `asset.load-failed`, `asset.unknown` | Asset lädt nicht (der Graukasten bleibt stehen) oder hat keinen Graukasten |
-| `stage.room-missing`, `stage.door-missing`, `stage.hotspot-missing`, `stage.rooms-overlap`, `transit.door-missing` | Raum, Tür oder Klickkörper fehlt, oder zwei Räume lägen übereinander |
+| `stage.room-missing`, `stage.door-missing`, `stage.hotspot-missing`, `stage.rooms-overlap`, `transit.door-missing`, `warmup.failed` | Raum, Tür oder Klickkörper fehlt, zwei Räume lägen übereinander, oder ein Raum ließ sich nicht vorbereiten und stockt beim ersten Zeigen |
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar |
 | `light.load-failed`, `light.file-broken`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt oder passt nicht zu einem Asset |
 | `light.node-missing`, `light.room-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe, Figurenlicht oder Hauptlicht fehlt, oder Lampen fielen weg |
