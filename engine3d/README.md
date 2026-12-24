@@ -27,7 +27,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run e2e:effekte` | Bildstimmung: neutral bildgleich, ohne neue Programme, Klick trifft beim Schwanken. `-- --backend webgl` prüft WebGL2 |
 | `npm run e2e:nachziehen` | schaltet Licht vor stehender Kamera. Rot, wenn FSR danach länger am alten Bild hängt als das unveränderte Paket oder im Stand nicht schärfer ist. Nur WebGPU |
 | `npm run e2e:ziele` | misst in allen fünf Räumen, wie groß jedes Klickziel im Bild ist, mit Lio links, mittig und rechts. Rot, wenn eines nicht zu treffen oder schmaler als 24 Punkte ist |
-| `npm run check` | alle Prüfungen: Typen, Lint, Tests, Inhalt des Hauptspiels, `world3d/`, Assets, Figuren, Hauptpass, Klickregeln, Klangpegel. Einzeln: `npm run check -- tsc test`, ohne Browser und Grafikkarte: `npm run check -- --ohne-browser` |
+| `npm run check` | alle Prüfungen: Typen, Lint, Tests, Inhalt des Hauptspiels, `world3d/`, Assets, Figuren, Hauptpass, Klickregeln, Klangpegel. Einzeln: `npm run check -- tsc test`, ohne Browser und Grafikkarte: `npm run check -- --ohne-browser`. Was sich nicht geändert hat, rechnet er lokal nicht neu, siehe [docs/zwischenspeicher.md](docs/zwischenspeicher.md) |
 
 **Alias:** `@engine` zeigt auf `src/engine`, `@content` und `@world` auf Inhalt und 3D-Daten des gewählten Spiels (`tools/lib/games.mjs`, Vorgabe `content3d` und `world3d`), in Vite, TypeScript und Node. In Node: `node --import ./tools/lib/alias.mjs datei.ts`.
 
@@ -49,6 +49,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | [partikel-physik-klang.md](docs/partikel-physik-klang.md) | Funken, Dampf, Feuerwerk, Physik der Werkstatt, Klänge |
 | [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |
 | [eroeffnung.md](docs/eroeffnung.md) | Eröffnung des Hauptspiels: Fahrt, Titel, Kulisse, Aufnahme |
+| [zwischenspeicher.md](docs/zwischenspeicher.md) | was Bau und Prüfung lokal überspringen, gemeinsamer Vorrat, abschalten |
 | [bilder-und-messen.md](docs/bilder-und-messen.md) | Bildschirmfotos, Vergleichsbilder, Leistung messen |
 
 ## Gebackenes Licht (`tools/licht`, `src/render/baked`)
