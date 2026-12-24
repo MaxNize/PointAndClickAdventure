@@ -98,7 +98,6 @@ Eine Lieferung ist ein Ordner mit GLB und JSON-Dateien. Beides gehört zusammen,
 
 - Ein Werkzeug, das eine Lieferung prüft und einbindet.
 - Das Material `leuchten-figur`: Seine Farbe steht am Netz. So braucht nicht jede Figur ein eigenes.
-- `body` in den Angaben: Eine Figur ohne eigenes Modell zeigt eine allgemeine Person.
 - Höchstens 20 Netze je Figur, Ziel 12.
 
 Dreiecke haben auch hier keine harte Grenze ([leistung.md](leistung.md)).

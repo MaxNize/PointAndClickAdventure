@@ -330,7 +330,7 @@
       "complexity": {
         "Async function 'play'": [31],
         "Async arrow function": [14],
-        "Async function 'main'": [17]
+        "Async function 'main'": [15]
       }
     },
     "engine3d/e2e/rules.tsx": {
@@ -374,7 +374,7 @@
         "Async function 'startGame'": [24],
         "Arrow function": [12]
       },
-      "max-lines": 254
+      "max-lines": 231
     },
     "engine3d/src/features/director/dialog.test.ts": {
       "complexity": {
@@ -438,7 +438,7 @@
       }
     },
     "engine3d/src/features/director/unfold/theatre.ts": {
-      "max-lines": 243
+      "max-lines": 235
     },
     "engine3d/src/features/director/unfold/unfold.test.ts": {
       "complexity": {
@@ -699,10 +699,10 @@
       }
     },
     "engine3d/src/world/actors.ts": {
-      "max-lines": 239,
       "complexity": {
         "Method 'reset'": [13]
-      }
+      },
+      "max-lines": 220
     },
     "engine3d/src/world/annexIssues.ts": {
       "complexity": {

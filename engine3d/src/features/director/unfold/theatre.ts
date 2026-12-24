@@ -1,10 +1,11 @@
 // Zeichnet das Papiermodell auf ein eigenes Canvas über dem Spiel. Getrennt vom Renderer der Räume: Dort entsteht kein
 // Programm und kein Durchgang neu, die Farben sind die des Originals, und danach verschwindet alles samt Grafikspeicher.
-import { BufferAttribute, BufferGeometry, CanvasTexture, ClampToEdgeWrapping, DoubleSide, FrontSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, PerspectiveCamera, PlaneGeometry, Points, RepeatWrapping, Scene, ShaderMaterial, type Texture, Vector4, WebGLRenderer } from "three";
+import { BufferAttribute, BufferGeometry, DoubleSide, FrontSide, Group, Mesh, PerspectiveCamera, PlaneGeometry, Points, Scene, ShaderMaterial, type Texture, Vector4, WebGLRenderer } from "three";
 import { playArea } from "../../../app/playArea.ts";
 import type { Drawing, Plate } from "./drawing.ts";
 import { buildPaper, FOUNTAIN, type Piece } from "./paper.ts";
 import { CORNERS, riseOf, standing, type Person } from "./people.ts";
+import { texture } from "./texture.ts";
 import { OPENS, type Pose, type V3 } from "./timeline.ts";
 
 const VERTEX = /* glsl */ `
@@ -104,24 +105,14 @@ void main() { float d = length((vUv - vec2(.5, .42)) * vec2(1.25, 1.)); vec3 c =
 
 export type Theatre = {
   readonly canvas: HTMLCanvasElement;
+  /** Wen man spielt. Die anderen Spielfiguren bleiben verborgen. */
+  cast(player: string): void;
   /** `pixels`: Breite des Spielbilds in Bildpunkten, damit beim Übergang nichts weicher oder schärfer wird. */
   render(pose: Pose, time: number, camera: PerspectiveCamera, pixels: number): void;
   /** Legt das letzte Bild über das Spiel und lässt es in `sec` Sekunden vergehen. */
   fade(sec: number): Promise<void>;
   dispose(): void;
 };
-
-function texture(image: ImageBitmap, repeat = false): Texture {
-  const t = new CanvasTexture(image);
-  t.flipY = false; // schon gewendet, siehe drawing.ts
-  t.premultiplyAlpha = false;
-  t.minFilter = LinearMipmapLinearFilter;
-  t.magFilter = LinearFilter;
-  t.anisotropy = 8;
-  t.wrapS = repeat ? RepeatWrapping : ClampToEdgeWrapping;
-  t.wrapT = ClampToEdgeWrapping;
-  return t;
-}
 
 export function createTheatre(drawing: Drawing, place: { position: readonly [number, number, number]; rotationY: number }, people: readonly Person[]): Theatre {
   const canvas = document.createElement("canvas");
@@ -200,9 +191,10 @@ export function createTheatre(drawing: Drawing, place: { position: readonly [num
   edge.renderOrder = 901;
   scene.add(edge);
 
-  let size = "";
+  let size = "", playing = "";
   return {
     canvas,
+    cast(player) { playing = player; },
     render(pose, time, camera, pixels) {
       const width = canvas.clientWidth || playArea.now.width, height = canvas.clientHeight || playArea.now.height, ratio = Math.min(devicePixelRatio, Math.max(1920, pixels) / width);
       if (size !== `${width}x${height}x${ratio}`) { size = `${width}x${height}x${ratio}`; renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); }
@@ -210,7 +202,7 @@ export function createTheatre(drawing: Drawing, place: { position: readonly [num
       camera.updateMatrixWorld();
       const eye = model.worldToLocal(view.position.setFromMatrixPosition(camera.matrixWorld)).toArray() as unknown as V3;
       for (const { person, mesh, points, rise } of figures) {
-        mesh.visible = pose.people > 0 && pose.alive < 1;
+        mesh.visible = pose.people > 0 && pose.alive < 1 && (!person.playable || person.id === playing);
         points.set(standing(person, pose, eye).flat());
         points.needsUpdate = true;
         rise.value = person.at[1] + riseOf(pose, person.height);
