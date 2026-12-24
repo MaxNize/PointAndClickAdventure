@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "parts": {},
+  "cloth": [
+    {
+      "chain": "rock",
+      "clip": "bruder-frage",
+      "accept": 0.02,
+      "why": "Sie legt in diesem Clip die Hand an den Rock, die Finger sinken in den Stoff ein. So ist die Haltung geliefert."
+    }
+  ]
+}

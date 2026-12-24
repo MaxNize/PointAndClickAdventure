@@ -1,0 +1,66 @@
+{
+  "id": "statist-pruefer",
+  "name": "Prüfer",
+  "rolle": "Statist: Aufnahmeprüfung im Prolog",
+  "gruppe": "Statisten",
+  "leuchtfarbe": "#8fd0d0",
+  "startclip": "idle",
+  "geste": {
+    "clip": "benoten",
+    "text": "Notiert die Punkte"
+  },
+  "gang": "Förmlich und steif",
+  "clips": {
+    "idle": {
+      "sekunden": 6.0
+    },
+    "talk": {
+      "sekunden": 3.0
+    },
+    "walk": {
+      "sekunden": 1.14,
+      "stride": 1.1466,
+      "steps": [
+        {
+          "t": 0,
+          "foot": "l"
+        },
+        {
+          "t": 0.57,
+          "foot": "r"
+        }
+      ]
+    },
+    "winken": {
+      "sekunden": 2.8
+    },
+    "reach": {
+      "sekunden": 0.7,
+      "hold": [
+        0.28,
+        0.42
+      ]
+    },
+    "benoten": {
+      "sekunden": 4.535
+    }
+  },
+  "leere": 0,
+  "goldstatue": false,
+  "homunkulus": false,
+  "lichtquelle": [
+    {
+      "farbe": "#8fd0d0",
+      "gelenk": "head",
+      "ort": [
+        0.0,
+        0.21822,
+        0.12425
+      ],
+      "gross": 0.16,
+      "vor": 0.07,
+      "still": 1
+    }
+  ],
+  "haarlinie": "#313135"
+}

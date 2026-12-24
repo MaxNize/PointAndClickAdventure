@@ -102,6 +102,7 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 | `leuchten-mond` | `#fff8e0` | Mondlicht |
 | `leuchten-lio` | `#7fe3ff` | nur für die Figur Lio |
 | `leuchten-hubert` | `#ff6a3c` | nur für die Figur Hubert |
+| `leuchten-figur` | `#ffcf6b` | nur für gelieferte Figuren. Die Farbe steht am Netz als `extras.color`, ohne sie gilt Gold. Nicht für Flüssigkeiten |
 
 ## Neues Material
 
@@ -109,7 +110,3 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 2. Nach der Freigabe: Name und Grundwerte in `src/materials/names.ts`, Rezept daneben, Zeile hier.
 3. Schärfe neu messen: `npm run schaerfe -- messen`.
 4. Farbe fürs gebackene Licht neu messen: `node tools/licht/measureAlbedo.mjs`. Danach alle betroffenen Räume neu backen.
-
-## Kommt noch
-
-`leuchten-figur`: ein Leuchten, dessen Farbe am Netz der Figur steht. So braucht nicht jede gelieferte Figur ein eigenes Material.

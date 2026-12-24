@@ -161,9 +161,9 @@ export const RECIPES: Record<Exclude<SurfaceName, "schnitt">, Recipe> = {
   ...FIGURE_RECIPES,
 };
 
-/** Leuchtendes: heißer Kern, satter Rand. `glow` kommt je Objekt aus `userData.glow`. */
-export const glowRecipe = (name: GlowColor, glow: F): Recipe => (s) => {
+/** Leuchtendes: heißer Kern, satter Rand. `glow` kommt je Objekt aus `userData.glow`, `color` ist eine Farbe der Palette oder ein Regler je Netz (leuchten-figur). */
+export const glowRecipe = (color: GlowColor | V3, glow: F): Recipe => (s) => {
   // Etwas satter als die Palette: Über 0,62 bleicht die Farbabbildung (toneMap.ts) leicht, so kommt der Palettenton heraus.
-  const c = hex(GLOW_COLORS[name]).pow(vec3(1.2)) as V3, core = facing().pow(2) as F, spots = detail(place.mul(5) as V3).x as F;
+  const c = (typeof color === "string" ? hex(GLOW_COLORS[color]) : color).pow(vec3(1.2)) as V3, core = facing().pow(2) as F, spots = detail(place.mul(5) as V3).x as F;
   return { color: c.mul(0.25).mul(cavity(s.ao)) as V3, rough: f(0.35) as F, emissive: blend(c, hex(0xfff8e0), core.mul(0.1).mul(glow.clamp(0, 1)) as F).mul(core.mul(0.9).add(0.9)).mul(spots.mul(0.3).add(0.85)).mul(glow) as V3 };
 };

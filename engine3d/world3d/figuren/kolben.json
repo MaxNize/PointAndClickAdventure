@@ -5,6 +5,7 @@
   "maxWidth": 0.56,
   "acquaintance": { "soul": "leuchten-kupfer", "met": { "any": [{ "flag": "kolben.vorgestellt" }, { "flag": "foyer.intro-gesehen" }] }, "known": { "flag": "siegel.buehne" } },
   "look": { "yaw": 66, "pitch": 30, "seconds": 0.38, "share": { "chest": 0.12, "neck": 0.32, "head": 0.56 } },
+  "clips": { "wippen": 2, "ohren-zu": 3, "spielen": 2.4, "notieren": 4 },
   "chains": [
     { "name": "skirt", "stiff": [140, 70], "damping": 5.5, "air": 0.55, "weight": 0.6, "margin": 0.036, "rings": [[0, 1, 2, 3, 4, 5, 6, 7, 0]] },
     { "name": "scarf", "stiff": [60, 26], "damping": 3.5, "air": 1.5, "weight": 0.8, "margin": 0.006 }

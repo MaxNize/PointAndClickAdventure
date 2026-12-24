@@ -1,0 +1,78 @@
+{
+  "id": "cognitio-gutta-professor",
+  "name": "Cognitio Gutta",
+  "rolle": "Der Professor",
+  "gruppe": "Hauptfiguren",
+  "leuchtfarbe": "#ff6ad5",
+  "startclip": "idle",
+  "geste": {
+    "clip": "notieren",
+    "text": "Notiert alles auf seinem Klemmbrett"
+  },
+  "gang": "Eitel und ausladend, Brust raus, Schultern rollen",
+  "clips": {
+    "idle": {
+      "sekunden": 6.0
+    },
+    "walk": {
+      "sekunden": 1.18,
+      "stride": 1.311,
+      "steps": [
+        {
+          "t": 0,
+          "foot": "l"
+        },
+        {
+          "t": 0.59,
+          "foot": "r"
+        }
+      ]
+    },
+    "winken": {
+      "sekunden": 2.8
+    },
+    "reach": {
+      "sekunden": 0.7,
+      "hold": [
+        0.28,
+        0.42
+      ]
+    },
+    "talk": {
+      "sekunden": 3.0
+    },
+    "notieren": {
+      "sekunden": 4.0
+    }
+  },
+  "leere": 0.35,
+  "goldstatue": false,
+  "homunkulus": false,
+  "lichtquelle": [
+    {
+      "farbe": "#ff6ad5",
+      "gelenk": "head",
+      "ort": [
+        0.0,
+        0.09128,
+        0.0947
+      ],
+      "gross": 0.15,
+      "vor": 0.02,
+      "still": 1
+    },
+    {
+      "farbe": "#ff6ad5",
+      "gelenk": "prop_l",
+      "ort": [
+        0.0,
+        -0.0069,
+        0.0069
+      ],
+      "gross": 0.2,
+      "vor": 0.07,
+      "still": 1
+    }
+  ],
+  "haarlinie": "#60573d"
+}

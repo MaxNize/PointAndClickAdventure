@@ -14,6 +14,9 @@ export type MaterialSpec = {
 
 const spec = (color: number, metal: number, rough: number, wear: number, extra: Partial<MaterialSpec> = {}): MaterialSpec => ({ color, metal, rough, wear, ...extra });
 
+/** Leuchten einer gelieferten Figur: ein Programm für alle, die Farbe `#rrggbb` steht am Netz (`extras.color`). */
+export const FIGURE_GLOW = "leuchten-figur";
+
 /** Leuchtfarben der Artstyle-Palette. Sie heißen `leuchten-<farbe>`. */
 export const GLOW_COLORS = {
   gold: 0xffcf6b, kupfer: 0xc9824a, gruen: 0x7dffb0, orange: 0xff9a4f, wasser: 0x5ac8ff, erde: 0xc98a4e, eisen: 0xb8c0cc,
@@ -60,7 +63,7 @@ const SURFACES = {
   figur: spec(0x140e10, 0, 0.85, 0),
   "figur-hell": spec(0x26191d, 0, 0.85, 0),
   schnitt: spec(0x140e10, 0, 1, 0),
-  // Farbige Figur, nur für Vita (recipes-figur.ts). COLOR_0 wie bei `bild`: RGB ist die Farbe selbst in sRGB,
+  // Farbige Figur: Vita und alle gelieferten (recipes-figur.ts). COLOR_0 wie bei `bild`: RGB ist die Farbe selbst in sRGB,
   // A die Umgebungsverdeckung. Der Regler `dark` macht daraus die dunkle Figur.
   "figur-gesicht": spec(0xfde0ce, 0, 0.75, 0),
   "figur-haut": spec(0xfde0ce, 0, 0.62, 0),
@@ -84,11 +87,12 @@ export type SurfaceName = keyof typeof SURFACES;
 /** Materialien der farbigen Figur: Vertexfarbe ist die sichtbare Farbe, nicht Verdeckung und Abnutzung. */
 export const FIGURE_COLORS = ["figur-gesicht", "figur-haut", "figur-haar", "figur-stoff", "figur-leder", "figur-schleier", "figur-glanz"] as const satisfies readonly SurfaceName[];
 export type FigureColorName = (typeof FIGURE_COLORS)[number];
-export type MaterialName = SurfaceName | GlowName;
+export type MaterialName = SurfaceName | GlowName | typeof FIGURE_GLOW;
 
 export const MATERIALS = {
   ...SURFACES,
   ...Object.fromEntries(Object.entries(GLOW_COLORS).map(([name, color]) => [`leuchten-${name}`, spec(color, 0, 0.5, 0)])),
+  [FIGURE_GLOW]: spec(GLOW_COLORS.gold, 0, 0.5, 0),
 } as Record<MaterialName, MaterialSpec>;
 
 export const MATERIAL_NAMES = Object.keys(MATERIALS) as MaterialName[];

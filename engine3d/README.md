@@ -7,6 +7,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm install` | Pakete laden (Node ab 22.18) |
 | `npm run dev` | Das Spiel auf `http://127.0.0.1:5301/`, anderer Port mit der Umgebungsvariable `PORT` |
 | `npm run assets` | geänderte Assets aus `assets-src` nach `assets-out` bauen, siehe [docs/assets-bauen.md](docs/assets-bauen.md) |
+| `npm run figur -- <ordner\|zip> [id …]` | gelieferte Figuren übernehmen, bauen und melden, was sich geändert hat, siehe [docs/figuren-import.md](docs/figuren-import.md) |
 | `npm run sheet -- <asset>` | Kontaktblatt eines Assets neben dem Original-SVG, mit `--times` mehrere Augenblicke eines Clips |
 | `npm run silhouette -- <figur>` | Umriss einer Figur gegen die drei Ansichten im SVG, siehe [docs/figuren-bauen.md](docs/figuren-bauen.md) |
 | `npm run shot` | Bildschirmfotos, siehe [docs/bilder-und-messen.md](docs/bilder-und-messen.md) |
@@ -39,6 +40,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | [spiel.md](docs/spiel.md) | Aufbau von `src/`: Bühne, Figuren, Oberfläche, Klicktest |
 | [assets-bauen.md](docs/assets-bauen.md) | ein Asset bauen, dazu [assets-stoff.md](docs/assets-stoff.md) und [assets-materialien.md](docs/assets-materialien.md) |
 | [figuren-bauen.md](docs/figuren-bauen.md) | eine Figur bauen |
+| [figuren-import.md](docs/figuren-import.md) | eine fertig gelieferte Figur übernehmen |
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
 | [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md) |
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |

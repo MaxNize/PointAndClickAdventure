@@ -1,14 +1,15 @@
 # Figur
 
-Eine Figur besteht aus einem Modell mit Skelett, ihren Bewegungen (Clips) und einer Datei mit Angaben. Zwei Wege führen dorthin: selbst **gebaut** mit dem Baukasten, oder **geliefert** als fertige GLB. Im Spiel sind beide gleich. Anleitung: [Figuren bauen](../figuren-bauen.md).
+Eine Figur besteht aus einem Modell mit Skelett, ihren Bewegungen (Clips) und einer Datei mit Angaben. Zwei Wege führen dorthin: selbst **gebaut** mit dem Baukasten, oder **geliefert** als fertige GLB. Im Spiel sind beide gleich. Anleitungen: [Figuren bauen](../figuren-bauen.md) und [gelieferte Figur übernehmen](../figuren-import.md).
 
-**Die Regeln dieser Datei prüft der Schritt `figuren`. Er meldet Text ohne Fehlercode, die Codes kommen noch.** Für die GLB gelten außerdem alle Regeln für ein [Asset](asset.md).
+**Die Regeln dieser Datei prüft der Schritt `figuren`.** Codes haben bisher nur die Regeln für gelieferte Figuren, die übrigen melden Text. Für die GLB gelten außerdem alle Regeln für ein [Asset](asset.md).
 
 ## Dateien
 
 ```
 content3d/characters/<id>/     Name, Tempo und Clips für den Spielkern
 assets-src/<id>/index.ts       baut die GLB, bei gelieferten Figuren aus der fertigen Quelle
+assets-src/<id>/inhalt/        Quelle der Kerndaten einer gelieferten Figur, das Spiel bekommt eine geprüfte Kopie
 world3d/figuren/<id>.json      Angaben für die Engine
 world3d/<raum>/figuren.json    welche Clips sie in diesem Raum zeigt
 ```
@@ -19,7 +20,7 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 
 - **Pflichtgelenke:** `root`, `hips`, `spine`, `chest`, `neck`, `head`, `jaw`, und je Seite `shoulder_`, `upperarm_`, `forearm_`, `hand_`, `thigh_`, `shin_`, `foot_`, `toe_` mit `l` oder `r`. `_l` liegt bei −x.
 - Die Figur blickt nach `+z` und steht mit den Sohlen auf 0.
-- Höchstens 60 Gelenke, bei Vita 90. **Kommt noch:** 140 für alle, denn gelieferte Figuren haben mehr.
+- Höchstens 60 Gelenke, bei Vita 90, bei gelieferten Figuren 140: Sie bringen Finger, Rock, Umhang und Haar mit.
 - Höchstens 4 Gewichte je Punkt (`asset.weights`).
 - Schwungketten für Rock, Mantel, Schal oder Haar heißen `<name>_<nummer>_<glied>`, zum Beispiel `skirt_0_0`.
 
@@ -33,10 +34,10 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 | `reach` | greifen | für die Spielfigur |
 | weitere | Gesten wie `jubeln` oder `notieren` | nein |
 
-- Ein Clip ist genau so lang, wie `animations.json` sagt.
+- Ein Clip ist genau so lang, wie `animations.json` sagt. Clips ohne Vorbild dort stehen mit ihrer Länge unter `clips` in den Angaben.
 - `walk` nennt in `extras.stride`, wie viele Meter ein Zyklus schafft. Daraus rechnet das Spiel das Tempo.
 - Ein Fuß rutscht höchstens 1 cm. Die Sohle steckt höchstens 4 mm im Boden.
-- Beine und Arme stoßen höchstens 1 cm durch den Rock, höchstens 4 mm durch eine Schleppe.
+- Beine und Arme stoßen höchstens 1 cm durch den Rock, höchstens 4 mm durch eine Schleppe. Bei gelieferten Figuren gilt das für jeden Stoff, und Zöpfe stecken höchstens 1 cm im Rumpf (`figure.cloth`). Nur durch einen offenen Mantelschoß darf das Bein 2,5 cm treten.
 - Übergänge stimmen: Bewegt ein Clip ein Gelenk, das die anderen in Ruhe lassen, brauchen diese dafür eine Spur in Ruhe.
 
 ## Angaben: `world3d/figuren/<id>.json`
@@ -56,6 +57,7 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 | `look` | wie weit und wie schnell sie den Kopf dreht |
 | `reach` | Greifhand, Vorgabe `r`. Hält sie rechts etwas, nimm `l` |
 | `acquaintance` | Seelenfarbe und wann man sie kennt |
+| `clips` | Länge der Clips, die nicht in `animations.json` stehen, in Sekunden |
 | `chains`, `capsules` | schwingender Stoff, und was ihn vom Körper fernhält |
 | `liquids`, `changes` | Flüssigkeit und Verwandlung, siehe [effekte.md](effekte.md) |
 | `silhouette` | nur für gebaute Figuren: wie genau der Umriss zur Zeichnung passt |
@@ -66,7 +68,7 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 - Je besser man eine Figur kennt, desto mehr sieht man: `fremd`, `angesprochen`, `bekannt`. `met` und `known` nennen die Flags dafür. Die Figur zeigt dann mehr Zeichnung und ihre Seelenfarbe, aber keine volle Farbe.
 - Ohne `met` und `known` gilt sie sofort als bekannt. Die Spielfigur ist es immer.
 - Das Flag muss fallen, **bevor** sie spricht. Sonst sieht niemand den Wandel.
-- `soul` ist eine Leuchtfarbe aus der [Liste](material.md#leuchtfarben). **Kommt noch:** jede Farbe als `#rrggbb`.
+- `soul` ist eine Leuchtfarbe aus der [Liste](material.md#leuchtfarben) oder eine eigene Farbe als `#rrggbb`.
 
 Welche Werte zu den Stufen gehören, steht für alle Figuren gemeinsam in `world3d/figurenlook/stufen.json`.
 
@@ -92,12 +94,12 @@ Der erste Eintrag mit erfüllter Bedingung gilt. Unbekannte Figur: `room3d.actor
 
 ## Gelieferte Figuren
 
-Eine Lieferung ist ein Ordner mit GLB und JSON-Dateien. Beides gehört zusammen, tausch nie nur eines. Die gelieferten Dateien bleiben unverändert. Was fehlt, ergänzt der Bau: Anker, dunkle Fassung, weniger Netze, Füße ohne Rutschen.
+Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört zusammen, tausch nie nur eines. Die gelieferten Dateien bleiben unverändert (`figure.source-changed`). Was fehlt, ergänzt der Bau: Anker, dunkle Fassung, weniger Netze, Füße ohne Rutschen.
 
-**Kommt noch:**
-
-- Ein Werkzeug, das eine Lieferung prüft und einbindet.
-- Das Material `leuchten-figur`: Seine Farbe steht am Netz. So braucht nicht jede Figur ein eigenes.
-- Höchstens 20 Netze je Figur, Ziel 12.
+- **`npm run figur -- <ordner|zip>`** prüft eine Lieferung und bindet sie ein, ohne Änderung am Code. Ablauf: [gelieferte Figur übernehmen](../figuren-import.md).
+- **Leuchtendes** trägt dunkel das Material `leuchten-figur`, seine Farbe steht am Netz. So braucht nicht jede Figur ein eigenes.
+- **Höchstens 20 Netze** je Figur (`figure.meshes`), Ziel 12.
+- **Alle vier Anker** sind da (`figure.anchor-missing`).
+- **Ausnahmen** stehen mit Begründung in `assets-src/<id>/anpassung.json`. Die Prüfung meldet sie weiter als Warnung.
 
 Dreiecke haben auch hier keine harte Grenze ([leistung.md](leistung.md)).
