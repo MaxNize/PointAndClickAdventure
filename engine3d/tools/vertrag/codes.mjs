@@ -5,8 +5,8 @@ import path from "node:path";
 /** Diese Bereiche gehören dem Kern und stehen in dessen eigener Liste. */
 export const CORE = ["command", "content", "cutscene", "dialog", "inventory", "item", "recipe", "room", "svg", "walkthrough"];
 const CODE = "[a-z][a-z0-9]*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*";
-/** Am Anfang einer Meldung: `asset.load-failed: …`, auch hinter „Warnung“ oder „FEHLER“ */
-const MESSAGE = new RegExp(`["'\`](?:Warnung |FEHLER )?(${CODE}): `, "g");
+/** Am Anfang einer Meldung: `asset.load-failed: …`, auch eingerückt und hinter „Warnung“ oder „FEHLER“ */
+const MESSAGE = new RegExp(`["'\`] *(?:Warnung |FEHLER )?(${CODE}): `, "g");
 /** In einem Fund: `code: "room3d.invalid"`. So fällt auch ein neuer Bereich auf. */
 const FIELD = new RegExp(`\\bcode: ?"(${CODE})"`, "g");
 /** Am Ende einer Meldung: `… (light.stale)` */

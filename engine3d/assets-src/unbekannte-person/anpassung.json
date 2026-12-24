@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "parts": {
+    "material": {
+      "separate": true,
+      "why": "Das Material der Person. Es bekommt später die Farbe dessen, der die Einheitssilhouette trägt."
+    }
+  },
+  "cloth": [
+    {
+      "chain": "schoss",
+      "clip": "winken",
+      "accept": 0.02,
+      "why": "Beim Winken hängt die andere Hand am Mantel an und sinkt kurz ein. So ist die Haltung geliefert."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "gesicht": {
+    "color": "#7a6e7c",
+    "rough": 0.75,
+    "light": 1,
+    "game": "figur"
+  },
+  "haut": {
+    "color": "#7a6e7c",
+    "rough": 0.62,
+    "game": "figur"
+  },
+  "mantel": {
+    "color": "#5c525e",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "innen": {
+    "color": "#4a424c",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "hose": {
+    "color": "#4f4651",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "schuh": {
+    "color": "#453d47",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "sohle": {
+    "color": "#2a242c",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "material": {
+    "color": "#e6b04a",
+    "rough": 0.3,
+    "glow": 0.35,
+    "light": 1,
+    "game": "leuchten",
+    "leucht": "#ffcf6b",
+    "eigen": 1,
+    "linie": 1
+  },
+  "haar": {
+    "color": "#5c525e",
+    "rough": 0.5,
+    "game": "figur",
+    "linie": "haar"
+  }
+}

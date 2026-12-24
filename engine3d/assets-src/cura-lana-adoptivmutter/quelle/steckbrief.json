@@ -1,0 +1,66 @@
+{
+  "id": "cura-lana-adoptivmutter",
+  "name": "Cura Lana",
+  "rolle": "Vitas Adoptivmutter",
+  "gruppe": "Familie",
+  "leuchtfarbe": "#ffb48a",
+  "startclip": "idle",
+  "geste": {
+    "clip": "hast-du-alles",
+    "text": "„Hast du alles?“ und meint „Bleib hier“"
+  },
+  "gang": "Warm und geschäftig, immer mit Wollkorb",
+  "clips": {
+    "idle": {
+      "sekunden": 6.0
+    },
+    "talk": {
+      "sekunden": 3.0
+    },
+    "walk": {
+      "sekunden": 1.1,
+      "stride": 0.8694,
+      "steps": [
+        {
+          "t": 0,
+          "foot": "l"
+        },
+        {
+          "t": 0.55,
+          "foot": "r"
+        }
+      ]
+    },
+    "winken": {
+      "sekunden": 2.8
+    },
+    "reach": {
+      "sekunden": 0.7,
+      "hold": [
+        0.28,
+        0.42
+      ]
+    },
+    "hast-du-alles": {
+      "sekunden": 3.6
+    }
+  },
+  "leere": 0,
+  "goldstatue": false,
+  "homunkulus": false,
+  "lichtquelle": [
+    {
+      "farbe": "#ffb48a",
+      "gelenk": "prop_l",
+      "ort": [
+        0.0,
+        -0.12285,
+        0.00945
+      ],
+      "gross": 0.2,
+      "vor": 0.07,
+      "still": 1
+    }
+  ],
+  "haarlinie": "#4e3622"
+}

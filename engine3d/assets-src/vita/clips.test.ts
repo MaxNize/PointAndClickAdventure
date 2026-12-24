@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { AnimationMixer, Quaternion, Vector3, type AnimationClip } from "three";
 import { measureSteps, type Figure } from "../../tools/check/figure.ts";
 import { CLAP, demoClips } from "./clips.ts";
-import { plantWalk } from "./gait.ts";
+import { plantWalk } from "../kit/import/gait.ts";
 import { bend, poser } from "./pose.ts";
 import { readSource, type SourcePart } from "./source.ts";
 

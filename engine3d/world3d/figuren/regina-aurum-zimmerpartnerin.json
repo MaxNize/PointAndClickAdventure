@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "regina-aurum-zimmerpartnerin",
+  "height": 1.578,
+  "maxWidth": 0.47,
+  "look": {
+    "yaw": 12,
+    "pitch": 5,
+    "seconds": 1.4,
+    "share": {
+      "chest": 0.14,
+      "neck": 0.3,
+      "head": 0.56
+    }
+  },
+  "chains": [
+    {
+      "name": "rock",
+      "stiff": [
+        1000,
+        700
+      ],
+      "damping": 20,
+      "air": 1.5,
+      "weight": 0.1,
+      "margin": 0.0041
+    },
+    {
+      "name": "umhang",
+      "stiff": [
+        1100,
+        800
+      ],
+      "damping": 26,
+      "air": 0.7,
+      "weight": 0.08,
+      "margin": 0.0041
+    },
+    {
+      "name": "hair",
+      "stiff": [
+        68,
+        40
+      ],
+      "damping": 5,
+      "air": 1.1,
+      "weight": 0.35,
+      "margin": 0
+    }
+  ],
+  "capsules": [
+    {
+      "from": "thigh_l",
+      "to": "shin_l",
+      "radius": 0.0408
+    },
+    {
+      "from": "shin_l",
+      "to": "foot_l",
+      "radius": 0.0367
+    },
+    {
+      "from": "thigh_r",
+      "to": "shin_r",
+      "radius": 0.0408
+    },
+    {
+      "from": "shin_r",
+      "to": "foot_r",
+      "radius": 0.0367
+    },
+    {
+      "from": "spine",
+      "to": "neck",
+      "radius": 0.14,
+      "only": "hair"
+    }
+  ],
+  "acquaintance": {
+    "soul": "#dfe6f0"
+  }
+}

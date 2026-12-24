@@ -18,6 +18,7 @@ export const figureSchema = z.strictObject({
   capsules: z.array(z.strictObject({ from: z.string(), to: z.string(), radius: z.number().positive(), offset: z.tuple([z.number(), z.number(), z.number()]).optional(), only: z.string().optional() })),
   /** Mit dieser Hand greift sie: `reach`, Handfläche `anchor:griff-<seite>`. `l` liegt bei −X. */ reach: z.enum(["l", "r"]).default("r"),
   /** Seelenfarbe und wann Vita die Figur wie gut kennt (nightLook.ts) */ acquaintance: acquaintanceSchema.optional(),
+  /** Länge in Sekunden von Clips, die nicht im Inhalt des Kerns stehen (tools/check/figureRules.ts) */ clips: z.record(z.string(), z.number().positive()).optional(),
   /** Mindestwert des Umrisstests je Ansicht (tools/check/silhouette.ts). */ silhouette: z.strictObject({ front: part, side: part, back: part }).optional(),
   ...figureEffects,
 });
