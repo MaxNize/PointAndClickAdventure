@@ -8,7 +8,7 @@ import { newRuntime, worlds, content } from "../../src/world/testWorld.ts";
 import { placeLamps } from "../../src/features/light/values.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { bakeAmbient, bakeLamps, bakeRoom, lampsInWalls, stateNames } from "./bake.ts";
-import { bakedKey, holdKeys, RAYS } from "./key.mjs";
+import { bakedKey, DRAFT_RAYS, holdKeys, RAYS } from "./key.mjs";
 import { collectRoom } from "./scene.ts";
 import { startWatch } from "./watch.ts";
 import { encodeLight, writeLight } from "./write.ts";
@@ -24,8 +24,8 @@ const HELP = `npm run licht -- [raum …] [Optionen]
 export async function main(argv: string[]): Promise<number> {
   const { values: args, positionals } = parseArgs({ args: argv, allowPositionals: true, options: { entwurf: { type: "boolean" }, neu: { type: "boolean" }, strahlen: { type: "string" }, kerne: { type: "string" }, out: { type: "string" }, help: { type: "boolean" } } });
   if (args.help) { console.log(HELP); return 0; }
-  const draft = args.entwurf === true, wanted = positionals.length ? positionals : ROOMS.map((r) => r.room), assets = path.join(ROOT, "assets-out"), rays = Number(args.strahlen ?? (draft ? 32 : RAYS)), out = path.resolve(args.out ?? path.join(assets, "licht"));
-  for (const id of wanted) if (!ROOMS.some((r) => r.room === id) || !worlds.has(id)) throw new Error(`licht.room-unknown: Raum „${id}“ hat keine Lichtwerte. Es gibt: ${ROOMS.map((r) => r.room).join(", ")}`);
+  const draft = args.entwurf === true, wanted = positionals.length ? positionals : ROOMS.map((r) => r.room), assets = path.join(ROOT, "assets-out"), rays = Number(args.strahlen ?? (draft ? DRAFT_RAYS : RAYS)), out = path.resolve(args.out ?? path.join(assets, "licht"));
+  for (const id of wanted) if (!ROOMS.some((r) => r.room === id) || !worlds.has(id)) throw new Error(`bake.room-unknown: Raum „${id}“ hat keine Lichtwerte. Es gibt: ${ROOMS.map((r) => r.room).join(", ")}`);
   const keys = holdKeys(wanted, { rays });
   let stale = 0;
   for (const id of wanted) {
@@ -37,18 +37,18 @@ export async function main(argv: string[]): Promise<number> {
     drives.sync(newRuntime(id).state, { snap: true });
     const hidden = new Set([...drives.shown].filter(([, v]) => v === 0).map(([n]) => n));
     const room = collectRoom(world, { dir: assets, hidden, bounceTint: own.baked?.bounceTint ?? 0.7, bounceGain: own.baked?.bounceGain ?? 1 });
-    if (room.missing.length) console.warn(`Warnung licht.asset-missing: ${id} wird ohne ${room.missing.join(", ")} gerechnet`);
+    if (room.missing.length) console.warn(`Warnung bake.asset-missing: ${id} wird ohne ${room.missing.join(", ")} gerechnet`);
     console.log(`${id}: gelesen (${((performance.now() - start) / 1000).toFixed(1)} s)`);
     const { values, missing } = placeLamps(own, (node) => room.lamps[node]);
     if (missing.length) console.warn(`Warnung light.node-missing: ${id} wird ohne ${missing.join(", ")} gerechnet`);
     const lamps = bakeLamps(values), stuck = lampsInWalls(room, lamps);
-    if (stuck.length) throw new Error(`licht.lamp-in-wall: In „${id}“ stecken Lampen in einem Teil: ${stuck.join(", ")}`);
+    if (stuck.length) throw new Error(`bake.lamp-in-wall: In „${id}“ stecken Lampen in einem Teil: ${stuck.join(", ")}`);
     const watch = startWatch(id);
     const baked = await bakeRoom(room, lamps, bakeAmbient(values), { rays, soft: draft ? 4 : 16, cores: Number(args.kerne ?? os.availableParallelism()), log: (t) => console.log(`  ${t}`), begin: watch.begin }, stateNames(values));
     watch.end();
     if (keys.changed(id)) {
       stale++;
-      console.error(`FEHLER licht.changed: Während des Laufs haben sich Eingaben von „${id}“ geändert. Das Ergebnis passt nicht mehr dazu und ist verworfen, die bisherige Datei bleibt. Noch einmal: npm run licht -- ${id}`);
+      console.error(`FEHLER bake.changed: Während des Laufs haben sich Eingaben von „${id}“ geändert. Das Ergebnis passt nicht mehr dazu und ist verworfen, die bisherige Datei bleibt. Noch einmal: npm run licht -- ${id}`);
       continue;
     }
     const bytes = writeLight(out, id, encodeLight(room, baked, key));

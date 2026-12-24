@@ -19,7 +19,7 @@ const shared = <T>(Type: { new (b: SharedArrayBuffer): T; BYTES_PER_ELEMENT: num
 /** `tri`: 9 Zahlen je Dreieck, Ecken nacheinander */
 export function buildSahBvh(tri: ArrayLike<number>): Bvh {
   const n = tri.length / 9, order = shared(Uint32Array, n), bounds = new Float32Array(n * 6), mid = new Float32Array(n * 3);
-  if (!n) throw new Error("licht.scene-empty: Kein Dreieck, an dem Licht abprallen könnte");
+  if (!n) throw new Error("bake.scene-empty: Kein Dreieck, an dem Licht abprallen könnte");
   for (let i = 0; i < n; i++) {
     order[i] = i;
     for (let k = 0; k < 3; k++) {

@@ -19,7 +19,7 @@ if (!isMainThread && (workerData as { watch?: string } | null)?.watch !== undefi
     clearTimeout(timer);
     timer = setTimeout(() => {
       // Direkt auf die Fehlerausgabe: console läuft über den Hauptfaden, und der steht.
-      fs.writeSync(2, `FEHLER licht.stuck: „${watch}“ kommt seit ${seconds} s nicht über „${what}“ hinaus. Abgebrochen, die bisherige Lichtdatei bleibt.\n`);
+      fs.writeSync(2, `FEHLER bake.stuck: „${watch}“ kommt seit ${seconds} s nicht über „${what}“ hinaus. Abgebrochen, die bisherige Lichtdatei bleibt.\n`);
       process.kill(pid, "SIGKILL");
     }, seconds * 1000);
   });

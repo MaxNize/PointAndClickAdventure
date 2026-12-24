@@ -34,6 +34,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 
 | Datei | Inhalt |
 |---|---|
+| [vertrag/](docs/vertrag/README.md) | **Regeln für 3D-Inhalt** mit allen Fehlercodes: Raum, Asset, Material, Figur, Licht, Effekte, Kamera |
 | [inhalt-und-raeume.md](docs/inhalt-und-raeume.md) | `content3d/` und `world3d/`: was erzeugt wird, was man ändert, wie Räume zusammengesetzt sind |
 | [spiel.md](docs/spiel.md) | Aufbau von `src/`: Bühne, Figuren, Oberfläche, Klicktest |
 | [assets-bauen.md](docs/assets-bauen.md) | ein Asset bauen, dazu [assets-stoff.md](docs/assets-stoff.md) und [assets-materialien.md](docs/assets-materialien.md) |
@@ -47,6 +48,6 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 
 ## Gebackenes Licht (`tools/licht`, `src/render/baked`)
 
-`npm run licht` rechnet für jeden Raum aus `src/features/light/rooms.ts`, was über Flächen kommt: Grundlicht mit Verdeckung, Abpraller, weiche Schatten. Ohne Browser und Grafik, Werkstatt rund vier Minuten, mit `--entwurf` eine. Ergebnis: `assets-out/licht/<raum>.{json,bin}`, nicht im Git. Nach `npm run assets` und nach Änderungen an Lampen neu laufen lassen.
+`npm run licht` rechnet für jeden Raum aus `src/features/light/rooms.ts`, was über Flächen kommt: Grundlicht mit Verdeckung, Abpraller, weiche Schatten. Ohne Browser und Grafik, Werkstatt rund vier Minuten, mit `--entwurf` eine. Ergebnis: `assets-out/licht/<raum>.{json,bin}`, in Git LFS. Nach `npm run assets` und nach Änderungen an Lampen neu laufen lassen.
 
 Ohne Datei gilt das Licht von vorher, `licht=alt` in der Adresse schaltet auch mit Datei dorthin zurück. Aufbau, Lampen, Einregeln und Vergleichsbilder: [docs/licht-und-bild.md](docs/licht-und-bild.md).
