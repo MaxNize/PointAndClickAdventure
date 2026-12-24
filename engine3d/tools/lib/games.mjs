@@ -3,9 +3,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/** `content`: Inhalt für den Spielkern, `world`: 3D-Daten der Räume */
+/** `content`: Inhalt für den Spielkern, `world`: 3D-Daten der Räume, `extras`: eigener Code des Spiels (src/world/gameExtras.ts), z. B. seine Eröffnung. Ohne ihn besteht ein Spiel nur aus Daten. */
 export const GAMES = {
-  demo: { content: "content3d", world: "world3d", title: "Das Kabinett der Kunststücke" },
+  demo: { content: "content3d", world: "world3d", title: "Das Kabinett der Kunststücke", extras: "src/demo/index.ts" },
   hauptspiel: { content: "hauptspiel/content", world: "hauptspiel/world3d", title: "Prolog" },
 };
 
@@ -14,10 +14,11 @@ export function gameNamed(id) {
   return { id, ...GAMES[id] };
 }
 
-/** Das Spiel aus `GAME`, Vorgabe ist die Demo. `CONTENT_DIR` und `WORLD_DIR` gehen vor, damit Tests ein eigenes Spiel laden können. */
+/** Das Spiel aus `GAME`, Vorgabe ist die Demo. `CONTENT_DIR` und `WORLD_DIR` gehen vor, damit Tests ein eigenes Spiel laden können. Zu fremdem Inhalt passt der Code des Spiels nicht, er entfällt. */
 export function gameOf(env) {
   const game = gameNamed(env.GAME || "demo");
-  return { ...game, content: env.CONTENT_DIR || game.content, world: env.WORLD_DIR || game.world };
+  const { extras, ...data } = { ...game, content: env.CONTENT_DIR || game.content, world: env.WORLD_DIR || game.world };
+  return extras && data.content === game.content && data.world === game.world ? { ...data, extras } : data;
 }
 
 const exists = (root, { content, world }) => [content, world].some((dir) => fs.existsSync(path.join(root, dir)));

@@ -17,7 +17,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["node", "vite/client"],
-    "paths": { "@engine/*": ["../src/engine/*"], "@content/*": ["./content3d/*"], "@world/*": ["./world3d/*"] }
+    "paths": { "@engine/*": ["../src/engine/*"], "@content/*": ["./content3d/*"], "@world/*": ["./world3d/*"], "@game": ["./src/demo/index.ts"] }
   },
   // Die Engine wird nur geprüft, soweit eigener Code es über @engine importiert.
   "include": ["src", "assets-src", "tools/**/*.ts", "e2e", "vite.config.ts"]

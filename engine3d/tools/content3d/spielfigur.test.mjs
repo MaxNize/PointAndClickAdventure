@@ -7,7 +7,7 @@ import { validateContent } from "@engine/core/content/validate.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { DEFAULTS, settle, toCommand } from "../../../tools/content/demoPlay.mjs";
 import { readContent } from "../../../tools/content/readContent.mjs";
-import { playerFiles, withVariant } from "../../src/app/variants.ts";
+import { playerFiles, withVariant } from "../../src/demo/variants.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { compareTrees, DeriveError, readTree } from "./derive.mjs";
 import { deriveVariants, readVariantSteps } from "./variants.mjs";

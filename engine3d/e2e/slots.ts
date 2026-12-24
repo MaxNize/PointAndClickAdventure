@@ -1,12 +1,14 @@
 // Prüfseite für tools/check/steps/lampenplaetze.mjs: Geben feste Plätze (features/light/slots.ts) dasselbe Bild wie die
-// Lampen, für die sie stehen? Jeder Raum aus ROOMS auf einer kleinen Bühne, dazu eine zweite Lampe mit Schatten.
+// Lampen, für die sie stehen? Jeder Raum mit eigenem Licht auf einer kleinen Bühne, dazu eine zweite Lampe mit Schatten.
 import { BoxGeometry, DataUtils, Group, HalfFloatType, Mesh, PerspectiveCamera, PlaneGeometry, RenderTarget, Scene, SphereGeometry, Vector3, WebGPURenderer, type Light, type SpotLight } from "three/webgpu";
 import { float, lights as lightsNode, mrt, normalView, output, vec3, vec4 } from "three/tsl";
 import { buildLight, createSlotRig } from "../src/features/light/rig.ts";
-import { ROOMS } from "../src/features/light/rooms.ts";
+import { lightRooms } from "../src/features/light/rooms.ts";
 import { roomLamps } from "../src/features/light/seats.ts";
 import type { LightSpec } from "../src/features/light/values.ts";
 import { RoomMaterial } from "../src/materials/roomMaterial.ts";
+import { composeRooms } from "../src/world/room3d.ts";
+import { readWorldFiles } from "../src/world/worldFiles.ts";
 import { nextFrame } from "./frames.ts";
 
 const SIZE = 256;
@@ -22,7 +24,7 @@ export async function compareSlots(forceWebGL: boolean): Promise<SlotCheck[]> {
   await renderer.init();
   renderer.shadowMap.enabled = true;
   renderer.setMRT(mrt({ output, normal: vec4(normalView, 1) }));
-  for (const values of ROOMS) {
+  for (const values of lightRooms(composeRooms(readWorldFiles()).rooms)) {
     const main = roomLamps(values, true).find((l) => l.shadow)!, [x, , z] = main.target ?? [5, 0, 2], near: [number, number, number] = [x - 2, 3, z + 1.5];
     // Rot und schwach genug, dass kein Farbwert über 1 geht: Dort sähe der Vergleich nichts.
     const second: LightSpec = { name: "zweite", type: "spot", position: near, target: [x + 0.4, 0, z], color: 0xff4020, intensity: 9, range: 9, angle: 30, soft: 0.5, shadow: true };

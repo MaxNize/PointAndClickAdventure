@@ -8,6 +8,7 @@ import { ROOT } from "../lib/alias.mjs";
 import { lightKey } from "../licht/key.mjs";
 import { copyFigures } from "../spielfiguren.mjs";
 import { gameNamed } from "../lib/games.mjs";
+import { allRooms, roomTriangles } from "./steps/assets.mjs";
 import inhalt from "./steps/inhalt.mjs";
 import licht from "./steps/licht.mjs";
 import room3d from "./steps/room3d.mjs";
@@ -78,6 +79,45 @@ test("FA-E-39: der Schritt „room3d“ prüft auch das andere Spiel und meldet 
   write("world3d/zimmer/base.json", FILES[BASE]);
   write("content3d/rooms/zimmer/room.json", FILES[ZIMMER]);
   assert.deepEqual(await codes(room3d), ["game.room-duplicate"]);
+});
+
+test("FA-E-39: ein Raumordner ohne base.json oder mit unbekanntem Namen ist ein Fehler", async (t) => {
+  const { root, full, fill, write, codes } = project(t);
+  fill();
+  write("hauptspiel/world3d/zimmr/kessel.json", { schemaVersion: 1 });
+  assert.deepEqual(await codes(room3d), ["room3d.base-missing"]);
+  assert.match(room3d.run({ root }).errors[0], /„zimmr“ fehlt base\.json.*Meintest du „zimmer“/);
+  write("hauptspiel/world3d/zimmr/base.json", { ...FILES[BASE], id: "zimmr" });
+  assert.deepEqual(await codes(room3d), ["room3d.room-unknown"]);
+  fs.rmSync(full("hauptspiel/world3d"), { recursive: true });
+  assert.deepEqual(await codes(room3d), ["room3d.base-missing"]);
+});
+
+test("FA-E-39, FA-E-35: eigene Figuren und Nachtbilder eines Spiels müssen zum selben Schema passen wie der Vorrat", async (t) => {
+  const { root, fill, write, codes } = project(t), vita = JSON.parse(fs.readFileSync(path.join(ROOT, "world3d/figuren/vita.json"), "utf8")), FIGURE = "hauptspiel/world3d/figuren/vita.json";
+  fill();
+  // Der Vorrat selbst zählt hier nicht, ihn prüft der Schritt `figuren`.
+  write("world3d/figuren/vita.json", { id: "vita" });
+  write(FIGURE, vita);
+  assert.deepEqual(await codes(inhalt), []);
+  write(FIGURE, { ...vita, hoehe: 2 });
+  assert.deepEqual(await codes(inhalt), ["room3d.invalid"]);
+  assert.match(inhalt.run({ root }).errors[0], /^hauptspiel: world3d\/figuren\/vita\.json/);
+  write(FIGURE, { ...vita, id: "vitta" });
+  assert.deepEqual(await codes(inhalt), ["room3d.id-mismatch"]);
+  write(FIGURE, vita);
+  write("hauptspiel/world3d/figurenlook/stufen.json", {});
+  write("hauptspiel/world3d/figurenlook/stufe.json", {});
+  assert.ok((await codes(inhalt)).includes("figure.look-unknown"));
+  assert.ok((await codes(inhalt)).length > 1);
+  write("hauptspiel/world3d/effekte/stimmung.json", {});
+  assert.deepEqual(await codes(room3d), ["effects.file-unknown"]);
+});
+
+test("FA-E-39, FA-E-32: die Dreiecke je Raum nennen auch Räume des anderen Spiels", (t) => {
+  const { root, fill } = project(t);
+  fill();
+  assert.deepEqual(roomTriangles(allRooms(root), new Map([["zimmer-huelle", 120]])), ["zimmer 120"]);
 });
 
 test("FA-E-39, FA-E-34: der Schritt „licht“ prüft auch Räume des anderen Spiels", async (t) => {

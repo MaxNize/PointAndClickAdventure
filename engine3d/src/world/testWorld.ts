@@ -4,11 +4,13 @@ import { loadContent } from "@engine/core/content/load.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
-import { playerFiles } from "../app/variants.ts";
+import { playerFiles } from "../demo/variants.ts";
+import { lightRooms, setLitRooms } from "../features/light/rooms.ts";
 import { loadGame } from "./loadGame.ts";
 
 const demo = loadGame(GAMES.demo);
-export const { content, worlds } = demo;
+export const { content, worlds, rooms } = demo;
+setLitRooms(lightRooms(rooms));
 /** `as`: Inhalt mit einer anderen Spielfigur. Er kommt wie bei der Wahl auf dem Titel erst nach dem Start herein. */
 export function newRuntime(room = "werkstatt", as = content) {
   const runtime = createRuntime(content, { room, spawn: Object.keys(content.rooms.get(room)!.def.spawns)[0]! });

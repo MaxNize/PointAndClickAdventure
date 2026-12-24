@@ -2,7 +2,7 @@
 // Benutzt von scenes/{figur,bogen,gang}.ts.
 import { Color, PMREMGenerator, PerspectiveCamera, Scene, Vector3, type DirectionalLight, type LightsNode } from "three/webgpu";
 import { lights as lightsNode } from "three/tsl";
-import { WERKSTATT } from "../features/light/rooms.ts";
+import { WERKSTATT } from "./workshopLight.ts";
 import { createRoomRig } from "../features/light/rig.ts";
 import { createLibrary, type Library } from "../materials/library.ts";
 import { setNightLook } from "../materials/night.ts";

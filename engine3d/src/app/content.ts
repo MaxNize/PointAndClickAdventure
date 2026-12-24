@@ -1,9 +1,12 @@
 // Inhalt und Räume des gewählten Spiels für den Browser. Fehler brechen den Start ab, denn beides ist eingecheckt und geprüft.
+import extras from "@game";
 import built from "virtual:built-assets";
 import { browserContentFiles } from "@engine/adapters/browserContent.ts";
-import type { ContentIndex } from "@engine/core/content/load.ts";
+import type { ContentFiles, ContentIndex } from "@engine/core/content/load.ts";
 import { validateContent } from "@engine/core/content/validate.ts";
 import { withStandIns } from "../content/standInSvg.ts";
+import { lightRooms } from "../features/light/rooms.ts";
+import type { RoomLight } from "../features/light/values.ts";
 import { figureSchema, type FigureSpec } from "../world/characterRig.ts";
 import { composeEffects, type ChangeLook } from "../world/effects.ts";
 import { formatIssue } from "../world/issues.ts";
@@ -11,18 +14,19 @@ import { composeRooms } from "../world/room3d.ts";
 import type { Room3D } from "../world/schema.ts";
 import { nightLookSchema, type NightLook } from "../world/nightLook.ts";
 import { readEffectFiles, readFigureFiles, readNightLook, readWorldFiles } from "../world/worldFiles.ts";
-import withoutGuest from "../../spielfigur3d/lio-ohne-gast.json" with { type: "json" };
-import vita from "../../spielfigur3d/vita.json" with { type: "json" };
-import { playerFiles, type PlayerId } from "./variants.ts";
 
-export type GameContent = { /** Inhalt, mit dem das Spiel lädt: der von Lio */ content: ContentIndex; /** Inhalt je Spielfigur, für `runtime.replaceContent` vor dem Start */ variants: ReadonlyMap<PlayerId, ContentIndex>; worlds: Map<string, Room3D>; /** Angaben zum Skelett je Figur */ figures: Map<string, FigureSpec>; /** Aussehen der dunklen Figuren */ nightLook: NightLook; /** Stoffe für Verwandlungen */ looks: ReadonlyMap<string, ChangeLook> };
+export type GameContent = { /** Inhalt, mit dem das Spiel lädt: der der ersten Spielfigur */ content: ContentIndex; /** Inhalt je Spielfigur, für `runtime.replaceContent` vor dem Start */ variants: ReadonlyMap<string, ContentIndex>; worlds: Map<string, Room3D>; /** Lichtwerte der Räume, die eigene haben */ lit: RoomLight[]; /** Angaben zum Skelett je Figur */ figures: Map<string, FigureSpec>; /** Aussehen der dunklen Figuren */ nightLook: NightLook; /** Stoffe für Verwandlungen */ looks: ReadonlyMap<string, ChangeLook> };
+
+const ownPlayer = (files: ContentFiles) => (files["content/game.json"] as { player?: string } | undefined)?.player ?? "";
+/** Wen man spielen kann. Steht schon vor dem Laden fest, denn gewählt wird auf dem Titel. */
+export const playerIds = (): string[] => extras.players?.faces.map((f) => f.id) ?? [ownPlayer(browserContentFiles().files)];
 
 export function loadGameContent(): GameContent {
   const figures = new Map(Object.entries(readFigureFiles()).map(([id, json]) => [id, figureSchema.parse(json)]));
-  const files = browserContentFiles(), sources = playerFiles(withStandIns(files.files), { vita, withoutGuest }, built.includes("vita") && figures.has("vita"));
-  const lio = validateContent(sources.lio), asVita = validateContent(sources.vita);
+  const { files, errors } = browserContentFiles(), all = withStandIns(files), sources = extras.players?.files(all, (id) => built.includes(id) && figures.has(id)) ?? { [ownPlayer(all)]: all };
+  const loaded = Object.entries(sources).map(([id, own]) => [id, validateContent(own)] as const), variants = new Map(loaded.map(([id, { content }]) => [id, content]));
   const { rooms, issues } = composeRooms(readWorldFiles());
-  const problems = [...[...files.errors, ...lio.errors, ...asVita.errors].map((e) => `${e.code} ${e.file}: ${e.message}`), ...issues.filter((i) => i.level === "error").map(formatIssue)];
+  const problems = [...[...errors, ...loaded.flatMap(([, own]) => own.errors)].map((e) => `${e.code} ${e.file}: ${e.message}`), ...issues.filter((i) => i.level === "error").map(formatIssue)];
   if (problems.length) throw new Error(`Inhalt ungültig:\n${problems.join("\n")}`);
-  return { content: lio.content, variants: new Map([["lio", lio.content], ["vita", asVita.content]]), worlds: new Map([...rooms].map(([id, r]) => [id, r.room])), figures, nightLook: nightLookSchema.parse(readNightLook()), looks: composeEffects(readEffectFiles()).effects.looks };
+  return { content: loaded[0]![1].content, variants, worlds: new Map([...rooms].map(([id, r]) => [id, r.room])), lit: lightRooms(rooms), figures, nightLook: nightLookSchema.parse(readNightLook()), looks: composeEffects(readEffectFiles()).effects.looks };
 }

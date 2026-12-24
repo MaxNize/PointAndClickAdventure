@@ -3,7 +3,7 @@
 import type { Box3, PerspectiveCamera} from "three/webgpu";
 import { BackSide, BoxGeometry, CircleGeometry, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, PMREMGenerator, Scene, Vector3, type Texture, type WebGPURenderer } from "three/webgpu";
 import { color, float, fract, max, mix, positionWorld, screenUV, smoothstep, vec2, fwidth } from "three/tsl";
-import { WERKSTATT } from "../features/light/rooms.ts";
+import { WERKSTATT } from "./workshopLight.ts";
 import type { LightSpec } from "../features/light/values.ts";
 import type { ViewerOptions, ViewName } from "./options.ts";
 

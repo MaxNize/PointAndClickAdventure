@@ -5,4 +5,4 @@ export function packageDir(name: string): string;
 export const GAME: Game;
 export const CONTENT_DIR: string;
 export const WORLD_DIR: string;
-export const ALIAS: Record<"@engine" | "@content" | "@world", string>;
+export const ALIAS: Record<"@engine" | "@content" | "@world" | "@game", string>;
