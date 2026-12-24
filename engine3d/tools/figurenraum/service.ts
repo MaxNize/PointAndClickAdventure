@@ -61,26 +61,30 @@ function store(root: string, { names, files }: Upload): { key: string; box: stri
   return { key, box };
 }
 
-/** Alte Lieferungen gehen, damit der Ordner nicht wächst. */
-function tidy(root: string): void {
+/** Was nach der Prüfung niemand mehr braucht, und alte Lieferungen, damit der Ordner nicht wächst. */
+function tidy(root: string, box: string): void {
+  for (const part of ["eingang", "lieferung"]) fs.rmSync(path.join(box, part), { recursive: true, force: true });
   const folder = path.join(root, FOLDER), all = fs.readdirSync(folder).map((name) => path.join(folder, name)).map((dir) => ({ dir, at: fs.statSync(dir).mtimeMs })).sort((a, b) => b.at - a.at);
   for (const { dir } of all.slice(KEEP)) fs.rmSync(dir, { recursive: true, force: true });
 }
 
 const read = <T>(file: string): T | undefined => { try { return JSON.parse(fs.readFileSync(file, "utf8")) as T; } catch { return undefined; } };
 
-/** Startet die Prüfung und beendet sie, wenn niemand mehr auf sie wartet. */
+/** Startet die Prüfung und beendet sie, wenn niemand mehr auf sie wartet. Nach `stop` startet nichts mehr. */
 function runner(root: string) {
   const running = new Set<ChildProcess>();
+  let stopped = false;
   return {
+    stopped: () => stopped,
     run: (args: readonly string[]) => new Promise<string>((done) => {
+      if (stopped) return done("");
       const child = spawn(process.execPath, ["--import", "./tools/lib/alias.mjs", "tools/figurenraum/inspect.ts", ...args], { cwd: root, timeout: PATIENCE }); let out = "";
       running.add(child);
       for (const pipe of [child.stdout, child.stderr]) pipe.on("data", (d: Buffer) => { out = (out + d.toString()).slice(-2000); });
       child.on("error", (e) => { out += e.message; });
       child.on("close", () => { running.delete(child); done(out.trim()); });
     }),
-    stop() { for (const child of running) child.kill(); },
+    stop() { stopped = true; for (const child of running) child.kill(); },
   };
 }
 
@@ -108,9 +112,10 @@ async function receive(root: string, req: IncomingMessage, res: ServerResponse, 
   res.on("close", work.stop);
   try {
     const { key, box } = store(root, await uploadOf(req, most)), figures = await examine(key, box, work);
-    for (const part of ["eingang", "lieferung"]) fs.rmSync(path.join(box, part), { recursive: true, force: true });
-    fs.writeFileSync(path.join(box, "ergebnis.json"), JSON.stringify({ figures }));
-    tidy(root);
+    // Abgebrochen ist kein Ergebnis, das jemand noch einmal holen dürfte
+    if (!work.stopped()) fs.writeFileSync(path.join(box, "ergebnis.json"), JSON.stringify({ figures }));
+    // Hält gerade ein anderes Programm eine Datei fest, bleibt sie liegen. Das Ergebnis geht vor
+    try { tidy(root, box); } catch (e) { console.warn(`Figurenraum: Aufräumen übersprungen (${(e as Error).message})`); }
     return { figures };
   } finally { busy.now = false; }
 }

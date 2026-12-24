@@ -20,7 +20,7 @@ export const ADVICE: Readonly<Record<string, string>> = {
   "figure.cloth-rule": `Diese Art Stoff kennt das Spiel noch nicht. Bekannt sind rock, schoss, schuerze, umhang, stola_l, stola_r, hair und bart. Passt einer davon, nenne die Kette so. ${DEVELOPER}`,
   "figure.cloth-accept": `Eine Ausnahme für den Stoff, die im Spiel zu dieser Figur steht, ist zu groß. ${DEVELOPER}`,
   "figure.gait-walk": "Der Gang (walk) fehlt, oder ihm fehlt die Schrittlänge. Trag beim Export unter „stride“ ein, wie viele Meter ein ganzer Schrittzyklus schafft.",
-  "figure.gait-sole": "Im Gang berührt ein Fuß nie den Boden. Stell die Figur mit den Sohlen auf die Höhe 0.",
+  "figure.gait-sole": "In der Ruhehaltung steht ein Fuß nicht auf dem Boden. Stell die Figur dort mit beiden Sohlen auf Höhe 0 und exportiere sie noch einmal. An der Bewegung walk liegt es nicht.",
   "figure.gait-reach": `Beim Gehen müsste das Bein länger sein, als es ist. Mach die Schritte kürzer. ${DEVELOPER}`,
   "figure.gait-slip": "Der Fuß rutscht beim Gehen. Halte ihn vom Aufsetzen bis zum Abheben fest am Boden, oder gleiche die Schrittlänge „stride“ an.",
   "figure.gait-accept": `Eine Ausnahme für den Gang, die im Spiel zu dieser Figur steht, ist zu groß. ${DEVELOPER}`,
@@ -50,14 +50,18 @@ const RULE = "delivery.rule", BY_TEXT: readonly (readonly [RegExp, string])[] = 
   [/Fuß rutscht/, ADVICE["figure.gait-slip"]!],
   [/walk ohne extras\.stride/, ADVICE["figure.gait-walk"]!],
   [/Sohle steckt|Keine Sohle/, "Die Füße stehen nicht richtig auf dem Boden. In Ruhe und in jeder Bewegung ist die Sohle auf Höhe 0."],
-  [/breit in Ruhe/, "Die Figur ist breiter, als figur.json unter „maxWidth“ sagt. Gleiche die Zahl an."],
+  [/breit in Ruhe/, `Die Figur ist in Ruhe breiter, als das Spiel für sie vorsieht. „maxWidth“ in deiner figur.json ändert daran nichts, die Zahl steht im Spiel. ${DEVELOPER}`],
   [/durch den Rock|im Rock|durch die Schleppe/, ADVICE["figure.cloth"]!],
   [/^Clip „.*“ (fehlt|dauert)/, "Eine Bewegung fehlt oder ist anders lang als unter „clips“ in figur.json. Gleiche beides an."],
   [/kein Gelenk „|Kette .* gibt es nicht/, "figur.json nennt unter „chains“ oder „capsules“ ein Gelenk, das das Skelett nicht hat. Berichtige den Namen."],
 ];
 
+/** `figure.override-unused` meldet auch, dass eine hingenommene Schwäche weg ist. Dann ist die Figur besser geworden und mit der Anpassung gebaut. */
+const NO_LONGER_NEEDED = /der Eintrag kann weg$/, BETTER = "Gute Nachricht: An dieser Stelle ist die Figur jetzt in Ordnung, die Ausnahme, die im Spiel dafür steht, braucht sie nicht mehr. An deiner Lieferung ist dafür nichts zu tun. Sag der Entwicklung Bescheid, sie streicht die Ausnahme. Bis dahin bleibt die Ampel rot.";
+
 /** Rat zu einer Meldung. Beim unlesbaren Modell sagt der Text oft mehr als der Code. */
 function adviceFor(code: string, detail: string): string | undefined {
+  if (code === "figure.override-unused" && NO_LONGER_NEEDED.test(detail)) return BETTER;
   const byCode = ADVICE[code], byText = BY_TEXT.find(([pattern]) => pattern.test(detail))?.[1];
   return code === "delivery.unreadable" ? byText ?? byCode : byCode ?? byText;
 }

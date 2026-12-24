@@ -59,7 +59,7 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 
 | Code | Bedeutung |
 |---|---|
-| `figure.source-missing`, `figure.source-invalid` | Datei fehlt, liegt in der ZIP-Datei zweimal, oder ihr Inhalt passt nicht zum Schema. Auch, wenn in `HERKUNFT.md` Datum oder Summen fehlen |
+| `figure.source-missing`, `figure.source-invalid` | Datei fehlt, liegt in der ZIP-Datei zweimal, ihr Inhalt passt nicht zum Schema, oder die GLB verweist auf andere Dateien statt alles einzubetten. Auch, wenn in `HERKUNFT.md` Datum oder Summen fehlen |
 | `figure.source-changed` | Datei in `quelle/` anders als in `HERKUNFT.md` |
 | `figure.own-asset` | `assets-src/<id>` ist ein eigenes Asset, etwa `vita`. Der Import überschreibt es nicht, mit `--alle` übergeht er es |
 | `figure.role-unknown` | GLB und `materialien.json` nennen verschiedene Materialien, oder Leuchtendes hat keine Farbe |
@@ -84,4 +84,4 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 
 **Ganze Lieferung prüfen, ohne etwas zu übernehmen:** `npm run figur -- <ordner> --alle --nur-pruefen --bericht` baut jede Figur nach `assets-out/pruefung/` und gibt ihr dort in `bericht.md` eine Ampel: rot nähme `check` nicht an, gelb hat Warnungen. Bilder: `viewer.html?scene=bogen&figuren=<id>,<id>`. Der Ordner darf danach weg.
 
-**Ohne Terminal prüfen:** Im Figurenraum (`npm run figurenraum`) zieht man die Lieferung in den Browser. Dahinter steht derselbe Weg: `tools/figurenraum/service.ts` nimmt die Dateien nur im Entwicklungsserver und nur von der eigenen Seite an, `inspect.ts` baut und prüft in einem eigenen Prozess mit `adopt` und `verdictOf`. Alles landet unter `assets-out/pruefung/figurenraum/<summe>/`, die letzten zehn Lieferungen bleiben. Zwei Dinge sind anders: Passt `anpassung.json` nicht mehr oder ist die Figur ein eigenes Asset, zeigt der Raum sie rot ohne die Anpassungen, statt abzubrechen. Und die Kennung kommt aus dem Steckbrief, nicht vom Namen des Ordners. Bekommt eine Regel einen neuen Code, gehört ein Satz dazu in `src/figurenraum/lieferungTexte.ts`, ein Test besteht darauf.
+**Ohne Terminal prüfen:** Im Figurenraum (`npm run figurenraum`) zieht man die Lieferung in den Browser. Dahinter steht derselbe Weg: `tools/figurenraum/service.ts` nimmt die Dateien nur im Entwicklungsserver und nur von der eigenen Seite an, `inspect.ts` baut und prüft in einem eigenen Prozess mit `adopt` und `verdictOf`. Alles landet unter `assets-out/pruefung/figurenraum/<summe>/`, die letzten zehn Lieferungen bleiben, höchstens 60 Figuren gehen auf einmal. `vite build` nimmt `pruefung/` nicht mit. Zwei Dinge sind anders: Passt `anpassung.json` nicht mehr oder ist die Figur ein eigenes Asset, zeigt der Raum sie rot ohne die Anpassungen, statt abzubrechen. Und die Kennung kommt aus dem Steckbrief, nicht vom Namen des Ordners. Bekommt eine Regel einen neuen Code, gehört ein Satz dazu in `src/figurenraum/lieferungTexte.ts`, ein Test besteht darauf.

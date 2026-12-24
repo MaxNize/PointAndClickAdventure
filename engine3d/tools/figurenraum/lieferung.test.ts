@@ -69,6 +69,24 @@ test("FA-DEV-28: Jeder Fehlercode einer Lieferung hat einen Satz, Unbekanntes ze
   assert.deepEqual(messageFor("figure.meshes: 22 Netze, erlaubt sind 20"), { code: "figure.meshes", text: `${ADVICE["figure.meshes"]} Genauer: 22 Netze, erlaubt sind 20` });
 });
 
+test("FA-DEV-28: Eine überholte Ausnahme ist eine gute Nachricht, eine Anpassung ins Leere nicht", () => {
+  const rules = fs.readFileSync(path.join(ROOT, "tools/check/figureRules.ts"), "utf8"), harmless = [...rules.matchAll(/`(figure\.override-unused: [^`]*)`/g)].map((m) => m[1]!);
+  assert.equal(harmless.length, 2);
+  for (const raw of harmless) { const said = messageFor(raw).text; assert.match(said, /^Gute Nachricht: .*nichts zu tun/, raw); assert.doesNotMatch(said, /ohne die Anpassung|alten Namen/); }
+  assert.match(messageFor("figure.override-unused: anpassung.json nennt hut, das gibt es in der Quelle nicht").text, /alten Namen.*ohne die Anpassung/);
+});
+
+test("FA-DEV-28: Vergebene Namen und zu viele Figuren werden mit Grund abgelehnt", () => {
+  for (const name of ["figuren", "ergebnis", "con", "nul", "aux", "prn", "com1", "lpt9"]) {
+    const [one] = packagesOf(sentIn(name, { [`${ID}.glb`]: undefined, [`${name}.glb`]: original[`${ID}.glb`], "steckbrief.json": bytes(text("steckbrief.json").replace(ID, name)) }));
+    assert.deepEqual([one!.id, one!.errors.length, one!.warnings], ["figur", 1, []], name);
+    assert.match(one!.errors[0]!, new RegExp(`„${name}“ ist als id vergeben`));
+  }
+  const many = (count: number) => () => packagesOf(Array.from({ length: count }, (_, i) => ({ path: `l/person-${i}/steckbrief.json`, bytes: bytes(`{"id":"person-${i}"}`) })));
+  assert.equal(many(60)().length, 60);
+  assert.throws(many(61), /delivery\.too-large: 61 Figuren, höchstens 60/);
+});
+
 test("FA-DEV-28: Regeln ohne eigenen Code bekommen auch einen verständlichen Satz", () => {
   for (const raw of ["Gelenke fehlen: jaw", "150 Gelenke, erlaubt sind 140", "Clip „walk“: Fuß rutscht 2.2 cm, erlaubt ist 1", "walk ohne extras.stride", "Clip „idle“: Sohle steckt 9 mm im Boden", "60.0 cm breit in Ruhe, erlaubt sind 45", "Clip „x“ fehlt", "Figur a: kein Gelenk „b“"]) {
     const { code, text: said } = messageFor(raw);

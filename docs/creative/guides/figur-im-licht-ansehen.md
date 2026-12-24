@@ -38,7 +38,7 @@ Nach einem `git pull` kann er wieder einiges bauen. Meldet er fehlende Pakete, h
      steckbrief.json     Name, Leuchtfarbe, Bewegungen
    ```
 
-2. Zieh den Ordner oder die ZIP-Datei in den Browser. Mehrere Figuren auf einmal gehen auch, jede in ihrem eigenen Ordner.
+2. Zieh den Ordner oder die ZIP-Datei in den Browser. Mehrere Figuren auf einmal gehen auch, höchstens 60, jede in ihrem eigenen Ordner.
 3. Die Prüfung dauert etwa eine halbe Minute. Dann steht sie im Raum, mit einer Ampel:
 
 | Ampel | Bedeutung |

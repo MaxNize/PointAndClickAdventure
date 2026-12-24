@@ -8,7 +8,7 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 |---|---|
 | `gear.spec`, `gear.bore`, `gear.hub`, `gear.helix`, `gear.face`, `gear.axes`, `gear.undercut`, `gear.pointed`, `gear.mismatch`, `gear.interference`, `gear.contact` | Diese Zahnräder kann es so nicht geben. Der Text nennt den Ausweg |
 | `belt.overlap` | Zwei Riemenscheiben berühren sich |
-| `figure.source-missing`, `figure.source-invalid`, `figure.source-changed` | Datei einer gelieferten Figur fehlt, liegt in der ZIP-Datei zweimal, passt nicht zum Schema oder nicht zur Summe in `HERKUNFT.md` |
+| `figure.source-missing`, `figure.source-invalid`, `figure.source-changed` | Datei einer gelieferten Figur fehlt, liegt in der ZIP-Datei zweimal, passt nicht zum Schema oder nicht zur Summe in `HERKUNFT.md`, oder die GLB verweist auf andere Dateien |
 | `figure.own-asset` | Unter dieser `id` gibt es schon ein eigenes Asset. `npm run figur` überschreibt es nicht |
 | `figure.role-unknown`, `figure.part-twice`, `figure.skin-mismatch` | Material ohne Angaben oder Farbe, ein Material an zwei Netzen, oder Gelenke passen nicht |
 | `figure.override-unused`, `figure.prop-lift` | `anpassung.json` nennt etwas, das es nicht gibt oder das nichts bewirkt, oder eine Requisite lässt sich nicht so weit anheben |
@@ -25,7 +25,7 @@ Der Figurenraum zeigt zu jedem Code einen Satz für Creative (`src/figurenraum/l
 |---|---|
 | `delivery.name-mismatch` | Ordner oder ZIP-Datei heißt anders als die Figur im Steckbrief (Warnung) |
 | `delivery.unreadable`, `delivery.rule` | Das Modell lässt sich nicht lesen, oder es verletzt eine Figurenregel, die noch keinen eigenen Code hat |
-| `delivery.path-forbidden`, `delivery.too-large`, `delivery.origin-forbidden`, `delivery.request-invalid` | Der Server nimmt die Lieferung nicht an: Pfad führt aus der ZIP-Datei heraus, zu groß, Anfrage von einer fremden Seite oder unvollständig |
+| `delivery.path-forbidden`, `delivery.too-large`, `delivery.origin-forbidden`, `delivery.request-invalid` | Der Server nimmt die Lieferung nicht an: Pfad führt aus der ZIP-Datei heraus, zu groß oder über 60 Figuren, Anfrage von einer fremden Seite oder unvollständig |
 | `delivery.busy`, `delivery.check-failed`, `delivery.server-gone`, `delivery.gone` | Es läuft noch eine Prüfung, sie brach ab, der Server antwortet nicht, oder die Lieferung ist schon weggeräumt |
 
 ## Im Spiel

@@ -10,6 +10,7 @@ import { ROOT } from "../lib/alias.mjs";
 import { adopt, write } from "./adopt.ts";
 import { mergeFigure } from "./derive.ts";
 import { openInbox } from "./inbox.ts";
+import { refuseLinks } from "./oneFile.ts";
 import { readZip } from "./zip.ts";
 
 const ID = "unbekannte-person", QUELLE = path.join(ROOT, "assets-src", ID, "quelle");
@@ -46,6 +47,28 @@ test("FA-E-35: ZIP: dieselbe Datei in zwei Ordnern bricht ab, bei Dateien, die n
   const twice = (name: string) => zip([[`alt/${name}`, Buffer.from("alt"), false], [`neu/${name}`, Buffer.from("neu"), false]]);
   assert.throws(() => readZip(twice("figur.json"), ["figur.json"]), /figure\.source-invalid: figur\.json liegt mehrfach .*neu\/figur\.json/);
   assert.deepEqual(readZip(twice(".DS_Store"), ["figur.json"]), {});
+});
+
+/** GLB mit anderem JSON-Teil, sonst unverändert */
+function relinked(glb: Uint8Array, change: (json: { buffers: object[]; images?: object[] }) => void): Buffer {
+  const old = Buffer.from(glb), length = old.readUInt32LE(12), json = JSON.parse(old.subarray(20, 20 + length).toString()) as { buffers: object[] };
+  change(json);
+  let head = JSON.stringify(json);
+  while (Buffer.byteLength(head) % 4) head += " ";
+  const out = Buffer.concat([old.subarray(0, 20), Buffer.from(head), old.subarray(20 + length)]);
+  out.writeUInt32LE(out.length, 8); out.writeUInt32LE(Buffer.byteLength(head), 12);
+  return out;
+}
+
+test("FA-DEV-28: Verweist eine GLB auf andere Dateien, lehnt der Import sie ab, ohne etwas abzurufen", async (t) => {
+  const { root, files, clean } = project(), name = `${ID}.glb`, asked = t.mock.method(globalThis, "fetch", () => Promise.reject(new Error("kein Abruf")));
+  const adoptWith = (change: Parameters<typeof relinked>[1]) => adopt(root, ID, { ...files, [name]: relinked(files[name]!, change) }, "01.01.2027");
+  try {
+    await assert.rejects(adoptWith((j) => { j.buffers.push({ byteLength: 4, uri: "http://127.0.0.1:9/daten.bin" }); }), /figure\.source-invalid: unbekannte-person\.glb verweist auf eine andere Datei .*daten\.bin/);
+    await assert.rejects(adoptWith((j) => { j.images = [{ uri: "haut.png" }]; }), /figure\.source-invalid: .*haut\.png/);
+    assert.equal(asked.mock.callCount(), 0);
+    assert.doesNotThrow(() => refuseLinks(name, relinked(files[name]!, (j) => { j.images = [{ uri: "data:image/png;base64,AA==" }]; })));
+  } finally { clean(); }
 });
 
 test("FA-E-35: Zweiter Lauf schreibt nichts, eine neue Fassung nennt ihre Änderungen und lässt Handarbeit stehen", async () => {

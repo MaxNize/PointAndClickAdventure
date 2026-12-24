@@ -4,6 +4,9 @@ export const DATA_FILES = ["figur.json", "materialien.json", "steckbrief.json"] 
 /** So viel darf eine Lieferung haben, gepackt wie ausgepackt. Eine Figur hat um die 2 MB. */
 export const MAX_BYTES = 300 * 1024 * 1024;
 
+/** So viele Figuren prüft der Figurenraum auf einmal. Die ganze Besetzung hat 57. */
+export const MAX_FIGURES = 60;
+
 export const baseOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 /** Vorschaubilder, Arbeitsdateien und was macOS dazulegt, bleiben liegen. */
 export function belongs(path: string): boolean {
