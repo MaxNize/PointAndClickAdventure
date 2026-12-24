@@ -40,6 +40,7 @@ export const COLUMNS: readonly (readonly Group[])[] = [
       { from: "grafik", key: "glass", label: "Glas", choices: ONOFF, hint: "bricht das Bild dahinter" },
       { from: "grafik", key: "sheen", label: "Samt", choices: ONOFF, hint: "schimmert im Licht" },
       { from: "grafik", key: "heat", label: "Hitzeflimmern", choices: ONOFF, hint: "über Kessel und Dampf" },
+      { from: "grafik", key: "motion", label: "Motion Blur", choices: ONOFF, hint: "nur Gegenstände und Figuren" },
       { from: "grafik", key: "dof", label: "Tiefenschärfe", choices: ONOFF, hint: "nur in Nahaufnahmen" },
       { from: "grafik", key: "anisotropy", label: "Anisotrope Filterung", choices: [[1, "Aus"], [2, "2x"], [4, "4x"], [8, "8x"]] },
     ] },

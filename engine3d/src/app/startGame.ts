@@ -40,6 +40,7 @@ import type { GameOptions } from "./options.ts";
 import { PLAYERS, type PlayerStore } from "./playerStore.ts";
 import { createRuntimeHost } from "./runtimeHost.ts";
 import { createSettings } from "./settings.ts";
+import { setViewControls } from "./viewControls.ts";
 
 export type { Game } from "./game.ts";
 
@@ -181,9 +182,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     camera.updateMatrixWorld();
     lightShafts(dtSec);
     contactLight(dtSec);
-    pipeline.controls.exposure.value = viewState.exposure * viewState.light;
-    pipeline.controls.focusDistance.value = viewState.focusDistance;
-    pipeline.controls.blur.value = viewState.blur;
+    setViewControls(pipeline.controls, viewState, dtSec);
     for (const listener of listeners) listener(t);
     highlight.update(dtSec);
     pipeline.render();

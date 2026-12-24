@@ -1,5 +1,5 @@
 // Alles, was hinter dem Hauptpass kommt: Verdeckung, Kontaktschatten, Spiegelung, Lichtbahnen und Tiefenschärfe in Innenauflösung, dann
-// Kantenglättung auf Ausgabegröße (antialias.ts), Leuchten, Vignette. Was rauscht, liegt vor ihr, damit es mitgeglättet wird. Die Tiefenschärfe
+// Kantenglättung auf Ausgabegröße (antialias.ts), Bewegungsunschärfe, Leuchten, Vignette. Was rauscht, liegt vor ihr, damit es mitgeglättet wird. Die Tiefenschärfe
 // liegt davor, weil sie in Ausgabegröße mehr als doppelt so viel kostet. Der Hauptpass gehört pipeline.ts und bleibt, wenn
 // hier ein Effekt dazukommt oder wegfällt.
 import type { Camera, Node, NodeBuilder, NodeFrame, PassNode, PerspectiveCamera, TextureNode } from "three/webgpu";
@@ -12,6 +12,7 @@ import type { Controls } from "./controls.ts";
 import { SwitchableDof } from "./dof.ts";
 import { ContactNode, type ContactSource } from "./contact.ts";
 import { createMirror } from "./mirror.ts";
+import { MotionBlurNode, movingBlur, NO_BLUR, type MovingBlur } from "./motionBlur.ts";
 import type { Quality } from "./quality.ts";
 import { ShaftsNode, type ShaftSource } from "./shafts.ts";
 
@@ -42,8 +43,8 @@ export type Chain = {
 };
 
 /** Gleicher Schlüssel: Die Kette kann stehen bleiben, `tune` genügt. */
-export const chainKey = ({ ao: occlusion, godrays: rays, bloom: glow, dof: focus, ssr: mirror, contact, antialias }: Quality): string =>
-  [occlusion, rays, glow, focus, mirror, contact].map((on) => (on ? 1 : 0)).join("") + antialias;
+export const chainKey = ({ ao: occlusion, godrays: rays, bloom: glow, dof: focus, ssr: mirror, contact, motion, antialias }: Quality): string =>
+  [occlusion, rays, glow, focus, mirror, contact, motion].map((on) => (on ? 1 : 0)).join("") + antialias;
 
 /** Braucht die Kette die Normalen des Hauptpasses? */
 export const needsNormals = (q: Quality): boolean => q.ao !== null || q.ssr || q.contact;
@@ -61,7 +62,14 @@ export function buildOnce(node: BilateralBlurNode): BilateralBlurNode {
   return node;
 }
 
-export function buildChain({ scenePass, camera, controls, quality, shafts, contact, noTemporal, debug }: ChainOptions): Chain {
+/** Kantenglättung und dahinter die Bewegungsunschärfe, wenn die Stufe sie hat. Ohne Bewegungsvektoren gibt es beides nicht. */
+function smoothed(image: TextureNode, { scenePass, camera, controls, quality }: ChainOptions, own: <T extends object>(node: T) => T): { smoothing: Smoothing; blur: MovingBlur } {
+  const smoothing = own(createSmoothing(quality.antialias, { image, scenePass, camera }));
+  return { smoothing, blur: quality.motion ? movingBlur(own(new MotionBlurNode(scenePass, camera as PerspectiveCamera, controls.shutter))) : NO_BLUR };
+}
+
+export function buildChain(options: ChainOptions): Chain {
+  const { scenePass, camera, controls, quality, shafts, contact, noTemporal, debug } = options;
   const disposables: { dispose(): void }[] = [], tuners: ((q: Quality) => void)[] = [];
   const own = <T extends object>(node: T): T => { disposables.push(node as T & { dispose(): void }); return node; };
   const depth = scenePass.getTextureNode("depth"), color = scenePass.getTextureNode("output");
@@ -123,21 +131,22 @@ export function buildChain({ scenePass, camera, controls, quality, shafts, conta
   if (composed) image.name = "compose"; // landet als Bezeichner im Shader, deshalb nur ASCII
   if (quality.dof) image = own(new SwitchableDof(image, scenePass.getViewZNode(), controls.focusDistance, controls.blur)).getTextureNode();
   let result: Node<"vec4"> = image;
-  let smoothing: Smoothing | undefined;
+  let smoothing: Smoothing | undefined, seen: Node<"vec4"> = image, blur = NO_BLUR;
   if (!noTemporal) {
-    smoothing = createSmoothing(quality.antialias, { image, scenePass, camera });
-    disposables.push(smoothing);
+    ({ smoothing, blur } = smoothed(image, options, own));
     result = smoothing.image;
+    // Im letzten Durchgang gerechnet, ohne eigenen in Ausgabegröße. Das Leuchten nimmt das scharfe Bild, es ist ohnehin weich.
+    seen = blur.over(result, smoothing.at);
   }
   if (quality.bloom) {
     // Schwelle knapp unter 1, die helle Wand bleibt bei 0,7: Nur Leuchtakzente und Glanzlichter leuchten, nicht die helle Wand.
     const glow = own(bloom(result, controls.bloomStrength, 0.55, 0.95));
     tuners.push((q) => { if (q.bloom) glow.setResolutionScale(q.bloom.scale); });
-    result = result.add(glow as unknown as Node<"vec4">);
-  }
+    result = seen.add(glow as unknown as Node<"vec4">);
+  } else result = seen;
   const edge = screenUV.sub(0.5).length().smoothstep(0.35, 0.85).mul(controls.vignette).oneMinus();
   const output = debug === "velocity" ? vec4(scenePass.getTextureNode("velocity").rg.abs().mul(60), 0, 1) : vec4(result.rgb.mul(edge).mul(controls.exposure), 1);
   const tune = (q: Quality) => { for (const set of tuners) set(q); };
   tune(quality);
-  return { output, tune, beforeRender: (warm) => { march(warm); touch(warm); }, cut: () => smoothing?.cut(), ready: () => smoothing?.ready() ?? true, dispose() { for (const node of disposables) node.dispose?.(); } };
+  return { output, tune, beforeRender: (warm) => { march(warm); touch(warm); blur.warm(warm); }, cut: () => smoothing?.cut(), ready: () => smoothing?.ready() ?? true, dispose() { for (const node of disposables) node.dispose?.(); } };
 }
