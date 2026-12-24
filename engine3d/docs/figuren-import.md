@@ -1,0 +1,65 @@
+# Gelieferte Figur übernehmen
+
+Der Regelfall für neue Figuren: Eine Figur kommt fertig als Ordner oder ZIP mit `<id>.glb`, `figur.json`, `materialien.json` und `steckbrief.json`.
+
+```
+npm run figur -- <ordner|zip> [id …] [--alle] [--nur-pruefen] [--bericht]
+npm run check -- assets figuren
+npm run shot -- --scene viewer --query "scene=figur&figur=<id>" --view all --size 760x1280
+```
+
+Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt er „neu“, „gleich“ oder „geändert“, bei „geändert“ auch, was. Der letzte Befehl zeigt die Lieferung neben unserer Fassung, farbig und dunkel in drei Stufen, im Licht der Werkstatt.
+
+| Entsteht | |
+|---|---|
+| `assets-src/<id>/quelle/` | die vier Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab |
+| `assets-src/<id>/index.ts` | eine Zeile, bei jeder Figur dieselbe |
+| `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Kommt mit der Figur in den Inhalt des Spiels |
+| `world3d/figuren/<id>.json` | Angaben für die Laufzeit. `soul` ist die Leuchtfarbe, `maxWidth` ist nachgemessen |
+
+**Von Hand ändern:** `world3d/figuren/<id>.json` darf man bearbeiten. Eine neue Lieferung lässt stehen, was dort anders ist als in der alten, und nennt es. `met` und `known` setzt der Inhalt. Rollen einzelner Teile stehen in `assets-src/<id>/anpassung.json`:
+
+```json
+{ "schemaVersion": 1, "reach": "l", "parts": { "guertel_": { "material": "figur-leder", "dark": "figur-hell", "separate": true, "why": "Begründung" } } }
+```
+
+Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
+
+```json
+{ "schemaVersion": 1, "gait": { "timing": { "release": 0.56 }, "accept": 0.02, "why": "…" }, "props": { "prop_r": { "max": 0.07, "why": "…" } } }
+```
+
+- **`gait.timing`** setzt einzelne Zeiten des Gangs von Hand (`gait.ts`), den Rest sucht der Import. **`accept`** nimmt hin, dass der Fuß so viele Meter rutscht, und macht aus dem Fehler eine Warnung. Nur eintragen, wenn keine Korrektur gelingt.
+- **`props`** schiebt einen Stiel, der im Boden steckt, je Clip entlang seiner Achse durch die Faust nach oben, höchstens `max` Meter. Domus Lignum trägt seinen Besen so 4 bis 6 cm höher.
+
+`separate` lässt ein Teil ein Netz für sich, wie das `material` der `unbekannte-person`: Es trägt später die Farbe der Person.
+
+**Was der Import tut** (`assets-src/kit/import/`): Punkte, Normalen, Gewichte und Clips bleiben, wie sie sind. Ausnahmen sind die Beine im Gang und Requisiten aus `anpassung.json`.
+
+- **Rollen** (`roles.ts`): Das Material folgt aus Name und Angaben, die erste passende Zeile in `RULES` gilt. `game` wird die dunkle Fassung, ohne `game` ist ein Teil dunkel unsichtbar, mit `only` nur dunkel zu sehen. Leuchtendes trägt dunkel `leuchten-figur`, ein Programm für alle Figuren, seine Farbe steht als `extras.color` am Netz.
+- **Netze:** Teile mit gleichem Material, gleicher dunkler Fassung, Leuchtfarbe und -stärke, gleichem Schatten und gleichem `eigen` (`extras.own`) werden ein Netz. Bisher sind es 5 bis 17. Am Namen des Netzes hängen die `tones` in `world3d/figurenlook/stufen.json`.
+- **UV in Metern** (`uv.ts`, `hairUv.ts`), weil die Lieferung keine hat: Stoff und Leder je Dreieck aus der passenden Ebene, Haar entlang der Strähne.
+- **Verdeckung** in A von `COLOR_0`, gegen das ganze Modell. Züge im Gesicht, Leuchtendes und Glas bleiben frei.
+- **Gang** (`gait.ts`, `gaitSearch.ts`): In jeder Lieferung bleibt die Schuhspitze beim Abstoßen am Boden, während der Fuß schon nach vorn zieht. Der Import setzt sie fest, bis der Fuß sich löst, und sucht die Zeiten dafür: höchstens 8 mm Rutschen, höchstens 15 mm Verschiebung, davon die kleinste Änderung. Nur Oberschenkel, Unterschenkel und Fuß drehen sich anders. Findet er nichts, bleibt der gelieferte Gang.
+- **Anker** für Hände, Blick und Sprechblase aus den Gelenken.
+
+| Code | Bedeutung |
+|---|---|
+| `figure.source-missing`, `figure.source-invalid` | Datei fehlt, oder ihr Inhalt passt nicht zum Schema |
+| `figure.source-changed` | Datei in `quelle/` anders als in `HERKUNFT.md` |
+| `figure.role-unknown` | GLB und `materialien.json` nennen verschiedene Materialien, oder Leuchtendes hat keine Farbe |
+| `figure.part-twice` | ein Material an zwei Netzen |
+| `figure.skin-mismatch` | Gelenk fehlt, ist verschieden gebunden, oder die Ruhehaltung ist nicht die Bindehaltung |
+| `figure.override-unused` | `anpassung.json` nennt ein Teil, das es nicht gibt |
+| `figure.anchor-missing`, `figure.meshes` | Prüfung des Ergebnisses: Anker fehlt, mehr als 20 Netze |
+| `figure.prop-sink` | Warnung der Prüfung: Ein Teil, meist eine Requisite, steckt in einem Clip über 1 cm im Boden |
+| `figure.gait-slip` | Warnung beim Import: Der Fuß rutscht über 1 cm, und keine Korrektur gelang. `check` wird damit rot, bis `accept` es hinnimmt |
+| `figure.gait-walk`, `figure.gait-sole` | `walk` ohne `extras.stride`, oder kein Punkt eines Fußes am Boden |
+| `figure.gait-reach` | Der korrigierte Gang verlangt mehr, als das Bein lang ist |
+| `figure.prop-lift` | Eine Requisite müsste höher als `max`, oder sie liegt schräg oder dreht sich in der Hand |
+| `figure.cloth` | Bein, Arm oder Zopf liegt tiefer als erlaubt auf der falschen Seite des Stoffs |
+| `figure.hand-busy` | Hinweis beim Import: In der Greifhand steckt eine Requisite. `reach` nur umstellen, wenn auch der Clip die andere Hand vorstreckt |
+
+**Stoff und Zöpfe** (`tools/check/cloth.ts`): `check` spielt jeden Clip mit Schwungketten ab, `idle` und `walk` auch mit schneller Wendung, und misst, wie tief Beine durch Rock, Mantel, Schürze oder Umhang treten, Arme im Stoff stecken und Zöpfe im Rumpf. Wie eine Kette geprüft wird und wie viel erlaubt ist, steht in `clothRules.json` (1 cm, beim offenen Mantelschoß 2,5 cm für das Bein). Eine Kette ohne Eintrag bricht ab (`figure.cloth-rule`). Was zu tief liegt, stellt man zuerst in `world3d/figuren/<id>.json` ein (Kapseln, `only` gilt für eine Kette). Geht es nicht, nimmt `"cloth": [{ "chain": "rock", "clip": "bruder-frage", "accept": 0.02, "why": "…" }]` in `anpassung.json` es hin. Einzeln: `node --import ./tools/lib/alias.mjs tools/check/cloth.ts <id> [clip]`.
+
+**Ganze Lieferung prüfen, ohne etwas zu übernehmen:** `npm run figur -- <ordner> --alle --nur-pruefen --bericht` baut jede Figur nach `assets-out/pruefung/` und gibt ihr dort in `bericht.md` eine Ampel: rot nähme `check` nicht an, gelb hat Warnungen. Bilder: `viewer.html?scene=bogen&figuren=<id>,<id>`. Der Ordner darf danach weg.

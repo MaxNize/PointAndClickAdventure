@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "statist-pruefer",
+  "name": "Prüfer",
+  "height": 357,
+  "speed": 201,
+  "textColor": "#8fd0d0",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

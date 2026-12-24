@@ -1,0 +1,69 @@
+{
+  "id": "regina-aurum-zimmerpartnerin",
+  "name": "Regina Aurum",
+  "rolle": "Vitas Zimmerpartnerin",
+  "gruppe": "Hauptfiguren",
+  "leuchtfarbe": "#dfe6f0",
+  "startclip": "idle",
+  "geste": {
+    "clip": "bruder-frage",
+    "text": "„Was würde er tun …“"
+  },
+  "gang": "Leicht und federnd, Arme schwingen offen",
+  "clips": {
+    "idle": {
+      "sekunden": 6.0
+    },
+    "walk": {
+      "sekunden": 1.1,
+      "stride": 1.0608,
+      "steps": [
+        {
+          "t": 0,
+          "foot": "l"
+        },
+        {
+          "t": 0.55,
+          "foot": "r"
+        }
+      ]
+    },
+    "winken": {
+      "sekunden": 2.8
+    },
+    "reach": {
+      "sekunden": 0.7,
+      "hold": [
+        0.28,
+        0.42
+      ]
+    },
+    "jubeln": {
+      "sekunden": 2.7
+    },
+    "talk": {
+      "sekunden": 3.0
+    },
+    "bruder-frage": {
+      "sekunden": 3.6
+    }
+  },
+  "leere": 0,
+  "goldstatue": false,
+  "homunkulus": false,
+  "lichtquelle": [
+    {
+      "farbe": "#dfe6f0",
+      "gelenk": "chest",
+      "ort": [
+        0.0,
+        0.11515,
+        0.06808
+      ],
+      "gross": 0.07,
+      "vor": 0.07,
+      "still": 1
+    }
+  ],
+  "haarlinie": "#959595"
+}

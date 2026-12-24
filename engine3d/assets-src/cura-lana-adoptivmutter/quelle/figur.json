@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "cura-lana-adoptivmutter",
+  "height": 1.518,
+  "maxWidth": 0.474,
+  "look": {
+    "yaw": 12,
+    "pitch": 5,
+    "seconds": 1.4,
+    "share": {
+      "chest": 0.14,
+      "neck": 0.3,
+      "head": 0.56
+    }
+  },
+  "chains": [
+    {
+      "name": "rock",
+      "stiff": [
+        1000,
+        700
+      ],
+      "damping": 20,
+      "air": 1.5,
+      "weight": 0.1,
+      "margin": 0.0038
+    },
+    {
+      "name": "umhang",
+      "stiff": [
+        1100,
+        800
+      ],
+      "damping": 26,
+      "air": 0.7,
+      "weight": 0.08,
+      "margin": 0.0038
+    }
+  ],
+  "capsules": [
+    {
+      "from": "thigh_l",
+      "to": "shin_l",
+      "radius": 0.0378
+    },
+    {
+      "from": "shin_l",
+      "to": "foot_l",
+      "radius": 0.034
+    },
+    {
+      "from": "thigh_r",
+      "to": "shin_r",
+      "radius": 0.0378
+    },
+    {
+      "from": "shin_r",
+      "to": "foot_r",
+      "radius": 0.034
+    }
+  ]
+}

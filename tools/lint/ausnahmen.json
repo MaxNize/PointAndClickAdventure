@@ -275,19 +275,9 @@
         "Function 'feather'": [14]
       }
     },
-    "engine3d/assets-src/vita/gait.ts": {
-      "complexity": {
-        "Function 'smoothest'": [13]
-      }
-    },
     "engine3d/assets-src/vita/reduce.ts": {
       "complexity": {
         "Async function 'reduce'": [18]
-      }
-    },
-    "engine3d/assets-src/vita/source.ts": {
-      "complexity": {
-        "Async function 'readSource'": [12]
       }
     },
     "engine3d/assets-src/vita/surface.ts": {
@@ -831,11 +821,6 @@
         "Async function 'run'": [14],
         "Arrow function": [13],
         "Async function 'main'": [22]
-      }
-    },
-    "engine3d/tools/check/figureRules.ts": {
-      "complexity": {
-        "Async function 'checkFigure'": [31]
       }
     },
     "engine3d/tools/check/glb.mjs": {
