@@ -11,7 +11,7 @@ const { content, files } = loadGame(GAMES.hauptspiel!), WAY = (files["content/wa
 /** Bis Vita im Prüfungssaal steht */
 const ARRIVE = WAY.slice(0, WAY.findIndex((s) => s.do === "exit" && s.target === "hotspot-tuer-pruefungssaal") + 1);
 const KUPFER = "hotspot-kupferfigur", ZINN = "hotspot-zinnfigur", PRUEFER = "statist-pruefer";
-const use = (item: string, target: string) => ({ do: "useItem", item, target }) as WalkthroughStep, take = (target: string) => ({ do: "interact", target, verb: "take" }) as WalkthroughStep;
+const apply = (item: string, target: string) => ({ do: "useItem", item, target }) as WalkthroughStep, take = (target: string) => ({ do: "interact", target, verb: "take" }) as WalkthroughStep;
 const POTIONS = [take("hotspot-klaerwasser"), take("hotspot-bindeleim")];
 
 function play(steps: readonly WalkthroughStep[]) {
@@ -33,11 +33,11 @@ test("FA-E-40: P-R01 geht auf dem Lösungsweg auf, der Prüfer nimmt den Zinnkop
 });
 
 test("FA-E-40: P-R01 geht auch auf Umwegen auf: falsches Paar zuerst, Zinnfigur zuerst, Bindeleim ohne Kopf", () => {
-  const split = [...ARRIVE, ...POTIONS, use("klaerwasser", KUPFER), use("klaerwasser", ZINN)], finish = [use("kupferkopf", KUPFER), use("bindeleim", KUPFER), use("pruefungsstueck", PRUEFER)];
+  const split = [...ARRIVE, ...POTIONS, apply("klaerwasser", KUPFER), apply("klaerwasser", ZINN)], finish = [apply("kupferkopf", KUPFER), apply("bindeleim", KUPFER), apply("pruefungsstueck", PRUEFER)];
   const ways: Record<string, WalkthroughStep[]> = {
-    "Nein, das passt nicht.": [use("zinnkopf", KUPFER), use("bindeleim", KUPFER)],
-    "Die Zinnfigur ist wieder ganz. Verlangt ist aber die andere.": [use("zinnkopf", ZINN), use("bindeleim", ZINN)],
-    "Ohne Kopf gibt es nichts zu kleben.": [use("bindeleim", KUPFER)],
+    "Nein, das passt nicht.": [apply("zinnkopf", KUPFER), apply("bindeleim", KUPFER)],
+    "Die Zinnfigur ist wieder ganz. Verlangt ist aber die andere.": [apply("zinnkopf", ZINN), apply("bindeleim", ZINN)],
+    "Ohne Kopf gibt es nichts zu kleben.": [apply("bindeleim", KUPFER)],
   };
   for (const [text, way] of Object.entries(ways)) {
     const game = play([...split, ...way, ...finish]);
@@ -46,7 +46,7 @@ test("FA-E-40: P-R01 geht auch auf Umwegen auf: falsches Paar zuerst, Zinnfigur 
   }
 });
 
-const MOVES = [...POTIONS, ...[KUPFER, ZINN].flatMap((t) => [take(t), ...["klaerwasser", "bindeleim", "kupferkopf", "zinnkopf"].map((i) => use(i, t))]), use("pruefungsstueck", PRUEFER)];
+const MOVES = [...POTIONS, ...[KUPFER, ZINN].flatMap((t) => [take(t), ...["klaerwasser", "bindeleim", "kupferkopf", "zinnkopf"].map((i) => apply(i, t))]), apply("pruefungsstueck", PRUEFER)];
 /** Ein Handgriff nach dem Weg `path`. Ohne Ergebnis, wenn es ihn gerade nicht gibt. */
 function after(path: readonly WalkthroughStep[], move: WalkthroughStep) {
   const game = play([...ARRIVE, ...path]);
