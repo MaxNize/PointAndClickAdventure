@@ -97,7 +97,7 @@ Effekte und Saum liegen über dem geglätteten Bild und verdecken sich selbst an
 - **Bewegte Kamera:** Sie gehört zum vorigen Bild. Das Lichtnetz lag bei Fahrten auf dem Beckenrand.
 - **Ruhige Kamera:** Das Aufwärmen (`src/world/warmPass.ts`) zeichnet zwischen zwei Bildern Teile anderer Räume in dasselbe Ziel. Im nächsten Bild verdeckte nichts mehr, Wasserringe lagen auf Kolbens Rock. Das trifft vor allem die erste Minute nach dem Titel.
 
-`npm run e2e:oberflaeche -- --only verdeckung` stellt beides nach.
+`npm run e2e:oberflaeche -- --only verdeckung` stellt beides nach. Gezählt werden nur Punkte, die die Figur auch allein gezeichnet deckt (`e2e/figureMask.ts`): Durch schmale Lücken, etwa zwischen Arm und Rock, sieht man das Wasser zu Recht, die Kantenglättung schmiert sie kurz nach einem Sprung der Kamera aber zu.
 
 ## Kantenglättung
 
