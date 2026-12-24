@@ -1,10 +1,10 @@
 // Schale eines Raums mit beliebigem Umriss im Graukasten, raumlokal: eine Wand je Kante mit Türöffnungen, Boden, Podeste,
-// Rampen und Decke. Wandflächen zeigen nur nach innen, von außen sieht man hindurch.
+// Rampen und Decke. Ein offener Raum (`frame.open`) hat keine Decke und nur die genannten Wände. Wandflächen zeigen nur nach innen, von außen sieht man hindurch.
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshStandardNodeMaterial, ShapeUtils, Vector2, type CanvasTexture } from "three/webgpu";
 import type { Point } from "@engine/core/schema/index.ts";
 import { DOOR_SIZE } from "./doors.ts";
 import { planks } from "./greyShell.ts";
-import { DEFAULT_OUTLINE, floorHeight, signedArea } from "./roomShape.ts";
+import { DEFAULT_OUTLINE, floorHeight, signedArea, wallsOf } from "./roomShape.ts";
 import { METERS_PER_UNIT as U } from "./roomFrame.ts";
 import type { Room3D, Vec3 } from "./schema.ts";
 
@@ -52,8 +52,8 @@ export function buildGreyOutline({ id, frame, doors, assets }: Room3D): Group {
     root.add(o);
   };
   const openings = Object.values(doors).map((d) => assets.find((a) => a.id === d.asset)?.at).filter((p) => p !== undefined);
-  const walls = ring.flatMap((a, i) => {
-    const b = ring[(i + 1) % ring.length]!, length = Math.hypot(b[0] - a[0], b[1] - a[1]), along = [(b[0] - a[0]) / length, (b[1] - a[1]) / length] as const;
+  const walls = wallsOf(frame).flatMap(([a, b]) => {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]), along = [(b[0] - a[0]) / length, (b[1] - a[1]) / length] as const;
     const full = (t0: number, t1: number, from: number): Corner[] => (t1 - t0 < 1e-6 ? [] : wall(mix(a, b, t0), mix(a, b, t1), middle, [from, H], [from, H]));
     const hole = openings.map((p) => {
       const [x, y] = [p[0] - a[0], p[1] - a[1]], t = x * along[0] + y * along[1], off = Math.abs(x * along[1] - y * along[0]) * U, half = DOOR_SIZE.width / 2 / U;
@@ -62,7 +62,7 @@ export function buildGreyOutline({ id, frame, doors, assets }: Room3D): Group {
     return hole ? [...full(0, hole[0], 0), ...full(hole[1], 1, 0), ...full(hole[0], hole[1], DOOR_SIZE.height)] : full(0, 1, 0);
   });
   add(walls, wallColor, planks(3, 1));
-  add(plate(ring, () => H, false), wallColor, planks(1, 1));
+  if (!frame.open) add(plate(ring, () => H, false), wallColor, planks(1, 1));
   // Podeste und Rampen stehen als Körper auf dem Boden, Stufen zeichnet der Graukasten als Treppe.
   const raised = floor.flatMap((f) => {
     if (!f.area) return [];

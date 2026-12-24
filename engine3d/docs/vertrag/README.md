@@ -10,6 +10,7 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 |---|---|
 | als Creative einen Raum oder Gegenstand vorbereiten | [Einstieg für Creative](#einstieg-für-creative) |
 | einen Raum anlegen | [raum.md](raum.md), dann [licht.md](licht.md) und [kamera.md](kamera.md) |
+| Räume ohne Tür verbinden oder nach draußen legen | [wechsel.md](wechsel.md) |
 | ein Möbel, eine Maschine oder eine Wand bauen | [asset.md](asset.md), [material.md](material.md) |
 | Deko mehrmals verwenden | [requisite.md](requisite.md) |
 | einen Gegenstand fürs Inventar bauen | [gegenstand.md](gegenstand.md) |
@@ -68,7 +69,7 @@ Jedes Spiel hat eigene Räume, Dialoge und Rätsel. `npm run spiel -- hauptspiel
 | `demo` | `content3d/` | `world3d/` |
 | `hauptspiel` | `hauptspiel/content/` | `hauptspiel/world3d/` |
 
-- Die Dateien sehen in jedem Spiel gleich aus. Wo dieser Vertrag `content3d/` und `world3d/` schreibt, setzt du die Ordner deines Spiels ein. `hauptspiel/` entsteht mit dem ersten Raum und zieht später nach `content/` um.
+- Die Dateien sehen in jedem Spiel gleich aus. Wo dieser Vertrag `content3d/` und `world3d/` schreibt, setzt du die Ordner deines Spiels ein. Im Hauptspiel stehen bisher drei graue Räume des Prologs: `zimmer`, `korridor` und `pruefungssaal`. Der Ordner zieht später nach `content/` um.
 - **SVG-Dateien sind freiwillig.** Fehlt eine, setzt die 3D-Engine beim Laden einen leeren Ersatz ein. Liegt eine da, prüft der Spielkern sie wie immer.
 - **Gemeinsam für alle Spiele** sind die Assets und aus `world3d/` die Ordner `figuren/`, `figurenlook/` und `effekte/`. Vita wird also nur einmal gepflegt. Braucht ein Spiel eine Datei daraus anders, legt es sie unter demselben Namen in seinen Ordner. Dann gilt nur noch diese, gemischt wird nichts.
 - **Figuren kopierst du, statt sie abzuschreiben:** `npm run spiel:figuren -- hauptspiel vita` legt Name, Größe, Tempo und Clips in den Inhalt des Spiels. Quelle ist `assets-src/<id>/inhalt/`, sonst `content3d/characters/<id>/`. Die Kopie änderst du nicht von Hand (`game.figure-stale`).

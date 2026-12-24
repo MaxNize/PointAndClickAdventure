@@ -1,6 +1,8 @@
-// Prüft die Türen über alle Räume: Jeder Ausgang hat eine Tür, jede Tür zwei Räume, und beide nennen dieselbe Stelle der Welt.
+// Prüft die Türen über alle Räume: Jede Tür hat einen Ausgang und zwei Räume, und beide nennen dieselbe Stelle der Welt.
+// Ausgänge ohne Tür prüft passageChecks.ts.
 import type { Room } from "@engine/core/schema/index.ts";
 import { suggest, type Issue } from "./issues.ts";
+import { halfDoors } from "./passageChecks.ts";
 import type { AssetNodes } from "./roomChecks.ts";
 import { assetPose, samePose } from "./roomFrame.ts";
 import type { Room3D } from "./schema.ts";
@@ -10,7 +12,7 @@ export function checkDoors(worlds: ReadonlyMap<string, Room3D>, defs: ReadonlyMa
   for (const [id, room] of worlds) {
     const exits = Object.entries(defs.get(id)?.hotspots ?? {}).filter(([, h]) => h.exit), file = `world3d/${id}/base.json`;
     const add = (hotspot: string, code: string, message: string) => issues.push({ level: "error", code, file, path: `doors.${hotspot}`, message });
-    for (const [h] of exits) if (!room.doors[h]) add(h, "room3d.door-missing", "Ausgang aus room.json hat keine Tür, erwartet { \"asset\": …, \"leaf\": … }");
+    for (const h of halfDoors(room, exits, worlds, defs)) add(h, "room3d.door-missing", "Ausgang aus room.json hat keine Tür, der Raum dahinter aber eine hierher. Erwartet { \"asset\": …, \"leaf\": … }");
     for (const [h, door] of Object.entries(room.doors)) {
       const exit = exits.find(([name]) => name === h)?.[1].exit, placed = room.assets.find((a) => a.id === door.asset);
       if (!exit) { add(h, "room3d.door-unknown", `ist in room.json kein Ausgang. ${suggest(h, exits.map(([name]) => name))}`); continue; }

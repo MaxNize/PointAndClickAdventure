@@ -25,6 +25,7 @@ export function createContactLight(stage: Stage, pipeline: Pick<Pipeline, "contr
         source = { lamp, glow, toWorld: room.group.matrixWorld, ...dustBox(room.world) };
       }
       pipeline.setContact(source);
+      if (dt >= FADE_SEC) level = 1;
     }
     contactStrength.value = level * full;
   };
