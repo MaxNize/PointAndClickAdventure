@@ -56,6 +56,22 @@ test("FA-E-31: Ein Abbruch nimmt nicht weg, was der Raum schon vorher hatte", as
   assert.equal(store.count, 1);
 });
 
+test("FA-E-31: Bricht das Vorladen ab, bleibt die GLB für das Betreten desselben Raums gezählt", async () => {
+  const { store, open } = manual(), ahead = new AbortController(), first = store.want("a", ["tuer"], ahead.signal), second = store.want("a", ["tuer"], never);
+  ahead.abort(new Error("Umweg"));
+  await assert.rejects(first, /Umweg/);
+  assert.equal(store.count, 1);
+  const next = store.want("b", ["tuer"], never);
+  assert.equal(open.length, 1, "der Nachbarraum lädt sie nicht doppelt");
+  open[0]!.done(fake());
+  assert.equal((await second).get("tuer"), (await next).get("tuer"));
+  void store.want("a", ["tuer"], never);
+  store.release("a");
+  assert.equal(store.count, 1, "der Nachbarraum braucht sie noch");
+  store.release("b");
+  assert.equal(store.count, 0, "release nimmt alle Aufrufe des Raums zurück");
+});
+
 test("FA-E-31: Eine GLB, die nicht lädt, fehlt im Ergebnis, und der nächste Versuch lädt neu", async (t: TestContext) => {
   const seen = t.mock.method(console, "error", () => {}), { store, open } = manual(), first = store.want("a", ["tuer", "tisch"], never);
   open[0]!.fail(new Error("404")); open[1]!.done(fake());
