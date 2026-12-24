@@ -24,6 +24,6 @@ test("FA-E-31: --ohne-browser lässt genau die Schritte weg, die einen Browser s
   const dir = fileURLToPath(new URL("./steps/", import.meta.url)), all = await loadSteps(dir), rest = selectSteps(all, ["--ohne-browser"]);
   const starts = fs.readdirSync(dir).filter((f) => fs.readFileSync(dir + f, "utf8").includes("lib/browser.mjs"));
   assert.equal(all.length - rest.length, starts.length);
-  assert.deepEqual(rest.map((s) => s.name).sort(), ["assets", "eslint", "figuren", "licht", "room3d", "schaerfe", "test", "tsc"]);
+  assert.deepEqual(rest.map((s) => s.name).sort(), ["assets", "eslint", "figuren", "inhalt", "licht", "room3d", "schaerfe", "test", "tsc"]);
   assert.equal(selectSteps(all, ["tsc"]).length, all.length);
 });

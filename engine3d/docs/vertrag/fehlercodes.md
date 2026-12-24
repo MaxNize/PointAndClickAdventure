@@ -13,6 +13,19 @@ world3d/keller/base.json › hotspots.hotspot-fass: Hotspot aus room.json ist ni
 - Die Codes `content.*`, `room.*`, `dialog.*`, `item.*`, `recipe.*` und `walkthrough.*` gehören zum Spielkern. Sie stehen in [dessen Liste](../../../docs/architektur/asset-vertrag/fehlercodes.md).
 - Von den Figurenregeln haben nur die für gelieferte Figuren Codes. Die übrigen melden Text ([figur.md](figur.md)), ihre Codes kommen noch.
 
+## Prüfung: Spiel
+
+Schritte `inhalt` und `room3d`, Regeln in [README.md](README.md#ein-ordner-je-spiel). Der Schritt `inhalt` meldet dazu die Codes des Spielkerns. Vor Meldungen zu einem anderen Spiel als der Demo steht sein Name, die Pfade dahinter beginnen in dessen Ordner.
+
+| Code | Bedeutung |
+|---|---|
+| `game.room-duplicate` | Dieselbe Raum-ID gibt es in zwei Spielen |
+| `game.figure-stale` | Eine Figur im Spiel weicht von ihrer Quelle ab. Nachziehen mit `npm run spiel:figuren -- <spiel>` |
+| `game.figure-unknown` | Zu der Figur gibt es keine oder keine vollständige Quelle zum Kopieren |
+| `game.derived` | In die Demo kopiert man keine Figuren, ihr Inhalt entsteht mit `npm run content3d` |
+| `game.unknown` | Das Spiel gibt es nicht. Die Meldung nennt alle |
+| `game.folder-missing` | Das Spiel hat noch keinen Ordner für seinen Inhalt |
+
 ## Prüfung: Asset
 
 Schritt `assets`, Regeln in [asset.md](asset.md).

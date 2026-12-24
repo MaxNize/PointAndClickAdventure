@@ -1,7 +1,8 @@
-// Node-Adapter für world3d/ und die Asset-Berichte. Anders als JSON.parse meldet er doppelte Schlüssel in einer Datei:
+// Node-Adapter für world3d/, samt Vorrat für alle Spiele (src/world/stock.ts), und die Asset-Berichte. Anders als JSON.parse meldet er doppelte Schlüssel in einer Datei:
 // JSON.parse nähme still den letzten, ein Teil der Arbeit wäre weg.
 import fs from "node:fs";
 import path from "node:path";
+import { withStock } from "../../src/world/stock.ts";
 
 /** Doppelte Schlüssel eines gültigen JSON-Texts als [{ path, line }]. */
 export function duplicateKeys(text) {
@@ -22,21 +23,22 @@ export function duplicateKeys(text) {
   return out;
 }
 
+/** Alle JSON-Dateien eines Ordners: `world3d/<pfad darin>` → voller Pfad */
+const listJson = (dir) => Object.fromEntries((fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }) : [])
+  .map((f) => f.split(path.sep).join("/")).filter((f) => f.endsWith(".json")).sort().map((f) => [`world3d/${f}`, path.join(dir, f)]));
+
 /** @returns {{ files: Record<string, unknown>, issues: import("../../src/world/issues.ts").Issue[] }} */
-export function readWorld(root) {
+export function readWorld(root, { world = "world3d" } = {}) {
   const files = {};
   const issues = [];
   const add = (code, file, message, at) => issues.push({ level: "error", code, file, path: at, message });
-  const dir = path.join(root, "world3d");
-  if (!fs.existsSync(dir)) return { files, issues };
-  for (const rel of fs.readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join("/")).sort()) {
-    if (!rel.endsWith(".json")) continue;
-    const file = `world3d/${rel}`;
-    if (rel.split("/").length !== 2) {
+  const own = listJson(path.resolve(root, world)), all = world === "world3d" ? own : withStock(listJson(path.join(root, "world3d")), own);
+  for (const [file, full] of Object.entries(all)) {
+    if (file.split("/").length !== 3) {
       add("room3d.path-invalid", file, "erwartet world3d/<raum>/<paket>.json");
       continue;
     }
-    const text = fs.readFileSync(path.join(root, file), "utf8");
+    const text = fs.readFileSync(full, "utf8");
     try { files[file] = JSON.parse(text); } catch (e) {
       add("room3d.json-invalid", file, `kein gültiges JSON: ${e.message}`);
       continue;
