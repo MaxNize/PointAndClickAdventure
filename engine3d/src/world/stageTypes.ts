@@ -10,6 +10,7 @@ import type { PhaseHit, RoomDrives } from "./drives.ts";
 import type { ChangeLook } from "./effects.ts";
 import type { RoomFrame } from "./roomFrame.ts";
 import type { Room3D } from "./schema.ts";
+import type { Seat } from "./seats.ts";
 import type { StandardView } from "./standardView.ts";
 import type { Walkers } from "./walkers.ts";
 
@@ -60,6 +61,8 @@ export type Stage = {
   prepare(root: Object3D, group: LightGroup): void;
   /** Oberflächen einer Gruppe, für Regler und für Material, das erst später ans Netz kommt (figureLook.ts). */
   library(group: LightGroup): Library;
+  /** Platz einer Gruppe (seats.ts), für alles, was mit ihm stehen bleibt, wenn der Raum geht */
+  seat(group: LightGroup): Seat;
   /** Türflügel, 0 zu bis 1 ganz offen. An immer offenen Türen vergeht der Lichtschleier. */
   setDoor(asset: string, open: number): void;
   /** Gleicht alle Raumteile mit dem Spielstand ab, `snap` ohne Übergang. `arrive`: Was läuft, steht sofort am Ziel. */

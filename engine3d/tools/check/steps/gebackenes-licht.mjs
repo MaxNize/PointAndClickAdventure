@@ -24,6 +24,9 @@ export default {
           if (!(Math.abs(rest) <= SHEEN)) errors.push(`${name}, Kanal ${"RGB"[i]}: ${rest.toFixed(4)} Licht ohne Herkunft, das Grundlicht zählt doppelt`);
         });
         if (got.plain.some((v, i) => Math.abs(v - got.standard[i]) > 0.002)) errors.push(`${name}: Objekt ohne Eintrag weicht vom Licht in Echtzeit ab, ${got.plain} statt ${got.standard}`);
+        const mix = await page.evaluate(async (w) => (await import("/e2e/baked.ts")).measureMix(w), webgl);
+        if (!(mix.wrong <= 0.004 && mix.next <= 0.004)) errors.push(`${name}: Der Mischer zählt eine Schicht falsch, Farbanteile ${mix.wrong.toFixed(4)} daneben, beim zweiten Raum ${mix.next.toFixed(4)}`);
+        if (mix.programs !== 1) errors.push(`${name}: ${mix.programs} Mischprogramme, es genügt eins`);
         if (!(got.standard[0] > 0.05)) errors.push(`${name}: Das Vergleichslicht fehlt`);
       }
       errors.push(...broken);

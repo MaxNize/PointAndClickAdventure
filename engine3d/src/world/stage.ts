@@ -140,7 +140,7 @@ export function createStage({ scene, content, worlds, assets, looks = new Map(),
   }));
   let active = [...rooms.values()][0]!;
   return {
-    scene, lamps, worlds, rooms, room, setLights, prepare, library: (group) => groups(group).library,
+    scene, lamps, worlds, rooms, room, setLights, prepare, library: (group) => groups(group).library, seat: groups,
     lights: (group) => groups(group).lights,
     get active() { return active; },
     setActive(id) { active = room(id); },
