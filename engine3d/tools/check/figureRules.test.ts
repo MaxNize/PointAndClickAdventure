@@ -12,7 +12,7 @@ import step from "./steps/figuren.mjs";
 
 const file = (name: string) => fs.readFileSync(path.join(ROOT, name)), json = (name: string) => JSON.parse(file(name).toString()) as unknown;
 const read = (id: string) => ({
-  glb: file(`assets-src/${id}/quelle/${id}.glb`), spec: figureSchema.parse(json(`world3d/figuren/${id}.json`)), changes: readChanges(file(`assets-src/${id}/anpassung.json`)),
+  glb: file(`assets-src/${id}/quelle/${id}.glb`), spec: figureSchema.parse(json(`world3d/figuren/${id}.json`)), changes: readChanges(fs.existsSync(path.join(ROOT, `assets-src/${id}/anpassung.json`)) ? file(`assets-src/${id}/anpassung.json`) : undefined),
   animations: json(`assets-src/${id}/inhalt/animations.json`) as Record<string, { duration: number }>,
 });
 /** GLB, in der ein Name gegen einen gleich langen getauscht ist. */
@@ -80,6 +80,25 @@ test("FA-E-35: gait.accept nimmt den rutschenden Gang nur bei gelieferten Figure
     const { errors, warnings } = await checkFigure(glb, bare(spec), animations, { delivered, changes });
     assert.deepEqual([slips(errors), slips(warnings)], expected, `geliefert: ${delivered}`);
   }
+});
+
+test("FA-E-35: gait.accept über 5 cm ist ein Fehler, ebenso ein Eintrag, obwohl der Fuß gar nicht rutscht", async () => {
+  const { glb, spec, animations } = read("domus-lignum-hausmeister"), built = file("assets-out/domus-lignum-hausmeister.glb");
+  const run = async (bytes: Uint8Array, accept: number) => (await checkFigure(bytes, bare(spec), animations, { delivered: true, changes: { gait: { accept, why: "Probe" } } })).errors.filter((t) => /gait/.test(t)).map((t) => t.split(":")[0]);
+  assert.deepEqual([await run(glb, 0.05), await run(glb, 0.051), await run(built, 0.02)], [[], ["figure.gait-accept"], ["figure.override-unused"]]);
+});
+
+test("FA-E-35: Wo die Regel schon 2,5 cm erlaubt, sagt die Prüfung, dass sich mehr nicht hinnehmen lässt", async () => {
+  const { glb, spec, animations } = read("unbekannte-person"), cloth = [{ chain: "schoss", what: "under" as const, clip: "walk", accept: 0.025, why: "Probe" }];
+  const { errors } = await checkFigure(glb, spec, animations, { delivered: true, changes: { cloth } });
+  assert.match(errors.join("\n"), /figure\.cloth-accept: .*schoss under in „walk“: Erlaubt sind hier schon 25 mm/);
+});
+
+test("FA-E-35: Zeiten einer Spur, die nicht aufsteigen, sind eine Warnung", async () => {
+  const run = async (id: string) => { const { glb, spec, animations } = read(id); return (await checkFigure(glb, bare(spec), animations, { delivered: true })).warnings.filter((t) => /clip-times/.test(t)); };
+  const [found, ...more] = await run("statist-pruefer");
+  assert.match(found, /^figure\.clip-times: .*benoten eye_l\.scale \(nach 4\.535 s kommt 4\.000 s\)/);
+  assert.deepEqual([more, await run("domus-lignum-hausmeister")], [[], []]);
 });
 
 test("FA-E-35: Geliefert ist eine Figur mit Steckbrief, eine eigene mit inhalt/ behält die strengen Grenzen", async () => {

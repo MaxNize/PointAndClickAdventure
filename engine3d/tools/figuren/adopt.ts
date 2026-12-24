@@ -5,12 +5,12 @@ import { CHANGES_FILE, deliveryFiles, ORIGIN_FILE, readChanges, readDelivery, sh
 import { planFigure, type Imported } from "../../assets-src/kit/import/figure.ts";
 import { fail } from "../../assets-src/kit/import/read.ts";
 import { changesOf } from "./changes.ts";
-import { animationsOf, characterOf, figureOf, mergeFigure } from "./derive.ts";
+import { figureOf, mergeFigure } from "./derive.ts";
 import { firstOrigin, nextOrigin } from "./origin.ts";
+import { contentOf, differences, readIf, readSource } from "./stale.ts";
 
-export type Adopted = { id: string; state: "neu" | "gleich" | "geändert"; plan: Imported; /** Angaben für die Laufzeit, wie sie im Projekt stünden */ spec: Record<string, unknown>; changes: string[]; /** Von Hand geändert und behalten */ kept: string[]; /** Datei (ab Projektordner) → Inhalt */ writes: Map<string, string | Uint8Array> };
+export type Adopted = { id: string; state: "neu" | "gleich" | "geändert"; plan: Imported; /** Angaben für die Laufzeit, wie sie im Projekt stünden */ spec: Record<string, unknown>; changes: string[]; /** Von Hand geändert und behalten */ kept: string[]; /** Stand im Projekt und wird überschrieben */ replaced: string[]; /** Datei (ab Projektordner) → Inhalt */ writes: Map<string, string | Uint8Array> };
 
-const readIf = (file: string) => (fs.existsSync(file) ? fs.readFileSync(file) : undefined);
 /** Der ganze Quelltext einer übernommenen Figur. Steht in index.ts etwas anderes, ist es ein eigenes Asset, etwa `vita`. */
 const indexOf = (id: string) => `import { importedFigure } from "../kit/import/figure.ts";\n\nexport default await importedFigure("${id}");\n`;
 export const isOwnAsset = (root: string, id: string): boolean => { const now = readIf(path.join(root, "assets-src", id, "index.ts")); return now !== undefined && now.toString().replaceAll("\r\n", "\n") !== indexOf(id); };
@@ -21,7 +21,7 @@ const same = (id: string, a: Files, b: Files) => deliveryFiles(id).every((n) => 
 
 type Before = { files: Files; delivery: Delivery } | undefined;
 function readBefore(id: string, dir: string): Before {
-  const files = Object.fromEntries(deliveryFiles(id).flatMap((n) => { const bytes = readIf(path.join(dir, "quelle", n)); return bytes ? [[n, bytes]] : []; }));
+  const files = readSource(id, path.join(dir, "quelle"));
   return Object.keys(files).length ? { files, delivery: readDelivery(id, files) } : undefined;
 }
 
@@ -36,22 +36,26 @@ async function specOf(file: string, next: Delivery, before: Before, changes: Cha
   return mergeFigure(await figureOf(next, changes), now && JSON.parse(now.toString()) as Record<string, unknown>, before && await figureOf(before.delivery, changes), changes.reach ? ["reach"] : []);
 }
 
+/** Angaben in `inhalt/`, die gleich anders dastehen, von Hand geändert oder durch die neue Lieferung. */
+function contentLost(dir: string, content: Record<string, object>): string[] {
+  return Object.entries(content).flatMap(([name, next]) => { const now = readIf(path.join(dir, "inhalt", name)); return now ? differences(JSON.parse(now.toString()), next).map((d) => `inhalt/${name}: ${d}`) : []; });
+}
+
 /** `day`: Datum der Übernahme. Es ändert sich nur mit der Quelle, sonst bliebe ein zweiter Lauf nicht gleich. */
 export async function adopt(root: string, id: string, files: Files, day: string): Promise<Adopted> {
   if (isOwnAsset(root, id)) fail("figure.own-asset", `assets-src/${id} ist ein eigenes Asset und wird nicht überschrieben`);
   const dir = path.join(root, "assets-src", id), delivery = readDelivery(id, files), before = readBefore(id, dir), changes: Changes = readChanges(readIf(path.join(dir, CHANGES_FILE)));
   const plan = await planFigure(delivery, changes), state = stateOf(id, files, before);
-  const specFile = `world3d/figuren/${id}.json`, { figure, kept } = await specOf(path.join(root, specFile), delivery, before, changes);
-  const writes = new Map<string, string | Uint8Array>(), own = `assets-src/${id}`;
+  const specFile = `world3d/figuren/${id}.json`, { figure, kept, replaced } = await specOf(path.join(root, specFile), delivery, before, changes);
+  const writes = new Map<string, string | Uint8Array>(), own = `assets-src/${id}`, content = contentOf(plan);
   if (state !== "gleich") {
     for (const name of deliveryFiles(id)) writes.set(`${own}/quelle/${name}`, files[name]);
     writes.set(`${own}/quelle/${ORIGIN_FILE}`, originOf(readIf(path.join(dir, "quelle", ORIGIN_FILE))?.toString(), before, delivery, files, day));
   }
   writes.set(`${own}/index.ts`, indexOf(id));
-  writes.set(`${own}/inhalt/character.json`, json(characterOf(plan)));
-  writes.set(`${own}/inhalt/animations.json`, json(animationsOf(plan)));
+  for (const [name, data] of Object.entries(content)) writes.set(`${own}/inhalt/${name}`, json(data));
   writes.set(specFile, json(figure));
-  return { id, state, plan, spec: figure, kept, writes: onlyNew(root, writes), changes: state === "geändert" ? changesOf(plan, await planFigure(before!.delivery, { schemaVersion: 1, parts: {} })) : [] };
+  return { id, state, plan, spec: figure, kept, replaced: [...replaced, ...contentLost(dir, content)], writes: onlyNew(root, writes), changes: state === "geändert" ? changesOf(plan, await planFigure(before!.delivery, { schemaVersion: 1, parts: {} })) : [] };
 }
 
 export function write(root: string, { writes }: Adopted): void {

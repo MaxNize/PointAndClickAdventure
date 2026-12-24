@@ -5,5 +5,6 @@
   "sink": 0.004,
   "skirt": 0.01,
   "train": 0.004,
-  "accept": 0.025
+  "accept": 0.025,
+  "gaitAccept": 0.05
 }

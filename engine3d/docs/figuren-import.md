@@ -14,10 +14,10 @@ Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt e
 |---|---|
 | `assets-src/<id>/quelle/` | die vier Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab. Was du in `HERKUNFT.md` ergänzt, etwa wer die Figur gemacht hat, bleibt bei neuen Lieferungen stehen |
 | `assets-src/<id>/index.ts` | eine Zeile, bei jeder Figur dieselbe |
-| `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Das ist die Quelle, das Spiel bekommt eine geprüfte Kopie. Jeder Lauf schreibt sie neu, Änderungen gehören in `anpassung.json` |
+| `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Das ist die Quelle, das Spiel bekommt eine geprüfte Kopie. Jeder Lauf schreibt sie neu und nennt, was er überschreibt. Änderungen gehören in `anpassung.json` |
 | `world3d/figuren/<id>.json` | Angaben für die Laufzeit. `soul` ist die Leuchtfarbe, `maxWidth` ist nachgemessen |
 
-**Von Hand ändern:** `world3d/figuren/<id>.json` darf man bearbeiten. Eine neue Lieferung lässt stehen, was dort anders ist als in der alten, und nennt es. `met` und `known` setzt der Inhalt. `reach` aus `anpassung.json` geht dort vor.
+**Von Hand ändern:** `world3d/figuren/<id>.json` darf man bearbeiten. Eine neue Lieferung lässt stehen, was dort anders ist als in der alten, und nennt es. Streicht sie ein Feld, entfällt es, außer du hast es geändert. Fehlt `quelle/`, ist Handarbeit nicht zu erkennen: Der Lauf überschreibt sie und nennt jede Angabe. `met` und `known` setzt der Inhalt. `reach` aus `anpassung.json` geht dort vor.
 
 **Name, Textfarbe und Schleife** eines Clips stehen in `assets-src/<id>/anpassung.json` unter `character`, Felder im [Vertrag](vertrag/figur.md#anpassungen-von-hand):
 
@@ -27,7 +27,7 @@ Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt e
 
 `loop` wirkt bisher nur auf die Daten des Kerns: In 3D läuft eine Geste immer einmal, egal was dort steht.
 
-**Nach jeder Änderung an `anpassung.json`** den Import noch einmal laufen lassen, die Lieferung braucht es dafür nicht: `npm run figur -- assets-src/<id>`. Hat ein Spiel die Figur schon, danach `npm run spiel:figuren -- <spiel> <id>`.
+**Nach jeder Änderung an `anpassung.json`** den Import noch einmal laufen lassen, die Lieferung braucht es dafür nicht: `npm run figur -- assets-src/<id>`. Vergisst du es bei `character` oder `reach`, wird `check` rot (`figure.import-stale`). Hat ein Spiel die Figur schon, danach `npm run spiel:figuren -- <spiel> <id>`.
 
 Rollen einzelner Teile stehen in `assets-src/<id>/anpassung.json`:
 
@@ -41,7 +41,7 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 { "schemaVersion": 1, "gait": { "timing": { "release": 0.56 }, "accept": 0.02, "why": "…" }, "props": { "prop_r": { "max": 0.07, "why": "…" } } }
 ```
 
-- **`gait.timing`** setzt einzelne Zeiten des Gangs von Hand (`gait.ts`), den Rest sucht der Import. **`accept`** nimmt hin, dass der Fuß so viele Meter rutscht, und macht aus dem Fehler eine Warnung. Nur eintragen, wenn keine Korrektur gelingt.
+- **`gait.timing`** setzt einzelne Zeiten des Gangs von Hand (`gait.ts`), den Rest sucht der Import. **`accept`** nimmt hin, dass der Fuß so viele Meter rutscht, und macht aus dem Fehler eine Warnung, höchstens 0,05. Nur eintragen, wenn keine Korrektur gelingt.
 - **`props`** schiebt einen Stiel, der im Boden steckt, je Clip entlang seiner Achse durch die Faust nach oben, höchstens `max` Meter. Domus Lignum trägt seinen Besen so 4 bis 6 cm höher.
 
 `separate` lässt ein Teil ein Netz für sich, wie das `material` der `unbekannte-person`: Es trägt später die Farbe der Person.
@@ -63,10 +63,12 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 | `figure.role-unknown` | GLB und `materialien.json` nennen verschiedene Materialien, oder Leuchtendes hat keine Farbe |
 | `figure.part-twice` | ein Material an zwei Netzen |
 | `figure.skin-mismatch` | Gelenk fehlt, ist verschieden gebunden, oder die Ruhehaltung ist nicht die Bindehaltung |
-| `figure.override-unused` | `anpassung.json` nennt ein Teil oder einen Clip, den es nicht gibt, oder nimmt Stoff hin, der gar nicht zu tief liegt |
+| `figure.override-unused` | `anpassung.json` nennt ein Teil oder einen Clip, den es nicht gibt, oder nimmt Stoff oder Rutschen hin, wo nichts zu tief liegt oder rutscht |
 | `figure.clip-missing`, `figure.clip-length` | Der GLB fehlt ein Clip aus dem Steckbrief, oder er ist anders lang (Warnung) |
 | `figure.clip-twice` | `clips` in den Angaben nennt einen Clip, der schon in `animations.json` steht |
-| `figure.cloth-accept` | `cloth` nimmt mehr als 2,5 cm hin |
+| `figure.clip-times` | Warnung: Die Zeiten einer Spur springen zurück. Gehört in der Lieferung behoben |
+| `figure.import-stale` | `inhalt/` oder `reach` passt nicht zu Quelle und `anpassung.json`: von Hand geändert, oder der Import lief danach nicht |
+| `figure.cloth-accept`, `figure.gait-accept` | `cloth` nimmt mehr als 2,5 cm hin, `gait.accept` mehr als 5 cm |
 | `figure.anchor-missing`, `figure.meshes` | Prüfung des Ergebnisses: Anker fehlt, mehr als 20 Netze |
 | `figure.prop-sink` | Warnung der Prüfung: Ein Teil, meist eine Requisite, steckt in einem Clip über 1 cm im Boden |
 | `figure.gait-slip` | Warnung beim Import: Der Fuß rutscht über 1 cm, und keine Korrektur gelang. `check` wird damit rot, bis `accept` es hinnimmt |

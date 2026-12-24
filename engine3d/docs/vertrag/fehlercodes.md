@@ -106,7 +106,10 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 | `figure.anchor-missing`, `figure.meshes` | Einer der vier Anker fehlt, oder es sind mehr als 20 Netze |
 | `figure.cloth` | Bein, Arm oder Zopf liegt zu tief auf der falschen Seite des Stoffs. Warnung, wenn `anpassung.json` es hinnimmt |
 | `figure.clip-missing`, `figure.clip-length`, `figure.clip-twice` | Der GLB fehlt `idle`, `walk`, `talk` oder ein Clip aus dem Steckbrief, er dauert anders als dort (Warnung), oder er steht in `animations.json` und zugleich unter `clips` in den Angaben (gilt für alle Figuren) |
-| `figure.cloth-accept`, `figure.cloth-rule` | `anpassung.json` nimmt beim Stoff mehr als 2,5 cm hin, oder für eine Schwungkette fehlt die Regel in `tools/check/clothRules.json` |
+| `figure.clip-times` | Die Zeiten einer Spur steigen nicht auf, etwa 4,535 s und danach 4,0 s (Warnung, gilt für alle Figuren) |
+| `figure.import-stale` | `inhalt/` oder `reach` in den Angaben passt nicht zu Quelle und `anpassung.json`. Abweichungen in `anpassung.json` eintragen, dann `npm run figur -- assets-src/<id>` |
+| `figure.cloth-accept`, `figure.cloth-rule` | `anpassung.json` nimmt beim Stoff mehr als 2,5 cm hin oder etwas, wofür die Regel schon so viel erlaubt, oder für eine Schwungkette fehlt die Regel in `tools/check/clothRules.json` |
+| `figure.gait-accept` | `gait.accept` nimmt mehr als 5 cm Rutschen hin |
 | `figure.prop-sink` | Ein Teil, meist eine Requisite, steckt über 1 cm im Boden (Warnung) |
 
 ## Prüfung: Licht
