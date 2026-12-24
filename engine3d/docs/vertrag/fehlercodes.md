@@ -36,7 +36,7 @@ Schritt `assets`, Regeln in [asset.md](asset.md).
 | `asset.clip-broken` | Clip ohne Spur oder mit ungültigen Zahlen |
 | `asset.empty` | Nichts zu sehen |
 | `asset.size` | Maße außerhalb der Toleranz |
-| `asset.heavy` | Mehr Dreiecke, als das Budget nennt |
+| `asset.heavy` | Mehr Dreiecke, als das Budget nennt (Hinweis) |
 
 ## Prüfung: Raum
 

@@ -31,7 +31,7 @@ Verbindlich mit allen Fehlercodes stehen sie im [Vertrag](vertrag/asset.md). `to
 - **Ursprung:** Mitte der Standfläche auf dem Boden, bei Wandteilen die Berührung mit der Wand, bei Türen die Mitte der Schwelle, bei raumfesten Assets der Raumpunkt (0, 0). Welche Art gilt, steht in `src/world/greybox.ts`. Meter, +Y oben, +Z nach vorn.
 - **Knoten:** `part:` (schaltbar), `pivot:` (beweglich), `hotspot:` (Klickkörper, höchstens 200 Dreiecke), `emit:`, `light:`, `anchor:` (Orte), dahinter Kleinbuchstaben, Ziffern und Bindestriche. Clips bewegen nur Knoten ohne Präfix.
 - **Netze:** Dreiecke mit Normale, UV und Vertexfarbe (RGBA, 8 Bit: Verdeckung, Abnutzung, Schmutz, Tönung), Material aus `src/materials/names.ts`. Keine Texturen, Lampen und Kameras.
-- **Budget:** `triangles` ist die Obergrenze, `size` das Maß in Metern, auf `tolerance` (Vorgabe 5 cm) genau.
+- **Budget:** `triangles` ist ein Richtwert (darüber kommt ein Hinweis), `size` das Maß in Metern, auf `tolerance` (Vorgabe 5 cm) genau.
 
 ## Was von selbst passiert
 

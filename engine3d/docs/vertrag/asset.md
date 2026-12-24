@@ -93,7 +93,7 @@ Ein Clip ist eine Bewegung, die im Modell steckt, etwa ein Vorhang, der sich öf
 
 `budget.triangles` ist geplant, nicht heilig. Entscheidend ist die [gemessene Leistung](leistung.md). Kürze also kein gutes Modell, nur um unter eine Zahl zu kommen. Miss, und passe dann das Budget an.
 
-Heute ist mehr als das Budget noch ein Fehler (`asset.heavy`). Ab 80 % kommt ein Hinweis.
+Mehr als das Budget ist ein Hinweis (`asset.heavy`), kein Fehler. Schon ab 80 % nennt die Prüfung das Asset. Die Maße in `budget.size` bleiben dagegen fest (`asset.size`).
 
 ## Gleiche Quelle, gleiche Bytes
 
