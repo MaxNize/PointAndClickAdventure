@@ -3,7 +3,7 @@ import { Color, PerspectiveCamera, Scene } from "three/webgpu";
 import built, { lights } from "virtual:built-assets";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
-import { createPick } from "../input/pick.ts";
+import { createPick, shownHotspots } from "../input/pick.ts";
 import { STAGES } from "../materials/night.ts";
 import { setPatterns } from "../materials/patterns.ts";
 import { loadLights } from "../render/baked/loadLights.ts";
@@ -206,7 +206,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     ctx, info, actors, transit, warmup, surface, highlight, rebuild, player, output: () => output,
     pickAt: createPick({
       camera, rect: () => canvas.getBoundingClientRect(), room: () => ({ frame: stage.active.frame, height: stage.active.world.frame.height, annex: stage.active.world.annex }),
-      actors: actors.targets, hotspots: () => stage.active.targets,
+      actors: actors.targets, hotspots: () => shownHotspots(stage.active, runtime.state),
     }),
     toScreen(world) {
       point.copy(world).project(camera);
