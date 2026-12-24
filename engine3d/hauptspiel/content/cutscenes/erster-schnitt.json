@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "erster-schnitt",
+  "steps": [
+    { "type": "setFlag", "flag": "vorplatz.losgegangen" },
+    { "type": "wait", "ms": 2500 },
+    { "type": "say", "text": "Hast du alles?", "speaker": "cura-lana-adoptivmutter" },
+    { "type": "wait", "ms": 500 },
+    { "type": "playAnimation", "animation": "winken" },
+    { "type": "playAnimation", "character": "cura-lana-adoptivmutter", "animation": "winken" },
+    { "type": "wait", "ms": 1500 }
+  ]
+}

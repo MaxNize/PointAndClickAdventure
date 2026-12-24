@@ -1,0 +1,106 @@
+// Kulisse des Vorplatzes in Grau: Gelände, Himmel, Incendium, Akademie, Gras und das Licht dazu. Sie gehört zum Raum
+// `vorplatz` und ist mit ihm zu sehen. Entwurf für das Urteil über die Eröffnung: Sobald Räume Himmel, Weite und Gras als
+// Daten kennen, entfällt dieser Ordner.
+import { Color, DirectionalLight, HemisphereLight, Mesh, PointLight, Vector3 } from "three/webgpu";
+import type { SceneCamera } from "../../features/director/scene.ts";
+import type { StageRoom } from "../../world/stageTypes.ts";
+import type { WorldContext } from "../../world/context.ts";
+import { createAir } from "./air.ts";
+import { duskOn } from "./figures.ts";
+import { createGrass } from "./grass.ts";
+import { landMaterial } from "./land.ts";
+import { cloudMap, groundMap } from "./maps.ts";
+import { FAR, PATH_Z, SUN } from "./plan.ts";
+import { createShade } from "./shade.ts";
+import { dome, school, stone, terrain } from "./shapes.ts";
+
+export const ROOM = "vorplatz", CART = "gefaehrt";
+const NEAR_FAR = 60;
+
+export type Forecourt = SceneCamera & {
+  /** 0: Nacht unter dem Zitat, 1: voller Abend */ open: number;
+  /** Glimmen der Risse im Incendium */ ember: number;
+  /** Nach der fertigen Kamera: Himmel, Dunst und Gras auf sie einstellen */ look(): void;
+};
+/** Die Eröffnung stellt Licht und Kamera derselben Kulisse, deshalb kennt sie der Raum hier. */
+let current: Forecourt | undefined;
+export const forecourt = () => current;
+
+/** Ersatz für das Licht des Graukastens: tiefe Sonne von hinten, violetter Himmel, Schein vom Boden, die Laterne */
+function lamps(ctx: WorldContext) {
+  const sun = new DirectionalLight(0xff9c4a, 7), sky = new HemisphereLight(0x8a6a92, 0x5a3426, 1), fill = new DirectionalLight(0x9a6f9a, 0.55), lantern = new PointLight(0xffb45c, 5, 6, 2);
+  sun.position.set(SUN[0] * 40, SUN[1] * 40, SUN[2] * 40);
+  fill.position.set(-14, 12, 20);
+  ctx.stage.setLights(ROOM, [sky, sun, fill, lantern]);
+  return { sun, sky, fill, lantern, full: [sun, sky, fill, lantern].map((l) => l.intensity) };
+}
+
+/** Der graue Boden und die Schilder des Graukastens stünden mitten in der Landschaft. */
+function tidy({ group, targets }: StageRoom) {
+  group.children[0]!.visible = false;
+  for (const body of targets) for (const o of body.parent!.children) if (o !== body) o.visible = false;
+  group.traverse((o) => { if (o.name === "beschriftung") o.visible = false; });
+}
+
+function build(ctx: WorldContext): Forecourt {
+  const { camera, stage } = ctx, room = stage.room(ROOM), clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade();
+  const material = landMaterial(air, shade), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome()].map((g) => new Mesh(g, material)), sky = meshes[3]!;
+  const light = lamps(ctx), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
+  const cart = room.walkers.all.get(CART);
+  let time = 0, far = NEAR_FAR;
+  sky.frustumCulled = false;
+  // Erst kurz vor dem Zeichnen, denn Bildstimmung und Figurenlicht schreiben ihre Werte in jedem Bild nach dieser Szene.
+  const { controls } = ctx.pipeline, before = ctx.scene.onBeforeRender;
+  let undo: (() => void) | undefined;
+  ctx.scene.onBeforeRender = (...args) => {
+    undo?.();
+    undo = stage.active.id === ROOM ? duskOn(stage.lights("shared"), scene.open) : undefined;
+    // Verdeckung rechnet auch den Himmel als Fläche und nähme ihm das Licht.
+    if (undo) { controls.aoStrength.value = 0; controls.vignette.value = 0.3; }
+    before(...args);
+  };
+  tidy(room);
+  room.group.add(...meshes, grass.group);
+  lantern?.traverse((o) => { o.userData.glow = 1.6; });
+  ctx.scene.background = dusk.set(0x120b10);
+
+  const reach = () => { const want = stage.active.id === ROOM ? FAR : NEAR_FAR; if (want === far) return; far = camera.far = want; camera.updateProjectionMatrix(); };
+  const scene: Forecourt = {
+    open: 1, ember: 1,
+    update(dt) {
+      reach();
+      if (stage.active.id !== ROOM) return;
+      air.before.value = time;
+      air.time.value = time += dt;
+      air.open.value = scene.open;
+      air.ember.value = scene.ember;
+      [light.sun, light.sky, light.fill, light.lantern].forEach((l, i) => { l.intensity = light.full[i]! * (i === 3 ? 0.35 + 0.65 * scene.open : 0.03 + 0.97 * scene.open ** 1.5); });
+      if (cart) focus.set(cart.body.x, 0, cart.body.z); else focus.set(0, 0, PATH_Z);
+      if (glow) { glow.getWorldPosition(light.lantern.position); room.group.worldToLocal(light.lantern.position); }
+      shade.follow(focus);
+      scene.look();
+    },
+    look() {
+      camera.updateMatrixWorld();
+      air.eye.value.copy(camera.position);
+      sky.position.copy(camera.position);
+      grass.update(camera);
+    },
+    reset() { reach(); },
+    dispose() {
+      current = undefined;
+      undo?.();
+      ctx.scene.onBeforeRender = before;
+      grass.dispose(); shade.dispose(); material.dispose(); clouds.dispose(); ground.dispose();
+      for (const m of meshes) { m.removeFromParent(); m.geometry.dispose(); }
+      grass.group.removeFromParent();
+    },
+  };
+  current = scene;
+  reach();
+  scene.update(0);
+  return scene;
+}
+
+const NONE: SceneCamera = { update() {}, reset() {}, dispose() {} };
+export const createForecourt = (ctx: WorldContext): SceneCamera => (ctx.stage.rooms.has(ROOM) ? build(ctx) : NONE);
