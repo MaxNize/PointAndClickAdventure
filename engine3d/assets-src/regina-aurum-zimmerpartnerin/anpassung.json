@@ -4,6 +4,7 @@
   "cloth": [
     {
       "chain": "rock",
+      "what": "over",
       "clip": "bruder-frage",
       "accept": 0.02,
       "why": "Sie legt in diesem Clip die Hand an den Rock, die Finger sinken in den Stoff ein. So ist die Haltung geliefert."

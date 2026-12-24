@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { buildAsset } from "../../assets-src/kit/export.ts";
+import { promisedClips } from "../../assets-src/kit/import/delivery.ts";
 import { defineFigure } from "../../assets-src/kit/import/figure.ts";
 import { figureSchema } from "../../src/world/characterRig.ts";
 import { checkFigure } from "../check/figureRules.ts";
@@ -25,7 +26,7 @@ function table(folder: string): string {
 
 export async function judge(root: string, { id, plan, spec }: Adopted): Promise<string> {
   const folder = path.join(root, FOLDER), { glb } = await buildAsset(defineFigure(plan)), parsed = figureSchema.parse(spec);
-  const { errors, warnings, info } = await checkFigure(glb, parsed, animationsOf(plan) as Record<string, { duration: number }>, { delivered: true, changes: plan.changes }), light = lightOf(errors, warnings);
+  const { errors, warnings, info } = await checkFigure(glb, parsed, animationsOf(plan) as Record<string, { duration: number }>, { delivered: true, promised: promisedClips(plan.delivery.profile), changes: plan.changes }), light = lightOf(errors, warnings);
   fs.mkdirSync(folder, { recursive: true });
   fs.writeFileSync(path.join(folder, `${id}.glb`), glb);
   fs.writeFileSync(path.join(folder, `${id}.json`), JSON.stringify(spec));

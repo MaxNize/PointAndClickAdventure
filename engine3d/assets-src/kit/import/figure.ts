@@ -12,8 +12,8 @@ import { fail, readFigure, type Source, type SourcePart } from "./read.ts";
 import { netsOf, roleOf, type ImportedNet, type Role } from "./roles.ts";
 import { withUv } from "./uv.ts";
 
-/** Ohne diese Gelenke kann das Spiel eine Figur nicht führen. */
-const NEEDED = ["root", "hips", "head", "eye_l", "eye_r", "jaw", ...["shoulder", "upperarm", "forearm", "hand", "middle_%_0", "thigh", "shin", "foot", "toe"].flatMap((n) => ["l", "r"].map((s) => (n.includes("%") ? n.replace("%", s) : `${n}_${s}`)))];
+/** Ohne diese Gelenke kann das Spiel eine Figur nicht führen. Augen und Mittelfinger tragen die Anker (bind.ts). Vertrag: docs/vertrag/figur.md. */
+export const NEEDED = ["root", "hips", "head", "eye_l", "eye_r", "jaw", ...["shoulder", "upperarm", "forearm", "hand", "middle_%_0", "thigh", "shin", "foot", "toe"].flatMap((n) => ["l", "r"].map((s) => (n.includes("%") ? n.replace("%", s) : `${n}_${s}`)))];
 
 function checkSkeleton({ bones, inverses, root }: Source, { figure }: Delivery): void {
   const names = new Set(bones.map((b) => b.name)), chains = (figure.chains as { name: string }[] | undefined) ?? [];

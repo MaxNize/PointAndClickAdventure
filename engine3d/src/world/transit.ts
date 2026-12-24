@@ -29,6 +29,13 @@ export type Transit = {
   applyCamera(): void;
 };
 
+export type DoorRide = Transit & {
+  /** Der Raum, in dem man noch steht, solange die Schwelle nicht erreicht ist */
+  readonly before: string | undefined;
+  /** Bricht vor der Schwelle ab: Die Tür ist zu, zu sehen ist nur der alte Raum. Den Wechsel übernimmt ein anderer. */
+  drop(): void;
+};
+
 export type TransitDeps = { host: RuntimeHost; stage: Stage; actors: Actors; camera: PerspectiveCamera; view: ViewCamera; events: EventBus<SceneEvents>; /** Lässt sich der Raum schon zeigen (warmup.ts)? */ ready(room: string): boolean };
 
 /** Lios Weg bis vor die Tür. Aus einem Gespräch heraus („Bringen Sie mich zur Bühne!“) kann er überall im Raum stehen. */
@@ -54,7 +61,7 @@ function looseView(camera: PerspectiveCamera, base: CameraGoal): CameraGoal | un
   return { position, target: camera.getWorldDirection(new Vector3()).multiplyScalar(reach).add(position), fov: base.fov };
 }
 
-export function createTransit({ host, stage, actors, camera, view, events, ready }: TransitDeps): Transit {
+export function createTransit({ host, stage, actors, camera, view, events, ready }: TransitDeps): DoorRide {
   let run: { from: string; to: string; door: string; plan: TransitPlan; loose: CameraGoal | undefined; t: number; speed: number; passed: boolean; /** Beide Räume sind zu sehen */ open: boolean; release(): void } | undefined;
   const player = actors.view(PLAYER)!;
 
@@ -80,6 +87,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
   return {
     get active() { return run !== undefined; },
     get waiting() { return run?.open === false; },
+    get before() { return run?.passed === false ? run.from : undefined; },
     start(from, to) {
       const { state } = host.runtime, [old, next] = [stage.room(from), stage.room(to)];
       stage.sync(state, { snap: true, room: to });
@@ -124,6 +132,15 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       if (t >= plan.duration) finish();
     },
     finish() { if (run) finish(); },
+    drop() {
+      if (!run) return;
+      const { from, door, release } = run;
+      run = undefined;
+      stage.setDoor(door, 0);
+      stage.show([from]);
+      actors.refresh();
+      release();
+    },
     applyCamera() {
       if (!run) return;
       const { position, target, fov } = homeward(run.loose, run.plan.camera(run.t), run.t);
