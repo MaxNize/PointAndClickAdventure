@@ -11,7 +11,12 @@ import type { Transit, TransitDeps } from "./transit.ts";
 import { applyFov, arrivalGoal, goalAt, lifted } from "./viewCamera.ts";
 
 export type PassageDeps = TransitDeps & { /** Belichtung, Unschärfe und Balken. In dieser Zeit schreibt sie die Regie nicht. */ look: ViewState };
+/** Setzt einen Wechsel fort, von dem noch nichts zu sehen war: `from` ist der Raum im Bild, `way` geht vor `passages`. */
+type Instead = { from?: string | undefined; way?: Passage | undefined };
 export type PassageRide = Transit & {
+  start(from: string, to: string, instead?: Instead): void;
+  /** Der Übergang, solange noch der alte Raum zu sehen ist */
+  readonly before: Passage | undefined;
   /** Sekunden, die alles überspringt, was zwischen zwei Räumen überblendet. Nur in dem Bild mit dem neuen Raum nicht 0. */
   readonly skipped: number;
 };
@@ -58,14 +63,15 @@ export function createPassage({ host, stage, actors, camera, view, events, ready
     get active() { return run !== undefined; },
     get waiting() { return run !== undefined && !run.passed && !ready(run.to); },
     get skipped() { return skipped; },
-    start(from, to) {
-      const way = wayTo(from, to), before = run, { root } = player;
+    get before() { return run?.passed === false ? run.way : undefined; },
+    start(from, to, { from: seen = from, way = wayTo(from, to) } = {}) {
+      const before = run, { root } = player;
       stage.sync(host.runtime.state, { snap: true, room: to });
       const release = host.hold("transit");
       before?.release();
       run = {
         // Geht es gleich noch weiter, bevor der erste Raum zu sehen war, blendet der alte in den letzten über.
-        from: before && !before.passed ? before.from : from, to, way, half: (way.ms ?? 0) / 2000, t: 0, speed: 1, bright: look.exposure, passed: false, release,
+        from: before && !before.passed ? before.from : seen, to, way, half: (way.ms ?? 0) / 2000, t: 0, speed: 1, bright: look.exposure, passed: false, release,
         still: { eye: camera.position.clone(), turn: camera.quaternion.clone(), fov: camera.fov, body: root.position.clone(), yaw: root.rotation.y },
       };
       tell(run, "start");

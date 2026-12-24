@@ -80,7 +80,7 @@ const sound: Feature = (ctx) => {
       const { phase, from, to } = e;
       hearing.ride(e);
       // Ohne Tür und in einem Durchgang, der immer offen steht, gibt es keine Klinke.
-      if (doorBetween(stage.worlds, from, to)?.open !== false) return;
+      if (e.passage || doorBetween(stage.worlds, from, to)?.open !== false) return;
       if (phase === "start") strike(rooms.get(from)!, cueFor(rooms.get(from)!.cues, DOOR_OPEN));
       if (phase === "end") strike(rooms.get(to)!, cueFor(rooms.get(to)!.cues, DOOR_SHUT));
     }),
@@ -105,7 +105,7 @@ const sound: Feature = (ctx) => {
       const level = cue.def.phase === undefined ? 1 : drives.phase(cue.def.phase).level;
       const gain = through && drives.isOn("sounds", cue.key) ? cue.def.gain * level : 0;
       const voice = r.voices.get(cue.key);
-      if (voice && gain < 1e-3) { voice.stop(isMusic ? 2.5 : 0.6); r.voices.delete(cue.key); continue; }
+      if (voice && gain < 1e-3) { voice.stop(hearing.fade(isMusic ? 2.5 : 0.6)); r.voices.delete(cue.key); continue; }
       if (voice) { if (cue.def.phase !== undefined) { voice.setGain(gain, 0.1); voice.setRate(0.55 + 0.45 * level); } continue; }
       const clip = gain >= 1e-3 ? bank.get(cue.def.sound)?.[0] : undefined;
       if (clip) r.voices.set(cue.key, mixer!.play(r.room.id, clip, { gain, loop: true, fadeIn: isMusic ? 4 : 0.8, music: isMusic, ...(o ? { at: centerOf(o) } : {}), ...(cue.def.phase === undefined ? {} : { rate: 0.55 + 0.45 * level }) }));
@@ -143,6 +143,7 @@ const sound: Feature = (ctx) => {
         loops(r, heard);
       }
       fresh = full = false;
+      hearing.done();
     },
     dispose() {
       offs.forEach((off) => off());
