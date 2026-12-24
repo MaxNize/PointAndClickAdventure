@@ -7,9 +7,9 @@ import { DEFAULT_OUTLINE, insidePolygon, METERS_PER_UNIT, ringEdges } from "./ro
 import type { Room3D } from "./schema.ts";
 
 /** Abstand in Einheiten, bis zu dem ein Punkt auf einer Linie liegt */
-const ON = 0.5;
+export const ON = 0.5;
 
-const onEdge = (ring: readonly Point[], p: Point, q: Point) =>
+export const onEdge = (ring: readonly Point[], p: Point, q: Point) =>
   ring.some((a, i) => { const b = ring[(i + 1) % ring.length]!; return distanceToSegment(p, a, b) <= ON && distanceToSegment(q, a, b) <= ON; });
 /** Zwei konvexe Flächen überlappen sich nicht, wenn eine Kante der einen die andere ganz draußen lässt. */
 const apart = (a: readonly Point[], b: readonly Point[]) =>

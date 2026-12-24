@@ -10,6 +10,7 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 |---|---|
 | als Creative einen Raum oder Gegenstand vorbereiten | [Einstieg für Creative](#einstieg-für-creative) |
 | einen Raum anlegen | [raum.md](raum.md), dann [licht.md](licht.md) und [kamera.md](kamera.md) |
+| Räume ohne Tür verbinden oder nach draußen legen | [wechsel.md](wechsel.md) |
 | ein Möbel, eine Maschine oder eine Wand bauen | [asset.md](asset.md), [material.md](material.md) |
 | Deko mehrmals verwenden | [requisite.md](requisite.md) |
 | einen Gegenstand fürs Inventar bauen | [gegenstand.md](gegenstand.md) |

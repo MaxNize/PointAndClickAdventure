@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-stube",
+  "name": "Stube",
+  "walkable": { "outer": [ [ 180, 260 ], [ 1120, 260 ], [ 1120, 860 ], [ 180, 860 ] ] },
+  "depth": { "far": { "y": 260, "scale": 1 }, "near": { "y": 860, "scale": 1 } },
+  "spawns": { "angekommen": { "x": 400, "y": 500, "facing": "right" } },
+  "hotspots": {
+    "hotspot-klingel": {
+      "name": "Klingel",
+      "walkTo": { "x": 700, "y": 330 },
+      "facing": "back",
+      "verbs": {
+        "look": [ { "type": "say", "text": "Eine Klingel." } ],
+        "use": [ { "type": "startCutscene", "cutscene": "probe-rueckweg" } ]
+      }
+    }
+  }
+}

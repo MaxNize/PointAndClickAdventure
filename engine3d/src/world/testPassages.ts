@@ -1,0 +1,67 @@
+// Nur für Tests: das Testspiel mit zwei Räumen ohne Tür (e2e/fixtures/durchgaenge), ohne ein einziges Modell. Jedes Asset ist
+// ein Kasten mit dem Klickkörper seines Hotspots. `edit` ändert vorher die 3D-Dateien.
+import assert from "node:assert/strict";
+import path from "node:path";
+import { BoxGeometry, Group, Mesh, MeshStandardNodeMaterial, PerspectiveCamera, Scene } from "three/webgpu";
+import { validateContent } from "@engine/core/content/validate.ts";
+import { createEventBus } from "@engine/core/runtime/events.ts";
+import { createRuntime } from "@engine/core/runtime/runtime.ts";
+import { readContent } from "../../../tools/content/readContent.mjs";
+import { ROOT } from "../../tools/lib/alias.mjs";
+import { readWorld } from "../../tools/world3d/readWorld.mjs";
+import { createRuntimeHost } from "../app/runtimeHost.ts";
+import { createActors } from "./actors.ts";
+import type { LoadedAsset } from "./assets.ts";
+import type { SceneEvents, ViewState } from "./context.ts";
+import type { NightLook } from "./nightLook.ts";
+import { noCanvas } from "./noCanvas.ts";
+import { composeRooms } from "./room3d.ts";
+import type { Room3D } from "./schema.ts";
+import { createStage } from "./stage.ts";
+import { createTravel } from "./travel.ts";
+import { createViewCamera, goalAt } from "./viewCamera.ts";
+
+export const HOF = "probe-hof", STUBE = "probe-stube";
+const GAME = path.join(ROOT, "e2e/fixtures/durchgaenge"), loaded = validateContent(readContent(path.join(GAME, "content")).files);
+export const { content } = loaded, contentErrors = loaded.errors;
+const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
+
+export type BaseFile = { frame: Room3D["frame"]; passages?: Record<string, object>; doors?: Record<string, object>; assets: { id: string; at: number[] }[] };
+export function compose(edit: (hof: BaseFile, stube: BaseFile) => void = () => {}) {
+  const { files, issues } = readWorld(GAME), of = (id: string) => files[`world3d/${id}/base.json`] as BaseFile;
+  assert.deepEqual(issues, []);
+  edit(of(HOF), of(STUBE));
+  const composed = composeRooms(files);
+  return { issues: composed.issues, worlds: new Map([...composed.rooms].map(([id, r]) => [id, r.room])) };
+}
+
+function box(id: string): LoadedAsset {
+  const root = new Group(), node = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardNodeMaterial()), hotspot = `hotspot:hotspot-${id.slice("probe-".length)}`;
+  node.name = node.userData.name = hotspot;
+  root.add(node);
+  return { root, node: (name) => (name === hotspot ? node : undefined), clips: [] };
+}
+
+/** Welt, Figur und Raumwechsel wie in startGame.ts, ohne Bild. `ready`: Räume, die schon vorgewärmt sind */
+export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF, STUBE], edit }: { ready?: string[]; edit?: Parameters<typeof compose>[0] } = {}) {
+  noCanvas(t);
+  const { worlds } = compose(edit), { startRoom, startSpawn } = content.game!, host = createRuntimeHost(createRuntime(content, { room: startRoom, spawn: startSpawn })), { runtime } = host;
+  const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera), events = createEventBus<SceneEvents>(), assets = new Map([...worlds.values()].flatMap((w) => w.assets.map((a) => [a.id, box(a.id)])));
+  const stage = createStage({ scene: new Scene(), content, worlds, assets, onHit: () => undefined });
+  const actors = createActors({ host, stage, events, assets, players: ["lio"], figures: new Map(), nightLook: NIGHT, camera });
+  const look = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0 } as ViewState, log: string[] = [];
+  const travel = createTravel({ host, stage, actors, camera, view, events, ready: (room) => ready.includes(room), look });
+  let shown = startRoom;
+  runtime.events.on("roomEntered", ({ room }) => { if (room !== shown) { const from = shown; shown = room; travel.start(from, room); } });
+  events.on("transit", ({ phase, from, to, passage }) => log.push(`${phase} ${from} ${to} ${passage?.how ?? "tuer"}`));
+  stage.setActive(startRoom); stage.show([startRoom]); stage.sync(runtime.state, { snap: true }); actors.reset(startRoom, { player: true }); actors.refresh();
+  view.snap(goalAt(stage.active.frame, stage.active.world, [runtime.state.player.x, runtime.state.player.y]));
+  view.update(0);
+  return {
+    host, runtime, stage, actors, camera, look, log, travel, ready,
+    visible: () => [...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id),
+    /** Ein Bild, dieselbe Reihenfolge wie im Spiel */
+    frame(sec: number) { host.frame(sec * 1000); travel.update(sec); actors.update(sec); stage.update(sec, 0); view.update(sec); travel.applyCamera(); },
+    go: (room: string, spawn: string) => runtime.runEffects([{ type: "changeRoom", room, spawn }]),
+  };
+}

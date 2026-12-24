@@ -8,11 +8,12 @@ import { doorBetween } from "../../world/doors.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import { createBank } from "./bank.ts";
 import { cueFor, DOOR_OPEN, DOOR_SHUT, interactionNames, passed, PICK_UP, planRoom, turnsOf, type Cue, type RoomCues } from "./cues.ts";
+import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
 import { isMuteKey, keepSettings, loudness } from "./store.ts";
 
-type RoomState = { room: StageRoom; cues: RoomCues; /** Räume hinter einer Tür */ next: Set<string>; voices: Map<string, Voice>; turns: Map<string, number>; on: Map<string, boolean>; hall: boolean };
+type RoomState = { room: StageRoom; cues: RoomCues; voices: Map<string, Voice>; turns: Map<string, number>; on: Map<string, boolean>; hall: boolean };
 /** Andere Figuren treten leiser auf als Lio */
 const OTHERS = 0.6;
 /** Mitte zwischen Kamera und Lio: Was Lio erreicht, wird lauter, die Richtung bleibt die des Bildes. */
@@ -22,10 +23,9 @@ const sound: Feature = (ctx) => {
   const { stage, settings, events, host } = ctx, { runtime } = host;
   const bank = createBank(), floorAt = createFloorFinder();
   const rooms = new Map<string, RoomState>([...stage.rooms.values()].map((room) => [room.id, {
-    room, cues: planRoom(room.world), next: new Set(Object.values(room.def.hotspots ?? {}).flatMap((h) => (h.exit ? [h.exit.room] : []))),
-    voices: new Map(), turns: new Map(), on: new Map(), hall: false,
+    room, cues: planRoom(room.world), voices: new Map(), turns: new Map(), on: new Map(), hall: false,
   }]));
-  let mixer: Mixer | undefined, transit: { from: string; to: string } | undefined, fresh = true, count = 0;
+  let mixer: Mixer | undefined, fresh = true, count = 0;
   /** In diesem Bild wurde ein Gegenstand abgelehnt, weil die Höchstmenge erreicht ist. */
   let full = false;
 
@@ -34,15 +34,10 @@ const sound: Feature = (ctx) => {
   const sounds = (r: RoomState) => [...r.cues.floors, ...r.cues.loops, ...r.cues.timed, ...r.cues.switched, ...r.cues.named.values(), ...(r.cues.hall ? [r.cues.hall] : [])];
   for (const c of [...sounds(order[0]!), ...(order[0]!.cues.music ? [order[0]!.cues.music] : []), ...order.slice(1).flatMap(sounds), ...order.slice(1).flatMap((r) => r.cues.music ?? [])]) void bank.want(c.def.sound);
 
-  const hearing = (id: string): Hearing => {
-    const here = stage.active.id as string;
-    if (id === here) return "open";
-    if (transit && (id === transit.from || id === transit.to)) return "door";
-    return rooms.get(here)!.next.has(id) ? "shut" : "off";
-  };
+  const hearing = createHearing(stage);
   /** Einmal abspielen. `at` geht vor dem Ort aus sounds.json. */
   const strike = (r: RoomState, cue: Cue | undefined, at?: Vector3, gain = 1) => {
-    const heard = hearing(r.room.id);
+    const heard = hearing.of(r.room.id);
     if (!mixer || !cue || heard === "off") return;
     const clips = bank.get(cue.def.sound);
     if (!clips) return;
@@ -81,10 +76,11 @@ const sound: Feature = (ctx) => {
     events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors, world), world, actor === PLAYER ? 1 : OTHERS); }),
     events.on("interactionStarted", ({ target, verb, item }) => { const r = active(); strike(r, cueFor(r.cues, ...interactionNames(target, item ?? verb, full))); }),
     runtime.events.on("error", ({ code }) => { if (code === "inventory.quest-limit") full = true; }),
-    events.on("transit", ({ phase, from, to }) => {
-      transit = phase === "end" ? undefined : { from, to };
-      // Ein Durchgang, der immer offen steht, hat keine Klinke.
-      if (doorBetween(stage.worlds, from, to)?.open) return;
+    events.on("transit", (e) => {
+      const { phase, from, to } = e;
+      hearing.ride(e);
+      // Ohne Tür und in einem Durchgang, der immer offen steht, gibt es keine Klinke.
+      if (doorBetween(stage.worlds, from, to)?.open !== false) return;
       if (phase === "start") strike(rooms.get(from)!, cueFor(rooms.get(from)!.cues, DOOR_OPEN));
       if (phase === "end") strike(rooms.get(to)!, cueFor(rooms.get(to)!.cues, DOOR_SHUT));
     }),
@@ -131,7 +127,7 @@ const sound: Feature = (ctx) => {
         if (clip) { ready.setHall(r.room.id, clip, r.cues.hall!.def.gain); r.hall = true; break; }
       }
       for (const r of rooms.values()) {
-        const heard = hearing(r.room.id), { drives } = r.room;
+        const heard = hearing.of(r.room.id), { drives } = r.room;
         for (const cue of r.cues.timed) {
           const now = turnsOf(r.room, cue.def.phase!), before = fresh ? now : r.turns.get(cue.key) ?? now;
           r.turns.set(cue.key, now);
@@ -143,7 +139,7 @@ const sound: Feature = (ctx) => {
           if (now && !before && !fresh && (heard === "open" || heard === "door")) strike(r, cue);
         }
         if (!mixer) continue;
-        mixer.setHearing(r.room.id, heard);
+        mixer.setHearing(r.room.id, heard, hearing.seconds);
         loops(r, heard);
       }
       fresh = full = false;
