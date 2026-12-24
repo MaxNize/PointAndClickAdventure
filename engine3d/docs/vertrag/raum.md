@@ -157,7 +157,7 @@ Fehlt ein Modell noch, stehen graue Kästen an seinem Platz. Damit ist ein Raum 
 - **Wände, Boden und Türen** brauchen keine Kästen. Die Engine baut sie aus `outline`, `floor` und `doors`. An einer Tür wirkt `grey` nicht.
 - **Dasselbe Asset in zwei Räumen an derselben Stelle** steht nur einmal da. Dort schaltet `part` noch nicht, der Kasten bleibt sichtbar.
 
-Die Räume der Demo haben ihre Kästen noch im Code (`src/world/greybox.ts`).
+Ein ganzes Beispiel ohne ein einziges Modell liegt in [`e2e/fixtures/graukasten`](../../e2e/fixtures/graukasten/world3d/probe-diele/base.json): zwei Räume, eine Tür, ein Lösungsweg. Die Räume der Demo haben ihre Kästen noch im Code (`src/world/greybox.ts`).
 
 ## Anbau
 

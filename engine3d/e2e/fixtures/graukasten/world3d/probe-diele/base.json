@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-diele",
+  "frame": {
+    "position": [ 0, 0, 0 ],
+    "rotationY": 0,
+    "height": 3,
+    "outline": [ [ 0, 0 ], [ 1000, 0 ], [ 1000, 800 ], [ 0, 800 ] ]
+  },
+  "cameras": { "standard": { "position": [ 2.5, 1.9, 8.2 ], "target": [ 2.5, 1.2, 1 ], "fov": 34 } },
+  "doors": { "hotspot-tuer-kammer": { "asset": "probe-tuer", "leaf": -100 } },
+  "assets": [
+    { "id": "probe-tuer", "at": [ 500, 0 ] },
+    {
+      "id": "probe-tisch",
+      "at": [ 230, 200 ],
+      "grey": [
+        { "box": [ 1.2, 0.06, 0.6 ], "at": [ 0, 0.75, 0 ] },
+        { "box": [ 0.1, 0.72, 0.5 ], "at": [ -0.5, 0.36, 0 ] },
+        { "box": [ 0.1, 0.72, 0.5 ], "at": [ 0.5, 0.36, 0 ] }
+      ]
+    },
+    {
+      "id": "probe-lampe",
+      "at": [ 230, 200 ],
+      "elevation": 2.3,
+      "grey": [ { "box": [ 0.4, 0.2, 0.4 ], "at": [ 0, 0, 0 ], "color": "#d39a4a" } ]
+    },
+    {
+      "id": "probe-truhe",
+      "at": [ 860, 170 ],
+      "rotationY": -20,
+      "grey": [
+        { "box": [ 0.9, 0.5, 0.5 ], "at": [ 0, 0.25, 0 ], "hotspot": "hotspot-truhe" },
+        {
+          "box": [ 0.94, 0.12, 0.54 ],
+          "at": [ 0, 0.56, 0 ],
+          "hotspot": "hotspot-truhe",
+          "part": "truhe-zu",
+          "color": "#6b5044"
+        },
+        { "box": [ 0.94, 0.54, 0.12 ], "at": [ 0, 0.77, -0.27 ], "part": "truhe-auf", "color": "#6b5044" }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-tuer-kammer": { "node": "hotspot:hotspot-tuer-kammer" },
+    "hotspot-truhe": { "node": "hotspot:hotspot-truhe" }
+  }
+}

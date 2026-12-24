@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <g id="layer-background">
+    <rect width="1920" height="1080" fill="#808080"/>
+    <g data-part="hebel-unten"/>
+  </g>
+  <g id="hotspots">
+    <rect id="hotspot-tuer-diele" x="100" y="100" width="200" height="200" fill="transparent"/>
+    <rect id="hotspot-regal" x="400" y="100" width="200" height="200" fill="transparent"/>
+    <rect id="hotspot-hebel" x="700" y="100" width="200" height="200" fill="transparent"/>
+  </g>
+</svg>
