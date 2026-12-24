@@ -8,6 +8,7 @@
   "reach": "l",
   "liquids": [{ "mesh": "trank", "node": "liquid", "shape": "kugel", "slosh": { "hz": 1.9, "damping": 0.16, "max": 24 }, "keepClips": ["kolben"],
     "swell": { "when": { "flag": "vita.kolben-gezeigt" }, "to": 2.2, "ms": 1500, "offMs": 1500, "forMs": 4000 } }],
+  "clips": { "reach": 0.7, "kolben": 6 },
   "chains": [
     { "name": "skirt", "stiff": [1000, 1000], "damping": 24, "air": 2.2, "weight": 0.1, "margin": 0.022, "rings": [[0, 1, 2, 3, 4, 5, 6, 7, 0]] },
     { "name": "train", "stiff": [700, 26], "damping": 8, "air": 2.6, "weight": 0.3, "margin": 0.03, "rings": [[0, 1, 2, 3, 4]] },

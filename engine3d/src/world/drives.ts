@@ -4,8 +4,9 @@
 import type { Room } from "@engine/core/schema/index.ts";
 import { evalCondition, type WorldState } from "@engine/core/state/conditions.ts";
 import { createClipClock, type ClipClock } from "./clips.ts";
+import { glowLevel, pour, smooth, swing, type GlowDrive, type LiquidLevel } from "./driveLevels.ts";
 import { createFlywheel, type Flywheel } from "./flywheel.ts";
-import { createMotions, flickerAt, pulseAt, seedOf, type MotionSystem, type NodeOffset } from "./motions.ts";
+import { createMotions, flickerAt, seedOf, type MotionSystem, type NodeOffset } from "./motions.ts";
 import { allDrives, visibleParts } from "./roomChecks.ts";
 import type { ClipDrive, ClipMode, Drive, Room3D } from "./schema.ts";
 
@@ -40,26 +41,23 @@ export type RoomDrives = {
   isOn(channel: Channel, key: string): boolean;
   /**
    * Stärke einer Lampe, 1 = voll. Rampe, Puls und Flackern hat sie vom Leuchten desselben Teils, dann gehen Lampe und
-   * Glühfaden zusammen an. Leuchtet dort nichts, blendet sie in 0,3 s. Was kein Drive nennt, steht auf 1.
+   * Glühfaden zusammen an. Leuchtet dort nichts, blendet sie in 0,3 s. Was kein Drive nennt, steht auf 1. `steady`: ohne Puls
+   * und Flackern, für alles, was nur wissen will, ob jemand geschaltet hat (features/light/mirrors.ts).
    */
-  lightLevel(name: string): number;
+  lightLevel(name: string, steady?: boolean): number;
   /** Stand einer Phase, z. B. für Dampf und Klang, die mit der Drehzahl wachsen */
   phase(name: string): { turns: number; level: number };
   turns: (motion: string) => number;
 };
 
-export type LiquidLevel = { fill: number; /** Anteil der zweiten Farbe */ mix: number; stir: number };
-
 /** Länge eines Clips in Sekunden, die Bühne kennt sie aus der GLB */
 export type ClipSeconds = (asset: string, clip: string) => number | undefined;
 
 type Entry = { drive: Drive; key: string; on: boolean; /** Mit `forMs`: dann geht es von selbst zurück */ until?: number | undefined };
-type GlowDrive = Extract<Drive, { do: "glow" }>;
 const CHANNEL = { emit: "emitters", light: "lights", sound: "sounds" } as const;
 /** Blende einer Lampe, in deren Teil nichts leuchtet */
 const LAMP_MS = 300;
 const pulseMs = (d: Drive) => (d.do === "mood" || d.do === "liquid" ? d.forMs : undefined);
-const smooth = (x: number) => x * x * (3 - 2 * x);
 
 export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit) => void = () => {}, clipSeconds: ClipSeconds = () => undefined): RoomDrives {
   const motions = createMotions(room);
@@ -87,8 +85,8 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
     channels.set(full, [...(channels.get(full) ?? []), e]);
   }
   const isOn: RoomDrives["isOn"] = (channel, key) => channels.get(`${channel}.${key}`)?.some((e) => e.on) ?? true;
-  const lightLevel: RoomDrives["lightLevel"] = (name) => {
-    const own = room.lights[name]?.flicker, unsteady = (e: Entry) => { const glow = glowOf(e); return glow ? swing(glow, time, seedOf(e.key)) : own ? flickerAt(own, time, seedOf(name)) : 1; };
+  const lightLevel: RoomDrives["lightLevel"] = (name, steady = false) => {
+    const own = steady ? undefined : room.lights[name]?.flicker, unsteady = (e: Entry) => { if (steady) return 1; const glow = glowOf(e); return glow ? swing(glow, time, seedOf(e.key)) : own ? flickerAt(own, time, seedOf(name)) : 1; };
     const list = channels.get(`lights.${name}`);
     return list ? Math.max(...list.map((e) => smooth(ramps.get(e)!.level(time)) * unsteady(e))) : own ? flickerAt(own, time, seedOf(name)) : 1;
   };
@@ -155,10 +153,6 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
   };
 }
 
-function pour(liquid: LiquidLevel | undefined, drive: Extract<Drive, { do: "liquid" }>, level: number) {
-  if (liquid) for (const k of ["fill", "mix", "stir"] as const) liquid[k] += ((drive[k] ?? liquid[k]) - liquid[k]) * level;
-}
-
 /** Ein Abspielkopf je Clip, an, solange einer seiner Drives an ist */
 function clipClocks(entries: Entry[], seconds: ClipSeconds) {
   const groups = Map.groupBy(entries.filter((e): e is Entry & { drive: ClipDrive } => e.drive.do === "clip"), ({ drive }) => `${drive.asset}/${drive.clip}`);
@@ -168,11 +162,6 @@ function clipClocks(entries: Entry[], seconds: ClipSeconds) {
     const clock: ClipClock = createClipClock(mode, duration);
     return [{ asset, clip, mode, clock, entries: list, get time() { return clock.time; } }];
   });
-}
-
-const swing = (d: GlowDrive, t: number, seed: number) => (d.pulse ? pulseAt(d.pulse, t, seed) : 1) * (d.flicker ? flickerAt(d.flicker, t, seed) : 1);
-function glowLevel(d: GlowDrive, level: number, t: number, seed: number) {
-  return d.off + (d.on * swing(d, t, seed) - d.off) * level;
 }
 
 /** Stellen einer Umdrehung, an denen Funken stieben oder etwas schlägt. */

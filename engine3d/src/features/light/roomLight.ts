@@ -1,11 +1,11 @@
 // Setzt die Lampen der Räume ein und gibt allem, was wandert, das Figurenlicht (figureLight.ts). Die Lampen eines Raums
 // stehen in seinen Achsen, die Figurenplätze in Weltachsen. Räume mit Lichtdatei haben alle dieselben Plätze (seats.ts).
 import { Vector3, type Color, type Light, type Material, type Mesh, type NodeMaterial, type Object3D, type SpotLight, type Texture } from "three/webgpu";
-import { pmremTexture, uniform } from "three/tsl";
 import { DOORS, type Stage } from "../../world/stage.ts";
 import type { ShadowLamp } from "./borrowedShadow.ts";
 import { createFigureLights, doorsOf, figuresOf, type FigureLights } from "./figureLight.ts";
 import { createRoomRig, createSlotRig, type RoomRig } from "./rig.ts";
+import { mirrorPlace, RoomMirrorNode, type MirrorPlace } from "./roomMirror.ts";
 import { DOOR_PLAN, FIGURE_PLAN, type SlotPlan } from "./seats.ts";
 import { FLASH, valuesOf, writeSlot } from "./slots.ts";
 import type { LightSpec, RoomLight } from "./values.ts";
@@ -78,7 +78,7 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
   const doorOf = new Map([...stage.worlds.values()].flatMap((w) => Object.values(w.doors).flatMap((d): [Object3D, string][] => { const door = stage.room(w.id).asset(d.asset); return door ? [[door.root, d.asset]] : []; }))), doorRoots = [...doorOf.keys()];
   const outside = () => { const groups = new Set<Object3D>([...stage.rooms.values()].map((r) => r.group)); return stage.scene.children.filter((o) => !groups.has(o)); };
   const swap = (group: string, lights: readonly Light[]) => stage.setLights(group, lights.some(isFlash) ? lights : [...lights, ...stage.lights(group).filter(isFlash)]);
-  const world = new Vector3(), mirrors = new Map<string, { image: ReturnType<typeof pmremTexture>; strength: { value: number } }>();
+  const world = new Vector3(), mirrors = new Map<string, { node: RoomMirrorNode; place: MirrorPlace }>();
   const before = [...rigs.keys(), FIGURES, DOORS].map((g) => [g, stage.lights(g).filter((l) => !isFlash(l))] as const);
   for (const [room, rig] of rigs) swap(room, rig.room);
   swap(FIGURES, figures.lights);
@@ -86,14 +86,14 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
   return {
     rigs, figures, doors,
     setMirror({ room, environment }, texture, strength = environment.intensity) {
-      const known = mirrors.get(room);
-      figures.setMirror(room, texture, strength);
-      doors.setMirror(room, texture, strength);
-      if (known) { known.image.value = texture; known.strength.value = strength; return; }
-      // Als Uniform: Eine Zahl stünde fest im Shader, und jede Stärke brauchte eigene Programme.
-      const made = { image: pmremTexture(texture), strength: uniform(strength) };
-      mirrors.set(room, made);
-      reflect([stage.room(room).group], made.image.mul(made.strength) as unknown as NodeMaterial["envNode"]);
+      const known = mirrors.get(room), { group, world: { frame } } = stage.room(room);
+      group.updateWorldMatrix(true, false);
+      const { node, place } = known ?? { node: new RoomMirrorNode(texture), place: mirrorPlace(frame, group.matrixWorld, environment.from) };
+      node.set(texture, place, strength);
+      for (const g of [figures, doors]) g.setMirror(room, { texture, place, strength });
+      if (known) return;
+      mirrors.set(room, { node, place });
+      reflect([group], node as unknown as NodeMaterial["envNode"]);
       reflect(doorRoots, doors.environment);
       reflect(outside(), figures.environment);
     },

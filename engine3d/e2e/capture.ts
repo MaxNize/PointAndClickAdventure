@@ -16,7 +16,7 @@ export type CaptureCheck = {
 };
 
 /** Zählt je Prüfung mit eigenem Zähler: ein Programm = ein `createRenderPipeline` (WebGPU) oder `linkProgram` (WebGL2). */
-function countPrograms(renderer: WebGPURenderer): { now: number } {
+export function countPrograms(renderer: WebGPURenderer): { now: number } {
   const count = { now: 0 }, { device, gl } = renderer.backend as unknown as { device?: Record<string, unknown>; gl?: Record<string, unknown> };
   for (const [on, name] of [[device, "createRenderPipeline"], [device, "createRenderPipelineAsync"], [gl, "linkProgram"]] as const) {
     if (!on) continue;

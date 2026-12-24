@@ -1,0 +1,54 @@
+{
+  "id": "unbekannte-person",
+  "name": "Unbekannte Person",
+  "rolle": "Einheitssilhouette, solange Vita jemanden nicht kennt",
+  "gruppe": "Statisten",
+  "leuchtfarbe": "#ffcf6b",
+  "startclip": "idle",
+  "geste": {
+    "clip": "vorstellen",
+    "text": "Stellt sich vor, danach erscheint die eigene Silhouette"
+  },
+  "gang": "Standard-Gang",
+  "clips": {
+    "idle": {
+      "sekunden": 6.0
+    },
+    "talk": {
+      "sekunden": 3.0
+    },
+    "walk": {
+      "sekunden": 1.12,
+      "stride": 1.06,
+      "steps": [
+        {
+          "t": 0,
+          "foot": "l"
+        },
+        {
+          "t": 0.56,
+          "foot": "r"
+        }
+      ]
+    },
+    "winken": {
+      "sekunden": 2.8
+    },
+    "reach": {
+      "sekunden": 0.7,
+      "hold": [
+        0.28,
+        0.42
+      ]
+    },
+    "vorstellen": {
+      "sekunden": 3.0
+    }
+  },
+  "leere": 0,
+  "goldstatue": false,
+  "homunkulus": false,
+  "lichtquelle": null,
+  "haarlinie": "#322c33",
+  "hinweis": "Farbe des Materials „material“ je Person setzen (Gesichtsblindheit)"
+}

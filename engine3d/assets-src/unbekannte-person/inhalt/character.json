@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "unbekannte-person",
+  "name": "Unbekannte Person",
+  "height": 326,
+  "speed": 189,
+  "textColor": "#ffcf6b",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

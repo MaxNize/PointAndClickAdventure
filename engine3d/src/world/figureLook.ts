@@ -19,6 +19,12 @@ const isFigureColor = (name: string): name is FigureColorName => (FIGURE_COLORS 
 const darkOf = ({ userData, material }: SkinnedMesh): string | undefined =>
   typeof userData.dark === "string" ? userData.dark : PLAIN.test((material as { name: string }).name.replace(MATERIAL_PREFIX, "")) ? PLAIN_DARK : undefined;
 
+/** Angaben des dunklen Netzes. Stärke des Leuchtens und Name gehören zum farbigen. `darkGlow`: eigene Stärke im Dunkeln, etwa für Brillengläser */
+const darkData = (userData: Record<string, unknown>): Record<string, unknown> => ({
+  ...Object.fromEntries(Object.entries(userData).filter(([key]) => !["dark", "glow", "darkGlow", "name"].includes(key))),
+  ...(typeof userData.darkGlow === "number" ? { glow: userData.darkGlow } : {}),
+});
+
 /**
  * Vor `stage.prepare` aufrufen: Die zweiten Netze tragen noch Platzhalter wie in der GLB. `undefined`, wenn die Figur nur ein
  * Aussehen hat. Der Regler gilt für alle Figuren der Bibliothek, Vita als Spielfigur und als Gast sehen also immer gleich aus.
@@ -41,8 +47,7 @@ export function createFigureLook(root: Object3D, library: Library): FigureLook |
     if (!isMaterialName(to)) throw new Error(`figure.dark-unknown: Netz „${mesh.name}“ verlangt dunkel das Material „${to}“, das gibt es nicht`);
     const twin = new SkinnedMesh(mesh.geometry, new MeshBasicMaterial({ name: MATERIAL_PREFIX + to }));
     twin.name = `${mesh.name}-dunkel`;
-    // Stärke des Leuchtens und Name gehören zum farbigen Netz
-    twin.userData = Object.fromEntries(Object.entries(mesh.userData).filter(([key]) => !["dark", "glow", "name"].includes(key)));
+    twin.userData = darkData(mesh.userData);
     twin.bind(mesh.skeleton, mesh.bindMatrix);
     twin.frustumCulled = mesh.frustumCulled;
     mesh.parent!.add(twin);
