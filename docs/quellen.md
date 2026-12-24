@@ -15,7 +15,7 @@ Woher die technischen Anforderungen stammen. Ausgewertet wurde nur der technisch
 | Agenten-Hooks: Sperre von `--no-verify`, Erinnerung an den Gate-Lauf vor „fertig“ | `.claude/settings.json` |
 | Ein Worktree pro Agentenaufgabe | `AGENTS.md`, `make worktree` |
 | Claim gegen Doppelarbeit (bei uns im Ausbau) | `AGENTS.md`, `make claim` |
-| Ratchet: neue Regel erst als Report mit Baseline, dann blockierend (bei uns im Ausbau) | Story US-QG-06 |
+| Ratchet: neue Regel erst als Report mit Baseline, dann blockierend (bei uns die Baseline in EP-19, die Ausnahmeliste in NF-W-04 und NF-W-05) | Story US-QG-06 |
 
 ## Weitere Referenzprojekte
 
