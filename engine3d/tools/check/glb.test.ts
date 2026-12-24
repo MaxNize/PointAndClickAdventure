@@ -9,7 +9,8 @@ import { buildAsset } from "../../assets-src/kit/export.ts";
 import { defineAsset, type Kit } from "../../assets-src/kit/index.ts";
 import { codesIn } from "../vertrag/codes.mjs";
 import { checkGlb } from "./glb.mjs";
-import { failures } from "./steps/assets.mjs";
+import { runSteps } from "./run.mjs";
+import { failures, summary } from "./steps/assets.mjs";
 
 const budget = { triangles: 1000, size: [1, 0.5, 0.2] as [number, number, number] };
 const build = async (make: (kit: Kit) => Object3D, clips?: AnimationClip[]) => buildAsset(defineAsset({ id: "test", budget, build: make, clips: clips && (() => clips) }));
@@ -36,7 +37,10 @@ test("FA-E-32: ein gutes Asset ist fehlerfrei, Maße und Dreiecke stimmen mit de
 
 test("FA-E-32: Budget und Maße", async () => {
   const { glb } = await build(plate);
-  assert.match(errorsOf(glb, { ...budget, triangles: 10 }), /Budget ist 10/);
+  const heavy = checkGlb(glb, { ...budget, triangles: 10 });
+  assert.deepEqual(heavy.errors, []);
+  assert.match(heavy.hints.join(), /^\d+ Dreiecke, Budget ist 10 \(asset\.heavy\)$/);
+  assert.deepEqual(checkGlb(glb, budget).hints, []);
   assert.match(errorsOf(glb, { ...budget, size: [1, 0.7, 0.2] }), /Maß y ist 0\.500 m/);
 });
 
@@ -152,8 +156,9 @@ test("FA-E-32: je Regel eine fehlerhafte Datei: Jede meldet genau ihren Code", a
   assert.deepEqual(checkGlb(glb, budget).errors, []);
   for (const [code, [bytes, limit]] of Object.entries(broken)) {
     // Eine leere Szene hat auch kein Maß, deshalb dort ohne Vorgaben.
-    const found = checkGlb(bytes, limit ?? (code === "asset.empty" ? undefined : budget)).errors.map((e) => /\((asset\.[a-z-]+)\)$/.exec(e)?.[1]);
+    const { errors, hints } = checkGlb(bytes, limit ?? (code === "asset.empty" ? undefined : budget)), found = [...errors, ...hints].map((e) => /\((asset\.[a-z-]+)\)$/.exec(e)?.[1]);
     assert.deepEqual([...new Set(found)], [code]);
+    assert.equal(hints.length, code === "asset.heavy" ? 1 : 0, `${code}: Nur das Dreiecksbudget ist ein Hinweis`);
   }
   const known = codesIn(fs.readFileSync(new URL("./glb.mjs", import.meta.url), "utf8"), new Set(["asset"]));
   assert.deepEqual(Object.keys(broken).sort(), [...known].sort(), "Regel ohne fehlerhafte Datei");
@@ -162,4 +167,25 @@ test("FA-E-32: je Regel eine fehlerhafte Datei: Jede meldet genau ihren Code", a
 test("FA-E-32: ein Asset, das nicht baut, meldet der Prüfschritt mit Code und Grund", () => {
   assert.deepEqual(failures({ id: "uhr", error: "csg: Ring ist nicht geschlossen" }), ["uhr: baut nicht (asset.build-failed)\ncsg: Ring ist nicht geschlossen"]);
   assert.deepEqual(failures({ id: "uhr" }, { errors: ["Textur in der GLB (asset.texture)"] }), ["uhr: Textur in der GLB (asset.texture)"]);
+});
+
+test("FA-E-32: ein Asset über dem Dreiecksbudget ist nur ein Hinweis, auch mit CHECK_STRICT, falsche Maße bleiben ein Fehler", async () => {
+  const { glb } = await build(plate), run = async (limit: typeof budget) => {
+    const log: string[] = [], result = summary([{ id: "uhr", budget: limit, found: checkGlb(glb, limit) }], new Map());
+    return { red: await runSteps([{ name: "assets", run: () => result }], { strict: true }, (line: string) => log.push(line)), log: log.join("\n") };
+  };
+  const heavy = await run({ ...budget, triangles: 10 });
+  assert.equal(heavy.red, 0);
+  assert.match(heavy.log, /1 Assets; Hinweis, über dem Budget: uhr \d+ Dreiecke, Budget ist 10 \(asset\.heavy\)$/);
+  const wrong = await run({ ...budget, size: [1, 0.7, 0.2] });
+  assert.equal(wrong.red, 1);
+  assert.match(wrong.log, /Fehler {3}uhr: Maß y .*\(asset\.size\)/);
+});
+
+test("FA-E-32: der Prüfschritt nennt die Dreiecke je Raum, eine Tür zählt in beiden Räumen", () => {
+  const checked = [["tuer", 1000], ["tisch", 250], ["ofen", 850]].map(([id, triangles]) => ({ id: id as string, budget, found: { errors: [], hints: [], triangles: triangles as number } }));
+  const rooms = new Map([["keller", ["tuer", "tisch"]], ["turm", ["tuer", "ofen", "fehlt-noch"]]]);
+  assert.deepEqual(summary([{ id: "kaputt", error: "csg" }, ...checked], rooms), {
+    errors: ["kaputt: baut nicht (asset.build-failed)\ncsg"], info: "4 Assets; über 80 % vom Budget: tuer, ofen; Dreiecke je Raum ohne Figuren: keller 1.250, turm 1.850 (ohne fehlt-noch)",
+  });
 });
