@@ -1,0 +1,117 @@
+# Kamera
+
+**Folgekamera** (`src/features/director/follow.ts`): Standardansicht des Raums (`cameras.standard` in `base.json`). Sie folgt Lios Körper, nicht dem Ort im Kern, der 18 cm voraus ist. In Ruhe steht sie genau auf der Standardansicht, ohne Atmen. Hat ein Raum einen Anbau (`annex`, das Gemälde der Galerie), gilt dort dessen eigene Ansicht und Drehgrenze. Zwischen beiden schneidet sie, denn dazwischen liegt eine Wand. Darüber liegt im Spiel die Fahrt durch das Gemälde (unten).
+
+**Drehen und Zoomen:** ziehen mit linker oder mittlerer Taste, Rad, Q und E, Plus und Minus. Grenzen in `LIMITS`: ±18° seitlich, −4° bis +14°, Abstand × 0,5 bis × 1,08. Nach 3 s ohne Maus und Tasten kehrt die Kamera zurück, beim Klick auf eine Tür sofort.
+
+**Schmale Fenster** (`lifted` in `viewCamera.ts`): Unter 16:9 bleibt der waagerechte Bildwinkel, das Bild zeigt mehr Höhe. Weil der Boden kurz unter dem Bild endet, hebt sich der Blick der Standardansicht, bis der untere Rand liegt wie bei 16:9, der Gewinn geht an die Decke. Das gilt für Folgekamera, `einfahrt` und die Enden der Türfahrt. Gespräche und der Vergleich mit der Zeichnung bleiben, wie sie sind. Ab 16:9 ändert sich nichts.
+
+**Ausblenden:** Was in der GLB `extras.fade` trägt, wird gerastert, sobald es zwischen Kamera und Lio steht. Jeder Haufen, der für sich steht, hat seinen eigenen Kasten, auch wenn der Bau die Meshes zusammengefasst hat (`fade.ts`).
+
+**Türfahrt** (`src/world/transit.ts`, Weg in `transitPath.ts`, Rechnung der Abschnitte in `rideLegs.ts`): 6,35 s lang, davon fährt die Kamera 5,5 s.
+
+1. Eine gedrehte Kamera kehrt in 0,7 s auf die Standardansicht zurück (`homeward`), dann erst fährt sie los.
+2. **Anfahrt** im Bogen auf die Türachse. Der Blick dreht dabei, bis er geradeaus durch die Tür geht.
+3. **Gerade Strecke** auf der Achse, 1,62 m hoch, waagerechter Blick, festes Tempo: von 1,2 m vor dem ersten bis 1 m hinter dem zweiten *gebauten* Rahmen. Hängt etwas im Weg, an dem man anpackt (`grip` in `world3d`, z. B. die Vorhangkordel hinter der Bühnentür), endet sie früher.
+4. **Ausfahrt** im Bogen zur Standardansicht des neuen Raums. Hat er in `cameras.json` eine Ansicht `einfahrt`, endet die Fahrt dort, und die Regie fährt von da weiter (Galerie).
+
+- An- und Ausfahrt sind ruckarme Kurven (Polynome fünften Grades), an den Übergängen stimmen Ort, Tempo und Beschleunigung. `calmest` sucht unter den Bögen den ruhigsten, der Abstand zu Figuren, Flügel, Saalwänden und Griffen hält. Werte oben in `transitPath.ts`.
+- Lio geht voraus. Steht sein Platz gleich hinter der Tür auf der Achse, geht er erst 0,8 m zur Seite, lässt die Kamera vorbei und tritt dann an seinen Platz.
+- In den Sälen fährt die Kamera durch die offene Seite. Der Blick ist dort so früh gedreht, dass deren Wand nicht mehr im Bild ist.
+- Eine Figur, die in beiden Räumen steht, ist nur in dem Raum zu sehen, in dem die Kamera gerade ist.
+- Tests für jede Tür in beide Richtungen: `doorRide.test.ts` misst Kamera und vordere Schnittebene gegen die gebauten GLB (Rahmen, Flügel in seiner Stellung, beide Hüllen, 15 cm, 16:9, 21:9 und 4:3), dazu die Mitte. `transitPath.test.ts` prüft Figuren, Möbel und Tempo des Blicks, `ride.test.ts` den Anfang aus gedrehter Ansicht.
+
+## Gespräche
+
+`dialog.ts` schneidet auf den Sprecher, bei der Auswahl auf Lio (Rang 10), und gleitet danach 2,4 s nach. Am Ende schneidet sie zurück auf die Folgekamera. Die Ansichten stehen in `world3d/<raum>/cameras.json`, je Dialog und Sprecher eine, raumlokale Meter:
+
+```json
+"gespraech-kolben-foyer-kolben": { "position": [7.36, 1.5, 4.81], "target": [7.6, 1.27, 2.76], "fov": 30 }
+```
+
+- Name: `gespraech-<dialog>-<sprecher>`, Lio heißt `player` und braucht immer eine Ansicht, weil ihn die Auswahl zeigt.
+- Eine einzelne Antwort darf eine eigene Ansicht haben: `gespraech-<dialog>-knoten-<knoten>`. Sie gilt für alle Sätze des Knotens, die Auswahl zeigt wieder Lio. Beispiel: Vitas Kolben, der in ihrer gewöhnlichen Ansicht unten aus dem Bild ragt.
+- `target` liegt knapp unter dem Gesicht, etwa 20 cm zum Zuhörer hin. Dort liegt die Schärfe, `focus` (m) verschiebt sie. Unscharf wird es ab Stufe Hoch.
+- Die Kamera steht 0,7 bis 1 m hinter und gut 1 m neben dem Zuhörer, immer auf der Seite der Standardkamera.
+- Steht jemand mehr als 30 cm neben seinem Platz (nach dem Theaterstück), läuft eine Zwischensequenz oder fehlt die Ansicht, bleibt die Folgekamera.
+- `dialog.test.ts` findet neue Dialoge selbst und meldet fehlende Ansichten, Wände, Möbel, verdeckte Gesichter und Achsensprünge.
+
+## Auffaltung (Start der Demo)
+
+`src/features/director/unfold/` ersetzt mit `titleGate.openWith` den Übergang des Titels, 10,4 s lang: Die Originalzeichnung der Rotunde füllt das Bild, der Boden klappt nach vorn, die Wand biegt sich zum Rund, 16 Kuppelblätter wachsen und schließen sich, der Brunnen klappt auf. Dann läuft vom Brunnen eine Welle durch den Raum, hinter der das Papier zur echten Rotunde wird. Danach beginnt `intro`. Lio und Kolben klappen als Papierfiguren auf und werden erst echt, wenn hinter ihnen alles steht (`ALIVE`). Bis dahin sind die echten Figuren unsichtbar.
+
+- `timeline.ts`: Zeiten und Kamera. `paper.ts`: Netz des Papiermodells, jeder Punkt mit seinem Ort im Blatt und im Raum. `drawing.ts`: Bilder aus `demo/rooms/foyer/room.svg`. `people.ts`: Papierfiguren aus `characters/<figur>/character.svg`, Ansicht nach `facing`. `theatre.ts`: Zeichnen. `index.ts`: Titel, Überspringen, Kamerapult.
+- Das Papier liegt auf einem eigenen Canvas (WebGL2) über dem Spiel. Im Renderer der Räume entsteht dafür kein Programm neu, die Farben sind genau die des SVG, danach ist alles wieder frei. Beide zeichnen im selben Bild mit derselben Kamera.
+- Vorbereitet wird beim Laden, samt einem ersten Bild, das niemand sieht. Nach dem Klick auf „Eintreten“ beginnt die Auffaltung ohne Wartezeit. Gebraucht wird nur die fertig geladene Rotunde als aktiver Raum.
+- Klick oder Taste überspringt (0,35 s Blende). Bei „Bewegung verringern“ steht die Zeichnung 0,9 s und blendet dann über.
+- Ohne Titel (`title=0`, `ui=0`, `room=…`) läuft nichts davon. Am Ende meldet `introDone`.
+- Ändern sich Radius oder Kuppel der Rotunde, `RADIUS`, `SPRING` und `RISE` in `paper.ts` nachziehen.
+
+## Reparatur der Siegelpresse
+
+`repair.ts` beginnt mit der Flagge `werkstatt.presse-repariert`: Zahnrad (Schnitt, es rastet unter Lios Hand in 0,4 s ein, Bewegung `presse-einrasten`), Abtrieb, Kegelräder, Spindel, Stempel beim dritten Schlag (4,85 s), dann das weite Bild mit Lio und den Funken am Boden. Sobald Lio spricht oder alles gesagt ist, fährt die Kamera zu ihm zurück, wer weiterklickt, kommt also früher an. Bei „Bewegung verringern“ steht ein festes Bild zwischen zwei Schnitten.
+
+- Zeiten und Orte in `TAKES`. Ändert sich `presse` in `world3d/werkstatt/presse.json` (Drehzahl, Anlauf) oder der Platz der Presse, nachziehen, `repair.test.ts` wird sonst rot.
+- `track.ts`: Fahrt über Stützpunkte mit festen Zeiten (`lookOf`), auch für weitere Szenen.
+- Wer spricht, während sein Kopf hinter der Kamera ist, bekommt die Sprechblase unten in der Mitte (`ui/bindSpeech3D.ts`).
+
+## Galerie
+
+`gallery.ts`: Die Türfahrt endet an `einfahrt` (`world3d/galerie/cameras.json`), links neben der Mitte. Von dort gleitet die Kamera in 2,3 s auf die Standardansicht. Das geschieht bei jedem Eintritt. Beginnt Kolbens Zeile mit „Das große Gemälde“, geht sie 2,5 m auf der Mittelachse heran und zurück (`APPROACH`, 4,6 s). Lios Sätze am zweiten Wanderer (`SUN_LINES`) zeigen die Sonne über seine und des Wanderers Schulter, mit einem Schnitt hin und zurück (`SUN`), solange er spricht. Jeder Befehl des Spielers bricht ab.
+
+`bust.ts`: Beginnt Lios Satz mit „Professor Polygon, Erfinder“, fährt die Kamera in 2,2 s an die Büste und während des ersten Satzes in 15° um sie herum (`ARC`). Das hohle Gesicht scheint sich dabei mitzudrehen, erst der zweite Satz sagt, warum. Danach geht es zurück zur Folgekamera, jeder Befehl des Spielers bricht ab (0,6 s). Bei „Bewegung verringern“ steht ein festes Bild zwischen zwei Schnitten. Die Szene nutzt keine Unschärfe: Die Nase liegt hinter der Platte, sie würde zuerst unscharf. Der Bogen bleibt innerhalb von 20°, dort ist die Täuschung geprüft. Wird die Büste versetzt, zieht die Kamera mit, `bust.test.ts` prüft den Weg.
+
+`needle.ts`: Die Nadel in Vitrine 2 (`pivot:nadel`) zeigt zur nächsten Ecke auf Lios Weg und zittert um ±3°, wenn er steht.
+
+## Durch das Gemälde
+
+`painting.ts` fährt mit, wenn Lio über die Schwelle geht: hinter ihm her durch den Rahmen, an ihm vorbei und herum, bis er vor dem leuchtenden Saal steht (7,9 s). Hinaus genauso. Den Weg rechnet `paintingPath.ts`.
+
+- **Auslöser** ist Lios Ziel, nicht das Verb: die Sequenzen `ins-bild` und `aus-dem-bild`, sonst jeder Weg, der auf der anderen Seite endet, sobald er nah genug an der Öffnung ist (`START`). Drinnen auf Kolben klicken führt also auch hinaus.
+- **Weg:** zwei ruckarme Bögen (`rideLegs.ts`), die sich in der Öffnung mit gleichem Tempo treffen. Gesucht wird der ruhigste, der Abstand zu Lio hält. Die Drehung liegt um den Augenblick, in dem die Kamera an ihm vorbeikommt, und geht auf seiner Seite herum. Kreuzt er den Weg der Kamera, dauert es bis zu 10,3 s.
+- **Grenzen** (`painting.test.ts`, Kamera und Schnittebene gegen die gebauten Netze, 16:9, 21:9, 4:3): Drehung 74 °/s, Lio wandert höchstens 56 °/s durchs Bild und ist immer darin, 25 cm zu allem Gebauten, 60 cm zu Lio.
+- **Überspringen:** Ein Klick in der Sequenz spult sie vor, die Kamera schneidet. Wer frei läuft, sieht die Fahrt zu Ende, denn zurück ginge es durch die Wand. Kehrt Lio unterwegs um, folgt gleich die Fahrt zurück.
+- Am Ende beider Sequenzen steht ein `wait`, damit der nächste Satz erst fällt, wenn die Kamera steht. Ändert sich die Dauer, zieht er nach, der Test meldet es.
+- **Bewegung verringern:** ein Schnitt beim Durchschreiten, ohne das Warten am Ende.
+- **Schatten:** Die gemalte Landschaft nimmt keinen Schatten an. `paintShadow.ts` legt Lio einen flachen, dunklen Streifen an die Füße, weg von der gemalten Sonne. Er ist nie unsichtbar geschaltet, damit im Spiel kein Programm entsteht, außerhalb liegt er unter dem Boden.
+- **Vergleich mit der Zeichnung (V):** Aus dem Gemälde schneidet die Kamera auf die Standardansicht und zurück. In der Zeichnung steht Lio dann klein auf dem gemalten Weg (`paintedSpot` in `features/compare/plan.ts`).
+
+## Hochfahren des Maschinenraums
+
+`startup.ts` beginnt, wenn Lio bei richtiger Hebelstellung zum Hauptschalter greift. Jeder Satz des Countdowns ist ein Schnitt: über Kolbens Schulter, Zahnräder, Kessel, Schacht (`COUNTDOWN`). Beim „Eins …“ steht der Schacht schon vorn im Bild, denn der Kern öffnet ihn im selben Schritt, in dem er die Maschine anwirft. Danach (`RUNNING`, Zeit ab der Flagge `maschinenraum.laeuft`) kommen Zahnräder, Feuer, Dampf mit Warnlampe und das Siegel. Ist alles gesagt, fährt die Kamera zu Lio zurück.
+
+- Die Sätze werden gezählt, nicht gelesen. Ein neuer Satz im Countdown braucht ein Bild in `COUNTDOWN`.
+- Läuft die Maschine zum zweiten Mal an, gilt dieselbe Folge, sie endet nur früher.
+- Bei „Bewegung verringern“ bleibt die Standardansicht stehen, sie zeigt Kessel, Zahnräder und Schacht zugleich.
+- `startup.test.ts` prüft Reihenfolge, freie Sicht und dass die Klappe offen ist, bevor geschnitten wird.
+
+## Greifen und Einstecken
+
+Der Kern nimmt einen Gegenstand sofort, Lios Hand ist erst 0,3 s später dort. `grab.ts` lässt ihn so lange liegen, gibt ihn dann in die Hand (`anchor:griff-r`) und lässt ihn schrumpfen, während sie ihn einsteckt. Die Zeiten gehören zum Clip `reach`. Was als Teil eines Raums verschwindet (Siegel im Schacht), geht nicht diesen Weg.
+
+## Eigene Kamerafahrten (Auffaltung, Reparatur, Hochfahren, Theaterstück, Finale)
+
+Eine Szene liegt unter `src/features/director/`, bekommt das Pult `desk` aus `index.ts` und nimmt sich dort einen Platz:
+
+```ts
+const claim = desk.claim("theaterstueck", 20);        // Rang: Dialog 10, Szenen 20, Auffaltung 30, Vergleich (V) 40
+claim.cut({ position, target, fov: 32 });             // Schnitt
+claim.move({ to: () => ansicht(kolben), sec: 4, via: [punkt], ease: glide }); // Fahrt, `to` darf sich bewegen
+if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera, release(0) schneidet
+```
+
+- Orte sind Weltpunkte (`stage.active.frame.toWorld`). Ein Bild trägt zusätzlich `focus` (scharfer Punkt), `blur`, `exposure`, `letterbox`. `blur` 0 zeichnet keine Tiefenschärfe und kostet nichts, über 1 wird nur noch der Unschärfekreis größer.
+- Der höchste Rang führt. Ein Platz ohne Bild führt nicht, man kann ihn also früh nehmen.
+- Eine Türfahrt räumt alle Plätze ab. Danach ist ein alter Platz wirkungslos.
+- Das Pult sperrt keine Eingaben. Wer das braucht, nimmt `host.hold(…)` und gibt es am Ende frei.
+- Ob eine Fahrt frei ist, prüft ein Test: `inWall` aus `follow.ts` für Wände, `insideBox` mit `PLAN` für Möbel, siehe `director.test.ts`.
+- `camera.userData.shot` nennt den Platz, der führt. Beginnt eine Türfahrt aus einer Einstellung, schneidet sie zuerst auf die Standardansicht.
+
+### Szenen, die einer Zwischensequenz folgen
+
+`scene.ts` nimmt den Platz, solange die Sequenz läuft, und arbeitet eine Liste von Einstellungen ab. Eine Einstellung kommt dran, wenn seit der vorigen `after` Sekunden vergangen sind und `when` gilt. Am Ende fährt die Kamera zurück, beim Überspringen schneidet sie.
+
+- `theatre.ts`, Sequenz `theaterstueck`: ins Parkett (3,6 s), 26 s langsam auf Kolben zu, beim Applaus Gegenschuss von der Rampe auf Lio und die klatschenden Stühle, zu Kolbens Antwort Schnitt nach hinten.
+- `finale.ts`, Sequenz `finale`: dicht vor dem Tor, das aufgeht, langsam auf die Nacht zu. Kolbens Ankündigung von der Nacht aus: beide und der Putto. Mit Funkenpulver Schnitt hinter die beiden und mit den Raketen in die Kuppel, ohne langsam an die Wunderkerze. In den 3 s Pause zu Kolben vor dem offenen Tor, Verbeugung dort, vor Lios Jubel zurück auf das Schlussbild (`FINALE.end`). Es bleibt hinter dem Endbildschirm stehen (`stay`), auch nach dem Überspringen.
+- Dazu bewegen sich in der Rotunde zwei Teile ohne Kamera: `bird.ts` führt im großen Finale den Uhrwerkvogel (`pivot:flug`, Clip in `world3d/foyer/vogel.json`) durch das Tor auf einen Kreis unter dem Kronleuchter, `lens.ts` hebt die Lupe des Puttos (`pivot:lupe`), solange Lio vor dem Brunnen steht.
+- `scenes.test.ts` spielt jede Szene mit der echten Laufzeit durch: Wände, Möbel, Lio, 150° je Sekunde, Zahl der Schnitte, Überspringen. Eine neue Szene trägt man dort in `SCENES` ein.

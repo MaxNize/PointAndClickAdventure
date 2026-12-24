@@ -1,0 +1,77 @@
+// Oberfläche über der 3D-Szene: Menü, Inventar, Sprechblase, Dialog und Ende. Die Szene selbst zeichnet nicht React.
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type PointerEvent } from "react";
+import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
+import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
+import type { Game } from "./app/startGame.ts";
+import { bindInput } from "./input/bindInput.ts";
+import type { SpeechScene } from "./ui/bindSpeech3D.ts";
+import { EndCard3D } from "./ui/EndCard3D.tsx";
+import { GraphicsMenu } from "./ui/grafik/GraphicsMenu.tsx";
+import { Help } from "./ui/help/Help.tsx";
+import { createHover } from "./ui/hover/hover.ts";
+import { HoverLayer } from "./ui/hover/HoverLayer.tsx";
+import { TargetList } from "./ui/hover/TargetList.tsx";
+import { ItemActions3D } from "./ui/ItemActions3D.tsx";
+import { ItemView } from "./ui/items/ItemView.tsx";
+import { studioOf } from "./ui/items/studio.ts";
+import { PerformanceMeter } from "./ui/leistung/PerformanceMeter.tsx";
+import { MenuFrame } from "./ui/MenuFrame.tsx";
+import { SpeechBubble3D } from "./ui/SpeechBubble3D.tsx";
+import { Toolbar } from "./ui/toolbar/Toolbar.tsx";
+import { useContextMenu3D } from "./ui/useContextMenu3D.ts";
+import { useKeys } from "./ui/useKeys.ts";
+
+type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel ist offen, das Kapitel darf beginnen */ entered: Promise<void>; note?: string | undefined };
+
+/** Den Namen zeigt schon das Schildchen am Fach, der Hinweis des Browsers käme ein zweites Mal. */
+const noTooltip = (e: PointerEvent) => (e.target as Element).closest(".inventory__entry[title]")?.removeAttribute("title");
+
+export function App3D({ game, canvas, showUi, entered, note }: Props) {
+  const { ctx, transit, actors } = game, { host } = ctx, { runtime } = host;
+  const main = useRef<HTMLElement>(null), room = useRef<HTMLDivElement>(null);
+  const hurry = useCallback(() => transit.hurry(), [transit]);
+  const hover = useMemo(() => createHover(game, canvas), [game, canvas]), { pickAt } = hover;
+  const menu = useContextMenu3D(host, pickAt, hurry);
+  useEffect(() => hover.setMenu(menu.menu?.target), [hover, menu.menu]);
+  const held = useSyncExternalStore(host.onHeld, () => host.held);
+  const speech = useMemo<SpeechScene>(() => ({
+    headAt: (actor) => { const head = actors.headOf(actor); return head && game.toScreen(head); },
+    onFrame: game.onFrame,
+  }), [game, actors]);
+
+  useLayoutEffect(() => { room.current?.replaceChildren(canvas); }, [canvas]);
+  useEffect(() => bindInput(canvas, host, pickAt, hurry), [canvas, host, pickAt, hurry]);
+  useEffect(() => {
+    let shown = 0;
+    return game.onFrame(() => { if (ctx.view.letterbox !== shown) main.current?.style.setProperty("--letterbox", String((shown = ctx.view.letterbox))); });
+  }, [game, ctx]);
+  // Die Schicht zum Ansehen gehört von Anfang an in die Bildkette. Geladen und übersetzt wird erst, wenn der Titel ruht (items/calm.ts).
+  useEffect(() => { if (showUi) studioOf(game); }, [game, showUi]);
+  // Erst wenn alle Zuhörer hängen, sonst ginge der erste Satz verloren.
+  const begun = useRef(false);
+  useEffect(() => { void entered.then(() => { begun.current = true; game.begin(); }); }, [game, entered]);
+  const started = useCallback(() => begun.current, []);
+  useKeys(host, started, hurry);
+
+  return (
+    <main ref={main} className="game3d" data-testid="game" onPointerOver={noTooltip}>
+      <div ref={room} className="room" onContextMenu={menu.open} />
+      {showUi && (
+        <>
+          {menu.menu && <MenuFrame><ContextMenu menu={menu.menu} onSelect={menu.select} onClose={menu.close} /></MenuFrame>}
+          <ItemActions3D host={host} pickAt={pickAt} canvas={canvas} onHeldClick={hurry} onHand={hover.setHand} />
+          <SpeechBubble3D host={host} scene={speech} />
+          <HoverLayer hover={hover} content={runtime.content} />
+          {!held && <DialogChoices runtime={runtime} />}
+          <ItemView game={game} />
+          <TargetList game={game} hover={hover} />
+          <Toolbar game={game} started={started} />
+          <Help host={host} note={note} started={started} />
+          <PerformanceMeter game={game} />
+          <GraphicsMenu game={game} />
+          <EndCard3D runtime={runtime} />
+        </>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,67 @@
+# Materialien der Assets
+
+Teil der Anleitung [assets-bauen.md](assets-bauen.md): welche Oberfläche wofür da ist und was die Vertexfarbe bedeutet.
+
+## Materialien
+
+Namen und Grundwerte: `src/materials/names.ts`. Musterwand: `npm run sheet -- materialwand --cells "vorn vorn;light=studio" --columns 1 --query "floor=0&angle=0,3" --size 2000x1060`.
+
+| Kanal | wirkt als |
+|---|---|
+| R Verdeckung | dunkler, dazu Anlauf und Schmutz in Kehlen |
+| G Abnutzung | blankes Metall, helles Holz, abgeplatzter Lack |
+| B Schmutz | Anlauf (`messing`), Patina (`kupfer`, ab etwa 0,5), Rost (`nietenstahl`), Öl (`dielen`, ab etwa 0,5 spiegelnd), Belag auf Glas |
+| A Tönung | heller oder dunkler |
+
+`stahl-blank` und `nietenstahl` haben ihre Streifen entlang der lokalen X-Achse des Knotens, Rost läuft entlang Y. `leuchten-*` leuchtet je Objekt mit `userData.glow` (0 aus, 1 an, mehr überstrahlt). Zur Laufzeit: `createLibrary({ lights }).apply(gltf.scene)`, eine Bibliothek je Raum.
+
+### Blechwand
+
+`nietenstahl-wand` (`src/materials/recipes-wand.ts`) ist für große Wände aus einzelnen Blechen, `nietenstahl` bleibt für Boden und Maschinenteile. Vorlage: `assets-src/maschinenraum-huelle`, `plan.ts` legt jedes Blech von Hand fest, `sheet.ts` baut es, `walls.ts` setzt Niete, Laschen, Winkel und Gurt dazu.
+
+- **UV:** Abstand zum Blechrand in Metern plus Nummer des Blechs, siehe `WALL_PLATE` in `names.ts`. Daraus malt das Material Fuge, helle Kante, Rost am Niet und den Schatten eines Bauteils, das über den Rand greift. Ohne diese UV sieht es falsch aus.
+- **Tönung** (−1 bis 1) ist Farbe: −1 Ruß, 0 geschwärzter Stahl, 0,5 helles Ersatzblech, 1 alte Mennige. Nachbarn mindestens 0,2 auseinander, sonst verschwimmen sie in der Standardkamera.
+- **Schmutz** bis 0,35 ist Rost am Niet, darüber eine Laufspur. Eine Laufspur beginnt unter Rohr oder Gurt und braucht eigene Punkte im Netz (`columns`).
+- **Abnutzung** ist die blanke Blechkante.
+
+### Schärfe prüfen
+
+Große Flächen müssen so fein wirken wie Kleinteile davor. `npm run schaerfe` zeigt je Raum, Material und Asset die Fläche, den Anteil am Bild und wie viele Bildpunkte ein Punkt des feinsten sichtbaren Musters füllt: in der Standardansicht und in der nächsten anderen Kamera, bei 1920 × 1080. Mit `alles` kommen auch Flächen unter 0,3 % des Bilds.
+
+- **Grenze:** 1,5 Bildpunkte in der Standardansicht, sonst warnt der Prüfschritt `schaerfe`. Kanten sind einen Bildpunkt scharf, ein weicherer Übergang im Muster fällt daneben auf.
+- **Messung:** `npm run schaerfe -- messen` zeichnet jedes Material im Browser aus acht Entfernungen und schreibt `tools/schaerfe/muster.json`. Nötig nach jeder Änderung an `recipes.ts`, `recipes-halls.ts`, `recipes-wand.ts`, `surface.ts`, `filter.ts` oder `noise.ts`, der Prüfschritt erinnert daran. Gemessen wird, was in dieser Entfernung übrig ist: Feines Relief blendet `sharp` aus, dann zählen die groben Flecken.
+- **Nicht dabei:** Glas, Leuchtendes, Wasser, Himmel, Gemaltes und Figuren. Freigegebenes und glatte Kleinteile (Metalle, Gold, Pappe, Papier) stehen mit Grund in `ACCEPTED` (`tools/schaerfe/rate.ts`) und erscheinen nur als Hinweis. Große Flächen gehören nicht hinein.
+- **Echte Bildtexturen** in einer GLB zählen von selbst mit, dort gilt die Größe eines Texels auf der Fläche. Gibt es gebackenes Licht, nennt das Werkzeug auch dessen Auflösung.
+- **Grenzen der Messung:** Verdeckte Flächen zählen als sichtbar. Die Fläche ist sauber und wenig abgenutzt. Bei Mustern mit Fugen zählt die Platte, nicht die Fuge.
+
+### Materialien der Säle
+
+Rezepte in `src/materials/recipes-halls.ts`. Proben an echten Formen: `npm run sheet -- materialproben --cells "vorn@part:samt"`. In dieser Tabelle liest das Rezept die Tönung (A, `paint({ tone })`, −1 bis 1) als **Farbe**, nicht als Helligkeit.
+
+| Name | Tönung −1 / 0 / 1 | Abnutzung (G) | Schmutz (B) | Hinweis |
+|---|---|---|---|---|
+| `stein` | fast schwarz / dunkles Weinrot / Ziegelrot | hell bestoßene Kanten | **Kalkrand**, ab etwa 0,4 deckend | Adern, Korn und Poren von selbst. Kanneluren, Falten und Fugen gehören in die Form |
+| `putz` | etwas dunkler / Ziegelrosa / etwas heller. **Eine Farbe je Wand:** Den Verlauf von Gold nach Violett macht das Licht, die Tönung deutet ihn höchstens an | helle Schabstellen | dunkler Sockel, Rußfahnen | Flecken und Ausbesserungen: `paint(refine(g, 0.3), { tone: 0.3, where: … })`. Sandkorn und Kellenzüge von selbst, scharf von der Nahaufnahme bis zur Standardansicht. Für alle großen Wände |
+| `fliese` | fast schwarz / `#5e353a` / Sandgelb | stumpf gelaufen | Schmutz | UV in Metern, waagerecht x und z. Kantenlänge in `mesh.userData.tile` (Vorgabe 0,4): ab 10 cm Schachbrett, darunter Mosaik. Ringe: Drehkörper mit eigener UV je Ring, siehe `mosaic` in `materialproben` |
+| `samt` | fast schwarz / Weinrot (Galerie) / Vorhangrot (Bühne) | abgewetzter Flor, stumpf und heller | Staub | Heller Saum, wo die Fläche wegkippt: braucht runde Falten, an ebenen Flächen sieht man nichts davon. Strich des Flors läuft entlang Y |
+| `gold` | dunkler / – / heller (nur Helligkeit) | roter Grund unter dem Blattgold | dunkle Kehlen | Rahmen, Fransen, Medaillons. `messing` läuft an und wird an Kanten blank, `gold` bleibt gelb und wird an Kanten rot. Abnutzung über 0,8 frisst kleine Teile ganz auf |
+| `pappe` | fast schwarz / Ziegelrot / Himmelsgelb, dazwischen −0,6 Violett, −0,3 Braun, 0,5 Sandgelb | Farbe ab, rohe Pappe | dunkel | **Bemalt ist, was im Asset nach +Z zeigt**, nach −Z rohe Pappe, an den Kanten die Wellen (Lagen von 7 mm, `depth` 0,007 oder 0,014). Pappen also nicht um 180° drehen. `bevel` höchstens 1 mm |
+| `wasser` | ohne Wirkung | – | **Schaum**, etwa am Aufschlag und am Rand | Durchsichtig ohne Brechung. Läuft von selbst entlang −Y: Bögen als flaches `tube`. Tempo in `mesh.userData.flow` (Vorgabe 1,1, stehendes Becken 0,16). Höchstens drei Flächen hintereinander |
+| `himmel` | Horizont / Mitte / Zenit: Verlauf immer malen, erst alles `tone: -1`, dann `tone: 1` mit `where` nach Höhe | – | – | Unbeleuchtet, von selbst Schleierwolken, nachts Sterne. `mesh.userData.night`: 0 Abend (Vorgabe), 1 Nacht, dazwischen blendet es. `userData.glow` ist die Helligkeit |
+
+### `bild`: gemalte Farbe ohne Raumlicht
+
+**Bei `bild` bedeutet `COLOR_0` etwas anderes als überall sonst:** RGB ist die sichtbare Farbe selbst, als sRGB-Bytes wie in `#e0a84f`, und A der Anteil der Umgebungsverdeckung (1 ganz, 0 gar nicht). Verdeckung, Abnutzung, Schmutz und Tönung gibt es dort nicht.
+
+- Malen nur mit `kit.paintColor(g, "#e0a84f", { occlusion: 0, where })`, nie mit `paint`, `paintWear` oder `paintAO`. Ohne Farbe bricht der Bau ab. Der Export rechnet hier keine Verdeckung hinein.
+- Kein Licht, kein Schatten auf dem Material und keiner davon, kein Rauschen. Jede Fläche zeigt unabhängig von ihrer Neigung denselben Ton. Gemischt wird linear.
+- Für die Bildkette steht A im Ziel `occlusion` (`material.mrtNode`). Wer es auswertet, legt in `pipeline.ts` das Ziel mit Vorgabe 1 an. Bis dahin wirkt die Umgebungsverdeckung auf `bild` wie auf alles.
+- Helligkeit für den ganzen Raum: `library.params("bild").brightness.value`, bei 1 kommt genau die gemalte Farbe heraus. Danach folgen Belichtung, Vignette und Farbabbildung (`toneMap.ts`). Bis 0,62 linear, etwa `#cfcfcf`, bleibt der Ton dabei gleich. `himmel` hat denselben Regler.
+
+### `figur-*`: farbige Figur
+
+`figur-gesicht`, `-haut`, `-haar`, `-stoff`, `-leder`, `-schleier`, `-glanz` (`src/materials/recipes-figur.ts`) sind nur für Vita. `COLOR_0` wie bei `bild`: RGB ist die Farbe in sRGB, A die Umgebungsverdeckung, aber beleuchtet. `library.params(name).dark.value` blendet von farbig (0) auf dunkel (1), dann sieht die Fläche aus wie `figur` oder `figur-hell`, je nachdem, was `mesh.userData.dark` nennt. Der Export rechnet hier keine Verdeckung hinein. Gesicht und Glanz fangen keinen Schlagschatten.
+
+Narben, Gewebe und Strähnen folgen der **UV in Metern**: Leder in Feldern von rund 4 mm, Leinwandbindung mit 1,9 mm je Faden, Haarsträhnen längs U. Beide Aussehen teilen sich einen Griff ins Rauschen. Wie die Figur auf das Raumlicht antwortet, steht in `figureMaterial.ts` (Regler in [figuren-bauen.md](figuren-bauen.md#figur-aus-einer-fertigen-glb)).
+
+**Werte in `mesh.userData`** (`tile`, `flow`, `night`, `glow`) setzt das Asset nach `kit.mesh`, sie landen als `extras` in der GLB. Im Spiel darf man sie jederzeit ändern, ein eigenes Material braucht es dafür nicht. Teile mit verschiedenen Werten fasst der Export nicht zusammen.

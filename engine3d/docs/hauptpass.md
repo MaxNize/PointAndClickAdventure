@@ -1,0 +1,45 @@
+# Hauptpass und Schatten
+
+Was der Hauptpass in welcher Reihenfolge zeichnet, was er auslässt und welche Karten er dafür braucht. Danach übernimmt die [Bildkette](bildkette.md).
+
+## Reihenfolge im Hauptpass
+
+`src/render/drawOrder.ts` sortiert undurchsichtige Netze nach dem fernsten Punkt ihres Kastens: Kleines vorn zuerst, Hülle und Boden zuletzt. Verdeckte Bildpunkte rechnen dann kein Licht. three nimmt sonst den Ursprung des Netzes, der bei zusammengefassten Teilen nichts aussagt. Netze klein halten hilft: Ein Netz quer durch den Raum kommt immer spät.
+
+## Was der Hauptpass überspringt
+
+- **Lampen** (`src/materials/skipLamps.ts`): Jedes Material aus `withBakedLight` rechnet eine Lampe samt Schatten nur, wo sie etwas beiträgt. Sie fällt weg bei Stärke 0, auf abgewandten Flächen, außer Reichweite und neben dem Kegel. Bei dunklen Figuren zählt eine Lampe auch auf abgewandten Flächen (`litFromBehind`), ihre Lichtkante lebt von Lampen im Rücken. Was die Lichtfarbe braucht (`lampAnswer`, `answerDark`), hängt sich vor `skipLamps` ein: Außerhalb des Zweigs rechnet three den Schatten sonst ein zweites Mal, und zwar immer. Ein Blitz, der gerade nicht brennt, kostet also fast nichts und darf trotzdem immer in der Lampenliste stehen. Die Bedingung ist ein Wert im Shader, an- und ausgehende Lampen übersetzen nichts.
+- **Bewegungsvektoren** (`src/render/velocity.ts`) entstehen je Ecke statt je Bildpunkt.
+
+Das Bild bleibt dabei gleich, das prüfen `npm run check -- hauptpass` an kleinen Szenen (WebGPU und WebGL2) und `node tools/bench/hauptpass.mjs pruefen <raum> ueberspringen+tempo` im ganzen Spiel. `messen` statt `pruefen` misst die GPU-Zeit je Teil, dafür muss der Rechner ruhig sein. Fälle und Optionen stehen oben in der Datei.
+
+## Schatten
+
+Eine Schattenkarte wird nur so weit neu gezeichnet, wie sich etwas geändert hat (`src/render/shadowCache.ts`). Ruhendes liegt als Kopie der Tiefe daneben, in der Ruhekarte. Je Lampe und Bild gibt es vier Wege:
+
+| Weg | wann | was gezeichnet wird |
+|---|---|---|
+| `nichts` | nichts hat sich geändert | nichts |
+| `bewegtes` | nur Bewegtes hat sich geändert | Kopie zurück, Bewegtes ohne Löschen darüber. Der Normalfall: Figuren atmen immer |
+| `alles` | Ruhendes, Lampe oder Kartengröße hat sich geändert | Ruhendes, Kopie sichern, Bewegtes |
+| `direkt` | drehende Lampe, Aufwärmen, keine Ruhekarte frei, `schatten=immer` | alles, ohne Kopie |
+
+- **Was ruht, stellt `src/render/casters.ts` selbst fest**, einmal je Bild für die ganze Szene. Er vergleicht Weltmatrix, Geometrie, Instanzen, Material und den Anteil beim Ausblenden (`userData.shown`). Was sich ändert, gilt sofort als bewegt und nach 120 ruhigen Bildern wieder als ruhend. Skelette, `positionNode` und Masken von Flüssigkeiten sind immer bewegt. Anmelden muss man nichts.
+- **Eine Änderung nur über ein `uniform` sieht er nicht**, wenn sie den Schatten verformt, ohne dass das Material `positionNode` oder `maskNode` hat. Dann `invalidateShadows()` rufen.
+- **Raum einsetzen oder entfernen:** danach `invalidateShadows()`. Beim Aufwärmen liegt nur eine Portion der Netze im Bild, `warmPass.ts` zeichnet deshalb in `withoutShadowCache`. Dabei zeichnen auch dunkle Lampen ihre Karte, damit das erste Einschalten nicht stockt.
+- Ruhendes liegt zusätzlich auf Ebene 29, Bewegtes auf 30. Beide sieht nur die Schattenkamera, `layers.set(0)` an einem Netz schadet nicht.
+- Es gibt zwei Ruhekarten, bei 2048² je 16 MB: für den Raum und den Nachbarn in der Türfahrt.
+- Nur Räume mit Lichtdatei speichern zwischen. Mit `licht=alt` wird jede Karte ganz gezeichnet.
+
+Prüfen: `npm run check -- schattenkarte` liest die Tiefe zurück (WebGPU und WebGL2), `npm run e2e:schatten` vergleicht das Bild im Spiel und zählt die Zeichenaufrufe. Meldung `shadow.cache-off`: Die Kopie ist gescheitert, das Spiel zeichnet wieder alles.
+
+## Aufnahmen für Spiegelungen
+
+`src/render/capture.ts` nimmt einen Raum in sechs Seiten auf (256 × 256) und macht daraus die Spiegelung. Gezeichnet wird in ein Ziel, das dem Hauptpass gleicht, mit dessen `mrt()`-Knoten. So gelten die Programme, die ohnehin entstehen. `PMREMGenerator.fromScene` zeichnet in ein einzelnes Ziel und übersetzte jedes Material ein zweites Mal, sofort, vor dem Titel: 75 Programme für alle Räume.
+
+- **Ablauf:** Vor dem ersten Übersetzen bekommt jedes Material seine Spiegelung, noch leer und mit Stärke 0 (`capture.empty`, `setMirror`). Stehen die Programme eines Raums, ruft das Aufwärmen `warmed(raum)` der Teile unter `src/features` auf, dort nimmt `features/light` ihn auf. Danach wechselt nur die Stärke.
+- **Vor dem Titel** kommt nur der Startraum dran, am Stück. Die übrigen folgen je nach ihrem Aufwärmen, eine Seite je Bild und nie während einer Fahrt. Erst mit seiner Spiegelung ist ein Raum bereit.
+- **Weitere Aufnahmen** gehen jederzeit über `begin(szene, ort, ziel)`. Die erste baut ein Programm (die Kopie in den Würfel), jede weitere keines.
+- **Schatten:** Es liegt nur der aufgenommene Raum im Bild, deshalb läuft jede Seite in `withoutShadowCache`.
+- **Prüfung:** `npm run check -- spiegelung` zählt die Programme und vergleicht jede Seite mit `fromScene`, mit WebGPU und WebGL2, in Hoch und Mittel.
+- **Beim Aktualisieren von three prüfen:** `_callDepth`, `nodeFrame.frameId`, der Schlüssel in `RenderContexts.js` und dass `fromCubemap` ein fertiges Ziel wieder füllt.

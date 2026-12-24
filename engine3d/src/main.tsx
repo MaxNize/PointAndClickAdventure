@@ -1,0 +1,57 @@
+// Einstieg: Welt bauen, Oberfläche darüberlegen, Kapitel starten.
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { App3D } from "./App3D.tsx";
+import { loadGameContent } from "./app/content.ts";
+import { readGameOptions } from "./app/options.ts";
+import { exposeGame } from "./app/pageHandle.ts";
+import { installPlayArea } from "./app/playArea.ts";
+import { startGame } from "./app/startGame.ts";
+import { installIcons } from "./ui/icons.ts";
+import { titleGate } from "./ui/title/gate.ts";
+import { Title } from "./ui/title/Title.tsx";
+import "./ui/game3d.css";
+
+installPlayArea(document.documentElement);
+const root = document.getElementById("root");
+if (!root) throw new Error("app.root-missing: Element #root fehlt in index.html");
+
+const canvas = document.createElement("canvas");
+canvas.dataset.testid = "szene";
+canvas.style.cssText = "display:block;width:100%;height:100%";
+const options = readGameOptions(location.search);
+// Ungültiger Inhalt erreicht unten dieselbe Meldung wie jeder andere Fehler beim Start.
+const loading = Promise.try(loadGameContent);
+installIcons(document.documentElement);
+
+// Der Titel steht vor der Welt, damit beim Laden sofort etwas zu sehen ist.
+const TITLE = "Das Kabinett der Kunststücke";
+if (options.title) {
+  const front = document.createElement("div");
+  document.body.append(front);
+  createRoot(front).render(<StrictMode><Title gate={titleGate} title={TITLE} /></StrictMode>);
+}
+const NO_WEBGPU = "Dieser Browser bietet kein WebGPU, deshalb läuft das Kabinett mit WebGL2.";
+
+// Schon im Dokument, damit die Welt gleich in der richtigen Größe entsteht. App3D übernimmt das Element.
+const game = loading.then(async (content) => { root.append(canvas); await new Promise(requestAnimationFrame); return startGame(canvas, content, options, titleGate.progress); });
+exposeGame(game);
+
+/** So lange braucht die Oberfläche, bis sie hängt und ihre Schichten in der Bildkette stehen. Das Bild steht dabei, „Eintreten“ gibt es erst danach. */
+const MOUNT_FRAMES = 3;
+
+game.then(
+  async (g) => {
+    const host = document.createElement("div"), note = g.info.backend === "webgl" ? NO_WEBGPU : undefined;
+    host.style.height = "100%";
+    root.replaceChildren(host);
+    createRoot(host).render(<StrictMode><App3D game={g} canvas={canvas} showUi={options.ui} note={note} entered={options.title ? titleGate.entered : Promise.resolve()} /></StrictMode>);
+    for (let i = 0; i < MOUNT_FRAMES; i++) await new Promise(requestAnimationFrame);
+    titleGate.ready(note);
+  },
+  (e: unknown) => {
+    const reason = e instanceof Error ? e.message : String(e);
+    if (options.title) titleGate.fail(reason); else root.textContent = `Das Spiel startet nicht: ${reason}`;
+    throw e;
+  },
+);
