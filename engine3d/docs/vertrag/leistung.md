@@ -9,9 +9,12 @@
 | Bildrate auf dem Referenz-Laptop, 1440p, FSR Balanced (Faktor 0,57), Stufe Hoch | stabile 30 Bilder je Sekunde | `npm run bench` |
 | Zeit der Grafikkarte je Bild, gleiche Einstellung | höchstens 28 ms | `npm run bench` |
 | Neue Grafikprogramme beim Raumwechsel | 0, sonst ruckelt es | `npm run e2e` |
+| Dreiecke je Asset | Richtwert `budget.triangles` | Hinweis `asset.heavy` |
 | Gebackenes Licht je Raum | Richtwert 10 MB | Hinweis `light.large` |
 
 `npm run bench` ist kein Teil von `npm run check`. Es braucht einen ruhigen Rechner mit Grafikkarte. Läuft nebenbei etwas anderes, sind die Zahlen wertlos.
+
+Wie viele Dreiecke die Assets eines Raums zusammen haben, nennt `npm run check -- assets`. Türen zählen in beiden Räumen, Figuren zählen nicht mit.
 
 Wer mehr Bilder je Sekunde will, wählt im Grafikmenü eine kleinere Stufe.
 
@@ -34,5 +37,5 @@ Wer mehr Bilder je Sekunde will, wählt im Grafikmenü eine kleinere Stufe.
 
 ## Kommt noch
 
-- Eine Tabelle je Raum mit Dreiecken, Zeichenaufrufen und Größe.
+- Zeichenaufrufe und Dateigröße je Raum.
 - Grenzen für den Download. Vorschlag: erster Raum mit Titel höchstens 25 MB, jeder weitere 20 MB.

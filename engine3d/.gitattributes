@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.glb binary
 assets-out/licht/*.bin filter=lfs diff=lfs merge=lfs -text
+# Gelieferte Figuren gehen Byte für Byte durch, sonst stimmen die Summen in HERKUNFT.md nicht
+assets-src/*/quelle/*.json -text

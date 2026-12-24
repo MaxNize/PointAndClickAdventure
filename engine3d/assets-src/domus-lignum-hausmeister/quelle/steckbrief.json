@@ -1,0 +1,67 @@
+{
+  "id": "domus-lignum-hausmeister",
+  "name": "Domus Lignum",
+  "rolle": "Der Hausmeister",
+  "gruppe": "Welt und Macht",
+  "leuchtfarbe": "#f2b632",
+  "startclip": "idle",
+  "geste": {
+    "clip": "umdrehen",
+    "text": "Steht reglos und dreht nur den Kopf zu Vita"
+  },
+  "gang": "Gleichförmig wie ein Uhrwerk, Kopf völlig still",
+  "clips": {
+    "idle": {
+      "sekunden": 6.0
+    },
+    "talk": {
+      "sekunden": 3.0
+    },
+    "walk": {
+      "sekunden": 1.2,
+      "stride": 0.8988,
+      "steps": [
+        {
+          "t": 0,
+          "foot": "l"
+        },
+        {
+          "t": 0.6,
+          "foot": "r"
+        }
+      ]
+    },
+    "winken": {
+      "sekunden": 2.8
+    },
+    "reach": {
+      "sekunden": 0.7,
+      "hold": [
+        0.28,
+        0.42
+      ]
+    },
+    "umdrehen": {
+      "sekunden": 5.6
+    }
+  },
+  "leere": 1.0,
+  "goldstatue": false,
+  "homunkulus": true,
+  "lichtquelle": [
+    {
+      "farbe": "#f2b632",
+      "gelenk": "hips",
+      "ort": [
+        0.07918,
+        -0.0642,
+        0.11168
+      ],
+      "gross": 0.19,
+      "vor": 0.07,
+      "still": 1
+    }
+  ],
+  "haarlinie": "#504a43",
+  "hinweis": "Homunkulus seit Spielbeginn: goldene Augen, zwinkert nie"
+}

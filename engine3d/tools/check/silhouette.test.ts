@@ -36,7 +36,7 @@ test("FA-E-35: Gleiche Form ergibt 1, zu schmal entsprechend weniger", async () 
 });
 
 test("FA-E-35: Figurenregeln: gut ist grün, jeder Fehler wird genannt", async () => {
-  const run = async (glb: Uint8Array, animations = { idle: { duration: 1 } }) => (await checkFigure(glb, spec, animations, SVG)).errors.join(" | ");
+  const run = async (glb: Uint8Array, animations = { idle: { duration: 1 } }) => (await checkFigure(glb, spec, animations, { svg: SVG })).errors.join(" | ");
   assert.equal(await run(await make()), "");
   assert.match(await run(await make(0.3)), /Umriss front 0\.7\d+, Schwelle 0\.97/);
   assert.match(await run(await make(0.6)), /60\.0 cm breit in Ruhe/);

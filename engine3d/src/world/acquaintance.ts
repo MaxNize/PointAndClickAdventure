@@ -1,7 +1,7 @@
 // Wie bekannt eine Figur ist, zur Laufzeit: Augenpunkte, Seelenlicht und der Wandel von Stufe zu Stufe. Alles entsteht beim
 // Laden, der Wandel ändert nur Zahlen und Sichtbarkeit. Das Aussehen steht in world3d/figurenlook, der Shader in night.ts.
 import { BufferAttribute, Color, MathUtils, Mesh, MeshBasicMaterial, SkinnedMesh, SphereGeometry, Vector3, type BufferGeometry, type Object3D } from "three/webgpu";
-import { GLOW_COLORS, MATERIAL_PREFIX, type GlowColor } from "../materials/names.ts";
+import { FIGURE_GLOW, GLOW_COLORS, MATERIAL_PREFIX, type GlowColor } from "../materials/names.ts";
 import type { FigureNight } from "../materials/night.ts";
 import { fullName } from "./assets.ts";
 import type { FigureLook, Look } from "./figureLook.ts";
@@ -83,12 +83,16 @@ const LIT = 0.3;
 /** Bis hierhin schließen sich Punkte, die in eigenen Augenlichtern aufgehen, wie bei einem Lidschlag. Danach gehen die eigenen auf. */
 const BLINK = 0.07;
 
+/** Seelenfarbe als Farbe und als Material der Augenpunkte. Die eigene Farbe einer gelieferten Figur steht am Netz. */
+const soulLook = (soul: string): { color: Color; material: string; extras: { color?: string } } =>
+  soul.startsWith("#") ? { color: new Color(soul), material: FIGURE_GLOW, extras: { color: soul } } : { color: new Color(GLOW_COLORS[soul.slice("leuchten-".length) as GlowColor]), material: soul, extras: {} };
+
 /** Vor `stage.prepare` und nach `createFigureLook` aufrufen: Neue Netze tragen Platzhalter wie in der GLB. */
 export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, { wave, eyes, flash, tones }: NightLook, { height, look, watched = () => true }: { height: number; look?: FigureLook | undefined; /** Ist dieser Ort im Bild? Der Wandel wartet, bis man das Gesicht sieht. */ watched?: ((at: Vector3) => boolean) | undefined }): Known {
   root.updateWorldMatrix(true, true);
   let head: Object3D | undefined, blick: Object3D | undefined;
   root.traverse((o) => { if (o.name === "head") head = o; if (fullName(o) === "anchor:blick") blick = o; });
-  const color = new Color(GLOW_COLORS[soul.slice("leuchten-".length) as GlowColor]);
+  const { color, material: glowing, extras } = soulLook(soul);
   const night: FigureNight = { known: 2, soul: rich(color), eyes: [new Vector3(0, -999, 0), new Vector3(0, -999, 0)], height };
   // Was mit der Seele leuchtet. Bei Fremden steht an seiner Stelle dieselbe Form im dunklen Ton der Figur.
   const lights: { mesh: Mesh; veil: Mesh; full: number; glow: number | undefined; allowed: boolean }[] = [];
@@ -117,9 +121,9 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     ball.setAttribute("color", new BufferAttribute(new Float32Array(ball.attributes.position!.count * 4).fill(1), 4));
     covered = face.covered;
     for (const at of face.points) {
-      const point = new Mesh(ball, new MeshBasicMaterial({ name: `${MATERIAL_PREFIX}${soul}` }));
+      const point = new Mesh(ball, new MeshBasicMaterial({ name: `${MATERIAL_PREFIX}${glowing}` }));
       point.name = "augenpunkt";
-      point.userData = { castShadow: false, glow: 0 };
+      point.userData = { castShadow: false, glow: 0, ...extras };
       point.position.copy(at);
       // Das Licht sitzt etwas vor dem Gesicht, sonst streifte es nur
       lamps.push(head.worldToLocal(root.localToWorld(root.worldToLocal(head.localToWorld(at.clone())).add(new Vector3(0, 0, 0.035)))));
