@@ -34,13 +34,47 @@ export type Claim = {
 
 export type Desk = {
   /** Platz mit Rang. Der höchste gewinnt, bei Gleichstand der jüngste. Dialog 10, Szenen 20, Auffaltung 30, Vergleich 40. */
-  claim(name: string, rank: number): Claim;
+  claim(name: string, rank: number, how?: {
+    /** Solange dieser Platz führt, schwankt die Kamera nicht, etwa weil etwas Gezeichnetes genau auf das Bild passen muss. */ still?: boolean;
+  }): Claim;
   /** Name des Platzes, der gerade führt */
   readonly owner: string | undefined;
+  /** Der Platz, der gerade führt, will eine ruhige Kamera. */
+  readonly still: boolean;
   /** Alles vergessen, z. B. weil eine Türfahrt die Kamera übernimmt. Alte Plätze sind verbraucht. */
   reset(): void;
   update(dt: number): Frame;
 };
+
+/**
+ * Das Pult für jemanden, der es irgendwann verlässt (Eröffnung). `close` gibt alle Plätze frei, die über `desk` genommen wurden, und
+ * lässt keine neuen zu. `check` wirft, was eine ihrer Bildfunktionen geworfen hat.
+ */
+export type OwnSeats = { readonly desk: Desk; check(): void; close(): void };
+
+/**
+ * Plätze anderer bleiben, und eine Rückfahrt, die schon läuft (`release(sec)`), läuft weiter: Ihr Platz ist da bereits verbraucht.
+ * Bildfunktionen ruft das Pult mitten im Bild auf. Wirft eine, gilt für dieses Bild ihr letztes gutes, am Anfang `home`.
+ */
+export function ownSeats(desk: Desk, home: () => Shot): OwnSeats {
+  const mine: Claim[] = [];
+  let closed = false, fault: { error: unknown } | undefined;
+  const safe = (to: ShotSource): ShotSource => {
+    if (typeof to !== "function") return to;
+    let last: Shot | undefined;
+    return () => { try { last = to(); } catch (error) { fault ??= { error }; } return last ?? home(); };
+  };
+  const claim: Desk["claim"] = (...how) => {
+    const seat = desk.claim(...how);
+    if (closed) seat.release(0); else mine.push(seat);
+    return Object.create(seat, { cut: { value: (to: ShotSource) => seat.cut(safe(to)) }, move: { value: (way: Move) => seat.move({ ...way, to: safe(way.to) }) } }) as Claim;
+  };
+  return {
+    desk: Object.create(desk, { claim: { value: claim } }) as Desk,
+    check() { if (fault) throw fault.error; },
+    close() { closed = true; for (const seat of mine.splice(0)) seat.release(0); },
+  };
+}
 
 export const smooth = (x: number) => { const t = MathUtils.clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 /** Kommt sofort in Schwung und läuft lange aus, für das Nachgleiten nach einem Schnitt */
@@ -61,7 +95,7 @@ type Run = { from?: Frame; to: ShotSource; t: number; sec: number; via: readonly
 
 /** `follow` liefert das Bild der Folgekamera und wird jedes Bild gefragt. */
 export function createDesk(follow: () => Shot): Desk {
-  type Seat = { name: string; rank: number; run?: Run };
+  type Seat = { name: string; rank: number; still: boolean; run?: Run };
   let seats: Seat[] = [], back: Run = { to: follow, t: 0, sec: 0, via: [], ease: smooth }, now = read(follow);
   const top = () => seats.reduce<Seat | undefined>((best, s) => (s.run && (!best || s.rank >= best.rank) ? s : best), undefined);
 
@@ -75,8 +109,9 @@ export function createDesk(follow: () => Shot): Desk {
 
   return {
     get owner() { return top()?.name; },
-    claim(name, rank) {
-      const seat: Seat = { name, rank };
+    get still() { return top()?.still ?? false; },
+    claim(name, rank, { still = false } = {}) {
+      const seat: Seat = { name, rank, still };
       seats.push(seat);
       const used = () => seats.includes(seat);
       return {

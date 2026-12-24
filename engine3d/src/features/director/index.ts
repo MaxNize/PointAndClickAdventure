@@ -36,14 +36,13 @@ const director: Feature = (ctx) => {
   const start = () => { follow.snap(); return lifted(follow.update(0, stage.active, stage.active.frame.toWorld([state.player.x, state.player.y])), camera.aspect); };
   let followed = start(), shown: CameraGoal = followed;
   const desk = createDesk(() => followed), dialog = createDialogCamera(ctx, desk), compare = createCompareCamera(ctx, desk);
-  const scenes = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown)], gallery = createGalleryCamera(ctx, desk, () => followed);
+  const scenes = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk))], gallery = createGalleryCamera(ctx, desk, () => followed);
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
   const shadow = createPaintShadow(ctx, lio);
   const opening = startOpening(extras.opening, ctx, desk, () => followed);
-  /** Vergleich und Auffaltung legen etwas Gezeichnetes auf das Bild, dafür muss die Kamera stillstehen. */
-  const sway = createSway(calmMotion), steady = () => desk.owner === "vergleich" || desk.owner === "auffaltung";
-  const swing = (dt: number) => { const pose = sway.update(dt, view.sway, riding ? "fahrt" : steady() ? "still" : "frei"); if (pose) applySway(camera, pose); };
+  const sway = createSway(calmMotion);
+  const swing = (dt: number) => { const pose = sway.update(dt, view.sway, riding ? "fahrt" : desk.still ? "still" : "frei"); if (pose) applySway(camera, pose); };
   const ahead = new Vector3(), forward = new Vector3();
   const off = events.on("transit", ({ phase }) => {
     if (phase === "threshold") return;

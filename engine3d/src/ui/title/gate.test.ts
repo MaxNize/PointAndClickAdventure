@@ -38,3 +38,19 @@ test("FA-E-38: Die Regie führt den Übergang: Das Kapitel wartet auf sie, und e
   assert.equal(log.mock.callCount(), 1);
   assert.equal(gate.view.phase, "gone");
 });
+
+test("FA-E-38: bricht die Regie den Übergang selbst ab, beginnt das Spiel, auch wenn ihr Versprechen offen bleibt. Vor dem Eintreten bleiben die Türen", async (t) => {
+  const log = t.mock.method(console, "error", () => {});
+  for (const early of [false, true]) {
+    const gate = createTitleGate(0), ways: (string | undefined)[] = [];
+    gate.openWith(() => new Promise(() => {}));
+    gate.subscribe(() => ways.push(gate.view.opening));
+    gate.ready();
+    if (early) gate.abort(new Error("kaputt"));
+    gate.enter();
+    if (!early) gate.abort(new Error("kaputt"));
+    await gate.entered;
+    assert.deepEqual([gate.view.phase, ways.at(-1), log.mock.callCount()], ["gone", early ? "doors" : "covered", early ? 2 : 1]);
+  }
+  assert.match(String(log.mock.calls[0]!.arguments[0]), /^title\.opening-failed: .*kaputt/);
+});

@@ -7,3 +7,6 @@
 @import "./styles/inventory.css";
 @import "./styles/items.css";
 @import "./styles/end.css";
+
+/* Eröffnung (features/director/openingGuard.ts): nur das Bild. Die Leistungsanzeige bleibt, sie misst gerade dort. */
+:root[data-hide-ui] main.game3d > :not(.room, dialog, .leistung) { visibility: hidden; }

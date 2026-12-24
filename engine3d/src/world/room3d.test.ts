@@ -248,7 +248,9 @@ test("FA-E-31: der Prüfschritt meldet Lichtwerte ohne „look“, ein Raum ganz
   }
   fs.rmSync(file);
   assert.deepEqual(await found(), []);
-  // Eine Lampe ohne „look“ fällt auch auf, wenn sie in einer anderen Datei steht.
+  // Eine Lampe ohne „look“ fällt auch auf, wenn sie in einer anderen Datei steht, und die falsche Datei dazu.
   fs.writeFileSync(path.join(dir, "world3d/galerie/emitters.json"), JSON.stringify({ schemaVersion: 1, lights: rest.lights }));
-  assert.match((await found()).join(), missing);
+  const stray = await found();
+  assert.equal(stray.filter((e) => missing.test(e)).length, 1);
+  assert.equal(stray.filter((e) => /^world3d\/galerie\/emitters\.json › lights\..*\(light\.file-wrong\)$/.test(e)).length, Object.keys(rest.lights).length);
 });
