@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "saallicht": {
+      "when": { "any": [{ "flag": "szene.applaus" }, { "not": { "any": [{ "flag": "szene.theaterstueck" }, { "all": [{ "flag": "buehne.vorhang-offen" }, { "flag": "buehne.scheinwerfer-an" }] }] } }] },
+      "drives": [
+        { "do": "light", "light": "buehnenlicht", "ms": 1600, "offMs": 1100 },
+        { "do": "light", "light": "saal-streu", "ms": 1600, "offMs": 1100 },
+        { "do": "light", "light": "saal-tuer", "ms": 1600, "offMs": 1100 },
+        { "do": "light", "light": "saal-kolben", "ms": 1600, "offMs": 1100 }
+      ]
+    },
+    "strahler": {
+      "when": { "not": { "flag": "buehne.scheinwerfer-an" } },
+      "drives": [
+        { "do": "glow", "node": "part:saal-linse", "on": 1.5, "off": 0, "ms": 1600, "offMs": 1100 },
+        { "do": "glow", "node": "part:saal-linse-streulicht", "on": 0.9, "off": 0, "ms": 1600, "offMs": 1300 }
+      ]
+    },
+    "kulissenlicht": {
+      "when": { "all": [{ "flag": "buehne.vorhang-offen" }, { "not": { "flag": "buehne.scheinwerfer-an" } }] },
+      "drives": [
+        { "do": "glow", "node": "part:kulisse-himmel", "on": 0.9, "off": 0.03, "ms": 1300 },
+        { "do": "light", "light": "kulisse", "ms": 1300 }, { "do": "light", "light": "kulisse-innen", "ms": 1300 }
+      ]
+    },
+    "kulisse-im-stueck": {
+      "when": { "all": [{ "flag": "buehne.vorhang-offen" }, { "flag": "buehne.scheinwerfer-an" }] },
+      "drives": [{ "do": "glow", "node": "part:kulisse-himmel", "on": 0.06, "off": 0.03, "ms": 900 }, { "do": "show", "node": "part:kulisse-himmel-matt", "fadeMs": 900 }]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "presse": { "part": "presse-laeuft", "rpm": 37.5, "upSec": 2.4, "downSec": 3 }
+  },
+  "motions": {
+    "presse-takt": { "type": "spin", "node": "pivot:handrad", "rpm": -37.5, "phase": "presse" },
+    "presse-antrieb": { "type": "cycle", "node": "pivot:antrieb", "phase": "presse", "channel": "rz", "keys": [[0, 0], [0.28, 540, "in"], [0.375, 540], [0.8125, 0, "out"], [1, 0]] },
+    "presse-lagerrad": { "type": "cycle", "node": "pivot:lagerrad", "phase": "presse", "channel": "rz", "keys": [[0, 0], [0.28, -450, "in"], [0.375, -450], [0.8125, 0, "out"], [1, 0]] },
+    "presse-abtrieb": { "type": "cycle", "node": "pivot:abtrieb", "phase": "presse", "channel": "rz", "keys": [[0, 0], [0.28, 540, "in"], [0.375, 540], [0.8125, 0, "out"], [1, 0]] },
+    "presse-welle": { "type": "cycle", "node": "pivot:welle", "phase": "presse", "channel": "rz", "keys": [[0, 0], [0.28, 540, "in"], [0.375, 540], [0.8125, 0, "out"], [1, 0]] },
+    "presse-kegelrad": { "type": "cycle", "node": "pivot:kegelrad", "phase": "presse", "channel": "rz", "keys": [[0, 0], [0.28, -540, "in"], [0.375, -540], [0.8125, 0, "out"], [1, 0]] },
+    "presse-spindel": { "type": "cycle", "node": "pivot:spindel", "phase": "presse", "channel": "rz", "keys": [[0, 0], [0.28, -540, "in"], [0.375, -540], [0.8125, 0, "out"], [1, 0]] },
+    "presse-spindelhub": { "type": "cycle", "node": "pivot:spindel", "phase": "presse", "channel": "y", "keys": [[0, 0], [0.28, -0.36, "in"], [0.375, -0.36], [0.8125, 0, "out"], [1, 0]] },
+    "presse-hub": { "type": "cycle", "node": "pivot:stempel", "phase": "presse", "channel": "y", "keys": [[0, 0], [0.28, -0.36, "in"], [0.375, -0.36], [0.8125, 0, "out"], [1, 0]] },
+    "presse-einrasten": { "type": "pose", "node": "pivot:lagerrad", "a": { "z": 0.1 }, "b": { "z": 0 }, "hz": 2.6, "damping": 1, "delayMs": 120 },
+    "presse-gerade": { "type": "pose", "node": "pivot:stempel", "a": { "rz": 6 }, "b": { "rz": 0 }, "hz": 3.2, "damping": 0.45, "delayMs": 250 },
+    "presse-wachs": { "type": "cycle", "node": "pivot:wachs", "phase": "presse", "channel": "y", "keys": [[0, 0], [0.2784, 0], [0.28, -0.004], [0.82, -0.004], [0.97, 0, "inOut"], [1, 0]] },
+    "presse-praegung": { "type": "cycle", "node": "pivot:praegung", "phase": "presse", "channel": "y", "keys": [[0, 0], [0.2784, 0], [0.28, 0.012], [0.78, 0.012], [0.97, 0, "inOut"], [1, 0]] },
+    "quietsch-stempel-1": { "type": "sway", "node": "pivot:stempel", "deg": 0.22, "sec": 0.14 },
+    "quietsch-stempel-2": { "type": "sway", "node": "pivot:stempel", "deg": 0.22, "sec": 0.1556 },
+    "quietsch-handrad": { "type": "sway", "node": "pivot:handrad", "deg": 2.5, "sec": 0.7 },
+    "quietsch-schild": { "type": "sway", "node": "pivot:schild", "deg": 2.6, "sec": 1.4 }
+  },
+  "parts": {
+    "presse-steht": { "drives": [
+      { "do": "show", "node": "part:presse-steht", "fadeMs": 300 },
+      { "do": "glow", "node": "part:lager-umriss", "on": 0.5, "off": 0, "ms": 300, "pulse": { "hz": 0.45, "depth": 0.55 } }
+    ] },
+    "presse-laeuft": { "drives": [
+      { "do": "show", "node": "part:zahnrad-geoelt" }, { "do": "pose", "motion": "presse-einrasten" },
+      { "do": "pose", "motion": "presse-gerade" },
+      { "do": "motion", "motion": "presse-hub" },
+      { "do": "glow", "node": "part:stempel-glut", "on": 0.8, "off": 0, "ms": 1500, "offMs": 2500 },
+      { "do": "light", "light": "pressglut" },
+      { "do": "light", "light": "pressschein" }
+    ] },
+    "funken": { "drives": [
+      { "do": "emit", "emitter": "funken" },
+      { "do": "light", "light": "funken" },
+      { "do": "sound", "sound": "funken" }
+    ] },
+    "quietsch-linien": { "drives": [
+      { "do": "emit", "emitter": "quietsch-linien" },
+      { "do": "sound", "sound": "quietsch-linien" },
+      { "do": "motion", "motion": "quietsch-stempel-1" },
+      { "do": "motion", "motion": "quietsch-stempel-2" },
+      { "do": "motion", "motion": "quietsch-handrad" },
+      { "do": "motion", "motion": "quietsch-schild" }
+    ] }
+  },
+  "hotspots": {
+    "hotspot-siegelpresse": { "grip": "anchor:presse-lager", "lookAt": "anchor:presse-blick" }
+  }
+}

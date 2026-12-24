@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "galerie",
+  "frame": { "position": [-2.347, 0, 10.622], "rotationY": 152, "height": 4.8, "outline": [[240, 0], [1680, 0], [1680, 3000], [240, 3000]],
+    "floor": [
+      { "area": [[600, 0], [1320, 0], [1320, 80], [600, 80]], "from": { "y": 80, "h": 0 }, "to": { "y": 0, "h": 0.22 }, "steps": 2 },
+      { "area": [[100, -3700], [1820, -3700], [1820, 0], [100, 0]], "h": 0.22 }
+    ] },
+  "cameras": {
+    "standard": { "position": [4.8, 2.2, 15.2], "target": [4.8, 1.6, 5], "fov": 40, "follow": { "center": 4.8, "deadZone": 3.6, "factor": 0.25, "ahead": { "from": 7, "factor": 0.2 } } },
+    "im-bild": { "position": [5.7, 1.9, -8.9], "target": [4.7, 1.5, -3.5], "fov": 40, "follow": { "center": 4.7, "deadZone": 0, "factor": 0, "ahead": { "from": -3.5, "factor": 1, "target": true } } }
+  },
+  "annex": {
+    "bild": { "area": [[100, -3700], [1820, -3700], [1820, 0], [100, 0]], "height": 6, "opening": { "from": [620, 0], "to": [1300, 0], "h": [0.22, 3.16] }, "camera": "im-bild", "yaw": 8 }
+  },
+  "doors": {
+    "hotspot-tuer-foyer": { "asset": "tuer-galerie", "leaf": -100, "open": true }
+  },
+  "assets": [
+    { "id": "galerie-huelle", "at": [0, 0] },
+    { "id": "tuer-galerie", "at": [160.058, 1599.933], "rotationY": -90 },
+    { "id": "gemaelde", "at": [960, 0] },
+    { "id": "fluchtpunkt", "at": [960, 0] },
+    { "id": "bilder", "at": [0, 0] },
+    { "id": "schild-tiefe", "at": [278, 1420], "rotationY": 40 },
+    { "id": "siegelpodest", "at": [1085, 140] },
+    { "id": "samtvorhang", "at": [1577.5, 1710] },
+    { "id": "palme", "at": [310, 2100] },
+    { "id": "kordel", "at": [465, 2060] },
+    { "id": "statue-perspektivist", "at": [530, 1195] },
+    { "id": "statue-goettin", "at": [1400, 1185] },
+    { "id": "bueste", "at": [1590, 1860], "rotationY": -28 },
+    { "id": "vitrine-stiefel", "at": [1235, 500] },
+    { "id": "vitrine-kompass", "at": [765, 770] },
+    { "id": "vitrine-lineal", "at": [1010, 1070] }
+  ],
+  "hotspots": {
+    "hotspot-tuer-foyer": { "node": "hotspot:hotspot-tuer-foyer" },
+    "hotspot-schild-tiefe": { "node": "hotspot:hotspot-schild-tiefe" },
+    "hotspot-gemaelde": { "node": "hotspot:hotspot-gemaelde" },
+    "hotspot-rahmen-rueckseite": { "node": "hotspot:hotspot-rahmen-rueckseite" },
+    "hotspot-wanderer-vorn": { "node": "hotspot:hotspot-wanderer-vorn" },
+    "hotspot-wanderer-mitte": { "node": "hotspot:hotspot-wanderer-mitte" },
+    "hotspot-vitrine-1": { "node": "hotspot:hotspot-vitrine-1" },
+    "hotspot-vitrine-2": { "node": "hotspot:hotspot-vitrine-2" },
+    "hotspot-vitrine-3": { "node": "hotspot:hotspot-vitrine-3" },
+    "hotspot-bueste": { "node": "hotspot:hotspot-bueste" }
+  }
+}

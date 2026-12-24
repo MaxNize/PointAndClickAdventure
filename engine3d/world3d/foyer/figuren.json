@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "actors": {
+    "kolben": { "clips": [{ "for": "idle", "clip": "notieren" }] },
+    "vita": { "clips": [{ "for": "idle", "clip": "jubeln", "when": { "flag": "foyer.vita-jubelt" } }] }
+  }
+}

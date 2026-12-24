@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "uhr": { "rpm": 60, "upSec": 0, "downSec": 0 },
+    "zucken": { "rpm": 15, "upSec": 0, "downSec": 0 }
+  },
+  "signals": {
+    "klang-vogel": { "when": { "not": { "flag": "foyer.feuerwerk-gross" } }, "drives": [{ "do": "sound", "sound": "vogel-rast" }, { "do": "sound", "sound": "vogel-ruettelt" }] },
+    "klang-presse-klemmt": { "when": { "not": { "flag": "werkstatt.presse-repariert" } }, "drives": [{ "do": "sound", "sound": "quietsch-linien" }] },
+    "klang-presse-laeuft": { "when": { "flag": "werkstatt.presse-repariert" }, "drives": [{ "do": "sound", "sound": "presse-repariert" }] }
+  },
+  "sounds": {
+    "raumton": { "sound": "raumton-werkstatt", "gain": 1 },
+    "hall": { "sound": "hall-holzraum", "gain": 0.22 },
+    "musik": { "sound": "musik-daemmerung", "gain": 0.6 },
+    "boden": { "sound": "boden-dielen", "gain": 0.55 },
+    "uhr-tick": { "sound": "uhr-tick", "gain": 0.5, "phase": "uhr", "at": [0] },
+    "uhr-tack": { "sound": "uhr-tack", "gain": 0.5, "phase": "uhr", "at": [0.5] },
+    "vogel-rast": { "sound": "vogel-rast", "node": "pivot:flug", "gain": 0.5, "phase": "zucken", "at": [0.075, 0.105, 0.135, 0.375, 0.575, 0.605, 0.635, 0.665] },
+    "vogel-ruettelt": { "sound": "vogel-ruettelt", "node": "pivot:flug", "gain": 0.6, "phase": "zucken", "at": [0.075, 0.575] },
+    "quietsch-linien": { "sound": "presse-klemmt", "node": "hotspot:hotspot-siegelpresse", "gain": 0.8 },
+    "stampfen": { "sound": "stampfen", "node": "hotspot:hotspot-siegelpresse", "gain": 0.6, "phase": "presse", "at": [0.28] },
+    "funken": { "sound": "funkenregen", "node": "hotspot:hotspot-siegelpresse", "gain": 0.6, "phase": "presse", "at": [0.28] },
+    "presse-hub": { "sound": "presse-hub", "node": "hotspot:hotspot-siegelpresse", "gain": 0.6, "phase": "presse", "at": [0.375] },
+    "presse-repariert": { "sound": "zahnrad-einsetzen", "node": "hotspot:hotspot-siegelpresse", "gain": 1 },
+    "hotspot-siegelpresse-use": { "sound": "handrad-quietscht", "gain": 0.8 },
+    "hotspot-siegelpresse-zahnrad": { "sound": "handrad-quietscht", "gain": 0.8 },
+    "hotspot-spender-use": { "sound": "kurbel", "gain": 0.9 },
+    "hotspot-spender-use-voll": { "sound": "kurbel-sperrt", "gain": 0.9 },
+    "hotspot-fass": { "sound": "knistern", "gain": 0.8 },
+    "hotspot-fass-take": { "sound": "pulver", "gain": 1 },
+    "nehmen": { "sound": "nehmen", "gain": 0.8 },
+    "nehmen-siegel": { "sound": "siegel", "gain": 0.8 },
+    "tuer-auf": { "sound": "tuer-auf", "gain": 1 },
+    "tuer-zu": { "sound": "tuer-zu", "gain": 0.8 }
+  }
+}

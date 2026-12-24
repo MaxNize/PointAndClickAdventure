@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "ambient": { "sky": "#94809c", "ground": "#5e4a78", "intensity": 0.7 },
+    "baked": { "ambient": {"sky": "#7c68c8", "ground": "#5c4cd6", "intensity": 1.68}, "open": 0.16, "reach": 2.5, "bounceTint": 0.3, "bounceGain": 2 },
+    "environment": { "from": [5.6, 1.7, 2.6], "intensity": 0.6 },
+    "shaft": { "at": [4.8, 2.85, 0], "width": 2.6, "panes": 4, "gap": 0.3, "thick": 0.2, "strength": 0.8, "color": "#ffaa58" },
+    "picture": { "exposure": 1, "bloom": 0.24, "godrays": 0.7, "haze": "#ff8c4e", "vignette": 0.4, "occlusion": 0.9 }
+  },
+  "lights": {
+    "sonne": { "type": "sun", "position": [0.6, 8.09, -5], "target": [4.8, 2.2, 2.27], "color": "#ffb468", "intensity": 17, "shadow": "static" },
+    "fensterschein": { "type": "point", "position": [4.8, 2.4, 0.95], "color": "#ffd694", "intensity": 5.6, "range": 5, "decay": 1.9, "bake": "full", "radius": 0.6, "bakeGain": 1.1 },
+    "abendrot": { "type": "point", "position": [5, 2.5, 1.7], "color": "#ff7048", "intensity": 2.1, "range": 7.5, "decay": 1.6, "bake": "full", "radius": 0.9, "bakeGain": 1.2 },
+    "bodenschein": { "type": "point", "position": [6.4, 0.35, 3.5], "color": "#ffa070", "intensity": 1.6, "range": 6, "decay": 1.6, "bake": "none", "standIn": true },
+    "fleckschein": { "type": "point", "position": [7.2, 0.8, 3.4], "color": "#ff9050", "intensity": 4.8, "range": 4.2, "decay": 1.6, "radius": 0.7, "bake": "full", "bakedOnly": true },
+    "fensterlicht": { "type": "point", "position": [4.8, 2.7, 0.35], "color": "#ff9058", "intensity": 4.1, "range": 6, "decay": 1.5, "radius": 0.7, "bake": "full", "bakedOnly": true },
+    "fenster-bank": { "type": "spot", "position": [4.7, 2.9, 0.35], "target": [4.4, 0.9, 1.75], "color": "#ffb878", "intensity": 11, "range": 6, "decay": 1.4, "angle": 30, "soft": 1, "radius": 0.5, "bake": "full", "bakedOnly": true },
+    "fenster-regal": { "type": "spot", "position": [5.2, 2.8, 0.4], "target": [0.1, 1.25, 1.9], "color": "#ff9460", "intensity": 20, "range": 9, "decay": 1.3, "angle": 17, "soft": 1, "radius": 0.4, "bake": "full", "bakedOnly": true },
+    "fenster-tuer": { "type": "spot", "position": [5.6, 2.9, 1.0], "target": [9.7, 1.5, 1.45], "color": "#ffa070", "intensity": 22, "range": 9, "decay": 1.3, "angle": 18, "soft": 1, "radius": 0.4, "bake": "full", "bakedOnly": true },
+    "fenster-rad": { "type": "spot", "position": [4.4, 2.9, 0.9], "target": [2.6, 3.1, 0.1], "color": "#ffb070", "intensity": 7.5, "range": 5, "decay": 1.3, "angle": 24, "soft": 0.9, "radius": 0.3, "bake": "full", "bakedOnly": true },
+    "spender": { "type": "point", "node": "light:spender", "color": "#ffcf6b", "intensity": 2, "range": 3.5, "decay": 1.8, "radius": 0.15, "bake": "full", "bakedOnly": true },
+    "spender-wand": { "type": "spot", "position": [1.1, 1.6, 0.6], "target": [0.1, 0.95, 0.38], "color": "#ffbe64", "intensity": 10, "range": 4, "decay": 1.3, "angle": 40, "soft": 1, "radius": 0.15, "bake": "full", "bakedOnly": true },
+    "fass": { "type": "point", "node": "light:fass", "color": "#ff8a3c", "intensity": 3.6, "range": 4, "decay": 1.7, "radius": 0.12, "bake": "full", "bakedOnly": true, "layer": "fass" },
+    "tuerschild": { "type": "spot", "position": [8.7, 2.9, 1.9], "target": [9.5, 1.95, 1.35], "color": "#ffbe60", "intensity": 4.5, "range": 4, "decay": 1.5, "angle": 40, "soft": 1, "radius": 0.12, "bake": "full", "bakedOnly": true },
+    "pressglut": { "type": "point", "position": [7, 1.02, 1.02], "color": "#ff7030", "intensity": 5, "range": 5, "decay": 1.6, "radius": 0.2, "bake": "full", "bakedOnly": true, "layer": "presse" },
+    "pressschein": { "type": "point", "position": [6.75, 0.9, 1.75], "color": "#ff8038", "intensity": 5, "range": 6.5, "decay": 1.5, "radius": 0.4, "bake": "full", "bakedOnly": true, "layer": "presse" },
+    "raumschein": { "type": "sun", "position": [2.5, 4.5, 10], "target": [5.5, 1, 1], "color": "#7c68a0", "intensity": 0.3, "roomOnly": true, "bake": "none" },
+    "saum-links": { "type": "sun", "position": [1.5, 4.2, -3], "target": [5.5, 1.1, 1.5], "color": "#ff9a58", "intensity": 7, "figures": true },
+    "saum-rechts": { "type": "sun", "position": [11, 3.4, -2], "target": [6, 1.1, 1.5], "color": "#b080c0", "intensity": 3.5, "figures": true },
+    "figurenschein": { "type": "sun", "position": [3.4, 4.6, 9], "target": [6, 1.1, 1.3], "color": "#ffc8a0", "intensity": 0.5, "figures": true }
+  }
+}

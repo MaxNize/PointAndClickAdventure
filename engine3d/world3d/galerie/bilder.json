@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "hotspots": {
+    "hotspot-gemaelde": {
+      "lookAt": "anchor:gemaelde-blick"
+    }
+  },
+  "phases": {
+    "blinzeln": { "rpm": 12, "upSec": 0, "downSec": 0 }
+  },
+  "motions": {
+    "augen-blinzeln": { "type": "cycle", "node": "pivot:augen", "phase": "blinzeln", "channel": "sy", "keys": [[0, 1], [0.9, 1], [0.92, 0.1, "in"], [0.95, 1, "out"], [1, 1]] },
+    "kordel-pendelt": { "type": "sway", "node": "pivot:kordel", "deg": 0.8, "sec": 4 }
+  },
+  "parts": {
+    "augen": { "drives": [
+      { "do": "motion", "motion": "augen-blinzeln" },
+      { "do": "glow", "node": "pivot:augen", "on": 0.7, "off": 0, "ms": 200 }
+    ] },
+    "kordel": { "drives": [{ "do": "motion", "motion": "kordel-pendelt" }] }
+  }
+}

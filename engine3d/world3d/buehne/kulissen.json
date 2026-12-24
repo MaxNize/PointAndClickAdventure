@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "hotspots": {
+    "hotspot-vorhang": { "grip": "anchor:kordel", "lookAt": "anchor:vorhang-mitte" },
+    "hotspot-scheinwerfer": { "grip": "anchor:schaltschnur", "lookAt": "anchor:scheinwerfer" }
+  },
+  "phases": {
+    "sterne": { "rpm": 18.75, "upSec": 0, "downSec": 0 }
+  },
+  "motions": {
+    "stern-1-hub": { "type": "cycle", "node": "pivot:stern-1", "phase": "sterne", "channel": "y", "keys": [[0, 0.0], [0.5, -0.04, "inOut"], [1, 0.0, "inOut"]] },
+    "stern-1-pendel": { "type": "sway", "node": "pivot:stern-1", "deg": 0.9, "sec": 5.3 },
+    "stern-2-hub": { "type": "cycle", "node": "pivot:stern-2", "phase": "sterne", "channel": "y", "keys": [[0, -0.0327], [0.36, 0.0, "out"], [0.86, -0.04, "inOut"], [1, -0.0327, "in"]] },
+    "stern-2-pendel": { "type": "sway", "node": "pivot:stern-2", "deg": 1.2, "sec": 6.1 },
+    "stern-3-hub": { "type": "cycle", "node": "pivot:stern-3", "phase": "sterne", "channel": "y", "keys": [[0, -0.0346], [0.12, -0.04, "out"], [0.62, 0.0, "inOut"], [1, -0.0346, "in"]] },
+    "stern-3-pendel": { "type": "sway", "node": "pivot:stern-3", "deg": 0.8, "sec": 4.7 },
+    "stern-4-hub": { "type": "cycle", "node": "pivot:stern-4", "phase": "sterne", "channel": "y", "keys": [[0, -0.0104], [0.17, 0.0, "out"], [0.67, -0.04, "inOut"], [1, -0.0104, "in"]] },
+    "stern-4-pendel": { "type": "sway", "node": "pivot:stern-4", "deg": 1.1, "sec": 5.8 },
+    "stern-5-hub": { "type": "cycle", "node": "pivot:stern-5", "phase": "sterne", "channel": "y", "keys": [[0, -0.0126], [0.31, -0.04, "out"], [0.81, 0.0, "inOut"], [1, -0.0126, "in"]] },
+    "stern-5-pendel": { "type": "sway", "node": "pivot:stern-5", "deg": 1.0, "sec": 5.0 },
+    "stern-6-hub": { "type": "cycle", "node": "pivot:stern-6", "phase": "sterne", "channel": "y", "keys": [[0, -0.039], [0.45, 0.0, "out"], [0.95, -0.04, "inOut"], [1, -0.039, "in"]] },
+    "stern-6-pendel": { "type": "sway", "node": "pivot:stern-6", "deg": 1.3, "sec": 6.6 },
+    "stern-7-hub": { "type": "cycle", "node": "pivot:stern-7", "phase": "sterne", "channel": "y", "keys": [[0, -0.0019], [0.43, -0.04, "out"], [0.93, 0.0, "inOut"], [1, -0.0019, "in"]] },
+    "stern-7-pendel": { "type": "sway", "node": "pivot:stern-7", "deg": 0.8, "sec": 4.9 },
+    "stern-8-hub": { "type": "cycle", "node": "pivot:stern-8", "phase": "sterne", "channel": "y", "keys": [[0, -0.0225], [0.27, 0.0, "out"], [0.77, -0.04, "inOut"], [1, -0.0225, "in"]] },
+    "stern-8-pendel": { "type": "sway", "node": "pivot:stern-8", "deg": 1.2, "sec": 5.6 },
+    "schnur-schwingt": { "type": "pose", "node": "pivot:schaltschnur", "a": { "rz": -0.5 }, "b": { "rz": 0.5 }, "hz": 0.3, "damping": 0.12 },
+    "girlande-pendel": { "type": "sway", "node": "pivot:girlande", "deg": 0.6, "sec": 4 },
+    "mond-pendel": { "type": "sway", "node": "pivot:mond", "deg": 4, "sec": 4.4 }
+  },
+  "parts": {
+    "kulisse-sterne": { "drives": [
+      { "do": "motion", "motion": "stern-1-hub" }, { "do": "motion", "motion": "stern-1-pendel" },
+      { "do": "motion", "motion": "stern-2-hub" }, { "do": "motion", "motion": "stern-2-pendel" },
+      { "do": "motion", "motion": "stern-3-hub" }, { "do": "motion", "motion": "stern-3-pendel" },
+      { "do": "motion", "motion": "stern-4-hub" }, { "do": "motion", "motion": "stern-4-pendel" },
+      { "do": "motion", "motion": "stern-5-hub" }, { "do": "motion", "motion": "stern-5-pendel" },
+      { "do": "motion", "motion": "stern-6-hub" }, { "do": "motion", "motion": "stern-6-pendel" },
+      { "do": "motion", "motion": "stern-7-hub" }, { "do": "motion", "motion": "stern-7-pendel" },
+      { "do": "motion", "motion": "stern-8-hub" }, { "do": "motion", "motion": "stern-8-pendel" }
+    ] },
+    "kulisse-mond": { "drives": [{ "do": "motion", "motion": "mond-pendel" }] },
+    "girlande": { "drives": [{ "do": "motion", "motion": "girlande-pendel" }] },
+    "spot": { "drives": [
+      { "do": "glow", "node": "part:linse", "on": 1.6, "off": 0, "ms": 90, "offMs": 500, "pulse": { "hz": 0.4167, "depth": 0.15 } },
+      { "do": "glow", "node": "part:linse-streulicht", "on": 1, "off": 0, "ms": 90, "offMs": 700 },
+      { "do": "light", "light": "spot" }, { "do": "light", "light": "spot-schein" }, { "do": "light", "light": "spot-kreis" },
+      { "do": "emit", "emitter": "spot" },
+      { "do": "pose", "motion": "schnur-schwingt" }
+    ] },
+    "vorhang-offen": { "drives": [
+      { "do": "clip", "asset": "vorhang", "clip": "auf", "mode": "hold" },
+      { "do": "show", "node": "part:raffhalter", "fadeMs": 750 }
+    ] },
+    "vorhang-zu": { "drives": [], "pair": "vorhang-offen" }
+  }
+}

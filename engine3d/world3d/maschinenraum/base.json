@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "maschinenraum",
+  "frame": { "position": [20.831, 0, -0.187], "rotationY": -152, "height": 4.6, "outline": [[0, 0], [1920, 0], [1920, 1080], [0, 1080]] },
+  "cameras": {
+    "standard": { "position": [4.8, 2.5, 11.3], "target": [4.8, 1.75, 1.5], "fov": 34, "follow": { "center": 4.8, "deadZone": 2.4, "factor": 0.5 } }
+  },
+  "doors": {
+    "hotspot-tuer-foyer": { "asset": "tuer-maschinenraum", "leaf": 100 }
+  },
+  "assets": [
+    { "id": "maschinenraum-huelle", "at": [0, 0] },
+    { "id": "tuer-maschinenraum", "at": [1999.852, 299.988], "rotationY": 90 },
+    { "id": "deckenlampe", "at": [1010, 300] },
+    { "id": "rohre-maschinenraum", "at": [0, 0] },
+    { "id": "gitterroste", "at": [0, 0] },
+    { "id": "schautafel", "at": [1460, 26] },
+    { "id": "schild-logik", "at": [1690, 0] },
+    { "id": "kessel", "at": [300, 230], "rotationY": 20 },
+    { "id": "zahnradwerk", "at": [690, 90] },
+    { "id": "pult", "at": [1010, 140] },
+    { "id": "schaltsaeule", "at": [1330, 100] },
+    { "id": "schacht", "at": [1500, 0] }
+  ],
+  "hotspots": {
+    "hotspot-tuer-foyer": { "node": "hotspot:hotspot-tuer-foyer" },
+    "hotspot-schild-logik": { "node": "hotspot:hotspot-schild-logik" },
+    "hotspot-kessel": { "node": "hotspot:hotspot-kessel" },
+    "hotspot-lampen": { "node": "hotspot:hotspot-lampen" },
+    "hotspot-hebel-a": { "node": "hotspot:hotspot-hebel-a" },
+    "hotspot-hebel-b": { "node": "hotspot:hotspot-hebel-b" },
+    "hotspot-hebel-c": { "node": "hotspot:hotspot-hebel-c" },
+    "hotspot-schalter": { "node": "hotspot:hotspot-schalter" },
+    "hotspot-schautafel": { "node": "hotspot:hotspot-schautafel" },
+    "hotspot-schacht": { "node": "hotspot:hotspot-schacht" }
+  }
+}

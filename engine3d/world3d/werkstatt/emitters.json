@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "funken": { "effect": "sparks", "node": "emit:funken", "rate": 0, "phase": "presse", "burst": { "at": 0.28, "count": 130 } },
+    "quietsch-linien": { "effect": "squeak", "node": "emit:quietsch-linien", "rate": 0.714 },
+    "staub": { "effect": "dust", "node": "emit:staub", "rate": 18 }
+  },
+  "lights": {
+    "funken": { "type": "point", "node": "light:funken", "color": "#ffb765", "intensity": 10, "range": 5 }
+  }
+}

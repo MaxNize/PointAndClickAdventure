@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "buehne",
+  "frame": { "position": [6.269, 0, 1.093], "rotationY": 85.759, "height": 6.2, "outline": [[490, 0], [1430, 0], [1620, 330], [1920, 900], [1920, 1320], [0, 1320], [0, 900], [300, 330]],
+    "floor": [
+      { "area": [[490, 0], [1430, 0], [1430, 330], [1540, 330], [1540, 520], [380, 520], [380, 330], [490, 330]], "h": 0.95 },
+      { "area": [[380, 520], [530, 520], [530, 720], [380, 720]], "from": { "y": 520, "h": 0.95 }, "to": { "y": 720, "h": 0 }, "steps": 6 },
+      { "area": [[1390, 520], [1540, 520], [1540, 720], [1390, 720]], "from": { "y": 520, "h": 0.95 }, "to": { "y": 720, "h": 0 }, "steps": 6 }
+    ] },
+  "cameras": {
+    "standard": { "position": [4.8, 2.9, 13.1], "target": [4.8, 2, 1.5], "fov": 36, "follow": { "center": 4.8, "deadZone": 2.4, "factor": 0.4 } }
+  },
+  "doors": {
+    "hotspot-tuer-foyer": { "asset": "tuer-buehne", "leaf": 100 }
+  },
+  "assets": [
+    { "id": "buehne-huelle", "at": [0, 0] },
+    { "id": "tuer-buehne", "at": [79.156, 577.929], "rotationY": -117.759 },
+    { "id": "portal", "at": [0, 0] },
+    { "id": "souffleurkasten", "at": [960, 512.5] },
+    { "id": "stuhlreihe", "at": [960, 957.5] },
+    { "id": "logenvorhaenge", "at": [0, 0] },
+    { "id": "notausgang", "at": [0, 0] },
+    { "id": "schild-erzaehlung", "at": [1762, 615], "rotationY": 27.759 },
+    { "id": "vorhang", "at": [960, 330] },
+    { "id": "kulisse", "at": [0, 0] },
+    { "id": "scheinwerfer", "at": [1490, 640] },
+    { "id": "saalstrahler", "at": [650, 680] },
+    { "id": "girlande", "at": [960, 366] }
+  ],
+  "hotspots": {
+    "hotspot-tuer-foyer": { "node": "hotspot:hotspot-tuer-foyer" },
+    "hotspot-schild-erzaehlung": { "node": "hotspot:hotspot-schild-erzaehlung" },
+    "hotspot-vorhang": { "node": "hotspot:hotspot-vorhang" },
+    "hotspot-scheinwerfer": { "node": "hotspot:hotspot-scheinwerfer" },
+    "hotspot-souffleurkasten": { "node": "hotspot:hotspot-souffleurkasten" }
+  }
+}

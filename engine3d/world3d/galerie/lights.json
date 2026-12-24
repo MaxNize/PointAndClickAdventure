@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "ambient": {"sky":"#94809c","ground":"#5e4a78","intensity":0.75},
+    "baked": {"ambient":{"sky":"#8672d8","ground":"#6654d4","intensity":2.5},"open":0.2,"reach":2.5,"bounceTint":0.3,"bounceGain":1.6},
+    "environment": {"from":[4.8,1.7,7.5],"intensity":0.5},
+    "picture": {"exposure":1,"bloom":0.24,"godrays":0,"haze":"#ff9a52","vignette":0.4,"occlusion":0.9}
+  },
+  "lights": {
+    "abendsonne": {"type":"spot","position":[4.8,7.4,-14],"target":[4.8,1.69,0],"color":"#ffb064","intensity":10,"range":45,"decay":0.6,"angle":10.5,"soft":0.15,"near":8,"shadow":"static"},
+    "oberlicht": {"type":"spot","position":[5.42,5.1,0.94],"target":[5.1,0,3.2],"color":"#ffc492","intensity":45,"range":14,"decay":1.6,"angle":48,"soft":0.8,"radius":0.5,"bake":"full","bakedOnly":true},
+    "oberlicht-boden": {"type":"spot","position":[5.42,5.1,0.94],"target":[4.8,0,9.4],"color":"#ffc08c","intensity":90,"range":18,"decay":1.4,"angle":15,"soft":1,"radius":0.5,"bake":"full","bakedOnly":true},
+    "oberlicht-statue-links": {"type":"spot","position":[5.42,5.1,0.94],"target":[2.65,2.2,6],"color":"#ffe0a4","intensity":110,"range":12,"decay":1.4,"angle":11,"soft":1,"radius":0.2,"bake":"full","bakedOnly":true},
+    "oberlicht-statue-rechts": {"type":"spot","position":[5.42,5.1,0.94],"target":[7.0,2.2,5.95],"color":"#ffe0a4","intensity":110,"range":12,"decay":1.4,"angle":11,"soft":1,"radius":0.2,"bake":"full","bakedOnly":true},
+    "leiste-1": {"type":"point","position":[6.1,0.92,2.75],"color":"#ffd9a0","intensity":1.6,"range":2.4,"decay":1.3,"radius":0.2,"bake":"full","bakedOnly":true},
+    "leiste-2": {"type":"point","position":[3.6,0.92,4.2],"color":"#ffd9a0","intensity":1.6,"range":2.4,"decay":1.3,"radius":0.2,"bake":"full","bakedOnly":true},
+    "leiste-3": {"type":"point","position":[5.05,0.88,5.6],"color":"#ffd9a0","intensity":2.2,"range":2.4,"decay":1.3,"radius":0.2,"bake":"full","bakedOnly":true},
+    "wandarm-links": {"type":"point","node":"light:wandarm-links","color":"#ffa860","intensity":2.6,"range":16,"decay":1.1,"radius":0.15,"bake":"full","bakedOnly":true},
+    "wandarm-rechts": {"type":"point","node":"light:wandarm-rechts","color":"#ffa860","intensity":2.6,"range":16,"decay":1.1,"radius":0.15,"bake":"full","bakedOnly":true},
+    "wandarm-bueste": {"type":"spot","node":"light:wandarm-rechts","target":[8.0,1.75,9.3],"color":"#ffb46c","intensity":55,"range":10,"decay":1.4,"angle":11,"soft":1,"radius":0.1,"bake":"full","bakedOnly":true},
+    "wandarm-schild": {"type":"spot","node":"light:wandarm-links","target":[1.35,1.7,7.1],"color":"#ffb46c","intensity":60,"range":12,"decay":1.4,"angle":8,"soft":1,"radius":0.1,"bake":"full","bakedOnly":true},
+    "wandarm-links-statue": {"type":"spot","node":"light:wandarm-links","target":[7.0,1.9,5.9],"color":"#ffdcae","intensity":70,"range":14,"decay":1.4,"angle":8,"soft":1,"radius":0.1,"bake":"full","bakedOnly":true},
+    "wandarm-rechts-statue": {"type":"spot","node":"light:wandarm-rechts","target":[2.65,1.9,5.9],"color":"#ffdcae","intensity":70,"range":14,"decay":1.4,"angle":8,"soft":1,"radius":0.1,"bake":"full","bakedOnly":true},
+    "bildleuchte": {"type":"spot","position":[1.5,3.55,7.2],"target":[1.25,2.2,7.2],"color":"#ffc07a","intensity":10,"range":4,"decay":1.2,"angle":52,"soft":0.8,"radius":0.1,"bake":"full","bakedOnly":true},
+    "tuerschein": {"type":"spot","position":[0.7,1.5,8],"target":[2.6,0,8.3],"color":"#ffa860","intensity":7,"range":5,"decay":1.4,"angle":60,"soft":1,"radius":0.4,"bake":"full","bakedOnly":true},
+    "gemaeldeschein": {"type":"spot","position":[4.8,2.4,0.3],"target":[4.8,0,5],"color":"#ffb878","intensity":17,"range":14,"decay":1.2,"angle":72,"soft":1,"radius":0.8,"bake":"full","bakedOnly":true},
+    "wandarm-portiere": {"type":"spot","node":"light:wandarm-rechts","target":[7.35,2.3,8.6],"color":"#ffb46c","intensity":42,"range":12,"decay":1.4,"angle":9,"soft":1,"radius":0.1,"bake":"full","bakedOnly":true},
+    "saum-links": {"type":"sun","position":[1.5,4.2,-3],"target":[5,1.1,6],"color":"#ff9a58","intensity":4,"figures":true},
+    "saum-rechts": {"type":"sun","position":[10,3.6,-2],"target":[5,1.1,6],"color":"#a890e0","intensity":3,"figures":true},
+    "figurenschein": {"type":"sun","position":[3.4,4.6,16],"target":[5,1.1,7],"color":"#c8a8d8","intensity":0.4,"figures":true}
+  }
+}

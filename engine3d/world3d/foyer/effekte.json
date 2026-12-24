@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "changes": {
+    "putto": { "asset": "brunnen", "to": "gold", "from": ["emit:wunderkerze"], "reach": 0.9, "sec": 3, "backSec": 1.5, "sparks": true }
+  },
+  "signals": {
+    "putto-gold": { "when": { "any": [{ "flag": "foyer.feuerwerk-klein" }, { "flag": "foyer.feuerwerk-gross" }] }, "drives": [{ "do": "change", "change": "putto" }] },
+    "blick-in-den-kolben": { "when": { "flag": "vita.kolben-gezeigt" }, "drives": [{ "do": "mood", "mood": "kolben", "ms": 1200, "offMs": 1500, "forMs": 4000 }] }
+  }
+}

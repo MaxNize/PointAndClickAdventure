@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "actors": { "kolben": { "clips": [{ "for": "idle", "clip": "ohren-zu", "when": { "flag": "maschinenraum.laeuft" } }] } }
+}

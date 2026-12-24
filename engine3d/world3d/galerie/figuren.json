@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "actors": {
+    "kolben": { "clips": [{ "for": "idle", "clip": "notieren" }] },
+    "hubert": { "clips": [{ "for": "idle", "clip": "fegen-ruhig" }] }
+  }
+}

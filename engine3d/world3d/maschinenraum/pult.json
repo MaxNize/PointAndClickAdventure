@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "siegel": { "part": "siegel-im-schacht", "rpm": 25, "upSec": 0.8, "downSec": 0.2 }
+  },
+  "motions": {
+    "hebel-a": { "type": "pose", "node": "pivot:hebel-a", "a": { "rx": 0 }, "b": { "rx": -72 }, "hz": 3.6, "damping": 0.78 },
+    "hebel-b": { "type": "pose", "node": "pivot:hebel-b", "a": { "rx": 0 }, "b": { "rx": -72 }, "hz": 3.6, "damping": 0.78 },
+    "hebel-c": { "type": "pose", "node": "pivot:hebel-c", "a": { "rx": 0 }, "b": { "rx": -72 }, "hz": 3.6, "damping": 0.78 },
+    "schalter-messer": { "type": "pose", "node": "pivot:messer", "a": { "rx": 0 }, "b": { "rx": -150 }, "hz": 2.2, "damping": 1 },
+    "schacht-riegel": { "type": "pose", "node": "pivot:riegel", "a": { "y": 0 }, "b": { "y": 0.036 }, "hz": 4.5, "damping": 0.8 },
+    "schacht-klappe": { "type": "pose", "node": "pivot:klappe", "a": { "rx": 0 }, "b": { "rx": 105 }, "hz": 1.9, "damping": 0.4, "delayMs": 120 },
+    "siegel-schwebt": { "type": "cycle", "node": "pivot:siegel-hoehe", "phase": "siegel", "channel": "y", "keys": [[0, 0], [0.25, 0.011, "out"], [0.5, 0, "in"], [0.75, -0.011, "out"], [1, 0, "in"]] },
+    "siegel-pendelt": { "type": "sway", "node": "pivot:siegel-drehung", "deg": 15, "sec": 5.2 }
+  },
+  "parts": {
+    "hebel-a-oben": { "drives": [{ "do": "pose", "motion": "hebel-a" }, { "do": "glow", "node": "part:marke-a", "on": 1, "off": 0.04, "ms": 120, "offMs": 200 }] },
+    "hebel-a-unten": { "drives": [], "pair": "hebel-a-oben" },
+    "hebel-b-oben": { "drives": [{ "do": "pose", "motion": "hebel-b" }, { "do": "glow", "node": "part:marke-b", "on": 1, "off": 0.04, "ms": 120, "offMs": 200 }] },
+    "hebel-b-unten": { "drives": [], "pair": "hebel-b-oben" },
+    "hebel-c-oben": { "drives": [{ "do": "pose", "motion": "hebel-c" }, { "do": "glow", "node": "part:marke-c", "on": 1, "off": 0.04, "ms": 120, "offMs": 200 }] },
+    "hebel-c-unten": { "drives": [], "pair": "hebel-c-oben" },
+    "lampe-und": { "drives": [
+      { "do": "glow", "node": "part:lampe-und-schein", "on": 2.4, "off": 0, "ms": 200, "offMs": 350, "pulse": { "hz": 0.5, "depth": 0.18 } },
+      { "do": "glow", "node": "part:lampe-und-zeichen", "on": 0.5, "off": 0, "ms": 200, "offMs": 350 },
+      { "do": "glow", "node": "part:lampe-und-wendel", "on": 14, "off": 0, "ms": 120, "offMs": 600 },
+      { "do": "light", "light": "lampe-und" }
+    ] },
+    "lampe-oder": { "drives": [
+      { "do": "glow", "node": "part:lampe-oder-schein", "on": 2.4, "off": 0, "ms": 200, "offMs": 350, "pulse": { "hz": 0.5, "depth": 0.18 } },
+      { "do": "glow", "node": "part:lampe-oder-zeichen", "on": 0.5, "off": 0, "ms": 200, "offMs": 350 },
+      { "do": "glow", "node": "part:lampe-oder-wendel", "on": 14, "off": 0, "ms": 120, "offMs": 600 },
+      { "do": "light", "light": "lampe-oder" }
+    ] },
+    "lampe-nicht": { "drives": [
+      { "do": "glow", "node": "part:lampe-nicht-schein", "on": 2.4, "off": 0, "ms": 200, "offMs": 350, "pulse": { "hz": 0.5, "depth": 0.18 } },
+      { "do": "glow", "node": "part:lampe-nicht-zeichen", "on": 0.5, "off": 0, "ms": 200, "offMs": 350 },
+      { "do": "glow", "node": "part:lampe-nicht-wendel", "on": 14, "off": 0, "ms": 120, "offMs": 600 },
+      { "do": "light", "light": "lampe-nicht" }
+    ] },
+    "schalter-an": { "drives": [
+      { "do": "pose", "motion": "schalter-messer" },
+      { "do": "clip", "asset": "schaltsaeule", "clip": "lichtbogen", "mode": "once" },
+      { "do": "glow", "node": "part:kontrolllampe", "on": 0.6, "off": 0, "ms": 250, "offMs": 400 },
+      { "do": "light", "light": "schalter-an" }
+    ] },
+    "schalter-aus": { "drives": [], "pair": "schalter-an" },
+    "schacht-offen": { "drives": [{ "do": "pose", "motion": "schacht-riegel" }, { "do": "pose", "motion": "schacht-klappe" }] },
+    "siegel-im-schacht": { "drives": [
+      { "do": "show", "node": "part:siegel" },
+      { "do": "motion", "motion": "siegel-schwebt" },
+      { "do": "motion", "motion": "siegel-pendelt" },
+      { "do": "glow", "node": "part:dorn-schein", "on": 0.9, "off": 0, "ms": 500, "offMs": 700, "pulse": { "hz": 0.4167, "depth": 0.3 } },
+      { "do": "light", "light": "siegel-im-schacht" }
+    ] }
+  },
+  "hotspots": {
+    "hotspot-hebel-a": { "grip": "anchor:griff-a", "lookAt": "anchor:griff-a" },
+    "hotspot-hebel-b": { "grip": "anchor:griff-b", "lookAt": "anchor:griff-b" },
+    "hotspot-hebel-c": { "grip": "anchor:griff-c", "lookAt": "anchor:griff-c" },
+    "hotspot-lampen": { "lookAt": "anchor:lampen-blick" },
+    "hotspot-schalter": { "grip": "anchor:griff-schalter", "lookAt": "anchor:schalter-blick" },
+    "hotspot-schacht": { "grip": "anchor:siegel-griff", "lookAt": "anchor:siegel-griff" }
+  }
+}

@@ -1,0 +1,88 @@
+// Weg einer Figur in der Darstellung. Der Kern läuft mit festem Tempo, biegt in Knicken ab und steht von einem Bild aufs
+// andere. Hier folgt ihm der Körper wie an einer Feder: anlaufen, Bögen, auslaufen, und nie eine Drehung als Sprung.
+// Alles als Formel über der Zeit, deshalb gleich bei jeder Bildrate.
+import { MathUtils, Vector3 } from "three";
+
+/** Winkel in (−π, π] */
+export const wrapAngle = (a: number) => { const w = MathUtils.euclideanModulo(a + Math.PI, 2 * Math.PI) - Math.PI; return w === -Math.PI ? Math.PI : w; };
+export const clampTurn = (from: number, to: number, limit: number) => MathUtils.clamp(wrapAngle(to - from), -limit, limit);
+/** Drehung um y, mit der ein Modell in Richtung (dx, dz) blickt */
+export const yawTo = (dx: number, dz: number) => Math.atan2(dx, dz);
+
+/** Folgefeder des Wegs (1/s): bleibt beim Laufen 2v/FOLLOW zurück, bei 1,6 m/s 18 cm, und steht 0,3 s nach dem Kern. */
+const FOLLOW = 18;
+/** Drehfeder (1/s) und höchste Drehgeschwindigkeit (rad/s) im Gehen und im Stand, wo die Füße einzeln umsetzen müssen */
+const TURN = 15, WALK_RATE = 7.5, STAND_RATE = 6;
+/** Anfahren höchstens so schnell (m/s²), sonst sind die Füße nicht hinterherzubringen */
+const START = 7;
+/** Aufholen nach dem Umwenden höchstens so viel schneller als der Kern */
+const CATCH_UP = 1.3;
+/** Darüber zählt der Ort als Sprung, nicht als Weg. */
+const JUMP = 2.5;
+/** So weit darf der Körper beim Loslaufen noch von der Laufrichtung weg sein */
+const START_CONE = MathUtils.degToRad(65);
+
+export type Follow = {
+  readonly position: Vector3;
+  readonly yaw: number;
+  /** waagerechtes Tempo in m/s, Drehgeschwindigkeit in rad/s */
+  readonly speed: number;
+  readonly turnRate: number;
+  /** Winkel bis zur gewünschten Richtung */
+  readonly turnLeft: number;
+  /** Ort und Blickrichtung laut Kern. Gibt `true` zurück, wenn der Ort weit weg liegt und die Figur gesprungen ist. */
+  goTo(position: Vector3, yaw: number, options?: { snap?: boolean }): boolean;
+  /** `yaw`: Richtung im Stehen, ohne Angabe die des Kerns */
+  update(dt: number, yaw?: number): void;
+};
+
+export function createFollow(): Follow {
+  const position = new Vector3(), goal = new Vector3(), last = new Vector3(), velocity = new Vector3(), drift = new Vector3(), offset = new Vector3(), pull = new Vector3(), before = new Vector3(), velocity0 = new Vector3();
+  let yaw = 0, wanted = 0, rate = 0, cruise = 0, left = 0, direction = 0;
+  const jump = () => { position.copy(goal); last.copy(goal); velocity.set(0, 0, 0); rate = 0; };
+  return {
+    position,
+    get yaw() { return yaw; },
+    get speed() { return Math.hypot(velocity.x, velocity.z); },
+    get turnRate() { return rate; },
+    get turnLeft() { return left; },
+    goTo(at, toYaw, { snap = false } = {}) {
+      goal.copy(at);
+      wanted = toYaw;
+      const far = goal.distanceTo(position) > JUMP;
+      if (snap || far) { jump(); yaw = direction = toYaw; left = 0; }
+      return snap || far;
+    },
+    update(dt, restYaw = wanted) {
+      if (!(dt > 0)) return;
+      drift.copy(goal).sub(last).divideScalar(dt); // Tempo des Kerns
+      const pace = Math.hypot(drift.x, drift.z);
+      cruise = Math.max(pace, cruise * Math.exp(-dt / 0.6));
+      const dx = goal.x - position.x, dz = goal.z - position.z, gap = Math.hypot(dx, dz), slow = Math.hypot(velocity.x, velocity.z) < 0.3;
+      // Aus dem Stand erst in die Laufrichtung wenden, sonst liefe er rückwärts los
+      const starting = slow && gap > 0.04 && Math.abs(wrapAngle(yawTo(dx, dz) - yaw)) > START_CONE;
+      if (starting) { velocity.multiplyScalar(Math.exp(-dt * FOLLOW)); position.addScaledVector(velocity, dt); direction = yawTo(dx, dz); } else {
+        // Kritisch gedämpfte Feder zu einem Ziel, das sich in diesem Bild gleichmäßig bewegt
+        const w = FOLLOW, e = Math.exp(-w * dt);
+        before.copy(position);
+        velocity0.copy(velocity);
+        offset.copy(position).sub(last).addScaledVector(drift, 2 / w);
+        pull.copy(velocity).sub(drift).addScaledVector(offset, w);
+        position.copy(goal).addScaledVector(drift, -2 / w).addScaledVector(offset, e).addScaledVector(pull, dt * e);
+        velocity.copy(drift).addScaledVector(pull, e).addScaledVector(offset, -w * e).addScaledVector(pull, -w * dt * e);
+        const limit = Math.min(Math.max(1, cruise * CATCH_UP), Math.hypot(velocity0.x, velocity0.z) + START * dt), moved = Math.hypot(position.x - before.x, position.z - before.z) / dt;
+        if (moved > limit) { position.lerpVectors(before, position, limit / moved); velocity.clampLength(0, limit); }
+        if (Math.hypot(velocity.x, velocity.z) > 0.25) direction = yawTo(velocity.x, velocity.z);
+      }
+      last.copy(goal);
+      const walking = starting || (Math.hypot(velocity.x, velocity.z) > 0.25 && pace > 0), to = walking ? direction : restYaw;
+      const off = -wrapAngle(to - yaw), c = rate + TURN * off, e = Math.exp(-TURN * dt), turned = (off + c * dt) * e;
+      let next = (rate - TURN * c * dt) * e, step = turned - off;
+      const most = walking && !starting ? WALK_RATE : STAND_RATE;
+      if (Math.abs(step) > most * dt) { step = Math.sign(step) * most * dt; next = Math.sign(step) * most; }
+      yaw = wrapAngle(yaw + step);
+      rate = next;
+      left = wrapAngle(to - yaw);
+    },
+  };
+}

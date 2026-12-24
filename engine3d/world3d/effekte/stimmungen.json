@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "moods": {
+    "still": {
+      "tint": "#cfdcff", "shadows": "#9db8ff", "lights": "#e4ecff",
+      "contrast": 0.96, "saturation": 0.55, "exposure": 0.95
+    },
+    "werk": {
+      "tint": "#fff6ec", "shadows": "#f6ecff", "lights": "#ffe0b4",
+      "contrast": 1.07, "saturation": 1.16, "exposure": 1.14
+    },
+    "anlauf": {
+      "tint": "#fff6f2", "shadows": "#fff0ea", "lights": "#ffd2c4",
+      "contrast": 1.03, "saturation": 1.22, "exposure": 1.75,
+      "sway": { "roll": 0.9, "drift": 0.3, "zoom": 0.02, "sec": 4 }
+    },
+    "nacht": {
+      "tint": "#bcd4ff", "shadows": "#8fb4ff", "lights": "#e4f0ff",
+      "contrast": 1.05, "saturation": 0.5, "exposure": 0.85
+    },
+    "verblasst": { "contrast": 0.92, "saturation": 0.18 },
+    "kolben": {
+      "contrast": 1.06, "saturation": 0.08, "exposure": 0.9,
+      "keep": { "color": "#5dff7a", "width": 38 },
+      "sway": { "roll": 1.1, "drift": 0.5, "zoom": 0.018, "sec": 6 }
+    }
+  },
+  "rules": []
+}

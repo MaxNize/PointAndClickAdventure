@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "gespraech-vita-foyer-vita": { "position": [4.5, 1.5, 7.2], "target": [3.1, 1.36, 5.7], "fov": 30 },
+    "gespraech-vita-foyer-player": { "position": [2.7, 1.5, 7.2], "target": [3.85, 1.36, 5.85], "fov": 32 }
+  }
+}
