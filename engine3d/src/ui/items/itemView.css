@@ -1,0 +1,12 @@
+/* Ansehen: Der Gegenstand selbst liegt im Bild darunter (closeUp.ts), hier stehen nur Greiffläche und Schild. */
+.item-view { width: var(--area-w); height: var(--area-h); margin: 0; padding: 0; border: 0; background: none; color: #2b1510; overflow: hidden; }
+.item-view::backdrop { background: none; }
+.item-view__stage { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.item-view__stage:active { cursor: grabbing; }
+.item-view__sign { position: absolute; left: 50%; bottom: calc(var(--u) * 42); translate: -50% 0; box-sizing: border-box; width: max-content; min-width: min(calc(90 * var(--vw)), calc(var(--u) * 620)); max-width: min(calc(92 * var(--vw)), calc(var(--u) * 980)); padding: calc(var(--u) * 26) calc(var(--u) * 54) calc(var(--u) * 24); text-align: center; border-radius: calc(var(--u) * 12); background: var(--screws), radial-gradient(120% 110% at 34% 0%, #fffaf0, #f3e4c4 55%, #dfc79c); box-shadow: 0 0 0 calc(var(--u) * 2) #5b3218, 0 0 0 calc(var(--u) * 7) #c08a45, 0 0 0 calc(var(--u) * 9) #4a2813, var(--drop); animation: ui-rise 0.24s ease-out; }
+.item-view h2 { margin: 0; font-size: max(20px, calc(var(--u) * 38)); line-height: 1.15; letter-spacing: -0.01em; color: var(--rust); }
+.item-view p { margin: 0.3em 0 0.45em; font-size: max(16px, calc(var(--u) * 27)); line-height: 1.32; text-wrap: balance; }
+.item-view small { display: block; margin-bottom: calc(var(--u) * 14); font-size: max(13px, calc(var(--u) * 19)); font-style: italic; color: #5d3526; }
+/* Der Satz steht schon auf dem Schild. */
+.game3d:has(.item-view[open]) :is(.speech-bubble, .inventory, .hover-label, .toolbar, .help-button) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .item-view__sign { animation: none; } }

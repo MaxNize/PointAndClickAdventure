@@ -1,0 +1,10 @@
+/* Dialogauswahl: Holztafel mit Messingrahmen, jede Antwort mit Nummer für die Zifferntasten. */
+.game3d .dialog-choices {
+  z-index: 10; left: 50%; right: auto; bottom: calc(var(--u) * 34); translate: -50% 0; box-sizing: border-box; width: max-content; min-width: calc(var(--u) * 760); max-width: min(calc(94 * var(--vw)), calc(var(--u) * 1320)); padding: calc(var(--u) * 12);
+  background: var(--grain), linear-gradient(175deg, #41261b, #24130f 75%); border-radius: calc(var(--u) * 13); box-shadow: var(--brass-frame), var(--drop); font-size: max(17px, calc(var(--u) * 29)); line-height: 1.25; counter-reset: antwort; animation: ui-rise 0.24s ease-out;
+}
+.game3d .dialog-choices li { counter-increment: antwort; }
+.game3d .dialog-choices li + li { margin-top: calc(var(--u) * 2); }
+.game3d .dialog-choices button { position: relative; padding: 0.4em 0.9em 0.46em 2.5em; border-radius: calc(var(--u) * 7); cursor: var(--cursor-talk); }
+.game3d .dialog-choices button::before { content: counter(antwort); position: absolute; left: 0.6em; top: 0.56em; width: 1.72em; font-size: 0.74em; line-height: 1.72em; text-align: center; font-weight: 700; font-variant-numeric: lining-nums; color: #3a1a12; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #ffeebb, #d19c50 55%, #8d5729); box-shadow: 0 0 0 var(--hair) #1d0e0a; }
+.game3d .dialog-choices button:is(:hover, :focus-visible) { background: linear-gradient(90deg, #8c4a2c, #5c2d1d 85%); box-shadow: inset 0 0 0 var(--hair) #e0ad4a99; }

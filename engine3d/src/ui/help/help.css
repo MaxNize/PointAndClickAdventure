@@ -1,0 +1,18 @@
+.brass-button.help-button { position: absolute; z-index: 6; top: calc(var(--u) * 24); right: calc(var(--u) * 24); width: max(34px, calc(var(--u) * 52)); height: max(34px, calc(var(--u) * 52)); padding: 0; border-radius: 50%; font-size: max(19px, calc(var(--u) * 30)); }
+.help { margin: auto; padding: calc(var(--u) * 14); max-width: calc(94 * var(--vw)); max-height: calc(94 * var(--vh)); border: 0; background: none; color: #2b1510; }
+.help::backdrop { background: rgb(14 7 8 / 0.66); animation: ui-fade 0.2s ease-out; }
+.help[open] { animation: ui-rise 0.24s ease-out; }
+.help__sheet { box-sizing: border-box; width: calc(var(--u) * 1080); min-width: min(640px, calc(90 * var(--vw))); padding: calc(var(--u) * 46) calc(var(--u) * 64) calc(var(--u) * 42); border-radius: calc(var(--u) * 14); background: var(--screws), radial-gradient(120% 90% at 34% 0%, #fffaf0, #f3e4c4 55%, #dfc79c); box-shadow: 0 0 0 calc(var(--u) * 2) #5b3218, 0 0 0 calc(var(--u) * 9) #c08a45, 0 0 0 calc(var(--u) * 11) #4a2813, inset 0 0 0 calc(var(--u) * 7) #f3e4c4, inset 0 0 0 calc(var(--u) * 10) #7c2f22; --screw-inset: calc(var(--u) * 27); font-size: max(15px, calc(var(--u) * 24)); line-height: 1.35; }
+.help h2 { margin: 0 0 calc(var(--u) * 20); font-size: calc(var(--u) * 56); line-height: 1.1; letter-spacing: -0.015em; text-align: center; color: var(--rust); }
+.help dl { margin: 0; padding: calc(var(--u) * 14) 0; border-top: var(--hair) solid #7c2f2266; }
+.help dl > div { display: grid; grid-template-columns: 13.6em 1fr; gap: 1em; padding: 0.22em 0; align-items: baseline; }
+.help dt { font-weight: 700; }
+.help dd { margin: 0; }
+/* Zwei Spalten, damit die Tafel ohne Rollen ins Fenster passt */
+.help .help__keys { columns: 2; column-gap: calc(var(--u) * 40); }
+.help .help__keys > div { grid-template-columns: 5.4em 1fr; gap: 0.7em; break-inside: avoid; }
+.help__keys dt { display: flex; gap: 0.3em; align-items: baseline; font-weight: 400; }
+.help kbd { min-width: 1.1em; padding: 0.06em 0.5em 0.12em; text-align: center; font: 700 max(13px, 0.86em)/1.35 var(--serif); font-variant-numeric: lining-nums; color: #fff3d8; background: linear-gradient(#54321f, #2f1a13); border-radius: 0.28em; box-shadow: 0 0.12em 0 #150a07; }
+.help__note { margin: 0; padding: calc(var(--u) * 12) 0; border-top: var(--hair) solid #7c2f2266; font-size: max(13px, 0.86em); }
+.help .brass-button { display: block; margin: calc(var(--u) * 14) auto 0; }
+@media (prefers-reduced-motion: reduce) { .help[open], .help::backdrop { animation: none; } }

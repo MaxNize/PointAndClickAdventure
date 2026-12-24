@@ -1,0 +1,60 @@
+// Wendet die Grafikeinstellungen im laufenden Spiel an: Bildkette, Ausgabe, Schattenkarten, Filterung der Oberflächen. Den Bildtakt liest die
+// Bildschleife (startGame.ts) selbst, die Teilchen baut features/effects.
+import type { Camera, DirectionalLight, Light, Object3D } from "three/webgpu";
+import type { Runtime } from "@engine/core/runtime/runtime.ts";
+import { anisotropy } from "../materials/filter.ts";
+import { refraction, setSheen } from "../materials/switches.ts";
+import type { Antialias } from "../render/antialias.ts";
+import type { Pipeline } from "../render/pipeline.ts";
+import { QUALITY } from "../render/quality.ts";
+import type { Transit } from "../world/transit.ts";
+import { qualityOf, type GraphicsSettings } from "./graphics.ts";
+import type { GraphicsStore } from "./graphicsStore.ts";
+
+/** So lange (ms) nach einem Schnitt der Kamera wartet der Umbau, sonst fällt das Stocken in den Schnitt. */
+const AFTER_CUT = 500;
+
+/** Darf das Bild kurz stocken? Nicht während einer Fahrt, einer Zwischensequenz oder gleich nach einem Schnitt. */
+export function createCalm({ runtime, transit, camera, now = () => performance.now() }: { runtime: Pick<Runtime, "state">; transit: Pick<Transit, "active">; camera: Pick<Camera, "userData">; now?: () => number }): () => boolean {
+  let shot: unknown, since = -Infinity;
+  return () => {
+    if (camera.userData.shot !== shot) { shot = camera.userData.shot; since = now(); }
+    return !transit.active && !runtime.state.cutscenes.length && now() - since >= AFTER_CUT;
+  };
+}
+
+/** Kantenlänge der Schattenkarten im Verhältnis zu der, mit der die Lampen gebaut sind. Nur ein Wert, kein neues Programm. */
+export function createShadowSizes(lamps: Object3D): (shadows: GraphicsSettings["shadows"]) => void {
+  const full = new Map<DirectionalLight, number>();
+  return (shadows) => {
+    lamps.traverse((o) => { if ((o as Light).isLight && (o as DirectionalLight).castShadow && !full.has(o as DirectionalLight)) full.set(o as DirectionalLight, (o as DirectionalLight).shadow.mapSize.width); });
+    for (const [light, size] of full) light.shadow.mapSize.setScalar((size * QUALITY[shadows].sunShadow.size) / QUALITY.hoch.sunShadow.size);
+  };
+}
+
+/** Stand der letzten Änderung. `gescheitert`: Die alte Kette zeichnet weiter. Passt zu `useSyncExternalStore`. */
+export type Rebuild = { readonly state: "fertig" | "umbau" | "gescheitert"; subscribe(listener: () => void): () => void };
+
+/** Erst aufrufen, wenn alle Lampen stehen. */
+export function applyGraphics({ graphics, pipeline, lamps, resize, antialias }: { graphics: GraphicsStore; pipeline: Pick<Pipeline, "apply">; /** Alles, worunter Lampen stehen (`stage.lamps`) */ lamps: Object3D; resize(): void; antialias?: Antialias | "aus" | undefined }): Rebuild {
+  const setShadows = createShadowSizes(lamps);
+  const listeners = new Set<() => void>();
+  let state: Rebuild["state"] = "fertig", turn = 0;
+  const report = (next: Rebuild["state"]) => { if (next !== state) { state = next; for (const l of [...listeners]) l(); } };
+  let now = graphics.values;
+  const setMaterials = () => { anisotropy.value = now.anisotropy; refraction.value = now.glass ? 1 : 0; setSheen(now.sheen); };
+  setShadows(now.shadows);
+  setMaterials();
+  graphics.subscribe(() => {
+    const before = now;
+    now = graphics.values;
+    if (now.output !== before.output) resize();
+    if (now.shadows !== before.shadows) setShadows(now.shadows);
+    setMaterials();
+    const mine = ++turn;
+    report("umbau");
+    // Ein neuerer Wunsch überholt diesen, dann zählt nur dessen Ergebnis.
+    void pipeline.apply(qualityOf(now, antialias)).then((ok) => { if (mine === turn) report(ok ? "fertig" : "gescheitert"); });
+  });
+  return { get state() { return state; }, subscribe(listener) { listeners.add(listener); return () => void listeners.delete(listener); } };
+}
