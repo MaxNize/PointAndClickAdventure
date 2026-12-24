@@ -56,7 +56,7 @@ Jedes Spiel darf seine eigene Eröffnung haben. `opening` in seinem Eigencode ([
 - `update(dt)` läuft vor dem Pult, `draw()` danach mit der fertigen Kamera.
 - Bis zu ihrem Ende wärmt die Engine keine weiteren Räume auf, sonst stockte die Fahrt. Wer das nicht braucht, setzt `moving: false` (Auffaltung). Gemessen an der Demo mit zehn Sekunden Eröffnung nach langem Warten auf dem Titel: 1 statt 20 neue Programme. Die Räume folgen danach, auch nach einem Fehler.
 - Am Ende gibt die Engine alle Plätze am Pult frei, die die Eröffnung vergessen hat, mit einem Schnitt auf die Folgekamera. Ein `release(sec)`, das schon läuft, fährt zu Ende. Einen neuen Platz bekommt sie danach nicht mehr.
-- Wirft `update` oder `draw`, meldet die Engine `title.opening-failed`, ruft beide nicht mehr auf, gibt die Plätze frei, ruft `dispose()`, und das Spiel beginnt. `dispose()` muss deshalb auch mitten in der Fahrt alles abräumen: eigene Elemente, Zuhörer und versteckte Figuren. Vor dem Eintreten schwingen stattdessen die Türen des Titels auf.
+- Wirft `update`, `draw` oder die Funktion in `cut` und `move`, meldet die Engine `title.opening-failed`, ruft nichts davon mehr auf, gibt die Plätze frei, ruft `dispose()`, und das Spiel beginnt. `dispose()` muss deshalb auch mitten in der Fahrt alles abräumen: eigene Elemente, Zuhörer und versteckte Figuren. Vor dem Eintreten schwingen stattdessen die Türen des Titels auf.
 - Ohne Titel (`ui=0`, `room`, `title=0`) entfällt die Eröffnung.
 
 ## Auffaltung (Start der Demo)

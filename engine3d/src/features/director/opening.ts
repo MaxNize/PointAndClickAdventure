@@ -11,6 +11,6 @@ const titled = () => typeof document !== "undefined" && readGameOptions(location
 
 export function startOpening(create: CreateOpening | undefined, ...[ctx, desk, home]: Parameters<CreateOpening>): Opening {
   if (!titled()) return NONE;
-  const seats = ownSeats(desk);
+  const seats = ownSeats(desk, home);
   return guardOpening(create?.(ctx, seats.desk, home) ?? DOORS, { gate: titleGate, host: ctx.host, seats });
 }

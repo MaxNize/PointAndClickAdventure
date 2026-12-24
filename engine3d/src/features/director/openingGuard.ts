@@ -1,7 +1,7 @@
 // Schirmt das Spiel ab, solange der Titel ins Spiel übergeht (Phase „opening“ in ui/title/gate.ts): Der Kern nimmt keine Befehle
 // an, Knöpfe und Inventar sind ausgeblendet. Es hängt allein an der Phase des Titels. Bricht die Eröffnung mit einem Fehler ab,
-// geht deshalb trotzdem alles weiter, auch das Vorwärmen der übrigen Räume. Wirft sie in `update` oder `draw`, beendet der Schirm
-// sie selbst: Plätze am Pult frei, abräumen, Fehler an den Titel. Danach ruft er sie nicht mehr auf.
+// geht deshalb trotzdem alles weiter, auch das Vorwärmen der übrigen Räume. Wirft sie in `update`, `draw` oder einer
+// Bildfunktion, beendet der Schirm sie selbst: Plätze am Pult frei, abräumen, Fehler an den Titel. Danach ruft er sie nicht mehr auf.
 import type { RuntimeHost } from "../../app/runtimeHost.ts";
 import type { TitleGate } from "../../ui/title/gate.ts";
 import type { Opening } from "../../world/gameExtras.ts";
@@ -10,7 +10,7 @@ import type { OwnSeats } from "./desk.ts";
 export type GuardDeps = {
   gate: Pick<TitleGate, "view" | "subscribe" | "abort">;
   host: Pick<RuntimeHost, "hold">;
-  /** Die Plätze der Eröffnung am Kamerapult. Am Ende gibt der Schirm frei, was sie vergessen hat. */ seats?: Pick<OwnSeats, "close">;
+  /** Die Plätze der Eröffnung am Kamerapult. Am Ende gibt der Schirm frei, was sie vergessen hat. */ seats?: Pick<OwnSeats, "close" | "check">;
   /** Hört alle Klicks vor dem Spiel */ page?: EventTarget;
   /** Trägt `data-hide-ui`, solange die Oberfläche weg ist (ui/game3d.css) */ root?: { dataset: DOMStringMap };
 };
@@ -77,7 +77,7 @@ export function guardOpening(own: Opening, { gate, host, seats, page = window, r
   };
   return {
     update(dt) { attempt(() => own.update(dt)); },
-    draw() { attempt(() => own.draw?.()); },
+    draw() { attempt(() => { seats?.check(); own.draw?.(); }); },
     get moving() { return running() && (own.moving ?? true); },
     dispose() {
       if (release) end(release); else { off(); input.dispose(); }

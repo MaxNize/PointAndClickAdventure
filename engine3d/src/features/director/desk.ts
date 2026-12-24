@@ -46,20 +46,32 @@ export type Desk = {
   update(dt: number): Frame;
 };
 
-/** Das Pult für jemanden, der es irgendwann verlässt (Eröffnung). `close` gibt alle Plätze frei, die über `desk` genommen wurden, und lässt keine neuen zu. */
-export type OwnSeats = { readonly desk: Desk; close(): void };
+/**
+ * Das Pult für jemanden, der es irgendwann verlässt (Eröffnung). `close` gibt alle Plätze frei, die über `desk` genommen wurden, und
+ * lässt keine neuen zu. `check` wirft, was eine ihrer Bildfunktionen geworfen hat.
+ */
+export type OwnSeats = { readonly desk: Desk; check(): void; close(): void };
 
-/** Plätze anderer bleiben, und eine Rückfahrt, die schon läuft (`release(sec)`), läuft weiter: Ihr Platz ist da bereits verbraucht. */
-export function ownSeats(desk: Desk): OwnSeats {
+/**
+ * Plätze anderer bleiben, und eine Rückfahrt, die schon läuft (`release(sec)`), läuft weiter: Ihr Platz ist da bereits verbraucht.
+ * Bildfunktionen ruft das Pult mitten im Bild auf. Wirft eine, gilt für dieses Bild ihr letztes gutes, am Anfang `home`.
+ */
+export function ownSeats(desk: Desk, home: () => Shot): OwnSeats {
   const mine: Claim[] = [];
-  let closed = false;
+  let closed = false, fault: { error: unknown } | undefined;
+  const safe = (to: ShotSource): ShotSource => {
+    if (typeof to !== "function") return to;
+    let last: Shot | undefined;
+    return () => { try { last = to(); } catch (error) { fault ??= { error }; } return last ?? home(); };
+  };
   const claim: Desk["claim"] = (...how) => {
     const seat = desk.claim(...how);
     if (closed) seat.release(0); else mine.push(seat);
-    return seat;
+    return Object.create(seat, { cut: { value: (to: ShotSource) => seat.cut(safe(to)) }, move: { value: (way: Move) => seat.move({ ...way, to: safe(way.to) }) } }) as Claim;
   };
   return {
     desk: Object.create(desk, { claim: { value: claim } }) as Desk,
+    check() { if (fault) throw fault.error; },
     close() { closed = true; for (const seat of mine.splice(0)) seat.release(0); },
   };
 }

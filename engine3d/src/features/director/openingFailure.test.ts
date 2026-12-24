@@ -21,7 +21,7 @@ const frameOf = (guard: Opening, desk: Desk) => (dt = 0.1) => { guard.update(dt)
 
 /** `openWith` gibt ein Versprechen, das nur `end` erfüllt. */
 function film(own: (desk: Desk) => Partial<Opening>) {
-  const desk = createDesk(() => HOME), seats = ownSeats(desk), gate = createTitleGate(0), host = createRuntimeHost(newRuntime()), run = Promise.withResolvers<void>();
+  const desk = createDesk(() => HOME), seats = ownSeats(desk, () => HOME), gate = createTitleGate(0), host = createRuntimeHost(newRuntime()), run = Promise.withResolvers<void>();
   const root = { dataset: {} as DOMStringMap }, opening: Opening = { update() {}, dispose() {}, ...own(seats.desk) };
   gate.openWith(() => run.promise);
   gate.ready();
@@ -47,6 +47,19 @@ for (const broken of ["update", "draw"] as const) test(`FA-E-38: wirft \`${broke
   assert.deepEqual(log.mock.calls.map((c) => String(c.arguments[0]).split(":")[0]), ["title.opening-failed"]);
   game.guard.dispose();
   assert.equal(disposed, 1);
+});
+
+for (const [when, good] of [["gleich", 0], ["mitten in der Fahrt", 2]] as const) test(`FA-E-38: wirft die Bildfunktion der Eröffnung ${when}, steht noch ein Bild lang das letzte gute, dann beginnt das Spiel`, async (t: TestContext) => {
+  const log = t.mock.method(console, "error", () => {});
+  let calls = 0;
+  const game = film((desk) => { const claim = desk.claim("film", 30); return { update() { if (!calls) claim.cut(() => { if (calls++ >= good) throw new Error("kaputt"); return FILM; }); } }; });
+  assert.deepEqual(game.frame(), good ? [10, 0] : [0, 1]);
+  if (good) assert.deepEqual(game.frame(), [10, 0], "das letzte gute Bild");
+  const asked = calls;
+  assert.deepEqual(game.frame(), [0, 1]);
+  await game.gate.entered;
+  await later();
+  assert.deepEqual([game.gate.view.phase, game.host.held, calls, log.mock.callCount()], ["gone", false, asked, 1]);
 });
 
 test("FA-E-37: eine vergessene Kamera gibt die Engine am Ende frei, der Platz einer anderen Szene bleibt, und Nachzügler bekommen keinen", async () => {
