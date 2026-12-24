@@ -65,6 +65,7 @@ test("FA-DEV-28: Jeder Fehlercode einer Lieferung hat einen Satz, Unbekanntes ze
   assert.ok(codes.size > 25, `nur ${codes.size} Codes gefunden`);
   assert.deepEqual([...codes].filter((code) => !ADVICE[code]).sort(), []);
   assert.deepEqual(messageFor("figure.brandneu: So steht es da"), { code: "figure.brandneu", text: "So steht es da" });
+  assert.match(messageFor("figure.source-invalid: steckbrief.json: name Invalid input: expected string, received undefined; clips Invalid input: expected record, received undefined").text, /Genauer: steckbrief\.json: name fehlt; clips fehlt$/);
   assert.deepEqual(messageFor("Etwas ganz anderes"), { code: "delivery.rule", text: "Etwas ganz anderes" });
   assert.deepEqual(messageFor("figure.meshes: 22 Netze, erlaubt sind 20"), { code: "figure.meshes", text: `${ADVICE["figure.meshes"]} Genauer: 22 Netze, erlaubt sind 20` });
 });

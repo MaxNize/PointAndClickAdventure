@@ -27,6 +27,7 @@ Der Figurenraum zeigt zu jedem Code einen Satz für Creative (`src/figurenraum/l
 | `delivery.unreadable`, `delivery.rule` | Das Modell lässt sich nicht lesen, oder es verletzt eine Figurenregel, die noch keinen eigenen Code hat |
 | `delivery.path-forbidden`, `delivery.too-large`, `delivery.origin-forbidden`, `delivery.request-invalid` | Der Server nimmt die Lieferung nicht an: Pfad führt aus der ZIP-Datei heraus, zu groß oder über 60 Figuren, Anfrage von einer fremden Seite oder unvollständig |
 | `delivery.busy`, `delivery.check-failed`, `delivery.server-gone`, `delivery.gone` | Es läuft noch eine Prüfung, sie brach ab, der Server antwortet nicht, oder die Lieferung ist schon weggeräumt |
+| `figurenraum.no-figures`, `figurenraum.room-unknown`, `figurenraum.load-failed` | Keine Figur ist gebaut, den Raum aus der Adresse gibt es nicht, oder eine Figur lädt nicht und fehlt in der Auswahl |
 
 ## Im Spiel
 

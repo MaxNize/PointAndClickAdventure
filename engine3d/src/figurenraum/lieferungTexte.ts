@@ -66,9 +66,12 @@ function adviceFor(code: string, detail: string): string | undefined {
   return code === "delivery.unreadable" ? byText ?? byCode : byCode ?? byText;
 }
 
+/** Das Schema spricht Englisch. Am häufigsten fehlt einfach eine Angabe. */
+const plainWords = (detail: string) => detail.replace(/Invalid input: expected \w+, received undefined/g, "fehlt");
+
 /** Meldung der Prüfung (`<code>: <text>`, nur Code oder nur Text) → Rat und Einzelheiten. Unbekanntes bleibt, wie es kam. */
 export function messageFor(raw: string): Message {
-  const [, code = "", detail = ""] = /^([a-z]+\.[a-z][a-z-]*)(?:: ([^]*))?$/.exec(raw) ?? [], rest = code ? detail : raw, advice = adviceFor(code, rest);
+  const [, code = "", detail = ""] = /^([a-z]+\.[a-z][a-z-]*)(?:: ([^]*))?$/.exec(raw) ?? [], rest = plainWords(code ? detail : raw), advice = adviceFor(code, rest);
   if (!advice) return { code: code || RULE, text: rest || raw };
   return { code: code || RULE, text: rest ? `${advice} Genauer: ${rest}` : advice };
 }
