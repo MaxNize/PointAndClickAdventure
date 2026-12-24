@@ -16,19 +16,19 @@ import { codesIn, CORE, sources } from "./codes.mjs";
 import { glowRows, surfaceRows } from "./materials.ts";
 
 const DIR = path.join(ROOT, "docs/vertrag"), docs = new Map(fs.readdirSync(DIR).map((f) => [f, fs.readFileSync(path.join(DIR, f), "utf8").replaceAll("\r\n", "\n")]));
-const CODE = /`([a-z][a-z0-9]*\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)`/g, list = docs.get("fehlercodes.md")!;
-/** Codes aus der ersten Spalte je Abschnitt von fehlercodes.md */
-const listed = list.split(/^## /m).slice(1).map((part) => ({
+const CODE = /`([a-z][a-z0-9]*\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)`/g, list = ["fehlercodes.md", "fehlercodes-betrieb.md"].flatMap((f) => docs.get(f)!.split(/^## /m).slice(1));
+/** Codes aus der ersten Spalte je Abschnitt der beiden Listen */
+const listed = list.map((part) => ({
   title: part.split("\n")[0]!, codes: part.split("\n").filter((l) => l.startsWith("| `")).flatMap((l) => [...l.split("|")[1]!.matchAll(CODE)].map((m) => m[1]!)),
 }));
 const LATER = "Kommt noch", now = listed.filter((s) => s.title !== LATER).flatMap((s) => s.codes), later = listed.find((s) => s.title === LATER)!.codes;
 const areas = new Set([...now, ...later].map((c) => c.split(".")[0]!));
 const minus = (a: Iterable<string>, b: Iterable<string>) => { const not = new Set(b); return [...new Set(a)].filter((x) => !not.has(x)).sort(); };
 
-test("FA-E-31, FA-E-32, FA-E-34: jeder Code im Quelltext steht in fehlercodes.md und umgekehrt", () => {
+test("FA-E-31, FA-E-32, FA-E-34: jeder Code im Quelltext steht in den Fehlercodes und umgekehrt", () => {
   const used = sources(ROOT).flatMap((f) => [...codesIn(fs.readFileSync(f, "utf8"), areas)]);
-  assert.deepEqual(minus(used, now), [], "nicht in fehlercodes.md, oder dort noch unter „Kommt noch“");
-  assert.deepEqual(minus(now, used), [], "steht in fehlercodes.md, aber nirgends im Quelltext");
+  assert.deepEqual(minus(used, now), [], "nicht in fehlercodes.md oder fehlercodes-betrieb.md, oder noch unter „Kommt noch“");
+  assert.deepEqual(minus(now, used), [], "steht in den Fehlercodes, aber nirgends im Quelltext");
 });
 
 test("FA-E-31, FA-E-32, FA-E-34: kein Code steht zweimal in der Liste", () => {

@@ -4,18 +4,44 @@
   "name": "Vitas Zimmer",
   "walkable": { "outer": [ [ 70, 70 ], [ 220, 70 ], [ 220, 270 ], [ 1130, 270 ], [ 1130, 460 ], [ 70, 460 ] ] },
   "depth": { "far": { "y": 70, "scale": 1 }, "near": { "y": 460, "scale": 1 } },
-  "spawns": { "start": { "x": 300, "y": 350, "facing": "right" }, "von-korridor": { "x": 144, "y": 100, "facing": "front" } },
+  "spawns": { "start": { "x": 470, "y": 350, "facing": "right" }, "von-korridor": { "x": 144, "y": 100, "facing": "front" } },
   "hotspots": {
     "hotspot-tuer-korridor": {
       "name": "Tür zum Korridor",
       "walkTo": { "x": 144, "y": 80 },
       "facing": "back",
-      "verbs": { "look": [ { "type": "say", "text": "Draußen wartet der Professor." } ] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [ { "type": "say", "text": "Für heute bleibe ich hier." } ],
+            "else": [ { "type": "say", "text": "Draußen wartet der Professor." } ]
+          }
+        ]
+      },
       "exit": {
         "room": "korridor",
         "spawn": "von-zimmer",
-        "if": { "flag": "zimmer.regina-kennengelernt" },
-        "else": [ { "type": "say", "text": "Erst will ich wissen, mit wem ich hier wohne." } ]
+        "if": { "all": [ { "flag": "zimmer.regina-kennengelernt" }, { "not": { "flag": "tag.abend" } } ] },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [ { "type": "say", "text": "Für heute bleibe ich hier." } ],
+            "else": [ { "type": "say", "text": "Erst will ich wissen, mit wem ich hier wohne." } ]
+          }
+        ]
+      }
+    },
+    "hotspot-box": {
+      "name": "Box",
+      "visibleIf": { "flag": "tag.abend" },
+      "walkTo": { "x": 860, "y": 300 },
+      "facing": "right",
+      "verbs": {
+        "look": [ { "type": "say", "text": "Öffnen darf ich sie erst, wenn die Zeit gekommen ist." } ],
+        "open": [ { "type": "say", "text": "Noch nicht." } ]
       }
     }
   },
@@ -27,29 +53,72 @@
       "facing": "front",
       "walkTo": { "x": 620, "y": 350 },
       "verbs": {
-        "look": [ { "type": "say", "text": "Ein Mädchen in meinem Alter. Ihr Gesicht sagt mir nichts." } ],
-        "talk": [
+        "look": [
           {
             "type": "if",
             "cond": { "flag": "zimmer.regina-kennengelernt" },
-            "then": [ { "type": "say", "text": "Viel Glück bei der Prüfung!", "speaker": "regina-aurum-zimmerpartnerin" } ],
+            "then": [ { "type": "say", "text": "Regina. Wir teilen uns das Zimmer." } ],
+            "else": [ { "type": "say", "text": "Ein Mädchen in meinem Alter. Ihr Gesicht sagt mir nichts." } ]
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [
+              { "type": "startDialog", "dialog": "regina-abend" },
+              { "type": "startDialog", "dialog": "regina-abend-bruder" },
+              { "type": "startDialog", "dialog": "regina-abend-ende" }
+            ],
             "else": [
               {
-                "type": "say",
-                "text": "Du bist die Neue! Ich bin Regina. Regina Aurum.",
-                "speaker": "regina-aurum-zimmerpartnerin"
-              },
-              { "type": "say", "text": "Vita. Ich wohne jetzt wohl auch hier." },
-              {
-                "type": "say",
-                "text": "Dann geh schnell. Den Professor lässt man nicht warten.",
-                "speaker": "regina-aurum-zimmerpartnerin"
-              },
-              { "type": "setFlag", "flag": "zimmer.regina-kennengelernt" }
+                "type": "if",
+                "cond": { "flag": "zimmer.regina-kennengelernt" },
+                "then": [
+                  { "type": "say", "text": "Viel Glück bei der Prüfung!", "speaker": "regina-aurum-zimmerpartnerin" }
+                ],
+                "else": [
+                  { "type": "setFlag", "flag": "zimmer.gutta-draussen" },
+                  { "type": "startDialog", "dialog": "regina-kennenlernen" }
+                ]
+              }
             ]
           }
         ]
       }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 256,
+      "y": 124,
+      "facing": "front",
+      "walkTo": { "x": 210, "y": 300 },
+      "visibleIf": { "not": { "flag": "zimmer.gutta-draussen" } },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Der Professor. Ich erkenne ihn an der Stimme." } ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Ich warte draußen. Die Prüfung beginnt bald.",
+            "speaker": "cognitio-gutta-professor"
+          }
+        ]
+      }
+    }
+  ],
+  "parts": { "tag": { "visibleIf": { "not": { "flag": "tag.abend" } } }, "abend": { "visibleIf": { "flag": "tag.abend" } } },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "zimmer.betreten" } },
+      "then": [
+        { "type": "setFlag", "flag": "zimmer.betreten" },
+        {
+          "type": "say",
+          "text": "Ich warte draußen. Die Prüfung beginnt bald.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
     }
   ]
 }

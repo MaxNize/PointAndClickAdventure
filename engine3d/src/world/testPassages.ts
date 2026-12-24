@@ -26,7 +26,7 @@ const GAME = path.join(ROOT, "e2e/fixtures/durchgaenge"), loaded = validateConte
 export const { content } = loaded, contentErrors = loaded.errors;
 const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 
-export type BaseFile = { frame: Room3D["frame"]; passages?: Record<string, object>; doors?: Record<string, object>; assets: { id: string; at: number[] }[] };
+export type BaseFile = { frame: Room3D["frame"]; passages?: Record<string, object>; doors?: Record<string, object>; assets: { id: string; at: number[] }[]; walkers?: Record<string, object>; signals?: Record<string, object> };
 export function compose(edit: (hof: BaseFile, stube: BaseFile) => void = () => {}) {
   const { files, issues } = readWorld(GAME), of = (id: string) => files[`world3d/${id}/base.json`] as BaseFile;
   assert.deepEqual(issues, []);
