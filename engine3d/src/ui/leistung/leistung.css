@@ -1,0 +1,15 @@
+/* Über dem Titel, damit der Schalter im Menü dort schon etwas zeigt. Nimmt keine Klicks an. */
+.leistung { position: fixed; z-index: 41; top: calc(var(--u) * 24); left: calc(var(--u) * 24); box-sizing: border-box; width: max(236px, calc(var(--u) * 316)); padding: calc(var(--u) * 14) calc(var(--u) * 18); pointer-events: none; color: var(--text); background: rgb(28 15 12 / 0.86); border-radius: calc(var(--u) * 9); box-shadow: 0 0 0 var(--hair) #a8733a; font-size: max(14px, calc(var(--u) * 19)); line-height: 1.3; font-variant-numeric: lining-nums tabular-nums; }
+.leistung p, .leistung dl, .leistung dd { margin: 0; }
+.leistung__fps { float: left; width: 38%; font-size: max(13px, 0.9em); }
+.leistung__fps b { display: block; font-size: 2.7em; line-height: 1.05; color: #fff0c4; }
+.leistung dl { margin-left: 34%; }
+.leistung dl > div { display: flex; justify-content: space-between; white-space: nowrap; }
+.leistung dl > div:last-child { margin-left: -52%; }
+.leistung__interval { color: #f6ecd8; }
+.leistung__cpu { color: #f0a03c; }
+.leistung__gpu { color: #62c4d6; }
+.leistung canvas { display: block; width: 100%; height: max(76px, calc(var(--u) * 104)); margin-top: calc(var(--u) * 8); }
+.leistung__size { margin-top: calc(var(--u) * 6) !important; font-size: max(13px, 0.78em); white-space: nowrap; }
+.leistung__why { font-size: max(13px, 0.78em); }
+.leistung__why:empty { display: none; }

@@ -1,0 +1,9 @@
+/* Oberfläche über der 3D-Szene. Die Teile der Engine bleiben, wie sie sind, `.game3d` kleidet sie ein. */
+@import "./styles/theme.css";
+@import "./styles/button.css";
+@import "./styles/menu.css";
+@import "./styles/dialog.css";
+@import "./styles/bubble.css";
+@import "./styles/inventory.css";
+@import "./styles/items.css";
+@import "./styles/end.css";

@@ -1,0 +1,49 @@
+.title { position: fixed; inset: 0; z-index: 40; overflow: hidden; perspective: calc(160 * var(--vw)); color: var(--text); }
+.title[data-opening="clear"] { opacity: 0; transition: opacity 0.4s ease-out; pointer-events: none; }
+
+.title__doors { position: absolute; inset: 0; transform-style: preserve-3d; }
+.cab-door { position: absolute; top: 0; width: 50.05%; height: 100%; }
+.cab-door--left { left: 0; transform-origin: 0 50%; }
+.cab-door--right { right: 0; transform-origin: 100% 50%; }
+.cab-light { opacity: calc(0.12 + var(--light) * 0.88); transition: opacity 0.7s ease-out; }
+.cab-gear { transform-origin: 300px 262px; animation: cab-turn 48s linear infinite; }
+@keyframes cab-turn { to { transform: rotate(360deg); } }
+
+/* Schild an zwei Ketten über der Fuge */
+.title__sign { position: absolute; left: 50%; top: 0; translate: -50% 0; width: calc(var(--u) * 800); max-width: calc(92 * var(--vw)); padding-top: calc(var(--u) * 268); filter: drop-shadow(0 calc(var(--u) * 16) calc(var(--u) * 20) rgb(8 3 3 / 0.7)); }
+.title__chain { position: absolute; top: calc(var(--u) * -10); height: calc(var(--u) * 296); width: calc(var(--u) * 12); left: 14%;
+  background: radial-gradient(ellipse 50% 46% at 50% 50%, transparent 46%, #b9823f 50%, #6f4320 88%, transparent 92%) 0 0 / 100% calc(var(--u) * 24), linear-gradient(90deg, transparent 38%, #d7a45c 40%, #7e5028 60%, transparent 62%) 0 calc(var(--u) * 12) / 100% calc(var(--u) * 24); }
+.title__chain + .title__chain { left: auto; right: 14%; }
+.title__plate { position: relative; box-sizing: border-box; padding: calc(var(--u) * 48) calc(var(--u) * 44) calc(var(--u) * 38); text-align: center; border-radius: calc(var(--u) * 14); color: #2b1510;
+  background: var(--screws), radial-gradient(120% 90% at 34% 0%, #fffaf0 0%, #f3e4c4 48%, #dcc298 100%);
+  box-shadow: 0 0 0 calc(var(--u) * 2) #5b3218, 0 0 0 calc(var(--u) * 9) #c08a45, 0 0 0 calc(var(--u) * 11) #4a2813, inset 0 0 0 calc(var(--u) * 7) #f3e4c4, inset 0 0 0 calc(var(--u) * 10) #7c2f22; --screw-inset: calc(var(--u) * 27); }
+.title h1 { margin: 0; font-weight: 700; line-height: 1.02; }
+.title h1 span { display: block; }
+.title h1 span:first-child { font-size: calc(var(--u) * 54); font-weight: 400; font-style: italic; letter-spacing: 0.01em; }
+.title h1 span:last-child { margin-top: 0.08em; font-size: calc(var(--u) * 76); white-space: nowrap; letter-spacing: -0.02em; color: #7c2f22; }
+.title__rooms { margin: calc(var(--u) * 22) 0 0; padding-top: calc(var(--u) * 16); border-top: max(1px, calc(var(--u) * 1.5)) solid #7c2f2288; font-size: max(14px, calc(var(--u) * 23)); }
+.title__foot { display: grid; place-items: center; min-height: calc(var(--u) * 96); margin-top: calc(var(--u) * 14); }
+.title__load { display: grid; gap: calc(var(--u) * 12); width: 74%; font-size: max(14px, calc(var(--u) * 21)); font-style: italic; }
+.title__bar { height: calc(var(--u) * 10); border-radius: 9em; background: linear-gradient(90deg, #a5632d, #e6b25d) 0 0 / calc(var(--light) * 100%) 100% no-repeat #cbb086; box-shadow: inset 0 0 0 max(1px, calc(var(--u) * 1.5)) #5b3218; transition: background-size 0.4s ease-out; }
+.title button { padding: 0.42em 1.5em 0.5em; font: 700 max(17px, calc(var(--u) * 32)) / 1.1 var(--serif); color: #fff3d8; background: linear-gradient(#93402f, #6d2519); border: 0; border-radius: 0.34em; box-shadow: 0 0 0 max(1px, calc(var(--u) * 2)) #451309, inset 0 0.06em 0 #ffffff3d, 0 0.16em 0.3em #3b120a66; cursor: var(--cursor-exit); transition: filter 0.18s ease-out; }
+.title button:hover { filter: brightness(1.16); }
+.title button:focus-visible { outline: max(2px, calc(var(--u) * 3)) solid #b9782f; outline-offset: max(3px, calc(var(--u) * 5)); }
+/* Neben „Eintreten“, ohne es aus der Mitte zu schieben */
+.title .title__more { position: absolute; right: calc(var(--u) * 58); bottom: calc(var(--u) * 58); padding: 0.3em 0.9em 0.38em; font-size: max(14px, calc(var(--u) * 23)); color: #6d2519; background: none; box-shadow: inset 0 0 0 var(--hair) #7c2f2288; cursor: var(--cursor-pointer); }
+.title__note { margin: calc(var(--u) * 10) 0 0; font-size: max(13px, calc(var(--u) * 18)); line-height: 1.35; color: #5d3526; }
+.title__failed strong { font-size: calc(var(--u) * 36); color: #7c2f22; }
+.title__failed p { margin: 0.4em 0 0; max-height: 9em; overflow: auto; font-size: max(13px, calc(var(--u) * 18)); white-space: pre-wrap; user-select: text; }
+
+/* Eintreten: Das Schild wird hochgezogen, dann schwingen die Flügel auf. Zusammen DOORS_MS aus gate.ts. */
+.title[data-opening="doors"] { pointer-events: none; }
+.title[data-opening="doors"] .title__sign { animation: sign-up 0.55s cubic-bezier(0.5, -0.2, 0.7, 0.4) forwards; }
+.title[data-opening="doors"] .cab-door { animation: door-left 1.4s 0.38s cubic-bezier(0.55, 0.05, 0.5, 1) forwards; }
+.title[data-opening="doors"] .cab-door--right { animation-name: door-right; }
+@keyframes sign-up { to { transform: translateY(-105%); } }
+@keyframes door-left { 78% { opacity: 1; } to { transform: rotateY(-104deg); opacity: 0; } }
+@keyframes door-right { 78% { opacity: 1; } to { transform: rotateY(104deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cab-gear { animation: none; }
+  .title[data-opening="doors"] { opacity: 0; transition: opacity 0.6s ease-out; }
+  .title[data-opening="doors"] :is(.title__sign, .cab-door) { animation: none; }
+}

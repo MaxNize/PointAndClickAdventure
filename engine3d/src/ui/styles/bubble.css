@@ -1,0 +1,7 @@
+/* Sprechblase: dunkle Karte mit Kupferkante, Namensschild des Sprechers und Spitze zu seinem Kopf. Die Textfarbe kommt
+   aus character.json, deshalb bleibt der Grund dunkel. Größe und Lage setzt bindSpeech3D.ts. */
+.game3d .speech-bubble { z-index: 5; padding: 0.5em 0.85em 0.58em; border-radius: 0.42em; background: linear-gradient(#24161a, #170e11); box-shadow: 0 0 0 max(1px, 0.045em) #c9824a, 0 0 0 max(3px, 0.16em) #170e11, 0 0.3em 0.9em rgb(8 3 3 / 0.55); font-weight: 400; line-height: 1.3; text-wrap: balance; }
+.game3d .speech-bubble[data-speech-name]:not([hidden]) { margin-top: 0; }
+.game3d .speech-bubble::before { content: attr(data-speech-name); position: absolute; left: 0.9em; top: 0; translate: 0 -58%; padding: 0.1em 0.62em 0.16em; font-size: 0.62em; font-weight: 700; line-height: 1.3; color: #3a1a12; background: linear-gradient(#fff8e8, #e6cf9f); border-radius: 0.28em; box-shadow: 0 0 0 max(1px, 0.07em) #7c2f22, 0 0.1em 0.3em #000a; white-space: nowrap; }
+.game3d .speech-bubble::after { content: ""; position: absolute; left: var(--tail, 50%); bottom: -0.36em; width: 0.62em; height: 0.62em; translate: -50% 0; rotate: 45deg; background: #170e11; box-shadow: max(1px, 0.045em) max(1px, 0.045em) 0 #c9824a; clip-path: polygon(120% -20%, 120% 120%, -20% 120%); }
+.game3d .speech-bubble[data-tail="off"]::after { display: none; }

@@ -1,0 +1,9 @@
+/* Endbildschirm: Es wird dunkel in der Werkstatt, das Schild bleibt im Licht. Der Raum schimmert noch durch. */
+.game3d .end-screen { z-index: 15; gap: 0; background: radial-gradient(ellipse 60% 64% at 50% 47%, rgb(58 26 20 / 0.52), rgb(14 7 8 / 0.94) 76%); animation: ui-fade 1.6s ease-out; }
+/* Hinter dem Text: „Ende“ steht mit `order` vorn und würde sonst vom Schild verdeckt. */
+.game3d .end-screen::before { content: ""; z-index: -1; position: absolute; left: 50%; top: 50%; translate: -50% -54%; width: calc(var(--u) * 1010); max-width: calc(94 * var(--vw)); height: calc(var(--u) * 372); border-radius: calc(var(--u) * 14); background: var(--screws), radial-gradient(120% 110% at 34% 0%, #fffaf0, #f3e4c4 50%, #d9bf93);
+  box-shadow: 0 0 0 calc(var(--u) * 2) #5b3218, 0 0 0 calc(var(--u) * 9) #c08a45, 0 0 0 calc(var(--u) * 11) #4a2813, inset 0 0 0 calc(var(--u) * 10) #7c2f22, inset 0 0 0 calc(var(--u) * 12) #f3e4c4, 0 calc(var(--u) * 24) calc(var(--u) * 60) #000b; --screw-inset: calc(var(--u) * 27); }
+.game3d .end-screen :is(h1, p) { position: relative; max-width: calc(var(--u) * 900); }
+.game3d .end-screen p { order: -1; margin-bottom: calc(var(--u) * 14); font-size: calc(var(--u) * 44); font-style: italic; letter-spacing: 0; text-transform: none; color: #5d3526; }
+.game3d .end-screen h1 { margin-bottom: calc(var(--u) * 46); padding: calc(var(--u) * 22) calc(var(--u) * 20) 0; border-top: var(--hair) solid #7c2f2288; font-size: calc(var(--u) * 60); line-height: 1.05; white-space: nowrap; letter-spacing: -0.015em; color: var(--rust); }
+.end-again { position: absolute; z-index: 16; left: 50%; top: calc(50% + var(--u) * 236); translate: -50% 0; animation: ui-fade 1s 1.4s ease-out backwards; }

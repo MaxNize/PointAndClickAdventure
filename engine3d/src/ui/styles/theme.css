@@ -1,0 +1,41 @@
+/* Maße: Alles hängt an der Fläche des Spiels, nie am Fenster (app/playArea.ts setzt `--area-*`). `--vw` und `--vh` sind ein
+   Hundertstel der Fläche. `contain` macht `body` zum Bezug auch für `position: fixed`, nur Dialoge liegen im Fenster darüber. */
+/* Grundton der Oberfläche: Holz, Messing, Emaille (Artstyle, „Oberfläche“). `--u` ist ein Bildpunkt bei 1920 × 1080,
+   alle Maße hängen daran. Schrift hat dazu eine Untergrenze, damit sie auch in kleinen Fenstern lesbar bleibt. */
+:root {
+  --area-x: 0px; --area-y: 0px; --area-w: 100vw; --area-h: 100vh;
+  --vw: calc(var(--area-w) / 100); --vh: calc(var(--area-h) / 100);
+  --u: min(var(--area-w) / 1920, var(--area-h) / 1080);
+  --serif: Georgia, "Times New Roman", serif;
+  --night: #140e10; --wood: #2a1a14; --wood-light: #3b2620; --wood-edge: #5a3a2c;
+  --gold: #e0ad4a; --copper: #c9824a; --text: #f6ecd8; --enamel: #f3e4c4; --rust: #7c2f22;
+  --hair: max(1px, calc(var(--u) * 1.5));
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .19' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .04 0 0 0 0 .015 0 0 0 0 .01 1.3 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='600' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  --screw-inset: calc(var(--u) * 13);
+  --screw: radial-gradient(circle closest-side, #ffe2a0 0 10%, #c99550 40%, #7a4a24 74%, #2b1510 80% 92%, transparent);
+  --screws: var(--screw) var(--screw-inset) var(--screw-inset) / calc(var(--u) * 13) calc(var(--u) * 13) no-repeat, var(--screw) calc(100% - var(--screw-inset)) var(--screw-inset) / calc(var(--u) * 13) calc(var(--u) * 13) no-repeat,
+    var(--screw) var(--screw-inset) calc(100% - var(--screw-inset)) / calc(var(--u) * 13) calc(var(--u) * 13) no-repeat, var(--screw) calc(100% - var(--screw-inset)) calc(100% - var(--screw-inset)) / calc(var(--u) * 13) calc(var(--u) * 13) no-repeat;
+  /* Messingrahmen: Lichtkante oben, Schatten unten */
+  --brass-frame: 0 0 0 max(1px, calc(var(--u) * 1)) #2b150c, 0 0 0 calc(var(--u) * 5) #a8733a, 0 calc(var(--u) * -1) 0 calc(var(--u) * 5) #f0cb85, 0 0 0 max(1px, calc(var(--u) * 6)) #3a2010;
+  --drop: 0 calc(var(--u) * 10) calc(var(--u) * 24) rgb(8 3 3 / 0.55);
+}
+
+html { height: 100%; overflow: hidden; background: var(--grain), var(--wood-edge); cursor: default; }
+body { position: absolute; left: var(--area-x); top: var(--area-y); width: var(--area-w); height: var(--area-h); margin: 0; overflow: hidden; contain: layout; background: var(--night); color: var(--text); font-family: var(--serif); cursor: var(--cursor-pointer); }
+#root { height: 100%; }
+dialog:modal, dialog::backdrop { inset: var(--area-y) var(--area-x); }
+dialog:modal { max-width: var(--area-w); max-height: var(--area-h); }
+
+.game3d { position: relative; height: 100%; user-select: none; }
+.game3d > .room { position: absolute; inset: 0; }
+
+/* Balken für Inszenierungen, `--letterbox` 0 bis 1 aus ViewState */
+.game3d::before, .game3d::after { content: ""; position: absolute; left: 0; right: 0; height: calc(var(--letterbox, 0) * 11%); background: #000; pointer-events: none; }
+.game3d::before { top: 0; }
+.game3d::after { bottom: 0; }
+
+.seen-only-by-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@keyframes ui-rise { from { opacity: 0; transform: translateY(calc(var(--u) * 12)); } }
+@keyframes ui-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .game3d *, .game3d *::before, .game3d *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; } }

@@ -1,0 +1,7 @@
+/* Drehende Gegenstände statt der gezeichneten Bildchen. Die blendet ui/items/studio.ts aus, ohne GLB bleiben sie stehen. */
+.game3d .item-3d { display: block; width: 100%; height: 100%; }
+.game3d .inventory .item-3d { scale: 1.12; }
+.game3d .context-menu [data-entry="pick"] > span:first-child { width: 2.3em; height: 2.3em; margin: -0.2em 0; }
+/* Vorwärmen (ui/warmUp.ts): Bei Deckkraft 0 zeichnet der Browser nichts, bei 0,004 sieht man nichts. */
+.warm-up [data-wait] { display: none !important; }
+.warm-up { position: fixed; inset: 0; z-index: 99; opacity: 0.004; will-change: opacity; pointer-events: none; }
