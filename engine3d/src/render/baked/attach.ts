@@ -36,7 +36,7 @@ export function attachBaked(room: BakedRoom, file: LightFile, light: BakedLight,
     undo.push(() => { delete mesh.userData.baked; if (mesh.geometry !== geometry) { mesh.geometry.dispose(); mesh.geometry = geometry; } });
   }
   undo.push(switchBaked(room.group, light, true));
-  if (old.size) console.warn(`licht.stale: ${file.room} hat für ${[...old].join(", ")} altes Licht, sie nehmen die Messpunkte im Raum. Neu rechnen mit: npm run licht`);
+  if (old.size) console.warn(`bake.stale: ${file.room} hat für ${[...old].join(", ")} altes Licht, sie nehmen die Messpunkte im Raum. Neu rechnen mit: npm run licht`);
   return { stale: [...old], meshes, dispose() { for (const f of undo) f(); } };
 }
 

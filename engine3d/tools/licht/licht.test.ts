@@ -186,5 +186,5 @@ test("FA-E-34: Verdeckte Bildpunkte füllen sich aus ihrer Insel, eine ganz verd
 test("FA-E-34: Kommt ein Schritt nicht voran, endet der Lauf mit einer Meldung, auch wenn der Hauptfaden steht", () => {
   const code = 'import { startWatch } from "./tools/licht/watch.ts"; const w = startWatch("galerie"); w.begin("Karte aufteilen, statue", 0.5); await new Promise((r) => setTimeout(r, 300)); for (;;);';
   const { status, signal, stderr } = spawnSync(process.execPath, ["--import", "./tools/lib/alias.mjs", "--input-type=module", "-e", code], { encoding: "utf8", timeout: 20000 });
-  assert.ok(status !== 0 && signal !== "SIGTERM", "beendet sich selbst"); assert.match(stderr, /licht\.stuck: „galerie“ kommt seit 0\.5 s nicht über „Karte aufteilen, statue“ hinaus/);
+  assert.ok(status !== 0 && signal !== "SIGTERM", "beendet sich selbst"); assert.match(stderr, /bake\.stuck: „galerie“ kommt seit 0\.5 s nicht über „Karte aufteilen, statue“ hinaus/);
 });

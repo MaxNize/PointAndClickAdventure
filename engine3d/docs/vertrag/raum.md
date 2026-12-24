@@ -1,0 +1,165 @@
+# Raum
+
+Ein Raum hat zwei Seiten:
+
+- `content3d/rooms/<raum>/room.json` gehört dem Spielkern: Hotspots, begehbare Fläche, Ausgänge, Zustände.
+- `world3d/<raum>/*.json` ist die 3D-Seite: welche Assets stehen wo, was bewegt sich, was leuchtet.
+
+Die 3D-Seite ist die Vereinigung aller Dateien im Ordner. `base.json` ist Pflicht. Alles Weitere darfst du nach Themen aufteilen: `presse.json`, `lights.json`, `cameras.json`. Neue Dateien findet das Spiel von selbst. Alle Einzelheiten: [Inhalt und Räume](../inhalt-und-raeume.md).
+
+## Dateien
+
+| Regel | Fehlercode |
+|---|---|
+| Dateien liegen direkt in `world3d/<raum>/` und sind gültiges JSON | `room3d.path-invalid`, `room3d.json-invalid` |
+| `base.json` ist da, `id` gleicht dem Ordner, den Raum gibt es im Kern | `room3d.base-missing`, `room3d.id-mismatch`, `room3d.room-unknown` |
+| Nur bekannte Felder mit gültigen Werten | `room3d.invalid` |
+| Jeder Schlüssel steht in genau einer Datei. Nur Hotspots dürfen auf mehrere verteilt sein, jedes Feld einmal | `room3d.duplicate-key` |
+
+## `base.json`
+
+```json base
+{ "schemaVersion": 1,
+  "id": "keller",
+  "frame": { "position": [0, 0, 0], "rotationY": 0, "height": 3.2, "outline": [[0, 0], [1200, 0], [1200, 900], [0, 900]] },
+  "cameras": { "standard": { "position": [3, 1.9, 8.5], "target": [3, 1.3, 1], "fov": 34, "follow": { "center": 3, "deadZone": 1, "factor": 0.5 } } },
+  "doors": { "hotspot-tuer": { "asset": "tuer-keller", "leaf": -100 } },
+  "assets": [
+    { "id": "keller-huelle", "at": [0, 0] },
+    { "id": "tuer-keller", "at": [600, 0] },
+    { "id": "fass", "at": [300, 200], "rotationY": 20 }
+  ],
+  "hotspots": {
+    "hotspot-tuer": { "node": "hotspot:hotspot-tuer" },
+    "hotspot-fass": { "node": "hotspot:hotspot-fass" }
+  } }
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `frame.position`, `rotationY` | wo der Raum in der Welt steht. Räume mit gemeinsamer Tür teilen sich eine Welt |
+| `frame.height` | Raumhöhe in Metern |
+| `frame.outline` | Umriss in Einheiten, konvex, also ohne einspringende Ecken. Vorgabe 1920 × 1080 |
+| `frame.floor` | freiwillig: Podeste, Rampen und Treppen |
+| `assets` | alle Assets mit `at` (Einheiten), dazu frei `rotationY`, `elevation` (Höhe in Metern), `fade` |
+| `cameras.standard` | Ansicht des Raums, siehe [kamera.md](kamera.md) |
+| `doors`, `annex` | Türen und Anbauten, siehe unten |
+| `hotspots` | je Hotspot sein Klickkörper |
+
+## Hotspots
+
+Jeder Hotspot aus `room.json` braucht genau einen Klickkörper in einem Asset.
+
+| Feld | Bedeutung |
+|---|---|
+| `node` | der Klickkörper, `hotspot:<id>` |
+| `grip` | wohin die Figur greift, `anchor:…` |
+| `lookAt` | wohin sie schaut. Vorgabe: Mitte des Klickkörpers |
+| `closeup` | Ansicht aus `cameras.json` |
+
+| Regel | Prüfung |
+|---|---|
+| Alle Hotspots sind zugeordnet, keiner ist erfunden | `room3d.hotspot-missing`, `room3d.hotspot-unknown` |
+| Jeder genannte Knoten steht in genau einem Asset des Raums | `room3d.node-missing`, `room3d.node-ambiguous` |
+| Ein Ziel ist im Bild mindestens 24 Punkte breit und zu treffen | `npm run e2e:ziele` |
+
+Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.
+
+## Zustände und Bewegung
+
+`parts` in `room.json` sind Namen für Zustände, etwa `schacht-offen`. In 3D sagt `parts`, was dann geschieht:
+
+```json fragment
+{ "schemaVersion": 1,
+  "phases": { "werk": { "part": "zahnrad-gross", "rpm": 5, "upSec": 3.5, "downSec": 5 } },
+  "motions": {
+    "rad-gross": { "type": "spin", "node": "pivot:rad-gross", "rpm": -5, "phase": "werk" },
+    "rad-klein": { "type": "geared", "node": "pivot:rad-klein", "from": "rad-gross", "ratio": -2 },
+    "klappe": { "type": "pose", "node": "pivot:klappe", "a": {}, "b": { "rx": 105 }, "hz": 3, "damping": 0.35 } },
+  "parts": {
+    "zahnrad-gross": { "drives": [{ "do": "motion", "motion": "rad-gross" }] },
+    "schacht-offen": { "drives": [{ "do": "pose", "motion": "klappe" }, { "do": "sound", "sound": "klappe" }] } },
+  "signals": {
+    "tuerlampe": { "when": { "flag": "keller.offen" }, "drives": [{ "do": "glow", "node": "part:lampe", "on": 1, "off": 0, "ms": 300 }] } } }
+```
+
+| Antrieb `do` | Wirkung |
+|---|---|
+| `show` | Knoten zeigen oder verstecken |
+| `pose` | zwischen zwei Lagen wechseln, mit Feder: Hebel, Klappen |
+| `motion` | Bewegung läuft: `spin`, `geared` (Zahnrad), `cycle` (Hub), `sway` (schwingen) |
+| `clip` | Clip aus der GLB: `hold`, `loop` oder `once` |
+| `glow`, `light` | leuchten, [Lampe](licht.md) schalten |
+| `emit`, `sound` | [Effekt](effekte.md) oder Klang |
+| `mood`, `change`, `liquid` | [Stimmung, Verwandlung, Flüssigkeit](effekte.md) |
+
+`signals` lösen dasselbe über eine Bedingung aus, ohne Raumteil. Was kein Antrieb nennt, läuft immer.
+
+| Regel | Fehlercode |
+|---|---|
+| Jedes Raumteil ist zugeordnet, keines ist erfunden | `room3d.part-missing` (offen), `room3d.part-unknown` |
+| Verweise führen zu etwas. Bei Licht, Effekt, Klang und Kamera zuerst nur offen | `room3d.ref-missing` |
+| Antrieb und Art der Bewegung passen | `room3d.drive-type`, `room3d.spin-timing` |
+| Zahnräder hängen an einem `spin`, nicht im Kreis | `room3d.gear-source`, `room3d.gear-cycle` |
+| Clips gibt es, und derselbe Clip läuft überall gleich | `room3d.clip-missing`, `room3d.clip-mode` |
+
+**Neue Räume nennen nur den „an“-Zustand:** `schacht-offen` genügt, die Klappe geht von selbst zurück. Paare wie `hebel-oben` und `hebel-unten` mit `pair` gibt es nur in der Demo (`room3d.pair-not-opposite`, `room3d.pair-empty`).
+
+## Türen
+
+Eine Tür ist **ein** Asset, das in beiden Räumen steht, an derselben Stelle der Welt. Sie hat je Seite einen Klickkörper und einen Flügel `pivot:tuerblatt`. Steht sie immer offen (`"open": true`), hat sie stattdessen `pivot:schleier`.
+
+**Vorn** ist die Seite, in die der Flügel aufschlägt. Dorthin zeigt `+z` des Assets. Der Ursprung liegt in der Mitte der Schwelle, in der vorderen Wandfläche.
+
+| Feld in `doors` | Bedeutung |
+|---|---|
+| Schlüssel | der Hotspot des Ausgangs |
+| `asset` | das Asset der Tür |
+| `leaf` | Winkel des offenen Flügels in Grad, etwa `-100`. Das Vorzeichen folgt der Seite, auf der das Scharnier sitzt. In beiden Räumen gleich |
+| `open` | freiwillig: Die Tür steht immer offen |
+| `side` | freiwillig, nur im vorderen Raum: Seite, auf der die Kamera zur Tür kommt, von vorn gesehen. `1` ist rechts, `-1` links |
+
+| Regel | Fehlercode |
+|---|---|
+| Jeder Ausgang hat eine Tür, jede Tür einen Ausgang | `room3d.door-missing`, `room3d.door-unknown` |
+| Beide Räume nennen sie, mit gleichem `leaf` und `open` | `room3d.door-single`, `room3d.door-mismatch` |
+| Beide Räume stellen sie an dieselbe Stelle | `room3d.door-offset` |
+
+## Anbau
+
+`annex` ist eine Fläche hinter einer Wand, die zum selben Raum gehört, in der Demo das Innere eines Gemäldes. Regeln: liegt außerhalb des Umrisses (`room3d.annex-area`), Öffnung auf einer gemeinsamen Wand (`room3d.annex-opening`), eigene Kamera darin (`room3d.annex-camera`).
+
+## Raumhülle
+
+Das prüft kein Programm, sieh es dir an: Wände reichen 8 cm unter den Boden. Ecken überlappen. Von außen ist die Hülle geschlossen, sonst fällt Licht durch Ritzen.
+
+## Was aus der 2D-Fassung entfällt
+
+`room.svg` ist nur noch Vorlage. Ebenen, Drehpunkte und SVG-Animationen bedeuten in 3D nichts. `depth` steht immer auf `scale` 1, denn die Kamera macht Fernes von selbst kleiner. Verlangt der Kern heute noch ein SVG, liegt dort ein Platzhalter.
+
+## Kommt noch
+
+- **`grey`:** Graukästen direkt am Asset in `base.json`. Wer ein Asset verschiebt, verschiebt Kasten und Klickkörper mit. Bis dahin stehen die Kästen im Code (`src/world/greybox.ts`). Jeder Hotspot braucht dann einen Kasten oder ein gebautes Asset (`room3d.grey-missing`).
+
+  ```json kommt-noch
+  { "id": "fass", "at": [300, 200], "grey": [
+    { "box": [0.6, 0.9, 0.6], "at": [0, 0.45, 0], "hotspot": "hotspot-fass" },
+    { "box": [0.3, 0.04, 0.1], "at": [0, 0.92, 0], "turn": 30, "part": "fass-offen", "color": "#8a6a4a" }
+  ] }
+  ```
+
+  | Feld | Bedeutung |
+  |---|---|
+  | `box` | Breite, Höhe, Tiefe in Metern |
+  | `at` | **Mitte** des Kastens in Metern, vom Ursprung des Assets aus. Ein Kasten auf dem Boden hat also die halbe Höhe als `y` |
+  | `turn` | freiwillig: Drehung um die Hochachse in Grad |
+  | `hotspot` | freiwillig: Der Kasten ist zugleich Klickkörper dieses Hotspots |
+  | `part` | freiwillig: Der Kasten ist nur zu sehen, wenn dieses Raumteil sichtbar ist |
+  | `color` | freiwillig: Farbe statt Grau |
+- **`passages`:** Raumwechsel ohne Tür, mit Blende (`blende`) oder Schnitt (`schnitt`). Der Schlüssel ist der **Raum, in den es geht**, nicht der Hotspot. Der Eintrag gilt für jeden Wechsel dorthin, auch aus Dialogen und Sequenzen, aber nur in diese Richtung. **Die Tür hat Vorrang:** Verbindet eine Tür beide Räume, geht es immer durch sie, und ein Eintrag wirkt nicht. Gibt es weder Tür noch Eintrag, ist das ein Fehler (`room3d.passage-missing`).
+
+  ```json kommt-noch
+  { "passages": { "vorplatz": { "how": "blende", "ms": 800 } } }
+  ```
+- **`props`:** dieselbe Deko mehrmals im Raum, je Platz mit festem Namen, siehe [requisite.md](requisite.md).
+- **Freie Wege:** Kein Laufweg und kein Standplatz zu nah an einem Kasten (`room3d.path-blocked`), kein Ziel verdeckt (`room3d.target-hidden`). Der Abstand ist noch offen. Es zählen nur Kästen in Körperhöhe: Eine Lampe über dem Kopf stört nicht. Heute prüfen Tests nur die Demo: Standplätze liegen mindestens 5 cm vom Rand der begehbaren Fläche, und kein Ziel ist verdeckt.

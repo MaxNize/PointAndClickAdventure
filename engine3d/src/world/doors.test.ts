@@ -78,3 +78,11 @@ test("FA-E-31: ein Raum um 1° verdreht, eine fehlende oder ungleiche Tür falle
   assert.deepEqual(hall((f) => { f[H]!.assets.pop(); }).issues[0], `${H} › doors.zu-b: Asset „tuer-b“ steht nicht unter „assets“. Meintest du „tuer-a“? (room3d.ref-missing)`);
   assert.match(hall((f) => { f[A]!.doors.zurueck!.open = true; }).issues[0]!, /room3d\.door-mismatch/);
 });
+
+test("FA-E-31: Ausgang ohne Tür, Tür ohne Ausgang und Tür in nur einem Raum haben je einen eigenen Code", () => {
+  const A = "world3d/saal-a/base.json", H = "world3d/halle/base.json";
+  const gone = hall((f) => { delete f[A]!.doors.zurueck; }).issues;
+  assert.match(gone[0]!, /halle\/base\.json › doors\.zu-a: .*\(room3d\.door-single\)$/);
+  assert.match(gone[1]!, /saal-a\/base\.json › doors\.zurueck: .*\(room3d\.door-missing\)$/);
+  assert.match(hall((f) => { f[H]!.doors.fenster = f[H]!.doors["zu-a"]!; }).issues[0]!, /doors\.fenster: ist in room\.json kein Ausgang.*\(room3d\.door-unknown\)$/);
+});
