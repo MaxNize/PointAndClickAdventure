@@ -27,7 +27,9 @@ type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel
 const noTooltip = (e: PointerEvent) => (e.target as Element).closest(".inventory__entry[title]")?.removeAttribute("title");
 
 export function App3D({ game, canvas, showUi, entered, note }: Props) {
-  const { ctx, transit, actors } = game, { host } = ctx, { runtime } = host;
+  const { ctx, transit, actors, player } = game, { host } = ctx, { runtime } = host;
+  // Mit der Wahl auf dem Titel wechselt der Inhalt des Kerns, die Oberfläche hängt da schon.
+  useSyncExternalStore(player.subscribe, () => player.value);
   const main = useRef<HTMLElement>(null), room = useRef<HTMLDivElement>(null);
   const hurry = useCallback(() => transit.hurry(), [transit]);
   const hover = useMemo(() => createHover(game, canvas), [game, canvas]), { pickAt } = hover;

@@ -2,7 +2,7 @@
 // Skelett (rigFigure.ts), sonst stehen hier einfache Körper in ihren Maßen.
 import { BoxGeometry, CapsuleGeometry, Color, CylinderGeometry, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, SphereGeometry, type BufferGeometry, type Object3D } from "three/webgpu";
 import type { ActorActivity } from "@engine/core/runtime/activity.ts";
-import { MathUtils, type Vector3 } from "three";
+import { MathUtils, Vector3 } from "three";
 import type { WorldState } from "@engine/core/state/conditions.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { FigureSpec as RigSpec } from "./characterRig.ts";
@@ -83,6 +83,7 @@ export function poseOf(activity: ActorActivity, t: number, phase: number): Joint
 /** Dauer der Überblendung zwischen zwei Zuständen */
 const BLEND_SEC = 0.18;
 
+const flat = (v: Vector3): [number, number] => [v.x, v.z];
 const MAX_HEAD = MathUtils.degToRad(70);
 
 /** `built`: geladene GLB und Angaben der Figur, fehlt eins davon, bleibt der Graukasten. */
@@ -123,7 +124,7 @@ export function createFigure(id: string, built: { asset?: LoadedAsset | undefine
     settle() { gait.reset(); },
     update(dt, { speed }) {
       if (activity === "walk") gait.advance(speed * dt, (foot) => model.onStep?.(foot)); else gait.reset();
-      const headYaw = look ? clampTurn(root.rotation.y, yawTo(look.x - root.position.x, look.z - root.position.z), MAX_HEAD) : 0;
+      const headYaw = look ? clampTurn(yawTo(...flat(root.getWorldDirection(new Vector3()))), yawTo(...flat(look.clone().sub(root.getWorldPosition(new Vector3())))), MAX_HEAD) : 0;
       since += dt;
       const target = poseOf((activity === "idle" ? clips.idle : activity === "talk" ? clips.talk : undefined) ?? activity, since, gait.phase), k = 1 - Math.exp((-3 * dt) / BLEND_SEC);
       for (const j of JOINTS) now[j] += (target[j] - now[j]) * k;
