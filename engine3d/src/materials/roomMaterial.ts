@@ -31,6 +31,13 @@ const sheenAlbedo = (): Node<"float"> => {
 
 /** Ab dieser Bestrahlungsstärke aus der gespiegelten Richtung zählt die Spiegelung ganz. */
 export const FULL_MIRROR = uniform(1.5);
+/**
+ * So viel spiegelt Metall mindestens, wo das gebackene Licht 1 ist. Von einem Punkt aus aufgenommen fehlt der Aufnahme, was um
+ * ein Metall herum leuchtet: Die Sterne an der Kuppel fielen nachts ins Dunkel. Mit der Bestrahlungsstärke wächst es kaum
+ * (`-0.75`: vierte Wurzel), sonst glühte der Leuchter, bevor man die Sterne sieht. `along` im Quadrat: Ein Grat zeigt, woher das Licht kommt.
+ */
+const LEAST_MIRROR = 0.04;
+const leastMirror = (color: Node<"vec3">, bright: Node<"float">, along: Node<"float">) => color.mul(bright.max(1e-3).pow(-0.75)).mul(along.mul(along)).mul(LEAST_MIRROR) as Node<"vec3">;
 /** Spiegelung ohne ihr zerstreutes Licht, das im gebackenen steckt. Spart einen Texturzugriff je Bildpunkt. */
 class MirrorOnlyNode extends EnvironmentNode {
   readonly bakedNode: BakedLight;
@@ -42,10 +49,12 @@ class MirrorOnlyNode extends EnvironmentNode {
     // Die Aufnahme zeigt die Mitte des Raums. In einer dunklen Ecke gibt es nichts so Helles zu spiegeln: Dort zählt nur so
     // viel, wie dem gebackenen Licht nach aus der gespiegelten Richtung kommt.
     const length = direction.length().toVar(), toward = positionViewDirection.negate().reflect(normalView) as unknown as Node<"vec3">;
-    const seen: Node<"float"> = luminance(color).mul(shapeNode(length as Node<"float">, toward.dot(direction.div(length.max(1e-3))) as Node<"float">)).div(FULL_MIRROR).clamp(0, 1);
+    const bright = luminance(color).toVar() as Node<"float">, along = shapeNode(length as Node<"float">, toward.dot(direction.div(length.max(1e-3))) as Node<"float">).toVar() as Node<"float">;
+    const seen = bright.mul(along).div(FULL_MIRROR).clamp(0, 1) as Node<"float">;
     // Metall lebt von der Spiegelung allein, es behält sie ganz.
     const kept = metalness.mix(seen, 1).toVar();
-    context.radiance = { addAssign(n: Node<"vec3">) { radiance.addAssign(tone(n).mul(kept)); } } as unknown as Var;
+    const least = leastMirror(color, bright, along).mul(metalness).toVar();
+    context.radiance = { addAssign(n: Node<"vec3">) { radiance.addAssign(tone(n.max(least) as Node<"vec3">).mul(kept)); } } as unknown as Var;
     super.setup(builder);
     context.irradiance = irradiance; context.radiance = radiance;
     return undefined as never;

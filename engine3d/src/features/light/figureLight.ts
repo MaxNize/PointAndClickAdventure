@@ -2,11 +2,12 @@
 // Die Lampen sind feste Plätze. Ein Raum beschreibt nur, was auf den Plätzen gilt, der Wechsel blendet Werte über. Käme
 // eine Lampe dazu oder fiele eine weg, müsste three alle Programme der Figuren neu bauen, und die Türfahrt stockte. Aus
 // demselben Grund bleiben `castShadow` und die Liste immer gleich, ein leerer Platz hat Stärke 0.
-import { MathUtils, type Color, type Light, type NodeMaterial, type Texture, type Vector3 } from "three/webgpu";
-import { pmremTexture, uniform } from "three/tsl";
+import { MathUtils, type Color, type Light, type NodeMaterial, type Vector3 } from "three/webgpu";
+import { doorBetween } from "../../world/doors.ts";
 import type { Stage } from "../../world/stage.ts";
 import { BorrowedShadowNode, type ShadowLamp } from "./borrowedShadow.ts";
 import type { LentShadow } from "./rig.ts";
+import { createDoorMirror, type RoomMirror } from "./roomMirror.ts";
 import { DOOR_PLAN, doorLamps, FIGURE_PLAN, figureLamps, fitSeats, type SlotPlan } from "./seats.ts";
 import { assignSlots, createSlots, type SlotValues } from "./slots.ts";
 import type { LightSpec, RoomLight } from "./values.ts";
@@ -31,7 +32,7 @@ export const doorsOf = (values: RoomLight, shadows: readonly LentShadow[], baked
 
 /** Dauer des Übergangs ab der Schwelle (s) */
 export const BLEND = 0.6;
-type RoomValues = { slots: SlotValues[]; shadows: readonly (ShadowLamp | undefined)[]; mirror?: { texture: Texture; intensity: number } };
+type RoomValues = { slots: SlotValues[]; shadows: readonly (ShadowLamp | undefined)[]; mirror?: RoomMirror };
 
 const clone = (v: SlotValues): SlotValues => ({ ...v, position: v.position.clone(), target: v.target.clone(), color: v.color.clone(), ground: v.ground.clone() });
 /** `out` = von `a` nach `b`, dessen Stärke mal `power`. Was dunkel ist, bestimmt weder Lage noch Farbe: Eine Lampe geht dort an und aus, wo sie steht. */
@@ -50,10 +51,14 @@ export type FigureLights = {
   readonly lights: readonly Light[];
   /** Spiegelung für Materialien der Gruppe, erst nach dem ersten `setMirror`. Immer derselbe Knoten. */
   readonly environment: NodeMaterial["envNode"];
-  /** Spiegelungen eines Raums, gelten für Figuren, solange Lio dort ist */
-  setMirror(room: string, texture: Texture, intensity: number): void;
+  /** Spiegelung eines Raums, gilt für Figuren, solange Lio dort ist oder durch dessen Tür geht */
+  setMirror(room: string, mirror: RoomMirror): void;
+  /** Lio geht durch die Tür zwischen zwei Räumen: Bis `arrive` spiegelt jede Seite der Tür ihren Raum. */
+  between(from: string, to: string): void;
   /** Blendet zu den Werten eines Raums über, `snap` sofort. */
   follow(room: string, options?: { snap?: boolean }): void;
+  /** Die Fahrt ist vorbei, alles steht in diesem Raum. */
+  arrive(room: string): void;
   /** Neues Ziel einer Lampe in Weltachsen, gilt ab dem nächsten `update`. Hat die Gruppe sie nicht, geschieht nichts. */
   aim(room: string, name: string, target: Vector3): void;
   /** Auf dem Platz der Lampe `before` sitzt ab jetzt eine andere, Werte in Weltachsen. Hat die Gruppe sie nicht, geschieht nichts. */
@@ -77,38 +82,45 @@ export function createFigureLights(stage: Stage, plan: SlotPlan, values: Readonl
     return [r.id, { slots: assignSlots(r.id, lights, plan, { toWorld: r.group.matrixWorld, ambient, shadows: shadows.map((s) => s.name) }), shadows: borrowed.map((_, i) => shadows[i]?.lamp) }];
   }));
   const get = (id: string) => { const r = rooms.get(id); if (!r) throw new Error(`light.room-missing: Raum „${id}“ hat kein Figurenlicht`); return r; };
-  const strength = uniform(0);
   let turned = false;
-  let mirror: ReturnType<typeof pmremTexture> | undefined, environment: NodeMaterial["envNode"] = null;
+  let mirror: ReturnType<typeof createDoorMirror> | undefined, sides: readonly [string, string?] = [stage.active.id];
   let to = get(stage.active.id), home = stage.active.id, k = 1, shadows = to.shadows;
   const powerOf = (s: SlotValues) => (s.name ? share(home, s.name, s.color) ?? level(home, s.name) : 1), powers = to.slots.map(powerOf);
   const now = to.slots.map(clone);
-  let from = { slots: now.map(clone), shadows, texture: undefined as Texture | undefined, strength: 0 };
+  let from = { slots: now.map(clone), shadows };
 
   const apply = () => {
     const s = MathUtils.smoothstep(k, 0, 1), late = s >= 0.5;
     now.forEach((v, i) => { mix(v, from.slots[i]!, to.slots[i]!, powers[i]!, s, isShadow(i)); });
     slots.write(now);
-    // Zwei Schatten- oder Spiegelbilder lassen sich nicht mischen: Das alte geht aus, dann erst kommt das neue.
+    // Zwei Schattenkarten lassen sich nicht mischen: Das alte geht aus, dann erst kommt das neue.
     shadows = borrowed.map((node, i) => (node.lender = !to.shadows[i] || (from.shadows[i] && !late) ? from.shadows[i] : to.shadows[i]));
-    const next = to.mirror, change = next !== undefined && from.strength > 0 && from.texture !== next.texture;
-    strength.value = change ? (late ? next.intensity * (2 * s - 1) : from.strength * (1 - 2 * s)) : MathUtils.lerp(from.strength, next?.intensity ?? 0, s);
-    if (mirror && next && (!change || late)) mirror.value = next.texture;
+  };
+  const reflect = (here: string, there?: string) => {
+    sides = there === undefined ? [here] : [here, there];
+    const any = [...rooms.values()].find((r) => r.mirror)?.mirror;
+    if (!any || !mirror) return;
+    // Ein Raum ohne Aufnahme spiegelt nichts. Welche Textur dann gebunden ist, sieht niemand.
+    const of = (room: string): RoomMirror => get(room).mirror ?? { ...any, strength: 0 };
+    if (there === undefined) mirror.set(of(here)); else mirror.set(of(here), of(there), doorBetween(stage.worlds, here, there));
   };
   apply();
   return {
     lights: slots.lights,
-    get environment() { return environment; },
-    setMirror(room, texture, intensity) {
-      get(room).mirror = { texture, intensity };
-      if (!mirror) { mirror = pmremTexture(texture); environment = mirror.mul(strength) as unknown as NodeMaterial["envNode"]; }
-      apply();
+    get environment() { return (mirror?.node ?? null) as NodeMaterial["envNode"]; },
+    setMirror(room, value) {
+      get(room).mirror = value;
+      mirror ??= createDoorMirror(value.texture);
+      if (sides.includes(room)) reflect(...sides);
     },
+    between: reflect,
+    arrive(room) { reflect(room); },
     follow(room, { snap = false } = {}) {
-      from = { slots: now.map(clone), shadows, texture: mirror?.value, strength: strength.value };
+      from = { slots: now.map(clone), shadows };
       to = get(room); home = room; to.slots.forEach((v, i) => { powers[i] = powerOf(v); });
       k = snap ? 1 : 0;
       apply();
+      if (!sides.includes(room)) reflect(room);
     },
     aim(room, name, target) {
       const seat = get(room).slots.find((s) => s.name === name);
