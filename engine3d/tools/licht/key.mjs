@@ -21,15 +21,21 @@ function withoutPicture(file) {
   return Buffer.from(JSON.stringify({ ...rest, look }));
 }
 
-/** @param {string} room @param {{ root?: string; rays?: number }} [options] */
-export function lightKey(room, { root = ROOT, rays = RAYS } = {}) {
-  const hash = createHash("sha256").update(`strahlen ${rays}\n`), dir = path.join(root, "world3d", room), tools = path.join(root, "tools/licht");
+/** Zeilenenden sind auf jedem Rechner anders. */
+const textOf = (file) => Buffer.from(fs.readFileSync(file, "utf8").replaceAll("\r\n", "\n"));
+
+/**
+ * `world`: Ordner der 3D-Daten des Spiels. In den Schlüssel geht immer `world3d/<raum>/…` ein, sonst wäre das Licht nach einem
+ * Umzug des Ordners veraltet. @param {string} room @param {{ root?: string; rays?: number; world?: string }} [options]
+ */
+export function lightKey(room, options) {
+  const { root, rays, world } = { root: ROOT, rays: RAYS, world: "world3d", ...options };
+  const hash = createHash("sha256").update(`strahlen ${rays}\n`), dir = path.resolve(root, world, room), tools = path.join(root, "tools/licht");
   const add = (name, bytes) => hash.update(`${name} ${bytes.length}\n`).update(bytes);
-  // Zeilenenden sind auf jedem Rechner anders.
-  const text = (file) => add(path.relative(root, file).replaceAll("\\", "/"), Buffer.from(fs.readFileSync(file, "utf8").replaceAll("\r\n", "\n")));
+  const text = (file) => add(path.relative(root, file).replaceAll("\\", "/"), textOf(file));
   for (const f of fs.readdirSync(dir).sort()) {
     if (!f.endsWith(".json") || SILENT.includes(f)) continue;
-    if (f === "lights.json") add(`world3d/${room}/${f}`, withoutPicture(path.join(dir, f))); else text(path.join(dir, f));
+    add(`world3d/${room}/${f}`, (f === "lights.json" ? withoutPicture : textOf)(path.join(dir, f)));
   }
   for (const f of fs.readdirSync(tools).sort()) if (/\.(ts|json)$/.test(f) && !/\.test\.ts$|^(measure|test|build)/.test(f)) text(path.join(tools, f));
   for (const f of CODE) text(path.join(root, f));
@@ -48,7 +54,7 @@ export function bakedKey(room, dir = path.join(ROOT, "assets-out/licht")) {
 /**
  * Hält die Schlüssel beim Start fest. Ein Lauf über alle Räume dauert fast eine Stunde und liest `lights.json` nur einmal
  * am Anfang: Wer einen Raum erst später bestimmte, legte altes Licht unter dem Schlüssel der neuen Werte ab.
- * @param {readonly string[]} rooms @param {{ root?: string; rays?: number }} [options]
+ * @param {readonly string[]} rooms @param {{ root?: string; rays?: number; world?: string }} [options]
  */
 export function holdKeys(rooms, options) {
   const held = new Map(rooms.map((room) => [room, lightKey(room, options)]));

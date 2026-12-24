@@ -9,7 +9,7 @@ Creative skizziert ein Gespräch: wer spricht, welche Optionen der Spieler hat, 
 
 ## Regeln
 
-- Schreibe nur unter `content/`. Kein Code, keine Doku, keine Gate-Dateien.
+- Schreibe nur unter `content/`, für das [Hauptspiel in 3D](#hauptspiel-in-3d-befristet) nur unter `engine3d/hauptspiel/`. Kein Code, keine Doku, keine Gate-Dateien.
 - Die Texte kommen von Creative. Fehlen Zeilen, frag nach oder schreib einen klar markierten Vorschlag (`„[Vorschlag] …“`) und nenn ihn im Bericht.
 - Nur das Vokabular aus [Aktionen](../../../docs/architektur/asset-vertrag/aktionen.md). Was fehlt, ist eine neue Engine-Funktion. Sag das, statt es nachzubauen.
 - IDs: Kleinbuchstaben, Ziffern, Bindestrich, Umlaute als `ae`, `oe`, `ue`, `ss`.
@@ -66,3 +66,10 @@ Creative skizziert ein Gespräch: wer spricht, welche Optionen der Spieler hat, 
 ## Was das Spiel schon kann
 
 Der Validator prüft Form, Verweise, Flags und den Knotengraphen, die Bedingungen der Optionen aber nicht. Im Spiel abspielen geht (FA-E-19): über das angeschlossene Verb im Kontextmenü oder in der Browser-Konsole mit `window.__engine.runEffects([{ "type": "startDialog", "dialog": "<dialog-id>" }])`. Direkt an einem Knoten starten geht im Entwicklungsmodus mit `?dialog=<dialog-id>&node=<knoten>`, ohne `node` am Startknoten (FA-DEV-13). Ein unbekannter Dialog oder Knoten erscheint im Fehler-Overlay als `content.ref-missing`.
+
+## Hauptspiel in 3D (befristet)
+
+Das Hauptspiel entsteht in 3D. Bis zum Umschalten liegt sein Inhalt in `engine3d/hauptspiel/content/` statt in `content/`, sonst mit demselben Aufbau. Frag nach, wenn unklar ist, ob ein Dialog zum Hauptspiel gehört.
+
+- Lies und schreib dann überall dort, wo oben `content/` steht, in `engine3d/hauptspiel/content/`.
+- Geprüft wird in `engine3d/` mit `npm run check -- inhalt` statt mit `npm run validate`. Du bist fertig, wenn der Schritt 0 Fehler meldet. Er spielt auch den Lösungsweg `walkthrough.json` durch.
