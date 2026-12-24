@@ -186,5 +186,5 @@ Ein einzelnes großes Bild: `npm run sheet -- <id> --cells "schraeg@pivot:rad;zo
 - Schwarze Flecken: Die Fläche steckt in einer anderen. `channel=ao` zeigt es.
 - Dunkle Flecken um aufgesetzte Teile: Punkte der großen Fläche liegen darunter und sind voll verdeckt. Aufgesetztes in einen eigenen `pivot:` legen (verdeckt andere nicht) oder die Fläche dort nicht teilen.
 - Selbst bemalte Geometrie braucht `g.userData.painted = true`, sonst malt `kit.mesh` die Kanten noch einmal darüber. `merge` verliert das Zeichen.
-- Budget knapp: `segments` und `radial` senken, `rim: 0` an kleinen Kästen, `kit.ambient({ growth: 0.1 })`. Ziel sind 80 % vom Budget.
+- Über dem Budget: nur ein Hinweis. Sieht das Asset gut aus und stimmt die [Leistung](vertrag/leistung.md), heb das Budget an. Dreiecke ohne sichtbaren Nutzen sparst du mit weniger `segments` und `radial`, `rim: 0` an kleinen Kästen und `kit.ambient({ growth: 0.1 })`.
 - Zwei Flächen auf derselben Ebene flimmern. Immer mindestens 1 mm Abstand.

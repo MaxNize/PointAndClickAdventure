@@ -13,9 +13,12 @@ const list = (title, items) => (items.length ? [`${title}: ${items.join(", ")}`]
 /** Meldungen zu einem Asset: Es baut nicht, oder seine GLB bricht Regeln. */
 export const failures = ({ id, error }, found = { errors: [] }) => (error ? [`${id}: baut nicht (asset.build-failed)\n${error}`] : found.errors.map((e) => `${id}: ${e}`));
 
-/** Summe der Dreiecke aller Assets eines Raums. Türen zählen in beiden Räumen, Figuren gar nicht. */
+/** Summe der Dreiecke aller Assets eines Raums. Türen zählen in beiden Räumen, Figuren gar nicht. Was fehlt, steht dahinter. */
 export function roomTriangles(rooms, triangles) {
-  return [...rooms].map(([room, ids]) => `${room} ${ids.reduce((sum, id) => sum + (triangles.get(id) ?? 0), 0).toLocaleString("de")}`);
+  return [...rooms].map(([room, ids]) => {
+    const missing = ids.filter((id) => !triangles.has(id)), sum = ids.reduce((all, id) => all + (triangles.get(id) ?? 0), 0);
+    return `${room} ${sum.toLocaleString("de")}${missing.length ? ` (ohne ${missing.join(", ")})` : ""}`;
+  });
 }
 
 /** Ergebnis des Schritts. Das Dreiecksbudget steht nur in `info`: Es macht nie rot, auch nicht mit CHECK_STRICT. */

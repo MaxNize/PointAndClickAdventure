@@ -158,6 +158,7 @@ test("FA-E-32: je Regel eine fehlerhafte Datei: Jede meldet genau ihren Code", a
     // Eine leere Szene hat auch kein Maß, deshalb dort ohne Vorgaben.
     const { errors, hints } = checkGlb(bytes, limit ?? (code === "asset.empty" ? undefined : budget)), found = [...errors, ...hints].map((e) => /\((asset\.[a-z-]+)\)$/.exec(e)?.[1]);
     assert.deepEqual([...new Set(found)], [code]);
+    assert.equal(hints.length, code === "asset.heavy" ? 1 : 0, `${code}: Nur das Dreiecksbudget ist ein Hinweis`);
   }
   const known = codesIn(fs.readFileSync(new URL("./glb.mjs", import.meta.url), "utf8"), new Set(["asset"]));
   assert.deepEqual(Object.keys(broken).sort(), [...known].sort(), "Regel ohne fehlerhafte Datei");
@@ -185,6 +186,6 @@ test("FA-E-32: der Prüfschritt nennt die Dreiecke je Raum, eine Tür zählt in 
   const checked = [["tuer", 1000], ["tisch", 250], ["ofen", 850]].map(([id, triangles]) => ({ id: id as string, budget, found: { errors: [], hints: [], triangles: triangles as number } }));
   const rooms = new Map([["keller", ["tuer", "tisch"]], ["turm", ["tuer", "ofen", "fehlt-noch"]]]);
   assert.deepEqual(summary([{ id: "kaputt", error: "csg" }, ...checked], rooms), {
-    errors: ["kaputt: baut nicht (asset.build-failed)\ncsg"], info: "4 Assets; über 80 % vom Budget: tuer, ofen; Dreiecke je Raum ohne Figuren: keller 1.250, turm 1.850",
+    errors: ["kaputt: baut nicht (asset.build-failed)\ncsg"], info: "4 Assets; über 80 % vom Budget: tuer, ofen; Dreiecke je Raum ohne Figuren: keller 1.250, turm 1.850 (ohne fehlt-noch)",
   });
 });
