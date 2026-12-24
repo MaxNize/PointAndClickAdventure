@@ -39,11 +39,21 @@ ESLint mit genau den Regeln aus dem Katalog, keine weiteren. Konfiguration in [`
 
 | ID | Regel | Gilt für |
 |---|---|---|
-| NF-W-02 | `no-restricted-imports` (`react`, `react-dom`, `gsap`, auch Unterpfade und Typ-Importe), `no-restricted-globals` (`window`, `document`, `localStorage`, `fetch`) | `src/engine/core/**` |
+| NF-W-02 | `no-restricted-imports` (`react`, `react-dom`, `gsap`, `three`, auch Unterpfade und Typ-Importe), `no-restricted-globals` (`window`, `document`, `localStorage`, `fetch`) | `src/engine/core/**` |
 | NF-W-04 | `complexity` ≤ 10 je Funktion | alle Code-Dateien |
 | NF-W-05 | `max-lines` ≤ 200, Leer- und Kommentarzeilen zählen mit | alle Code-Dateien außer Tests (`*.test.mjs`, `*.test.ts`, `e2e/**/*.spec.ts`) |
 
-**Welche Dateien:** `.ts`, `.tsx`, `.mjs`, `.js` aus `git ls-files --cached --others --exclude-standard`. Neue Dateien werden also schon vor `git add` geprüft. Was `.gitignore` oder `.git/info/exclude` ausschließt, bleibt außen vor. Ausnahmen per `eslint-disable` sind nicht vorgesehen: Eine zu komplexe Funktion wird zerlegt.
+**Welche Dateien:** `.ts`, `.tsx`, `.mjs`, `.js` aus `git ls-files --cached --others --exclude-standard`. Neue Dateien werden also schon vor `git add` geprüft. Was `.gitignore` oder `.git/info/exclude` ausschließt, bleibt außen vor. `eslint-disable` für NF-W-04 oder NF-W-05 meldet `lint.disable_forbidden`: Eine zu komplexe Funktion wird zerlegt. Unter `engine3d/` gelten dieselben Regeln, auch wenn dort zusätzlich eine eigene ESLint-Konfiguration liegt.
+
+**Ausnahmeliste** [`tools/lint/ausnahmen.json`](../../tools/lint/ausnahmen.json) (Gate-Datei): Der übernommene 3D-Code verletzt NF-W-04 in 227 Funktionen (höchster Wert 48) und NF-W-05 in 13 Dateien. Die Grenzen bleiben bei 10 und 200, jeder dieser Fälle steht einzeln mit seinem Wert in der Liste. Ein Fund ohne Eintrag oder über dem Eintrag ist rot wie immer. Die Liste darf nur kleiner werden:
+
+| Regel | Wann | Abhilfe |
+|---|---|---|
+| `lint.exception_stale` | Ein Eintrag ist höher als nötig, oder die Datei gibt es nicht mehr | `node tools/lint/lint.mjs --nachziehen`, schreibt nur nach unten |
+| `lint.exception_grown` | Die Liste erlaubt mehr als die auf `origin/main`, auch nach dem Umbenennen einer Funktion oder Datei | Funktion zerlegen, die Liste nicht von Hand ändern |
+| `lint.exception_base_missing` | `origin/main` fehlt in der CI (lokal nur eine Meldung) | `git fetch origin` |
+
+Das Feld `uebertragung` erlaubt Einträge zu Dateien, die noch nicht da sind, solange die 3D-Engine in Schritten ankommt. Mit der letzten Datei meldet `lint.exception_stale`, dass es entfällt. Danach lässt es sich nicht wieder setzen.
 
 **Vor dem Push (EP-05):** [`.githooks/pre-push.d/20-lint`](../../.githooks/pre-push.d/20-lint) startet denselben Lint bei jedem `git push`, nach der Sprint-Zuordnung (EP-24), die weiter nie blockiert. Bei einem Befund steht unter der ESLint-Ausgabe `hook.lint_failed tools/lint/lint.mjs …`, der Push bricht mit Exit-Code 1 ab. Fehlt Node, bricht er mit `hook.node_missing` ab. Geprüft wird der Arbeitsstand wie bei `make ci`, also auch noch nicht committete Dateien. Laufzeit des ganzen Hooks am 2026-11-29 unter Windows: 5,4 bis 6,1 s, davon Lint 1,8 bis 2,3 s (Grenze 60 s, der Test prüft den Lint-Schritt). Aktiv nach `make setup`. Die CI wiederholt die Prüfung in Schritt 2.
 

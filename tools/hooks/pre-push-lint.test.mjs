@@ -10,7 +10,7 @@ import { repoRoot } from "../check/docs/lib.mjs";
 
 const ROOT = repoRoot();
 const HOOKS = path.join(ROOT, ".githooks");
-const LINT_FILES = [".gitignore", "eslint.config.mjs", "tools/lint/lint.mjs", "tools/check/docs/lib.mjs"];
+const LINT_FILES = [".gitignore", "eslint.config.mjs", "tools/lint/lint.mjs", "tools/lint/ausnahmen.mjs", "tools/check/docs/lib.mjs"];
 
 // Repo mit Lint und einem leeren Bare-Repo als Ziel des Pushs. `git` nutzt die Hooks dieses Repos.
 // node_modules ist eine Verknüpfung auf die dieses Repos und wird nach dem Test entfernt.
