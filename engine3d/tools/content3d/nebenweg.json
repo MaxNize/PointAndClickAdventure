@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-galerie" },
+    { "do": "interact", "target": "siegel", "verb": "take" },
+    { "do": "exit", "target": "hotspot-tuer-foyer" },
+    { "do": "exit", "target": "hotspot-tuer-werkstatt" },
+    { "do": "interact", "target": "hotspot-spender", "verb": "use" },
+    { "do": "interact", "target": "oelkanne", "verb": "take" },
+    { "do": "combine", "a": "oelkanne", "b": "zahnrad" },
+    { "do": "useItem", "item": "oelkanne", "target": "hubert" },
+    { "do": "exit", "target": "hotspot-tuer-foyer" },
+    { "do": "exit", "target": "hotspot-tuer-maschinenraum" },
+    { "do": "interact", "target": "hotspot-hebel-a", "verb": "use" },
+    { "do": "interact", "target": "hotspot-hebel-b", "verb": "use" },
+    { "do": "interact", "target": "hotspot-schalter", "verb": "use" },
+    { "do": "interact", "target": "hotspot-schacht", "verb": "take" },
+    { "do": "exit", "target": "hotspot-tuer-foyer" },
+    { "do": "exit", "target": "hotspot-tuer-buehne" },
+    { "do": "interact", "target": "kolben", "verb": "talk" },
+    { "do": "choose", "option": "stueck" },
+    { "do": "choose", "option": "siegel" },
+    { "do": "choose", "option": "tschuess" },
+    { "do": "exit", "target": "hotspot-tuer-foyer" },
+    { "do": "exit", "target": "hotspot-tuer-werkstatt" },
+    { "do": "useItem", "item": "zahnrad-geoelt", "target": "hotspot-siegelpresse" },
+    { "do": "exit", "target": "hotspot-tuer-foyer" },
+    { "do": "interact", "target": "hotspot-tor", "verb": "use" }
+  ]
+}

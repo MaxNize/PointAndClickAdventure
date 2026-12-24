@@ -1,0 +1,385 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <!-- Bühne „Bühne der Erzählung“: Zuschauerraum, Bühnenportal mit Masken, Kulisse mit Sternen und Mond an Fäden,
+       Vorhang zu/offen, Girlande, Scheinwerfer mit Lichtkegel, Rampenlicht, Souffleurkasten mit Validator-Augen,
+       Stuhlreihe, Logenvorhänge. Licht von hinten aus der Bühnenöffnung. -->
+  <defs>
+    <radialGradient id="wand" cx="960" cy="380" r="1050" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e8a16a"/><stop offset="0.45" stop-color="#9a4e44"/><stop offset="1" stop-color="#42243a"/></radialGradient>
+    <linearGradient id="buehne-decke" x1="0" y1="0" x2="0" y2="280" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a181d" stop-opacity="0.55"/><stop offset="1" stop-color="#2a181d" stop-opacity="0"/></linearGradient>
+    <pattern id="buehne-ziegel" width="96" height="48" patternUnits="userSpaceOnUse"><path d="M0,0.9 L96,0.9 M0,24.9 L96,24.9 M0.9,0 L0.9,24 M48.9,24 L48.9,48" fill="none" stroke="#42243a" stroke-width="1.8"/></pattern>
+    <pattern id="buehne-fries" width="40" height="30" patternUnits="userSpaceOnUse" x="500" y="131"><path d="M20,5 L27,15 L20,25 L13,15 Z" fill="#4a2c33" stroke="#6a3e42" stroke-width="1.3"/></pattern>
+    <linearGradient id="buehne-himmel" x1="0" y1="180" x2="0" y2="575" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#42243a"/><stop offset="0.42" stop-color="#9a4e44"/><stop offset="0.78" stop-color="#e8a16a"/><stop offset="1" stop-color="#ffe2a6"/></linearGradient>
+    <linearGradient id="bretter" x1="0" y1="570" x2="0" y2="690" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9a4e44"/><stop offset="1" stop-color="#5e353a"/></linearGradient>
+    <linearGradient id="boden" x1="0" y1="800" x2="0" y2="1080" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5e353a"/><stop offset="1" stop-color="#321d24"/></linearGradient>
+    <linearGradient id="buehne-falte-a"><stop offset="0" stop-color="#2a181d"/><stop offset="0.22" stop-color="#5a2530"/><stop offset="0.45" stop-color="#8e2c26"/><stop offset="0.6" stop-color="#5a2530"/><stop offset="0.86" stop-color="#33202a"/><stop offset="1" stop-color="#2a181d"/></linearGradient>
+    <linearGradient id="buehne-falte-b"><stop offset="0" stop-color="#2a181d"/><stop offset="0.3" stop-color="#42243a"/><stop offset="0.55" stop-color="#5a2530"/><stop offset="0.8" stop-color="#33202a"/><stop offset="1" stop-color="#2a181d"/></linearGradient>
+    <linearGradient id="buehne-falte-d"><stop offset="0" stop-color="#2a181d"/><stop offset="0.4" stop-color="#33202a"/><stop offset="0.62" stop-color="#42243a"/><stop offset="0.82" stop-color="#2e1c22"/><stop offset="1" stop-color="#2a181d"/></linearGradient>
+    <linearGradient id="buehne-swag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a181d"/><stop offset="0.5" stop-color="#5a2530"/><stop offset="0.82" stop-color="#8e2c26"/><stop offset="1" stop-color="#5a2530"/></linearGradient>
+    <linearGradient id="buehne-samt-licht" x1="0" y1="170" x2="0" y2="604" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a181d" stop-opacity="0.75"/><stop offset="0.3" stop-color="#2a181d" stop-opacity="0"/><stop offset="0.62" stop-color="#ff9a5a" stop-opacity="0"/><stop offset="0.92" stop-color="#ff9a5a" stop-opacity="0.18"/></linearGradient>
+    <linearGradient id="buehne-loge" x1="0" y1="0" x2="1920" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a181d" stop-opacity="0.6"/><stop offset="0.1" stop-color="#2a181d" stop-opacity="0"/><stop offset="0.9" stop-color="#2a181d" stop-opacity="0"/><stop offset="1" stop-color="#2a181d" stop-opacity="0.6"/></linearGradient>
+    <radialGradient id="lichtfleck"><stop offset="0" stop-color="#ff9a5a" stop-opacity="0.2"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="buehne-schatten"><stop offset="0" stop-color="#2a181d" stop-opacity="0.55"/><stop offset="1" stop-color="#2a181d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="buehne-kante" x1="0" y1="786" x2="0" y2="820" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a181d" stop-opacity="0.75"/><stop offset="1" stop-color="#2a181d" stop-opacity="0"/></linearGradient>
+    <linearGradient id="buehne-tuer" x1="0" y1="530" x2="0" y2="802" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a181d"/><stop offset="0.5" stop-color="#33202a"/><stop offset="1" stop-color="#4a2c33"/></linearGradient>
+    <linearGradient id="buehne-samt-rand" x1="520" y1="0" x2="1400" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a181d" stop-opacity="0.6"/><stop offset="0.1" stop-color="#2a181d" stop-opacity="0"/><stop offset="0.9" stop-color="#2a181d" stop-opacity="0"/><stop offset="1" stop-color="#2a181d" stop-opacity="0.6"/></linearGradient>
+    <linearGradient id="buehne-bruestung" x1="0" y1="584" x2="0" y2="790" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a242b"/><stop offset="1" stop-color="#2e1c22"/></linearGradient>
+    <radialGradient id="buehne-sternschein"><stop offset="0" stop-color="#ffcf6b" stop-opacity="0.55"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
+    <radialGradient id="buehne-mondschein"><stop offset="0" stop-color="#fff8e0" stop-opacity="0.5"/><stop offset="1" stop-color="#fff8e0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="buehne-rampenschein"><stop offset="0" stop-color="#ffd84a" stop-opacity="0.8"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="buehne-kegel" x1="1528" y1="158" x2="770" y2="500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff8e0" stop-opacity="0.15"/><stop offset="0.5" stop-color="#ffe2a6" stop-opacity="0.1"/><stop offset="0.82" stop-color="#ffe2a6" stop-opacity="0.05"/><stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/></linearGradient>
+    <radialGradient id="buehne-lichtkreis"><stop offset="0" stop-color="#ffe2a6" stop-opacity="0.34"/><stop offset="0.5" stop-color="#ffcf6b" stop-opacity="0.27"/><stop offset="0.8" stop-color="#f29a5e" stop-opacity="0.28"/><stop offset="0.89" stop-color="#ffcf6b" stop-opacity="0.34"/><stop offset="0.95" stop-color="#f29a5e" stop-opacity="0.1"/><stop offset="1" stop-color="#f29a5e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="buehne-linsenschein"><stop offset="0" stop-color="#fff8e0" stop-opacity="0.95"/><stop offset="1" stop-color="#fff8e0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="buehne-augenschein"><stop offset="0" stop-color="#7dffb0" stop-opacity="0.55"/><stop offset="1" stop-color="#7dffb0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="buehne-ausgangschein"><stop offset="0" stop-color="#7dffb0" stop-opacity="0.35"/><stop offset="1" stop-color="#7dffb0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vignette" cx="960" cy="540" r="1150" gradientUnits="userSpaceOnUse"><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.25"/></radialGradient>
+    <path id="buehne-stern" d="M0,-16 L4.4,-5.4 L15.2,-4.9 L6.8,2.2 L9.4,12.9 L0,6.8 L-9.4,12.9 L-6.8,2.2 L-15.2,-4.9 L-4.4,-5.4 Z" fill="#ffcf6b" stroke="#fff8e0" stroke-width="1.2" stroke-linejoin="round"/>
+    <path id="buehne-sternpappe" d="M0,-16 L4.4,-5.4 L15.2,-4.9 L6.8,2.2 L9.4,12.9 L0,6.8 L-9.4,12.9 L-6.8,2.2 L-15.2,-4.9 L-4.4,-5.4 Z" fill="#c9824a"/>
+    <path id="buehne-haube" d="M-29,568 L-27,559 Q-23,546 0,545 Q23,546 27,559 L29,568 L15,568 Q0,556 -15,568 Z" fill="#4a2c33" stroke="#b5665a" stroke-width="1.3" stroke-linejoin="round"/>
+    <path id="buehne-haubenkante" d="M-25,556 Q-21,547.6 0,546.8 Q21,547.6 25,556 M-27,563 L27,563" fill="none" stroke="#d98a62" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse id="buehne-lampenschein" cx="0" cy="560" rx="46" ry="26" fill="url(#buehne-rampenschein)"/>
+    <ellipse id="buehne-rampenfleck" cx="0" cy="566" rx="72" ry="96" fill="url(#lichtfleck)"/>
+    <path id="buehne-lampe" d="M-9,565 A9,4 0 1 0 9,565 A9,4 0 1 0 -9,565 Z" fill="#ffd84a"/>
+    <path id="buehne-lampenkern" d="M-4,564.5 A4,1.8 0 1 0 4,564.5 A4,1.8 0 1 0 -4,564.5 Z" fill="#fff8e0"/>
+    <path id="buehne-stuhlbeine" d="M20,904 L25,904 L24,946 L20,946 Z M51,904 L56,904 L56,946 L52,946 Z" fill="#3a242b"/>
+    <path id="buehne-stuhl" d="M4,874 Q4,850 38,848 Q72,850 72,874 L72,900 L70,908 L72,955 L65,955 L62,912 L14,912 L11,955 L4,955 L6,908 L4,900 Z M13,927 L63,927 L63,932 L13,932 Z" fill="#2e1c22"/>
+    <path id="buehne-stuhlkante" d="M4.8,874 Q4.8,850.8 38,848.8 Q71.2,850.8 71.2,874" fill="none" stroke="#d98a62" stroke-width="1.6"/>
+    <path id="buehne-stuhllinie" d="M12,895 L12,873 Q12,859 38,858 Q64,859 64,873 L64,895 Z M6,904 L70,904" fill="none" stroke="#6a3e42" stroke-width="1.8"/>
+  </defs>
+  <g id="layer-background">
+    <rect x="0" y="0" width="1920" height="1080" fill="url(#wand)"/>
+    <rect x="0" y="0" width="1920" height="800" fill="url(#buehne-ziegel)" opacity="0.35"/>
+    <rect x="0" y="0" width="1920" height="280" fill="url(#buehne-decke)"/>
+    <!-- Sockelleiste -->
+    <path d="M0,784 L440,784 L440,800 L0,800 Z M1480,784 L1920,784 L1920,800 L1480,800 Z" fill="#33202a"/>
+    <path d="M0,784.6 L440,784.6 M1480,784.6 L1920,784.6" stroke="#b5665a" stroke-width="1.3"/>
+    <!-- Bühnenöffnung: Seitenbühne dunkel, dahinter die gemalte Kulisse -->
+    <path d="M520,170 L1400,170 L1400,600 L520,600 Z" fill="#2a181d"/>
+    <path d="M600,180 L1320,180 L1320,575 L600,575 Z" fill="url(#buehne-himmel)"/>
+    <path d="M630,300 Q760,288 900,302 M1000,262 Q1120,252 1250,266 M650,402 Q800,390 960,404 M1040,430 Q1160,420 1300,434" fill="none" stroke="#ffe2a6" stroke-width="9" stroke-linecap="round" opacity="0.1"/>
+    <path d="M600,486 Q660,456 724,476 Q800,440 880,470 Q950,446 1030,466 Q1110,438 1190,462 Q1260,446 1320,460 L1320,575 L600,575 Z" fill="#b5665a" opacity="0.85"/>
+    <path d="M1024,468 L1024,446 L1030,446 L1030,440 L1036,446 L1036,452 L1050,452 L1050,436 L1056,428 L1062,436 L1062,452 L1074,452 L1074,446 L1080,440 L1086,446 L1086,468 Z" fill="#9a4e44"/>
+    <path d="M1056,428 L1056,416 L1066,420 L1056,424" fill="#c9824a"/>
+    <circle cx="1056" cy="445" r="2.6" fill="#ffcf6b"/>
+    <path d="M600,508 Q690,470 780,498 Q860,462 960,492 Q1060,458 1150,490 Q1240,470 1320,488 L1320,575 L600,575 Z" fill="#9a4e44"/>
+    <path d="M600,508 Q690,470 780,498 Q860,462 960,492 Q1060,458 1150,490 Q1240,470 1320,488" fill="none" stroke="#d98a62" stroke-width="1.3" opacity="0.7"/>
+    <path d="M600,536 Q700,502 800,530 Q900,508 1000,532 Q1110,502 1210,528 Q1270,514 1320,524 L1320,575 L600,575 Z" fill="#33202a" transform="translate(3,4)"/>
+    <path d="M600,536 Q700,502 800,530 Q900,508 1000,532 Q1110,502 1210,528 Q1270,514 1320,524 L1320,575 L600,575 Z" fill="#5e353a" stroke="#d98a62" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M660,540 Q700,528 740,536 M880,536 Q930,524 980,538 M1100,532 Q1150,520 1200,534" fill="none" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M1236,486 L1290,575" stroke="#4a2c33" stroke-width="7"/>
+    <path d="M1192,575 L1194,470 Q1152,472 1150,440 Q1150,410 1178,406 Q1180,376 1214,372 Q1246,370 1254,398 Q1284,404 1284,436 Q1284,470 1244,470 L1246,575 Z" fill="#33202a" transform="translate(4,3)"/>
+    <path d="M1192,575 L1194,470 Q1152,472 1150,440 Q1150,410 1178,406 Q1180,376 1214,372 Q1246,370 1254,398 Q1284,404 1284,436 Q1284,470 1244,470 L1246,575 Z" fill="#4a2c33" stroke="#b5665a" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M1168,432 Q1180,418 1196,428 M1208,404 Q1222,390 1238,402 M1226,446 Q1242,432 1260,444 M1186,456 Q1198,446 1212,454" fill="none" stroke="#3a242b" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M1200,575 L1200,520 M1240,575 L1240,520" fill="none" stroke="#33202a" stroke-width="1.8"/>
+    <path d="M676,180 L676,392 M736,180 L736,380" stroke="#b5665a" stroke-width="1.2"/>
+    <path d="M642,420 Q636,398 664,398 Q672,376 700,382 Q720,366 742,382 Q770,380 770,404 Q774,424 748,424 L662,424 Q644,424 642,420 Z" fill="#6a3e42" transform="translate(3,3)"/>
+    <path d="M642,420 Q636,398 664,398 Q672,376 700,382 Q720,366 742,382 Q770,380 770,404 Q774,424 748,424 L662,424 Q644,424 642,420 Z" fill="#d98a62" stroke="#ffe2a6" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M662,412 Q690,404 716,410 M720,398 Q736,392 752,398" fill="none" stroke="#e8a16a" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="676" cy="394" r="2" fill="#6a3e42"/><circle cx="736" cy="382" r="2" fill="#6a3e42"/>
+    <path d="M600,180 L1320,180" stroke="#6a3e42" stroke-width="5"/>
+    <g data-part="kulisse-sterne">
+      <path d="M708,180 L708,239 M790,180 L790,307 M860,180 L860,247 M930,180 L930,322 M1000,180 L1000,256 M1072,180 L1072,310 M1134,180 L1134,242 M1172,180 L1172,335" stroke="#b5665a" stroke-width="1.2"/>
+      <circle cx="708" cy="252" r="27" fill="url(#buehne-sternschein)"/>
+      <use href="#buehne-sternpappe" transform="translate(710,254) scale(0.9)"/>
+      <use href="#buehne-stern" transform="translate(708,252) scale(0.9)"/>
+      <circle cx="790" cy="318" r="23" fill="url(#buehne-sternschein)"/>
+      <use href="#buehne-sternpappe" transform="translate(792,320) scale(0.75)"/>
+      <use href="#buehne-stern" transform="translate(790,318) scale(0.75)"/>
+      <circle cx="860" cy="262" r="32" fill="url(#buehne-sternschein)"/>
+      <use href="#buehne-sternpappe" transform="translate(862,264) scale(1.05)"/>
+      <use href="#buehne-stern" transform="translate(860,262) scale(1.05)"/>
+      <circle cx="930" cy="334" r="24" fill="url(#buehne-sternschein)"/>
+      <use href="#buehne-sternpappe" transform="translate(932,336) scale(0.8)"/>
+      <use href="#buehne-stern" transform="translate(930,334) scale(0.8)"/>
+      <circle cx="1000" cy="270" r="29" fill="url(#buehne-sternschein)"/>
+      <use href="#buehne-sternpappe" transform="translate(1002,272) scale(0.95)"/>
+      <use href="#buehne-stern" transform="translate(1000,270) scale(0.95)"/>
+      <circle cx="1072" cy="322" r="24" fill="url(#buehne-sternschein)"/>
+      <use href="#buehne-sternpappe" transform="translate(1074,324) scale(0.8)"/>
+      <use href="#buehne-stern" transform="translate(1072,322) scale(0.8)"/>
+      <circle cx="1134" cy="256" r="30" fill="url(#buehne-sternschein)"/>
+      <use href="#buehne-sternpappe" transform="translate(1136,258) scale(1)"/>
+      <use href="#buehne-stern" transform="translate(1134,256) scale(1)"/>
+      <circle cx="1172" cy="345" r="21" fill="url(#buehne-sternschein)"/>
+      <use href="#buehne-sternpappe" transform="translate(1174,347) scale(0.7)"/>
+      <use href="#buehne-stern" transform="translate(1172,345) scale(0.7)"/>
+    </g>
+    <g data-part="kulisse-mond">
+      <path d="M1230,180 L1230,223" stroke="#b5665a" stroke-width="1.2"/>
+      <circle cx="1230" cy="262" r="66" fill="url(#buehne-mondschein)"/>
+      <path d="M1222,222 A40,40 0 1 0 1262,284 Q1248,288 1238,282 L1232,276 Q1236,270 1231,266 Q1222,252 1226,238 Q1226,228 1222,222 Z" fill="#c9824a" transform="translate(3,3)"/>
+      <path d="M1222,222 A40,40 0 1 0 1262,284 Q1248,288 1238,282 L1232,276 Q1236,270 1231,266 Q1222,252 1226,238 Q1226,228 1222,222 Z" fill="#fff8e0" stroke="#ffcf6b" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M1219,246 Q1223,250 1228,247 M1222,284 Q1228,288 1234,284" fill="none" stroke="#c9824a" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="1230" cy="224" r="2.2" fill="#c9824a"/>
+    </g>
+    <!-- Bühnenboden und Seitenstufen -->
+    <path d="M440,690 L600,570 L1320,570 L1480,690 Z" fill="url(#bretter)"/>
+    <path d="M628,570 L480,690 M683,570 L560,690 M738,570 L640,690 M794,570 L720,690 M849,570 L800,690 M905,570 L880,690 M960,570 L960,690 M1015,570 L1040,690 M1071,570 L1120,690 M1126,570 L1200,690 M1182,570 L1280,690 M1237,570 L1360,690 M1292,570 L1440,690 M560,600 L1360,600 M520,630 L1400,630 M480,660 L1440,660" stroke="#6a3e42" stroke-width="1.8" opacity="0.6"/>
+    <path d="M440,690 L600,570 L1320,570 L1480,690" fill="none" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <ellipse cx="960" cy="630" rx="480" ry="60" fill="url(#lichtfleck)"/>
+    <path d="M440,690 L560,690 L560,800 L440,800 Z M1360,690 L1480,690 L1480,800 L1360,800 Z" fill="#3a242b"/>
+    <path d="M440,693 L560,693 M1360,693 L1480,693 M440,715 L560,715 M1360,715 L1480,715 M440,737 L560,737 M1360,737 L1480,737 M440,759 L560,759 M1360,759 L1480,759 M440,781 L560,781 M1360,781 L1480,781" stroke="#5e353a" stroke-width="6"/>
+    <path d="M440,690.8 L560,690.8 M1360,690.8 L1480,690.8 M440,712.8 L560,712.8 M1360,712.8 L1480,712.8 M440,734.8 L560,734.8 M1360,734.8 L1480,734.8 M440,756.8 L560,756.8 M1360,756.8 L1480,756.8 M440,778.8 L560,778.8 M1360,778.8 L1480,778.8" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M440,690 L440,800 M1480,690 L1480,800" stroke="#b5665a" stroke-width="1.3"/>
+    <!-- Vorhang: zu und offen, je ein Teil -->
+    <g data-part="vorhang-zu">
+      <path d="M520,170 L1400,170 L1400,604 L520,604 Z" fill="#2a181d"/>
+      <path d="M566,170 C573,300 563,474 570,604 L520,604 C520,474 520,300 520,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M631,170 C625,300 634,474 628,604 L570,604 C563,474 573,300 566,170 Z" fill="url(#buehne-falte-b)"/>
+      <path d="M670,170 C678,300 666,474 674,604 L628,604 C634,474 625,300 631,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M738,170 C731,300 741,474 734,604 L674,604 C666,474 678,300 670,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M781,170 C787,300 778,474 784,604 L734,604 C741,474 731,300 738,170 Z" fill="url(#buehne-falte-b)"/>
+      <path d="M850,170 C842,300 854,474 846,604 L784,604 C778,474 787,300 781,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M894,170 C900,300 892,474 898,604 L846,604 C854,474 842,300 850,170 Z" fill="url(#buehne-falte-b)"/>
+      <path d="M962,170 C962,300 962,474 962,604 L898,604 C892,474 900,300 894,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M1352,170 C1346,300 1354,474 1348,604 L1400,604 C1400,474 1400,300 1400,170 Z" fill="url(#buehne-falte-b)"/>
+      <path d="M1290,170 C1297,300 1287,474 1294,604 L1348,604 C1354,474 1346,300 1352,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M1244,170 C1236,300 1248,474 1240,604 L1294,604 C1287,474 1297,300 1290,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M1182,170 C1188,300 1180,474 1186,604 L1240,604 C1248,474 1236,300 1244,170 Z" fill="url(#buehne-falte-b)"/>
+      <path d="M1136,170 C1129,300 1139,474 1132,604 L1186,604 C1180,474 1188,300 1182,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M1070,170 C1078,300 1066,474 1074,604 L1132,604 C1139,474 1129,300 1136,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M1022,170 C1016,300 1024,474 1018,604 L1074,604 C1066,474 1078,300 1070,170 Z" fill="url(#buehne-falte-b)"/>
+      <path d="M958,170 C958,300 958,474 958,604 L1018,604 C1024,474 1016,300 1022,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M520,170 L1400,170 L1400,604 L520,604 Z" fill="url(#buehne-samt-licht)"/>
+      <path d="M520,170 L1400,170 L1400,604 L520,604 Z" fill="url(#buehne-samt-rand)"/>
+      <path d="M955,172 L955,604" stroke="#2a181d" stroke-width="4" opacity="0.6"/>
+      <path d="M959.5,172 L959.5,604" stroke="#c9824a" stroke-width="3"/>
+      <path d="M961.5,172 L961.5,604" stroke="#ffcf6b" stroke-width="1" opacity="0.8"/>
+      <path d="M520,596 L1400,596" stroke="#c9824a" stroke-width="2.4"/>
+      <path d="M520,600 L1400,600" stroke="#ffcf6b" stroke-width="7" stroke-dasharray="1.6 2.4"/>
+    </g>
+    <g data-part="vorhang-offen">
+      <path d="M652,170 C652,270 620,351 600,408 C611,456 658,542 640,600 L520,600 C520,542 520,456 520,408 C520,351 520,270 520,170 Z" fill="#2a181d"/>
+      <path d="M553,170 C553,270 545,351 540,408 C543,456 555,542 550,600 L520,600 C520,542 520,456 520,408 C520,351 520,270 520,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M586,170 C586,270 570,351 560,408 C566,456 590,542 580,600 L550,600 C555,542 543,456 540,408 C545,351 553,270 553,170 Z" fill="url(#buehne-falte-b)"/>
+      <path d="M619,170 C619,270 595,351 580,408 C588,456 624,542 610,600 L580,600 C590,542 566,456 560,408 C570,351 586,270 586,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M652,170 C652,270 620,351 600,408 C611,456 658,542 640,600 L610,600 C624,542 588,456 580,408 C595,351 619,270 619,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M652,170 C652,270 620,351 600,408 C611,456 658,542 640,600 L520,600 C520,542 520,456 520,408 C520,351 520,270 520,170 Z" fill="url(#buehne-samt-licht)"/>
+      <path d="M652,170 C652,270 620,351 600,408 C611,456 658,542 640,600" fill="none" stroke="#d98a62" stroke-width="1.6"/>
+      <path d="M1272,170 C1272,267 1303,346 1322,402 C1311,452 1262,541 1280,600 L1400,600 C1400,541 1400,452 1400,402 C1400,346 1400,267 1400,170 Z" fill="#2a181d"/>
+      <path d="M1368,170 C1368,267 1376,346 1381,402 C1378,452 1364,541 1369,600 L1400,600 C1400,541 1400,452 1400,402 C1400,346 1400,267 1400,170 Z" fill="url(#buehne-falte-b)"/>
+      <path d="M1336,170 C1336,267 1352,346 1361,402 C1355,452 1329,541 1339,600 L1369,600 C1364,541 1378,452 1381,402 C1376,346 1368,267 1368,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M1304,170 C1304,267 1327,346 1341,402 C1333,452 1295,541 1309,600 L1339,600 C1329,541 1355,452 1361,402 C1352,346 1336,267 1336,170 Z" fill="url(#buehne-falte-a)"/>
+      <path d="M1272,170 C1272,267 1303,346 1322,402 C1311,452 1262,541 1280,600 L1309,600 C1295,541 1333,452 1341,402 C1327,346 1304,267 1304,170 Z" fill="url(#buehne-falte-b)"/>
+      <path d="M1272,170 C1272,267 1303,346 1322,402 C1311,452 1262,541 1280,600 L1400,600 C1400,541 1400,452 1400,402 C1400,346 1400,267 1400,170 Z" fill="url(#buehne-samt-licht)"/>
+      <path d="M1272,170 C1272,267 1303,346 1322,402 C1311,452 1262,541 1280,600" fill="none" stroke="#d98a62" stroke-width="1.6"/>
+      <path d="M520,594 L640,594 M1280,594 L1400,594" stroke="#c9824a" stroke-width="2.4"/>
+      <path d="M520,598 L642,598 M1278,598 L1400,598" stroke="#ffcf6b" stroke-width="7" stroke-dasharray="1.6 2.4"/>
+      <path d="M520,396 Q562,424 604,408 M1400,390 Q1358,418 1318,402" fill="none" stroke="#c9824a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M524,398 Q562,420 600,407 M1396,392 Q1358,414 1322,401" fill="none" stroke="#ffcf6b" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="606" cy="410" r="6" fill="#c9824a" stroke="#ffcf6b" stroke-width="1.3"/>
+      <path d="M606,414 L611,424 L614,444 Q606,450 598,444 L601,424 Z" fill="#c9824a" stroke="#ffcf6b" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M602,430 L601,444 M606,430 L606,447 M610,430 L611,444" stroke="#8a5530" stroke-width="1.2"/>
+      <circle cx="1314" cy="404" r="6" fill="#c9824a" stroke="#ffcf6b" stroke-width="1.3"/>
+      <path d="M1314,408 L1319,418 L1322,438 Q1314,444 1306,438 L1309,418 Z" fill="#c9824a" stroke="#ffcf6b" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M1310,424 L1309,438 M1314,424 L1314,441 M1318,424 L1319,438" stroke="#8a5530" stroke-width="1.2"/>
+    </g>
+    <use href="#buehne-rampenfleck" x="620"/><use href="#buehne-rampenfleck" x="700"/><use href="#buehne-rampenfleck" x="780"/><use href="#buehne-rampenfleck" x="860"/><use href="#buehne-rampenfleck" x="1060"/><use href="#buehne-rampenfleck" x="1140"/><use href="#buehne-rampenfleck" x="1220"/><use href="#buehne-rampenfleck" x="1300"/>
+    <!-- Bühnenportal mit Schabracke und Masken -->
+    <path d="M470,600 L470,120 L1450,120 L1450,600 L1400,600 L1400,170 L520,170 L520,600 Z" fill="#3a242b"/>
+    <rect x="520" y="131" width="880" height="30" fill="url(#buehne-fries)"/>
+    <path d="M520,130 L1400,130 M520,162 L1400,162" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M478,160 L512,160 L512,584 L478,584 Z M1408,160 L1442,160 L1442,584 L1408,584 Z" fill="#33202a"/>
+    <path d="M487,166 L487,578 M495,166 L495,578 M503,166 L503,578 M1417,166 L1417,578 M1425,166 L1425,578 M1433,166 L1433,578" stroke="#2a181d" stroke-width="2.4"/>
+    <path d="M489,166 L489,578 M497,166 L497,578 M505,166 L505,578 M1419,166 L1419,578 M1427,166 L1427,578 M1435,166 L1435,578" stroke="#6a3e42" stroke-width="1.2"/>
+    <path d="M470,600 L470,120 L1450,120 L1450,600" fill="none" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M517.5,600 L517.5,167.5 L1402.5,167.5 L1402.5,600" fill="none" stroke="#c9824a" stroke-width="3"/>
+    <path d="M458,110 L1462,110 L1462,124 L458,124 Z" fill="#33202a"/>
+    <path d="M458,110.8 L1462,110.8" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M462,140 L528,140 L528,158 L462,158 Z M1392,140 L1458,140 L1458,158 L1392,158 Z M462,584 L528,584 L528,600 L462,600 Z M1392,584 L1458,584 L1458,600 L1392,600 Z" fill="#33202a" stroke="#b5665a" stroke-width="1.3"/>
+    <path d="M520,170 L1400,170 L1400,198 L520,198 Z" fill="#33202a"/>
+    <path d="M520,170 L696,170 L696,190 Q608,240 520,190 Z M696,170 L872,170 L872,190 Q784,240 696,190 Z M872,170 L1048,170 L1048,190 Q960,240 872,190 Z M1048,170 L1224,170 L1224,190 Q1136,240 1048,190 Z M1224,170 L1400,170 L1400,190 Q1312,240 1224,190 Z" fill="url(#buehne-swag)"/>
+    <path d="M532,183 Q608,222 684,183 M546,176 Q608,204 670,176 M708,183 Q784,222 860,183 M722,176 Q784,204 846,176 M884,183 Q960,222 1036,183 M898,176 Q960,204 1022,176 M1060,183 Q1136,222 1212,183 M1074,176 Q1136,204 1198,176 M1236,183 Q1312,222 1388,183 M1250,176 Q1312,204 1374,176" fill="none" stroke="#2a181d" stroke-width="2" opacity="0.7"/>
+    <path d="M538,192 Q608,229 678,192 M714,192 Q784,229 854,192 M890,192 Q960,229 1030,192 M1066,192 Q1136,229 1206,192 M1242,192 Q1312,229 1382,192" fill="none" stroke="#8e2c26" stroke-width="2.4" opacity="0.8"/>
+    <path d="M520,190 Q608,240 696,190 M696,190 Q784,240 872,190 M872,190 Q960,240 1048,190 M1048,190 Q1136,240 1224,190 M1224,190 Q1312,240 1400,190" fill="none" stroke="#c9824a" stroke-width="2"/>
+    <path d="M520,190 Q608,240 696,190 M696,190 Q784,240 872,190 M872,190 Q960,240 1048,190 M1048,190 Q1136,240 1224,190 M1224,190 Q1312,240 1400,190" fill="none" stroke="#ffcf6b" stroke-width="6" stroke-dasharray="1.5 2.5" transform="translate(0,3)"/>
+    <path d="M696,190 L700,198 L702,214 Q696,218 690,214 L692,198 Z M872,190 L876,198 L878,214 Q872,218 866,214 L868,198 Z M1048,190 L1052,198 L1054,214 Q1048,218 1042,214 L1044,198 Z M1224,190 L1228,198 L1230,214 Q1224,218 1218,214 L1220,198 Z" fill="#ffcf6b" stroke="#c9824a" stroke-width="1.2" stroke-linejoin="round"/>
+    <g fill="#c9824a" stroke="#ffcf6b" stroke-width="1.2"><circle cx="696" cy="189" r="4.5"/><circle cx="872" cy="189" r="4.5"/><circle cx="1048" cy="189" r="4.5"/><circle cx="1224" cy="189" r="4.5"/></g>
+    <path d="M520,170.8 L1400,170.8" stroke="#c9824a" stroke-width="2"/>
+    <ellipse cx="960" cy="122" rx="78" ry="40" fill="#3a242b" stroke="#d98a62" stroke-width="1.6"/>
+    <ellipse cx="960" cy="122" rx="71" ry="34" fill="#2e1c22" stroke="#c9824a" stroke-width="2.4"/>
+    <circle cx="886" cy="122" r="3.5" fill="#c9824a"/><circle cx="1034" cy="122" r="3.5" fill="#c9824a"/><circle cx="960" cy="85" r="3.5" fill="#c9824a"/>
+    <path d="M914,140 Q902,152 892,150 M1006,140 Q1018,152 1028,150" fill="none" stroke="#9a4e44" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(986,121) rotate(10)"><path d="M-20,-22 Q0,-31 20,-22 Q25,4 0,28 Q-25,4 -20,-22 Z" fill="#c9824a" stroke="#d98a62" stroke-width="1.2" stroke-linejoin="round"/><path d="M-14,-10 Q-9,-4 -4,-8 Q-9,-6 -14,-10 Z M4,-8 Q9,-4 14,-10 Q9,-6 4,-8 Z M-10,17 Q0,5 10,17 Q0,11 -10,17 Z" fill="#2a181d"/><path d="M-12,-21 Q0,-26 12,-21" fill="none" stroke="#fff8e0" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/></g>
+    <g transform="translate(934,119) rotate(-10)"><path d="M-20,-22 Q0,-31 20,-22 Q25,4 0,28 Q-25,4 -20,-22 Z" fill="#ffcf6b" stroke="#d98a62" stroke-width="1.2" stroke-linejoin="round"/><path d="M-14,-6 Q-9,-13 -4,-6 Q-9,-9 -14,-6 Z M4,-6 Q9,-13 14,-6 Q9,-9 4,-6 Z M-11,6 Q0,21 11,6 Q0,12 -11,6 Z" fill="#2a181d"/><path d="M-12,-21 Q0,-26 12,-21" fill="none" stroke="#fff8e0" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/></g>
+    <!-- Girlande am Portal, Rosetten an den Enden bleiben stehen -->
+    <g data-part="girlande">
+      <path d="M520,150 Q960,280 1400,150" fill="none" stroke="#6a3e42" stroke-width="2.4"/>
+      <path d="M548,158 L580,166 L564,192 Z M718,195 L750,200 L734,228 Z M888,213 L919,214 L903,244 Z M1057,212 L1089,209 L1073,241 Z M1227,191 L1259,185 L1243,218 Z" fill="#c9824a" stroke="#d98a62" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M605,173 L636,180 L621,206 Z M774,203 L806,207 L790,235 Z M944,215 L976,215 L960,245 Z M1114,207 L1146,203 L1130,235 Z M1284,180 L1315,173 L1299,206 Z" fill="#9a4e44" stroke="#d98a62" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M661,185 L693,191 L677,218 Z M831,209 L863,212 L847,241 Z M1001,214 L1032,213 L1017,244 Z M1170,200 L1202,195 L1186,228 Z M1340,166 L1372,158 L1356,192 Z" fill="#ffcf6b" stroke="#d98a62" stroke-width="1.3" stroke-linejoin="round"/>
+    </g>
+    <circle cx="520" cy="150" r="13" fill="#c9824a" stroke="#ffcf6b" stroke-width="1.6"/>
+    <path d="M526,150 L532,150 M524,154 L528,158 M520,156 L520,162 M516,154 L512,158 M514,150 L508,150 M516,146 L512,142 M520,144 L520,138 M524,146 L528,142" stroke="#8a5530" stroke-width="1.6"/>
+    <circle cx="520" cy="150" r="4.5" fill="#ffcf6b"/>
+    <circle cx="1400" cy="150" r="13" fill="#c9824a" stroke="#ffcf6b" stroke-width="1.6"/>
+    <path d="M1406,150 L1412,150 M1404,154 L1408,158 M1400,156 L1400,162 M1396,154 L1392,158 M1394,150 L1388,150 M1396,146 L1392,142 M1400,144 L1400,138 M1404,146 L1408,142" stroke="#8a5530" stroke-width="1.6"/>
+    <circle cx="1400" cy="150" r="4.5" fill="#ffcf6b"/>
+    <!-- Traverse mit Scheinwerfer -->
+    <path d="M1470,0 L1470,64 M1712,0 L1712,64" stroke="#2e1c22" stroke-width="2.4"/>
+    <path d="M1446,67 L1458,81 L1470,67 M1470,67 L1482,81 L1494,67 M1494,67 L1506,81 L1518,67 M1518,67 L1530,81 L1542,67 M1542,67 L1554,81 L1566,67 M1566,67 L1578,81 L1590,67 M1590,67 L1602,81 L1614,67 M1614,67 L1626,81 L1638,67 M1638,67 L1650,81 L1662,67 M1662,67 L1674,81 L1686,67 M1686,67 L1698,81 L1710,67 M1710,67 L1722,81 L1734,67" fill="none" stroke="#3a242b" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M1440,64 L1740,64 L1740,69 L1440,69 Z M1440,79 L1740,79 L1740,84 L1440,84 Z" fill="#3a242b"/>
+    <path d="M1440,64.8 L1740,64.8 M1440,79.8 L1740,79.8" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M1441,65 L1447,65 L1447,83 L1441,83 Z M1733,65 L1739,65 L1739,83 L1733,83 Z" fill="#33202a" stroke="#b5665a" stroke-width="1.3"/>
+    <path d="M1559,84 L1559,100" stroke="#33202a" stroke-width="7"/>
+    <path d="M1588,133 C1606,206 1660,196 1684,86" fill="none" stroke="#2e1c22" stroke-width="3" stroke-linecap="round"/>
+    <path d="M1680,84 L1688,84" stroke="#b5665a" stroke-width="3"/>
+    <g transform="translate(1555,146) rotate(156)">
+      <path d="M-32,-24 L12,-24 L12,24 L-32,24 Q-40,24 -40,0 Q-40,-24 -32,-24 Z" fill="#3a242b" stroke="#b5665a" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M-28,24 L-28,30 M-20,24 L-20,30 M-12,24 L-12,30 M-4,24 L-4,30 M4,24 L4,30" stroke="#33202a" stroke-width="3"/>
+      <path d="M-32,23.2 L12,23.2" stroke="#d98a62" stroke-width="1.6"/>
+      <path d="M-24,-20 L-24,20 M-12,-20 L-12,20 M0,-20 L0,20" stroke="#6a3e42" stroke-width="1.8"/>
+      <path d="M12,-20 L26,-20 L26,20 L12,20 Z" fill="#33202a" stroke="#b5665a" stroke-width="1.3"/>
+      <path d="M26,-22 L30,-22 L30,22 L26,22 Z" fill="#c9824a"/>
+      <ellipse cx="30" cy="0" rx="4" ry="19" fill="#4a2c33"/>
+      <path d="M30,-12 Q33,-4 31,6" fill="none" stroke="#6a3e42" stroke-width="1.6"/>
+      <path d="M31,21 L45,30 L45,34 L31,25 Z M31,-21 L45,-30 L45,-34 L31,-25 Z" fill="#33202a" stroke="#b5665a" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M-40,-12 Q-50,0 -40,12" fill="none" stroke="#33202a" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path d="M1538,106 Q1559,96 1580,106" fill="none" stroke="#2e1c22" stroke-width="5" stroke-linecap="round"/>
+    <path d="M1559,99 L1564,142" stroke="#2e1c22" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="1564" cy="142" r="5" fill="#33202a" stroke="#d98a62" stroke-width="1.3"/>
+    <!-- Lichtkegel des Scheinwerfers: drei Kegel übereinander ergeben eine weiche Kante -->
+    <g data-part="spot">
+      <path d="M1537,178 L839,653 L701,347 L1519,138 Z" fill="url(#buehne-kegel)"/>
+      <path d="M1535,173 L830,633 L710,367 L1521,143 Z" fill="url(#buehne-kegel)"/>
+      <path d="M1532,167 L818,606 L722,394 L1524,149 Z" fill="url(#buehne-kegel)"/>
+      <ellipse cx="770" cy="500" rx="150" ry="156" fill="url(#buehne-lichtkreis)"/>
+      <ellipse cx="780" cy="566" rx="160" ry="16" fill="#ffe2a6" opacity="0.12"/>
+      <circle cx="1434" cy="193" r="1.6" fill="#fff8e0" opacity="0.6"/><circle cx="1384" cy="242" r="1.2" fill="#fff8e0" opacity="0.5"/><circle cx="1313" cy="226" r="2" fill="#fff8e0" opacity="0.45"/><circle cx="1258" cy="287" r="1.4" fill="#fff8e0" opacity="0.55"/><circle cx="1171" cy="255" r="1.2" fill="#fff8e0" opacity="0.4"/><circle cx="1179" cy="395" r="1.8" fill="#fff8e0" opacity="0.45"/><circle cx="1077" cy="332" r="1.3" fill="#fff8e0" opacity="0.5"/><circle cx="1048" cy="429" r="2.2" fill="#fff8e0" opacity="0.35"/><circle cx="934" cy="298" r="1.4" fill="#fff8e0" opacity="0.4"/><circle cx="931" cy="453" r="1.6" fill="#fff8e0" opacity="0.4"/>
+      <circle cx="1528" cy="158" r="34" fill="url(#buehne-linsenschein)"/>
+      <ellipse cx="1528" cy="158" rx="5" ry="19" transform="rotate(156 1528 158)" fill="#fff8e0"/>
+    </g>
+    <!-- Ausgang zur Rotunde mit Notausgangsschild -->
+    <path d="M200,802 L200,560 Q270,500 340,560 L340,802 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M207,802 L207,563 Q270,509 333,563 L333,802" fill="none" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M215,802 L215,567 Q270,520 325,567 L325,802 Z" fill="url(#buehne-tuer)"/>
+    <ellipse cx="270" cy="800" rx="52" ry="16" fill="url(#lichtfleck)"/>
+    <path d="M262,526 L278,526 L276,540 L264,540 Z" fill="#4a2c33" stroke="#b5665a" stroke-width="1.3"/>
+    <path d="M194,798 L346,798 L346,806 L194,806 Z" fill="#4a2c33"/>
+    <path d="M194,798.8 L346,798.8" stroke="#d98a62" stroke-width="1.6"/>
+    <circle cx="270" cy="470" r="56" fill="url(#buehne-ausgangschein)"/>
+    <rect x="236" y="456" width="68" height="28" rx="4" fill="#7dffb0" stroke="#d6ffe6" stroke-width="1.3"/>
+    <path d="M252,466 L248,474 M251,468 L256,471 L259,468 M251,468 L246,467 L243,470 M248,474 L253,477 L254,482 M248,474 L245,478 L240,479 M266,470 L292,470 M285,464 L292,470 L285,476" fill="none" stroke="#2a181d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="254" cy="461.5" r="2.9" fill="#2a181d"/>
+    <!-- Museumsschild -->
+    <rect x="1603" y="444" width="80" height="80" rx="6" fill="#2a181d" opacity="0.35"/>
+    <rect x="1600" y="440" width="80" height="80" rx="6" fill="#4a2c33" stroke="#c9824a" stroke-width="2"/>
+    <path d="M1612,452 Q1619,448 1626,452 Q1627,462 1619,468 Q1611,462 1612,452 Z M1624,456 Q1631,452 1638,456 Q1639,466 1631,472 Q1623,466 1624,456 Z" fill="#c9824a" stroke="#4a2c33" stroke-width="1.2"/>
+    <path d="M1646,460 L1668,460 M1612,482 L1668,482 M1612,494 L1668,494 M1612,506 L1652,506" stroke="#c9824a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M1606,446 L1606,446 M1674,446 L1674,446 M1606,514 L1606,514 M1674,514 L1674,514" stroke="#d98a62" stroke-width="3" stroke-linecap="round"/>
+    <!-- Plakat „Ein Stück in zwei Dateiformaten“: Maske in geschweiften Klammern -->
+    <g transform="translate(-132,0)">
+      <path d="M358,246 L446,246 L446,358 L358,358 Z" fill="#33202a"/>
+      <path d="M358,246.8 L446,246.8" stroke="#d98a62" stroke-width="1.6"/>
+      <path d="M364,252 L440,252 L440,352 L364,352 Z" fill="#6a3e42"/>
+      <path d="M384,270 Q376,270 376,280 L376,290 Q376,296 370,298 Q376,300 376,306 L376,316 Q376,326 384,326 M420,270 Q428,270 428,280 L428,290 Q428,296 434,298 Q428,300 428,306 L428,316 Q428,326 420,326" fill="none" stroke="#e8a16a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M392,286 Q402,282 412,286 Q414,302 402,312 Q390,302 392,286 Z" fill="#e8a16a"/>
+      <path d="M395,294 Q398,290 401,294 Z M403,294 Q406,290 409,294 Z M396,301 Q402,308 408,301 Z" fill="#6a3e42"/>
+      <path d="M374,338 L430,338 M380,345 L424,345" stroke="#d98a62" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <!-- Zuschauerraum -->
+    <path d="M0,800 L1920,800 L1920,1080 L0,1080 Z" fill="url(#boden)"/>
+    <path d="M60,800 L-444,1080 M160,800 L-288,1080 M260,800 L-132,1080 M360,800 L24,1080 M460,800 L180,1080 M560,800 L336,1080 M660,800 L492,1080 M760,800 L648,1080 M860,800 L804,1080 M960,800 L960,1080 M1060,800 L1116,1080 M1160,800 L1272,1080 M1260,800 L1428,1080 M1360,800 L1584,1080 M1460,800 L1740,1080 M1560,800 L1896,1080 M1660,800 L2052,1080 M1760,800 L2208,1080 M1860,800 L2364,1080" stroke="#6a3e42" stroke-width="1.8" opacity="0.45"/>
+    <path d="M0,842 L1920,842 M0,906 L1920,906 M0,1000 L1920,1000" stroke="#6a3e42" stroke-width="1.8" opacity="0.3"/>
+    <ellipse cx="960" cy="834" rx="720" ry="84" fill="url(#lichtfleck)"/>
+    <path d="M556,786 L1364,786 L1364,800 L556,800 Z" fill="#33202a"/>
+    <path d="M436,786 L1484,786 L1484,820 L436,820 Z" fill="url(#buehne-kante)"/>
+    <ellipse cx="960" cy="957" rx="452" ry="15" fill="url(#buehne-schatten)"/>
+  </g>
+  <g id="layer-mid-buehnenrand">
+    <g data-part="rampenlicht">
+      <use href="#buehne-lampenschein" x="620"/><use href="#buehne-lampe" x="620"/><use href="#buehne-lampenkern" x="620"/>
+      <use href="#buehne-lampenschein" x="700"/><use href="#buehne-lampe" x="700"/><use href="#buehne-lampenkern" x="700"/>
+      <use href="#buehne-lampenschein" x="780"/><use href="#buehne-lampe" x="780"/><use href="#buehne-lampenkern" x="780"/>
+      <use href="#buehne-lampenschein" x="860"/><use href="#buehne-lampe" x="860"/><use href="#buehne-lampenkern" x="860"/>
+      <use href="#buehne-lampenschein" x="1060"/><use href="#buehne-lampe" x="1060"/><use href="#buehne-lampenkern" x="1060"/>
+      <use href="#buehne-lampenschein" x="1140"/><use href="#buehne-lampe" x="1140"/><use href="#buehne-lampenkern" x="1140"/>
+      <use href="#buehne-lampenschein" x="1220"/><use href="#buehne-lampe" x="1220"/><use href="#buehne-lampenkern" x="1220"/>
+      <use href="#buehne-lampenschein" x="1300"/><use href="#buehne-lampe" x="1300"/><use href="#buehne-lampenkern" x="1300"/>
+    </g>
+    <path d="M560,568 L1360,568 L1360,790 L560,790 Z" fill="url(#buehne-bruestung)"/>
+    <path d="M560,584 L1360,584 L1360,600 L560,600 Z" fill="#33202a"/>
+    <path d="M560,600.9 L880,600.9 M1040,600.9 L1360,600.9" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M576,764 L576,614 L716,614 M724,764 L724,614 L864,614 M1056,764 L1056,614 L1196,614 M1204,764 L1204,614 L1344,614" fill="none" stroke="#b5665a" stroke-width="1.3" opacity="0.8"/>
+    <path d="M716,614 L716,764 L576,764 M864,614 L864,764 L724,764 M1196,614 L1196,764 L1056,764 M1344,614 L1344,764 L1204,764" fill="none" stroke="#2a181d" stroke-width="1.8"/>
+    <path d="M646,628 L702,689 L646,750 L590,689 Z M794,628 L850,689 L794,750 L738,689 Z M1126,628 L1182,689 L1126,750 L1070,689 Z M1274,628 L1330,689 L1274,750 L1218,689 Z" fill="none" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M560,770 L1360,770 L1360,790 L560,790 Z" fill="#2e1c22"/>
+    <path d="M560,770.6 L1360,770.6" stroke="#b5665a" stroke-width="1.3"/>
+    <path d="M554,568 L1366,568 L1366,584 L554,584 Z" fill="#3a242b"/>
+    <path d="M554,568.8 L1366,568.8" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M554,583.6 L1366,583.6" stroke="#2a181d" stroke-width="1.8"/>
+    <circle cx="559" cy="576" r="5" fill="#c9824a"/><circle cx="1361" cy="576" r="5" fill="#c9824a"/>
+    <use href="#buehne-haube" x="620"/><use href="#buehne-haubenkante" x="620"/>
+    <use href="#buehne-haube" x="700"/><use href="#buehne-haubenkante" x="700"/>
+    <use href="#buehne-haube" x="780"/><use href="#buehne-haubenkante" x="780"/>
+    <use href="#buehne-haube" x="860"/><use href="#buehne-haubenkante" x="860"/>
+    <use href="#buehne-haube" x="1060"/><use href="#buehne-haubenkante" x="1060"/>
+    <use href="#buehne-haube" x="1140"/><use href="#buehne-haubenkante" x="1140"/>
+    <use href="#buehne-haube" x="1220"/><use href="#buehne-haubenkante" x="1220"/>
+    <use href="#buehne-haube" x="1300"/><use href="#buehne-haubenkante" x="1300"/>
+    <path d="M880,692 L880,590 Q960,532 1040,590 L1040,692 Z" fill="#3a242b" stroke="#d98a62" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M919,598 L902,581 M934,591 L924,571 M949,587 L945,566 M971,587 L975,566 M986,591 L996,571 M1001,598 L1018,581 M890,690 L890,600 M1030,690 L1030,600" stroke="#6a3e42" stroke-width="1.8"/>
+    <path d="M887,593 Q960,543 1033,593" fill="none" stroke="#c9824a" stroke-width="2.4"/>
+    <path d="M906,692 L906,606 Q960,566 1014,606 L1014,692 Z" fill="#2a181d"/>
+    <path d="M928,688 L934,670 L959,673 L959,690 Z M992,688 L986,670 L961,673 L961,690 Z" fill="#6a3e42" stroke="#b5665a" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M938,676 L955,678 M937,681 L955,683 M965,678 L982,676 M965,683 L983,681" stroke="#2a181d" stroke-width="1.2"/>
+    <ellipse cx="960" cy="678" rx="30" ry="10" fill="url(#buehne-augenschein)"/>
+    <path d="M880,692 L1040,692 L1040,770 L880,770 Z" fill="#33202a"/>
+    <path d="M880,692.8 L1040,692.8" stroke="#b5665a" stroke-width="1.3"/>
+    <path d="M900,716 L1020,716 M900,730 L1020,730 M900,744 L1020,744" stroke="#2a181d" stroke-width="3" stroke-linecap="round"/>
+    <g data-part="souffleur-augen">
+      <ellipse cx="961" cy="632" rx="26" ry="16" fill="url(#buehne-augenschein)"/>
+      <ellipse cx="950" cy="632" rx="4" ry="5" fill="#7dffb0"/>
+      <ellipse cx="972" cy="632" rx="4" ry="5" fill="#7dffb0"/>
+    </g>
+  </g>
+  <g id="layer-mid-stuhlreihe">
+    <use href="#buehne-stuhlbeine" x="552"/><use href="#buehne-stuhl" x="552"/><use href="#buehne-stuhllinie" x="552"/><use href="#buehne-stuhlkante" x="552"/>
+    <use href="#buehne-stuhlbeine" x="634"/><use href="#buehne-stuhl" x="634"/><use href="#buehne-stuhllinie" x="634"/><use href="#buehne-stuhlkante" x="634"/>
+    <use href="#buehne-stuhlbeine" x="716"/><use href="#buehne-stuhl" x="716"/><use href="#buehne-stuhllinie" x="716"/><use href="#buehne-stuhlkante" x="716"/>
+    <use href="#buehne-stuhlbeine" x="798"/><use href="#buehne-stuhl" x="798"/><use href="#buehne-stuhllinie" x="798"/><use href="#buehne-stuhlkante" x="798"/>
+    <use href="#buehne-stuhlbeine" x="880"/><use href="#buehne-stuhl" x="880"/><use href="#buehne-stuhllinie" x="880"/><use href="#buehne-stuhlkante" x="880"/>
+    <use href="#buehne-stuhlbeine" x="962"/><use href="#buehne-stuhl" x="962"/><use href="#buehne-stuhllinie" x="962"/><use href="#buehne-stuhlkante" x="962"/>
+    <use href="#buehne-stuhlbeine" x="1044"/><use href="#buehne-stuhl" x="1044"/><use href="#buehne-stuhllinie" x="1044"/><use href="#buehne-stuhlkante" x="1044"/>
+    <use href="#buehne-stuhlbeine" x="1126"/><use href="#buehne-stuhl" x="1126"/><use href="#buehne-stuhllinie" x="1126"/><use href="#buehne-stuhlkante" x="1126"/>
+    <use href="#buehne-stuhlbeine" x="1208"/><use href="#buehne-stuhl" x="1208"/><use href="#buehne-stuhllinie" x="1208"/><use href="#buehne-stuhlkante" x="1208"/>
+    <use href="#buehne-stuhlbeine" x="1290"/><use href="#buehne-stuhl" x="1290"/><use href="#buehne-stuhllinie" x="1290"/><use href="#buehne-stuhlkante" x="1290"/>
+    <g transform="rotate(-7 1166 856)">
+      <path d="M1151,852 L1148,822 Q1166,814 1184,822 L1181,852 Z M1136,856 Q1166,847 1196,856 Q1166,864 1136,856 Z" fill="#2e1c22"/>
+      <path d="M1148.6,822 Q1166,815 1183.4,822 M1137,855.4 Q1166,847.6 1195,855.4" fill="none" stroke="#d98a62" stroke-width="1.6"/>
+      <path d="M1150,843 L1182,843" stroke="#c9824a" stroke-width="4"/>
+      <path d="M1172,841 L1178,830 L1182,832 L1177,843 Z" fill="#b5665a"/>
+    </g>
+  </g>
+  <g id="layer-foreground">
+    <path d="M190,-2 C190,226 145,410 118,540 C149,676 180,919 128,1082 L0,1082 C0,919 0,676 0,540 C0,410 0,226 0,-2 Z" fill="#2a181d"/>
+    <path d="M48,-2 C48,226 37,410 30,540 C38,676 45,919 32,1082 L0,1082 C0,919 0,676 0,540 C0,410 0,226 0,-2 Z" fill="url(#buehne-falte-d)"/>
+    <path d="M96,-2 C96,226 74,410 60,540 C76,676 90,919 64,1082 L32,1082 C45,919 38,676 30,540 C37,410 48,226 48,-2 Z" fill="url(#buehne-falte-b)"/>
+    <path d="M144,-2 C144,226 111,410 90,540 C113,676 135,919 96,1082 L64,1082 C90,919 76,676 60,540 C74,410 96,226 96,-2 Z" fill="url(#buehne-falte-d)"/>
+    <path d="M190,-2 C190,226 145,410 118,540 C149,676 180,919 128,1082 L96,1082 C135,919 113,676 90,540 C111,410 144,226 144,-2 Z" fill="url(#buehne-falte-d)"/>
+    <path d="M190,-2 C190,226 145,410 118,540 C149,676 180,919 128,1082 L0,1082 C0,919 0,676 0,540 C0,410 0,226 0,-2 Z" fill="url(#buehne-loge)"/>
+    <path d="M190,-2 C190,226 145,410 118,540 C149,676 180,919 128,1082" fill="none" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M1730,-2 C1730,222 1775,404 1803,532 C1772,670 1740,917 1792,1082 L1920,1082 C1920,917 1920,670 1920,532 C1920,404 1920,222 1920,-2 Z" fill="#2a181d"/>
+    <path d="M1874,-2 C1874,222 1885,404 1891,532 C1883,670 1874,917 1887,1082 L1920,1082 C1920,917 1920,670 1920,532 C1920,404 1920,222 1920,-2 Z" fill="url(#buehne-falte-d)"/>
+    <path d="M1826,-2 C1826,222 1848,404 1861,532 C1845,670 1829,917 1855,1082 L1887,1082 C1874,917 1883,670 1891,532 C1885,404 1874,222 1874,-2 Z" fill="url(#buehne-falte-d)"/>
+    <path d="M1778,-2 C1778,222 1811,404 1832,532 C1808,670 1783,917 1823,1082 L1855,1082 C1829,917 1845,670 1861,532 C1848,404 1826,222 1826,-2 Z" fill="url(#buehne-falte-b)"/>
+    <path d="M1730,-2 C1730,222 1775,404 1803,532 C1772,670 1740,917 1792,1082 L1823,1082 C1783,917 1808,670 1832,532 C1811,404 1778,222 1778,-2 Z" fill="url(#buehne-falte-d)"/>
+    <path d="M1730,-2 C1730,222 1775,404 1803,532 C1772,670 1740,917 1792,1082 L1920,1082 C1920,917 1920,670 1920,532 C1920,404 1920,222 1920,-2 Z" fill="url(#buehne-loge)"/>
+    <path d="M1730,-2 C1730,222 1775,404 1803,532 C1772,670 1740,917 1792,1082" fill="none" stroke="#d98a62" stroke-width="1.6"/>
+    <path d="M0,520 Q66,560 124,540 M1920,512 Q1854,552 1796,532" fill="none" stroke="#c9824a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M4,523 Q66,556 120,539 M1916,515 Q1854,548 1800,531" fill="none" stroke="#d98a62" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="126" cy="544" r="8" fill="#c9824a" stroke="#d98a62" stroke-width="1.3"/>
+    <path d="M126,550 L133,564 L137,594 Q126,602 115,594 L119,564 Z" fill="#c9824a" stroke="#d98a62" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M120,570 L119,594 M126,570 L126,598 M132,570 L133,594" stroke="#8a5530" stroke-width="1.4"/>
+    <circle cx="1794" cy="536" r="8" fill="#c9824a" stroke="#d98a62" stroke-width="1.3"/>
+    <path d="M1794,542 L1801,556 L1805,586 Q1794,594 1783,586 L1787,556 Z" fill="#c9824a" stroke="#d98a62" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M1788,562 L1787,586 M1794,562 L1794,590 M1800,562 L1801,586" stroke="#8a5530" stroke-width="1.4"/>
+    <rect x="0" y="0" width="1920" height="1080" fill="url(#vignette)"/>
+  </g>
+  <g id="hotspots">
+    <path id="hotspot-tuer-foyer" d="M200,802 L200,560 Q270,500 340,560 L340,802 Z" fill="transparent"/>
+    <rect id="hotspot-schild-erzaehlung" x="1600" y="440" width="80" height="80" fill="transparent"/>
+    <rect id="hotspot-vorhang" x="520" y="170" width="880" height="430" fill="transparent"/>
+    <rect id="hotspot-scheinwerfer" x="1500" y="80" width="100" height="120" fill="transparent"/>
+    <path id="hotspot-souffleurkasten" d="M880,692 L880,590 Q960,532 1040,590 L1040,692 Z" fill="transparent"/>
+  </g>
+</svg>

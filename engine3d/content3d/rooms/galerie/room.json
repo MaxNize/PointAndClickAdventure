@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "id": "galerie",
+  "name": "Saal der Tiefe",
+  "walkable": {
+    "outer": [
+      [355, 30],
+      [485, 30],
+      [485, 95],
+      [660, 95],
+      [660, -90],
+      [780, -180],
+      [780, -2400],
+      [1140, -2400],
+      [1140, -180],
+      [1025, -90],
+      [1025, 205],
+      [1145, 205],
+      [1145, 95],
+      [1435, 95],
+      [1435, 30],
+      [1565, 30],
+      [1565, 1380],
+      [1650, 1390],
+      [1650, 1650],
+      [1450, 1650],
+      [1450, 1770],
+      [1530, 1790],
+      [1530, 1940],
+      [420, 1940],
+      [420, 1760],
+      [355, 1740]
+    ],
+    "holes": [
+      [[1100, 395], [1370, 395], [1370, 605], [1100, 605]],
+      [[610, 655], [920, 655], [920, 885], [610, 885]],
+      [[845, 965], [1175, 965], [1175, 1175], [845, 1175]],
+      [[425, 1100], [635, 1100], [635, 1290], [425, 1290]],
+      [[1275, 1085], [1525, 1085], [1525, 1285], [1275, 1285]]
+    ]
+  },
+  "depth": { "far": { "y": 0, "scale": 1 }, "near": { "y": 1080, "scale": 1 } },
+  "spawns": { "von-foyer": { "x": 520, "y": 1570, "facing": "right" } },
+  "layers": { "layer-mid-statue-links": { "baseline": 830 }, "layer-mid-statue-rechts": { "baseline": 930 } },
+  "animations": [
+    {
+      "part": "lichtkegel",
+      "duration": 6,
+      "keyframes": [
+        { "t": 0, "opacity": 0.65 },
+        { "t": 3, "opacity": 1, "ease": "inOut" },
+        { "t": 6, "opacity": 0.65, "ease": "inOut" }
+      ]
+    },
+    {
+      "part": "kordel",
+      "duration": 4,
+      "origin": [388, 968],
+      "keyframes": [
+        { "t": 0, "rotate": 0 },
+        { "t": 1, "rotate": 0.8, "ease": "linear" },
+        { "t": 3, "rotate": -0.8, "ease": "linear" },
+        { "t": 4, "rotate": 0, "ease": "linear" }
+      ]
+    },
+    {
+      "part": "staub",
+      "duration": 8,
+      "keyframes": [
+        { "t": 0, "y": 0, "opacity": 0.35 },
+        { "t": 4, "y": 26, "opacity": 0.9, "ease": "inOut" },
+        { "t": 8, "y": 0, "opacity": 0.35, "ease": "inOut" }
+      ]
+    },
+    {
+      "part": "augen",
+      "duration": 5,
+      "origin": [451, 360],
+      "keyframes": [
+        { "t": 0, "scaleY": 1 },
+        { "t": 4.5, "scaleY": 1 },
+        { "t": 4.6, "scaleY": 0.1, "ease": "in" },
+        { "t": 4.75, "scaleY": 1, "ease": "out" },
+        { "t": 5, "scaleY": 1 }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-tuer-foyer": {
+      "name": "Zur Rotunde",
+      "walkTo": { "x": 385, "y": 1600 },
+      "facing": "left",
+      "exit": { "room": "foyer", "spawn": "von-galerie" },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Der Weg zurück in die Rotunde. Ein Linksklick, und ich bin weg. Ausgänge brauchen keine Klinke, nur ein „exit“."
+          }
+        ],
+        "open": [{ "type": "say", "text": "Steht schon offen. In diesem Museum klemmt nur die Siegelpresse." }]
+      }
+    },
+    "hotspot-schild-tiefe": {
+      "name": "Museumsschild",
+      "walkTo": { "x": 440, "y": 1440 },
+      "facing": "left",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Saal der Tiefe: fünfzehn Meter, alle echt. Dass Sie hinten kleiner aussehen, heißt Entfernung, nicht Diät.“"
+          },
+          {
+            "type": "say",
+            "text": "„Exponat: Rahmen, Eiche, vergoldet. Das Bild darin ist begehbar. Bitte Füße abtreten, vorher und nachher.“"
+          },
+          {
+            "type": "say",
+            "text": "„Klicken Sie ruhig auf Wand oder Decke. Die Engine schickt Sie zum nächsten begehbaren Punkt. Kletterkurse bieten wir nicht an.“"
+          }
+        ],
+        "take": [{ "type": "say", "text": "Festgeschraubt. Und es hat ja recht." }]
+      }
+    },
+    "hotspot-gemaelde": {
+      "name": "Gemälde „Fluchtpunkt“",
+      "walkTo": { "x": 820, "y": 260 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Fluchtpunkt“, Öl auf vielen Leinwänden: Hinter dem Rahmen geht es vierzig Meter weiter. Drei Wanderer, alle gleich groß."
+          },
+          { "type": "say", "text": "Der hinterste ist nicht klein, nur weit weg. Kenne ich." },
+          {
+            "type": "say",
+            "text": "Exponat: hotspot.facing. Ich drehe mich brav zum Bild, weil es so in der room.json steht."
+          }
+        ],
+        "take": [
+          { "type": "say", "text": "Zu groß fürs Inventar." },
+          {
+            "type": "say",
+            "speaker": "kolben",
+            "text": "Finger weg! Das ist ein SVG-Original. Handgezeichnet, Pfad für Pfad."
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "galerie.im-bild-gewesen" },
+            "then": [
+              { "type": "say", "text": "Noch eine Runde Abendsonne." },
+              { "type": "startCutscene", "cutscene": "ins-bild" }
+            ],
+            "else": [
+              { "type": "say", "text": "Die Schwelle ist niedrig, die Farbe ist trocken. Ich gehe mal hinein." },
+              { "type": "startCutscene", "cutscene": "ins-bild" },
+              { "type": "setFlag", "flag": "galerie.im-bild-gewesen" },
+              { "type": "say", "text": "Hier riecht es nach Terpentin und Sommer." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-vitrine-1": {
+      "name": "Vitrine mit Riesenstiefel",
+      "walkTo": { "x": 1040, "y": 520 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Ein Riesenstiefel. Laut Schild gehörte er einem Zwerg, der ganz vorne stand." }
+        ],
+        "open": [
+          {
+            "type": "say",
+            "text": "Abgeschlossen. Vitrinen sind Löcher in der begehbaren Fläche: Ich laufe drumherum, nie hindurch."
+          }
+        ],
+        "take": [{ "type": "say", "text": "Durch Glas greifen kann die Engine nicht. Bitte kein Ticket schreiben." }]
+      }
+    },
+    "hotspot-vitrine-2": {
+      "name": "Vitrine mit Kompass",
+      "walkTo": { "x": 975, "y": 800 },
+      "facing": "left",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Der Kompass der Wegsuche. Seine Nadel zeigt nie zum Ziel, sondern immer zur nächsten Ecke um die Vitrine herum."
+          }
+        ],
+        "open": [
+          {
+            "type": "say",
+            "text": "Zu. Für die Wegsuche sind Vitrinen Löcher in der begehbaren Fläche. Sehr gläserne Löcher."
+          }
+        ],
+        "take": [{ "type": "say", "text": "Ich finde den Weg auch ohne. Die Engine rechnet ihn mir aus." }]
+      }
+    },
+    "hotspot-vitrine-3": {
+      "name": "Vitrine mit Lineal",
+      "walkTo": { "x": 800, "y": 1090 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Das Lineal, mit dem die Basislinien der Statuen gezogen wurden. Wer davor steht, verdeckt die Statue. Wer dahinter steht, wird verdeckt."
+          }
+        ],
+        "open": [
+          {
+            "type": "say",
+            "text": "Verschlossen. Vitrinen sind Löcher in der begehbaren Fläche, mit Glasdeckel, damit niemand hineinfällt."
+          }
+        ],
+        "take": [
+          {
+            "type": "say",
+            "text": "Nachmessen ist nicht nötig. Die Basislinie steht noch in der room.json: 930, nur fragt sie keiner mehr."
+          }
+        ]
+      }
+    },
+    "hotspot-bueste": {
+      "name": "Büste von Professor Polygon",
+      "walkTo": { "x": 1420, "y": 1850 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Professor Polygon, Erfinder der begehbaren Fläche. Sogar seine Nase hat nur drei Ecken."
+          },
+          {
+            "type": "say",
+            "text": "Er dreht den Kopf nach jedem, der vorbeigeht. Dabei ist er hohl, das ist nur seine Gussform."
+          }
+        ],
+        "talk": [
+          { "type": "say", "text": "Guten Tag, Herr Professor. Schöne Ecken haben Sie." },
+          { "type": "wait", "ms": 900 },
+          { "type": "say", "text": "…" },
+          {
+            "type": "say",
+            "speaker": "kolben",
+            "text": "Er antwortet nicht. Sprechen darf nur, wer eine character.json hat. Er hat nur einen Sockel."
+          }
+        ],
+        "use": [{ "type": "say", "text": "Ich will ihm den Kopf tätscheln und greife hinein. Tiefgründig, der Mann." }]
+      }
+    },
+    "hotspot-rahmen-rueckseite": {
+      "name": "Rückseite des Rahmens",
+      "walkTo": { "x": 850, "y": -330 },
+      "facing": "front",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Von hier aus hängt der ganze Saal im Rahmen. Frau Kolben macht sich gut als Stillleben."
+          }
+        ],
+        "use": [
+          { "type": "say", "text": "Zurück ins Museum. Da ist wenigstens die Tapete trocken." },
+          { "type": "startCutscene", "cutscene": "aus-dem-bild" },
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "galerie.farbe-am-schuh" } },
+            "then": [
+              { "type": "setFlag", "flag": "galerie.farbe-am-schuh" },
+              {
+                "type": "say",
+                "speaker": "kolben",
+                "text": "Sie haben Farbe am Schuh. Macht nichts, das gilt jetzt als Leihgabe."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-wanderer-vorn": {
+      "name": "Erster Wanderer",
+      "walkTo": { "x": 860, "y": -1040 },
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Öl, dick aufgetragen. Er macht seit der Grundierung denselben Schritt." }],
+        "talk": [
+          { "type": "say", "text": "Guten Abend. Ist es noch weit?" },
+          { "type": "wait", "ms": 900 },
+          { "type": "say", "text": "…" },
+          { "type": "say", "text": "Er überlegt noch. Seit ungefähr hundert Jahren." }
+        ]
+      }
+    },
+    "hotspot-wanderer-mitte": {
+      "name": "Zweiter Wanderer",
+      "walkTo": { "x": 1110, "y": -2040 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Genauso groß wie der erste. Der dritte auch, aber den hole ich nie ein: Der Weg endet am Fluchtpunkt, und der liegt außerhalb der begehbaren Fläche."
+          }
+        ],
+        "talk": [{ "type": "say", "text": "Er sieht nur die Sonne. Ich will nicht stören." }]
+      }
+    }
+  },
+  "items": [{ "item": "siegel", "x": 1085, "y": 140, "walkTo": { "x": 965, "y": 215 } }],
+  "characters": [
+    {
+      "character": "kolben",
+      "x": 680,
+      "y": 1735,
+      "facing": "right",
+      "walkTo": { "x": 830, "y": 1750 },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Frau Kolben betrachtet den Saal, als hätte sie die Perspektive persönlich erfunden."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "item.galerie.siegel.taken" },
+            "then": [
+              {
+                "type": "say",
+                "speaker": "kolben",
+                "text": "Ein Siegel haben Sie, drei fehlen. Und Hubert ist in der Werkstatt. Falls Sie ihn suchen. Niemand sucht Hubert."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "speaker": "kolben",
+                "text": "Das Siegel liegt ganz hinten im Licht. Klicken Sie einfach hin, die Wegsuche führt Sie um alle fünf Hindernisse herum."
+              },
+              {
+                "type": "say",
+                "speaker": "kolben",
+                "text": "Nehmen dürfen Sie es ohne Formular. Die Engine merkt sich das von selbst."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "hubert",
+      "x": 1400,
+      "y": 1540,
+      "facing": "left",
+      "walkTo": { "x": 1260, "y": 1590 },
+      "visibleIf": { "not": { "flag": "hubert.in-werkstatt" } },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Hubert, der Hausmeister. Er fegt, als hätte der Boden ihm etwas getan." }],
+        "talk": [
+          {
+            "type": "say",
+            "speaker": "hubert",
+            "text": "Keine Zeit. Die Presse quietscht, und meine Ölkanne ist weg."
+          }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "galerie.besucht" } },
+      "then": [
+        { "type": "setFlag", "flag": "galerie.besucht" },
+        {
+          "type": "say",
+          "speaker": "kolben",
+          "text": "Willkommen im Saal der Tiefe! Hier zeigt die Engine, wie weit weg weit weg ist."
+        },
+        {
+          "type": "say",
+          "speaker": "kolben",
+          "text": "Gehen Sie ruhig nach hinten, es sind echte fünfzehn Meter. Geschrumpft wird hier niemand mehr, das war eine Sparmaßnahme."
+        },
+        {
+          "type": "say",
+          "speaker": "kolben",
+          "text": "Das große Gemälde dort hinten bitte nicht anfassen. Hineinsteigen steht nicht in der Hausordnung, das hat niemand kommen sehen."
+        },
+        { "type": "startCutscene", "cutscene": "hubert-rundgang" }
+      ]
+    }
+  ]
+}

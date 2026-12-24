@@ -1,0 +1,950 @@
+{
+ "einheit": "1 Einheit = 0,5 cm. x nach rechts, y zur Kamera, Kasten = [x0, x1, y0, y1, hUnten_cm, hOben_cm]. drehung = Grad um die Mitte des Kastens, von oben gesehen im Uhrzeigersinn. rahmen und kamera in Metern, wandern nach world3d/<raum>/base.json. sequenzen: walkTo mit x/y in der Reihenfolge der Datei.",
+ "tueren": {
+  "tuer-galerie": {
+   "foyer": "hotspot-tuer-galerie",
+   "galerie": "hotspot-tuer-foyer",
+   "winkel": -62,
+   "mitte": [0.702, 0, 3.183],
+   "offen": true,
+   "seite": 0,
+   "fluegel": -100,
+   "platz": {
+    "foyer": {
+     "at": [140.4, 636.6],
+     "rotationY": 62
+    },
+    "galerie": {
+     "at": [160.058, 1599.933],
+     "rotationY": -90
+    }
+   }
+  },
+  "tuer-werkstatt": {
+   "foyer": "hotspot-tuer-werkstatt",
+   "werkstatt": "hotspot-tuer-foyer",
+   "winkel": -32,
+   "mitte": [2.82, 0, 0.912],
+   "offen": false,
+   "seite": 1,
+   "fluegel": -100,
+   "platz": {
+    "foyer": {
+     "at": [564, 182.4],
+     "rotationY": 32
+    },
+    "werkstatt": {
+     "at": [2000.096, 300.088],
+     "rotationY": 90
+    }
+   }
+  },
+  "tuer-maschinenraum": {
+   "foyer": "hotspot-tuer-maschinenraum",
+   "maschinenraum": "hotspot-tuer-foyer",
+   "winkel": 62,
+   "mitte": [11.298, 0, 3.183],
+   "offen": false,
+   "seite": 0,
+   "fluegel": 100,
+   "platz": {
+    "foyer": {
+     "at": [2259.6, 636.6],
+     "rotationY": -62
+    },
+    "maschinenraum": {
+     "at": [1999.852, 299.988],
+     "rotationY": 90
+    }
+   }
+  },
+  "tuer-buehne": {
+   "foyer": "hotspot-tuer-buehne",
+   "buehne": "hotspot-tuer-foyer",
+   "winkel": 32,
+   "mitte": [9.18, 0, 0.912],
+   "offen": false,
+   "seite": -1,
+   "fluegel": 100,
+   "platz": {
+    "foyer": {
+     "at": [1836, 182.4],
+     "rotationY": -32
+    },
+    "buehne": {
+     "at": [79.156, 577.929],
+     "rotationY": -117.759
+    }
+   }
+  }
+ },
+ "sequenzen": {
+  "intro": {
+   "raum": "foyer",
+   "walkTo": [
+    [1290, 1350],
+    [1545, 520]
+   ]
+  },
+  "finale": {
+   "raum": "foyer",
+   "walkTo": [
+    [740, 1300]
+   ]
+  },
+  "hubert-rundgang": {
+   "raum": "galerie",
+   "walkTo": [
+    [1370, 1450],
+    [1310, 950],
+    [1622, 1560]
+   ]
+  },
+  "theaterstueck": {
+   "raum": "buehne",
+   "walkTo": [
+    [760, 420],
+    [1765, 965]
+   ]
+  },
+  "ins-bild": {
+   "raum": "galerie",
+   "walkTo": [
+    [840, 120],
+    [840, -60],
+    [840, -700]
+   ]
+  },
+  "aus-dem-bild": {
+   "raum": "galerie",
+   "walkTo": [
+    [850, -60],
+    [850, 150],
+    [820, 330]
+   ]
+  }
+ },
+ "foyer": {
+  "hoehe_cm": 1050,
+  "rahmen": {
+   "position": [0, 0, 0],
+   "rotationY": 0,
+   "umriss": [
+    [1200, 0],
+    [1408, 18],
+    [1610, 72],
+    [1800, 161],
+    [1971, 281],
+    [2119, 429],
+    [2239, 600],
+    [2328, 790],
+    [2382, 992],
+    [2400, 1200],
+    [2382, 1408],
+    [2328, 1610],
+    [2239, 1800],
+    [2119, 1971],
+    [1971, 2119],
+    [1800, 2239],
+    [1610, 2328],
+    [1408, 2382],
+    [1200, 2400],
+    [992, 2382],
+    [790, 2328],
+    [600, 2239],
+    [429, 2119],
+    [281, 1971],
+    [161, 1800],
+    [72, 1610],
+    [18, 1408],
+    [0, 1200],
+    [18, 992],
+    [72, 790],
+    [161, 600],
+    [281, 429],
+    [429, 281],
+    [600, 161],
+    [790, 72],
+    [992, 18]
+   ]
+  },
+  "kamera": {
+   "position": [6, 2.2, 13.5],
+   "target": [6, 2.35, 0],
+   "fov": 40,
+   "folgen": { "mitte": 6, "totzone": 2.6, "faktor": 0.35 }
+  },
+  "walkable": {
+   "outer": [
+    [95, 965],
+    [138, 814],
+    [202, 669],
+    [286, 536],
+    [387, 415],
+    [504, 310],
+    [635, 221],
+    [777, 152],
+    [927, 104],
+    [1062, 78],
+    [1200, 70],
+    [1338, 78],
+    [1473, 104],
+    [1623, 152],
+    [1765, 221],
+    [1896, 310],
+    [2013, 415],
+    [2114, 536],
+    [2198, 669],
+    [2262, 814],
+    [2305, 965],
+    [2330, 1480],
+    [70, 1480]
+   ],
+   "holes": [
+    [
+     [1417, 1150],
+     [1290, 1277],
+     [1110, 1277],
+     [983, 1150],
+     [983, 970],
+     [1110, 843],
+     [1290, 843],
+     [1417, 970]
+    ],
+    [
+     [560, 575],
+     [528, 607],
+     [482, 607],
+     [450, 575],
+     [450, 529],
+     [482, 497],
+     [528, 497],
+     [560, 529]
+    ],
+    [
+     [1950, 575],
+     [1918, 607],
+     [1872, 607],
+     [1840, 575],
+     [1840, 529],
+     [1872, 497],
+     [1918, 497],
+     [1950, 529]
+    ]
+   ]
+  },
+  "spawns": {
+   "start": { "x": 935, "y": 1345, "facing": "back" },
+   "von-galerie": { "x": 430, "y": 774, "facing": "front" },
+   "von-werkstatt": { "x": 650, "y": 465, "facing": "front" },
+   "von-buehne": { "x": 1750, "y": 465, "facing": "front" },
+   "von-maschinenraum": { "x": 1970, "y": 774, "facing": "front" }
+  },
+  "layers": { "layer-mid-saeule-links": 820, "layer-mid-saeule-rechts": 820, "layer-mid-brunnen": 900 },
+  "hotspots": {
+   "hotspot-tuer-galerie": {
+    "walkTo": [360, 690],
+    "facing": "back",
+    "box": [39, 259, 631, 651, 0, 235],
+    "drehung": -62
+   },
+   "hotspot-tuer-werkstatt": {
+    "walkTo": [790, 420],
+    "facing": "back",
+    "box": [459, 679, 181, 201, 0, 235],
+    "drehung": -32
+   },
+   "hotspot-tuer-buehne": {
+    "walkTo": [1610, 420],
+    "facing": "back",
+    "box": [1721, 1941, 181, 201, 0, 235],
+    "drehung": 32
+   },
+   "hotspot-tuer-maschinenraum": {
+    "walkTo": [2040, 690],
+    "facing": "back",
+    "box": [2141, 2361, 631, 651, 0, 235],
+    "drehung": 62
+   },
+   "hotspot-schild-foyer": {
+    "walkTo": [1950, 605],
+    "facing": "back",
+    "box": [2073, 2185, 443, 453, 130, 192],
+    "drehung": 51
+   },
+   "hotspot-siegeltafel": {
+    "walkTo": [820, 300],
+    "facing": "back",
+    "box": [990, 1410, 0, 32, 322, 400]
+   },
+   "hotspot-tor": {
+    "walkTo": [1660, 1310],
+    "facing": "back",
+    "box": [910, 1490, 0, 50, 0, 305]
+   },
+   "hotspot-brunnen": {
+    "walkTo": [850, 1200],
+    "facing": "right",
+    "box": [1000, 1400, 860, 1260, 0, 165]
+   }
+  },
+  "items": {},
+  "characters": {
+   "kolben": {
+    "at": [1545, 520],
+    "facing": "left",
+    "walkTo": [1420, 660],
+    "breite_cm": 60,
+    "hoehe_cm": 159
+   },
+   "vita": {
+    "at": [620, 1140],
+    "facing": "right",
+    "walkTo": [770, 1170],
+    "breite_cm": 60,
+    "hoehe_cm": 162
+   }
+  },
+  "objekte": {
+   "brunnenbecken (Mitte 1200/1060, r 100 cm)": [1000, 1400, 860, 1260, 0, 48],
+   "brunnen-schale und putto": [1150, 1250, 1015, 1105, 48, 165],
+   "saeule-links": [455, 555, 502, 602, 0, 520],
+   "saeule-rechts": [1845, 1945, 502, 602, 0, 520],
+   "kronleuchter (Aufhaengung 1050 cm)": [1020, 1380, 720, 1080, 470, 600],
+   "partyhut": [1182, 1218, 1042, 1078, 163, 194],
+   "gelaender-links": [140, 460, 1570, 1630, 0, 95],
+   "gelaender-rechts": [1940, 2260, 1570, 1630, 0, 95],
+   "fackel-links": [801, 831, 64, 104, 185, 265],
+   "fackel-rechts": [1569, 1599, 64, 104, 185, 265]
+  }
+ },
+ "galerie": {
+  "hoehe_cm": 480,
+  "rahmen": {
+   "position": [-2.347, 0, 10.622],
+   "rotationY": 152,
+   "umriss": [
+    [240, 0],
+    [1680, 0],
+    [1680, 3000],
+    [240, 3000]
+   ],
+   "boden": [
+    { "flaeche": [[600, 0], [1320, 0], [1320, 80], [600, 80]], "von": { "y": 80, "h": 0 }, "bis": { "y": 0, "h": 0.22 }, "stufen": 2 },
+    { "flaeche": [[100, -3700], [1820, -3700], [1820, 0], [100, 0]], "h": 0.22 }
+   ]
+  },
+  "kamera": {
+   "position": [4.8, 2.2, 15.2],
+   "target": [4.8, 1.6, 5],
+   "fov": 40,
+   "folgen": {
+    "mitte": 4.8,
+    "totzone": 3.6,
+    "faktor": 0.25,
+    "vor": { "ab": 1400, "faktor": 0.2 }
+   }
+  },
+  "anbau": {
+   "bild": {
+    "flaeche": [[100, -3700], [1820, -3700], [1820, 0], [100, 0]],
+    "hoehe_cm": 600,
+    "oeffnung": { "von": [620, 0], "bis": [1300, 0], "h": [22, 316] },
+    "gieren": 8,
+    "ansicht": "im-bild",
+    "kamera": {
+     "position": [5.7, 1.9, -8.9],
+     "target": [4.7, 1.5, -3.5],
+     "fov": 40,
+     "folgen": { "mitte": 4.7, "totzone": 0, "faktor": 0, "vor": { "ab": -700, "faktor": 1, "blick": true } }
+    }
+   }
+  },
+  "walkable": {
+   "outer": [
+    [355, 30],
+    [485, 30],
+    [485, 95],
+    [660, 95],
+    [660, -90],
+    [780, -180],
+    [780, -2400],
+    [1140, -2400],
+    [1140, -180],
+    [1025, -90],
+    [1025, 205],
+    [1145, 205],
+    [1145, 95],
+    [1435, 95],
+    [1435, 30],
+    [1565, 30],
+    [1565, 1380],
+    [1650, 1390],
+    [1650, 1650],
+    [1450, 1650],
+    [1450, 1770],
+    [1530, 1790],
+    [1530, 1940],
+    [420, 1940],
+    [420, 1760],
+    [355, 1740]
+   ],
+   "holes": [
+    [
+     [1100, 395],
+     [1370, 395],
+     [1370, 605],
+     [1100, 605]
+    ],
+    [
+     [610, 655],
+     [920, 655],
+     [920, 885],
+     [610, 885]
+    ],
+    [
+     [845, 965],
+     [1175, 965],
+     [1175, 1175],
+     [845, 1175]
+    ],
+    [
+     [425, 1100],
+     [635, 1100],
+     [635, 1290],
+     [425, 1290]
+    ],
+    [
+     [1275, 1085],
+     [1525, 1085],
+     [1525, 1285],
+     [1275, 1285]
+    ]
+   ]
+  },
+  "spawns": {
+   "von-foyer": { "x": 520, "y": 1570, "facing": "right" }
+  },
+  "layers": { "layer-mid-statue-links": 830, "layer-mid-statue-rechts": 930 },
+  "hotspots": {
+   "hotspot-tuer-foyer": {
+    "walkTo": [385, 1600],
+    "facing": "left",
+    "box": [230, 250, 1490, 1710, 0, 235]
+   },
+   "hotspot-schild-tiefe": {
+    "walkTo": [440, 1440],
+    "facing": "left",
+    "box": [272, 284, 1364, 1476, 130, 192],
+    "drehung": -40
+   },
+   "hotspot-gemaelde": {
+    "walkTo": [820, 260],
+    "facing": "back",
+    "box": [552, 1368, 20, 60, 0, 350]
+   },
+   "hotspot-rahmen-rueckseite": {
+    "walkTo": [850, -330],
+    "facing": "front",
+    "box": [620, 1300, -30, -18, 22, 316]
+   },
+   "hotspot-wanderer-vorn": {
+    "walkTo": [860, -1040],
+    "facing": "left",
+    "box": [690, 770, -1130, -1070, 22, 192]
+   },
+   "hotspot-wanderer-mitte": {
+    "walkTo": [1110, -2040],
+    "facing": "right",
+    "box": [1400, 1480, -2130, -2070, 22, 192]
+   },
+   "hotspot-vitrine-1": {
+    "walkTo": [1040, 520],
+    "facing": "right",
+    "box": [1105, 1365, 400, 600, 0, 105]
+   },
+   "hotspot-vitrine-2": {
+    "walkTo": [975, 800],
+    "facing": "left",
+    "box": [615, 915, 660, 880, 0, 105]
+   },
+   "hotspot-vitrine-3": {
+    "walkTo": [800, 1090],
+    "facing": "right",
+    "box": [850, 1170, 970, 1170, 0, 100]
+   },
+   "hotspot-bueste": {
+    "walkTo": [1420, 1850],
+    "facing": "right",
+    "box": [1528, 1652, 1826, 1894, 105, 200],
+    "drehung": 28
+   }
+  },
+  "items": {
+   "siegel": {
+    "at": [1085, 140],
+    "walkTo": [965, 215],
+    "box": [1055, 1115, 126, 154, 70, 104]
+   }
+  },
+  "characters": {
+   "kolben": {
+    "at": [680, 1735],
+    "facing": "right",
+    "walkTo": [830, 1750],
+    "breite_cm": 60,
+    "hoehe_cm": 159
+   },
+   "hubert": {
+    "at": [1400, 1540],
+    "facing": "left",
+    "walkTo": [1260, 1590],
+    "breite_cm": 85,
+    "hoehe_cm": 197
+   }
+  },
+  "objekte": {
+   "siegelpodest": [1041, 1129, 96, 184, 0, 70],
+   "statue-links Der Perspektivist": [430, 630, 1105, 1285, 0, 260],
+   "statue-rechts Goettin der Geometrie": [1280, 1520, 1090, 1280, 0, 275],
+   "samtvorhang (an Messingarm, rechte Wand)": [1475, 1680, 1690, 1730, 0, 330],
+   "kordel (Pfosten 370 und 560)": [360, 570, 2052, 2068, 0, 80],
+   "palme": [260, 360, 2050, 2150, 0, 190],
+   "portraet-gruenderin": [240, 252, 1295, 1475, 210, 330],
+   "stillleben": [1370, 1606, 0, 12, 165, 255],
+   "oberlicht (Oeffnung in der Decke)": [944, 1224, 60, 360, 470, 480],
+   "gurtbogen-links": [240, 330, 1300, 1352, 0, 480],
+   "gurtbogen-rechts": [1590, 1680, 1300, 1352, 0, 480],
+   "gurtbogen-oben (Unterkante 403 cm)": [330, 1590, 1300, 1352, 403, 480]
+  }
+ },
+ "werkstatt": {
+  "hoehe_cm": 440,
+  "walkable": {
+   "outer": [
+    [130, 150],
+    [375, 150],
+    [375, 60],
+    [478, 60],
+    [478, 195],
+    [705, 195],
+    [705, 160],
+    [820, 160],
+    [820, 55],
+    [1228, 55],
+    [1228, 245],
+    [1590, 245],
+    [1590, 175],
+    [1870, 175],
+    [1870, 755],
+    [1705, 755],
+    [1705, 1030],
+    [450, 1030],
+    [450, 855],
+    [50, 855],
+    [50, 565],
+    [130, 565]
+   ],
+   "holes": [
+    [
+     [580, 230],
+     [1180, 230],
+     [1180, 490],
+     [580, 490]
+    ]
+   ]
+  },
+  "spawns": {
+   "von-foyer": { "x": 1550, "y": 262, "facing": "left" }
+  },
+  "layers": { "layer-mid-werkbank": 450 },
+  "hotspots": {
+   "hotspot-tuer-foyer": {
+    "walkTo": [1800, 300],
+    "facing": "right",
+    "box": [1915, 1925, 190, 410, 0, 235]
+   },
+   "hotspot-schild-dinge": {
+    "walkTo": [960, 560],
+    "facing": "back",
+    "box": [900, 1020, 0, 10, 198, 236]
+   },
+   "hotspot-spender": {
+    "walkTo": [415, 130],
+    "facing": "left",
+    "box": [166, 346, 0, 100, 66, 198]
+   },
+   "hotspot-fass": {
+    "walkTo": [455, 150],
+    "facing": "right",
+    "box": [518, 662, 18, 162, 0, 96]
+   },
+   "hotspot-siegelpresse": {
+    "walkTo": [1550, 262],
+    "facing": "back",
+    "box": [1268, 1532, 40, 200, 0, 240]
+   }
+  },
+  "items": {
+   "oelkanne": {
+    "at": [540, 600],
+    "walkTo": [450, 600],
+    "box": [525, 555, 585, 615, 0, 32]
+   }
+  },
+  "characters": {
+   "kolben": {
+    "at": [280, 640],
+    "facing": "right",
+    "walkTo": [390, 650],
+    "breite_cm": 60,
+    "hoehe_cm": 159
+   },
+   "hubert": {
+    "at": [1590, 660],
+    "facing": "left",
+    "walkTo": [1460, 670],
+    "breite_cm": 85,
+    "hoehe_cm": 197
+   }
+  },
+  "objekte": {
+   "wandpfeiler-links": [0, 40, 0, 40, 0, 440],
+   "wandpfeiler-rechts": [1880, 1920, 0, 40, 0, 440],
+   "deckenbalken": [0, 1920, 60, 110, 400, 424],
+   "balken-quer (3, x 320/960/1600)": [300, 340, 0, 1080, 412, 440],
+   "rohrleitung": [40, 1400, 14, 42, 375, 389],
+   "fallrohr-zur-presse": [1388, 1412, 50, 140, 240, 389],
+   "manometer-fallrohr": [1414, 1446, 90, 110, 300, 316],
+   "bogenfenster": [700, 1220, -60, 0, 245, 385],
+   "fensterbank": [680, 1240, 0, 56, 234, 245],
+   "hohes-regal (linke Wand)": [0, 80, 250, 520, 0, 275],
+   "zahnrad-wand (Mitte 470/306 cm, r 48)": [374, 566, 20, 44, 258, 354],
+   "lagerbock": [404, 536, 0, 50, 240, 252],
+   "riemen": [235, 480, 26, 38, 195, 310],
+   "bauplan": [566, 700, 0, 6, 284, 338],
+   "regal-links": [520, 688, 0, 50, 184, 228],
+   "regal-rechts": [1226, 1262, 0, 40, 192, 224],
+   "uhr": [1284, 1356, 0, 20, 310, 346],
+   "werkzeugwand": [612, 946, 0, 16, 88, 184],
+   "schattenbrett": [962, 1200, 0, 16, 92, 178],
+   "zahnradkiste": [680, 776, 20, 116, 0, 54],
+   "werkbank (Platte 90 cm)": [620, 1140, 270, 450, 0, 90],
+   "schraubstock": [660, 770, 320, 400, 90, 122],
+   "uhrwerkvogel": [840, 930, 330, 400, 90, 130],
+   "spind": [1610, 1730, 0, 100, 0, 185],
+   "kistenstapel": [1770, 1910, 10, 130, 0, 115],
+   "wegweiser (Ausleger)": [1850, 1920, 176, 184, 245, 275],
+   "vordergrundkiste": [235, 405, 900, 1060, 0, 75],
+   "kisten-rechts-vorn": [1750, 1910, 800, 980, 0, 80],
+   "kette-mit-haken": [1630, 1650, 850, 870, 250, 440],
+   "oelfleck-kanne": [480, 620, 540, 660, 0, 0],
+   "oelfleck-presse": [1280, 1500, 200, 300, 0, 0]
+  },
+  "rahmen": {
+   "position": [-1.207, 0, -8.364],
+   "rotationY": -58,
+   "umriss": [
+    [0, 0],
+    [1920, 0],
+    [1920, 1080],
+    [0, 1080]
+   ]
+  },
+  "kamera": {
+   "position": [4.8, 2.5, 11.3],
+   "target": [4.8, 1.75, 1.5],
+   "fov": 34,
+   "folgen": { "mitte": 4.8, "totzone": 2.4, "faktor": 0.5 }
+  }
+ },
+ "buehne": {
+  "hoehe_cm": 620,
+  "rahmen": {
+   "position": [6.269, 0, 1.093],
+   "rotationY": 85.759,
+   "umriss": [
+    [490, 0],
+    [1430, 0],
+    [1620, 330],
+    [1920, 900],
+    [1920, 1320],
+    [0, 1320],
+    [0, 900],
+    [300, 330]
+   ],
+   "boden": [
+    {
+     "flaeche": [
+      [490, 0],
+      [1430, 0],
+      [1430, 330],
+      [1540, 330],
+      [1540, 520],
+      [380, 520],
+      [380, 330],
+      [490, 330]
+     ],
+     "h": 0.95
+    },
+    {
+     "flaeche": [
+      [380, 520],
+      [530, 520],
+      [530, 720],
+      [380, 720]
+     ],
+     "von": { "y": 520, "h": 0.95 },
+     "bis": { "y": 720, "h": 0 },
+     "stufen": 6
+    },
+    {
+     "flaeche": [
+      [1390, 520],
+      [1540, 520],
+      [1540, 720],
+      [1390, 720]
+     ],
+     "von": { "y": 520, "h": 0.95 },
+     "bis": { "y": 720, "h": 0 },
+     "stufen": 6
+    }
+   ]
+  },
+  "kamera": {
+   "position": [4.8, 2.9, 13.1],
+   "target": [4.8, 2, 1.5],
+   "fov": 36,
+   "folgen": { "mitte": 4.8, "totzone": 2.4, "faktor": 0.4 }
+  },
+  "walkable": {
+   "outer": [
+    [395, 372],
+    [1525, 372],
+    [1525, 735],
+    [1800, 735],
+    [1875, 910],
+    [1875, 1290],
+    [45, 1290],
+    [45, 910],
+    [215, 588],
+    [330, 588],
+    [330, 735],
+    [395, 735]
+   ],
+   "holes": [
+    [
+     [525, 505],
+     [870, 505],
+     [870, 440],
+     [1050, 440],
+     [1050, 505],
+     [1395, 505],
+     [1395, 715],
+     [1375, 715],
+     [1375, 590],
+     [545, 590],
+     [545, 715],
+     [525, 715]
+    ],
+    [
+     [440, 900],
+     [1480, 900],
+     [1480, 1015],
+     [440, 1015]
+    ]
+   ]
+  },
+  "spawns": {
+   "von-foyer": { "x": 305, "y": 635, "facing": "right" }
+  },
+  "layers": { "layer-mid-buehnenrand": 700, "layer-mid-stuhlreihe": 960 },
+  "hotspots": {
+   "hotspot-tuer-foyer": {
+    "walkTo": [292, 640],
+    "facing": "left",
+    "box": [140, 160, 505, 725, 0, 235],
+    "drehung": 27.759
+   },
+   "hotspot-schild-erzaehlung": {
+    "walkTo": [1600, 770],
+    "facing": "right",
+    "box": [1757, 1767, 555, 675, 130, 192],
+    "drehung": -27.759
+   },
+   "hotspot-vorhang": {
+    "walkTo": [400, 775],
+    "facing": "back",
+    "box": [540, 1380, 318, 342, 95, 400]
+   },
+   "hotspot-scheinwerfer": {
+    "walkTo": [1560, 790],
+    "facing": "back",
+    "box": [1430, 1550, 570, 710, 415, 480]
+   },
+   "hotspot-souffleurkasten": {
+    "walkTo": [1150, 690],
+    "facing": "left",
+    "box": [880, 1040, 450, 575, 30, 150]
+   }
+  },
+  "items": {},
+  "characters": {
+   "kolben": {
+    "at": [1765, 965],
+    "facing": "left",
+    "walkTo": [1650, 1010],
+    "breite_cm": 60,
+    "hoehe_cm": 159
+   }
+  },
+  "objekte": {
+   "podest vor dem Portal (Oberkante 95 cm)": [380, 1540, 330, 520, 0, 95],
+   "podest im Buehnenhaus": [490, 1430, 0, 330, 0, 95],
+   "ruestwand mit rampenlicht": [540, 1380, 520, 560, 0, 112],
+   "portalpfeiler-links": [440, 540, 300, 360, 0, 480],
+   "portalpfeiler-rechts": [1380, 1480, 300, 360, 0, 480],
+   "portalbalken mit schabracke und masken": [440, 1480, 300, 360, 400, 500],
+   "girlande": [540, 1380, 362, 370, 345, 420],
+   "kulisse-sterne (Schnuere von 420 cm)": [640, 1230, 200, 210, 250, 420],
+   "kulisse-mond (Drehpunkt 1250/420 cm)": [1200, 1300, 150, 160, 300, 420],
+   "kulisse-huegel mit burg": [500, 1420, 40, 140, 95, 230],
+   "pappbaum": [1180, 1330, 225, 245, 95, 290],
+   "traverse": [1240, 1760, 625, 655, 485, 500],
+   "saalstrahler": [615, 685, 650, 710, 455, 620],
+   "vorhangkordel (Zug fuer Lio)": [362, 378, 692, 708, 90, 480],
+   "schaltschnur zum scheinwerfer": [1556, 1568, 716, 728, 110, 420],
+   "stuhlreihe (10 Stuehle, 50 cm Abstand)": [455, 1465, 910, 1005, 0, 86],
+   "zylinder (auf Stuhl 8)": [1165, 1225, 985, 1015, 84, 106],
+   "logenvorhang-links": [10, 130, 1320, 1360, 0, 620],
+   "logenvorhang-rechts": [1790, 1910, 1320, 1360, 0, 620]
+  }
+ },
+ "maschinenraum": {
+  "hoehe_cm": 460,
+  "walkable": {
+   "outer": [
+    [50, 465],
+    [535, 465],
+    [535, 185],
+    [800, 185],
+    [800, 265],
+    [1225, 265],
+    [1225, 185],
+    [1395, 185],
+    [1395, 135],
+    [1590, 135],
+    [1590, 60],
+    [1865, 60],
+    [1865, 1030],
+    [50, 1030]
+   ]
+  },
+  "spawns": {
+   "von-foyer": { "x": 1755, "y": 225, "facing": "left" }
+  },
+  "layers": { "layer-mid-rohre": 420 },
+  "hotspots": {
+   "hotspot-tuer-foyer": {
+    "walkTo": [1690, 300],
+    "facing": "right",
+    "box": [1915, 1925, 190, 410, 0, 235]
+   },
+   "hotspot-schild-logik": {
+    "walkTo": [1690, 380],
+    "facing": "back",
+    "box": [1648, 1732, 0, 10, 162, 210]
+   },
+   "hotspot-kessel": {
+    "walkTo": [570, 420],
+    "facing": "left",
+    "box": [110, 490, 40, 420, 0, 270]
+   },
+   "hotspot-lampen": {
+    "walkTo": [1010, 350],
+    "facing": "back",
+    "box": [850, 1170, 70, 110, 165, 240]
+   },
+   "hotspot-hebel-a": {
+    "walkTo": [829, 290],
+    "facing": "back",
+    "box": [886, 942, 150, 225, 55, 130]
+   },
+   "hotspot-hebel-b": {
+    "walkTo": [925, 290],
+    "facing": "back",
+    "box": [982, 1038, 150, 225, 55, 130]
+   },
+   "hotspot-hebel-c": {
+    "walkTo": [1021, 290],
+    "facing": "back",
+    "box": [1078, 1134, 150, 225, 55, 130]
+   },
+   "hotspot-schalter": {
+    "walkTo": [1180, 285],
+    "facing": "right",
+    "box": [1280, 1380, 60, 140, 70, 190]
+   },
+   "hotspot-schautafel": {
+    "walkTo": [1460, 430],
+    "facing": "back",
+    "box": [1340, 1580, 20, 32, 190, 298]
+   },
+   "hotspot-schacht": {
+    "walkTo": [1630, 190],
+    "facing": "left",
+    "box": [1428, 1572, 0, 90, 37, 133]
+   }
+  },
+  "items": {},
+  "characters": {
+   "kolben": {
+    "at": [1500, 700],
+    "facing": "left",
+    "walkTo": [1390, 705],
+    "breite_cm": 60,
+    "hoehe_cm": 159
+   }
+  },
+  "objekte": {
+   "traeger": [0, 1920, 60, 110, 404, 430],
+   "wandstuetze-1": [812, 836, 0, 30, 0, 404],
+   "wandstuetze-2": [1604, 1628, 0, 30, 0, 404],
+   "wandrohr-links": [20, 56, 24, 60, 0, 460],
+   "wandrohr-rechts": [1864, 1900, 90, 126, 0, 460],
+   "deckenrohr": [836, 1920, 24, 60, 355, 373],
+   "manometer-rohr": [1150, 1214, 20, 60, 308, 340],
+   "deckenlampe (Birne 1010/300/318 cm)": [964, 1056, 254, 346, 318, 342],
+   "kessel (Mitte 300/230, um 20 Grad zur Raummitte gedreht)": [110, 490, 40, 420, 0, 270],
+   "abzugsrohre": [180, 560, 150, 310, 262, 460],
+   "dampfrohr-mit-ventilrad": [480, 700, 84, 116, 88, 104],
+   "zahnradstaender": [625, 755, 40, 140, 0, 210],
+   "zahnrad-gross (Mitte 690/216 cm, r 64)": [562, 818, 70, 100, 152, 280],
+   "zahnrad-klein (Mitte 774/294 cm, r 34)": [706, 842, 70, 100, 260, 328],
+   "pult": [840, 1180, 60, 220, 0, 118],
+   "lampentafel (3 Lampen x 914/1010/1106, h 195)": [850, 1170, 70, 110, 165, 240],
+   "schaltsaeule": [1280, 1380, 60, 140, 0, 190],
+   "schacht (Klappe offen bis y 90)": [1428, 1572, -60, 90, 37, 133],
+   "schautafel an Ketten": [1340, 1580, 20, 32, 190, 298],
+   "gehoerschutz": [1662, 1718, 0, 20, 126, 160],
+   "gitterrost-links": [60, 420, 760, 1040, -60, 0],
+   "gitterrost-rechts": [1500, 1860, 760, 1040, -60, 0]
+  },
+  "rahmen": {
+   "position": [20.831, 0, -0.187],
+   "rotationY": -152,
+   "umriss": [
+    [0, 0],
+    [1920, 0],
+    [1920, 1080],
+    [0, 1080]
+   ]
+  },
+  "kamera": {
+   "position": [4.8, 2.5, 11.3],
+   "target": [4.8, 1.75, 1.5],
+   "fov": 34,
+   "folgen": { "mitte": 4.8, "totzone": 2.4, "faktor": 0.5 }
+  }
+ }
+}

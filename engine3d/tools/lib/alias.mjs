@@ -1,0 +1,44 @@
+// Alias für Node: `node --import ./tools/lib/alias.mjs …` löst `@engine/…` und `@content/…` auf wie Vite.
+// Einzige Quelle der Pfade, vite.config.ts benutzt dieselbe Liste.
+import fs from "node:fs";
+import { createRequire, registerHooks } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import path from "node:path";
+import v8 from "node:v8";
+
+/**
+ * Neue Node-Fassungen rechnen `**` und `Math.pow` mit der Bibliothek des Betriebssystems, alte mit einer eigenen. Die letzte
+ * Stelle weicht ab, und damit wären GLB und Licht auf jedem Rechner anders. Gewählt ist überall die eigene. Node 22 kennt den
+ * Schalter nicht und rechnet schon so, deshalb erst die Probe. Zahlen wie `10 ** -5` rechnet Node beim Lesen einer Datei aus:
+ * Der Schalter gilt nur für Dateien, die danach geladen werden. Programme, die Bytes erzeugen, brauchen darum `--import`.
+ */
+const ownPower = () => Math.pow(Number("10"), Number("-5")) === 0.000009999999999999999;
+if (!ownPower()) v8.setFlagsFromString("--no-use-std-math-pow");
+
+export const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+
+/** Ordner eines npm-Pakets, gesucht wie von Node: Er kann im `node_modules` eines Ordners darüber liegen (npm-Workspace). */
+export function packageDir(name) {
+  const places = createRequire(path.join(ROOT, "package.json")).resolve.paths(name) ?? [], found = places.map((p) => path.join(p, name)).find((p) => fs.existsSync(path.join(p, "package.json")));
+  if (!found) throw new Error(`Paket „${name}“ ist nicht installiert. Zuerst: npm install`);
+  return found;
+}
+
+/** `CONTENT_DIR` zeigt für Tests auf einen anderen Inhaltsordner. */
+export const CONTENT_DIR = process.env.CONTENT_DIR ?? "content3d";
+
+export const ALIAS = {
+  "@engine": path.join(ROOT, "../src/engine"),
+  "@content": path.resolve(ROOT, CONTENT_DIR),
+};
+
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    for (const [name, dir] of Object.entries(ALIAS)) {
+      if (specifier === name || specifier.startsWith(`${name}/`)) {
+        return nextResolve(pathToFileURL(path.join(dir, specifier.slice(name.length))).href, context);
+      }
+    }
+    return nextResolve(specifier, context);
+  },
+});

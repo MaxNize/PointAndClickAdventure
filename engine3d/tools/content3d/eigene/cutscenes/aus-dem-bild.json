@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "aus-dem-bild",
+  "steps": [
+    { "type": "walkTo", "x": 850, "y": -60 },
+    { "type": "walkTo", "x": 850, "y": 150 },
+    { "type": "walkTo", "x": 820, "y": 330 },
+    { "type": "wait", "ms": 5700 }
+  ]
+}

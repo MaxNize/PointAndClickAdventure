@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "ins-bild",
+  "steps": [
+    { "type": "walkTo", "x": 840, "y": 120 },
+    { "type": "walkTo", "x": 840, "y": -60 },
+    { "type": "walkTo", "x": 840, "y": -700 },
+    { "type": "wait", "ms": 4800 }
+  ]
+}
