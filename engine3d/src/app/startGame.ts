@@ -6,7 +6,6 @@ import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { createPick, shownHotspots } from "../input/pick.ts";
 import { STAGES } from "../materials/night.ts";
 import { setPatterns } from "../materials/patterns.ts";
-import { loadLights } from "../render/baked/loadLights.ts";
 import { NEUTRAL } from "../render/grade.ts";
 import { createHighlight } from "../render/highlight.ts";
 import type { FrameMeter } from "../render/frameMeter.ts";
@@ -37,7 +36,8 @@ import { trackInteractions } from "./interactions.ts";
 import { createContactLight } from "./contactLight.ts";
 import { createLightShafts } from "./lightShafts.ts";
 import type { GameOptions } from "./options.ts";
-import { PLAYERS, type PlayerStore } from "./playerStore.ts";
+import type { PlayerStore } from "./playerStore.ts";
+import { prepareLight } from "./roomLight.ts";
 import { createRuntimeHost } from "./runtimeHost.ts";
 import { createSettings } from "./settings.ts";
 import { setViewControls } from "./viewControls.ts";
@@ -47,7 +47,7 @@ export type { Game } from "./game.ts";
 /** Nach einer Pause des Browsers (Tab im Hintergrund) rechnet die Darstellung höchstens so viel nach. Der Kern bekommt die volle Zeit. */
 const MAX_STEP = 0.1;
 
-export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, figures: specs, nightLook, looks }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
+export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, figures: specs, nightLook, looks }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
   const { game } = content;
   if (!game) throw new Error("content.game-missing: game.json fehlt");
   const startRoom = options.room ?? game.startRoom;
@@ -75,13 +75,13 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const ids = [...[...worlds.values()].flatMap((w) => [...w.assets.map((a) => a.id), `${w.id}-huelle`]), ...figures, ...items], total = new Set(ids.filter((id) => built.includes(id))).size;
   let loaded = 0;
   onProgress(0.25, "Die Exponate werden aufgestellt");
-  const baked = loadLights(options.oldLight ? {} : lights);
+  const baked = prepareLight(lit, options.oldLight ? {} : lights);
   const assets = await loadBuilt(ids, built, async (url) => { const asset = await loadGlb(url); onProgress(0.25 + (0.4 * ++loaded) / total, "Die Exponate werden aufgestellt"); return asset; });
   onProgress(0.65, "Die Räume werden eingerichtet");
   await new Promise(requestAnimationFrame);
   const stage = createStage({ scene, content, worlds, assets, looks: options.change?.at === "aus" ? new Map() : looks, onHit: (hit) => events.emit("phaseHit", hit) });
   const figureSpecs = options.oldLiquids ? new Map([...specs].map(([id, spec]) => [id, { ...spec, liquids: undefined }])) : specs;
-  const actors = createActors({ host, stage, events, assets, players: PLAYERS, figures: figureSpecs, nightLook, camera });
+  const actors = createActors({ host, stage, events, assets, players: [...variants.keys()], figures: figureSpecs, nightLook, camera });
   const dressFigures = () => actors.setLook(settings.values.figures);
   if (options.stage) actors.fixStage(STAGES.indexOf(options.stage));
   dressFigures();
@@ -164,7 +164,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();
     // Während einer Fahrt übersetzt nichts, sonst stockte sie. Vor der verschlossenen Tür schon.
-    const calm = () => !transit.active || transit.waiting;
+    const calm = () => !features.quiet() && (!transit.active || transit.waiting);
     if (calm()) for (const { room, done } of previews.splice(0)) { preview(room); done(); }
     if (started) host.frame(coreMs);
     interactions.check();

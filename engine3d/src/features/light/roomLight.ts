@@ -74,7 +74,7 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
     root.position.copy(group.position); root.rotation.copy(group.rotation);
     return [root];
   });
-  stage.lamps.add(...lenders);
+  for (const lender of lenders) stage.lamps.add(lender); // `add()` ohne Lampe meldete three als Fehler: Ein Spiel darf ganz ohne eigenes Licht sein.
   const doorOf = new Map([...stage.worlds.values()].flatMap((w) => Object.values(w.doors).flatMap((d): [Object3D, string][] => { const door = stage.room(w.id).asset(d.asset); return door ? [[door.root, d.asset]] : []; }))), doorRoots = [...doorOf.keys()];
   const outside = () => { const groups = new Set<Object3D>([...stage.rooms.values()].map((r) => r.group)); return stage.scene.children.filter((o) => !groups.has(o)); };
   const swap = (group: string, lights: readonly Light[]) => stage.setLights(group, lights.some(isFlash) ? lights : [...lights, ...stage.lights(group).filter(isFlash)]);

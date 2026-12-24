@@ -36,9 +36,19 @@
 - Steht jemand mehr als 30 cm neben seinem Platz (nach dem Theaterstück), läuft eine Zwischensequenz oder fehlt die Ansicht, bleibt die Folgekamera.
 - `dialog.test.ts` findet neue Dialoge selbst und meldet fehlende Ansichten, Wände, Möbel, verdeckte Gesichter und Achsensprünge.
 
+## Eigene Eröffnung
+
+Jedes Spiel darf seine eigene Eröffnung haben. `opening` in seinem Eigencode ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)) ist eine Funktion `(ctx, desk, home) => Opening`, `startGame.ts` bleibt dabei unverändert:
+
+- Sie hängt sich beim Bauen mit `titleGate.openWith` an den Titel. Das Kapitel beginnt, wenn dieses Versprechen erfüllt ist. Einen eigenen Titel mit eigenem Ladebalken liefert `Title`.
+- Die Kamera führt sie über das Pult: `desk.claim(name, 30).cut(() => …)` mit Ort, Bildwinkel, Schärfe (`focus`, `blur`), Belichtung (`exposure`) und Balken (`letterbox`). `home()` ist das Bild, mit dem das Spiel danach weitergeht.
+- `update(dt)` läuft vor dem Pult, `draw()` danach mit der fertigen Kamera.
+- Solange `moving` wahr ist, wärmt die Engine keine weiteren Räume auf, sonst stockte die Fahrt. Gemessen an der Demo mit zehn Sekunden Eröffnung nach langem Warten auf dem Titel: 1 statt 20 neue Programme. Die Räume folgen danach.
+- Ohne Titel (`ui=0`, `room`, `title=0`) entfällt die Eröffnung.
+
 ## Auffaltung (Start der Demo)
 
-`src/features/director/unfold/` ersetzt mit `titleGate.openWith` den Übergang des Titels, 10,4 s lang: Die Originalzeichnung der Rotunde füllt das Bild, der Boden klappt nach vorn, die Wand biegt sich zum Rund, 16 Kuppelblätter wachsen und schließen sich, der Brunnen klappt auf. Dann läuft vom Brunnen eine Welle durch den Raum, hinter der das Papier zur echten Rotunde wird. Danach beginnt `intro`. Lio und Kolben klappen als Papierfiguren auf und werden erst echt, wenn hinter ihnen alles steht (`ALIVE`). Bis dahin sind die echten Figuren unsichtbar.
+`src/features/director/unfold/` ist die Eröffnung der Demo und ersetzt mit `titleGate.openWith` den Übergang des Titels, 10,4 s lang: Die Originalzeichnung der Rotunde füllt das Bild, der Boden klappt nach vorn, die Wand biegt sich zum Rund, 16 Kuppelblätter wachsen und schließen sich, der Brunnen klappt auf. Dann läuft vom Brunnen eine Welle durch den Raum, hinter der das Papier zur echten Rotunde wird. Danach beginnt `intro`. Lio und Kolben klappen als Papierfiguren auf und werden erst echt, wenn hinter ihnen alles steht (`ALIVE`). Bis dahin sind die echten Figuren unsichtbar.
 
 - `timeline.ts`: Zeiten und Kamera. `paper.ts`: Netz des Papiermodells, jeder Punkt mit seinem Ort im Blatt und im Raum. `drawing.ts`: Bilder aus `demo/rooms/foyer/room.svg`. `people.ts`: Papierfiguren aus `content3d/characters/<figur>/character.svg`, Ansicht nach `facing`. Lio und Vita liegen beide bereit, `theatre.cast` zeigt die gewählte. `theatre.ts`: Zeichnen. `index.ts`: Titel, Überspringen, Kamerapult.
 - Das Papier liegt auf einem eigenen Canvas (WebGL2) über dem Spiel. Im Renderer der Räume entsteht dafür kein Programm neu, die Farben sind genau die des SVG, danach ist alles wieder frei. Beide zeichnen im selben Bild mit derselben Kamera.

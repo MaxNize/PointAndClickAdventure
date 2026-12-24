@@ -1,11 +1,11 @@
-// Licht im Spiel. Alle Räume stehen in ROOMS. Galerie und Bühne haben die Werte des Graukastenlichts
-// (src/world/greyLight.ts, gilt noch in der Bühne ohne dieses Paket). Aufbau und Einregeln: docs/licht-und-bild.md.
+// Licht im Spiel, für jeden Raum mit `look` (rooms.ts). Alle anderen haben das Graukastenlicht (src/world/greyLight.ts).
+// Aufbau und Einregeln: docs/licht-und-bild.md.
 //
 // Hat ein Raum eine Lichtdatei (`npm run licht`), kommt alles Ruhende daraus: Grundlicht, Abpraller und jede Lampe mit
 // `bake: "full"`. Im Raum rechnen dann nur noch die übrigen Lampen. Ohne Datei oder mit `licht=alt` rechnen alle.
 //
 // So bekommt ein Raum Licht:
-// 1. Werte in `world3d/<raum>/lights.json` anlegen (`look` und `lights`, siehe values.ts), in ROOMS (rooms.ts) eintragen und
+// 1. Werte in `world3d/<raum>/lights.json` anlegen (`look` und `lights`, siehe values.ts) und
 //    backen. Raumlampen, Schatten, Spiegelung und Figurenlicht entstehen daraus, am Code ändert sich nichts.
 // 2. Figuren und Gegenstände bekommen alle `lights` ohne `roomOnly` und `bakedOnly`, alle `figures` und das Licht der
 //    Messpunkte. Türen nehmen das Licht der Wand daneben. Räume, Figuren und Türen haben feste Lampenplätze (seats.ts). Wer
@@ -34,7 +34,7 @@ import { createFlames } from "./flames.ts";
 import { createLevels, lampLevel, sharedLight, type RoomLevels } from "./levels.ts";
 import { createMirrors } from "./mirrors.ts";
 import { attachLights, showOnly } from "./roomLight.ts";
-import { ROOMS } from "./rooms.ts";
+import { litRooms } from "./rooms.ts";
 import { createTurning } from "./turning.ts";
 import { placeLamps } from "./values.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
@@ -44,7 +44,7 @@ export { mainLight, mainLightRooms } from "./mainLight.ts";
 
 const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => {
   settleShaders(renderer);
-  const rooms = ROOMS.map((v) => {
+  const rooms = litRooms().map((v) => {
     const { group, node } = stage.room(v.room), { values, missing } = placeLamps(v, (name) => { const o = node(name); if (!o) return undefined; group.updateWorldMatrix(true, true); return group.worldToLocal(o.getWorldPosition(new Vector3())).toArray(); });
     if (missing.length) console.warn(`light.node-missing: In „${v.room}“ fehlen Knoten für ${missing.join(", ")}, die Lampen bleiben aus`);
     return values;

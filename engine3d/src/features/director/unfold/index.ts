@@ -1,12 +1,12 @@
 // Auffaltung: Aus der Zeichnung des Originals wird die Rotunde. Ersetzt den Übergang des Titels (titleGate.openWith) und
-// braucht vom Spiel nur die fertig geladene Rotunde, die Kamera und das Kamerapult. Beschreibung: docs/kamera.md.
+// gehört zur Demo (src/demo). Sie braucht vom Spiel nur die fertig geladene Rotunde, die Kamera und das Kamerapult. Beschreibung: docs/kamera.md.
 import type { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
-import { readGameOptions } from "../../../app/options.ts";
-import { PLAYERS } from "../../../app/playerStore.ts";
+import { PLAYERS } from "../../../demo/variants.ts";
 import { titleGate } from "../../../ui/title/gate.ts";
 import type { WorldContext } from "../../../world/context.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
+import type { Opening } from "../../../world/gameExtras.ts";
 import type { CameraGoal } from "../../../world/viewCamera.ts";
 import { readFigureFiles } from "../../../world/worldFiles.ts";
 import type { Claim, Desk } from "../desk.ts";
@@ -24,9 +24,7 @@ const warmed = async () => { for (const start = performance.now(); document.docu
 const nextFrame = () => new Promise(requestAnimationFrame);
 
 /** `home`: Bild der Folgekamera, mit dem das Spiel beginnt */
-export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGoal) {
-  // Ohne Titel (Bilder, Tests, fester Startraum) tritt niemand ein.
-  if (typeof document === "undefined" || !readGameOptions(location.search).title) return { update() {}, draw() {}, dispose() {} };
+export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGoal): Opening {
   const { frame, world, def, id: room } = ctx.stage.active, { runtime } = ctx.host, { state } = runtime;
   // Wer beim Eintreten in der Rotunde steht: die Figuren des Raums und jede, die man auf dem Titel noch wählen kann
   const specs = readFigureFiles() as Record<string, { height: number } | undefined>;

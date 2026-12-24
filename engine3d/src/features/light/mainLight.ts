@@ -4,7 +4,7 @@
 import { SpotLight } from "three/webgpu";
 import type { ShadowLamp } from "./borrowedShadow.ts";
 import { buildLight } from "./rig.ts";
-import { ROOMS } from "./rooms.ts";
+import { litRooms } from "./rooms.ts";
 import type { Extras } from "./shared.ts";
 
 /** Beginn der Schattenkarte eines Kegels im Dunst (m), kurz vor den Torblenden. Eine Lampe mit `near` behält ihren eigenen. */
@@ -15,7 +15,7 @@ const lamps = new Map<string, ShadowLamp>();
 export function mainLight(room: string): ShadowLamp {
   let lamp = lamps.get(room);
   if (!lamp) {
-    const values = ROOMS.find((r) => r.room === room), spec = values?.lights.find((l) => l.shadow);
+    const values = litRooms().find((r) => r.room === room), spec = values?.lights.find((l) => l.shadow);
     if (!spec) throw new Error(`light.main-missing: Raum „${room}“ hat noch kein Hauptlicht. Es gibt eins in: ${mainLightRooms().join(", ")}`);
     lamps.set(room, (lamp = buildLight(spec) as ShadowLamp));
     // Dunst steht nur, wo die Schattenkarte hinreicht. Sie beginnt sonst einen halben Meter vor der Lampe, und der Strahl hinge
@@ -24,4 +24,4 @@ export function mainLight(room: string): ShadowLamp {
   }
   return lamp;
 }
-export const mainLightRooms = (): string[] => ROOMS.filter((r) => r.lights.some((l) => l.shadow)).map((r) => r.room);
+export const mainLightRooms = (): string[] => litRooms().filter((r) => r.lights.some((l) => l.shadow)).map((r) => r.room);
