@@ -48,4 +48,4 @@ Das Hauptspiel entsteht in 3D. Bis zum Umschalten liegt sein Inhalt in `engine3d
 - Kein Platzhalter-SVG anlegen: Fehlende Zeichnungen ersetzt die 3D-Engine selbst.
 - Zu jedem Raum gehören 3D-Daten in `engine3d/hauptspiel/world3d/<raum-id>/`, siehe [3D-Vertrag: Raum](../../../engine3d/docs/vertrag/raum.md). Die Raum-ID darf es in der Demo nicht geben.
 - Figuren kopiert `npm run spiel:figuren -- hauptspiel <figur-id>`, siehe [3D-Vertrag](../../../engine3d/docs/vertrag/README.md#ein-ordner-je-spiel).
-- Geprüft wird in `engine3d/` mit `npm run check -- inhalt` statt mit `npm run validate`. Du bist fertig, wenn der Schritt 0 Fehler meldet. Er spielt auch den Lösungsweg `walkthrough.json` durch.
+- Geprüft wird in `engine3d/` mit `npm run check -- inhalt room3d` statt mit `npm run validate`. Du bist fertig, wenn beide Schritte 0 Fehler melden. `inhalt` spielt auch den Lösungsweg `walkthrough.json` durch, `room3d` prüft die 3D-Daten.
