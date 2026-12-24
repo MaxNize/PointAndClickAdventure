@@ -9,6 +9,7 @@ import { createFlywheel, type Flywheel } from "./flywheel.ts";
 import { createMotions, flickerAt, seedOf, type MotionSystem, type NodeOffset } from "./motions.ts";
 import { allDrives, visibleParts } from "./roomChecks.ts";
 import type { ClipDrive, ClipMode, Drive, Room3D } from "./schema.ts";
+import { walksOf, type WalkState } from "./walkerSchema.ts";
 
 export type Channel = "emitters" | "lights" | "sounds";
 /** `key` mit Abschnitt, z. B. `emitters.funken`, weil Effekt und Klang gleich heißen dürfen. */
@@ -37,6 +38,8 @@ export type RoomDrives = {
   readonly liquids: ReadonlyMap<string, Readonly<LiquidLevel>>;
   /** Stand jedes Clips mit `clip`-Drive in Sekunden. Clips ohne bekannte Länge (Asset fehlt) stehen nicht darin. */
   readonly clips: readonly { readonly asset: string; readonly clip: string; readonly mode: ClipMode; readonly time: number }[];
+  /** Welche `walkers` loslaufen sollen, je Eintrag mit `walk`-Drive */
+  readonly walks: ReadonlyMap<string, WalkState>;
   /** Ist Licht, Effekt oder Klang gerade an? Was kein Drive nennt, ist immer an. */
   isOn(channel: Channel, key: string): boolean;
   /**
@@ -117,7 +120,7 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
 
   return {
     offsets, shown, glow, moods, changed, liquids, isOn, lightLevel, clips,
-    get time() { return time; },
+    get time() { return time; }, get walks() { return walksOf(entries); },
     phase: (name) => motions.phase(name, time),
     turns: (motion) => motions.turns(motion, time),
     sync(state, { snap = false } = {}) {

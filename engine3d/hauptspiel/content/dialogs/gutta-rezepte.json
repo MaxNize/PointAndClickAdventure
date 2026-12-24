@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "gutta-rezepte",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Bindeleim verbindet, was zusammengehört. Klärwasser trennt, was nicht zusammengehört."
+        }
+      ]
+    }
+  }
+}

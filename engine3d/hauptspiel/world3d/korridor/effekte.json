@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "signals": { "abend": { "when": { "flag": "tag.abend" }, "drives": [ { "do": "mood", "mood": "mondlicht", "ms": 1200 } ] } }
+}
