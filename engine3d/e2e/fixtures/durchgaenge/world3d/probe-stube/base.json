@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-stube",
+  "frame": { "position": [ 0, 0, 0 ], "rotationY": 0, "height": 3, "outline": [ [ 0, 0 ], [ 1200, 0 ], [ 1200, 900 ], [ 0, 900 ] ] },
+  "cameras": { "standard": { "position": [ 3, 1.9, 9 ], "target": [ 3, 1.3, 1 ], "fov": 34 } },
+  "passages": { "probe-hof": { "how": "schnitt" } },
+  "assets": [ { "id": "probe-klingel", "at": [ 700, 200 ] } ],
+  "hotspots": { "hotspot-klingel": { "node": "hotspot:hotspot-klingel" } }
+}

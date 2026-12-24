@@ -21,6 +21,16 @@
 - Eine Figur, die in beiden Räumen steht, ist nur in dem Raum zu sehen, in dem die Kamera gerade ist.
 - Tests für jede Tür in beide Richtungen: `doorRide.test.ts` misst Kamera und vordere Schnittebene gegen die gebauten GLB (Rahmen, Flügel in seiner Stellung, beide Hüllen, 15 cm, 16:9, 21:9 und 4:3), dazu die Mitte. `transitPath.test.ts` prüft Figuren, Möbel und Tempo des Blicks, `ride.test.ts` den Anfang aus gedrehter Ansicht.
 
+## Wechsel ohne Tür
+
+Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/passage.ts`): Sie steht im alten Raum still, wechselt bei Schwarz oder mit einem Schnitt und beginnt auf der Standardansicht des neuen, mit `einfahrt` dort. `travel.ts` wählt zwischen Tür und Durchgang.
+
+- Die Blende schreibt `view.exposure`, die Regie rührt es in dieser Zeit nicht an. Das erste Bild des neuen Raums ist ganz schwarz.
+- Das Ereignis `transit` trägt dann `passage`. Bildstimmung, Lichtbahnen, Kontaktschatten und das Licht auf Figuren und Türen springen mit dem Bild, statt wie an der Tür überzublenden (`leap.ts`, `rideLight.ts`).
+- Haben beide Räume dieselbe Ansicht, bemerkt die Bildkette den Schnitt nicht von selbst. Wer so schneidet, setzt `camera.userData.cut`.
+- Ist der neue Raum noch nicht vorgewärmt, bleibt es so lange schwarz. Vor einem Schnitt steht so lange der alte Raum.
+- „Bewegung verringern“ ändert hier nichts: Es bewegt sich nichts.
+
 ## Gespräche
 
 `dialog.ts` schneidet auf den Sprecher, bei der Auswahl auf Lio (Rang 10), und gleitet danach 2,4 s nach. Am Ende schneidet sie zurück auf die Folgekamera. Die Ansichten stehen in `world3d/<raum>/cameras.json`, je Dialog und Sprecher eine, raumlokale Meter:

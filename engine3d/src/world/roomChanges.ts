@@ -1,0 +1,63 @@
+// Alle Raumwechsel, die der Inhalt kennt: Ausgänge und `changeRoom`, auch in Dialogen und Sequenzen, die jemand in einem
+// Raum beginnt. Verfolgt wird, in welchem Raum die Spielfigur dabei steht: Führt eine Sequenz erst nach B und dann nach C,
+// sind das A → B und B → C, nicht A → C. Bedingungen zählen nicht, jeder Zweig gilt als möglich.
+import type { ContentIndex } from "@engine/core/content/load.ts";
+import type { Effect } from "@engine/core/schema/index.ts";
+
+/** `where`: Datei und Ort des Wechsels, für die Meldung */
+export type RoomChange = { from: string; to: string; where: string };
+type Content = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items">;
+
+const isEffects = (v: unknown): v is Effect[] => Array.isArray(v) && v.length > 0 && v.every((e) => typeof (e as { type?: unknown } | null)?.type === "string");
+
+export function roomChanges({ rooms, dialogs, cutscenes, items }: Content): RoomChange[] {
+  const found = new Map<string, RoomChange>(), seen = new Set<string>();
+  const add = (from: string, to: string, where: string) => { const key = `${from} ${to}`; if (from !== to && !found.has(key)) found.set(key, { from, to, where }); };
+
+  /** Räume, in denen die Figur nach diesen Effekten stehen kann */
+  const run = (list: readonly Effect[], start: string, where: string): Set<string> => {
+    let now = new Set([start]);
+    for (const e of list) now = new Set([...now].flatMap((room) => [...step(e, room, where)]));
+    return now;
+  };
+  const step = (e: Effect, room: string, where: string): Iterable<string> => {
+    if (e.type === "changeRoom") { add(room, e.room, where); return [e.room]; }
+    if (e.type === "if") return [...run(e.then, room, where), ...run(e.else ?? [], room, where)];
+    if (e.type === "startCutscene") return once(`cutscenes/${e.cutscene}`, room, (at) => run(cutscenes.get(e.cutscene)?.steps ?? [], room, at));
+    if (e.type === "startDialog") return once(`dialogs/${e.dialog}`, room, (at) => talk(e.dialog, dialogs.get(e.dialog)?.start, room, at));
+    return [room];
+  };
+  /** Jede Datei einmal je Raum. Ruft sie sich selbst auf, endet es hier. */
+  const once = (file: string, room: string, visit: (where: string) => Iterable<string>): Iterable<string> => {
+    const key = `${file} ${room}`;
+    if (seen.has(key)) return [room];
+    seen.add(key);
+    return visit(`${file}.json`);
+  };
+  /** Ein Raumwechsel schließt den Dialog: Weiter geht es nur dort, wo die Figur noch im selben Raum steht. */
+  const talk = (dialog: string, node: string | undefined, room: string, where: string): Iterable<string> => {
+    const def = node === undefined ? undefined : dialogs.get(dialog)?.nodes[node];
+    if (!def) return [room];
+    return once(`dialogs/${dialog} ${node}`, room, () => {
+      const ends = new Set([room, ...run(def.effects ?? [], room, where)]);
+      for (const o of def.options ?? []) {
+        const after = run(o.effects ?? [], room, where);
+        for (const r of after) ends.add(r);
+        if (after.has(room)) for (const r of talk(dialog, o.next, room, where)) ends.add(r);
+      }
+      return ends;
+    });
+  };
+  /** Sucht Effektlisten überall in einem Raum oder Gegenstand. */
+  const scan = (value: unknown, room: string, where: string): void => {
+    if (isEffects(value)) { run(value, room, where); return; }
+    if (value !== null && typeof value === "object") for (const [key, v] of Object.entries(value)) scan(v, room, `${where}${where.endsWith(" ") ? "" : "."}${key}`);
+  };
+
+  for (const [id, { def }] of rooms) {
+    for (const [h, { exit }] of Object.entries(def.hotspots ?? {})) if (exit) add(id, exit.room, `rooms/${id}/room.json hotspots.${h}`);
+    scan(def, id, `rooms/${id}/room.json `);
+    for (const [item, { def: own }] of items) scan(own, id, `items/${item}/item.json `);
+  }
+  return [...found.values()];
+}

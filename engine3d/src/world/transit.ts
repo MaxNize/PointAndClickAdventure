@@ -23,11 +23,13 @@ export type Transit = {
   hurry(): void;
   /** Vor den Akteuren aufrufen: Lio, Tür, Raumwechsel */
   update(dtSec: number): void;
+  /** Sofort ans Ende, etwa weil schon der nächste Wechsel beginnt */
+  finish(): void;
   /** Nach der Folgekamera aufrufen */
   applyCamera(): void;
 };
 
-type Deps = { host: RuntimeHost; stage: Stage; actors: Actors; camera: PerspectiveCamera; view: ViewCamera; events: EventBus<SceneEvents>; /** Lässt sich der Raum schon zeigen (warmup.ts)? */ ready(room: string): boolean };
+export type TransitDeps = { host: RuntimeHost; stage: Stage; actors: Actors; camera: PerspectiveCamera; view: ViewCamera; events: EventBus<SceneEvents>; /** Lässt sich der Raum schon zeigen (warmup.ts)? */ ready(room: string): boolean };
 
 /** Lios Weg bis vor die Tür. Aus einem Gespräch heraus („Bringen Sie mich zur Bühne!“) kann er überall im Raum stehen. */
 function approach({ def, world, frame }: StageRoom, asset: string, position: Vector3): Vector3[] {
@@ -52,7 +54,7 @@ function looseView(camera: PerspectiveCamera, base: CameraGoal): CameraGoal | un
   return { position, target: camera.getWorldDirection(new Vector3()).multiplyScalar(reach).add(position), fov: base.fov };
 }
 
-export function createTransit({ host, stage, actors, camera, view, events, ready }: Deps): Transit {
+export function createTransit({ host, stage, actors, camera, view, events, ready }: TransitDeps): Transit {
   let run: { from: string; to: string; door: string; plan: TransitPlan; loose: CameraGoal | undefined; t: number; speed: number; passed: boolean; /** Beide Räume sind zu sehen */ open: boolean; release(): void } | undefined;
   const player = actors.view(PLAYER)!;
 
@@ -121,6 +123,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       hideTwins(run.passed ? to : from, run.passed ? from : to);
       if (t >= plan.duration) finish();
     },
+    finish() { if (run) finish(); },
     applyCamera() {
       if (!run) return;
       const { position, target, fov } = homeward(run.loose, run.plan.camera(run.t), run.t);

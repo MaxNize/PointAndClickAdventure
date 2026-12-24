@@ -39,6 +39,8 @@ import { createTurning } from "./turning.ts";
 import { placeLamps } from "./values.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
 import { DEFAULT_OUTLINE } from "../../world/roomShape.ts";
+import { createLeap } from "../../world/leap.ts";
+import { rideLight } from "./rideLight.ts";
 
 export { mainLight, mainLightRooms } from "./mainLight.ts";
 
@@ -55,7 +57,7 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => 
   const joint = new Map(rooms.map((v) => [v.room, new Map(v.lights.filter((l) => v.lights.some((o) => partnerOf(o) === l.name)).map((l) => [l.name, l] as const))] as const));
   const tint = new Color(), share = (room: string, name: string, color: Color) => { const host = joint.get(room)?.get(name); return host && sharedLight(valuesOf.get(room)!, stage.room(room).drives, host, color, tint, true) / host.intensity; };
   const attached = attachLights(stage, rooms, { level, share, main: mainLight, baked: (room) => baked.has(room) }), { figures, doors } = attached, probes = createProbeLight();
-  const off = events.on("transit", ({ phase, from, to }) => { for (const g of [figures, doors]) if (phase === "start") g.between(from, to); else if (phase === "threshold") g.follow(to); else g.arrive(to); mirrors.pause(phase !== "end"); });
+  const leap = createLeap(events), off = events.on("transit", (e) => { for (const g of [figures, doors]) rideLight(g, e); mirrors.pause(e.phase !== "end"); });
   const levels = new Map<string, RoomLevels>(), levelsOf = (room: string, mixer?: Mixer, layers?: readonly string[]) => {
     const { group, drives, node } = stage.room(room), made = createLevels(valuesOf.get(room)!, drives, { lights: attached.rigs.get(room)!.room, ...(mixer && layers ? { mixer, layers } : {}), shown: () => group.visible, seat: (host, before, spec) => attached.seat(room, host, before, spec), night: (level) => node("pivot:himmel")?.traverse((o) => { o.userData.night = level; }) });
     made.update(0, true);
@@ -113,8 +115,8 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => 
   })));
   return {
     warmed: (room) => mirrors.first(room),
-    update({ dt }) { for (const l of levels.values()) l.update(dt); turning.update(); figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt); for (const { mixer } of bakes) mixer.update(); mirrors.update(stage.active.id); },
-    dispose() { off(); for (const f of closeAir) f(); attached.detach(); for (const f of wandering) f(); probes.dispose(); for (const { mixer, bake, uv } of bakes) { bake.dispose(); mixer.dispose(); uv.dispose(); } capture.dispose(); for (const t of targets) t.dispose(); },
+    update({ dt }) { for (const l of levels.values()) l.update(dt); turning.update(); figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const { mixer } of bakes) mixer.update(); mirrors.update(stage.active.id); },
+    dispose() { off(); leap.dispose(); for (const f of closeAir) f(); attached.detach(); for (const f of wandering) f(); probes.dispose(); for (const { mixer, bake, uv } of bakes) { bake.dispose(); mixer.dispose(); uv.dispose(); } capture.dispose(); for (const t of targets) t.dispose(); },
   };
 };
 export default light;

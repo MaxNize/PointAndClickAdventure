@@ -22,6 +22,9 @@ export function dustBox({ frame }: StageRoom["world"]): { min: Vector3; max: Vec
   return { min: new Vector3(Math.min(...xs), -0.1, Math.min(...zs)), max: new Vector3(Math.max(...xs), frame.height, Math.max(...zs)) };
 }
 
+const sourceOf = ({ id, group, world }: StageRoom, shaft: RoomLight["shaft"]): ShaftSource =>
+  ({ lamp: mainLight(id), toWorld: group.matrixWorld, ...dustBox(world), opening: shaft && { ...shaft, at: new Vector3(...shaft.at) } });
+
 export function createLightShafts(stage: Stage, pipeline: Pick<Pipeline, "controls" | "setShafts">): (dtSec: number) => void {
   const lit = hazy(), { godrayStrength, godrayColor } = pipeline.controls;
   const tint = new Color();
@@ -53,11 +56,10 @@ export function createLightShafts(stage: Stage, pipeline: Pick<Pipeline, "contro
         const first = shown === undefined, room = stage.active;
         shown = wanted;
         const values = lit.get(wanted), shaft = values?.shaft;
-        const source: ShaftSource | undefined = lit.has(wanted) ? { lamp: mainLight(wanted), toWorld: room.group.matrixWorld, ...dustBox(room.world), opening: shaft && { ...shaft, at: new Vector3(...shaft.at) } } : undefined;
-        pipeline.setShafts(source);
+        pipeline.setShafts(values && sourceOf(room, shaft));
         if (values) godrayColor.value.set(shaft?.color ?? values.picture.haze);
         full = shaft?.strength ?? values?.picture.godrays ?? 0;
-        if (first) level = 1;
+        if (first || dt >= FADE_SEC) level = 1;
       }
     } else level = Math.min(1, level + dt / FADE_SEC);
     const values = shown === undefined ? undefined : lit.get(shown);

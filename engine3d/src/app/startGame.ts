@@ -16,8 +16,9 @@ import { createActors } from "../world/actors.ts";
 import { loadBuilt, loadGlb } from "../world/assets.ts";
 import type { FrameTime, SceneEvents, ViewState, WorldContext } from "../world/context.ts";
 import { startFeatures } from "../world/features.ts";
+import { clearHeight } from "../world/roomShape.ts";
 import { createStage } from "../world/stage.ts";
-import { createTransit } from "../world/transit.ts";
+import { createTravel } from "../world/travel.ts";
 import { createViewCamera, goalAt, lifted } from "../world/viewCamera.ts";
 import { createWarmup } from "../world/warmup.ts";
 import { warmPass } from "../world/warmPass.ts";
@@ -87,8 +88,8 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   dressFigures();
   settings.subscribe(dressFigures);
   keepPlayerDressed({ player, variants, runtime, actors });
-  const transit = createTransit({ host, stage, actors, camera, view, events, ready: (room) => warmup.ready(room) });
   const viewState: ViewState = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0, sway: NEUTRAL.sway };
+  const transit = createTravel({ host, stage, actors, camera, view, events, ready: (room) => warmup.ready(room), look: viewState });
   const pipeline = createPipeline({ renderer, scene, camera, quality: qualityOf(graphics.values, options.antialias), noTemporal: options.antialias === "aus", ...(options.mood === "aus" && { grade: false }), calm: createCalm({ runtime, transit, camera }) });
   const lightShafts = createLightShafts(stage, pipeline), contactLight = createContactLight(stage, pipeline), highlight = createHighlight({ renderer, camera, pipeline });
   const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: viewState, actor: actors.view, baked: await baked };
@@ -180,8 +181,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     features.update(t);
     shot?.();
     camera.updateMatrixWorld();
-    lightShafts(dtSec);
-    contactLight(dtSec);
+    [lightShafts, contactLight].forEach((follow) => follow(dtSec + transit.skipped));
     setViewControls(pipeline.controls, viewState, dtSec);
     for (const listener of listeners) listener(t);
     highlight.update(dtSec);
@@ -205,7 +205,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   return {
     ctx, info, actors, transit, warmup, surface, highlight, rebuild, player, output: () => output,
     pickAt: createPick({
-      camera, rect: () => canvas.getBoundingClientRect(), room: () => ({ frame: stage.active.frame, height: stage.active.world.frame.height, annex: stage.active.world.annex }),
+      camera, rect: () => canvas.getBoundingClientRect(), room: () => ({ frame: stage.active.frame, height: clearHeight(stage.active.world.frame), annex: stage.active.world.annex }),
       actors: actors.targets, hotspots: () => shownHotspots(stage.active, runtime.state),
     }),
     toScreen(world) {
