@@ -13,7 +13,7 @@ import { readContent } from "../../../tools/content/readContent.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { readWorld } from "../../tools/world3d/readWorld.mjs";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
-import { createPick } from "../input/pick.ts";
+import { createPick, shownHotspots } from "../input/pick.ts";
 import { createActors } from "./actors.ts";
 import type { SceneEvents } from "./context.ts";
 import { checkDoors } from "./doorChecks.ts";
@@ -58,7 +58,7 @@ function play(t: { after(fn: () => void): void }, worlds: Map<string, Room3D>) {
   runtime.events.on("error", (e) => failed.push(e.code));
   for (const id of stage.rooms.keys()) enter(id);
   enter(room);
-  const pick = createPick({ camera, rect: () => SCREEN, room: () => ({ frame: stage.active.frame, height: stage.active.world.frame.height }), actors: actors.targets, hotspots: () => stage.active.targets });
+  const pick = createPick({ camera, rect: () => SCREEN, room: () => ({ frame: stage.active.frame, height: stage.active.world.frame.height }), actors: actors.targets, hotspots: () => shownHotspots(stage.active, runtime.state) });
   /** Alles, was man sieht, außer Schrift und Spielfigur */
   const solid = () => {
     const out: Mesh[] = [], collect = (o: Object3D) => { if (o === actors.view("player")!.root || !o.visible) return; if ((o as Mesh).isMesh && o.userData.target === undefined && o.name !== "beschriftung") out.push(o as Mesh); o.children.forEach(collect); };

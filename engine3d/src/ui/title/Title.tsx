@@ -1,13 +1,14 @@
 // Titel beim Start: das verschlossene Kabinett mit Schild. Ladestand, „Eintreten“ und Störung stehen auf dem Schild.
 import { useSyncExternalStore, type CSSProperties } from "react";
-import type { PlayerStore } from "../../app/playerStore.ts";
+import type { TitleProps } from "../../world/gameExtras.ts";
 import { graphicsMenu } from "../grafik/open.ts";
 import { CabinetDoor } from "./CabinetDoor.tsx";
-import type { TitleGate } from "./gate.ts";
 import { PlayerChoice } from "./PlayerChoice.tsx";
 import "./title.css";
 
-export function Title({ gate, title, player }: { gate: TitleGate; title: string; player: PlayerStore }) {
+const Tagline = ({ text }: { text: string | undefined }) => (text ? <p className="title__rooms">{text}</p> : null);
+
+export function Title({ gate, title, tagline, player, faces }: TitleProps) {
   const { phase, progress, text, note, opening } = useSyncExternalStore(gate.subscribe, () => gate.view);
   if (phase === "gone") return null;
   const failed = phase === "failed", percent = Math.round(progress * 100);
@@ -19,8 +20,8 @@ export function Title({ gate, title, player }: { gate: TitleGate; title: string;
         <span className="title__chain" /><span className="title__chain" />
         <div className="title__plate">
           <h1><span>{first}</span> {rest.length > 0 && <span>{rest.join(" ")}</span>}</h1>
-          <p className="title__rooms">Fünf Räume, vier Siegel, ein Feuerwerk</p>
-          <PlayerChoice player={player} phase={phase} />
+          <Tagline text={tagline} />
+          <PlayerChoice faces={faces} player={player} phase={phase} />
           <div className="title__foot">
             {phase === "loading" && (
               <div className="title__load" role="progressbar" aria-label={text} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span className="title__bar" /><span>{text} …</span></div>

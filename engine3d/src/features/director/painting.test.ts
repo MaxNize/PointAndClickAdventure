@@ -8,7 +8,7 @@ import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 import type { WorldContext } from "../../world/context.ts";
 import { validateContent } from "@engine/core/content/validate.ts";
 import { readContent } from "../../../../tools/content/readContent.mjs";
-import { playerFiles } from "../../app/variants.ts";
+import { playerFiles } from "../../demo/variants.ts";
 import { createRuntimeHost } from "../../app/runtimeHost.ts";
 import { createFollow } from "../../world/follow.ts";
 import { createRoomFrame } from "../../world/roomFrame.ts";

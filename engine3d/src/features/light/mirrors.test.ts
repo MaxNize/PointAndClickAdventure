@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { Matrix4 } from "three/webgpu";
 import { createMirrors, type MirrorRoom } from "./mirrors.ts";
 import { mirrorPlace } from "./roomMirror.ts";
-import { ROOMS } from "./rooms.ts";
+import { ROOMS } from "./testRooms.ts";
 
 /** Zwei Räume mit einer Lampe, die Aufnahme braucht drei Schritte. */
 function setup() {

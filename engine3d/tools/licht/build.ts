@@ -2,7 +2,7 @@
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { ROOMS } from "../../src/features/light/rooms.ts";
+import { litRooms } from "../../src/features/light/rooms.ts";
 import { createRoomDrives } from "../../src/world/drives.ts";
 import { newRuntime, worlds, content } from "../../src/world/testWorld.ts";
 import { placeLamps } from "../../src/features/light/values.ts";
@@ -13,8 +13,11 @@ import { collectRoom } from "./scene.ts";
 import { startWatch } from "./watch.ts";
 import { encodeLight, writeLight } from "./write.ts";
 
+/** Gesetzt von testWorld.ts */
+const ROOMS = litRooms();
+
 const HELP = `npm run licht -- [raum …] [Optionen]
-  raum           Vorgabe: alle Räume mit eigenen Lichtwerten (src/features/light/rooms.ts)
+  raum           Vorgabe: alle Räume mit eigenen Lichtwerten (look in lights.json)
   --neu          auch Räume rechnen, an denen sich nichts geändert hat
   --entwurf      32 statt 256 Strahlen, zum Einregeln
   --strahlen <n> Strahlen je Probe
