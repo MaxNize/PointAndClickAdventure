@@ -6,6 +6,7 @@ import { planFigure, type Imported } from "../../assets-src/kit/import/figure.ts
 import { fail } from "../../assets-src/kit/import/read.ts";
 import { changesOf } from "./changes.ts";
 import { figureOf, mergeFigure } from "./derive.ts";
+import { refuseLinks } from "./oneFile.ts";
 import { firstOrigin, nextOrigin } from "./origin.ts";
 import { contentOf, differences, readIf, readSource } from "./stale.ts";
 
@@ -44,6 +45,7 @@ function contentLost(dir: string, content: Record<string, object>): string[] {
 /** `day`: Datum der Übernahme. Es ändert sich nur mit der Quelle, sonst bliebe ein zweiter Lauf nicht gleich. */
 export async function adopt(root: string, id: string, files: Files, day: string): Promise<Adopted> {
   if (isOwnAsset(root, id)) fail("figure.own-asset", `assets-src/${id} ist ein eigenes Asset und wird nicht überschrieben`);
+  if (files[`${id}.glb`]) refuseLinks(`${id}.glb`, files[`${id}.glb`]);
   const dir = path.join(root, "assets-src", id), delivery = readDelivery(id, files), before = readBefore(id, dir), changes: Changes = readChanges(readIf(path.join(dir, CHANGES_FILE)));
   const plan = await planFigure(delivery, changes), state = stateOf(id, files, before);
   const specFile = `world3d/figuren/${id}.json`, { figure, kept, replaced } = await specOf(path.join(root, specFile), delivery, before, changes);

@@ -6,7 +6,7 @@ import path from "node:path";
 /** `content`: Inhalt für den Spielkern, `world`: 3D-Daten der Räume, `extras`: eigener Code des Spiels (src/world/gameExtras.ts), z. B. seine Eröffnung. Ohne ihn besteht ein Spiel nur aus Daten. */
 export const GAMES = {
   demo: { content: "content3d", world: "world3d", title: "Das Kabinett der Kunststücke", extras: "src/demo/index.ts" },
-  hauptspiel: { content: "hauptspiel/content", world: "hauptspiel/world3d", title: "Prolog" },
+  hauptspiel: { content: "hauptspiel/content", world: "hauptspiel/world3d", title: "Prolog", extras: "src/hauptspiel/index.ts" },
 };
 
 export function gameNamed(id) {

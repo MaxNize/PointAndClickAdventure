@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "ankunft",
+  "steps": [
+    { "type": "setFlag", "flag": "zimmer.betreten" },
+    { "type": "wait", "ms": 4300 },
+    { "type": "say", "text": "Ich warte draußen. Die Prüfung beginnt bald.", "speaker": "cognitio-gutta-professor" },
+    { "type": "setFlag", "flag": "zimmer.gutta-draussen" },
+    { "type": "wait", "ms": 3200 }
+  ]
+}

@@ -18,7 +18,7 @@ export function Deliveries({ deliveries, busy, onFiles }: Props) {
       </div>
       <input ref={folder} type="file" hidden multiple {...{ webkitdirectory: "" }} onChange={take} data-testid="ordner" />
       <input ref={zip} type="file" hidden multiple accept=".zip" onChange={take} data-testid="zip" />
-      {busy && <p className="busy" role="status">Wird geprüft … Das dauert rund zehn Sekunden je Figur. Du kannst solange weiterarbeiten.</p>}
+      {busy && <p className="busy" role="status">Wird geprüft … Das dauert etwa eine halbe Minute. Du kannst solange weiterarbeiten.</p>}
       {deliveries.map((d) => (
         <details key={d.id} className={`verdict ${d.verdict}`} open={d.verdict !== "gruen"} data-testid="meldung">
           <summary><strong>{d.name}</strong> {VERDICT[d.verdict]}</summary>

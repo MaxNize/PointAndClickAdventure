@@ -1,6 +1,8 @@
 {
   "schemaVersion": 1,
   "steps": [
+    { "do": "interact", "target": "cura-lana-adoptivmutter", "verb": "talk" },
+    { "do": "interact", "target": "cognitio-gutta-professor", "verb": "talk" },
     { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
     { "do": "exit", "target": "hotspot-tuer-korridor" },
     { "do": "interact", "target": "cognitio-gutta-professor", "verb": "talk" },

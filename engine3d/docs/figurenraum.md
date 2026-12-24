@@ -4,7 +4,7 @@ Hier siehst du eine Figur so, wie sie im Spiel aussieht: im Licht der echten Rä
 
 ## Für Creative
 
-Die Seite heißt `/figuren.html`. Mit gestartetem Entwicklungsserver (`npm run dev` in `engine3d/`) steht sie unter `http://127.0.0.1:5301/figuren.html`. Der erste Aufruf eines Raums dauert einige Sekunden.
+Creative startet ihn mit `npm run figurenraum`, Schritt für Schritt erklärt in [Eine Figur im Licht des Spiels ansehen](../../docs/creative/guides/figur-im-licht-ansehen.md). Läuft schon ein Entwicklungsserver (`npm run dev` in `engine3d/`), genügt die Seite `/figuren.html`, etwa `http://127.0.0.1:5301/figuren.html`. Der erste Aufruf eines Raums dauert einige Sekunden.
 
 | Du willst | So geht es |
 |---|---|
@@ -37,7 +37,7 @@ Code: `src/figurenraum/`. Die Seite steht nicht in den Eingängen von `vite.conf
 | `show.ts` | eine Vorstellung: Ort, Figuren, Kamera, Bildschleife. Ein anderer Raum oder eine Lieferung beginnt eine neue mit eigenem Renderer |
 | `roomPlace.ts`, `onlyRoom.ts` | ein Raum des Spiels, `studioPlace.ts` das neutrale Studio |
 | `body.ts`, `hero.ts` | eine Figur und was die gewählte gerade tut |
-| `lieferung.ts` | Naht zur Prüfung eigener Figuren |
+| `lieferung*.ts` | eigene Figuren: schicken, Ampel, Sätze zu den Meldungen. Die Prüfung läuft in `tools/figurenraum/`, siehe [figuren-import.md](figuren-import.md) |
 
 **Dasselbe Licht wie im Spiel.** `roomPlace.ts` baut den Raum aus den Bausteinen von `app/startGame.ts` in derselben Reihenfolge: Bühne, Figuren, Bildkette, dann die Pakete `effects`, `light` und `mood`. Es fehlen Regie, Klang und Physik. `onlyRoom.ts` kürzt das Spiel auf einen Raum. Nachbarräume behalten nur ihre Lage und die gemeinsamen Türen, damit auch diese ihr Licht aus der Wand nehmen. Ändert sich der Ablauf in `startGame.ts`, gehört die Änderung auch hierher.
 
