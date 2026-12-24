@@ -48,6 +48,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |
 | [partikel-physik-klang.md](docs/partikel-physik-klang.md) | Funken, Dampf, Feuerwerk, Physik der Werkstatt, Klänge |
 | [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |
+| [eroeffnung.md](docs/eroeffnung.md) | Eröffnung des Hauptspiels: Fahrt, Titel, Kulisse, Aufnahme |
 | [bilder-und-messen.md](docs/bilder-und-messen.md) | Bildschirmfotos, Vergleichsbilder, Leistung messen |
 
 ## Gebackenes Licht (`tools/licht`, `src/render/baked`)

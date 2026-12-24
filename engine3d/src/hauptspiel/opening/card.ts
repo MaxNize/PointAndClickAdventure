@@ -21,6 +21,7 @@ export function createCard(marks: Marks) {
   const root = document.createElement("div"), add = (tag: string, name: string, text = "", parent: Element = root) => { const e = document.createElement(tag); if (name) e.className = name; e.textContent = text; parent.append(e); return e; };
   root.className = "card";
   root.dataset.testid = "opening";
+  root.ariaLive = "polite";
   const line = add("div", "card__line"), quote = add("blockquote", "card__quote"), verses = VERSES.map((v) => add("p", "", v, quote)), source = add("cite", "", SOURCE, quote);
   const sign = add("p", "card__sign", PLACE), skip = add("p", "card__skip", "Noch einmal klicken: Überspringen"), veil = add("div", "card__veil");
   const show = (e: HTMLElement, share: number) => { const text = share.toFixed(3); if (e.style.opacity !== text) e.style.opacity = text; };

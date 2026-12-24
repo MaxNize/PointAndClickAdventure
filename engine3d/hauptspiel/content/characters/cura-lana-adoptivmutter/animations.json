@@ -4,14 +4,14 @@
     "duration": 6,
     "views": {}
   },
-  "walk": {
-    "loop": true,
-    "duration": 1.1,
-    "views": {}
-  },
   "talk": {
     "loop": true,
     "duration": 3,
+    "views": {}
+  },
+  "walk": {
+    "loop": true,
+    "duration": 1.1,
     "views": {}
   },
   "winken": {
