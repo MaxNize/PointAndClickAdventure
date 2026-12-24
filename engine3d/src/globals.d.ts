@@ -1,5 +1,9 @@
 /** Inhaltsordner als Pfad ab Projektwurzel, gesetzt in vite.config.ts. Die Engine liest ihn in adapters/browserContent.ts. */
 declare const __CONTENT_DIR__: string;
+/** Ordner der 3D-Daten des Spiels, ebenso. Gelesen in world/worldFiles.ts. */
+declare const __WORLD_DIR__: string;
+/** Das gewählte Spiel aus tools/lib/games.mjs */
+declare const __GAME__: { readonly id: string; readonly title: string };
 
 /** Namen aller GLB in assets-out (tools/lib/builtAssets.mjs) */
 declare module "virtual:built-assets" {

@@ -900,7 +900,7 @@
     },
     "engine3d/tools/licht/key.mjs": {
       "complexity": {
-        "Function 'lightKey'": [14]
+        "Function 'lightKey'": [11]
       }
     },
     "engine3d/tools/licht/samples.ts": {
