@@ -14,7 +14,7 @@ export const PASSES = /^(glas|leuchten|schnitt|wasser|himmel|bild)/;
 /** `tone`: Tönung aus der Vertexfarbe, 1 = neutral. `tint` 0 bis 1: wie weit die Farbe zum Grau hin gemischt wird. */
 export function albedoOf(name: MaterialName, tone: number, tint = 0): [number, number, number] {
   const entry = ALBEDO[name];
-  if (!entry) throw new Error(`licht.albedo-missing: Material „${name}“ hat keine gemessene Farbe. Neu messen: node tools/licht/measureAlbedo.mjs`);
+  if (!entry) throw new Error(`bake.albedo-missing: Material „${name}“ hat keine gemessene Farbe. Neu messen: node tools/licht/measureAlbedo.mjs`);
   const k = tone * (1 - entry.metal * (1 - METAL)), [r, g, b] = entry.color as [number, number, number], grey = r * 0.2126 + g * 0.7152 + b * 0.0722;
   return [r, g, b].map((v) => Math.min(0.95, (v + (grey - v) * tint) * k)) as [number, number, number];
 }

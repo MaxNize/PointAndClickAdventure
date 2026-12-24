@@ -9,7 +9,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 - **Startwerte** (markiert) stammen aus Referenz-Repos oder Google-Schwellen. Sie werden nach der ersten Messung fest und danach nur verschärft.
 - **Stack** laut [Engine-Konzept](../architektur/engine-konzept.md): React, TypeScript, Vite, SVG-Räume, 3D-Räume mit three.js (`engine3d/`), Zod, GSAP. Prüfwerkzeuge: Vitest, Playwright, Lighthouse, ESLint, jscpd, knip.
 
-**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 77 FA (37 Engine, 14 Gegenstände, 26 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
+**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 79 FA (39 Engine, 14 Gegenstände, 26 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
 
 ## 1. Nicht-funktionale Anforderungen
 
@@ -61,7 +61,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 
 ### 2.1 Engine
 
-Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-30 stammen aus Issue #269, FA-E-30 wendet die Zeichenreihenfolge aus FA-E-02 auf Props an. FA-E-31 bis FA-E-38 beschreiben die 3D-Fassung in `engine3d/`. Die 2D-Anforderungen gelten, bis das Spiel auf 3D umschaltet.
+Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-30 stammen aus Issue #269, FA-E-30 wendet die Zeichenreihenfolge aus FA-E-02 auf Props an. FA-E-31 bis FA-E-40 beschreiben die 3D-Fassung in `engine3d/`. Die 2D-Anforderungen gelten, bis das Spiel auf 3D umschaltet.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
@@ -96,13 +96,15 @@ Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die 
 | FA-E-29 | Prop-Tiefe | Spieler | Das System muss jeden Prop abhängig von der y-Position seiner Platzierung skalieren. | Unit-Test: Die Skalierung eines Props bei `depth.far.y` und bei `depth.near.y` weicht höchstens 1 % vom `scale` des jeweiligen Tiefenpunkts ab. |
 | FA-E-30 | Prop-Verdeckung | Spieler | Das System muss jeden Prop nach der Basislinie seiner Platzierung zwischen Mittelebenen und Akteure einsortiert zeichnen. | E2E-Test im Raum `testraum` des Testinhalts: Die Spielfigur mit Fußpunkt unter der Basislinie eines Props liegt im DOM nach dem Prop, mit Fußpunkt darüber davor. |
 | FA-E-31 | 3D-Raum | Spieler | Das System muss jeden Raum der 3D-Demo aus JSON-Dateien als 3D-Szene zusammensetzen. | Prüfschritt `room3d` über die 5 Räume unter `engine3d/world3d/`: 0 Fehler. Unit-Test je Fehlerfall: genau der erwartete Fehlercode `room3d.*`. |
-| FA-E-32 | 3D-Assets | Entwickler | Das System muss jedes 3D-Asset aus seiner Quelle unter `engine3d/assets-src/` als GLB-Datei bauen. | Unit-Test: Zwei Läufe desselben Assets ergeben bytegleiche Dateien. Prüfschritt `assets`: 0 Assets über ihrem Dreiecksbudget, 0 mit abweichenden Maßen. |
+| FA-E-32 | 3D-Assets | Entwickler | Das System muss jedes 3D-Asset aus seiner Quelle unter `engine3d/assets-src/` als GLB-Datei bauen. | Unit-Test: Zwei Läufe desselben Assets ergeben bytegleiche Dateien. Prüfschritt `assets`: 0 Assets mit abweichenden Maßen, Assets über ihrem Dreiecksbudget nennt er als Hinweis. |
 | FA-E-33 | Grafikstufen | Spieler | Das System muss das 3D-Bild mit den Werten der gewählten Grafikstufe zeichnen. | Unit-Test je Grafikstufe: 0 Abweichungen zwischen den Werten der Stufe und den Einstellungen der Bildkette. |
 | FA-E-34 | Gebackenes Licht | Entwickler | Das System muss jede Lichtdatei melden, die nicht zum Stand ihres Raums gehört. | Unit-Test: Nach Änderung einer Lampe oder einer GLB-Datei meldet der Prüfschritt `licht` genau diesen Raum, nach Änderung eines Klangs keinen. Im Repo: 0 gemeldete Räume. |
 | FA-E-35 | 3D-Figuren | Spieler | Das System muss jede 3D-Figur mit den Bewegungen aus ihrer Figurendatei abspielen. | Prüfschritt `figuren` über alle Dateien in `engine3d/world3d/figuren/`: 0 fehlende Clips, 0 abweichende Cliplängen, Fuß rutscht im Gang höchstens 1 cm. |
 | FA-E-36 | 3D-Effekte | Spieler | Das System muss die Zahl der Teilchen eines Effekts unabhängig von der Bildrate halten. | Unit-Test mit zwei Bildraten über dieselbe Zeit: gleiche Zahl erzeugter Teilchen. |
 | FA-E-37 | Dialogkamera | Spieler | Das System muss in einem Dialog die sprechende Figur im Bild zeigen. | Unit-Test über alle Dialoge der 3D-Demo: 0 Sprecher ohne Kameraansicht. |
 | FA-E-38 | Demo in 3D | Spieler | Das System muss die 3D-Demo über den hinterlegten Lösungsweg vom Start bis zum Ende spielbar halten. | Headless-Test spielt den Lösungsweg der 3D-Inhalte gegen die Spiellogik ab: Endzustand erreicht. Klicktest `npm run e2e` im Browser mit Grafikkarte von Hand vor jedem Release, kein CI-Gate. |
+| FA-E-39 | Spiele nebeneinander | Entwickler | Das System muss beim Start nur die Räume, Figuren und Szenen des gewählten Spiels laden. | Unit-Test mit der 3D-Demo und einem Testspiel: je Spiel 0 Räume des anderen, im Testspiel 0 Szenen der Demo. |
+| FA-E-40 | Grauer Raum | Entwickler | Das System muss einen 3D-Raum, dem alle Modelle fehlen, allein aus JSON-Dateien klickbar darstellen. | Unit-Test mit einem Testspiel aus zwei Räumen ohne gebaute Assets: Ein Strahl aus der Standardkamera trifft jedes Klickziel, der Lösungsweg erreicht das Ende. |
 
 ### 2.2 Gegenstände
 

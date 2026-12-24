@@ -7,6 +7,8 @@ import { ROOT } from "../lib/alias.mjs";
 
 /** Strahlen je Probe ohne `--entwurf` */
 export const RAYS = 256;
+/** Strahlen je Probe mit `--entwurf`. Daran erkennt der Prüfschritt „licht“ einen Entwurf. */
+export const DRAFT_RAYS = 32;
 /** Daran ändert das Licht nichts. Was in effekte.json stehen darf, prüft src/world/room3d.ts. */
 const SILENT = ["sounds.json", "cameras.json", "figuren.json", "effekte.json"];
 /** Rechenschritt und die Dateiform, dazu die Umrechnung der Lichtwerte */

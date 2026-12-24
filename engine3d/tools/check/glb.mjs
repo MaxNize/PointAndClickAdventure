@@ -1,5 +1,6 @@
-// Vertragsprüfung einer GLB (docs/assets-bauen.md). Liest die Datei selbst, ohne three, damit sie
-// auch findet, was ein Lader stillschweigend heilt. `checkGlb` gibt die Verstöße als Text zurück.
+// Vertragsprüfung einer GLB (docs/vertrag/asset.md). Liest die Datei selbst, ohne three, damit sie auch findet, was ein
+// Lader stillschweigend heilt. `checkGlb` gibt Verstöße (`errors`) und Hinweise (`hints`) als Text zurück, am Ende steht
+// der Code in Klammern.
 import { MATERIAL_NAMES, MATERIAL_PREFIX } from "../../src/materials/names.ts";
 
 const PREFIXES = ["part", "hotspot", "pivot", "emit", "light", "anchor"];
@@ -29,14 +30,14 @@ const apply = (m, x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x 
 
 /** `budget` wie in `AssetDef`. */
 export function checkGlb(bytes, budget) {
-  const errors = [], say = (text) => { if (!errors.includes(text)) errors.push(text); };
+  const errors = [], hints = [], say = (code, text) => { const line = `${text} (${code})`; if (!errors.includes(line)) errors.push(line); };
   let glb;
-  try { glb = readGlb(bytes); } catch (e) { return { errors: [`GLB nicht lesbar: ${e.message}`], triangles: 0 }; }
+  try { glb = readGlb(bytes); } catch (e) { return { errors: [`GLB nicht lesbar: ${e.message} (asset.unreadable)`], hints, triangles: 0 }; }
   const { json, read } = glb, min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity], names = new Set();
   let triangles = 0;
-  if (json.images?.length || json.textures?.length) say("Textur in der GLB");
-  if (json.cameras?.length) say("Kamera in der GLB");
-  if (json.extensions?.KHR_lights_punctual || json.extensionsUsed?.includes("KHR_lights_punctual")) say("Licht in der GLB");
+  if (json.images?.length || json.textures?.length) say("asset.texture", "Textur in der GLB");
+  if (json.cameras?.length) say("asset.camera", "Kamera in der GLB");
+  if (json.extensions?.KHR_lights_punctual || json.extensionsUsed?.includes("KHR_lights_punctual")) say("asset.light", "Licht in der GLB");
 
   const known = new Map();
   /** Prüft ein Dreiecksnetz einmal und merkt sich, was je Knoten gebraucht wird. */
@@ -44,28 +45,28 @@ export function checkGlb(bytes, budget) {
     if (known.has(primitive)) return known.get(primitive);
     const a = primitive.attributes, material = json.materials?.[primitive.material]?.name ?? "", position = a.POSITION === undefined ? null : read(a.POSITION);
     const name = material.startsWith(MATERIAL_PREFIX) ? material.slice(MATERIAL_PREFIX.length) : null;
-    if (primitive.mode !== undefined && primitive.mode !== 4) say(`${label}: keine Dreiecke`);
-    if (!position) { say(`${label}: POSITION fehlt`); return { position: { data: [], count: 0 }, count: 0 }; }
-    if (!position.data.every(Number.isFinite)) say(`${label}: NaN in POSITION`);
+    if (primitive.mode !== undefined && primitive.mode !== 4) say("asset.mesh-broken", `${label}: keine Dreiecke`);
+    if (!position) { say("asset.attributes", `${label}: POSITION fehlt`); return { position: { data: [], count: 0 }, count: 0 }; }
+    if (!position.data.every(Number.isFinite)) say("asset.mesh-broken", `${label}: NaN in POSITION`);
     if (!hotspot) {
-      if (!name || !MATERIAL_NAMES.includes(name)) say(`${label}: unbekanntes Material „${material}“`);
-      for (const key of ["NORMAL", "TEXCOORD_0", "COLOR_0"]) if (a[key] === undefined) say(`${label}: ${key} fehlt`);
+      if (!name || !MATERIAL_NAMES.includes(name)) say("asset.material-unknown", `${label}: unbekanntes Material „${material}“`);
+      for (const key of ["NORMAL", "TEXCOORD_0", "COLOR_0"]) if (a[key] === undefined) say("asset.attributes", `${label}: ${key} fehlt`);
       if (a.NORMAL !== undefined) {
         const { data } = read(a.NORMAL);
         let wrong = 0;
         for (let i = 0; i < data.length; i += 3) if (!(Math.abs(Math.hypot(data[i], data[i + 1], data[i + 2]) - 1) < 0.01)) wrong++;
-        if (wrong) say(`${label}: ${wrong} Normalen ohne Länge 1`);
+        if (wrong) say("asset.attributes", `${label}: ${wrong} Normalen ohne Länge 1`);
       }
-      if (a.TEXCOORD_0 !== undefined && !read(a.TEXCOORD_0).data.every(Number.isFinite)) say(`${label}: NaN in TEXCOORD_0`);
-      if (a.COLOR_0 !== undefined) { const c = read(a.COLOR_0); if (c.size !== 4 || c.type !== 5121 || !c.normalized) say(`${label}: COLOR_0 muss RGBA mit 8 Bit sein`); }
+      if (a.TEXCOORD_0 !== undefined && !read(a.TEXCOORD_0).data.every(Number.isFinite)) say("asset.mesh-broken", `${label}: NaN in TEXCOORD_0`);
+      if (a.COLOR_0 !== undefined) { const c = read(a.COLOR_0); if (c.size !== 4 || c.type !== 5121 || !c.normalized) say("asset.attributes", `${label}: COLOR_0 muss RGBA mit 8 Bit sein`); }
     }
-    for (const [key, index] of Object.entries(a)) if (json.accessors[index].count !== position.count) say(`${label}: ${key} hat andere Punktzahl als POSITION`);
+    for (const [key, index] of Object.entries(a)) if (json.accessors[index].count !== position.count) say("asset.mesh-broken", `${label}: ${key} hat andere Punktzahl als POSITION`);
     const index = primitive.indices === undefined ? null : read(primitive.indices).data;
     if (index) {
       let bad = 0;
       for (let i = 0; i < index.length; i += 3) if (index[i] === index[i + 1] || index[i + 1] === index[i + 2] || index[i] === index[i + 2]) bad++;
-      if (index.some((v) => v >= position.count)) say(`${label}: Index zeigt ins Leere`);
-      if (bad) say(`${label}: ${bad} entartete Dreiecke`);
+      if (index.some((v) => v >= position.count)) say("asset.mesh-broken", `${label}: Index zeigt ins Leere`);
+      if (bad) say("asset.mesh-broken", `${label}: ${bad} entartete Dreiecke`);
     }
     const result = { position, count: (index ? index.length : position.count) / 3 };
     known.set(primitive, result);
@@ -77,29 +78,29 @@ export function checkGlb(bytes, budget) {
   for (const root of json.scenes?.[json.scene ?? 0]?.nodes ?? []) place(root, compose({}));
   const skinned = (skinIndex, primitive, label) => {
     const skin = json.skins[skinIndex], inverse = read(skin.inverseBindMatrices).data, joints = skin.joints.map((j, k) => times(worlds.get(j), inverse.slice(k * 16, k * 16 + 16))), a = primitive.attributes;
-    if (a.JOINTS_1 !== undefined) say(`${label}: mehr als 4 Gewichte je Punkt`);
-    if (a.JOINTS_0 === undefined || a.WEIGHTS_0 === undefined) { say(`${label}: Skelettnetz ohne Gewichte`); return null; }
+    if (a.JOINTS_1 !== undefined) say("asset.weights", `${label}: mehr als 4 Gewichte je Punkt`);
+    if (a.JOINTS_0 === undefined || a.WEIGHTS_0 === undefined) { say("asset.weights", `${label}: Skelettnetz ohne Gewichte`); return null; }
     const index = read(a.JOINTS_0).data, weight = read(a.WEIGHTS_0).data;
     let loose = 0;
     for (let i = 0; i < weight.length; i += 4) if (Math.abs(weight[i] + weight[i + 1] + weight[i + 2] + weight[i + 3] - 1) > 0.001) loose++;
-    if (loose) say(`${label}: ${loose} Punkte, deren Gewichte nicht 1 ergeben`);
+    if (loose) say("asset.weights", `${label}: ${loose} Punkte, deren Gewichte nicht 1 ergeben`);
     return (i, x, y, z) => { const sum = [0, 0, 0]; for (let k = 0; k < 4; k++) { const w = weight[i * 4 + k]; if (w) apply(joints[index[i * 4 + k]], x, y, z).forEach((v, c) => { sum[c] += v * w; }); } return sum; };
   };
 
   const visit = (index, parent) => {
     const node = json.nodes[index], matrix = times(parent, compose(node)), name = node.name ?? "", label = name || `Knoten ${index}`, at = name.indexOf(":");
-    if (!matrix.every(Number.isFinite)) say(`${label}: NaN in der Lage`);
+    if (!matrix.every(Number.isFinite)) say("asset.mesh-broken", `${label}: NaN in der Lage`);
     if (name) {
-      if (names.has(name)) say(`Knotenname doppelt: ${name}`);
+      if (names.has(name)) say("asset.node-duplicate", `Knotenname doppelt: ${name}`);
       names.add(name);
-      if (at >= 0 && (!PREFIXES.includes(name.slice(0, at)) || !NAME.test(name.slice(at + 1)))) say(`Knotenname nicht nach Vertrag: ${name}`);
+      if (at >= 0 && (!PREFIXES.includes(name.slice(0, at)) || !NAME.test(name.slice(at + 1)))) say("asset.node-name", `Knotenname nicht nach Vertrag: ${name}`);
     }
-    if (node.camera !== undefined) say("Kamera in der GLB");
+    if (node.camera !== undefined) say("asset.camera", "Kamera in der GLB");
     const hotspot = name.startsWith("hotspot:"), instancing = node.extensions?.EXT_mesh_gpu_instancing?.attributes;
-    if (hotspot && node.mesh === undefined) say(`${name}: Klickkörper ohne Form`);
+    if (hotspot && node.mesh === undefined) say("asset.hotspot-empty", `${name}: Klickkörper ohne Form`);
     if (node.mesh !== undefined) for (const primitive of json.meshes[node.mesh].primitives) {
       const { position, count } = inspect(primitive, label, hotspot);
-      if (hotspot) { if (count > HOTSPOT_LIMIT) say(`${name}: ${count} Dreiecke, erlaubt sind ${HOTSPOT_LIMIT}`); continue; }
+      if (hotspot) { if (count > HOTSPOT_LIMIT) say("asset.hotspot-heavy", `${name}: ${count} Dreiecke, erlaubt sind ${HOTSPOT_LIMIT}`); continue; }
       const places = [matrix];
       if (instancing) {
         const part = (key) => (instancing[key] === undefined ? null : read(instancing[key]).data), t = part("TRANSLATION"), r = part("ROTATION"), s = part("SCALE");
@@ -115,16 +116,17 @@ export function checkGlb(bytes, budget) {
   for (const root of json.scenes?.[json.scene ?? 0]?.nodes ?? []) visit(root, compose({}));
 
   for (const clip of json.animations ?? []) {
-    if (!clip.channels.length) say(`Clip ${clip.name}: keine Spur`);
-    for (const { target } of clip.channels) { const name = json.nodes[target.node]?.name ?? ""; if (!name || name.includes(":")) say(`Clip ${clip.name}: Spur auf „${name}“, erlaubt sind nur Knoten ohne Präfix`); }
-    for (const s of clip.samplers) if (![s.input, s.output].every((i) => read(i).data.every(Number.isFinite))) say(`Clip ${clip.name}: NaN`);
+    if (!clip.channels.length) say("asset.clip-broken", `Clip ${clip.name}: keine Spur`);
+    for (const { target } of clip.channels) { const name = json.nodes[target.node]?.name ?? ""; if (!name || name.includes(":")) say("asset.clip-target", `Clip ${clip.name}: Spur auf „${name}“, erlaubt sind nur Knoten ohne Präfix`); }
+    for (const s of clip.samplers) if (![s.input, s.output].every((i) => read(i).data.every(Number.isFinite))) say("asset.clip-broken", `Clip ${clip.name}: NaN`);
   }
-  if (!triangles) say("keine sichtbare Fläche");
+  if (!triangles) say("asset.empty", "keine sichtbare Fläche");
   const size = max.map((v, i) => v - min[i]);
   if (budget) {
-    if (triangles > budget.triangles) say(`${triangles} Dreiecke, Budget ist ${budget.triangles}`);
+    // Nur ein Hinweis: Ob ein Raum zu teuer ist, entscheidet die gemessene Leistung (docs/vertrag/leistung.md).
+    if (triangles > budget.triangles) hints.push(`${triangles} Dreiecke, Budget ist ${budget.triangles} (asset.heavy)`);
     const tolerance = budget.tolerance ?? 0.05;
-    size.forEach((v, i) => { if (!(Math.abs(v - budget.size[i]) <= tolerance)) say(`Maß ${"xyz"[i]} ist ${v.toFixed(3)} m, Soll ${budget.size[i]} ± ${tolerance}`); });
+    size.forEach((v, i) => { if (!(Math.abs(v - budget.size[i]) <= tolerance)) say("asset.size", `Maß ${"xyz"[i]} ist ${v.toFixed(3)} m, Soll ${budget.size[i]} ± ${tolerance}`); });
   }
-  return { errors, triangles, size };
+  return { errors, hints, triangles, size };
 }

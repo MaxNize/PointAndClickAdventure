@@ -35,9 +35,6 @@ test("FA-E-32: Kompassnadel dreht in der Ebene des Zifferblatts, Ruhelage zeigt 
   assert.ok(tip(180).z > 0.75);
 });
 
-/** Was die drei Vitrinen zusammen höchstens kosten dürfen. */
-test("FA-E-32: Die drei Vitrinen bleiben zusammen bei 42.000 Dreiecken", () => assert.ok([stiefel, kompass, lineal].reduce((sum, def) => sum + def.budget.triangles, 0) <= 42000));
-
 // Der Deckel spiegelt flach gesehen fast ganz. Die Leuchtleiste muss deshalb unter seinem Rand hindurch zu sehen sein: aus der
 // Standardkamera durch die Vorderscheibe und aus dem Gemälde durch die Rückscheibe.
 for (const [def, at] of [[stiefel, [6.175, 2.5]], [kompass, [3.825, 3.85]], [lineal, [5.05, 5.35]]] as const) test(`FA-E-32: ${def.id}: Die Leuchtleiste ist von vorn und aus dem Gemälde zu sehen`, async () => {

@@ -19,6 +19,7 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 | `figuren` | `dunkel`, `farbig`: geht vor der gespeicherten Wahl |
 | `leistung` | `1` zeigt die Leistungsanzeige, `0` nicht: geht vor der gespeicherten Wahl |
 | `physics=0` | Zahnräder in der Glaskugel und Kette stehen still |
+| `figur=lio` oder `vita` | wen man spielt, geht vor der letzten Wahl vom Titel und wird nicht gespeichert. Ab „Eintreten“ steht die Figur fest |
 | `title=0` | ohne Titel, das Kapitel beginnt sofort. Mit `room` und `ui=0` gibt es nie einen Titel |
 
 Taste `G` öffnet das Grafikmenü (`src/ui/grafik`), auch im Titel. Was dort steht, wirkt sofort und bleibt nach dem Neuladen, siehe [Bildkette](bildkette.md#grafikmenü).
@@ -48,6 +49,8 @@ Feste Ansichten für `npm run shot -- --scene game`: `standard`, `links`, `mitte
 | Oberfläche | `src/ui`, `src/features/compare` | `src/ui` folgt den Klickregeln der Engine, Prüfschritt `klickregeln` |
 
 Ein Teil exportiert aus `src/features/<name>/index.ts` eine Funktion `Feature` (`src/world/context.ts`) als Vorgabe. `update({ dt, time })` läuft in jedem Bild, auch während der Türfahrt. Alle Teile starten vor dem ersten sichtbaren Bild und bekommen dabei `update` mit `dt` 0. Vor dem Titelbild entstehen nur die Programme des Startraums, die der übrigen Räume danach in kleinen Portionen (`src/world/warmup.ts`), auf Wunsch zuerst der hinter der angeklickten Tür. Zeichne deshalb beim Start nichts und füge später keine Lampen hinzu. `ctx.host.hold("grund")` hält die Uhr des Kerns an und sperrt Eingaben, bis die Rückgabe gerufen wird.
+
+**Lio oder Vita:** Gewählt wird auf dem Titelschild (`src/ui/title/PlayerChoice.tsx`), gemerkt in `src/app/playerStore.ts`. Der Wechsel wirkt sofort, noch hinter dem Titel: `dressPlayer.ts` ruft `runtime.replaceContent` mit der Fassung aus `spielfigur3d/` und `actors.setPlayer`. Beide Körper stehen von Anfang an unter derselben Gruppe `ctx.actor("player").root` und wärmen gemeinsam vor, mit dem Kapitel verlässt der nicht gewählte die Szene. Deshalb stockt nichts, und Regie, Klang und Türfahrt merken nichts. Neue Szenen fragen nach `PLAYER`, nie nach `lio`. `stage.rooms[].def` bleibt Lios Fassung mit Vita als Gast, Texte und Figuren kommen aus `runtime.content`. Klicktest mit ihr: `npm run e2e -- --only haupt --figur vita`.
 
 **Titel und Übergang:** Der Titel (`src/ui/title`) zeigt den Ladestand, das Kapitel beginnt nach „Eintreten“. Ohne Zutun schwingen dann die Türen auf. Die Regie ersetzt den Übergang über `src/ui/title/gate.ts`. Der Kern steht, bis das Versprechen erfüllt ist:
 

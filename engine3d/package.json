@@ -28,6 +28,7 @@
     "e2e:effekte": "node e2e/effekte.mjs",
     "e2e:hitze": "node e2e/hitze.mjs",
     "e2e:wandel": "node e2e/wandel.mjs",
+    "e2e:bewegung": "node e2e/bewegung.mjs",
     "e2e:nachziehen": "node e2e/nachziehen.mjs",
     "e2e:figuren": "node e2e/figures.mjs",
     "e2e:schatten": "node e2e/shadows.mjs",

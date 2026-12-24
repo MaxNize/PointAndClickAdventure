@@ -47,3 +47,23 @@
   .title[data-opening="doors"] { opacity: 0; transition: opacity 0.6s ease-out; }
   .title[data-opening="doors"] :is(.title__sign, .cab-door) { animation: none; }
 }
+
+/* „Wer tritt ein?“: zwei Kameen in Messing. Hinter der gewählten brennt das Abendlicht der Vitrinen, die andere steht im Dunkeln.
+   Ohne Farbe zeigen es Größe, breiter Ring, Schein und der Strich unter dem Namen. Der Tastaturfokus ist dagegen gestrichelt und eckig um beides. */
+.title__who { display: grid; grid-template-columns: 1fr 1fr; width: 78%; margin: calc(var(--u) * 20) auto 0; padding: 0; border: 0; font-size: max(14px, calc(var(--u) * 23)); }
+.title__who legend { width: 100%; margin-bottom: calc(var(--u) * 6); padding: 0; text-align: center; font-size: max(15px, calc(var(--u) * 26)); font-style: italic; }
+.title__who label { position: relative; display: grid; justify-items: center; gap: calc(var(--u) * 20); padding-top: calc(var(--u) * 14); color: #5d3526; cursor: var(--cursor-pointer); }
+.title__who input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.title__cameo { position: relative; box-sizing: border-box; width: calc(var(--u) * 148); aspect-ratio: 5 / 6; overflow: hidden; border-radius: 50%; border: calc(var(--u) * 7) solid #8d6536; box-shadow: 0 0 0 max(1px, calc(var(--u) * 1.5)) #4a2813, 0 calc(var(--u) * 3) calc(var(--u) * 6) #3b120a55; transition: border-color 0.18s ease-out, box-shadow 0.18s ease-out, scale 0.18s ease-out;
+  background: linear-gradient(#3a211f, #5f3c32 60%, #4a2c25); }
+.title__cameo::before { content: ""; position: absolute; inset: 0; opacity: 0; background: radial-gradient(90% 80% at 50% 62%, #ffe2a0, #f0a466 52%, #a8564a); transition: opacity 0.25s ease-out; }
+.title__cameo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 calc(var(--u) * 4) calc(var(--u) * 12) #2b0f0a99; }
+.title__cameo img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.8; pointer-events: none; transition: opacity 0.25s ease-out; }
+.title__who label:hover .title__cameo { border-color: #b98645; }
+.title__who [data-chosen="true"] { color: #2b1510; }
+.title__who [data-chosen="true"] .title__cameo { scale: 1.07; border-color: #f0c468; box-shadow: 0 0 0 max(1px, calc(var(--u) * 1.5)) #4a2813, 0 0 0 calc(var(--u) * 8) #c08a45, 0 0 0 calc(var(--u) * 10) #4a2813, 0 0 calc(var(--u) * 30) calc(var(--u) * 12) #ffb84dcc; }
+.title__who label > span:last-child { padding-bottom: 0.1em; border-bottom: max(2px, calc(var(--u) * 3)) solid transparent; }
+.title__who [data-chosen="true"] > span:last-child { border-color: #7c2f22; }
+.title__who [data-chosen="true"] .title__cameo::before, .title__who [data-chosen="true"] img { opacity: 1; }
+.title__who strong { color: #7c2f22; }
+.title__who label:has(:focus-visible) { outline: max(2px, calc(var(--u) * 2.5)) dashed #7c2f22; outline-offset: calc(var(--u) * 3); border-radius: calc(var(--u) * 10); }

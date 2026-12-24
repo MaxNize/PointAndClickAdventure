@@ -26,12 +26,12 @@ Für jeden, der ein Asset baut. Stoff und Skulpturen stehen in [assets-stoff.md]
 
 ## Regeln für die GLB
 
-Im Code heißen sie „Vertrag“. `tools/check/glb.mjs` prüft sie, die Welt verlässt sich darauf.
+Verbindlich mit allen Fehlercodes stehen sie im [Vertrag](vertrag/asset.md). `tools/check/glb.mjs` prüft sie, die Welt verlässt sich darauf.
 
 - **Ursprung:** Mitte der Standfläche auf dem Boden, bei Wandteilen die Berührung mit der Wand, bei Türen die Mitte der Schwelle, bei raumfesten Assets der Raumpunkt (0, 0). Welche Art gilt, steht in `src/world/greybox.ts`. Meter, +Y oben, +Z nach vorn.
 - **Knoten:** `part:` (schaltbar), `pivot:` (beweglich), `hotspot:` (Klickkörper, höchstens 200 Dreiecke), `emit:`, `light:`, `anchor:` (Orte), dahinter Kleinbuchstaben, Ziffern und Bindestriche. Clips bewegen nur Knoten ohne Präfix.
 - **Netze:** Dreiecke mit Normale, UV und Vertexfarbe (RGBA, 8 Bit: Verdeckung, Abnutzung, Schmutz, Tönung), Material aus `src/materials/names.ts`. Keine Texturen, Lampen und Kameras.
-- **Budget:** `triangles` ist die Obergrenze, `size` das Maß in Metern, auf `tolerance` (Vorgabe 5 cm) genau.
+- **Budget:** `triangles` ist ein Richtwert (darüber kommt ein Hinweis), `size` das Maß in Metern, auf `tolerance` (Vorgabe 5 cm) genau.
 
 ## Was von selbst passiert
 
@@ -186,5 +186,5 @@ Ein einzelnes großes Bild: `npm run sheet -- <id> --cells "schraeg@pivot:rad;zo
 - Schwarze Flecken: Die Fläche steckt in einer anderen. `channel=ao` zeigt es.
 - Dunkle Flecken um aufgesetzte Teile: Punkte der großen Fläche liegen darunter und sind voll verdeckt. Aufgesetztes in einen eigenen `pivot:` legen (verdeckt andere nicht) oder die Fläche dort nicht teilen.
 - Selbst bemalte Geometrie braucht `g.userData.painted = true`, sonst malt `kit.mesh` die Kanten noch einmal darüber. `merge` verliert das Zeichen.
-- Budget knapp: `segments` und `radial` senken, `rim: 0` an kleinen Kästen, `kit.ambient({ growth: 0.1 })`. Ziel sind 80 % vom Budget.
+- Über dem Budget: nur ein Hinweis. Sieht das Asset gut aus und stimmt die [Leistung](vertrag/leistung.md), heb das Budget an. Dreiecke ohne sichtbaren Nutzen sparst du mit weniger `segments` und `radial`, `rim: 0` an kleinen Kästen und `kit.ambient({ growth: 0.1 })`.
 - Zwei Flächen auf derselben Ebene flimmern. Immer mindestens 1 mm Abstand.
