@@ -98,6 +98,7 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 
 | Code | Bedeutung |
 |---|---|
+| `figure.look-unknown` | Unbekannte Datei in `world3d/figurenlook/` |
 | `figure.anchor-missing` | Einer der vier Anker fehlt |
 | `figure.meshes` | Mehr als 20 Netze |
 | `figure.cloth` | Bein, Arm oder Zopf liegt zu tief auf der falschen Seite des Stoffs. Warnung, wenn `anpassung.json` es hinnimmt |

@@ -3,27 +3,26 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readChanges } from "../../../assets-src/kit/import/delivery.ts";
-import { figureSchema } from "../../../src/world/characterRig.ts";
-import { nightLookSchema } from "../../../src/world/nightLook.ts";
+import { formatIssue } from "../../../src/world/issues.ts";
 import { checkFigure } from "../figureRules.ts";
+import { readFigure, stockErrors } from "../stockFiles.mjs";
 
 export default {
   name: "figuren", order: 60,
   async run({ root }) {
     const dir = path.join(root, "world3d/figuren"), errors = [], warnings = [], info = [];
-    const look = nightLookSchema.safeParse(JSON.parse(fs.readFileSync(path.join(root, "world3d/figurenlook/stufen.json"), "utf8")));
-    if (!look.success) errors.push(`world3d/figurenlook/stufen.json: ${look.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
+    const look = "world3d/figurenlook/stufen.json";
+    errors.push(...stockErrors({ [look]: JSON.parse(fs.readFileSync(path.join(root, look), "utf8")) }));
     for (const file of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json")) : []) {
-      const parsed = figureSchema.safeParse(JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")));
-      if (!parsed.success) { errors.push(`world3d/figuren/${file}: ${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`); continue; }
-      const { id } = parsed.data, glb = path.join(root, `assets-out/${id}.glb`);
-      if (`${id}.json` !== file) errors.push(`world3d/figuren/${file}: id „${id}“ passt nicht zum Dateinamen`);
+      const { data, issues } = readFigure(`world3d/figuren/${file}`, JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")));
+      if (!data) { errors.push(...issues.map(formatIssue)); continue; }
+      const { id } = data, glb = path.join(root, `assets-out/${id}.glb`);
       if (!fs.existsSync(glb)) { warnings.push(`${id}: Asset ist noch nicht gebaut`); continue; }
       // Geliefert ist, was einen Steckbrief hat. `inhalt/` allein sagt es nicht, das darf auch eine eigene Figur haben.
       const delivered = fs.existsSync(path.join(root, `assets-src/${id}/quelle/steckbrief.json`));
       const animations = JSON.parse(fs.readFileSync(path.join(root, delivered ? `assets-src/${id}/inhalt/animations.json` : `content3d/characters/${id}/animations.json`), "utf8"));
       const byHand = path.join(root, `assets-src/${id}/anpassung.json`), changes = readChanges(fs.existsSync(byHand) ? fs.readFileSync(byHand) : undefined);
-      const found = await checkFigure(fs.readFileSync(glb), parsed.data, animations, { delivered, changes });
+      const found = await checkFigure(fs.readFileSync(glb), data, animations, { delivered, changes });
       warnings.push(...found.warnings.map((w) => `${id}: ${w}`));
       errors.push(...found.errors.map((e) => `${id}: ${e}`));
       info.push(`${id}: ${found.info}`);

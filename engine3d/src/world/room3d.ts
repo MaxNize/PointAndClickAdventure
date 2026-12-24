@@ -23,7 +23,7 @@ export function composeRooms(files: Readonly<Record<string, unknown>>): Composed
     if (SHARED.includes(id)) continue;
     const base = `world3d/${id}/${BASE}`;
     if (!paths.includes(base)) {
-      const known = [...folders.keys()].filter((f) => folders.get(f)!.includes(`world3d/${f}/${BASE}`));
+      const known = [...SHARED, ...[...folders.keys()].filter((f) => folders.get(f)!.includes(`world3d/${f}/${BASE}`))];
       issues.push({ level: "error", code: "room3d.base-missing", file: paths[0]!, message: `im Ordner „${id}“ fehlt ${BASE}. Falscher Raumname? ${suggest(id, known)}` });
       continue;
     }
