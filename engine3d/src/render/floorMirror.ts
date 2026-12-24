@@ -6,6 +6,7 @@ import { passTexture, texture, uniform } from "three/tsl";
 import { aimFloorEye } from "./floorEye.ts";
 import { shapeOf, targetLike } from "./likeMain.ts";
 import { borrowShadows } from "./shadowCache.ts";
+import { keepMotion } from "./velocity.ts";
 
 export type FloorSource = {
   /** Höhe des Bodens in der Welt, m */
@@ -118,7 +119,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
       renderer.autoClear = true;
       renderer.setMRT(this.source.getMRT());
       renderer.setRenderTarget(target);
-      borrowShadows(() => renderer.render(scene, eye));
+      keepMotion(() => borrowShadows(() => renderer.render(scene, eye)));
       this.drawEffects(renderer as WebGPURenderer, target);
     } finally {
       inner._callDepth = depth;
