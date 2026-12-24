@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "korridor",
+  "name": "Korridor der Akademie",
+  "walkable": {
+    "outer": [
+      [ 530, 100 ],
+      [ 700, 100 ],
+      [ 700, 200 ],
+      [ 2100, 200 ],
+      [ 2100, 100 ],
+      [ 2270, 100 ],
+      [ 2270, 560 ],
+      [ 530, 560 ]
+    ]
+  },
+  "depth": { "far": { "y": 100, "scale": 1 }, "near": { "y": 560, "scale": 1 } },
+  "spawns": {
+    "von-zimmer": { "x": 2200, "y": 180, "facing": "left" },
+    "von-pruefungssaal": { "x": 600, "y": 180, "facing": "right" }
+  },
+  "hotspots": {
+    "hotspot-tuer-zimmer": {
+      "name": "Tür zu Vitas Zimmer",
+      "walkTo": { "x": 2260, "y": 180 },
+      "facing": "right",
+      "verbs": { "look": [ { "type": "say", "text": "Mein Zimmer. Daran muss ich mich noch gewöhnen." } ] },
+      "exit": { "room": "zimmer", "spawn": "von-korridor" }
+    },
+    "hotspot-tuer-pruefungssaal": {
+      "name": "Tür zum Prüfungssaal",
+      "walkTo": { "x": 540, "y": 180 },
+      "facing": "left",
+      "verbs": { "look": [ { "type": "say", "text": "Dahinter ist die Aufnahmeprüfung." } ] },
+      "exit": {
+        "room": "pruefungssaal",
+        "spawn": "von-korridor",
+        "if": { "flag": "rezeptbuch.erhalten" },
+        "else": [ { "type": "say", "text": "Der Professor wollte mir vorher noch etwas geben." } ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1990,
+      "y": 120,
+      "facing": "front",
+      "walkTo": { "x": 1840, "y": 240 },
+      "visibleIf": { "not": { "flag": "pruefung.begonnen" } },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Der Professor. Ich erkenne ihn an der Stimme." } ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rezeptbuch.erhalten" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Der Prüfungssaal ist am Ende des Korridors.",
+                "speaker": "cognitio-gutta-professor"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Hier, dein Rezeptbuch. Für die Prüfung ist es von großer Wichtigkeit.",
+                "speaker": "cognitio-gutta-professor"
+              },
+              { "type": "setFlag", "flag": "rezeptbuch.erhalten" },
+              {
+                "type": "say",
+                "text": "Bindeleim verbindet, was zusammengehört. Klärwasser trennt, was nicht zusammengehört."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1010,
+      "y": 120,
+      "facing": "front",
+      "walkTo": { "x": 1160, "y": 240 },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Der Hausmeister. Der Boden ist noch nass." } ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Abends wird abgeschlossen. Abends wird immer abgeschlossen.",
+            "speaker": "domus-lignum-hausmeister"
+          }
+        ]
+      }
+    }
+  ]
+}
