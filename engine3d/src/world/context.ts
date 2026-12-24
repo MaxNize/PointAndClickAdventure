@@ -10,13 +10,14 @@ import type { SwayValues } from "../render/grade.ts";
 import type { Pipeline, PipelineHooks } from "../render/pipeline.ts";
 import type { ActorView } from "./actors.ts";
 import type { PhaseHit } from "./drives.ts";
+import type { Passage } from "./passageSchema.ts";
 import type { Stage } from "./stage.ts";
 
 export type SceneEvents = {
   /** Lio steht am Ziel und greift zu: `use`, `take`, `open` oder ein Gegenstand (`item`) */
   interactionStarted: { target: string; verb?: Verb; item?: string };
-  /** Fahrt durch die Tür. Bei `threshold` ist der neue Raum der aktive. */
-  transit: { phase: "start" | "threshold" | "end"; from: string; to: string };
+  /** Raumwechsel: Fahrt durch die Tür, mit `passage` Blende oder Schnitt ohne Tür. Bei `threshold` ist der neue Raum der aktive. */
+  transit: { phase: "start" | "threshold" | "end"; from: string; to: string; passage?: Passage };
   phaseHit: PhaseHit;
   footstep: { actor: string; foot: "l" | "r"; world: Vector3 };
   /** Die Auffaltung ist vorbei */
@@ -66,5 +67,7 @@ export type Feature = (ctx: WorldContext) => {
   update?(t: FrameTime): void;
   /** Alle Programme des Raums stehen, gezeigt wird er erst nach dieser Arbeit (warmup.ts). */
   warmed?(room: string): Portions | undefined;
+  /** true, solange keine weiteren Räume übersetzen dürfen, weil sonst das Bild stockte (Eröffnung) */
+  quiet?(): boolean;
   dispose(): void;
 };

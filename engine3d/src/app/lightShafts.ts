@@ -3,7 +3,7 @@
 import { Color, Vector3 } from "three/webgpu";
 import { mainLight } from "../features/light/index.ts";
 import { lampLevel, sharedLight } from "../features/light/levels.ts";
-import { ROOMS } from "../features/light/rooms.ts";
+import { litRooms } from "../features/light/rooms.ts";
 import { partnerOf, seatOf, shaftOf } from "../features/light/shared.ts";
 import type { RoomLight } from "../features/light/values.ts";
 import type { Pipeline } from "../render/pipeline.ts";
@@ -14,7 +14,7 @@ import type { Stage, StageRoom } from "../world/stage.ts";
 
 const FADE_SEC = 0.5;
 /** Räume mit Lichtbahnen: Hauptlicht, Sonne oder Kegel, und `godrays` über 0 */
-const HAZY = new Map(ROOMS.filter(({ lights, picture }) => picture.godrays > 0 && lights.some((l) => l.shadow)).map((r) => [r.room, r]));
+const hazy = () => new Map(litRooms().filter(({ lights, picture }) => picture.godrays > 0 && lights.some((l) => l.shadow)).map((r) => [r.room, r]));
 
 /** Kasten um den Grundriss, vom Boden bis zur Decke. Nach vorn endet er an der offenen Seite, dort steht die Kamera. */
 export function dustBox({ frame }: StageRoom["world"]): { min: Vector3; max: Vector3 } {
@@ -22,8 +22,11 @@ export function dustBox({ frame }: StageRoom["world"]): { min: Vector3; max: Vec
   return { min: new Vector3(Math.min(...xs), -0.1, Math.min(...zs)), max: new Vector3(Math.max(...xs), frame.height, Math.max(...zs)) };
 }
 
+const sourceOf = ({ id, group, world }: StageRoom, shaft: RoomLight["shaft"]): ShaftSource =>
+  ({ lamp: mainLight(id), toWorld: group.matrixWorld, ...dustBox(world), opening: shaft && { ...shaft, at: new Vector3(...shaft.at) } });
+
 export function createLightShafts(stage: Stage, pipeline: Pick<Pipeline, "controls" | "setShafts">): (dtSec: number) => void {
-  const lit = HAZY, { godrayStrength, godrayColor } = pipeline.controls;
+  const lit = hazy(), { godrayStrength, godrayColor } = pipeline.controls;
   const tint = new Color();
   let shown: string | undefined, level = 0, full = 0;
   /** Die Bahn hat Farbe und Stärke der Lampe: abends golden, nachts wie der Mond, der durch dieselbe Öffnung scheint. */
@@ -53,11 +56,10 @@ export function createLightShafts(stage: Stage, pipeline: Pick<Pipeline, "contro
         const first = shown === undefined, room = stage.active;
         shown = wanted;
         const values = lit.get(wanted), shaft = values?.shaft;
-        const source: ShaftSource | undefined = lit.has(wanted) ? { lamp: mainLight(wanted), toWorld: room.group.matrixWorld, ...dustBox(room.world), opening: shaft && { ...shaft, at: new Vector3(...shaft.at) } } : undefined;
-        pipeline.setShafts(source);
+        pipeline.setShafts(values && sourceOf(room, shaft));
         if (values) godrayColor.value.set(shaft?.color ?? values.picture.haze);
         full = shaft?.strength ?? values?.picture.godrays ?? 0;
-        if (first) level = 1;
+        if (first || dt >= FADE_SEC) level = 1;
       }
     } else level = Math.min(1, level + dt / FADE_SEC);
     const values = shown === undefined ? undefined : lit.get(shown);

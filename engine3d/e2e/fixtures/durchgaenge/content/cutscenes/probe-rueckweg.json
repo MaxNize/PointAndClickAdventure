@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-rueckweg",
+  "steps": [
+    { "type": "changeRoom", "room": "probe-hof", "spawn": "zurueck" },
+    { "type": "setFlag", "flag": "probe.zurueck" },
+    { "type": "endGame" }
+  ]
+}

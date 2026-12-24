@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-hof",
+  "name": "Hof",
+  "walkable": { "outer": [ [ 100, 300 ], [ 2300, 300 ], [ 2300, 1100 ], [ 100, 1100 ] ] },
+  "depth": { "far": { "y": 300, "scale": 1 }, "near": { "y": 1100, "scale": 1 } },
+  "spawns": { "start": { "x": 900, "y": 700, "facing": "front" }, "zurueck": { "x": 700, "y": 600, "facing": "right" } },
+  "hotspots": {
+    "hotspot-gefaehrt": {
+      "name": "Gefährt",
+      "walkTo": { "x": 1200, "y": 560 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Es wartet schon." } ] },
+      "exit": { "room": "probe-stube", "spawn": "angekommen" }
+    }
+  }
+}

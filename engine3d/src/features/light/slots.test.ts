@@ -9,7 +9,7 @@ import { withoutShadowCache } from "../../render/shadowCache.ts";
 import { settleShaders } from "../../render/sameShaders.ts";
 import { bakedLight } from "../../render/baked/sample.ts";
 import { createRoomRig, createSlotRig, type RoomRig } from "./rig.ts";
-import { ROOMS, WERKSTATT } from "./rooms.ts";
+import { ROOMS, WERKSTATT } from "./testRooms.ts";
 import { assignSlots } from "./slots.ts";
 import { checkSeats, FIGURE_PLAN, figureLamps, ROOM_PLAN, roomLamps, seatLamps, shadowNames } from "./seats.ts";
 import type { LightSpec, RoomLight } from "./values.ts";

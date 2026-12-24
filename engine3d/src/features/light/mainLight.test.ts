@@ -4,7 +4,7 @@ import type { SpotLight } from "three/webgpu";
 import { placeLamps, type LightSpec, type RoomLight } from "./values.ts";
 import { mainLight, mainLightRooms } from "./mainLight.ts";
 import { buildLight, createRoomRig } from "./rig.ts";
-import { WERKSTATT } from "./rooms.ts";
+import { WERKSTATT } from "./testRooms.ts";
 
 test("FA-E-34: Das Hauptlicht ist immer dieselbe Lampe und steht in der Liste des Raums", () => {
   const sun = mainLight("werkstatt"), rig = createRoomRig(WERKSTATT, 2048, sun);

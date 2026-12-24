@@ -1,4 +1,4 @@
-// Alias für Node: `node --import ./tools/lib/alias.mjs …` löst `@engine/…`, `@content/…` und `@world/…` auf wie Vite.
+// Alias für Node: `node --import ./tools/lib/alias.mjs …` löst `@engine/…`, `@content/…`, `@world/…` und `@game` auf wie Vite.
 // Einzige Quelle der Pfade, vite.config.ts benutzt dieselbe Liste.
 import fs from "node:fs";
 import { createRequire, registerHooks } from "node:module";
@@ -32,6 +32,7 @@ export const ALIAS = {
   "@engine": path.join(ROOT, "../src/engine"),
   "@content": path.resolve(ROOT, CONTENT_DIR),
   "@world": path.resolve(ROOT, WORLD_DIR),
+  "@game": path.join(ROOT, GAME.extras ?? "src/world/noExtras.ts"),
 };
 
 registerHooks({

@@ -1,0 +1,96 @@
+// Startet ein Spiel ohne Code der Demo über den Titel und löst es mit echten Mausklicks nach seinem Lösungsweg:
+//   npm run e2e:start                     das Testspiel e2e/fixtures/graukasten, nur aus Daten
+//   npm run e2e:start -- --spiel hauptspiel --bilder <ordner>
+// Rot bei jedem Fehler der Konsole und des Kerns, bei fremden Räumen und bei jedem Schritt, der mit der Maus nicht geht.
+import fs from "node:fs";
+import path from "node:path";
+import { parseArgs } from "node:util";
+
+const { spiel, bilder, query } = parseArgs({ options: { spiel: { type: "string" }, bilder: { type: "string" }, query: { type: "string", default: "" } } }).values;
+const FIXTURE = "e2e/fixtures/graukasten";
+// Vor dem Laden der Werkzeuge: alias.mjs liest die Wahl beim Import.
+Object.assign(process.env, spiel ? { GAME: spiel } : { GAME: "hauptspiel", CONTENT_DIR: `${FIXTURE}/content`, WORLD_DIR: `${FIXTURE}/world3d` });
+const { launch, openPage, startServer } = await import("../tools/lib/browser.mjs");
+const { CONTENT_DIR, ROOT } = await import("../tools/lib/alias.mjs");
+
+const VERBS = { look: "look", use: "use", talk: "talk", take: "take", open: "open" }, STEP_MS = 60_000;
+const { steps } = JSON.parse(fs.readFileSync(path.resolve(ROOT, CONTENT_DIR, "walkthrough.json"), "utf8"));
+
+function hands(page) {
+  const state = () => page.evaluate(() => window.__spiel.state());
+  const pointOf = async (target) => {
+    // Erst klicken, wenn die Kamera steht.
+    for (let i = 0, last; i < 80; i++) {
+      const p = await page.evaluate((t) => window.__spiel.screenOf(t), target);
+      if (p && last && Math.hypot(p.x - last.x, p.y - last.y) < 1.5) return p;
+      last = p;
+      await page.waitForTimeout(60);
+    }
+    throw new Error(`„${target}“ ist im Bild nirgends zu treffen`);
+  };
+  const click = async (target, button = "left") => { const { x, y } = await pointOf(target); await page.mouse.click(x, y, { button }); };
+  const entry = (name) => page.locator(`[data-testid=context-menu] ${name}`).click({ timeout: 5000 });
+  const does = {
+    async interact(s) { await click(s.target, "right"); await entry(`[data-entry="${VERBS[s.verb]}"]`); },
+    exit: (s) => click(s.target),
+    async useItem(s) { await page.locator(`[data-inventory-item="${s.item}"]`).click({ button: "right" }); await entry('[data-entry="hold"]'); await click(s.target); },
+    choose: (s) => page.locator(`[data-option="${s.option}"]`).click({ timeout: 5000 }),
+  };
+  const calm = (s) => s.ended || s.dialog.length > 0 || !(s.busy || s.held || s.approaching || s.player.path.length);
+  /** Wartet, bis wieder etwas zu tun ist, und klickt Sprechtexte weg. */
+  const rest = async (label) => {
+    for (const end = Date.now() + STEP_MS; ;) {
+      const s = await state();
+      if (calm(s)) return s;
+      if (Date.now() > end) throw new Error(`${label}: kommt nicht zur Ruhe. Stand: ${JSON.stringify(s)}`);
+      if (s.speech && !s.held) await page.mouse.click(960, 1040);
+      await page.waitForTimeout(60);
+    }
+  };
+  return { does, rest };
+}
+
+/** Ein Klick auf leeren Boden: Die Spielfigur läuft wirklich. */
+async function walk(page) {
+  const from = await page.evaluate(() => { const { x, y } = window.__spiel.state().player; return { x, y }; });
+  for (const dx of [160, -160, 260, -260]) {
+    const p = await page.evaluate(([x, y]) => window.__spiel.floor(x, y), [from.x + dx, from.y]);
+    if (!p || !(await page.evaluate(([x, y]) => { const hit = window.__spiel.game.pickAt(x, y); return hit && hit.target === undefined; }, [p.x, p.y]))) continue;
+    await page.mouse.click(p.x, p.y);
+    await page.waitForTimeout(1500);
+    if (await page.evaluate((x) => Math.abs(window.__spiel.state().player.x - x) > 40, from.x)) return;
+  }
+  throw new Error("Die Figur läuft nach keinem Klick auf den Boden los");
+}
+
+async function play(page, shoot) {
+  const { does, rest } = hands(page), rooms = new Set();
+  await shoot("titel");
+  await page.locator("[data-testid=title-enter]").click({ timeout: 10_000 });
+  await page.waitForFunction(() => !document.querySelector("[data-testid=title]"), undefined, { timeout: 20_000 });
+  await rest("Start");
+  await walk(page);
+  await rest("Laufen");
+  for (const [i, step] of steps.entries()) {
+    const { room } = await page.evaluate(() => window.__spiel.state());
+    if (!rooms.has(room)) { rooms.add(room); await shoot(room); }
+    const label = `Schritt ${i + 1} ${JSON.stringify(step)}`;
+    try { await does[step.do](step); await rest(label); } catch (e) { await shoot("fehler"); throw new Error(`${label} in „${room}“: ${e.message}`, { cause: e }); }
+  }
+  await shoot("ende");
+  return page.evaluate(() => ({ ended: window.__spiel.state().ended, core: window.__spiel.errors, rooms: [...window.__spiel.game.ctx.stage.rooms.keys()] }));
+}
+
+const server = await startServer(), browser = await launch();
+let failed;
+try {
+  const { page, errors } = await openPage(browser, `${server.base}index.html?${query}`, { width: 1920, height: 1080, timeout: 180_000 });
+  const shoot = async (name) => { if (bilder) { fs.mkdirSync(bilder, { recursive: true }); await page.screenshot({ path: path.join(bilder, `${name}.png`) }); } };
+  const { ended, core, rooms } = await play(page, shoot), light = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => new URL(r.name).pathname).filter((n) => n.startsWith("/licht/")));
+  const foreign = light.filter((n) => !rooms.some((r) => n.startsWith(`/licht/${r}.`)));
+  const wrong = [...(ended ? [] : ["Das Ende ist nicht erreicht"]), ...core.map((c) => `Kern: ${c}`), ...errors, ...foreign.map((n) => `fremdes Licht geladen: ${n}`)];
+  for (const w of wrong) console.error(`FEHLER ${w}`);
+  console.log(`${wrong.length ? "ROT" : "ok"}: ${steps.length} Schritte, Räume ${rooms.join(", ")}, ${light.length} Lichtdateien`);
+  failed = wrong.length > 0;
+} catch (e) { console.error(`FEHLER ${e.message}`); failed = true; } finally { await browser.close(); await server.close(); }
+process.exitCode = failed ? 1 : 0;

@@ -3,7 +3,7 @@
 // ebenso gedreht (render/capture.ts, `turn`). Als Raum gilt ein Kasten um den Grundriss, die Rotunde ist ein Zylinder darin.
 import { Matrix4, PMREMNode, Vector3, type Node, type NodeBuilder, type Texture } from "three/webgpu";
 import { float, mix, positionWorld, smoothstep, uniform, vec4 } from "three/tsl";
-import { DEFAULT_OUTLINE, METERS_PER_UNIT } from "../../world/roomShape.ts";
+import { clearHeight, DEFAULT_OUTLINE, METERS_PER_UNIT, wallsOf, type RoomShape } from "../../world/roomShape.ts";
 import type { V3 } from "./values.ts";
 
 type F = Node<"float">;
@@ -11,11 +11,16 @@ type P = Node<"vec3">;
 export type MirrorPlace = { /** Welt → Raum */ toRoom: Matrix4; low: Vector3; high: Vector3; /** Runder Grundriss: Halbmesser um die Mitte, sonst weit weg */ radius: number; /** Aufnahmepunkt */ from: Vector3 };
 
 const FAR = 1000;
+/** In einem offenen Raum steht nur dort eine Seite des Kastens, wo eine Wand ist. Der Rest liegt so weit weg wie der Himmel. */
+function box(frame: RoomShape, [x0, x1, z0, z1]: readonly [number, number, number, number]): { low: Vector3; high: Vector3 } {
+  const walls = wallsOf(frame), side = (k: 0 | 1, at: number, away: number) => (!frame.open || walls.some((w) => w.every((p) => Math.abs(p[k] * METERS_PER_UNIT - at) < 0.01)) ? at : at + away);
+  return { low: new Vector3(side(0, x0, -FAR), 0, side(1, z0, -FAR)), high: new Vector3(side(0, x1, FAR), Math.min(FAR, clearHeight(frame)), side(1, z1, FAR)) };
+}
 /** Kasten eines Raums in Metern. Rund ist, wessen Umriss nirgends weiter von der Mitte liegt als dessen Seiten. */
-export function mirrorPlace({ outline = DEFAULT_OUTLINE, height }: { outline?: readonly (readonly [number, number])[] | undefined; height: number }, world: Matrix4, from: V3): MirrorPlace {
+export function mirrorPlace({ outline = DEFAULT_OUTLINE, height, open }: RoomShape, world: Matrix4, from: V3): MirrorPlace {
   const of = (k: 0 | 1, pick: (...n: number[]) => number) => pick(...outline.map((p) => p[k])) * METERS_PER_UNIT, [x0, x1, z0, z1] = [of(0, Math.min), of(0, Math.max), of(1, Math.min), of(1, Math.max)] as const;
   const far = outline.map(([x, z]) => Math.hypot(x * METERS_PER_UNIT - (x0 + x1) / 2, z * METERS_PER_UNIT - (z0 + z1) / 2)), radius = Math.max(...far);
-  return { toRoom: world.clone().invert(), low: new Vector3(x0, 0, z0), high: new Vector3(x1, height, z1), radius: radius < 1.03 * Math.min(x1 - x0, z1 - z0) / 2 ? radius : FAR, from: new Vector3(...from) };
+  return { toRoom: world.clone().invert(), ...box({ outline, height, open }, [x0, x1, z0, z1]), radius: !open && radius < 1.03 * Math.min(x1 - x0, z1 - z0) / 2 ? radius : FAR, from: new Vector3(...from) };
 }
 
 /** Was von einer Aufnahme je Raum wechselt. Alles sind Werte, kein Wechsel baut ein Programm. */

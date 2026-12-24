@@ -41,9 +41,10 @@ Die 3D-Seite ist die Vereinigung aller Dateien im Ordner. `base.json` ist Pflich
 | `frame.height` | Raumhöhe in Metern |
 | `frame.outline` | Umriss in Einheiten, konvex, also ohne einspringende Ecken. Vorgabe 1920 × 1080 |
 | `frame.floor` | freiwillig: Podeste, Rampen und Treppen |
+| `frame.open` | freiwillig: [offener Raum](wechsel.md#offener-raum) ohne Decke |
 | `assets` | alle Assets mit `at` (Einheiten), dazu frei `rotationY`, `elevation` (Höhe in Metern), `fade`, `grey` ([Graukästen](#graukästen)) |
 | `cameras.standard` | Ansicht des Raums, siehe [kamera.md](kamera.md) |
-| `doors`, `annex` | Türen und Anbauten, siehe unten |
+| `doors`, `passages`, `annex` | Türen, [Wechsel ohne Tür](wechsel.md#wechsel-ohne-tür) und Anbauten, siehe unten |
 | `hotspots` | je Hotspot sein Klickkörper |
 
 ## Hotspots
@@ -92,6 +93,7 @@ Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.
 | `clip` | Clip aus der GLB: `hold`, `loop` oder `once` |
 | `glow`, `light` | leuchten, [Lampe](licht.md) schalten |
 | `emit`, `sound` | [Effekt](effekte.md) oder Klang |
+| `walk` | etwas auf Beinen loslaufen lassen, siehe [laufwerk.md](laufwerk.md) |
 | `mood`, `change`, `liquid` | [Stimmung, Verwandlung, Flüssigkeit](effekte.md) |
 
 `signals` lösen dasselbe über eine Bedingung aus, ohne Raumteil. Was kein Antrieb nennt, läuft immer.
@@ -136,7 +138,7 @@ Eine Tür ist **ein** Asset, das in beiden Räumen steht, an derselben Stelle de
 
 | Regel | Fehlercode |
 |---|---|
-| Jeder Ausgang hat eine Tür, jede Tür einen Ausgang | `room3d.door-missing`, `room3d.door-unknown` |
+| Jede Tür hat einen Ausgang, und zwar auf beiden Seiten. Ausgänge ganz ohne Tür: [Wechsel ohne Tür](wechsel.md#wechsel-ohne-tür) | `room3d.door-unknown`, `room3d.door-missing` |
 | Beide Räume nennen sie, mit gleichem `leaf` und `open` | `room3d.door-single`, `room3d.door-mismatch` |
 | Beide Räume stellen sie an dieselbe Stelle | `room3d.door-offset` |
 
@@ -187,10 +189,5 @@ Das prüft kein Programm, sieh es dir an: Wände reichen 8 cm unter den Boden. E
 
 ## Kommt noch
 
-- **`passages`:** Raumwechsel ohne Tür, mit Blende (`blende`) oder Schnitt (`schnitt`). Der Schlüssel ist der **Raum, in den es geht**, nicht der Hotspot. Der Eintrag gilt für jeden Wechsel dorthin, auch aus Dialogen und Sequenzen, aber nur in diese Richtung. **Die Tür hat Vorrang:** Verbindet eine Tür beide Räume, geht es immer durch sie, und ein Eintrag wirkt nicht. Gibt es weder Tür noch Eintrag, ist das ein Fehler (`room3d.passage-missing`).
-
-  ```json kommt-noch
-  { "passages": { "vorplatz": { "how": "blende", "ms": 800 } } }
-  ```
 - **`props`:** dieselbe Deko mehrmals im Raum, je Platz mit festem Namen, siehe [requisite.md](requisite.md).
 - **Freie Wege:** Kein Laufweg und kein Standplatz zu nah an einem Kasten (`room3d.path-blocked`), kein Ziel verdeckt (`room3d.target-hidden`). Der Abstand ist noch offen. Es zählen nur Kästen in Körperhöhe: Eine Lampe über dem Kopf stört nicht. Heute prüfen Tests nur die Demo: Standplätze liegen mindestens 5 cm vom Rand der begehbaren Fläche, und kein Ziel ist verdeckt.

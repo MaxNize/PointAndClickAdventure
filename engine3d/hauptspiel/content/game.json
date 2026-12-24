@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "title": "Prolog",
+  "startRoom": "zimmer",
+  "startSpawn": "start",
+  "player": "vita",
+  "defaults": {
+    "look": "Nichts Besonderes.",
+    "useItem": "Das bringt hier nichts.",
+    "give": "Das brauche ich nicht.",
+    "combine": "Das bringt so nichts."
+  },
+  "text": { "minMs": 1500, "msPerChar": 70 }
+}

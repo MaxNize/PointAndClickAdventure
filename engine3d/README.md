@@ -44,7 +44,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | [figuren-bauen.md](docs/figuren-bauen.md) | eine Figur bauen |
 | [figuren-import.md](docs/figuren-import.md) | eine fertig gelieferte Figur übernehmen |
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
-| [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md) |
+| [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md) und [kantenglaettung.md](docs/kantenglaettung.md) |
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |
 | [partikel-physik-klang.md](docs/partikel-physik-klang.md) | Funken, Dampf, Feuerwerk, Physik der Werkstatt, Klänge |
 | [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |
@@ -52,6 +52,6 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 
 ## Gebackenes Licht (`tools/licht`, `src/render/baked`)
 
-`npm run licht` rechnet für jeden Raum aus `src/features/light/rooms.ts`, was über Flächen kommt: Grundlicht mit Verdeckung, Abpraller, weiche Schatten. Ohne Browser und Grafik, Werkstatt rund vier Minuten, mit `--entwurf` eine. Ergebnis: `assets-out/licht/<raum>.{json,bin}`, in Git LFS. Nach `npm run assets` und nach Änderungen an Lampen neu laufen lassen.
+`npm run licht` rechnet für jeden Raum der Demo mit `look`, was über Flächen kommt: Grundlicht mit Verdeckung, Abpraller, weiche Schatten. Ohne Browser und Grafik, Werkstatt rund vier Minuten, mit `--entwurf` eine. Ergebnis: `assets-out/licht/<raum>.{json,bin}`, in Git LFS. Nach `npm run assets` und nach Änderungen an Lampen neu laufen lassen.
 
 Ohne Datei gilt das Licht von vorher, `licht=alt` in der Adresse schaltet auch mit Datei dorthin zurück. Aufbau, Lampen, Einregeln und Vergleichsbilder: [docs/licht-und-bild.md](docs/licht-und-bild.md).

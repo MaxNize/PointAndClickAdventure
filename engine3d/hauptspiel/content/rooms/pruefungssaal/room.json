@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "id": "pruefungssaal",
+  "name": "Prüfungssaal",
+  "walkable": {
+    "outer": [ [ 70, 150 ], [ 1730, 150 ], [ 1730, 690 ], [ 70, 690 ] ],
+    "holes": [
+      [ [ 590, 400 ], [ 1210, 400 ], [ 1210, 610 ], [ 590, 610 ] ],
+      [ [ 1260, 410 ], [ 1400, 410 ], [ 1400, 550 ], [ 1260, 550 ] ],
+      [ [ 390, 300 ], [ 530, 300 ], [ 530, 440 ], [ 390, 440 ] ]
+    ]
+  },
+  "depth": { "far": { "y": 150, "scale": 1 }, "near": { "y": 690, "scale": 1 } },
+  "spawns": { "von-korridor": { "x": 880, "y": 650, "facing": "back" } },
+  "parts": {
+    "kupfer-koerper": { "visibleIf": { "not": { "flag": "pruefung.kupfer.geklebt" } } },
+    "kupfer-kopf-zinn": {
+      "visibleIf": { "any": [ { "flag": "pruefung.kupfer.kopf-zinn" }, { "not": { "flag": "pruefung.kupfer.getrennt" } } ] }
+    },
+    "kupfer-kopf-kupfer": { "visibleIf": { "flag": "pruefung.kupfer.kopf-kupfer" } },
+    "zinn-kopf-kupfer": {
+      "visibleIf": { "any": [ { "flag": "pruefung.zinn.kopf-kupfer" }, { "not": { "flag": "pruefung.zinn.getrennt" } } ] }
+    },
+    "zinn-kopf-zinn": { "visibleIf": { "flag": "pruefung.zinn.kopf-zinn" } }
+  },
+  "hotspots": {
+    "hotspot-tuer-korridor": {
+      "name": "Tür zum Korridor",
+      "walkTo": { "x": 1720, "y": 220 },
+      "facing": "right",
+      "verbs": { "look": [ { "type": "say", "text": "Da geht es zurück in den Korridor." } ] },
+      "exit": { "room": "korridor", "spawn": "von-pruefungssaal" }
+    },
+    "hotspot-klaerwasser": {
+      "name": "Klärwasser",
+      "walkTo": { "x": 880, "y": 650 },
+      "facing": "back",
+      "verbs": {
+        "look": [ { "type": "say", "text": "Klärwasser. Es trennt, was nicht zusammengehört." } ],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "klaerwasser" },
+            "then": [ { "type": "say", "text": "Davon habe ich genug." } ],
+            "else": [ { "type": "addItem", "item": "klaerwasser" } ]
+          }
+        ]
+      }
+    },
+    "hotspot-bindeleim": {
+      "name": "Bindeleim",
+      "walkTo": { "x": 880, "y": 650 },
+      "facing": "back",
+      "verbs": {
+        "look": [ { "type": "say", "text": "Bindeleim. Er verbindet, was zusammengehört." } ],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "bindeleim" },
+            "then": [ { "type": "say", "text": "Davon habe ich genug." } ],
+            "else": [ { "type": "addItem", "item": "bindeleim" } ]
+          }
+        ]
+      }
+    },
+    "hotspot-kupferfigur": {
+      "name": "Figur mit Körper aus Kupfer",
+      "walkTo": { "x": 880, "y": 650 },
+      "facing": "back",
+      "visibleIf": { "not": { "flag": "pruefung.kupfer.geklebt" } },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "any": [ { "not": { "flag": "pruefung.kupfer.getrennt" } }, { "flag": "pruefung.kupfer.kopf-zinn" } ] },
+            "then": [ { "type": "say", "text": "Der Körper ist aus Kupfer, der Kopf aus Zinn." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "pruefung.kupfer.kopf-kupfer" },
+                "then": [ { "type": "say", "text": "Kopf und Körper, beides Kupfer." } ],
+                "else": [ { "type": "say", "text": "Ein Körper aus Kupfer. Der Kopf fehlt." } ]
+              }
+            ]
+          }
+        ],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "pruefung.kupfer.kopf-kupfer" },
+            "then": [
+              { "type": "clearFlag", "flag": "pruefung.kupfer.kopf-kupfer" },
+              { "type": "addItem", "item": "kupferkopf" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "pruefung.kupfer.kopf-zinn" },
+                "then": [
+                  { "type": "clearFlag", "flag": "pruefung.kupfer.kopf-zinn" },
+                  { "type": "addItem", "item": "zinnkopf" }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "pruefung.kupfer.getrennt" },
+                    "then": [ { "type": "say", "text": "Der Körper bleibt auf dem Tisch." } ],
+                    "else": [ { "type": "say", "text": "Der Kopf sitzt fest." } ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "pruefung.kupfer.getrennt" } },
+            "then": [
+              { "type": "setFlag", "flag": "pruefung.kupfer.getrennt" },
+              { "type": "addItem", "item": "zinnkopf" },
+              { "type": "say", "text": "Der Kopf löst sich. Er ist aus Zinn." }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "any": [ { "flag": "pruefung.kupfer.kopf-kupfer" }, { "flag": "pruefung.kupfer.kopf-zinn" } ] },
+                "then": [ { "type": "say", "text": "Der Kopf sitzt nur lose. Den kann ich so abnehmen." } ],
+                "else": [ { "type": "say", "text": "Hier gibt es nichts mehr zu trennen." } ]
+              }
+            ]
+          }
+        ],
+        "kupferkopf": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "pruefung.kupfer.getrennt" } },
+            "then": [ { "type": "say", "text": "Da sitzt noch ein Kopf fest." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "any": [ { "flag": "pruefung.kupfer.kopf-kupfer" }, { "flag": "pruefung.kupfer.kopf-zinn" } ] },
+                "then": [ { "type": "say", "text": "Da sitzt schon ein Kopf." } ],
+                "else": [
+                  { "type": "removeItem", "item": "kupferkopf" },
+                  { "type": "setFlag", "flag": "pruefung.kupfer.kopf-kupfer" },
+                  { "type": "say", "text": "Er sitzt, aber nur lose." }
+                ]
+              }
+            ]
+          }
+        ],
+        "zinnkopf": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "pruefung.kupfer.getrennt" } },
+            "then": [ { "type": "say", "text": "Da sitzt noch ein Kopf fest." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "any": [ { "flag": "pruefung.kupfer.kopf-kupfer" }, { "flag": "pruefung.kupfer.kopf-zinn" } ] },
+                "then": [ { "type": "say", "text": "Da sitzt schon ein Kopf." } ],
+                "else": [
+                  { "type": "removeItem", "item": "zinnkopf" },
+                  { "type": "setFlag", "flag": "pruefung.kupfer.kopf-zinn" },
+                  { "type": "say", "text": "Er sitzt, aber nur lose." }
+                ]
+              }
+            ]
+          }
+        ],
+        "bindeleim": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "pruefung.kupfer.getrennt" } },
+            "then": [ { "type": "say", "text": "Nein, das passt nicht." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "pruefung.kupfer.kopf-zinn" },
+                "then": [
+                  { "type": "say", "text": "Nein, das passt nicht." },
+                  { "type": "clearFlag", "flag": "pruefung.kupfer.kopf-zinn" },
+                  { "type": "addItem", "item": "zinnkopf" }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "pruefung.kupfer.kopf-kupfer" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "pruefung.kupfer.kopf-kupfer" },
+                      { "type": "setFlag", "flag": "pruefung.kupfer.geklebt" },
+                      { "type": "addItem", "item": "pruefungsstueck" },
+                      { "type": "say", "text": "Hält. Ganz aus Kupfer." }
+                    ],
+                    "else": [ { "type": "say", "text": "Ohne Kopf gibt es nichts zu kleben." } ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-zinnfigur": {
+      "name": "Figur mit Körper aus Zinn",
+      "walkTo": { "x": 880, "y": 650 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "any": [ { "not": { "flag": "pruefung.zinn.getrennt" } }, { "flag": "pruefung.zinn.kopf-kupfer" } ] },
+            "then": [ { "type": "say", "text": "Der Körper ist aus Zinn, der Kopf aus Kupfer." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "pruefung.zinn.kopf-zinn" },
+                "then": [ { "type": "say", "text": "Kopf und Körper, beides Zinn." } ],
+                "else": [ { "type": "say", "text": "Ein Körper aus Zinn. Der Kopf fehlt." } ]
+              }
+            ]
+          }
+        ],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "pruefung.zinn.geklebt" },
+            "then": [ { "type": "say", "text": "Die gehört jetzt so zusammen." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "pruefung.zinn.kopf-kupfer" },
+                "then": [
+                  { "type": "clearFlag", "flag": "pruefung.zinn.kopf-kupfer" },
+                  { "type": "addItem", "item": "kupferkopf" }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "pruefung.zinn.kopf-zinn" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "pruefung.zinn.kopf-zinn" },
+                      { "type": "addItem", "item": "zinnkopf" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "pruefung.zinn.getrennt" },
+                        "then": [ { "type": "say", "text": "Der Körper bleibt auf dem Tisch." } ],
+                        "else": [ { "type": "say", "text": "Der Kopf sitzt fest." } ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "flag": "pruefung.zinn.geklebt" },
+            "then": [ { "type": "say", "text": "Die gehört jetzt so zusammen." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "pruefung.zinn.getrennt" } },
+                "then": [
+                  { "type": "setFlag", "flag": "pruefung.zinn.getrennt" },
+                  { "type": "addItem", "item": "kupferkopf" },
+                  { "type": "say", "text": "Der Kopf löst sich. Er ist aus Kupfer." }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "any": [ { "flag": "pruefung.zinn.kopf-kupfer" }, { "flag": "pruefung.zinn.kopf-zinn" } ] },
+                    "then": [ { "type": "say", "text": "Der Kopf sitzt nur lose. Den kann ich so abnehmen." } ],
+                    "else": [ { "type": "say", "text": "Hier gibt es nichts mehr zu trennen." } ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "kupferkopf": [
+          {
+            "type": "if",
+            "cond": { "flag": "pruefung.zinn.geklebt" },
+            "then": [ { "type": "say", "text": "Die gehört jetzt so zusammen." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "pruefung.zinn.getrennt" } },
+                "then": [ { "type": "say", "text": "Da sitzt noch ein Kopf fest." } ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "any": [ { "flag": "pruefung.zinn.kopf-kupfer" }, { "flag": "pruefung.zinn.kopf-zinn" } ] },
+                    "then": [ { "type": "say", "text": "Da sitzt schon ein Kopf." } ],
+                    "else": [
+                      { "type": "removeItem", "item": "kupferkopf" },
+                      { "type": "setFlag", "flag": "pruefung.zinn.kopf-kupfer" },
+                      { "type": "say", "text": "Er sitzt, aber nur lose." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "zinnkopf": [
+          {
+            "type": "if",
+            "cond": { "flag": "pruefung.zinn.geklebt" },
+            "then": [ { "type": "say", "text": "Die gehört jetzt so zusammen." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "pruefung.zinn.getrennt" } },
+                "then": [ { "type": "say", "text": "Da sitzt noch ein Kopf fest." } ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "any": [ { "flag": "pruefung.zinn.kopf-kupfer" }, { "flag": "pruefung.zinn.kopf-zinn" } ] },
+                    "then": [ { "type": "say", "text": "Da sitzt schon ein Kopf." } ],
+                    "else": [
+                      { "type": "removeItem", "item": "zinnkopf" },
+                      { "type": "setFlag", "flag": "pruefung.zinn.kopf-zinn" },
+                      { "type": "say", "text": "Er sitzt, aber nur lose." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "bindeleim": [
+          {
+            "type": "if",
+            "cond": { "flag": "pruefung.zinn.geklebt" },
+            "then": [ { "type": "say", "text": "Die gehört jetzt so zusammen." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "pruefung.zinn.getrennt" } },
+                "then": [ { "type": "say", "text": "Nein, das passt nicht." } ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "pruefung.zinn.kopf-kupfer" },
+                    "then": [
+                      { "type": "say", "text": "Nein, das passt nicht." },
+                      { "type": "clearFlag", "flag": "pruefung.zinn.kopf-kupfer" },
+                      { "type": "addItem", "item": "kupferkopf" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "pruefung.zinn.kopf-zinn" },
+                        "then": [
+                          { "type": "setFlag", "flag": "pruefung.zinn.geklebt" },
+                          { "type": "say", "text": "Die Zinnfigur ist wieder ganz. Verlangt ist aber die andere." }
+                        ],
+                        "else": [ { "type": "say", "text": "Ohne Kopf gibt es nichts zu kleben." } ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1330,
+      "y": 480,
+      "facing": "front",
+      "walkTo": { "x": 1250, "y": 640 },
+      "visibleIf": { "flag": "pruefung.begonnen" },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Professor Gutta sieht zu." } ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Schau in dein Rezeptbuch. Da steht alles, was du brauchst.",
+            "speaker": "cognitio-gutta-professor"
+          }
+        ]
+      }
+    },
+    {
+      "character": "statist-pruefer",
+      "x": 460,
+      "y": 370,
+      "facing": "front",
+      "walkTo": { "x": 490, "y": 570 },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Der Prüfer. Er wartet auf mein Prüfungsstück." } ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "pruefungsstueck" },
+            "then": [ { "type": "say", "text": "Dann gib mir dein Prüfungsstück.", "speaker": "statist-pruefer" } ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Bring mir die Figur aus Kupfer. Ganz aus Kupfer.",
+                "speaker": "statist-pruefer"
+              }
+            ]
+          }
+        ]
+      },
+      "give": {
+        "pruefungsstueck": [
+          { "type": "removeItem", "item": "pruefungsstueck" },
+          {
+            "type": "if",
+            "cond": { "hasItem": "zinnkopf" },
+            "then": [
+              { "type": "removeItem", "item": "zinnkopf" },
+              { "type": "say", "text": "Den Zinnkopf bekomme ich auch zurück.", "speaker": "statist-pruefer" }
+            ]
+          },
+          { "type": "setFlag", "flag": "pruefung.bestanden" },
+          { "type": "say", "text": "Ganz aus Kupfer. Bestanden.", "speaker": "statist-pruefer" },
+          {
+            "type": "say",
+            "text": "Dein erster Splitter, Vita. Du hast ihn dir verdient.",
+            "speaker": "cognitio-gutta-professor"
+          },
+          { "type": "endGame" }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "pruefung.begonnen" } },
+      "then": [
+        { "type": "setFlag", "flag": "pruefung.begonnen" },
+        { "type": "say", "text": "Bring mir die Figur aus Kupfer. Ganz aus Kupfer.", "speaker": "statist-pruefer" }
+      ]
+    }
+  ]
+}

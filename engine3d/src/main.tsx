@@ -1,8 +1,9 @@
 // Einstieg: Welt bauen, Oberfläche darüberlegen, Kapitel starten.
+import extras from "@game";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App3D } from "./App3D.tsx";
-import { loadGameContent } from "./app/content.ts";
+import { loadGameContent, playerIds } from "./app/content.ts";
 import { readGameOptions } from "./app/options.ts";
 import { exposeGame } from "./app/pageHandle.ts";
 import { browserStorage } from "./app/graphicsStore.ts";
@@ -21,19 +22,20 @@ if (!root) throw new Error("app.root-missing: Element #root fehlt in index.html"
 const canvas = document.createElement("canvas");
 canvas.dataset.testid = "szene";
 canvas.style.cssText = "display:block;width:100%;height:100%";
-const options = readGameOptions(location.search), player = createPlayerStore({ storage: browserStorage(), address: options.player });
+const options = readGameOptions(location.search), player = createPlayerStore({ players: playerIds(), storage: browserStorage(), address: options.player });
 // Ungültiger Inhalt erreicht unten dieselbe Meldung wie jeder andere Fehler beim Start.
 const loading = Promise.try(loadGameContent);
 installIcons(document.documentElement);
 
 // Der Titel steht vor der Welt, damit beim Laden sofort etwas zu sehen ist.
-const TITLE = "Das Kabinett der Kunststücke";
+const { title } = __GAME__, Front = extras.Title ?? Title;
+document.title = `${title} in 3D`;
 if (options.title) {
   const front = document.createElement("div");
   document.body.append(front);
-  createRoot(front).render(<StrictMode><Title gate={titleGate} title={TITLE} player={player} /></StrictMode>);
+  createRoot(front).render(<StrictMode><Front gate={titleGate} title={title} tagline={extras.tagline} player={player} faces={extras.players?.faces} /></StrictMode>);
 }
-const NO_WEBGPU = "Dieser Browser bietet kein WebGPU, deshalb läuft das Kabinett mit WebGL2.";
+const NO_WEBGPU = "Dieser Browser bietet kein WebGPU, deshalb läuft das Spiel mit WebGL2.";
 
 // Schon im Dokument, damit die Welt gleich in der richtigen Größe entsteht. App3D übernimmt das Element.
 const game = loading.then(async (content) => { root.append(canvas); await new Promise(requestAnimationFrame); return startGame(canvas, content, options, player, titleGate.progress); });

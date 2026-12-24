@@ -1,9 +1,11 @@
 // Was liegt unter dem Mauszeiger? Gegenstück zu `targetAt` der Engine, mit Raycaster statt DOM.
 import { Raycaster, Vector2, type Camera, type Object3D, type Vector3 } from "three";
 import type { Point } from "@engine/core/schema/index.ts";
+import { isVisible, type WorldState } from "@engine/core/state/conditions.ts";
 import { TARGET_LAYER } from "../world/greyAsset.ts";
 import type { RoomFrame } from "../world/roomFrame.ts";
 import type { Annexes } from "../world/roomShape.ts";
+import type { StageRoom } from "../world/stage.ts";
 import { reachable, roomPoint } from "./roomPoint.ts";
 
 export type Pick = {
@@ -24,6 +26,13 @@ export type PickScene = {
   actors(): Object3D[];
   hotspots(): readonly Object3D[];
 };
+
+/**
+ * Klickkörper der Hotspots, die es für den Spieler gerade gibt. Einer mit unerfülltem `visibleIf` zählt nicht: Er nimmt keinen
+ * Befehl an und schluckte sonst den Klick auf das, was hinter ihm liegt.
+ */
+export const shownHotspots = ({ def, targets }: { def: StageRoom["def"]; targets: StageRoom["targets"] }, state: WorldState): Object3D[] =>
+  targets.filter((o) => isVisible(def.hotspots?.[o.userData.target as string]?.visibleIf, state));
 
 export function createPick({ camera, rect, room, actors, hotspots }: PickScene): PickAt {
   const raycaster = new Raycaster(), ndc = new Vector2();

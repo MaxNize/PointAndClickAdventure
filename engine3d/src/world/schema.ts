@@ -5,9 +5,12 @@ import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, point, positive } from "@engine/core/schema/common.ts";
 import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
+import { floorArea, floorFinish, ring, type FloorFinish } from "./floorSchema.ts";
 import { greyList } from "./greySchema.ts";
+import { open, passages, type Passage } from "./passageSchema.ts";
 import { isConvex } from "./roomShape.ts";
 import { strict } from "./strict.ts";
+import { walkDrive, walker } from "./walkerSchema.ts";
 
 export const NODE_KINDS = ["part", "hotspot", "pivot", "emit", "light", "anchor"] as const;
 type NodeKind = (typeof NODE_KINDS)[number];
@@ -47,6 +50,7 @@ const drive = z.discriminatedUnion("do", [
   strict({ do: z.literal("sound"), sound: id }),
   /** Clip aus der GLB: `hold` hält das Ende und läuft beim Ausschalten zurück, `loop` läuft durch, `once` einmal je Einschalten. */
   strict({ do: z.literal("clip"), asset: id, clip: id, mode: z.enum(["hold", "loop", "once"]) }),
+  walkDrive,
   // Ab hier Bildstimmung, Verwandlung und Flüssigkeit, siehe docs/effekte.md.
   /** Bildstimmung aus world3d/effekte/stimmungen.json, `share` ist ihr Anteil am Bild (Vorgabe 1). */
   strict({ do: z.literal("mood"), mood: id, share: share.optional(), ...pulseFields }),
@@ -196,7 +200,7 @@ const phase = strict({ part: id.optional(), rpm: positive, upSec: notNegative, d
 const hotspotFields = { node: node("hotspot"), lookAt: anyNode.optional(), grip: node("anchor").optional(), closeup: id.optional() };
 
 /** Alle Abschnitte mit benannten Einträgen. Jedes Fragment darf jeden Abschnitt füllen, jeden Schlüssel aber nur einmal. */
-export const SECTIONS = ["hotspots", "parts", "phases", "signals", "motions", "lights", "emitters", "cameras", "sounds", "actors", "changes", "liquids"] as const;
+export const SECTIONS = ["hotspots", "parts", "phases", "signals", "motions", "lights", "emitters", "cameras", "sounds", "actors", "changes", "liquids", "walkers"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const entries = {
@@ -215,32 +219,20 @@ const entries = {
   actors: z.record(id, strict({ clips: z.array(strict({ for: z.enum(["idle", "talk"]), clip: id, when: condition.optional() })).min(1) })).optional(),
   changes: z.record(id, change).optional(),
   liquids: z.record(id, liquid).optional(),
+  walkers: z.record(id, walker).optional(),
 };
-/**
- * Polierter Boden, höchstens einmal. Gilt für `fliese` in der Hülle des Raums. `polish`: 0 wie gebrannt, 1 spiegelblank. `wiped`: Bögen
- * des Mopps im Glanz. `reflect`: Was im Boden steht, der ganze Raum oder nur Figuren samt den Möbeln, die sie verdecken.
- */
-const floor = strict({ polish: share, wiped: share.optional(), reflect: z.enum(["alles", "figuren"]).optional() })
-  .refine((f) => f.reflect === undefined || f.polish > 0, "„reflect“ braucht „polish“ über 0, sonst sieht man das Spiegelbild nicht");
 /** Grundstimmung des Raums aus world3d/effekte/stimmungen.json, höchstens einmal */
 const mood = id.optional();
 
 const asset = strict({ id, at: point.optional(), elevation: number.optional(), rotationY: number.optional(), fade: z.boolean().optional(), grey: greyList.optional() });
 
-const ring = z.array(point).min(3);
-/** Bodenfläche: feste Höhe `h` oder Rampe von `from` nach `to` entlang y. Ohne `area` gilt sie im ganzen Raum. `steps`: als Treppe gezeichnet. */
-const floorArea = strict({
-  area: ring.optional(), h: number.optional(),
-  from: strict({ y: number, h: number }).optional(), to: strict({ y: number, h: number }).optional(), steps: positive.int().optional(),
-}).refine((f) => (f.h === undefined) === (f.from !== undefined && f.to !== undefined) && (f.from === undefined) === (f.to === undefined), "braucht entweder „h“ oder „from“ und „to“")
-  .refine((f) => f.from === undefined || f.from.y !== f.to?.y, "die Rampe braucht zwei verschiedene y")
-  .refine((f) => f.steps === undefined || f.from !== undefined, "„steps“ braucht eine Rampe");
-const frame = strict({
+export const frame = strict({
   position: vec3, rotationY: number, height: positive,
   /** Raumfläche in Einheiten des Grundrisses, Vorgabe 1920 × 1080 */
   outline: ring.refine((r) => isConvex(r as [number, number][]), "der Umriss muss konvex sein").optional(),
   /** Die erste passende Fläche gilt, daneben liegt der Boden auf 0. */
   floor: z.array(floorArea).min(1).optional(),
+  open: open.optional(),
 });
 
 /**
@@ -266,8 +258,8 @@ const annex = strict({
  */
 const door = strict({ asset: id, leaf: number, open: z.boolean().optional(), side: z.union([z.literal(1), z.literal(-1)]).optional() });
 
-export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.optional(), mood, floor: floor.optional(), ...entries });
-export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), annex: z.record(id, annex).optional(), look: look.optional(), mood, floor: floor.optional(), ...entries });
+export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.optional(), mood, floor: floorFinish.optional(), ...entries });
+export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), passages, annex: z.record(id, annex).optional(), look: look.optional(), mood, floor: floorFinish.optional(), ...entries });
 
 export type Vec3 = z.infer<typeof vec3>;
 export type Ease = z.infer<typeof ease>;
@@ -277,16 +269,12 @@ export type ClipDrive = Extract<Drive, { do: "clip" }>;
 export type ClipMode = ClipDrive["mode"];
 export type Motion = z.infer<typeof motion>;
 export type MotionOf<T extends Motion["type"]> = Extract<Motion, { type: T }>;
-export type Phase = z.infer<typeof phase>;
-export type Look = z.infer<typeof look>;
-export type FloorFinish = z.infer<typeof floor>;
-export type Light = z.infer<typeof light>;
-export type Emitter = z.infer<typeof emitter>;
+export type Phase = z.infer<typeof phase>; export type Look = z.infer<typeof look>;
+export type Light = z.infer<typeof light>; export type Emitter = z.infer<typeof emitter>;
 export type SoundDef = z.infer<typeof sound>;
-export type RoomCamera = z.infer<typeof camera>;
-export type DoorDef = z.infer<typeof door>;
+export type RoomCamera = z.infer<typeof camera>; export type DoorDef = z.infer<typeof door>;
 export type Annex = z.infer<typeof annex>;
-export type FloorArea = z.infer<typeof floorArea>;
+export type { FloorArea, FloorFinish } from "./floorSchema.ts";
 /** Eine Flüssigkeit im Raum oder an einer Figur, dort mit `mesh` und dem Gelenk als `node` (src/world/liquids.ts) */
 export type LiquidDef = z.infer<typeof liquid> & { mesh?: string };
 export type FigureLiquid = NonNullable<z.infer<(typeof figureEffects)["liquids"]>>[number];
@@ -301,6 +289,8 @@ export type Room3D = {
   frame: z.infer<typeof frame>;
   assets: AssetPlacement[];
   doors: Record<string, DoorDef>;
+  /** Zielraum → Wechsel dorthin ohne Tür */
+  passages: Record<string, Passage>;
   /** nur vorhanden, wenn base.json einen nennt */
   annex?: Record<string, Annex>;
   hotspots: Record<string, HotspotDef>;

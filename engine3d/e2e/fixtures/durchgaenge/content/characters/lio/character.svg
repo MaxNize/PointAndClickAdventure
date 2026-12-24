@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400">
+  <g id="view-side"><g data-part="koerper"><rect x="80" y="100" width="40" height="290" fill="#808080"/></g><circle data-part="anchor" cx="100" cy="399" r="1" fill="none"/></g>
+  <g id="view-front"><g data-part="koerper"><rect x="80" y="100" width="40" height="290" fill="#808080"/></g><circle data-part="anchor" cx="100" cy="399" r="1" fill="none"/></g>
+  <g id="view-back"><g data-part="koerper"><rect x="80" y="100" width="40" height="290" fill="#808080"/></g><circle data-part="anchor" cx="100" cy="399" r="1" fill="none"/></g>
+</svg>
