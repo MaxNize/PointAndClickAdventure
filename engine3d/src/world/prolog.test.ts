@@ -94,20 +94,28 @@ test("FA-E-40: im Prolog bleibt Vita an jedem Ziel ganz im Bild, bei der Einfahr
   assert.deepEqual(out, []);
 });
 
+const crosses = ([x, y]: Point, [ax, ay]: Point, [bx, by]: Point) => (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax;
+const inside = (p: Point, ring: readonly Point[]) => ring.filter((a, i) => crosses(p, a, ring[(i + 1) % ring.length]!)).length % 2 === 1;
+/** Grundfläche eines Kastens in Einheiten. Ohne Teppich und Dinge über Kopf, gedrehte Kästen stehen nur außerhalb der Lauffläche. */
+const footprints = (id: string) => worlds.get(id)!.assets.flatMap((a) => (a.grey ?? []).flatMap((g) => {
+  const base = (a.elevation ?? 0) + g.at[1] - g.box[1] / 2;
+  return base + g.box[1] < 0.05 || base > 1.7 ? [] : [{ asset: a.id, mid: [a.at![0] + g.at[0] / U, a.at![1] + g.at[2] / U] as Point, half: [g.box[0] / 2 / U, g.box[2] / 2 / U] as Point }];
+}));
+type Footprint = ReturnType<typeof footprints>[number];
+/** Raster über der Grundfläche, alle 2,5 cm */
+const gridOf = ({ mid, half }: Footprint): Point[] => {
+  const along = (k: 0 | 1) => Array.from({ length: Math.floor((2 * half[k]) / 5) + 1 }, (_, i) => mid[k] - half[k] + 5 * i);
+  return along(0).flatMap((x) => along(1).map((y): Point => [x, y]));
+};
+
 test("FA-E-40: im Prolog bleiben Laufflächen und Figuren von den Möbeln weg", () => {
-  const near: string[] = [];
-  for (const id of ROOMS) {
-    const { walkable, characters = [] } = roomOf(id), { assets } = worlds.get(id)!;
-    const inside = ([x, y]: Point, ring: readonly Point[]) => ring.reduce((odd, [ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length]!; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd; }, false);
-    const walk = (p: Point) => inside(p, walkable.outer) && !(walkable.holes ?? []).some((h) => inside(p, h));
-    for (const a of assets) for (const g of a.grey ?? []) {
-      const base = (a.elevation ?? 0) + g.at[1] - g.box[1] / 2, top = base + g.box[1];
-      // Teppich und Dinge über Kopf stören nicht, gedrehte Kästen gibt es hier nur außerhalb der Lauffläche.
-      if (top < 0.05 || base > 1.7) continue;
-      const mid: Point = [a.at![0] + g.at[0] / U, a.at![1] + g.at[2] / U], half: Point = [g.box[0] / 2 / U, g.box[2] / 2 / U];
-      for (let x = mid[0] - half[0]; x <= mid[0] + half[0]; x += 5) for (let y = mid[1] - half[1]; y <= mid[1] + half[1]; y += 5) if (walk([x, y])) { near.push(`${id} ${a.id}`); x = Infinity; break; }
-      for (const c of characters) if (Math.abs(c.x - mid[0]) < half[0] + 40 && Math.abs(c.y - mid[1]) < half[1] + 30) near.push(`${id} ${c.character} an ${a.id}`);
-    }
-  }
+  const near = ROOMS.flatMap((id) => {
+    const { walkable: { outer, holes = [] }, characters = [] } = roomOf(id);
+    const walk = (p: Point) => inside(p, outer) && !holes.some((h) => inside(p, h));
+    return footprints(id).flatMap((f) => [
+      ...(gridOf(f).some(walk) ? [`${id} ${f.asset}`] : []),
+      ...characters.filter((c) => Math.abs(c.x - f.mid[0]) < f.half[0] + 40 && Math.abs(c.y - f.mid[1]) < f.half[1] + 30).map((c) => `${id} ${c.character} an ${f.asset}`),
+    ]);
+  });
   assert.deepEqual(near, []);
 });

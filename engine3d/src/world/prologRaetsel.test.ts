@@ -46,24 +46,32 @@ test("FA-E-40: P-R01 geht auch auf Umwegen auf: falsches Paar zuerst, Zinnfigur 
   }
 });
 
-test("FA-E-40: P-R01 hat keine Sackgasse: Nach jeder Reihenfolge der Handgriffe ist das Ende noch erreichbar", () => {
-  const moves = [...POTIONS, ...[KUPFER, ZINN].flatMap((t) => [take(t), ...["klaerwasser", "bindeleim", "kupferkopf", "zinnkopf"].map((i) => use(i, t))]), use("pruefungsstueck", PRUEFER)];
-  const start = play(ARRIVE).key(), paths = new Map<string, WalkthroughStep[]>([[start, []]]), before = new Map<string, Set<string>>(), ends = new Set<string>();
+const MOVES = [...POTIONS, ...[KUPFER, ZINN].flatMap((t) => [take(t), ...["klaerwasser", "bindeleim", "kupferkopf", "zinnkopf"].map((i) => use(i, t))]), use("pruefungsstueck", PRUEFER)];
+/** Ein Handgriff nach dem Weg `path`. Ohne Ergebnis, wenn es ihn gerade nicht gibt. */
+function after(path: readonly WalkthroughStep[], move: WalkthroughStep) {
+  const game = play([...ARRIVE, ...path]);
+  if (!game.step(move)) return undefined;
+  assert.deepEqual(game.failed, [], JSON.stringify([...path, move]));
+  return { key: game.key(), ended: game.state.ended };
+}
+/** Alle Spielstände am Tisch mit einem Weg dorthin, dazu je Stand die Stände direkt davor */
+function explore() {
+  const paths = new Map<string, WalkthroughStep[]>([[play(ARRIVE).key(), []]]), before = new Map<string, Set<string>>(), ends = new Set<string>();
+  const visit = (from: string, path: readonly WalkthroughStep[], move: WalkthroughStep) => {
+    const next = after(path, move);
+    if (!next) return;
+    before.set(next.key, (before.get(next.key) ?? new Set()).add(from));
+    if (next.ended) ends.add(next.key);
+    if (!paths.has(next.key)) paths.set(next.key, [...path, move]);
+  };
   // Die Karte wächst beim Durchgehen, bis kein neuer Spielstand mehr dazukommt.
-  for (const [from, path] of paths) {
-    if (ends.has(from)) continue;
-    for (const move of moves) {
-      const game = play([...ARRIVE, ...path]);
-      if (!game.step(move)) continue;
-      const to = game.key();
-      assert.deepEqual(game.failed, [], JSON.stringify([...path, move]));
-      before.set(to, (before.get(to) ?? new Set()).add(from));
-      if (game.state.ended) ends.add(to);
-      if (!paths.has(to)) paths.set(to, [...path, move]);
-    }
-  }
+  for (const [from, path] of paths) if (!ends.has(from)) for (const move of MOVES) visit(from, path, move);
+  return { paths, before, ends };
+}
+
+test("FA-E-40: P-R01 hat keine Sackgasse: Nach jeder Reihenfolge der Handgriffe ist das Ende noch erreichbar", () => {
+  const { paths, before, ends } = explore(), solvable = new Set(ends);
   assert.ok(paths.size >= 30 && ends.size > 0, `${paths.size} Spielstände, ${ends.size} Enden`);
-  const solvable = new Set(ends);
   for (const at of solvable) for (const from of before.get(at) ?? []) solvable.add(from);
   assert.deepEqual([...paths].filter(([key]) => !solvable.has(key)).map(([, path]) => path), []);
 });
