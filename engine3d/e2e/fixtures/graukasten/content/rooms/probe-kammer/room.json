@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-kammer",
+  "name": "Kammer",
+  "walkable": { "outer": [ [ 180, 260 ], [ 840, 260 ], [ 840, 660 ], [ 180, 660 ] ] },
+  "depth": { "far": { "y": 260, "scale": 1 }, "near": { "y": 660, "scale": 1 } },
+  "spawns": { "von-diele": { "x": 450, "y": 320, "facing": "front" } },
+  "parts": { "hebel-unten": { "visibleIf": { "flag": "probe.hebel" } } },
+  "hotspots": {
+    "hotspot-tuer-diele": {
+      "name": "Tür zur Diele",
+      "walkTo": { "x": 450, "y": 280 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Zurück in die Diele." } ] },
+      "exit": { "room": "probe-diele", "spawn": "von-kammer" }
+    },
+    "hotspot-regal": {
+      "name": "Regal",
+      "walkTo": { "x": 200, "y": 330 },
+      "facing": "left",
+      "verbs": { "look": [ { "type": "say", "text": "Leere Fächer." } ] }
+    },
+    "hotspot-hebel": {
+      "name": "Hebel",
+      "walkTo": { "x": 700, "y": 330 },
+      "facing": "back",
+      "verbs": {
+        "look": [ { "type": "say", "text": "Ein Hebel." } ],
+        "use": [ { "type": "setFlag", "flag": "probe.hebel" }, { "type": "endGame" } ]
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    { "do": "interact", "target": "kolben", "verb": "talk" },
+    { "do": "choose", "option": "truhe" },
+    { "do": "interact", "target": "probe-schluessel", "verb": "take" },
+    { "do": "useItem", "item": "probe-schluessel", "target": "hotspot-truhe" },
+    { "do": "exit", "target": "hotspot-tuer-kammer" },
+    { "do": "interact", "target": "hotspot-regal", "verb": "look" },
+    { "do": "interact", "target": "hotspot-hebel", "verb": "use" }
+  ]
+}

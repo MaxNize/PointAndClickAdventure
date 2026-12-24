@@ -41,14 +41,14 @@ Die 3D-Seite ist die Vereinigung aller Dateien im Ordner. `base.json` ist Pflich
 | `frame.height` | Raumhöhe in Metern |
 | `frame.outline` | Umriss in Einheiten, konvex, also ohne einspringende Ecken. Vorgabe 1920 × 1080 |
 | `frame.floor` | freiwillig: Podeste, Rampen und Treppen |
-| `assets` | alle Assets mit `at` (Einheiten), dazu frei `rotationY`, `elevation` (Höhe in Metern), `fade` |
+| `assets` | alle Assets mit `at` (Einheiten), dazu frei `rotationY`, `elevation` (Höhe in Metern), `fade`, `grey` ([Graukästen](#graukästen)) |
 | `cameras.standard` | Ansicht des Raums, siehe [kamera.md](kamera.md) |
 | `doors`, `annex` | Türen und Anbauten, siehe unten |
 | `hotspots` | je Hotspot sein Klickkörper |
 
 ## Hotspots
 
-Jeder Hotspot aus `room.json` braucht genau einen Klickkörper in einem Asset.
+Jeder Hotspot aus `room.json` braucht genau einen Klickkörper in einem Asset. Fehlt das Modell noch, kommt er aus einem [Graukasten](#graukästen).
 
 | Feld | Bedeutung |
 |---|---|
@@ -61,6 +61,7 @@ Jeder Hotspot aus `room.json` braucht genau einen Klickkörper in einem Asset.
 |---|---|
 | Alle Hotspots sind zugeordnet, keiner ist erfunden | `room3d.hotspot-missing`, `room3d.hotspot-unknown` |
 | Jeder genannte Knoten steht in genau einem Asset des Raums | `room3d.node-missing`, `room3d.node-ambiguous` |
+| Fehlt das Modell, steht der Klickkörper in den Graukästen eines Assets. Türen brauchen das nicht | `room3d.grey-missing`, `room3d.node-ambiguous` |
 | Ein Ziel ist im Bild mindestens 24 Punkte breit und zu treffen | `npm run e2e:ziele` |
 
 Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.
@@ -125,6 +126,39 @@ Eine Tür ist **ein** Asset, das in beiden Räumen steht, an derselben Stelle de
 | Beide Räume nennen sie, mit gleichem `leaf` und `open` | `room3d.door-single`, `room3d.door-mismatch` |
 | Beide Räume stellen sie an dieselbe Stelle | `room3d.door-offset` |
 
+## Graukästen
+
+Fehlt ein Modell noch, stehen graue Kästen an seinem Platz. Damit ist ein Raum klickbar und spielbar, bevor das erste Modell gebaut ist. Die Kästen stehen unter `grey` am Asset in `base.json`. Wer ein Asset verschiebt, verschiebt Kästen und Klickkörper mit. Sobald es die GLB gibt, zeigt und klickt das Spiel nur noch sie. Lass die Kästen trotzdem stehen: An ihnen liest die Engine weiter ab, wie hoch ein Gegenstand auf dem Möbel liegt.
+
+```json base
+{ "schemaVersion": 1,
+  "id": "keller",
+  "frame": { "position": [0, 0, 0], "rotationY": 0, "height": 3.2 },
+  "assets": [
+    { "id": "fass", "at": [300, 200], "grey": [
+      { "box": [0.6, 0.9, 0.6], "at": [0, 0.45, 0], "hotspot": "hotspot-fass" },
+      { "box": [0.3, 0.04, 0.1], "at": [0, 0.92, 0], "turn": 30, "part": "fass-offen", "color": "#8a6a4a" }
+    ] }
+  ],
+  "hotspots": { "hotspot-fass": { "node": "hotspot:hotspot-fass" } } }
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `box` | Breite, Höhe, Tiefe in Metern |
+| `at` | **Mitte** des Kastens in Metern, vom Ursprung des Assets aus. Ein Kasten auf dem Boden hat also die halbe Höhe als `y` |
+| `turn` | freiwillig: Drehung um die Hochachse in Grad |
+| `hotspot` | freiwillig: Der Kasten ist zugleich Klickkörper dieses Hotspots, 5 cm größer als der Kasten. Mehrere Kästen mit demselben Hotspot gehören zusammen |
+| `part` | freiwillig: Der Kasten ist nur zu sehen, wenn dieses Raumteil sichtbar ist. Anklicken kann man ihn immer, ob das etwas tut, entscheidet `room.json` |
+| `color` | freiwillig: Farbe statt Grau |
+
+- **Schrift:** Auf dem ersten Kasten jedes Hotspots steht dessen Name aus `room.json`. Ein Asset ohne Hotspot zeigt seine ID.
+- **Gegenstände** liegen von selbst auf dem höchsten Kasten unter ihnen, sonst auf dem Boden. Es zählen Kästen ohne `part`, die höchstens 2 m hoch reichen. So liegt nichts auf der Lampe über dem Tisch.
+- **Wände, Boden und Türen** brauchen keine Kästen. Die Engine baut sie aus `outline`, `floor` und `doors`. An einer Tür wirkt `grey` nicht.
+- **Dasselbe Asset in zwei Räumen an derselben Stelle** steht nur einmal da. Dort schaltet `part` noch nicht, der Kasten bleibt sichtbar.
+
+Ein ganzes Beispiel ohne ein einziges Modell liegt in [`e2e/fixtures/graukasten`](../../e2e/fixtures/graukasten/world3d/probe-diele/base.json): zwei Räume, eine Tür, ein Lösungsweg. Die Räume der Demo haben ihre Kästen noch im Code (`src/world/greybox.ts`).
+
 ## Anbau
 
 `annex` ist eine Fläche hinter einer Wand, die zum selben Raum gehört, in der Demo das Innere eines Gemäldes. Regeln: liegt außerhalb des Umrisses (`room3d.annex-area`), Öffnung auf einer gemeinsamen Wand (`room3d.annex-opening`), eigene Kamera darin (`room3d.annex-camera`).
@@ -139,23 +173,6 @@ Das prüft kein Programm, sieh es dir an: Wände reichen 8 cm unter den Boden. E
 
 ## Kommt noch
 
-- **`grey`:** Graukästen direkt am Asset in `base.json`. Wer ein Asset verschiebt, verschiebt Kasten und Klickkörper mit. Bis dahin stehen die Kästen im Code (`src/world/greybox.ts`). Jeder Hotspot braucht dann einen Kasten oder ein gebautes Asset (`room3d.grey-missing`).
-
-  ```json kommt-noch
-  { "id": "fass", "at": [300, 200], "grey": [
-    { "box": [0.6, 0.9, 0.6], "at": [0, 0.45, 0], "hotspot": "hotspot-fass" },
-    { "box": [0.3, 0.04, 0.1], "at": [0, 0.92, 0], "turn": 30, "part": "fass-offen", "color": "#8a6a4a" }
-  ] }
-  ```
-
-  | Feld | Bedeutung |
-  |---|---|
-  | `box` | Breite, Höhe, Tiefe in Metern |
-  | `at` | **Mitte** des Kastens in Metern, vom Ursprung des Assets aus. Ein Kasten auf dem Boden hat also die halbe Höhe als `y` |
-  | `turn` | freiwillig: Drehung um die Hochachse in Grad |
-  | `hotspot` | freiwillig: Der Kasten ist zugleich Klickkörper dieses Hotspots |
-  | `part` | freiwillig: Der Kasten ist nur zu sehen, wenn dieses Raumteil sichtbar ist |
-  | `color` | freiwillig: Farbe statt Grau |
 - **`passages`:** Raumwechsel ohne Tür, mit Blende (`blende`) oder Schnitt (`schnitt`). Der Schlüssel ist der **Raum, in den es geht**, nicht der Hotspot. Der Eintrag gilt für jeden Wechsel dorthin, auch aus Dialogen und Sequenzen, aber nur in diese Richtung. **Die Tür hat Vorrang:** Verbindet eine Tür beide Räume, geht es immer durch sie, und ein Eintrag wirkt nicht. Gibt es weder Tür noch Eintrag, ist das ein Fehler (`room3d.passage-missing`).
 
   ```json kommt-noch

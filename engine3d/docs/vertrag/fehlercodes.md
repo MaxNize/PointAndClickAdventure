@@ -65,15 +65,16 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.room-unknown` | Den Raum gibt es im Spielkern nicht |
 | `room3d.duplicate-key` | Derselbe Schlüssel steht zweimal |
 | `room3d.hotspot-missing` | Hotspot aus `room.json` ist nicht zugeordnet |
-| `room3d.hotspot-unknown` | Hotspot gibt es in `room.json` oder `base.json` nicht |
+| `room3d.hotspot-unknown` | Hotspot gibt es in `room.json` oder `base.json` nicht, auch unter `grey` |
+| `room3d.grey-missing` | Hotspot hat weder einen [Graukasten](raum.md#graukästen) noch ein gebautes Modell |
 | `room3d.part-missing` | Raumteile sind noch nicht zugeordnet (offen) |
-| `room3d.part-unknown` | Raumteil gibt es in `room.json` nicht |
+| `room3d.part-unknown` | Raumteil gibt es in `room.json` nicht, auch unter `grey` |
 | `room3d.pair-not-opposite` | Die zwei Teile eines Paars sind nicht genau gegenteilig sichtbar |
 | `room3d.pair-empty` | Beide Teile eines Paars tun nichts |
 | `room3d.asset-missing` | Assets sind noch nicht gebaut (offen) |
 | `room3d.report-invalid` | Bericht eines Assets ist kaputt. Neu bauen mit `npm run assets` |
 | `room3d.node-missing` | Knoten gibt es in keinem Asset des Raums. Offen, solange Assets fehlen |
-| `room3d.node-ambiguous` | Knoten gibt es in mehreren Assets des Raums |
+| `room3d.node-ambiguous` | Knoten gibt es in mehreren Assets des Raums. Auch Graukästen desselben Hotspots gehören in ein Asset |
 | `room3d.ref-missing` | Verweis ins Leere. Bei Licht, Effekt, Klang und Kamera offen |
 | `room3d.drive-type` | Antrieb `motion` und `pose` verwechselt |
 | `room3d.spin-timing` | Anlauf oder Auslauf widerspricht der `phase` |
@@ -185,7 +186,7 @@ Diese Codes gibt es noch nicht. Der Test meldet, wenn einer im Quelltext auftauc
 
 | Codes | Regel |
 |---|---|
-| `room3d.passage-missing`, `room3d.grey-missing`, `room3d.path-blocked`, `room3d.target-hidden` | [Raum](raum.md#kommt-noch) |
+| `room3d.passage-missing`, `room3d.path-blocked`, `room3d.target-hidden` | [Raum](raum.md#kommt-noch) |
 | `prop3d.asset-missing`, `prop3d.not-a-prop`, `prop3d.interactive` | [Requisite](requisite.md) |
 | `item3d.asset-missing` | [Gegenstand](gegenstand.md#kommt-noch) |
 | `camera.dialog-missing`, `camera.blocked`, `camera.axis` | [Kamera](kamera.md#kommt-noch) |

@@ -19,7 +19,7 @@ const FILES = {
   [`${CONTENT}/game.json`]: { schemaVersion: 1, title: "Probe", startRoom: "zimmer", startSpawn: "start", player: "gast", defaults: { look: "Nichts.", useItem: "Nein.", give: "Nein.", combine: "Nein." }, text: { minMs: 100, msPerChar: 1 } },
   [ZIMMER]: { schemaVersion: 1, id: "zimmer", name: "Zimmer", walkable: { outer: [[100, 600], [1800, 600], [1800, 1000], [100, 1000]] }, depth: { far: { y: 600, scale: 1 }, near: { y: 1000, scale: 1 } }, spawns: { start: { ...at, facing: "front" } }, hotspots: { "hotspot-schalter": { name: "Schalter", walkTo: at, verbs: { look: [{ type: "say", text: "Ein Schalter." }], use: [{ type: "endGame" }] } } } },
   [WAY]: { schemaVersion: 1, steps: [{ do: "interact", target: "hotspot-schalter", verb: "use" }] },
-  [BASE]: { schemaVersion: 1, id: "zimmer", frame: { position: [0, 0, 0], rotationY: 0, height: 3 }, cameras: { standard: { position: [4, 2, 9], target: [4, 1, 1], fov: 34 } }, assets: [{ id: "zimmer-huelle", at: [0, 0] }], hotspots: { "hotspot-schalter": { node: "hotspot:hotspot-schalter" } } },
+  [BASE]: { schemaVersion: 1, id: "zimmer", frame: { position: [0, 0, 0], rotationY: 0, height: 3 }, cameras: { standard: { position: [4, 2, 9], target: [4, 1, 1], fov: 34 } }, assets: [{ id: "zimmer-huelle", at: [0, 0], grey: [{ box: [0.2, 0.2, 0.1], at: [1, 1.2, 0.05], hotspot: "hotspot-schalter" }] }], hotspots: { "hotspot-schalter": { node: "hotspot:hotspot-schalter" } } },
   // So legt der Figurenimport eine gelieferte Figur ab.
   "assets-src/gast/inhalt/character.json": { schemaVersion: 1, id: "gast", name: "Gast", height: 350, speed: 200, textColor: "#ffffff", pivots: { side: {}, front: {}, back: {} } },
   "assets-src/gast/inhalt/animations.json": { idle: clip, walk: clip, talk: clip },

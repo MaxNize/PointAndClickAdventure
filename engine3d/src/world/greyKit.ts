@@ -12,16 +12,19 @@ const TONES: Record<Tone, number> = {
   wall: 0x7a6258, floor: 0x5b463d, wood: 0x6b5044, metal: 0x6f6a6c, machine: 0x7d6e69, target: 0x9a8374, dark: 0x241a1c, red: 0xb8453a, gold: 0xd39a4a,
 };
 
+/** Farbton des Graukastens oder eine eigene Farbe aus den Daten (`#8a6a4a`) */
+export type Paint = Tone | `#${string}`;
+
 export type At = [x: number, y: number, z: number];
 
 /** Eine Palette je Lichtgruppe, damit alle Körper mit gleichem Ton ein Material teilen. */
 export type GreyKit = ReturnType<typeof createGreyKit>;
 
 export function createGreyKit() {
-  const tones = new Map<Tone, Material>();
-  const material = (tone: Tone) => {
+  const tones = new Map<Paint, Material>();
+  const material = (tone: Paint) => {
     let m = tones.get(tone);
-    if (!m) tones.set(tone, (m = new RoomMaterial({ color: TONES[tone], roughness: 0.86 })));
+    if (!m) tones.set(tone, (m = new RoomMaterial({ color: TONES[tone as Tone] ?? tone, roughness: 0.86 })));
     return m;
   };
   const place = <T extends Object3D>(o: T, at: At): T => { o.position.set(...at); return o; };
@@ -32,7 +35,7 @@ export function createGreyKit() {
   };
   return {
     material,
-    box: (size: At, at: At, tone: Tone) => mesh(new BoxGeometry(...size), material(tone), at),
+    box: (size: At, at: At, tone: Paint) => mesh(new BoxGeometry(...size), material(tone), at),
     cylinder: (radius: number, height: number, at: At, tone: Tone) => mesh(new CylinderGeometry(radius, radius, height, 20), material(tone), at),
     sphere: (radius: number, at: At, tone: Tone) => mesh(new SphereGeometry(radius, 20, 14), material(tone), at),
     ring: (radius: number, tube: number, at: At, tone: Tone) => mesh(new TorusGeometry(radius, tube, 8, 28), material(tone), at),

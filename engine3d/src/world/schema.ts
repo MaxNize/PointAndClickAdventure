@@ -5,16 +5,9 @@ import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, point, positive } from "@engine/core/schema/common.ts";
 import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
+import { greyList } from "./greySchema.ts";
 import { isConvex } from "./roomShape.ts";
-
-/** Wie z.strictObject, nennt bei einem unbekannten Schlüssel aber die erlaubten. */
-export function strict<S extends z.ZodRawShape>(shape: S) {
-  return z.strictObject(shape, {
-    error: (issue) => issue.code === "unrecognized_keys"
-      ? `unbekannter Schlüssel ${(issue.keys as string[]).map((k) => `„${k}“`).join(", ")}, erlaubt: ${Object.keys(shape).join(", ")}`
-      : undefined,
-  });
-}
+import { strict } from "./strict.ts";
 
 export const NODE_KINDS = ["part", "hotspot", "pivot", "emit", "light", "anchor"] as const;
 type NodeKind = (typeof NODE_KINDS)[number];
@@ -226,7 +219,7 @@ const entries = {
 /** Grundstimmung des Raums aus world3d/effekte/stimmungen.json, höchstens einmal */
 const mood = id.optional();
 
-const asset = strict({ id, at: point.optional(), elevation: number.optional(), rotationY: number.optional(), fade: z.boolean().optional() });
+const asset = strict({ id, at: point.optional(), elevation: number.optional(), rotationY: number.optional(), fade: z.boolean().optional(), grey: greyList.optional() });
 
 const ring = z.array(point).min(3);
 /** Bodenfläche: feste Höhe `h` oder Rampe von `from` nach `to` entlang y. Ohne `area` gilt sie im ganzen Raum. `steps`: als Treppe gezeichnet. */
