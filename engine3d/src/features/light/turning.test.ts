@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3, type SpotLight } from "three/webgpu";
 import { createSlotRig } from "./rig.ts";
-import { ROOMS } from "./rooms.ts";
+import { ROOMS } from "./testRooms.ts";
 import { createTurning } from "./turning.ts";
 import type { LightSpec, RoomLight } from "./values.ts";
 

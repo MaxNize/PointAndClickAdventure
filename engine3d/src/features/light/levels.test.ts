@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Color, SpotLight } from "three/webgpu";
 import { createLevels, lampLevel, layerWeights, sharedLight } from "./levels.ts";
-import { WERKSTATT } from "./rooms.ts";
+import { WERKSTATT } from "./testRooms.ts";
 import { figureLamps, roomLamps } from "./seats.ts";
 import { joinLamps } from "./shared.ts";
 import { roomLight, type LightSpec } from "./values.ts";

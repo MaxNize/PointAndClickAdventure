@@ -1,34 +1,28 @@
 // Merkt, wen man spielt, über den Neustart hinaus. Was in der Adresse steht, geht vor und wird nicht gespeichert. Den
 // Speicher gibt es schon vor der Welt: Gewählt wird auf dem Titel, auch während noch geladen wird.
-import type { PlayerId } from "./variants.ts";
-
 export const PLAYER_STORE = "kabinett3d.spielfigur";
-export const PLAYERS = ["lio", "vita"] as const satisfies readonly PlayerId[];
 type Storage = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 
 export type PlayerStore = {
-  readonly value: PlayerId;
-  choose(id: PlayerId): void;
+  readonly value: string;
+  choose(id: string): void;
   /** Mit dem Kapitel steht die Figur fest: Texte und Merker passten danach nicht mehr zusammen. */
   lock(): void;
   subscribe(listener: () => void): () => void;
 };
 
-/** `undefined` für alles, was keine Spielfigur ist */
-export const readPlayer = (text: string | null | undefined): PlayerId | undefined => PLAYERS.find((id) => id === text);
+/** `figur` aus der Adresse, z. B. `figur=vita`. Ob es sie gibt, prüft `createPlayerStore`. */
+export const readPlayerAddress = (query: URLSearchParams): { player?: string } => (query.has("figur") ? { player: query.get("figur")! } : {});
 
-/** `figur=lio|vita` aus der Adresse. Ein Tippfehler soll auffallen, statt still die Vorgabe zu spielen. */
-export function readPlayerAddress(query: URLSearchParams): { player?: PlayerId } {
-  const text = query.get("figur"), player = readPlayer(text);
-  if (text !== null && !player) throw new Error(`Unbekannte figur „${text}“. Es gibt: ${PLAYERS.join(", ")}`);
-  return player ? { player } : {};
-}
+type StoreOptions = { /** Spielfiguren des Spiels, die erste ist die Vorgabe */ players: readonly string[]; storage?: Storage | undefined; address?: string | undefined };
 
-export function createPlayerStore({ storage, address }: { storage?: Storage | undefined; address?: PlayerId | undefined } = {}): PlayerStore {
-  let saved: PlayerId | undefined, locked = false;
+export function createPlayerStore({ players, storage, address }: StoreOptions): PlayerStore {
+  // Ein Tippfehler in der Adresse soll auffallen, statt still die Vorgabe zu spielen.
+  if (address !== undefined && !players.includes(address)) throw new Error(`Unbekannte figur „${address}“. Es gibt: ${players.join(", ")}`);
+  let saved: string | undefined, locked = false;
   // Ein gesperrter Speicher (privates Fenster) darf das Spiel nicht aufhalten.
-  try { saved = readPlayer(storage?.getItem(PLAYER_STORE)); } catch { /* bleibt bei der Vorgabe */ }
-  let value: PlayerId = address ?? saved ?? "lio";
+  try { const text = storage?.getItem(PLAYER_STORE); saved = players.find((id) => id === text); } catch { /* bleibt bei der Vorgabe */ }
+  let value: string = address ?? saved ?? players[0] ?? "";
   const listeners = new Set<() => void>();
   return {
     get value() { return value; },

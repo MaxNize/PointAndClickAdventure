@@ -1,5 +1,6 @@
 // Kamera und Inszenierung. Läuft nach der Folgekamera der Bühne und überschreibt ctx.camera und ctx.view. Wer
 // die Kamera führt, regelt desk.ts, Anleitung für weitere Szenen: docs/kamera.md.
+import extras from "@game";
 import { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import type { Feature } from "../../world/context.ts";
@@ -24,7 +25,7 @@ import { createPaintingCamera } from "./painting.ts";
 import { createRepair } from "./repair.ts";
 import { createStartup } from "./startup.ts";
 import { createTheatreCamera } from "./theatre.ts";
-import { createUnfold } from "./unfold/index.ts";
+import { startOpening } from "./opening.ts";
 
 const director: Feature = (ctx) => {
   const { stage, camera, view, events } = ctx, lio = ctx.actor(PLAYER)!.root;
@@ -39,7 +40,7 @@ const director: Feature = (ctx) => {
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
   const shadow = createPaintShadow(ctx, lio);
-  const unfold = createUnfold(ctx, desk, () => followed);
+  const opening = startOpening(extras.opening, ctx, desk, () => followed);
   /** Vergleich und Auffaltung legen etwas Gezeichnetes auf das Bild, dafür muss die Kamera stillstehen. */
   const sway = createSway(calmMotion), steady = () => desk.owner === "vergleich" || desk.owner === "auffaltung";
   const swing = (dt: number) => { const pose = sway.update(dt, view.sway, riding ? "fahrt" : steady() ? "still" : "frei"); if (pose) applySway(camera, pose); };
@@ -70,20 +71,21 @@ const director: Feature = (ctx) => {
       for (const s of scenes) s.update(t.dt);
       gallery.update(t.dt);
       compare.update();
-      unfold.update(t.dt);
+      opening.update(t.dt);
       const shot = shown = desk.update(t.dt);
       camera.position.copy(shot.position);
       camera.lookAt(shot.target);
       applyFov(camera, shot.fov);
-      swing(t.dt); // vor unfold.draw() und den Effekten, alle sehen dieselbe Kamera
+      swing(t.dt); // vor opening.draw() und den Effekten, alle sehen dieselbe Kamera
       camera.userData.shot = desk.owner;
       view.blur = shot.blur;
       view.exposure = shot.exposure;
       view.letterbox = shot.letterbox;
       if (shot.focus) view.focusDistance = Math.max(0.3, ahead.copy(shot.focus).sub(shot.position).dot(camera.getWorldDirection(forward)));
-      unfold.draw();
+      opening.draw?.();
     },
-    dispose() { off(); shadow.dispose(); for (const s of scenes) s.dispose(); gallery.dispose(); look.dispose(); grab.dispose(); unfold.dispose(); },
+    quiet: () => opening.moving ?? false,
+    dispose() { off(); shadow.dispose(); for (const s of scenes) s.dispose(); gallery.dispose(); look.dispose(); grab.dispose(); opening.dispose(); },
   };
 };
 export default director;

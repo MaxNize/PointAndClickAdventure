@@ -101,5 +101,5 @@ Das Ergebnis sind `assets-out/licht/<raum>.json` und `.bin`. Beide gehören ins 
 
 ## Kommt noch
 
-- Ein neuer Raum steht heute noch in einer Liste im Code (`src/features/light/rooms.ts`). Später findet die Engine ihn von selbst.
+- `npm run licht` rechnet heute nur Räume der Demo. Die anderen Spiele kommen mit ihrem ersten gebackenen Raum dazu.
 - Zielfarben an festen Stellen im Bild, mit Warnung bei Abweichung (`light.off-target`).

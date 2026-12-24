@@ -11,6 +11,7 @@ export function startFeatures(ctx: WorldContext) {
   return {
     update(t: FrameTime) { for (const f of running) f.update?.(t); },
     warmed: (room: string) => running.flatMap((f) => f.warmed?.(room) ?? []),
+    quiet: () => running.some((f) => f.quiet?.() ?? false),
     dispose() { for (const f of running) f.dispose(); },
   };
 }

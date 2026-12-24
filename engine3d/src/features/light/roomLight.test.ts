@@ -8,7 +8,7 @@ import { createFlashes } from "../effects/flashes.ts";
 import { BLEND, GREY_FIGURES } from "./figureLight.ts";
 import { attachLights, showOnly, type AttachedLight } from "./roomLight.ts";
 import { RoomMirrorNode } from "./roomMirror.ts";
-import { ROOMS, WERKSTATT } from "./rooms.ts";
+import { ROOMS, WERKSTATT } from "./testRooms.ts";
 import type { LightSpec } from "./values.ts";
 
 // Der Graukasten malt seine Schilder auf eine Leinwand. Node hat keine, für die Lampen ist sie gleichgültig.
@@ -66,6 +66,13 @@ const specsOf = (room: string) => (room === WERKSTATT.room ? INSIDE : GREY_FIGUR
 const cross = (stage: Stage, light: AttachedLight, to: string, seconds = BLEND * 1.1) => { stage.setActive(to); light.figures.follow(to); for (let t = 0; t < seconds; t += 1 / 60) light.figures.update(1 / 60); stage.scene.updateMatrixWorld(); };
 /** Wege durch alle fünf Räume, hin und zurück */
 const TOUR = ["galerie", "foyer", "werkstatt", "foyer", "maschinenraum", "foyer", "buehne", "foyer", "werkstatt", "foyer"];
+
+test("FA-E-39: ein Spiel ohne einen Raum mit eigenem Licht hängt sich ohne Meldung ein", (t) => {
+  const said = t.mock.method(console, "error", () => {}), { stage } = setup("foyer"), grey = stage.lights("foyer"), before = stage.lamps.children.length;
+  attachLights(stage, []);
+  assert.equal(said.mock.callCount(), 0);
+  assert.deepEqual([stage.lights("foyer"), stage.lamps.children.length], [grey, before]);
+});
 
 for (const start of [WERKSTATT.room, OTHER, "foyer"]) test(`FA-E-34: Lampen stehen in den Achsen der Werkstatt, Start in ${start}`, () => {
   const { rotationY, position } = worlds.get(WERKSTATT.room)!.frame;

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readGameOptions } from "./options.ts";
-import { createPlayerStore, PLAYER_STORE } from "./playerStore.ts";
+import { createPlayerStore as create, PLAYER_STORE } from "./playerStore.ts";
 
+const createPlayerStore = (options: Partial<Parameters<typeof create>[0]> = {}) => create({ players: ["lio", "vita"], ...options });
 const memory = (text?: string) => { const map = new Map(text === undefined ? [] : [[PLAYER_STORE, text]]); return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), get text() { return map.get(PLAYER_STORE); } }; };
 
 test("FA-E-38: Vita: Vorgabe ist Lio, danach die letzte Wahl", () => {
@@ -22,7 +23,7 @@ test("FA-E-38: Vita: Die Adresse geht vor und bleibt aus dem Speicher, Unbekannt
   assert.equal(createPlayerStore({ storage, address: readGameOptions("?figur=vita").player }).value, "vita");
   assert.equal(storage.text, "lio");
   assert.equal(readGameOptions("").player, undefined);
-  assert.throws(() => readGameOptions("?figur=hubert"), /Unbekannte figur/);
+  assert.throws(() => createPlayerStore({ address: readGameOptions("?figur=hubert").player }), /Unbekannte figur „hubert“. Es gibt: lio, vita/);
 });
 
 test("FA-E-38: Vita: Kaputter oder gesperrter Speicher zählt wie keiner", () => {
@@ -38,4 +39,10 @@ test("FA-E-38: Vita: Mit dem Kapitel steht die Figur fest", () => {
   store.choose("vita");
   assert.equal(store.value, "lio");
   assert.equal(storage.text, undefined);
+});
+
+test("FA-E-39: ein Spiel mit einer Figur beginnt mit ihr, auch wenn der Speicher eine der Demo kennt", () => {
+  const storage = memory("lio");
+  assert.equal(createPlayerStore({ players: ["vita"], storage }).value, "vita");
+  assert.equal(storage.text, "lio");
 });

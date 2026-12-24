@@ -5,7 +5,7 @@ import { AgXToneMapping, Color, PerspectiveCamera, PMREMGenerator, Scene, Vector
 import { lights as lightsNode } from "three/tsl";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createRoomRig } from "../../features/light/rig.ts";
-import { WERKSTATT } from "../../features/light/rooms.ts";
+import { WERKSTATT } from "../workshopLight.ts";
 import { createLibrary } from "../../materials/library.ts";
 import { measure } from "../../render/measure.ts";
 import { exposePage } from "../../render/pageHook.ts";

@@ -1,8 +1,9 @@
-// Fassungen des Inhalts (spielfigur3d/, abgeleitet von tools/content3d/variants.mjs). Ohne Browser, damit Tests sie auch laden.
+// Fassungen der Demo (spielfigur3d/, abgeleitet von tools/content3d/variants.mjs). Ohne Browser, damit Tests sie auch laden.
 import type { ContentFiles } from "@engine/core/content/load.ts";
 
-/** Spielfiguren, zwischen denen man wählen kann */
-export type PlayerId = "lio" | "vita";
+/** Spielfiguren, zwischen denen man wählen kann. Die erste ist die Vorgabe. */
+export const PLAYERS = ["lio", "vita"] as const;
+export type PlayerId = (typeof PLAYERS)[number];
 /** Datei relativ zu content3d → ganzer Inhalt, `null`: gibt es in dieser Fassung nicht */
 export type Variant = Record<string, unknown>;
 

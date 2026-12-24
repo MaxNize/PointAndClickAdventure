@@ -5,7 +5,6 @@ import { STAGES, type StageName } from "../materials/night.ts";
 import type { Look } from "../world/figureLook.ts";
 import { readGraphicsAddress, type GraphicsChange } from "./graphicsStore.ts";
 import { readPlayerAddress } from "./playerStore.ts";
-import type { PlayerId } from "./variants.ts";
 
 export type GameOptions = {
   /** `quality` und `gfx`: gehen vor dem Speicher und werden nicht gespeichert */
@@ -31,8 +30,8 @@ export type GameOptions = {
   room?: string;
   /** `licht=alt`: ohne gebackenes Licht, für Vergleichsbilder bis zum Ende des Lichtpakets */
   oldLight: boolean;
-  /** `figur=lio|vita`: wen man spielt, geht vor dem Speicher und wird nicht gespeichert */
-  player?: PlayerId;
+  /** `figur`: wen man spielt (Demo: lio, vita), geht vor dem Speicher und wird nicht gespeichert */
+  player?: string;
   /** `figuren=dunkel|farbig`: geht vor dem Speicher und wird nicht gespeichert */
   figures?: Look;
   /** `leistung=1|0`: Leistungsanzeige, geht vor dem Speicher und wird nicht gespeichert */
