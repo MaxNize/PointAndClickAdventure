@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "cura-lana-adoptivmutter",
+  "name": "Cura Lana",
+  "height": 304,
+  "speed": 222,
+  "textColor": "#ffcf8a",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

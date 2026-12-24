@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "vorplatz",
+  "name": "Vorplatz der Akademie",
+  "walkable": { "outer": [ [ 120, 200 ], [ 1540, 200 ], [ 1540, 860 ], [ 120, 860 ] ] },
+  "depth": { "far": { "y": 200, "scale": 1 }, "near": { "y": 860, "scale": 1 } },
+  "spawns": { "start": { "x": 730, "y": 410, "facing": "left" } },
+  "hotspots": {
+    "hotspot-weg-akademie": {
+      "name": "Weg zur Akademie",
+      "walkTo": { "x": 1380, "y": 340 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Die Akademie der Alchemie." } ] },
+      "exit": {
+        "room": "zimmer",
+        "spawn": "start",
+        "if": { "flag": "vorplatz.verabschiedet" },
+        "else": [ { "type": "say", "text": "Erst verabschiede ich mich von Mutter." } ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "cura-lana-adoptivmutter",
+      "x": 420,
+      "y": 400,
+      "facing": "right",
+      "walkTo": { "x": 640, "y": 410 },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Meine Mutter." } ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "vorplatz.verabschiedet" },
+            "then": [
+              { "type": "say", "text": "Ich werde dich vermissen, Vita.", "speaker": "cura-lana-adoptivmutter" }
+            ],
+            "else": [ { "type": "startDialog", "dialog": "cura-abschied" } ]
+          }
+        ]
+      }
+    }
+  ],
+  "parts": { "gefaehrt-da": { "visibleIf": { "any": [ { "flag": "vorplatz.verabschiedet" }, { "not": { "flag": "vorplatz.verabschiedet" } } ] } } }
+}

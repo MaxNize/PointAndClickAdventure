@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "gespraech-cura-abschied-cura-lana-adoptivmutter": { "position": [ 4.15, 1.5, 3.5 ], "target": [ 2.35, 1.35, 2.02 ], "fov": 32 },
+    "gespraech-cura-abschied-player": { "position": [ 1.35, 1.5, 3.55 ], "target": [ 3.4, 1.42, 2.05 ], "fov": 32 }
+  }
+}
