@@ -1,84 +1,58 @@
 // Baut Welt, Eingabe und Bildschleife zusammen. React kommt erst danach dazu und zeichnet nur die Oberfläche darüber.
-import { Color, PerspectiveCamera, Scene, type Vector3 } from "three/webgpu";
+import { Color, PerspectiveCamera, Scene } from "three/webgpu";
 import built, { lights } from "virtual:built-assets";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
-import { createPick, type PickAt } from "../input/pick.ts";
+import { createPick } from "../input/pick.ts";
 import { STAGES } from "../materials/night.ts";
 import { setPatterns } from "../materials/patterns.ts";
 import { loadLights } from "../render/baked/loadLights.ts";
 import { NEUTRAL } from "../render/grade.ts";
-import { createHighlight, type Highlight } from "../render/highlight.ts";
+import { createHighlight } from "../render/highlight.ts";
 import type { FrameMeter } from "../render/frameMeter.ts";
 import { createPipeline } from "../render/pipeline.ts";
 import { setShadowCache, withoutShadowCache } from "../render/shadowCache.ts";
-import { createRenderer, setOutputSize, type RendererInfo } from "../render/renderer.ts";
-import { createActors, type Actors } from "../world/actors.ts";
+import { createRenderer, setOutputSize } from "../render/renderer.ts";
+import { createActors } from "../world/actors.ts";
 import { loadBuilt, loadGlb } from "../world/assets.ts";
 import type { FrameTime, SceneEvents, ViewState, WorldContext } from "../world/context.ts";
 import { startFeatures } from "../world/features.ts";
 import { createStage } from "../world/stage.ts";
-import { createTransit, type Transit } from "../world/transit.ts";
+import { createTransit } from "../world/transit.ts";
 import { createViewCamera, goalAt, lifted } from "../world/viewCamera.ts";
-import { createWarmup, type Warmup } from "../world/warmup.ts";
+import { createWarmup } from "../world/warmup.ts";
 import { warmPass } from "../world/warmPass.ts";
 import { visibleMeshes } from "../ui/hover/parts.ts";
 import { warmUp } from "../ui/warmUp.ts";
 import { watchCanvasSize } from "./canvasSize.ts";
 import type { GameContent } from "./content.ts";
 import { keepDisplay } from "./displayStore.ts";
+import { keepPlayerDressed } from "./dressPlayer.ts";
 import { createFrameGate } from "./frameGate.ts";
+import type { Game } from "./game.ts";
 import { outputSize, qualityOf } from "./graphics.ts";
-import { applyGraphics, createCalm, type Rebuild } from "./graphicsControl.ts";
+import { applyGraphics, createCalm } from "./graphicsControl.ts";
 import { browserStorage, createGraphicsStore } from "./graphicsStore.ts";
 import { trackInteractions } from "./interactions.ts";
 import { createContactLight } from "./contactLight.ts";
 import { createLightShafts } from "./lightShafts.ts";
 import type { GameOptions } from "./options.ts";
+import { PLAYERS, type PlayerStore } from "./playerStore.ts";
 import { createRuntimeHost } from "./runtimeHost.ts";
 import { createSettings } from "./settings.ts";
 
-export type Game = {
-  ctx: WorldContext;
-  info: RendererInfo;
-  output(): [number, number];
-  /** Baut die Bildkette nach einer Änderung der Grafik gerade um? Für das Grafikmenü. */
-  rebuild: Rebuild;
-  actors: Actors;
-  transit: Transit;
-  /** Welche Räume schon bereit sind. Nach dem Start fehlen noch alle bis auf den ersten. */
-  warmup: Warmup;
-  /** Erfüllt, wenn der Browser die Verläufe der Oberfläche übersetzt hat (ui/warmUp.ts), auch nach einem Fehler */
-  surface: Promise<void>;
-  pickAt: PickAt;
-  /** Saum um ein Ziel, gesteuert von src/ui/hover */
-  highlight: Highlight;
-  /** Weltpunkt → Punkt im Fenster, `undefined` hinter der Kamera */
-  toScreen(world: Vector3): { x: number; y: number } | undefined;
-  /** Ruft `listener` nach jedem Bild, wenn alle Lagen feststehen */
-  onFrame(listener: (t: FrameTime) => void): () => void;
-  /** Hängt die Messung der Leistungsanzeige um jedes gezeichnete Bild. Gibt eine Funktion zum Abhängen zurück. */
-  setMeter(meter: FrameMeter): () => void;
-  /** Feste Ansicht für Bilder: gilt vor den Paketen, damit auch deren eigene Durchgänge sie sehen, und noch einmal danach. */
-  setShot(look: (() => void) | undefined): void;
-  /** Startet das Kapitel. Einmal aufrufen, wenn die Oberfläche hängt. */
-  begin(): void;
-  /** Hält Szene und Spiel an und stellt die Szenenzeit, `undefined` lässt sie weiterlaufen. Für Bilder. */
-  freeze(time: number | undefined): void;
-  /** Rechnet genau ein Bild mit fester Zeit, bei angehaltener Schleife. Für Bilder. */
-  step(dtSec: number): void;
-};
+export type { Game } from "./game.ts";
 
 /** Nach einer Pause des Browsers (Tab im Hintergrund) rechnet die Darstellung höchstens so viel nach. Der Kern bekommt die volle Zeit. */
 const MAX_STEP = 0.1;
 
-export async function startGame(canvas: HTMLCanvasElement, { content, worlds, figures: specs, nightLook, looks }: GameContent, options: GameOptions, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
+export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, figures: specs, nightLook, looks }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
   const { game } = content;
   if (!game) throw new Error("content.game-missing: game.json fehlt");
   const startRoom = options.room ?? game.startRoom;
   if (!content.rooms.has(startRoom)) throw new Error(`Raum „${startRoom}“ gibt es nicht. Es gibt: ${[...content.rooms.keys()].join(", ")}`);
   const spawn = startRoom === game.startRoom ? game.startSpawn : Object.keys(content.rooms.get(startRoom)!.def.spawns)[0]!;
-  const host = createRuntimeHost(createRuntime(content, { room: startRoom, spawn }));
+  const host = createRuntimeHost(createRuntime(variants.get(player.value)!, { room: startRoom, spawn }));
   const { runtime } = host;
   for (const f of options.flags) runtime.setFlag(f);
   for (const item of options.items) runtime.runEffects([{ type: "addItem", item }]);
@@ -106,11 +80,12 @@ export async function startGame(canvas: HTMLCanvasElement, { content, worlds, fi
   await new Promise(requestAnimationFrame);
   const stage = createStage({ scene, content, worlds, assets, looks: options.change?.at === "aus" ? new Map() : looks, onHit: (hit) => events.emit("phaseHit", hit) });
   const figureSpecs = options.oldLiquids ? new Map([...specs].map(([id, spec]) => [id, { ...spec, liquids: undefined }])) : specs;
-  const actors = createActors({ host, stage, events, assets, figures: figureSpecs, nightLook, camera });
+  const actors = createActors({ host, stage, events, assets, players: PLAYERS, figures: figureSpecs, nightLook, camera });
   const dressFigures = () => actors.setLook(settings.values.figures);
   if (options.stage) actors.fixStage(STAGES.indexOf(options.stage));
   dressFigures();
   settings.subscribe(dressFigures);
+  keepPlayerDressed({ player, variants, runtime, actors });
   const transit = createTransit({ host, stage, actors, camera, view, events, ready: (room) => warmup.ready(room) });
   const viewState: ViewState = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0, sway: NEUTRAL.sway };
   const pipeline = createPipeline({ renderer, scene, camera, quality: qualityOf(graphics.values, options.antialias), noTemporal: options.antialias === "aus", ...(options.mood === "aus" && { grade: false }), calm: createCalm({ runtime, transit, camera }) });
@@ -229,7 +204,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, worlds, fi
 
   const point = camera.position.clone();
   return {
-    ctx, info, actors, transit, warmup, surface, highlight, rebuild, output: () => output,
+    ctx, info, actors, transit, warmup, surface, highlight, rebuild, player, output: () => output,
     pickAt: createPick({
       camera, rect: () => canvas.getBoundingClientRect(), room: () => ({ frame: stage.active.frame, height: stage.active.world.frame.height, annex: stage.active.world.annex }),
       actors: actors.targets, hotspots: () => stage.active.targets,
@@ -246,6 +221,8 @@ export async function startGame(canvas: HTMLCanvasElement, { content, worlds, fi
     begin() {
       if (started) return;
       started = true;
+      player.lock();
+      actors.keepPlayer();
       if (!options.room) runtime.start();
     },
     freeze(at) { frozen = at !== undefined; if (at !== undefined) frame(Math.max(0, at - time), 0); },

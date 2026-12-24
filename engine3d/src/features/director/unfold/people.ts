@@ -1,4 +1,4 @@
-// Wer schon in der Rotunde steht, als Papierfigur: ein Ausschnitt aus characters/<figur>/character.svg, der an den Füßen
+// Wer schon in der Rotunde steht, als Papierfigur: ein Ausschnitt aus content3d/characters/<figur>/character.svg, der an den Füßen
 // aufklappt und sich zur Kamera dreht. Ist das Papier hinter ihm fort, wird er von den Füßen an zur echten Figur.
 import { MathUtils } from "three";
 import type { Facing } from "@engine/core/schema/index.ts";
@@ -11,7 +11,7 @@ const VIEW: Record<Facing, { id: string; mirror: boolean }> = { back: { id: "vie
 const MIDDLE = 200, SOLE = 797, BOX = [0, 0, 400, 800] as const;
 
 export type Cutout = { id: string; plate: Plate; /** Scheitel in Einheiten der Vorlage */ crown: number; mirror: boolean };
-export type Person = Cutout & { /** Füße, raumlokal */ at: V3; /** Größe der echten Figur (m) */ height: number };
+export type Person = Cutout & { /** Füße, raumlokal */ at: V3; /** Größe der echten Figur (m) */ height: number; /** Nur zu sehen, wenn man diese Figur spielt */ playable?: boolean };
 
 /** Oberste Zeile mit Deckung, damit Papier und Figur gleich groß sind */
 function crownOf(image: ImageBitmap): number {
@@ -24,8 +24,8 @@ function crownOf(image: ImageBitmap): number {
 }
 
 export async function loadCutout(id: string, facing: Facing): Promise<Cutout> {
-  const files = import.meta.glob<string>("../../../../../demo/characters/*/character.svg", { query: "?raw", import: "default" });
-  const file = files[`../../../../../demo/characters/${id}/character.svg`];
+  const files = import.meta.glob<string>("/content3d/characters/*/character.svg", { query: "?raw", import: "default" });
+  const file = files[`/content3d/characters/${id}/character.svg`];
   if (!file) throw new Error(`unfold.figure-missing: „${id}“ hat keine character.svg`);
   const svg = new DOMParser().parseFromString(await file(), "image/svg+xml").documentElement, { id: wanted, mirror } = VIEW[facing];
   for (const view of [...svg.children]) if (view.id.startsWith("view-") && view.id !== wanted) view.remove();

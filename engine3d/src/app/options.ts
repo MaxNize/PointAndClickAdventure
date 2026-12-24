@@ -4,6 +4,8 @@ import { readPatterns, type Patterns } from "../materials/patterns.ts";
 import { STAGES, type StageName } from "../materials/night.ts";
 import type { Look } from "../world/figureLook.ts";
 import { readGraphicsAddress, type GraphicsChange } from "./graphicsStore.ts";
+import { readPlayerAddress } from "./playerStore.ts";
+import type { PlayerId } from "./variants.ts";
 
 export type GameOptions = {
   /** `quality` und `gfx`: gehen vor dem Speicher und werden nicht gespeichert */
@@ -29,6 +31,8 @@ export type GameOptions = {
   room?: string;
   /** `licht=alt`: ohne gebackenes Licht, für Vergleichsbilder bis zum Ende des Lichtpakets */
   oldLight: boolean;
+  /** `figur=lio|vita`: wen man spielt, geht vor dem Speicher und wird nicht gespeichert */
+  player?: PlayerId;
   /** `figuren=dunkel|farbig`: geht vor dem Speicher und wird nicht gespeichert */
   figures?: Look;
   /** `leistung=1|0`: Leistungsanzeige, geht vor dem Speicher und wird nicht gespeichert */
@@ -63,5 +67,5 @@ export function readGameOptions(search: string): GameOptions {
   if (wanted !== null && !stage) throw new Error(`Unbekannte Stufe „${wanted}“. Es gibt: ${STAGES.join(", ")}`);
   const meter = q.get("leistung");
   if (meter !== null && meter !== "0" && meter !== "1") throw new Error(`Unbekannte leistung „${meter}“. Es gibt: 0, 1`);
-  return { ...(meter === null ? {} : { meter: meter === "1" }), ...(figures ? { figures } : {}), ...(stage ? { stage } : {}), dithering: dither !== "aus", freshShadows: shadows === "immer", ...(patterns === null ? {} : { patterns: readPatterns(patterns) }), ...(antialias ? { antialias } : {}), ...(mood === null ? {} : { mood }), ...(wandel === null ? {} : { change }), graphics: readGraphicsAddress(q), oldLight: light === "alt", oldLiquids: liquids === "alt", forceWebGL: backend === "webgl", ui: q.get("ui") !== "0", title: q.get("ui") !== "0" && !room && q.get("title") !== "0", flags: list(q.get("flags")), items: list(q.get("items")), ...(room ? { room } : {}) };
+  return { ...(meter === null ? {} : { meter: meter === "1" }), ...(figures ? { figures } : {}), ...readPlayerAddress(q), ...(stage ? { stage } : {}), dithering: dither !== "aus", freshShadows: shadows === "immer", ...(patterns === null ? {} : { patterns: readPatterns(patterns) }), ...(antialias ? { antialias } : {}), ...(mood === null ? {} : { mood }), ...(wandel === null ? {} : { change }), graphics: readGraphicsAddress(q), oldLight: light === "alt", oldLiquids: liquids === "alt", forceWebGL: backend === "webgl", ui: q.get("ui") !== "0", title: q.get("ui") !== "0" && !room && q.get("title") !== "0", flags: list(q.get("flags")), items: list(q.get("items")), ...(room ? { room } : {}) };
 }

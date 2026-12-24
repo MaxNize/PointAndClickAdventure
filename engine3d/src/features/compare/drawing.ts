@@ -16,8 +16,8 @@ import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
 import { annexAt } from "../../world/roomShape.ts";
 import { drawnPoint, drawnRoom, paintedSpot } from "./plan.ts";
 
-/** Körpergröße im gebauten Raum (m) */
-const LIO_HEIGHT = 1.75;
+/** Eine Einheit der Zeichnung an einer Figur im gebauten Raum (m): Lio misst 430 Einheiten und 1,75 m. Vita ist auch gezeichnet kleiner. */
+const METERS_PER_DRAWN = 1.75 / 430;
 
 const files = import.meta.glob<Room>("../../../../demo/rooms/*/room.json", { import: "default" });
 export function loadOriginal(room: string): Promise<Room> {
@@ -28,7 +28,8 @@ export function loadOriginal(room: string): Promise<Room> {
 /** Hängt die Zeichnung in `into` und hält sie am Spielstand. Kommt oder geht eine Figur oder ein Gegenstand, entsteht sie neu. */
 export function showDrawing(ctx: WorldContext, original: Room, into: HTMLElement): () => void {
   const { host: { runtime }, stage } = ctx, active = stage.active, goal = standardGoal(active.frame, active.view);
-  const entry = { ...runtime.content.rooms.get(active.id)!, def: drawnRoom(active.def, original) };
+  // Der Raum aus dem Inhalt, nicht von der Bühne: Die behält Lios Fassung mit Vita als Gast, auch wenn man Vita spielt.
+  const now = runtime.content.rooms.get(active.id)!, entry = { ...now, def: drawnRoom(now.def, original) };
   const content: ContentIndex = { ...runtime.content, rooms: new Map(runtime.content.rooms).set(active.id, entry) };
   /** Figuren stehen, wo die Standardkamera ihre Füße zeigt. Gegenstände behalten ihren Platz in der Zeichnung. */
   const placed = (a: Actor): Actor => {
@@ -42,8 +43,8 @@ export function showDrawing(ctx: WorldContext, original: Room, into: HTMLElement
     const { player } = runtime.state, lio = root.querySelector(`[data-actor="${PLAYER}"]`), root3D = ctx.actor(PLAYER)?.root;
     if (!lio || !root3D || annexAt(active.world.annex, [player.x, player.y]) === undefined) return;
     const [px, py] = active.frame.toPlan(root3D.position), { at: [x, y], perMeter } = paintedSpot(px * METERS_PER_UNIT, py * METERS_PER_UNIT);
-    const [fx, fy] = drawnPoint(goal, root3D.position), height = runtime.content.characters.get(runtime.content.game!.player)!.def.height * depthScale(fy, original.depth);
-    lio.setAttribute("transform", `translate(${x} ${y}) scale(${(perMeter * LIO_HEIGHT) / height}) translate(${-fx} ${-fy}) ${lio.getAttribute("transform") ?? ""}`);
+    const [fx, fy] = drawnPoint(goal, root3D.position);
+    lio.setAttribute("transform", `translate(${x} ${y}) scale(${(perMeter * METERS_PER_DRAWN) / depthScale(fy, original.depth)}) translate(${-fx} ${-fy}) ${lio.getAttribute("transform") ?? ""}`);
   };
   let offs: (() => void)[] = [], shown = "";
   const actorsNow = () => sceneActors(content, active.id, { ...runtime.state.player }, runtime.state).actors;

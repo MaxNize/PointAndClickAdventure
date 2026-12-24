@@ -1,113 +1,76 @@
-// Akteure in der Szene: Lio einmal für alle Räume, alle anderen Figuren und Gegenstände je Raum einmal. Lage und
+// Akteure in der Szene: die Spielfigur einmal für alle Räume, alle anderen Figuren und Gegenstände je Raum einmal. Lage und
 // Sichtbarkeit kommen aus dem Kern. Hier entstehen Bögen und Drehung (follow.ts), Blick, Griff und Schritte.
 import { BoxGeometry, CylinderGeometry, Group, Vector3, type Camera, type Object3D } from "three/webgpu";
-import type { ActorActivity } from "@engine/core/runtime/activity.ts";
 import type { EventBus } from "@engine/core/runtime/events.ts";
 import { actorActivity, PLAYER } from "@engine/core/runtime/runtime.ts";
 import { sceneActors } from "@engine/core/scene/actors.ts";
 import type { Facing } from "@engine/core/schema/index.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
+import type { ActorPose, Actors, Entry } from "./actorTypes.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { FigureSpec } from "./characterRig.ts";
 import { actorClip, actorState } from "./clips.ts";
 import type { SceneEvents } from "./context.ts";
 import { NIGHT_ON, setNightLook } from "../materials/night.ts";
 import { createKnown, type Known } from "./acquaintance.ts";
-import { createFigureLook, type Look } from "./figureLook.ts";
-import { createFigure } from "./figures.ts";
+import { createFigureLook } from "./figureLook.ts";
+import { createFigure, type FigureModel } from "./figures.ts";
 import { clampTurn, createFollow, yawTo } from "./follow.ts";
 import { TARGET_PADDING, targetBody } from "./greyAsset.ts";
 import { itemBox } from "./greybox.ts";
 import { createGreyKit } from "./greyKit.ts";
-import { stageOf, type NightLook } from "./nightLook.ts";
+import { stageOf, type Acquaintance, type NightLook } from "./nightLook.ts";
 import type { Stage, StageRoom } from "./stage.ts";
 
-/** Lage in der Welt. `yaw`: Drehung um y, 0 blickt nach +Z. */
-export type ActorPose = { position: Vector3; yaw: number; moving?: boolean };
+export type { ActorPose, Actors, ActorView } from "./actorTypes.ts";
 
-export type ActorView = {
-  /** wie im Kern: `player`, `figur-kolben`, `gegenstand-oelkanne` */
-  key: string;
-  root: Object3D;
-  /** Neuer Ort laut Kern. Die Figur läuft und dreht weich hinterher, `snap` setzt sie sofort hin. */
-  place(pose: ActorPose, options?: { snap?: boolean }): void;
-  setActivity(a: ActorActivity): void;
-  /** Blickziel in der Welt. Der Kopf folgt bis 70°. Ohne Angabe schaut die Figur geradeaus. Beim Gehen ruht der Blick. */
-  lookAt(v?: Vector3): void;
-};
-
-type Entry = ActorView & {
-  room: string | undefined;
-  /** Höhe der Sprechblase und der Augen über dem Boden */
-  bubble: number; eyes: number;
-  target?: Object3D;
-  /** Zusatzdrehung des Körpers zum Ziel einer Aktion, höchstens 50° */
-  turnTo(v?: Vector3): void;
-  reach?(v: Vector3): void;
-  /** Clips dieses Raums nach dem Spielstand neu wählen */
-  dress?(): void;
-  /** Stufe der Bekanntschaft nach dem Spielstand. Der Wandel läuft nur, wenn man die Figur sieht. */
-  meet?(snap: boolean): void;
-  /** Was die Figur sonst nach dem Spielstand zeigt, z. B. das Aufleuchten ihres Tranks */
-  sync?(snap: boolean): void;
-  update(dt: number): void;
-};
-
-export type Actors = {
-  /** Ohne `room` im aktiven Raum. Lio gibt es nur einmal. */
-  view(key: string, room?: string): ActorView | undefined;
-  /** Punkt über dem Kopf, für die Sprechblase */
-  headOf(key: string, room?: string): Vector3 | undefined;
-  /** Klickkörper der sichtbaren Figuren und Gegenstände im aktiven Raum, ohne Lio */
-  targets(): Object3D[];
-  /** Sichtbarkeit nach dem Spielstand, in allen Räumen */
-  refresh(): void;
-  /** Stellt alle Figuren eines Raums an ihre Platzierung, Lio nur mit `player`. Mit `"walked"` läuft er sein letztes Stück selbst aus. */
-  reset(room: string, options?: { player?: boolean | "walked" }): void;
-  /** Lio wendet sich dem Ziel einer Aktion zu. */
-  faceTarget(target: string): void;
-  /** Dunkel mit Stufen der Bekanntschaft oder farbig (nur Vita, die anderen als Scherenschnitt). Wirkt sofort. */
-  setLook(look: Look): void;
-  /** Hält alle außer der Spielfigur auf einer Stufe, `undefined` gibt sie wieder dem Spielstand. Für Bilder. */
-  fixStage(stage: number | undefined): void;
-  update(dtSec: number): void;
-  dispose(): void;
-};
+/** Ein Körper und wie gut man ihn kennt */
+type Body = { id: string; model: FigureModel; who: Acquaintance | undefined; known: Known | undefined };
 
 /** So weit vom Bildrand (0 bis 1) muss ein Gesicht liegen, damit sich die Figur wandelt */
 const VIEW = 0.85;
 const MAX_BODY = (50 * Math.PI) / 180;
 
-type Deps = { host: RuntimeHost; stage: Stage; events: EventBus<SceneEvents>; assets: ReadonlyMap<string, LoadedAsset>; /** Angaben aus world3d/figuren je Figur */ figures: ReadonlyMap<string, FigureSpec>; nightLook: NightLook; camera: Camera };
+type Deps = { host: RuntimeHost; stage: Stage; events: EventBus<SceneEvents>; assets: ReadonlyMap<string, LoadedAsset>; /** Figuren, die man spielen kann. Es beginnt die aus dem Inhalt. */ players: readonly string[]; /** Angaben aus world3d/figuren je Figur */ figures: ReadonlyMap<string, FigureSpec>; nightLook: NightLook; camera: Camera };
 
-export function createActors({ host, stage, events, assets, figures, nightLook, camera }: Deps): Actors {
-  const { runtime } = host, { content, state } = runtime;
+export function createActors({ host, stage, events, assets, players, figures, nightLook, camera }: Deps): Actors {
+  const { runtime } = host, { state } = runtime;
   const root = new Group();
   stage.scene.add(root);
   const point = new Vector3(), watched = (at: Vector3) => { const { x, y, z } = point.copy(at).project(camera); return Math.abs(x) < VIEW && Math.abs(y) < VIEW && z < 1; };
   const entries: Entry[] = [], looks: Known[] = [];
   let fixed: number | undefined;
   setNightLook(nightLook.stages, nightLook.wave);
-  const player = figureEntry(PLAYER, content.game!.player, undefined);
+  const bodies = new Map<string, Body>(), carrier = new Group(), first = runtime.content.game!.player;
+  for (const id of new Set([first, ...players])) { const b = bodyOf(PLAYER, id); b.model.root.visible = id === first; bodies.set(id, b); carrier.add(b.model.root); }
+  const player = figureEntry(PLAYER, bodies.get(first)!, undefined, carrier);
   for (const room of stage.rooms.values()) {
-    for (const p of room.def.characters ?? []) figureEntry(`figur-${p.character}`, p.character, room);
+    for (const p of room.def.characters ?? []) figureEntry(`figur-${p.character}`, bodyOf(`figur-${p.character}`, p.character), room);
     for (const p of room.def.items ?? []) itemEntry(room, p.item, [p.x, p.y]);
   }
 
-  function figureEntry(key: string, id: string, room: StageRoom | undefined): Entry {
-    const spec = figures.get(id), asset = assets.get(id), model = createFigure(id, { asset, spec }), follow = createFollow();
+  /** Körper samt Oberflächen und Bekanntschaft, noch ohne Platz */
+  function bodyOf(key: string, id: string): Body {
+    const spec = figures.get(id), asset = assets.get(id), model = createFigure(id, { asset, spec });
     // Wie gut Vita jemanden kennt, steht in den Angaben der Figur. Sich selbst kennt die Spielfigur immer.
     const who = asset && spec?.acquaintance, look = createFigureLook(model.root, stage.library("shared")), known = who && createKnown(model.root, who, nightLook, { height: spec.height, look, watched });
     if (known) looks.push(known);
     stage.prepare(model.root, "shared");
-    root.add(model.root);
+    model.onStep = (foot) => events.emit("footstep", { actor: key, foot, world: model.root.getWorldPosition(new Vector3()) });
+    return { id, model, who, known };
+  }
+
+  /** `at`: was sich durch die Welt bewegt, bei der Spielfigur der Träger ihrer Körper */
+  function figureEntry(key: string, body: Body, room: StageRoom | undefined, at: Object3D = body.model.root): Entry & { wear(body: Body): void } {
+    const follow = createFollow();
+    let { id, model, known } = body; // die Spielfigur tauscht sie in `wear`
+    root.add(at);
     let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false;
     const from = (v: Vector3) => yawTo(v.x - follow.position.x, v.z - follow.position.z);
-    const show = () => { model.root.position.copy(follow.position); model.root.rotation.y = follow.yaw; };
+    const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
     let facing = 0;
-    model.onStep = (foot) => events.emit("footstep", { actor: key, foot, world: model.root.position.clone() });
-    const entry: Entry = {
-      key, room: room?.id, root: model.root, bubble: model.bubble, eyes: model.height * 0.86,
+    const entry = {
+      key, room: room?.id, root: at, bubble: model.bubble, eyes: model.height * 0.86,
       place(pose, { snap = false } = {}) {
         moving = pose.moving ?? false;
         facing = pose.yaw;
@@ -118,8 +81,19 @@ export function createActors({ host, stage, events, assets, figures, nightLook, 
       setActivity(a) { entry.dress?.(); model.setActivity(a); },
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
-      reach: (v) => model.reach?.(v),
-      sync: (snap) => model.sync?.(state, snap),
+      reach: (v: Vector3) => model.reach?.(v),
+      sync: (snap: boolean) => model.sync?.(state, snap),
+      wear(next: Body) {
+        if (next.model === model) return;
+        model.root.visible = false;
+        ({ id, model, known } = next);
+        model.root.visible = true;
+        [entry.bubble, entry.eyes] = [model.bubble, model.height * 0.86];
+        model.sync?.(state, true);
+        model.setActivity(actorActivity(state, key));
+        show();
+        model.settle();
+      },
       update(dt) {
         follow.update(dt, facing + (bodyTarget && !moving ? clampTurn(facing, from(bodyTarget), MAX_BODY) : 0));
         show();
@@ -127,15 +101,16 @@ export function createActors({ host, stage, events, assets, figures, nightLook, 
         model.update(dt, { speed: follow.speed, turnLeft: follow.turnLeft });
         known?.update(dt);
       },
-    };
+    } as Entry & { wear(body: Body): void };
     entry.sync!(true);
     if (room) {
-      if (known) entry.meet = (snap) => known.set(fixed ?? stageOf(who, state), { snap });
+      const { who, known } = body;
+      if (who && known) entry.meet = (snap) => known.set(fixed ?? stageOf(who, state), { snap });
       entry.dress = () => { const now = actorState(state); model.setClips({ idle: actorClip(room.world, id, "idle", now), talk: actorClip(room.world, id, "talk", now) }); };
-      const body = targetBody(new CylinderGeometry(model.width / 2 + TARGET_PADDING, model.width / 2 + TARGET_PADDING, model.height + 0.05, 12), id);
-      body.position.y = model.height / 2;
-      model.root.add(body);
-      entry.target = body;
+      const target = targetBody(new CylinderGeometry(model.width / 2 + TARGET_PADDING, model.width / 2 + TARGET_PADDING, model.height + 0.05, 12), id);
+      target.position.y = model.height / 2;
+      model.root.add(target);
+      entry.target = target;
     }
     entries.push(entry);
     return entry;
@@ -148,7 +123,7 @@ export function createActors({ host, stage, events, assets, figures, nightLook, 
     else {
       const k = createGreyKit();
       holder.add(k.cylinder(size[0] / 2, size[1] * 0.62, [0, size[1] * 0.31, 0], "red"), k.cylinder(0.022, size[1] * 0.4, [0, size[1] * 0.8, 0], "gold"));
-      holder.add(k.label(content.items.get(item)?.def.name ?? item, 0.09, [0, size[1] + 0.09, 0], { opacity: 0.85 }));
+      holder.add(k.label(runtime.content.items.get(item)?.def.name ?? item, 0.09, [0, size[1] + 0.09, 0], { opacity: 0.85 }));
     }
     stage.prepare(holder, "shared");
     // Kleine Dinge bekommen ringsum 8 cm, sonst sind sie aus der Standardkamera schwer zu treffen.
@@ -168,7 +143,7 @@ export function createActors({ host, stage, events, assets, figures, nightLook, 
   const refresh = () => {
     player.sync?.(false);
     for (const room of stage.rooms.values()) {
-      const shown = new Set(sceneActors(content, room.id, state.player, state).actors.map((a) => a.key));
+      const shown = new Set(sceneActors(runtime.content, room.id, state.player, state).actors.map((a) => a.key));
       for (const e of entries) if (e.room === room.id) { const before = e.root.visible; e.root.visible = room.group.visible && shown.has(e.key); const snap = !before || !e.root.visible; e.dress?.(); e.meet?.(snap); e.sync?.(snap); }
     }
   };
@@ -231,6 +206,12 @@ export function createActors({ host, stage, events, assets, figures, nightLook, 
       if (at) player.turnTo(at);
       targetEntry(target)?.lookAt(eyesOf(player));
     },
+    setPlayer(id) {
+      const next = bodies.get(id);
+      if (!next) throw new Error(`actors.player-unknown: „${id}“ kann man nicht spielen. Es gibt: ${[...bodies.keys()].join(", ")}`);
+      player.wear(next);
+    },
+    keepPlayer() { for (const [id, { model }] of bodies) if (!model.root.visible) { model.root.removeFromParent(); bodies.delete(id); } },
     setLook(look) { NIGHT_ON.value = look === "dunkel" ? 1 : 0; for (const l of looks) l.dress(look); },
     fixStage(next) { fixed = next; for (const e of entries) e.meet?.(true); },
     update(dt) { for (const e of entries) if (e.root.visible) e.update(dt); },

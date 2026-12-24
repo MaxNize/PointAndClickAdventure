@@ -3,12 +3,13 @@
 // unerwarteten Fehlerereignissen des Kerns und wenn ein Ziel nicht zu treffen ist. Optionen: --only haupt|neben,
 // --shots <ordner> für ein Bild je Station, --query "quality=hoch" (oder "quality=mittel&backend=webgl"), --size 1920x1080.
 // --von 14 --bis 25 spielt nur diese Schritte (ab 1 gezählt), --raum werkstatt nur die in diesem Raum, je Besuch auf einer
-// eigenen Seite. Den Spielstand davor rechnet der Kern aus, und am Ende eines Abschnitts muss der Stand im Browser dazu passen.
+// eigenen Seite. --figur vita wählt sie wie ein Spieler auf dem Titel und spielt mit ihren Texten. Den Spielstand davor rechnet der Kern aus, und am Ende eines Abschnitts muss der Stand im Browser dazu passen.
 import fs from "node:fs";
 import path from "node:path";
 import { launch, openPage, parseArgs, startServer } from "../tools/lib/browser.mjs";
 import { ROOT } from "../tools/lib/alias.mjs";
 import { queryOf, sectionsOf, statesOf } from "../tools/content3d/sections.mjs";
+import { choosePlayer, checkPlayer } from "./player.mjs";
 import { countPrograms } from "./programs.mjs";
 
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8")).steps;
@@ -21,7 +22,7 @@ const WEBGL_READY_MS = 180_000;
 const VERBS = { look: "look", take: "take", use: "use", open: "open", talk: "talk" };
 
 /** `section`: Abschnitt aus `sectionsOf`, `states`: Stand laut Kern vor jedem Schritt */
-async function play(page, name, { steps, errors, seals }, shoot, { from, to }, states) {
+async function play(page, name, { steps, errors, seals }, shoot, { from, to }, states, player) {
   const state = () => page.evaluate(() => window.__spiel.state());
   const until = async (what, test, timeout = 30_000) => {
     const end = Date.now() + timeout;
@@ -76,6 +77,7 @@ async function play(page, name, { steps, errors, seals }, shoot, { from, to }, s
   await countPrograms(page);
   const programs = () => page.evaluate(() => window.__programs);
   if (from === 0) {
+    await choosePlayer(page, player);
     await page.locator("[data-testid=title-enter]").click({ timeout: 5000 });
     const first = await until("Start", (s) => s.speech !== undefined);
     if (first.room !== "foyer" || !(await page.evaluate(() => window.__spiel.screenOf("kolben")))) throw new Error("Kolben ist beim Start in der Rotunde nicht zu sehen");
@@ -110,6 +112,7 @@ async function play(page, name, { steps, errors, seals }, shoot, { from, to }, s
     await shoot(label);
     if (s.ended) break;
   }
+  await checkPlayer(page, player);
   const end = await state(), seen = await page.evaluate(() => window.__spiel.errors);
   const expected = from === 0 && to === steps.length ? errors : states[to].errors.slice(states[from].errors.length);
   if (JSON.stringify(seen) !== JSON.stringify(expected)) throw new Error(`Fehlerereignisse ${JSON.stringify(seen)}, erwartet ${JSON.stringify(expected)}`);
@@ -128,8 +131,11 @@ async function play(page, name, { steps, errors, seals }, shoot, { from, to }, s
   return done;
 }
 
+/** Ab einem späteren Schritt gibt es keinen Titel: Dann stehen Spielstand und Figur in der Adresse. */
+const addressOf = ({ query = "quality=mittel", figur }, { from }, states) => [query, ...(from ? [queryOf(states[from]), ...(figur ? [`figur=${figur}`] : [])] : [])].join("&");
+
 async function main() {
-  const args = parseArgs(process.argv.slice(2), { only: "wert", shots: "wert", query: "wert", size: "wert", raum: "wert", von: "wert", bis: "wert" });
+  const args = parseArgs(process.argv.slice(2), { only: "wert", shots: "wert", query: "wert", size: "wert", raum: "wert", von: "wert", bis: "wert", figur: "wert" });
   const names = args.only ? [args.only] : Object.keys(RUNS), [width, height] = (args.size ?? "1920x1080").split("x").map(Number);
   for (const n of names) if (!RUNS[n]) throw new Error(`Unbekannter Weg ${n}. Es gibt: ${Object.keys(RUNS).join(", ")}`);
   if (args.shots) fs.mkdirSync(args.shots, { recursive: true });
@@ -142,11 +148,11 @@ async function main() {
   let failed = 0;
   try {
     for (const { name, section, states, part } of jobs) {
-      const query = `${args.query ?? "quality=mittel"}${section.from ? `&${queryOf(states[section.from])}` : ""}`, start = Date.now(), { page, errors } = await openPage(browser, `${server.base}index.html?${query}`, { width, height, timeout: /backend=webgl(&|$)/.test(query) ? WEBGL_READY_MS : undefined });
+      const query = addressOf(args, section, states), start = Date.now(), { page, errors } = await openPage(browser, `${server.base}index.html?${query}`, { width, height, timeout: /backend=webgl(&|$)/.test(query) ? WEBGL_READY_MS : undefined });
       let done = "";
       const shoot = async (label) => { if (args.shots) await page.screenshot({ path: path.join(args.shots, `${name}-${label}.jpg`), type: "jpeg", quality: 82 }); };
       shoot.on = args.shots !== undefined;
-      try { if (!errors.length) done = await play(page, name, RUNS[name], shoot, section, states); } catch (e) { errors.push(e.message); await shoot("fehler").catch(() => {}); }
+      try { if (!errors.length) done = await play(page, name, RUNS[name], shoot, section, states, args.figur); } catch (e) { errors.push(e.message); await shoot("fehler").catch(() => {}); }
       for (const e of [...new Set(errors)]) console.error(`FEHLER ${name}: ${e}`);
       if (errors.length) failed++;
       console.log(`${errors.length ? "ROT " : "ok  "} ${name}${part ? ` ${section.from + 1} bis ${section.to}` : ""} (${((Date.now() - start) / 1000).toFixed(0)} s) ${done}`);

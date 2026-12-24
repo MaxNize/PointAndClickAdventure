@@ -1,6 +1,7 @@
 // Das Finale in der Rotunde: Das Tor geht vor der Kamera auf, dahinter die Nacht. Kolben kündigt an, von der Nacht aus sieht man
 // beide. Mit Funkenpulver geht der Blick mit den Raketen in die Kuppel, ohne rückt er an die eine Wunderkerze auf dem Putto.
 // Vor „Meine Damen und Herren“ steht die Kamera bei Kolben, nach der Verbeugung fährt sie zurück auf das Schlussbild, und dort bleibt sie.
+import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import type { Vec3 } from "../../world/schema.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
 import type { Desk, Shot } from "./desk.ts";
@@ -32,23 +33,23 @@ export function createFinaleCamera(ctx: SceneContext, desk: Desk): SceneCamera {
     const { position, target, fov } = FINALE[name], at = ([x, y, z]: Vec3) => ctx.stage.active.frame.toWorld([x / METERS_PER_UNIT, z / METERS_PER_UNIT], y);
     return { position: at(position), target: at(target), fov };
   };
-  const says = (character: string) => () => state.speech?.character === character;
+  const says = (actor: string) => () => state.speech?.actor === actor;
   const big = () => flags.has("foyer.feuerwerk-gross");
   return createScene(ctx, desk, {
     cutscene: "finale", stay: () => shot("end"),
     beats: [
       { go: (c) => { c.cut(shot("gate")); c.move({ to: shot("night"), sec: 5 }); } },
-      { when: says("kolben"), go: (c) => { c.cut(shot("hosts")); c.move({ to: shot("hostsEnd"), sec: 3 }); } },
+      { when: says("figur-kolben"), go: (c) => { c.cut(shot("hosts")); c.move({ to: shot("hostsEnd"), sec: 3 }); } },
       {
         when: () => big() || flags.has("foyer.feuerwerk-klein"),
         go: (c) => { if (big()) { c.cut(shot("launch")); c.move({ to: shot("dome"), sec: 2.8 }); } else c.move({ to: shot("sparkler"), sec: 6 }); },
       },
-      // Lios Satz ist der letzte vor den drei Sekunden Pause. In ihr kommt die Kamera zu Kolben, ehe sie spricht.
-      { when: says("lio"), go: () => {} },
+      // Der Satz der Spielfigur ist der letzte vor den drei Sekunden Pause. In ihr kommt die Kamera zu Kolben, ehe sie spricht.
+      { when: says(PLAYER), go: () => {} },
       { when: () => state.speech === undefined, go: () => {} },
       { after: 1.1, go: (c) => (big() ? c.move({ to: shot("farewell"), sec: 1.8 }) : c.cut(shot("farewell"))) },
-      { when: says("kolben"), go: (c) => c.move({ to: shot("farewellEnd"), sec: 13 }) },
-      // Sie richtet sich auf, die Kamera ist zurück, ehe Lio die Arme hochreißt.
+      { when: says("figur-kolben"), go: (c) => c.move({ to: shot("farewellEnd"), sec: 13 }) },
+      // Sie richtet sich auf, die Kamera ist zurück, ehe die Spielfigur die Arme hochreißt.
       { when: () => state.animating.has("figur-kolben"), go: () => {} },
       { after: 1.2, go: (c) => c.move({ to: shot("end"), sec: 1.7 }) },
     ],
