@@ -33,7 +33,12 @@ export const hashOf = (id, sources = openSources()) => sources.fingerprint(sourc
 
 const glbFile = (id, out) => path.join(out, `${id}.glb`), reportFile = (id, out) => path.join(out, `${id}.report.json`);
 const reportOf = (id, out) => { try { return JSON.parse(fs.readFileSync(reportFile(id, out), "utf8")); } catch { return null; } };
-export const isFresh = (id, { sources, out = OUT } = {}) => fs.existsSync(glbFile(id, out)) && reportOf(id, out)?.hash === hashOf(id, sources);
+/** Eine andere Fassung von Node könnte die letzte Stelle anders rechnen. In der CI legt der Workflow sie fest. */
+const sameEngine = (report, env) => Boolean(env.CI) || report.v8 === process.versions.v8;
+export function isFresh(id, { sources, out = OUT, env = process.env } = {}) {
+  const report = fs.existsSync(glbFile(id, out)) ? reportOf(id, out) : null;
+  return report?.hash === hashOf(id, sources) && sameEngine(report, env);
+}
 
 /** Bricht der Lauf zwischendrin ab, fehlt der Bericht, und die GLB gilt als veraltet. Läge der alte noch da, könnte sie als frisch gelten. */
 function place(out, id, glb, report) {
@@ -52,11 +57,11 @@ async function run(id) {
     const { report, reads } = JSON.parse(fs.readFileSync(path.join(dir, "bericht.json"), "utf8")), unknown = strangers(reads, files, path.join(SOURCES, id));
     if (unknown.length) return { error: `Der Bau liest ${unknown.map(nameOf).join(", ")}. Der Fingerabdruck kennt das nicht, eine Änderung daran bliebe unbemerkt. Als Text neben dem Code nennen (new URL("./datei.json", import.meta.url)) oder in den Ordner des Assets legen.` };
     if (hashOf(id) !== hash) return { changed: true, error: "Die Quellen haben sich während des Baus geändert. Bitte noch einmal bauen." };
-    return { glb: fs.readFileSync(path.join(dir, "asset.glb")), report: { ...report, hash } };
+    return { glb: fs.readFileSync(path.join(dir, "fertig.glb")), report: { ...report, hash, v8: process.versions.v8 } };
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
-/** Neue Node-Fassungen könnten die letzte Stelle anders rechnen. Im Vorrat liegt deshalb je Fassung ein eigener Eintrag. */
+/** Je Fassung von Node ein eigener Eintrag, siehe `sameEngine` */
 const storeKey = (id, hash) => `${id}-${hash}-v8-${process.versions.v8}`;
 
 /** Holt ein Asset aus dem Vorrat oder baut es. */

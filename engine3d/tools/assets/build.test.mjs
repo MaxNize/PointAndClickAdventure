@@ -27,12 +27,9 @@ const READERS = {
 };
 
 test("FA-E-32: jede Stelle, die beim Bauen Dateien liest, ist bekannt. Eine neue gehört in READERS, mit der Begründung, woher der Fingerabdruck die Datei kennt", () => {
-  const readers = new Set([...all.values()].flatMap(readersIn));
-  // Werkzeuge im Ordner eines Assets, die von Hand laufen: Kein Asset bindet sie ein.
-  const byHand = ["assets-src/spender/settle.ts", "assets-src/zahnradwerk/writeKeys.ts"];
-  assert.deepEqual([...readers].filter((name) => !byHand.includes(name)).sort(), Object.keys(READERS).sort());
-  const used = new Set([...all.keys()].flatMap((id) => [...sources.collect([path.join(ROOT, "assets-src", id, "index.ts")]).files.keys()].map(nameOf)));
-  assert.deepEqual(byHand.filter((name) => used.has(name)), []);
+  // Nur, was ein Asset wirklich einbindet. Werkzeuge in seinem Ordner, die von Hand laufen, dürfen lesen, was sie wollen.
+  const used = sources.collect([...["tools/assets/one.mjs", "tools/lib/alias.mjs"], ...[...all.keys()].map((id) => `assets-src/${id}/index.ts`)].map((name) => path.join(ROOT, name))).files;
+  assert.deepEqual(readersIn(used).sort(), Object.keys(READERS).sort());
 });
 
 test("FA-E-32: der Schlüssel des Zwischenspeichers in der CI umfasst jede Quelle jedes Assets", () => {
@@ -54,6 +51,8 @@ test("FA-E-32: gebaut, unverändert, aus dem Vorrat: dieselben Bytes. Mit andere
     // Eine GLB aus anderen Quellen: Der Bericht trägt deren Fingerabdruck, im Vorrat liegt sie unter deren Schlüssel.
     fs.writeFileSync(report, fs.readFileSync(report, "utf8").replace(hashOf("siegel"), "0123456789abcdef"));
     assert.equal(isFresh("siegel", { out }), false);
+    fs.writeFileSync(report, JSON.stringify({ hash: hashOf("siegel"), v8: "0.0" }));
+    assert.deepEqual([{}, { CI: "true" }].map((env) => isFresh("siegel", { out, env })), [false, true], "nach einem Wechsel von Node baut der eigene Rechner neu");
     fs.rmSync(report);
     assert.equal(isFresh("siegel", { out }), false);
     fs.rmSync(path.join(dir, "vorrat"), { recursive: true });

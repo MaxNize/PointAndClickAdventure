@@ -17,7 +17,7 @@ const isFile = (file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile() 
 export const nameOf = (file) => path.relative(ROOT, file).replaceAll("\\", "/");
 
 /** Code, der selbst Dateien lesen, Programme starten oder etwas nachladen kann, das nicht als Text dasteht. Tests halten eine Liste davon. */
-const READS = /\bnode:(fs|child_process|worker_threads|http|https|net|sqlite|vm)\b|\bfetch\(|\bcreateRequire\b|\bprocess\.(env|binding|getBuiltinModule)\b|\bimport\((?!["'][^"'`]+["']\))/;
+const READS = /["'](?:node:)?(?:fs|child_process|worker_threads|http|https|net|sqlite|vm)(?:\/\w+)?["']|\bfetch\(|\bcreateRequire\b|\bprocess\.(env|binding|getBuiltinModule)\b|\bimport\((?!["'][^"'`]+["']\))/;
 /** Namen der Dateien aus `collect`, auf die das zutrifft */
 export const readersIn = (files) => [...files].filter(([file, bytes]) => CODE.test(file) && bytes && READS.test(String(bytes))).map(([file]) => nameOf(file));
 

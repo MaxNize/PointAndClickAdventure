@@ -14,4 +14,6 @@ Was Bau und Prüfung auf deinem Rechner überspringen, und warum nichts Veraltet
 | `ENGINE3D_STORE=aus` | nichts merken: kein Vorrat, `figuren`, ESLint und tsc rechnen alles |
 | `CI` gesetzt | wie `aus` |
 
+**Grenze:** Pakete zählen mit Namen und Fassung. Wer in `node_modules` von Hand etwas ändert oder nur ein mittelbares Paket tauscht, schaltet den Vorrat so lange ab, sonst bekommen alle Worktrees diese GLB.
+
 Zweifelst du an einem Ergebnis, ist `ENGINE3D_STORE=aus npm run check -- figuren` die Gegenprobe, für Assets `npm run assets -- <id> --force`.

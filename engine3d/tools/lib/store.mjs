@@ -33,6 +33,13 @@ function write(file, bytes) {
 const readIf = (file) => { try { return fs.readFileSync(file); } catch { return undefined; } };
 const touch = (file) => { const now = new Date(); fs.utimesSync(file, now, now); };
 
+/** Was der Vorrat selbst angelegt hat, auch halb Geschriebenes. Anderes und alles hinter einer Verknüpfung fasst das Aufräumen nie an. */
+const NOTE = /\.json(\.[0-9a-f-]{36}\.neu)?$/, BLOB = /^[0-9a-f]{64}(\.[0-9a-f-]{36}\.neu)?$/;
+const list = (dir) => { try { return fs.readdirSync(dir, { withFileTypes: true }); } catch { return []; } };
+const foldersIn = (dir, names) => list(dir).filter((e) => e.isDirectory() && (!names || names.includes(e.name))).map((e) => path.join(dir, e.name));
+const filesIn = (dir, pattern) => list(dir).filter((e) => e.isFile() && pattern.test(e.name)).map((e) => path.join(dir, e.name));
+const entriesIn = (dir) => [...foldersIn(dir, ["stand"]).flatMap((d) => foldersIn(d)).flatMap((d) => filesIn(d, NOTE)), ...foldersIn(dir, ["inhalt"]).flatMap((d) => filesIn(d, BLOB))];
+
 export function createStore(dir) {
   const noteFile = (kind, key) => path.join(dir, "stand", kind, `${key}.json`), blobFile = (sum) => path.join(dir, "inhalt", sum);
   return {
@@ -55,10 +62,9 @@ export function createStore(dir) {
         return true;
       } catch { return false; }
     },
-    /** Löscht, was seit `days` Tagen niemand benutzt hat. */
+    /** Löscht eigene Einträge, die seit `days` Tagen niemand benutzt hat. */
     sweep(days = KEEP_DAYS, now = Date.now()) {
-      if (!fs.existsSync(dir)) return 0;
-      const old = fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.join(e.parentPath, e.name)).filter((f) => (fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs ?? now) < now - days * DAY);
+      const old = entriesIn(dir).filter((f) => (fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs ?? now) < now - days * DAY);
       for (const file of old) try { fs.rmSync(file, { force: true }); } catch { /* räumt der nächste Lauf weg */ }
       return old.length;
     },

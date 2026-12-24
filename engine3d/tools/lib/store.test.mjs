@@ -40,6 +40,20 @@ test("FA-E-32: aufgeräumt wird nur, was niemand mehr benutzt", () => inStore((s
   assert.equal(store.take("glb", "alt"), undefined);
 }));
 
+test("FA-E-32: das Aufräumen fasst nur an, was der Vorrat selbst angelegt hat, nichts Fremdes und nichts hinter einer Verknüpfung", () => inStore((store, dir) => {
+  const away = fs.mkdtempSync(path.join(os.tmpdir(), "fremd-")), old = new Date(Date.now() - 99 * DAY);
+  try {
+    store.keep("glb", "alt", {}, Buffer.from("alt"));
+    const others = [path.join(away, "brief.json"), path.join(dir, "notiz.json"), path.join(dir, "stand/notiz.json"), path.join(dir, "stand/glb/notiz.txt"), path.join(dir, "inhalt/bild.png")];
+    for (const file of others) fs.writeFileSync(file, "fremd");
+    for (const place of ["stand/link", "link"]) fs.symlinkSync(away, path.join(dir, place), "junction");
+    for (const file of filesIn(dir).concat(others)) fs.utimesSync(file, old, old);
+    assert.equal(store.sweep(), 2);
+    assert.deepEqual(others.filter((file) => !fs.existsSync(file)), []);
+    assert.equal(createStore(others[0]).sweep(), 0, "kein Ordner: nichts zu tun, kein Abbruch");
+  } finally { fs.rmSync(away, { recursive: true, force: true }); }
+}));
+
 test("FA-E-32: in der CI und mit ENGINE3D_STORE=aus wird nichts gemerkt, auch wenn ein Ordner genannt ist", () => {
   for (const env of [{ CI: "true" }, { CI: "1", ENGINE3D_STORE: "ordner" }, { ENGINE3D_STORE: "aus" }]) assert.deepEqual([mayRemember(env), openStore(env)], [false, undefined]);
   assert.ok(openStore({ ENGINE3D_STORE: "ordner" }));

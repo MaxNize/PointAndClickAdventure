@@ -8,5 +8,5 @@ const [id, out] = process.argv.slice(2), watch = watchReads();
 const { buildAsset } = await import("../../assets-src/kit/export.ts"), def = (await import(new URL(`../../assets-src/${id}/index.ts`, import.meta.url).href)).default;
 if (def?.id !== id) throw new Error(`assets-src/${id}/index.ts muss defineAsset({ id: "${id}", … }) als Vorgabe exportieren`);
 const { glb, report } = await buildAsset(def), reads = watch.stop();
-fs.writeFileSync(path.join(out, "asset.glb"), glb);
+fs.writeFileSync(path.join(out, "fertig.glb"), glb);
 fs.writeFileSync(path.join(out, "bericht.json"), JSON.stringify({ report, reads }));

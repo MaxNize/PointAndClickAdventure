@@ -48,6 +48,8 @@ test("FA-E-32: keine Regel der 3D-Engine schaut über Dateigrenzen, sonst bliebe
     for (const [name, [level]] of Object.entries(config.rules)) if (level) own.add(name);
   }
   assert.ok(own.size > 20);
+  // Ein neues Plugin kann über Dateigrenzen schauen, ohne Typen zu brauchen (`import/no-cycle`). Erst nachsehen, dann hier eintragen.
+  assert.deepEqual([...plugins.keys()].filter((name) => name !== "@").sort(), ["@typescript-eslint", "react-hooks"]);
   const ruleOf = (name) => { const cut = name.lastIndexOf("/"); return cut < 0 ? builtinRules.get(name) : plugins.get(name.slice(0, cut))?.rules[name.slice(cut + 1)]; };
   assert.deepEqual([...own].filter((name) => !ruleOf(name) || ruleOf(name).meta?.docs?.requiresTypeChecking), []);
 });

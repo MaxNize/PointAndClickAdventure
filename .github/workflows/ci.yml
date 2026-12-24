@@ -131,7 +131,7 @@ jobs:
           path: |
             engine3d/assets-out/*.glb
             engine3d/assets-out/*.report.json
-          key: glb-${{ matrix.anteil }}-${{ hashFiles('engine3d/assets-src/**', 'engine3d/tools/assets/**', 'engine3d/tools/lib/**', 'engine3d/src/materials/names.ts', 'engine3d/src/world/ik.ts', 'package-lock.json') }}
+          key: glb-${{ matrix.anteil }}-${{ hashFiles('engine3d/assets-src/**', 'engine3d/tools/assets/**', 'engine3d/tools/lib/**', 'engine3d/src/materials/names.ts', 'engine3d/src/world/ik.ts', 'engine3d/src/world/walk/leg.ts', 'package-lock.json') }}
       - name: Gate-Lauf
         run: make ci-teil TEIL=${{ matrix.teil }} ANTEIL=${{ matrix.anteil }}
       - name: Gebaute Assets weitergeben
