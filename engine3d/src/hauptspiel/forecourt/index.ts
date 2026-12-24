@@ -1,10 +1,12 @@
 // Kulisse des Vorplatzes in Grau: Gelände, Himmel, Incendium, Akademie, Gras und das Licht dazu. Sie gehört zum Raum
 // `vorplatz` und ist mit ihm zu sehen. Entwurf für das Urteil über die Eröffnung: Sobald Räume Himmel, Weite und Gras als
 // Daten kennen, entfällt dieser Ordner.
-import { Color, DirectionalLight, HemisphereLight, Mesh, PointLight, Vector3, type Object3D } from "three/webgpu";
+import { Color, DirectionalLight, HemisphereLight, Mesh, PointLight, Vector3 } from "three/webgpu";
 import type { SceneCamera } from "../../features/director/scene.ts";
+import type { StageRoom } from "../../world/stageTypes.ts";
 import type { WorldContext } from "../../world/context.ts";
 import { createAir } from "./air.ts";
+import { duskOn } from "./figures.ts";
 import { createGrass } from "./grass.ts";
 import { landMaterial } from "./land.ts";
 import { cloudMap, groundMap } from "./maps.ts";
@@ -34,8 +36,9 @@ function lamps(ctx: WorldContext) {
 }
 
 /** Der graue Boden und die Schilder des Graukastens stünden mitten in der Landschaft. */
-function tidy(group: Object3D) {
+function tidy({ group, targets }: StageRoom) {
   group.children[0]!.visible = false;
+  for (const body of targets) for (const o of body.parent!.children) if (o !== body) o.visible = false;
   group.traverse((o) => { if (o.name === "beschriftung") o.visible = false; });
 }
 
@@ -46,7 +49,17 @@ function build(ctx: WorldContext): Forecourt {
   const cart = room.walkers.all.get(CART);
   let time = 0, far = NEAR_FAR;
   sky.frustumCulled = false;
-  tidy(room.group);
+  // Erst kurz vor dem Zeichnen, denn Bildstimmung und Figurenlicht schreiben ihre Werte in jedem Bild nach dieser Szene.
+  const { controls } = ctx.pipeline, before = ctx.scene.onBeforeRender;
+  let undo: (() => void) | undefined;
+  ctx.scene.onBeforeRender = (...args) => {
+    undo?.();
+    undo = stage.active.id === ROOM ? duskOn(stage.lights("shared"), scene.open) : undefined;
+    // Verdeckung rechnet auch den Himmel als Fläche und nähme ihm das Licht.
+    if (undo) { controls.aoStrength.value = 0; controls.vignette.value = 0.3; }
+    before(...args);
+  };
+  tidy(room);
   room.group.add(...meshes, grass.group);
   lantern?.traverse((o) => { o.userData.glow = 1.6; });
   ctx.scene.background = dusk.set(0x120b10);
@@ -76,6 +89,8 @@ function build(ctx: WorldContext): Forecourt {
     reset() { reach(); },
     dispose() {
       current = undefined;
+      undo?.();
+      ctx.scene.onBeforeRender = before;
       grass.dispose(); shade.dispose(); material.dispose(); clouds.dispose(); ground.dispose();
       for (const m of meshes) { m.removeFromParent(); m.geometry.dispose(); }
       grass.group.removeFromParent();

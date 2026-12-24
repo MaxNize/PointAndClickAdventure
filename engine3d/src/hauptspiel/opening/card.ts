@@ -6,6 +6,8 @@ import type { Marks } from "./ride.ts";
 const VERSES = ["„Wer im Dunkel nach der Antwort sucht,", "fragt der noch, wohin sein Weg ihn führt?", "Und ließe sich das Gestern schmerzlos lassen –", "wem gehörte dann das Morgen?“"], SOURCE = "Immotus Cerussa, De metu tenebrarum";
 /** Storyboard des Prologs, Bild 2 */
 const PLACE = "Akademie der Alchemie, 511 n. Ip";
+/** Dauer der Blende in title.css */
+const GONE_MS = 400;
 const RISE = 1.5, LEAVE = 1.4;
 
 const swell = (t: number, from: number, sec = RISE) => MathUtils.smoothstep(t, from, from + sec);
@@ -24,6 +26,8 @@ export function createCard(marks: Marks) {
   const show = (e: HTMLElement, share: number) => { const text = share.toFixed(3); if (e.style.opacity !== text) e.style.opacity = text; };
   return {
     root,
+    /** Räumt auf. Eine dunkle Blende geht dabei über dem Spiel wieder auf. */
+    leave() { root.classList.add("card--gone"); setTimeout(() => root.remove(), GONE_MS); },
     /** `hint`, `dark`: Deckkraft von Hinweis und Blende */
     update(t: number, hint: number, dark: number) {
       const now = cardAt(marks, t);

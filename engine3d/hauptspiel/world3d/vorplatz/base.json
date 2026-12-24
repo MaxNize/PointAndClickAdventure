@@ -10,17 +10,17 @@
   },
   "cameras": {
     "standard": {
-      "position": [ 4, 1.05, 10.6 ],
-      "target": [ 4, 2.35, 0 ],
-      "fov": 29,
-      "follow": { "center": 4, "deadZone": 1.4, "factor": 0.25 }
+      "position": [ 3.9, 1.05, 9 ],
+      "target": [ 3.9, 1.84, 0 ],
+      "fov": 32,
+      "follow": { "center": 3.9, "deadZone": 1.4, "factor": 0.25 }
     }
   },
   "passages": { "zimmer": { "how": "schnitt" } },
   "assets": [
     {
       "id": "gefaehrt",
-      "at": [ -480, 240 ],
+      "at": [ -180, 240 ],
       "rotationY": 90,
       "grey": [
         { "box": [ 1.9, 1, 3.2 ], "at": [ 0, 1.6, 0 ], "color": "#2a1d1c" },
@@ -35,7 +35,7 @@
           "box": [ 1.5, 0.02, 1.4 ],
           "at": [ 0, 0.01, 0 ],
           "hotspot": "hotspot-weg-akademie",
-          "color": "#3a2a24"
+          "color": "#0e0908"
         }
       ]
     }

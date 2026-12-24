@@ -40,7 +40,7 @@ export const createAir = (clouds: Texture) => {
   };
   const sky = (way: V3): V3 => {
     const base = glow(way).toVar(), near = as<F>(saturate(way.dot(disc))).toVar(), low = as<F>(smoothstep(0.004, 0.05, way.y));
-    const shine = as<V3>(base.add(vec3(9, 5.6, 2.3).mul(smoothstep(0.0128, 0.0112, way.dot(disc).acos()))));
+    const shine = as<V3>(base.add(vec3(9, 5.6, 2.3).mul(smoothstep(0.0128, 0.0112, way.dot(disc).acos()).mul(open))));
     const high = layer(way, as<V2>(vec2(0.3, 0.42)), 0.0016, "g", 0.52, 0.92), deep = layer(way, as<V2>(vec2(0.36, 0.7)), 0.0034, "r", 0.54, 0.74);
     // Weit weg von der Sonne glühen nur noch die Ränder, rosa statt golden.
     const warm = as<V3>(mix(rose.mul(0.85), vec3(1.25, 0.66, 0.27), pow(near, 48))), dark = as<V3>(mix(violet.mul(0.42), rose.mul(0.42), pow(near, 30)));

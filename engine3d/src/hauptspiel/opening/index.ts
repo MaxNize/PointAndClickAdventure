@@ -61,7 +61,7 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
       await done.promise;
     } finally {
       steer.dispose();
-      card.root.remove();
+      card.leave();
       steer = card = undefined;
       place(marks.end + 1);
       light();
@@ -76,7 +76,8 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
     get moving() { return steer !== undefined; },
     update(dt) {
       if (!steer) { if (titleGate.view.phase !== "gone") { place(0); light(); dress(true); } return; }
-      t += steer.update(dt);
+      const passed = steer.update(dt); // stellt `t` beim Springen selbst um
+      t += passed;
       light();
       dress(t < marks.alight);
       for (const s of seated) s.update(t);

@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "vorplatz",
   "name": "Vorplatz der Akademie",
-  "walkable": { "outer": [ [ 120, 200 ], [ 1540, 200 ], [ 1540, 860 ], [ 120, 860 ] ] },
+  "walkable": { "outer": [ [ 310, 200 ], [ 1540, 200 ], [ 1540, 860 ], [ 310, 860 ] ] },
   "depth": { "far": { "y": 200, "scale": 1 }, "near": { "y": 860, "scale": 1 } },
-  "spawns": { "start": { "x": 730, "y": 410, "facing": "left" } },
+  "spawns": { "start": { "x": 720, "y": 440, "facing": "left" } },
   "hotspots": {
     "hotspot-weg-akademie": {
       "name": "Weg zur Akademie",
@@ -22,10 +22,10 @@
   "characters": [
     {
       "character": "cura-lana-adoptivmutter",
-      "x": 420,
-      "y": 400,
+      "x": 390,
+      "y": 440,
       "facing": "right",
-      "walkTo": { "x": 640, "y": 410 },
+      "walkTo": { "x": 610, "y": 440 },
       "verbs": {
         "look": [ { "type": "say", "text": "Meine Mutter." } ],
         "talk": [

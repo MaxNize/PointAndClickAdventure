@@ -42,9 +42,9 @@ export function createSteer(cut: Cut, { calm, now, jump, done }: Deps) {
   const showStill = (dt: number) => {
     if (dark > 0 && !fade && held === 0) fade = { x: 1, sec: STILL_FADE, to: 0 };
     held += dt;
-    if (held < stills[still]![1] || fade) return;
+    if (still >= stills.length || held < stills[still]![1] || fade) return;
     held = 1e-6; still++;
-    if (still < stills.length) leave(stills[still]![0], STILL_FADE); else end();
+    if (still < stills.length) leave(stills[still]![0], STILL_FADE); else leave(marks.end, STILL_FADE);
   };
 
   return {

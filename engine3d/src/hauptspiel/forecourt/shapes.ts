@@ -52,10 +52,31 @@ export function stone(): BufferGeometry {
   return join([dress(g, "#1c1116"), ...seams]).translate(...STONE.at);
 }
 
-/** Umriss der Akademie nach dem Storyboard, 48 m breit, 47 m hoch */
-export function school(): BufferGeometry {
-  const wall = "#1a0f15", tower = (x: number, w: number, h: number, roof: number) => [box([w, h, w], [x, h / 2, 0], wall), dress(new ConeGeometry(w * 0.78, roof, 4).rotateY(Math.PI / 4).translate(x, h + roof / 2, 0), wall)];
-  const windows = ([[-15, 32], [-15, 18], [-3, 23], [2.5, 13], [10.5, 26], [17.5, 16]] as const).map(([x, y]) => box([1.5, 3, 0.6], [x, y, 9.3], "#ffbe5a", 1.5));
-  return join([box([26, 29, 17], [-11, 14.5, 0], wall), box([24, 25, 17], [12, 12.5, 0], wall), ...tower(-15, 7.5, 36, 11), ...tower(4, 7.5, 34, 9), ...tower(18, 6, 29, 8), ...windows]).rotateY(-0.32).translate(...SCHOOL.at);
+/** Stein der Akademie von vorn nach hinten: Je weiter hinten, desto mehr Abendluft liegt davor. */
+const STONES = ["#170d13", "#2b1a22", "#4a2c30", "#6d4038"] as const;
+type Tower = readonly [x: number, z: number, wide: number, high: number, roof: number, row: 0 | 1 | 2 | 3];
+/** Umriss nach dem Storyboard: links der hohe Turm, nach rechts niedriger. 48 m breit, 47 m hoch. Dahinter weitere Reihen für die Tiefe */
+const TOWERS: readonly Tower[] = [
+  [-15, 1, 7.5, 36, 11, 0], [4, 0, 7.5, 34, 9, 0], [18, 1, 6, 29, 8, 0], [-22.6, 7, 3.2, 17, 5, 0], [23.4, 8, 3, 13, 5, 0],
+  [-6, -17, 5, 38, 8, 1], [11.5, -19, 6, 33, 8, 1], [-21, -20, 5, 27, 7, 1], [25, -22, 5, 25, 7, 1],
+  [-12, -42, 7, 41, 10, 2], [19, -44, 6, 36, 9, 2], [3, -48, 5, 44, 9, 2], [-27, -70, 9, 34, 9, 3], [31, -76, 8, 30, 8, 3],
+];
+type Hall = readonly [size: V3, at: V3, row: 0 | 1 | 2 | 3];
+const HALLS: readonly Hall[] = [[[26, 25, 17], [-11, 12.5, 0], 0], [[24, 21, 17], [12, 10.5, 0], 0], [[46, 20, 10], [2, 10, -19], 1], [[40, 24, 10], [4, 12, -44], 2], [[74, 15, 12], [2, 7.5, -72], 3]];
+/** Satteldach über einer Halle, First entlang x */
+const gable = ([w, h, d]: V3, [x, , z]: V3, rise: number, color: string) => dress(new ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).scale(w * 1.02, rise, d * 1.04).translate(x, h + rise / 2, z), color);
+
+function tower([x, z, w, h, roof, row]: Tower): BufferGeometry[] {
+  const wall = STONES[row], rim = w * 1.14;
+  return [box([w, h, w], [x, h / 2, z], wall), box([rim, 0.9, rim], [x, h - 0.4, z], wall), box([rim, 0.5, rim], [x, h * 0.62, z], wall), dress(new ConeGeometry(w * 0.84, roof, 4).rotateY(Math.PI / 4).translate(x, h + roof / 2, z), wall), box([0.18, 2.2, 0.18], [x, h + roof + 0.9, z], wall)];
 }
 
+export function school(): BufferGeometry {
+  const front = 8.7, big = ([[-15, 32], [-15, 18], [-3, 20], [2.5, 13], [10.5, 17], [17.5, 16]] as const).map(([x, y]) => box([1.5, 3, 0.6], [x, y, 9.3], "#ffbe5a", 1.5));
+  // Strebepfeiler und Reihen kleiner Fenster geben den Maßstab: Ein Stockwerk ist 4 m hoch.
+  const piers = [-22, -18.6, -10.5, -7, 1, 8.6, 13.4, 21.6].map((x) => box([0.9, 15, 2.4], [x, 7.5, front + 0.9], STONES[0]));
+  const small = [4, 8.4, 12.8].flatMap((y, j) => Array.from({ length: 21 }, (_, i) => i).filter((i) => (i * 7 + j * 5) % 4 !== 1 && (i * 5 + j * 3) % 7 !== 2).map((i) => box([0.5, 1.15, 0.4], [-21 + i * 2.1, y, front], "#ffab52", (i + j) % 3 ? 0.42 : 0.85)));
+  const behind = TOWERS.filter(([, , , , , row]) => row > 0).flatMap(([x, z, w, h, , row]) => [0.8, 0.5].map((k, i) => box([0.7, 1.6, 0.3], [x + (i ? 0.7 : -0.4), h * k, z + w / 2 + 0.1], "#ffab52", 0.7 / row)));
+  const halls = HALLS.flatMap(([size, at, row]) => [box(size, at, STONES[row]), gable(size, at, 5 - row * 0.6, STONES[row])]);
+  return join([...halls, ...TOWERS.flatMap(tower), ...piers, ...small, ...big, ...behind, box([3.6, 5.6, 0.5], [-3, 2.8, front + 0.1], "#ffb45a", 0.9)]).rotateY(-0.32).translate(...SCHOOL.at);
+}

@@ -18,9 +18,9 @@ const wave = (x: number, z: number, scale: number) => Math.sin(x / scale + 1.7 *
 
 /** Ferne Hügel. Rund um die Sonne bleiben sie niedrig, sonst verdecken sie die Scheibe. */
 function hills(x: number, z: number): number {
-  const far = Math.hypot(x, z), aside = Math.abs(Math.atan2(x, -z) / RAD + 7.3), open = smooth(4, 26, z < 0 ? aside : 90);
-  const near = smooth(230, 480, far) * (0.5 + 0.5 * wave(x, z, 95)) * (1.5 + 9 * open);
-  return near + smooth(620, 1000, far) * (0.55 + 0.45 * wave(x, z, 170)) * (3 + 21 * open);
+  const far = Math.hypot(x, z), aside = Math.abs(Math.atan2(x, -z) / RAD + 7.3), open = smooth(13, 32, z < 0 ? aside : 90);
+  const near = smooth(230, 480, far) * (0.5 + 0.5 * wave(x, z, 95)) * (2 + 15 * open);
+  return near + smooth(620, 1000, far) * (0.55 + 0.45 * wave(x, z, 170)) * (6 + 40 * open);
 }
 
 /** Höhe des Bodens. Der Kamm bei z 0 bis 2 ist eben und der höchste Punkt weit und breit: Seine Kante ist die Linie unter dem Zitat. */
