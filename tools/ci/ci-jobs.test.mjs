@@ -73,6 +73,12 @@ test("EP-01: die E2E-Teile enthalten zusammen jeden Test der Playwright-Konfigur
   assert.deepEqual(geteilt.sort(), ganz.sort());
 });
 
+test("EP-01: gebaute Assets kommen nur bei genau gleichen Quellen aus dem Zwischenspeicher", () => {
+  assert.doesNotMatch(yml, /^\s*restore-keys:/m, "eine GLB aus alten Quellen gälte als frisch");
+  const quellen = /key: glb-.*hashFiles\((.+)\)/.exec(jobs["engine3d-assets"])?.[1].split(", ") ?? [];
+  for (const f of ["engine3d/assets-src/**", "engine3d/tools/assets/**", "engine3d/tools/lib/**", "engine3d/src/materials/names.ts", "engine3d/src/world/ik.ts", "package-lock.json"]) assert.ok(quellen.includes(`'${f}'`), f);
+});
+
 test("EP-02: ci-status wartet auf jeden anderen Job und läuft immer", () => {
   const needs = /^ {4}needs: \[(.+)\]$/m.exec(jobs["ci-status"])?.[1].split(", ") ?? [];
   assert.deepEqual(needs.sort(), Object.keys(jobs).filter((j) => j !== "ci-status").sort());
