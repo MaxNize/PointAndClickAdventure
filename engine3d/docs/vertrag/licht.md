@@ -44,6 +44,8 @@ Dunkle Räume mit klaren Lichtinseln und starken Schatten. Jede Lampe gehört zu
 | Regel | Fehlercode |
 |---|---|
 | Ein Raum mit `lights.json` hat ein `look`, und es steht nur einmal | `light.look-missing`, `room3d.duplicate-key` |
+| Mindestens eine Lampe hat `shadow`, ohne `figures`. Sie ist das Hauptlicht, ohne sie startet das Spiel nicht | `light.shadow-missing` |
+| Alle Lampen stehen in `lights.json`, in keiner anderen Datei des Raums. Ausnahme: der Blitz eines Effekts (`sparks`, `firework`) steht unter dessen Namen neben ihm in `emitters.json` | `light.file-wrong` |
 | Jede Lampe hat einen Ort | `room3d.invalid`, `light.position-missing` |
 | `dim`, `with` und `seat` nennen eine passende Lampe | `light.dim-unknown`, `light.with-unknown`, `light.seat-unknown` |
 

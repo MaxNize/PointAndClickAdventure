@@ -58,7 +58,7 @@ export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF,
   view.snap(goalAt(stage.active.frame, stage.active.world, [runtime.state.player.x, runtime.state.player.y]));
   view.update(0);
   return {
-    host, runtime, stage, actors, camera, look, log, travel, ready,
+    host, runtime, stage, actors, events, camera, look, log, travel, ready,
     visible: () => [...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id),
     /** Ein Bild, dieselbe Reihenfolge wie im Spiel */
     frame(sec: number) { host.frame(sec * 1000); travel.update(sec); actors.update(sec); stage.update(sec, 0); view.update(sec); travel.applyCamera(); },

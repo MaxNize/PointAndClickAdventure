@@ -16,7 +16,7 @@ export function createCompareCamera({ host, settings, stage }: Pick<WorldContext
       if (open && !claim) {
         const { player } = host.runtime.state, to = standardGoal(stage.active.frame, stage.active.view);
         behind = desk.owner === "gemaelde" || annexAt(stage.active.world.annex, [player.x, player.y]) !== undefined;
-        claim = desk.claim("vergleich", 40);
+        claim = desk.claim("vergleich", 40, { still: true });
         if (behind) claim.cut(to); else claim.move({ to, sec: SEC, ease: glide });
       } else if (!open && claim) {
         claim.release(behind ? 0 : SEC);

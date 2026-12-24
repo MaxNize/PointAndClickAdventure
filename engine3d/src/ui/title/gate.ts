@@ -27,6 +27,8 @@ export type TitleGate = {
   enter(): void;
   /** Ersetzt den Übergang. Der letzte Aufruf vor „Eintreten“ gilt. Gibt eine Funktion zum Zurücknehmen zurück. */
   openWith(opening: Opening): () => void;
+  /** Der eigene Übergang ist kaputt, meldet den Fehler. Läuft er gerade, beginnt das Spiel sofort. Vor „Eintreten“ schwingen stattdessen die Türen auf. */
+  abort(error: unknown): void;
   /** Erfüllt, wenn der Übergang vorbei ist und das Kapitel beginnen darf */
   readonly entered: Promise<void>;
 };
@@ -38,13 +40,16 @@ export function createTitleGate(doorsMs = DOORS_MS): TitleGate {
   let view: TitleView = { phase: "loading", progress: 0, text: "Wird aufgeschlossen" }, custom: Opening | undefined;
   const listeners = new Set<() => void>(), entered = Promise.withResolvers<void>();
   const set = (change: Partial<TitleView>) => { view = { ...view, ...change }; for (const l of [...listeners]) l(); };
+  const report = (e: unknown) => console.error(`title.opening-failed: Der Übergang ist abgebrochen, das Spiel beginnt trotzdem: ${String(e)}`);
+  let breakOff = (_: unknown) => {};
   const run = async () => {
-    const opening = custom;
+    const opening = custom, broken = Promise.withResolvers<never>();
+    breakOff = broken.reject;
     set({ phase: "opening", opening: opening ? "covered" : "doors" });
     try {
-      await (opening ? opening({ clear: () => set({ opening: "clear" }) }) : pause(doorsMs));
+      await Promise.race([broken.promise, opening ? opening({ clear: () => { if (view.phase === "opening") set({ opening: "clear" }); } }) : pause(doorsMs)]);
     } catch (e) {
-      console.error(`title.opening-failed: Der Übergang ist abgebrochen, das Spiel beginnt trotzdem: ${String(e)}`);
+      report(e);
     }
     set({ phase: "gone" });
     entered.resolve();
@@ -57,6 +62,7 @@ export function createTitleGate(doorsMs = DOORS_MS): TitleGate {
     fail(reason) { set({ phase: "failed", text: reason }); },
     enter() { if (view.phase === "ready") void run(); },
     openWith(opening) { custom = opening; return () => { if (custom === opening) custom = undefined; }; },
+    abort(error) { if (view.phase === "opening") breakOff(error); else { custom = undefined; report(error); } },
     entered: entered.promise,
   };
 }

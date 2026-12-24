@@ -54,7 +54,7 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
   const release = titleGate.openWith(async (title) => {
     entered = true;
     await warmed();
-    const theatre = await prepared, claim = desk.claim("auffaltung", 30), end = Promise.withResolvers<void>();
+    const theatre = await prepared, claim = desk.claim("auffaltung", 30, { still: true }), end = Promise.withResolvers<void>();
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let skipped = false;
     theatre.cast(runtime.content.game!.player);
@@ -91,10 +91,14 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
   });
 
   return {
+    keepsUi: true,
+    /** Die übrigen Räume wärmen hinter dem Papier weiter vor. */
+    moving: false,
     /** Vor dem Kamerapult: Zeit weiterdrehen */
     update(dt: number) { if (show?.playing) { show.t += dt; reveal(show.t >= ALIVE); if (show.t >= END) show.done(); } },
     /** Nach dem Kamerapult: dieselbe Kamera für das Papier */
     draw() { show?.theatre.render(poseAt(show.t), show.t, ctx.camera, ctx.renderer.domElement.width); },
-    dispose() { release(); if (!entered) prepared.then((t) => t.dispose(), () => {}); show?.theatre.dispose(); },
+    /** Auch mitten in der Auffaltung, wenn sie abgebrochen ist: `done` räumt oben Papier, Tasten und Figuren auf. */
+    dispose() { release(); if (!entered) prepared.then((t) => t.dispose(), () => {}); show?.done(); },
   };
 }

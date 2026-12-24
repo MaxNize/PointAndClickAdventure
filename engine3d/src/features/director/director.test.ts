@@ -81,6 +81,7 @@ test("FA-E-37: Vergleich: Offen steht die Kamera genau auf der Standardansicht, 
   values.compare = 0.5;
   assert.ok(run(0).position.distanceTo(turnedAway.position) < 1e-9, "kein Sprung beim Öffnen");
   assert.ok(run(1).position.distanceTo(goal.position) < 1e-9);
+  assert.equal(desk.still, true, "die Zeichnung passt nur auf eine ruhige Kamera");
   values.compare = 0;
   assert.ok(run(0).position.distanceTo(goal.position) < 1e-9, "kein Sprung beim Schließen");
   assert.ok(run(1).position.equals(turnedAway.position));
