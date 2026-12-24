@@ -9,7 +9,8 @@ world3d/keller/base.json › hotspots.hotspot-fass: Hotspot aus room.json ist ni
 ```
 
 - **Fehler** machen `npm run check` rot. **Offen** heißt: Hier fehlt noch etwas, das später kommt. Das ist eine Warnung, mit `CHECK_STRICT=1` ein Fehler. **Hinweis** macht nie rot.
-- Ein Test vergleicht diese Liste mit dem Quelltext, in beide Richtungen. Zu jedem Code unter „Prüfung“ gibt es einen Test, der ihn auslöst.
+- Codes, die beim Bauen, beim Backen oder erst im Browser erscheinen, stehen in [fehlercodes-betrieb.md](fehlercodes-betrieb.md).
+- Ein Test vergleicht beide Listen mit dem Quelltext, in beide Richtungen. Zu jedem Code unter „Prüfung“ gibt es einen Test, der ihn auslöst.
 - Die Codes `content.*`, `room.*`, `dialog.*`, `item.*`, `recipe.*` und `walkthrough.*` gehören zum Spielkern. Sie stehen in [dessen Liste](../../../docs/architektur/asset-vertrag/fehlercodes.md).
 - Von den Figurenregeln haben nur die für gelieferte Figuren Codes. Die übrigen melden Text ([figur.md](figur.md)), ihre Codes kommen noch.
 
@@ -76,10 +77,10 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.node-missing` | Knoten gibt es in keinem Asset des Raums. Offen, solange Assets fehlen |
 | `room3d.node-ambiguous` | Knoten gibt es in mehreren Assets des Raums. Auch Graukästen desselben Hotspots gehören in ein Asset |
 | `room3d.ref-missing` | Verweis ins Leere. Bei Licht, Effekt, Klang und Kamera offen |
+| `walk.node-missing`, `walk.kneel-missing`, `walk.path-empty` | Einem Bein im Modell fehlt ein Knoten, `kneel` fehlt am Laufwerk, oder der Weg hat keine Länge, siehe [laufwerk.md](laufwerk.md#regeln) |
 | `room3d.drive-type` | Antrieb `motion` und `pose` verwechselt |
 | `room3d.spin-timing` | Anlauf oder Auslauf widerspricht der `phase` |
-| `room3d.gear-source` | Zahnrad hängt an etwas, das sich nicht dreht |
-| `room3d.gear-cycle` | Zahnräder treiben sich im Kreis an |
+| `room3d.gear-source`, `room3d.gear-cycle` | Zahnrad hängt an etwas, das sich nicht dreht, oder Zahnräder treiben sich im Kreis an |
 | `room3d.clip-missing` | Den Clip hat das Asset oder die Figur nicht |
 | `room3d.clip-mode` | Derselbe Clip läuft an zwei Stellen verschieden |
 | `room3d.actor-unknown` | Figur steht nicht in `room.json` |
@@ -141,52 +142,9 @@ Schritt `room3d`, Regeln in [effekte.md](effekte.md).
 | `liquid.node-missing` | Knoten der Flüssigkeit gibt es nicht |
 | `liquid.second-missing` | Mischen ohne zweite Farbe |
 
-## Beim Bauen und Backen
-
-| Codes | Bedeutung |
-|---|---|
-| `gear.spec`, `gear.bore`, `gear.hub`, `gear.helix`, `gear.face`, `gear.axes`, `gear.undercut`, `gear.pointed`, `gear.mismatch`, `gear.interference`, `gear.contact` | Diese Zahnräder kann es so nicht geben. Der Text nennt den Ausweg |
-| `belt.overlap` | Zwei Riemenscheiben berühren sich |
-| `figure.source-missing`, `figure.source-invalid`, `figure.source-changed` | Datei einer gelieferten Figur fehlt, passt nicht zum Schema oder nicht zur Summe in `HERKUNFT.md` |
-| `figure.own-asset` | Unter dieser `id` gibt es schon ein eigenes Asset. `npm run figur` überschreibt es nicht |
-| `figure.role-unknown`, `figure.part-twice`, `figure.skin-mismatch` | Material ohne Angaben oder Farbe, ein Material an zwei Netzen, oder Gelenke passen nicht |
-| `figure.override-unused`, `figure.prop-lift` | `anpassung.json` nennt etwas, das es nicht gibt, oder eine Requisite lässt sich nicht so weit anheben |
-| `figure.gait-walk`, `figure.gait-sole`, `figure.gait-reach`, `figure.gait-slip` | `walk` ohne `extras.stride`, Fuß ohne Sohle oder zu weit weg, oder der Fuß rutscht, und keine Korrektur gelang (Warnung) |
-| `figure.hand-busy` | In der Greifhand steckt eine Requisite (Warnung) |
-| `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |
-| `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |
-
-## Im Spiel
-
-Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem Ersatz weiter.
-
-| Codes | Bedeutung |
-|---|---|
-| `asset.load-failed`, `asset.unknown` | Asset lädt nicht (der Graukasten bleibt stehen) oder hat keinen Graukasten |
-| `stage.room-missing`, `stage.door-missing`, `stage.hotspot-missing`, `stage.rooms-overlap`, `transit.door-missing` | Raum, Tür oder Klickkörper fehlt, oder zwei Räume lägen übereinander |
-| `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar |
-| `light.load-failed`, `light.file-broken`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt oder passt nicht zu einem Asset |
-| `light.node-missing`, `light.room-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe, Figurenlicht oder Hauptlicht fehlt, oder Lampen fielen weg |
-| `effects.unknown`, `effects.node-missing`, `flash.order` | Effekt oder sein Knoten fehlt, oder Blitze sind vertauscht |
-| `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |
-| `sound.block-missing`, `sound.render-failed`, `physics.worker` | Klang oder Physik startet nicht |
-| `items.empty`, `items.draw-failed` | Bild eines Gegenstands lässt sich nicht zeichnen |
-| `gfx.filter-changed`, `gfx.filter-failed`, `gfx.switch-failed`, `shadow.cache-off`, `ui.warm-up-failed` | Teil der Grafik schaltet nicht um oder fällt aus |
-| `app.root-missing`, `title.opening-failed`, `feature.invalid` | Teil der Seite startet nicht |
-
-## Nur in der Demo
-
-| Codes | Bedeutung |
-|---|---|
-| `grundriss.missing`, `grundriss.unknown`, `grundriss.sequence-mismatch` | Grundriss und Inhalt der Demo passen nicht zusammen |
-| `overlay.alt-mismatch`, `overlay.file-exists`, `overlay.file-missing`, `overlay.hotspot-exists`, `overlay.not-a-list`, `overlay.path-missing` | Eine Abweichung vom Original der Demo passt nicht |
-| `variant.alt-mismatch`, `variant.file-missing` | Eine Fassung mit anderer Spielfigur passt nicht |
-| `vita.source-changed`, `vita.part-unknown`, `vita.part-twice`, `vita.skin-mismatch`, `vita.hidden-stale`, `vita.reduce-error`, `vita.stage-bone`, `vita.stage-reach` | Vita lässt sich nicht aus ihrer Quelle bauen |
-| `unfold.part-missing`, `unfold.figure-missing`, `unfold.figure-empty`, `compare.room-missing`, `compare.failed`, `physics.spender-clips` | Auffaltung, Vergleich mit der Zeichnung oder Spender haben ihre Teile nicht |
-
 ## Kommt noch
 
-Diese Codes gibt es noch nicht. Der Test meldet, wenn einer im Quelltext auftaucht: Dann zieht er in seinen Abschnitt oben um.
+Diese Codes gibt es noch nicht. Der Test meldet, wenn einer im Quelltext auftaucht: Dann zieht er in seinen Abschnitt um.
 
 | Codes | Regel |
 |---|---|
