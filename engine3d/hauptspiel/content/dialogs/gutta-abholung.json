@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "gutta-abholung",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "cura-lana-adoptivmutter", "text": "Dann sind Sie die Kontaktperson." },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Cognitio Gutta, Professor, Forscher, siebenfach verbessert. Du darfst mich bewundern, aber bitte leise."
+        },
+        { "speaker": "cognitio-gutta-professor", "text": "Du musst Vita sein. Ich bringe dich hinein." }
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "box-der-mutter",
+  "name": "Box von Mutter",
+  "description": "Erst öffnen, wenn die Zeit gekommen ist.",
+  "type": "quest",
+  "maxCount": 1
+}

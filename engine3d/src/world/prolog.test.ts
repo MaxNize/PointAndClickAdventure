@@ -20,7 +20,7 @@ import { METERS_PER_UNIT as U } from "./roomFrame.ts";
 import { createStage } from "./stage.ts";
 import { applyFov, arrivalGoal, goalAt, standardGoal, type CameraGoal } from "./viewCamera.ts";
 
-const { content, errors, worlds, issues } = loadGame(GAMES.hauptspiel!), ROOMS = ["korridor", "pruefungssaal", "zimmer"];
+const { content, errors, worlds, issues } = loadGame(GAMES.hauptspiel!), ROOMS = ["korridor", "pruefungssaal", "vorplatz", "zimmer"];
 const SCREEN = { left: 0, top: 0, width: 1920, height: 1080 }, LOOK = { rim: 1, crease: 1 };
 const NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 // Der Graukörper kennt nur die Figuren der Demo. Für die Klickprobe reicht deren Maß.
@@ -65,11 +65,11 @@ const targetsOf = (id: string, state: Parameters<typeof evalCondition>[1]) => {
   return [...Object.entries(hotspots).filter(([, h]) => shown(h)).map(([h]) => h), ...characters.filter(shown).map((c) => c.character)];
 };
 /** Hier kommt Vita durch die Tür */
-const ENTRY = { zimmer: roomOf("zimmer").spawns["von-korridor"], korridor: roomOf("korridor").spawns["von-zimmer"], pruefungssaal: roomOf("pruefungssaal").spawns["von-korridor"] } as Record<string, { x: number; y: number } | undefined>;
+const ENTRY = { vorplatz: roomOf("vorplatz").spawns.start, zimmer: roomOf("zimmer").spawns["von-korridor"], korridor: roomOf("korridor").spawns["von-zimmer"], pruefungssaal: roomOf("pruefungssaal").spawns["von-korridor"] } as Record<string, { x: number; y: number } | undefined>;
 /** Alle Stellen, an denen Vita ankommt oder handelt */
 const standsOf = (id: string) => { const d = roomOf(id); return [...Object.values(d.spawns), ...Object.values(d.hotspots ?? {}).map((h) => h.walkTo), ...(d.characters ?? []).map((c) => c.walkTo)].map(({ x, y }): Point => [x, y]); };
 
-test("FA-E-40: der Prolog ist gültig: Kern, drei Räume, Türen an derselben Stelle", () => {
+test("FA-E-40: der Prolog ist gültig: Kern, vier Räume, Türen an derselben Stelle", () => {
   assert.deepEqual([errors, issues], [[], []]);
   assert.deepEqual([...worlds.keys()].sort(), ROOMS);
   assert.deepEqual(checkDoors(worlds, new Map([...content.rooms].map(([id, r]) => [id, r.def]))), []);

@@ -1,0 +1,65 @@
+/* Figurenraum: dunkel und ruhig wie das Spielmenü (ui/styles/theme.css), das Bild hat Vorrang. */
+:root { --night: #140e10; --wood: #211510; --wood-light: #33211b; --edge: #5a3a2c; --gold: #e0ad4a; --text: #f6ecd8; --soft: #c9b59c; --serif: Georgia, "Times New Roman", serif; }
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--night); color: var(--text); font: 14px/1.45 var(--serif); font-variant-numeric: lining-nums; overflow: hidden; }
+.figurenraum { display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: 100%; }
+
+.stage { position: relative; min-width: 0; }
+.picture { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.picture:active { cursor: grabbing; }
+.picture.walk { cursor: crosshair; }
+.picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.picture canvas + canvas { pointer-events: none; }
+.views { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.views > * { pointer-events: auto; }
+.views .gap { flex: 1; pointer-events: none; }
+.views button { background: rgb(33 21 16 / 0.86); }
+
+button, select { font: inherit; color: var(--text); background: var(--wood-light); border: 1px solid var(--edge); border-radius: 5px; padding: 6px 11px; cursor: pointer; }
+button:hover:not(:disabled), select:hover { border-color: var(--gold); }
+button:disabled { opacity: 0.45; cursor: default; }
+button[aria-pressed="true"], button.main { background: var(--gold); border-color: var(--gold); color: #23140c; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.panel { overflow-y: auto; background: var(--wood); border-left: 1px solid var(--edge); padding: 10px 18px 16px; display: flex; flex-direction: column; gap: 9px; scrollbar-color: var(--edge) transparent; }
+.panel section + section { border-top: 1px solid #ffffff14; padding-top: 8px; }
+h1 { font-size: 21px; font-weight: normal; margin: 0 0 6px; }
+h2 { font-size: 16px; font-weight: normal; color: var(--gold); margin: 0 0 6px; }
+.panel button, .panel select { padding: 3px 9px; }
+.panel select { width: 100%; }
+.hint { margin: 8px 0 0; color: var(--soft); font-size: 13px; }
+.row, .choice { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.own .row { margin-top: 6px; }
+.own .row button { flex: 1; }
+.clips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.clips button { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; text-align: left; padding: 5px 9px; }
+.clips small { opacity: 0.72; font-size: 12px; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.clips .wide { grid-column: 1 / -1; justify-content: center; }
+.transport { display: grid; gap: 7px; margin-top: 8px; }
+.transport .main { min-width: 96px; }
+.transport output { margin-left: auto; font-size: 13px; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
+.transport .choice button { flex: 1; }
+.slider { display: flex; align-items: center; gap: 10px; }
+.slider input { flex: 1; min-width: 0; }
+.slider output { min-width: 34px; text-align: right; }
+input[type="range"], input[type="checkbox"] { accent-color: var(--gold); }
+input[type="range"] { width: 100%; margin: 0; cursor: pointer; }
+.check { display: flex; gap: 8px; align-items: center; margin-top: 10px; cursor: pointer; }
+
+.busy { color: var(--gold); margin: 10px 0 0; }
+.verdict { margin-top: 10px; border-left: 4px solid #6fae5e; background: #ffffff0a; padding: 7px 10px; font-size: 13px; }
+.verdict.gelb { border-color: var(--gold); }
+.verdict.rot { border-color: #cf5a42; }
+.verdict summary { cursor: pointer; }
+.verdict ul { margin: 6px 0 0; padding-left: 16px; }
+.verdict code { color: var(--soft); font-size: 11px; opacity: 0.8; }
+
+.curtain { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--night); font-size: 17px; text-align: center; }
+.curtain strong { font-weight: normal; font-size: 21px; }
+.curtain p { max-width: 60ch; margin: 0; color: var(--soft); font-size: 14px; white-space: pre-wrap; }
+.curtain progress { width: 260px; height: 5px; appearance: none; border: 0; background: var(--wood-light); }
+.curtain progress::-webkit-progress-bar { background: var(--wood-light); }
+.curtain progress::-webkit-progress-value { background: var(--gold); }
+.note { position: fixed; left: 24px; top: 18px; z-index: 3; max-width: 480px; margin: 0; padding: 10px 14px; background: var(--wood); border: 1px solid var(--gold); border-radius: 6px; }
+.over { position: fixed; inset: 0; z-index: 4; display: grid; place-content: center; background: rgb(20 14 16 / 0.86); border: 3px dashed var(--gold); font-size: 22px; pointer-events: none; }

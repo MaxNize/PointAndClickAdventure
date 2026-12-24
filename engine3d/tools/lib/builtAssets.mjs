@@ -23,6 +23,8 @@ export function builtAssets(dir) {
     name: "built-assets",
     resolveId: (id) => (id === ID ? RESOLVED : undefined),
     load: (id) => (id === RESOLVED ? `export default ${JSON.stringify(listBuilt(dir))};\nexport const lights = ${JSON.stringify(listLights(dir))};` : undefined),
+    // Vite kopiert assets-out ganz. Geprüfte Lieferungen (npm run figur, Figurenraum) gehören nicht ins Spiel.
+    writeBundle: ({ dir: dist }) => { if (dist) fs.rmSync(path.join(dist, "pruefung"), { recursive: true, force: true }); },
     configureServer(server) {
       server.watcher.add(dir);
       // Neu gebautes oder gelöschtes Asset: Liste erneuern und Seite neu laden.
