@@ -17,6 +17,17 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |
 | `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |
 
+## Eigene Lieferung im Figurenraum
+
+Der Figurenraum zeigt zu jedem Code einen Satz für Creative (`src/figurenraum/lieferungTexte.ts`), auch zu denen mit `figure.`.
+
+| Codes | Bedeutung |
+|---|---|
+| `delivery.name-mismatch` | Ordner oder ZIP-Datei heißt anders als die Figur im Steckbrief (Warnung) |
+| `delivery.unreadable`, `delivery.rule` | Das Modell lässt sich nicht lesen, oder es verletzt eine Figurenregel, die noch keinen eigenen Code hat |
+| `delivery.path-forbidden`, `delivery.too-large`, `delivery.origin-forbidden`, `delivery.request-invalid` | Der Server nimmt die Lieferung nicht an: Pfad führt aus der ZIP-Datei heraus, zu groß, Anfrage von einer fremden Seite oder unvollständig |
+| `delivery.busy`, `delivery.check-failed`, `delivery.server-gone`, `delivery.gone` | Es läuft noch eine Prüfung, sie brach ab, der Server antwortet nicht, oder die Lieferung ist schon weggeräumt |
+
 ## Im Spiel
 
 Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem Ersatz weiter.
