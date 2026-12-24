@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "ambient": { "sky": "#8a7698", "ground": "#584470", "intensity": 0.5 },
+    "baked": { "ambient": { "sky": "#7a62b8", "ground": "#5a48b8", "intensity": 0.7 }, "open": 0.15, "reach": 2.2, "bounceTint": 0.3, "bounceGain": 1.8 },
+    "environment": { "from": [3, 1.6, 2.4], "intensity": 0.5 },
+    "shaft": { "at": [3.96, 1.83, 0], "width": 1.24, "panes": 2, "gap": 0.1, "thick": 0.16, "strength": 0.8, "color": "#ffaa58" },
+    "picture": { "exposure": 1, "bloom": 0.26, "godrays": 1, "haze": "#ff8c4e", "vignette": 0.42, "occlusion": 0.9 }
+  },
+  "lights": {
+    "sonne": { "type": "sun", "position": [10.3, 7.14, -5.37], "target": [2.6, 0.6, 1.1], "color": "#ffa856", "intensity": 32, "shadow": "static", "layer": "tag" },
+    "mond": { "type": "sun", "with": "sonne", "color": "#8ea6ff", "intensity": 7, "layer": "abend", "shaft": 0.35 },
+    "fensterschein": { "type": "point", "position": [3.96, 1.8, 0.55], "color": "#ffd08c", "intensity": 3.1, "range": 5, "decay": 1.8, "bake": "full", "bakedOnly": true, "radius": 0.5, "layer": "tag" },
+    "abendrot": { "type": "point", "position": [3.6, 1.7, 1.5], "color": "#ff8a58", "intensity": 1.5, "range": 7, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.8, "layer": "tag" },
+    "fleckschein": { "type": "point", "position": [2.3, 0.7, 1.7], "color": "#ff9050", "intensity": 3, "range": 4, "decay": 1.6, "bake": "full", "bakedOnly": true, "radius": 0.6, "layer": "tag" },
+    "nachthimmel": { "type": "point", "position": [3.96, 1.9, 0.45], "color": "#6c7ce8", "intensity": 1.1, "range": 5, "decay": 1.6, "bake": "full", "bakedOnly": true, "radius": 0.5, "layer": "abend" },
+    "lampe": { "type": "point", "position": [3.42, 0.9, 0.4], "color": "#ffb050", "intensity": 8, "range": 7, "decay": 1.7, "bake": "full", "bakedOnly": true, "radius": 0.06, "layer": "lampe" },
+    "lampenhof": { "type": "point", "position": [3.35, 1.25, 0.95], "color": "#ffa850", "intensity": 1.7, "range": 6, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.35, "layer": "lampe" },
+    "saum-sonne": { "type": "sun", "position": [8, 4.4, -4], "target": [3, 1.1, 1.4], "color": "#ff9a58", "intensity": 6, "figures": true },
+    "saum-lampe": { "type": "point", "position": [3.42, 1.0, 0.5], "color": "#ffb050", "intensity": 9, "range": 5, "decay": 1.6, "figures": true },
+    "saum-links": { "type": "sun", "position": [-3, 3.4, -2], "target": [3, 1.1, 1.4], "color": "#9a80d0", "intensity": 1.8, "figures": true },
+    "figurenschein": { "type": "sun", "position": [1, 4, 9], "target": [3, 1.1, 1.2], "color": "#ffc8a0", "intensity": 0.4, "figures": true }
+  }
+}

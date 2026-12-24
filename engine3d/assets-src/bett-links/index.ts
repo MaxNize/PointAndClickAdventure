@@ -24,27 +24,28 @@ function board(kit: Kit, x: number, top: number, s: 1 | -1): BufferGeometry[] {
 
 export default defineAsset({
   id: "bett-links",
-  budget: { triangles: 70000, size: [1.76, 1.02, 1.1], tolerance: 0.12 },
+  budget: { triangles: 92000, size: [1.76, 1.02, 1.1], tolerance: 0.12 },
   build(kit) {
     kit.ambient({ distance: 0.3, growth: 0.05, detail: 0.15, ground: true, wall: true });
     const wood = [...[-1, 1].flatMap((z) => [...post(kit, HEAD, z * SIDE, 0.98), ...post(kit, -HEAD, z * SIDE, 0.78)]), ...board(kit, HEAD, 0.92, -1), ...board(kit, -HEAD, 0.68, -1)];
     for (const z of [-1, 1]) wood.push(kit.place(kit.board(2 * HEAD - 0.05, 0.16, 0.032, { bevel: 0.007 }), { at: [0, 0.235, z * SIDE] }));
-    const mattress = kit.paint(kit.place(kit.refine(kit.bevelBox(1.58, 0.17, 0.84, { bevel: 0.035, segments: 4 }), 0.12), { at: [0, TOP - 0.093, 0] }), { tone: -0.5, dirt: 0.15 });
+    const mattress = kit.paint(kit.place(kit.refine(kit.bevelBox(1.58, 0.17, 0.84, { bevel: 0.035, segments: 4 }), 0.12), { at: [0, TOP - 0.093, 0] }), { tone: -0.3, dirt: 0.85 });
     // Webstreifen quer über die Decke, dunkler Saum
     const wool = blanket(kit, -0.785, 0.4), stripe = (x: number) => [-0.62, -0.55, -0.33, 0.06, 0.27].some((at, i) => Math.abs(x - at) < (i === 1 ? 0.012 : 0.024));
-    kit.paint(wool, { tone: -0.32 });
+    kit.paint(wool, { tone: 0.05 });
     kit.paint(wool, { tone: -0.95, where: ([x]) => (stripe(x) ? 1 : 0) });
     kit.paint(wool, { wear: 0.5, where: ([x, y, z]) => Math.max(0, 1 - Math.hypot((x - 0.1) / 0.5, (z - 0.4) / 0.12, (y - TOP) / 0.1)) });
-    const sheet = kit.paint(blanket(kit, 0.36, 0.5, { hang: 0.2, lift: 0.021, seed: 3, nu: 20, nv: 70 }), { tone: 0.55 }), linen = pillow(kit, [0.58, TOP + 0.075, -0.01], 4);
+    const sheet = kit.paint(blanket(kit, 0.36, 0.5, { hang: 0.2, lift: 0.021, seed: 3, nu: 20, nv: 70 }), { tone: 0.55 }), linen = pillow(kit, [0.52, TOP + 0.075, -0.01], 4);
     const shawl = kit.paint(blanket(kit, -0.7, -0.3, { hang: 0.2, lift: 0.024, seed: 7, nu: 56, nv: 84 }), { tone: -0.25 });
     const own = (g: BufferGeometry) => { g.userData.painted = true; return g; }, at: V3 = [0, 0, 0];
     return kit.group(
       kit.mesh(kit.merge(wood.map((g) => walnut(kit, g, -0.1))), "holz-dunkel"),
-      kit.mesh(own(mattress), "papier"),
+      kit.mesh(own(mattress), "stein"),
+      // Leinen gibt es als Material nicht: Kalk auf `stein` ist hell, matt und rau genug dafür.
       // Eigene Knoten: Decke, Kissen und Laken liegen aufeinander und würden sich sonst schwarz verdecken.
       kit.pivot("decke", at, kit.mesh(own(wool), "samt")),
-      kit.pivot("leinen", at, kit.mesh(own(kit.paint(kit.merge(sheet, linen), { tone: 0.6 })), "papier")),
-      kit.part("wolltuch", kit.mesh(own(shawl), "stoff")),
+      kit.pivot("leinen", at, kit.mesh(own(kit.paint(kit.merge(sheet, linen), { tone: -0.2, dirt: 1 })), "stein")),
+      kit.part("wolltuch", kit.mesh(own(shawl), "papier")),
     );
   },
 });

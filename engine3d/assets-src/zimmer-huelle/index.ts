@@ -45,34 +45,42 @@ function weather(kit: Kit, side: Side, g: BufferGeometry): BufferGeometry {
   return wall(g);
 }
 
-function walls(kit: Kit) {
-  const faces: BufferGeometry[] = [], bricks: BufferGeometry[] = [], wood: BufferGeometry[] = [];
-  const stand = (side: Side, g: BufferGeometry) => Object.assign(kit.place(g, STAND[side]), { userData: { ...g.userData } });
-  const niches = [NICHE.vita, NICHE.regina].map((x) => nicheOutline(x));
-  for (const side of ["back", "left", "right", "front"] as const) {
-    const back = side === "back", length = back || side === "front" ? W : FRONT;
-    const outline: V2[] = back
-      ? [[-LAP, -SUNK], [DOOR.x - DOOR.half, -SUNK], [DOOR.x - DOOR.half, DOOR.height], [DOOR.x + DOOR.half, DOOR.height], [DOOR.x + DOOR.half, -SUNK], [W + LAP, -SUNK], [W + LAP, H + 0.04], [-LAP, H + 0.04]]
-      : box(-LAP, length + LAP, -SUNK, H + 0.04);
-    const { face, edges, bricks: core } = plaster(kit, outline, back ? [windowHole(), ...niches] : [], PATCHES[side], side === "front" ? 1.2 : 0.16);
-    faces.push(stand(side, weather(kit, side, back || side === "front" ? face : uneven(kit, face, [length, H], side.length))), ...edges.map((g) => stand(side, wall(g))));
-    bricks.push(...core.map((g) => stand(side, wall(kit.paint(g, { tone: -0.45, dirt: 0.25 })))));
-    if (side === "front") continue;
-    const runs = back ? [{ from: POSTS[0] + 0.075, to: POSTS[1] - 0.075 }] : [{ from: 0.02, to: length }];
-    wood.push(...runs.flatMap((r) => dado(kit, r, side)).map((g) => stand(side, g)));
-  }
-  // Laibung und Rückwand der Nischen, die Sohle ist ein Brett
-  for (const [i, o] of niches.entries()) {
-    const hollow = kit.merge(rim(o, [0.001, -0.08, -NICHE.depth]), kit.place(sheet(kit, o, [], 0.14), { at: [0, 0, -NICHE.depth] }));
-    faces.push(wall(kit.paint(hollow, { tone: i ? -0.7 : -0.35, dirt: i ? 0.2 : 0.05 })));
-    wood.push(kit.place(kit.board(NICHE.width + 0.12, 0.028, NICHE.depth + 0.05, { bevel: 0.007 }), { at: [i ? NICHE.regina : NICHE.vita, NICHE.sill - 0.012, -NICHE.depth / 2 + 0.03] }));
-  }
-  return { faces, bricks, wood };
+type Parts = { faces: BufferGeometry[]; bricks: BufferGeometry[]; wood: BufferGeometry[] };
+const LINTEL: V2[] = [[-LAP, -SUNK], [DOOR.x - DOOR.half, -SUNK], [DOOR.x - DOOR.half, DOOR.height], [DOOR.x + DOOR.half, DOOR.height], [DOOR.x + DOOR.half, -SUNK], [W + LAP, -SUNK], [W + LAP, H + 0.04], [-LAP, H + 0.04]];
+const lengthOf = (side: Side) => (side === "back" || side === "front" ? W : FRONT);
+const outlineOf = (side: Side): V2[] => (side === "back" ? LINTEL : box(-LAP, lengthOf(side) + LAP, -SUNK, H + 0.04));
+/** Nur die Seitenwände sind wellig: An der Rückwand schließen Fenster, Nischen und Tür bündig an. */
+const isSide = (side: Side) => side === "left" || side === "right";
+
+/** Eine Wand mit Putz, freiliegenden Ziegeln und Getäfel. Die Vorderwand sieht man nur beim Drehen, sie bleibt schlicht. */
+function oneWall(kit: Kit, side: Side, holes: V2[][], { faces, bricks, wood }: Parts): void {
+  const stand = (g: BufferGeometry) => Object.assign(kit.place(g, STAND[side]), { userData: { ...g.userData } }), length = lengthOf(side);
+  const { face, edges, bricks: core } = plaster(kit, outlineOf(side), holes, PATCHES[side], side === "front" ? 1.2 : 0.16);
+  faces.push(stand(weather(kit, side, isSide(side) ? uneven(kit, face, [length, H], side.length) : face)), ...edges.map((g) => stand(wall(g))));
+  bricks.push(...core.map((g) => stand(wall(kit.paint(g, { tone: -0.45, dirt: 0.25 })))));
+  if (side === "front") return;
+  const run = side === "back" ? { from: POSTS[0] + 0.075, to: POSTS[1] - 0.075 } : { from: 0.02, to: length };
+  wood.push(...dado(kit, run, side).map(stand));
+}
+
+/** Laibung und Rückwand einer Nische, die Sohle ist ein Brett. Eine volle Nische ist dunkler und staubiger. */
+function hollow(kit: Kit, x: number, full: boolean, { faces, wood }: Parts): void {
+  const o = nicheOutline(x), inside = kit.merge(rim(o, [0.001, -0.08, -NICHE.depth]), kit.place(sheet(kit, o, [], 0.14), { at: [0, 0, -NICHE.depth] }));
+  faces.push(wall(kit.paint(inside, full ? { tone: -0.7, dirt: 0.2 } : { tone: -0.35, dirt: 0.05 })));
+  wood.push(kit.place(kit.board(NICHE.width + 0.12, 0.028, NICHE.depth + 0.05, { bevel: 0.007 }), { at: [x, NICHE.sill - 0.012, -NICHE.depth / 2 + 0.03] }));
+}
+
+function walls(kit: Kit): Parts {
+  const parts: Parts = { faces: [], bricks: [], wood: [] };
+  for (const side of ["back", "left", "right", "front"] as const) oneWall(kit, side, side === "back" ? [windowHole(), nicheOutline(NICHE.vita), nicheOutline(NICHE.regina)] : [], parts);
+  hollow(kit, NICHE.vita, false, parts);
+  hollow(kit, NICHE.regina, true, parts);
+  return parts;
 }
 
 export default defineAsset({
   id: "zimmer-huelle",
-  budget: { triangles: 90000, size: [6.6, 3.5, 6.9], tolerance: 0.4 },
+  budget: { triangles: 147000, size: [6.6, 3.5, 6.9], tolerance: 0.4 },
   build(kit) {
     kit.ambient({ distance: 0.4, growth: 0.06, detail: 0.2, ground: false, wall: false });
     const { faces, bricks, wood } = walls(kit), boards = floor(kit), length = FRONT + 0.8;

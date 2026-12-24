@@ -47,7 +47,7 @@ export function certificates(kit: Kit): Object3D[] {
     for (let k = 0; k < 6; k++) ink.push(set(kit.place(kit.bevelBox(w * (k ? 0.62 - (k % 3) * 0.07 : 0.4), k ? 0.0035 : 0.011, 0.001, { bevel: 0, rim: 0 }), { at: [0, h * (0.33 - k * 0.095), 0.0038] })));
     seals.push(set(kit.place(kit.lathe([[0, 0], [0.017, 0], [0.019, 0.003], [0.012, 0.005], [0, 0.005]], { segments: 14 }), { at: [w * 0.24, -h * 0.34, 0.003], rotate: [90, 0, 0] })));
   });
-  return [kit.mesh(kit.merge(frames), "gold"), kit.mesh(kit.merge(sheets), "papier"), kit.mesh(kit.merge(ink), "tafel", { castShadow: false }), kit.mesh(kit.merge(seals), "wachs", { castShadow: false })];
+  return [kit.mesh(kit.paint(kit.merge(frames), { dirt: 0.6, tone: -0.6 }), "gold"), kit.mesh(kit.merge(sheets), "papier"), kit.mesh(kit.merge(ink), "tafel", { castShadow: false }), kit.mesh(kit.merge(seals), "wachs", { castShadow: false })];
 }
 
 /** Auf Vitas Seite blieben nur Nägel und helle Flecken, wo der Putz nie Ruß abbekam */

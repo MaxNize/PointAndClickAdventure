@@ -39,8 +39,8 @@ export function blanket(kit: Kit, x0: number, x1: number, { hang = 0.27, lift = 
   return cloth(nv, nu, (v, u) => {
     const skew = 0.018 * Math.sin(v * 5 + seed), x = x0 + (x1 - x0) * u + skew * v, s = v * total, [y, z, over] = across(s, hang);
     const crease = 1 - Math.abs(2 * noise(x * 5.2 + s * 3.1, s * 4.4 - x * 1.7, seed) - 1), fine = noise(x * 13, s * 11, seed + 4) - 0.5;
-    const nap = 0.016 * crease ** 5 + 0.007 * fine, dent = 0.026 * Math.exp(-(((x - 0.05) / 0.42) ** 2) - ((z + 0.06) / 0.24) ** 2);
-    const wide = x * 23 + 2.2 * noise(x * 3, seed, 2), fold = over * (0.022 * Math.sin(wide) + 0.012 * Math.sin(x * 51 + seed)) * (0.55 + 0.9 * noise(x * 2.4, 3, seed));
+    const nap = 0.024 * crease ** 4 + 0.007 * fine, dent = 0.026 * Math.exp(-(((x - 0.05) / 0.42) ** 2) - ((z + 0.06) / 0.24) ** 2);
+    const wide = x * 23 + 2.2 * noise(x * 3, seed, 2), fold = over * (0.036 * Math.sin(wide) + 0.016 * Math.sin(x * 51 + seed)) * (0.55 + 0.9 * noise(x * 2.4, 3, seed));
     const hem = over * 0.035 * (noise(x * 2.2, 8, seed) - 0.5), top = 1 - smooth(over * 3);
     return [x + over * 0.01 * Math.cos(wide), y + lift + (nap - dent) * top + hem, z + lift + over * 0.02 + fold + nap * (1 - top)];
   });

@@ -22,7 +22,7 @@ export const seen = (x: number, y: number, z: number): V3 => {
 /** Größe in der Öffnung → Größe in der Tiefe z */
 export const scaleAt = (z: number) => (EYE[2] - z) / EYE[2];
 /** Die Kamera reicht 60 m weit (startGame.ts), deshalb endet die Kulisse hier. */
-export const SKY = -46, HORIZON = 0.4, SUN: V2 = [0.23, 0.52], MOON: V2 = [0.29, 1.2], STONE: V2 = [-0.27, 0.36];
+export const SKY = -46, HORIZON = 0.4, SUN: V2 = [0.23, 0.52], MOON: V2 = [0.29, 1.2], STONE: V2 = [-0.17, 0.36];
 
 const PALETTE = {
   tag: { stops: [[-9, 0xffdfa6], [0, 0xffd592], [1.1, 0xf6b26e], [3, 0xd98058], [6, 0x9a4e4a], [11, 0x5c3044], [20, 0x3a2038]], haze: 0xf0a868, near: 0x2c1a20, town: 0x7a4038, stone: 0x5a2e30, lamp: 0xffd890, lit: 0.16, rim: 0xffcf88 },
@@ -56,8 +56,8 @@ function skyTone(kit: Kit, hour: Hour, [x, y]: V3): Tone {
   const { stops, rim } = PALETTE[hour], [, base] = seen(0, HORIZON, SKY), h = (y - base) * 1.25, k = Math.max(1, stops.findIndex(([at]) => at > h)), [a, from] = stops[k - 1], [b, to] = stops[k];
   let tone = mix(rgb(from), rgb(to), (h - a) / (b - a));
   // Lange Wolkenbänder, von unten beleuchtet
-  const band = kit.noise(x * 0.055 + 3, h * 0.62, hour === "tag" ? 1 : 5), cloud = clamp((band - 0.52) * 5) * clamp(h / 1.2) * clamp((16 - h) / 8);
-  tone = mix(tone, mix(rgb(hour === "tag" ? 0x8a3f48 : 0x1e1a38), rgb(rim), clamp((kit.noise(x * 0.055 + 3, (h - 0.35) * 0.62, hour === "tag" ? 1 : 5) < band ? 0.5 : 0) - h * 0.03)), cloud * 0.62);
+  const band = kit.noise(x * 0.13 + 3, h * 0.8, hour === "tag" ? 1 : 5), cloud = clamp((band - 0.5) * 4) * clamp(h / 1.2) * clamp((16 - h) / 8);
+  tone = mix(tone, mix(rgb(hour === "tag" ? 0x8a3f48 : 0x1e1a38), rgb(rim), (kit.noise(x * 0.13 + 3, (h - 0.35) * 0.8, hour === "tag" ? 1 : 5) < band ? 0.5 : 0.1)), cloud * 0.62);
   const [sx, sy] = seen(...(hour === "tag" ? SUN : MOON), SKY), d = Math.hypot((x - sx) * 0.75, y - sy);
   return mix(tone, rgb(hour === "tag" ? 0xfff0c0 : 0x8f94c8), Math.exp(-d * (hour === "tag" ? 0.42 : 0.7)) * (hour === "tag" ? 0.85 : 0.5));
 }
@@ -105,15 +105,15 @@ function stone(kit: Kit, p: Painting, hour: Hour): BufferGeometry[] {
   return cracks.map((line) => kit.tube(line.map(([x, y]) => seen(STONE[0] + x, STONE[1] + y, z + 0.1)), 0.0016 * scaleAt(z), { radial: 5, bend: 0.01 }));
 }
 
-/** Turm der Akademie, zum Greifen nah am rechten Rand. Er gibt der Ferne ihren Maßstab. */
+/** Turm der Akademie, zum Greifen nah am linken Rand. Er gibt der Ferne ihren Maßstab. */
 function tower(p: Painting, hour: Hour): void {
-  const c = PALETTE[hour], dark = rgb(c.near), haze = rgb(c.haze), z = -13, x0 = 0.43, x1 = 0.66, fog = (q: V3) => mix(dark, haze, 0.22 * clamp((q[1] - seen(0, 0, z)[1]) / 2));
+  const c = PALETTE[hour], dark = rgb(c.near), haze = rgb(c.haze), z = -13, x0 = -0.52, x1 = -0.36, fog = (q: V3) => mix(dark, haze, 0.22 * clamp((q[1] - seen(0, 0, z)[1]) / 2));
   p.poly([seen(x0, -0.7, z), seen(x1, -0.7, z), seen(x1, 0.78, z), seen(x0, 0.78, z)], fog);
   p.poly([seen(x0 - 0.02, 0.77, z + 0.1), seen(x1 + 0.02, 0.77, z + 0.1), seen(x1 + 0.02, 0.8, z + 0.1), seen(x0 - 0.02, 0.8, z + 0.1)], dark);
   p.poly([seen(x0 - 0.03, 0.8, z), seen(x1 + 0.03, 0.8, z), seen((x0 + x1) / 2, 1.42, z)], mix(dark, haze, 0.12));
-  p.poly([seen(x0 - 0.03, 0.8, z + 0.02), seen(x0 - 0.024, 0.8, z + 0.02), seen((x0 + x1) / 2, 1.42, z + 0.02), seen((x0 + x1) / 2, 1.43, z + 0.02)], mix(rgb(c.rim), haze, 0.3));
-  p.poly([seen(x0, -0.7, z + 0.02), seen(x0 + 0.005, -0.7, z + 0.02), seen(x0 + 0.005, 0.77, z + 0.02), seen(x0, 0.77, z + 0.02)], mix(rgb(c.rim), dark, 0.35));
-  for (const [x, y] of [[0.5, 0.55], [0.5, 0.2]] as const) p.poly([seen(x, y, z + 0.05), seen(x + 0.028, y, z + 0.05), seen(x + 0.028, y + 0.055, z + 0.05), seen(x + 0.014, y + 0.075, z + 0.05), seen(x, y + 0.055, z + 0.05)], mix(rgb(c.lamp), dark, hour === "tag" ? 0.25 : 0));
+  p.poly([seen(x1 + 0.024, 0.8, z + 0.02), seen(x1 + 0.03, 0.8, z + 0.02), seen((x0 + x1) / 2, 1.43, z + 0.02), seen((x0 + x1) / 2, 1.42, z + 0.02)], mix(rgb(c.rim), haze, 0.3));
+  p.poly([seen(x1 - 0.005, -0.7, z + 0.02), seen(x1, -0.7, z + 0.02), seen(x1, 0.77, z + 0.02), seen(x1 - 0.005, 0.77, z + 0.02)], mix(rgb(c.rim), dark, 0.35));
+  for (const [x, y] of [[-0.455, 0.55], [-0.455, 0.2]] as const) p.poly([seen(x, y, z + 0.05), seen(x + 0.028, y, z + 0.05), seen(x + 0.028, y + 0.055, z + 0.05), seen(x + 0.014, y + 0.075, z + 0.05), seen(x, y + 0.055, z + 0.05)], mix(rgb(c.lamp), dark, hour === "tag" ? 0.25 : 0));
 }
 
 function stars(kit: Kit, p: Painting): void {
