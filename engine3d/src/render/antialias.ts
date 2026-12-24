@@ -2,8 +2,8 @@
 // Bildpunkts und mitteln über den Verlauf. Sie unterscheiden sich darin, wie lange sie am Verlauf festhalten:
 // - `fsr` (im Spiel, bei jeder Hochskalierung): `@pmndrs/upscaler`, nach AMDs FSR 3 gebaut. Nur WebGPU.
 // - `traa` (Ersatz ohne WebGPU, siehe `usableFilter`): TRAA von three, 5 bis 30 % vom neuen Bild. Kann nicht hochskalieren, deshalb immer nativ (`usableScale`).
-import type { Camera, Matrix4, Node, NodeFrame, PassNode, PerspectiveCamera, TextureNode, WebGPURenderer } from "three/webgpu";
-import { velocity as motion } from "three/tsl";
+import { Texture, type Camera, type Matrix4, type Node, type NodeFrame, type PassNode, type PerspectiveCamera, type TextureNode, type WebGPURenderer } from "three/webgpu";
+import { int, mix, passTexture, velocity as motion } from "three/tsl";
 import { traa } from "three/addons/tsl/display/TRAANode.js";
 import { upscale } from "@pmndrs/upscaler/three";
 import { improveFsr } from "./fsrProgram.ts";
@@ -15,6 +15,8 @@ export type Antialias = (typeof ANTIALIAS)[number];
 
 export type Smoothing = {
   image: TextureNode | Node<"vec4">;
+  /** Dasselbe Bild an einer anderen Stelle, für die Bewegungsunschärfe */
+  at(uv: Node<"vec2">): Node<"vec4">;
   /** Verlauf vergessen, nach einem Schnitt. Nur `fsr` kann das. */
   cut(): void;
   /** Alle Programme stehen, und der Verlauf ist gefüllt. Vorher kommt das ungeglättete Bild durch. Wirft, wenn das Übersetzen scheitert. */
@@ -37,7 +39,7 @@ export const usableFilter = (renderer: WebGPURenderer, wanted: Antialias): Antia
 export const usableScale = (renderer: WebGPURenderer, wanted: UpscaleName): UpscaleName => (usableFilter(renderer, "fsr") === "fsr" ? wanted : "native");
 
 type Upscaler = { settings: Record<string, number | boolean>; readonly isReady: boolean; prepare(): Promise<void>; resetHistory(): void };
-type UpscalerNode = Node<"vec4"> & { upscaler: Upscaler | null; updateBefore(frame: NodeFrame): void };
+type UpscalerNode = Node<"vec4"> & { upscaler: (Upscaler & { outputTexture: Texture }) | null; _textureNode: TextureNode; _readyUniform: Node<"float">; updateBefore(frame: NodeFrame): void };
 
 function createFsr({ image, scenePass, camera, sharpness = 0 }: Options): Smoothing {
   // Der Bewegungsknoten gehört allen Ketten. Beim Umbau setzt der andere Filter dessen Projektion nach jedem Bild zurück,
@@ -47,11 +49,13 @@ function createFsr({ image, scenePass, camera, sharpness = 0 }: Options): Smooth
   const uncovered = new UncoveredNode(scenePass, camera as PerspectiveCamera);
   const node = upscale(image as never, depth as never, velocity as never, camera as never, { velocityNode: source as never, reactive: uncovered.getTextureNode() as never }) as unknown as UpscalerNode;
   const setup = node.setup.bind(node), dispatch = node.updateBefore.bind(node);
+  // Das Paket legt diesen Knoten erst beim Übersetzen an. `at` braucht ihn vorher, das Bild dazu kommt in `setup`.
+  const picture = (node._textureNode = passTexture(node as unknown as PassNode, new Texture()) as unknown as TextureNode);
   let frames = 0, error: unknown, asked = false, gone = false;
   node.setup = (b) => {
     improveFsr((b.renderer as unknown as { backend: { device: GPUDevice } }).backend.device);
     const out = setup(b), { upscaler } = node;
-    if (upscaler) Object.assign(upscaler.settings, FSR, { sharpness });
+    if (upscaler) { Object.assign(upscaler.settings, FSR, { sharpness }); picture.value = upscaler.outputTexture; }
     if (upscaler && !asked) {
       asked = true;
       upscaler.prepare().catch((e: unknown) => { if (!gone) { error = e; broken.add(b.renderer as WebGPURenderer); } });
@@ -61,6 +65,7 @@ function createFsr({ image, scenePass, camera, sharpness = 0 }: Options): Smooth
   node.updateBefore = (frame) => { if (node.upscaler?.isReady) frames++; dispatch(frame); };
   return {
     image: node,
+    at: (uv) => mix(image.sample(uv).level(int(0)), picture.sample(uv).level(int(0)), node._readyUniform) as unknown as Node<"vec4">,
     cut() { node.upscaler?.resetHistory(); uncovered.forget(); },
     ready() { if (error) throw error; return frames >= FSR.maxAccumulation; },
     dispose() { gone = true; motion.setProjectionMatrix(null as never); node.dispose(); uncovered.dispose(); },
@@ -70,5 +75,6 @@ function createFsr({ image, scenePass, camera, sharpness = 0 }: Options): Smooth
 export function createSmoothing(kind: Antialias, options: Options): Smoothing {
   if (kind === "fsr") return createFsr(options);
   const { image, scenePass, camera } = options, node = traa(image, scenePass.getTextureNode("depth"), scenePass.getTextureNode("velocity"), camera);
-  return { image: (node as unknown as { getTextureNode(): TextureNode }).getTextureNode(), cut() {}, ready: () => true, dispose: () => node.dispose() };
+  const picture = (node as unknown as { getTextureNode(): TextureNode }).getTextureNode();
+  return { image: picture, at: (uv) => picture.sample(uv).level(int(0)) as unknown as Node<"vec4">, cut() {}, ready: () => true, dispose: () => node.dispose() };
 }
