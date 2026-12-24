@@ -1,5 +1,6 @@
 // Vertragsprüfung einer GLB (docs/vertrag/asset.md). Liest die Datei selbst, ohne three, damit sie auch findet, was ein
-// Lader stillschweigend heilt. `checkGlb` gibt die Verstöße als Text zurück, am Ende steht der Fehlercode in Klammern.
+// Lader stillschweigend heilt. `checkGlb` gibt Verstöße (`errors`) und Hinweise (`hints`) als Text zurück, am Ende steht
+// der Code in Klammern.
 import { MATERIAL_NAMES, MATERIAL_PREFIX } from "../../src/materials/names.ts";
 
 const PREFIXES = ["part", "hotspot", "pivot", "emit", "light", "anchor"];
@@ -29,9 +30,9 @@ const apply = (m, x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x 
 
 /** `budget` wie in `AssetDef`. */
 export function checkGlb(bytes, budget) {
-  const errors = [], say = (code, text) => { const line = `${text} (${code})`; if (!errors.includes(line)) errors.push(line); };
+  const errors = [], hints = [], say = (code, text) => { const line = `${text} (${code})`; if (!errors.includes(line)) errors.push(line); };
   let glb;
-  try { glb = readGlb(bytes); } catch (e) { return { errors: [`GLB nicht lesbar: ${e.message} (asset.unreadable)`], triangles: 0 }; }
+  try { glb = readGlb(bytes); } catch (e) { return { errors: [`GLB nicht lesbar: ${e.message} (asset.unreadable)`], hints, triangles: 0 }; }
   const { json, read } = glb, min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity], names = new Set();
   let triangles = 0;
   if (json.images?.length || json.textures?.length) say("asset.texture", "Textur in der GLB");
@@ -122,9 +123,10 @@ export function checkGlb(bytes, budget) {
   if (!triangles) say("asset.empty", "keine sichtbare Fläche");
   const size = max.map((v, i) => v - min[i]);
   if (budget) {
-    if (triangles > budget.triangles) say("asset.heavy", `${triangles} Dreiecke, Budget ist ${budget.triangles}`);
+    // Nur ein Hinweis: Ob ein Raum zu teuer ist, entscheidet die gemessene Leistung (docs/vertrag/leistung.md).
+    if (triangles > budget.triangles) hints.push(`${triangles} Dreiecke, Budget ist ${budget.triangles} (asset.heavy)`);
     const tolerance = budget.tolerance ?? 0.05;
     size.forEach((v, i) => { if (!(Math.abs(v - budget.size[i]) <= tolerance)) say("asset.size", `Maß ${"xyz"[i]} ist ${v.toFixed(3)} m, Soll ${budget.size[i]} ± ${tolerance}`); });
   }
-  return { errors, triangles, size };
+  return { errors, hints, triangles, size };
 }
