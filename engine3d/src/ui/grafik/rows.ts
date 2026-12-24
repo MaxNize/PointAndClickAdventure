@@ -37,6 +37,7 @@ export const COLUMNS: readonly (readonly Group[])[] = [
   [
     { title: "Material und Effekte", rows: [
       { from: "grafik", key: "ssr", label: "Spiegelungen (SSR)", choices: ONOFF, hint: "auf Boden, Öl und Metall" },
+      { from: "grafik", key: "floor", label: "Spiegelnder Boden", choices: ONOFF, hint: "wo er poliert ist, samt Figuren" },
       { from: "grafik", key: "glass", label: "Glas", choices: ONOFF, hint: "bricht das Bild dahinter" },
       { from: "grafik", key: "sheen", label: "Samt", choices: ONOFF, hint: "schimmert im Licht" },
       { from: "grafik", key: "heat", label: "Hitzeflimmern", choices: ONOFF, hint: "über Kessel und Dampf" },

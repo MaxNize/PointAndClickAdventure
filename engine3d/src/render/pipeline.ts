@@ -17,6 +17,7 @@ import { createTargetHolder } from "./holdTargets.ts";
 import type { Quality } from "./quality.ts";
 import type { ContactSource } from "./contact.ts";
 import { sortOpaque } from "./drawOrder.ts";
+import type { FloorEffects, FloorSource } from "./floorMirror.ts";
 import { drawnOverlay } from "./overlayNode.ts";
 import { shadowBox, type ShaftSource } from "./shafts.ts";
 import { moveVelocityToVertices } from "./velocity.ts";
@@ -55,6 +56,8 @@ export type PipelineHooks = {
   addOverlay(node: Node<"vec4">, options?: { draw?: () => void; graded?: boolean }): () => void;
   /** Bildstimmung ab dem nächsten Bild. Nur Werte, kein neues Programm. Setzt features/mood. */
   setGrading(grading: Grading): void;
+  /** Teilchen mit eigenem Durchgang, die auch im Spiegelbild des Bodens stehen sollen. In jedem Bild neu gefragt. */
+  setFloorEffects(effects: (() => Omit<FloorEffects, "depth">) | undefined): void;
 };
 
 export type Pipeline = PipelineHooks & {
@@ -69,6 +72,8 @@ export type Pipeline = PipelineHooks & {
   setShafts(source: ShaftSource | undefined): void;
   /** Welches Licht Kontaktschatten wirft. Nur Werte. `undefined`: keine, ohne Kosten. */
   setContact(source: ContactSource | undefined): void;
+  /** Welcher Boden den Raum spiegelt. Nur Werte. `undefined`: keiner, ohne Kosten. */
+  setFloor(source: FloorSource | undefined): void;
   /** Kantenfilter bereit. Vorher zeigt `render` das ungeglättete Bild, deshalb wartet das Laden darauf. */
   readonly smoothed: boolean;
   dispose(): void;
@@ -104,6 +109,7 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
   };
   let shafts: ShaftSource | undefined = sun && shadowBox(sun), contact: ContactSource | undefined = shafts && { ...shafts, glow: shafts.lamp };
 
+  let floor: FloorSource | undefined, floorEffects: (() => Omit<FloorEffects, "depth">) | undefined;
   if (!noTemporal) moveVelocityToVertices();
   // Je Satz von Zielen genau ein Knoten: three merkt sich die Programme unter seiner Nummer.
   const nodes = new Map<boolean, MRTNode | null>();
@@ -148,7 +154,7 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
   };
   const wantsFull = (q: Quality) => q.normals || needsNormals(q);
   const create = (quality: Quality, scenePass: PassNode, full: boolean): Version => {
-    const version = { quality, full, scenePass, chain: build({ scenePass, camera, controls, quality, shafts: () => shafts, contact: () => contact, noTemporal, debug }), post: new RenderPipeline(renderer) };
+    const version = { quality, full, scenePass, chain: build({ scenePass, camera, controls, quality, shafts: () => shafts, contact: () => contact, floor: () => floor, floorEffects: () => floorEffects && { ...floorEffects(), depth: sceneDepth }, noTemporal, debug }), post: new RenderPipeline(renderer) };
     compose(version);
     return version;
   };
@@ -250,6 +256,8 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
     },
     setShafts(source) { shafts = source; },
     setContact(source) { contact = source; },
+    setFloor(source) { floor = source; },
+    setFloorEffects(effects) { floorEffects = effects; },
     setGrading(grading) { if (grade) grade.set(grading); },
     addOverlay(image, { draw: paint, graded = true } = {}) {
       const layer = { node: paint ? drawnOverlay(image, steady(paint)) : image, graded };

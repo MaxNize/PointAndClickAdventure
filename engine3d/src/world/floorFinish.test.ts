@@ -1,0 +1,29 @@
+// Polierter Boden in den Raumdaten: `floor` in world3d.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { composeRooms } from "./room3d.ts";
+import { worlds } from "./testWorld.ts";
+
+const base = () => JSON.parse(fs.readFileSync(fileURLToPath(new URL("../../world3d/maschinenraum/base.json", import.meta.url)), "utf8"));
+const compose = (floor: unknown, more: Record<string, object> = {}) => {
+  const { rooms, issues } = composeRooms({ "world3d/maschinenraum/base.json": base(), "world3d/maschinenraum/effekte.json": { schemaVersion: 1, floor }, ...more });
+  return { floor: rooms.get("maschinenraum")?.room.floor, issues: issues.map((i) => `${i.code} ${i.path ?? ""}`) };
+};
+
+test("FA-E-33: `floor` steht in effekte.json, denn am gebackenen Licht ändert die Politur nichts", () => {
+  assert.deepEqual(compose({ polish: 0.8, wiped: 1, reflect: "alles" }), { floor: { polish: 0.8, wiped: 1, reflect: "alles" }, issues: [] });
+  assert.deepEqual(compose(undefined), { floor: undefined, issues: [] });
+});
+
+test("FA-E-33: Falsche Werte und ein zweiter Eintrag sind Fehler", () => {
+  assert.deepEqual(compose({ polish: 0.8, reflect: "möbel" }).issues, ["room3d.invalid floor.reflect"]);
+  assert.deepEqual(compose({ polish: 1.2 }).issues, ["room3d.invalid floor.polish"]);
+  assert.deepEqual(compose({ polish: 0, reflect: "alles" }).issues, ["room3d.invalid floor"]);
+  assert.deepEqual(compose({ polish: 0.5 }, { "world3d/maschinenraum/boden.json": { schemaVersion: 1, floor: { polish: 1 } } }).issues, ["room3d.duplicate-key floor"]);
+});
+
+test("FA-E-33: In der Demo spiegelt nur die Rotunde, alle anderen Böden bleiben, wie sie sind", () => {
+  assert.deepEqual([...worlds.values()].filter((w) => w.floor).map((w) => w.id), ["foyer"]);
+});

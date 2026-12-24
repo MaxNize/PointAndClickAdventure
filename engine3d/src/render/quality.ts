@@ -24,6 +24,8 @@ export type Quality = {
   dof: boolean;
   /** Bildraumspiegelung auf Boden, Öl und Metall, Maske: materials/mirror.ts */
   ssr: boolean;
+  /** Der Boden zeigt den Raum als Spiegelbild, wo world3d es sagt (floorMirror.ts). `scale`: Kantenlänge im Verhältnis zur Innenauflösung */
+  floor: { scale: number } | null;
   /** Kontaktschatten des Hauptlichts */
   contact: boolean;
   /** Bewegungsunschärfe für Gegenstände und Figuren, siehe motionBlur.ts */
@@ -39,15 +41,15 @@ export type UpscaleName = keyof typeof UPSCALE;
 export const QUALITY: Record<QualityName, Quality> = {
   mittel: {
     name: "mittel", renderScale: UPSCALE.balanced, normals: false, antialias: "fsr", sunShadow: { size: 1024, hz: 30 }, shadowSpots: 0,
-    ao: null, godrays: null, bloom: { scale: 0.5 }, dof: false, ssr: false, contact: false, motion: false, particles: 0.4,
+    ao: null, godrays: null, bloom: { scale: 0.5 }, dof: false, ssr: false, floor: null, contact: false, motion: false, particles: 0.4,
   },
   hoch: {
     name: "hoch", renderScale: UPSCALE.balanced, normals: true, antialias: "fsr", sunShadow: { size: 2048, hz: 0 }, shadowSpots: 1,
-    ao: { scale: 0.5, samples: 8 }, godrays: { scale: 0.5, steps: 24 }, bloom: { scale: 0.5 }, dof: true, ssr: true, contact: true, motion: true, particles: 1,
+    ao: { scale: 0.5, samples: 8 }, godrays: { scale: 0.5, steps: 24 }, bloom: { scale: 0.5 }, dof: true, ssr: true, floor: { scale: 0.5 }, contact: true, motion: true, particles: 1,
   },
   ultra: {
     name: "ultra", renderScale: UPSCALE.native, normals: true, antialias: "fsr", sunShadow: { size: 2048, hz: 0 }, shadowSpots: 2,
-    ao: { scale: 1, samples: 16 }, godrays: { scale: 0.5, steps: 48 }, bloom: { scale: 0.5 }, dof: true, ssr: true, contact: true, motion: true, particles: 1.5,
+    ao: { scale: 1, samples: 16 }, godrays: { scale: 0.5, steps: 48 }, bloom: { scale: 0.5 }, dof: true, ssr: true, floor: { scale: 0.5 }, contact: true, motion: true, particles: 1.5,
   },
 };
 

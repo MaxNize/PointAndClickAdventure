@@ -1,0 +1,59 @@
+// Liest das Spiegelbild des Bodens (floorMirror.ts) an einem Bildpunkt: weicher mit dem Abstand des Gespiegelten, leicht verzogen
+// von der Neigung der Fliesen. Alles in Blickachsen der Kamera.
+import type { Node } from "three/webgpu";
+import { abs, float, Fn, getViewPosition, If, int, luminance, mix, screenUV, smoothstep, vec2, vec3, vec4 } from "three/tsl";
+import type { FloorMirrorNode } from "./floorMirror.ts";
+
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+
+/** Bis hier wächst die Unschärfe mit dem Abstand, m */
+const FAR = 3;
+/** Unschärfe je Meter bei ganz mattem Boden, in Bildpunkten des Spiegelbilds */
+const BLUR = 7;
+/** So weit verzieht eine schiefe Fliese das Bild, je Meter Abstand */
+const RIPPLE = 0.035;
+/** Heller wird kein Punkt des Spiegelbilds, sonst stehen Glanzlichter als Krümel im Mosaik. */
+const CAP = 3;
+/** Senkrecht gestreckt wie auf jedem polierten Boden, waagrecht scharf */
+const STRETCH = 1.8;
+const TAPS = [[1, 0.4], [-0.4, 1], [-1, -0.4], [0.4, -1]] as const;
+
+const upIn = (floor: FloorMirrorNode): V3 => floor.toWorld.transpose().mul(vec4(0, 1, 0, 0)).xyz as unknown as V3;
+
+/** Anteil am Bild: von vorn wenig, streifend viel (Fresnel), matte Stellen kaum. `g`: Glanz */
+export const floorShare = (g: F, facing: F): F => facing.oneMinus().pow(5).mul(0.96).add(0.04).mul(1.9).mul(g.mul(g)).clamp(0, 0.85) as F;
+
+/** 1 auf dem Boden, für den das Spiegelbild gilt, sonst 0 */
+export const onFloor = (floor: FloorMirrorNode, at: V3, normal: V3): F =>
+  smoothstep(0.05, 0.03, abs(floor.toWorld.mul(vec4(at, 1)).y.sub(floor.height))).mul(smoothstep(0.6, 0.8, normal.dot(upIn(floor)))).mul(floor.on) as F;
+
+/** Stelle im Spiegelbild: Es steht seitenverkehrt, sonst deckt es sich mit dem Bild. */
+export const mirroredUv = (floor: FloorMirrorNode): V2 => vec2(screenUV.x.oneMinus(), screenUV.y).add(floor.shift) as V2;
+
+/** Farbe (mal Deckung) und Deckung des Spiegelbilds */
+export const floorSeen = (floor: FloorMirrorNode, on: F, at: V3, normal: V3, g: F): V4 => Fn(() => {
+  const result = vec4(0).toVar();
+  If(on.greaterThan(0), () => {
+    // Auf der Ebene ist der gespiegelte Punkt er selbst, nur x läuft andersherum.
+    const from = at.mul(vec3(-1, 1, 1)).toVar(), here = mirroredUv(floor).toVar(), up = upIn(floor).toVar();
+    const reachAt = (uv: V2) => (getViewPosition(uv, floor.far.sample(uv).r, floor.lens) as unknown as V3).sub(from).length().min(FAR) as unknown as F;
+    const lean = normal.sub(up.mul(normal.dot(up))).toVar();
+    const uv = here.sub(lean.xy.mul(RIPPLE).mul(reachAt(here)).div(at.z.negate().max(1))).toVar() as unknown as V2;
+    const reach = reachAt(uv).toVar(), level = reach.mul(g.oneMinus()).mul(BLUR).add(1).log2().clamp(0, 5).toVar();
+    const step = float(2).pow(level).mul(0.75).div(vec2(floor.picture.size(int(0) as never) as never)).mul(vec2(1 / STRETCH, STRETCH)) as V2;
+    const read = (p: V2) => {
+      const c = floor.picture.sample(p).level(level).toVar() as V4;
+      // Die Flammen liegen in einem eigenen Bild und nur, solange welche brennen.
+      If(floor.glowing.greaterThan(0), () => { const fire = floor.glow.sample(p).level(level).toVar(); c.assign(vec4(c.rgb.mul(fire.a.oneMinus()).add(fire.rgb), c.a.max(fire.a))); });
+      return vec4(c.rgb.mul(float(CAP).div(luminance(c.rgb).max(1e-4)).min(1)), c.a) as V4;
+    };
+    const sum = read(uv).toVar();
+    for (const [x, y] of TAPS) sum.addAssign(read(uv.add(step.mul(vec2(x, y))) as V2) as never);
+    sum.divAssign(TAPS.length + 1);
+    result.assign(vec4(sum.rgb, mix(sum.a, float(1), floor.whole)));
+  });
+  return result;
+})() as unknown as V4;

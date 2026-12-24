@@ -38,9 +38,10 @@ export function createGlowPass({ renderer, camera, pipeline, scale }: { renderer
     empty = !busy;
   };
   const remove = pipeline.addOverlay(vec4(image.rgb.div(cover).mul(exposure), cover) as unknown as Node<"vec4">, { draw });
+  pipeline.setFloorEffects(() => ({ scene, busy }));
   return {
     scene, size,
     prepare(now, amount) { busy = now; exposure.value = amount; },
-    dispose() { remove(); target.dispose(); },
+    dispose() { pipeline.setFloorEffects(undefined); remove(); target.dispose(); },
   };
 }

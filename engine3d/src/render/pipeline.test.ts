@@ -120,7 +120,7 @@ test("FA-E-33: Während einer Fahrt wartet der Umbau, und ein neuer Wunsch über
 });
 
 test("FA-E-33: Jeder Teil der Kette steht im Schlüssel", () => {
-  const { hoch } = QUALITY, keys = [hoch, { ...hoch, ao: null }, { ...hoch, godrays: null }, { ...hoch, bloom: null }, { ...hoch, dof: false }, { ...hoch, ssr: false }, { ...hoch, contact: false }].map(chainKey);
+  const { hoch } = QUALITY, keys = [hoch, { ...hoch, ao: null }, { ...hoch, godrays: null }, { ...hoch, bloom: null }, { ...hoch, dof: false }, { ...hoch, ssr: false }, { ...hoch, floor: null }, { ...hoch, contact: false }].map(chainKey);
   assert.equal(new Set(keys).size, keys.length);
   assert.equal(chainKey({ ...hoch, renderScale: 0.5 }), chainKey(hoch));
 });

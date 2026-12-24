@@ -35,6 +35,7 @@ import { applyGraphics, createCalm } from "./graphicsControl.ts";
 import { browserStorage, createGraphicsStore } from "./graphicsStore.ts";
 import { trackInteractions } from "./interactions.ts";
 import { createContactLight } from "./contactLight.ts";
+import { createFloorMirror } from "./floorMirror.ts";
 import { createLightShafts } from "./lightShafts.ts";
 import type { GameOptions } from "./options.ts";
 import { PLAYERS, type PlayerStore } from "./playerStore.ts";
@@ -90,7 +91,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const transit = createTransit({ host, stage, actors, camera, view, events, ready: (room) => warmup.ready(room) });
   const viewState: ViewState = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0, sway: NEUTRAL.sway };
   const pipeline = createPipeline({ renderer, scene, camera, quality: qualityOf(graphics.values, options.antialias), noTemporal: options.antialias === "aus", ...(options.mood === "aus" && { grade: false }), calm: createCalm({ runtime, transit, camera }) });
-  const lightShafts = createLightShafts(stage, pipeline), contactLight = createContactLight(stage, pipeline), highlight = createHighlight({ renderer, camera, pipeline });
+  const lightShafts = createLightShafts(stage, pipeline), contactLight = createContactLight(stage, pipeline), floorMirror = createFloorMirror(stage, pipeline), highlight = createHighlight({ renderer, camera, pipeline });
   const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: viewState, actor: actors.view, baked: await baked };
   const interactions = trackInteractions(host, events, actors.faceTarget);
 
@@ -139,6 +140,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     stage.show([...shown, room], { all: true });
     actors.refresh();
     features.update({ dt: 0, time });
+    floorMirror();
     pipeline.render();
     stage.show(shown);
     actors.refresh();
@@ -152,6 +154,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     reveal: (room) => new Promise((done) => previews.push({ room, done })),
   }, (share) => onProgress(0.7 + 0.25 * share, "Das Licht wird eingestellt"));
   warmup.after(surface);
+  floorMirror();
   // Mindestens zwei Bilder, dazu so viele, bis der Kantenfilter übersetzt und sein Verlauf gefüllt ist.
   // Im ersten zeichnen auch dunkle Lampen ihre Schattenkarte: Den Startraum wärmt sonst niemand mit Schatten auf.
   for (let i = 0; i < 2 || !pipeline.smoothed; i++) { highlight.update(1); features.update({ dt: 0, time: 0 }); if (i) pipeline.render(); else withoutShadowCache(() => pipeline.render()); await new Promise(requestAnimationFrame); }
@@ -182,6 +185,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     camera.updateMatrixWorld();
     lightShafts(dtSec);
     contactLight(dtSec);
+    floorMirror();
     setViewControls(pipeline.controls, viewState, dtSec);
     for (const listener of listeners) listener(t);
     highlight.update(dtSec);

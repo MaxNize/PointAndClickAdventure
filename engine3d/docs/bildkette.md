@@ -17,6 +17,7 @@ Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe
 | `indirect` | `gtao`, `aus`, später `ssgi` |
 | `shadows` | `mittel` halbiert die Kantenlänge der Schattenkarten |
 | `godrays`, `bloom`, `dof`, `ssr` | Teile der Kette |
+| `floor` | [Spiegelnder Boden](#spiegelnder-boden), wo ein Raum ihn hat. An in Hoch und Ultra |
 | `anisotropy` | anisotrope Filterung der Oberflächen: 1 (aus), 2, 4, 8 (Vorgabe in jeder Voreinstellung). Kosten der Stufen: noch nicht ohne Fremdlast gemessen |
 | `motion` | [Bewegungsunschärfe](#bewegungsunschärfe) für Gegenstände und Figuren, an in Hoch und Ultra |
 | `adaptive` | Innenauflösung nach Last wechseln, noch ohne Wirkung. Nur in Mittel an: In Hoch und Ultra kämen unter Last die Schlieren zurück |
@@ -74,7 +75,7 @@ Das Spiel füllt jedes Fenster von 4:3 bis 21:9 (`NARROWEST`, `WIDEST` in `src/a
 | Änderung | Folge |
 |---|---|
 | Innenauflösung, Zahl der Proben, anisotrope Filterung | nur Werte, ab dem nächsten Bild |
-| Verdeckung, Kontaktschatten, Lichtbahnen, Leuchten, Tiefenschärfe, Spiegelung, Bewegungsunschärfe | neue Kette hinter demselben Hauptpass, kein Material wird übersetzt |
+| Verdeckung, Kontaktschatten, Lichtbahnen, Leuchten, Tiefenschärfe, Spiegelung, spiegelnder Boden, Bewegungsunschärfe | neue Kette hinter demselben Hauptpass, kein Material wird übersetzt |
 | Mittel ↔ Hoch | der Hauptpass bekommt andere Ziele, alle Materialien werden im Hintergrund übersetzt (einmal je Sitzung, Sekunden) |
 
 - **Nichts wird schwarz:** Die neue Kette zeichnet zwei Probebilder ins Leere, während die alte weiterläuft. Scheitert eins, bleibt die alte und die Konsole nennt `gfx.switch-failed`. Bei WebGL2 fallen dabei nur Ausnahmen auf, Shaderfehler stehen einzeln in der Konsole.
@@ -177,6 +178,19 @@ Räume ohne Hauptlicht zeichnen keinen der drei Durchgänge. Sobald ein Raum in 
 - **A der Normale nicht filtern:** Zwischen Metall und Nichts läge sonst Glasur.
 - **Durchsichtiges** schreibt keine Normale. Durch Wasser und Glas sieht man deshalb die Spiegelung der Fläche dahinter.
 - Beide Schalter bauen nur die Kette um. `npm run e2e:oberflaeche -- --only bildraum,bildraum-buehne` vergleicht das Bild mit und ohne und zählt neue Programme.
+
+## Spiegelnder Boden
+
+Wo ein Raum `floor` nennt ([Raum](vertrag/raum.md#polierter-boden)), zeichnet `src/render/floorMirror.ts` ihn ein zweites Mal, von unter dem Boden aus, mit allen Figuren. Strahlen durch das Bild (SSR) finden nur, was im Bild steht: Aus Standhöhe sind das Beine, bei flacher Kamera reißt die Spiegelung in Fetzen.
+
+- **Keine neuen Programme:** Gespiegelt wird die Kamera, nicht der Raum. Dreht man zusätzlich ihre x-Achse um, ist es wieder eine reine Drehung (`floorEye.ts`), und das Bild steht nur seitenverkehrt. Mit gleichen Zielen, gleichem `mrt()` und gleicher Ruftiefe findet three die Programme des Hauptpasses wieder.
+- **Nahebene auf dem Boden:** Die Projektion ist schräg, sonst verdeckte alles unter dem Boden das Spiegelbild. Wer aus dieser Tiefe einen Abstand rechnet, nimmt den Kehrwert der Projektion (`getViewPosition`), nicht `cameraNear` und `cameraFar`.
+- **Nach dem Hauptpass:** Dann stehen Matrizen, Knochen und Schattenkarten schon, die Karten werden geliehen (`borrowShadows`). Davor gezeichnet, liefe alles doppelt.
+- **Bewegung für den Kantenfilter:** Was sich spiegelt, wandert bei einer Fahrt anders als die Fliesen. `floorMotion.ts` gibt `fsr` deshalb die Bewegung des Spiegelbilds, wo es heller ist als der Boden, sonst die der Fugen. Verdeckung und Bewegungsunschärfe lesen weiter die Bewegung des Hauptpasses.
+- **Flammen und Funken** stehen in einem eigenen Bild daneben, mit den Programmen der Effekte. Es wird nur gezeichnet, solange welche brennen.
+- **Weggelassen** (`src/app/floorMirror.ts`): Durchsichtiges und Kleinteile unter 7 cm Halbmesser. Ist der Boden nicht im Bild oder nennt der Raum kein `reflect`, zeichnet nichts.
+- **Wie stark** eine Stelle spiegelt, folgt aus dem Glanz in A der Normale und dem Blickwinkel (`floorShare`). `floorMap` (`src/render/floorMap.ts`) ist die Stelle für eine Karte, etwa frisch gewischt und schon trocken: Eine andere Textur und ein anderer Ausschnitt brauchen kein neues Programm. Sie wirkt nur auf das Spiegelbild. Den Glanz der Lampen stellt `polish` für den ganzen Boden, denn das Material darf keinen weiteren Griff in eine Textur bekommen.
+- **Schalter aus** (und in Mittel): Der Boden ist auch nicht poliert, das Bild ist das alte.
 
 ## Anisotrope Filterung
 

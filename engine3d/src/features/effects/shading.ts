@@ -1,7 +1,7 @@
 // Gemeinsame Bausteine der Programme: Zeit, Flugbahn, Strich mit Kern und Lichthof, weiche Kante gegen die Szene, Farbe
 // glühender Teilchen. Farben sind mit der Deckung vormultipliziert: Alpha 0 heißt reines Licht, 1 deckt.
 import { AddEquation, CustomBlending, DoubleSide, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, type Node, type TextureNode, type Vector2 } from "three/webgpu";
-import { cameraFar, cameraNear, cameraProjectionMatrix, exp, float, mix, modelViewMatrix, perspectiveDepthToViewZ, screenUV, smoothstep, uniform, vec2, vec3, vec4 } from "three/tsl";
+import { cameraProjectionMatrix, cameraProjectionMatrixInverse, exp, float, getViewPosition, mix, modelViewMatrix, screenUV, smoothstep, uniform, vec2, vec3, vec4 } from "three/tsl";
 import type { Air } from "./ballistics.ts";
 
 export type Shading = {
@@ -17,7 +17,8 @@ export type Shading = {
 };
 
 export function createShading(sceneDepth: TextureNode): Shading {
-  const sceneZ = () => perspectiveDepthToViewZ(sceneDepth.sample(screenUV).r, cameraNear, cameraFar);
+  // Über den Kehrwert der Projektion: Im Spiegelbild des Bodens liegt die Nahebene schräg (render/floorEye.ts).
+  const sceneZ = () => (getViewPosition(screenUV, sceneDepth.sample(screenUV).r, cameraProjectionMatrixInverse) as unknown as Node<"vec3">).z;
   return {
     time: uniform(0), before: uniform(0), pixel: uniform(0.001), sceneZ,
     soft: (viewZ, range) => viewZ.sub(sceneZ()).div(range).clamp(0, 1),

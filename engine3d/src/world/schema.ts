@@ -216,6 +216,12 @@ const entries = {
   changes: z.record(id, change).optional(),
   liquids: z.record(id, liquid).optional(),
 };
+/**
+ * Polierter Boden, höchstens einmal. Gilt für `fliese` in der Hülle des Raums. `polish`: 0 wie gebrannt, 1 spiegelblank. `wiped`: Bögen
+ * des Mopps im Glanz. `reflect`: Was im Boden steht, der ganze Raum oder nur Figuren samt den Möbeln, die sie verdecken.
+ */
+const floor = strict({ polish: share, wiped: share.optional(), reflect: z.enum(["alles", "figuren"]).optional() })
+  .refine((f) => f.reflect === undefined || f.polish > 0, "„reflect“ braucht „polish“ über 0, sonst sieht man das Spiegelbild nicht");
 /** Grundstimmung des Raums aus world3d/effekte/stimmungen.json, höchstens einmal */
 const mood = id.optional();
 
@@ -260,8 +266,8 @@ const annex = strict({
  */
 const door = strict({ asset: id, leaf: number, open: z.boolean().optional(), side: z.union([z.literal(1), z.literal(-1)]).optional() });
 
-export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.optional(), mood, ...entries });
-export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), annex: z.record(id, annex).optional(), look: look.optional(), mood, ...entries });
+export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.optional(), mood, floor: floor.optional(), ...entries });
+export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), annex: z.record(id, annex).optional(), look: look.optional(), mood, floor: floor.optional(), ...entries });
 
 export type Vec3 = z.infer<typeof vec3>;
 export type Ease = z.infer<typeof ease>;
@@ -273,6 +279,7 @@ export type Motion = z.infer<typeof motion>;
 export type MotionOf<T extends Motion["type"]> = Extract<Motion, { type: T }>;
 export type Phase = z.infer<typeof phase>;
 export type Look = z.infer<typeof look>;
+export type FloorFinish = z.infer<typeof floor>;
 export type Light = z.infer<typeof light>;
 export type Emitter = z.infer<typeof emitter>;
 export type SoundDef = z.infer<typeof sound>;
@@ -300,4 +307,6 @@ export type Room3D = {
   /** Fehlt bei Räumen, die noch das Graukastenlicht haben */
   look?: Look;
   mood?: string;
+  /** Fehlt bei allen Räumen, deren Boden nicht poliert ist */
+  floor?: FloorFinish;
 } & { [K in Exclude<Section, "hotspots">]: Filled<K> };

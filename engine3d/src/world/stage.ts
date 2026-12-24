@@ -140,6 +140,7 @@ export function createStage({ scene, content, worlds, assets, looks = new Map(),
       group.add(asset.root);
       if (built) pour(asset, [world]);
       place(asset, id);
+      if (a.id === `${id}-huelle`) asset.root.traverse((o) => Object.assign(o.userData, { polish: world.floor?.polish ?? 0, wiped: world.floor?.wiped ?? 0 }));
     }
     scene.add(group);
     const node = (name: string) => { for (const asset of placed.values()) { const o = asset.node(name); if (o) return o; } return undefined; };
