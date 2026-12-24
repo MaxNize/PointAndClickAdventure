@@ -30,13 +30,20 @@ export function missingLight(root) {
   return fs.existsSync(folder) ? fs.readdirSync(folder).filter((f) => f.endsWith(".bin") && isPointer(path.join(folder, f))) : [];
 }
 
-/** Erste Hürde als Text oder `undefined`. `light: false` startet auch ohne Lichtdateien. */
-export function obstacle(root, { version = process.versions.node, light = true } = {}) {
-  const least = numbers(((readJson(path.join(root, "package.json")) || {}).engines || {}).node || "0").join("."), top = path.resolve(root, "..");
-  if (isOlder(version, least)) return `Dein Node ist zu alt: ${version}, gebraucht wird ${least} oder neuer.\nLade die aktuelle LTS-Fassung von https://nodejs.org, installiere sie und öffne danach ein neues Fenster.`;
-  const lost = missingPackages(root);
-  if (lost.length) return `Es fehlen Pakete, oder sie sind veraltet (${lost.slice(0, 3).join(", ")}${lost.length > 3 ? " …" : ""}).\nFühre im Ordner ${top} aus:\n\n  npm ci\n\nDanach noch einmal: npm run figurenraum`;
-  const dark = light ? missingLight(root) : [];
-  if (dark.length) return `Das Licht der Räume fehlt (${dark.join(", ")}). Es kommt über Git LFS.\nInstalliere Git LFS von https://git-lfs.com, falls du es noch nicht hast. Führe dann im Ordner ${top} aus:\n\n  git lfs install\n  git lfs pull\n\nDanach noch einmal: npm run figurenraum\nOhne das Licht starten, die Räume sehen dann anders aus als im Spiel: npm run figurenraum -- --ohne-licht`;
-  return undefined;
+const AGAIN = "Danach noch einmal: npm run figurenraum";
+
+function nodeAdvice(root, version) {
+  const { engines = {} } = readJson(path.join(root, "package.json")) || {}, least = numbers(engines.node || "0").join(".");
+  return isOlder(version, least) ? `Dein Node ist zu alt: ${version}, gebraucht wird ${least} oder neuer.\nLade die aktuelle LTS-Fassung von https://nodejs.org, installiere sie und öffne danach ein neues Fenster.` : undefined;
 }
+function packageAdvice(root) {
+  const lost = missingPackages(root);
+  return lost.length ? `Es fehlen Pakete, oder sie sind veraltet (${lost.slice(0, 3).join(", ")}${lost.length > 3 ? " …" : ""}).\nFühre im Ordner ${path.resolve(root, "..")} aus:\n\n  npm ci\n\n${AGAIN}` : undefined;
+}
+function lightAdvice(root) {
+  const lost = missingLight(root);
+  return lost.length ? `Das Licht der Räume fehlt (${lost.join(", ")}). Es kommt über Git LFS.\nInstalliere Git LFS von https://git-lfs.com, falls du es noch nicht hast. Führe dann im Ordner ${path.resolve(root, "..")} aus:\n\n  git lfs install\n  git lfs pull\n\n${AGAIN}\nOhne das Licht starten, die Räume sehen dann anders aus als im Spiel: npm run figurenraum -- --ohne-licht` : undefined;
+}
+
+/** Erste Hürde als Text oder `undefined`. `light: false` startet auch ohne Lichtdateien. */
+export const obstacle = (root, { version = process.versions.node, light = true } = {}) => nodeAdvice(root, version) || packageAdvice(root) || (light ? lightAdvice(root) : undefined);

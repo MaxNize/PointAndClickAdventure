@@ -6,15 +6,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { obstacle } from "./preflight.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url)), PAGE = "/figuren.html", PORT = 5301;
-/** Assets nur für Prüfseiten. In keinem Raum und an keiner Figur zu sehen. */
-export const BENCHES = ["materialproben", "materialwand", "probe", "stilprobe", "stoffprobe", "testfigur"];
+/** Assets nur für Prüfseiten. In keinem Raum und an keiner Figur zu sehen. Die `stilprobe` fehlt hier: Sie ist die Hülle der Figurenbühne. */
+export const BENCHES = ["materialproben", "materialwand", "probe", "stoffprobe", "testfigur"];
 
 const say = (text) => console.log(text);
 const seconds = (since) => Math.round((performance.now() - since) / 1000);
 
 /** Baut, was fehlt. Bricht ein Bau ab, etwa weil der Speicher knapp war, folgt ein zweiter Versuch. */
-export async function buildMissing({ assetIds, isFresh, buildAssets }, log = say) {
-  const missing = assetIds().filter((id) => !BENCHES.includes(id) && !isFresh(id)), start = performance.now();
+export async function buildMissing({ assetIds, isFresh, buildAssets }, { sources, log = say } = {}) {
+  const missing = assetIds().filter((id) => !BENCHES.includes(id) && !isFresh(id, { sources })), start = performance.now();
   if (!missing.length) return [];
   log(`${missing.length} Modelle müssen gebaut werden. Beim ersten Start dauert das einige Minuten, danach geht es schnell.`);
   let done = 0;
@@ -37,7 +37,8 @@ async function serve(open) {
 async function main(args) {
   const stop = obstacle(ROOT, { light: !args.includes("--ohne-licht") });
   if (stop) { console.error(`\n${stop}\n`); return 1; }
-  await buildMissing(await import("../assets/build.mjs"));
+  const { openSources } = await import("../lib/sources.mjs");
+  await buildMissing(await import("../assets/build.mjs"), { sources: openSources() });
   const url = await serve(!args.includes("--ohne-browser"));
   say(`\nDer Figurenraum läuft: ${url}\nLass dieses Fenster offen, solange du ihn benutzt. Beenden: Strg + C\n`);
   return 0;

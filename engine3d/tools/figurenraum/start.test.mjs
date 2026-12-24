@@ -29,7 +29,7 @@ test("FA-DEV-28: Start nennt zu altes Node, fehlende Pakete und fehlendes Licht,
 test("FA-DEV-28: Start baut nur Fehlendes, versucht einen Abbruch einmal neu und meldet, was dann noch fehlt", async () => {
   const calls = [], lines = [], fail = (ids, bad) => ids.map((id) => ({ id, ...(bad.includes(id) && { error: "kaputt" }) }));
   const buildAssets = async (ids, { onDone }) => { calls.push(ids); const out = fail(ids, calls.length === 1 ? ["uhr", "tor"] : ["tor"]); out.forEach(onDone); return out; };
-  const broken = await buildMissing({ assetIds: () => ["fass", "tor", "uhr", "probe"], isFresh: (id) => id === "fass", buildAssets }, (line) => lines.push(line));
+  const broken = await buildMissing({ assetIds: () => ["fass", "tor", "uhr", "probe"], isFresh: (id) => id === "fass", buildAssets }, { log: (line) => lines.push(line) });
   assert.deepEqual([calls, broken.map((b) => b.id)], [[["tor", "uhr"], ["uhr", "tor"]].map((ids) => [...ids].sort()), ["tor"]]);
   assert.ok(lines.some((l) => l.includes("1 von 2  uhr")) && lines.some((l) => l.includes("tor ließ sich nicht bauen")));
   assert.deepEqual(await buildMissing({ assetIds: () => ["fass"], isFresh: () => true, buildAssets }), []);

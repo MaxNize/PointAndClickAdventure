@@ -8,6 +8,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run dev` | Das Spiel auf `http://127.0.0.1:5301/`, anderer Port mit der Umgebungsvariable `PORT` |
 | `npm run spiel -- hauptspiel` | ein anderes Spiel als die Demo starten, siehe [ein Ordner je Spiel](docs/vertrag/README.md#ein-ordner-je-spiel) |
 | `npm run spiel:figuren -- hauptspiel <figur …>` | Name, Tempo und Clips von Figuren in den Inhalt eines Spiels kopieren, ohne Figuren: vorhandene nachziehen |
+| `npm run figurenraum` | alles bauen, was fehlt, und den Figurenraum öffnen, auch vom Wurzelordner aus. Für Creative: [Figur im Licht des Spiels ansehen](../docs/creative/guides/figur-im-licht-ansehen.md) |
 | `npm run assets` | geänderte Assets aus `assets-src` nach `assets-out` bauen, siehe [docs/assets-bauen.md](docs/assets-bauen.md) |
 | `npm run figur -- <ordner\|zip> [id …]` | gelieferte Figuren übernehmen, bauen und melden, was sich geändert hat, siehe [docs/figuren-import.md](docs/figuren-import.md) |
 | `npm run sheet -- <asset>` | Kontaktblatt eines Assets neben dem Original-SVG, mit `--times` mehrere Augenblicke eines Clips |
