@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "hotspots": {
+    "hotspot-bueste": { "grip": "anchor:bueste-griff", "lookAt": "anchor:bueste-blick" },
+    "hotspot-vitrine-1": { "grip": "anchor:vitrine-1-griff", "lookAt": "anchor:vitrine-1-blick" },
+    "hotspot-vitrine-2": { "grip": "anchor:vitrine-2-griff", "lookAt": "anchor:vitrine-2-blick" },
+    "hotspot-vitrine-3": { "grip": "anchor:vitrine-3-griff", "lookAt": "anchor:vitrine-3-blick" }
+  }
+}

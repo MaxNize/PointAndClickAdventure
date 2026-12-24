@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "foyer",
+  "frame": { "position": [0, 0, 0], "rotationY": 0, "height": 10.5, "outline": [[1200, 0], [1408, 18], [1610, 72], [1800, 161], [1971, 281], [2119, 429], [2239, 600], [2328, 790], [2382, 992], [2400, 1200], [2382, 1408], [2328, 1610], [2239, 1800], [2119, 1971], [1971, 2119], [1800, 2239], [1610, 2328], [1408, 2382], [1200, 2400], [992, 2382], [790, 2328], [600, 2239], [429, 2119], [281, 1971], [161, 1800], [72, 1610], [18, 1408], [0, 1200], [18, 992], [72, 790], [161, 600], [281, 429], [429, 281], [600, 161], [790, 72], [992, 18]] },
+  "cameras": {
+    "standard": { "position": [6, 2.2, 13.5], "target": [6, 2.35, 0], "fov": 40, "follow": { "center": 6, "deadZone": 2.6, "factor": 0.35 } }
+  },
+  "doors": {
+    "hotspot-tuer-galerie": { "asset": "tuer-galerie", "leaf": -100, "open": true },
+    "hotspot-tuer-werkstatt": { "asset": "tuer-werkstatt", "leaf": -100, "side": 1 },
+    "hotspot-tuer-maschinenraum": { "asset": "tuer-maschinenraum", "leaf": 100 },
+    "hotspot-tuer-buehne": { "asset": "tuer-buehne", "leaf": 100, "side": -1 }
+  },
+  "assets": [
+    { "id": "foyer-huelle", "at": [0, 0] },
+    { "id": "saeulen", "at": [0, 0] },
+    { "id": "tuer-galerie", "at": [140.4, 636.6], "rotationY": 62 },
+    { "id": "tuer-werkstatt", "at": [564, 182.4], "rotationY": 32 },
+    { "id": "tuer-buehne", "at": [1836, 182.4], "rotationY": -32 },
+    { "id": "tuer-maschinenraum", "at": [2259.6, 636.6], "rotationY": -62 },
+    { "id": "tor", "at": [1200, 0] },
+    { "id": "nachtlandschaft", "at": [0, 0] },
+    { "id": "siegeltafel", "at": [1200, 0] },
+    { "id": "kronleuchter", "at": [1200, 900] },
+    { "id": "fackeln", "at": [0, 0] },
+    { "id": "schild-foyer", "at": [2129, 448], "rotationY": -51 },
+    { "id": "brunnen", "at": [1200, 1060] },
+    { "id": "uhrwerkvogel", "at": [0, 0] }
+  ],
+  "hotspots": {
+    "hotspot-tuer-galerie": { "node": "hotspot:hotspot-tuer-galerie" },
+    "hotspot-tuer-werkstatt": { "node": "hotspot:hotspot-tuer-werkstatt" },
+    "hotspot-tuer-buehne": { "node": "hotspot:hotspot-tuer-buehne" },
+    "hotspot-tuer-maschinenraum": { "node": "hotspot:hotspot-tuer-maschinenraum" },
+    "hotspot-schild-foyer": { "node": "hotspot:hotspot-schild-foyer" },
+    "hotspot-siegeltafel": { "node": "hotspot:hotspot-siegeltafel" },
+    "hotspot-tor": { "node": "hotspot:hotspot-tor" },
+    "hotspot-brunnen": { "node": "hotspot:hotspot-brunnen" }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "actors": {
+    "kolben": { "clips": [
+      { "for": "talk", "clip": "spielen", "when": { "all": [{ "flag": "szene.theaterstueck" }, { "flag": "buehne.vorhang-offen" }] } },
+      { "for": "idle", "clip": "wippen" }
+    ] }
+  }
+}

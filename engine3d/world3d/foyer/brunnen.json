@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "wasser": { "part": "wasser", "rpm": 42.857, "upSec": 0, "downSec": 0 }
+  },
+  "motions": {
+    "wasserbogen-1": { "type": "cycle", "node": "pivot:wasserbogen-1", "phase": "wasser", "channel": "sy", "keys": [[0, 1], [0.357, 1.045, "out"], [0.714, 0.975, "out"], [1, 1, "out"]] },
+    "wasserbogen-2": { "type": "cycle", "node": "pivot:wasserbogen-2", "phase": "wasser", "channel": "sy", "keys": [[0, 0.985], [0.12, 0.975, "out"], [0.5, 1.035, "inOut"], [0.86, 0.98, "inOut"], [1, 0.985, "out"]] },
+    "wasserbogen-3": { "type": "cycle", "node": "pivot:wasserbogen-3", "phase": "wasser", "channel": "sy", "keys": [[0, 1.03], [0.1, 1.04, "out"], [0.45, 0.98, "inOut"], [0.72, 1.005, "inOut"], [1, 1.03, "inOut"]] }
+  },
+  "parts": {
+    "wasser": { "drives": [
+      { "do": "motion", "motion": "wasserbogen-1" },
+      { "do": "motion", "motion": "wasserbogen-2" },
+      { "do": "motion", "motion": "wasserbogen-3" },
+      { "do": "emit", "emitter": "wasser-1" },
+      { "do": "emit", "emitter": "wasser-2" },
+      { "do": "emit", "emitter": "wasser-3" },
+      { "do": "sound", "sound": "wasser" }
+    ] },
+    "partyhut": { "drives": [
+      { "do": "show", "node": "part:partyhut" },
+      { "do": "clip", "asset": "brunnen", "clip": "aufsetzen", "mode": "hold" }
+    ] }
+  },
+  "hotspots": {
+    "hotspot-brunnen": { "grip": "anchor:brunnen-griff", "lookAt": "anchor:brunnen-blick" }
+  }
+}

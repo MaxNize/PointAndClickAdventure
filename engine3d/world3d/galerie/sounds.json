@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "standuhr": { "rpm": 30, "upSec": 0, "downSec": 0 }
+  },
+  "sounds": {
+    "raumton": { "sound": "raumton-saal", "gain": 1 },
+    "hall": { "sound": "hall-kabinett", "gain": 0.25 },
+    "boden": { "sound": "boden-fliese", "gain": 0.5 },
+    "standuhr-tick": { "sound": "standuhr-tick", "gain": 0.6, "phase": "standuhr", "at": [0] },
+    "standuhr-tack": { "sound": "standuhr-tack", "gain": 0.6, "phase": "standuhr", "at": [0.5] },
+    "fegen": { "sound": "fegen", "gain": 0.9 },
+    "hotspot-bueste-use": { "sound": "stein-klopfen", "gain": 0.9 },
+    "nehmen": { "sound": "nehmen", "gain": 0.8 },
+    "nehmen-siegel": { "sound": "siegel", "gain": 0.8 }
+  }
+}

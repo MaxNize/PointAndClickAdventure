@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "lio",
+  "height": 1.7,
+  "maxWidth": 0.55,
+  "acquaintance": { "soul": "leuchten-lio" },
+  "look": { "yaw": 70, "pitch": 32, "seconds": 0.45, "share": { "chest": 0.14, "neck": 0.3, "head": 0.56 } },
+  "chains": [
+    { "name": "coat", "stiff": [90, 26], "damping": 5, "air": 2.2, "weight": 0.9, "margin": 0.028, "rings": [[0, 1, 2, 3], [4, 5, 6, 7]], "seams": [[7, 0, 1], [3, 4, 1]] },
+    { "name": "scarf", "stiff": [60, 22], "damping": 3.5, "air": 2.6, "weight": 0.8, "margin": 0.01 }
+  ],
+  "capsules": [
+    { "from": "thigh_l", "to": "shin_l", "radius": 0.044 }, { "from": "shin_l", "to": "foot_l", "radius": 0.042 },
+    { "from": "thigh_r", "to": "shin_r", "radius": 0.044 }, { "from": "shin_r", "to": "foot_r", "radius": 0.042 },
+    { "from": "spine", "to": "neck", "radius": 0.084, "offset": [0.042, 0, 0.01], "only": "scarf" }, { "from": "spine", "to": "neck", "radius": 0.084, "offset": [-0.042, 0, 0.01], "only": "scarf" }
+  ],
+  "silhouette": { "front": 0.88, "side": 0.86, "back": 0.88 }
+}

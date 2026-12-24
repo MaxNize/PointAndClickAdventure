@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "parts": {
+    "lichtkegel": { "drives": [{ "do": "glow", "node": "pivot:schleier", "on": 0.12, "off": 0.12, "ms": 200 }] }
+  }
+}

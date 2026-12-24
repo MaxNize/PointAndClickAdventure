@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "manometer-zittern": { "type": "sway", "node": "pivot:manometer-zeiger", "deg": 1.2, "sec": 0.9 },
+    "manometer-takt": { "type": "cycle", "node": "pivot:manometer-zeiger", "phase": "presse", "channel": "rz", "keys": [[0, -78], [0.14, -92, "inOut"], [0.28, -34, "in"], [0.375, -40], [0.7, -70, "out"], [1, -78, "inOut"]] },
+    "wegweiser-pendeln": { "type": "sway", "node": "pivot:wegweiser", "deg": 1.1, "sec": 5.3 },
+    "rauch-wiegen": { "type": "sway", "node": "pivot:rauch", "deg": 2.2, "sec": 11 },
+    "turmuhr": { "type": "spin", "node": "pivot:turmuhr", "rpm": 0.5, "upSec": 0, "downSec": 0 }
+  }
+}

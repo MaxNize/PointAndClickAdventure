@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "wave": { "delay": 0.4, "seconds": [2.2, 2.6], "soft": 0.35, "glow": 0.5 },
+  "eyes": { "spacing": 0.3, "size": 0.075, "glow": 0.45, "breath": { "depth": 0.18, "seconds": 5 } },
+  "flash": 0.9,
+  "stages": {
+    "fremd": { "smooth": 1, "black": "#080506", "cap": "#2f2428", "half": 0.3, "curve": 1.6, "hue": 0, "fill": 0.5, "rim": 0, "rimSharp": 3, "rimCap": 0.4, "soul": 0, "soulCap": 0.1 },
+    "angesprochen": { "smooth": 0.9, "black": "#070405", "cap": "#1b1214", "half": 0.33, "curve": 1.6, "hue": 0, "fill": 0.5, "rim": 4, "rimSharp": 2.6, "rimCap": 0.8, "soul": 0.12, "soulCap": 0.1 },
+    "bekannt": { "smooth": 0, "black": "#070405", "cap": "#513933", "half": 0.36, "curve": 1.9, "hue": 0.35, "fill": 1.1, "rim": 2.6, "rimSharp": 3, "rimCap": 0.6, "soul": 0.14, "soulCap": 0.1 }
+  },
+  "tones": {
+    "figur": 0.2, "figur-hell": 0.36,
+    "gesicht": 0.42, "haut": 0.42, "haar": 0.15, "stoff-dunkel": 0.17, "stoff-hell": 0.42, "leder-dunkel": 0.2, "leder-hell": 0.26, "metall-dunkel": 0.42, "schleppe": 0.4
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "klang-feuerwerk": { "part": "feuerwerk-1", "rpm": 27.27, "upSec": 0, "downSec": 0 }
+  },
+  "signals": {
+    "klang-tor": { "when": { "flag": "foyer.tor-offen" }, "drives": [{ "do": "sound", "sound": "tor-schwingt" }, { "do": "sound", "sound": "tor-nachtluft" }] },
+    "klang-feier-gross": { "when": { "flag": "foyer.feuerwerk-gross" }, "drives": [
+      { "do": "sound", "sound": "feierklang-gross" },
+      { "do": "sound", "sound": "rakete-1" }, { "do": "sound", "sound": "feuerwerk-1" },
+      { "do": "sound", "sound": "rakete-2" }, { "do": "sound", "sound": "feuerwerk-2" },
+      { "do": "sound", "sound": "rakete-3" }, { "do": "sound", "sound": "feuerwerk-3" },
+      { "do": "sound", "sound": "rakete-4" }, { "do": "sound", "sound": "feuerwerk-4" }
+    ] },
+    "klang-feier-klein": { "when": { "flag": "foyer.feuerwerk-klein" }, "drives": [{ "do": "sound", "sound": "feierklang-klein" }, { "do": "sound", "sound": "wunderkerze" }] }
+  },
+  "sounds": {
+    "raumton": { "sound": "raumton-saal", "gain": 0.8 },
+    "hall": { "sound": "hall-kuppel", "gain": 0.4 },
+    "musik": { "sound": "musik-kuppel", "gain": 0.6 },
+    "boden": { "sound": "boden-stein", "gain": 0.5 },
+    "wasser": { "sound": "brunnen", "node": "hotspot:hotspot-brunnen", "gain": 0.55, "phase": "wasser" },
+    "wasser-schwall": { "sound": "plaetschern", "node": "hotspot:hotspot-brunnen", "gain": 0.4, "phase": "wasser", "at": [0.66] },
+    "fackeln": { "sound": "fackel", "gain": 0.6 },
+    "tor-schwingt": { "sound": "tor-schwingt", "gain": 0.65 },
+    "tor-nachtluft": { "sound": "nachtluft", "gain": 1 },
+    "rakete-1": { "sound": "rakete-steigt", "gain": 0.7, "phase": "klang-feuerwerk", "at": [0.001] },
+    "feuerwerk-1": { "sound": "feuerwerk", "gain": 0.42, "phase": "klang-feuerwerk", "at": [0.409] },
+    "rakete-2": { "sound": "rakete-steigt", "gain": 0.55, "phase": "klang-feuerwerk", "at": [0.137] },
+    "feuerwerk-2": { "sound": "feuerwerk", "gain": 0.3, "phase": "klang-feuerwerk", "at": [0.545] },
+    "rakete-3": { "sound": "rakete-steigt", "gain": 0.6, "phase": "klang-feuerwerk", "at": [0.318] },
+    "feuerwerk-3": { "sound": "feuerwerk", "gain": 0.34, "phase": "klang-feuerwerk", "at": [0.727] },
+    "rakete-4": { "sound": "rakete-steigt", "gain": 0.5, "phase": "klang-feuerwerk", "at": [0.5] },
+    "feuerwerk-4": { "sound": "feuerwerk", "gain": 0.26, "phase": "klang-feuerwerk", "at": [0.909] },
+    "wunderkerze": { "sound": "wunderkerze", "gain": 0.8 },
+    "feierklang-gross": { "sound": "feierklang", "gain": 0.5 },
+    "feierklang-klein": { "sound": "feierklang-klein", "gain": 0.9 },
+    "jubeln": { "sound": "schlussakkord", "gain": 0.7 },
+    "hotspot-tor-open": { "sound": "tor-klemmt", "gain": 0.7 },
+    "hotspot-tor-use": { "sound": "tor-klemmt", "gain": 0.7 },
+    "hotspot-brunnen-use": { "sound": "wasser-schoepfen", "gain": 0.9 },
+    "hotspot-siegeltafel-use": { "sound": "metall-klopfen", "gain": 0.6 },
+    "nehmen": { "sound": "nehmen", "gain": 0.8 },
+    "tuer-auf": { "sound": "tuer-auf", "gain": 1 },
+    "tuer-zu": { "sound": "tuer-zu", "gain": 0.8 }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "hitze-haube": { "effect": "heat", "node": "emit:dampf-2", "rate": 1, "size": [1.7, 1.7], "offset": [0, -0.25, 0.1], "rest": 0.35 },
+    "hitze-feuertuer": { "effect": "heat", "node": "emit:glut", "rate": 1.4, "size": [1.1, 1.7], "offset": [0, 0, 0.95], "rest": 0.35 },
+    "hitze-dampf-1": { "effect": "heat", "node": "emit:dampf-1", "rate": 0.8, "size": [0.5, 1.1], "phase": "werk" }
+  },
+  "signals": {
+    "kessel-heizt": { "when": { "flag": "maschinenraum.laeuft" }, "drives": [
+      { "do": "emit", "emitter": "hitze-haube" }, { "do": "emit", "emitter": "hitze-feuertuer" }, { "do": "emit", "emitter": "hitze-dampf-1" }
+    ] },
+    "maschine-erwacht": { "when": { "flag": "maschinenraum.laeuft" }, "drives": [
+      { "do": "mood", "mood": "werk", "ms": 1200, "offMs": 2000 },
+      { "do": "mood", "mood": "anlauf", "ms": 600, "offMs": 1600, "forMs": 1200 }
+    ] }
+  }
+}

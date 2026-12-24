@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "vogelflug": {
+      "when": { "flag": "foyer.feuerwerk-gross" },
+      "drives": [
+        { "do": "show", "node": "pivot:flug" },
+        { "do": "show", "node": "part:fluegel-sitzend" },
+        { "do": "glow", "node": "part:augen", "on": 0.8, "off": 0, "ms": 300 },
+        { "do": "clip", "asset": "uhrwerkvogel", "clip": "fliegen", "mode": "loop" }
+      ]
+    },
+    "vogel-ohne-bank": {
+      "when": { "all": [{ "flag": "foyer.feuerwerk-gross" }, { "not": { "flag": "foyer.feuerwerk-gross" } }] },
+      "drives": [{ "do": "show", "node": "part:staender" }, { "do": "show", "node": "part:fluegel-liegend" }]
+    }
+  }
+}

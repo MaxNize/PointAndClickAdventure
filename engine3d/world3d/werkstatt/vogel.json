@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "vogel-zuckt": {
+      "when": { "not": { "flag": "foyer.feuerwerk-gross" } },
+      "drives": [
+        { "do": "show", "node": "part:fluegel-liegend" },
+        { "do": "glow", "node": "part:augen", "on": 0.4, "off": 0.8, "ms": 600, "pulse": { "hz": 0.25, "depth": 0.35 } },
+        { "do": "clip", "asset": "uhrwerkvogel", "clip": "zucken", "mode": "loop" }
+      ]
+    },
+    "vogelflug": {
+      "when": { "flag": "foyer.feuerwerk-gross" },
+      "drives": [
+        { "do": "show", "node": "part:fluegel-sitzend" },
+        { "do": "clip", "asset": "uhrwerkvogel", "clip": "fliegen", "mode": "loop" }
+      ]
+    }
+  }
+}

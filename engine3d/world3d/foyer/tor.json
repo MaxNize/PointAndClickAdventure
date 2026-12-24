@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "kronleuchter": { "type": "sway", "node": "pivot:kronleuchter", "deg": 1.4, "sec": 6 },
+    "muehlenrad": { "type": "spin", "node": "pivot:muehlenrad", "rpm": -3.5, "upSec": 0, "downSec": 0 },
+    "torfluegel-links": { "type": "pose", "node": "pivot:torfluegel-links", "a": {}, "b": { "ry": 105 }, "hz": 0.55, "damping": 0.8, "delayMs": 250 },
+    "torfluegel-rechts": { "type": "pose", "node": "pivot:torfluegel-rechts", "a": {}, "b": { "ry": -105 }, "hz": 0.55, "damping": 0.8, "delayMs": 330 },
+    "tuerring-links": { "type": "pose", "node": "pivot:tuerring-links", "a": {}, "b": { "rx": -5 }, "hz": 1.3, "damping": 0.12, "delayMs": 300 },
+    "tuerring-rechts": { "type": "pose", "node": "pivot:tuerring-rechts", "a": {}, "b": { "rx": -5 }, "hz": 1.25, "damping": 0.12, "delayMs": 380 },
+    "riegel-1": { "type": "pose", "node": "pivot:riegel-1", "a": {}, "b": { "x": 0.135 }, "hz": 1.4, "damping": 0.75, "delayMs": 900 },
+    "riegel-2": { "type": "pose", "node": "pivot:riegel-2", "a": {}, "b": { "x": 0.135 }, "hz": 1.4, "damping": 0.75, "delayMs": 900 },
+    "riegel-3": { "type": "pose", "node": "pivot:riegel-3", "a": {}, "b": { "x": 0.135 }, "hz": 1.4, "damping": 0.75, "delayMs": 900 },
+    "riegel-4": { "type": "pose", "node": "pivot:riegel-4", "a": {}, "b": { "x": 0.135 }, "hz": 1.4, "damping": 0.75, "delayMs": 900 },
+    "ritzel-1": { "type": "pose", "node": "pivot:ritzel-1", "a": {}, "b": { "rz": 214.859 }, "hz": 1.4, "damping": 0.75, "delayMs": 900 },
+    "ritzel-2": { "type": "pose", "node": "pivot:ritzel-2", "a": {}, "b": { "rz": 214.859 }, "hz": 1.4, "damping": 0.75, "delayMs": 900 },
+    "ritzel-3": { "type": "pose", "node": "pivot:ritzel-3", "a": {}, "b": { "rz": 214.859 }, "hz": 1.4, "damping": 0.75, "delayMs": 900 },
+    "ritzel-4": { "type": "pose", "node": "pivot:ritzel-4", "a": {}, "b": { "rz": 214.859 }, "hz": 1.4, "damping": 0.75, "delayMs": 900 }
+  },
+  "parts": {
+    "kronleuchter": { "drives": [
+      { "do": "motion", "motion": "kronleuchter" },
+      { "do": "glow", "node": "part:kerzen", "on": 0.34, "off": 0, "ms": 800, "flicker": { "hz": 1.7, "depth": 0.12 } },
+      { "do": "light", "light": "kronleuchter" },
+      { "do": "emit", "emitter": "kerze-1" }, { "do": "emit", "emitter": "kerze-2" }, { "do": "emit", "emitter": "kerze-3" }, { "do": "emit", "emitter": "kerze-4" }, { "do": "emit", "emitter": "kerze-5" }
+    ] },
+    "siegel-galerie": { "drives": [
+      { "do": "show", "node": "part:siegel-galerie" },
+      { "do": "clip", "asset": "siegeltafel", "clip": "einrasten-galerie", "mode": "hold" },
+      { "do": "pose", "motion": "riegel-1" }, { "do": "pose", "motion": "ritzel-1" }
+    ] },
+    "siegel-werkstatt": { "drives": [
+      { "do": "show", "node": "part:siegel-werkstatt" },
+      { "do": "clip", "asset": "siegeltafel", "clip": "einrasten-werkstatt", "mode": "hold" },
+      { "do": "pose", "motion": "riegel-2" }, { "do": "pose", "motion": "ritzel-2" }
+    ] },
+    "siegel-buehne": { "drives": [
+      { "do": "show", "node": "part:siegel-buehne" },
+      { "do": "clip", "asset": "siegeltafel", "clip": "einrasten-buehne", "mode": "hold" },
+      { "do": "pose", "motion": "riegel-3" }, { "do": "pose", "motion": "ritzel-3" }
+    ] },
+    "siegel-maschinenraum": { "drives": [
+      { "do": "show", "node": "part:siegel-maschinenraum" },
+      { "do": "clip", "asset": "siegeltafel", "clip": "einrasten-maschinenraum", "mode": "hold" },
+      { "do": "pose", "motion": "riegel-4" }, { "do": "pose", "motion": "ritzel-4" }
+    ] },
+    "tafel-glanz": { "drives": [
+      { "do": "glow", "node": "part:tafel-glanz", "on": 1.15, "off": 0, "ms": 1400, "offMs": 600, "pulse": { "hz": 0.5, "depth": 0.4 } },
+      { "do": "light", "light": "tafel" }
+    ] },
+    "tor-zu": { "pair": "tor-offen", "drives": [
+      { "do": "glow", "node": "part:torlicht-links", "on": 1, "off": 0, "ms": 900, "offMs": 1100 },
+      { "do": "glow", "node": "part:torlicht-rechts", "on": 1, "off": 0, "ms": 900, "offMs": 1100 },
+      { "do": "light", "light": "opaion" }, { "do": "light", "light": "opaion-streu" }, { "do": "light", "light": "torspalt" }, { "do": "light", "light": "himmelsblau" }, { "do": "light", "light": "schildlicht" }, { "do": "light", "light": "ausgang-maschinenraum" }, { "do": "light", "light": "tuerlicht-maschinenraum" }, { "do": "light", "light": "tuerlicht-buehne" }, { "do": "light", "light": "tuerlicht-werkstatt" }, { "do": "light", "light": "grund-kolben" }
+    ] },
+    "tor-offen": { "drives": [
+      { "do": "pose", "motion": "torfluegel-links" },
+      { "do": "pose", "motion": "torfluegel-rechts" },
+      { "do": "pose", "motion": "tuerring-links" },
+      { "do": "pose", "motion": "tuerring-rechts" },
+      { "do": "show", "node": "part:nachtlandschaft" },
+      { "do": "motion", "motion": "muehlenrad" }
+    ] },
+    "nacht": { "drives": [
+      { "do": "glow", "node": "part:torlicht-links", "on": 0, "off": 0, "ms": 2500 },
+      { "do": "light", "light": "tornacht" }, { "do": "light", "light": "mond" }, { "do": "light", "light": "mond-streu" }, { "do": "light", "light": "fackelschein-links-nacht" }, { "do": "light", "light": "fackelschein-rechts-nacht" }, { "do": "light", "light": "kronleuchter-nacht" }
+    ] },
+    "flamme-links": { "drives": [
+      { "do": "emit", "emitter": "flamme-links" }, { "do": "light", "light": "flamme-links" }, { "do": "light", "light": "fackelschein-links" },
+      { "do": "glow", "node": "part:glut-links", "on": 0.55, "off": 0, "ms": 800, "flicker": { "hz": 1.6, "depth": 0.4 } }
+    ] },
+    "flamme-rechts": { "drives": [
+      { "do": "emit", "emitter": "flamme-rechts" }, { "do": "light", "light": "flamme-rechts" }, { "do": "light", "light": "fackelschein-rechts" },
+      { "do": "glow", "node": "part:glut-rechts", "on": 0.55, "off": 0, "ms": 800, "flicker": { "hz": 1.85, "depth": 0.4 } }
+    ] },
+    "sterne": { "drives": [
+      { "do": "glow", "node": "part:sterne-1", "on": 1.5, "off": 0, "ms": 2500, "flicker": { "hz": 0.9, "depth": 0.6 } },
+      { "do": "glow", "node": "part:sterne-2", "on": 1.5, "off": 0, "ms": 3200, "flicker": { "hz": 1.3, "depth": 0.6 } },
+      { "do": "glow", "node": "part:sterne-3", "on": 1.5, "off": 0, "ms": 4000, "flicker": { "hz": 0.7, "depth": 0.6 } },
+      { "do": "glow", "node": "part:glitzer", "on": 0.8, "off": 0, "ms": 2500, "flicker": { "hz": 1.6, "depth": 0.5 } }
+    ] }
+  },
+  "hotspots": {
+    "hotspot-schild-foyer": { "lookAt": "anchor:schild-foyer" },
+    "hotspot-siegeltafel": { "lookAt": "anchor:siegeltafel-blick" },
+    "hotspot-tor": { "grip": "anchor:tor-griff", "lookAt": "anchor:tor-blick" }
+  }
+}

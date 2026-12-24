@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "werkstatt",
+  "frame": { "position": [-1.207, 0, -8.364], "rotationY": -58, "height": 4.4, "outline": [[0, 0], [1920, 0], [1920, 1080], [0, 1080]] },
+  "cameras": {
+    "standard": { "position": [4.8, 2.5, 11.3], "target": [4.8, 1.75, 1.5], "fov": 34, "follow": { "center": 4.8, "deadZone": 2.4, "factor": 0.5 } }
+  },
+  "doors": {
+    "hotspot-tuer-foyer": { "asset": "tuer-werkstatt", "leaf": -100 }
+  },
+  "assets": [
+    { "id": "werkstatt-huelle", "at": [0, 0] },
+    { "id": "bogenfenster", "at": [960, 0] },
+    { "id": "rohre-werkstatt", "at": [0, 0] },
+    { "id": "hohes-regal", "at": [0, 385], "rotationY": 90 },
+    { "id": "wandregale", "at": [0, 0] },
+    { "id": "tuerbogen", "at": [1920, 300], "rotationY": -90 },
+    { "id": "tuer-werkstatt", "at": [2000.096, 300.088], "rotationY": 90 },
+    { "id": "siegelpresse", "at": [1400, 120] },
+    { "id": "spender", "at": [256, 0] },
+    { "id": "wandzahnrad", "at": [470, 0] },
+    { "id": "fass", "at": [590, 90] },
+    { "id": "kisten", "at": [0, 0] },
+    { "id": "kette", "at": [1640, 860], "fade": true },
+    { "id": "werkbank", "at": [880, 360] },
+    { "id": "uhrwerkvogel", "at": [885, 365], "elevation": 0.9 },
+    { "id": "werkzeugwand", "at": [779, 0] },
+    { "id": "schattenbrett", "at": [1081, 0] },
+    { "id": "bauplan", "at": [633, 0] },
+    { "id": "uhr", "at": [1320, 0] },
+    { "id": "spind", "at": [1670, 50] },
+    { "id": "schild-dinge", "at": [960, 0] }
+  ],
+  "hotspots": {
+    "hotspot-tuer-foyer": { "node": "hotspot:hotspot-tuer-foyer" },
+    "hotspot-schild-dinge": { "node": "hotspot:hotspot-schild-dinge" },
+    "hotspot-spender": { "node": "hotspot:hotspot-spender" },
+    "hotspot-fass": { "node": "hotspot:hotspot-fass" },
+    "hotspot-siegelpresse": { "node": "hotspot:hotspot-siegelpresse" }
+  }
+}

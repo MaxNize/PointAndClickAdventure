@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "looks": {
+    "gold": {
+      "color": "#ffd278", "dark": "#7c4616", "rough": 0.28, "metal": 1, "grain": { "scale": 5.5, "strength": 0.22 }, "keep": 0.35,
+      "edge": { "color": "#ff9a3c", "strength": 3.4, "width": 0.009 }, "ragged": 0.05
+    },
+    "stein": {
+      "color": "#7f7c7e", "dark": "#2c2728", "rough": 0.9, "metal": 0, "grain": { "scale": 9, "strength": 0.7 }, "keep": 0.6,
+      "edge": { "color": "#9fc4ff", "strength": 1.6, "width": 0.008 }, "ragged": 0.06
+    },
+    "asche": {
+      "color": "#3b3635", "dark": "#0d0b0c", "rough": 1, "metal": 0, "grain": { "scale": 13, "strength": 1 }, "keep": 0.8,
+      "edge": { "color": "#ff5a1c", "strength": 6, "width": 0.014 }, "ragged": 0.09
+    }
+  }
+}

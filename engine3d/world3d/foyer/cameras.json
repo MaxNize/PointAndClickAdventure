@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "gespraech-kolben-foyer-kolben": { "position": [7.36, 1.5, 4.81], "target": [7.6, 1.27, 2.76], "fov": 30 },
+    "gespraech-kolben-foyer-player": { "position": [8.75, 1.5, 3.25], "target": [7.25, 1.36, 3.14], "fov": 32 },
+    "gespraech-vita-foyer-knoten-kolben": { "position": [3.78, 1.15, 7.15], "target": [3.5, 1.27, 5.65], "fov": 44 }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "dampf-1": { "effect": "steam", "node": "emit:dampf-1", "rate": 34, "phase": "werk" },
+    "dampf-2": { "effect": "steam", "node": "emit:dampf-2", "rate": 44, "phase": "werk" },
+    "dampf-3": { "effect": "steam", "node": "emit:dampf-3", "rate": 34, "phase": "werk" },
+    "glut": { "effect": "embers", "node": "emit:glut", "rate": 14 },
+    "glut-stark": { "effect": "flame", "node": "emit:glut-stark", "rate": 0.72 },
+    "staub": { "effect": "dust", "node": "emit:staub", "rate": 14 }
+  },
+  "parts": {
+    "dampf-1": { "drives": [{ "do": "emit", "emitter": "dampf-1" }, { "do": "sound", "sound": "dampf-1" }] },
+    "dampf-2": { "drives": [{ "do": "emit", "emitter": "dampf-2" }, { "do": "sound", "sound": "dampf-2" }] },
+    "dampf-3": { "drives": [{ "do": "emit", "emitter": "dampf-3" }, { "do": "sound", "sound": "dampf-3" }] },
+    "glut-stark": { "drives": [{ "do": "emit", "emitter": "glut-stark" }, { "do": "light", "light": "glut-stark" }, { "do": "light", "light": "glutschein-stark" }, { "do": "sound", "sound": "glut-stark" }] }
+  }
+}

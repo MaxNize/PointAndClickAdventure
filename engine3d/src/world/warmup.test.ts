@@ -1,0 +1,100 @@
+// Aufwärmen der Räume ohne Browser: Reihenfolge, Vorrang, und dass eine Portion nichts verstellt.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { BoxGeometry, Group, Layers, Mesh, MeshBasicNodeMaterial, PointLight, Scene, type Object3D } from "three/webgpu";
+import type { Stage } from "./stage.ts";
+import { createWarmup, only } from "./warmup.ts";
+
+const CAMERA = new Layers();
+function setup(rooms: Record<string, number>) {
+  const scene = new Scene(), lamp = new PointLight(), figure = new Mesh(new BoxGeometry(), new MeshBasicNodeMaterial()), guest = new Mesh(figure.geometry, figure.material);
+  figure.name = "figur";
+  guest.name = "gast";
+  guest.visible = false;
+  scene.add(lamp, figure, guest);
+  const groups = Object.entries(rooms).map(([id, n]) => {
+    const group = new Group(), hidden = new Group();
+    group.visible = id === "a"; // der Startraum ist schon zu sehen
+    hidden.visible = false;
+    group.add(hidden);
+    for (let i = 0; i < n; i++) { const m = new Mesh(figure.geometry, figure.material); m.name = `${id}-${i}`; (i % 2 ? hidden : group).add(m); }
+    scene.add(group);
+    return [id, { id, group }] as const;
+  });
+  const all = new Map(groups), stage = { scene, rooms: all, room: (id: string) => all.get(id)! } as unknown as Stage;
+  /** Was three jetzt zeichnen würde */
+  const seen = () => { const out: string[] = []; scene.traverseVisible((o) => { if ((o as Mesh).isMesh && o.layers.test(CAMERA)) out.push(o.name); }); return out; };
+  const state = () => { const out: unknown[] = []; scene.traverse((o: Object3D) => out.push(o.visible, o.frustumCulled, o.layers.mask)); return out; };
+  return { scene, stage, lamp, seen, state };
+}
+
+test("FA-E-31: Eine Portion zeigt nur ihre Meshes, auch ausgeblendete, lässt die Lampen in Ruhe und stellt alles wieder her", () => {
+  const { scene, stage, lamp, seen, state } = setup({ a: 4, b: 2 }), before = state();
+  const part = stage.room("a").group.getObjectByName("a-1") as Mesh;
+  only(scene, [part], () => { assert.deepEqual(seen(), ["a-1"]); assert.equal(part.frustumCulled, false); assert.ok(lamp.visible && lamp.layers.test(CAMERA)); });
+  assert.deepEqual(state(), before);
+  assert.throws(() => only(scene, [part], () => { throw new Error("Grafik weg"); }), /Grafik weg/);
+  assert.deepEqual(state(), before);
+});
+
+test("FA-E-31: Der Startraum ist als Erster bereit, ein gewünschter Raum überholt die anderen, jedes Mesh kommt genau einmal dran", async () => {
+  const { stage, seen, state } = setup({ a: 3, b: 6, c: 4, d: 2 }), before = state(), compiled: string[] = [], drawn: string[] = [], shown: string[] = [];
+  let open = false;
+  const turns: (() => void)[] = [];
+  const warmup = await createWarmup({
+    stage, order: ["a", "b", "c", "d"], portion: 2,
+    compile: () => { compiled.push(...seen()); return Promise.resolve(); }, draw: () => { drawn.push(...seen()); },
+    turn: () => (open ? Promise.resolve() : new Promise((go) => turns.push(go))), reveal: (room) => { shown.push(room); return Promise.resolve(); },
+  });
+  assert.deepEqual(["a", "b", "c", "d"].map(warmup.ready), [true, false, false, false]);
+  assert.deepEqual([...compiled].sort(), ["a-0", "a-1", "a-2", "figur", "gast"], "der Startraum samt Figuren");
+  warmup.first("d");
+  open = true;
+  for (const go of turns) go();
+  await warmup.done;
+  assert.deepEqual(shown, ["d", "b", "c"]);
+  assert.equal(new Set(compiled).size, compiled.length);
+  assert.equal(compiled.length, 17);
+  // Was im Startraum ausgeblendet ist, zeichnet das erste Bild nicht. Ohne Aufwärmen stockte es beim ersten Auftritt.
+  // `a-0` ist dabei, weil nur ein beleuchtetes Stück des Raums die Schatten seiner Lampen anfordert.
+  assert.deepEqual([...drawn].sort(), ["a-0", "a-1", "gast", ...compiled.slice(5)].sort());
+  assert.deepEqual(state(), before);
+});
+
+test("FA-E-31: Andere Arbeit geht vor: Die übrigen Räume warten darauf, nur der gewünschte nicht, auch wenn sie scheitert", async () => {
+  const { stage } = setup({ a: 1, b: 2, c: 2, d: 2 }), shown: string[] = [], calls: string[] = [];
+  const warmup = await createWarmup({
+    stage, order: ["a", "b", "c", "d"], compile: () => { calls.push("compile"); return Promise.resolve(); }, draw() {},
+    turn: () => Promise.resolve(), reveal: (room) => { shown.push(room); return Promise.resolve(); },
+  });
+  const other = Promise.withResolvers<void>(), idle = () => new Promise((go) => setTimeout(go, 5));
+  warmup.after(other.promise);
+  await idle();
+  assert.deepEqual([calls.length, shown], [1, []], "nur der Startraum");
+  warmup.first("c");
+  await idle();
+  assert.deepEqual(shown, ["c"]);
+  other.reject(new Error("Gegenstände fehlen"));
+  await warmup.done;
+  assert.deepEqual(shown, ["c", "b", "d"]);
+});
+
+test("FA-E-31: Arbeit der Pakete am fertigen Raum: vor dem Titel am Stück, danach eine Portion je Bild, erst dann ist er bereit", async () => {
+  const { stage } = setup({ a: 1, b: 1 }), log: string[] = [];
+  let ready = () => false, turns: (() => void)[] = [];
+  const warmup = await createWarmup({
+    stage, order: ["a", "b"], compile: () => { log.push("übersetzt"); return Promise.resolve(); }, draw() {},
+    turn: () => new Promise((go) => turns.push(go)), reveal: (room) => { log.push(`gezeigt ${room}`); return Promise.resolve(); },
+    warmed: (room) => { let n = 0; return [{ next() { log.push(`${room}${++n}`); assert.equal(ready(), false, "noch nicht bereit"); return n < 3; } }]; },
+  });
+  assert.deepEqual(log, ["übersetzt", "a1", "a2", "a3"]);
+  ready = () => warmup.ready("b");
+  log.length = 0;
+  /** So viel geschieht in einem Bild */
+  const frame = async () => { const from = log.length; for (const go of turns.splice(0)) go(); await new Promise((go) => setTimeout(go, 2)); return log.slice(from); };
+  const frames: string[][] = [];
+  for (let i = 0; i < 20 && !warmup.ready("b"); i++) frames.push(await frame());
+  turns = [];
+  assert.deepEqual(frames.filter((f) => f.length), [["übersetzt"], ["b1"], ["b2"], ["b3", "gezeigt b"]]);
+  await warmup.done;
+});

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-vorhang-auf": { "when": { "flag": "buehne.vorhang-offen" }, "drives": [{ "do": "sound", "sound": "vorhang-auf" }, { "do": "sound", "sound": "kordel-auf" }] },
+    "klang-vorhang-zu": { "when": { "not": { "flag": "buehne.vorhang-offen" } }, "drives": [{ "do": "sound", "sound": "vorhang-zu" }, { "do": "sound", "sound": "kordel-zu" }] },
+    "klang-licht-an": { "when": { "flag": "buehne.scheinwerfer-an" }, "drives": [{ "do": "sound", "sound": "scheinwerfer-an" }] },
+    "klang-licht-aus": { "when": { "not": { "flag": "buehne.scheinwerfer-an" } }, "drives": [{ "do": "sound", "sound": "scheinwerfer-aus" }] }
+  },
+  "sounds": {
+    "raumton": { "sound": "raumton-theater", "gain": 1 },
+    "hall": { "sound": "hall-theater", "gain": 0.28 },
+    "musik": { "sound": "musik-vorspiel", "gain": 0.5 },
+    "boden": { "sound": "boden-teppich", "gain": 0.7 },
+    "boden-erhoeht": { "sound": "boden-buehne", "gain": 0.55 },
+    "vorhang-auf": { "sound": "vorhang-auf", "node": "anchor:vorhang-mitte", "gain": 1 },
+    "vorhang-zu": { "sound": "vorhang-zu", "node": "anchor:vorhang-mitte", "gain": 1 },
+    "kordel-auf": { "sound": "zugkordel", "node": "anchor:kordel", "gain": 0.9 },
+    "kordel-zu": { "sound": "zugkordel", "node": "anchor:kordel", "gain": 0.9 },
+    "scheinwerfer-an": { "sound": "scheinwerfer-an", "node": "anchor:scheinwerfer", "gain": 0.9 },
+    "scheinwerfer-aus": { "sound": "scheinwerfer-aus", "node": "anchor:scheinwerfer", "gain": 0.9 },
+    "applaus": { "sound": "applaus-saal", "gain": 0.8 },
+    "klatschen": { "sound": "klatschen", "gain": 0.9 },
+    "nehmen": { "sound": "nehmen", "gain": 0.8 },
+    "nehmen-siegel": { "sound": "siegel", "gain": 0.8 },
+    "tuer-auf": { "sound": "tuer-auf", "gain": 1 },
+    "tuer-zu": { "sound": "tuer-zu", "gain": 0.8 }
+  }
+}
