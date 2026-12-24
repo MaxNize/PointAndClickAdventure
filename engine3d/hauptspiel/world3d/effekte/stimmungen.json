@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "moods": {
     "sonne-tiefer": { "tint": "#ffe6cf", "exposure": 0.86, "contrast": 1.05 },
-    "sonne-tief": { "tint": "#ffd0b0", "exposure": 0.7, "contrast": 1.12 },
-    "sonne-letzte": { "tint": "#ffb090", "shadows": "#c8b0ff", "exposure": 0.54, "contrast": 1.2 },
+    "sonne-tief": { "tint": "#ffdcc6", "exposure": 0.66, "contrast": 1.1 },
+    "sonne-letzte": { "tint": "#ffd0ba", "shadows": "#c0b0ff", "exposure": 0.46, "contrast": 1.15, "saturation": 0.9 },
     "glimmen": {
       "tint": "#b8b0e8",
       "exposure": 0.26,
@@ -12,11 +12,11 @@
       "keep": { "color": "#8dffbd", "width": 50 }
     },
     "splitterlicht": {
-      "tint": "#a8ecd0",
-      "shadows": "#8a90e0",
-      "exposure": 0.42,
-      "contrast": 1.25,
-      "saturation": 0.55,
+      "tint": "#8cf0c4",
+      "shadows": "#7a84e8",
+      "exposure": 0.52,
+      "contrast": 1.3,
+      "saturation": 0.85,
       "keep": { "color": "#8dffbd", "width": 60 }
     },
     "mondlicht": {

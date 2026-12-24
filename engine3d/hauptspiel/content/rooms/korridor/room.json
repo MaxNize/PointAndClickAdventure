@@ -22,7 +22,7 @@
   "hotspots": {
     "hotspot-tuer-zimmer": {
       "name": "Tür zu Vitas Zimmer",
-      "walkTo": { "x": 1980, "y": 215 },
+      "walkTo": { "x": 1900, "y": 215 },
       "facing": "right",
       "verbs": { "look": [ { "type": "say", "text": "Mein Zimmer. Daran muss ich mich noch gewöhnen." } ] },
       "exit": { "room": "zimmer", "spawn": "von-korridor" }
