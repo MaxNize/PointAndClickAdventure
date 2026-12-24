@@ -14,15 +14,15 @@ export const boxShape = () => join([
 const HOLD = { upperarm: -6, forearm: -52 };
 const AXIS = new Vector3(1, 0, 0);
 
-/** Beugt beide Arme einer Figur. Der Mixer schreibt Knochen nur, wenn sich ihr Wert ändert, deshalb merkt sich `set` den Stand davor. */
+/** Hält beide Arme einer Figur ruhig vor dem Körper, auch wenn sie spricht: `still` ist ihre Haltung beim Laden. Der Mixer schreibt Knochen nur, wenn sich ihr Wert ändert, deshalb merkt sich `set` den Stand davor. */
 export function createArms(root: Object3D) {
-  const bones = (["l", "r"] as const).flatMap((s) => (["upperarm", "forearm"] as const).flatMap((part) => { const bone = root.getObjectByName(`${part}_${s}`); return bone ? [{ bone, part, base: new Quaternion(), shown: new Quaternion(9, 9, 9, 9) }] : []; }));
-  const hands = ["hand_l", "hand_r"].flatMap((n) => root.getObjectByName(n) ?? []), turn = new Quaternion(), at = new Vector3();
+  const bones = (["l", "r"] as const).flatMap((s) => (["upperarm", "forearm"] as const).flatMap((part) => { const bone = root.getObjectByName(`${part}_${s}`); return bone ? [{ bone, part, base: new Quaternion(), still: bone.quaternion.clone(), shown: new Quaternion(9, 9, 9, 9) }] : []; }));
+  const hands = ["hand_l", "hand_r"].flatMap((n) => root.getObjectByName(n) ?? []), turn = new Quaternion(), held = new Quaternion(), at = new Vector3();
   return {
     set(share: number) {
       for (const b of bones) {
         if (!b.bone.quaternion.equals(b.shown)) b.base.copy(b.bone.quaternion);
-        b.bone.quaternion.copy(b.base).multiply(turn.setFromAxisAngle(AXIS, HOLD[b.part] * share * MathUtils.DEG2RAD));
+        b.bone.quaternion.copy(b.base).slerp(held.copy(b.still).multiply(turn.setFromAxisAngle(AXIS, HOLD[b.part] * MathUtils.DEG2RAD)), share);
         b.shown.copy(b.bone.quaternion);
       }
       root.updateMatrixWorld(true);

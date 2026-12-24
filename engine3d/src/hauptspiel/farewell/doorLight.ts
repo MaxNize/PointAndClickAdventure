@@ -10,6 +10,8 @@ function quad(corners: readonly Corner[]): BufferGeometry {
   const g = new BufferGeometry(), order = [0, 1, 2, 0, 2, 3];
   g.setAttribute("position", new BufferAttribute(new Float32Array(order.flatMap((i) => corners[i]!.slice(0, 3))), 3));
   g.setAttribute("color", new BufferAttribute(new Float32Array(order.flatMap((i) => { const s = corners[i]![3]; return [GOLD.r * s, GOLD.g * s, GOLD.b * s]; })), 3));
+  // Ohne Normalen rauscht die Verdeckung auf den Flächen.
+  g.computeVertexNormals();
   return g;
 }
 const flat = (x0: number, x1: number, y: number, z: number) => quad([[x0, y - STRIP / 2, z, 1], [x1, y - STRIP / 2, z, 1], [x1, y + STRIP / 2, z, 1], [x0, y + STRIP / 2, z, 1]]);
@@ -30,7 +32,7 @@ export function createDoorLight() {
   const wedge = add(quad([[0, 0.008, 0, 1], [-1, 0.008, 0, 1], [-1.9, 0.008, 3.6, 0], [0.25, 0.008, 3.6, 0]]));
   const hall = add(quad([[door - 1.5, 0, 0, 0.55], [door + 1.5, 0, 0, 0.55], [door + 1.5, 2.6, 0, 1], [door - 1.5, 2.6, 0, 1]]), false);
   hall.mesh.position.z = -2.4;
-  const planks = add(quad([[door - 1.5, 0.01, -2.4, 0.5], [door + 1.5, 0.01, -2.4, 0.5], [door + 1.5, 0.01, -0.06, 0.32], [door - 1.5, 0.01, -0.06, 0.32]]), false);
+  const planks = add(quad([[door - 1.5, 0.01, -0.06, 0.32], [door + 1.5, 0.01, -0.06, 0.32], [door + 1.5, 0.01, -2.4, 0.5], [door - 1.5, 0.01, -2.4, 0.5]]), false);
   // Die Angel sitzt links, das Licht fällt also zuerst rechts herein.
   wedge.mesh.position.set(door + HALF, 0, 0.02);
   return {
