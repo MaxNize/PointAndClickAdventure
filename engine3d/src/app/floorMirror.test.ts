@@ -8,10 +8,10 @@ import { createRoomFrame } from "../world/roomFrame.ts";
 import { worlds } from "../world/testWorld.ts";
 import { createFloorMirror } from "./floorMirror.ts";
 
-const box = (size: number, y: number, transparent = false) => { const m = new Mesh(new BoxGeometry(size, size, size), new MeshBasicNodeMaterial({ transparent })); m.position.y = y; return m; };
+const box = (size: number, y: number) => { const m = new Mesh(new BoxGeometry(size, size, size), new MeshBasicNodeMaterial()); m.position.y = y; return m; };
 
-function setup(reflect?: "alles" | "figuren") {
-  const scene = new Scene(), parts = { shell: box(8, 3), table: box(1, 0.5), lamp: box(0.4, 3), glass: box(0.5, 0.25, true), coin: box(0.05, 0.02) };
+function setup(reflect?: "alles") {
+  const scene = new Scene(), parts = { shell: box(8, 3), table: box(1, 0.5), lamp: box(0.4, 3), coin: box(0.05, 0.02) };
   const rooms = new Map(["foyer", "galerie"].map((id) => {
     const world = { ...worlds.get(id)!, floor: id === "foyer" && reflect ? { polish: 1, reflect } : undefined }, group = new Group();
     if (id === "foyer") group.add(...Object.values(parts)); else group.visible = false;
@@ -30,16 +30,15 @@ test("FA-E-33: Ohne `reflect` spiegelt kein Boden", () => { const s = setup(); s
 test("FA-E-33: Der Boden spiegelt, solange man ihn sieht, auch auf der Fahrt in den Nachbarraum", () => {
   const s = setup("alles"), [foyer, galerie] = [s.rooms.get("foyer")!, s.rooms.get("galerie")!], enter = (room: unknown) => { (s.stage as { active: unknown }).active = room; };
   s.update();
-  assert.equal(s.source()!.whole, true);
+  assert.ok(s.source());
   galerie.group.visible = true; enter(galerie); s.update();
   assert.ok(s.source());
   foyer.group.visible = false; s.update();
   assert.equal(s.source(), undefined);
 });
 
-test("FA-E-33: Durchsichtiges und Kleinteile fehlen im Spiegelbild, bei „figuren“ auch Hülle und Lampen", () => {
-  const all = setup("alles"), some = setup("figuren");
-  all.update(); some.update();
-  assert.deepEqual(missing(all), ["glass", "coin"]);
-  assert.deepEqual(missing(some), ["shell", "lamp", "glass", "coin"]);
+test("FA-E-33: Kleinteile fehlen im Spiegelbild, der Rest des Raums steht darin", () => {
+  const s = setup("alles");
+  s.update();
+  assert.deepEqual(missing(s), ["coin"]);
 });

@@ -16,8 +16,8 @@ export type FloorArea = z.infer<typeof floorArea>;
 
 /**
  * Polierter Boden, höchstens einmal. Gilt für `fliese` in der Hülle des Raums. `polish`: 0 wie gebrannt, 1 spiegelblank. `wiped`: Bögen
- * des Mopps im Glanz. `reflect`: Was im Boden steht, der ganze Raum oder nur Figuren samt den Möbeln, die sie verdecken.
+ * des Mopps im Glanz. `reflect`: Was im Boden steht, bisher nur der ganze Raum.
  */
-export const floorFinish = strict({ polish: share, wiped: share.optional(), reflect: z.enum(["alles", "figuren"]).optional() })
+export const floorFinish = strict({ polish: share, wiped: share.optional(), reflect: z.enum(["alles"]).optional() })
   .refine((f) => f.reflect === undefined || f.polish > 0, "„reflect“ braucht „polish“ über 0, sonst sieht man das Spiegelbild nicht");
 export type FloorFinish = z.infer<typeof floorFinish>;

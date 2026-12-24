@@ -1,7 +1,8 @@
 // Liest das Spiegelbild des Bodens (floorMirror.ts) an einem Bildpunkt: weicher mit dem Abstand des Gespiegelten, leicht verzogen
 // von der Neigung der Fliesen. Alles in Blickachsen der Kamera.
 import type { Node } from "three/webgpu";
-import { abs, float, Fn, getViewPosition, If, int, luminance, mix, screenUV, smoothstep, vec2, vec3, vec4 } from "three/tsl";
+import { abs, float, Fn, getViewPosition, If, int, luminance, screenUV, smoothstep, vec2, vec3, vec4 } from "three/tsl";
+import { onArea } from "./floorArea.ts";
 import type { FloorMirrorNode } from "./floorMirror.ts";
 
 type F = Node<"float">;
@@ -27,8 +28,12 @@ const upIn = (floor: FloorMirrorNode): V3 => floor.toWorld.transpose().mul(vec4(
 export const floorShare = (g: F, facing: F): F => facing.oneMinus().pow(5).mul(0.96).add(0.04).mul(1.9).mul(g.mul(g)).clamp(0, 0.85) as F;
 
 /** 1 auf dem Boden, für den das Spiegelbild gilt, sonst 0 */
-export const onFloor = (floor: FloorMirrorNode, at: V3, normal: V3): F =>
-  smoothstep(0.05, 0.03, abs(floor.toWorld.mul(vec4(at, 1)).y.sub(floor.height))).mul(smoothstep(0.6, 0.8, normal.dot(upIn(floor)))).mul(floor.on) as F;
+export const onFloor = (floor: FloorMirrorNode, at: V3, normal: V3): F => Fn(() => {
+  const place = floor.toWorld.mul(vec4(at, 1)).xyz.toVar();
+  const result = smoothstep(0.05, 0.03, abs(place.y.sub(floor.height))).mul(smoothstep(0.6, 0.8, normal.dot(upIn(floor)))).mul(floor.on).toVar();
+  If(result.greaterThan(0), () => { result.mulAssign(onArea(floor.shape, floor.place as unknown as V4, place.xz as unknown as V2)); });
+  return result;
+})() as unknown as F;
 
 /** Stelle im Spiegelbild: Es steht seitenverkehrt, sonst deckt es sich mit dem Bild. */
 export const mirroredUv = (floor: FloorMirrorNode): V2 => vec2(screenUV.x.oneMinus(), screenUV.y).add(floor.shift) as V2;
@@ -53,7 +58,7 @@ export const floorSeen = (floor: FloorMirrorNode, on: F, at: V3, normal: V3, g: 
     const sum = read(uv).toVar();
     for (const [x, y] of TAPS) sum.addAssign(read(uv.add(step.mul(vec2(x, y))) as V2) as never);
     sum.divAssign(TAPS.length + 1);
-    result.assign(vec4(sum.rgb, mix(sum.a, float(1), floor.whole)));
+    result.assign(vec4(sum.rgb, 1));
   });
   return result;
 })() as unknown as V4;

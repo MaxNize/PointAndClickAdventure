@@ -141,7 +141,7 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
   };
   const wantsFull = (q: Quality) => q.normals || needsNormals(q);
   const create = (quality: Quality, scenePass: PassNode, full: boolean): Version => {
-    const version = { quality, full, scenePass, chain: build({ scenePass, camera, controls, quality, ...sources.ask, noTemporal, debug }), post: new RenderPipeline(renderer) };
+    const version = { quality, full, scenePass, chain: build({ scenePass, camera, controls, quality, ...sources.ask, later: hold.later, noTemporal, debug }), post: new RenderPipeline(renderer) };
     compose(version);
     return version;
   };

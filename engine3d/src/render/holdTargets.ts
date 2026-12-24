@@ -5,15 +5,20 @@
 // Aufwärmen der Säle (warmup.ts), wenn die neue Kette den alten Hauptpass ablöst.
 import type { PassNode } from "three/webgpu";
 
+type Hold = <T extends Pick<PassNode, "compileAsync" | "dispose">>(pass: T) => T;
+/** `later`: führt `free` aus, sobald kein Pass mehr übersetzt. Für andere Ziele mit den Formaten des Hauptpasses (floorMirror.ts). */
+export type TargetHolder = Hold & { later(free: () => void): void };
+
 /**
  * Gibt eine Funktion zurück, die einen Pass in Obhut nimmt. Dessen `dispose` wirkt danach erst, wenn kein Pass mehr übersetzt.
  * Der eigene genügt nicht: Pässe mit gleichen Zielen teilen sich in three die Angaben zum Ziel (`RenderContexts`), und dort
  * steht das zuletzt benutzte.
  */
-export function createTargetHolder(): <T extends Pick<PassNode, "compileAsync" | "dispose">>(pass: T) => T {
+export function createTargetHolder(): TargetHolder {
   const waiting = new Set<() => void>();
   let running = 0;
-  return (pass) => {
+  const later = (free: () => void) => { if (running) waiting.add(free); else free(); };
+  const hold: Hold = (pass) => {
     const compile = pass.compileAsync.bind(pass), dispose = pass.dispose.bind(pass);
     pass.compileAsync = async (renderer) => {
       running++;
@@ -21,7 +26,8 @@ export function createTargetHolder(): <T extends Pick<PassNode, "compileAsync" |
         if (--running === 0) { for (const free of waiting) free(); waiting.clear(); }
       }
     };
-    pass.dispose = () => { if (running) waiting.add(dispose); else dispose(); };
+    pass.dispose = () => { later(dispose); };
     return pass;
   };
+  return Object.assign(hold, { later });
 }

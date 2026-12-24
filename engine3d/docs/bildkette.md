@@ -167,7 +167,11 @@ Wo ein Raum `floor` nennt ([Raum](vertrag/raum.md#polierter-boden)), zeichnet `s
 - **Bewegung für den Kantenfilter:** Was sich spiegelt, wandert bei einer Fahrt anders als die Fliesen. `floorMotion.ts` gibt `fsr` deshalb die Bewegung des Spiegelbilds, wo es heller ist als der Boden, sonst die der Fugen. Verdeckung und Bewegungsunschärfe lesen weiter die Bewegung des Hauptpasses.
 - **`keepMotion`** stellt danach die Matrizen in `velocity` zurück. Die Bewegungsunschärfe liest sie und verwischte sonst ruhende Wände.
 - **Flammen und Funken** stehen in einem eigenen Bild daneben, mit den Programmen der Effekte. Es wird nur gezeichnet, solange welche brennen.
-- **Weggelassen** (`src/app/floorMirror.ts`): Durchsichtiges und Kleinteile unter 7 cm Halbmesser. Ist der Boden nicht im Bild oder nennt der Raum kein `reflect`, zeichnet nichts.
+- **Nur auf der Fläche des Raums:** Auf einer Türfahrt liegt der Boden des Nachbarn auf gleicher Höhe daneben. `floorArea.ts` hält den Abstand zum Umriss als kleine Textur bereit. Je Bild gibt es nur einen Boden und eine Höhe.
+- **Weggelassen:** Durchsichtiges (`renderer.transparent`) und Kleinteile unter 7 cm Halbmesser (`src/app/floorMirror.ts`). Ist der Boden nicht im Bild oder nennt der Raum kein `reflect`, zeichnet nichts.
+- **Nur der Ausschnitt, den der Boden zeigt:** `partOf` legt ein Rechteck um den Umriss, mit 64 Bildpunkten Rand für Weichzeichner und schiefe Fliesen. Wer dort weiter weg liest, vergrößert `MARGIN`.
+- **Strahlen (SSR) rechnen auch auf dem Boden:** Ihr Ergebnis gilt dort nicht, aber ihr Weichzeichner trägt es auf Flächen daneben. Spart man sie, ändern sich Schwellen und Sockelkanten.
+- **Freigabe:** Die Ziele teilen sich in three die Angaben mit dem Hauptpass und warten deshalb wie er auf `holdTargets.ts`.
 - **Wie stark** eine Stelle spiegelt, folgt aus dem Glanz in A der Normale und dem Blickwinkel (`floorShare`). `floorMap` (`src/render/floorMap.ts`) ist die Stelle für eine Karte, etwa frisch gewischt und schon trocken: Eine andere Textur und ein anderer Ausschnitt brauchen kein neues Programm. Sie wirkt nur auf das Spiegelbild. Den Glanz der Lampen stellt `polish` für den ganzen Boden, denn das Material darf keinen weiteren Griff in eine Textur bekommen.
 - **Schalter aus** (und in Mittel): Der Boden ist auch nicht poliert, das Bild ist das alte.
 

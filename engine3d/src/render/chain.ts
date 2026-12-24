@@ -30,6 +30,8 @@ export type ChainOptions = {
   floor: () => FloorSource | undefined;
   /** Flammen und Funken für sein Spiegelbild */
   floorEffects: () => FloorEffects | undefined;
+  /** Gibt Ziele frei, sobald nichts mehr übersetzt (holdTargets.ts) */
+  later: (free: () => void) => void;
   noTemporal: boolean;
   debug?: "velocity" | "still" | undefined;
 };
