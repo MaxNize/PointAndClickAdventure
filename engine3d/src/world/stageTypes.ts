@@ -53,7 +53,7 @@ export type Stage = {
   plan(id: string): RoomPlan;
   /** Setzt einen Raum auf einen Platz seiner Art, unsichtbar. Er braucht frisch geladene oder kopierte Assets: Der Aufbau ändert sie. */
   add(id: string, assets: ReadonlyMap<string, LoadedAsset>): StageRoom;
-  /** Gibt einen Raum samt Puffern frei, sein Platz bleibt mit allen Programmen. Pakete müssen ihn vorher losgelassen haben, danach gehört `dropRenderLists` (src/render/dropLists.ts) dazu. */
+  /** Gibt einen Raum samt Puffern frei, sein Platz bleibt mit allen Programmen. Pakete müssen ihn vorher losgelassen haben, und nur `leave` (roomExit.ts) hält vorher seine Programme fest. */
   remove(id: string): void;
   /** Alle Plätze, etwa um einen Ersatzplatz anzulegen (`spare`) */
   readonly seats: Seats;

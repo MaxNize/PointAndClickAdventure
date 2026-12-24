@@ -4,15 +4,14 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { BoxGeometry, BufferAttribute, Group, Mesh, MeshStandardMaterial, type Object3D } from "three/webgpu";
-import { dropRenderLists } from "../render/dropLists.ts";
+import { BoxGeometry, BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial, type Object3D } from "three/webgpu";
 import { settleShaders } from "../render/sameShaders.ts";
 import { copyAsset, indexNodes, type LoadedAsset } from "./assets.ts";
+import { createRoomExit } from "./roomExit.ts";
 import { createStage } from "./stage.ts";
 import { content, worlds } from "./testWorld.ts";
 
 const FIRST = "foyer", ROOM = "werkstatt", NEXT = "galerie", DOOR = Object.values(worlds.get(ROOM)!.doors)[0]!.asset;
-const own = (room: string) => worlds.get(room)!.assets.find((a) => ![...worlds.values()].some((w) => w.id !== room && w.assets.some((b) => b.id === a.id)))!.id;
 
 /** Asset wie aus einer GLB: Platzhalter statt Materialien */
 function asset(...names: string[]): LoadedAsset {
@@ -23,20 +22,23 @@ function asset(...names: string[]): LoadedAsset {
     mesh.frustumCulled = false; mesh.name = name;
     root.add(mesh);
   }
+  // Kettenglieder, Räder: ein Netz an vielen Stellen, mit eigenen Puffern für die Lagen
+  if (names.length > 2) root.add(Object.assign(new InstancedMesh(new BoxGeometry(), new MeshStandardMaterial({ name: `mat:${names[2]}` }), 3), { frustumCulled: false }));
   return { root, node: indexNodes(root), clips: [] };
 }
-const PRISTINE = { shell: asset("holz-dunkel", "eisen-matt"), piece: asset("nietenstahl-wand", "holz-dunkel") };
-const assetsOf = (room: string) => new Map([[`${room}-huelle`, copyAsset(PRISTINE.shell)], [own(room), copyAsset(PRISTINE.piece)]]);
+const PRISTINE = { shell: asset("holz-dunkel", "eisen-matt", "messing"), piece: asset("nietenstahl-wand", "holz-dunkel") };
+/** Alles gebaut, kein Graukasten: Dessen Leuchtflächen und Schrift gehören dem Raum, nicht dem Platz, und entstünden jedes Mal neu. */
+const assetsOf = (room: string) => new Map([[`${room}-huelle`, copyAsset(PRISTINE.shell)], ...worlds.get(room)!.assets.map(({ id }) => [id, copyAsset(PRISTINE.piece)] as [string, LoadedAsset])]);
 
 function setup(gpu: FakeGpu) {
   settleShaders(gpu.renderer);
   const stage = createStage({ scene: gpu.scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} });
   stage.show([FIRST]);
   const come = async (room: string) => { stage.add(room, assetsOf(room)); stage.show([FIRST, room], { all: true }); await gpu.compile(); gpu.draw(); gpu.draw(); };
-  const go = (room: string) => { stage.show([FIRST]); stage.remove(room); dropRenderLists(gpu.renderer); gpu.draw(); };
-  return { stage, come, go };
+  const exit = createRoomExit(stage, gpu.renderer), go = (room: string) => { stage.show([FIRST]); exit.leave(room); gpu.draw(); };
+  return { stage, come, go, keeper: exit.keeper };
 }
-const quiet = (t: TestContext) => { noCanvas(t); t.mock.method(console, "error", () => {}); };
+const quiet = (t: TestContext) => { noCanvas(t); return t.mock.method(console, "error", () => {}).mock; };
 
 test("FA-E-31: Ein Raum kommt, geht und kommt wieder: Nichts bleibt liegen, der Platz ist derselbe", async (t) => {
   quiet(t);
@@ -55,13 +57,28 @@ test("FA-E-31: Ein Raum kommt, geht und kommt wieder: Nichts bleibt liegen, der 
   assert.throws(() => stage.add(FIRST, new Map()), /stage\.room-twice/);
 });
 
-test("FA-E-31: Ein freigegebener Raum verschwindet aus dem Speicher", async (t) => {
+const NOTHING = { pipelines: 0, modules: 0, nodes: 0 };
+test("FA-E-31: Kommt ein Raum wieder oder ein anderer auf seinen Platz, baut das keine Programme und keine Shader", async (t) => {
   quiet(t);
+  const gpu = await createFakeGpu(), { come, go, keeper } = setup(gpu);
+  await gpu.compile(); gpu.draw();
+  const first = await gpu.count(() => come(ROOM));
+  assert.ok(first.nodes > 0, "ein neuer Platz baut seine Shader auf");
+  go(ROOM);
+  const held = [keeper.count, keeper.builds];
+  assert.ok(held.every((n) => n > 0));
+  for (const room of [ROOM, NEXT, ROOM]) { assert.deepEqual(await gpu.count(() => come(room)), NOTHING, room); go(room); }
+  assert.deepEqual([keeper.count, keeper.builds], held, "der Halter wächst nicht mit jedem Raum");
+});
+
+test("FA-E-31: Ein freigegebener Raum verschwindet aus dem Speicher", async (t) => {
+  const errors = quiet(t);
   setFlagsFromString("--expose-gc");
   const collect = runInNewContext("gc") as () => void, gpu = await createFakeGpu(), { stage, come, go } = setup(gpu);
   await come(ROOM);
   const seen = new WeakRef<Object3D>(stage.room(ROOM).group);
   go(ROOM);
+  errors.resetCalls(); // Zu jeder Meldung merkt sich Node den Aufrufstapel, und der hält den Raum.
   for (let i = 0; i < 5 && seen.deref(); i++) { await new Promise((next) => setTimeout(next, 10)); collect(); }
   assert.ok(!seen.deref(), "Jemand hält den Raum fest");
 });
@@ -88,4 +105,13 @@ test("FA-E-31: Freigeben löscht keine Geometrie, die eine andere Kopie noch bra
   assert.equal(freed, 0);
   freeTree(two.root, held[1]);
   assert.equal(freed, 1);
+});
+
+test("FA-E-31: Geometrien gehen vor ihren Netzen, sonst blieben die Lagen vervielfachter Netze auf der Grafikkarte", async () => {
+  const { freeTree } = await import("./freeRoom.ts"), root = new Group(), many = new InstancedMesh(new BoxGeometry(), new MeshStandardMaterial(), 3), order: string[] = [];
+  root.add(many);
+  many.geometry.addEventListener("dispose", () => { order.push("Geometrie"); });
+  many.addEventListener("dispose", () => { order.push("Netz"); });
+  freeTree(root);
+  assert.deepEqual(order, ["Geometrie", "Netz"]);
 });

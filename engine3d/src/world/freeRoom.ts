@@ -27,10 +27,12 @@ export function freeTree(root: Object3D, held: readonly BufferGeometry[] = []): 
   const meshes = meshesOf(root), geometries = new Set([...held, ...meshes.map((m) => m.geometry)]), materials = new Set<Material>(meshes.flatMap((m) => m.material));
   root.removeFromParent();
   for (const g of held) count(g, -1);
+  // Geometrien vor den Netzen: Nur dabei gibt three auch die Lagen vervielfachter Netze (InstancedMesh) her. Geteilte Assets
+  // haben keine, denn ihre Geometrie bleibt stehen und die Lagen blieben mit.
+  for (const g of geometries) if (!users.get(g)) g.dispose();
   for (const mesh of meshes) {
     (mesh as unknown as { dispatchEvent(e: { type: string }): void }).dispatchEvent({ type: "dispose" });
     (mesh as Partial<SkinnedMesh>).skeleton?.dispose();
   }
-  for (const g of geometries) if (!users.get(g)) g.dispose();
   for (const m of materials) if (!isKept(m)) freeMaterial(m);
 }
