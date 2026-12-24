@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "regina-kennenlernen",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Hey, du bist Vita? Wir werden uns ein Zimmer teilen!" },
+        { "speaker": "player", "text": "Freut mich!" },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ich bin Regina. Regina Aurum." }
+      ],
+      "effects": [ { "type": "setFlag", "flag": "zimmer.regina-kennengelernt" } ]
+    }
+  }
+}
