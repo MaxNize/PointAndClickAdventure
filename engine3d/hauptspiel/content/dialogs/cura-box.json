@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "cura-box",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "Die ist für dich. Öffne sie erst, wenn die Zeit gekommen ist."
+        },
+        { "speaker": "player", "text": "Und woher weiß ich, wann das ist?" }
+      ]
+    }
+  }
+}
