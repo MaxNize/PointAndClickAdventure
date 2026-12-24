@@ -20,6 +20,7 @@ import { chooseFigure, chooseOther, type Entry } from "./roster.ts";
 import { createStudioPlace } from "./studioPlace.ts";
 
 export type Show = {
+  readonly room: View["room"];
   readonly hero: Hero;
   set(view: View): void;
   /** Klick ins Bild, Fensterpunkt. `false`: Dorthin kann man nicht gehen. */
@@ -58,7 +59,8 @@ export async function createShow({ canvas, paper, content, entries, view: start,
   const input = { renderer, camera, settings: createSettings({}, graphics), night: content.nightLook, figures, report };
   const place = start.room === "studio" ? createStudioPlace(input) : await createRoomPlace(content, start.room, input);
   const shown = [...place.bodies.values()].map((b) => b.entry), bodyOf = (e: Entry) => place.bodies.get(e.key)!;
-  let view = start, other: Body | undefined, home = place.spot(view.at), stopped = false, output: [number, number] = [1, 1];
+  const home = place.spot(start.at);
+  let view = start, other: Body | undefined, stopped = false, output: [number, number] = [1, 1];
   const hero = createHero(bodyOf(chooseFigure(shown, view.figure)), place.front, view), paint = createOverlay(paper);
   place.scene.add(hero.treadmill.mesh);
 
@@ -129,7 +131,7 @@ export async function createShow({ canvas, paper, content, entries, view: start,
 
   const ray = new Raycaster(), hit = new Vector3();
   return {
-    hero, place, camera, info, get output() { return output; },
+    room: start.room, hero, place, camera, info, get output() { return output; },
     set(next) {
       const before = view;
       view = next;

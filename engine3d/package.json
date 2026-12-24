@@ -35,6 +35,7 @@
     "e2e:bewegung": "node e2e/bewegung.mjs",
     "e2e:nachziehen": "node e2e/nachziehen.mjs",
     "e2e:figuren": "node e2e/figures.mjs",
+    "e2e:figurenraum": "node e2e/figurenraum.mjs",
     "e2e:schatten": "node e2e/shadows.mjs",
     "e2e:laden": "node e2e/loading.mjs",
     "e2e:oberflaeche": "node e2e/surface.mjs"

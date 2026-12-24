@@ -42,6 +42,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | [spiel.md](docs/spiel.md) | Aufbau von `src/`: Bühne, Figuren, Oberfläche, Klicktest |
 | [assets-bauen.md](docs/assets-bauen.md) | ein Asset bauen, dazu [assets-stoff.md](docs/assets-stoff.md) und [assets-materialien.md](docs/assets-materialien.md) |
 | [figuren-bauen.md](docs/figuren-bauen.md) | eine Figur bauen |
+| [figurenraum.md](docs/figurenraum.md) | eine Figur im Licht des Spiels ansehen, drehen und ihre Bewegungen prüfen, für Creative |
 | [figuren-import.md](docs/figuren-import.md) | eine fertig gelieferte Figur übernehmen |
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
 | [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md) und [kantenglaettung.md](docs/kantenglaettung.md) |

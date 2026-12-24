@@ -55,12 +55,12 @@ export function createBody(entry: Entry, asset: LoadedAsset, { library, night, p
   return {
     entry, root, clips, face: spec.height * 0.88, staged: known !== undefined,
     dress(next, { snap = false } = {}) {
-      const stage = LOOKS.indexOf(next), was = dark;
-      dark = next !== "farbig";
-      known?.dress(dark ? "dunkel" : "farbig");
-      if (!known) look?.set(dark ? "dunkel" : "farbig");
-      if (dark) known?.set(stage, { snap: snap || !was });
-      known?.update(0);
+      const was = dark, fabric = next === "farbig" ? "farbig" : "dunkel";
+      dark = fabric === "dunkel";
+      if (!known) { look?.set(fabric); return; }
+      known.dress(fabric);
+      if (dark) known.set(LOOKS.indexOf(next), { snap: snap || !was });
+      known.update(0);
     },
     play(clip, loop) { current = clip; wind(); rig.play(clip, { once: !loop, restart: true }); },
     pose(clip, time, loop) {

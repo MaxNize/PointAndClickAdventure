@@ -1,0 +1,57 @@
+# Figurenraum
+
+Hier siehst du eine Figur so, wie sie im Spiel aussieht: im Licht der echten Räume, mit ihren Bewegungen, drehbar mit der Maus. Der Raum ist zum Ansehen da, er ändert keine Datei.
+
+## Für Creative
+
+Die Seite heißt `/figuren.html`. Mit gestartetem Entwicklungsserver (`npm run dev` in `engine3d/`) steht sie unter `http://127.0.0.1:5301/figuren.html`. Der erste Aufruf eines Raums dauert einige Sekunden.
+
+| Du willst | So geht es |
+|---|---|
+| eine andere Figur | oben rechts in der Liste wählen |
+| deine eigene Figur | Ordner oder ZIP auf die Seite ziehen, oder „Ordner wählen“ und „ZIP wählen“ |
+| die Figur drehen | im Bild ziehen. Sie dreht sich im Licht, die Kamera bleibt vor ihr. Nach oben und unten ziehen kippt den Blick |
+| näher heran | Mausrad, oder „Gesicht“ |
+| um sie herumgehen | „Kamera kreist“ einschalten: Ziehen bewegt jetzt die Kamera, das Licht auf der Figur bleibt |
+| eine Bewegung ansehen | auf ihren Namen klicken. Pause, einzelne Bilder (−1, +1), Zeitleiste und Tempo stehen darunter |
+| prüfen, ob Füße rutschen | „Gehen“ anklicken: Unter der Figur läuft ein Band mit goldenen Strichen. Ein aufgesetzter Fuß muss auf seinem Strich stehen bleiben |
+| sie wirklich laufen sehen | „Durch den Raum laufen“, dann auf den Boden klicken |
+| anderes Licht | Studio (neutral) oder ein Raum des Spiels |
+| sehen, wie Vita sie wahrnimmt | Fremd, Angesprochen, Bekannt. „Farbig“ zeigt die Farben der Vorlage |
+| die Größe vergleichen | zweite Figur wählen, dazu „Messlatte und Größen zeigen“ |
+| etwas zeigen oder besprechen | „Bild speichern“, oder den Link aus der Adresszeile kopieren: Er öffnet genau diese Ansicht |
+
+Der Link gilt für alle, bei denen der Entwicklungsserver läuft. Eine eigene Figur steckt nicht im Link, sie liegt nur auf deinem Rechner.
+
+Nicht im Figurenraum: Klang, Dialoge und die grauen Räume des Prologs.
+
+## Technik
+
+Code: `src/figurenraum/`. Die Seite steht nicht in den Eingängen von `vite.config.ts`, deshalb fehlt sie im Build (FA-DEV-06).
+
+| Datei | Aufgabe |
+|---|---|
+| `address.ts` | alles, was man einstellen kann, und seine Form in der Adresse |
+| `clock.ts`, `walker.ts`, `camera.ts`, `roster.ts` | Zeit, Laufen, Kamera, Auswahl. Ohne Browser, Tests in `figurenraum.test.ts` |
+| `show.ts` | eine Vorstellung: Ort, Figuren, Kamera, Bildschleife. Ein anderer Raum oder eine Lieferung beginnt eine neue mit eigenem Renderer |
+| `roomPlace.ts`, `onlyRoom.ts` | ein Raum des Spiels, `studioPlace.ts` das neutrale Studio |
+| `body.ts`, `hero.ts` | eine Figur und was die gewählte gerade tut |
+| `lieferung.ts` | Naht zur Prüfung eigener Figuren |
+
+**Dasselbe Licht wie im Spiel.** `roomPlace.ts` baut den Raum aus den Bausteinen von `app/startGame.ts` in derselben Reihenfolge: Bühne, Figuren, Bildkette, dann die Pakete `effects`, `light` und `mood`. Es fehlen Regie, Klang und Physik. `onlyRoom.ts` kürzt das Spiel auf einen Raum. Nachbarräume behalten nur ihre Lage und die gemeinsamen Türen, damit auch diese ihr Licht aus der Wand nehmen. Ändert sich der Ablauf in `startGame.ts`, gehört die Änderung auch hierher.
+
+**Alle Figuren stehen von Anfang an in der Szene**, unsichtbar bis auf die gewählten. Das Licht richtet sich beim Start auf alle Figuren ein, eine später hinzugefügte bekäme keines. Deshalb beginnt mit einer Lieferung eine neue Vorstellung.
+
+**Zwei Antriebe je Figur.** Einzelne Bewegungen spielt ein `characterRig`, dessen Stelle sich anspringen lässt (die Figur läuft jedes Mal 1,2 s vor, bis der Stoff ruhig hängt). Beim Laufen führt sie `rigFigure.ts` wie im Spiel, samt Wegsuche des Kerns und stehenden Füßen. Dort gleicht das Spiel kleine Fehler des Gangs aus. Das Laufband zeigt sie ungeschönt, denn es zieht mit `stride` aus der GLB.
+
+**Schalter der Adresse:** `figur`, `datei`, `raum`, `platz` (x,y im Grundriss), `bewegung`, `zeit`, `tempo`, `schleife`, `drehung`, `hoehe`, `kreis`, `naehe`, `kamera`, `drehteller`, `aussehen`, `neben`, `messlatte`, `laufen`. Dazu gelten `gfx` und `stimmung` wie im Spiel.
+
+## Prüfen
+
+```bash
+node --import ./tools/lib/alias.mjs --test src/figurenraum/figurenraum.test.ts
+npm run e2e:figurenraum                       # braucht eine Grafikkarte
+npm run e2e:figurenraum -- --bilder <ordner>  # dazu ein Bildpaar Spiel und Figurenraum
+```
+
+Der Browsertest zeigt jede Figur und jeden Raum, spielt jede Bewegung von Vita, lässt sie laufen und speichert ein Bild. Er ist rot bei jedem Fehler der Konsole. Das Licht prüft er an Kolben in der Werkstatt: gleicher Platz und gleiche Kamera in Spiel und Figurenraum, die mittlere Farbe auf der Figur darf höchstens 6 von 255 abweichen.

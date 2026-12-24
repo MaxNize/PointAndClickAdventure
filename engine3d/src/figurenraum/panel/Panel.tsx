@@ -12,7 +12,7 @@ export const ROOM_NAMES: readonly (readonly [RoomId, string])[] = [["studio", "S
 const LOOK_NAMES: readonly (readonly [LookId, string])[] = [["fremd", "Fremd"], ["angesprochen", "Angesprochen"], ["bekannt", "Bekannt"], ["farbig", "Farbig"]];
 const LOOK_HINTS: Record<LookId, string> = {
   fremd: "Dunkel wie im Spiel. So sieht man jemanden, den Vita noch nie gesprochen hat.", angesprochen: "Dunkel wie im Spiel, nach dem ersten Gespräch.",
-  bekannt: "Dunkel wie im Spiel, wenn Vita die Figur gut kennt.", farbig: "In den Farben der Vorlage.",
+  bekannt: "Dunkel wie im Spiel, wenn Vita die Figur gut kennt.", farbig: "In den Farben der Vorlage. Figuren ohne farbige Fassung bleiben dunkel.",
 };
 
 type Props = {

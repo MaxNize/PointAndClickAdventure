@@ -5,7 +5,7 @@ import { sharedAssets } from "../world/roomFrame.ts";
 import type { Room3D } from "../world/schema.ts";
 
 /** Standplatz je Raum im Grundriss: frei, gut im Licht und mit Platz für die Kamera davor */
-export const SPOTS: Readonly<Record<string, readonly [number, number]>> = { foyer: [1200, 1150], werkstatt: [960, 620], galerie: [1000, 1500], maschinenraum: [1150, 760], buehne: [1000, 900] };
+export const SPOTS: Readonly<Record<string, readonly [number, number]>> = { foyer: [560, 1250], werkstatt: [960, 620], galerie: [1000, 1500], maschinenraum: [1150, 760], buehne: [870, 1130] };
 
 const EMPTY = { hotspots: {}, parts: {}, phases: {}, signals: {}, motions: {}, lights: {}, emitters: {}, cameras: {}, sounds: {}, actors: {}, changes: {}, liquids: {}, walkers: {} } satisfies Partial<Room3D>;
 

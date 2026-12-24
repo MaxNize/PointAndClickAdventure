@@ -11,7 +11,7 @@ export function Deliveries({ deliveries, busy, onFiles }: Props) {
   const take = (e: ChangeEvent<HTMLInputElement>) => { const files = [...(e.target.files ?? [])]; e.target.value = ""; if (files.length) onFiles(files); };
   return (
     <div className="own">
-      <p className="hint">Eigene Figur ansehen: Ordner oder ZIP auf die Seite ziehen oder hier wählen.</p>
+      <p className="hint">Eigene Figur: auf die Seite ziehen oder wählen</p>
       <div className="row">
         <button type="button" disabled={busy} onClick={() => folder.current?.click()}>Ordner wählen</button>
         <button type="button" disabled={busy} onClick={() => zip.current?.click()}>ZIP wählen</button>
