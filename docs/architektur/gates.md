@@ -44,15 +44,17 @@ ESLint mit genau den Regeln aus dem Katalog, keine weiteren. Konfiguration in [`
 | NF-W-04 | `complexity` ≤ 10 je Funktion | alle Code-Dateien |
 | NF-W-05 | `max-lines` ≤ 200, Leer- und Kommentarzeilen zählen mit | alle Code-Dateien außer Tests (`*.test.mjs`, `*.test.ts`, `e2e/**/*.spec.ts`) |
 
-**Welche Dateien:** `.ts`, `.tsx`, `.mjs`, `.js` aus `git ls-files --cached --others --exclude-standard`. Neue Dateien werden also schon vor `git add` geprüft. Was `.gitignore` oder `.git/info/exclude` ausschließt, bleibt außen vor. `eslint-disable` für NF-W-04 oder NF-W-05 meldet `lint.disable_forbidden`: Eine zu komplexe Funktion wird zerlegt. Unter `engine3d/` gelten dieselben Regeln, auch wenn dort zusätzlich eine eigene ESLint-Konfiguration liegt.
+**Welche Dateien:** `.ts`, `.tsx`, `.mjs`, `.js` aus `git ls-files --cached --others --exclude-standard`. Neue Dateien werden also schon vor `git add` geprüft. Was `.gitignore` oder `.git/info/exclude` ausschließt, bleibt außen vor. ESLint-Kommentare im Code (`eslint-disable`, `eslint complexity: off`) wirken in diesem Lauf nicht: Eine zu komplexe Funktion wird zerlegt. Unter `engine3d/` gelten dieselben Regeln, auch wenn dort zusätzlich eine eigene ESLint-Konfiguration liegt.
 
 **Ausnahmeliste** [`tools/lint/ausnahmen.json`](../../tools/lint/ausnahmen.json) (Gate-Datei): Der übernommene 3D-Code verletzt NF-W-04 in 227 Funktionen (höchster Wert 48) und NF-W-05 in 13 Dateien. Die Grenzen bleiben bei 10 und 200, jeder dieser Fälle steht einzeln mit seinem Wert in der Liste. Ein Fund ohne Eintrag oder über dem Eintrag ist rot wie immer. Die Liste darf nur kleiner werden:
 
 | Regel | Wann | Abhilfe |
 |---|---|---|
 | `lint.exception_stale` | Ein Eintrag ist höher als nötig, oder die Datei gibt es nicht mehr | `node tools/lint/lint.mjs --nachziehen`, schreibt nur nach unten |
-| `lint.exception_grown` | Die Liste erlaubt mehr als die auf `origin/main`, auch nach dem Umbenennen einer Funktion oder Datei | Funktion zerlegen, die Liste nicht von Hand ändern |
+| `lint.exception_grown` | Die Liste erlaubt mehr als die auf `main` (Vergleichsstand siehe unten), auch nach dem Umbenennen einer Funktion oder Datei | Funktion zerlegen, die Liste nicht von Hand ändern |
 | `lint.exception_base_missing` | `origin/main` fehlt in der CI (lokal nur eine Meldung) | `git fetch origin` |
+
+Vergleichsstand ist der Commit von `main`, von dem der Branch ausgeht (`git merge-base HEAD origin/main`), beim Push auf `main` der erste Elterncommit. Wird die Liste auf `main` kleiner, bleiben ältere Branches also grün. Wurde sie dort gelöscht, zählt sie als leer und lässt sich nicht neu anlegen.
 
 Das Feld `uebertragung` erlaubt Einträge zu Dateien, die noch nicht da sind, solange die 3D-Engine in Schritten ankommt. Mit der letzten Datei meldet `lint.exception_stale`, dass es entfällt. Danach lässt es sich nicht wieder setzen.
 

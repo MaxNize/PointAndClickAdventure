@@ -14,10 +14,10 @@ const f = "Function 'f'";
 const eintrag = (werte, zeilen) => ({ complexity: { [f]: werte }, ...(zeilen ? { "max-lines": zeilen } : {}) });
 
 // Ein Ordner mit der Datei a.ts, deren ESLint-Meldungen der Test vorgibt. main hat dieselbe Liste, wenn nicht anders gesagt.
-function pruefe(messages, liste, { main = liste, suppressed = [] } = {}) {
+function pruefe(messages, liste, { main = liste } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "ausnahmen-"));
   fs.writeFileSync(path.join(root, "a.ts"), "");
-  const results = [{ filePath: path.join(root, "a.ts"), messages, suppressedMessages: suppressed }];
+  const results = [{ filePath: path.join(root, "a.ts"), messages }];
   const r = pruefeListe(root, results, liste, { basis: main ? { liste: main } : { fehlt: true }, ci: true });
   return { offen: r.offen[0].messages.length, regeln: r.probleme.map((p) => p.rule), kleiner: r.kleiner() };
 }
@@ -78,20 +78,56 @@ test("NF-W-04, NF-W-05: ohne Liste auf main entfällt der Vergleich, ohne origin
   assert.deepEqual(gegenMain(".", liste, { basis: { unbekannt: true }, ci: false }), []);
 });
 
-test("NF-W-04, NF-W-05: die Basis kommt aus Git, nicht aus dem Arbeitsordner", () => {
+// Leeres Repo. `stand` committet eine Liste (null löscht sie), `main` setzt origin/main auf HEAD.
+function repo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ausnahmen-git-"));
-  const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=", ...a], { cwd: dir, stdio: "ignore" });
-  git("init", "-q");
-  assert.deepEqual(ladeBasis(dir), { unbekannt: true });
-  git("commit", "-q", "--allow-empty", "-m", "leer");
-  git("update-ref", "refs/remotes/origin/main", "HEAD");
-  assert.deepEqual(ladeBasis(dir), { fehlt: true });
-  fs.mkdirSync(path.join(dir, path.dirname(LISTE)), { recursive: true });
-  schreibe(dir, { dateien: { "a.ts": eintrag([12]) } });
-  git("add", "."); git("commit", "-q", "-m", "liste"); git("update-ref", "refs/remotes/origin/main", "HEAD");
-  schreibe(dir, { dateien: { "a.ts": eintrag([99]) } });
-  assert.deepEqual(ladeBasis(dir).liste, { dateien: { "a.ts": eintrag([12]) } });
-  assert.deepEqual(ladeListe(dir), { dateien: { "a.ts": eintrag([99]) } });
+  const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=", ...args], { cwd: dir, encoding: "utf8", stdio: "pipe" });
+  const stand = (liste) => {
+    fs.rmSync(path.join(dir, LISTE), { force: true });
+    fs.mkdirSync(path.join(dir, path.dirname(LISTE)), { recursive: true });
+    if (liste) schreibe(dir, liste);
+    git("add", "-A"); git("commit", "-q", "--allow-empty", "-m", "stand");
+  };
+  git("init", "-q", "-b", "main");
+  return { dir, git, stand, main: () => git("update-ref", "refs/remotes/origin/main", "HEAD") };
+}
+const mit = (wert) => ({ dateien: { "a.ts": eintrag([wert]) } });
+
+test("NF-W-04, NF-W-05: verglichen wird mit dem Stand von main, von dem der Branch ausgeht", () => {
+  const { dir, git, stand, main } = repo();
+  stand(null);
+  assert.deepEqual(ladeBasis(dir), { unbekannt: true }, "ohne origin/main");
+  main(); git("switch", "-q", "-c", "erster"); stand(mit(48));
+  assert.deepEqual(ladeBasis(dir), { fehlt: true }, "noch nie da gewesen");
+  main(); git("switch", "-q", "-c", "alt"); stand(mit(48));
+  git("switch", "-q", "erster"); stand(mit(20)); main();
+  git("switch", "-q", "alt");
+  assert.deepEqual(ladeBasis(dir).liste, mit(48), "main ist inzwischen kleiner, der Branch bleibt grün");
+  git("merge", "-q", "--no-edit", "erster");
+  assert.deepEqual(ladeBasis(dir).liste, mit(20), "Merge-Commit wie in der CI: Spitze von main");
+  schreibe(dir, mit(99));
+  assert.deepEqual(ladeListe(dir), mit(99));
+});
+
+test("NF-W-04, NF-W-05: auf main zählt der erste Elterncommit, ein Wachsen fällt auch dort auf", () => {
+  const { dir, git, stand, main } = repo();
+  stand(null); stand(mit(20)); git("switch", "-q", "-c", "branch"); stand(mit(48));
+  git("switch", "-q", "main"); git("merge", "-q", "--no-ff", "--no-edit", "branch"); main();
+  assert.deepEqual(ladeBasis(dir).liste, mit(20));
+  assert.deepEqual(gegenMain(dir, ladeListe(dir), { ci: true }).map((p) => p.rule), ["lint.exception_grown"]);
+});
+
+test("NF-W-04, NF-W-05: eine auf main gelöschte Liste zählt als leer und lässt sich nicht neu anlegen", () => {
+  const { dir, git, stand, main } = repo();
+  stand(null); git("branch", "ohne"); stand(mit(48)); stand(null); main();
+  git("switch", "-q", "-c", "neu"); stand(mit(12));
+  assert.deepEqual(ladeBasis(dir), { liste: { dateien: {} } });
+  assert.deepEqual(gegenMain(dir, ladeListe(dir), { ci: true }).map((p) => p.rule), ["lint.exception_grown"]);
+  // Gelöscht durch einen Merge, der den Stand eines Branches ohne Liste übernimmt.
+  git("switch", "-q", "ohne"); stand(null); git("switch", "-q", "-c", "mitliste", "main~1");
+  git("merge", "-q", "--no-commit", "--no-ff", "ohne"); stand(null); main();
+  git("switch", "-q", "-c", "neu2"); stand(mit(12));
+  assert.deepEqual(ladeBasis(dir), { liste: { dateien: {} } });
 });
 
 test("NF-W-04, NF-W-05: --nachziehen schreibt nur nach unten und fügt nichts hinzu", () => {
@@ -99,9 +135,4 @@ test("NF-W-04, NF-W-05: --nachziehen schreibt nur nach unten und fügt nichts hi
   assert.deepEqual(pruefe([komplex(f, 60), komplex("Function 'neu'", 30), lang(250)], liste).kleiner, { dateien: { "a.ts": eintrag([48], 250) } });
   assert.deepEqual(nachgezogen({ uebertragung: true, dateien: { "kommt.ts": eintrag([12]) } }, {}, () => false), { uebertragung: true, dateien: { "kommt.ts": eintrag([12]) } });
   assert.deepEqual(nachgezogen({ uebertragung: true, dateien: { "a.ts": eintrag([12]) } }, { "a.ts": eintrag([12]) }, () => true), { dateien: { "a.ts": eintrag([12]) } });
-});
-
-test("NF-W-04, NF-W-05: eslint-disable für eine der Regeln meldet lint.disable_forbidden", () => {
-  assert.deepEqual(pruefe([], { dateien: {} }, { suppressed: [{ ...komplex(f, 30), line: 3 }] }).regeln, ["lint.disable_forbidden"]);
-  assert.deepEqual(pruefe([], { dateien: {} }, { suppressed: [{ ruleId: "no-restricted-globals", line: 1 }] }).regeln, []);
 });

@@ -8,7 +8,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ESLint } from "eslint";
 import { finding, format, repoRoot } from "../check/docs/lib.mjs";
-import { LISTE, abgeschaltet, funde, gewachsen, ladeBasis, ladeListe, nachgezogen, schreibe, ungedeckt, veraltet } from "./ausnahmen.mjs";
+import { LISTE, funde, gewachsen, ladeBasis, ladeListe, nachgezogen, schreibe, ungedeckt, veraltet } from "./ausnahmen.mjs";
 
 const CODE = /\.(ts|tsx|mjs|js)$/;
 
@@ -22,7 +22,7 @@ export function lintTargets(root) {
   return codeFiles(files, (f) => fs.existsSync(path.join(root, f)));
 }
 
-/** Vergleich mit main. Fehlt origin/main, ist das in der CI ein Fehler, lokal eine sichtbare Meldung. */
+/** Vergleich mit dem Stand auf main, von dem der Branch ausgeht. Fehlt origin/main, ist das in der CI ein Fehler, lokal eine sichtbare Meldung. */
 export function gegenMain(root, liste, { basis = ladeBasis(root), ci = Boolean(process.env.CI) } = {}) {
   if (!liste.uebertragung && !Object.keys(liste.dateien).length) return []; // leer kann nicht gewachsen sein
   if (basis.liste) return gewachsen(liste, basis.liste);
@@ -38,7 +38,6 @@ export function pruefeListe(root, results, liste, options) {
   const name = (r) => path.relative(root, r.filePath).replaceAll("\\", "/");
   const gefunden = Object.fromEntries(results.map((r) => [name(r), funde(r.messages)]));
   const probleme = [
-    ...results.flatMap((r) => abgeschaltet(name(r), r.suppressedMessages ?? [])),
     ...veraltet(liste, gefunden, exists),
     ...gegenMain(root, liste, options),
   ];
@@ -47,7 +46,8 @@ export function pruefeListe(root, results, liste, options) {
 }
 
 // ESLint sucht sonst ab der geprüften Datei nach der nächsten Konfiguration und nähme für engine3d/ dessen eigene.
-export const eslintFuer = (root) => new ESLint({ cwd: root, overrideConfigFile: path.join(root, "eslint.config.mjs") });
+// Kommentare wie `eslint complexity: off` oder `eslint-disable` wirken nicht: Sie wären ein Weg an der Ausnahmeliste vorbei.
+export const eslintFuer = (root) => new ESLint({ cwd: root, overrideConfigFile: path.join(root, "eslint.config.mjs"), allowInlineConfig: false });
 
 export async function lint(root, { nachziehen = false, ...options } = {}) {
   const files = lintTargets(root), eslint = eslintFuer(root);

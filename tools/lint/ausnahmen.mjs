@@ -2,7 +2,7 @@
 // 3D-Code steht mit seinen Verstößen einzeln in der Liste. Sie darf nur kleiner werden:
 // - Fund ohne Eintrag oder mit höherem Wert: rot wie ohne Liste.
 // - Eintrag besser oder weg: lint.exception_stale, `node tools/lint/lint.mjs --nachziehen` schreibt nur nach unten.
-// - Mehr oder höher als auf origin/main: lint.exception_grown.
+// - Mehr oder höher als auf main (ladeBasis): lint.exception_grown.
 // Form: { "uebertragung"?: true, "dateien": { "<datei>": { "complexity": { "<name>": [48, 14] }, "max-lines": 310 } } }.
 // Mehrere Funktionen gleichen Namens (auch „Arrow function“) stehen als absteigende Werte unter einem Schlüssel.
 // `uebertragung: true` erlaubt Einträge zu Dateien, die es noch nicht gibt, solange die 3D-Engine in Schritten ankommt.
@@ -12,8 +12,7 @@ import path from "node:path";
 import { finding } from "../check/docs/lib.mjs";
 
 export const LISTE = "tools/lint/ausnahmen.json";
-const BASIS = "origin/main";
-const REGELN = ["complexity", "max-lines"];
+const MAIN = "origin/main";
 
 /** Liest Name und Wert aus einer ESLint-Meldung. Unbekannter Wortlaut ergibt null und bleibt damit ein Verstoß. */
 export function lies({ ruleId, message }) {
@@ -102,10 +101,6 @@ export function nachgezogen(liste, gefunden, exists) {
   return { ...(liste.uebertragung && fehlt ? { uebertragung: true } : {}), dateien };
 }
 
-/** `eslint-disable` zu einer der beiden Regeln wäre ein Weg an der Liste vorbei (lint.disable_forbidden). */
-export const abgeschaltet = (file, suppressed) => suppressed.filter((m) => REGELN.includes(m.ruleId))
-  .map((m) => finding("lint.disable_forbidden", file, m.line, `eslint-disable für ${m.ruleId}. Funktion zerlegen statt abschalten`));
-
 export const schreibe = (root, liste) => fs.writeFileSync(path.join(root, LISTE), `${JSON.stringify(liste, null, 2).replace(/\[\s+([\d,\s]+?)\s+\]/g, (_, v) => `[${v.replace(/\s+/g, " ")}]`)}\n`);
 
 export function ladeListe(root) {
@@ -113,10 +108,20 @@ export function ladeListe(root) {
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { dateien: {} };
 }
 
-/** Liste auf main. `{ fehlt: true }`: main hat noch keine. `{ unbekannt: true }`: origin/main ist hier nicht da. */
-export function ladeBasis(root, basis = BASIS) {
-  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 26 });
-  try { git("rev-parse", "--verify", `${basis}^{commit}`); } catch { return { unbekannt: true }; }
-  if (!git("ls-tree", "--name-only", basis, "--", LISTE).trim()) return { fehlt: true };
-  return { liste: JSON.parse(git("show", `${basis}:${LISTE}`)) };
+/**
+ * Liste auf dem Stand von main, von dem HEAD ausgeht. Nicht die Spitze von main: Wird die Liste dort kleiner, blieben
+ * sonst ältere Branches hängen. Beim PR prüft die CI den Merge-Commit, da ist es die Spitze. Steht HEAD schon auf main
+ * (Push auf main), zählt der erste Elterncommit, also main vor dem Merge.
+ * `{ fehlt: true }`: Die Liste gab es dort noch nie. `{ unbekannt: true }`: Der Stand ist hier nicht da.
+ */
+export function ladeBasis(root, main = MAIN) {
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 26 }).trim();
+  let basis;
+  try {
+    basis = git("merge-base", "HEAD", main);
+    if (basis === git("rev-parse", "HEAD")) basis = git("rev-parse", "--verify", "HEAD^1");
+  } catch { return { unbekannt: true }; }
+  if (git("ls-tree", "--name-only", basis, "--", LISTE)) return { liste: JSON.parse(git("show", `${basis}:${LISTE}`)) };
+  // Gelöscht heißt leer, sonst ließe sich die Liste löschen und danach beliebig groß neu anlegen.
+  return git("log", "-1", "--full-history", "--format=%H", basis, "--", LISTE) ? { liste: { dateien: {} } } : { fehlt: true };
 }

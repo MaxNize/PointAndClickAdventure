@@ -59,6 +59,13 @@ test("NF-W-04: gilt auch unter engine3d/, trotz eigener ESLint-Konfiguration dor
   assert.deepEqual(await ruleIds("engine3d/src/x.ts", kommentar + fn(9).replace("f(a)", "f(a: any)")), []);
 });
 
+test("NF-W-04, NF-W-05: Kommentare im Code schalten keine Regel ab und heben keine Grenze", async () => {
+  for (const wert of ["off", "0", '["error", 99]']) assert.deepEqual(await ruleIds("tools/x.mjs", `/* eslint complexity: ${wert} */\n${fn(10)}`), ["complexity"], wert);
+  for (const wert of ["off", "0", '["error", 999]']) assert.deepEqual(await ruleIds("tools/y.mjs", `/* eslint max-lines: ${wert} */\n${lines(200)}`), ["max-lines"], wert);
+  for (const aus of ["/* eslint-disable */", "/* eslint-disable complexity */", "// eslint-disable-next-line complexity"]) assert.deepEqual(await ruleIds("tools/x.mjs", `${aus}\n${fn(10)}`), ["complexity"], aus);
+  assert.deepEqual(await ruleIds("tools/y.mjs", `/* eslint-disable max-lines */\n${lines(200)}`), ["max-lines"]);
+});
+
 const lines = (n) => Array.from({ length: n }, (_, i) => `export const v${i} = ${i};`).join("\n");
 
 test("NF-W-05: Quelldatei mit 201 Zeilen ist ein Fehler, mit 200 nicht", async () => {
