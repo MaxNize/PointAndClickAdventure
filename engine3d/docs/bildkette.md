@@ -2,7 +2,7 @@
 
 `src/render/pipeline.ts` zeichnet jedes Bild: Hauptpass (Farbe, Normale, Bewegung, siehe [hauptpass.md](hauptpass.md)), dahinter die Kette aus `src/render/chain.ts`.
 
-Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe (alles in Innenauflösung) → Kantenglättung auf Ausgabegröße → Leuchten → Vignette → Effekte → Bildstimmung → Saum und Nahansicht.
+Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe (alles in Innenauflösung) → Kantenglättung auf Ausgabegröße → Bewegungsunschärfe → Leuchten → Vignette → Effekte → Bildstimmung → Saum und Nahansicht.
 
 ## Einstellungen
 
@@ -18,6 +18,7 @@ Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe
 | `shadows` | `mittel` halbiert die Kantenlänge der Schattenkarten |
 | `godrays`, `bloom`, `dof`, `ssr` | Teile der Kette |
 | `anisotropy` | anisotrope Filterung der Oberflächen: 1 (aus), 2, 4, 8 (Vorgabe in jeder Voreinstellung). Kosten der Stufen: noch nicht ohne Fremdlast gemessen |
+| `motion` | [Bewegungsunschärfe](#bewegungsunschärfe) für Gegenstände und Figuren, an in Hoch und Ultra |
 | `adaptive` | Innenauflösung nach Last wechseln, noch ohne Wirkung. Nur in Mittel an: In Hoch und Ultra kämen unter Last die Schlieren zurück |
 | `glass`, `sheen` | Glas bricht das Bild dahinter, Samt schimmert, siehe [Glas und Samt](licht-und-bild.md#glas-und-samt) |
 | `heat` | Hitzeflimmern, siehe [Effekte](effekte.md#hitzeflimmern) |
@@ -27,7 +28,7 @@ Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe
 
 `src/ui/grafik`, im Titel und im Spiel (Knopf oder Taste G). `rows.ts` ist die Tabelle dazu: **Ein neuer Schalter braucht dort eine Zeile.** Was noch keine Wirkung hat (`ssgi`, `adaptive`), steht nicht darin. Neben Auflösung und FSR stehen die wirklich gerechneten Bildpunkte, sie folgen auch der Fenstergröße.
 
-- **Aufbau:** Voreinstellung oben, darunter zwei Spalten: links Bild und Licht, rechts Material und Effekte sowie Anzeige. Der Hinweis (`hint`) steht unter dem Namen. In Fenstern unter etwa 900 Punkten Breite stehen die Gruppen untereinander, dann rollt das Blatt. In 1080 Punkten ist noch Platz für vier Zeilen, je zwei links und rechts.
+- **Aufbau:** Voreinstellung oben, darunter zwei Spalten: links Bild und Licht, rechts Material und Effekte sowie Anzeige. Der Hinweis (`hint`) steht unter dem Namen. In Fenstern unter etwa 900 Punkten Breite stehen die Gruppen untereinander, dann rollt das Blatt. In 1080 Punkten ist noch Platz für zwei Zeilen, eine links und eine rechts.
 - **Voreinstellung:** `fps` und `output` gehören nicht zum Vergleich mit der Voreinstellung, nur die Effekte und `upscale` machen „Eigene“ daraus. Ohne eigene Wahl gilt Hoch in 1440p mit 0,57 (Werkstatt 66, Rotunde 72, Maschinenraum 71 FPS bei ruhigem Rechner), bei WebGL2 Mittel in 1080p. Das steht an einer Stelle: `fallback` in `startGame.ts`, die Werte in `PRESETS` (`graphics.ts`).
 - **Speicher:** Er hält nur fest, was jemand gewählt hat, also die Voreinstellung mit Namen und jede Abweichung davon. So erreicht eine neue Vorgabe auch, wer schon einmal im Menü war. Speicher der Fassungen 1 und 2 enthielten alles: 1080p und in Hoch 0,67 gelten dort nicht als gewählt.
 - **Umbau:** `game.rebuild` sagt, ob die Kette gerade umgebaut wird. Dann steht unten „Das Licht wird umgebaut“. Läuft eine Zwischensequenz, wartet der Umbau, bis das Menü zu und sie vorbei ist.
@@ -73,7 +74,7 @@ Das Spiel füllt jedes Fenster von 4:3 bis 21:9 (`NARROWEST`, `WIDEST` in `src/a
 | Änderung | Folge |
 |---|---|
 | Innenauflösung, Zahl der Proben, anisotrope Filterung | nur Werte, ab dem nächsten Bild |
-| Verdeckung, Kontaktschatten, Lichtbahnen, Leuchten, Tiefenschärfe, Spiegelung | neue Kette hinter demselben Hauptpass, kein Material wird übersetzt |
+| Verdeckung, Kontaktschatten, Lichtbahnen, Leuchten, Tiefenschärfe, Spiegelung, Bewegungsunschärfe | neue Kette hinter demselben Hauptpass, kein Material wird übersetzt |
 | Mittel ↔ Hoch | der Hauptpass bekommt andere Ziele, alle Materialien werden im Hintergrund übersetzt (einmal je Sitzung, Sekunden) |
 
 - **Nichts wird schwarz:** Die neue Kette zeichnet zwei Probebilder ins Leere, während die alte weiterläuft. Scheitert eins, bleibt die alte und die Konsole nennt `gfx.switch-failed`. Bei WebGL2 fallen dabei nur Ausnahmen auf, Shaderfehler stehen einzeln in der Konsole.
@@ -136,6 +137,19 @@ Effekte und Saum liegen über dem geglätteten Bild und verdecken sich selbst an
 ## Tiefenschärfe
 
 `src/render/dof.ts` hängt ab Hoch immer in der Kette. Bei `controls.blur` unter 0,01 zeichnet sie nichts und reicht ihr Eingangsbild durch, ohne neues Programm. Schwächeres `blur` macht zugleich den scharfen Bereich tiefer, deshalb springt beim Ein- und Ausblenden nichts. Die ersten zwei Bilder jeder Kette laufen mit `blur` 1, damit die Programme beim Laden entstehen und nicht beim ersten Gespräch.
+
+## Bewegungsunschärfe
+
+`src/render/motionBlur.ts` verwischt, was sich selbst schnell bewegt: Arme, Haar, Besen, gehende Beine. Fahrt und Drehung der Kamera verwischen nichts.
+
+- **Ohne Kamera:** `velocity` enthält beide Bewegungen. Aus der Tiefe folgt der Ort im Raum, aus den Matrizen des vorigen Bildes, wo er damals im Bild gelegen hätte. Dieser Teil wird abgezogen (`backProjection`). `MotionBlur` von three kann das nicht: Es verwischt entlang der ganzen Bewegung, ohne Tiefe und nicht über die Kante hinaus.
+- **Hinter FSR, vor dem Leuchten:** FSR setzt scharfe Messpunkte zusammen. Ein verwischtes Bild verschmierte es über den Verlauf ein zweites Mal. Tiefenschärfe und Lichtbahnen liegen davor und werden mit verwischt. Das Leuchten liest das scharfe Bild. Funken und Dampf liegen darüber und haben keine Bewegungsvektoren.
+- **Nach dem Hitzeflimmern:** Es verschiebt das Bild schon im Hauptpass, damit FSR es mitglättet, die Unschärfe kommt am Ende. Seine Bewegung steht zwar in `velocity`, bleibt aber unter der Grenze: Über dem laufenden Kessel verwischt kein Punkt.
+- **Ränder:** Zwei Durchgänge von rund 85 × 48 Punkten suchen je Kachel die größte Bewegung, auch in den acht Nachbarn. So reicht die Unschärfe über die Kante hinaus, höchstens eine Kachel weit. Je Griff entscheidet die Tiefe, ob die Fläche dort diese Stelle überstrichen hat. Stehendes davor bleibt scharf.
+- **Verschluss:** `SHUTTER` ist 1/60 s, bei jeder Bildrate. `viewControls.ts` setzt je Bild `controls.shutter`. Unter rund 120 Bildpunkten je Sekunde (in 1440p) bleibt alles scharf, ab rund 360 gilt der volle Weg. Die Zahnräder der Räume drehen sich mit 50 bis 90 und bleiben deshalb scharf.
+- **Kein Rauschen:** Die Griffe liegen gleichmäßig, im Standbild steht kein Muster.
+- **Kosten:** Das Verwischen steckt im letzten Durchgang der Kette, ohne eigenen in Ausgabegröße. Wo nichts schnell ist, liest er nur die Kachel. Bei „Bewegung verringern“ und stehender Zeit entfallen auch die beiden kleinen Durchgänge.
+- **Prüfung:** `npm run e2e:bewegung`, mit `-- --webgl` in WebGL2.
 
 ## Lichtbahnen
 
