@@ -2,6 +2,8 @@
 // Figur muss beides gleich sein. Zwei Lagen, beide haben schon Wasser durch Figuren scheinen lassen:
 // - ruhig: Die Kamera steht, nach jedem Bild zeichnet das Aufwärmen (warmPass.ts) ein Teil eines anderen Saals in dieselbe Tiefe.
 // - bewegt: Die Kamera springt von Bild zu Bild, die Tiefe des vorigen passt also nicht.
+// Durch schmale Lücken der Figur (zwischen Arm und Rock) sieht man das Wasser zu Recht. Kurz nach einem Sprung schmiert die Kantenglättung sie noch zu,
+// im Bild ohne Effekte sehen sie dann wie Figur aus. Deshalb zählt nur, wo die Figur auch einzeln gezeichnet alles deckt (figureMask.ts).
 // Läuft als „verdeckung“ in surface.mjs.
 
 /** Höchster Unterschied je Kanal (0 bis 255). Darunter liegt das Rauschen der Kantenglättung. */
@@ -10,7 +12,7 @@ const NOISE = 16;
 const ENOUGH = 1500;
 
 const measure = async ([moving, noise]) => {
-  const [{ warmPass }, { only }] = await Promise.all([import("/src/world/warmPass.ts"), import("/src/world/warmup.ts")]);
+  const [{ warmPass }, { only }, { figureMask, keepView }] = await Promise.all([import("/src/world/warmPass.ts"), import("/src/world/warmup.ts"), import("/e2e/figureMask.ts")]);
   const { game } = window.__spiel, { ctx } = game, { camera, renderer, pipeline, stage, scene } = ctx, canvas = renderer.domElement;
   const figure = ctx.actor("figur-kolben").root, water = stage.active.node("emit:wasser-3").getWorldPosition(camera.position.clone());
   let foreign;
@@ -21,11 +23,12 @@ const measure = async ([moving, noise]) => {
   const { render } = renderer, paint = pipeline.render, warm = warmPass(renderer, () => pipeline.scenePass);
   renderer.render = function (s, c) {
     if (s.name === "Effekte") { glow = s; s.visible = shown; }
-    if (s === scene && camera.view) now = `${camera.view.offsetX} ${camera.view.offsetY}`;
+    // Die erste Kamera im Bild ist die des Hauptpasses, das Aufwärmen danach zeichnet ohne Versatz.
+    if (s === scene && camera.view) { now = `${camera.view.offsetX} ${camera.view.offsetY}`; if (c === camera) view = keepView(camera); }
     return render.call(this, s, c);
   };
   // Versatz der Kantenglättung in diesem Bild (leer, solange der Filter noch übersetzt) und in der ersten Aufnahme. Wie viele Schritte seine Folge hat, hängt vom Filter und der Innenauflösung ab.
-  let wanted, now = "", first;
+  let wanted, now = "", first, view;
   pipeline.render = function () {
     const side = frames++ % 4 < 2 && moving ? -0.15 : 0.15;
     figure.position.set(water.x + 0.4, 0, water.z + 1.2);
@@ -39,7 +42,7 @@ const measure = async ([moving, noise]) => {
     if (wanted && frames % 4 === 1 && now && --wanted.wait < 0 && now === (first ??= now)) {
       const { width, height } = canvas, copy = new OffscreenCanvas(width, height).getContext("2d");
       copy.drawImage(canvas, 0, 0);
-      wanted.done(copy.getImageData(0, 0, width, height));
+      wanted.done(Object.assign(copy.getImageData(0, 0, width, height), { view }));
       wanted = undefined;
     }
     if (!moving) only(scene, [foreign], warm.draw);
@@ -52,7 +55,9 @@ const measure = async ([moving, noise]) => {
     // Figur: fast schwarz, und ohne sie sähe man dort etwas anderes. Der Rand zählt nicht, dort mischt die Kantenglättung.
     const solid = new Uint8Array(width * height);
     for (let i = 0; i < solid.length; i++) solid[i] = off(plain, dry, i * 4) > 24 && Math.max(dry.data[i * 4], dry.data[i * 4 + 1], dry.data[i * 4 + 2]) < 60 ? 1 : 0;
-    const EDGE = 3, inside = (x, y) => { for (let v = -EDGE; v <= EDGE; v++) for (let u = -EDGE; u <= EDGE; u++) if (!solid[(y + v) * width + x + u]) return false; return true; };
+    const { width: w, height: h } = pipeline.scenePass.renderTarget, mask = await figureMask(renderer, figure, both.view, w, h);
+    const EDGE = 3, there = (x, y) => mask.covers((x + 0.5) / width, (y + 0.5) / height);
+    const inside = (x, y) => { for (let v = -EDGE; v <= EDGE; v++) for (let u = -EDGE; u <= EDGE; u++) if (!solid[(y + v) * width + x + u] || !there(x + u, y + v)) return false; return true; };
     const out = { behind: 0, wrong: 0, most: 0, calm: 0 };
     for (let y = EDGE; y < height - EDGE; y++) for (let x = EDGE; x < width - EDGE; x++) {
       const i = y * width + x;
