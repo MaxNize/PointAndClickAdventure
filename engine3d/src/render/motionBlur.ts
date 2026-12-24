@@ -143,12 +143,15 @@ export class MotionBlurNode extends Node<"vec4"> {
     return Fn(() => {
       const here = uv(), result = sharp.toVar(), way = this.image.sample(here).level(int(0)).xy.mul(this.shutter.greaterThan(0).select(1, 0)).toVar(), length = way.length().toVar();
       If(length.greaterThan(1e-5), () => {
-        const count = length.div(STEP).ceil().clamp(3, MOST).toVar(), own = this.moved(here as unknown as V2).toVar(), sum = vec3(0).toVar(), middle = result.rgb.toVar(), flat = vec2(this.size.y.div(this.size.x), -1);
+        const count = length.div(STEP).ceil().clamp(3, MOST).toVar(), nudge = this.shift.mul(vec2(0.5, -0.5)).toVar(), own = this.moved(here.add(nudge) as unknown as V2).toVar(), sum = vec3(0).toVar(), middle = result.rgb.toVar(), flat = vec2(this.size.y.div(this.size.x), -1);
         // Zwei Bewegungen in einer Kachel: Jeder zweite Griff folgt der eigenen, wenn es eine gibt.
         const mine = own.xy.length().greaterThan(1e-5).select(own.xy, way).toVar();
         Loop({ start: 0, end: count.toInt(), type: "int", condition: "<" }, ({ i }) => {
           const line = i.mod(2).equal(0).select(way, mine).toVar(), along = float(i).add(0.5).div(count).sub(0.5).toVar(), place = here.add(line.mul(flat).mul(along)).toVar();
-          const there = this.moved(place as unknown as V2).toVar(), direction = line.div(line.length()).toVar(), off = along.abs().mul(line.length()).toVar();
+          // Tiefe und Bewegung liegen in Innenauflösung. Jeder Griff liest sie quer zur Bewegung ein anderes
+          // Stück daneben, sonst stünden deren Punkte als Stufen am Rand.
+          const direction = line.div(line.length()).toVar(), aside = vec2(direction.y, direction.x).mul(float(i).mul(0.618).fract().sub(0.5)).div(this.size);
+          const there = this.moved(place.add(nudge).add(aside) as unknown as V2).toVar(), off = along.abs().mul(line.length()).toVar();
           /** Reicht eine Fläche mit dieser Bewegung so weit? */
           const reaches = (v: V2) => smoothstep(0.85, 1.1, off.div(max(v.dot(direction as unknown as V2).abs().mul(0.5), 1e-6))).oneMinus();
           const deeper = there.z.sub(own.z).div(own.z.mul(0.015)).toVar();
