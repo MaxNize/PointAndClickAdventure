@@ -38,7 +38,9 @@ Feste Ansichten für `npm run shot -- --scene game`: `standard`, `links`, `mitte
 
 | Teil | Datei | bekommt |
 |---|---|---|
-| Materialien | `src/world/stage.ts`, `prepare` | setzt je Lichtgruppe eine eigene Bibliothek ein und ersetzt `mat:<name>` der GLB |
+| Räume aufnehmen und freigeben | `src/world/stage.ts`, `add` und `remove` | baut einen Raum auf (`roomBuild.ts`), stellt seine Türen (`betweenRooms.ts`), gibt alles wieder her (`freeRoom.ts`). Im Spiel stehen alle Räume von Anfang an |
+| Raumplätze | `src/world/seats.ts` | Lampen und Materialien gehören einem Platz, er bleibt für den nächsten Raum stehen. `spare` legt einen im Voraus an |
+| Materialien | `src/world/seats.ts`, `prepare` | setzt je Platz eine eigene Bibliothek ein und ersetzt `mat:<name>` der GLB |
 | Figuren | `assets-src/<id>`, `world3d/figuren/<id>.json` | mehr nicht: Gibt es GLB und Angaben, ersetzt die Figur überall ihren Graukasten, siehe [docs/figuren-bauen.md](figuren-bauen.md), „Im Spiel“ |
 | Licht | `src/features/light` | je Raum nur Werte (`RoomLight`), siehe Kopf von `index.ts`. Figuren, Türen und Gegenstände (`shared`) haben feste Lichtplätze in Weltachsen, ein Raumwechsel blendet deren Werte über. `stage.setLights` baut Programme neu, also nur beim Laden |
 | Effekte | `src/features/effects` | siehe [Effekte](partikel-physik-klang.md) |
