@@ -67,6 +67,17 @@ test("FA-E-31: Raumwechsel in Dialogen und Sequenzen zählen ab dem Raum, in dem
   ]);
 });
 
+test("FA-E-31: Eine Sequenz, die zwei Stellen rufen, endet für beide im selben Raum, auch wenn sie sich im Kreis aufrufen", () => {
+  const go = (room: string) => ({ type: "changeRoom", room, spawn: "x" }), play = (cutscene: string) => ({ type: "startCutscene", cutscene }), room = (...uses: object[][]) => ({ def: { hotspots: Object.fromEntries(uses.map((use, i) => [`h${i}`, { verbs: { use } }])) } });
+  const made = {
+    rooms: new Map([["a", room([play("s")], [play("s"), go("c")], [play("eins")], [play("zwei"), go("d")])], ["b", room()], ["c", room()], ["d", room()], ["e", room()]]),
+    // „eins“ und „zwei“ rufen sich gegenseitig auf. Erst der zweite Durchlauf weiß, dass „zwei“ auch in e enden kann.
+    cutscenes: new Map([["s", { steps: [go("b")] }], ["eins", { steps: [{ type: "if", cond: { flag: "x" }, then: [play("zwei")], else: [go("e")] }] }], ["zwei", { steps: [play("eins")] }]]),
+    dialogs: new Map(), items: new Map(),
+  } as unknown as ContentIndex;
+  assert.deepEqual(roomChanges(made).map(({ from, to }) => `${from} ${to}`).sort(), ["a b", "a d", "a e", "b c", "e d"]);
+});
+
 test("FA-E-31: offener Raum: keine Decke und nur die genannte Wand, geschlossen wie bisher", (t) => {
   noCanvas(t);
   const faces = (edit?: Parameters<typeof compose>[0]) => {

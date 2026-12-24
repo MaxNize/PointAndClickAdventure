@@ -72,6 +72,9 @@ export function only<T>(scene: Object3D, portion: readonly Mesh[], run: () => T)
   try { return run(); } finally { for (const back of undo.reverse()) back(); }
 }
 
+/** Meldet es und gilt als erledigt */
+const failed = (effect: string, e: unknown) => { console.error(`warmup.failed: ${effect}: ${String(e)}`); return true; };
+
 export async function createWarmup({ stage, order, compile, draw, turn, reveal, warmed = () => [], portion = PORTION }: WarmupDeps, onProgress: (share: number) => void = () => {}): Promise<Warmup> {
   const { scene } = stage, left = [...order], ready = new Set<string>(), warm = new WeakSet<Mesh>();
   /** Im Startraum noch ausgeblendet, etwa ein Gast, der später kommt: übersetzt, aber noch nie samt Schatten gezeichnet */
@@ -113,13 +116,15 @@ export async function createWarmup({ stage, order, compile, draw, turn, reveal, 
     while (unseen.length) {
       await free();
       await turn();
-      only(scene, [...lit, ...unseen.splice(0, portion)], draw);
+      const part = [...lit, ...unseen.splice(0, portion)];
+      try { only(scene, part, draw); } catch (e) { failed("Ausgeblendetes im Startraum kann beim ersten Auftritt stocken", e); }
     }
     while (left.length) {
       await free();
       const room = wanted ?? left[0]!;
       await turn();
-      if (await heat(room, false)) finish(room);
+      // Lieber stockt der Raum beim ersten Zeigen, als dass der Wechsel dorthin für immer schwarz bleibt.
+      if (await heat(room, false).catch((e: unknown) => failed(`„${room}“ kann beim ersten Betreten stocken`, e))) finish(room);
     }
   };
   return {

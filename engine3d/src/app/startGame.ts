@@ -138,19 +138,15 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const preview = (room: string) => {
     const shown = [...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id);
     stage.show([...shown, room], { all: true });
-    actors.refresh();
-    features.update({ dt: 0, time });
-    pipeline.render();
-    stage.show(shown);
-    actors.refresh();
+    try { actors.refresh(); features.update({ dt: 0, time }); pipeline.render(); } finally { stage.show(shown); actors.refresh(); }
   };
-  const turns: (() => void)[] = [], previews: { room: string; done(): void }[] = [];
+  const turns: (() => void)[] = [], previews: { room: string; done(): void; fail(e: unknown): void }[] = [];
   // Zugleich mit dem Startraum: Das Übersetzen der Oberfläche hält das Bild an, und hier stört das niemanden.
   const surface = options.ui ? warmUp(ctx).catch((e: unknown) => console.warn(`ui.warm-up-failed: Beim ersten Öffnen kann das Bild kurz stehen: ${String(e)}`)) : Promise.resolve();
   const warmup = await createWarmup({
     stage, order: [shownRoom, ...[...stage.rooms.keys()].filter((id) => id !== shownRoom)], ...warmPass(renderer, () => pipeline.scenePass),
     warmed: features.warmed, turn: () => new Promise((go) => turns.push(go)),
-    reveal: (room) => new Promise((done) => previews.push({ room, done })),
+    reveal: (room) => new Promise((done, fail) => previews.push({ room, done, fail })),
   }, (share) => onProgress(0.7 + 0.25 * share, "Das Licht wird eingestellt"));
   warmup.after(surface);
   // Mindestens zwei Bilder, dazu so viele, bis der Kantenfilter übersetzt und sein Verlauf gefüllt ist.
@@ -165,7 +161,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();
     const calm = () => mayWarm(features.quiet(), transit);
-    if (calm()) for (const { room, done } of previews.splice(0)) { preview(room); done(); }
+    if (calm()) previews.splice(0).forEach(({ room, done, fail }) => { try { preview(room); done(); } catch (e) { fail(e); } });
     if (started) host.frame(coreMs);
     interactions.check();
     time += dtSec;
