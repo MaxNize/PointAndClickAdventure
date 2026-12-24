@@ -22,6 +22,11 @@ type Build = { key: unknown; material: Material; look: string };
 export type ProgramKeeper = {
   /** Hält alles, was jetzt fertig ist. Aufrufen, bevor ein Raum geht (src/world/roomExit.ts). Gibt zurück, wie viele Programme neu dazukamen. */
   keep(): number;
+  /**
+   * Gibt alle gehaltenen Aufbauten her, die Programme bleiben. Nach einem Grafikwechsel mit neuem Durchgang aufrufen, sobald der alte
+   * freigegeben ist: Die Materialien sind dann dieselben, `keep` erkennt die alten Aufbauten also nicht als wertlos.
+   */
+  clear(): void;
   /** Gehaltene Programme */
   readonly count: number;
   /** Gehaltene Aufbauten */
@@ -48,11 +53,11 @@ export function createProgramKeeper(renderer: WebGPURenderer): ProgramKeeper {
     }
     return programs.size - before;
   };
-  const dropOldBuilds = (nodes: Nodes) => {
-    for (const [state, { key, material, look }] of builds) {
-      if (nodes.getCustomProgramCacheKey(material, {}) === look) continue;
+  const dropBuilds = (nodes: Nodes, worthless: (build: Build) => boolean) => {
+    for (const [state, build] of builds) {
+      if (!worthless(build)) continue;
       builds.delete(state);
-      if (--state.usedTimes === 0) nodes.nodeBuilderCache.delete(key);
+      if (--state.usedTimes === 0) nodes.nodeBuilderCache.delete(build.key);
     }
   };
   const holdBuilds = (drawn: Set<Drawn>, nodes: Nodes) => {
@@ -70,9 +75,13 @@ export function createProgramKeeper(renderer: WebGPURenderer): ProgramKeeper {
     keep() {
       const inner = innerOf(renderer);
       if (!inner) return 0;
-      dropOldBuilds(inner.nodes);
+      dropBuilds(inner.nodes, ({ material, look }) => inner.nodes.getCustomProgramCacheKey(material, {}) !== look);
       holdBuilds(inner.drawn, inner.nodes);
       return holdPrograms(inner.pipelines);
+    },
+    clear() {
+      const inner = innerOf(renderer);
+      if (inner) dropBuilds(inner.nodes, () => true);
     },
     get count() { return programs.size; },
     get builds() { return builds.size; },

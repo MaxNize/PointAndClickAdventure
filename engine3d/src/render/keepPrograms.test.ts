@@ -52,8 +52,20 @@ test("FA-E-31: Bekommt ein Platz andere Lampen, gibt der Halter die alten Aufbau
   assert.deepEqual(builds, builds.map(() => builds[0]!));
 });
 
+test("FA-E-31: Nach einem Grafikwechsel gibt clear alle Aufbauten her, die Programme bleiben", async () => {
+  const { gpu, material, keeper } = await setup(), seat = material(true);
+  await visit(gpu, seat, () => keeper.keep());
+  const programs = keeper.count;
+  assert.ok(keeper.builds > 0);
+  keeper.clear();
+  assert.deepEqual([keeper.builds, keeper.count], [0, programs]);
+  const again = await visit(gpu, seat);
+  assert.deepEqual([again.pipelines, again.modules, again.nodes > 0], [0, 0, true], "three hat die Aufbauten wirklich vergessen");
+});
+
 test("FA-E-31: Kennt der Halter three nicht wieder, meldet er es und hält nichts", (t) => {
   const seen = t.mock.method(console, "error", () => {}), keeper = createProgramKeeper({} as WebGPURenderer);
+  keeper.clear();
   assert.deepEqual([keeper.keep(), keeper.count, keeper.builds], [0, 0, 0]);
   assert.match(String(seen.mock.calls[0]!.arguments[0]), /render\.keep-off/);
 });
