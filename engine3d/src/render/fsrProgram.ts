@@ -1,7 +1,9 @@
 // Das Sammelprogramm von `@pmndrs/upscaler` mittelt den Verlauf falsch, sobald er voll ist: Jedes neue Bild zählt dann gleich viel, egal wie weit sein
 // Messpunkt vom Bildpunkt entfernt liegt. Im Stand kommt so nie mehr Zeichnung heraus als in der Innenauflösung, und weil der Verlauf kürzer ist als die
-// Folge der Versätze, fehlen dünne Striche mal hier, mal dort. Hier wird das Programm vor dem Übersetzen geändert, alles andere am Paket bleibt.
+// Folge der Versätze, fehlen dünne Striche mal hier, mal dort. Hier wird das Programm vor dem Übersetzen geändert (bewegte Umrisse: fsrEdges.ts), alles andere am Paket bleibt.
 // Passt eine Stelle nicht mehr (anderer Stand des Pakets), läuft das unveränderte Programm, und fsrProgram.test.ts schlägt an.
+
+import { EDGE_EDITS } from "./fsrEdges.ts";
 
 /** Länge des Verlaufs im Stand, in Bildern. Etwas mehr als eine Runde der Versätze (25 bei 0,57), sonst schwankt das Bild mit ihr. */
 const STILL_FRAMES = 32;
@@ -73,7 +75,7 @@ const EDITS: [was: string, now: string][] = [
 
 /** Das geänderte Programm, `undefined`, wenn eine Stelle fehlt oder mehrfach vorkommt. */
 export function sharpenStill(code: string): string | undefined {
-  for (const [was, now] of EDITS) {
+  for (const [was, now] of [...EDITS, ...EDGE_EDITS]) {
     if (code.split(was).length !== 2) return undefined;
     code = code.replace(was, now);
   }
@@ -89,7 +91,7 @@ export function improveFsr(device: GPUDevice): void {
   device.createShaderModule = (descriptor) => {
     if (descriptor.label !== "upscale-accumulate") return make(descriptor);
     const code = sharpenStill(descriptor.code);
-    if (!code) console.error("gfx.filter-changed: Das Programm von @pmndrs/upscaler hat sich geändert, im Stand fehlt feine Zeichnung (fsrProgram.ts).");
+    if (!code) console.error("gfx.filter-changed: Das Programm von @pmndrs/upscaler hat sich geändert, im Stand fehlt feine Zeichnung, bewegte Umrisse sind treppig (fsrProgram.ts).");
     return make({ ...descriptor, code: code ?? descriptor.code });
   };
 }
