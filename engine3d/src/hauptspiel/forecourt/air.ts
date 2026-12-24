@@ -25,7 +25,7 @@ export const createAir = (clouds: Texture) => {
   const glow = (way: V3, strength = 1): V3 => {
     const up = as<F>(way.y.max(0)), near = as<F>(saturate(way.dot(disc))).toVar(), side = as<F>(pow(near.mul(0.5).add(0.5), 3));
     const ember = mix(rose.mul(0.95), amber.mul(1.7), side), base = mix(mix(ember, rose.mul(side.mul(1.15).add(0.55)), smoothstep(0.0, 0.17, up)), violet.mul(1.05), smoothstep(0.1, 0.42, up));
-    const low = exp(up.mul(-9)).mul(0.75).add(0.25), halo = pow(near, 26).mul(0.55).add(pow(near, 420).mul(1.5)).mul(low), core = pow(near, 3200).mul(2.4);
+    const low = exp(up.mul(-9)).mul(0.75).add(0.25), halo = pow(near, 26).mul(0.55).add(pow(near, 420).mul(3.4)).mul(low), core = pow(near, 3200).mul(2.4);
     return as<V3>(base.add(gold.mul(halo).mul(strength)).add(vec3(1, 0.72, 0.34).mul(core).mul(strength)));
   };
   /** Vor der Blende bleibt vom Abend nur ein violetter Schein. */

@@ -48,6 +48,18 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
     return { position, target, fov: look.fov, focus: eye.copy(position).addScaledVector(way, look.sharp), blur: look.blur, exposure: valueAt(cut.exposure, t), letterbox: valueAt(cut.letterbox, t) };
   };
 
+  /** Alles auf den Stand, mit dem das Spiel beginnt. Nach einem Fehler ruft es die Engine über `dispose`, mitten in der Fahrt. */
+  const finish = () => {
+    if (!steer) return;
+    steer.dispose();
+    card?.leave();
+    steer = card = undefined;
+    place(marks.end + 1);
+    light();
+    dress(false);
+    for (const s of seated) s.root.removeFromParent();
+  };
+
   const release = titleGate.openWith(async (title) => {
     claim = desk.claim("eroeffnung", 30, { still: true });
     card = createCard(marks);
@@ -60,20 +72,13 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
       title.clear();
       await done.promise;
     } finally {
-      steer.dispose();
-      card.leave();
-      steer = card = undefined;
-      place(marks.end + 1);
-      light();
-      dress(false);
-      for (const s of seated) s.root.removeFromParent();
+      finish();
       claim.release(0);
     }
   });
 
   /** Hinter dem Titel steht schon das erste Bild, damit seine Programme vor dem Klick bereit sind. */
   return {
-    get moving() { return steer !== undefined; },
     update(dt) {
       if (!steer) { if (titleGate.view.phase !== "gone") { place(0); light(); dress(true); } return; }
       const passed = steer.update(dt); // stellt `t` beim Springen selbst um
@@ -85,6 +90,6 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
       card?.update(t, steer.hint, steer.dark);
     },
     draw() { forecourt()?.look(); },
-    dispose() { release(); steer?.dispose(); card?.root.remove(); for (const s of seated) s.root.removeFromParent(); },
+    dispose() { release(); finish(); for (const s of seated) s.root.removeFromParent(); },
   };
 }

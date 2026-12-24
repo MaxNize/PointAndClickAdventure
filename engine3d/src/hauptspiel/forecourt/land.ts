@@ -25,7 +25,7 @@ export function landMaterial(air: Air, shade: Shade): MeshBasicNodeMaterial {
     }).Else(() => {
       const n = as<V3>(normalWorld), rim = pow(saturate(n.dot(way).add(1)), 3).mul(pow(toward, 3)), sunny = saturate(n.dot(air.sun)).mul(light.mul(0.8).add(0.2));
       const lit = as<F>(look.x.greaterThan(0.1).select(air.ember, 1)), body = color.mul(vec3(0.42, 0.28, 0.34).mul(n.y.mul(0.35).add(0.65)).add(vec3(3.4, 1.7, 0.7).mul(sunny))).add(air.amber.mul(rim).mul(0.55));
-      result.assign(air.haze(as<V3>(mix(body, color.mul(look.y).mul(lit), saturate(look.y.mul(4)).mul(lit))), place, 0.3));
+      result.assign(air.haze(as<V3>(mix(body, color.mul(look.y).mul(lit), saturate(look.y.mul(4)).mul(lit))), place, 0.22));
     });
     return air.veil(as<V3>(result));
   })();
