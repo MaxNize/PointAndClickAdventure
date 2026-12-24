@@ -2,6 +2,7 @@
 //   node tools/shots/eroeffnung.mjs --film eroeffnung.webm --bogen bogen.jpg --out test-results/shots/eroeffnung
 //   node tools/shots/eroeffnung.mjs --at 9.5,25,30.2 --bogen runde.jpg       nur Standbilder, schneller
 // `--server http://127.0.0.1:5173/` nimmt einen laufenden Server (GAME=hauptspiel npm run dev). `--query "gfx=…"`, `--size`, `--fps`, `--to`.
+// Am Ende steht, wie viele Programme die Grafik seit dem Klick neu gebaut hat. Jedes davon wäre im Spiel ein Ruckler.
 // `--spalten`, `--breite`: Maße des Bogens. Nur zum Ansehen: Im Spiel läuft die Eröffnung immer in Echtzeit.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -22,6 +23,9 @@ const [width, height] = o.size.split("x").map(Number), step = 1 / Number(o.fps),
 function takeOver() {
   const raf = window.requestAnimationFrame.bind(window), next = () => new Promise(raf);
   window.requestAnimationFrame = () => 0;
+  const device = window.__spiel.game.ctx.renderer.backend.device;
+  window.__neu = 0;
+  for (const make of device ? ["createRenderPipeline", "createRenderPipelineAsync"] : []) { const old = device[make].bind(device); device[make] = (d) => { window.__neu++; return old(d); }; }
   window.__schritte = async (count, dt) => {
     const { game } = window.__spiel, { renderer } = game.ctx;
     for (let i = 0; i < count; i++) { await next(); renderer._nodes.nodeFrame.update(); renderer.info.reset(); game.step(dt); await renderer.backend.device?.queue.onSubmittedWorkDone(); }
@@ -68,6 +72,7 @@ try {
     await page.locator('[data-testid="title-enter"]').click();
     await page.mouse.move(width / 2, height / 2);
     const shots = await record(page);
+    console.log(`Neue Programme seit dem Klick: ${await page.evaluate(() => window.__neu)}`);
     if (o.einzeln) for (const { at, image } of shots) fs.writeFileSync(path.join(out, `bild-${at}.jpg`), image);
     await sheet(browser, shots);
   }
