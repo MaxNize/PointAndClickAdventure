@@ -730,8 +730,7 @@
       "complexity": {
         "Function 'createRoomDrives'": [25],
         "Function 'motionSwitches'": [11]
-      },
-      "max-lines": 203
+      }
     },
     "engine3d/src/world/effectChecks.ts": {
       "complexity": {
@@ -793,7 +792,7 @@
       "complexity": {
         "Function 'createStage'": [24]
       },
-      "max-lines": 271
+      "max-lines": 208
     },
     "engine3d/src/world/testMeshes.ts": {
       "complexity": {

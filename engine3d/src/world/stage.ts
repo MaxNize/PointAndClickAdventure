@@ -1,18 +1,14 @@
 // Bühne: alle Räume in einer Welt, gemeinsame Türen, Lichter je Raum. Für jedes Asset aus base.json steht entweder die GLB
 // oder ihr Graukasten da, der Rest des Codes merkt den Unterschied nicht.
-import { Group, type Light, type LightsNode, type Material, type Mesh, type Object3D, type Scene } from "three/webgpu";
+import { Group, type Light, type LightsNode, type Material, type Mesh, type Object3D } from "three/webgpu";
 import { lights as lightsNode } from "three/tsl";
-import type { ContentIndex } from "@engine/core/content/load.ts";
-import type { Room } from "@engine/core/schema/index.ts";
-import type { GameState } from "@engine/core/runtime/state.ts";
-import { createLibrary, type Library } from "../materials/library.ts";
+import { createLibrary } from "../materials/library.ts";
 import { createDriveTarget } from "./applyDrives.ts";
-import { createChanges, type Changes } from "./changes.ts";
-import type { ChangeLook } from "./effects.ts";
+import { createChanges } from "./changes.ts";
 import { createClipPlayer } from "./clipPlayer.ts";
 import { actorState } from "./clips.ts";
 import { copyAsset, fullName, type LoadedAsset } from "./assets.ts";
-import { createRoomDrives, type PhaseHit, type RoomDrives } from "./drives.ts";
+import { createRoomDrives } from "./drives.ts";
 import { asTarget, buildGreyAsset, buildGreyDoor, DOOR_LEAF, DOOR_VEIL, type GreyAsset } from "./greyAsset.ts";
 import { calmMotion } from "../app/motion.ts";
 import { createGreyKit } from "./greyKit.ts";
@@ -22,77 +18,18 @@ import { buildGreyOutline } from "./greyOutline.ts";
 import { createLiquid, type Liquid } from "./liquids.ts";
 import { buildGreyShell } from "./greyShell.ts";
 import { visibleParts } from "./roomChecks.ts";
-import { assetPose, createRoomFrame, METERS_PER_UNIT, sharedAssets, type RoomFrame } from "./roomFrame.ts";
+import { assetPose, createRoomFrame, METERS_PER_UNIT, sharedAssets } from "./roomFrame.ts";
 import type { DoorDef, Room3D } from "./schema.ts";
-import { standardView, type StandardView } from "./standardView.ts";
+import { standardView } from "./standardView.ts";
+import type { LightGroup, Stage, StageOptions, StageRoom } from "./stageTypes.ts";
 
-/** Lichtgruppe: Raum-ID oder `shared` für alles, was in mehreren Räumen zu sehen ist (Figuren, Türen). */
-export type LightGroup = string;
+export type { LightGroup, Stage, StageOptions, StageRoom } from "./stageTypes.ts";
+
 const SHARED = "shared";
 /** Lichtgruppe der Türen: Sie gehören zu zwei Räumen, tragen aber keine Figurensäume. */
 export const DOORS = "doors";
 /** Räume mit eigener rechteckiger Schale (Fenster, Schnittkanten), alle anderen folgen ihrem Umriss */
 const PLAIN = ["werkstatt", "maschinenraum"];
-
-export type StageRoom = {
-  id: string;
-  /** Raum aus content3d */
-  def: Room;
-  /** Raum aus world3d */
-  world: Room3D;
-  frame: RoomFrame;
-  view: StandardView;
-  /** Alles im Raum, raumlokale Meter */
-  group: Group;
-  drives: RoomDrives;
-  changes: Changes;
-  /** Knoten mit vollem Namen (`part:rad`) in irgendeinem Asset des Raums, auch in den gemeinsamen Türen */
-  node(name: string): Object3D | undefined;
-  asset(id: string): LoadedAsset | undefined;
-  /** Klickkörper der Hotspots, `userData.target` nennt die Ziel-ID */
-  targets: readonly Object3D[];
-};
-
-export type Stage = {
-  scene: Scene;
-  /** Räume aus world3d, für Rechnungen über Türen (doors.ts) */
-  readonly worlds: ReadonlyMap<string, Room3D>;
-  rooms: ReadonlyMap<string, StageRoom>;
-  room(id: string): StageRoom;
-  /** Raum, in dem Klicks, Licht und Klang gerade gelten */
-  readonly active: StageRoom;
-  setActive(id: string): void;
-  /** Welche Räume gezeichnet werden: einer oder zwei mit gemeinsamer Tür. `all` nur, um beim Laden alles zu übersetzen. */
-  show(ids: readonly string[], options?: { all?: boolean }): void;
-  /** Ersetzt die Lichter einer Gruppe und baut alle ihre Programme neu, also nur beim Laden. Raumlichter raumlokal, `shared` in Weltachsen. */
-  setLights(group: LightGroup, lights: readonly Light[]): void;
-  lights(group: LightGroup): readonly Light[];
-  /**
-   * Alle Lampen, je Gruppe in ihren Achsen. Steht neben der Szene, nicht darin: three zählt die Lampen der Szene in den
-   * Schlüssel jedes Programms, jede neue baute alle sichtbaren Räume neu auf. Materialien kennen ihre Lampen selbst.
-   */
-  readonly lamps: Group;
-  /** Für Objekte, die nach dem Aufbau dazukommen: hängt sie an die Lichter ihrer Gruppe. */
-  prepare(root: Object3D, group: LightGroup): void;
-  /** Oberflächen einer Gruppe, für Regler und für Material, das erst später ans Netz kommt (figureLook.ts). */
-  library(group: LightGroup): Library;
-  /** Türflügel, 0 zu bis 1 ganz offen. An immer offenen Türen vergeht der Lichtschleier. */
-  setDoor(asset: string, open: number): void;
-  /** Gleicht alle Raumteile mit dem Spielstand ab, `snap` ohne Übergang. */
-  sync(state: GameState, options?: { snap?: boolean; room?: string }): void;
-  update(dtSec: number, time: number): void;
-};
-
-export type StageOptions = {
-  scene: Scene;
-  content: ContentIndex;
-  worlds: ReadonlyMap<string, Room3D>;
-  /** Fertig geladene GLB (assets.ts: `loadBuilt`) */
-  assets: ReadonlyMap<string, LoadedAsset>;
-  /** Stoffe für Verwandlungen (effects.ts) */
-  looks?: ReadonlyMap<string, ChangeLook>;
-  onHit(hit: PhaseHit): void;
-};
 
 /** Baut fehlende Einträge beim ersten Zugriff. */
 function lazy<V>(make: (key: string) => V) {
