@@ -4,7 +4,8 @@ import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, positive } from "@engine/core/schema/common.ts";
 import { fromZod, type Issue } from "./issues.ts";
-import { share, strict } from "./schema.ts";
+import { share } from "./schema.ts";
+import { strict } from "./strict.ts";
 
 /** Grenzen des Schwankens: mehr wird unangenehm. Grad, Grad, Anteil, Sekunden. */
 export const SWAY_MAX = { roll: 1.2, drift: 0.6, zoom: 0.02, sec: [4, 12] } as const;

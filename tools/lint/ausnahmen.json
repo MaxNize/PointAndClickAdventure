@@ -713,7 +713,7 @@
     },
     "engine3d/src/world/doorChecks.ts": {
       "complexity": {
-        "Function 'checkDoors'": [24]
+        "Function 'checkDoors'": [23]
       }
     },
     "engine3d/src/world/doorRide.test.ts": {
@@ -781,7 +781,7 @@
       "max-lines": 221
     },
     "engine3d/src/world/schema.ts": {
-      "max-lines": 310
+      "max-lines": 306
     },
     "engine3d/src/world/stage.ts": {
       "complexity": {

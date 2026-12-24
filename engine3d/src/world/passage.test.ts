@@ -1,0 +1,132 @@
+// Raumwechsel ohne Tür, Bild für Bild: Blende, Schnitt, Sperre der Eingaben, Startpunkt, Vorwärmen, Überspringen.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createEventBus } from "@engine/core/runtime/events.ts";
+import { rideLight } from "../features/light/rideLight.ts";
+import { createHearing } from "../features/sound/hearing.ts";
+import { createCutWatch } from "../render/cut.ts";
+import type { SceneEvents } from "./context.ts";
+import { createLeap, SKIP_SEC } from "./leap.ts";
+import { brightness } from "./passage.ts";
+import { HOF, playPassages, STUBE } from "./testPassages.ts";
+
+const STEP = 1 / 50;
+const near = (a: { distanceTo(b: never): number }, b: object, what: string) => assert.ok(a.distanceTo(b as never) < 1e-6, `${what}: ${a.distanceTo(b as never)} m daneben`);
+
+test("FA-E-31: Blende: erst ganz dunkel, dann erst der neue Raum, die Figur steht am Startpunkt, so lange nimmt das Spiel nichts an", (t) => {
+  const game = playPassages(t), { stage, runtime, look, host } = game, eye = game.camera.position.clone();
+  game.go(STUBE, "angekommen");
+  assert.deepEqual([runtime.state.room, stage.active.id, host.held], [STUBE, HOF, true], "der Kern ist voraus, das Bild noch nicht");
+  const body = game.actors.view("player")!.root.position.clone(), seen: { room: string; light: number }[] = [];
+  while (host.held && seen.length < 100) {
+    game.frame(STEP);
+    seen.push({ room: game.visible().join("+"), light: look.exposure });
+    if (stage.active.id === HOF) { near(game.camera.position, eye, "Kamera im alten Raum"); near(game.actors.view("player")!.root.position, body, "Figur im alten Raum"); }
+  }
+  assert.ok(Math.abs(seen.length * STEP - 0.8) < 2 * STEP, `${(seen.length * STEP).toFixed(2)} s`);
+  const turn = seen.findIndex((s) => s.room === STUBE), before = seen.slice(0, turn), after = seen.slice(turn);
+  assert.ok(turn > 0 && before.every((s) => s.room === HOF) && after.every((s) => s.room === STUBE), "immer genau ein Raum");
+  assert.equal(after[0]!.light, 0, "das erste Bild des neuen Raums ist schwarz");
+  assert.ok(before.every((s, i) => i === 0 || s.light < before[i - 1]!.light) && after.every((s, i) => i === 0 || s.light >= after[i - 1]!.light), "kein Flackern");
+  assert.equal(look.exposure, 1);
+  const { x, y } = runtime.state.player;
+  assert.deepEqual([x, y], [400, 500]);
+  near(game.actors.view("player")!.root.position, stage.active.frame.toWorld([x, y]), "Startpunkt");
+  assert.deepEqual(game.log, ["start", "threshold", "end"].map((p) => `${p} ${HOF} ${STUBE} blende`));
+});
+
+test("FA-E-31: Schnitt aus einer Sequenz: im selben Bild steht der andere Raum, hell, und die Bildkette erfährt davon", (t) => {
+  const game = playPassages(t), jumped = createCutWatch(game.camera);
+  game.go(STUBE, "angekommen");
+  while (game.travel.active) { game.frame(STEP); jumped(); }
+  game.log.length = 0;
+  game.frame(STEP);
+  assert.deepEqual([jumped(), game.travel.skipped], [false, 0]);
+  game.runtime.runEffects([{ type: "startCutscene", cutscene: "probe-rueckweg" }]);
+  assert.equal(game.runtime.state.room, HOF);
+  game.frame(STEP);
+  assert.deepEqual([game.visible(), game.look.exposure, game.host.held, game.travel.active], [[HOF], 1, false, false]);
+  assert.ok(game.travel.skipped > 0, "Stimmung und Licht blenden nicht nach");
+  assert.equal(jumped(), true, "beide Räume haben dieselbe Kamera, trotzdem gilt es als Schnitt");
+  assert.deepEqual(game.log, ["start", "threshold", "end"].map((p) => `${p} ${STUBE} ${HOF} schnitt`));
+  game.frame(STEP);
+  assert.deepEqual([jumped(), game.travel.skipped], [false, 0]);
+  assert.ok(game.runtime.state.ended, "die Sequenz läuft danach weiter");
+});
+
+test("FA-E-31: ist der neue Raum noch nicht vorgewärmt, bleibt es schwarz, vor einem Schnitt steht der alte Raum", (t) => {
+  const dark = playPassages(t, { ready: [HOF] });
+  dark.go(STUBE, "angekommen");
+  for (let i = 0; i < 100; i++) dark.frame(STEP);
+  assert.deepEqual([dark.visible(), dark.look.exposure, dark.travel.waiting, dark.host.held], [[HOF], 0, true, true]);
+  dark.ready.push(STUBE);
+  dark.frame(STEP);
+  assert.deepEqual([dark.visible(), dark.look.exposure, dark.travel.waiting], [[STUBE], 0, false]);
+  const cut = playPassages(t, { ready: [HOF], edit: (hof) => { hof.passages![STUBE] = { how: "schnitt" }; } });
+  cut.go(STUBE, "angekommen");
+  cut.frame(STEP);
+  assert.deepEqual([cut.visible(), cut.look.exposure, cut.travel.waiting], [[HOF], 1, true]);
+});
+
+test("FA-E-31: ein Klick macht die Blende doppelt so schnell, und wer sofort weitergeht, sieht den Raum dazwischen nicht", (t) => {
+  const fast = playPassages(t);
+  fast.go(STUBE, "angekommen");
+  fast.travel.hurry();
+  let frames = 0;
+  while (fast.travel.active) { fast.frame(STEP); frames++; }
+  assert.ok(Math.abs(frames * STEP - 0.4) < 2 * STEP, `${(frames * STEP).toFixed(2)} s`);
+  const back = playPassages(t, { edit: (_hof, stube) => { stube.passages![HOF] = { how: "blende", ms: 400 }; } });
+  back.go(STUBE, "angekommen");
+  for (let i = 0; i < 5; i++) back.frame(STEP);
+  const light = back.look.exposure;
+  back.go(HOF, "zurueck");
+  back.frame(0);
+  assert.equal(back.look.exposure, light, "die Blende geht von der jetzigen Helligkeit aus weiter");
+  while (back.travel.active) { back.frame(STEP); assert.deepEqual(back.visible(), [HOF]); }
+  assert.deepEqual([back.host.held, back.look.exposure, back.stage.active.id], [false, 1, HOF]);
+});
+
+test("FA-E-31: fehlt der Eintrag im Spiel trotzdem, meldet es sich und schneidet, statt stehen zu bleiben", (t) => {
+  const game = playPassages(t, { edit: (hof) => { delete hof.passages; } }), said = t.mock.method(console, "error", () => {});
+  game.go(STUBE, "angekommen");
+  game.frame(STEP);
+  assert.deepEqual([game.visible(), game.host.held], [[STUBE], false]);
+  assert.match(String(said.mock.calls[0]!.arguments[0]), /^transit\.door-missing: Zwischen „probe-hof“ und „probe-stube“/);
+});
+
+test("FA-E-31: ohne Tür springt das Licht der Figuren mit dem Bild, durch die Tür blendet es wie bisher", () => {
+  const of = (passage?: { how: "schnitt" }) => {
+    const calls: string[] = [], group = { between: () => void calls.push("between"), follow: (_: string, o?: { snap?: boolean }) => void calls.push(`follow ${o?.snap}`), arrive: () => void calls.push("arrive") };
+    for (const phase of ["start", "threshold", "end"] as const) rideLight(group, { phase, from: HOF, to: STUBE, ...(passage && { passage }) });
+    return calls;
+  };
+  assert.deepEqual(of(), ["between", "follow false", "arrive"]);
+  assert.deepEqual(of({ how: "schnitt" }), ["follow true", "arrive", "arrive"]);
+});
+
+test("FA-E-31: Klang: Bei einer Blende verklingt erst der alte Raum, dann kommt der neue, danach dringt nichts herüber", (t) => {
+  const { stage } = playPassages(t), hearing = createHearing(stage), passage = { how: "blende", ms: 800 } as const, both = () => [hearing.of(HOF), hearing.of(STUBE), hearing.seconds];
+  assert.deepEqual(both(), ["open", "off", undefined]);
+  hearing.ride({ phase: "start", from: HOF, to: STUBE, passage });
+  assert.deepEqual(both(), ["off", "off", 0.4]);
+  stage.setActive(STUBE);
+  hearing.ride({ phase: "threshold", from: HOF, to: STUBE, passage });
+  assert.deepEqual(both(), ["off", "open", 0.4]);
+  hearing.ride({ phase: "end", from: HOF, to: STUBE, passage });
+  assert.deepEqual(both(), ["off", "open", undefined]);
+});
+
+test("FA-E-31: was sonst überblendet, springt genau einmal je Wechsel ohne Tür, an der Tür nie", () => {
+  const events = createEventBus<SceneEvents>(), leap = createLeap(events), ride = { from: HOF, to: STUBE };
+  events.emit("transit", { ...ride, phase: "threshold" });
+  assert.equal(leap.take(), 0);
+  events.emit("transit", { ...ride, phase: "start", passage: { how: "schnitt" } });
+  assert.equal(leap.take(), 0);
+  events.emit("transit", { ...ride, phase: "threshold", passage: { how: "schnitt" } });
+  assert.deepEqual([leap.take(), leap.take()], [SKIP_SEC, 0]);
+});
+
+test("FA-E-31: die Helligkeit der Blende läuft weich von 0 bis 1", () => {
+  assert.deepEqual([brightness(-1), brightness(0), brightness(1), brightness(2)], [0, 0, 1, 1]);
+  for (let x = 0; x < 1; x += 0.05) assert.ok(brightness(x + 0.05) > brightness(x));
+});

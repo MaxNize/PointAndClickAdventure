@@ -69,11 +69,14 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.clip-missing` | Den Clip hat das Asset oder die Figur nicht |
 | `room3d.clip-mode` | Derselbe Clip läuft an zwei Stellen verschieden |
 | `room3d.actor-unknown` | Figur steht nicht in `room.json` |
-| `room3d.door-missing` | Ausgang ohne Tür |
+| `room3d.door-missing` | Ausgang ohne Tür, obwohl der Raum dahinter eine hierher hat |
 | `room3d.door-unknown` | Tür ohne Ausgang |
 | `room3d.door-single` | Nur einer der beiden Räume nennt die Tür |
 | `room3d.door-mismatch` | `leaf` oder `open` sind in beiden Räumen verschieden |
 | `room3d.door-offset` | Die Tür steht aus beiden Räumen gesehen nicht an derselben Stelle |
+| `room3d.passage-missing` | Raumwechsel ohne Tür und ohne Eintrag unter `passages` |
+| `room3d.passage-unknown` | Eintrag unter `passages` nennt keinen anderen Raum |
+| `room3d.open-wall` | Wand eines offenen Raums liegt nicht auf einer Kante des Umrisses |
 | `room3d.annex-area` | Fläche des Anbaus überlappt den Raum oder einen anderen Anbau |
 | `room3d.annex-opening` | Öffnung liegt nicht auf Wand und Anbau, oder ihre Höhe passt nicht |
 | `room3d.annex-camera` | Kamera des Anbaus fehlt oder steht außerhalb |
@@ -154,7 +157,7 @@ Diese Codes gibt es noch nicht. Der Test meldet, wenn einer im Quelltext auftauc
 
 | Codes | Regel |
 |---|---|
-| `room3d.passage-missing`, `room3d.grey-missing`, `room3d.path-blocked`, `room3d.target-hidden` | [Raum](raum.md#kommt-noch) |
+| `room3d.grey-missing`, `room3d.path-blocked`, `room3d.target-hidden` | [Raum](raum.md#kommt-noch) |
 | `prop3d.asset-missing`, `prop3d.not-a-prop`, `prop3d.interactive` | [Requisite](requisite.md) |
 | `item3d.asset-missing` | [Gegenstand](gegenstand.md#kommt-noch) |
 | `camera.dialog-missing`, `camera.blocked`, `camera.axis` | [Kamera](kamera.md#kommt-noch) |

@@ -5,16 +5,9 @@ import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, point, positive } from "@engine/core/schema/common.ts";
 import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
+import { open, passages, type Passage } from "./passageSchema.ts";
 import { isConvex } from "./roomShape.ts";
-
-/** Wie z.strictObject, nennt bei einem unbekannten Schlüssel aber die erlaubten. */
-export function strict<S extends z.ZodRawShape>(shape: S) {
-  return z.strictObject(shape, {
-    error: (issue) => issue.code === "unrecognized_keys"
-      ? `unbekannter Schlüssel ${(issue.keys as string[]).map((k) => `„${k}“`).join(", ")}, erlaubt: ${Object.keys(shape).join(", ")}`
-      : undefined,
-  });
-}
+import { strict } from "./strict.ts";
 
 export const NODE_KINDS = ["part", "hotspot", "pivot", "emit", "light", "anchor"] as const;
 type NodeKind = (typeof NODE_KINDS)[number];
@@ -236,12 +229,13 @@ const floorArea = strict({
 }).refine((f) => (f.h === undefined) === (f.from !== undefined && f.to !== undefined) && (f.from === undefined) === (f.to === undefined), "braucht entweder „h“ oder „from“ und „to“")
   .refine((f) => f.from === undefined || f.from.y !== f.to?.y, "die Rampe braucht zwei verschiedene y")
   .refine((f) => f.steps === undefined || f.from !== undefined, "„steps“ braucht eine Rampe");
-const frame = strict({
+export const frame = strict({
   position: vec3, rotationY: number, height: positive,
   /** Raumfläche in Einheiten des Grundrisses, Vorgabe 1920 × 1080 */
   outline: ring.refine((r) => isConvex(r as [number, number][]), "der Umriss muss konvex sein").optional(),
   /** Die erste passende Fläche gilt, daneben liegt der Boden auf 0. */
   floor: z.array(floorArea).min(1).optional(),
+  open: open.optional(),
 });
 
 /**
@@ -268,7 +262,7 @@ const annex = strict({
 const door = strict({ asset: id, leaf: number, open: z.boolean().optional(), side: z.union([z.literal(1), z.literal(-1)]).optional() });
 
 export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.optional(), mood, ...entries });
-export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), annex: z.record(id, annex).optional(), look: look.optional(), mood, ...entries });
+export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), passages, annex: z.record(id, annex).optional(), look: look.optional(), mood, ...entries });
 
 export type Vec3 = z.infer<typeof vec3>;
 export type Ease = z.infer<typeof ease>;
@@ -301,6 +295,8 @@ export type Room3D = {
   frame: z.infer<typeof frame>;
   assets: AssetPlacement[];
   doors: Record<string, DoorDef>;
+  /** Zielraum → Wechsel dorthin ohne Tür */
+  passages: Record<string, Passage>;
   /** nur vorhanden, wenn base.json einen nennt */
   annex?: Record<string, Annex>;
   hotspots: Record<string, HotspotDef>;

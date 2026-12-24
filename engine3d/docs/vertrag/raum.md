@@ -41,9 +41,10 @@ Die 3D-Seite ist die Vereinigung aller Dateien im Ordner. `base.json` ist Pflich
 | `frame.height` | Raumhöhe in Metern |
 | `frame.outline` | Umriss in Einheiten, konvex, also ohne einspringende Ecken. Vorgabe 1920 × 1080 |
 | `frame.floor` | freiwillig: Podeste, Rampen und Treppen |
+| `frame.open` | freiwillig: [offener Raum](#offener-raum) ohne Decke |
 | `assets` | alle Assets mit `at` (Einheiten), dazu frei `rotationY`, `elevation` (Höhe in Metern), `fade` |
 | `cameras.standard` | Ansicht des Raums, siehe [kamera.md](kamera.md) |
-| `doors`, `annex` | Türen und Anbauten, siehe unten |
+| `doors`, `passages`, `annex` | Türen, [Wechsel ohne Tür](#wechsel-ohne-tür) und Anbauten, siehe unten |
 | `hotspots` | je Hotspot sein Klickkörper |
 
 ## Hotspots
@@ -121,9 +122,42 @@ Eine Tür ist **ein** Asset, das in beiden Räumen steht, an derselben Stelle de
 
 | Regel | Fehlercode |
 |---|---|
-| Jeder Ausgang hat eine Tür, jede Tür einen Ausgang | `room3d.door-missing`, `room3d.door-unknown` |
+| Jede Tür hat einen Ausgang, und zwar auf beiden Seiten. Ausgänge ganz ohne Tür: [Wechsel ohne Tür](#wechsel-ohne-tür) | `room3d.door-unknown`, `room3d.door-missing` |
 | Beide Räume nennen sie, mit gleichem `leaf` und `open` | `room3d.door-single`, `room3d.door-mismatch` |
 | Beide Räume stellen sie an dieselbe Stelle | `room3d.door-offset` |
+
+## Wechsel ohne Tür
+
+`passages` in `base.json` verbindet Räume, zwischen denen keine Tür steht: eine Fahrt, ein Zeitsprung, ein Traum.
+
+```json passages
+{ "passages": { "vorplatz": { "how": "blende", "ms": 800 }, "traum": { "how": "schnitt" } } }
+```
+
+- Der Schlüssel ist der **Raum, in den es geht**, nicht der Hotspot. Der Eintrag gilt für jeden Wechsel dorthin, auch aus Dialogen und Sequenzen (`changeRoom`), aber nur in diese Richtung.
+- `blende` geht über Schwarz. `ms` ist die ganze Dauer: die erste Hälfte dunkel, die zweite wieder hell. Der Klang folgt im selben Takt. `schnitt` wechselt in einem Bild und hat kein `ms`.
+- **Die Tür hat Vorrang:** Verbindet eine Tür beide Räume, geht es immer durch sie, und ein Eintrag wirkt nicht.
+- Bis der neue Raum ganz da ist, nimmt das Spiel keine Befehle an. Ein Klick macht die Blende doppelt so schnell. Die Spielfigur steht danach am `spawn` des Wechsels.
+- Zu sehen ist immer nur ein Raum. Räume ohne gemeinsame Tür dürfen sich in der Welt also überlappen.
+
+| Regel | Fehlercode |
+|---|---|
+| Für jeden Raumwechsel gibt es eine Tür oder einen Eintrag. Dialoge und Sequenzen zählen in jedem Raum, der sie startet | `room3d.passage-missing` |
+| Der Eintrag nennt einen anderen Raum, den es gibt | `room3d.passage-unknown` |
+
+## Offener Raum
+
+Ein Hof oder Vorplatz hat keine Decke und nicht ringsum Wände. `frame.open` sagt das, `walls` nennt die Wände, die es trotzdem gibt, etwa eine Hausfront:
+
+```json frame
+{ "position": [0, 0, 0], "rotationY": 0, "height": 4.5, "outline": [[0, 0], [2400, 0], [2400, 1200], [0, 1200]],
+  "open": { "walls": [{ "from": [800, 0], "to": [2400, 0] }] } }
+```
+
+- `walls` darf leer sein. Jede Wand liegt auf einer Kante von `outline` (`room3d.open-wall`) und ist `height` hoch. Niedrige Mauern und Zäune sind Assets.
+- `outline` bleibt die Fläche des Raums: Dort liegt der graue Boden, und dort enden Klicks. Ein Klick in den Himmel zählt am Rand darunter.
+- Wände und Decke betreffen nur die graue Hülle. Gibt es `<raum>-huelle` als Modell, bestimmt das Modell, was steht. `open` braucht der Raum trotzdem, für Klicks und Spiegelungen.
+- **Noch nicht da:** Himmel, Sonne mit weitem Schatten, Dunst in der Ferne und Sicht über 60 m. Der Hintergrund ist dunkel wie überall.
 
 ## Anbau
 
@@ -156,10 +190,5 @@ Das prüft kein Programm, sieh es dir an: Wände reichen 8 cm unter den Boden. E
   | `hotspot` | freiwillig: Der Kasten ist zugleich Klickkörper dieses Hotspots |
   | `part` | freiwillig: Der Kasten ist nur zu sehen, wenn dieses Raumteil sichtbar ist |
   | `color` | freiwillig: Farbe statt Grau |
-- **`passages`:** Raumwechsel ohne Tür, mit Blende (`blende`) oder Schnitt (`schnitt`). Der Schlüssel ist der **Raum, in den es geht**, nicht der Hotspot. Der Eintrag gilt für jeden Wechsel dorthin, auch aus Dialogen und Sequenzen, aber nur in diese Richtung. **Die Tür hat Vorrang:** Verbindet eine Tür beide Räume, geht es immer durch sie, und ein Eintrag wirkt nicht. Gibt es weder Tür noch Eintrag, ist das ein Fehler (`room3d.passage-missing`).
-
-  ```json kommt-noch
-  { "passages": { "vorplatz": { "how": "blende", "ms": 800 } } }
-  ```
 - **`props`:** dieselbe Deko mehrmals im Raum, je Platz mit festem Namen, siehe [requisite.md](requisite.md).
 - **Freie Wege:** Kein Laufweg und kein Standplatz zu nah an einem Kasten (`room3d.path-blocked`), kein Ziel verdeckt (`room3d.target-hidden`). Der Abstand ist noch offen. Es zählen nur Kästen in Körperhöhe: Eine Lampe über dem Kopf stört nicht. Heute prüfen Tests nur die Demo: Standplätze liegen mindestens 5 cm vom Rand der begehbaren Fläche, und kein Ziel ist verdeckt.

@@ -33,6 +33,17 @@ export function floorHeight(floor: readonly FloorArea[] | undefined, p: Point): 
   return f.from!.h + (f.to!.h - f.from!.h) * t;
 }
 
+/** Was die Form eines Raums ausmacht: `frame` aus base.json */
+export type RoomShape = { outline?: readonly Point[] | undefined; height: number; open?: Room3D["frame"]["open"] };
+
+/** Wände eines Raums als Strecken: jede Kante des Umrisses, in einem offenen Raum nur die genannten */
+export function wallsOf({ outline: ring = DEFAULT_OUTLINE, open }: Omit<RoomShape, "height">): [Point, Point][] {
+  return open ? open.walls.map(({ from, to }) => [from, to]) : ring.map((a, i) => [a, ring[(i + 1) % ring.length]!]);
+}
+
+/** So hoch reicht ein Raum für Klicks und Spiegelung. Ein offener hat keine Decke, seine `height` gilt nur für die Wände. */
+export const clearHeight = ({ height, open }: RoomShape) => (open ? Infinity : height);
+
 /** Kanten eines konvexen Umrisses als Halbebenen: innen ist `nx·x + ny·y ≤ d`. */
 export const outlineEdges = (frame: Pick<Room3D["frame"], "outline">) => ringEdges(frame.outline ?? DEFAULT_OUTLINE);
 
