@@ -104,7 +104,7 @@ export async function checkFigure(glb: Uint8Array, spec: FigureSpec, animations:
   const parts = [
     checkSkeleton(figure, lengths, bonesOf(spec.id, delivered)),
     delivered ? checkDelivery(figure) : report(),
-    ...figure.clips.map((clip) => checkSteps(figure, clip, delivered, changes.gait?.accept)),
+    ...figure.clips.map((clip) => checkSteps(figure, clip, delivered, delivered ? changes.gait?.accept : 0)),
     checkWidth(width, spec.maxWidth),
     checkOutline(figure, spec, svg),
     delivered ? await checkCloth(glb, spec, changes.cloth) : report(),

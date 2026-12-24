@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -79,4 +80,24 @@ test("FA-E-35: Geänderte Neulieferung: anpassung.json bleibt unberührt und wir
 test("FA-E-35: Unbekannte Angaben in der Begleitdatei fallen auf", () => {
   assert.throws(() => mergeFigure({ schemaVersion: 1, id: "x" }, { height: 1 }));
   assert.throws(() => openInbox(path.join(ROOT, "gibt-es-nicht")), /figure\.source-missing/);
+});
+
+test("FA-E-35: Ein eigenes Asset überschreibt der Import nicht, mit --alle übergeht er es und macht weiter", async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "figur-")), box = path.join(root, "eingang"), index = path.join(root, "assets-src", ID, "index.ts"), files = Object.fromEntries(deliveryFiles(ID).map((n) => [n, fs.readFileSync(path.join(QUELLE, n))]));
+  const run = (...args: string[]) => { const { status, stdout, stderr } = spawnSync(process.execPath, ["--import", "./tools/lib/alias.mjs", "tools/figuren/run.ts", box, "--nur-pruefen", ...args], { cwd: ROOT, encoding: "utf8" }); return { status, text: stdout + stderr }; };
+  try {
+    fs.mkdirSync(path.dirname(index), { recursive: true });
+    fs.writeFileSync(index, "export default eigenes;\n");
+    await assert.rejects(adopt(root, ID, files, "01.01.2027"), /figure\.own-asset: .*unbekannte-person/);
+    // Die erzeugte Zeile gilt auch mit Windows-Zeilenenden als übernommen
+    fs.writeFileSync(index, fs.readFileSync(path.join(ROOT, "assets-src", ID, "index.ts"), "utf8").replace(/\r?\n/g, "\r\n"));
+    assert.equal((await adopt(root, ID, files, "01.01.2027")).state, "neu");
+    for (const id of [ID, "vita"]) { fs.mkdirSync(path.join(box, id), { recursive: true }); for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(box, id, name.replace(ID, id)), data); }
+    const all = run("--alle"), one = run("vita");
+    assert.equal(all.status, 0, all.text);
+    assert.match(all.text, /übergangen vita: /);
+    assert.match(all.text, /gleich +unbekannte-person: /);
+    assert.equal(one.status, 1, one.text);
+    assert.match(one.text, /FEHLER +vita: figure\.own-asset/);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

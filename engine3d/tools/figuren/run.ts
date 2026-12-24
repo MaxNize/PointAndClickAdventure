@@ -3,16 +3,24 @@
 import { buildAssets } from "../assets/build.mjs";
 import { MAX_SLIP } from "../check/figureRules.ts";
 import { ROOT } from "../lib/alias.mjs";
-import { adopt, write, type Adopted } from "./adopt.ts";
+import { adopt, isOwnAsset, write, type Adopted } from "./adopt.ts";
 import { openInbox, type Inbox } from "./inbox.ts";
 import { judge } from "./report.ts";
 
 const FLAGS = ["--alle", "--nur-pruefen", "--bericht"], USAGE = "npm run figur -- <ordner|zip> [id …] [--alle] [--nur-pruefen] [--bericht]";
 
+/** Mit `--alle` hält ein eigenes Asset die übrigen Figuren nicht auf. Einzeln genannt ist es ein Fehler. */
+function skipped(id: string): boolean {
+  const own = isOwnAsset(ROOT, id);
+  if (own) console.log(`übergangen ${id}: assets-src/${id} ist ein eigenes Asset`);
+  return own;
+}
+
 function chosen(inbox: Inbox, wanted: readonly string[], all: boolean): string[] {
   const known = [...inbox.keys()], unknown = wanted.filter((id) => !known.includes(id));
   if (unknown.length) throw new Error(`figure.source-missing: ${unknown.join(", ")} ist nicht in der Lieferung. Es gibt: ${known.join(", ")}`);
-  if (all || (known.length === 1 && !wanted.length)) return known;
+  if (all) return known.filter((id) => !skipped(id));
+  if (known.length === 1 && !wanted.length) return known;
   if (!wanted.length) throw new Error(`Welche Figur? ${known.join(", ")}\nAlle: --alle. ${USAGE}`);
   return [...wanted];
 }

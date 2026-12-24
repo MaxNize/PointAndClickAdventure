@@ -9,7 +9,7 @@ Eine Figur besteht aus einem Modell mit Skelett, ihren Bewegungen (Clips) und ei
 ```
 content3d/characters/<id>/     Name, Tempo und Clips für den Spielkern
 assets-src/<id>/index.ts       baut die GLB, bei gelieferten Figuren aus der fertigen Quelle
-assets-src/<id>/inhalt/        Name, Tempo und Clips einer gelieferten Figur, bis ein Spiel sie benutzt
+assets-src/<id>/inhalt/        Quelle der Kerndaten einer gelieferten Figur, das Spiel bekommt eine geprüfte Kopie
 world3d/figuren/<id>.json      Angaben für die Engine
 world3d/<raum>/figuren.json    welche Clips sie in diesem Raum zeigt
 ```

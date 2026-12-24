@@ -19,9 +19,9 @@ export default {
       const { id } = parsed.data, glb = path.join(root, `assets-out/${id}.glb`);
       if (`${id}.json` !== file) errors.push(`world3d/figuren/${file}: id „${id}“ passt nicht zum Dateinamen`);
       if (!fs.existsSync(glb)) { warnings.push(`${id}: Asset ist noch nicht gebaut`); continue; }
-      // Gelieferte Figuren bringen ihre Daten für den Kern mit, auch wenn noch kein Raum sie benutzt
-      const own = path.join(root, `assets-src/${id}/inhalt/animations.json`), delivered = fs.existsSync(own);
-      const animations = JSON.parse(fs.readFileSync(delivered ? own : path.join(root, `content3d/characters/${id}/animations.json`), "utf8"));
+      // Geliefert ist, was einen Steckbrief hat. `inhalt/` allein sagt es nicht, das darf auch eine eigene Figur haben.
+      const delivered = fs.existsSync(path.join(root, `assets-src/${id}/quelle/steckbrief.json`));
+      const animations = JSON.parse(fs.readFileSync(path.join(root, delivered ? `assets-src/${id}/inhalt/animations.json` : `content3d/characters/${id}/animations.json`), "utf8"));
       const byHand = path.join(root, `assets-src/${id}/anpassung.json`), changes = readChanges(fs.existsSync(byHand) ? fs.readFileSync(byHand) : undefined);
       const found = await checkFigure(fs.readFileSync(glb), parsed.data, animations, { delivered, changes });
       warnings.push(...found.warnings.map((w) => `${id}: ${w}`));

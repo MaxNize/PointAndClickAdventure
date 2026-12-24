@@ -14,7 +14,7 @@ Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt e
 |---|---|
 | `assets-src/<id>/quelle/` | die vier Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab |
 | `assets-src/<id>/index.ts` | eine Zeile, bei jeder Figur dieselbe |
-| `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Kommt mit der Figur in den Inhalt des Spiels |
+| `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Das ist die Quelle, das Spiel bekommt eine geprüfte Kopie |
 | `world3d/figuren/<id>.json` | Angaben für die Laufzeit. `soul` ist die Leuchtfarbe, `maxWidth` ist nachgemessen |
 
 **Von Hand ändern:** `world3d/figuren/<id>.json` darf man bearbeiten. Eine neue Lieferung lässt stehen, was dort anders ist als in der alten, und nennt es. `met` und `known` setzt der Inhalt. Rollen einzelner Teile stehen in `assets-src/<id>/anpassung.json`:
@@ -47,6 +47,7 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 |---|---|
 | `figure.source-missing`, `figure.source-invalid` | Datei fehlt, oder ihr Inhalt passt nicht zum Schema |
 | `figure.source-changed` | Datei in `quelle/` anders als in `HERKUNFT.md` |
+| `figure.own-asset` | `assets-src/<id>` ist ein eigenes Asset, etwa `vita`. Der Import überschreibt es nicht, mit `--alle` übergeht er es |
 | `figure.role-unknown` | GLB und `materialien.json` nennen verschiedene Materialien, oder Leuchtendes hat keine Farbe |
 | `figure.part-twice` | ein Material an zwei Netzen |
 | `figure.skin-mismatch` | Gelenk fehlt, ist verschieden gebunden, oder die Ruhehaltung ist nicht die Bindehaltung |
