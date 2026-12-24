@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { AnimationClip, BufferAttribute, DirectionalLight, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, SphereGeometry, VectorKeyframeTrack } from "three";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { InstancedMesh, KeyframeTrack , Object3D} from "three";
+import { buildAsset } from "../../assets-src/kit/export.ts";
+import { defineAsset, type Kit } from "../../assets-src/kit/index.ts";
+import { checkGlb } from "./glb.mjs";
+
+const budget = { triangles: 1000, size: [1, 0.5, 0.2] as [number, number, number] };
+const build = async (make: (kit: Kit) => Object3D, clips?: AnimationClip[]) => buildAsset(defineAsset({ id: "test", budget, build: make, clips: clips && (() => clips) }));
+const plate = (kit: Kit) => kit.mesh(kit.bevelBox(1, 0.5, 0.2), "messing");
+const errorsOf = (glb: Uint8Array, b = budget) => checkGlb(glb, b).errors.join(" | ");
+/** Am Kit vorbei geschrieben: So sähe ein Asset aus, das die Regeln umgeht. */
+const raw = async (object: Object3D, animations: AnimationClip[] = []) => new Uint8Array(await new GLTFExporter().parseAsync(object, { binary: true, animations }) as ArrayBuffer);
+const bare = (change: (mesh: Mesh<SphereGeometry, MeshStandardMaterial>) => void = () => {}) => {
+  const g = new SphereGeometry(0.5, 12, 8), m = new Mesh(g, new MeshStandardMaterial({ name: "mat:messing" }));
+  g.setAttribute("color", new BufferAttribute(new Uint8Array(g.attributes.position.count * 4).fill(255), 4, true));
+  g.setIndex([...g.index!.array].filter((_, i, a) => { const t = i - (i % 3); return new Set([a[t], a[t + 1], a[t + 2]]).size === 3; }));
+  change(m);
+  return m;
+};
+
+test("FA-E-32: ein gutes Asset ist fehlerfrei, Maße und Dreiecke stimmen mit dem Bericht", async () => {
+  const { glb, report } = await build((kit) => kit.group(plate(kit), kit.hotspot("platte", kit.bevelBox(1.1, 0.6, 0.3, { bevel: 0 })), kit.pivot("rad", [0, 0, 0.05])));
+  const found = checkGlb(glb, budget);
+  assert.deepEqual(found.errors, []);
+  assert.equal(found.triangles, report.triangles);
+  found.size!.forEach((v, i) => assert.ok(Math.abs(v - report.size[i]) < 1e-3));
+  assert.equal(errorsOf(await raw(bare()), { triangles: 500, size: [1, 1, 1] }), "");
+});
+
+test("FA-E-32: Budget und Maße", async () => {
+  const { glb } = await build(plate);
+  assert.match(errorsOf(glb, { ...budget, triangles: 10 }), /Budget ist 10/);
+  assert.match(errorsOf(glb, { ...budget, size: [1, 0.7, 0.2] }), /Maß y ist 0\.500 m/);
+});
+
+test("FA-E-32: fehlende Attribute, falsches Material, NaN, krumme Normalen, entartete Dreiecke", async () => {
+  const bad: [RegExp, Parameters<typeof bare>[0]][] = [
+    [/COLOR_0 fehlt/, (m) => m.geometry.deleteAttribute("color")], [/TEXCOORD_0 fehlt/, (m) => m.geometry.deleteAttribute("uv")],
+    [/unbekanntes Material „mat:unfug“/, (m) => { m.material.name = "mat:unfug"; }], [/NaN in POSITION/, (m) => m.geometry.attributes.position.setX(3, NaN)],
+    [/entartete Dreiecke/, (m) => m.geometry.setIndex([...m.geometry.index!.array, 1, 1, 2])], [/COLOR_0 muss RGBA/, (m) => m.geometry.setAttribute("color", new BufferAttribute(new Float32Array(m.geometry.attributes.position.count * 3), 3))],
+  ];
+  for (const [pattern, change] of bad) assert.match(errorsOf(await raw(bare(change)), { triangles: 500, size: [1, 1, 1] }), pattern);
+  // Krumme Normalen heilt der Exporter selbst, deshalb direkt in den Bytes verfälschen.
+  const glb = await raw(bare()), text = new TextDecoder().decode(glb.subarray(20)), json = JSON.parse(text.slice(0, new DataView(glb.buffer).getUint32(12, true)));
+  const view = json.bufferViews[json.accessors[json.meshes[0].primitives[0].attributes.NORMAL].bufferView], at = 28 + new DataView(glb.buffer).getUint32(12, true) + (view.byteOffset ?? 0);
+  new DataView(glb.buffer).setFloat32(at, 5, true);
+  assert.match(errorsOf(glb), /Normalen ohne Länge 1/);
+});
+
+test("FA-E-32: Kamera, Licht, falsche und doppelte Namen, großer Klickkörper", async () => {
+  const named = (name: string, o: Object3D = new Group()) => { o.name = name; return o; };
+  const scene = new Group().add(bare(), new PerspectiveCamera(), new DirectionalLight(), named("teil:rad"), named("part:Rad"), named("part:a"), named("part:a"), named("hotspot:kugel", bare((m) => { m.geometry = new SphereGeometry(1, 24, 16); })));
+  const errors = errorsOf(await raw(scene));
+  for (const p of [/Kamera/, /Licht/, /teil:rad/, /part:Rad/, /doppelt: part:a/, /hotspot:kugel: \d+ Dreiecke/]) assert.match(errors, p);
+  // Texturen kann der Exporter in Node nicht schreiben, deshalb nur der Kopf der Datei.
+  const json = new TextEncoder().encode(JSON.stringify({ textures: [{}], scenes: [{ nodes: [] }] }).padEnd(64)), glb = new Uint8Array(20 + json.length), head = new DataView(glb.buffer);
+  head.setUint32(0, 0x46546c67, true); head.setUint32(12, json.length, true); glb.set(json, 20);
+  assert.match(errorsOf(glb), /Textur in der GLB/);
+  assert.match(checkGlb(new Uint8Array(40), budget).errors.join(), /keine GLB/);
+});
+
+test("FA-E-32: Clips auf Knoten mit Präfix und auf unbekannte Knoten brechen schon beim Bauen ab", async () => {
+  const clip = (track: KeyframeTrack) => [new AnimationClip("x", 1, [track])], arm = () => { const g = new Group(); g.name = "arm"; return g; };
+  for (const name of ["pivot:rad", "fehlt"]) await assert.rejects(build((kit) => kit.group(plate(kit), kit.pivot("rad", [0, 0, 0]), arm()), clip(new VectorKeyframeTrack(`${name}.position`, [0, 1], [0, 0, 0, 1, 1, 1]))), /ohne Präfix/);
+  const { report } = await build((kit) => kit.group(plate(kit), arm()), clip(new VectorKeyframeTrack("arm.position", [0, 1], [0, 0, 0, 1, 1, 1])));
+  assert.deepEqual(report.clips, [{ name: "x", duration: 1 }]);
+});
+
+test("FA-E-32: Unbewegtes mit gleichem Material wird ein Mesh, Benanntes bleibt eigen", async () => {
+  const { report } = await build((kit) => kit.group(plate(kit), kit.group(plate(kit)), kit.mesh(kit.bevelBox(0.2, 0.2, 0.1), "kupfer"), kit.part("a", plate(kit), plate(kit))));
+  assert.equal(report.drawCalls, 3);
+});
+
+test("FA-E-32: InstancedMesh übersteht Export und Laden: Zahl, Lage, Drehung, Größe, Farbe, extras", async () => {
+  const { glb } = await build((kit) => {
+    const m = kit.instances(kit.bevelBox(0.1, 0.1, 0.1), "messing", [{ at: [-0.45, 0.2, 0] }, { at: [0.4, 0, 0.05], rotate: [0, 0, 90], scale: [1, 2, 1] }], { castShadow: false });
+    return kit.pivot("kette", [0, 0.1, 0], m);
+  });
+  (globalThis as { self?: unknown }).self ??= globalThis;
+  const { scene } = await new GLTFLoader().parseAsync(glb.buffer as ArrayBuffer, "");
+  let found: InstancedMesh | undefined;
+  scene.traverse((o) => { if ((o as InstancedMesh).isInstancedMesh) found = o as InstancedMesh; });
+  assert.ok(found);
+  assert.equal(found.count, 2);
+  assert.deepEqual([...found.instanceMatrix.array].slice(16).map((v) => Math.round(v * 100) / 100 + 0), [0, 1, 0, 0, -2, 0, 0, 0, 0, 0, 1, 0, 0.4, 0, 0.05, 1]);
+  assert.equal(found.userData.castShadow, false);
+  assert.equal(found.parent!.userData.name, "pivot:kette");
+  assert.ok(found.geometry.attributes.color.normalized);
+});
+
+test("FA-E-32: gleiche Quelle, gleiche Bytes", async () => {
+  const make = (kit: Kit) => kit.group(plate(kit), kit.mesh(kit.board(0.5, 0.05, 0.1), "holz"), kit.mesh(kit.text7("ÄB ß7!", { height: 0.05 }), "kupfer"));
+  assert.deepEqual((await build(make)).glb, (await build(make)).glb);
+});
+
+test("FA-E-32: Figuren werden in Ruhe gemessen, nicht in der Bindehaltung. Lose Gewichte fallen auf", async () => {
+  const arm = (kit: Kit) => {
+    const rig = kit.rig({ joints: { root: { at: [0, 0, 0] }, arm: { at: [0, 1, 0], parent: "root" } }, bind: { arm: [0, 0, 90] } });
+    return { rig, g: rig.attach(kit.place(kit.bevelBox(0.1, 1, 0.1), { at: [0, 0.5, 0] }), "arm") };
+  };
+  const good = await build((kit) => { const { rig, g } = arm(kit); return rig.build([[g, "figur"]]); });
+  assert.deepEqual(checkGlb(good.glb, { triangles: 1000, size: [0.1, 1, 0.1], tolerance: 0.001 }).errors, []);
+  const loose = await build((kit) => { const { rig, g } = arm(kit); g.attributes.skinWeight.setX(0, 0.5); return rig.build([[g, "figur"]]); });
+  assert.match(errorsOf(loose.glb), /1 Punkte, deren Gewichte nicht 1 ergeben/);
+});
