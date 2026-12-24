@@ -19,6 +19,7 @@
     "demo": "node tools/content/demo.mjs",
     "demo:build": "node tools/content/demo.mjs build",
     "demo:preview": "node tools/content/demo.mjs preview",
+    "figurenraum": "npm run figurenraum --workspace engine3d --",
     "scaffold": "node tools/scaffold/scaffold.mjs"
   },
   "dependencies": {

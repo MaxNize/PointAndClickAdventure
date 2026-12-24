@@ -1,9 +1,9 @@
 // `npm run figur -- <ordner|zip> [id …] [--alle] [--nur-pruefen]`: übernimmt gelieferte Figuren, baut und prüft sie. Die
 // Lieferung wird nur gelesen, der Befehl darf beliebig oft laufen. Anleitung: docs/figuren-import.md.
 import { buildAssets } from "../assets/build.mjs";
-import { MAX_SLIP } from "../check/figureRules.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { adopt, isOwnAsset, write, type Adopted } from "./adopt.ts";
+import { cm, gaitDone, hintsOf } from "./hints.ts";
 import { openInbox, type Inbox } from "./inbox.ts";
 import { judge } from "./report.ts";
 
@@ -25,25 +25,16 @@ function chosen(inbox: Inbox, wanted: readonly string[], all: boolean): string[]
   return [...wanted];
 }
 
-const cm = (m: number) => (m * 100).toFixed(1).replace(".", ",");
-/** Was am Gang geschah. Ohne Korrektur und über 1 cm eine Warnung mit dem Rest. */
-function gaitOf({ gait }: Adopted["plan"]): string[] {
-  if (!gait) return [];
-  const { before, after, timing, change } = gait;
-  if (timing) return [`         Gang: Fuß rutschte ${cm(before.slip)} cm, jetzt ${cm(after.slip)} (Fuß höchstens ${cm(Math.max(change!.shift, change!.lift))} cm verschoben, Gelenke ${change!.turn.toFixed(1)}°)`];
-  return after.slip > MAX_SLIP ? [`         Warnung figure.gait-slip: Fuß rutscht im Gang ${cm(after.slip)} cm, keine Korrektur gelang, der gelieferte Gang bleibt`] : [];
-}
-
 function describe({ id, state, plan, changes, kept, replaced, writes }: Adopted): string {
-  const { source, nets, delivery } = plan, busy = !delivery.figure.reach && [...source.parts.values()].some((p) => p.joint.some((j, i) => p.weight[i] > 0 && source.bones[j].name === "prop_r"));
+  const { source, nets } = plan;
   return [
     `${state.padEnd(8)} ${id}: ${source.parts.size} Teile → ${nets.length} Netze (${nets.map((n) => n.name).join(", ")}), ${source.bones.length} Gelenke, ${source.clips.length} Clips, ${writes.size} Dateien zu schreiben`,
     ...changes.map((c) => `         ${c}`),
     ...(kept.length ? [`         von Hand geändert und behalten: ${kept.join(", ")}`] : []),
     ...(replaced.length ? [`         überschrieben: ${replaced.join(", ")}`] : []),
-    ...gaitOf(plan),
+    ...gaitDone(plan),
+    ...hintsOf(plan).map((hint) => `         Warnung ${hint}`),
     ...plan.lifts.map(({ prop, clip, by }) => `         ${prop} in ${clip} ${cm(by)} cm angehoben`),
-    ...(busy ? ["         Warnung figure.hand-busy: In der Greifhand steckt eine Requisite"] : []),
   ].join("\n");
 }
 
