@@ -29,7 +29,7 @@
   "hotspots": {
     "hotspot-tuer-korridor": {
       "name": "Tür zum Korridor",
-      "walkTo": { "x": 1720, "y": 220 },
+      "walkTo": { "x": 1600, "y": 220 },
       "facing": "right",
       "verbs": { "look": [ { "type": "say", "text": "Da geht es zurück in den Korridor." } ] },
       "exit": { "room": "korridor", "spawn": "von-pruefungssaal" }

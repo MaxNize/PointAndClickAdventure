@@ -4,7 +4,7 @@
   "name": "Vitas Zimmer",
   "walkable": { "outer": [ [ 70, 70 ], [ 220, 70 ], [ 220, 270 ], [ 1130, 270 ], [ 1130, 460 ], [ 70, 460 ] ] },
   "depth": { "far": { "y": 70, "scale": 1 }, "near": { "y": 460, "scale": 1 } },
-  "spawns": { "start": { "x": 300, "y": 350, "facing": "right" }, "von-korridor": { "x": 144, "y": 100, "facing": "front" } },
+  "spawns": { "start": { "x": 470, "y": 350, "facing": "right" }, "von-korridor": { "x": 144, "y": 100, "facing": "front" } },
   "hotspots": {
     "hotspot-tuer-korridor": {
       "name": "Tür zum Korridor",

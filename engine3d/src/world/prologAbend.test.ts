@@ -68,16 +68,20 @@ const shotsOf = ({ dialog, partner, room }: (typeof talks)[number]) => {
     .flatMap(([shows, name]) => (cameras[name!] ? [{ shows: shows!, name: name!, camera: cameras[name!]! }] : []));
 };
 
+type At = readonly number[];
+const nearWall = (room: string, [x, y, z]: At) => {
+  const { outline, height } = worlds.get(room)!.frame, off = (v: number, k: 0 | 1) => { const all = outline!.map((p) => p[k] * M); return Math.min(v - Math.min(...all), Math.max(...all) - v); };
+  return Math.min(off(x!, 0), off(z!, 1), height - y!) < 0.15;
+};
+const nearFigure = ({ room, stand }: (typeof talks)[number], [x, , z]: At) =>
+  [stand, ...(content.rooms.get(room)!.def.characters ?? []).map((c: CharacterPlacement) => [c.x, c.y])].some(([px, py]) => Math.hypot(x! - px! * M, z! - py! * M) < 0.55);
+
 test("FA-E-40: keine Gesprächskamera im Prolog steckt in Wand, Möbel oder Figur", () => {
-  const out: string[] = [];
-  for (const talk of talks) for (const { name, camera: { position: p } } of shotsOf(talk)) {
-    const { outline, height } = worlds.get(talk.room)!.frame, xs = outline!.map(([x]) => x * M), zs = outline!.map(([, y]) => y * M);
-    if (p[0] < Math.min(...xs) + 0.15 || p[0] > Math.max(...xs) - 0.15 || p[2] < Math.min(...zs) + 0.15 || p[2] > Math.max(...zs) - 0.15 || p[1] > height - 0.15) out.push(`${name}: Wand`);
-    for (const b of boxesOf(talk.room)) if (b.mid.every((m, i) => Math.abs(p[i]! - m) < b.half[i]! + 0.12)) out.push(`${name}: ${b.id}`);
-    const people = [talk.stand, ...(content.rooms.get(talk.room)!.def.characters ?? []).map((c: CharacterPlacement) => [c.x, c.y])];
-    if (people.some(([x, y]) => Math.hypot(p[0] - x! * M, p[2] - y! * M) < 0.55)) out.push(`${name}: Figur`);
-  }
-  assert.deepEqual(out, []);
+  const blocked = talks.flatMap((talk) => shotsOf(talk).flatMap(({ name, camera: { position: p } }) => [
+    ...(nearWall(talk.room, p) ? [`${name}: Wand`] : []), ...(nearFigure(talk, p) ? [`${name}: Figur`] : []),
+    ...boxesOf(talk.room).filter((b) => b.mid.every((m, i) => Math.abs(p[i]! - m) < b.half[i]! + 0.12)).map((b) => `${name}: ${b.id}`),
+  ]));
+  assert.deepEqual(blocked, []);
 });
 
 function project({ position, target, fov }: RoomCamera, point: Vector3) {

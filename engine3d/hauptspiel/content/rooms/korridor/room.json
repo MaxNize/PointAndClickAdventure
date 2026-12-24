@@ -16,20 +16,20 @@
   },
   "depth": { "far": { "y": 100, "scale": 1 }, "near": { "y": 560, "scale": 1 } },
   "spawns": {
-    "von-zimmer": { "x": 2200, "y": 180, "facing": "left" },
+    "von-zimmer": { "x": 2080, "y": 215, "facing": "left" },
     "von-pruefungssaal": { "x": 600, "y": 180, "facing": "right" }
   },
   "hotspots": {
     "hotspot-tuer-zimmer": {
       "name": "Tür zu Vitas Zimmer",
-      "walkTo": { "x": 2260, "y": 180 },
+      "walkTo": { "x": 1980, "y": 215 },
       "facing": "right",
       "verbs": { "look": [ { "type": "say", "text": "Mein Zimmer. Daran muss ich mich noch gewöhnen." } ] },
       "exit": { "room": "zimmer", "spawn": "von-korridor" }
     },
     "hotspot-tuer-pruefungssaal": {
       "name": "Tür zum Prüfungssaal",
-      "walkTo": { "x": 540, "y": 180 },
+      "walkTo": { "x": 860, "y": 215 },
       "facing": "left",
       "verbs": {
         "look": [
@@ -59,10 +59,10 @@
   "characters": [
     {
       "character": "cognitio-gutta-professor",
-      "x": 1775,
+      "x": 1700,
       "y": 125,
       "facing": "front",
-      "walkTo": { "x": 1915, "y": 235 },
+      "walkTo": { "x": 1840, "y": 235 },
       "visibleIf": { "not": { "flag": "pruefung.begonnen" } },
       "verbs": {
         "look": [ { "type": "say", "text": "Der Professor. Ich erkenne ihn an der Stimme." } ],
