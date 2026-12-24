@@ -54,7 +54,7 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
   const release = titleGate.openWith(async (title) => {
     entered = true;
     await warmed();
-    const theatre = await prepared, claim = desk.claim("auffaltung", 30), end = Promise.withResolvers<void>();
+    const theatre = await prepared, claim = desk.claim("auffaltung", 30, { still: true }), end = Promise.withResolvers<void>();
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let skipped = false;
     theatre.cast(runtime.content.game!.player);
@@ -91,6 +91,7 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
   });
 
   return {
+    keepsUi: true,
     /** Vor dem Kamerapult: Zeit weiterdrehen */
     update(dt: number) { if (show?.playing) { show.t += dt; reveal(show.t >= ALIVE); if (show.t >= END) show.done(); } },
     /** Nach dem Kamerapult: dieselbe Kamera für das Papier */

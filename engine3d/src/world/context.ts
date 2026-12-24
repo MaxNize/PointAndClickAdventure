@@ -67,7 +67,7 @@ export type Feature = (ctx: WorldContext) => {
   update?(t: FrameTime): void;
   /** Alle Programme des Raums stehen, gezeigt wird er erst nach dieser Arbeit (warmup.ts). */
   warmed?(room: string): Portions | undefined;
-  /** true, solange keine weiteren Räume übersetzen dürfen, weil sonst das Bild stockte (Eröffnung) */
+  /** true, solange keine weiteren Räume übersetzen dürfen, weil sonst das Bild stockte (Eröffnung). Wartet jemand vor einer Tür, übersetzt deren Raum trotzdem (warmup.ts). */
   quiet?(): boolean;
   dispose(): void;
 };

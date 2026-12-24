@@ -52,8 +52,9 @@ Jedes Spiel darf seine eigene Eröffnung haben. `opening` in seinem Eigencode ([
 
 - Sie hängt sich beim Bauen mit `titleGate.openWith` an den Titel. Das Kapitel beginnt, wenn dieses Versprechen erfüllt ist. Einen eigenen Titel mit eigenem Ladebalken liefert `Title`.
 - Die Kamera führt sie über das Pult: `desk.claim(name, 30).cut(() => …)` mit Ort, Bildwinkel, Schärfe (`focus`, `blur`), Belichtung (`exposure`) und Balken (`letterbox`). `home()` ist das Bild, mit dem das Spiel danach weitergeht.
+- Solange sie läuft, nimmt das Spiel keine Klicks und Tasten an, und Knöpfe, Inventar und Sprechblase sind ausgeblendet (`openingGuard.ts`). Auch der Klick, der sie überspringt, kommt nicht mehr im Spiel an. Zitat und Untertitel zeigt sie als eigenes Element am `document.body` mit `z-index` 21 bis 39, zwischen Oberfläche und Titel. Verdeckt sie die Oberfläche selbst wie die Auffaltung, lässt `keepsUi` sie stehen.
 - `update(dt)` läuft vor dem Pult, `draw()` danach mit der fertigen Kamera.
-- Solange `moving` wahr ist, wärmt die Engine keine weiteren Räume auf, sonst stockte die Fahrt. Gemessen an der Demo mit zehn Sekunden Eröffnung nach langem Warten auf dem Titel: 1 statt 20 neue Programme. Die Räume folgen danach.
+- Solange `moving` wahr ist, wärmt die Engine keine weiteren Räume auf, sonst stockte die Fahrt. Gemessen an der Demo mit zehn Sekunden Eröffnung nach langem Warten auf dem Titel: 1 statt 20 neue Programme. Die Räume folgen danach, auch wenn die Eröffnung mit einem Fehler abbricht und `moving` wahr bleibt.
 - Ohne Titel (`ui=0`, `room`, `title=0`) entfällt die Eröffnung.
 
 ## Auffaltung (Start der Demo)
@@ -111,7 +112,7 @@ Der Kern nimmt einen Gegenstand sofort, Lios Hand ist erst 0,3 s später dort. `
 
 ## Eigene Kamerafahrten (Auffaltung, Reparatur, Hochfahren, Theaterstück, Finale)
 
-Eine Szene liegt unter `src/features/director/`, bekommt das Pult `desk` aus `index.ts` und nimmt sich dort einen Platz:
+Eine Szene bekommt das Pult `desk` aus `index.ts` und nimmt sich dort einen Platz. Die der Demo liegen unter `src/features/director/`. Ein Spiel hängt eigene über `scenes` in seinem Eigencode ein ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)): eine Liste von Funktionen `(ctx, desk) => SceneCamera`, sie laufen nach denen der Engine.
 
 ```ts
 const claim = desk.claim("theaterstueck", 20);        // Rang: Dialog 10, Szenen 20, Auffaltung 30, Vergleich (V) 40
@@ -122,7 +123,8 @@ if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera
 
 - Orte sind Weltpunkte (`stage.active.frame.toWorld`). Ein Bild trägt zusätzlich `focus` (scharfer Punkt), `blur`, `exposure`, `letterbox`. `blur` 0 zeichnet keine Tiefenschärfe und kostet nichts, über 1 wird nur noch der Unschärfekreis größer.
 - Der höchste Rang führt. Ein Platz ohne Bild führt nicht, man kann ihn also früh nehmen.
-- Eine Türfahrt räumt alle Plätze ab. Danach ist ein alter Platz wirkungslos.
+- Jeder Raumwechsel räumt am Anfang und am Ende alle Plätze ab. Danach ist ein alter Platz wirkungslos, und jede Szene bekommt `reset()`. Einen neuen Platz nimmt sie erst im nächsten `update`. Wer selbst auf `transit` hört, käme zu früh dran und verlöre ihn gleich wieder.
+- `desk.claim(name, rang, { still: true })`: Solange dieser Platz führt, schwankt die Kamera nicht. Das braucht ein Bild, auf das etwas Gezeichnetes genau passen muss (Auffaltung, Vergleich).
 - Das Pult sperrt keine Eingaben. Wer das braucht, nimmt `host.hold(…)` und gibt es am Ende frei.
 - Ob eine Fahrt frei ist, prüft ein Test: `inWall` aus `follow.ts` für Wände, `insideBox` mit `PLAN` für Möbel, siehe `director.test.ts`.
 - `camera.userData.shot` nennt den Platz, der führt. Beginnt eine Türfahrt aus einer Einstellung, schneidet sie zuerst auf die Standardansicht.

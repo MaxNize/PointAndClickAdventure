@@ -364,7 +364,7 @@
         "Async function 'startGame'": [24],
         "Arrow function": [12]
       },
-      "max-lines": 230
+      "max-lines": 229
     },
     "engine3d/src/features/director/dialog.test.ts": {
       "complexity": {

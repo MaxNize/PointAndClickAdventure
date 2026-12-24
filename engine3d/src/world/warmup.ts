@@ -6,11 +6,15 @@
 import { Layers, type Mesh, type Object3D } from "three/webgpu";
 import type { Portions } from "./context.ts";
 import type { Stage } from "./stage.ts";
+import type { Transit } from "./transit.ts";
 
 /** Meshes je Portion. Die meisten teilen sich ein Programm, deshalb zählt vor allem, wie viele neu sind. */
 const PORTION = 12;
 const NOTHING = new Layers();
 NOTHING.mask = 0;
+
+/** Dürfen weitere Räume übersetzen? Nicht in einer Fahrt und nicht in der Eröffnung (`quiet`), sonst stockte sie. Wartet aber schon jemand auf den Raum hinter der Tür, geht es immer. */
+export const mayWarm = (quiet: boolean, { active, waiting }: Pick<Transit, "active" | "waiting">): boolean => waiting || (!quiet && !active);
 
 export type Warmup = {
   /** Alle Programme des Raums stehen, er lässt sich ohne Stocken zeigen. */

@@ -63,11 +63,24 @@ async function walk(page) {
   throw new Error("Die Figur läuft nach keinem Klick auf den Boden los");
 }
 
+/** Der Übergang vom Titel ins Spiel: Der Kern nimmt so lange nichts an. Blendet eine Eröffnung die Oberfläche aus, bleibt nur das Bild. */
+async function enter(page) {
+  await page.locator("[data-testid=title-enter]").click({ timeout: 10_000 });
+  const { phase, held, seen } = await page.evaluate(() => {
+    const { dataset } = document.documentElement, shown = (q) => getComputedStyle(document.querySelector(`.game3d ${q}`)).visibility === "visible";
+    dataset.hideUi = "";
+    const seen = [".toolbar", ".help-button", ".inventory", ".room canvas"].filter((q) => document.querySelector(`.game3d ${q}`) && shown(q));
+    delete dataset.hideUi;
+    return { phase: document.querySelector("[data-testid=title]")?.dataset.phase, held: window.__spiel.state().held, seen: [...seen, ...(shown(".toolbar") ? ["danach"] : [])].join() };
+  });
+  if (phase !== "opening" || !held || seen !== ".room canvas,danach") throw new Error(`Übergang vom Titel: Phase „${phase}“, Eingaben gesperrt: ${held}, ohne Oberfläche zu sehen: ${seen}`);
+  await page.waitForFunction(() => !document.querySelector("[data-testid=title]"), undefined, { timeout: 20_000 });
+}
+
 async function play(page, shoot) {
   const { does, rest } = hands(page), rooms = new Set();
   await shoot("titel");
-  await page.locator("[data-testid=title-enter]").click({ timeout: 10_000 });
-  await page.waitForFunction(() => !document.querySelector("[data-testid=title]"), undefined, { timeout: 20_000 });
+  await enter(page);
   await rest("Start");
   await walk(page);
   await rest("Laufen");

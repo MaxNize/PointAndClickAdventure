@@ -20,7 +20,7 @@ import { clearHeight } from "../world/roomShape.ts";
 import { createStage } from "../world/stage.ts";
 import { createTravel } from "../world/travel.ts";
 import { createViewCamera, goalAt, lifted } from "../world/viewCamera.ts";
-import { createWarmup } from "../world/warmup.ts";
+import { createWarmup, mayWarm } from "../world/warmup.ts";
 import { warmPass } from "../world/warmPass.ts";
 import { visibleMeshes } from "../ui/hover/parts.ts";
 import { warmUp } from "../ui/warmUp.ts";
@@ -164,8 +164,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   let shot: (() => void) | undefined;
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();
-    // Während einer Fahrt übersetzt nichts, sonst stockte sie. Vor der verschlossenen Tür schon.
-    const calm = () => !features.quiet() && (!transit.active || transit.waiting);
+    const calm = () => mayWarm(features.quiet(), transit);
     if (calm()) for (const { room, done } of previews.splice(0)) { preview(room); done(); }
     if (started) host.frame(coreMs);
     interactions.check();

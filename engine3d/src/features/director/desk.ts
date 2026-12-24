@@ -34,9 +34,13 @@ export type Claim = {
 
 export type Desk = {
   /** Platz mit Rang. Der höchste gewinnt, bei Gleichstand der jüngste. Dialog 10, Szenen 20, Auffaltung 30, Vergleich 40. */
-  claim(name: string, rank: number): Claim;
+  claim(name: string, rank: number, how?: {
+    /** Solange dieser Platz führt, schwankt die Kamera nicht, etwa weil etwas Gezeichnetes genau auf das Bild passen muss. */ still?: boolean;
+  }): Claim;
   /** Name des Platzes, der gerade führt */
   readonly owner: string | undefined;
+  /** Der Platz, der gerade führt, will eine ruhige Kamera. */
+  readonly still: boolean;
   /** Alles vergessen, z. B. weil eine Türfahrt die Kamera übernimmt. Alte Plätze sind verbraucht. */
   reset(): void;
   update(dt: number): Frame;
@@ -61,7 +65,7 @@ type Run = { from?: Frame; to: ShotSource; t: number; sec: number; via: readonly
 
 /** `follow` liefert das Bild der Folgekamera und wird jedes Bild gefragt. */
 export function createDesk(follow: () => Shot): Desk {
-  type Seat = { name: string; rank: number; run?: Run };
+  type Seat = { name: string; rank: number; still: boolean; run?: Run };
   let seats: Seat[] = [], back: Run = { to: follow, t: 0, sec: 0, via: [], ease: smooth }, now = read(follow);
   const top = () => seats.reduce<Seat | undefined>((best, s) => (s.run && (!best || s.rank >= best.rank) ? s : best), undefined);
 
@@ -75,8 +79,9 @@ export function createDesk(follow: () => Shot): Desk {
 
   return {
     get owner() { return top()?.name; },
-    claim(name, rank) {
-      const seat: Seat = { name, rank };
+    get still() { return top()?.still ?? false; },
+    claim(name, rank, { still = false } = {}) {
+      const seat: Seat = { name, rank, still };
       seats.push(seat);
       const used = () => seats.includes(seat);
       return {
