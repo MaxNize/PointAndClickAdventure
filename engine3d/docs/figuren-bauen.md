@@ -95,7 +95,7 @@ kit.clip(rig, { name: "talk", seconds: 2.4, pose(p, t, phase) {
 - **Bewegt ein Clip ein Gelenk, das die anderen in Ruhe lassen** (`prop_*`), brauchen alle anderen dafür eine Spur in Ruhe (`complete` in `kolben/clips.ts`). Ohne sie bleibt das Teil beim Wechsel ohne Überblendung stehen, wo es war.
 - Eine gemeinsame Funktion `stand(p)` für alle Clips außer `walk` macht die Übergänge ruhig (`lio/clips.ts`).
 - **Gang:** `kit.walk(p, phase, { seconds, stride, heel, ball, ballHeight, drop, … })` rollt über Ferse und Ballen ab, Hüfte und Schultern drehen gegeneinander. `extras: { stride }` nicht vergessen, dazu `steps: [{ t, foot }]` für Schrittgeräusche. Kolben: kurzer `stride`, `duty` 0,5, viel `yaw`. Hubert: `duty` 0,57, viel `sway` und `roll`, dazu ein Nachsacken in Brust und Kopf nach jedem Tritt. Rutscht der Fuß beim Abrollen, zuerst `toes` verkleinern und `heel` an die Hinterkante der Sohle legen.
-- Clips, die es im 2D-Original nicht gibt, stehen mit ihrer Länge unter `clips` in `world3d/figuren/<id>.json`.
+- Clips, die es im 2D-Original nicht gibt, stehen mit ihrer Länge unter `clips` in `world3d/figuren/<id>.json`. Ein grünes Ergebnis merkt sich der Schritt lokal und sagt dann „unverändert“, bis sich die Figur oder die Prüfung ändert ([Nur Geändertes neu rechnen](zwischenspeicher.md)).
 - Mehrere Augenblicke in einem Bild: `npm run sheet -- lio --cells "links;clip=walk" --times 0,0.09,0.18,0.27 --columns 4 --query "fov=18"`.
 
 ## Laufzeit

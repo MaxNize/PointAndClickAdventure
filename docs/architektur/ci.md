@@ -19,7 +19,7 @@ Die CI verteilt dieselbe Schrittliste auf Jobs, die nebeneinander laufen. Jeder 
 
 **Zwischenspeicher der GLB:** Er gilt nur bei genau gleichen Quellen. Der Schlüssel umfasst `assets-src/`, `tools/assets/`, `tools/lib/`, die beiden Dateien, die Assets aus `src/` importieren (`materials/names.ts`, `world/ik.ts`), und `package-lock.json`. Importiert ein Asset eine weitere Datei aus `src/`, gehört sie in den Schlüssel. Das prüft `tools/assets/build.test.mjs`. Ein `restore-keys` gibt es bewusst nicht: Auf den eigenen Rechnern baut `build.mjs` nur, was sich nach dem Fingerabdruck je Asset geändert hat, die CI ist die Gegenprobe dazu. Jede Änderung an den Quellen baut dort alle Assets neu.
 
-**Nichts Gemerktes in der CI:** Lokal merkt sich der Bau seine Ergebnisse ([Nur Geändertes neu rechnen](../../engine3d/docs/zwischenspeicher.md)). Ist `CI` gesetzt, ist das aus.
+**Nichts Gemerktes in der CI:** Lokal merken sich Bau, `figuren`, ESLint und tsc ihre Ergebnisse ([Nur Geändertes neu rechnen](../../engine3d/docs/zwischenspeicher.md)). Ist `CI` gesetzt, ist das alles aus.
 
 ## Zeitlimit
 

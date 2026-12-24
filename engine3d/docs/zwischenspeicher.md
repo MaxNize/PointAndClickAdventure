@@ -6,12 +6,12 @@ Was Bau und Prüfung auf deinem Rechner überspringen, und warum nichts Veraltet
 
 **Dateien zur Laufzeit lesen:** Nenne die Datei als Text neben dem Code, `new URL("./daten.json", import.meta.url)`, oder leg sie in den Ordner des Assets. Setzt der Code den Namen zusammen, kennt ihn der Fingerabdruck nicht. Der Bau sieht deshalb zu, was er wirklich liest, und bricht ab, wenn etwas fehlt. Code, der überhaupt Dateien liest, steht außerdem in der Liste `READERS` in `tools/assets/build.test.mjs`.
 
-**Gemeinsamer Vorrat:** Fertige GLB liegen zusätzlich im Cache-Ordner des Nutzers unter `engine3d-vorrat`. Baut ein Worktree einen Stand, holen ihn die anderen von dort („aus dem Vorrat“). `--force` baut trotzdem. Was 14 Tage niemand benutzt, löscht der Bau.
+**Gemeinsamer Vorrat:** Fertige GLB liegen zusätzlich im Cache-Ordner des Nutzers unter `engine3d-vorrat`. Baut ein Worktree einen Stand, holen ihn die anderen von dort („aus dem Vorrat“). `--force` baut trotzdem. Was 14 Tage niemand benutzt, löscht der Bau. In denselben Vorrat legt der Schritt `figuren` seine grünen Ergebnisse, samt Warnungen. Rote merkt er nie. ESLint und tsc haben ihren eigenen Zwischenspeicher je Worktree unter `node_modules/.cache/engine3d-check`.
 
 | Umgebungsvariable | |
 |---|---|
 | `ENGINE3D_STORE=<ordner>` | Vorrat in einem anderen Ordner |
-| `ENGINE3D_STORE=aus` | kein Vorrat |
+| `ENGINE3D_STORE=aus` | nichts merken: kein Vorrat, `figuren`, ESLint und tsc rechnen alles |
 | `CI` gesetzt | wie `aus` |
 
-Zweifelst du an einem Ergebnis, ist `npm run assets -- <id> --force` die Gegenprobe.
+Zweifelst du an einem Ergebnis, ist `ENGINE3D_STORE=aus npm run check -- figuren` die Gegenprobe, für Assets `npm run assets -- <id> --force`.
