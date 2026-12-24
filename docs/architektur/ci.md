@@ -17,7 +17,9 @@ Die CI verteilt dieselbe Schrittliste auf Jobs, die nebeneinander laufen. Jeder 
 
 [`tools/ci/engine3d.mjs`](../../tools/ci/engine3d.mjs) startet die Prüfschritte aus `engine3d/tools/check/steps/` (`ci.engine3d_failed`, beim Bauen `ci.assets3d_failed`). Ein neuer Prüfschritt läuft ohne Zuordnung in `engine3d-pruefen`. Fehlende oder veraltete GLB (`ci.engine3d_glb_missing`) und Tests außerhalb der Testordner (`ci.engine3d_test_missing`) sind rot. Schritte mit `browser: true` brauchen eine Grafikkarte: Sie laufen von Hand, das Protokoll steht im PR. Solange `engine3d/` fehlt, melden die Jobs, dass es nichts zu prüfen gibt.
 
-**Zwischenspeicher der GLB:** Er gilt nur bei genau gleichen Quellen. Der Schlüssel umfasst `assets-src/`, `tools/assets/`, `tools/lib/`, die beiden Dateien, die Assets aus `src/` importieren (`materials/names.ts`, `world/ik.ts`), und `package-lock.json`. Importiert ein Asset eine weitere Datei aus `src/`, gehört sie in den Schlüssel. Ein `restore-keys` gibt es bewusst nicht: Die Prüfung auf Änderungen in `build.mjs` kennt nur das Kit und den eigenen Ordner, Assets importieren aber auch voneinander. Eine alte GLB gälte dann als frisch. Jede Änderung an den Quellen baut deshalb alle Assets neu.
+**Zwischenspeicher der GLB:** Er gilt nur bei genau gleichen Quellen. Der Schlüssel umfasst `assets-src/`, `tools/assets/`, `tools/lib/`, die drei Dateien, die Assets aus `src/` importieren (`materials/names.ts`, `world/ik.ts`, `world/walk/leg.ts`), und `package-lock.json`. Importiert ein Asset eine weitere Datei aus `src/`, gehört sie in den Schlüssel. Das prüft `tools/assets/build.test.mjs`. Ein `restore-keys` gibt es bewusst nicht: Auf den eigenen Rechnern baut `build.mjs` nur, was sich nach dem Fingerabdruck je Asset geändert hat, die CI ist die Gegenprobe dazu. Jede Änderung an den Quellen baut dort alle Assets neu.
+
+**Nichts Gemerktes in der CI:** Lokal merken sich Bau, `figuren`, ESLint und tsc ihre Ergebnisse ([Nur Geändertes neu rechnen](../../engine3d/docs/zwischenspeicher.md)). Ist `CI` gesetzt, ist das alles aus.
 
 ## Zeitlimit
 
