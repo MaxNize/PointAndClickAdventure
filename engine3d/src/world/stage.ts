@@ -1,8 +1,6 @@
 // Bühne: alle Räume in einer Welt, gemeinsame Türen, Lichter je Raum. Für jedes Asset aus base.json steht entweder die GLB
 // oder ihr Graukasten da, der Rest des Codes merkt den Unterschied nicht.
-import { Group, type Light, type LightsNode, type Material, type Mesh, type Object3D } from "three/webgpu";
-import { lights as lightsNode } from "three/tsl";
-import { createLibrary } from "../materials/library.ts";
+import { Group, type Mesh, type Object3D } from "three/webgpu";
 import { createDriveTarget } from "./applyDrives.ts";
 import { createChanges } from "./changes.ts";
 import { createClipPlayer } from "./clipPlayer.ts";
@@ -11,16 +9,17 @@ import { copyAsset, fullName, type LoadedAsset } from "./assets.ts";
 import { createRoomDrives } from "./drives.ts";
 import { asTarget, buildGreyDoor, DOOR_LEAF, DOOR_VEIL, type GreyAsset } from "./greyAsset.ts";
 import { calmMotion } from "../app/motion.ts";
-import { createGreyKit } from "./greyKit.ts";
 import { createGreyLights } from "./greyLight.ts";
 import { doorBetween, overlapping } from "./doors.ts";
 import { buildGreyOutline } from "./greyOutline.ts";
 import { buildGrey, buildSharedGrey, standAt } from "./greyRoom.ts";
+import { lazy } from "./lazy.ts";
 import { createLiquid, type Liquid } from "./liquids.ts";
 import { buildGreyShell } from "./greyShell.ts";
 import { visibleParts } from "./roomChecks.ts";
 import { assetPose, createRoomFrame, sharedAssets } from "./roomFrame.ts";
 import type { DoorDef, Room3D } from "./schema.ts";
+import { createSeats } from "./seats.ts";
 import { standardView } from "./standardView.ts";
 import { createWalkers } from "./walkers.ts";
 import type { LightGroup, Stage, StageOptions, StageRoom } from "./stageTypes.ts";
@@ -33,45 +32,17 @@ export const DOORS = "doors";
 /** Räume mit eigener rechteckiger Schale (Fenster, Schnittkanten), alle anderen folgen ihrem Umriss */
 const PLAIN = ["werkstatt", "maschinenraum"];
 
-/** Baut fehlende Einträge beim ersten Zugriff. */
-function lazy<V>(make: (key: string) => V) {
-  const map = new Map<string, V>();
-  return (key: string): V => {
-    let v = map.get(key);
-    if (v === undefined) map.set(key, (v = make(key)));
-    return v;
-  };
-}
+const kindOf = (room: string, baked: StageOptions["bakedRoom"]) => (baked?.(room) ? "baked" : "free");
 
-export function createStage({ scene, content, worlds, assets, looks = new Map(), onHit }: StageOptions): Stage {
-  const groups = lazy(() => { const node: LightsNode = lightsNode([]); return { kit: createGreyKit(), root: new Group(), lights: [] as readonly Light[], node, bound: new Set<Material>(), library: createLibrary({ lights: node }) }; });
+export function createStage({ scene, content, worlds, assets, looks = new Map(), bakedRoom, onHit }: StageOptions): Stage {
+  const seats = createSeats(), groups = (group: LightGroup) => seats.of(group) ?? seats.take(group, kindOf(group, bakedRoom));
 
   const lamps = new Group();
   // Vor jedem Zeichnen, auch für Aufnahmen und Schatten: Sonst rechnet three die Matrizen nur für das, was in der Szene steht.
   scene.onBeforeRender = () => lamps.updateMatrixWorld();
 
-  const setLights: Stage["setLights"] = (group, lights) => {
-    const g = groups(group);
-    g.root.clear();
-    for (const light of lights) g.root.add(light, ...("target" in light ? [light.target as Object3D] : []));
-    g.lights = lights;
-    g.node.setLights([...lights]);
-    for (const m of g.bound) m.needsUpdate = true;
-  };
-  /** Setzt die Oberflächen der GLB ein (`mat:<name>`, Graukästen haben keine) und bindet alles an die Lichter der Gruppe. */
-  const prepare: Stage["prepare"] = (root, group) => {
-    groups(group).library.apply(root);
-    root.traverse((o) => bindLights(o, group));
-  };
-  const bindLights = (o: Object3D, group: LightGroup) => {
-    const mesh = o as Mesh, { bound, node } = groups(group);
-    if (!mesh.isMesh || o.userData.target !== undefined) return;
-    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
-      if (bound.has(m)) continue;
-      (m as Material & { lightsNode?: LightsNode }).lightsNode = node;
-      bound.add(m);
-    }
-  };
+  const setLights: Stage["setLights"] = (group, lights) => groups(group).setLights(lights);
+  const prepare: Stage["prepare"] = (root, group) => groups(group).prepare(root);
 
   const shared = new Set(sharedAssets(worlds.values()));
   /** Steht ein Asset in mehreren Räumen an verschiedenen Orten (Uhrwerkvogel), bekommt jeder Raum ein eigenes. */

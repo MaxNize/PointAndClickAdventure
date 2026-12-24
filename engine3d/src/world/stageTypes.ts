@@ -77,5 +77,7 @@ export type StageOptions = {
   assets: ReadonlyMap<string, LoadedAsset>;
   /** Stoffe für Verwandlungen (effects.ts) */
   looks?: ReadonlyMap<string, ChangeLook>;
+  /** Hat der Raum eine Lichtdatei? Danach richtet sich die Art seines Platzes (seats.ts). */
+  bakedRoom?: (room: string) => boolean;
   onHit(hit: PhaseHit): void;
 };

@@ -776,8 +776,7 @@
     "engine3d/src/world/stage.ts": {
       "complexity": {
         "Function 'createStage'": [18]
-      },
-      "max-lines": 207
+      }
     },
     "engine3d/src/world/testMeshes.ts": {
       "complexity": {
