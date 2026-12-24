@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "moods": {
+    "sonne-tiefer": { "tint": "#ffe6cf", "exposure": 0.86, "contrast": 1.05 },
+    "sonne-tief": { "tint": "#ffd0b0", "exposure": 0.7, "contrast": 1.12 },
+    "sonne-letzte": { "tint": "#ffb090", "shadows": "#c8b0ff", "exposure": 0.54, "contrast": 1.2 },
+    "glimmen": {
+      "tint": "#b8b0e8",
+      "exposure": 0.26,
+      "contrast": 1.22,
+      "saturation": 0.6,
+      "keep": { "color": "#8dffbd", "width": 50 }
+    },
+    "splitterlicht": {
+      "tint": "#a8ecd0",
+      "shadows": "#8a90e0",
+      "exposure": 0.42,
+      "contrast": 1.25,
+      "saturation": 0.55,
+      "keep": { "color": "#8dffbd", "width": 60 }
+    },
+    "mondlicht": {
+      "tint": "#a4b8ff",
+      "shadows": "#8a9cf0",
+      "lights": "#dfe8ff",
+      "exposure": 0.34,
+      "contrast": 1.18,
+      "saturation": 0.45
+    },
+    "zimmer-abend": { "shadows": "#9a90e8", "lights": "#ffd9a0", "exposure": 0.4, "contrast": 1.25, "saturation": 0.8 },
+    "ausklang": { "shadows": "#9a90e8", "lights": "#ffd9a0", "exposure": 0.004, "contrast": 1.25, "saturation": 0.8 }
+  },
+  "rules": []
+}

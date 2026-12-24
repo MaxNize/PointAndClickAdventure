@@ -5,6 +5,7 @@ import { Box3, PerspectiveCamera, Raycaster, Scene, Vector3, type Mesh, type Obj
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import type { Point } from "@engine/core/schema/index.ts";
+import { evalCondition } from "@engine/core/state/conditions.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { createPick } from "../input/pick.ts";
@@ -25,15 +26,16 @@ const NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave
 // Der Graukörper kennt nur die Figuren der Demo. Für die Klickprobe reicht deren Maß.
 for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.vita!;
 
+/** In der Prüfung ist auch Gutta im Saal, am Abend steht die Box im Zimmer */
+const DAY = ["pruefung.begonnen"], EVENING = ["pruefung.begonnen", "zimmer.gutta-draussen", "zimmer.regina-kennengelernt", "rezeptbuch.gereicht", "rezeptbuch.erhalten", "pruefung.bestanden", "tag.abend"];
+
 function play(t: { after(fn: () => void): void }) {
   noCanvas(t);
   const { startRoom: room, startSpawn: spawn } = content.game!, host = createRuntimeHost(createRuntime(content, { room, spawn })), { runtime } = host;
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), assets = new Map<string, never>();
   const stage = createStage({ scene: new Scene(), content, worlds, assets, onHit: () => undefined });
   const actors = createActors({ host, stage, events: createEventBus<SceneEvents>(), assets, players: ["vita"], figures: new Map(), nightLook: NIGHT, camera });
-  // Ab hier ist auch Gutta im Prüfungssaal
-  runtime.setFlag("pruefung.begonnen");
-  const enter = (id: string) => { runtime.state.room = id; stage.setActive(id); stage.show([id]); stage.sync(runtime.state, { snap: true }); actors.reset(id, { player: true }); actors.refresh(); };
+  const enter = (id: string, flags: readonly string[] = DAY) => { for (const f of [...DAY, ...EVENING]) if (flags.includes(f)) runtime.setFlag(f); else runtime.state.flags.delete(f); runtime.state.room = id; stage.setActive(id); stage.show([id]); stage.sync(runtime.state, { snap: true }); actors.reset(id, { player: true }); actors.refresh(); };
   const pick = createPick({ camera, rect: () => SCREEN, room: () => ({ frame: stage.active.frame, height: stage.active.world.frame.height }), actors: actors.targets, hotspots: () => stage.active.targets });
   const solid = () => {
     const out: Mesh[] = [], collect = (o: Object3D) => { if (o === actors.view("player")!.root || !o.visible) return; if ((o as Mesh).isMesh && o.userData.target === undefined && o.name !== "beschriftung") out.push(o as Mesh); o.children.forEach(collect); };
@@ -54,10 +56,14 @@ function play(t: { after(fn: () => void): void }) {
     if (seen < ray.intersectObject(body, true)[0]!.distance - 1e-3) return "verdeckt";
     return pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts";
   };
-  return { stage, camera, enter, look, aim };
+  return { stage, camera, enter, look, aim, state: runtime.state };
 }
 const roomOf = (id: string) => content.rooms.get(id)!.def;
-const targetsOf = (id: string) => [...Object.keys(roomOf(id).hotspots ?? {}), ...(roomOf(id).characters ?? []).filter((c) => id !== "korridor" || c.character !== "cognitio-gutta-professor").map((c) => c.character)];
+/** Alles, was in diesem Spielstand anzuklicken ist */
+const targetsOf = (id: string, state: Parameters<typeof evalCondition>[1]) => {
+  const { hotspots = {}, characters = [] } = roomOf(id), shown = ({ visibleIf }: { visibleIf?: Parameters<typeof evalCondition>[0] | undefined }) => visibleIf === undefined || evalCondition(visibleIf, state);
+  return [...Object.entries(hotspots).filter(([, h]) => shown(h)).map(([h]) => h), ...characters.filter(shown).map((c) => c.character)];
+};
 /** Hier kommt Vita durch die Tür */
 const ENTRY = { zimmer: roomOf("zimmer").spawns["von-korridor"], korridor: roomOf("korridor").spawns["von-zimmer"], pruefungssaal: roomOf("pruefungssaal").spawns["von-korridor"] } as Record<string, { x: number; y: number } | undefined>;
 /** Alle Stellen, an denen Vita ankommt oder handelt */
@@ -69,12 +75,12 @@ test("FA-E-40: der Prolog ist gültig: Kern, drei Räume, Türen an derselben St
   assert.deepEqual(checkDoors(worlds, new Map([...content.rooms].map(([id, r]) => [id, r.def]))), []);
 });
 
-test("FA-E-40: im Prolog trifft ein Klick aus der Standardkamera jedes Ziel", (t) => {
+test("FA-E-40: im Prolog trifft ein Klick aus der Standardkamera jedes Ziel, am Tag und am Abend", (t) => {
   const game = play(t);
-  for (const id of ROOMS) {
-    game.enter(id);
+  for (const [time, flags] of [["am Tag", DAY], ["am Abend", EVENING]] as const) for (const id of ROOMS) {
+    game.enter(id, flags);
     game.look(standardGoal(game.stage.active.frame, game.stage.active.view));
-    assert.deepEqual(targetsOf(id).flatMap((h) => { const hit = game.aim(h); return hit === h ? [] : [`${h}: ${hit}`]; }), [], id);
+    assert.deepEqual(targetsOf(id, game.state).flatMap((h) => { const hit = game.aim(h); return hit === h ? [] : [`${h}: ${hit}`]; }), [], `${id} ${time}`);
   }
 });
 
@@ -96,8 +102,10 @@ test("FA-E-40: im Prolog bleibt Vita an jedem Ziel ganz im Bild, bei der Einfahr
 
 const crosses = ([x, y]: Point, [ax, ay]: Point, [bx, by]: Point) => (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax;
 const inside = (p: Point, ring: readonly Point[]) => ring.filter((a, i) => crosses(p, a, ring[(i + 1) % ring.length]!)).length % 2 === 1;
+/** Schweben nur während der Übergabe zwischen zwei Händen */
+const HANDED = ["rezeptbuch", "splitter"];
 /** Grundfläche eines Kastens in Einheiten. Ohne Teppich und Dinge über Kopf, gedrehte Kästen stehen nur außerhalb der Lauffläche. */
-const footprints = (id: string) => worlds.get(id)!.assets.flatMap((a) => (a.grey ?? []).flatMap((g) => {
+const footprints = (id: string) => worlds.get(id)!.assets.filter((a) => !HANDED.includes(a.id)).flatMap((a) => (a.grey ?? []).flatMap((g) => {
   const base = (a.elevation ?? 0) + g.at[1] - g.box[1] / 2;
   return base + g.box[1] < 0.05 || base > 1.7 ? [] : [{ asset: a.id, mid: [a.at![0] + g.at[0] / U, a.at![1] + g.at[2] / U] as Point, half: [g.box[0] / 2 / U, g.box[2] / 2 / U] as Point }];
 }));

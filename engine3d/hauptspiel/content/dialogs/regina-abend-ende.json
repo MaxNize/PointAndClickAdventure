@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "regina-abend-ende",
+  "start": "box",
+  "nodes": {
+    "box": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Mein Bruder war der Beste seines Jahrgangs. Mit Splittern schaffst du alles!"
+        }
+      ],
+      "effects": [ { "type": "setFlag", "flag": "prolog.ende" }, { "type": "wait", "ms": 4200 }, { "type": "endGame" } ]
+    }
+  }
+}

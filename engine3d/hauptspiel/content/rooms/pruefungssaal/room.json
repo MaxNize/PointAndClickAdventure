@@ -21,7 +21,10 @@
     "zinn-kopf-kupfer": {
       "visibleIf": { "any": [ { "flag": "pruefung.zinn.kopf-kupfer" }, { "not": { "flag": "pruefung.zinn.getrennt" } } ] }
     },
-    "zinn-kopf-zinn": { "visibleIf": { "flag": "pruefung.zinn.kopf-zinn" } }
+    "zinn-kopf-zinn": { "visibleIf": { "flag": "pruefung.zinn.kopf-zinn" } },
+    "tag": { "visibleIf": { "not": { "flag": "pruefung.bestanden" } } },
+    "daemmerung": { "visibleIf": { "flag": "pruefung.bestanden" } },
+    "splitter": { "visibleIf": { "all": [ { "flag": "splitter.gereicht" }, { "not": { "flag": "tag.abend" } } ] } }
   },
   "hotspots": {
     "hotspot-tuer-korridor": {
@@ -390,9 +393,28 @@
         "look": [ { "type": "say", "text": "Professor Gutta sieht zu." } ],
         "talk": [
           {
-            "type": "say",
-            "text": "Schau in dein Rezeptbuch. Da steht alles, was du brauchst.",
-            "speaker": "cognitio-gutta-professor"
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [ { "type": "say", "text": "Geh zurück in dein Zimmer.", "speaker": "cognitio-gutta-professor" } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "pruefung.bestanden" },
+                "then": [
+                  { "type": "setFlag", "flag": "splitter.gereicht" },
+                  { "type": "startDialog", "dialog": "gutta-splitter" },
+                  { "type": "startDialog", "dialog": "vita-splitter" },
+                  { "type": "startDialog", "dialog": "gutta-heimweg" }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Schau in dein Rezeptbuch. Da steht alles, was du brauchst.",
+                    "speaker": "cognitio-gutta-professor"
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -404,17 +426,31 @@
       "facing": "front",
       "walkTo": { "x": 490, "y": 570 },
       "verbs": {
-        "look": [ { "type": "say", "text": "Der Prüfer. Er wartet auf mein Prüfungsstück." } ],
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "pruefung.bestanden" },
+            "then": [ { "type": "say", "text": "Der Prüfer. Mein Prüfungsstück hat er jetzt." } ],
+            "else": [ { "type": "say", "text": "Der Prüfer. Er wartet auf mein Prüfungsstück." } ]
+          }
+        ],
         "talk": [
           {
             "type": "if",
-            "cond": { "hasItem": "pruefungsstueck" },
-            "then": [ { "type": "say", "text": "Dann gib mir dein Prüfungsstück.", "speaker": "statist-pruefer" } ],
+            "cond": { "flag": "pruefung.bestanden" },
+            "then": [ { "type": "say", "text": "Bestanden.", "speaker": "statist-pruefer" } ],
             "else": [
               {
-                "type": "say",
-                "text": "Bring mir die Figur aus Kupfer. Ganz aus Kupfer.",
-                "speaker": "statist-pruefer"
+                "type": "if",
+                "cond": { "hasItem": "pruefungsstueck" },
+                "then": [ { "type": "say", "text": "Dann gib mir dein Prüfungsstück.", "speaker": "statist-pruefer" } ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Bring mir die Figur aus Kupfer. Ganz aus Kupfer.",
+                    "speaker": "statist-pruefer"
+                  }
+                ]
               }
             ]
           }
@@ -431,14 +467,14 @@
               { "type": "say", "text": "Den Zinnkopf bekomme ich auch zurück.", "speaker": "statist-pruefer" }
             ]
           },
+          { "type": "say", "text": "Ganz aus Kupfer.", "speaker": "statist-pruefer" },
           { "type": "setFlag", "flag": "pruefung.bestanden" },
-          { "type": "say", "text": "Ganz aus Kupfer. Bestanden.", "speaker": "statist-pruefer" },
-          {
-            "type": "say",
-            "text": "Dein erster Splitter, Vita. Du hast ihn dir verdient.",
-            "speaker": "cognitio-gutta-professor"
-          },
-          { "type": "endGame" }
+          { "type": "walkTo", "x": 1250, "y": 640 },
+          { "type": "face", "facing": "back" },
+          { "type": "setFlag", "flag": "splitter.gereicht" },
+          { "type": "startDialog", "dialog": "gutta-splitter" },
+          { "type": "startDialog", "dialog": "vita-splitter" },
+          { "type": "startDialog", "dialog": "gutta-heimweg" }
         ]
       }
     }
