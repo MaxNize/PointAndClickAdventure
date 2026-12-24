@@ -16,37 +16,53 @@
   },
   "depth": { "far": { "y": 100, "scale": 1 }, "near": { "y": 560, "scale": 1 } },
   "spawns": {
-    "von-zimmer": { "x": 2200, "y": 180, "facing": "left" },
+    "von-zimmer": { "x": 2080, "y": 215, "facing": "left" },
     "von-pruefungssaal": { "x": 600, "y": 180, "facing": "right" }
   },
   "hotspots": {
     "hotspot-tuer-zimmer": {
       "name": "Tür zu Vitas Zimmer",
-      "walkTo": { "x": 2260, "y": 180 },
+      "walkTo": { "x": 1900, "y": 215 },
       "facing": "right",
       "verbs": { "look": [ { "type": "say", "text": "Mein Zimmer. Daran muss ich mich noch gewöhnen." } ] },
       "exit": { "room": "zimmer", "spawn": "von-korridor" }
     },
     "hotspot-tuer-pruefungssaal": {
       "name": "Tür zum Prüfungssaal",
-      "walkTo": { "x": 540, "y": 180 },
+      "walkTo": { "x": 860, "y": 215 },
       "facing": "left",
-      "verbs": { "look": [ { "type": "say", "text": "Dahinter ist die Aufnahmeprüfung." } ] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [ { "type": "say", "text": "Dahinter war die Aufnahmeprüfung." } ],
+            "else": [ { "type": "say", "text": "Dahinter ist die Aufnahmeprüfung." } ]
+          }
+        ]
+      },
       "exit": {
         "room": "pruefungssaal",
         "spawn": "von-korridor",
-        "if": { "flag": "rezeptbuch.erhalten" },
-        "else": [ { "type": "say", "text": "Der Professor wollte mir vorher noch etwas geben." } ]
+        "if": { "all": [ { "flag": "rezeptbuch.erhalten" }, { "not": { "flag": "tag.abend" } } ] },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [ { "type": "say", "text": "Die Prüfung habe ich hinter mir. Jetzt in mein Zimmer." } ],
+            "else": [ { "type": "say", "text": "Der Professor wollte mir vorher noch etwas geben." } ]
+          }
+        ]
       }
     }
   },
   "characters": [
     {
       "character": "cognitio-gutta-professor",
-      "x": 1990,
-      "y": 120,
+      "x": 1700,
+      "y": 125,
       "facing": "front",
-      "walkTo": { "x": 1840, "y": 240 },
+      "walkTo": { "x": 1840, "y": 235 },
       "visibleIf": { "not": { "flag": "pruefung.begonnen" } },
       "verbs": {
         "look": [ { "type": "say", "text": "Der Professor. Ich erkenne ihn an der Stimme." } ],
@@ -62,16 +78,10 @@
               }
             ],
             "else": [
-              {
-                "type": "say",
-                "text": "Hier, dein Rezeptbuch. Für die Prüfung ist es von großer Wichtigkeit.",
-                "speaker": "cognitio-gutta-professor"
-              },
+              { "type": "setFlag", "flag": "rezeptbuch.gereicht" },
+              { "type": "startDialog", "dialog": "gutta-rezeptbuch" },
               { "type": "setFlag", "flag": "rezeptbuch.erhalten" },
-              {
-                "type": "say",
-                "text": "Bindeleim verbindet, was zusammengehört. Klärwasser trennt, was nicht zusammengehört."
-              }
+              { "type": "startDialog", "dialog": "gutta-rezepte" }
             ]
           }
         ]
@@ -84,15 +94,50 @@
       "facing": "front",
       "walkTo": { "x": 1160, "y": 240 },
       "verbs": {
-        "look": [ { "type": "say", "text": "Der Hausmeister. Der Boden ist noch nass." } ],
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [ { "type": "say", "text": "Der Hausmeister. Der Boden ist trocken." } ],
+            "else": [ { "type": "say", "text": "Der Hausmeister. Der Boden ist noch nass." } ]
+          }
+        ],
         "talk": [
           {
-            "type": "say",
-            "text": "Abends wird abgeschlossen. Abends wird immer abgeschlossen.",
-            "speaker": "domus-lignum-hausmeister"
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Abends wird abgeschlossen. Abends wird immer abgeschlossen.",
+                "speaker": "domus-lignum-hausmeister"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Nicht auf den frisch gewischten Boden!",
+                "speaker": "domus-lignum-hausmeister"
+              }
+            ]
           }
         ]
       }
+    }
+  ],
+  "parts": {
+    "tag": { "visibleIf": { "not": { "flag": "tag.abend" } } },
+    "abend": { "visibleIf": { "flag": "tag.abend" } },
+    "buch": { "visibleIf": { "all": [ { "flag": "rezeptbuch.gereicht" }, { "not": { "flag": "rezeptbuch.erhalten" } } ] } }
+  },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "korridor.betreten" } },
+      "then": [
+        { "type": "setFlag", "flag": "korridor.betreten" },
+        { "type": "say", "text": "Nicht auf den frisch gewischten Boden!", "speaker": "domus-lignum-hausmeister" }
+      ]
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "sonne-1": {
+      "when": { "any": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+      "drives": [ { "do": "mood", "mood": "sonne-tiefer", "ms": 6000 } ]
+    },
+    "sonne-2": {
+      "when": { "all": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+      "drives": [ { "do": "mood", "mood": "sonne-tief", "ms": 6000 } ]
+    },
+    "sonne-3": {
+      "when": { "flag": "pruefung.kupfer.geklebt" },
+      "drives": [ { "do": "mood", "mood": "sonne-letzte", "ms": 6000 } ]
+    },
+    "sonne-weg": { "when": { "flag": "pruefung.bestanden" }, "drives": [ { "do": "mood", "mood": "glimmen", "ms": 1400 } ] },
+    "splitter": { "when": { "flag": "splitter.gereicht" }, "drives": [ { "do": "mood", "mood": "splitterlicht", "ms": 1600 } ] }
+  }
+}

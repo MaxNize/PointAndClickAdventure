@@ -45,14 +45,21 @@
       "id": "tischlampe",
       "at": [ 684, 60 ],
       "elevation": 0.52,
-      "grey": [ { "box": [ 0.18, 0.26, 0.18 ], "at": [ 0, 0.13, 0 ], "color": "#d9a35a" } ]
+      "grey": [
+        { "box": [ 0.18, 0.26, 0.18 ], "at": [ 0, 0.13, 0 ], "part": "tag", "color": "#8a6a4a" },
+        { "box": [ 0.18, 0.26, 0.18 ], "at": [ 0, 0.13, 0 ], "part": "abend", "color": "#ffd98a" }
+      ]
     },
     {
       "id": "fenster-rund",
       "at": [ 792, 0 ],
       "elevation": 1.03,
       "grey": [
-        { "box": [ 1.32, 1.36, 0.04 ], "at": [ 0, 0.68, 0.02 ], "color": "#e8a16a" },
+        { "box": [ 1.32, 1.36, 0.04 ], "at": [ 0, 0.68, 0.02 ], "color": "#e8a16a", "part": "tag" },
+        { "box": [ 1.32, 1.36, 0.04 ], "at": [ 0, 0.68, 0.02 ], "color": "#262c5c", "part": "abend" },
+        { "box": [ 0.2, 0.2, 0.02 ], "at": [ 0.3, 1.02, 0.045 ], "part": "abend", "color": "#fff3d6" },
+        { "box": [ 0.03, 0.03, 0.02 ], "at": [ -0.35, 1.1, 0.045 ], "part": "abend", "color": "#fff3d6" },
+        { "box": [ 0.02, 0.02, 0.02 ], "at": [ -0.14, 0.86, 0.045 ], "part": "abend", "color": "#fff3d6" },
         { "box": [ 0.04, 1.36, 0.04 ], "at": [ 0, 0.68, 0.06 ], "color": "#3a2a2c" },
         { "box": [ 1.32, 0.04, 0.04 ], "at": [ 0, 0.61, 0.06 ], "color": "#3a2a2c" },
         { "box": [ 1.43, 0.06, 0.24 ], "at": [ 0, -0.03, 0.12 ], "color": "#3a2a2c" }
@@ -84,7 +91,33 @@
       "at": [ 1070, 550 ],
       "rotationY": -20,
       "grey": [ { "box": [ 0.75, 0.5, 0.26 ], "at": [ 0, 0.25, 0 ], "color": "#5a4238" } ]
+    },
+    {
+      "id": "box-der-mutter",
+      "at": [ 958, 232 ],
+      "rotationY": -14,
+      "grey": [
+        {
+          "box": [ 0.36, 0.2, 0.24 ],
+          "at": [ 0, 0.1, 0 ],
+          "part": "abend",
+          "hotspot": "hotspot-box",
+          "color": "#2b1f24"
+        },
+        {
+          "box": [ 0.38, 0.08, 0.26 ],
+          "at": [ 0, 0.24, 0 ],
+          "part": "abend",
+          "hotspot": "hotspot-box",
+          "color": "#35262b"
+        },
+        { "box": [ 0.385, 0.012, 0.265 ], "at": [ 0, 0.2, 0 ], "part": "abend", "color": "#ffcf6b" },
+        { "box": [ 0.06, 0.08, 0.02 ], "at": [ 0, 0.2, 0.135 ], "part": "abend", "color": "#ffcf6b" }
+      ]
     }
   ],
-  "hotspots": { "hotspot-tuer-korridor": { "node": "hotspot:hotspot-tuer-korridor" } }
+  "hotspots": {
+    "hotspot-tuer-korridor": { "node": "hotspot:hotspot-tuer-korridor" },
+    "hotspot-box": { "node": "hotspot:hotspot-box" }
+  }
 }

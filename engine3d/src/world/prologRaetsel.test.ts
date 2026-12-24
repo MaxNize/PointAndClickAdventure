@@ -21,9 +21,13 @@ function play(steps: readonly WalkthroughStep[]) {
   runtime.start();
   /** `false`, wenn es diesen Schritt gerade nicht gibt */
   const step = (s: WalkthroughStep) => { const c = toCommand(s), ok = c.ok && runtime.dispatch(c.command).ok; assert.ok(settle(runtime, { ...DEFAULTS, tickMs: 500 })); return ok; };
+  // Zu Beginn spricht Gutta (`onEnter`)
+  assert.ok(settle(runtime, { ...DEFAULTS, tickMs: 500 }));
   for (const s of steps) assert.ok(step(s), JSON.stringify(s));
   const { state } = runtime;
-  return { state, said, failed, step, count: (item: string) => state.inventory.get(item) ?? 0, key: () => JSON.stringify([state.ended, [...state.flags].sort(), [...state.inventory].filter(([, n]) => n > 0).sort()]) };
+  /** P-R01 ist gelöst und abgegeben */
+  const passed = () => state.flags.has("pruefung.bestanden");
+  return { state, passed, said, failed, step, count: (item: string) => state.inventory.get(item) ?? 0, key: () => JSON.stringify([state.ended, [...state.flags].sort(), [...state.inventory].filter(([, n]) => n > 0).sort()]) };
 }
 
 test("FA-E-40: P-R01 geht auf dem Lösungsweg auf, der Prüfer nimmt den Zinnkopf zurück", () => {
@@ -42,7 +46,7 @@ test("FA-E-40: P-R01 geht auch auf Umwegen auf: falsches Paar zuerst, Zinnfigur 
   for (const [text, way] of Object.entries(ways)) {
     const game = play([...split, ...way, ...finish]);
     assert.ok(game.said.includes(text), text);
-    assert.deepEqual([game.state.ended, game.failed], [true, []], text);
+    assert.deepEqual([game.passed(), game.failed], [true, []], text);
   }
 });
 
@@ -52,7 +56,7 @@ function after(path: readonly WalkthroughStep[], move: WalkthroughStep) {
   const game = play([...ARRIVE, ...path]);
   if (!game.step(move)) return undefined;
   assert.deepEqual(game.failed, [], JSON.stringify([...path, move]));
-  return { key: game.key(), ended: game.state.ended };
+  return { key: game.key(), ended: game.passed() };
 }
 /** Alle Spielstände am Tisch mit einem Weg dorthin, dazu je Stand die Stände direkt davor */
 function explore() {

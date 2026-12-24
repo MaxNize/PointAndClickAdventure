@@ -12,6 +12,9 @@
     { "do": "useItem", "item": "klaerwasser", "target": "hotspot-zinnfigur" },
     { "do": "useItem", "item": "kupferkopf", "target": "hotspot-kupferfigur" },
     { "do": "useItem", "item": "bindeleim", "target": "hotspot-kupferfigur" },
-    { "do": "useItem", "item": "pruefungsstueck", "target": "statist-pruefer" }
+    { "do": "useItem", "item": "pruefungsstueck", "target": "statist-pruefer" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" }
   ]
 }
