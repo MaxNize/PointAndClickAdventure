@@ -476,11 +476,6 @@
         "Method 'update'": [14]
       }
     },
-    "engine3d/src/features/light/figureLight.ts": {
-      "complexity": {
-        "Arrow function": [11]
-      }
-    },
     "engine3d/src/features/light/levels.ts": {
       "complexity": {
         "Method 'update'": [20]
@@ -792,7 +787,7 @@
       "complexity": {
         "Function 'createStage'": [24]
       },
-      "max-lines": 208
+      "max-lines": 209
     },
     "engine3d/src/world/testMeshes.ts": {
       "complexity": {

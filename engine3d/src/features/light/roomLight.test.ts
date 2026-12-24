@@ -7,6 +7,7 @@ import { content, worlds } from "../../world/testWorld.ts";
 import { createFlashes } from "../effects/flashes.ts";
 import { BLEND, GREY_FIGURES } from "./figureLight.ts";
 import { attachLights, showOnly, type AttachedLight } from "./roomLight.ts";
+import { RoomMirrorNode } from "./roomMirror.ts";
 import { ROOMS, WERKSTATT } from "./rooms.ts";
 import type { LightSpec } from "./values.ts";
 
@@ -180,6 +181,23 @@ for (const first of ["Blitze", "Licht"]) test(`FA-E-34: Blitzlichter überleben 
   }
 });
 
+/** Die beiden Seiten einer Tür in der Spiegelung von Figuren und Türen */
+const doorSides = (node: NodeMaterial["envNode"]) => { const { aNode, bNode } = node as unknown as Record<"aNode" | "bNode", RoomMirrorNode>; return [aNode, bNode]; };
+
+test("FA-E-34: Spiegelung: In der Tür spiegelt jede Seite ihren Raum, danach alles den neuen", () => {
+  const { stage, body } = setup("foyer"), foyer = ROOMS.find((r) => r.room === "foyer")!, light = attachLights(stage, [WERKSTATT, foyer]), [hall, shop] = [new Texture(), new Texture()];
+  light.setMirror(WERKSTATT, shop); light.setMirror(foyer, hall);
+  const { envNode, version } = body.material as NodeMaterial, sides = () => doorSides(envNode).map((m) => m.value);
+  assert.deepEqual(sides(), [hall, hall]);
+  light.figures.between("foyer", WERKSTATT.room);
+  assert.deepEqual(sides(), [hall, shop]);
+  light.figures.follow(WERKSTATT.room);
+  assert.deepEqual(sides(), [hall, shop], "auf der Schwelle ändert sich nichts");
+  light.figures.arrive(WERKSTATT.room);
+  assert.deepEqual(sides(), [shop, shop]);
+  assert.deepEqual([(body.material as NodeMaterial).envNode, body.material.version], [envNode, version], "kein neues Programm");
+});
+
 test("FA-E-34: Spiegelungen gelten nur in der Werkstatt und für Figuren, solange Lio dort ist", () => {
   const { stage, body } = setup(WERKSTATT.room), light = attachLights(stage, [WERKSTATT]), home = stage.room(WERKSTATT.room).group;
   const used = (root: Object3D, lit = true) => { const out = new Set<unknown>(); root.traverse((o) => { const m = (o as Mesh).material as NodeMaterial & { isMeshStandardNodeMaterial?: true } | undefined; if (m && !Array.isArray(m) && (m.isMeshStandardNodeMaterial === true) === lit) out.add(m.envNode); }); return [...out]; };
@@ -189,15 +207,14 @@ test("FA-E-34: Spiegelungen gelten nur in der Werkstatt und für Figuren, solang
   assert.deepEqual(used(home, false), [null], "Fenster und Schilder bleiben unbeleuchtet");
   const rooms = [...stage.rooms.values()].filter((r) => r.id !== WERKSTATT.room).flatMap((r) => used(r.group));
   assert.ok(rooms.length > 0 && rooms.every((e) => e === null), "andere Räume");
-  // Stärke am Figurenknoten: `mul(spiegel, stärke)`
-  const strength = () => (node as unknown as { bNode: { value: number } }).bNode.value;
-  assert.equal(strength(), WERKSTATT.environment.intensity);
+  const strength = () => doorSides(node).map((m) => m.strength.value), { intensity } = WERKSTATT.environment;
+  assert.deepEqual(strength(), [intensity, intensity]);
   cross(stage, light, OTHER);
-  assert.equal(strength(), 0);
+  assert.deepEqual(strength(), [0, 0]);
   assert.equal((body.material as NodeMaterial).envNode, node);
   assert.deepEqual(used(home), own);
   cross(stage, light, WERKSTATT.room);
-  assert.equal(strength(), WERKSTATT.environment.intensity);
+  assert.deepEqual(strength(), [intensity, intensity]);
   light.detach();
   assert.deepEqual(used(home), [null]);
 });
@@ -206,8 +223,8 @@ test("FA-E-34: Spiegelung kommt später: Nach der leeren ändern Aufnahme und St
   const { scene, stage } = setup(WERKSTATT.room), light = attachLights(stage, [WERKSTATT]), full = new Texture();
   light.setMirror(WERKSTATT, new Texture(), 0);
   const materials = () => { const out: string[] = []; scene.traverse((o) => { for (const m of [(o as Mesh).material ?? []].flat() as NodeMaterial[]) out.push(`${m.uuid} ${m.version} ${m.envNode?.uuid}`); }); return out; };
-  // `mul(spiegel, stärke)`, in der Werkstatt und an den Figuren
-  const mirrored = () => { const out = new Set<NodeMaterial["envNode"]>(); scene.traverse((o) => { for (const m of [(o as Mesh).material ?? []].flat() as NodeMaterial[]) if (m.envNode) out.add(m.envNode); }); return [...out].map((n) => { const { aNode, bNode } = n as unknown as { aNode: { value: Texture }; bNode: { value: number } }; return [aNode.value === full, bNode.value]; }); };
+  // In der Werkstatt ein Knoten, an Figuren und Türen einer je Seite der Tür
+  const mirrored = () => { const out = new Set<NodeMaterial["envNode"]>(); scene.traverse((o) => { for (const m of [(o as Mesh).material ?? []].flat() as NodeMaterial[]) if (m.envNode) out.add(m.envNode); }); return [...out].flatMap((n) => (n instanceof RoomMirrorNode ? [n] : doorSides(n))).map((m) => [m.value === full, m.strength.value]); };
   const before = materials(), { intensity } = WERKSTATT.environment;
   assert.ok(mirrored().length >= 2 && mirrored().every(([, strength]) => strength === 0), "vor der Aufnahme dunkel");
   light.setMirror(WERKSTATT, full);

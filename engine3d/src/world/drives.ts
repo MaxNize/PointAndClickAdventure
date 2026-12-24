@@ -41,9 +41,10 @@ export type RoomDrives = {
   isOn(channel: Channel, key: string): boolean;
   /**
    * Stärke einer Lampe, 1 = voll. Rampe, Puls und Flackern hat sie vom Leuchten desselben Teils, dann gehen Lampe und
-   * Glühfaden zusammen an. Leuchtet dort nichts, blendet sie in 0,3 s. Was kein Drive nennt, steht auf 1.
+   * Glühfaden zusammen an. Leuchtet dort nichts, blendet sie in 0,3 s. Was kein Drive nennt, steht auf 1. `steady`: ohne Puls
+   * und Flackern, für alles, was nur wissen will, ob jemand geschaltet hat (features/light/mirrors.ts).
    */
-  lightLevel(name: string): number;
+  lightLevel(name: string, steady?: boolean): number;
   /** Stand einer Phase, z. B. für Dampf und Klang, die mit der Drehzahl wachsen */
   phase(name: string): { turns: number; level: number };
   turns: (motion: string) => number;
@@ -84,8 +85,8 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
     channels.set(full, [...(channels.get(full) ?? []), e]);
   }
   const isOn: RoomDrives["isOn"] = (channel, key) => channels.get(`${channel}.${key}`)?.some((e) => e.on) ?? true;
-  const lightLevel: RoomDrives["lightLevel"] = (name) => {
-    const own = room.lights[name]?.flicker, unsteady = (e: Entry) => { const glow = glowOf(e); return glow ? swing(glow, time, seedOf(e.key)) : own ? flickerAt(own, time, seedOf(name)) : 1; };
+  const lightLevel: RoomDrives["lightLevel"] = (name, steady = false) => {
+    const own = steady ? undefined : room.lights[name]?.flicker, unsteady = (e: Entry) => { if (steady) return 1; const glow = glowOf(e); return glow ? swing(glow, time, seedOf(e.key)) : own ? flickerAt(own, time, seedOf(name)) : 1; };
     const list = channels.get(`lights.${name}`);
     return list ? Math.max(...list.map((e) => smooth(ramps.get(e)!.level(time)) * unsteady(e))) : own ? flickerAt(own, time, seedOf(name)) : 1;
   };

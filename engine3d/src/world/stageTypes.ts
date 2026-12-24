@@ -62,6 +62,8 @@ export type Stage = {
   /** Gleicht alle Raumteile mit dem Spielstand ab, `snap` ohne Übergang. */
   sync(state: GameState, options?: { snap?: boolean; room?: string }): void;
   update(dtSec: number, time: number): void;
+  /** Stellt einen Raum so hin, wie der Spielstand ihn will, auch wenn ihn niemand sieht. `update` lässt solche Räume liegen. */
+  pose(room: string): void;
 };
 
 export type StageOptions = {

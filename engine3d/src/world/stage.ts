@@ -197,6 +197,7 @@ export function createStage({ scene, content, worlds, assets, looks = new Map(),
         for (const g of greys) if (g.room === r.id) g.grey.sync({ visible, world: state }, { snap });
       }
     },
+    pose(id) { for (const d of drivers) if (d.room === id) d.apply(); },
     update(dtSec, time) {
       for (const r of rooms.values()) r.drives.update(dtSec);
       for (const d of drivers) if (room(d.room).group.visible) d.apply();
