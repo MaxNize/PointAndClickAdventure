@@ -8,6 +8,7 @@ import { cameraStand, FOV } from "./camera.ts";
 import { createClock, FRAME } from "./clock.ts";
 import type { Delivery } from "./lieferung.ts";
 import { chooseClip, chooseFigure, chooseOther, clipName, stockEntries, wasDelivered, withDeliveries } from "./roster.ts";
+import { createSharpness } from "./sharpness.ts";
 import { createWalker } from "./walker.ts";
 
 const near = (a: number, b: number, off = 1e-6) => assert.ok(Math.abs(a - b) <= off, `${a} statt ${b}`);
@@ -100,4 +101,11 @@ test("FA-DEV-27: Beim Laufen kommt die Figur mit ihrem Tempo am Ziel an und wend
   near(walker.position.distanceTo(goal), 0, 0.01);
   near(walker.yaw, 1, 0.01);
   assert.ok(!walker.walking);
+});
+
+test("FA-DEV-27: Nur bei langsamer Grafik und nur in Bewegung wird gespart, der Stillstand bleibt nativ", () => {
+  const run = (allowed: boolean, seconds: number) => { const s = createSharpness(allowed); for (let i = 0; i < 60; i++) s.next(seconds, true); return [s.next(seconds, true), s.next(seconds, false)]; };
+  assert.deepEqual(run(true, 1 / 12), [false, true]);
+  assert.deepEqual(run(true, 1 / 60), [true, true]);
+  assert.deepEqual(run(false, 1 / 12), [true, true]);
 });

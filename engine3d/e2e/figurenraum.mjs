@@ -83,7 +83,7 @@ const tone = (page, box) => page.evaluate(async ([x, y, w, h, url]) => {
 }, box);
 
 async function sameLight(browser, base, dir) {
-  const at = "raum=werkstatt&figur=kolben&platz=280,640&drehung=90&neben=&bewegung=wippen", room = await open(browser, base, at), game = await openPage(browser, `${base}/index.html?room=werkstatt&ui=0&stufe=bekannt`, { ...SIZE, timeout: TIMEOUT });
+  const at = "raum=werkstatt&figur=kolben&platz=280,640&drehung=90&neben=&bewegung=wippen&gfx=upscale:native", room = await open(browser, base, at), game = await openPage(browser, `${base}/index.html?room=werkstatt&ui=0&stufe=bekannt&gfx=output:1080p,upscale:native`, { ...SIZE, timeout: TIMEOUT });
   const camera = await room.page.evaluate(() => { const { camera: c } = window.__figurenraum.show; return { at: c.position.toArray(), turn: c.quaternion.toArray(), fov: c.fov }; });
   await game.page.evaluate(({ at: from, turn, fov }) => { const { game: g } = window.__spiel, { camera: c } = g.ctx; g.setShot(() => { c.position.fromArray(from); c.quaternion.fromArray(turn); c.fov = fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); }); }, camera);
   await room.page.addStyleTag({ content: ".views{display:none!important}" });

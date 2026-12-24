@@ -69,6 +69,7 @@ export function createStudioPlace({ renderer, camera, settings, night, figures, 
     planOf: (p) => [p.x / UNIT, p.z / UNIT],
     path: (_, to) => (inside(to) ? [to] : undefined),
     frame(_dt, _time, distance) { controls.focusDistance.value = distance; pipeline.render(); },
+    refine() { void pipeline.apply(qualityOf(settings.graphics.values)); },
     resize: (width, height) => setOutputSize(renderer, width, height),
     dispose() { pipeline.dispose(); mirror.dispose(); },
   };

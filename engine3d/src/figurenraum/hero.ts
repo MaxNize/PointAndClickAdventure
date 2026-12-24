@@ -17,7 +17,8 @@ export type Hero = {
   readonly treadmill: Treadmill;
   readonly turn: number;
   readonly position: Vector3;
-  readonly walking: boolean;
+  /** Läuft gerade eine Bewegung? */
+  readonly moving: boolean;
   wear(body: Body, view: View): void;
   /** Neue Wünsche aus der Adresse */
   set(next: View, before: View): void;
@@ -45,7 +46,7 @@ export function createHero(first: Body, front: number, view: View): Hero {
   const hold = (v: View) => { clock.seek(v.hold!); body.pose(infoOf(v).name, clock.time, v.loop); };
   return {
     clock, treadmill,
-    get body() { return body; }, get turn() { return view.turn + spun; }, get position() { return walker.position; }, get walking() { return stepping; },
+    get body() { return body; }, get turn() { return view.turn + spun; }, get position() { return walker.position; }, get moving() { return stepping ? walker.walking : !clock.paused; },
     wear(next, v) { body = next; show(); start(v, false); },
     set(next, before) {
       view = next;

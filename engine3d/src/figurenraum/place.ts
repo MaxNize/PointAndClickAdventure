@@ -27,6 +27,8 @@ export type Place = {
   path(from: Vector3, to: Vector3): Vector3[] | undefined;
   /** Zeichnet. `distance`: Abstand der Kamera zur Figur */
   frame(dt: number, time: number, distance: number): void;
+  /** Übernimmt geänderte Grafikwerte */
+  refine(): void;
   resize(width: number, height: number): void;
   dispose(): void;
 };

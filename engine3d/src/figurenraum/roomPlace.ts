@@ -85,6 +85,7 @@ export async function createRoomPlace(all: GameContent, id: string, { renderer, 
       if (first) withoutShadowCache(() => pipeline.render()); else pipeline.render();
       first = false;
     },
+    refine() { void pipeline.apply(qualityOf(settings.graphics.values)); },
     resize: (width, height) => setOutputSize(renderer, width, height),
     dispose() { for (const f of running) f.dispose(); pipeline.dispose(); },
   };

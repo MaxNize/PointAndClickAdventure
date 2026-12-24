@@ -9,7 +9,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 - **Startwerte** (markiert) stammen aus Referenz-Repos oder Google-Schwellen. Sie werden nach der ersten Messung fest und danach nur verschärft.
 - **Stack** laut [Engine-Konzept](../architektur/engine-konzept.md): React, TypeScript, Vite, SVG-Räume, 3D-Räume mit three.js (`engine3d/`), Zod, GSAP. Prüfwerkzeuge: Vitest, Playwright, Lighthouse, ESLint, jscpd, knip.
 
-**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 79 FA (39 Engine, 14 Gegenstände, 26 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
+**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 80 FA (39 Engine, 14 Gegenstände, 27 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
 
 ## 1. Nicht-funktionale Anforderungen
 
@@ -196,6 +196,4 @@ Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zäh
 
 ## 4. Nicht zugesagt
 
-**Ausbau**, wenn die Zusage steht: Sackgassen-Suche (Zustandsraum durchsuchen, jeden Zustand ohne Weg zum Ende melden, P-02), JS-Budget (initiales JavaScript ≤ 125 kB gzip, PflanzenDex), Fehlercodes (jeder Fehler mit Code `<bereich>.<grund>` im Textkatalog, PflanzenDex), visuelle Regression (Screenshot-Vergleich je Raum), Claim (`make claim` lehnt eine bereits vergebene Story ab, PflanzenDex), automatisches Release (Versionstag nur aus grünen Commits, PflanzenDex).
-
-**Bewusst nicht übernommen**, weil es kein Backend gibt: Mandantentrennung, Abfragen pro Request, Indizes (PflanzenDex), Migrationsprüfungen (weitere Referenzprojekte), generierter API-Client. Kommt ein Backend, werden sie neu geprüft.
+**Ausbau**, wenn die Zusage steht: Sackgassen-Suche (Zustandsraum durchsuchen, jeden Zustand ohne Weg zum Ende melden, P-02), JS-Budget (initiales JavaScript ≤ 125 kB gzip, PflanzenDex), Fehlercodes (jeder Fehler mit Code `<bereich>.<grund>` im Textkatalog, PflanzenDex), visuelle Regression (Screenshot-Vergleich je Raum), Claim (`make claim` lehnt eine bereits vergebene Story ab, PflanzenDex), automatisches Release (Versionstag nur aus grünen Commits, PflanzenDex). **Bewusst nicht übernommen**, weil es kein Backend gibt: Mandantentrennung, Abfragen pro Request, Indizes (PflanzenDex), Migrationsprüfungen (weitere Referenzprojekte), generierter API-Client. Kommt ein Backend, werden sie neu geprüft.

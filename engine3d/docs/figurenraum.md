@@ -9,6 +9,7 @@ Die Seite heißt `/figuren.html`. Mit gestartetem Entwicklungsserver (`npm run d
 | Du willst | So geht es |
 |---|---|
 | eine andere Figur | oben rechts in der Liste wählen |
+| ein ganz scharfes Bild | Pause drücken: Im Stillstand rechnet die Seite in voller Schärfe |
 | deine eigene Figur | Ordner oder ZIP auf die Seite ziehen, oder „Ordner wählen“ und „ZIP wählen“ |
 | die Figur drehen | im Bild ziehen. Sie dreht sich im Licht, die Kamera bleibt vor ihr. Nach oben und unten ziehen kippt den Blick |
 | näher heran | Mausrad, oder „Gesicht“ |
@@ -43,6 +44,8 @@ Code: `src/figurenraum/`. Die Seite steht nicht in den Eingängen von `vite.conf
 **Alle Figuren stehen von Anfang an in der Szene**, unsichtbar bis auf die gewählten. Das Licht richtet sich beim Start auf alle Figuren ein, eine später hinzugefügte bekäme keines. Deshalb beginnt mit einer Lieferung eine neue Vorstellung.
 
 **Zwei Antriebe je Figur.** Einzelne Bewegungen spielt ein `characterRig`, dessen Stelle sich anspringen lässt (die Figur läuft jedes Mal 1,2 s vor, bis der Stoff ruhig hängt). Beim Laufen führt sie `rigFigure.ts` wie im Spiel, samt Wegsuche des Kerns und stehenden Füßen. Dort gleicht das Spiel kleine Fehler des Gangs aus. Das Laufband zeigt sie ungeschönt, denn es zieht mit `stride` aus der GLB.
+
+**Bildschärfe:** höchstens 1080p, nativ gerechnet, Kanten mit FSR geglättet. Das Spiel selbst rechnet hoch, hier sollen dessen Artefakte beim Beurteilen nicht stören. Zum Vergleich: `gfx=output:1440p,upscale:balanced`. Schafft die Grafikkarte dabei keine 25 Bilder je Sekunde, spart die Seite, solange sich etwas bewegt (`sharpness.ts`). In der Pause und beim gespeicherten Bild ist es wieder nativ. Wer `upscale` in die Adresse schreibt, bekommt immer genau das.
 
 **Schalter der Adresse:** `figur`, `datei`, `raum`, `platz` (x,y im Grundriss), `bewegung`, `zeit`, `tempo`, `schleife`, `drehung`, `hoehe`, `kreis`, `naehe`, `kamera`, `drehteller`, `aussehen`, `neben`, `messlatte`, `laufen`. Dazu gelten `gfx` und `stimmung` wie im Spiel.
 

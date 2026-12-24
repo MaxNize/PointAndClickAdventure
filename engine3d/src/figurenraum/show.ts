@@ -17,6 +17,7 @@ import { createOverlay } from "./overlay.ts";
 import type { Place, Report } from "./place.ts";
 import { createRoomPlace } from "./roomPlace.ts";
 import { chooseFigure, chooseOther, type Entry } from "./roster.ts";
+import { createSharpness } from "./sharpness.ts";
 import { createStudioPlace } from "./studioPlace.ts";
 
 export type Show = {
@@ -39,6 +40,10 @@ export type ShowInput = { canvas: HTMLCanvasElement; paper: HTMLCanvasElement; c
 /** Abstand der zweiten Figur nach rechts, in Metern */
 const BESIDE = 0.95;
 const MAX_STEP = 0.1;
+/** So lange (s) nach der letzten Bewegung gilt es als Stillstand, und so viele Bilder glättet ein gespeichertes Bild nach */
+const REST = 0.4, SETTLE = 24;
+/** Zum Beurteilen: jeder Bildpunkt gerechnet statt hochskaliert, mit derselben Kantenglättung wie im Spiel */
+const SHARP = { output: "1080p", upscale: "native" } as const;
 
 async function loadFigures(entries: readonly Entry[], cache: ShowInput["cache"], report: Report) {
   let done = 0;
@@ -53,7 +58,8 @@ async function loadFigures(entries: readonly Entry[], cache: ShowInput["cache"],
 
 export async function createShow({ canvas, paper, content, entries, view: start, report, cache }: ShowInput): Promise<Show> {
   const area = watchCanvasSize(canvas), { renderer, info } = await createRenderer({ canvas });
-  const graphics = createGraphicsStore({ address: readGraphicsAddress(new URLSearchParams(location.search)), fallback: info.backend === "webgl" ? "mittel" : "hoch" });
+  const wanted = readGraphicsAddress(new URLSearchParams(location.search)), sharpness = createSharpness(wanted.upscale === undefined);
+  const graphics = createGraphicsStore({ address: { ...SHARP, ...wanted }, fallback: info.backend === "webgl" ? "mittel" : "hoch" });
   setNightLook(content.nightLook.stages, content.nightLook.wave);
   const camera = new PerspectiveCamera(FOV, 16 / 9, 0.05, 60), figures = await loadFigures(entries, cache, report);
   const input = { renderer, camera, settings: createSettings({}, graphics), night: content.nightLook, figures, report };
@@ -97,7 +103,14 @@ export async function createShow({ canvas, paper, content, entries, view: start,
     camera.updateProjectionMatrix();
   };
   resize();
-  const listeners = new Set<() => void>(), shots: ((b: Promise<Blob>) => void)[] = [];
+  const listeners = new Set<() => void>(), shots: { left: number; done(b: Promise<Blob>): void }[] = [];
+  let calm = 0;
+  /** Bewegt sich etwas? Ein bestelltes Bild gilt als Stillstand, dann steht es scharf. */
+  const refine = (dt: number) => {
+    calm = hero.moving || view.spin ? 0 : calm + dt;
+    const upscale = sharpness.next(dt, calm < REST && !shots.length) ? wanted.upscale ?? SHARP.upscale : "balanced";
+    if (upscale !== graphics.values.upscale) { graphics.change({ upscale }); place.refine(); }
+  };
   const copy = () => {
     const sheet = new OffscreenCanvas(canvas.width, canvas.height), g = sheet.getContext("2d")!;
     g.drawImage(canvas, 0, 0);
@@ -108,13 +121,14 @@ export async function createShow({ canvas, paper, content, entries, view: start,
   const frame = (dt: number) => {
     if (area.settle()) resize();
     time += dt;
+    refine(dt);
     hero.update(dt, view);
     other?.update(dt);
     aim(dt);
     hero.body.glow(dt); other?.glow(dt);
     place.frame(dt, time, camera.position.distanceTo(target));
     paint.draw({ camera, feet: hero.position, bodies: other ? [hero.body, other] : [hero.body], ruler: view.ruler });
-    for (const done of shots.splice(0)) done(copy());
+    for (const shot of [...shots]) if (--shot.left <= 0) { shots.splice(shots.indexOf(shot), 1); shot.done(copy()); }
     for (const listener of listeners) listener();
   };
   // Die ersten Bilder bauen Schatten und Bildkette auf, gezeigt wird erst danach.
@@ -135,6 +149,7 @@ export async function createShow({ canvas, paper, content, entries, view: start,
     set(next) {
       const before = view;
       view = next;
+      calm = 0;
       hero.set(next, before);
       if (next.figure !== before.figure || next.other !== before.other) { cast(); dress(true); } else if (next.look !== before.look) dress(false);
     },
@@ -146,7 +161,7 @@ export async function createShow({ canvas, paper, content, entries, view: start,
       return Boolean(path);
     },
     onFrame(listener) { listeners.add(listener); return () => void listeners.delete(listener); },
-    picture: () => new Promise((done) => shots.push(done)),
+    picture: () => new Promise((done) => shots.push({ left: SETTLE, done })),
     dispose() { stopped = true; area.dispose(); place.dispose(); renderer.dispose(); listeners.clear(); },
   };
 }
