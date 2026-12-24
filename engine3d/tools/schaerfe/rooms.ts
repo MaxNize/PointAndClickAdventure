@@ -88,9 +88,9 @@ const cameraOf = (frame: ReturnType<typeof createRoomFrame>, { position, target,
   return camera;
 };
 
-/** Je Raum und Material das Asset, das es am größten zeigt. Fehlende Assets stehen in `missing`. */
-export function lookAtRooms(root: string, folder = "assets-out"): { rows: Row[]; missing: string[]; surfaces: Map<string, Surface[]> } {
-  const { rooms } = composeRooms(readWorld(root).files), rows: Row[] = [], missing = new Set<string>(), surfaces = new Map<string, Surface[]>();
+/** Je Raum eines Spiels (`world`) und Material das Asset, das es am größten zeigt. Fehlende Assets stehen in `missing`. */
+export function lookAtRooms(root: string, folder = "assets-out", world = "world3d"): { rows: Row[]; missing: string[]; surfaces: Map<string, Surface[]> } {
+  const { rooms } = composeRooms(readWorld(root, { world }).files), rows: Row[] = [], missing = new Set<string>(), surfaces = new Map<string, Surface[]>();
   const load = (id: string): Surface[] => {
     const known = surfaces.get(id), file = path.join(root, folder, `${id}.glb`);
     if (known) return known;

@@ -10,6 +10,8 @@ Woraus das Spiel besteht: `content3d/` sagt, was es gibt und was geschieht, `wor
 - **Zeichnungen sind freiwillig.** Der Kern verlangt zu Raum, Figur, Gegenstand und Deko ein SVG. `withStandIns` (`src/content/standInSvg.ts`) ergänzt fehlende im Speicher, bevor er prüft. Bei einer Figur ohne `character.svg` darf auch `views` in `animations.json` leer sein. Eine vorhandene Zeichnung bleibt stehen und wird voll geprüft.
 - `src/world/stock.ts` legt fest, was alle Spiele gemeinsam haben: `world3d/figuren`, `figurenlook` und `effekte`. Eine gleichnamige Datei im Ordner des Spiels ersetzt die ganze Datei.
 - `loadGame({ content, world })` (`src/world/loadGame.ts`) liest in Node ein ganzes Spiel samt Fehlern. Die Tests der Demo bekommen es über `testWorld.ts`.
+- **Prüfen:** `npm run check -- inhalt` lässt den Kern jedes Spiel neben der Demo prüfen und spielt `walkthrough.json` durch. Fehlt der Lösungsweg noch, ist das eine Warnung. `room3d`, `licht` und `schaerfe` laufen über alle Spiele, `figuren` über den Vorrat.
+- **Figuren:** `npm run spiel:figuren -- <spiel> [figur …]` kopiert `character.json` und `animations.json` aus `assets-src/<id>/inhalt/`, bei Figuren ohne diesen Ordner aus `content3d/characters/<id>/` (Vita). Ohne Figuren zieht der Befehl alle nach, die das Spiel schon hat. Der Schritt `inhalt` vergleicht Kopie und Quelle. Eine Figur ohne Quelle pflegt das Spiel selbst.
 - Der Schlüssel des gebackenen Lichts enthält den Ordner des Spiels nicht. Zieht er um, bleibt das Licht gültig.
 
 ## Inhalt (`content3d/`)

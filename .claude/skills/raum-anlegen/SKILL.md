@@ -9,7 +9,7 @@ Creative beschreibt einen Raum in Prosa nach der [Vorlage](../../../docs/archite
 
 ## Regeln
 
-- Schreibe nur unter `content/`. Kein Code, keine Doku, keine Gate-Dateien.
+- Schreibe nur unter `content/`, für das [Hauptspiel in 3D](#hauptspiel-in-3d-befristet) nur unter `engine3d/hauptspiel/`. Kein Code, keine Doku, keine Gate-Dateien.
 - Erfinde nichts, was die Handlung betrifft: Texte, Rätsellösungen, Bedingungen, Zielräume. Fehlt etwas, frag nach. Sammle die Fragen und stell sie auf einmal.
 - Nur das Vokabular aus [Aktionen](../../../docs/architektur/asset-vertrag/aktionen.md). Was dort fehlt, ist eine neue Engine-Funktion. Sag das, statt es nachzubauen.
 - IDs: Kleinbuchstaben, Ziffern, Bindestrich, Umlaute als `ae`, `oe`, `ue`, `ss`.
@@ -39,3 +39,13 @@ Creative beschreibt einen Raum in Prosa nach der [Vorlage](../../../docs/archite
 ## Was das Spiel schon kann
 
 Die Szene ist sichtbar: Raum, Figuren, Gegenstände, Props, Tiefe und Verdeckung. Verben, Ausgänge und Dialoge prüft der Validator, das Spiel führt sie aber noch nicht aus (Klick und Kontextmenü: FA-E-05, FA-E-06). Koordinaten setzt Creative vorerst von Hand im JSON und prüft sie im Browser. Das Raum-Overlay (FA-DEV-10) folgt.
+
+## Hauptspiel in 3D (befristet)
+
+Das Hauptspiel entsteht in 3D. Bis zum Umschalten liegt sein Inhalt in `engine3d/hauptspiel/content/` statt in `content/`, sonst mit demselben Aufbau. Frag nach, wenn unklar ist, ob ein Raum zum Hauptspiel gehört.
+
+- Lies und schreib dann überall dort, wo oben `content/` steht, in `engine3d/hauptspiel/content/`.
+- Kein Platzhalter-SVG anlegen: Fehlende Zeichnungen ersetzt die 3D-Engine selbst.
+- Zu jedem Raum gehören 3D-Daten in `engine3d/hauptspiel/world3d/<raum-id>/`, siehe [3D-Vertrag: Raum](../../../engine3d/docs/vertrag/raum.md). Die Raum-ID darf es in der Demo nicht geben.
+- Figuren kopiert `npm run spiel:figuren -- hauptspiel <figur-id>`, siehe [3D-Vertrag](../../../engine3d/docs/vertrag/README.md#ein-ordner-je-spiel).
+- Geprüft wird in `engine3d/` mit `npm run check -- inhalt` statt mit `npm run validate`. Du bist fertig, wenn der Schritt 0 Fehler meldet. Er spielt auch den Lösungsweg `walkthrough.json` durch.
