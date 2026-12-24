@@ -40,6 +40,8 @@ export type Actors = {
   view(key: string, room?: string): ActorView | undefined;
   /** Punkt über dem Kopf, für die Sprechblase */
   headOf(key: string, room?: string): Vector3 | undefined;
+  /** Dasselbe für alle anderen Figuren, die im aktiven Raum zu sehen sind */
+  headsBeside(key: string): Vector3[];
   /** Klickkörper der sichtbaren Figuren und Gegenstände im aktiven Raum, ohne Lio */
   targets(): Object3D[];
   /** Sichtbarkeit nach dem Spielstand, in allen Räumen */

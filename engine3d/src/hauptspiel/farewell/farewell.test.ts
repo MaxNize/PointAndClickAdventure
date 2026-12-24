@@ -8,7 +8,7 @@ import { heightAt } from "../forecourt/plan.ts";
 import { calmOf } from "../opening/calm.ts";
 import { LINE, valueAt } from "../opening/ride.ts";
 import { createGlide, poseOf, viewOf, type Glide } from "./glide.ts";
-import { ARRIVAL, COMES, lengthOf, PARTING, SHOTS, stepAt } from "./score.ts";
+import { ARRIVAL, COMES, lengthOf, PARTING, ROOM_ABOVE, SHOTS, stepAt } from "./score.ts";
 
 const { worlds, content } = loadGame(GAMES.hauptspiel!), PARTS = Object.keys(SHOTS);
 const standard = (room: string) => { const { position, target, fov } = worlds.get(room)!.cameras.standard!; return viewOf(position, target, fov); };
@@ -39,6 +39,13 @@ test("FA-E-40: Die Kamera im Zimmer zieht ruhig und gerade zurück", () => {
 });
 test("FA-E-40: Die Kamera des Abschieds bleibt über dem Boden", () => {
   for (const pause of [0.3, 3]) { const { glide, end } = played(pause); for (let t = 0; t < end; t += 0.1) { const [x, y, z] = glide.viewAt(t).position; assert.ok(y - heightAt(x, z) > 0.8, `${t.toFixed(1)} s`); } }
+});
+test("FA-E-40: Über jedem Kopf bleibt Platz für die Sprechblase", () => {
+  for (const [part, { from, to }] of Object.entries(SHOTS)) for (const { position: [, y, z], pitch, fov } of [from, to]) {
+    if (part === "erster-schnitt") continue;
+    const far = z - 2.2, tall = part === "gutta-abholung" ? 1.814 : 1.62, up = (tall - y) / far - Math.tan(pitch * MathUtils.DEG2RAD);
+    assert.ok(0.5 - up / Math.tan((fov * MathUtils.DEG2RAD) / 2) / 2 > ROOM_ABOVE, part);
+  }
 });
 test("FA-E-40: Der Lichtspalt unter der Tür liegt genau auf der Linie des Kapitelnamens", () => {
   const { position: [x, y, z], pitch, fov } = ARRIVAL.gap, half = Math.tan((fov * MathUtils.DEG2RAD) / 2), door = worlds.get("zimmer")!.assets.find((a) => a.id === "tuer-zimmer")!;

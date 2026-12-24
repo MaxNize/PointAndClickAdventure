@@ -62,7 +62,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 | frei | Ein Klick auf Gutta oder den Weg startet den letzten Blick |
 | `erster-schnitt` (15,4 s) | Die Kamera bleibt bei der Mutter. Gutta und Vita gehen, Cura tritt vor die Sonne und ruft „Hast du alles?“, beide winken. Dann der Kapitelname |
 | harter Schnitt | der erste des Spiels, auch der Name bricht ab |
-| `ankunft` (10,1 s) | Dunkel, der Lichtspalt unter der Zimmertür liegt genau auf der Linie des Namens. Zwei Schatten treten davor, die Tür geht auf, die Kamera zieht gerade zurück ins Zimmer |
+| `ankunft` (11,5 s) | Dunkel, der Lichtspalt unter der Zimmertür liegt genau auf der Linie des Namens. Zwei Schatten treten davor, die Tür geht auf, die Kamera zieht gerade zurück ins Zimmer |
 
 | Datei in `farewell/` | Inhalt |
 |---|---|

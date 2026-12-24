@@ -3,9 +3,9 @@
   "id": "ankunft",
   "steps": [
     { "type": "setFlag", "flag": "zimmer.betreten" },
-    { "type": "wait", "ms": 4500 },
+    { "type": "wait", "ms": 6200 },
     { "type": "say", "text": "Ich warte draußen. Die Prüfung beginnt bald.", "speaker": "cognitio-gutta-professor" },
-    { "type": "wait", "ms": 2100 },
+    { "type": "wait", "ms": 1800 },
     { "type": "setFlag", "flag": "zimmer.gutta-draussen" },
     { "type": "wait", "ms": 400 }
   ]

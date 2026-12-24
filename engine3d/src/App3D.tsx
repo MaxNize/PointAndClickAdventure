@@ -38,6 +38,7 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
   const held = useSyncExternalStore(host.onHeld, () => host.held);
   const speech = useMemo<SpeechScene>(() => ({
     headAt: (actor) => { const head = actors.headOf(actor); return head && game.toScreen(head); },
+    headsBeside: (actor) => actors.headsBeside(actor).flatMap((head) => game.toScreen(head) ?? []),
     onFrame: game.onFrame,
   }), [game, actors]);
 

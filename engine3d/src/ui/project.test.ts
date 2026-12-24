@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bubblePlace, bubbleScale, tailAt } from "./project.ts";
+import { bubblePlace, bubbleScale, clearOf, overHeads, tailAt } from "./project.ts";
 
 const view = { width: 1920, height: 1080 }, bubble = { width: 700, height: 100 };
 
@@ -21,4 +21,22 @@ test("FA-E-38: Spitze zeigt auf den Kopf, nie über die Ecke hinaus, und fehlt n
   assert.equal(tailAt({ x: 5, y: 500 }, { left: 0, top: 384 }, bubble), 28);
   assert.equal(tailAt({ x: -30, y: 500 }, { left: 0, top: 384 }, bubble), undefined);
   assert.equal(tailAt({ x: 20, y: 40 }, { left: 0, top: 0 }, bubble), undefined);
+});
+
+test("FA-E-38: Blase weicht Knöpfen und Inventar aus und gleitet dabei, statt zu springen", () => {
+  const buttons = { left: 1640, right: 1896, top: 24, bottom: 76 }, bag = { left: 24, right: 300, top: 24, bottom: 116 }, at = (left: number, top: number) => clearOf({ left, top }, bubble, [buttons, bag], view).left;
+  assert.equal(at(1200, 40), 1640 - 16 - 700);
+  assert.equal(at(20, 40), 316);
+  assert.equal(at(600, 40), 600);
+  assert.equal(at(1200, 300), 1200);
+  for (let top = 40; top < 200; top++) assert.ok(Math.abs(at(1200, top + 1) - at(1200, top)) < 10, `${top}`);
+});
+
+test("FA-E-38: Blase hebt sich über den Kopf daneben, aber nicht über weit entfernte Figuren", () => {
+  const top = (x: number, y: number) => overHeads({ left: 400, top: 300 }, bubble, [{ x, y }], view).top;
+  assert.equal(top(900, 380), 380 - 8 - 100);
+  assert.equal(top(1300, 380), 300);
+  assert.equal(top(900, 500), 300);
+  assert.equal(top(900, 200), 300);
+  for (let x = 1000; x < 1200; x++) assert.ok(Math.abs(top(x + 1, 380) - top(x, 380)) < 3, `${x}`);
 });

@@ -10,14 +10,17 @@ const drift = (from: readonly [V3, V3, number, number?], to: readonly [V3, V3, n
 export const SHOTS: Readonly<Record<string, Drift>> = {
   // Das Incendium steht genau zwischen den beiden.
   "cura-abschied": drift([[3.35, 1.2, 6.6], [2.58, 1.2, 2.2], 25, 0.25], [[3.25, 1.2, 6], [2.58, 1.22, 2.2], 25, 0.25], 24),
-  "box-geben": drift([[2.98, 1.16, 5], [2.66, 1.16, 2.2], 23, 0.4], [[2.92, 1.15, 4.7], [2.66, 1.15, 2.2], 22, 0.5], 5),
-  "cura-box": drift([[2.92, 1.15, 4.7], [2.66, 1.15, 2.2], 22, 0.5], [[2.86, 1.14, 4.35], [2.66, 1.13, 2.2], 22, 0.6], 12),
-  "cura-antwort": drift([[3.1, 1.32, 4.6], [2.56, 1.3, 2.15], 25, 0.45], [[3.05, 1.33, 4.35], [2.52, 1.32, 2.15], 25, 0.5], 12),
+  // Über den Köpfen bleibt immer Platz für eine Sprechblase (`ROOM_ABOVE`).
+  "box-geben": drift([[2.98, 1.2, 5.45], [2.66, 1.29, 2.2], 23, 0.4], [[2.92, 1.2, 5.3], [2.66, 1.3, 2.2], 23, 0.5], 5),
+  "cura-box": drift([[2.92, 1.2, 5.3], [2.66, 1.3, 2.2], 23, 0.5], [[2.86, 1.2, 5.05], [2.66, 1.32, 2.2], 22.8, 0.6], 12),
+  "cura-antwort": drift([[3.12, 1.3, 5.05], [2.58, 1.33, 2.15], 24, 0.45], [[3.06, 1.31, 4.85], [2.55, 1.35, 2.15], 24, 0.5], 12),
   "gutta-kommt": drift([[3.3, 1.18, 6.9], [4, 1.3, 1.2], 31, 0.1], [[3.4, 1.18, 6.7], [4, 1.3, 1.2], 31, 0.1], 6),
   "gutta-abholung": drift([[3.5, 1.2, 6.5], [3.82, 1.28, 2.1], 30, 0.15], [[3.56, 1.22, 6], [3.8, 1.3, 2.1], 30, 0.15], 20),
   // Die Kamera bleibt bei der Mutter und weicht langsam zurück.
   "erster-schnitt": drift([[4.95, 1.4, 6.6], [5.85, 1.5, -6], 31, 0.12], [[4.9, 1.42, 7.2], [5.8, 1.56, -6], 31, 0.12], 15),
 };
+/** Anteil der Bildhöhe über jedem Kopf, solange jemand spricht: drei Zeilen Sprechblase samt Rand */
+export const ROOM_ABOVE = 0.17;
 /** Rückfahrt zur Standardansicht (s) */
 export const BACK = 3.4;
 
@@ -63,11 +66,11 @@ export const ARRIVAL = {
   gap: viewOf([0.72, 0.23, 2.6], [0.72, 0.23, 0], 20.5, 0),
   /** Beginn der Fahrt zurück in den Raum und ihre Dauer */ back: 3.1, backSec: 6.6,
   /** Zwei Schatten treten vor den Spalt */ shadows: [0.7, 1.5],
-  open: [[0, 0], [1.9, 0], [4, 1], [8.7, 1], [9.7, 0]] as Curve,
+  open: [[0, 0], [1.9, 0], [4, 1], [10.1, 1], [11.1, 0]] as Curve,
   /** Licht des Zimmers: Dunkel, die Augen gewöhnen sich */ exposure: [[0, 0.02], [2.2, 0.02], [6.8, 1]] as Curve,
   letterbox: [[0, WIDE], [2, WIDE], [5.6, 0]] as Curve,
   vita: { points: [[0.72, -1.1], [0.78, 0.3], [1.35, 1.35], [2.35, 1.75]], speed: 1.2, go: [[3.3, 30]] },
   guttaIn: { points: [[0.72, -2.2], [0.75, -0.1], [1.05, 0.5]], speed: 1.2, go: [[3.7, 30]] },
-  guttaOut: { points: [[1.05, 0.5], [0.75, -0.1], [0.72, -1.7]], speed: 1.3, go: [[7.6, 30]] },
-  /** Ab hier folgt die Kamera wieder dem Spiel */ end: 9.8,
+  guttaOut: { points: [[1.05, 0.5], [0.75, -0.1], [0.72, -1.7]], speed: 1.3, go: [[9, 30]] },
+  /** Ab hier folgt die Kamera wieder dem Spiel */ end: 11.2,
 } as const satisfies { vita: Track; guttaIn: Track; guttaOut: Track; [key: string]: unknown };
