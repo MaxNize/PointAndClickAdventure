@@ -1,0 +1,162 @@
+// Klang. Was ein Raum hören lässt, steht in world3d/<raum>/sounds.json (README, „Klang“). Zeitgeber sind die
+// Phasen der Räume, `footstep`, `interactionStarted`, `transit` und die Ereignisse des Kerns. Vor dem ersten Klick
+// klingt nichts, Mischpult und Klänge entstehen aber schon beim Laden.
+import { Vector3 } from "three/webgpu";
+import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import type { Feature } from "../../world/context.ts";
+import { doorBetween } from "../../world/doors.ts";
+import type { StageRoom } from "../../world/stage.ts";
+import { createBank } from "./bank.ts";
+import { cueFor, DOOR_OPEN, DOOR_SHUT, interactionNames, passed, PICK_UP, planRoom, turnsOf, type Cue, type RoomCues } from "./cues.ts";
+import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
+import { centerOf, createFloorFinder, objectOf } from "./place.ts";
+import { isMuteKey, keepSettings, loudness } from "./store.ts";
+
+type RoomState = { room: StageRoom; cues: RoomCues; /** Räume hinter einer Tür */ next: Set<string>; voices: Map<string, Voice>; turns: Map<string, number>; on: Map<string, boolean>; hall: boolean };
+/** Andere Figuren treten leiser auf als Lio */
+const OTHERS = 0.6;
+/** Mitte zwischen Kamera und Lio: Was Lio erreicht, wird lauter, die Richtung bleibt die des Bildes. */
+const EAR = 0.45, HEAD = 1.5;
+
+const sound: Feature = (ctx) => {
+  const { stage, settings, events, host } = ctx, { runtime } = host;
+  const bank = createBank(), floorAt = createFloorFinder();
+  const rooms = new Map<string, RoomState>([...stage.rooms.values()].map((room) => [room.id, {
+    room, cues: planRoom(room.world), next: new Set(Object.values(room.def.hotspots ?? {}).flatMap((h) => (h.exit ? [h.exit.room] : []))),
+    voices: new Map(), turns: new Map(), on: new Map(), hall: false,
+  }]));
+  let mixer: Mixer | undefined, transit: { from: string; to: string } | undefined, fresh = true, count = 0;
+  /** In diesem Bild wurde ein Gegenstand abgelehnt, weil die Höchstmenge erreicht ist. */
+  let full = false;
+
+  // Reihenfolge: erst der Startraum mit seiner Musik, dann die übrigen Räume, deren Musik zuletzt, sie rechnet am längsten.
+  const order = [...rooms.values()].sort((a, b) => Number(b.room === stage.active) - Number(a.room === stage.active));
+  const sounds = (r: RoomState) => [...r.cues.floors, ...r.cues.loops, ...r.cues.timed, ...r.cues.switched, ...r.cues.named.values(), ...(r.cues.hall ? [r.cues.hall] : [])];
+  for (const c of [...sounds(order[0]!), ...(order[0]!.cues.music ? [order[0]!.cues.music] : []), ...order.slice(1).flatMap(sounds), ...order.slice(1).flatMap((r) => r.cues.music ?? [])]) void bank.want(c.def.sound);
+
+  const hearing = (id: string): Hearing => {
+    const here = stage.active.id as string;
+    if (id === here) return "open";
+    if (transit && (id === transit.from || id === transit.to)) return "door";
+    return rooms.get(here)!.next.has(id) ? "shut" : "off";
+  };
+  /** Einmal abspielen. `at` geht vor dem Ort aus sounds.json. */
+  const strike = (r: RoomState, cue: Cue | undefined, at?: Vector3, gain = 1) => {
+    const heard = hearing(r.room.id);
+    if (!mixer || !cue || heard === "off") return;
+    const clips = bank.get(cue.def.sound);
+    if (!clips) return;
+    const o = at ? undefined : objectOf(r.room, cue);
+    // Wie bei Schleifen: Durch die geschlossene Tür dringt nur, was einen Ort hat. Die Standuhr bleibt in ihrem Saal.
+    if (heard === "shut" && !at && !o) return;
+    const n = count++;
+    // Fassung und Tonhöhe wechseln der Reihe nach statt zufällig, damit ein Durchlauf wiederholbar klingt.
+    mixer.play(r.room.id, clips[n % clips.length]!, { gain: cue.def.gain * gain, rate: 1 + (((n * 5) % 7) - 3) * 0.008, at: at ?? (o && centerOf(o)) });
+  };
+  const active = () => rooms.get(stage.active.id)!;
+  const headOf = (key: string) => { const a = ctx.actor(key); return a && a.root.position.clone().setY(a.root.position.y + 1); };
+
+  /** Das Mischpult steht stumm bereit, sobald beim Laden Zeit ist: Es holt den Tonausgang des Rechners, das dauert bis zu einer halben Sekunde und fiele sonst in den Klick auf „Eintreten“. */
+  let ready: Mixer | undefined;
+  const prepare = () => (ready ??= createMixer(new AudioContext({ latencyHint: "interactive" })));
+  const early = setTimeout(prepare, 0);
+  /** Klingen darf es erst ab dem ersten Klick. Bis dahin bleibt `mixer` leer, sonst käme alles bis dahin auf einmal. */
+  function start() {
+    if (mixer) return;
+    mixer = prepare();
+    const audio = mixer.ctx as AudioContext;
+    mixer.setMaster(loudness(settings.values), 0);
+    mixer.setMusic(settings.values.music ? 1 : 0, 0);
+    void audio.resume();
+  }
+  const onKey = (e: KeyboardEvent) => { if (isMuteKey(e)) settings.set({ muted: !settings.values.muted }); };
+  const onVisible = () => { const audio = mixer?.ctx as AudioContext | undefined; if (audio) void (document.hidden ? audio.suspend() : audio.resume()); };
+  window.addEventListener("pointerdown", start, true);
+  window.addEventListener("keydown", onKey);
+  document.addEventListener("visibilitychange", onVisible);
+
+  const offs = [
+    keepSettings(settings, localStorage),
+    settings.subscribe(() => { mixer?.setMaster(loudness(settings.values)); mixer?.setMusic(settings.values.music ? 1 : 0); }),
+    events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors, world), world, actor === PLAYER ? 1 : OTHERS); }),
+    events.on("interactionStarted", ({ target, verb, item }) => { const r = active(); strike(r, cueFor(r.cues, ...interactionNames(target, item ?? verb, full))); }),
+    runtime.events.on("error", ({ code }) => { if (code === "inventory.quest-limit") full = true; }),
+    events.on("transit", ({ phase, from, to }) => {
+      transit = phase === "end" ? undefined : { from, to };
+      // Ein Durchgang, der immer offen steht, hat keine Klinke.
+      if (doorBetween(stage.worlds, from, to)?.open) return;
+      if (phase === "start") strike(rooms.get(from)!, cueFor(rooms.get(from)!.cues, DOOR_OPEN));
+      if (phase === "end") strike(rooms.get(to)!, cueFor(rooms.get(to)!.cues, DOOR_SHUT));
+    }),
+    runtime.events.on("inventoryChanged", ({ item, count: now }) => {
+      const before = bag.get(item) ?? 0, r = active();
+      bag.set(item, now);
+      if (now > before) strike(r, cueFor(r.cues, `${PICK_UP}-${item}`, PICK_UP), headOf(PLAYER));
+    }),
+    runtime.events.on("cutsceneStarted", ({ cutscene }) => { const r = active(); strike(r, cueFor(r.cues, cutscene)); }),
+    runtime.events.on("actorActivityChanged", ({ actor, activity }) => { const r = active(); strike(r, cueFor(r.cues, activity), headOf(actor)); }),
+    // Ein neuer Raum steht sofort, wie er ist. Was dabei angeht, hat nicht gerade geschaltet.
+    runtime.events.on("roomEntered", () => { fresh = true; }),
+  ];
+  const bag = new Map(runtime.state.inventory);
+
+  function loops(r: RoomState, heard: Hearing) {
+    const { drives } = r.room, music = r.cues.music;
+    for (const cue of music ? [...r.cues.loops, music] : r.cues.loops) {
+      // Durch die Tür dringt nur, was einen Ort hat. Raumton und Musik bleiben, wo sie sind.
+      const isMusic = cue === music, o = isMusic ? undefined : objectOf(r.room, cue);
+      const through = heard === "open" || (heard !== "off" && o !== undefined);
+      const level = cue.def.phase === undefined ? 1 : drives.phase(cue.def.phase).level;
+      const gain = through && drives.isOn("sounds", cue.key) ? cue.def.gain * level : 0;
+      const voice = r.voices.get(cue.key);
+      if (voice && gain < 1e-3) { voice.stop(isMusic ? 2.5 : 0.6); r.voices.delete(cue.key); continue; }
+      if (voice) { if (cue.def.phase !== undefined) { voice.setGain(gain, 0.1); voice.setRate(0.55 + 0.45 * level); } continue; }
+      const clip = gain >= 1e-3 ? bank.get(cue.def.sound)?.[0] : undefined;
+      if (clip) r.voices.set(cue.key, mixer!.play(r.room.id, clip, { gain, loop: true, fadeIn: isMusic ? 4 : 0.8, music: isMusic, ...(o ? { at: centerOf(o) } : {}), ...(cue.def.phase === undefined ? {} : { rate: 0.55 + 0.45 * level }) }));
+    }
+  }
+
+  const ear = new Vector3(), look = new Vector3();
+  return {
+    update() {
+      const player = ctx.actor(PLAYER)?.root.position;
+      if (mixer) {
+        ear.copy(ctx.camera.position);
+        if (player) ear.lerp(look.copy(player).setY(player.y + HEAD), EAR);
+        mixer.setListener(ear, ctx.camera.getWorldDirection(look));
+      }
+      // Höchstens ein Nachhall je Bild, alle fünf zugleich hielten es rund 100 ms an.
+      if (ready) for (const r of order) {
+        const clip = !r.hall && r.cues.hall ? bank.get(r.cues.hall.def.sound)?.[0] : undefined;
+        if (clip) { ready.setHall(r.room.id, clip, r.cues.hall!.def.gain); r.hall = true; break; }
+      }
+      for (const r of rooms.values()) {
+        const heard = hearing(r.room.id), { drives } = r.room;
+        for (const cue of r.cues.timed) {
+          const now = turnsOf(r.room, cue.def.phase!), before = fresh ? now : r.turns.get(cue.key) ?? now;
+          r.turns.set(cue.key, now);
+          if (drives.isOn("sounds", cue.key) && cue.def.at!.some((at) => passed(before, now, at))) strike(r, cue);
+        }
+        for (const cue of r.cues.switched) {
+          const now = drives.isOn("sounds", cue.key), before = r.on.get(cue.key) ?? now;
+          r.on.set(cue.key, now);
+          if (now && !before && !fresh && (heard === "open" || heard === "door")) strike(r, cue);
+        }
+        if (!mixer) continue;
+        mixer.setHearing(r.room.id, heard);
+        loops(r, heard);
+      }
+      fresh = full = false;
+    },
+    dispose() {
+      offs.forEach((off) => off());
+      window.removeEventListener("pointerdown", start, true);
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("visibilitychange", onVisible);
+      bank.dispose();
+      clearTimeout(early);
+      void (ready?.ctx as AudioContext | undefined)?.close();
+    },
+  };
+};
+export default sound;

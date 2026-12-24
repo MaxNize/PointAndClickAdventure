@@ -1,0 +1,36 @@
+// Bildstimmung: mischt sie je Bild aus Raum, Regeln und Antrieben und reicht sie an die Bildkette und (Schwanken) an die Regie.
+// Dazu Belichtung, Leuchten, Vignette und Verdeckung des Raums aus `look.picture` in lights.json, mit derselben Blende.
+// `?stimmung=<name>` zeigt überall eine feste, `neutral` das unveränderte Bild, `aus` nimmt den Schritt ganz heraus (Messen).
+// Alle Werte: docs/effekte.md.
+import { readGameOptions } from "../../app/options.ts";
+import type { Feature } from "../../world/context.ts";
+import { composeEffects } from "../../world/effects.ts";
+import { formatIssue } from "../../world/issues.ts";
+import { readEffectFiles } from "../../world/worldFiles.ts";
+import { createMoodMixer, type Picture } from "./mixer.ts";
+
+const NOTHING: ReadonlyMap<string, number> = new Map();
+
+const mood: Feature = ({ stage, host, pipeline, view }) => {
+  const { effects, issues } = composeEffects(readEffectFiles()), { mood: forced } = readGameOptions(location.search);
+  for (const i of issues) console.error(formatIssue(i));
+  if (forced !== undefined && forced !== "aus" && !effects.moods.has(forced)) throw new Error(`Unbekannte Stimmung „${forced}“. Es gibt: aus, ${[...effects.moods.keys()].join(", ")}`);
+  const { controls } = pipeline;
+  /** Räume ohne eigenes `look` behalten die Vorgaben der Bildkette. */
+  const usual: Picture = { exposure: 1, bloom: controls.bloomStrength.value, vignette: controls.vignette.value, occlusion: controls.aoStrength.value };
+  const mixer = createMoodMixer(forced === undefined ? effects : { ...effects, rules: [] });
+  return {
+    update({ dt }) {
+      const { id, world, drives } = stage.active;
+      const { grading, picture } = mixer.update(dt, { room: id, picture: world.look?.picture ?? usual, mood: forced === "aus" ? undefined : (forced ?? world.mood), drives: forced === undefined ? drives.moods : NOTHING, state: host.runtime.state });
+      pipeline.setGrading(grading);
+      view.sway = grading.sway;
+      view.light = picture.exposure;
+      controls.bloomStrength.value = picture.bloom;
+      controls.vignette.value = picture.vignette;
+      controls.aoStrength.value = picture.occlusion;
+    },
+    dispose() {},
+  };
+};
+export default mood;

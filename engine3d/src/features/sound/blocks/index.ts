@@ -1,0 +1,37 @@
+// Verzeichnis aller Klangbausteine und ihre Berechnung. Neue Bausteine kommen in eine der Listen.
+import { createRng, peakOf, rmsOf, seedOf } from "../dsp.ts";
+import { FLOORS } from "./floors.ts";
+import { HALLS } from "./halls.ts";
+import { HITS } from "./hits.ts";
+import { LOOPS } from "./loops.ts";
+import { FEAST } from "./feast.ts";
+import { MUSIC } from "./music.ts";
+import { ROOMS } from "./rooms.ts";
+import { SHOW } from "./show.ts";
+import type { Block, BlockSet } from "./types.ts";
+
+export type { Block, BlockKind } from "./types.ts";
+export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...FLOORS, ...HALLS, ...MUSIC };
+/** Abtastrate aller Bausteine außer der Musik */
+export const RATE = 48000;
+const CREST = 7;
+export type Clip = { rate: number; channels: Float32Array<ArrayBuffer>[] };
+
+export function blockOf(name: string): Block {
+  const block = BLOCKS[name];
+  if (!block) throw new Error(`sound.block-missing: Klangbaustein „${name}“ gibt es nicht. Es gibt: ${Object.keys(BLOCKS).sort().join(", ")}`);
+  return block;
+}
+export const isLooping = (block: Block) => block.kind === "loop" || block.kind === "music";
+
+/** Berechnet eine Fassung. Gleicher Name und gleiche Fassung ergeben immer dieselben Zahlen. */
+export function renderBlock(name: string, variant = 0): Clip {
+  const block = blockOf(name), rate = block.rate ?? RATE, length = Math.round(block.seconds * rate);
+  const channels = block.render({ rate, length, variant, rng: createRng(seedOf(`${name}/${variant}`)) }) as Float32Array<ArrayBuffer>[];
+  const loop = isLooping(block), scale = block.level / Math.max(1e-9, (loop ? rmsOf : peakOf)(channels));
+  // Einzelne Knackser in Schleifen bleiben höchstens CREST über dem Mittelwert, weich begrenzt und ohne Naht.
+  const cap = CREST * block.level;
+  const fade = Math.round(0.012 * rate);
+  for (const c of channels) for (let i = 0; i < c.length; i++) c[i] = loop ? cap * Math.tanh((c[i]! * scale) / cap) : c[i]! * scale * Math.min(1, (c.length - 1 - i) / fade);
+  return { rate, channels };
+}

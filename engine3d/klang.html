@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hörproben</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0 auto; max-width: 1240px; padding: 20px 24px 60px; background: #160d14; color: #f0d9b8; font: 14px/1.5 system-ui, sans-serif; }
+      h1, h2 { font-weight: 600; margin: 0 0 6px; } h2 { margin-top: 28px; font-size: 17px; }
+      #bar { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; padding: 10px 0; background: #160d14; border-bottom: 1px solid #5a3f45; z-index: 1; }
+      .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+      .probe { display: block; text-align: left; font: inherit; color: inherit; background: #22151f; border: 1px solid #4a333c; border-radius: 6px; padding: 8px 10px; cursor: pointer; }
+      .probe:hover, .probe:focus-visible { border-color: #ffcf6b; } .probe[aria-pressed="true"] { border-color: #ffcf6b; background: #3a2430; } .probe:disabled { opacity: 0.5; cursor: wait; }
+      .probe b { display: block; } .probe small { display: block; min-height: 3em; color: #cbb096; } .probe canvas { display: block; width: 100%; margin-top: 6px; border-radius: 3px; }
+    </style>
+  </head>
+  <body>
+    <h1>Hörproben</h1>
+    <p>Klick spielt ab, noch ein Klick hält an. Oben im Bild die Wellenform, darunter das Spektrum von 40 Hz (unten) bis 20 kHz. <a href="/viewer.html" style="color: #ffcf6b">Zum Asset-Betrachter</a></p>
+    <div id="bar"></div>
+    <div id="scenes"></div>
+    <div id="rooms"></div>
+    <div id="blocks"></div>
+    <script type="module" src="/src/features/sound/page/main.ts"></script>
+  </body>
+</html>
