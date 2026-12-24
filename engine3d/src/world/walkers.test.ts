@@ -39,10 +39,10 @@ const room = (def: WalkerDef): Room3D => ({ id: "hof", frame: FRAME, assets: [{ 
 
 test("FA-E-31: Ein Raumteil schickt es los, es läuft auf dem Boden zum Ende seines Wegs und kniet", () => {
   const asset = build(), walkers = createWalkers(room(DEF), createRoomFrame(FRAME), () => asset);
-  walkers.sync(new Map([["wagen", { on: false, kneel: false }]]), true);
+  walkers.sync(new Map([["wagen", { on: false, kneel: false }]]), { snap: true });
   walkers.update(1); walkers.apply();
   assert.deepEqual(asset.root.position.toArray(), [0, 0.5, 2], "wartet am Anfang");
-  walkers.sync(new Map([["wagen", { on: true, kneel: true }]]), false);
+  walkers.sync(new Map([["wagen", { on: true, kneel: true }]]), {});
   for (let i = 0; i < 60 * 20; i++) { walkers.update(1 / 60); walkers.apply(); }
   assert.ok(asset.root.position.distanceTo(new Vector3(20, 0.5, 2)) < 1e-6, asset.root.position.toArray().join());
   assert.ok(Math.abs(asset.node("pivot:rumpf")!.position.y - 0.8) < 1e-3, "kniet 40 cm tiefer");
@@ -51,7 +51,7 @@ test("FA-E-31: Ein Raumteil schickt es los, es läuft auf dem Boden zum Ende sei
 
 test("FA-E-31: Die Sohle jeder GLB steht genau dort, wo das Laufwerk sie rechnet, und Kolben zielen auf ihre Stange", () => {
   const asset = build(), walkers = createWalkers(room(DEF), createRoomFrame(FRAME), () => asset), w = walkers.all.get("wagen")!, at = new Vector3(), to = new Vector3();
-  walkers.sync(new Map([["wagen", { on: true, kneel: false }]]), false);
+  walkers.sync(new Map([["wagen", { on: true, kneel: false }]]), {});
   for (let i = 0; i < 300; i++) {
     walkers.update(1 / 60); walkers.apply(); asset.root.updateMatrixWorld(true);
     NAMES.forEach((n, k) => assert.ok(asset.node(`anchor:${n}-sohle`)!.getWorldPosition(at).distanceTo(w.legs[k]!.sole) < 1e-4, `${n} daneben um ${at.distanceTo(w.legs[k]!.sole)}`));
@@ -63,15 +63,36 @@ test("FA-E-31: Die Sohle jeder GLB steht genau dort, wo das Laufwerk sie rechnet
 
 test("FA-E-31: Laden stellt ans Ende, ohne Raumteil läuft es beim Betreten los, ohne Modell fährt nur der Kasten", () => {
   const asset = build(), walkers = createWalkers(room(DEF), createRoomFrame(FRAME), () => asset);
-  walkers.sync(new Map([["wagen", { on: true, kneel: false }]]), true); walkers.apply();
+  walkers.sync(new Map([["wagen", { on: true, kneel: false }]]), { snap: true }); walkers.apply();
   assert.equal(asset.root.position.x, 20);
-  walkers.sync(new Map(), true); walkers.apply();
+  walkers.sync(new Map(), { snap: true }); walkers.apply();
   assert.equal(asset.root.position.x, 0);
   const box: LoadedAsset = { root: new Group(), node: () => undefined, clips: [] }, grey = createWalkers(room(DEF), createRoomFrame(FRAME), () => box);
-  grey.sync(new Map(), true);
+  grey.sync(new Map(), { snap: true });
   for (let i = 0; i < 300; i++) grey.update(1 / 60);
   grey.apply();
   assert.ok(box.root.position.x > 5 && Math.abs(box.root.position.y - 0.5) < 0.1);
+});
+
+test("FA-E-31: Nach dem Überspringen einer Szene steht es am Ziel, was kein Raumteil schickt, läuft weiter", () => {
+  const asset = build(), walkers = createWalkers(room(DEF), createRoomFrame(FRAME), () => asset), on = new Map([["wagen", { on: true, kneel: true }]]);
+  walkers.sync(on, {}); walkers.update(1);
+  walkers.sync(on, { arrive: true }); walkers.apply();
+  assert.deepEqual([asset.root.position.x, walkers.all.get("wagen")!.kneeling], [20, 1]);
+  walkers.sync(new Map(), { snap: true }); walkers.update(1);
+  walkers.sync(new Map(), { arrive: true }); walkers.apply();
+  assert.ok(asset.root.position.x > 0 && asset.root.position.x < 2, `steht bei ${asset.root.position.x} m`);
+});
+
+test("FA-E-31: Ein Sprung um 8 s stellt es genau dorthin, wo es nach 8 s in Bildern steht", () => {
+  const ways = [[8], Array.from({ length: 480 }, () => 1 / 60)].map((frames) => {
+    const asset = build(), walkers = createWalkers(room(DEF), createRoomFrame(FRAME), () => asset);
+    walkers.sync(new Map([["wagen", { on: true, kneel: true }]]), {});
+    for (const sec of frames) walkers.update(sec);
+    walkers.apply();
+    return asset.root.position;
+  });
+  assert.ok(ways[0]!.x > 10 && ways[0]!.distanceTo(ways[1]!) < 1e-6, `${ways[0]!.x} statt ${ways[1]!.x} m`);
 });
 
 test("FA-E-31: Zwei Antriebe für dasselbe Ding ergänzen sich", () => {
@@ -81,12 +102,13 @@ test("FA-E-31: Zwei Antriebe für dasselbe Ding ergänzen sich", () => {
   assert.equal(walksOf([{ on: true, drive: { do: "show" } }]).size, 0);
 });
 
-test("FA-E-31: Die Prüfung nennt fehlende Knoten, falsche Verweise und Knien ohne Tiefe", () => {
+test("FA-E-31: Die Prüfung nennt fehlende Knoten, falsche Verweise, einen Weg ohne Länge und Knien ohne Tiefe", () => {
   const known = NAMES.flatMap((n) => [...["huefte", "schenkel", "schiene", "fuss"].map((p) => `pivot:${n}-${p}`), `anchor:${n}-sohle`]).concat("pivot:rumpf", "pivot:lampe");
   const check = (r: Room3D, nodes = known) => checkWalkers({ room: r, origins: new Map() } as unknown as ComposedRoom, new Map([["kiste", nodes]])).map((i) => i.code);
   assert.deepEqual(check(room(DEF)), []);
   assert.deepEqual(check(room(DEF), known.filter((n) => n !== "pivot:l2-fuss" && n !== "pivot:lampe")), ["walk.node-missing", "walk.node-missing"]);
   assert.deepEqual(check(room({ ...DEF, asset: "karren" })), ["room3d.ref-missing"]);
+  assert.deepEqual(check(room({ ...DEF, path: [[400, 20], [400, 20]] })), ["walk.path-empty"]);
   const upright = { ...DEF, kneel: undefined }, wants = (w: string) => ({ ...room(upright), parts: { da: { drives: [{ do: "walk", walker: w, kneel: true }] } } }) as unknown as Room3D;
   assert.deepEqual(check(wants("wagen")), ["walk.kneel-missing"]);
   assert.deepEqual(check(wants("wagn")), ["room3d.ref-missing"]);

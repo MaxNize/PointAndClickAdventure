@@ -76,8 +76,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.node-missing` | Knoten gibt es in keinem Asset des Raums. Offen, solange Assets fehlen |
 | `room3d.node-ambiguous` | Knoten gibt es in mehreren Assets des Raums. Auch Graukästen desselben Hotspots gehören in ein Asset |
 | `room3d.ref-missing` | Verweis ins Leere. Bei Licht, Effekt, Klang und Kamera offen |
-| `walk.node-missing` | Einem Bein im Modell fehlt ein Knoten, siehe [laufwerk.md](laufwerk.md#im-modell) |
-| `walk.kneel-missing` | `kneel` am Antrieb, aber nicht am Laufwerk |
+| `walk.node-missing`, `walk.kneel-missing`, `walk.path-empty` | Einem Bein im Modell fehlt ein Knoten, `kneel` fehlt am Laufwerk, oder der Weg hat keine Länge, siehe [laufwerk.md](laufwerk.md#regeln) |
 | `room3d.drive-type` | Antrieb `motion` und `pose` verwechselt |
 | `room3d.spin-timing` | Anlauf oder Auslauf widerspricht der `phase` |
 | `room3d.gear-source` | Zahnrad hängt an etwas, das sich nicht dreht |
@@ -164,7 +163,6 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | Codes | Bedeutung |
 |---|---|
 | `asset.load-failed`, `asset.unknown` | Asset lädt nicht (der Graukasten bleibt stehen) oder hat keinen Graukasten |
-| `walk.path-empty` | Der Weg eines Laufwerks hat keine Länge |
 | `stage.room-missing`, `stage.door-missing`, `stage.hotspot-missing`, `stage.rooms-overlap`, `transit.door-missing` | Raum, Tür oder Klickkörper fehlt, oder zwei Räume lägen übereinander |
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar |
 | `light.load-failed`, `light.file-broken`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt oder passt nicht zu einem Asset |

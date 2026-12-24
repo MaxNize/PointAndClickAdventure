@@ -77,8 +77,18 @@ test("FA-E-31: 30, 60 und 144 Bilder je Sekunde ergeben dieselbe Bewegung, Vorsp
   const a = at(60), jumped = createWalker(WALKER, HILLS);
   jumped.seek(5);
   for (const b of [at(30), at(144), jumped]) {
-    assert.ok(a.body.at.distanceTo(b.body.at) < 0.02, `Körper ${a.body.at.distanceTo(b.body.at)}`);
-    assert.ok(a.body.swings[0]!.distanceTo(b.body.swings[0]!) < 0.03, "Laterne");
+    assert.ok(a.body.at.distanceTo(b.body.at) < 1e-6, `Körper ${a.body.at.distanceTo(b.body.at)}`);
+    assert.ok(a.body.swings[0]!.distanceTo(b.body.swings[0]!) < 1e-6, "Laterne");
+  }
+});
+
+test("FA-E-31: Ungleich lange Bilder ruckeln nicht: Es kommt in jedem genau so weit, wie Zeit vergeht", () => {
+  const w = createWalker(WALKER, FLAT);
+  drive(w, 4, () => {});
+  for (let i = 0, x = w.body.x; i < 120; i++, x = w.body.x) {
+    const sec = [16.7, 15.1, 18.4, 33.3, 6.9][i % 5]! / 1000;
+    w.update(sec);
+    near(w.body.x - x, WALKER.speed * sec, 1e-4, `Bild ${i}`);
   }
 });
 

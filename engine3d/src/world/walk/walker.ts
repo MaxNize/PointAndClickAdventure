@@ -1,7 +1,7 @@
 // Etwas mit Beinen läuft einen Weg entlang, hält an und kniet sich hin. Hier kommt alles zusammen: Fußabdrücke (steps.ts),
 // Körper (body.ts) und Gelenke (leg.ts). Ohne Szene, also in Node prüfbar. In die Szene überträgt es world/walkers.ts.
 import { Quaternion, Vector3 } from "three";
-import { createBody, STEP, type BodyPose, type BodySpec, type Ground } from "./body.ts";
+import { createBody, type BodyPose, type BodySpec, type Ground } from "./body.ts";
 import { solveLeg, type LegAngles, type LegBuild } from "./leg.ts";
 import { createRoute, type RouteSpec } from "./route.ts";
 import { planSteps, type Footing, type Gait, type Stand } from "./steps.ts";
@@ -45,11 +45,11 @@ export function createWalker(spec: WalkerSpec, ground: Ground): Walker {
   const route = createRoute(spec), steps = planSteps(route, spec.legs, spec, spec), body = createBody(route, steps, spec.legs, ground, spec);
   const legs = spec.legs.map((): LegPose => ({ hip: 0, thigh: 0, shin: 0, miss: 0, shorter: 0, foot: new Quaternion(), sole: new Vector3(), joint: new Vector3(), planted: true }));
   const normal = new Vector3(), turn = new Quaternion(), q = new Quaternion(), back = new Quaternion(), local = new Vector3();
-  let owed = 0;
+  let time = 0;
 
   const slopeAt = (x: number, z: number) => normal.set(ground(x - SPAN, z) - ground(x + SPAN, z), 2 * SPAN, ground(x, z - SPAN) - ground(x, z + SPAN)).normalize();
   const poseLeg = (i: number) => {
-    const leg = spec.legs[i]!, out = legs[i]!, f = steps.at(i, body.time), u = f.swing, k = smooth(u), { before: a, after: b } = f;
+    const leg = spec.legs[i]!, out = legs[i]!, f = steps.at(i, time), u = f.swing, k = smooth(u), { before: a, after: b } = f;
     out.sole.set(a.x + (b.x - a.x) * k, 0, a.z + (b.z - a.z) * k);
     const floor = ground(out.sole.x, out.sole.z), level = ground(a.x, a.z) * (1 - k) + ground(b.x, b.z) * k;
     // Über eine Kuppe hinweg steigt der Fuß mit, statt sie zu streifen
@@ -64,21 +64,20 @@ export function createWalker(spec: WalkerSpec, ground: Ground): Walker {
   };
   const pose = () => { back.copy(body.pose.turn).invert(); for (let i = 0; i < legs.length; i++) poseLeg(i); };
   const run = (dtSec: number) => {
-    const from = body.time;
-    // Die Lage hängt nur von der Zahl der festen Stufen ab, der Rest wartet auf das nächste Bild.
-    owed += dtSec;
-    while (owed > STEP / 2) { body.step(); owed -= STEP; }
+    const from = time;
+    time += Math.max(0, dtSec);
+    body.to(time);
     pose();
-    return steps.landed(from, body.time);
+    return steps.landed(from, time);
   };
   pose();
   return {
     body: body.pose, legs, arrival: steps.seconds,
-    get time() { return body.time; },
+    get time() { return time; },
     get kneeling() { return body.kneeling; },
     update: run,
     kneel: (on) => body.kneel(on),
-    reset(to, knelt = false) { owed = 0; body.kneel(knelt); body.reset(to === "end" ? steps.seconds : 0, knelt); pose(); },
-    seek(t) { owed = 0; body.reset(0, false); run(t); },
+    reset(to, knelt = false) { time = to === "end" ? steps.seconds : 0; body.kneel(knelt); body.reset(time, knelt); pose(); },
+    seek(t) { time = 0; body.reset(0, false); run(t); },
   };
 }

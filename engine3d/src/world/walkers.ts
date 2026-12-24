@@ -1,7 +1,7 @@
 // Bringt ein laufendes Ding aus `walkers` in die Szene: liest die Maße der Beine aus der GLB, rechnet mit walk/walker.ts und
 // stellt die Knoten. Welche Knoten ein Bein hat, sagt die Namensregel in docs/vertrag/laufwerk.md. Fehlt das Modell noch
 // oder fehlen Knoten, fährt nur das ganze Asset den Weg entlang.
-import { MathUtils, Vector3, type Object3D } from "three";
+import { Vector3, type Object3D } from "three";
 import type { LoadedAsset } from "./assets.ts";
 import type { Room3D } from "./schema.ts";
 import { METERS_PER_UNIT, type RoomFrame } from "./roomFrame.ts";
@@ -89,11 +89,17 @@ function createRoomWalker(def: WalkerDef, asset: LoadedAsset, ground: Ground): R
 
 export type Walkers = {
   readonly all: ReadonlyMap<string, RoomWalker>;
-  /** Gleicht mit den Raumteilen ab. `snap` stellt sofort ans Ende oder an den Anfang. */
-  sync(wanted: ReadonlyMap<string, WalkState>, snap: boolean): void;
+  /**
+   * Gleicht mit den Raumteilen ab. `snap` stellt sofort ans Ende oder an den Anfang. `arrive` (Szene übersprungen) stellt ans
+   * Ende, was ein Raumteil losgeschickt hat, und lässt alles andere laufen.
+   */
+  sync(wanted: ReadonlyMap<string, WalkState>, how: { snap?: boolean; arrive?: boolean }): void;
   update(dtSec: number): void;
   apply(): void;
 };
+
+/** Nennt es kein Raumteil, läuft es beim Betreten von vorn los. */
+const LOOSE: WalkState = { on: true, kneel: false };
 
 export function createWalkers(room: Room3D, frame: RoomFrame, asset: (id: string) => LoadedAsset | undefined): Walkers {
   const ground: Ground = (x, z) => frame.floorAt([x / METERS_PER_UNIT, z / METERS_PER_UNIT]);
@@ -101,16 +107,15 @@ export function createWalkers(room: Room3D, frame: RoomFrame, asset: (id: string
   const running = new Set<string>();
   return {
     all,
-    sync(wanted, snap) {
+    sync(wanted, { snap, arrive }) {
       for (const [name, w] of all) {
-        // Nennt es kein Raumteil, läuft es beim Betreten von vorn los.
-        const driven = wanted.get(name), { on, kneel } = driven ?? { on: true, kneel: false };
-        if (snap || !on) w.reset(on && driven ? "end" : "start", on && kneel);
-        w.kneel(on && kneel);
+        const { on, kneel } = wanted.get(name) ?? LOOSE, sent = on && wanted.has(name);
+        if (snap || !on || (arrive && sent)) w.reset(sent ? "end" : "start", kneel);
+        w.kneel(kneel);
         if (on) running.add(name); else running.delete(name);
       }
     },
-    update(dtSec) { for (const name of running) all.get(name)!.update(MathUtils.clamp(dtSec, 0, 0.25)); },
+    update(dtSec) { for (const name of running) all.get(name)!.update(dtSec); },
     apply() { for (const w of all.values()) w.apply(); },
   };
 }

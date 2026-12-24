@@ -29,7 +29,11 @@ Für Dinge, die auf Beinen laufen: einen Weg entlang, anhalten, hinknien. Du nen
 | `kneel` | so tief (m) und so lange (s) kniet es sich hin | |
 | `swings` | was nachschwingt: Eigenschwingungen je Sekunde, Dämpfung, Schwerpunkt vom Gelenk aus (`arm`), größter Ausschlag in Grad. `hangs`: bleibt senkrecht | |
 
-**Zustand:** Der Antrieb `walk` an einem Raumteil oder Signal schickt es los. Am Ziel bleibt es stehen, mit `kneel` kniet es sich hin. Ist das Teil aus, steht es am Anfang. Nach dem Laden eines Spielstands steht es sofort am Ziel. Nennt es kein Antrieb, läuft es beim Betreten los.
+**Zustand:** Der Antrieb `walk` an einem Raumteil oder Signal schickt es los. Am Ziel bleibt es stehen, mit `kneel` kniet es sich hin. Ist das Teil aus, steht es am Anfang.
+
+- **Sofort am Ziel** steht es nach dem Laden eines Spielstands, beim Wiederkommen in den Raum und wenn jemand eine Szene überspringt.
+- **Ohne Antrieb** läuft es beim Betreten los, jedes Mal von vorn, sobald der Raum zu sehen ist. Das Überspringen einer Szene ändert daran nichts.
+- **Nimm ein Flag, das bleibt.** Setz es in der Szene mit `setFlag` und häng `walk` daran. An `szene.<id>` hängt es nur, solange die Szene läuft: Danach ist das Teil aus, und es spränge an den Anfang.
 
 **Sechs Beine:** Zwei Gruppen zu drei wechseln sich ab, vorn und hinten links mit der Mitte rechts. Kleine Unterschiede in der Gruppe (0, 0,025, 0,05) lassen die Tritte nacheinander klingen.
 

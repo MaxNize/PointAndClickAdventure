@@ -42,7 +42,7 @@ export const WALKER_DEFAULTS = { accelerate: 0.9, brake: 0.8, duty: DUTY, lift: 
 export const walkDrive = strict({ do: z.literal("walk"), walker: id, kneel: z.boolean().optional() });
 
 export type WalkerDef = z.infer<typeof walker>;
-/** Was die Raumteile gerade wollen, je Eintrag aus `walkers` */
+/** Was die Raumteile gerade wollen, je Eintrag aus `walkers`. `kneel` gibt es nur zusammen mit `on`. */
 export type WalkState = { on: boolean; kneel: boolean };
 
 type Entry = { on: boolean; drive: { do: string } };

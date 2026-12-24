@@ -18,6 +18,8 @@ import { loadAsset } from "../asset.ts";
 import { createField, fieldGround } from "./abendfeld.ts";
 
 type V3 = [number, number, number];
+/** So viele Sekunden vor dem Halt beginnt die Ansicht */
+const LAST_SEC = 25;
 /** Ort und Ziel vom Ding aus: x in Fahrtrichtung, z zur Kamera */
 type Shot = { from: V3; to: V3; fov: number };
 const SHOTS = {
@@ -86,7 +88,9 @@ async function start() {
   const step = (dt: number) => { clock += dt; walkers.update(dt); walkers.apply(); for (const s of sitting) s(dt); aim(); };
   const resize = () => { output[0] = canvas.clientWidth; output[1] = canvas.clientHeight; setOutputSize(renderer, ...output); camera.aspect = output[0] / output[1]; };
   resize(); window.addEventListener("resize", resize);
-  walkers.sync(new Map([["ding", { on: true, kneel: true }]]), false);
+  /** Wie im Spiel losgeschickt. Von einem langen Weg zeigt es nur das Ende, damit die Fahrt noch den Halt sieht. */
+  const send = () => { walkers.sync(new Map([["ding", { on: true, kneel: true }]]), {}); thing.seek(Math.max(0, thing.arrival - LAST_SEC)); };
+  send();
   step(0);
   scene.environment = new PMREMGenerator(renderer).fromScene(scene, 0, 0.1, 2000, { size: 256, position: new Vector3(asset.root.position.x, 4, 12) }).texture;
   scene.environmentIntensity = 0.55;
@@ -98,7 +102,7 @@ async function start() {
   return {
     info, output, setView(v: string) { view = v; aim(); },
     /** Vorwärts in kleinen Schritten, damit Bewegungsspuren und Glättung wie im Spiel sind, rückwärts von vorn */
-    setTime(t: number) { frozen = true; if (t < clock) { clock = 0; thing.reset("start"); walkers.sync(new Map([["ding", { on: true, kneel: true }]]), false); } while (clock < t - 1e-6) step(Math.min(1 / 60, t - clock)); aim(); },
+    setTime(t: number) { frozen = true; if (t < clock) { clock = 0; send(); } while (clock < t - 1e-6) step(Math.min(1 / 60, t - clock)); aim(); },
   };
 }
 

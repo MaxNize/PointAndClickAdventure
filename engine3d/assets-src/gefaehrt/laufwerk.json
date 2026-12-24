@@ -2,7 +2,7 @@
   "asset": "gefaehrt",
   "body": "pivot:gefaehrt-rumpf",
   "legs": { "gefaehrt-l1": 0.05, "gefaehrt-l2": 0.525, "gefaehrt-l3": 0, "gefaehrt-r1": 0.55, "gefaehrt-r2": 0.025, "gefaehrt-r3": 0.5 },
-  "path": [[-10800, 240], [-480, 240]],
+  "path": [[-20400, 240], [-480, 240]],
   "speed": 2.2,
   "moving": true,
   "stride": 1.64,
