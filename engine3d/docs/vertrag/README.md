@@ -16,9 +16,10 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 | einen Gegenstand fürs Inventar bauen | [gegenstand.md](gegenstand.md) |
 | eine Figur bauen oder einbinden | [figur.md](figur.md) |
 | Stimmung, Verwandlung, Flüssigkeit, Funken oder Dampf einsetzen | [effekte.md](effekte.md) |
+| etwas auf Beinen laufen lassen | [laufwerk.md](laufwerk.md) |
 | eine Zwischensequenz ins Bild setzen | [szene.md](szene.md) |
 | wissen, ob ein Raum zu teuer ist | [leistung.md](leistung.md) |
-| eine Fehlermeldung verstehen | [fehlercodes.md](fehlercodes.md) |
+| eine Fehlermeldung verstehen | [fehlercodes.md](fehlercodes.md), beim Bauen und im Browser [fehlercodes-betrieb.md](fehlercodes-betrieb.md) |
 
 Der Vertrag nennt die Regeln. Wie man etwas baut, steht in den Anleitungen daneben, zum Beispiel [Assets bauen](../assets-bauen.md) und [Licht und Bild](../licht-und-bild.md).
 
@@ -113,6 +114,6 @@ npm run check                    # alles
 ## Vertrag ändern
 
 1. Schema oder Prüfung ändern, dazu einen Test mit einer fehlerhaften Datei.
-2. Neuer Code? Dann in [fehlercodes.md](fehlercodes.md) eintragen. Sonst wird der Test rot.
+2. Neuer Code? Dann in [fehlercodes.md](fehlercodes.md) oder [fehlercodes-betrieb.md](fehlercodes-betrieb.md) eintragen. Sonst wird der Test rot.
 3. Text hier im selben Commit anpassen.
 4. Alte Dateien bleiben gültig. Neue Felder sind freiwillig. Geht das nicht, steigt `schemaVersion`.

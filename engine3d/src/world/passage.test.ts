@@ -68,6 +68,16 @@ test("FA-E-31: ist der neue Raum noch nicht vorgewärmt, bleibt es schwarz, vor 
   assert.deepEqual([cut.visible(), cut.look.exposure, cut.travel.waiting], [[HOF], 1, true]);
 });
 
+test("FA-E-31: Was ohne Raumteil läuft, geht erst los, wenn der neue Raum zu sehen ist, und dann ganz von vorn", (t) => {
+  const wagen = { asset: "probe-klingel", body: "pivot:x", legs: { a: 0, b: 0, c: 0 }, path: [[200, 400], [1000, 400]], speed: 1, stride: 1 };
+  const game = playPassages(t, { edit: (_hof, stube) => { stube.walkers = { wagen }; } }), { root } = game.stage.room(STUBE).asset("probe-klingel")!;
+  game.go(STUBE, "angekommen");
+  while (game.stage.active.id === HOF) game.frame(STEP);
+  assert.ok(root.position.x < 1.01, `ist im Dunkeln schon bis ${root.position.x} m gekommen`);
+  for (let i = 0; i < 50; i++) game.frame(STEP);
+  assert.ok(root.position.x > 1.2, `steht bei ${root.position.x} m`);
+});
+
 test("FA-E-31: ein Klick macht die Blende doppelt so schnell, und wer sofort weitergeht, sieht den Raum dazwischen nicht", (t) => {
   const fast = playPassages(t);
   fast.go(STUBE, "angekommen");
