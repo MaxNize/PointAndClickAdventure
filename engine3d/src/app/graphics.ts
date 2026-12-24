@@ -59,13 +59,16 @@ export function changeGraphics(now: GraphicsSettings, change: Partial<Omit<Graph
   return { ...next, preset: own ? "eigene" : next.base };
 }
 
+/** Teil der Bildkette, wenn er an ist: wie die Stufe ihn hat, sonst wie in Hoch */
+const part = <T>(on: boolean, own: T | null, full: T | null): T | null => (on ? own ?? full : null);
+
 /** Übersetzt die Einstellungen für die Bildkette. `antialias` erzwingt einen Kantenfilter, nur für Vergleiche. */
 export function qualityOf(s: GraphicsSettings, antialias?: Antialias | "aus"): Quality {
   const base = QUALITY[s.base], { hoch } = QUALITY;
   return {
     ...base, renderScale: UPSCALE[s.upscale], antialias: antialias && antialias !== "aus" ? antialias : base.antialias, sunShadow: QUALITY[s.shadows].sunShadow,
-    ao: s.indirect === "aus" ? null : (base.ao ?? hoch.ao), godrays: s.godrays ? (base.godrays ?? hoch.godrays) : null,
-    bloom: s.bloom ? (base.bloom ?? hoch.bloom) : null, dof: s.dof, ssr: s.ssr, floor: s.floor ? (base.floor ?? hoch.floor) : null, contact: s.contact, motion: s.motion,
+    ao: part(s.indirect !== "aus", base.ao, hoch.ao), godrays: part(s.godrays, base.godrays, hoch.godrays),
+    bloom: part(s.bloom, base.bloom, hoch.bloom), floor: part(s.floor, base.floor, hoch.floor), dof: s.dof, ssr: s.ssr, contact: s.contact, motion: s.motion,
   };
 }
 

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { Group, Mesh } from "three/webgpu";
+import { polishShell } from "../materials/floorPolish.ts";
 import { composeRooms } from "./room3d.ts";
 import { worlds } from "./testWorld.ts";
 
@@ -26,4 +28,11 @@ test("FA-E-33: Falsche Werte und ein zweiter Eintrag sind Fehler", () => {
 
 test("FA-E-33: In der Demo spiegelt nur die Rotunde, alle anderen Böden bleiben, wie sie sind", () => {
   assert.deepEqual([...worlds.values()].filter((w) => w.floor).map((w) => w.id), ["foyer"]);
+});
+
+test("FA-E-33: Die Politur steht an jedem Netz der Hülle, ohne `floor` als 0, an anderen Assets gar nicht", () => {
+  const polishOf = (room: Parameters<typeof polishShell>[0], asset: string) => { const mesh = new Mesh(); polishShell(room, asset, new Group().add(mesh)); return mesh.userData; };
+  assert.deepEqual(polishOf({ id: "foyer", floor: { polish: 0.8 } }, "foyer-huelle"), { polish: 0.8, wiped: 0 });
+  assert.deepEqual(polishOf({ id: "buehne" }, "buehne-huelle"), { polish: 0, wiped: 0 });
+  assert.deepEqual(polishOf({ id: "foyer", floor: { polish: 0.8 } }, "foyer-vitrine"), {});
 });

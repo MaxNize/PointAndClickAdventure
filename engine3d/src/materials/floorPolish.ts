@@ -7,6 +7,11 @@ import { polished } from "./switches.ts";
 
 const ofMesh = (key: string): F => uniform(0).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData[key] as number | undefined) ?? 0) as unknown as F;
 
+/** Schreibt die Politur des Raums an jedes Netz seiner Hülle. Andere Assets bleiben, wie sie sind. */
+export function polishShell({ id, floor: finish }: { id: string; floor?: { polish: number; wiped?: number | undefined } }, asset: string, root: Object3D): void {
+  if (asset === `${id}-huelle`) root.traverse((o) => Object.assign(o.userData, { polish: finish?.polish ?? 0, wiped: finish?.wiped ?? 0 }));
+}
+
 /** Politur, 0 bis 1. Wie stark eine einzelne Stelle spiegelt, sagt `floorMap` in render/floorMap.ts. */
 export const floorPolish = (): F => ofMesh("polish").mul(polished) as F;
 

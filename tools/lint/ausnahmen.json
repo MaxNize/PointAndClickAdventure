@@ -364,7 +364,7 @@
         "Async function 'startGame'": [24],
         "Arrow function": [12]
       },
-      "max-lines": 230
+      "max-lines": 228
     },
     "engine3d/src/features/director/dialog.test.ts": {
       "complexity": {
@@ -578,11 +578,6 @@
         "Arrow function": [22, 14]
       }
     },
-    "engine3d/src/render/chain.ts": {
-      "complexity": {
-        "Function 'buildChain'": [11]
-      }
-    },
     "engine3d/src/render/grade.ts": {
       "complexity": {
         "Function 'between'": [13]
@@ -599,7 +594,7 @@
       }
     },
     "engine3d/src/render/pipeline.ts": {
-      "max-lines": 268
+      "max-lines": 259
     },
     "engine3d/src/render/shadowCache.ts": {
       "complexity": {
@@ -771,13 +766,12 @@
       "max-lines": 221
     },
     "engine3d/src/world/schema.ts": {
-      "max-lines": 300
+      "max-lines": 286
     },
     "engine3d/src/world/stage.ts": {
       "complexity": {
         "Function 'createStage'": [18]
-      },
-      "max-lines": 207
+      }
     },
     "engine3d/src/world/testMeshes.ts": {
       "complexity": {

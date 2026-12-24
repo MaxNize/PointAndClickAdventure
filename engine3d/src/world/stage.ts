@@ -2,6 +2,7 @@
 // oder ihr Graukasten da, der Rest des Codes merkt den Unterschied nicht.
 import { Group, type Light, type LightsNode, type Material, type Mesh, type Object3D } from "three/webgpu";
 import { lights as lightsNode } from "three/tsl";
+import { polishShell } from "../materials/floorPolish.ts";
 import { createLibrary } from "../materials/library.ts";
 import { createDriveTarget } from "./applyDrives.ts";
 import { createChanges } from "./changes.ts";
@@ -16,6 +17,7 @@ import { createGreyLights } from "./greyLight.ts";
 import { doorBetween, overlapping } from "./doors.ts";
 import { buildGreyOutline } from "./greyOutline.ts";
 import { buildGrey, buildSharedGrey, standAt } from "./greyRoom.ts";
+import { lazy } from "./lazy.ts";
 import { createLiquid, type Liquid } from "./liquids.ts";
 import { buildGreyShell } from "./greyShell.ts";
 import { visibleParts } from "./roomChecks.ts";
@@ -32,16 +34,6 @@ const SHARED = "shared";
 export const DOORS = "doors";
 /** Räume mit eigener rechteckiger Schale (Fenster, Schnittkanten), alle anderen folgen ihrem Umriss */
 const PLAIN = ["werkstatt", "maschinenraum"];
-
-/** Baut fehlende Einträge beim ersten Zugriff. */
-function lazy<V>(make: (key: string) => V) {
-  const map = new Map<string, V>();
-  return (key: string): V => {
-    let v = map.get(key);
-    if (v === undefined) map.set(key, (v = make(key)));
-    return v;
-  };
-}
 
 export function createStage({ scene, content, worlds, assets, looks = new Map(), onHit }: StageOptions): Stage {
   const groups = lazy(() => { const node: LightsNode = lightsNode([]); return { kit: createGreyKit(), root: new Group(), lights: [] as readonly Light[], node, bound: new Set<Material>(), library: createLibrary({ lights: node }) }; });
@@ -139,7 +131,7 @@ export function createStage({ scene, content, worlds, assets, looks = new Map(),
       group.add(asset.root);
       if (built) pour(asset, [world]);
       place(asset, id);
-      if (a.id === `${id}-huelle`) asset.root.traverse((o) => Object.assign(o.userData, { polish: world.floor?.polish ?? 0, wiped: world.floor?.wiped ?? 0 }));
+      polishShell(world, a.id, asset.root);
     }
     scene.add(group);
     const node = (name: string) => { for (const asset of placed.values()) { const o = asset.node(name); if (o) return o; } return undefined; };

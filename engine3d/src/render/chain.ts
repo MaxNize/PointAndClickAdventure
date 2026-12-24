@@ -11,9 +11,8 @@ import { createSmoothing, type Smoothing } from "./antialias.ts";
 import type { Controls } from "./controls.ts";
 import { SwitchableDof } from "./dof.ts";
 import { ContactNode, type ContactSource } from "./contact.ts";
-import { FloorMirrorNode, type FloorEffects, type FloorSource } from "./floorMirror.ts";
-import { FloorMotionNode } from "./floorMotion.ts";
-import { createMirror } from "./mirror.ts";
+import type { FloorEffects, FloorSource } from "./floorMirror.ts";
+import { createMirrorStep, mirrors } from "./mirrorStep.ts";
 import { MotionBlurNode, movingBlur, NO_BLUR, type MovingBlur } from "./motionBlur.ts";
 import type { Quality } from "./quality.ts";
 import { ShaftsNode, type ShaftSource } from "./shafts.ts";
@@ -53,7 +52,7 @@ export const chainKey = ({ ao: occlusion, godrays: rays, bloom: glow, dof: focus
   [occlusion, rays, glow, focus, mirror, floor, contact, motion].map((on) => (on ? 1 : 0)).join("") + antialias;
 
 /** Braucht die Kette die Normalen des Hauptpasses? */
-export const needsNormals = (q: Quality): boolean => q.ao !== null || q.ssr || q.floor !== null || q.contact;
+export const needsNormals = (q: Quality): boolean => q.ao !== null || mirrors(q) || q.contact;
 
 /** Der Weichzeichner baut sein Material nur einmal, aus demselben Grund wie `ShaftsNode.setup`. */
 export function buildOnce(node: BilateralBlurNode): BilateralBlurNode {
@@ -87,7 +86,8 @@ export function buildChain(options: ChainOptions): Chain {
   };
 
   let beauty: Node<"vec4"> = color;
-  let composed = false;
+  /** Weicht das Bild vom Hauptpass ab? Dann braucht es ein Zwischenbild. */
+  let composed = mirrors(quality);
   if (quality.ao) {
     const normal = sample((at) => unpackRGBToNormal(scenePass.getTextureNode("normal").sample(at)));
     const aoPass = own(ao(depth, normal, camera));
@@ -109,20 +109,8 @@ export function buildChain(options: ChainOptions): Chain {
     composed = true;
   }
   // Vor dem Dunst: Er steht vor den Flächen, nicht in ihnen.
-  let velocity = scenePass.getTextureNode("velocity"), mirrorFloor = (_warm: boolean) => {};
-  if (quality.ssr || quality.floor) {
-    const floor = quality.floor ? own(new FloorMirrorNode(scenePass, options.floor, options.floorEffects)) : undefined;
-    const mirror = createMirror({ color, depth, packed: scenePass.getTextureNode("normal"), camera, rays: quality.ssr, floor }), { node } = mirror;
-    if (node) { own(node); tuners.push((q) => { node.resolutionScale = q.renderScale * 0.5; }); }
-    if (floor) {
-      const moves = own(new FloorMotionNode(scenePass, floor, mirror.floorShare()));
-      tuners.push((q) => { if (q.floor) floor.scale = q.floor.scale; });
-      mirrorFloor = (warm) => { floor.warm = moves.warm = warm; };
-      if (!noTemporal) velocity = moves.getTextureNode();
-    }
-    beauty = vec4(mirror.over(beauty.rgb), beauty.a);
-    composed = true;
-  }
+  const mirror = createMirrorStep(options, { own, tuners });
+  beauty = mirror.over(beauty);
   if (quality.godrays) {
     const rays = own(new ShaftsNode(depth, camera as PerspectiveCamera, shafts));
     // Jedes Bild andere Schrittzahl: Die Abtastpunkte wandern, die Kantenglättung mittelt sie. Bei fester Zahl steht ein Muster im Dunst.
@@ -146,7 +134,7 @@ export function buildChain(options: ChainOptions): Chain {
   let result: Node<"vec4"> = image;
   let smoothing: Smoothing | undefined, seen: Node<"vec4"> = image, blur = NO_BLUR;
   if (!noTemporal) {
-    ({ smoothing, blur } = smoothed(image, velocity, options, own));
+    ({ smoothing, blur } = smoothed(image, mirror.velocity(), options, own));
     result = smoothing.image;
     // Im letzten Durchgang gerechnet, ohne eigenen in Ausgabegröße. Das Leuchten nimmt das scharfe Bild, es ist ohnehin weich.
     seen = blur.over(result, smoothing.at);
@@ -161,5 +149,5 @@ export function buildChain(options: ChainOptions): Chain {
   const output = debug === "velocity" ? vec4(scenePass.getTextureNode("velocity").rg.abs().mul(60), 0, 1) : vec4(result.rgb.mul(edge).mul(controls.exposure), 1);
   const tune = (q: Quality) => { for (const set of tuners) set(q); };
   tune(quality);
-  return { output, tune, beforeRender: (warm) => { march(warm); touch(warm); mirrorFloor(warm); blur.warm(warm); }, cut: () => smoothing?.cut(), ready: () => smoothing?.ready() ?? true, dispose() { for (const node of disposables) node.dispose?.(); } };
+  return { output, tune, beforeRender: (warm) => { march(warm); touch(warm); mirror.warm(warm); blur.warm(warm); }, cut: () => smoothing?.cut(), ready: () => smoothing?.ready() ?? true, dispose() { for (const node of disposables) node.dispose?.(); } };
 }

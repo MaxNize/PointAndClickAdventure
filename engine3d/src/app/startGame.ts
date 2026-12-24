@@ -3,7 +3,7 @@ import { Color, PerspectiveCamera, Scene } from "three/webgpu";
 import built, { lights } from "virtual:built-assets";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
-import { createPick, shownHotspots } from "../input/pick.ts";
+import { createPick, createToScreen, shownHotspots } from "../input/pick.ts";
 import { STAGES } from "../materials/night.ts";
 import { setPatterns } from "../materials/patterns.ts";
 import { NEUTRAL } from "../render/grade.ts";
@@ -205,19 +205,13 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   };
   requestAnimationFrame(loop);
 
-  const point = camera.position.clone();
   return {
     ctx, info, actors, transit, warmup, surface, highlight, rebuild, player, output: () => output,
     pickAt: createPick({
       camera, rect: () => canvas.getBoundingClientRect(), room: () => ({ frame: stage.active.frame, height: clearHeight(stage.active.world.frame), annex: stage.active.world.annex }),
       actors: actors.targets, hotspots: () => shownHotspots(stage.active, runtime.state),
     }),
-    toScreen(world) {
-      point.copy(world).project(camera);
-      if (point.z > 1 || point.z < -1) return undefined;
-      const r = canvas.getBoundingClientRect();
-      return { x: r.left + ((point.x + 1) / 2) * r.width, y: r.top + ((1 - point.y) / 2) * r.height };
-    },
+    toScreen: createToScreen(camera, () => canvas.getBoundingClientRect()),
     onFrame(listener) { listeners.add(listener); return () => void listeners.delete(listener); },
     setMeter(next) { meter = next; return () => { if (meter === next) meter = undefined; }; },
     setShot(look) { shot = look; },

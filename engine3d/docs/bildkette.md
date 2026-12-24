@@ -159,7 +159,7 @@ Räume ohne Hauptlicht zeichnen keinen der drei Durchgänge. Sobald ein Raum ein
 
 ## Spiegelnder Boden
 
-Wo ein Raum `floor` nennt ([Raum](vertrag/raum.md#polierter-boden)), zeichnet `src/render/floorMirror.ts` ihn ein zweites Mal, von unter dem Boden aus, mit allen Figuren. Strahlen durch das Bild (SSR) finden nur, was im Bild steht: Aus Standhöhe sind das Beine, bei flacher Kamera reißt die Spiegelung in Fetzen.
+Wo ein Raum `floor` nennt ([Raum](vertrag/raum.md#polierter-boden)), zeichnet `src/render/floorMirror.ts` ihn ein zweites Mal, von unter dem Boden aus, mit allen Figuren. Strahlen durch das Bild (SSR) finden nur, was im Bild steht (`mirrorStep.ts` hängt beides in die Kette): Aus Standhöhe sind das Beine, bei flacher Kamera reißt die Spiegelung in Fetzen.
 
 - **Keine neuen Programme:** Gespiegelt wird die Kamera, nicht der Raum. Dreht man zusätzlich ihre x-Achse um, ist es wieder eine reine Drehung (`floorEye.ts`), und das Bild steht nur seitenverkehrt. Mit gleichen Zielen, gleichem `mrt()` und gleicher Ruftiefe findet three die Programme des Hauptpasses wieder.
 - **Nahebene auf dem Boden:** Die Projektion ist schräg, sonst verdeckte alles unter dem Boden das Spiegelbild. Wer aus dieser Tiefe einen Abstand rechnet, nimmt den Kehrwert der Projektion (`getViewPosition`), nicht `cameraNear` und `cameraFar`.
@@ -189,4 +189,4 @@ Auf flach gesehenen Böden und Wänden deckt ein Bildpunkt einen langen, schmale
 - **Der Knoten `velocity` bleibt der von three.** Die Kantenglättung setzt an ihm die Projektion ohne Versatz, und er merkt sich die Matrizen des vorigen Bildes. `velocity.ts` ersetzt nur seine Rechnung.
 - **Tiefe nur über `pipeline.sceneDepth` lesen, nie über `scenePass.getTextureNode("depth")`.** Der Knoten des Passes zieht den Hauptpass mit. Benutzt ihn ein Durchgang vor der Bildkette, wird die Szene ohne den Versatz für die Kantenglättung gezeichnet, und alle Kanten werden treppig.
 - **Ein Durchgang, der nicht in jedem Raum läuft, baut sein Material nur einmal.** three ruft `setup()` jedes Mal auf, wenn ein Leser des Bildes neu entsteht, auch noch im Bild nach dem Aufwärmen. Ein neues Material wirft dann das fertige Programm weg, obwohl der Shader Zeichen für Zeichen derselbe ist, und der Neubau fällt in die nächste Fahrt. Mehr Aufwärmbilder verschieben das nur. Muster: `ShaftsNode.setup`, `buildOnce` in `chain.ts`.
-- **Neuer Effekt:** in `chain.ts` einhängen, in `chainKey` aufnehmen, Werte über `tuners` setzen.
+- **Neuer Effekt:** in `chain.ts` einhängen, in `chainKey` aufnehmen, Werte über `tuners` setzen. Hat er mehrere Teile, bekommt er eine eigene Datei wie `mirrorStep.ts`. Was das Spiel je Bild ansagt (Licht, Boden), gehört in `sources.ts`.

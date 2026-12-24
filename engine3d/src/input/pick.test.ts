@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BoxGeometry, PerspectiveCamera } from "three/webgpu";
+import { BoxGeometry, PerspectiveCamera, Vector3 } from "three/webgpu";
 import type { Room } from "@engine/core/schema/index.ts";
 import { content, newRuntime } from "../world/testWorld.ts";
 import { targetBody } from "../world/greyAsset.ts";
 import { createRoomFrame } from "../world/roomFrame.ts";
-import { createPick, shownHotspots } from "./pick.ts";
+import { createPick, createToScreen, shownHotspots } from "./pick.ts";
 
 /** Zwei Ziele hintereinander in der Bildmitte: vorn die Klappe, die es erst mit dem Flag gibt, dahinter die Truhe */
 function scene() {
@@ -23,4 +23,12 @@ test("FA-E-36: ein verborgener Hotspot schluckt keinen Klick, dahinter trifft ma
   assert.equal(hit(), "truhe");
   state.flags.add("probe.klappe");
   assert.equal(hit(), "klappe");
+});
+
+test("FA-E-36: `toScreen` legt Punkte der Welt auf ihre Stelle im Fenster, hinter der Kamera gibt es keine", () => {
+  const camera = new PerspectiveCamera(90, 2, 0.1, 60), toScreen = createToScreen(camera, () => ({ left: 10, top: 20, width: 200, height: 100 }));
+  camera.updateMatrixWorld(true);
+  const at = toScreen(new Vector3(1, 1, -2))!;
+  assert.deepEqual([Math.round(at.x), Math.round(at.y)], [135, 45]);
+  assert.equal(toScreen(new Vector3(0, 0, 2)), undefined);
 });
