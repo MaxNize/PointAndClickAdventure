@@ -9,5 +9,7 @@ export const createControls = (sun?: DirectionalLight) => ({
   /** Farbe des Dunsts, Vorgabe Sonnenfarbe. Röter als die Sonne, sonst wirkt er über Violett oliv. */
   godrayColor: uniform(sun ? sun.color.clone() : new Color(1, 1, 1)),
   vignette: uniform(0.35),
+  /** Bewegungsunschärfe: Verschlusszeit geteilt durch die Zeit seit dem vorigen Bild (`shutterShare`). 0 schaltet sie ab, ohne neues Programm. */
+  shutter: uniform(0),
 });
 export type Controls = ReturnType<typeof createControls>;
