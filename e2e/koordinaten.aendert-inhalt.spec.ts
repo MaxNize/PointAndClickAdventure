@@ -8,14 +8,13 @@ import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { readJson, readJsonWhenComplete } from "./helpers/werte";
 
 type Pt = [number, number];
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const CONTENT = "e2e/fixtures/content/";
 const ROOM_FILE = fileURLToPath(new URL("fixtures/content/rooms/testraum/room.json", import.meta.url));
 const CHARACTER_FILE = fileURLToPath(new URL("fixtures/content/characters/figur-a/character.json", import.meta.url));
-
-const readJson = <T>(file: string) => JSON.parse(fs.readFileSync(file, "utf8")) as T;
 
 /** Zeilen von `git status --porcelain`, einzelne Dateien statt Ordner. */
 const gitStatus = () =>
@@ -92,7 +91,7 @@ test("FA-DEV-10: Polygonpunkt im Raum-Overlay verschieben und speichern → room
     // Im Panel suchen: Unten rechts steht auch der Knopf „Speichern“ für den Spielstand (FA-E-21).
     await page.getByTestId("room-overlay-panel").getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByTestId("room-overlay-status")).toHaveText(/^Gespeichert: content\/rooms\/testraum\/room\.json/);
-    await expect.poll(() => readJson<Room>(ROOM_FILE).walkable.outer[0]).toEqual(CORNER);
+    await expect.poll(() => readJsonWhenComplete<Room>(ROOM_FILE)?.walkable.outer[0]).toEqual(CORNER);
     expectValidAndInside(before);
     expect(pageErrors).toEqual([]);
   });
@@ -133,7 +132,7 @@ test("FA-DEV-10: Drehpunkt in der Figuren-Vorschau verschieben und speichern →
 
     const before = gitStatus();
     await editor.getByRole("button", { name: "Drehpunkte speichern" }).click();
-    await expect.poll(() => readJson<Character>(CHARACTER_FILE).pivots.side!.kopf).toEqual(PIVOT);
+    await expect.poll(() => readJsonWhenComplete<Character>(CHARACTER_FILE)?.pivots.side!.kopf).toEqual(PIVOT);
     await expect(editor.locator("[data-pivot-status]")).toHaveText(/^Gespeichert: content\/characters\/figur-a\/character\.json/);
     // Hot Reload: Die Vorschau übernimmt den gespeicherten Drehpunkt ohne Neuladen, der Entwurf ist leer.
     await expect(grip).toHaveAttribute("data-pivot-state", "set");
