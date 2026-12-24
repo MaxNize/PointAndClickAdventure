@@ -1,6 +1,6 @@
 # Herkunft: Domus Lignum
 
-Gelieferte Figur von Benedict, unverändert übernommen am 24.12.2026 mit `npm run figur`. Die Dateien hier ändert niemand von Hand: Passen sie nicht zu den Summen, bricht der Bau ab (`figure.source-changed`). Anpassungen stehen in `../anpassung.json`, eine neue Fassung kommt wieder mit `npm run figur` herein.
+Gelieferte Figur von Benedict, dem Autor der Figur. Unverändert übernommen am 24.12.2026 mit `npm run figur`. Die Dateien hier ändert niemand von Hand: Passen sie nicht zu den Summen, bricht der Bau ab (`figure.source-changed`). Anpassungen stehen in `../anpassung.json`, eine neue Fassung kommt wieder mit `npm run figur` herein.
 
 | Datei | SHA-256 |
 |---|---|
