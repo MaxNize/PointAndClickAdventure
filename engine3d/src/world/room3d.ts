@@ -1,6 +1,7 @@
 // Setzt world3d/<raum>/base.json und alle Fragmente daneben zu einem Raum zusammen. Reine Funktion: Der Browser liefert
 // die Dateien über worldFiles.ts, Node über tools/world3d/readWorld.mjs. Nichts wird überschrieben, Doppeltes ist ein Fehler.
 import { annexIssues } from "./annexIssues.ts";
+import { openIssues } from "./openIssues.ts";
 import { fromZod, suggest, type Issue } from "./issues.ts";
 import { baseSchema, fragmentSchema, SECTIONS, type Look, type Room3D, type Section } from "./schema.ts";
 import { SHARED } from "./stock.ts";
@@ -44,7 +45,7 @@ function composeRoom(id: string, paths: string[], files: Readonly<Record<string,
   const twice = base.data.assets.map((a) => a.id).filter((a, i, all) => all.indexOf(a) !== i);
   for (const a of twice) issues.push({ level: "error", code: "room3d.duplicate-key", file: baseFile, path: "assets", message: `Asset „${a}“ steht zweimal in der Liste` });
 
-  const { schemaVersion, frame, assets, doors = {}, annex } = base.data;
+  const { schemaVersion, frame, assets, doors = {}, passages, annex } = base.data;
   const sections = Object.fromEntries(SECTIONS.map((s) => [s, {}])) as Record<Section, Record<string, Record<string, unknown>>>;
   const origins = new Map<string, string>();
   const single: { look?: Look; mood?: string } = {};
@@ -81,8 +82,8 @@ function composeRoom(id: string, paths: string[], files: Readonly<Record<string,
     issues.push({ level: "error", code: "room3d.hotspot-unknown", file, path: `hotspots.${name}`, message: `${baseFile} kennt diesen Hotspot nicht. ${suggest(name, Object.keys(base.data.hotspots ?? {}))}` });
     delete sections.hotspots[name];
   }
-  const room = { schemaVersion, id, frame, assets, doors, ...(annex && { annex }), ...sections, ...single } as Room3D;
-  issues.push(...annexIssues(room, origins, baseFile));
+  const room = { schemaVersion, id, frame, assets, doors, passages, ...(annex && { annex }), ...sections, ...single } as Room3D;
+  issues.push(...annexIssues(room, origins, baseFile), ...openIssues(room, baseFile));
   return { room, origins };
 }
 

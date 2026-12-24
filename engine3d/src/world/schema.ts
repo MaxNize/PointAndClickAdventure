@@ -5,7 +5,9 @@ import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, point, positive } from "@engine/core/schema/common.ts";
 import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
+import { floorArea, ring } from "./floorSchema.ts";
 import { greyList } from "./greySchema.ts";
+import { open, passages, type Passage } from "./passageSchema.ts";
 import { isConvex } from "./roomShape.ts";
 import { strict } from "./strict.ts";
 import { walkDrive, walker } from "./walkerSchema.ts";
@@ -224,20 +226,13 @@ const mood = id.optional();
 
 const asset = strict({ id, at: point.optional(), elevation: number.optional(), rotationY: number.optional(), fade: z.boolean().optional(), grey: greyList.optional() });
 
-const ring = z.array(point).min(3);
-/** Bodenfläche: feste Höhe `h` oder Rampe von `from` nach `to` entlang y. Ohne `area` gilt sie im ganzen Raum. `steps`: als Treppe gezeichnet. */
-const floorArea = strict({
-  area: ring.optional(), h: number.optional(),
-  from: strict({ y: number, h: number }).optional(), to: strict({ y: number, h: number }).optional(), steps: positive.int().optional(),
-}).refine((f) => (f.h === undefined) === (f.from !== undefined && f.to !== undefined) && (f.from === undefined) === (f.to === undefined), "braucht entweder „h“ oder „from“ und „to“")
-  .refine((f) => f.from === undefined || f.from.y !== f.to?.y, "die Rampe braucht zwei verschiedene y")
-  .refine((f) => f.steps === undefined || f.from !== undefined, "„steps“ braucht eine Rampe");
-const frame = strict({
+export const frame = strict({
   position: vec3, rotationY: number, height: positive,
   /** Raumfläche in Einheiten des Grundrisses, Vorgabe 1920 × 1080 */
   outline: ring.refine((r) => isConvex(r as [number, number][]), "der Umriss muss konvex sein").optional(),
   /** Die erste passende Fläche gilt, daneben liegt der Boden auf 0. */
   floor: z.array(floorArea).min(1).optional(),
+  open: open.optional(),
 });
 
 /**
@@ -264,7 +259,7 @@ const annex = strict({
 const door = strict({ asset: id, leaf: number, open: z.boolean().optional(), side: z.union([z.literal(1), z.literal(-1)]).optional() });
 
 export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.optional(), mood, ...entries });
-export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), annex: z.record(id, annex).optional(), look: look.optional(), mood, ...entries });
+export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), passages, annex: z.record(id, annex).optional(), look: look.optional(), mood, ...entries });
 
 export type Vec3 = z.infer<typeof vec3>;
 export type Ease = z.infer<typeof ease>;
@@ -279,7 +274,7 @@ export type Light = z.infer<typeof light>; export type Emitter = z.infer<typeof 
 export type SoundDef = z.infer<typeof sound>;
 export type RoomCamera = z.infer<typeof camera>; export type DoorDef = z.infer<typeof door>;
 export type Annex = z.infer<typeof annex>;
-export type FloorArea = z.infer<typeof floorArea>;
+export type { FloorArea } from "./floorSchema.ts";
 /** Eine Flüssigkeit im Raum oder an einer Figur, dort mit `mesh` und dem Gelenk als `node` (src/world/liquids.ts) */
 export type LiquidDef = z.infer<typeof liquid> & { mesh?: string };
 export type FigureLiquid = NonNullable<z.infer<(typeof figureEffects)["liquids"]>>[number];
@@ -294,6 +289,8 @@ export type Room3D = {
   frame: z.infer<typeof frame>;
   assets: AssetPlacement[];
   doors: Record<string, DoorDef>;
+  /** Zielraum → Wechsel dorthin ohne Tür */
+  passages: Record<string, Passage>;
   /** nur vorhanden, wenn base.json einen nennt */
   annex?: Record<string, Annex>;
   hotspots: Record<string, HotspotDef>;

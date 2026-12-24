@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "pruefungsstueck",
+  "name": "Prüfungsstück",
+  "description": "Eine kleine Figur, ganz aus Kupfer.",
+  "type": "quest",
+  "maxCount": 1
+}

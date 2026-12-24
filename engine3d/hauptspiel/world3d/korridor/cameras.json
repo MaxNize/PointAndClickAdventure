@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "cameras": { "einfahrt": { "position": [ 9.9, 0.42, 8.2 ], "target": [ 7.4, 0.62, 0 ], "fov": 36 } }
+}
