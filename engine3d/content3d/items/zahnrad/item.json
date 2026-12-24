@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "zahnrad",
+  "name": "Zahnrad",
+  "description": "Ein Zahnrad aus dem Spender. Trocken wie ein Museumsvortrag am Montagmorgen.",
+  "type": "quest",
+  "maxCount": 3
+}

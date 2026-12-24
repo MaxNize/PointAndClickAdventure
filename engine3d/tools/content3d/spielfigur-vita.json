@@ -1,0 +1,80 @@
+{
+  "$kommentar": "Man spielt Vita: freigegebene Texte (erst Name und Anrede, dann eigene Sätze), in dieser Reihenfolge. Läuft nach ohne-gast.json. alt muss wörtlich stimmen.",
+  "ersetzen": [
+    { "datei": "game.json", "pfad": "player", "alt": "lio", "neu": "vita" },
+    {
+      "datei": "cutscenes/intro.json",
+      "pfad": "steps[6].text",
+      "alt": "Kassandra Kolben, Kuratorin. Sie sind der neue Volontär.",
+      "neu": "Kassandra Kolben, Kuratorin. Sie sind die neue Volontärin."
+    },
+    {
+      "datei": "cutscenes/intro.json",
+      "pfad": "steps[7].text",
+      "alt": "Lio. Was mache ich hier?",
+      "neu": "Vita. Und Sie sind Kupfer und Tinte. Was mache ich hier?"
+    },
+    {
+      "datei": "rooms/foyer/room.json",
+      "pfad": "hotspots.hotspot-tuer-maschinenraum.exit.else[1].text",
+      "alt": "Nur für Personal, junger Mann. Den Schlüssel hat Hubert. Die schlechte Laune auch.",
+      "neu": "Nur für Personal, junge Dame. Den Schlüssel hat Hubert. Die schlechte Laune auch."
+    },
+    {
+      "datei": "rooms/foyer/room.json",
+      "pfad": "hotspots.hotspot-tuer-maschinenraum.verbs.look[0].text",
+      "alt": "„Maschinenraum. Nur für Personal.“ Volontäre sind fast Personal. Fast.",
+      "neu": "„Maschinenraum. Nur für Personal.“ Volontärinnen sind fast Personal. Fast."
+    },
+    {
+      "datei": "rooms/werkstatt/room.json",
+      "pfad": "characters[1].give.oelkanne[0].then[2].text",
+      "alt": "Meine Kanne! Na gut, Junge. Der Maschinenraum ist offen. Fass nichts an. Oder fass alles an, ist mir auch egal.",
+      "neu": "Meine Kanne! Na gut, Mädchen. Der Maschinenraum ist offen. Fass nichts an. Oder fass alles an, ist mir auch egal."
+    },
+    {
+      "datei": "rooms/foyer/room.json",
+      "pfad": "characters[0].verbs.look[0].text",
+      "alt": "Kuratorin Kassandra Kolben. Klemmbrett, Bleistift im Haar, keine Zeit.",
+      "neu": "Kupfer und Tinte, dazu ein Bleistift im Haar. Eindeutig Frau Kolben. Keine Zeit."
+    },
+    {
+      "datei": "rooms/galerie/room.json",
+      "pfad": "characters[1].verbs.look[0].text",
+      "alt": "Hubert, der Hausmeister. Er fegt, als hätte der Boden ihm etwas getan.",
+      "neu": "Besenstroh und Bohnerwachs. Das ist Hubert, der Hausmeister. Er fegt, als hätte der Boden ihm etwas getan."
+    },
+    {
+      "datei": "rooms/galerie/room.json",
+      "pfad": "hotspots.hotspot-bueste.verbs.look[1].text",
+      "alt": "Er dreht den Kopf nach jedem, der vorbeigeht. Dabei ist er hohl, das ist nur seine Gussform.",
+      "neu": "Er dreht den Kopf nach jedem, der vorbeigeht. Innen hohl, nur eine Gussform."
+    },
+    {
+      "datei": "rooms/werkstatt/room.json",
+      "pfad": "hotspots.hotspot-fass.verbs.look[0].text",
+      "alt": "Ein Fass voll Funkenpulver. Es knistert leise, wie ein Kamin, der Geheimnisse hat.",
+      "neu": "Ein Fass voll Funkenpulver. Kohle, Schwefel, Salpeter. Es knistert, als wüsste es mehr Alchemie als ich."
+    },
+    {
+      "datei": "rooms/werkstatt/room.json",
+      "pfad": "hotspots.hotspot-siegelpresse.verbs.look[0].then[0].text",
+      "alt": "Die Siegelpresse stampft im Takt und sprüht Funken. Ein Raumteil mit Animation, sagt Kolben. Für mich ist es Liebe.",
+      "neu": "Die Siegelpresse stampft im Takt und sprüht Funken. Ein Raumteil mit Animation, sagt Frau Kolben. Ich sage: glückliches Eisen."
+    },
+    {
+      "datei": "rooms/maschinenraum/room.json",
+      "pfad": "hotspots.hotspot-kessel.verbs.look[0].else[0].text",
+      "alt": "Ein Kessel, der vor sich hin glüht. Er heizt mit Flags, die nie jemand liest.",
+      "neu": "Ein Kessel, der vor sich hin glüht. Mein eigener Kolben ist handlicher, aber er pfeift nicht."
+    },
+    {
+      "datei": "rooms/foyer/room.json",
+      "pfad": "hotspots.hotspot-brunnen.verbs.use[0].text",
+      "alt": "Ich wasche mir die Hände. Saubere Finger für saubere Klicks.",
+      "neu": "Ich wasche mir die Hände. Erste Regel im Labor, zweite Regel beim Klicken."
+    }
+  ],
+  "entfernen": [],
+  "dateien": []
+}

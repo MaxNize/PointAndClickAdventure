@@ -1,0 +1,61 @@
+{
+  "name": "engine3d",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "3D-Fassung der Demo „Das Kabinett der Kunststücke“.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "content3d": "node tools/content3d/derive-content.mjs",
+    "check": "node tools/check/run.mjs",
+    "test": "node tools/check/run.mjs test",
+    "assets": "node tools/assets/build.mjs",
+    "licht": "node --import ./tools/lib/alias.mjs tools/licht/build.ts",
+    "shot": "node tools/shots/shot.mjs",
+    "series": "node tools/shots/series.mjs",
+    "vergleich": "node tools/shots/vergleich.mjs",
+    "sheet": "node tools/shots/sheet.mjs",
+    "silhouette": "node --import ./tools/lib/alias.mjs tools/check/silhouette.ts",
+    "bench": "node tools/bench/bench.mjs",
+    "schaerfe": "node --import ./tools/lib/alias.mjs tools/schaerfe/run.mjs",
+    "e2e": "node e2e/play.mjs",
+    "e2e:ziele": "node e2e/targets.mjs",
+    "e2e:effekte": "node e2e/effekte.mjs",
+    "e2e:hitze": "node e2e/hitze.mjs",
+    "e2e:wandel": "node e2e/wandel.mjs",
+    "e2e:nachziehen": "node e2e/nachziehen.mjs",
+    "e2e:figuren": "node e2e/figures.mjs",
+    "e2e:schatten": "node e2e/shadows.mjs",
+    "e2e:laden": "node e2e/loading.mjs",
+    "e2e:oberflaeche": "node e2e/surface.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "@pmndrs/upscaler": "0.6.2",
+    "gsap": "3.15.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "saxes": "6.0.0",
+    "three": "0.188.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "manifold-3d": "4.0.0",
+    "playwright": "1.66.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5"
+  }
+}

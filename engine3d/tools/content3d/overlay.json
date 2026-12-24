@@ -1,0 +1,444 @@
+{
+  "$kommentar": "Einzige Quelle aller inhaltlichen Abweichungen vom Original: Texte der Galerie samt Ausflug ins Gemälde und ein Satz im Finale, dazu Vita als Gast in der Rotunde (README, „Fassungen“) und die Flags „kolben.vorgestellt“, „hubert.gesprochen“ und „vita.hat-gegruesst“ für die Stufen der Bekanntschaft (docs/figuren-bauen.md). Geometrie (auch die walkTo der Zwischensequenzen) steht in grundriss.json. alt muss wörtlich stimmen, sonst bricht derive-content ab. einfuegen setzt neu vor das genannte Listenelement, der Reihe nach: Pfade zählen den Stand davor. hotspotsNeu ergänzt Hotspots, die es im Original nicht gibt: { datei, id, hotspot, form }, form ist ein Rechteck { x, y, width, height } in der Zeichnung. walkTo und facing setzt grundriss.json.",
+  "behalten": {
+    "dateien": ["game.json", "walkthrough.json"],
+    "rooms": ["foyer", "galerie", "werkstatt", "buehne", "maschinenraum"],
+    "dialogs": ["hubert-werkstatt", "kolben-buehne", "kolben-foyer"],
+    "cutscenes": ["applaus", "finale", "hubert-rundgang", "intro", "theaterstueck"],
+    "characters": ["lio", "kolben", "hubert"],
+    "items": ["oelkanne", "zahnrad", "zahnrad-geoelt", "siegel", "funkenpulver"]
+  },
+  "ersetzen": [
+    {
+      "datei": "rooms/galerie/room.json",
+      "pfad": "onEnter[0].then",
+      "alt": [
+        { "type": "setFlag", "flag": "galerie.besucht" },
+        {
+          "type": "say",
+          "speaker": "kolben",
+          "text": "Willkommen im Saal der Tiefe! Hier zeigt die Engine, wie weit weg weit weg ist."
+        },
+        {
+          "type": "say",
+          "speaker": "kolben",
+          "text": "Gehen Sie ruhig nach hinten. Sie werden kleiner. Das ist Absicht, keine Sparmaßnahme."
+        },
+        { "type": "startCutscene", "cutscene": "hubert-rundgang" }
+      ],
+      "neu": [
+        { "type": "setFlag", "flag": "galerie.besucht" },
+        {
+          "type": "say",
+          "speaker": "kolben",
+          "text": "Willkommen im Saal der Tiefe! Hier zeigt die Engine, wie weit weg weit weg ist."
+        },
+        {
+          "type": "say",
+          "speaker": "kolben",
+          "text": "Gehen Sie ruhig nach hinten, es sind echte fünfzehn Meter. Geschrumpft wird hier niemand mehr, das war eine Sparmaßnahme."
+        },
+        {
+          "type": "say",
+          "speaker": "kolben",
+          "text": "Das große Gemälde dort hinten bitte nicht anfassen. Hineinsteigen steht nicht in der Hausordnung, das hat niemand kommen sehen."
+        },
+        { "type": "startCutscene", "cutscene": "hubert-rundgang" }
+      ]
+    },
+    {
+      "datei": "rooms/galerie/room.json",
+      "pfad": "hotspots.hotspot-schild-tiefe.verbs.look",
+      "alt": [
+        {
+          "type": "say",
+          "text": "„Saal der Tiefe. Je weiter hinten Sie stehen, desto kleiner zeichnet Sie die Engine: vorn 110 Prozent, hinten 45. Das heißt Tiefenskalierung, nicht Diät.“"
+        },
+        {
+          "type": "say",
+          "text": "„Klicken Sie ruhig auf Wand oder Decke. Die Engine schickt Sie zum nächsten begehbaren Punkt. Kletterkurse bieten wir nicht an.“"
+        }
+      ],
+      "neu": [
+        {
+          "type": "say",
+          "text": "„Saal der Tiefe: fünfzehn Meter, alle echt. Dass Sie hinten kleiner aussehen, heißt Entfernung, nicht Diät.“"
+        },
+        {
+          "type": "say",
+          "text": "„Exponat: Rahmen, Eiche, vergoldet. Das Bild darin ist begehbar. Bitte Füße abtreten, vorher und nachher.“"
+        },
+        {
+          "type": "say",
+          "text": "„Klicken Sie ruhig auf Wand oder Decke. Die Engine schickt Sie zum nächsten begehbaren Punkt. Kletterkurse bieten wir nicht an.“"
+        }
+      ]
+    },
+    {
+      "datei": "rooms/galerie/room.json",
+      "pfad": "hotspots.hotspot-gemaelde.verbs.look",
+      "alt": [
+        {
+          "type": "say",
+          "text": "„Fluchtpunkt“, Öl auf Leinwand. Drei Wanderer auf einem Weg. Der hinterste ist nicht klein, nur weit weg. Kenne ich."
+        },
+        {
+          "type": "say",
+          "text": "Exponat: hotspot.facing. Ich drehe mich brav zum Bild, weil es so in der room.json steht."
+        }
+      ],
+      "neu": [
+        {
+          "type": "say",
+          "text": "„Fluchtpunkt“, Öl auf vielen Leinwänden: Hinter dem Rahmen geht es vierzig Meter weiter. Drei Wanderer, alle gleich groß."
+        },
+        { "type": "say", "text": "Der hinterste ist nicht klein, nur weit weg. Kenne ich." },
+        {
+          "type": "say",
+          "text": "Exponat: hotspot.facing. Ich drehe mich brav zum Bild, weil es so in der room.json steht."
+        }
+      ]
+    },
+    {
+      "datei": "rooms/galerie/room.json",
+      "pfad": "hotspots.hotspot-vitrine-3.verbs.take[0].text",
+      "alt": "Nachmessen ist nicht nötig. Die Basislinie steht in der room.json: 930.",
+      "neu": "Nachmessen ist nicht nötig. Die Basislinie steht noch in der room.json: 930, nur fragt sie keiner mehr."
+    },
+    {
+      "datei": "rooms/galerie/room.json",
+      "pfad": "hotspots.hotspot-bueste.verbs.look",
+      "alt": [
+        {
+          "type": "say",
+          "text": "Professor Polygon, Erfinder der begehbaren Fläche. Sogar seine Nase hat nur drei Ecken."
+        }
+      ],
+      "neu": [
+        {
+          "type": "say",
+          "text": "Professor Polygon, Erfinder der begehbaren Fläche. Sogar seine Nase hat nur drei Ecken."
+        },
+        {
+          "type": "say",
+          "text": "Er dreht den Kopf nach jedem, der vorbeigeht. Dabei ist er hohl, das ist nur seine Gussform."
+        }
+      ]
+    },
+    {
+      "datei": "rooms/galerie/room.json",
+      "pfad": "hotspots.hotspot-bueste.verbs.use[0].text",
+      "alt": "Ich tätschle ihm den Kopf. Er bleibt steinern. Charakterfest, der Mann.",
+      "neu": "Ich will ihm den Kopf tätscheln und greife hinein. Tiefgründig, der Mann."
+    },
+    {
+      "datei": "cutscenes/hubert-rundgang.json",
+      "pfad": "steps[9].text",
+      "alt": "Sehen Sie? Eben stand er vor der Statue, jetzt steckt er dahinter. Das regelt die Basislinie.",
+      "neu": "Sehen Sie? Eben stand er vor der Statue, jetzt steckt er wirklich dahinter, ganz ohne Basislinie."
+    },
+    {
+      "datei": "cutscenes/finale.json",
+      "pfad": "steps[11].text",
+      "alt": "Alles, was Sie gesehen haben, ist JSON und SVG.",
+      "neu": "Alles, was Sie gesehen haben, ist JSON und SVG. Und neuerdings ziemlich rund."
+    },
+    { "datei": "cutscenes/finale.json", "pfad": "steps[15].ms", "alt": 1500, "neu": 900 },
+    {
+      "datei": "rooms/galerie/room.json",
+      "pfad": "hotspots.hotspot-gemaelde.verbs.use",
+      "alt": [
+        {
+          "type": "say",
+          "text": "Ich würde ja hineinspazieren. Aber der Weg endet am Fluchtpunkt, und der liegt außerhalb der begehbaren Fläche."
+        }
+      ],
+      "neu": [
+        {
+          "type": "if",
+          "cond": {
+            "flag": "galerie.im-bild-gewesen"
+          },
+          "then": [
+            {
+              "type": "say",
+              "text": "Noch eine Runde Abendsonne."
+            },
+            {
+              "type": "startCutscene",
+              "cutscene": "ins-bild"
+            }
+          ],
+          "else": [
+            {
+              "type": "say",
+              "text": "Die Schwelle ist niedrig, die Farbe ist trocken. Ich gehe mal hinein."
+            },
+            {
+              "type": "startCutscene",
+              "cutscene": "ins-bild"
+            },
+            {
+              "type": "setFlag",
+              "flag": "galerie.im-bild-gewesen"
+            },
+            {
+              "type": "say",
+              "text": "Hier riecht es nach Terpentin und Sommer."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "voranstellen": [
+    {
+      "datei": "rooms/werkstatt/room.json",
+      "pfad": "characters[1].verbs.talk",
+      "neu": [{ "type": "setFlag", "flag": "hubert.gesprochen" }]
+    }
+  ],
+  "anhaengen": [
+    {
+      "datei": "rooms/foyer/room.json",
+      "pfad": "characters",
+      "neu": [
+        {
+          "character": "vita",
+          "x": 0,
+          "y": 0,
+          "facing": "right",
+          "walkTo": { "x": 0, "y": 0 },
+          "visibleIf": {
+            "any": [
+              { "flag": "item.galerie.siegel.taken" },
+              { "flag": "siegel.werkstatt" },
+              { "flag": "siegel.buehne" },
+              { "flag": "siegel.maschinenraum" }
+            ]
+          },
+          "verbs": {
+            "look": [
+              {
+                "type": "say",
+                "text": "Eine junge Alchemistin mit Ballonmütze und Schutzbrille. Ihr Kolben leuchtet. Unsere Frau Kolben trägt nur ein Klemmbrett."
+              }
+            ],
+            "talk": [{ "type": "startDialog", "dialog": "vita-foyer" }]
+          },
+          "give": {
+            "funkenpulver": [
+              {
+                "type": "say",
+                "speaker": "vita",
+                "text": "Kohle, Schwefel, Salpeter. Sauber gemischt! Heb es fürs Finale auf."
+              }
+            ],
+            "siegel": [
+              {
+                "type": "say",
+                "speaker": "vita",
+                "text": "Schön schwer. Aber das gehört an die Tafel, nicht in meine Tasche."
+              }
+            ],
+            "oelkanne": [
+              {
+                "type": "say",
+                "speaker": "vita",
+                "text": "Maschinenöl. Damit machst du jemanden glücklich, nur nicht mich."
+              }
+            ],
+            "zahnrad": [
+              { "type": "say", "speaker": "vita", "text": "Behalte es. Ich habe schon genug, das klappert." }
+            ],
+            "zahnrad-geoelt": [
+              { "type": "say", "speaker": "vita", "text": "Behalte es. Ich habe schon genug, das klappert." }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "datei": "rooms/foyer/room.json",
+      "pfad": "onEnter",
+      "neu": [
+        {
+          "type": "if",
+          "cond": {
+            "all": [
+              {
+                "any": [
+                  { "flag": "item.galerie.siegel.taken" },
+                  { "flag": "siegel.werkstatt" },
+                  { "flag": "siegel.buehne" },
+                  { "flag": "siegel.maschinenraum" }
+                ]
+              },
+              { "not": { "flag": "foyer.vita-begruesst" } },
+              { "not": { "flag": "foyer.tor-offen" } }
+            ]
+          },
+          "then": [
+            { "type": "setFlag", "flag": "foyer.vita-begruesst" },
+            { "type": "playAnimation", "character": "vita", "animation": "winken" },
+            {
+              "type": "say",
+              "speaker": "vita",
+              "text": "Hallo! Wolle, Messing, ein Tropfen Öl. Du musst der Volontär sein."
+            }, { "type": "setFlag", "flag": "vita.hat-gegruesst" }
+          ]
+        }
+      ]
+    }
+  ],
+  "einfuegen": [
+    {
+      "datei": "cutscenes/intro.json",
+      "pfad": "steps[5]",
+      "neu": [{ "type": "setFlag", "flag": "kolben.vorgestellt" }]
+    },
+    {
+      "datei": "cutscenes/finale.json",
+      "pfad": "steps[16]",
+      "neu": [{ "type": "clearFlag", "flag": "foyer.vita-jubelt" }, { "type": "wait", "ms": 600 }]
+    },
+    {
+      "datei": "cutscenes/finale.json",
+      "pfad": "steps[14]",
+      "neu": [{ "type": "setFlag", "flag": "foyer.vita-jubelt" }]
+    }
+  ],
+  "hotspotsNeu": [
+    {
+      "datei": "rooms/galerie/room.json",
+      "id": "hotspot-rahmen-rueckseite",
+      "form": {
+        "x": 846,
+        "y": 508,
+        "width": 228,
+        "height": 10
+      },
+      "hotspot": {
+        "name": "Rückseite des Rahmens",
+        "walkTo": {
+          "x": 0,
+          "y": 0
+        },
+        "facing": "front",
+        "verbs": {
+          "look": [
+            {
+              "type": "say",
+              "text": "Von hier aus hängt der ganze Saal im Rahmen. Frau Kolben macht sich gut als Stillleben."
+            }
+          ],
+          "use": [
+            {
+              "type": "say",
+              "text": "Zurück ins Museum. Da ist wenigstens die Tapete trocken."
+            },
+            {
+              "type": "startCutscene",
+              "cutscene": "aus-dem-bild"
+            },
+            {
+              "type": "if",
+              "cond": {
+                "not": {
+                  "flag": "galerie.farbe-am-schuh"
+                }
+              },
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "galerie.farbe-am-schuh"
+                },
+                {
+                  "type": "say",
+                  "speaker": "kolben",
+                  "text": "Sie haben Farbe am Schuh. Macht nichts, das gilt jetzt als Leihgabe."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "datei": "rooms/galerie/room.json",
+      "id": "hotspot-wanderer-vorn",
+      "form": {
+        "x": 930,
+        "y": 432,
+        "width": 28,
+        "height": 56
+      },
+      "hotspot": {
+        "name": "Erster Wanderer",
+        "walkTo": {
+          "x": 0,
+          "y": 0
+        },
+        "facing": "left",
+        "verbs": {
+          "look": [
+            {
+              "type": "say",
+              "text": "Öl, dick aufgetragen. Er macht seit der Grundierung denselben Schritt."
+            }
+          ],
+          "talk": [
+            {
+              "type": "say",
+              "text": "Guten Abend. Ist es noch weit?"
+            },
+            {
+              "type": "wait",
+              "ms": 900
+            },
+            {
+              "type": "say",
+              "text": "…"
+            },
+            {
+              "type": "say",
+              "text": "Er überlegt noch. Seit ungefähr hundert Jahren."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "datei": "rooms/galerie/room.json",
+      "id": "hotspot-wanderer-mitte",
+      "form": {
+        "x": 966,
+        "y": 410,
+        "width": 22,
+        "height": 34
+      },
+      "hotspot": {
+        "name": "Zweiter Wanderer",
+        "walkTo": {
+          "x": 0,
+          "y": 0
+        },
+        "facing": "right",
+        "verbs": {
+          "look": [
+            {
+              "type": "say",
+              "text": "Genauso groß wie der erste. Der dritte auch, aber den hole ich nie ein: Der Weg endet am Fluchtpunkt, und der liegt außerhalb der begehbaren Fläche."
+            }
+          ],
+          "talk": [
+            {
+              "type": "say",
+              "text": "Er sieht nur die Sonne. Ich will nicht stören."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

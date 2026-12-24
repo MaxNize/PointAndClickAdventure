@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# GLB entstehen aus assets-src, das gebackene Licht liegt im Git (.gitattributes: LFS)
+assets-out/*
+!assets-out/licht/
+test-results/
+playwright-report/
+*.tsbuildinfo

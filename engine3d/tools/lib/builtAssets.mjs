@@ -1,0 +1,37 @@
+// Vite-Plugin: `import built from "virtual:built-assets"` liefert die Namen aller GLB in assets-out. So fragt die Seite
+// nie nach einer Datei, die es noch nicht gibt, und die Bühne zeigt für jedes fehlende Asset den Graukasten.
+import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+
+const ID = "virtual:built-assets", RESOLVED = `\0${ID}`;
+
+export const listBuilt = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".glb")).map((f) => f.slice(0, -4)).sort() : []);
+
+/** Je Raum mit Lichtdatei die Assets, deren GLB nicht mehr zu ihr passt (tools/licht). */
+export function listLights(dir) {
+  const folder = path.join(dir, "licht"), hash = (id) => { const file = path.join(dir, `${id}.glb`); return fs.existsSync(file) ? createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 16) : undefined; };
+  if (!fs.existsSync(folder)) return {};
+  return Object.fromEntries(fs.readdirSync(folder).filter((f) => f.endsWith(".json")).sort().map((f) => {
+    const { hashes } = JSON.parse(fs.readFileSync(path.join(folder, f), "utf8"));
+    return [f.slice(0, -5), Object.keys(hashes).filter((id) => hash(id) !== hashes[id])];
+  }));
+}
+
+export function builtAssets(dir) {
+  return {
+    name: "built-assets",
+    resolveId: (id) => (id === ID ? RESOLVED : undefined),
+    load: (id) => (id === RESOLVED ? `export default ${JSON.stringify(listBuilt(dir))};\nexport const lights = ${JSON.stringify(listLights(dir))};` : undefined),
+    configureServer(server) {
+      server.watcher.add(dir);
+      // Neu gebautes oder gelöschtes Asset: Liste erneuern und Seite neu laden.
+      server.watcher.on("all", (event, file) => {
+        if (event === "addDir" || event === "unlinkDir" || path.dirname(path.resolve(file)) !== path.resolve(dir) || !file.endsWith(".glb")) return;
+        const module = server.moduleGraph.getModuleById(RESOLVED);
+        if (module) server.moduleGraph.invalidateModule(module);
+        server.ws.send({ type: "full-reload" });
+      });
+    },
+  };
+}

@@ -1,0 +1,16 @@
+{
+  "$kommentar": "Nimmt Vita als Gast wieder heraus: Platz, Begrüßung, Gespräch und Jubel im Finale. entfernen läuft der Reihe nach, wo muss passen.",
+  "ersetzen": [{ "datei": "cutscenes/finale.json", "pfad": "steps[16].ms", "alt": 900, "neu": 1500 }],
+  "entfernen": [
+    { "datei": "rooms/foyer/room.json", "pfad": "characters[1]", "wo": { "character": "vita" } },
+    { "datei": "rooms/foyer/room.json", "pfad": "onEnter[1]", "wo": { "type": "if", "then": [
+      { "type": "setFlag", "flag": "foyer.vita-begruesst" },
+      { "type": "playAnimation", "character": "vita", "animation": "winken" },
+      { "type": "say", "speaker": "vita", "text": "Hallo! Wolle, Messing, ein Tropfen Öl. Du musst der Volontär sein." }, { "type": "setFlag", "flag": "vita.hat-gegruesst" }
+    ] } },
+    { "datei": "cutscenes/finale.json", "pfad": "steps[18]", "wo": { "type": "wait", "ms": 600 } },
+    { "datei": "cutscenes/finale.json", "pfad": "steps[17]", "wo": { "type": "clearFlag", "flag": "foyer.vita-jubelt" } },
+    { "datei": "cutscenes/finale.json", "pfad": "steps[14]", "wo": { "type": "setFlag", "flag": "foyer.vita-jubelt" } }
+  ],
+  "dateien": ["dialogs/vita-foyer.json"]
+}

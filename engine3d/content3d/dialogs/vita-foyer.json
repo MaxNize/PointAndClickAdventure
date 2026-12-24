@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "id": "vita-foyer",
+  "start": "hallo",
+  "nodes": {
+    "hallo": {
+      "lines": [{ "speaker": "vita", "text": "Der Volontär! An der Wolle erkenne ich dich sofort." }],
+      "options": [
+        {
+          "id": "wer",
+          "text": "Und wer bist du?",
+          "effects": [{ "type": "setFlag", "flag": "vita.vorgestellt" }],
+          "next": "wer"
+        },
+        { "id": "wolle", "text": "Du erkennst mich an der Wolle?", "next": "wolle" },
+        {
+          "id": "kolben",
+          "text": "Was leuchtet da in deinem Kolben?",
+          "effects": [{ "type": "setFlag", "flag": "vita.kolben-gezeigt" }],
+          "next": "kolben"
+        },
+        {
+          "id": "alle-vier",
+          "text": "Ich habe alle vier Siegel!",
+          "if": {
+            "all": [
+              { "flag": "item.galerie.siegel.taken" },
+              { "flag": "siegel.werkstatt" },
+              { "flag": "siegel.buehne" },
+              { "flag": "siegel.maschinenraum" }
+            ]
+          },
+          "next": "alle-vier"
+        },
+        {
+          "id": "tschuess",
+          "text": "Bis später, Vita.",
+          "effects": [{ "type": "say", "speaker": "vita", "text": "Bis später, Wolle und Messing." }],
+          "end": true
+        }
+      ]
+    },
+    "wer": {
+      "lines": [
+        { "speaker": "vita", "text": "Vita. Erstes Jahr an der Akademie, Alchemie." },
+        {
+          "speaker": "vita",
+          "text": "Ich will die beste Alchemistin der Welt werden. Heute reicht mir ein Nachmittag im Museum."
+        }
+      ],
+      "options": [
+        { "id": "wolle", "text": "Du erkennst mich an der Wolle?", "next": "wolle" },
+        {
+          "id": "kolben",
+          "text": "Was leuchtet da in deinem Kolben?",
+          "effects": [{ "type": "setFlag", "flag": "vita.kolben-gezeigt" }],
+          "next": "kolben"
+        },
+        {
+          "id": "alle-vier",
+          "text": "Ich habe alle vier Siegel!",
+          "if": {
+            "all": [
+              { "flag": "item.galerie.siegel.taken" },
+              { "flag": "siegel.werkstatt" },
+              { "flag": "siegel.buehne" },
+              { "flag": "siegel.maschinenraum" }
+            ]
+          },
+          "next": "alle-vier"
+        },
+        {
+          "id": "tschuess",
+          "text": "Bis später, Vita.",
+          "effects": [{ "type": "say", "speaker": "vita", "text": "Bis später, Wolle und Messing." }],
+          "end": true
+        }
+      ]
+    },
+    "wolle": {
+      "lines": [
+        { "speaker": "vita", "text": "Material merke ich mir immer." },
+        { "speaker": "vita", "text": "Frau Kolben ist Kupfer und Tinte. Hubert ist Besenstroh und schlechte Laune." },
+        { "speaker": "player", "text": "Den erkenne sogar ich." }
+      ],
+      "options": [
+        {
+          "id": "wer",
+          "text": "Und wer bist du?",
+          "effects": [{ "type": "setFlag", "flag": "vita.vorgestellt" }],
+          "next": "wer"
+        },
+        {
+          "id": "kolben",
+          "text": "Was leuchtet da in deinem Kolben?",
+          "effects": [{ "type": "setFlag", "flag": "vita.kolben-gezeigt" }],
+          "next": "kolben"
+        },
+        {
+          "id": "alle-vier",
+          "text": "Ich habe alle vier Siegel!",
+          "if": {
+            "all": [
+              { "flag": "item.galerie.siegel.taken" },
+              { "flag": "siegel.werkstatt" },
+              { "flag": "siegel.buehne" },
+              { "flag": "siegel.maschinenraum" }
+            ]
+          },
+          "next": "alle-vier"
+        },
+        {
+          "id": "tschuess",
+          "text": "Bis später, Vita.",
+          "effects": [{ "type": "say", "speaker": "vita", "text": "Bis später, Wolle und Messing." }],
+          "end": true
+        }
+      ]
+    },
+    "kolben": {
+      "lines": [
+        { "speaker": "vita", "text": "Etwas Grünes. Genaueres sage ich, sobald ich es selbst weiß." },
+        { "speaker": "player", "text": "Exponat: Forschung." }
+      ],
+      "options": [
+        {
+          "id": "wer",
+          "text": "Und wer bist du?",
+          "effects": [{ "type": "setFlag", "flag": "vita.vorgestellt" }],
+          "next": "wer"
+        },
+        { "id": "wolle", "text": "Du erkennst mich an der Wolle?", "next": "wolle" },
+        {
+          "id": "alle-vier",
+          "text": "Ich habe alle vier Siegel!",
+          "if": {
+            "all": [
+              { "flag": "item.galerie.siegel.taken" },
+              { "flag": "siegel.werkstatt" },
+              { "flag": "siegel.buehne" },
+              { "flag": "siegel.maschinenraum" }
+            ]
+          },
+          "next": "alle-vier"
+        },
+        {
+          "id": "tschuess",
+          "text": "Bis später, Vita.",
+          "effects": [{ "type": "say", "speaker": "vita", "text": "Bis später, Wolle und Messing." }],
+          "end": true
+        }
+      ]
+    },
+    "alle-vier": {
+      "lines": [{ "speaker": "vita", "text": "Dann ab ans Tor! Ein Feuerwerk ist auch nur Alchemie mit Publikum." }],
+      "options": [
+        {
+          "id": "wer",
+          "text": "Und wer bist du?",
+          "effects": [{ "type": "setFlag", "flag": "vita.vorgestellt" }],
+          "next": "wer"
+        },
+        { "id": "wolle", "text": "Du erkennst mich an der Wolle?", "next": "wolle" },
+        {
+          "id": "kolben",
+          "text": "Was leuchtet da in deinem Kolben?",
+          "effects": [{ "type": "setFlag", "flag": "vita.kolben-gezeigt" }],
+          "next": "kolben"
+        },
+        {
+          "id": "tschuess",
+          "text": "Bis später, Vita.",
+          "effects": [{ "type": "say", "speaker": "vita", "text": "Bis später, Wolle und Messing." }],
+          "end": true
+        }
+      ]
+    }
+  }
+}
