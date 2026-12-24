@@ -12,8 +12,9 @@
 | 4 | Doku-Gates EP-07, EP-13 und EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
 | 5 | Inhalte konsistent (NF-V-01): Content-Validator über `demo/` (Pflicht) und `content/` (sobald Dateien darin liegen, sonst „übersprungen“ in der Ausgabe) über `tools/ci/validate-content.mjs`, 0 Fehler. Einzeln: `npm run validate:demo`, `npm run validate`. Noch nicht geprüft: Rezepte erzeugen keine Questgegenstände (blockiert durch #160). | `ci.content_invalid` |
 | 6 | Secret-Scan EP-09: gitleaks über die gesamte Git-History, Konfiguration [`.gitleaks.toml`](../../.gitleaks.toml). Fehlt gitleaks, überspringt `make ci` den Schritt lokal sichtbar, in der CI ist er Pflicht. Siehe [Secret-Scan](#secret-scan-ep-09). | `ci.secrets_found` |
-| 7 | Prüfungen der 3D-Engine in fünf Teilen, siehe unten | `ci.engine3d_failed`, `ci.assets3d_failed` |
-| 8 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
+| 7 | Dateien mit `filter=lfs` stehen als LFS-Zeiger im Git-Index (`tools/ci/lfs-zeiger.mjs`, läuft ohne Git LFS). Sonst: `git lfs install`, dann `git add --renormalize <datei>` | `ci.lfs_failed`, je Datei `ci.lfs_not_pointer` |
+| 8 | Prüfungen der 3D-Engine in fünf Teilen, siehe unten | `ci.engine3d_failed`, `ci.assets3d_failed` |
+| 9 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
 
 Ein Fehler steht als `<regel> <datei> <meldung>` auf stderr, darüber die Ausgabe der Prüfung selbst (z. B. `docs.link_broken <datei>:<zeile>` oder der rote Test). Exit-Code ungleich 0.
 

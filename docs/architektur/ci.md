@@ -8,7 +8,7 @@ Die CI verteilt dieselbe Schrittliste auf Jobs, die nebeneinander laufen. Jeder 
 
 | Job | Teil | Warum getrennt |
 |---|---|---|
-| `gates` | Schritte 1 bis 6 | braucht die ganze History und die Issues |
+| `gates` | Schritte 1 bis 7 | braucht die ganze History und die Issues |
 | `e2e` (5 Läufe) | `e2e-spiel` in vier Anteilen, `e2e-inhalt` für `*.aendert-inhalt.spec.ts` | 380 s von 447 s des Gate-Laufs am 2026-12-23 |
 | `engine3d-assets` (4 Läufe) | baut die GLB-Dateien, mit Zwischenspeicher je Anteil (siehe unten), und gibt sie an `-pruefen`, `-tests` und `-figuren` weiter | GLB liegen nie in Git |
 | `engine3d-code`, `-pruefen`, `-tests` (4 Läufe), `-figuren` | Typen und Regeln; Räume, Assets, Licht; Tests; Figuren | `code` braucht keine Assets |

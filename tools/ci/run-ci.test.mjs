@@ -75,4 +75,5 @@ test("EP-01: Schrittliste deckt Hooks, alle Testdateien und die Doku-Gates ab", 
   assert.ok(tests.length > 0);
   for (const f of tests) assert.ok(list.some((s) => s.file === f && s.cmd.includes("--test")), `Test fehlt: ${f}`);
   assert.ok(list.some((s) => s.file === "tools/check/docs/run-all.mjs"), "Doku-Gates (EP-17 bis EP-23) fehlen");
+  assert.ok(list.some((s) => s.file === "tools/ci/lfs-zeiger.mjs" && s.teil === "gates"), "LFS-Zeiger fehlen");
 });

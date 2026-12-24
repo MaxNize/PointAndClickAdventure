@@ -52,6 +52,10 @@ export function steps(root) {
       optional: true, probe: ["version"], install: "Installieren: docs/architektur/gates.md#secret-scan-ep-09",
       hint: "Bei Fund: Secret widerrufen, nicht allowlisten. Fehlt gitleaks: siehe docs/architektur/gates.md#secret-scan-ep-09",
     },
+    {
+      id: "LFS-Zeiger", teil: "gates", rule: "ci.lfs_failed", file: "tools/ci/lfs-zeiger.mjs",
+      cmd: [NODE, "tools/ci/lfs-zeiger.mjs"], hint: "Git LFS einrichten: `git lfs install`",
+    },
     engine3d("code", "Typen und Regeln"),
     engine3d("assets", "Assets bauen", { rule: "ci.assets3d_failed", anteilig: true }),
     engine3d("pruefen", "Räume, Assets, Licht"),
