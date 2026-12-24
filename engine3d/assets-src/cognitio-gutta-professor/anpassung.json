@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "character": {
+    "textColor": "#b0784f",
+    "why": "Leuchtfarbe aus der Figurendatei: mattes, gedämpftes Kupfer. Die Lieferung nennt noch Magenta. Auf dem Grund der Sprechblase hat der Text einen Kontrast von mindestens 4,69:1."
+  },
+  "parts": {
+    "augenlicht": { "material": "leuchten-kupfer", "dark": "leuchten-kupfer", "why": "Sein Leuchten ist Kupfer, nicht das Magenta der Lieferung. Das Kupfer der Palette (#c9824a) liegt dem Farbwert #b0784f am nächsten." },
+    "zeichen": { "dark": "leuchten-kupfer", "why": "Sein Leuchten ist Kupfer, nicht das Magenta der Lieferung. Das Kupfer der Palette (#c9824a) liegt dem Farbwert #b0784f am nächsten." },
+    "brillenrand": { "dark": "leuchten-kupfer", "why": "Sein Leuchten ist Kupfer, nicht das Magenta der Lieferung. Das Kupfer der Palette (#c9824a) liegt dem Farbwert #b0784f am nächsten." },
+    "brillenglas": { "dark": "leuchten-kupfer", "why": "Sein Leuchten ist Kupfer, nicht das Magenta der Lieferung. Das Kupfer der Palette (#c9824a) liegt dem Farbwert #b0784f am nächsten." }
+  }
+}
