@@ -128,7 +128,7 @@ Eine Tür ist **ein** Asset, das in beiden Räumen steht, an derselben Stelle de
 
 ## Graukästen
 
-Fehlt ein Modell noch, stehen graue Kästen an seinem Platz. Damit ist ein Raum klickbar und spielbar, bevor das erste Modell gebaut ist. Die Kästen stehen unter `grey` am Asset in `base.json`. Wer ein Asset verschiebt, verschiebt Kästen und Klickkörper mit. Sobald es die GLB gibt, zählt nur noch sie.
+Fehlt ein Modell noch, stehen graue Kästen an seinem Platz. Damit ist ein Raum klickbar und spielbar, bevor das erste Modell gebaut ist. Die Kästen stehen unter `grey` am Asset in `base.json`. Wer ein Asset verschiebt, verschiebt Kästen und Klickkörper mit. Sobald es die GLB gibt, zeigt und klickt das Spiel nur noch sie. Lass die Kästen trotzdem stehen: An ihnen liest die Engine weiter ab, wie hoch ein Gegenstand auf dem Möbel liegt.
 
 ```json base
 { "schemaVersion": 1,
