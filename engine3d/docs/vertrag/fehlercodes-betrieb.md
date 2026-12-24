@@ -32,7 +32,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |
 | `sound.block-missing`, `sound.render-failed`, `physics.worker` | Klang oder Physik startet nicht |
 | `items.empty`, `items.draw-failed` | Bild eines Gegenstands lässt sich nicht zeichnen |
-| `gfx.filter-changed`, `gfx.filter-failed`, `gfx.switch-failed`, `shadow.cache-off`, `ui.warm-up-failed` | Teil der Grafik schaltet nicht um oder fällt aus |
+| `gfx.filter-changed`, `gfx.filter-failed`, `gfx.switch-failed`, `shadow.cache-off`, `ui.warm-up-failed`, `warmup.failed` | Teil der Grafik schaltet nicht um, fällt aus oder ließ sich nicht vorbereiten und stockt beim ersten Zeigen |
 | `app.root-missing`, `title.opening-failed`, `feature.invalid` | Teil der Seite startet nicht |
 
 ## Nur in der Demo
