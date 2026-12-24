@@ -94,3 +94,11 @@ test("FA-E-31: Eigene Augenlichter oder Brille nehmen die Punkte auf, farbig ist
   k.dress("dunkel"); k.set(2, { snap: true });
   assert.equal(seen(root).brosche, "leuchten-lio", "nach dem Umweg über fremd und farbig wieder da");
 });
+
+test("FA-E-31: Seelenfarbe #rrggbb: Augenpunkte tragen leuchten-figur mit dieser Farbe am Netz, alles andere wie bei einer Farbe der Palette", () => {
+  const root = figure(), library = createLibrary(), look = createFigureLook(root, library), k = createKnown(root, { soul: "#ffb48a" }, LOOK, { height: 1.7, look }), points: Mesh[] = [];
+  library.apply(root); k.dress("dunkel"); k.set(0, { snap: true });
+  root.traverse((o) => { if (o.name === "augenpunkt") points.push(o as Mesh); });
+  assert.deepEqual(points.map((p) => [(p.material as { name: string }).name, p.userData.color]), [["leuchten-figur", "#ffb48a"], ["leuchten-figur", "#ffb48a"]]);
+  assert.throws(() => figureSchema.shape.acquaintance.parse({ soul: "#FFB" }), /rrggbb/);
+});

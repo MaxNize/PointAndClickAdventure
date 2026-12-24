@@ -35,11 +35,11 @@ Aus dem Bild wird kein 3D-Modell automatisch erzeugt. Es ist die Vorlage, nach d
 
 ## Grundsätze
 
-- **Ein Raum besteht nur aus Daten.** Braucht ein Raum eine Änderung unter `src/`, dann fehlt der Engine eine Funktion. Schlag sie als eigene Aufgabe vor. Ausnahmen heute: die Graukästen und die Kamerafahrten der Szenen. Beides steht in [raum.md](raum.md#kommt-noch) und [szene.md](szene.md).
+- **Ein Raum besteht nur aus Daten.** Braucht ein Raum eine Änderung unter `src/`, dann fehlt der Engine eine Funktion. Schlag sie als eigene Aufgabe vor. Ausnahme heute: die Kamerafahrten der Szenen, siehe [szene.md](szene.md).
 - **Assets sind Quelltext.** Jedes Modell entsteht aus einer Datei `assets-src/<id>/index.ts`. Gleiche Quelle ergibt gleiche Bytes.
 - **Eine Regel, eine Prüfung.** Fast jede Regel hat einen [Fehlercode](fehlercodes.md). Wo eine Prüfung noch fehlt, steht es dabei.
 - **Das Schema ist die Quelle.** Verbindlich sind die Zod-Schemas in [`src/world/schema.ts`](../../src/world/schema.ts). Dieser Text ist die lesbare Fassung und ändert sich im selben Commit. Die JSON-Beispiele hier prüft ein Test gegen das Schema.
-- **Räume sind früh spielbar.** Fehlt ein Modell noch, steht dort ein grauer Kasten.
+- **Räume sind früh spielbar.** Fehlt ein Modell noch, steht dort ein grauer Kasten aus den Daten ([raum.md](raum.md#graukästen)).
 - **Gemessene Leistung zählt**, nicht die Zahl der Dreiecke ([leistung.md](leistung.md)).
 - **Erzeugtes ändert niemand von Hand:** alles in `assets-out/`, also GLB-Dateien, Berichte und gebackenes Licht, und heute auch alles in `content3d/`. Das leitet `npm run content3d` aus der Demo ab. Was du dafür änderst, steht in [Inhalt und Räume](../inhalt-und-raeume.md).
 
@@ -59,7 +59,21 @@ assets-out/<id>.glb            erzeugt, dazu <id>.report.json mit Maßen, Knoten
 assets-out/licht/<raum>.*      erzeugt, aber eingecheckt: gebackenes Licht
 ```
 
-**Kommt noch:** ein eigener Ordner je Spiel. Heute gehören `content3d/` und `world3d/` fest zur Demo. Später liegen Inhalt und 3D-Daten jedes Spiels nebeneinander, und man schaltet um, welches Spiel läuft. Die Dateien selbst bleiben, wie sie hier stehen.
+### Ein Ordner je Spiel
+
+Jedes Spiel hat eigene Räume, Dialoge und Rätsel. `npm run spiel -- hauptspiel` startet das Hauptspiel, `npm run dev` die Demo. Geladen wird immer nur ein Spiel.
+
+| Spiel | Inhalt für den Spielkern | 3D-Daten der Räume |
+|---|---|---|
+| `demo` | `content3d/` | `world3d/` |
+| `hauptspiel` | `hauptspiel/content/` | `hauptspiel/world3d/` |
+
+- Die Dateien sehen in jedem Spiel gleich aus. Wo dieser Vertrag `content3d/` und `world3d/` schreibt, setzt du die Ordner deines Spiels ein. `hauptspiel/` entsteht mit dem ersten Raum und zieht später nach `content/` um.
+- **SVG-Dateien sind freiwillig.** Fehlt eine, setzt die 3D-Engine beim Laden einen leeren Ersatz ein. Liegt eine da, prüft der Spielkern sie wie immer.
+- **Gemeinsam für alle Spiele** sind die Assets und aus `world3d/` die Ordner `figuren/`, `figurenlook/` und `effekte/`. Vita wird also nur einmal gepflegt. Braucht ein Spiel eine Datei daraus anders, legt es sie unter demselben Namen in seinen Ordner. Dann gilt nur noch diese, gemischt wird nichts.
+- **Figuren kopierst du, statt sie abzuschreiben:** `npm run spiel:figuren -- hauptspiel vita` legt Name, Größe, Tempo und Clips in den Inhalt des Spiels. Quelle ist `assets-src/<id>/inhalt/`, sonst `content3d/characters/<id>/`. Die Kopie änderst du nicht von Hand (`game.figure-stale`).
+- **Raum-IDs sind über alle Spiele eindeutig** (`game.room-duplicate`), weil das gebackene Licht nach dem Raum heißt.
+- Welche Spiele es gibt, steht in [`tools/lib/games.mjs`](../../tools/lib/games.mjs).
 
 ## Begriffe
 
@@ -86,11 +100,14 @@ assets-out/licht/<raum>.*      erzeugt, aber eingecheckt: gebackenes Licht
 Alle Befehle in diesem Vertrag laufen im Ordner `engine3d/`.
 
 ```bash
+npm run check -- inhalt          # Hauptspiel: Prüfung des Spielkerns, Lösungsweg, Figuren
 npm run check -- room3d          # Räume: Schema, Verweise, Knoten
 npm run check -- assets          # baut geänderte Assets und prüft jede GLB
 npm run check -- licht figuren   # gebackenes Licht, Figuren
 npm run check                    # alles
 ```
+
+`inhalt`, `room3d` und `licht` prüfen jedes Spiel, dessen Ordner es gibt.
 
 ## Vertrag ändern
 

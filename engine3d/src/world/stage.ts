@@ -9,16 +9,17 @@ import { createClipPlayer } from "./clipPlayer.ts";
 import { actorState } from "./clips.ts";
 import { copyAsset, fullName, type LoadedAsset } from "./assets.ts";
 import { createRoomDrives } from "./drives.ts";
-import { asTarget, buildGreyAsset, buildGreyDoor, DOOR_LEAF, DOOR_VEIL, type GreyAsset } from "./greyAsset.ts";
+import { asTarget, buildGreyDoor, DOOR_LEAF, DOOR_VEIL, type GreyAsset } from "./greyAsset.ts";
 import { calmMotion } from "../app/motion.ts";
 import { createGreyKit } from "./greyKit.ts";
 import { createGreyLights } from "./greyLight.ts";
 import { doorBetween, overlapping } from "./doors.ts";
 import { buildGreyOutline } from "./greyOutline.ts";
+import { buildGrey, buildSharedGrey, standAt } from "./greyRoom.ts";
 import { createLiquid, type Liquid } from "./liquids.ts";
 import { buildGreyShell } from "./greyShell.ts";
 import { visibleParts } from "./roomChecks.ts";
-import { assetPose, createRoomFrame, METERS_PER_UNIT, sharedAssets } from "./roomFrame.ts";
+import { assetPose, createRoomFrame, sharedAssets } from "./roomFrame.ts";
 import type { DoorDef, Room3D } from "./schema.ts";
 import { standardView } from "./standardView.ts";
 import type { LightGroup, Stage, StageOptions, StageRoom } from "./stageTypes.ts";
@@ -102,7 +103,7 @@ export function createStage({ scene, content, worlds, assets, looks = new Map(),
     const { front, back } = doorBetween(worlds, a!.id, b!.id)!;
     return buildGreyDoor(groups(DOORS).kit, { front: hotspotOf(front), back: hotspotOf(back), leaf: def.leaf, open: def.open ?? false, label: content.rooms.get(front)!.def.hotspots![hotspotOf(front)]!.name });
   };
-  const sharedBuilt = lazy((id) => assets.get(id) ?? (doors.has(id) ? greyDoor(id, doors.get(id)!) : undefined));
+  const sharedBuilt = lazy((id) => assets.get(id) ?? (doors.has(id) ? greyDoor(id, doors.get(id)!) : buildSharedGrey(groups(SHARED).kit, worlds.values(), id)));
   /** Lichtgruppe eines Netzes, das der Raum `id` nennt: seine eigene, außer das Asset gehört mehreren Räumen */
   const ownerOf = (mesh: Object3D, id: string): LightGroup => { for (const s of shared) { const root = sharedBuilt(s)?.root; for (let o: Object3D | null = mesh; o; o = o.parent) if (o === root) return doors.has(s) ? DOORS : SHARED; } return id; };
   const rooms = new Map<string, StageRoom>();
@@ -133,11 +134,8 @@ export function createStage({ scene, content, worlds, assets, looks = new Map(),
         place(asset, doors.has(a.id) ? DOORS : SHARED);
         continue;
       }
-      const built = ownCopy(a.id), asset = built ?? buildGreyAsset(groups(id).kit, id, a.id);
-      if (built) {
-        built.root.position.set(METERS_PER_UNIT * (a.at?.[0] ?? 0), a.elevation ?? 0, METERS_PER_UNIT * (a.at?.[1] ?? 0));
-        built.root.rotation.y = ((a.rotationY ?? 0) * Math.PI) / 180;
-      }
+      const built = ownCopy(a.id), asset = built ?? buildGrey(groups(id).kit, world, def, a);
+      if (built) standAt(built.root, a);
       placed.set(a.id, asset);
       group.add(asset.root);
       if (built) pour(asset, [world]);

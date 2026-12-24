@@ -1,0 +1,8 @@
+{
+  "bones": { "own": 60, "vita": 90, "delivered": 140 },
+  "nets": 20,
+  "slip": 0.01,
+  "sink": 0.004,
+  "skirt": 0.01,
+  "train": 0.004
+}

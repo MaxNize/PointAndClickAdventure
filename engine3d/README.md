@@ -6,7 +6,10 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 |---|---|
 | `npm install` | Pakete laden (Node ab 22.18) |
 | `npm run dev` | Das Spiel auf `http://127.0.0.1:5301/`, anderer Port mit der Umgebungsvariable `PORT` |
+| `npm run spiel -- hauptspiel` | ein anderes Spiel als die Demo starten, siehe [ein Ordner je Spiel](docs/vertrag/README.md#ein-ordner-je-spiel) |
+| `npm run spiel:figuren -- hauptspiel <figur …>` | Name, Tempo und Clips von Figuren in den Inhalt eines Spiels kopieren, ohne Figuren: vorhandene nachziehen |
 | `npm run assets` | geänderte Assets aus `assets-src` nach `assets-out` bauen, siehe [docs/assets-bauen.md](docs/assets-bauen.md) |
+| `npm run figur -- <ordner\|zip> [id …]` | gelieferte Figuren übernehmen, bauen und melden, was sich geändert hat, siehe [docs/figuren-import.md](docs/figuren-import.md) |
 | `npm run sheet -- <asset>` | Kontaktblatt eines Assets neben dem Original-SVG, mit `--times` mehrere Augenblicke eines Clips |
 | `npm run silhouette -- <figur>` | Umriss einer Figur gegen die drei Ansichten im SVG, siehe [docs/figuren-bauen.md](docs/figuren-bauen.md) |
 | `npm run shot` | Bildschirmfotos, siehe [docs/bilder-und-messen.md](docs/bilder-und-messen.md) |
@@ -24,9 +27,9 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run e2e:effekte` | Bildstimmung: neutral bildgleich, ohne neue Programme, Klick trifft beim Schwanken. `-- --backend webgl` prüft WebGL2 |
 | `npm run e2e:nachziehen` | schaltet Licht vor stehender Kamera. Rot, wenn FSR danach länger am alten Bild hängt als das unveränderte Paket oder im Stand nicht schärfer ist. Nur WebGPU |
 | `npm run e2e:ziele` | misst in allen fünf Räumen, wie groß jedes Klickziel im Bild ist, mit Lio links, mittig und rechts. Rot, wenn eines nicht zu treffen oder schmaler als 24 Punkte ist |
-| `npm run check` | alle Prüfungen: Typen, Lint, Tests, `world3d/`, Assets, Figuren, Hauptpass, Klickregeln, Klangpegel. Einzeln: `npm run check -- tsc test`, ohne Browser und Grafikkarte: `npm run check -- --ohne-browser` |
+| `npm run check` | alle Prüfungen: Typen, Lint, Tests, Inhalt des Hauptspiels, `world3d/`, Assets, Figuren, Hauptpass, Klickregeln, Klangpegel. Einzeln: `npm run check -- tsc test`, ohne Browser und Grafikkarte: `npm run check -- --ohne-browser` |
 
-**Alias:** `@engine` zeigt auf `src/engine`, `@content` auf `content3d`, in Vite, TypeScript und Node. In Node: `node --import ./tools/lib/alias.mjs datei.ts`.
+**Alias:** `@engine` zeigt auf `src/engine`, `@content` und `@world` auf Inhalt und 3D-Daten des gewählten Spiels (`tools/lib/games.mjs`, Vorgabe `content3d` und `world3d`), in Vite, TypeScript und Node. In Node: `node --import ./tools/lib/alias.mjs datei.ts`.
 
 **Prüfschritt einhängen:** eine Datei `tools/check/steps/<name>.mjs` anlegen, die `{ name, order, run({ root, strict }) }` exportiert, mit `browser: true`, wenn sie einen Browser braucht. `run` gibt `{ errors, warnings?, info? }` zurück. Vertrag und Beispiele stehen in `tools/check/run.mjs`. Mit `CHECK_STRICT=1` zählen Warnungen als Fehler.
 
@@ -39,6 +42,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | [spiel.md](docs/spiel.md) | Aufbau von `src/`: Bühne, Figuren, Oberfläche, Klicktest |
 | [assets-bauen.md](docs/assets-bauen.md) | ein Asset bauen, dazu [assets-stoff.md](docs/assets-stoff.md) und [assets-materialien.md](docs/assets-materialien.md) |
 | [figuren-bauen.md](docs/figuren-bauen.md) | eine Figur bauen |
+| [figuren-import.md](docs/figuren-import.md) | eine fertig gelieferte Figur übernehmen |
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
 | [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md) |
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |

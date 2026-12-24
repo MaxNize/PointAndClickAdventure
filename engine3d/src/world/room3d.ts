@@ -4,6 +4,7 @@ import { annexIssues } from "./annexIssues.ts";
 import { openIssues } from "./openIssues.ts";
 import { fromZod, suggest, type Issue } from "./issues.ts";
 import { baseSchema, fragmentSchema, SECTIONS, type Look, type Room3D, type Section } from "./schema.ts";
+import { SHARED } from "./stock.ts";
 
 /** Aus welcher Datei ein Eintrag stammt, Schlüssel `abschnitt.name`, bei Hotspots `hotspots.name.feld`. */
 export type Origins = ReadonlyMap<string, string>;
@@ -11,8 +12,6 @@ export type ComposedRoom = { room: Room3D; origins: Origins };
 export type Composed = { rooms: Map<string, ComposedRoom>; issues: Issue[] };
 
 const BASE = "base.json";
-/** Ordner unter world3d/, die keine Räume sind. Figuren und ihr dunkles Aussehen haben eigene Formate (characterRig.ts, nightLook.ts), `effekte` gilt für das ganze Spiel (effects.ts). */
-const NOT_ROOMS = ["figuren", "figurenlook", "effekte"];
 /** Diese Datei zählt nicht zum Licht eines Raums (tools/licht/key.mjs). Deshalb darf darin nichts stehen, was es ändert. */
 const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid"], EFFECT_KEYS = ["schemaVersion", "mood", "changes", "liquids", "signals", "emitters"];
 
@@ -22,7 +21,7 @@ export function composeRooms(files: Readonly<Record<string, unknown>>): Composed
   const issues: Issue[] = [];
   const folders = Map.groupBy(Object.keys(files).sort(), (f) => f.split("/")[1] ?? "");
   for (const [id, paths] of folders) {
-    if (NOT_ROOMS.includes(id)) continue;
+    if (SHARED.includes(id)) continue;
     const base = `world3d/${id}/${BASE}`;
     if (!paths.includes(base)) {
       const known = [...folders.keys()].filter((f) => folders.get(f)!.includes(`world3d/${f}/${BASE}`));

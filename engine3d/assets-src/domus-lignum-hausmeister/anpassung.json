@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "parts": {},
+  "props": {
+    "prop_r": { "max": 0.07, "why": "Der Besen steckt in allen Clips außer walk 4 bis 5,5 cm im Boden. Er gleitet am Stiel durch die Faust nach oben, Hand und Haltung bleiben." }
+  }
+}

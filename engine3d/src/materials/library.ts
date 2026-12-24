@@ -8,7 +8,7 @@ import { staysAsIs } from "./changeState.ts";
 import { FigureMaterial } from "./figureMaterial.ts";
 import { liquidMaterial, type LiquidShape } from "./liquid.ts";
 import { mirrorMask } from "./mirror.ts";
-import { FIGURE_COLORS, isMaterialName, MATERIAL_NAMES, MATERIAL_PREFIX, MATERIALS, type GlowColor, type GlowName, type MaterialName, type SurfaceName } from "./names.ts";
+import { FIGURE_COLORS, FIGURE_GLOW, isMaterialName, MATERIAL_NAMES, MATERIAL_PREFIX, MATERIALS, type GlowColor, type GlowName, type MaterialName, type SurfaceName } from "./names.ts";
 import { isFlat, withoutLookups } from "./patterns.ts";
 import type { HallLook } from "./recipes-halls.ts";
 import { glowRecipe, RECIPES } from "./recipes.ts";
@@ -35,6 +35,16 @@ export type Library = {
 
 /** Leuchtstärke je Objekt: `mesh.userData.glow = 0` aus, 1 an (Vorgabe). Braucht kein eigenes Material. */
 const glowOf = () => uniform(1).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData.glow as number | undefined) ?? 1) as unknown as F;
+
+const PLAIN_GLOW = new Color(MATERIALS[FIGURE_GLOW].color), parsed = new Map<string, Color>();
+/** Flüssigkeit braucht ein Leuchten mit fester Farbe. */
+const canFlow = (name: MaterialName) => name.startsWith("leuchten-") && name !== FIGURE_GLOW;
+/** Leuchtfarbe je Objekt für `leuchten-figur`: `mesh.userData.color = "#rrggbb"`. */
+const glowColorOf = () => uniform(new Color()).onObjectUpdate(({ object }: { object: Object3D | null }) => {
+  const hex = object?.userData.color as string | undefined;
+  if (!hex) return PLAIN_GLOW;
+  return parsed.get(hex) ?? parsed.set(hex, new Color(hex)).get(hex)!;
+}) as unknown as V3;
 
 /** Materialien ohne warme Lichtkante: Figuren (Artstyle), Glas, alles Leuchtende. */
 const PLAIN = /^(figur|glas|leuchten|schnitt|wasser|himmel|bild)/;
@@ -63,7 +73,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
       return { material: cut as NodeMaterial, params };
     }
     const s = readSurface(params);
-    const build = (): HallLook => (name.startsWith("leuchten-") ? glowRecipe(name.slice(9) as GlowColor, glowOf()) : RECIPES[name as Exclude<SurfaceName, "schnitt">])(s, params);
+    const build = (): HallLook => (name.startsWith("leuchten-") ? glowRecipe(name === FIGURE_GLOW ? glowColorOf() : name.slice(9) as GlowColor, glowOf()) : RECIPES[name as Exclude<SurfaceName, "schnitt">])(s, params);
     const look = isFlat(name) ? flatten(withoutLookups(build), name, s.ao) : build();
     if (look.unlit) {
       const flat = new MeshBasicNodeMaterial();
@@ -143,7 +153,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
         const name = mesh.material.name.slice(MATERIAL_PREFIX.length);
         if (!isMaterialName(name)) throw new Error(`Unbekanntes Material „${name}“ in der GLB. Bekannt: ${MATERIAL_NAMES.join(", ")}`);
         const shape = mesh.userData.liquid as LiquidShape | undefined;
-        if (shape && !name.startsWith("leuchten-")) throw new Error(`liquid.not-glowing: Die Flüssigkeit „${mesh.name}“ trägt „${name}“, sie braucht „leuchten-…“`);
+        if (shape && !canFlow(name)) throw new Error(`liquid.not-glowing: Die Flüssigkeit „${mesh.name}“ trägt „${name}“, sie braucht „leuchten-…“`);
         mesh.material = shape ? library.liquid(name as GlowName, shape) : entry(name).material;
         mesh.castShadow = mesh.userData.castShadow !== false && !SHADOWLESS.test(name);
         mesh.receiveShadow = !SHADOWLESS.test(name) && !UNSHADED.test(name);

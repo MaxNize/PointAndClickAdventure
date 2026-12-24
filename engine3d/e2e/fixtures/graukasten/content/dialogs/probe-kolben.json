@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-kolben",
+  "start": "hallo",
+  "nodes": {
+    "hallo": {
+      "lines": [ { "speaker": "kolben", "text": "Hallo." } ],
+      "options": [
+        {
+          "id": "truhe",
+          "text": "Darf ich an die Truhe?",
+          "effects": [ { "type": "setFlag", "flag": "probe.gefragt" } ],
+          "end": true
+        },
+        { "id": "tschuess", "text": "Bis später.", "end": true }
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-schluessel",
+  "name": "Schlüssel",
+  "description": "Ein grauer Schlüssel.",
+  "type": "quest",
+  "maxCount": 1
+}

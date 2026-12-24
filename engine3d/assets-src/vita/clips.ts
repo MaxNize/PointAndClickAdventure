@@ -1,8 +1,8 @@
-// Vitas Clips für die Demo: die Bewegungen der Vorlage, der Gang mit stehenden Füßen (gait.ts), dazu `klatschen` und ein `reach`
+// Vitas Clips für die Demo: die Bewegungen der Vorlage, der Gang mit stehenden Füßen (kit/import/gait.ts), dazu `klatschen` und ein `reach`
 // mit der freien Hand. `_l` liegt bei −X, das ist ihre eigene rechte Hand. In `_r` hält sie den Kolben.
 import { AnimationClip, Quaternion, QuaternionKeyframeTrack } from "three";
 import { keyed } from "../kit/clip.ts";
-import { plantWalk } from "./gait.ts";
+import { plantWalk } from "../kit/import/gait.ts";
 import type { Source } from "./source.ts";
 import { createStage, facing, mix, v3, yxz, type Stage } from "./stage.ts";
 

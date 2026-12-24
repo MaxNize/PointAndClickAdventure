@@ -13,7 +13,7 @@ Namen und Grundwerte: `src/materials/names.ts`. Musterwand: `npm run sheet -- ma
 | B Schmutz | Anlauf (`messing`), Patina (`kupfer`, ab etwa 0,5), Rost (`nietenstahl`), Öl (`dielen`, ab etwa 0,5 spiegelnd), Belag auf Glas |
 | A Tönung | heller oder dunkler |
 
-`stahl-blank` und `nietenstahl` haben ihre Streifen entlang der lokalen X-Achse des Knotens, Rost läuft entlang Y. `leuchten-*` leuchtet je Objekt mit `userData.glow` (0 aus, 1 an, mehr überstrahlt). Zur Laufzeit: `createLibrary({ lights }).apply(gltf.scene)`, eine Bibliothek je Raum.
+`stahl-blank` und `nietenstahl` haben ihre Streifen entlang der lokalen X-Achse des Knotens, Rost läuft entlang Y. `leuchten-*` leuchtet je Objekt mit `userData.glow` (0 aus, 1 an, mehr überstrahlt). `leuchten-figur` nimmt auch die Farbe vom Netz (`extras.color`, `#rrggbb`), nur für gelieferte Figuren. Zur Laufzeit: `createLibrary({ lights }).apply(gltf.scene)`, eine Bibliothek je Raum.
 
 ### Blechwand
 
@@ -62,6 +62,6 @@ Rezepte in `src/materials/recipes-halls.ts`. Proben an echten Formen: `npm run s
 
 `figur-gesicht`, `-haut`, `-haar`, `-stoff`, `-leder`, `-schleier`, `-glanz` (`src/materials/recipes-figur.ts`) sind nur für Vita. `COLOR_0` wie bei `bild`: RGB ist die Farbe in sRGB, A die Umgebungsverdeckung, aber beleuchtet. `library.params(name).dark.value` blendet von farbig (0) auf dunkel (1), dann sieht die Fläche aus wie `figur` oder `figur-hell`, je nachdem, was `mesh.userData.dark` nennt. Der Export rechnet hier keine Verdeckung hinein. Gesicht und Glanz fangen keinen Schlagschatten.
 
-Narben, Gewebe und Strähnen folgen der **UV in Metern**: Leder in Feldern von rund 4 mm, Leinwandbindung mit 1,9 mm je Faden, Haarsträhnen längs U. Beide Aussehen teilen sich einen Griff ins Rauschen. Wie die Figur auf das Raumlicht antwortet, steht in `figureMaterial.ts` (Regler in [figuren-bauen.md](figuren-bauen.md#figur-aus-einer-fertigen-glb)).
+Narben, Gewebe und Strähnen folgen der **UV in Metern**: Leder in Feldern von rund 4 mm, Leinwandbindung mit 1,9 mm je Faden, Haarsträhnen längs U. Beide Aussehen teilen sich einen Griff ins Rauschen. Wie die Figur auf das Raumlicht antwortet, steht in `figureMaterial.ts` (Regler in [figuren-bauen.md](figuren-bauen.md#vita-eigene-vereinfachte-fassung-einer-glb)).
 
 **Werte in `mesh.userData`** (`tile`, `flow`, `night`, `glow`) setzt das Asset nach `kit.mesh`, sie landen als `extras` in der GLB. Im Spiel darf man sie jederzeit ändern, ein eigenes Material braucht es dafür nicht. Teile mit verschiedenen Werten fasst der Export nicht zusammen.

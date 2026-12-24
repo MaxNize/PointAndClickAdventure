@@ -1,6 +1,6 @@
 # Figuren bauen
 
-Für jeden, der eine Figur baut. Grundlagen des Kits: [assets-bauen.md](assets-bauen.md), Pflichtgelenke und Clips prüft `tools/check/figureRules.ts`. Vorlagen: `assets-src/lio/` (Mantel, Schal, Brille), `assets-src/kolben/` (Glockenrock mit Überrock und Turnüre, Schleife, Puffärmel, Klemmbrett, zwei Stifte), `assets-src/hubert/` (Bauch, Bart, Schlüsselbund, Besen in zwei Fäusten) und `assets-src/testfigur/` (alles in einer Datei). Alle benutzen dasselbe Kit, eine neue Figur ändert daran nichts.
+Für jeden, der eine Figur baut. Kommt sie fertig als GLB, steht alles in [figuren-import.md](figuren-import.md). Grundlagen des Kits: [assets-bauen.md](assets-bauen.md), Pflichtgelenke und Clips prüft `tools/check/figureRules.ts`. Vorlagen: `assets-src/lio/` (Mantel, Schal, Brille), `assets-src/kolben/` (Glockenrock mit Überrock und Turnüre, Schleife, Puffärmel, Klemmbrett, zwei Stifte), `assets-src/hubert/` (Bauch, Bart, Schlüsselbund, Besen in zwei Fäusten) und `assets-src/testfigur/` (alles in einer Datei). Alle benutzen dasselbe Kit, eine neue Figur ändert daran nichts.
 
 ## Ablauf
 
@@ -52,25 +52,25 @@ Eigenes Gelenk `prop_l` als Kind von `hand_l` in der Handfläche, Teile mit `rig
 - Auch ein Bauch kann eine Kette sein: ein Glied nach vorn, hohe `stiff`, Gewichte höchstens 0,8 (`trunkSkin`).
 - Beine, die sich fast berühren, sind je ein eigenes `body`, sonst wachsen sie zusammen. Ein enger Ärmelrand ist eine Stoffbahn als Ring, kein `cut`.
 
-## Figur aus einer fertigen GLB
+## Vita: eigene, vereinfachte Fassung einer GLB
 
 Vita ist ein fertiges Modell, nicht aus dem Baukasten (`assets-src/vita`, Herkunft in `quelle/HERKUNFT.md`).
 
 | Datei | |
 |---|---|
-| `source.ts` | liest die GLB ohne Bilder, prüft Summe und Bindung, rechnet Grundfarbe mal Vertexfarbe |
+| `source.ts` | prüft Summe und Namen der Teile. Gelesen wird mit `assets-src/kit/import/`, das alle importierten Figuren teilen: `read.ts` (ohne Bilder, prüft die Bindung, Grundfarbe mal Vertexfarbe), `occlusion.ts` (Verdeckung), `assemble.ts` (Teile → Netz) |
 | `parts.ts` | Tabelle: 31 Teile → 17 Netze, Material, dunkle Fassung, größter Fehler je Teil. **Hier stellt man die Dreiecke ein** |
 | `reduce.ts` | vereinfacht. Punkte werden nur weggelassen, nie verschoben. Neun Haltungen je Teil zählen mit, sonst knicken Finger und Knie |
 | `hidden.json` | Dreiecke, die in keiner Haltung zu sehen sind, erzeugt von `tools/vita/hidden.mjs` |
 | `measure.ts`, `vita.test.ts` | Abstand, Umriss und Punkte gegen das Original in allen Clips |
 | `clips.ts` | alle Clips der Demo: seine eigenen, dazu `klatschen` und ein `reach` mit der freien Hand. **Neue Bewegungen kommen hierhin** |
 | `stage.ts` | Werkzeug dafür: Haltung aus einem seiner Clips laden, Gelenke drehen, Hand und Füße an einen Ort setzen, Finger mischen, aufnehmen |
-| `gait.ts` | setzt beim Gang die Füße fest. Nur Oberschenkel, Unterschenkel und Fuß weichen ab, höchstens 11 mm |
+| `../kit/import/gait.ts` | setzt beim Gang die Füße fest. Nur Oberschenkel, Unterschenkel und Fuß weichen ab, höchstens 11 mm |
 
-- **Dunkel und farbig:** `src/world/figureLook.ts` stellt um, im Spiel über `settings.figures`, sofort und ohne neues Programm. `extras.dark` am Netz nennt das dunkle Material, `""` heißt unsichtbar. Bei `figur-*` wird der Regler `dark` gestellt. Verlangt Dunkel ein anderes Material (Messing, Linse), steht von Anfang an ein zweites, ausgeblendetes Netz `<name>-dunkel` daneben: So übersetzt das Aufwärmen beide. `createFigureLook` gehört deshalb **vor** `stage.prepare`. `part:nur-dunkel` (Lichter in Augen und auf den Wangen) ist nur dunkel zu sehen. Ansehen: `npm run sheet -- vita --cells "vorn vorn;aussehen=dunkel"`.
+- **Dunkel und farbig:** `src/world/figureLook.ts` stellt um, im Spiel über `settings.figures`, sofort und ohne neues Programm. `extras.dark` am Netz nennt das dunkle Material, `""` heißt unsichtbar, `extras.darkGlow` stellt die Stärke, wenn es dunkel leuchtet. Bei `figur-*` wird der Regler `dark` gestellt. Verlangt Dunkel ein anderes Material (Messing, Linse), steht von Anfang an ein zweites, ausgeblendetes Netz `<name>-dunkel` daneben: So übersetzt das Aufwärmen beide. `createFigureLook` gehört deshalb **vor** `stage.prepare`. `part:nur-dunkel` (Lichter in Augen und auf den Wangen) ist nur dunkel zu sehen. Ansehen: `npm run sheet -- vita --cells "vorn vorn;aussehen=dunkel"`.
 - **Stufen der Bekanntschaft:** Dunkel (Vorgabe) sieht man eine Figur `fremd`, `angesprochen` oder `bekannt`. Alles daran sind Werte:
   - `world3d/figurenlook/stufen.json`: Aussehen je Stufe, Welle des Wandels, Augenpunkte, Rückwurf je Netz (`tones`). Was jeder Wert tut, steht am Schema in `src/world/nightLook.ts`. Ist der Stoff zu hell, `cap` senken; fehlt Kontrast, `half` und `curve`; ist die Lichtkante zu schwach, `rim` und `rimCap`.
-  - `world3d/figuren/<id>.json`, `acquaintance`: Seelenfarbe `soul`, Bedingungen `met` und `known` über Flags, `keep` für Leuchtendes, das auch bei Fremden zu sehen ist. Ohne Bedingungen ist die Figur immer gut bekannt, die Spielfigur sowieso. Das Flag muss fallen, bevor die Figur spricht: Der Wandel läuft nur, solange ihr Gesicht im Bild ist, und wartet sonst. Fällt es, bevor der Raum zu sehen ist, steht die Figur gleich auf der neuen Stufe.
+  - `world3d/figuren/<id>.json`, `acquaintance`: Seelenfarbe `soul` (`leuchten-<farbe>` oder `#rrggbb`), Bedingungen `met` und `known` über Flags, `keep` für Leuchtendes, das auch bei Fremden zu sehen ist. Ohne Bedingungen ist die Figur immer gut bekannt, die Spielfigur sowieso. Das Flag muss fallen, bevor die Figur spricht: Der Wandel läuft nur, solange ihr Gesicht im Bild ist, und wartet sonst. Fällt es, bevor der Raum zu sehen ist, steht die Figur gleich auf der neuen Stufe.
   - `src/world/acquaintance.ts` leitet die Augenpunkte aus `anchor:blick` und der Kopfform ab und legt beim Laden alle Netze an, `src/materials/night.ts` ist der Shader. Alle Stufen sind dasselbe Programm. Lichtkante gibt es nur aus Lampen hinter der Figur (`figures: true` in `lights.json`).
   - Ansehen: `?stufe=fremd` (alle außer der Spielfigur), `?figuren=farbig`. Im Code `settings.set({ figures: "farbig" })`, `actors.fixStage(0)`.
 - **Farbe im Dämmerlicht:** Das Licht der Figuren ist für fast schwarze Körper gemacht, auf heller Haut wäre es violett oder grau. `src/materials/figureMaterial.ts` beantwortet es deshalb ruhiger und wärmer, mit einem Mindestlicht für dunkle Räume. Ist Vita nach einer Lichtänderung zu hell oder zu dunkel, sind das die Regler: `FIGURE_GAIN` (hell), `FIGURE_FILL` (dunkle Räume), `FIGURE_LAMP_MAX` (unter starken Lampen), `FIGURE_CALM`, `FIGURE_LAMP_CALM` und `FIGURE_WARM` (Ton). Nicht das Licht des Raums ändern. Dunkel gilt nichts davon.
@@ -95,7 +95,7 @@ kit.clip(rig, { name: "talk", seconds: 2.4, pose(p, t, phase) {
 - **Bewegt ein Clip ein Gelenk, das die anderen in Ruhe lassen** (`prop_*`), brauchen alle anderen dafür eine Spur in Ruhe (`complete` in `kolben/clips.ts`). Ohne sie bleibt das Teil beim Wechsel ohne Überblendung stehen, wo es war.
 - Eine gemeinsame Funktion `stand(p)` für alle Clips außer `walk` macht die Übergänge ruhig (`lio/clips.ts`).
 - **Gang:** `kit.walk(p, phase, { seconds, stride, heel, ball, ballHeight, drop, … })` rollt über Ferse und Ballen ab, Hüfte und Schultern drehen gegeneinander. `extras: { stride }` nicht vergessen, dazu `steps: [{ t, foot }]` für Schrittgeräusche. Kolben: kurzer `stride`, `duty` 0,5, viel `yaw`. Hubert: `duty` 0,57, viel `sway` und `roll`, dazu ein Nachsacken in Brust und Kopf nach jedem Tritt. Rutscht der Fuß beim Abrollen, zuerst `toes` verkleinern und `heel` an die Hinterkante der Sohle legen.
-- Clips, die es im 2D-Original nicht gibt, stehen mit ihrer Länge in `EXTRA` (`tools/check/figureRules.ts`).
+- Clips, die es im 2D-Original nicht gibt, stehen mit ihrer Länge unter `clips` in `world3d/figuren/<id>.json`.
 - Mehrere Augenblicke in einem Bild: `npm run sheet -- lio --cells "links;clip=walk" --times 0,0.09,0.18,0.27 --columns 4 --query "fov=18"`.
 
 ## Laufzeit
@@ -133,7 +133,7 @@ rig.settle();                  // nach Raumwechsel oder Einblenden
 
 ## Im Spiel
 
-Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.json` da sind, sonst steht dort ihr Graukasten. Kein Code nennt ihren Namen. Steht sie in mehreren Räumen, bekommt jede ihr eigenes Skelett, Netz und Material bleiben gemeinsam.
+Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.json` da sind. Fehlt eins davon, steht dort bei `lio`, `vita`, `kolben` und `hubert` ein Graukasten (Maße in `src/world/figures.ts`), bei jeder anderen Figur bricht das Spiel mit `figure.unknown` ab. Eine neue Figur braucht keinen Code. Steht sie in mehreren Räumen, bekommt jede ihr eigenes Skelett, Netz und Material bleiben gemeinsam.
 
 | Datei | Aufgabe |
 |---|---|
@@ -152,7 +152,7 @@ Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.jso
 
 ## Prüfen
 
-`npm run check` misst jede Figur mit einer Datei in `world3d/figuren/` (Schritt `figuren`): Pflichtgelenke, Clips mit der Länge aus `animations.json`, `stride`, Fußgleiten höchstens 1 cm in jedem Clip, Sohle nicht im Boden, Breite in Ruhe höchstens `maxWidth`, Umriss. Clips ohne Vorbild im Original stehen mit ihrer Länge in `EXTRA` (`tools/check/figureRules.ts`).
+`npm run check` misst jede Figur mit einer Datei in `world3d/figuren/` (Schritt `figuren`): Pflichtgelenke, Clips mit der Länge aus `animations.json`, `stride`, Fußgleiten höchstens 1 cm in jedem Clip, Sohle nicht im Boden, Breite in Ruhe höchstens `maxWidth`, Umriss. Clips ohne Vorbild im Original stehen mit ihrer Länge unter `clips` in `world3d/figuren/<id>.json`.
 
 **Rock:** Hat die Figur eine Kette `skirt`, läuft jeder Clip mit Schwungketten durch. Kein Bein darf mehr als 1 cm durch den Rock stehen, kein Arm und keine Requisite mehr als 1 cm hineinragen. Einzeln je Clip: `node --import ./tools/lib/alias.mjs tools/check/skirt.ts kolben walk`.
 

@@ -32,10 +32,11 @@ export const nightLookSchema = z.strictObject({
 });
 export type NightLook = z.infer<typeof nightLookSchema>;
 
+/** Seelenfarbe: eine der Palette oder die eigene einer gelieferten Figur. */
 const glow = z.enum(Object.keys(GLOW_COLORS).map((c) => `leuchten-${c}`) as [GlowName, ...GlowName[]]);
 /** Bekanntschaft einer Figur. Ohne Bedingungen ist sie immer gut bekannt. */
 export const acquaintanceSchema = z.strictObject({
-  /** Seelenfarbe: Augenpunkte und Licht auf dem Gesicht */ soul: glow,
+  /** Seelenfarbe: Augenpunkte und Licht auf dem Gesicht */ soul: z.union([glow, hex]),
   /** Angesprochen und gut bekannt, sobald die Bedingung gilt */ met: condition.optional(), known: condition.optional(),
   /** Leuchtende Netze, die auch bei Fremden zu sehen sind, weil das Spiel sie braucht */ keep: z.array(z.string()).optional(),
 });

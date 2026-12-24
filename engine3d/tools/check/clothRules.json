@@ -1,0 +1,13 @@
+{
+  "limit": 0.01,
+  "chains": {
+    "rock": { "under": "^(thigh|shin|foot)_", "over": "^(forearm|hand|prop)_" },
+    "schoss": { "limit": 0.025, "why": "Vorn offen: Beim Aufsetzen tritt der Oberschenkel durch den Schlitz, die Kante streift ihn", "under": "^(thigh|shin|foot)_", "over": "^(forearm|hand|prop)_" },
+    "schuerze": { "under": "^(thigh|shin|foot|rock|schoss)_", "over": "^(forearm|hand|prop)_" },
+    "umhang": { "under": "^(thigh|shin|foot|rock|schoss)_|^(hips|spine|chest)$" },
+    "stola_l": { "under": "^(thigh|shin|foot|rock|schoss)_|^(hips|spine|chest)$" },
+    "stola_r": { "under": "^(thigh|shin|foot|rock|schoss)_|^(hips|spine|chest)$" },
+    "hair": { "behind": "^(hips|spine|chest)$" },
+    "bart": { "behind": "^(hips|spine|chest)$" }
+  }
+}

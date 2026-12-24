@@ -1,4 +1,4 @@
-// Objekt ohne unbekannte Schlüssel. Liegt neben den Schemas, damit schema.ts und seine Teile es teilen.
+// Objekt ohne unbekannte Schlüssel. Liegt neben den Schemas, damit schema.ts und greySchema.ts es teilen.
 import { z } from "zod";
 
 /** Wie z.strictObject, nennt bei einem unbekannten Schlüssel aber die erlaubten. */

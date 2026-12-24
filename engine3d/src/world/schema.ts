@@ -5,6 +5,8 @@ import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, point, positive } from "@engine/core/schema/common.ts";
 import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
+import { floorArea, ring } from "./floorSchema.ts";
+import { greyList } from "./greySchema.ts";
 import { open, passages, type Passage } from "./passageSchema.ts";
 import { isConvex } from "./roomShape.ts";
 import { strict } from "./strict.ts";
@@ -219,16 +221,8 @@ const entries = {
 /** Grundstimmung des Raums aus world3d/effekte/stimmungen.json, höchstens einmal */
 const mood = id.optional();
 
-const asset = strict({ id, at: point.optional(), elevation: number.optional(), rotationY: number.optional(), fade: z.boolean().optional() });
+const asset = strict({ id, at: point.optional(), elevation: number.optional(), rotationY: number.optional(), fade: z.boolean().optional(), grey: greyList.optional() });
 
-const ring = z.array(point).min(3);
-/** Bodenfläche: feste Höhe `h` oder Rampe von `from` nach `to` entlang y. Ohne `area` gilt sie im ganzen Raum. `steps`: als Treppe gezeichnet. */
-const floorArea = strict({
-  area: ring.optional(), h: number.optional(),
-  from: strict({ y: number, h: number }).optional(), to: strict({ y: number, h: number }).optional(), steps: positive.int().optional(),
-}).refine((f) => (f.h === undefined) === (f.from !== undefined && f.to !== undefined) && (f.from === undefined) === (f.to === undefined), "braucht entweder „h“ oder „from“ und „to“")
-  .refine((f) => f.from === undefined || f.from.y !== f.to?.y, "die Rampe braucht zwei verschiedene y")
-  .refine((f) => f.steps === undefined || f.from !== undefined, "„steps“ braucht eine Rampe");
 export const frame = strict({
   position: vec3, rotationY: number, height: positive,
   /** Raumfläche in Einheiten des Grundrisses, Vorgabe 1920 × 1080 */
@@ -280,7 +274,7 @@ export type SoundDef = z.infer<typeof sound>;
 export type RoomCamera = z.infer<typeof camera>;
 export type DoorDef = z.infer<typeof door>;
 export type Annex = z.infer<typeof annex>;
-export type FloorArea = z.infer<typeof floorArea>;
+export type { FloorArea } from "./floorSchema.ts";
 /** Eine Flüssigkeit im Raum oder an einer Figur, dort mit `mesh` und dem Gelenk als `node` (src/world/liquids.ts) */
 export type LiquidDef = z.infer<typeof liquid> & { mesh?: string };
 export type FigureLiquid = NonNullable<z.infer<(typeof figureEffects)["liquids"]>>[number];

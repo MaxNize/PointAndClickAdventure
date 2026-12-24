@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-diele",
+  "name": "Diele",
+  "walkable": { "outer": [ [ 60, 330 ], [ 940, 330 ], [ 940, 760 ], [ 60, 760 ] ] },
+  "depth": { "far": { "y": 330, "scale": 1 }, "near": { "y": 760, "scale": 1 } },
+  "spawns": { "start": { "x": 130, "y": 620, "facing": "back" }, "von-kammer": { "x": 500, "y": 380, "facing": "front" } },
+  "parts": {
+    "truhe-zu": { "visibleIf": { "not": { "flag": "probe.truhe-offen" } } },
+    "truhe-auf": { "visibleIf": { "flag": "probe.truhe-offen" } }
+  },
+  "hotspots": {
+    "hotspot-truhe": {
+      "name": "Truhe",
+      "walkTo": { "x": 860, "y": 350 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Eine schwere Truhe mit Schloss." } ] },
+      "useItem": {
+        "probe-schluessel": [
+          {
+            "type": "if",
+            "cond": { "flag": "probe.gefragt" },
+            "then": [ { "type": "setFlag", "flag": "probe.truhe-offen" }, { "type": "say", "text": "Offen." } ],
+            "else": [ { "type": "say", "text": "Ich frage lieber zuerst." } ]
+          }
+        ]
+      }
+    },
+    "hotspot-tuer-kammer": {
+      "name": "Tür zur Kammer",
+      "walkTo": { "x": 500, "y": 340 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Dahinter liegt die Kammer." } ] },
+      "exit": {
+        "room": "probe-kammer",
+        "spawn": "von-diele",
+        "if": { "flag": "probe.truhe-offen" },
+        "else": [ { "type": "say", "text": "Erst die Truhe." } ]
+      }
+    }
+  },
+  "items": [ { "item": "probe-schluessel", "x": 230, "y": 200, "walkTo": { "x": 230, "y": 340 } } ],
+  "characters": [
+    {
+      "character": "kolben",
+      "x": 670,
+      "y": 420,
+      "facing": "front",
+      "walkTo": { "x": 640, "y": 520 },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Kolben wartet." } ],
+        "talk": [ { "type": "startDialog", "dialog": "probe-kolben" } ]
+      }
+    }
+  ]
+}

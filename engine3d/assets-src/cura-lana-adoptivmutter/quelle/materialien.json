@@ -1,0 +1,153 @@
+{
+  "gesicht": {
+    "color": "#f6d0b6",
+    "rough": 0.75,
+    "light": 1,
+    "game": "figur"
+  },
+  "haut": {
+    "color": "#f6d0b6",
+    "rough": 0.62,
+    "game": "figur"
+  },
+  "auge": {
+    "color": "#ffffff",
+    "rough": 0.35,
+    "light": 1
+  },
+  "iris": {
+    "color": "#7a9a5a",
+    "rough": 0.35,
+    "light": 1,
+    "eigen": 1
+  },
+  "glanz": {
+    "color": "#ffffff",
+    "rough": 0.4,
+    "glow": 0.9,
+    "light": 1
+  },
+  "strich": {
+    "color": "#543a26",
+    "rough": 0.8,
+    "light": 1
+  },
+  "lidfalte": {
+    "color": "#cf937b",
+    "rough": 0.8,
+    "light": 1
+  },
+  "braue": {
+    "color": "#8a6242",
+    "rough": 0.8,
+    "light": 1
+  },
+  "mund": {
+    "color": "#a8443c",
+    "rough": 0.6,
+    "light": 1
+  },
+  "augenlicht": {
+    "color": "#ffcf6b",
+    "rough": 0.5,
+    "light": 1,
+    "only": 1,
+    "game": "leuchten",
+    "leucht": "#ffb48a",
+    "eigen": 1
+  },
+  "messing": {
+    "color": "#e6b04a",
+    "rough": 0.28,
+    "metal": 1,
+    "game": "figur-hell",
+    "linie": 1
+  },
+  "holz": {
+    "color": "#7a5232",
+    "rough": 0.7,
+    "game": "figur-hell"
+  },
+  "papier": {
+    "color": "#efe6cf",
+    "rough": 0.9,
+    "game": "figur-hell",
+    "linie": 1
+  },
+  "bluse": {
+    "color": "#efe4d2",
+    "rough": 0.8,
+    "game": "figur-hell"
+  },
+  "wolle": {
+    "color": "#b8705a",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "wolle2": {
+    "color": "#d9a184",
+    "rough": 0.8,
+    "game": "figur-hell"
+  },
+  "rock": {
+    "color": "#6a5a52",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "saum": {
+    "color": "#a58a72",
+    "rough": 0.8,
+    "game": "figur-hell"
+  },
+  "schuh": {
+    "color": "#5a4032",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "sohle": {
+    "color": "#22160f",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "korb": {
+    "color": "#a87a48",
+    "rough": 0.8,
+    "game": "figur-hell"
+  },
+  "garn": {
+    "color": "#e9a56a",
+    "rough": 0.8,
+    "game": "leuchten",
+    "leucht": "#ffb48a",
+    "eigen": 1
+  },
+  "garn2": {
+    "color": "#7fa6a0",
+    "rough": 0.8,
+    "game": "figur-hell"
+  },
+  "strumpf": {
+    "color": "#c9b6a2",
+    "rough": 0.8,
+    "game": "figur-hell"
+  },
+  "plakette": {
+    "color": "#d9a184",
+    "rough": 0.45,
+    "game": "figur-hell",
+    "linie": 1
+  },
+  "haar": {
+    "color": "#8a6242",
+    "rough": 0.5,
+    "game": "figur",
+    "linie": "haar"
+  },
+  "schalsaum": {
+    "color": "#b8705a",
+    "rough": 0.8,
+    "game": "leuchten",
+    "leucht": "#ffb48a",
+    "eigen": 1
+  }
+}

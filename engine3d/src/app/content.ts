@@ -1,8 +1,9 @@
-// Inhalt aus content3d und world3d für den Browser. Fehler brechen den Start ab, denn beides ist eingecheckt und geprüft.
+// Inhalt und Räume des gewählten Spiels für den Browser. Fehler brechen den Start ab, denn beides ist eingecheckt und geprüft.
 import built from "virtual:built-assets";
 import { browserContentFiles } from "@engine/adapters/browserContent.ts";
 import type { ContentIndex } from "@engine/core/content/load.ts";
 import { validateContent } from "@engine/core/content/validate.ts";
+import { withStandIns } from "../content/standInSvg.ts";
 import { figureSchema, type FigureSpec } from "../world/characterRig.ts";
 import { composeEffects, type ChangeLook } from "../world/effects.ts";
 import { formatIssue } from "../world/issues.ts";
@@ -18,7 +19,7 @@ export type GameContent = { /** Inhalt, mit dem das Spiel lädt: der von Lio */ 
 
 export function loadGameContent(): GameContent {
   const figures = new Map(Object.entries(readFigureFiles()).map(([id, json]) => [id, figureSchema.parse(json)]));
-  const files = browserContentFiles(), sources = playerFiles(files.files, { vita, withoutGuest }, built.includes("vita") && figures.has("vita"));
+  const files = browserContentFiles(), sources = playerFiles(withStandIns(files.files), { vita, withoutGuest }, built.includes("vita") && figures.has("vita"));
   const lio = validateContent(sources.lio), asVita = validateContent(sources.vita);
   const { rooms, issues } = composeRooms(readWorldFiles());
   const problems = [...[...files.errors, ...lio.errors, ...asVita.errors].map((e) => `${e.code} ${e.file}: ${e.message}`), ...issues.filter((i) => i.level === "error").map(formatIssue)];

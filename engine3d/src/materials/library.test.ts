@@ -87,3 +87,13 @@ test("FA-E-32: Flüssigkeit: Eine Kopie des Netzes und ein Netz ohne Eintrag sin
   assert.deepEqual(mesh.userData, {});
   for (const other of [mesh.clone(), new Mesh(), null]) { const read = readLiquid(other); assert.equal(read.mix, 0); assert.ok(read.level.w > 100); }
 });
+
+test("FA-E-32: leuchten-figur nimmt seine Farbe vom Netz: ein Material für alle Figuren, ohne Angabe Gold", () => {
+  type Update = { updateType: string; update(frame: unknown): void; value: unknown };
+  const colors: Update[] = [], seen = new Set<Node>(), library = createLibrary(), material = library.get("leuchten-figur");
+  const visit = (node: Node) => { if (seen.has(node)) return; seen.add(node); if ((node as unknown as Update).updateType === "object" && (node as unknown as { value?: { isColor?: boolean } }).value?.isColor) colors.push(node as unknown as Update); for (const child of node.getChildren()) visit(child as Node); };
+  visit((material as unknown as { emissiveNode: Node }).emissiveNode);
+  assert.equal(colors.length, 1);
+  const shown = (userData: object) => { colors[0]!.update({ object: { userData } }); return (colors[0]!.value as { getHexString(): string }).getHexString(); };
+  assert.deepEqual([shown({ color: "#ffb48a" }), shown({}), shown({ color: "#8fd0d0" })], ["ffb48a", "ffcf6b", "8fd0d0"]);
+});
