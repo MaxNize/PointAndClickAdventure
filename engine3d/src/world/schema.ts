@@ -8,6 +8,7 @@ import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
 import { greyList } from "./greySchema.ts";
 import { isConvex } from "./roomShape.ts";
 import { strict } from "./strict.ts";
+import { walkDrive, walker } from "./walkerSchema.ts";
 
 export const NODE_KINDS = ["part", "hotspot", "pivot", "emit", "light", "anchor"] as const;
 type NodeKind = (typeof NODE_KINDS)[number];
@@ -47,6 +48,7 @@ const drive = z.discriminatedUnion("do", [
   strict({ do: z.literal("sound"), sound: id }),
   /** Clip aus der GLB: `hold` hält das Ende und läuft beim Ausschalten zurück, `loop` läuft durch, `once` einmal je Einschalten. */
   strict({ do: z.literal("clip"), asset: id, clip: id, mode: z.enum(["hold", "loop", "once"]) }),
+  walkDrive,
   // Ab hier Bildstimmung, Verwandlung und Flüssigkeit, siehe docs/effekte.md.
   /** Bildstimmung aus world3d/effekte/stimmungen.json, `share` ist ihr Anteil am Bild (Vorgabe 1). */
   strict({ do: z.literal("mood"), mood: id, share: share.optional(), ...pulseFields }),
@@ -196,7 +198,7 @@ const phase = strict({ part: id.optional(), rpm: positive, upSec: notNegative, d
 const hotspotFields = { node: node("hotspot"), lookAt: anyNode.optional(), grip: node("anchor").optional(), closeup: id.optional() };
 
 /** Alle Abschnitte mit benannten Einträgen. Jedes Fragment darf jeden Abschnitt füllen, jeden Schlüssel aber nur einmal. */
-export const SECTIONS = ["hotspots", "parts", "phases", "signals", "motions", "lights", "emitters", "cameras", "sounds", "actors", "changes", "liquids"] as const;
+export const SECTIONS = ["hotspots", "parts", "phases", "signals", "motions", "lights", "emitters", "cameras", "sounds", "actors", "changes", "liquids", "walkers"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const entries = {
@@ -215,6 +217,7 @@ const entries = {
   actors: z.record(id, strict({ clips: z.array(strict({ for: z.enum(["idle", "talk"]), clip: id, when: condition.optional() })).min(1) })).optional(),
   changes: z.record(id, change).optional(),
   liquids: z.record(id, liquid).optional(),
+  walkers: z.record(id, walker).optional(),
 };
 /** Grundstimmung des Raums aus world3d/effekte/stimmungen.json, höchstens einmal */
 const mood = id.optional();
@@ -271,13 +274,10 @@ export type ClipDrive = Extract<Drive, { do: "clip" }>;
 export type ClipMode = ClipDrive["mode"];
 export type Motion = z.infer<typeof motion>;
 export type MotionOf<T extends Motion["type"]> = Extract<Motion, { type: T }>;
-export type Phase = z.infer<typeof phase>;
-export type Look = z.infer<typeof look>;
-export type Light = z.infer<typeof light>;
-export type Emitter = z.infer<typeof emitter>;
+export type Phase = z.infer<typeof phase>; export type Look = z.infer<typeof look>;
+export type Light = z.infer<typeof light>; export type Emitter = z.infer<typeof emitter>;
 export type SoundDef = z.infer<typeof sound>;
-export type RoomCamera = z.infer<typeof camera>;
-export type DoorDef = z.infer<typeof door>;
+export type RoomCamera = z.infer<typeof camera>; export type DoorDef = z.infer<typeof door>;
 export type Annex = z.infer<typeof annex>;
 export type FloorArea = z.infer<typeof floorArea>;
 /** Eine Flüssigkeit im Raum oder an einer Figur, dort mit `mesh` und dem Gelenk als `node` (src/world/liquids.ts) */

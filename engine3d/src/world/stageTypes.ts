@@ -11,6 +11,7 @@ import type { ChangeLook } from "./effects.ts";
 import type { RoomFrame } from "./roomFrame.ts";
 import type { Room3D } from "./schema.ts";
 import type { StandardView } from "./standardView.ts";
+import type { Walkers } from "./walkers.ts";
 
 /** Lichtgruppe: Raum-ID oder `shared` für alles, was in mehreren Räumen zu sehen ist (Figuren, Türen). */
 export type LightGroup = string;
@@ -27,6 +28,8 @@ export type StageRoom = {
   group: Group;
   drives: RoomDrives;
   changes: Changes;
+  /** Was auf Beinen läuft (docs/vertrag/laufwerk.md) */
+  walkers: Walkers;
   /** Knoten mit vollem Namen (`part:rad`) in irgendeinem Asset des Raums, auch in den gemeinsamen Türen */
   node(name: string): Object3D | undefined;
   asset(id: string): LoadedAsset | undefined;

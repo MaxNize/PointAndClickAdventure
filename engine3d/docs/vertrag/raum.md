@@ -92,6 +92,7 @@ Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.
 | `clip` | Clip aus der GLB: `hold`, `loop` oder `once` |
 | `glow`, `light` | leuchten, [Lampe](licht.md) schalten |
 | `emit`, `sound` | [Effekt](effekte.md) oder Klang |
+| `walk` | etwas auf Beinen loslaufen lassen, siehe [laufwerk.md](laufwerk.md) |
 | `mood`, `change`, `liquid` | [Stimmung, Verwandlung, Flüssigkeit](effekte.md) |
 
 `signals` lösen dasselbe über eine Bedingung aus, ohne Raumteil. Was kein Antrieb nennt, läuft immer.

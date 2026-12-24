@@ -15,6 +15,7 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 | einen Gegenstand fürs Inventar bauen | [gegenstand.md](gegenstand.md) |
 | eine Figur bauen oder einbinden | [figur.md](figur.md) |
 | Stimmung, Verwandlung, Flüssigkeit, Funken oder Dampf einsetzen | [effekte.md](effekte.md) |
+| etwas auf Beinen laufen lassen | [laufwerk.md](laufwerk.md) |
 | eine Zwischensequenz ins Bild setzen | [szene.md](szene.md) |
 | wissen, ob ein Raum zu teuer ist | [leistung.md](leistung.md) |
 | eine Fehlermeldung verstehen | [fehlercodes.md](fehlercodes.md) |
