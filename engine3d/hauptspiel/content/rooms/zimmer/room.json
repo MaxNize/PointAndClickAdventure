@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "zimmer",
+  "name": "Vitas Zimmer",
+  "walkable": { "outer": [ [ 70, 70 ], [ 220, 70 ], [ 220, 270 ], [ 1130, 270 ], [ 1130, 460 ], [ 70, 460 ] ] },
+  "depth": { "far": { "y": 70, "scale": 1 }, "near": { "y": 460, "scale": 1 } },
+  "spawns": { "start": { "x": 300, "y": 350, "facing": "right" }, "von-korridor": { "x": 144, "y": 100, "facing": "front" } },
+  "hotspots": {
+    "hotspot-tuer-korridor": {
+      "name": "Tür zum Korridor",
+      "walkTo": { "x": 144, "y": 80 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Draußen wartet der Professor." } ] },
+      "exit": {
+        "room": "korridor",
+        "spawn": "von-zimmer",
+        "if": { "flag": "zimmer.regina-kennengelernt" },
+        "else": [ { "type": "say", "text": "Erst will ich wissen, mit wem ich hier wohne." } ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 772,
+      "y": 220,
+      "facing": "front",
+      "walkTo": { "x": 620, "y": 350 },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Ein Mädchen in meinem Alter. Ihr Gesicht sagt mir nichts." } ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "zimmer.regina-kennengelernt" },
+            "then": [ { "type": "say", "text": "Viel Glück bei der Prüfung!", "speaker": "regina-aurum-zimmerpartnerin" } ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Du bist die Neue! Ich bin Regina. Regina Aurum.",
+                "speaker": "regina-aurum-zimmerpartnerin"
+              },
+              { "type": "say", "text": "Vita. Ich wohne jetzt wohl auch hier." },
+              {
+                "type": "say",
+                "text": "Dann geh schnell. Den Professor lässt man nicht warten.",
+                "speaker": "regina-aurum-zimmerpartnerin"
+              },
+              { "type": "setFlag", "flag": "zimmer.regina-kennengelernt" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
