@@ -49,7 +49,7 @@ const arrival = (wide: number, close: number, end: number): Stop[] => [
   { t: end, position: [3.9, 1.05, 9], yaw: 0, pitch: PLAY_PITCH, fov: 32, with: 0, blur: 0, sharp: 6.8 },
 ];
 export const FULL: Cut = {
-  marks: { verses: [2, 4.2, 6.4, 8.6], source: 10.4, quoteOut: 12.7, ride: 12.5, ember: 15, sign: [42, 45.8], halt: 43, alight: 48.4, end: 54 },
+  marks: { verses: [2, 4.2, 6.4, 8.6], source: 10.4, quoteOut: 12.7, ride: 12.5, ember: 15, sign: [42, 45.8], halt: 43, alight: 49.5, end: 54 },
   open: [[0, 0], [12.6, 0], [16.6, 1]],
   letterbox: [[0, WIDE], [12.6, WIDE], [17, 0], [40.2, 0]],
   exposure: [[0, 0], [2.6, 1]],
@@ -68,7 +68,7 @@ export const FULL: Cut = {
 };
 /** 38 s: kürzeres Zitat, ohne den Halt am Fenster */
 export const SHORT: Cut = {
-  marks: { verses: [1, 2.3, 3.6, 4.9], source: 6, quoteOut: 8, ride: 7.8, ember: 9.5, sign: [27, 30.4], halt: 27.4, alight: 32.6, end: 38 },
+  marks: { verses: [1, 2.3, 3.6, 4.9], source: 6, quoteOut: 8, ride: 7.8, ember: 9.5, sign: [27, 30.4], halt: 27.4, alight: 33.8, end: 38 },
   open: [[0, 0], [7.9, 0], [11.4, 1]],
   letterbox: [[0, WIDE], [7.9, WIDE], [11.8, 0]],
   exposure: [[0, 0], [1.6, 1]],
