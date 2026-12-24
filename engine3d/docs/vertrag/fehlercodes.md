@@ -13,6 +13,16 @@ world3d/keller/base.json › hotspots.hotspot-fass: Hotspot aus room.json ist ni
 - Die Codes `content.*`, `room.*`, `dialog.*`, `item.*`, `recipe.*` und `walkthrough.*` gehören zum Spielkern. Sie stehen in [dessen Liste](../../../docs/architektur/asset-vertrag/fehlercodes.md).
 - Figurenregeln haben noch keine Codes, nur Texte ([figur.md](figur.md)). Sie kommen noch.
 
+## Prüfung: Spiel
+
+Regeln in [README.md](README.md#ein-ordner-je-spiel).
+
+| Code | Bedeutung |
+|---|---|
+| `game.room-duplicate` | Dieselbe Raum-ID gibt es in zwei Spielen |
+| `game.unknown` | Das Spiel gibt es nicht. Die Meldung nennt alle |
+| `game.folder-missing` | Das Spiel hat noch keinen Ordner für seinen Inhalt |
+
 ## Prüfung: Asset
 
 Schritt `assets`, Regeln in [asset.md](asset.md).

@@ -85,3 +85,12 @@ test("FA-E-34: eine sehr große Lichtdatei ist ein Hinweis, kein Fehler", async 
   assert.deepEqual(errors, []);
   assert.match(info, /über dem Richtwert von 10 MB: turm 12\.0 MB \(light\.large\)$/);
 });
+
+test("FA-E-39, FA-E-34: der Schlüssel hängt nicht am Ordner des Spiels, die Lichtdateien der Demo bleiben gültig", (t) => {
+  const { root } = project(t), before = lightKey("keller", { root });
+  // Festgehalten vor der Spielwahl. Ändert sich diese Zahl, sind die Lichtdateien aller Räume veraltet und müssen neu gerechnet werden.
+  assert.equal(before, "bfcfe76a293591c6");
+  fs.mkdirSync(path.join(root, "hauptspiel"));
+  fs.renameSync(path.join(root, "world3d"), path.join(root, "hauptspiel/world3d"));
+  assert.equal(lightKey("keller", { root, world: "hauptspiel/world3d" }), before);
+});

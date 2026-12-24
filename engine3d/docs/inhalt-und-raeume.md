@@ -2,6 +2,15 @@
 
 Woraus das Spiel besteht: `content3d/` sagt, was es gibt und was geschieht, `world3d/`, wie es in 3D aussieht und sich bewegt.
 
+## Welches Spiel
+
+`tools/lib/games.mjs` nennt alle Spiele mit ihren Ordnern. Die Umgebungsvariable `GAME` wählt eines, ohne sie läuft die Demo. `npm run spiel -- <name>` setzt sie und startet Vite, das geht in jeder Konsole. `CONTENT_DIR` und `WORLD_DIR` zeigen für Tests auf andere Ordner und gehen vor. Für den Browser müssen sie unter `engine3d/` liegen.
+
+- Der Code dahinter kennt nur ein Spiel: Alle Schlüssel heißen `content/…` und `world3d/…`, egal aus welchem Ordner. Im Browser sorgen dafür `browserContent.ts` im Kern und `src/world/worldFiles.ts`, in Node `readContent.mjs` und `tools/world3d/readWorld.mjs`.
+- `src/world/stock.ts` legt fest, was alle Spiele gemeinsam haben: `world3d/figuren`, `figurenlook` und `effekte`. Eine gleichnamige Datei im Ordner des Spiels ersetzt die ganze Datei.
+- `loadGame({ content, world })` (`src/world/loadGame.ts`) liest in Node ein ganzes Spiel samt Fehlern. Die Tests der Demo bekommen es über `testWorld.ts`.
+- Der Schlüssel des gebackenen Lichts enthält den Ordner des Spiels nicht. Zieht er um, bleibt das Licht gültig.
+
 ## Inhalt (`content3d/`)
 
 `content3d/` ist der Engine-Inhalt der 3D-Fassung und wird vollständig erzeugt, aber eingecheckt. **Nie von Hand ändern**, der Test `derive` wird sonst rot. Quellen:

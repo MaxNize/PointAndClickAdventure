@@ -59,7 +59,19 @@ assets-out/<id>.glb            erzeugt, dazu <id>.report.json mit Maßen, Knoten
 assets-out/licht/<raum>.*      erzeugt, aber eingecheckt: gebackenes Licht
 ```
 
-**Kommt noch:** ein eigener Ordner je Spiel. Heute gehören `content3d/` und `world3d/` fest zur Demo. Später liegen Inhalt und 3D-Daten jedes Spiels nebeneinander, und man schaltet um, welches Spiel läuft. Die Dateien selbst bleiben, wie sie hier stehen.
+### Ein Ordner je Spiel
+
+Jedes Spiel hat eigene Räume, Dialoge und Rätsel. `npm run spiel -- hauptspiel` startet das Hauptspiel, `npm run dev` die Demo. Geladen wird immer nur ein Spiel.
+
+| Spiel | Inhalt für den Spielkern | 3D-Daten der Räume |
+|---|---|---|
+| `demo` | `content3d/` | `world3d/` |
+| `hauptspiel` | `hauptspiel/content/` | `hauptspiel/world3d/` |
+
+- Die Dateien sehen in jedem Spiel gleich aus. Wo dieser Vertrag `content3d/` und `world3d/` schreibt, setzt du die Ordner deines Spiels ein. `hauptspiel/` entsteht mit dem ersten Raum und zieht später nach `content/` um.
+- **Gemeinsam für alle Spiele** sind die Assets und aus `world3d/` die Ordner `figuren/`, `figurenlook/` und `effekte/`. Vita wird also nur einmal gepflegt. Braucht ein Spiel eine Datei daraus anders, legt es sie unter demselben Namen in seinen Ordner. Dann gilt nur noch diese, gemischt wird nichts.
+- **Raum-IDs sind über alle Spiele eindeutig** (`game.room-duplicate`), weil das gebackene Licht nach dem Raum heißt.
+- Welche Spiele es gibt, steht in [`tools/lib/games.mjs`](../../tools/lib/games.mjs).
 
 ## Begriffe
 

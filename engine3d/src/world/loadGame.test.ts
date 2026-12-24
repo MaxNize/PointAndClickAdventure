@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { test, type TestContext } from "node:test";
+import { ROOT } from "../../tools/lib/alias.mjs";
+import { GAMES } from "../../tools/lib/games.mjs";
+import { loadGame } from "./loadGame.ts";
+
+const DEMO_ROOMS = ["buehne", "foyer", "galerie", "maschinenraum", "werkstatt"];
+const read = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
+
+/** Spiel mit einem Raum in einem eigenen Ordner. Er liegt unter engine3d/, denn Vite sammelt nur dort Dateien ein. */
+function probe(t: TestContext) {
+  fs.mkdirSync(path.join(ROOT, "test-results"), { recursive: true });
+  const dir = fs.mkdtempSync(path.join(ROOT, "test-results/spiel-")), name = path.relative(ROOT, dir).replaceAll("\\", "/");
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  const write = (file: string, json: unknown) => { const full = path.join(dir, file); fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full, JSON.stringify(json)); };
+  const base = { ...(read("world3d/werkstatt/base.json") as object), id: "probe-zimmer", doors: {} };
+  write("world3d/probe-zimmer/base.json", base);
+  return { write, dirs: { content: `${name}/content`, world: `${name}/world3d` } };
+}
+
+test("FA-E-39: die Demo lädt genau ihre fünf Räume, ohne Fehler", () => {
+  const { content, worlds, errors, world, issues } = loadGame(GAMES.demo);
+  assert.deepEqual([[...content.rooms.keys()].sort(), [...worlds.keys()].sort()], [DEMO_ROOMS, DEMO_ROOMS]);
+  assert.deepEqual([errors, world.issues, issues], [[], [], []]);
+});
+
+test("FA-E-39: ein anderes Spiel lädt 0 Räume und 0 Figuren aus dem Inhalt der Demo, die Angaben der Figuren kommen aus dem Vorrat", (t) => {
+  const { dirs } = probe(t), { content, worlds, world, issues } = loadGame(dirs);
+  assert.deepEqual([...worlds.keys()], ["probe-zimmer"]);
+  assert.deepEqual([content.rooms.size, content.characters.size, issues], [0, 0, []]);
+  assert.deepEqual(world.files["world3d/figuren/vita.json"], read("world3d/figuren/vita.json"));
+  assert.ok(world.files["world3d/effekte/stimmungen.json"] && world.files["world3d/figurenlook/stufen.json"]);
+});
+
+test("FA-E-39: eine eigene Datei des Spiels ersetzt die ganze Datei im Vorrat", (t) => {
+  const { dirs, write } = probe(t);
+  write("world3d/figuren/vita.json", { eigen: true });
+  const { files } = loadGame(dirs).world;
+  assert.deepEqual(files["world3d/figuren/vita.json"], { eigen: true });
+  assert.deepEqual(files["world3d/figuren/hubert.json"], read("world3d/figuren/hubert.json"));
+});
+
+/** Was der Browser bekäme: Vite lädt worldFiles.ts mit seiner echten Konfiguration. */
+function inVite(env: Record<string, string>) {
+  const code = `import { createServer } from "vite";
+    const server = await createServer({ configFile: "vite.config.ts", logLevel: "error", cacheDir: "node_modules/.vite-tests/spielwahl", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
+    const { readWorldFiles, readFigureFiles, readNightLook, readEffectFiles } = await server.ssrLoadModule("/src/world/worldFiles.ts");
+    process.stdout.write(JSON.stringify({ files: readWorldFiles(), figures: Object.keys(readFigureFiles()), look: readNightLook(), effects: Object.keys(readEffectFiles()) }));
+    await server.close();`;
+  const { status, stdout, stderr } = spawnSync(process.execPath, ["--input-type=module", "-e", code], { cwd: ROOT, encoding: "utf8", env: { ...process.env, ...env } });
+  assert.equal(status, 0, stderr);
+  return JSON.parse(stdout) as { files: Record<string, unknown>; figures: string[]; look: unknown; effects: string[] };
+}
+
+test("FA-E-39: der Browser bekommt dieselben Dateien wie Node, für die Demo und für ein anderes Spiel", (t) => {
+  const { dirs, write } = probe(t);
+  write("world3d/figuren/vita.json", { eigen: true });
+  for (const game of [GAMES.demo, dirs]) {
+    const { files, figures, look, effects } = inVite({ CONTENT_DIR: game.content, WORLD_DIR: game.world }), node = loadGame(game).world.files;
+    assert.deepEqual(files, node);
+    assert.ok(figures.includes("vita") && figures.includes("lio"));
+    assert.deepEqual(look, read("world3d/figurenlook/stufen.json"));
+    assert.deepEqual(effects.sort(), ["world3d/effekte/stimmungen.json", "world3d/effekte/verwandlungen.json"]);
+  }
+});

@@ -1,10 +1,11 @@
-// Alias für Node: `node --import ./tools/lib/alias.mjs …` löst `@engine/…` und `@content/…` auf wie Vite.
+// Alias für Node: `node --import ./tools/lib/alias.mjs …` löst `@engine/…`, `@content/…` und `@world/…` auf wie Vite.
 // Einzige Quelle der Pfade, vite.config.ts benutzt dieselbe Liste.
 import fs from "node:fs";
 import { createRequire, registerHooks } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import v8 from "node:v8";
+import { gameOf } from "./games.mjs";
 
 /**
  * Neue Node-Fassungen rechnen `**` und `Math.pow` mit der Bibliothek des Betriebssystems, alte mit einer eigenen. Die letzte
@@ -24,12 +25,13 @@ export function packageDir(name) {
   return found;
 }
 
-/** `CONTENT_DIR` zeigt für Tests auf einen anderen Inhaltsordner. */
-export const CONTENT_DIR = process.env.CONTENT_DIR ?? "content3d";
+/** Das gewählte Spiel (`GAME`). `CONTENT_DIR` und `WORLD_DIR` zeigen für Tests auf andere Ordner. */
+export const GAME = gameOf(process.env), CONTENT_DIR = GAME.content, WORLD_DIR = GAME.world;
 
 export const ALIAS = {
   "@engine": path.join(ROOT, "../src/engine"),
   "@content": path.resolve(ROOT, CONTENT_DIR),
+  "@world": path.resolve(ROOT, WORLD_DIR),
 };
 
 registerHooks({

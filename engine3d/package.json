@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "spiel": "node tools/spiel.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "content3d": "node tools/content3d/derive-content.mjs",
