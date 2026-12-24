@@ -6,11 +6,12 @@ import { GAMES } from "../../../tools/lib/games.mjs";
 import { loadGame } from "../../world/loadGame.ts";
 import { heightAt } from "../forecourt/plan.ts";
 import { cardAt } from "./card.ts";
+import { calmOf, turnsBack, type Calm } from "./calm.ts";
 import { cartAt, CUTS, LINE, lookAt, valueAt, type Cut } from "./ride.ts";
 import { createSteer } from "./steer.ts";
 
 const STEP = 1 / 60, cuts = Object.entries(CUTS as Record<string, Cut>);
-const shots = (cut: Cut) => Array.from({ length: Math.floor(cut.marks.end / STEP) + 1 }, (_, i) => { const t = i * STEP, cart = cartAt(cut, t); return { t, cart, ...lookAt(cut, t, cart) }; });
+const shots = (cut: Cut) => Array.from({ length: Math.floor(cut.marks.end / STEP) + 1 }, (_, i) => { const t = i * STEP, cart = cartAt(cut, t); return { t, cart, ...lookAt(cut, t) }; });
 const way = (s: { position: readonly number[]; target: readonly number[] }) => new Vector3(...s.target).sub(new Vector3(...s.position)).normalize();
 
 for (const [name, cut] of cuts) {
@@ -34,15 +35,31 @@ for (const [name, cut] of cuts) {
   });
   test(`FA-E-40: Unter dem Zitat liegt der Horizont von „${name}“ auf der Linie des Titels`, () => {
     for (const t of [0, cut.marks.verses.at(-1)!, cut.marks.ride - 0.5]) {
-      const s = lookAt(cut, t, cartAt(cut, t)), [x, y, z] = s.position, pitch = Math.asin(way(s).y), edge = Math.atan2(-y, z - 2.4);
+      const s = lookAt(cut, t), [x, y, z] = s.position, pitch = Math.asin(way(s).y), edge = Math.atan2(-y, z - 2.4);
       assert.ok(Math.abs(0.5 + Math.tan(pitch - edge) / Math.tan((s.fov * MathUtils.DEG2RAD) / 2) / 2 - LINE.y) < 0.015, `${t} s, Kamera ${x}`);
     }
   });
 }
 
+// Ruhig heißt: kein Ruck, kein Hin und Her. Ein Mensch am Steuer eines Krans bleibt unter 2 m/s², die lange Anfahrt überbrückt 190 m und
+// darf mehr. Ein bewusster Schnitt wäre erlaubt, müsste dann aber als solcher in den Daten stehen. Bis jetzt braucht die Fahrt keinen.
+for (const [name, cut] of cuts) test(`FA-E-40: Die Kamera von „${name}“ ruckt nicht und schwenkt nicht hin und her`, () => {
+  const { ride, end } = cut.marks, calm = calmOf((t) => lookAt(cut, t), 0, end, 0.05), near = cut.path.find((s) => s.with)!.t, worst = (list: readonly Calm[], of: (c: Calm) => number) => Math.max(...list.map((c) => Math.abs(of(c))));
+  assert.ok(worst(calm, (c) => c.pull) < 9, `Anfahrt: ${worst(calm, (c) => c.pull).toFixed(1)} m/s²`);
+  assert.ok(worst(calm.filter((c) => c.t > near), (c) => c.pull) < 4, `am Gefährt: ${worst(calm.filter((c) => c.t > near), (c) => c.pull).toFixed(1)} m/s²`);
+  assert.ok(worst(calm, (c) => c.pan) < 14 && worst(calm, (c) => c.tilt) < 8, "schwenkt zu schnell");
+  assert.ok(worst(calm, (c) => c.twist) < 12, `Drehbeschleunigung ${worst(calm, (c) => c.twist).toFixed(1)} °/s²`);
+  const back = turnsBack(calm);
+  assert.ok(back.every((t, i) => !i || t - back[i - 1]! > 2), `Schwenk kippt bei ${back.map((t) => t.toFixed(1)).join(", ")} s`);
+  const run = calm.filter((c) => c.t > ride && c.t < near), start = lookAt(cut, ride).position, stop = lookAt(cut, near - 2.5).position, [dx, dz] = [stop[0] - start[0], stop[2] - start[2]], long = Math.hypot(dx, dz);
+  assert.ok(run.every((c) => c.pan > -0.5), "die Anfahrt schwenkt nur nach rechts");
+  for (let t = ride; t < near - 2.5; t += 0.1) { const [x, , z] = lookAt(cut, t).position; assert.ok(Math.abs((x - start[0]) * dz - (z - start[2]) * dx) / long < 0.8, `${t.toFixed(1)} s: neben der Geraden`); }
+});
+
 test("FA-E-40: Die Fahrt endet genau auf der Standardansicht des Vorplatzes", () => {
   const { worlds } = loadGame(GAMES.hauptspiel!), { position, target, fov } = worlds.get("vorplatz")!.cameras.standard!;
-  for (const [, cut] of cuts) { const end = lookAt(cut, cut.marks.end, cartAt(cut, cut.marks.end)); assert.deepEqual([end.position, end.target, Math.round(end.fov * 1e6) / 1e6], [position, target, fov]); }
+  const aim = (from: readonly number[], to: readonly number[]) => new Vector3(...to).sub(new Vector3(...from)).normalize();
+  for (const [, cut] of cuts) { const end = lookAt(cut, cut.marks.end); assert.ok(aim(end.position, end.target).angleTo(aim(position, target)) < 1e-6 && new Vector3(...end.position).distanceTo(new Vector3(...position)) < 1e-6 && Math.abs(end.fov - fov) < 1e-6); }
 });
 
 test("FA-E-40: Zitat, Schild und Balken sind am Ende weg", () => {

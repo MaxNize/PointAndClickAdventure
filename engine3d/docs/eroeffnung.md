@@ -7,6 +7,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | Datei | Inhalt |
 |---|---|
 | `opening/ride.ts` | alle Werte der Fahrt als Daten (`Cut`), dazu die Rechnung `lookAt` |
+| `opening/{spline,calm}.ts` | Kurve mit stetiger Beschleunigung, Messung von Ruck und Schwenk |
 | `opening/index.ts` | Ablauf: Titel, Gefährt, Kamera, Übergabe |
 | `opening/steer.ts` | Zeit, Überspringen, „Bewegung verringern“, Blick zur Maus |
 | `opening/card.ts` | Zitat, Linie, Ortsschild, Hinweis und Blende über dem Bild |
@@ -22,7 +23,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | Titel | Dunkel und eine Linie aus Licht. Sie wächst mit dem Ladestand auf 60 % der Bildbreite |
 | 0 bis 12,5 s | Zitat in 2,6 : 1. Auf der Linie läuft ein Käfer auf einen Kiesel zu |
 | 12,5 bis 17 s | Aus Violett wird Abend, die Balken gehen auf |
-| 17 bis 26 s | durchs Gras: Der Käfer ist das Gefährt, der Kiesel das Incendium |
+| 14 bis 26 s | gerade nach vorn durchs Gras, der Blick schwenkt langsam nach rechts: Der Käfer ist das Gefährt, der Kiesel das Incendium |
 | 26 bis 32 s | unter dem Bauch hindurch, die Akademie steht zwischen den Beinen |
 | 32 bis 40 s | an der Laterne vorbei hinauf zum Fenster |
 | 40 bis 45 s | Ankunft, Ortsschild, das Gefährt kniet sich hin |
@@ -30,14 +31,17 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 
 ## Werte ändern
 
-Ein Stützpunkt in `path` hat Zeit, Ort, Ziel, Bildwinkel und Unschärfe. Mit `with: 1` fährt er mit dem Gefährt, dann zählt er vom Boden unter dessen Mitte. Zwischen den Punkten läuft die Kamera weich, der Bildwinkel im Verhältnis. `open`, `letterbox` und `exposure` sind Kurven über die Zeit, `marks` die Zeitpunkte für Text, Glut, Halt und Ende.
+**Regel: ruhige Bewegung oder ein bewusster Schnitt, nie ruckartig.** Die Kamera fährt in langen Bögen, nimmt eine Bewegung erst auf, wenn die vorige ausgelaufen ist, und schwenkt nie kurz hin und zurück. Bis jetzt braucht die Fahrt keinen Schnitt.
 
+Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad), Bildwinkel, Unschärfe und Abstand der Schärfe. Mit `with: 1` zählt der Ort vom Boden unter der Mitte des Gefährts. `lookAt` rechnet zuerst alle Punkte in den Raum um und legt dann eine einzige Kurve hindurch, deren Beschleunigung stetig ist. Wenige Punkte mit 2 bis 5 s Abstand laufen am ruhigsten. Die Anfahrt (`approach`) ist eine Gerade mit einem einzigen Bogen im Tempo. `open`, `letterbox` und `exposure` sind Kurven über die Zeit, `marks` die Zeitpunkte für Text, Glut, Halt und Ende.
+
+- **Zwei Fassungen:** `lang` (54 s) und `kurz` (38 s, kürzeres Zitat, ohne das Bild am Fenster), umschaltbar mit `?eroeffnung=kurz`.
 - **Weitere Fassung:** ein neuer Eintrag in `CUTS`. Die Tests prüfen jede Fassung von selbst.
 - **Letzter Punkt** ist die Standardansicht aus `base.json`, sonst springt das Bild bei der Übergabe.
 - **Linie:** Titel, Zitat und Horizont liegen auf 74,5 % der Bildhöhe (`LINE`, dieselben Werte in `title.css`).
-- **Halt:** Das Gefährt wird so gestellt, dass es bei `marks.halt` steht. Seinen Weg nennt `gefaehrt.json`. Verschiebt man dessen Ende, zieht `CART` nach.
+- **Halt:** Das Gefährt wird so gestellt, dass es bei `marks.halt` steht. Seinen Weg nennt `gefaehrt.json`. `cartAt` rechnet ihn nach. Ändert sich dessen Ende oder Tempo, zieht `CART` nach.
 
-`ride.test.ts` prüft: 25 cm über dem Boden, Abstand zu Rumpf und Beinen, höchstens 90° je Sekunde, Horizont auf der Linie, Ende auf der Standardansicht, Überspringen und die stehenden Bilder.
+`ride.test.ts` prüft: 25 cm über dem Boden, Abstand zu Rumpf und Beinen, höchstens 9 m/s² in der Anfahrt und 4 am Gefährt, Schwenk unter 14° je Sekunde ohne Richtungswechsel binnen 2 s, Horizont auf der Linie, Ende auf der Standardansicht, Überspringen und die stehenden Bilder.
 
 ## Eingaben
 

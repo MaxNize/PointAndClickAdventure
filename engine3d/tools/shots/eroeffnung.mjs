@@ -1,7 +1,7 @@
 // Eröffnung des Hauptspiels, Bild für Bild mit fester Schrittweite: So ruckelt die Aufnahme auch auf einem vollen Rechner nicht.
 //   node tools/shots/eroeffnung.mjs --film eroeffnung.webm --bogen bogen.jpg --out test-results/shots/eroeffnung
 //   node tools/shots/eroeffnung.mjs --at 9.5,25,30.2 --bogen runde.jpg       nur Standbilder, schneller
-// `--server http://127.0.0.1:5173/` nimmt einen laufenden Server (GAME=hauptspiel npm run dev). `--query "gfx=…"`, `--size`, `--fps`, `--to`.
+// `--server http://127.0.0.1:5173/` nimmt einen laufenden Server (GAME=hauptspiel npm run dev). `--query "gfx=…"`, `--size`, `--fps`, `--from`, `--to` (s, nur für den Film).
 // Am Ende steht, wie viele Programme die Grafik seit dem Klick neu gebaut hat. Jedes davon wäre im Spiel ein Ruckler.
 // `--spalten`, `--breite`: Maße des Bogens. Nur zum Ansehen: Im Spiel läuft die Eröffnung immer in Echtzeit.
 import { spawn } from "node:child_process";
@@ -14,7 +14,7 @@ const { launch, openPage, startServer } = await import("../lib/browser.mjs");
 
 const text = (value) => ({ type: "string", default: value });
 const { values: o } = parseArgs({ options: {
-  at: text("1,6,11,14.5,18,22,25,27.6,29.4,31.5,35,38.5,41.5,44,46.4,48.4,50.5,54.5"), to: text(""), film: text(""), bogen: text("bogen.jpg"), out: text("test-results/shots/eroeffnung"), size: text("1280x720"),
+  at: text("1,6,11,14.5,18,22,25,27.6,29.4,31.5,35,38.5,41.5,44,46.4,48.4,50.5,54.5"), to: text(""), from: text("0"), film: text(""), bogen: text("bogen.jpg"), out: text("test-results/shots/eroeffnung"), size: text("1280x720"),
   fps: text("30"), server: text(""), query: text(""), spalten: text("3"), breite: text("480"), einzeln: { type: "boolean", default: false },
 } });
 const [width, height] = o.size.split("x").map(Number), step = 1 / Number(o.fps), out = path.resolve(o.out), times = o.at.split(",").map(Number), until = Number(o.to || Math.max(...times));
@@ -44,6 +44,7 @@ function encoder(file) {
 async function record(page) {
   const film = o.film ? encoder(path.join(out, o.film)) : undefined, photo = () => page.screenshot({ type: "jpeg", quality: 92 }), shots = [];
   let t = 0;
+  if (film && Number(o.from)) { const settle = 1; await run(page, Math.round((Number(o.from) - settle) / 0.1), 0.1); await run(page, Math.round(settle / step)); t = Number(o.from); }
   for (const at of film ? [...times, until] : times) {
     if (film) while (t < at - step / 2) { await run(page, 1); t += step; film.add(await photo()); }
     else { const settle = 12, coarse = Math.max(0, Math.floor((at - t - settle * step) / 0.1)); await run(page, coarse, 0.1); t += coarse * 0.1; await run(page, Math.max(1, Math.round((at - t) / step))); t = at; }

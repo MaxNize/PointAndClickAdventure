@@ -17,6 +17,9 @@ import { createTread } from "./tread.ts";
 const MOTHER = "cura-lana-adoptivmutter";
 const FULL_ON = 1.5;
 
+/** Fassung aus der Adresse: `eroeffnung=kurz` */
+const chosen = () => (new URLSearchParams(location.search).get("eroeffnung") === "kurz" ? CUTS.kurz : CUTS.lang);
+
 type Stage = { actors: readonly Object3D[]; seated: readonly Seated[] };
 
 function cast(ctx: WorldContext): Stage {
@@ -30,7 +33,7 @@ function cast(ctx: WorldContext): Stage {
 }
 
 export function createOpening(ctx: WorldContext, desk: Desk): Opening {
-  const cut = CUTS.lang, { marks } = cut, cart = ctx.stage.rooms.has(ROOM) ? ctx.stage.room(ROOM).walkers.all.get(CART) : undefined;
+  const cut = chosen(), { marks } = cut, cart = ctx.stage.rooms.has(ROOM) ? ctx.stage.room(ROOM).walkers.all.get(CART) : undefined;
   if (!cart) return { update() {}, dispose() {} };
   const { actors, seated } = cast(ctx), tread = createTread(ctx.stage.room(ROOM)), eye = new Vector3(), way = new Vector3();
   let t = 0, claim: Claim | undefined, card: ReturnType<typeof createCard> | undefined, steer: ReturnType<typeof createSteer> | undefined;
@@ -40,7 +43,7 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
   const dress = (riding: boolean) => { for (const a of actors) a.visible = !riding; for (const s of seated) s.root.visible = riding; };
   const light = () => { const scene = forecourt(); if (scene) { scene.open = valueAt(cut.open, t); scene.ember = MathUtils.smoothstep(t, marks.ember, marks.ember + 3); } };
   const shot = (): Shot => {
-    const look = lookAt(cut, t, [cart.body.x, cart.body.z]), at = (p: readonly number[]) => new Vector3(...p);
+    const look = lookAt(cut, t), at = (p: readonly number[]) => new Vector3(...p);
     const position = at(look.position), target = at(look.target), free = MathUtils.smoothstep(t, marks.ride + 2, marks.ride + 4) * (1 - MathUtils.smoothstep(t, marks.end - 2, marks.end));
     position.y += tread.shake;
     steer?.turn(position, target, free * FULL_ON);
