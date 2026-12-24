@@ -60,7 +60,7 @@ export function createMixer(renderer: Pick<WebGPURenderer, "getRenderTarget" | "
     weights: () => values,
     set(layer, weight) {
       const i = file.layers.indexOf(layer);
-      if (i < 0) throw new Error(`licht.layer-unknown: „${file.room}“ hat keine Schicht „${layer}“. Es gibt: ${file.layers.join(", ")}`);
+      if (i < 0) throw new Error(`bake.layer-unknown: „${file.room}“ hat keine Schicht „${layer}“. Es gibt: ${file.layers.join(", ")}`);
       if (values[i] === weight) return;
       weights[i]!.value = values[i] = weight;
       dirty = true; version++;

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import { AnimationClip, BufferAttribute, DirectionalLight, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, SphereGeometry, VectorKeyframeTrack } from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
@@ -6,7 +7,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { InstancedMesh, KeyframeTrack , Object3D} from "three";
 import { buildAsset } from "../../assets-src/kit/export.ts";
 import { defineAsset, type Kit } from "../../assets-src/kit/index.ts";
+import { codesIn } from "../vertrag/codes.mjs";
 import { checkGlb } from "./glb.mjs";
+import { failures } from "./steps/assets.mjs";
 
 const budget = { triangles: 1000, size: [1, 0.5, 0.2] as [number, number, number] };
 const build = async (make: (kit: Kit) => Object3D, clips?: AnimationClip[]) => buildAsset(defineAsset({ id: "test", budget, build: make, clips: clips && (() => clips) }));
@@ -106,4 +109,57 @@ test("FA-E-32: Figuren werden in Ruhe gemessen, nicht in der Bindehaltung. Lose 
   assert.deepEqual(checkGlb(good.glb, { triangles: 1000, size: [0.1, 1, 0.1], tolerance: 0.001 }).errors, []);
   const loose = await build((kit) => { const { rig, g } = arm(kit); g.attributes.skinWeight.setX(0, 0.5); return rig.build([[g, "figur"]]); });
   assert.match(errorsOf(loose.glb), /1 Punkte, deren Gewichte nicht 1 ergeben/);
+});
+
+type Json = { nodes: { name?: string; mesh?: number }[]; meshes: { primitives: { mode?: number; attributes: Record<string, number> }[] }[]; materials: { name: string }[]; animations: { channels: unknown[] }[]; scenes: { nodes: number[] }[]; [key: string]: unknown };
+/** Dieselbe GLB mit geändertem Kopf, die Zahlen bleiben. So lässt sich jede Regel einzeln brechen. */
+function tamper(glb: Uint8Array, change: (json: Json) => void): Uint8Array {
+  const length = new DataView(glb.buffer, glb.byteOffset).getUint32(12, true), json = JSON.parse(new TextDecoder().decode(glb.subarray(20, 20 + length))) as Json;
+  change(json);
+  let text = new TextEncoder().encode(JSON.stringify(json));
+  text = new TextEncoder().encode(JSON.stringify(json) + " ".repeat((4 - (text.length % 4)) % 4));
+  const out = new Uint8Array(20 + text.length + glb.length - 20 - length);
+  out.set(glb.subarray(0, 20)); out.set(text, 20); out.set(glb.subarray(20 + length), 20 + text.length);
+  new DataView(out.buffer).setUint32(12, text.length, true);
+  return out;
+}
+
+test("FA-E-32: je Regel eine fehlerhafte Datei: Jede meldet genau ihren Code", async () => {
+  const make = (kit: Kit, rounds = 8) => kit.group(plate(kit), kit.hotspot("platte", new SphereGeometry(0.5, rounds, rounds)), Object.assign(new Group(), { name: "arm" }));
+  const swing = () => [new AnimationClip("x", 1, [new VectorKeyframeTrack("arm.position", [0, 1], [0, 0, 0, 1, 1, 1])])];
+  const { glb } = await build(make, swing()), heavy = await build((kit) => make(kit, 24), swing());
+  const rig = await build((kit) => { const r = kit.rig({ joints: { root: { at: [0, 0, 0] } } }), g = r.attach(kit.bevelBox(1, 0.5, 0.2), "root"); g.attributes.skinWeight.setX(0, 0.5); return r.build([[g, "figur"]]); });
+  const node = (json: Json, name: string) => json.nodes.find((n) => n.name === name)!, visible = (json: Json) => json.meshes.find((m) => m.primitives[0].attributes.COLOR_0 !== undefined)!.primitives[0];
+  const broken: Record<string, [Uint8Array, typeof budget?]> = {
+    "asset.unreadable": [new Uint8Array(40)],
+    "asset.texture": [tamper(glb, (j) => { j.textures = [{}]; })],
+    "asset.camera": [tamper(glb, (j) => { j.cameras = [{}]; })],
+    "asset.light": [tamper(glb, (j) => { j.extensionsUsed = ["KHR_lights_punctual"]; })],
+    "asset.material-unknown": [tamper(glb, (j) => { for (const m of j.materials) m.name = "mat:unfug"; })],
+    "asset.attributes": [tamper(glb, (j) => { delete visible(j).attributes.COLOR_0; })],
+    "asset.mesh-broken": [tamper(glb, (j) => { visible(j).mode = 1; })],
+    "asset.weights": [rig.glb],
+    "asset.node-name": [tamper(glb, (j) => { node(j, "hotspot:platte").name = "hotspot:Platte"; })],
+    "asset.node-duplicate": [tamper(glb, (j) => { j.nodes.push({ name: "arm" }); j.scenes[0].nodes.push(j.nodes.length - 1); })],
+    "asset.hotspot-empty": [tamper(glb, (j) => { delete node(j, "hotspot:platte").mesh; })],
+    "asset.hotspot-heavy": [heavy.glb],
+    "asset.clip-target": [tamper(glb, (j) => { node(j, "arm").name = "pivot:arm"; })],
+    "asset.clip-broken": [tamper(glb, (j) => { j.animations[0].channels = []; })],
+    "asset.empty": [tamper(glb, (j) => { j.scenes[0].nodes = []; })],
+    "asset.heavy": [glb, { ...budget, triangles: 10 }],
+    "asset.size": [glb, { ...budget, size: [1, 0.7, 0.2] }],
+  };
+  assert.deepEqual(checkGlb(glb, budget).errors, []);
+  for (const [code, [bytes, limit]] of Object.entries(broken)) {
+    // Eine leere Szene hat auch kein Maß, deshalb dort ohne Vorgaben.
+    const found = checkGlb(bytes, limit ?? (code === "asset.empty" ? undefined : budget)).errors.map((e) => /\((asset\.[a-z-]+)\)$/.exec(e)?.[1]);
+    assert.deepEqual([...new Set(found)], [code]);
+  }
+  const known = codesIn(fs.readFileSync(new URL("./glb.mjs", import.meta.url), "utf8"), new Set(["asset"]));
+  assert.deepEqual(Object.keys(broken).sort(), [...known].sort(), "Regel ohne fehlerhafte Datei");
+});
+
+test("FA-E-32: ein Asset, das nicht baut, meldet der Prüfschritt mit Code und Grund", () => {
+  assert.deepEqual(failures({ id: "uhr", error: "csg: Ring ist nicht geschlossen" }), ["uhr: baut nicht (asset.build-failed)\ncsg: Ring ist nicht geschlossen"]);
+  assert.deepEqual(failures({ id: "uhr" }, { errors: ["Textur in der GLB (asset.texture)"] }), ["uhr: Textur in der GLB (asset.texture)"]);
 });

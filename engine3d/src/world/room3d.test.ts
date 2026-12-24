@@ -1,10 +1,13 @@
 // Schema, Fragmente und Prüfungen. Die Meldungen stehen wörtlich im Test, weil Asset-Pakete allein damit arbeiten.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import type { Room } from "@engine/core/schema/index.ts";
-import { duplicateKeys, readWorld } from "../../tools/world3d/readWorld.mjs";
+import roomStep from "../../tools/check/steps/room3d.mjs";
+import { duplicateKeys, readAssetNodes, readWorld } from "../../tools/world3d/readWorld.mjs";
 import { formatIssue, type Issue } from "./issues.ts";
 import { composeRooms } from "./room3d.ts";
 import { areOpposite, checkRoom, type CheckOptions } from "./roomChecks.ts";
@@ -194,4 +197,58 @@ test("FA-E-31: Clips, Figuren und neue Effekte: Tippfehler nennen den nächsten 
     `${FILE} › motions.blinzeln: „sy“ ist ein Faktor und größer als 0 (room3d.invalid)`,
     `${FILE} › emitters.rauch: „color“ gibt es nur für „water“ und „firework“ (room3d.invalid)`,
   ]);
+});
+
+test("FA-E-31: je Regel eine fehlerhafte Datei: Codes, die sonst kein Test auslöst", () => {
+  const codes = (issues: Issue[]) => issues.map((i) => i.code), has = (issues: Issue[], code: string) => assert.ok(codes(issues).includes(code), `${code} fehlt in ${codes(issues).join(", ")}`);
+  has(check({ motions: { hub: { type: "sway", node: "pivot:hub", deg: 3, sec: 2 }, rad: { type: "geared", node: "pivot:rad", from: "hub", ratio: 2 } } }), "room3d.gear-source");
+  has(check({ phases: { werk: { rpm: 5, upSec: 3, downSec: 5 } }, motions: { rad: { ...wheel, phase: "werk", upSec: 9 } } }), "room3d.spin-timing");
+  has(check({ parts: { "hebel-a-oben": { drives: [], pair: "hebel-a-unten" }, "hebel-a-unten": { drives: [], pair: "hebel-a-oben" } } }), "room3d.pair-empty");
+  // Was noch jemand liefert, ist offen, kein Fehler.
+  const open = check({}).filter((i) => i.level === "open");
+  assert.deepEqual(codes(open).sort(), ["room3d.asset-missing", "room3d.part-missing"]);
+  has(check({}, { "world3d/maschinenraum/base.json": { ...base(), id: "keller" } }), "room3d.id-mismatch");
+});
+
+test("FA-E-31: Dateien, die niemand lesen kann, und Asset-Berichte ohne Knotenliste", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "world3d-"));
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  const write = (file: string, text: string) => { fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); fs.writeFileSync(path.join(dir, file), text); };
+  write("world3d/keller/base.json", "{ kaputt");
+  write("world3d/keller/unten/licht.json", "{}");
+  write("assets-out/uhr.report.json", "{}");
+  assert.deepEqual(readWorld(dir).issues.map((i: Issue) => `${i.file} ${i.code}`), ["world3d/keller/base.json room3d.json-invalid", "world3d/keller/unten/licht.json room3d.path-invalid"]);
+  assert.deepEqual(readAssetNodes(dir).issues.map((i: Issue) => `${i.file} ${i.code}`), ["assets-out/uhr.report.json room3d.report-invalid"]);
+});
+
+test("FA-E-31: der Prüfschritt meldet Räume, die nur auf einer Seite stehen", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "raeume-"));
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  for (const d of ["content3d", "world3d"]) fs.cpSync(`${root}${d}`, path.join(dir, d), { recursive: true });
+  fs.renameSync(path.join(dir, "world3d/werkstatt"), path.join(dir, "world3d/keller"));
+  const found = (await roomStep.run({ root: dir })).errors;
+  assert.ok(found.some((e) => /^world3d\/keller\/base\.json: .*\(room3d\.room-unknown\)$/.test(e)));
+  fs.rmSync(path.join(dir, "world3d/keller"), { recursive: true });
+  assert.ok((await roomStep.run({ root: dir })).errors.some((e) => e.startsWith("world3d/werkstatt/base.json: fehlt oder ist ungültig (room3d.base-missing)")));
+});
+
+test("FA-E-31: der Prüfschritt meldet Lichtwerte ohne „look“, ein Raum ganz ohne Licht ist erlaubt", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "raeume-")), file = path.join(dir, "world3d/galerie/lights.json");
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  for (const d of ["content3d", "world3d"]) fs.cpSync(`${root}${d}`, path.join(dir, d), { recursive: true });
+  const found = async () => (await roomStep.run({ root: dir })).errors.filter((e) => e.includes("light."));
+  const { look, ...rest } = JSON.parse(fs.readFileSync(file, "utf8")), missing = /^world3d\/galerie\/lights\.json: .*„look“.*\(light\.look-missing\)$/;
+  assert.ok(look);
+  assert.deepEqual(await found(), []);
+  for (const broken of [rest, { schemaVersion: 1 }]) {
+    fs.writeFileSync(file, JSON.stringify(broken));
+    const errors = await found();
+    assert.equal(errors.length, 1);
+    assert.match(errors[0]!, missing);
+  }
+  fs.rmSync(file);
+  assert.deepEqual(await found(), []);
+  // Eine Lampe ohne „look“ fällt auch auf, wenn sie in einer anderen Datei steht.
+  fs.writeFileSync(path.join(dir, "world3d/galerie/emitters.json"), JSON.stringify({ schemaVersion: 1, lights: rest.lights }));
+  assert.match((await found()).join(), missing);
 });

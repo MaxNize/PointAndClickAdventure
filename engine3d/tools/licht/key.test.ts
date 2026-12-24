@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
 import step from "../check/steps/licht.mjs";
-import { lightKey } from "./key.mjs";
+import { DRAFT_RAYS, lightKey } from "./key.mjs";
 
 const ROOMS = { keller: ["fass", "lampe"], turm: ["glocke", "lampe"] };
 
@@ -48,8 +48,40 @@ test("FA-E-34: nach Änderung eines Klangs meldet der Prüfschritt keinen Raum",
   assert.deepEqual(await reported(), []);
 });
 
+test("FA-E-34: base.json zählt als Ganzes: ein neues `fov` der Standardkamera macht das Licht veraltet, cameras.json nicht", async (t) => {
+  const { root, write } = project(t), errors = async () => (await step.run({ root })).errors;
+  write("world3d/keller/cameras.json", { cameras: { nah: { fov: 20 } } });
+  assert.deepEqual(await errors(), []);
+  write("world3d/keller/base.json", { assets: ROOMS.keller.map((id) => ({ id })), cameras: { standard: { fov: 30 } } });
+  assert.match((await errors()).join(), /^keller: [^,]*\(light\.stale\)$/);
+});
+
+test("FA-E-34: emitters.json und Dateien nach Themen zählen zum Licht", async (t) => {
+  const { write, reported } = project(t);
+  write("world3d/keller/emitters.json", { emitters: {} });
+  write("world3d/turm/presse.json", { motions: {} });
+  assert.deepEqual(await reported(), ["keller", "turm"]);
+});
+
 test("FA-E-34: eine fehlende Lichtdatei meldet der Prüfschritt", async (t) => {
   const { root, reported } = project(t);
   fs.rmSync(path.join(root, "assets-out/licht/keller.bin"));
   assert.deepEqual(await reported(), ["keller"]);
+});
+
+test("FA-E-34: fehlend, Entwurf und veraltet haben je einen eigenen Code", async (t) => {
+  const { root, write } = project(t), run = () => step.run({ root });
+  write("assets-out/licht/keller.json", { stand: lightKey("keller", { root, rays: DRAFT_RAYS }) });
+  fs.rmSync(path.join(root, "assets-out/licht/turm.json"));
+  assert.deepEqual((await run()).errors, ["keller: Lichtdatei ist ein Entwurf. Neu rechnen mit: npm run licht -- keller (light.draft)", "turm: Lichtdatei fehlt oder ist nicht lesbar. Neu rechnen mit: npm run licht -- turm (light.missing)"]);
+  write("assets-out/licht/keller.json", { stand: "alt" });
+  assert.match((await run()).errors[0], /^keller: Lichtdatei ist veraltet\. .*\(light\.stale\)$/);
+});
+
+test("FA-E-34: eine sehr große Lichtdatei ist ein Hinweis, kein Fehler", async (t) => {
+  const { root } = project(t);
+  fs.truncateSync(path.join(root, "assets-out/licht/turm.bin"), 12e6);
+  const { errors, info } = await step.run({ root });
+  assert.deepEqual(errors, []);
+  assert.match(info, /über dem Richtwert von 10 MB: turm 12\.0 MB \(light\.large\)$/);
 });
