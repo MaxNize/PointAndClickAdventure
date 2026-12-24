@@ -1,48 +1,69 @@
 // Gate-Lauf (EP-01): führt alle Prüfungen der Reihe nach aus und bricht beim ersten Fehler ab.
-// Aufruf über `make ci`, lokal und in der CI gleich. Neue Gates kommen als Eintrag in `steps()` dazu.
+// Aufruf über `make ci`. Neue Gates kommen als Eintrag in `steps()` dazu.
+// Die CI verteilt dieselben Schritte auf mehrere Jobs: `make ci-teil`, also `--teil <teil> [--anteil n/m]` (teile.mjs).
 // Ein Fehler steht als `<regel> <datei> <meldung>` auf stderr, Exit-Code ungleich 0.
 // `--steps <datei.json>` ersetzt die Schrittliste, nur für die Tests in run-ci.test.mjs.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import { finding, format, repoRoot, trackedFiles } from "../check/docs/lib.mjs";
+import { stepsOf } from "./teile.mjs";
 
 const NODE = process.execPath;
+const isTest = (f) => /\.test\.(mjs|ts)$/.test(f) && !f.startsWith("engine3d/"); // die der 3D-Engine startet engine3d.mjs
+
+const e2e = (teil, args, extra) => ({
+  id: "E2E-Tests", teil, rule: "ci.e2e_failed", file: "playwright.config.ts",
+  cmd: [NODE, "node_modules/@playwright/test/cli.js", "test", ...args], hint: "Browser fehlt? `make setup` ausführen", ...extra,
+});
+const engine3d = (teil, name, extra) => ({
+  id: `3D-Engine: ${name}`, teil: `engine3d-${teil}`, rule: "ci.engine3d_failed", file: "tools/ci/engine3d.mjs",
+  cmd: [NODE, "tools/ci/engine3d.mjs", teil], ...extra,
+});
 
 // Ein Schritt: `id` (Story oder Gate), `rule` (Fehlercode), `file` (geprüfte Datei),
 // `cmd` (Programm und Argumente), optional `expect` (erwartete Ausgabe) und `hint`.
+// `teil` ordnet den Schritt einem Job der CI zu, `anteilig: true` heißt: `--anteil n/m` führt nur einen Teil davon aus.
 // `optional: true` heißt: Fehlt das Programm `cmd[0]` (Probe: `cmd[0] ...probe`), wird der Schritt lokal
 // sichtbar übersprungen (`story` und `install` stehen in der Meldung). In der CI (Umgebungsvariable `CI`) ist er Pflicht.
 export function steps(root) {
-  const tests = trackedFiles(root).filter((f) => f.endsWith(".test.mjs")).sort();
+  const tests = trackedFiles(root).filter(isTest).sort();
   return [
     {
-      id: "EP-24 Hooks", rule: "ci.hooks_missing", file: ".githooks",
+      id: "EP-24 Hooks", teil: "gates", rule: "ci.hooks_missing", file: ".githooks",
       cmd: ["git", "config", "core.hooksPath"], expect: ".githooks", hint: "`make setup` ausführen",
     },
     {
-      id: "NF-W-02/04/05 Lint", rule: "ci.lint_failed", file: "eslint.config.mjs",
+      id: "NF-W-02/04/05 Lint", teil: "gates", rule: "ci.lint_failed", file: "eslint.config.mjs",
       cmd: [NODE, "tools/lint/lint.mjs"],
     },
-    ...tests.map((file) => ({ id: "Test", rule: "ci.test_failed", file, cmd: [NODE, "--test", file] })),
+    ...tests.map((file) => ({ id: "Test", teil: "gates", rule: "ci.test_failed", file, cmd: [NODE, "--test", file] })),
     {
-      id: "EP-17 bis EP-23 Doku-Gates", rule: "ci.step_failed", file: "tools/check/docs/run-all.mjs",
+      id: "EP-17 bis EP-23 Doku-Gates", teil: "gates", rule: "ci.step_failed", file: "tools/check/docs/run-all.mjs",
       cmd: [NODE, "tools/check/docs/run-all.mjs"],
     },
     {
-      id: "NF-V-01 Inhalte", rule: "ci.content_invalid", file: "tools/ci/validate-content.mjs",
+      id: "NF-V-01 Inhalte", teil: "gates", rule: "ci.content_invalid", file: "tools/ci/validate-content.mjs",
       cmd: [NODE, "tools/ci/validate-content.mjs"], hint: "Fundliste oben, Einzelaufruf `npm run validate:demo`",
     },
     {
-      id: "EP-09 Secrets", story: "EP-09", rule: "ci.secrets_found", file: ".gitleaks.toml",
+      id: "EP-09 Secrets", teil: "gates", story: "EP-09", rule: "ci.secrets_found", file: ".gitleaks.toml",
       cmd: ["gitleaks", "git", "--no-banner", "--verbose", "--redact", "--config", ".gitleaks.toml", "--log-opts=--all", "."],
       optional: true, probe: ["version"], install: "Installieren: docs/architektur/gates.md#secret-scan-ep-09",
       hint: "Bei Fund: Secret widerrufen, nicht allowlisten. Fehlt gitleaks: siehe docs/architektur/gates.md#secret-scan-ep-09",
     },
     {
-      id: "E2E-Tests", rule: "ci.e2e_failed", file: "playwright.config.ts",
-      cmd: [NODE, "node_modules/@playwright/test/cli.js", "test"], hint: "Browser fehlt? `make setup` ausführen",
+      id: "LFS-Zeiger", teil: "gates", rule: "ci.lfs_failed", file: "tools/ci/lfs-zeiger.mjs",
+      cmd: [NODE, "tools/ci/lfs-zeiger.mjs"], hint: "Git LFS einrichten: `git lfs install`",
     },
+    engine3d("code", "Typen und Regeln"),
+    engine3d("assets", "Assets bauen", { rule: "ci.assets3d_failed", anteilig: true }),
+    engine3d("pruefen", "Räume, Assets, Licht"),
+    engine3d("tests", "Tests", { anteilig: true }),
+    engine3d("figuren", "Figuren"),
+    // Zwei Schritte: `--shard` teilt nur ein Projekt, von dem kein anderes abhängt.
+    e2e("e2e-spiel", ["--project=chromium"], { anteilig: true, anteilOption: "--shard=" }),
+    e2e("e2e-inhalt", ["--project=aendert-inhalt", "--no-deps"]),
   ];
 }
 
@@ -111,7 +132,8 @@ export function runSteps(list, options = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const i = process.argv.indexOf("--steps");
-  const list = i > 0 ? JSON.parse(fs.readFileSync(process.argv[i + 1], "utf8")) : steps(repoRoot());
+  const option = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
+  const file = option("--steps");
+  const list = file ? JSON.parse(fs.readFileSync(file, "utf8")) : stepsOf(steps(repoRoot()), option("--teil"), option("--anteil"));
   process.exit(runSteps(list));
 }

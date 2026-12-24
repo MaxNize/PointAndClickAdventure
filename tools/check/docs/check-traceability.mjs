@@ -2,7 +2,7 @@
 // trace.test_missing, trace.unavailable.
 // „Fertig“: Repo-Issue geschlossen, Grund nicht „not planned“ oder „duplicate“, Story-ID am Titelanfang.
 // Issues mit Label `prozess` und Issues ohne ID im Titel zählen nicht (wie in EP-21).
-// Tests: `test("<ID>: …")` oder `it(…)` in versionierten `*.test.mjs` und `e2e/**/*.spec.ts`.
+// Tests: `test("<ID>: …")` oder `it(…)` in versionierten `*.test.mjs`, `*.test.ts` und `e2e/**/*.spec.ts`.
 // Mehrere IDs im Namen: `test("EP-03, EP-04: …")` oder `test("NF-W-02/04/05: …")`. Die IDs stehen
 // ganz am Anfang des Namens, danach folgt „:“ oder ein Leerzeichen.
 // `test.skip`, `test.fixme` und auskommentierte Tests zählen nicht.
@@ -18,7 +18,7 @@ const NAME_START = new RegExp(`^${ONE_ID}(?:,\\s*${ONE_ID})*(?![\\w-])`);
 const NAME_IDS = new RegExp(`(${ID_PATTERN})((?:/\\d{2})*)`, "g");
 const TEST_CALL = /^[ \t]*(?:test|it)\(\s*(["'`])((?:\\.|(?!\1).)*)\1/gm;
 const NOT_DONE = new Set(["not_planned", "duplicate"]);
-const isTestFile = (f) => f.endsWith(".test.mjs") || /^e2e\/.+\.spec\.ts$/.test(f);
+export const isTestFile = (f) => /\.test\.(mjs|ts)$/.test(f) || /^e2e\/.+\.spec\.ts$/.test(f);
 
 // Alle IDs im Kopf eines Testnamens, „NF-W-02/04“ ergibt NF-W-02 und NF-W-04.
 export function idsInName(name) {

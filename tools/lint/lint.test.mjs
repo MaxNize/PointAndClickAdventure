@@ -6,12 +6,11 @@ import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ESLint } from "eslint";
 import { repoRoot } from "../check/docs/lib.mjs";
-import { codeFiles, lintTargets } from "./lint.mjs";
+import { codeFiles, eslintFuer, lintTargets } from "./lint.mjs";
 
 const ROOT = repoRoot();
-const eslint = new ESLint({ cwd: ROOT });
+const eslint = eslintFuer(ROOT);
 
 async function ruleIds(file, code) {
   const [result] = await eslint.lintText(code, { filePath: path.join(ROOT, file) });
@@ -20,7 +19,7 @@ async function ruleIds(file, code) {
 
 const CORE = "src/engine/core/x.ts";
 
-for (const name of ["react", "react-dom", "react-dom/client", "gsap"]) {
+for (const name of ["react", "react-dom", "react-dom/client", "gsap", "three", "three/webgpu"]) {
   test(`NF-W-02: Import von „${name}“ in src/engine/core ist ein Fehler`, async () => {
     assert.deepEqual(await ruleIds(CORE, `import x from "${name}";\nexport default x;\n`), ["no-restricted-imports"]);
   });
@@ -52,6 +51,19 @@ test("NF-W-04: Funktion mit Komplexität 11 ist ein Fehler, mit 10 nicht", async
 
 test("NF-W-04: gilt auch für TypeScript im Kern", async () => {
   assert.deepEqual(await ruleIds(CORE, fn(10).replace("f(a)", "f(a: number)")), ["complexity"]);
+});
+
+test("NF-W-04: gilt auch unter engine3d/, trotz eigener ESLint-Konfiguration dort und trotz Kommentaren zu fremden Regeln", async () => {
+  const kommentar = "/* eslint-disable @typescript-eslint/no-explicit-any */\n";
+  assert.deepEqual(await ruleIds("engine3d/src/x.ts", kommentar + fn(10).replace("f(a)", "f(a: any)")), ["complexity"]);
+  assert.deepEqual(await ruleIds("engine3d/src/x.ts", kommentar + fn(9).replace("f(a)", "f(a: any)")), []);
+});
+
+test("NF-W-04, NF-W-05: Kommentare im Code schalten keine Regel ab und heben keine Grenze", async () => {
+  for (const wert of ["off", "0", '["error", 99]']) assert.deepEqual(await ruleIds("tools/x.mjs", `/* eslint complexity: ${wert} */\n${fn(10)}`), ["complexity"], wert);
+  for (const wert of ["off", "0", '["error", 999]']) assert.deepEqual(await ruleIds("tools/y.mjs", `/* eslint max-lines: ${wert} */\n${lines(200)}`), ["max-lines"], wert);
+  for (const aus of ["/* eslint-disable */", "/* eslint-disable complexity */", "// eslint-disable-next-line complexity"]) assert.deepEqual(await ruleIds("tools/x.mjs", `${aus}\n${fn(10)}`), ["complexity"], aus);
+  assert.deepEqual(await ruleIds("tools/y.mjs", `/* eslint-disable max-lines */\n${lines(200)}`), ["max-lines"]);
 });
 
 const lines = (n) => Array.from({ length: n }, (_, i) => `export const v${i} = ${i};`).join("\n");

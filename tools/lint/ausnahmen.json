@@ -1,0 +1,986 @@
+{
+  "uebertragung": true,
+  "dateien": {
+    "engine3d/assets-src/bogenfenster/city.ts": {
+      "complexity": {
+        "Function 'house'": [11]
+      }
+    },
+    "engine3d/assets-src/buehne-huelle/leiste.ts": {
+      "complexity": {
+        "Function 'strip'": [19]
+      }
+    },
+    "engine3d/assets-src/fluchtpunkt/boden.ts": {
+      "complexity": {
+        "Function 'ground'": [19],
+        "Function 'plants'": [18]
+      }
+    },
+    "engine3d/assets-src/fluchtpunkt/himmel.ts": {
+      "complexity": {
+        "Function 'west'": [12]
+      }
+    },
+    "engine3d/assets-src/fluchtpunkt/landschaft.test.ts": {
+      "complexity": {
+        "Arrow function": [13]
+      }
+    },
+    "engine3d/assets-src/fluchtpunkt/mauer.ts": {
+      "complexity": {
+        "Function 'wall'": [24],
+        "Function 'ivy'": [18]
+      }
+    },
+    "engine3d/assets-src/fluchtpunkt/pappeln.ts": {
+      "complexity": {
+        "Function 'poplar'": [16]
+      }
+    },
+    "engine3d/assets-src/fluchtpunkt/wanderer.ts": {
+      "complexity": {
+        "Arrow function": [24]
+      }
+    },
+    "engine3d/assets-src/galerie-huelle/decke.ts": {
+      "complexity": {
+        "Function 'lantern'": [11]
+      }
+    },
+    "engine3d/assets-src/galerie-huelle/vorderwand.ts": {
+      "complexity": {
+        "Function 'frontWall'": [11]
+      }
+    },
+    "engine3d/assets-src/galerie-huelle/wand.ts": {
+      "complexity": {
+        "Function 'damask'": [19]
+      }
+    },
+    "engine3d/assets-src/gemaelde/profil.ts": {
+      "complexity": {
+        "Function 'surround'": [11]
+      }
+    },
+    "engine3d/assets-src/gitterroste/index.ts": {
+      "complexity": {
+        "Function 'panel'": [12]
+      }
+    },
+    "engine3d/assets-src/hohes-regal/index.ts": {
+      "complexity": {
+        "Function 'frame'": [11]
+      }
+    },
+    "engine3d/assets-src/hubert/clips.ts": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/assets-src/kisten/crate.ts": {
+      "complexity": {
+        "Function 'crate'": [16]
+      }
+    },
+    "engine3d/assets-src/kit/ao.ts": {
+      "complexity": {
+        "Arrow function": [17],
+        "Function 'bake'": [12],
+        "Function 'paintAOTree'": [15]
+      }
+    },
+    "engine3d/assets-src/kit/bvh.ts": {
+      "complexity": {
+        "Arrow function": [16]
+      }
+    },
+    "engine3d/assets-src/kit/clip.ts": {
+      "complexity": {
+        "Function 'makeClip'": [24]
+      }
+    },
+    "engine3d/assets-src/kit/cloth.ts": {
+      "complexity": {
+        "Function 'strand'": [15]
+      }
+    },
+    "engine3d/assets-src/kit/decimate.ts": {
+      "complexity": {
+        "Function 'decimate'": [30]
+      }
+    },
+    "engine3d/assets-src/kit/doorway.test.ts": {
+      "complexity": {
+        "Async arrow function": [18]
+      }
+    },
+    "engine3d/assets-src/kit/doorway.ts": {
+      "complexity": {
+        "Function 'archivolt'": [14]
+      }
+    },
+    "engine3d/assets-src/kit/drape.ts": {
+      "complexity": {
+        "Function 'layout'": [13],
+        "Function 'buildDrape'": [11]
+      }
+    },
+    "engine3d/assets-src/kit/gait.ts": {
+      "complexity": {
+        "Function 'walkPose'": [13]
+      }
+    },
+    "engine3d/assets-src/kit/gears.ts": {
+      "complexity": {
+        "Function 'gear'": [18],
+        "Function 'screw'": [18]
+      }
+    },
+    "engine3d/assets-src/kit/geom.ts": {
+      "complexity": {
+        "Function 'bevelBox'": [15],
+        "Function 'lathe'": [17],
+        "Function 'extrude'": [23],
+        "Function 'tube'": [31]
+      },
+      "max-lines": 227
+    },
+    "engine3d/assets-src/kit/hardware.ts": {
+      "complexity": {
+        "Function 'chainLinks'": [11]
+      }
+    },
+    "engine3d/assets-src/kit/involute.ts": {
+      "complexity": {
+        "Function 'gearPair'": [15]
+      }
+    },
+    "engine3d/assets-src/kit/outline.ts": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/assets-src/kit/paint.ts": {
+      "complexity": {
+        "Function 'curvature'": [11],
+        "Function 'paintWear'": [11]
+      }
+    },
+    "engine3d/assets-src/kit/path.ts": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/assets-src/kit/pinsel.ts": {
+      "complexity": {
+        "Method 'bristle'": [12]
+      }
+    },
+    "engine3d/assets-src/kit/refine.ts": {
+      "complexity": {
+        "Function 'splitEdges'": [12]
+      }
+    },
+    "engine3d/assets-src/kit/remesh.ts": {
+      "complexity": {
+        "Function 'remesh'": [48]
+      }
+    },
+    "engine3d/assets-src/kit/rig.ts": {
+      "complexity": {
+        "Method 'build'": [12]
+      },
+      "max-lines": 232
+    },
+    "engine3d/assets-src/kit/sculpt.ts": {
+      "complexity": {
+        "Function 'settle'": [19]
+      }
+    },
+    "engine3d/assets-src/kit/sdf.ts": {
+      "complexity": {
+        "Function 'body'": [12]
+      }
+    },
+    "engine3d/assets-src/kit/showcase.ts": {
+      "complexity": {
+        "Function 'showcase'": [14],
+        "Arrow function": [14]
+      }
+    },
+    "engine3d/assets-src/kit/solid.ts": {
+      "complexity": {
+        "Function 'finish'": [22]
+      },
+      "max-lines": 232
+    },
+    "engine3d/assets-src/kit/tetra.ts": {
+      "complexity": {
+        "Function 'tetraMesh'": [15]
+      }
+    },
+    "engine3d/assets-src/kit/text7.ts": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/assets-src/kit/trimmings.ts": {
+      "complexity": {
+        "Function 'fringe'": [18],
+        "Function 'cord'": [20]
+      }
+    },
+    "engine3d/assets-src/kolben/pencilTrack.ts": {
+      "complexity": {
+        "Function 'addPencil'": [12]
+      }
+    },
+    "engine3d/assets-src/lio/clips.ts": {
+      "complexity": {
+        "Arrow function": [13]
+      }
+    },
+    "engine3d/assets-src/maschinenraum-huelle/plates.ts": {
+      "complexity": {
+        "Function 'sheet'": [11]
+      }
+    },
+    "engine3d/assets-src/maschinenraum-huelle/sheet.ts": {
+      "complexity": {
+        "Function 'sheet'": [28]
+      }
+    },
+    "engine3d/assets-src/maschinenraum-huelle/walls.ts": {
+      "complexity": {
+        "Function 'buildWall'": [23]
+      }
+    },
+    "engine3d/assets-src/nachtlandschaft/village.ts": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/assets-src/siegel/seal.ts": {
+      "complexity": {
+        "Function 'seal'": [12]
+      }
+    },
+    "engine3d/assets-src/tuer-buehne/padding.ts": {
+      "complexity": {
+        "Function 'padding'": [12]
+      }
+    },
+    "engine3d/assets-src/uhrwerkvogel/feathers.ts": {
+      "complexity": {
+        "Function 'feather'": [14]
+      }
+    },
+    "engine3d/assets-src/vita/gait.ts": {
+      "complexity": {
+        "Function 'smoothest'": [13]
+      }
+    },
+    "engine3d/assets-src/vita/reduce.ts": {
+      "complexity": {
+        "Async function 'reduce'": [18]
+      }
+    },
+    "engine3d/assets-src/vita/source.ts": {
+      "complexity": {
+        "Async function 'readSource'": [12]
+      }
+    },
+    "engine3d/assets-src/vita/surface.ts": {
+      "complexity": {
+        "Function 'toTriangle'": [20]
+      }
+    },
+    "engine3d/assets-src/werkbank/bench.ts": {
+      "complexity": {
+        "Function 'frame'": [12]
+      }
+    },
+    "engine3d/assets-src/werkstatt-huelle/floor.ts": {
+      "complexity": {
+        "Function 'lay'": [15]
+      }
+    },
+    "engine3d/assets-src/werkstatt-huelle/masonry.ts": {
+      "complexity": {
+        "Function 'masonry'": [14]
+      }
+    },
+    "engine3d/assets-src/werkstatt-huelle/timber.ts": {
+      "complexity": {
+        "Function 'timber'": [11]
+      }
+    },
+    "engine3d/e2e/effekte.mjs": {
+      "complexity": {
+        "Async function 'main'": [15]
+      }
+    },
+    "engine3d/e2e/figures.mjs": {
+      "complexity": {
+        "Async arrow function": [36],
+        "Async function 'main'": [14]
+      }
+    },
+    "engine3d/e2e/play.mjs": {
+      "complexity": {
+        "Async function 'play'": [31],
+        "Async arrow function": [14],
+        "Async function 'main'": [17]
+      }
+    },
+    "engine3d/e2e/rules.tsx": {
+      "complexity": {
+        "Async function 'record'": [17]
+      }
+    },
+    "engine3d/e2e/surface.mjs": {
+      "complexity": {
+        "Arrow function": [17, 16]
+      },
+      "max-lines": 221
+    },
+    "engine3d/e2e/surfaceGraphics.mjs": {
+      "complexity": {
+        "Async arrow function": [14]
+      }
+    },
+    "engine3d/src/app/graphicsStore.ts": {
+      "complexity": {
+        "Function 'readGraphicsAddress'": [11]
+      }
+    },
+    "engine3d/src/app/lightShafts.ts": {
+      "complexity": {
+        "Arrow function": [19]
+      }
+    },
+    "engine3d/src/app/options.ts": {
+      "complexity": {
+        "Function 'readGameOptions'": [42]
+      }
+    },
+    "engine3d/src/app/pageHandle.ts": {
+      "complexity": {
+        "Method 'screenOf'": [11]
+      }
+    },
+    "engine3d/src/app/startGame.ts": {
+      "complexity": {
+        "Async function 'startGame'": [24],
+        "Arrow function": [12]
+      },
+      "max-lines": 254
+    },
+    "engine3d/src/features/director/dialog.test.ts": {
+      "complexity": {
+        "Arrow function": [12]
+      }
+    },
+    "engine3d/src/features/director/dialog.ts": {
+      "complexity": {
+        "Arrow function": [16]
+      }
+    },
+    "engine3d/src/features/director/director.test.ts": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/src/features/director/fade.ts": {
+      "complexity": {
+        "Arrow function": [14]
+      }
+    },
+    "engine3d/src/features/director/follow.ts": {
+      "complexity": {
+        "Method 'update'": [16]
+      }
+    },
+    "engine3d/src/features/director/gallery.ts": {
+      "complexity": {
+        "Method 'update'": [15]
+      }
+    },
+    "engine3d/src/features/director/motions.test.ts": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/src/features/director/painting.ts": {
+      "complexity": {
+        "Method 'update'": [20]
+      }
+    },
+    "engine3d/src/features/director/paintingPath.ts": {
+      "complexity": {
+        "Function 'search'": [15]
+      }
+    },
+    "engine3d/src/features/director/scene.ts": {
+      "complexity": {
+        "Method 'update'": [14]
+      }
+    },
+    "engine3d/src/features/director/scenes.test.ts": {
+      "complexity": {
+        "Function 'play'": [11],
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/src/features/director/startup.ts": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/src/features/director/unfold/theatre.ts": {
+      "max-lines": 243
+    },
+    "engine3d/src/features/director/unfold/unfold.test.ts": {
+      "complexity": {
+        "Arrow function": [13]
+      }
+    },
+    "engine3d/src/features/effects/ballistics.ts": {
+      "complexity": {
+        "Function 'impact'": [12]
+      }
+    },
+    "engine3d/src/features/effects/firework.ts": {
+      "complexity": {
+        "Method 'update'": [14]
+      }
+    },
+    "engine3d/src/features/effects/lightSample.ts": {
+      "complexity": {
+        "Function 'sampleLights'": [13]
+      }
+    },
+    "engine3d/src/features/effects/roomEffects.ts": {
+      "complexity": {
+        "Function 'createRoomEffects'": [19],
+        "Method 'update'": [20]
+      }
+    },
+    "engine3d/src/features/effects/shells.ts": {
+      "complexity": {
+        "Function 'createShot'": [23]
+      }
+    },
+    "engine3d/src/features/effects/sparkler.ts": {
+      "complexity": {
+        "Method 'update'": [14]
+      }
+    },
+    "engine3d/src/features/light/figureLight.ts": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/src/features/light/levels.ts": {
+      "complexity": {
+        "Method 'update'": [20]
+      }
+    },
+    "engine3d/src/features/light/rig.ts": {
+      "complexity": {
+        "Function 'buildLight'": [14]
+      }
+    },
+    "engine3d/src/features/light/shared.ts": {
+      "complexity": {
+        "Arrow function": [16]
+      }
+    },
+    "engine3d/src/features/light/slots.test.ts": {
+      "complexity": {
+        "Function 'build'": [11]
+      }
+    },
+    "engine3d/src/features/light/slots.ts": {
+      "complexity": {
+        "Function 'valuesOf'": [11]
+      }
+    },
+    "engine3d/src/features/physics/crank.ts": {
+      "complexity": {
+        "Method 'update'": [12]
+      }
+    },
+    "engine3d/src/features/physics/dispenser.ts": {
+      "complexity": {
+        "Method 'update'": [11]
+      }
+    },
+    "engine3d/src/features/physics/index.ts": {
+      "complexity": {
+        "Arrow function": [16]
+      }
+    },
+    "engine3d/src/features/physics/simulate.ts": {
+      "complexity": {
+        "Arrow function": [18]
+      }
+    },
+    "engine3d/src/features/sound/cues.ts": {
+      "complexity": {
+        "Function 'checkCues'": [16]
+      }
+    },
+    "engine3d/src/features/sound/dsp.ts": {
+      "complexity": {
+        "Function 'filter'": [12]
+      }
+    },
+    "engine3d/src/features/sound/index.ts": {
+      "complexity": {
+        "Arrow function": [12],
+        "Function 'loops'": [20],
+        "Method 'update'": [24]
+      }
+    },
+    "engine3d/src/features/sound/mixer.ts": {
+      "complexity": {
+        "Method 'play'": [11]
+      }
+    },
+    "engine3d/src/features/sound/page/measure.ts": {
+      "complexity": {
+        "Async function 'measureRoom'": [11]
+      }
+    },
+    "engine3d/src/input/roomPoint.ts": {
+      "complexity": {
+        "Function 'roomPoint'": [15]
+      }
+    },
+    "engine3d/src/materials/library.ts": {
+      "complexity": {
+        "Function 'make'": [42]
+      }
+    },
+    "engine3d/src/probe/options.ts": {
+      "complexity": {
+        "Function 'readOptions'": [23]
+      }
+    },
+    "engine3d/src/probe/room.ts": {
+      "complexity": {
+        "Function 'createRoom'": [29]
+      }
+    },
+    "engine3d/src/render/baked/codec.test.ts": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/src/render/baked/lightFile.ts": {
+      "complexity": {
+        "Function 'parseLight'": [11]
+      }
+    },
+    "engine3d/src/render/baked/probes.ts": {
+      "complexity": {
+        "Method 'update'": [14]
+      }
+    },
+    "engine3d/src/render/casters.ts": {
+      "complexity": {
+        "Arrow function": [22, 14]
+      }
+    },
+    "engine3d/src/render/chain.ts": {
+      "complexity": {
+        "Function 'buildChain'": [11]
+      }
+    },
+    "engine3d/src/render/grade.ts": {
+      "complexity": {
+        "Function 'between'": [13]
+      }
+    },
+    "engine3d/src/render/highlight.ts": {
+      "complexity": {
+        "Method 'update'": [13]
+      }
+    },
+    "engine3d/src/render/measure.ts": {
+      "complexity": {
+        "Async function 'measure'": [14]
+      }
+    },
+    "engine3d/src/render/pipeline.ts": {
+      "max-lines": 268
+    },
+    "engine3d/src/render/shadowCache.ts": {
+      "complexity": {
+        "Arrow function": [21]
+      }
+    },
+    "engine3d/src/ui/bindSpeech3D.ts": {
+      "complexity": {
+        "Arrow function": [13]
+      }
+    },
+    "engine3d/src/ui/grafik/GraphicsMenu.tsx": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/src/ui/hover/aim.ts": {
+      "complexity": {
+        "Function 'aimAt'": [16]
+      }
+    },
+    "engine3d/src/ui/hover/hover.ts": {
+      "complexity": {
+        "Arrow function": [19]
+      }
+    },
+    "engine3d/src/ui/title/CabinetDoor.tsx": {
+      "complexity": {
+        "Function 'CabinetDoor'": [14]
+      }
+    },
+    "engine3d/src/ui/title/Title.tsx": {
+      "complexity": {
+        "Function 'Title'": [11]
+      }
+    },
+    "engine3d/src/ui/toolbar/Toolbar.tsx": {
+      "complexity": {
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/src/ui/useKeys.ts": {
+      "complexity": {
+        "Arrow function": [25]
+      }
+    },
+    "engine3d/src/viewer/asset.ts": {
+      "complexity": {
+        "Arrow function": [20]
+      }
+    },
+    "engine3d/src/viewer/options.ts": {
+      "complexity": {
+        "Function 'readViewer'": [17]
+      }
+    },
+    "engine3d/src/viewer/original.ts": {
+      "complexity": {
+        "Async function 'loadOriginal'": [14]
+      }
+    },
+    "engine3d/src/viewer/scenes/fluessigkeit.ts": {
+      "complexity": {
+        "Async function 'start'": [12]
+      }
+    },
+    "engine3d/src/viewer/scenes/stilprobe.ts": {
+      "complexity": {
+        "Async function 'start'": [17]
+      }
+    },
+    "engine3d/src/viewer/worldStates.ts": {
+      "complexity": {
+        "Method 'evaluate'": [13]
+      }
+    },
+    "engine3d/src/world/acquaintance.ts": {
+      "complexity": {
+        "Function 'faceOf'": [18],
+        "Arrow function": [13],
+        "Function 'createKnown'": [16]
+      }
+    },
+    "engine3d/src/world/actors.ts": {
+      "max-lines": 239,
+      "complexity": {
+        "Method 'reset'": [13]
+      }
+    },
+    "engine3d/src/world/annexIssues.ts": {
+      "complexity": {
+        "Function 'annexIssues'": [25]
+      }
+    },
+    "engine3d/src/world/characterRig.ts": {
+      "complexity": {
+        "Function 'createCharacterRig'": [12],
+        "Method 'play'": [22],
+        "Method 'update'": [37]
+      }
+    },
+    "engine3d/src/world/doorChecks.ts": {
+      "complexity": {
+        "Function 'checkDoors'": [24]
+      }
+    },
+    "engine3d/src/world/doorRide.test.ts": {
+      "complexity": {
+        "Async arrow function": [14]
+      }
+    },
+    "engine3d/src/world/drives.ts": {
+      "complexity": {
+        "Function 'createRoomDrives'": [25],
+        "Function 'motionSwitches'": [11]
+      },
+      "max-lines": 203
+    },
+    "engine3d/src/world/effectChecks.ts": {
+      "complexity": {
+        "Function 'checkEffects'": [23]
+      }
+    },
+    "engine3d/src/world/feet.ts": {
+      "complexity": {
+        "Method 'update'": [36]
+      }
+    },
+    "engine3d/src/world/figures.ts": {
+      "complexity": {
+        "Function 'poseOf'": [15]
+      }
+    },
+    "engine3d/src/world/follow.ts": {
+      "complexity": {
+        "Method 'update'": [14]
+      }
+    },
+    "engine3d/src/world/greyAsset.ts": {
+      "complexity": {
+        "Function 'buildGreyAsset'": [14]
+      }
+    },
+    "engine3d/src/world/greybox.ts": {
+      "complexity": {
+        "Function 'planPlace'": [11]
+      }
+    },
+    "engine3d/src/world/issues.ts": {
+      "complexity": {
+        "Function 'expectation'": [14]
+      }
+    },
+    "engine3d/src/world/motions.ts": {
+      "complexity": {
+        "Function 'addPose'": [13]
+      }
+    },
+    "engine3d/src/world/room3d.ts": {
+      "complexity": {
+        "Function 'composeRoom'": [14]
+      }
+    },
+    "engine3d/src/world/roomChecks.ts": {
+      "complexity": {
+        "Function 'checkPairs'": [15],
+        "Function 'checkReferences'": [28],
+        "Function 'checkNodes'": [12]
+      },
+      "max-lines": 221
+    },
+    "engine3d/src/world/schema.ts": {
+      "max-lines": 310
+    },
+    "engine3d/src/world/stage.ts": {
+      "complexity": {
+        "Function 'createStage'": [24]
+      },
+      "max-lines": 271
+    },
+    "engine3d/src/world/testMeshes.ts": {
+      "complexity": {
+        "Arrow function": [15]
+      }
+    },
+    "engine3d/src/world/transit.ts": {
+      "complexity": {
+        "Method 'update'": [13]
+      }
+    },
+    "engine3d/src/world/transitPath.ts": {
+      "complexity": {
+        "Function 'planTransit'": [16]
+      },
+      "max-lines": 233
+    },
+    "engine3d/src/world/warmup.ts": {
+      "complexity": {
+        "Async arrow function": [14]
+      }
+    },
+    "engine3d/tools/bench/bench.mjs": {
+      "complexity": {
+        "Async function 'main'": [25]
+      }
+    },
+    "engine3d/tools/bench/cpu.mjs": {
+      "complexity": {
+        "Async function 'main'": [17]
+      }
+    },
+    "engine3d/tools/bench/hauptpass.mjs": {
+      "complexity": {
+        "Async function 'run'": [14],
+        "Arrow function": [13],
+        "Async function 'main'": [22]
+      }
+    },
+    "engine3d/tools/check/figureRules.ts": {
+      "complexity": {
+        "Async function 'checkFigure'": [31]
+      }
+    },
+    "engine3d/tools/check/glb.mjs": {
+      "complexity": {
+        "Function 'checkGlb'": [36],
+        "Arrow function": [37, 29]
+      }
+    },
+    "engine3d/tools/check/run.mjs": {
+      "complexity": {
+        "Async function 'runSteps'": [17]
+      }
+    },
+    "engine3d/tools/check/silhouette.ts": {
+      "complexity": {
+        "Function 'pathRings'": [14],
+        "Arrow function": [14]
+      }
+    },
+    "engine3d/tools/check/skirt.ts": {
+      "complexity": {
+        "Function 'measureSkirt'": [34]
+      }
+    },
+    "engine3d/tools/check/steps/hauptpass.mjs": {
+      "complexity": {
+        "Async method 'run'": [16]
+      }
+    },
+    "engine3d/tools/check/train.ts": {
+      "complexity": {
+        "Function 'measureTrain'": [23]
+      }
+    },
+    "engine3d/tools/content3d/derive.mjs": {
+      "complexity": {
+        "Function 'applyGeometry'": [12],
+        "Function 'deriveContent'": [17]
+      }
+    },
+    "engine3d/tools/content3d/sections.mjs": {
+      "complexity": {
+        "Function 'sectionsOf'": [17]
+      }
+    },
+    "engine3d/tools/licht/atlas.ts": {
+      "complexity": {
+        "Function 'buildAtlas'": [20],
+        "Function 'paint'": [12],
+        "Arrow function": [11]
+      }
+    },
+    "engine3d/tools/licht/bake.ts": {
+      "complexity": {
+        "Async function 'bakeRoom'": [22]
+      }
+    },
+    "engine3d/tools/licht/build.ts": {
+      "complexity": {
+        "Async function 'main'": [23]
+      }
+    },
+    "engine3d/tools/licht/bvh.ts": {
+      "complexity": {
+        "Arrow function": [18, 18]
+      }
+    },
+    "engine3d/tools/licht/fit.ts": {
+      "complexity": {
+        "Function 'fitKnots'": [26]
+      }
+    },
+    "engine3d/tools/licht/gather.ts": {
+      "complexity": {
+        "Function 'lit'": [37],
+        "Function 'gather'": [23]
+      }
+    },
+    "engine3d/tools/licht/islands.ts": {
+      "complexity": {
+        "Function 'placeIslands'": [14]
+      }
+    },
+    "engine3d/tools/licht/key.mjs": {
+      "complexity": {
+        "Function 'lightKey'": [14]
+      }
+    },
+    "engine3d/tools/licht/samples.ts": {
+      "complexity": {
+        "Function 'placeSamples'": [12]
+      }
+    },
+    "engine3d/tools/licht/scene.ts": {
+      "complexity": {
+        "Function 'collectRoom'": [17],
+        "Arrow function": [24, 14]
+      }
+    },
+    "engine3d/tools/licht/testScene.ts": {
+      "complexity": {
+        "Function 'testRoom'": [11]
+      }
+    },
+    "engine3d/tools/licht/write.ts": {
+      "complexity": {
+        "Function 'encodeLight'": [12]
+      }
+    },
+    "engine3d/tools/schaerfe/rooms.ts": {
+      "complexity": {
+        "Arrow function": [20]
+      }
+    },
+    "engine3d/tools/shots/series.mjs": {
+      "complexity": {
+        "Async function 'main'": [18]
+      }
+    },
+    "engine3d/tools/shots/sheet.mjs": {
+      "complexity": {
+        "Async function 'main'": [28]
+      }
+    },
+    "engine3d/tools/shots/shot.mjs": {
+      "complexity": {
+        "Async function 'main'": [30]
+      }
+    },
+    "engine3d/tools/shots/stufen.mjs": {
+      "complexity": {
+        "Async method 'watch'": [11],
+        "Async function 'main'": [28]
+      }
+    },
+    "engine3d/tools/shots/vergleich.mjs": {
+      "complexity": {
+        "Async function 'main'": [11]
+      }
+    },
+    "engine3d/tools/vita/hidden.mjs": {
+      "complexity": {
+        "Function 'see'": [16]
+      }
+    }
+  }
+}

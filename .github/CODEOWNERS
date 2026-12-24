@@ -25,6 +25,11 @@
 /.gitleaks.toml          @lbolender @BenedictGlatz
 /.prettierrc*            @lbolender @BenedictGlatz
 
+# Prüfungen der 3D-Engine, die der Gate-Lauf startet
+/engine3d/tools/check/   @lbolender @BenedictGlatz
+/engine3d/eslint.config.* @lbolender @BenedictGlatz
+/engine3d/.gitattributes @lbolender @BenedictGlatz
+
 # Doku-Gates mit Schwellenwerten (limits.json, counts.config.json, ids.baseline.json, root-allowlist.json)
 /tools/check/            @lbolender @BenedictGlatz
 

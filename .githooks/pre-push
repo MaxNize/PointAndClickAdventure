@@ -1,6 +1,13 @@
 #!/bin/sh
 # Führt die Skripte in .githooks/pre-push.d/ der Reihe nach aus.
 # Scheitert eines, bricht der Push ab. Einrichten (einmal pro Klon): make setup
+# Vorher lädt Git LFS seine Dateien hoch: Weil core.hooksPath hierher zeigt, läuft der eigene Hook von Git LFS nicht.
+# Er braucht die Eingabe von Git (die Liste der Refs), die Skripte danach bekommen keine.
+if git lfs ls-files --name-only 2>/dev/null | grep -q .; then
+  git lfs pre-push "$@" || exit $?
+elif [ -n "$(git ls-files '*.gitattributes' | tr '\n' '\0' | xargs -0 -r grep -l 'filter=lfs' 2>/dev/null)" ] && ! git lfs version >/dev/null 2>&1; then
+  echo "hook.lfs_missing .githooks/pre-push Git LFS fehlt. Gebackenes Licht nicht ohne pushen (git lfs install)." >&2
+fi
 dir="$(dirname "$0")/pre-push.d"
 [ -d "$dir" ] || exit 0
 for script in "$dir"/*; do

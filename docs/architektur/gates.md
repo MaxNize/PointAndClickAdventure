@@ -2,23 +2,25 @@
 
 ## Gate-Lauf (EP-01)
 
-`make ci` führt alle Prüfungen der Reihe nach aus, lokal und in der CI (Job `ci-status`) gleich. Der erste Fehler bricht ab. Die Schrittliste steht in [`tools/ci/run-ci.mjs`](../../tools/ci/run-ci.mjs). Ein neues Gate kommt dort als Eintrag dazu, nicht als eigener Schritt im Workflow.
+`make ci` führt alle Prüfungen der Reihe nach aus, lokal in einem Lauf, in der CI auf mehrere Jobs verteilt. Der erste Fehler bricht ab. Die Schrittliste steht in [`tools/ci/run-ci.mjs`](../../tools/ci/run-ci.mjs). Ein neues Gate kommt dort als Eintrag dazu, nicht als eigener Schritt im Workflow.
 
 | Schritt | Prüfung | Regel bei Fehler |
 |---|---|---|
 | 1 | `git config core.hooksPath` ist `.githooks` (EP-24), sonst `make setup` | `ci.hooks_missing` |
 | 2 | Code-Gates NF-W-02, NF-W-04, NF-W-05 mit ESLint über `tools/lint/lint.mjs` | `ci.lint_failed` |
-| 3 | jede versionierte `*.test.mjs` einzeln mit `node --test` | `ci.test_failed` |
+| 3 | jede versionierte `*.test.mjs` und `*.test.ts` außerhalb von `engine3d/` einzeln mit `node --test` | `ci.test_failed` |
 | 4 | Doku-Gates EP-07, EP-13 und EP-17 bis EP-23 über `run-all.mjs` | `ci.step_failed` |
 | 5 | Inhalte konsistent (NF-V-01): Content-Validator über `demo/` (Pflicht) und `content/` (sobald Dateien darin liegen, sonst „übersprungen“ in der Ausgabe) über `tools/ci/validate-content.mjs`, 0 Fehler. Einzeln: `npm run validate:demo`, `npm run validate`. Noch nicht geprüft: Rezepte erzeugen keine Questgegenstände (blockiert durch #160). | `ci.content_invalid` |
 | 6 | Secret-Scan EP-09: gitleaks über die gesamte Git-History, Konfiguration [`.gitleaks.toml`](../../.gitleaks.toml). Fehlt gitleaks, überspringt `make ci` den Schritt lokal sichtbar, in der CI ist er Pflicht. Siehe [Secret-Scan](#secret-scan-ep-09). | `ci.secrets_found` |
-| 7 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
+| 7 | Dateien mit `filter=lfs` stehen als LFS-Zeiger im Git-Index (`tools/ci/lfs-zeiger.mjs`, läuft ohne Git LFS). Sonst: `git lfs install`, dann `git add --renormalize <datei>` | `ci.lfs_failed`, je Datei `ci.lfs_not_pointer` |
+| 8 | Prüfungen der 3D-Engine in fünf Teilen, siehe unten | `ci.engine3d_failed`, `ci.assets3d_failed` |
+| 9 | E2E-Tests im Browser (Playwright, Chromium) über `playwright.config.ts` (eigener Port je Worktree aus `tools/e2e/port.mjs`, `E2E_PORT` setzt ihn fest, in der CI 5180, EP-14), Testinhalte aus `e2e/fixtures/content/`. Specs, die dort Dateien ändern, heißen `*.aendert-inhalt.spec.ts` und laufen nach allen anderen und nacheinander. | `ci.e2e_failed` |
 
 Ein Fehler steht als `<regel> <datei> <meldung>` auf stderr, darüber die Ausgabe der Prüfung selbst (z. B. `docs.link_broken <datei>:<zeile>` oder der rote Test). Exit-Code ungleich 0.
 
 **Voraussetzungen:** GNU Make (Windows: `scoop install make`), Node ≥ 22.18 (`.nvmrc`; ab dieser Version führt Node TypeScript-Dateien ohne Build-Schritt aus), `gh` angemeldet (für EP-21 und EP-07), einmal pro Klon `make setup`, optional [gitleaks](#secret-scan-ep-09) (ohne läuft EP-09 lokal nicht). Es setzt die Hooks und installiert die Abhängigkeiten mit `npm ci`. Ohne `node_modules` schlägt der Test des Projektgerüsts fehl (EP-16).
 
-**Browser in der CI:** Der Workflow hält den Chromium der E2E-Tests in einem Cache, Schlüssel ist `package-lock.json` mit der Playwright-Version. `make setup` installiert keine Systempakete nach (`playwright install` ohne `--with-deps`): Das Runner-Image `ubuntu-24.04` bringt die Bibliotheken mit, nachgeladen wurden nur Schriften. Der apt-Spiegel des Runners hing dabei wiederholt mehrere Minuten, drei von sechs Läufen am 2026-12-08 brachen am Zeitlimit von 10 Minuten ab. Fehlt einem neuen Image eine Bibliothek, meldet Playwright das beim Start der E2E-Tests (`ci.e2e_failed`).
+**CI:** Wie sich die Schritte auf Jobs verteilen, Zeitlimits, Browser-Cache und Prüfungen der 3D-Engine: [CI](ci.md).
 
 ## Secret-Scan (EP-09)
 
@@ -26,7 +28,7 @@ Gitleaks prüft die gesamte Git-History auf Secrets (Zusage: 0 Funde). Der Schri
 
 | Wo | Verhalten |
 |---|---|
-| CI (Job `ci-status`) | Pflicht. Der Workflow holt die volle History (`fetch-depth: 0`), bricht bei einem flachen Klon ab, lädt gitleaks **8.30.1** als Binary von GitHub und prüft die SHA-256-Summe, bevor es auf den `PATH` kommt. Eine neue Version heißt: `GITLEAKS_VERSION` und `GITLEAKS_SHA256` in `.github/workflows/ci.yml` zusammen ändern. Das CLI statt `gitleaks-action`, weil die Action bei Organisationen eine Lizenz braucht und das Binary gepinnt und prüfbar ist. |
+| CI (Job `gates`) | Pflicht. Der Workflow holt die volle History (`fetch-depth: 0`), bricht bei einem flachen Klon ab, lädt gitleaks **8.30.1** als Binary von GitHub und prüft die SHA-256-Summe, bevor es auf den `PATH` kommt. Eine neue Version heißt: `GITLEAKS_VERSION` und `GITLEAKS_SHA256` in `.github/workflows/ci.yml` zusammen ändern. Das CLI statt `gitleaks-action`, weil die Action bei Organisationen eine Lizenz braucht und das Binary gepinnt und prüfbar ist. |
 | Lokal | Ist gitleaks installiert (`scoop install gitleaks`, `winget install gitleaks.gitleaks` oder `brew install gitleaks`), läuft der Schritt. Sonst meldet `make ci` „EP-09 übersprungen: gitleaks fehlt“ und am Ende „n übersprungen“, kein stilles Grün. Gilt als Hinweis, nicht als Freigabe: Die CI prüft trotzdem. |
 
 **Bei einem Fund:** das Secret beim Anbieter widerrufen, dann erst Code und History bereinigen. Die History wird nie umgeschrieben (EP-04). Einen Fund versteckt man nicht und gibt ihn nicht pauschal frei.
@@ -39,11 +41,23 @@ ESLint mit genau den Regeln aus dem Katalog, keine weiteren. Konfiguration in [`
 
 | ID | Regel | Gilt für |
 |---|---|---|
-| NF-W-02 | `no-restricted-imports` (`react`, `react-dom`, `gsap`, auch Unterpfade und Typ-Importe), `no-restricted-globals` (`window`, `document`, `localStorage`, `fetch`) | `src/engine/core/**` |
+| NF-W-02 | `no-restricted-imports` (`react`, `react-dom`, `gsap`, `three`, auch Unterpfade und Typ-Importe), `no-restricted-globals` (`window`, `document`, `localStorage`, `fetch`) | `src/engine/core/**` |
 | NF-W-04 | `complexity` ≤ 10 je Funktion | alle Code-Dateien |
 | NF-W-05 | `max-lines` ≤ 200, Leer- und Kommentarzeilen zählen mit | alle Code-Dateien außer Tests (`*.test.mjs`, `*.test.ts`, `e2e/**/*.spec.ts`) |
 
-**Welche Dateien:** `.ts`, `.tsx`, `.mjs`, `.js` aus `git ls-files --cached --others --exclude-standard`. Neue Dateien werden also schon vor `git add` geprüft. Was `.gitignore` oder `.git/info/exclude` ausschließt, bleibt außen vor. Ausnahmen per `eslint-disable` sind nicht vorgesehen: Eine zu komplexe Funktion wird zerlegt.
+**Welche Dateien:** `.ts`, `.tsx`, `.mjs`, `.js` aus `git ls-files --cached --others --exclude-standard`. Neue Dateien werden also schon vor `git add` geprüft. Was `.gitignore` oder `.git/info/exclude` ausschließt, bleibt außen vor. ESLint-Kommentare im Code (`eslint-disable`, `eslint complexity: off`) wirken in diesem Lauf nicht: Eine zu komplexe Funktion wird zerlegt. Unter `engine3d/` gelten dieselben Regeln, auch wenn dort zusätzlich eine eigene ESLint-Konfiguration liegt.
+
+**Ausnahmeliste** [`tools/lint/ausnahmen.json`](../../tools/lint/ausnahmen.json) (Gate-Datei): Der übernommene 3D-Code verletzt NF-W-04 in 227 Funktionen (höchster Wert 48) und NF-W-05 in 13 Dateien. Die Grenzen bleiben bei 10 und 200, jeder dieser Fälle steht einzeln mit seinem Wert in der Liste. Ein Fund ohne Eintrag oder über dem Eintrag ist rot wie immer. Die Liste darf nur kleiner werden:
+
+| Regel | Wann | Abhilfe |
+|---|---|---|
+| `lint.exception_stale` | Ein Eintrag ist höher als nötig, oder die Datei gibt es nicht mehr | `node tools/lint/lint.mjs --nachziehen`, schreibt nur nach unten |
+| `lint.exception_grown` | Die Liste erlaubt mehr als die auf `main` (Vergleichsstand siehe unten), auch nach dem Umbenennen einer Funktion oder Datei | Funktion zerlegen, die Liste nicht von Hand ändern |
+| `lint.exception_base_missing` | `origin/main` fehlt in der CI (lokal nur eine Meldung) | `git fetch origin` |
+
+Vergleichsstand ist der Commit von `main`, von dem der Branch ausgeht (`git merge-base HEAD origin/main`), beim Push auf `main` der erste Elterncommit. Wird die Liste auf `main` kleiner, bleiben ältere Branches also grün. Wurde sie dort gelöscht, zählt sie als leer und lässt sich nicht neu anlegen.
+
+Das Feld `uebertragung` erlaubt Einträge zu Dateien, die noch nicht da sind, solange die 3D-Engine in Schritten ankommt. Mit der letzten Datei meldet `lint.exception_stale`, dass es entfällt. Danach lässt es sich nicht wieder setzen.
 
 **Vor dem Push (EP-05):** [`.githooks/pre-push.d/20-lint`](../../.githooks/pre-push.d/20-lint) startet denselben Lint bei jedem `git push`, nach der Sprint-Zuordnung (EP-24), die weiter nie blockiert. Bei einem Befund steht unter der ESLint-Ausgabe `hook.lint_failed tools/lint/lint.mjs …`, der Push bricht mit Exit-Code 1 ab. Fehlt Node, bricht er mit `hook.node_missing` ab. Geprüft wird der Arbeitsstand wie bei `make ci`, also auch noch nicht committete Dateien. Laufzeit des ganzen Hooks am 2026-11-29 unter Windows: 5,4 bis 6,1 s, davon Lint 1,8 bis 2,3 s (Grenze 60 s, der Test prüft den Lint-Schritt). Aktiv nach `make setup`. Die CI wiederholt die Prüfung in Schritt 2.
 
@@ -103,7 +117,7 @@ Ein Fund steht als `<regel> <datei>:<zeile> <meldung>` auf stderr, Exit-Code 1.
 - IDs: nur Projekt-IDs nach dem Schema `FA-(E|G|DEV)-nn`, `NF-(A|V|E|W)-nn`, `EP-nn`. Die Original-IDs von Creative und Architektur (`FA-01`, `E-01`) sind fremd.
 - Zeilen mit „gestrichen“ zählen in EP-20 nicht.
 - EP-21 überspringt Issues mit Label `prozess` und Issues ohne ID im Titel.
-- EP-07 zählt eine Story als fertig, wenn ihr Repo-Issue geschlossen ist (Grund nicht „not planned“ oder „duplicate“) und die ID am Titelanfang steht. Issues mit Label `prozess` und ohne ID zählen nicht, sonst gibt es keine Unterschiede nach Typ: FA, NF und EP, auch Enabler. Einen Test erkennt das Gate an `test("<ID>: …")` oder `it(…)` in versionierten `*.test.mjs` und `e2e/**/*.spec.ts`. Die ID steht am Anfang des Namens, mehrere gehen als `EP-03, EP-04:` oder `NF-W-02/04/05:`. `test.skip`, `test.fixme` und auskommentierte Tests belegen nichts. Es gibt keine Ausnahmeliste. Kann das Gate die Issues nicht lesen (`trace.unavailable`), ist der Lauf rot. In der CI liest `GH_TOKEN` (Recht `issues: read`) die Repo-Issues, nicht das Projekt.
+- EP-07 zählt eine Story als fertig, wenn ihr Repo-Issue geschlossen ist (Grund nicht „not planned“ oder „duplicate“) und die ID am Titelanfang steht. Issues mit Label `prozess` und ohne ID zählen nicht, sonst gibt es keine Unterschiede nach Typ: FA, NF und EP, auch Enabler. Einen Test erkennt das Gate an `test("<ID>: …")` oder `it(…)` in versionierten `*.test.mjs`, `*.test.ts` und `e2e/**/*.spec.ts`. Die ID steht am Anfang des Namens, mehrere gehen als `EP-03, EP-04:` oder `NF-W-02/04/05:`. `test.skip`, `test.fixme` und auskommentierte Tests belegen nichts. Es gibt keine Ausnahmeliste. Kann das Gate die Issues nicht lesen (`trace.unavailable`), ist der Lauf rot. In der CI liest `GH_TOKEN` (Recht `issues: read`) die Repo-Issues, nicht das Projekt.
 
 ### Offen
 
@@ -143,7 +157,7 @@ Schützt `main` auf GitHub. Die Datei [`.github/rulesets/main.json`](../../.gith
 | EP-03 | `pull_request` | Merge nur per PR. Eine Freigabe ist freiwillig (0 Approvals). |
 | EP-04 | `non_fast_forward` | Force-Push auf `main` wird abgewiesen. |
 
-Den Job `ci-status` nicht umbenennen und ihm keinen Pfadfilter geben: Sonst wartet jeder PR auf einen Check, der nie kommt. `tools/repo/ruleset.test.mjs` prüft das.
+Den Job `ci-status` nicht umbenennen und ihm keinen Pfadfilter geben: Sonst wartet jeder PR auf einen Check, der nie kommt. `tools/repo/ruleset.test.mjs` prüft das. Auch `if: always()` muss bleiben: Einen übersprungenen Pflicht-Check wertet GitHub als erfüllt.
 
 **Stand 2026-12-06:** Auf GitHub ist das Ruleset noch nicht eingespielt (`rules/branches/main` liefert `[]`). Bis dahin erzwingt GitHub keine der Regeln.
 
@@ -172,7 +186,8 @@ Notfall: Ein Admin setzt `enforcement` vorübergehend auf `disabled` und danach 
 | Bereich | Muster |
 |---|---|
 | Gate-Lauf, Pipeline | `/.github/workflows/`, `/Makefile`, `/tools/ci/` |
-| Git-Hooks | `/.githooks/`, `/tools/hooks/` (Skripte der Hooks, EP-05, EP-06) |
+| Git-Hooks | `/.githooks/`, `/tools/hooks/` (Skripte der Hooks, EP-05, EP-06). `pre-push` lädt zuerst die Dateien aus Git LFS hoch |
+| Prüfungen der 3D-Engine | `/engine3d/tools/check/`, `/engine3d/eslint.config.*`, `/engine3d/.gitattributes` |
 | Lint- und Test-Konfiguration | `/eslint.config.*`, `/tools/lint/`, `/playwright.config.*`, `/tools/e2e/` (Port der E2E-Läufe, EP-14), dazu vorab die Konfigurationen aus `root-allowlist.json` (`vitest`, `commitlint`, `knip`, `jscpd`, `gitleaks`, `prettier`) |
 | Doku-Gates und Schwellenwerte | `/tools/check/` |
 | Ruleset, Schutz der Gates, Agentenregeln | `/.github/rulesets/`, `/tools/repo/`, `/.github/CODEOWNERS`, `/AGENTS.md`, `/CLAUDE.md` |

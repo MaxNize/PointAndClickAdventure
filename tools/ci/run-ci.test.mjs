@@ -71,8 +71,11 @@ test("EP-01: Schrittliste deckt Hooks, alle Testdateien und die Doku-Gates ab", 
   const hooks = list.find((s) => s.rule === "ci.hooks_missing");
   assert.ok(hooks, "Hook-Prüfung (EP-24) fehlt");
   assert.equal(hooks.expect, ".githooks");
-  const tests = trackedFiles(root).filter((f) => f.endsWith(".test.mjs"));
+  const alle = trackedFiles(root).filter((f) => /\.test\.(mjs|ts)$/.test(f)), tests = alle.filter((f) => !f.startsWith("engine3d/"));
   assert.ok(tests.length > 0);
   for (const f of tests) assert.ok(list.some((s) => s.file === f && s.cmd.includes("--test")), `Test fehlt: ${f}`);
+  // Die Tests der 3D-Engine startet ein eigener Schritt. Dass dort keine Datei fehlt, prüft engine3d.mjs (ci.engine3d_test_missing).
+  if (alle.length > tests.length) assert.ok(list.some((s) => s.teil === "engine3d-tests"), "Tests der 3D-Engine startet niemand");
   assert.ok(list.some((s) => s.file === "tools/check/docs/run-all.mjs"), "Doku-Gates (EP-17 bis EP-23) fehlen");
+  assert.ok(list.some((s) => s.file === "tools/ci/lfs-zeiger.mjs" && s.teil === "gates"), "LFS-Zeiger fehlen");
 });
