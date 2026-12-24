@@ -7,9 +7,9 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 - **Web App für den Desktop-Browser, agentic first:** Kein Smartphone, keine Responsiveness, Barrierefreiheit ist kein Ziel. Agenten schreiben Code und Inhalte. Menschen setzen Ziele, prüfen, geben frei.
 - **Jede Anforderung ist ein Gate:** Ein Skript prüft das Akzeptanzkriterium. Rot blockiert den Merge.
 - **Startwerte** (markiert) stammen aus Referenz-Repos oder Google-Schwellen. Sie werden nach der ersten Messung fest und danach nur verschärft.
-- **Stack** laut [Engine-Konzept](../architektur/engine-konzept.md): React, TypeScript, Vite, SVG-Räume, Zod, GSAP. Prüfwerkzeuge: Vitest, Playwright, Lighthouse, ESLint, jscpd, knip.
+- **Stack** laut [Engine-Konzept](../architektur/engine-konzept.md): React, TypeScript, Vite, SVG-Räume, 3D-Räume mit three.js (`engine3d/`), Zod, GSAP. Prüfwerkzeuge: Vitest, Playwright, Lighthouse, ESLint, jscpd, knip.
 
-**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 69 FA (29 Engine, 14 Gegenstände, 26 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
+**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 77 FA (37 Engine, 14 Gegenstände, 26 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
 
 ## 1. Nicht-funktionale Anforderungen
 
@@ -50,8 +50,8 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 | NF-W-01 | Erweiterbarkeit | Team | Das System muss neue Räume ohne Änderung am TypeScript-Quellcode aufnehmen. | CI bindet einen Testraum nur aus SVG- und JSON-Dateien ein und lädt ihn: 0 geänderte `.ts`/`.tsx`-Dateien (Architektur N-01). |
 | NF-W-02 | Architektur | Team | Das System muss die Spiellogik in `src/engine/core` ohne Browser-Abhängigkeiten ausführbar halten. | ESLint-Regeln für `src/engine/core` verbieten Importe von `react`, `react-dom`, `gsap` und die Globals `window`, `document`, `localStorage`, `fetch`: 0 Verstöße (Architektur N-11). |
 | NF-W-03 | Testabdeckung | Team | Das System muss in der Spiellogik eine Zeilenabdeckung von mindestens 90 % erreichen. | Coverage-Lauf: ≥ 90 % (Startwert, PflanzenDex QG-T1). Schwelle wird nur angehoben. |
-| NF-W-04 | Komplexität | Team | Das System muss die zyklomatische Komplexität jeder Funktion auf höchstens 10 begrenzen. | ESLint `complexity`: 0 Funktionen über 10 (Startwert, PflanzenDex). |
-| NF-W-05 | Dateigröße | Team | Das System muss jede Quelldatei auf höchstens 200 Zeilen begrenzen. | ESLint `max-lines` (Tests ausgenommen): 0 Verstöße (Startwert, PflanzenDex QG-C2). |
+| NF-W-04 | Komplexität | Team | Das System muss die zyklomatische Komplexität jeder Funktion auf höchstens 10 begrenzen. | ESLint `complexity`: 0 Funktionen über 10 außerhalb der Ausnahmeliste `tools/lint/ausnahmen.json`. Die Liste enthält 0 Einträge, die auf `main` fehlen oder dort niedriger sind (Startwert, PflanzenDex). |
+| NF-W-05 | Dateigröße | Team | Das System muss jede Quelldatei auf höchstens 200 Zeilen begrenzen. | ESLint `max-lines` (Tests ausgenommen): 0 Verstöße außerhalb der Ausnahmeliste `tools/lint/ausnahmen.json`. Die Liste enthält 0 Einträge, die auf `main` fehlen oder dort niedriger sind (Startwert, PflanzenDex QG-C2). |
 | NF-W-06 | Duplikate | Team | Das System muss den Anteil duplizierter Quellzeilen auf höchstens 1 % begrenzen. | jscpd über `src/`: ≤ 1 % (Startwert, PflanzenDex QG-K5). Der Wert sinkt nur. |
 | NF-W-07 | Abhängigkeiten | Team | Das System muss ohne ungenutzte Abhängigkeiten auskommen. | knip: 0 ungenutzte Pakete in `package.json` (PflanzenDex QG-C7). |
 
@@ -61,7 +61,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 
 ### 2.1 Engine
 
-Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-30 stammen aus Issue #269, FA-E-30 wendet die Zeichenreihenfolge aus FA-E-02 auf Props an.
+Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-30 stammen aus Issue #269, FA-E-30 wendet die Zeichenreihenfolge aus FA-E-02 auf Props an. FA-E-31 bis FA-E-38 beschreiben die 3D-Fassung in `engine3d/`. Die 2D-Anforderungen gelten, bis das Spiel auf 3D umschaltet.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
@@ -95,6 +95,14 @@ Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die 
 | FA-E-28 | Props platzieren | Spieler | Das System muss jeden Prop an seiner Position und in seiner Ausrichtung aus `room.json` anzeigen, solange seine `visibleIf`-Bedingung erfüllt ist. | E2E-Test im Raum `testraum` des Testinhalts: Anker jedes angezeigten Props höchstens 2 Einheiten von der Position entfernt. Waagerechte Skalierung eines Props mit `flip: true` negativ, ohne `flip` positiv, Abweichungen: 0. Nach Setzen des Flags wechselt die Anzeige innerhalb von 100 ms, angezeigte Props mit nicht erfüllter Bedingung: 0. |
 | FA-E-29 | Prop-Tiefe | Spieler | Das System muss jeden Prop abhängig von der y-Position seiner Platzierung skalieren. | Unit-Test: Die Skalierung eines Props bei `depth.far.y` und bei `depth.near.y` weicht höchstens 1 % vom `scale` des jeweiligen Tiefenpunkts ab. |
 | FA-E-30 | Prop-Verdeckung | Spieler | Das System muss jeden Prop nach der Basislinie seiner Platzierung zwischen Mittelebenen und Akteure einsortiert zeichnen. | E2E-Test im Raum `testraum` des Testinhalts: Die Spielfigur mit Fußpunkt unter der Basislinie eines Props liegt im DOM nach dem Prop, mit Fußpunkt darüber davor. |
+| FA-E-31 | 3D-Raum | Spieler | Das System muss jeden Raum der 3D-Demo aus JSON-Dateien als 3D-Szene zusammensetzen. | Prüfschritt `room3d` über die 5 Räume unter `engine3d/world3d/`: 0 Fehler. Unit-Test je Fehlerfall: genau der erwartete Fehlercode `room3d.*`. |
+| FA-E-32 | 3D-Assets | Entwickler | Das System muss jedes 3D-Asset aus seiner Quelle unter `engine3d/assets-src/` als GLB-Datei bauen. | Unit-Test: Zwei Läufe desselben Assets ergeben bytegleiche Dateien. Prüfschritt `assets`: 0 Assets über ihrem Dreiecksbudget, 0 mit abweichenden Maßen. |
+| FA-E-33 | Grafikstufen | Spieler | Das System muss das 3D-Bild mit den Werten der gewählten Grafikstufe zeichnen. | Unit-Test je Grafikstufe: 0 Abweichungen zwischen den Werten der Stufe und den Einstellungen der Bildkette. |
+| FA-E-34 | Gebackenes Licht | Entwickler | Das System muss jede Lichtdatei melden, die nicht zum Stand ihres Raums gehört. | Unit-Test: Nach Änderung einer Lampe oder einer GLB-Datei meldet der Prüfschritt `licht` genau diesen Raum, nach Änderung eines Klangs keinen. Im Repo: 0 gemeldete Räume. |
+| FA-E-35 | 3D-Figuren | Spieler | Das System muss jede 3D-Figur mit den Bewegungen aus ihrer Figurendatei abspielen. | Prüfschritt `figuren` über alle Dateien in `engine3d/world3d/figuren/`: 0 fehlende Clips, 0 abweichende Cliplängen, Fuß rutscht im Gang höchstens 1 cm. |
+| FA-E-36 | 3D-Effekte | Spieler | Das System muss die Zahl der Teilchen eines Effekts unabhängig von der Bildrate halten. | Unit-Test mit zwei Bildraten über dieselbe Zeit: gleiche Zahl erzeugter Teilchen. |
+| FA-E-37 | Dialogkamera | Spieler | Das System muss in einem Dialog die sprechende Figur im Bild zeigen. | Unit-Test über alle Dialoge der 3D-Demo: 0 Sprecher ohne Kameraansicht. |
+| FA-E-38 | Demo in 3D | Spieler | Das System muss die 3D-Demo über den hinterlegten Lösungsweg vom Start bis zum Ende spielbar halten. | Headless-Test spielt den Lösungsweg der 3D-Inhalte gegen die Spiellogik ab: Endzustand erreicht. Klicktest `npm run e2e` im Browser mit Grafikkarte von Hand vor jedem Release, kein CI-Gate. |
 
 ### 2.2 Gegenstände
 
@@ -185,16 +193,6 @@ Diese Anforderungen betreffen Repository und Pipeline, nicht das Spiel. Sie zäh
 
 ## 4. Nicht zugesagt
 
-**Ausbau**, wenn die Zusage steht:
-
-| Punkt | Inhalt | Quelle |
-|---|---|---|
-| Sackgassen-Suche | Zustandsraum durchsuchen, jeden Zustand ohne Weg zum Ende melden | P-02 |
-| JS-Budget | Initiales JavaScript ≤ 125 kB gzip | PflanzenDex |
-| Fehlercodes | Jeder Fehler mit Code `<bereich>.<grund>` im Textkatalog | PflanzenDex |
-| Visuelle Regression | Screenshot-Vergleich je Raum | – |
-| Claim | `make claim` lehnt bereits vergebene Story ab | PflanzenDex |
-| Ratchet | Neue Regel erst als Report mit Baseline, dann blockierend | PflanzenDex |
-| Automatisches Release | Versionstag nur aus grünen Commits | PflanzenDex |
+**Ausbau**, wenn die Zusage steht: Sackgassen-Suche (Zustandsraum durchsuchen, jeden Zustand ohne Weg zum Ende melden, P-02), JS-Budget (initiales JavaScript ≤ 125 kB gzip, PflanzenDex), Fehlercodes (jeder Fehler mit Code `<bereich>.<grund>` im Textkatalog, PflanzenDex), visuelle Regression (Screenshot-Vergleich je Raum), Claim (`make claim` lehnt eine bereits vergebene Story ab, PflanzenDex), automatisches Release (Versionstag nur aus grünen Commits, PflanzenDex).
 
 **Bewusst nicht übernommen**, weil es kein Backend gibt: Mandantentrennung, Abfragen pro Request, Indizes (PflanzenDex), Migrationsprüfungen (weitere Referenzprojekte), generierter API-Client. Kommt ein Backend, werden sie neu geprüft.
