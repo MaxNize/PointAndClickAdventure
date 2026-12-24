@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
-import { deliveryFiles } from "../../assets-src/kit/import/delivery.ts";
+import { deliveryFiles, sha256, sumsOf } from "../../assets-src/kit/import/delivery.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { adopt, write } from "./adopt.ts";
 import { mergeFigure } from "./derive.ts";
@@ -13,6 +13,13 @@ import { openInbox } from "./inbox.ts";
 import { readZip } from "./zip.ts";
 
 const ID = "unbekannte-person", QUELLE = path.join(ROOT, "assets-src", ID, "quelle");
+
+/** Leeres Projekt auf Zeit und die Dateien der Lieferung. `put` schreibt anpassung.json. */
+function project() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "figur-")), own = path.join(root, "assets-src", ID, "anpassung.json");
+  const put = (changes: object) => { fs.mkdirSync(path.dirname(own), { recursive: true }); fs.writeFileSync(own, JSON.stringify({ schemaVersion: 1, ...changes })); };
+  return { root, put, files: Object.fromEntries(deliveryFiles(ID).map((n) => [n, fs.readFileSync(path.join(QUELLE, n))])), clean: () => fs.rmSync(root, { recursive: true, force: true }) };
+}
 
 /** Kleinstes ZIP: ein gepackter und ein gespeicherter Eintrag. */
 function zip(files: [string, Buffer, boolean][]): Buffer {
@@ -30,9 +37,15 @@ function zip(files: [string, Buffer, boolean][]): Buffer {
 }
 
 test("FA-E-35: ZIP: gepackte und gespeicherte Einträge, Ordner fallen weg, anderes wird abgelehnt", () => {
-  const files = readZip(zip([["figur/a.json", Buffer.from("eins ".repeat(50)), true], ["figur/", Buffer.alloc(0), false], ["b.json", Buffer.from("zwei"), false]]));
+  const files = readZip(zip([["figur/a.json", Buffer.from("eins ".repeat(50)), true], ["figur/", Buffer.alloc(0), false], ["b.json", Buffer.from("zwei"), false], ["c.txt", Buffer.from("drei"), false]]), ["a.json", "b.json"]);
   assert.deepEqual(Object.entries(files).map(([n, d]) => [n, Buffer.from(d).toString()]), [["a.json", "eins ".repeat(50)], ["b.json", "zwei"]]);
-  assert.throws(() => readZip(new Uint8Array(200)), /figure\.source-invalid/);
+  assert.throws(() => readZip(new Uint8Array(200), []), /figure\.source-invalid/);
+});
+
+test("FA-E-35: ZIP: dieselbe Datei in zwei Ordnern bricht ab, bei Dateien, die nicht zur Lieferung gehören, stört es nicht", () => {
+  const twice = (name: string) => zip([[`alt/${name}`, Buffer.from("alt"), false], [`neu/${name}`, Buffer.from("neu"), false]]);
+  assert.throws(() => readZip(twice("figur.json"), ["figur.json"]), /figure\.source-invalid: figur\.json liegt mehrfach .*neu\/figur\.json/);
+  assert.deepEqual(readZip(twice(".DS_Store"), ["figur.json"]), {});
 });
 
 test("FA-E-35: Zweiter Lauf schreibt nichts, eine neue Fassung nennt ihre Änderungen und lässt Handarbeit stehen", async () => {
@@ -75,6 +88,60 @@ test("FA-E-35: Geänderte Neulieferung: anpassung.json bleibt unberührt und wir
     fs.writeFileSync(own, JSON.stringify({ schemaVersion: 1, parts: { besen: { why: "Probe" } } }));
     await assert.rejects(adopt(root, id, files, "03.01.2027"), /figure\.override-unused: .*besen/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("FA-E-35: Name, Textfarbe und Schleife aus anpassung.json gehen vor und überleben eine neue Lieferung", async () => {
+  const { root, files, put, clean } = project(), content = (name: string) => JSON.parse(fs.readFileSync(path.join(root, "assets-src", ID, "inhalt", name), "utf8")) as Record<string, unknown> & Record<string, { loop: boolean }>;
+  try {
+    write(root, await adopt(root, ID, files, "01.01.2027"));
+    assert.deepEqual([content("character.json").name, content("character.json").textColor, content("animations.json").winken.loop], ["Unbekannte Person", "#ffcf6b", false]);
+    put({ character: { name: "Fremde", textColor: "#ffffff", loop: { winken: true, talk: false }, why: "Probe" } });
+    // Ohne die Lieferung: Der Ordner der Figur im Projekt genügt
+    const again = await adopt(root, ID, openInbox(path.join(root, "assets-src", ID)).get(ID)!(), "02.01.2027");
+    assert.deepEqual([again.state, [...again.writes.keys()].sort()], ["gleich", [`assets-src/${ID}/inhalt/animations.json`, `assets-src/${ID}/inhalt/character.json`]]);
+    write(root, again);
+    const next = { ...files, "steckbrief.json": Buffer.from(files["steckbrief.json"].toString().replace("Unbekannte Person", "Jemand").replace("#ffcf6b", "#112233")) };
+    write(root, await adopt(root, ID, next, "03.01.2027"));
+    const { winken, talk, idle } = content("animations.json");
+    assert.deepEqual([content("character.json").name, content("character.json").textColor, winken.loop, talk.loop, idle.loop], ["Fremde", "#ffffff", true, false, true]);
+    put({ character: { loop: { winke: true }, why: "Tippfehler" } });
+    await assert.rejects(adopt(root, ID, next, "04.01.2027"), /figure\.override-unused: .*character\.loop winke/);
+    put({ character: { name: "ohne Begründung" } });
+    await assert.rejects(adopt(root, ID, next, "04.01.2027"), /figure\.source-invalid: anpassung\.json: character\.why/);
+  } finally { clean(); }
+});
+
+test("FA-E-35: soul von Hand bleibt und wird genannt, ein geändertes reach in anpassung.json greift", async () => {
+  const { root, files, put, clean } = project(), file = path.join(root, `world3d/figuren/${ID}.json`), read = () => JSON.parse(fs.readFileSync(file, "utf8")) as { reach?: string; acquaintance: { soul: string } };
+  try {
+    put({ reach: "l" });
+    write(root, await adopt(root, ID, files, "01.01.2027"));
+    fs.writeFileSync(file, JSON.stringify({ ...read(), acquaintance: { soul: "leuchten-gruen" } }));
+    put({ reach: "r" });
+    const next = await adopt(root, ID, { ...files, "steckbrief.json": Buffer.from(files["steckbrief.json"].toString().replace("#ffcf6b", "#112233")) }, "02.01.2027");
+    write(root, next);
+    assert.deepEqual([next.kept, read().reach, read().acquaintance.soul], [["acquaintance.soul"], "r", "leuchten-gruen"]);
+    // Gestrichen: Die Hand bleibt, aber der Lauf nennt sie
+    put({});
+    assert.deepEqual((await adopt(root, ID, files, "03.01.2027")).kept, ["acquaintance.soul", "reach"]);
+  } finally { clean(); }
+});
+
+test("FA-E-35: Eine neue Lieferung ändert in HERKUNFT.md nur Datum, Summen und Überschrift, Ergänzungen bleiben", async () => {
+  const { root, files, clean } = project(), file = path.join(root, `assets-src/${ID}/quelle/HERKUNFT.md`), names = deliveryFiles(ID);
+  try {
+    write(root, await adopt(root, ID, files, "01.01.2027"));
+    const byHand = fs.readFileSync(file, "utf8").replace("Gelieferte Figur, unverändert", "Gelieferte Figur von Ada, der Autorin der Figur. Unverändert") + "\nNotiz am Ende.\n";
+    fs.writeFileSync(file, byHand);
+    const next = { ...files, "steckbrief.json": Buffer.from(files["steckbrief.json"].toString().replace("Unbekannte Person", "Jemand")) };
+    write(root, await adopt(root, ID, next, "02.01.2027"));
+    const text = fs.readFileSync(file, "utf8");
+    assert.equal(text, byHand.replace("# Herkunft: Unbekannte Person", "# Herkunft: Jemand").replace("01.01.2027", "02.01.2027").replace(sha256(files["steckbrief.json"]), sha256(next["steckbrief.json"])));
+    assert.deepEqual([...sumsOf(text)], names.map((n) => [n, sha256((next as Record<string, Buffer>)[n])]));
+    // Fehlt eine Summe, wird die Datei nicht still ersetzt
+    fs.writeFileSync(file, text.replace(/^\| `figur\.json`.*$/m, ""));
+    await assert.rejects(adopt(root, ID, files, "03.01.2027"), /figure\.source-invalid: HERKUNFT\.md .*figur\.json/);
+  } finally { clean(); }
 });
 
 test("FA-E-35: Unbekannte Angaben in der Begleitdatei fallen auf", () => {

@@ -142,12 +142,16 @@ test("FA-E-39, FA-E-32: der Schritt „schaerfe“ misst auch Räume des anderen
   assert.ok(surfaces() > 0);
 });
 
-test("FA-E-39: Figuren im Spiel müssen ihrer Quelle entsprechen, der Kopierschritt zieht sie nach", async (t) => {
+test("FA-E-39, FA-E-35: Figuren im Spiel müssen ihrer Quelle entsprechen, der Kopierschritt zieht sie nach", async (t) => {
   const { root, full, fill, edit, write, codes } = project(t), game = gameNamed("hauptspiel"), copy = `${CONTENT}/characters/gast/character.json`;
   fill();
   edit("assets-src/gast/inhalt/character.json", (c) => { c.speed = 180; });
   assert.deepEqual(await codes(inhalt), ["game.figure-stale"]);
-  assert.match(inhalt.run({ root }).errors[0], /npm run spiel:figuren -- hauptspiel/);
+  assert.match(inhalt.run({ root }).errors[0], /Ändern nur in assets-src\/gast\/inhalt\. .*npm run spiel:figuren -- hauptspiel/);
+  // FA-E-35: Bei einer gelieferten Figur überschreibt der Import `inhalt/`, der Rat nennt deshalb anpassung.json
+  write("assets-src/gast/quelle/steckbrief.json", {});
+  assert.match(inhalt.run({ root }).errors[0], /Ändern nur in assets-src\/gast\/anpassung\.json, danach npm run figur -- assets-src\/gast\. .*npm run spiel:figuren -- hauptspiel/);
+  fs.rmSync(full("assets-src/gast/quelle"), { recursive: true });
   assert.deepEqual(copyFigures(root, game, []), [copy]);
   assert.deepEqual([await codes(inhalt), copyFigures(root, game, [])], [[], []]);
   // Zeilenenden sind kein Unterschied, eine fehlende Datei schon.

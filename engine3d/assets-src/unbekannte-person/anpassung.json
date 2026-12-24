@@ -9,6 +9,7 @@
   "cloth": [
     {
       "chain": "schoss",
+      "what": "over",
       "clip": "winken",
       "accept": 0.02,
       "why": "Beim Winken hängt die andere Hand am Mantel an und sinkt kurz ein. So ist die Haltung geliefert."
