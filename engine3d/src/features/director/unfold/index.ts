@@ -3,6 +3,7 @@
 import type { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import { readGameOptions } from "../../../app/options.ts";
+import { PLAYERS } from "../../../app/playerStore.ts";
 import { titleGate } from "../../../ui/title/gate.ts";
 import type { WorldContext } from "../../../world/context.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
@@ -26,10 +27,10 @@ const nextFrame = () => new Promise(requestAnimationFrame);
 export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGoal) {
   // Ohne Titel (Bilder, Tests, fester Startraum) tritt niemand ein.
   if (typeof document === "undefined" || !readGameOptions(location.search).title) return { update() {}, draw() {}, dispose() {} };
-  const { frame, world, def, id: room } = ctx.stage.active, { state, content } = ctx.host.runtime;
-  // Wer beim Eintreten in der Rotunde steht: Lio und die Figuren des Raums
+  const { frame, world, def, id: room } = ctx.stage.active, { runtime } = ctx.host, { state } = runtime;
+  // Wer beim Eintreten in der Rotunde steht: die Figuren des Raums und jede, die man auf dem Titel noch wählen kann
   const specs = readFigureFiles() as Record<string, { height: number } | undefined>;
-  const cast = [{ key: PLAYER, id: content.game!.player, facing: state.player.facing }, ...(def.characters ?? []).map((c) => ({ key: `figur-${c.character}`, id: c.character, facing: c.facing }))]
+  const cast = [...PLAYERS.map((id) => ({ key: PLAYER as string, id: id as string, facing: state.player.facing, playable: true })), ...(def.characters ?? []).map((c) => ({ key: `figur-${c.character}`, id: c.character, facing: c.facing, playable: false }))]
     .flatMap((c) => { const root = ctx.actor(c.key, room)?.root, spec = specs[c.id]; return root?.visible && spec ? [{ ...c, root, height: spec.height }] : []; });
   /** Echte Figuren bleiben unsichtbar, solange ihr Ausschnitt sie vertritt. */
   const reveal = (visible: boolean) => { for (const c of cast) c.root.visible = visible; };
@@ -45,7 +46,7 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
   // Noch beim Laden, samt einem ersten Bild, das niemand sieht: Grafik, Programme und Bilder halten eine gute Sekunde an, und die läge sonst zwischen dem Klick und der Auffaltung.
   const prepared = Promise.all([loadDrawing(), Promise.all(cast.map((c) => loadCutout(c.id, c.facing)))] as const).then(async ([sheets, cutouts]) => {
     await nextFrame();
-    const theatre = createTheatre(sheets, world.frame, cutouts.map((c, i) => ({ ...c, at: local(cast[i]!.root.position), height: cast[i]!.height })));
+    const theatre = createTheatre(sheets, world.frame, cutouts.map((c, i) => ({ ...c, at: local(cast[i]!.root.position), height: cast[i]!.height, playable: cast[i]!.playable })));
     theatre.render(poseAt(0), 0, ctx.camera, ctx.renderer.domElement.width);
     return theatre;
   });
@@ -58,6 +59,7 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
     const theatre = await prepared, claim = desk.claim("auffaltung", 30), end = Promise.withResolvers<void>();
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let skipped = false;
+    theatre.cast(runtime.content.game!.player);
     const skip = () => { skipped = true; end.resolve(); };
     const onKey = (e: KeyboardEvent) => { if (e.repeat || MODIFIERS.has(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); skip(); };
     show = { theatre, claim, t: 0, playing: false, done: () => end.resolve() };

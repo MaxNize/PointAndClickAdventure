@@ -3,10 +3,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Vector3 } from "three";
+import type { ContentIndex } from "@engine/core/content/load.ts";
 import { figureBox, insideBox, PLAN, planBox } from "../../world/planWorld.ts";
 import { createRoomFrame, METERS_PER_UNIT } from "../../world/roomFrame.ts";
 import { standardView } from "../../world/standardView.ts";
-import { content, newRuntime, worlds } from "../../world/testWorld.ts";
+import { asVita, newRuntime, worlds } from "../../world/testWorld.ts";
 import { standardGoal } from "../../world/viewCamera.ts";
 import { createFinaleCamera, FINALE } from "./finale.ts";
 import { createDesk, type Desk, type Frame } from "./desk.ts";
@@ -16,12 +17,12 @@ import { createTheatreCamera } from "./theatre.ts";
 
 const STEP = 1 / 30;
 /** `name`: für mehrere Wege durch dieselbe Sequenz, `items` im Gepäck, `skips`: Sekunden, `cuts`: Zahl der Schnitte nach dem ersten Bild, `end`: Schlussbild statt der Folgekamera */
-type Setup = { name?: string; room: string; cutscene: string; at: [number, number]; items?: string[]; skips?: number[]; cuts: number; end?: { position: readonly [number, number, number]; target: readonly [number, number, number] }; make(ctx: SceneContext, desk: Desk): SceneCamera };
+type Setup = { name?: string; /** Inhalt mit einer anderen Spielfigur */ as?: ContentIndex; room: string; cutscene: string; at: [number, number]; items?: string[]; skips?: number[]; cuts: number; end?: { position: readonly [number, number, number]; target: readonly [number, number, number] }; make(ctx: SceneContext, desk: Desk): SceneCamera };
 const SCENES: Setup[] = [{ room: "buehne", cutscene: "theaterstueck", at: [1690, 994], cuts: 2, make: createTheatreCamera },
-  ...[["großes Finale", ["funkenpulver"]], ["kleines Finale", []]].map(([name, items]) => ({ name: name as string, cuts: 2, room: "foyer", cutscene: "finale", at: [740, 1300] as [number, number], items: items as string[], skips: [0.5, 6, 12, 24], end: FINALE.end, make: createFinaleCamera }))];
+  ...([["großes Finale", ["funkenpulver"]], ["kleines Finale", []], ["großes Finale mit Vita", ["funkenpulver"], asVita], ["kleines Finale mit Vita", [], asVita]] as const).map(([name, items, as]) => ({ ...(as && { as }), name, cuts: 2, room: "foyer", cutscene: "finale", at: [740, 1300] as [number, number], items: [...items], skips: [0.5, 6, 12, 24], end: FINALE.end, make: createFinaleCamera }))];
 
-function play({ room, cutscene, at, make, items = [] }: Setup, each: (f: Frame, t: number) => void = () => {}, skipAt = Infinity) {
-  const runtime = newRuntime(room), { state } = runtime, world = worlds.get(room)!, frame = createRoomFrame(world.frame), view = standardView(world), { def } = content.rooms.get(room)!;
+function play({ room, cutscene, at, make, items = [], as }: Setup, each: (f: Frame, t: number) => void = () => {}, skipAt = Infinity) {
+  const runtime = newRuntime(room, as), { state } = runtime, world = worlds.get(room)!, frame = createRoomFrame(world.frame), view = standardView(world), { def } = runtime.content.rooms.get(room)!;
   [state.player.x, state.player.y] = at;
   const follow = () => standardGoal(frame, view, [state.player.x, state.player.y]);
   const spot = (key: string) => { const p = key === "player" ? state.player : state.figures.get(key) ?? def.characters!.find((c) => `figur-${c.character}` === key)!; return { root: { position: frame.toWorld([p.x, p.y]) } }; };

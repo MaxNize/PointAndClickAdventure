@@ -22,7 +22,7 @@ export function createGrab({ events, actor, stage }: WorldContext) {
     const layers: [Object3D, number][] = [], home = root.position.clone(), scale = root.scale.clone(), box = new Box3();
     root.traverse((o) => { if (o.userData.target !== undefined) { layers.push([o, o.layers.mask]); o.layers.disableAll(); } else if ("geometry" in o) box.expandByObject(o); });
     let palm: Object3D | undefined;
-    actor(PLAYER)?.root.traverse((o) => { if (o.userData.grip) palm = o; /* Greifhand der Figur, von characterRig.ts markiert */ });
+    actor(PLAYER)?.root.traverseVisible((o) => { if (o.userData.grip) palm = o; /* Greifhand der Figur, von characterRig.ts markiert */ });
     held = {
       root, palm, room: stage.active.id, t: 0, home, middle: box.isEmpty() ? 0 : (box.min.y + box.max.y) / 2 - home.y,
       restore: () => { for (const [o, mask] of layers) o.layers.mask = mask; root.position.copy(home); root.scale.copy(scale); },

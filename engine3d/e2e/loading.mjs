@@ -40,10 +40,15 @@ const watchTitle = (page) => page.addInitScript(() => {
   };
   requestAnimationFrame(frame);
 });
-/** Einmal zusehen, einmal gleich klicken. */
-async function title(click) {
+/** Einmal zusehen, einmal gleich klicken, einmal davor noch die Figur wechseln. */
+async function title(click, player) {
   const page = await open("", watchTitle);
   await page.waitForFunction(() => window.__title.free, undefined, wait);
+  if (player) {
+    await page.locator(`[data-testid=title-player-${player}]`).click({ timeout: 5000 });
+    await page.evaluate(() => { window.__title.reaction = undefined; });
+    if (await page.evaluate(() => window.__spiel.game.ctx.host.runtime.content.game.player) !== player) throw new Error(`„${player}“ gewählt, der Inhalt ist noch der alte`);
+  }
   if (click) await page.locator("[data-testid=title-enter]").click({ timeout: 5000 });
   await page.waitForTimeout(HALT_SEC * 1000);
   const log = await page.evaluate(() => window.__title);
@@ -53,10 +58,12 @@ async function title(click) {
   return log;
 }
 try {
-  const watched = await title(false), entered = await title(true);
+  const watched = await title(false), entered = await title(true), switched = await title(true, "vita");
   // Fremde Last auf dem Rechner verlängert einzelne Halte, ein Fehler im Ablauf zeigt sich in beiden Läufen.
-  check(`der Titel steht höchstens ${HALT_MS} ms still`, Math.min(watched.halt, entered.halt) < HALT_MS, `${watched.halt.toFixed(0)} und ${entered.halt.toFixed(0)} ms, der kleinere zählt`);
+  check(`der Titel steht höchstens ${HALT_MS} ms still`, Math.min(watched.halt, entered.halt, switched.halt) < HALT_MS, `${watched.halt.toFixed(0)}, ${entered.halt.toFixed(0)} und ${switched.halt.toFixed(0)} ms, der kleinere zählt`);
   check("„Eintreten“ reagiert sofort", entered.reaction < HALT_MS, `${entered.reaction?.toFixed(0)} ms`);
+
+  check("… auch gleich nach dem Wechsel der Figur", switched.reaction < HALT_MS, `${switched.reaction?.toFixed(0)} ms, längster Halt ${switched.halt.toFixed(0)} ms`);
 
   const page = await open("&room=foyer", countMain);
   await page.waitForFunction(() => window.__spiel, undefined, wait);
