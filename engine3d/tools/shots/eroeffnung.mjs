@@ -3,6 +3,7 @@
 //   node tools/shots/eroeffnung.mjs --at 9.5,25,30.2 --bogen runde.jpg       nur Standbilder, schneller
 // `--server http://127.0.0.1:5173/` nimmt einen laufenden Server (GAME=hauptspiel npm run dev). `--query "gfx=…"`, `--size`, `--fps`, `--from`, `--to` (s, nur für den Film).
 // Am Ende steht, wie viele Programme die Grafik seit dem Klick neu gebaut hat. Jedes davon wäre im Spiel ein Ruckler.
+// Zum Zeigen: `--size 1920x1080 --rate 7M --query "gfx=output:1080p,upscale:native"`. `--rate` ist die Datenrate des Films.
 // `--spalten`, `--breite`: Maße des Bogens. Nur zum Ansehen: Im Spiel läuft die Eröffnung immer in Echtzeit.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -15,7 +16,7 @@ const { launch, openPage, startServer } = await import("../lib/browser.mjs");
 const text = (value) => ({ type: "string", default: value });
 const { values: o } = parseArgs({ options: {
   at: text("1,6,11,14.5,18,22,25,27.6,29.4,31.5,35,38.5,41.5,44,46.4,48.4,50.5,54.5"), to: text(""), from: text("0"), film: text(""), bogen: text("bogen.jpg"), out: text("test-results/shots/eroeffnung"), size: text("1280x720"),
-  fps: text("30"), server: text(""), query: text(""), spalten: text("3"), breite: text("480"), einzeln: { type: "boolean", default: false },
+  fps: text("30"), rate: text("3300k"), server: text(""), query: text(""), spalten: text("3"), breite: text("480"), einzeln: { type: "boolean", default: false },
 } });
 const [width, height] = o.size.split("x").map(Number), step = 1 / Number(o.fps), out = path.resolve(o.out), times = o.at.split(",").map(Number), until = Number(o.to || Math.max(...times));
 
@@ -36,7 +37,7 @@ const run = (page, count, dt = step) => page.evaluate(([n, d]) => window.__schri
 
 function encoder(file) {
   const root = path.join(process.env.LOCALAPPDATA ?? "", "ms-playwright"), dir = fs.readdirSync(root).filter((d) => d.startsWith("ffmpeg-")).sort().at(-1);
-  const args = ["-loglevel", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-r", o.fps, "-i", "pipe:0", "-c:v", "libvpx-vp9", "-b:v", "3300k", "-deadline", "good", "-cpu-used", "4", "-row-mt", "1", "-threads", "4", file];
+  const args = ["-loglevel", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-r", o.fps, "-i", "pipe:0", "-c:v", "libvpx-vp9", "-b:v", o.rate, "-deadline", "good", "-cpu-used", "4", "-row-mt", "1", "-threads", "4", file];
   const child = spawn(path.join(root, dir, process.platform === "win32" ? "ffmpeg-win64.exe" : "ffmpeg-linux"), args, { stdio: ["pipe", "inherit", "inherit"] });
   return { add: (image) => child.stdin.write(image), end: () => new Promise((done, fail) => { child.on("close", (code) => (code ? fail(new Error(`ffmpeg endet mit ${code}`)) : done())); child.stdin.end(); }) };
 }

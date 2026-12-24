@@ -85,6 +85,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 
 ```bash
 node tools/shots/eroeffnung.mjs --film eroeffnung.webm --bogen bogen.jpg
+node tools/shots/eroeffnung.mjs --film zeigen.webm --size 1920x1080 --rate 7M --query "gfx=output:1080p,upscale:native"
 node tools/shots/eroeffnung.mjs --at 24.4,30.2,54.5 --spalten 3
 ```
 
