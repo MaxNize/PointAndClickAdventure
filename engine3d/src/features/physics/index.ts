@@ -1,0 +1,97 @@
+// Physik der Werkstatt: Zahnräder in der Glaskugel, das Rad in der Schale und die Kette mit Lasthaken. Rapier
+// rechnet in einem eigenen Faden (worker.ts) und nur, solange sich etwas bewegt. Fehlt ein Asset, bleibt dessen Teil aus.
+// `?physics=0` schaltet alles ab.
+import { Euler, type InstancedMesh, Matrix4, type Object3D, Quaternion, Vector3 } from "three/webgpu";
+import type { Feature } from "../../world/context.ts";
+import { createCrank } from "./crank.ts";
+import { pack, unpack, type FromWorker, type Pose, type ToWorker } from "./messages.ts";
+
+const ROOM = "werkstatt", SPENDER = "hotspot-spender", GEAR = "zahnrad";
+/** Drehung, mit der das Rad in der Schale gebaut ist (assets-src/spender/index.ts) */
+const TRAY = new Quaternion().setFromEuler(new Euler(...([-24, 10, 12].map((d) => (d * Math.PI) / 180) as [number, number, number])));
+/** Luftzug beim Eintreten und Schlag der Presse, m/s am Haken und in den Gliedern */
+const DRAFT = { v: [-0.28, 0, 0.12], rattle: 0.18 } as const, STROKE = { v: [0.03, 0, -0.04], rattle: 0.18 } as const;
+
+const matrix = new Matrix4(), at = new Vector3(), turn = new Quaternion(), size = new Vector3();
+const instances = (node: Object3D | undefined) => { let found: InstancedMesh | undefined; node?.traverse((o) => { if ((o as InstancedMesh).isInstancedMesh) found ??= o as InstancedMesh; }); return found; };
+/** Exemplare eines InstancedMesh in den Achsen des Assets. `shift` ist die Lage ihres Knotens. */
+function read(mesh: InstancedMesh, shift: Vector3): Pose[] {
+  return Array.from({ length: mesh.count }, (_, i) => {
+    mesh.getMatrixAt(i, matrix);
+    matrix.decompose(at, turn, size);
+    return { p: at.add(shift).toArray(), q: turn.toArray(), scale: size.x };
+  });
+}
+function write(mesh: InstancedMesh, shift: Vector3, poses: readonly Pose[]): void {
+  poses.forEach(({ p, q, scale }, i) => mesh.setMatrixAt(i, matrix.compose(at.set(...p).sub(shift), turn.set(...q), size.setScalar(scale))));
+  mesh.instanceMatrix.needsUpdate = true;
+}
+/** Die Hüllkugel gilt für die Ruhelage, ein Ausschlag soll am Bildrand nicht verschwinden. */
+const widen = (mesh: InstancedMesh, by: number) => { mesh.computeBoundingSphere(); mesh.boundingSphere!.radius += by; };
+
+const physics: Feature = ({ stage, events, host }) => {
+  const room = stage.rooms.get(ROOM), spender = room?.asset("spender"), chain = room?.asset("kette");
+  const globe = spender && instances(spender.node("part:kugel-raeder")), tray = spender?.node("part:schale-rad");
+  const links = chain && instances(chain.node("part:kette-glieder")), hook = chain?.node("pivot:haken");
+  if (!room || new URLSearchParams(location.search).get("physics") === "0" || (!globe && !links)) return { dispose() {} };
+
+  const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }), send = (m: ToWorker) => worker.postMessage(m);
+  /** `waiting`: eine Antwort steht aus. `busy`: beim letzten Mal bewegte sich etwas, oder gleich wird es. `fresh`: seit dem letzten
+   * Schritt kam ein neuer Anstoß, die ausstehende Antwort weiß davon noch nichts. */
+  let waiting = false, busy = false, fresh = false, owed = 0;
+  const act = (m: ToWorker) => { send(m); busy = fresh = true; };
+  worker.onerror = (e) => console.error(`physics.worker: ${e.message}`);
+
+  const center = globe ? spender.node("part:kugel-raeder")!.position.clone() : new Vector3(), none = new Vector3();
+  let crank: ReturnType<typeof createCrank>;
+  if (globe && tray) {
+    send({ do: "dispenser", gears: pack(read(globe, center)), tray: pack([{ p: tray.position.toArray(), q: TRAY.toArray(), scale: 1 }]) });
+    crank = createCrank(spender, act);
+  }
+  if (links && hook) {
+    widen(links, 0.4);
+    send({ do: "chain", links: pack(read(links, none)), hook: pack([{ p: hook.position.toArray(), q: hook.quaternion.toArray(), scale: 1 }]) });
+  }
+  const back = TRAY.clone().invert();
+  worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
+    waiting = false;
+    busy = fresh || data.dispenser !== undefined || data.chain !== undefined;
+    if (data.dispenser && globe && tray) {
+      const poses = unpack(data.dispenser), last = poses.pop()!;
+      write(globe, center, poses);
+      tray.position.set(...last.p);
+      tray.quaternion.set(...last.q).multiply(back);
+    }
+    if (data.chain && links && hook) {
+      const poses = unpack(data.chain), last = poses.pop()!;
+      write(links, none, poses);
+      hook.position.set(...last.p);
+      hook.quaternion.set(...last.q);
+    }
+  };
+
+  // Beim Zugreifen hat der Kern das Zahnrad schon gegeben. Ob eins dazukam, zeigt der Vergleich mit dem Bild davor.
+  const owned = () => host.runtime.state.inventory.get(GEAR) ?? 0;
+  let had = owned();
+  const offs = [
+    events.on("interactionStarted", ({ target, verb }) => { if (target === SPENDER && verb === "use") crank?.start(owned() > had ? "kurbeln" : "klonk"); }),
+    events.on("phaseHit", ({ key }) => { if (key === "emitters.funken" && stage.active.id === ROOM) act({ do: "push", v: [...STROKE.v], rattle: STROKE.rattle }); }),
+    events.on("transit", ({ phase, to }) => { if (phase === "threshold" && to === ROOM) act({ do: "push", v: [...DRAFT.v], rattle: DRAFT.rattle }); }),
+  ];
+  return {
+    update({ dt }) {
+      had = owned();
+      crank?.update(dt);
+      if (tray && crank) tray.scale.setScalar(Math.max(1e-3, crank.tray));
+      if (!room.group.visible || dt <= 0) return;
+      owed = busy ? Math.min(0.1, owed + dt) : 0;
+      if (!busy || waiting) return;
+      waiting = true;
+      fresh = false;
+      send({ do: "step", dt: owed });
+      owed = 0;
+    },
+    dispose() { offs.forEach((off) => off()); worker.terminate(); },
+  };
+};
+export default physics;

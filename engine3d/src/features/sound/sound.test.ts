@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { validateContent } from "@engine/core/content/validate.ts";
+import { readContent } from "../../../../tools/content/readContent.mjs";
+import { ROOT } from "../../../tools/lib/alias.mjs";
+import { readWorld } from "../../../tools/world3d/readWorld.mjs";
+import { createSettings } from "../../app/settings.ts";
+import { createRoomDrives } from "../../world/drives.ts";
+import { composeRooms } from "../../world/room3d.ts";
+import type { Room3D } from "../../world/schema.ts";
+import { checkCues, cueFor, interactionNames, ownerOf, passed, planRoom } from "./cues.ts";
+import { CEILING, KNEE, softLimit } from "./mixer.ts";
+import { isMuteKey, keepSettings, loudness, readSaved, SOUND_STORE } from "./store.ts";
+
+const { content } = validateContent(readContent(`${ROOT}content3d`).files);
+const { rooms } = composeRooms(readWorld(ROOT).files);
+const known = { cutscenes: content.cutscenes.keys(), animations: [...content.characters.values()].flatMap((c) => Object.keys((c as { animations?: object }).animations ?? {})), items: [...content.items.keys()] };
+
+test("FA-E-36: sounds.json nennt nur Bausteine, die es gibt, und nichts, was nie erklingt", () => {
+  for (const [id, { room }] of rooms) assert.deepEqual(checkCues(room, content.rooms.get(id)!.def, known), [], id);
+});
+
+test("FA-E-36: die Prüfung findet Tippfehler und auseinanderlaufende Phasen", () => {
+  const room = structuredClone(rooms.get("werkstatt")!.room) as Room3D;
+  room.sounds["hotspot-spendr-use"] = { sound: "kurbel", gain: 1 };
+  room.sounds.x = { sound: "stampfn", gain: 1 };
+  room.phases["klang-presse"] = { part: "presse-laeuft", rpm: 40, upSec: 2.4, downSec: 3 };
+  const found = checkCues(room, content.rooms.get("werkstatt")!.def, known).join("\n");
+  for (const part of ["hotspot-spendr-use: erklingt nie", "„stampfn“ gibt es nicht", "„klang-presse“ und „presse“"]) assert.match(found, new RegExp(part));
+});
+
+test("FA-E-36: Stampfen sitzt auf Phase 0,28, die Uhr tickt zweimal je Sekunde", () => {
+  const { room } = rooms.get("werkstatt")!, drives = createRoomDrives(room, content.rooms.get("werkstatt")!.def), cues = planRoom(room);
+  drives.sync({ flags: new Set(["werkstatt.presse-repariert"]), inventory: new Map() }, { snap: true });
+  const hits = new Map<string, number[]>();
+  const turns = (phase: string) => drives.phase(phase).turns;
+  for (let i = 0; i < 60 * 16; i++) {
+    const before = new Map(cues.timed.map((c) => [c.key, turns(c.def.phase!)]));
+    drives.update(1 / 60);
+    for (const c of cues.timed) if (c.def.at!.some((at) => passed(before.get(c.key)!, turns(c.def.phase!), at))) hits.set(c.key, [...(hits.get(c.key) ?? []), turns(c.def.phase!) % 1]);
+  }
+  assert.equal(hits.get("stampfen")!.length, 10);
+  for (const at of hits.get("stampfen")!) assert.ok(at >= 0.28 && at < 0.28 + 37.5 / 3600 + 1e-6, `Schlag bei ${at}`);
+  assert.equal(hits.get("uhr-tick")!.length + hits.get("uhr-tack")!.length, 32);
+});
+
+test("FA-E-36: der genaueste Zuruf gewinnt, die längste Asset-ID auch", () => {
+  const cues = planRoom(rooms.get("werkstatt")!.room);
+  assert.equal(cueFor(cues, ...interactionNames("hotspot-siegelpresse", "zahnrad"))?.key, "hotspot-siegelpresse-zahnrad");
+  assert.equal(cueFor(cues, ...interactionNames("hotspot-siegelpresse", "open")), undefined);
+  assert.equal(ownerOf("uhr-tick", ["uhr", "uhrwerkvogel"]), "uhr");
+  assert.equal(ownerOf("tuerbogen-knarrt", ["tuer", "tuerbogen"]), "tuerbogen");
+});
+
+test("FA-E-36: Begrenzung lässt Leises unverändert und bleibt unter 1", () => {
+  assert.equal(softLimit(-KNEE), -KNEE);
+  assert.equal(softLimit(0.3), 0.3);
+  for (let x = 0; x < 4; x += 0.05) assert.ok(softLimit(x) <= CEILING && softLimit(x + 0.05) >= softLimit(x));
+});
+
+test("FA-E-36: Lautstärke, Musik und Stummschaltung überleben einen Neustart", () => {
+  const disk = new Map<string, string>(), storage = { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, v) };
+  const first = createSettings();
+  keepSettings(first, storage);
+  first.set({ volume: 0.35, music: false, muted: true });
+  const second = createSettings();
+  keepSettings(second, storage);
+  assert.deepEqual([second.values.volume, second.values.music, second.values.muted], [0.35, false, true]);
+  assert.equal(loudness(second.values), 0);
+  assert.deepEqual(readSaved(`{"volume":7,"muted":"ja","music":true}`), { music: true });
+  assert.deepEqual(readSaved("{kaputt"), {});
+  disk.set(SOUND_STORE, "null");
+  assert.doesNotThrow(() => keepSettings(createSettings(), storage));
+});
+
+test("FA-E-36: M schaltet stumm, aber nicht in Eingabefeldern oder mit Strg", () => {
+  const key = { key: "m", ctrlKey: false, altKey: false, metaKey: false, repeat: false, target: { tagName: "BODY" } };
+  assert.ok(isMuteKey(key) && isMuteKey({ ...key, key: "M" }));
+  assert.ok(!isMuteKey({ ...key, ctrlKey: true }) && !isMuteKey({ ...key, target: { tagName: "INPUT" } }) && !isMuteKey({ ...key, repeat: true }));
+});

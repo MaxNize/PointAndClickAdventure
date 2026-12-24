@@ -1,0 +1,33 @@
+{
+  "werkstatt": {
+    "emit:funken": {"at": [7, 0.72, 0.75]},
+    "light:funken": {"at": [7, 0.86, 1.0]},
+    "emit:quietsch-linien": {"at": [7, 2.1, 0.79]},
+    "emit:staub": {"at": [4.8, 2, 2.7]}
+  },
+  "maschinenraum": {
+    "emit:dampf-1": {"at": [1.02, 2.72, 1.75], "to": [-0.35, 1, 0.12]},
+    "emit:dampf-2": {"at": [1.5, 2.72, 1.75], "to": [0, 1, 0]},
+    "emit:dampf-3": {"at": [2.0, 2.72, 1.75], "to": [0.55, 0.8, 0.25]},
+    "emit:glut": {"at": [1.62, 0.46, 2.3], "to": [0, 1, 0.12]},
+    "emit:glut-stark": {"at": [1.62, 0.44, 2.33], "to": [0, 1, 0]},
+    "emit:staub": {"at": [4.8, 2.2, 2.7]}
+  },
+  "foyer": {
+    "emit:wasser-1": {"at": [6.617, 0.429, 5.549], "to": [0.33, 0.93, 0.13]},
+    "emit:wasser-2": {"at": [5.907, 0.429, 4.641], "to": [-0.05, 0.93, -0.36]},
+    "emit:wasser-3": {"at": [5.476, 0.429, 5.709], "to": [-0.28, 0.93, 0.22]},
+    "emit:tropfen-1": {"at": [6.102, 0.955, 5.552], "to": [0, -1, 0]},
+    "emit:tropfen-2": {"at": [5.731, 0.955, 5.262], "to": [0, -1, 0]},
+    "emit:feuerwerk-1": {"at": [3.4, 4.3, 3.9], "to": [-0.13, 1, -0.04]},
+    "emit:feuerwerk-2": {"at": [8.6, 4.2, 3.9], "to": [0.13, 1, -0.04]},
+    "emit:feuerwerk-3": {"at": [4.7, 5.1, 2.9], "to": [-0.06, 1, -0.04]},
+    "emit:feuerwerk-4": {"at": [7.4, 5.2, 2.9], "to": [0.06, 1, -0.04]},
+    "emit:flamme-links": {"at": [4.1, 2.32, 0.47]},
+    "emit:flamme-rechts": {"at": [7.9, 2.32, 0.47]},
+    "anchor:feuerwerk-links": {"at": [4.09, -2.4, -22]},
+    "anchor:feuerwerk-mitte": {"at": [6.13, -2.4, -24]},
+    "anchor:feuerwerk-rechts": {"at": [8.04, -2.4, -20]},
+    "emit:wunderkerze": {"at": [5.978, 1.9, 5.255], "to": [0.08, 1, 0.05]}
+  }
+}
