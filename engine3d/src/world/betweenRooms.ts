@@ -1,7 +1,7 @@
 // Was mehreren Räumen gehört, vor allem Türen. Es steht, solange einer seiner Räume steht, und geht mit dem letzten.
 import { Group, type Object3D } from "three/webgpu";
 import type { ContentIndex } from "@engine/core/content/load.ts";
-import type { LoadedAsset } from "./assets.ts";
+import { copyAsset, type LoadedAsset } from "./assets.ts";
 import { doorBetween } from "./doors.ts";
 import { freeTree } from "./freeRoom.ts";
 import { furnish, noFurnishings, pour, type Furnishings } from "./furnish.ts";
@@ -41,8 +41,9 @@ export function createBetween(content: ContentIndex, worlds: ReadonlyMap<string,
     if (!node) console.error(`stage.door-missing: „${name}“ fehlt im Asset „${id}“, die Tür öffnet sich nicht`);
     return { node, def, rest: node?.rotation.y ?? 0 };
   };
-  const build = (world: Room3D, id: string, built: LoadedAsset | undefined): Standing | undefined => {
-    const def = doors.get(id), asset = built ?? (def ? greyDoor(id, def) : buildSharedGrey(seats.shared.kit, worlds.values(), id));
+  /** Hingestellt wird eine Kopie: Kommt der zweite Raum erst, wenn der erste schon wieder ging, braucht er das Asset, wie es geladen wurde. */
+  const build = (world: Room3D, id: string, loaded: LoadedAsset | undefined): Standing | undefined => {
+    const def = doors.get(id), built = loaded && copyAsset(loaded), asset = built ?? (def ? greyDoor(id, def) : buildSharedGrey(seats.shared.kit, worlds.values(), id));
     if (!asset) return undefined;
     const { position, rotationY } = assetPose(world.frame, world.assets.find((a) => a.id === id)!), made: Standing = { ...noFurnishings(), asset, rooms: new Set(), ...(def && { door: leafOf(id, asset, def) }) };
     asset.root.position.copy(position); asset.root.rotation.y = rotationY;
