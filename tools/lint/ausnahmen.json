@@ -874,7 +874,7 @@
     },
     "engine3d/tools/licht/build.ts": {
       "complexity": {
-        "Async function 'main'": [23]
+        "Async function 'main'": [22]
       }
     },
     "engine3d/tools/licht/bvh.ts": {
