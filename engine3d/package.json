@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "figurenraum": "node tools/figurenraum/start.mjs",
     "spiel": "node tools/spiel.mjs",
     "spiel:figuren": "node tools/spielfiguren.mjs",
     "build": "vite build",
