@@ -4,6 +4,8 @@
 
 Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, damit die Engine sie ohne Codeänderung lädt (NF-W-01). Er richtet sich an Creative, an Agenten, die Inhalte schreiben, und an die Entwickler von Engine und Validator.
 
+**2D und 3D:** Dieser Vertrag gilt für das 2D-Spiel, bis das Spiel auf 3D umschaltet. Für die 3D-Fassung in `engine3d/` gilt zusätzlich der [3D-Vertrag](../../../engine3d/docs/vertrag/README.md). Er baut auf Räumen, Dialogen und Gegenständen aus diesem Vertrag auf.
+
 ## Teile
 
 | Datei | Inhalt |

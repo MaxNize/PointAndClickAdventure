@@ -1,0 +1,104 @@
+# Figur
+
+Eine Figur besteht aus einem Modell mit Skelett, ihren Bewegungen (Clips) und einer Datei mit Angaben. Zwei Wege führen dorthin: selbst **gebaut** mit dem Baukasten, oder **geliefert** als fertige GLB. Im Spiel sind beide gleich. Anleitung: [Figuren bauen](../figuren-bauen.md).
+
+**Die Regeln dieser Datei prüft der Schritt `figuren`. Er meldet Text ohne Fehlercode, die Codes kommen noch.** Für die GLB gelten außerdem alle Regeln für ein [Asset](asset.md).
+
+## Dateien
+
+```
+content3d/characters/<id>/     Name, Tempo und Clips für den Spielkern
+assets-src/<id>/index.ts       baut die GLB, bei gelieferten Figuren aus der fertigen Quelle
+world3d/figuren/<id>.json      Angaben für die Engine
+world3d/<raum>/figuren.json    welche Clips sie in diesem Raum zeigt
+```
+
+Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Ersatz haben heute nur `lio`, `vita`, `kolben` und `hubert`, denn seine Maße stehen im Code (`src/world/figures.ts`). Jeder anderen Figur fehlt er, und das Spiel bricht mit `figure.unknown` ab. **Kommt noch:** ein grauer Körper für jede Figur, mit den Maßen aus ihren Angaben.
+
+## Skelett
+
+- **Pflichtgelenke:** `root`, `hips`, `spine`, `chest`, `neck`, `head`, `jaw`, und je Seite `shoulder_`, `upperarm_`, `forearm_`, `hand_`, `thigh_`, `shin_`, `foot_`, `toe_` mit `l` oder `r`. `_l` liegt bei −x.
+- Die Figur blickt nach `+z` und steht mit den Sohlen auf 0.
+- Höchstens 60 Gelenke, bei Vita 90. **Kommt noch:** 140 für alle, denn gelieferte Figuren haben mehr.
+- Höchstens 4 Gewichte je Punkt (`asset.weights`).
+- Schwungketten für Rock, Mantel, Schal oder Haar heißen `<name>_<nummer>_<glied>`, zum Beispiel `skirt_0_0`.
+
+## Clips
+
+| Clip | Wofür | Pflicht |
+|---|---|---|
+| `idle` | stehen | ja |
+| `walk` | gehen, auf der Stelle | ja |
+| `talk` | sprechen | ja |
+| `reach` | greifen | für die Spielfigur |
+| weitere | Gesten wie `jubeln` oder `notieren` | nein |
+
+- Ein Clip ist genau so lang, wie `animations.json` sagt.
+- `walk` nennt in `extras.stride`, wie viele Meter ein Zyklus schafft. Daraus rechnet das Spiel das Tempo.
+- Ein Fuß rutscht höchstens 1 cm. Die Sohle steckt höchstens 4 mm im Boden.
+- Beine und Arme stoßen höchstens 1 cm durch den Rock, höchstens 4 mm durch eine Schleppe.
+- Übergänge stimmen: Bewegt ein Clip ein Gelenk, das die anderen in Ruhe lassen, brauchen diese dafür eine Spur in Ruhe.
+
+## Angaben: `world3d/figuren/<id>.json`
+
+```json figur
+{ "schemaVersion": 1, "id": "gaertnerin", "height": 1.68, "maxWidth": 0.6,
+  "look": { "yaw": 45, "pitch": 20, "seconds": 0.7, "share": { "chest": 0.14, "neck": 0.3, "head": 0.56 } },
+  "reach": "r",
+  "acquaintance": { "soul": "leuchten-gruen", "met": { "flag": "gaertnerin.angesprochen" }, "known": { "flag": "gaertnerin.vorgestellt" } },
+  "chains": [{ "name": "skirt", "stiff": [90, 26], "damping": 8, "air": 2, "weight": 0.3, "margin": 0.02 }],
+  "capsules": [{ "from": "thigh_l", "to": "shin_l", "radius": 0.05 }, { "from": "thigh_r", "to": "shin_r", "radius": 0.05 }] }
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `height`, `maxWidth` | Höhe mit Haar oder Hut, größte Breite in Ruhe, in Metern |
+| `look` | wie weit und wie schnell sie den Kopf dreht |
+| `reach` | Greifhand, Vorgabe `r`. Hält sie rechts etwas, nimm `l` |
+| `acquaintance` | Seelenfarbe und wann man sie kennt |
+| `chains`, `capsules` | schwingender Stoff, und was ihn vom Körper fernhält |
+| `liquids`, `changes` | Flüssigkeit und Verwandlung, siehe [effekte.md](effekte.md) |
+| `silhouette` | nur für gebaute Figuren: wie genau der Umriss zur Zeichnung passt |
+
+## Aussehen
+
+- Alle Figuren sind im Spiel **dunkel**, fast schwarz mit leuchtenden Augen.
+- Je besser man eine Figur kennt, desto mehr sieht man: `fremd`, `angesprochen`, `bekannt`. `met` und `known` nennen die Flags dafür. Die Figur zeigt dann mehr Zeichnung und ihre Seelenfarbe, aber keine volle Farbe.
+- Ohne `met` und `known` gilt sie sofort als bekannt. Die Spielfigur ist es immer.
+- Das Flag muss fallen, **bevor** sie spricht. Sonst sieht niemand den Wandel.
+- `soul` ist eine Leuchtfarbe aus der [Liste](material.md#leuchtfarben). **Kommt noch:** jede Farbe als `#rrggbb`.
+
+Welche Werte zu den Stufen gehören, steht für alle Figuren gemeinsam in `world3d/figurenlook/stufen.json`.
+
+## Anker
+
+| Anker | Wofür |
+|---|---|
+| `anchor:griff-l`, `anchor:griff-r` | Handflächen |
+| `anchor:blick` | Augenhöhe, für Blick und Augenpunkte |
+| `anchor:sprechblase` | Ort der Sprechblase |
+
+## Clips im Raum
+
+`actors` tauscht `idle` oder `talk` in einem Raum gegen einen anderen Clip:
+
+```json fragment
+{ "schemaVersion": 1, "actors": { "gaertnerin": { "clips": [
+  { "for": "idle", "clip": "giessen", "when": { "not": { "flag": "garten.trocken" } } }
+] } } }
+```
+
+Der erste Eintrag mit erfüllter Bedingung gilt. Unbekannte Figur: `room3d.actor-unknown`. Unbekannter Clip: `room3d.clip-missing`.
+
+## Gelieferte Figuren
+
+Eine Lieferung ist ein Ordner mit GLB und JSON-Dateien. Beides gehört zusammen, tausch nie nur eines. Die gelieferten Dateien bleiben unverändert. Was fehlt, ergänzt der Bau: Anker, dunkle Fassung, weniger Netze, Füße ohne Rutschen.
+
+**Kommt noch:**
+
+- Ein Werkzeug, das eine Lieferung prüft und einbindet.
+- Das Material `leuchten-figur`: Seine Farbe steht am Netz. So braucht nicht jede Figur ein eigenes.
+- `body` in den Angaben: Eine Figur ohne eigenes Modell zeigt eine allgemeine Person.
+- Höchstens 20 Netze je Figur, Ziel 12.
+
+Dreiecke haben auch hier keine harte Grenze ([leistung.md](leistung.md)).

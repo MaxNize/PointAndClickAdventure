@@ -1,0 +1,105 @@
+# Licht
+
+Jeder Raum hat eine Datei `world3d/<raum>/lights.json`. Das meiste Licht wird vorher ausgerechnet („gebacken“) und kostet im Spiel fast nichts. Nur wenige Lampen rechnen in Echtzeit. Anleitung mit Erfahrungen aus allen Räumen: [Licht und Bild](../licht-und-bild.md).
+
+## Stil
+
+Dunkle Räume mit klaren Lichtinseln und starken Schatten. Jede Lampe gehört zu etwas, das man sieht: ein Fenster, eine Kerze, eine Glut. Farbig leuchtet nur, was fürs Spiel wichtig ist.
+
+## `lights.json`
+
+```json fragment
+{ "schemaVersion": 1,
+  "look": {
+    "ambient": { "sky": "#94809c", "ground": "#5e4a78", "intensity": 0.7 },
+    "environment": { "from": [3, 1.6, 2.5], "intensity": 0.6 },
+    "picture": { "exposure": 1, "bloom": 0.24, "godrays": 0.7, "haze": "#ff8c4e", "vignette": 0.4, "occlusion": 0.9 } },
+  "lights": {
+    "fenster": { "type": "sun", "position": [0.6, 8, -5], "target": [3, 0, 2], "color": "#ffb468", "intensity": 17, "shadow": "static" },
+    "kerze": { "type": "point", "node": "light:kerze", "color": "#ffa050", "intensity": 3, "range": 4, "bake": "full", "layer": "kerze" } } }
+```
+
+**`look`** gilt für den ganzen Raum und steht genau einmal da: Grundlicht (`ambient`), Aufnahmepunkt der Spiegelungen (`environment`), Bild (`picture`). Freiwillig: `baked`, `shaft` (Lichtbahn durchs Fenster), `dim` (Nacht).
+
+**`lights`** nennt jede Lampe:
+
+| Feld | Bedeutung |
+|---|---|
+| `type` | `sun` (paralleles Licht), `spot` (Kegel), `point` (Kugel) |
+| `position`, `node` oder `with` | genau eins davon: Ort in Metern, Knoten in einem Asset, oder dieselbe Öffnung wie eine andere Lampe |
+| `target` | wohin sie zeigt |
+| `color`, `intensity`, `range`, `decay` | Farbe, Stärke, Reichweite, Abfall |
+| `shadow` | wirft in Echtzeit Schatten. Die erste solche Lampe ist das Hauptlicht |
+| `bake` | was gebacken wird, siehe unten |
+| `layer` | Name einer schaltbaren Schicht |
+| `figures` | nur für Figuren, etwa eine Lichtkante von hinten |
+| `flicker` | Flackern |
+
+| `bake` | Bedeutung | Nimm es für |
+|---|---|---|
+| `bounce` (Vorgabe) | direktes Licht in Echtzeit, Abpraller gebacken | das Hauptlicht |
+| `full` | alles gebacken | fast alle anderen Lampen |
+| `none` | alles in Echtzeit | Lichtkanten, Blitze, drehende Lampen |
+
+| Regel | Fehlercode |
+|---|---|
+| Ein Raum mit `lights.json` hat ein `look`, und es steht nur einmal | `light.look-missing`, `room3d.duplicate-key` |
+| Jede Lampe hat einen Ort | `room3d.invalid`, `light.position-missing` |
+| `dim`, `with` und `seat` nennen eine passende Lampe | `light.dim-unknown`, `light.with-unknown`, `light.seat-unknown` |
+
+## Schalten
+
+Soll eine Lampe an- und ausgehen, bekommt sie eine `layer` und einen Antrieb `{ "do": "light", "light": "kerze" }` ([raum.md](raum.md#zustände-und-bewegung)). Lampen mit derselben `layer` schalten zusammen. Dann braucht jede von ihnen einen Antrieb, sonst bleibt die Schicht immer an.
+
+## Lampenplätze
+
+Jeder Raum hat dieselbe Zahl Plätze für Lampen in Echtzeit. Nur so ruckelt ein neuer Raum nicht beim ersten Betreten.
+
+| Plätze | Wer dort sitzt |
+|---|---|
+| 2 | Lampen mit `shadow` |
+| 1 | `sun` ohne Schatten |
+| 2 | `point` oder `spot` ohne Schatten |
+
+Lampen mit `"bake": "full"` brauchen keinen Platz. Figuren haben eigene Plätze: 2 mit Schatten, 3 `sun`, 3 `point` oder `spot`.
+
+| Regel | Fehlercode |
+|---|---|
+| Alle Lampen finden einen Platz | `light.slots-full` |
+| `shadow` steht nur an Lampen, die in Echtzeit rechnen | `light.shadow-unseated` |
+
+**Lösung bei vollen Plätzen:** Stell eine Lampe auf `"bake": "full"`.
+
+## Gebackenes Licht
+
+```bash
+npm run assets                       # zuerst die Modelle bauen
+npm run licht -- keller --entwurf    # zum Einregeln, rund eine Minute
+npm run licht -- keller              # für den Commit, einige Minuten
+```
+
+Das Ergebnis sind `assets-out/licht/<raum>.json` und `.bin`. Beide gehören ins Git, zusammen mit der Änderung, die sie nötig macht.
+
+**Neu backen** musst du, sobald sich etwas ändert, das zum Fingerabdruck des Raums zählt. Die Prüfung schaut auf ganze Dateien, nicht darauf, ob man die Änderung sieht.
+
+| Zählt dazu | Zählt nicht dazu |
+|---|---|
+| `base.json`, auch die Standardkamera darin | `cameras.json` |
+| `lights.json` | darin nur `look.picture` |
+| `emitters.json` und alle Dateien nach Themen, etwa `presse.json` | `sounds.json`, `figuren.json`, `effekte.json` |
+| die GLB jedes Assets im Raum | Assets, die nicht im Raum stehen |
+| der Rechenschritt selbst (`tools/licht/`) | |
+
+**Beispiel:** Du änderst in `base.json` nur `fov` der Standardkamera. Das Licht sähe gleich aus, trotzdem meldet die Prüfung `light.stale`. Stell die Standardkamera also ein, bevor du für den Commit backst.
+
+| Regel | Fehlercode |
+|---|---|
+| Jeder Raum mit `lights.json` hat eine Lichtdatei | `light.missing` |
+| Sie passt zum heutigen Stand des Raums | `light.stale` |
+| Sie ist kein Entwurf | `light.draft` |
+| Richtwert: höchstens 10 MB je Raum | `light.large` (Hinweis) |
+
+## Kommt noch
+
+- Ein neuer Raum steht heute noch in einer Liste im Code (`src/features/light/rooms.ts`). Später findet die Engine ihn von selbst.
+- Zielfarben an festen Stellen im Bild, mit Warnung bei Abweichung (`light.off-target`).

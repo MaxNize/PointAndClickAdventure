@@ -26,7 +26,7 @@ Für jeden, der ein Asset baut. Stoff und Skulpturen stehen in [assets-stoff.md]
 
 ## Regeln für die GLB
 
-Im Code heißen sie „Vertrag“. `tools/check/glb.mjs` prüft sie, die Welt verlässt sich darauf.
+Verbindlich mit allen Fehlercodes stehen sie im [Vertrag](vertrag/asset.md). `tools/check/glb.mjs` prüft sie, die Welt verlässt sich darauf.
 
 - **Ursprung:** Mitte der Standfläche auf dem Boden, bei Wandteilen die Berührung mit der Wand, bei Türen die Mitte der Schwelle, bei raumfesten Assets der Raumpunkt (0, 0). Welche Art gilt, steht in `src/world/greybox.ts`. Meter, +Y oben, +Z nach vorn.
 - **Knoten:** `part:` (schaltbar), `pivot:` (beweglich), `hotspot:` (Klickkörper, höchstens 200 Dreiecke), `emit:`, `light:`, `anchor:` (Orte), dahinter Kleinbuchstaben, Ziffern und Bindestriche. Clips bewegen nur Knoten ohne Präfix.
