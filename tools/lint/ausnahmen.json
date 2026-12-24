@@ -787,13 +787,13 @@
       "max-lines": 221
     },
     "engine3d/src/world/schema.ts": {
-      "max-lines": 310
+      "max-lines": 303
     },
     "engine3d/src/world/stage.ts": {
       "complexity": {
-        "Function 'createStage'": [24]
+        "Function 'createStage'": [18]
       },
-      "max-lines": 271
+      "max-lines": 269
     },
     "engine3d/src/world/testMeshes.ts": {
       "complexity": {

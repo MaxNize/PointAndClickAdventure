@@ -175,8 +175,8 @@ export function greyBoxes(room: string): GreyBox[] {
   });
 }
 
-/** Kasten eines platzierten Gegenstands in raumlokalen Metern. */
+/** Kasten eines platzierten Gegenstands in raumlokalen Metern, wenn der Grundriss den Raum kennt. */
 export function itemBox(room: string, item: string): Box | undefined {
-  const box = planOf(room).items[item]?.box;
+  const box = PLAN[room]?.items[item]?.box;
   return box && toBox(box);
 }

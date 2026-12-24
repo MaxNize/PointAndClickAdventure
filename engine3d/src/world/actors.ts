@@ -19,6 +19,7 @@ import { clampTurn, createFollow, yawTo } from "./follow.ts";
 import { TARGET_PADDING, targetBody } from "./greyAsset.ts";
 import { itemBox } from "./greybox.ts";
 import { createGreyKit } from "./greyKit.ts";
+import { restHeight } from "./greyRoom.ts";
 import { stageOf, type Acquaintance, type NightLook } from "./nightLook.ts";
 import type { Stage, StageRoom } from "./stage.ts";
 
@@ -130,8 +131,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     const body = targetBody(new BoxGeometry(size[0] + 0.16, size[1] + 0.12, size[2] + 0.16), item);
     body.position.y = size[1] / 2 + 0.02;
     holder.add(body);
-    // Steht er auf einem Möbel (Siegel auf dem Podest), nennt der Grundriss die Höhe.
-    holder.position.copy(room.frame.toWorld(at, box?.min[1]));
+    holder.position.copy(room.frame.toWorld(at, box?.min[1] ?? restHeight(room.world, at)));
     if (glb) holder.rotation.y = room.frame.yawOf("front");
     root.add(holder);
     entries.push({ key: `gegenstand-${item}`, room: room.id, root: holder, bubble: size[1], eyes: size[1] / 2, target: body, place: (p) => { holder.position.copy(p.position); }, setActivity() {}, lookAt() {}, turnTo() {}, update() {} });

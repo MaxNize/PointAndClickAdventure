@@ -35,11 +35,11 @@ Aus dem Bild wird kein 3D-Modell automatisch erzeugt. Es ist die Vorlage, nach d
 
 ## Grundsätze
 
-- **Ein Raum besteht nur aus Daten.** Braucht ein Raum eine Änderung unter `src/`, dann fehlt der Engine eine Funktion. Schlag sie als eigene Aufgabe vor. Ausnahmen heute: die Graukästen und die Kamerafahrten der Szenen. Beides steht in [raum.md](raum.md#kommt-noch) und [szene.md](szene.md).
+- **Ein Raum besteht nur aus Daten.** Braucht ein Raum eine Änderung unter `src/`, dann fehlt der Engine eine Funktion. Schlag sie als eigene Aufgabe vor. Ausnahme heute: die Kamerafahrten der Szenen, siehe [szene.md](szene.md).
 - **Assets sind Quelltext.** Jedes Modell entsteht aus einer Datei `assets-src/<id>/index.ts`. Gleiche Quelle ergibt gleiche Bytes.
 - **Eine Regel, eine Prüfung.** Fast jede Regel hat einen [Fehlercode](fehlercodes.md). Wo eine Prüfung noch fehlt, steht es dabei.
 - **Das Schema ist die Quelle.** Verbindlich sind die Zod-Schemas in [`src/world/schema.ts`](../../src/world/schema.ts). Dieser Text ist die lesbare Fassung und ändert sich im selben Commit. Die JSON-Beispiele hier prüft ein Test gegen das Schema.
-- **Räume sind früh spielbar.** Fehlt ein Modell noch, steht dort ein grauer Kasten.
+- **Räume sind früh spielbar.** Fehlt ein Modell noch, steht dort ein grauer Kasten aus den Daten ([raum.md](raum.md#graukästen)).
 - **Gemessene Leistung zählt**, nicht die Zahl der Dreiecke ([leistung.md](leistung.md)).
 - **Erzeugtes ändert niemand von Hand:** alles in `assets-out/`, also GLB-Dateien, Berichte und gebackenes Licht, und heute auch alles in `content3d/`. Das leitet `npm run content3d` aus der Demo ab. Was du dafür änderst, steht in [Inhalt und Räume](../inhalt-und-raeume.md).
 
