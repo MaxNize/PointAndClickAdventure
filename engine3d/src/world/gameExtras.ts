@@ -21,9 +21,9 @@ export type PlayerFace = { id: string; name: string; role: string; svg: string; 
 export type Opening = {
   /** Vor dem Kamerapult: Zeit weiterdrehen */ update(dtSec: number): void;
   /** Nach dem Kamerapult, die Kamera dieses Bildes steht fest: eigenes Bild darüberlegen */ draw?(): void;
-  /** true, solange keine weiteren Räume übersetzen dürfen. Wer lange auf dem Titel stand, nähme deren Arbeit sonst mit in die Fahrt, und sie stockte. Zählt nur bis zum Ende des Übergangs, auch nach einem Fehler. */ readonly moving?: boolean;
+  /** false: Weitere Räume dürfen schon während der Eröffnung übersetzen. Ohne Angabe warten sie bis zu ihrem Ende, sonst stockte die Fahrt. */ readonly moving?: boolean;
   /** true: Knöpfe und Inventar bleiben stehen, weil die Eröffnung sie mit eigenem Bild verdeckt */ readonly keepsUi?: boolean;
-  dispose(): void;
+  /** Räumt alles ab, was sie zeigt und womit sie zuhört. Nach einem Fehler in `update` oder `draw` kommt das mitten in der Fahrt. */ dispose(): void;
 };
 /** `home`: Bild der Folgekamera, mit dem das Spiel beginnt und bei dem die Eröffnung endet */
 export type CreateOpening = (ctx: WorldContext, desk: Desk, home: () => CameraGoal) => Opening;

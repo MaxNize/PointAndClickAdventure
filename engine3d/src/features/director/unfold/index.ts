@@ -92,10 +92,13 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
 
   return {
     keepsUi: true,
+    /** Die übrigen Räume wärmen hinter dem Papier weiter vor. */
+    moving: false,
     /** Vor dem Kamerapult: Zeit weiterdrehen */
     update(dt: number) { if (show?.playing) { show.t += dt; reveal(show.t >= ALIVE); if (show.t >= END) show.done(); } },
     /** Nach dem Kamerapult: dieselbe Kamera für das Papier */
     draw() { show?.theatre.render(poseAt(show.t), show.t, ctx.camera, ctx.renderer.domElement.width); },
-    dispose() { release(); if (!entered) prepared.then((t) => t.dispose(), () => {}); show?.theatre.dispose(); },
+    /** Auch mitten in der Auffaltung, wenn sie abgebrochen ist: `done` räumt oben Papier, Tasten und Figuren auf. */
+    dispose() { release(); if (!entered) prepared.then((t) => t.dispose(), () => {}); show?.done(); },
   };
 }

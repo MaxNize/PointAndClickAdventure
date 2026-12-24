@@ -46,6 +46,24 @@ export type Desk = {
   update(dt: number): Frame;
 };
 
+/** Das Pult für jemanden, der es irgendwann verlässt (Eröffnung). `close` gibt alle Plätze frei, die über `desk` genommen wurden, und lässt keine neuen zu. */
+export type OwnSeats = { readonly desk: Desk; close(): void };
+
+/** Plätze anderer bleiben, und eine Rückfahrt, die schon läuft (`release(sec)`), läuft weiter: Ihr Platz ist da bereits verbraucht. */
+export function ownSeats(desk: Desk): OwnSeats {
+  const mine: Claim[] = [];
+  let closed = false;
+  const claim: Desk["claim"] = (...how) => {
+    const seat = desk.claim(...how);
+    if (closed) seat.release(0); else mine.push(seat);
+    return seat;
+  };
+  return {
+    desk: Object.create(desk, { claim: { value: claim } }) as Desk,
+    close() { closed = true; for (const seat of mine.splice(0)) seat.release(0); },
+  };
+}
+
 export const smooth = (x: number) => { const t = MathUtils.clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 /** Kommt sofort in Schwung und läuft lange aus, für das Nachgleiten nach einem Schnitt */
 export const glide = (x: number) => 1 - (1 - MathUtils.clamp(x, 0, 1)) ** 3;
