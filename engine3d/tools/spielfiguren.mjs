@@ -26,9 +26,14 @@ export const staleFiles = (root, game, ids = figuresOf(root, game)) => ids.flatM
   return FILES.map((file) => ({ id, file, source, text: read(path.join(root, source, file)) })).filter(({ file, text }) => text === undefined || text !== read(path.join(root, game.content, "characters", id, file)));
 });
 
+/** Wo man ändert: Bei einer gelieferten Figur (mit Steckbrief) schreibt der Import die Quelle, Handarbeit dort ginge verloren. */
+const adviceFor = (root, id, source) => (fs.existsSync(path.join(root, `assets-src/${id}/quelle/steckbrief.json`))
+  ? `Ändern nur in assets-src/${id}/anpassung.json, danach npm run figur -- assets-src/${id}. Kopie nachziehen`
+  : `Ändern nur in ${source}. Kopie nachziehen`);
+
 /** Meldungen für den Prüfschritt */
 export const staleErrors = (root, game) => staleFiles(root, game).map(({ id, file, source }) =>
-  `characters/${id}/${file} weicht von ${source}/${file} ab. Dort ändern, dann: npm run spiel:figuren -- ${game.id} (game.figure-stale)`);
+  `characters/${id}/${file} weicht von ${source}/${file} ab. ${adviceFor(root, id, source)}: npm run spiel:figuren -- ${game.id} (game.figure-stale)`);
 
 /** Kopiert und gibt die geschriebenen Dateien zurück. */
 export function copyFigures(root, game, ids) {

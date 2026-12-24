@@ -6,7 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { buildAsset } from "../../assets-src/kit/export.ts";
-import { readChanges } from "../../assets-src/kit/import/delivery.ts";
+import { readChanges, readProfile } from "../../assets-src/kit/import/delivery.ts";
 import { figureSchema } from "../../src/world/characterRig.ts";
 import { composeEffects } from "../../src/world/effects.ts";
 import { passages } from "../../src/world/passageSchema.ts";
@@ -17,19 +17,19 @@ import { codesIn, CORE, sources } from "./codes.mjs";
 import { glowRows, surfaceRows } from "./materials.ts";
 
 const DIR = path.join(ROOT, "docs/vertrag"), docs = new Map(fs.readdirSync(DIR).map((f) => [f, fs.readFileSync(path.join(DIR, f), "utf8").replaceAll("\r\n", "\n")]));
-const CODE = /`([a-z][a-z0-9]*\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)`/g, list = docs.get("fehlercodes.md")!;
-/** Codes aus der ersten Spalte je Abschnitt von fehlercodes.md */
-const listed = list.split(/^## /m).slice(1).map((part) => ({
+const CODE = /`([a-z][a-z0-9]*\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)`/g, list = ["fehlercodes.md", "fehlercodes-betrieb.md"].flatMap((f) => docs.get(f)!.split(/^## /m).slice(1));
+/** Codes aus der ersten Spalte je Abschnitt der beiden Listen */
+const listed = list.map((part) => ({
   title: part.split("\n")[0]!, codes: part.split("\n").filter((l) => l.startsWith("| `")).flatMap((l) => [...l.split("|")[1]!.matchAll(CODE)].map((m) => m[1]!)),
 }));
 const LATER = "Kommt noch", now = listed.filter((s) => s.title !== LATER).flatMap((s) => s.codes), later = listed.find((s) => s.title === LATER)!.codes;
 const areas = new Set([...now, ...later].map((c) => c.split(".")[0]!));
 const minus = (a: Iterable<string>, b: Iterable<string>) => { const not = new Set(b); return [...new Set(a)].filter((x) => !not.has(x)).sort(); };
 
-test("FA-E-31, FA-E-32, FA-E-34: jeder Code im Quelltext steht in fehlercodes.md und umgekehrt", () => {
+test("FA-E-31, FA-E-32, FA-E-34: jeder Code im Quelltext steht in den Fehlercodes und umgekehrt", () => {
   const used = sources(ROOT).flatMap((f) => [...codesIn(fs.readFileSync(f, "utf8"), areas)]);
-  assert.deepEqual(minus(used, now), [], "nicht in fehlercodes.md, oder dort noch unter „Kommt noch“");
-  assert.deepEqual(minus(now, used), [], "steht in fehlercodes.md, aber nirgends im Quelltext");
+  assert.deepEqual(minus(used, now), [], "nicht in fehlercodes.md oder fehlercodes-betrieb.md, oder noch unter „Kommt noch“");
+  assert.deepEqual(minus(now, used), [], "steht in den Fehlercodes, aber nirgends im Quelltext");
 });
 
 test("FA-E-31, FA-E-32, FA-E-34: kein Code steht zweimal in der Liste", () => {
@@ -70,6 +70,7 @@ test("FA-E-31: die Beispiele bestehen ihr Schema", () => {
   const checks: Record<string, (json: never) => unknown> = {
     base: (json) => baseSchema.parse(json), fragment: (json) => fragmentSchema.parse(json), frame: (json) => frame.parse(json), passages: ({ passages: json }) => passages.parse(json), figur: (json) => figureSchema.parse(json),
     anpassung: (json) => readChanges(Buffer.from(JSON.stringify(json))),
+    steckbrief: (json) => readProfile(Buffer.from(JSON.stringify(json))),
     stimmungen: (json) => assert.deepEqual(composeEffects({ "world3d/effekte/stimmungen.json": json }).issues, []), "kommt-noch": () => {},
   };
   let count = 0;
@@ -79,6 +80,14 @@ test("FA-E-31: die Beispiele bestehen ihr Schema", () => {
     count++;
   }
   assert.ok(count >= 10);
+});
+
+test("FA-E-35: figur.md nennt genau die Felder, die der Steckbrief einer Lieferung haben muss", () => {
+  const [, text] = /^```json steckbrief\n([^]*?)^```/m.exec(docs.get("figur.md")!)!, example = JSON.parse(text!) as Record<string, unknown> & { clips: Record<string, object> };
+  const read = (json: object) => () => readProfile(Buffer.from(JSON.stringify(json)));
+  assert.deepEqual(Object.keys(example), ["id", "name", "leuchtfarbe", "clips"]);
+  for (const field of Object.keys(example)) assert.throws(read({ ...example, [field]: undefined }), new RegExp(`figure\\.source-invalid: steckbrief\\.json: ${field}`));
+  assert.throws(read({ ...example, clips: { ...example.clips, idle: {} } }), /figure\.source-invalid: steckbrief\.json: clips\.idle\.sekunden/);
 });
 
 test("FA-E-32: das Beispiel in asset.md baut und besteht die Prüfung der GLB", async (t) => {

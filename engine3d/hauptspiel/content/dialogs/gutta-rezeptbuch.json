@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "gutta-rezeptbuch",
+  "start": "buch",
+  "nodes": {
+    "buch": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Hier, Vita, nimm dieses Rezeptbuch. Es ist von großer Wichtigkeit für die Prüfung."
+        }
+      ],
+      "effects": [ { "type": "playAnimation", "animation": "reach", "character": "cognitio-gutta-professor" } ]
+    }
+  }
+}

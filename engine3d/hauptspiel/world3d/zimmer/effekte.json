@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "abend": { "when": { "flag": "tag.abend" }, "drives": [ { "do": "mood", "mood": "zimmer-abend", "ms": 1200 } ] },
+    "ende": { "when": { "flag": "prolog.ende" }, "drives": [ { "do": "mood", "mood": "ausklang", "ms": 3600 } ] }
+  }
+}

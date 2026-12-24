@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { rideLight } from "../features/light/rideLight.ts";
-import { createHearing } from "../features/sound/hearing.ts";
+import { createHearing, CUT_SEC } from "../features/sound/hearing.ts";
 import { createCutWatch } from "../render/cut.ts";
 import type { SceneEvents } from "./context.ts";
 import { createLeap, SKIP_SEC } from "./leap.ts";
@@ -68,6 +68,16 @@ test("FA-E-31: ist der neue Raum noch nicht vorgewärmt, bleibt es schwarz, vor 
   assert.deepEqual([cut.visible(), cut.look.exposure, cut.travel.waiting], [[HOF], 1, true]);
 });
 
+test("FA-E-31: Was ohne Raumteil läuft, geht erst los, wenn der neue Raum zu sehen ist, und dann ganz von vorn", (t) => {
+  const wagen = { asset: "probe-klingel", body: "pivot:x", legs: { a: 0, b: 0, c: 0 }, path: [[200, 400], [1000, 400]], speed: 1, stride: 1 };
+  const game = playPassages(t, { edit: (_hof, stube) => { stube.walkers = { wagen }; } }), { root } = game.stage.room(STUBE).asset("probe-klingel")!;
+  game.go(STUBE, "angekommen");
+  while (game.stage.active.id === HOF) game.frame(STEP);
+  assert.ok(root.position.x < 1.01, `ist im Dunkeln schon bis ${root.position.x} m gekommen`);
+  for (let i = 0; i < 50; i++) game.frame(STEP);
+  assert.ok(root.position.x > 1.2, `steht bei ${root.position.x} m`);
+});
+
 test("FA-E-31: ein Klick macht die Blende doppelt so schnell, und wer sofort weitergeht, sieht den Raum dazwischen nicht", (t) => {
   const fast = playPassages(t);
   fast.go(STUBE, "angekommen");
@@ -114,6 +124,18 @@ test("FA-E-31: Klang: Bei einer Blende verklingt erst der alte Raum, dann kommt 
   assert.deepEqual(both(), ["off", "open", 0.4]);
   hearing.ride({ phase: "end", from: HOF, to: STUBE, passage });
   assert.deepEqual(both(), ["off", "open", undefined]);
+});
+
+test("FA-E-31: Klang: Ein Schnitt bricht ihn im selben Bild ab, danach gilt wieder die übliche Dauer", (t) => {
+  const { stage } = playPassages(t), hearing = createHearing(stage), passage = { how: "schnitt" } as const;
+  hearing.ride({ phase: "start", from: STUBE, to: HOF, passage });
+  assert.equal(hearing.seconds, undefined, "der alte Raum klingt weiter, solange er zu sehen ist");
+  // Schwelle und Ende liegen im selben Bild, erst danach fragt das Mischpult.
+  hearing.ride({ phase: "threshold", from: STUBE, to: HOF, passage });
+  hearing.ride({ phase: "end", from: STUBE, to: HOF, passage });
+  assert.deepEqual([hearing.of(HOF), hearing.of(STUBE), hearing.seconds, hearing.fade(2.5)], ["open", "off", CUT_SEC, CUT_SEC]);
+  hearing.done();
+  assert.deepEqual([hearing.seconds, hearing.fade(2.5)], [undefined, 2.5]);
 });
 
 test("FA-E-31: was sonst überblendet, springt genau einmal je Wechsel ohne Tür, an der Tür nie", () => {

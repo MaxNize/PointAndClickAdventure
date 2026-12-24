@@ -124,9 +124,9 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const sync = () => stage.sync(runtime.state);
   runtime.events.on("flagChanged", sync);
   runtime.events.on("inventoryChanged", sync);
-  // Raumteile dürfen auf eine laufende Zwischensequenz hören (`szene.<id>`), z. B. die Sitze beim Applaus.
+  // Raumteile dürfen auf eine laufende Zwischensequenz hören (`szene.<id>`), z. B. die Sitze beim Applaus. Ist sie übersprungen, steht am Ziel, was unterwegs ist, wie nach dem Laden (docs/vertrag/laufwerk.md).
   runtime.events.on("cutsceneStarted", sync);
-  runtime.events.on("cutsceneEnded", sync);
+  runtime.events.on("cutsceneEnded", ({ skipped }) => stage.sync(runtime.state, { arrive: skipped }));
 
   view.update(0);
   highlight.set({ meshes: visibleMeshes(stage.active.group).slice(0, 1) });
@@ -138,19 +138,15 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const preview = (room: string) => {
     const shown = [...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id);
     stage.show([...shown, room], { all: true });
-    actors.refresh();
-    features.update({ dt: 0, time });
-    pipeline.render();
-    stage.show(shown);
-    actors.refresh();
+    try { actors.refresh(); features.update({ dt: 0, time }); pipeline.render(); } finally { stage.show(shown); actors.refresh(); }
   };
-  const turns: (() => void)[] = [], previews: { room: string; done(): void }[] = [];
+  const turns: (() => void)[] = [], previews: { room: string; done(): void; fail(e: unknown): void }[] = [];
   // Zugleich mit dem Startraum: Das Übersetzen der Oberfläche hält das Bild an, und hier stört das niemanden.
   const surface = options.ui ? warmUp(ctx).catch((e: unknown) => console.warn(`ui.warm-up-failed: Beim ersten Öffnen kann das Bild kurz stehen: ${String(e)}`)) : Promise.resolve();
   const warmup = await createWarmup({
     stage, order: [shownRoom, ...[...stage.rooms.keys()].filter((id) => id !== shownRoom)], ...warmPass(renderer, () => pipeline.scenePass),
     warmed: features.warmed, turn: () => new Promise((go) => turns.push(go)),
-    reveal: (room) => new Promise((done) => previews.push({ room, done })),
+    reveal: (room) => new Promise((done, fail) => previews.push({ room, done, fail })),
   }, (share) => onProgress(0.7 + 0.25 * share, "Das Licht wird eingestellt"));
   warmup.after(surface);
   // Mindestens zwei Bilder, dazu so viele, bis der Kantenfilter übersetzt und sein Verlauf gefüllt ist.
@@ -166,7 +162,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     if (area.settle() || resized) resize();
     // Während einer Fahrt übersetzt nichts, sonst stockte sie. Vor der verschlossenen Tür schon.
     const calm = () => !features.quiet() && (!transit.active || transit.waiting);
-    if (calm()) for (const { room, done } of previews.splice(0)) { preview(room); done(); }
+    if (calm()) previews.splice(0).forEach(({ room, done, fail }) => { try { preview(room); done(); } catch (e) { fail(e); } });
     if (started) host.frame(coreMs);
     interactions.check();
     time += dtSec;

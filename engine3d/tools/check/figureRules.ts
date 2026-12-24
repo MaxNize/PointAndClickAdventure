@@ -9,8 +9,8 @@ import { measureSkirt } from "./skirt.ts";
 import { measureTrain } from "./train.ts";
 
 const SIDES = ["l", "r"], REQUIRED = ["root", "hips", "spine", "chest", "neck", "head", "jaw", ...["shoulder", "upperarm", "forearm", "hand", "thigh", "shin", "foot", "toe"].flatMap((n) => SIDES.map((s) => `${n}_${s}`))];
-/** Grenzen in Stück und Metern. `bones`: mit Fingern, Rock, Umhang und Haar. `nets`: je gelieferter Figur. `train`: Schon ein paar Millimeter sind auf der Schleppe als Loch zu sehen. `accept`: Mehr nimmt auch anpassung.json beim Stoff nicht hin, so viel wie die weiteste Grenze in clothRules.json. */
-const LIMITS = JSON.parse(fs.readFileSync(new URL("./figureLimits.json", import.meta.url), "utf8")) as Record<"nets" | "slip" | "sink" | "skirt" | "train" | "accept", number> & { bones: Record<string, number> }, ANCHORS = ["griff-l", "griff-r", "blick", "sprechblase"].map((n) => `anchor:${n}`);
+/** Grenzen in Stück und Metern. `bones`: mit Fingern, Rock, Umhang und Haar. `nets`: je gelieferter Figur. `train`: Schon ein paar Millimeter sind auf der Schleppe als Loch zu sehen. `accept`: Mehr nimmt auch anpassung.json beim Stoff nicht hin, so viel wie die weiteste Grenze in clothRules.json. `gaitAccept`: dasselbe für den rutschenden Fuß, so viel wie die schlechteste Lieferung vor der Korrektur. */
+const LIMITS = JSON.parse(fs.readFileSync(new URL("./figureLimits.json", import.meta.url), "utf8")) as Record<"nets" | "slip" | "sink" | "skirt" | "train" | "accept" | "gaitAccept", number> & { bones: Record<string, number> }, ANCHORS = ["griff-l", "griff-r", "blick", "sprechblase"].map((n) => `anchor:${n}`);
 /** So weit darf ein aufliegender Fuß rutschen, in Metern. */
 export const MAX_SLIP = LIMITS.slip;
 
@@ -40,6 +40,8 @@ function checkAccepted(accepted: readonly Accepted[], deep: readonly ClothReport
   const name = ({ chain, what, clip }: Accepted) => `anpassung.json, cloth, ${chain} ${what} in „${clip}“`;
   return [
     ...accepted.filter((a) => a.accept > LIMITS.accept).map((a) => `figure.cloth-accept: ${name(a)}: ${mm(a.accept)}, hinnehmen darf man höchstens ${mm(LIMITS.accept)}`),
+    // Wo schon die Regel so viel erlaubt wie die Obergrenze, kann ein Eintrag nie helfen
+    ...accepted.filter((a) => a.accept <= LIMITS.accept && limitOf(a) >= LIMITS.accept).map((a) => `figure.cloth-accept: ${name(a)}: Erlaubt sind hier schon ${mm(limitOf(a))}, mehr lässt sich nicht hinnehmen. In world3d/figuren einstellen oder den Clip ändern`),
     ...accepted.filter((a) => !deep.some((r) => covers(a, r))).map((a) => `figure.override-unused: ${name(a)}: Dort liegt nichts zu tief, der Eintrag kann weg`),
   ];
 }
@@ -81,17 +83,41 @@ function checkPromised({ clips }: Figure, promised: Record<string, number>): Rep
   return report({ errors: lost.length ? [`figure.clip-missing: Der GLB fehlt ${lost.join(", ")}`] : [], warnings: off.length ? [`figure.clip-length: Anders als im Steckbrief dauert ${off.join(", ")}`] : [] });
 }
 
+/** glTF verlangt aufsteigende Zeiten. Springt eine Spur zurück, stimmt weder ihre Bewegung an dieser Stelle noch die Länge des Clips. */
+function checkTimes({ clips }: Figure): Report {
+  const off = clips.flatMap((clip) => clip.tracks.flatMap(({ name, times }) => {
+    const at = times.findIndex((t, i) => i > 0 && t <= times[i - 1]);
+    return at < 0 ? [] : [`${clip.name} ${name} (nach ${times[at - 1].toFixed(3)} s kommt ${times[at].toFixed(3)} s)`];
+  }));
+  return report({ warnings: off.length ? [`figure.clip-times: Zeiten steigen nicht auf in ${off.join(", ")}`] : [] });
+}
+
+/** Hingenommenes Rutschen: höchstens so viel, und nur, wo der Gang wirklich rutscht. */
+function checkGaitAccept(slip: number, accept: number): string[] {
+  const cm = (m: number) => `${(m * 100).toFixed(1)} cm`;
+  return [
+    ...(accept > LIMITS.gaitAccept ? [`figure.gait-accept: anpassung.json, gait.accept: ${cm(accept)}, hinnehmen darf man höchstens ${cm(LIMITS.gaitAccept)}`] : []),
+    ...(slip <= MAX_SLIP ? [`figure.override-unused: anpassung.json, gait.accept: Der Fuß rutscht nur ${cm(slip)}, der Eintrag kann weg`] : []),
+  ];
+}
+
 function checkDelivery(figure: Figure): Report {
   const deep = depthsOf(figure).filter(([, depth]) => depth > MAX_SLIP);
   return report({ errors: checkDelivered(figure), warnings: deep.length ? [`figure.prop-sink: Ein Teil steckt im Boden, ${deep.map(([name, depth]) => `${name} ${(depth * 1000).toFixed(0)} mm`).join(", ")}`] : [] });
 }
 
-/** Füße in einem Clip. `accept`: Mehr als 1 cm nur im Gang, wenn die Korrektur nicht gelang und jemand den Rest in anpassung.json hinnimmt */
-function checkSteps(figure: Figure, clip: Figure["clips"][number], delivered: boolean, accept = 0): Report {
-  const out = report(), walks = clip.name === "walk", stride = (walks ? clip.userData.stride : 0) as unknown;
-  if (typeof stride !== "number") out.errors.push("walk ohne extras.stride");
+/** Rutschen im Gang. `accept`: Mehr als 1 cm nur, wenn die Korrektur nicht gelang und jemand den Rest in anpassung.json hinnimmt */
+function checkSlip(name: string, slip: number, accept?: number): Report {
+  const errors = accept === undefined ? [] : checkGaitAccept(slip, accept), text = slip > MAX_SLIP ? [`Clip „${name}“: Fuß rutscht ${(slip * 100).toFixed(1)} cm, erlaubt ist 1`] : [];
+  return slip <= (accept ?? 0) ? report({ errors, warnings: text }) : report({ errors: [...errors, ...text] });
+}
+
+/** Füße in einem Clip */
+function checkSteps(figure: Figure, clip: Figure["clips"][number], delivered: boolean, accept?: number): Report {
+  const walks = clip.name === "walk", stride = (walks ? clip.userData.stride : 0) as unknown;
   const steps = measureSteps(figure, clip.name, clip.duration, typeof stride === "number" ? stride : 0, 96, delivered);
-  if (steps.slip > MAX_SLIP) (walks && steps.slip <= accept ? out.warnings : out.errors).push(`Clip „${clip.name}“: Fuß rutscht ${(steps.slip * 100).toFixed(1)} cm, erlaubt ist 1`);
+  const out = checkSlip(clip.name, steps.slip, walks ? accept : undefined);
+  if (typeof stride !== "number") out.errors.push("walk ohne extras.stride");
   if (steps.sink > LIMITS.sink) out.errors.push(`Clip „${clip.name}“: Sohle steckt ${(steps.sink * 1000).toFixed(0)} mm im Boden`);
   return walks ? { ...out, info: `Gang rutscht ${(steps.slip * 1000).toFixed(0)} mm, ` } : out;
 }
@@ -131,9 +157,10 @@ export async function checkFigure(glb: Uint8Array, spec: FigureSpec, animations:
   const parts = [
     checkSkeleton(figure, lengths, bonesOf(spec.id, delivered)),
     checkTwice(animations, spec),
+    checkTimes(figure),
     promised ? checkPromised(figure, promised) : report(),
     delivered ? checkDelivery(figure) : report(),
-    ...figure.clips.map((clip) => checkSteps(figure, clip, delivered, delivered ? changes.gait?.accept : 0)),
+    ...figure.clips.map((clip) => checkSteps(figure, clip, delivered, delivered ? changes.gait?.accept : undefined)),
     checkWidth(width, spec.maxWidth),
     checkOutline(figure, spec, svg),
     delivered ? await checkCloth(glb, spec, changes.cloth) : report(),

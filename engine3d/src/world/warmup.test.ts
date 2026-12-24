@@ -98,3 +98,15 @@ test("FA-E-31: Arbeit der Pakete am fertigen Raum: vor dem Titel am Stück, dana
   assert.deepEqual(frames.filter((f) => f.length), [["übersetzt"], ["b1"], ["b2"], ["b3", "gezeigt b"]]);
   await warmup.done;
 });
+
+test("FA-E-31: Scheitert das Aufwärmen, meldet es sich, und der Raum ist trotzdem frei", async (t) => {
+  const { stage } = setup({ a: 1, b: 2, c: 2 }), said = t.mock.method(console, "error", () => {});
+  let calls = 0;
+  const warmup = await createWarmup({
+    stage, order: ["a", "b", "c"], compile: () => (++calls === 2 ? Promise.reject(new Error("Programm kaputt")) : Promise.resolve()), draw() {},
+    turn: () => Promise.resolve(), reveal: (room) => (room === "c" ? Promise.reject(new Error("Bild kaputt")) : Promise.resolve()),
+  });
+  await warmup.done;
+  assert.deepEqual(["b", "c"].map(warmup.ready), [true, true]);
+  assert.deepEqual(said.mock.calls.map((c) => String(c.arguments[0])), ["b", "c"].map((r) => `warmup.failed: „${r}“ kann beim ersten Betreten stocken: Error: ${r === "b" ? "Programm" : "Bild"} kaputt`));
+});

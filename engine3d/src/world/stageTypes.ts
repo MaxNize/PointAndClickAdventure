@@ -11,6 +11,7 @@ import type { ChangeLook } from "./effects.ts";
 import type { RoomFrame } from "./roomFrame.ts";
 import type { Room3D } from "./schema.ts";
 import type { StandardView } from "./standardView.ts";
+import type { Walkers } from "./walkers.ts";
 
 /** Lichtgruppe: Raum-ID oder `shared` für alles, was in mehreren Räumen zu sehen ist (Figuren, Türen). */
 export type LightGroup = string;
@@ -27,6 +28,8 @@ export type StageRoom = {
   group: Group;
   drives: RoomDrives;
   changes: Changes;
+  /** Was auf Beinen läuft (docs/vertrag/laufwerk.md) */
+  walkers: Walkers;
   /** Knoten mit vollem Namen (`part:rad`) in irgendeinem Asset des Raums, auch in den gemeinsamen Türen */
   node(name: string): Object3D | undefined;
   asset(id: string): LoadedAsset | undefined;
@@ -59,8 +62,8 @@ export type Stage = {
   library(group: LightGroup): Library;
   /** Türflügel, 0 zu bis 1 ganz offen. An immer offenen Türen vergeht der Lichtschleier. */
   setDoor(asset: string, open: number): void;
-  /** Gleicht alle Raumteile mit dem Spielstand ab, `snap` ohne Übergang. */
-  sync(state: GameState, options?: { snap?: boolean; room?: string }): void;
+  /** Gleicht alle Raumteile mit dem Spielstand ab, `snap` ohne Übergang. `arrive`: Was läuft, steht sofort am Ziel. */
+  sync(state: GameState, options?: { snap?: boolean; arrive?: boolean; room?: string }): void;
   update(dtSec: number, time: number): void;
   /** Stellt einen Raum so hin, wie der Spielstand ihn will, auch wenn ihn niemand sieht. `update` lässt solche Räume liegen. */
   pose(room: string): void;

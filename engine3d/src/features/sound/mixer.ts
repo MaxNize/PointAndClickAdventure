@@ -7,8 +7,9 @@ export type PlayOptions = { gain?: number; rate?: number; at?: Spot; loop?: bool
 export type Voice = { setGain(gain: number, seconds?: number): void; setRate(rate: number): void; stop(seconds?: number): void };
 /** `open`: im Raum. `door`: nebenan bei offener Tür. `shut`: nebenan, dumpf durch die Tür. `off`: nicht zu hören. */
 export type Hearing = "open" | "door" | "shut" | "off";
-const HEARING: Record<Hearing, { level: number; lowpass: number; wet: number }> = {
-  open: { level: 1, lowpass: 20000, wet: 1 }, door: { level: 0.6, lowpass: 5000, wet: 0.5 }, shut: { level: 0.3, lowpass: 320, wet: 0 }, off: { level: 0, lowpass: 320, wet: 0 },
+/** `wet`: was in den Nachhall geht. `tail`: was aus ihm noch herauskommt, sonst klänge ein Saal nach dem Schnitt weiter. */
+const HEARING: Record<Hearing, { level: number; lowpass: number; wet: number; tail: number }> = {
+  open: { level: 1, lowpass: 20000, wet: 1, tail: 1 }, door: { level: 0.6, lowpass: 5000, wet: 0.5, tail: 1 }, shut: { level: 0.3, lowpass: 320, wet: 0, tail: 1 }, off: { level: 0, lowpass: 320, wet: 0, tail: 0 },
 };
 /** Bis KNEE unverändert, darüber weich gebogen bis höchstens 0,97 */
 export const KNEE = 0.7, CEILING = 0.97;
@@ -39,7 +40,7 @@ export function createMixer(ctx: BaseAudioContext) {
     if (seconds <= 0) { p.cancelScheduledValues(0); p.value = value; } else p.setTargetAtTime(value, ctx.currentTime, seconds / 3);
   };
 
-  type Strip = { dry: GainNode; filter: BiquadFilterNode; level: GainNode; wet: GainNode; send: number; hearing: Hearing };
+  type Strip = { dry: GainNode; filter: BiquadFilterNode; level: GainNode; wet: GainNode; tail: GainNode; send: number; hearing: Hearing };
   const strips = new Map<string, Strip>();
   const strip = (room: string): Strip => {
     let s = strips.get(room);
@@ -51,7 +52,7 @@ export function createMixer(ctx: BaseAudioContext) {
       const wet = ctx.createGain();
       wet.gain.value = 0;
       level.connect(wet);
-      strips.set(room, (s = { dry: gain(1, filter), filter, level, wet, send: 0, hearing: "off" }));
+      strips.set(room, (s = { dry: gain(1, filter), filter, level, wet, tail: gain(HEARING.off.tail, master), send: 0, hearing: "off" }));
     }
     return s;
   };
@@ -63,7 +64,7 @@ export function createMixer(ctx: BaseAudioContext) {
     setHall(room: string, clip: Clip, send: number) {
       const s = strip(room), hall = ctx.createConvolver();
       hall.buffer = bufferOf(clip);
-      s.wet.connect(hall).connect(master);
+      s.wet.connect(hall).connect(s.tail);
       s.send = send;
       glide(s.wet.gain, send * HEARING[s.hearing].wet, 0);
     },
@@ -71,7 +72,7 @@ export function createMixer(ctx: BaseAudioContext) {
       const s = strip(room), h = HEARING[hearing];
       if (s.hearing === hearing) return;
       s.hearing = hearing;
-      glide(s.level.gain, h.level, seconds); glide(s.filter.frequency, h.lowpass, seconds); glide(s.wet.gain, s.send * h.wet, seconds);
+      glide(s.level.gain, h.level, seconds); glide(s.filter.frequency, h.lowpass, seconds); glide(s.wet.gain, s.send * h.wet, seconds); glide(s.tail.gain, h.tail, seconds);
     },
     setListener(p: Spot, forward: Spot) {
       const l = ctx.listener;

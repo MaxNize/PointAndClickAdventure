@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "regina-abend",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Hast du von diesen Splittern gehört? Mein Bruder hat mir davon erzählt, sie sollen unglaublich effektiv sein!"
+        },
+        { "speaker": "player", "text": "Ich habe heute meinen ersten bekommen." }
+      ]
+    }
+  }
+}

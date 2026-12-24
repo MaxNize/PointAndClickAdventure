@@ -34,12 +34,13 @@ function gaitOf({ gait }: Adopted["plan"]): string[] {
   return after.slip > MAX_SLIP ? [`         Warnung figure.gait-slip: Fuß rutscht im Gang ${cm(after.slip)} cm, keine Korrektur gelang, der gelieferte Gang bleibt`] : [];
 }
 
-function describe({ id, state, plan, changes, kept, writes }: Adopted): string {
+function describe({ id, state, plan, changes, kept, replaced, writes }: Adopted): string {
   const { source, nets, delivery } = plan, busy = !delivery.figure.reach && [...source.parts.values()].some((p) => p.joint.some((j, i) => p.weight[i] > 0 && source.bones[j].name === "prop_r"));
   return [
     `${state.padEnd(8)} ${id}: ${source.parts.size} Teile → ${nets.length} Netze (${nets.map((n) => n.name).join(", ")}), ${source.bones.length} Gelenke, ${source.clips.length} Clips, ${writes.size} Dateien zu schreiben`,
     ...changes.map((c) => `         ${c}`),
     ...(kept.length ? [`         von Hand geändert und behalten: ${kept.join(", ")}`] : []),
+    ...(replaced.length ? [`         überschrieben: ${replaced.join(", ")}`] : []),
     ...gaitOf(plan),
     ...plan.lifts.map(({ prop, clip, by }) => `         ${prop} in ${clip} ${cm(by)} cm angehoben`),
     ...(busy ? ["         Warnung figure.hand-busy: In der Greifhand steckt eine Requisite"] : []),

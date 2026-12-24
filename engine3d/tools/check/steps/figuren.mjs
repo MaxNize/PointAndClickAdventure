@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisedClips, readChanges, readProfile } from "../../../assets-src/kit/import/delivery.ts";
 import { formatIssue } from "../../../src/world/issues.ts";
+import { staleImport } from "../../figuren/stale.ts";
 import { ROOT } from "../../lib/alias.mjs";
 import { openSources } from "../../lib/sources.mjs";
 import { openStore } from "../../lib/store.mjs";
@@ -37,10 +38,14 @@ async function checkOne(root, file, { sources, store }) {
   const { data, issues } = readFigure(`world3d/figuren/${file}`, toJson(sources.bytes(path.join(root, "world3d/figuren", file))));
   if (!data) return { errors: issues.map(formatIssue), warnings: [] };
   const { id } = data, { delivered, ...files } = figureFiles(root, id);
-  if (!sources.bytes(files.glb)) return { errors: [], warnings: [`${id}: Asset ist noch nicht gebaut`] };
-  const found = await remembered({ kind: "figuren", id, code: CODE, data: Object.values(files), sources, store }, () => measure(data, { delivered, ...files }, sources));
   const named = (list) => list.map((text) => `${id}: ${text}`);
-  return { errors: named(found.errors), warnings: named(found.warnings), info: `${id}: ${found.unchanged ? "unverändert, " : ""}${found.info}` };
+  // Der Vergleich mit der Quelle ist billig und läuft jedes Mal, gemerkt wird nur die Vermessung.
+  const stale = delivered ? named(await staleImport(root, id, data.reach)) : [];
+  if (!sources.bytes(files.glb)) return { errors: stale, warnings: named(["Asset ist noch nicht gebaut"]) };
+  // Fehlen die Kerndaten einer gelieferten Figur, hat figure.import-stale das schon gemeldet.
+  if (delivered && !sources.bytes(files.animations)) return { errors: stale, warnings: [] };
+  const found = await remembered({ kind: "figuren", id, code: CODE, data: Object.values(files), sources, store }, () => measure(data, { delivered, ...files }, sources));
+  return { errors: [...stale, ...named(found.errors)], warnings: named(found.warnings), info: `${id}: ${found.unchanged ? "unverändert, " : ""}${found.info}` };
 }
 
 export default {
