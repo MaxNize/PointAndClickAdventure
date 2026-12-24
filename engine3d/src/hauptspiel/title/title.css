@@ -1,0 +1,29 @@
+/* Titel ohne Namen und Karte der Eröffnung. Die Linie liegt überall auf derselben Höhe: LINE in opening/ride.ts. */
+.dusk { position: fixed; inset: 0; z-index: 40; overflow: hidden; color: #f4dfc0; font-family: Georgia, "Times New Roman", serif;
+  background: radial-gradient(60% 62% at 50% 78%, #3a2338 0%, #241630 42%, #150d20 78%, #0d0815 100%); transition: opacity 2.4s ease-in-out; }
+/* Rauschen gegen Farbstufen im dunklen Verlauf */
+.dusk::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.05;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.dusk[data-phase="opening"] { opacity: 0; pointer-events: none; }
+.dusk__line, .card__line { position: absolute; top: 74.5%; left: 50%; height: 2px; translate: -50% -50%; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #ffcf8a 12%, #fff0cf 50%, #ffcf8a 88%, transparent); box-shadow: 0 0 14px 1px #ffb45c88, 0 0 60px 6px #ff9c4a33; }
+.dusk__line { width: calc(60% * var(--share, 0)); transition: width 0.7s cubic-bezier(0.3, 0, 0.2, 1); }
+.card__line { width: 60%; }
+.dusk__menu { position: absolute; top: 81%; left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: 0.6rem; opacity: 0; transition: opacity 1.2s 0.5s; }
+.dusk__menu[data-shown] { opacity: 1; }
+.dusk button { background: none; border: 0; color: inherit; font: inherit; font-size: max(20px, 1.55 * var(--vw)); letter-spacing: 0.14em; padding: 0.3em 1.2em; cursor: pointer; text-shadow: 0 0 18px #ffb45c66; }
+.dusk button:focus-visible { outline: 1px solid #ffcf8a88; outline-offset: 2px; border-radius: 3px; }
+.dusk button:hover { color: #fff6e4; text-shadow: 0 0 22px #ffb45ccc; }
+.dusk button.dusk__more { font-size: max(16px, 0.9 * var(--vw)); opacity: 0.6; }
+.dusk__failed, .dusk__note { position: absolute; left: 50%; translate: -50% 0; text-align: center; max-width: 70ch; }
+.dusk__failed { top: 40%; font-size: 1.2rem; }
+.dusk__note { bottom: 3%; font-size: max(16px, 0.8 * var(--vw)); opacity: 0.7; }
+
+.card { position: fixed; inset: 0; z-index: 30; color: #f8e6c8; font-family: Georgia, "Times New Roman", serif; cursor: default; user-select: none; }
+.card--gone { opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+.card__quote { position: absolute; left: 50%; top: 21%; translate: -50% 0; margin: 0; text-align: center; white-space: nowrap; font-size: max(17px, 1.9 * var(--vw)); line-height: 1.62; text-shadow: 0 0 24px #1a1024, 0 1px 3px #0d0815; }
+.card__quote p { margin: 0; opacity: 0; }
+.card__quote cite { display: block; margin-top: 0.9em; font-size: 0.72em; letter-spacing: 0.04em; opacity: 0; }
+.card__sign { position: absolute; left: 6%; top: 9%; margin: 0; padding: 0.5em 1.3em; background: #150d14d9; font-size: max(17px, 1.45 * var(--vw)); letter-spacing: 0.05em; opacity: 0; }
+.card__skip { position: absolute; right: 3.5%; bottom: 4.5%; margin: 0; font-size: max(16px, 1.05 * var(--vw)); letter-spacing: 0.08em; opacity: 0; text-shadow: 0 1px 4px #000; }
+.card__veil { position: absolute; inset: 0; background: #0d0815; opacity: 0; pointer-events: none; }

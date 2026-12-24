@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "walkers": {
+    "gefaehrt": {
+      "asset": "gefaehrt",
+      "body": "pivot:gefaehrt-rumpf",
+      "legs": { "gefaehrt-l1": 0.05, "gefaehrt-l2": 0.525, "gefaehrt-l3": 0, "gefaehrt-r1": 0.55, "gefaehrt-r2": 0.025, "gefaehrt-r3": 0.5 },
+      "path": [ [ -20400, 240 ], [ -180, 240 ] ],
+      "speed": 2.2,
+      "moving": true,
+      "stride": 1.64,
+      "lift": 0.24,
+      "give": 0.045,
+      "kneel": { "depth": 0.45, "sec": 2.4 },
+      "swings": [
+        { "node": "pivot:gefaehrt-fuehler", "arm": [ 0, 0, 0.45 ], "hz": 3.1, "damping": 0.12, "max": 7 },
+        { "node": "pivot:gefaehrt-laterne", "arm": [ 0, -0.32, 0 ], "hz": 0.9, "damping": 0.08, "max": 34, "hangs": true }
+      ]
+    }
+  },
+  "parts": { "gefaehrt-da": { "drives": [ { "do": "walk", "walker": "gefaehrt", "kneel": true } ] } }
+}

@@ -74,6 +74,7 @@ async function enter(page) {
     return { phase: document.querySelector("[data-testid=title]")?.dataset.phase, held: window.__spiel.state().held, seen: [...seen, ...(shown(".toolbar") ? ["danach"] : [])].join() };
   });
   if (phase !== "opening" || !held || seen !== ".room canvas,danach") throw new Error(`Übergang vom Titel: Phase „${phase}“, Eingaben gesperrt: ${held}, ohne Oberfläche zu sehen: ${seen}`);
+  if (await page.locator("[data-testid=opening]").count()) await page.keyboard.press("Escape"); // eine lange Eröffnung des Spiels
   await page.waitForFunction(() => !document.querySelector("[data-testid=title]"), undefined, { timeout: 20_000 });
 }
 

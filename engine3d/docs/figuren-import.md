@@ -35,6 +35,8 @@ Rollen einzelner Teile stehen in `assets-src/<id>/anpassung.json`:
 { "schemaVersion": 1, "reach": "l", "parts": { "guertel_": { "material": "figur-leder", "dark": "figur-hell", "separate": true, "why": "Begründung" } } }
 ```
 
+**Andere Leuchtfarbe als in der Lieferung:** Drei Stellen gehören zusammen: `character.textColor`, `soul` in `world3d/figuren/<id>.json` und je leuchtendem Teil (`game: "leuchten"` in `materialien.json`) `dark: "leuchten-<farbe>"`. Ein Teil mit `only` braucht dieselbe Angabe auch als `material`. Bei Teilen gehen nur Farben der Palette (`GLOW_COLORS` in `src/materials/names.ts`), kein `#rrggbb`. Die farbige Fassung behält die Farben der Lieferung. Beispiel: `cognitio-gutta-professor`.
+
 Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 
 ```json

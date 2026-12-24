@@ -59,6 +59,8 @@ Jedes Spiel darf seine eigene Eröffnung haben. `opening` in seinem Eigencode ([
 - Wirft `update`, `draw` oder die Funktion in `cut` und `move`, meldet die Engine `title.opening-failed`, ruft nichts davon mehr auf, gibt die Plätze frei, ruft `dispose()`, und das Spiel beginnt. `dispose()` muss deshalb auch mitten in der Fahrt alles abräumen: eigene Elemente, Zuhörer und versteckte Figuren. Vor dem Eintreten schwingen stattdessen die Türen des Titels auf.
 - Ohne Titel (`ui=0`, `room`, `title=0`) entfällt die Eröffnung.
 
+Beispiele: die [Eröffnung des Hauptspiels](eroeffnung.md) und die Auffaltung der Demo.
+
 ## Auffaltung (Start der Demo)
 
 `src/features/director/unfold/` ist die Eröffnung der Demo und ersetzt mit `titleGate.openWith` den Übergang des Titels, 10,4 s lang: Die Originalzeichnung der Rotunde füllt das Bild, der Boden klappt nach vorn, die Wand biegt sich zum Rund, 16 Kuppelblätter wachsen und schließen sich, der Brunnen klappt auf. Dann läuft vom Brunnen eine Welle durch den Raum, hinter der das Papier zur echten Rotunde wird. Danach beginnt `intro`. Lio und Kolben klappen als Papierfiguren auf und werden erst echt, wenn hinter ihnen alles steht (`ALIVE`). Bis dahin sind die echten Figuren unsichtbar.

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "gespraech-cura-abschied-cura-lana-adoptivmutter": { "position": [ 4, 1.5, 3.7 ], "target": [ 2.2, 1.35, 2.22 ], "fov": 32 },
+    "gespraech-cura-abschied-player": { "position": [ 1.2, 1.5, 3.75 ], "target": [ 3.25, 1.42, 2.25 ], "fov": 32 },
+    "gespraech-cura-box-cura-lana-adoptivmutter": { "position": [ 4, 1.5, 3.7 ], "target": [ 2.2, 1.35, 2.22 ], "fov": 32 },
+    "gespraech-cura-box-player": { "position": [ 1.2, 1.5, 3.75 ], "target": [ 3.25, 1.42, 2.25 ], "fov": 32 },
+    "gespraech-cura-antwort-cura-lana-adoptivmutter": { "position": [ 4, 1.5, 3.7 ], "target": [ 2.2, 1.35, 2.22 ], "fov": 32 },
+    "gespraech-cura-antwort-player": { "position": [ 1.2, 1.5, 3.75 ], "target": [ 3.25, 1.42, 2.25 ], "fov": 32 },
+    "gespraech-gutta-abholung-cura-lana-adoptivmutter": { "position": [ 4, 1.5, 3.7 ], "target": [ 2.2, 1.35, 2.22 ], "fov": 32 },
+    "gespraech-gutta-abholung-cognitio-gutta-professor": { "position": [ 3.4, 1.5, 4.6 ], "target": [ 4.85, 1.45, 2.12 ], "fov": 30 },
+    "gespraech-gutta-abholung-player": { "position": [ 1.2, 1.5, 3.75 ], "target": [ 3.25, 1.42, 2.25 ], "fov": 32 }
+  }
+}

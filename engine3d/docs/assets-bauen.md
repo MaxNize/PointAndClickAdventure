@@ -22,7 +22,7 @@ Für jeden, der ein Asset baut. Stoff und Skulpturen stehen in [assets-stoff.md]
 3. Bemängeln, ändern, wieder 2. Für Einzelheiten nah heran: `--cells "vorn@pivot:zeiger schraeg;zoom=0.5"`.
 4. `npm run check` baut alles Geänderte und prüft die GLB.
 
-`npm run assets [-- id … --force]` baut ohne Bild. Ergebnis: `assets-out/<id>.glb` und `<id>.report.json` (Maße, Dreiecke je Material, Knoten, Clips). Gleiche Quelle ergibt gleiche Bytes: kein `Math.random`, keine Uhrzeit, Zufall nur aus `kit.rng("name")`.
+`npm run assets [-- id … --force]` baut ohne Bild. Ergebnis: `assets-out/<id>.glb` und `<id>.report.json` (Maße, Dreiecke je Material, Knoten, Clips). Gleiche Quelle ergibt gleiche Bytes: kein `Math.random`, keine Uhrzeit, Zufall nur aus `kit.rng("name")`. Liest dein Asset eine Datei, nenne sie als `new URL("./daten.json", import.meta.url)`, sonst bricht der Bau ab: [Nur Geändertes neu rechnen](zwischenspeicher.md).
 
 ## Regeln für die GLB
 
