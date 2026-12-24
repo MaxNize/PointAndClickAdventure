@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "zimmer",
+  "frame": {
+    "position": [ 0, 0, 0 ],
+    "rotationY": 0,
+    "height": 3.2,
+    "outline": [ [ 0, 0 ], [ 1200, 0 ], [ 1200, 900 ], [ 0, 900 ] ]
+  },
+  "cameras": {
+    "standard": {
+      "position": [ 3, 2.75, 8.8 ],
+      "target": [ 3, 1.25, 0 ],
+      "fov": 25,
+      "follow": { "center": 3, "deadZone": 1, "factor": 0.3, "ahead": { "from": 1.75, "factor": 0.5 } }
+    }
+  },
+  "doors": { "hotspot-tuer-korridor": { "asset": "tuer-zimmer", "leaf": -100 } },
+  "assets": [
+    { "id": "tuer-zimmer", "at": [ 144, 0 ] },
+    {
+      "id": "bett-links",
+      "at": [ 474, 100 ],
+      "grey": [
+        { "box": [ 1.7, 0.45, 0.95 ], "at": [ 0, 0.225, 0 ], "color": "#8a6f66" },
+        { "box": [ 0.08, 0.68, 0.95 ], "at": [ 0.81, 0.34, 0 ], "color": "#5a4238" },
+        { "box": [ 0.4, 0.12, 0.6 ], "at": [ 0.6, 0.51, 0 ], "color": "#c9b8a8" }
+      ]
+    },
+    {
+      "id": "bett-rechts",
+      "at": [ 1026, 100 ],
+      "grey": [
+        { "box": [ 1.7, 0.45, 0.95 ], "at": [ 0, 0.225, 0 ], "color": "#8a6f66" },
+        { "box": [ 0.08, 0.68, 0.95 ], "at": [ -0.81, 0.34, 0 ], "color": "#5a4238" },
+        { "box": [ 0.4, 0.12, 0.6 ], "at": [ -0.6, 0.51, 0 ], "color": "#c9b8a8" }
+      ]
+    },
+    {
+      "id": "nachttisch",
+      "at": [ 684, 60 ],
+      "grey": [ { "box": [ 0.34, 0.52, 0.36 ], "at": [ 0, 0.26, 0 ], "color": "#5a4238" } ]
+    },
+    {
+      "id": "tischlampe",
+      "at": [ 684, 60 ],
+      "elevation": 0.52,
+      "grey": [ { "box": [ 0.18, 0.26, 0.18 ], "at": [ 0, 0.13, 0 ], "color": "#d9a35a" } ]
+    },
+    {
+      "id": "fenster-rund",
+      "at": [ 792, 0 ],
+      "elevation": 1.03,
+      "grey": [
+        { "box": [ 1.32, 1.36, 0.04 ], "at": [ 0, 0.68, 0.02 ], "color": "#e8a16a" },
+        { "box": [ 0.04, 1.36, 0.04 ], "at": [ 0, 0.68, 0.06 ], "color": "#3a2a2c" },
+        { "box": [ 1.32, 0.04, 0.04 ], "at": [ 0, 0.61, 0.06 ], "color": "#3a2a2c" },
+        { "box": [ 1.43, 0.06, 0.24 ], "at": [ 0, -0.03, 0.12 ], "color": "#3a2a2c" }
+      ]
+    },
+    {
+      "id": "vorhang-klein",
+      "at": [ 792, 0 ],
+      "elevation": 0.95,
+      "grey": [
+        { "box": [ 0.24, 1.65, 0.18 ], "at": [ -0.82, 0.85, 0.11 ], "color": "#7a4440" },
+        { "box": [ 0.24, 1.65, 0.18 ], "at": [ 0.82, 0.85, 0.11 ], "color": "#7a4440" },
+        { "box": [ 2, 0.05, 0.05 ], "at": [ 0, 1.72, 0.12 ], "color": "#3a2a2c" }
+      ]
+    },
+    {
+      "id": "teppich",
+      "at": [ 680, 370 ],
+      "grey": [ { "box": [ 2.6, 0.02, 1.1 ], "at": [ 0, 0.01, 0 ], "color": "#7a4440" } ]
+    },
+    {
+      "id": "buecherstapel",
+      "at": [ 350, 90 ],
+      "elevation": 0.45,
+      "grey": [ { "box": [ 0.26, 0.16, 0.2 ], "at": [ 0, 0.08, 0 ], "color": "#5a4238" } ]
+    },
+    {
+      "id": "koffer",
+      "at": [ 1070, 550 ],
+      "rotationY": -20,
+      "grey": [ { "box": [ 0.75, 0.5, 0.26 ], "at": [ 0, 0.25, 0 ], "color": "#5a4238" } ]
+    }
+  ],
+  "hotspots": { "hotspot-tuer-korridor": { "node": "hotspot:hotspot-tuer-korridor" } }
+}
