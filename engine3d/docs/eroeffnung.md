@@ -14,6 +14,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren |
 | `opening/tread.ts` | Stoß im Bild, wenn ein Fuß nahe der Linse aufsetzt |
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
+| `farewell/` | Abschied, Kapitelname, Ankunft im Zimmer, siehe unten |
 | `forecourt/` | Kulisse: Gelände, Himmel, Gras, Incendium, Akademie, Licht |
 
 ## Ablauf
@@ -51,12 +52,32 @@ Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad),
 
 ## Abschied
 
-Der Abschied besteht nur aus JSON, mit den Kameras der Gespräche. Eine eigene Inszenierung fehlt noch.
+Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es aussieht, in `farewell/`. Der Spieler bestimmt das Tempo, die Kamera schneidet bis zum Schluss nie.
 
-1. Ein Klick auf Cura startet `cura-abschied`, `box-geben`, `cura-box`, `cura-antwort`, `gutta-kommt` und `gutta-abholung`. Gespräche geht man Zeile für Zeile durch, Zwischensequenzen überspringt ein Klick ganz. Danach liegt `box-der-mutter` in der Tasche.
-2. Der Satz zur Box ist die erste Zeile von `cura-box.json` und lässt sich dort allein tauschen.
-3. Ein Klick auf Professor Gutta oder den Weg startet `erster-schnitt` (Cura fragt „Hast du alles?“, beide winken) und danach mit einem Schnitt das Zimmer.
-4. Im Zimmer läuft einmal `ankunft`: Gutta wartet draußen. Am Abend steht die Box dort, deshalb verlässt sie dann die Tasche.
+| Teil | Was man sieht |
+|---|---|
+| `cura-abschied` | Zweierbild, das Incendium steht genau zwischen beiden. Cura hält die Box schon seit der Ankunft |
+| `box-geben`, `cura-box`, `cura-antwort` | näher heran, die Box geht von Hand zu Hand |
+| `gutta-kommt`, `gutta-abholung` | Vita steckt die Box ein, die Kamera gleitet zurück, vor der Akademie tritt Gutta ins Bild |
+| frei | Ein Klick auf Gutta oder den Weg startet den letzten Blick |
+| `erster-schnitt` (15,4 s) | Die Kamera bleibt bei der Mutter. Gutta und Vita gehen, Cura tritt vor die Sonne und ruft „Hast du alles?“, beide winken. Dann der Kapitelname |
+| harter Schnitt | der erste des Spiels, auch der Name bricht ab |
+| `ankunft` (10,1 s) | Dunkel, der Lichtspalt unter der Zimmertür liegt genau auf der Linie des Namens. Zwei Schatten treten davor, die Tür geht auf, die Kamera zieht gerade zurück ins Zimmer |
+
+| Datei in `farewell/` | Inhalt |
+|---|---|
+| `score.ts` | alle Ansichten (`SHOTS`), Wege und Zeiten als Daten |
+| `glide.ts` | gleitende Kamera: Eine neue Ansicht wächst über die alte, Tempo und Beschleunigung bleiben stetig |
+| `index.ts`, `arrival.ts` | Vorplatz und Zimmer: führen Kamera, Figuren und Tür nach diesen Daten |
+| `box.ts`, `doorLight.ts`, `chapter.ts` | Box samt Armen, Licht an der Tür, Kapitelname |
+
+- **Satz zur Box:** die erste Zeile von `cura-box.json`, allein tauschbar.
+- **Zeiten:** `erster-schnitt.json` und `ankunft.json` warten so lange, wie `score.ts` vorgibt, der Test vergleicht beide.
+- **Gemeinsam gehen:** `walkTo` hält eine Sequenz an, deshalb führt die Szene die Körper selbst. Der Kern kennt nur ihren Platz davor und danach.
+- **Dunkel im Zimmer** ist nur die Belichtung. Das Licht des Raums bleibt unberührt.
+- **Überspringen:** Ein Klick beendet die laufende Sequenz, danach steht alles am Ziel. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
+
+`farewell.test.ts` prüft die Kamera für jedes Klicktempo (höchstens 2 m/s², 12° je Sekunde), die Wege, die Zeiten und die Lage des Lichtspalts.
 
 ## Ansehen
 

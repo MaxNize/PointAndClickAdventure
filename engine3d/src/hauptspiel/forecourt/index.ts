@@ -1,7 +1,7 @@
 // Kulisse des Vorplatzes in Grau: Gelände, Himmel, Incendium, Akademie, Gras und das Licht dazu. Sie gehört zum Raum
 // `vorplatz` und ist mit ihm zu sehen. Entwurf für das Urteil über die Eröffnung: Sobald Räume Himmel, Weite und Gras als
 // Daten kennen, entfällt dieser Ordner.
-import { Color, DirectionalLight, HemisphereLight, Mesh, PointLight, Vector3 } from "three/webgpu";
+import { Color, DirectionalLight, HemisphereLight, Mesh, PointLight, Vector3, type Material } from "three/webgpu";
 import type { SceneCamera } from "../../features/director/scene.ts";
 import type { StageRoom } from "../../world/stageTypes.ts";
 import type { WorldContext } from "../../world/context.ts";
@@ -20,6 +20,7 @@ const NEAR_FAR = 60;
 export type Forecourt = SceneCamera & {
   /** 0: Nacht unter dem Zitat, 1: voller Abend */ open: number;
   /** Glimmen der Risse im Incendium */ ember: number;
+  /** Für Gegenstände im selben Licht, ohne neues Programm (Angaben je Ecke: shapes.ts, `dress`) */ readonly material: Material;
   /** Nach der fertigen Kamera: Himmel, Dunst und Gras auf sie einstellen */ look(): void;
 };
 /** Die Eröffnung stellt Licht und Kamera derselben Kulisse, deshalb kennt sie der Raum hier. */
@@ -66,7 +67,7 @@ function build(ctx: WorldContext): Forecourt {
 
   const reach = () => { const want = stage.active.id === ROOM ? FAR : NEAR_FAR; if (want === far) return; far = camera.far = want; camera.updateProjectionMatrix(); };
   const scene: Forecourt = {
-    open: 1, ember: 1,
+    open: 1, ember: 1, material,
     update(dt) {
       reach();
       if (stage.active.id !== ROOM) return;
