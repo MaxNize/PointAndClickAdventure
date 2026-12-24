@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { composeRooms } from "../../../src/world/room3d.ts";
 import { buildAssets, OUT } from "../../assets/build.mjs";
+import { gameDirs } from "../../lib/games.mjs";
 import { readWorld } from "../../world3d/readWorld.mjs";
 import { checkGlb } from "../glb.mjs";
 
@@ -21,6 +22,10 @@ export function roomTriangles(rooms, triangles) {
   });
 }
 
+/** Räume aller Spiele und ihre Assets. Raum-IDs sind über alle Spiele eindeutig. Fehler in world3d/ meldet der Schritt `room3d`. */
+export const allRooms = (root) =>
+  new Map(gameDirs(root).flatMap(({ world }) => [...composeRooms(readWorld(root, { world }).files).rooms]).map(([id, { room }]) => [id, room.assets.map((a) => a.id)]));
+
 /** Ergebnis des Schritts. Das Dreiecksbudget steht nur in `info`: Es macht nie rot, auch nicht mit CHECK_STRICT. */
 export function summary(checked, rooms) {
   const good = checked.filter((c) => c.found), heavy = good.filter((c) => c.found.hints.length), tight = good.filter((c) => !heavy.includes(c) && c.found.triangles > c.budget.triangles * ROOMY);
@@ -35,8 +40,6 @@ export default {
   name: "assets", order: 50,
   async run({ root }) {
     const checked = (await buildAssets()).map(({ id, error, report }) => (error ? { id, error } : { id, budget: report.budget, found: checkGlb(fs.readFileSync(path.join(OUT, `${id}.glb`)), report.budget) }));
-    // Fehler in world3d/ meldet der Schritt `room3d`.
-    const { rooms } = composeRooms(readWorld(root).files);
-    return summary(checked, new Map([...rooms].map(([id, { room }]) => [id, room.assets.map((a) => a.id)])));
+    return summary(checked, allRooms(root));
   },
 };

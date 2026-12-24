@@ -27,6 +27,7 @@
     "bench": "node tools/bench/bench.mjs",
     "schaerfe": "node --import ./tools/lib/alias.mjs tools/schaerfe/run.mjs",
     "e2e": "node e2e/play.mjs",
+    "e2e:start": "node e2e/start.mjs",
     "e2e:ziele": "node e2e/targets.mjs",
     "e2e:effekte": "node e2e/effekte.mjs",
     "e2e:hitze": "node e2e/hitze.mjs",

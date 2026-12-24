@@ -20,6 +20,14 @@ test("FA-E-39: CONTENT_DIR und WORLD_DIR gehen vor, jede für sich", () => {
   assert.deepEqual(gameOf({ GAME: "hauptspiel", WORLD_DIR: "probe/world3d" }), { ...gameNamed("hauptspiel"), content, world: "probe/world3d" });
 });
 
+test("FA-E-39: eigener Code gehört zum Inhalt seines Spiels, ein Testspiel bekommt ihn nicht", () => {
+  const { extras } = gameOf({});
+  assert.ok(fs.existsSync(path.join(import.meta.dirname, "../..", extras)));
+  assert.equal(gameOf({ GAME: "hauptspiel" }).extras, undefined);
+  for (const env of [{ CONTENT_DIR: "probe/content" }, { WORLD_DIR: "probe/world3d" }]) assert.equal(gameOf(env).extras, undefined);
+  assert.equal(gameOf({ CONTENT_DIR: "content3d", WORLD_DIR: "world3d" }).extras, extras);
+});
+
 test("FA-E-39: ein Spiel zählt, sobald es einen seiner Ordner gibt, die Demo immer", (t) => {
   const root = temp(t), ids = () => gameDirs(root).map((g) => g.id);
   assert.deepEqual(ids(), ["demo"]);

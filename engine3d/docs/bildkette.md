@@ -133,7 +133,7 @@ Filter, Innenauflösung, Umrisse bewegter Figuren und der Schutz vor Schlieren: 
 
 `src/render/shafts.ts` geht je Bildpunkt durch die Schattenkarte des Hauptlichts und sammelt Licht im Dunst. `src/app/lightShafts.ts` setzt die Quelle je Raum: `mainLight(raum)` und den Kasten um den Grundriss. Außerhalb des Kastens gibt es keinen Dunst, deshalb braucht es kein unsichtbares Dach vor der Bühne und keine Scheibe, die Tiefe schreibt. Die Schattenkarte gehört der Lampe, sie wird nicht noch einmal gezeichnet.
 
-Räume ohne Hauptlicht zeichnen keinen der drei Durchgänge. Sobald ein Raum in `src/features/light/rooms.ts` steht, hat er Bahnen, Sonne und Kegel gehen beide. Stärke und Farbe: `picture.godrays`, `picture.haze`.
+Räume ohne Hauptlicht zeichnen keinen der drei Durchgänge. Sobald ein Raum ein `look` und eine Lampe mit `shadow` hat, hat er Bahnen, Sonne und Kegel gehen beide. Stärke und Farbe: `picture.godrays`, `picture.haze`.
 
 **Fenster:** Steht der Raum in `WINDOWS` (`lightShafts.ts`), sammelt der Dunst nur in einem dünnen Blatt mitten in der Bahn, geteilt durch die Sprossen. Über die ganze Dicke gerechnet kreuzt jeder Blick mehrere Scheiben, dann bleibt ein gleichmäßiger Schleier ohne Kante, egal wie stark. `strength` und `color` gelten dort statt der Werte aus `picture`. Die Farbe muss gelber und heller sein als die Wand dahinter.
 
