@@ -102,10 +102,10 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 | Code | Bedeutung |
 |---|---|
 | `figure.look-unknown` | Unbekannte Datei in `world3d/figurenlook/` |
-| `figure.anchor-missing` | Einer der vier Anker fehlt |
-| `figure.meshes` | Mehr als 20 Netze |
+| `figure.anchor-missing`, `figure.meshes` | Einer der vier Anker fehlt, oder es sind mehr als 20 Netze |
 | `figure.cloth` | Bein, Arm oder Zopf liegt zu tief auf der falschen Seite des Stoffs. Warnung, wenn `anpassung.json` es hinnimmt |
-| `figure.cloth-rule` | Schwungkette ohne Regel in `tools/check/clothRules.json` |
+| `figure.clip-missing`, `figure.clip-length`, `figure.clip-twice` | Der GLB fehlt `idle`, `walk`, `talk` oder ein Clip aus dem Steckbrief, er dauert anders als dort (Warnung), oder er steht in `animations.json` und zugleich unter `clips` in den Angaben (gilt für alle Figuren) |
+| `figure.cloth-accept`, `figure.cloth-rule` | `anpassung.json` nimmt beim Stoff mehr als 2,5 cm hin, oder für eine Schwungkette fehlt die Regel in `tools/check/clothRules.json` |
 | `figure.prop-sink` | Ein Teil, meist eine Requisite, steckt über 1 cm im Boden (Warnung) |
 
 ## Prüfung: Licht
@@ -147,10 +147,10 @@ Schritt `room3d`, Regeln in [effekte.md](effekte.md).
 |---|---|
 | `gear.spec`, `gear.bore`, `gear.hub`, `gear.helix`, `gear.face`, `gear.axes`, `gear.undercut`, `gear.pointed`, `gear.mismatch`, `gear.interference`, `gear.contact` | Diese Zahnräder kann es so nicht geben. Der Text nennt den Ausweg |
 | `belt.overlap` | Zwei Riemenscheiben berühren sich |
-| `figure.source-missing`, `figure.source-invalid`, `figure.source-changed` | Datei einer gelieferten Figur fehlt, passt nicht zum Schema oder nicht zur Summe in `HERKUNFT.md` |
+| `figure.source-missing`, `figure.source-invalid`, `figure.source-changed` | Datei einer gelieferten Figur fehlt, liegt in der ZIP-Datei zweimal, passt nicht zum Schema oder nicht zur Summe in `HERKUNFT.md` |
 | `figure.own-asset` | Unter dieser `id` gibt es schon ein eigenes Asset. `npm run figur` überschreibt es nicht |
 | `figure.role-unknown`, `figure.part-twice`, `figure.skin-mismatch` | Material ohne Angaben oder Farbe, ein Material an zwei Netzen, oder Gelenke passen nicht |
-| `figure.override-unused`, `figure.prop-lift` | `anpassung.json` nennt etwas, das es nicht gibt, oder eine Requisite lässt sich nicht so weit anheben |
+| `figure.override-unused`, `figure.prop-lift` | `anpassung.json` nennt etwas, das es nicht gibt oder das nichts bewirkt, oder eine Requisite lässt sich nicht so weit anheben |
 | `figure.gait-walk`, `figure.gait-sole`, `figure.gait-reach`, `figure.gait-slip` | `walk` ohne `extras.stride`, Fuß ohne Sohle oder zu weit weg, oder der Fuß rutscht, und keine Korrektur gelang (Warnung) |
 | `figure.hand-busy` | In der Greifhand steckt eine Requisite (Warnung) |
 | `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |

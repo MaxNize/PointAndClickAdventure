@@ -9,7 +9,7 @@ const hex = z.string().regex(/^#[0-9a-f]{6}$/, "Farbe ist #rrggbb"), flag = z.nu
 const materialEntry = z.looseObject({ color: hex, metal: flag, game: z.enum(["figur", "figur-hell", "glas", "leuchten"]).optional(), leucht: hex.optional(), only: flag, eigen: flag, glow: flag, light: flag, klar: flag, alpha: flag });
 export type MaterialEntry = z.infer<typeof materialEntry>;
 
-const profile = z.looseObject({ id: z.string(), name: z.string(), leuchtfarbe: hex });
+const profile = z.looseObject({ id: z.string(), name: z.string(), leuchtfarbe: hex, /** Zugesagte Clips */ clips: z.record(z.string(), z.looseObject({ sekunden: z.number().positive() })) });
 export type Profile = z.infer<typeof profile>;
 
 const material = z.string().refine(isMaterialName, "unbekanntes Material").transform((name) => name as MaterialName);
@@ -21,9 +21,13 @@ const changes = z.strictObject({
   schemaVersion: z.literal(1),
   /** Rolle einzelner Teile, Schlüssel ist der Materialname der Quelle */ parts: z.record(z.string(), partChange).default({}),
   gait: gaitChange.optional(),
-  /** Stoff oder Zopf darf in diesem Clip so tief daneben liegen, in Metern, wenn es sich nicht besser einstellen lässt */ cloth: z.array(z.strictObject({ chain: z.string(), clip: z.string(), accept: z.number().positive(), why })).optional(),
+  /** Stoff oder Zopf darf in genau diesem Clip so tief daneben liegen, in Metern, wenn es sich nicht besser einstellen lässt. `what` wie in
+   * tools/check/clothRules.json: Körper unter dem Stoff, Arm und Requisite darauf, Zopf vor dem Rumpf. Obergrenze: `accept` in figureLimits.json. */
+  cloth: z.array(z.strictObject({ chain: z.string().min(1), what: z.enum(["under", "over", "behind"]), clip: z.string().min(1), accept: z.number().positive(), why })).optional(),
   /** Stiel in der Hand, der im Boden steckt: Er darf höchstens so weit durch die Faust nach oben (props.ts). Schlüssel ist das Gelenk. */ props: z.record(z.string(), z.strictObject({ max: z.number().positive(), why })).optional(),
   /** Hand, mit der sie greift. Der Clip `reach` muss dieselbe vorstrecken. */ reach: z.enum(["l", "r"]).optional(),
+  /** Angaben für den Kern (`inhalt/`), die von der Lieferung abweichen: Name, Textfarbe, und ob ein Clip in Schleife läuft. */
+  character: z.strictObject({ name: why.optional(), textColor: hex.optional(), loop: z.record(z.string().min(1), z.boolean()).optional(), why }).optional(),
 });
 export type PartChange = Partial<z.infer<typeof partChange>> & { why: string };
 export type Changes = z.infer<typeof changes>;
@@ -47,6 +51,10 @@ export function readDelivery(id: string, files: Files): Delivery {
   if (found.id !== id) fail("figure.source-invalid", `steckbrief.json gehört zu „${found.id}“, der Ordner heißt „${id}“`);
   return { id, glb: files[`${id}.glb`], figure: parse(files, "figur.json", z.record(z.string(), z.unknown())), materials: parse(files, "materialien.json", z.record(z.string(), materialEntry)), profile: found };
 }
+
+/** Länge der Clips, die der Steckbrief zusagt, in Sekunden. */
+export const promisedClips = ({ clips }: Pick<Profile, "clips">): Record<string, number> => Object.fromEntries(Object.entries(clips).map(([name, { sekunden }]) => [name, sekunden]));
+export const readProfile = (bytes: Uint8Array): Profile => parse({ "steckbrief.json": bytes }, "steckbrief.json", profile);
 
 /** Ohne Datei: nichts von Hand geändert. */
 export const readChanges = (bytes?: Uint8Array): Changes => (bytes ? parse({ [CHANGES_FILE]: bytes }, CHANGES_FILE, changes) : { schemaVersion: 1, parts: {} });

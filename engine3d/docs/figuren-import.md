@@ -12,12 +12,24 @@ Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt e
 
 | Entsteht | |
 |---|---|
-| `assets-src/<id>/quelle/` | die vier Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab |
+| `assets-src/<id>/quelle/` | die vier Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab. Was du in `HERKUNFT.md` ergänzt, etwa wer die Figur gemacht hat, bleibt bei neuen Lieferungen stehen |
 | `assets-src/<id>/index.ts` | eine Zeile, bei jeder Figur dieselbe |
-| `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Das ist die Quelle, das Spiel bekommt eine geprüfte Kopie |
+| `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Das ist die Quelle, das Spiel bekommt eine geprüfte Kopie. Jeder Lauf schreibt sie neu, Änderungen gehören in `anpassung.json` |
 | `world3d/figuren/<id>.json` | Angaben für die Laufzeit. `soul` ist die Leuchtfarbe, `maxWidth` ist nachgemessen |
 
-**Von Hand ändern:** `world3d/figuren/<id>.json` darf man bearbeiten. Eine neue Lieferung lässt stehen, was dort anders ist als in der alten, und nennt es. `met` und `known` setzt der Inhalt. Rollen einzelner Teile stehen in `assets-src/<id>/anpassung.json`:
+**Von Hand ändern:** `world3d/figuren/<id>.json` darf man bearbeiten. Eine neue Lieferung lässt stehen, was dort anders ist als in der alten, und nennt es. `met` und `known` setzt der Inhalt. `reach` aus `anpassung.json` geht dort vor.
+
+**Name, Textfarbe und Schleife** eines Clips stehen in `assets-src/<id>/anpassung.json` unter `character`, Felder im [Vertrag](vertrag/figur.md#anpassungen-von-hand):
+
+```json
+{ "schemaVersion": 1, "character": { "name": "Prüferin", "textColor": "#ffffff", "loop": { "benoten": true }, "why": "Begründung" } }
+```
+
+`loop` wirkt bisher nur auf die Daten des Kerns: In 3D läuft eine Geste immer einmal, egal was dort steht.
+
+**Nach jeder Änderung an `anpassung.json`** den Import noch einmal laufen lassen, die Lieferung braucht es dafür nicht: `npm run figur -- assets-src/<id>`. Hat ein Spiel die Figur schon, danach `npm run spiel:figuren -- <spiel> <id>`.
+
+Rollen einzelner Teile stehen in `assets-src/<id>/anpassung.json`:
 
 ```json
 { "schemaVersion": 1, "reach": "l", "parts": { "guertel_": { "material": "figur-leder", "dark": "figur-hell", "separate": true, "why": "Begründung" } } }
@@ -45,13 +57,16 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 
 | Code | Bedeutung |
 |---|---|
-| `figure.source-missing`, `figure.source-invalid` | Datei fehlt, oder ihr Inhalt passt nicht zum Schema |
+| `figure.source-missing`, `figure.source-invalid` | Datei fehlt, liegt in der ZIP-Datei zweimal, oder ihr Inhalt passt nicht zum Schema. Auch, wenn in `HERKUNFT.md` Datum oder Summen fehlen |
 | `figure.source-changed` | Datei in `quelle/` anders als in `HERKUNFT.md` |
 | `figure.own-asset` | `assets-src/<id>` ist ein eigenes Asset, etwa `vita`. Der Import überschreibt es nicht, mit `--alle` übergeht er es |
 | `figure.role-unknown` | GLB und `materialien.json` nennen verschiedene Materialien, oder Leuchtendes hat keine Farbe |
 | `figure.part-twice` | ein Material an zwei Netzen |
 | `figure.skin-mismatch` | Gelenk fehlt, ist verschieden gebunden, oder die Ruhehaltung ist nicht die Bindehaltung |
-| `figure.override-unused` | `anpassung.json` nennt ein Teil, das es nicht gibt |
+| `figure.override-unused` | `anpassung.json` nennt ein Teil oder einen Clip, den es nicht gibt, oder nimmt Stoff hin, der gar nicht zu tief liegt |
+| `figure.clip-missing`, `figure.clip-length` | Der GLB fehlt ein Clip aus dem Steckbrief, oder er ist anders lang (Warnung) |
+| `figure.clip-twice` | `clips` in den Angaben nennt einen Clip, der schon in `animations.json` steht |
+| `figure.cloth-accept` | `cloth` nimmt mehr als 2,5 cm hin |
 | `figure.anchor-missing`, `figure.meshes` | Prüfung des Ergebnisses: Anker fehlt, mehr als 20 Netze |
 | `figure.prop-sink` | Warnung der Prüfung: Ein Teil, meist eine Requisite, steckt in einem Clip über 1 cm im Boden |
 | `figure.gait-slip` | Warnung beim Import: Der Fuß rutscht über 1 cm, und keine Korrektur gelang. `check` wird damit rot, bis `accept` es hinnimmt |
@@ -61,6 +76,6 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 | `figure.cloth` | Bein, Arm oder Zopf liegt tiefer als erlaubt auf der falschen Seite des Stoffs |
 | `figure.hand-busy` | Hinweis beim Import: In der Greifhand steckt eine Requisite. `reach` nur umstellen, wenn auch der Clip die andere Hand vorstreckt |
 
-**Stoff und Zöpfe** (`tools/check/cloth.ts`): `check` spielt jeden Clip mit Schwungketten ab, `idle` und `walk` auch mit schneller Wendung, und misst, wie tief Beine durch Rock, Mantel, Schürze oder Umhang treten, Arme im Stoff stecken und Zöpfe im Rumpf. Wie eine Kette geprüft wird und wie viel erlaubt ist, steht in `clothRules.json` (1 cm, beim offenen Mantelschoß 2,5 cm für das Bein). Eine Kette ohne Eintrag bricht ab (`figure.cloth-rule`). Was zu tief liegt, stellt man zuerst in `world3d/figuren/<id>.json` ein (Kapseln, `only` gilt für eine Kette). Geht es nicht, nimmt `"cloth": [{ "chain": "rock", "clip": "bruder-frage", "accept": 0.02, "why": "…" }]` in `anpassung.json` es hin. Einzeln: `node --import ./tools/lib/alias.mjs tools/check/cloth.ts <id> [clip]`.
+**Stoff und Zöpfe** (`tools/check/cloth.ts`): `check` spielt jeden Clip mit Schwungketten ab, `idle` und `walk` auch mit schneller Wendung, und misst, wie tief Beine durch Rock, Mantel, Schürze oder Umhang treten, Arme im Stoff stecken und Zöpfe im Rumpf. Wie eine Kette geprüft wird und wie viel erlaubt ist, steht in `clothRules.json` (1 cm, beim offenen Mantelschoß 2,5 cm für das Bein). Eine Kette ohne Eintrag bricht ab (`figure.cloth-rule`). Was zu tief liegt, stellt man zuerst in `world3d/figuren/<id>.json` ein (Kapseln, `only` gilt für eine Kette). Geht es nicht, nimmt `"cloth": [{ "chain": "rock", "what": "over", "clip": "bruder-frage", "accept": 0.02, "why": "…" }]` in `anpassung.json` es hin. Einzeln: `node --import ./tools/lib/alias.mjs tools/check/cloth.ts <id> [clip]`.
 
 **Ganze Lieferung prüfen, ohne etwas zu übernehmen:** `npm run figur -- <ordner> --alle --nur-pruefen --bericht` baut jede Figur nach `assets-out/pruefung/` und gibt ihr dort in `bericht.md` eine Ampel: rot nähme `check` nicht an, gelb hat Warnungen. Bilder: `viewer.html?scene=bogen&figuren=<id>,<id>`. Der Ordner darf danach weg.

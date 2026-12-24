@@ -6,6 +6,7 @@ import { planFigure, type Imported } from "../../assets-src/kit/import/figure.ts
 import { fail } from "../../assets-src/kit/import/read.ts";
 import { changesOf } from "./changes.ts";
 import { animationsOf, characterOf, figureOf, mergeFigure } from "./derive.ts";
+import { firstOrigin, nextOrigin } from "./origin.ts";
 
 export type Adopted = { id: string; state: "neu" | "gleich" | "geändert"; plan: Imported; /** Angaben für die Laufzeit, wie sie im Projekt stünden */ spec: Record<string, unknown>; changes: string[]; /** Von Hand geändert und behalten */ kept: string[]; /** Datei (ab Projektordner) → Inhalt */ writes: Map<string, string | Uint8Array> };
 
@@ -16,15 +17,6 @@ export const isOwnAsset = (root: string, id: string): boolean => { const now = r
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
-const origin = ({ id, profile }: Delivery, files: Files, day: string) => `# Herkunft: ${profile.name}
-
-Gelieferte Figur, unverändert übernommen am ${day} mit \`npm run figur\`. Die Dateien hier ändert niemand von Hand: Passen sie nicht zu den Summen, bricht der Bau ab (\`figure.source-changed\`). Anpassungen stehen in \`../${CHANGES_FILE}\`, eine neue Fassung kommt wieder mit \`npm run figur\` herein.
-
-| Datei | SHA-256 |
-|---|---|
-${deliveryFiles(id).map((name) => `| \`${name}\` | \`${sha256(files[name])}\` |`).join("\n")}
-`;
-
 const same = (id: string, a: Files, b: Files) => deliveryFiles(id).every((n) => a[n] && b[n] && sha256(a[n]) === sha256(b[n]));
 
 type Before = { files: Files; delivery: Delivery } | undefined;
@@ -33,13 +25,15 @@ function readBefore(id: string, dir: string): Before {
   return Object.keys(files).length ? { files, delivery: readDelivery(id, files) } : undefined;
 }
 
+const originOf = (text: string | undefined, before: Before, delivery: Delivery, files: Files, day: string) => (text !== undefined && before ? nextOrigin(text, before.delivery, delivery, files, day) : firstOrigin(delivery, files, day));
+
 /** Was sich gegenüber den Dateien im Projekt wirklich ändert. */
 const onlyNew = (root: string, files: ReadonlyMap<string, string | Uint8Array>) => new Map([...files].filter(([file, data]) => !readIf(path.join(root, file))?.equals(Buffer.from(data as Uint8Array))));
 const stateOf = (id: string, files: Files, before: Before): Adopted["state"] => (before ? (same(id, files, before.files) ? "gleich" : "geändert") : "neu");
 /** Angaben für die Laufzeit: die neue Lieferung über dem, was im Projekt steht */
 async function specOf(file: string, next: Delivery, before: Before, changes: Changes) {
   const now = readIf(file);
-  return mergeFigure(await figureOf(next, changes), now && JSON.parse(now.toString()) as Record<string, unknown>, before && await figureOf(before.delivery, changes));
+  return mergeFigure(await figureOf(next, changes), now && JSON.parse(now.toString()) as Record<string, unknown>, before && await figureOf(before.delivery, changes), changes.reach ? ["reach"] : []);
 }
 
 /** `day`: Datum der Übernahme. Es ändert sich nur mit der Quelle, sonst bliebe ein zweiter Lauf nicht gleich. */
@@ -51,7 +45,7 @@ export async function adopt(root: string, id: string, files: Files, day: string)
   const writes = new Map<string, string | Uint8Array>(), own = `assets-src/${id}`;
   if (state !== "gleich") {
     for (const name of deliveryFiles(id)) writes.set(`${own}/quelle/${name}`, files[name]);
-    writes.set(`${own}/quelle/${ORIGIN_FILE}`, origin(delivery, files, day));
+    writes.set(`${own}/quelle/${ORIGIN_FILE}`, originOf(readIf(path.join(dir, "quelle", ORIGIN_FILE))?.toString(), before, delivery, files, day));
   }
   writes.set(`${own}/index.ts`, indexOf(id));
   writes.set(`${own}/inhalt/character.json`, json(characterOf(plan)));

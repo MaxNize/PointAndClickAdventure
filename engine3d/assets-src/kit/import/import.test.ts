@@ -9,7 +9,7 @@ import type { Mesh, SkinnedMesh } from "three";
 import { loadFigure } from "../../../tools/check/figure.ts";
 import { buildAsset } from "../export.ts";
 import { CHANGES_FILE, readAdopted, type Changes, type Delivery } from "./delivery.ts";
-import { defineFigure, planFigure } from "./figure.ts";
+import { defineFigure, NEEDED, planFigure } from "./figure.ts";
 import { netsOf, roleOf } from "./roles.ts";
 import { piecesOf } from "./hairUv.ts";
 import { withUv } from "./uv.ts";
@@ -103,6 +103,11 @@ test("FA-E-35: Fehlercodes: fehlende Rolle, fehlendes Gelenk, Anpassung ins Leer
     assert.throws(() => readAdopted("unbekannte-person", url), /figure\.source-missing: .*steckbrief\.json/);
     fs.writeFileSync(path.join(copy, CHANGES_FILE), "{}");
   } finally { fs.rmSync(copy, { recursive: true, force: true }); }
+});
+
+test("FA-E-35: Jedes Gelenk, das der Import verlangt, steht im Vertrag", () => {
+  const text = fs.readFileSync(new URL("../../../docs/vertrag/figur.md", import.meta.url), "utf8"), named = (name: string) => text.includes(`\`${name}\``) || text.includes(`\`${name.replace(/[lr]$/, "")}\``);
+  assert.deepEqual(NEEDED.filter((name) => !named(name)), []);
 });
 
 test("FA-E-35: Strähne, die waagerecht um den Kopf läuft: U misst ihre Länge, V nur ihre Dicke", () => {

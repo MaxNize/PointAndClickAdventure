@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { readChanges } from "../../assets-src/kit/import/delivery.ts";
+import { promisedClips, readChanges, readProfile } from "../../assets-src/kit/import/delivery.ts";
 import { figureSchema, type FigureSpec } from "../../src/world/characterRig.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { checkFigure } from "./figureRules.ts";
@@ -15,6 +15,9 @@ const read = (id: string) => ({
   glb: file(`assets-src/${id}/quelle/${id}.glb`), spec: figureSchema.parse(json(`world3d/figuren/${id}.json`)), changes: readChanges(file(`assets-src/${id}/anpassung.json`)),
   animations: json(`assets-src/${id}/inhalt/animations.json`) as Record<string, { duration: number }>,
 });
+/** GLB, in der ein Name gegen einen gleich langen getauscht ist. */
+const renamed = (glb: Uint8Array, from: string, to: string): Uint8Array => Buffer.from(Buffer.from(glb).toString("latin1").replace(`"${from}"`, `"${to}"`), "latin1");
+const without = <T,>(list: Record<string, T>, ...names: string[]): Record<string, T> => Object.fromEntries(Object.entries(list).filter(([name]) => !names.includes(name)));
 /** Ohne Schwungketten: Die Stoffprüfung dauert Sekunden und zählt hier nicht. */
 const bare = (spec: FigureSpec): FigureSpec => ({ ...spec, chains: [], capsules: [] });
 
@@ -44,6 +47,33 @@ test("FA-E-35: Hand im Rock ist ein Fehler, hingenommen in anpassung.json nur f�
   assert.deepEqual(await run(cloth.flatMap((c) => [{ ...c, clip: "idle" }, { ...c, accept: 0.012 }])), [1, 0]);
 });
 
+test("FA-E-35: Hingenommener Stoff gilt je Art und genau einen Clip, höchstens 2,5 cm, und ein Eintrag ohne Wirkung ist ein Fehler", async () => {
+  const { glb, spec, changes, animations } = read("regina-aurum-zimmerpartnerin"), [entry] = changes.cloth!, leg = { ...entry, what: "under" as const }, prefix = { ...entry, clip: "bruder" };
+  const run = async (cloth: (typeof entry)[]) => (await checkFigure(glb, spec, animations, { delivered: true, changes: { cloth } })).errors.filter((t) => /^figure\.(cloth-accept|override-unused|cloth: Clip „bruder-frage“)/.test(t)).map((t) => t.split(":", 2).join(":"));
+  const unused = ["figure.override-unused: anpassung.json, cloth, rock under in „bruder-frage“", "figure.override-unused: anpassung.json, cloth, rock over in „bruder“"];
+  assert.deepEqual(await run([leg, prefix]), ["figure.cloth: Clip „bruder-frage“, rock", ...unused]);
+  assert.deepEqual(await run([entry, { ...entry, accept: 0.03 }]), ["figure.cloth-accept: anpassung.json, cloth, rock over in „bruder-frage“"]);
+  const file = (cloth: object) => () => readChanges(Buffer.from(JSON.stringify({ schemaVersion: 1, cloth: [cloth] })));
+  assert.throws(file({ ...entry, clip: "" }), /figure\.source-invalid: .*cloth\.0\.clip/);
+  assert.throws(file({ ...entry, what: undefined }), /figure\.source-invalid: .*cloth\.0\.what/);
+});
+
+test("FA-E-35: Fehlt der GLB ein Clip, fällt es auf, auch wenn animations.json ihn nicht nennt. Andere Länge als im Steckbrief ist eine Warnung", async () => {
+  const { glb, spec, animations } = read("domus-lignum-hausmeister"), promised = promisedClips(readProfile(file("assets-src/domus-lignum-hausmeister/quelle/steckbrief.json")));
+  const run = async (bytes: Uint8Array, clips = promised) => { const { errors, warnings } = await checkFigure(bytes, bare(spec), animations, { delivered: true, promised: clips }); return [errors, warnings].map((list) => list.filter((t) => /^figure\.clip-/.test(t))); };
+  assert.deepEqual(await run(glb), [[], []]);
+  const less = renamed(renamed(glb, "talk", "tolk"), "umdrehen", "umdrohen");
+  const { errors } = await checkFigure(less, bare(spec), without(animations, "talk", "umdrehen"), { delivered: true, promised: { umdrehen: 5.6 } });
+  assert.ok(errors.includes("figure.clip-missing: Der GLB fehlt talk, umdrehen"), errors.join("\n"));
+  assert.deepEqual(await run(glb, { ...promised, winken: 3 }), [[], ["figure.clip-length: Anders als im Steckbrief dauert winken 2.800 s statt 3"]]);
+});
+
+test("FA-E-35: clips in den Angaben überstimmt animations.json nicht", async () => {
+  const { glb, spec, animations } = read("domus-lignum-hausmeister"), run = async (clips: Record<string, number>, list: Record<string, { duration: number }>) => (await checkFigure(glb, { ...bare(spec), clips }, list, { delivered: true })).errors.filter((t) => /clip-twice/.test(t));
+  assert.deepEqual(await run({ winken: 2.8 }, animations), ["figure.clip-twice: winken steht in animations.json und unter clips in world3d/figuren, dort streichen"]);
+  assert.deepEqual(await run({ winken: 2.8 }, without(animations, "winken")), []);
+});
+
 test("FA-E-35: gait.accept nimmt den rutschenden Gang nur bei gelieferten Figuren hin", async () => {
   const { glb, spec, animations } = read("domus-lignum-hausmeister"), changes = { gait: { accept: 0.05, why: "Probe" } }, slips = (list: string[]) => list.filter((t) => /„walk“: Fuß rutscht/.test(t)).length;
   for (const [delivered, expected] of [[true, [0, 1]], [false, [1, 0]]] as const) {
@@ -63,7 +93,7 @@ test("FA-E-35: Geliefert ist eine Figur mit Steckbrief, eine eigene mit inhalt/ 
     const own = (await step.run({ root })).errors.join("\n");
     assert.match(own, /72 Gelenke, erlaubt sind 60/);
     assert.doesNotMatch(own, /figure\./);
-    put(`assets-src/${id}/quelle/steckbrief.json`, "{}");
+    put(`assets-src/${id}/quelle/steckbrief.json`, file(`assets-src/${id}/quelle/steckbrief.json`));
     const delivered = (await step.run({ root })).errors.join("\n");
     assert.match(delivered, /figure\.anchor-missing/);
     assert.doesNotMatch(delivered, /Gelenke/);

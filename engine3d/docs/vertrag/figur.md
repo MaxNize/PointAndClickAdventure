@@ -19,6 +19,7 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 ## Skelett
 
 - **Pflichtgelenke:** `root`, `hips`, `spine`, `chest`, `neck`, `head`, `jaw`, und je Seite `shoulder_`, `upperarm_`, `forearm_`, `hand_`, `thigh_`, `shin_`, `foot_`, `toe_` mit `l` oder `r`. `_l` liegt bei −x.
+- **Gelieferte Figuren** brauchen dazu `eye_l`, `eye_r`, `middle_l_0` und `middle_r_0`. Aus Augen und Mittelfingern entstehen die Anker für Blick und Handfläche. Fehlt ein Gelenk, bricht der Import ab (`figure.skin-mismatch`).
 - Die Figur blickt nach `+z` und steht mit den Sohlen auf 0.
 - Höchstens 60 Gelenke, bei Vita 90, bei gelieferten Figuren 140: Sie bringen Finger, Rock, Umhang und Haar mit.
 - Höchstens 4 Gewichte je Punkt (`asset.weights`).
@@ -34,7 +35,8 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 | `reach` | greifen | für die Spielfigur |
 | weitere | Gesten wie `jubeln` oder `notieren` | nein |
 
-- Ein Clip ist genau so lang, wie `animations.json` sagt. Clips ohne Vorbild dort stehen mit ihrer Länge unter `clips` in den Angaben.
+- Ein Clip ist genau so lang, wie `animations.json` sagt. Clips ohne Vorbild dort stehen mit ihrer Länge unter `clips` in den Angaben, nie beides (`figure.clip-twice`).
+- Gelieferte Figuren haben alle Clips, die ihr Steckbrief nennt (`figure.clip-missing`). Weicht eine Länge ab, ist das eine Warnung (`figure.clip-length`).
 - `walk` nennt in `extras.stride`, wie viele Meter ein Zyklus schafft. Daraus rechnet das Spiel das Tempo.
 - Ein Fuß rutscht höchstens 1 cm. Die Sohle steckt höchstens 4 mm im Boden.
 - Beine und Arme stoßen höchstens 1 cm durch den Rock, höchstens 4 mm durch eine Schleppe. Bei gelieferten Figuren gilt das für jeden Stoff, und Zöpfe stecken höchstens 1 cm im Rumpf (`figure.cloth`). Nur durch einen offenen Mantelschoß darf das Bein 2,5 cm treten.
@@ -103,3 +105,22 @@ Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört 
 - **Ausnahmen** stehen mit Begründung in `assets-src/<id>/anpassung.json`. Die Prüfung meldet sie weiter als Warnung.
 
 Dreiecke haben auch hier keine harte Grenze ([leistung.md](leistung.md)).
+
+### Anpassungen von Hand
+
+`anpassung.json` hält alles fest, was von der Lieferung abweichen soll. Die Datei schreibt nur ein Mensch, jeder Import liest sie. `inhalt/` dagegen überschreibt jeder Lauf.
+
+```json anpassung
+{ "schemaVersion": 1, "reach": "l",
+  "character": { "name": "Prüferin", "textColor": "#ffffff", "loop": { "benoten": true }, "why": "Begründung" },
+  "cloth": [{ "chain": "rock", "what": "over", "clip": "winken", "accept": 0.02, "why": "Begründung" }] }
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `character` | Name, Textfarbe (`#rrggbb`, klein geschrieben) und Schleife je Clip für den Kern. Jede Angabe ist freiwillig. Ohne sie gelten Name und Leuchtfarbe der Lieferung, und nur `idle`, `walk` und `talk` laufen in Schleife |
+| `reach` | Greifhand. Geht der Angabe in `world3d/figuren/<id>.json` vor |
+| `cloth` | nimmt hin, dass etwas zu tief im Stoff liegt: `under` Körper unter dem Stoff, `over` Arm oder Requisite darauf, `behind` Zopf vor dem Rumpf. Gilt nur für den genannten Clip samt Wendung und bis höchstens 2,5 cm (`figure.cloth-accept`) |
+| `parts`, `gait`, `props` | Rollen, Gang und Requisiten, siehe [gelieferte Figur übernehmen](../figuren-import.md) |
+
+Alle Einträge außer `reach` brauchen `why`. Ein Eintrag unter `parts`, `props`, `cloth` oder `character.loop`, der nichts trifft, ist ein Fehler (`figure.override-unused`).

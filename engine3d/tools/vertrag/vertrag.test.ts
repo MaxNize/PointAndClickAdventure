@@ -6,6 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { buildAsset } from "../../assets-src/kit/export.ts";
+import { readChanges } from "../../assets-src/kit/import/delivery.ts";
 import { figureSchema } from "../../src/world/characterRig.ts";
 import { composeEffects } from "../../src/world/effects.ts";
 import { passages } from "../../src/world/passageSchema.ts";
@@ -68,6 +69,7 @@ test("FA-E-32: die Materialtabellen stimmen mit names.ts überein", () => {
 test("FA-E-31: die Beispiele bestehen ihr Schema", () => {
   const checks: Record<string, (json: never) => unknown> = {
     base: (json) => baseSchema.parse(json), fragment: (json) => fragmentSchema.parse(json), frame: (json) => frame.parse(json), passages: ({ passages: json }) => passages.parse(json), figur: (json) => figureSchema.parse(json),
+    anpassung: (json) => readChanges(Buffer.from(JSON.stringify(json))),
     stimmungen: (json) => assert.deepEqual(composeEffects({ "world3d/effekte/stimmungen.json": json }).issues, []), "kommt-noch": () => {},
   };
   let count = 0;
