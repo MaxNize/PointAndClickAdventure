@@ -35,3 +35,13 @@ test("FA-E-31: Der Platz behält die Fassung zum Ausblenden, fremde Materialien 
   seat.setLights([]);
   assert.deepEqual([foreign.version, own.version], [before[0], before[1]! + 1]);
 });
+
+test("FA-E-31: Geht ein Raum, vergisst der Platz auch fremdes Material, das nicht mehr in seiner Gruppe hängt", () => {
+  const seats = createSeats(), seat = seats.take("a", "free"), own = seat.library.get("eisen-matt"), foreign = own.clone() as NodeMaterial;
+  seat.prepare(new Mesh(undefined, own));
+  seat.prepare(new Mesh(undefined, foreign));
+  seats.give("a");
+  const before = [foreign.version, own.version];
+  seat.setLights([]);
+  assert.deepEqual([foreign.version, own.version], [before[0], before[1]! + 1]);
+});

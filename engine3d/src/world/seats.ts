@@ -28,8 +28,8 @@ export type Seat = {
   setLights(lights: readonly Light[]): void;
   /** Setzt die Oberflächen der GLB ein (`mat:<name>`, Graukästen haben keine) und bindet alles unter `root` an die Lampen. */
   prepare(root: Object3D): void;
-  /** Vergisst Materialien, die nicht dem Platz gehören. Aufrufen, bevor `root` freigegeben wird. */
-  forget(root: Object3D): void;
+  /** Vergisst fremde Materialien, die nicht dem Platz gehören: die unter `root` oder alle. Mit `root` aufrufen, bevor es freigegeben wird. */
+  forget(root?: Object3D): void;
 };
 
 export type Seats = {
@@ -37,7 +37,7 @@ export type Seats = {
   take(room: string, kind: SeatKind): Seat;
   /** Platz eines Raums, der sitzt */
   of(room: string): Seat | undefined;
-  /** Der Raum steht auf, sein Platz wartet auf den nächsten. */
+  /** Der Raum steht auf, sein Platz vergisst alles Fremde und wartet auf den nächsten. */
   give(room: string): void;
   /** Freier Platz, notfalls ein neuer. Er gehört niemandem und ist beim nächsten `take` derselben Art dran. */
   spare(kind: SeatKind): Seat;
@@ -67,7 +67,10 @@ function createSeat(id: number, kind: SeatKind): Seat {
       library.apply(o);
       eachMaterial(o, (m) => { if (!bound.has(m)) { (m as Material & { lightsNode?: LightsNode }).lightsNode = node; bound.add(m); } });
     },
-    forget(o) { eachMaterial(o, (m) => { if (!isKept(m)) bound.delete(m); }); },
+    forget(o) {
+      const drop = (m: Material) => { if (!isKept(m)) bound.delete(m); };
+      if (o) eachMaterial(o, drop); else bound.forEach(drop);
+    },
   };
 }
 
@@ -90,6 +93,7 @@ export function createSeats(): Seats {
       const seat = taken.get(room);
       if (!seat) throw new Error(`seats.empty: „${room}“ hat keinen Platz`);
       taken.delete(room);
+      seat.forget(); // auch, was ein Paket schon aus der Gruppe genommen hat
       free.push(seat);
     },
     spare(kind) {

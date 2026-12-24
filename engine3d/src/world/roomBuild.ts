@@ -38,8 +38,23 @@ function groupOf({ frame }: Room3D): Group {
   return group;
 }
 
-export function buildRoom({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, { between, looks, onHit, usesOf }: RoomBuildDeps): BuiltRoom {
-  const group = groupOf(world), things = noFurnishings(), placed = new Map<string, LoadedAsset>(), borrowed: { mesh: Mesh; material: Mesh["material"] }[] = [];
+/** Was der Aufbau hinstellt und `free` wieder wegnimmt, auch wenn er mittendrin scheitert */
+type Site = { group: Group; things: Furnishings; /** Türflügel, die sich mit diesem Raum verwandeln */ borrowed: { mesh: Mesh; material: Mesh["material"] }[] };
+
+/** Wirft der Aufbau, ist danach alles wieder weg. Den Platz gibt die Bühne zurück. */
+export function buildRoom(plan: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, deps: RoomBuildDeps): BuiltRoom {
+  const site: Site = { group: groupOf(plan.world), things: noFurnishings(), borrowed: [] };
+  const free = () => {
+    // Eine Tür kann stehen bleiben, die Verwandlung gehört aber diesem Raum.
+    for (const { mesh, material: before } of site.borrowed) { mesh.material = before; delete mesh.userData.change; }
+    deps.between.leave(plan.id);
+    freeTree(site.group, site.things.held);
+  };
+  try { return { ...site.things, seat, ...assemble(plan, assets, seat, deps, site), free }; } catch (e) { free(); throw e; }
+}
+
+function assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, { between, looks, onHit, usesOf }: RoomBuildDeps, { group, things, borrowed }: Site): Pick<BuiltRoom, "room" | "apply"> {
+  const placed = new Map<string, LoadedAsset>();
   light(seat, world);
   seat.root.position.copy(group.position); seat.root.rotation.copy(group.rotation);
   if (!assets.has(`${id}-huelle`)) { const shell = PLAIN.includes(id) ? buildGreyShell(seat.kit, id, world.frame.height) : buildGreyOutline(world); seat.prepare(shell); group.add(shell); }
@@ -70,15 +85,7 @@ export function buildRoom({ id, def, world, frame, view }: RoomPlan, assets: Rea
   const changes = createChanges(world.changes, looks, { calm: calmMotion, base: group, node, asset: (a) => placed.get(a)?.root, material, changed: (mesh) => (between.seatOf(mesh) ?? seat).prepare(mesh) });
   const walkers = createWalkers(world, frame, (a) => placed.get(a));
   return {
-    ...things, seat,
     room: { id, def, world, frame, view, group, drives, changes, walkers, node, asset: (a) => placed.get(a), targets },
     apply(dtSec) { move(); play(); walkers.update(dtSec); walkers.apply(); changes.update(drives.changed); },
-    free() {
-      // Eine Tür kann stehen bleiben, die Verwandlung gehört aber diesem Raum.
-      for (const { mesh, material: before } of borrowed) { mesh.material = before; delete mesh.userData.change; }
-      between.leave(id);
-      seat.forget(group);
-      freeTree(group, things.held);
-    },
   };
 }

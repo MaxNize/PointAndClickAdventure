@@ -48,7 +48,10 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
 
   const add: Stage["add"] = (id, assets) => {
     if (rooms.has(id)) throw new Error(`stage.room-twice: „${id}“ steht schon`);
-    const wanted = plan(id), at = seats.take(id, kindOf(id)), made = buildRoom(wanted, assets, at, { between, looks, onHit, usesOf });
+    const wanted = plan(id), at = seats.take(id, kindOf(id));
+    let made: BuiltRoom;
+    // Scheitert der Aufbau, hat `buildRoom` schon aufgeräumt. Der Platz wartet dann auf den nächsten Versuch.
+    try { made = buildRoom(wanted, assets, at, { between, looks, onHit, usesOf }); } catch (e) { seats.give(id); throw e; }
     made.room.group.visible = false;
     lamps.add(at.root);
     scene.add(made.room.group);

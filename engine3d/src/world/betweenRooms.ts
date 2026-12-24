@@ -41,14 +41,15 @@ export function createBetween(content: ContentIndex, worlds: ReadonlyMap<string,
     if (!node) console.error(`stage.door-missing: „${name}“ fehlt im Asset „${id}“, die Tür öffnet sich nicht`);
     return { node, def, rest: node?.rotation.y ?? 0 };
   };
-  /** Hingestellt wird eine Kopie: Kommt der zweite Raum erst, wenn der erste schon wieder ging, braucht er das Asset, wie es geladen wurde. */
+  /** Meldet sich an, bevor es einrichtet: Scheitert das, räumt `leave` auch das halb Fertige weg. Hingestellt wird eine Kopie: Kommt der zweite Raum erst, wenn der erste schon wieder ging, braucht er das Asset, wie es geladen wurde. */
   const build = (world: Room3D, id: string, loaded: LoadedAsset | undefined): Standing | undefined => {
     const def = doors.get(id), built = loaded && copyAsset(loaded), asset = built ?? (def ? greyDoor(id, def) : buildSharedGrey(seats.shared.kit, worlds.values(), id));
     if (!asset) return undefined;
-    const { position, rotationY } = assetPose(world.frame, world.assets.find((a) => a.id === id)!), made: Standing = { ...noFurnishings(), asset, rooms: new Set(), ...(def && { door: leafOf(id, asset, def) }) };
+    const { position, rotationY } = assetPose(world.frame, world.assets.find((a) => a.id === id)!), made: Standing = { ...noFurnishings(), asset, rooms: new Set([world.id]), ...(def && { door: leafOf(id, asset, def) }) };
     asset.root.position.copy(position); asset.root.rotation.y = rotationY;
     asset.root.visible = false; // bis `show`
     root.add(asset.root);
+    standing.set(id, made);
     if (built) pour(asset, worlds.values(), made);
     furnish(asset, seatFor(id), made);
     return made;
@@ -59,7 +60,6 @@ export function createBetween(content: ContentIndex, worlds: ReadonlyMap<string,
       const s = standing.get(id) ?? build(world, id, assets.get(id));
       if (!s) return undefined;
       s.rooms.add(world.id);
-      standing.set(id, s);
       return s.asset;
     },
     leave(room) {

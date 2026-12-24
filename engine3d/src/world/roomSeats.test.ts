@@ -8,6 +8,7 @@ import { BoxGeometry, BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardM
 import { settleShaders } from "../render/sameShaders.ts";
 import { copyAsset, indexNodes, type LoadedAsset } from "./assets.ts";
 import { createRoomExit } from "./roomExit.ts";
+import type { Seat } from "./seats.ts";
 import { createStage } from "./stage.ts";
 import { content, worlds } from "./testWorld.ts";
 
@@ -114,4 +115,24 @@ test("FA-E-31: Geometrien gehen vor ihren Netzen, sonst blieben die Lagen vervie
   many.addEventListener("dispose", () => { order.push("Netz"); });
   freeTree(root);
   assert.deepEqual(order, ["Geometrie", "Netz"]);
+});
+
+/** Wirft beim Aufruf Nummer `last` von `prepare`, also mitten im Aufbau */
+const failing = (t: TestContext, seat: Seat, last: number) => { let calls = 0; const real = seat.prepare; return t.mock.method(seat, "prepare", (o: Object3D) => { if (++calls === last) throw new Error("kaputt"); real(o); }).mock; };
+for (const at of ["Raum", "Tür"]) test(`FA-E-31: Scheitert der Aufbau (${at}), sind Platz, Türen und Geometrien wieder frei, und der nächste Versuch gelingt`, (t) => {
+  quiet(t);
+  const scene = new Group(), stage = createStage({ scene: scene as never, content, worlds, assets: assetsOf(NEXT), rooms: [NEXT], onHit() {} }), spare = stage.seats.spare("free"), seat = at === "Tür" ? stage.seat("doors") : spare;
+  const drawn = () => { let n = 0; scene.traverse(() => { n++; }); return n; }, before = [drawn(), stage.seats.count, stage.rooms.size], assets = assetsOf(ROOM), freed = new Set<string>();
+  const own = worlds.get(ROOM)!.assets.filter(({ id }) => [...worlds.values()].filter((w) => w.assets.some((a) => a.id === id)).length === 1);
+  // Ein eigenes Stück und die Tür: Beide müssen ihre Geometrien melden, die Tür nur, wenn ihre Zählung wieder auf null steht.
+  for (const id of [own[0]!.id, DOOR]) { const root = assets.get(id)!.root, fresh = asset("holz-dunkel"); root.clear(); root.add(...fresh.root.children); (root.children[0] as Mesh).geometry.addEventListener("dispose", () => { freed.add(id); }); }
+  const mock = failing(t, seat, at === "Tür" ? 1 : own.length);
+  assert.throws(() => stage.add(ROOM, assets), /kaputt/);
+  mock.restore();
+  assert.deepEqual([drawn(), stage.seats.count, stage.rooms.size, stage.seats.of(ROOM)], [...before, undefined]);
+  assert.ok(freed.has(DOOR), "die Geometrie der Tür");
+  if (at === "Raum") assert.ok(freed.has(own[0]!.id), "die Geometrie des Raums");
+  assert.equal(stage.add(ROOM, assetsOf(ROOM)).id, ROOM);
+  stage.remove(ROOM);
+  assert.deepEqual([drawn(), stage.seats.count], before.slice(0, 2));
 });

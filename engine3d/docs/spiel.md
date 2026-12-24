@@ -38,7 +38,7 @@ Feste Ansichten für `npm run shot -- --scene game`: `standard`, `links`, `mitte
 
 | Teil | Datei | bekommt |
 |---|---|---|
-| Räume aufnehmen und freigeben | `src/world/stage.ts`, `add` und `remove` | baut einen Raum auf (`roomBuild.ts`), stellt seine Türen (`betweenRooms.ts`), gibt alles wieder her (`freeRoom.ts`). Im Spiel stehen alle Räume von Anfang an |
+| Räume aufnehmen und freigeben | `src/world/stage.ts`, `add` und `remove` | baut einen Raum auf (`roomBuild.ts`), stellt seine Türen (`betweenRooms.ts`), gibt alles wieder her (`freeRoom.ts`), auch wenn der Aufbau mittendrin scheitert. Im Spiel stehen alle Räume von Anfang an |
 | Raumplätze | `src/world/seats.ts` | Lampen und Materialien gehören einem Platz, er bleibt für den nächsten Raum stehen. `spare` legt einen im Voraus an |
 | GLB je Raum | `src/world/assetStore.ts` | zählt, welche Räume eine GLB brauchen, der letzte gibt sie her. Gezählt wird je Aufruf von `want`: Bricht das Vorladen ab, lädt weiter, worauf ein anderer Raum oder das Betreten desselben Raums wartet. Das Spiel lädt noch alles am Anfang (`loadBuilt`) |
 | Raum verlassen | `src/world/roomExit.ts`, `leave` | hält erst die Programme des Platzes fest (`src/render/keepPrograms.ts`), dann geht der Raum. Kommt er wieder, baut er nichts neu. `npm run check -- raumplätze` zählt das mit echten Räumen auf der Grafikkarte |

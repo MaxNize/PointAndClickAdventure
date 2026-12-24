@@ -51,7 +51,7 @@ export type Stage = {
   /** Wirft, wenn der Raum nicht steht. Wer nur Lage und Maße braucht, fragt `plan`. */
   room(id: string): StageRoom;
   plan(id: string): RoomPlan;
-  /** Setzt einen Raum auf einen Platz seiner Art, unsichtbar. Er braucht frisch geladene oder kopierte Assets: Der Aufbau ändert sie. */
+  /** Setzt einen Raum auf einen Platz seiner Art, unsichtbar. Er braucht frisch geladene oder kopierte Assets: Der Aufbau ändert sie, auch wenn er scheitert. Dann wirft es, und alles ist wieder frei. */
   add(id: string, assets: ReadonlyMap<string, LoadedAsset>): StageRoom;
   /** Gibt einen Raum samt Puffern frei, sein Platz bleibt mit allen Programmen. Pakete müssen ihn vorher losgelassen haben, und nur `leave` (roomExit.ts) hält vorher seine Programme fest. */
   remove(id: string): void;
