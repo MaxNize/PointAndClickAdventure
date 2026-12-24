@@ -16,6 +16,18 @@ test("FA-E-33: das Sammelprogramm im Paket hat noch jede Stelle, die geändert w
   assert.match(code, /let baseAlpha = mix\(.*, settled\);/);
 });
 
+test("FA-E-33: am bewegten Umriss gilt die weitere Grenze, sonst die des Pakets", () => {
+  const code = sharpenStill(chunk!)!;
+  // Ohne Bewegung oder ohne Tiefensprung ist `outline` 0, dann bleibt die Begrenzung des Pakets stehen.
+  assert.match(code, /let outline = depthStep \* smoothstep\([\d.]+, [\d.]+, speed\)/);
+  assert.match(code, /mix\(clipToAABB\(mean, extents, historyYcc\), clamp\(historyYcc, boxMin, boxMax\), outline\)/);
+  // Beide Glättungen laufen vor der Stelle, die ihr Ergebnis braucht, und keine im Stand.
+  assert.ok(code.indexOf("let edge = alongEdge(tensor);") < code.indexOf("let historyYcc"));
+  assert.match(code, /let bare = .* \* \(1\.0 - still\);/);
+  assert.ok(code.indexOf("current = mix(current, sum / total, bare * clear);") < code.indexOf("let result = mix(rectifiedHistory, current, alpha);"));
+  assert.ok(!/NaN|undefined/.test(code.slice(code.indexOf("fn alongEdge"), code.indexOf("fn alongEdge") + 20000)));
+});
+
 test("FA-E-33: ein fremdes Programm bleibt, wie es ist, und wird gemeldet", (t) => {
   assert.equal(sharpenStill("fn main() {}"), undefined);
   const made: string[] = [], report = t.mock.method(console, "error", () => {});
