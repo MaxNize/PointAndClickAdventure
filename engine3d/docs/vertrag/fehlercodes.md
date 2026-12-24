@@ -116,14 +116,14 @@ Schritte `room3d` und `licht`, Regeln in [licht.md](licht.md).
 |---|---|
 | `light.look-missing` | Der Raum hat eine `lights.json` oder Lampen, aber kein `look` |
 | `light.position-missing` | Lampe ohne Ort |
+| `light.shadow-missing` | Der Raum hat ein `look`, aber kein Hauptlicht: In `lights.json` hat keine Lampe `shadow` |
+| `light.file-wrong` | Lampe steht nicht in `lights.json` und ist kein Blitz eines Effekts. Im Spiel bliebe sie aus |
 | `light.dim-unknown` | `look.dim` nennt eine Lampe, die es nicht gibt |
-| `light.with-unknown` | `with` nennt keine passende Lampe |
-| `light.seat-unknown` | `seat` nennt keine passende Lampe |
+| `light.with-unknown`, `light.seat-unknown` | `with` oder `seat` nennt keine passende Lampe |
 | `light.slots-full` | Mehr Lampen in Echtzeit, als es Plätze gibt |
 | `light.shadow-unseated` | Lampe mit `shadow`, die gar nicht in Echtzeit rechnet |
 | `light.missing` | Gebackene Lichtdatei fehlt |
-| `light.stale` | Gebackenes Licht passt nicht mehr zum Raum |
-| `light.draft` | Gebackenes Licht ist nur ein Entwurf |
+| `light.stale`, `light.draft` | Gebackenes Licht passt nicht mehr zum Raum, oder es ist nur ein Entwurf |
 | `light.large` | Lichtdatei über 10 MB (Hinweis) |
 
 ## Prüfung: Effekte
