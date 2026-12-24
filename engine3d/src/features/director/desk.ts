@@ -1,0 +1,100 @@
+// Kamerapult: Wer die Kamera führen will (Dialog, Auffaltung, Theaterstück, Finale), nimmt sich hier einen Platz und fährt
+// oder schneidet von dort. Ohne Platz gilt die Folgekamera. Reine Rechnung ohne Szene, Anleitung: docs/kamera.md.
+import type { Vector3 } from "three";
+import { CatmullRomCurve3, MathUtils } from "three";
+import type { CameraGoal } from "../../world/viewCamera.ts";
+
+/** Was das Bild außer der Kamera zeigt. `focus`: Punkt in der Welt, der scharf ist. `blur`: Stärke der Unschärfe, 0 aus. */
+export type Look = { focus?: Vector3 | undefined; blur: number; exposure: number; letterbox: number };
+export type Shot = CameraGoal & Partial<Look>;
+export type Frame = CameraGoal & Look;
+/** Fest oder je Bild neu gerechnet, dann folgt die Kamera dem, was sich bewegt. */
+export type ShotSource = Shot | (() => Shot);
+
+export type Move = {
+  to: ShotSource;
+  sec: number;
+  /** Zwischenpunkte der Kamera in der Welt */
+  via?: readonly Vector3[];
+  ease?: (x: number) => number;
+};
+
+export type Claim = {
+  /** Die Kamera hört gerade auf diesen Platz, nicht auf einen mit höherem Rang. */
+  readonly active: boolean;
+  /** Die letzte Fahrt ist am Ziel. */
+  readonly arrived: boolean;
+  /** Fahrt vom jetzigen Bild aus */
+  move(move: Move): void;
+  /** Harter Schnitt */
+  cut(to: ShotSource): void;
+  /** Gibt die Kamera zurück: nach `sec` Sekunden Fahrt, mit 0 als Schnitt. Danach ist der Platz verbraucht. */
+  release(sec?: number): void;
+};
+
+export type Desk = {
+  /** Platz mit Rang. Der höchste gewinnt, bei Gleichstand der jüngste. Dialog 10, Szenen 20, Auffaltung 30, Vergleich 40. */
+  claim(name: string, rank: number): Claim;
+  /** Name des Platzes, der gerade führt */
+  readonly owner: string | undefined;
+  /** Alles vergessen, z. B. weil eine Türfahrt die Kamera übernimmt. Alte Plätze sind verbraucht. */
+  reset(): void;
+  update(dt: number): Frame;
+};
+
+export const smooth = (x: number) => { const t = MathUtils.clamp(x, 0, 1); return t * t * (3 - 2 * t); };
+/** Kommt sofort in Schwung und läuft lange aus, für das Nachgleiten nach einem Schnitt */
+export const glide = (x: number) => 1 - (1 - MathUtils.clamp(x, 0, 1)) ** 3;
+
+const read = (s: ShotSource): Frame => ({ blur: 0, exposure: 1, letterbox: 0, ...(typeof s === "function" ? s() : s) });
+
+/** Bild zwischen zweien. Ein fehlender Schärfepunkt übernimmt den des anderen, sonst risse die Schärfe beim Blenden. */
+export function between(a: Frame, b: Frame, k: number, position = a.position.clone().lerp(b.position, k)): Frame {
+  const mix = (x: number, y: number) => MathUtils.lerp(x, y, k), [fa, fb] = [a.focus ?? b.focus, b.focus ?? a.focus];
+  return {
+    position, target: a.target.clone().lerp(b.target, k), fov: mix(a.fov, b.fov), focus: fa && fb && fa.clone().lerp(fb, k),
+    blur: mix(a.blur, b.blur), exposure: mix(a.exposure, b.exposure), letterbox: mix(a.letterbox, b.letterbox),
+  };
+}
+
+type Run = { from?: Frame; to: ShotSource; t: number; sec: number; via: readonly Vector3[]; ease(x: number): number };
+
+/** `follow` liefert das Bild der Folgekamera und wird jedes Bild gefragt. */
+export function createDesk(follow: () => Shot): Desk {
+  type Seat = { name: string; rank: number; run?: Run };
+  let seats: Seat[] = [], back: Run = { to: follow, t: 0, sec: 0, via: [], ease: smooth }, now = read(follow);
+  const top = () => seats.reduce<Seat | undefined>((best, s) => (s.run && (!best || s.rank >= best.rank) ? s : best), undefined);
+
+  const play = (run: Run, dt: number): Frame => {
+    run.t += dt;
+    const to = read(run.to), x = run.sec > 0 ? run.t / run.sec : 1;
+    if (!run.from || x >= 1) return to;
+    const k = run.ease(x), way = run.via.length ? new CatmullRomCurve3([run.from.position, ...run.via, to.position], false, "centripetal").getPointAt(k) : undefined;
+    return between(run.from, to, k, way);
+  };
+
+  return {
+    get owner() { return top()?.name; },
+    claim(name, rank) {
+      const seat: Seat = { name, rank };
+      seats.push(seat);
+      const used = () => seats.includes(seat);
+      return {
+        get active() { return top() === seat; },
+        get arrived() { return !seat.run || seat.run.t >= seat.run.sec; },
+        move({ to, sec, via = [], ease = smooth }) { if (used()) seat.run = { from: now, to, t: 0, sec, via, ease }; },
+        cut(to) { if (used()) { if (!top() || top()!.rank <= seat.rank) now = read(to); seat.run = { to, t: 0, sec: 0, via: [], ease: smooth }; } },
+        release(sec = 1.2) {
+          const led = top() === seat;
+          seats = seats.filter((s) => s !== seat);
+          if (!led) return;
+          // Führt danach ein anderer Platz, fährt dessen Bild von hier aus weiter, sonst die Folgekamera.
+          const next = top(), run: Run = { to: next?.run?.to ?? follow, t: 0, sec, via: [], ease: smooth, ...(sec > 0 && { from: now }) };
+          if (next) next.run = run; else back = run;
+        },
+      };
+    },
+    reset() { seats = []; back = { to: follow, t: 0, sec: 0, via: [], ease: smooth }; now = read(follow); },
+    update(dt) { return (now = play(top()?.run ?? back, dt)); },
+  };
+}

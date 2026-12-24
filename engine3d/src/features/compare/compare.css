@@ -1,0 +1,15 @@
+/* Vergleich zwischen Zeichnung und Raum. Der Schnitt liegt bei `--share`, gesetzt in slider.ts. */
+.compare { position: absolute; inset: 0; overflow: hidden; cursor: ew-resize; touch-action: none; }
+.compare__drawing { position: absolute; inset: 0; background: #0c0608; clip-path: inset(0 calc(100% - var(--share, 0) * 100%) 0 0); }
+.compare__drawing > svg { display: block; width: 100%; height: 100%; }
+.compare__bar { position: absolute; top: 0; bottom: 0; left: calc(var(--share, 0) * 100%); width: max(4px, calc(var(--u) * 8)); translate: -50% 0; background: linear-gradient(90deg, #7a4a24, #ffe2a0 42%, #c99550 60%, #5b3218); box-shadow: 0 0 0 var(--hair) #2b150c, 0 0 calc(var(--u) * 26) rgb(8 3 3 / 0.7); outline: 0; }
+.compare__knob { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: max(40px, calc(var(--u) * 68)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #ffeebb, #d19c50 52%, #8d5729); box-shadow: 0 0 0 max(1px, calc(var(--u) * 2)) #2b150c, inset 0 0 0 calc(var(--u) * 5) #ffe9b0a0, var(--drop); }
+.compare__knob::before { content: ""; position: absolute; inset: 24%; background: #3a1a12; clip-path: polygon(0 50%, 34% 14%, 34% 40%, 66% 40%, 66% 14%, 100% 50%, 66% 86%, 66% 60%, 34% 60%, 34% 86%); }
+.compare__bar:focus-visible .compare__knob { outline: max(2px, calc(var(--u) * 4)) solid #fff0c4; outline-offset: max(2px, calc(var(--u) * 4)); }
+.compare__sign { position: absolute; top: calc(var(--u) * 100); padding: 0.26em 1em 0.36em; font-size: max(16px, calc(var(--u) * 30)); font-weight: 700; line-height: 1.2; color: #3a1a12; background: linear-gradient(#fffaf0, #e9d5a9); border-radius: 0.24em; box-shadow: inset 0 0 0 max(1px, 0.05em) #fffaf0, inset 0 0 0 max(2px, 0.1em) #7c2f22b0, 0 0 0 max(1px, 0.05em) #2b150c, var(--drop); pointer-events: none; }
+.compare__sign--left { right: calc(100% - var(--share, 0) * 100% + var(--u) * 34); }
+.compare__sign--right { left: calc(var(--share, 0) * 100% + var(--u) * 34); }
+/* Links der Mitte, dort steht der Schieber am Anfang. Zieht ihn jemand darüber, liegt der Hinweis obenauf (Reihenfolge in slider.ts). */
+.compare__hint { position: absolute; left: 25%; bottom: calc(var(--u) * 26); translate: -50% 0; padding: 0.3em 1em 0.4em; font-size: max(14px, calc(var(--u) * 21)); font-style: italic; white-space: nowrap; color: var(--text); background: rgb(20 14 16 / 0.72); border-radius: 0.4em; pointer-events: none; }
+/* Beide Bilder ohne Beiwerk */
+.game3d:has(.compare) :is(.inventory, .hover-label, .hand-item, .speech-bubble) { visibility: hidden; }
