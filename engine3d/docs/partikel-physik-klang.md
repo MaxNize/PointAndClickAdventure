@@ -1,0 +1,78 @@
+# Partikel, Physik und Klang
+
+Bildstimmung, Verwandlung, Flüssigkeit und Hitzeflimmern stehen in [effekte.md](effekte.md).
+
+## Effekte (`src/features/effects`)
+
+Was es gibt, steht in `world3d/<raum>/emitters.json`, wie es aussieht, in einer Datei je Effekt. Ort und Richtung liefert der Knoten `emit:<name>` der GLB: Die Teilchen fliegen in seine Richtung +Z, so setzt sie `kit.marker("emit", name, ort, richtung)`. Fehlt die GLB noch, gilt der Ersatzpunkt in `greyPoints.json`.
+
+| `effect` | `rate` | Knoten |
+|---|---|---|
+| `sparks` | Funken je Sekunde. Mit `phase` und `burst` stattdessen `count` Funken je Schlag | Mitte der Schlagfläche |
+| `squeak` | Stöße je Sekunde | Mitte des quietschenden Kopfs |
+| `steam` | Schwaden je Sekunde | Austritt, Richtung des Strahls |
+| `embers` | Glutpunkte je Sekunde | Mitte des Glutbetts, Richtung des Zugs |
+| `flame` | **Breite des Feuers in m**, die Höhe ist etwa das 1,25-fache. Beim Anfachen schlägt es 4 s lang hoch (`surge`) | Mitte des Glutbetts, auf den Kohlen |
+| `water` | Spritzer je Sekunde am Aufschlag eines Strahls, dazu Ringe und Lichtnetz (Kaustik) auf dem Grund. `color` tönt | auf dem Wasserspiegel, Richtung hoch und vom Becken weg |
+| `drip` | Tropfen je Sekunde. Sie fallen auf die erste Fläche unter dem Knoten und zerspringen | Tropfkante |
+| `firework` mit `burst` | **Halbmesser der Blüte in m**, `count` Sterne | Mitte der Blüte, Richtung des Aufstiegs. Start darunter auf dem Boden, ferne Raketen vom See |
+| `firework` ohne `burst` | Wunderkerze: Funken je Sekunde | Fuß des Drahts, Richtung des Drahts |
+| `dust` | Teilchen je m³ im ganzen Raum | beliebig |
+| `heat` | Stärke des Flimmerns, dazu `size`, `offset`, `rest`. Steht in `effekte.json`, siehe [Effekte](effekte.md#hitzeflimmern) | Fuß der heißen Luft |
+
+- **Zeit statt Bildrate:** Der Hauptprozessor schreibt ein Teilchen nur bei der Geburt und beim Aufprall (`ballistics.ts`), dazwischen rechnet das Vertex-Programm. Stöße kommen genau zum Zeitpunkt der Phase, auch mitten im Bild.
+- **Blitz:** Ein Effekt mit `burst` bringt sein Licht mit. Farbe, Stärke und Reichweite stehen unter `lights.<name>` in `emitters.json`. Wer die Lichter des Raums baut, lässt Einträge aus, die wie ein Effekt mit `burst` heißen.
+- **Feuerwerk:** `burst.at` ist der Start, die Blüte kommt 0,6 s später (`RISE` in `shells.ts`), darauf sitzt der Klang. Alle Raketen und die Wunderkerze eines Raums teilen sich eine Lampe (`lamp` in `types.ts`), ihre Werte stehen unter `lights.feuerwerk-1`. Die Formen (Kugel, Ringe, Weide, Kreuzschlag) wechseln je Schuss. Eine Phase beginnt bei 0, ein Start genau bei 0 fiele in der ersten Runde aus, deshalb `0.001`.
+- **Eigener Durchgang:** Alles außer Staub und heißer Luft zeichnet `overlay.ts` nach der Bildkette. Im Hauptpass würde Rauch Normale und Bewegung überschreiben. Leuchten (Bloom) gibt es dort nicht, der Lichthof steckt im Effekt selbst.
+- **Staub** liegt im Hauptpass und nimmt nur Lichter mit `castShadow` voll an. Mehr Lichtbahnen heißt also: mehr Lichter mit Schatten, keine Änderung am Staub.
+- **Neuer Effekt:** eine Datei mit einer `EffectFactory` (`types.ts`) und eine Zeile in `registry.ts`. Funkelnde Sterne: `glowingMaterial` mit eigener `color`. Aufprall: `flightLegs`, die weiteren Abschnitte bekommt `spawn` als `later`. Nasses: `wet.ts`.
+- **Unsichtbare Räume** rechnen nichts. Kommt ein Raum zurück, holen die Effekte nach, was noch leben würde.
+
+```
+npm run series -- --query "room=werkstatt&flags=werkstatt.presse-repariert" --view "7.5,1.3,3.4>7,0.75,0.7@38" --step 4
+npm run bench -- --scene game --case "aus=room=werkstatt&effects=0;an=room=werkstatt"
+```
+
+Bewegung beurteilt man an einer Folge, nie an einem einzelnen Bild. `series` zeigt acht Bilder im Abstand von 83 ms, dazwischen laufen echte 60 Bilder je Sekunde.
+
+## Physik (`src/features/physics`)
+
+In der Werkstatt rechnet Rapier die 54 Zahnräder in der Glaskugel, das Rad, das in die Schale rutscht, und die Kette mit Lasthaken. Es läuft in einem eigenen Faden (`worker.ts`), damit kein Bild darauf wartet, und nur, solange sich etwas bewegt.
+
+- **Anstöße:** Kurbeln (`interactionStarted` am Spender) spielt den Clip `kurbeln`, wenn dabei ein Zahnrad ins Inventar kam, sonst `klonk`. Die Kette schwingt beim Eintreten und zittert bei jedem Schlag der Presse. Stärken stehen in `index.ts` und `crank.ts`.
+- **Maße** kommen aus `assets-src/spender/layout.ts` und `assets-src/kette/layout.ts`. Wer dort etwas ändert, startet danach die Tests.
+- **Ohne Browser prüfen:** `simulate.ts` ist der Rechenfaden ohne Faden, die Tests schicken ihm dieselben Nachrichten.
+
+## Klang (`world3d/<raum>/sounds.json`)
+
+Alle Klänge rechnet der Code (`src/features/sound/blocks`), es gibt keine Tondateien. Ein neuer Raum braucht nur eine `sounds.json`. Anhören: `npm run dev`, dann `http://127.0.0.1:5301/klang.html` (Hörproben mit allen Bausteinen).
+
+```json
+{ "schemaVersion": 1,
+  "signals": { "klang-licht": { "when": { "flag": "buehne.scheinwerfer-an" }, "drives": [{ "do": "sound", "sound": "licht-an" }] } },
+  "sounds": {
+    "hall": { "sound": "hall-theater", "gain": 0.3 },
+    "boden": { "sound": "boden-teppich", "gain": 0.6 },
+    "licht-an": { "sound": "scheinwerfer-an", "node": "hotspot:hotspot-scheinwerfer", "gain": 0.9 } } }
+```
+
+`sound` nennt den Baustein. Seine Art und der Schlüssel entscheiden, wann er erklingt (`loop` ist deshalb nicht nötig):
+
+| Art des Bausteins | erklingt |
+|---|---|
+| Dauerklang (`brunnen`, `raumton-…`) | solange ein Drive ihn anschaltet, ohne Drive immer. Mit `phase` folgen Lautstärke und Tempo der Drehzahl |
+| Geräusch mit `phase` und `at` | an diesen Stellen jeder Umdrehung |
+| Geräusch, das ein Drive nennt | einmal, wenn der Drive angeht. Nicht beim Betreten des Raums |
+| anderes Geräusch | auf Zuruf, der Schlüssel ist der Name: `<ziel>-<verb>` (`use`, `take`, `open`), `<ziel>-<gegenstand>`, `<ziel>`, eine Zwischensequenz (`applaus`), eine Figurenanimation (`fegen`), `nehmen` oder `nehmen-<gegenstand>`, `tuer-auf`, `tuer-zu`. Der genauere Name gewinnt |
+| Schritt (`boden-…`) | Schlüssel `boden` überall, `boden-erhoeht` auf Podest und Treppe (`frame.floor` über 10 cm), jeder andere nur auf den Körpern seines `node` oder Assets (`gitterroste`) |
+| `hall-…`, `musik-…` | je Raum höchstens einer. `gain` ist beim Hall der Anteil am Klang |
+
+- **Ort:** `node`, sonst der Hotspot oder das Asset, mit dessen ID der Schlüssel beginnt (`uhr-tick` → `uhr`). Ohne Ort klingt es überall.
+- **Nebenan:** Räume, die ein Ausgang verbindet, sind dumpf zu hören, aber nur Klänge mit Ort. Bei offener Tür wird es heller.
+- **Phasen:** `klang-werk` spiegelt die Phase eines Assets. Gibt es die echte Phase, in `sounds.json` auf sie umstellen und die Kopie löschen. Weichen die Werte ab, wird der Test rot.
+- **Takt eines Clips:** Heißt eine Phase wie eine Clip-Schleife im Raum (`zucken`, Drehzahl 60 geteilt durch die Länge des Clips), zählt die Stelle im Clip. So rastet der Vogel hörbar, wenn er zuckt, auch nach erneutem Betreten.
+- **Höchstmenge erreicht:** `<ziel>-<verb>-voll` ersetzt das Geräusch des Griffs, wenn der Kern den Gegenstand ablehnt (`hotspot-spender-use-voll`).
+- **Offener Durchgang:** Türen mit `open` in `base.json` haben kein `tuer-auf` und `tuer-zu`.
+- **Bewegung und Schlag:** Beginnt ein Geräusch mit einer Bewegung, steckt die Verzögerung im Baustein (`schalter-schlag`: 0,33 s, `schachtklappe`: Riegel bei 0 s, Klappe bei 0,34 s). `rooms.test.ts` vergleicht mit den Federn und Takten der Assets.
+- **Pegel:** `npm run check -- klang` mischt jeden Raum im `OfflineAudioContext`, alles gleichzeitig. Bei Lautstärke 0,7 darf die Begrenzung nicht eingreifen.
+- **Bedienung:** `ctx.settings.set({ muted, volume, music })`, `volume` von 0 bis 1. Alle drei bleiben über einen Neustart erhalten. Vor dem ersten Klick gibt es keinen Ton.

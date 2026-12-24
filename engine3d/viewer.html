@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Asset-Betrachter</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body { margin: 0; height: 100%; background: #160d14; color: #f0d9b8; font: 13px/1.6 system-ui, sans-serif; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      #panel { position: fixed; right: 12px; top: 12px; display: grid; gap: 2px; padding: 8px 12px; background: #160d14cc; border-radius: 6px; max-height: 90vh; overflow: auto; }
+      #panel:empty, #original:empty { display: none; }
+      #original { position: fixed; left: 12px; top: 12px; width: 30vw; height: 45vh; background: #42243a; border-radius: 6px; overflow: hidden; }
+      #original svg { width: 100%; height: 100%; }
+      #info { position: fixed; left: 12px; bottom: 10px; white-space: pre-wrap; text-shadow: 0 1px 3px #000; }
+    </style>
+  </head>
+  <body><canvas id="view"></canvas><div id="original"></div><div id="panel"></div><div id="info"></div><script type="module" src="/src/viewer/main.ts"></script></body>
+</html>

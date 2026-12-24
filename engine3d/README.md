@@ -1,0 +1,52 @@
+# Das Kabinett der Kunststücke in 3D
+
+Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vier Säle an einer runden Halle. Engine und Demo werden unverändert benutzt.
+
+| Befehl | Wirkung |
+|---|---|
+| `npm install` | Pakete laden (Node ab 22.18) |
+| `npm run dev` | Das Spiel auf `http://127.0.0.1:5301/`, anderer Port mit der Umgebungsvariable `PORT` |
+| `npm run assets` | geänderte Assets aus `assets-src` nach `assets-out` bauen, siehe [docs/assets-bauen.md](docs/assets-bauen.md) |
+| `npm run sheet -- <asset>` | Kontaktblatt eines Assets neben dem Original-SVG, mit `--times` mehrere Augenblicke eines Clips |
+| `npm run silhouette -- <figur>` | Umriss einer Figur gegen die drei Ansichten im SVG, siehe [docs/figuren-bauen.md](docs/figuren-bauen.md) |
+| `npm run shot` | Bildschirmfotos, siehe [docs/bilder-und-messen.md](docs/bilder-und-messen.md) |
+| `npm run series` | Bildfolge auf einem Blatt, um Bewegung zu beurteilen, siehe [docs/partikel-physik-klang.md](docs/partikel-physik-klang.md) |
+| `npm run licht` | indirektes Licht der Räume rechnen, nach `npm run assets`, siehe unten |
+| `npm run bench` | GPU-Messung der Probeszene, siehe [docs/bilder-und-messen.md](docs/bilder-und-messen.md#leistung-messen) |
+| `node tools/bench/hauptpass.mjs` | Teile des Hauptpasses einzeln abschalten, Bild vergleichen oder GPU-Zeit messen, siehe [docs/hauptpass.md](docs/hauptpass.md#was-der-hauptpass-überspringt) |
+| `npm run vergleich` | Vorher-nachher-Bilder aller Räume, siehe [docs/bilder-und-messen.md](docs/bilder-und-messen.md#vergleichsbilder) |
+| `npm run content3d` | `content3d/` neu ableiten, siehe [docs/inhalt-und-raeume.md](docs/inhalt-und-raeume.md) |
+| `npm run e2e` | Kapitel mit echten Mausklicks durchspielen, siehe [docs/spiel.md](docs/spiel.md) |
+| `npm run e2e:oberflaeche` | Bilder von Titel, Menü, Dialog, Saum, Inventar, Ansehen, Ton, Vergleich, Grafikmenü, Leistungsanzeige und Hilfe, dazu Schildchen und Menüs in allen fünf Räumen, prüft Ränder, Schriftgröße, den Weg nur mit Tasten und dass kein Wasser durch Figuren scheint |
+| `npm run e2e:figuren` | Lio läuft gerade, um Ecken, hält an und wendet. Rot, wenn ein aufgesetzter Fuß rutscht. `--shots <ordner>` speichert den Gang als Bildstreifen |
+| `npm run e2e:schatten` | vergleicht das Bild mit Ruhekarten und mit ganz gezeichneten Schatten: Werkstatt, Presse, Türfahrt, Maschinenraum. `--backend webgl`, dazu die Tiefe jeder Schattenkarte. `--gegenprobe` muss rot werden |
+| `npm run e2e:laden` | misst die Zeit bis zum Titel und bis alle Räume bereit sind, dazu den längsten Halt in den 12 s dahinter und wie schnell „Eintreten“ reagiert (beide unter 300 ms, auf ausgelastetem Rechner sind es mehr), dann ein Klick auf eine Tür, deren Saal noch lädt. Rot, wenn er zu früh zu sehen ist oder die Fahrt etwas neu übersetzt |
+| `npm run e2e:effekte` | Bildstimmung: neutral bildgleich, ohne neue Programme, Klick trifft beim Schwanken. `-- --backend webgl` prüft WebGL2 |
+| `npm run e2e:nachziehen` | schaltet Licht vor stehender Kamera. Rot, wenn FSR danach länger am alten Bild hängt als das unveränderte Paket oder im Stand nicht schärfer ist. Nur WebGPU |
+| `npm run e2e:ziele` | misst in allen fünf Räumen, wie groß jedes Klickziel im Bild ist, mit Lio links, mittig und rechts. Rot, wenn eines nicht zu treffen oder schmaler als 24 Punkte ist |
+| `npm run check` | alle Prüfungen: Typen, Lint, Tests, `world3d/`, Assets, Figuren, Hauptpass, Klickregeln, Klangpegel. Einzeln: `npm run check -- tsc test`, ohne Browser und Grafikkarte: `npm run check -- --ohne-browser` |
+
+**Alias:** `@engine` zeigt auf `src/engine`, `@content` auf `content3d`, in Vite, TypeScript und Node. In Node: `node --import ./tools/lib/alias.mjs datei.ts`.
+
+**Prüfschritt einhängen:** eine Datei `tools/check/steps/<name>.mjs` anlegen, die `{ name, order, run({ root, strict }) }` exportiert, mit `browser: true`, wenn sie einen Browser braucht. `run` gibt `{ errors, warnings?, info? }` zurück. Vertrag und Beispiele stehen in `tools/check/run.mjs`. Mit `CHECK_STRICT=1` zählen Warnungen als Fehler.
+
+## Dokumentation
+
+| Datei | Inhalt |
+|---|---|
+| [inhalt-und-raeume.md](docs/inhalt-und-raeume.md) | `content3d/` und `world3d/`: was erzeugt wird, was man ändert, wie Räume zusammengesetzt sind |
+| [spiel.md](docs/spiel.md) | Aufbau von `src/`: Bühne, Figuren, Oberfläche, Klicktest |
+| [assets-bauen.md](docs/assets-bauen.md) | ein Asset bauen, dazu [assets-stoff.md](docs/assets-stoff.md) und [assets-materialien.md](docs/assets-materialien.md) |
+| [figuren-bauen.md](docs/figuren-bauen.md) | eine Figur bauen |
+| [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
+| [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md) |
+| [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |
+| [partikel-physik-klang.md](docs/partikel-physik-klang.md) | Funken, Dampf, Feuerwerk, Physik der Werkstatt, Klänge |
+| [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |
+| [bilder-und-messen.md](docs/bilder-und-messen.md) | Bildschirmfotos, Vergleichsbilder, Leistung messen |
+
+## Gebackenes Licht (`tools/licht`, `src/render/baked`)
+
+`npm run licht` rechnet für jeden Raum aus `src/features/light/rooms.ts`, was über Flächen kommt: Grundlicht mit Verdeckung, Abpraller, weiche Schatten. Ohne Browser und Grafik, Werkstatt rund vier Minuten, mit `--entwurf` eine. Ergebnis: `assets-out/licht/<raum>.{json,bin}`, nicht im Git. Nach `npm run assets` und nach Änderungen an Lampen neu laufen lassen.
+
+Ohne Datei gilt das Licht von vorher, `licht=alt` in der Adresse schaltet auch mit Datei dorthin zurück. Aufbau, Lampen, Einregeln und Vergleichsbilder: [docs/licht-und-bild.md](docs/licht-und-bild.md).

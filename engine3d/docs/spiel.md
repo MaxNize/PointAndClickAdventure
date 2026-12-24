@@ -1,0 +1,76 @@
+# Spiel
+
+Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `src/`.
+
+`src/app/startGame.ts` baut Welt, Eingabe und Bildschleife, `src/App3D.tsx` legt die Oberfläche darüber. Der Kern der Engine läuft unverändert, die Darstellung liest seinen Zustand und schickt Befehle.
+
+| Schalter in der Adresse | Werte |
+|---|---|
+| `quality` | Voreinstellung `mittel`, `hoch`, `ultra`. Ohne Angabe gilt, was gespeichert ist, sonst Hoch in 1440p mit FSR 0,57, bei WebGL2 Mittel in 1080p |
+| `gfx` | einzelne Einstellungen, z. B. `gfx=upscale:native,bloom:0,output:720p,fps:30`, siehe [Bildkette](bildkette.md#einstellungen). Vergleichsbilder immer mit `gfx=upscale:native` |
+| `backend` | `webgpu` (Vorgabe), `webgl` |
+| `room`, `flags`, `items` | Startraum in Ruhe mit diesem Stand, z. B. `?room=maschinenraum&flags=maschinenraum.laeuft`. `onEnter` läuft dann nicht |
+| `ui=0` | ohne Oberfläche, für Bilder |
+| `muster` | nur zum Messen: `aus` nimmt allen Oberflächen das Muster, `aus:ziegel,dielen` nur diesen, `ohne-griffe` rechnet weiter, liest aber kein Rauschen, siehe [Leistung messen](bilder-und-messen.md#leistung-messen) |
+| `schatten=immer` | jede Schattenkarte jedes Bild ganz neu statt nur das Bewegte, siehe [Bildkette](hauptpass.md#schatten) |
+| `raster=aus` | ohne das Rauschen gegen Farbstufen, siehe [Bildkette](bildkette.md#rauschen-gegen-farbstufen) |
+| `stimmung`, `ruhig=1` | feste Bildstimmung und „Bewegung verringern“, siehe [Effekte der Engine](effekte.md#schalter-in-der-adresse) |
+| `effects` | `0` schaltet alle Effekte aus, `sparks,steam` zeigt nur diese |
+| `figuren` | `dunkel`, `farbig`: geht vor der gespeicherten Wahl |
+| `leistung` | `1` zeigt die Leistungsanzeige, `0` nicht: geht vor der gespeicherten Wahl |
+| `physics=0` | Zahnräder in der Glaskugel und Kette stehen still |
+| `title=0` | ohne Titel, das Kapitel beginnt sofort. Mit `room` und `ui=0` gibt es nie einen Titel |
+
+Taste `G` öffnet das Grafikmenü (`src/ui/grafik`), auch im Titel. Was dort steht, wirkt sofort und bleibt nach dem Neuladen, siehe [Bildkette](bildkette.md#grafikmenü).
+
+Taste `L` zeigt oben links FPS, Frametime, CPU- und GPU-Zeit (`src/ui/leistung`), siehe [Bildkette](bildkette.md#leistungsanzeige).
+
+Taste `M` schaltet allen Ton stumm. Lautstärke und Musik stehen hinter dem Knopf mit dem Lautsprecher (`src/ui/toolbar`).
+
+Taste `V` schiebt die Zeichnung des Originals über den Raum. Das geht, solange niemand spricht und keine Szene läuft.
+
+Feste Ansichten für `npm run shot -- --scene game`: `standard`, `links`, `mitte`, `rechts`, `tuer` (die erste Tür), `tuer-<raum>` (die Tür dorthin), abgeleitet aus Größe und Standardkamera des Raums (`src/app/views.ts`), dazu frei `"x,y,z>x,y,z@fov"` in Metern des Raums.
+
+**Assets erscheinen einzeln.** Liegt `assets-out/<asset>.glb`, steht es in der Szene, sonst sein Graukasten samt Zuständen (`src/world/greyParts.ts`). Der Entwicklungsserver lädt neu, wenn eine GLB dazukommt. Ohne Klickkörper für jeden Hotspot oder wenn sie nicht lädt, meldet die Konsole einen Fehler, `shot` und `e2e` werden rot. Jede `tuer-*` braucht zusätzlich `pivot:tuerblatt` in der Angel (x = −0,55 bei negativem `leaf`, sonst +0,55), die Türfahrt dreht ihn um y bis `leaf`. `tuer-galerie` steht offen und braucht stattdessen `pivot:schleier`.
+
+**Hier docken die Teile an:**
+
+| Teil | Datei | bekommt |
+|---|---|---|
+| Materialien | `src/world/stage.ts`, `prepare` | setzt je Lichtgruppe eine eigene Bibliothek ein und ersetzt `mat:<name>` der GLB |
+| Figuren | `assets-src/<id>`, `world3d/figuren/<id>.json` | mehr nicht: Gibt es GLB und Angaben, ersetzt die Figur überall ihren Graukasten, siehe [docs/figuren-bauen.md](figuren-bauen.md), „Im Spiel“ |
+| Licht | `src/features/light` | je Raum nur Werte (`RoomLight`), siehe Kopf von `index.ts`. Figuren, Türen und Gegenstände (`shared`) haben feste Lichtplätze in Weltachsen, ein Raumwechsel blendet deren Werte über. `stage.setLights` baut Programme neu, also nur beim Laden |
+| Effekte | `src/features/effects` | siehe [Effekte](partikel-physik-klang.md) |
+| Physik | `src/features/physics` | siehe [Physik](partikel-physik-klang.md) |
+| Klang | `src/features/sound` | `events`: `phaseHit`, `footstep`, `interactionStarted`, `transit`. An und aus: `stage.active.drives.isOn("emitters", "funken")` |
+| Regie | `src/features/director`, `src/world/transit.ts` | läuft nach der Folgekamera und darf `ctx.camera` überschreiben, schreibt `ctx.view` |
+| Bildstimmung | `src/features/mood` | mischt Raum, Regeln und Antriebe, siehe [docs/effekte.md](effekte.md) |
+| Oberfläche | `src/ui`, `src/features/compare` | `src/ui` folgt den Klickregeln der Engine, Prüfschritt `klickregeln` |
+
+Ein Teil exportiert aus `src/features/<name>/index.ts` eine Funktion `Feature` (`src/world/context.ts`) als Vorgabe. `update({ dt, time })` läuft in jedem Bild, auch während der Türfahrt. Alle Teile starten vor dem ersten sichtbaren Bild und bekommen dabei `update` mit `dt` 0. Vor dem Titelbild entstehen nur die Programme des Startraums, die der übrigen Räume danach in kleinen Portionen (`src/world/warmup.ts`), auf Wunsch zuerst der hinter der angeklickten Tür. Zeichne deshalb beim Start nichts und füge später keine Lampen hinzu. `ctx.host.hold("grund")` hält die Uhr des Kerns an und sperrt Eingaben, bis die Rückgabe gerufen wird.
+
+**Titel und Übergang:** Der Titel (`src/ui/title`) zeigt den Ladestand, das Kapitel beginnt nach „Eintreten“. Ohne Zutun schwingen dann die Türen auf. Die Regie ersetzt den Übergang über `src/ui/title/gate.ts`. Der Kern steht, bis das Versprechen erfüllt ist:
+
+```ts
+const undo = titleGate.openWith(async (title) => { zeigeSvg(); title.clear(); await auffaltung(); });
+```
+
+**Aussehen:** `src/ui/styles` kleidet die Teile der Engine über `.game3d …` ein, die Engine bleibt unberührt. Farben und Maße stehen in `theme.css`: `--u` ist ein Bildpunkt bei 1920 × 1080, Schrift hat immer eine Untergrenze (`max(16px, …)`). Zeichen für Menü und Mauszeiger kommen aus `src/ui/icons.ts`.
+
+**Zeiger und Saum:** `src/ui/hover` tastet höchstens einmal je Bild und entscheidet in `aim.ts`, was Zeiger und Schild sagen. Der Saum (`src/render/highlight.ts`) zeichnet nur die Teile des Ziels als Maske, die Ausgabe der Bildkette liest sie im Rechteck des Ziels. Zu einem Klickkörper gehört, was im selben Asset in seinem Kasten liegt, auch wenn es ein Teil eines größeren Meshes ist. Assets brauchen dafür nichts Eigenes. Bei Figuren und Gegenständen gilt das ganze Modell.
+
+**Drehende Gegenstände:** `src/ui/items/studio.ts` legt neben jedes Bildchen der Engine (`svg[data-icon]`: Fach, Hand, Auswahl) eine kleine Leinwand. Der Renderer des Spiels zeichnet alle Gegenstände der Tasche in einem Durchgang, höchstens 30-mal je Sekunde, und liest das kleine Bild aus. Licht und Spiegelung stehen in `showcase.ts`. Geladen und übersetzt wird in Portionen, sobald der Titel drei Sekunden ruhig steht, sonst gleich nach der Auffaltung (`calm.ts`). Liegt schon etwas in der Tasche, wartet niemand auf den Titel. So lange warten auch die übrigen Säle. `part:halter` ist dort ausgeblendet. Fehlt die GLB, bleibt das SVG.
+
+**Vorwärmen:** Chromium übersetzt für Verläufe und Formen in CSS und SVG eigene Programme, beim ersten Auftauchen stand dafür das Bild bis zu 700 ms. `src/ui/warmUp.ts` stellt Fach, Menü, Tontafel, Schild und Vergleich deshalb einmal unsichtbar auf, Element für Element, noch beim Laden, während die Grafik den Startraum übersetzt. Danach trägt `<html>` das Attribut `data-warm-surface`, mit den Gegenständen auch `data-warm`. Die übrigen Säle übersetzen erst nach den Gegenständen (`warmup.after`), nur einer, vor dessen Tür schon jemand steht, wartet nicht. Wer ein Teil der Oberfläche mit neuen Verläufen baut, trägt es dort ein. Die Szene `erster-gegenstand` in `npm run e2e:oberflaeche` wird rot, wenn beim ersten Gegenstand noch ein Verlauf übersetzt wird.
+
+**„Eintreten“ reagiert sofort:** Was der Klick braucht, steht vorher bereit: Papiermodell samt erstem Bild (`director/unfold`), Mischpult und Tonausgang (`features/sound`, stumm bis zum ersten Klick). Neue Arbeit gehört nicht in den Klick und nicht in die ersten drei Sekunden des Titels. `npm run e2e:laden` misst beides.
+
+**Ansehen:** Schickt jemand `inspect`, öffnet `ItemView.tsx` den Gegenstand groß. Der Satz kommt weiter aus dem Kern. Das Modell liegt als Schicht in der Bildkette (`closeUp.ts`, `pipeline.addOverlay`), nicht auf einer eigenen Leinwand.
+
+**Vergleich:** `src/features/compare` folgt `settings.compare` (Anteil der Zeichnung, 0 ist zu). Offen steht die Uhr des Kerns, und die Kamera gleitet auf die Standardansicht. Die Zeichnung bauen die Teile der Engine aus `demo`: Tiefe, Ebenen und Gegenstände aus dem Original, Bedingungen und Flags aus dem laufenden Spiel. Figuren stehen, wo die Standardkamera ihre Füße zeigt, in der Größe der Zeichnung. `npm run e2e:oberflaeche -- --only vergleich-galerie` prüft einen Raum.
+
+**Tastatur:** `TargetList.tsx` legt für jedes Ziel und jeden Gegenstand einen unsichtbaren Knopf an. Er löst dieselben Mausereignisse aus, die Klickregeln gelten also unverändert. Die Tasten stehen im Spiel unter H.
+
+**Klickregeln:** `npm run check -- klickregeln` hängt im Browser die Oberfläche der Engine und die eigene nacheinander ein, schickt beiden dieselben Mausereignisse und vergleicht nach jedem Schritt Befehle, Menü, Hand, Sprechblase und Spielstand. Neue Lagen kommen in `CASES` in `e2e/rules.tsx`.
+
+**Klicktest:** `npm run e2e` (rund 2,5 Minuten) spielt Hauptweg und Nebenweg, `--only haupt|neben` nur einen. `--shots <ordner>` speichert ein Bild je Station. `--von 14 --bis 25` spielt nur diese Schritte (ab 1), `--raum werkstatt` nur die in diesem Raum, je Besuch auf einer eigenen Seite. Den Spielstand davor rechnet der Kern aus (`tools/content3d/sections.mjs`), am Ende muss der Stand im Browser dazu passen. `--query "quality=mittel&backend=webgl"` spielt mit WebGL2. Er liest nur, wo ein Ziel im Bild liegt, alles andere sind echte Klicks. Rot bei Konsolenfehlern, verfehlten Zielen, unerwarteten Fehlerereignissen und wenn die Grafik während einer Türfahrt Programme neu baut (dann stockt das Bild).

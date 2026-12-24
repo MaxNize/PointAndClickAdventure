@@ -1,0 +1,72 @@
+# Inhalt und Räume
+
+Woraus das Spiel besteht: `content3d/` sagt, was es gibt und was geschieht, `world3d/`, wie es in 3D aussieht und sich bewegt.
+
+## Inhalt (`content3d/`)
+
+`content3d/` ist der Engine-Inhalt der 3D-Fassung und wird vollständig erzeugt, aber eingecheckt. **Nie von Hand ändern**, der Test `derive` wird sonst rot. Quellen:
+
+- `demo`: das Original.
+- `tools/content3d/overlay.json`: jede Abweichung in Text und Logik. `alt` muss wörtlich zum Original passen. Unter `hotspotsNeu` stehen Klickziele, die es in der Demo nicht gibt, mit ihrem Rechteck in der Zeichnung.
+- `tools/content3d/grundriss.json`: jede Geometrie (begehbare Fläche, Standplätze, Kästen, unter `sequenzen` die Gänge der Zwischensequenzen in Dateireihenfolge). Verbindliche Fassung des Grundrisses.
+- `tools/content3d/eigene/`: ganze Dateien, die es in der Demo nicht gibt, im selben Aufbau wie `content3d/` (Figur Vita).
+
+**Fassungen (`spielfigur3d/`):** Der Inhalt selbst ist Lios Spiel mit Vita als Gast in der Rotunde. `tools/content3d/variants.mjs` leitet daraus zwei Fassungen ab, je eine Datei mit allen geänderten Inhaltsdateien, ebenfalls eingecheckt und nie von Hand geändert:
+
+- `vita.json`: Man spielt Vita. `ohne-gast.json` streicht sie als Gast, `spielfigur-vita.json` setzt `player` und ihre Texte. `loadGameContent().variants.get("vita")` liefert den fertigen Inhalt für `runtime.replaceContent`.
+- `lio-ohne-gast.json`: Lios Spiel ohne Gast. Gilt von selbst, solange `assets-out/vita.glb` fehlt, sonst stünde ein grauer Körper in der Rotunde.
+
+Danach `npm run content3d` und `npm run check -- test`. Die Tests spielen zwei Lösungswege durch: `content3d/walkthrough.json` (der originale) und `tools/content3d/nebenweg.json` (ohne Funkenpulver, Presse zuletzt, kleines Feuerwerk). Sie prüfen auch Randabstände, alle Laufwege die Verdeckung aus der Standardkamera, die Größe jedes Ziels im Bild und ob jede Tür von überall zu sehen ist.
+
+## Räume in 3D (`world3d/`)
+
+Ein Raum ist die Vereinigung aller Dateien in `world3d/<raum>/`. `base.json` hat Rahmen, Asset-Liste und Hotspots. **Wer etwas baut, legt eine eigene Datei daneben** (`presse.json`, `dampfmaschine.json`, `lights.json`, …) und fasst keine fremde an. Neue Dateien werden ohne Codeänderung gefunden. Schema: `src/world/schema.ts`, Prüfung: `npm run check -- room3d`.
+
+```json
+{ "schemaVersion": 1,
+  "phases": { "werk": { "part": "zahnrad-gross", "rpm": 5, "upSec": 3.5, "downSec": 5 } },
+  "motions": {
+    "rad-gross": { "type": "spin", "node": "pivot:rad-gross", "rpm": -5, "phase": "werk" },
+    "rad-klein": { "type": "geared", "node": "pivot:rad-klein", "from": "rad-gross", "ratio": -2 } },
+  "parts": {
+    "zahnrad-gross": { "drives": [{ "do": "motion", "motion": "rad-gross" }] },
+    "zahnrad-gross-steht": { "drives": [], "pair": "zahnrad-gross" } },
+  "hotspots": { "hotspot-hebel-a": { "grip": "anchor:griff-a", "lookAt": "anchor:griff-a" } } }
+```
+
+- **`frame`** (nur `base.json`): `position`, `rotationY` in beliebigen Grad und `height`. `outline` ist die konvexe Raumfläche in Einheiten des Grundrisses, `floor` nennt Flächen mit fester Höhe `h` oder Rampen `from`/`to` entlang y. Die erste passende gilt, daneben liegt der Boden auf 0. `frame.toWorld(p)` ohne Höhe steht auf diesem Boden.
+- **`cameras.standard`** (nur `base.json`) ist die Standardkamera des Raums. `follow` lässt sie Lio seitlich nachgleiten, mit `ahead` auch in die Tiefe. Dabei bleibt der Blickpunkt stehen, mit `ahead.target` fährt er mit. Rahmen und Standardkamera folgen `grundriss.json` (`rahmen`, `kamera`), ein Test vergleicht beide.
+- **`annex`** (nur `base.json`) ist ein Anbau, den Lio durch eine Wand betritt, etwa das Innere eines Gemäldes: `{ "bild": { "area": [[…]], "height": 5, "opening": { "from": [620, 0], "to": [1300, 0], "h": [0.22, 3.16] }, "camera": "im-bild", "yaw": 12 } }`. Es bleibt derselbe Raum mit einer begehbaren Fläche, nur Klicks und Kamera rechnen dort anders. `area` ist konvex, liegt außerhalb von `outline` und grenzt an die Wand mit der `opening` (Strecke im Grundriss, Höhen in Metern). Klicks gehen in beide Richtungen nur durch die Öffnung. `camera` nennt eine eigene Ansicht unter `cameras`, sie gilt, solange Lio in `area` steht (`viewAt`). Nur dort darf `ahead.from` negativ sein. `yaw` ist die Drehgrenze in Grad. Fehler: `room3d.annex-area`, `room3d.annex-opening`, `room3d.annex-camera`.
+- **`doors`** (nur `base.json`): je Ausgang aus `room.json` ein Eintrag `{ "asset": "tuer-werkstatt", "leaf": -100 }`. Eine Tür ist **ein** Asset, das in beiden Räumen steht, an derselben Stelle der Welt und mit einem Klickkörper je Seite. Vorn (+Z) ist die Seite, in die der Flügel um `leaf` Grad aufschlägt, der Ursprung liegt in der vorderen Wandfläche. `open`: steht immer offen, dann vergeht `pivot:schleier` statt `pivot:tuerblatt`. `side` im vorderen Raum nennt die Seite, auf der die Kamera kommt (1 rechts, −1 links). Lage und Werte folgen `tueren` in `grundriss.json`.
+- **Einmal je Schlüssel:** Steht `motions.rad-gross` in zwei Dateien, ist das ein Fehler. Nur Hotspots wachsen feldweise zusammen: `node` nennt `base.json`, `grip`, `lookAt` und `closeup` ergänzt, wer das Asset baut.
+- **Drehsinn:** positiv = gegen den Uhrzeigersinn, von vorn (+Z) gesehen, wie in three. Im SVG ist es umgekehrt: Ein Rad mit `rotate: 360` bekommt hier eine negative `rpm`.
+- **`phase`** ist ein Schwungrad mit Anlauf und Auslauf, `rpm` immer positiv. Mit `part` läuft es, solange das Teil sichtbar ist. Ohne `part` läuft es, solange ein `motion`-Drive eine seiner Bewegungen antreibt, und immer, wenn es keinen solchen Drive gibt.
+- **`spin`** mit `phase` dreht im festen Verhältnis zu ihr (`upSec`, `downSec` entfallen), ohne `phase` hat er ein eigenes Schwungrad. **`geared`** und **`cycle`** rechnen aus demselben Winkel. `t` in `cycle.keys` und `burst.at` ist der Anteil einer Umdrehung (0 bis 1), nicht Sekunden.
+- **Ohne Drive immer an:** Bewegungen, Lichter, Effekte und Klänge, die kein Drive nennt, laufen dauernd.
+- **`clip`** `{ "do": "clip", "asset": "vorhang", "clip": "auf", "mode": "hold" }` spielt einen Clip der GLB. `hold` läuft beim Einschalten vor, hält das Ende und läuft beim Ausschalten zurück. `loop` läuft durch und beendet die angefangene Runde. `once` läuft je Einschalten einmal. Nach dem Betreten (`snap`) steht sofort das Endbild. Zwei `loop` am selben Knoten (Vogel: `zucken`, `fliegen`) lösen sich ab, `hold` und `once` halten ihre Knoten immer. Abgespielt wird in `src/world/clipPlayer.ts`.
+- **`sy`** ist ein Faktor nur für die Höhe, in `pose` und als `channel` von `cycle` (Blinzeln, Wasserbogen).
+- **`actors`** `{ "kolben": { "clips": [{ "for": "idle", "clip": "wippen", "when": { "flag": "…" } }] } }`: welchen Clip eine Figur in diesem Raum statt `idle` oder `talk` zeigt. Der erste mit erfülltem `when` gilt. Während einer Zwischensequenz gilt hier zusätzlich das Flag `szene.<id>`, so spielt Kolben nur im Stück (`szene.theaterstueck`) mit großen Gesten. Die Einträge stehen in `figuren.json` des Raums, die Clips liefert die GLB der Figur. Fehlt einer, bleibt es bei `idle` oder `talk`.
+- **`water`** und **`firework`** sind Effekte mit eigener `color`. Der Takt eines Feuerwerks kommt aus einer `phase` und `burst.at`.
+- **Mehrere Bewegungen am selben Knoten** addieren sich (Stempel: Schiefstand und Hub).
+- **Gemeinsame Namen:** Licht, Effekt und Klang heißen wie das Raumteil, zu dem sie gehören (`glut-stark`, `funken`). So passen `{ "do": "emit", "emitter": "funken" }` und `emitters.json` zusammen, ohne Absprache.
+
+**Warnung oder Fehler:** Noch nicht zugeordnete Teile, noch nicht gebaute Assets und Verweise auf Lichter, Effekte, Klänge und Kameras sind Warnungen, mit `CHECK_STRICT=1` Fehler. Alles andere ist sofort ein Fehler. Gibt es `assets-out/<asset>.report.json` mit einer Liste `nodes` voller Knotennamen (`part:rad`), prüft der Schritt jeden genannten Knoten und jeden Clip (`clips`).
+
+**Zur Laufzeit** macht `createRoomDrives(room, def, onHit)` (`src/world/drives.ts`) daraus Zahlen, ohne three:
+
+```ts
+drives.sync(runtime.state, { snap: true }); // nach roomEntered: alles steht sofort richtig
+drives.sync(runtime.state);                 // nach flagChanged und inventoryChanged: Anlauf, Auslauf, Federn
+drives.update(dtSec);                       // je Bild, danach auf die Szene übertragen:
+drives.offsets;                             // Knoten → Abweichung von der Ruhelage (m, Bogenmaß)
+drives.shown; drives.glow;                  // Knoten → Sichtbarkeit 0…1, Leuchtstärke
+drives.clips;                               // { asset, clip, time }: Stelle im Clip in Sekunden, die Länge kommt aus der GLB
+drives.isOn("lights", "glut");              // Licht, Effekt, Klang
+drives.phase("werk").level;                 // Anteil der vollen Drehzahl, z. B. für Dampf und Klang
+```
+
+`onHit` meldet `phaseHit` genau einmal je Umdrehung für `burst.at` und `sounds.*.at`. Der Schlüssel trägt den Abschnitt (`emitters.funken`, `sounds.funken`). Alle Werte sind Formeln über der Zeit und hängen nicht von der Bildrate ab. `flickerAt` und `pulseAt` (`motions.ts`) mit derselben Zeit und `seedOf(name)` halten Licht und Glut im Takt.
+
+**Türen und Fahrten:** `doorBetween(worlds, a, b)` (`src/world/doors.ts`) nennt die Tür zwischen zwei Räumen, `overlapping(worlds, ids)` meldet Räume, die nicht zusammen gezeichnet werden dürfen, weil sie sich in der Welt überlappen. `planTransit` (`transitPath.ts`) rechnet daraus Lios Weg und die Kamerafahrt durch jede Tür in beide Richtungen und weicht den Figuren aus.
+
+Umrechnung zwischen Grundriss und Welt nur über `src/world/roomFrame.ts`. Graukästen und Zuordnung Kasten → Asset stehen in `src/world/greybox.ts`. Ursprung und Drehung jedes Assets rechnet `planPlace` daraus, ein Test vergleicht sie mit `base.json`: `room` ist der Raumpunkt (0, 0), alle anderen wie in [assets-bauen.md](assets-bauen.md#regeln-für-die-glb).
