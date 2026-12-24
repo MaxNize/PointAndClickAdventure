@@ -1,10 +1,10 @@
-# Pipeline: führt den Gate-Lauf `make ci` aus (EP-01), lokal und in der CI derselbe Befehl.
-# Der Job heißt `ci-status`, damit EP-02 ihn als Pflicht-Check eintragen kann. Neue Prüfungen
-# kommen in `tools/ci/run-ci.mjs` dazu, nicht als eigene Schritte hier. Ausnahme ist nur,
-# was `make ci` voraussetzt (Werkzeuge installieren, volle History holen).
+# Pipeline: führt den Gate-Lauf `make ci` aus (EP-01), auf mehrere Jobs verteilt, damit ein PR schnell fertig ist.
+# Jeder Job startet mit `make ci-teil` einen Teil derselben Schrittliste. Neue Prüfungen kommen in `tools/ci/run-ci.mjs`
+# dazu, nicht als eigene Schritte hier. Ausnahme ist nur, was der Gate-Lauf voraussetzt (Werkzeuge, History, Assets).
+# `tools/ci/ci-jobs.test.mjs` prüft: Die Jobs führen zusammen jeden Schritt und jeden Anteil genau einmal aus.
+# `ci-status` ist der Pflicht-Check (EP-02) und nur grün, wenn jeder andere Job `success` meldet. Name nicht ändern.
 # Der Browser der E2E-Tests kommt aus dem Cache, Schlüssel ist package-lock.json (dort steht die Playwright-Version).
-# Systempakete installiert `make setup` nicht nach: Das Runner-Image bringt die Bibliotheken für Chromium mit, und der
-# apt-Spiegel des Runners hing wiederholt so lange, dass der Lauf am Zeitlimit abbrach (docs/architektur/gates.md).
+# Systempakete installiert `make setup` nicht nach, Gründe und Zeitlimits: docs/architektur/ci.md.
 name: CI
 
 on:
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ci-status:
+  gates:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-          fetch-depth: 0 # ganze History für den Secret-Scan (EP-09)
+          fetch-depth: 0 # ganze History für den Secret-Scan (EP-09), origin/main für die Lint-Ausnahmeliste
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
@@ -56,5 +56,183 @@ jobs:
           mkdir -p "$RUNNER_TEMP/gitleaks-bin"
           tar -xzf "$archive" -C "$RUNNER_TEMP/gitleaks-bin" gitleaks
           echo "$RUNNER_TEMP/gitleaks-bin" >> "$GITHUB_PATH"
-      - name: Gate-Lauf (EP-01, enthält den Secret-Scan EP-09)
-        run: make ci
+      - name: Gate-Lauf (enthält den Secret-Scan EP-09)
+        run: make ci-teil TEIL=gates
+
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { teil: e2e-spiel, anteil: 1/4 }
+          - { teil: e2e-spiel, anteil: 2/4 }
+          - { teil: e2e-spiel, anteil: 3/4 }
+          - { teil: e2e-spiel, anteil: 4/4 }
+          - { teil: e2e-inhalt, anteil: '' }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Browser der E2E-Tests aus dem Cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Klon einrichten
+        run: make setup
+      - name: Gate-Lauf
+        run: make ci-teil TEIL=${{ matrix.teil }} ANTEIL=${{ matrix.anteil }}
+
+  engine3d-code:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Pakete installieren
+        run: npm ci
+      - name: Gate-Lauf
+        run: make ci-teil TEIL=engine3d-code
+
+  engine3d-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { teil: engine3d-assets, anteil: 1/4 }
+          - { teil: engine3d-assets, anteil: 2/4 }
+          - { teil: engine3d-assets, anteil: 3/4 }
+          - { teil: engine3d-assets, anteil: 4/4 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Pakete installieren
+        run: npm ci
+      - name: Gebaute Assets aus dem Cache, gebaut wird nur Geändertes
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            engine3d/assets-out/*.glb
+            engine3d/assets-out/*.report.json
+          key: glb-${{ matrix.anteil }}-${{ hashFiles('engine3d/assets-src/**', 'engine3d/src/materials/names.ts', 'engine3d/src/world/ik.ts', 'package-lock.json') }}
+          restore-keys: glb-${{ matrix.anteil }}-
+      - name: Gate-Lauf
+        run: make ci-teil TEIL=${{ matrix.teil }} ANTEIL=${{ matrix.anteil }}
+      - name: Gebaute Assets weitergeben
+        if: hashFiles('engine3d/assets-out/*.glb') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: glb-${{ strategy.job-index }}
+          path: |
+            engine3d/assets-out/*.glb
+            engine3d/assets-out/*.report.json
+          retention-days: 1
+          if-no-files-found: error
+
+  engine3d-pruefen:
+    needs: engine3d-assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Pakete installieren
+        run: npm ci
+      - name: Gebaute Assets holen
+        if: hashFiles('engine3d/package.json') != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: glb-*
+          path: engine3d/assets-out
+          merge-multiple: true
+      - name: Gate-Lauf
+        run: make ci-teil TEIL=engine3d-pruefen
+
+  engine3d-tests:
+    needs: engine3d-assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { teil: engine3d-tests, anteil: 1/4 }
+          - { teil: engine3d-tests, anteil: 2/4 }
+          - { teil: engine3d-tests, anteil: 3/4 }
+          - { teil: engine3d-tests, anteil: 4/4 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Pakete installieren
+        run: npm ci
+      - name: Gebaute Assets holen
+        if: hashFiles('engine3d/package.json') != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: glb-*
+          path: engine3d/assets-out
+          merge-multiple: true
+      - name: Gate-Lauf
+        run: make ci-teil TEIL=${{ matrix.teil }} ANTEIL=${{ matrix.anteil }}
+
+  engine3d-figuren:
+    needs: engine3d-assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Pakete installieren
+        run: npm ci
+      - name: Gebaute Assets holen
+        if: hashFiles('engine3d/package.json') != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: glb-*
+          path: engine3d/assets-out
+          merge-multiple: true
+      - name: Gate-Lauf
+        run: make ci-teil TEIL=engine3d-figuren
+
+  # `always()`: Ohne diese Bedingung würde der Job nach einem roten Teil übersprungen, und GitHub wertet einen
+  # übersprungenen Pflicht-Check als erfüllt.
+  ci-status:
+    needs: [gates, e2e, engine3d-code, engine3d-assets, engine3d-pruefen, engine3d-tests, engine3d-figuren]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Alle Jobs müssen erfolgreich sein (EP-02)
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: node tools/ci/ci-status.mjs

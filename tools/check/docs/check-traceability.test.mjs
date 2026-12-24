@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { check, coveredIds, doneStories, findUntested, idsInName, testNames } from "./check-traceability.mjs";
+import { check, coveredIds, doneStories, findUntested, idsInName, testNames, isTestFile } from "./check-traceability.mjs";
 
 const issue = (number, title, extra = {}) => ({ number, title, state: "closed", stateReason: "completed", labels: ["story"], ...extra });
 const src = (...names) => names.map((n) => `test("${n}", () => {});`).join("\n");
@@ -85,4 +85,9 @@ test("EP-07: check meldet trace.unavailable, wenn die Issues nicht lesbar sind, 
 test("EP-07: check liest Issues und Quellen über die injizierten Lader", () => {
   const out = check("/x", { load: () => [issue(1, "FA-E-01 A"), issue(2, "FA-E-02 B")], sources: () => [src("FA-E-01: x")] });
   assert.deepEqual(out.map((f) => f.file), ["FA-E-02"]);
+});
+
+test("EP-07: als Testdatei zählen *.test.mjs, *.test.ts und e2e/**/*.spec.ts, sonst nichts", () => {
+  for (const f of ["tools/a.test.mjs", "engine3d/src/world/a.test.ts", "e2e/a.spec.ts"]) assert.equal(isTestFile(f), true, f);
+  for (const f of ["src/a.ts", "engine3d/e2e/play.mjs", "engine3d/src/a.spec.ts", "docs/a.test.ts.md"]) assert.equal(isTestFile(f), false, f);
 });

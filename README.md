@@ -17,7 +17,7 @@ Voraussetzungen: Node 22.18 oder neuer (siehe `.nvmrc`), GNU Make (Windows: `sco
 make setup      # einmal pro Klon: Git-Hooks und Abhängigkeiten (npm ci)
 npm run dev     # Spiel im Browser unter der angezeigten Adresse
 npm run build   # Produktions-Build nach dist/
-make ci         # alle Prüfungen, wie in der CI
+make ci         # alle Prüfungen, dieselben wie in der CI
 ```
 
 ## Dokumentation
