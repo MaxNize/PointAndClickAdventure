@@ -51,6 +51,10 @@ Ein Bein `<bein>` besteht aus Knoten, die ineinander stecken. Längen und Standp
 
 **Ruhelage:** So, wie das Modell gebaut ist, steht es im Stand auf dem Boden. Dorthin setzt jeder Fuß beim Anhalten. Die Winkel dafür rechnet `solveLeg` aus `src/world/walk/leg.ts`.
 
+## Ansehen
+
+Leg den Eintrag aus `walkers` als `assets-src/<asset>/laufwerk.json` neben das Modell. Dann läuft es im Betrachter durch ein Feld im Abendlicht: `npm run dev`, `viewer.html?scene=laufwerk&ding=<asset>`. Mit `view=flug` fliegt die Kamera 30 Sekunden lang mit. Weitere Ansichten stehen in `src/viewer/scenes/laufwerk.ts`.
+
 ## Regeln
 
 | Regel | Prüfung |
