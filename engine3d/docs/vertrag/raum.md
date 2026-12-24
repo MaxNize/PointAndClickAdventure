@@ -61,6 +61,7 @@ Jeder Hotspot aus `room.json` braucht genau einen Klickkörper in einem Asset. F
 |---|---|
 | Alle Hotspots sind zugeordnet, keiner ist erfunden | `room3d.hotspot-missing`, `room3d.hotspot-unknown` |
 | Jeder genannte Knoten steht in genau einem Asset des Raums | `room3d.node-missing`, `room3d.node-ambiguous` |
+| Fehlt das Modell, steht der Klickkörper in den Graukästen eines Assets. Türen brauchen das nicht | `room3d.grey-missing`, `room3d.node-ambiguous` |
 | Ein Ziel ist im Bild mindestens 24 Punkte breit und zu treffen | `npm run e2e:ziele` |
 
 Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.

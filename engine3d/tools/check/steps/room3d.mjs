@@ -5,6 +5,7 @@ import { readContent } from "../../../../tools/content/readContent.mjs";
 import { lightIssues } from "../../../src/features/light/lightIssues.ts";
 import { checkDoors } from "../../../src/world/doorChecks.ts";
 import { hotspotAsset } from "../../../src/world/greybox.ts";
+import { checkGrey, greyHome } from "../../../src/world/greyChecks.ts";
 import { checkEffects, unchanged } from "../../../src/world/effectChecks.ts";
 import { composeEffects } from "../../../src/world/effects.ts";
 import { formatIssue, suggest } from "../../../src/world/issues.ts";
@@ -24,7 +25,10 @@ export default {
     const all = [...world.issues, ...reports.issues, ...issues, ...effectIssues];
     for (const [id, { def }] of content.rooms) {
       const composed = rooms.get(id);
-      if (composed) all.push(...checkRoom(composed, def, { nodes: reports.nodes, clips: reports.clips, hotspotAsset: (h) => hotspotAsset(id, h) }), ...checkEffects(composed, effects, reports.nodes));
+      if (composed) {
+        const { nodes, clips } = reports, inCode = (h) => hotspotAsset(id, h);
+        all.push(...checkRoom(composed, def, { nodes, clips, hotspotAsset: (h) => inCode(h) ?? greyHome(composed.room, h) }), ...checkGrey(composed, def, { nodes, hotspotAsset: inCode }), ...checkEffects(composed, effects, nodes));
+      }
       else if (!issues.length) all.push({ level: "error", code: "room3d.base-missing", file: `world3d/${id}/base.json`, message: "fehlt oder ist ungültig" });
     }
     for (const id of rooms.keys()) if (!content.rooms.has(id)) all.push({ level: "error", code: "room3d.room-unknown", file: `world3d/${id}/base.json`, message: `Raum gibt es in content3d nicht. ${suggest(id, content.rooms.keys())}` });
