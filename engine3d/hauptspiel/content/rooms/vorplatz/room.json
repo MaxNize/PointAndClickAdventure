@@ -8,14 +8,24 @@
   "hotspots": {
     "hotspot-weg-akademie": {
       "name": "Weg zur Akademie",
-      "walkTo": { "x": 1380, "y": 340 },
-      "facing": "back",
+      "walkTo": { "x": 800, "y": 440 },
+      "facing": "right",
       "verbs": { "look": [ { "type": "say", "text": "Die Akademie der Alchemie." } ] },
       "exit": {
         "room": "zimmer",
         "spawn": "start",
-        "if": { "flag": "vorplatz.verabschiedet" },
-        "else": [ { "type": "say", "text": "Erst verabschiede ich mich von Mutter." } ]
+        "if": { "flag": "vorplatz.losgegangen" },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "vorplatz.verabschiedet" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "erster-schnitt" },
+              { "type": "changeRoom", "room": "zimmer", "spawn": "start" }
+            ],
+            "else": [ { "type": "say", "text": "Erst verabschiede ich mich von Mutter." } ]
+          }
+        ]
       }
     }
   },
@@ -32,14 +42,39 @@
           {
             "type": "if",
             "cond": { "flag": "vorplatz.verabschiedet" },
-            "then": [
-              { "type": "say", "text": "Ich werde dich vermissen, Vita.", "speaker": "cura-lana-adoptivmutter" }
-            ],
-            "else": [ { "type": "startDialog", "dialog": "cura-abschied" } ]
+            "then": [ { "type": "say", "text": "Ich werde dich vermissen, Vita.", "speaker": "cura-lana-adoptivmutter" } ],
+            "else": [
+              { "type": "startDialog", "dialog": "cura-abschied" },
+              { "type": "startCutscene", "cutscene": "box-geben" },
+              { "type": "startDialog", "dialog": "cura-box" },
+              { "type": "startDialog", "dialog": "cura-antwort" },
+              { "type": "startCutscene", "cutscene": "gutta-kommt" },
+              { "type": "startDialog", "dialog": "gutta-abholung" },
+              { "type": "setFlag", "flag": "vorplatz.verabschiedet" }
+            ]
           }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1010,
+      "y": 420,
+      "facing": "left",
+      "walkTo": { "x": 800, "y": 440 },
+      "visibleIf": { "flag": "vorplatz.box" },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Der Professor, der mich abholt." } ],
+        "talk": [
+          { "type": "startCutscene", "cutscene": "erster-schnitt" },
+          { "type": "changeRoom", "room": "zimmer", "spawn": "start" }
         ]
       }
     }
   ],
-  "parts": { "gefaehrt-da": { "visibleIf": { "any": [ { "flag": "vorplatz.verabschiedet" }, { "not": { "flag": "vorplatz.verabschiedet" } } ] } } }
+  "parts": {
+    "gefaehrt-da": {
+      "visibleIf": { "any": [ { "flag": "vorplatz.verabschiedet" }, { "not": { "flag": "vorplatz.verabschiedet" } } ] }
+    }
+  }
 }

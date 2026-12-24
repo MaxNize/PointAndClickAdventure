@@ -49,6 +49,15 @@ Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad),
 - Ab der Fahrt folgt der Blick der Maus um höchstens 1,5°.
 - „Bewegung verringern“ zeigt vier stehende Bilder mit Blende, rund 24 s.
 
+## Abschied
+
+Der Abschied besteht nur aus JSON, mit den Kameras der Gespräche. Eine eigene Inszenierung fehlt noch.
+
+1. Ein Klick auf Cura startet `cura-abschied`, `box-geben`, `cura-box`, `cura-antwort`, `gutta-kommt` und `gutta-abholung`. Gespräche geht man Zeile für Zeile durch, Zwischensequenzen überspringt ein Klick ganz. Danach liegt `box-der-mutter` in der Tasche.
+2. Der Satz zur Box ist die erste Zeile von `cura-box.json` und lässt sich dort allein tauschen.
+3. Ein Klick auf Professor Gutta oder den Weg startet `erster-schnitt` (Cura fragt „Hast du alles?“, beide winken) und danach mit einem Schnitt das Zimmer.
+4. Im Zimmer läuft einmal `ankunft`: Gutta wartet draußen. Am Abend steht die Box dort, deshalb verlässt sie dann die Tasche.
+
 ## Ansehen
 
 `npm run dev` mit `GAME=hauptspiel`. Als Bogen oder Film, Bild für Bild und damit ohne Ruckeln:

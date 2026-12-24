@@ -111,14 +111,12 @@
     {
       "type": "if",
       "cond": { "not": { "flag": "zimmer.betreten" } },
-      "then": [
-        { "type": "setFlag", "flag": "zimmer.betreten" },
-        {
-          "type": "say",
-          "text": "Ich warte draußen. Die Prüfung beginnt bald.",
-          "speaker": "cognitio-gutta-professor"
-        }
-      ]
+      "then": [ { "type": "startCutscene", "cutscene": "ankunft" } ]
+    },
+    {
+      "type": "if",
+      "cond": { "all": [ { "flag": "tag.abend" }, { "hasItem": "box-der-mutter" } ] },
+      "then": [ { "type": "removeItem", "item": "box-der-mutter" } ]
     }
   ]
 }

@@ -5,10 +5,11 @@
   "nodes": {
     "start": {
       "lines": [
+        { "speaker": "cura-lana-adoptivmutter", "text": "Hast du alles? Bücher, Socken, noch mehr Socken?" },
+        { "speaker": "player", "text": "Alles, Mutter." },
         { "speaker": "cura-lana-adoptivmutter", "text": "Ich werde dich vermissen, Vita." },
         { "speaker": "player", "text": "Ich schreibe dir jede Woche. Versprochen!" }
-      ],
-      "effects": [ { "type": "setFlag", "flag": "vorplatz.verabschiedet" } ]
+      ]
     }
   }
 }
