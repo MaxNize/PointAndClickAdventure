@@ -12,7 +12,7 @@ Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt e
 
 | Entsteht | |
 |---|---|
-| `assets-src/<id>/quelle/` | die gelieferten Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab. Was du in `HERKUNFT.md` ergänzt, etwa wer die Figur gemacht hat, bleibt bei neuen Lieferungen stehen |
+| `assets-src/<id>/quelle/` | die gelieferten Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab. Was du in `HERKUNFT.md` ergänzt, etwa wer die Figur gemacht hat, bleibt bei neuen Lieferungen stehen, auch die Zeilenenden. Brach ein Lauf ab, bevor die Summen dastanden, bringt der nächste mit derselben Lieferung sie in Ordnung |
 | `assets-src/<id>/index.ts` | eine Zeile. Steht schon eine da, bleibt sie, auch mit `extend` |
 | `assets-src/<id>-fein/index.ts` | nur mit feiner Fassung: eine Zeile, die sie aus derselben `quelle/` baut, mit demselben `extend`. Die schreibt jeder Lauf |
 | `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Das ist die Quelle, das Spiel bekommt eine geprüfte Kopie. Jeder Lauf schreibt sie neu und nennt, was er überschreibt. Änderungen gehören in `anpassung.json` |
@@ -61,8 +61,8 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 
 | Code | Bedeutung |
 |---|---|
-| `figure.source-missing`, `figure.source-invalid` | Datei fehlt, darunter eine feine Fassung, die das Projekt schon hat, liegt in der ZIP-Datei zweimal, ihr Inhalt passt nicht zum Schema, oder die GLB verweist auf andere Dateien statt alles einzubetten. Auch, wenn in `HERKUNFT.md` Datum oder Summen fehlen oder die `id` auf `-fein` endet |
-| `figure.source-changed` | Datei in `quelle/` anders als in `HERKUNFT.md` |
+| `figure.source-missing`, `figure.source-invalid` | Datei fehlt, darunter eine feine Fassung, die das Projekt schon hat, liegt in der ZIP-Datei zweimal, ihr Inhalt passt nicht zum Schema, oder die GLB verweist auf andere Dateien statt alles einzubetten. Auch, wenn in `HERKUNFT.md` Datum oder Summen fehlen, eine Datei dort zweimal steht oder die `id` auf `-fein` endet |
+| `figure.source-changed` | Datei in `quelle/` anders als in `HERKUNFT.md`. Der Import aus dem Projekt (`npm run figur -- assets-src/<id>`) bricht dann auch ab, denn ob die Datei stimmt, weiß nur die Lieferung. Mit ihr noch einmal übernehmen |
 | `figure.own-asset` | `assets-src/<id>` ist ein eigenes Asset, etwa `vita`. Der Import überschreibt es nicht, mit `--alle` übergeht er es. Dasselbe gilt für ein selbst gebautes `<id>-fein` |
 | `figure.fine-mismatch` | Die feine Fassung passt nicht zur normalen. Geschrieben ist dann nichts |
 | `figure.fine-missing` | Hinweis, keine Warnung: Es gibt nur die normale Fassung |
@@ -92,13 +92,15 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 
 **Eine genügt.** Sie steht dann im Spiel in beiden Einstellungen, und der Lauf sagt das nur (`figure.fine-missing`). Liegt `<id>-fein.glb` daneben, übernimmt er beide und vergleicht sie vorher. Passen sie nicht zusammen, schreibt er nichts und sagt, woran es liegt (`figure.fine-mismatch`). Was gleich sein muss, steht im [Vertrag](vertrag/figur.md#normale-und-feine-fassung). Bewegungen braucht nur die normale.
 
+**Ist nur `<id>.glb` neu** und die feine dieselbe wie beim letzten Mal, übernimmt der Lauf beide, solange sie zusammenpassen, und weist darauf hin: Wer mit feinen Modellen spielt (Ultra), sieht weiter die alte Figur. Meist gehört dann auch die feine neu exportiert.
+
 **Fehlt die feine in einer neuen Lieferung**, hält der Lauf an und ändert nichts, denn die alte feine passt vielleicht nicht mehr zur neuen normalen. Entweder kommt die Datei dazu, oder die feine Fassung soll weg:
 
 ```
 npm run figur -- <ordner|zip> <id> --ohne-fein
 ```
 
-Das übernimmt die Figur ohne feine Fassung, auch wenn eine dabei ist. Aus dem Projekt geht dann ihre Datei in `quelle/`, der Ordner `assets-src/<id>-fein/` und GLB und Bericht in `assets-out/`. Es gilt immer nur für eine einzelne Figur. Hat jemand in `<id>-fein/` selbst gebaut, bleibt der Ordner, und der Lauf bricht ab (`figure.own-asset`).
+Das übernimmt die Figur ohne feine Fassung, auch wenn eine dabei ist. Aus dem Projekt gehen dann zuerst GLB und Bericht in `assets-out/`, dann der Ordner `assets-src/<id>-fein/` und ihre Datei in `quelle/`. Bricht es dazwischen ab, denselben Befehl noch einmal starten. Eine feine GLB ohne Quelle nimmt das Spiel nicht. Es gilt immer nur für eine einzelne Figur. Hat jemand in `<id>-fein/` selbst gebaut, bleibt der Ordner, und der Lauf bricht ab (`figure.own-asset`).
 
 **Der Figurenraum** zeigt bisher nur die normale Fassung einer Lieferung. **Kommt noch:** beide.
 

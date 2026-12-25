@@ -6,7 +6,7 @@ import { fineOf, normalOf } from "../../assets-src/kit/figur/limits.ts";
 import { few, inFine } from "../../assets-src/kit/import/fine.ts";
 import { messageFor } from "../../src/figurenraum/lieferungTexte.ts";
 import { adopt, isOwnAsset, refuseLostFine, write, type Adopted } from "./adopt.ts";
-import { cm, countsOf, fineHint, gaitDone, hintsOf } from "./hints.ts";
+import { cm, countsOf, fineHint, fineOldHint, gaitDone, hintsOf } from "./hints.ts";
 import { openInbox, type Inbox } from "./inbox.ts";
 import { apartOf, buildVersions, judge } from "./report.ts";
 
@@ -43,6 +43,7 @@ function describe(adopted: Adopted): string {
     ...(removes.length ? [`         wird entfernt: ${removes.join(", ")}`] : []),
     ...triangleLines(adopted),
     ...fineHint(adopted).map((hint) => `         Hinweis ${hint}`),
+    ...fineOldHint(adopted).map((hint) => `         Hinweis: ${hint}`),
     ...gaitDone(plan),
     ...hintsOf(plan).map((hint) => `         Warnung ${hint}`),
     ...plan.lifts.map(({ prop, clip, by }) => `         ${prop} in ${clip} ${cm(by)} cm angehoben`),

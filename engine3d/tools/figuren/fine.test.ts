@@ -54,7 +54,7 @@ test("FA-DEV-29: Kommt nur die feine Fassung dazu oder ändert sie sich, sagt de
 });
 
 test("FA-DEV-29: Fehlt die feine Fassung beim zweiten Mal, hält der Import an und ändert nichts. Erst --ohne-fein entfernt sie, und nur bei dieser Figur", async (t) => {
-  const { root, has, put, all, origin, take } = project(t), traces = [`assets-src/${ID}/quelle/${fineFile(ID)}`, `assets-src/${FINE}/index.ts`, `assets-src/${FINE}`, `assets-out/${FINE}.glb`, `assets-out/${FINE}.report.json`];
+  const { root, has, put, all, origin, take } = project(t), traces = [`assets-out/${FINE}.glb`, `assets-out/${FINE}.report.json`, `assets-src/${FINE}/index.ts`, `assets-src/${FINE}`, `assets-src/${ID}/quelle/${fineFile(ID)}`];
   await take(both);
   for (const name of [`${FINE}.glb`, `${FINE}.report.json`, `${ID}.glb`, "andere-fein.glb"]) put(`assets-out/${name}`, name);
   put("assets-src/andere-fein/index.ts", "andere");

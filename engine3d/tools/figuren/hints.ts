@@ -34,6 +34,11 @@ export function countsOf({ plan, fine, spec }: Pick<Adopted, "plan" | "fine" | "
   });
 }
 
+/** Nur die normale GLB ist neu. Das ist erlaubt, solange beide zusammenpassen, aber leicht vergessen. Bewusst ohne Code: An der Lieferung ist nichts falsch. */
+export function fineOldHint({ id, fineOld }: Pick<Adopted, "id" | "fineOld">): string[] {
+  return fineOld ? [`Die normale Fassung ist neu, die feine ist noch dieselbe wie in der letzten Lieferung. Wer mit feinen Figurenmodellen spielt (Ultra), sieht also weiter die alte Figur. Soll sich auch dort etwas ändern, exportiere ${fineFile(id)} neu und liefere beide zusammen. Sonst ist nichts zu tun`] : [];
+}
+
 /** Nur zu wissen: Eine Fassung genügt. Macht nie rot oder gelb und zählt nicht als Warnung. */
 export function fineHint({ id, fine, fineOwn, spec }: Pick<Adopted, "id" | "fine" | "fineOwn" | "spec">): string[] {
   const most = limitFor(ROLES.find((r) => r === spec.role), "fein").toLocaleString("de-DE");
