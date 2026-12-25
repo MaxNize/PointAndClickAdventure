@@ -15,11 +15,9 @@
       "drives": [
         { "do": "show", "node": "part:aussicht-abend" },
         { "do": "show", "node": "part:wolltuch" },
+        { "do": "show", "node": "part:haarspange" },
         { "do": "light", "light": "mond", "ms": 2500, "offMs": 1600 },
-        { "do": "light", "light": "nachthimmel", "ms": 2500, "offMs": 1600 },
-        { "do": "light", "light": "lampe", "ms": 900, "offMs": 400 },
-        { "do": "light", "light": "lampenhof", "ms": 900, "offMs": 400 },
-        { "do": "light", "light": "saum-lampe", "ms": 900, "offMs": 400 }
+        { "do": "light", "light": "nachthimmel", "ms": 2500, "offMs": 1600 }
       ]
     }
   }
