@@ -2,15 +2,19 @@
 // weil dort jedes Material auch Normale und Bewegung schreibt: Rauch würde die Umgebungsverdeckung dahinter verfälschen,
 // und die Kantenglättung zöge schnelle Funken als Geister nach. Gezeichnet wird erst nach dem Hauptpass, damit
 // die Tiefe der Szene zum Bild passt (`addOverlay` in pipeline.ts).
-import { Color, HalfFloatType, RenderTarget, Scene, Vector2, type Node, type PerspectiveCamera, type WebGPURenderer } from "three/webgpu";
+import { Color, HalfFloatType, RenderTarget, Scene, Vector2, type Mesh, type Node, type Object3D, type PerspectiveCamera, type WebGPURenderer } from "three/webgpu";
 import { screenUV, texture, uniform, vec4 } from "three/tsl";
 import type { PipelineHooks } from "../../render/pipeline.ts";
+import type { Portions } from "../../world/context.ts";
+import { only } from "../../world/warmup.ts";
 
 export type GlowPass = {
   scene: Scene;
   /** Meldet das nächste Bild an. Gezeichnet wird, wenn `busy`, sonst bleibt es leer und kostet nur das Mischen. */
   prepare(busy: boolean, exposure: number): void;
   size: Vector2;
+  /** Übersetzt im Hintergrund, womit ein Raum hier zeichnet, je `next` ein Netz. Beim ersten Zeichnen hielte jedes neue Programm das Bild an. */
+  compile(root: Object3D): Portions;
   dispose(): void;
 };
 
@@ -42,6 +46,25 @@ export function createGlowPass({ renderer, camera, pipeline, scale }: { renderer
   return {
     scene, size,
     prepare(now, amount) { busy = now; exposure.value = amount; },
+    compile(root) {
+      const left: Mesh[] = [];
+      let running = 0;
+      root.traverse((o) => { if ((o as Mesh).isMesh) left.push(o as Mesh); });
+      const over = () => { running--; };
+      return {
+        next() {
+          const mesh = left.shift(), before = renderer.getRenderTarget(), { depth } = renderer;
+          if (!mesh) return running > 0;
+          running++;
+          renderer.setRenderTarget(target);
+          // three nimmt beim Übersetzen die Tiefe des Bildschirms an, dieses Ziel hat keine. Mit ihr entstünde das falsche Programm.
+          renderer.depth = target.depthBuffer;
+          // Ziel und Sichtbarkeit liest three sofort. Scheitert es, übersetzt das erste Bild.
+          try { only(scene, [mesh], () => renderer.compileAsync(scene, camera)).then(over, over); } finally { renderer.setRenderTarget(before); renderer.depth = depth; }
+          return true;
+        },
+      };
+    },
     dispose() { pipeline.setFloorEffects(undefined); remove(); target.dispose(); },
   };
 }

@@ -43,6 +43,18 @@ async function setup(t: TestContext) {
   return { gpu, stage, actors, things, come, go, errors, freed: () => freed, root: actors.view(`figur-${GUEST}`, FIRST)!.root.parent! };
 }
 
+test("FA-E-31: Solange ein Raum Stück für Stück entsteht, ist keine seiner Figuren und keiner seiner Gegenstände zu sehen", async (t) => {
+  const { stage, actors, things, root } = await setup(t), before = new Set(root.children);
+  stage.add(ROOM, assetsOf(ROOM));
+  const steps = actors.entering(ROOM, things);
+  let pieces = 0;
+  for (let step = steps.next(); !step.done; step = steps.next()) {
+    pieces++;
+    for (const o of root.children) if (!before.has(o)) assert.equal(o.visible, false, step.value);
+  }
+  assert.ok(pieces > 0);
+});
+
 test("FA-E-35: Figuren je Raum: kommen, gehen und kommen wieder, ohne neue Programme, und nichts bleibt liegen", async (t) => {
   const { gpu, stage, actors, come, go, root, freed } = await setup(t), key = `figur-${GUEST}`, alone = root.children.length;
   await come(); go();

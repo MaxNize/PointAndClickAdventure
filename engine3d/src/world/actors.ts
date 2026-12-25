@@ -59,7 +59,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   function figureEntry(key: string, body: Body, room: RoomPlan | undefined, at: Object3D = body.model.root): Entry & { wear(body: Body): void } {
     const follow = createFollow();
     let { id, model, known } = body; // die Spielfigur tauscht sie in `wear`
-    root.add(at);
+    root.add(at); if (room) at.visible = false; // Bis der ganze Raum steht (`refresh`): Dazwischen laufen Bilder, und sie stünde am Nullpunkt der Welt.
     let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false;
     const from = (v: Vector3) => yawTo(v.x - follow.position.x, v.z - follow.position.z);
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
@@ -183,7 +183,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   const stand: Actors["entering"] = function* (id, from) {
     const room = stage.plan(id), { characters = [], items = [] } = room.def;
     for (const p of characters) { figureEntry(`figur-${p.character}`, bodyOf(`figur-${p.character}`, p.character, from), room); yield `Figur ${p.character}`; }
-    for (const p of items) { const e = createItemEntry(stage, room, p, { asset: from.get(p.item), name: runtime.content.items.get(p.item)?.def.name }); root.add(e.root); entries.push(e); yield `Gegenstand ${p.item}`; }
+    for (const p of items) { const e = createItemEntry(stage, room, p, { asset: from.get(p.item), name: runtime.content.items.get(p.item)?.def.name }); e.root.visible = false; root.add(e.root); entries.push(e); yield `Gegenstand ${p.item}`; }
     dressAll(); reset(id); refresh();
   };
   const entering: Actors["entering"] = (id, from) => {
