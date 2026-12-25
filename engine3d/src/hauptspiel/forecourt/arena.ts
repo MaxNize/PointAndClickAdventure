@@ -26,7 +26,7 @@ const GATE = { at: -4.72, half: 4.6, tall: 15.6, tower: 23.5, clear: 1.6 } as co
 /** Anteil der Bögen, die später zugemauert wurden */
 const SHUT = 0.16;
 /** Dunst am Fuß und oben, ganz frei ab dieser Höhe (m), dazu der Schein aus dem Inneren auf den Laibungen */
-const MIST = { low: 0.4, high: 0.01, free: 11 } as const, HEAT = 0.16;
+const MIST = { low: 0.3, high: 0, free: 9 } as const, HEAT = 0.16;
 
 /** Wie viele Geschosse an diesem Winkel noch stehen, als Zahl mit Bruch. Zwischen den Stellen läuft die Kante gerade. */
 export function standing(a: number): number {

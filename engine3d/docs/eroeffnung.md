@@ -167,8 +167,7 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 
 - **Blattgröße** wächst mit dem Abstand (`leafAt`), damit kein Blatt kleiner als drei Bildpunkte wird. Kleinere flimmern in der Fahrt. Lichtes Laub (`dense`) hat einen kleineren Kern, aber immer einen: Lose Blätter allein flimmern ebenso.
 - **Warmer Rand:** `look` 0,08 (`FOLIAGE`) lässt die Sonne durch Blätter am Rand eines Ballens scheinen. Vor der Akademie ist es dafür zu dunkel, dort gilt `shaded`.
-- **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft jede Ecke des Netzes. Höher sind nur der Ring, der zur Silhouette gehört, und die Spitzen der Stadt (`spires.ts`): Sie fehlen, bis das Incendium in der Fahrt einmal aus dem Bild war oder die Kamera springt.
-- Zwischen dem Gespräch auf dem Platz und dem Stein bleibt eine Lücke, hinten hält `veils` sie frei.
+- **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft jede Ecke des Netzes. Höher sind nur der Ring, der zur Silhouette gehört, und die Spitzen der Stadt (`spires.ts`): Sie fehlen, bis das Incendium in der Fahrt einmal aus dem Bild war oder die Kamera springt. Zwischen dem Gespräch auf dem Platz und dem Stein bleibt eine Lücke, hinten hält `veils` sie frei.
 
 **Bauch** (`belly.ts`): Seit die Sonne nicht mehr durch den Rumpf scheint, wäre er bei 30 s fast schwarz. Dort kommt vom Boden das Fünffache an Licht, sonst nirgends: nur auf Flächen, die nach unten zeigen, nur zwischen Boden und Bordkante. Kniet das Gefährt, ist dieses Licht aus.
 
@@ -184,8 +183,7 @@ Höchstens 2,0 Mio. im Bild samt Figuren, Ziel 1,5 Mio. Gespart wird nur, was ma
 | `forecourt/turf.ts` | Halme, die im Abstand schon auf null geschrumpft sind. Je Stufe ein eigenes Netz, alle im selben Programm. Kurzer Rasen nah an der Kamera hat vier statt sieben Abschnitte |
 | `forecourt/cart.ts` | Schatten des Gefährts: ein grobes Netz aus denselben Ecken (Zelle 1 cm, rund ein Bildpunkt der Schattenkarte), ohne die Flächen zur Sonne. Im Bild steht immer das ganze Netz |
 
-- **Steht eine Kamera außerhalb von `EYES`,** fehlen ihr Rückseiten. `pieces.test.ts` prüft Fahrt, freies Spiel und alle Ansichten aus `szenen.json`. Schlägt der Test an, den Kasten vergrößern.
-- **Neue Bauteile** gehören in `sources()`, dann werden sie mit gekürzt.
+- **Steht eine Kamera außerhalb von `EYES`,** fehlen ihr Rückseiten. `pieces.test.ts` prüft Fahrt, freies Spiel und alle Ansichten aus `szenen.json`. Schlägt der Test an, den Kasten vergrößern. **Neue Bauteile** gehören in `sources()`, dann werden sie mit gekürzt.
 - Der Test hält Kulisse und Gras fest: höchstens 950.000 auf der Anfahrt, 740.000 auf dem Platz. Gefährt, Figuren und Schatten zählt nur das laufende Spiel.
 
 Im Spiel gemessen (1440p balanced, Schatten mitgezählt), in Tausend:
