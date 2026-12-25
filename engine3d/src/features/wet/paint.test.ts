@@ -98,6 +98,19 @@ test("FA-E-42: Der Mopp löscht Abdrücke unter sich, auch zur Hälfte, und ein 
   assert.ok(at(p, 4, 2.055) < 60);
 });
 
+test("FA-E-42: Zug und Abdruck im selben Bild: Es gilt, was später kam, zu jeder Uhrzeit", () => {
+  const p = createWetPaint({ ring: RING, prints: 40 }), mop = () => p.mop([2.6, 2], [3.4, 2], 0.5), step = () => p.print({ at: [3, 2], yaw: 0, foot: "l" });
+  for (let i = 0; i < 40; i++) {
+    run(p, 1 / 60, WET, 1 / 60);
+    mop(); step();
+    assert.ok(at(p, 3, 2.055) < 60, `Bild ${i}: Der Abdruck auf dem Zug fehlt`);
+    step(); mop();
+    // Ein Abdruck daneben rechnet die Stelle neu, da darf der gelöschte nicht wiederkommen.
+    p.print({ at: [3.12, 2], yaw: 0, foot: "r" });
+    assert.equal(at(p, 3, 2.055), 255, `Bild ${i}: Der gelöschte Abdruck ist wieder da`);
+  }
+});
+
 test(`FA-E-42: Mehr als ${MOST_PRINTS} Abdrücke stehen nie, der älteste fällt weg`, () => {
   const p = createWetPaint({ ring: RING, prints: 40 }), spot = (i: number): Spot => [0.2 + (i % 20) * 0.28, 0.3 + Math.floor(i / 20) * 0.4];
   for (let i = 0; i < MOST_PRINTS; i++) p.print({ at: spot(i), yaw: 0, foot: "l" });
@@ -148,6 +161,15 @@ test("FA-E-42: Trocknen dauert 20 s, geht in Flecken und kehrt unterwegs um", ()
   run(p, 8, DRY);
   run(p, CLOSE_TIME + 0.1, WET);
   assert.deepEqual(extremes(p), [255, 255]);
+});
+
+test("FA-E-42: `reset` steht mit dem nächsten Bild auf der Grafikkarte, auch kurz nach einer anderen Änderung", () => {
+  const p = createWetPaint({ ring: RING, dry: ISLAND });
+  assert.equal(p.update(1 / 60, WET), true);
+  p.mop([1, 2], [2, 2], 0.3);
+  assert.equal(p.update(1 / 120, WET), false, "ein Zug wartet bis zu 1/30 s");
+  p.reset("trocken");
+  assert.equal(p.update(1 / 120, DRY), true);
 });
 
 test("FA-E-42: Die Karte meldet sich nur, wenn sich etwas ändert, und höchstens 30-mal je Sekunde", () => {

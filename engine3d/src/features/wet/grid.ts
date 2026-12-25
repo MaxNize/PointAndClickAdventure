@@ -73,24 +73,19 @@ export function noiseField(grid: Grid, sizes: readonly number[]): Float32Array {
 }
 
 const DIAGONAL = Math.SQRT2;
-/** Abstand jedes Bildpunkts zum nächsten, für den `from` gilt, in Bildpunkten. Gibt es keinen, überall unendlich. */
-export function distances({ width, height }: Pick<Grid, "width" | "height">, from: (i: number) => boolean): Float32Array {
-  const d = new Float32Array(width * height);
-  for (let i = 0; i < d.length; i++) d[i] = from(i) ? 0 : Infinity;
-  const pass = (i: number, x: number, step: number) => {
-    const back = i - step * width, inside = (k: number) => k >= 0 && k < width;
-    let least = d[i]!;
-    if (inside(x - step)) least = Math.min(least, d[i - step]! + 1);
-    if (back >= 0 && back < d.length) {
-      least = Math.min(least, d[back]! + 1);
-      if (inside(x - 1)) least = Math.min(least, d[back - 1]! + DIAGONAL);
-      if (inside(x + 1)) least = Math.min(least, d[back + 1]! + DIAGONAL);
+/**
+ * Abstand jedes Bildpunkts zum nächsten mit 0, in Bildpunkten: einmal mit `way` 1, danach einmal mit -1. `d` beginnt mit 0 oder unendlich
+ * und hat ringsum einen Rand von einem Bildpunkt, der unendlich bleibt. `width`: samt Rand
+ */
+export function spread(d: Float32Array, width: number, way: 1 | -1): void {
+  const rows = d.length / width, side = way * width;
+  for (let k = 1; k < rows - 1; k++) {
+    let i = way > 0 ? k * width + 1 : d.length - k * width - 2;
+    for (let c = 1; c < width - 1; c++, i += way) {
+      const back = i - side;
+      d[i] = Math.min(d[i]!, d[i - way]! + 1, d[back]! + 1, d[back - way]! + DIAGONAL, d[back + way]! + DIAGONAL);
     }
-    d[i] = least;
-  };
-  for (let i = 0; i < d.length; i++) pass(i, i % width, 1);
-  for (let i = d.length - 1; i >= 0; i--) pass(i, i % width, -1);
-  return d;
+  }
 }
 
 /** Abstand eines Orts zu einem konvexen Umriss, m, innen unter 0 */

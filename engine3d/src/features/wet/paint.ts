@@ -1,6 +1,7 @@
 // Nässekarte eines Bodens: wo der Film steht, den der Mopp gelegt hat, und wo Füße ihn weggedrückt haben. 255 ist ganz nass und sieht
 // aus wie der polierte Boden ohne Karte, 0 trocken (render/floorMap.ts). Reine Rechnung ohne three und ohne Browser.
-import { awayFrom, createGrid, distances, noiseField, rectAround, smooth, whole, xOf, zOf, type Rect, type Spot } from "./grid.ts";
+import { AT_ONCE, createFront, sortCells, TICK, type Draw, type Front, type Order } from "./front.ts";
+import { awayFrom, createGrid, noiseField, rectAround, spread, whole, xOf, zOf, type Rect, type Spot } from "./grid.ts";
 import { footprint, mopReach, mopStroke, PRINT_REACH, seam, type Print } from "./stamps.ts";
 
 export type WetMap = { readonly data: Uint8Array; readonly width: number; readonly height: number; readonly area: readonly [x: number, z: number, w: number, d: number] };
@@ -15,10 +16,6 @@ export const CLOSE_TIME = 6, DRY_TIME = 20;
 export const MOST_PRINTS = 160;
 /** Sekunden, in denen der Rand der Nässe über einen Punkt zieht: beim Schließen, beim Trocknen */
 const CLOSE_EDGE = 0.7, DRY_EDGE = 5;
-/** Öfter ändert sich die Karte nicht, s */
-const TICK = 1 / 30;
-/** So viele Bildpunkte rechnet ein Schritt höchstens. Größere Flächen teilen sich ihre Zeilen auf mehrere Schritte auf. */
-const AT_ONCE = 24_000;
 /** Kürzester Abstand, in dem ein alternder Abdruck neu gerechnet wird, s */
 const PRINT_TICK = 0.25;
 /** So viele alternde Abdrücke rechnet ein Bild höchstens neu. */
@@ -27,14 +24,16 @@ const PRINTS_AT_ONCE = 4;
 const CREEP = 0.35;
 /** So weit schwankt der Rand des trockenen Stücks, m. Aus Augenhöhe liegt der Boden flach, kleinere Wellen sähen wie eine Kante aus. */
 const WAVES = 0.4;
+const NOTHING = sortCells(new Uint32Array(0), new Float32Array(0));
 
-/** `order`: Wann ein Punkt aus `rect` an der Reihe ist, s. Unendlich: gar nicht. `parts`: Zeile `n` gehört zu Schritt `n % parts`. */
-type Change = { to: "nass" | "trocken"; rect: Rect; order: Float32Array; length: number; edge: number; parts: number; clock: number; since: number; step: number };
-type Mark = Print & { born: number; drawn: number; rect: Rect };
+/** `draw`: ein Schritt der Front, `nass` oder `trocken` */
+type Change = { front: Front; draw: Draw };
+/** `turn`: laufende Nummer unter Zügen und Abdrücken. Im selben Bild haben beide dieselbe Zeit, dann zählt, was später kam. */
+type Mark = Print & { turn: number; born: number; drawn: number; rect: Rect };
 
 export type WetPaint = {
   readonly map: WetMap;
-  /** Sofort, ohne Übergang und ohne Abdrücke */
+  /** Sofort, ohne Übergang und ohne Abdrücke. Das nächste `update` meldet es, auch wenn die letzte Änderung eben erst war. */
   reset(state: WetState): void;
   /** Zug von einem Ort zum nächsten, löscht die Abdrücke darunter. `width` in m */
   mop(from: Spot, to: Spot, width: number): void;
@@ -45,9 +44,10 @@ export type WetPaint = {
 
 export function createWetPaint({ ring, dry, prints: life = 0 }: WetFloor): WetPaint {
   const grid = createGrid(ring), { width, height } = grid, size = width * height, data = new Uint8Array(size);
-  const film = new Float32Array(size), pressed = new Float32Array(size), mopped = new Float32Array(size).fill(-1);
+  const film = new Float32Array(size), pressed = new Float32Array(size), mopped = new Uint32Array(size);
   const ragged = noiseField(grid, [0.6, 0.22, 0.09]), patches = noiseField(grid, [0.7, 0.2]), outside = dry && awayFrom(dry);
-  let marks: Mark[] = [], now = 0, change: Change | undefined, dirty = true, since = TICK, goal: WetState = "nass";
+  const blotches = sortCells(Uint32Array.from({ length: size }, (_, i) => i), patches);
+  let marks: Mark[] = [], now = 0, turn = 0, change: Change | undefined, dirty = true, since = TICK, goal: WetState = "nass";
 
   const each = ({ x0, z0, x1, z1 }: Rect, act: (i: number, x: number, z: number) => void) => {
     for (let k = z0; k < z1; k++) { const z = zOf(grid, k), row = k * width; for (let c = x0; c < x1; c++) act(row + c, xOf(grid, c), z); }
@@ -63,7 +63,7 @@ export function createWetPaint({ ring, dry, prints: life = 0 }: WetFloor): WetPa
       if (own.x0 >= rect.x1 || rect.x0 >= own.x1 || own.z0 >= rect.z1 || rect.z0 >= own.z1) continue;
       const both = { x0: Math.max(own.x0, rect.x0), x1: Math.min(own.x1, rect.x1), z0: Math.max(own.z0, rect.z0), z1: Math.min(own.z1, rect.z1) };
       const depth = footprint(m, Math.min(1, (now - m.born) / life));
-      each(both, (i, x, z) => { if (mopped[i]! < m.born) pressed[i] = Math.max(pressed[i]!, depth(x, z)); });
+      each(both, (i, x, z) => { if (mopped[i]! < m.turn) pressed[i] = Math.max(pressed[i]!, depth(x, z)); });
     }
     show(rect);
   }
@@ -76,83 +76,84 @@ export function createWetPaint({ ring, dry, prints: life = 0 }: WetFloor): WetPa
     for (const m of marks.filter((p) => now - p.drawn >= step).sort((a, b) => a.drawn - b.drawn).slice(0, PRINTS_AT_ONCE)) redraw(m);
   }
 
-  const begin = (to: Change["to"], rect: Rect, order: Float32Array): Change => {
-    const [length, edge] = to === "nass" ? [CLOSE_TIME, CLOSE_EDGE] : [DRY_TIME, DRY_EDGE];
-    return { to, rect, order, length, edge, parts: Math.max(1, Math.ceil(order.length / AT_ONCE)), clock: 0, since: 0, step: 0 };
-  };
   /** Kleinstes Rechteck um alles, was noch nicht ganz nass ist */
   function dryRect(): Rect | undefined {
     const r = { x0: width, x1: 0, z0: height, z1: 0 };
     for (let i = 0; i < size; i++) if (film[i]! < 1) { const c = i % width, k = (i - c) / width; r.x0 = Math.min(r.x0, c); r.x1 = Math.max(r.x1, c + 1); r.z0 = Math.min(r.z0, k); r.z1 = k + 1; }
     return r.x1 > r.x0 ? r : undefined;
   }
-  /** Der Film kriecht vom Nassen her zu. Ist nichts nass, fließt er aus vielen Flecken zusammen. */
-  function closing(island: boolean): Change | undefined {
+  /** Der Film kriecht vom Nassen her zu. Ist nichts nass, fließt er aus vielen Flecken zusammen. Jedes `yield` ist ein Bild Pause. */
+  function* closing(island: boolean): Generator<void, Order> {
     const tight = dryRect();
-    if (!tight) return undefined;
-    const rect = { x0: Math.max(0, tight.x0 - 1), z0: Math.max(0, tight.z0 - 1), x1: Math.min(width, tight.x1 + 1), z1: Math.min(height, tight.z1 + 1) }, wide = rect.x1 - rect.x0, cells = wide * (rect.z1 - rect.z0);
-    const home = (n: number) => rect.x0 + (n % wide) + (rect.z0 + Math.floor(n / wide)) * width, from = distances({ width: wide, height: rect.z1 - rect.z0 }, (n) => film[home(n)]! > 0.5);
-    const far = from.reduce((most, d) => (d < Infinity ? Math.max(most, d) : most), 0), last = CLOSE_TIME - CLOSE_EDGE, order = new Float32Array(cells).fill(Infinity);
-    let n = 0;
-    each(rect, (i, x, z) => {
-      const d = from[n]!, blot = patches[i]!;
-      if (film[i]! < 1 && !(island && beside(i, x, z) < 1)) order[n] = last * (far ? (1 - CREEP) * (d / far) + CREEP * blot * Math.min(1, d / 4) : blot);
-      n++;
-    });
-    return begin("nass", rect, order);
+    if (!tight) return NOTHING;
+    const rect = { x0: Math.max(0, tight.x0 - 1), z0: Math.max(0, tight.z0 - 1), x1: Math.min(width, tight.x1 + 1), z1: Math.min(height, tight.z1 + 1) };
+    yield;
+    const wide = rect.x1 - rect.x0 + 2, from = new Float32Array(wide * (rect.z1 - rect.z0 + 2)).fill(Infinity);
+    const near = (i: number) => (Math.floor(i / width) - rect.z0 + 1) * wide + (i % width) - rect.x0 + 1;
+    let wet = 0, far = 0, n = 0;
+    each(rect, (i) => { if (film[i]! > 0.5) { from[near(i)] = 0; wet++; } });
+    if (!wet && !island) return blotches;
+    yield;
+    spread(from, wide, 1);
+    yield;
+    spread(from, wide, -1);
+    for (const d of from) if (d > far && d < Infinity) far = d;
+    const cells = new Uint32Array(from.length), rank = new Float32Array(from.length), rows = Math.ceil(AT_ONCE / wide);
+    for (let z0 = rect.z0; z0 < rect.z1; z0 += rows) {
+      yield;
+      each({ ...rect, z0, z1: Math.min(rect.z1, z0 + rows) }, (i, x, z) => {
+        if (film[i]! >= 1 || (island && beside(i, x, z) < 1)) return;
+        const d = from[near(i)]!, blot = patches[i]!;
+        rank[n] = far ? (1 - CREEP) * (d / far) + CREEP * blot * Math.min(1, d / 4) : blot;
+        cells[n++] = i;
+      });
+    }
+    yield;
+    return sortCells(cells.subarray(0, n), rank);
   }
   /** Trocknet in Flecken, die Pfützen dazwischen halten sich am längsten. */
-  const drying = () => begin("trocken", whole(grid), patches.map((v) => v * (DRY_TIME - DRY_EDGE)));
+  function* drying(): Generator<void, Order> { return blotches; }
+
+  /** Rechnet Bildpunkte neu, über die der Rand zieht: nässer oder trockener, aber nie zurück */
+  const drawing = (wets: boolean): Draw => (cells, from, to, share) => {
+    const least = wets ? share : 0, most = wets ? 1 : 1 - share;
+    for (let n = from; n < to; n++) {
+      const i = cells[n]!, was = film[i]!, f = was < least ? least : was > most ? most : was;
+      film[i] = f; data[i] = 255 * f * (1 - pressed[i]!) + 0.5;
+    }
+    dirty = true;
+  };
+  const wetter = drawing(true), drier = drawing(false);
 
   function aim(want: WetState) {
     if (want === goal) return;
     // Von selbst wird nichts wieder zur Insel: Was gewischt ist, bleibt nass, das Schließen hält nur an.
     goal = want;
-    change = want === "trocken" ? drying() : closing(want === "insel");
-  }
-
-  /** Eine Zeile aus `c.rect` auf den Stand der Uhr */
-  function advance({ to, rect, order, clock, edge }: Change, row: number, done: boolean) {
-    const wide = rect.x1 - rect.x0, home = (rect.z0 + row) * width + rect.x0;
-    for (let k = 0; k < wide; k++) {
-      const t = order[row * wide + k]!, i = home + k;
-      if (t === Infinity || clock <= t) continue;
-      const v = done ? 1 : smooth(0, edge, clock - t);
-      film[i] = to === "nass" ? Math.max(film[i]!, v) : Math.min(film[i]!, 1 - v);
-      data[i] = Math.round(255 * film[i]! * (1 - pressed[i]!));
-    }
-  }
-  function run(c: Change, dt: number) {
-    c.clock += dt; c.since += dt;
-    const done = c.clock >= c.length, rows = c.rect.z1 - c.rect.z0;
-    if (!done && c.since < TICK - 1e-6) return;
-    c.since = 0;
-    for (let row = done ? 0 : c.step++ % c.parts; row < rows; row += done ? 1 : c.parts) advance(c, row, done);
-    dirty = true;
-    if (done) change = undefined;
+    change = want === "trocken" ? { front: createFront(drying(), { length: DRY_TIME, edge: DRY_EDGE }), draw: drier } : { front: createFront(closing(want === "insel"), { length: CLOSE_TIME, edge: CLOSE_EDGE }), draw: wetter };
   }
 
   const paint: WetPaint = {
     map: { data, width, height, area: grid.area },
     reset(state) {
-      goal = state; change = undefined; marks = [];
+      goal = state; change = undefined; marks = []; since = TICK;
       pressed.fill(0);
       each(whole(grid), (i, x, z) => { film[i] = state === "insel" ? beside(i, x, z) : state === "nass" ? 1 : 0; });
       show(whole(grid));
     },
     mop(from, to, wide) {
       const wetAt = mopStroke(from, to, wide), rect = rectAround(grid, [from, to], mopReach(wide));
+      turn++;
       each(rect, (i, x, z) => {
         const v = wetAt(x, z, ragged[i]!);
         if (v <= 0) return;
         film[i] = Math.max(film[i]!, v);
-        if (v > 0.5) { mopped[i] = now; pressed[i] = 0; }
+        if (v > 0.5) { mopped[i] = turn; pressed[i] = 0; }
       });
       show(rect);
     },
     print(p) {
       if (!life) return;
-      const m: Mark = { ...p, born: now, drawn: now, rect: rectAround(grid, [p.at], PRINT_REACH) }, oldest = marks.length >= MOST_PRINTS ? marks.shift() : undefined;
+      const m: Mark = { ...p, turn: ++turn, born: now, drawn: now, rect: rectAround(grid, [p.at], PRINT_REACH) }, oldest = marks.length >= MOST_PRINTS ? marks.shift() : undefined;
       marks.push(m);
       if (oldest) redraw(oldest);
       redraw(m);
@@ -160,7 +161,7 @@ export function createWetPaint({ ring, dry, prints: life = 0 }: WetFloor): WetPa
     update(dt, { wet, island }) {
       now += dt; since += dt;
       aim(!wet ? "trocken" : island ? "insel" : "nass");
-      if (change) run(change, dt);
+      if (change && !change.front.step(dt, change.draw)) change = undefined;
       if (life) agePrints();
       if (!dirty || since < TICK - 1e-6) return false;
       dirty = false; since = 0;
