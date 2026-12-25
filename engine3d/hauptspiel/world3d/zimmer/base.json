@@ -15,7 +15,7 @@
       "follow": { "center": 3, "deadZone": 1, "factor": 0.3, "ahead": { "from": 1.75, "factor": 0.5 } }
     }
   },
-  "doors": { "hotspot-tuer-korridor": { "asset": "tuer-zimmer", "leaf": -100 } },
+  "doors": { "hotspot-tuer-korridor": { "asset": "tuer-zimmer", "leaf": -92 } },
   "assets": [
     { "id": "zimmer-huelle", "at": [ 0, 0 ] },
     { "id": "tuer-zimmer", "at": [ 144, 0 ] },
