@@ -32,11 +32,17 @@ function lantern([x, y, z]: V3, far: boolean): BufferGeometry[] {
 }
 const posts = () => POSTS.flatMap((p, i) => { const [x, y, z] = headOf(p); return [post(0.05, 0.035, p.tall - 0.05, [x, y - p.tall - 0.08, z], WOOD, 7), ...lantern([x, y, z], i > 3)]; });
 
+/** Stangen laufen fast in Blickrichtung. Der Saum des Gegenlichts (land.ts) nähme deshalb ihre ganze Seite ein und sie sähen wie helle Würmer aus. Ihre Seiten blicken zum Platz, nur die Oberkante fängt Licht. */
+function shadeSides(g: BufferGeometry): BufferGeometry {
+  const n = g.attributes.normal!;
+  for (let i = 0; i < n.count; i++) { const top = clamp((n.getY(i) - 0.6) / 0.35), x = n.getX(i) * 0.3, y = n.getY(i) * (0.3 + 0.7 * top), z = (1 - top) * 0.9 + 0.1, long = Math.hypot(x, y, z); n.setXYZ(i, x / long, y / long, z / long); }
+  return g;
+}
 /** Holzgeländer links des Wegs, von Hand gezimmert: Pfosten nie ganz gerade, die Stangen hängen etwas durch */
 function railing(): BufferGeometry[] {
   const roll = dice(29), feet = Array.from({ length: 11 }, (_, i) => onWay(7.4 + i * 1.9, -1.62 - 0.08 * roll()).at), tops = feet.map(([x, y, z]): V3 => [x + 0.05 * (roll() - 0.5), y + 0.82 + 0.07 * roll(), z]);
-  const bar = (a: V3, b: V3, r: number) => { const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], long = Math.hypot(dx, dy, dz); return dress(new CylinderGeometry(r, r * 1.15, long + 0.16, 6).rotateX(Math.PI / 2).rotateX(-Math.asin(dy / long)).rotateY(Math.atan2(dx, dz)).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), WOOD); };
-  return [...feet.map((f, i) => bar([f[0], f[1] - 0.1, f[2]], [tops[i]![0], tops[i]![1] + 0.07, tops[i]![2]], 0.042)), ...tops.slice(1).flatMap((t, i) => [0, -0.36].map((low) => bar([tops[i]![0], tops[i]![1] + low - 0.03 * roll(), tops[i]![2]], [t[0], t[1] + low - 0.03 * roll(), t[2]], 0.03)))];
+  const bar = (a: V3, b: V3, r: number) => { const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], long = Math.hypot(dx, dy, dz); return dress(new CylinderGeometry(r, r * 1.15, long + 0.05, 10).rotateX(Math.PI / 2).rotateX(-Math.asin(dy / long)).rotateY(Math.atan2(dx, dz)).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), WOOD); };
+  return [...feet.map((f, i) => bar([f[0], f[1] - 0.1, f[2]], [tops[i]![0], tops[i]![1] + 0.07, tops[i]![2]], 0.042)), ...tops.slice(1).flatMap((t, i) => [0, -0.36].map((low) => shadeSides(bar([tops[i]![0], tops[i]![1] + low - 0.03 * roll(), tops[i]![2]], [t[0], t[1] + low - 0.03 * roll(), t[2]], 0.03))))];
 }
 
 /** Block mit abgewetzten Kanten und gewölbtem Kopf */
@@ -68,10 +74,12 @@ function slabs(): BufferGeometry[] {
 /** Kugeln in drei Feinheiten, einmal verschweißt: Je Stein genügt dann eine Kopie. */
 const balls = () => [0, 1, 2].map((detail) => { const ball = new IcosahedronGeometry(1, detail); for (const name of ["uv", "normal"]) ball.deleteAttribute(name); return mergeVertices(ball); });
 function loose(): BufferGeometry[] {
-  const shapes = balls(), roll = dice(31), tones = ["#3b2c25", "#2e221f", "#463630", "#352927"];
+  const shapes = balls(), roll = dice(31), crack = dice(67), tones = ["#3b2c25", "#2e221f", "#463630", "#352927"];
   return pebbles().map(({ x, z, r }, n) => {
     const g = shapes[r > 0.045 ? 2 : r > 0.024 ? 1 : 0]!.clone().scale(r, r, r), p = g.attributes.position!, [a, b, c] = [roll(), roll(), roll()].map((v) => 0.75 + 0.5 * v) as [number, number, number], k = 1 / r;
-    for (let i = 0; i < p.count; i++) { const [px, py, pz] = [p.getX(i), p.getY(i), p.getZ(i)], bump = 1 + 0.19 * Math.sin(px * k * 2.1 + n) * Math.cos(pz * k * 1.7 + py * k) + 0.025 * Math.sin(px * k * 7 + pz * k * 6); p.setXYZ(i, px * a * bump, py * 0.62 * b * bump, pz * c * bump); }
+    // Größere Steine sind gebrochen, nicht rund geschliffen: Flache Seiten nehmen dem Rund das Ei.
+    const sides = r > 0.024 ? Array.from({ length: 7 }, () => { const turn = crack() * 6.3, up = crack() * 1.5 - 0.3, flat = Math.sqrt(Math.max(0, 1 - up * up)); return [flat * Math.cos(turn), up, flat * Math.sin(turn), 0.62 + 0.24 * crack()] as const; }) : [];
+    for (let i = 0; i < p.count; i++) { const [px, py, pz] = [p.getX(i), p.getY(i), p.getZ(i)], cut = sides.reduce((least, [sx, sy, sz, far]) => { const c = (px * sx + py * sy + pz * sz) * k; return c > far ? Math.min(least, far / c) : least; }, 1), bump = cut + 0.08 * Math.sin(px * k * 2.1 + n) * Math.cos(pz * k * 1.7 + py * k) + 0.025 * Math.sin(px * k * 7 + pz * k * 6); p.setXYZ(i, px * a * bump, py * 0.62 * b * bump, pz * c * bump); }
     g.rotateY(roll() * 6.3).translate(x, heightAt(x, z) + r * 0.04, z).computeVertexNormals();
     return dress(g, tones[n % 4]!);
   });
