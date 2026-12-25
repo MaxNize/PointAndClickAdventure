@@ -88,3 +88,11 @@ test("FA-E-33: Figuren mit eigener Haltung stehen nur so lange in ihr, wie das S
   source!.pose!()();
   assert.equal(log.length, 4);
 });
+
+test("FA-E-33: Scheitert die Haltung einer Figur, gilt für alle wieder die des Hauptpasses, und der Fehler bleibt sichtbar", () => {
+  const s = setup("alles"), posed = new Set<string>(), lag = (id: string, fails = false) => ({ show() { posed.add(id); if (fails) throw new Error("kaputt"); }, hide: () => { posed.delete(id); }, note() {}, reset() {}, dispose() {} });
+  let source: FloorSource | undefined;
+  createFloorMirror(s.stage, { setFloor: (next) => { source = next; } }, () => [lag("a"), lag("b", true), lag("c")])();
+  assert.throws(() => source!.pose!(), /kaputt/);
+  assert.deepEqual([...posed], []);
+});

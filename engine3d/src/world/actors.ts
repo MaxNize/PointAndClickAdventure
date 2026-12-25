@@ -65,7 +65,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
     let facing = 0;
     const entry = {
-      key, room: room?.id, root: at, held: body.held, known: body.known, lag: body.model.lag, bubble: model.bubble, eyes: model.height * 0.86,
+      key, room: room?.id, root: at, held: body.held, known: body.known, get lag() { return model.lag; }, bubble: model.bubble, eyes: model.height * 0.86,
       place(pose, { snap = false } = {}) {
         ({ moving = false, backwards = false } = pose);
         facing = pose.yaw;

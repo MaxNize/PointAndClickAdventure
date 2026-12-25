@@ -43,7 +43,12 @@ export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFlo
     areas.set(id, area);
     return area;
   };
-  const pose = () => { const all = lagging(); for (const p of all) p.show(); return () => { for (const p of all) p.hide(); }; };
+  const pose = () => {
+    const all = lagging(), back = () => { for (const p of all) p.hide(); };
+    // Der Aufrufer bekommt dann kein `back`, und schon getauschte Haltungen blieben im Hauptpass stehen.
+    try { for (const p of all) p.show(); } catch (e) { back(); throw e; }
+    return back;
+  };
   let last: Floor | undefined;
   const sourceOf = (room: StageRoom): Floor => {
     const known = sources.get(room);
