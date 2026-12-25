@@ -1,8 +1,8 @@
 // Übersetzt die Programme der Räume, bevor man sie sieht: der Startraum vor dem Titelbild, jeder weitere in kleinen Portionen,
 // sobald er gebaut ist (roomHost.ts). Das Übersetzen dauert zehnmal so lang wie das Bauen.
 //
-// Eine Portion sind wenige Meshes. Alle anderen liegen so lange auf keiner Ebene. Erst übersetzt three die Farbe
-// im Hintergrund (`compileAsync`), dann zeichnet ein Bild, das niemand sieht, die Portion samt Schatten.
+// Eine Portion sind wenige Meshes. Erst übersetzt three ihre Farbe im Hintergrund (`compileAsync`), eines nach dem anderen, dann
+// zeichnet ein Bild, das niemand sieht, die Portion samt Schatten. Alle anderen Meshes liegen so lange auf keiner Ebene.
 import { Layers, type InstancedBufferGeometry, type Mesh, type Object3D } from "three/webgpu";
 import type { Portions } from "./context.ts";
 import { timed } from "./steps.ts";
@@ -37,6 +37,8 @@ export type WarmupDeps = {
   /** Was die Pakete noch zu tun haben, sobald die Programme des Raums stehen, etwa seine Spiegelung aufnehmen */
   warmed?(room: string): readonly Portions[];
   portion?: number;
+  /** So lange (ms) darf das Übersetzen ein Bild aufhalten */
+  slice?(): number;
 };
 
 const meshesOf = (root: Object3D) => {
@@ -79,7 +81,7 @@ export function countInstances(meshes: readonly Mesh[]) {
   for (const { geometry } of meshes) if ((geometry as InstancedBufferGeometry).instanceCount === Infinity) (geometry as InstancedBufferGeometry).instanceCount = 1;
 }
 
-export async function createWarmup({ stage, first, compile, draw, reveal, warmed = () => [], portion = PORTION }: WarmupDeps, onProgress: (share: number) => void = () => {}): Promise<Warmup> {
+export async function createWarmup({ stage, first, compile, draw, reveal, warmed = () => [], portion = PORTION, slice = () => 4 }: WarmupDeps, onProgress: (share: number) => void = () => {}): Promise<Warmup> {
   const { scene } = stage, warm = new WeakSet<Mesh>();
   const coldIn = (room: string) => { const cold = [...meshesOf(stage.room(room).group), ...betweenRooms(stage)].filter((m) => !warm.has(m)); countInstances(cold); return cold; };
 
@@ -92,12 +94,23 @@ export async function createWarmup({ stage, first, compile, draw, reveal, warmed
   // Den Startraum zeichnet ohnehin gleich das erste Bild, aber nur, was dort zu sehen ist.
   const unseen = all.splice(0).filter((m) => !isSeen(m));
 
+  /** Netz für Netz: Übergibt man three mehrere auf einmal, übersetzt es sie auch dann zu Ende, wenn inzwischen eine Fahrt beginnt. */
+  const translate = async (room: string, part: readonly Mesh[], turn: () => Promise<void>) => {
+    const running: Promise<void>[] = [];
+    let end = -Infinity;
+    try {
+      for (const mesh of part) {
+        if (performance.now() >= end) { await turn(); end = performance.now() + slice(); }
+        running.push(timed(`${room}: übersetzen`, () => only(scene, [mesh], compile)));
+      }
+      await Promise.all(running);
+    } finally { await Promise.allSettled(running); } // Bricht jemand ab, geht der Raum erst, wenn nichts mehr an ihm übersetzt.
+  };
   return {
     async heat(room, turn) {
       for (const cold = coldIn(room); cold.length;) {
-        await turn();
         const part = cold.splice(0, portion);
-        await timed(`${room}: übersetzen`, () => only(scene, part, compile));
+        await translate(room, part, turn);
         await turn();
         timed(`${room}: zeichnen`, () => only(scene, part, draw));
         for (const m of part) warm.add(m);

@@ -11,6 +11,7 @@ import { createRoomWork } from "./roomWork.ts";
 
 /** So lange (ms) darf der Aufbau ein Bild aufhalten, und so lange, wenn jemand vor der Tür wartet. */
 const SLICE = 4, URGENT = 25;
+export const sliceOf = ({ waiting }: Pick<Transit, "waiting">): number => (waiting ? URGENT : SLICE);
 /** Nach so vielen Sekunden vor einer Tür erklärt ein Satz, worauf man wartet. */
 export const NOTICE_SEC = 1.5;
 const MEGA = 1024 * 1024;
@@ -41,7 +42,7 @@ export function startRooms({ renderer, transit, rebuild, shown, limit, ...deps }
   const host = createRoomHost({
     work: createRoomWork({ ...deps, worlds: stage.worlds }), first: settled, rings: (from) => rings(plans, from), turn,
     pinned: () => [...new Set([shown(), stage.active.id, ...[...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id)])],
-    budget: { ...BUDGET, ...(limit === undefined ? {} : { rooms: limit }) }, megabytes: () => renderer.info.memory.total / MEGA, slice: () => (transit.waiting ? URGENT : SLICE),
+    budget: { ...BUDGET, ...(limit === undefined ? {} : { rooms: limit }) }, megabytes: () => renderer.info.memory.total / MEGA, slice: () => sliceOf(transit),
   });
   // Erst danach, was im Startraum noch fehlt: Dort ist man schon.
   host.after(warmup.finish(async () => { await turn(); }));

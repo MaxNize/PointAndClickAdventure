@@ -38,8 +38,11 @@ Ein Raum wird immer bereit, denn der Kern steht schon darin. Jede Datei hat 20 s
 
 - `room(room)` darf ein Generator sein (`src/world/context.ts`). Er gibt nach jedem Stück dessen Namen her, dazwischen laufen Bilder. Nötig ist das, sobald der Aufbau länger als ein paar Millisekunden dauert.
 - Zwischen zwei Schritten läuft das `update` aller Pakete. Melde dort also nichts halb Fertiges an. `undoableSteps` (`src/world/undoable.ts`) räumt bei Fehler und Abbruch auf.
+- Zeichnest du in ein eigenes Ziel, übersetze dafür in `warmed` vor (Beispiel: `src/features/effects/overlay.ts`). Sonst entstehen die Programme beim ersten Zeigen des Raums, und das Bild steht 100 bis 500 ms.
+- Übersetze Netz für Netz und prüfe dazwischen, ob gerade eine Fahrt läuft. Was three einmal begonnen hat, hält es nicht mehr an (`src/world/warmup.ts`, `src/ui/items/showcase.ts`).
+- Was neu in die Szene kommt, bleibt unsichtbar, bis der ganze Raum steht. Sonst zeichnet es das nächste Bild am falschen Ort und übersetzt dafür sofort.
 - Wie lange jedes Stück dauert, zeigen die Entwicklerwerkzeuge des Browsers unter „Timings“ (`raum <id>: …`).
 
 ## Prüfen
 
-`node e2e/bedarf.mjs` geht durch die Türen und nennt, was das Bild am längsten aufhielt. Mit `--rooms 2` muss bei jeder Tür ein Raum gehen. Was beim Gehen liegen bliebe, findet `npm run check -- raumplätze`.
+`node e2e/bedarf.mjs` geht durch die Türen und nennt, was das Bild am längsten aufhielt. Mit `--rooms 2` muss bei jeder Tür ein Raum gehen, mit `--unterwegs` beginnt jede Fahrt, während ein anderer Raum gerade übersetzt. Der Lauf ist rot, wenn eine Fahrt etwas übersetzt oder ein Programm erst beim Zeichnen entsteht. Was beim Gehen liegen bliebe, findet `npm run check -- raumplätze`.

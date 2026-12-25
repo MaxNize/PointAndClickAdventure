@@ -41,7 +41,7 @@ import { createPreviews } from "./previews.ts";
 import type { GameOptions } from "./options.ts";
 import type { PlayerStore } from "./playerStore.ts";
 import { createRoomFiles } from "./roomFiles.ts";
-import { startRooms } from "./rooms.ts";
+import { sliceOf, startRooms } from "./rooms.ts";
 import { createRuntimeHost } from "./runtimeHost.ts";
 import { createSettings } from "./settings.ts";
 import { setViewControls } from "./viewControls.ts";
@@ -138,7 +138,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   // Zugleich mit dem Startraum: Das Übersetzen der Oberfläche hält das Bild an, und hier stört das niemanden.
   const surface = options.ui ? warmUp(ctx).catch((e: unknown) => console.warn(`ui.warm-up-failed: Beim ersten Öffnen kann das Bild kurz stehen: ${String(e)}`)) : Promise.resolve();
   const warmup = await createWarmup({
-    stage, first: shownRoom, ...warmPass(renderer, () => pipeline.scenePass), warmed: features.warmed, reveal: previews.reveal,
+    stage, first: shownRoom, ...warmPass(renderer, () => pipeline.scenePass), warmed: features.warmed, reveal: previews.reveal, slice: () => sliceOf(transit),
   }, (share) => onProgress(0.7 + 0.25 * share, "Das Licht wird eingestellt"));
   baked.delete(startRoom); // liegt jetzt auf der Grafikkarte
   files.calmly(() => new Promise((go) => turns.push(go)));

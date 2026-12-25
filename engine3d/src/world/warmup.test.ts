@@ -5,7 +5,7 @@ import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { BoxGeometry, Group, InstancedBufferGeometry, Layers, Mesh, MeshBasicNodeMaterial, PointLight, Scene, type Object3D } from "three/webgpu";
 import type { Stage } from "./stage.ts";
-import { only } from "./warmup.ts";
+import { createWarmup, only } from "./warmup.ts";
 import { warmAll } from "./testWarmup.ts";
 
 const CAMERA = new Layers();
@@ -62,6 +62,33 @@ test("FA-E-31: Der Startraum ist als Erster bereit, ein gewünschter Raum überh
   // `a-0` ist dabei, weil nur ein beleuchtetes Stück des Raums die Schatten seiner Lampen anfordert.
   assert.deepEqual([...drawn].sort(), ["a-0", "a-1", "gast", ...compiled.slice(5)].sort());
   assert.deepEqual(state(), before);
+});
+
+test("FA-E-31: Beginnt mitten in einer Portion eine Fahrt, übersetzt nichts mehr, bis sie vorbei ist", async () => {
+  const { stage } = setup({ a: 1, b: 4 }), turns: (() => void)[] = [];
+  let built = 0;
+  const warmup = await warmAll({
+    stage, order: ["a", "b"], compile: () => { built++; return Promise.resolve(); }, draw() {}, slice: () => 0,
+    turn: () => new Promise((go) => turns.push(go)), reveal: () => Promise.resolve(),
+  });
+  const frame = async () => { for (const go of turns.splice(0)) go(); await new Promise((go) => setTimeout(go, 2)); }, before = built;
+  for (let i = 0; i < 20 && built === before; i++) await frame();
+  assert.equal(built, before + 1);
+  await new Promise((go) => setTimeout(go, 20)); // die Fahrt: keine Gelegenheit
+  assert.equal(built, before + 1, "die Portion geht erst danach weiter");
+  for (let i = 0; i < 20 && !warmup.ready("b"); i++) await frame();
+  assert.equal(built, before + 4);
+});
+
+test("FA-E-31: Wird der Raum mitten im Übersetzen aufgegeben, endet das Aufwärmen erst, wenn three fertig ist", async () => {
+  const { stage } = setup({ a: 1, b: 3 }), slow = Promise.withResolvers<void>();
+  let first = true, turns = 0, over = false;
+  const { heat } = await createWarmup({ stage, first: "a", compile: () => (first ? ((first = false), Promise.resolve()) : slow.promise), draw() {}, slice: () => 0, reveal: () => Promise.resolve() });
+  const ended = heat("b", () => (++turns > 1 ? Promise.reject(new Error("aufgegeben")) : Promise.resolve())).catch((e: unknown) => { over = true; return String(e); });
+  await new Promise((go) => setTimeout(go, 5));
+  assert.equal(over, false);
+  slow.resolve();
+  assert.equal(await ended, "Error: aufgegeben");
 });
 
 test("FA-E-31: Instanzen, die ihr Raum noch nie gezählt hat, zeichnet das Aufwärmen als eine statt als unendlich viele", async () => {
