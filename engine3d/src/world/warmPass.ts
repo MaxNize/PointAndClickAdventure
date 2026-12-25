@@ -1,9 +1,28 @@
 // Übersetzen und Zeichnen im Hauptpass der Bildkette, ohne dass ein Bild erscheint (warmup.ts). Greift in Interna von three
 // 0.188 ein: Der Hauptpass läuft im Spiel eine Ebene tiefer (in `pipeline.render`), und three trennt danach seine Schlüssel.
-import type { PassNode, WebGPURenderer } from "three/webgpu";
+import { RendererUtils, type PassNode, type Scene, type WebGPURenderer } from "three/webgpu";
 import { withoutShadowCache } from "../render/shadowCache.ts";
 
-type Inner = PassNode & { _previousTextures: object; updateBefore(frame: { renderer: WebGPURenderer }): void };
+type Inner = PassNode & { scene: Scene; _previousTextures: object; updateBefore(frame: { renderer: WebGPURenderer }): void };
+/** Die Typen kennen die Fassungen mit Szene nicht. */
+const { saveRendererAndSceneState: save, restoreRendererAndSceneState: restore } = RendererUtils as unknown as { saveRendererAndSceneState(r: object, s: Scene): object; restoreRendererAndSceneState(r: object, s: Scene, state: object): void };
+/** Womit three gerade zeichnet (Renderer.js, `_renderScene`) */
+const RUNNING = ["_callDepth", "_currentRenderContext", "_currentRenderObjectFunction", "_handleObjectFunction", "_currentRenderBundle"] as const;
+
+/**
+ * Merkt sich, was three beim Zeichnen umstellt, und gibt den Rückweg. Wirft ein Netz oder ein Schatten, räumt three nicht auf: Das
+ * Spiel zeichnete danach in das Ziel des Aufwärmens, mit dem Schattenmaterial und eine Ebene zu tief, also mit lauter neuen Programmen.
+ */
+function remember(renderer: WebGPURenderer, scene: Scene): () => void {
+  const inner = renderer as unknown as Record<(typeof RUNNING)[number], unknown> & { _nodes: { nodeFrame: { renderId: number } } }, { nodeFrame } = inner._nodes;
+  const state = save(renderer, scene), { name, matrixWorldAutoUpdate } = scene, { renderId } = nodeFrame, running = Object.fromEntries(RUNNING.map((k) => [k, inner[k]]));
+  return () => {
+    restore(renderer, scene, state);
+    Object.assign(scene, { name, matrixWorldAutoUpdate });
+    Object.assign(inner, running);
+    nodeFrame.renderId = renderId;
+  };
+}
 
 /** `scenePass`: der Hauptpass (`pipeline.scenePass`), jedes Mal neu gefragt, weil er beim Umbau der Bildkette wechseln kann */
 export function warmPass(renderer: WebGPURenderer, scenePass: () => PassNode) {
@@ -18,14 +37,14 @@ export function warmPass(renderer: WebGPURenderer, scenePass: () => PassNode) {
     compile: () => deeper(() => pass().compileAsync(renderer)),
     /** Zeichnet in das Ziel des Hauptpasses, samt Schatten. Das nächste Bild überschreibt es. */
     draw() {
-      const p = pass(), before = p._previousTextures;
+      const p = pass(), before = p._previousTextures, back = remember(renderer, p.scene);
       // Sonst hielte die Kantenglättung dieses Bild für das vorige.
       p._previousTextures = {};
       // Schatten zeichnet three je Kamera nur einmal pro Bild (ShadowBaseNode.js, `needsRefresh`). Hier war das Spielbild schon
       // dran, ohne neue Bildnummer fehlten also die Schattenprogramme und das Bild stockte beim ersten Auftritt.
       (renderer as unknown as { _nodes: { nodeFrame: { frameId: number } } })._nodes.nodeFrame.frameId++;
       // Im Bild liegt nur eine Portion der Netze. Was hier in einer Schattenkarte steht, darf niemand für den ganzen Raum halten.
-      try { withoutShadowCache(() => deeper(() => p.updateBefore({ renderer }))); } finally { p._previousTextures = before; }
+      try { withoutShadowCache(() => deeper(() => p.updateBefore({ renderer }))); } finally { p._previousTextures = before; back(); }
     },
   };
 }
