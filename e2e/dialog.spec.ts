@@ -97,3 +97,23 @@ test("FA-E-19: eine Option mit changeRoom führt in den Nebenraum, der Dialog sc
   await expect(bubble(page), "next wird nicht betreten").toBeHidden();
   expect(await dispatch(page, { type: "walkTo", point: [900, 900] })).toEqual({ ok: true });
 });
+
+test("FA-E-46: eine gesperrte Antwort ist zu sehen und nicht wählbar, bleibt aber für die Tastatur erreichbar", async ({ page }) => {
+  expect(await runEffects(page, [{ type: "startDialog", dialog: "gesperrte-antwort" }])).toEqual({ ok: true });
+  const locked = choices(page).locator('[data-option="offen"]');
+  await expect(locked).toBeVisible({ timeout: 15_000 });
+  await expect(locked).toHaveAttribute("aria-disabled", "true");
+  await locked.focus();
+  await expect(locked).toBeFocused();
+  await page.keyboard.press("Enter");
+  await locked.click({ force: true });
+  await expect(choices(page).getByRole("button"), "die Auswahl steht noch").toHaveCount(3);
+  expect(await dispatch(page, { type: "choose", option: "offen" })).toEqual({ ok: false, error: expect.objectContaining({ code: "command.option-locked" }) });
+
+  await setFlag(page, "kiste-offen");
+  await choices(page).locator('[data-option="nochmal"]').click();
+  await expect(locked).toBeVisible({ timeout: 15_000 });
+  await expect(locked).not.toHaveAttribute("aria-disabled");
+  await locked.click();
+  await expect(choices(page)).toHaveCount(0);
+});

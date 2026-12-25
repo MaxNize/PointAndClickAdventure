@@ -53,6 +53,12 @@ test("FA-E-47: Flags und Gegenstände in einer Mindestzahl zählen als gelesen",
   ]);
 });
 
+test("FA-E-46: die Sperrbedingung einer Option zählt als gelesen", () => {
+  const files = fixture();
+  files["content/dialogs/d.json"] = dialog({ a: node([{ id: "x", text: "X", lockedIf: { flag: "nie" }, end: true }]) });
+  assert.deepEqual(found(files), ["content.flag-never-set content/dialogs/d.json nodes.a.options.0.lockedIf: Flag „nie“ wird nirgends gesetzt"]);
+});
+
 test("NF-V-01: Ausgang auf fehlenden Spawn und Gegenstand nur mit item.json werden richtig behandelt", () => {
   const files = fixture();
   files[ROOM].hotspots["hotspot-kiste"].exit = { room: "testraum", spawn: "hinten" };
