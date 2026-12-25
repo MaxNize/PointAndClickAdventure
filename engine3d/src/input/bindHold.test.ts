@@ -112,6 +112,24 @@ test("FA-E-20: Geht ein Loslassen verloren, löst der nächste Druck den alten a
   assert.deepEqual(g.arrived, ["contextmenu", "keydown", "keyup"], "Rechtsklick und Taste gehören wieder dem Spiel");
 });
 
+test("FA-E-20: Löst eine Taste die gehaltene Maus ab, erreicht deren Klick das Spiel trotzdem nicht", (t) => {
+  const g = game(t, "szene");
+  g.down(); g.wait(0.3); g.key("keydown", " "); g.wait(1.1);
+  assert.deepEqual([g.sent, g.runtime.busy], [[SKIP], false], "die Taste überspringt");
+  g.up(); g.key("keyup", " "); g.wait(1);
+  assert.deepEqual([g.sent.length, g.arrived], [1, []]);
+  g.click();
+  assert.deepEqual(g.arrived, ["click"], "der nächste Klick gehört wieder dem Spiel");
+});
+
+test("FA-E-40: Auch nach dem Abräumen wartet das Halten auf eine Maus, die eine Taste abgelöst hat, und nur auf sie", (t) => {
+  const g = screen(t, { owns: () => true, now: () => "fahrt", skip() {}, whole: true });
+  g.down(); g.key("keydown", " "); g.off(); g.key("keyup", " "); g.wait(1); g.up();
+  assert.deepEqual(g.arrived, []);
+  g.click();
+  assert.deepEqual(g.arrived, ["click"]);
+});
+
 test("FA-E-20: Wer beim Halten den Blick dreht, überspringt nichts. Ein leichtes Zittern stört nicht", (t) => {
   for (const [far, sent] of [[60, []], [8, [SKIP]]] as const) {
     const g = game(t, "szene");
