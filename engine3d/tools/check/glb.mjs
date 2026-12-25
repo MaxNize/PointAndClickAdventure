@@ -1,7 +1,8 @@
 // Vertragsprüfung einer GLB (docs/vertrag/asset.md). Liest die Datei selbst, ohne three, damit sie auch findet, was ein
 // Lader stillschweigend heilt. `checkGlb` gibt Verstöße (`errors`) und Hinweise (`hints`) als Text zurück, am Ende steht
 // der Code in Klammern.
-import { MATERIAL_NAMES, MATERIAL_PREFIX } from "../../src/materials/names.ts";
+import { NO_INSTANCES, readFacets } from "../../src/materials/facets.ts";
+import { MATERIAL_NAMES, MATERIAL_PREFIX, SHARD } from "../../src/materials/names.ts";
 
 const PREFIXES = ["part", "hotspot", "pivot", "emit", "light", "anchor"];
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -40,6 +41,13 @@ export function checkGlb(bytes, budget) {
   if (json.extensions?.KHR_lights_punctual || json.extensionsUsed?.includes("KHR_lights_punctual")) say("asset.light", "Licht in der GLB");
 
   const known = new Map();
+  /** Geschlossener, konvexer Kristall aus höchstens 16 ebenen Flächen, sonst zeichnete sein Material falsch. */
+  const shard = (name, primitive, { data, count }, label) => {
+    if (name !== SHARD) return;
+    const index = primitive.indices === undefined ? null : read(primitive.indices).data;
+    try { readFacets(index?.length ?? count, (i, out) => out.fromArray(data, (index?.[i] ?? i) * 3)); } catch (e) { say("asset.facets", `${label}: ${e.message.replace("asset.facets: ", "")}`); }
+  };
+  const noShards = (primitive, label) => { if (json.materials?.[primitive.material]?.name === MATERIAL_PREFIX + SHARD) say("asset.facets", `${label}: ${NO_INSTANCES}`); };
   /** Prüft ein Dreiecksnetz einmal und merkt sich, was je Knoten gebraucht wird. */
   const inspect = (primitive, label, hotspot) => {
     if (known.has(primitive)) return known.get(primitive);
@@ -50,6 +58,7 @@ export function checkGlb(bytes, budget) {
     if (!position.data.every(Number.isFinite)) say("asset.mesh-broken", `${label}: NaN in POSITION`);
     if (!hotspot) {
       if (!name || !MATERIAL_NAMES.includes(name)) say("asset.material-unknown", `${label}: unbekanntes Material „${material}“`);
+      shard(name, primitive, position, label);
       for (const key of ["NORMAL", "TEXCOORD_0", "COLOR_0"]) if (a[key] === undefined) say("asset.attributes", `${label}: ${key} fehlt`);
       if (a.NORMAL !== undefined) {
         const { data } = read(a.NORMAL);
@@ -103,6 +112,7 @@ export function checkGlb(bytes, budget) {
       if (hotspot) { if (count > HOTSPOT_LIMIT) say("asset.hotspot-heavy", `${name}: ${count} Dreiecke, erlaubt sind ${HOTSPOT_LIMIT}`); continue; }
       const places = [matrix];
       if (instancing) {
+        noShards(primitive, label);
         const part = (key) => (instancing[key] === undefined ? null : read(instancing[key]).data), t = part("TRANSLATION"), r = part("ROTATION"), s = part("SCALE");
         places.length = 0;
         for (let i = 0; i < json.accessors[Object.values(instancing)[0]].count; i++) places.push(times(matrix, compose({ translation: t?.slice(i * 3, i * 3 + 3), rotation: r?.slice(i * 4, i * 4 + 4), scale: s?.slice(i * 3, i * 3 + 3) })));

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { AnimationClip, BufferAttribute, DirectionalLight, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, SphereGeometry, VectorKeyframeTrack } from "three";
+import { AnimationClip, BoxGeometry, BufferAttribute, DirectionalLight, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, SphereGeometry, VectorKeyframeTrack } from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { InstancedMesh, KeyframeTrack , Object3D} from "three";
@@ -139,6 +139,7 @@ test("FA-E-32: je Regel eine fehlerhafte Datei: Jede meldet genau ihren Code", a
     "asset.texture": [tamper(glb, (j) => { j.textures = [{}]; })],
     "asset.camera": [tamper(glb, (j) => { j.cameras = [{}]; })],
     "asset.light": [tamper(glb, (j) => { j.extensionsUsed = ["KHR_lights_punctual"]; })],
+    "asset.facets": [(await build((kit) => kit.group(kit.mesh(kit.lathe([[0, 0], [0.1, 0], [0.1, 0.2], [0, 0.2]]), "glas-splitter")))).glb, { ...budget, size: [0.2, 0.2, 0.2] }],
     "asset.material-unknown": [tamper(glb, (j) => { for (const m of j.materials) m.name = "mat:unfug"; })],
     "asset.attributes": [tamper(glb, (j) => { delete visible(j).attributes.COLOR_0; })],
     "asset.mesh-broken": [tamper(glb, (j) => { visible(j).mode = 1; })],
@@ -162,6 +163,15 @@ test("FA-E-32: je Regel eine fehlerhafte Datei: Jede meldet genau ihren Code", a
   }
   const known = codesIn(fs.readFileSync(new URL("./glb.mjs", import.meta.url), "utf8"), new Set(["asset"]));
   assert.deepEqual(Object.keys(broken).sort(), [...known].sort(), "Regel ohne fehlerhafte Datei");
+});
+
+test("FA-E-33: Splitter: Offen, zu groß oder als Instanz meldet die Prüfung der GLB asset.facets, einzeln und geschlossen nicht", async () => {
+  const errors = async (make: (kit: Kit) => Object3D) => checkGlb((await build((kit) => kit.group(make(kit)))).glb).errors.join(" | ");
+  const box = (side = 0.1, faces = 6) => { const g = new BoxGeometry(side, side, side); g.setIndex([...g.index!.array].slice(0, faces * 6)); return g; };
+  assert.equal(await errors((kit) => kit.mesh(box(), "glas-splitter")), "");
+  assert.match(await errors((kit) => kit.mesh(box(0.1, 5), "glas-splitter")), /nicht geschlossen.* \(asset\.facets\)$/);
+  assert.match(await errors((kit) => kit.mesh(box(2), "glas-splitter")), /misst 3\.46 m.* \(asset\.facets\)$/);
+  assert.match(await errors((kit) => kit.instances(box(), "glas-splitter", [{ at: [0, 0, 0] }, { at: [1, 0, 0] }])), /Instanz.* \(asset\.facets\)$/);
 });
 
 test("FA-E-32: ein Asset, das nicht baut, meldet der Prüfschritt mit Code und Grund", () => {
