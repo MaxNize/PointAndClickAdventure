@@ -2,8 +2,11 @@
 // Laden, der Wandel ändert nur Zahlen und Sichtbarkeit. Das Aussehen steht in world3d/figurenlook, der Shader in night.ts.
 import { BufferAttribute, Color, MathUtils, Mesh, MeshBasicMaterial, SkinnedMesh, SphereGeometry, Vector3, type BufferGeometry, type Object3D } from "three/webgpu";
 import { FIGURE_GLOW, GLOW_COLORS, MATERIAL_PREFIX, type GlowColor } from "../materials/names.ts";
+import { fabricFor, PLAIN_FABRIC } from "../materials/fabrics.ts";
 import type { FigureNight } from "../materials/night.ts";
 import { fullName } from "./assets.ts";
+import { createBlink } from "./blink.ts";
+import { carried, eyeLight, rich } from "./figureLight.ts";
 import type { FigureLook, Look } from "./figureLook.ts";
 import type { Acquaintance, NightLook } from "./nightLook.ts";
 
@@ -22,8 +25,6 @@ type Face = { points: [Vector3, Vector3]; width: number; /** Etwas verdeckt die 
 const ABOVE = 0.47, COVER = 0.03;
 /** Gesicht je Form, Figuren gibt es mehrfach (Kolben steht in jedem Raum). Lage im Raum des Kopfs. */
 const faces = new WeakMap<BufferGeometry, Face>();
-/** Seelenlicht auf dunklem Stoff: satter als die Leuchtfarbe, blasses Gold sähe dort olivgrün aus. */
-const rich = ({ r, g, b }: Color) => { const top = Math.max(r, g, b); return new Color(...([r, g, b].map((v) => (v / top) ** 2) as [number, number, number])); };
 const materialOf = (o: Object3D) => ((o as Mesh).material as { name: string }).name.replace(MATERIAL_PREFIX, "");
 
 /**
@@ -87,17 +88,25 @@ const BLINK = 0.07;
 const soulLook = (soul: string): { color: Color; material: string; extras: { color?: string } } =>
   soul.startsWith("#") ? { color: new Color(soul), material: FIGURE_GLOW, extras: { color: soul } } : { color: new Color(GLOW_COLORS[soul.slice("leuchten-".length) as GlowColor]), material: soul, extras: {} };
 
+/** Nennt ein Netz eine Stofffamilie (`extras.stoff`), trägt die ganze Figur den neuen Stoff. `plain`: Angabe für Netze, die erst hier entstehen */
+function clothe(meshes: readonly Mesh[]): { fresh: boolean; plain: { fabric?: object } } {
+  if (!meshes.some((m) => m.userData.stoff !== undefined)) return { fresh: false, plain: {} };
+  for (const { name, userData, material } of meshes) userData.fabric = fabricFor(userData.stoff as string | undefined, name, name.replace(/-dunkel$/, ""), (material as { name: string }).name.replace(MATERIAL_PREFIX, ""), userData.dark as string | undefined) ?? PLAIN_FABRIC;
+  return { fresh: true, plain: { fabric: PLAIN_FABRIC } };
+}
+
 /** Vor `stage.prepare` und nach `createFigureLook` aufrufen: Neue Netze tragen Platzhalter wie in der GLB. */
 export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, { wave, eyes, flash, tones }: NightLook, { height, look, watched = () => true }: { height: number; look?: FigureLook | undefined; /** Ist dieser Ort im Bild? Der Wandel wartet, bis man das Gesicht sieht. */ watched?: ((at: Vector3) => boolean) | undefined }): Known {
   root.updateWorldMatrix(true, true);
   let head: Object3D | undefined, blick: Object3D | undefined;
   root.traverse((o) => { if (o.name === "head") head = o; if (fullName(o) === "anchor:blick") blick = o; });
   const { color, material: glowing, extras } = soulLook(soul);
-  const night: FigureNight = { known: 2, soul: rich(color), eyes: [new Vector3(0, -999, 0), new Vector3(0, -999, 0)], height };
+  const night: FigureNight = { known: 2, soul: rich(color), hold: soul.startsWith("#"), eyes: [new Vector3(0, -999, 0), new Vector3(0, -999, 0)], height };
   // Was mit der Seele leuchtet. Bei Fremden steht an seiner Stelle dieselbe Form im dunklen Ton der Figur.
   const lights: { mesh: Mesh; veil: Mesh; full: number; glow: number | undefined; allowed: boolean }[] = [];
   const meshes: Mesh[] = [];
   root.traverse((o) => { if ((o as Mesh).isMesh && !o.name.startsWith("hotspot:")) meshes.push(o as Mesh); });
+  const { fresh, plain } = clothe(meshes);
   for (const mesh of meshes) {
     const material = materialOf(mesh), name = mesh.name.replace(/-dunkel$/, "");
     mesh.userData.figure = night;
@@ -105,7 +114,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     if (!material.startsWith("leuchten-") || keep.includes(name)) continue;
     const { geometry, skeleton, bindMatrix } = mesh as SkinnedMesh, veil = new SkinnedMesh(geometry, new MeshBasicMaterial({ name: `${MATERIAL_PREFIX}figur` }));
     veil.name = `${mesh.name}-fremd`;
-    veil.userData = { figure: night, tone: tones.figur, castShadow: false };
+    veil.userData = { figure: night, tone: tones.figur, castShadow: false, ...plain };
     veil.bind(skeleton, bindMatrix);
     veil.frustumCulled = mesh.frustumCulled;
     veil.visible = false;
@@ -114,6 +123,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     lights.push({ mesh, veil, glow, full: glow ?? 1, allowed: mesh.visible });
   }
 
+  const carry = carried(root, night, fresh), shine = eyeLight(root, night, fresh), blink = createBlink(root, lights.map(({ mesh }) => mesh as SkinnedMesh), fresh);
   let covered = false;
   const points: Mesh[] = [], lamps: Vector3[] = [];
   if (head && blick) {
@@ -123,7 +133,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     for (const at of face.points) {
       const point = new Mesh(ball, new MeshBasicMaterial({ name: `${MATERIAL_PREFIX}${glowing}` }));
       point.name = "augenpunkt";
-      point.userData = { castShadow: false, glow: 0, ...extras };
+      point.userData = { castShadow: false, glow: 0, ...extras, ...plain };
       point.position.copy(at);
       // Das Licht sitzt etwas vor dem Gesicht, sonst streifte es nur
       lamps.push(head.worldToLocal(root.localToWorld(root.worldToLocal(head.localToWorld(at.clone())).add(new Vector3(0, 0, 0.035)))));
@@ -137,8 +147,10 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
   const merge = covered || points.length > 0 && lights.some(({ mesh }) => holds(mesh as SkinnedMesh, points.map((p) => p.getWorldPosition(new Vector3()))));
 
   let target = 2, wait = 0, time = 0, dark = false;
-  const show = () => {
+  const show = (dt = 0) => {
+    carry();
     const { known } = night, hidden = dark && known <= 0, lit = MathUtils.smoothstep(known, merge ? BLINK : 0, LIT), shut = MathUtils.smoothstep(known, 0, BLINK), flare = 1 + flash * Math.sin(Math.PI * MathUtils.clamp(known / 0.8, 0, 1)) ** 2;
+    shine(dt, merge ? lit : 0);
     for (const l of lights) {
       l.mesh.visible = l.allowed && !hidden;
       l.veil.visible = l.allowed && hidden;
@@ -169,13 +181,14 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     },
     update(dt) {
       time += dt;
+      blink(dark);
       if (night.known !== target && watched(night.eyes[0])) {
         wait -= dt;
         // Rückwärts geht es auch: Später soll sich Vita durch die Splitter fremd werden können
         const up = target > night.known, step = dt / wave.seconds[(up ? night.known : night.known - 1e-6) < 1 ? 0 : 1];
         if (wait <= 0) night.known = up ? Math.min(target, night.known + step) : Math.max(target, night.known - step);
       }
-      show();
+      show(dt);
     },
   };
 }

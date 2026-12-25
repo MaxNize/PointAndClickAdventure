@@ -4,7 +4,7 @@
 // Stufen aussehen, steht in world3d/figurenlook/stufen.json und liegt hier in gemeinsamen Reglern.
 import type { Camera, Object3D } from "three";
 import { Color, Vector3, Vector4, type Node } from "three/webgpu";
-import { cameraViewMatrix, luminance, mix, modelPosition, normalView, positionView, positionViewDirection, positionWorld, smoothstep, uniform, vec3, vec4 } from "three/tsl";
+import { cameraViewMatrix, If, luminance, mix, modelPosition, normalView, positionView, positionViewDirection, positionWorld, smoothstep, uniform, vec3, vec4 } from "three/tsl";
 import type { LitFromBehind } from "./skipLamps.ts";
 import type { F, V3 } from "./surface.ts";
 
@@ -20,6 +20,8 @@ export type FigureNight = {
   /** 0 fremd, 1 angesprochen, 2 gut bekannt, dazwischen läuft der Wandel */ known: number;
   soul: Color; /** Augen in der Welt */ eyes: readonly [Vector3, Vector3]; /** Höhe in Metern */ height: number;
   /** Lichtsaum gegen den der Stufe: rgb mal seine Farbe, w mal seine Schärfe. Fehlt es, bleibt er unverändert. */ edge?: Vector4;
+  /** Eigene Seelenfarbe: Sie behält ihren Ton gegen die Bildstimmung (soul.ts) */ hold?: boolean;
+  /** Leuchtendes, das sie trägt */ carry?: { at: Vector3; color: Color };
 };
 
 type Frame = { object: Object3D | null; camera?: Camera | null };
@@ -54,6 +56,22 @@ export function setNightLook(stages: Record<StageName, StageLook>, to: WaveLook)
   wave.soft.value = to.soft; wave.glow.value = to.glow;
 }
 
+/** Leuchtendes in der Hand (Kolben): Ort in der Welt und Farbe. Nur der neue Stoff liest es. */
+const lampOf = (o: Object3D | null) => figureOf(o)?.carry;
+export const CARRY = {
+  color: uniform(new Color(0)).onObjectUpdate(({ object }: Frame) => lampOf(object)?.color ?? NONE) as unknown as V3,
+  at: uniform(new Vector3()).onObjectUpdate(({ object, camera }: Frame, self: { value: Vector3 }) => { const lamp = lampOf(object); return lamp && camera ? self.value.copy(lamp.at).applyMatrix4(camera.matrixWorldInverse) : self.value.copy(FAR); }) as unknown as V3,
+};
+const holdOf = uniform(0).onObjectUpdate(({ object }: Frame) => (figureOf(object)?.hold ? 1 : 0)) as unknown as F;
+/** Was der neue Stoff (fabricLight.ts) von der Figur braucht */
+export const FIGURE = { hold: holdOf, height: heightOf, soul: soulOf, eyes, edge: edgeOf, waveGlow: wave.glow as unknown as F };
+/** Welle des Wandels: je Bildpunkt ein eigener Stand, zuerst an den Augen, zuletzt an den Füßen */
+export function passed(): { met: F; close: F } {
+  const middle = eyes[0]!.add(eyes[1]!).mul(0.5) as V3, soft = wave.soft as unknown as F, far = positionView.distance(middle).div(heightOf.mul(1.1)).clamp(0, 1) as F;
+  const at = (t: F) => smoothstep(0, 1, t.mul(soft.add(1)).sub(far).div(soft)).toVar() as unknown as F;
+  return { met: at(knownOf.clamp(0, 1) as F), close: at(knownOf.sub(1).clamp(0, 1) as F) };
+}
+
 /** Größe des Lichtpunkts in Metern: hält die Stelle direkt am Auge weich. */
 const SIZE = 0.05;
 type Var = Node<"vec3"> & { assign(n: unknown): void; addAssign(n: unknown): void };
@@ -62,12 +80,13 @@ type Direct = { lightDirection: V3; lightColor: V3; reflectedLight: object };
 type Model = LitFromBehind & { start(b: unknown): void; direct(input: Direct, b: { context: Context }): void; finish(b: { context: Context }): void };
 
 /** Weiche Obergrenze der Helligkeit, der Farbton bleibt. */
-const under = (light: V3, cap: F): V3 => light.mul(cap.div(luminance(light).add(cap).max(1e-4))) as V3;
+export const under = (light: V3, cap: F): V3 => light.mul(cap.div(luminance(light).add(cap).max(1e-4))) as V3;
 /** Formlicht von links oben vor der Figur, im Blickraum. Es gibt es nicht als Lampe, ohne es wäre das Gesicht im Gegenlicht leer. */
 const FROM = vec3(-0.6, 0.58, 0.55).normalize();
 
-/** Hängt die Antwort an ein frisches Lichtmodell, vor `skipLamps`. `ao`: gemalte Verdeckung. */
-export function answerDark(plain: object, ao: F): void {
+/** Hängt die Antwort an ein frisches Lichtmodell, vor `skipLamps`. `ao`: gemalte Verdeckung. `only`: nur für diese Netze, die anderen antworten in fabricLight.ts. */
+export function answerDark(plain: object, ao: F, only?: Node<"bool">): void {
+  const run = (rest: () => void) => { if (only) If(only, rest); else rest(); };
   const model = plain as Model, direct = model.direct.bind(model), finish = model.finish.bind(model), start = model.start.bind(model);
   // Die Lichtkante und die Gewöhnung an die Helligkeit leben auch von Lampen im Rücken der Fläche.
   model.litFromBehind = NIGHT_ON.greaterThan(0);
@@ -75,6 +94,9 @@ export function answerDark(plain: object, ao: F): void {
   model.start = (b) => { [lit, level, rim] = [0, 0, 0].map(() => vec3(0).toVar() as unknown as Var) as [Var, Var, Var]; start(b); };
   model.direct = (input, b) => {
     direct(input, b);
+    run(() => add(input, b));
+  };
+  const add: Model["direct"] = (input, b) => {
     const { lightDirection, lightColor } = input, behind = smoothstep(-0.25, 0.55, lightDirection.dot(positionViewDirection).negate()) as F;
     rim.addAssign(lightColor.mul(behind).mul(normalView.dot(lightDirection).mul(0.65).add(0.35).clamp(0, 1)));
     // Der Glanz des Messgitters kommt auch hier an. Sein zerstreutes Licht steckt schon in `irradiance`.
@@ -84,6 +106,9 @@ export function answerDark(plain: object, ao: F): void {
   };
   model.finish = (b) => {
     finish(b);
+    run(() => respond(b));
+  };
+  const respond: Model["finish"] = (b) => {
     const { outgoingLight, irradiance } = b.context;
     // Welle: je Bildpunkt ein eigener Stand, zuerst an den Augen, zuletzt an den Füßen
     const middle = eyes[0]!.add(eyes[1]!).mul(0.5) as V3, soft = wave.soft as unknown as F, far = positionView.distance(middle).div(heightOf.mul(1.1)).clamp(0, 1) as F;

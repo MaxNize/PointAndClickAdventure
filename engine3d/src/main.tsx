@@ -10,7 +10,9 @@ import { browserStorage } from "./app/graphicsStore.ts";
 import { createPlayerStore } from "./app/playerStore.ts";
 import { installPlayArea } from "./app/playArea.ts";
 import { startGame } from "./app/startGame.ts";
+import { deviceLoss } from "./render/deviceLoss.ts";
 import { installIcons } from "./ui/icons.ts";
+import { DeviceLost } from "./ui/loss/DeviceLost.tsx";
 import { titleGate } from "./ui/title/gate.ts";
 import { Title } from "./ui/title/Title.tsx";
 import "./ui/game3d.css";
@@ -27,6 +29,11 @@ const options = readGameOptions(location.search), player = createPlayerStore({ p
 // Ungültiger Inhalt erreicht unten dieselbe Meldung wie jeder andere Fehler beim Start.
 const loading = Promise.try(loadGameContent);
 installIcons(document.documentElement);
+
+// Vor allem anderen: Die Grafikkarte kann schon beim Laden verloren gehen, dann wird das Spiel nie fertig.
+const notice = document.createElement("div");
+document.body.append(notice);
+createRoot(notice).render(<StrictMode><DeviceLost loss={deviceLoss} /></StrictMode>);
 
 // Der Titel steht vor der Welt, damit beim Laden sofort etwas zu sehen ist.
 const { title } = __GAME__, Front = extras.Title ?? Title;

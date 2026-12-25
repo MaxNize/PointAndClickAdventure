@@ -4,10 +4,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { figureSchema } from "../../src/world/characterRig.ts";
 import { formatIssue, fromZod } from "../../src/world/issues.ts";
+import { fabricLookSchema } from "../../src/materials/fabrics.ts";
 import { nightLookSchema } from "../../src/world/nightLook.ts";
 import { SHARED } from "../../src/world/stock.ts";
 
 const NIGHT = "world3d/figurenlook/stufen.json";
+const FABRICS = "world3d/figurenlook/stoffe.json";
 const parse = (schema, json, file) => { const { data, error } = schema.safeParse(json); return { data, issues: (error?.issues ?? []).map((i) => fromZod(i, json, file)) }; };
 const wrong = (code, file, message, at) => ({ level: "error", code, file, message, ...(at && { path: at }) });
 
@@ -20,7 +22,7 @@ export function readFigure(file, json) {
 
 const CHECKS = {
   figuren: (file, json) => readFigure(file, json).issues,
-  figurenlook: (file, json) => (file === NIGHT ? parse(nightLookSchema, json, file).issues : [wrong("figure.look-unknown", file, "Hier gibt es nur stufen.json")]),
+  figurenlook: (file, json) => (file === NIGHT || file === FABRICS ? parse(file === NIGHT ? nightLookSchema : fabricLookSchema, json, file).issues : [wrong("figure.look-unknown", file, "Hier gibt es nur stufen.json und stoffe.json")]),
 };
 
 /** Meldungen zu diesen Dateien. Schlüssel wie bei `readWorld` */

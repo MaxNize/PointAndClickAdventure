@@ -57,7 +57,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `stage.room-missing`, `stage.door-missing`, `stage.hotspot-missing`, `stage.rooms-overlap`, `transit.door-missing` | Raum, Tür oder Klickkörper fehlt, oder zwei Räume lägen übereinander |
 | `stage.room-twice`, `stage.room-in-use`, `stage.seat-missing`, `seats.taken`, `seats.empty` | Ein Raum kommt oder geht zur falschen Zeit: Er steht schon, ist noch zu sehen, oder sein Platz ist vergeben oder leer. Reihenfolge siehe `src/world/roomExit.ts` |
 | `stage.build-failed`, `stage.degraded`, `stage.failed` | Ein Raum kommt nicht, wie er soll. `build-failed`: Der Aufbau warf, es folgt ein zweiter Versuch, danach stehen Graukästen. `degraded`: Dateien fehlen, das Spiel holt sie später nach. `failed`: Auch die Graukästen scheitern, der Raum lässt sich nicht betreten |
-| `render.device-lost` | Der Browser hat die Grafikkarte verloren, das Bild bleibt stehen. Seite neu laden |
+| `render.device-lost` | Der Browser hat die Grafikkarte verloren, etwa nach einem Neustart des Treibers oder dem Ruhezustand. Bild und Ton halten an, ein Fenster bietet „Neu laden“ an. Das Spiel beginnt danach von vorn ([Ablauf](../spiel.md)) |
 | `figure.joint-missing` | Angaben mit `mirrorDelay`, aber der GLB fehlt das Gelenk `spine` |
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown`, `actors.room-twice` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar, oder ihr Raum steht schon |
 | `light.load-failed`, `light.file-broken`, `light.file-used`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt, für einen zweiten Besuch nicht neu geladen oder passt nicht zu einem Asset |
@@ -82,3 +82,14 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `variant.alt-mismatch`, `variant.file-missing` | Eine Fassung mit anderer Spielfigur passt nicht |
 | `vita.source-changed`, `vita.part-unknown`, `vita.part-twice`, `vita.skin-mismatch`, `vita.hidden-stale`, `vita.reduce-error` | Vita lässt sich nicht aus ihrer Quelle bauen |
 | `unfold.part-missing`, `unfold.figure-missing`, `unfold.figure-empty`, `compare.room-missing`, `compare.failed`, `physics.spender-clips` | Auffaltung, Vergleich mit der Zeichnung oder Spender haben ihre Teile nicht |
+
+## Bilder einer Figur
+
+`npm run figurenvorschau`, jede Meldung nennt den nächsten Schritt.
+
+| Code | Bedeutung |
+|---|---|
+| `shots.figure-unknown`, `shots.not-built` | Die Figur gibt es nicht, oder ihr Modell ist nicht gebaut |
+| `shots.view-unknown`, `shots.mesh-unknown` | Ansicht oder Netz gibt es nicht. Die Meldung nennt alle |
+| `shots.exists` | Das Bild gibt es schon, Bilder werden nie überschrieben |
+| `fabric.unknown` | Beim Laden im Spiel, nicht in der Vorschau: Ein Netz nennt in `extras.stoff` eine Familie, die nicht in `stoffe.json` steht. Die Meldung nennt alle |

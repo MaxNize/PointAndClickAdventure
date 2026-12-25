@@ -58,6 +58,7 @@
 ## Darstellung
 
 - **Asset:** bewusst offen, volle Freiheit für das Asset-Team *(Fabian, 2026-12-22)*
+- **Haar:** dunkel mit klarem Silberglanz. *(Benedict, 2026-12-25, **Fabian mitsehen**)*
 - **Materialname, solange unbekannt:** keiner. Sie stellt sich im Prolog sofort vor *(Fabian, 2026-12-22)*.
 - **Gebetsname:** *Regina Aurum*, „Königin“ und „Gold“. Beim Urwunsch wünschte sie sich innere Stärke, weil sie ihr selbst fehlte *(Fabian, 2026-12-20)*. *Aurum* passt, obwohl Gold im Spiel für Leere und Tod steht: Die Stärke, die sie sich wünschte, „kam“ vom Meteor, eher als Placebo-Effekt *(Fabian, 2026-12-20)*. ~~*Aemula Argentum*, „Nacheiferin“ und „Silber“~~
 - **Leuchtfarbe:** Silberweiß, Vorschlag `#dfe6f0`, als Gegensatz zum Gold, zu dem sie vielleicht wird *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Bleibt auch mit dem Namen *Aurum* *(Fabian, 2026-12-20)*. Wird der Meteor silbern (RS-01), muss sie neu gewählt werden.

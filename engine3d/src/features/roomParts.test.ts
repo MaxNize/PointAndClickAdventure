@@ -8,6 +8,7 @@ import { BoxGeometry, Group, InstancedMesh, MeshBasicMaterial, type Object3D } f
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createFakeGpu } from "../../tools/lib/fakeGpu.ts";
 import type { Feature, SceneEvents, WorldContext } from "../world/context.ts";
+import { deviceLoss } from "../render/deviceLoss.ts";
 import { noCanvas } from "../world/noCanvas.ts";
 import { runFeatures } from "../world/runFeatures.ts";
 import { createStage } from "../world/stage.ts";
@@ -22,16 +23,16 @@ const FIRST = "foyer", ROOM = "werkstatt";
 
 /** Browser zum Zählen: Rechenfäden, Klangquellen, die noch laufen, und Knoten des Mischpults, die noch verbunden sind */
 function fakeBrowser(t: TestContext) {
-  const counts = { workers: 0, playing: 0, wired: 0 }, keep = new Map<string, PropertyDescriptor | undefined>();
+  const counts = { workers: 0, playing: 0, wired: 0 }, audio = { state: "suspended" }, keep = new Map<string, PropertyDescriptor | undefined>();
   class FakeWorker { onmessage?: (e: { data: unknown }) => void; constructor() { counts.workers++; } terminate() { counts.workers--; } postMessage(m: { id?: number }) { if (m.id !== undefined) queueMicrotask(() => this.onmessage?.({ data: { id: m.id, clip: { rate: 8000, channels: [new Float32Array(8)] } } })); } }
   const param = () => ({ value: 0, cancelScheduledValues() {}, setTargetAtTime() {} });
   const node = () => { let on = false; return { gain: param(), frequency: param(), playbackRate: param(), connect<T>(to: T) { if (!on) counts.wired++; on = true; return to; }, disconnect() { if (on) counts.wired--; on = false; } }; };
   const source = () => { const s = { ...node(), buffer: { duration: 1 }, onended: undefined as (() => void) | undefined, start() { counts.playing++; }, stop() { counts.playing--; s.onended?.(); } }; return s; };
-  class FakeAudio { currentTime = 0; destination = {}; listener = { setPosition() {}, setOrientation() {} }; createGain = node; createBiquadFilter = node; createWaveShaper = node; createConvolver = node; createBufferSource = source; createBuffer = () => ({ duration: 1, copyToChannel() {} }); resume = async () => {}; close = async () => {}; }
+  class FakeAudio { currentTime = 0; destination = {}; listener = { setPosition() {}, setOrientation() {} }; createGain = node; createBiquadFilter = node; createWaveShaper = node; createConvolver = node; createBufferSource = source; createBuffer = () => ({ duration: 1, copyToChannel() {} }); resume = async () => { audio.state = "running"; }; suspend = async () => { audio.state = "suspended"; }; close = async () => {}; }
   const window = new EventTarget(), stub = { Worker: FakeWorker, AudioContext: FakeAudio, PannerNode: function () { return node(); }, window, document: Object.assign(new EventTarget(), { hidden: false }), location: { search: "" }, localStorage: { getItem: () => null, setItem() {} } };
   for (const [name, value] of Object.entries(stub)) { keep.set(name, Object.getOwnPropertyDescriptor(globalThis, name)); Object.defineProperty(globalThis, name, { value, configurable: true, writable: true }); }
   t.after(() => { for (const [name, before] of keep) if (before) Object.defineProperty(globalThis, name, before); else Reflect.deleteProperty(globalThis, name); });
-  return { counts, click: () => window.dispatchEvent(new Event("pointerdown")) };
+  return { counts, audio, show: () => document.dispatchEvent(new Event("visibilitychange")), click: () => window.dispatchEvent(new Event("pointerdown")) };
 }
 
 async function setup(t: TestContext, modules: Record<string, Feature>, first = FIRST) {
@@ -129,4 +130,15 @@ test("FA-E-36: Physik je Raum: Der Rechenfaden läuft nur, solange die Werkstatt
     assert.deepEqual({ ...counts, ...heard }, before);
   }
   assert.deepEqual(problems(), []);
+});
+
+// Steht zuletzt: Der Verlust gilt für die ganze Datei und geht nicht zurück.
+test("FA-E-33: Ist die Grafikkarte weg, verstummt der Ton und kommt weder mit einem Klick noch mit dem Tab zurück", async (t) => {
+  const { audio, click, show } = await setup(t, { sound });
+  await settle(); click();
+  assert.equal(audio.state, "running");
+  deviceLoss.report();
+  assert.equal(audio.state, "suspended");
+  click(); show();
+  assert.equal(audio.state, "suspended");
 });

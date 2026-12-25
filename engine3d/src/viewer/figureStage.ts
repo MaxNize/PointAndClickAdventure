@@ -5,6 +5,7 @@ import { lights as lightsNode } from "three/tsl";
 import { WERKSTATT } from "./workshopLight.ts";
 import { createRoomRig } from "../features/light/rig.ts";
 import { createLibrary, type Library } from "../materials/library.ts";
+import { applyFabricLook } from "../world/fabricLook.ts";
 import { setNightLook } from "../materials/night.ts";
 import { createPipeline, type Pipeline } from "../render/pipeline.ts";
 import { QUALITY } from "../render/quality.ts";
@@ -31,7 +32,7 @@ export async function createFigureStage(): Promise<FigureStage> {
   const scene = new Scene(), rig = createRoomRig(WERKSTATT, QUALITY.hoch.sunShadow.size), figureLights = lightsNode(rig.figures) as unknown as LightsNode;
   scene.background = new Color(0x120b10);
   for (const l of new Set([...rig.room, ...rig.figures])) scene.add(l, ...("target" in l ? [l.target as never] : []));
-  setNightLook(night.stages, night.wave);
+  applyFabricLook(); setNightLook(night.stages, night.wave);
   const hull = await loadAsset("stilprobe", createLibrary({ lights: lightsNode([...rig.room]) }));
   scene.add(hull.root);
   scene.updateMatrixWorld(true);
