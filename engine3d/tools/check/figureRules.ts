@@ -4,6 +4,8 @@ import type { Changes } from "../../assets-src/kit/import/delivery.ts";
 import type { FigureSpec } from "../../src/world/characterRig.ts";
 import { overLimit, type Detail } from "../../assets-src/kit/figur/limits.ts";
 import { describeCloth, limitOf, measureCloth, type ClothReport } from "./cloth.ts";
+import { checkPromised, checkTimes, checkTwice } from "./figureClips.ts";
+import { report, type Findings, type Report } from "./figureFindings.ts";
 import { loadFigure, measureSteps, trianglesOf, widthAtRest, type Figure } from "./figure.ts";
 import { compare, originalSvg } from "./silhouette.ts";
 import { measureSkirt } from "./skirt.ts";
@@ -29,12 +31,6 @@ const depthsOf = (figure: Figure): [string, number][] => figure.clips.map(({ nam
   for (let i = 0; i < 8; i++) { const p = figure.points(name, (duration * i) / 8); for (let k = 1; k < p.length; k += 3) low = Math.min(low, p[k]); }
   return [name, -low];
 });
-
-/** Eintrag in anpassung.json, den diese Fassung nicht braucht. `entry` ist in beiden Fassungen gleich */
-type Unused = { entry: string; text: string };
-export type Report = { errors: string[]; warnings: string[]; info: string };
-type Findings = Report & { unused: Unused[] };
-const report = (part: Partial<Findings> = {}): Findings => ({ errors: [], warnings: [], info: "", unused: [], ...part });
 
 type Accepted = NonNullable<Changes["cloth"]>[number];
 /** Ein Eintrag gilt für eine Kette, eine Art (Körper, Arm oder Zopf) und genau einen Clip, dort auch für die Wendung. */
@@ -70,30 +66,6 @@ function checkSkeleton({ bones, clips }: Figure, lengths: [string, number][], mo
     else if (Math.abs(clip.duration - seconds) > 0.002) errors.push(`Clip „${name}“ dauert ${clip.duration.toFixed(3)} s, Soll ${seconds}`);
   }
   return report({ errors });
-}
-
-/** `clips` in den Angaben ist nur für Clips da, die animations.json nicht kennt. Sonst ließe sich ihre Länge dort überstimmen. */
-function checkTwice(animations: object, { clips = {} }: FigureSpec): Findings {
-  const twice = Object.keys(clips).filter((name) => Object.hasOwn(animations, name));
-  return report({ errors: twice.length ? [`figure.clip-twice: ${twice.join(", ")} steht in animations.json und unter clips in world3d/figuren, dort streichen`] : [] });
-}
-
-/** Diese Clips braucht jede Figur (docs/vertrag/figur.md). */
-const REQUIRED_CLIPS = ["idle", "walk", "talk"];
-/** Clips gegen den Steckbrief: animations.json entsteht aus derselben GLB und merkt nicht, wenn dort einer fehlt. */
-function checkPromised({ clips }: Figure, promised: Record<string, number>): Findings {
-  const has = new Map(clips.map((c) => [c.name, c.duration])), lost = [...new Set([...REQUIRED_CLIPS, ...Object.keys(promised)])].filter((name) => !has.has(name));
-  const off = Object.entries(promised).filter(([name, seconds]) => Math.abs((has.get(name) ?? seconds) - seconds) > 0.002).map(([name, seconds]) => `${name} ${has.get(name)!.toFixed(3)} s statt ${seconds}`);
-  return report({ errors: lost.length ? [`figure.clip-missing: Der GLB fehlt ${lost.join(", ")}`] : [], warnings: off.length ? [`figure.clip-length: Anders als im Steckbrief dauert ${off.join(", ")}`] : [] });
-}
-
-/** glTF verlangt aufsteigende Zeiten. Springt eine Spur zurück, stimmt weder ihre Bewegung an dieser Stelle noch die Länge des Clips. */
-function checkTimes({ clips }: Figure): Findings {
-  const off = clips.flatMap((clip) => clip.tracks.flatMap(({ name, times }) => {
-    const at = times.findIndex((t, i) => i > 0 && t <= times[i - 1]);
-    return at < 0 ? [] : [`${clip.name} ${name} (nach ${times[at - 1].toFixed(3)} s kommt ${times[at].toFixed(3)} s)`];
-  }));
-  return report({ warnings: off.length ? [`figure.clip-times: Zeiten steigen nicht auf in ${off.join(", ")}`] : [] });
 }
 
 /** Hingenommenes Rutschen: höchstens so viel, und nur, wo der Gang wirklich rutscht. */

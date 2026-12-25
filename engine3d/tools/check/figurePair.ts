@@ -1,5 +1,6 @@
 // Feine gegen normale Fassung einer Figur (docs/vertrag/figur.md, „Normale und feine Fassung“). Im Spiel steht immer genau eine der
 // beiden, mit denselben Angaben. Deshalb sind Skelett, Bewegungen, Materialien und Maße gleich, nur die Dreiecke nicht.
+import { isDeepStrictEqual } from "node:util";
 import type { Material, Mesh, Object3D } from "three";
 import { trianglesOf, type Figure } from "./figure.ts";
 
@@ -44,22 +45,40 @@ function restOff(name: string, a: Object3D, b: Object3D): string[] {
   ];
 }
 
+/** Was das Spiel aus `extras` liest, in Worten. Alles andere heißt in der Meldung nur wie in der GLB. */
+const WORDS: Readonly<Record<string, string>> = { stride: "Schrittlänge, ", steps: "Aufsetzen der Füße, ", hold: "Haltezeit, ", tip: "Spitze der Kette, ", stoff: "Stofffamilie, ", dark: "Material im Spiel, ", color: "Farbe, " };
+/** Diese Angaben nennen Zeiten, dort gilt dieselbe Grenze wie für die Länge des Clips. */
+const TIMES: readonly string[] = ["steps", "hold"];
+/** Gleich bis auf Rundung in den Zahlen, auch in Listen und Einträgen darin */
+function alike(a: unknown, b: unknown, most: number): boolean {
+  if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) <= most;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return isDeepStrictEqual(a, b);
+  const keys = Object.keys(a), of = (o: object, key: string) => (o as Record<string, unknown>)[key];
+  return Array.isArray(a) === Array.isArray(b) && keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && alike(of(a, key), of(b, key), most));
+}
+/** Angaben unter `extras`. Den Namen eines Knotens legt auch dort nur der Bau ab, er ist schon verglichen. */
+function extrasOff(label: string, a: Readonly<Record<string, unknown>>, b: Readonly<Record<string, unknown>>): string[] {
+  const say = (value: unknown) => (value === undefined ? "nicht angegeben" : JSON.stringify(value));
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((key) => key !== "name" && !alike(a[key], b[key], TIMES.includes(key) ? MOST.seconds : MOST.stride))
+    .map((key) => `${label}: ${WORDS[key] ?? ""}extras.${key} ist ${say(b[key])} statt ${say(a[key])}`);
+}
+
 const materialOf = (o: Object3D) => ((o as Mesh).material as Material | undefined)?.name ?? "";
 function nodeOff(name: string, a: Object3D, b: Object3D, top: readonly [Object3D, Object3D]): string[] {
   const [above, below] = [a.parent === top[0] ? "" : nameOf(a.parent!), b.parent === top[1] ? "" : nameOf(b.parent!)];
   if (above !== below) return [`${kindOf(a)} ${name} hängt an „${below}“ statt an „${above}“`];
   if (kindOf(a) !== kindOf(b)) return [`${name} ist ein ${kindOf(b)} statt ein ${kindOf(a)}`];
-  if (kindOf(a) === "Netz") return materialOf(a) === materialOf(b) ? [] : [`Netz ${name} hat das Material ${materialOf(b)} statt ${materialOf(a)}`];
-  return restOff(name, a, b);
+  const extras = extrasOff(`${kindOf(a)} ${name}`, a.userData, b.userData);
+  if (kindOf(a) === "Netz") return [...(materialOf(a) === materialOf(b) ? [] : [`Netz ${name} hat das Material ${materialOf(b)} statt ${materialOf(a)}`]), ...extras];
+  return [...restOff(name, a, b), ...extras];
 }
 
 function clipOff({ name, duration, userData }: Figure["clips"][number], fine: Figure): string[] {
   const other = fine.clips.find((c) => c.name === name);
   if (!other) return [];
-  const [stride, own] = [userData.stride, other.userData.stride].map((v) => v as number | undefined), same = stride === own || Math.abs((stride ?? Infinity) - (own ?? Infinity)) <= MOST.stride;
   return [
     ...(Math.abs(duration - other.duration) > MOST.seconds ? [`Clip „${name}“ dauert ${other.duration.toFixed(3)} s statt ${duration.toFixed(3)}`] : []),
-    ...(same ? [] : [`Clip „${name}“ hat die Schrittlänge ${own ?? "keine"} statt ${stride ?? "keine"}`]),
+    ...extrasOff(`Clip „${name}“`, userData, other.userData),
   ];
 }
 

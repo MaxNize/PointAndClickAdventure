@@ -76,7 +76,7 @@ Pflicht sind die normale GLB und die Angaben. Einen grauen Körper als Ersatz ha
 | `wichtig` | 100.000 | 250.000 |
 | `neben` | 75.000 | 150.000 |
 
-Diese Grenzen sind fest, für gebaute wie für gelieferte Figuren, und es gibt keine Ausnahme (`figure.triangles`). Ist ein Modell zu groß, vereinfache es dort, wo man es kaum sieht. Die Rolle legt die Entwicklung fest: Sie steht in den Angaben und bleibt, wenn eine neue Lieferung kommt. Im Code stehen die Zahlen nur in `assets-src/kit/figur/limits.ts`.
+Diese Grenzen sind fest, für gebaute wie für gelieferte Figuren, und es gibt keine Ausnahme (`figure.triangles`). Ist ein Modell zu groß, vereinfache es dort, wo man es kaum sieht. Die Rolle legt die Entwicklung fest: Sie steht in den Angaben und bleibt, wenn eine neue Lieferung kommt. Wird die Figur im neuen Stil gebaut, steht dieselbe Rolle auch in ihrer `density.ts` und ist dort Pflicht (`figure.role-missing`). Im Code stehen die Zahlen nur in `assets-src/kit/figur/limits.ts`.
 
 ## Normale und feine Fassung
 
@@ -88,8 +88,10 @@ Beide Fassungen bestehen alle Regeln dieser Datei, und sie passen zusammen (`fig
 |---|---|
 | Name jedes Knotens und woran er hängt: Gelenke, Netze, `part:`, `anchor:` | keiner, nur die Reihenfolge ist frei |
 | Lage der Gelenke in Ruhe | 0,1 mm, Drehung 0,1°, Skalierung 0,1 %, Anker 5 mm |
-| Clips: Name, Länge, `extras.stride` | keiner, 2 ms, 0,1 mm |
+| Clips: Name, Länge | keiner, 2 ms |
+| Alle Angaben unter `extras` der Clips: `stride`, `hold`, `steps` und weitere | Zeiten 2 ms, andere Zahlen 0,0001, sonst keiner |
 | Material je Netz | keiner |
+| Alle Angaben unter `extras` der Netze und Gelenke, darunter die Stofffamilie (`extras.stoff`) | Zahlen 0,0001, sonst keiner |
 | Außenmaße in Ruhe und am Anfang, in der Mitte und am Ende jedes Clips | 2 cm je Achse |
 
 Die feine hat immer mehr Dreiecke als die normale. Eine Ausnahme in `anpassung.json` ist erst überflüssig, wenn keine der beiden sie braucht. Fehlt die feine, nennt die Prüfung das nur (`figure.fine-missing`).

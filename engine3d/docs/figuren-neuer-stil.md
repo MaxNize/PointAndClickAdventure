@@ -105,9 +105,23 @@ Verdeckung, Abrieb, zweite UV und Tangente setzen die Bausteine.
 
 ## Grenzen
 
-Wie viele Dreiecke eine Figur haben darf, folgt aus ihrer Rolle: [Vertrag](vertrag/figur.md#dreiecke-und-rolle). Die Grenze ist fest. Jede Figur im neuen Stil bekommt eine `density.ts` mit ihrer Rolle (bricht darüber den Bau ab) und einen Test nach Reginas Muster. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
+Wie viele Dreiecke eine Figur haben darf, folgt aus ihrer Rolle: [Vertrag](vertrag/figur.md#dreiecke-und-rolle). Die Grenze ist fest. Jede Figur im neuen Stil bekommt eine `density.ts` (bricht darüber den Bau ab) und einen Test nach Reginas Muster.
+
+**Die Rolle steht an zwei Stellen:** `role` in `density.ts` gilt beim Bau und ist dort Pflicht, `role` in `world3d/figuren/<id>.json` gilt bei der Prüfung und heißt ohne Angabe `neben`. Beide sind gleich, das hält der Test fest.
+
+Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
 
 **Feine Fassung:** `index.ts` baut beide, `assets-src/<id>-fein/index.ts` ruft sie mit `"fein"` auf ([Vertrag](vertrag/figur.md#normale-und-feine-fassung)). Die Fassung nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche aus.
+
+### Umstieg von der alten Vorlage
+
+Für Figuren, die nach Reginas früherem Stand begonnen wurden. Der Bau meldet dann `figure.role-missing`.
+
+1. **`density.ts`:** In `PLAN` `limit` streichen, dafür `role: "wichtig"` (oder `"spielfigur"`, `"neben"`). `DETAIL` entfällt.
+2. **`world3d/figuren/<id>.json`:** dieselbe `role` eintragen.
+3. **Typ `Detail`** kommt aus `kit/figur/limits.ts`, nicht mehr aus `kit/figur/density.ts`.
+4. **`index.ts`** baut über eine Funktion mit der Fassung, bei Regina `regina(detail)`, und endet mit `export default regina("normal")`. Gekürzt und gezählt wird darin, `budget.triangles` ist `limitFor(PLAN.role, detail)`.
+5. **`density.test.ts`** neu von Regina übernehmen. Eine feine Fassung ist freiwillig.
 
 ## Befehle
 

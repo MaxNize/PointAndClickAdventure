@@ -20,11 +20,22 @@ export const fineOf = (id: string) => `${id}${FINE}`;
 /** Figur, zu der diese feine Fassung gehört. Ohne Endung nichts */
 export const normalOf = (id: string): string | undefined => (id.endsWith(FINE) ? id.slice(0, -FINE.length) : undefined);
 
-/** So viele Dreiecke darf diese Fassung höchstens haben. */
-export const limitFor = (role: Role = "neben", detail: Detail = "normal"): number => FIGURE_LIMITS[role][detail];
+/**
+ * Beim Bau ist die Rolle Pflicht: Ohne sie gälte still die kleinste Grenze. Den Quelltext prüft dort niemand auf Typen, und ältere
+ * Vorlagen nennen stattdessen `limit`. In world3d/figuren/<id>.json bleibt sie freiwillig.
+ */
+export function knownRole(role: unknown, figure: string): Role {
+  const found = ROLES.find((r) => r === role);
+  if (found) return found;
+  throw new Error(`figure.role-missing: ${figure}: ${role === undefined ? "role fehlt" : `Die Rolle „${String(role)}“ gibt es nicht`}. In density.ts der Figur „limit“ streichen, falls es dort steht, und role: "wichtig" eintragen (oder "spielfigur", "neben"), dieselbe Rolle wie in world3d/figuren/<id>.json`);
+}
 
-/** Meldung mit Code, wenn es zu viele sind, sonst nichts. Genau an der Grenze ist erlaubt. */
-export function overLimit(triangles: number, role: Role = "neben", detail: Detail = "normal"): string | undefined {
-  const most = limitFor(role, detail), say = (n: number) => n.toLocaleString("de-DE");
-  return triangles > most ? `figure.triangles: ${say(triangles)} Dreiecke, als ${NAMES[role]} sind ${say(most)} erlaubt` : undefined;
+/** So viele Dreiecke darf diese Fassung höchstens haben. */
+export const limitFor = (role: Role = "neben", detail: Detail = "normal"): number => FIGURE_LIMITS[knownRole(role, "Grenze")][detail];
+
+/** Meldung mit Code, wenn es zu viele sind, sonst nichts. Genau an der Grenze ist erlaubt. Fehlt die Rolle, sagt sie, wo sie stünde. */
+export function overLimit(triangles: number, given?: Role, detail: Detail = "normal"): string | undefined {
+  const role = given ?? "neben", most = limitFor(role, detail), say = (n: number) => n.toLocaleString("de-DE");
+  const hint = given ? "" : ". In world3d/figuren/<id>.json steht keine role, deshalb gilt neben. Die Rolle legt die Entwicklung fest";
+  return triangles > most ? `figure.triangles: ${say(triangles)} Dreiecke, als ${NAMES[role]} sind ${say(most)} erlaubt${hint}` : undefined;
 }

@@ -23,14 +23,16 @@ test("FA-E-44: Je Rolle und Fassung: genau an der Grenze nichts, ein Dreieck dar
   }
 });
 
+const MISSING = ". In world3d/figuren/<id>.json steht keine role, deshalb gilt neben. Die Rolle legt die Entwicklung fest";
 test("FA-E-44: Die Prüfung zählt die wirkliche GLB und liest die Rolle aus den Angaben, ohne Angabe gilt neben", async () => {
   const run = async (triangles: number, role?: FigureSpec["role"], detail?: Detail) =>
     (await checkFigure(padded(glb, triangles - own), { ...spec, role }, animations, { delivered: true, ...(detail && { detail }) })).errors.filter((e) => /figure\.triangles/.test(e));
   assert.deepEqual(await run(75_000), []);
-  assert.deepEqual(await run(75_001), ["figure.triangles: 75.001 Dreiecke, als Nebenfigur sind 75.000 erlaubt"]);
+  assert.deepEqual(await run(75_001), [`figure.triangles: 75.001 Dreiecke, als Nebenfigur sind 75.000 erlaubt${MISSING}`]);
+  assert.deepEqual(await run(75_001, "neben"), ["figure.triangles: 75.001 Dreiecke, als Nebenfigur sind 75.000 erlaubt"], "Mit Rolle kein Hinweis");
   assert.deepEqual(await run(100_001, "wichtig"), ["figure.triangles: 100.001 Dreiecke, als wichtige Figur sind 100.000 erlaubt"]);
   assert.deepEqual(await run(150_000, undefined, "fein"), []);
-  assert.deepEqual(await run(150_001, undefined, "fein"), ["figure.triangles: 150.001 Dreiecke, als Nebenfigur sind 150.000 erlaubt"]);
+  assert.deepEqual(await run(150_001, undefined, "fein"), [`figure.triangles: 150.001 Dreiecke, als Nebenfigur sind 150.000 erlaubt${MISSING}`]);
 });
 
 test("FA-E-44: Eine unbekannte Rolle ist ein Fehler im Schema", () => {

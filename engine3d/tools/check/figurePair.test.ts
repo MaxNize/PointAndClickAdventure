@@ -50,8 +50,23 @@ test("FA-DEV-29: Clips haben denselben Namen, dieselbe Länge und dieselbe Schri
   const clip = (figure: Figure, name: string) => figure.clips.find((c) => c.name === name)!;
   await says((fine) => { clip(fine, "talk").name = "reden"; }, /Clip „talk“ fehlt$/, /Clip „reden“ gibt es nur hier$/);
   await says((fine) => { clip(fine, "idle").duration += 0.003; }, /Clip „idle“ dauert \d\.\d{3} s statt \d\.\d{3}$/);
-  await says((fine) => { clip(fine, "walk").userData.stride = 2; }, /Clip „walk“ hat die Schrittlänge 2 statt \d/);
-  await says((fine) => { delete clip(fine, "walk").userData.stride; }, /Clip „walk“ hat die Schrittlänge keine statt \d/);
+  await says((fine) => { clip(fine, "walk").userData.stride = 2; }, /Clip „walk“: Schrittlänge, extras\.stride ist 2 statt \d/);
+  await says((fine) => { delete clip(fine, "walk").userData.stride; }, /Clip „walk“: Schrittlänge, extras\.stride ist nicht angegeben statt \d/);
+});
+
+test("FA-DEV-29: Auch alle übrigen extras der Clips sind gleich, Zeiten auf 2 ms", async () => {
+  const both = (edit: (step: number) => Record<string, unknown>) => (fine: Figure, normal: Figure) => [normal, fine].forEach((figure, i) => { Object.assign(figure.clips.find((c) => c.name === "reach")!.userData, edit(i)); });
+  await says(both((i) => ({ hold: [0.28, i ? 0.5 : 0.42] })), /Clip „reach“: Haltezeit, extras\.hold ist \[0\.28,0\.5\] statt \[0\.28,0\.42\]$/);
+  await says(both((i) => ({ steps: [{ t: 0, foot: i ? "r" : "l" }] })), /Clip „reach“: Aufsetzen der Füße, extras\.steps ist \[.*"r"\}\] statt \[.*"l"\}\]$/);
+  await says(both((i) => ({ steps: Array.from({ length: 2 - i }, () => ({ t: 0, foot: "l" })) })), /extras\.steps/);
+  await says(both((i) => (i ? { neu: true } : {})), /Clip „reach“: extras\.neu ist true statt nicht angegeben$/);
+  assert.deepEqual(await pair(both((i) => ({ hold: [0.28 + i * 0.001, 0.42], steps: [{ t: i * 0.001, foot: "l" }] }))), []);
+});
+
+test("FA-DEV-29: Auch die extras der Netze und Gelenke sind gleich, darunter die Stofffamilie", async () => {
+  await says((fine, normal) => { normal.meshes[0]!.userData.stoff = "tuch-blau"; fine.meshes[0]!.userData.stoff = "seide-silber"; }, /Netz \S+: Stofffamilie, extras\.stoff ist "seide-silber" statt "tuch-blau"$/);
+  await says((fine) => { fine.meshes[0]!.userData.stoff = "tuch-blau"; }, /Netz \S+: Stofffamilie, extras\.stoff ist "tuch-blau" statt nicht angegeben$/);
+  await says((fine, normal) => { find(normal, "jaw").userData.tip = [0, -0.1, 0]; find(fine, "jaw").userData.tip = [0, -0.2, 0]; }, /Gelenk jaw: Spitze der Kette, extras\.tip ist \[0,-0\.2,0\] statt \[0,-0\.1,0\]$/);
 });
 
 test("FA-DEV-29: Jedes Netz trägt dasselbe Material", () =>

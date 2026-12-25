@@ -3,7 +3,8 @@
 import { overLimit } from "../../assets-src/kit/figur/limits.ts";
 import { loadFigure, trianglesOf } from "./figure.ts";
 import { pairErrors } from "./figurePair.ts";
-import { checkFigure, measureFigure, type Options, type Report } from "./figureRules.ts";
+import type { Report } from "./figureFindings.ts";
+import { checkFigure, measureFigure, type Options } from "./figureRules.ts";
 
 export type Versions = { normal: Uint8Array; fine?: Uint8Array | undefined };
 type Rest = [spec: Parameters<typeof measureFigure>[1], animations: Parameters<typeof measureFigure>[2], options?: Omit<Options, "detail">];

@@ -1,7 +1,10 @@
 // Wie fein die neue Vita gebaut wird. Beide Fassungen kommen aus derselben Quelle: Skelett, Bewegungen, Materialien, Knoten und
 // Umriss sind gleich, nur die Dichte des Netzes ist verschieden. Alles, was Dreiecke kostet, steht hier.
-import { limitFor, type Detail } from "../kit/figur/limits.ts";
+import { limitFor, type Detail, type Role } from "../kit/figur/limits.ts";
 import type { SourceName } from "./source.ts";
+
+/** Wie in world3d/figuren/vita.json. Aus ihr folgt die Grenze, darüber bricht der Bau ab (shape.ts) */
+export const ROLE: Role = "spielfigur";
 
 export type Density = {
   /** Feste Grenze der ganzen Figur nach ihrer Rolle, mit Haar, Spitze, Schleppe und Kolben */ triangles: number;
@@ -12,12 +15,12 @@ export type Density = {
 };
 export const DENSITY: Record<Detail, Density> = {
   normal: {
-    triangles: limitFor("spielfigur", "normal"),
+    triangles: limitFor(ROLE, "normal"),
     hair: { rings: 0.85, sides: [6, 5, 3] }, skirt: { columns: 6, rows: 9, inside: 3, under: 0.04, bars: 5, loop: 2 }, train: { bins: 110 },
     mm: { bluse: 0.36, korsett: 0.3, muetze: 0.42, haut: 0.16, glas: 0.18, trank: 0.2, stiefel: 0.42, schleppe: 0.42 },
   },
   fein: {
-    triangles: limitFor("spielfigur", "fein"),
+    triangles: limitFor(ROLE, "fein"),
     hair: { rings: 1, sides: [8, 8, 8] }, skirt: { columns: 8, rows: 12, inside: 5, under: 1, bars: 7, loop: 4 }, train: { bins: 150 },
     mm: { bluse: 0.22, korsett: 0.16, muetze: 0.25, haut: 0.07, glas: 0.1, trank: 0.1, stiefel: 0.25, schleppe: 0.3 },
   },

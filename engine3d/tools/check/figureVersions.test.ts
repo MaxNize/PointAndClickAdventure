@@ -23,13 +23,13 @@ test("FA-DEV-29, FA-E-44: Die feine Fassung hält ihre eigene Grenze, und jede M
   assert.deepEqual(good.slice(0, alone.length), alone);
   assert.deepEqual(good.slice(alone.length).filter((e) => !/^(figure\.[a-z-]+: )?feine Fassung: /.test(e)), []);
   assert.ok(good.includes(alone.find((e) => e.startsWith("figure.anchor-missing"))!.replace(": ", ": feine Fassung: ")), good.join("\n"));
-  assert.match((await run(160_000)).join("\n"), /^figure\.triangles: feine Fassung: [\d.]+ Dreiecke, als Nebenfigur sind 150\.000 erlaubt$/m);
+  assert.match((await run(160_000)).join("\n"), /^figure\.triangles: feine Fassung: [\d.]+ Dreiecke, als Nebenfigur sind 150\.000 erlaubt\. In world3d\/figuren\/<id>\.json steht keine role/m);
 });
 
 test("FA-DEV-29, FA-E-44: Passt die feine Fassung nicht, steht nur das da, und ihre Grenze gilt trotzdem", async () => {
   const { glb, spec, animations } = read("statist-pruefer"), fine = edited(denser(glb, "statist-pruefer_haar", 160_000), ({ nodes }) => { nodes.find((n) => n.name === "jaw")!.name = "kiefer"; });
   const found = (await checkVersions({ normal: glb, fine }, bare(spec), animations, { delivered: true })).errors.filter((e) => /feine Fassung/.test(e));
-  assert.deepEqual(found.map((e) => e.replace(/\d+\.\d{3} Dreiecke/, "N Dreiecke")), ["figure.fine-mismatch: feine Fassung: Gelenk jaw fehlt", "figure.fine-mismatch: feine Fassung: Gelenk kiefer gibt es nur hier", "figure.triangles: feine Fassung: N Dreiecke, als Nebenfigur sind 150.000 erlaubt"]);
+  assert.deepEqual(found.map((e) => e.replace(/\d+\.\d{3} Dreiecke/, "N Dreiecke").replace(/ erlaubt\. In .*/, " erlaubt")), ["figure.fine-mismatch: feine Fassung: Gelenk jaw fehlt", "figure.fine-mismatch: feine Fassung: Gelenk kiefer gibt es nur hier", "figure.triangles: feine Fassung: N Dreiecke, als Nebenfigur sind 150.000 erlaubt"]);
 });
 
 test("FA-DEV-29: Eine Ausnahme beim Stoff ist erst überflüssig, wenn keine der beiden Fassungen sie braucht", async () => {

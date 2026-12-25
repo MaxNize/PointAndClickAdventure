@@ -4,7 +4,8 @@ import { hiddenOf, slim, type Slim } from "./model.ts";
 import { NETS, type Net } from "./parts.ts";
 import type { Source, SourceName } from "./source.ts";
 import type { Detail } from "../kit/figur/limits.ts";
-import { DENSITY, type Density } from "./detail.ts";
+import { counted } from "../kit/figur/density.ts";
+import { DENSITY, ROLE, type Density } from "./detail.ts";
 import { growHair } from "./hair.ts";
 import { shapeHands } from "../kit/figur/hand.ts";
 import { longerNeck } from "./regrip.ts";
@@ -45,6 +46,7 @@ export async function shapeVita(original: Source, detail: Detail): Promise<Shape
     const own = ready[net.name] ?? [], rest = Object.fromEntries(Object.entries(net.parts).filter(([n]) => !own.includes(n)));
     made.push({ net, slims: [...(await slim(source, { ...net, parts: rest }, hide)), ...own.map((n) => whole(parts.get(n as SourceName)!))] });
   }
+  counted({ figure: "Vita", role: ROLE }, made.flatMap(({ slims }) => slims), detail);
   return { source, nets: made };
 }
 export const trianglesOf = ({ nets }: Shaped): number => nets.reduce((sum, { slims }) => sum + slims.reduce((s, x) => s + x.index.length / 3, 0), 0);

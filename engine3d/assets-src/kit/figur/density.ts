@@ -3,7 +3,7 @@
 import { poser, type Moment } from "../../vita/pose.ts";
 import { reduce } from "../../vita/reduce.ts";
 import type { Source, SourcePart } from "../import/read.ts";
-import { overLimit, type Detail, type Role } from "./limits.ts";
+import { knownRole, overLimit, type Detail, type Role } from "./limits.ts";
 
 /** Ein Teil mit den Punkten, die bleiben. `index` zählt in `keep`. */
 export type Thin = { part: SourcePart; keep: Uint32Array; index: Uint32Array };
@@ -19,7 +19,8 @@ export type Plan = {
 
 const whole = (part: SourcePart): Thin => ({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i), index: part.index });
 /** `open`: Verdeckung je Punkt. Sie zählt beim Kürzen wie eine Farbe, sonst verschwämmen die Schatten in den Falten. */
-export async function thinned({ share, poses: moments, care = () => ({}) }: Plan, parts: ReadonlyMap<string, SourcePart>, source: Source, open: (part: SourcePart) => Float32Array, detail: Detail): Promise<Map<string, Thin>> {
+export async function thinned({ figure, role, share, poses: moments, care = () => ({}) }: Plan, parts: ReadonlyMap<string, SourcePart>, source: Source, open: (part: SourcePart) => Float32Array, detail: Detail): Promise<Map<string, Thin>> {
+  knownRole(role, figure); // vor dem langen Kürzen
   const all = new Map([...parts].map(([name, part]) => [name, whole(part)])), pose = poser(source as never), poses = [undefined, ...moments].map((m) => pose(m));
   for (const [name, triangles] of Object.entries(share[detail])) {
     const part = parts.get(name);
@@ -36,7 +37,7 @@ export async function thinned({ share, poses: moments, care = () => ({}) }: Plan
 export function counted({ figure, role }: Pick<Plan, "figure" | "role">, slims: Iterable<{ index: ArrayLike<number> }>, detail: Detail): number {
   let sum = 0;
   for (const { index } of slims) sum += index.length / 3;
-  const over = overLimit(sum, role, detail);
-  if (over) throw new Error(`${over} (${figure}, ${detail}). Verteilung: density.ts der Figur`);
+  const over = overLimit(sum, knownRole(role, figure), detail);
+  if (over) throw new Error(`${over} (${figure}, ${detail}). Verteilung: density.ts der Figur, bei Vita detail.ts`);
   return sum;
 }
