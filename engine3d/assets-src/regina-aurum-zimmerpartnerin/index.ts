@@ -1,6 +1,6 @@
 // Regina im neuen Stil, Muster für jede gelieferte Figur. Entwurf, Skelett, Maße und Bewegungen sind die der Lieferung (quelle/). Neu
 // gebaut sind Haar, Kranz, Umhang, Rock, Beine, Stiefel und Kleinteile, feiner geformt Hemd, Mieder und Hände.
-// Je Figur ändern sich `ID`, `SOUL`, `NETS`, parts.ts und density.ts, der Rest dieser Datei bleibt gleich: docs/figuren-neuer-stil.md.
+// Was die nächste Figur hier ersetzt und was sie weglässt (`withLamp`, `withCape`), steht in docs/figuren-neuer-stil.md.
 import type { AnimationClip } from "three";
 import { defineAsset } from "../kit/index.ts";
 import { addData } from "../kit/figur/data.ts";

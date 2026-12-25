@@ -44,7 +44,7 @@ Warme Brauntöne (Leder, Holz), Messing und Gold, gedecktes Rot, Nachtblau, Crem
 
 | Figur | Leuchtfarbe(n) | Träger |
 |---|---|---|
-| Alchemistin | Bernstein `#ffcf6b`, Grün `#7dffb0` | Schutzbrille, Augen, Trank |
+| Alchemistin | Gold `#ffcf6b`, Grün `#7dffb0` | Schutzbrille, Augen, Trank |
 | Lehrling | Cyan `#7fe3ff` | Brillengläser, Glasröhre im Rucksack |
 | Meister | Gelb `#ffe066`, Violett `#c38bff`, Rosa | Brust-Reaktorkern, Röhren und Rohr zum Handschuh, Brille |
 | Erzalchemist | Ember-Orange `#ffb35a` | Stabkern, Brillenränder, Monokel |
