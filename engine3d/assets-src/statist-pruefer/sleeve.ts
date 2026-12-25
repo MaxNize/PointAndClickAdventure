@@ -42,7 +42,7 @@ function sleeveAt(arm: Arm, side: Side): Surface {
   return (u, v) => {
     // Die Naht liegt wie eine Kappnaht auf dem Rumpf, damit sie in keiner Haltung aufklafft
     const turn = u * Math.PI * 2, hidden = Math.max(0, TUCK - v) / TUCK, t = (Math.max(0, v - TUCK) / (1 - TUCK)) * CUFF.to;
-    if (hidden) { const p = armhole(turn / (Math.PI * 2)); p.addScaledVector(v3(0.055, 1.42, p.z).sub(p).normalize(), 0.0075 * hidden); return onTrunk(p, bodiceFolds(p) + LAP - (LAP + 0.0022) * smooth(0.45, 1, hidden)); }
+    if (hidden) { const p = armhole(turn / (Math.PI * 2)), under = smooth(0, 0.6, -Math.sin(turn)); p.addScaledVector(v3(0.055, 1.42, p.z).sub(p).normalize().lerp(v3(-0.3, -0.85, 0.5 * Math.cos(turn)), under).normalize(), mix(0.0075, 0.013, under) * hidden); return onTrunk(p, bodiceFolds(p) + LAP - (LAP + 0.0022) * smooth(0.45, 1, hidden)); }
     if (t >= HEAD) return around(arm, side, turn, t);
     // Vom Armloch im Bogen über die Schulter
     const k = t / HEAD, out = 0.5 + 0.5 * Math.sin(turn), from = armhole(turn / (Math.PI * 2)), to = around(arm, side, turn, HEAD), next = around(arm, side, turn, HEAD + 0.02);
