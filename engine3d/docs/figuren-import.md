@@ -109,7 +109,7 @@ Das übernimmt die Figur ohne feine Fassung, auch wenn eine dabei ist. Aus dem P
 Braucht das Spiel eine Bewegung oder ein Werkzeug, das nicht geliefert wurde, kommt es im Bau dazu. `quelle/` bleibt unberührt, eine neue Lieferung läuft weiter mit `npm run figur`:
 
 ```ts
-export default await importedFigure("domus-lignum-hausmeister", { extend: withMop });
+export default await importedFigure("<id>", { extend: withMop });
 ```
 
 - `extend` bekommt die Figur nach Gang und angehobenen Requisiten und gibt sie mit weiteren Gelenken, Teilen, Clips und Ankern zurück (`kit/import/extend.ts`). Neue Teile brauchen Angaben wie in `materialien.json`. Fehlt danach etwas aus der Lieferung oder ist es anders, bricht der Bau ab (`figure.extend-lost`). Darf sich eine gelieferte Spur ändern, nennt `extend` sie unter `moves`.
@@ -117,7 +117,7 @@ export default await importedFigure("domus-lignum-hausmeister", { extend: withMo
 - **Bewegungen** rechnet `kit/import/poseStage.ts` aus Haltungen der gelieferten Clips. Die Länge kommt unter `clips` in `world3d/figuren/<id>.json`.
 - Trägt der Clip die Figur durch den Raum, nennt er `extras.stride`, siehe [Vertrag](vertrag/figur.md#clips).
 
-**Beispiel Hausmeister** (`assets-src/domus-lignum-hausmeister/`): Über dem Reisig seines Besens sitzt ein Mopp aus 60 Fransen an acht Ketten (`mopp.ts`, `kette.ts`). Wie sie fallen, schleppen und am Boden haften, rechnet `fransen.ts` beim Bau in jeden Clip, im Spiel kostet es nur die Spuren. `griff.ts` legt beide Fäuste an den Stiel, `schurz.ts` hält die Schürze vor den Knien, `wischen.ts` enthält `wischen` und `wischen-ruhig`. In den gelieferten Clips sitzt nur der Stiel höher in der Faust. `anchor:mopp` liegt, wo die Fransen den Boden berühren.
+**Beispiel Hausmeister** (`assets-src/domus-lignum-hausmeister/`): Im [neuen Stil](figuren-neuer-stil.md) hat er ein eigenes `index.ts` und gibt `withMop` dort selbst an `planFigure`. Sein Mopp hängt an acht Ketten (`mopp.ts`, `kette.ts`), das Garn daran und den Stiel baut `tools.ts`, das gelieferte Reisig entfällt. Wie sie fallen, schleppen und am Boden haften, rechnet `fransen.ts` beim Bau in jeden Clip, im Spiel kostet es nur die Spuren. `griff.ts` legt beide Fäuste an den Stiel, `schurz.ts` hält die Schürze vor den Knien, `wischen.ts` enthält `wischen` und `wischen-ruhig`. In den gelieferten Clips sitzt nur der Stiel höher in der Faust. `anchor:mopp` liegt, wo die Fransen den Boden berühren.
 
 **Beispiel Regina** (`assets-src/regina-aurum-zimmerpartnerin/`): Im [neuen Stil](figuren-neuer-stil.md) hat sie ein eigenes `index.ts` und ist damit ein eigenes Asset ohne `extend`. Ihren Clip gibt sie dort selbst an `planFigure`. `lampe-loeschen` dauert 3,8 s. Sie beugt sich vor, dreht das Rad am Docht der Tischlampe herunter, verharrt einen Atemzug und richtet sich auf (`loeschen.ts`). `griff.ts` schließt Daumen, Zeige- und Mittelfinger um das Rad, `rock.ts` lässt den Rock hinten fallen und vorn auf den Schenkeln liegen. Der Clip passt nur zu diesem Platz im Zimmer: **x 3,89 m, z 0,37 m, Blick -105°**. Die Hand liegt von 1,22 bis 2,7 s am Rad, sie dreht ab 1,3 s. Beginnt die Lampe dann zu verlöschen, geht das Licht mit der Drehung aus. Rückt jemand Lampe, Nachttisch oder Bett, wird `loeschen.test.ts` rot.
 
