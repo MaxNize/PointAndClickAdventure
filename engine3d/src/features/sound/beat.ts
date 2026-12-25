@@ -5,15 +5,24 @@ import type { WorldContext } from "../../world/context.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import { turnsOf } from "./cues.ts";
 
-export type Beat = { turns: number; at?: Vector3 };
-/** `undefined`: Der Clip gehört einer Figur, die gerade etwas anderes tut oder nicht zu sehen ist. */
+/** Nennt der Raum den Clip für eine Figur? */
+const isShown = ({ world }: Pick<StageRoom, "world">, phase: string) => Object.values(world.actors).some((a) => a.clips.some((c) => c.clip === phase));
+/** So spät zählt ein Clip noch als gerade begonnen, s. Beim ersten Blick steht er schon ein Bild weit, sonst fehlte der Schlag am Anfang. */
+const BEGUN = 0.1;
+const startOf = (time: number, turns: number) => (time < BEGUN ? 0 : turns);
+/** `from`: Stelle, ab der ein Takt zählt, den es im Bild davor nicht gab */
+export type Beat = { turns: number; from: number; at?: Vector3 };
+/** `undefined`: Der Clip gehört einer Figur, die gerade etwas anderes tut, nicht zu sehen ist oder ihn nicht kann (Graukasten). */
 export function beatOf(room: Pick<StageRoom, "id" | "def" | "world" | "drives">, phase: string, actor: WorldContext["actor"]): Beat | undefined {
-  let known = false;
+  let known = isShown(room, phase);
   for (const { character } of room.def.characters ?? []) {
     const figure = actor(`figur-${character}`, room.id), clip = figure?.clipAt?.(phase);
     if (!figure || !clip) continue;
     known = true;
-    if (clip.on && figure.root.visible) return { turns: (clip.time * room.world.phases[phase]!.rpm) / 60, at: figure.root.position };
+    const turns = (clip.time * room.world.phases[phase]!.rpm) / 60;
+    if (clip.on && figure.root.visible) return { turns, from: startOf(clip.time, turns), at: figure.root.position };
   }
-  return known ? undefined : { turns: turnsOf(room, phase) };
+  if (known) return undefined;
+  const turns = turnsOf(room, phase);
+  return { turns, from: turns };
 }
