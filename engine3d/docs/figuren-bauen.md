@@ -2,6 +2,8 @@
 
 Für jeden, der eine Figur baut. Kommt sie fertig als GLB, steht alles in [figuren-import.md](figuren-import.md). Grundlagen des Kits: [assets-bauen.md](assets-bauen.md), Pflichtgelenke und Clips prüft `tools/check/figureRules.ts`. Vorlagen: `assets-src/lio/` (Mantel, Schal, Brille), `assets-src/kolben/` (Glockenrock mit Überrock und Turnüre, Schleife, Puffärmel, Klemmbrett, zwei Stifte), `assets-src/hubert/` (Bauch, Bart, Schlüsselbund, Besen in zwei Fäusten) und `assets-src/testfigur/` (alles in einer Datei). Alle benutzen dasselbe Kit, eine neue Figur ändert daran nichts.
 
+Für Figuren im neuen dunklen Stil, mit Vita und Regina als Vorlage: [figuren-neuer-stil.md](figuren-neuer-stil.md).
+
 ## Ablauf
 
 1. **Maße aus dem SVG.** Höhen aus der Vorderansicht, Tiefen aus der Seitenansicht (Blick nach rechts = +Z). Eine Datei `measures.ts` mit Umrechnung wie bei Lio spart viel Kopfrechnen.
