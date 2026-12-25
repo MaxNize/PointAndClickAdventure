@@ -5,6 +5,7 @@ import { Color, DirectionalLight, HemisphereLight, Mesh, PointLight, Vector3, ty
 import type { SceneCamera } from "../../features/director/scene.ts";
 import type { StageRoom } from "../../world/stageTypes.ts";
 import type { WorldContext } from "../../world/context.ts";
+import { school } from "./academy/index.ts";
 import { createAir } from "./air.ts";
 import { duskOn } from "./figures.ts";
 import { createGrass } from "./grass.ts";
@@ -12,7 +13,7 @@ import { landMaterial } from "./land.ts";
 import { cloudMap, groundMap } from "./maps.ts";
 import { FAR, PATH_Z, SUN } from "./plan.ts";
 import { createShade } from "./shade.ts";
-import { dome, school, stone, terrain } from "./shapes.ts";
+import { dome, stone, terrain } from "./shapes.ts";
 
 export const ROOM = "vorplatz", CART = "gefaehrt";
 const NEAR_FAR = 60;

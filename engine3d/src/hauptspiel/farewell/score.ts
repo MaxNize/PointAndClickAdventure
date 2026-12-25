@@ -16,8 +16,8 @@ export const SHOTS: Readonly<Record<string, Drift>> = {
   "cura-antwort": drift([[3.12, 1.3, 5.05], [2.58, 1.33, 2.15], 24, 0.45], [[3.06, 1.31, 4.85], [2.55, 1.35, 2.15], 24, 0.5], 12),
   "gutta-kommt": drift([[3.3, 1.18, 6.9], [4, 1.3, 1.2], 31, 0.1], [[3.4, 1.18, 6.7], [4, 1.3, 1.2], 31, 0.1], 6),
   "gutta-abholung": drift([[3.5, 1.2, 6.5], [3.82, 1.28, 2.1], 30, 0.15], [[3.56, 1.22, 6], [3.8, 1.3, 2.1], 30, 0.15], 20),
-  // Die Kamera bleibt bei der Mutter und weicht langsam zurück.
-  "erster-schnitt": drift([[4.95, 1.4, 6.6], [5.85, 1.5, -6], 31, 0.12], [[4.9, 1.42, 7.2], [5.8, 1.56, -6], 31, 0.12], 15),
+  // Die Kamera bleibt bei der Mutter und weicht langsam zurück. Die Turmspitze bleibt auch unter dem Balken im Bild.
+  "erster-schnitt": drift([[4.95, 1.4, 6.6], [5.85, 2.1, -6], 33.5, 0.12], [[4.9, 1.42, 7.2], [5.8, 2.24, -6], 33.5, 0.12], 15),
 };
 /** Anteil der Bildhöhe über jedem Kopf, solange jemand spricht: drei Zeilen Sprechblase samt Rand */
 export const ROOM_ABOVE = 0.17;

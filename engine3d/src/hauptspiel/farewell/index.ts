@@ -97,6 +97,8 @@ function build(ctx: WorldContext, desk: Desk): SceneCamera {
       if (now === LAST) { parting(); chapter.update(since); }
       withoutUi(now === LAST);
       gift.update(dt, holder(), dt === 0);
+      // In der Eröffnung sitzen beide noch im Gefährt, dann schwebte die Box allein über dem Platz.
+      mesh.visible &&= body(MOTHER).visible;
     },
     reset() { claim = shown = undefined; gestures.clear(); },
     dispose() { offs.forEach((off) => off()); chapter.hide(); withoutUi(false); mesh.removeFromParent(); mesh.geometry.dispose(); },
