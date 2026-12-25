@@ -39,10 +39,10 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `stage.room-missing`, `stage.door-missing`, `stage.hotspot-missing`, `stage.rooms-overlap`, `transit.door-missing` | Raum, Tür oder Klickkörper fehlt, oder zwei Räume lägen übereinander |
 | `stage.room-twice`, `stage.room-in-use`, `stage.seat-missing`, `seats.taken`, `seats.empty` | Ein Raum kommt oder geht zur falschen Zeit: Er steht schon, ist noch zu sehen, oder sein Platz ist vergeben oder leer. Reihenfolge siehe `src/world/roomExit.ts` |
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar |
-| `light.load-failed`, `light.file-broken`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt oder passt nicht zu einem Asset |
+| `light.load-failed`, `light.file-broken`, `light.file-used`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt, für einen zweiten Besuch nicht neu geladen oder passt nicht zu einem Asset |
 | `bake.layers-full` | Der Raum hat mehr als 32 Lichtschichten. Schalter zusammenlegen |
 | `render.keep-off` | Eine neue Fassung von three hat ihr Inneres geändert: Räume stocken beim Wiederkommen, sonst läuft alles (`src/render/keepPrograms.ts`) |
-| `light.node-missing`, `light.room-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe, Figurenlicht oder Hauptlicht fehlt, oder Lampen fielen weg |
+| `light.node-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe oder Hauptlicht fehlt, oder Lampen fielen weg |
 | `effects.unknown`, `effects.node-missing`, `flash.order` | Effekt oder sein Knoten fehlt, oder Blitze sind vertauscht |
 | `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |
 | `sound.block-missing`, `sound.render-failed`, `physics.worker` | Klang oder Physik startet nicht |

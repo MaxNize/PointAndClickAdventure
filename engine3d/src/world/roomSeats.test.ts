@@ -4,32 +4,17 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { BoxGeometry, BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial, type Object3D } from "three/webgpu";
+import type { Mesh} from "three/webgpu";
+import { BoxGeometry, Group, InstancedMesh, MeshStandardMaterial, type Object3D } from "three/webgpu";
 import { settleShaders } from "../render/sameShaders.ts";
-import { copyAsset, indexNodes, type LoadedAsset } from "./assets.ts";
+import { copyAsset } from "./assets.ts";
 import { createRoomExit } from "./roomExit.ts";
 import type { Seat } from "./seats.ts";
 import { createStage } from "./stage.ts";
+import { asset, assetsOf } from "./testAssets.ts";
 import { content, worlds } from "./testWorld.ts";
 
 const FIRST = "foyer", ROOM = "werkstatt", NEXT = "galerie", DOOR = Object.values(worlds.get(ROOM)!.doors)[0]!.asset;
-
-/** Asset wie aus einer GLB: Platzhalter statt Materialien */
-function asset(...names: string[]): LoadedAsset {
-  const root = new Group();
-  for (const name of names) {
-    const geometry = new BoxGeometry(), mesh = new Mesh(geometry, new MeshStandardMaterial({ name: `mat:${name}` }));
-    geometry.setAttribute("color", new BufferAttribute(new Float32Array(geometry.attributes.position!.count * 3).fill(1), 3));
-    mesh.frustumCulled = false; mesh.name = name;
-    root.add(mesh);
-  }
-  // Kettenglieder, Räder: ein Netz an vielen Stellen, mit eigenen Puffern für die Lagen
-  if (names.length > 2) root.add(Object.assign(new InstancedMesh(new BoxGeometry(), new MeshStandardMaterial({ name: `mat:${names[2]}` }), 3), { frustumCulled: false }));
-  return { root, node: indexNodes(root), clips: [] };
-}
-const PRISTINE = { shell: asset("holz-dunkel", "eisen-matt", "messing"), piece: asset("nietenstahl-wand", "holz-dunkel") };
-/** Alles gebaut, kein Graukasten: Dessen Leuchtflächen und Schrift gehören dem Raum, nicht dem Platz, und entstünden jedes Mal neu. */
-const assetsOf = (room: string) => new Map([[`${room}-huelle`, copyAsset(PRISTINE.shell)], ...worlds.get(room)!.assets.map(({ id }) => [id, copyAsset(PRISTINE.piece)] as [string, LoadedAsset])]);
 
 function setup(gpu: FakeGpu) {
   settleShaders(gpu.renderer);

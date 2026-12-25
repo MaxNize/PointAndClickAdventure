@@ -20,6 +20,9 @@ export type MirrorRoom = {
   shoot(): Portions;
 };
 export type Mirrors = {
+  enter(room: MirrorRoom): void;
+  /** Bricht auch eine laufende Aufnahme des Raums ab. */
+  leave(room: string): void;
   /** Erste Aufnahme eines Raums, für das Aufwärmen */
   first(room: string): Portions | undefined;
   /** Jedes Bild. `active`: der Raum mit Lio */
@@ -35,9 +38,10 @@ export function lookOf({ values, drives }: Pick<MirrorRoom, "values" | "drives">
 }
 const apart = (a: readonly number[], b: readonly number[]) => (a.length !== b.length ? 1 : a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i]!)), 0));
 
-export function createMirrors(rooms: readonly MirrorRoom[]): Mirrors {
+export function createMirrors(rooms: readonly MirrorRoom[] = []): Mirrors {
   type State = { room: MirrorRoom; /** Stand der letzten Aufnahme, ohne: noch keine */ taken?: number[]; /** Stand beim letzten Blick */ seen: number[]; calm: number; /** Es fehlt noch die Aufnahme, wenn alles steht */ last: boolean };
-  const states = rooms.map((room): State => ({ room, seen: [], calm: 0, last: false })), of = new Map(states.map((s) => [s.room.values.room, s] as const));
+  const of = new Map<string, State>(), enter = (room: MirrorRoom) => void of.set(room.values.room, { room, seen: [], calm: 0, last: false });
+  rooms.forEach(enter);
   let work: Portions | undefined, owner: object | undefined, paused = false, frame = 0, turn = 0;
 
   const begin = (s: State): Portions => { s.taken = lookOf(s.room); return s.room.shoot(); };
@@ -55,11 +59,13 @@ export function createMirrors(rooms: readonly MirrorRoom[]): Mirrors {
   };
   /** Der Raum mit Lio geht vor, die anderen kommen reihum dran. */
   const pick = (active: string): State | undefined => {
-    const here = of.get(active), others = states.filter((s) => s !== here), other = others[turn++ % Math.max(1, others.length)];
+    const here = of.get(active), others = [...of.values()].filter((s) => s !== here), other = others[turn++ % Math.max(1, others.length)];
     if (here && due(here, true)) return here;
     return other && due(other, false) ? other : undefined;
   };
   return {
+    enter,
+    leave(room) { const s = of.get(room); of.delete(room); if (s && owner === s) work = owner = undefined; },
     first(room) {
       const s = of.get(room), me = {};
       if (!s) return undefined;
@@ -67,6 +73,7 @@ export function createMirrors(rooms: readonly MirrorRoom[]): Mirrors {
       return {
         next() {
           // Es gibt nur ein Ziel zum Aufnehmen: Erst wird fertig, was schon läuft.
+          if (of.get(room) !== s) { if (owner === me) owner = undefined; return false; }
           if (owner && owner !== me) return true;
           owner = me;
           own ??= begin(s);

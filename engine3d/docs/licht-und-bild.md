@@ -146,6 +146,7 @@ Passt eine Lampe nicht mehr, meldet `npm run check` `light.slots-full` mit Raum 
 `shadow` verträgt sich nicht mit `bake: "full"`, `standIn` oder `figures`: Die Lampe hätte keine Schattenkarte und nähme einer anderen den Platz. `npm run check` meldet `light.shadow-unseated`.
 
 - Ein leerer Platz hat Stärke 0. Der Shader überspringt ihn, und seine Schattenkarte wird nur beim Aufwärmen gezeichnet. Eine Lampe an- und ausschalten baut nichts neu.
+- Lampen, Schattenkarten, gemischtes Licht und Spiegelung gehören dem Raumplatz (`src/world/seats.ts`), nicht dem Raum. Kommt ein Raum, schreibt `features/light` nur Werte hinein. Geht er, bleibt der Platz dunkel für den nächsten stehen. Kommt er wieder, braucht er eine frisch geladene Lichtdatei, sonst meldet sich `light.file-used`.
 - Die Lampen stehen neben der Szene (`stage.lamps`), nicht darin. three zählt die Lampen der Szene in den Schlüssel jedes Programms, eine neue baute alle sichtbaren Räume neu auf.
 - Räume ohne Lichtdatei und `licht=alt` haben eine freie Liste und eigene Programme. Das Spiel meldet sie einmal als `light.unbaked-room`.
 
