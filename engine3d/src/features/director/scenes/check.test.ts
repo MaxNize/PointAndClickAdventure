@@ -10,6 +10,7 @@ import { loadGame } from "../../../world/loadGame.ts";
 import { composeRooms } from "../../../world/room3d.ts";
 import { checkScenes, type SceneCheckOptions } from "./check.ts";
 import { liveShots } from "./checkCalm.ts";
+import { placeAt } from "./checkTimes.ts";
 import { flowsOf } from "./flow.ts";
 
 const say = (speaker: string, text = "Zwanzig Zeichen hier.") => ({ type: "say", speaker, text }), wait = (ms: number) => ({ type: "wait", ms }), flag = (name: string) => ({ type: "setFlag", flag: name });
@@ -115,6 +116,11 @@ test("FA-E-41: scene.too-long: Sätze zählen in Sequenzen voll, in Gesprächen 
   assert.deepEqual(check({ scenes: end }), [], "9,6 s genügen");
   only(check({ scenes: end, endWait: 8500 }), "scene.too-long", "scenes.ende.shots[0]", /mindestens 8\.5 s\. Sätze lassen sich wegklicken/);
   assert.deepEqual(check({ scenes: end, endWait: 4200 }).map((i) => [i.code, i.path]), [["scene.too-long", "scenes.ende.plays[0].at"], ["scene.too-long", "scenes.ende.shots[0]"]]);
+});
+
+test("FA-E-41: Ein Weg nimmt die Höhe des Bodens mit, ohne Angabe 0", () => {
+  const way = { points: [[0, 0, 1], [3, 4, -1], [3, 6]] as [number, number, number?][], speed: 1, go: [[1, 20]] as [number, number][] };
+  assert.deepEqual([0, 3.5, 7, 30].map((t) => placeAt(way, t)), [[0, 0, 1], [1.5, 2, 0], [3, 5, -0.5], [3, 6, 0]]);
 });
 
 test("FA-E-41: scene.give-twice, wenn der Gegenstand auch im Raum steht", () => {

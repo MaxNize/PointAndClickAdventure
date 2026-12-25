@@ -23,7 +23,7 @@ test("FA-E-41: Szenen und Übergaben kommen unverändert im Raum an", () => {
     ...scene({
       ui: false, back: "stay", marks: { satz: { when: { says: "mutter", nth: 2 }, after: 0.5 }, blitz: { mark: "satz", after: 1 }, spaet: 8, los: { when: { runs: "gehen" } }, da: { when: { all: [{ flag: "a" }, { not: { hasItem: "box" } }] } } },
       shots: [{ path: "standard" }, { mark: "satz", how: "schnitt", path: [point(0), point(2)] }], look: { exposure: [[0, 0.1], [2, 1]], letterbox: { mark: "blitz", keys: [[0, 0], [3, 1.4]] } },
-      plays: [{ do: "text", lines: ["Kapitel", "Eins"], at: [1, 1.5] }, { do: "door", door: "tuer", open: [[0, 0], [1, 1]] }, { do: "figure", who: "player", points: [[0, 0], [1, 1]], speed: 1.2, go: [[0, 2], [3, 9]], faces: "mutter", clips: [["winken", 2, 3]] }, { do: "own", mark: "blitz", block: "licht", curves: { hell: [[0, 1]] } }],
+      plays: [{ do: "text", lines: ["Kapitel", "Eins"], at: [1, 1.5] }, { do: "door", door: "tuer", open: [[0, 0], [1, 1]] }, { do: "figure", who: "player", points: [[0, 0], [1, 1, -0.4]], speed: 1.2, go: [[0, 2], [3, 9]], faces: "mutter", clips: [["winken", 2, 3]] }, { do: "own", mark: "blitz", block: "licht", curves: { hell: [[0, 1]] } }],
     }),
     gives, signals: { glas: { when: { flag: "szene.probe.blitz" }, drives: [{ do: "glow", node: "part:glas", on: 2, off: 0, ms: 100 }, { do: "light", light: "lampe" }] } },
   };

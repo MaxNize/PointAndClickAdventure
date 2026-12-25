@@ -5,7 +5,7 @@ import { condition } from "@engine/core/schema/condition.ts";
 import { id, positive, text } from "@engine/core/schema/common.ts";
 import { strict } from "./strict.ts";
 
-const sec = z.number().min(0), vec3 = z.tuple([z.number(), z.number(), z.number()]), ground = z.tuple([z.number(), z.number()]);
+const sec = z.number().min(0), vec3 = z.tuple([z.number(), z.number(), z.number()]), ground = z.tuple([z.number(), z.number(), z.number().optional()]);
 /** Eine reine Zahl stünde in JSON-Objekten immer vorn, dann stimmte die Reihenfolge der Marken nicht. */
 const markName = id.regex(/[a-z]/, "der Name einer Marke braucht einen Buchstaben");
 const rising = (list: readonly number[]) => list.every((t, i) => i === 0 || t > list[i - 1]!);
@@ -47,7 +47,7 @@ const play = z.discriminatedUnion("do", [
     .refine((p) => p.until === undefined || p.at.every((t) => t < p.until!), "„until“ liegt nach jeder Zeit in „at“"),
   /** Tür des Raums (Asset aus `doors`), 0 zu, 1 offen */
   strict({ do: z.literal("door"), ...at, door: id, open: curveOf(share) }),
-  /** Körper einer Figur, `player` ist die Spielfigur. Sie geht nur in den Zeitspannen `go`. */
+  /** Körper einer Figur, `player` ist die Spielfigur. Sie geht nur in den Zeitspannen `go`. `points`: [x, z] oder [x, z, Höhe des Bodens] */
   strict({
     do: z.literal("figure"), ...at, who: id, points: z.array(ground).min(1), speed: positive.optional(),
     go: z.array(z.tuple([sec, sec])).min(1).refine((g) => g.every(([a, b]) => a < b) && rising(g.map(([a]) => a)), "jede Zeitspanne ist [von, bis], der Reihe nach").optional(),
