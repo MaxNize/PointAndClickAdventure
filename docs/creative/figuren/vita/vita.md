@@ -73,7 +73,7 @@ Bis zum Ende von Kapitel 2 weiß sie nichts über Seele, Wesen und ihre Herkunft
 ## Darstellung
 
 - **Asset:** Alchemistin (`docs/creative/figuren/vita/`, Stilreferenz auf `main` in `guides/artstyle/alchemistin-*.svg`)
-- **Leuchtfarbe:** Bernstein `#ffcf6b`, Grün `#7dffb0` (Schutzbrille, Augen, Trank)
+- **Leuchtfarbe:** Gold wie bei den Homunkuli `#ffcf6b` (Augen, Schutzbrille). Der Trank im Kolben bleibt grün `#7dffb0`. *(Benedict, 2026-12-25, **Fabian mitsehen**)* ~~Bernstein~~
 - **Laufstil:** Standard-Gang
 - **Gebetsname:** Vorname *Vita*. Einen Nachnamen hat sie eigentlich nicht. Die Regierung gibt ihr *Ignis* („Feuer“), damit sie nicht auffällt. Das passt zum Incendium und zum „Feuer des Lebens“ *(Fabian, 2026-12-13, OP-07)*.
 - **Plakette:** unten leer, *Ignis* steht nur in den Akten. Sie trägt die Plakette verdeckt *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-07)*.

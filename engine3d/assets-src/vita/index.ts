@@ -1,24 +1,43 @@
-// Vita, spielbar und als Gast. Form, Gesicht, Hände, Gewichte und Bewegungen stammen aus der Vorlage (quelle/HERKUNFT.md), hier
-// nur vereinfacht und in unseren Vertrag übersetzt. Anleitung: docs/figuren-bauen.md, „Vita“.
+// Vita, spielbar und als Gast. Skelett, Maße, Gesicht und Bewegungen stammen aus der Vorlage (quelle/HERKUNFT.md). Neu sind Haar,
+// Hände, Rock, Falten und Nähte, je Stofffamilie ein Netz und die Zusatzdaten für den Stoff. Wie fein sie gebaut wird, steht in
+// detail.ts (`BUILD`). Anleitung: docs/figuren-neuer-stil.md.
 import type { AnimationClip } from "three";
 import { defineAsset } from "../kit/index.ts";
+import { addData, clearGlass } from "../kit/figur/data.ts";
+import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure } from "../kit/import/bind.ts";
+import { occlusion } from "../kit/import/occlusion.ts";
 import { demoClips } from "./clips.ts";
-import { buildModel } from "./model.ts";
-import { BUDGET } from "./parts.ts";
+import { UNSHADED } from "./parts.ts";
 import { readSource } from "./source.ts";
+import { BUILD, DENSITY } from "./detail.ts";
+import { shapeVita } from "./shape.ts";
+import { addBelt } from "./belt.ts";
+import { regrip } from "./regrip.ts";
+import { wearOf } from "../kit/figur/seams.ts";
+
+/** Stofffamilie je Netz (world3d/figurenlook/stoffe.json) */
+const FABRICS: Readonly<Record<string, string>> = { gesicht: "haut", haut: "haut", haar: "haar", "stoff-dunkel": "tuch", strumpf: "strumpf", "stoff-hell": "bluse", "leder-dunkel": "leder", "leder-hell": "leder", schleppe: "schleier", metall: "metall", stein: "stein" };
 
 let clips: AnimationClip[] = [];
-
 export default defineAsset({
   id: "vita",
-  budget: { triangles: BUDGET, size: [0.52, 1.616, 0.43] },
+  budget: { triangles: DENSITY[BUILD].triangles, size: [0.52, 1.616, 0.43] },
   async build(kit) {
-    kit.ambient(false); // steht schon in A, gerechnet gegen das volle Modell
-    const source = await readSource(), { nets } = await buildModel(source);
-    clips = demoClips(source); // vor dem Binden, solange das Skelett noch an seiner Datei hängt
-    const figure = bindFigure(kit, source, nets);
-    addAnchors(kit, source.bones, 1.7);
+    kit.ambient(false);
+    const original = await readSource(), { source, nets } = await shapeVita(original, BUILD), shade = occlusion(source, UNSHADED);
+    const made = nets.map(({ net, slims }) => {
+      const geometry = assemble(net, slims, shade);
+      const worn = /^(leder|metall|stoff-dunkel)/.test(net.name);
+      addData(geometry, slims, worn ? (part, at) => wearOf(part, at / 8) : undefined);
+      if (net.material === "glas") clearGlass(geometry);
+      return { net, geometry };
+    });
+    clips = regrip(original, demoClips(original));
+    const figure = bindFigure(kit, original, made);
+    figure.traverse((o) => { const stoff = FABRICS[o.name]; if (stoff) o.userData.stoff = stoff; });
+    addAnchors(kit, original.bones, 1.7);
+    addBelt(kit, original.bones);
     return figure;
   },
   clips: () => clips,

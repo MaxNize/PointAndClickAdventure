@@ -363,7 +363,7 @@
       "complexity": {
         "Async function 'startGame'": [24]
       },
-      "max-lines": 215
+      "max-lines": 213
     },
     "engine3d/src/features/director/dialog.test.ts": {
       "complexity": {
@@ -539,7 +539,7 @@
     },
     "engine3d/src/materials/library.ts": {
       "complexity": {
-        "Function 'make'": [42]
+        "Function 'make'": [38]
       }
     },
     "engine3d/src/probe/options.ts": {

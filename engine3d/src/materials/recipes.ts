@@ -1,5 +1,6 @@
 // Die Oberflächen des Vertrags. Jedes Rezept greift höchstens zweimal ins Rauschen. Farben stammen aus der
 // Artstyle-Palette oder sind Mischungen daraus.
+import type { Weave } from "./fabricLight.ts";
 import { abs, float, floor, fract, hash, max, min, mix, normalView, normalWorld, positionViewDirection, select, sign, smoothstep, uv, vec2, vec3 } from "three/tsl";
 import { GLOW_COLORS, MATERIALS, type GlowColor, type SurfaceName } from "./names.ts";
 import type { GlassLook } from "./glass.ts";
@@ -14,6 +15,8 @@ export type Look = {
   mirror?: F;
   /** Umgebungsverdeckung, wenn sie nicht in R der Vertexfarbe steht. */
   ao?: F;
+  /** Lichtantwort des neuen dunklen Figurenstoffs (fabricLight.ts) */
+  weave?: Weave;
   /** Dünner Stoff ohne eigene Innenseite: von beiden Seiten sichtbar. */
   both?: true;
   /** Bricht das Bild dahinter, wenn der Schalter „Glas“ an ist (glass.ts). `color` und `opacity` gelten sonst. */

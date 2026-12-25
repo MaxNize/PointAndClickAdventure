@@ -18,6 +18,9 @@ const inFolder = (folder: string) => Object.entries(readWorldFiles()).filter(([f
 /** Aussehen der dunklen Figuren je Stufe */
 export const readNightLook = (): unknown => readWorldFiles()["world3d/figurenlook/stufen.json"];
 
+/** Stoffe der neuen dunklen Figur (materials/fabrics.ts) */
+export const readFabricLook = (): unknown => readWorldFiles()["world3d/figurenlook/stoffe.json"];
+
 /** Angaben je Figur aus world3d/figuren, Schlüssel ist die Figur. */
 export const readFigureFiles = (): Record<string, unknown> =>
   Object.fromEntries(inFolder("figuren").map(([file, json]) => [file.slice(file.lastIndexOf("/") + 1, -5), json]));

@@ -1,6 +1,7 @@
 // Erzeugt den Renderer und sagt, auf welcher Grafik er läuft. WebGPU zuerst, sonst WebGL2 über denselben Renderer.
 import { PCFShadowMap, WebGPURenderer } from "three/webgpu";
 import { prepareNoise } from "../materials/noise.ts";
+import { deviceLoss, type DeviceLoss } from "./deviceLoss.ts";
 import { applyKabinettTones } from "./toneMap.ts";
 
 export type BackendName = "webgpu" | "webgl";
@@ -42,13 +43,15 @@ export function applyOutput(renderer: WebGPURenderer, dithering = true): void {
   renderer.dithering = dithering;
 }
 
-/** Verliert der Browser die Grafikkarte (Treiber neu gestartet, Ruhezustand), zeichnet three nichts mehr. Bisher meldet sich das nur in der Konsole. */
-export function reportDeviceLoss(renderer: Pick<WebGPURenderer, "onDeviceLost">): void {
+/** Verliert der Browser die Grafikkarte (Treiber neu gestartet, Ruhezustand), zeichnet three nichts mehr. Der Code steht in der Konsole, alles Weitere hört auf `loss`. */
+export function reportDeviceLoss(renderer: Pick<WebGPURenderer, "onDeviceLost">, loss: DeviceLoss = deviceLoss): void {
   const lost = renderer.onDeviceLost as (info: { reason?: string | null; message?: string }) => void;
   renderer.onDeviceLost = ((info: { reason?: string | null; message?: string }) => {
     lost.call(renderer, info);
-    // Beim Schließen der Seite gibt das Spiel sie selbst her.
-    if (info.reason !== "destroyed") console.error(`render.device-lost: Die Grafikkarte ist weg, das Bild bleibt stehen, bis die Seite neu lädt: ${info.message ?? ""}`);
+    // `destroyed`: Das Spiel gibt sie selbst her.
+    if (info.reason === "destroyed") return;
+    console.error(`render.device-lost: Die Grafikkarte ist weg, das Bild bleibt stehen, bis die Seite neu lädt: ${info.message ?? ""}`);
+    loss.report();
   }) as typeof renderer.onDeviceLost;
 }
 

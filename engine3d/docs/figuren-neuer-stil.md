@@ -1,0 +1,136 @@
+# Figuren im neuen Stil
+
+Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`) sind die Vorlagen. **Regina ist das Muster für jede gelieferte Figur**, Vita der Maßstab für den Stil. Grundlagen zu Skelett, Clips und Import: [figuren-bauen.md](figuren-bauen.md) und [figuren-import.md](figuren-import.md).
+
+## Grundidee
+
+- **Skelett, Maße, Clips und Entwurf bleiben die der Lieferung.** Neue Teile entstehen in Code auf demselben Skelett. `quelle/` ändert niemand.
+- **Der Stil hängt an der Figur.** Nennt ein Netz eine Stofffamilie (`extras.stoff`), trägt die ganze Figur den neuen Stoff. Figuren ohne diese Angabe behalten ihr bisheriges Material.
+- **Dunkle Figur, echtes Licht.** Der Stoff rechnet mit Stärke, Richtung und Farbe des Raumlichts. Was Haut, Haar, Tuch und Leder unterscheidet, steht als Zahlen in `world3d/figurenlook/stoffe.json`.
+- **Farbe nur als Hauch.** Die Flächen bleiben dunkel, der Farbton sitzt in Glanz, Flaum und Kante: Kupfer in Vitas Haar, Marineblau in Reginas Umhang.
+- **Seelenfarben behalten ihren Ton** (`src/materials/soul.ts`), wenn die Figur eine eigene Farbe `#rrggbb` hat.
+
+## Reihenfolge der Arbeit
+
+1. **Ansehen.** Alte Figur, Vita und Regina im selben Raum. Schwächen nach Gewicht aufschreiben, dazu, was bleiben muss.
+2. **Gerüst.** `index.ts` und `density.ts` nach Reginas Muster, zuerst mit den Teilen der Lieferung. Grenze der Dreiecke und ihr Test gehören dazu.
+3. **Stofffamilien** wählen und im Spiellicht abstimmen, in mindestens zwei Räumen, nah und halbnah. Erst dunkel genug, dann Flaum und Kante, bis man Falten auch von hinten liest.
+4. **Umriss:** Haar, Oberteil, Rock oder Hose, Beine, Schuhe.
+5. **Hände**, falls nötig der Griff um einen Gegenstand.
+6. **Falten, Nähte, Säume**, zuletzt feine Struktur.
+7. **Kürzen:** Dreiecke je Teil verteilen, vorher und nachher vergleichen.
+8. **Bewegung:** alle Clips als Bildfolge. Haar und Stoff dürfen nicht in den Körper tauchen (`npm run check -- figuren`).
+
+## Regina Schritt für Schritt
+
+| Datei | Inhalt | bei der nächsten Figur |
+|---|---|---|
+| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und `withCape`, dann `clips = source.clips` |
+| `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
+| `density.ts` | `PLAN`: Grenze, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
+| `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
+| `hair.ts`, `locks.ts` | wie eine Strähne fällt, und welche es gibt | Gerüst übernehmen, Frisur neu |
+| `braid.ts`, `cape.ts`, `skirt.ts`, `legs.ts` | Kranz und Schmuck, Umhang mit Borte, Kellerfalten, Strümpfe und Knopfstiefel | als Beispiel |
+| `capeMotion.ts` | Umhang über erhobenem Arm: Gewichte aus Höhe und Winkel, die Ansätze der Tuchbahnen drehen je Clip mit dem Oberarm. Kein Stoff hängt mit Gewichten am Arm selbst, sonst schrumpft er | Nur für Figuren mit Umhang: Ohne die Gelenke `umhang_N` bricht der Bau ab. Sonst `LANES`, `liftOf` anpassen, `withCape` vor `bindFigure` aufrufen |
+| `density.test.ts` | hält die Grenze fest | Zahlen anpassen |
+
+`rock.ts`, `griff.ts` und `loeschen.ts` gehören zu Reginas eigener Bewegung und nicht zum Stil.
+
+Ein Netz in `NETS`:
+
+```ts
+{ name: "tuch", material: "figur-stoff", dark: "figur", parts: ["cape", "mieder", "rock", "rockfutter"], stoff: "tuch-blau" }
+```
+
+Vita kommt aus einer eigenen Vorlage ohne Lieferordner. Bei ihr steht der Ablauf in `shape.ts`, die Dichte in `detail.ts` und der Griff um den Kolben in `flask.ts` und `regrip.ts`.
+
+## Gemeinsame Bausteine
+
+Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehaltung.
+
+| Datei | Wofür |
+|---|---|
+| `mesh.ts` | `Net`: Flächen aus einer Formel (`grid`), Stoff mit Dicke und runder Kante (`cloth`), Schnüre und Säume (`tube`) |
+| `shape.ts` | Übergänge, Kurven durch Stützstellen, Profile für Falten (`fold`, `ridge`) |
+| `relief.ts` | `split` teilt ein geliefertes Teil feiner, `carve` drückt Falten und Nähte hinein |
+| `seams.ts` | einzelne Stiche (`seamsOn`), Abrieb an vorstehenden Kanten (`wearOf`) |
+| `strands.ts` | `strand`: eine Haarsträhne mit UV, Faserrichtung und Kennzahl |
+| `hand.ts`, `field.ts` | Hände aus weichen Kapseln auf den Gelenken der Figur |
+| `grip.ts` | sucht die Fingerhaltung um einen Gegenstand |
+| `weights.ts` | Gewichte von den nächsten Punkten der Lieferung oder aus einer Formel |
+| `data.ts` | zweite UV und Tangente ins Netz (`addData`), sauberes Glas (`clearGlass`) |
+| `density.ts` | kürzt je Teil (`thinned`), bricht über der Grenze ab (`counted`) |
+| `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
+
+Bausteine nur ergänzen. Nach jeder Änderung Vita und Regina neu bauen und vergleichen.
+
+**Mit eigenem `index.ts` ist die Figur ein eigenes Asset.** `npm run figur` bricht dann mit `figure.own-asset` ab und überschreibt nichts, gebaut wird mit `npm run assets -- <id>`. Meldet die Prüfung `figure.import-stale`, trägst du den Sollwert aus der Meldung selbst in `inhalt/` oder `world3d/figuren/<id>.json` ein, denn der dort genannte Befehl läuft für sie nicht mehr. Danach `npm run spiel:figuren -- hauptspiel <id>`.
+
+## Stofffamilien
+
+In `stoffe.json` stehen unter `fabrics` die Familien und unter `uses` die Zuordnung für Netze ohne eigene Angabe. `extras.stoff` geht vor. Eine unbekannte Familie bricht beim Laden mit `fabric.unknown` ab. Für einen neuen Stoff eine eigene Familie anlegen, nie die einer anderen Figur ändern.
+
+Alte und neue Figuren teilen sich je Material ein Programm, der Shader rechnet nur den passenden Zweig (`WEARS` in `src/materials/fabrics.ts`). Fehlen einer alten Figur zweite UV oder Tangente, ergänzt sie das Laden mit neutralem Wert (`evenOut`).
+
+| Regler | Wirkung |
+|---|---|
+| `color` | Grundton. Ein Test hält ihn dunkel, außer bei Metall |
+| `fuzz`, `rim`, `rimSharp` | Flaum im Streiflicht, Lichtkante und ihre Schärfe: machen Falten im Dunkeln lesbar |
+| `gloss`, `rough` | Stärke und Breite des Glanzes, im Haar das Band quer zur Strähne |
+| `soft`, `through` | weicher Schatten, durchscheinender Rand |
+| `bright` | hebt den hellsten Ton. Zu niedrig, und Silber wird Grau |
+| `sheen` | Hauch Farbe in Flaum, Kante und Glanzband, gleich hell wie Weiß |
+| `calm` | wie wenig das Raumlicht färbt |
+| `wear` | an Leder Abrieb, im Haar dunkler Grund mit klaren, je Strähne versetzten Bändern |
+| `soul`, `wide` | Schein der Augen auf diesem Stoff: Stärke und Reichweite. `wide` 0 ist eng um das Auge |
+
+**`calm` hoch nur für das eine Material, das die Figur ausmacht** (bei Regina Silber: Haar, Borte, Seide, Schmuck), die Haut höchstens 0,4, alles andere 0 bis 0,3. Mit hohen Werten auf allen Stoffen bringt die Figur ihr eigenes Licht mit und gehört nicht mehr in den Raum.
+
+Im Browser ohne Neuladen stellen (nur Entwicklungsserver): `__stoffe.look` ändern, dann `__stoffe.set(__stoffe.look)`.
+
+## Was das Modell mitbringen muss
+
+1. **Je Stoff ein eigenes Netz**, höchstens 20 je Figur. Feines und Schweres trennen: Bluse, Tuch, Strumpf.
+2. **UV in Metern**, ohne Verzerrung und ohne Rücksprung. Nähte liegen hinten, ihre Punkte doppelt. Sonst drängt sich das Gewebe zu einem hellen Streifen.
+3. **Haar:** U entlang der Strähne von der Wurzel zur Spitze, dieselbe Richtung als Tangente. Zweite UV: x von 0 (Wurzel) bis 1 (Spitze), y eine feste Zahl je Strähne.
+4. **Punktfarbe:** RGB ist die Farbe der farbigen Fassung, A die Verdeckung gegen die ganze Figur (1 frei).
+5. **Leuchtendes bleibt für sich**, seine Farbe steht nur an einer Stelle.
+6. **Haar in drei Größen:** wenige breite Strähnen, darauf mittlere, darauf wenige schmale. Gleich dünne Fäden wirken wie Bast.
+7. **Falten beginnen an einem Zugpunkt** (Naht, Bündchen, Gelenk) und laufen in eine ruhige Fläche aus. Quer zum Grat braucht das Netz mindestens drei Punkte.
+8. **Stoffkanten haben rund 1 mm Dicke**, Säume und Nähte sind Form.
+9. **Keine Texturen, kein gemaltes Licht.** Gewebe, Narbung und Lichtkante macht der Stoff.
+
+Verdeckung, Abrieb, zweite UV und Tangente setzen die Bausteine.
+
+## Grenzen
+
+| Figur | höchstens Dreiecke |
+|---|---|
+| Vita | 150.000 |
+| wichtige Figur: Regina, Hausmeister, Professor, Adoptivmutter, Kolben | 100.000 |
+| Nebenfigur | 75.000 |
+
+Die Grenze ist fest, je Figur hält sie ein Test. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
+
+**Vorläufig:** `DETAIL` (Regina) und `BUILD` (Vita) können `fein` heißen, für eine mögliche zweite Modellstufe. Im Spiel gilt `normal`. Die Stufe nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche Fassung aus.
+
+## Befehle
+
+Aus `engine3d/`:
+
+| Befehl | Wofür |
+|---|---|
+| `npm run assets -- <id>` | baut eine Figur und nennt Dreiecke, Netze und Größe |
+| `npm run figurenraum` | Figur in Räumen, Haltungen und Stufen ansehen |
+| `npm run figurenvorschau -- <id>` | Form und Umriss in wenigen Sekunden als Bild, ohne Browser und Grafikkarte. `kopf`, `beine` und andere Ausschnitte, `--netz <name>` für einzelne Teile |
+| `npm run check -- figuren` | Vertrag, Durchdringung, Gang und Breite |
+| `node --import ./tools/lib/alias.mjs --test assets-src/<id>/density.test.ts` | Grenze der Dreiecke |
+
+## Die teuersten Fehler
+
+1. **Erst fein gebaut, dann beleuchtet.** Im Dunkeln war eine ganze Runde Arbeit an Falten unsichtbar.
+2. **Farbe geraten statt gemessen.** Ein Bild mit `?stimmung=neutral` zeigt schnell, ob ein Farbstich vom Licht oder von der Bildstimmung kommt.
+3. **Ohne Grenze begonnen:** Vita war bei 223.000 Dreiecken, Regina bei 328.000.
+4. **Nur nah abgestimmt.** Haar, das nah schön dunkel ist, wird halbnah schwarzgrau.
+5. **Fehler der Vorlage für Fehler des Stoffs gehalten.** `glas` liest in der Punktfarbe Verdeckung, Abnutzung, Schmutz und Tönung. Steht dort eine Farbe, wirkt es staubig und orange: `clearGlass` benutzen.
+6. **Griff ohne Reichweite.** Zuerst prüfen, ob Daumen und Finger den Gegenstand umfassen können, notfalls den Gegenstand anpassen.
