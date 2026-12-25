@@ -6,6 +6,7 @@ Entscheidungen und Sitzungen, neueste oben. Pflegen die Creative-Skills (`story`
 
 | Datum | ID | Entscheidung | Von | Datei |
 |---|---|---|---|---|
+| 2026-12-25 | – | Abschied im Prolog: neue Sätze von Cura Lana und Vita bei der Box, ersetzen die alte Sprechprobe (**Fabian mitsehen**). Am ersten Abend legt Vita die Box in eine Schublade. Die Schublade bleibt anklickbar, Vitas Satz ändert sich in Kapitel 1, in Kapitel 2 und an ihrem 18. Geburtstag. | Benedict | [storyoutline.md](../story/story-outline/storyoutline.md) |
 | 2026-12-23 | RS-08 | Zutaten: Bindeleim aus Harz und Nährschlamm (A), Klärwasser aus Quellwasser und Holzkohle (A), Leuchtstein aus Schwerspat und Holzkohle (A), Heiltrank aus Ringelblume und Honig (A). Den Leihzettel gibt Memoria Pulvis aus, der Mondtau reicht für alle Brauversuche. | Fabian, aus KI-Vorschlägen | [gegenstandsliste.md](../story/game/gegenstandsliste.md#rezepte) |
 | 2026-12-23 | OP-45 | Rezepte werden in der Vorlesung freigeschaltet, in der Vita sie lernt. Ins Rezeptbuch kommen nur Rezepte, die mindestens ein Rätsel braucht, also die jetzigen. | Fabian | [gegenstandsliste.md](../story/game/gegenstandsliste.md) |
 | 2026-12-23 | – | Kapitel 1: K1-R03 spielt im Lehrsaal (A). Ist Salus nicht gerettet, erklärt seine Mutter im Päckchen das Heilkraut (A). Er geht vor der Abreise zum Meteor und kommt nie zu Hause an (A). Alle Questgegenstände gibt es einmal, die Schlüsselstücke fünfmal. | Fabian, aus KI-Vorschlägen | [kapitel-1-raetsel.md](../story/game/raetsel/kapitel-1-raetsel.md) |
