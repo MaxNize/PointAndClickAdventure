@@ -44,6 +44,14 @@ test("FA-E-33: Kleinteile fehlen im Spiegelbild, der Rest des Raums steht darin"
   assert.deepEqual(missing(s), ["coin"]);
 });
 
+test("FA-E-33: Die Augen einer Figur stehen im Spiegelbild, auch wenn sie kleiner sind als andere Kleinteile", () => {
+  const s = setup("alles"), eyes = (name: string, size: number) => { const o = Object.assign(box(size, 1.4), { isSkinnedMesh: true }); o.material.name = name; s.scene.add(o); return o; };
+  const [light, dull, tiny] = [eyes("leuchten-figur", 0.06), eyes("figur-glanz", 0.06), eyes("leuchten-figur", 0.02)];
+  s.update();
+  const skipped = s.source()!.skip();
+  assert.deepEqual([light, dull, tiny].map((o) => skipped.includes(o)), [false, true, true]);
+});
+
 test("FA-E-33: Spiegelt der Boden nicht mehr, hält er keine Netze fest, und ein neu gebauter Raum bekommt einen eigenen Boden mit demselben Bild der Fläche", () => {
   const s = setup("alles"), foyer = s.rooms.get("foyer")!;
   s.update();
@@ -67,4 +75,16 @@ test("FA-E-42: Jeder Raum hat seine eigene Nässekarte, sie wechselt mit dem Bod
   assert.equal(s.source()!.map!(), other);
   mirror.set(galerie, undefined);
   assert.equal(s.source()!.map!(), undefined);
+});
+
+test("FA-E-33: Figuren mit eigener Haltung stehen nur so lange in ihr, wie das Spiegelbild gezeichnet wird", () => {
+  const s = setup("alles"), log: string[] = [], lag = (id: string) => ({ show: () => log.push(`${id} an`), hide: () => log.push(`${id} aus`), note() {}, reset() {}, dispose() {} });
+  let source: FloorSource | undefined, who = [lag("a"), lag("b")];
+  createFloorMirror(s.stage, { setFloor: (next) => { source = next; } }, () => who)();
+  const back = source!.pose!();
+  who = [];
+  back();
+  assert.deepEqual(log, ["a an", "b an", "a aus", "b aus"]);
+  source!.pose!()();
+  assert.equal(log.length, 4);
 });

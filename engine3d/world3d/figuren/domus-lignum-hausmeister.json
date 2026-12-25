@@ -13,6 +13,7 @@
       "head": 0.56
     }
   },
+  "mirrorDelay": 0.15,
   "clips": {
     "wischen": 2.4,
     "wischen-ruhig": 6
