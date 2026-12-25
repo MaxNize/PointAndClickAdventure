@@ -25,11 +25,11 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 
 | Datei | Inhalt | bei der nächsten Figur |
 |---|---|---|
-| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und ohne Umhang `withWrap`. Die Reihenfolge bleibt: `withSmile`, `freshParts`, dann `clips = smileClips(source.clips, source, SMILES)`, dann `bindFigure`. `SMILES` nennt ihre Clips mit [lächelnden Augen](#lächelnde-augen) |
+| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und ohne Umhang `withWrap`. Die Reihenfolge bleibt: `withSmile`, bei [langem Haar](#langes-haar) `withHairChains`, `freshParts`, dann `clips = smileClips(source.clips, source, SMILES)`, dann `bindFigure`. `SMILES` nennt ihre Clips mit [lächelnden Augen](#lächelnde-augen) |
 | `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
 | `density.ts` | `PLAN`: Rolle, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
-| `hair.ts`, `locks.ts` | wie eine Strähne fällt, und welche es gibt | Gerüst übernehmen, Frisur neu |
+| `hair.ts`, `locks.ts` | wie eine Strähne fällt, welche es gibt und an welchen Ketten sie hängen (`CHAINS`) | Gerüst übernehmen, Frisur neu |
 | `braid.ts`, `cape.ts`, `skirt.ts`, `legs.ts` | Kranz und Schmuck, Umhang mit Borte, Kellerfalten, Strümpfe und Knopfstiefel | als Beispiel |
 | `capeMotion.ts` | sagt nur, was ihr Umhang ist: Fläche, Winkel der sechs Bahnen, ab welcher Höhe er mitgeht, was darunter steckt. Die Rechnung steht im Baustein `wrap.ts`, siehe [Umhang](#umhang) | Nur für Figuren mit Umhang: Fläche und Zahlen anpassen |
 | `density.test.ts` | hält die Grenze fest | Zahlen anpassen |
@@ -55,6 +55,7 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `relief.ts` | `split` teilt ein geliefertes Teil feiner, `carve` drückt Falten und Nähte hinein |
 | `seams.ts` | einzelne Stiche (`seamsOn`), Abrieb an vorstehenden Kanten (`wearOf`) |
 | `strands.ts` | `strand`: eine Haarsträhne mit UV, Faserrichtung und Kennzahl |
+| `hairFall.ts` | [langes Haar](#langes-haar): Ketten rund um den Kopf und weiche Gewichte |
 | `hand.ts`, `field.ts` | Hände aus weichen Kapseln auf den Gelenken der Figur |
 | `grip.ts` | sucht die Fingerhaltung um einen Gegenstand |
 | `weights.ts` | Gewichte von den nächsten Punkten der Lieferung oder aus einer Formel |
@@ -86,7 +87,7 @@ Alte und neue Figuren teilen sich je Material ein Programm, der Shader rechnet n
 | `bright` | hebt den hellsten Ton. Zu niedrig, und Silber wird Grau |
 | `sheen` | Hauch Farbe in Flaum, Kante und Glanzband, gleich hell wie Weiß |
 | `calm` | wie wenig das Raumlicht färbt |
-| `wear` | an Leder Abrieb, im Haar dunkler Grund mit klaren, je Strähne versetzten Bändern |
+| `wear` | an Leder Abrieb, im Haar dunkler Grund mit klaren, je Strähne versetzten Bändern. Haar ab 0,2 wird außerdem dicht an einer Lampe warm statt weiß und behält im fast dunklen Raum helle Bänder (`DAZZLE`, `WARMS`, `DUSK` in `src/materials/fabricLight.ts`) |
 | `soul`, `wide` | Schein der Augen auf diesem Stoff: Stärke und Reichweite. `wide` 0 ist eng um das Auge |
 
 **`calm` ab 0,5 nur für das eine Material, das die Figur ausmacht** (bei Regina Silber: Haar, Borte und Seide 0,5, der kleine Schmuck 0,8), die Haut höchstens 0,4, alles andere 0 bis 0,3. Auf großen Flächen wie dem Haar ist mehr als 0,5 zu viel: Mit 0,85 blieb es im warmen Gegenlicht kalt und wirkte blau. Mit hohen Werten auf allen Stoffen bringt die Figur ihr eigenes Licht mit und gehört nicht mehr in den Raum.
@@ -107,6 +108,18 @@ So bekommt es die nächste Figur (`assets-src/kit/figur/smile.ts`), in dieser Re
 - **Zwei Gelenke mehr** zählen zur Obergrenze der Figur ([Vertrag](vertrag/figur.md#skelett)). Bei Vita sind es jetzt 89 von 90.
 - **Im Spiel** stellt `src/world/blink.ts` das Auge nach dem neuen Gelenk. Ein fremder Betrachter der GLB zeigt den Bogen deshalb schmaler.
 - Der Schein im Gesicht sinkt dabei auf 30 % (`SMILE_LIGHT`).
+
+## Langes Haar
+
+Haar, das bis auf die Schultern oder tiefer fällt, soll beim Bücken im Bogen über die Schulter gleiten und beim Gehen weich schwingen. Mit wenigen steifen Gliedern bricht es dagegen wie gefaltetes Papier um. So macht es Regina (`assets-src/kit/figur/hairFall.ts`):
+
+1. **Ketten festlegen** (`CHAINS` in `hair.ts`): sechs rund um den Hinterkopf mit je fünf Gliedern, dazu je Seite eine mit vier für die Strähnen vor der Brust (`alone`). Die Punkte liegen auf der Haarfläche, ein Glied ist 6 bis 7 cm lang.
+2. `withHairChains(source, CHAINS)` vor `freshParts` aufrufen. Es rückt die Gelenke `hair_*` der Lieferung an ihren Platz und ergänzt fehlende. Regina hat damit 136 von 140 Gelenken.
+3. **Gewichte** aus `hairSkin(CHAINS, bone)`: Jede Strähne wechselt über ein ganzes Glied hinweg vom einen Gelenk zum nächsten, so wird aus der Kette eine glatte Kurve. `early` verschiebt das je Strähne um ein, zwei Zentimeter, damit nicht alle auf derselben Höhe biegen. **Nie ein Stück einer Strähne an die Brust hängen:** Oben und unten schwingt sie, dazwischen steht sie, und genau das gibt den Zickzack.
+4. **Schwung** in `world3d/figuren/<id>.json`, Kette `hair`: weich (`stiff` 60 und 30), schwer (`weight` 0,9), `bend` 24 und ein Ring um den Hinterkopf (`rings`), damit die Mähne zusammenbleibt. Kapseln für Rücken, Schultern, Oberarme und Kopf mit `"only": "hair"`. In der Ruheform darf keine Kette in einer Kapsel stecken.
+5. **Kürzen:** In `density.ts` brauchen mehrere Haltungen `swing` (Regina ±20 und ±24). Sonst sieht das Kürzen nur gerades Haar und lässt gerade die Punkte weg, an denen es sich im Spiel krümmt.
+
+`hair.test.ts` misst den Winkel zwischen benachbarten Stücken von 2 cm je Strähne in Bewegung (höchstens 50°, vorher 168°) und prüft, dass das Haar nach einem Ortswechsel ruhig hängt.
 
 ## Umhang
 

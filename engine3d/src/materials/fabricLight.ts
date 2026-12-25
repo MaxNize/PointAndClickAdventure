@@ -43,6 +43,14 @@ function strandGloss(light: V3, shift: F, loose: F): { sharp: F; wide: F } {
   return { sharp: band(shift.mul(0.06).mul(apart).add(0.09) as F, float(170).div(soft) as F), wide: band(shift.mul(0.09).mul(apart).sub(0.13) as F, float(40) as F) };
 }
 
+/** Ab dieser Helligkeit wächst der Glanz im Haar kaum noch */
+const DAZZLE = 9, /** So viel ihrer eigenen Farbe gibt eine blendende Lampe dem Silber zurück, das `calm` ihr nimmt */ WARMS = 0.45, /** Unter dieser Helligkeit gilt ein Raum als dunkel */ DUSK = 0.5;
+/** Anteil, der von einer Lampe dieser Helligkeit im Glanzband ankommt. Dicht an der Lampe wäre sonst das ganze Haar heller als sein hellster Ton, und Band und dunkle Strähnen liefen zu einer weißen Fläche zusammen. Nur für Haar mit klaren Bändern (`wear`). */
+const tamed = (bright: F): F => mix(1, square(bright.div(DAZZLE) as F).add(1).inverseSqrt(), smoothstep(0, 0.2, FABRIC.wear)) as F;
+
+/** Hebt das Glanzband im fast dunklen Raum, damit Silber im Mondlicht Silber bleibt und nicht schwarzgrau wird. In hellen Räumen 1. */
+const silvered = (room: F): F => mix(1, float(DUSK).div(room).pow(0.8).clamp(1, 2.6), smoothstep(0, 0.2, FABRIC.wear)) as F;
+
 /** Hängt die Antwort an ein frisches Lichtmodell, vor `skipLamps`. Gerechnet wird sie nur für Netze im neuen Stoff. */
 export function answerFabric(plain: object, { ao, color = FABRIC.color, tint = FABRIC.sheen, strand, open, stray, streak }: Weave): void {
   const model = plain as Model, direct = model.direct.bind(model), finish = model.finish.bind(model), start = model.start.bind(model);
@@ -60,8 +68,9 @@ export function answerFabric(plain: object, { ao, color = FABRIC.color, tint = F
     rim.addAssign(lightColor.mul(smoothstep(-0.15, 0.4, slope)).mul(smoothstep(-0.35, 0.75, against)));
     thru.addAssign(lightColor.mul(against.clamp(0, 1).pow(4)).mul(smoothstep(-0.7, 0.2, slope)));
     if (strand) {
-      const { sharp, wide } = strandGloss(toward, strand, FABRIC.wear);
-      gloss.addAssign(lightColor.mul(arrives).mul(sharp.mul(0.5).add(wide.mul(0.035))));
+      const { sharp, wide } = strandGloss(toward, strand, FABRIC.wear), tame = tamed(luminance(lightColor) as F).toVar() as unknown as F;
+      // Was die Lampe zu hell wäre, wird zu ihrer Farbe: So bleibt Silber an der Kerze Silber und wird warm statt weiß
+      gloss.addAssign(mix(lightColor, input.lightColor, tame.oneMinus().mul(WARMS)).mul(tame).mul(arrives).mul(sharp.mul(0.5).add(wide.mul(tame).mul(0.035))));
     }
     // Der Glanz des Messgitters kommt auch hier an. Sein zerstreutes Licht steckt schon in `irradiance`.
     if (input.reflectedLight === b.context.reflectedLight) lit.addAssign(lightColor.mul(arrives).mul(arrives.mul(FABRIC.soft).add(FABRIC.soft.oneMinus())));
@@ -91,7 +100,7 @@ export function answerFabric(plain: object, { ao, color = FABRIC.color, tint = F
     // Glanz: three rechnet ihn, die Familie bestimmt seine Stärke. In Vertiefungen gibt es nichts zu spiegeln.
     const mirrored = seen((reflectedLight.directSpecular as unknown as V3).add((reflectedLight.indirectSpecular as unknown as V3).mul(hollow)) as V3).mul(FABRIC.gloss) as V3;
     // Haar glänzt nur im Band quer zur Strähne. Der gewöhnliche Glanz läge flächig darauf und machte dunkles Haar blond.
-    const shine = strand ? (gloss as unknown as V3).mul(tint).mul(FABRIC.gloss).mul(streak ?? 1).mul(open ? open.mul(0.6).add(0.4) : 1).add(mirrored.mul(0.06)) as V3 : mirrored;
+    const shine = strand ? (gloss as unknown as V3).mul(tint).mul(FABRIC.gloss).mul(streak ?? 1).mul(open ? open.mul(0.6).add(0.4) : 1).mul(silvered(room)).add(mirrored.mul(0.06)) as V3 : mirrored;
     const flaum = (lit as unknown as V3).add(irradiance).mul(graze.pow(2.4)).mul(FABRIC.fuzz).mul(0.035).mul(FABRIC.sheen) as V3;
     const glossTop = LIGHT.glossCap.mul(strand ? FABRIC.bright.mul(0.4) : 1).toVar() as unknown as F, plainSheen = under(shine.add(flaum).mul(crease).mul(crease).mul(eye).mul(pick("gloss")) as V3, glossTop).toVar() as unknown as V3;
     // Viele Lampen ergäben im Haar zusammen ein flaches Grau. Mit `wear` fällt es dazwischen ins Dunkle, nur die Bänder bleiben hell.
