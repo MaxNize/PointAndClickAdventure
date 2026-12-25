@@ -73,7 +73,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 | `farewell/comes.ts` | Gutta kommt näher, solange Vita und Cura reden. Das hängt am Spielstand, nicht an einer Szene |
 | `sound/farewell.ts` | Klang zu den Marken der beiden Szenen |
 
-- **Box:** Sie steht nur unter `gives`, nicht in `base.json`. Zeiten und Griffe kommen aus der Engine (`features/director/scenes/gives/`). Eine Sekunde lang halten beide sie. Wer Sätze schnell wegklickt, sieht dieselbe Übergabe zügiger. Nach einer übersprungenen Sequenz ist sie sofort fertig, ebenso, wenn man den Vorplatz später wieder betritt.
+- **Box:** Sie steht nur unter `gives`, nicht in `base.json`. Zeiten und Griffe kommen aus der Engine (`features/director/scenes/gives/`). Eine Sekunde lang halten beide sie. Wer Sätze schnell wegklickt, sieht dieselbe Übergabe zügiger. Das gilt auch, wenn jemand `box-geben` oder `gutta-kommt` überspringt, denn die nächste Szene schließt ohne Schnitt an. Betritt man den Vorplatz später wieder, ist die Box längst verstaut.
 - **`gutta-kommt`** bewegt die Kamera nur 3,6 s, so lange dauert die Sequenz. Danach wächst schon die nächste Ansicht darüber.
 - **Letzte Fahrt der Ankunft:** Ihr Ziel ist die normale Ansicht des Zimmers als feste Zahlen, nicht `standard`, denn die folgt Vita durch die Tür und wiche dabei zur Seite aus. Ändert sich die Ansicht in `base.json`, meldet es der Test.
 - **Boden:** Die Wege in `erster-schnitt` haben ab dem Hang Höhen als dritte Zahl. Ändert sich das Gelände (`forecourt/plan.ts`), meldet es der Test.

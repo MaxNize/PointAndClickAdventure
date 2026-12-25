@@ -15,7 +15,7 @@ import { createTurns, type Part } from "./turns.ts";
 const PAUSE = 250;
 
 export type PlayerContext = Pick<WorldContext, "host" | "stage" | "events" | "actor">;
-export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void };
+export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void; /** In diesem Bild schloss eine Szene ohne Schnitt an die vorige an. */ readonly joined: boolean };
 /** Knöpfe und Inventar, Sprechblasen bleiben (ui/game3d.css) */
 const showUi = (on: boolean) => { globalThis.document?.documentElement?.toggleAttribute("data-scene-no-ui", !on); };
 
@@ -25,7 +25,7 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
   /** Die letzte Szene ist vorbei, ihr Bild wartet kurz auf eine nächste. */
   let left: { at: number; skipped: boolean } | undefined, stays = false;
   /** Szene, deren Figuren während eines Raumwechsels schon am Anfang stehen */
-  let waiting: Part | undefined, byDoor = false, passing = false;
+  let waiting: Part | undefined, byDoor = false, passing = false, joined = false;
 
   const skipped = () => turns.now?.over?.skipped ?? false;
   /** Räumt die Szene ab, je Szene genau einmal. Ihre Kamera bleibt, bis jemand sie freigibt. */
@@ -44,6 +44,7 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
     const part = turns.next!, joins = left !== undefined && part.begin - left.at <= PAUSE;
     turns.advance();
     ride.begin(part, stage.plan(part.room), joins);
+    joined = joins;
     left = undefined;
     ui(part.scene.ui !== false);
   };
@@ -53,7 +54,7 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
     if (stays) return;
     if (now && !now.over && !state.ended) {
       stage.marks.set(now.id, now.anchors.reached(now.time()));
-      ride.update();
+      if (ride.update()) joined = false;
       return plays.update(now, () => ride.exposure);
     }
     if (now?.scene.back === "stay" && state.ended) return stay(now);
@@ -102,12 +103,14 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
       return { update: () => { attempt(() => { if (room.id === host.runtime.state.room) wait(room.id); }); }, dispose() { built?.dispose(); } };
     },
     warmed: own.warmed,
+    get joined() { return joined; },
     update() {
+      joined = false;
       if (!ride.broken && attempt(play)) return;
       attempt(() => finish(true));
       attempt(() => release(true));
     },
-    reset() { ride.reset(); left = undefined; },
+    reset() { ride.reset(); left = undefined; joined = false; },
     dispose() { off(); attempt(() => finish(true)); stage.marks.clear(); turns.dispose(); ui(true); },
   };
 }

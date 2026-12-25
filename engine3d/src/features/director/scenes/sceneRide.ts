@@ -37,8 +37,8 @@ function steady(at: (t: number) => View): (t: number) => View {
 export type SceneRide = {
   /** Eine Szene kommt ins Bild. `joins`: Sie schließt an die vorige an, deren Bild steht noch. Sonst wächst sie über das, was gerade zu sehen ist. */
   begin(part: Part, place: Place, joins: boolean): void;
-  /** Einstellungen, deren Beginn erreicht ist */
-  update(): void;
+  /** Einstellungen, deren Beginn erreicht ist. true: Das Bild schneidet. */
+  update(): boolean;
   /** Endstand der Szene, auch wenn sie nicht so weit kam. Zurück kommt seine Belichtung. */
   rest(): number;
   /** Zurück zur Folgekamera, `cut` ohne Fahrt */
@@ -116,15 +116,18 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
       claim.cut(s.picture);
     },
     update() {
-      if (!seat) return;
+      if (!seat) return false;
+      let cuts = false;
       const s = seat, { scene, anchors, begin } = s.part, t = s.part.time(), offset = (begin - s.zero) / 1000;
       const starts = shotStarts(scene, anchors.timeOf).map((start) => (start !== undefined && start <= t ? start : undefined));
       for (const { i, start } of liveShots(starts)) {
         if (i <= s.shown) continue;
-        const shot = scene.shots[i]!, at = compile(s, i), still = calm();
-        s.glide.go(offset + start, still ? () => at(lengthOf(shot)) : at, still || shot.how === "schnitt" ? 0 : shot.sec);
+        const shot = scene.shots[i]!, at = compile(s, i), still = calm(), cut = still || shot.how === "schnitt";
+        s.glide.go(offset + start, still ? () => at(lengthOf(shot)) : at, cut ? 0 : shot.sec);
         s.shown = i;
+        cuts ||= cut;
       }
+      return cuts;
     },
     rest() {
       if (!seat) return 1;
