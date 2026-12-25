@@ -64,7 +64,7 @@
       "walkTo": { "x": 800, "y": 440 },
       "visibleIf": { "flag": "vorplatz.box" },
       "verbs": {
-        "look": [ { "type": "say", "text": "Der Professor, der mich abholt." } ],
+        "look": [ { "type": "say", "text": "Kupfer und Tinte. So merke ich mir den Professor." } ],
         "talk": [
           { "type": "startCutscene", "cutscene": "erster-schnitt" },
           { "type": "changeRoom", "room": "zimmer", "spawn": "start" }
