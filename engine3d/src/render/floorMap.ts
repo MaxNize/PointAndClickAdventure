@@ -1,12 +1,14 @@
 // Karte des Bodens: wie stark er an einer Stelle spiegelt. Vorgabe ist überall gleich stark. Hier hängt sich ein, was den Boden mit
 // der Zeit ändert, etwa ein Besen, der ihn nass wischt, oder Füße, die matte Spuren hinterlassen.
-import { DataTexture, Vector4, type Node } from "three/webgpu";
+import { DataTexture, LinearFilter, Vector4, type Node } from "three/webgpu";
 import { Fn, If, float, int, texture, uniform } from "three/tsl";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 
 const everywhere = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+// three schreibt die Art zu filtern fest ins Programm. Mit der Vorgabe (Nearest) läse es auch jede spätere Karte in Treppen.
+everywhere.minFilter = everywhere.magFilter = LinearFilter;
 everywhere.needsUpdate = true;
 /**
  * `image`: Rot 0 (matt) bis 1. Eine andere Textur (`image.value`) mit Farbwerten zwischen 0 und 1 und ein anderer Ausschnitt

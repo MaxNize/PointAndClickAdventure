@@ -172,7 +172,7 @@ Wo ein Raum `floor` nennt ([Raum](vertrag/raum.md#polierter-boden)), zeichnet `s
 - **Nur der Ausschnitt, den der Boden zeigt:** `partOf` legt ein Rechteck um den Umriss, mit 64 Bildpunkten Rand für Weichzeichner und schiefe Fliesen. Wer dort weiter weg liest, vergrößert `MARGIN`.
 - **Strahlen (SSR) rechnen auch auf dem Boden:** Ihr Ergebnis gilt dort nicht, aber ihr Weichzeichner trägt es auf Flächen daneben. Spart man sie, ändern sich Schwellen und Sockelkanten.
 - **Freigabe:** Die Ziele teilen sich in three die Angaben mit dem Hauptpass und warten deshalb wie er auf `holdTargets.ts`.
-- **Wie stark** eine Stelle spiegelt, folgt aus dem Glanz in A der Normale und dem Blickwinkel (`floorShare`). `floorMap` (`src/render/floorMap.ts`) ist die Stelle für eine Karte, etwa frisch gewischt und schon trocken: Eine andere Textur und ein anderer Ausschnitt brauchen kein neues Programm. Sie wirkt nur auf das Spiegelbild. Den Glanz der Lampen stellt `polish` für den ganzen Boden, denn das Material darf keinen weiteren Griff in eine Textur bekommen.
+- **Wie stark** eine Stelle spiegelt, folgt aus dem Glanz in A der Normale und dem Blickwinkel (`floorShare`). `floorMap` (`src/render/floorMap.ts`) ist die Stelle für eine Karte, etwa frisch gewischt und schon trocken: Eine andere Textur und ein anderer Ausschnitt brauchen kein neues Programm. Linear filtern muss schon der Platzhalter: three schreibt die Art zu filtern fest ins Programm. Sie wirkt nur auf das Spiegelbild. Den Glanz der Lampen stellt `polish` für den ganzen Boden, denn das Material darf keinen weiteren Griff in eine Textur bekommen.
 - **Schalter aus** (und in Mittel): Der Boden ist auch nicht poliert, das Bild ist das alte.
 
 ## Anisotrope Filterung

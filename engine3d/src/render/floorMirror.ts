@@ -31,6 +31,8 @@ const { resetRendererAndSceneState: reset, restoreRendererAndSceneState: restore
 let saved: State;
 type Inner = { _callDepth: number };
 
+/** Steht da, bis der erste Boden seine Fläche nennt. Filtert wie sie (floorArea.ts), denn three schreibt die Art zu filtern fest ins Programm. */
+const noShape = () => Object.assign(new DataTexture(new Uint8Array(1), 1, 1, RedFormat), { minFilter: LinearFilter, magFilter: LinearFilter });
 const smoothMips = { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter };
 
 export class FloorMirrorNode extends Node<"vec4"> {
@@ -40,7 +42,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
   readonly glowing = uniform(0);
   readonly height = uniform(0);
   /** Fläche des Bodens, siehe `FloorArea` */
-  readonly shape = texture(new DataTexture(new Uint8Array(1), 1, 1, RedFormat)) as TextureNode;
+  readonly shape = texture(noShape()) as TextureNode;
   readonly place = uniform(new Vector4(0, 0, 1, 1));
   readonly shift = uniform(new Vector2());
   readonly toWorld = uniform(new Matrix4());
