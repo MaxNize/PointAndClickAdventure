@@ -47,15 +47,11 @@ test("FA-E-34: Spiegelung: Auch ein Raum, den niemand sieht, wird nachgeholt, ab
   assert.equal(taken[0], "werkstatt");
 });
 
-test("FA-E-34: Spiegelung: Die erste Aufnahme eines Raums wartet, bis eine laufende fertig ist", () => {
+test("FA-E-34: Spiegelung: Die erste Aufnahme eines Raums macht erst fertig, was schon läuft, und beginnt dann selbst", () => {
   const { taken, level, mirrors, run } = setup();
   level.foyer = 0; run(2);
-  const work = mirrors.first("werkstatt")!;
-  assert.ok(work.next() && work.next() && work.next() && work.next());
-  assert.deepEqual(taken, []);
-  run(4);
-  while (work.next());
-  assert.deepEqual(taken, ["foyer", "werkstatt"]);
+  const work = mirrors.first("werkstatt")!, steps = Array.from({ length: 5 }, () => work.next());
+  assert.deepEqual([steps, taken], [[true, true, true, true, false], ["foyer", "werkstatt"]]);
 });
 
 test("FA-E-34: Spiegelung: Kasten aus dem Grundriss, nur die Rotunde ist rund", () => {

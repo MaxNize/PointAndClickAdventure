@@ -24,7 +24,7 @@ export type MirrorRoom = {
 };
 export type Mirrors = {
   enter(room: MirrorRoom): void;
-  /** Bricht auch eine laufende Aufnahme des Raums ab. */
+  /** Bricht auch eine laufende Aufnahme des Raums ab, auch seine erste. */
   leave(room: string): void;
   /** Erste Aufnahme eines Raums, für das Aufwärmen */
   first(room: string): Portions | undefined;
@@ -45,9 +45,20 @@ export function createMirrors(rooms: readonly MirrorRoom[] = []): Mirrors {
   type State = { room: MirrorRoom; /** Stand der letzten Aufnahme, ohne: noch keine */ taken?: number[]; /** Stand beim letzten Blick */ seen: number[]; calm: number; /** Es fehlt noch die Aufnahme, wenn alles steht */ last: boolean };
   const of = new Map<string, State>(), enter = (room: MirrorRoom) => void of.set(room.values.room, { room, seen: [], calm: 0, last: false });
   rooms.forEach(enter);
-  let work: Portions | undefined, owner: object | undefined, paused = false, frame = 0, turn = 0;
+  /** Es gibt nur ein Ziel zum Aufnehmen, also läuft immer höchstens eine Aufnahme. `first`: die erste ihres Raums, sie führt das Aufwärmen */
+  type Shot = { of: State; work: Portions; first: boolean; over: boolean };
+  let shot: Shot | undefined, paused = false, frame = 0, turn = 0;
 
-  const begin = (s: State): Portions => { s.taken = lookOf(s.room); return s.room.shoot(); };
+  const begin = (s: State, first: boolean): Shot => { s.taken = lookOf(s.room); return (shot = { of: s, work: s.room.shoot(), first, over: false }); };
+  /** Gibt das Ziel frei, gleich ob die Aufnahme fertig ist, scheitert oder ihr Raum geht. */
+  const end = (s: Shot) => { s.over = true; shot = undefined; };
+  /** Ein Schritt der laufenden Aufnahme, `false`, wenn es der letzte war */
+  const step = (s: Shot): boolean => {
+    let more = false;
+    try { more = s.work.next(); } finally { if (!more) end(s); }
+    if (!more && s.first) s.of.seen = s.of.taken!;
+    return more;
+  };
   /** Muss dieser Raum jetzt neu aufgenommen werden? `eager`: auch schon, während er sich noch ändert */
   const due = (s: State, eager: boolean) => {
     if (!s.taken) return false;
@@ -68,30 +79,27 @@ export function createMirrors(rooms: readonly MirrorRoom[] = []): Mirrors {
   };
   return {
     enter,
-    leave(room) { const s = of.get(room); of.delete(room); if (s && owner === s) work = owner = undefined; },
+    leave(room) { if (shot && shot.of === of.get(room)) end(shot); of.delete(room); },
     first(room) {
-      const s = of.get(room), me = {};
-      if (!s) return undefined;
-      let own: Portions | undefined;
-      return {
+      const s = of.get(room);
+      let mine: Shot | undefined;
+      return s && {
         next() {
-          // Es gibt nur ein Ziel zum Aufnehmen: Erst wird fertig, was schon läuft.
-          if (of.get(room) !== s) { if (owner === me) owner = undefined; return false; }
-          if (owner && owner !== me) return true;
-          owner = me;
-          own ??= begin(s);
-          if (own.next()) return true;
-          s.seen = s.taken!; owner = undefined;
-          return false;
+          if (mine?.over || of.get(room) !== s) return false;
+          mine ??= shot ? undefined : begin(s, true);
+          if (mine) return step(mine);
+          // Erst wird fertig, was schon läuft. Wer es begann, ruht vielleicht gerade für diesen Raum, also geht es hier weiter.
+          step(shot!);
+          return true;
         },
       };
     },
     update(active) {
-      if (paused || (owner && !work)) return;
-      if (work) { if (!work.next()) { work = undefined; owner = undefined; } return; }
+      if (paused || shot?.first) return;
+      if (shot) { step(shot); return; }
       if (frame++ % EVERY) return;
       const next = pick(active);
-      if (next) { owner = next; work = begin(next); }
+      if (next) begin(next, false);
     },
     pause(on) { paused = on; },
   };
