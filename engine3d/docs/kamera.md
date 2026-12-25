@@ -60,7 +60,7 @@ Niemand soll eine Sequenz aus Versehen überspringen. Deshalb gilt überall dass
 
 - `src/input/hold.ts` rechnet Zeiten, Ring und Hinweis, `bindHold.ts` hört Maus und Tasten, `holdRing.ts` zeichnet. `sequence.ts` verbindet es mit dem Kern: `skip` mit `line: true` für den Satz, `skip` für die ganze Sequenz. Einen zweiten Weg gibt es nicht.
 - In einer Szene laufen Kamera, Figuren und Klang nach festen Zeiten. Endete der Satz dort früher, wäre die Sequenz zu Ende, bevor alle am Ziel sind. Deshalb erfährt der Kern vom kurzen Druck nichts, `dismissed.ts` merkt sich nur, welche Blase weg ist. `sequence.test.ts` vergleicht jede Szene des Hauptspiels mit und ohne Klicks, Bild für Bild. Kameras der Regie ohne `szenen.json` (Theaterstück, Finale) richten sich nach Sätzen und Flaggen und kommen mit.
-- Ein Druck gehört dem, was beim Drücken lief. Endet es oder beginnt das nächste, zählt er nicht weiter, und bis zum Loslassen kommt nichts davon im Spiel an.
+- Ein Druck gehört dem, was beim Drücken lief, auch dem Satz. Endet es oder beginnt das nächste, zählt er nicht weiter, und bis zum Loslassen kommt nichts davon im Spiel an.
 - Verliert das Fenster den Fokus, gilt losgelassen. Tastenwiederholung zählt nicht, ein neuer Druck löst den alten ab. Wer beim Halten den Blick dreht, überspringt nichts.
 - `M`, `F1` bis `F12` und Tasten mit `Strg`, `Alt` oder `Meta` gehen immer durch, auch in Eröffnung und Auffaltung.
 - Knöpfe, Antworten und offene Fenster behalten ihre Klicks und Tasten. Wartet ein Gespräch in der Sequenz auf eine Antwort, lässt sich nichts überspringen.

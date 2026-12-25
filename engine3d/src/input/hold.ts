@@ -13,6 +13,8 @@ const BACK_SEC = 0.25, RISE_SEC = 0.08, FALL_SEC = 0.3;
 export type Skippable = {
   /** Was gerade läuft und sich überspringen lässt. Wechselt es, während jemand hält, zählt dieser Druck nicht mehr. */
   now(): string | undefined;
+  /** Gedrückt, ob kurz oder lang, zeigt sich erst beim Loslassen: Hier merkt sich `tap`, worauf. */
+  press?(): void;
   /** Kurz gedrückt. `true`: Das hat schon etwas bewirkt, kein Hinweis. */
   tap?(): boolean;
   skip(): void;
@@ -22,7 +24,7 @@ export type HoldLook = { fill: number; ring: number; text: number };
 
 const toward = (from: number, to: number, dt: number) => (to > from ? Math.min(to, from + dt / RISE_SEC) : Math.max(to, from - dt / FALL_SEC));
 
-export function createHold({ now, tap, skip }: Skippable) {
+export function createHold({ now, press, tap, skip }: Skippable) {
   /** Was beim Drücken lief. Ohne Wert drückt niemand, oder der Druck zählt nicht mehr. */
   let held: string | undefined, sec = 0, hint = 0, full = false;
   const look: HoldLook = { fill: 0, ring: 0, text: 0 };
@@ -43,7 +45,7 @@ export function createHold({ now, tap, skip }: Skippable) {
     look: look as Readonly<HoldLook>,
     /** Ist etwas zu sehen oder gedrückt? Sonst braucht es kein `update`. */
     get busy() { return held !== undefined || hint > 0 || look.ring > 0 || look.text > 0; },
-    press() { held = now(); sec = 0; full = false; },
+    press() { press?.(); held = now(); sec = 0; full = false; },
     release() {
       const short = held !== undefined && held === now() && sec < TAP_SEC;
       held = undefined;

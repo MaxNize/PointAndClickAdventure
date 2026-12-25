@@ -17,6 +17,8 @@ const { holdToSkip } = await import("./hold.mjs"), { CONTENT_DIR, ROOT, WORLD_DI
 const VERBS = { look: "look", use: "use", talk: "talk", take: "take", open: "open" }, STEP_MS = 60_000;
 const { steps } = JSON.parse(fs.readFileSync(path.resolve(ROOT, CONTENT_DIR, "walkthrough.json"), "utf8"));
 
+/** Spricht in einer Sequenz jemand? Dann muss der Lauf mindestens einmal kurz hineinklicken, sonst prüfte er das Überspringen nicht. */
+const CUTSCENES = path.resolve(ROOT, CONTENT_DIR, "cutscenes"), speaks = fs.existsSync(CUTSCENES) && fs.readdirSync(CUTSCENES).some((f) => JSON.parse(fs.readFileSync(path.join(CUTSCENES, f), "utf8")).steps.some((s) => s.type === "say"));
 /** So viele Sequenzen überstanden einen kurzen Klick. */
 let tapped = 0;
 
@@ -128,7 +130,7 @@ try {
   const { page, errors, requests } = await openPage(browser, `${server.base}index.html?${query}`, { width: 1920, height: 1080, timeout: 180_000 });
   const shoot = async (name) => { if (bilder) { fs.mkdirSync(bilder, { recursive: true }); await page.screenshot({ path: path.join(bilder, `${name}.png`) }); } };
   const { ended, core, rooms } = await play(page, shoot), light = checkLight(requests, litRoomsOf(ROOT, WORLD_DIR, rooms));
-  const wrong = [...(ended ? [] : ["Das Ende ist nicht erreicht"]), ...core.map((c) => `Kern: ${c}`), ...errors, ...light.faults];
+  const wrong = [...(ended ? [] : ["Das Ende ist nicht erreicht"]), ...(speaks && !tapped ? ["Kein kurzer Klick traf einen Satz in einer Sequenz"] : []), ...core.map((c) => `Kern: ${c}`), ...errors, ...light.faults];
   for (const w of wrong) console.error(`FEHLER ${w}`);
   console.log(`${wrong.length ? "ROT" : "ok"}: ${steps.length} Schritte, Räume ${rooms.join(", ")}, ${light.files.length} Lichtdateien, ${tapped} Sequenzen überstehen einen kurzen Klick`);
   failed = wrong.length > 0;
