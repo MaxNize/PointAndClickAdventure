@@ -48,20 +48,17 @@ export function createGlowPass({ renderer, camera, pipeline, scale }: { renderer
     prepare(now, amount) { busy = now; exposure.value = amount; },
     compile(root) {
       const left: Mesh[] = [];
-      let running = 0;
       root.traverse((o) => { if ((o as Mesh).isMesh) left.push(o as Mesh); });
-      const over = () => { running--; };
       return {
         next() {
           const mesh = left.shift(), before = renderer.getRenderTarget(), { depth } = renderer;
-          if (!mesh) return running > 0;
-          running++;
+          if (!mesh) return false;
           renderer.setRenderTarget(target);
           // three nimmt beim Übersetzen die Tiefe des Bildschirms an, dieses Ziel hat keine. Mit ihr entstünde das falsche Programm.
           renderer.depth = target.depthBuffer;
-          // Ziel und Sichtbarkeit liest three sofort. Scheitert es, übersetzt das erste Bild.
-          try { only(scene, [mesh], () => renderer.compileAsync(scene, camera)).then(over, over); } finally { renderer.setRenderTarget(before); renderer.depth = depth; }
-          return true;
+          // Ziel und Sichtbarkeit liest three sofort. Auf das Ergebnis wartet niemand: `next` darf auch in einem Zug laufen, und bis es da ist, lässt three das Netz aus. Scheitert es, übersetzt das erste Bild.
+          try { only(scene, [mesh], () => renderer.compileAsync(scene, camera)).catch(() => {}); } finally { renderer.setRenderTarget(before); renderer.depth = depth; }
+          return left.length > 0;
         },
       };
     },
