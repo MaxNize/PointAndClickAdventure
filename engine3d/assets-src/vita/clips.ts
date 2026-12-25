@@ -4,7 +4,7 @@ import { AnimationClip, Quaternion, QuaternionKeyframeTrack } from "three";
 import { keyed } from "../kit/clip.ts";
 import { plantWalk } from "../kit/import/gait.ts";
 import type { Source } from "./source.ts";
-import { createStage, facing, mix, v3, yxz, type Stage } from "./stage.ts";
+import { createStage, facing, mix, v3, yxz, type Stage } from "../kit/import/poseStage.ts";
 
 const smooth = (a: number, b: number, t: number) => { const c = Math.min(1, Math.max(0, (t - a) / (b - a))); return c * c * (3 - 2 * c); };
 
@@ -92,7 +92,7 @@ function levelled(stage: Stage, clip: AnimationClip, share: (t: number) => numbe
 
 /** Alle Clips in der Reihenfolge der Vorlage, `klatschen` am Ende. */
 export function demoClips(source: Source): AnimationClip[] {
-  const stage = createStage(source), clip = (name: string) => source.clips.find((c) => c.name === name)!;
+  const stage = createStage(source, { level: "liquid" }), clip = (name: string) => source.clips.find((c) => c.name === name)!;
   // Winken und Jubeln: Nur der Anfang und das Ende im Stand, dazwischen schwappt er wie in der Vorlage
   const ends = (length: number) => (t: number) => 1 - smooth(0.05, 0.3, t) + smooth(length - 0.3, length - 0.05, t);
   const own = new Map([["walk", plantWalk(source).clip], ["reach", reach(source, stage)], ...["idle", "talk"].map((n) => [n, levelled(stage, clip(n), () => 1)] as const), ...["winken", "jubeln"].map((n) => [n, levelled(stage, clip(n), ends(clip(n).duration))] as const)]);
