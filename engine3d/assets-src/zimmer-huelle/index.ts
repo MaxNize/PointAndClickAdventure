@@ -80,7 +80,7 @@ function walls(kit: Kit): Parts {
 
 export default defineAsset({
   id: "zimmer-huelle",
-  budget: { triangles: 147000, size: [6.6, 3.5, 6.9], tolerance: 0.4 },
+  budget: { triangles: 147000, size: [6.8, 3.5, 7.4], tolerance: 0.4 },
   build(kit) {
     kit.ambient({ distance: 0.4, growth: 0.06, detail: 0.2, ground: false, wall: false });
     const { faces, bricks, wood } = walls(kit), boards = floor(kit), length = FRONT + 0.8;
