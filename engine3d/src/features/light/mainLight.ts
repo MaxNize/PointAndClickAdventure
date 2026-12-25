@@ -24,4 +24,6 @@ export function mainLight(room: string): ShadowLamp {
   }
   return lamp;
 }
+/** Der Raum geht und gibt seine Lampe samt Schattenkarte her. Nur ohne feste Plätze nötig, sonst gehört die Karte dem Platz. */
+export function forgetMainLight(room: string): void { lamps.delete(room); }
 export const mainLightRooms = (): string[] => litRooms().filter((r) => r.lights.some((l) => l.shadow)).map((r) => r.room);

@@ -2,11 +2,12 @@
 // stehen in seinen Achsen, die Figurenplätze in Weltachsen. Räume mit Lichtdatei haben alle dieselben Plätze (seats.ts).
 import { Vector3, type Color, type Light, type Material, type Mesh, type NodeMaterial, type Object3D, type SpotLight, type Texture } from "three/webgpu";
 import { DOORS, type Stage } from "../../world/stage.ts";
+import type { Seat } from "../../world/seats.ts";
 import type { ShadowLamp } from "./borrowedShadow.ts";
 import { createFigureLights, doorsOf, figuresOf, type FigureLights } from "./figureLight.ts";
-import { createRoomRig, createSlotRig, type RoomRig } from "./rig.ts";
+import { createRoomRig, createSeatRig, type RoomRig, type SeatRig } from "./rig.ts";
 import { mirrorPlace, RoomMirrorNode, type MirrorPlace } from "./roomMirror.ts";
-import { DOOR_PLAN, FIGURE_PLAN, type SlotPlan } from "./seats.ts";
+import { DOOR_PLAN, FIGURE_PLAN } from "./seats.ts";
 import { FLASH, valuesOf, writeSlot } from "./slots.ts";
 import type { LightSpec, RoomLight } from "./values.ts";
 
@@ -38,10 +39,26 @@ function reflect(roots: readonly Object3D[], environment: NodeMaterial["envNode"
   });
 }
 
+/** Name der festen Lampen und der Spiegelung eines Platzes in `Seat.parts` */
+const LAMPS = "lampen", MIRROR = "spiegelung";
+/** Was ein Platz über seine Räume hinweg behält */
+function seatPart<T extends { dispose(): void }>({ parts }: Pick<Seat, "parts">, name: string, make: () => T): T {
+  const known = parts.get(name) as T | undefined, part = known ?? make();
+  parts.set(name, part);
+  return part;
+}
+const mirrorNode = (texture: Texture) => { const node = new RoomMirrorNode(texture); return { node, dispose() { node.dispose(); } }; };
+
 export type AttachedLight = {
   rigs: ReadonlyMap<string, RoomRig>;
   figures: FigureLights;
   doors: FigureLights;
+  /** Ein Raum steht und bekommt sein Licht, seine Lampen an Knoten schon mit Ort (`placeLamps`). */
+  enter(values: RoomLight): void;
+  /** Der Raum geht: Der Platz ist dunkel und behält seine Lampen, die einer freien Liste gehen mit. */
+  leave(room: string): void;
+  /** Gibt allem, was seit dem letzten Mal dazukam, die Spiegelung der Figuren und Türen. Erst nach dem ersten `setMirror`. */
+  greet(): void;
   /**
    * Spiegelung eines Raums, Stärke aus seinen Werten. Der erste Aufruf setzt Knoten in alle Materialien und gehört vor deren
    * erstes Programm, mit einer leeren Aufnahme und Stärke 0. Jeder weitere ändert nur Werte.
@@ -58,46 +75,65 @@ export type AttachedLight = {
   detach(): void;
 };
 
-export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadowSize, main, baked = () => false, level, share, shareDoors }: { /** Dasselbe für Türen */ shareDoors?: typeof share; /** Gemeinsames Licht an einem Platz, nur für Figuren (figureLight.ts) */ share?: (room: string, name: string, color: Color) => number | undefined; /** Stärke einer Figurenlampe je Raum (levels.ts) */ level?: (room: string, name: string) => number; /** Hat der Raum eine Lichtdatei? */ baked?: (room: string) => boolean; shadowSize?: number; /** Schon gebaute Lampen mit Schatten (mainLight.ts) */ main?: (room: string) => ShadowLamp } = {}): AttachedLight {
-  const rigs = new Map(rooms.map((v) => [v.room, (baked(v.room) ? createSlotRig : createRoomRig)(v, shadowSize, main?.(v.room))] as [string, RoomRig]));
-  const free = rooms.filter((v) => !baked(v.room)).map((v) => v.room);
-  if (free.length) console.warn(`light.unbaked-room: ohne Lichtdatei, mit eigener Lampenliste und eigenen Programmen: ${free.join(", ")}`);
-  const short = new Map<string, Set<string>>();
-  const wandering = (of: typeof figuresOf, plan: SlotPlan, joint?: typeof share) => createFigureLights(stage, plan, new Map(rooms.map((v) => {
-    const made = of(v, rigs.get(v.room)!.shadows, baked(v.room));
-    if (made.dropped?.length) short.set(v.room, new Set([...(short.get(v.room) ?? []), ...made.dropped]));
-    return [v.room, made];
-  })), level, joint), figures = wandering(figuresOf, FIGURE_PLAN, share), doors = wandering(doorsOf, DOOR_PLAN, shareDoors);
-  // Lieber dunklere Figuren als kein Spiel: Eine Lichtdatei kann fehlen, und `licht=alt` schaltet alle ab.
-  if (short.size) console.warn(`light.slots-short: Ohne Lichtdatei reichen die Plätze für Figuren und Türen nicht, die schwächsten Lampen bleiben dort aus: ${[...short].map(([room, names]) => `${room} (${[...names].join(", ")})`).join("; ")}`);
-  const lenders = [...rigs].flatMap(([id, { lenders: root }]) => {
-    if (!root) return [];
-    const { group } = stage.room(id);
-    root.position.copy(group.position); root.rotation.copy(group.rotation);
-    return [root];
-  });
-  for (const lender of lenders) stage.lamps.add(lender); // `add()` ohne Lampe meldete three als Fehler: Ein Spiel darf ganz ohne eigenes Licht sein.
-  const doorOf = new Map([...stage.worlds.values()].flatMap((w) => Object.values(w.doors).flatMap((d): [Object3D, string][] => { const door = stage.room(w.id).asset(d.asset); return door ? [[door.root, d.asset]] : []; }))), doorRoots = [...doorOf.keys()];
-  const outside = () => { const groups = new Set<Object3D>([...stage.rooms.values()].map((r) => r.group)); return stage.scene.children.filter((o) => !groups.has(o)); };
+type Options = {
+  /** Gemeinsames Licht an einem Platz, nur für Figuren (figureLight.ts) */ share?: (room: string, name: string, color: Color) => number | undefined;
+  /** Dasselbe für Türen */ shareDoors?: Options["share"];
+  /** Stärke einer Figurenlampe je Raum (levels.ts) */ level?: (room: string, name: string) => number;
+  /** Hat der Raum eine Lichtdatei? */ baked?: (room: string) => boolean;
+  shadowSize?: number;
+  /** Schon gebaute Lampen mit Schatten (mainLight.ts) */ main?: (room: string) => ShadowLamp;
+};
+
+/** `rooms`: Räume, die schon stehen. Alle weiteren kommen über `enter`. */
+export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadowSize, main, baked = () => false, level, share, shareDoors }: Options = {}): AttachedLight {
+  const rigs = new Map<string, RoomRig>(), mirrors = new Map<string, { node: RoomMirrorNode; place: MirrorPlace }>(), world = new Vector3();
   const swap = (group: string, lights: readonly Light[]) => stage.setLights(group, lights.some(isFlash) ? lights : [...lights, ...stage.lights(group).filter(isFlash)]);
-  const world = new Vector3(), mirrors = new Map<string, { node: RoomMirrorNode; place: MirrorPlace }>();
-  const before = [...rigs.keys(), FIGURES, DOORS].map((g) => [g, stage.lights(g).filter((l) => !isFlash(l))] as const);
-  for (const [room, rig] of rigs) swap(room, rig.room);
+  const figures = createFigureLights(stage, FIGURE_PLAN, new Map(), level, share), doors = createFigureLights(stage, DOOR_PLAN, new Map(), level, shareDoors);
+  const lampsOf = (group: string) => stage.lights(group).filter((l) => !isFlash(l)), before = new Map<string, readonly Light[]>([FIGURES, DOORS].map((g) => [g, lampsOf(g)]));
   swap(FIGURES, figures.lights);
   swap(DOORS, doors.lights);
+
+  const doorRoots = () => new Map([...stage.rooms.values()].flatMap((r) => Object.values(r.world.doors).flatMap((d): [Object3D, string][] => { const door = r.asset(d.asset); return door ? [[door.root, d.asset]] : []; })));
+  const outside = () => { const groups = new Set<Object3D>([...stage.rooms.values()].map((r) => r.group)); return stage.scene.children.filter((o) => !groups.has(o)); };
+  const greet = () => { if (mirrors.size) { reflect([...doorRoots().keys()], doors.environment); reflect(outside(), figures.environment); } };
+  /** Auf einem Platz mit festen Lampen ändern sich nur Werte, sobald dort einmal ein Raum saß. */
+  const rigOf = (v: RoomLight): RoomRig => {
+    const seat = stage.seat(v.room);
+    if (!baked(v.room)) { const rig = createRoomRig(v, shadowSize, main?.(v.room)); swap(v.room, rig.room); return rig; }
+    const lamps = seatPart(seat, LAMPS, () => createSeatRig(shadowSize)), rig = lamps.sit(v, main?.(v.room));
+    if (rig.room.some((l) => !seat.lights.includes(l))) swap(v.room, rig.room);
+    seat.root.add(lamps.lenders);
+    return rig;
+  };
+  const enter = (v: RoomLight) => {
+    const { room } = v, lit = baked(room), old = lampsOf(room), rig = rigOf(v), forFigures = figuresOf(v, rig.shadows, lit), forDoors = doorsOf(v, rig.shadows, lit);
+    before.set(room, old); rigs.set(room, rig);
+    figures.put(room, forFigures); doors.put(room, forDoors);
+    if (!lit) console.warn(`light.unbaked-room: ohne Lichtdatei, mit eigener Lampenliste und eigenen Programmen: ${room}`);
+    // Lieber dunklere Figuren als kein Spiel: Eine Lichtdatei kann fehlen, und `licht=alt` schaltet alle ab.
+    const short = new Set([...(forFigures.dropped ?? []), ...(forDoors.dropped ?? [])]);
+    if (short.size) console.warn(`light.slots-short: Ohne Lichtdatei reichen die Plätze für Figuren und Türen nicht, die schwächsten Lampen bleiben dort aus: ${room} (${[...short].join(", ")})`);
+  };
+  rooms.forEach(enter);
   return {
-    rigs, figures, doors,
+    rigs, figures, doors, enter, greet,
+    leave(room) {
+      const rig = rigs.get(room);
+      if (!rig) return;
+      rigs.delete(room); mirrors.delete(room); before.delete(room);
+      figures.drop(room); doors.drop(room);
+      if (rig.lenders) (stage.seat(room).parts.get(LAMPS) as SeatRig).stand(); else for (const l of rig.room) l.dispose();
+    },
     setMirror({ room, environment }, texture, strength = environment.intensity) {
       const known = mirrors.get(room), { group, world: { frame } } = stage.room(room);
       group.updateWorldMatrix(true, false);
-      const { node, place } = known ?? { node: new RoomMirrorNode(texture), place: mirrorPlace(frame, group.matrixWorld, environment.from) };
+      const { node, place } = known ?? { node: seatPart(stage.seat(room), MIRROR, () => mirrorNode(texture)).node, place: mirrorPlace(frame, group.matrixWorld, environment.from) };
       node.set(texture, place, strength);
       for (const g of [figures, doors]) g.setMirror(room, { texture, place, strength });
       if (known) return;
       mirrors.set(room, { node, place });
       reflect([group], node as unknown as NodeMaterial["envNode"]);
-      reflect(doorRoots, doors.environment);
-      reflect(outside(), figures.environment);
+      greet();
     },
     aim(room, name, target) {
       const rig = rigs.get(room);
@@ -123,10 +159,9 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
       for (const l of [...rig.room, ...(rig.lenders?.children ?? [])]) if (l.name === host) writeSlot(l as Light, valuesOf(spec, true));
       for (const group of [figures, doors]) group.seat(room, before, valuesOf(spec, true, stage.room(room).group.matrixWorld));
     },
-    wanderers: () => outside().flatMap((o) => o.children).map((object) => { const door = doorOf.get(object); return { object, ...(door === undefined ? {} : { door }) }; }),
+    wanderers: () => { const doorOf = doorRoots(); return outside().flatMap((o) => o.children).map((object) => { const door = doorOf.get(object); return { object, ...(door === undefined ? {} : { door }) }; }); },
     detach() {
       reflect([...[...rigs.keys()].map((id) => stage.room(id).group), ...outside()], null);
-      stage.lamps.remove(...lenders);
       for (const [group, lights] of before) stage.setLights(group, lights);
     },
   };

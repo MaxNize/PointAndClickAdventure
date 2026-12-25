@@ -32,8 +32,8 @@ export function wallLight(layers: readonly (readonly number[])[], weights: reado
 }
 
 export type ProbeRoom = { file: Pick<LightFile, "probes" | "probeData" | "doors">; mixer: { weights(): readonly number[]; readonly version: number }; group: Object3D; /** Grundriss, raumlokal in Metern, konvex. Ohne ihn gilt der Kasten des Gitters: Bei der runden Rotunde ragte er in die Nachbarräume. */ outline?: readonly (readonly [number, number])[] };
-type Target = { root: Object3D; slot: ProbeSlot; rooms: readonly ProbeRoom[]; direct: boolean; /** Raumlokal am Objekt, unten und oben */ low: Vector3; high: Vector3; /** Asset einer Tür. Sie nimmt das Licht der Wand daneben. */ door?: string; /** Raum, dessen Licht gilt, der davor und der Übergang 0 bis 1. −1: noch keiner */ room: ProbeRoom | undefined; before: ProbeRoom | undefined; blend: number; seen: Matrix4; version: number };
-export type ProbeLight = { /** Trägt ein Objekt und alles darunter ein. */ add(root: Object3D, options: { rooms: readonly ProbeRoom[]; direct: boolean; door?: string }): void; /** Einmal je Bild, rechnet nur, was sich bewegt hat. `active`: Raum, in dem gespielt wird, sein Licht gilt für Türen. */ update(active: Object3D, dtSec?: number): void; dispose(): void };
+type Target = { root: Object3D; slot: ProbeSlot; rooms: readonly ProbeRoom[]; direct: boolean; /** Raumlokal am Objekt, unten und oben */ low: Vector3; high: Vector3; /** Asset einer Tür. Sie nimmt das Licht der Wand daneben. */ door?: string; /** Raum, dessen Licht gilt, der davor und der Übergang 0 bis 1. −1: noch keiner */ room: ProbeRoom | undefined; before: ProbeRoom | undefined; blend: number; seen: Matrix4; version: number; /** Hing beim Eintragen in der Szene */ placed: boolean };
+export type ProbeLight = { /** Trägt ein Objekt und alles darunter ein. */ add(root: Object3D, options: { rooms: readonly ProbeRoom[]; direct: boolean; door?: string }): void; /** Einmal je Bild, rechnet nur, was sich bewegt hat. `active`: Raum, in dem gespielt wird, sein Licht gilt für Türen. */ update(active: Object3D, dtSec?: number): void; /** Der Raum ist gegangen und steht in keiner gemeinsamen Liste `rooms` mehr. Was ihn noch nennt, gehörte ihm und fällt weg, alles andere sucht sich neu einen Raum. */ drop(room: ProbeRoom): void; dispose(): void };
 
 /** Über diese Strecke außerhalb des Gitters geht gebackenes Licht in Grundlicht über (m). */
 const FADE = 0.8;
@@ -87,6 +87,15 @@ export function createProbeLight(): ProbeLight {
     low.w = now[0]!;
     put(low, now, 1); put(lowDirection, now, 4); put(high, now, 7); put(highDirection, now, 10);
   };
+  /** Vergisst Ziele. Sie kommen nie wieder: Kehrt ein Raum zurück, sind es neue Netze. */
+  const forget = (gone: (t: Target) => boolean) => {
+    for (let i = targets.length - 1; i >= 0; i--) {
+      const t = targets[i]!;
+      if (!gone(t)) continue;
+      t.root.traverse((o) => { if (o.userData.probe === t.slot) delete o.userData.probe; });
+      targets.splice(i, 1);
+    }
+  };
   return {
     add(root, { rooms, direct, door }) {
       root.updateWorldMatrix(true, true);
@@ -102,9 +111,11 @@ export function createProbeLight(): ProbeLight {
       });
       if (!used) return;
       const mid = box.getCenter(new Vector3());
-      targets.push({ root, slot, rooms, direct, ...(door === undefined ? {} : { door }), room: undefined, before: undefined, blend: -1, low: new Vector3(mid.x, box.min.y + 0.1 * (box.max.y - box.min.y), mid.z), high: new Vector3(mid.x, box.max.y - 0.1 * (box.max.y - box.min.y), mid.z), seen: new Matrix4().makeScale(0, 0, 0), version: -1 });
+      targets.push({ root, slot, rooms, direct, ...(door === undefined ? {} : { door }), room: undefined, before: undefined, blend: -1, low: new Vector3(mid.x, box.min.y + 0.1 * (box.max.y - box.min.y), mid.z), high: new Vector3(mid.x, box.max.y - 0.1 * (box.max.y - box.min.y), mid.z), seen: new Matrix4().makeScale(0, 0, 0), version: -1, placed: root.parent !== null });
     },
     update(active, dtSec = 1) {
+      // Figuren, Gegenstände und Türen gehen mit ihrem Raum aus der Szene.
+      forget((t) => t.placed && t.root.parent === null);
       for (const t of targets) {
         let version = 0;
         for (const r of t.rooms) version += r.mixer.version;
@@ -118,7 +129,15 @@ export function createProbeLight(): ProbeLight {
         apply(t);
       }
     },
-    dispose() { for (const t of targets) t.root.traverse((o) => { if (o.userData.probe === t.slot) delete o.userData.probe; }); targets.length = 0; },
+    drop(room) {
+      forget((t) => t.rooms.includes(room));
+      for (const t of targets) {
+        if (t.room === room) { t.room = t.before = undefined; t.blend = -1; }
+        if (t.before === room) { t.before = undefined; t.blend = 1; }
+        t.version = -1;
+      }
+    },
+    dispose() { forget(() => true); },
   };
 }
 

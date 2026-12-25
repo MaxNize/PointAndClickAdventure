@@ -1,7 +1,8 @@
 // Ausblenden: Dinge mit `extras.fade` in der GLB (oder `fade` am Asset in base.json) werden durchscheinend, sobald sie
 // zwischen Kamera und Lio stehen. Gerastert statt durchsichtig: Es bleibt ein Programm je Material, die Kantenglättung löst das Raster auf.
 import { Box3, BufferGeometry, Ray, Vector3, type InstancedMesh, type Material, type Mesh, type Object3D } from "three/webgpu";
-import type { Stage } from "../../world/stage.ts";
+import type { RoomPart } from "../../world/context.ts";
+import type { Stage, StageRoom } from "../../world/stage.ts";
 
 /** So viel bleibt stehen, damit man noch weiß, was da steht. */
 const LEAST = 0.18;
@@ -14,7 +15,7 @@ const TOUCHING = 0.03;
 
 type Heap<T> = { things: T[]; box: Box3 };
 type Pile = { meshes: Mesh[]; box: Box3 };
-type Body = Pile & { room: string; share: number };
+type Body = Pile & { share: number };
 
 /**
  * Was gemeinsam ausblendet: alles unter einem markierten Knoten, mit `whole` das ganze Asset. Markierte Meshes zerfallen
@@ -84,14 +85,15 @@ function cutOut(mesh: Mesh, parts: readonly number[]): Mesh {
   return piece;
 }
 
-export function createFade(stage: Stage) {
+/** Zerlegt die Netze eines Raums, also vor dem Licht: Das hängt sich danach an die Teile. */
+function bodiesOf(stage: Stage, room: StageRoom): Body[] {
   const bodies: Body[] = [], copies = new Map<Material, Material>();
-  for (const room of stage.rooms.values()) for (const { id, fade } of room.world.assets) {
+  /** Ein Klon je Ausgangsmaterial: Der Anteil steht am Mesh, nicht am Material. */
+  const copyOf = (m: Material) => { const copy = copies.get(m) ?? stage.library(room.id).screened(m); copies.set(m, copy); return copy; };
+  for (const { id, fade } of room.world.assets) {
     const root = room.asset(id)?.root;
-    /** Ein Klon je Ausgangsmaterial: Der Anteil steht am Mesh, nicht am Material. */
-    const copyOf = (m: Material) => { const copy = copies.get(m) ?? stage.library(room.id).screened(m); copies.set(m, copy); return copy; };
     for (const pile of root ? fadePiles(root, fade) : []) {
-      bodies.push({ ...pile, room: room.id, share: 1 });
+      bodies.push({ ...pile, share: 1 });
       for (const m of pile.meshes) {
         m.material = Array.isArray(m.material) ? m.material.map(copyOf) : copyOf(m.material);
         m.userData.shown = 1;
@@ -99,11 +101,19 @@ export function createFade(stage: Stage) {
       }
     }
   }
+  return bodies;
+}
+
+export function createFade(stage: Stage) {
+  const rooms = new Map<string, Body[]>();
   const ray = new Ray(), hit = new Vector3(), goal = new Vector3();
   return {
+    room(room: StageRoom): RoomPart {
+      rooms.set(room.id, bodiesOf(stage, room));
+      return { dispose() { rooms.delete(room.id); } };
+    },
     update(dt: number, camera: Vector3, body: Vector3) {
-      for (const b of bodies) {
-        if (b.room !== stage.active.id) continue;
+      for (const b of rooms.get(stage.active.id) ?? []) {
         const hides = HEIGHTS.some((h) => {
           goal.copy(body).setY(body.y + h);
           ray.origin.copy(camera);

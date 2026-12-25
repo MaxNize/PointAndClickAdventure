@@ -1,16 +1,35 @@
 // Gerüst einer Szene der Regie (Theaterstück, Finale): Sie beginnt mit ihrer Zwischensequenz, arbeitet ihre Einstellungen der
 // Reihe nach ab und gibt die Kamera am Ende zurück. Wird die Sequenz übersprungen, schneidet sie sofort auf die Folgekamera.
-import type { WorldContext } from "../../world/context.ts";
+import type { RoomPart, WorldContext } from "../../world/context.ts";
+import type { StageRoom } from "../../world/stage.ts";
 import type { Claim, Desk, Shot } from "./desk.ts";
 
 /** Kommt dran, wenn die vorige Einstellung lief, seit ihr `after` Sekunden vergangen sind und `when` gilt. */
 export type Beat = { when?(): boolean; after?: number; go(claim: Claim): void };
 export type SceneCamera = {
+  /**
+   * Wie `Feature.room`: Der Raum steht, `dispose` des Ergebnisses kommt, bevor er geht. Alles an seinen Netzen und Knoten entsteht
+   * hier und nicht beim Start. Die Szenen kommen in ihrer Reihenfolge dran, ihre Figuren stehen schon. Fehlt es, hält die Szene
+   * keinen Raum fest, sondern fragt je Bild `stage.active`. Spielt sie nur in einem Raum: `inRoom`.
+   */
+  room?(room: StageRoom): RoomPart | undefined;
   update(dt: number): void;
   /** Eine Türfahrt hat das Pult geräumt. */
   reset(): void;
   dispose(): void;
 };
+
+/** Szene, die nur in einem Raum spielt: Sie entsteht mit ihm, geht mit ihm und entsteht neu, wenn er wiederkommt. */
+export function inRoom(id: string, build: (room: StageRoom) => SceneCamera | undefined): SceneCamera {
+  let scene: SceneCamera | undefined;
+  const dispose = () => { const last = scene; scene = undefined; last?.dispose(); };
+  return {
+    room(room) { if (room.id === id) scene = build(room); return room.id === id ? { dispose } : undefined; },
+    update(dt) { scene?.update(dt); },
+    reset() { scene?.reset(); },
+    dispose,
+  };
+}
 
 /** Was eine Szene vom Kontext braucht, damit Tests sie ohne Browser spielen können */
 export type SceneContext = Pick<WorldContext, "host" | "stage" | "actor">;

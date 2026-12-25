@@ -43,7 +43,7 @@ test("FA-E-33: Kleinteile fehlen im Spiegelbild, der Rest des Raums steht darin"
   assert.deepEqual(missing(s), ["coin"]);
 });
 
-test("FA-E-33: Spiegelt der Boden nicht mehr, hält er keine Netze fest, und ein neu gebauter Raum bekommt einen eigenen Boden", () => {
+test("FA-E-33: Spiegelt der Boden nicht mehr, hält er keine Netze fest, und ein neu gebauter Raum bekommt einen eigenen Boden mit demselben Bild der Fläche", () => {
   const s = setup("alles"), foyer = s.rooms.get("foyer")!;
   s.update();
   const before = s.source()!;
@@ -55,4 +55,5 @@ test("FA-E-33: Spiegelt der Boden nicht mehr, hält er keine Netze fest, und ein
   s.scene.add(again.group);
   s.rooms.set("foyer", again); (s.stage as { active: unknown }).active = again; s.update();
   assert.ok(s.source() && s.source() !== before);
+  assert.equal(s.source()!.area.image, before.area.image, "sonst bleibt mit jedem Besuch ein Bild auf der Grafikkarte");
 });

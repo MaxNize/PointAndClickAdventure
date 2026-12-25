@@ -1,25 +1,28 @@
-// Ein Raum, der geht und wiederkommt, darf nichts neu übersetzen und nichts liegen lassen. Mit echten Räumen auf der echten
-// Grafikkarte gezählt (e2e/roomSeats.ts), mit WebGPU und WebGL2. In Node prüft dasselbe mit Kästen src/world/roomSeats.test.ts.
-import { launch, openPage, startServer } from "../../lib/browser.mjs";
+// Ein Raum, der geht und wiederkommt, darf nichts neu übersetzen und nichts liegen lassen. Mit echten Räumen, allen Paketen, Figuren
+// und Dateien auf der echten Grafikkarte gezählt (e2e/roomSeats.ts), für Demo und Hauptspiel, mit WebGPU und WebGL2. In Node prüft
+// dasselbe mit Kästen src/world/roomSeats.test.ts.
+import { ROOT } from "../../lib/alias.mjs";
+import { runNode } from "../exec.mjs";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), text = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}`).join(", ");
 
-/** Ein Raum kam wieder: Er darf nichts neu bauen, und danach liegt dasselbe da wie nach seinem ersten Besuch. */
-function compare(which, { made, live, glb }, before) {
+/** Derselbe Schritt eine Runde später: Er darf nichts neu bauen, und danach liegt dasselbe da. `free`: Raum ohne Lichtdatei, er bringt eigene Lampen mit und baut deshalb seine Shader neu auf, aber keine Programme. */
+function compare(which, { made, live, held, glb }, before, free) {
   const out = [];
-  if (made.programs || made.shaders || made.seat) out.push(`${which}: Das Wiederkommen baut neu: ${text(made)}`);
-  if (!same(live, before.live)) out.push(`${which}: Auf der Grafikkarte liegt danach ${text(live)}, nach dem ersten Besuch ${text(before.live)}`);
+  if (made.programs || made.shaders || (made.seat && !free)) out.push(`${which}: Das Wiederkommen baut neu: ${text(made)}`);
+  if (!same(live, before.live)) out.push(`${which}: Auf der Grafikkarte liegt danach ${text(live)}, eine Runde davor ${text(before.live)}`);
+  if (!same(held, before.held)) out.push(`${which}: Angemeldet sind danach ${text(held)}, eine Runde davor ${text(before.held)}`);
   if (glb !== before.glb) out.push(`${which}: ${glb} GLB bleiben geladen, vorher ${before.glb}`);
   return out;
 }
 
-function judge(name, rounds) {
-  const seen = new Map(), out = [], [{ made, full, live }] = rounds;
+/** Die erste Runde baut auf, was für immer steht. Verglichen wird ab der zweiten: Programme gegen null, Bestand gegen die Runde davor. */
+export function judge(name, rounds, perLap, lit) {
+  const out = [], [{ made, full, live }] = rounds;
   for (const [i, round] of rounds.entries()) {
-    const { room } = round, which = `${name}, Besuch ${i + 1} (${room})`;
-    if (!round.gone) out.push(`${which}: Der Raum bleibt im Hauptspeicher, jemand hält ihn fest`);
-    if (seen.has(room)) out.push(...compare(which, round, seen.get(room)));
-    else seen.set(room, round);
+    const which = `${name}, Besuch ${i + 1} (${round.left} → ${round.room})`, free = !lit.includes(round.room);
+    if (!round.gone) out.push(`${which}: „${round.left}“ bleibt im Hauptspeicher, jemand hält ihn fest`);
+    if (i >= perLap) out.push(...compare(which, round, i < 2 * perLap ? round : rounds[i - perLap], free));
   }
   if (!made.programs || !made.seat) out.push(`${name}: Schon der erste Besuch baut nichts, die Zählung sagt nichts`);
   if (!(full.buffers > live.buffers)) out.push(`${name}: Der Raum belegt keine Puffer, die Zählung sagt nichts`);
@@ -29,23 +32,13 @@ function judge(name, rounds) {
 export default {
   name: "raumplätze", order: 62, browser: true,
   async run() {
-    const errors = [], notes = [], server = await startServer(), browser = await launch(["--js-flags=--expose-gc"]);
-    try {
-      const { page, errors: broken, info } = await openPage(browser, `${server.base}viewer.html?ui=0&asset=probe`, { width: 320, height: 180, timeout: 120_000 });
-      if (!info) return { errors: broken };
-      const visits = (webgl, faulty) => page.evaluate(async ([w, f]) => (await import("/e2e/roomSeats.ts")).checkRoomSeats(w, f), [webgl, faulty]);
-      for (const webgl of [false, true]) {
-        const name = webgl ? "WebGL2" : "WebGPU", rounds = await visits(webgl, false), [first, again] = rounds;
-        errors.push(...judge(name, rounds));
-        notes.push(`${name}: ${rounds[0].room} zuerst ${first.made.programs} Programme und ${first.made.seat} Aufbauten, wieder ${again.made.programs} und ${again.made.seat} (dazu ${again.made.instanced} für vervielfachte Netze)`);
-      }
-      const faulty = await visits(false, true), [, again] = faulty;
-      const caught = judge("Gegenprobe", faulty);
-      if (!caught.some((e) => e.includes("baut neu"))) errors.push(`Die Gegenprobe ohne Halter fällt nicht auf: ${text(again.made)}`);
-      if (!caught.some((e) => e.includes("Auf der Grafikkarte"))) errors.push("Die Gegenprobe mit vergessenem Mischer fällt nicht auf");
-      notes.push(`Gegenprobe ohne Halter: ${again.made.programs} Programme, ${again.made.seat} Aufbauten`);
-      errors.push(...broken);
-    } finally { await browser.close(); await server.close(); }
+    const errors = [], notes = [];
+    for (const game of ["demo", "hauptspiel"]) {
+      const { code, out } = await runNode(ROOT, ["tools/check/roomTour.mjs", game]), line = out.split("\n").find((l) => l.startsWith("ERGEBNIS "));
+      if (!line) { errors.push(`${game}: Der Rundgang endete mit Code ${code}: ${out.slice(-600)}`); continue; }
+      const found = JSON.parse(line.slice(9));
+      errors.push(...found.errors); notes.push(...found.notes);
+    }
     return { errors, info: notes.join(", ") };
   },
 };

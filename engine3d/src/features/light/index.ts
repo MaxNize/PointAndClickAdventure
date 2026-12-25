@@ -15,114 +15,96 @@
 // 3. Schaltbar wird eine Lampe über ein Drive `{ "do": "light", "light": "<name>" }` in world3d. Rampe und Flackern kommen vom
 //    Leuchten desselben Teils (levels.ts). Mit `layer` und `bake: "full"` steckt sie samt Abprallern in der Lichtdatei.
 //    `rotate` dreht eine Lampe mit einer Bewegung mit, samt Schatten (turning.ts).
-// 4. Flackern und Dimmen im Betrieb ändert nur Werte (`intensity`, `color`, Lage) oder das Gewicht einer Schicht
+// 4. Je Raum: Kommt er, gibt er Werte auf seinen Platz (src/world/seats.ts), geht er, bleiben Lampen, Ziele und Knoten dort für
+//    den nächsten stehen. Nur `bakeRoom`, Pegel und Messpunkte gehören dem Raum.
+// 5. Flackern und Dimmen im Betrieb ändert nur Werte (`intensity`, `color`, Lage) oder das Gewicht einer Schicht
 //    (`mixer.set`). `castShadow`, `visible`, `setLights` und `needsUpdate` bauen Programme neu und lassen das Bild stocken.
-import { Color, Quaternion, Vector3, type Mesh } from "three/webgpu";
+import { Color, Vector3, type Mesh, type Object3D } from "three/webgpu";
 import type { Feature } from "../../world/context.ts";
-import { mainLight } from "./mainLight.ts";
+import { createLeap } from "../../world/leap.ts";
 import { openAir } from "../../render/baked/air.ts";
-import { attachBaked, switchBaked } from "../../render/baked/attach.ts";
-import { releaseLight } from "../../render/baked/lightFile.ts";
-import { createMixer, type Mixer } from "../../render/baked/mixer.ts";
-import { createCapture } from "../../render/capture.ts";
-import { settleShaders } from "../../render/sameShaders.ts";
-import { withoutShadowCache } from "../../render/shadowCache.ts";
+import { switchBaked } from "../../render/baked/attach.ts";
+import type { Mixer } from "../../render/baked/mixer.ts";
 import { createProbeLight, type ProbeRoom } from "../../render/baked/probes.ts";
 import { bakedLight } from "../../render/baked/sample.ts";
-import { seatLight } from "../../render/baked/seatLight.ts";
-import { partnerOf } from "./shared.ts";
-import { sunOf } from "./stands.ts";
-import { createFlames } from "./flames.ts";
-import { createLevels, lampLevel, sharedLight, type RoomLevels } from "./levels.ts";
+import { createCapture } from "../../render/capture.ts";
+import { settleShaders } from "../../render/sameShaders.ts";
+import { bakeRoom, checkFresh } from "./bakeRoom.ts";
+import { createLevels, lampLevel, sharedLight } from "./levels.ts";
+import { forgetMainLight, mainLight } from "./mainLight.ts";
 import { createMirrors } from "./mirrors.ts";
-import { attachLights, showOnly } from "./roomLight.ts";
-import { litRooms } from "./rooms.ts";
-import { createTurning } from "./turning.ts";
-import { placeLamps } from "./values.ts";
-import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
-import { DEFAULT_OUTLINE } from "../../world/roomShape.ts";
-import { createLeap } from "../../world/leap.ts";
 import { rideLight } from "./rideLight.ts";
+import { attachLights } from "./roomLight.ts";
+import { litRooms } from "./rooms.ts";
+import { partnerOf } from "./shared.ts";
+import { createShoot, mirrorTarget } from "./shoot.ts";
+import { sunOf } from "./stands.ts";
+import { createTurning } from "./turning.ts";
+import { placeLamps, type LightSpec, type RoomLight } from "./values.ts";
 
 export { mainLight, mainLightRooms } from "./mainLight.ts";
 
 const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => {
   settleShaders(renderer);
-  const rooms = litRooms().map((v) => {
-    const { group, node } = stage.room(v.room), { values, missing } = placeLamps(v, (name) => { const o = node(name); if (!o) return undefined; group.updateWorldMatrix(true, true); return group.worldToLocal(o.getWorldPosition(new Vector3())).toArray(); });
-    if (missing.length) console.warn(`light.node-missing: In „${v.room}“ fehlen Knoten für ${missing.join(", ")}, die Lampen bleiben aus`);
-    return values;
-  });
-  const valuesOf = new Map(rooms.map((v) => [v.room, v] as const)), specOf = new Map(rooms.map((v) => [v.room, new Map([...v.figures, ...v.lights].map((l) => [l.name, l] as const))] as const));
-  const level = (room: string, name: string) => { const v = valuesOf.get(room); return v ? lampLevel(v, stage.room(room).drives, specOf.get(room)!.get(name) ?? { name }) : 1; };
-  // Wer sich mit einer anderen Lampe die Öffnung teilt (`with`), scheint auch auf Figuren: in der Rotunde nachts der Mond.
-  const joint = new Map(rooms.map((v) => [v.room, new Map(v.lights.filter((l) => v.lights.some((o) => partnerOf(o) === l.name)).map((l) => [l.name, l] as const))] as const));
-  const tint = new Color(), share = (room: string, name: string, color: Color) => { const host = joint.get(room)?.get(name); return host && sharedLight(valuesOf.get(room)!, stage.room(room).drives, host, color, tint, true) / host.intensity; };
+  /** Werte der Räume, die stehen, samt Lampen an Knoten ihrer GLB. `joint`: Wer sich mit einer anderen Lampe die Öffnung teilt (`with`), scheint auch auf Figuren: in der Rotunde nachts der Mond. */
+  type Lit = { values: RoomLight; specs: Map<string, LightSpec>; joint: Map<string, LightSpec> };
+  const lit = new Map<string, Lit>(), named = (specs: readonly LightSpec[]) => new Map(specs.map((l) => [l.name, l] as const)), tint = new Color();
+  const level = (room: string, name: string) => { const r = lit.get(room); return r ? lampLevel(r.values, stage.room(room).drives, r.specs.get(name) ?? { name }) : 1; };
+  const share = (room: string, name: string, color: Color) => { const r = lit.get(room), host = r?.joint.get(name); return r && host && sharedLight(r.values, stage.room(room).drives, host, color, tint, true) / host.intensity; };
   // Türen folgen einer Sonne mit Ständen, sonst stünden sie nach dem ersten im Dunkeln.
-  const shareDoors: typeof share = (room, name, color) => { const v = valuesOf.get(room); return v && sunOf(v, { name }) ? share(room, name, color) : undefined; };
-  const attached = attachLights(stage, rooms, { level, share, shareDoors, main: mainLight, baked: (room) => baked.has(room) }), { figures, doors } = attached, probes = createProbeLight();
+  const shareDoors: typeof share = (room, name, color) => { const r = lit.get(room); return r && sunOf(r.values, { name }) ? share(room, name, color) : undefined; };
+  const attached = attachLights(stage, [], { level, share, shareDoors, main: mainLight, baked: (room) => baked.has(room) }), { figures, doors } = attached, probes = createProbeLight(), mirrors = createMirrors();
   const leap = createLeap(events), off = events.on("transit", (e) => { for (const g of [figures, doors]) rideLight(g, e); mirrors.pause(e.phase !== "end"); });
-  const levels = new Map<string, RoomLevels>(), levelsOf = (room: string, mixer?: Mixer, layers?: readonly string[]) => {
-    const { group, drives, node } = stage.room(room), made = createLevels(valuesOf.get(room)!, drives, { lights: attached.rigs.get(room)!.room, ...(mixer && layers ? { mixer, layers } : {}), shown: () => group.visible, seat: (host, before, spec) => attached.seat(room, host, before, spec), move: (host, position, target) => attached.move(room, specOf.get(room)!.get(host)!, position, target), night: (level) => node("pivot:himmel")?.traverse((o) => { o.userData.night = level; }) });
-    made.update(0, true);
-    levels.set(room, made);
+  const capture = createCapture(renderer, () => pipeline.scenePass), bakedRooms: ProbeRoom[] = [], greeted = new WeakSet<Object3D>(), plain = bakedLight();
+
+  /** Figuren, Gegenstände und Türen nehmen als Ganzes die Messpunkte. Welche dazukamen, weiß nur die Szene. */
+  const greet = () => {
+    attached.greet();
+    if (bakedRooms.length) for (const { object, door } of attached.wanderers()) {
+      if (greeted.has(object)) continue;
+      greeted.add(object);
+      switchBaked(object, plain, false);
+      probes.add(object, { rooms: bakedRooms, direct: door !== undefined, ...(door === undefined ? {} : { door }) });
+    }
   };
-  const turning = createTurning(rooms, (room) => stage.room(room), attached.aim);
-  const bakes = rooms.flatMap(({ room }) => {
-    const light = baked.get(room);
-    if (!light) { levelsOf(room); return []; }
-    const { group, world: { frame } } = stage.room(room), outline = (frame.outline ?? DEFAULT_OUTLINE).map(([x, z]) => [x * METERS_PER_UNIT, z * METERS_PER_UNIT] as const);
-    group.updateWorldMatrix(true, false);
-    const seat = seatLight(stage.seat(room));
-    seat.sit(light.file);
-    const mixer = createMixer(renderer, light.file, seat, group.matrixWorld), bake = attachBaked(stage.room(room), light.file, seat.light, light.stale);
-    levelsOf(room, mixer, light.file.layers);
-    mixer.update();
-    releaseLight(light.file);
-    return [{ mixer, bake, room: { file: light.file, mixer, group, outline } satisfies ProbeRoom }];
-  });
-  // Alles andere nimmt die Messpunkte: Bewegtes und Graukästen je Netz, Türen, Figuren und Gegenstände als Ganzes.
-  const wandering: (() => void)[] = [], bakedRooms = bakes.map((b) => b.room), closeAir = bakedRooms.map(openAir);
-  for (const r of bakedRooms) r.group.traverse((o) => { if ((o as Mesh).isMesh) probes.add(o, { rooms: [r], direct: true }); });
-  if (bakedRooms.length) for (const root of attached.wanderers()) { wandering.push(switchBaked(root.object, bakedLight(), false)); probes.add(root.object, { rooms: bakedRooms, direct: root.door !== undefined, ...(root.door === undefined ? {} : { door: root.door }) }); }
-  probes.update(stage.active.group);
-  scene.updateMatrixWorld(true);
-  const strength = new Map<string, number>();
-  // Erst leer und mit Stärke 0: So stehen die Materialien schon beim ersten Übersetzen fertig da. Aufgenommen wird jeder Raum,
-  // sobald seine Programme stehen (`warmed`).
-  const capture = createCapture(renderer, () => pipeline.scenePass), targets = rooms.map(() => capture.empty()), mixers = new Map(bakes.map((b) => [b.room.file.room, b.mixer] as const));
-  rooms.forEach((v, i) => attached.setMirror(v, targets[i]!.texture, 0));
-  const flames = new Map(rooms.map(({ room }) => [room, createFlames(stage.room(room))] as const));
-  const mirrors = createMirrors(rooms.map((values, i) => ({
-    values, drives: stage.room(values.room).drives, gliding: () => levels.get(values.room)?.gliding() ?? false,
-    shoot() {
-      const { room, environment } = values, { group } = stage.room(room), { texture } = targets[i]!, known = strength.get(room) ?? 0;
-      stage.pose(room);
-      levels.get(room)!.update(0, true);
-      mixers.get(room)?.update();
-      // Ein umlaufender Strahl stünde in der Aufnahme still.
-      const turned = attached.rigs.get(room)!.room.filter((l) => values.lights.some((s) => s.name === l.name && s.rotate !== undefined));
-      const sides = capture.begin(scene, group.localToWorld(new Vector3(...environment.from)), targets[i]!, group.getWorldQuaternion(new Quaternion()), flames.get(room)!());
+  return {
+    room(room) {
+      const raw = litRooms().find((r) => r.room === room.id);
+      if (!raw) { greet(); return { dispose() {} }; }
+      const { group, drives, node, id } = room, file = baked.get(id);
+      if (file) checkFresh(id, file);
+      const target = mirrorTarget(stage.seat(id), capture);
+      group.updateWorldMatrix(true, true);
+      const { values, missing } = placeLamps(raw, (name) => { const o = node(name); return o && group.worldToLocal(o.getWorldPosition(new Vector3())).toArray(); });
+      if (missing.length) console.warn(`light.node-missing: In „${id}“ fehlen Knoten für ${missing.join(", ")}, die Lampen bleiben aus`);
+      const specs = named([...values.figures, ...values.lights]);
+      attached.enter(values);
+      lit.set(id, { values, specs, joint: named(values.lights.filter((l) => values.lights.some((o) => partnerOf(o) === l.name))) });
+      const bake = file && bakeRoom(renderer, stage, room, file), lamps = attached.rigs.get(id)!.room;
+      const levels = createLevels(values, drives, { lights: lamps, ...(bake ? { mixer: bake.mixer, layers: file.file.layers } : {}), shown: () => group.visible, seat: (host, before, spec) => attached.seat(id, host, before, spec), move: (host, position, target) => attached.move(id, specs.get(host)!, position, target), night: (now) => node("pivot:himmel")?.traverse((o) => { o.userData.night = now; }) });
+      levels.update(0, true);
+      bake?.mixer.update();
+      // Alles andere nimmt die Messpunkte: Bewegtes und Graukästen je Netz.
+      if (bake) { group.traverse((o) => { if ((o as Mesh).isMesh) probes.add(o, { rooms: [bake.room], direct: true }); }); bakedRooms.push(bake.room); }
+      const closeAir = bake && openAir(bake.room), turning = createTurning([values], () => room, attached.aim);
+      // Erst leer und mit Stärke 0: So stehen die Materialien schon beim ersten Übersetzen fertig da. Aufgenommen wird der Raum,
+      // sobald seine Programme stehen (`warmed`).
+      attached.setMirror(values, target.texture, 0);
+      greet();
+      mirrors.enter({ values, drives, gliding: () => levels.gliding(), shoot: createShoot({ scene, stage, room, values, capture, target, attached, before() { levels.update(0, true); bake?.mixer.update(); } }) });
       return {
-        next() {
-          const lit = turned.map((l) => l.intensity);
-          // Ohne die alte Spiegelung: Sonst steckte sie in der neuen, und jede weitere Aufnahme fiele heller aus.
-          attached.setMirror(values, texture, 0);
-          for (const l of turned) l.intensity = 0;
-          // Die Aufnahme braucht ihren Raum im Bild, und nur ihn, egal wo Lio gerade steht.
-          const more = showOnly(scene.children, group, () => withoutShadowCache(() => sides.next()));
-          turned.forEach((l, k) => { l.intensity = lit[k]!; });
-          strength.set(room, more ? known : environment.intensity);
-          attached.setMirror(values, texture, strength.get(room)!);
-          return more;
+        update({ dt }) { levels.update(dt); turning.update(); },
+        dispose() {
+          mirrors.leave(id); closeAir?.(); lit.delete(id); attached.leave(id);
+          if (!bake) { forgetMainLight(id); return; }
+          bakedRooms.splice(bakedRooms.indexOf(bake.room), 1);
+          probes.drop(bake.room); bake.mixer.dispose();
         },
       };
     },
-  })));
-  return {
     warmed: (room) => mirrors.first(room),
-    update({ dt }) { for (const l of levels.values()) l.update(dt); turning.update(); figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const { mixer } of bakes) mixer.update(); mirrors.update(stage.active.id); },
-    dispose() { off(); leap.dispose(); for (const f of closeAir) f(); attached.detach(); for (const f of wandering) f(); probes.dispose(); for (const { mixer, bake } of bakes) { bake.dispose(); mixer.dispose(); } capture.dispose(); for (const t of targets) t.dispose(); },
+    update({ dt }) { figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const r of bakedRooms) (r.mixer as Mixer).update(); mirrors.update(stage.active.id); },
+    dispose() { off(); leap.dispose(); attached.detach(); probes.dispose(); capture.dispose(); },
   };
 };
 export default light;

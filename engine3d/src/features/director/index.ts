@@ -4,6 +4,8 @@ import extras from "@game";
 import { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import type { Feature } from "../../world/context.ts";
+import type { Opening } from "../../world/gameExtras.ts";
+import type { StageRoom } from "../../world/stage.ts";
 import { calmMotion } from "../../app/motion.ts";
 import { applySway, createSway } from "../../world/sway.ts";
 import { applyFov, lifted, type CameraGoal } from "../../world/viewCamera.ts";
@@ -23,6 +25,8 @@ import { createNeedle } from "./needle.ts";
 import { createPaintShadow } from "./paintShadow.ts";
 import { createPaintingCamera } from "./painting.ts";
 import { createRepair } from "./repair.ts";
+import { enterAll } from "./roomHolders.ts";
+import type { SceneCamera } from "./scene.ts";
 import { createScenePlayer } from "./scenes/player.ts";
 import { createStartup } from "./startup.ts";
 import { createTheatreCamera } from "./theatre.ts";
@@ -37,11 +41,13 @@ const director: Feature = (ctx) => {
   const start = () => { follow.snap(); return lifted(follow.update(0, stage.active, stage.active.frame.toWorld([state.player.x, state.player.y])), camera.aspect); };
   let followed = start(), shown: CameraGoal = followed;
   const desk = createDesk(() => followed), dialog = createDialogCamera(ctx, desk), compare = createCompareCamera(ctx, desk);
-  const scenes = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), createScenePlayer(ctx, desk, () => followed)], gallery = createGalleryCamera(ctx, desk, () => followed);
+  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), createScenePlayer(ctx, desk, () => followed)], gallery = createGalleryCamera(ctx, desk, () => followed);
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
   const shadow = createPaintShadow(ctx, lio);
-  const opening = startOpening(extras.opening, ctx, desk, () => followed);
+  /** Sie gehört dem Raum, in dem das Spiel beginnt, und ist vorbei, lange bevor er geht. */
+  let opening: Opening | undefined = startOpening(extras.opening, ctx, desk, () => followed);
+  const first = stage.active.id, intro = { room: ({ id }: StageRoom) => (id === first ? { dispose() { opening?.dispose(); opening = undefined; } } : undefined) };
   const sway = createSway(calmMotion);
   const swing = (dt: number) => { const pose = sway.update(dt, view.sway, riding ? "fahrt" : desk.still ? "still" : "frei"); if (pose) applySway(camera, pose); };
   const ahead = new Vector3(), forward = new Vector3();
@@ -58,9 +64,9 @@ const director: Feature = (ctx) => {
   });
 
   return {
+    room: (room) => enterAll(room, [fade, shadow, ...scenes, intro]),
     update(t) {
       grab.update(t.dt);
-      shadow.update();
       for (const m of motions) m.update(t.dt);
       fade.update(t.dt, camera.position, lio.position);
       if (riding) { swing(t.dt); return; }
@@ -71,21 +77,21 @@ const director: Feature = (ctx) => {
       for (const s of scenes) s.update(t.dt);
       gallery.update(t.dt);
       compare.update();
-      opening.update(t.dt);
+      opening?.update(t.dt);
       const shot = shown = desk.update(t.dt);
       camera.position.copy(shot.position);
       camera.lookAt(shot.target);
       applyFov(camera, shot.fov);
-      swing(t.dt); // vor opening.draw() und den Effekten, alle sehen dieselbe Kamera
+      swing(t.dt); // vor `opening.draw` und den Effekten, alle sehen dieselbe Kamera
       camera.userData.shot = desk.owner;
       view.blur = shot.blur;
       view.exposure = shot.exposure;
       view.letterbox = shot.letterbox;
       if (shot.focus) view.focusDistance = Math.max(0.3, ahead.copy(shot.focus).sub(shot.position).dot(camera.getWorldDirection(forward)));
-      opening.draw?.();
+      opening?.draw?.();
     },
-    quiet: () => opening.moving ?? false,
-    dispose() { off(); shadow.dispose(); for (const s of scenes) s.dispose(); gallery.dispose(); look.dispose(); grab.dispose(); opening.dispose(); },
+    quiet: () => opening?.moving ?? false,
+    dispose() { off(); for (const s of scenes) s.dispose(); gallery.dispose(); look.dispose(); grab.dispose(); opening?.dispose(); },
   };
 };
 export default director;

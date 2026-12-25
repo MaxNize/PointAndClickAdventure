@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Vector3, type Light, type PointLight } from "three/webgpu";
+import type { Light, PointLight } from "three/webgpu";
 import type { Stage } from "../../world/stage.ts";
 import { createFlashes } from "./flashes.ts";
 
@@ -12,15 +12,14 @@ test("FA-E-36: Entstehen die Effekte neu, bleiben ihre Blitzlichter dieselben. N
   const first = build();
   flashes.update();
   const before = changes;
-  first[0]!.position.copy(new Vector3(1, 2, 3));
   first[0]!.intensity = 9;
-  flashes.reuse();
-  assert.deepEqual(build().map((l, i) => l === first[i]), [true, true]);
-  assert.equal(first[0]!.intensity, 0);
+  flashes.update();
+  for (const group of ["werkstatt", "buehne"]) flashes.drop(group);
+  flashes.update();
+  assert.ok([...lights.values()].flat().every((l) => l.intensity === 0), "ohne Effekte ist jede Lampe dunkel");
+  assert.ok(build().every((l) => l.intensity === 0));
   flashes.update();
   assert.equal(changes, before);
-  flashes.reuse();
-  assert.throws(() => flashes.add("buehne", undefined), /flash\.order/);
 });
 
 test("FA-E-36: Ein Blitz je Raum: Leuchten mehrere Effekte zugleich, gilt der hellste, auch auf den Figuren", () => {

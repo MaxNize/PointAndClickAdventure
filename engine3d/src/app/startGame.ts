@@ -17,6 +17,7 @@ import { loadBuilt, loadGlb } from "../world/assets.ts";
 import type { FrameTime, SceneEvents, ViewState, WorldContext } from "../world/context.ts";
 import { startFeatures } from "../world/features.ts";
 import { clearHeight } from "../world/roomShape.ts";
+import { createRoomExit } from "../world/roomExit.ts";
 import { createStage } from "../world/stage.ts";
 import { createTravel } from "../world/travel.ts";
 import { createViewCamera, goalAt, lifted } from "../world/viewCamera.ts";
@@ -87,8 +88,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const actors = createActors({ host, stage, events, assets, players: [...variants.keys()], figures: figureSpecs, nightLook, camera });
   const dressFigures = () => actors.setLook(settings.values.figures);
   if (options.stage) actors.fixStage(STAGES.indexOf(options.stage));
-  dressFigures();
-  settings.subscribe(dressFigures);
+  dressFigures(); settings.subscribe(dressFigures);
   keepPlayerDressed({ player, variants, runtime, actors });
   const viewState: ViewState = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0, sway: NEUTRAL.sway };
   const transit = createTravel({ host, stage, actors, camera, view, events, ready: (room) => warmup.ready(room), look: viewState });
@@ -133,8 +133,8 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   view.update(0);
   highlight.set({ meshes: visibleMeshes(stage.active.group).slice(0, 1) });
   // Die Pakete davor, damit ihre Lichter und Programme schon dabei sind.
-  const features = startFeatures(ctx);
-  const rebuild = applyGraphics({ graphics, pipeline, lamps: stage.lamps, resize: () => { resized = true; }, antialias: options.antialias });
+  const features = startFeatures(ctx), exit = createRoomExit(stage, renderer, { features, actors, floorMirror });
+  const rebuild = applyGraphics({ graphics, pipeline, lamps: stage.lamps, resize: () => { resized = true; }, antialias: options.antialias, newPass: exit.keeper.clear });
   // Bis zum Ende des Aufwärmens darf nichts zeichnen, sonst baut three die Programme nacheinander statt im Hintergrund.
   const previews = createPreviews({ stage, refresh: actors.refresh, draw() { features.update({ dt: 0, time }); floorMirror(); pipeline.render(); } });
   const turns: (() => void)[] = [];

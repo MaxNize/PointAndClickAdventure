@@ -49,27 +49,48 @@ function shadowLamp(s: LightSpec, shadowSize: number, main?: ShadowLamp): Shadow
   return main;
 }
 
-/**
- * Raum mit Lichtdatei: feste Plätze (seats.ts), in allen Räumen dieselben. `main`: Hauptlicht aus mainLight.ts. `lenders`
- * gehört in die Achsen des Raums und braucht wie die Plätze eine aktuelle Weltmatrix.
- */
-export function createSlotRig(values: RoomLight, shadowSize = 2048, main?: ShadowLamp): RoomRig {
-  const specs = roomLamps(values, true), names = shadowNames(specs), nodes: CachedShadowNode[] = [], lenders = new Group();
-  const slots = createSlots(ROOM_PLAN, (light) => { const node = new CachedShadowNode(light); nodes.push(node); return node; });
-  const seated = assignSlots(values.room, specs, ROOM_PLAN);
-  slots.write(seated);
-  // Die Pegel (levels.ts) erkennen eine Lampe am Namen.
-  seated.forEach(({ name }, i) => { if (name) slots.seats[i]!.name = name; });
+/** Feste Lampen eines Raumplatzes (seats.ts). Sie bleiben stehen, wenn der Raum geht, der nächste schreibt nur Werte hinein. */
+export type SeatRig = {
+  /** Die echten Lampen mit Schatten des Raums, der gerade sitzt. Gehört in seine Achsen und braucht wie die Plätze eine aktuelle Weltmatrix. */
+  readonly lenders: Group;
+  /** `main`: Hauptlicht aus mainLight.ts */
+  sit(values: RoomLight, main?: ShadowLamp): RoomRig;
+  /** Der Raum geht: Alles ist dunkel, keine seiner Lampen hängt mehr hier. */
+  stand(): void;
+  dispose(): void;
+};
+
+export function createSeatRig(shadowSize = 2048): SeatRig {
+  const nodes: CachedShadowNode[] = [], lenders = new Group(), slots = createSlots(ROOM_PLAN, (light) => { const node = new CachedShadowNode(light); nodes.push(node); return node; });
+  const plain = slots.seats.map((l) => l.name);
   slots.shadows[1]?.shadow.mapSize.set(shadowSize / 2, shadowSize / 2);
-  const lamps = names.map((name, i) => {
-    const lamp = shadowLamp(specs.find((s) => s.name === name)!, shadowSize, i === 0 ? main : undefined);
-    nodes[i]!.lender = lamp;
-    lenders.add(lamp, lamp.target);
-    return lamp;
-  });
-  if (!lamps[0]) throw new Error(MISSING);
-  return { room: slots.lights, shadows: names.map((name, i) => ({ name, lamp: slots.shadows[i]! })), lenders, sun: lamps[0] };
+  const stand = () => {
+    lenders.clear();
+    for (const node of nodes) node.lender = undefined;
+    slots.seats.forEach((l, i) => { l.name = plain[i]!; l.intensity = 0; });
+  };
+  return {
+    lenders, stand,
+    sit(values, main) {
+      const specs = roomLamps(values, true), names = shadowNames(specs), seated = assignSlots(values.room, specs, ROOM_PLAN);
+      if (!names.length) throw new Error(MISSING);
+      stand();
+      slots.write(seated);
+      // Die Pegel (levels.ts) erkennen eine Lampe am Namen.
+      seated.forEach(({ name }, i) => { if (name) slots.seats[i]!.name = name; });
+      const lamps = names.map((name, i) => {
+        const lamp = shadowLamp(specs.find((s) => s.name === name)!, shadowSize, i === 0 ? main : undefined);
+        nodes[i]!.lender = lamp;
+        lenders.add(lamp, lamp.target);
+        return lamp;
+      });
+      return { room: slots.lights, shadows: names.map((name, i) => ({ name, lamp: slots.shadows[i]! })), lenders, sun: lamps[0]! };
+    },
+    dispose() { for (const l of slots.lights) l.dispose(); },
+  };
 }
+/** Raum mit Lichtdatei: feste Plätze, in allen Räumen dieselben */
+export const createSlotRig = (values: RoomLight, shadowSize?: number, main?: ShadowLamp): RoomRig => createSeatRig(shadowSize).sit(values, main);
 
 /** Freie Liste, für Räume ohne Lichtdatei: jede Lampe, wie sie in `lights.json` steht. Ihre Programme teilt kein anderer Raum. */
 export function createRoomRig(values: RoomLight, shadowSize = 2048, main?: ShadowLamp): RoomRig & { /** Für Figuren: ohne `roomOnly`, dazu Säume und Aufhellung. Die geteilten Lichter sind dieselben Objekte. */ figures: Light[] } {

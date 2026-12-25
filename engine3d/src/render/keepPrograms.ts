@@ -10,7 +10,7 @@ import { isKept } from "../materials/kept.ts";
 type Counted = { usedTimes: number };
 type Pipeline = Counted & { vertexProgram?: Counted; fragmentProgram?: Counted };
 /** Ein Netz in einem Durchgang. Im Schattendurchgang trägt es das Material der Lampe, sein eigenes steht dann in `_sourceMaterial`. */
-type Drawn = { material: Material; _sourceMaterial: Material | null };
+type Drawn = { material: Material; _sourceMaterial: Material | null; pipeline?: Pipeline | null };
 type Nodes = {
   has(drawn: Drawn): boolean; get(drawn: Drawn): { nodeBuilderState?: Counted };
   nodeBuilderCache: Map<unknown, Counted>; getForRenderCacheKey(drawn: Drawn): unknown; getCustomProgramCacheKey(material: Material, scene: object): string;
@@ -39,13 +39,13 @@ function innerOf(renderer: WebGPURenderer): { pipelines: Map<unknown, Pipeline>;
   return known ? { pipelines, drawn, nodes: _nodes as Nodes } : undefined;
 }
 
-/** Erst nach `renderer.init()` anlegen. Kennt der Halter die Interna nicht wieder, hält er nichts: Räume stocken dann beim Wiederkommen, sonst geht alles. */
-export function createProgramKeeper(renderer: WebGPURenderer): ProgramKeeper {
+/** Erst nach `renderer.init()` anlegen. Kennt der Halter die Interna nicht wieder, hält er nichts: Räume stocken dann beim Wiederkommen, sonst geht alles. `only`: hält nur, was mit diesem Material gezeichnet ist, und auch dessen Aufbauten. */
+export function createProgramKeeper(renderer: WebGPURenderer, only?: Material): ProgramKeeper {
   const programs = new Set<Pipeline>(), builds = new Map<Counted, Build>();
   if (!innerOf(renderer)) console.error("render.keep-off: three hat sein Inneres geändert, Programme freigegebener Räume bleiben nicht stehen (src/render/keepPrograms.ts)");
-  const holdPrograms = (pipelines: Map<unknown, Pipeline>) => {
+  const holdPrograms = (pipelines: Iterable<Pipeline>) => {
     const before = programs.size;
-    for (const p of pipelines.values()) {
+    for (const p of pipelines) {
       // Rechenprogramme hängen an ihrem Knoten, nicht am Text: Ein neuer Raum bräuchte trotzdem neue.
       if (programs.has(p) || !p.vertexProgram || !p.fragmentProgram) continue;
       for (const counted of [p, p.vertexProgram, p.fragmentProgram]) counted.usedTimes++;
@@ -62,7 +62,7 @@ export function createProgramKeeper(renderer: WebGPURenderer): ProgramKeeper {
   };
   const holdBuilds = (drawn: Set<Drawn>, nodes: Nodes) => {
     for (const d of drawn) {
-      const material = d._sourceMaterial ?? d.material, state = isKept(material) && nodes.has(d) ? nodes.get(d).nodeBuilderState : undefined;
+      const material = d._sourceMaterial ?? d.material, state = (only ? material === only : isKept(material)) && nodes.has(d) ? nodes.get(d).nodeBuilderState : undefined;
       if (!state || builds.has(state)) continue;
       const key = nodes.getForRenderCacheKey(d);
       // Manche Aufbauten gelten nur für ein Netz, die legt three gar nicht erst ab.
@@ -77,7 +77,7 @@ export function createProgramKeeper(renderer: WebGPURenderer): ProgramKeeper {
       if (!inner) return 0;
       dropBuilds(inner.nodes, ({ material, look }) => inner.nodes.getCustomProgramCacheKey(material, {}) !== look);
       holdBuilds(inner.drawn, inner.nodes);
-      return holdPrograms(inner.pipelines);
+      return holdPrograms(only ? [...inner.drawn].flatMap((d) => (d.material === only && d.pipeline ? [d.pipeline] : [])) : inner.pipelines.values());
     },
     clear() {
       const inner = innerOf(renderer);
