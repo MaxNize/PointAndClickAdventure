@@ -1,4 +1,4 @@
-// Klang des letzten Blicks und der Ankunft im Zimmer. Alles baut auf den ersten Schnitt hin: Der Wind wird breiter, unter dem Kapitelnamen
+// Klang des letzten Blicks, der Ankunft im Zimmer und des Abends dort. Alles baut auf den ersten Schnitt hin: Der Wind wird breiter, unter dem Kapitelnamen
 // wächst ein Ton, die Glocke der Akademie schlägt, und mitten hinein bricht alles ab. Danach ist das Zimmer fast still.
 // Wann etwas klingt, sagen die Marken in szenen.json, hier steht nur, was klingt und woher.
 import { MathUtils } from "three/webgpu";
@@ -9,11 +9,13 @@ import { markFlag } from "../../world/sceneSchema.ts";
 import { BELL, BELL_AT } from "./ride.ts";
 import { LEAP, towards } from "./timed.ts";
 
-export const LAST = "erster-schnitt", ARRIVAL = "ankunft";
+export const LAST = "erster-schnitt", ARRIVAL = "ankunft", EVENING = "box-verstecken";
 /** Szene, Marke, Schlüssel in sounds.json, Herkunft. Der zweite Schlag der Glocke klingt beim Schnitt noch. Das macht den Schnitt hörbar. */
 export const CUES = [
   { scene: LAST, mark: "glocke", key: "szene-glocke", from: "bell" }, { scene: LAST, mark: "name", key: "szene-schrift", from: "everywhere" }, { scene: LAST, mark: "glocke-schnitt", key: "szene-glocke", from: "bell" },
   { scene: ARRIVAL, mark: "flur", key: "szene-flur", from: "door" }, { scene: ARRIVAL, mark: "tuer-auf", key: "szene-tuer-auf", from: "door" }, { scene: ARRIVAL, mark: "tuer-zu", key: "szene-tuer-zu", from: "door" },
+  { scene: EVENING, mark: "flur", key: "szene-flur", from: "door" }, { scene: EVENING, mark: "liegt", key: "szene-liegt", from: "everywhere" }, { scene: EVENING, mark: "zu", key: "szene-lade-zu", from: "everywhere" },
+  { scene: EVENING, mark: "tuer-auf", key: "szene-tuer-auf", from: "door" }, { scene: EVENING, mark: "tuer-zu", key: "szene-tuer-zu", from: "door" },
 ] as const;
 /** Ab dieser Marke wird der Wind in `SWELL` Sekunden breiter, bis zum Schnitt. */
 export const WIND = "wind", SWELL = 7;
@@ -33,7 +35,7 @@ export function createFarewellSound({ host, stage, camera }: Pick<WorldContext, 
       // Nach einem Sprung holt es nichts nach.
       if (!leapt) for (const { key, from: where } of fresh) soundBoard.play({ key, ...from[where]() });
     }),
-    events.on("cutsceneEnded", ({ cutscene, skipped }) => { if (cutscene === ARRIVAL && skipped) soundBoard.hush(); }),
+    events.on("cutsceneEnded", ({ cutscene, skipped }) => { if ((cutscene === ARRIVAL || cutscene === EVENING) && skipped) soundBoard.hush(); }),
   ];
   const air = () => (windy === undefined ? 1 : partingAir((host.clock - windy) / 1000));
   const leave = () => { stop?.(); stop = undefined; };
