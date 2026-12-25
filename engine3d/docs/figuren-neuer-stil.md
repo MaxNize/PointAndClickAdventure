@@ -87,7 +87,7 @@ Alte und neue Figuren teilen sich je Material ein Programm, der Shader rechnet n
 | `bright` | hebt den hellsten Ton. Zu niedrig, und Silber wird Grau |
 | `sheen` | Hauch Farbe in Flaum, Kante und Glanzband, gleich hell wie Weiß |
 | `calm` | wie wenig das Raumlicht färbt |
-| `wear` | an Leder Abrieb, im Haar dunkler Grund mit klaren, je Strähne versetzten Bändern |
+| `wear` | an Leder Abrieb, im Haar dunkler Grund mit klaren, je Strähne versetzten Bändern. Haar ab 0,2 wird außerdem dicht an einer Lampe warm statt weiß und behält im fast dunklen Raum helle Bänder (`DAZZLE`, `WARMS`, `DUSK` in `src/materials/fabricLight.ts`) |
 | `soul`, `wide` | Schein der Augen auf diesem Stoff: Stärke und Reichweite. `wide` 0 ist eng um das Auge |
 
 **`calm` ab 0,5 nur für das eine Material, das die Figur ausmacht** (bei Regina Silber: Haar, Borte und Seide 0,5, der kleine Schmuck 0,8), die Haut höchstens 0,4, alles andere 0 bis 0,3. Auf großen Flächen wie dem Haar ist mehr als 0,5 zu viel: Mit 0,85 blieb es im warmen Gegenlicht kalt und wirkte blau. Mit hohen Werten auf allen Stoffen bringt die Figur ihr eigenes Licht mit und gehört nicht mehr in den Raum.
