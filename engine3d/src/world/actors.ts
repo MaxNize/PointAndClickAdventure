@@ -1,11 +1,13 @@
-// Akteure in der Szene: die Spielfigur einmal für alle Räume, alle anderen Figuren und Gegenstände je Raum einmal. Lage und
-// Sichtbarkeit kommen aus dem Kern. Hier entstehen Bögen und Drehung (follow.ts), Blick, Griff und Schritte.
-import { BoxGeometry, CylinderGeometry, Group, Vector3, type Camera, type Object3D } from "three/webgpu";
+// Akteure in der Szene: die Spielfigur einmal für alle Räume, alle anderen Figuren und Gegenstände je Raum einmal. Sie kommen mit
+// ihrem Raum (`enter`) und gehen mit ihm (`leave`). Lage und Sichtbarkeit kommen aus dem Kern. Hier entstehen Bögen und Drehung
+// (follow.ts), Blick, Griff und Schritte.
+import { CylinderGeometry, Group, Vector3, type BufferGeometry, type Camera, type Object3D } from "three/webgpu";
 import type { EventBus } from "@engine/core/runtime/events.ts";
 import { actorActivity, PLAYER } from "@engine/core/runtime/runtime.ts";
 import { sceneActors } from "@engine/core/scene/actors.ts";
 import type { Facing } from "@engine/core/schema/index.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
+import { createItemEntry } from "./actorItem.ts";
 import type { ActorPose, Actors, Entry } from "./actorTypes.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { FigureSpec } from "./characterRig.ts";
@@ -13,56 +15,50 @@ import { actorClip, actorState } from "./clips.ts";
 import type { SceneEvents } from "./context.ts";
 import { NIGHT_ON, setNightLook } from "../materials/night.ts";
 import { createKnown, type Known } from "./acquaintance.ts";
-import { createFigureLook } from "./figureLook.ts";
+import { createFigureLook, type Look } from "./figureLook.ts";
 import { createFigure, type FigureModel } from "./figures.ts";
 import { clampTurn, createFollow, yawTo } from "./follow.ts";
+import { freeTree, holdGeometry } from "./freeRoom.ts";
 import { TARGET_PADDING, targetBody } from "./greyAsset.ts";
-import { itemBox } from "./greybox.ts";
-import { createGreyKit } from "./greyKit.ts";
-import { restHeight } from "./greyRoom.ts";
 import { stageOf, type Acquaintance, type NightLook } from "./nightLook.ts";
-import type { Stage, StageRoom } from "./stage.ts";
+import type { RoomPlan, Stage } from "./stage.ts";
 
 export type { ActorPose, Actors, ActorView } from "./actorTypes.ts";
 
 /** Ein Körper und wie gut man ihn kennt */
-type Body = { id: string; model: FigureModel; who: Acquaintance | undefined; known: Known | undefined };
+type Body = { id: string; model: FigureModel; who: Acquaintance | undefined; known: Known | undefined; held: readonly BufferGeometry[] };
 
 /** So weit vom Bildrand (0 bis 1) muss ein Gesicht liegen, damit sich die Figur wandelt */
 const VIEW = 0.85;
 const MAX_BODY = (50 * Math.PI) / 180;
 
-type Deps = { host: RuntimeHost; stage: Stage; events: EventBus<SceneEvents>; assets: ReadonlyMap<string, LoadedAsset>; /** Figuren, die man spielen kann. Es beginnt die aus dem Inhalt. */ players: readonly string[]; /** Angaben aus world3d/figuren je Figur */ figures: ReadonlyMap<string, FigureSpec>; nightLook: NightLook; camera: Camera };
+type Deps = { host: RuntimeHost; stage: Stage; events: EventBus<SceneEvents>; /** GLB der Spielfiguren und der Räume, die schon stehen */ assets: ReadonlyMap<string, LoadedAsset>; /** Figuren, die man spielen kann. Es beginnt die aus dem Inhalt. */ players: readonly string[]; /** Angaben aus world3d/figuren je Figur */ figures: ReadonlyMap<string, FigureSpec>; nightLook: NightLook; camera: Camera };
 
 export function createActors({ host, stage, events, assets, players, figures, nightLook, camera }: Deps): Actors {
   const { runtime } = host, { state } = runtime;
   const root = new Group();
   stage.scene.add(root);
   const point = new Vector3(), watched = (at: Vector3) => { const { x, y, z } = point.copy(at).project(camera); return Math.abs(x) < VIEW && Math.abs(y) < VIEW && z < 1; };
-  const entries: Entry[] = [], looks: Known[] = [];
-  let fixed: number | undefined;
+  const entries: Entry[] = [], looks = new Set<Known>();
+  let fixed: number | undefined, dressed: Look | undefined;
   setNightLook(nightLook.stages, nightLook.wave);
   const bodies = new Map<string, Body>(), carrier = new Group(), first = runtime.content.game!.player;
-  for (const id of new Set([first, ...players])) { const b = bodyOf(PLAYER, id); b.model.root.visible = id === first; bodies.set(id, b); carrier.add(b.model.root); }
+  for (const id of new Set([first, ...players])) { const b = bodyOf(PLAYER, id, assets); b.model.root.visible = id === first; bodies.set(id, b); carrier.add(b.model.root); }
   const player = figureEntry(PLAYER, bodies.get(first)!, undefined, carrier);
-  for (const room of stage.rooms.values()) {
-    for (const p of room.def.characters ?? []) figureEntry(`figur-${p.character}`, bodyOf(`figur-${p.character}`, p.character), room);
-    for (const p of room.def.items ?? []) itemEntry(room, p.item, [p.x, p.y]);
-  }
 
   /** Körper samt Oberflächen und Bekanntschaft, noch ohne Platz */
-  function bodyOf(key: string, id: string): Body {
+  function bodyOf(key: string, id: string, assets: ReadonlyMap<string, LoadedAsset>): Body {
     const spec = figures.get(id), asset = assets.get(id), model = createFigure(id, { asset, spec });
     // Wie gut Vita jemanden kennt, steht in den Angaben der Figur. Sich selbst kennt die Spielfigur immer.
     const who = asset && spec?.acquaintance, look = createFigureLook(model.root, stage.library("shared")), known = who && createKnown(model.root, who, nightLook, { height: spec.height, look, watched });
-    if (known) looks.push(known);
+    if (known) looks.add(known);
     stage.prepare(model.root, "shared");
     model.onStep = (foot) => events.emit("footstep", { actor: key, foot, world: model.root.getWorldPosition(new Vector3()) });
-    return { id, model, who, known };
+    return { id, model, who, known, held: holdGeometry(model.root) };
   }
 
   /** `at`: was sich durch die Welt bewegt, bei der Spielfigur der Träger ihrer Körper */
-  function figureEntry(key: string, body: Body, room: StageRoom | undefined, at: Object3D = body.model.root): Entry & { wear(body: Body): void } {
+  function figureEntry(key: string, body: Body, room: RoomPlan | undefined, at: Object3D = body.model.root): Entry & { wear(body: Body): void } {
     const follow = createFollow();
     let { id, model, known } = body; // die Spielfigur tauscht sie in `wear`
     root.add(at);
@@ -71,7 +67,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
     let facing = 0;
     const entry = {
-      key, room: room?.id, root: at, bubble: model.bubble, eyes: model.height * 0.86,
+      key, room: room?.id, root: at, held: body.held, known: body.known, bubble: model.bubble, eyes: model.height * 0.86,
       place(pose, { snap = false } = {}) {
         moving = pose.moving ?? false;
         facing = pose.yaw;
@@ -117,28 +113,8 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     return entry;
   }
 
-  function itemEntry(room: StageRoom, item: string, at: [number, number]) {
-    const holder = new Group(), box = itemBox(room.id, item), glb = assets.get(item);
-    const size = box ? ([0, 1, 2].map((i) => box.max[i]! - box.min[i]!) as [number, number, number]) : ([0.2, 0.2, 0.2] as [number, number, number]);
-    if (glb) holder.add(glb.root);
-    else {
-      const k = createGreyKit();
-      holder.add(k.cylinder(size[0] / 2, size[1] * 0.62, [0, size[1] * 0.31, 0], "red"), k.cylinder(0.022, size[1] * 0.4, [0, size[1] * 0.8, 0], "gold"));
-      holder.add(k.label(runtime.content.items.get(item)?.def.name ?? item, 0.09, [0, size[1] + 0.09, 0], { opacity: 0.85 }));
-    }
-    stage.prepare(holder, "shared");
-    // Kleine Dinge bekommen ringsum 8 cm, sonst sind sie aus der Standardkamera schwer zu treffen.
-    const body = targetBody(new BoxGeometry(size[0] + 0.16, size[1] + 0.12, size[2] + 0.16), item);
-    body.position.y = size[1] / 2 + 0.02;
-    holder.add(body);
-    holder.position.copy(room.frame.toWorld(at, box?.min[1] ?? restHeight(room.world, at)));
-    if (glb) holder.rotation.y = room.frame.yawOf("front");
-    root.add(holder);
-    entries.push({ key: `gegenstand-${item}`, room: room.id, root: holder, bubble: size[1], eyes: size[1] / 2, target: body, place: (p) => { holder.position.copy(p.position); }, setActivity() {}, lookAt() {}, turnTo() {}, update() {} });
-  }
-
   const find = (key: string, room = stage.active.id as string) => (key === PLAYER ? player : entries.find((e) => e.key === key && e.room === room));
-  const standing = (room: StageRoom, p: { x: number; y: number; facing: Facing }): ActorPose => ({ position: room.frame.toWorld([p.x, p.y]), yaw: room.frame.yawOf(p.facing) });
+  const standing = (room: RoomPlan, p: { x: number; y: number; facing: Facing }): ActorPose => ({ position: room.frame.toWorld([p.x, p.y]), yaw: room.frame.yawOf(p.facing) });
 
   const refresh = () => {
     player.sync?.(false);
@@ -162,7 +138,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
 
   const offs = [
     runtime.events.on("actorMoved", (e) => {
-      const room = stage.room(state.room), entry = find(e.actor, state.room);
+      const room = stage.plan(state.room), entry = find(e.actor, state.room);
       if (!entry) return;
       const pose = { ...standing(room, e), moving: e.moving };
       const [dx, dz] = [pose.position.x - entry.root.position.x, pose.position.z - entry.root.position.z];
@@ -182,25 +158,48 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     events.on("interactionStarted", ({ target }) => { const at = spotOf(target, "grip"); if (at) player.reach?.(at); }),
   ];
 
+  const settleFigure = (room: RoomPlan, p: NonNullable<RoomPlan["def"]["characters"]>[number]) => {
+    const key = `figur-${p.character}`, here = room.id === state.room, e = find(key, room.id);
+    if (!e) return;
+    e.place(standing(room, (here && state.figures.get(key)) || p), { snap: true });
+    e.setActivity(here ? actorActivity(state, key) : "idle");
+    e.meet?.(true);
+  };
+  const reset: Actors["reset"] = (id, { player: withPlayer = false } = {}) => {
+    const room = stage.plan(id);
+    for (const p of room.def.characters ?? []) settleFigure(room, p);
+    if (!withPlayer) return;
+    player.place(standing(room, state.player), { snap: withPlayer !== "walked" });
+    player.setActivity(actorActivity(state, PLAYER));
+  };
+  /** Farbig oder dunkel stellt auch Regler, die alle Figuren teilen, und eine neue Figur setzt sie zurück. Deshalb immer für alle. */
+  const dressAll = () => { if (dressed) for (const l of looks) l.dress(dressed); };
+  const leave: Actors["leave"] = (id) => {
+    for (const e of entries.filter((x) => x.room === id)) {
+      entries.splice(entries.indexOf(e), 1);
+      if (e.known) looks.delete(e.known);
+      stage.seat("shared").forget(e.root);
+      freeTree(e.root, e.held);
+    }
+  };
+  const enter: Actors["enter"] = (id, from) => {
+    if (entries.some((e) => e.room === id)) throw new Error(`actors.room-twice: Figuren und Gegenstände von „${id}“ stehen schon`);
+    const room = stage.plan(id), { characters = [], items = [] } = room.def;
+    try {
+      for (const p of characters) figureEntry(`figur-${p.character}`, bodyOf(`figur-${p.character}`, p.character, from), room);
+      for (const p of items) { const e = createItemEntry(stage, room, p, { asset: from.get(p.item), name: runtime.content.items.get(p.item)?.def.name }); root.add(e.root); entries.push(e); }
+    } catch (e) { leave(id); throw e; }
+    dressAll(); reset(id); refresh();
+  };
+  for (const id of stage.rooms.keys()) enter(id, assets);
+
   return {
-    view: find, refresh,
+    view: find, refresh, reset, enter, leave,
     headOf(key, room) {
       const e = find(key, room);
       return e && e.root.position.clone().add(new Vector3(0, e.bubble, 0));
     },
     targets: () => entries.flatMap((e) => (e.target && e.room === stage.active.id && e.root.visible ? [e.target] : [])),
-    reset(id, { player: withPlayer = false } = {}) {
-      const room = stage.room(id);
-      for (const p of room.def.characters ?? []) {
-        const key = `figur-${p.character}`, here = id === state.room, e = find(key, id);
-        e?.place(standing(room, (here && state.figures.get(key)) || p), { snap: true });
-        e?.setActivity(here ? actorActivity(state, key) : "idle");
-        e?.meet?.(true);
-      }
-      if (!withPlayer) return;
-      player.place(standing(room, state.player), { snap: withPlayer !== "walked" });
-      player.setActivity(actorActivity(state, PLAYER));
-    },
     faceTarget(target) {
       const at = spotOf(target, "lookAt");
       if (at) player.turnTo(at);
@@ -212,7 +211,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       player.wear(next);
     },
     keepPlayer() { for (const [id, { model }] of bodies) if (!model.root.visible) { model.root.removeFromParent(); bodies.delete(id); } },
-    setLook(look) { NIGHT_ON.value = look === "dunkel" ? 1 : 0; for (const l of looks) l.dress(look); },
+    setLook(look) { NIGHT_ON.value = look === "dunkel" ? 1 : 0; dressed = look; dressAll(); },
     fixStage(next) { fixed = next; for (const e of entries) e.meet?.(true); },
     update(dt) { for (const e of entries) if (e.root.visible) e.update(dt); },
     dispose() { for (const off of offs) off(); root.removeFromParent(); },

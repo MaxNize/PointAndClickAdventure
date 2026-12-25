@@ -674,10 +674,7 @@
       }
     },
     "engine3d/src/world/actors.ts": {
-      "complexity": {
-        "Method 'reset'": [13]
-      },
-      "max-lines": 220
+      "max-lines": 219
     },
     "engine3d/src/world/annexIssues.ts": {
       "complexity": {
