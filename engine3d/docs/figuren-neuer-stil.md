@@ -66,7 +66,7 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `smile.ts` | [lächelnde Augen](#lächelnde-augen): Bogen und seine Spuren |
 | `wrap.ts` | [Umhang](#umhang) über bewegten Armen: Gewichte (`wrapSkin`) und Spuren für jeden Clip (`withWrap`) |
 | `drape.ts`, `limbs.ts`, `touch.ts`, `follow.ts` | darunter: Ruhelage des Tuchs, Arme und Rumpf als Hindernis, Berührung mit dem Ärmel, beste Folge durch einen Clip |
-| `pierce.ts` | misst für Tests, ob ein Ärmel durch das Tuch sticht (`createPierce`) |
+| `pierce.ts` | misst für Tests, ob ein Ärmel (`createPierce`) oder langes Haar (`createStrandPierce`) durch das Tuch geht |
 | `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
 
 Bausteine nur ergänzen. Nach jeder Änderung Vita und Regina neu bauen und vergleichen.
@@ -118,7 +118,8 @@ Haar, das bis auf die Schultern oder tiefer fällt, soll beim Bücken im Bogen �
 2. `withHairChains(source, CHAINS)` vor `freshParts` aufrufen. Es rückt die Gelenke `hair_*` der Lieferung an ihren Platz und ergänzt fehlende. Regina hat damit 136 von 140 Gelenken.
 3. **Gewichte** aus `hairSkin(CHAINS, bone)`: Jede Strähne wechselt über ein ganzes Glied hinweg vom einen Gelenk zum nächsten, so wird aus der Kette eine glatte Kurve. `early` verschiebt das je Strähne um ein, zwei Zentimeter, damit nicht alle auf derselben Höhe biegen. **Nie ein Stück einer Strähne an die Brust hängen:** Oben und unten schwingt sie, dazwischen steht sie, und genau das gibt den Zickzack.
 4. **Schwung** in `world3d/figuren/<id>.json`, Kette `hair`: weich (`stiff` 60 und 30), schwer (`weight` 0,9), `bend` 24 und ein Ring um den Hinterkopf (`rings`), damit die Mähne zusammenbleibt. Kapseln für Rücken, Schultern, Oberarme und Kopf mit `"only": "hair"`. In der Ruheform darf keine Kette in einer Kapsel stecken.
-5. **Kürzen:** In `density.ts` brauchen mehrere Haltungen `swing` (Regina ±20 und ±24). Sonst sieht das Kürzen nur gerades Haar und lässt gerade die Punkte weg, an denen es sich im Spiel krümmt.
+5. **Über einem Umhang** brauchen die Ketten Kapseln, die mit dem Tuch gehen: quer von einer Bahn zur nächsten (`umhang_1_0` nach `umhang_2_0`), mit `offset` knapp unter die Fläche gerückt, links gespiegelt. Hängt der Arm, liegen sie unter dem Tuch und stören nicht. Hebt er sich, gleitet das Haar hinter den Arm, statt hindurchzufallen. Regina hat drei je Seite. `createStrandPierce` (`pierce.ts`) zählt die Strähnen, die durch das Tuch gehen.
+6. **Kürzen:** In `density.ts` brauchen mehrere Haltungen `swing` (Regina ±20 und ±24). Sonst sieht das Kürzen nur gerades Haar und lässt gerade die Punkte weg, an denen es sich im Spiel krümmt.
 
 `hair.test.ts` misst den Winkel zwischen benachbarten Stücken von 2 cm je Strähne in Bewegung (höchstens 50°, vorher 168°) und prüft, dass das Haar nach einem Ortswechsel ruhig hängt.
 
@@ -136,7 +137,7 @@ So bekommt es die nächste Figur mit Umhang:
 - **Kein Stoff hängt mit Gewichten am Arm.** Zwei weit verdrehte Knochen mischen sich zu einem Wulst, der Saum schrumpft.
 - **Die Arme fahren beim Rechnen in kleinen Schritten aus der Ruhe in ihre Haltung** und nehmen das Tuch mit. Fährt eine Hand schnell unter dem Saum hervor, gibt es oft zwei gültige Lagen. Dann wählt `follow.ts` die Folge, bei der am wenigsten Ärmel durchkommt.
 - **Hängende Arme bewegen das Tuch nicht.** Dort bleibt der Entwurf, wie er ist.
-- **Offen:** Haarspitzen, die auf dem Umhang liegen, folgen dem gehobenen Tuch nicht und können darin verschwinden.
+- **Langes Haar darüber** braucht eigene Kapseln an den Bahnen ([Langes Haar](#langes-haar), Punkt 5). **Offen:** Beim Winken und Jubeln mit dem Arm über der Schulter gehen die Strähnen vor der Brust noch durch das Tuch.
 - Danach `npm run check -- figuren`: Der Umhang ändert die Breite, `maxWidth` muss noch stimmen.
 
 ## Was das Modell mitbringen muss

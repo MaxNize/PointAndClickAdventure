@@ -6,14 +6,14 @@ import { test } from "node:test";
 import { AnimationMixer, Quaternion, type AnimationClip } from "three";
 import { createCharacterRig, figureSchema } from "../../src/world/characterRig.ts";
 import { withHairChains } from "../kit/figur/hairFall.ts";
-import { createPierce, type Pierced } from "../kit/figur/pierce.ts";
+import { createPierce, createStrandPierce, type Pierced } from "../kit/figur/pierce.ts";
 import { withWrap, wrapSkin } from "../kit/figur/wrap.ts";
 import { readAdopted } from "../kit/import/delivery.ts";
 import { planFigure } from "../kit/import/figure.ts";
 import type { SourcePart } from "../kit/import/read.ts";
 import { capeSurface } from "./cape.ts";
 import { CAPE } from "./capeMotion.ts";
-import { CHAINS } from "./hair.ts";
+import { buildHair, CHAINS } from "./hair.ts";
 import { withLamp } from "./loeschen.ts";
 import { reshaped } from "./sculpt.ts";
 
@@ -73,4 +73,22 @@ test("FA-E-35: Keine Bahn des Umhangs zuckt: Von Bild zu Bild ändert sich ihre 
     for (let i = 1; i <= last; i++) assert.ok(degrees(i - 1, i) < 12 || name === "jubeln", `„${name}“, ${track.name} bei ${track.times[i]!.toFixed(2)} s: ${degrees(i - 1, i).toFixed(0)}°`);
     if (["idle", "walk", "talk"].includes(name)) assert.ok(degrees(0, last) < 1.5, `„${name}“, ${track.name}: ${degrees(0, last).toFixed(1)}° zwischen Ende und Anfang`);
   }
+});
+
+test("FA-E-35: Das Haar liegt auf dem gehobenen Umhang, statt hindurchzufallen und darunter hervorzuschauen", () => {
+  const bone = (name: string) => source.bones.findIndex((b) => b.name === name), through = createStrandPierce(source, buildHair([1, 1, 1], bone), capeSurface, wrapSkin(CAPE, bone), 1.3);
+  const spec = figureSchema.parse(JSON.parse(fs.readFileSync(new URL(`../../world3d/figuren/${ID}.json`, import.meta.url), "utf8")));
+  /** Größte Zahl von Strähnen unter dem Tuch, nachdem das Haar eine halbe Sekunde Zeit hatte */
+  const most = (capsules: typeof spec.capsules, clip: string) => {
+    const rig = createCharacterRig(root, clips, { ...spec, capsules });
+    rig.play(clip, { fade: 0, restart: true }); rig.settle();
+    let count = 0;
+    for (let f = 1; f <= 120; f++) { rig.update(1 / 60); if (f >= 30 && f % 15 === 0) { root.updateWorldMatrix(true, true); count = Math.max(count, through()); } }
+    rig.dispose();
+    return count;
+  };
+  // Die Hand in der Hüfte ist ihre häufigste Haltung
+  assert.ok(most(spec.capsules, "idle") <= 2, `${most(spec.capsules, "idle")} Strähnen gehen durch das Tuch`);
+  const without = most(spec.capsules.filter((c) => !c.from.startsWith("umhang")), "idle");
+  assert.ok(without > 20, `Gegenprobe ohne die Kapseln am Umhang: nur ${without}`);
 });
