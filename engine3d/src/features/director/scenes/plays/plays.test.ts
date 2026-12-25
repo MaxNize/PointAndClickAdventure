@@ -30,6 +30,8 @@ test("FA-E-41: Schrift: Die Linie kommt vor der ersten Zeile, nichts springt ins
   assert.equal(textAt({ at: [0] }, 0)!.share, 0);
   assert.ok(textAt({ at: [1], until: 4 }, 3.99)!.share < 0.001);
   assert.equal(textAt({ at: [1], until: 4 }, 4), undefined);
+  // Endet das Spiel in der Szene (`stay`), fragt der Endstand mit t = unendlich: Ohne `until` bleibt die Schrift stehen.
+  assert.deepEqual([textAt({ at: [4] }, Infinity)?.share, textAt({ at: [4], until: 9 }, Infinity)], [1, undefined]);
   // Ohne Linie beginnt alles erst mit der ersten Zeile.
   assert.deepEqual([textAt({ ...like, line: false }, 11.09), +textAt({ ...like, line: false }, 11.4)!.share.toFixed(6)], [undefined, 0.5]);
   assert.equal(LINE.y, 0.745, "ui/sceneText.css hat dieselbe Höhe fest");

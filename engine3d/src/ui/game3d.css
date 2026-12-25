@@ -15,5 +15,5 @@
 /* Endet das Spiel in einer Szene mit `back: "stay"`, ist ihr Bild der Schluss. Von der Endkarte bleibt nur der Knopf, unten am Rand. */
 :root[data-scene-stays] main.game3d .end-screen { display: none; }
 :root[data-scene-stays] main.game3d .end-again { top: 88%; }
-/* Erster Klick in einer Szene ohne Knöpfe (input/skip.ts), Platz und Schrift wie in der Eröffnung (hauptspiel/title/title.css) */
-.skip-hint { position: fixed; z-index: 14; right: 3.5%; bottom: 4.5%; margin: 0; font-size: max(16px, 1.05vw); letter-spacing: 0.08em; color: #f8e6c8; font-family: Georgia, "Times New Roman", serif; text-shadow: 0 1px 4px #000; opacity: 0.9; pointer-events: none; animation: ui-fade 0.2s ease-out; }
+/* Erster Klick in einer Szene ohne Knöpfe (input/skip.ts), Platz und Schrift wie in der Eröffnung (hauptspiel/title/title.css). Über der Schrift der Szene, deren Verlauf ihn sonst verdunkelt */
+.skip-hint { position: fixed; z-index: 31; right: 3.5%; bottom: 4.5%; margin: 0; font-size: max(16px, 1.05vw); letter-spacing: 0.08em; color: #f8e6c8; font-family: Georgia, "Times New Roman", serif; text-shadow: 0 1px 4px #000; opacity: 0.9; pointer-events: none; animation: ui-fade 0.2s ease-out; }
