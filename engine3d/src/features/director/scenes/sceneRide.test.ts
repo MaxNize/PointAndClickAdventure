@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Vector3 } from "three";
+import { GAMES } from "../../../../tools/lib/games.mjs";
+import { loadGame } from "../../../world/loadGame.ts";
 import { createRoomFrame } from "../../../world/roomFrame.ts";
 import type { Room3D } from "../../../world/schema.ts";
 import type { Scene } from "../../../world/sceneSchema.ts";
@@ -46,4 +48,32 @@ test("FA-E-41: über mehreren laufenden Rückfahrten rechnet jedes Bild jede dav
     for (let i = 0; i < 6; i++) frame(1 / 60);
   }
   assert.ok(asked.every((count, n) => count <= 2 * n + 2), `Folgekamera je Bild: ${asked.join(", ")}`);
+});
+
+/** Spielt `box-geben` und schließt das Gespräch `cura-box` an. `hits`: Sekunden, zu denen eine Marke erreicht ist. Zurück kommt der Bildwinkel je Zeitpunkt. */
+function handover(calm: boolean, times: readonly number[], hits: Record<string, number> = {}): number[] {
+  const yard = loadGame(GAMES.hauptspiel!).worlds.get("vorplatz")!, spot = { frame: createRoomFrame(yard.frame), world: yard }, home = () => ({ position: new Vector3(3, 1.9, 9), target: new Vector3(3, 1.3, 1), fov: 34 });
+  let ms = 0, fov = 0;
+  const desk = createDesk(home), ride = createSceneRide(desk, () => ms, home, () => calm, () => 16 / 9);
+  const part = (id: string): Part => { const begin = ms, time = () => (ms - begin) / 1000; return { id, room: "vorplatz", scene: yard.scenes[id]!, begin, time, anchors: { timeOf: (mark) => (mark === undefined ? 0 : hits[mark]), reached: () => [], dispose() {} } }; };
+  const run = (sec: number) => { for (let i = 0; i < Math.round(sec * 60); i++) { ms += 1000 / 60; ride.update(); ({ fov } = desk.update(1 / 60)); } };
+  ride.begin(part("box-geben"), spot, false);
+  run(2.2);
+  ride.begin(part("cura-box"), spot, true);
+  return times.map((t, i) => { run(t - (times[i - 1] ?? 0)); return fov; });
+}
+const near = (a: number, b: number) => Math.abs(a - b) < 0.05;
+
+test("FA-E-41: mit „Bewegung verringern“ bleibt bei „Eins noch.“ das Bild mit der ganzen Box stehen, die Nahaufnahme kommt, wenn Cura sie hinhält", () => {
+  const [first, second] = (["box-geben", "cura-box"] as const).map((id) => (loadGame(GAMES.hauptspiel!).worlds.get("vorplatz")!.scenes[id]!.shots[0]!.path as { fov: number }[]).at(-1)!.fov) as [number, number];
+  const seen = handover(true, [0.1, 1.5, 3.1, 3.3, 5]);
+  assert.deepEqual(seen.map((fov) => (near(fov, first) ? "beide" : near(fov, second) ? "nah" : fov)), ["beide", "beide", "beide", "nah", "nah"]);
+  // Wer schnell klickt, ist schon bei der nächsten Einstellung: Sie wartet nicht.
+  const { fov } = (loadGame(GAMES.hauptspiel!).worlds.get("vorplatz")!.scenes["cura-box"]!.shots[2]!.path as { fov: number }[]).at(-1)!;
+  assert.ok(near(handover(true, [2.1], { frage: 2 })[0]!, fov));
+});
+
+test("FA-E-41: ohne „Bewegung verringern“ gleitet die Kamera schon mit „Eins noch.“ los", () => {
+  const [a, b, c] = handover(false, [0.1, 3, 6.5]) as [number, number, number];
+  assert.ok(a > 22 && b < 20 && b > 13 && Math.abs(c - 12) < 0.15, `${a}, ${b}, ${c}`);
 });

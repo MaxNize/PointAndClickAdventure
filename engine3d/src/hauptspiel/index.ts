@@ -1,6 +1,7 @@
 // Was nur zum Hauptspiel gehört. Einziger Zugang: `@game` (tools/lib/games.mjs). Abschied und Ankunft stehen in world3d/<raum>/szenen.json.
 import type { GameExtras } from "../world/gameExtras.ts";
 import specs from "./blocks.ts";
+import { createBeyond } from "./farewell/beyond.ts";
 import { createComes } from "./farewell/comes.ts";
 import { createDoorLight } from "./farewell/doorLight.ts";
 import { createLaundry } from "./farewell/laundry.ts";
@@ -9,5 +10,5 @@ import { createOpening } from "./opening/index.ts";
 import { createFarewellSound } from "./sound/farewell.ts";
 import { Title } from "./title/Title.tsx";
 
-const extras: GameExtras = { Title, opening: createOpening, scenes: [createForecourt, createComes, createLaundry, createFarewellSound], blocks: { specs, create: { tuerlicht: createDoorLight } } };
+const extras: GameExtras = { Title, opening: createOpening, scenes: [createForecourt, createComes, createLaundry, createBeyond, createFarewellSound], blocks: { specs, create: { tuerlicht: createDoorLight } } };
 export default extras;
