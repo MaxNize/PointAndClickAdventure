@@ -14,6 +14,7 @@ import { createActors } from "../../world/actors.ts";
 import type { LoadedAsset } from "../../world/assets.ts";
 import type { SceneEvents, WorldContext } from "../../world/context.ts";
 import { FIGURES } from "../../world/figures.ts";
+import { createHeldPlaces } from "../../world/held.ts";
 import { loadGame } from "../../world/loadGame.ts";
 import type { NightLook } from "../../world/nightLook.ts";
 import { noCanvas } from "../../world/noCanvas.ts";
@@ -42,7 +43,7 @@ function setup(t: TestContext, { content, worlds, first, assets = () => new Map(
   const spawn = Object.keys(content.rooms.get(first)!.def.spawns)[0]!, host = createRuntimeHost(createRuntime(content, { room: first, spawn })), scene = new Scene(), camera = new PerspectiveCamera(), events = createEventBus<SceneEvents>();
   const stage = createStage({ scene, content, worlds, assets: assets(first), rooms: [first], onHit() {} }), actors = createActors({ host, stage, events, assets: new Map(), players: [content.game!.player], figures: new Map(), nightLook: NIGHT, camera });
   const controls = { aoStrength: { value: 0 }, vignette: { value: 0 } }, view = { sway: { roll: 0, drift: 0, zoom: 0, sec: 4 } };
-  const ctx = { host, stage, scene, camera, events, view, actor: actors.view, pipeline: { controls }, renderer: { domElement: new EventTarget() }, settings: { values: { compare: 0 } } } as unknown as WorldContext;
+  const ctx = { host, stage, scene, camera, events, view, actor: actors.view, held: createHeldPlaces(), pipeline: { controls }, renderer: { domElement: new EventTarget() }, settings: { values: { compare: 0 } } } as unknown as WorldContext;
   const all = runFeatures(ctx, { director }), tick = () => { actors.update(0.1); all.update({ dt: 0.1, time: 1 }); };
   t.after(() => { all.dispose(); Object.assign(globalThis, { window, location, matchMedia }); delete extras.scenes; delete extras.blocks; });
   stage.show([first]); actors.refresh(); tick();
