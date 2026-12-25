@@ -8,7 +8,7 @@ export const SOLID = 0, BOULDER = 0.03, FOLIAGE = 0.08, SHADED = 0.1, DISTANT = 
 
 export function dress(source: BufferGeometry, color: string, kind = SOLID, glow = 0): BufferGeometry {
   const g = source.index && kind < GROUND ? source.toNonIndexed() : source, n = g.attributes.position!.count, c = new Color(color), colors = new Float32Array(n * 3), looks = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) { colors.set([c.r, c.g, c.b], i * 3); looks.set([kind, glow], i * 4); }
+  for (let i = 0; i < n; i++) { colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b; looks[i * 4] = kind; looks[i * 4 + 1] = glow; }
   for (const name of ["uv", "color"]) g.deleteAttribute(name);
   g.setAttribute("color", new BufferAttribute(colors, 3));
   g.setAttribute("look", new BufferAttribute(looks, 4));

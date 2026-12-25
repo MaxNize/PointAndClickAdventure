@@ -54,7 +54,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 
 | Codes | Bedeutung |
 |---|---|
-| `asset.load-failed`, `asset.unknown` | Asset lädt nicht (der Graukasten bleibt stehen) oder hat keinen Graukasten |
+| `asset.load-failed`, `asset.unknown` | Asset lädt nicht (der Graukasten bleibt stehen, für die feine Fassung einer Figur steht die normale da) oder hat keinen Graukasten |
 | `stage.room-missing`, `stage.door-missing`, `stage.hotspot-missing`, `stage.rooms-overlap`, `transit.door-missing` | Raum, Tür oder Klickkörper fehlt, oder zwei Räume lägen übereinander |
 | `stage.room-twice`, `stage.room-in-use`, `stage.seat-missing`, `seats.taken`, `seats.empty` | Ein Raum kommt oder geht zur falschen Zeit: Er steht schon, ist noch zu sehen, oder sein Platz ist vergeben oder leer. Reihenfolge siehe `src/world/roomExit.ts` |
 | `stage.build-failed`, `stage.degraded`, `stage.failed` | Ein Raum kommt nicht, wie er soll. `build-failed`: Der Aufbau warf, es folgt ein zweiter Versuch, danach stehen Graukästen. `degraded`: Dateien fehlen, das Spiel holt sie später nach. `failed`: Auch die Graukästen scheitern, der Raum lässt sich nicht betreten |

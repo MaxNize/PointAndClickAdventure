@@ -1,6 +1,7 @@
 // Türfahrt in eine Szene hinein. Läge deren erstes Bild so weit zur Seite, dass der Blick hinter der Tür herumreißen müsste, rollt die
 // Kamera geradeaus aus und schneidet. Liegt es fast in Fahrtrichtung, bleibt es bei der Fahrt ohne Schnitt.
-import { MathUtils, type Vector3 } from "three";
+import { Line3, MathUtils, Vector3 } from "three";
+import { CLEARANCE, OWN_CLEARANCE } from "./rideGaps.ts";
 import type { Room3D } from "./schema.ts";
 import type { TransitPlan } from "./transitPath.ts";
 import type { CameraGoal } from "./viewCamera.ts";
@@ -9,6 +10,10 @@ import type { CameraGoal } from "./viewCamera.ts";
 export const MAX_SWING = 20;
 /** So lange (s) rollt sie hinter der Tür aus, und so lange steht das Bild danach bis zum Schnitt. Rollte sie weiter, stünde Vita im Korridor angeschnitten am Rand. */
 const ROLL_OUT = 0.9, HOLD = 0.5;
+/** Steht jemand im Weg, bremst sie schon in der Tür, aber nie schneller als in dieser Zeit (s), sonst ruckt es. */
+const SHORTEST = 0.5;
+/** So weit (m) steht sie am Ende von jedem weg, der vor ihr steht. Näher füllte ein Kopf das stehende Bild. */
+const FACING = 1.6;
 
 type V3 = readonly [number, number, number];
 type Point = { position: V3; target: V3; fov: number };
@@ -32,20 +37,42 @@ export function swing({ camera, outDoor, duration }: TransitPlan): number {
   return most;
 }
 
-/** Derselbe Weg, aber mit Schnitt auf das letzte Bild, falls der Blick sonst zu schnell drehte */
-export function calmArrival(plan: TransitPlan): TransitPlan {
-  if (swing(plan) <= MAX_SWING) return plan;
-  const { outDoor } = plan, dt = 0.01, at = plan.camera(outDoor), before = plan.camera(outDoor - dt), end = plan.camera(plan.duration);
-  const speed = at.position.clone().sub(before.position).divideScalar(dt), look = at.target.clone().sub(at.position), zoom = (at.fov - before.fov) / dt;
-  /** Bremsweg in Sekunden voller Fahrt: Das Tempo sinkt weich auf null, ohne Sprung am Anfang. */
-  const rolled = (x: number) => ROLL_OUT * (x - x ** 3 + x ** 4 / 2);
-  return {
-    ...plan,
-    camera(t): CameraGoal {
-      if (t <= outDoor) return plan.camera(t);
-      if (t >= outDoor + ROLL_OUT + HOLD) return end;
-      const way = rolled(Math.min(1, (t - outDoor) / ROLL_OUT)), position = at.position.clone().addScaledVector(speed, way);
-      return { position, target: position.clone().add(look), fov: at.fov + zoom * way };
-    },
+/** Wann sie zu bremsen beginnt und wie lange sie ausrollt (s): so spät und so weich, wie es geht, ohne jemandem zu nahe zu kommen */
+function brake({ camera, thresholdAt, outDoor }: TransitPlan, speed: Vector3, figures: readonly Vector3[]): { from: number; roll: number } {
+  const foot = new Vector3(), ahead = speed.clone().normalize();
+  const clear = (from: number, roll: number) => {
+    const start = camera(from).position, stop = start.clone().addScaledVector(speed, roll / 2), way = new Line3(start, stop);
+    return figures.map((f) => f.clone().setY(start.y)).every((f) => way.closestPointToPoint(f, true, foot).distanceTo(f) >= CLEARANCE && (f.clone().sub(stop).dot(ahead) < 0 || f.distanceTo(stop) >= FACING));
   };
+  for (let roll = ROLL_OUT; roll > SHORTEST; roll -= 0.05) for (let from = outDoor; from >= thresholdAt; from -= 0.02) if (clear(from, roll)) return { from, roll };
+  return { from: thresholdAt, roll: SHORTEST };
+}
+
+/** Kommt die Figur der Kamera zwischen `leaves` und dem Schnitt zu nahe? */
+function passes({ leaves, walker }: TransitPlan, camera: TransitPlan["camera"], cut: number): boolean {
+  for (let t = leaves; t < cut; t += 0.02) {
+    const { x, z } = walker(t).position, eye = camera(t).position;
+    if (Math.hypot(x - eye.x, z - eye.z) < OWN_CLEARANCE) return true;
+  }
+  return false;
+}
+
+/** Derselbe Weg, aber mit Schnitt auf das letzte Bild, falls der Blick sonst zu schnell drehte. `figures`: wer in beiden Räumen steht */
+export function calmArrival(plan: TransitPlan, figures: readonly Vector3[]): TransitPlan {
+  if (swing(plan) <= MAX_SWING) return plan;
+  // Auf der geraden Strecke fährt sie gleichmäßig, dort darf sie überall anfangen zu bremsen.
+  const dt = 0.01, speed = plan.camera(plan.outDoor).position.sub(plan.camera(plan.outDoor - dt).position).divideScalar(dt), { from, roll } = brake(plan, speed, figures);
+  const at = plan.camera(from), end = plan.camera(plan.duration), look = at.target.clone().sub(at.position), zoom = (at.fov - plan.camera(from - dt).fov) / dt;
+  /** Bremsweg in Sekunden voller Fahrt: Das Tempo sinkt weich auf null, ohne Sprung am Anfang. */
+  const rolled = (x: number) => roll * (x - x ** 3 + x ** 4 / 2);
+  const cut = from + roll + HOLD, camera = (t: number): CameraGoal => {
+    if (t <= from) return plan.camera(t);
+    if (t >= cut) return end;
+    const way = rolled(Math.min(1, (t - from) / roll)), position = at.position.clone().addScaledVector(speed, way);
+    return { position, target: position.clone().add(look), fov: at.fov + zoom * way };
+  };
+  // Liefe die Figur auf dem Weg an ihren Platz dicht an der stehenden Kamera vorbei, geht sie erst nach dem Schnitt los.
+  const late = plan.leaves < cut && passes(plan, camera, cut) ? cut - plan.leaves : 0;
+  const planned = (t: number) => (t < plan.leaves ? t : Math.max(plan.leaves, t - late));
+  return { ...plan, camera, leaves: plan.leaves + late, duration: plan.duration + late, extra: (plan.extra ?? 0) + late, walker: (t) => plan.walker(planned(t)) };
 }

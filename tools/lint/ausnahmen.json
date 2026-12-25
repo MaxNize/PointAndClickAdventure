@@ -764,12 +764,6 @@
         "Arrow function": [15]
       }
     },
-    "engine3d/src/world/transitPath.ts": {
-      "complexity": {
-        "Function 'planTransit'": [16]
-      },
-      "max-lines": 233
-    },
     "engine3d/tools/bench/bench.mjs": {
       "complexity": {
         "Async function 'main'": [25]
@@ -806,7 +800,7 @@
     },
     "engine3d/tools/check/skirt.ts": {
       "complexity": {
-        "Function 'measureSkirt'": [34]
+        "Function 'measureSkirt'": [26]
       }
     },
     "engine3d/tools/check/steps/hauptpass.mjs": {

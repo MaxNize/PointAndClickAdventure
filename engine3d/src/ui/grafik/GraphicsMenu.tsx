@@ -1,12 +1,13 @@
 // Grafikmenü. Taste G, Knopf oben rechts und Knopf im Titel. Es steht rechts, damit jede Änderung links gleich zu sehen ist.
 // Solange es offen ist, steht die Uhr des Kerns.
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import built from "virtual:built-assets";
 import { innerSize } from "../../app/graphics.ts";
 import type { Game } from "../../app/startGame.ts";
 import { usableFilter, usableScale } from "../../render/antialias.ts";
 import { titleGate } from "../title/gate.ts";
 import { graphicsMenu } from "./open.ts";
-import { COLUMNS, PRESET, type Row } from "./rows.ts";
+import { COLUMNS, isShown, PRESET, type Row } from "./rows.ts";
 import "./grafik.css";
 
 const size = ([width, height]: readonly [number, number]) => `${width} × ${height}`;
@@ -70,7 +71,7 @@ function Sheet({ game }: { game: Game }) {
       <div className="grafik__columns">
         {COLUMNS.map((groups) => (
           <div key={groups[0]!.title}>
-            {groups.map(({ title, rows }) => <section key={title} aria-label={title}><h3>{title}</h3>{rows.map(line)}</section>)}
+            {groups.map(({ title, rows }) => <section key={title} aria-label={title}><h3>{title}</h3>{rows.filter((r) => isShown(r, built)).map(line)}</section>)}
           </div>
         ))}
       </div>

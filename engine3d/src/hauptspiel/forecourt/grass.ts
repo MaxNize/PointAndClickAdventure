@@ -1,18 +1,12 @@
 // Gras als Instanzen: Ein Halm ist ein gebogenes Band, alles Weitere (Ort, Größe, Neigung) folgt im Eckenprogramm aus seiner
-// Nummer. Kacheln zu 4 m, je Bild auf vier Stufen verteilt und von vorn nach hinten gezeichnet. Fern stehen weniger, dafür
+// Nummer. Kacheln zu 4 m, je Bild auf Stufen verteilt (turf.ts) und von vorn nach hinten gezeichnet. Fern stehen weniger, dafür
 // breitere Halme, die über den Abstand stufenlos schrumpfen: Kein Halm springt, keiner wird dünner als ein Bildpunkt.
-import { BufferAttribute, Frustum, Group, InstancedBufferGeometry, Box3, Matrix4, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type PerspectiveCamera, type Node, type Texture } from "three/webgpu";
+import { BufferAttribute, Group, InstancedBufferGeometry, Box3, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type DataTexture, type PerspectiveCamera, type Node, type Texture } from "three/webgpu";
 import { cos, float, Fn, hash, instanceIndex, int, mix, positionGeometry, positionPrevious, pow, saturate, sin, smoothstep, texture, uint, uniform, uniformArray, varying, vec2, vec3 } from "three/tsl";
 import { as, tone, type Air, type F, type V2, type V3 } from "./air.ts";
-import { FIELD, heightAt, turfAt } from "./plan.ts";
+import { FIELD } from "./plan.ts";
 import type { Shade } from "./shade.ts";
-
-const TILE = 4, FULL = 2200, MOST = 900;
-/** Stufen nach Abstand bei 34° Bildwinkel (m): Halme je Kachel folgen aus `share` am nahen Rand */
-const LEVELS = [{ to: 7, segments: 7 }, { to: 16, segments: 4 }, { to: 40, segments: 2 }, { to: 400, segments: 1 }];
-const NEAR = 5.5, FALL = 1.32, LEAST = 0.012;
-const shareAt = (m: number) => Math.min(1, Math.max(LEAST, (NEAR / Math.max(m, NEAR)) ** FALL));
-const ZOOM = Math.tan((17 * Math.PI) / 180);
+import { bladesOf, createLawn, FALL, FULL, LEAST, LEVELS, MOST, NEAR, TILE, tiles } from "./turf.ts";
 
 function ribbon(segments: number): InstancedBufferGeometry {
   const points: number[] = [], index: number[] = [], g = new InstancedBufferGeometry();
@@ -26,16 +20,6 @@ function ribbon(segments: number): InstancedBufferGeometry {
   // Fester Kasten: Das Gras zeichnet vor dem Boden, den es verdeckt.
   g.boundingBox = new Box3(new Vector3(-1, 0, -1), new Vector3(1, 1, 1));
   return g;
-}
-
-type Tile = { x: number; z: number; box: Box3 };
-function tiles(): Tile[] {
-  const found: Tile[] = [];
-  for (let x = FIELD.x + TILE; x < FIELD.x + FIELD.width - TILE; x += TILE) for (let z = FIELD.z + TILE; z < FIELD.z + FIELD.depth - TILE; z += TILE) {
-    const highs = [0, 0.5, 1].flatMap((a) => [0, 0.5, 1].map((b) => heightAt(x + a * TILE, z + b * TILE))), turf = Math.max(...[0, 0.5, 1].flatMap((a) => [0, 0.5, 1].map((b) => turfAt(x + a * TILE, z + b * TILE, 9))));
-    if (turf > 0.02) found.push({ x, z, box: new Box3(new Vector3(x - 0.5, Math.min(...highs) - 0.2, z - 0.5), new Vector3(x + TILE + 0.5, Math.max(...highs) + turf * 1.5, z + TILE + 0.5)) });
-  }
-  return found;
 }
 
 /** Was für jeden Halm und jede Zeit gleich gerechnet wird: `bend` gibt Ort und Krümmung zu einer Windstärke. */
@@ -92,29 +76,25 @@ function bladeMaterial(air: Air, shade: Shade, ground: Texture, slots: ReturnTyp
   return m;
 }
 
-export function createGrass(air: Air, shade: Shade, ground: Texture) {
-  const places = Array.from({ length: MOST }, () => new Vector4()), slots = uniformArray(places, "vec4"), zoom = uniform(1), group = new Group(), all = tiles();
-  const material = bladeMaterial(air, shade, ground, slots, as<F>(zoom)), frustum = new Frustum(), projection = new Matrix4();
-  const levels = LEVELS.map(({ segments }, i) => { const mesh = new Mesh(ribbon(segments), material); mesh.frustumCulled = false; mesh.name = `gras-${i}`; mesh.userData = { per: 1, first: 0 }; group.add(mesh); return mesh; });
-  const stats = { tiles: 0, blades: 0, triangles: 0 };
+export function createGrass(air: Air, shade: Shade, ground: DataTexture) {
+  const places = Array.from({ length: MOST }, () => new Vector4()), slots = uniformArray(places, "vec4"), zoom = uniform(1), group = new Group(), lawn = createLawn(tiles(ground));
+  const material = bladeMaterial(air, shade, ground, slots, as<F>(zoom));
+  const levels = LEVELS.map((level) => { const mesh = new Mesh(ribbon(level.segments), material); mesh.frustumCulled = false; mesh.name = `gras-${level.from}`; mesh.userData = { per: bladesOf(level), first: 0 }; group.add(mesh); return mesh; });
   return {
-    group, stats,
+    group,
     update(camera: PerspectiveCamera) {
-      const scale = Math.tan((camera.fov * Math.PI) / 360) / ZOOM;
-      zoom.value = scale;
-      frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse.copy(camera.matrixWorld).invert()), camera.coordinateSystem);
-      const seen = all.flatMap((tile, id) => (frustum.intersectsBox(tile.box) ? [{ tile, id, m: tile.box.distanceToPoint(camera.position) * scale }] : [])).sort((a, b) => a.m - b.m).slice(0, MOST);
-      Object.assign(stats, { tiles: seen.length, blades: 0, triangles: 0 });
+      const now = lawn(camera);
+      zoom.value = now.zoom;
+      now.seen.forEach(({ tile, id }, n) => places[n]!.set(tile.x, tile.z, id, 0));
       let first = 0;
-      for (const [i, { to, segments }] of LEVELS.entries()) {
-        const end = seen.findIndex((s) => s.m >= to), last = end < 0 ? seen.length : end, mesh = levels[i]!, per = Math.ceil(FULL * shareAt(i ? LEVELS[i - 1]!.to : 0)), count = Math.max(0, last - first) * per;
-        for (let n = first; n < last; n++) places[n]!.set(seen[n]!.tile.x, seen[n]!.tile.z, seen[n]!.id, 0);
-        Object.assign(mesh.userData, { per, first });
-        mesh.visible = count > 0;
-        (mesh.geometry as InstancedBufferGeometry).instanceCount = count;
-        stats.blades += count; stats.triangles += count * (segments * 2 - 1);
-        first = Math.max(first, last);
-      }
+      levels.forEach((mesh, level) => {
+        let last = first;
+        while (now.seen[last]?.level === level) last++;
+        mesh.userData.first = first;
+        mesh.visible = last > first;
+        (mesh.geometry as InstancedBufferGeometry).instanceCount = (last - first) * (mesh.userData.per as number);
+        first = last;
+      });
     },
     dispose() { material.dispose(); for (const m of levels) m.geometry.dispose(); },
   };
