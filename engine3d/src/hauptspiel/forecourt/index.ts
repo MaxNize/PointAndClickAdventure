@@ -2,7 +2,7 @@
 // `vorplatz` und ist mit ihm zu sehen. Entwurf für das Urteil über die Eröffnung: Sobald Räume Himmel, Weite und Gras als
 // Daten kennen, entfällt dieser Ordner.
 import { Color, DirectionalLight, HemisphereLight, Mesh, PointLight, Vector3, type Material } from "three/webgpu";
-import type { SceneCamera } from "../../features/director/scene.ts";
+import { inRoom, type SceneCamera } from "../../features/director/scene.ts";
 import type { StageRoom } from "../../world/stageTypes.ts";
 import type { WorldContext } from "../../world/context.ts";
 import { school } from "./academy/index.ts";
@@ -44,8 +44,8 @@ function tidy({ group, targets }: StageRoom) {
   group.traverse((o) => { if (o.name === "beschriftung") o.visible = false; });
 }
 
-function build(ctx: WorldContext): Forecourt {
-  const { camera, stage } = ctx, room = stage.room(ROOM), clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade();
+function build(ctx: WorldContext, room: StageRoom): Forecourt {
+  const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade();
   const material = landMaterial(air, shade), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome()].map((g) => new Mesh(g, material)), sky = meshes[3]!;
   const light = lamps(ctx), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
   const cart = room.walkers.all.get(CART);
@@ -104,5 +104,4 @@ function build(ctx: WorldContext): Forecourt {
   return scene;
 }
 
-const NONE: SceneCamera = { update() {}, reset() {}, dispose() {} };
-export const createForecourt = (ctx: WorldContext): SceneCamera => (ctx.stage.rooms.has(ROOM) ? build(ctx) : NONE);
+export const createForecourt = (ctx: WorldContext): SceneCamera => inRoom(ROOM, (room) => build(ctx, room));

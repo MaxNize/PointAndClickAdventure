@@ -1,7 +1,7 @@
 // Box der Mutter: Cura hält sie von Anfang an vor sich, gibt sie Vita von Hand zu Hand, und Vita steckt sie ein. Die Arme beugen
 // sich zusätzlich zur Bewegung der Figur, Clips dafür gibt es nicht.
 import { BoxGeometry, MathUtils, Quaternion, Vector3, type Mesh, type Object3D } from "three/webgpu";
-import type { WorldContext } from "../../world/context.ts";
+import type { StageRoom } from "../../world/stage.ts";
 import { box, dress, join } from "../forecourt/shapes.ts";
 
 /** Dunkles Holz mit goldener Naht, dieselbe Linie wie unter dem Zitat */
@@ -41,8 +41,8 @@ type Hands = ReturnType<typeof createArms>;
 const GIVE = 1.7, STOW = 0.8;
 export type Holder = "mother" | "vita" | "none";
 
-export function createGift(ctx: WorldContext, mesh: Mesh, mother: Object3D, vita: Object3D) {
-  const arms: Record<"mother" | "vita", Hands> = { mother: createArms(mother), vita: createArms(vita) }, a = new Vector3(), b = new Vector3();
+export function createGift(room: Pick<StageRoom, "group">, mesh: Mesh, mother: Object3D, { root: vita, arms: hers }: { root: Object3D; arms: Hands }) {
+  const arms: Record<"mother" | "vita", Hands> = { mother: createArms(mother), vita: hers }, a = new Vector3(), b = new Vector3();
   /** 0: bei der Mutter, 1: bei Vita. `stowed` 1: eingesteckt */
   let given = 0, stowed = 0;
   const { smootherstep } = MathUtils;
@@ -61,7 +61,7 @@ export function createGift(ctx: WorldContext, mesh: Mesh, mother: Object3D, vita
       mesh.position.y += 0.05 * Math.sin(Math.PI * k) - 0.16 * smootherstep(stowed, 0, 1);
       mesh.rotation.y = MathUtils.lerp(mother.rotation.y, vita.rotation.y + Math.PI * 2 * Number(vita.rotation.y < 0), k);
       mesh.scale.setScalar(Math.max(1e-3, 1 - smootherstep(stowed, 0.25, 1)));
-      ctx.stage.room("vorplatz").group.worldToLocal(mesh.position);
+      room.group.worldToLocal(mesh.position);
     },
   };
 }

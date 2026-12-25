@@ -4,8 +4,9 @@ import { MathUtils, Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import { calmMotion } from "../../app/motion.ts";
 import type { Claim, Desk, Shot } from "../../features/director/desk.ts";
-import type { SceneCamera } from "../../features/director/scene.ts";
+import { inRoom, type SceneCamera } from "../../features/director/scene.ts";
 import type { WorldContext } from "../../world/context.ts";
+import type { StageRoom } from "../../world/stage.ts";
 import { goalAt, lifted } from "../../world/viewCamera.ts";
 import { ROOM } from "../forecourt/index.ts";
 import { valueAt } from "../opening/ride.ts";
@@ -19,8 +20,8 @@ import { ARRIVAL, stepAt } from "./score.ts";
 
 const CHAMBER = "zimmer", DOOR = "tuer-zimmer", SCENE = "ankunft";
 
-function build(ctx: WorldContext, desk: Desk): SceneCamera {
-  const { stage, camera } = ctx, { state } = ctx.host.runtime, room = stage.room(CHAMBER), light = createDoorLight(), gestures = createGestures(ctx, CHAMBER);
+function build(ctx: WorldContext, desk: Desk, room: StageRoom): SceneCamera {
+  const { stage, camera } = ctx, { state } = ctx.host.runtime, light = createDoorLight(), gestures = createGestures(ctx, CHAMBER);
   let run: { t: number; claim: Claim; released: boolean } | undefined, due = false;
   room.group.add(light.group);
   light.set({ level: 1, open: 0.5, feet: 1, night: 1 }); // sichtbar, damit das Vorwärmen sein Programm baut
@@ -78,5 +79,4 @@ function build(ctx: WorldContext, desk: Desk): SceneCamera {
     dispose() { off(); light.dispose(); },
   };
 }
-const NONE: SceneCamera = { update() {}, reset() {}, dispose() {} };
-export const createArrival = (ctx: WorldContext, desk: Desk): SceneCamera => (ctx.stage.rooms.has(CHAMBER) && ctx.stage.rooms.has(ROOM) ? build(ctx, desk) : NONE);
+export const createArrival = (ctx: WorldContext, desk: Desk): SceneCamera => inRoom(CHAMBER, (room) => build(ctx, desk, room));

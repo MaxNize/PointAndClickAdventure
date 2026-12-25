@@ -1,8 +1,9 @@
 // Lios gemalter Schatten im großen Gemälde. Die Farben der Landschaft sind gemalt und nehmen weder Licht noch Schatten an. Ohne
 // eigenen Schatten schwebte Lio darüber. Ein flacher Streifen (56 Dreiecke) dunkelt den Boden ab, weg von der gemalten Sonne.
 import { BufferAttribute, BufferGeometry, Mesh, MeshBasicNodeMaterial, type Object3D } from "three/webgpu";
-import type { WorldContext } from "../../world/context.ts";
+import type { RoomPart, WorldContext } from "../../world/context.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
+import type { StageRoom } from "../../world/stage.ts";
 
 /** Gemalte Sonne im Grundriss der Galerie (m), weit hinten über dem Weg (assets-src/fluchtpunkt/licht.ts) */
 const SUN = { x: 4.8, z: -39 };
@@ -34,8 +35,10 @@ function geometry(): BufferGeometry {
 
 /** `body`: Lio in der Welt */
 export function createPaintShadow({ stage }: Pick<WorldContext, "stage">, body: Object3D) {
-  const room = stage.rooms.get("galerie");
-  if (!room?.world.annex) return { update() {}, dispose() {} };
+  return { room: (room: StageRoom): RoomPart | undefined => (room.id === "galerie" && room.world.annex ? shadowIn(room, stage, body) : undefined) };
+}
+
+function shadowIn(room: StageRoom, stage: Pick<WorldContext["stage"], "active">, body: Object3D): RoomPart {
   const material = new MeshBasicNodeMaterial({ color: COLOR, vertexColors: true, transparent: true, depthWrite: false });
   const mesh = new Mesh(geometry(), material);
   mesh.name = "gemalter-schatten";
