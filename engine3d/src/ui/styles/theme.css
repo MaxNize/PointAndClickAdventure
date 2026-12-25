@@ -30,7 +30,7 @@ dialog:modal { max-width: var(--area-w); max-height: var(--area-h); }
 .game3d > .room { position: absolute; inset: 0; }
 
 /* Balken für Inszenierungen, `--letterbox` 0 bis 1 aus ViewState */
-.game3d::before, .game3d::after { content: ""; position: absolute; left: 0; right: 0; height: calc(var(--letterbox, 0) * 11%); background: #000; pointer-events: none; }
+.game3d::before, .game3d::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; height: calc(var(--letterbox, 0) * 11%); background: #000; pointer-events: none; }
 .game3d::before { top: 0; }
 .game3d::after { bottom: 0; }
 

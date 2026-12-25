@@ -42,6 +42,11 @@ export const FLOORS: BlockSet = {
     scaled(modes(r, [[between(rng, 1750, 1950), 0.5, 0.009], [between(rng, 3300, 3700), 0.45, 0.006], [between(rng, 5400, 6000), 0.25, 0.0035]]), heel ? 0.9 : 0.5),
     scaled(puff(r, rng, 0.05, [1600, 8000], 0.0005, heel ? 0.005 : 0.013), 0.45),
   ]),
+  "boden-kies": floor("Schritt auf festgetretenem Kies: Körner knirschen unter der Sohle", 0.26, (r, rng, heel) => {
+    const crunch = new Float32Array(Math.round(0.14 * r));
+    for (let i = 0; i < 12; i++) mix(crunch, r, puff(r, rng, 0.02, [1200, between(rng, 3200, 9000)], 0.0006, between(rng, 0.0015, 0.006)), between(rng, 0, heel ? 0.055 : 0.1), between(rng, 0.2, 0.7));
+    return [scaled(thud(r, 120, between(rng, 66, 80), 0.028), 0.6), crunch];
+  }),
   "boden-teppich": floor("Schritt auf dickem Teppich, fast nur ein weicher Druck", 0.13, (r, rng) => [
     scaled(filter(thud(r, 110, between(rng, 62, 74), 0.03), r, "low", 220), 0.9),
     scaled(puff(r, rng, 0.12, [250, 1500], 0.012, 0.022), 0.4),

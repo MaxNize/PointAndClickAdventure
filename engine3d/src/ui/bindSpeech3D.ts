@@ -1,13 +1,16 @@
 // Sprechblase über der 3D-Szene. Text, Farbe und Ende kommen aus dem Kern wie im Original (bindSpeech.ts der Engine),
 // die Lage aus dem Kopf der Figur, neu in jedem Bild, weil sich auch die Kamera bewegt. Solange die Uhr steht, wartet sie.
 import type { SpeechLine } from "@engine/core/speech/speech.ts";
+import { blocksIn, freePlace, headsOf } from "./bubbleRoom.ts";
 import { playArea } from "../app/playArea.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
-import { BUBBLE, bubblePlace, bubbleScale, tailAt } from "./project.ts";
+import { BUBBLE, bubbleScale, tailAt, type Block } from "./project.ts";
 
 export type SpeechScene = {
   /** Punkt über dem Kopf des Akteurs im Fenster. Fehlt er, weil der Kopf hinter der Kamera ist, bleibt eine schon gezeigte Blase stehen. Eine neue steht unten in der Mitte und bleibt dort bis zum Ende des Satzes, auch wenn die Kamera weiterfährt. */
   headAt(actor: string): { x: number; y: number } | undefined;
+  /** Dasselbe für die Köpfe aller anderen Figuren im Bild. Die Blase hält sie frei. */
+  headsBeside?(actor: string): { x: number; y: number }[];
   onFrame(listener: () => void): () => void;
 };
 
@@ -28,7 +31,7 @@ function showLine(bubble: HTMLElement, line: SpeechLine | undefined, name: strin
 
 export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: SpeechScene): () => void {
   const { runtime } = host;
-  let line: SpeechLine | undefined, size = { width: 0, height: 0 }, sized = "", below: SpeechLine | undefined;
+  let line: SpeechLine | undefined, size = { width: 0, height: 0 }, sized = "", below: SpeechLine | undefined, blocks: Block[] = [];
   const place = () => {
     if (!line || bubble.hidden) return;
     const view = playArea.now, key = `${view.width}x${view.height} ${line.text}`, seen = line === below ? undefined : scene.headAt(line.actor);
@@ -41,12 +44,10 @@ export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: Spee
       bubble.style.fontSize = `${BUBBLE.font * scale}px`;
       bubble.style.maxWidth = `${BUBBLE.maxWidth * scale}px`;
       size = { width: bubble.offsetWidth, height: bubble.offsetHeight };
+      blocks = blocksIn(bubble.parentElement);
       sized = key;
     }
-    // Rand ringsum, oben etwas mehr für das Namensschild
-    const edge = 14 * bubbleScale(view) + 6, roof = edge + 22 * bubbleScale(view);
-    const at = bubblePlace({ x: head.x - edge, y: head.y - roof }, size, { width: view.width - 2 * edge, height: view.height - edge - roof });
-    const left = at.left + edge, top = at.top + roof;
+    const { left, top } = freePlace(head, size, headsOf(scene, line.actor, seen), blocks, view);
     bubble.style.transform = `translate(${left}px, ${top}px)`;
     // Die Spitze zeigt auf den Kopf. Steht er außerhalb des Fensters oder neben der Blase, zeigt sie nirgendwohin.
     const tail = seen && tailAt(head, { left, top }, size);

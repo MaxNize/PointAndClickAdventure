@@ -74,5 +74,6 @@ Alle Klänge rechnet der Code (`src/features/sound/blocks`), es gibt keine Tonda
 - **Höchstmenge erreicht:** `<ziel>-<verb>-voll` ersetzt das Geräusch des Griffs, wenn der Kern den Gegenstand ablehnt (`hotspot-spender-use-voll`).
 - **Offener Durchgang:** Türen mit `open` in `base.json` haben kein `tuer-auf` und `tuer-zu`.
 - **Bewegung und Schlag:** Beginnt ein Geräusch mit einer Bewegung, steckt die Verzögerung im Baustein (`schalter-schlag`: 0,33 s, `schachtklappe`: Riegel bei 0 s, Klappe bei 0,34 s). `rooms.test.ts` vergleicht mit den Federn und Takten der Assets.
+- **Klang aus einer Szene:** Kameraszenen eines Spiels stellen Dauerklänge ein und rufen einzelne Geräusche über `soundBoard` (`src/features/sound/board.ts`): `lead` für Anteile je Dauerklang und den Ort des Hörers, `play` für ein Geräusch, `hush` nach einem Sprung. Baustein und Lautstärke stehen auch hier in `sounds.json`. Schlüssel mit der Vorsilbe `szene-` gehören allein der Szene, ein solcher Dauerklang schweigt ohne sie.
 - **Pegel:** `npm run check -- klang` mischt jeden Raum im `OfflineAudioContext`, alles gleichzeitig. Bei Lautstärke 0,7 darf die Begrenzung nicht eingreifen.
 - **Bedienung:** `ctx.settings.set({ muted, volume, music })`, `volume` von 0 bis 1. Alle drei bleiben über einen Neustart erhalten. Vor dem ersten Klick gibt es keinen Ton.

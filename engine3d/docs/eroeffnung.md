@@ -1,6 +1,6 @@
 # Eröffnung des Hauptspiels
 
-Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, eine einzige Einstellung ohne Schnitt. Sie läuft in Echtzeit in der Engine, nie als Video. Stand: Entwurf in Grau. Er zeigt Rhythmus, Kamera und Umrisse. Oberflächen und Klang fehlen noch.
+Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, eine einzige Einstellung ohne Schnitt. Sie läuft in Echtzeit in der Engine, nie als Video. Stand: Entwurf in Grau. Er zeigt Rhythmus, Kamera und Umrisse. Oberflächen fehlen noch.
 
 **Code:** `src/hauptspiel/`, geladen über `@game` ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)). Der Raum selbst besteht nur aus JSON: `hauptspiel/content/rooms/vorplatz` und `hauptspiel/world3d/vorplatz`.
 
@@ -14,6 +14,8 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren |
 | `opening/tread.ts` | Stoß im Bild, wenn ein Fuß nahe der Linse aufsetzt |
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
+| `farewell/` | Abschied, Kapitelname, Ankunft im Zimmer, siehe unten |
+| `sound/` | Klang der Fahrt, des letzten Blicks und der Ankunft, siehe unten |
 | `forecourt/` | Kulisse: Gelände, Himmel, Gras, Incendium, Akademie, Licht |
 
 ## Ablauf
@@ -51,12 +53,55 @@ Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad),
 
 ## Abschied
 
-Der Abschied besteht nur aus JSON, mit den Kameras der Gespräche. Eine eigene Inszenierung fehlt noch.
+Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es aussieht, in `farewell/`. Der Spieler bestimmt das Tempo, die Kamera schneidet bis zum Schluss nie.
 
-1. Ein Klick auf Cura startet `cura-abschied`, `box-geben`, `cura-box`, `cura-antwort`, `gutta-kommt` und `gutta-abholung`. Gespräche geht man Zeile für Zeile durch, Zwischensequenzen überspringt ein Klick ganz. Danach liegt `box-der-mutter` in der Tasche.
-2. Der Satz zur Box ist die erste Zeile von `cura-box.json` und lässt sich dort allein tauschen.
-3. Ein Klick auf Professor Gutta oder den Weg startet `erster-schnitt` (Cura fragt „Hast du alles?“, beide winken) und danach mit einem Schnitt das Zimmer.
-4. Im Zimmer läuft einmal `ankunft`: Gutta wartet draußen. Am Abend steht die Box dort, deshalb verlässt sie dann die Tasche.
+| Teil | Was man sieht |
+|---|---|
+| `cura-abschied` | Zweierbild, das Incendium steht genau zwischen beiden. Cura hält die Box schon seit der Ankunft |
+| `box-geben`, `cura-box`, `cura-antwort` | näher heran, die Box geht von Hand zu Hand |
+| `gutta-kommt`, `gutta-abholung` | Vita steckt die Box ein, die Kamera gleitet zurück, vor der Akademie tritt Gutta ins Bild |
+| frei | Ein Klick auf Gutta oder den Weg startet den letzten Blick |
+| `erster-schnitt` (15,4 s) | Die Kamera bleibt bei der Mutter. Gutta und Vita gehen, Cura tritt vor die Sonne und ruft „Hast du alles?“, beide winken. Dann der Kapitelname |
+| harter Schnitt | der erste des Spiels, auch der Name bricht ab |
+| `ankunft` (11,5 s) | Dunkel, der Lichtspalt unter der Zimmertür liegt genau auf der Linie des Namens. Zwei Schatten treten davor, die Tür geht auf, die Kamera zieht gerade zurück ins Zimmer |
+
+| Datei in `farewell/` | Inhalt |
+|---|---|
+| `score.ts` | alle Ansichten (`SHOTS`), Wege und Zeiten als Daten |
+| `glide.ts` | gleitende Kamera: Eine neue Ansicht wächst über die alte, Tempo und Beschleunigung bleiben stetig |
+| `index.ts`, `arrival.ts` | Vorplatz und Zimmer: führen Kamera, Figuren und Tür nach diesen Daten |
+| `box.ts`, `doorLight.ts`, `chapter.ts` | Box samt Armen, Licht an der Tür, Kapitelname |
+
+- **Satz zur Box:** die erste Zeile von `cura-box.json`, allein tauschbar.
+- **Zeiten:** `erster-schnitt.json` und `ankunft.json` warten so lange, wie `score.ts` vorgibt, der Test vergleicht beide.
+- **Gemeinsam gehen:** `walkTo` hält eine Sequenz an, deshalb führt die Szene die Körper selbst. Der Kern kennt nur ihren Platz davor und danach.
+- **Dunkel im Zimmer** ist nur die Belichtung. Das Licht des Raums bleibt unberührt.
+- **Überspringen:** Ein Klick beendet die laufende Sequenz, danach steht alles am Ziel. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
+
+`farewell.test.ts` prüft die Kamera für jedes Klicktempo (höchstens 2 m/s², 12° je Sekunde), die Wege, die Zeiten und die Lage des Lichtspalts.
+
+## Klang
+
+Keine Musik. Klang führt den Blick und trägt die Stille, er kommentiert nicht. Bausteine: `src/features/sound/blocks/journey.ts`, Lautstärken: `hauptspiel/world3d/{vorplatz,zimmer}/sounds.json`, Ablauf: `src/hauptspiel/sound/`.
+
+| Wann | Was man hört |
+|---|---|
+| Titel | nichts. Mit dem Klick beginnt dünner Wind |
+| Zitat | Sechs Füße ticken trocken und nah wie ein Insekt auf Papier |
+| Anfahrt | Der Wind wird weit, Gras rauscht und streift am Ohr vorbei. Das Ticken wird tiefer und geht in Tritte aus Holz, Leder und Eisen über, allein nach dem Abstand der Linse |
+| unter dem Bauch | Tritte links und rechts, Knarren von oben, Wind gedämpft |
+| am Fenster | fast still: nur das Holz von innen |
+| Ankunft | Eine ferne Glocke lenkt den Blick zur Akademie. Das Gefährt kniet sich mit einem Seufzen hin, eine Tür, zwei Paar Schritte im Kies |
+| Platz | Wind, Gras, abkühlendes Blech |
+| Box | Stoff und Finger auf Holz, in dem Augenblick, in dem sie die Hände wechselt |
+| letzter Blick | Der Wind wird breiter, unter dem Kapitelnamen wächst ein Ton, die Glocke schlägt ein zweites Mal |
+| harter Schnitt | bricht Wind, Ton und Glocke mitten im Klang ab |
+| Zimmer | Stille, Schritte vor der Tür, Klinke, Tür |
+
+- **Das Incendium summt** kaum hörbar und völlig gleichmäßig. Kein Puls und kein Atem: Nichts darf andeuten, dass es lebt. Ein Test wacht darüber.
+- **Überspringen** bricht ab, was gerade klingt, und holt nichts nach. `M` schaltet den Ton auch in der Fahrt stumm, ohne sie zu überspringen.
+
+`src/hauptspiel/sound/sound.test.ts` prüft Übergänge, Schnitt und Namen.
 
 ## Ansehen
 
@@ -64,9 +109,13 @@ Der Abschied besteht nur aus JSON, mit den Kameras der Gespräche. Eine eigene I
 
 ```bash
 node tools/shots/eroeffnung.mjs --film eroeffnung.webm --bogen bogen.jpg
+node tools/shots/eroeffnung.mjs --film zeigen.webm --size 1920x1080 --rate 7M --query "gfx=output:1080p,upscale:native"
+node tools/shots/eroeffnung.mjs --film eroeffnung.webm --ton eroeffnung.wav
 node tools/shots/eroeffnung.mjs --at 24.4,30.2,54.5 --spalten 3
 ```
 
 ## Kulisse
 
 Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forecourt/` sie im Code des Spiels und hängt sie an den Raum `vorplatz`. Solange dieser Raum gilt, reicht die Kamera 1200 m weit, die Verdeckung ist aus und Figuren stehen im Gegenlicht. Sobald Räume das als Daten können, entfällt der Ordner.
+
+**Akademie** (`forecourt/academy/`): Bausteine in `kit.ts`, Zusammenstellung in `index.ts`. Links der Sternenturm als höchster Punkt wie im Storyboard, in der Mitte eine Kuppel in der Form eines Destillierhelms, deren Rohr in den alten Bergfried führt, rechts die Werkstätten, dahinter drei Reihen im Dunst. Rauch mischt sich den Himmel selbst hinein und darf deshalb nur vor freiem Himmel stehen.

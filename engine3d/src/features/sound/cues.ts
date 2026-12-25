@@ -4,6 +4,7 @@ import type { Room } from "@engine/core/schema/index.ts";
 import { allDrives } from "../../world/roomChecks.ts";
 import type { RoomDrives } from "../../world/drives.ts";
 import type { Room3D, SoundDef } from "../../world/schema.ts";
+import { SCENE_KEY } from "./board.ts";
 import { BLOCKS, blockOf, type Block } from "./blocks/index.ts";
 
 export type Cue = { key: string; def: SoundDef; block: Block };
@@ -82,7 +83,7 @@ export function checkCues(room: Room3D, def: Room, known: KnownNames): string[] 
   }
   const targets = [...Object.keys(def.hotspots ?? {}), ...(def.items ?? []).map((i) => i.item), ...(def.characters ?? []).map((c) => c.character)];
   const items = [...known.items];
-  const names = new Set([DOOR_OPEN, DOOR_SHUT, PICK_UP, ...items.map((i) => `${PICK_UP}-${i}`), ...known.cutscenes, ...known.animations,
+  const names = new Set([DOOR_OPEN, DOOR_SHUT, PICK_UP, ...items.map((i) => `${PICK_UP}-${i}`), ...known.cutscenes, ...known.animations, ...[...cues.named.keys()].filter((k) => k.startsWith(SCENE_KEY)),
     ...targets, ...targets.flatMap((t) => ["use", "take", "open", ...items].flatMap((h) => [`${t}-${h}`, `${t}-${h}-${FULL}`]))]);
   for (const key of cues.named.keys()) if (!names.has(key)) out.push(`${key}: erklingt nie. Es fehlt „at“, ein Drive { "do": "sound", "sound": "${key}" } oder ein Name aus der Liste im README, „Klang“`);
   // Eigene Phasen für den Klang spiegeln die eines Asset-Pakets. Laufen sie auseinander, sitzt der Schlag nicht mehr.

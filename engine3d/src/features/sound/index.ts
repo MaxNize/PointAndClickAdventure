@@ -7,23 +7,27 @@ import type { Feature } from "../../world/context.ts";
 import { doorBetween } from "../../world/doors.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import { createBank } from "./bank.ts";
+import { soundBoard, type Note } from "./board.ts";
 import { cueFor, DOOR_OPEN, DOOR_SHUT, interactionNames, passed, PICK_UP, planRoom, turnsOf, type Cue, type RoomCues } from "./cues.ts";
 import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
-import { isMuteKey, keepSettings, loudness } from "./store.ts";
+import { isMuteKey, keepSettings, loudness, wakes } from "./store.ts";
 
-type RoomState = { room: StageRoom; cues: RoomCues; voices: Map<string, Voice>; turns: Map<string, number>; on: Map<string, boolean>; hall: boolean };
+type RoomState = { room: StageRoom; cues: RoomCues; voices: Map<string, Voice>; /** Eingestellte Lautstärke je Dauerklang */ gains: Map<string, number>; turns: Map<string, number>; on: Map<string, boolean>; hall: boolean };
 /** Andere Figuren treten leiser auf als Lio */
 const OTHERS = 0.6;
 /** Mitte zwischen Kamera und Lio: Was Lio erreicht, wird lauter, die Richtung bleibt die des Bildes. */
 const EAR = 0.45, HEAD = 1.5;
 
+type How = Pick<Note, "gain" | "rate" | "delay">;
+const tuned = ({ def }: Cue, n: number, { gain = 1, rate = 1, delay = 0 }: How = {}) => ({ gain: def.gain * gain, delay, rate: rate * (1 + (((n * 5) % 7) - 3) * 0.008) });
+
 const sound: Feature = (ctx) => {
   const { stage, settings, events, host } = ctx, { runtime } = host;
   const bank = createBank(), floorAt = createFloorFinder();
   const rooms = new Map<string, RoomState>([...stage.rooms.values()].map((room) => [room.id, {
-    room, cues: planRoom(room.world), voices: new Map(), turns: new Map(), on: new Map(), hall: false,
+    room, cues: planRoom(room.world), voices: new Map(), gains: new Map(), turns: new Map(), on: new Map(), hall: false,
   }]));
   let mixer: Mixer | undefined, fresh = true, count = 0;
   /** In diesem Bild wurde ein Gegenstand abgelehnt, weil die Höchstmenge erreicht ist. */
@@ -36,7 +40,7 @@ const sound: Feature = (ctx) => {
 
   const hearing = createHearing(stage);
   /** Einmal abspielen. `at` geht vor dem Ort aus sounds.json. */
-  const strike = (r: RoomState, cue: Cue | undefined, at?: Vector3, gain = 1) => {
+  const strike = (r: RoomState, cue: Cue | undefined, at?: Vector3, how?: How) => {
     const heard = hearing.of(r.room.id);
     if (!mixer || !cue || heard === "off") return;
     const clips = bank.get(cue.def.sound);
@@ -46,9 +50,10 @@ const sound: Feature = (ctx) => {
     if (heard === "shut" && !at && !o) return;
     const n = count++;
     // Fassung und Tonhöhe wechseln der Reihe nach statt zufällig, damit ein Durchlauf wiederholbar klingt.
-    mixer.play(r.room.id, clips[n % clips.length]!, { gain: cue.def.gain * gain, rate: 1 + (((n * 5) % 7) - 3) * 0.008, at: at ?? (o && centerOf(o)) });
+    return mixer.play(r.room.id, clips[n % clips.length]!, { ...tuned(cue, n, how), at: at ?? (o && centerOf(o)) });
   };
   const active = () => rooms.get(stage.active.id)!;
+  const called = ({ key, at, ...how }: Note) => strike(active(), active().cues.named.get(key), at && new Vector3(at.x, at.y, at.z), how);
   const headOf = (key: string) => { const a = ctx.actor(key); return a && a.root.position.clone().setY(a.root.position.y + 1); };
 
   /** Das Mischpult steht stumm bereit, sobald beim Laden Zeit ist: Es holt den Tonausgang des Rechners, das dauert bis zu einer halben Sekunde und fiele sonst in den Klick auf „Eintreten“. */
@@ -64,16 +69,16 @@ const sound: Feature = (ctx) => {
     mixer.setMusic(settings.values.music ? 1 : 0, 0);
     void audio.resume();
   }
-  const onKey = (e: KeyboardEvent) => { if (isMuteKey(e)) settings.set({ muted: !settings.values.muted }); };
+  const onKey = (e: KeyboardEvent) => { if (wakes(e)) start(); if (isMuteKey(e)) settings.set({ muted: !settings.values.muted }); };
   const onVisible = () => { const audio = mixer?.ctx as AudioContext | undefined; if (audio) void (document.hidden ? audio.suspend() : audio.resume()); };
   window.addEventListener("pointerdown", start, true);
-  window.addEventListener("keydown", onKey);
+  window.addEventListener("keydown", onKey, true);
   document.addEventListener("visibilitychange", onVisible);
 
   const offs = [
     keepSettings(settings, localStorage),
     settings.subscribe(() => { mixer?.setMaster(loudness(settings.values)); mixer?.setMusic(settings.values.music ? 1 : 0); }),
-    events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors, world), world, actor === PLAYER ? 1 : OTHERS); }),
+    events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors, world), world, { gain: actor === PLAYER ? 1 : OTHERS }); }),
     events.on("interactionStarted", ({ target, verb, item }) => { const r = active(); strike(r, cueFor(r.cues, ...interactionNames(target, item ?? verb, full))); }),
     runtime.events.on("error", ({ code }) => { if (code === "inventory.quest-limit") full = true; }),
     events.on("transit", (e) => {
@@ -96,6 +101,11 @@ const sound: Feature = (ctx) => {
   ];
   const bag = new Map(runtime.state.inventory);
 
+  /** Laufenden Dauerklang nachstellen. Was sich nicht ändert, bleibt in Ruhe, sonst wäre jede langsame Einblendung nach einem Bild vorbei. */
+  function follow(r: RoomState, { key, def }: Cue, voice: Voice, gain: number, level: number) {
+    if (def.phase !== undefined || Math.abs(gain - r.gains.get(key)!) > 1e-4) { voice.setGain(gain, 0.1); r.gains.set(key, gain); }
+    if (def.phase !== undefined) voice.setRate(0.55 + 0.45 * level);
+  }
   function loops(r: RoomState, heard: Hearing) {
     const { drives } = r.room, music = r.cues.music;
     for (const cue of music ? [...r.cues.loops, music] : r.cues.loops) {
@@ -103,24 +113,26 @@ const sound: Feature = (ctx) => {
       const isMusic = cue === music, o = isMusic ? undefined : objectOf(r.room, cue);
       const through = heard === "open" || (heard !== "off" && o !== undefined);
       const level = cue.def.phase === undefined ? 1 : drives.phase(cue.def.phase).level;
-      const gain = through && drives.isOn("sounds", cue.key) ? cue.def.gain * level : 0;
+      const gain = through && drives.isOn("sounds", cue.key) ? cue.def.gain * level * soundBoard.level(cue.key) : 0;
       const voice = r.voices.get(cue.key);
       if (voice && gain < 1e-3) { voice.stop(hearing.fade(isMusic ? 2.5 : 0.6)); r.voices.delete(cue.key); continue; }
-      if (voice) { if (cue.def.phase !== undefined) { voice.setGain(gain, 0.1); voice.setRate(0.55 + 0.45 * level); } continue; }
+      if (voice) { follow(r, cue, voice, gain, level); continue; }
+      r.gains.set(cue.key, gain);
       const clip = gain >= 1e-3 ? bank.get(cue.def.sound)?.[0] : undefined;
       if (clip) r.voices.set(cue.key, mixer!.play(r.room.id, clip, { gain, loop: true, fadeIn: isMusic ? 4 : 0.8, music: isMusic, ...(o ? { at: centerOf(o) } : {}), ...(cue.def.phase === undefined ? {} : { rate: 0.55 + 0.45 * level }) }));
     }
   }
 
   const ear = new Vector3(), look = new Vector3();
+  function listen(m: Mixer) {
+    const player = soundBoard.atCamera ? undefined : ctx.actor(PLAYER)?.root.position;
+    ear.copy(ctx.camera.position);
+    if (player) ear.lerp(look.copy(player).setY(player.y + HEAD), EAR);
+    m.setListener(ear, ctx.camera.getWorldDirection(look));
+  }
   return {
     update() {
-      const player = ctx.actor(PLAYER)?.root.position;
-      if (mixer) {
-        ear.copy(ctx.camera.position);
-        if (player) ear.lerp(look.copy(player).setY(player.y + HEAD), EAR);
-        mixer.setListener(ear, ctx.camera.getWorldDirection(look));
-      }
+      if (mixer) listen(mixer);
       // Höchstens ein Nachhall je Bild, alle fünf zugleich hielten es rund 100 ms an.
       if (ready) for (const r of order) {
         const clip = !r.hall && r.cues.hall ? bank.get(r.cues.hall.def.sound)?.[0] : undefined;
@@ -142,13 +154,14 @@ const sound: Feature = (ctx) => {
         mixer.setHearing(r.room.id, heard, hearing.seconds);
         loops(r, heard);
       }
+      soundBoard.flush(mixer?.ctx.currentTime, called);
       fresh = full = false;
       hearing.done();
     },
     dispose() {
       offs.forEach((off) => off());
       window.removeEventListener("pointerdown", start, true);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
       document.removeEventListener("visibilitychange", onVisible);
       bank.dispose();
       clearTimeout(early);

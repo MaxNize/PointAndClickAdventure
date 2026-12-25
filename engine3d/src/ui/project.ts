@@ -16,6 +16,29 @@ export function bubblePlace(head: { x: number; y: number }, bubble: Size, view: 
   };
 }
 
+export type Block = { left: number; right: number; top: number; bottom: number };
+/** Weicht Knöpfen und Inventar seitlich zur Bildmitte aus. Auf den letzten `RAMP` Einheiten darunter gleitet die Blase schon hinüber, sonst spränge sie, wenn die Kamera fährt. */
+const RAMP = 48;
+export function clearOf(at: { left: number; top: number }, bubble: Size, blocks: readonly Block[], view: Size): { left: number; top: number } {
+  const unit = bubbleScale(view), gap = BUBBLE.gap * unit;
+  const left = blocks.reduce((x, b) => {
+    const right = b.left + b.right > view.width, want = right ? Math.min(x, b.left - gap - bubble.width) : Math.max(x, b.right + gap), near = clamp((b.bottom + gap - at.top) / (RAMP * unit) + 1, 0, 1);
+    return x + (want - x) * near * near * (3 - 2 * near);
+  }, at.left);
+  return { left: clamp(left, 0, Math.max(0, view.width - bubble.width)), top: at.top };
+}
+
+/** Hebt die Blase über Köpfe neben dem Sprecher, höchstens um `LIFT` Einheiten: Wer weit darüber steht, zählt nicht. Der Hub wächst mit der Überdeckung, damit nichts springt. */
+const LIFT = 90, WIDE_HEAD = 90, SOFT = 40;
+export function overHeads(at: { left: number; top: number }, bubble: Size, heads: readonly { x: number; y: number }[], view: Size): { left: number; top: number } {
+  const unit = bubbleScale(view), half = WIDE_HEAD * unit;
+  const lift = heads.reduce((most, { x, y }) => {
+    const need = at.top + bubble.height + (BUBBLE.gap / 2) * unit - y, over = Math.min(at.left + bubble.width, x + half) - Math.max(at.left, x - half);
+    return need > LIFT * unit ? most : Math.max(most, need * clamp(over / (SOFT * unit), 0, 1));
+  }, 0);
+  return { left: at.left, top: Math.max(0, at.top - lift) };
+}
+
 /** Stelle der Spitze ab der linken Kante, `undefined`, wenn der Kopf nicht unter der Blase liegt. */
 export function tailAt(head: { x: number; y: number }, at: { left: number; top: number }, bubble: Size): number | undefined {
   const x = head.x - at.left, edge = Math.min(28, bubble.width / 4);

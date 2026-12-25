@@ -41,9 +41,10 @@ export async function startServer() {
 export const launch = (args = []) => chromium.launch({ channel: process.env.SHOT_CHANNEL ?? "chromium", headless: true, args: ["--enable-webgpu-developer-features", ...args] });
 
 /** Ohne `width` gilt die Größe des Browserfensters. Öffnet eine Seite, sammelt Fehler und wartet, bis sie über `window.__k3d` bereit meldet. `requests`: Pfade aller Anfragen, auch der späteren. `performance` in der Seite hört nach 250 auf, das sind schon die Module. */
-export async function openPage(browser, url, { width, height, timeout = 60_000 }) {
+export async function openPage(browser, url, { width, height, timeout = 60_000, prepare = undefined }) {
   const page = await browser.newPage({ viewport: null, ...(width && { viewport: { width, height }, deviceScaleFactor: 1 }) });
   const errors = [], notes = [], requests = [];
+  await prepare?.(page);
   page.on("request", (r) => requests.push(new URL(r.url()).pathname));
   page.on("console", (m) => {
     const text = m.text();
