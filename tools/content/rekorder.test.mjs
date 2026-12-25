@@ -266,6 +266,35 @@ test("FA-DEV-11: inspect und skip während des Laufens: Speichern erlaubt, 0 abw
   assert.deepEqual(rec.walkthrough.steps.map((s) => s.do), ["interact", "walkTo", "inspect", "skip"]);
 });
 
+test("FA-G-01: craft auf dem Weg steht vor dem laufenden Schritt, dessen Aktion den Gegenstand schon abfragt: 0 abweichende Felder", () => {
+  const files = demoFiles();
+  const { verbs } = files["content/rooms/foyer/room.json"].hotspots["hotspot-brunnen"];
+  verbs.look = [{ type: "setFlag", flag: "gelernt" }];
+  verbs.use = [{ type: "if", cond: { hasItem: "leim" }, then: [{ type: "setFlag", flag: "geklebt" }] }];
+  files["content/items/leim/item.json"] = { schemaVersion: 1, id: "leim", name: "Leim", description: "Klebt.", type: "alchemie" };
+  files["content/recipes/leim.json"] = {
+    schemaVersion: 1, id: "leim", name: "Leim", result: "leim", unlockedBy: "gelernt", ingredients: ["Harz"], summary: "Verbindet.", page: 1,
+  };
+  const session = live(files);
+  const { rt, frames, wait } = session;
+  const brunnen = (verb) => ({ type: "interact", target: "hotspot-brunnen", verb });
+  ok(rt.dispatch(brunnen("look")));
+  wait();
+  ok(rt.dispatch({ type: "walkTo", point: [1700, 760] }));
+  wait();
+  ok(rt.dispatch(brunnen("use")));
+  frames(5);
+  assert.equal(walking(rt), true);
+  ok(rt.dispatch({ type: "craft", recipe: "leim" }));
+  frames(2);
+  ok(rt.dispatch({ type: "craft", recipe: "leim" }));
+  wait();
+  const { diff, rec } = replay(session, { complete: false });
+  assert.deepEqual(diff, []);
+  assert.deepEqual(rec.walkthrough.steps.map((s) => s.do), ["interact", "walkTo", "craft", "craft", "interact"]);
+  assert.ok(rt.state.flags.has("geklebt"), "die Aktion lief, craft hat sie nicht verworfen");
+});
+
 test("FA-E-20: skip mit line zeichnet der Rekorder nicht auf, der Lösungsweg führt trotzdem zum selben Zustand", () => {
   const session = itemSession([{ type: "face", facing: "left" }]);
   const { rt, wait } = session;

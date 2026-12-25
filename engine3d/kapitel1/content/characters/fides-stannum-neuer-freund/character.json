@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "fides-stannum-neuer-freund",
+  "name": "Fides Stannum",
+  "height": 326,
+  "speed": 189,
+  "textColor": "#ffcf6b",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

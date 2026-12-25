@@ -13,8 +13,8 @@ export type Walkthrough = { schemaVersion: 1; steps: WalkthroughStep[] };
 type StepFields = Record<string, unknown>;
 
 /**
- * `do` → Befehl. Wie in ablauf.md: `interact`, `exit`, `useItem`, `combine`, `choose`, `walkTo`, dazu `inspect` und
- * `skip`, je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
+ * `do` → Befehl. Wie in ablauf.md: `interact`, `exit`, `useItem`, `combine`, `choose`, `walkTo`, `craft`, dazu
+ * `inspect` und `skip`, je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
  */
 const COMMANDS: Record<string, (s: StepFields) => unknown> = {
   interact: (s) => ({ type: "interact", target: s.target, verb: s.verb }),
@@ -24,6 +24,7 @@ const COMMANDS: Record<string, (s: StepFields) => unknown> = {
   choose: (s) => ({ type: "choose", option: s.option }),
   walkTo: (s) => ({ type: "walkTo", point: [s.x, s.y] }),
   inspect: (s) => ({ type: "inspect", item: s.item }),
+  craft: (s) => ({ type: "craft", recipe: s.recipe }),
   skip: () => ({ type: "skip" }),
 };
 
@@ -39,6 +40,7 @@ const STEPS: { [K in Command["type"]]?: (c: Extract<Command, { type: K }>) => Wa
   choose: (c) => ({ do: "choose", option: c.option }),
   walkTo: (c) => ({ do: "walkTo", x: c.point[0], y: c.point[1] }),
   inspect: (c) => ({ do: "inspect", item: c.item }),
+  craft: (c) => ({ do: "craft", recipe: c.recipe }),
   skip: () => ({ do: "skip" }),
 };
 
@@ -46,14 +48,13 @@ const show = (v: unknown) => JSON.stringify(v);
 
 export type ToCommandResult = { ok: true; command: unknown } | { ok: false; message: string };
 
-/** Befehl zum Schritt. Ein unbekanntes `do` (z. B. `craft`, das noch keinen Befehl hat) liefert eine Meldung. */
+/** Befehl zum Schritt. Ein unbekanntes `do` liefert eine Meldung. */
 export function toCommand(step: unknown): ToCommandResult {
   const kind = (step as StepFields | undefined)?.do;
   const map = typeof kind === "string" && Object.hasOwn(COMMANDS, kind) ? COMMANDS[kind] : undefined;
   if (map) return { ok: true, command: map(step as StepFields) };
   const known = Object.keys(COMMANDS).join(", ");
-  const why = kind === "craft" ? "„craft“ hat noch keinen Befehl im Kern (Rezepte ohne Schema)" : `unbekanntes „do“: ${show(kind)}`;
-  return { ok: false, message: `${why}. Erlaubt: ${known}` };
+  return { ok: false, message: `unbekanntes „do“: ${show(kind)}. Erlaubt: ${known}` };
 }
 
 /** Schritt zum Befehl oder `undefined`, wenn der Befehlstyp keinen Schritt hat (z. B. `save`). */

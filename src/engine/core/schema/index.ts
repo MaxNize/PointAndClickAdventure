@@ -1,14 +1,14 @@
 // Einstieg in die Inhalts-Schemas (NF-V-01). Renderer, Validator und Agenten nutzen dieselben Schemas.
-// Rezepte folgen nach der Entscheidung zur Alchemie-Mechanik.
 import type { z } from "zod";
 import { animations, character } from "./character.ts";
 import { cutscene, dialog } from "./dialog.ts";
 import { game } from "./game.ts";
 import { item } from "./item.ts";
 import { prop } from "./prop.ts";
+import { recipe } from "./recipe.ts";
 import { room } from "./room.ts";
 
-export const contentSchemas = { game, room, character, animations, dialog, cutscene, item, prop } as const;
+export const contentSchemas = { game, room, character, animations, dialog, cutscene, item, prop, recipe } as const;
 
 export type ContentKind = keyof typeof contentSchemas;
 export type ContentOf<K extends ContentKind> = z.infer<(typeof contentSchemas)[K]>;
@@ -48,4 +48,5 @@ export type { Game } from "./game.ts";
 export type { Item, ItemType } from "./item.ts";
 export { ITEM_TYPES } from "./item.ts";
 export type { Prop } from "./prop.ts";
+export type { Recipe } from "./recipe.ts";
 export type { CharacterPlacement, Hotspot, ItemPlacement, PropPlacement, Room, RoomAnimation } from "./room.ts";

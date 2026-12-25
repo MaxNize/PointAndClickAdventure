@@ -55,6 +55,13 @@ export function chooseFigure(entries: readonly Entry[], wanted: string): Entry {
   return found;
 }
 
+type Shown<B> = { versions(key: string): { normal: B } | undefined; hero: { body: B } };
+/**
+ * Körper der gewählten Figur für das Bedienfeld. `hero` ist beim Zeichnen nach einem Wechsel noch die vorige: React zeichnet, bevor
+ * `show.set` läuft. Sie gilt nur, wenn die gewählte nicht geladen ist.
+ */
+export const bodyFor = <B>(show: Shown<B>, key: string): B => show.versions(key)?.normal ?? show.hero.body;
+
 /** Wer daneben steht: nie die Figur selbst, dann springt die nächste ein. Leer heißt niemand. */
 export function chooseOther(entries: readonly Entry[], wanted: string, shown: string): Entry | undefined {
   if (!wanted) return undefined;

@@ -19,7 +19,7 @@ export type ItemSite = Site & { use: ItemUse; implicit?: true };
 export type FlagSetSite = Site & { via?: "pickUp"; implicit?: true };
 /** `set`: `setFlag` und `pickUp`, `cleared`: `clearFlag`, `read`: Bedingungen (`flag`). */
 export type FlagEntry = { set: FlagSetSite[]; cleared: Site[]; read: Site[] };
-/** `set`: `addItem`, `pickUp`, Platzierung im Raum. `read`: `hasItem`, `removeItem`, `useItem`, `give`, `combine`. */
+/** `set`: `addItem`, `pickUp`, Platzierung im Raum, Rezept (`craft`). `read`: `hasItem`, `removeItem`, `useItem`, `give`, `combine`. */
 export type ItemEntry = { set: ItemSite[]; read: ItemSite[] };
 /** `startedAt`: Stellen mit `startDialog`. */
 export type DialogEntry = DialogTransitions & { file: string; startedAt: Site[] };
@@ -37,7 +37,7 @@ export type ContentGraph = {
   pickUpRoomUnknown: Array<Site & { item: string }>;
 };
 
-const ITEM_SETS: ReadonlySet<ItemUse> = new Set(["addItem", "pickUp", "placed"]);
+const ITEM_SETS: ReadonlySet<ItemUse> = new Set(["addItem", "pickUp", "placed", "craft"]);
 const ROOM_FILE = /^content\/rooms\/([^/]+)\/room\.json$/;
 
 type Ref = Uses["refs"][number] & { implicit?: true };

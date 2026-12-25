@@ -25,6 +25,7 @@
     "saum-lampe": { "type": "point", "position": [3.42, 1.0, 0.5], "color": "#ffb050", "intensity": 9, "range": 5, "decay": 1.6, "figures": true },
     "saum-links": { "type": "sun", "position": [-3, 3.4, -2], "target": [3, 1.1, 1.4], "color": "#9a80d0", "intensity": 1.8, "figures": true },
     "figurenschein": { "type": "sun", "position": [1, 4, 9], "target": [3, 1.1, 1.2], "color": "#ffc8a0", "intensity": 0.4, "figures": true },
+    "mondkante": { "type": "spot", "position": [4.85, 2.05, 0.6], "target": [3.86, 1.24, 0.4], "color": "#a4b6ff", "intensity": 14, "range": 2.3, "decay": 1.6, "angle": 21, "soft": 1, "near": 0.3, "shadow": "dynamic", "bake": "none" },
     "splitterschein": { "type": "point", "carried": "splitter", "position": [3.1, 1.13, 1.6], "color": "#8dffbd", "intensity": 2.6, "range": 2.2, "decay": 1.6, "bake": "none" },
     "boxschein": { "type": "point", "position": [3.29, 1.0, 0.72], "color": "#ffb45c", "intensity": 1.1, "range": 1.1, "decay": 1.2, "bake": "none" }
   }

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "lehrgang",
+  "frame": { "position": [ 11.4, 0, 0.25 ], "rotationY": 0, "height": 3.4, "outline": [ [ 0, 0 ], [ 1400, 0 ], [ 1400, 700 ], [ 0, 700 ] ] },
+  "cameras": { "standard": { "position": [ 3.9, 1.85, 8.6 ], "target": [ 3.1, 1.6, 0.8 ], "fov": 34 } },
+  "doors": { "hotspot-tuer-lehrsaal": { "asset": "tuer-lehrsaal", "leaf": 78 } },
+  "assets": [
+    { "id": "tuer-lehrsaal", "at": [ 0, 180 ], "rotationY": 90 },
+    {
+      "id": "lehrgang-bank",
+      "at": [ 520, 55 ],
+      "grey": [ { "box": [ 1.8, 0.46, 0.4 ], "at": [ 0, 0.23, 0 ], "hotspot": "hotspot-bank", "color": "#6b4a35" } ]
+    },
+    {
+      "id": "lehrgang-fenster",
+      "at": [ 1396, 200 ],
+      "grey": [
+        { "box": [ 0.04, 2.3, 1.1 ], "at": [ 0, 1.75, 0 ], "color": "#ffd9a0" },
+        { "box": [ 0.08, 0.08, 1.3 ], "at": [ -0.04, 0.56, 0 ], "color": "#4a3638" }
+      ]
+    }
+  ],
+  "hotspots": { "hotspot-tuer-lehrsaal": { "node": "hotspot:hotspot-tuer-lehrsaal" }, "hotspot-bank": { "node": "hotspot:hotspot-bank" } }
+}

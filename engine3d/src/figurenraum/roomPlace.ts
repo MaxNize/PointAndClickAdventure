@@ -20,7 +20,8 @@ import { createPipeline } from "../render/pipeline.ts";
 import { setOutputSize } from "../render/renderer.ts";
 import { withoutShadowCache } from "../render/shadowCache.ts";
 import { loadBuilt, loadGlb } from "../world/assets.ts";
-import type { FrameTime, SceneEvents, ViewState, WorldContext } from "../world/context.ts";
+import type { SceneEvents, ViewState, WorldContext } from "../world/context.ts";
+import { runFeatures } from "../world/runFeatures.ts";
 import { createStage } from "../world/stage.ts";
 import { warmPass } from "../world/warmPass.ts";
 import { createBody } from "./body.ts";
@@ -35,7 +36,7 @@ async function loadStage(all: GameContent, id: string, scene: Scene, report: Rep
   const ids = [...world.assets.map((a) => a.id), `${id}-huelle`], total = ids.filter((a) => built.includes(a)).length;
   let done = 0;
   const [baked, assets] = await Promise.all([prepareLight(lit, lights), loadBuilt(ids, built, async (url) => { const asset = await loadGlb(url); report(0.3 + (0.3 * ++done) / total, "Der Raum wird eingerichtet"); return asset; })]);
-  return { content, baked, stage: createStage({ scene, content, worlds, assets, looks: all.looks, onHit() {} }) };
+  return { content, baked, stage: createStage({ scene, content, worlds, assets, looks: all.looks, bakedRoom: (room) => baked.has(room), onHit() {} }) };
 }
 
 export async function createRoomPlace(all: GameContent, id: string, { renderer, camera, settings, night, figures, report }: PlaceInput): Promise<Place> {
@@ -59,13 +60,14 @@ export async function createRoomPlace(all: GameContent, id: string, { renderer, 
   stage.sync(state, { snap: true });
   report(0.65, "Das Licht wird eingestellt");
   await nextFrame();
-  const running = [effects(ctx), light(ctx), mood(ctx)], update = (t: FrameTime) => { for (const f of running) f.update?.(t); };
+  // Über runFeatures wie im Spiel: Es meldet den Raum bei jedem Paket an, erst dabei entstehen Lampen, gebackenes Licht und Effekte.
+  const features = runFeatures(ctx, { effects, light, mood });
   // Alle Figuren sind noch sichtbar: Ihre Programme entstehen hier im Hintergrund, danach stockt kein Wechsel.
-  update({ dt: 0, time: 0 });
+  features.update({ dt: 0, time: 0 });
   await warmPass(renderer, () => pipeline.scenePass).compile();
   for (const { root } of bodies.values()) root.visible = false;
   report(0.85, "Das Licht wird eingestellt");
-  for (const portion of running.flatMap((f) => f.warmed?.(id) ?? [])) while (portion.next()) await nextFrame();
+  for (const portion of features.warmed(id)) while (portion.next()) await nextFrame();
   let first = true;
   const { frame: plan } = room;
   return {
@@ -79,7 +81,7 @@ export async function createRoomPlace(all: GameContent, id: string, { renderer, 
     frame(dt, time, distance) {
       stage.update(dt, time);
       view.focusDistance = distance;
-      update({ dt, time });
+      features.update({ dt, time });
       camera.updateMatrixWorld();
       shafts(dt); contact(dt);
       setViewControls(pipeline.controls, view, dt);
@@ -88,6 +90,6 @@ export async function createRoomPlace(all: GameContent, id: string, { renderer, 
     },
     refine() { void pipeline.apply(qualityOf(settings.graphics.values)); },
     resize: (width, height) => setOutputSize(renderer, width, height),
-    dispose() { for (const f of running) f.dispose(); pipeline.dispose(); },
+    dispose() { features.dispose(); pipeline.dispose(); },
   };
 }

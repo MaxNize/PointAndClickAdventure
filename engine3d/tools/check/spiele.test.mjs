@@ -38,13 +38,13 @@ function project(t) {
 }
 
 test("FA-E-39: ohne Ordner meldet der Schritt „inhalt“ sichtbar, dass er das Spiel überspringt", (t) => {
-  assert.deepEqual(inhalt.run({ root: project(t).root }), { errors: [], warnings: [], info: "hauptspiel: übersprungen (Ordner fehlt)" });
+  assert.deepEqual(inhalt.run({ root: project(t).root }), { errors: [], warnings: [], info: "hauptspiel: übersprungen (Ordner fehlt) | kapitel1: übersprungen (Ordner fehlt)" });
 });
 
 test("FA-E-39: ein Spiel nur aus JSON besteht Inhalt, Räume und Licht", async (t) => {
   const { root, fill } = project(t);
   fill();
-  assert.deepEqual(inhalt.run({ root }), { errors: [], warnings: [], info: "hauptspiel: 1 Räume, 1 Figuren, Lösungsweg mit 1 Schritten" });
+  assert.deepEqual(inhalt.run({ root }), { errors: [], warnings: [], info: "hauptspiel: 1 Räume, 1 Figuren, Lösungsweg mit 1 Schritten | kapitel1: übersprungen (Ordner fehlt)" });
   const { errors, info } = room3d.run({ root });
   assert.deepEqual([errors, info], [[], "0 Räume, 0 Dateien, hauptspiel: 1 Räume, 1 Dateien, 0 Asset-Berichte"]);
   assert.deepEqual((await licht.run({ root })).errors, []);

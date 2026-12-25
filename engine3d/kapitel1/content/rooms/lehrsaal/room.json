@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "id": "lehrsaal",
+  "name": "Lehrsaal",
+  "walkable": {
+    "outer": [
+      [ 230, 140 ],
+      [ 2110, 140 ],
+      [ 2110, 1030 ],
+      [ 1950, 1030 ],
+      [ 1950, 780 ],
+      [ 1260, 780 ],
+      [ 1260, 1030 ],
+      [ 940, 1030 ],
+      [ 940, 780 ],
+      [ 230, 780 ]
+    ],
+    "holes": [
+      [ [ 360, 330 ], [ 580, 330 ], [ 580, 510 ], [ 360, 510 ] ],
+      [ [ 740, 360 ], [ 1260, 360 ], [ 1260, 480 ], [ 740, 480 ] ],
+      [ [ 1435, 355 ], [ 1665, 355 ], [ 1665, 485 ], [ 1435, 485 ] ]
+    ]
+  },
+  "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 1030, "scale": 1 } },
+  "spawns": { "von-lehrgang": { "x": 1760, "y": 430, "facing": "left" } },
+  "parts": {
+    "laeden-offen-1": { "visibleIf": { "not": { "flag": "lehrsaal.laden-1" } } },
+    "laeden-zu-1": { "visibleIf": { "flag": "lehrsaal.laden-1" } },
+    "laeden-offen-2": { "visibleIf": { "not": { "flag": "lehrsaal.laden-2" } } },
+    "laeden-zu-2": { "visibleIf": { "flag": "lehrsaal.laden-2" } },
+    "laeden-offen-3": { "visibleIf": { "not": { "flag": "lehrsaal.laden-3" } } },
+    "laeden-zu-3": { "visibleIf": { "flag": "lehrsaal.laden-3" } },
+    "leuchtstein-an": { "visibleIf": { "flag": "lehrsaal.laden-3" } }
+  },
+  "hotspots": {
+    "hotspot-tuer-gang": {
+      "name": "Tür zum Gang",
+      "walkTo": { "x": 2050, "y": 250 },
+      "facing": "right",
+      "verbs": { "look": [ { "type": "say", "text": "Dahinter liegt der Gang." } ] },
+      "exit": {
+        "room": "lehrgang",
+        "spawn": "von-lehrsaal",
+        "if": { "flag": "vorlesung.vorbei" },
+        "else": [ { "type": "say", "text": "Die Vorlesung fängt gleich an. Hoffe ich." } ]
+      }
+    },
+    "hotspot-tafel": {
+      "name": "Tafel",
+      "walkTo": { "x": 1370, "y": 220 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Kreide über alter Kreide. „Grundlagen der Alchemie“ steht ganz oben." } ] }
+    },
+    "hotspot-pult": {
+      "name": "Lehrerpult",
+      "walkTo": { "x": 1700, "y": 560 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "vorlesung.vorbei" },
+            "then": [ { "type": "say", "text": "Kein Zettel, kein Plan. Er macht das aus dem Kopf." } ],
+            "else": [ { "type": "say", "text": "Leer. Kein Professor." } ]
+          }
+        ]
+      }
+    },
+    "hotspot-laeden": {
+      "name": "Hebel für die Läden",
+      "walkTo": { "x": 1400, "y": 560 },
+      "facing": "back",
+      "verbs": {
+        "look": [ { "type": "say", "text": "Ein Hebel. Von ihm laufen Seile zu den Läden." } ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "vorlesung.vorbei" } },
+            "then": [ { "type": "say", "text": "Nicht vor allen Leuten. Nicht am ersten Tag." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "lehrsaal.laden-3" },
+                "then": [
+                  { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
+                  { "type": "wait", "ms": 500 },
+                  { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
+                  { "type": "wait", "ms": 500 },
+                  { "type": "clearFlag", "flag": "lehrsaal.laden-3" }
+                ],
+                "else": [
+                  { "type": "setFlag", "flag": "lehrsaal.laden-1" },
+                  { "type": "wait", "ms": 700 },
+                  { "type": "setFlag", "flag": "lehrsaal.laden-2" },
+                  { "type": "wait", "ms": 700 },
+                  { "type": "setFlag", "flag": "lehrsaal.laden-3" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-klaerwasser": {
+      "name": "Klärwasser",
+      "walkTo": { "x": 840, "y": 560 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Klärwasser. Es trennt, was nicht zusammengehört." } ] }
+    },
+    "hotspot-bindeleim": {
+      "name": "Bindeleim",
+      "walkTo": { "x": 950, "y": 560 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Bindeleim. Er verbindet, was zusammengehört." } ] }
+    },
+    "hotspot-leuchtstein": {
+      "name": "Leuchtstein",
+      "walkTo": { "x": 1180, "y": 560 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "lehrsaal.laden-3" },
+            "then": [ { "type": "say", "text": "Jetzt sieht man, was er kann." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "vorlesung.vorbei" },
+                "then": [ { "type": "say", "text": "Schwerspat und Holzkohle. Im Hellen sieht er nach nichts aus." } ],
+                "else": [ { "type": "say", "text": "Ein grauer Stein. Er liegt da, als wäre er wichtig." } ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-kessel": {
+      "name": "Kessel",
+      "walkTo": { "x": 650, "y": 560 },
+      "facing": "left",
+      "verbs": { "look": [ { "type": "say", "text": "Es blubbert. Auf dem Schild steht „Nicht anfassen“." } ] }
+    },
+    "hotspot-athanor": {
+      "name": "Ofen",
+      "walkTo": { "x": 290, "y": 440 },
+      "facing": "left",
+      "verbs": { "look": [ { "type": "say", "text": "Ein Athanor. Einmal angeheizt, brennt er tagelang." } ] }
+    },
+    "hotspot-fenster": {
+      "name": "Fenster",
+      "walkTo": { "x": 770, "y": 220 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "lehrsaal.laden-3" },
+            "then": [ { "type": "say", "text": "Die Läden sind zu. Nur an den Kanten ist noch Tag." } ],
+            "else": [ { "type": "say", "text": "Drei Fenster, höher als jedes Haus bei uns." } ]
+          }
+        ]
+      }
+    },
+    "hotspot-planetenwerk": {
+      "name": "Planetenwerk",
+      "walkTo": { "x": 1100, "y": 690 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Sechs Kugeln an Ringen, jede aus einem anderen Metall. Da fehlt eine." } ] }
+    },
+    "hotspot-regal": {
+      "name": "Regal",
+      "walkTo": { "x": 2035, "y": 170 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Gläser, Dosen, Bücher. Alles beschriftet, nichts lesbar." } ] }
+    },
+    "hotspot-platz": {
+      "name": "Freier Platz",
+      "walkTo": { "x": 1000, "y": 880 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "vorlesung.vorbei" },
+            "then": [ { "type": "say", "text": "Mein Platz." } ],
+            "else": [ { "type": "say", "text": "Hier ist noch frei." } ]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "vorlesung.vorbei" },
+            "then": [ { "type": "say", "text": "Für heute habe ich genug gestanden." } ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "vorlesung.kennengelernt" },
+                "then": [ { "type": "startCutscene", "cutscene": "erste-vorlesung" } ],
+                "else": [ { "type": "say", "text": "Erst will ich wissen, neben wem ich hier stehe." } ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "audacia-ferrum-neue-freundin",
+      "x": 820,
+      "y": 905,
+      "facing": "right",
+      "walkTo": { "x": 1000, "y": 880 },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Eisen. Sie riecht nach Werkstatt." } ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "vorlesung.kennengelernt" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "vorlesung.vorbei" },
+                "then": [ { "type": "say", "text": "Ich hab nichts angefasst. Noch nicht.", "speaker": "audacia-ferrum-neue-freundin" } ],
+                "else": [ { "type": "say", "text": "Stell dich hin, dann geht es vielleicht los.", "speaker": "audacia-ferrum-neue-freundin" } ]
+              }
+            ],
+            "else": [ { "type": "startDialog", "dialog": "sitznachbarn" } ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 670,
+      "y": 905,
+      "facing": "right",
+      "walkTo": { "x": 1000, "y": 880 },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Zinn. Er redet, bevor man fragt." } ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "vorlesung.kennengelernt" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "vorlesung.vorbei" },
+                "then": [ { "type": "say", "text": "Das glaubt mir zu Hause keiner.", "speaker": "fides-stannum-neuer-freund" } ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Jetzt müsste er es merken. Das glaubst du mir nie, er steht immer noch da.",
+                    "speaker": "fides-stannum-neuer-freund"
+                  }
+                ]
+              }
+            ],
+            "else": [ { "type": "startDialog", "dialog": "sitznachbarn" } ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "iuvare-sal-professor-alchemie",
+      "x": 1060,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 1060, "y": 560 },
+      "visibleIf": { "flag": "vorlesung.professor-da" },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Kreide an den Ärmeln. Der Professor." } ],
+        "talk": [ { "type": "say", "text": "Falsch gemischt ist auch gemischt. Schau dich ruhig um.", "speaker": "iuvare-sal-professor-alchemie" } ]
+      }
+    }
+  ]
+}

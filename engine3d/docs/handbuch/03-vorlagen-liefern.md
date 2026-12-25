@@ -50,14 +50,26 @@ Sätze beim Ansehen schreibst du nur wortgenau auf, wenn sie feststehen. Den Res
 Die [Figurendatei](../../../docs/creative/figuren/) mit Charakter und Aussehen kommt zuerst. Dann gibt es zwei Wege:
 
 - **Du zeichnest:** Ansicht von vorn, von der Seite und von hinten in gleicher Größe, dazu ein Bild neben Vita und die Leuchtfarbe. Schreib auf, welche Gesten eine Szene braucht. Stilregeln: [Figuren-Styleguide](../../../docs/creative/guides/figuren-styleguide/README.md).
-- **Du lieferst ein fertiges 3D-Modell:** ein Ordner oder eine ZIP-Datei mit vier Dateien, benannt wie die Kennung der Figur.
+- **Du lieferst ein fertiges 3D-Modell:** ein Ordner oder eine ZIP-Datei mit vier Dateien, benannt wie die Kennung der Figur. Eine fünfte für die feine Fassung ist freiwillig.
 
-| Datei | Inhalt |
-|---|---|
-| `<id>.glb` | Modell mit Skelett und Bewegungen |
-| `figur.json` | Größe, Blick, schwingender Stoff |
-| `materialien.json` | Farben und was leuchtet |
-| `steckbrief.json` | Name, Leuchtfarbe, Bewegungen |
+```
+meine-figur/
+  meine-figur.glb         Modell mit Skelett und Bewegungen
+  meine-figur-fein.glb    freiwillig: dieselbe Figur mit mehr Dreiecken
+  figur.json              Größe, Blick, schwingender Stoff
+  materialien.json        Farben und was leuchtet
+  steckbrief.json         Name, Leuchtfarbe, Bewegungen
+```
+
+**Eine Fassung genügt.** Sie steht dann im Spiel in beiden Einstellungen, Normal und Fein. Die feine hat dasselbe Skelett und dieselben Materialnamen, nur mehr Dreiecke. Höchstens so viele dürfen es sein:
+
+| Rolle | normal | fein (freiwillig) |
+|---|---|---|
+| Spielfigur | 150.000 | 300.000 |
+| wichtige Figur | 100.000 | 250.000 |
+| Nebenfigur | 75.000 | 150.000 |
+
+Die Rolle legt die Entwicklung fest. Eine neue Figur zählt als Nebenfigur. Mehr dazu: [Eine oder zwei Fassungen?](../../../docs/creative/guides/figur-im-licht-ansehen.md#eine-oder-zwei-fassungen)
 
 Prüf das Modell vorher selbst: [in den Figurenraum ziehen](../../../docs/creative/guides/figur-im-licht-ansehen.md) und auf die Ampel schauen. Regeln: [Vertrag](../vertrag/figur.md#gelieferte-figuren). Was der Import daraus macht: [Figuren-Import](../figuren-import.md).
 

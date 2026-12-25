@@ -21,7 +21,7 @@ const slope = ([x, y, z]: V3, [ex, ey, ez]: V3) => (y - ey) / Math.hypot(x - ex,
 /** Kante des Kamms, in dieser Richtung gesehen */
 const edge = (eye: V3, [x, , z]: V3) => Math.max(...Array.from({ length: 40 }, (_, i) => { const k = (eye[2] - (6 - i * 0.2)) / (eye[2] - z), at: V3 = [eye[0] + (x - eye[0]) * k, 0, 6 - i * 0.2]; return slope([at[0], heightAt(at[0], at[2]), at[2]], eye); }));
 
-test("FA-E-40: Unter dem Zitat ragt außer dem Incendium nichts über die Linie", () => {
+test("FA-E-40: Unter dem Zitat ragt außer dem Incendium und seinem Ring nichts über die Linie", () => {
   // Alle Ecken der Ferne, dazu die Laternen am Weg. Je Richtung zählt nur die höchste.
   const all = distance().attributes.position!, corners = Array.from({ length: all.count }, (_, i): V3 => [all.getX(i), all.getY(i), all.getZ(i)]).concat(LAMPS);
   for (const t of [0, RIDE.marks.ride / 2, RIDE.marks.ride]) {

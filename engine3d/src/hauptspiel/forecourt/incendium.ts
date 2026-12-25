@@ -1,4 +1,4 @@
-// Das Incendium: ein Meteorit von 100 m Breite. Der Umriss bleibt der eines Kiesels, erst aus der Nähe zeigen sich Bruchflächen,
+// Das Incendium: ein Meteorit von 120 m Breite. Der Umriss bleibt der eines Kiesels, erst aus der Nähe zeigen sich Bruchflächen,
 // schräge Schichten und Risse, in denen tief innen Glut steht. Sie ruht: kein Pulsieren, kein Gesicht.
 import { IcosahedronGeometry, Vector3, type BufferGeometry, type DataTexture } from "three/webgpu";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
@@ -7,8 +7,8 @@ import { dress, EMBER } from "./shapes.ts";
 import { tiled } from "./soil/crumb.ts";
 import { addNoise, dice, field } from "./soil/fields.ts";
 
-/** Ausschnitt der Vorderseite in Metern um die Mitte, darauf liegt die Karte */
-export const FACE = { x: -64, y: -8, width: 128, height: 64, w: 1024, h: 512 } as const;
+/** Ausschnitt der Vorderseite um die Mitte, darauf liegt die Karte. Meter bei einem Stein vom Halbmesser `radius`, land.ts dehnt sie auf den wirklichen. */
+export const FACE = { x: -64, y: -8, width: 128, height: 64, radius: 50, w: 1024, h: 512 } as const;
 /** Schichten liegen schräg, wie der Stein einst aufschlug */
 const LAYER = new Vector3(0.34, 0.93, 0.12).normalize();
 
