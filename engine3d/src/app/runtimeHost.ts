@@ -8,7 +8,12 @@ export type CommandListener = (command: Command, result: CommandResult) => void;
 
 export type RuntimeHost = {
   readonly runtime: Runtime;
-  /** Einmal je Bild. Solange jemand die Uhr hält, vergeht keine Spielzeit. */
+  /** Spielzeit seit Beginn (ms), die der Kern wirklich bekommen hat. Danach laufen die Szenen, damit Bild und Ablauf gleich weit sind. */
+  readonly clock: number;
+  /**
+   * Einmal je Bild. Solange jemand die Uhr hält, vergeht keine Spielzeit. Eine lange Zeit (Ruck, Tab im Hintergrund) bekommt der Kern
+   * in Stücken. Hält unterwegs jemand die Uhr an, etwa bei einem Raumwechsel, verfällt der Rest: Was dann beginnt, beginnt vorn.
+   */
   frame(dtMs: number): void;
   /** Hält die Uhr an, bis die Rückgabe gerufen wird. Mehrere Gründe zugleich sind möglich. */
   hold(reason: string): () => void;
@@ -19,8 +24,12 @@ export type RuntimeHost = {
   onCommand(listener: CommandListener): () => void;
 };
 
+/** Längstes Stück (ms) und wie viele es höchstens werden. Bei 20 Bildern je Sekunde und mehr ist es immer eins. */
+const PIECE = 50, PIECES = 200;
+
 export function createRuntimeHost(core: Runtime): RuntimeHost {
   const holds = new Set<{ reason: string }>();
+  let clock = 0;
   const heldListeners = new Set<() => void>();
   const commandListeners = new Set<CommandListener>();
   const runtime: Runtime = Object.create(core, {
@@ -36,7 +45,14 @@ export function createRuntimeHost(core: Runtime): RuntimeHost {
   const on = <T>(set: Set<T>, listener: T) => { set.add(listener); return () => void set.delete(listener); };
   return {
     runtime,
-    frame(dtMs) { if (!holds.size) core.tick(dtMs); },
+    get clock() { return clock; },
+    frame(dtMs) {
+      const count = Math.min(PIECES, Math.max(1, Math.ceil(dtMs / PIECE)));
+      for (let i = 0; i < count && !holds.size && !core.state.ended; i++) {
+        clock += dtMs / count; // vor `tick`: Was darin beginnt, steht in diesem Bild bei 0
+        core.tick(dtMs / count);
+      }
+    },
     hold(reason) {
       const entry = { reason };
       holds.add(entry);
