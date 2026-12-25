@@ -193,4 +193,4 @@ Im Spiel gemessen (1440p balanced, Schatten mitgezählt), in Tausend:
 | 54,5 s | 2.033 | 1.508 | 455 |
 | 87 s, Gespräch | 2.272 | 1.712 | 518 |
 | 93 s | 2.177 | 1.586 | 518 |
-| 126 s, letzter Blick | 2.075 | 1.552 | 439 |
+| 126 s, letzter Blick | 2.075 | 1.557 | 439 |
