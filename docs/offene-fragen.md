@@ -21,8 +21,6 @@ Erledigte Fragen wandern mit Datum in die [Entscheidungen](entscheidungen.md).
 - [ ] Projektsteckbrief: Projektname, Ziel, Abgrenzung
 
 ## Rückfragen an Creative (Fabian, Benedict)
-- [ ] **Meilenstein:** Was ist ein Meilenstein? Vorschlag: ein benanntes Flag im Lösungsweg, das die Engine beim Lösen eines Rätsels setzt (FA-G-03). Der [Asset-Vertrag](architektur/asset-vertrag/gegenstand.md#rezept) nimmt das bis zur Antwort an (Issue #71).
-- [ ] **Ressourcen:** Wenn sie unbegrenzt sind (FA-G-06), sind sie dann Inventargegenstände, oder reicht ein freigeschaltetes Rezept? Annahme im Asset-Vertrag: keine Inventargegenstände, Zutaten nur als Text im Rezeptbuch (Issue #76).
 - [ ] **Verbrauch:** Wird ein Alchemiegegenstand beim Einsetzen verbraucht? Wird ein Questgegenstand beim Einsetzen verbraucht, und kann man ihn danach erneut erhalten (FA-G-07)? Der Asset-Vertrag lässt das je Einsatzort offen (`removeItem`). Annahme: Die Höchstmenge gilt für den Bestand im Inventar.
 - [ ] **Ungültige Kombination:** Bekommt der Spieler eine Rückmeldung, z. B. einen Text der Figur (FA-G-04)? Annahme im Asset-Vertrag: der Standardtext `defaults.combine` aus `game.json`.
 

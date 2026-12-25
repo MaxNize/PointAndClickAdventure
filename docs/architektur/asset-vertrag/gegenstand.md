@@ -59,21 +59,24 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 
 ## Rezept
 
-`content/recipes/<id>.json`, eine Datei je Rezept (FA-G-01, FA-G-03, FA-G-05, FA-G-06).
+`content/recipes/<id>.json`, eine Datei je Rezept (FA-G-01, FA-G-03, FA-G-05, FA-G-06). Schema: [`recipe.ts`](../../../src/engine/core/schema/recipe.ts).
 
 | Feld | Typ | Pflicht | Bedeutung |
 |---|---|---|---|
-| `schemaVersion`, `id`, `name` | – | ja | `name` erscheint im Rezeptbuch |
+| `schemaVersion`, `id` | – | ja | – |
+| `name` | Text, höchstens 24 Zeichen | ja | Überschrift der Buchseite |
 | `result` | Gegenstands-ID | ja | Erzeugter Gegenstand, muss `type: "alchemie"` haben |
 | `unlockedBy` | Flag | ja | Meilenstein, der das Rezept freischaltet |
-| `ingredients` | Liste von Texten | ja | Zutaten zur Anzeige im Rezeptbuch |
+| `ingredients` | 1 bis 4 Texte, je höchstens 28 Zeichen | ja | Zutaten, nur zur Anzeige |
+| `summary` | Text, höchstens 80 Zeichen | ja | Wirkung in einem Satz (FA-G-15) |
+| `page` | ganze Zahl ≥ 1 | ja | Feste Seite im Buch, je Seite ein Rezept. Neue Rezepte verschieben die alten so nicht |
+| `note` | Text, höchstens 60 Zeichen | nein | Randnotiz |
 
-Herstellen verbraucht nichts. `craft` legt den Gegenstand ins Inventar, beliebig oft (FA-G-06). Damit freigeschaltete Rezepte verfügbar bleiben (FA-G-03), darf kein Effekt ein Meilenstein-Flag wieder löschen.
+`summary` ist nicht `description` aus `item.json`: Das ist der Satz der Spielfigur beim Ansehen und darf davon abweichen.
 
-**Annahmen bis zur Antwort von Creative** (Issues #71 und #76, [Offene Fragen](../../offene-fragen.md)):
+**Meilenstein** ist ein Flag. Damit freigeschaltete Rezepte verfügbar bleiben (FA-G-03), darf kein Effekt es wieder löschen.
 
-- Ein Meilenstein ist ein Flag, das ein Rätsel oder eine Zwischensequenz setzt.
-- Ressourcen sind keine Inventargegenstände. Zutaten stehen nur als Text im Rezept.
+**Zutaten** sind keine Inventargegenstände. Sie sind unbegrenzt da, Herstellen verbraucht nichts (FA-G-06).
 
 ```json
 {
@@ -82,15 +85,18 @@ Herstellen verbraucht nichts. `craft` legt den Gegenstand ins Inventar, beliebig
   "name": "Blauer Trank",
   "result": "trank-blau",
   "unlockedBy": "kiste-offen",
-  "ingredients": ["Wasser", "Blaue Blüte"]
+  "ingredients": ["Wasser", "Blaue Blüte"],
+  "summary": "Färbt alles blau, was er berührt.",
+  "page": 1,
+  "note": "Handschuhe tragen."
 }
 ```
 
 | Prüfung | Fehlercode |
 |---|---|
-| `result` ist ein Questgegenstand (FA-G-05, NF-V-01) | `recipe.result-quest` |
+| `result` ist kein Questgegenstand (FA-G-05, NF-V-01) | `recipe.result-quest` |
 | `result` existiert | `content.ref-missing` |
 | `unlockedBy` wird irgendwo gesetzt | `content.flag-never-set` |
 | Höchstens ein Rezept je Ergebnis | `recipe.result-duplicate` |
+| Höchstens ein Rezept je Seite | `recipe.page-duplicate` |
 | Kein `clearFlag` auf ein `unlockedBy`-Flag | `recipe.unlock-cleared` |
-
