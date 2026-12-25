@@ -16,7 +16,7 @@ export function carried(root: Object3D, night: FigureNight, fresh: boolean): () 
   return () => { held.getWorldPosition(lamp.at); };
 }
 
-/** So träge (Sekunden) folgt der Schein den Lidern. Ein Lidschlag (0,2 s) dämpft ihn weich, ohne zu flackern. Schließt sie die Augen beim Winken, ist er nach 0,4 s weg. */
+/** So träge (Sekunden) folgt der Schein den Lidern. Ein Lidschlag (0,2 s) dämpft ihn weich, ohne zu flackern. Bleiben die Augen zu, ist er nach 0,4 s weg, beim Lächeln bleibt ein Rest (`eyeLight`). */
 const LAG = 0.12;
 
 /**
