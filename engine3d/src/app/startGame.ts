@@ -76,7 +76,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   scene.background = new Color(0x120b10);
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera);
 
-  const files = createRoomFiles({ content, worlds, built, lit, lights: options.oldLight ? {} : lights });
+  const files = createRoomFiles({ content, worlds, built, lit, lights: options.oldLight ? {} : lights, models: graphics.values.models });
   onProgress(0.25, "Die Exponate werden aufgestellt");
   const { assets, baked } = await files.start(startRoom, [...variants.keys()], (share) => onProgress(0.25 + 0.4 * share, "Die Exponate werden aufgestellt"));
   onProgress(0.65, "Die Räume werden eingerichtet");

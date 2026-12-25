@@ -16,7 +16,7 @@ test("FA-E-31: Kommen beim Start Dateien nicht an, weiß das Spiel, was dem Star
   t.mock.method(console, "error", () => {});
   t.mock.method(globalThis, "fetch", () => Promise.resolve(new Response(null, { status: 503 })));
   t.mock.method(globalThis, "setTimeout", (go: () => void, ms = 0) => { if (ms <= 2000) queueMicrotask(go); return 0; });
-  const files = createRoomFiles({ content, worlds, built: ["foyer-huelle", "lio"], lights: { foyer: [] }, lit: ROOMS.filter((r) => r.room === "foyer") });
+  const files = createRoomFiles({ content, worlds, built: ["foyer-huelle", "lio"], lights: { foyer: [] }, lit: ROOMS.filter((r) => r.room === "foyer"), models: "normal" });
   await files.start("foyer", ["lio"], () => {});
   assert.deepEqual([...files.lost], [["foyer", ["/foyer-huelle.glb", "/licht/foyer.bin"]]]);
 });

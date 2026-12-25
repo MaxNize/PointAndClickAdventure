@@ -66,6 +66,26 @@ test("FA-E-33: Anisotrope Filterung ist in jeder Voreinstellung voll an. Ein Spe
   assert.deepEqual(readSavedGraphics(early, "hoch"), now);
 });
 
+test("FA-E-43: Nur Ultra nimmt die feinen Figuren. Einzeln gewählt sind sie „eigene“, die Bildkette bleibt dieselbe", () => {
+  assert.deepEqual((["mittel", "hoch", "ultra"] as const).map((name) => presetSettings(name).models), ["normal", "normal", "fein"]);
+  const own = changeGraphics(hoch, { models: "fein" });
+  assert.deepEqual([own.preset, own.base, qualityOf(own)], ["eigene", "hoch", qualityOf(hoch)]);
+  assert.deepEqual([changeGraphics(own, { models: "normal" }).preset, changeGraphics(own, { preset: "mittel" }).models], ["hoch", "normal"]);
+  assert.deepEqual([read("gfx=models:fein"), read("gfx=models:normal")], [{ models: "fein" }, { models: "normal" }]);
+  assert.throws(() => read("gfx=models:1"));
+});
+
+test("FA-E-43: Ein Speicher von früher kennt die Wahl nicht und bekommt sie aus seiner Voreinstellung", () => {
+  for (const name of ["hoch", "ultra"] as const) {
+    const now = changeGraphics(presetSettings(name), { bloom: false }), early = JSON.stringify({ version: 3, ...now, models: undefined });
+    assert.ok(!early.includes("models"));
+    assert.deepEqual(readSavedGraphics(early, "hoch"), now, name);
+  }
+  const storage = memory();
+  createGraphicsStore({ storage }).change({ models: "fein" });
+  assert.equal(createGraphicsStore({ storage }).values.models, "fein");
+});
+
 test("FA-E-33: Ein Speicher der ersten Fassung hatte die Anpassung immer an. Sie gilt nicht als gewählt, der Rest bleibt", () => {
   const early = (s: object) => readSavedGraphics(JSON.stringify({ ...s, version: 1, adaptive: true }), "hoch");
   assert.deepEqual(early({ ...hoch, output: "900p" }), { ...hoch, output: "900p" });
