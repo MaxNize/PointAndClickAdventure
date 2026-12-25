@@ -122,7 +122,7 @@ rig.settle();                  // nach Raumwechsel oder Einblenden
 - `lookAt` und `reach` drehen nur Oberkörper, Kopf und Arm. Den ganzen Körper bis 50° zum Ziel dreht das Spiel nur bei der Spielfigur. Gäste drehen nur den Kopf, ihre Grenze `look.yaw` muss deshalb bis zu einem Sprecher schräg neben ihnen reichen. Vita: 45°/20° in 0,7 s, ruhiger als Lio.
 - **Greifhand:** `"reach": "l"` in den Angaben, Vorgabe `r`. Danach richten sich Arm, Ellbogen, Reichweite und Handfläche (`anchor:griff-l`), und was sie nimmt, liegt in dieser Hand (`director/grab.ts`). Der Clip `reach` muss dieselbe Hand vorstrecken. Vita greift mit `l`, in `r` hält sie den Kolben.
 - `rig.springs.wind` ist Luft in m/s. Im Spiel bleibt er null, weil sich die Figur wirklich bewegt.
-- Ortssprünge über 60 cm je Bild erkennt die Kette selbst und schleift nicht nach.
+- Ortssprünge über 60 cm je Bild erkennt die Kette selbst und schleift nicht nach. Dort und nach `settle` findet sie ihre Lage neben den Kapseln sofort und ohne Schwung.
 
 | `chains[]` | |
 |---|---|
@@ -130,6 +130,7 @@ rig.settle();                  // nach Raumwechsel oder Einblenden
 | `stiff` [oben, Spitze] | Rückkehr zur Form. 90 → 26 schwerer Mantel, höher = steifer |
 | `damping`, `air` | Bremse gegen den Körper, gegen die Luft. Mehr `air` = weht im Gehen stärker nach hinten |
 | `weight`, `margin` | Anteil der Schwerkraft, Abstand zu den Beinen |
+| `bend` | freiwillig, für langes Haar: größter Winkel in Grad, um den ein Glied gegen das davor abbiegt. Ohne Angabe klappt eine lange, weiche Kette um |
 | `rings`, `seams` | zusammenhängende Nachbarn, geknöpfte Stellen `[Kette, Kette, Glieder von oben]`. Rock: ein Ring, der mit der ersten Kette endet: `[0, 1, …, 7, 0]` |
 
 `capsules[]` halten den Stoff vom Körper fern: `from`, `to`, `radius`, dazu `offset` und `only: "scarf"`. Kniet eine Figur, braucht die Schleppe eine Kapsel quer über den Fersen (Vita: `foot_l` nach `foot_r`), sonst sinkt sie zwischen die Beine, und die Stiefel stehen hindurch. Eine Kette weicht nur Kapseln aus, nie einer anderen Kette: Liegt eine Schleppe über dem Rock, braucht ihr oberes Glied fast dieselbe `stiff` wie er, sonst sticht er bei schnellen Bewegungen hindurch. Im Betrachter laufen Clips so wie im Spiel, `rig=0` zeigt den nackten Clip, `look=x,y,z` und `reach=x,y,z` setzen Ziele.
