@@ -64,7 +64,7 @@ Pflicht sind die normale GLB und die Angaben. Einen grauen Körper als Ersatz ha
 | `reach` | Greifhand, Vorgabe `r`. Hält sie rechts etwas, nimm `l` |
 | `acquaintance` | Seelenfarbe und wann man sie kennt |
 | `clips` | Länge der Clips, die nicht in `animations.json` stehen, in Sekunden |
-| `chains`, `capsules` | schwingender Stoff, und was ihn vom Körper fernhält |
+| `chains`, `capsules` | schwingender Stoff und Haar, und was beides vom Körper fernhält. `chains[].bend` ist freiwillig, über 0 bis 90 Grad: So weit biegt ein Glied höchstens gegen das davor ab. Alle Felder stehen in [Figuren bauen](../figuren-bauen.md) |
 | `mirrorDelay` | freiwillig, 0 bis 0,5: So viele Sekunden zeigt ihr Bild im [spiegelnden Boden](raum.md#polierter-boden) den Kopf später, zum Becken hin immer weniger. Ohne das Feld spiegelt sie sich genau. Nur ohne `met` und `known`, denn die Augenpunkte Fremder haben keinen Verzug |
 | `liquids`, `changes` | Flüssigkeit und Verwandlung, siehe [effekte.md](effekte.md) |
 | `silhouette` | nur für gebaute Figuren: wie genau der Umriss zur Zeichnung passt |

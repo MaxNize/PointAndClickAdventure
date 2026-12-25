@@ -21,7 +21,7 @@ type Point = { x: Vector3; v: Vector3; /** Abweichung von der Ruheform nach den 
 export type Springs = {
   /** Nach der Haltung des Körpers aufrufen, Weltlagen müssen aktuell sein. */
   update(dt: number): void;
-  /** Stoff hängt sofort ruhig, z. B. nach einem Sprung in einen anderen Raum. */
+  /** Stoff hängt bei aufrechter Figur sofort ruhig, z. B. nach einem Sprung in einen anderen Raum. */
   reset(): void;
   /** Wind in Metern je Sekunde. Im Betrachter ersetzt er die Fahrt beim Gehen auf der Stelle. */
   readonly wind: Vector3;
@@ -142,7 +142,7 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
     measure(); begin(); left = 0; fresh = false;
     states.forEach((s) => s.points.forEach((p, k) => { p.x.copy(s.to[k + 1]); p.v.set(0, 0, 0); p.off.set(0, 0, 0); p.last.set(0, 0, 0); }));
     // Steckt die Ruheform in einem Arm oder in der Schulter, drückte der erste Schritt sie mit Wucht hinaus und das Haar flöge hoch.
-    // Deshalb findet der Stoff seine Lage hier, ohne Schwung zu behalten.
+    // Deshalb findet der Stoff seine Lage neben den Kapseln hier, ohne Schwung zu behalten. Steht die Figur dabei stark gebeugt, fällt er danach noch.
     for (let i = 0; i < SETTLE; i++) { step(1, STEP); for (const { points } of states) for (const p of points) p.v.set(0, 0, 0); }
     for (const { points } of states) for (const p of points) p.last.copy(p.off);
   };
