@@ -130,7 +130,7 @@ const sound: Feature = (ctx) => {
     for (const cue of r.cues.timed) {
       const beat = beatOf(r.room, cue.def.phase!, ctx.actor);
       if (!beat) { r.turns.delete(cue.key); continue; }
-      const now = beat.turns, before = fresh ? now : r.turns.get(cue.key) ?? now;
+      const now = beat.turns, before = fresh ? now : r.turns.get(cue.key) ?? beat.from;
       r.turns.set(cue.key, now);
       if (r.room.drives.isOn("sounds", cue.key) && cue.def.at!.some((at) => passed(before, now, at))) strike(r, cue, beat.at);
     }
