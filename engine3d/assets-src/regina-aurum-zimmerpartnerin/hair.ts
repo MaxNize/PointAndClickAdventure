@@ -11,7 +11,6 @@ import { clamp, keyed, mix, smooth, v3, wrap, type FreshPart, type RGB } from ".
 const TOP = 1.573, MID = 1.452, Z = -0.008;
 /** Hülle unter dem Kopf: vorn, Seite, hinten */
 const side = keyed([[1.05, 0.122], [1.12, 0.136], [1.2, 0.141], [1.28, 0.137], [1.36, 0.1375], [1.42, 0.1355], [MID, 0.133]]), back = keyed([[1.05, 0.104], [1.12, 0.122], [1.2, 0.127], [1.28, 0.119], [1.36, 0.119], [1.42, 0.1265], [MID, 0.1285]]), front = keyed([[1.05, 0.1], [1.2, 0.108], [1.3, 0.1], [1.36, 0.108], [1.41, 0.118], [MID, 0.1225]]);
-/** Winkel zwischen −π und π, 0 vorn */
 /** Hülle ohne Schulter: Kuppel, Seiten, leichte Einschnürung unter dem Kranz */
 function shell(turn: number, y: number): number {
   const s = Math.sin(turn), c = Math.cos(turn), low = Math.min(y, MID), a = side(low), b = c > 0 ? front(low) : back(low), dome = y > MID ? Math.sqrt(Math.max(0, 1 - ((y - MID) / (TOP - MID)) ** 2)) : 1, band = smooth(0.75, 1.05, Math.abs(wrap(turn)));

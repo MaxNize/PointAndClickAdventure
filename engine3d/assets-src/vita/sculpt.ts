@@ -62,7 +62,6 @@ const cap: Relief = (p) => {
   return smooth(0.03, 0.08, out) * (0.0021 * noise3(p.x * 21, p.y * 26, p.z * 21) + 0.0014 * noise3(p.x * 48, p.y * 48, p.z * 48) + 0.0012 * fold(turn * 16 + noise3(p.x * 30, p.y * 30, p.z * 30) * 2) * smooth(0.25, 0.9, panel) * smooth(0.09, 0.14, out));
 };
 
-/** Gewichte zwischen zwei Punkten: die vier stärksten Gelenke beider */
 /** In vier geteilte Teile */
 export const SPLIT: ReadonlySet<SourceName> = new Set(["bluse", "stiefel", "schleppe"]);
 

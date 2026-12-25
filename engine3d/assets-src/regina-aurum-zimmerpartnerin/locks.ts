@@ -1,5 +1,5 @@
 // Welche Bahnen und Strähnen Reginas Haar hat. Drei Größen: breite Bahnen geben Fluss und Fläche, Strähnen gliedern sie,
-// einzelne Haare stehen nur am Rand für das Gegenlicht. Wie eine Bahn fällt, steht in haar.ts.
+// einzelne Haare stehen nur am Rand für das Gegenlicht. Wie eine Bahn fällt, steht in hair.ts.
 import { type Lock } from "./hair.ts";
 import { rng } from "../kit/figur/random.ts";
 import { mix, smooth, wrap } from "../kit/figur/shape.ts";
