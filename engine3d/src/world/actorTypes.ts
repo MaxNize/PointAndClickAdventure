@@ -15,8 +15,9 @@ export type ActorView = {
   /** wie im Kern: `player`, `figur-kolben`, `gegenstand-oelkanne` */
   key: string;
   root: Object3D;
-  /** Neuer Ort laut Kern. Die Figur läuft und dreht weich hinterher, `snap` setzt sie sofort hin. */
-  place(pose: ActorPose, options?: { snap?: boolean }): void;
+  /** Neuer Ort laut Kern. Die Figur läuft und dreht weich hinterher, `snap` setzt sie sofort hin. `leads`: Eine Szene führt sie, bis zum nächsten Bild zählt der Kern nicht. */
+  place(pose: ActorPose, options?: { snap?: boolean; leads?: boolean }): void;
+  /** Hat eine Szene sie in diesem Bild geführt? */ readonly led?: boolean;
   setActivity(a: ActorActivity): void;
   /** Platz laut Kern, nur bei Figuren. In einem Raum, in dem er nicht ist, gilt ihre Platzierung. Dorthin geht zurück, wer in einer Szene geführt wurde. */
   home?(): ActorPose;
