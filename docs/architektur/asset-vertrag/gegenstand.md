@@ -69,12 +69,14 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 | `unlockedBy` | Flag | ja | Meilenstein, der das Rezept freischaltet |
 | `ingredients` | 1 bis 4 Texte, je höchstens 28 Zeichen | ja | Zutaten, nur zur Anzeige |
 | `summary` | Text, höchstens 80 Zeichen | ja | Wirkung in einem Satz (FA-G-15) |
-| `page` | ganze Zahl ≥ 1 | ja | Feste Seite im Buch, je Seite ein Rezept. Neue Rezepte verschieben die alten so nicht |
+| `page` | ganze Zahl von 1 bis 40 | ja | Feste Seite im Buch, je Seite ein Rezept. Neue Rezepte verschieben die alten so nicht |
 | `note` | Text, höchstens 60 Zeichen | nein | Randnotiz |
 
 `summary` ist nicht `description` aus `item.json`: Das ist der Satz der Spielfigur beim Ansehen und darf davon abweichen.
 
 **Meilenstein** ist ein Flag. Damit freigeschaltete Rezepte verfügbar bleiben (FA-G-03), darf kein Effekt es wieder löschen. Der Spielstand speichert nur Flags, keine Rezepte: Wer ein Meilenstein-Flag nach einer Veröffentlichung umbenennt, sperrt das Rezept in alten Spielständen.
+
+**Neues Rezept in einer schon gespielten Szene:** Hängt es an einem neuen Flag, erreicht es alte Spielstände nie, denn die Szene läuft dort nicht noch einmal. Nimm das Flag, das die Szene schon setzt, oder setze das neue Flag zusätzlich an einer Stelle, die auch ein alter Stand noch erreicht, z. B. im `onEnter` des nächsten Raums.
 
 **Seiten:** `core/recipes/book.ts` liefert der Anzeige die freigeschalteten Rezepte als Doppelseiten bis zur höchsten freigeschalteten Seite, ungerade links, gerade rechts, je mit dem Bestand im Inventar. Die Seite eines gesperrten Rezepts ist leer wie eine ohne Rezept, sonst verriete das Buch, was noch kommt.
 

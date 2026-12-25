@@ -16,9 +16,10 @@ const recipe = (id, extra = {}) => ({
   summary: "Löscht den Durst.", page: 1, ...extra,
 });
 
-/** Testraum mit zwei Alchemiegegenständen, einem Questgegenstand und `recipes`. Das Flag `kiste-offen` setzt die Kiste. */
+/** Testraum ohne eigene Rezepte, mit zwei Alchemiegegenständen, einem Questgegenstand und `recipes`. Das Flag `kiste-offen` setzt die Kiste. */
 function withRecipes(...recipes) {
   const { files } = readContent(FIXTURE);
+  for (const name of Object.keys(files)) if (/^content\/(recipes|items\/(leim|salbe))\//.test(name)) delete files[name];
   const icon = files["content/items/kugel/icon.svg"];
   for (const [id, type] of [["trank", { type: "alchemie" }], ["leim", { type: "alchemie" }], ["siegel", { type: "quest", maxCount: 1 }]]) {
     files[`content/items/${id}/item.json`] = { schemaVersion: 1, id, name: id, description: "Ein Ding.", ...type };
@@ -53,11 +54,12 @@ test("FA-G-11: jedes fehlende Pflichtfeld eines Rezepts wird mit content.schema 
 
 test("FA-G-11: Texte bis zur Höchstlänge sind gültig, 1 Zeichen mehr, leere Listen und unbekannte Felder nicht", () => {
   const long = (n) => "x".repeat(n);
+  assert.deepEqual(found(withRecipes(recipe("trank", { page: 40 }))), []);
   const atLimit = { name: long(24), summary: long(80), note: long(60), ingredients: [long(28), "b", "c", "d"] };
   assert.deepEqual(found(withRecipes(recipe("trank", atLimit))), []);
   for (const extra of [
     { name: long(25) }, { summary: long(81) }, { summary: "" }, { note: long(61) }, { ingredients: [long(29)] },
-    { ingredients: [] }, { ingredients: ["a", "b", "c", "d", "e"] }, { page: 0 }, { page: 1.5 }, { minigame: "kessel" },
+    { ingredients: [] }, { ingredients: ["a", "b", "c", "d", "e"] }, { page: 0 }, { page: 1.5 }, { page: 41 }, { minigame: "kessel" },
   ]) assert.deepEqual(codes(withRecipes(recipe("trank", extra))), [`content.schema ${file("trank")}`], JSON.stringify(extra).slice(0, 40));
 });
 
