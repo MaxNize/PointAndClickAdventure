@@ -30,9 +30,9 @@ export function createPaintingCamera({ host, stage }: PaintingContext, desk: Des
   const here = (): Point => [state.player.x, state.player.y];
   const isIn = (p: Point) => annexAt(stage.active.world.annex, p) !== undefined;
   const stop = () => { ride?.claim.release(0); ride = undefined; inside = isIn(here()); };
-  // Der Klick in der Sequenz spult sie vor, die Kamera schneidet. Läuft Lio frei, bricht ein Klick nicht ab: Zurück ginge es durch die Wand.
+  // Gedrückthalten überspringt die Sequenz (input/sequence.ts), die Kamera schneidet. Läuft Lio frei, bricht nichts ab: Zurück ginge es durch die Wand.
   const off = events.on("cutsceneEnded", ({ cutscene, skipped: jumped }) => {
-    // Ein Klick im letzten `wait` zählt für den Kern nicht als vorgespult, für die Kamera schon.
+    // Überspringen im letzten `wait` zählt für den Kern nicht als vorgespult, für die Kamera schon.
     if (Object.values(SEQUENCE).includes(cutscene) && (jumped || (ride && ride.pass.sec - ride.t > 0.5))) skipped = true;
   });
 

@@ -7,7 +7,7 @@ import { withPicks, type ContextMenuState, type MenuChoice, type OpenMenu } from
 import { rightClickAction } from "@engine/render/input/rightClick.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import type { PickAt } from "../input/pick.ts";
-import { skip } from "../input/skip.ts";
+import { endSpeech } from "../input/sequence.ts";
 
 function commandFor(target: string, entry: MenuChoice): Command | undefined {
   if (entry.kind === "verb") return { type: "interact", target, verb: entry.verb };
@@ -30,7 +30,7 @@ export function useContextMenu3D(host: RuntimeHost, pickAt: PickAt, onHeldClick?
     event.preventDefault();
     if (host.held) return onHeldClick?.();
     const action = rightClickAction(runtime);
-    if (action === "skip") skip(runtime);
+    if (action === "skip") endSpeech(runtime);
     const target = action === "menu" ? pickAt(event.clientX, event.clientY)?.target : undefined;
     const found = target === undefined ? undefined : menuFor(runtime.content, runtime.state, target);
     setMenu(found && { ...found, x: event.clientX, y: event.clientY });

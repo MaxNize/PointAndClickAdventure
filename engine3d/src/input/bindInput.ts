@@ -4,7 +4,7 @@ import { clickCommand } from "@engine/core/interaction/menu.ts";
 import { leftClickAction } from "@engine/render/input/rightClick.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import type { PickAt } from "./pick.ts";
-import { skip } from "./skip.ts";
+import { endSpeech } from "./sequence.ts";
 
 /** `onHeldClick`: Klick, während die Uhr steht (Türfahrt). Er erreicht den Kern nicht. */
 export function bindInput(canvas: HTMLCanvasElement, host: RuntimeHost, pickAt: PickAt, onHeldClick?: () => void): () => void {
@@ -13,7 +13,7 @@ export function bindInput(canvas: HTMLCanvasElement, host: RuntimeHost, pickAt: 
     if (event.button !== 0) return;
     if (host.held) return onHeldClick?.();
     const action = leftClickAction(runtime);
-    if (action === "skip") return skip(runtime);
+    if (action === "skip") return endSpeech(runtime);
     const pick = action === "command" ? pickAt(event.clientX, event.clientY) : undefined;
     if (pick) runtime.dispatch(clickCommand(runtime.content, runtime.state, pick.target, pick.point));
   };

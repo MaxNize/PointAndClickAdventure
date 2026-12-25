@@ -1,0 +1,9 @@
+/* Gedrückthalten zum Überspringen (input/holdRing.ts). Über Titelpapier, Karte der Eröffnung und Schrift einer Szene, deren Verlauf ihn sonst verdunkelt.
+   Schatten und dunkle Scheibe halten ihn auch vor hellem Himmel lesbar. */
+.hold { position: fixed; z-index: 41; right: 3.5%; bottom: 4%; display: flex; align-items: center; gap: 0.7em; pointer-events: none; user-select: none; color: #f8e6c8; font-family: Georgia, "Times New Roman", serif; font-size: max(16px, calc(1.05 * var(--vw))); letter-spacing: 0.08em; }
+.hold p { margin: 0; text-shadow: 0 0 2px #0d0815, 0 1px 4px #0d0815, 0 0 14px #0d0815; }
+.hold svg { width: 2.3em; height: 2.3em; }
+.hold circle { fill: none; stroke-width: 2.6; }
+.hold .hold__disc { fill: #150d14; opacity: 0.8; }
+.hold__track { stroke: #f8e6c8; opacity: 0.28; }
+.hold__fill { stroke: #ffcf8a; stroke-dasharray: var(--fill) 1; transform: rotate(-90deg); transform-origin: 50% 50%; }

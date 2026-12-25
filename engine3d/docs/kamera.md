@@ -46,13 +46,34 @@ Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/pass
 - Steht jemand mehr als 30 cm neben seinem Platz (nach dem Theaterstück), läuft eine Zwischensequenz oder fehlt die Ansicht, bleibt die Folgekamera.
 - `dialog.test.ts` findet neue Dialoge selbst und meldet fehlende Ansichten, Wände, Möbel, verdeckte Gesichter und Achsensprünge.
 
+## Überspringen
+
+Niemand soll eine Sequenz aus Versehen überspringen. Deshalb gilt überall dasselbe Gedrückthalten: in jeder Zwischensequenz, in der Eröffnung und in der Auffaltung. Bei „Bewegung verringern“ ist es genauso.
+
+| Eingabe | Wirkung |
+|---|---|
+| Leertaste, Eingabe, linke Maustaste oder Finger 1 s halten | Der Ring unten rechts füllt sich. Voll überspringt er, genau einmal |
+| vorher loslassen | Der Ring läuft zurück, sonst nichts |
+| kürzer als 0,35 s drücken, Rechtsklick, ohne Szene | Der laufende Satz endet, die Sequenz geht mit dem nächsten Schritt weiter |
+| dasselbe, während eine [Szene](vertrag/szene.md) aus `szenen.json` läuft | Nur die Sprechblase verschwindet. Die Sequenz behält ihr Tempo, der nächste Satz kommt zu seiner Zeit |
+| dasselbe ohne Satz oder auf einen schon ausgeblendeten | 2 s steht „Halten zum Überspringen“ |
+
+- `src/input/hold.ts` rechnet Zeiten, Ring und Hinweis, `bindHold.ts` hört Maus und Tasten, `holdRing.ts` zeichnet. `sequence.ts` verbindet es mit dem Kern: `skip` mit `line: true` für den Satz, `skip` für die ganze Sequenz. Einen zweiten Weg gibt es nicht.
+- In einer Szene laufen Kamera, Figuren und Klang nach festen Zeiten. Endete der Satz dort früher, wäre die Sequenz zu Ende, bevor alle am Ziel sind. Deshalb erfährt der Kern vom kurzen Druck nichts, `dismissed.ts` merkt sich nur, welche Blase weg ist. `sequence.test.ts` vergleicht jede Szene des Hauptspiels mit und ohne Klicks, Bild für Bild. Kameras der Regie ohne `szenen.json` (Theaterstück, Finale) richten sich nach Sätzen und Flaggen und kommen mit.
+- Ein Druck gehört dem, was beim Drücken lief. Endet es oder beginnt das nächste, zählt er nicht weiter, und bis zum Loslassen kommt nichts davon im Spiel an.
+- Verliert das Fenster den Fokus, gilt losgelassen. Tastenwiederholung zählt nicht, ein neuer Druck löst den alten ab. Wer beim Halten den Blick dreht, überspringt nichts.
+- `M`, `F1` bis `F12` und Tasten mit `Strg`, `Alt` oder `Meta` gehen immer durch, auch in Eröffnung und Auffaltung.
+- Knöpfe, Antworten und offene Fenster behalten ihre Klicks und Tasten. Wartet ein Gespräch in der Sequenz auf eine Antwort, lässt sich nichts überspringen.
+- In Eröffnung und Auffaltung (`whole`) zählt jede Taste, auch `Esc`. `M` und Tastenkürzel gehen durch.
+- Unverändert: Ein Klick beendet den Satz in einem Gespräch und beschleunigt die Fahrt durch eine Tür.
+
 ## Eigene Eröffnung
 
 Jedes Spiel darf seine eigene Eröffnung haben. `opening` in seinem Eigencode ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)) ist eine Funktion `(ctx, desk, home) => Opening`, `startGame.ts` bleibt dabei unverändert:
 
 - Sie hängt sich beim Bauen mit `titleGate.openWith` an den Titel. Das Kapitel beginnt, wenn dieses Versprechen erfüllt ist. Einen eigenen Titel mit eigenem Ladebalken liefert `Title`.
 - Die Kamera führt sie über das Pult: `desk.claim(name, 30).cut(() => …)` mit Ort, Bildwinkel, Schärfe (`focus`, `blur`), Belichtung (`exposure`) und Balken (`letterbox`). `home()` ist das Bild, mit dem das Spiel danach weitergeht.
-- Solange sie läuft, nimmt das Spiel keine Klicks und Tasten an, und Knöpfe, Inventar und Sprechblase sind ausgeblendet (`openingGuard.ts`). Auch der Klick und die Taste, die sie überspringen, kommen nicht mehr im Spiel an. Zitat und Untertitel zeigt sie als eigenes Element am `document.body` mit `z-index` 21 bis 39, zwischen Oberfläche und Titel. Text im Film braucht `aria-live="polite"`, sonst liest ihn kein Bildschirmleser vor. Verdeckt sie die Oberfläche selbst wie die Auffaltung, lässt `keepsUi` sie stehen.
+- Solange sie läuft, nimmt das Spiel keine Klicks und Tasten an, und Knöpfe, Inventar und Sprechblase sind ausgeblendet (`openingGuard.ts`). Auch der Klick und die Taste, die sie überspringen, kommen nicht mehr im Spiel an. Dafür ruft sie [`bindHold`](#überspringen) mit `whole: true`. Zitat und Untertitel zeigt sie als eigenes Element am `document.body` mit `z-index` 21 bis 39, zwischen Oberfläche und Titel. Text im Film braucht `aria-live="polite"`, sonst liest ihn kein Bildschirmleser vor. Verdeckt sie die Oberfläche selbst wie die Auffaltung, lässt `keepsUi` sie stehen.
 - `update(dt)` läuft vor dem Pult, `draw()` danach mit der fertigen Kamera.
 - Bis zu ihrem Ende wärmt die Engine keine weiteren Räume auf, sonst stockte die Fahrt. Wer das nicht braucht, setzt `moving: false` (Auffaltung). Gemessen an der Demo mit zehn Sekunden Eröffnung nach langem Warten auf dem Titel: 1 statt 20 neue Programme. Die Räume folgen danach, auch nach einem Fehler.
 - Am Ende gibt die Engine alle Plätze am Pult frei, die die Eröffnung vergessen hat, mit einem Schnitt auf die Folgekamera. Ein `release(sec)`, das schon läuft, fährt zu Ende. Einen neuen Platz bekommt sie danach nicht mehr.
@@ -68,7 +89,7 @@ Beispiele: die [Eröffnung des Hauptspiels](eroeffnung.md) und die Auffaltung de
 - `timeline.ts`: Zeiten und Kamera. `paper.ts`: Netz des Papiermodells, jeder Punkt mit seinem Ort im Blatt und im Raum. `drawing.ts`: Bilder aus `demo/rooms/foyer/room.svg`. `people.ts`: Papierfiguren aus `content3d/characters/<figur>/character.svg`, Ansicht nach `facing`. Lio und Vita liegen beide bereit, `theatre.cast` zeigt die gewählte. `theatre.ts`: Zeichnen. `index.ts`: Titel, Überspringen, Kamerapult.
 - Das Papier liegt auf einem eigenen Canvas (WebGL2) über dem Spiel. Im Renderer der Räume entsteht dafür kein Programm neu, die Farben sind genau die des SVG, danach ist alles wieder frei. Beide zeichnen im selben Bild mit derselben Kamera.
 - Vorbereitet wird beim Laden, samt einem ersten Bild, das niemand sieht. Nach dem Klick auf „Eintreten“ beginnt die Auffaltung ohne Wartezeit. Gebraucht wird nur die fertig geladene Rotunde als aktiver Raum.
-- Klick oder Taste überspringt (0,35 s Blende). Bei „Bewegung verringern“ steht die Zeichnung 0,9 s und blendet dann über.
+- [Gedrückthalten](#überspringen) überspringt (0,35 s Blende). Bei „Bewegung verringern“ steht die Zeichnung 0,9 s und blendet dann über.
 - Ohne Titel (`title=0`, `ui=0`, `room=…`) läuft nichts davon. Am Ende meldet `introDone`.
 - Ändern sich Radius oder Kuppel der Rotunde, `RADIUS`, `SPRING` und `RISE` in `paper.ts` nachziehen.
 
@@ -95,7 +116,7 @@ Beispiele: die [Eröffnung des Hauptspiels](eroeffnung.md) und die Auffaltung de
 - **Auslöser** ist Lios Ziel, nicht das Verb: die Sequenzen `ins-bild` und `aus-dem-bild`, sonst jeder Weg, der auf der anderen Seite endet, sobald er nah genug an der Öffnung ist (`START`). Drinnen auf Kolben klicken führt also auch hinaus.
 - **Weg:** zwei ruckarme Bögen (`rideLegs.ts`), die sich in der Öffnung mit gleichem Tempo treffen. Gesucht wird der ruhigste, der Abstand zu Lio hält. Die Drehung liegt um den Augenblick, in dem die Kamera an ihm vorbeikommt, und geht auf seiner Seite herum. Kreuzt er den Weg der Kamera, dauert es bis zu 10,3 s.
 - **Grenzen** (`painting.test.ts`, Kamera und Schnittebene gegen die gebauten Netze, 16:9, 21:9, 4:3): Drehung 74 °/s, Lio wandert höchstens 56 °/s durchs Bild und ist immer darin, 25 cm zu allem Gebauten, 60 cm zu Lio.
-- **Überspringen:** Ein Klick in der Sequenz spult sie vor, die Kamera schneidet. Wer frei läuft, sieht die Fahrt zu Ende, denn zurück ginge es durch die Wand. Kehrt Lio unterwegs um, folgt gleich die Fahrt zurück.
+- **Überspringen:** [Gedrückthalten](#überspringen) überspringt die Sequenz, die Kamera schneidet. Wer frei läuft, sieht die Fahrt zu Ende, denn zurück ginge es durch die Wand. Kehrt Lio unterwegs um, folgt gleich die Fahrt zurück.
 - Am Ende beider Sequenzen steht ein `wait`, damit der nächste Satz erst fällt, wenn die Kamera steht. Ändert sich die Dauer, zieht er nach, der Test meldet es.
 - **Bewegung verringern:** ein Schnitt beim Durchschreiten, ohne das Warten am Ende.
 - **Schatten:** Die gemalte Landschaft nimmt keinen Schatten an. `paintShadow.ts` legt Lio einen flachen, dunklen Streifen an die Füße, weg von der gemalten Sonne. Er ist nie unsichtbar geschaltet, damit im Spiel kein Programm entsteht, außerhalb liegt er unter dem Boden.

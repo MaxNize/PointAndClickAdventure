@@ -22,8 +22,11 @@ import type { GameState } from "./state.ts";
 export const command = z.discriminatedUnion("type", [
   /** Spielfigur läuft zum Punkt in viewBox-Einheiten des Raums. */
   z.strictObject({ type: z.literal("walkTo"), point }),
-  /** Überspringt den laufenden Sprechtext (FA-E-18) oder spult eine Zwischensequenz vor (FA-E-20). Sonst passiert nichts. */
-  z.strictObject({ type: z.literal("skip") }),
+  /**
+   * Überspringt den laufenden Sprechtext (FA-E-18) oder spult eine Zwischensequenz vor (FA-E-20). Sonst passiert nichts.
+   * Mit `line: true` endet auch in einer Zwischensequenz nur der laufende Sprechtext.
+   */
+  z.strictObject({ type: z.literal("skip"), line: z.literal(true).optional() }),
   /** Verb auf ein Interaktionsziel anwenden: hinlaufen, dann die Effekte des Verbs (FA-E-06). */
   z.strictObject({ type: z.literal("interact"), target: z.string().min(1), verb: z.enum(VERBS) }),
   /** Wählt eine angebotene Option des offenen Dialogs (FA-E-19). */
@@ -85,8 +88,8 @@ const HANDLERS: Handlers = {
     if (!room) return fail("state.ref-missing", `Raum „${state.room}“ gibt es nicht`);
     return planWalk(room.def.walkable, state.player, cmd.point);
   },
-  skip: ({ effects }) => {
-    effects.skip();
+  skip: ({ effects }, cmd) => {
+    effects.skip(cmd.line);
     return { ok: true };
   },
   interact,

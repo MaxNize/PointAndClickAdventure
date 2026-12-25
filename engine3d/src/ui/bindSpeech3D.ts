@@ -4,6 +4,7 @@ import type { SpeechLine } from "@engine/core/speech/speech.ts";
 import { blocksIn, freePlace, headsOf } from "./bubbleRoom.ts";
 import { playArea } from "../app/playArea.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
+import type { Dismissed } from "../input/dismissed.ts";
 import { BUBBLE, bubbleScale, tailAt, type Block } from "./project.ts";
 
 export type SpeechScene = {
@@ -12,6 +13,8 @@ export type SpeechScene = {
   /** Dasselbe für die Köpfe aller anderen Figuren im Bild. Die Blase hält sie frei. */
   headsBeside?(actor: string): { x: number; y: number }[];
   onFrame(listener: () => void): () => void;
+  /** Sätze, die jemand in einer Szene weggeklickt hat. Sie laufen im Kern weiter, ihre Blase kommt nicht wieder. */
+  dismissed: Pick<Dismissed, "has" | "onChange">;
 };
 
 function showLine(bubble: HTMLElement, line: SpeechLine | undefined, name: string | undefined): void {
@@ -55,7 +58,7 @@ export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: Spee
     if (tail === undefined) bubble.dataset.tail = "off"; else delete bubble.dataset.tail;
   };
   const refresh = () => {
-    showLine(bubble, host.held ? undefined : line, line && runtime.content.characters.get(line.character)?.def.name);
+    showLine(bubble, host.held || (line && scene.dismissed.has(line)) ? undefined : line, line && runtime.content.characters.get(line.character)?.def.name);
     sized = "";
     place();
   };
@@ -64,6 +67,7 @@ export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: Spee
     runtime.events.on("say", show),
     runtime.events.on("sayEnded", (e) => e.actor === line?.actor && show(undefined)),
     host.onHeld(refresh),
+    scene.dismissed.onChange(refresh),
     scene.onFrame(place),
   ];
   show(runtime.state.speech);
