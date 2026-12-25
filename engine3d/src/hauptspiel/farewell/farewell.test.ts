@@ -7,6 +7,7 @@ import { loadGame } from "../../world/loadGame.ts";
 import { heightAt } from "../forecourt/plan.ts";
 import { calmOf } from "../opening/calm.ts";
 import { LINE, valueAt } from "../opening/ride.ts";
+import { HANDOVER, handover } from "./box.ts";
 import { createGlide, poseOf, viewOf, type Glide } from "./glide.ts";
 import { ARRIVAL, COMES, lengthOf, PARTING, ROOM_ABOVE, SHOTS, stepAt } from "./score.ts";
 
@@ -66,4 +67,14 @@ test("FA-E-40: Die Sequenzen dauern so lange wie ihre Bilder", () => {
   assert.ok(sec("ankunft") >= ARRIVAL.end && sec("ankunft") < ARRIVAL.end + 1, `${sec("ankunft")} s`);
   assert.equal(valueAt(ARRIVAL.open, ARRIVAL.end), 0);
   assert.ok(stepAt(ARRIVAL.guttaOut, ARRIVAL.open[3]![0] + 0.4).z < -0.4, "Gutta ist draußen, bevor die Tür zugeht");
+});
+test("FA-E-40: Die Box geht von Hand zu Hand: Erst fassen beide fest zu, dann lässt Cura los, nie hält sie niemand", () => {
+  const [from, to] = HANDOVER.both;
+  for (let t = 0; t <= HANDOVER.give; t += 0.02) {
+    const { mother, motherOpen, vita, vitaOpen, toVita } = handover(t), firm = (share: number, open: number) => share > 0.999 && open < 0.001;
+    assert.ok(firm(mother, motherOpen) || firm(vita, vitaOpen), `${t.toFixed(2)} s: niemand hält sie`);
+    if (t >= from && t <= to) assert.ok(firm(mother, motherOpen) && firm(vita, vitaOpen), `${t.toFixed(2)} s: nicht beide`);
+    if (toVita > 0) assert.ok(firm(vita, vitaOpen) && motherOpen > 0.1, `${t.toFixed(2)} s: Die Box geht, während Cura noch zufasst`);
+  }
+  assert.ok(to - from >= 0.8 && handover(HANDOVER.give).mother === 0 && handover(HANDOVER.give).toVita === 1);
 });
