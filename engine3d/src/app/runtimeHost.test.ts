@@ -97,7 +97,7 @@ test("FA-E-41: die Uhr zählt nur Zeit, die der Kern bekommt, und hält mitten i
   runtime.events.on("flagChanged", () => { began = host.clock; host.hold("transit"); });
   runtime.runEffects([{ type: "wait", ms: 1000 }, { type: "setFlag", flag: "probe" }, { type: "wait", ms: 1000 }, { type: "setFlag", flag: "danach" }]);
   host.frame(60_000);
-  assert.ok(began >= 1016 && began <= 1016 + 60_000 / 200, `${began}`);
+  assert.ok(began >= 1016 && began <= 1016 + 50, `${began}`);
   assert.deepEqual([host.clock, runtime.state.flags.has("danach")], [began, false], "der Rest des Bildes verfällt");
 });
 
@@ -106,4 +106,10 @@ test("FA-E-41: nach dem Spielende steht die Uhr", () => {
   host.runtime.runEffects([{ type: "wait", ms: 100 }, { type: "endGame" }]);
   host.frame(2000);
   assert.equal(host.clock, 100);
+});
+
+test("FA-E-41: nach zehn Minuten Pause bekommt der Kern höchstens 10 s, in Stücken von 50 ms", () => {
+  const core = newRuntime(), pieces: number[] = [], { tick } = core, host = createRuntimeHost(Object.assign(core, { tick(ms: number) { pieces.push(ms); tick(ms); } }));
+  host.frame(600_000);
+  assert.deepEqual([host.clock, pieces.length, Math.max(...pieces)], [10_000, 200, 50]);
 });

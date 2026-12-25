@@ -12,7 +12,8 @@ export type RuntimeHost = {
   readonly clock: number;
   /**
    * Einmal je Bild. Solange jemand die Uhr hält, vergeht keine Spielzeit. Eine lange Zeit (Ruck, Tab im Hintergrund) bekommt der Kern
-   * in Stücken. Hält unterwegs jemand die Uhr an, etwa bei einem Raumwechsel, verfällt der Rest: Was dann beginnt, beginnt vorn.
+   * in Stücken, höchstens 10 s je Bild: Nach einer langen Pause geht das Spiel fast dort weiter, wo es stand. Hält unterwegs jemand
+   * die Uhr an, etwa bei einem Raumwechsel, verfällt der Rest: Was dann beginnt, beginnt vorn.
    */
   frame(dtMs: number): void;
   /** Hält die Uhr an, bis die Rückgabe gerufen wird. Mehrere Gründe zugleich sind möglich. */
@@ -24,7 +25,10 @@ export type RuntimeHost = {
   onCommand(listener: CommandListener): () => void;
 };
 
-/** Längstes Stück (ms) und wie viele es höchstens werden. Bei 20 Bildern je Sekunde und mehr ist es immer eins. */
+/**
+ * Längstes Stück (ms) und wie viele es höchstens werden, mehr Zeit verfällt. Bei 20 Bildern je Sekunde und mehr ist es immer eins.
+ * Längere Stücke ließen den Kern dem Bild vorauslaufen: Was in einem Stück beginnt, bekommt dessen Rest schon.
+ */
 const PIECE = 50, PIECES = 200;
 
 export function createRuntimeHost(core: Runtime): RuntimeHost {
@@ -47,10 +51,10 @@ export function createRuntimeHost(core: Runtime): RuntimeHost {
     runtime,
     get clock() { return clock; },
     frame(dtMs) {
-      const count = Math.min(PIECES, Math.max(1, Math.ceil(dtMs / PIECE)));
+      const ms = Math.min(dtMs, PIECE * PIECES), count = Math.max(1, Math.ceil(ms / PIECE));
       for (let i = 0; i < count && !holds.size && !core.state.ended; i++) {
-        clock += dtMs / count; // vor `tick`: Was darin beginnt, steht in diesem Bild bei 0
-        core.tick(dtMs / count);
+        clock += ms / count; // vor `tick`: Was darin beginnt, steht in diesem Bild bei 0
+        core.tick(ms / count);
       }
     },
     hold(reason) {

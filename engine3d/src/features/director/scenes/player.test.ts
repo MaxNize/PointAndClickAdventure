@@ -76,6 +76,19 @@ test("FA-E-41: vor einer Fahrt durch eine Tür ist die Szene schon beim Losfahre
   assert.deepEqual([game.marks(), game.ui()], [[], true]);
 });
 
+test("FA-E-41: nach zehn Minuten Pause vor einem Raumwechsel ist der Kern der Szene im neuen Raum nicht voraus", (t) => {
+  const game = playScenes(t, {
+    stube: { ankunft: cutscene({ shots: [{ path: "standard" }] }) },
+    cutscenes: { abfahrt: [wait(5), { type: "changeRoom", room: STUBE, spawn: "angekommen" }, run("ankunft")], ankunft: [wait(3)] },
+  });
+  game.begin(run("abfahrt"));
+  game.step(600);
+  assert.ok(game.travel.active);
+  while (game.travel.active) game.step();
+  game.wait(2.8);
+  assert.deepEqual([game.stage.active.id, game.runtime.state.cutscenes.includes("ankunft")], [STUBE, true]);
+});
+
 test("FA-E-41: eine Minute Pause mitten in der Sequenz vor einem Raumwechsel: Die Szene im neuen Raum beginnt vorn", (t) => {
   const game = playScenes(t, {
     stube: { ankunft: cutscene({ marks: { beginn: 0, spaet: 1 }, shots: [{ path: "standard" }] }) },
