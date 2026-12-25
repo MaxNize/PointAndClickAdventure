@@ -1,5 +1,5 @@
-// Übersetzt die Programme der Räume, bevor man sie sieht: der Startraum vor dem Titelbild, die übrigen Säle dahinter in
-// kleinen Portionen. Gebaut sind alle Räume von Anfang an, das kostet kaum Zeit. Das Übersetzen dauert zehnmal so lang.
+// Übersetzt die Programme der Räume, bevor man sie sieht: der Startraum vor dem Titelbild, jeder weitere in kleinen Portionen,
+// sobald er gebaut ist (roomHost.ts). Das Übersetzen dauert zehnmal so lang wie das Bauen.
 //
 // Eine Portion sind wenige Meshes. Alle anderen liegen so lange auf keiner Ebene. Erst übersetzt three die Farbe
 // im Hintergrund (`compileAsync`), dann zeichnet ein Bild, das niemand sieht, die Portion samt Schatten.
@@ -17,26 +17,20 @@ NOTHING.mask = 0;
 export const mayWarm = (quiet: boolean, { active, waiting }: Pick<Transit, "active" | "waiting">): boolean => waiting || (!quiet && !active);
 
 export type Warmup = {
-  /** Alle Programme des Raums stehen, er lässt sich ohne Stocken zeigen. */
-  ready(room: string): boolean;
-  /** Dieser Raum kommt als nächster dran, jemand steht schon vor seiner Tür. */
-  first(room: string): void;
-  /** Die übrigen Räume warten, bis `work` fertig ist: Beides zugleich hielte das Bild an. Nur ein gewünschter Raum wartet nicht. */
-  after(work: Promise<unknown>): void;
-  /** Erfüllt, wenn alle Räume bereit sind */
-  readonly done: Promise<void>;
+  /** Übersetzt einen Raum, der später kam, in Portionen und zeigt ihn einmal, ohne dass es jemand sieht. `turn`: vor jedem Stück Arbeit, wirft, wenn ihn niemand mehr braucht */
+  heat(room: string, turn: () => Promise<void>): Promise<void>;
+  /** Zeichnet nach, was im Startraum noch ausgeblendet ist, etwa ein Gast, der später kommt. Einmal aufrufen */
+  finish(turn: () => Promise<void>): Promise<void>;
 };
 
 export type WarmupDeps = {
   stage: Stage;
-  /** Räume in der Reihenfolge, in der sie drankommen */
-  order: readonly string[];
+  /** Raum, in dem es beginnt. Er wird vor dem Titelbild am Stück übersetzt */
+  first: string;
   /** Übersetzt im Hintergrund, was gerade sichtbar ist */
   compile(): Promise<void>;
   /** Zeichnet, was gerade sichtbar ist, ohne dass es jemand sieht: für Schatten und Texturen */
   draw(): void;
-  /** Wartet auf das nächste Bild des Spiels, länger, solange nichts stocken darf */
-  turn(): Promise<void>;
   /** Zeichnet den ganzen Raum einmal durch die volle Bildkette, vor dem nächsten Bild */
   reveal(room: string): Promise<void>;
   /** Was die Pakete noch zu tun haben, sobald die Programme des Raums stehen, etwa seine Spiegelung aufnehmen */
@@ -72,7 +66,7 @@ export function only<T>(scene: Object3D, portion: readonly Mesh[], run: () => T)
   try { return run(); } finally { for (const back of undo.reverse()) back(); }
 }
 
-/** Türen, Figuren und Gegenstände gehören zu keinem Raum, sie kommen mit dem ersten. Hier gefragt und nicht gemerkt, sonst hielte das Aufwärmen jeden Raum fest, der später geht. */
+/** Türen, Figuren und Gegenstände gehören zu keinem Raum, sie kommen mit dem ersten, der sie braucht. Hier gefragt und nicht gemerkt, sonst hielte das Aufwärmen jeden Raum fest, der später geht. */
 function betweenRooms({ scene, rooms }: Stage): Mesh[] {
   const groups = new Set<Object3D>([...rooms.values()].map((r) => r.group));
   return scene.children.filter((o) => !groups.has(o)).flatMap(meshesOf);
@@ -84,67 +78,40 @@ export function countInstances(meshes: readonly Mesh[]) {
   for (const { geometry } of meshes) if ((geometry as InstancedBufferGeometry).instanceCount === Infinity) (geometry as InstancedBufferGeometry).instanceCount = 1;
 }
 
-/** Meldet es und gilt als erledigt */
-const failed = (effect: string, e: unknown) => { console.error(`warmup.failed: ${effect}: ${String(e)}`); return true; };
+export async function createWarmup({ stage, first, compile, draw, reveal, warmed = () => [], portion = PORTION }: WarmupDeps, onProgress: (share: number) => void = () => {}): Promise<Warmup> {
+  const { scene } = stage, warm = new WeakSet<Mesh>();
+  const coldIn = (room: string) => { const cold = [...meshesOf(stage.room(room).group), ...betweenRooms(stage)].filter((m) => !warm.has(m)); countInstances(cold); return cold; };
 
-export async function createWarmup({ stage, order, compile, draw, turn, reveal, warmed = () => [], portion = PORTION }: WarmupDeps, onProgress: (share: number) => void = () => {}): Promise<Warmup> {
-  const { scene } = stage, left = [...order], ready = new Set<string>(), warm = new WeakSet<Mesh>();
-  /** Im Startraum noch ausgeblendet, etwa ein Gast, der später kommt: übersetzt, aber noch nie samt Schatten gezeichnet */
-  const unseen: Mesh[] = [];
-  let wanted: string | undefined, held = 0, wake = () => {};
-  const free = async () => { while (held > 0 && wanted === undefined) await new Promise<void>((go) => { wake = go; }); };
+  // Vor dem Titelbild stört nichts, also alles auf einmal: Die Grafik übersetzt dann mehrere Programme nebeneinander.
+  const all = coldIn(first);
+  await only(scene, all, compile);
+  for (const m of all) warm.add(m);
+  onProgress(1);
+  for (const work of warmed(first)) while (work.next());
+  // Den Startraum zeichnet ohnehin gleich das erste Bild, aber nur, was dort zu sehen ist.
+  const unseen = all.splice(0).filter((m) => !isSeen(m));
 
-  const heat = async (room: string, first: boolean) => {
-    const meshes = [...meshesOf(stage.room(room).group), ...(first ? betweenRooms(stage) : [])].filter((m) => !warm.has(m));
-    countInstances(meshes);
-    // Vor dem Titelbild stört nichts, also alles auf einmal: Die Grafik übersetzt dann mehrere Programme nebeneinander.
-    const size = first ? meshes.length : portion;
-    for (let i = 0; i < meshes.length; i += size) {
-      if (!first) await free();
-      const part = meshes.slice(i, i + size);
-      await only(scene, part, compile);
-      // Den Startraum zeichnet ohnehin gleich das erste Bild, aber nur, was dort zu sehen ist.
-      if (first) unseen.push(...part.filter((m) => !isSeen(m)));
-      else { await turn(); only(scene, part, draw); }
-      for (const m of part) warm.add(m);
-      onProgress(Math.min(1, (i + size) / meshes.length));
-      // Ein anderer Raum ist dringender. Was hier fertig ist, bleibt fertig.
-      if (wanted !== undefined && wanted !== room && !ready.has(wanted)) return false;
-    }
-    // Vor dem Titelbild am Stück, danach eine Portion je Bild und nie während einer Fahrt.
-    for (const work of warmed(room)) do { if (!first) { await free(); await turn(); } } while (work.next());
-    if (!first) await reveal(room);
-    return true;
-  };
-  const finish = (room: string) => { ready.add(room); left.splice(left.indexOf(room), 1); if (wanted === room) wanted = undefined; };
-
-  await heat(order[0]!, true);
-  finish(order[0]!);
-  const rest = async () => {
-    // Die Schatten der Raumlampen zeichnet three nur, wenn im Bild etwas steht, das sie beleuchten. Figuren haben eigene Lampen.
-    const lit = meshesOf(stage.room(order[0]!).group).filter(isSeen).slice(0, 1);
-    while (unseen.length) {
-      await free();
-      await turn();
-      const part = [...lit, ...unseen.splice(0, portion)];
-      try { only(scene, part, draw); } catch (e) { failed("Ausgeblendetes im Startraum kann beim ersten Auftritt stocken", e); }
-    }
-    while (left.length) {
-      await free();
-      const room = wanted ?? left[0]!;
-      await turn();
-      // Lieber stockt der Raum beim ersten Zeigen, als dass der Wechsel dorthin für immer schwarz bleibt.
-      if (await heat(room, false).catch((e: unknown) => failed(`„${room}“ kann beim ersten Betreten stocken`, e))) finish(room);
-    }
-  };
   return {
-    ready: (room) => ready.has(room),
-    first(room) { if (!ready.has(room)) { wanted = room; wake(); } },
-    after(work) {
-      const go = () => { held--; wake(); };
-      held++;
-      work.then(go, go);
+    async heat(room, turn) {
+      for (const cold = coldIn(room); cold.length;) {
+        await turn();
+        const part = cold.splice(0, portion);
+        await only(scene, part, compile);
+        await turn();
+        only(scene, part, draw);
+        for (const m of part) warm.add(m);
+      }
+      // Danach eine Portion je Bild und nie während einer Fahrt
+      for (const work of warmed(room)) do await turn(); while (work.next());
+      await reveal(room);
     },
-    done: rest(),
+    async finish(turn) {
+      while (unseen.length) {
+        await turn();
+        // Die Schatten der Raumlampen zeichnet three nur, wenn im Bild etwas steht, das sie beleuchten. Figuren haben eigene Lampen.
+        const lit = [...stage.rooms.values()].filter((r) => r.group.visible).flatMap((r) => meshesOf(r.group)).filter(isSeen).slice(0, 1), part = [...lit, ...unseen.splice(0, portion)];
+        try { only(scene, part, draw); } catch (e) { console.error(`warmup.failed: Ausgeblendetes im Startraum kann beim ersten Auftritt stocken: ${String(e)}`); }
+      }
+    },
   };
 }

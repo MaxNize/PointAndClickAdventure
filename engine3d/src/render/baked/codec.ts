@@ -113,10 +113,13 @@ export function unpackLight(head: LightHeader, bytes: Uint8Array): Uint32Array {
 }
 
 /** Liest eine Lichtdatei, wie `npm run licht` sie schreibt: gzip über `packLight`. */
-export async function openLight(json: unknown, bin: ArrayBuffer): Promise<LightFile> {
+export const openLight = async (json: unknown, bin: ArrayBuffer): Promise<LightFile> => parseLight(json, await plainLight(json, bin));
+
+/** Die entpackten Zahlen, `parseLight` macht daraus die Datei. */
+export async function plainLight(json: unknown, bin: ArrayBuffer): Promise<ArrayBuffer> {
   const head = json as LightHeader;
   // Fremde Fassungen lehnt parseLight ab, ihr Aufbau ist hier unbekannt.
-  if (head?.version !== LIGHT_VERSION) return parseLight(json, bin);
+  if (head?.version !== LIGHT_VERSION) return bin;
   const plain = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  return parseLight(json, unpackLight(head, new Uint8Array(plain)).buffer as ArrayBuffer);
+  return unpackLight(head, new Uint8Array(plain)).buffer as ArrayBuffer;
 }

@@ -361,10 +361,9 @@
     },
     "engine3d/src/app/startGame.ts": {
       "complexity": {
-        "Async function 'startGame'": [24],
-        "Arrow function": [11]
+        "Async function 'startGame'": [24]
       },
-      "max-lines": 218
+      "max-lines": 215
     },
     "engine3d/src/features/director/dialog.test.ts": {
       "complexity": {
@@ -765,21 +764,11 @@
         "Arrow function": [15]
       }
     },
-    "engine3d/src/world/transit.ts": {
-      "complexity": {
-        "Method 'update'": [13]
-      }
-    },
     "engine3d/src/world/transitPath.ts": {
       "complexity": {
         "Function 'planTransit'": [16]
       },
       "max-lines": 233
-    },
-    "engine3d/src/world/warmup.ts": {
-      "complexity": {
-        "Async arrow function": [14]
-      }
     },
     "engine3d/tools/bench/bench.mjs": {
       "complexity": {

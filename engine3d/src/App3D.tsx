@@ -4,6 +4,7 @@ import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
 import type { Game } from "./app/startGame.ts";
 import { bindInput } from "./input/bindInput.ts";
+import { DoorNotice } from "./ui/DoorNotice.tsx";
 import type { SpeechScene } from "./ui/bindSpeech3D.ts";
 import { EndCard3D } from "./ui/EndCard3D.tsx";
 import { GraphicsMenu } from "./ui/grafik/GraphicsMenu.tsx";
@@ -73,6 +74,7 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
           <Help host={host} note={note} started={started} />
           <PerformanceMeter game={game} />
           <GraphicsMenu game={game} />
+          <DoorNotice game={game} />
           <EndCard3D runtime={runtime} />
         </>
       )}

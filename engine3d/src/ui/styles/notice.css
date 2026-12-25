@@ -1,0 +1,5 @@
+/* Satz beim Warten vor einer Tür: ruhig unten in der Mitte, über einer Blende auch auf Schwarz lesbar. */
+.game3d .door-notice { position: absolute; left: 50%; bottom: 4.2em; translate: -50% 0; z-index: 5; margin: 0; padding: 0.45em 0.95em 0.52em; border-radius: 0.42em; background: rgb(23 14 17 / 82%); color: #f3e3cf; font-size: 0.8em; text-align: center; pointer-events: none; animation: door-notice 0.4s ease-out; }
+.game3d .door-notice:empty { display: none; }
+@keyframes door-notice { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .game3d .door-notice { animation: none; } }

@@ -2,7 +2,7 @@
 // Zwei Wechsel im selben Tick (übersprungene Szene) zeigen den Raum dazwischen nie.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PerspectiveCamera, Scene } from "three/webgpu";
+import { PerspectiveCamera, Scene, Vector3 } from "three/webgpu";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { createActors } from "./actors.ts";
@@ -19,20 +19,21 @@ const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesproche
 /** Die Demo, ohne was beim Betreten geschieht: Dort begänne ein Gespräch, und der Kern nähme den zweiten Wechsel nicht an. */
 const quiet = { ...content, rooms: new Map([...content.rooms].map(([id, r]) => [id, { ...r, def: { ...r.def, onEnter: [] } }])) };
 /** Das Spiel ohne Bild ab dem Raum `home`. `passages` je Raum kommen dazu. */
-function play(t: Parameters<typeof noCanvas>[0], home: string, passages: Record<string, Record<string, Passage>>) {
+function play(t: Parameters<typeof noCanvas>[0], home: string, passages: Record<string, Record<string, Passage>>, /** Nur diese Räume stehen am Anfang, weitere holt `come`. */ rooms: readonly string[] = [...worlds.keys()]) {
   noCanvas(t);
   const own = new Map([...worlds].map(([id, w]) => [id, passages[id] ? { ...w, passages: passages[id] } : w]));
   const host = createRuntimeHost(newRuntime(home, quiet)), events = createEventBus<SceneEvents>(), camera = new PerspectiveCamera(34, 16 / 9), log: string[] = [], look = { exposure: 1 } as ViewState;
-  const stage = createStage({ scene: new Scene(), content, worlds: own, assets: new Map(), onHit: () => undefined });
+  const stage = createStage({ scene: new Scene(), content, worlds: own, assets: new Map(), rooms, onHit: () => undefined });
   const actors = createActors({ host, stage, events, assets: new Map(), players: ["lio"], figures: new Map(), nightLook: NIGHT, camera });
-  const travel = createTravel({ host, stage, actors, camera, view: createViewCamera(camera), events, ready: () => true, look });
+  const travel = createTravel({ host, stage, actors, camera, view: createViewCamera(camera), events, ready: (room) => stage.rooms.has(room), look });
   events.on("transit", ({ phase, from, to, passage }) => log.push(`${phase} ${from} ${to} ${passage?.how ?? "tuer"}`));
   let shown = home;
   host.runtime.events.on("roomEntered", ({ room }) => { const from = shown; shown = room; travel.start(from, room); });
   stage.setActive(home); stage.show([home]); actors.reset(home, { player: true }); actors.refresh();
   camera.position.set(1, 2, 3);
   return {
-    host, stage, camera, travel, log, look, visible: () => [...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id),
+    host, stage, camera, travel, log, look, at: () => actors.view("player")!.root.position, come(room: string) { stage.add(room, new Map()); actors.enter(room, new Map()); stage.sync(host.runtime.state, { snap: true, room }); },
+    visible: () => [...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id),
     go(...rooms: string[]) { for (const room of rooms) host.runtime.runEffects([{ type: "changeRoom", room, spawn: Object.keys(content.rooms.get(room)!.def.spawns)[0]! }]); },
     frame(sec: number) { travel.update(sec); travel.applyCamera(); },
   };
@@ -80,4 +81,30 @@ test("FA-E-31: zwei Wechsel im selben Tick, erst Blende, dann Tür: die Blende f
   const game = play(t, "werkstatt", { werkstatt: { galerie: BLENDE } });
   game.go("galerie", "foyer");
   watch(game, "werkstatt", "foyer");
+});
+
+test("FA-E-31: Steht der Raum hinter der Tür noch nicht, geht die Figur hin und wartet, der alte Raum bleibt, wie er ist, dann beginnt die Fahrt ohne Sprung", (t) => {
+  const game = play(t, "werkstatt", {}, ["werkstatt"]), { travel, host, log, camera } = game;
+  game.go("foyer");
+  let last = game.at().clone();
+  for (let i = 0; i < 400; i++) { game.frame(0.05); assert.ok(game.at().distanceTo(last) < 0.09, "die Figur springt"); last = game.at().clone(); }
+  assert.deepEqual([travel.active, travel.waiting, host.held, game.visible(), log], [true, true, true, ["werkstatt"], []]);
+  assert.deepEqual(camera.position.toArray(), [1, 2, 3], "die Kamera führt weiter, wer sie vorher führte");
+  game.come("foyer");
+  game.frame(1 / 60);
+  assert.deepEqual([travel.waiting, log], [false, ["start werkstatt foyer tuer"]]);
+  assert.ok(camera.position.distanceTo(new Vector3(1, 2, 3)) < 0.05 && game.at().distanceTo(last) < 0.05);
+  for (let i = 0; i < 400 && travel.active; i++) game.frame(0.05);
+  assert.deepEqual([game.visible(), host.held], [["foyer"], false]);
+});
+
+test("FA-E-31: Zwei Wechsel, bevor der erste Raum steht: Es geht vom sichtbaren direkt in den letzten, auch zurück", (t) => {
+  const on = play(t, "werkstatt", {}, ["werkstatt", "galerie"]);
+  on.go("foyer", "galerie");
+  for (let i = 0; i < 400 && on.travel.active; i++) on.frame(0.05);
+  assert.deepEqual([on.visible(), on.host.held, on.stage.rooms.has("foyer")], [["galerie"], false, false]);
+  const back = play(t, "werkstatt", {}, ["werkstatt"]);
+  back.go("foyer", "werkstatt");
+  back.frame(0.05);
+  assert.deepEqual([back.visible(), back.travel.active, back.host.held, back.log], [["werkstatt"], false, false, []]);
 });

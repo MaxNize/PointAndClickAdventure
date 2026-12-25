@@ -13,7 +13,6 @@ import { createPipeline } from "../render/pipeline.ts";
 import { setShadowCache, withoutShadowCache } from "../render/shadowCache.ts";
 import { createRenderer, setOutputSize } from "../render/renderer.ts";
 import { createActors } from "../world/actors.ts";
-import { loadBuilt, loadGlb } from "../world/assets.ts";
 import type { FrameTime, SceneEvents, ViewState, WorldContext } from "../world/context.ts";
 import { startFeatures } from "../world/features.ts";
 import { clearHeight } from "../world/roomShape.ts";
@@ -21,7 +20,7 @@ import { createRoomExit } from "../world/roomExit.ts";
 import { createStage } from "../world/stage.ts";
 import { createTravel } from "../world/travel.ts";
 import { createViewCamera, goalAt, lifted } from "../world/viewCamera.ts";
-import { createWarmup, mayWarm } from "../world/warmup.ts";
+import { createWarmup } from "../world/warmup.ts";
 import { warmPass } from "../world/warmPass.ts";
 import { visibleMeshes } from "../ui/hover/parts.ts";
 import { warmUp } from "../ui/warmUp.ts";
@@ -41,7 +40,8 @@ import { createLightShafts } from "./lightShafts.ts";
 import { createPreviews } from "./previews.ts";
 import type { GameOptions } from "./options.ts";
 import type { PlayerStore } from "./playerStore.ts";
-import { prepareLight } from "./roomLight.ts";
+import { createRoomFiles } from "./roomFiles.ts";
+import { startRooms } from "./rooms.ts";
 import { createRuntimeHost } from "./runtimeHost.ts";
 import { createSettings } from "./settings.ts";
 import { setViewControls } from "./viewControls.ts";
@@ -75,15 +75,12 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   scene.background = new Color(0x120b10);
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera);
 
-  const figures = [...content.characters.keys()], items = [...content.items.keys()];
-  const ids = [...[...worlds.values()].flatMap((w) => [...w.assets.map((a) => a.id), `${w.id}-huelle`]), ...figures, ...items], total = new Set(ids.filter((id) => built.includes(id))).size;
-  let loaded = 0;
+  const files = createRoomFiles({ content, worlds, built, lit, lights: options.oldLight ? {} : lights });
   onProgress(0.25, "Die Exponate werden aufgestellt");
-  const baked = prepareLight(lit, options.oldLight ? {} : lights);
-  const assets = await loadBuilt(ids, built, async (url) => { const asset = await loadGlb(url); onProgress(0.25 + (0.4 * ++loaded) / total, "Die Exponate werden aufgestellt"); return asset; });
+  const { assets, baked } = await files.start(startRoom, [...variants.keys()], (share) => onProgress(0.25 + 0.4 * share, "Die Exponate werden aufgestellt"));
   onProgress(0.65, "Die Räume werden eingerichtet");
   await new Promise(requestAnimationFrame);
-  const stage = createStage({ scene, content, worlds, assets, looks: options.change?.at === "aus" ? new Map() : looks, bakedRoom: (room) => !options.oldLight && room in lights, onHit: (hit) => events.emit("phaseHit", hit) });
+  const stage = createStage({ scene, content, worlds, assets, rooms: [startRoom], looks: options.change?.at === "aus" ? new Map() : looks, bakedRoom: (room) => !options.oldLight && room in lights, onHit: (hit) => events.emit("phaseHit", hit) });
   const figureSpecs = options.oldLiquids ? new Map([...specs].map(([id, spec]) => [id, { ...spec, liquids: undefined }])) : specs;
   const actors = createActors({ host, stage, events, assets, players: [...variants.keys()], figures: figureSpecs, nightLook, camera });
   const dressFigures = () => actors.setLook(settings.values.figures);
@@ -91,10 +88,10 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   dressFigures(); settings.subscribe(dressFigures);
   keepPlayerDressed({ player, variants, runtime, actors });
   const viewState: ViewState = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0, sway: NEUTRAL.sway };
-  const transit = createTravel({ host, stage, actors, camera, view, events, ready: (room) => warmup.ready(room), look: viewState });
+  const transit = createTravel({ host, stage, actors, camera, view, events, ready: (room) => rooms.ready(room), look: viewState });
   const pipeline = createPipeline({ renderer, scene, camera, quality: qualityOf(graphics.values, options.antialias), noTemporal: options.antialias === "aus", ...(options.mood === "aus" && { grade: false }), calm: createCalm({ runtime, transit, camera }) });
   const lightShafts = createLightShafts(stage, pipeline), contactLight = createContactLight(stage, pipeline), floorMirror = createFloorMirror(stage, pipeline), highlight = createHighlight({ renderer, camera, pipeline });
-  const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: viewState, actor: actors.view, baked: await baked };
+  const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: viewState, actor: actors.view, baked };
   const interactions = trackInteractions(host, events, actors.faceTarget);
 
   await area.ready;
@@ -118,7 +115,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   view.snap(goal());
 
   runtime.events.on("roomEntered", ({ room }) => {
-    if (room !== shownRoom) { const from = shownRoom; shownRoom = room; warmup.first(room); transit.start(from, room); return; }
+    if (room !== shownRoom) { const from = shownRoom; shownRoom = room; void rooms.want(room); transit.start(from, room); return; }
     stage.sync(runtime.state, { snap: true, room });
     actors.reset(room, { player: true });
     actors.refresh();
@@ -133,7 +130,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   view.update(0);
   highlight.set({ meshes: visibleMeshes(stage.active.group).slice(0, 1) });
   // Die Pakete davor, damit ihre Lichter und Programme schon dabei sind.
-  const features = startFeatures(ctx), exit = createRoomExit(stage, renderer, { features, actors, floorMirror });
+  const features = startFeatures(ctx), exit = createRoomExit(stage, renderer, { features, actors, floorMirror, store: files.store });
   const rebuild = applyGraphics({ graphics, pipeline, lamps: stage.lamps, resize: () => { resized = true; }, antialias: options.antialias, newPass: exit.keeper.clear });
   // Bis zum Ende des Aufwärmens darf nichts zeichnen, sonst baut three die Programme nacheinander statt im Hintergrund.
   const previews = createPreviews({ stage, refresh: actors.refresh, draw() { features.update({ dt: 0, time }); floorMirror(); pipeline.render(); } });
@@ -141,11 +138,12 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   // Zugleich mit dem Startraum: Das Übersetzen der Oberfläche hält das Bild an, und hier stört das niemanden.
   const surface = options.ui ? warmUp(ctx).catch((e: unknown) => console.warn(`ui.warm-up-failed: Beim ersten Öffnen kann das Bild kurz stehen: ${String(e)}`)) : Promise.resolve();
   const warmup = await createWarmup({
-    stage, order: [shownRoom, ...[...stage.rooms.keys()].filter((id) => id !== shownRoom)], ...warmPass(renderer, () => pipeline.scenePass),
-    warmed: features.warmed, turn: () => new Promise((go) => turns.push(go)),
-    reveal: previews.reveal,
+    stage, first: shownRoom, ...warmPass(renderer, () => pipeline.scenePass), warmed: features.warmed, reveal: previews.reveal,
   }, (share) => onProgress(0.7 + 0.25 * share, "Das Licht wird eingestellt"));
-  warmup.after(surface);
+  baked.delete(startRoom); // liegt jetzt auf der Grafikkarte
+  files.calmly(() => new Promise((go) => turns.push(go)));
+  const rooms = startRooms({ ...files, content, built, baked, runtime, stage, actors, features, exit, warmup, newLamps: rebuild.newLamps, renderer, transit, rebuild, shown: () => shownRoom, limit: options.rooms }, turns);
+  rooms.after(surface);
   floorMirror();
   // Mindestens zwei Bilder, dazu so viele, bis der Kantenfilter übersetzt und sein Verlauf gefüllt ist.
   // Im ersten zeichnen auch dunkle Lampen ihre Schattenkarte: Den Startraum wärmt sonst niemand mit Schatten auf.
@@ -158,8 +156,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   let shot: (() => void) | undefined;
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();
-    const calm = () => mayWarm(features.quiet(), transit);
-    if (calm()) previews.run();
+    if (rooms.calm) previews.run();
     if (started) host.frame(coreMs);
     interactions.check();
     time += dtSec;
@@ -180,7 +177,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     for (const listener of listeners) listener(t);
     highlight.update(dtSec);
     pipeline.render();
-    if (calm()) for (const go of turns.splice(0)) go();
+    rooms.turn(dtSec);
   };
   const gate = createFrameGate(performance.now());
   let meter: FrameMeter | undefined;
@@ -196,7 +193,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   requestAnimationFrame(loop);
 
   return {
-    ctx, info, actors, transit, warmup, surface, highlight, rebuild, player, output: () => output,
+    ctx, info, actors, transit, warmup: rooms, surface, highlight, rebuild, player, output: () => output,
     pickAt: createPick({
       camera, rect: () => canvas.getBoundingClientRect(), room: () => ({ frame: stage.active.frame, height: clearHeight(stage.active.world.frame), annex: stage.active.world.annex }),
       actors: actors.targets, hotspots: () => shownHotspots(stage.active, runtime.state),

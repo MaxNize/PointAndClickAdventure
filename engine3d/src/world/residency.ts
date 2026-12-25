@@ -43,23 +43,27 @@ export type Now = {
   size(id: string): number | undefined;
 };
 
-/** `load` in der Reihenfolge, in der sie drankommen. `drop`: zuerst, wo man am längsten nicht war, dann das Entfernteste. */
-export function planRooms({ pinned, resident, rings: around, lastSeen, size }: Now, { megabytes, rooms = Infinity }: Budget): { load: string[]; drop: string[] } {
-  const near = around[0] ?? [], kept = new Set([...pinned, ...(rooms === Infinity ? near : [])]), order = around.flat(), away = (id: string) => order.indexOf(id);
-  let total = resident.reduce((sum, r) => sum + r.megabytes, 0), count = resident.length;
-  const drop: string[] = [], load: string[] = [], here = new Set(resident.map((r) => r.id));
-  const leaving = resident.filter((r) => !kept.has(r.id)).sort((a, b) => lastSeen(a.id) - lastSeen(b.id) || away(b.id) - away(a.id));
-  const coming = (id: string) => { load.push(id); total += size(id) ?? UNKNOWN; count++; };
-  for (const id of pinned) if (!here.has(id) && !load.includes(id)) coming(id);
-  for (const { id, megabytes: own } of leaving) {
-    if (total <= megabytes && count <= rooms) break;
-    drop.push(id); total -= own; count--;
+type Sum = { megabytes: number; count: number };
+/** Was gehen muss, damit es wieder passt: zuerst, wo man am längsten nicht war, dann das Entfernteste. Zieht es von `sum` ab. */
+function leaving({ resident, lastSeen }: Now, kept: ReadonlySet<string>, order: readonly string[], sum: Sum, most: Required<Budget>): string[] {
+  const free = resident.filter((r) => !kept.has(r.id)).sort((a, b) => lastSeen(a.id) - lastSeen(b.id) || order.indexOf(b.id) - order.indexOf(a.id)), drop: string[] = [];
+  for (const { id, megabytes } of free) {
+    if (sum.megabytes <= most.megabytes && sum.count <= most.rooms) break;
+    drop.push(id); sum.megabytes -= megabytes; sum.count--;
   }
+  return drop;
+}
+
+/** `load` in der Reihenfolge, in der sie drankommen */
+export function planRooms(now: Now, budget: Budget): { load: string[]; drop: string[] } {
+  const { megabytes, rooms } = { rooms: Infinity, ...budget }, { pinned, resident, rings: around, lastSeen, size } = now, [near = []] = around, order = around.flat(), kept = new Set([...pinned, ...(rooms === Infinity ? near : [])]);
+  const here = new Set(resident.map((r) => r.id)), sizeOf = (id: string) => size(id) ?? UNKNOWN, sum: Sum = { megabytes: resident.reduce((all, r) => all + r.megabytes, 0), count: resident.length };
+  const load = new Set<string>(), coming = (id: string) => { load.add(id); sum.megabytes += sizeOf(id); sum.count++; };
+  for (const id of new Set(pinned)) if (!here.has(id)) coming(id);
+  const drop = leaving(now, kept, order, sum, { megabytes, rooms });
+  // Weiter weg nur, solange alles bleiben darf. Sonst ginge der eine Raum für den anderen, und gleich wieder umgekehrt.
+  const fits = (id: string) => !drop.length && sum.count < rooms && sum.megabytes + sizeOf(id) <= megabytes;
   const latest = [...near].sort((a, b) => lastSeen(b) - lastSeen(a));
-  for (const id of [...latest, ...around.slice(1).flat()]) {
-    if (here.has(id) || load.includes(id)) continue;
-    // Weiter weg nur, solange alles bleiben darf. Sonst ginge der eine Raum für den anderen, und gleich wieder umgekehrt.
-    if (kept.has(id) || (!drop.length && count < rooms && total + (size(id) ?? UNKNOWN) <= megabytes)) coming(id);
-  }
-  return { load, drop };
+  for (const id of new Set([...latest, ...order])) if (!here.has(id) && !load.has(id) && (kept.has(id) || fits(id))) coming(id);
+  return { load: [...load], drop };
 }

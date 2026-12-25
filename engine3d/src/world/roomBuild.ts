@@ -18,6 +18,7 @@ import { buildGrey, standAt } from "./greyRoom.ts";
 import { buildGreyShell } from "./greyShell.ts";
 import type { Room3D } from "./schema.ts";
 import type { Seat } from "./seats.ts";
+import { undoing } from "./steps.ts";
 import type { RoomPlan, StageRoom } from "./stageTypes.ts";
 import { createWalkers } from "./walkers.ts";
 
@@ -42,8 +43,8 @@ function groupOf({ frame }: Room3D): Group {
 /** Was der Aufbau hinstellt und `free` wieder wegnimmt, auch wenn er mittendrin scheitert */
 type Site = { group: Group; things: Furnishings; /** Türflügel, die sich mit diesem Raum verwandeln */ borrowed: { mesh: Mesh; material: Mesh["material"] }[] };
 
-/** Wirft der Aufbau, ist danach alles wieder weg. Den Platz gibt die Bühne zurück. */
-export function buildRoom(plan: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, deps: RoomBuildDeps): BuiltRoom {
+/** In Schritten, einer je Asset. Wirft der Aufbau oder bricht ihn jemand ab, ist danach alles wieder weg. Den Platz gibt die Bühne zurück. */
+export function* buildRoom(plan: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, deps: RoomBuildDeps): Generator<string, BuiltRoom> {
   const site: Site = { group: groupOf(plan.world), things: noFurnishings(), borrowed: [] };
   const free = () => {
     // Eine Tür kann stehen bleiben, die Verwandlung gehört aber diesem Raum.
@@ -53,10 +54,10 @@ export function buildRoom(plan: RoomPlan, assets: ReadonlyMap<string, LoadedAsse
     // Feste Lampen gehören dem Platz. Ohne Lichtdatei bringt jeder Raum eigene mit, und mit ihnen blieben ihre Schattenkarten liegen.
     if (seat.kind === "free") for (const lamp of seat.lights) lamp.dispose();
   };
-  try { return { ...site.things, seat, ...assemble(plan, assets, seat, deps, site), free }; } catch (e) { free(); throw e; }
+  return { ...site.things, seat, ...(yield* undoing(assemble(plan, assets, seat, deps, site), free)), free };
 }
 
-function assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, { between, looks, onHit, usesOf }: RoomBuildDeps, { group, things, borrowed }: Site): Pick<BuiltRoom, "room" | "apply"> {
+function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, { between, looks, onHit, usesOf }: RoomBuildDeps, { group, things, borrowed }: Site): Generator<string, Pick<BuiltRoom, "room" | "apply">> {
   const placed = new Map<string, LoadedAsset>();
   light(seat, world);
   seat.root.position.copy(group.position); seat.root.rotation.copy(group.rotation);
@@ -71,7 +72,7 @@ function assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap
     polishShell(world, a.id, asset.root);
     return asset;
   };
-  for (const a of world.assets) { const asset = between.has(a.id) ? between.enter(world, a.id, assets) : own(a); if (asset) placed.set(a.id, asset); }
+  for (const a of world.assets) { const asset = between.has(a.id) ? between.enter(world, a.id, assets) : own(a); if (asset) placed.set(a.id, asset); yield `Asset ${a.id}`; }
   const node = (name: string) => { for (const asset of placed.values()) { const o = asset.node(name); if (o) return o; } return undefined; };
   const targets = Object.keys(def.hotspots ?? {}).flatMap((h) => {
     const o = node(world.hotspots[h]?.node ?? `hotspot:${h}`);
