@@ -124,6 +124,20 @@ test("FA-E-40: der Schlüssel liegt auf dem Tisch, nicht auf dem Boden und nicht
   assert.ok(Math.abs(actors.view("gegenstand-probe-schluessel", DIELE)!.root.position.y - 0.78) < 1e-6);
 });
 
+test("FA-E-40: die Schrift über einem Gegenstand ohne GLB zeigt auch in gedrehten Räumen zur Standardkamera", (t) => {
+  for (const rotationY of [0, 90, -152]) {
+    const rooms = worldsOf(composed());
+    rooms.get(DIELE)!.frame.rotationY = rotationY;
+    const { actors, standard } = play(t, rooms);
+    const { root } = actors.view("gegenstand-probe-schluessel", DIELE)!, words: Object3D[] = [], { position, target } = standard();
+    root.updateWorldMatrix(true, true);
+    root.traverse((o) => { if (o.name === "beschriftung") words.push(o); });
+    assert.equal(words.length, 1);
+    const toCamera = position.clone().sub(target).setY(0).normalize();
+    assert.ok(words[0]!.getWorldDirection(new Vector3()).dot(toCamera) > 0.9, `Raum um ${rotationY}° gedreht`);
+  }
+});
+
 test("FA-E-40: Gegenprobe: Ein Kasten vor der Truhe und ein Hotspot ohne Kasten fallen auf", (t) => {
   const assets = (f: Parameters<NonNullable<Parameters<typeof composed>[0]>>[0]) => f[`world3d/${DIELE}/base.json`]!.assets;
   const blocked = play(t, worldsOf(composed((f) => assets(f).push({ id: "probe-schrank", at: [780, 330], grey: [{ box: [1.2, 1.2, 0.3], at: [0, 0.6, 0] }] } as never))));

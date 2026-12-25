@@ -98,6 +98,7 @@ npm run licht -- keller              # für den Commit, einige Minuten
 | Regel | Fehlercode |
 |---|---|
 | Jeder Raum mit `lights.json` hat eine Lichtdatei | `light.missing` |
+| Die `.bin` ist wirklich da, nicht nur ihr Verweis von Git LFS | `light.pointer` |
 | Sie passt zum heutigen Stand des Raums | `light.stale` |
 | Sie ist kein Entwurf | `light.draft` |
 | Richtwert: höchstens 10 MB je Raum | `light.large` (Hinweis) |
