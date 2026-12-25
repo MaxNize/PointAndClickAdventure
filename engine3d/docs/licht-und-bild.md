@@ -163,7 +163,7 @@ Schaltbare Schichten haben die Karte mit halber Kantenlänge (2 statt 8 MB Grafi
 
 **Eine Lampe löst eine andere ab:** `"seat": "buehnenlicht"` an einem `spot` mit `layer` und `target`. Anders als bei `with` hat sie einen eigenen Ort. Solange sie an ist, gehört ihr der Platz der genannten samt Schattenkarte, Figuren und Türen ziehen mit. Erst geht die eine aus, dann wandert der Platz, dann geht die andere an (`HANDOVER` in `levels.ts`), es scheinen also nie beide. `shaft` ist die Stärke ihrer Lichtbahn gegen die der anderen. Falsche Angaben melden sich als `light.seat-unknown`.
 
-`mixer.set(schicht, gewicht)` ändert die Stärke im laufenden Spiel. Gemischt wird nur nach einer Änderung, der Hauptpass liest immer dasselbe fertige Ergebnis. Nach dem ersten Mischen liegen die Schichten nur noch auf der Grafikkarte (`releaseLight`).
+`mixer.set(schicht, gewicht)` ändert die Stärke im laufenden Spiel. Gemischt wird nur nach einer Änderung, der Hauptpass liest immer dasselbe fertige Ergebnis. Nach dem ersten Mischen liegen die Schichten nur noch auf der Grafikkarte (`releaseLight`). Alle Räume mischen mit einem Programm (`mixProgram.ts`), höchstens 32 Schichten je Raum (`bake.layers-full`). Die Ziele des Mischers und der Knoten im Material gehören dem Platz des Raums (`seatLight.ts`, `src/world/seats.ts`).
 
 Auf der Platte steht nur der Unterschied zu den Nachbarwerten, mit gzip gepackt (`src/render/baked/codec.ts`). Helligkeit in Schritten von 1/64 Blende, Farbanteile in 1/255, Richtung in 1/63.
 

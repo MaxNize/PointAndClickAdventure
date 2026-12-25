@@ -28,7 +28,8 @@ import { createCapture } from "../../render/capture.ts";
 import { settleShaders } from "../../render/sameShaders.ts";
 import { withoutShadowCache } from "../../render/shadowCache.ts";
 import { createProbeLight, type ProbeRoom } from "../../render/baked/probes.ts";
-import { bakedLight, createUvTexture } from "../../render/baked/sample.ts";
+import { bakedLight } from "../../render/baked/sample.ts";
+import { seatLight } from "../../render/baked/seatLight.ts";
 import { partnerOf } from "./shared.ts";
 import { createFlames } from "./flames.ts";
 import { createLevels, lampLevel, sharedLight, type RoomLevels } from "./levels.ts";
@@ -69,11 +70,13 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => 
     if (!light) { levelsOf(room); return []; }
     const { group, world: { frame } } = stage.room(room), outline = (frame.outline ?? DEFAULT_OUTLINE).map(([x, z]) => [x * METERS_PER_UNIT, z * METERS_PER_UNIT] as const);
     group.updateWorldMatrix(true, false);
-    const mixer = createMixer(renderer, light.file, group.matrixWorld), uv = createUvTexture(light.file), bake = attachBaked(stage.room(room), light.file, bakedLight({ vertices: mixer.vertices, map: mixer.map, uv }, light.file.map.size), light.stale);
+    const seat = seatLight(stage.seat(room));
+    seat.sit(light.file);
+    const mixer = createMixer(renderer, light.file, seat, group.matrixWorld), bake = attachBaked(stage.room(room), light.file, seat.light, light.stale);
     levelsOf(room, mixer, light.file.layers);
     mixer.update();
     releaseLight(light.file);
-    return [{ mixer, bake, uv, room: { file: light.file, mixer, group, outline } satisfies ProbeRoom }];
+    return [{ mixer, bake, room: { file: light.file, mixer, group, outline } satisfies ProbeRoom }];
   });
   // Alles andere nimmt die Messpunkte: Bewegtes und Graukästen je Netz, Türen, Figuren und Gegenstände als Ganzes.
   const wandering: (() => void)[] = [], bakedRooms = bakes.map((b) => b.room), closeAir = bakedRooms.map(openAir);
@@ -116,7 +119,7 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => 
   return {
     warmed: (room) => mirrors.first(room),
     update({ dt }) { for (const l of levels.values()) l.update(dt); turning.update(); figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const { mixer } of bakes) mixer.update(); mirrors.update(stage.active.id); },
-    dispose() { off(); leap.dispose(); for (const f of closeAir) f(); attached.detach(); for (const f of wandering) f(); probes.dispose(); for (const { mixer, bake, uv } of bakes) { bake.dispose(); mixer.dispose(); uv.dispose(); } capture.dispose(); for (const t of targets) t.dispose(); },
+    dispose() { off(); leap.dispose(); for (const f of closeAir) f(); attached.detach(); for (const f of wandering) f(); probes.dispose(); for (const { mixer, bake } of bakes) { bake.dispose(); mixer.dispose(); } capture.dispose(); for (const t of targets) t.dispose(); },
   };
 };
 export default light;

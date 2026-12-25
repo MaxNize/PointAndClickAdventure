@@ -773,12 +773,6 @@
     "engine3d/src/world/schema.ts": {
       "max-lines": 300
     },
-    "engine3d/src/world/stage.ts": {
-      "complexity": {
-        "Function 'createStage'": [18]
-      },
-      "max-lines": 207
-    },
     "engine3d/src/world/testMeshes.ts": {
       "complexity": {
         "Arrow function": [15]

@@ -1,10 +1,10 @@
 // Liest gebackenes Licht im Shader. Woher ein Objekt sein Licht nimmt, steht in `userData.baked` (Werte je Ecke oder Karte)
 // oder `userData.probe` (Messpunkte im Raum), alles als Uniform je Objekt. So teilen sich alle Objekte eines Materials ein
 // Programm.
-import { DataTexture, FloatType, RGFormat, Vector4, type Node, type Object3D, type Texture } from "three/webgpu";
+import { DataTexture, FloatType, RGFormat, Vector4, type Node, type Object3D, type Texture, type TextureNode } from "three/webgpu";
 import { cameraViewMatrix, instanceIndex, int, ivec2, mix, modelWorldMatrix, positionLocal, texture, textureLoad, uniform, varying, vec4, vertexIndex } from "three/tsl";
 import { LIGHT_WIDTH, type LightEntry, type LightFile } from "./lightFile.ts";
-import type { LightPair } from "./mixer.ts";
+import type { LightPair } from "./seatLight.ts";
 
 type F = Node<"float">; type V2 = Node<"vec2">; type V3 = Node<"vec3">; type V4 = Node<"vec4">;
 const KIND = { none: 0, vertices: 1, map: 2, probe: 3 };
@@ -31,6 +31,8 @@ export type BakedLight = {
   probe: F;
   /** 0 bis 1, der Rest bekommt Grundlicht in Echtzeit */
   weight: F;
+  /** Andere Orte in der Karte und deren Kantenlänge, nur Werte. Fehlt ohne `textures`. */
+  place?(uv: Texture, size: number): void;
 };
 export type BakedTextures = { vertices: LightPair; map: LightPair; uv: Texture };
 
@@ -42,7 +44,7 @@ export function createUvTexture({ uv }: Pick<LightFile, "uv">): DataTexture {
   return made;
 }
 
-/** Ohne `textures` nur Messpunkte, für alles, was zwischen den Räumen wandert. `size`: Kantenlänge der Karte */
+/** Ohne `textures` nur Messpunkte, für alles, was zwischen den Räumen wandert. `size`: Kantenlänge der Karte, ein Wert und keine Zahl im Shader: Sonst bräuchte jede Größe ein Programm. */
 export function bakedLight(textures?: BakedTextures, size = 1): BakedLight {
   const isProbe = slot.w.greaterThan(2.5), t = modelWorldMatrix.mul(vec4(positionLocal, 1)).y.sub(high.w).mul(lowDirection.w).clamp(0, 1);
   let color = mix(low.xyz, high.xyz, t) as V3, direction = mix(lowDirection.xyz, highDirection.xyz, t) as V3;
@@ -50,9 +52,9 @@ export function bakedLight(textures?: BakedTextures, size = 1): BakedLight {
   const index = int(slot.x).add(int(instanceIndex).mul(int(slot.y))).add(int(vertexIndex).mul(int(slot.z))), at = ivec2(index.mod(LIGHT_WIDTH), index.div(LIGHT_WIDTH)), load = (from: Texture) => textureLoad(from, at) as unknown as V4;
   color = varying(isProbe.select(color, load(textures.vertices.color).rgb)) as V3;
   direction = varying(isProbe.select(direction, load(textures.vertices.direction).rgb)) as V3;
-  const uv = varying(load(textures.uv).xy.div(size)) as V2, isMap = slot.w.equal(KIND.map), sample = (from: Texture) => (texture(from, uv).level(int(0)) as unknown as V4).rgb;
+  const edge = uniform(size), corners = load(textures.uv), uv = varying(corners.xy.div(edge)) as V2, isMap = slot.w.equal(KIND.map), sample = (from: Texture) => (texture(from, uv).level(int(0)) as unknown as V4).rgb;
   color = isMap.select(sample(textures.map.color), color) as V3;
   direction = isMap.select(sample(textures.map.direction), direction) as V3;
-  return { color, direction: view(direction), probe: isProbe.select(1, 0) as F, weight: isProbe.select(low.w, slot.w.min(1)) as F };
+  return { color, direction: view(direction), probe: isProbe.select(1, 0) as F, weight: isProbe.select(low.w, slot.w.min(1)) as F, place(next, length) { (corners as unknown as TextureNode).value = next; edge.value = length; } };
 }
 const view = (d: V3) => cameraViewMatrix.mul(vec4(d, 0)).xyz as unknown as V3;
