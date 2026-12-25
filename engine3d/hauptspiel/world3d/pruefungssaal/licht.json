@@ -1,6 +1,14 @@
 {
   "schemaVersion": 1,
   "parts": {
+    "splitter": {
+      "drives": [
+        { "do": "show", "node": "part:splitter" },
+        { "do": "light", "light": "splitterschein", "ms": 1600, "offMs": 600 },
+        { "do": "glow", "node": "pivot:klaerwasser-trank", "on": 0.14, "off": 0.5, "ms": 1600 },
+        { "do": "glow", "node": "pivot:bindeleim-trank", "on": 0.2, "off": 0.5, "ms": 1600 }
+      ]
+    },
     "tag": {
       "drives": [
         { "do": "show", "node": "part:aussicht-tag", "fadeMs": 380 },
@@ -19,7 +27,10 @@
         { "do": "light", "light": "fleckschein", "ms": 2500, "offMs": 1400 },
         { "do": "light", "light": "tischschein", "ms": 2500, "offMs": 1400 },
         { "do": "light", "light": "metalle-sonne", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "saum-sonne", "ms": 2500, "offMs": 1400 }
+        { "do": "light", "light": "saum-sonne", "ms": 2500, "offMs": 1400 },
+        { "do": "light", "light": "regal-links", "ms": 2500, "offMs": 1400 },
+        { "do": "light", "light": "regal-rechts", "ms": 2500, "offMs": 1400 },
+        { "do": "light", "light": "gestuehl", "ms": 2500, "offMs": 1400 }
       ]
     },
     "daemmerung": {
@@ -37,6 +48,7 @@
         { "do": "light", "light": "schein-pfeiler-rechts", "ms": 2200, "offMs": 1200 },
         { "do": "light", "light": "tisch-klaerwasser", "ms": 2200, "offMs": 1200 },
         { "do": "light", "light": "tisch-bindeleim", "ms": 2200, "offMs": 1200 },
+        { "do": "light", "light": "kupferglanz", "ms": 2200, "offMs": 1200 },
         { "do": "light", "light": "metalle-daemmerung", "ms": 2200, "offMs": 1200 },
         { "do": "light", "light": "gestuehl-glas", "ms": 2200, "offMs": 1200 },
         { "do": "light", "light": "glas-links-gruen", "ms": 2200, "offMs": 1200 },
@@ -45,7 +57,10 @@
         { "do": "light", "light": "glas-rechts-wasser", "ms": 2200, "offMs": 1200 },
         { "do": "light", "light": "glas-rechts-gruen", "ms": 2200, "offMs": 1200 },
         { "do": "light", "light": "glas-rechts-kupfer", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "saum-daemmerung", "ms": 2200, "offMs": 1200 }
+        { "do": "light", "light": "saum-daemmerung", "ms": 2200, "offMs": 1200 },
+        { "do": "light", "light": "regal-links-abend", "ms": 2200, "offMs": 1200 },
+        { "do": "light", "light": "regal-rechts-abend", "ms": 2200, "offMs": 1200 },
+        { "do": "light", "light": "gestuehl-abend", "ms": 2200, "offMs": 1200 }
       ]
     }
   },

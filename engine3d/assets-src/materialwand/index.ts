@@ -1,10 +1,10 @@
 // Musterwand: je Material eine Kugel und ein Würfel mit Bohrung, darunter der Name. Kein Teil des Spiels.
 // Links am Würfel sieht man die Abnutzung, rechts unten Schmutz, in der Bohrung die Verdeckung.
-import { FIGURE_COLORS, FIGURE_GLOW, MATERIAL_NAMES as ALL } from "../../src/materials/names.ts";
+import { FIGURE_COLORS, FIGURE_GLOW, MATERIAL_NAMES as ALL, SHARD } from "../../src/materials/names.ts";
 import { defineAsset } from "../kit/index.ts";
 
-/** Ohne die farbige Figur: Ihre Vertexfarbe ist die Farbe selbst, zu sehen ist sie an `vita`. */
-const MATERIAL_NAMES = ALL.filter((n) => n !== FIGURE_GLOW && !(FIGURE_COLORS as readonly string[]).includes(n));
+/** Ohne die farbige Figur: Ihre Vertexfarbe ist die Farbe selbst, zu sehen ist sie an `vita`. Der Splitter braucht einen geschliffenen Körper. */
+const MATERIAL_NAMES = ALL.filter((n) => n !== FIGURE_GLOW && n !== SHARD && !(FIGURE_COLORS as readonly string[]).includes(n));
 const COLUMNS = 10, CELL = [0.36, 0.42] as const, ROWS = Math.ceil(MATERIAL_NAMES.length / COLUMNS);
 
 export default defineAsset({

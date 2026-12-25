@@ -50,8 +50,8 @@ test("FA-E-34: Vor jedem hellen Gefäß steht seine Lampe, keine leuchtet golden
 });
 
 test("FA-E-34: Jede Lampe einer Schicht des Prüfungssaals wird geschaltet, die Glasgeräte erst nach der Sonne", () => {
-  const lights = room("lights.json").lights as Record<string, { layer?: string }>, { tag, daemmerung } = room("licht.json").parts as Record<string, { drives: { light?: string }[] }>;
-  const names = (p: { drives: { light?: string }[] }) => p.drives.flatMap((d) => (d.light ? [d.light] : [])), all = [...names(tag), ...names(daemmerung)];
+  const lights = room("lights.json").lights as Record<string, { layer?: string }>, { tag, daemmerung, splitter } = room("licht.json").parts as Record<string, { drives: { light?: string }[] }>;
+  const names = (p: { drives: { light?: string }[] }) => p.drives.flatMap((d) => (d.light ? [d.light] : [])), all = [...names(tag), ...names(daemmerung), ...names(splitter)];
   for (const [name, { layer }] of Object.entries(lights)) if (layer) assert.ok(all.includes(name), `${name} ist immer an`);
   assert.ok(names(daemmerung).filter((n) => n.startsWith("glas-")).length === 6 && names(tag).includes("sonne"));
 });

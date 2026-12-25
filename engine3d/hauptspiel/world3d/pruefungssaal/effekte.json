@@ -1,6 +1,23 @@
 {
   "schemaVersion": 1,
+  "liquids": {
+    "klaerwasser": { "node": "pivot:klaerwasser-trank", "shape": "schnitt", "fill": 0.42, "slosh": { "hz": 1.7, "damping": 0.09, "max": 17 } },
+    "bindeleim": { "node": "pivot:bindeleim-trank", "shape": "schnitt", "fill": 0.4, "slosh": { "hz": 1.1, "damping": 0.38, "max": 9 } }
+  },
   "signals": {
+    "klaerwasser-schwappt": {
+      "when": { "hasItem": "klaerwasser" },
+      "drives": [
+        { "do": "liquid", "liquid": "klaerwasser", "fill": 0.36, "ms": 900 },
+        { "do": "liquid", "liquid": "klaerwasser", "stir": 1, "ms": 300, "forMs": 2600 }
+      ]
+    },
+    "bindeleim-schwappt": {
+      "when": { "hasItem": "bindeleim" },
+      "drives": [
+        { "do": "liquid", "liquid": "bindeleim", "fill": 0.35, "ms": 1400 }
+      ]
+    },
     "sonne-1": {
       "when": { "any": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
       "drives": [ { "do": "mood", "mood": "sonne-tiefer", "ms": 6000 } ]

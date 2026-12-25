@@ -7,6 +7,7 @@ import type { V2, V3 } from "../kit/solid.ts";
 import { type Goods, stack } from "../kit/stores.ts";
 import type { Kit } from "../kit/types.ts";
 import { CIRCLE, DOOR, FRONT, MERIDIAN, ROOM, STAND } from "./measures.ts";
+import { facing } from "./stone.ts";
 
 const SLAB = 0.64, THICK = 0.05;
 const near = (d: number, r: number) => Math.max(0, 1 - d / r);
@@ -41,7 +42,8 @@ export function slabs(kit: Kit): BufferGeometry[] {
     const z = -0.3 + (row + 0.5) * SLAB;
     for (let x = from - (row % 2 ? SLAB * 0.55 : 0.12) - random() * 0.05; x < to;) {
       const w = SLAB * (0.9 + random() * 0.55), tone = random() < 0.12 ? -0.9 : -0.5 + random() * 0.55;
-      const g = kit.refine(kit.bevelBox(w - 0.007, THICK, SLAB - 0.007, { bevel: 0.007, segments: 1, rim: 0 }), z < 4.9 ? 0.17 : 0.4);
+      // Ohne Unterseite, sie liegt auf der zweiten Haut.
+      const g = kit.refine(facing(kit.bevelBox(w - 0.007, THICK, SLAB - 0.007, { bevel: 0.007, segments: 1, rim: 0 }), [0, 1, 0], -0.5), z < 4.9 ? 0.17 : 0.4);
       out.push(weather(kit, kit.paint(kit.place(g, { at: [x + w / 2, -THICK / 2 - random() * 0.004, z], rotate: [(random() - 0.5) * 0.35, 0, (random() - 0.5) * 0.35] }), { tone, wear: 0.1 })));
       x += w;
     }
@@ -57,7 +59,7 @@ export function circleStones(kit: Kit): BufferGeometry[] {
   const random = kit.rng("kreis"), count = 28, { inner, outer } = CIRCLE;
   return Array.from({ length: count }, (_, i) => {
     const a0 = (2 * Math.PI * i) / count + 0.0025, a1 = (2 * Math.PI * (i + 1)) / count - 0.0025, line = (r: number): V2[] => [0, 0.33, 0.67, 1].map((k): V2 => { const [x, z] = polar(a0 + (a1 - a0) * k, r); return [x, -z]; });
-    const g = kit.place(kit.extrude([...line(outer), ...line(inner).reverse()], { depth: 0.03, bevel: 0.004, segments: 1, rim: 0 }), { rotate: [-90, 0, 0], at: [0, LIFT - 0.03 + random() * 0.002, 0] });
+    const g = facing(kit.place(kit.extrude([...line(outer), ...line(inner).reverse()], { depth: 0.03, bevel: 0.004, segments: 1, rim: 0 }), { rotate: [-90, 0, 0], at: [0, LIFT - 0.03 + random() * 0.002, 0] }), [0, 1, 0], -0.5);
     return weather(kit, kit.paint(kit.refine(g, 0.17), { tone: -1 + random() * 0.18 }));
   });
 }

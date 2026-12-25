@@ -1,10 +1,10 @@
 // Steinmetzarbeit des Saals: Quader, Pfeiler mit Diensten, Blendbögen. Jeder Stein ist ein eigenes Stück mit eigenem Ton.
-import type { BufferGeometry } from "three";
+import { BufferAttribute, type BufferGeometry } from "three";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { type Arch, DADO, PIER, VOUSSOIR } from "./measures.ts";
 
-/** Lässt nur Dreiecke stehen, die nach `toward` zeigen (`least`: Kosinus des Winkels), Farben bleiben. Decke und Vorderwand verdecken so von oben und außen nichts. */
+/** Lässt nur Dreiecke stehen, die nach `toward` zeigen (`least`: Kosinus des Winkels), Farben bleiben. Decke und Vorderwand verdecken so von oben und außen nichts, und was in Wand oder Boden steckt, kostet keine Lichtwerte: Jede Ecke hat einen je Schicht. */
 export function facing(g: BufferGeometry, toward: V3, least = -0.02): BufferGeometry {
   const at = g.getAttribute("position"), index = g.getIndex()!, kept: number[] = [], corner = (i: number): V3 => [at.getX(i), at.getY(i), at.getZ(i)];
   for (let i = 0; i < index.count; i += 3) {
@@ -12,12 +12,25 @@ export function facing(g: BufferGeometry, toward: V3, least = -0.02): BufferGeom
     const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1;
     if (n.reduce((sum, q, k) => sum + q * toward[k], 0) / l > least) kept.push(...ids);
   }
-  return g.setIndex(kept);
+  return pruned(g, kept);
 }
+/** Nur die Ecken, die `index` noch braucht */
+function pruned(g: BufferGeometry, index: readonly number[]): BufferGeometry {
+  const slot = new Map<number, number>();
+  for (const i of index) if (!slot.has(i)) slot.set(i, slot.size);
+  for (const [name, from] of Object.entries(g.attributes) as [string, BufferAttribute][]) {
+    const { itemSize: n, array } = from, to = new (array.constructor as Float32ArrayConstructor)(slot.size * n);
+    for (const [old, now] of slot) for (let k = 0; k < n; k++) to[now * n + k] = array[old * n + k]!;
+    g.setAttribute(name, new BufferAttribute(to, n, from.normalized));
+  }
+  return g.setIndex(index.map((i) => slot.get(i)!));
+}
+/** In der Ansicht einer Wand: ohne die Rückseite, die in der Wand steckt */
+const flush = (g: BufferGeometry): BufferGeometry => facing(g, [0, 0, 1], -0.5);
 
 type Cut = { from: number; to: number; low?: number; high?: number };
 const block = (kit: Kit, size: V3, at: V3, tone: number, bevel = 0.012): BufferGeometry =>
-  kit.paint(kit.place(kit.bevelBox(...size, { bevel, segments: 1, rim: 0 }), { at }), { tone, wear: 0.12 });
+  kit.paint(flush(kit.place(kit.bevelBox(...size, { bevel, segments: 1, rim: 0 }), { at })), { tone, wear: 0.12 });
 
 /** Quaderwerk einer Wand in der Ansicht von innen, mit Fußschicht und Gurtgesims. `gaps` bleiben frei. */
 export function ashlar(kit: Kit, length: number, seed: string, gaps: readonly Cut[] = []): BufferGeometry[] {
@@ -56,7 +69,7 @@ export function pier(kit: Kit, x: number, seed: number): BufferGeometry[] {
     y += h;
   }
   const shaft = kit.refine(kit.lathe([[r + 0.045, 0.39], [r + 0.045, 0.43], [r + 0.02, 0.455], [r + 0.03, 0.475], [r + 0.012, 0.5], [r, 0.51], [r, 1.9], [r + 0.014, 1.915], [r + 0.014, 1.945], [r, 1.96], [r, 3.3], [r + 0.012, 3.31], [r + 0.012, 3.33], [r - 0.004, 3.345], [r + 0.03, 3.46], [r + 0.075, 3.52]], { segments: 18, bevel: 0.004 }), 0.35);
-  out.push(kit.paint(kit.place(shaft, { at: [x, 0, d] }), { tone: -0.2, wear: 0.2 }));
+  out.push(kit.paint(facing(kit.place(shaft, { at: [x, 0, d] }), [0, 0, 1], -0.25), { tone: -0.2, wear: 0.2 }));
   out.push(block(kit, [w + 0.09, 0.1, d + 0.15], [x, PIER.capital - 0.05, (d + 0.15) / 2 - 0.02], 0, 0.022), block(kit, [w + 0.03, 0.05, d + 0.1], [x, PIER.capital - 0.12, (d + 0.1) / 2 - 0.02], -0.3, 0.018));
   return out.map((g) => kit.paint(g, { dirt: 0.25, tone: -0.4, where: ([, y]) => Math.max(0, 1 - y / 0.5, (y - 3) / 0.9 * 0.5) }));
 }
@@ -69,7 +82,7 @@ export function voussoirs(kit: Kit, a: Arch, seed: number): BufferGeometry[] {
     return [[0, VOUSSOIR * 0.62, 0.1], [VOUSSOIR * 0.5, VOUSSOIR, 0.15]].map(([lo, hi, deep]) => {
       const grow = key ? 0.03 : 0, line = (g: number) => [0, 0.5, 1].map((k) => on(t0 + (t1 - t0) * k, g));
       const g = kit.extrude([...line(lo - grow).reverse(), ...line(hi)].reverse(), { depth: deep + grow + random() * 0.006 + 0.02, bevel: 0.01, segments: 2, rim: 0 });
-      return kit.paint(kit.place(g, { at: [a.x, PIER.capital, -0.02] }), { tone, wear: 0.12 });
+      return kit.paint(flush(kit.place(g, { at: [a.x, PIER.capital, -0.02] })), { tone, wear: 0.12 });
     });
   }).flat();
 }
