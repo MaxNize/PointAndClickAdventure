@@ -3,7 +3,7 @@
 import { AnimationMixer, LoopOnce, LoopRepeat, MathUtils, Quaternion, Vector3, type AnimationAction, type AnimationClip, type Object3D, type SkinnedMesh } from "three";
 import { z } from "zod";
 import { acquaintanceSchema } from "./nightLook.ts";
-import { createFeet } from "./feet.ts";
+import { createFeet, type OnPlant } from "./feet.ts";
 import { lookAngles, softLimit, solveTwoBone } from "./ik.ts";
 import { figureEffects } from "./schema.ts";
 import { createFigureLiquids, type FigureLiquids } from "./figureLiquids.ts";
@@ -44,6 +44,8 @@ export type CharacterRig = {
   settle(): void;
   /** Fuß setzt auf: aus `extras.steps` des Clips, mit `plant` auch bei eigenen Schritten. */
   onStep?: (foot: "l" | "r") => void;
+  /** Sohle liegt nach der Luft ganz auf, nur mit `plant` (feet.ts) */
+  onPlant?: OnPlant;
   readonly springs: Springs;
   readonly liquids: FigureLiquids;
   /** Fuß in der Luft, nur mit `plant` */
@@ -87,7 +89,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
   const eye = named.get("anchor:blick") ?? bone("head"), palm = named.get(`anchor:griff-${spec.reach}`), arm = { upper: bone(`upperarm_${spec.reach}`), lower: bone(`forearm_${spec.reach}`), end: bone(`hand_${spec.reach}`), restPole: new Vector3(0, 0, -1) }, outward = spec.reach === "l" ? -1 : 1;
   if (palm) palm.userData.grip = true; // hier hält das Spiel, was sie nimmt (director/grab.ts)
   const feet = plant ? createFeet(root, bone) : undefined;
-  if (feet) feet.onStep = (foot) => rig.onStep?.(foot);
+  if (feet) { feet.onStep = (foot) => rig.onStep?.(foot); feet.onPlant = (...planted) => rig.onPlant?.(...planted); }
   let current = "", turnLeft = 0, speed: number | undefined, before = "", target: Vector3 | undefined, grip: { at: Vector3; time: number; /** Anteil, sinkt beim Abbruch */ share: number; off?: boolean } | undefined;
   /** Gewicht je Clip: Der laufende steigt, alle anderen sinken gleich schnell. So springt auch ein abgebrochener Übergang nicht. */
   const weights = new Map<string, number>();

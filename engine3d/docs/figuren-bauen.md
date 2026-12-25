@@ -144,7 +144,8 @@ Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.jso
 
 - **Griff:** `hotspots.<id>.grip` in `world3d/<raum>/`, sonst `lookAt`, sonst die Mitte des Klickkörpers. Bei Figuren liegt er auf Brusthöhe. Liegt der Ort zu weit weg, streckt die Figur den Arm in seine Richtung.
 - **Blick:** zum Ziel einer Aktion und zum Sprecher, immer auf Augenhöhe. Beim Gehen ruht er.
-- **`footstep`** kommt aus `extras.steps` der Clips und aus den eigenen Schritten.
+- **`footstep`** kommt aus `extras.steps` der Clips und aus den eigenen Schritten. Es klingt am Ort der Figur.
+- **`footPlanted`** meldet `feet.ts`, sobald eine Sohle nach der Luft mit Ferse und Ballen aufliegt: ihre Mitte in der Welt und ihre Richtung. Es gilt für jede Figur mit Skelett, ohne Angabe im Clip, und kommt nie nach einem Sprung. Daraus macht der [nasse Boden](vertrag/effekte.md#nasser-boden) Abdrücke.
 - **Schrittlänge:** Unter vollem Tempo werden die Schritte kürzer. `stride` in `walk` gilt für das volle Tempo aus `character.json` × 0,005 m, bei Lio 1,6 m/s. Weicht ein Clip davon ab, wird er schneller oder langsamer gespielt.
 - **`turn`** spielt das Spiel nicht: Er hebt die Füße nach festem Takt, die Drehung dauert aber je nach Winkel verschieden lang. Das Umsetzen macht `feet.ts`.
 

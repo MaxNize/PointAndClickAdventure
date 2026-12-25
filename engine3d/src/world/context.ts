@@ -19,7 +19,10 @@ export type SceneEvents = {
   /** Raumwechsel: Fahrt durch die Tür, mit `passage` Blende oder Schnitt ohne Tür. Bei `threshold` ist der neue Raum der aktive. */
   transit: { phase: "start" | "threshold" | "end"; from: string; to: string; passage?: Passage };
   phaseHit: PhaseHit;
+  /** Klang eines Schritts, am Ort der Figur */
   footstep: { actor: string; foot: "l" | "r"; world: Vector3 };
+  /** Eine Sohle liegt nach der Luft ganz auf: ihre Mitte in der Welt und ihre Richtung, 0 zeigt nach +z. Nur Figuren mit Skelett, nie nach einem Sprung. */
+  footPlanted: { actor: string; foot: "l" | "r"; at: Vector3; yaw: number };
   /** Die Auffaltung ist vorbei */
   introDone: Record<string, never>;
 };
