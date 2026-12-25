@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sitznachbarn",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "audacia-ferrum-neue-freundin", "text": "Da steht „Nicht anfassen“. Da steht aber nicht, warum." },
+        { "speaker": "player", "text": "Vielleicht, weil es heiß ist." },
+        { "speaker": "audacia-ferrum-neue-freundin", "text": "Dann wüsste ich es wenigstens. Audacia Ferrum." },
+        { "speaker": "player", "text": "Vita. Eisen, das merke ich mir." },
+        { "speaker": "fides-stannum-neuer-freund", "text": "Das glaubst du mir nie: Unser Professor steht seit zehn Minuten vor dem falschen Raum." }
+      ],
+      "options": [
+        { "id": "sagen", "text": "Und keiner sagt es ihm?", "next": "sagen" },
+        { "id": "kennen", "text": "Kennt ihr euch schon lange?", "next": "kennen" }
+      ]
+    },
+    "sagen": {
+      "lines": [ { "speaker": "fides-stannum-neuer-freund", "text": "Ich wollte ja. Aber dann hat er so nett mit der leeren Wand geredet." } ],
+      "options": [ { "id": "weiter", "text": "Und du bist?", "next": "name" } ]
+    },
+    "kennen": {
+      "lines": [ { "speaker": "audacia-ferrum-neue-freundin", "text": "Seit wir laufen können. Ich bin vorgelaufen." } ],
+      "options": [ { "id": "weiter", "text": "Und du?", "next": "name" } ]
+    },
+    "name": {
+      "lines": [
+        { "speaker": "fides-stannum-neuer-freund", "text": "Fides Stannum. Ich bin hinterhergelaufen und hab es allen erzählt." },
+        { "speaker": "player", "text": "Eisen und Zinn." },
+        { "speaker": "audacia-ferrum-neue-freundin", "text": "Der Platz neben mir ist frei." }
+      ],
+      "effects": [ { "type": "setFlag", "flag": "vorlesung.kennengelernt" } ]
+    }
+  }
+}

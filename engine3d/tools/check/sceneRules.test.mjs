@@ -50,9 +50,9 @@ test("FA-E-45: Die Zeile je Raum nennt Figuren, Schatten und feine Figuren getre
   assert.match(summary(s, 1_500_000), /, mit feinen Figuren 1,50 Mio\.\)$/);
 });
 
-test("FA-E-45: Gezählt wird jeder Raum beider Spiele, in jedem Stand des Lösungswegs und aus jeder Kamera seiner Dateien", () => {
+test("FA-E-45: Gezählt wird jeder Raum aller Spiele, in jedem Stand des Lösungswegs und aus jeder Kamera seiner Dateien", () => {
   const games = gameDirs(ROOT);
-  assert.deepEqual(games.map((g) => g.id), ["demo", "hauptspiel"]);
+  assert.deepEqual(games.map((g) => g.id), ["demo", "hauptspiel", "kapitel1"]);
   for (const game of games) {
     const loaded = loadGame(game), states = statesOf(loaded);
     assert.deepEqual([...states.keys()].sort(), [...loaded.content.rooms.keys()].sort(), game.id);

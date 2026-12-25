@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "id": "kapitel1-beginn",
+  "steps": [ { "type": "wait", "ms": 6500 }, { "type": "say", "text": "Erste Vorlesung. Links ist die Tür." } ]
+}

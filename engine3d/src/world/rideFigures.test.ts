@@ -1,4 +1,4 @@
-// Türfahrten beider Spiele, Bild für Bild wie im Spiel (FA-E-31): Kamera und Spielfigur halten Abstand zu jedem, der dasteht, und niemand füllt das Bild.
+// Türfahrten aller Spiele, Bild für Bild wie im Spiel (FA-E-31): Kamera und Spielfigur halten Abstand zu jedem, der dasteht, und niemand füllt das Bild.
 // Neue Türen und Figuren kommen von selbst dazu. Mit und ohne die Szene, die im neuen Raum wartet.
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
@@ -21,7 +21,7 @@ const GRID = 40;
 
 /** Stände der Geschichte, zwischen denen andere Leute in den Räumen stehen */
 const LESSON = ["zimmer.gutta-draussen", "korridor.betreten", "rezeptbuch.erhalten"], EXAM = [...LESSON, "pruefung.begonnen"];
-const STORIES = { demo: { immer: [] }, hauptspiel: { "vor der Prüfung": LESSON, "in der Prüfung": EXAM, "am Abend": [...EXAM, "pruefung.bestanden", "tag.abend"] } } as const;
+const STORIES = { demo: { immer: [] }, hauptspiel: { "vor der Prüfung": LESSON, "in der Prüfung": EXAM, "am Abend": [...EXAM, "pruefung.bestanden", "tag.abend"] }, kapitel1: { "vor der Vorlesung": ["lehrgang.betreten"], "mit Professor": ["lehrgang.betreten", "vorlesung.professor-da"] } } as const;
 
 type Corner = readonly [number, number];
 /** Liegt der Punkt im Vieleck? */
@@ -53,7 +53,7 @@ test("FA-E-31: Der Umriss zählt richtig: 2,5 m vor der Kamera rund ein Sechstel
   assert.equal(share(new Vector3(0, 0, 2.5), camera), 0);
 });
 
-const DOORS = (["demo", "hauptspiel"] as const).flatMap((name) => {
+const DOORS = (["demo", "hauptspiel", "kapitel1"] as const).flatMap((name) => {
   const game = loadGame(GAMES[name]!);
   return [...game.worlds.values()].flatMap((room) => Object.keys(room.doors).map((hotspot) => {
     const { exit, walkTo } = game.content.rooms.get(room.id)!.def.hotspots![hotspot]!;
