@@ -1,4 +1,4 @@
-// Türfahrten beider Spiele, Bild für Bild wie im Spiel (FA-E-40): Die Kamera hält Abstand zu jedem, der dasteht, und niemand füllt das Bild.
+// Türfahrten beider Spiele, Bild für Bild wie im Spiel (FA-E-31): Die Kamera hält Abstand zu jedem, der dasteht, und niemand füllt das Bild.
 // Neue Türen und Figuren kommen von selbst dazu. Mit und ohne die Szene, die im neuen Raum wartet.
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
@@ -43,7 +43,7 @@ function share(foot: Vector3, camera: PerspectiveCamera): number {
   for (let i = 0; i < GRID; i++) for (let j = 0; j < GRID; j++) if (inside(seen, ((i + 0.5) / GRID) * 2 - 1, ((j + 0.5) / GRID) * 2 - 1)) hits++;
   return hits / GRID ** 2;
 }
-test("FA-E-40: Der Umriss zählt richtig: 2,5 m vor der Kamera rund ein Sechstel des Bildes, hinter ihr nichts", (t) => {
+test("FA-E-31: Der Umriss zählt richtig: 2,5 m vor der Kamera rund ein Sechstel des Bildes, hinter ihr nichts", (t) => {
   const { content, worlds } = loadGame(GAMES.demo!), { camera } = playWorld(t, { content, worlds, assets: new Map(), players: [content.game!.player] });
   camera.position.set(0, 0.9, 0); camera.rotation.set(0, 0, 0); camera.fov = 36; camera.updateMatrixWorld(true);
   const ahead = share(new Vector3(0, 0, -2.5), camera);
@@ -106,7 +106,7 @@ function ride(t: TestContext, way: Way, flags: readonly string[], fresh: boolean
 }
 
 for (const way of DOORS) for (const [story, flags] of Object.entries(STORIES[way.name])) for (const fresh of [false, true]) {
-  test(`FA-E-40: ${way.name}: ${way.from} → ${way.to}, ${story}${fresh ? ", zum ersten Mal" : ""}: Die Kamera hält ${MIN_FIGURE} m Abstand zu jedem, und niemand füllt ein Viertel des Bildes`, (t) => {
+  test(`FA-E-31: ${way.name}: ${way.from} → ${way.to}, ${story}${fresh ? ", zum ersten Mal" : ""}: Die Kamera hält ${MIN_FIGURE} m Abstand zu jedem, und niemand füllt ein Viertel des Bildes`, (t) => {
     const { near, own, big } = ride(t, way, flags, fresh);
     t.diagnostic(`${near.value.toFixed(2)} m zu ${near.where}, ${own.value.toFixed(2)} m zu ${own.where}, ${(big.value * 100).toFixed(0)} % ${big.where}`);
     assert.ok(near.value >= MIN_FIGURE, `${near.value.toFixed(2)} m zu ${near.where}`);

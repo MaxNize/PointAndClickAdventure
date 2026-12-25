@@ -29,12 +29,12 @@ const points = (x: number, grow: number, step: number): V3[] => {
   return out;
 };
 
-test("FA-E-40: Hinter der offenen Tür des Prüfungssaals steht keine Wand der Hülle", () => {
+test("FA-E-31: Hinter der offenen Tür des Prüfungssaals steht keine Wand der Hülle", () => {
   assert.ok(shell.length > 1000, `nur ${shell.length} Dreiecke an der Tür`);
   for (const [x, y, z] of points(ROOM.w + 0.3, -0.1, 0.2)) assert.ok(!blocked(shell, at([x, y, z]), at([x + 0.9, y, z])), `zu bei Höhe ${y.toFixed(2)}, z ${z.toFixed(2)}`);
 });
 
-test("FA-E-40: Durch das Türloch fällt bei geschlossener Tür in keinem Stand Sonne in den Saal", () => {
+test("FA-E-31: Durch das Türloch fällt bei geschlossener Tür in keinem Stand Sonne in den Saal", () => {
   const suns = Object.entries(world.lights).filter(([name]) => /^sonne(-\d)?$/.test(name)).map(([name, l]) => ({ name, ...(l as unknown as { position: V3; target: V3 }) }));
   assert.equal(suns.length, 4);
   for (const { name, position, target } of suns) {
