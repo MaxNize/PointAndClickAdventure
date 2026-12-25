@@ -56,6 +56,7 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 - **Verdeckung** in A von `COLOR_0`, gegen das ganze Modell. Züge im Gesicht, Leuchtendes und Glas bleiben frei.
 - **Gang** (`gait.ts`, `gaitSearch.ts`): In jeder Lieferung bleibt die Schuhspitze beim Abstoßen am Boden, während der Fuß schon nach vorn zieht. Der Import setzt sie fest, bis der Fuß sich löst, und sucht die Zeiten dafür: höchstens 8 mm Rutschen, höchstens 15 mm Verschiebung, davon die kleinste Änderung. Nur Oberschenkel, Unterschenkel und Fuß drehen sich anders. Findet er nichts, bleibt der gelieferte Gang.
 - **Anker** für Hände, Blick und Sprechblase aus den Gelenken.
+- **Feine Fassung** (`fine.ts`): Aus `<id>-fein.glb` kommen nur die Teile. Skelett, Clips, Gang und angehobene Requisiten sind die der normalen. Clips in der feinen Datei liest er nicht, sie dürfen fehlen. Die Reihenfolge der Gelenke und Materialien ist frei. Fehlt ein Gelenk oder Material oder liegt eins woanders, bricht er ab (`figure.fine-mismatch`).
 
 | Code | Bedeutung |
 |---|---|

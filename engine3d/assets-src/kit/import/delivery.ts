@@ -1,8 +1,9 @@
-// Die vier Dateien einer gelieferten Figur und was wir von Hand daran ändern. Kennt weder three noch die GLB.
+// Die Dateien einer gelieferten Figur und was wir von Hand daran ändern. Kennt weder three noch die GLB.
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { z } from "zod";
 import { isMaterialName, type MaterialName } from "../../../src/materials/names.ts";
+import { fineOf, normalOf, type Detail } from "../figur/limits.ts";
 import { fail } from "./read.ts";
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/, "Farbe ist #rrggbb"), flag = z.number().optional();
@@ -33,11 +34,15 @@ export type PartChange = Partial<z.infer<typeof partChange>> & { why: string };
 export type Changes = z.infer<typeof changes>;
 
 export const CHANGES_FILE = "anpassung.json", ORIGIN_FILE = "HERKUNFT.md";
+/** Freiwillig: dieselbe Figur mit mehr Dreiecken. Ihre Clips liest der Import nicht. */
+export const fineFile = (id: string) => `${fineOf(id)}.glb`;
 /** Dateien, die zu jeder Lieferung gehören. */
 export const deliveryFiles = (id: string) => [`${id}.glb`, "figur.json", "materialien.json", "steckbrief.json"] as const;
+/** Alle Dateien, die der Import kennt, auch die freiwillige. Alles andere in einer Lieferung übergeht er. */
+export const knownFiles = (id: string) => [...deliveryFiles(id), fineFile(id)];
 export type Files = Readonly<Record<string, Uint8Array>>;
 
-export type Delivery = { id: string; glb: Uint8Array; figure: Record<string, unknown>; materials: Record<string, MaterialEntry>; profile: Profile };
+export type Delivery = { id: string; glb: Uint8Array; /** Feine Fassung, wenn sie dabei ist */ fine?: Uint8Array; figure: Record<string, unknown>; materials: Record<string, MaterialEntry>; profile: Profile };
 
 function parse<T>(files: Files, name: string, schema: z.ZodType<T>): T {
   const result = schema.safeParse(JSON.parse(new TextDecoder().decode(files[name])));
@@ -45,11 +50,12 @@ function parse<T>(files: Files, name: string, schema: z.ZodType<T>): T {
 }
 
 export function readDelivery(id: string, files: Files): Delivery {
-  const lost = deliveryFiles(id).filter((name) => !files[name]);
+  if (normalOf(id) !== undefined) fail("figure.source-invalid", `„${id}“ geht nicht als id. Die Endung „-fein“ gehört der feinen Fassung einer Figur`);
+  const lost = deliveryFiles(id).filter((name) => !files[name]), fine = files[fineFile(id)];
   if (lost.length) fail("figure.source-missing", `${id}: es fehlen ${lost.join(", ")}`);
   const found = parse(files, "steckbrief.json", profile);
   if (found.id !== id) fail("figure.source-invalid", `steckbrief.json gehört zu „${found.id}“, der Ordner heißt „${id}“`);
-  return { id, glb: files[`${id}.glb`], figure: parse(files, "figur.json", z.record(z.string(), z.unknown())), materials: parse(files, "materialien.json", z.record(z.string(), materialEntry)), profile: found };
+  return { id, glb: files[`${id}.glb`], ...(fine ? { fine } : {}), figure: parse(files, "figur.json", z.record(z.string(), z.unknown())), materials: parse(files, "materialien.json", z.record(z.string(), materialEntry)), profile: found };
 }
 
 /** Länge der Clips, die der Steckbrief zusagt, in Sekunden. */
@@ -65,10 +71,14 @@ export const sumsOf = (origin: string): Map<string, string> => new Map([...origi
 
 const readIf = (file: URL): Uint8Array | undefined => (fs.existsSync(file) ? fs.readFileSync(file) : undefined);
 
-/** Übernommene Lieferung aus `quelle/`. Eine andere Datei als in HERKUNFT.md bricht ab, damit niemand sie unbemerkt austauscht. */
-export function readAdopted(id: string, folder: URL): { delivery: Delivery; changes: Changes } {
-  const source = new URL("quelle/", folder), names = deliveryFiles(id), files = Object.fromEntries(names.flatMap((name) => { const bytes = readIf(new URL(name, source)); return bytes ? [[name, bytes]] : []; }));
+/**
+ * Übernommene Lieferung aus `quelle/`. Eine andere Datei als in HERKUNFT.md bricht ab, damit niemand sie unbemerkt austauscht. Die
+ * feine GLB liest nur, wer sie baut: Ein Platzhalter leiht sich eine fremde Quelle und darf dort nur nach Bekanntem fragen.
+ */
+export function readAdopted(id: string, folder: URL, detail: Detail = "normal"): { delivery: Delivery; changes: Changes } {
+  const source = new URL("quelle/", folder), names = detail === "fein" ? knownFiles(id) : deliveryFiles(id), files = Object.fromEntries(names.flatMap((name) => { const bytes = readIf(new URL(name, source)); return bytes ? [[name, bytes]] : []; }));
   const delivery = readDelivery(id, files), sums = sumsOf(new TextDecoder().decode(readIf(new URL(ORIGIN_FILE, source))));
+  if (detail === "fein" && !delivery.fine) fail("figure.source-missing", `${id}: es fehlt ${fineFile(id)}`);
   for (const name of names) if (sums.get(name) !== sha256(files[name])) fail("figure.source-changed", `${id}: ${name} passt nicht zur Summe in ${ORIGIN_FILE}. Neue Fassungen kommen mit „npm run figur“ herein.`);
   return { delivery, changes: readChanges(readIf(new URL(CHANGES_FILE, folder))) };
 }
