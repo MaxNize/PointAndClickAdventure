@@ -1,7 +1,7 @@
 // Aufwärmen der Räume ohne Browser: Reihenfolge, Vorrang, und dass eine Portion nichts verstellt.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BoxGeometry, Group, Layers, Mesh, MeshBasicNodeMaterial, PointLight, Scene, type Object3D } from "three/webgpu";
+import { BoxGeometry, Group, InstancedBufferGeometry, Layers, Mesh, MeshBasicNodeMaterial, PointLight, Scene, type Object3D } from "three/webgpu";
 import type { Stage } from "./stage.ts";
 import { createWarmup, only } from "./warmup.ts";
 
@@ -59,6 +59,17 @@ test("FA-E-31: Der Startraum ist als Erster bereit, ein gewünschter Raum überh
   // `a-0` ist dabei, weil nur ein beleuchtetes Stück des Raums die Schatten seiner Lampen anfordert.
   assert.deepEqual([...drawn].sort(), ["a-0", "a-1", "gast", ...compiled.slice(5)].sort());
   assert.deepEqual(state(), before);
+});
+
+test("FA-E-31: Instanzen, die ihr Raum noch nie gezählt hat, zeichnet das Aufwärmen als eine statt als unendlich viele", async () => {
+  const { stage } = setup({ a: 1, b: 1 }), grass = [Infinity, 40, 0].map((n) => Object.assign(new InstancedBufferGeometry(), { instanceCount: n })), drawn: number[][] = [];
+  for (const g of grass) stage.room("b").group.add(new Mesh(g, new MeshBasicNodeMaterial()));
+  const note = () => { drawn.push(grass.map((g) => g.instanceCount)); };
+  const warmup = await createWarmup({ stage, order: ["a", "b"], compile: () => Promise.resolve(), draw: note, turn: () => Promise.resolve(), reveal: () => { note(); return Promise.resolve(); } });
+  await warmup.done;
+  assert.ok(drawn.length >= 2);
+  // Auch `reveal` zeichnet den Raum, ohne dass er aktiv ist. Wer schon gezählt hat, behält seine Zahl.
+  for (const counts of drawn.slice(-2)) assert.deepEqual(counts, [1, 40, 0]);
 });
 
 test("FA-E-31: Andere Arbeit geht vor: Die übrigen Räume warten darauf, nur der gewünschte nicht, auch wenn sie scheitert", async () => {

@@ -65,4 +65,4 @@ Andere Namen sind frei, etwa für `closeup` an einem Hotspot oder für die Kamer
 
 - Die Prüfungen für Gespräche werden Regeln mit Code: fehlende Ansicht (`camera.dialog-missing`), Kamera in Wand, Möbel oder Figur (`camera.blocked`), Achsensprung (`camera.axis`). Heute kennen die Tests nur die Möbel der Demo.
 - Ein Werkzeug, das Ansichten für Gespräche aus den Standplätzen vorschlägt.
-- Kameras von Zwischensequenzen als Daten, siehe [szene.md](szene.md#kommt-noch).
+- Kameras von Zwischensequenzen als Daten, siehe [szene.md](szene.md#stand).

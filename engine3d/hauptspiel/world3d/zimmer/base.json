@@ -15,75 +15,28 @@
       "follow": { "center": 3, "deadZone": 1, "factor": 0.3, "ahead": { "from": 1.75, "factor": 0.5 } }
     }
   },
-  "doors": { "hotspot-tuer-korridor": { "asset": "tuer-zimmer", "leaf": -100 } },
+  "doors": { "hotspot-tuer-korridor": { "asset": "tuer-zimmer", "leaf": -92 } },
   "assets": [
     { "id": "zimmer-huelle", "at": [ 0, 0 ] },
     { "id": "tuer-zimmer", "at": [ 144, 0 ] },
     { "id": "bett-links", "at": [ 474, 100 ] },
-    {
-      "id": "bett-rechts",
-      "at": [ 1026, 100 ],
-      "grey": [
-        { "box": [ 1.7, 0.45, 0.95 ], "at": [ 0, 0.225, 0 ], "color": "#8a6f66" },
-        { "box": [ 0.08, 0.68, 0.95 ], "at": [ -0.81, 0.34, 0 ], "color": "#5a4238" },
-        { "box": [ 0.4, 0.12, 0.6 ], "at": [ -0.6, 0.51, 0 ], "color": "#c9b8a8" }
-      ]
-    },
-    {
-      "id": "nachttisch",
-      "at": [ 684, 60 ],
-      "grey": [ { "box": [ 0.34, 0.52, 0.36 ], "at": [ 0, 0.26, 0 ], "color": "#5a4238" } ]
-    },
-    {
-      "id": "tischlampe",
-      "at": [ 684, 60 ],
-      "elevation": 0.52,
-      "grey": [
-        { "box": [ 0.18, 0.26, 0.18 ], "at": [ 0, 0.13, 0 ], "part": "tag", "color": "#8a6a4a" },
-        { "box": [ 0.18, 0.26, 0.18 ], "at": [ 0, 0.13, 0 ], "part": "abend", "color": "#ffd98a" }
-      ]
-    },
+    { "id": "bett-rechts", "at": [ 1022, 100 ] },
+    { "id": "nachttisch", "at": [ 684, 60 ] },
+    { "id": "tischlampe", "at": [ 684, 60 ], "elevation": 0.52 },
     { "id": "fenster-rund", "at": [ 792, 0 ], "elevation": 1 },
+    { "id": "teppich", "at": [ 680, 370 ] },
+    { "id": "buecherstapel", "at": [ 350, 90 ], "rotationY": 12, "elevation": 0.488 },
+    { "id": "koffer", "at": [ 1070, 550 ], "rotationY": -20 },
     {
-      "id": "teppich",
-      "at": [ 680, 370 ],
-      "grey": [ { "box": [ 2.6, 0.02, 1.1 ], "at": [ 0, 0.01, 0 ], "color": "#7a4440" } ]
-    },
-    {
-      "id": "buecherstapel",
-      "at": [ 350, 90 ],
-      "elevation": 0.45,
-      "grey": [ { "box": [ 0.26, 0.16, 0.2 ], "at": [ 0, 0.08, 0 ], "color": "#5a4238" } ]
-    },
-    {
-      "id": "koffer",
-      "at": [ 1070, 550 ],
-      "rotationY": -20,
-      "grey": [ { "box": [ 0.75, 0.5, 0.26 ], "at": [ 0, 0.25, 0 ], "color": "#5a4238" } ]
-    },
-    {
-      "id": "box-der-mutter",
+      "id": "schemel",
       "at": [ 958, 232 ],
-      "rotationY": -14,
+      "rotationY": 24,
       "grey": [
-        {
-          "box": [ 0.36, 0.2, 0.24 ],
-          "at": [ 0, 0.1, 0 ],
-          "part": "abend",
-          "hotspot": "hotspot-box",
-          "color": "#2b1f24"
-        },
-        {
-          "box": [ 0.38, 0.08, 0.26 ],
-          "at": [ 0, 0.24, 0 ],
-          "part": "abend",
-          "hotspot": "hotspot-box",
-          "color": "#35262b"
-        },
-        { "box": [ 0.385, 0.012, 0.265 ], "at": [ 0, 0.2, 0 ], "part": "abend", "color": "#ffcf6b" },
-        { "box": [ 0.06, 0.08, 0.02 ], "at": [ 0, 0.2, 0.135 ], "part": "abend", "color": "#ffcf6b" }
+        { "box": [ 0.33, 0.24, 0.27 ], "at": [ 0, 0.12, 0 ], "hotspot": "hotspot-box", "color": "#5a4238" },
+        { "box": [ 0.22, 0.14, 0.16 ], "at": [ 0, 0.31, 0 ], "part": "abend", "hotspot": "hotspot-box", "color": "#35262b" }
       ]
-    }
+    },
+    { "id": "box-der-mutter", "at": [ 958, 232 ], "rotationY": -14, "elevation": 0.24 }
   ],
   "hotspots": {
     "hotspot-tuer-korridor": { "node": "hotspot:hotspot-tuer-korridor" },
