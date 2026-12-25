@@ -62,6 +62,7 @@ Vita ist ein fertiges Modell, nicht aus dem Baukasten (`assets-src/vita`, Herkun
 |---|---|
 | `source.ts` | prüft Summe und Namen der Teile. Gelesen wird mit `assets-src/kit/import/`, das alle importierten Figuren teilen: `read.ts` (ohne Bilder, prüft die Bindung, Grundfarbe mal Vertexfarbe), `occlusion.ts` (Verdeckung), `assemble.ts` (Teile → Netz) |
 | `parts.ts` | Tabelle: 31 Teile → 17 Netze, Material, dunkle Fassung, größter Fehler je Teil. **Hier stellt man die Dreiecke ein** |
+| `glass.ts` | trennt das Glas des Kolbens vom Fläschchen am Gürtel, damit jedes um seine eigene Mitte bricht |
 | `reduce.ts` | vereinfacht. Punkte werden nur weggelassen, nie verschoben. Neun Haltungen je Teil zählen mit, sonst knicken Finger und Knie |
 | `hidden.json` | Dreiecke, die in keiner Haltung zu sehen sind, erzeugt von `tools/vita/hidden.mjs` |
 | `measure.ts`, `vita.test.ts` | Abstand, Umriss und Punkte gegen das Original in allen Clips |

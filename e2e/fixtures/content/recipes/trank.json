@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "trank",
+  "name": "Trank",
+  "result": "trank",
+  "unlockedBy": "rezepte.erste",
+  "ingredients": [
+    "Quellwasser",
+    "Blaue Blüte"
+  ],
+  "summary": "Färbt alles blau, was er berührt.",
+  "page": 1,
+  "note": "Handschuhe tragen. Wirklich."
+}

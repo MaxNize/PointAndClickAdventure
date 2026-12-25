@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "leim",
+  "name": "Leim",
+  "result": "leim",
+  "unlockedBy": "rezepte.zweite",
+  "ingredients": [
+    "Harz"
+  ],
+  "summary": "Klebt.",
+  "page": 2
+}

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type PointerEvent } from "react";
 import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
+import { RecipeBook } from "@engine/render/RecipeBook/index.ts";
 import type { Game } from "./app/startGame.ts";
 import { bindHold } from "./input/bindHold.ts";
 import { bindInput } from "./input/bindInput.ts";
@@ -63,6 +64,7 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
   useEffect(() => { void entered.then(() => { begun.current = true; game.begin(); }); }, [game, entered]);
   const started = useCallback(() => begun.current, []);
   useKeys(host, started, hurry);
+  const bookReady = useCallback(() => begun.current && !host.held, [host]), holdForBook = useCallback(() => host.hold("rezeptbuch"), [host]);
 
   return (
     <main ref={main} className="game3d" data-testid="game" onPointerOver={noTooltip}>
@@ -71,6 +73,7 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
         <>
           {menu.menu && <MenuFrame><ContextMenu menu={menu.menu} onSelect={menu.select} onClose={menu.close} /></MenuFrame>}
           <ItemActions3D host={host} pickAt={pickAt} canvas={canvas} onHeldClick={hurry} onHand={hover.setHand} />
+          <RecipeBook runtime={runtime} ready={bookReady} hold={holdForBook} />
           <SpeechBubble3D host={host} scene={speech} />
           <HoverLayer hover={hover} content={runtime.content} />
           {!held && <DialogChoices runtime={runtime} />}
