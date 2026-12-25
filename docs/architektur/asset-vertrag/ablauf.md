@@ -96,7 +96,7 @@ Zustand nach dem Checkpoint `kiste-offen` aus dem Lösungsweg oben:
 | Text ist gültiges JSON | `state.json-invalid` |
 | Zustand besteht das Schema (`core/schema/state.ts`) | `state.schema` |
 | Alle IDs im Zustand existieren (Raum, Gegenstände) | `state.ref-missing` |
-| Keine Anzahl über der Höchstmenge eines Questgegenstands | `state.quest-limit` |
+| Keine Anzahl über der Höchstmenge eines Questgegenstands oder Splitters | `state.quest-limit` |
 | Spielfigur steht in der begehbaren Fläche | `state.player-outside-walkable` |
 | Unbekannte Zustands-ID bei `?state=` | `state.unknown` |
 

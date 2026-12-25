@@ -47,7 +47,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `animation.keyframes-invalid` | Keyframes nicht aufsteigend oder länger als `duration` |
 | `item.anchor-missing` | Anker in `world.svg` fehlt |
 | `item.combine-duplicate` | Kombination bei beiden Gegenständen definiert |
-| `item.quest-max-missing` | Questgegenstand ohne Höchstmenge |
+| `item.quest-max-missing` | Questgegenstand oder Splitter ohne Höchstmenge |
+| `item.splitter-duplicate` | Mehr als ein Gegenstand mit `type: "splitter"` im Spiel (FA-G-16) |
 | `item.alchemie-max-forbidden` | Alchemiegegenstand mit Höchstmenge |
 | `item.world-missing` | Platzierter Gegenstand ohne `world.svg` |
 | `item.icon-missing` | `icon.svg` fehlt neben `item.json` |
@@ -61,7 +62,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `item.already-taken` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum schon aufgenommen ist (`taken`-Flag gesetzt). Nichts ändert sich (FA-G-09) |
 | `item.not-in-inventory` | Laufzeit: `useItem`, `combine` oder `inspect` mit einem Gegenstand, der nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
 | `item.unknown` | Laufzeit: `useItem`, `combine` oder `inspect` mit einer Gegenstands-ID ohne `item.json`, die auch nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
-| `recipe.result-quest` | Rezept erzeugt einen Questgegenstand |
+| `recipe.result-quest` | Rezept erzeugt einen Questgegenstand oder einen Splitter |
 | `recipe.result-duplicate` | Zwei Rezepte für denselben Gegenstand |
 | `recipe.page-duplicate` | Zwei Rezepte auf derselben Seite des Rezeptbuchs |
 | `recipe.unlock-cleared` | Ein Effekt löscht ein Meilenstein-Flag |
@@ -92,6 +93,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `command.verb-unknown` | Laufzeit: `interact` mit einem Verb, das am Ziel nicht definiert ist (FA-E-06) |
 | `command.no-dialog` | Laufzeit: `choose` ohne offenen Dialog. Der Zustand bleibt unverändert (FA-E-19) |
 | `command.option-unknown` | Laufzeit: `choose` mit einer Option, die der offene Dialog gerade nicht anbietet (unbekannt, Bedingung nicht erfüllt oder Zeilen laufen noch). Der Zustand bleibt unverändert (FA-E-19) |
+| `command.option-locked` | Laufzeit: `choose` mit einer Option, die gerade zu sehen, aber gesperrt ist (`lockedIf` erfüllt). Der Zustand bleibt unverändert (FA-E-46) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
 | `effect.speaker-missing` | Laufzeit: Sprecher von `say` gibt es nicht oder er steht nicht sichtbar im aktuellen Raum. Der Text entfällt, die Liste läuft weiter (FA-E-18) |
 | `effect.dialog-missing` | Laufzeit: `startDialog` mit einem Dialog oder Knoten, den es nicht gibt, oder ein Knoten fehlt nach Hot Reload. Der Dialog startet nicht oder schließt, die Liste läuft weiter (FA-E-19) |

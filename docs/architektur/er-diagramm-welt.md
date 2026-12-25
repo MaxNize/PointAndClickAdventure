@@ -99,7 +99,7 @@ erDiagram
         id id PK
         string name
         string description
-        string type "alchemie oder quest"
+        string type "alchemie, quest oder splitter"
         int maxCount "nur bei quest"
     }
     ITEM_COMBINATION {
