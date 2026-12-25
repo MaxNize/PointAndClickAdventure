@@ -1,15 +1,16 @@
 // Der Weg zur Akademie: Trittplatten bis über die Kante, ein Wegstein, ein Geländer und eine Kette kleiner Laternen durch die Senke bis
 // zum Fuß der Bogenbrücke. Dazu lose Steine auf dem Platz. Alles im Material der Kulisse.
-import { BoxGeometry, Color, CylinderGeometry, IcosahedronGeometry, TorusGeometry, type BufferGeometry } from "three/webgpu";
+import { BoxGeometry, Color, ConeGeometry, CylinderGeometry, IcosahedronGeometry, TorusGeometry, type BufferGeometry } from "three/webgpu";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { cone, LIGHT, post } from "./academy/kit.ts";
+import { LIGHT } from "./academy/kit.ts";
 import { boulder } from "./boulder.ts";
+import { made } from "./craft.ts";
 import { clamp, heightAt, type V3 } from "./plan.ts";
-import { BOULDER, box, dress, GROUND, join } from "./shapes.ts";
+import { BOULDER, dress, GROUND, join } from "./shapes.ts";
 import { dice } from "./soil/fields.ts";
 import { pebbles, WAY } from "./soil/yard.ts";
 
-const WOOD = "#1f1411", IRON = "#120c0d", ROCK = "#3a2d29", SLAB = "#6f5a4d";
+const WOOD = "#43382f", IRON = "#272122", ROCK = "#3a2d29", SLAB = "#6f5a4d";
 /** Punkt am Weg, `side` Meter rechts der Mitte, dazu die Richtung des Wegs um y */
 export function onWay(along: number, side = 0): { at: V3; turn: number } {
   let left = along;
@@ -29,11 +30,14 @@ export const LAMPS: readonly V3[] = POSTS.map(headOf);
 function lantern([x, y, z]: V3, far: boolean): BufferGeometry[] {
   // Fern zählt nur noch der helle Punkt, deshalb wächst er etwas.
   const s = far ? 1.7 : 1;
-  return [box([0.13 * s, 0.17 * s, 0.13 * s], [x, y - 0.02, z], LIGHT.lamp, 1.8), box([0.18, 0.025, 0.18], [x, y - 0.12, z], IRON), cone(0.15, 0.13, [x, y + 0.07, z], IRON), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => box([0.014, 0.2, 0.014], [x + a! * 0.07, y - 0.02, z + b! * 0.07], IRON))];
+  const flame: V3 = [x, y - 0.04, z], iron = (g: BufferGeometry, size: readonly [number, number]) => made(g, IRON, "eisen", size, flame, x);
+  return [made(new BoxGeometry(0.13 * s, 0.17 * s, 0.13 * s).translate(x, y - 0.02, z), LIGHT.lamp, "glas", [1, 1]), iron(new BoxGeometry(0.18, 0.025, 0.18).translate(x, y - 0.12, z), [0.18, 0.05]), iron(new ConeGeometry(0.15, 0.13, 4).rotateY(Math.PI / 4).translate(x, y + 0.135, z), [0.8, 0.2]), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => iron(new BoxGeometry(0.014, 0.2, 0.014).translate(x + a! * 0.07, y - 0.02, z + b! * 0.07), [0.014, 0.2]))];
 }
-const posts = () => POSTS.flatMap((p, i) => { const [x, y, z] = headOf(p); return [post(0.05, 0.035, p.tall - 0.05, [x, y - p.tall - 0.08, z], WOOD, 7), ...lantern([x, y, z], i > 3)]; });
+/** Schaft aus Gusseisen, in Ringe geteilt, damit der Schein der Flamme nach unten ausläuft. Um drei Seiten gedreht liegt die Naht hinten. */
+const shaft = ([x, y, z]: V3, tall: number, head: number) => made(new CylinderGeometry(0.035, 0.05, tall, 7, 14).rotateY((6 * Math.PI) / 7).translate(x, y + tall / 2, z), IRON, "eisen", [0.27, tall], [x, head - 0.04, z], x);
+const posts = () => POSTS.flatMap((p, i) => { const [x, y, z] = headOf(p); return [shaft([x, y - p.tall - 0.08, z], p.tall - 0.05, y), ...lantern([x, y, z], i > 3)]; });
 
-/** Stangen laufen fast in Blickrichtung. Der Saum des Gegenlichts (land.ts) nähme deshalb ihre ganze Seite ein und sie sähen wie helle Würmer aus. Ihre Seiten blicken zum Platz, nur die Oberkante fängt Licht. */
+/** Stangen laufen fast in Blickrichtung. Der Saum des Gegenlichts (craft.ts) nähme deshalb ihre ganze Seite ein und sie sähen wie helle Würmer aus. Ihre Seiten blicken zum Platz, nur die Oberkante fängt Licht. */
 function shadeSides(g: BufferGeometry): BufferGeometry {
   const n = g.attributes.normal!;
   for (let i = 0; i < n.count; i++) { const top = clamp((n.getY(i) - 0.6) / 0.35), x = n.getX(i) * 0.3, y = n.getY(i) * (0.3 + 0.7 * top), z = (1 - top) * 0.9 + 0.1, long = Math.hypot(x, y, z); n.setXYZ(i, x / long, y / long, z / long); }
@@ -42,7 +46,7 @@ function shadeSides(g: BufferGeometry): BufferGeometry {
 /** Holzgeländer links des Wegs, von Hand gezimmert: Pfosten nie ganz gerade, die Stangen hängen etwas durch */
 function railing(): BufferGeometry[] {
   const roll = dice(29), feet = Array.from({ length: 11 }, (_, i) => onWay(7.4 + i * 1.9, -1.62 - 0.08 * roll()).at), tops = feet.map(([x, y, z]): V3 => [x + 0.05 * (roll() - 0.5), y + 0.82 + 0.07 * roll(), z]);
-  const bar = (a: V3, b: V3, r: number) => { const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], long = Math.hypot(dx, dy, dz); return dress(new CylinderGeometry(r, r * 1.15, long + 0.05, 10).rotateX(Math.PI / 2).rotateX(-Math.asin(dy / long)).rotateY(Math.atan2(dx, dz)).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), WOOD); };
+  const bar = (a: V3, b: V3, r: number) => { const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], long = Math.hypot(dx, dy, dz); return made(new CylinderGeometry(r, r * 1.15, long + 0.05, 10).rotateY(Math.PI).rotateX(Math.PI / 2).rotateX(-Math.asin(dy / long)).rotateY(Math.atan2(dx, dz)).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), WOOD, "holz", [6.3 * r, long], undefined, a[0] * 3.1 + b[1]); };
   return [...feet.map((f, i) => bar([f[0], f[1] - 0.1, f[2]], [tops[i]![0], tops[i]![1] + 0.07, tops[i]![2]], 0.042)), ...tops.slice(1).flatMap((t, i) => [0, -0.36].map((low) => shadeSides(bar([tops[i]![0], tops[i]![1] + low - 0.03 * roll(), tops[i]![2]], [t[0], t[1] + low - 0.03 * roll(), t[2]], 0.03))))];
 }
 

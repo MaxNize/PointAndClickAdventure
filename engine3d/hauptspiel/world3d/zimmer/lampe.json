@@ -12,6 +12,14 @@
         { "do": "light", "light": "teppichschein" },
         { "do": "light", "light": "saum-lampe" }
       ]
+    },
+    "schublade": {
+      "when": { "any": [ { "flag": "szene.box-verstecken.allein" }, { "all": [ { "flag": "tag.abend" }, { "not": { "hasItem": "box-der-mutter" } } ] } ] },
+      "drives": [
+        { "do": "clip", "asset": "nachttisch", "clip": "zuschieben", "mode": "hold" },
+        { "do": "clip", "asset": "box-der-mutter", "clip": "in-die-schublade", "mode": "hold" },
+        { "do": "show", "node": "part:box" }
+      ]
     }
   }
 }

@@ -19,6 +19,13 @@ test("FA-E-32: ein Asset hängt an dem, was es einbindet, auch aus fremden Ordne
   assert.ok(namesOf("domus-lignum-hausmeister").includes("assets-src/domus-lignum-hausmeister/anpassung.json"));
 });
 
+test("FA-DEV-29: die feine Fassung einer Figur hängt an jeder Datei der normalen, die normale nicht an der feinen", () => {
+  const fine = namesOf("vita-fein"), normal = namesOf("vita");
+  assert.deepEqual(normal.filter((name) => !fine.includes(name)), []);
+  assert.deepEqual(fine.filter((name) => !normal.includes(name)), ["assets-src/vita-fein/index.ts"]);
+  assert.ok(namesOf("regina-aurum-zimmerpartnerin-fein").includes("assets-src/regina-aurum-zimmerpartnerin/quelle/HERKUNFT.md"), "auch was index.ts nur liest");
+});
+
 /** Code, der beim Bauen selbst Dateien liest oder nachlädt, und woher der Fingerabdruck sie kennt. */
 const READERS = {
   "assets-src/kit/index.ts": "Erweiterungen, ihre Dateinamen stehen als Text im Code", "assets-src/kit/import/delivery.ts": "quelle/ und anpassung.json im Ordner des Assets",

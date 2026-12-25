@@ -1,6 +1,6 @@
 # Leistung
 
-**Die gemessene Leistung zählt.** Dreiecke, Zeichenaufrufe und Dateigrößen sind Richtwerte. Sie helfen beim Suchen, wenn etwas zu langsam ist.
+**Die gemessene Leistung zählt.** Dreiecke, Zeichenaufrufe und Dateigrößen sind bei Räumen, Möbeln und Requisiten Richtwerte. Sie helfen beim Suchen, wenn etwas zu langsam ist. **Figuren haben feste Grenzen** je [Rolle](figur.md#dreiecke-und-rolle).
 
 ## Ziele
 
@@ -10,6 +10,7 @@
 | Zeit der Grafikkarte je Bild, gleiche Einstellung | höchstens 28 ms | `npm run bench` |
 | Neue Grafikprogramme beim Raumwechsel | 0, sonst ruckelt es | `npm run e2e` |
 | Dreiecke je Asset | Richtwert `budget.triangles` | Hinweis `asset.heavy` |
+| Dreiecke je Figur | feste Grenze nach `role` | Fehler `figure.triangles` |
 | Gebackenes Licht je Raum | Richtwert 10 MB | Hinweis `light.large` |
 
 `npm run bench` ist kein Teil von `npm run check`. Es braucht einen ruhigen Rechner mit Grafikkarte. Läuft nebenbei etwas anderes, sind die Zahlen wertlos.

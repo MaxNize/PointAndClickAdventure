@@ -10,8 +10,9 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `belt.overlap` | Zwei Riemenscheiben berühren sich |
 | `figure.source-missing`, `figure.source-invalid`, `figure.source-changed` | Datei einer gelieferten Figur fehlt, liegt in der ZIP-Datei zweimal, passt nicht zum Schema oder nicht zur Summe in `HERKUNFT.md`, oder die GLB verweist auf andere Dateien |
 | `figure.own-asset` | Unter dieser `id` gibt es schon ein eigenes Asset. `npm run figur` überschreibt es nicht |
+| `figure.role-missing` | In `density.ts` einer Figur im neuen Stil fehlt die [Rolle](figur.md#dreiecke-und-rolle), oder es gibt sie nicht. Steht dort noch `limit`: [Umstieg](../figuren-neuer-stil.md#umstieg-von-der-alten-vorlage) |
 | `figure.role-unknown`, `figure.part-twice`, `figure.skin-mismatch` | Material ohne Angaben oder Farbe, ein Material an zwei Netzen, oder Gelenke passen nicht |
-| `figure.override-unused`, `figure.prop-lift` | `anpassung.json` nennt etwas, das es nicht gibt oder das nichts bewirkt, oder eine Requisite lässt sich nicht so weit anheben |
+| `figure.override-unused`, `figure.prop-lift` | `anpassung.json` oder die Liste der Clips mit lächelnden Augen (`smileClips`) nennt etwas, das es nicht gibt oder das nichts bewirkt, oder eine Requisite lässt sich nicht so weit anheben |
 | `figure.gait-walk`, `figure.gait-sole`, `figure.gait-reach`, `figure.gait-slip` | `walk` ohne `extras.stride`, Fuß ohne Sohle oder zu weit weg, oder der Fuß rutscht, und keine Korrektur gelang (Warnung) |
 | `figure.extend-lost` | Eigene Clips und Teile einer gelieferten Figur haben etwas aus der Lieferung entfernt, getauscht oder ihm denselben Namen gegeben |
 | `figure.stage-bone`, `figure.stage-reach` | Eine selbst gebaute Bewegung nennt ein Gelenk, das es nicht gibt, oder eine Hand oder ein Fuß reicht nicht bis an ihren Ort |
@@ -92,4 +93,4 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `shots.figure-unknown`, `shots.not-built` | Die Figur gibt es nicht, oder ihr Modell ist nicht gebaut |
 | `shots.view-unknown`, `shots.mesh-unknown` | Ansicht oder Netz gibt es nicht. Die Meldung nennt alle |
 | `shots.exists` | Das Bild gibt es schon, Bilder werden nie überschrieben |
-| `fabric.unknown` | Ein Netz nennt in `extras.stoff` eine Familie, die nicht in `stoffe.json` steht. Die Meldung nennt alle. Prüfschritt `figuren` und Laden im Spiel |
+| `fabric.unknown` | Ein Netz nennt in `extras.stoff` eine Familie, die nicht in `stoffe.json` steht. Die Meldung nennt alle. Prüfschritt `figuren` und Laden im Spiel, nicht die Vorschau |

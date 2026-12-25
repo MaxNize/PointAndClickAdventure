@@ -4,6 +4,7 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, MathUtils, Mesh, MeshBasicNodeMaterial, type Group } from "three/webgpu";
 import type { Block, BlockRoom } from "../../world/gameExtras.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
+import { flames, hallway } from "./hallway.ts";
 
 const DOOR = "tuer-zimmer", GOLD = new Color("#ffb45a"), HALF = 0.5, STRIP = 0.011;
 type Corner = readonly [x: number, y: number, z: number, light: number];
@@ -35,9 +36,8 @@ function build(group: Group, door: number): (look: Look) => void {
   const strips = [0, 1, 2].map(() => add(flat(0, 1, 0.012, 0)));
   const spill = add(quad([[door - HALF, 0.006, 0.03, 0.5], [door + HALF, 0.006, 0.03, 0.5], [door + HALF * 1.25, 0.006, 0.55, 0], [door - HALF * 1.25, 0.006, 0.55, 0]]));
   const wedge = add(quad([[0, 0.008, 0, 1], [-1, 0.008, 0, 1], [-1.9, 0.008, 3.6, 0], [0.25, 0.008, 3.6, 0]]));
-  const hall = add(quad([[door - 1.5, 0, 0, 0.55], [door + 1.5, 0, 0, 0.55], [door + 1.5, 2.6, 0, 1], [door - 1.5, 2.6, 0, 1]]), false);
-  hall.mesh.position.z = -2.4;
-  const planks = add(quad([[door - 1.5, 0.01, -0.06, 0.32], [door + 1.5, 0.01, -0.06, 0.32], [door + 1.5, 0.01, -2.4, 0.5], [door - 1.5, 0.01, -2.4, 0.5]]), false);
+  const hall = add(hallway(), false), candles = add(flames());
+  for (const { mesh } of [hall, candles]) mesh.position.x = door;
   // Die Angel sitzt links, das Licht fällt also zuerst rechts herein.
   wedge.mesh.position.set(door + HALF, 0, 0.02);
   /** `level`: Helligkeit im Verhältnis zur Belichtung, `open`: Tür 0 bis 1, `feet`: 0 niemand davor, 1 zwei stehen im Spalt, `night`: 1 dunkles Zimmer */
@@ -50,7 +50,7 @@ function build(group: Group, door: number): (look: Look) => void {
     spill.set(level * 0.16 * shut * night);
     wedge.mesh.scale.x = Math.max(0.02, open);
     wedge.set(level * 0.5 * MathUtils.smoothstep(open, 0, 0.5) * night);
-    for (const behind of [hall, planks]) behind.set(level * 1.1 * MathUtils.smoothstep(open, 0, 0.1));
+    for (const behind of [hall, candles]) behind.set(level * MathUtils.smoothstep(open, 0, 0.1));
   };
 }
 

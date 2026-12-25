@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "regina-aurum-zimmerpartnerin",
+  "role": "wichtig",
   "height": 1.578,
   "maxWidth": 0.5,
   "look": {

@@ -9,6 +9,7 @@ import { figureSchema, type FigureSpec } from "../../src/world/characterRig.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { checkFigure } from "./figureRules.ts";
 import step from "./steps/figuren.mjs";
+import { edited } from "./testGlb.ts";
 
 const file = (name: string) => fs.readFileSync(path.join(ROOT, name)), json = (name: string) => JSON.parse(file(name).toString()) as unknown;
 const read = (id: string) => ({
@@ -17,14 +18,6 @@ const read = (id: string) => ({
 });
 /** GLB, in der ein Name gegen einen gleich langen getauscht ist. */
 const renamed = (glb: Uint8Array, from: string, to: string): Uint8Array => Buffer.from(Buffer.from(glb).toString("latin1").replace(`"${from}"`, `"${to}"`), "latin1");
-/** GLB mit geändertem JSON-Teil. */
-function edited(glb: Uint8Array, change: (json: { animations: { name: string; extras?: object }[] }) => void): Uint8Array {
-  const bytes = Buffer.from(glb), length = bytes.readUInt32LE(12), json = JSON.parse(bytes.subarray(20, 20 + length).toString()) as Parameters<typeof change>[0];
-  change(json);
-  const text = Buffer.from(JSON.stringify(json)), head = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, " ")]), out = Buffer.concat([bytes.subarray(0, 20), head, bytes.subarray(20 + length)]);
-  out.writeUInt32LE(out.length, 8); out.writeUInt32LE(head.length, 12);
-  return out;
-}
 const without = <T,>(list: Record<string, T>, ...names: string[]): Record<string, T> => Object.fromEntries(Object.entries(list).filter(([name]) => !names.includes(name)));
 /** Ohne Schwungketten: Die Stoffprüfung dauert Sekunden und zählt hier nicht. */
 const bare = (spec: FigureSpec): FigureSpec => ({ ...spec, chains: [], capsules: [] });
@@ -140,4 +133,14 @@ test("FA-E-35: Eine Stofffamilie, die es nicht gibt, fällt schon in der Prüfun
   const [message, ...more] = await wearing("har-silber");
   assert.match(message!, /Netz „.+“ nennt die Stofffamilie „har-silber“.*Bekannt: .*haar-silber/);
   assert.equal(more.length, 0);
+});
+
+test("FA-E-35: Wer lächelnde Augen hat, braucht beide Gelenke und in jedem Clip Spuren dafür, sonst blinzelt die Figur dort nie (figure.smile-tracks)", async () => {
+  const id = "regina-aurum-zimmerpartnerin", { spec, animations } = read(id), built = file(`assets-out/${id}.glb`);
+  type Json = { nodes: { name: string }[]; animations: { name: string; channels: { target: { node: number; path: string } }[] }[] };
+  const run = async (change: (json: Json) => void) => (await checkFigure(edited(built, (json) => change(json as unknown as Json)), bare(spec), animations, { delivered: true })).errors.filter((e) => e.startsWith("figure.smile-tracks"));
+  assert.deepEqual(await run(() => {}), []);
+  assert.deepEqual(await run(({ nodes, animations: list }) => { const clip = list.find((a) => a.name === "idle")!; clip.channels = clip.channels.filter(({ target }) => nodes[target.node]!.name !== "smile_r" || target.path !== "scale"); }), ["figure.smile-tracks: Ohne Spur für das Lid bliebe das Auge offen: idle (smile_r.scale)"]);
+  assert.deepEqual(await run(({ nodes }) => { nodes.find((n) => n.name === "smile_l")!.name = "anders_l"; }), ["figure.smile-tracks: Es fehlt das Gelenk smile_l, lächelnde Augen brauchen beide"]);
+  assert.deepEqual((await checkFigure(read(id).glb, bare(spec), animations, { delivered: true })).errors.filter((e) => /smile/.test(e)), [], "ohne die Gelenke gilt nichts davon");
 });

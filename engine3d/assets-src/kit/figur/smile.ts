@@ -1,8 +1,9 @@
-// Lächelnde Augen: Bleibt ein Auge in einem Clip länger zu (Winken, Jubeln), wird aus der leuchtenden Augenscheibe ein schmaler Bogen.
+// Lächelnde Augen: Bleibt ein Auge länger zu und nennt die Figur den Clip als Lächeln (Winken, Jubeln), wird aus der leuchtenden
+// Augenscheibe ein schmaler Bogen. In allen anderen Clips heißt zu einfach zu: beim Löschen der Lampe, im Schlaf, beim Weinen.
 // Es ist dieselbe Fläche, kein zweites Zeichen: Sie zieht sich zusammen wie ein Auge, das die Wange nach oben schiebt, und geht
 // ebenso wieder auf. Dafür trägt die Figur je Auge ein Gelenk mehr, `smile_l` und `smile_r`, am selben Ort wie `eye_l` und `eye_r`.
 // Jeder Punkt der Scheibe hängt an beiden. Im Lächeln faltet das Auge die Scheibe flach, das neue Gelenk hebt sie an: Wie hoch
-// ein Punkt kommt, sagt sein Gewicht, und daraus entsteht der Bogen. Gewöhnliche Lidschläge macht `smile_*` genau wie das Auge mit.
+// ein Punkt kommt, sagt sein Gewicht, und daraus entsteht der Bogen. Jedes andere Schließen macht `smile_*` genau wie das Auge mit.
 // Im Spiel führt src/world/blink.ts beide zusammen. Anleitung: docs/figuren-neuer-stil.md, „Lächelnde Augen“.
 import { AnimationClip, Bone, Matrix4, Quaternion, Vector3, VectorKeyframeTrack, type KeyframeTrack } from "three";
 import { fail, type Source, type SourcePart } from "../import/read.ts";
@@ -132,14 +133,22 @@ export function smileAt(t: number, shut: readonly (readonly [number, number])[])
   return shut.reduce((most, [from, to]) => { const start = from - LEAD, press = clamp((t - start - 0.6 * IN) / PRESS_FOR, 0, 1); return Math.max(most, smooth(start, start + IN, t) * (1 - smooth(to - LEAD, to - LEAD + OUT, t)) * (1 + PRESS * Math.sin(press * Math.PI) ** 2)); }, 0);
 }
 
-/** Spuren der neuen Gelenke für jeden Clip, aus den Lidspuren gerechnet. Clips ohne langes Schließen machen nur den Lidschlag mit. */
-export function smileClips(clips: readonly AnimationClip[], { bones }: Pick<Source, "bones">): AnimationClip[] {
+/**
+ * Spuren der neuen Gelenke für jeden Clip, aus den Lidspuren gerechnet. `names`: Clips, in denen die Figur lächelt, solange ihre Augen
+ * lange zu sind. In allen anderen macht das neue Gelenk nur das Lid mit. Ein Name, der nichts bewirkt, bricht den Bau ab.
+ */
+export function smileClips(clips: readonly AnimationClip[], { bones }: Pick<Source, "bones">, names: readonly string[]): AnimationClip[] {
+  const lost = names.filter((name) => !clips.some((c) => c.name === name));
+  if (lost.length) fail("figure.override-unused", `Lächelnde Augen: Die Figur hat keinen Clip „${lost.join("“, „")}“`);
   return clips.map((clip) => {
+    const smiles = names.includes(clip.name);
+    let arcs = 0;
     const own = SIDES.flatMap((side): KeyframeTrack[] => {
       const { bone, rest, shift, smile } = plans.get(bones[boneOf({ bones }, `smile_${side}`)]!)!, track = clip.tracks.find((t) => t.name === `eye_${side}.scale`);
       const lids: Lids = track ? { times: track.times, open: Array.from(track.times, (_, i) => track.values[i * 3 + 1]!) } : { times: [0, clip.duration], open: [1, 1] };
-      const shut = longShut(lids), inside = (t: number) => shut.some(([from, to]) => t >= from - LEAD && t <= to - LEAD + OUT), ramp = (from: number, long: number) => Array.from({ length: 17 }, (_, i) => from + (i / 16) * long);
+      const shut = smiles ? longShut(lids) : [], inside = (t: number) => shut.some(([from, to]) => t >= from - LEAD && t <= to - LEAD + OUT), ramp = (from: number, long: number) => Array.from({ length: 17 }, (_, i) => from + (i / 16) * long);
       const keys = [...Array.from(lids.times, (t, i) => ({ t, open: lids.open[i]! })).filter(({ t }) => !inside(t)), ...shut.flatMap(([from, to]) => [...ramp(from - LEAD, IN + PRESS_FOR), ...ramp(to - LEAD, OUT)].map((t) => ({ t: clamp(t, 0, clip.duration), open: 1 })))].sort((x, y) => x.t - y.t).filter(({ t }, i, all) => i === 0 || t - all[i - 1]!.t > 1e-5);
+      arcs += shut.length;
       const m = keys.map(({ t }) => smileAt(t, shut)), times = keys.map(({ t }) => t);
       return [
         // z folgt im Lächeln, damit das Spiel es vom Lidschlag unterscheiden kann
@@ -147,6 +156,7 @@ export function smileClips(clips: readonly AnimationClip[], { bones }: Pick<Sour
         new VectorKeyframeTrack(`${bone.name}.position`, times, m.flatMap((v) => rest.clone().addScaledVector(shift, v).toArray())),
       ];
     });
+    if (smiles && !arcs) fail("figure.override-unused", `Lächelnde Augen: Im Clip „${clip.name}“ sind die Augen nie ${LONG} s lang zu`);
     const next = new AnimationClip(clip.name, clip.duration, [...clip.tracks, ...own]); next.userData = clip.userData;
     return next;
   });

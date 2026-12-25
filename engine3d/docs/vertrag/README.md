@@ -42,7 +42,7 @@ Aus dem Bild wird kein 3D-Modell automatisch erzeugt. Es ist die Vorlage, nach d
 - **Eine Regel, eine Prüfung.** Fast jede Regel hat einen [Fehlercode](fehlercodes.md). Wo eine Prüfung noch fehlt, steht es dabei.
 - **Das Schema ist die Quelle.** Verbindlich sind die Zod-Schemas in [`src/world/schema.ts`](../../src/world/schema.ts). Dieser Text ist die lesbare Fassung und ändert sich im selben Commit. Die JSON-Beispiele hier prüft ein Test gegen das Schema.
 - **Räume sind früh spielbar.** Fehlt ein Modell noch, steht dort ein grauer Kasten aus den Daten ([raum.md](raum.md#graukästen)).
-- **Gemessene Leistung zählt**, nicht die Zahl der Dreiecke ([leistung.md](leistung.md)). Nur Figuren im neuen Stil haben feste Grenzen ([figuren-neuer-stil.md](../figuren-neuer-stil.md#grenzen)).
+- **Gemessene Leistung zählt**, nicht die Zahl der Dreiecke ([leistung.md](leistung.md)). Nur Figuren haben [feste Grenzen](figur.md#dreiecke-und-rolle).
 - **Erzeugtes ändert niemand von Hand:** alles in `assets-out/`, also GLB-Dateien, Berichte und gebackenes Licht, und heute auch alles in `content3d/`. Das leitet `npm run content3d` aus der Demo ab. Was du dafür änderst, steht in [Inhalt und Räume](../inhalt-und-raeume.md).
 
 ## Ordner
@@ -55,6 +55,7 @@ world3d/
   <raum>/szenen.json           Bild der Zwischensequenzen und Gespräche
   figuren/<id>.json            Angaben zu einer Figur
   figurenlook/stufen.json      Aussehen dunkler Figuren, je Stufe der Bekanntschaft
+  figurenlook/stoffe.json      Stofffamilien der Figuren im neuen Stil
   effekte/stimmungen.json      Bildstimmungen für das ganze Spiel
   effekte/verwandlungen.json   Stoffe, in die sich Dinge verwandeln
 assets-src/<id>/index.ts       Quelltext eines Assets, `kit/` ist der gemeinsame Baukasten

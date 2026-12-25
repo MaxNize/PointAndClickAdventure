@@ -56,8 +56,8 @@ test("FA-E-35: wer am Code der Prüfung schreibt, während sie läuft, bekommt k
 
 test("FA-E-35: der Fingerabdruck einer Figur umfasst Grenzen, Regeln und alle ihre Dateien", () => {
   const found = openSources().collect([STEP]).files, code = [...found.keys()].map(nameOf), files = figureFiles("", "domus-lignum-hausmeister");
-  for (const name of ["tools/check/figureLimits.json", "tools/check/clothRules.json", "tools/check/figure.ts", "tools/check/train.ts", "src/world/springs.ts", "src/world/ik.ts", "assets-src/kit/import/delivery.ts"]) assert.ok(code.includes(name), name);
-  assert.deepEqual(Object.keys(files).sort(), ["animations", "byHand", "delivered", "drawing", "glb", "profile", "spec"]);
+  for (const name of ["tools/check/figureLimits.json", "tools/check/clothRules.json", "tools/check/figure.ts", "tools/check/train.ts", "tools/check/figurePair.ts", "assets-src/kit/figur/limits.ts", "src/world/springs.ts", "src/world/ik.ts", "assets-src/kit/import/delivery.ts"]) assert.ok(code.includes(name), name);
+  assert.deepEqual(Object.keys(files).sort(), ["animations", "byHand", "delivered", "drawing", "fineGlb", "fineSource", "glb", "profile", "spec"]);
   // Beim Laden gelesene Dateien sieht `remembered` nicht. Kommt hier eine Zeile dazu: Die Datei muss als Text im Code stehen oder in figureFiles.
   assert.deepEqual(readersIn(found).sort(), READERS);
 });

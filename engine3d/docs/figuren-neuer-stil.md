@@ -25,9 +25,9 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 
 | Datei | Inhalt | bei der nächsten Figur |
 |---|---|---|
-| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und ohne Umhang `withWrap`, dann `clips = source.clips` |
+| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und ohne Umhang `withWrap`. Die Reihenfolge bleibt: `withSmile`, `freshParts`, dann `clips = smileClips(source.clips, source, SMILES)`, dann `bindFigure`. `SMILES` nennt ihre Clips mit [lächelnden Augen](#lächelnde-augen) |
 | `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
-| `density.ts` | `PLAN`: Grenze, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
+| `density.ts` | `PLAN`: Rolle, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
 | `hair.ts`, `locks.ts` | wie eine Strähne fällt, und welche es gibt | Gerüst übernehmen, Frisur neu |
 | `braid.ts`, `cape.ts`, `skirt.ts`, `legs.ts` | Kranz und Schmuck, Umhang mit Borte, Kellerfalten, Strümpfe und Knopfstiefel | als Beispiel |
@@ -59,6 +59,7 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `grip.ts` | sucht die Fingerhaltung um einen Gegenstand |
 | `weights.ts` | Gewichte von den nächsten Punkten der Lieferung oder aus einer Formel |
 | `data.ts` | zweite UV und Tangente ins Netz (`addData`), sauberes Glas (`clearGlass`) |
+| `limits.ts` | Rollen und feste Grenzen der Dreiecke |
 | `density.ts` | kürzt je Teil (`thinned`), bricht über der Grenze ab (`counted`) |
 | `smile.ts` | [lächelnde Augen](#lächelnde-augen): Bogen und seine Spuren |
 | `wrap.ts` | [Umhang](#umhang) über bewegten Armen: Gewichte (`wrapSkin`) und Spuren für jeden Clip (`withWrap`) |
@@ -94,12 +95,13 @@ Im Browser ohne Neuladen stellen (nur Entwicklungsserver): `__stoffe.look` ände
 
 ## Lächelnde Augen
 
-Bleiben die Augen in einem Clip länger als 0,4 s zu (Winken, Jubeln), zieht sich die leuchtende Scheibe zu einem schmalen Bogen in der Seelenfarbe zusammen und geht danach ebenso wieder auf. Ein Lidschlag bleibt ein Lidschlag. Fremde und die farbige Fassung zeigen nichts davon.
+Bleiben die Augen in einem Clip, in dem die Figur lächelt, länger als 0,4 s zu (Winken, Jubeln, Klatschen), zieht sich die leuchtende Scheibe zu einem schmalen Bogen in der Seelenfarbe zusammen und geht danach ebenso wieder auf. Ein Lidschlag bleibt ein Lidschlag, und in allen anderen Clips (Lampe löschen, Schlaf, Weinen) sind die Augen einfach zu. Fremde und die farbige Fassung zeigen nichts davon.
 
 So bekommt es die nächste Figur (`assets-src/kit/figur/smile.ts`), in dieser Reihenfolge:
 
 1. `const source = withSmile(plan.source)` ganz am Anfang. Das formt das Teil `augenlicht` neu und ergänzt zwei Gelenke, `smile_l` und `smile_r`. Heißt das Teil anders, seinen Namen als zweite Angabe nennen.
-2. `smileClips(clips, source)` ganz am Ende über alle fertigen Clips, vor `bindFigure`. Wann sie lächelt, steht in den Lidspuren der Lieferung, von Hand gibt es nichts zu setzen.
+2. `smileClips(clips, source, SMILES)` ganz am Ende über alle fertigen Clips, vor `bindFigure`. Die eigenen Bewegungen (`withWrap`) kommen vorher, ohne sie ist `clips` gleich `source.clips`. `SMILES` nennt von Hand die Clips, in denen sie lächelt, bei Regina `winken` und `jubeln`. Den Zeitpunkt im Clip liest der Bau aus den Lidspuren der Lieferung. Gibt es einen genannten Clip nicht oder sind die Augen darin nie lange zu, bricht der Bau mit `figure.override-unused` ab.
+3. `npm run check -- figuren` prüft, ob beide Gelenke da sind und jeder Clip sie bewegt (`figure.smile-tracks`). Sonst bliebe das Auge dort offen, und die Figur blinzelte nie.
 
 - **Dieselbe Fläche, kein zweites Netz:** kein neues Material, nicht mehr Dreiecke. Die Breite, Höhe und Dicke stehen in `ARC`, das Tempo in `IN` und `OUT`.
 - **Zwei Gelenke mehr** zählen zur Obergrenze der Figur ([Vertrag](vertrag/figur.md#skelett)). Bei Vita sind es jetzt 89 von 90.
@@ -139,15 +141,23 @@ Verdeckung, Abrieb, zweite UV und Tangente setzen die Bausteine.
 
 ## Grenzen
 
-| Figur | höchstens Dreiecke |
-|---|---|
-| Vita | 150.000 |
-| wichtige Figur: Regina, Hausmeister, Professor, Adoptivmutter, Kolben | 100.000 |
-| Nebenfigur | 75.000 |
+Wie viele Dreiecke eine Figur haben darf, folgt aus ihrer Rolle: [Vertrag](vertrag/figur.md#dreiecke-und-rolle). Die Grenze ist fest. Jede Figur im neuen Stil bekommt eine `density.ts` (bricht darüber den Bau ab) und einen Test nach Reginas Muster.
 
-Die Grenze ist fest, je Figur hält sie ein Test. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
+**Die Rolle steht an zwei Stellen:** `role` in `density.ts` gilt beim Bau und ist dort Pflicht, `role` in `world3d/figuren/<id>.json` gilt bei der Prüfung und heißt ohne Angabe `neben`. Beide sind gleich, das hält der Test fest.
 
-**Vorläufig:** `DETAIL` (Regina) und `BUILD` (Vita) können `fein` heißen, für eine mögliche zweite Modellstufe. Im Spiel gilt `normal`. Die Stufe nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche Fassung aus.
+Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
+
+**Feine Fassung:** `index.ts` baut beide, `assets-src/<id>-fein/index.ts` ruft sie mit `"fein"` auf ([Vertrag](vertrag/figur.md#normale-und-feine-fassung)). Die Fassung nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche aus.
+
+### Umstieg von der alten Vorlage
+
+Für Figuren, die nach Reginas früherem Stand begonnen wurden. Der Bau meldet dann `figure.role-missing`.
+
+1. **`density.ts`:** In `PLAN` `limit` streichen, dafür `role: "wichtig"` (oder `"spielfigur"`, `"neben"`). `DETAIL` entfällt.
+2. **`world3d/figuren/<id>.json`:** dieselbe `role` eintragen.
+3. **Typ `Detail`** kommt aus `kit/figur/limits.ts`, nicht mehr aus `kit/figur/density.ts`.
+4. **`index.ts`** baut über eine Funktion mit der Fassung, bei Regina `regina(detail)`, und endet mit `export default regina("normal")`. Gekürzt und gezählt wird darin, `budget.triangles` ist `limitFor(PLAN.role, detail)`.
+5. **`density.test.ts`** neu von Regina übernehmen. Eine feine Fassung ist freiwillig.
 
 ## Befehle
 
@@ -158,6 +168,7 @@ Aus `engine3d/`:
 | `npm run assets -- <id>` | baut eine Figur und nennt Dreiecke, Netze und Größe |
 | `npm run figurenraum` | Figur in Räumen, Haltungen und Stufen ansehen |
 | `npm run figurenvorschau -- <id>` | Form und Umriss in wenigen Sekunden als Bild, ohne Browser und Grafikkarte. `kopf`, `beine` und andere Ausschnitte, `--netz <name>` für einzelne Teile |
+| `npm run figurenbilder -- <id>` | feste Prüfansichten im Raumlicht als Bilder, ohne selbst zu klicken: ganz, von hinten, von beiden Seiten, halbnah, nah, Haar, neben Vita. `--raum`, `--bewegung`, `--zeiten`, alles mit `--help`. Braucht eine Grafikkarte |
 | `npm run check -- figuren` | Vertrag, Durchdringung, Gang und Breite |
 | `node --import ./tools/lib/alias.mjs --test assets-src/<id>/density.test.ts` | Grenze der Dreiecke |
 

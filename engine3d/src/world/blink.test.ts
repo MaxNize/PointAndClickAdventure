@@ -81,9 +81,17 @@ test("FA-E-35: Im Lächeln folgt das Auge dem neuen Gelenk, ohne Sprung, auch we
 test("FA-E-35: Fremde lächeln nicht mit den Augen, farbig bleibt das Auge, wie die Bewegung es stellt", () => {
   const { eye, smile, frame } = smiling();
   frame(1, 0); frame(0, 1, { smiles: false });
-  assert.ok(tall(frame(0, 1, { smiles: false })) < 1e-6 && smile.position.equals(eye.position), "zu ist zu");
+  assert.ok(tall(frame(0, 1, { smiles: false })) < 1e-6 && smile.position.distanceTo(eye.position) < 1e-5, "zu ist zu");
   frame(0, 1, { dark: false });
   assert.equal(eye.scale.y, 0);
+});
+
+test("FA-E-35: Wird eine Fremde nach dem Winken bekannt, ist ihr Auge gleich ganz offen und wartet nicht auf den nächsten Lidschlag", () => {
+  const { smile, frame, shine } = smiling(), before = frame(1, 0), home = smile.position.clone();
+  // Das Lid ist schon offen, das Lächeln klingt noch aus. Die nächsten Werte der Bewegung gleichen dann dem, was bei Fremden zu sehen ist
+  frame(1, 0.1, { smiles: false }); frame(1, 0, { smiles: false });
+  assert.ok(farthest(before, frame(1, 0)) < 1e-6 && smile.scale.y === 1 && smile.position.equals(home), `Lid bei ${smile.scale.y}`);
+  assert.equal(shine(), 1);
 });
 
 test("FA-E-35: Ein lächelndes Auge gibt rund 30 % Licht, ein Lidschlag keins", () => {
