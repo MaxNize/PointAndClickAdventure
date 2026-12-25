@@ -17,7 +17,7 @@ export function DeviceLost({ loss }: { loss: DeviceLoss }) {
     <dialog ref={box} className="device-lost" role="alertdialog" data-testid="device-lost" aria-labelledby="device-lost-title" aria-describedby="device-lost-text" closedby="none" onClose={() => { if (loss.shown && !box.current!.open) box.current!.showModal(); }}>
       <div className="device-lost__sheet">
         <h2 id="device-lost-title">Die Verbindung zur Grafikkarte ist abgerissen.</h2>
-        <p id="device-lost-text">Lade die Seite neu, um neu zu starten.</p>
+        <p id="device-lost-text">Lade die Seite neu. Das Spiel beginnt dann von vorn.</p>
         <button type="button" className="brass-button" data-testid="device-lost-reload" onClick={() => location.reload()}>Neu laden</button>
       </div>
     </dialog>

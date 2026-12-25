@@ -65,7 +65,7 @@ Ein Teil exportiert aus `src/features/<name>/index.ts` eine Funktion `Feature` (
 const undo = titleGate.openWith(async (title) => { zeigeSvg(); title.clear(); await auffaltung(); });
 ```
 
-**Grafikkarte weg:** Reißt die Verbindung ab, meldet `src/render/deviceLoss.ts` es allen, die zuhören. Die Bildschleife (`src/app/frameLoop.ts`) hält an, der Klang verstummt, und `src/ui/loss` legt ein Fenster mit „Neu laden“ über alles, auch beim Laden und im Titel. Beim Verlassen der Seite bleibt es zu. Die 3D-Fassung speichert keinen Spielstand, deshalb sagt das Fenster „neu starten“ und nicht „weiterspielen“. Kommt das Speichern dazu, gehört der Satz geändert. `npm run e2e:verlust` beendet dafür den Grafikprozess seines Browsers in WebGPU und WebGL2, mit `-- --spiel hauptspiel` im Hauptspiel.
+**Grafikkarte weg:** Reißt die Verbindung ab, meldet `src/render/deviceLoss.ts` es allen, die zuhören. Die Bildschleife (`src/app/frameLoop.ts`) hält an, der Klang verstummt, und `src/ui/loss` legt ein Fenster mit „Neu laden“ über alles, auch beim Laden und im Titel. Beim Verlassen der Seite bleibt es zu. Die 3D-Fassung speichert keinen Spielstand, deshalb sagt das Fenster, dass das Spiel von vorn beginnt. Kommt das Speichern dazu, gehört der Satz geändert. `npm run e2e:verlust` beendet dafür den Grafikprozess seines Browsers in WebGPU und WebGL2, mit `-- --spiel hauptspiel` im Hauptspiel.
 
 **Aussehen:** `src/ui/styles` kleidet die Teile der Engine über `.game3d …` ein, die Engine bleibt unberührt. Farben und Maße stehen in `theme.css`: `--u` ist ein Bildpunkt bei 1920 × 1080, Schrift hat immer eine Untergrenze (`max(16px, …)`). Zeichen für Menü und Mauszeiger kommen aus `src/ui/icons.ts`.
 
