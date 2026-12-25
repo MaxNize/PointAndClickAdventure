@@ -2,7 +2,7 @@
 // `walkTo`-Punkt des Ziels und dreht sich in die angegebene Richtung“). Eine vorgemerkte Aktion läuft, sobald die
 // Spielfigur am Ziel steht. Genutzt von `interact`, mit FA-E-16 auch von `exit` (hinlaufen, dann Raumwechsel).
 // Der Anlaufweg zählt nicht als busy: Die Laufzeit nimmt währenddessen Befehle an, jeder angenommene Befehl außer
-// `skip`, `choose`, `save` und `load` verwirft die vorgemerkte Aktion (`cancel` in `runCommand`). Flüchtig, gehört nicht in den Spielstand.
+// `skip`, `choose`, `craft`, `save` und `load` verwirft die vorgemerkte Aktion (`cancel` in `runCommand`). Flüchtig, gehört nicht in den Spielstand.
 import type { ContentIndex } from "../content/load.ts";
 import type { RuntimeError } from "../runtime/events.ts";
 import { planWalk } from "../runtime/movement.ts";
