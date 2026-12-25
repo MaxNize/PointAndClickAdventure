@@ -23,13 +23,13 @@ export function buildStick(paint: RGB, prop: Matrix4, bone: Bones): FreshPart {
 }
 
 /** Abstand vom Stiel, so weit unter der Klemme: gebunden, dann ausgestellt, zum Boden hin wieder enger */
-const bulge = keyed([[-0.01, 0.017], [0.012, 0.03], [0.05, 0.05], [0.1, 0.0615], [0.18, 0.067], [0.31, 0.0625]]);
-/** Dicke gedrehte Baumwollschnüre statt Borsten, drei Lagen. Gewichte je Schnur nach ihrem Winkel, wie die Ketten sie tragen. */
+const bulge = keyed([[-0.01, 0.017], [0.012, 0.032], [0.05, 0.053], [0.1, 0.066], [0.18, 0.0745], [0.31, 0.071]]);
+/** Dicke gedrehte Baumwollschnüre statt Borsten, drei Lagen, die sich nach unten treffen: Innere lägen sonst unter dem Boden, wenn der Mopp aufliegt. Gewichte je Schnur nach ihrem Winkel, wie die Ketten sie tragen. */
 export function buildYarn(paint: RGB, prop: Matrix4, bone: Bones): FreshPart {
   const net = new Net("mopp-fransen", paint), random = rng(1902), COUNT = 58, owner: [turn: number, down: number][] = [];
   for (let i = 0; i < COUNT; i++) {
-    const turn = (i * 2.399963) % (2 * PI), layer = [1, 0.8, 0.56][i % 3]!, long = 0.216 + random() * 0.05 - (i % 3) * 0.006, sway = random() * 6.3, wide = 0.1 + random() * 0.12, thick = 0.0043 + random() * 0.0009, shade = 0.8 + random() * 0.3, base = net.count, STEPS = 15, FACES = 6;
-    const path = (t: number) => { const down = -0.006 + long * t, a = turn + Math.sin(sway + down * 26) * wide * between(0.02, 0.14, down), r = bulge(down) * mix(1, layer, between(0, 0.05, down)) + 0.0025 * Math.sin(sway * 2 + down * 40) * between(0.03, 0.1, down); return v3(Math.cos(a) * r, MOP_AT.clamp - down, Math.sin(a) * r).applyMatrix4(prop); };
+    const turn = (i * 2.399963) % (2 * PI), layer = [1, 0.84, 0.62][i % 3]!, low = [1, 0.95, 0.9][i % 3]!, long = 0.22 + random() * 0.062 - (i % 3) * 0.006, sway = random() * 6.3, wide = 0.1 + random() * 0.12, thick = 0.0043 + random() * 0.0009, shade = 0.8 + random() * 0.3, base = net.count, STEPS = 15, FACES = 6;
+    const path = (t: number) => { const down = -0.006 + long * t, a = turn + Math.sin(sway + down * 26) * wide * between(0.02, 0.14, down), r = bulge(down) * mix(mix(1, layer, between(0, 0.04, down)), low, between(0.05, 0.13, down)) + 0.0025 * Math.sin(sway * 2 + down * 40) * between(0.03, 0.1, down); return v3(Math.cos(a) * r, MOP_AT.clamp - down, Math.sin(a) * r).applyMatrix4(prop); };
     net.tube(STEPS, FACES, path, (t, a) => thick * (1 + 0.16 * Math.cos(2 * (a - t * long * 210 + i))) * mix(0.8, 1, smooth(0, 0.12, t)) * mix(1, 0.5, smooth(0.97, 1, t)) * (1 + 0.22 * Math.exp(-(((t - 0.93) / 0.025) ** 2))), { length: long, id: random(), up: v3(1, 0, 0.01) });
     for (let k = base; k < net.count; k++) { const t = Math.floor((k - base) / (FACES + 1)) / STEPS; owner.push([turn, -0.006 + long * t]); for (let c = 0; c < 3; c++) net.color[k * 3 + c]! *= shade * mix(1, 0.74, between(0.05, 0.22, long * t)); }
   }
