@@ -3,7 +3,7 @@
 //   assets   baut die GLB-Dateien (sie liegen nie in Git). Mit n/m nur einen Anteil
 //   pruefen  alle übrigen Prüfschritte, auch neue: Was hier keinem Teil zugeordnet ist, läuft hier
 //   tests    alle Testdateien der 3D-Engine. Mit n/m nur einen Anteil
-//   figuren  Figuren nach Vertrag
+//   figuren  Figuren nach Vertrag. Mit n/m nur einen Anteil
 // Solange engine3d/ fehlt, meldet jeder Teil sichtbar, dass es nichts zu prüfen gibt.
 // Schritte mit `browser: true` brauchen eine Grafikkarte und laufen von Hand, nicht hier (docs/architektur/ci.md).
 import { spawnSync } from "node:child_process";
@@ -62,11 +62,12 @@ async function teste(root, dir, anteil) {
   return mine.length ? node(dir, ["--import", "./tools/lib/alias.mjs", "--test", "--test-reporter=dot", ...mine]) : 0;
 }
 
-async function pruefe(dir, teil, env) {
+/** `pick` gibt einem Schritt, der viele Dinge einzeln prüft, nur seinen Anteil davon. Wer es nicht kennt, prüft alles. */
+async function pruefe(dir, teil, env, anteil) {
   const { loadSteps, selectSteps, runSteps } = await lade(dir, "tools/check/run.mjs");
   const mine = selectSteps(await loadSteps(path.join(dir, "tools/check/steps")), ["--ohne-browser"]).filter((s) => teilDesSchritts(s.name) === teil);
   if (!mine.length) { console.log(`3D-Engine: noch kein Prüfschritt für „${teil}“.`); return 0; }
-  return (await runSteps(mine, { root: dir, strict: env.CHECK_STRICT === "1" })) ? 1 : 0;
+  return (await runSteps(mine, { root: dir, strict: env.CHECK_STRICT === "1", pick: (list) => anteilVon(list, anteil) })) ? 1 : 0;
 }
 
 const TEILE = {
@@ -74,7 +75,7 @@ const TEILE = {
   assets: ({ dir, anteil, env }) => baue(dir, anteil, env),
   pruefen: async ({ dir, env }) => (await ohneGlb(dir)) || pruefe(dir, "pruefen", env),
   tests: async ({ root, dir, anteil }) => (await ohneGlb(dir)) || teste(root, dir, anteil),
-  figuren: async ({ dir, env }) => (await ohneGlb(dir)) || pruefe(dir, "figuren", env),
+  figuren: async ({ dir, anteil, env }) => (await ohneGlb(dir)) || pruefe(dir, "figuren", env, anteil),
 };
 
 export async function laufe(root, teil, anteil, env = process.env) {

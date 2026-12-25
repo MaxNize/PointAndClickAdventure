@@ -80,11 +80,11 @@ const ceiling = (kit: Kit): BufferGeometry[] => [
   ...[1.6, 3.4, 5.2, 7].map((z) => facing(kit.place(kit.board(W + 0.2, 0.3, 0.26, { bevel: 0, rim: 0, tone: -0.3 }), { at: [W / 2, H - 0.14, z] }), [0, -0.94, -0.34])),
   ...Array.from({ length: 31 }, (_, i) => facing(kit.place(kit.board(FRONT + 0.4, 0.03, 0.296, { bevel: 0, rim: 0, tone: -0.6 }), { at: [i * 0.3, H + 0.005, FRONT / 2], rotate: [0, 90, 0] }), [0, -1, 0], 0.5)),
 ];
-/** Zweite Haut hinter Wänden, Boden und Decke: dicht für die Sonne */
+/** Zweite Haut hinter Wänden, Boden und Decke: dicht für die Sonne. Im Türloch hält das Blatt sie ab, dahinter liegt der Korridor. */
 const skin = (kit: Kit): BufferGeometry[] => [
   kit.place(sheet(kit, box(-1, W + 1, -SUNK, H + 0.3), [windowHole(0.05).reverse()], 9), { at: [0, 0, -WINDOW.depth - 0.03] }),
   kit.place(plate(kit, FRONT + 1.6, H + 0.6), { at: [-0.2, H / 2, FRONT / 2 - 0.3], rotate: [0, 90, 0] }),
-  kit.place(plate(kit, FRONT + 1.6, H + 0.6), { at: [W + 0.56, H / 2, FRONT / 2 - 0.3], rotate: [0, -90, 0] }),
+  kit.place(sheet(kit, box(-1.1, FRONT + 0.5, -0.3, H + 0.3), [doorHole().reverse()], 9), { at: [W + 0.56, 0, 0], rotate: [0, -90, 0] }),
   kit.place(plate(kit, W + 1.6, FRONT + 1.6), { at: [W / 2, -0.09, FRONT / 2 - 0.3], rotate: [-90, 0, 0] }),
   kit.place(plate(kit, W + 1.6, FRONT + 1.6), { at: [W / 2, H + 0.16, FRONT / 2 - 0.3], rotate: [90, 0, 0] }),
 ].map((g) => kit.paint(g, { tone: -1, dirt: 1 }));
