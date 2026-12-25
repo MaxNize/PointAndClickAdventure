@@ -62,14 +62,18 @@ export function createBelt(root: Object3D) {
   if (!prop?.parent || !hips) return { before() {}, after() {} };
   const { parent } = prop, rest = { at: prop.position.clone(), turn: prop.quaternion.clone() }, place = { at: new Vector3(), turn: new Quaternion() }, now = { at: new Vector3(), turn: new Quaternion() }, base = new Quaternion();
   let hung = false;
+  /** Lage im Bezug der Hüfte */
+  const measure = ({ at, turn: own }: typeof now) => { hips.worldToLocal(prop.getWorldPosition(at)); own.copy(hips.getWorldQuaternion(base).invert()).multiply(prop.getWorldQuaternion(was)); };
   return {
-    /** Vor dem Greifen: merkt sich, wo die Bewegung der Figur ihn hält */
+    /** Vor dem Greifen: merkt sich, wo die Bewegung der Figur ihn hält. Greift die Hand nichts, bleibt er unberührt, denn Clips bewegen ihn auch. */
     before(share: number) {
-      prop.position.copy(rest.at); prop.quaternion.copy(rest.turn); prop.updateWorldMatrix(true, true);
       if (share <= 0) { hung = false; return; }
-      hips.worldToLocal(prop.getWorldPosition(now.at));
-      now.turn.copy(hips.getWorldQuaternion(base).invert()).multiply(prop.getWorldQuaternion(was));
-      if (!hung) { place.at.copy(now.at); place.turn.copy(now.turn); hung = true; }
+      measure(now);
+      if (hung) return;
+      // Am Gürtel hängt er immer gleich, wie die Bindehaltung ihn in die Hand legt, egal in welchem Clip sie zugreift.
+      prop.position.copy(rest.at); prop.quaternion.copy(rest.turn);
+      measure(place);
+      hung = true;
     },
     /** Nach dem Greifen: hängt ihn dorthin zurück, mit `share` unter 1 kommt er weich wieder in die Hand */
     after(share: number) {
@@ -79,8 +83,6 @@ export function createBelt(root: Object3D) {
     },
   };
 }
-
-export type Belt = ReturnType<typeof createBelt>;
 
 /** Korb am Unterarm: Anteil vom Handgelenk zum Ellbogen, Dicke des Ärmels und Abstand nach außen (m) */
 const BASKET = { up: 0.34, sleeve: 0.036, out: 0.02 } as const;

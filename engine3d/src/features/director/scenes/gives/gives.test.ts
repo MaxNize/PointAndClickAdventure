@@ -132,3 +132,27 @@ test("FA-E-41: Trägt jemand etwas durch eine Tür, sieht man es in jedem Bild d
   game.wait(6, count);
   assert.ok(both > 60 && game.log.every((l) => l.endsWith("tuer")), `${both} Bilder mit beiden Räumen`);
 });
+test("FA-E-41: Laden im selben Raum gilt sofort, vorwärts und zurück, ohne Übergabe", (t) => {
+  const { game, item, holder } = play(t, { stowed: undefined }), { x: near } = item.position, store = (type: "save" | "load") => assert.deepEqual(game.runtime.dispatch({ type }), { ok: true });
+  game.begin(flag("da"));
+  game.wait(2);
+  store("save");
+  game.begin(flag("gegeben"));
+  game.wait(4);
+  assert.equal(holder(), "nehmer");
+  store("load");
+  game.step();
+  const { x } = item.position;
+  assert.equal(holder(), "geber");
+  game.wait(4);
+  assert.ok(Math.abs(item.position.x - x) < 1e-6 && x !== near, "er wandert nicht mehr");
+  game.begin(flag("gegeben"));
+  game.wait(4);
+  store("save");
+  game.begin({ type: "clearFlag", flag: "gegeben" });
+  game.wait(4);
+  assert.equal(holder(), "geber");
+  store("load");
+  game.step();
+  assert.equal(holder(), "nehmer");
+});

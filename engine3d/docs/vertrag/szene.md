@@ -123,7 +123,8 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 - **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und nach einer übersprungenen Sequenz. Im Menü ruht die Übergabe.
 - Hängt `given` an einer Marke, gilt es nur bis zum Ende der Szene. Was bleiben soll, braucht ein Flag im Ablauf.
 - Zu sehen ist er nur, solange man den sieht, der ihn hält. Trägt jemand ihn in den nächsten Raum, nennt ihn auch dessen `szenen.json` unter `gives`, mit demselben `asset`. Während der Türfahrt ist er nur einmal zu sehen.
-- Was der Geber oder Nehmer sonst in der Hand hat, weicht aus: links auf den Unterarm, rechts an den Gürtel.
+- Was der Geber oder Nehmer sonst in der Hand hat, weicht aus: links auf den Unterarm, rechts an den Gürtel. Greift die Hand nichts, bleibt es, wo der Clip es hält.
+- Eine Figur darf in mehreren Übergaben vorkommen, auch zugleich, wenn jede eine andere Hand braucht. Brauchen zwei dieselbe Hand, greift sie nach dem, was zuletzt kam, und der andere Gegenstand schwebt. Das meldet niemand.
 
 ## Regeln
 
