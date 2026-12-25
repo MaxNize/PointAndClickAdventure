@@ -62,6 +62,7 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 | `acquaintance` | Seelenfarbe und wann man sie kennt |
 | `clips` | Länge der Clips, die nicht in `animations.json` stehen, in Sekunden |
 | `chains`, `capsules` | schwingender Stoff, und was ihn vom Körper fernhält |
+| `mirrorDelay` | freiwillig, 0 bis 0,5: So viele Sekunden zeigt ihr Bild im [spiegelnden Boden](raum.md#polierter-boden) den Kopf später, zum Becken hin immer weniger. Ohne das Feld spiegelt sie sich genau. Nur ohne `met` und `known`, denn die Augenpunkte Fremder haben keinen Verzug |
 | `liquids`, `changes` | Flüssigkeit und Verwandlung, siehe [effekte.md](effekte.md) |
 | `silhouette` | nur für gebaute Figuren: wie genau der Umriss zur Zeichnung passt |
 

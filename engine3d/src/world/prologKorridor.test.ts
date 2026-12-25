@@ -140,6 +140,21 @@ test("FA-E-41: Vom Klick auf die Tür bis zur normalen Ansicht schwenkt die Kame
   assert.ok(near > 0.6, `${near.toFixed(2)} m an Vita`);
 });
 
+test("FA-E-41: Schaut er am Ende auf, steht er an seinem Platz mit dem Gesicht zu uns, und die Kamera ruht", (t) => {
+  const game = play(t), he = game.actors.view(`figur-${HAUSMEISTER}`, "korridor")!, shown: string[] = [], { setActivity } = he, front = game.stage.room("korridor").frame.yawOf("front");
+  he.setActivity = (a) => { shown.push(a); setActivity(a); };
+  game.come();
+  while (game.travel.active || shown.at(-1) !== "aufschauen") game.step();
+  game.run(0.2);
+  const camera = game.camera.position.clone(), look = game.camera.quaternion.clone();
+  for (let i = 0; i < 2.4 / STEP; i++) {
+    game.step();
+    assert.ok(Math.hypot(game.place()[0] - home.x * U, game.place()[1] - home.y * U) < 0.02 && Math.abs(Math.sin((he.root.rotation.y - front) / 2)) < 0.02);
+    assert.ok(game.camera.position.distanceTo(camera) < 1e-3 && game.camera.quaternion.angleTo(look) < 1e-3);
+  }
+  assert.deepEqual([shown.at(-1), game.runtime.state.cutscenes], ["aufschauen", [SCENE]]);
+});
+
 test("FA-E-41: Mit „Bewegung verringern“ bleibt das letzte Bild der Türfahrt stehen, bis der Boden gewischt ist", (t) => {
   Object.assign(globalThis, { matchMedia: () => ({ matches: true }) });
   t.after(() => { delete (globalThis as { matchMedia?: unknown }).matchMedia; });

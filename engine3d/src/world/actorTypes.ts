@@ -5,6 +5,7 @@ import type { Known } from "./acquaintance.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { Look } from "./figureLook.ts";
 import type { ClipAt, FigureModel } from "./figures.ts";
+import type { LagPose } from "./lagPose.ts";
 import type { Acquaintance } from "./nightLook.ts";
 
 /** Lage in der Welt. `yaw`: Drehung um y, 0 blickt nach +Z. */
@@ -36,6 +37,8 @@ export type Entry = ActorView & {
   /** Angemeldete Formen (freeRoom.ts): Dieselbe Figur steht in mehreren Räumen und als Spielfigur, alle teilen sich ihre Netze. */
   readonly held: readonly BufferGeometry[];
   readonly known?: Known | undefined;
+  /** Haltung im spiegelnden Boden, wenn sie eine eigene hat */
+  readonly lag?: LagPose | undefined;
   /** Zusatzdrehung des Körpers zum Ziel einer Aktion, höchstens 50° */
   turnTo(v?: Vector3): void;
   reach?(v: Vector3): void;
@@ -62,6 +65,8 @@ export type Actors = {
   view(key: string, room?: string): ActorView | undefined;
   /** Punkt über dem Kopf, für die Sprechblase */
   headOf(key: string, room?: string): Vector3 | undefined;
+  /** Eigene Haltungen im spiegelnden Boden, von allen Figuren, die man gerade sehen kann */
+  lagging(): LagPose[];
   /** Klickkörper der sichtbaren Figuren und Gegenstände im aktiven Raum, ohne Lio */
   targets(): Object3D[];
   /** Sichtbarkeit nach dem Spielstand, in allen Räumen */

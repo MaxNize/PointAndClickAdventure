@@ -25,7 +25,7 @@ async function* during(clip: string) {
 }
 
 test("FA-E-35: Der Mopp liegt beim Wischen auf dem Boden, beim Gehen hängt er frei", async () => {
-  for (const [clip, low, high] of [["wischen", -0.001, 0.01], ["wischen-ruhig", -0.001, 0.01], ["walk", 0.03, 0.4]] as const) for await (const { at, points } of during(clip)) {
+  for (const [clip, low, high] of [["wischen", -0.001, 0.01], ["wischen-ruhig", -0.001, 0.01], ["aufschauen", -0.001, 0.01], ["walk", 0.03, 0.4]] as const) for await (const { at, points } of during(clip)) {
     const { y } = at("anchor:mopp"), deepest = points.reduce((m, v, i) => (i % 3 === 1 ? Math.min(m, v) : m), 0);
     assert.ok(y >= low && y <= high, `${clip}: Mopp ${y.toFixed(3)} m`);
     assert.ok(deepest > -0.02, `${clip}: ${deepest.toFixed(3)} m unter dem Boden`);
@@ -33,7 +33,7 @@ test("FA-E-35: Der Mopp liegt beim Wischen auf dem Boden, beim Gehen hängt er f
 });
 
 test("FA-E-35: Beim Wischen liegt der Stiel in beiden Fäusten", async () => {
-  for (const clip of ["wischen", "wischen-ruhig"]) for await (const { at } of during(clip)) for (const [side, x] of [["l", 0.017], ["r", -0.017]] as const) {
+  for (const clip of ["wischen", "wischen-ruhig", "aufschauen"]) for await (const { at } of during(clip)) for (const [side, x] of [["l", 0.017], ["r", -0.017]] as const) {
     const foot = at("prop_r"), axis = at("prop_r", 0, 1).sub(foot), palm = at(`hand_${side}`, x, -0.067).sub(foot), off = palm.addScaledVector(axis, -palm.dot(axis)).length();
     assert.ok(off < 0.01, `${clip}: Stiel ${(off * 1000).toFixed(0)} mm neben der Faust ${side}`);
   }
@@ -41,7 +41,7 @@ test("FA-E-35: Beim Wischen liegt der Stiel in beiden Fäusten", async () => {
 
 test("FA-E-35: Die gelieferten Clips behalten jede Spur, nur der Stiel sitzt höher in der Faust", async () => {
   const [before, after] = [await planFigure(delivery, changes), await planFigure(delivery, changes, withMop)].map((p) => p.source);
-  assert.deepEqual(after!.clips.map((c) => c.name), [...before!.clips.map((c) => c.name), "wischen", "wischen-ruhig"]);
+  assert.deepEqual(after!.clips.map((c) => c.name), [...before!.clips.map((c) => c.name), "wischen", "wischen-ruhig", "aufschauen"]);
   before!.clips.forEach((clip, i) => {
     const now = new Map(after!.clips[i]!.tracks.map((t) => [t.name, t]));
     for (const t of clip.tracks) if (t.name !== "prop_r.position") assert.deepEqual([now.get(t.name)?.times, now.get(t.name)?.values], [t.times, t.values], `${clip.name}: ${t.name}`);
@@ -77,7 +77,7 @@ test("FA-E-35: Mit 0,2 m/s rückwärts macht er zwei Schritte je Durchlauf, und 
 
 test("FA-E-35: Das Ende des Stiels bleibt beim Wischen vor Kinn und Brust", async () => {
   const { meshes } = await loadFigure(glb), body = meshes.flatMap(({ skeleton, geometry: { attributes: { skinIndex, skinWeight } } }) => Array.from({ length: skinIndex.count }, (_, i) => /^(head|neck|jaw|chest)$/.test(skeleton.bones[skinIndex.getX(i)]!.name) && skinWeight.getX(i) > 0.5));
-  for (const clip of ["wischen", "wischen-ruhig"]) for await (const { at, points } of during(clip)) {
+  for (const clip of ["wischen", "wischen-ruhig", "aufschauen"]) for await (const { at, points } of during(clip)) {
     const top = at("prop_r", 0, 0.475), axis = at("prop_r", 0, -0.7).sub(top).normalize(), v = new Vector3();
     const near = body.reduce((least, own, i) => { if (!own) return least; v.fromArray(points, i * 3).sub(top); return Math.min(least, v.addScaledVector(axis, -Math.max(0, v.dot(axis))).length()); }, 9);
     assert.ok(near > 0.0132 + 0.01, `${clip}: Stielmitte ${(near * 1000).toFixed(0)} mm vor dem Körper`);
