@@ -76,7 +76,9 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 
 **Meilenstein** ist ein Flag. Damit freigeschaltete Rezepte verfügbar bleiben (FA-G-03), darf kein Effekt es wieder löschen. Der Spielstand speichert nur Flags, keine Rezepte: Wer ein Meilenstein-Flag nach einer Veröffentlichung umbenennt, sperrt das Rezept in alten Spielständen.
 
-**Neues Rezept in einer schon gespielten Szene:** Hängt es an einem neuen Flag, erreicht es alte Spielstände nie, denn die Szene läuft dort nicht noch einmal. Nimm das Flag, das die Szene schon setzt, oder setze das neue Flag zusätzlich an einer Stelle, die auch ein alter Stand noch erreicht, z. B. im `onEnter` des nächsten Raums.
+**Neues Rezept in einer schon gespielten Szene:** Hängt es an einem neuen Flag, erreicht es alte Spielstände nie, denn die Szene läuft dort nicht noch einmal. Nimm das Flag, das die Szene schon setzt, oder setze das neue Flag zusätzlich an einer Stelle, die auch ein alter Stand noch erreicht, z. B. im `onEnter` des nächsten Raums. Dort steht es nur unter der Bedingung der Szene (`if` mit dem Flag, das sie schon immer setzt), sonst bekommt das Rezept auch, wer sie nie gespielt hat.
+
+**Nicht im selben Atemzug den Raum neu betreten:** Folgt auf das `setFlag` ohne `wait` ein `changeRoom` in denselben Raum, hält die Anzeige das für das Laden eines Spielstands. Das Buch öffnet sich dann nicht von selbst, und das Rezept gilt nicht als neu.
 
 **Seiten:** `core/recipes/book.ts` liefert der Anzeige die freigeschalteten Rezepte als Doppelseiten bis zur höchsten freigeschalteten Seite, ungerade links, gerade rechts, je mit dem Bestand im Inventar. Die Seite eines gesperrten Rezepts ist leer wie eine ohne Rezept, sonst verriete das Buch, was noch kommt.
 
