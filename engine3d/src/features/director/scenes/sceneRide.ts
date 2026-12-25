@@ -1,6 +1,6 @@
 // Kamera, Belichtung und Balken der Szenen am Pult (FA-E-41): ein Platz über alle Szenen, die ohne Pause aufeinander folgen. Gerechnet wird
 // in Metern des Raums wie in der Prüfung, erst das fertige Bild kommt in die Welt. Die Zeit ist die Uhr des Spielkerns.
-import { Vector3 } from "three";
+import type { Vector3 } from "three";
 import type { RoomPlan } from "../../../world/stageTypes.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
 import { curveAt } from "../../../world/sceneSchema.ts";
