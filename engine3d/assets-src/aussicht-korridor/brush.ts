@@ -19,8 +19,9 @@ export const seen = ([x, y]: V2, r: number): V3 => bend(x * scaleAt(r), heightAt
 
 /** Die Kamera reicht 60 m weit und steht 12,5 m vor den Fenstern, deshalb endet die Kulisse hier. */
 export const SKY = 45, SUN_AT = 44.4;
-/** Der Kraterrand liegt etwas über der Akademie: Auch die Einfahrt dicht über dem Boden sieht die Sonne noch über der Bank. */
-export const HORIZON = 2.12, SUN: V2 = [-2.55, 2.62], MOON: V2 = [-1.18, 3.42], STONE: V2 = [-2.98, 2.02];
+/** Der Kraterrand liegt etwas über der Akademie: Auch die Einfahrt dicht über dem Boden sieht die Sonne noch über der Bank.
+ * Stein und Ring stehen über der Quersprosse des Fensters (2,2 m), sonst läge sie quer vor dem Stein. */
+export const HORIZON = 2.36, SUN: V2 = [-2.55, 2.66], MOON: V2 = [-1.18, 3.42], STONE: V2 = [-2.98, 2.27];
 
 type Palette = { haze: number; near: number; town: number; stone: number; lamp: number; lit: number; rim: number };
 export const PALETTE: Record<Hour, Palette> = {

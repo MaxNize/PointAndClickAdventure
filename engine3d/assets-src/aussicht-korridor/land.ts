@@ -4,6 +4,7 @@ import type { BufferGeometry } from "three";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { heightAt, HORIZON, type Hour, mix, Painting, PALETTE, rgb, scaleAt, seen, STONE, type Tone } from "./brush.ts";
+import { coat, DEPTH, depthOf, type Face, type Light, ring, rock, unitOf } from "./ring.ts";
 import { sky } from "./sky.ts";
 
 type Ridge = { r: number; y: number; rough: number; tone: Tone; haze: Tone; rim: Tone; ground: Tone };
@@ -21,7 +22,7 @@ function ridge(kit: Kit, p: Painting, { r, y, rough, tone, haze, rim, ground }: 
 /** Die Pilgerstadt im Krater, drei Tiefen Häuser mit Giebeln und einzelnen Lichtern */
 function town(kit: Kit, p: Painting, hour: Hour): void {
   const c = PALETTE[hour], haze = rgb(c.haze), random = kit.rng("pilgerstadt-korridor");
-  for (const [r, y, size, fog] of [[36, 1.86, 0.045, 0.62], [31, 1.72, 0.065, 0.44], [26, 1.54, 0.09, 0.25]] as const) {
+  for (const [r, y, size, fog] of [[36, 2.02, 0.045, 0.62], [31, 1.79, 0.065, 0.44], [26, 1.54, 0.09, 0.25]] as const) {
     // Dunst nach der Höhe, für alle Häuser einer Tiefe gleich: Unten gehen sie ineinander über und hängen nicht in der Luft
     const tone = mix(rgb(c.town), haze, fog), low = heightAt(y - 0.35, r), high = heightAt(y + size * 0.5, r), fade = (own: Tone) => (q: V3) => mix(mix(haze, tone, 0.45), own, (q[1] - low) / (high - low));
     for (let x = -12; x < 12; x += 0.5) p.box(x, x + 0.5, y - 0.9, y + size * 0.1, r + 1.2, fade(tone));
@@ -34,14 +35,30 @@ function town(kit: Kit, p: Painting, hour: Hour): void {
   }
 }
 
+/** Halbmesser des Steins im Bild */
+const SIZE = 0.295;
+const LIGHT: Record<Hour, Light> = {
+  tag: { wall: rgb(0x43202a), haze: rgb(PALETTE.tag.haze), edge: rgb(PALETTE.tag.rim), ember: rgb(0xffa860), lamp: rgb(PALETTE.tag.lamp), fire: 0.25, fog: 0.12 },
+  abend: { wall: rgb(0x0e0b18), haze: rgb(PALETTE.abend.haze), edge: rgb(PALETTE.abend.rim), ember: rgb(0xc05a3c), lamp: rgb(0xffb450), fire: 1, fog: 0.1 },
+};
+/** Der Ring aus Bogengängen. Vom Fuß des Steins aus in Metern gerechnet, hier in den Maßstab des Fensters gebracht. */
+function arena(p: Painting, faces: readonly Face[], light: Light): void {
+  const unit = unitOf(SIZE);
+  for (const f of faces) { const spots = f.corners.map(([x, y, near]) => seen([STONE[0] + x * unit, STONE[1] + y * unit], depthOf(near))); p.poly(spots, (q) => coat(f, spots.indexOf(q), light)); }
+}
+
 /** Das Incendium: ein halb versunkener, gespaltener Stein, seine Risse glimmen */
 function stone(kit: Kit, p: Painting, hour: Hour): BufferGeometry[] {
-  const c = PALETTE[hour], r = 39, size = 0.27, n = 48, foot = seen([0, STONE[1] - 0.05], r)[1];
-  const ring = Array.from({ length: n + 1 }, (_, i): V2 => { const a = (Math.PI * i) / n, k = size * (1 + 0.13 * (kit.noise(a * 1.7, 2, 7) - 0.5) + 0.04 * (kit.noise(a * 7, 1, 3) - 0.5)); return [STONE[0] + Math.cos(a) * k * 1.12, STONE[1] + Math.sin(a) * k]; });
-  p.shape([STONE, ...ring], r, (q) => mix(mix(rgb(c.stone), rgb(c.haze), 0.4), rgb(c.stone), (q[1] - foot) / (size * scaleAt(r))));
-  for (let i = 0; i < n * 0.55; i++) { const [a, b] = [ring[i], ring[i + 1]], t = 0.01 * (1 - i / (n * 0.55)); p.shape([[a[0] - t, a[1]], [b[0] - t, b[1] - t * 0.4], b, a].reverse() as V2[], r - 0.03, rgb(c.rim)); }
-  const lines: V2[][] = [[[-0.03, 0.26], [0.02, 0.18], [-0.03, 0.12], [0.025, 0.05], [0.007, 0]], [[0.02, 0.18], [0.1, 0.126], [0.126, 0.05]], [[-0.03, 0.12], [-0.11, 0.09], [-0.135, 0.027]], [[0.1, 0.126], [0.16, 0.14]]];
-  return lines.map((line) => kit.tube(line.map(([x, y]) => seen([STONE[0] + x, STONE[1] + y], r - 0.1)), 0.0026 * scaleAt(r), { radial: 5, bend: 0.01 }));
+  const c = PALETTE[hour], r = DEPTH, size = SIZE, n = 48, l = LIGHT[hour];
+  const rim = Array.from({ length: n + 1 }, (_, i): V2 => { const a = (Math.PI * i) / n, k = size * (1 + 0.13 * (kit.noise(a * 1.7, 2, 7) - 0.5) + 0.04 * (kit.noise(a * 7, 1, 3) - 0.5)); return [STONE[0] + Math.cos(a) * k * 1.12, STONE[1] + Math.sin(a) * k]; });
+  // Der Fuß steht im Dunst, von unten glimmt es: Davor heben sich die Bögen des Rings ab.
+  for (const [low, high] of [[0, 0.3], [0.3, 0.55], [0.55, 1]] as const) for (let i = 0; i < n; i++) {
+    const on = (k: number, j: number): V2 => [STONE[0] + (rim[j][0] - STONE[0]) * k, STONE[1] + (rim[j][1] - STONE[1]) * k], four = [on(low, i), on(high, i), on(high, i + 1), on(low, i + 1)];
+    p.poly((low ? four : four.slice(0, 3)).map((q) => seen(q, r)), (q) => rock(rgb(c.stone), l, (q[1] - seen(STONE, r)[1]) / (size * scaleAt(r))));
+  }
+  for (let i = 0; i < n * 0.55; i++) { const [a, b] = [rim[i], rim[i + 1]], t = 0.01 * (1 - i / (n * 0.55)); p.shape([[a[0] - t, a[1]], [b[0] - t, b[1] - t * 0.4], b, a].reverse() as V2[], r - 0.03, rgb(c.rim)); }
+  const k = size / 0.27, lines: V2[][] = [[[-0.03, 0.26], [0.02, 0.18], [-0.03, 0.12], [0.025, 0.05], [0.007, 0]], [[0.02, 0.18], [0.1, 0.126], [0.126, 0.05]], [[-0.03, 0.12], [-0.11, 0.09], [-0.135, 0.027]], [[0.1, 0.126], [0.16, 0.14]]];
+  return lines.map((line) => kit.tube(line.map(([x, y]) => seen([STONE[0] + x * k, STONE[1] + y * k], r - 0.1)), 0.0026 * scaleAt(r), { radial: 5, bend: 0.01 }));
 }
 
 type Brush = { p: Painting; dark: Tone; soft: Tone; rim: Tone; lamp: Tone };
@@ -105,8 +122,11 @@ export function view(kit: Kit, hour: Hour): { painting: BufferGeometry; cracks: 
   const p = new Painting(), c = PALETTE[hour], haze = rgb(c.haze), near = rgb(c.near), day = hour === "tag", far = (fog: number) => ({ tone: mix(rgb(c.town), haze, fog), haze, ground: near });
   const b: Brush = { p, dark: near, soft: mix(near, haze, 0.16), rim: mix(rgb(c.rim), near, day ? 0.2 : 0.45), lamp: mix(rgb(c.lamp), near, day ? 0.15 : 0.02) };
   sky(kit, p, hour);
-  ridge(kit, p, { r: 43.5, y: HORIZON + 0.06, rough: 0.2, ...far(0.72), rim: mix(rgb(c.rim), haze, 0.35) });
+  ridge(kit, p, { r: 43.5, y: HORIZON - 0.03, rough: 0.14, ...far(0.72), rim: mix(rgb(c.rim), haze, 0.35) });
+  const { back, front } = ring(kit.rng("ring-korridor"));
+  arena(p, back, LIGHT[hour]);
   const cracks = stone(kit, p, hour);
+  arena(p, front, LIGHT[hour]);
   ridge(kit, p, { r: 37.5, y: HORIZON - 0.1, rough: 0.1, ...far(0.55), rim: mix(rgb(c.rim), haze, 0.5) });
   town(kit, p, hour);
   viaduct(kit, b);
