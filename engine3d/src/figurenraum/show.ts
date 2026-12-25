@@ -158,7 +158,12 @@ export async function createShow({ canvas, paper, content, entries, view: start,
       // Beim Wechsel der Fassung bleibt auch die Schärfe, wie sie ist: Verglichen wird im Stillstand
       if (changed.some((k) => k !== "detail")) calm = 0;
       hero.set(next, before);
-      if (next.figure !== before.figure || next.other !== before.other) { cast(); dress(true); return; }
+      if (next.figure !== before.figure || next.other !== before.other) {
+        cast(); dress(true);
+        // Angehalten gleitet auch die Kamera nicht, sonst entstünde das nächste Bild noch unterwegs.
+        if (next.hold !== undefined) aim(1e3);
+        return;
+      }
       if (next.detail !== before.detail) cast();
       if (next.look !== before.look) dress(false);
     },

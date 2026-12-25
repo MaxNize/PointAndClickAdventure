@@ -62,7 +62,7 @@ npm run figurenbilder -- vita --raum foyer --ansicht nah,haar
 npm run figurenbilder -- vita --raum studio --ansicht links --bewegung walk --zeiten 0,0.2,0.4,0.6
 ```
 
-Die Bilder liegen in `test-results/shots/figuren/`, mit `--out` woanders. Das Aussehen (`--aussehen`) steht von Anfang an fest, die Bilder zeigen nie den Wandel dazwischen. Bei „paar“ steht auch die zweite Figur still. Gleiche Angaben überschreiben ein Bild. Für einen Vergleich vorher und nachher je einen eigenen Ordner oder `--name` nehmen.
+Die Bilder liegen in `test-results/shots/figuren/`, mit `--out` woanders. Das Aussehen (`--aussehen`) steht von Anfang an fest, die Bilder zeigen nie den Wandel dazwischen. Bei „paar“ stehen auch die zweite Figur und die Kamera still. Gleiche Angaben überschreiben ein Bild. Für einen Vergleich vorher und nachher je einen eigenen Ordner oder `--name` nehmen.
 
 ## Prüfen
 
