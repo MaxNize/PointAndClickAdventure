@@ -79,6 +79,7 @@ Name, Grundton, Metall, Rauheit und Besonderes kommen aus [`src/materials/names.
 | `figur-leder` | `#4a2e20` | 0 | 0,5 | Faser entlang U | farbige Figur: Leder |
 | `figur-schleier` | `#a583a3` | 0 | 0,6 | – | farbige Figur: dünner Stoff |
 | `figur-glanz` | `#ffffff` | 0 | 0,1 | – | farbige Figur: Glanzpunkte |
+| `glas-splitter` | `#8dffbd` | 0 | 0,05 | – | nur Splitter des Meteors. Regeln: [unten](#splitter) |
 
 ## Leuchtfarben
 
@@ -103,6 +104,22 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 | `leuchten-lio` | `#7fe3ff` | nur für die Figur Lio |
 | `leuchten-hubert` | `#ff6a3c` | nur für die Figur Hubert |
 | `leuchten-figur` | `#ffcf6b` | nur für gelieferte Figuren. Die Farbe steht am Netz als `extras.color`, ohne sie gilt Gold. Nicht für Flüssigkeiten |
+
+## Splitter
+
+`glas-splitter` ist ein Edelstein, in den man hineinsieht. Das Material bricht den Blick an der Oberfläche und verfolgt ihn über höchstens vier Spiegelungen im Inneren. Dafür liest es die Ebenen aus dem Netz.
+
+- **Form:** Je Netz ein geschlossener, konvexer Körper aus 4 bis 16 ebenen Flächen. Eine Fläche zählt ab 0,4 % der Oberfläche. Gebrochene Kanten sind erlaubt und zählen nicht als Fläche.
+- **Prüfung:** `npm run check -- assets` und das Laden im Spiel melden `asset.facets`, wenn eines davon zutrifft:
+  - Das Netz hat weniger als 4 oder mehr als 16 Flächen.
+  - Eine Ecke liegt mehr als 0,6 mm vor einer Fläche (nicht konvex).
+  - Der Körper ist offen: Die Summe seiner Flächenvektoren ist größer als 0,2 % der Oberfläche, oder das Netz hat weniger als 90 % der Oberfläche, die seine Ebenen einschließen.
+  - Die Diagonale der achsparallelen Hülle ist 0,6 m oder länger. Es zählen die Maße des Netzes, eine Skalierung des Knotens nicht. So weit verfolgt das Material den Blick.
+  - Das Netz steht als Instanz da (`kit.instances`). Mehrere Knoten dürfen dasselbe Netz benutzen.
+- **Glas:** Der Name beginnt mit `glas`, also gelten dessen Regeln beim Backen, bei Verdeckung und Verwandlung.
+- **Vertexfarbe:** Abnutzung (G) gibt Wachstumsriefen quer zu Y, Schmutz (B) macht die Stelle matt und dunkel.
+- **Leuchten:** stufenlos mit `userData.glow` und dem Antrieb `glow`, 1 wie gebaut. Von selbst bewegt sich nichts.
+- **Schatten:** wirft keinen und fängt keinen. Licht auf die Umgebung gibt eine eigene Lampe im [Licht](licht.md) des Raums.
 
 ## Neues Material
 

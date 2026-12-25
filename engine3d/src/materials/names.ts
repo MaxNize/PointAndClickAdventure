@@ -17,6 +17,12 @@ const spec = (color: number, metal: number, rough: number, wear: number, extra: 
 /** Leuchten einer gelieferten Figur: ein Programm für alle, die Farbe `#rrggbb` steht am Netz (`extras.color`). */
 export const FIGURE_GLOW = "leuchten-figur";
 
+/**
+ * Splitter des Meteors (shard.ts): konvexer Körper aus 4 bis 16 ebenen Flächen, leuchtet je Objekt mit `userData.glow`. Heißt nach
+ * `glas`, weil überall dieselben Regeln gelten: kein Schatten, Licht geht beim Backen hindurch, keine Verwandlung.
+ */
+export const SHARD = "glas-splitter";
+
 /** Leuchtfarben der Artstyle-Palette. Sie heißen `leuchten-<farbe>`. */
 export const GLOW_COLORS = {
   gold: 0xffcf6b, kupfer: 0xc9824a, gruen: 0x7dffb0, orange: 0xff9a4f, wasser: 0x5ac8ff, erde: 0xc98a4e, eisen: 0xb8c0cc,
@@ -87,12 +93,13 @@ export type SurfaceName = keyof typeof SURFACES;
 /** Materialien der farbigen Figur: Vertexfarbe ist die sichtbare Farbe, nicht Verdeckung und Abnutzung. */
 export const FIGURE_COLORS = ["figur-gesicht", "figur-haut", "figur-haar", "figur-stoff", "figur-leder", "figur-schleier", "figur-glanz"] as const satisfies readonly SurfaceName[];
 export type FigureColorName = (typeof FIGURE_COLORS)[number];
-export type MaterialName = SurfaceName | GlowName | typeof FIGURE_GLOW;
+export type MaterialName = SurfaceName | GlowName | typeof FIGURE_GLOW | typeof SHARD;
 
 export const MATERIALS = {
   ...SURFACES,
   ...Object.fromEntries(Object.entries(GLOW_COLORS).map(([name, color]) => [`leuchten-${name}`, spec(color, 0, 0.5, 0)])),
   [FIGURE_GLOW]: spec(GLOW_COLORS.gold, 0, 0.5, 0),
+  [SHARD]: spec(0x8dffbd, 0, 0.05, 0),
 } as Record<MaterialName, MaterialSpec>;
 
 export const MATERIAL_NAMES = Object.keys(MATERIALS) as MaterialName[];
