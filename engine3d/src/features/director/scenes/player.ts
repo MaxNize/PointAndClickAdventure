@@ -25,7 +25,9 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
   /** Die letzte Szene ist vorbei, ihr Bild wartet kurz auf eine nächste. */
   let left: { at: number; skipped: boolean } | undefined, stays = false;
   /** Szene, deren Figuren während eines Raumwechsels schon am Anfang stehen */
-  let waiting: Part | undefined, byDoor = false, passing = false, joined = false;
+  let waiting: Part | undefined, byDoor = false, passing = false;
+  /** In diesem Bild: Eine Szene schloss an die vorige an. Das Bild schnitt. */
+  let joined = false, cut = false;
 
   const skipped = () => turns.now?.over?.skipped ?? false;
   /** Räumt die Szene ab, je Szene genau einmal. Ihre Kamera bleibt, bis jemand sie freigibt. */
@@ -54,7 +56,7 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
     if (stays) return;
     if (now && !now.over && !state.ended) {
       stage.marks.set(now.id, now.anchors.reached(now.time()));
-      if (ride.update()) joined = false;
+      cut = ride.update();
       return plays.update(now, () => ride.exposure);
     }
     if (now?.scene.back === "stay" && state.ended) return stay(now);
@@ -103,9 +105,9 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
       return { update: () => { attempt(() => { if (room.id === host.runtime.state.room) wait(room.id); }); }, dispose() { built?.dispose(); } };
     },
     warmed: own.warmed,
-    get joined() { return joined; },
+    get joined() { return joined && !cut; },
     update() {
-      joined = false;
+      joined = cut = false;
       if (!ride.broken && attempt(play)) return;
       attempt(() => finish(true));
       attempt(() => release(true));
