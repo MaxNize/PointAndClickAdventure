@@ -30,12 +30,21 @@ function write(mesh: InstancedMesh, shift: Vector3, poses: readonly Pose[]): voi
 /** Die Hüllkugel gilt für die Ruhelage, ein Ausschlag soll am Bildrand nicht verschwinden. */
 const widen = (mesh: InstancedMesh, by: number) => { mesh.computeBoundingSphere(); mesh.boundingSphere!.radius += by; };
 
+/** Spender: Räder in der Kugel und eins in der Schale. Ohne beides gibt es ihn nicht. */
+function dispenserIn(room: StageRoom) {
+  const asset = room.asset("spender"), globe = instances(asset?.node("part:kugel-raeder")), tray = asset?.node("part:schale-rad");
+  return asset && globe && tray ? { asset, globe, tray, center: asset.node("part:kugel-raeder")!.position.clone() } : undefined;
+}
+/** Kette mit Lasthaken */
+function chainIn(room: StageRoom) {
+  const asset = room.asset("kette"), links = instances(asset?.node("part:kette-glieder")), hook = asset?.node("pivot:haken");
+  return links && hook ? { links, hook } : undefined;
+}
+
 /** Der Rechenfaden läuft nur, solange die Werkstatt steht. */
 function startWorkshop({ stage, events, host }: WorldContext, room: StageRoom): RoomPart | undefined {
-  const spender = room.asset("spender"), chain = room.asset("kette");
-  const globe = spender && instances(spender.node("part:kugel-raeder")), tray = spender?.node("part:schale-rad");
-  const links = chain && instances(chain.node("part:kette-glieder")), hook = chain?.node("pivot:haken");
-  if (new URLSearchParams(location.search).get("physics") === "0" || (!globe && !links)) return undefined;
+  const dispenser = dispenserIn(room), chain = chainIn(room);
+  if (new URLSearchParams(location.search).get("physics") === "0" || (!dispenser && !chain)) return undefined;
 
   const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }), send = (m: ToWorker) => worker.postMessage(m);
   /** `waiting`: eine Antwort steht aus. `busy`: beim letzten Mal bewegte sich etwas, oder gleich wird es. `fresh`: seit dem letzten
@@ -44,13 +53,15 @@ function startWorkshop({ stage, events, host }: WorldContext, room: StageRoom): 
   const act = (m: ToWorker) => { send(m); busy = fresh = true; };
   worker.onerror = (e) => console.error(`physics.worker: ${e.message}`);
 
-  const center = globe ? spender.node("part:kugel-raeder")!.position.clone() : new Vector3(), none = new Vector3();
+  const none = new Vector3();
   let crank: ReturnType<typeof createCrank>;
-  if (globe && tray) {
+  if (dispenser) {
+    const { asset, globe, tray, center } = dispenser;
     send({ do: "dispenser", gears: pack(read(globe, center)), tray: pack([{ p: tray.position.toArray(), q: TRAY.toArray(), scale: 1 }]) });
-    crank = createCrank(spender, act);
+    crank = createCrank(asset, act);
   }
-  if (links && hook) {
+  if (chain) {
+    const { links, hook } = chain;
     widen(links, 0.4);
     send({ do: "chain", links: pack(read(links, none)), hook: pack([{ p: hook.position.toArray(), q: hook.quaternion.toArray(), scale: 1 }]) });
   }
@@ -58,13 +69,15 @@ function startWorkshop({ stage, events, host }: WorldContext, room: StageRoom): 
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
     waiting = false;
     busy = fresh || data.dispenser !== undefined || data.chain !== undefined;
-    if (data.dispenser && globe && tray) {
+    if (data.dispenser && dispenser) {
+      const { globe, tray, center } = dispenser;
       const poses = unpack(data.dispenser), last = poses.pop()!;
       write(globe, center, poses);
       tray.position.set(...last.p);
       tray.quaternion.set(...last.q).multiply(back);
     }
-    if (data.chain && links && hook) {
+    if (data.chain && chain) {
+      const { links, hook } = chain;
       const poses = unpack(data.chain), last = poses.pop()!;
       write(links, none, poses);
       hook.position.set(...last.p);
@@ -84,7 +97,7 @@ function startWorkshop({ stage, events, host }: WorldContext, room: StageRoom): 
     update({ dt }) {
       had = owned();
       crank?.update(dt);
-      if (tray && crank) tray.scale.setScalar(Math.max(1e-3, crank.tray));
+      if (dispenser && crank) dispenser.tray.scale.setScalar(Math.max(1e-3, crank.tray));
       if (!room.group.visible || dt <= 0) return;
       owed = busy ? Math.min(0.1, owed + dt) : 0;
       if (!busy || waiting) return;

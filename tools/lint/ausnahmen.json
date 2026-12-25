@@ -501,11 +501,6 @@
         "Method 'update'": [11]
       }
     },
-    "engine3d/src/features/physics/index.ts": {
-      "complexity": {
-        "Arrow function": [16]
-      }
-    },
     "engine3d/src/features/physics/simulate.ts": {
       "complexity": {
         "Arrow function": [18]
