@@ -12,6 +12,7 @@ import { doorBetween } from "./doors.ts";
 import { approach, walkTo } from "./doorWait.ts";
 import type { Stage, StageRoom } from "./stage.ts";
 import { createRoute, type Route } from "./reroute.ts";
+import { hurried } from "./rideCalm.ts";
 import { homeward } from "./transitPath.ts";
 import { applyFov, arrivalGoal, lifted, standardGoal, type CameraGoal, type ViewCamera } from "./viewCamera.ts";
 
@@ -20,7 +21,7 @@ export type Transit = {
   /** Der Raum dahinter lädt noch. Vor einer Tür läuft im alten Raum alles weiter, `transit` meldet sich erst mit der Fahrt. */
   readonly waiting: boolean;
   start(from: string, to: string): void;
-  /** Klick während der Fahrt: doppeltes Tempo bis zum Ende */
+  /** Klick während der Fahrt: doppeltes Tempo bis zum Ende, auch die Zeit für den ruhigen Blick entfällt */
   hurry(): void;
   /** Vor den Akteuren aufrufen: Lio, Tür, Raumwechsel */
   update(dtSec: number): void;
@@ -108,7 +109,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       hall: stage.room(door.back).frame, posts: [old, next].flatMap(gripsIn),
     }, [old, next], actors, state.cutscenes);
     run?.release();
-    run = { from, to, door: door.asset, route, loose, t: 0, speed, passed: false, release };
+    run = { from, to, door: door.asset, route, loose, t: 0, speed: speed > 1 ? hurried(route.plan) : 1, passed: false, release };
     view.snap(lifted(standardGoal(next.frame, next.view, at), camera.aspect));
     player.lookAt(undefined);
     events.emit("transit", { phase: "start", from, to });
@@ -127,7 +128,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       if (run) land(); // Sonst führten Fahrt und Warten dieselbe Figur.
       wait = { from, to, speed: 1, release, walk: walkTo(player, approach(stage.room(from), door.asset, player.root.position)) };
     },
-    hurry() { if (run) run.speed = 2; if (wait) wait.speed = 2; },
+    hurry() { if (run) run.speed = hurried(run.route.plan); if (wait) wait.speed = 2; },
     update(dt) {
       if (wait) { if (ready(wait.to)) go(); else wait.walk(dt * wait.speed); }
       if (!run) return;
