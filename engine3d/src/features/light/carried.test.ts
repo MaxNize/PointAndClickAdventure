@@ -87,6 +87,16 @@ test("FA-E-34: Raumlampe, Schattenkamera, Figuren und Türen bekommen denselben 
   for (const l of [lender(), seat(BEAM.name), seat(GLOW.name)]) assert.deepEqual(l.position.toArray(), [...HOME], `${l.name} steht noch, wo sie zuletzt war`);
 });
 
+test("FA-E-34: Auch ohne Lichtdatei wandern beide Lampen mit, dort ist der Schein eine echte Punktlampe ohne Ziel", () => {
+  const stage = createStage({ scene: new Scene(), content, worlds, assets: new Map(), onHit() {} }), light = attachLights(stage, [], { baked: () => false }), at = new Vector3(1, 1.45, 3), target = new Vector3(1, 0.45, 3);
+  light.enter(VALUES);
+  for (const spec of [GLOW, BEAM]) {
+    light.move(ROOM, spec, at, target);
+    const lamp = stage.lights(ROOM).find((l) => l.name === spec.name)!;
+    assert.ok(lamp.position.distanceTo(at) < 1e-6, `„${spec.name}“ steht bei ${lamp.position.toArray().join(" / ")}`);
+  }
+  light.detach();
+});
 test("FA-E-34: Eine getragene Lampe löst keine neue Spiegelaufnahme aus und zählt nicht zum Gebackenen", () => {
   let level = 0;
   const drives = { lightLevel: (name: string) => (name === "strahl" || name === "schein" ? level : 1), shown: new Map<string, number>() }, off = lookOf({ values: VALUES, drives });
