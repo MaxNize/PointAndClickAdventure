@@ -1,6 +1,6 @@
 // Regina im neuen Stil, Muster für jede gelieferte Figur. Entwurf, Skelett, Maße und Bewegungen sind die der Lieferung (quelle/). Neu
 // gebaut sind Haar, Kranz, Umhang, Rock, Beine, Stiefel und Kleinteile, feiner geformt Hemd, Mieder und Hände.
-// Was die nächste Figur hier ersetzt und was sie weglässt (`withLamp`, `withCape`), steht in docs/figuren-neuer-stil.md.
+// Was die nächste Figur hier ersetzt und was sie weglässt (`withLamp`, `withWrap`), steht in docs/figuren-neuer-stil.md.
 // Die feine Fassung ist ein eigenes Asset (../regina-aurum-zimmerpartnerin-fein/index.ts), gebaut wird auch sie hier.
 import type { AnimationClip } from "three";
 import { defineAsset } from "../kit/index.ts";
@@ -8,6 +8,7 @@ import { addData } from "../kit/figur/data.ts";
 import { counted, thinned } from "../kit/figur/density.ts";
 import { fineOf, limitFor, type Detail } from "../kit/figur/limits.ts";
 import { smileClips, withSmile } from "../kit/figur/smile.ts";
+import { withWrap } from "../kit/figur/wrap.ts";
 import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure, type NetLook } from "../kit/import/bind.ts";
 import { readAdopted } from "../kit/import/delivery.ts";
@@ -15,7 +16,7 @@ import { planFigure } from "../kit/import/figure.ts";
 import { occlusion } from "../kit/import/occlusion.ts";
 import { withUv } from "../kit/import/uv.ts";
 import { FIGURE_GLOW } from "../../src/materials/names.ts";
-import { withCape } from "./capeMotion.ts";
+import { CAPE } from "./capeMotion.ts";
 import { withLamp } from "./loeschen.ts";
 import { PLAN } from "./density.ts";
 import { freshParts } from "./parts.ts";
@@ -42,7 +43,7 @@ const SMILES = ["winken", "jubeln"];
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const plan = await planFigure(delivery, changes, withLamp);
-const source = withSmile(plan.source), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(withCape(source), source, SMILES);
+const source = withSmile(plan.source), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(withWrap(source, parts, CAPE), source, SMILES);
 for (const name of ["hemd", "mieder", "haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n) && !NETS.some((own) => own.parts.includes(n))) }));
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);

@@ -19,15 +19,15 @@ export function capeAt(turn: number, v: number, lift = 0): Vector3 {
   const out = r + hang * (0.027 * waves + 0.004 * wild) + 0.005 * edge * smooth(0.1, 0.8, v) + 0.0016 * noise3(s * 19, v * 11, c * 19) * smooth(0.1, 0.4, v) + lift;
   return v3(out * s, high(v) - 0.013 * c * c * smooth(0.2, 1, v) - hang * 0.015 * waves - 0.004 * edge * v, Z + out * c);
 }
-const around = (u: number, v: number) => mix(gap(v), 2 * Math.PI - gap(v), u);
+/** Dieselbe Fläche von einer Öffnung vorn rundum zur anderen */
+export const capeSurface: Surface = (u, v) => capeAt(mix(gap(v), 2 * Math.PI - gap(v), u), v);
 
 export type Cape = { cloth: Net; lining: Net; braid: Net; thread: Net };
 export function buildCape(paint: { cloth: RGB; lining: RGB; braid: RGB; thread: RGB }): Cape {
   const cloth = new Net("cape", paint.cloth), lining = new Net("futter", paint.lining), braid = new Net("borte", paint.braid), thread = new Net("capesaum", paint.thread);
-  const at: Surface = (u, v) => capeAt(around(u, v), v);
-  cloth.cloth(152, 30, at, { thick: 0.0026, inside: lining, open: "us" });
+  cloth.cloth(152, 30, capeSurface, { thick: 0.0026, inside: lining, open: "us" });
   collar(cloth);
-  borte(braid, thread, at);
+  borte(braid, thread, capeSurface);
   return { cloth, lining, braid, thread };
 }
 
