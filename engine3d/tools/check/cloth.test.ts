@@ -6,6 +6,7 @@ import { Vector3 } from "three";
 import { figureSchema, type FigureSpec } from "../../src/world/characterRig.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { limitOf, measureCloth } from "./cloth.ts";
+import { deliveredSpec } from "./deliveredSpec.ts";
 import { loadFigure } from "./figure.ts";
 import { firstHit, lastHit, layersOf } from "./layers.ts";
 
@@ -15,7 +16,7 @@ test("FA-E-35: Schichten: erste und äußerste Wand auf einer waagerechten Linie
   assert.deepEqual([firstHit(layers, at(2.5), ray), lastHit(layers, at(1), new Vector3(0, 0, -1))], [Infinity, 0]);
 });
 
-const read = (id: string) => ({ glb: fs.readFileSync(path.join(ROOT, `assets-src/${id}/quelle/${id}.glb`)), spec: figureSchema.parse(JSON.parse(fs.readFileSync(path.join(ROOT, `world3d/figuren/${id}.json`), "utf8"))) });
+const read = (id: string) => ({ glb: fs.readFileSync(path.join(ROOT, `assets-src/${id}/quelle/${id}.glb`)), spec: deliveredSpec(figureSchema.parse(JSON.parse(fs.readFileSync(path.join(ROOT, `world3d/figuren/${id}.json`), "utf8")))) });
 const worst = async (glb: Uint8Array, spec: FigureSpec, clip: string, what: string) => Math.max(...measureCloth(await loadFigure(glb), spec, clip).filter((r) => r.what === what).map((r) => r.depth));
 
 test("FA-E-35: Zopf: Regina hält ihn mit der Kapsel am Rücken vor dem Rumpf, ohne sie steckt er bei der Wendung darin", async () => {
