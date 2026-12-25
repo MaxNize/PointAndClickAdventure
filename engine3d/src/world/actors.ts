@@ -78,7 +78,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       setActivity(a) { entry.dress?.(); model.setActivity(a); },
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
-      reach: (v: Vector3) => model.reach?.(v),
+      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip),
       sync: (snap: boolean) => model.sync?.(state, snap),
       wear(next: Body) {
         if (next.model === model) return;

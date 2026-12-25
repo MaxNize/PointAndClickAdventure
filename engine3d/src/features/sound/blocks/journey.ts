@@ -6,8 +6,8 @@ import { bed, crackle, loop, scatter } from "./loops.ts";
 import type { Block, BlockSet } from "./types.ts";
 
 /** Schleife mit zwei verschiedenen Seiten, sonst säße Wind in der Mitte des Kopfes. 24 kHz genügen für Luft. */
-const wide = (about: string, seconds: number, level: number, side: (t: Take, out: Float32Array, right: number) => void): Block => ({
-  kind: "loop", about, seconds, level, rate: 24000, render: (t) => [0, 1].map((right) => { const out = silence(t); side(t, out, right); return out; }),
+export const wide = (about: string, seconds: number, level: number, side: (t: Take, out: Float32Array, right: number) => void, rate = 24000): Block => ({
+  kind: "loop", about, seconds, level, rate, render: (t) => [0, 1].map((right) => { const out = silence(t); side(t, out, right); return out; }),
 });
 /** Zug im Gras: viele kurze Halme hintereinander */
 const blades = (t: Take, low: number) => (rng: Rng) => puff(t.rate, rng, 0.16, [low, between(rng, low * 2.2, 9500)], between(rng, 0.012, 0.04), between(rng, 0.012, 0.03));
