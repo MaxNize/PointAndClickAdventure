@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    { "do": "interact", "target": "hotspot-glocke", "verb": "use" },
+    { "do": "interact", "target": "cognitio-gutta-professor", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-lagertuer" },
+    { "do": "interact", "target": "hotspot-regalbrett", "verb": "use" }
+  ]
+}

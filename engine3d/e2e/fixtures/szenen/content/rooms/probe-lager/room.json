@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-lager",
+  "name": "Lager",
+  "walkable": { "outer": [ [ 60, 260 ], [ 840, 260 ], [ 840, 660 ], [ 60, 660 ] ] },
+  "depth": { "far": { "y": 260, "scale": 1 }, "near": { "y": 660, "scale": 1 } },
+  "spawns": { "vom-empfang": { "x": 450, "y": 330, "facing": "front" } },
+  "hotspots": {
+    "hotspot-empfangstuer": {
+      "name": "Tür zum Empfang",
+      "walkTo": { "x": 450, "y": 280 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Zurück zum Empfang." } ] },
+      "exit": { "room": "probe-empfang", "spawn": "vom-lager" }
+    },
+    "hotspot-regalbrett": {
+      "name": "Regalbrett",
+      "walkTo": { "x": 700, "y": 330 },
+      "facing": "back",
+      "verbs": {
+        "look": [ { "type": "say", "text": "Hier ist Platz." } ],
+        "use": [ { "type": "startCutscene", "cutscene": "probe-ende" } ]
+      }
+    }
+  }
+}

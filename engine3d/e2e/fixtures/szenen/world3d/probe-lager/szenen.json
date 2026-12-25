@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "probe-ende": {
+      "on": "cutscene",
+      "back": "stay",
+      "ui": false,
+      "shots": [ { "path": [ { "t": 0, "position": [ 2.9, 1.5, 5.4 ], "target": [ 3.2, 1.2, 1.4 ], "fov": 30 } ] } ],
+      "look": { "exposure": [ [ 3, 1 ], [ 6, 0.6 ] ] },
+      "plays": [ { "do": "text", "lines": [ "Ende" ], "at": [ 4 ], "line": false } ]
+    }
+  },
+  "gives": {
+    "leim": {
+      "asset": "bindeleim",
+      "from": "player",
+      "hands": "links",
+      "held": { "all": [ { "flag": "probe.leim" }, { "not": { "flag": "probe.eingesteckt" } } ] }
+    }
+  }
+}

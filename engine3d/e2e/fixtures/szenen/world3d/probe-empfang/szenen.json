@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "probe-ankunft": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "gruss": { "when": { "says": "cognitio-gutta-professor" } } },
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [ 2.4, 1.6, 7 ], "target": [ 2.6, 1.2, 0.5 ], "fov": 32 },
+            { "t": 6, "position": [ 2.4, 1.5, 6 ], "target": [ 2.7, 1.2, 0.5 ], "fov": 32 }
+          ]
+        },
+        { "mark": "gruss", "how": "schnitt", "path": "gutta" }
+      ],
+      "look": { "letterbox": [ [ 0, 0 ], [ 2, 1 ] ] },
+      "plays": [
+        { "do": "text", "lines": [ "Der Empfang", "Am Morgen" ], "at": [ 1, 2 ], "until": 5 },
+        { "do": "door", "door": "probe-lagertuer", "open": [ [ 1, 0 ], [ 2.5, 1 ], [ 4.5, 1 ], [ 6, 0 ] ] },
+        {
+          "do": "figure",
+          "who": "cognitio-gutta-professor",
+          "points": [ [ 2.5, -0.7 ], [ 2.5, 1 ], [ 3.2, 2.1 ] ],
+          "speed": 0.9,
+          "go": [ [ 2.2, 5.8 ] ],
+          "faces": "player"
+        }
+      ]
+    },
+    "probe-leim": {
+      "on": "dialog",
+      "marks": { "zeigt": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } } },
+      "shots": [
+        { "path": [ { "t": 0, "position": [ 2.8, 1.45, 5.4 ], "target": [ 2.8, 1.2, 2.1 ], "fov": 28 } ] },
+        { "mark": "zeigt", "path": [ { "t": 0, "position": [ 2.8, 1.4, 4.6 ], "target": [ 2.8, 1.2, 2.1 ], "fov": 26 } ] }
+      ]
+    }
+  },
+  "gives": {
+    "leim": {
+      "asset": "bindeleim",
+      "from": "cognitio-gutta-professor",
+      "to": "player",
+      "hands": [ "rechts", "links" ],
+      "held": { "flag": "probe.gutta-da" },
+      "offers": { "flag": "szene.probe-leim.zeigt" },
+      "given": { "flag": "probe.leim" }
+    }
+  }
+}

@@ -13,6 +13,8 @@ Ohne Bild läuft die Sequenz in der Kamera des Raums. Dafür musst du nichts tun
 
 Das Spiel zeigt alles, was hier steht. Vorhandene Bilder stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
 
+Schritt für Schritt, mit einem ganzen Beispiel: [Eine Szene bauen](../szene-bauen.md).
+
 ## Beispiel zum Abschreiben
 
 Die Sequenz heißt im Inhalt `box-geben` und dauert mindestens 9 Sekunden. Die Kamera gleitet zu den beiden, rückt langsam näher und geht mit dem ersten Satz der Mutter in ihr Gesicht. Dazu kommt eine Zeile Schrift.

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-lager",
+  "frame": { "position": [ 4.75, 0, -0.4 ], "rotationY": 180, "height": 3, "outline": [ [ 0, 0 ], [ 900, 0 ], [ 900, 700 ], [ 0, 700 ] ] },
+  "cameras": { "standard": { "position": [ 2.25, 1.9, 7.3 ], "target": [ 2.25, 1.2, 1 ], "fov": 34 } },
+  "doors": { "hotspot-empfangstuer": { "asset": "probe-lagertuer", "leaf": -100 } },
+  "assets": [
+    { "id": "probe-lagertuer", "at": [ 450, -80 ], "rotationY": 180 },
+    {
+      "id": "probe-regalbrett",
+      "at": [ 700, 150 ],
+      "grey": [ { "box": [ 1, 1.1, 0.4 ], "at": [ 0, 0.55, 0 ], "hotspot": "hotspot-regalbrett" } ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-empfangstuer": { "node": "hotspot:hotspot-empfangstuer" },
+    "hotspot-regalbrett": { "node": "hotspot:hotspot-regalbrett" }
+  }
+}
