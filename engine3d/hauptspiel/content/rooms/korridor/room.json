@@ -50,7 +50,7 @@
             "type": "if",
             "cond": { "flag": "tag.abend" },
             "then": [ { "type": "say", "text": "Die Prüfung habe ich hinter mir. Jetzt in mein Zimmer." } ],
-            "else": [ { "type": "say", "text": "Der Professor wollte mir vorher noch etwas geben." } ]
+            "else": [ { "type": "say", "text": "Der Professor wartet noch auf mich." } ]
           }
         ]
       }
@@ -98,8 +98,8 @@
           {
             "type": "if",
             "cond": { "flag": "tag.abend" },
-            "then": [ { "type": "say", "text": "Der Hausmeister. Der Boden ist trocken." } ],
-            "else": [ { "type": "say", "text": "Der Hausmeister. Der Boden ist noch nass." } ]
+            "then": [ { "type": "say", "text": "Holz und Seife, der Hausmeister. Der Boden ist trocken." } ],
+            "else": [ { "type": "say", "text": "Holz und Seife. Der Boden ist noch nass." } ]
           }
         ],
         "talk": [

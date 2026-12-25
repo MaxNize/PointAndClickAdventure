@@ -19,13 +19,15 @@ export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warme
 /** Knöpfe und Inventar, Sprechblasen bleiben. `last`: Endet das Spiel in dieser Szene, bleibt ihr Bild frei, von der Endkarte kommt nur der Knopf (ui/game3d.css). */
 const showUi = (on: boolean, last = false) => { const root = globalThis.document?.documentElement; root?.toggleAttribute("data-scene-no-ui", !on); root?.toggleAttribute("data-scene-stays", last); };
 
-export function createScenePlayer({ host, stage, events, actor, camera }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer {
+export function createScenePlayer({ host, stage, events, actor, camera }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer & { /** In diesem Bild schloss eine Szene ohne Schnitt an die vorige an. */ readonly joined: boolean } {
   const { state } = host.runtime, turns = createTurns({ host, stage }), ride = createSceneRide(desk, () => host.clock, home, calm, () => camera.aspect);
   const own = createOwnBlocks(stage, blocks), plays = createPlays({ host, stage, actor }, own);
   /** Die letzte Szene ist vorbei, ihr Bild wartet kurz auf eine nächste. */
   let left: { at: number; skipped: boolean } | undefined, stays = false;
   /** Szene, deren Figuren während eines Raumwechsels schon am Anfang stehen */
-  let waiting: Part | undefined, byDoor = false;
+  let waiting: Part | undefined, byDoor = false, passing = false;
+  /** In diesem Bild: Eine Szene schloss an die vorige an. Das Bild schnitt. */
+  let joined = false, cut = false;
 
   const skipped = () => turns.now?.over?.skipped ?? false;
   /** Räumt die Szene ab, je Szene genau einmal. Ihre Kamera bleibt, bis jemand sie freigibt. */
@@ -42,6 +44,7 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
   const start = () => {
     finish();
     const part = turns.next!, joins = left !== undefined && part.begin - left.at <= PAUSE;
+    joined = joins;
     turns.advance();
     ride.begin(part, stage.plan(part.room), joins);
     left = undefined;
@@ -53,7 +56,7 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
     if (stays) return;
     if (now && !now.over && !state.ended) {
       stage.marks.set(now.id, now.anchors.reached(now.time()));
-      ride.update();
+      cut = ride.update();
       return plays.update(now, () => ride.exposure);
     }
     if (now?.scene.back === "stay" && state.ended) return stay(now);
@@ -75,15 +78,18 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
     try { step(); return true; } catch (error) { console.error("Szene abgebrochen, das Spiel läuft weiter:", error); return false; }
   };
 
+  const changes = (room: string) => passing || stage.active.id !== room;
   /** Figuren der wartenden Szene stehen ab dem Beginn der Sequenz am Anfang, sonst sprängen sie nach der Fahrt. Durch eine Tür geht die Spielfigur selbst. */
   const wait = (room: string) => {
     const next = turns.next?.room === room ? turns.next : undefined;
     if (waiting && waiting !== turns.next && waiting !== turns.now) plays.end(waiting, { cut: true, next: next?.scene });
     waiting = next;
-    if (next) plays.wait(next, !byDoor && stage.active.id === room);
+    // Ohne Raumwechsel beginnt die Szene noch in diesem Bild. Dann geht und dreht sich jeder von dort aus, wo er steht.
+    if (next && changes(room)) plays.wait(next, !byDoor && stage.active.id === room);
   };
 
   const off = events.on("transit", ({ phase, to, passage }) => {
+    if (phase !== "threshold") passing = phase === "start";
     if (phase === "start") { turns.enter(to); byDoor = !passage; }
     // Ohne Tür bleibt das letzte Bild samt allem, was die Szene zeigt, bis der neue Raum da ist. Eine Fahrt durch die Tür braucht freie Figuren.
     if (phase === "threshold" || (phase === "start" && !passage)) {
@@ -99,12 +105,14 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
       return { update: () => { attempt(() => { if (room.id === host.runtime.state.room) wait(room.id); }); }, dispose() { built?.dispose(); } };
     },
     warmed: own.warmed,
+    get joined() { return joined && !cut; },
     update() {
+      joined = cut = false;
       if (!ride.broken && attempt(play)) return;
       attempt(() => finish(true));
       attempt(() => release(true));
     },
-    reset() { ride.reset(); left = undefined; },
+    reset() { ride.reset(); left = undefined; joined = false; },
     dispose() { off(); attempt(() => finish(true)); stage.marks.clear(); turns.dispose(); ui(true); },
   };
 }

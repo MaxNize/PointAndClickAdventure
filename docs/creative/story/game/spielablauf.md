@@ -32,7 +32,7 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | **P-M2 Die Aufnahmeprüfung** | P-A04 | Geh mit dem Professor zur Aufnahmeprüfung. | Vita hat das Rezeptbuch, es ist in der Anzeige | – |
 | | P-A05 | Setz die Prüfungsfigur richtig zusammen. | `pruefungsstueck` im Inventar | P-R01 |
 | | P-A06 | Gib dein Prüfungsstück ab. | Vita hat den ersten Splitter, er ist in der Anzeige | – |
-| | P-A07 | Geh zurück in dein Zimmer. | Abend mit der Zimmerpartnerin, Ende des Prologs | – |
+| | P-A07 | Geh zurück in dein Zimmer. | Abend mit der Zimmerpartnerin, die Box liegt in der Schublade, Ende des Prologs | – |
 
 ## Kapitel 1: *Albedo – Stille Gesichter*
 

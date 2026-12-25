@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "cura-abschied": {
+      "on": "dialog",
+      "back": 3.4,
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [3.35, 1.2, 6.6], "target": [2.58, 1.2, 2.2], "fov": 25, "blur": 0.25 },
+            { "t": 24, "position": [3.25, 1.2, 6], "target": [2.58, 1.22, 2.2], "fov": 25, "blur": 0.25 }
+          ]
+        }
+      ]
+    },
+    "box-geben": {
+      "on": "cutscene",
+      "back": 3.4,
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [3.14, 1.2, 5.6], "target": [2.66, 1.26, 2.2], "fov": 23, "blur": 0.4 },
+            { "t": 10, "position": [3.08, 1.2, 5.2], "target": [2.66, 1.28, 2.2], "fov": 23, "blur": 0.5 }
+          ]
+        }
+      ]
+    },
+    "cura-box": {
+      "on": "dialog",
+      "back": 3.4,
+      "marks": {
+        "hin": { "when": { "says": "cura-lana-adoptivmutter", "nth": 2 } },
+        "frage": { "when": { "says": "player" }, "after": 0.5 },
+        "wann": { "when": { "says": "player", "nth": 2 } }
+      },
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [3.1, 1.2, 5.3], "target": [2.66, 1.28, 2.2], "fov": 23, "blur": 0.5 },
+            { "t": 14, "position": [3.02, 1.2, 4.85], "target": [2.66, 1.29, 2.2], "fov": 23, "blur": 0.6 }
+          ]
+        },
+        {
+          "mark": "frage",
+          "sec": 6,
+          "path": [
+            { "t": 0, "position": [3.62, 1.36, 4.35], "target": [2.48, 1.36, 2.15], "fov": 24, "blur": 0.6 },
+            { "t": 15, "position": [3.55, 1.39, 3.95], "target": [2.47, 1.4, 2.15], "fov": 23, "blur": 0.8 }
+          ]
+        },
+        {
+          "mark": "wann",
+          "sec": 6,
+          "path": [
+            { "t": 0, "position": [3.04, 1.24, 4.95], "target": [2.66, 1.3, 2.2], "fov": 23, "blur": 0.55 },
+            { "t": 12, "position": [3.02, 1.24, 4.8], "target": [2.66, 1.3, 2.2], "fov": 23, "blur": 0.6 }
+          ]
+        }
+      ]
+    },
+    "cura-antwort": {
+      "on": "dialog",
+      "back": 3.4,
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [3.02, 1.25, 4.8], "target": [2.66, 1.31, 2.2], "fov": 23, "blur": 0.55 },
+            { "t": 11, "position": [2.96, 1.29, 4.35], "target": [2.66, 1.35, 2.2], "fov": 23, "blur": 0.7 }
+          ]
+        }
+      ]
+    },
+    "gutta-kommt": {
+      "on": "cutscene",
+      "back": 3.4,
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [2.98, 1.28, 4.5], "target": [2.66, 1.34, 2.2], "fov": 23, "blur": 0.7 },
+            { "t": 5.8, "position": [2.96, 1.29, 4.35], "target": [2.66, 1.35, 2.2], "fov": 23, "blur": 0.7 }
+          ]
+        },
+        {
+          "after": 2.2,
+          "sec": 4.6,
+          "path": [ { "t": 0, "position": [3.375, 1.18, 6.75], "target": [4, 1.3, 1.2], "fov": 31, "blur": 0.1 } ]
+        }
+      ],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "player",
+          "points": [[3.05, 2.2]],
+          "go": [[0, 5]],
+          "faces": "cura-lana-adoptivmutter",
+          "turn": [[3.4, 0], [5, 180]]
+        },
+        { "do": "figure", "who": "player", "points": [[3.05, 2.2]], "go": [[5, 30]], "faces": "cognitio-gutta-professor" },
+        { "do": "figure", "who": "cura-lana-adoptivmutter", "points": [[2.25, 2.2]], "go": [[0, 4]], "faces": "player" },
+        { "do": "figure", "who": "cura-lana-adoptivmutter", "points": [[2.25, 2.2]], "go": [[4, 30]], "faces": "cognitio-gutta-professor" }
+      ]
+    },
+    "gutta-abholung": {
+      "on": "dialog",
+      "back": 3.4,
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [3.5, 1.2, 6.5], "target": [3.82, 1.28, 2.1], "fov": 30, "blur": 0.15 },
+            { "t": 24, "position": [3.56, 1.22, 6], "target": [3.8, 1.3, 2.1], "fov": 30, "blur": 0.15 }
+          ]
+        }
+      ],
+      "plays": [
+        { "do": "figure", "who": "player", "points": [[3.05, 2.2]], "go": [[0, 60]], "faces": "cognitio-gutta-professor" },
+        {
+          "do": "figure",
+          "who": "cura-lana-adoptivmutter",
+          "points": [[2.25, 2.2]],
+          "go": [[0, 60]],
+          "faces": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    "erster-schnitt": {
+      "on": "cutscene",
+      "ui": false,
+      "back": 3.4,
+      "marks": { "wind": 8.4, "glocke": 9.9, "name": 10.4, "glocke-schnitt": 14.3 },
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [4.95, 1.4, 6.6], "target": [5.6, 2.24, -6], "fov": 33.5, "blur": 0.12 },
+            { "t": 15, "position": [4.9, 1.42, 7.2], "target": [5.52, 2.46, -6], "fov": 33.5, "blur": 0.12 }
+          ]
+        }
+      ],
+      "look": { "letterbox": [[8.8, 0], [13, 1.44]] },
+      "plays": [
+        {
+          "do": "figure",
+          "who": "player",
+          "points": [
+            [4, 2.2], [4.35, 1.6], [5.521, -1.751, -0.002], [5.769, -2.459, -0.017], [6.033, -3.214, -0.049], [6.313, -4.017, -0.097],
+            [6.627, -4.914, -0.168], [7.006, -5.999, -0.271], [7.568, -7.604, -0.444], [8.855, -11.286, -0.859], [9.366, -12.749, -1.01],
+            [9.812, -14.023, -1.127], [10.208, -15.156, -1.217], [10.29, -15.392, -1.234]
+          ],
+          "speed": 1.35,
+          "go": [[0.7, 4.7], [8.6, 30]],
+          "faces": "cura-lana-adoptivmutter",
+          "clips": [["winken", 5.5, 8.3]]
+        },
+        {
+          "do": "figure",
+          "who": "cognitio-gutta-professor",
+          "points": [
+            [5.05, 2.1], [6.403, -1.77, -0.002], [6.65, -2.478, -0.018], [6.914, -3.234, -0.05], [7.195, -4.036, -0.099],
+            [7.508, -4.933, -0.17], [7.871, -5.971, -0.268], [8.334, -7.293, -0.411], [8.977, -9.134, -0.629], [9.654, -11.069, -0.86],
+            [10.033, -12.154, -0.977], [10.396, -13.193, -1.075], [10.743, -14.184, -1.153], [10.99, -14.892, -1.199]
+          ],
+          "speed": 1.3,
+          "go": [[0.3, 5], [8.2, 30]],
+          "faces": "cura-lana-adoptivmutter"
+        },
+        {
+          "do": "figure",
+          "who": "cura-lana-adoptivmutter",
+          "points": [[2.25, 2.2], [3.5, 3], [4.3, 3.15]],
+          "speed": 1.05,
+          "go": [[1.2, 30]],
+          "faces": "player",
+          "clips": [["winken", 5.7, 8.5], ["winken", 8.9, 11.7]]
+        },
+        { "do": "text", "mark": "name", "lines": ["NIGREDO", "Der erste Schnitt"], "at": [0.7, 1.4] }
+      ]
+    }
+  },
+  "gives": {
+    "box": {
+      "asset": "box-der-mutter",
+      "from": "cura-lana-adoptivmutter",
+      "to": "player",
+      "hands": "beide",
+      "held": { "not": { "flag": "vorplatz.box" } },
+      "offers": { "flag": "szene.cura-box.hin" },
+      "given": { "flag": "vorplatz.box" },
+      "stowed": { "any": [{ "hasItem": "box-der-mutter" }, { "flag": "vorplatz.verabschiedet" }] }
+    }
+  }
+}

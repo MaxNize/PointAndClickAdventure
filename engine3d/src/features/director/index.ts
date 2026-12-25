@@ -77,7 +77,7 @@ const director: Feature = (ctx) => {
       followed = lifted(follow.update(t.dt, stage.active, lio.position), camera.aspect);
       dialog.update(t.dt);
       for (const s of scenes) s.update(t.dt);
-      gives.update();
+      gives.update(player.joined);
       gallery.update(t.dt);
       compare.update();
       opening?.update(t.dt);

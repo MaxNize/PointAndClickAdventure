@@ -14,7 +14,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren. Sie behalten deren `userData`, sonst rechnet das Figurenlicht falsche Farben. Nur ihre Stufe (`known`) ist die mittlere: hinter der Scheibe fast schwarz. Ihr Lichtsaum (`EDGE`, `EDGES`) ist schmaler und dunkler als der Himmel, sonst sähen Gesicht, Hals und Bluse davor aus wie ein Loch. Umhang und Korb fehlen im Sitzen, gerafft lägen sie als heller Stoff im Schoß. Auch das Leuchtband am Schultertuch fehlt, es wäre bei dieser Belichtung weiß. Die Unterschenkel schrumpfen ins Knie, sonst hingen die Füße unter dem Rumpf |
 | `opening/tread.ts` | Stoß im Bild, wenn ein Fuß nahe der Linse aufsetzt |
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
-| `farewell/` | Abschied, Kapitelname, Ankunft im Zimmer, siehe unten |
+| `farewell/` | was vom Abschied Code bleibt, siehe unten |
 | `sound/` | Klang der Fahrt, des letzten Blicks und der Ankunft, siehe unten |
 | `forecourt/` | Kulisse: Gelände, Boden, Himmel, Gras, Weg, Incendium, Ferne, Akademie, Licht |
 
@@ -53,34 +53,39 @@ Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad),
 
 ## Abschied
 
-Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es aussieht, in `farewell/`. Der Spieler bestimmt das Tempo, die Kamera schneidet bis zum Schluss nie.
+Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es aussieht, in `hauptspiel/world3d/{vorplatz,zimmer}/szenen.json` ([Vertrag](vertrag/szene.md)). Der Spieler bestimmt das Tempo, die Kamera schneidet bis zum Schluss nie.
 
 | Teil | Was man sieht |
 |---|---|
 | `cura-abschied` | Zweierbild, das Incendium steht genau zwischen beiden. Cura hält die Box schon seit der Ankunft |
-| `box-geben`, `cura-box`, `cura-antwort` | näher heran, die Box geht von Hand zu Hand |
-| `gutta-kommt`, `gutta-abholung` | Vita trägt die Box an ihre abgewandte Seite, dort verschwindet sie hinter dem Rock, die Kamera gleitet zurück, vor der Akademie tritt Gutta ins Bild |
+| `box-geben` | Stille. Cura tritt näher, die Kamera auch, das Incendium bleibt zwischen den Gesichtern |
+| `cura-box` | „Die ist nur für dich.“: Cura streckt die Box hin. „Zeig sie niemandem …“: Vita greift zu, beide halten sie. Nach „Was ist drin?“ wandert die Kamera ruhig über Vitas Schulter zu Cura und bleibt bei ihr. Mit „Und woher weiß ich, wann das ist?“ kehrt sie zurück |
+| `cura-antwort` | wieder beide vor dem Incendium, langsam näher |
+| `gutta-kommt`, `gutta-abholung` | Noch einmal Stille. Dann verschwindet die Box hinter Vitas Rock, erst danach kommt Gutta heran. Die Kamera gleitet zurück, beide wenden sich ihm zu, und er fragt nett |
 | frei | Ein Klick auf Gutta oder den Weg startet den letzten Blick |
 | `erster-schnitt` (15,4 s) | Die Kamera bleibt bei der Mutter. Gutta und Vita gehen, Cura tritt vor die Sonne und ruft „Hast du alles?“, beide winken. Dann der Kapitelname |
 | harter Schnitt | der erste des Spiels, auch der Name bricht ab |
 | `ankunft` (11,5 s) | Dunkel, der Lichtspalt unter der Zimmertür liegt genau auf der Linie des Namens. Zwei Schatten treten davor, die Tür geht auf, die Kamera zieht gerade zurück ins Zimmer |
 
-| Datei in `farewell/` | Inhalt |
+| Datei | Inhalt |
 |---|---|
-| `score.ts` | alle Ansichten (`SHOTS`), Wege und Zeiten als Daten |
-| `glide.ts` | gleitende Kamera: Eine neue Ansicht wächst über die alte, Tempo und Beschleunigung bleiben stetig |
-| `index.ts`, `arrival.ts` | Vorplatz und Zimmer: führen Kamera, Figuren und Tür nach diesen Daten |
-| `box.ts`, `hold.ts` | Übergabe der Box: Zeiten (`HANDOVER`), Griffe, Ort. Arme, die zufassen, der Kolben, der solange am Gürtel hängt, und der Korb am Arm |
-| `doorLight.ts`, `chapter.ts` | Licht an der Tür, Kapitelname |
+| `world3d/vorplatz/szenen.json` | Kamera, Wege, Balken und Kapitelname des Abschieds, dazu die Übergabe der Box (`gives`) |
+| `world3d/zimmer/szenen.json` | Kamera, Dunkel, Tür und Wege der Ankunft |
+| `farewell/doorLight.ts` | Baustein `tuerlicht`: Licht an der Zimmertür |
+| `farewell/comes.ts` | Gutta kommt näher, solange Vita und Cura reden. Das hängt am Spielstand, nicht an einer Szene. Wer `gutta-kommt` überspringt, trifft ihn schon 2 m vor seinem Platz, noch neben dem Bild. So steht er zum letzten Blick immer dort, wo sein Weg beginnt |
+| `sound/farewell.ts` | Klang zu den Marken der beiden Szenen |
 
-- **Box:** Das Asset `box-der-mutter` steht in `vorplatz/base.json`, die Szene führt es. Eine Sekunde lang halten beide sie. Die Finger greifen unter ihre Standfläche (`CURL`), beide beugen sich vor (`LEAN`), sonst reichen vier Arme nicht heran. Curas Korb hängt dabei senkrecht am Unterarm. Wer schnell weiterklickt, sieht dieselbe Übergabe zügiger.
-- **Satz zur Box:** die erste Zeile von `cura-box.json`, allein tauschbar.
-- **Zeiten:** `erster-schnitt.json` und `ankunft.json` warten so lange, wie `score.ts` vorgibt, der Test vergleicht beide.
-- **Gemeinsam gehen:** `walkTo` hält eine Sequenz an, deshalb führt die Szene die Körper selbst. Der Kern kennt nur ihren Platz davor und danach.
+- **Box:** Sie steht nur unter `gives`, nicht in `base.json`. Zeiten und Griffe kommen aus der Engine (`features/director/scenes/gives/`). Eine Sekunde lang halten beide sie. Wer Sätze schnell wegklickt, sieht dieselbe Übergabe zügiger. Das gilt auch, wenn jemand `box-geben` oder `gutta-kommt` überspringt, denn die nächste Szene schließt ohne Schnitt an. Betritt man den Vorplatz später wieder, ist die Box längst verstaut.
+- **`gutta-kommt`** steht erst 2,2 s still. Gutta geht los, sobald die Box im Inventar ist (`comes.ts`), nicht früher: Er soll sie nicht sehen.
+- **Letzte Fahrt der Ankunft:** Ihr Ziel ist die normale Ansicht des Zimmers als feste Zahlen, nicht `standard`, denn die folgt Vita durch die Tür und wiche dabei zur Seite aus. Ändert sich die Ansicht in `base.json`, meldet es der Test.
+- **Boden:** Die Wege in `erster-schnitt` haben ab dem Hang Höhen als dritte Zahl. Ändert sich das Gelände (`forecourt/plan.ts`), meldet es der Test.
+- **Sätze zur Box:** Sie erscheinen einzeln, mit Pausen dazwischen. Weil es Pausen innerhalb eines Gesprächs nur in `effects` gibt, steht dort auch der Rest des Gesprächs als `say`. Kamera und Box hängen an gezählten Sätzen (`marks` in `szenen.json`): Kommt einer dazu oder fällt weg, zähl dort nach.
+- **Zeiten:** `erster-schnitt.json` und `ankunft.json` warten so lange, wie ihre Bilder brauchen, das prüft `room3d` (`scene.too-long`).
+- **Gemeinsam gehen:** `walkTo` hält eine Sequenz an, deshalb führt `figure` die Körper. Der Kern kennt nur ihren Platz davor und danach.
 - **Dunkel im Zimmer** ist nur die Belichtung. Das Licht des Raums bleibt unberührt.
-- **Überspringen:** Ein Klick beendet die laufende Sequenz, danach steht alles am Ziel. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
+- **Überspringen:** Ein Klick beendet die laufende Sequenz, danach steht alles am Ziel, nur die Box wandert zügig zu Ende. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
 
-`farewell.test.ts` prüft die Kamera für jedes Klicktempo (höchstens 2 m/s², 12° je Sekunde), die Wege, die Zeiten und die Lage des Lichtspalts.
+`farewell.test.ts` prüft die Kamera für jedes Klicktempo (höchstens 2 m/s², 12° je Sekunde), die Wege, die Zeiten und die Lage des Lichtspalts. `comes.test.ts` prüft, dass Gutta nie im Bild springt.
 
 ## Klang
 
