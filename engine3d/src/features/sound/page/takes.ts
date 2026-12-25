@@ -24,5 +24,5 @@ export const TAKES: Take[] = [
   { file: "zimmer-daemmerung", title: "Vitas Zimmer in der Dämmerung", room: "zimmer", seconds: 32, flags: ["zimmer.gutta-draussen"],
     path: [[4, 470, 350], [6, 620, 350], [16, 620, 350], [21, 144, 300], [23, 144, 100], [32, 144, 100]], hits: [{ key: "tuer-auf", at: 24.5 }, { key: "tuer-zu", at: 28.5 }] },
   { file: "zimmer-abend", title: "Vitas Zimmer am Abend", room: "zimmer", seconds: 40, flags: ["tag.abend"],
-    path: [[3, 144, 100], [5, 144, 300], [11, 860, 300], [40, 860, 300]], hits: [{ key: "tuer-zu", at: 1 }, { key: "hotspot-box-open", at: 14 }, { key: "tischlampe-aus", at: 34 }] },
+    path: [[3, 144, 100], [5, 144, 300], [11, 860, 300], [40, 860, 300]], hits: [{ key: "tuer-zu", at: 1 }, { key: "hotspot-box-open", at: 14 }, { key: "tischlampe-docht", at: 34 }, { key: "tischlampe-erlischt", at: 34 }] },
 ];
