@@ -33,7 +33,7 @@ Die Reihenfolge führt `src/world/roomHost.ts`. Gearbeitet wird am Ende eines Bi
 
 ## Wenn etwas fehlt
 
-Ein Raum wird immer bereit, denn der Kern steht schon darin. Jede Datei hat 20 s und drei Versuche. Danach steht dort der Graukasten oder das Licht rechnet ohne Lichtdatei (`stage.degraded`). Das Spiel sieht nach 5, 20 und 60 s noch einmal nach und baut den Raum neu, sobald ihn niemand sieht. Alle Codes: [Fehlercodes im Betrieb](vertrag/fehlercodes-betrieb.md).
+Ein Raum wird immer bereit, denn der Kern steht schon darin. Jede Datei hat drei Versuche. Einer scheitert, wenn 20 s lang nichts mehr ankommt. Langsam darf es sein: Jedes Stück setzt die Frist für alle Dateien zurück, die gerade laden. Danach steht dort der Graukasten oder das Licht rechnet ohne Lichtdatei (`stage.degraded`). Das Spiel sieht nach 5, 20 und 60 s noch einmal nach und baut den Raum neu, sobald ihn niemand sieht. Das gilt auch für den Startraum. Alle Codes: [Fehlercodes im Betrieb](vertrag/fehlercodes-betrieb.md).
 
 ## Für Pakete
 

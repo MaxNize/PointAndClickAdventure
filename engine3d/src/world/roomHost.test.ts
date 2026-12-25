@@ -5,7 +5,7 @@ import { createRoomHost, type RoomWork } from "./roomHost.ts";
 
 const tick = (ms = 0) => new Promise<void>((go) => setTimeout(go, ms));
 /** Räume in einer Reihe: a, b, c … Jeder belegt 100 MB. `stands`: was gerade in der Welt steht, auch halb gebaut */
-function setup(count: number, { rooms, megabytes = 2048, slow = 0, ...own }: { rooms?: number; megabytes?: number; slow?: number } & Partial<RoomWork<string>> = {}) {
+function setup(count: number, { rooms, megabytes = 2048, slow = 0, lacking = false, ...own }: { rooms?: number; megabytes?: number; slow?: number; lacking?: boolean } & Partial<RoomWork<string>> = {}) {
   const ids = [..."abcdefghij"].slice(0, count), stands = new Set(["a"]), log: string[] = [];
   let shown = "a";
   const work: RoomWork<string> = {
@@ -14,7 +14,7 @@ function setup(count: number, { rooms, megabytes = 2048, slow = 0, ...own }: { r
     warm: async (_, turn) => { await turn(); }, free(room) { assert.ok(room !== shown, `${room} ist zu sehen`); stands.delete(room); log.push(`frei ${room}`); }, complete: () => Promise.resolve(false), ...own,
   };
   const rings = (from: string) => { const at = ids.indexOf(from), out: string[][] = []; for (let d = 1; d < count; d++) { const ring = [ids[at - d], ids[at + d]].filter((x) => x !== undefined); if (ring.length) out.push(ring); } return out; };
-  const host = createRoomHost({ work, first: "a", rings, pinned: () => [shown], budget: { megabytes, ...(rooms ? { rooms } : {}) }, megabytes: () => stands.size * 100, turn: () => tick(), delay: () => tick() });
+  const host = createRoomHost({ work, first: "a", lacking, rings, pinned: () => [shown], budget: { megabytes, ...(rooms ? { rooms } : {}) }, megabytes: () => stands.size * 100, turn: () => tick(), delay: () => tick() });
   return { host, stands, log, ids, go: async (room: string) => { await host.want(room); shown = room; host.settle(room); } };
 }
 const silent = (t: TestContext) => { const said = t.mock.method(console, "error", () => {}); t.mock.method(console, "warn", () => {}); return () => said.mock.calls.map((c) => String(c.arguments[0]).split(":")[0]); };
@@ -75,6 +75,18 @@ test("FA-E-31: Fehlt eine Datei, ist der Raum trotzdem bereit und wird neu gebau
   for (let i = 0; i < 50 && loads < 2; i++) await tick(2);
   await host.done;
   assert.deepEqual([host.ready("b"), loads, log.filter((l) => !l.startsWith("lädt"))], [true, 2, ["baut b", "frei b", "baut b"]]);
+});
+
+test("FA-E-31: Fehlte dem Startraum eine Datei, wird auch er neu gebaut, aber erst, wenn ihn niemand mehr sieht", async (t) => {
+  silent(t);
+  const { host, log, go } = setup(2, { lacking: true, complete: () => Promise.resolve(true) }), built = () => log.filter((l) => l.endsWith(" a"));
+  await host.done;
+  for (let i = 0; i < 10; i++) await tick(2);
+  assert.deepEqual([host.ready("a"), built()], [true, []], "er ist zu sehen");
+  await go("b");
+  for (let i = 0; i < 50 && !built().includes("baut a"); i++) await tick(2);
+  await host.done;
+  assert.deepEqual([host.ready("a"), built()], [true, ["frei a", "lädt a", "baut a"]]);
 });
 
 test("FA-E-31: Ein halb gebauter Raum, der für den gewünschten ruht, bricht ab, statt ihn für immer aufzuhalten", { timeout: 5000 }, async () => {

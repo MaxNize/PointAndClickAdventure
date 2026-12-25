@@ -40,7 +40,7 @@ export function startRooms({ renderer, transit, rebuild, shown, limit, ...deps }
   const calm = () => mayWarm(features.quiet(), transit) && (transit.waiting || rebuild.state !== "umbau");
   let settled = shown(), waited = 0;
   const host = createRoomHost({
-    work: createRoomWork({ ...deps, worlds: stage.worlds }), first: settled, rings: (from) => rings(plans, from), turn,
+    work: createRoomWork({ ...deps, worlds: stage.worlds }), first: settled, lacking: (deps.lost.get(settled) ?? []).length > 0, rings: (from) => rings(plans, from), turn,
     pinned: () => [...new Set([shown(), stage.active.id, ...[...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id)])],
     budget: { ...BUDGET, ...(limit === undefined ? {} : { rooms: limit }) }, megabytes: () => renderer.info.memory.total / MEGA, slice: () => sliceOf(transit),
   });

@@ -25,6 +25,8 @@ type Deps = Rooms3D & {
   /** Lichtdatei eines Raums. `undefined`, wenn sie nicht lädt */
   light(room: string): Promise<LoadedLight | undefined>;
   hasLight(room: string): boolean;
+  /** Was jedem Raum beim letzten Laden fehlte. Der Startraum steht schon darin (roomFiles.ts). */
+  lost: Map<string, readonly string[]>;
   /** Dieselbe Karte wie in `WorldContext.baked` */
   baked: Map<string, LoadedLight>;
   runtime: Runtime; stage: Stage; actors: Actors; features: Features; exit: RoomExit; warmup: Warmup;
@@ -33,14 +35,18 @@ type Deps = Rooms3D & {
   /** Lädt eine Datei noch einmal, `false`, wenn sie fehlt */
   reachable(url: string): Promise<boolean>;
 };
+/** Was einem Raum fehlt, obwohl es gebaut ist, als Adressen. `light`: Hat er eine Lichtdatei, und ist sie da? */
+export const gapsOf = (id: string, wanted: readonly string[], assets: ReadonlyMap<string, unknown>, light: { has: boolean; came: boolean }): string[] =>
+  [...wanted.filter((a) => !assets.has(a)).map((a) => `/${a}.glb`), ...(light.has && !light.came ? [`/licht/${id}.bin`] : [])];
+
 export type RoomFiles = { assets: ReadonlyMap<string, LoadedAsset>; light?: LoadedLight | undefined };
 
-export function createRoomWork({ content, worlds, built, store, light, hasLight, baked, runtime, stage, actors, features, exit, warmup, newLamps, reachable }: Deps): RoomWork<RoomFiles> {
-  const wantedOf = (id: string) => assetsOf(id, { content, worlds }).filter((a) => built.includes(a)), lost = new Map<string, string[]>();
+export function createRoomWork({ content, worlds, built, store, light, hasLight, lost, baked, runtime, stage, actors, features, exit, warmup, newLamps, reachable }: Deps): RoomWork<RoomFiles> {
+  const wantedOf = (id: string) => assetsOf(id, { content, worlds }).filter((a) => built.includes(a));
   return {
     async load(id, signal) {
       const [assets, own] = await Promise.all([store.want(id, wantedOf(id), signal), hasLight(id) ? light(id) : undefined]);
-      const gone = [...wantedOf(id).filter((a) => !assets.has(a)).map((a) => `/${a}.glb`), ...(hasLight(id) && !own ? [`/licht/${id}.bin`] : [])];
+      const gone = gapsOf(id, wantedOf(id), assets, { has: hasLight(id), came: own !== undefined });
       lost.set(id, gone);
       return { files: { assets, light: own }, missing: gone.length > 0 };
     },

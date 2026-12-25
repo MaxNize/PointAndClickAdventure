@@ -16,3 +16,33 @@ test("FA-E-31: Eine Datei kommt beim dritten Versuch noch an, danach scheitert s
   await assert.rejects(hangs("/c.glb"), { name: "TimeoutError" });
   clearTimeout(alive);
 });
+
+/** Antwort in Stücken von einem Byte, alle `every` ms eines. `pieces` ohne Ende: Danach kommt nichts mehr. */
+const drip = (pieces: number, every: number, { ends = true } = {}) => (_: string, { signal }: { signal: AbortSignal }) => Promise.resolve(new Response(new ReadableStream<Uint8Array>({
+  start(out) {
+    signal.addEventListener("abort", () => { out.error(signal.reason); });
+    void (async () => { for (let i = 0; i < pieces && !signal.aborted; i++) { await new Promise((go) => setTimeout(go, every)); if (!signal.aborted) out.enqueue(new Uint8Array([i])); } if (ends && !signal.aborted) out.close(); })();
+  },
+})));
+const now = () => Promise.resolve();
+
+test("FA-E-31: Eine langsame Datei kommt ganz an, auch wenn sie länger braucht als die Frist. Bleibt sie stehen, scheitert sie", async () => {
+  let calls = 0;
+  const slow = drip(24, 25);
+  const bytes = await createFetchFile({ delay: now, limit: 300, get: (url, init) => { calls++; return slow(url, init); } })("/gross.glb");
+  assert.deepEqual([[...new Uint8Array(bytes)], calls], [Array.from({ length: 24 }, (_, i) => i), 1]);
+  await assert.rejects(createFetchFile({ delay: now, limit: 60, get: drip(2, 5, { ends: false }) })("/steht.glb"), { name: "TimeoutError" });
+});
+
+test("FA-E-31: Eine Datei, die hinter einer großen ansteht, läuft nicht ab, solange diese ankommt", async () => {
+  let calls = 0, free = () => {};
+  const turn = new Promise<void>((go) => { free = go; }), slow = drip(24, 25);
+  const get = createFetchFile({ delay: now, limit: 300, get: async (url, init) => {
+    if (url === "/gross.glb") return slow(url, init);
+    calls++;
+    await Promise.race([turn, new Promise((_, fail) => init.signal.addEventListener("abort", () => fail(init.signal.reason as Error)))]);
+    return answer();
+  } });
+  const big = get("/gross.glb").finally(free);
+  assert.deepEqual([(await get("/klein.glb")).byteLength, (await big).byteLength, calls], [2, 24, 1]);
+});

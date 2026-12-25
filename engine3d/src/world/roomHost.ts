@@ -22,6 +22,8 @@ export type RoomHostDeps<T> = {
   work: RoomWork<T>;
   /** Raum vom Start, er ist schon bereit */
   first: string;
+  /** Fehlt ihm eine Datei? Dann kommt sie nach wie bei jedem anderen Raum. */
+  lacking?: boolean;
   /** Alle anderen Räume, der nächste zuerst (residency.ts) */
   rings(from: string): string[][];
   /** Was zu sehen ist oder gleich zu sehen sein wird */
@@ -53,7 +55,7 @@ export type RoomHost = {
 const MEND = [5_000, 20_000, 60_000];
 const sleep = (ms: number) => new Promise<void>((go) => setTimeout(go, ms));
 
-export function createRoomHost<T>({ work, first, rings, pinned, budget, megabytes, turn, slice = () => 4, delay = sleep }: RoomHostDeps<T>): RoomHost {
+export function createRoomHost<T>({ work, first, lacking = false, rings, pinned, budget, megabytes, turn, slice = () => 4, delay = sleep }: RoomHostDeps<T>): RoomHost {
   type Job = { stop: AbortController; ended: Promise<void> };
   const phases = new Map<string, RoomPhase>([[first, "ready"]]), jobs = new Map<string, Job>(), sizes = new Map<string, number>(), seen = new Map([[first, 1]]), sleepers = new Set<() => void>();
   let wanted: string | undefined, held = 0, visits = 1, around = rings(first), looping: Promise<void> | undefined;
@@ -153,6 +155,7 @@ export function createRoomHost<T>({ work, first, rings, pinned, budget, megabyte
     }
   }
   go();
+  if (lacking) void mend(first);
   return {
     phase, ready,
     async want(room) {
