@@ -18,10 +18,13 @@
       "visibleIf": { "any": [ { "flag": "pruefung.kupfer.kopf-zinn" }, { "not": { "flag": "pruefung.kupfer.getrennt" } } ] }
     },
     "kupfer-kopf-kupfer": { "visibleIf": { "flag": "pruefung.kupfer.kopf-kupfer" } },
+    "kupfer-naht": { "visibleIf": { "not": { "flag": "pruefung.kupfer.getrennt" } } },
     "zinn-kopf-kupfer": {
       "visibleIf": { "any": [ { "flag": "pruefung.zinn.kopf-kupfer" }, { "not": { "flag": "pruefung.zinn.getrennt" } } ] }
     },
     "zinn-kopf-zinn": { "visibleIf": { "flag": "pruefung.zinn.kopf-zinn" } },
+    "zinn-naht-fremd": { "visibleIf": { "not": { "flag": "pruefung.zinn.getrennt" } } },
+    "zinn-naht": { "visibleIf": { "flag": "pruefung.zinn.geklebt" } },
     "tag": { "visibleIf": { "not": { "flag": "pruefung.bestanden" } } },
     "daemmerung": { "visibleIf": { "flag": "pruefung.bestanden" } },
     "splitter": { "visibleIf": { "all": [ { "flag": "splitter.gereicht" }, { "not": { "flag": "tag.abend" } } ] } }
