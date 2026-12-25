@@ -2,15 +2,38 @@
   "schemaVersion": 1,
   "id": "lehrgang",
   "name": "Lehrgang",
-  "walkable": { "outer": [ [ 70, 140 ], [ 1290, 140 ], [ 1290, 560 ], [ 70, 560 ] ] },
+  "walkable": { "outer": [[70, 140], [1290, 140], [1290, 560], [70, 560]] },
   "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 560, "scale": 1 } },
-  "spawns": { "start": { "x": 860, "y": 330, "facing": "left" }, "von-lehrsaal": { "x": 760, "y": 230, "facing": "right" } },
+  "spawns": {
+    "start": { "x": 860, "y": 330, "facing": "left" },
+    "von-lehrsaal": { "x": 760, "y": 230, "facing": "right" },
+    "von-professorenzimmer": { "x": 980, "y": 200, "facing": "front" }
+  },
   "onEnter": [
     {
       "type": "if",
       "cond": { "not": { "flag": "lehrgang.betreten" } },
-      "then": [ { "type": "setFlag", "flag": "lehrgang.betreten" }, { "type": "startCutscene", "cutscene": "kapitel1-beginn" } ],
-      "else": [ { "type": "if", "cond": { "flag": "vorlesung.vorbei" }, "then": [ { "type": "startCutscene", "cutscene": "vorlesung-ende" } ] } ]
+      "then": [
+        { "type": "setFlag", "flag": "lehrgang.betreten" },
+        { "type": "setFlag", "flag": "zeit.s1w1" },
+        { "type": "setFlag", "flag": "rezeptbuch.erhalten" },
+        { "type": "addItem", "item": "splitter" },
+        { "type": "startCutscene", "cutscene": "kapitel1-beginn" }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "all": [{ "flag": "vorlesung.vorbei" }, { "flag": "zeit.s1w1" }] },
+          "then": [
+            { "type": "clearFlag", "flag": "zeit.s1w1" },
+            { "type": "setFlag", "flag": "zeit.s1w1-techniken" },
+            { "type": "wait", "ms": 900 },
+            { "type": "walkTo", "x": 850, "y": 330 },
+            { "type": "face", "facing": "right" },
+            { "type": "startDialog", "dialog": "techniken-fehlt" }
+          ]
+        }
+      ]
     }
   ],
   "hotspots": {
@@ -18,14 +41,94 @@
       "name": "Tür zum Lehrsaal",
       "walkTo": { "x": 150, "y": 200 },
       "facing": "left",
-      "verbs": { "look": [ { "type": "say", "text": "Der Lehrsaal. Dahinter riecht es nach Kohle und nassem Stein." } ] },
-      "exit": { "room": "lehrsaal", "spawn": "von-lehrgang" }
+      "verbs": { "look": [{ "type": "say", "text": "Der Lehrsaal. Dahinter riecht es nach Kohle und nassem Stein." }] },
+      "exit": {
+        "room": "lehrsaal",
+        "spawn": "von-lehrgang",
+        "if": { "any": [{ "not": { "flag": "zeit.s1w1-techniken" } }, { "flag": "k1.r01.geloest" }] },
+        "else": [{ "type": "say", "text": "Da ist jetzt keiner. Der Professor fehlt ja." }]
+      }
     },
     "hotspot-bank": {
       "name": "Bank",
       "walkTo": { "x": 520, "y": 170 },
       "facing": "back",
-      "verbs": { "look": [ { "type": "say", "text": "Eine Bank für alle, die zu früh kommen." } ] }
+      "verbs": { "look": [{ "type": "say", "text": "Eine Bank für alle, die zu früh kommen." }] }
+    },
+    "hotspot-tuer-professorenzimmer": {
+      "name": "Tür zum Professorenzimmer",
+      "walkTo": { "x": 980, "y": 170 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Auf dem Schild steht „Creare Creta“. Es ist angeklebt." }] },
+      "exit": {
+        "room": "professorenzimmer",
+        "spawn": "von-lehrgang",
+        "if": { "flag": "zeit.s1w1-techniken" },
+        "else": [{ "type": "say", "text": "Da habe ich jetzt nichts zu suchen." }]
+      }
     }
-  }
+  },
+  "characters": [
+    {
+      "character": "audacia-ferrum-neue-freundin",
+      "x": 1090,
+      "y": 455,
+      "facing": "left",
+      "walkTo": { "x": 850, "y": 330 },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eisen. Sie steht so, dass sie als Erste durch die Tür käme." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Wenn da drin etwas explodiert, ruf mich.",
+            "speaker": "audacia-ferrum-neue-freundin"
+          }
+        ]
+      }
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 1205,
+      "y": 455,
+      "facing": "left",
+      "walkTo": { "x": 850, "y": 330 },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Er übt schon, wie er es erzählt." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Zwei an einem Tag. Das glaubt mir keiner.",
+            "speaker": "fides-stannum-neuer-freund"
+          }
+        ]
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 1320,
+      "y": 455,
+      "facing": "left",
+      "walkTo": { "x": 850, "y": 330 },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Blei. Er rechnet etwas an den Fingern." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geschickt" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Ich brauche diese Vorlesung. Jeder Punkt zählt.",
+                "speaker": "honor-plumbum-mitschueler"
+              }
+            ],
+            "else": [{ "type": "startDialog", "dialog": "techniken-fehlt" }]
+          }
+        ]
+      }
+    }
+  ]
 }

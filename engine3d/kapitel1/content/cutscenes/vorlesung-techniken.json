@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "vorlesung-techniken",
+  "steps": [
+    { "type": "wait", "ms": 1200 },
+    {
+      "type": "say",
+      "text": "Entschuldigt. Die Tür war kaputt. Also, der Schlüssel.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    {
+      "type": "say",
+      "text": "Blei wird Zinn, Zinn wird Blei. Gleiches gegen Gleiches. Wer mehr will, muss zum Meteor.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    { "type": "wait", "ms": 800 },
+    { "type": "say", "text": "Also kein Gold?", "speaker": "audacia-ferrum-neue-freundin" },
+    {
+      "type": "say",
+      "text": "Kein Gold. Aber wer sich Mühe gibt, fällt bei mir nicht durch.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    { "type": "wait", "ms": 800 },
+    { "type": "setFlag", "flag": "vorlesung.techniken-vorbei" },
+    { "type": "wait", "ms": 6000 },
+    { "type": "endGame" }
+  ]
+}

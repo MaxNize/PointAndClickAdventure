@@ -4,21 +4,21 @@
   "name": "Lehrsaal",
   "walkable": {
     "outer": [
-      [ 230, 140 ],
-      [ 2110, 140 ],
-      [ 2110, 1030 ],
-      [ 1950, 1030 ],
-      [ 1950, 780 ],
-      [ 1260, 780 ],
-      [ 1260, 1030 ],
-      [ 940, 1030 ],
-      [ 940, 780 ],
-      [ 230, 780 ]
+      [230, 140],
+      [2110, 140],
+      [2110, 1030],
+      [1950, 1030],
+      [1950, 780],
+      [1260, 780],
+      [1260, 1030],
+      [940, 1030],
+      [940, 780],
+      [230, 780]
     ],
     "holes": [
-      [ [ 360, 330 ], [ 580, 330 ], [ 580, 510 ], [ 360, 510 ] ],
-      [ [ 740, 360 ], [ 1260, 360 ], [ 1260, 480 ], [ 740, 480 ] ],
-      [ [ 1435, 355 ], [ 1665, 355 ], [ 1665, 485 ], [ 1435, 485 ] ]
+      [[360, 330], [580, 330], [580, 510], [360, 510]],
+      [[740, 360], [1260, 360], [1260, 480], [740, 480]],
+      [[1435, 355], [1665, 355], [1665, 485], [1435, 485]]
     ]
   },
   "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 1030, "scale": 1 } },
@@ -37,19 +37,21 @@
       "name": "Tür zum Gang",
       "walkTo": { "x": 2050, "y": 250 },
       "facing": "right",
-      "verbs": { "look": [ { "type": "say", "text": "Dahinter liegt der Gang." } ] },
+      "verbs": { "look": [{ "type": "say", "text": "Dahinter liegt der Gang." }] },
       "exit": {
         "room": "lehrgang",
         "spawn": "von-lehrsaal",
         "if": { "flag": "vorlesung.vorbei" },
-        "else": [ { "type": "say", "text": "Die Vorlesung fängt gleich an. Hoffe ich." } ]
+        "else": [{ "type": "say", "text": "Die Vorlesung fängt gleich an. Hoffe ich." }]
       }
     },
     "hotspot-tafel": {
       "name": "Tafel",
       "walkTo": { "x": 1370, "y": 220 },
       "facing": "back",
-      "verbs": { "look": [ { "type": "say", "text": "Kreide über alter Kreide. „Grundlagen der Alchemie“ steht ganz oben." } ] }
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kreide über alter Kreide. „Grundlagen der Alchemie“ steht ganz oben." }]
+      }
     },
     "hotspot-pult": {
       "name": "Lehrerpult",
@@ -60,8 +62,8 @@
           {
             "type": "if",
             "cond": { "flag": "vorlesung.vorbei" },
-            "then": [ { "type": "say", "text": "Kein Zettel, kein Plan. Er macht das aus dem Kopf." } ],
-            "else": [ { "type": "say", "text": "Leer. Kein Professor." } ]
+            "then": [{ "type": "say", "text": "Kein Zettel, kein Plan. Er macht das aus dem Kopf." }],
+            "else": [{ "type": "say", "text": "Leer. Kein Professor." }]
           }
         ]
       }
@@ -71,12 +73,12 @@
       "walkTo": { "x": 1400, "y": 560 },
       "facing": "back",
       "verbs": {
-        "look": [ { "type": "say", "text": "Ein Hebel. Von ihm laufen Seile zu den Läden." } ],
+        "look": [{ "type": "say", "text": "Ein Hebel. Von ihm laufen Seile zu den Läden." }],
         "use": [
           {
             "type": "if",
             "cond": { "not": { "flag": "vorlesung.vorbei" } },
-            "then": [ { "type": "say", "text": "Nicht vor allen Leuten. Nicht am ersten Tag." } ],
+            "then": [{ "type": "say", "text": "Nicht vor allen Leuten. Nicht am ersten Tag." }],
             "else": [
               {
                 "type": "if",
@@ -105,13 +107,13 @@
       "name": "Klärwasser",
       "walkTo": { "x": 840, "y": 560 },
       "facing": "back",
-      "verbs": { "look": [ { "type": "say", "text": "Klärwasser. Es trennt, was nicht zusammengehört." } ] }
+      "verbs": { "look": [{ "type": "say", "text": "Klärwasser. Es trennt, was nicht zusammengehört." }] }
     },
     "hotspot-bindeleim": {
       "name": "Bindeleim",
       "walkTo": { "x": 950, "y": 560 },
       "facing": "back",
-      "verbs": { "look": [ { "type": "say", "text": "Bindeleim. Er verbindet, was zusammengehört." } ] }
+      "verbs": { "look": [{ "type": "say", "text": "Bindeleim. Er verbindet, was zusammengehört." }] }
     },
     "hotspot-leuchtstein": {
       "name": "Leuchtstein",
@@ -122,13 +124,13 @@
           {
             "type": "if",
             "cond": { "flag": "lehrsaal.laden-3" },
-            "then": [ { "type": "say", "text": "Jetzt sieht man, was er kann." } ],
+            "then": [{ "type": "say", "text": "Jetzt sieht man, was er kann." }],
             "else": [
               {
                 "type": "if",
                 "cond": { "flag": "vorlesung.vorbei" },
-                "then": [ { "type": "say", "text": "Schwerspat und Holzkohle. Im Hellen sieht er nach nichts aus." } ],
-                "else": [ { "type": "say", "text": "Ein grauer Stein. Er liegt da, als wäre er wichtig." } ]
+                "then": [{ "type": "say", "text": "Schwerspat und Holzkohle. Im Hellen sieht er nach nichts aus." }],
+                "else": [{ "type": "say", "text": "Ein grauer Stein. Er liegt da, als wäre er wichtig." }]
               }
             ]
           }
@@ -139,13 +141,13 @@
       "name": "Kessel",
       "walkTo": { "x": 650, "y": 560 },
       "facing": "left",
-      "verbs": { "look": [ { "type": "say", "text": "Es blubbert. Auf dem Schild steht „Nicht anfassen“." } ] }
+      "verbs": { "look": [{ "type": "say", "text": "Es blubbert. Auf dem Schild steht „Nicht anfassen“." }] }
     },
     "hotspot-athanor": {
       "name": "Ofen",
       "walkTo": { "x": 290, "y": 440 },
       "facing": "left",
-      "verbs": { "look": [ { "type": "say", "text": "Ein Athanor. Einmal angeheizt, brennt er tagelang." } ] }
+      "verbs": { "look": [{ "type": "say", "text": "Ein Athanor. Einmal angeheizt, brennt er tagelang." }] }
     },
     "hotspot-fenster": {
       "name": "Fenster",
@@ -156,8 +158,8 @@
           {
             "type": "if",
             "cond": { "flag": "lehrsaal.laden-3" },
-            "then": [ { "type": "say", "text": "Die Läden sind zu. Nur an den Kanten ist noch Tag." } ],
-            "else": [ { "type": "say", "text": "Drei Fenster, höher als jedes Haus bei uns." } ]
+            "then": [{ "type": "say", "text": "Die Läden sind zu. Nur an den Kanten ist noch Tag." }],
+            "else": [{ "type": "say", "text": "Drei Fenster, höher als jedes Haus bei uns." }]
           }
         ]
       }
@@ -166,13 +168,15 @@
       "name": "Planetenwerk",
       "walkTo": { "x": 1100, "y": 690 },
       "facing": "back",
-      "verbs": { "look": [ { "type": "say", "text": "Sechs Kugeln an Ringen, jede aus einem anderen Metall. Da fehlt eine." } ] }
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sechs Kugeln an Ringen, jede aus einem anderen Metall. Da fehlt eine." }]
+      }
     },
     "hotspot-regal": {
       "name": "Regal",
       "walkTo": { "x": 2035, "y": 170 },
       "facing": "back",
-      "verbs": { "look": [ { "type": "say", "text": "Gläser, Dosen, Bücher. Alles beschriftet, nichts lesbar." } ] }
+      "verbs": { "look": [{ "type": "say", "text": "Gläser, Dosen, Bücher. Alles beschriftet, nichts lesbar." }] }
     },
     "hotspot-platz": {
       "name": "Freier Platz",
@@ -183,21 +187,21 @@
           {
             "type": "if",
             "cond": { "flag": "vorlesung.vorbei" },
-            "then": [ { "type": "say", "text": "Mein Platz." } ],
-            "else": [ { "type": "say", "text": "Hier ist noch frei." } ]
+            "then": [{ "type": "say", "text": "Mein Platz." }],
+            "else": [{ "type": "say", "text": "Hier ist noch frei." }]
           }
         ],
         "use": [
           {
             "type": "if",
             "cond": { "flag": "vorlesung.vorbei" },
-            "then": [ { "type": "say", "text": "Für heute habe ich genug gestanden." } ],
+            "then": [{ "type": "say", "text": "Für heute habe ich genug gestanden." }],
             "else": [
               {
                 "type": "if",
                 "cond": { "flag": "vorlesung.kennengelernt" },
-                "then": [ { "type": "startCutscene", "cutscene": "erste-vorlesung" } ],
-                "else": [ { "type": "say", "text": "Erst will ich wissen, neben wem ich hier stehe." } ]
+                "then": [{ "type": "startCutscene", "cutscene": "erste-vorlesung" }],
+                "else": [{ "type": "say", "text": "Erst will ich wissen, neben wem ich hier stehe." }]
               }
             ]
           }
@@ -213,7 +217,7 @@
       "facing": "right",
       "walkTo": { "x": 1000, "y": 880 },
       "verbs": {
-        "look": [ { "type": "say", "text": "Eisen. Sie riecht nach Werkstatt." } ],
+        "look": [{ "type": "say", "text": "Eisen. Sie riecht nach Werkstatt." }],
         "talk": [
           {
             "type": "if",
@@ -222,14 +226,27 @@
               {
                 "type": "if",
                 "cond": { "flag": "vorlesung.vorbei" },
-                "then": [ { "type": "say", "text": "Ich hab nichts angefasst. Noch nicht.", "speaker": "audacia-ferrum-neue-freundin" } ],
-                "else": [ { "type": "say", "text": "Stell dich hin, dann geht es vielleicht los.", "speaker": "audacia-ferrum-neue-freundin" } ]
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Ich hab nichts angefasst. Noch nicht.",
+                    "speaker": "audacia-ferrum-neue-freundin"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Stell dich hin, dann geht es vielleicht los.",
+                    "speaker": "audacia-ferrum-neue-freundin"
+                  }
+                ]
               }
             ],
-            "else": [ { "type": "startDialog", "dialog": "sitznachbarn" } ]
+            "else": [{ "type": "startDialog", "dialog": "sitznachbarn" }]
           }
         ]
-      }
+      },
+      "visibleIf": { "any": [{ "not": { "flag": "zeit.s1w1-techniken" } }, { "flag": "k1.r01.geloest" }] }
     },
     {
       "character": "fides-stannum-neuer-freund",
@@ -238,7 +255,7 @@
       "facing": "right",
       "walkTo": { "x": 1000, "y": 880 },
       "verbs": {
-        "look": [ { "type": "say", "text": "Zinn. Er redet, bevor man fragt." } ],
+        "look": [{ "type": "say", "text": "Zinn. Er redet, bevor man fragt." }],
         "talk": [
           {
             "type": "if",
@@ -247,7 +264,9 @@
               {
                 "type": "if",
                 "cond": { "flag": "vorlesung.vorbei" },
-                "then": [ { "type": "say", "text": "Das glaubt mir zu Hause keiner.", "speaker": "fides-stannum-neuer-freund" } ],
+                "then": [
+                  { "type": "say", "text": "Das glaubt mir zu Hause keiner.", "speaker": "fides-stannum-neuer-freund" }
+                ],
                 "else": [
                   {
                     "type": "say",
@@ -257,10 +276,11 @@
                 ]
               }
             ],
-            "else": [ { "type": "startDialog", "dialog": "sitznachbarn" } ]
+            "else": [{ "type": "startDialog", "dialog": "sitznachbarn" }]
           }
         ]
-      }
+      },
+      "visibleIf": { "any": [{ "not": { "flag": "zeit.s1w1-techniken" } }, { "flag": "k1.r01.geloest" }] }
     },
     {
       "character": "iuvare-sal-professor-alchemie",
@@ -268,11 +288,42 @@
       "y": 290,
       "facing": "front",
       "walkTo": { "x": 1060, "y": 560 },
-      "visibleIf": { "flag": "vorlesung.professor-da" },
+      "visibleIf": { "all": [{ "flag": "vorlesung.professor-da" }, { "not": { "flag": "zeit.s1w1-techniken" } }] },
       "verbs": {
-        "look": [ { "type": "say", "text": "Kreide an den Ärmeln. Der Professor." } ],
-        "talk": [ { "type": "say", "text": "Falsch gemischt ist auch gemischt. Schau dich ruhig um.", "speaker": "iuvare-sal-professor-alchemie" } ]
+        "look": [{ "type": "say", "text": "Kreide an den Ärmeln. Der Professor." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Falsch gemischt ist auch gemischt. Schau dich ruhig um.",
+            "speaker": "iuvare-sal-professor-alchemie"
+          }
+        ]
       }
+    },
+    {
+      "character": "creare-creta-professor-alchemie-techniken",
+      "x": 1060,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 1060, "y": 560 },
+      "visibleIf": { "flag": "k1.r01.geloest" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Leim an den Fingern. Der Professor." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Kann man kleben. Fast alles.",
+            "speaker": "creare-creta-professor-alchemie-techniken"
+          }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "k1.r01.geloest" }, { "not": { "flag": "vorlesung.techniken-vorbei" } }] },
+      "then": [{ "type": "startCutscene", "cutscene": "vorlesung-techniken" }]
     }
   ]
 }

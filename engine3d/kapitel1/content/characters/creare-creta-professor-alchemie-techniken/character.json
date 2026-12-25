@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "creare-creta-professor-alchemie-techniken",
+  "name": "Creare Creta",
+  "height": 326,
+  "speed": 189,
+  "textColor": "#ff8f6b",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

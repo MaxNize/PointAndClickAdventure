@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "splitter",
+  "name": "Splitter",
+  "description": "Er ist warm. Er wartet nicht, aber es fühlt sich so an.",
+  "type": "quest",
+  "maxCount": 9
+}
