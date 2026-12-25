@@ -65,7 +65,7 @@ Vita ist ein fertiges Modell, nicht aus dem Baukasten (`assets-src/vita`, Herkun
 | `reduce.ts` | vereinfacht. Punkte werden nur weggelassen, nie verschoben. Neun Haltungen je Teil zählen mit, sonst knicken Finger und Knie |
 | `hidden.json` | Dreiecke, die in keiner Haltung zu sehen sind, erzeugt von `tools/vita/hidden.mjs` |
 | `measure.ts`, `vita.test.ts` | Abstand, Umriss und Punkte gegen das Original in allen Clips |
-| `clips.ts` | alle Clips der Demo: seine eigenen, dazu `klatschen` und ein `reach` mit der freien Hand. **Neue Bewegungen kommen hierhin** |
+| `clips.ts` | alle Clips der Demo: seine eigenen, dazu `klatschen` und ein `reach` mit der freien Hand. **Neue Bewegungen kommen hierhin**. `box-ablegen` steht in `ablegen.ts` und rechnet mit denselben Orten wie die Clips von Schublade und Box (`nachttisch/ablegen.ts`), deshalb greifen die Hände genau zu. `allClips` baut ihn zuletzt, auf den Clips mit dem neuen Griff: Dort trägt die Hand die Box, und der Kolben hängt in der Schlaufe (`belt.ts`) |
 | `../kit/import/poseStage.ts` | Werkzeug dafür, für jede gelieferte Figur: Haltung aus einem ihrer Clips laden, Gelenke drehen, Hand und Füße an einen Ort setzen, Finger mischen, aufnehmen |
 | `../kit/import/gait.ts` | setzt beim Gang die Füße fest. Nur Oberschenkel, Unterschenkel und Fuß weichen ab, höchstens 11 mm |
 
@@ -132,7 +132,7 @@ rig.settle();                  // nach Raumwechsel oder Einblenden
 | `weight`, `margin` | Anteil der Schwerkraft, Abstand zu den Beinen |
 | `rings`, `seams` | zusammenhängende Nachbarn, geknöpfte Stellen `[Kette, Kette, Glieder von oben]`. Rock: ein Ring, der mit der ersten Kette endet: `[0, 1, …, 7, 0]` |
 
-`capsules[]` halten den Stoff vom Körper fern: `from`, `to`, `radius`, dazu `offset` und `only: "scarf"`. Eine Kette weicht nur Kapseln aus, nie einer anderen Kette: Liegt eine Schleppe über dem Rock, braucht ihr oberes Glied fast dieselbe `stiff` wie er, sonst sticht er bei schnellen Bewegungen hindurch. Im Betrachter laufen Clips so wie im Spiel, `rig=0` zeigt den nackten Clip, `look=x,y,z` und `reach=x,y,z` setzen Ziele.
+`capsules[]` halten den Stoff vom Körper fern: `from`, `to`, `radius`, dazu `offset` und `only: "scarf"`. Kniet eine Figur, braucht die Schleppe eine Kapsel quer über den Fersen (Vita: `foot_l` nach `foot_r`), sonst sinkt sie zwischen die Beine, und die Stiefel stehen hindurch. Eine Kette weicht nur Kapseln aus, nie einer anderen Kette: Liegt eine Schleppe über dem Rock, braucht ihr oberes Glied fast dieselbe `stiff` wie er, sonst sticht er bei schnellen Bewegungen hindurch. Im Betrachter laufen Clips so wie im Spiel, `rig=0` zeigt den nackten Clip, `look=x,y,z` und `reach=x,y,z` setzen Ziele.
 
 ## Im Spiel
 

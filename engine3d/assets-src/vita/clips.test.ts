@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AnimationMixer, Quaternion, Vector3, type AnimationClip } from "three";
 import { measureSteps, type Figure } from "../../tools/check/figure.ts";
-import { CLAP, demoClips } from "./clips.ts";
+import { boxAt, boxTilt, SECONDS, STAND } from "../nachttisch/ablegen.ts";
+import { allClips, CLAP, demoClips } from "./clips.ts";
+import { HANGS } from "./belt.ts";
+import { JOINTS, THICK } from "../kit/figur/hand.ts";
 import { plantWalk } from "../kit/import/gait.ts";
 import { bend, poser } from "./pose.ts";
 import { readSource, type SourcePart } from "./source.ts";
@@ -53,6 +56,7 @@ test("FA-E-35: Die übrigen Clips sind die Spuren der Vorlage, nur der Trank ste
   for (const name of ["idle", "talk", "reach"]) for (let t = 0; t < get(name).duration; t += 0.31) assert.ok(tilt(get(name), t) < 1, `${name} bei ${t.toFixed(2)} s: ${tilt(get(name), t).toFixed(1)}°`);
   for (const name of ["winken", "jubeln", "klatschen"]) for (const t of [0, get(name).duration]) assert.ok(tilt(get(name), t) < 1, `${name} bei ${t} s`);
   assert.deepEqual(clips.map((c) => c.name), [...source.clips.map((c) => c.name), "klatschen"]);
+  assert.deepEqual(allClips(source).map((c) => c.name), [...clips.map((c) => c.name), "box-ablegen"]);
 });
 
 /** Weltlage von Gelenken in einem Clip */
@@ -88,4 +92,30 @@ test("FA-E-35: klatschen: Bei jedem Schlag liegt die freie Hand auf dem Handrüc
   const pose = poser({ ...source, clips: [clip] }), gap = (t: number) => { const at = pose({ clip: "klatschen", at: t / clip.duration }), a = bend(l, at), b = bend(r, at); let best = Infinity; for (let i = 0; i < a.length; i += 3) for (let j = 0; j < b.length; j += 3) best = Math.min(best, Math.hypot(a[i] - b[j], a[i + 1] - b[j + 1], a[i + 2] - b[j + 2])); return best * 1000; };
   for (let k = 0; k < CLAP.count; k++) { const t = CLAP.first + k * CLAP.beat, touch = gap(t), away = gap(t - CLAP.beat * 0.45); assert.ok(touch < 5, `Schlag bei ${t.toFixed(2)} s: ${touch.toFixed(1)} mm Abstand`); assert.ok(away > 25, `vor ${t.toFixed(2)} s nur ${away.toFixed(1)} mm weg`); }
   for (const t of [0.6, 0.9, 1.5]) { const [liquid] = place(clip, t, ["liquid"]); assert.ok(new Vector3(0, 1, 0).applyQuaternion(liquid.turn).y > 0.9998); }
+});
+
+test("FA-E-35: box-ablegen: beginnt mit der Box in den Händen, endet im Stand, und die Finger liegen an der Box, solange sie sie trägt", () => {
+  const all = allClips(source), clip = get("box-ablegen", all), last = place(clip, SECONDS, BODY), stand = place(get("idle", all), 0, BODY);
+  assert.ok(Math.abs(clip.duration - SECONDS) < 2e-3);
+  last.forEach((b, i) => assert.ok(b.at.distanceTo(stand[i]!.at) < 0.004, `Ende ${b.n}: ${b.at.distanceTo(stand[i]!.at)}`));
+  /** Abstand der Haut der letzten Glieder von der Box, in mm */
+  const tips = (["l", "r"] as const).flatMap((s) => (["index", "middle", "ring"] as const).map((f) => ({ s, bone: `${f}_${s}_2`, tip: JOINTS[f][3].clone().sub(JOINTS[f][2]), r: THICK[f][3] })));
+  for (const t of [0.5, 2, 4, 5.6, 6.7, 8.6, 9.2, 10]) {
+    const turn = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), (-boxTilt(t) * Math.PI) / 180).invert(), [x, y, z] = boxAt(t), origin = new Vector3(STAND.x - x, y, STAND.z - z);
+    place(clip, t, tips.map((b) => b.bone)).forEach((b, i) => {
+      const { s, tip, r } = tips[i]!, p = tip.clone().setX(s === "r" ? tip.x : -tip.x).applyQuaternion(b.turn).add(b.at).sub(origin).applyQuaternion(turn), [dx, dy, dz] = [Math.abs(p.x) - 0.0772, Math.abs(p.y - 0.0705) - 0.0705, Math.abs(p.z) - 0.1065];
+      const gap = (Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(0, Math.max(dx, dy, dz))) * 1000 - r;
+      assert.ok(gap > -1.5 && gap < 4, `${b.n} bei ${t} s: ${gap.toFixed(1)} mm von der Box`);
+    });
+  }
+});
+
+test("FA-E-35: box-ablegen: Der Kolben hängt in der Schlaufe am Gürtel, bis die Hand ihn dort abholt", () => {
+  const clip = get("box-ablegen", allClips(source)), hips = source.bones.findIndex((b) => b.name === "hips");
+  for (const t of [0, 3, 7, 9, 11, 13.5]) {
+    const mixer = new AnimationMixer(source.root); mixer.clipAction(clip).play(); mixer.setTime(t); source.root.updateMatrixWorld(true);
+    const loop = HANGS.at.clone().applyMatrix4(source.inverses[hips]!).applyMatrix4(source.bones[hips]!.matrixWorld), flask = source.bones.find((b) => b.name === "prop_r")!.getWorldPosition(new Vector3());
+    mixer.stopAllAction();
+    assert.ok(flask.distanceTo(loop) < 0.001, `bei ${t} s ${(flask.distanceTo(loop) * 1000).toFixed(1)} mm daneben`);
+  }
 });

@@ -8,13 +8,12 @@ import { fineOf, type Detail } from "../kit/figur/limits.ts";
 import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure } from "../kit/import/bind.ts";
 import { occlusion } from "../kit/import/occlusion.ts";
-import { demoClips } from "./clips.ts";
+import { allClips } from "./clips.ts";
 import { UNSHADED } from "./parts.ts";
 import { readSource } from "./source.ts";
 import { DENSITY } from "./detail.ts";
 import { shapeVita } from "./shape.ts";
 import { addBelt } from "./belt.ts";
-import { regrip } from "./regrip.ts";
 import { smileClips, withSmile } from "../kit/figur/smile.ts";
 import { wearOf } from "../kit/figur/seams.ts";
 
@@ -38,7 +37,7 @@ export const vita = (detail: Detail) => defineAsset({
       if (net.material === "glas") clearGlass(geometry);
       return { net, geometry };
     });
-    clips = smileClips(regrip(original, demoClips(original)), original, SMILES);
+    clips = smileClips(allClips(original), original, SMILES);
     const figure = bindFigure(kit, original, made);
     figure.traverse((o) => { const stoff = FABRICS[o.name]; if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, original.bones, 1.7);

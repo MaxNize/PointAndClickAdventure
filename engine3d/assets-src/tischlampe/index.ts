@@ -5,6 +5,7 @@ import type { BufferGeometry, Object3D } from "three";
 import { defineAsset } from "../kit/index.ts";
 import { finish, type V2, type V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
+import { smoothOutline } from "../nachttisch/kleinteile.ts";
 
 const SHADE = { low: 0.152, high: 0.274, wide: 0.1, narrow: 0.054, folds: 18 } as const;
 const glow = <T extends Object3D>(o: T, value: number): T => { o.userData.glow = value; return o; };
@@ -48,18 +49,18 @@ function burner(kit: Kit): BufferGeometry[] {
 
 export default defineAsset({
   id: "tischlampe",
-  budget: { triangles: 9000, size: [0.2, 0.34, 0.2], tolerance: 0.02 },
+  budget: { triangles: 12500, size: [0.2, 0.34, 0.2], tolerance: 0.02 },
   build(kit) {
     kit.ambient({ distance: 0.08, growth: 0.05, ground: true, wall: false });
-    const foot: V2[] = [[0, 0], [0.061, 0], [0.064, 0.003], [0.063, 0.008], [0.05, 0.013], [0.046, 0.018], [0.03, 0.022], [0.0155, 0.031], [0.0125, 0.042], [0.0145, 0.05], [0, 0.05]];
-    const tank: V2[] = [[0, 0.049], [0.016, 0.049], [0.022, 0.053], [0.019, 0.057], [0.036, 0.063], [0.0465, 0.074], [0.048, 0.081], [0.0495, 0.083], [0.0495, 0.087], [0.048, 0.089], [0.043, 0.099], [0.028, 0.107], [0.018, 0.111], [0, 0.111]];
+    const foot: V2[] = [[0, 0], [0.061, 0], [0.064, 0.003], [0.063, 0.008], ...smoothOutline([[0.05, 0.013], [0.046, 0.018], [0.03, 0.022], [0.0155, 0.031], [0.0125, 0.042], [0.0145, 0.05]], 13), [0, 0.05]];
+    const tank: V2[] = [[0, 0.049], [0.016, 0.049], [0.022, 0.053], ...smoothOutline([[0.019, 0.057], [0.036, 0.063], [0.0465, 0.074], [0.048, 0.081]], 7), [0.0495, 0.083], [0.0495, 0.087], ...smoothOutline([[0.048, 0.089], [0.043, 0.099], [0.028, 0.107], [0.018, 0.111]], 6), [0, 0.111]];
     const chimney: V2[] = [[0.0205, 0.138], [0.0215, 0.146], [0.03, 0.164], [0.031, 0.174], [0.0225, 0.2], [0.0185, 0.23], [0.0175, 0.318], [0.0195, 0.324], [0.018, 0.324], [0.0163, 0.318], [0.0172, 0.23], [0.0212, 0.2], [0.0297, 0.174], [0.0287, 0.164], [0.02, 0.146], [0.019, 0.138]];
     const flame = kit.lathe([[0, 0.141], [0.006, 0.144], [0.0095, 0.153], [0.0085, 0.164], [0.0045, 0.177], [0, 0.189]], { segments: 14 }), light = { castShadow: false };
     // Griffspur am Tank, dort, wo man die Lampe seit Jahren anfasst
-    const brass = kit.paint(kit.paintWear(kit.lathe(tank, { segments: 40 }), { amount: 0.6, dirt: 0.55 }), { wear: 0.7, where: ([x, y, z]) => Math.max(0, 1 - Math.hypot(x - 0.03, y - 0.085, z - 0.035) / 0.03) });
+    const brass = kit.paint(kit.paintWear(kit.lathe(tank, { segments: 64 }), { amount: 0.6, dirt: 0.55 }), { wear: 0.7, where: ([x, y, z]) => Math.max(0, 1 - Math.hypot(x - 0.03, y - 0.085, z - 0.035) / 0.03) });
     brass.userData.painted = true;
     return kit.group(
-      kit.mesh(kit.lathe(foot, { segments: 40 }), "gusseisen"),
+      kit.mesh(kit.lathe(foot, { segments: 64 }), "gusseisen"),
       kit.mesh(brass, "messing"),
       kit.mesh(kit.merge(...burner(kit), wire(kit, 0), wire(kit, 1)), "messing", light),
       kit.mesh(kit.paint(kit.lathe(chimney, { segments: 24 }), { dirt: 0.5, where: ([, y]) => Math.max(0, (y - 0.26) / 0.06) }), "glas", light),
