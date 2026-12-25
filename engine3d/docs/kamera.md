@@ -131,6 +131,7 @@ if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera
 - `desk.claim(name, rang, { still: true })`: Solange dieser Platz führt, schwankt die Kamera nicht. Das braucht ein Bild, auf das etwas Gezeichnetes genau passen muss (Auffaltung, Vergleich).
 - Das Pult sperrt keine Eingaben. Wer das braucht, nimmt `host.hold(…)` und gibt es am Ende frei.
 - Zeit einer Szene ist `host.clock` (ms), die Zeit, die der Spielkern wirklich bekommen hat. Sie steht im Menü und beim Raumwechsel. Lange Bilder bekommt der Kern in Stücken von höchstens 50 ms (nach langen Pausen in 200 Stücken).
+- Erreichte Marken einer Szene stehen in `stage.marks` und gelten für `signals` und `actors` als Flags `szene.<id>.<marke>`, nie im Spielstand ([Marken](vertrag/szene.md#marken)). Setzen darf sie nur der Abspieler.
 - Ob eine Fahrt frei ist, prüft ein Test: `inWall` aus `follow.ts` für Wände, `insideBox` mit `PLAN` für Möbel, siehe `director.test.ts`.
 - `camera.userData.shot` nennt den Platz, der führt. Beginnt eine Türfahrt aus einer Einstellung, schneidet sie zuerst auf die Standardansicht.
 
