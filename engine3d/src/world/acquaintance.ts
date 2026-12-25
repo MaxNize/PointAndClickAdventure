@@ -5,6 +5,7 @@ import { FIGURE_GLOW, GLOW_COLORS, MATERIAL_PREFIX, type GlowColor } from "../ma
 import { fabricFor, PLAIN_FABRIC } from "../materials/fabrics.ts";
 import type { FigureNight } from "../materials/night.ts";
 import { fullName } from "./assets.ts";
+import { createBlink } from "./blink.ts";
 import { carried, eyeLight, rich } from "./figureLight.ts";
 import type { FigureLook, Look } from "./figureLook.ts";
 import type { Acquaintance, NightLook } from "./nightLook.ts";
@@ -122,7 +123,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     lights.push({ mesh, veil, glow, full: glow ?? 1, allowed: mesh.visible });
   }
 
-  const carry = carried(root, night, fresh), shine = eyeLight(root, night, fresh);
+  const carry = carried(root, night, fresh), shine = eyeLight(root, night, fresh), blink = createBlink(root, lights.map(({ mesh }) => mesh as SkinnedMesh), fresh);
   let covered = false;
   const points: Mesh[] = [], lamps: Vector3[] = [];
   if (head && blick) {
@@ -180,6 +181,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     },
     update(dt) {
       time += dt;
+      blink(dark);
       if (night.known !== target && watched(night.eyes[0])) {
         wait -= dt;
         // Rückwärts geht es auch: Später soll sich Vita durch die Splitter fremd werden können
