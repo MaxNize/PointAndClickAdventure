@@ -25,13 +25,13 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 
 | Datei | Inhalt | bei der nächsten Figur |
 |---|---|---|
-| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und `withCape`. Die Reihenfolge bleibt: `withSmile`, `freshParts`, dann `clips = smileClips(source.clips, source, SMILES)`, dann `bindFigure`. `SMILES` nennt ihre Clips mit [lächelnden Augen](#lächelnde-augen) |
+| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und ohne Umhang `withWrap`. Die Reihenfolge bleibt: `withSmile`, `freshParts`, dann `clips = smileClips(source.clips, source, SMILES)`, dann `bindFigure`. `SMILES` nennt ihre Clips mit [lächelnden Augen](#lächelnde-augen) |
 | `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
 | `density.ts` | `PLAN`: Rolle, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
 | `hair.ts`, `locks.ts` | wie eine Strähne fällt, und welche es gibt | Gerüst übernehmen, Frisur neu |
 | `braid.ts`, `cape.ts`, `skirt.ts`, `legs.ts` | Kranz und Schmuck, Umhang mit Borte, Kellerfalten, Strümpfe und Knopfstiefel | als Beispiel |
-| `capeMotion.ts` | Umhang über erhobenem Arm: Gewichte aus Höhe und Winkel, die Ansätze der Tuchbahnen drehen je Clip mit dem Oberarm. Kein Stoff hängt mit Gewichten am Arm selbst, sonst schrumpft er | Nur für Figuren mit Umhang: Ohne die Gelenke `umhang_N` bricht der Bau ab. Sonst `LANES`, `liftOf` anpassen, `withCape` vor `bindFigure` aufrufen |
+| `capeMotion.ts` | sagt nur, was ihr Umhang ist: Fläche, Winkel der sechs Bahnen, ab welcher Höhe er mitgeht, was darunter steckt. Die Rechnung steht im Baustein `wrap.ts`, siehe [Umhang](#umhang) | Nur für Figuren mit Umhang: Fläche und Zahlen anpassen |
 | `density.test.ts` | hält die Grenze fest | Zahlen anpassen |
 
 `rock.ts`, `griff.ts` und `loeschen.ts` gehören zu Reginas eigener Bewegung und nicht zum Stil.
@@ -62,6 +62,9 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `limits.ts` | Rollen und feste Grenzen der Dreiecke |
 | `density.ts` | kürzt je Teil (`thinned`), bricht über der Grenze ab (`counted`) |
 | `smile.ts` | [lächelnde Augen](#lächelnde-augen): Bogen und seine Spuren |
+| `wrap.ts` | [Umhang](#umhang) über bewegten Armen: Gewichte (`wrapSkin`) und Spuren für jeden Clip (`withWrap`) |
+| `drape.ts`, `limbs.ts`, `touch.ts`, `follow.ts` | darunter: Ruhelage des Tuchs, Arme und Rumpf als Hindernis, Berührung mit dem Ärmel, beste Folge durch einen Clip |
+| `pierce.ts` | misst für Tests, ob ein Ärmel durch das Tuch sticht (`createPierce`) |
 | `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
 
 Bausteine nur ergänzen. Nach jeder Änderung Vita und Regina neu bauen und vergleichen.
@@ -97,13 +100,30 @@ Bleiben die Augen in einem Clip, in dem die Figur lächelt, länger als 0,4 s zu
 So bekommt es die nächste Figur (`assets-src/kit/figur/smile.ts`), in dieser Reihenfolge:
 
 1. `const source = withSmile(plan.source)` ganz am Anfang. Das formt das Teil `augenlicht` neu und ergänzt zwei Gelenke, `smile_l` und `smile_r`. Heißt das Teil anders, seinen Namen als zweite Angabe nennen.
-2. `smileClips(clips, source, SMILES)` ganz am Ende über alle fertigen Clips, vor `bindFigure`. Die eigenen Bewegungen (`withCape`) kommen vorher, ohne sie ist `clips` gleich `source.clips`. `SMILES` nennt von Hand die Clips, in denen sie lächelt, bei Regina `winken` und `jubeln`. Den Zeitpunkt im Clip liest der Bau aus den Lidspuren der Lieferung. Gibt es einen genannten Clip nicht oder sind die Augen darin nie lange zu, bricht der Bau mit `figure.override-unused` ab.
+2. `smileClips(clips, source, SMILES)` ganz am Ende über alle fertigen Clips, vor `bindFigure`. Die eigenen Bewegungen (`withWrap`) kommen vorher, ohne sie ist `clips` gleich `source.clips`. `SMILES` nennt von Hand die Clips, in denen sie lächelt, bei Regina `winken` und `jubeln`. Den Zeitpunkt im Clip liest der Bau aus den Lidspuren der Lieferung. Gibt es einen genannten Clip nicht oder sind die Augen darin nie lange zu, bricht der Bau mit `figure.override-unused` ab.
 3. `npm run check -- figuren` prüft, ob beide Gelenke da sind und jeder Clip sie bewegt (`figure.smile-tracks`). Sonst bliebe das Auge dort offen, und die Figur blinzelte nie.
 
 - **Dieselbe Fläche, kein zweites Netz:** kein neues Material, nicht mehr Dreiecke. Die Breite, Höhe und Dicke stehen in `ARC`, das Tempo in `IN` und `OUT`.
 - **Zwei Gelenke mehr** zählen zur Obergrenze der Figur ([Vertrag](vertrag/figur.md#skelett)). Bei Vita sind es jetzt 89 von 90.
 - **Im Spiel** stellt `src/world/blink.ts` das Auge nach dem neuen Gelenk. Ein fremder Betrachter der GLB zeigt den Bogen deshalb schmaler.
 - Der Schein im Gesicht sinkt dabei auf 30 % (`SMILE_LIGHT`).
+
+## Umhang
+
+Ein Umhang liegt auf Schulter und Oberarm, in jeder Haltung: Hand in der Hüfte, Winken, Jubeln, Beugen. Die Lieferung gibt ihm nur starre Bahnen aus Gelenken (`umhang_0` bis `umhang_5`). `wrap.ts` sucht für jedes Bild jedes Clips, wie diese Bahnen liegen müssen, damit das Tuch auf dem Arm aufliegt, seine Länge behält und sonst fällt wie entworfen. Das geschieht beim Bau, im Spiel laufen fertige Spuren.
+
+So bekommt es die nächste Figur mit Umhang:
+
+1. Die Fläche des Tuchs als Formel (`Surface`): `u` von einer Öffnung vorn rundum zur anderen, `v` vom Hals zum Saum. Borte und Futter liegen auf derselben Fläche.
+2. Eine Angabe `Wrap` wie `CAPE` in Reginas `capeMotion.ts`. `lanes` verteilt die Bahnen: je Seite eine vorn, eine über dem Arm, eine hinten. `falls` beginnt am Kragen und endet auf halber Höhe. Beginnt es tiefer, drückt ein erhobener Arm an der Schulter durch.
+3. `net.part([], wrapSkin(CAPE, bone))` für jedes Netz des Umhangs, `withWrap(source, parts, CAPE)` für die Clips. Beides vor `bindFigure`.
+4. Ein Test wie `capeMotion.test.ts`. Er misst, wie weit Punkte des Ärmels vor dem Tuch liegen.
+
+- **Kein Stoff hängt mit Gewichten am Arm.** Zwei weit verdrehte Knochen mischen sich zu einem Wulst, der Saum schrumpft.
+- **Die Arme fahren beim Rechnen in kleinen Schritten aus der Ruhe in ihre Haltung** und nehmen das Tuch mit. Fährt eine Hand schnell unter dem Saum hervor, gibt es oft zwei gültige Lagen. Dann wählt `follow.ts` die Folge, bei der am wenigsten Ärmel durchkommt.
+- **Hängende Arme bewegen das Tuch nicht.** Dort bleibt der Entwurf, wie er ist.
+- **Offen:** Haarspitzen, die auf dem Umhang liegen, folgen dem gehobenen Tuch nicht und können darin verschwinden.
+- Danach `npm run check -- figuren`: Der Umhang ändert die Breite, `maxWidth` muss noch stimmen.
 
 ## Was das Modell mitbringen muss
 

@@ -99,7 +99,7 @@ Die feine hat immer mehr Dreiecke als die normale. Eine Ausnahme in `anpassung.j
 
 Eine gelieferte Figur bekommt ihre feine Fassung [mit der Lieferung](../figuren-import.md#zwei-fassungen).
 
-**Kommt noch:** die Auswahl im Grafikmenü. Bis dahin zeigt das Spiel immer die normale.
+Das Spiel lädt immer genau eine: in der Voreinstellung Ultra die feine, sonst die normale. Was beim Start eingestellt ist (`models`, [Bildkette](../bildkette.md#einstellungen)), gilt bis zum nächsten. Gibt es keine feine, steht still die normale da. Lädt eine gebaute feine nicht, ebenso, dann mit einer Meldung (`asset.load-failed`).
 
 ## Aussehen
 

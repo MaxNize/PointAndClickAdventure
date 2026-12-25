@@ -36,7 +36,7 @@ function partsOn({ meshes }: Figure, names: RegExp, share: number): Part[] {
 
 const m = new Matrix4();
 /** Lage der Punkte im jetzigen Bild. Gleich wie `getVertexPosition`, nur schneller, und mit dem Skelett der Welt. */
-function place({ mesh, points, at }: Part, step = 1): void {
+export function place({ mesh, points, at }: Pick<Part, "mesh" | "points" | "at">, step = 1): void {
   const { position, skinIndex, skinWeight } = mesh.geometry.attributes, bones = mesh.skeleton.bones.map((b, i) => [...m.multiplyMatrices(b.matrixWorld, mesh.skeleton.boneInverses[i]).elements]);
   for (let n = 0; n < points.length; n += step) {
     const i = points[n], x = position.getX(i), y = position.getY(i), z = position.getZ(i);
