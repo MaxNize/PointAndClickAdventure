@@ -60,7 +60,7 @@ function woods(ink: Ink, line: Ridge): void {
   ink.color(line.color, 0.62);
   for (let a = -80; a < 76; a += step * (0.6 + 0.9 * roll())) {
     const stand = Math.sin(a * 0.31 + line.seed * 3) + 0.7 * Math.sin(a * 0.83 + line.seed) + 0.35 * Math.sin(a * 3.1), hidden = 1 - free(a);
-    if (stand < 0.35 || hidden > 0.3) continue;
+    if (stand < 0.35 || hidden > 0.08) continue;
     const down = 0.1 * roll(), at = onRidge(line, a, down), tall = Math.min(line.wood * (0.6 + 0.5 * roll()) * smooth(0.35, 0.8, stand), below(at[2]) - at[1] + 99 * free(a));
     if (tall > line.wood * 0.35) crown(ink, roll, at, tall, leaf, fogAt(down, hidden));
   }
