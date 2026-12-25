@@ -70,6 +70,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 | `world3d/vorplatz/szenen.json` | Kamera, Wege, Balken und Kapitelname des Abschieds, dazu die Übergabe der Box (`gives`) |
 | `world3d/zimmer/szenen.json` | Kamera, Dunkel, Tür und Wege der Ankunft |
 | `farewell/doorLight.ts` | Baustein `tuerlicht`: Licht an der Zimmertür |
+| `farewell/hallway.ts` | der Gang hinter der offenen Zimmertür, nur gemalt: Der echte Korridor müsste dafür mitgeladen werden |
 | `farewell/comes.ts` | Gutta kommt näher, solange Vita und Cura reden. Das hängt am Spielstand, nicht an einer Szene. Wer `gutta-kommt` überspringt, trifft ihn schon 2 m vor seinem Platz, noch neben dem Bild. So steht er zum letzten Blick immer dort, wo sein Weg beginnt |
 | `sound/farewell.ts` | Klang zu den Marken der beiden Szenen |
 
@@ -79,6 +80,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 - **Boden:** Die Wege in `erster-schnitt` haben ab dem Hang Höhen als dritte Zahl. Ändert sich das Gelände (`forecourt/plan.ts`), meldet es der Test.
 - **Sätze zur Box:** Sie erscheinen einzeln, mit Pausen dazwischen. Weil es Pausen innerhalb eines Gesprächs nur in `effects` gibt, steht dort auch der Rest des Gesprächs als `say`. Kamera und Box hängen an gezählten Sätzen (`marks` in `szenen.json`): Kommt einer dazu oder fällt weg, zähl dort nach.
 - **Zeiten:** `erster-schnitt.json` und `ankunft.json` warten so lange, wie ihre Bilder brauchen, das prüft `room3d` (`scene.too-long`).
+- **Abend im Zimmer** (`box-verstecken`, 27 s): Vita kommt herein, das Bild sinkt ins Dunkle, dann steht sie mit der Box am Nachttisch. Schritte, der Lichtspalt unter der Tür, die Box geht in die Schublade, Regina kommt. Vita, Box und Schublade haben je einen Clip, alle drei beginnen an der Marke `allein` und rechnen mit denselben Orten (`assets-src/nachttisch/ablegen.ts`). Vita steht dafür vom ersten Augenblick an ihrem Platz (`points` 1 mm lang, nur für die Blickrichtung): Muss sie erst ankommen, beginnt ihr Clip zu spät, und die Hände greifen neben die Box. **Regina ist da, sobald Vita die Box nicht mehr im Inventar hat:** So stimmt es auch nach Überspringen und Laden.
 - **Gemeinsam gehen:** `walkTo` hält eine Sequenz an, deshalb führt `figure` die Körper. Der Kern kennt nur ihren Platz davor und danach.
 - **Dunkel im Zimmer** ist nur die Belichtung. Das Licht des Raums bleibt unberührt.
 - **Überspringen:** [Gedrückthalten](kamera.md#überspringen) beendet die laufende Sequenz, danach steht alles am Ziel, nur die Box wandert zügig zu Ende. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
@@ -124,6 +126,18 @@ node tools/shots/eroeffnung.mjs --at 24.4,30.2,54.5 --spalten 3
 Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forecourt/` sie im Code des Spiels und hängt sie an den Raum `vorplatz`. Solange dieser Raum gilt, reicht die Kamera 1200 m weit, die Verdeckung ist aus und Figuren stehen im Gegenlicht. Sobald Räume das als Daten können, entfällt der Ordner.
 
 **Akademie** (`forecourt/academy/`): Bausteine in `kit.ts`, Zusammenstellung in `index.ts`. Links der Sternenturm als höchster Punkt wie im Storyboard, in der Mitte eine Kuppel in der Form eines Destillierhelms, deren Rohr in den alten Bergfried führt, rechts die Werkstätten, dahinter drei Reihen im Dunst. Rauch mischt sich den Himmel selbst hinein und darf deshalb nur vor freiem Himmel stehen.
+
+**Haut der Akademie:** Mauern, Dächer, Kupfer und Fels haben ein Muster in echten Metern, ohne eigenes Programm.
+
+| Datei | Aufgabe |
+|---|---|
+| `skin.ts` | welche Farbe aus welchem Stoff ist und wie das Muster auf Wand, Turm oder Dach liegt. Steht je Ecke in `look` |
+| `courses.ts` | Musterkarte: je Stoff eine Lage zu 12,8 m mit Neigung, Ton und Fugen. Sie wird mit der Entfernung von selbst glatt, deshalb flimmert nichts |
+| `wall.ts` | Licht: links warm vom Himmel um die Sonne, rechts kühl, von unten Schein der Wiese. Dazu Patina, Ruß an den Schloten, Moos und Nässe am Fuß. Schmale Seiten von Pfeilern und Gesimsen (`SLIM` in `skin.ts`) bleiben dunkel: Ein heller Streifen, dünner als ein Bildpunkt, zerfiele im Schwenk in jedem Bild anders |
+
+**Zaun und Laternen** (`forecourt/craft.ts`): Holz mit Maserung und Rissen, glattes Gusseisen mit Gießwülsten und wenig Rost, Glas mit Flamme. Holz und Eisen sind zwei weitere Lagen derselben Musterkarte, zehnmal feiner aufgelegt. `made()` färbt ein Bauteil. Wird ihm der Ort einer Flamme genannt, leuchtet sie es an, je näher, desto heller.
+
+**Schärfe:** Die Karten der Kulisse folgen der Einstellung „Anisotrope Filterung“, auch im laufenden Spiel. Alle Ableitungen in `land.ts` rechnen mit `fineness` aus `src/materials/filter.ts`, sonst nähme FSR eine zu grobe Stufe. Nah an der Kamera ist die Karte des Platzes zu grob, dort bricht die Krume ihre Kanten auf (`soil/node.ts`).
 
 **Boden** (`forecourt/soil/`): Die Sonne steht still, deshalb ist ihr Streiflicht samt Schatten jedes Steinchens in Karten eingerechnet (`fields.ts`, `raking`). Alle Karten entstehen beim Laden, in der Fahrt nichts mehr. Sie fragen Hunderttausende Punkte ab: Je Punkt keine Listen oder Objekte anlegen, und nur prüfen, was in Reichweite liegt (`wayAt`, `besideTrail`).
 

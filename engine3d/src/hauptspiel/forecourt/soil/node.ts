@@ -34,13 +34,15 @@ export function createSoil(air: Air, { crumb, yard, prints, ground }: SoilMaps) 
     const shift = (n: F) => as<V2>(sin(vec2(3, 7).mul(n)).mul(0.5)), uv = as<V2>(at.div(CRUMB)).toVar(), ux = as<V2>(dx.div(CRUMB)).toVar(), uy = as<V2>(dy.div(CRUMB)).toVar();
     const one = as<V4>(read(crumb, as<V2>(uv.add(shift(step))), ux, uy)), two = as<V4>(read(crumb, as<V2>(uv.add(shift(as<F>(step.add(1))))), ux, uy));
     const fine = as<V4>(mix(one, two, smoothstep(0.25, 0.75, part)).toVar()), clods = as<V4>(read(crumb, as<V2>(uv.mul(0.223).add(0.37)), as<V2>(ux.mul(0.223)), as<V2>(uy.mul(0.223))).toVar());
-    const land = as<V4>(texture(ground, as<V2>(at.sub(vec2(FIELD.x, FIELD.z)).div(vec2(FIELD.width, FIELD.depth)))).level(int(0))), lot = sheet(yard, YARD, spot), lane = sheet(prints, LANE, spot);
+    const land = as<V4>(texture(ground, as<V2>(at.sub(vec2(FIELD.x, FIELD.z)).div(vec2(FIELD.width, FIELD.depth)))).level(int(0))), far = as<F>(place.sub(air.eye).length()).toVar(),
+      // Nah an der Kamera ist die Karte des Platzes grob (3 cm je Punkt). Die Krume verschiebt dort ihren Ort, so enden Schatten und Spuren an Körnern statt weich.
+      frayed = as<V2>(at.add(vec2(fine.b, fine.g).sub(0.5).add(vec2(clods.b, clods.g).sub(0.5).mul(0.6)).mul(as<F>(smoothstep(18, 6, far).mul(0.11))))), lot = sheet(yard, YARD, { ...spot, at: frayed }), lane = sheet(prints, LANE, spot);
     // Abdruck erst, wenn der Fuß aufgesetzt hat
     const pressed = as<F>(lane.map.a.mul(lane.inside).mul(smoothstep(-0.002, 0.004, clock.sub(lane.map.b)))).toVar();
     // Zwischen den Büscheln am Rand liegt trockenes Gras, so läuft die Wiese in die Erde aus.
     const worn = as<F>(saturate(mix(land.a, lot.map.g, lot.inside))).toVar(), turf = as<F>(smoothstep(0.02, 0.34, land.g).mul(clods.g.add(0.45)).min(1)), field = as<F>(smoothstep(0.25, 1.1, place.y.negate()).max(turf.mul(0.85)).mul(worn.oneMinus())).toVar();
     // Kies liegt in Nestern, dazwischen ist die Erde festgetreten. Weiter weg zählt nur noch die große Form, sonst glitzert der Boden wie Schuppen.
-    const nest = as<F>(smoothstep(0.52, 0.78, wide.g)).toVar(), far = as<F>(place.sub(air.eye).length()).toVar(), calm = as<F>(mix(0.62, 0.3, smoothstep(2.5, 11, far)));
+    const nest = as<F>(smoothstep(0.52, 0.78, wide.g)).toVar(), calm = as<F>(mix(0.95, 0.3, smoothstep(5, 17, far)));
     const loose = as<F>(calm.mul(nest.mul(0.55).add(0.45)).mul(mix(1, 0.55, worn.mul(0.8).add(pressed.mul(0.6)).add(slab).min(1)))), grit = mix(1, fine.r.mul(BRIGHT), loose), lumps = mix(1, clods.r.mul(BRIGHT).min(2), as<F>(slab.oneMinus().mul(0.5))), form = mix(1, lot.map.r.mul(BRIGHT), lot.inside);
     const slope = as<F>(saturate(normal.dot(air.sun).div(SUN[1]).mul(0.4)).mul(2.5)), sun = as<F>(mix(grit.mul(lumps).mul(form), as<F>(lane.map.r.mul(BRIGHT).mul(grit.mul(0.5).add(0.5))), pressed).min(2.6).mul(slope).mul(light)).toVar();
     const deep = as<F>(fine.b.mul(1.1).add(0.45).mul(clods.b.mul(0.7).add(0.65)).mul(mix(1, lot.map.b.mul(1.2).add(0.4), lot.inside)).mul(mix(1, lane.map.g.mul(1.3).add(0.35), pressed))).toVar();

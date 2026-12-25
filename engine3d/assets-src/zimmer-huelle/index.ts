@@ -46,6 +46,8 @@ function weather(kit: Kit, side: Side, g: BufferGeometry): BufferGeometry {
 }
 
 type Parts = { faces: BufferGeometry[]; bricks: BufferGeometry[]; wood: BufferGeometry[] };
+/** Das Türloch in der zweiten Haut */
+const DOORWAY = box(DOOR.x - DOOR.half, DOOR.x + DOOR.half, -SUNK * 0.8, DOOR.height);
 const LINTEL: V2[] = [[-LAP, -SUNK], [DOOR.x - DOOR.half, -SUNK], [DOOR.x - DOOR.half, DOOR.height], [DOOR.x + DOOR.half, DOOR.height], [DOOR.x + DOOR.half, -SUNK], [W + LAP, -SUNK], [W + LAP, H + 0.04], [-LAP, H + 0.04]];
 const lengthOf = (side: Side) => (side === "back" || side === "front" ? W : FRONT);
 const outlineOf = (side: Side): V2[] => (side === "back" ? LINTEL : box(-LAP, lengthOf(side) + LAP, -SUNK, H + 0.04));
@@ -84,9 +86,9 @@ export default defineAsset({
   build(kit) {
     kit.ambient({ distance: 0.4, growth: 0.06, detail: 0.2, ground: false, wall: false });
     const { faces, bricks, wood } = walls(kit), boards = floor(kit), length = FRONT + 0.8;
-    // Zweite Haut hinter Wänden, Boden und Decke: dicht für die Sonne
+    // Zweite Haut hinter Wänden, Boden und Decke: dicht für die Sonne. Im Türloch hält das Blatt sie ab, dahinter liegt der Gang.
     const skin = [
-      kit.place(sheet(kit, box(-LAP, W + LAP, -SUNK, H + 0.14), [windowHole(0.03).reverse()], 9), { at: [0, 0, -WINDOW.depth - 0.03] }),
+      kit.place(sheet(kit, box(-LAP, W + LAP, -SUNK, H + 0.14), [windowHole(0.03).reverse(), DOORWAY.toReversed()], 9), { at: [0, 0, -WINDOW.depth - 0.03] }),
       ...[[-0.15, 90], [W + 0.15, -90]].map(([x, turn]) => kit.place(plate(kit, FRONT + 1.1, H + 0.3), { at: [x, H / 2, FRONT / 2 - 0.2], rotate: [0, turn, 0] })),
       kit.place(plate(kit, W + 0.8, length + 0.4), { at: [W / 2, -0.03, FRONT / 2 - 0.2], rotate: [-90, 0, 0] }),
       kit.place(plate(kit, W + 0.8, length + 0.4), { at: [W / 2, H + 0.1, FRONT / 2 - 0.2], rotate: [90, 0, 0] }),

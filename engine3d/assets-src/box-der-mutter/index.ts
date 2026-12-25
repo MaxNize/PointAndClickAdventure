@@ -1,4 +1,4 @@
-// Box der Mutter: Cura Lana gibt sie Vita beim Abschied, abends steht sie in ihrem Zimmer. Handarbeit, liebevoll, nicht
+// Box der Mutter: Cura Lana gibt sie Vita beim Abschied, abends versteckt Vita sie in ihrer Schublade. Handarbeit, liebevoll, nicht
 // kostbar: gezinkter Kasten, Bänder aus Wolle, eine Rosette im Kerbschnitt. Vorlage: `Temp - Box der Mutter.svg` im Storyboard.
 // Sie ist zu und bleibt es vorerst: Wie sie aufgeht und was darin liegt, legt dieses Modell nicht fest. `pivot:deckel` dreht um
 // seine Hinterkante (X), der Kasten ist innen leer. `part:box` ist das Ganze, damit ein Raum
@@ -8,6 +8,7 @@ import { defineAsset } from "../kit/index.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { BODY, body, flared } from "./body.ts";
+import { boxClip } from "../nachttisch/ablegen.ts";
 import { LID, lid, seamLine, SHOULDER } from "./lid.ts";
 
 const own = (g: BufferGeometry) => { g.userData.painted = true; return g; };
@@ -85,7 +86,7 @@ export default defineAsset({
     const { iron, brass } = hasp(kit), hinge = hinges(kit), below = bodyBands(kit), above = lidBands(kit), small = { castShadow: false }, front = BODY.d / 2 + 0.0018, back = -LID.d / 2 - 0.0016;
     const low = nails(kit, (x) => [1, -1].flatMap((s): V3[] => [[x, 0.008, s * (flared(front, 0.008))], [x, BODY.seam - 0.008, s * flared(front, BODY.seam - 0.008)]]), "naegel-kasten");
     const high = nails(kit, (x) => [[x, 0.0095, -back], [x, 0.0095, back]], "naegel-deckel");
-    return kit.group(kit.part("box",
+    const whole = kit.group(kit.part("box",
       kit.mesh(own(body(kit)), "holz-dunkel"),
       kit.pivot("beschlag", [0, 0, 0], kit.mesh(own(kit.merge(below.cloth)), "samt", small), kit.mesh(own(kit.merge(below.thread)), "papier", small), kit.mesh(kit.merge(low, ...hinge.low), "messing", small)),
       kit.pivot("deckel", HINGE,
@@ -95,5 +96,8 @@ export default defineAsset({
       ),
       kit.marker("anchor", "box-griff-l", [-0.104, 0.036, 0.012], [-1, 0, 0]), kit.marker("anchor", "box-griff-r", [0.104, 0.036, 0.012], [1, 0, 0]), kit.marker("anchor", "box-blick", [0, BODY.seam, LID.d / 2]),
     ));
+    whole.name = "kasten"; // ohne Präfix: Ihn bewegt der Clip
+    return kit.group(whole);
   },
+  clips: () => [boxClip()],
 });

@@ -7,17 +7,20 @@ import { addData, clearGlass } from "../kit/figur/data.ts";
 import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure } from "../kit/import/bind.ts";
 import { occlusion } from "../kit/import/occlusion.ts";
-import { demoClips } from "./clips.ts";
+import { allClips } from "./clips.ts";
 import { UNSHADED } from "./parts.ts";
 import { readSource } from "./source.ts";
 import { BUILD, DENSITY } from "./detail.ts";
 import { shapeVita } from "./shape.ts";
 import { addBelt } from "./belt.ts";
-import { regrip } from "./regrip.ts";
+import { smileClips, withSmile } from "../kit/figur/smile.ts";
 import { wearOf } from "../kit/figur/seams.ts";
 
 /** Stofffamilie je Netz (world3d/figurenlook/stoffe.json) */
 const FABRICS: Readonly<Record<string, string>> = { gesicht: "haut", haut: "haut", haar: "haar", "stoff-dunkel": "tuch", strumpf: "strumpf", "stoff-hell": "bluse", "leder-dunkel": "leder", "leder-hell": "leder", schleppe: "schleier", metall: "metall", stein: "stein" };
+
+/** In diesen Clips lächelt sie mit den Augen */
+const SMILES = ["winken", "jubeln", "klatschen"];
 
 let clips: AnimationClip[] = [];
 export default defineAsset({
@@ -25,7 +28,7 @@ export default defineAsset({
   budget: { triangles: DENSITY[BUILD].triangles, size: [0.52, 1.616, 0.43] },
   async build(kit) {
     kit.ambient(false);
-    const original = await readSource(), { source, nets } = await shapeVita(original, BUILD), shade = occlusion(source, UNSHADED);
+    const original = withSmile(await readSource()), { source, nets } = await shapeVita(original, BUILD), shade = occlusion(source, UNSHADED);
     const made = nets.map(({ net, slims }) => {
       const geometry = assemble(net, slims, shade);
       const worn = /^(leder|metall|stoff-dunkel)/.test(net.name);
@@ -33,7 +36,7 @@ export default defineAsset({
       if (net.material === "glas") clearGlass(geometry);
       return { net, geometry };
     });
-    clips = regrip(original, demoClips(original));
+    clips = smileClips(allClips(original), original, SMILES);
     const figure = bindFigure(kit, original, made);
     figure.traverse((o) => { const stoff = FABRICS[o.name]; if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, original.bones, 1.7);

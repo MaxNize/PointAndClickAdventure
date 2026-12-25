@@ -58,7 +58,7 @@ test("FA-DEV-28: Nur Dateien einer Lieferung gehen auf die Reise, auch aus gezog
 });
 
 test("FA-DEV-28: Jeder Fehlercode einer Lieferung hat einen Satz, Unbekanntes zeigt den Originaltext", () => {
-  const dirs = ["assets-src/kit/import", "tools/figuren", "tools/figurenraum"], files = [...dirs.flatMap((d) => fs.readdirSync(path.join(ROOT, d)).map((f) => path.join(ROOT, d, f))), ...["figureRules.ts", "cloth.ts"].map((f) => path.join(ROOT, "tools/check", f)), path.join(ROOT, "src/figurenraum/lieferung.ts")];
+  const dirs = ["assets-src/kit/import", "tools/figuren", "tools/figurenraum"], files = [...dirs.flatMap((d) => fs.readdirSync(path.join(ROOT, d)).map((f) => path.join(ROOT, d, f))), ...["figureRules.ts", "cloth.ts", "smileTracks.ts"].map((f) => path.join(ROOT, "tools/check", f)), path.join(ROOT, "src/figurenraum/lieferung.ts")];
   const codes = new Set(files.filter((f) => /\.ts$/.test(f) && !/\.test\.ts$/.test(f)).flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/["'`]((?:figure|delivery)\.[a-z]+(?:-[a-z]+)*)(?=["'`:])/g)].map((m) => m[1]!)));
   // Meldet nur der Prüfschritt `figuren` für schon übernommene Figuren
   codes.delete("figure.import-stale"); codes.delete("figure.glb");

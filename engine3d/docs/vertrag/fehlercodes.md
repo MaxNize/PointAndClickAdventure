@@ -115,7 +115,9 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 | `figure.cloth-accept`, `figure.cloth-rule` | `anpassung.json` nimmt beim Stoff mehr als 2,5 cm hin oder etwas, wofür die Regel schon so viel erlaubt, oder für eine Schwungkette fehlt die Regel in `tools/check/clothRules.json` |
 | `figure.gait-accept` | `gait.accept` nimmt mehr als 5 cm Rutschen hin |
 | `figure.prop-sink` | Ein Teil, meist eine Requisite, steckt über 1 cm im Boden (Warnung) |
-| `figure.part-unknown` | `density.ts` der Figur kürzt ein Teil, das es nicht gibt. Die Meldung nennt alle |
+| `figure.part-unknown` | `density.ts` der Figur kürzt ein Teil, das es nicht gibt (die Meldung nennt alle), oder für die lächelnden Augen fehlt das Teil mit den leuchtenden Scheiben |
+| `figure.smile-light` | Lächelnde Augen: Das Teil mit den leuchtenden Augen hat keine Punkte, die ganz am Gelenk `eye_l` oder `eye_r` hängen |
+| `figure.smile-tracks` | Lächelnde Augen: Nur eines der Gelenke `smile_l` und `smile_r` ist da, oder einem Clip fehlen Spuren dafür. Das Auge bliebe dort offen (gilt für alle Figuren) |
 | `figure.triangles` | Die gebaute Figur liegt über ihrer Grenze an Dreiecken. Gekürzt wird in ihrer `density.ts` |
 
 ## Prüfung: Licht

@@ -55,6 +55,7 @@ world3d/
   <raum>/szenen.json           Bild der Zwischensequenzen und Gespräche
   figuren/<id>.json            Angaben zu einer Figur
   figurenlook/stufen.json      Aussehen dunkler Figuren, je Stufe der Bekanntschaft
+  figurenlook/stoffe.json      Stofffamilien der Figuren im neuen Stil
   effekte/stimmungen.json      Bildstimmungen für das ganze Spiel
   effekte/verwandlungen.json   Stoffe, in die sich Dinge verwandeln
 assets-src/<id>/index.ts       Quelltext eines Assets, `kit/` ist der gemeinsame Baukasten

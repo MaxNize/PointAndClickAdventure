@@ -2,12 +2,16 @@
 // `vorplatz` und ist mit ihm zu sehen. Entwurf für das Urteil über die Eröffnung: Sobald Räume Himmel, Weite und Gras als
 // Daten kennen, entfällt dieser Ordner.
 import { Color, DirectionalLight, HemisphereLight, Mesh, PointLight, Vector3, type Material } from "three/webgpu";
+import { anisotropy } from "../../materials/filter.ts";
 import { inRoom, type SceneCamera } from "../../features/director/scene.ts";
 import type { StageRoom } from "../../world/stageTypes.ts";
 import type { WorldContext } from "../../world/context.ts";
 import { school } from "./academy/index.ts";
+import { courseMap } from "./academy/courses.ts";
+import { createWall } from "./academy/wall.ts";
 import { createAir } from "./air.ts";
 import { createBelly, GROUND } from "./belly.ts";
+import { createCraft } from "./craft.ts";
 import { duskOn } from "./figures.ts";
 import { createGrass } from "./grass.ts";
 import { landMaterial } from "./land.ts";
@@ -57,8 +61,8 @@ function tidy({ group, targets }: StageRoom) {
 
 function build(ctx: WorldContext, room: StageRoom): Forecourt {
   const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade((ctx.renderer as { backend?: { isWebGLBackend?: boolean } }).backend?.isWebGLBackend === true);
-  const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap() }, soil = createSoil(air, maps);
-  const material = landMaterial(air, shade, soil, maps.face), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome(), wayside(), distance()].map((g) => new Mesh(g, material)), sky = meshes[3]!, spires = createSpires(material);
+  const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap(), courses: courseMap() }, soil = createSoil(air, maps);
+  const material = landMaterial(air, shade, soil, createWall(air, maps.courses, maps), createCraft(air, soil, maps.courses), maps.face), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome(), wayside(), distance()].map((g) => new Mesh(g, material)), sky = meshes[3]!, spires = createSpires(material);
   meshes.push(spires.mesh);
   const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
   let time = 0, far = NEAR_FAR;
@@ -78,11 +82,15 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
   lantern?.traverse((o) => { o.userData.glow = 1.6; });
   ctx.scene.background = dusk.set(0x120b10);
 
+  // Die Karten folgen der Einstellung „Anisotrope Filterung“. three liest sie erst mit einer neuen Fassung der Karte wieder, ohne neues Programm.
+  const filtered = [clouds, maps.crumb, maps.yard, maps.prints, maps.courses, maps.face];
+  const sharpen = () => { for (const map of filtered) if (map.anisotropy !== anisotropy.value) { map.anisotropy = anisotropy.value; map.needsUpdate = true; } };
   const reach = () => { const want = stage.active.id === ROOM ? FAR : NEAR_FAR; if (want === far) return; far = camera.far = want; camera.updateProjectionMatrix(); };
   const scene: Forecourt = {
     open: 1, ember: 1, material,
     update(dt) {
       reach();
+      sharpen();
       if (stage.active.id !== ROOM) return;
       air.before.value = time;
       air.time.value = time += dt;
