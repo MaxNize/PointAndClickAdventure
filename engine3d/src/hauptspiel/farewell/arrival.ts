@@ -9,6 +9,8 @@ import type { WorldContext } from "../../world/context.ts";
 import { goalAt, lifted } from "../../world/viewCamera.ts";
 import { ROOM } from "../forecourt/index.ts";
 import { valueAt } from "../opening/ride.ts";
+import { soundBoard } from "../../features/sound/board.ts";
+import { arrivalSound } from "../sound/farewell.ts";
 import { withoutUi } from "./chapter.ts";
 import { createDoorLight } from "./doorLight.ts";
 import { createGlide, poseOf, viewOf } from "./glide.ts";
@@ -35,9 +37,11 @@ function build(ctx: WorldContext, desk: Desk): SceneCamera {
   };
   const finish = (sec: number) => {
     if (!run) return;
+    const { t: at0 } = run;
     if (!run.released) run.claim.release(sec);
     run = undefined;
     light.group.visible = false;
+    if (at0 < ARRIVAL.end) soundBoard.hush();
     stage.setDoor(DOOR, 0);
     gestures.clear();
     const { x, y } = state.player, at = room.frame.toWorld([x, y]);
@@ -65,6 +69,7 @@ function build(ctx: WorldContext, desk: Desk): SceneCamera {
       if (!plays) { finish(run.t < ARRIVAL.end ? 0 : 1.4); return; }
       const { t } = run, open = valueAt(ARRIVAL.open, t), exposure = valueAt(ARRIVAL.exposure, t);
       people(t);
+      arrivalSound(t, dt, { x: ARRIVAL.door, y: 1, z: 0 });
       stage.setDoor(DOOR, open);
       light.set({ level: 1 / exposure, open, feet: MathUtils.smoothstep(t, ...ARRIVAL.shadows), night: 1 - MathUtils.smoothstep(t, 3.6, ARRIVAL.exposure[2]![0]) });
       run.t += dt;

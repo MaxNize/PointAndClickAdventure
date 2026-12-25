@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "sounds": {
+    "raumton": { "sound": "raumton-zimmer", "gain": 0.7 },
+    "hall": { "sound": "hall-holzraum", "gain": 0.22 },
+    "boden": { "sound": "boden-dielen", "gain": 0.5 },
+    "nehmen": { "sound": "nehmen", "gain": 0.6 },
+    "tuer-auf": { "sound": "zimmertuer-auf", "gain": 1 },
+    "tuer-zu": { "sound": "zimmertuer-zu", "gain": 0.8 },
+    "szene-flur": { "sound": "schritte-vor-tuer", "gain": 0.7 },
+    "szene-tuer-auf": { "sound": "zimmertuer-auf", "gain": 1 },
+    "szene-tuer-zu": { "sound": "zimmertuer-zu", "gain": 0.8 }
+  }
+}

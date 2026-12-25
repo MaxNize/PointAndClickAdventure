@@ -1,6 +1,7 @@
 // Zeit und Eingaben der Eröffnung: läuft sie, springt sie, steht sie in einzelnen Bildern („Bewegung verringern“)? Dazu der
 // Blick, der ein wenig der Maus folgt. Keine Wartezeiten des Browsers, alles hängt an `update`.
 import { MathUtils, Vector3 } from "three/webgpu";
+import { isMuteKey } from "../../features/sound/store.ts";
 import { playArea } from "../../app/playArea.ts";
 import type { Cut } from "./ride.ts";
 
@@ -27,7 +28,8 @@ export function createSteer(cut: Cut, { calm, now, jump, done }: Deps) {
   addEventListener("pointerdown", press, listen);
   addEventListener("pointermove", ({ clientX: x, clientY: y }) => { const at = playArea.toLocal({ x, y }), { width, height } = playArea.now; pointer.x = (at.x / width) * 2 - 1; pointer.y = (at.y / height) * 2 - 1; }, listen);
   addEventListener("keydown", (e) => {
-    if (e.repeat || MODIFIERS.has(e.key)) return;
+    // M schaltet den Ton, das überspringt nichts.
+    if (e.repeat || MODIFIERS.has(e.key) || isMuteKey(e)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (e.key === "Escape") end(); else press();
   }, listen);

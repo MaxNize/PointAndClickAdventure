@@ -31,3 +31,6 @@ export const loudness = ({ muted, volume }: Pick<SettingsValues, "muted" | "volu
 
 export const isMuteKey = (e: Pick<KeyboardEvent, "key" | "ctrlKey" | "altKey" | "metaKey" | "repeat"> & { target: unknown }) =>
   e.key.toLowerCase() === "m" && !e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as { tagName?: string } | null)?.tagName ?? "");
+
+/** Auch wer nur die Tastatur benutzt, hört das Spiel: Enter und Leertaste drücken Knöpfe, erst dann erlaubt der Browser Ton. */
+export const wakes = (e: Pick<KeyboardEvent, "key">) => e.key === "Enter" || e.key === " ";

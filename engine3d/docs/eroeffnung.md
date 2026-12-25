@@ -1,6 +1,6 @@
 # Eröffnung des Hauptspiels
 
-Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, eine einzige Einstellung ohne Schnitt. Sie läuft in Echtzeit in der Engine, nie als Video. Stand: Entwurf in Grau. Er zeigt Rhythmus, Kamera und Umrisse. Oberflächen und Klang fehlen noch.
+Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, eine einzige Einstellung ohne Schnitt. Sie läuft in Echtzeit in der Engine, nie als Video. Stand: Entwurf in Grau. Er zeigt Rhythmus, Kamera und Umrisse. Oberflächen fehlen noch.
 
 **Code:** `src/hauptspiel/`, geladen über `@game` ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)). Der Raum selbst besteht nur aus JSON: `hauptspiel/content/rooms/vorplatz` und `hauptspiel/world3d/vorplatz`.
 
@@ -15,6 +15,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/tread.ts` | Stoß im Bild, wenn ein Fuß nahe der Linse aufsetzt |
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
 | `farewell/` | Abschied, Kapitelname, Ankunft im Zimmer, siehe unten |
+| `sound/` | Klang der Fahrt, des letzten Blicks und der Ankunft, siehe unten |
 | `forecourt/` | Kulisse: Gelände, Himmel, Gras, Incendium, Akademie, Licht |
 
 ## Ablauf
@@ -79,6 +80,29 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 
 `farewell.test.ts` prüft die Kamera für jedes Klicktempo (höchstens 2 m/s², 12° je Sekunde), die Wege, die Zeiten und die Lage des Lichtspalts.
 
+## Klang
+
+Keine Musik. Klang führt den Blick und trägt die Stille, er kommentiert nicht. Bausteine: `src/features/sound/blocks/journey.ts`, Lautstärken: `hauptspiel/world3d/{vorplatz,zimmer}/sounds.json`, Ablauf: `src/hauptspiel/sound/`.
+
+| Wann | Was man hört |
+|---|---|
+| Titel | nichts. Mit dem Klick beginnt dünner Wind |
+| Zitat | Sechs Füße ticken trocken und nah wie ein Insekt auf Papier |
+| Anfahrt | Der Wind wird weit, Gras rauscht und streift am Ohr vorbei. Das Ticken wird tiefer und geht in Tritte aus Holz, Leder und Eisen über, allein nach dem Abstand der Linse |
+| unter dem Bauch | Tritte links und rechts, Knarren von oben, Wind gedämpft |
+| am Fenster | fast still: nur das Holz von innen |
+| Ankunft | Eine ferne Glocke lenkt den Blick zur Akademie. Das Gefährt kniet sich mit einem Seufzen hin, eine Tür, zwei Paar Schritte im Kies |
+| Platz | Wind, Gras, abkühlendes Blech |
+| Box | Stoff und Finger auf Holz, in dem Augenblick, in dem sie die Hände wechselt |
+| letzter Blick | Der Wind wird breiter, unter dem Kapitelnamen wächst ein Ton, die Glocke schlägt ein zweites Mal |
+| harter Schnitt | bricht Wind, Ton und Glocke mitten im Klang ab |
+| Zimmer | Stille, Schritte vor der Tür, Klinke, Tür |
+
+- **Das Incendium summt** kaum hörbar und völlig gleichmäßig. Kein Puls und kein Atem: Nichts darf andeuten, dass es lebt. Ein Test wacht darüber.
+- **Überspringen** bricht ab, was gerade klingt, und holt nichts nach. `M` schaltet den Ton auch in der Fahrt stumm, ohne sie zu überspringen.
+
+`src/hauptspiel/sound/sound.test.ts` prüft Übergänge, Schnitt und Namen.
+
 ## Ansehen
 
 `npm run dev` mit `GAME=hauptspiel`. Als Bogen oder Film, Bild für Bild und damit ohne Ruckeln:
@@ -86,6 +110,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 ```bash
 node tools/shots/eroeffnung.mjs --film eroeffnung.webm --bogen bogen.jpg
 node tools/shots/eroeffnung.mjs --film zeigen.webm --size 1920x1080 --rate 7M --query "gfx=output:1080p,upscale:native"
+node tools/shots/eroeffnung.mjs --film eroeffnung.webm --ton eroeffnung.wav
 node tools/shots/eroeffnung.mjs --at 24.4,30.2,54.5 --spalten 3
 ```
 

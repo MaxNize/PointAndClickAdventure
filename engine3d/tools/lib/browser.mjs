@@ -41,9 +41,10 @@ export async function startServer() {
 export const launch = (args = []) => chromium.launch({ channel: process.env.SHOT_CHANNEL ?? "chromium", headless: true, args: ["--enable-webgpu-developer-features", ...args] });
 
 /** Ohne `width` gilt die Größe des Browserfensters. Öffnet eine Seite, sammelt Fehler und wartet, bis sie über `window.__k3d` bereit meldet. */
-export async function openPage(browser, url, { width, height, timeout = 60_000 }) {
+export async function openPage(browser, url, { width, height, timeout = 60_000, prepare = undefined }) {
   const page = await browser.newPage({ viewport: null, ...(width && { viewport: { width, height }, deviceScaleFactor: 1 }) });
   const errors = [], notes = [];
+  await prepare?.(page);
   page.on("console", (m) => {
     const text = m.text();
     if (m.type() === "error" || (m.type() === "warning" && GPU_WARNING.test(text))) errors.push(`Konsole: ${text}`);

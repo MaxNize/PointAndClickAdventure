@@ -4,6 +4,7 @@
 // `--server http://127.0.0.1:5173/` nimmt einen laufenden Server (GAME=hauptspiel npm run dev). `--query "gfx=…"`, `--size`, `--fps`, `--from`, `--to` (s, nur für den Film).
 // Am Ende steht, wie viele Programme die Grafik seit dem Klick neu gebaut hat. Jedes davon wäre im Spiel ein Ruckler.
 // Zum Zeigen: `--size 1920x1080 --rate 7M --query "gfx=output:1080p,upscale:native"`. `--rate` ist die Datenrate des Films.
+// `--ton eroeffnung.wav` schreibt dazu, was das Spiel hören lässt (nur mit `--film`, ton.mjs). Beides zusammen: `ffmpeg -i film.webm -i ton.wav -c:v copy film-mit-ton.webm`.
 // `--spalten`, `--breite`: Maße des Bogens. Nur zum Ansehen: Im Spiel läuft die Eröffnung immer in Echtzeit.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -11,14 +12,14 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 
 process.env.GAME = "hauptspiel";
-const { launch, openPage, startServer } = await import("../lib/browser.mjs");
+const { launch, openPage, startServer } = await import("../lib/browser.mjs"), { catchSound, saveSound } = await import("./ton.mjs");
 
 const text = (value) => ({ type: "string", default: value });
 const { values: o } = parseArgs({ options: {
-  at: text("1,6,11,14.5,18,22,25,27.6,29.4,31.5,35,38.5,41.5,44,46.4,48.4,50.5,54.5"), to: text(""), from: text("0"), film: text(""), bogen: text("bogen.jpg"), out: text("test-results/shots/eroeffnung"), size: text("1280x720"),
+  at: text("1,6,11,14.5,18,22,25,27.6,29.4,31.5,35,38.5,41.5,44,46.4,48.4,50.5,54.5"), to: text(""), from: text("0"), film: text(""), ton: text(""), bogen: text("bogen.jpg"), out: text("test-results/shots/eroeffnung"), size: text("1280x720"),
   fps: text("30"), rate: text("3300k"), server: text(""), query: text(""), spalten: text("3"), breite: text("480"), einzeln: { type: "boolean", default: false },
 } });
-const [width, height] = o.size.split("x").map(Number), step = 1 / Number(o.fps), out = path.resolve(o.out), times = o.at.split(",").map(Number), until = Number(o.to || Math.max(...times));
+const [width, height] = o.size.split("x").map(Number), step = 1 / Number(o.fps), out = path.resolve(o.out), times = o.at.split(",").map(Number), until = Number(o.to || Math.max(...times)), withSound = o.film && o.ton;
 
 /** Hält die eigene Schleife des Spiels an und zählt die Bilder von three selbst weiter, sonst zeichnete der Hauptpass kein zweites Mal. */
 function takeOver() {
@@ -27,9 +28,10 @@ function takeOver() {
   const device = window.__spiel.game.ctx.renderer.backend.device;
   window.__neu = 0;
   for (const make of device ? ["createRenderPipeline", "createRenderPipelineAsync"] : []) { const old = device[make].bind(device); device[make] = (d) => { window.__neu++; return old(d); }; }
+  let sound = 0;
   window.__schritte = async (count, dt) => {
     const { game } = window.__spiel, { renderer } = game.ctx;
-    for (let i = 0; i < count; i++) { await next(); renderer._nodes.nodeFrame.update(); renderer.info.reset(); game.step(dt); await renderer.backend.device?.queue.onSubmittedWorkDone(); }
+    for (let i = 0; i < count; i++) { await next(); renderer._nodes.nodeFrame.update(); renderer.info.reset(); game.step(dt); await window.__tonBis?.(sound += dt); await renderer.backend.device?.queue.onSubmittedWorkDone(); }
     await next(); await next();
   };
 }
@@ -65,7 +67,7 @@ async function sheet(browser, shots) {
 fs.mkdirSync(out, { recursive: true });
 const server = o.server ? undefined : await startServer(), browser = await launch();
 try {
-  const { page, errors, info } = await openPage(browser, `${server?.base ?? o.server}index.html?${o.query}`, { width, height, timeout: 180_000 });
+  const { page, errors, info } = await openPage(browser, `${server?.base ?? o.server}index.html?${o.query}`, { width, height, timeout: 180_000, prepare: withSound ? (p) => catchSound(p, until + 5) : undefined });
   if (info) {
     await page.locator('[data-testid="title-enter"]').waitFor({ timeout: 180_000 });
     await page.waitForTimeout(1500);
@@ -75,6 +77,7 @@ try {
     await page.mouse.move(width / 2, height / 2);
     const shots = await record(page);
     console.log(`Neue Programme seit dem Klick: ${await page.evaluate(() => window.__neu)}`);
+    if (withSound) await saveSound(page, path.join(out, o.ton), until);
     if (o.einzeln) for (const { at, image } of shots) fs.writeFileSync(path.join(out, `bild-${at}.jpg`), image);
     await sheet(browser, shots);
   }

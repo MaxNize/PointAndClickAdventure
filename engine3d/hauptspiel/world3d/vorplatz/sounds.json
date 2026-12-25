@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-box": { "when": { "flag": "vorplatz.box" }, "drives": [{ "do": "sound", "sound": "box-wechselt" }] }
+  },
+  "sounds": {
+    "wind": { "sound": "wind-weite", "gain": 0.8 },
+    "gras": { "sound": "gras-rauscht", "gain": 0.4 },
+    "incendium": { "sound": "glut-summt", "gain": 0.16 },
+    "boden": { "sound": "boden-kies", "gain": 0.5 },
+    "gefaehrt-kuehlt": { "sound": "gefaehrt-kuehlt", "gain": 1 },
+    "box-wechselt": { "sound": "box-wechselt", "gain": 0.8 },
+    "nehmen": { "sound": "nehmen", "gain": 0.6 },
+    "szene-streifen": { "sound": "gras-streift", "gain": 0.9 },
+    "szene-innen": { "sound": "gefaehrt-innen", "gain": 0.9 },
+    "szene-insekt": { "sound": "tritt-fern", "gain": 0.35 },
+    "szene-tritt": { "sound": "tritt-nah", "gain": 0.6 },
+    "szene-knarrt": { "sound": "gefaehrt-knarrt", "gain": 0.6 },
+    "szene-kniet": { "sound": "gefaehrt-kniet", "gain": 1 },
+    "szene-tuer": { "sound": "gefaehrt-tuer", "gain": 0.8 },
+    "szene-glocke": { "sound": "glocke-fern", "gain": 0.3 },
+    "szene-schrift": { "sound": "schrift-waechst", "gain": 0.8 }
+  }
+}

@@ -10,6 +10,7 @@ import type { WorldContext } from "../../world/context.ts";
 import { forecourt, ROOM } from "../forecourt/index.ts";
 import { heightAt } from "../forecourt/plan.ts";
 import { valueAt } from "../opening/ride.ts";
+import { createPartingSound } from "../sound/farewell.ts";
 import { boxShape, createGift, type Holder } from "./box.ts";
 import { createChapter, withoutUi } from "./chapter.ts";
 import { createGlide, poseOf, viewOf, type Glide } from "./glide.ts";
@@ -32,7 +33,7 @@ export function createGestures(ctx: WorldContext, room: string) {
 }
 
 function build(ctx: WorldContext, desk: Desk): SceneCamera {
-  const { camera, stage } = ctx, { state } = ctx.host.runtime, chapter = createChapter(), gestures = createGestures(ctx, ROOM), body = (key: string) => ctx.actor(key, ROOM)!.root;
+  const { camera, stage } = ctx, { state } = ctx.host.runtime, chapter = createChapter(), gestures = createGestures(ctx, ROOM), sound = createPartingSound(), body = (key: string) => ctx.actor(key, ROOM)!.root;
   const mesh = new Mesh(boxShape(), forecourt()!.material), gift = createGift(ctx, mesh, body(MOTHER), body(PLAYER));
   let claim: Claim | undefined, glide: Glide | undefined, shown: string | undefined, time = 0, since = 0, idle = 0, far = lengthOf(COMES), here = false;
   stage.room(ROOM).group.add(mesh);
@@ -94,14 +95,14 @@ function build(ctx: WorldContext, desk: Desk): SceneCamera {
       time += dt; since += dt;
       frame(now, dt);
       approach(dt, now);
-      if (now === LAST) { parting(); chapter.update(since); }
+      if (now === LAST) { parting(); chapter.update(since); sound.update(since, dt, camera.position); } else sound.leave();
       withoutUi(now === LAST);
       gift.update(dt, holder(), dt === 0);
       // In der Eröffnung sitzen beide noch im Gefährt, dann schwebte die Box allein über dem Platz.
       mesh.visible &&= body(MOTHER).visible;
     },
-    reset() { claim = shown = undefined; gestures.clear(); },
-    dispose() { offs.forEach((off) => off()); chapter.hide(); withoutUi(false); mesh.removeFromParent(); mesh.geometry.dispose(); },
+    reset() { sound.leave(); claim = shown = undefined; gestures.clear(); },
+    dispose() { sound.leave(); offs.forEach((off) => off()); chapter.hide(); withoutUi(false); mesh.removeFromParent(); mesh.geometry.dispose(); },
   };
 }
 
