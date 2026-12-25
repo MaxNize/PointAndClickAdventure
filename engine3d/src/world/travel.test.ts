@@ -109,7 +109,7 @@ test("FA-E-31: Zwei Wechsel, bevor der erste Raum steht: Es geht vom sichtbaren 
   assert.deepEqual([back.visible(), back.travel.active, back.host.held, back.log], [["werkstatt"], false, false, []]);
 });
 
-for (const [when, sec] of [["vor", 0.5], ["nach", 4]] as const) test(`FA-E-31: Beginnt ${when} der Schwelle der nächste Wechsel in einen Raum, der noch lädt, endet die Fahrt zuerst, und nur einer führt die Figur`, (t) => {
+for (const [when, sec] of [["vor", 0.5], ["nach", 4.5]] as const) test(`FA-E-31: Beginnt ${when} der Schwelle der nächste Wechsel in einen Raum, der noch lädt, endet die Fahrt zuerst, und nur einer führt die Figur`, (t) => {
   const game = play(t, "galerie", {}, ["galerie", "foyer"]), { host, travel, log } = game, { state } = host.runtime;
   game.go("foyer");
   const { x, y } = state.player, landed = game.stage.room("foyer").frame.toWorld([x, y]);

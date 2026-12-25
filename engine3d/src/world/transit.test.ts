@@ -51,3 +51,14 @@ for (const way of DOORS) for (const late of [0, 4]) test(`FA-E-31: ${way.from} �
   t.diagnostic(`${distance.toFixed(2)} m zu ${who}`);
   assert.ok(distance > MIN_FIGURE, `${distance.toFixed(2)} m zu ${who}`);
 });
+
+for (const way of DOORS.filter(({ to }) => to === "foyer")) test(`FA-E-31: ${way.from} → ${way.to}: Geht es sofort durch die nächste Tür weiter, die noch lädt, steht die Figur schon auf ihrem Platz`, (t) => {
+  const game = standing(t, way, false), { travel, actors, stage } = game, next = DOORS.find(({ from, to }) => from === way.to && to !== way.from)!, { x, y } = def(way.to).spawns[way.spawn]!;
+  game.go(way.to, way.spawn);
+  game.frame(STEP);
+  game.ready.splice(game.ready.indexOf(next.to), game.ready.includes(next.to) ? 1 : 0);
+  travel.start(way.to, next.to);
+  assert.ok(travel.waiting);
+  const place = stage.room(way.to).frame.toWorld([x, y]), { position } = actors.view("player", way.to)!.root;
+  assert.ok(Math.hypot(position.x - place.x, position.z - place.z) < 0.02, `${Math.hypot(position.x - place.x, position.z - place.z).toFixed(2)} m daneben`);
+});
