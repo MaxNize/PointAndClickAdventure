@@ -3,6 +3,7 @@ import { MeshBasicNodeMaterial, type Node, type Texture } from "three/webgpu";
 import { attribute, dFdx, dFdy, Fn, If, int, mix, normalWorld, positionWorld, pow, saturate, smoothstep, texture, vec2, vec3 } from "three/tsl";
 import { STEP } from "./academy/skin.ts";
 import { WEST, type Wall } from "./academy/wall.ts";
+import { CRAFT, type Craft } from "./craft.ts";
 import { as, type Air, type F, type V2, type V3 } from "./air.ts";
 import { FACE } from "./incendium.ts";
 import { STONE } from "./plan.ts";
@@ -10,7 +11,7 @@ import type { Shade } from "./shade.ts";
 import { WALL } from "./shapes.ts";
 import type { Soil } from "./soil/node.ts";
 
-export function landMaterial(air: Air, shade: Shade, soil: Soil, wall: Wall, face: Texture): MeshBasicNodeMaterial {
+export function landMaterial(air: Air, shade: Shade, soil: Soil, wall: Wall, craft: Craft, face: Texture): MeshBasicNodeMaterial {
   const m = new MeshBasicNodeMaterial(), look = attribute("look", "vec4") as unknown as Node<"vec4">, color = as<V3>(attribute("color", "vec3"));
   m.name = "aussen";
   m.colorNode = Fn(() => {
@@ -27,6 +28,8 @@ export function landMaterial(air: Air, shade: Shade, soil: Soil, wall: Wall, fac
       result.assign(mix(result, color.mul(1.2).add(air.amber.mul(pow(toward, 9)).mul(0.35)), as<F>(smoky.select(dense, 0))));
     }).ElseIf(look.x.greaterThan(0.5), () => {
       result.assign(air.haze(soil.node({ place, normal: as<V3>(normalWorld), at, dx, dy, toward, light, own: color, slab: as<F>(look.y) }), place));
+    }).ElseIf(look.x.greaterThan(WALL + STEP * (CRAFT.holz - 0.5)), () => {
+      result.assign(air.haze(craft({ place, normal: as<V3>(normalWorld.normalize()), across, down, way, toward, light, own: color, kind: as<F>(look.x), flame: as<F>(look.y), lay, dx: layX, dy: layY }), place, 0.22));
     }).ElseIf(look.x.greaterThan(WALL - STEP / 2), () => {
       result.assign(air.haze(wall({ place, normal: as<V3>(normalWorld.normalize()), way, toward, own: color, kind: as<F>(look.x), haze: as<F>(look.y), lay, dx: layX, dy: layY }), place, 0.22));
     }).ElseIf(look.x.greaterThan(0.2), () => {

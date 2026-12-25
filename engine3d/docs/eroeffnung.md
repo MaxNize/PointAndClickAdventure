@@ -133,6 +133,8 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 | `courses.ts` | Musterkarte: je Stoff eine Lage zu 12,8 m mit Neigung, Ton und Fugen. Sie wird mit der Entfernung von selbst glatt, deshalb flimmert nichts |
 | `wall.ts` | Licht: links warm vom Himmel um die Sonne, rechts kühl, von unten Schein der Wiese. Dazu Patina, Ruß an den Schloten, Moos und Nässe am Fuß |
 
+**Zaun und Laternen** (`forecourt/craft.ts`): Holz mit Maserung und Rissen, Gusseisen mit Narben und Rost, Glas mit Flamme. Holz und Eisen sind zwei weitere Lagen derselben Musterkarte, zehnmal feiner aufgelegt. `made()` färbt ein Bauteil. Wird ihm der Ort einer Flamme genannt, leuchtet sie es an, je näher, desto heller.
+
 **Boden** (`forecourt/soil/`): Die Sonne steht still, deshalb ist ihr Streiflicht samt Schatten jedes Steinchens in Karten eingerechnet (`fields.ts`, `raking`). Alle Karten entstehen beim Laden, in der Fahrt nichts mehr. Sie fragen Hunderttausende Punkte ab: Je Punkt keine Listen oder Objekte anlegen, und nur prüfen, was in Reichweite liegt (`wayAt`, `besideTrail`).
 
 | Datei | Inhalt |

@@ -13,14 +13,14 @@ test("FA-E-40: Quader, Schiefer und Blech sind an jedem Bauteil der Akademie gle
   let all = 0, wrong = 0;
   for (let i = 0; i < position!.count; i += 3) {
     const kind = Math.round((look!.getX(i) - WALL) / STEP);
-    if (kind < 0 || kind >= Object.keys(LAYER).length) continue;
+    if (kind < 0 || kind > LAYER.fels) continue;
     p.forEach((v, k) => v.fromBufferAttribute(position!, i + k));
     const area = a.subVectors(p[1]!, p[0]!).cross(b.subVectors(p[2]!, p[0]!)).length() / 2, [u, v] = [0, 1, 2].reduce<[number[], number[]]>((o, k) => [[...o[0], look!.getZ(i + k)], [...o[1], look!.getW(i + k)]], [[], []]);
     const laid = Math.abs((u![1]! - u![0]!) * (v![2]! - v![0]!) - (u![2]! - u![0]!) * (v![1]! - v![0]!)) / 2;
     found.add(kind); all += area;
     if (laid < area * 0.4 || laid > area * 2.5) wrong += area;
   }
-  assert.deepEqual([...found].sort(), Object.values(LAYER).sort());
+  assert.deepEqual([...found].sort(), [0, 1, 2, 3, 4]);
   assert.ok(wrong / all < 0.05, `${((100 * wrong) / all).toFixed(1)} % der Fläche verzerrt`);
 });
 

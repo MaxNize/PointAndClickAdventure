@@ -1,8 +1,10 @@
 // Akademie in Grau: über fünf Jahrhunderte gewachsen und als Umriss sofort zu erkennen. Links der hohe Sternenturm wie im
 // Storyboard, in der Mitte eine Kuppel in der Form eines Destillierhelms, deren Rohr sich zum alten Bergfried hinüberbiegt,
 // rechts die Werkstätten mit ihren Schornsteinen, dahinter weitere Reihen im Dunst. Alles auf Fels, ein Bogenweg führt zum Tor.
+import { BoxGeometry, CylinderGeometry } from "three/webgpu";
+import { made } from "../craft.ts";
 import { SCHOOL, type V3 } from "../plan.ts";
-import { box, join } from "../shapes.ts";
+import { join } from "../shapes.ts";
 import { arches, block, cone, crown, house, lancet, LIGHT, onRound, pane, pipe, post, ring, rock, rose, smoke, spire, STONE, turned, type Part } from "./kit.ts";
 
 /** Höhe des Felsens, auf dem die vorderen Gebäude stehen */
@@ -81,7 +83,7 @@ function behind(): Part[] {
 /** Fels unter den Mauern, Bogenweg mit Laternen vom Feld zum Tor */
 function ground(door: V3): Part[] {
   const rocks = ([[-27, 7, 9, 10, 7], [-14, 8, 12, 9.4, 7], [-1, 9, 8, 7.6, 6], [14, 9, 14, 10, 7], [31, 7, 12, 8.6, 8], [-36, 3, 8, 6, 7], [43, 3, 11, 6.4, 8], [5, 12, 9, 5.4, 6]] as const).map(([x, z, w, h, d], i) => rock([w, h, d], [x, -0.6, z], STONE.rock, i + 1));
-  const from: V3 = [-54, 5, 27], to: V3 = [door[0] - 1, HILL + 0.1, door[2] + 9.5], lamps = [0.12, 0.3, 0.48, 0.66, 0.84, 1].flatMap((k) => { const p = from.map((v, i) => v + (to[i]! - v) * k) as unknown as V3; return [post(0.09, 0.09, 2.2, p, STONE.keep, 5), box([0.42, 0.55, 0.42], [p[0], p[1] + 2.3, p[2]], LIGHT.lamp, 1.7)]; });
+  const from: V3 = [-54, 5, 27], to: V3 = [door[0] - 1, HILL + 0.1, door[2] + 9.5], lamps = [0.12, 0.3, 0.48, 0.66, 0.84, 1].flatMap((k) => { const p = from.map((v, i) => v + (to[i]! - v) * k) as unknown as V3; return [made(new CylinderGeometry(0.09, 0.09, 2.2, 5).translate(p[0], p[1] + 1.1, p[2]), "#2b2022", "eisen", [0.56, 2.2], [p[0], p[1] + 2.3, p[2]]), made(new BoxGeometry(0.42, 0.55, 0.42).translate(p[0], p[1] + 2.3, p[2]), LIGHT.lamp, "glas", [1, 1])]; });
   return [block([72, HILL, 26], [3, HILL / 2 - 0.2, -4], STONE.keep), ...rocks, arches(from, to, -2, 6, 3, STONE.keep), ...lamps];
 }
 

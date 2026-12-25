@@ -10,6 +10,7 @@ import { courseMap } from "./academy/courses.ts";
 import { createWall } from "./academy/wall.ts";
 import { createAir } from "./air.ts";
 import { createBelly, GROUND } from "./belly.ts";
+import { createCraft } from "./craft.ts";
 import { duskOn } from "./figures.ts";
 import { createGrass } from "./grass.ts";
 import { landMaterial } from "./land.ts";
@@ -60,7 +61,7 @@ function tidy({ group, targets }: StageRoom) {
 function build(ctx: WorldContext, room: StageRoom): Forecourt {
   const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade((ctx.renderer as { backend?: { isWebGLBackend?: boolean } }).backend?.isWebGLBackend === true);
   const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap(), courses: courseMap() }, soil = createSoil(air, maps);
-  const material = landMaterial(air, shade, soil, createWall(air, maps.courses, maps), maps.face), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome(), wayside(), distance()].map((g) => new Mesh(g, material)), sky = meshes[3]!, spires = createSpires(material);
+  const material = landMaterial(air, shade, soil, createWall(air, maps.courses, maps), createCraft(air, soil, maps.courses), maps.face), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome(), wayside(), distance()].map((g) => new Mesh(g, material)), sky = meshes[3]!, spires = createSpires(material);
   meshes.push(spires.mesh);
   const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
   let time = 0, far = NEAR_FAR;

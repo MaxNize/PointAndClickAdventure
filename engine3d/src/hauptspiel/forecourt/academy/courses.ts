@@ -1,4 +1,5 @@
-// Musterkarte der Akademie, fünf Lagen zu 12,8 m, kachelbar, 2,5 cm je Punkt: Quader, Ziegel, Schiefer, Kupferblech, Fels.
+// Musterkarte der Akademie, sieben Lagen zu 12,8 m, kachelbar, 2,5 cm je Punkt: Quader, Ziegel,
+// Schiefer, Kupferblech, Fels, dazu Holz und Gusseisen für Zaun und Laternen, die zehnmal feiner aufliegen (craft.ts).
 // Rot und Grün Neigung quer und nach oben, Blau Ton (0,5 ist unverändert), Alpha wie frei der Punkt liegt (0 tief in der Fuge).
 // Die Karte wird mit der Entfernung von selbst glatt, deshalb flimmert nichts.
 import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat } from "three/webgpu";
@@ -81,9 +82,26 @@ function shatter({ high, tone, open }: Sheet, nx: number, ny: number, { deep, le
 function fels(): Sheet {
   const sheet = blank(), bend = field(SIZE, SIZE, CELL, true);
   addNoise(bend, 11, 11, 0.3, 61); addNoise(bend, 37, 37, 0.1, 62);
-  shatter(sheet, 5, 6, { deep: 0.2, lean: 0.55, shade: 0.16, crack: 0.07, dark: 0.5 }, bend, 63);
-  shatter(sheet, 19, 19, { deep: 0.04, lean: 0.3, shade: 0.13, crack: 0.09, dark: 0.2 }, bend, 64);
+  shatter(sheet, 5, 6, { deep: 0.2, lean: 0.55, shade: 0.16, crack: 0.05, dark: 0.35 }, bend, 63);
+  shatter(sheet, 19, 19, { deep: 0.04, lean: 0.3, shade: 0.13, crack: 0.07, dark: 0.1 }, bend, 64);
   return rough(sheet, [[53, 0.03], [128, 0.014]], 0.08);
+}
+
+/** Verwittertes Holz, die Faser läuft nach oben: Maserung, helle Adern und lange Risse */
+function holz(): Sheet {
+  const sheet = blank(), { high, tone, open } = sheet, rift = field(SIZE, SIZE, CELL, true), bend = field(SIZE, SIZE, CELL, true);
+  for (const [nx, ny, amount] of [[29, 2, 0.1], [71, 4, 0.08], [160, 9, 0.04]] as const) { addNoise(high, nx, ny, amount, nx); addNoise(tone, nx, ny, amount * 3, nx + 1); }
+  addNoise(rift, 19, 3, 1, 71); addNoise(bend, 5, 6, 1, 72);
+  for (let i = 0; i < SIZE * SIZE; i++) { const crack = clamp(1 - Math.abs(rift.v[i]!) / 0.09) * clamp(bend.v[i]! * 3); high.v[i]! -= 0.2 * crack; open[i] = 1 - 0.8 * crack; tone.v[i]! += 0.25 * bend.v[i]! - 0.4 * crack; }
+  return sheet;
+}
+/** Gusseisen: narbige Haut. `open` ist hier der Rost: 1 blank, 0 zerfressen */
+function eisen(): Sheet {
+  const sheet = blank(), { high, tone, open } = sheet, spread = field(SIZE, SIZE, CELL, true);
+  for (const [n, amount] of [[9, 0.6], [23, 0.45], [67, 0.3]] as const) addNoise(spread, n, n, amount, n + 80);
+  for (const [n, amount] of [[41, 0.07], [101, 0.05], [190, 0.03]] as const) { addNoise(high, n, n, amount, n); addNoise(tone, n, n, amount * 3, n + 1); }
+  for (let i = 0; i < SIZE * SIZE; i++) { open[i] = clamp(0.62 - spread.v[i]!); high.v[i]! += 0.05 * clamp(spread.v[i]! * 3); }
+  return sheet;
 }
 
 function write({ high, tone, open }: Sheet, data: Uint8Array): void {
@@ -95,7 +113,7 @@ function write({ high, tone, open }: Sheet, data: Uint8Array): void {
   }
 }
 export function courseMap(): DataArrayTexture {
-  const bytes = SIZE * SIZE * 4, sheets = { quader, ziegel, schiefer, kupfer, fels }, names = Object.keys(LAYER) as (keyof typeof LAYER)[], data = new Uint8Array(bytes * names.length);
+  const bytes = SIZE * SIZE * 4, sheets = { quader, ziegel, schiefer, kupfer, fels, holz, eisen }, names = Object.keys(LAYER) as (keyof typeof LAYER)[], data = new Uint8Array(bytes * names.length);
   for (const name of names) write(sheets[name](), data.subarray(bytes * LAYER[name], bytes * (LAYER[name] + 1)));
   const map = new DataArrayTexture(data, SIZE, SIZE, names.length);
   map.format = RGBAFormat;

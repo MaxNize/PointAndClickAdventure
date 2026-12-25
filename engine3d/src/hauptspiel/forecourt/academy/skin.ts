@@ -7,7 +7,7 @@ import { dress, SOLID, WALL } from "../shapes.ts";
 /** Stein je Bauzeit. Weiter hinten steht mehr Abendluft davor. */
 export const STONE = { keep: "#24161b", gothic: "#1b1015", copper: "#2f1a17", brick: "#2b1613", roof: "#150c11", rock: "#160d10", second: "#38222a", third: "#573432", last: "#7a4a3e" } as const;
 /** Lagen der Musterkarte */
-export const LAYER = { quader: 0, ziegel: 1, schiefer: 2, kupfer: 3, fels: 4 } as const;
+export const LAYER = { quader: 0, ziegel: 1, schiefer: 2, kupfer: 3, fels: 4, holz: 5, eisen: 6 } as const;
 export type Layer = (typeof LAYER)[keyof typeof LAYER];
 /** Schritt in `look.x` von Stoff zu Stoff */
 export const STEP = 0.01;
@@ -48,7 +48,9 @@ export function clad(source: BufferGeometry, color: string, lay: Lay, roof = fal
   for (let i = 0; i < position!.count; i += 3) {
     spots.forEach((p, k) => p.fromBufferAttribute(position!, i + k));
     n.subVectors(spots[1], spots[0]).cross(a.subVectors(spots[2], spots[0])).normalize();
-    lay(spots, n).forEach(([u, v], k) => { look!.setZ(i + k, u); look!.setW(i + k, v); });
+    // Die Giebelwand unter dem Dach ist gemauert.
+    const gable = roof && skin.roof === LAYER.schiefer && lay === flat && Math.abs(n.y) < 0.05;
+    lay(spots, n).forEach(([u, v], k) => { look!.setZ(i + k, u); look!.setW(i + k, v); if (gable) look!.setX(i + k, WALL + STEP * LAYER.quader); });
   }
   return g;
 }

@@ -17,7 +17,7 @@ export type WallSpot = { place: V3; normal: V3; way: V3; toward: F; own: V3; kin
 export const WEST = as<V3>(normalize(vec3(-0.8, 0.16, -0.32)));
 
 export function createWall(air: Air, courses: DataArrayTexture, { crumb }: Pick<SoilMaps, "crumb">) {
-  const moss = tone("#2c2a12"), patina = tone("#3f5a4a"), hewn = tone("#4a3230"), bare = tone("#4a3a30"), soot = tone("#0c0709");
+  const moss = tone("#2c2a12"), patina = tone("#3f5a4a"), hewn = tone("#4a3230"), bare = tone("#3d2c27"), soot = tone("#0c0709");
   const west = WEST, east = normalize(vec3(0.75, 0.25, 0.5));
 
   return ({ place, normal, way, toward, own, kind, haze, lay, dx, dy }: WallSpot): V3 => {
@@ -34,15 +34,15 @@ export function createWall(air: Air, courses: DataArrayTexture, { crumb }: Pick<
     const damp = as<F>(smoothstep(15, 1, up.add(broad.g.sub(0.5).mul(16))).mul(near)).toVar(), sooty = as<F>(brick.mul(smoothstep(13, 27, up.add(run.sub(0.5).mul(9)))));
     const green = as<F>(copper.mul(saturate(run.mul(1.5).sub(0.32).add(skin.b.sub(0.5)).add(n.y.mul(0.3))))), mossy = as<F>(saturate(damp.mul(smoothstep(0.45, 0.75, broad.g.add(n.y.mul(0.35))))).mul(copper.oneMinus()));
     const quarry = as<V3>(mix(mix(own, hewn, as<F>(is(LAYER.quader).mul(near).mul(0.42))), bare, crag.mul(0.6)));
-    const base = as<V3>(mix(mix(mix(quarry, patina.mul(0.42), green.mul(0.75)), moss, mossy.mul(crag.mul(-0.3).add(0.6))), soot, sooty.mul(0.8))).mul(stone).mul(grain).mul(old).mul(wet).mul(damp.mul(0.4).oneMinus()).toVar();
+    const base = as<V3>(mix(mix(mix(quarry, patina.mul(0.42), green.mul(0.75)), moss, mossy.mul(crag.mul(-0.3).add(0.6))), soot, sooty.mul(0.8))).mul(stone).mul(grain).mul(old).mul(wet).mul(damp.mul(0.25).oneMinus()).toVar();
     // Licht
-    const glow = as<F>(pow(saturate(n.dot(west).mul(0.62).add(0.38)), 2)).toVar(), sun = as<F>(saturate(n.dot(air.sun).div(SUN[1]).mul(0.4))), high = as<F>(smoothstep(2, 34, up).mul(0.65).add(0.35));
-    const sky = vec3(0.8, 0.52, 0.62).mul(near.mul(0.5).add(0.5)).mul(n.y.mul(0.5).add(0.72)).mul(open), cool = vec3(0.34, 0.3, 0.62).mul(near).mul(saturate(n.dot(east))).mul(open), warm = vec3(3.4, 1.7, 0.72).mul(glow.mul(near.mul(1.35).add(0.2)).add(sun.mul(2))).mul(high).mul(open), meadow = vec3(0.7, 0.36, 0.14).mul(n.y.oneMinus().mul(0.5)).mul(exp(up.div(-13)));
+    const glow = as<F>(pow(saturate(n.dot(west).mul(0.62).add(0.38)), 2)).toVar(), sun = as<F>(saturate(n.dot(air.sun).div(SUN[1]).mul(0.4))), high = as<F>(smoothstep(2, 34, up).mul(0.45).add(0.55).max(crag));
+    const sky = vec3(0.8, 0.52, 0.62).mul(crag.mul(-0.4).add(1)).mul(near.mul(0.5).add(0.5)).mul(n.y.mul(0.5).add(0.72)).mul(open), cool = vec3(0.34, 0.3, 0.62).mul(near).mul(saturate(n.dot(east))).mul(open), warm = vec3(3.4, 1.7, 0.72).mul(glow.mul(near.mul(1.35).add(0.2)).mul(crag.mul(0.1).add(1)).add(sun.mul(2))).mul(high).mul(open), meadow = vec3(0.7, 0.36, 0.14).mul(n.y.oneMinus().mul(0.5)).mul(exp(up.div(-13)));
     // Glatter Schiefer und Kupferblech spiegeln den hellen Himmel, Stein nur am Rand
     const shine = as<F>(pow(saturate(as<V3>(reflect(way, n)).dot(west)), 7).mul(copper.mul(0.13).add(slate.mul(0.05))).mul(open).mul(stone)), rim = as<F>(pow(saturate(n.dot(way).add(1)), 3).mul(pow(toward, 3)).mul(open).mul(crag.mul(0.6).oneMinus()));
     const lit = base.mul(as<V3>(sky.add(cool).add(warm).add(meadow))).add(air.amber.mul(rim.mul(0.4).add(shine).mul(near.mul(0.5).add(0.5))));
     // Unten steht Abenddunst vor den Mauern.
-    const low = as<F>(exp(up.max(0).div(-6)).mul(0.24));
+    const low = as<F>(exp(up.max(0).div(-5)).mul(0.17));
     return as<V3>(mix(lit, air.glow(as<V3>(normalize(vec3(way.x, 0.012, way.z))), 0.1).mul(0.24), low));
   };
 }
