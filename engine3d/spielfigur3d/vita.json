@@ -1637,6 +1637,23 @@
             }
           ],
           "use": [{ "type": "say", "text": "Ich fasse nichts an, was glüht. Das ist meine einzige feste Regel." }],
+          "take": [
+            {
+              "type": "if",
+              "cond": { "flag": "maschinenraum.splitter" },
+              "then": [{ "type": "say", "text": "Nur noch Kohle. Einen Splitter gibt es je Kessel nur einmal." }],
+              "else": [
+                { "type": "addItem", "item": "splitter" },
+                { "type": "setFlag", "flag": "maschinenraum.splitter" },
+                { "type": "say", "text": "Vor dem Kessel liegt ein Splitter. Kalt. Meine Regel gilt also noch." },
+                {
+                  "type": "say",
+                  "speaker": "kolben",
+                  "text": "Der bekommt ein eigenes Feld. Fürs Inventar ist er sich zu fein, fürs Kombinieren auch."
+                }
+              ]
+            }
+          ],
           "talk": [
             { "type": "say", "text": "Hallo, Kessel." },
             {

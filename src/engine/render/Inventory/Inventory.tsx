@@ -1,11 +1,12 @@
 // Inventar-Anzeige (FA-G-10): ein Eintrag je Gegenstand im Inventar mit seinem Icon, dem Namen als zugänglichem Text
 // und der Anzahl ab 2. Liegt außerhalb des Raum-SVG. Der Bestand kommt aus dem Kern (`inventorySource`), React zeichnet
-// nur. Rechtsklick auf einen Eintrag (Ansehen, Kombinieren, Benutzen: FA-E-14, FA-E-15) dockt über
+// nur. Splitter stehen mit ihrer Anzahl in einem eigenen Feld daneben, nicht in der Liste (FA-G-16). Rechtsklick auf einen Eintrag (Ansehen, Kombinieren, Benutzen: FA-E-14, FA-E-15) dockt über
 // `onItemContextMenu` an, `held` markiert den Gegenstand in der Hand (`render/ItemActions/`).
 import { useLayoutEffect, useMemo, useRef, useSyncExternalStore, type MouseEvent } from "react";
 import type { ContentIndex, ItemEntry } from "../../core/content/load.ts";
+import { isSplitter } from "../../core/interaction/items/held.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
-import { inventorySource } from "./inventorySource.ts";
+import { inventorySource, type InventoryEntry } from "./inventorySource.ts";
 import { buildItemIcon } from "./itemIcon.ts";
 import "./inventory.css";
 
@@ -29,12 +30,21 @@ export function Inventory({ runtime, ...rest }: Props) {
 function InventoryList({ runtime, content, onItemContextMenu, held }: Props & { runtime: Runtime }) {
   const source = useMemo(() => inventorySource(runtime), [runtime]);
   const entries = useSyncExternalStore(source.subscribe, source.getSnapshot);
+  const slot = ({ item, count }: InventoryEntry) => (
+    <Entry key={item} item={item} count={count} entry={content.items.get(item)} onContextMenu={onItemContextMenu} held={item === held} />
+  );
+  const splitters = entries.filter((e) => isSplitter(content, e.item));
   return (
-    <ul className="inventory" aria-label="Inventar" data-testid="inventory">
-      {entries.map(({ item, count }) => (
-        <Entry key={item} item={item} count={count} entry={content.items.get(item)} onContextMenu={onItemContextMenu} held={item === held} />
-      ))}
-    </ul>
+    <>
+      <ul className="inventory" aria-label="Inventar" data-testid="inventory">
+        {entries.filter((e) => !splitters.includes(e)).map(slot)}
+      </ul>
+      {splitters.length > 0 && (
+        <ul className="inventory inventory--splitter" aria-label="Splitter" data-testid="splitter">
+          {splitters.map(slot)}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -60,7 +70,7 @@ function Entry({ item, count, entry, onContextMenu, held }: EntryProps) {
     >
       <span ref={host} className="inventory__icon" />
       <span className="inventory__name">{name}</span>
-      {count > 1 && <span className="inventory__count">{count}</span>}
+      {(count > 1 || entry?.def.type === "splitter") && <span className="inventory__count">{count}</span>}
     </li>
   );
 }

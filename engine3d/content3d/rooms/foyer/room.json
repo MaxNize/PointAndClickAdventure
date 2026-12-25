@@ -586,6 +586,9 @@
         "talk": [{ "type": "startDialog", "dialog": "vita-foyer" }]
       },
       "give": {
+        "splitter": [
+          { "type": "say", "speaker": "vita", "text": "Behalte ihn lieber. So etwas findet man kein zweites Mal." }
+        ],
         "funkenpulver": [
           {
             "type": "say",

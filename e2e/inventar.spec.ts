@@ -99,3 +99,25 @@ test("FA-G-07: Erhalt über der Höchstmenge wird abgelehnt, Bestand = maxCount,
   await expect(entry(page, "kugel")).toHaveAttribute("data-count", "1");
   await expect(page.locator('svg[data-room] > g[data-actor="gegenstand-kugel"]')).toHaveCount(1);
 });
+
+test("FA-G-16: Nach Erhalt von 2 Splittern zeigt die Anzeige 2, das Inventar 0 Einträge", async ({ page }) => {
+  const field = page.getByTestId("splitter"), splitter = field.locator('[data-inventory-item="splitter"]');
+  await expect(field, "ohne Splitter steht dort nichts").toHaveCount(0);
+  await run(page, [add("splitter")]);
+  await expect(splitter.locator(".inventory__count"), "die Anzahl steht auch bei 1").toHaveText("1");
+  await run(page, [add("splitter")]);
+  await expect(splitter.locator(".inventory__count")).toHaveText("2");
+  await expect(entries(page)).toHaveCount(0);
+
+  await run(page, [add("trank"), add("kugel")]);
+  await expect(entries(page)).toHaveCount(2);
+  await splitter.click({ button: "right" });
+  const labels = page.getByTestId("context-menu").getByRole("menuitem");
+  await expect(labels, "gleiches Menü, ohne Kombinieren").toHaveText(["Ansehen", "Benutzen mit …"]);
+  await labels.filter({ hasText: "Benutzen" }).click();
+  await expect(splitter).toHaveAttribute("data-held", "true");
+  await page.keyboard.press("Escape");
+
+  await run(page, [remove("splitter"), remove("splitter")]);
+  await expect(field).toHaveCount(0);
+});
