@@ -1,6 +1,6 @@
 // Material für alles, was im Raum steht: nimmt gebackenes Licht an (render/baked). Als Aufsatz auf eine Materialklasse,
 // damit auch MeshPhysicalNodeMaterial (Samt) ihn nutzen kann.
-import { EnvironmentNode, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Material, type Node, type NodeMaterial } from "three/webgpu";
+import { EnvironmentNode, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Light, type Material, type Node, type NodeMaterial } from "three/webgpu";
 import { diffuseContribution, float, luminance, metalness, normalView, positionViewDirection, sheen, sheenRoughness, uniform, vec3 } from "three/tsl";
 import type { BakedLight } from "../render/baked/sample.ts";
 import { answerDark } from "./night.ts";
@@ -17,7 +17,7 @@ export type RoomLit = {
 type Tone = (radiance: Node<"vec3">) => Node<"vec3">;
 type Var = Node<"vec3"> & { addAssign(n: unknown): void; mulAssign(n: unknown): void };
 type Lights = { directDiffuse: Var; directSpecular: Var; indirectDiffuse: Var };
-type Model = { indirectDiffuse(builder: Builder): void; direct(input: { lightDirection: Node; lightColor: Node; reflectedLight: Partial<Lights> }, builder: Builder): void; totalScatteringDielectric: Node<"vec3">; sheen: boolean; sheenSpecularIndirect: Var | null };
+type Model = { indirectDiffuse(builder: Builder): void; direct(input: { lightDirection: Node; lightColor: Node; lightNode?: { light: Light }; reflectedLight: Partial<Lights> }, builder: Builder): void; totalScatteringDielectric: Node<"vec3">; sheen: boolean; sheenSpecularIndirect: Var | null };
 type Builder = { context: { irradiance: Var; ambientOcclusion: Node<"float">; reflectedLight: Lights } };
 type LightingModel = ReturnType<NodeMaterial["setupLightingModel"]>;
 type Setup = { setupLightingModel(builder: unknown): Model; setupEnvironment(builder: unknown): (Node & { envNode?: Node }) | null };
@@ -72,13 +72,16 @@ export function withBakedLight<C extends new (...args: any[]) => NodeMaterial>(B
     /** Dasselbe für die Farbe jeder Lampe */
     lampAnswer?: (color: Node<"vec3">) => Node<"vec3">;
 
+    /** Lampen, die dieses Material nicht kennt. Steht beim Übersetzen fest und spart ihre Rechnung ganz. */
+    ignores?: (light: Light) => boolean;
+
     /** Nur Figuren: gemalte Verdeckung für die dunkle Lichtantwort mit Stufen (night.ts) */
     nightAo: Node<"float"> | null = null;
 
     /** Färbt die Spiegelung des Raums um (library.ts: `changing`). Nur mit gebackenem Licht. */
     mirrorTone?: Tone;
     /** Auch die Kopie zum Ausblenden (features/director/fade.ts) braucht sie. */
-    override copy(source: Material): this { super.copy(source as never); const { mirrorTone, lampAnswer } = source as this; if (mirrorTone) this.mirrorTone = mirrorTone; if (mirrorTone && lampAnswer) this.lampAnswer = lampAnswer; return this; }
+    override copy(source: Material): this { super.copy(source as never); const { mirrorTone, lampAnswer, ignores } = source as this; if (ignores) this.ignores = ignores; if (mirrorTone) this.mirrorTone = mirrorTone; if ((mirrorTone || ignores) && lampAnswer) this.lampAnswer = lampAnswer; return this; }
 
     /** Eigene Methode, damit Prüfung und Messung sie austauschen können (e2e/lamps.ts, tools/bench/hauptpass.mjs). */
     limitLamps(model: LightingModel): void { skipLamps(model); }
@@ -89,7 +92,7 @@ export function withBakedLight<C extends new (...args: any[]) => NodeMaterial>(B
     }
 
     setupLightingModel(builder?: unknown): LightingModel {
-      const model = (super.setupLightingModel as unknown as Setup["setupLightingModel"]).call(this, builder), { bakedNode, answer, lampAnswer } = this;
+      const model = (super.setupLightingModel as unknown as Setup["setupLightingModel"]).call(this, builder), { bakedNode, answer, lampAnswer, ignores } = this;
       if (answer) {
         const plain = model.indirectDiffuse.bind(model);
         model.indirectDiffuse = (b) => { (b.context.irradiance as Var & { assign(n: unknown): void }).assign(answer(b.context.irradiance)); plain(b); };
@@ -97,6 +100,10 @@ export function withBakedLight<C extends new (...args: any[]) => NodeMaterial>(B
       if (lampAnswer) {
         const plain = model.direct.bind(model);
         model.direct = (input, b) => { plain({ ...input, lightColor: lampAnswer(input.lightColor as Node<"vec3">) }, b); };
+      }
+      if (ignores) {
+        const plain = model.direct.bind(model);
+        model.direct = (input, b) => { if (!input.lightNode || !ignores(input.lightNode.light)) plain(input, b); };
       }
       if (this.nightAo) answerDark(model, this.nightAo);
       this.limitLamps(model as unknown as LightingModel); // zuletzt: Was `lampAnswer` und `answerDark` rechnen, gehört mit in den Zweig

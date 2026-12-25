@@ -11,7 +11,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/index.ts` | Ablauf: Titel, Gefährt, Kamera, Übergabe |
 | `opening/steer.ts` | Zeit, Überspringen, „Bewegung verringern“, Blick zur Maus |
 | `opening/card.ts` | Zitat, Linie, Ortsschild, Hinweis und Blende über dem Bild |
-| `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren. Sie teilen sich deren `userData`, sonst rechnet das Figurenlicht falsche Farben. Die Unterschenkel schrumpfen ins Knie, sonst hingen die Füße unter dem Rumpf |
+| `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren. Sie behalten deren `userData`, sonst rechnet das Figurenlicht falsche Farben. Nur ihre Stufe (`known`) ist die mittlere: hinter der Scheibe fast schwarz mit warmem Saum. Umhang und Korb fehlen im Sitzen, gerafft lägen sie als heller Stoff im Schoß. Die Unterschenkel schrumpfen ins Knie, sonst hingen die Füße unter dem Rumpf |
 | `opening/tread.ts` | Stoß im Bild, wenn ein Fuß nahe der Linse aufsetzt |
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
 | `farewell/` | Abschied, Kapitelname, Ankunft im Zimmer, siehe unten |
@@ -131,7 +131,7 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 | `prints.ts` | Abdrücke des Gefährts. Es läuft beim Laden einmal in Gedanken, jeder Schritt steht samt Uhrzeit in der Karte. Der Boden zeigt ihn erst, wenn der Fuß aufgesetzt hat, auch nach dem Überspringen |
 | `node.ts` | setzt alles im Programm der Kulisse zusammen, dazu das warme Licht der Laterne am Gefährt |
 
-**Weg** (`wayside.ts`): Trittplatten, Wegstein, gebrochene Feldsteine, Geländer und 15 Laternen bis zum Fuß der Bogenbrücke. Die Normalen der Geländerstangen blicken zum Platz: Sie laufen fast in Blickrichtung und wären im Gegenlicht sonst ganz hell. Er folgt der Linie, auf der Gutta kommt und geht. Das Gras weicht ihm aus (`maps.ts`).
+**Weg** (`wayside.ts`): Trittplatten, Wegstein, Feldsteine aus Bruchebenen mit abgeschlagenen Kanten (`boulder.ts`), ihr Korn kommt aus der Krume des Bodens (`stone` in `soil/node.ts`). Dazu Geländer und 15 Laternen bis zum Fuß der Bogenbrücke. Die Normalen der Geländerstangen blicken zum Platz: Sie laufen fast in Blickrichtung und wären im Gegenlicht sonst ganz hell. Er folgt der Linie, auf der Gutta kommt und geht. Das Gras weicht ihm aus (`maps.ts`).
 
 **Incendium** (`incendium.ts`): Körper aus Bruchebenen und schrägen Schichten, darauf eine Karte der Vorderseite mit den Rissen (`CRACKS`). Kein Riss schließt eine Zelle, sonst wirkt der Stein wie ein Panzer. Nichts daran bewegt sich.
 

@@ -1,7 +1,7 @@
 // Cura und Vita im Gefährt: Nichts von ihnen hängt unter dem Rumpf, und sie behalten das Licht ihrer Vorbilder.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Bone, Color, Group, Mesh, Vector3 } from "three/webgpu";
+import { Bone, BufferAttribute, BufferGeometry, Color, Group, Mesh, Skeleton, SkinnedMesh, Vector3 } from "three/webgpu";
 import { belly, SEATS } from "../../../assets-src/gefaehrt/masse.ts";
 import { seat } from "./seated.ts";
 
@@ -31,5 +31,27 @@ test("FA-E-40: Wer sitzt, trägt dieselben Angaben wie sein Vorbild, sonst wird 
   const { root, mesh } = figure(), seated = seat(root, new Group(), 14), found: unknown[] = [];
   seated.root.traverse((o) => { if ((o as Mesh).isMesh) found.push(o.userData); });
   assert.equal(found.length, 1);
-  assert.equal(found[0], mesh.userData);
+  const [own] = found as (typeof mesh.userData)[];
+  assert.equal(own!.figure.soul, mesh.userData.figure.soul);
+  assert.equal(own!.tone, 0.4);
+  // Hinter der Scheibe dunkler, das Vorbild auf dem Platz bleibt, wie es ist
+  assert.deepEqual([own!.figure.known, mesh.userData.figure.known], [1, 2]);
+});
+
+test("FA-E-40: Im Sitzen fehlen Umhang und Korb, die Bluse und das Vorbild bleiben ganz", () => {
+  const root = new Group(), bones = ["chest", "umhang_1", "prop_r"].map((name) => { const b = new Bone(); b.name = name; root.add(b); return b; }), g = new BufferGeometry();
+  // Vier Dreiecke: Bluse, Umhang, Korb, und eines am Übergang von der Bluse zum Umhang
+  const on = [0, 0, 0, 1, 1, 1, 2, 2, 2, 0, 1, 1];
+  g.setAttribute("position", new BufferAttribute(new Float32Array(36), 3));
+  g.setAttribute("skinIndex", new BufferAttribute(new Uint16Array(on.flatMap((b) => [0, b, 0, 0])), 4));
+  g.setAttribute("skinWeight", new BufferAttribute(new Float32Array(on.flatMap(() => [0.3, 0.7, 0, 0])), 4));
+  g.setIndex(on.map((_, i) => i));
+  const mesh = new SkinnedMesh(g);
+  root.add(mesh);
+  mesh.bind(new Skeleton(bones));
+  let own: SkinnedMesh | undefined;
+  seat(root, new Group(), 14).root.traverse((o) => { if ((o as SkinnedMesh).isSkinnedMesh) own = o as SkinnedMesh; });
+  assert.deepEqual([...own!.geometry.index!.array], [0, 1, 2, 9, 10, 11]);
+  assert.equal(own!.geometry.attributes.position, g.attributes.position, "dieselben Ecken, kein zweiter Speicher");
+  assert.equal(mesh.geometry.index!.count, 12);
 });
