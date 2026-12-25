@@ -17,5 +17,8 @@
       "prints": 40
     }
   },
-  "signals": { "abend": { "when": { "flag": "tag.abend" }, "drives": [ { "do": "mood", "mood": "mondlicht", "ms": 1200 } ] } }
+  "signals": {
+    "abend": { "when": { "flag": "tag.abend" }, "drives": [ { "do": "mood", "mood": "mondlicht", "ms": 1200 } ] },
+    "splitterweg": { "when": { "flag": "szene.korridor-abend" }, "drives": [ { "do": "mood", "mood": "splitterweg", "ms": 1200 } ] }
+  }
 }

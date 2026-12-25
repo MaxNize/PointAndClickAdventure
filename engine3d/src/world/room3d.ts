@@ -66,7 +66,7 @@ function composeRoom(id: string, paths: string[], files: Readonly<Record<string,
         for (const c of taken) issues.push({ level: "error", code: "room3d.duplicate-key", file, path: c, message: `steht schon in ${origins.get(c)}. Jeder Schlüssel gehört genau einer Datei` });
         if (taken.length) continue;
         for (const c of claims) origins.set(c, file);
-        sections[section][name] = { ...sections[section][name], ...value };
+        sections[section][name] = Array.isArray(value) ? value as never : { ...sections[section][name], ...value };
       }
     }
   };
@@ -84,7 +84,7 @@ function composeRoom(id: string, paths: string[], files: Readonly<Record<string,
     issues.push({ level: "error", code: "room3d.hotspot-unknown", file, path: `hotspots.${name}`, message: `${baseFile} kennt diesen Hotspot nicht. ${suggest(name, Object.keys(base.data.hotspots ?? {}))}` });
     delete sections.hotspots[name];
   }
-  const room = { schemaVersion, id, frame, assets, doors, passages, ...(annex && { annex }), ...sections, ...single } as Room3D;
+  const room = { schemaVersion, id, frame, assets, doors, passages, ...(annex && { annex }), ...sections, ...single } as unknown as Room3D;
   issues.push(...annexIssues(room, origins, baseFile), ...openIssues(room, baseFile));
   return { room, origins };
 }

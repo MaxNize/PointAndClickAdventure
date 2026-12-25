@@ -88,7 +88,7 @@ function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMa
     return o ? [o] : [];
   });
   const drives = createRoomDrives(world, def, onHit, (asset, clip) => placed.get(asset)?.clips.find((c) => c.name === clip)?.duration);
-  const move = createDriveTarget(drives, node), play = createClipPlayer(drives.clips, (a) => placed.get(a));
+  const move = createDriveTarget(drives, node, world.covers), play = createClipPlayer(drives.clips, (a) => placed.get(a));
   const material = (name: MaterialName, mesh: Mesh): Material => {
     const foreign = between.seatOf(mesh);
     if (foreign) borrowed.push({ mesh, material: mesh.material });

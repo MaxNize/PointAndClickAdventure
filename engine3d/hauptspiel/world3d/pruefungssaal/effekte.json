@@ -1,5 +1,11 @@
 {
   "schemaVersion": 1,
+  "covers": {
+    "aussicht": [
+      "part:aussicht-tag", "part:aussicht-1", "part:aussicht-2", "part:aussicht-3", "part:aussicht-4",
+      "part:aussicht-5", "part:aussicht-6", "part:aussicht-7", "part:aussicht-daemmerung"
+    ]
+  },
   "liquids": {
     "klaerwasser": { "node": "pivot:klaerwasser-trank", "shape": "schnitt", "fill": 0.42, "slosh": { "hz": 1.7, "damping": 0.09, "max": 17 } },
     "bindeleim": { "node": "pivot:bindeleim-trank", "shape": "schnitt", "fill": 0.4, "slosh": { "hz": 1.1, "damping": 0.38, "max": 9 } }

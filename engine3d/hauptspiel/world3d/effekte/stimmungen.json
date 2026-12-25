@@ -21,6 +21,14 @@
       "contrast": 1.06,
       "saturation": 0.92
     },
+    "splitterweg": {
+      "tint": "#eaf2f0",
+      "shadows": "#8a9cf0",
+      "exposure": 0.86,
+      "contrast": 1.14,
+      "saturation": 1,
+      "keep": { "color": "#8dffbd", "width": 60 }
+    },
     "zimmer-abend": { "shadows": "#b0a8f0", "lights": "#ffe6c4", "exposure": 1, "contrast": 1.06, "saturation": 0.95 },
     "ausklang": { "shadows": "#9a90e8", "lights": "#ffd9a0", "exposure": 0.004, "contrast": 1.25, "saturation": 0.8 }
   },
