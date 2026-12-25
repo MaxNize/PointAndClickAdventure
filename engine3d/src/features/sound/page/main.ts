@@ -2,13 +2,15 @@
 import { composeRooms } from "../../../world/room3d.ts";
 import { readWorldFiles } from "../../../world/worldFiles.ts";
 import { createBank } from "../bank.ts";
-import { BLOCKS, isLooping, type BlockKind, type Clip } from "../blocks/index.ts";
+import { BLOCKS, isLooping, renderBlock, type BlockKind, type Clip } from "../blocks/index.ts";
 import { planRoom } from "../cues.ts";
 import { createMixer, type Mixer, type Voice } from "../mixer.ts";
 import { loudness } from "../store.ts";
 import { measureRoom, type RoomLevel } from "./measure.ts";
 import { draw } from "./picture.ts";
+import { record } from "./record.ts";
 import { hitsOf, NEW, sceneSeconds, SCENES } from "./scenes.ts";
+import { TAKES, type Take } from "./takes.ts";
 
 const GROUPS: [BlockKind, string][] = [["music", "Musik"], ["loop", "Dauerklänge"], ["hit", "Einzelne Geräusche"], ["floor", "Schritte"], ["hall", "Nachhall"]];
 const $ = (id: string) => document.getElementById(id)!;
@@ -20,6 +22,13 @@ const el = <K extends "div" | "h2" | "b" | "small" | "button" | "canvas" | "inpu
   return e;
 };
 const bank = createBank(), { rooms } = composeRooms(readWorldFiles());
+// Die Seite zeigt das gewählte Spiel (`npm run spiel -- hauptspiel`), Abläufe der anderen Spiele lässt sie weg.
+const scenes = SCENES.filter((s) => rooms.has(s.room)), takes = TAKES.filter((t) => rooms.has(t.room)), rendered = new Map<string, Clip>();
+const recordTake = (take: Take) => record(take, rooms.get(take.room)!.room, (name, n) => {
+  const variant = n % (BLOCKS[name]?.variants ?? 1), id = `${name}/${variant}`, clip = rendered.get(id) ?? renderBlock(name, variant);
+  rendered.set(id, clip);
+  return clip;
+});
 let mixer: Mixer | undefined, volume = 0.7, hall = "";
 const running = new Map<HTMLButtonElement, Voice[]>();
 
@@ -91,8 +100,8 @@ function showRooms(): void {
 /** Ganze Abläufe mit Nachhall und Takt des Raums. Ohne Ort, im Spiel kommt die Richtung dazu. */
 function showScenes(): void {
   const list = el("div", { className: "list" });
-  $("scenes").append(el("h2", {}, "Neu: Abläufe wie im Spiel"), list);
-  for (const scene of SCENES) {
+  if (scenes.length) $("scenes").append(el("h2", {}, "Neu: Abläufe wie im Spiel"), list);
+  for (const scene of scenes) {
     const { room } = rooms.get(scene.room)!, cues = planRoom(room), hits = hitsOf(scene, room, cues), seconds = Math.round(sceneSeconds(scene));
     const { button } = probe(scene.title, `${scene.about}. ${seconds} s`, async () => {
       // Erst alles laden, dann gemeinsam starten, sonst verrutscht der Takt.
@@ -111,20 +120,36 @@ function showScenes(): void {
   }
 }
 
+/** Aufnahmen mit Weg, Orten und Nachhall wie im Spiel, erst beim Klick gerechnet */
+function showTakes(): void {
+  const list = el("div", { className: "list" });
+  if (takes.length) $("scenes").append(el("h2", {}, "Gang durch den Raum"), list);
+  for (const take of takes) {
+    const { button } = probe(take.title, `Mit Weg, Orten und Nachhall wie im Spiel. ${take.seconds} s`, async () => {
+      const audio = await recordTake(take);
+      return [desk().play("trocken", { rate: audio.sampleRate, channels: [0, 1].map((c) => audio.getChannelData(c)) as Clip["channels"] })];
+    }, true);
+    button.disabled = false;
+    list.append(button);
+  }
+}
+
 const slider = el("input", { type: "range", min: "0", max: "1", step: "0.05", value: String(volume) });
 slider.oninput = () => { volume = Number(slider.value); mixer?.setMaster(loudness({ muted: false, volume })); };
 const halls = el("select", {}, new Option("trocken", ""), ...Object.keys(BLOCKS).filter((n) => BLOCKS[n]!.kind === "hall").map((n) => new Option(n, n)));
 halls.onchange = () => { hall = halls.value; };
 $("bar").append(el("label", {}, "Lautstärke ", slider), el("label", {}, "Geräusche im Raum ", halls), el("button", { type: "button", onclick: () => [...running.keys()].forEach(halt) }, "Alles anhalten"));
 showScenes();
+showTakes();
 showRooms();
 // `?messen`: nur die Messung, ohne Bilder
 const ready = Promise.all(location.search === "?messen" ? [] : showBlocks()).then(() => undefined);
 
-/** Für tools/check/steps/klang.mjs */
-declare global { interface Window { __klang?: { ready: Promise<void>; levels(): Promise<RoomLevel[]>; running(): number } } }
+/** Für tools/check/steps/klang.mjs und tools/shots/hoerproben.mjs */
+declare global { interface Window { __klang?: { ready: Promise<void>; levels(): Promise<RoomLevel[]>; running(): number; takes: string[]; take(file: string): Promise<{ rate: number; channels: Float32Array[] }> } } }
 window.__klang = {
-  ready, running: () => running.size,
+  ready, running: () => running.size, takes: takes.map((t) => t.file),
+  async take(file) { const audio = await recordTake(takes.find((t) => t.file === file)!); return { rate: audio.sampleRate, channels: [0, 1].map((c) => audio.getChannelData(c)) }; },
   async levels() {
     const cached = new Map<string, Clip>(), out: RoomLevel[] = [];
     for (const [id, { room }] of rooms) if (Object.keys(room.sounds).length) for (const v of [0.7, 1]) out.push(await measureRoom(id, room, v, cached));

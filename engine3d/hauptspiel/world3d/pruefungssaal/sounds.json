@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "klang-pendel": { "rpm": 20, "upSec": 0, "downSec": 0 }
+  },
+  "signals": {
+    "klang-pruefung": { "when": { "not": { "flag": "pruefung.bestanden" } }, "drives": [{ "do": "sound", "sound": "laborregal-links-perlen" }, { "do": "sound", "sound": "laborregal-rechts-knistern" }] },
+    "klang-daemmerung": { "when": { "flag": "pruefung.bestanden" }, "drives": [{ "do": "sound", "sound": "laborregal-links-ruhig" }, { "do": "sound", "sound": "fenster-saal-wind" }] },
+    "klang-kupfer-getrennt": { "when": { "flag": "pruefung.kupfer.getrennt" }, "drives": [{ "do": "sound", "sound": "kupferfigur-getrennt" }] },
+    "klang-kupfer-kopf-kupfer": { "when": { "flag": "pruefung.kupfer.kopf-kupfer" }, "drives": [{ "do": "sound", "sound": "kupferfigur-kopf-kupfer" }] },
+    "klang-kupfer-kopf-zinn": { "when": { "flag": "pruefung.kupfer.kopf-zinn" }, "drives": [{ "do": "sound", "sound": "kupferfigur-kopf-zinn" }] },
+    "klang-kupfer-geklebt": { "when": { "flag": "pruefung.kupfer.geklebt" }, "drives": [{ "do": "sound", "sound": "kupferfigur-geklebt" }] },
+    "klang-zinn-getrennt": { "when": { "flag": "pruefung.zinn.getrennt" }, "drives": [{ "do": "sound", "sound": "zinnfigur-getrennt" }] },
+    "klang-zinn-kopf-kupfer": { "when": { "flag": "pruefung.zinn.kopf-kupfer" }, "drives": [{ "do": "sound", "sound": "zinnfigur-kopf-kupfer" }] },
+    "klang-zinn-kopf-zinn": { "when": { "flag": "pruefung.zinn.kopf-zinn" }, "drives": [{ "do": "sound", "sound": "zinnfigur-kopf-zinn" }] },
+    "klang-zinn-geklebt": { "when": { "flag": "pruefung.zinn.geklebt" }, "drives": [{ "do": "sound", "sound": "zinnfigur-geklebt" }] },
+    "klang-splitter": { "when": { "flag": "splitter.gereicht" }, "drives": [{ "do": "sound", "sound": "splitter" }] }
+  },
+  "sounds": {
+    "raumton": { "sound": "raumton-gewoelbe", "gain": 0.75 },
+    "hall": { "sound": "hall-gewoelbe", "gain": 0.34 },
+    "boden": { "sound": "boden-stein", "gain": 0.45 },
+    "laborregal-links-perlen": { "sound": "gefaesse-perlen", "gain": 0.6 },
+    "laborregal-links-ruhig": { "sound": "gefaesse-perlen", "gain": 0.28 },
+    "laborregal-rechts-knistern": { "sound": "gefaesse-knistern", "gain": 0.8 },
+    "fenster-saal-wind": { "sound": "wind-weite", "gain": 0.22 },
+    "pendel-hin": { "sound": "pendel-hin", "gain": 0.5, "phase": "klang-pendel", "at": [0] },
+    "pendel-her": { "sound": "pendel-her", "gain": 0.5, "phase": "klang-pendel", "at": [0.5] },
+    "kupferfigur-getrennt": { "sound": "klaerwasser-trennt", "gain": 1 },
+    "kupferfigur-kopf-kupfer": { "sound": "kopf-setzt-kupfer", "gain": 0.9 },
+    "kupferfigur-kopf-zinn": { "sound": "kopf-setzt-zinn", "gain": 0.9 },
+    "kupferfigur-geklebt": { "sound": "leim-klebt", "gain": 1 },
+    "zinnfigur-getrennt": { "sound": "klaerwasser-trennt", "gain": 1 },
+    "zinnfigur-kopf-kupfer": { "sound": "kopf-setzt-kupfer", "gain": 0.9 },
+    "zinnfigur-kopf-zinn": { "sound": "kopf-setzt-zinn", "gain": 0.9 },
+    "zinnfigur-geklebt": { "sound": "leim-klebt", "gain": 1 },
+    "splitter": { "sound": "splitter-klingt", "gain": 0.8 },
+    "statist-pruefer-pruefungsstueck": { "sound": "kupferstueck", "gain": 0.7 },
+    "nehmen": { "sound": "nehmen", "gain": 0.6 },
+    "nehmen-klaerwasser": { "sound": "klaerwasser-nehmen", "gain": 0.9 },
+    "nehmen-bindeleim": { "sound": "bindeleim-nehmen", "gain": 0.9 },
+    "nehmen-kupferkopf": { "sound": "kupfer-nehmen", "gain": 0.8 },
+    "nehmen-zinnkopf": { "sound": "zinn-nehmen", "gain": 0.8 },
+    "nehmen-pruefungsstueck": { "sound": "kupferstueck-haelt", "gain": 0.9 },
+    "tuer-auf": { "sound": "tuer-auf", "gain": 0.8 },
+    "tuer-zu": { "sound": "tuer-zu", "gain": 0.6 }
+  }
+}
