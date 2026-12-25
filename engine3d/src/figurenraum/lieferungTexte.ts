@@ -2,10 +2,12 @@
 // (docs/vertrag/fehlercodes.md und fehlercodes-betrieb.md). Kommt eine Regel dazu, gehört hier ein Satz dazu.
 
 export type Message = { code: string; text: string };
+/** Nur zu wissen. Manche haben bewusst keinen Code, denn an der Lieferung ist nichts falsch. */
+export type Hint = { code?: string; text: string };
 
 const DEVELOPER = "Gib der Entwicklung mit dieser Meldung Bescheid.";
 export const ADVICE: Readonly<Record<string, string>> = {
-  "figure.source-missing": "In der Lieferung fehlt etwas. Zu jeder Figur gehören vier Dateien in einem Ordner oder einer ZIP-Datei: <id>.glb, figur.json, materialien.json und steckbrief.json.",
+  "figure.source-missing": "In der Lieferung fehlt etwas. Zu jeder Figur gehören vier Dateien in einem Ordner oder einer ZIP-Datei: <id>.glb, figur.json, materialien.json und steckbrief.json. Eine feine Fassung <id>-fein.glb ist freiwillig.",
   "figure.source-invalid": "Eine Datei der Lieferung stimmt nicht. Berichtige die genannte Stelle und zieh die Lieferung noch einmal herein.",
   "figure.own-asset": "Diese Figur ist im Spiel eigens gebaut und lässt sich nicht einfach ersetzen. Ansehen kannst du deine Fassung trotzdem. Sprich vor der Übergabe mit der Entwicklung.",
   "figure.role-unknown": "Modell und materialien.json passen nicht zusammen. Gib jedem Material in beiden denselben Namen. Was leuchtet, braucht in materialien.json eine Farbe unter „leucht“.",
@@ -67,6 +69,10 @@ const RULE = "delivery.rule", BY_TEXT: readonly (readonly [RegExp, string])[] = 
 /** `figure.override-unused` meldet auch, dass eine hingenommene Schwäche weg ist. Dann ist die Figur besser geworden und mit der Anpassung gebaut. */
 const NO_LONGER_NEEDED = /der Eintrag kann weg$/, BETTER = "Gute Nachricht: An dieser Stelle ist die Figur jetzt in Ordnung, die Ausnahme, die im Spiel dafür steht, braucht sie nicht mehr. An deiner Lieferung ist dafür nichts zu tun. Sag der Entwicklung Bescheid, sie streicht die Ausnahme. Bis dahin bleibt die Ampel rot.";
 
+/** Der Wortlaut dieser Meldung richtet sich an `npm run figur` und nennt Schalter für das Terminal. */
+const FINE_GONE = /fehlt die feine Fassung (\S+\.glb)\./;
+const fineGone = (file: string) => `Diese Figur hat im Spiel schon eine feine Fassung, und in deiner Lieferung fehlt sie. Leg ${file} mit in den Ordner, am besten frisch exportiert aus derselben Datei wie die normale. Soll es keine feine Fassung mehr geben, sag der Entwicklung Bescheid, sie entfernt sie. Bis dahin ist nichts verloren: Der Figurenraum löscht nie etwas.`;
+
 /** Rat zu einer Meldung. Beim unlesbaren Modell sagt der Text oft mehr als der Code. */
 function adviceFor(code: string, detail: string): string | undefined {
   if (code === "figure.override-unused" && NO_LONGER_NEEDED.test(detail)) return BETTER;
@@ -77,9 +83,20 @@ function adviceFor(code: string, detail: string): string | undefined {
 /** Das Schema spricht Englisch. Am häufigsten fehlt einfach eine Angabe. */
 const plainWords = (detail: string) => detail.replace(/Invalid input: expected \w+, received undefined/g, "fehlt");
 
+function advised(code: string, rest: string): string {
+  const advice = adviceFor(code, rest);
+  return advice && rest ? `${advice} Genauer: ${rest}` : advice ?? rest;
+}
+
 /** Meldung der Prüfung (`<code>: <text>`, nur Code oder nur Text) → Rat und Einzelheiten. Unbekanntes bleibt, wie es kam. */
 export function messageFor(raw: string): Message {
-  const [, code = "", detail = ""] = /^([a-z]+\.[a-z][a-z-]*)(?:: ([^]*))?$/.exec(raw) ?? [], rest = plainWords(code ? detail : raw), advice = adviceFor(code, rest);
-  if (!advice) return { code: code || RULE, text: rest || raw };
-  return { code: code || RULE, text: rest ? `${advice} Genauer: ${rest}` : advice };
+  const [, code = "", detail = ""] = /^([a-z]+\.[a-z][a-z-]*)(?:: ([^]*))?$/.exec(raw) ?? [], rest = plainWords(code ? detail : raw), gone = FINE_GONE.exec(rest)?.[1];
+  return { code: code || RULE, text: gone ? fineGone(gone) : advised(code, rest) || raw };
+}
+
+/** Hinweis der Prüfung. Ohne Code ist er schon ein ganzer Satz und steht da, wie er kam. */
+export function hintFor(raw: string): Hint {
+  if (!/^[a-z]+\.[a-z][a-z-]*: /.test(raw)) return { text: /[.!?]$/.test(raw) ? raw : `${raw}.` };
+  // Dass die normale in beiden Einstellungen gilt, sagt schon der Rat
+  return messageFor(raw.replace(/^(figure\.fine-missing: ).*Freiwillig: /, "$1"));
 }

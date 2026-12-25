@@ -30,6 +30,10 @@ h2 { font-size: 16px; font-weight: normal; color: var(--gold); margin: 0 0 6px; 
 .panel select { width: 100%; }
 .hint { margin: 8px 0 0; color: var(--soft); font-size: 13px; }
 .row, .choice { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.versions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.versions button { display: grid; justify-items: start; align-content: start; text-align: left; padding: 5px 9px; }
+.versions small { font-size: 12px; line-height: 1.35; opacity: 0.8; }
+.versions .over { opacity: 1; font-weight: bold; }
 .own .row { margin-top: 6px; }
 .own .row button { flex: 1; }
 .clips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -53,6 +57,7 @@ input[type="range"] { width: 100%; margin: 0; cursor: pointer; }
 .verdict.rot { border-color: #cf5a42; }
 .verdict summary { cursor: pointer; }
 .verdict ul { margin: 6px 0 0; padding-left: 16px; }
+.verdict .info { margin: 6px 0 0; color: var(--soft); }
 .verdict code { color: var(--soft); font-size: 11px; opacity: 0.8; }
 
 .curtain { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--night); font-size: 17px; text-align: center; }

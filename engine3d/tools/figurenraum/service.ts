@@ -1,7 +1,7 @@
 // Vite-Plugin des Figurenraums, nur für `serve`: nimmt eine Lieferung an, lässt sie prüfen und gibt das Ergebnis zurück.
 //   POST /__figurenraum/lieferung        FormData mit `namen` (JSON-Liste der Pfade) und je Datei einem Feld `datei`
 //   GET  /__figurenraum/lieferung/<key>  dasselbe Ergebnis noch einmal, für das Neuladen der Seite
-//   GET  /__figurenraum/glb/<key>/<id>.glb
+//   GET  /__figurenraum/glb/<key>/<id>.glb, die feine Fassung unter <id>-fein.glb
 // Geschrieben wird nur unter assets-out/pruefung/figurenraum/<key>/. `key` ist die Summe der Lieferung.
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -9,6 +9,7 @@ import fs from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import type { Plugin } from "vite";
+import { fineOf } from "../../assets-src/kit/figur/limits.ts";
 import { MAX_BYTES } from "../../src/figurenraum/lieferungDateien.ts";
 import type { Answer, Checked } from "../../src/figurenraum/lieferung.ts";
 import type { Seen } from "./inspect.ts";
@@ -88,7 +89,7 @@ function runner(root: string) {
   };
 }
 
-const stuck = (id: string, out: string): Seen => ({ id, name: id, light: "rot", errors: [`delivery.check-failed: ${out || "Die Prüfung brach ohne Meldung ab"}`], warnings: [] });
+const stuck = (id: string, out: string): Omit<Seen, "fine"> => ({ id, name: id, light: "rot", errors: [`delivery.check-failed: ${out || "Die Prüfung brach ohne Meldung ab"}`], warnings: [], hints: [] });
 
 async function examine(key: string, box: string, { run }: ReturnType<typeof runner>): Promise<Checked[]> {
   const out = await run([box]), list = read<{ id: string }[] | { error: string }>(path.join(box, "figuren.json"));
@@ -96,8 +97,8 @@ async function examine(key: string, box: string, { run }: ReturnType<typeof runn
   const found: Checked[] = [], queue = [...list.entries()];
   const worker = async () => {
     for (let next; (next = queue.shift());) {
-      const [i, { id }] = next, said = await run([box, id]), seen = read<Seen>(path.join(box, `${id}.gesehen.json`)) ?? stuck(id, said);
-      found[i] = seen.spec ? { ...seen, glb: `${ENDPOINT}/glb/${key}/${id}.glb` } : seen;
+      const [i, { id }] = next, said = await run([box, id]), { fine, ...seen }: Seen = read<Seen>(path.join(box, `${id}.gesehen.json`)) ?? stuck(id, said), at = `${ENDPOINT}/glb/${key}`;
+      found[i] = seen.spec ? { ...seen, glb: `${at}/${id}.glb`, ...(fine && { fine: `${at}/${fineOf(id)}.glb` }) } : seen;
     }
   };
   await Promise.all(Array.from({ length: AT_ONCE }, worker));

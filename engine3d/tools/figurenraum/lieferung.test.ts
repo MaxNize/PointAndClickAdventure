@@ -111,7 +111,7 @@ async function seenWith(name: string, change: (json: Record<string, unknown>) =>
     for (const [file, data] of Object.entries(project)) { const full = path.join(box, "projekt", file); fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full, data); }
     change(json);
     for (const [file, data] of Object.entries({ ...original, [name]: JSON.stringify(json) })) fs.writeFileSync(path.join(folder, file), data);
-    return { ...await inspect(path.join(box, "projekt"), box, { id: ID, errors: [], warnings: [] }), glb: fs.existsSync(path.join(box, `${ID}.glb`)) };
+    return { ...await inspect(path.join(box, "projekt"), box, { id: ID, errors: [], warnings: [], hints: [] }), glb: fs.existsSync(path.join(box, `${ID}.glb`)) };
   } finally { fs.rmSync(box, { recursive: true, force: true }); }
 }
 
