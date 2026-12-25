@@ -5,6 +5,7 @@ import {
   BoxGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry,
   SphereGeometry, SRGBColorSpace, TorusGeometry, type Material, type Object3D,
 } from "three/webgpu";
+import { keep } from "../materials/kept.ts";
 import { RoomMaterial } from "../materials/roomMaterial.ts";
 
 export type Tone = "wall" | "floor" | "wood" | "metal" | "machine" | "target" | "dark" | "red" | "gold";
@@ -24,7 +25,7 @@ export function createGreyKit() {
   const tones = new Map<Paint, Material>();
   const material = (tone: Paint) => {
     let m = tones.get(tone);
-    if (!m) tones.set(tone, (m = new RoomMaterial({ color: TONES[tone as Tone] ?? tone, roughness: 0.86 })));
+    if (!m) tones.set(tone, (m = keep(new RoomMaterial({ color: TONES[tone as Tone] ?? tone, roughness: 0.86 }))));
     return m;
   };
   const place = <T extends Object3D>(o: T, at: At): T => { o.position.set(...at); return o; };

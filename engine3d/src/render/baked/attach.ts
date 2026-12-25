@@ -7,7 +7,15 @@ import type { LightEntry, LightFile } from "./lightFile.ts";
 import { slotOf, type BakedLight } from "./sample.ts";
 
 export type BakedRoom = { group: Object3D; world: { assets: readonly { id: string }[] }; asset(id: string): { root: Object3D } | undefined };
-export type AttachedBake = { /** Assets, deren GLB neuer ist als das Licht */ stale: string[]; /** Zahl der gebackenen Netze */ meshes: number; dispose(): void };
+export type AttachedBake = {
+  /** Assets, deren GLB neuer ist als das Licht */ stale: string[];
+  /** Zahl der gebackenen Netze */ meshes: number;
+  /**
+   * Schaltet das gebackene Licht ganz ab, auch in den Materialien des Platzes. Nicht beim Verlassen eines Raums rufen: Der nächste
+   * auf dem Platz müsste alles neu übersetzen. Dort genügt `mixer.dispose()` (mixer.ts), den Raum selbst gibt `stage.remove` frei.
+   */
+  dispose(): void;
+};
 
 const key = (asset: string, { node, prim }: MeshSource) => `${asset}/${node}/${prim}`;
 

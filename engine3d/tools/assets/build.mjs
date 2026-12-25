@@ -53,7 +53,8 @@ async function run(id) {
   try {
     const sources = openSources(), { files } = sourcesOf(id, sources), hash = hashOf(id, sources);
     const { code, out } = await runNode(ROOT, ["--import", "./tools/lib/alias.mjs", "tools/assets/one.mjs", id, dir]);
-    if (code !== 0) return { error: out };
+    // Stürzt der Prozess ab, etwa ohne freien Speicher, sagt er nichts. Ohne Text gälte das Asset als gebaut
+    if (code !== 0) return { error: out || `Der Bau brach ohne Meldung ab (Exit-Code ${code}). Bitte noch einmal bauen.` };
     const { report, reads } = JSON.parse(fs.readFileSync(path.join(dir, "bericht.json"), "utf8")), unknown = strangers(reads, files, path.join(SOURCES, id));
     if (unknown.length) return { error: `Der Bau liest ${unknown.map(nameOf).join(", ")}. Der Fingerabdruck kennt das nicht, eine Änderung daran bliebe unbemerkt. Als Text neben dem Code nennen (new URL("./datei.json", import.meta.url)) oder in den Ordner des Assets legen.` };
     if (hashOf(id) !== hash) return { changed: true, error: "Die Quellen haben sich während des Baus geändert. Bitte noch einmal bauen." };
@@ -76,8 +77,8 @@ async function make(id, { force, store, out }) {
   return { report: made.report };
 }
 
-/** Baut, was fehlt oder sich geändert hat. Gibt je Asset { id, report?, error?, built, stored?, seconds } zurück. */
-export async function buildAssets(ids = assetIds(), { force = false, store = openStore(), out = OUT } = {}) {
+/** Baut, was fehlt oder sich geändert hat. Gibt je Asset { id, report?, error?, built, stored?, seconds } zurück, `onDone` bekommt jedes sofort. */
+export async function buildAssets(ids = assetIds(), { force = false, store = openStore(), out = OUT, onDone = () => {} } = {}) {
   fs.mkdirSync(out, { recursive: true });
   const sources = openSources(), fresh = new Set(force ? [] : ids.filter((id) => isFresh(id, { sources, out })));
   const results = [...fresh].map((id) => ({ id, report: reportOf(id, out), built: false, seconds: 0 })), queue = ids.filter((id) => !fresh.has(id));
@@ -85,6 +86,7 @@ export async function buildAssets(ids = assetIds(), { force = false, store = ope
     for (let id; (id = queue.shift());) {
       const start = performance.now(), made = await make(id, { force, store, out });
       results.push({ id, ...made, built: !made.stored, seconds: (performance.now() - start) / 1000 });
+      onDone(results.at(-1));
     }
   };
   if (queue.length) store?.sweep();

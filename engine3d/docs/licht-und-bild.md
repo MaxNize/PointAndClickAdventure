@@ -10,6 +10,8 @@ npm run licht                           # alle Räume, an denen sich etwas geän
 npm run licht -- werkstatt --entwurf    # zum Einregeln, rund eine Minute, mit etwas Rauschen
 ```
 
+`npm run licht` rechnet die Räume aller Spiele, die in `lights.json` ein `look` haben, auch die des Hauptspiels.
+
 Der Rechenschritt läuft in Node auf allen Kernen (`--kerne 8` begrenzt), ohne Browser und Grafik. Ergebnis: `assets-out/licht/<raum>.{json,bin}`, zusammen rund 42 MB. Sie gehören ins Git, die Zahlen (`.bin`) in Git LFS: Wer etwas ändert, wovon das Licht abhängt, committet das neue Licht mit.
 
 **Neu backen** nach `npm run assets` und nach jeder Änderung an Lampen oder an der Lage von Assets. Wurde eine GLB neu gebaut, nimmt nur dieses Asset die Messpunkte, die Konsole nennt es (`bake.stale`). Im Kopf der Datei steht ein Fingerabdruck von Lampen, Lagen, GLB und Rechenschritt (`tools/licht/key.mjs`). `look.picture` zählt nicht dazu: Belichtung, Leuchten und Vignette ändern sich ohne neues Backen. Stimmt er, überspringt `npm run licht` den Raum (`--neu` rechnet trotzdem), sonst ist `npm run check -- licht` rot (`light.stale`, ohne Datei `light.missing`). Auch ein Entwurf ist dort ein Fehler (`light.draft`). Eine Lichtdatei älterer Fassung wird abgelehnt (`light.load-failed`), der Raum hat dann sein altes Licht.
@@ -120,6 +122,11 @@ Alle Lampen dieser Tabelle außer `fensterschein` und `abendrot` sind `bakedOnly
 - **Der Strahl beginnt an der Lampe,** weil die Schattenkarte eines Kegels im Dunst schon nach 20 cm anfängt (`NEAR` in `mainLight.ts`).
 - **Der Vorhang hält beim Backen kein Licht auf.** Er ist ein Skelettnetz und fehlt im Rechenschritt. Deshalb bleibt kein Schatten von ihm stehen, wenn er aufgeht. Deshalb gehört aber auch jede Lampe hinter ihm in die Schicht `offen`.
 
+**Zwei Tageszeiten im Zimmer** (Hauptspiel, Flag `tag.abend`): Der Raum hat eine Lichtdatei, beide Stände sind Schichten darin. Das Grundlicht (`baked.ambient`) ist das des dunkleren Stands und gilt immer. Alles, was die Dämmerung heller macht, liegt in der Schicht `tag`, Mond und Nachthimmel in `abend`, die Lampe in `lampe`. `mond` hängt mit `with` an `sonne`: gleiche Richtung, gleicher Schattenplatz. Geschaltet wird in `licht.json` über die Raumteile `tag` und `abend`, zusammen mit der Aussicht im Fenster (`part:aussicht-tag`, `part:aussicht-abend`).
+
+- **Die Lampe steht als Licht vor dem Nachttisch,** nicht in ihrem Schirm, sonst meldet das Backen `bake.lamp-in-wall`. `lampenhof` trägt ihren Schein weiter in den Raum. Zu stark, und die Insel verschwindet.
+- **Die Aussicht endet bei z −46.** Die Kamera reicht 60 m weit, dahinter wird abgeschnitten.
+
 ## Lampenplätze
 
 Wie viele Lampen ein Raum hat und welcher Art sie sind, steckt in jedem seiner Programme. Deshalb hat jeder Raum mit Lichtdatei dieselben Plätze (`src/features/light/seats.ts`), und ein neuer Raum löst auf der Grafikkarte nichts Neues aus:
@@ -156,7 +163,7 @@ Schaltbare Schichten haben die Karte mit halber Kantenlänge (2 statt 8 MB Grafi
 
 **Eine Lampe löst eine andere ab:** `"seat": "buehnenlicht"` an einem `spot` mit `layer` und `target`. Anders als bei `with` hat sie einen eigenen Ort. Solange sie an ist, gehört ihr der Platz der genannten samt Schattenkarte, Figuren und Türen ziehen mit. Erst geht die eine aus, dann wandert der Platz, dann geht die andere an (`HANDOVER` in `levels.ts`), es scheinen also nie beide. `shaft` ist die Stärke ihrer Lichtbahn gegen die der anderen. Falsche Angaben melden sich als `light.seat-unknown`.
 
-`mixer.set(schicht, gewicht)` ändert die Stärke im laufenden Spiel. Gemischt wird nur nach einer Änderung, der Hauptpass liest immer dasselbe fertige Ergebnis. Nach dem ersten Mischen liegen die Schichten nur noch auf der Grafikkarte (`releaseLight`).
+`mixer.set(schicht, gewicht)` ändert die Stärke im laufenden Spiel. Gemischt wird nur nach einer Änderung, der Hauptpass liest immer dasselbe fertige Ergebnis. Nach dem ersten Mischen liegen die Schichten nur noch auf der Grafikkarte (`releaseLight`). Alle Räume mischen mit einem Programm (`mixProgram.ts`), höchstens 32 Schichten je Raum (`bake.layers-full`). Die Ziele des Mischers und der Knoten im Material gehören dem Platz des Raums (`seatLight.ts`, `src/world/seats.ts`).
 
 Auf der Platte steht nur der Unterschied zu den Nachbarwerten, mit gzip gepackt (`src/render/baked/codec.ts`). Helligkeit in Schritten von 1/64 Blende, Farbanteile in 1/255, Richtung in 1/63.
 

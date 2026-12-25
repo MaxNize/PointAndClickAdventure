@@ -27,7 +27,7 @@
       "contrast": 1.18,
       "saturation": 0.45
     },
-    "zimmer-abend": { "shadows": "#9a90e8", "lights": "#ffd9a0", "exposure": 0.4, "contrast": 1.25, "saturation": 0.8 },
+    "zimmer-abend": { "shadows": "#b0a8f0", "lights": "#ffe6c4", "exposure": 1, "contrast": 1.06, "saturation": 0.95 },
     "ausklang": { "shadows": "#9a90e8", "lights": "#ffd9a0", "exposure": 0.004, "contrast": 1.25, "saturation": 0.8 }
   },
   "rules": []
