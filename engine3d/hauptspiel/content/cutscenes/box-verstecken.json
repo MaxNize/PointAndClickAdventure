@@ -11,6 +11,6 @@
     { "type": "wait", "ms": 700 },
     { "type": "say", "text": "Nur etwas von zu Hause." },
     { "type": "walkTo", "x": 620, "y": 350 },
-    { "type": "wait", "ms": 2600 }
+    { "type": "wait", "ms": 3400 }
   ]
 }
