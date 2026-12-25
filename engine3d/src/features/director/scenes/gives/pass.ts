@@ -13,8 +13,8 @@ import { createSteady } from "./steady.ts";
 const { smootherstep, clamp } = MathUtils, UP = new Vector3(0, 1, 0);
 /** Griff an der schmalen Seite in Metern. `two` und `one`, mit beiden Händen und mit einer: `inset` so weit in die Wand, `up` über der Standfläche (eine Hand umfasst ihn höher, statt am Rand zu tragen), `down` und `toward`: So steil zeigen die Finger nach unten und zur Wand hin. `apart`: Der Geber fasst hinten, der Nehmer vorn, so passen vier Hände daran. `most`: Anteil an Höhe und halber Tiefe kleiner Dinge */
 const GRIP = { two: { inset: -0.0009, up: 0.018, down: 0.7, toward: 0.3, apart: 0.048 }, one: { inset: 0.0011, up: 0.08, down: 0.75, toward: 0, apart: 0.04 }, most: 0.475 } as const;
-/** Standfläche vor den Schultern [nach vorn, nach oben], mit einer Hand dazu so weit zu deren Seite */
-const HOLD = { from: [0.205, -0.25], to: [0.2, -0.255], side: 0.07 } as const;
+/** Standfläche vor den Schultern [nach vorn, nach oben], mit einer Hand dazu so weit zu deren Seite. `room`: So viel Platz ist zum Körper hin. Tieferes, etwa ein großes Buch, hält man mit beiden Händen weiter von sich */
+const HOLD = { from: [0.205, -0.25], to: [0.2, -0.255], side: 0.07, room: 0.085 } as const;
 /** Ort der Übergabe: Anteil des Wegs vom Geber zum Nehmer (`two`: mit beiden Händen fassen sie weiter hinten an), Höhe unter ihren Schultern */
 const MEET = { share: 0.565, two: 0.571, up: 0.0375 } as const;
 /** Eingesteckt wird hinter der Hüfte [zur Seite, nach oben, nach vorn], von den Schultern aus */
@@ -67,7 +67,7 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
   const alone = taker === undefined, to = taker ?? from, two = hands.from === "beide" || hands.to === "beide";
   const speed = two ? { give: 1, stow: 1 } : { give: 1 / QUICK.give, stow: 1 / QUICK.stow }, { size, foot } = sizeOf(item);
   const at = two ? GRIP.two : GRIP.one, lean = two ? LEAN.two : LEAN.one, grip = { side: size.x / 2 - at.inset, up: foot + Math.min(at.up, size.y * (two ? GRIP.most : 0.4)), apart: Math.min(at.apart, (size.z / 2) * GRIP.most) };
-  const who = { from, to }, self = {}, free = createHang(hands.to !== "links");
+  const ahead = two ? Math.max(0, size.z / 2 - HOLD.room) : 0, who = { from, to }, self = {}, free = createHang(hands.to !== "links");
   const steady = { from: createSteady(from.view.root, from.carrier.arms.chest), to: createSteady(to.view.root, to.carrier.arms.chest) }, calm = { at: new Vector3(), ahead: new Vector3() };
   const world = { at: new Vector3(), turn: new Quaternion() }, start = new Vector3(), end = new Vector3(), meet = new Vector3(), spot = new Vector3(), high = new Vector3(), parent = new Quaternion(), hold: Grip = { at: new Vector3(), out: new Vector3(), fingers: new Vector3(), closed: 0 };
   /** Sekunden: hervorgeholt, hingestreckt, übergeben, eingesteckt. `raised`: gehoben, 0 bis 1 */
@@ -85,7 +85,7 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
   const held = (side: Side, out: Vector3, away: number): Vector3 => {
     const [near, up] = HOLD[side], sign = signOf(hands[side]), [across, low, back] = BEHIND;
     const aside = hands[side] === "beide" ? 0 : sign * HOLD.side;
-    beside(side, out, near, up - foot, aside);
+    beside(side, out, near + ahead, up - foot, aside);
     if (raised > 0) out.lerp(beside(side, high, far[side], 0, aside).setY(who[side].view.root.position.y + raise.to), smootherstep(raised, 0, 1));
     return away > 0 ? out.lerp(beside(side, meet, back, low - foot, sign * across), away) : out;
   };
