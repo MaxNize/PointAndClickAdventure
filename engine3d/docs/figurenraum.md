@@ -40,7 +40,7 @@ Code: `src/figurenraum/`. Die Seite steht nicht in den Eingängen von `vite.conf
 | `body.ts`, `hero.ts` | eine Figur und was die gewählte gerade tut |
 | `lieferung*.ts` | eigene Figuren: schicken, Ampel, Sätze zu den Meldungen. Die Prüfung läuft in `tools/figurenraum/`, siehe [figuren-import.md](figuren-import.md) |
 
-**Dasselbe Licht wie im Spiel.** `roomPlace.ts` baut den Raum aus den Bausteinen von `app/startGame.ts` in derselben Reihenfolge: Bühne, Figuren, Bildkette, dann die Pakete `effects`, `light` und `mood`. Es fehlen Regie, Klang und Physik. `onlyRoom.ts` kürzt das Spiel auf einen Raum. Nachbarräume behalten nur ihre Lage und die gemeinsamen Türen, damit auch diese ihr Licht aus der Wand nehmen. Ändert sich der Ablauf in `startGame.ts`, gehört die Änderung auch hierher.
+**Dasselbe Licht wie im Spiel.** `roomPlace.ts` baut den Raum aus den Bausteinen von `app/startGame.ts` in derselben Reihenfolge: Bühne, Figuren, Bildkette, dann die Pakete `effects`, `light` und `mood`. Die Pakete startet er wie das Spiel mit `runFeatures`, denn Lampen, gebackenes Licht und Effekte entstehen erst, wenn sie den Raum gemeldet bekommen. Es fehlen Regie, Klang und Physik. `onlyRoom.ts` kürzt das Spiel auf einen Raum. Nachbarräume behalten nur ihre Lage und die gemeinsamen Türen, damit auch diese ihr Licht aus der Wand nehmen. Ändert sich der Ablauf in `startGame.ts`, gehört die Änderung auch hierher.
 
 **Alle Figuren stehen von Anfang an in der Szene**, unsichtbar bis auf die gewählten. Das Licht richtet sich beim Start auf alle Figuren ein, eine später hinzugefügte bekäme keines. Deshalb beginnt mit einer Lieferung eine neue Vorstellung.
 
