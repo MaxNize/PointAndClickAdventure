@@ -8,9 +8,12 @@
         {
           "speaker": "cognitio-gutta-professor",
           "text": "Hier, Vita, nimm dieses Rezeptbuch. Es ist von großer Wichtigkeit für die Prüfung."
+        },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Es ist mein eigenes, siebenfach verbessert. Nimm beide Hände, es ist schwer."
         }
-      ],
-      "effects": [ { "type": "playAnimation", "animation": "reach", "character": "cognitio-gutta-professor" } ]
+      ]
     }
   }
 }

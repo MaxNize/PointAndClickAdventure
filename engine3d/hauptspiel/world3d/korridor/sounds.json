@@ -8,7 +8,7 @@
   "signals": {
     "klang-tag": { "when": { "not": { "flag": "tag.abend" } }, "drives": [{ "do": "sound", "sound": "akademie" }, { "do": "sound", "sound": "boden-nass" }, { "do": "sound", "sound": "mopp-hin" }, { "do": "sound", "sound": "mopp-zurueck" }, { "do": "sound", "sound": "mopp-ruht" }, { "do": "sound", "sound": "mopp-schwung" }, { "do": "sound", "sound": "wischeimer-tropft" }] },
     "klang-abend": { "when": { "flag": "tag.abend" }, "drives": [{ "do": "sound", "sound": "nacht" }, { "do": "sound", "sound": "wandleuchter-knistern" }] },
-    "klang-rezeptbuch": { "when": { "flag": "rezeptbuch.erhalten" }, "drives": [{ "do": "sound", "sound": "rezeptbuch" }] },
+    "klang-rezeptbuch": { "when": { "flag": "szene.buch-nehmen.fasst" }, "drives": [{ "do": "sound", "sound": "rezeptbuch" }] },
     "klang-splitter-hand": { "when": { "flag": "szene.korridor-abend.holt" }, "drives": [{ "do": "sound", "sound": "splitter-hand" }] },
     "klang-uhrturm": { "when": { "flag": "szene.korridor-abend.schlaegt" }, "drives": [{ "do": "sound", "sound": "aussicht-korridor-uhrturm" }] },
     "klang-splitter-tasche": { "when": { "flag": "szene.korridor-abend.steckt" }, "drives": [{ "do": "sound", "sound": "splitter-tasche" }] }
