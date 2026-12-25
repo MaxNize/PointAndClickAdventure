@@ -1,9 +1,10 @@
 // Cura und Vita im Gefährt: Nichts von ihnen hängt unter dem Rumpf, und sie behalten das Licht ihrer Vorbilder.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
-import { Bone, Color, Group, Mesh, Vector3 } from "three/webgpu";
+import { Bone, BufferAttribute, BufferGeometry, Color, Group, Mesh, Skeleton, SkinnedMesh, Vector3 } from "three/webgpu";
 import { belly, SEATS } from "../../../assets-src/gefaehrt/masse.ts";
-import { seat } from "./seated.ts";
+import { EDGE, EDGES, seat } from "./seated.ts";
 
 /** Knochen einer Figur von 1,5 m, dazu ein Netz mit den Angaben, die das Figurenlicht liest */
 function figure() {
@@ -31,5 +32,59 @@ test("FA-E-40: Wer sitzt, trägt dieselben Angaben wie sein Vorbild, sonst wird 
   const { root, mesh } = figure(), seated = seat(root, new Group(), 14), found: unknown[] = [];
   seated.root.traverse((o) => { if ((o as Mesh).isMesh) found.push(o.userData); });
   assert.equal(found.length, 1);
-  assert.equal(found[0], mesh.userData);
+  const [own] = found as (typeof mesh.userData)[];
+  assert.equal(own!.figure.soul, mesh.userData.figure.soul);
+  assert.equal(own!.tone, 0.4);
+  // Hinter der Scheibe dunkler, das Vorbild auf dem Platz bleibt, wie es ist
+  assert.deepEqual([own!.figure.known, mesh.userData.figure.known], [1, 2]);
+});
+
+test("FA-E-40: Im Sitzen fehlen Umhang und Korb, die Bluse und das Vorbild bleiben ganz", () => {
+  const root = new Group(), bones = ["chest", "umhang_1", "prop_r"].map((name) => { const b = new Bone(); b.name = name; root.add(b); return b; }), g = new BufferGeometry();
+  // Vier Dreiecke: Bluse, Umhang, Korb, und eines am Übergang von der Bluse zum Umhang
+  const on = [0, 0, 0, 1, 1, 1, 2, 2, 2, 0, 1, 1];
+  g.setAttribute("position", new BufferAttribute(new Float32Array(36), 3));
+  g.setAttribute("skinIndex", new BufferAttribute(new Uint16Array(on.flatMap((b) => [0, b, 0, 0])), 4));
+  g.setAttribute("skinWeight", new BufferAttribute(new Float32Array(on.flatMap(() => [0.3, 0.7, 0, 0])), 4));
+  g.setIndex(on.map((_, i) => i));
+  const mesh = new SkinnedMesh(g);
+  root.add(mesh);
+  mesh.bind(new Skeleton(bones));
+  let own: SkinnedMesh | undefined;
+  seat(root, new Group(), 14).root.traverse((o) => { if ((o as SkinnedMesh).isSkinnedMesh) own = o as SkinnedMesh; });
+  assert.deepEqual([...own!.geometry.index!.array], [0, 1, 2, 9, 10, 11]);
+  assert.equal(own!.geometry.attributes.position, g.attributes.position, "dieselben Ecken, kein zweiter Speicher");
+  assert.equal(mesh.geometry.index!.count, 12);
+});
+
+test("FA-E-40: Ein Netz, das ganz an der Hand hängt, wird im Sitzen nicht gezeichnet", () => {
+  const root = new Group(), prop = new Bone(), g = new BufferGeometry();
+  prop.name = "prop_r"; root.add(prop);
+  g.setAttribute("position", new BufferAttribute(new Float32Array(9), 3));
+  g.setAttribute("skinIndex", new BufferAttribute(new Uint16Array(12), 4));
+  g.setAttribute("skinWeight", new BufferAttribute(new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]), 4));
+  g.setIndex([0, 1, 2]);
+  const mesh = new SkinnedMesh(g), shown: boolean[] = [];
+  root.add(mesh);
+  mesh.bind(new Skeleton([prop]));
+  seat(root, new Group(), 14).root.traverse((o) => { if ((o as SkinnedMesh).isSkinnedMesh) shown.push(o.visible); });
+  assert.deepEqual([shown, mesh.visible], [[false], true]);
+});
+
+test("FA-E-40: Im Gefährt ist der Lichtsaum schmal, warm und dunkler als der Himmel, auf dem Platz bleibt er der der Stufe", () => {
+  const { rim, rimSharp, rimCap } = JSON.parse(fs.readFileSync(new URL("../../../world3d/figurenlook/stufen.json", import.meta.url), "utf8")).stages.angesprochen;
+  assert.ok(rim > 0, "ohne Saum bliebe nur ein schwarzer Umriss");
+  for (const [name, { x: r, y: g, z: b, w }] of Object.entries({ ...EDGES, rest: EDGE })) {
+    assert.ok(r > g && g > b, `${name}: warm`);
+    // Mit 0,8 lag er auf der Helligkeit des Himmels, und ein Sechstel davon reichte bis zur Mitte der Fläche
+    assert.ok(rimCap * (0.2126 * r + 0.7152 * g + 0.0722 * b) < 0.6, `${name}: dunkler als der Himmel`);
+    assert.ok(0.5 ** (rimSharp * w) < 0.01, `${name}: schon 60° zur Kamera ist er weg`);
+  }
+  const { root, mesh } = figure(), face = mesh.clone(), hair = mesh.clone(), band = mesh.clone();
+  face.name = "gesicht"; hair.name = "haar"; band.name = "stoff-leuchtend-dunkel";
+  for (const m of [face, hair, band]) { m.userData = mesh.userData; root.add(m); }
+  const own = seat(root, new Group(), 14).root, edge = (name: string) => own.getObjectByName(name)!.userData.figure.edge;
+  assert.equal(edge("gesicht"), EDGES.gesicht); assert.equal(edge("haar"), EDGES.haar); assert.equal(edge("stoff-leuchtend-dunkel"), EDGE);
+  assert.equal(mesh.userData.figure.edge, undefined);
+  assert.deepEqual([own.getObjectByName("stoff-leuchtend-dunkel")!.visible, own.getObjectByName("gesicht")!.visible, band.visible], [false, true, true]);
 });

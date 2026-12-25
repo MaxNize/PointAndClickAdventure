@@ -1,10 +1,10 @@
 // Netze des Vorplatzes: Boden, Himmelskuppel, Bausteine der Kulisse. Alle tragen dieselben Angaben je Ecke,
-// deshalb genügt ein Programm (land.ts). `look`: x = Art (0 fest, 0,12 Ferne, 0,25 Incendium, 0,6 Rauch, 1 Boden, 2 Himmel), y = Leuchten, bei Rauch die Dichte, in der Ferne der Dunst.
+// deshalb genügt ein Programm (land.ts). `look`: x = Art (0 fest, 0,03 Feldstein, 0,12 Ferne, 0,25 Incendium, 0,6 Rauch, 1 Boden, 2 Himmel), y = Leuchten, beim Feldstein die Höhe über der Erde (0 bis 1), bei Rauch die Dichte, in der Ferne der Dunst.
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, SphereGeometry } from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { FAR, heightAt, type V3 } from "./plan.ts";
 
-export const SOLID = 0, DISTANT = 0.12, EMBER = 0.25, SMOKE = 0.6, GROUND = 1, SKY = 2;
+export const SOLID = 0, BOULDER = 0.03, DISTANT = 0.12, EMBER = 0.25, SMOKE = 0.6, GROUND = 1, SKY = 2;
 
 export function dress(source: BufferGeometry, color: string, kind = SOLID, glow = 0): BufferGeometry {
   const g = source.index && kind < GROUND ? source.toNonIndexed() : source, n = g.attributes.position!.count, c = new Color(color), colors = new Float32Array(n * 3), looks = new Float32Array(n * 2);
