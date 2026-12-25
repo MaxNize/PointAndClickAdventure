@@ -116,16 +116,6 @@
       "id": "wischeimer",
       "at": [ 1090, 100 ],
       "grey": [ { "box": [ 0.3, 0.32, 0.3 ], "at": [ 0, 0.16, 0 ], "color": "#7d6e69", "part": "tag" } ]
-    },
-    {
-      "id": "rezeptbuch",
-      "at": [ 1766, 177 ],
-      "elevation": 1.06,
-      "rotationY": 52,
-      "grey": [
-        { "box": [ 0.05, 0.3, 0.23 ], "at": [ 0, 0, 0 ], "part": "buch", "color": "#3a2a2c" },
-        { "box": [ 0.06, 0.12, 0.12 ], "at": [ 0, 0, 0 ], "part": "buch", "color": "#8dffbd" }
-      ]
     }
   ],
   "hotspots": {

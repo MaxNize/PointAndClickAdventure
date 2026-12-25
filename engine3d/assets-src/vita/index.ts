@@ -14,6 +14,7 @@ import { readSource } from "./source.ts";
 import { DENSITY } from "./detail.ts";
 import { shapeVita } from "./shape.ts";
 import { addBelt } from "./belt.ts";
+import { FLASK_BEND, splitGlass } from "./glass.ts";
 import { smileClips, withSmile } from "../kit/figur/smile.ts";
 import { wearOf } from "../kit/figur/seams.ts";
 
@@ -30,7 +31,7 @@ export const vita = (detail: Detail) => defineAsset({
   async build(kit) {
     kit.ambient(false);
     const original = withSmile(await readSource()), { source, nets } = await shapeVita(original, detail), shade = occlusion(source, UNSHADED);
-    const made = nets.map(({ net, slims }) => {
+    const made = nets.flatMap((n) => splitGlass(n, original.bones)).map(({ net, slims }) => {
       const geometry = assemble(net, slims, shade);
       const worn = /^(leder|metall|stoff-dunkel)/.test(net.name);
       addData(geometry, slims, worn ? (part, at) => wearOf(part, at / 8) : undefined);
@@ -39,7 +40,7 @@ export const vita = (detail: Detail) => defineAsset({
     });
     clips = smileClips(allClips(original), original, SMILES);
     const figure = bindFigure(kit, original, made);
-    figure.traverse((o) => { const stoff = FABRICS[o.name]; if (stoff) o.userData.stoff = stoff; });
+    figure.traverse((o) => { const stoff = FABRICS[o.name]; if (stoff) o.userData.stoff = stoff; if (o.name === "glas") o.userData.refract = FLASK_BEND; });
     addAnchors(kit, original.bones, 1.7);
     addBelt(kit, original.bones);
     return figure;

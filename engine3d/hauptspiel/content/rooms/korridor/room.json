@@ -62,7 +62,7 @@
       "x": 1700,
       "y": 125,
       "facing": "front",
-      "walkTo": { "x": 1840, "y": 235 },
+      "walkTo": { "x": 1818, "y": 217 },
       "visibleIf": { "not": { "flag": "pruefung.begonnen" } },
       "verbs": {
         "look": [ { "type": "say", "text": "Der Professor. Ich erkenne ihn an der Stimme." } ],
@@ -78,9 +78,9 @@
               }
             ],
             "else": [
-              { "type": "setFlag", "flag": "rezeptbuch.gereicht" },
               { "type": "startDialog", "dialog": "gutta-rezeptbuch" },
-              { "type": "setFlag", "flag": "rezeptbuch.erhalten" }
+              { "type": "setFlag", "flag": "rezeptbuch.erhalten" },
+              { "type": "startCutscene", "cutscene": "buch-nehmen" }
             ]
           }
         ]
@@ -126,8 +126,7 @@
   ],
   "parts": {
     "tag": { "visibleIf": { "not": { "flag": "tag.abend" } } },
-    "abend": { "visibleIf": { "flag": "tag.abend" } },
-    "buch": { "visibleIf": { "all": [ { "flag": "rezeptbuch.gereicht" }, { "not": { "flag": "rezeptbuch.erhalten" } } ] } }
+    "abend": { "visibleIf": { "flag": "tag.abend" } }
   },
   "onEnter": [
     {

@@ -1,7 +1,8 @@
 // Ring um das Incendium ohne Grafik: Er umfasst den Stein lückenlos, macht ihn nicht klein, und alles steht auf festem Grund.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { arena, ARENA, POSTS, standing, STOREYS } from "./arena.ts";
+import { ARENA, POSTS, standing, STOREYS } from "../../../assets-src/aussicht-korridor/arenaPlan.ts";
+import { arena } from "./arena.ts";
 import { stone } from "./incendium.ts";
 import { heightAt, STONE } from "./plan.ts";
 
