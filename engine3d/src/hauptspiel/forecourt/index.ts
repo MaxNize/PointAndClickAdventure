@@ -9,7 +9,7 @@ import type { WorldContext } from "../../world/context.ts";
 import { courseMap } from "./academy/courses.ts";
 import { createWall } from "./academy/wall.ts";
 import { createAir } from "./air.ts";
-import { createCartDetail } from "./cart.ts";
+import { coarseShadow } from "./cart.ts";
 import { createBelly, GROUND } from "./belly.ts";
 import { createCraft } from "./craft.ts";
 import { duskOn } from "./figures.ts";
@@ -63,9 +63,10 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
   const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade((ctx.renderer as { backend?: { isWebGLBackend?: boolean } }).backend?.isWebGLBackend === true);
   const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap(), courses: courseMap() }, soil = createSoil(air, maps);
   const material = landMaterial(air, shade, soil, createWall(air, maps.courses, maps), createCraft(air, soil, maps.courses), maps.face), grass = createGrass(air, shade, ground), scenery = createScenery(material), sky = new Mesh(dome(), material), spires = createSpires(material), meshes = [...scenery.meshes, sky, spires.mesh];
-  const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color(), hull = room.node("pivot:gefaehrt-rumpf"), detail = hull && createCartDetail(hull, hull.name);
+  const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color(), hull = room.node("pivot:gefaehrt-rumpf");
   let time = 0, far = NEAR_FAR;
   sky.frustumCulled = false;
+  if (hull) coarseShadow(hull, hull.name);
   tidy(room); // kann werfen, also bevor die Szene unten den Haken bekommt
   // Erst kurz vor dem Zeichnen, denn Bildstimmung und Figurenlicht schreiben ihre Werte in jedem Bild nach dieser Szene.
   const { controls } = ctx.pipeline, before = ctx.scene.onBeforeRender;
@@ -75,7 +76,7 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
     undo = stage.active.id === ROOM ? duskOn(stage.lights("shared"), scene.open) : undefined;
     // Verdeckung rechnet auch den Himmel als Fläche und nähme ihm das Licht.
     if (undo) { controls.aoStrength.value = 0; controls.vignette.value = 0.3; }
-    if (args[2] === camera) { scenery.look(camera); detail?.look(camera); }
+    if (args[2] === camera) scenery.look(camera);
     before(...args);
   };
   room.group.add(...meshes, grass.group);

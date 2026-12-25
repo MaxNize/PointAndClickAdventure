@@ -4,7 +4,7 @@ import fs from "node:fs";
 import test from "node:test";
 import { BoxGeometry, Group, Mesh, MeshBasicNodeMaterial, PerspectiveCamera, Vector3, type BufferGeometry } from "three/webgpu";
 import { lookAt, RIDE } from "../opening/ride.ts";
-import { createCartDetail, layered } from "./cart.ts";
+import { coarseShadow, layered } from "./cart.ts";
 import { groundMap } from "./maps.ts";
 import { createPieces, EYES, surface, visible } from "./pieces.ts";
 import { heightAt, type V3 } from "./plan.ts";
@@ -79,24 +79,20 @@ test("FA-E-45: Jede Stufe des Grases rechnet alle Halme, die an ihrem nahen Rand
   }
 });
 
-test("FA-E-45: Das grobe Gefährt nutzt dieselben Ecken, wirft überall Schatten und gilt nur aus der Ferne", () => {
-  const g = new BoxGeometry(1, 1, 1, 200, 200, 1); g.clearGroups();
-  const before = [...g.index!.array], sun = new Vector3(0, 0, 1), { index, ranges } = layered(g.attributes.position!.array, before, sun);
-  assert.deepEqual([...index.subarray(0, ranges.full)], before);
-  assert.ok(ranges.coarse < ranges.full / 3 && ranges.shadow < ranges.coarse && ranges.shadow > 0);
-  const free = layered(g.attributes.position!.array, before).ranges;
-  assert.equal(free.shadow, free.coarse);
-  const material = new MeshBasicNodeMaterial(), mesh = new Mesh(g, material), root = new Group().add(mesh);
+test("FA-E-45: Der Schatten des Gefährts nutzt ein grobes Netz aus denselben Ecken, das Bild immer das ganze", () => {
+  const g = new BoxGeometry(1, 1, 1, 200, 200, 1);
+  g.clearGroups();
+  const before = [...g.index!.array], { index, full, shadow } = layered(g.attributes.position!.array, before, new Vector3(0, 0, 1)), free = layered(g.attributes.position!.array, before);
+  assert.deepEqual([...index.subarray(0, full)], before);
+  assert.ok(shadow > 0 && shadow < free.shadow && free.shadow < full / 3, `${shadow}, ${free.shadow} von ${full}`);
+  const mesh = new Mesh(g, new MeshBasicNodeMaterial()), pass = (hook: unknown) => (hook as () => void)(), whole = { start: 0, count: full };
   mesh.castShadow = true;
-  const detail = createCartDetail(root, ""), pass = (f: unknown) => (f as () => void)();
-  detail.look(aim({ position: [0, 0, 5], target: [0, 0, 0], fov: 30 }));
-  assert.deepEqual({ ...g.drawRange }, { start: 0, count: before.length });
+  coarseShadow(new Group().add(mesh), "pivot:rumpf");
+  assert.deepEqual({ ...g.drawRange }, whole);
   pass(mesh.onBeforeShadow);
-  assert.equal(g.drawRange.start, before.length);
+  assert.deepEqual({ ...g.drawRange }, { start: full, count: free.shadow });
   pass(mesh.onAfterShadow);
-  assert.deepEqual({ ...g.drawRange }, { start: 0, count: before.length });
-  detail.look(aim({ position: [0, 0, 200], target: [0, 0, 0], fov: 30 }));
-  assert.ok(g.drawRange.start === before.length && g.drawRange.count < before.length / 3);
+  assert.deepEqual({ ...g.drawRange }, whole);
 });
 
 /** Kulisse und Gras zusammen, dazu kommen Gefährt, Figuren und Schatten (Messung im Spiel: docs/eroeffnung.md). Unter dem Zitat ist die Brennweite lang und mehr Gras im Bild. */

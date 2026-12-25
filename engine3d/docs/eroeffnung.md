@@ -176,7 +176,7 @@ Höchstens 2,0 Mio. im Bild samt Figuren, Ziel 1,5 Mio. Gespart wird nur, was ma
 |---|---|
 | `forecourt/scenery.ts`, `pieces.ts` | Beim Laden: Dreiecke, die jeder Kamera den Rücken zeigen (`EYES`), und was im Boden steckt. Der Rest liegt in Keilen um den Platz, gezeichnet werden nur die im Bild |
 | `forecourt/turf.ts` | Halme, die im Abstand schon auf null geschrumpft sind. Je Stufe ein eigenes Netz, alle im selben Programm. Kurzer Rasen nah an der Kamera hat vier statt sieben Abschnitte |
-| `forecourt/cart.ts` | Das Gefährt hat ein zweites, grobes Netz aus denselben Ecken (Zelle 1 cm). Es gilt für den Schatten und solange das Gefährt weniger als 50 Bildpunkte je Meter groß ist, also bis rund 20 s |
+| `forecourt/cart.ts` | Schatten des Gefährts: ein grobes Netz aus denselben Ecken (Zelle 1 cm, rund ein Bildpunkt der Schattenkarte), ohne die Flächen zur Sonne. Im Bild steht immer das ganze Netz |
 
 - **Steht eine Kamera außerhalb von `EYES`,** fehlen ihr Rückseiten. `pieces.test.ts` prüft Fahrt, freies Spiel und alle Ansichten aus `szenen.json`. Schlägt der Test an, den Kasten vergrößern.
 - **Neue Bauteile** gehören in `sources()`, dann werden sie mit gekürzt.
@@ -186,8 +186,8 @@ Im Spiel gemessen (1440p balanced, Schatten mitgezählt), in Tausend:
 
 | Zeit | vorher | jetzt | davon Schatten |
 |---|---|---|---|
-| 0 s, Titel und Zitat | 2.694 | 1.655 | 370 |
-| 18 s | 2.421 | 1.600 | 370 |
+| 0 s, Titel und Zitat | 2.694 | 1.812 | 370 |
+| 18 s | 2.421 | 1.757 | 370 |
 | 30 s | 1.873 | 1.432 | 370 |
 | 48 s | 1.943 | 1.434 | 370 |
 | 54,5 s | 2.033 | 1.508 | 455 |
