@@ -5,7 +5,8 @@ import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, point, positive } from "@engine/core/schema/common.ts";
 import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
-import { floorArea, ring } from "./floorSchema.ts";
+import { annex, type Annex } from "./annexSchema.ts";
+import { floorArea, floorFinish, ring, type FloorFinish } from "./floorSchema.ts";
 import { greyList } from "./greySchema.ts";
 import { open, passages, type Passage } from "./passageSchema.ts";
 import { isConvex } from "./roomShape.ts";
@@ -236,30 +237,13 @@ export const frame = strict({
 });
 
 /**
- * Anbau: Fläche hinter einer Wand des Raums, die Lio durch `opening` betritt, etwa das Innere eines Gemäldes. Der Raum bleibt
- * derselbe (Spielstand, Wegsuche, Ziele), nur Kamera und Klicks rechnen dort anders. Verweise prüft annexIssues.ts.
- */
-const annex = strict({
-  /** Grundriss, liegt außerhalb von `frame.outline` und grenzt an die Wand mit der Öffnung */
-  area: ring.refine((r) => isConvex(r as [number, number][]), "die Fläche muss konvex sein"),
-  /** Höhe in Metern, für Klicks */
-  height: positive,
-  /** Durchgang zum Raum: Strecke auf einer Wand des Umrisses, `h` Unter- und Oberkante in Metern */
-  opening: strict({ from: point, to: point, h: z.tuple([number, number]) }),
-  /** Ansicht unter `cameras`, sie gilt, solange Lio in `area` steht */
-  camera: id,
-  /** Drehgrenze für den Spieler in Grad, Vorgabe die des Raums */
-  yaw: positive.max(180).optional(),
-});
-
-/**
  * Tür an einem Ausgang: Asset des Türpaars, `leaf` ist der Winkel des offenen Flügels. `open`: steht immer offen.
  * `side` nur im Raum vor der Tür: Seite, auf der die Kamera zu ihr kommt (1 rechts, −1 links, von vorn gesehen).
  */
 const door = strict({ asset: id, leaf: number, open: z.boolean().optional(), side: z.union([z.literal(1), z.literal(-1)]).optional() });
 
-export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.optional(), mood, ...entries });
-export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), passages, annex: z.record(id, annex).optional(), look: look.optional(), mood, ...entries });
+export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.optional(), mood, floor: floorFinish.optional(), ...entries });
+export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), passages, annex: z.record(id, annex).optional(), look: look.optional(), mood, floor: floorFinish.optional(), ...entries });
 
 export type Vec3 = z.infer<typeof vec3>;
 export type Ease = z.infer<typeof ease>;
@@ -273,8 +257,8 @@ export type Phase = z.infer<typeof phase>; export type Look = z.infer<typeof loo
 export type Light = z.infer<typeof light>; export type Emitter = z.infer<typeof emitter>;
 export type SoundDef = z.infer<typeof sound>;
 export type RoomCamera = z.infer<typeof camera>; export type DoorDef = z.infer<typeof door>;
-export type Annex = z.infer<typeof annex>;
-export type { FloorArea } from "./floorSchema.ts";
+export type { Annex } from "./annexSchema.ts";
+export type { FloorArea, FloorFinish } from "./floorSchema.ts";
 /** Eine Flüssigkeit im Raum oder an einer Figur, dort mit `mesh` und dem Gelenk als `node` (src/world/liquids.ts) */
 export type LiquidDef = z.infer<typeof liquid> & { mesh?: string };
 export type FigureLiquid = NonNullable<z.infer<(typeof figureEffects)["liquids"]>>[number];
@@ -297,4 +281,6 @@ export type Room3D = {
   /** Fehlt bei Räumen, die noch das Graukastenlicht haben */
   look?: Look;
   mood?: string;
+  /** Fehlt bei allen Räumen, deren Boden nicht poliert ist */
+  floor?: FloorFinish;
 } & { [K in Exclude<Section, "hotspots">]: Filled<K> };

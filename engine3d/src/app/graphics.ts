@@ -14,7 +14,7 @@ const oneOf = <T extends string>(...names: T[]) => z.enum(names as [T, ...T[]]);
 const effects = {
   upscale: oneOf(...(Object.keys(UPSCALE) as UpscaleName[])),
   indirect: oneOf("gtao", "ssgi", "aus"), shadows: oneOf("mittel", "hoch"),
-  ssr: z.boolean(), contact: z.boolean(), glass: z.boolean(), sheen: z.boolean(), heat: z.boolean(), motion: z.boolean(), godrays: z.boolean(), bloom: z.boolean(), dof: z.boolean(),
+  ssr: z.boolean(), floor: z.boolean(), contact: z.boolean(), glass: z.boolean(), sheen: z.boolean(), heat: z.boolean(), motion: z.boolean(), godrays: z.boolean(), bloom: z.boolean(), dof: z.boolean(),
   /** Anisotrope Filterung der Oberflächen, 1 ist aus. */
   anisotropy: z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8)]),
 };
@@ -35,9 +35,9 @@ const EFFECTS = Object.keys(effects) as EffectKey[];
 
 /** Noch ohne Wirkung ist `ssgi`, bis dahin gilt GTAO. */
 const PRESETS: Record<QualityName, Pick<GraphicsSettings, EffectKey | "fps">> = {
-  mittel: { fps: 60, upscale: "balanced", indirect: "aus", shadows: "mittel", ssr: false, contact: false, glass: false, sheen: false, heat: false, motion: false, godrays: false, bloom: true, dof: false, anisotropy: 8 },
-  hoch: { fps: 60, upscale: "balanced", indirect: "gtao", shadows: "hoch", ssr: true, contact: true, glass: true, sheen: true, heat: true, motion: true, godrays: true, bloom: true, dof: true, anisotropy: 8 },
-  ultra: { fps: 30, upscale: "native", indirect: "gtao", shadows: "hoch", ssr: true, contact: true, glass: true, sheen: true, heat: true, motion: true, godrays: true, bloom: true, dof: true, anisotropy: 8 },
+  mittel: { fps: 60, upscale: "balanced", indirect: "aus", shadows: "mittel", ssr: false, floor: false, contact: false, glass: false, sheen: false, heat: false, motion: false, godrays: false, bloom: true, dof: false, anisotropy: 8 },
+  hoch: { fps: 60, upscale: "balanced", indirect: "gtao", shadows: "hoch", ssr: true, floor: true, contact: true, glass: true, sheen: true, heat: true, motion: true, godrays: true, bloom: true, dof: true, anisotropy: 8 },
+  ultra: { fps: 30, upscale: "native", indirect: "gtao", shadows: "hoch", ssr: true, floor: true, contact: true, glass: true, sheen: true, heat: true, motion: true, godrays: true, bloom: true, dof: true, anisotropy: 8 },
 };
 
 /** Ausgabe zu Beginn, je nachdem, womit das Spiel startet. Mittel ist der Start ohne WebGPU: Dort gibt es kein FSR, und 1440p wäre zu langsam. */
@@ -59,13 +59,16 @@ export function changeGraphics(now: GraphicsSettings, change: Partial<Omit<Graph
   return { ...next, preset: own ? "eigene" : next.base };
 }
 
+/** Teil der Bildkette, wenn er an ist: wie die Stufe ihn hat, sonst wie in Hoch */
+const part = <T>(on: boolean, own: T | null, full: T | null): T | null => (on ? own ?? full : null);
+
 /** Übersetzt die Einstellungen für die Bildkette. `antialias` erzwingt einen Kantenfilter, nur für Vergleiche. */
 export function qualityOf(s: GraphicsSettings, antialias?: Antialias | "aus"): Quality {
   const base = QUALITY[s.base], { hoch } = QUALITY;
   return {
     ...base, renderScale: UPSCALE[s.upscale], antialias: antialias && antialias !== "aus" ? antialias : base.antialias, sunShadow: QUALITY[s.shadows].sunShadow,
-    ao: s.indirect === "aus" ? null : (base.ao ?? hoch.ao), godrays: s.godrays ? (base.godrays ?? hoch.godrays) : null,
-    bloom: s.bloom ? (base.bloom ?? hoch.bloom) : null, dof: s.dof, ssr: s.ssr, contact: s.contact, motion: s.motion,
+    ao: part(s.indirect !== "aus", base.ao, hoch.ao), godrays: part(s.godrays, base.godrays, hoch.godrays),
+    bloom: part(s.bloom, base.bloom, hoch.bloom), floor: part(s.floor, base.floor, hoch.floor), dof: s.dof, ssr: s.ssr, contact: s.contact, motion: s.motion,
   };
 }
 

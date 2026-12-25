@@ -15,10 +15,9 @@ import { createCutWatch } from "./cut.ts";
 import { createGrade, type Grade, type Grading } from "./grade.ts";
 import { createTargetHolder } from "./holdTargets.ts";
 import type { Quality } from "./quality.ts";
-import type { ContactSource } from "./contact.ts";
 import { sortOpaque } from "./drawOrder.ts";
 import { drawnOverlay } from "./overlayNode.ts";
-import { shadowBox, type ShaftSource } from "./shafts.ts";
+import { createSources, type SourceHooks, type SourceSetters } from "./sources.ts";
 import { moveVelocityToVertices } from "./velocity.ts";
 import { watchPrograms } from "./watchPrograms.ts";
 
@@ -44,7 +43,7 @@ export type PipelineOptions = {
   build?: typeof buildChain;
 };
 
-export type PipelineHooks = {
+export type PipelineHooks = SourceHooks & {
   /**
    * Legt ein Bild über das fertige Bild, z. B. Schlieren oder Blende. Gibt eine Funktion zum Entfernen zurück. Mit `graded`
    * (Vorgabe) gehört es zur Szene und bekommt die Bildstimmung. Ohne liegt es darüber, wie Saum und Nahansicht.
@@ -57,7 +56,7 @@ export type PipelineHooks = {
   setGrading(grading: Grading): void;
 };
 
-export type Pipeline = PipelineHooks & {
+export type Pipeline = PipelineHooks & SourceSetters & {
   render(): void;
   /**
    * Stellt auf andere Güte um. Innenauflösung und Probenzahl gelten ab dem nächsten Bild, andere Teile nach dem Umbau.
@@ -65,10 +64,6 @@ export type Pipeline = PipelineHooks & {
    * neuerer Wunsch ihn überholt.
    */
   apply(quality: Quality): Promise<boolean>;
-  /** Welches Licht im Dunst steht. Nur Werte, kein neues Programm. `undefined`: keine Lichtbahnen, keine Kosten. */
-  setShafts(source: ShaftSource | undefined): void;
-  /** Welches Licht Kontaktschatten wirft. Nur Werte. `undefined`: keine, ohne Kosten. */
-  setContact(source: ContactSource | undefined): void;
   /** Kantenfilter bereit. Vorher zeigt `render` das ungeglättete Bild, deshalb wartet das Laden darauf. */
   readonly smoothed: boolean;
   dispose(): void;
@@ -97,13 +92,11 @@ function withEverything<T>(scene: Scene, run: () => T): T {
 }
 
 export function createPipeline({ renderer, scene, camera, quality: start, sun, noTemporal = false, debug, grade = createGrade(), calm = () => true, build = buildChain }: PipelineOptions): Pipeline {
-  const controls = createControls(sun), overlays: { node: Node<"vec4">; graded: boolean }[] = [], order = sortOpaque(renderer, camera), jumped = createCutWatch(camera), hold = createTargetHolder();
+  const controls = createControls(sun), overlays: { node: Node<"vec4">; graded: boolean }[] = [], order = sortOpaque(renderer, camera), jumped = createCutWatch(camera), hold = createTargetHolder(), sources = createSources(sun, () => sceneDepth);
   const usable = (q: Quality): Quality => {
     const antialias = usableFilter(renderer, q.antialias);
     return { ...q, antialias, ...(antialias === "traa" && { renderScale: 1 }) }; // TRAA kann nicht hochskalieren
   };
-  let shafts: ShaftSource | undefined = sun && shadowBox(sun), contact: ContactSource | undefined = shafts && { ...shafts, glow: shafts.lamp };
-
   if (!noTemporal) moveVelocityToVertices();
   // Je Satz von Zielen genau ein Knoten: three merkt sich die Programme unter seiner Nummer.
   const nodes = new Map<boolean, MRTNode | null>();
@@ -148,7 +141,7 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
   };
   const wantsFull = (q: Quality) => q.normals || needsNormals(q);
   const create = (quality: Quality, scenePass: PassNode, full: boolean): Version => {
-    const version = { quality, full, scenePass, chain: build({ scenePass, camera, controls, quality, shafts: () => shafts, contact: () => contact, noTemporal, debug }), post: new RenderPipeline(renderer) };
+    const version = { quality, full, scenePass, chain: build({ scenePass, camera, controls, quality, ...sources.ask, later: hold.later, noTemporal, debug }), post: new RenderPipeline(renderer) };
     compose(version);
     return version;
   };
@@ -206,7 +199,7 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
   };
 
   const pipeline: Pipeline = {
-    controls, sceneDepth,
+    controls, sceneDepth, ...sources.set,
     get smoothed() { return smoothed; },
     get scenePass() { return active.scenePass; },
     render() {
@@ -248,8 +241,6 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
         withEverything(scene, () => scenePass.compileAsync(renderer)).then(() => { if (next === wish) wish.state = "wartet"; }, (e: unknown) => { if (next === wish) drop(wish, e); });
       });
     },
-    setShafts(source) { shafts = source; },
-    setContact(source) { contact = source; },
     setGrading(grading) { if (grade) grade.set(grading); },
     addOverlay(image, { draw: paint, graded = true } = {}) {
       const layer = { node: paint ? drawnOverlay(image, steady(paint)) : image, graded };

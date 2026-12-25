@@ -108,6 +108,20 @@ Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.
 
 **Neue Räume nennen nur den „an“-Zustand:** `schacht-offen` genügt, die Klappe geht von selbst zurück. Paare wie `hebel-oben` und `hebel-unten` mit `pair` gibt es nur in der Demo (`room3d.pair-not-opposite`, `room3d.pair-empty`).
 
+## Polierter Boden
+
+```json fragment
+{ "schemaVersion": 1, "floor": { "polish": 0.8, "wiped": 1, "reflect": "alles" } }
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `polish` | 0 wie gebrannt, 1 spiegelblank. Gilt für `fliese` in der Hülle des Raums (`<raum>-huelle`). Fehlt eins davon: `room3d.floor-tiles` |
+| `wiped` | freiwillig, 0 bis 1: Bögen des Mopps im Glanz |
+| `reflect` | freiwillig: `alles` spiegelt den ganzen Raum samt Figuren, andere Werte gibt es nicht. Ohne das Feld glänzt der Boden nur |
+
+`floor` steht höchstens einmal je Raum (`room3d.duplicate-key`), am besten in `effekte.json`: Am gebackenen Licht ändert es nichts. `reflect` braucht `polish` über 0, sonst `room3d.invalid`. Gespiegelt wird nur die Fläche in `frame.outline` und nur eine Bodenhöhe je Bild, die von `frame.position`. Podeste, Rampen und der Boden des Nachbarraums spiegeln nicht mit. Ohne `floor` bleibt der Raum, wie er ist, und kostet nichts. Mehr dazu: [Bildkette](../bildkette.md#spiegelnder-boden).
+
 ## Türen
 
 Eine Tür ist **ein** Asset, das in beiden Räumen steht, an derselben Stelle der Welt. Sie hat je Seite einen Klickkörper und einen Flügel `pivot:tuerblatt`. Steht sie immer offen (`"open": true`), hat sie stattdessen `pivot:schleier`.

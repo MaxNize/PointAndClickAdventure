@@ -1,6 +1,7 @@
 // Baut einen Raum auf seinem Platz auf und nimmt ihn wieder weg. Die Bühne (stage.ts) hält fest, welche gerade stehen.
 import { Group, type Material, type Mesh } from "three/webgpu";
 import { calmMotion } from "../app/motion.ts";
+import { polishShell } from "../materials/floorPolish.ts";
 import type { MaterialName } from "../materials/names.ts";
 import { createDriveTarget } from "./applyDrives.ts";
 import { copyAsset, type LoadedAsset } from "./assets.ts";
@@ -65,6 +66,7 @@ function assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap
     group.add(asset.root);
     if (built) pour(asset, [world], things);
     furnish(asset, seat, things);
+    polishShell(world, a.id, asset.root);
     return asset;
   };
   for (const a of world.assets) { const asset = between.has(a.id) ? between.enter(world, a.id, assets) : own(a); if (asset) placed.set(a.id, asset); }

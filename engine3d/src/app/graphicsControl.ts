@@ -3,7 +3,7 @@
 import type { Camera, DirectionalLight, Light, Object3D } from "three/webgpu";
 import type { Runtime } from "@engine/core/runtime/runtime.ts";
 import { anisotropy } from "../materials/filter.ts";
-import { refraction, setSheen } from "../materials/switches.ts";
+import { polished, refraction, setSheen } from "../materials/switches.ts";
 import type { Antialias } from "../render/antialias.ts";
 import type { Pipeline } from "../render/pipeline.ts";
 import { QUALITY } from "../render/quality.ts";
@@ -42,7 +42,7 @@ export function applyGraphics({ graphics, pipeline, lamps, resize, antialias }: 
   let state: Rebuild["state"] = "fertig", turn = 0;
   const report = (next: Rebuild["state"]) => { if (next !== state) { state = next; for (const l of [...listeners]) l(); } };
   let now = graphics.values;
-  const setMaterials = () => { anisotropy.value = now.anisotropy; refraction.value = now.glass ? 1 : 0; setSheen(now.sheen); };
+  const setMaterials = () => { anisotropy.value = now.anisotropy; refraction.value = now.glass ? 1 : 0; polished.value = now.floor ? 1 : 0; setSheen(now.sheen); };
   setShadows(now.shadows);
   setMaterials();
   graphics.subscribe(() => {

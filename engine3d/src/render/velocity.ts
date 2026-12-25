@@ -1,6 +1,6 @@
 // Bewegungsvektoren schon im Eckenprogramm. three rechnet sie im Bildpunkt, mit fünf Matrixrechnungen aus Werten, die je Netz
 // gleich sind. Die Lage vor der Teilung durch w ist über ein Dreieck linear, je Ecke gerechnet kommt also dasselbe heraus.
-import type { Node, UniformNode } from "three/webgpu";
+import type { Matrix4, Node, UniformNode } from "three/webgpu";
 import { modelViewMatrix, positionLocal, positionPrevious, varying, velocity } from "three/tsl";
 
 type V4 = Node<"vec4">;
@@ -19,4 +19,13 @@ export function moveVelocityToVertices(): void {
     const before = varying(node.previousProjectionMatrix.mul(node.previousCameraViewMatrix.mul(node.previousModelWorldMatrix)).mul(positionPrevious) as V4);
     return now.xy.div(now.w).sub(before.xy.div(before.w));
   };
+}
+
+/**
+ * Für ein zweites Auge im selben Bild (floorMirror.ts): Danach stehen in `velocity` wieder die Matrizen des Hauptpasses. Die
+ * Bewegungsunschärfe liest sie und hielte sonst ruhende Wände für schnell.
+ */
+export function keepMotion(run: () => void): void {
+  const { currentProjectionMatrix: a, previousProjectionMatrix: b, previousCameraViewMatrix: c } = velocity as unknown as Inner, all = [a, b, c].map(({ value }) => value as Matrix4), before = all.map((m) => m.clone());
+  try { run(); } finally { all.forEach((m, i) => m.copy(before[i]!)); }
 }
