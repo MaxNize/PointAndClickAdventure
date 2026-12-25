@@ -40,7 +40,7 @@ for (const room of worlds.values()) for (const [hotspot, { asset }] of Object.en
     const figures = [from, to].flatMap((id) => (def(id).characters ?? []).map((c) => frames.get(id)!.toWorld([c.x, c.y])));
     const planFor = (aspect: number) => planTransit({
       door, from, viewFrom: lifted(standardGoal(a, standardView(room), start), aspect), viewTo: lifted(arrivalGoal(b, standardView(worlds.get(to)!), worlds.get(to)!, end), aspect),
-      hall: frames.get(door.back)!, approach: [a.toWorld(start)], end: b.toWorld(end), figures, posts: [from, to].flatMap((id) => grips.get(id)!),
+      hall: frames.get(door.back)!, approach: [a.toWorld(start)], floor: { walkable: def(to).walkable, frame: b }, end: b.toWorld(end), figures, posts: [from, to].flatMap((id) => grips.get(id)!),
     }), plan = planFor(16 / 9);
     const times = Array.from({ length: Math.ceil(plan.duration * 60) }, (_, i) => i / 60), way = new Box3().setFromPoints(times.map((s) => plan.camera(s).position)).expandByScalar(REACH + 0.2);
 
