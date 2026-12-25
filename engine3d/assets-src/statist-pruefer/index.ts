@@ -1,3 +1,63 @@
-import { importedFigure } from "../kit/import/figure.ts";
+// Prüfer im neuen Stil. Entwurf, Skelett, Maße und Bewegungen sind die der Lieferung (quelle/), neu gebaut sind Talar, Hemd, Schärpe,
+// Hut, Haar, Brille, Hose, Schuhe und Klemmbrett. Aufbau nach Reginas Muster: docs/figuren-neuer-stil.md.
+import type { AnimationClip } from "three";
+import { defineAsset } from "../kit/index.ts";
+import { addData, clearGlass } from "../kit/figur/data.ts";
+import { counted, thinned } from "../kit/figur/density.ts";
+import { fineOf, limitFor, type Detail } from "../kit/figur/limits.ts";
+import { assemble } from "../kit/import/assemble.ts";
+import { addAnchors, bindFigure, type NetLook } from "../kit/import/bind.ts";
+import { readAdopted } from "../kit/import/delivery.ts";
+import { planFigure } from "../kit/import/figure.ts";
+import { occlusion } from "../kit/import/occlusion.ts";
+import { withUv } from "../kit/import/uv.ts";
+import { FIGURE_GLOW } from "../../src/materials/names.ts";
+import { PLAN } from "./density.ts";
+import { withHold } from "./hold.ts";
+import { freshParts } from "./parts.ts";
 
-export default await importedFigure("statist-pruefer");
+const SOUL = "#8fd0d0", ID = "statist-pruefer";
+type Look = NetLook & { parts: readonly string[]; stoff?: string };
+/** Neue Netze: je Stofffamilie eines. Züge im Gesicht und Augen bleiben die Netze der Lieferung. */
+const NETS: readonly Look[] = [
+  { name: "talar", material: "figur-stoff", dark: "figur", parts: ["robe"], stoff: "tuch-pruefer" },
+  { name: "futter", material: "figur-stoff", dark: "figur", parts: ["futter"], stoff: "futter-pruefer" },
+  { name: "schaerpe", material: "figur-stoff", dark: "figur-hell", parts: ["schaerpe", "aufschlag", "hutband"], stoff: "schaerpe-pruefer" },
+  { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["hemd", "manschette"], stoff: "hemd-pruefer" },
+  { name: "filz", material: "figur-stoff", dark: "figur", parts: ["hut", "hose"], stoff: "filz-pruefer" },
+  { name: "haar", material: "figur-haar", dark: "figur", parts: ["haar"], stoff: "haar-pruefer" },
+  { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut"], stoff: "hand-pruefer" },
+  { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle", "holz", "schrift"], stoff: "leder-pruefer" },
+  { name: "papier", material: "figur-stoff", dark: "figur-hell", parts: ["papier", "feder"], stoff: "papier-pruefer" },
+  { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["fassung", "klemme", "hemdknopf"], stoff: "metall-pruefer" },
+  { name: "glas", material: "glas", dark: "glas", castShadow: false, parts: ["glaeser"] },
+  { name: "merkmal-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, darkGlow: 0.8, color: SOUL, own: true, glow: 0.35, castShadow: false, parts: ["zeichen", "paspel"] },
+];
+
+const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
+const plan = await planFigure(delivery, changes), source = plan.source, parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = withHold(source);
+for (const name of ["haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
+const kept: Look[] = plan.nets.map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n) && !NETS.some((own) => own.parts.includes(n))) })).filter((net) => net.parts.length);
+/** Leuchtendes und Glas werfen keinen Schatten und bekommen keinen. */
+const GLOWS = ["zeichen", "paspel", "glaeser"];
+const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);
+/** Alle Teile, gekürzt auf diese Fassung */
+export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
+let clips: AnimationClip[] = [];
+const examiner = (detail: Detail) => defineAsset({
+  id: detail === "fein" ? fineOf(ID) : ID,
+  budget: { triangles: limitFor(PLAN.role, detail), size: [0.45, 1.79, 0.27] },
+  async build(kit) {
+    kit.ambient(false); // steht schon in A
+    const slims = await thinParts(detail);
+    counted(PLAN, slims.values(), detail);
+    const make = (net: Look) => { const own = net.parts.map((n) => slims.get(n)!), geometry = assemble(net, own, shade); addData(geometry, own); if (net.material === "glas") clearGlass(geometry); return { net, geometry }; };
+    const figure = bindFigure(kit, source, [...kept, ...NETS].map(make));
+    figure.traverse((o) => { const stoff = NETS.find((n) => n.name === o.name)?.stoff ?? (o.name === "gesicht" ? "haut-pruefer" : undefined); if (stoff) o.userData.stoff = stoff; });
+    addAnchors(kit, source.bones, (delivery.figure.height as number) + 0.08);
+    clips = moved;
+    return figure;
+  },
+  clips: () => clips,
+});
+export default examiner("normal");

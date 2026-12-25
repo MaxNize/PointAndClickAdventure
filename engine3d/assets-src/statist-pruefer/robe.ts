@@ -1,0 +1,63 @@
+// Talar: Vorder- und Rückenteil mit Schulternaht und Passe, vorn offener Schoß in ruhigen Rohrfalten, Saum mit Dicke, Futter.
+import type { Vector3 } from "three";
+import { noise3 } from "../kit/figur/random.ts";
+import { clamp, keyed, mix, smooth, v3, type Surface } from "../kit/figur/shape.ts";
+import type { Sewing } from "./sewing.ts";
+import { armhole, BELT, bodiceFolds, edgeAt, fallAt, groove, HEM, mirrored, onTrunk, outward, oval, pipe, PIT, RAD, TIP } from "./cut.ts";
+
+/** Dichter an den Rändern, damit Nähte und Kanten rund sind */
+const eased = (u: number, share = 0.35): number => u - (share * Math.sin(2 * Math.PI * u)) / (2 * Math.PI);
+const LOW = BELT.low + 0.006;
+
+/** Seitennaht von der Achsel bis unter den Gürtel */
+const sideSeam = (t: number) => v3(mix(PIT.x, 0.0995, t), mix(PIT.y, LOW, t), PIT.z);
+
+/** Vorderteil rechts: links die vordere Kante, rechts Armloch und Seitennaht, oben die Schulternaht */
+const frontAt: Surface = (a, v) => {
+  const u = eased(a), left = edgeAt(v), arm = 0.4, right = v < arm ? armhole(0.25 - 0.5 * (v / arm)) : sideSeam((v - arm) / (1 - arm));
+  const guide = left.clone().lerp(right, u), bow = Math.sin(Math.PI * u) * smooth(0, 0.3, v);
+  // Zwischen Kante und Seite läuft die Bahn um den Rumpf, nicht quer hindurch
+  guide.z += bow * 0.024;
+  return dressed(guide, Math.min(v * 0.33, (1 - u) * 0.09 + (v < arm ? 0 : 0.004)));
+};
+const backAt: Surface = (a, v) => {
+  const u = eased(a), arm = 0.36, side = (sign: number) => { const p = v < arm ? armhole(0.25 + 0.5 * (v / arm)) : sideSeam((v - arm) / (1 - arm)); return p.setX(p.x * sign); };
+  const right = side(1), left = side(-1), x = 1 - 2 * u, guide = right.clone().lerp(left, u);
+  // Oben folgt die Bahn der Schulternaht und dem Halsausschnitt
+  const top = Math.abs(x) > 0.44 ? v3(x * TIP.x, mix(1.4895, TIP.y, (Math.abs(x) - 0.44) / 0.56), mix(-0.012, TIP.z, (Math.abs(x) - 0.44) / 0.56)) : v3(x * TIP.x, 1.4895, -0.012 - 0.036 * Math.sqrt(Math.max(0, 1 - (x / 0.44) ** 2)));
+  guide.z -= 0.075 * (1 - x * x) * smooth(0, 0.35, v);
+  const p = top.lerp(guide, smooth(0, 0.42, v));
+  return dressed(p, Math.min(v * 0.33, (1 - Math.abs(x)) * 0.1));
+};
+/** Legt einen Punkt auf den Rumpf und gibt ihm Falten. `seam`: Abstand zur nächsten Naht */
+function dressed(guide: Vector3, seam: number): Vector3 {
+  const p = onTrunk(guide), n = outward(p);
+  return p.addScaledVector(n, bodiceFolds(p) + groove(seam) + 0.0009 * noise3(p.x * 26, p.y * 15, p.z * 26));
+}
+
+const wide = keyed([[HEM, 0.13], [0.3, 0.127], [0.45, 0.125], [0.6, 0.1245], [0.75, 0.1255], [0.9, 0.1265], [1, 0.1235], [1.08, 0.1155], [1.13, 0.1065], [1.165, 0.1], [1.18, 0.0985]]);
+const fore = keyed([[HEM, 0.113], [0.3, 0.109], [0.45, 0.104], [0.6, 0.0995], [0.75, 0.096], [0.9, 0.092], [1, 0.089], [1.1, 0.0845], [1.165, 0.0805], [1.18, 0.08]]);
+const rear = keyed([[HEM, 0.125], [0.3, 0.119], [0.45, 0.113], [0.6, 0.107], [0.75, 0.102], [0.9, 0.0965], [1, 0.0935], [1.1, 0.0905], [1.165, 0.0845], [1.18, 0.083]]);
+/** Rücken der Falten rechts, Grad von vorn. Ungleich weit, die Seite bleibt ruhig. */
+const RIDGES = [-32, 6, 42, 82, 114, 149, 180], WEIGHT = [0.5, 0.7, 1.05, 0.6, 0.85, 1.15, 1.05];
+/** So weit greift die vordere Kante über die Mitte, in Metern. In den Haltungen des Spiels öffnet sich der Schoß, erst dann hängt er richtig. */
+const across = keyed([[HEM, 0.054], [0.35, 0.056], [0.6, 0.053], [0.8, 0.046], [0.95, 0.034], [1.08, 0.016], [1.18, 0.006]]);
+const amount = keyed([[HEM, 0.0265], [0.35, 0.0225], [0.6, 0.0175], [0.8, 0.0125], [1, 0.0075], [1.1, 0.0052], [1.18, 0.0042]]);
+/** Schoß rechts: `u` 0 vordere Kante, 1 hintere Mitte, `v` 0 unter dem Gürtel, 1 am Saum */
+export const skirtAt: Surface = (a, v) => {
+  const drop = v ** 0.92, high = mix(1.176, HEM, drop), reach = -across(high) / fore(high), sway = 0.0035 * Math.sin(high * 9 + 0.6), from = reach + sway / 0.1, turn = mix(from, Math.PI, a), deg = turn / RAD + 2.4 * Math.sin(high * 5.2 + turn * 2) * smooth(1.1, 0.5, high);
+  const s = Math.sin(turn), c = Math.cos(turn), r = oval(turn, wide(high), c > 0 ? fore(high) : rear(high)), t = fallAt(deg, RIDGES), k = clamp(Math.floor(t), 0, RIDGES.length - 2), strong = mix(WEIGHT[k]!, WEIGHT[k + 1]!, clamp(t - k)), deep = amount(high) * strong;
+  // Die vordere Kante rollt weich nach innen, statt als Brett zu stehen
+  const edge = (turn - from) * 0.11, roll = -0.011 * Math.exp(-((edge / 0.017) ** 2)) * smooth(1.12, 0.7, high) + 0.004 * Math.exp(-(((edge - 0.03) / 0.016) ** 2)) * smooth(1.1, 0.6, high);
+  const hem = Math.max(0, high - HEM), stitch = groove(hem - 0.03) * 0.8 + 0.0011 * smooth(0.0305, 0.0285, hem), wild = 0.0016 * noise3(s * 6, high * 5, c * 6) * smooth(1.12, 0.8, high);
+  const out = r + deep * (pipe(t) + 0.12) + roll + stitch + wild;
+  return v3(s * out, high + (0.0035 * pipe(t) - 0.004 * Math.exp(-((edge / 0.05) ** 2))) * drop ** 3, c * out);
+};
+
+export function buildRobe({ cloth, lining, start }: Sewing): void {
+  start("bodice");
+  for (const at of [frontAt, mirrored(frontAt)]) cloth.grid(30, 54, at);
+  cloth.grid(64, 54, backAt);
+  start("right"); cloth.cloth(150, 52, skirtAt, { thick: 0.0024, inside: lining, open: "us" });
+  start("left"); cloth.cloth(150, 52, mirrored(skirtAt), { thick: 0.0024, inside: lining, open: "us" });
+}

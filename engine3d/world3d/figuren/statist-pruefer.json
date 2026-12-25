@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "statist-pruefer",
+  "role": "neben",
   "height": 1.786,
   "maxWidth": 0.54,
   "look": {
