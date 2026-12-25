@@ -10,6 +10,7 @@ import { readChanges, readProfile } from "../../assets-src/kit/import/delivery.t
 import { figureSchema } from "../../src/world/characterRig.ts";
 import { composeEffects } from "../../src/world/effects.ts";
 import { passages } from "../../src/world/passageSchema.ts";
+import { misplaced } from "../../src/world/fileRules.ts";
 import { baseSchema, fragmentSchema, frame } from "../../src/world/schema.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { checkGlb } from "../check/glb.mjs";
@@ -69,6 +70,7 @@ test("FA-E-32: die Materialtabellen stimmen mit names.ts überein", () => {
 test("FA-E-31: die Beispiele bestehen ihr Schema", () => {
   const checks: Record<string, (json: never) => unknown> = {
     base: (json) => baseSchema.parse(json), fragment: (json) => fragmentSchema.parse(json), frame: (json) => frame.parse(json), passages: ({ passages: json }) => passages.parse(json), figur: (json) => figureSchema.parse(json),
+    szenen: (json) => assert.deepEqual(misplaced("world3d/r/szenen.json", fragmentSchema.parse(json)), []),
     anpassung: (json) => readChanges(Buffer.from(JSON.stringify(json))),
     steckbrief: (json) => readProfile(Buffer.from(JSON.stringify(json))),
     stimmungen: (json) => assert.deepEqual(composeEffects({ "world3d/effekte/stimmungen.json": json }).issues, []), "kommt-noch": () => {},
