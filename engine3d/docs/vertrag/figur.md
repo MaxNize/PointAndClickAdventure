@@ -9,12 +9,13 @@ Eine Figur besteht aus einem Modell mit Skelett, ihren Bewegungen (Clips) und ei
 ```
 content3d/characters/<id>/     Name, Tempo und Clips für den Spielkern
 assets-src/<id>/index.ts       baut die GLB, bei gelieferten Figuren aus der fertigen Quelle
+assets-src/<id>-fein/index.ts  freiwillig: dieselbe Figur mit mehr Dreiecken
 assets-src/<id>/inhalt/        Quelle der Kerndaten einer gelieferten Figur, das Spiel bekommt eine geprüfte Kopie
 world3d/figuren/<id>.json      Angaben für die Engine
 world3d/<raum>/figuren.json    welche Clips sie in diesem Raum zeigt
 ```
 
-Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Ersatz haben heute nur `lio`, `vita`, `kolben` und `hubert`, denn seine Maße stehen im Code (`src/world/figures.ts`). Jeder anderen Figur fehlt er, und das Spiel bricht mit `figure.unknown` ab. **Kommt noch:** ein grauer Körper für jede Figur, mit den Maßen aus ihren Angaben.
+Pflicht sind die normale GLB und die Angaben. Einen grauen Körper als Ersatz haben heute nur `lio`, `vita`, `kolben` und `hubert`, denn seine Maße stehen im Code (`src/world/figures.ts`). Jeder anderen Figur fehlt er, und das Spiel bricht mit `figure.unknown` ab. **Kommt noch:** ein grauer Körper für jede Figur, mit den Maßen aus ihren Angaben.
 
 ## Skelett
 
@@ -47,7 +48,7 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 ## Angaben: `world3d/figuren/<id>.json`
 
 ```json figur
-{ "schemaVersion": 1, "id": "gaertnerin", "height": 1.68, "maxWidth": 0.6,
+{ "schemaVersion": 1, "id": "gaertnerin", "role": "wichtig", "height": 1.68, "maxWidth": 0.6,
   "look": { "yaw": 45, "pitch": 20, "seconds": 0.7, "share": { "chest": 0.14, "neck": 0.3, "head": 0.56 } },
   "reach": "r",
   "acquaintance": { "soul": "leuchten-gruen", "met": { "flag": "gaertnerin.angesprochen" }, "known": { "flag": "gaertnerin.vorgestellt" } },
@@ -59,6 +60,7 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 |---|---|
 | `height`, `maxWidth` | Höhe mit Haar oder Hut, größte Breite in Ruhe, in Metern |
 | `look` | wie weit und wie schnell sie den Kopf dreht |
+| `role` | wie wichtig sie ist: `spielfigur`, `wichtig` oder `neben`. Ohne Angabe `neben`. Danach richtet sich, [wie viele Dreiecke](#dreiecke-und-rolle) sie haben darf |
 | `reach` | Greifhand, Vorgabe `r`. Hält sie rechts etwas, nimm `l` |
 | `acquaintance` | Seelenfarbe und wann man sie kennt |
 | `clips` | Länge der Clips, die nicht in `animations.json` stehen, in Sekunden |
@@ -66,6 +68,36 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 | `mirrorDelay` | freiwillig, 0 bis 0,5: So viele Sekunden zeigt ihr Bild im [spiegelnden Boden](raum.md#polierter-boden) den Kopf später, zum Becken hin immer weniger. Ohne das Feld spiegelt sie sich genau. Nur ohne `met` und `known`, denn die Augenpunkte Fremder haben keinen Verzug |
 | `liquids`, `changes` | Flüssigkeit und Verwandlung, siehe [effekte.md](effekte.md) |
 | `silhouette` | nur für gebaute Figuren: wie genau der Umriss zur Zeichnung passt |
+
+## Dreiecke und Rolle
+
+| `role` | höchstens Dreiecke | feine Fassung |
+|---|---|---|
+| `spielfigur` | 150.000 | 300.000 |
+| `wichtig` | 100.000 | 250.000 |
+| `neben` | 75.000 | 150.000 |
+
+Diese Grenzen sind fest, für gebaute wie für gelieferte Figuren, und es gibt keine Ausnahme (`figure.triangles`). Ist ein Modell zu groß, vereinfache es dort, wo man es kaum sieht. Die Rolle legt die Entwicklung fest: Sie steht in den Angaben und bleibt, wenn eine neue Lieferung kommt. Wird die Figur im neuen Stil gebaut, steht dieselbe Rolle auch in ihrer `density.ts` und ist dort Pflicht (`figure.role-missing`). Im Code stehen die Zahlen nur in `assets-src/kit/figur/limits.ts`.
+
+## Normale und feine Fassung
+
+Eine Figur hat eine normale Fassung und freiwillig eine feine mit mehr Dreiecken. **Eine genügt.** Die feine ist ein eigenes Asset `<id>-fein` und vollständig, auch mit allen Clips. Angaben, `anpassung.json` und Kerndaten gibt es nur einmal, sie gelten für beide. Die Endung `-fein` ist vergeben: Keine Figur und kein anderes Asset heißt so.
+
+Beide Fassungen bestehen alle Regeln dieser Datei, und sie passen zusammen (`figure.fine-mismatch`):
+
+| Gleich ist | höchster Unterschied |
+|---|---|
+| Name jedes Knotens und woran er hängt: Gelenke, Netze, `part:`, `anchor:` | keiner, nur die Reihenfolge ist frei |
+| Lage der Gelenke in Ruhe | 0,1 mm, Drehung 0,1°, Skalierung 0,1 %, Anker 5 mm |
+| Clips: Name, Länge | keiner, 2 ms |
+| Alle Angaben unter `extras` der Clips: `stride`, `hold`, `steps` und weitere | Zeiten 2 ms, andere Zahlen 0,0001, sonst keiner |
+| Material je Netz | keiner |
+| Alle Angaben unter `extras` der Netze und Gelenke, darunter die Stofffamilie (`extras.stoff`) | Zahlen 0,0001, sonst keiner |
+| Außenmaße in Ruhe und am Anfang, in der Mitte und am Ende jedes Clips | 2 cm je Achse |
+
+Die feine hat immer mehr Dreiecke als die normale. Eine Ausnahme in `anpassung.json` ist erst überflüssig, wenn keine der beiden sie braucht. Fehlt die feine, nennt die Prüfung das nur (`figure.fine-missing`).
+
+**Kommt noch:** die Auswahl im Grafikmenü und die feine Fassung in einer Lieferung. Bis dahin zeigt das Spiel immer die normale.
 
 ## Aussehen
 
@@ -126,8 +158,6 @@ Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört 
 | `clips.<name>.sekunden` | **jeder** Clip der GLB mit seiner Länge, größer als 0. Die Länge ist die letzte Zeit der längsten Spur, auf 2 ms genau |
 
 Daran merkt die Prüfung, ob der GLB ein Clip fehlt (`figure.clip-missing`) oder ob er anders lang ist (`figure.clip-length`). In jeder Spur steigen die Zeiten auf, wie glTF es verlangt (`figure.clip-times`). Die Schrittlänge steht nicht hier, sondern in der GLB (`extras.stride` an `walk`). Weitere Felder sind erlaubt, der Import übergeht sie.
-
-Dreiecke sind auch hier ein Richtwert ([leistung.md](leistung.md)). Ausnahme: Figuren im neuen Stil haben eine feste Grenze je Rolle. Ihre `density.ts` bricht darüber den Bau ab (`figure.triangles`).
 
 **Freiwillig:** `extras.stoff` an einem Netz nennt eine Stofffamilie aus `world3d/figurenlook/stoffe.json`. Damit trägt die ganze Figur den neuen Stoff ([Anleitung](../figuren-neuer-stil.md#stofffamilien)).
 

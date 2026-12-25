@@ -27,7 +27,7 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 |---|---|---|
 | `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und `withCape`. Die Reihenfolge bleibt: `withSmile`, `freshParts`, dann `clips = smileClips(source.clips, source, SMILES)`, dann `bindFigure`. `SMILES` nennt ihre Clips mit [lächelnden Augen](#lächelnde-augen) |
 | `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
-| `density.ts` | `PLAN`: Grenze, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
+| `density.ts` | `PLAN`: Rolle, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
 | `hair.ts`, `locks.ts` | wie eine Strähne fällt, und welche es gibt | Gerüst übernehmen, Frisur neu |
 | `braid.ts`, `cape.ts`, `skirt.ts`, `legs.ts` | Kranz und Schmuck, Umhang mit Borte, Kellerfalten, Strümpfe und Knopfstiefel | als Beispiel |
@@ -59,6 +59,7 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `grip.ts` | sucht die Fingerhaltung um einen Gegenstand |
 | `weights.ts` | Gewichte von den nächsten Punkten der Lieferung oder aus einer Formel |
 | `data.ts` | zweite UV und Tangente ins Netz (`addData`), sauberes Glas (`clearGlass`) |
+| `limits.ts` | Rollen und feste Grenzen der Dreiecke |
 | `density.ts` | kürzt je Teil (`thinned`), bricht über der Grenze ab (`counted`) |
 | `smile.ts` | [lächelnde Augen](#lächelnde-augen): Bogen und seine Spuren |
 | `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
@@ -120,15 +121,23 @@ Verdeckung, Abrieb, zweite UV und Tangente setzen die Bausteine.
 
 ## Grenzen
 
-| Figur | höchstens Dreiecke |
-|---|---|
-| Vita | 150.000 |
-| wichtige Figur: Regina, Hausmeister, Professor, Adoptivmutter, Kolben | 100.000 |
-| Nebenfigur | 75.000 |
+Wie viele Dreiecke eine Figur haben darf, folgt aus ihrer Rolle: [Vertrag](vertrag/figur.md#dreiecke-und-rolle). Die Grenze ist fest. Jede Figur im neuen Stil bekommt eine `density.ts` (bricht darüber den Bau ab) und einen Test nach Reginas Muster.
 
-Die Grenze ist fest. Jede Figur im neuen Stil bekommt eine `density.ts` (bricht darüber den Bau ab) und einen Test nach Reginas Muster. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
+**Die Rolle steht an zwei Stellen:** `role` in `density.ts` gilt beim Bau und ist dort Pflicht, `role` in `world3d/figuren/<id>.json` gilt bei der Prüfung und heißt ohne Angabe `neben`. Beide sind gleich, das hält der Test fest.
 
-**Vorläufig:** `DETAIL` (Regina) und `BUILD` (Vita) können `fein` heißen, für eine mögliche zweite Modellstufe. Im Spiel gilt `normal`. Die Stufe nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche Fassung aus.
+Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
+
+**Feine Fassung:** `index.ts` baut beide, `assets-src/<id>-fein/index.ts` ruft sie mit `"fein"` auf ([Vertrag](vertrag/figur.md#normale-und-feine-fassung)). Die Fassung nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche aus.
+
+### Umstieg von der alten Vorlage
+
+Für Figuren, die nach Reginas früherem Stand begonnen wurden. Der Bau meldet dann `figure.role-missing`.
+
+1. **`density.ts`:** In `PLAN` `limit` streichen, dafür `role: "wichtig"` (oder `"spielfigur"`, `"neben"`). `DETAIL` entfällt.
+2. **`world3d/figuren/<id>.json`:** dieselbe `role` eintragen.
+3. **Typ `Detail`** kommt aus `kit/figur/limits.ts`, nicht mehr aus `kit/figur/density.ts`.
+4. **`index.ts`** baut über eine Funktion mit der Fassung, bei Regina `regina(detail)`, und endet mit `export default regina("normal")`. Gekürzt und gezählt wird darin, `budget.triangles` ist `limitFor(PLAN.role, detail)`.
+5. **`density.test.ts`** neu von Regina übernehmen. Eine feine Fassung ist freiwillig.
 
 ## Befehle
 

@@ -3,16 +3,15 @@
 import { poser, type Moment } from "../../vita/pose.ts";
 import { reduce } from "../../vita/reduce.ts";
 import type { Source, SourcePart } from "../import/read.ts";
+import { knownRole, overLimit, type Detail, type Role } from "./limits.ts";
 
-/** `normal` gilt im Spiel. `fein` ist vorläufig: für eine mögliche höhere Modellqualität, Skelett und Netze sind gleich. */
-export type Detail = "normal" | "fein";
 /** Ein Teil mit den Punkten, die bleiben. `index` zählt in `keep`. */
 export type Thin = { part: SourcePart; keep: Uint32Array; index: Uint32Array };
 /** Was eine um ein Bogenmaß verdrehte Normale in Metern kostet, ob Nähte aufgehen dürfen, und was nie jemand sieht */
 export type Care = { normal?: number; loose?: boolean; hidden?: (triangle: number) => boolean };
 export type Plan = {
   /** Kennung für Meldungen */ figure: string;
-  /** Feste Obergrenze der ganzen Figur je Fassung */ limit: Readonly<Record<Detail, number>>;
+  /** Rolle wie in world3d/figuren/<id>.json. Aus ihr folgt die feste Grenze der ganzen Figur (limits.ts) */ role: Role;
   /** Dreiecke je Teil */ share: Readonly<Record<Detail, Readonly<Record<string, number>>>>;
   /** Haltungen, in denen Ellbogen, Finger und Rock stimmen müssen */ poses: readonly Moment[];
   care?: (name: string, part: SourcePart) => Care;
@@ -20,7 +19,8 @@ export type Plan = {
 
 const whole = (part: SourcePart): Thin => ({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i), index: part.index });
 /** `open`: Verdeckung je Punkt. Sie zählt beim Kürzen wie eine Farbe, sonst verschwämmen die Schatten in den Falten. */
-export async function thinned({ share, poses: moments, care = () => ({}) }: Plan, parts: ReadonlyMap<string, SourcePart>, source: Source, open: (part: SourcePart) => Float32Array, detail: Detail): Promise<Map<string, Thin>> {
+export async function thinned({ figure, role, share, poses: moments, care = () => ({}) }: Plan, parts: ReadonlyMap<string, SourcePart>, source: Source, open: (part: SourcePart) => Float32Array, detail: Detail): Promise<Map<string, Thin>> {
+  knownRole(role, figure); // vor dem langen Kürzen
   const all = new Map([...parts].map(([name, part]) => [name, whole(part)])), pose = poser(source as never), poses = [undefined, ...moments].map((m) => pose(m));
   for (const [name, triangles] of Object.entries(share[detail])) {
     const part = parts.get(name);
@@ -34,9 +34,10 @@ export async function thinned({ share, poses: moments, care = () => ({}) }: Plan
   return all;
 }
 /** Summe aller Dreiecke. Über der Grenze bricht der Bau ab: Sie ist fest, kein Richtwert. */
-export function counted({ figure, limit }: Pick<Plan, "figure" | "limit">, slims: Iterable<{ index: ArrayLike<number> }>, detail: Detail): number {
+export function counted({ figure, role }: Pick<Plan, "figure" | "role">, slims: Iterable<{ index: ArrayLike<number> }>, detail: Detail): number {
   let sum = 0;
   for (const { index } of slims) sum += index.length / 3;
-  if (sum > limit[detail]) throw new Error(`figure.triangles: ${figure} hat ${sum} Dreiecke, erlaubt sind ${limit[detail]} (${detail}). Verteilung: density.ts der Figur`);
+  const over = overLimit(sum, knownRole(role, figure), detail);
+  if (over) throw new Error(`${over} (${figure}, ${detail}). Verteilung: density.ts der Figur, bei Vita detail.ts`);
   return sum;
 }

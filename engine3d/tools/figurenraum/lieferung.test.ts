@@ -58,7 +58,7 @@ test("FA-DEV-28: Nur Dateien einer Lieferung gehen auf die Reise, auch aus gezog
 });
 
 test("FA-DEV-28: Jeder Fehlercode einer Lieferung hat einen Satz, Unbekanntes zeigt den Originaltext", () => {
-  const dirs = ["assets-src/kit/import", "tools/figuren", "tools/figurenraum"], files = [...dirs.flatMap((d) => fs.readdirSync(path.join(ROOT, d)).map((f) => path.join(ROOT, d, f))), ...["figureRules.ts", "cloth.ts", "smileTracks.ts"].map((f) => path.join(ROOT, "tools/check", f)), path.join(ROOT, "src/figurenraum/lieferung.ts")];
+  const dirs = ["assets-src/kit/import", "tools/figuren", "tools/figurenraum"], files = [...dirs.flatMap((d) => fs.readdirSync(path.join(ROOT, d)).map((f) => path.join(ROOT, d, f))), ...["figureRules.ts", "figureClips.ts", "cloth.ts", "smileTracks.ts"].map((f) => path.join(ROOT, "tools/check", f)), path.join(ROOT, "src/figurenraum/lieferung.ts")];
   const codes = new Set(files.filter((f) => /\.ts$/.test(f) && !/\.test\.ts$/.test(f)).flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/["'`]((?:figure|delivery)\.[a-z]+(?:-[a-z]+)*)(?=["'`:])/g)].map((m) => m[1]!)));
   // Meldet nur der Prüfschritt `figuren` für schon übernommene Figuren
   codes.delete("figure.import-stale"); codes.delete("figure.glb");
@@ -103,11 +103,12 @@ test("FA-DEV-28: Kaputte Dateien bekommen eine Meldung, die Datei und Grund nenn
   assert.equal(messageOf(new Error("figure.gait-walk: kein Clip „walk“")), "figure.gait-walk: kein Clip „walk“");
 });
 
-/** Prüft die Lieferung mit einer Änderung, in einem leeren Projekt: Hier zählt nur sie. */
-async function seenWith(name: string, change: (json: Record<string, unknown>) => void) {
+/** Prüft die Lieferung mit einer Änderung, ohne `project` in einem leeren Projekt: Dann zählt nur sie. */
+async function seenWith(name: string, change: (json: Record<string, unknown>) => void, project: Record<string, string> = {}) {
   const box = fs.mkdtempSync(path.join(os.tmpdir(), "lieferung-")), folder = path.join(box, "lieferung", ID), json = JSON.parse(text(name)) as Record<string, unknown>;
   try {
     fs.mkdirSync(folder, { recursive: true });
+    for (const [file, data] of Object.entries(project)) { const full = path.join(box, "projekt", file); fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full, data); }
     change(json);
     for (const [file, data] of Object.entries({ ...original, [name]: JSON.stringify(json) })) fs.writeFileSync(path.join(folder, file), data);
     return { ...await inspect(path.join(box, "projekt"), box, { id: ID, errors: [], warnings: [] }), glb: fs.existsSync(path.join(box, `${ID}.glb`)) };
@@ -119,6 +120,13 @@ test("FA-DEV-28: Eine rote Figur ist trotzdem zu sehen, solange sie sich bauen u
   assert.deepEqual([promised.light, promised.spec?.id, promised.glb, promised.errors.some((e) => /^figure\.clip-missing: .*huepfen/.test(e))], ["rot", ID, true, true]);
   const lost = await seenWith("figur.json", (j) => { (j.capsules as { from: string }[])[0]!.from = "gibtsnicht"; });
   assert.deepEqual([lost.light, lost.spec, lost.errors.some((e) => e.includes("kein Gelenk „gibtsnicht“"))], ["rot", undefined, true]);
+});
+
+test("FA-DEV-28, FA-E-44: Ein eigenes Asset des Projekts behält im Figurenraum seine Rolle und damit seine Grenze", async () => {
+  const own = { [`assets-src/${ID}/index.ts`]: "export default eigenes;\n" }, spec = fs.readFileSync(path.join(ROOT, `world3d/figuren/${ID}.json`), "utf8");
+  const seen = await seenWith("steckbrief.json", () => {}, { ...own, [`world3d/figuren/${ID}.json`]: JSON.stringify({ ...JSON.parse(spec) as object, role: "wichtig" }) });
+  assert.deepEqual([seen.spec?.role, /^figure\.own-asset: /.test(seen.errors[0]!)], ["wichtig", true], seen.errors.join());
+  assert.deepEqual([(await seenWith("steckbrief.json", () => {}, own)).spec?.role], [undefined]);
 });
 
 test("FA-DEV-28: Was sich nicht bauen lässt, meldet sich mit seinem Code", async () => {

@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
+import { figureSchema } from "../../src/world/characterRig.ts";
+import { FIGURE_LIMITS, limitFor } from "../kit/figur/limits.ts";
 import { readSource } from "./source.ts";
 import { FINGERS } from "../kit/import/poseStage.ts";
 import { demoClips } from "./clips.ts";
@@ -86,10 +89,16 @@ test("FA-E-35: Die neue Beinform lässt Sohle und Rocklänge, wo sie waren, und 
   }
 });
 
-test("FA-E-35: Vita hat höchstens 150.000 Dreiecke, alles eingerechnet", async () => {
+test("FA-E-35, FA-E-44: Vita bleibt unter der Grenze ihrer Rolle, alles eingerechnet", async () => {
   const count = trianglesOf(await shapeVita(source, "normal"));
-  assert.equal(DENSITY.normal.triangles, 150_000);
-  assert.ok(count <= 150_000, `${count} Dreiecke`);
+  const { role } = figureSchema.parse(JSON.parse(fs.readFileSync(new URL("../../world3d/figuren/vita.json", import.meta.url), "utf8")));
+  for (const detail of ["normal", "fein"] as const) assert.equal(DENSITY[detail].triangles, limitFor(role, detail), "Bau und Angaben nennen dieselbe Rolle");
+  assert.ok(count <= DENSITY.normal.triangles, `${count} Dreiecke`);
+});
+
+test("FA-E-44: Über der Grenze bricht auch Vitas Bau ab (figure.triangles)", async () => {
+  const limits = FIGURE_LIMITS.spielfigur as { normal: number }, most = limits.normal;
+  try { limits.normal = 100_000; await assert.rejects(shapeVita(source, "normal"), /figure\.triangles: [\d.]+ Dreiecke, als Spielfigur sind 100\.000 erlaubt \(Vita, normal\)/); } finally { limits.normal = most; }
 });
 
 test("FA-E-35: Die feine Fassung hat dieselben Teile und denselben Umriss, nur mehr Dreiecke", () => {

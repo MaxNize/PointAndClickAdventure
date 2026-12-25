@@ -27,4 +27,5 @@ test("FA-E-32: jede Art, eine Datei zu lesen oder zu laden, wird gesehen, danach
 test("FA-E-32: gemeldet wird, was im Fingerabdruck fehlt, außer Paketen und Fragen nach fehlenden Dateien im eigenen Ordner", () => {
   const known = new Map([[at("package.json"), ""]]), home = at("assets-src/uhr"), seen = ["package.json", "README.md", "../node_modules/three/package.json", "assets-src/uhr/anpassung.json", "assets-src/uhr/uhr.test.ts", "assets-src/uhren.json"].map(at);
   assert.deepEqual(strangers(seen, known, home), ["README.md", "assets-src/uhr/uhr.test.ts", "assets-src/uhren.json"].map(at));
+  assert.deepEqual(strangers(seen, known, at("assets-src/uhr-fein"), home), strangers(seen, known, home), "FA-DEV-29: auch im Ordner der normalen Fassung");
 });
