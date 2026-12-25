@@ -60,6 +60,7 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `weights.ts` | Gewichte von den nächsten Punkten der Lieferung oder aus einer Formel |
 | `data.ts` | zweite UV und Tangente ins Netz (`addData`), sauberes Glas (`clearGlass`) |
 | `density.ts` | kürzt je Teil (`thinned`), bricht über der Grenze ab (`counted`) |
+| `smile.ts` | [lächelnde Augen](#lächelnde-augen): Bogen und seine Spuren |
 | `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
 
 Bausteine nur ergänzen. Nach jeder Änderung Vita und Regina neu bauen und vergleichen.
@@ -85,6 +86,20 @@ Alte und neue Figuren teilen sich je Material ein Programm, der Shader rechnet n
 **`calm` ab 0,5 nur für das eine Material, das die Figur ausmacht** (bei Regina Silber: Haar, Borte und Seide 0,5, der kleine Schmuck 0,8), die Haut höchstens 0,4, alles andere 0 bis 0,3. Auf großen Flächen wie dem Haar ist mehr als 0,5 zu viel: Mit 0,85 blieb es im warmen Gegenlicht kalt und wirkte blau. Mit hohen Werten auf allen Stoffen bringt die Figur ihr eigenes Licht mit und gehört nicht mehr in den Raum.
 
 Im Browser ohne Neuladen stellen (nur Entwicklungsserver): `__stoffe.look` ändern, dann `__stoffe.set(__stoffe.look)`.
+
+## Lächelnde Augen
+
+Bleiben die Augen in einem Clip länger als 0,4 s zu (Winken, Jubeln), zieht sich die leuchtende Scheibe zu einem schmalen Bogen in der Seelenfarbe zusammen und geht danach ebenso wieder auf. Ein Lidschlag bleibt ein Lidschlag. Fremde und die farbige Fassung zeigen nichts davon.
+
+So bekommt es die nächste Figur (`assets-src/kit/figur/smile.ts`), in dieser Reihenfolge:
+
+1. `const source = withSmile(plan.source)` ganz am Anfang. Das formt das Teil `augenlicht` neu und ergänzt zwei Gelenke, `smile_l` und `smile_r`. Heißt das Teil anders, seinen Namen als zweite Angabe nennen.
+2. `smileClips(clips, source)` ganz am Ende über alle fertigen Clips, vor `bindFigure`. Wann sie lächelt, steht in den Lidspuren der Lieferung, von Hand gibt es nichts zu setzen.
+
+- **Dieselbe Fläche, kein zweites Netz:** kein neues Material, nicht mehr Dreiecke. Die Breite, Höhe und Dicke stehen in `ARC`, das Tempo in `IN` und `OUT`.
+- **Zwei Gelenke mehr** zählen zur Obergrenze der Figur ([Vertrag](vertrag/figur.md#skelett)). Bei Vita sind es jetzt 89 von 90.
+- **Im Spiel** stellt `src/world/blink.ts` das Auge nach dem neuen Gelenk. Ein fremder Betrachter der GLB zeigt den Bogen deshalb schmaler.
+- Der Schein im Gesicht sinkt dabei auf 30 % (`SMILE_LIGHT`).
 
 ## Was das Modell mitbringen muss
 

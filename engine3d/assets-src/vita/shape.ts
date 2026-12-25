@@ -39,7 +39,7 @@ export function partsOf(original: Source, density: Density): Map<SourceName, Fre
   return parts;
 }
 export async function shapeVita(original: Source, detail: Detail): Promise<Shaped> {
-  const density = DENSITY[detail], parts = partsOf(original, density), source = { ...original, parts }, made: Shaped["nets"] = [], ready: Record<string, string[]> = { haar: ["haar"], "stoff-dunkel": ["rock"], "stoff-hell": ["rock-hell", "naht", "spitze"], "leder-hell": ["schlaufe"] };
+  const density = DENSITY[detail], parts = partsOf(original, density), source = { ...original, parts }, made: Shaped["nets"] = [], ready: Record<string, string[]> = { haar: ["haar"], "stoff-dunkel": ["rock"], "stoff-hell": ["rock-hell", "naht", "spitze"], "leder-hell": ["schlaufe"], /* jeder Punkt trägt Auge und Bogen */ lichter: ["augenlicht"] };
   for (const net of netsFor(density)) {
     const own = ready[net.name] ?? [], rest = Object.fromEntries(Object.entries(net.parts).filter(([n]) => !own.includes(n)));
     made.push({ net, slims: [...(await slim(source, { ...net, parts: rest }, hide)), ...own.map((n) => whole(parts.get(n as SourceName)!))] });
