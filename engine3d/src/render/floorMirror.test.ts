@@ -1,9 +1,10 @@
 // Der Durchgang des Spiegelbilds ohne Grafikkarte: Zustand des Renderers, Ausschnitt, Freigabe der Ziele.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Color, Mesh, PerspectiveCamera, type RenderTarget, Scene, Texture, Vector3, type NodeFrame, type PassNode, type TextureNode, type WebGPURenderer } from "three/webgpu";
+import { Color, Mesh, PerspectiveCamera, type RenderTarget, Scene, Texture, Vector3, Vector4, type NodeFrame, type PassNode, type TextureNode, type WebGPURenderer } from "three/webgpu";
 import { mrt, output, pass, texture, vec4 } from "three/tsl";
 import { createFloorArea } from "./floorArea.ts";
+import { floorMap } from "./floorMap.ts";
 import { FloorMirrorNode, type FloorSource } from "./floorMirror.ts";
 import { createTargetHolder } from "./holdTargets.ts";
 
@@ -78,4 +79,14 @@ test("FA-E-33: Die Ziele des Spiegelbilds bleiben, solange der Hauptpass noch Pr
   finish();
   await compiling;
   assert.equal(freed, 2);
+});
+
+test("FA-E-42: Jeder Boden bringt seine Nässekarte mit. Der nächste ohne Karte ist wieder überall nass", () => {
+  const { floor, frame, source } = setup(), image = new Texture();
+  source.map = () => ({ image, area: new Vector4(1, 2, 3, 4), matt: 0.4 });
+  floor.updateBefore(frame);
+  assert.equal(floorMap.image.value, image);
+  delete source.map;
+  floor.updateBefore(frame);
+  assert.equal(floorMap.image.value, floorMap.everywhere);
 });

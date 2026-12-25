@@ -5,6 +5,7 @@ import { DataTexture, Frustum, HalfFloatType, LinearFilter, LinearMipmapLinearFi
 import { passTexture, texture, uniform } from "three/tsl";
 import { partOf, type FloorArea } from "./floorArea.ts";
 import { aimFloorEye } from "./floorEye.ts";
+import { setFloorMap, type FloorMap } from "./floorMap.ts";
 import { shapeOf, targetLike } from "./likeMain.ts";
 import { borrowShadows } from "./shadowCache.ts";
 import { keepMotion } from "./velocity.ts";
@@ -14,6 +15,8 @@ export type FloorSource = {
   height: number;
   /** Fläche des Bodens in der Welt. Liegt sie außerhalb des Bildes, zeichnet nichts. */
   area: FloorArea;
+  /** Wo dieser Boden nass ist, in jedem Bild neu gefragt. Ohne Karte überall */
+  map?(): FloorMap | undefined;
   /** Was nicht ins Spiegelbild gehört, in jedem Bild neu gefragt */
   skip(): readonly Object3D[];
 };
@@ -125,6 +128,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
     this.on.value = 1;
     this.height.value = source.height;
     this.shape.value = source.area.image;
+    setFloorMap(source.map?.());
     this.place.value.copy(source.area.place);
     this.toWorld.value.copy(camera.matrixWorld);
     this.lens.value.copy(eye.projectionMatrixInverse);
