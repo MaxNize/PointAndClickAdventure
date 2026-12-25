@@ -4,6 +4,7 @@ import { AT_ONCE, createFront, sortCells, TICK, type Draw, type Front, type Orde
 import { awayFrom, createGrid, noiseField, rectAround, spread, whole, xOf, zOf, type Rect, type Spot } from "./grid.ts";
 import { footprint, mopReach, mopStroke, PRINT_REACH, seam, type Print } from "./stamps.ts";
 
+/** `data`: je Bildpunkt zwei Werte, wie nass er ist und wie sehr ein Fuß ihn gedrückt hat. Zusammen nie mehr als 255 */
 export type WetMap = { readonly data: Uint8Array; readonly width: number; readonly height: number; readonly area: readonly [x: number, z: number, w: number, d: number] };
 /** `nass`: alles. `insel`: alles bis auf `dry`. `trocken`: nichts */
 export type WetState = "nass" | "insel" | "trocken";
@@ -19,7 +20,7 @@ const CLOSE_EDGE = 0.7, DRY_EDGE = 5;
 /** Kürzester Abstand, in dem ein alternder Abdruck neu gerechnet wird, s */
 const PRINT_TICK = 0.25;
 /** So viele alternde Abdrücke rechnet ein Bild höchstens neu. */
-const PRINTS_AT_ONCE = 4;
+const PRINTS_AT_ONCE = 2;
 /** Anteil des Rauschens an der Reihenfolge, in der sich der Film schließt */
 const CREEP = 0.35;
 /** So weit schwankt der Rand des trockenen Stücks, m. Aus Augenhöhe liegt der Boden flach, kleinere Wellen sähen wie eine Kante aus. */
@@ -37,13 +38,14 @@ export type WetPaint = {
   reset(state: WetState): void;
   /** Zug von einem Ort zum nächsten, löscht die Abdrücke darunter. `width` in m */
   mop(from: Spot, to: Spot, width: number): void;
+  /** Neben der Karte passiert nichts, zum Beispiel im Nachbarraum. */
   print(p: Print): void;
   /** `wet`: Der Boden soll nass sein. `island`: bis auf `dry`. Zurück kommt, ob sich die Karte geändert hat, höchstens 30-mal je Sekunde */
   update(dt: number, want: { wet: boolean; island: boolean }): boolean;
 };
 
 export function createWetPaint({ ring, dry, prints: life = 0 }: WetFloor): WetPaint {
-  const grid = createGrid(ring), { width, height } = grid, size = width * height, data = new Uint8Array(size);
+  const grid = createGrid(ring), { width, height } = grid, size = width * height, data = new Uint8Array(2 * size);
   const film = new Float32Array(size), pressed = new Float32Array(size), mopped = new Uint32Array(size);
   const ragged = noiseField(grid, [0.6, 0.22, 0.09]), patches = noiseField(grid, [0.7, 0.2]), outside = dry && awayFrom(dry);
   const blotches = sortCells(Uint32Array.from({ length: size }, (_, i) => i), patches);
@@ -52,7 +54,8 @@ export function createWetPaint({ ring, dry, prints: life = 0 }: WetFloor): WetPa
   const each = ({ x0, z0, x1, z1 }: Rect, act: (i: number, x: number, z: number) => void) => {
     for (let k = z0; k < z1; k++) { const z = zOf(grid, k), row = k * width; for (let c = x0; c < x1; c++) act(row + c, xOf(grid, c), z); }
   };
-  const show = (rect: Rect) => { each(rect, (i) => { data[i] = Math.round(255 * film[i]! * (1 - pressed[i]!)); }); dirty = true; };
+  const draw = (i: number, wet: number) => { const v = 255 * wet, gone = v * pressed[i]!; data[2 * i] = v - gone + 0.5; data[2 * i + 1] = gone + 0.5; };
+  const show = (rect: Rect) => { each(rect, (i) => { draw(i, film[i]!); }); dirty = true; };
   /** 0 auf dem trockenen Stück, 1 daneben, mit ausgefranstem Rand */
   const beside = (i: number, x: number, z: number) => (outside ? seam(-outside(x, z) + WAVES * (ragged[i]! - 0.5)) : 1);
 
@@ -119,7 +122,7 @@ export function createWetPaint({ ring, dry, prints: life = 0 }: WetFloor): WetPa
     const least = wets ? share : 0, most = wets ? 1 : 1 - share;
     for (let n = from; n < to; n++) {
       const i = cells[n]!, was = film[i]!, f = was < least ? least : was > most ? most : was;
-      film[i] = f; data[i] = 255 * f * (1 - pressed[i]!) + 0.5;
+      film[i] = f; draw(i, f);
     }
     dirty = true;
   };
@@ -152,8 +155,9 @@ export function createWetPaint({ ring, dry, prints: life = 0 }: WetFloor): WetPa
       show(rect);
     },
     print(p) {
-      if (!life) return;
-      const m: Mark = { ...p, turn: ++turn, born: now, drawn: now, rect: rectAround(grid, [p.at], PRINT_REACH) }, oldest = marks.length >= MOST_PRINTS ? marks.shift() : undefined;
+      const rect = rectAround(grid, [p.at], PRINT_REACH);
+      if (!life || rect.x0 >= rect.x1 || rect.z0 >= rect.z1) return;
+      const m: Mark = { ...p, turn: ++turn, born: now, drawn: now, rect }, oldest = marks.length >= MOST_PRINTS ? marks.shift() : undefined;
       marks.push(m);
       if (oldest) redraw(oldest);
       redraw(m);

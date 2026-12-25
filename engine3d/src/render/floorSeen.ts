@@ -20,6 +20,8 @@ const RIPPLE = 0.035;
 const CAP = 3;
 /** Senkrecht gestreckt wie auf jedem polierten Boden, waagrecht scharf */
 const STRETCH = 1.8;
+/** Verkleinerung, in der ein Bildpunkt rund ein Achtel des Bildes mittelt */
+const SOFT = 6;
 const TAPS = [[1, 0.4], [-0.4, 1], [-1, -0.4], [0.4, -1]] as const;
 
 const upIn = (floor: FloorMirrorNode): V3 => floor.toWorld.transpose().mul(vec4(0, 1, 0, 0)).xyz as unknown as V3;
@@ -37,6 +39,13 @@ export const onFloor = (floor: FloorMirrorNode, at: V3, normal: V3): F => Fn(() 
 
 /** Stelle im Spiegelbild: Es steht seitenverkehrt, sonst deckt es sich mit dem Bild. */
 export const mirroredUv = (floor: FloorMirrorNode): V2 => vec2(screenUV.x.oneMinus(), screenUV.y).add(floor.shift) as V2;
+
+/** Mittleres Licht, das um diese Stelle im Spiegelbild steht, gelesen nur, wo `on` über 0 ist. Ungezeichnetes zählt nicht mit. */
+export const floorLight = (floor: FloorMirrorNode, on: F): V3 => Fn(() => {
+  const result = vec3(0).toVar();
+  If(on.greaterThan(0), () => { const c = floor.picture.sample(mirroredUv(floor)).level(int(SOFT)).toVar(); result.assign(c.rgb.div(c.a.max(0.05)).min(CAP)); });
+  return result;
+})() as unknown as V3;
 
 /** Farbe (mal Deckung) und Deckung des Spiegelbilds */
 export const floorSeen = (floor: FloorMirrorNode, on: F, at: V3, normal: V3, g: F): V4 => Fn(() => {

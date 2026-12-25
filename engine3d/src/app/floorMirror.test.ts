@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { BoxGeometry, Group, Mesh, MeshBasicNodeMaterial, Scene } from "three/webgpu";
 import type { FloorSource } from "../render/floorMirror.ts";
-import type { Stage } from "../world/stage.ts";
+import type { FloorMap } from "../render/floorMap.ts";
+import type { Stage, StageRoom } from "../world/stage.ts";
 import { createRoomFrame } from "../world/roomFrame.ts";
 import { worlds } from "../world/testWorld.ts";
 import { createFloorMirror } from "./floorMirror.ts";
@@ -56,4 +57,14 @@ test("FA-E-33: Spiegelt der Boden nicht mehr, hält er keine Netze fest, und ein
   s.rooms.set("foyer", again); (s.stage as { active: unknown }).active = again; s.update();
   assert.ok(s.source() && s.source() !== before);
   assert.equal(s.source()!.area.image, before.area.image, "sonst bleibt mit jedem Besuch ein Bild auf der Grafikkarte");
+});
+
+test("FA-E-42: Jeder Raum hat seine eigene Nässekarte, sie wechselt mit dem Boden und ist nach `undefined` weg", () => {
+  const s = setup("alles"), [foyer, galerie] = [s.rooms.get("foyer")!, s.rooms.get("galerie")!] as unknown as [StageRoom, StageRoom], mirror = s.update, map = { matt: 0.4 } as FloorMap, other = { matt: 0.2 } as FloorMap;
+  mirror.set(foyer, map); mirror.set(galerie, other); mirror();
+  assert.equal(s.source()!.map!(), map);
+  Object.assign(galerie.world, { floor: { polish: 1, reflect: "alles" } }); galerie.group.visible = true; (s.stage as { active: unknown }).active = galerie; mirror();
+  assert.equal(s.source()!.map!(), other);
+  mirror.set(galerie, undefined);
+  assert.equal(s.source()!.map!(), undefined);
 });

@@ -14,7 +14,7 @@ import { isMuteKey, keepSettings, loudness, readSaved, SOUND_STORE } from "./sto
 
 const { content } = validateContent(readContent(`${ROOT}content3d`).files);
 const { rooms } = composeRooms(readWorld(ROOT).files);
-const known = { cutscenes: content.cutscenes.keys(), animations: [...content.characters.values()].flatMap((c) => Object.keys((c as { animations?: object }).animations ?? {})), items: [...content.items.keys()] };
+const known = { cutscenes: [...content.cutscenes.keys()], animations: [...content.characters.values()].flatMap((c) => Object.keys((c as { animations?: object }).animations ?? {})), items: [...content.items.keys()] };
 
 test("FA-E-36: sounds.json nennt nur Bausteine, die es gibt, und nichts, was nie erklingt", () => {
   for (const [id, { room }] of rooms) assert.deepEqual(checkCues(room, content.rooms.get(id)!.def, known), [], id);
