@@ -132,3 +132,12 @@ test("FA-E-35: Geliefert ist eine Figur mit Steckbrief, eine eigene mit inhalt/ 
     assert.doesNotMatch(delivered, /Gelenke/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test("FA-E-35: Eine Stofffamilie, die es nicht gibt, fällt schon in der Prüfung auf, mit Netz und Namen", async () => {
+  const { glb, spec, animations } = read("regina-aurum-zimmerpartnerin");
+  const wearing = async (stoff: string) => { const own = edited(glb, (json) => { const { nodes } = json as unknown as { nodes: { name: string; mesh?: number; extras?: object }[] }; nodes.find((n) => n.mesh !== undefined)!.extras = { stoff }; }); return (await checkFigure(own, bare(spec), animations, { delivered: true })).errors.filter((e) => e.startsWith("fabric.unknown")); };
+  assert.deepEqual(await wearing("haar-silber"), []);
+  const [message, ...more] = await wearing("har-silber");
+  assert.match(message!, /Netz „.+“ nennt die Stofffamilie „har-silber“.*Bekannt: .*haar-silber/);
+  assert.equal(more.length, 0);
+});
