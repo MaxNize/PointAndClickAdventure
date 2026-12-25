@@ -121,6 +121,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
     (frame as unknown as { updateBeforeNode(n: Node): void }).updateBeforeNode(this.source);
     const source = this.wanted(camera), { eye } = this;
     this.on.value = 0;
+    setFloorMap(undefined); // Bliebe die Karte des vorigen Raums hängen, lüde three sie nach ihrer Freigabe neu hoch.
     if (!source) return;
     const target = this.ready();
     aimFloorEye(eye, camera, source.height, this.scale, this.shift.value);

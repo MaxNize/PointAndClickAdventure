@@ -24,9 +24,10 @@ function setup() {
   scenePass.getTexture("normal");
   scenePass.setSize(1460, 820);
   const source: FloorSource = { height: 0, area: createFloorArea([[0, 0], [12, 0], [12, 12], [0, 12]].map(([x, z]) => new Vector3(x, 0, z))), skip: () => [] };
-  const floor = new FloorMirrorNode(scenePass, { ask: () => source, effects: () => ({ scene: effects, busy: true, depth: texture(new Texture()) as TextureNode }), later: hold.later });
+  const here: { floor: FloorSource | undefined } = { floor: source };
+  const floor = new FloorMirrorNode(scenePass, { ask: () => here.floor, effects: () => ({ scene: effects, busy: true, depth: texture(new Texture()) as TextureNode }), later: hold.later });
   const frame = { renderer, updateBeforeNode() {} } as unknown as NodeFrame;
-  return { scene, camera, hold, scenePass, renderer, source, floor, shots, frame };
+  return { scene, camera, hold, scenePass, renderer, source, here, floor, shots, frame };
 }
 
 test("FA-E-33: Durchsichtiges steht nicht im Spiegelbild, auch wenn es eben erst aufgetaucht ist. Flammen und Funken schon", () => {
@@ -89,4 +90,16 @@ test("FA-E-42: Jeder Boden bringt seine Nässekarte mit. Der nächste ohne Karte
   delete source.map;
   floor.updateBefore(frame);
   assert.equal(floorMap.image.value, floorMap.everywhere);
+});
+
+test("FA-E-42: Die Nässekarte bleibt nicht hängen, wenn im nächsten Raum nichts spiegelt oder der Boden aus dem Bild ist", () => {
+  const { floor, frame, source, here, camera } = setup(), image = new Texture(), bound = () => { floor.updateBefore(frame); return floorMap.image.value; };
+  source.map = () => ({ image, area: new Vector4(1, 2, 3, 4), matt: 0.4 });
+  assert.equal(bound(), image);
+  here.floor = undefined;
+  assert.equal(bound(), floorMap.everywhere, "Raum ohne Spiegelboden: Eine freigegebene Karte lüde three sonst neu hoch");
+  here.floor = source;
+  assert.equal(bound(), image);
+  camera.rotation.y = Math.PI; camera.updateMatrixWorld();
+  assert.equal(bound(), floorMap.everywhere, "Kamera sieht vom Boden weg");
 });
