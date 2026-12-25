@@ -16,7 +16,7 @@ const pick = async (page, key, value) => { await row(page, key).locator(`label:h
 const closed = async (page) => { await menu(page).waitFor({ state: "hidden", timeout: 3000 }); await page.waitForFunction(() => !window.__spiel.state().held, undefined, { timeout: 3000 }).catch(() => { throw new Error("Nach dem Menü steht die Uhr noch"); }); };
 const checked = (page, key) => row(page, key).locator("input:checked").getAttribute("value");
 
-const WANT = { output: "900p", upscale: "quality", fps: 30, shadows: "mittel", indirect: "aus", godrays: false, bloom: false, dof: false, contact: false, ssr: false, glass: false, sheen: false, heat: false, motion: false, anisotropy: 2, figures: "farbig" };
+const WANT = { output: "900p", upscale: "quality", fps: 30, shadows: "mittel", indirect: "aus", godrays: false, bloom: false, dof: false, contact: false, ssr: false, glass: false, sheen: false, heat: false, motion: false, anisotropy: 2, models: "fein", figures: "farbig" };
 
 /** Alle Räume übersetzt? Fragt nur, wartet nicht. */
 const warmedUp = (page) => page.evaluate(() => Promise.race([window.__spiel.game.warmup.done.then(() => true), new Promise((r) => setTimeout(r, 0, false))]));
@@ -86,7 +86,9 @@ export const GRAPHICS = {
     for (const [key, value] of Object.entries(WANT)) await pick(page, key, value);
     await page.waitForTimeout(500); await shoot("grafik-eigene");
     // Neu geladen ohne Vorgaben in der Adresse: Alles steht noch so da.
+    const asked = []; page.on("request", (r) => { const { pathname } = new URL(r.url()); if (/^\/vita(-fein)?\.glb$/.test(pathname)) asked.push(pathname); });
     await page.goto(page.url().replace(/quality=\w+&?/, "")); await page.waitForFunction(() => window.__k3d); await page.evaluate(() => window.__k3d.ready);
+    expect("Fassung von Vita nach dem Neuladen", asked.join(), "/vita-fein.glb");
     const again = await read(page);
     for (const [key, value] of Object.entries(WANT)) expect(`${key} nach dem Neuladen`, String(again[key]), String(value));
     // Nur mit Tasten: G öffnet, der Fokus steht auf der Voreinstellung, ein Pfeil nach links wählt Ultra ab „Eigene“, noch einer Hoch.

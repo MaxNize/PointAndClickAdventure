@@ -22,7 +22,7 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 | `figur=lio` oder `vita` | wen man spielt, geht vor der letzten Wahl vom Titel und wird nicht gespeichert. Ab „Eintreten“ steht die Figur fest |
 | `title=0` | ohne Titel, das Kapitel beginnt sofort. Mit `room` und `ui=0` gibt es nie einen Titel |
 
-Taste `G` öffnet das Grafikmenü (`src/ui/grafik`), auch im Titel. Was dort steht, wirkt sofort und bleibt nach dem Neuladen, siehe [Bildkette](bildkette.md#grafikmenü).
+Taste `G` öffnet das Grafikmenü (`src/ui/grafik`), auch im Titel. Was dort steht, wirkt sofort und bleibt nach dem Neuladen, nur „Figurenmodelle“ gilt erst ab dem nächsten Start, siehe [Bildkette](bildkette.md#grafikmenü).
 
 Taste `L` zeigt oben links FPS, Frametime, CPU- und GPU-Zeit (`src/ui/leistung`), siehe [Bildkette](bildkette.md#leistungsanzeige).
 
