@@ -28,6 +28,13 @@
       ]
     },
     {
+      "id": "box-der-mutter",
+      "at": [ -180, 240 ],
+      "rotationY": 90,
+      "elevation": 1.4,
+      "grey": [ { "box": [ 0.22, 0.14, 0.16 ], "at": [ 0, 0.07, 0 ], "color": "#35262b" } ]
+    },
+    {
       "id": "weg-akademie",
       "at": [ 1230, -20 ],
       "grey": [

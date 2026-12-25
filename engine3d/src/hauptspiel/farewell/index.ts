@@ -1,6 +1,6 @@
 // Abschied auf dem Vorplatz: eine gleitende Kamera über alle Gespräche, die Box, Guttas Ankunft und der letzte Blick auf die Mutter.
 // Der Inhalt steht in den JSON-Dateien des Spiels, hier steht nur, wie er aussieht. Werte: score.ts, Beschreibung: docs/eroeffnung.md.
-import { Mesh, Vector3, type Object3D } from "three/webgpu";
+import { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import type { ActorActivity } from "@engine/core/runtime/activity.ts";
 import { calmMotion } from "../../app/motion.ts";
@@ -8,16 +8,17 @@ import type { Claim, Desk, Shot } from "../../features/director/desk.ts";
 import { inRoom, type SceneCamera } from "../../features/director/scene.ts";
 import type { WorldContext } from "../../world/context.ts";
 import type { StageRoom } from "../../world/stage.ts";
-import { forecourt, ROOM } from "../forecourt/index.ts";
+import { ROOM } from "../forecourt/index.ts";
 import { heightAt } from "../forecourt/plan.ts";
 import { valueAt } from "../opening/ride.ts";
 import { createPartingSound } from "../sound/farewell.ts";
-import { boxShape, createArms, createGift, type Holder } from "./box.ts";
+import { createGift, type Holder } from "./box.ts";
 import { createChapter, withoutUi } from "./chapter.ts";
 import { createGlide, poseOf, viewOf, type Glide } from "./glide.ts";
+import { createBelt, type Belt } from "./hold.ts";
 import { along, BACK, COMES, lengthOf, PARTING, SHOTS, stepAt, type Step } from "./score.ts";
 
-export const MOTHER = "figur-cura-lana-adoptivmutter", GUTTA = "figur-cognitio-gutta-professor", LAST = "erster-schnitt";
+export const MOTHER = "figur-cura-lana-adoptivmutter", GUTTA = "figur-cognitio-gutta-professor", LAST = "erster-schnitt", BOX = "box-der-mutter";
 /** So lange (s) darf zwischen zwei Teilen nichts laufen, ohne dass die Kamera heimkehrt */
 const PAUSE = 0.25;
 /** In diesen Teilen tritt Gutta ganz heran */
@@ -33,11 +34,10 @@ export function createGestures(ctx: WorldContext, room: string) {
   return { clear: () => last.clear(), set(key: string, now: ActorActivity) { if (last.get(key) === now) return; last.set(key, now); ctx.actor(key, room)?.setActivity(now); } };
 }
 
-function build(ctx: WorldContext, desk: Desk, room: StageRoom, vita: { root: Object3D; arms: ReturnType<typeof createArms> }): SceneCamera {
+function build(ctx: WorldContext, desk: Desk, room: StageRoom, belt: Belt): SceneCamera {
   const { camera, stage } = ctx, { state } = ctx.host.runtime, chapter = createChapter(), gestures = createGestures(ctx, ROOM), sound = createPartingSound(), body = (key: string) => ctx.actor(key, ROOM)!.root;
-  const mesh = new Mesh(boxShape(), forecourt()!.material), gift = createGift(room, mesh, body(MOTHER), vita);
+  const box = room.asset(BOX)!.root, gift = createGift(box, ctx.actor(MOTHER, ROOM)!, ctx.actor(PLAYER, ROOM)!, belt);
   let claim: Claim | undefined, glide: Glide | undefined, shown: string | undefined, time = 0, since = 0, idle = 0, far = lengthOf(COMES), here = false;
-  room.group.add(mesh);
 
   const shot = (): Shot => {
     const { position, target, fov, blur } = poseOf(glide!.viewAt(time));
@@ -86,7 +86,7 @@ function build(ctx: WorldContext, desk: Desk, room: StageRoom, vita: { root: Obj
     }
     ctx.actor(MOTHER, ROOM)?.lookAt(girl.clone().setY(girl.y + 1.4));
   };
-  const holder = (): Holder => (state.inventory.has("box-der-mutter") ? "none" : state.flags.has("vorplatz.box") ? "vita" : "mother");
+  const holder = (): Holder => (state.inventory.has(BOX) ? "none" : state.flags.has("vorplatz.box") ? "vita" : "mother");
   const offs = [ctx.events.on("transit", ({ phase }) => { if (phase === "threshold") chapter.hide(); })];
 
   return {
@@ -98,17 +98,16 @@ function build(ctx: WorldContext, desk: Desk, room: StageRoom, vita: { root: Obj
       approach(dt, now);
       if (now === LAST) { parting(); chapter.update(since); sound.update(since, dt, camera.position); } else sound.leave();
       withoutUi(now === LAST);
-      gift.update(dt, holder(), dt === 0);
+      gift.update(dt, holder(), now === "box-geben", dt === 0);
       // In der Eröffnung sitzen beide noch im Gefährt, dann schwebte die Box allein über dem Platz.
-      mesh.visible &&= body(MOTHER).visible;
+      box.visible &&= body(MOTHER).visible;
     },
     reset() { sound.leave(); claim = shown = undefined; gestures.clear(); },
-    dispose() { sound.leave(); offs.forEach((off) => off()); chapter.hide(); withoutUi(false); mesh.removeFromParent(); mesh.geometry.dispose(); },
+    dispose() { sound.leave(); offs.forEach((off) => off()); chapter.hide(); withoutUi(false); },
   };
 }
 
 export function createFarewell(ctx: WorldContext, desk: Desk): SceneCamera {
-  // Vitas Arme merken sich ihre Haltung beim Laden. Kommt der Platz wieder, stünde sie mitten in einer Bewegung.
-  const { root } = ctx.actor(PLAYER)!, vita = { root, arms: createArms(root) };
-  return inRoom(ROOM, (room) => (ctx.actor(MOTHER, ROOM) ? build(ctx, desk, room, vita) : undefined));
+  const belt = createBelt(ctx.actor(PLAYER)!.root);
+  return inRoom(ROOM, (room) => (room.asset(BOX) && ctx.actor(MOTHER, ROOM) ? build(ctx, desk, room, belt) : undefined));
 }
