@@ -29,6 +29,13 @@ export function withoutShadowCache<T>(run: () => T): T {
 }
 /** Läuft gerade das Aufwärmen? Dann zeichnen auch dunkle Lampen ihre Karte. */
 export const isWarmingShadows = (): boolean => direct > 0;
+let borrowed = false;
+/** Zeichnet in `run` mit den Karten, wie sie sind. Für ein zweites Auge im selben Bild (floorMirror.ts): three zeichnete sie sonst je Kamera neu. */
+export function borrowShadows(run: () => void): void {
+  borrowed = true;
+  try { run(); } finally { borrowed = false; }
+}
+export const isBorrowingShadows = (): boolean => borrowed;
 /** Wie oft welcher Weg genommen wurde, über alle Lampen seit dem Laden. Für Messungen und Tests. */
 export const shadowSteps: Record<ShadowStep, number> = { nichts: 0, bewegtes: 0, alles: 0, direkt: 0 };
 

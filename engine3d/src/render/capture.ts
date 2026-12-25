@@ -2,9 +2,10 @@
 // derselbe `mrt()`-Knoten und eine Ruftiefe tiefer, dann findet three sie wieder (RenderContexts.js). `PMREMGenerator.fromScene`
 // zeichnet dagegen in ein einzelnes Ziel und übersetzt jedes Material ein zweites Mal, sofort und für ein einziges Bild.
 // Greift in Interna von three 0.188 ein (`_callDepth`, `nodeFrame.frameId`), wie world/warmPass.ts.
-import { CubeCamera, CubeRenderTarget, DepthTexture, HalfFloatType, LinearMipmapLinearFilter, LinearSRGBColorSpace, NodeMaterial, PMREMGenerator, Quaternion, QuadMesh, RenderTarget, type Camera, type PassNode, type Scene, type TextureNode, type Vector3, type WebGPURenderer } from "three/webgpu";
+import { CubeCamera, CubeRenderTarget, HalfFloatType, LinearMipmapLinearFilter, LinearSRGBColorSpace, NodeMaterial, PMREMGenerator, Quaternion, QuadMesh, type RenderTarget, type Camera, type PassNode, type Scene, type TextureNode, type Vector3, type WebGPURenderer } from "three/webgpu";
 import { texture, vec4 } from "three/tsl";
 import { createGlowPaint, type Glow } from "./captureGlow.ts";
+import { shapeOf, targetLike } from "./likeMain.ts";
 
 /** Kantenlänge einer Seite. Kleiner nimmt PMREMGenerator nicht. */
 export const CAPTURE_SIZE = 256;
@@ -24,16 +25,6 @@ export type Capture = {
   dispose(): void;
 };
 
-/** Woran three erkennt, ob ein Programm zu einem Ziel passt */
-const shapeOf = ({ textures, depthTexture }: RenderTarget) => [...textures.flatMap((t) => [t.name, t.type, t.format, t.colorSpace]), depthTexture!.type, depthTexture!.format].join();
-/** Ziel mit denselben Texturen wie der Hauptpass */
-function targetLike(main: RenderTarget): RenderTarget {
-  const side = new RenderTarget(CAPTURE_SIZE, CAPTURE_SIZE, { count: main.textures.length, type: main.texture.type, depthTexture: new DepthTexture(CAPTURE_SIZE, CAPTURE_SIZE) });
-  main.textures.forEach(({ name, type, format, colorSpace }, i) => Object.assign(side.textures[i]!, { name, type, format, colorSpace }));
-  Object.assign(side.depthTexture!, { type: main.depthTexture!.type, format: main.depthTexture!.format });
-  return side;
-}
-
 /** `scenePass`: der Hauptpass, je Seite neu gefragt. Nach einem Umbau der Bildkette hat er vielleicht andere Ziele. */
 export function createCapture(renderer: WebGPURenderer, scenePass: () => PassNode): Capture {
   const inner = renderer as unknown as { _callDepth: number; _nodes: { nodeFrame: { frameId: number } } };
@@ -46,7 +37,7 @@ export function createCapture(renderer: WebGPURenderer, scenePass: () => PassNod
     const { renderTarget: main } = scenePass();
     if (side && shapeOf(side) === shapeOf(main)) return side;
     side?.dispose();
-    side = targetLike(main);
+    side = targetLike(main, CAPTURE_SIZE, CAPTURE_SIZE);
     if (picture && depth) { picture.value = side.texture; depth.value = side.depthTexture!; }
     else {
       picture = texture(side.texture) as TextureNode; depth = texture(side.depthTexture!) as TextureNode;

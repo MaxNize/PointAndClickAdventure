@@ -70,7 +70,7 @@ test("FA-E-31: Schemafehler nennen Datei, Schlüssel, Erwartung und Fund", () =>
     `${FILE} › motions.frei: ohne „phase“ braucht spin „upSec“ und „downSec“ (room3d.invalid)`,
     `${FILE} › lights.glut.color: Farbe als #rrggbb, gefunden "rot" (room3d.invalid)`,
     `${FILE} › lights.glut: braucht genau eins von „node“, „position“ und „with“ (room3d.invalid)`,
-    `${FILE}: unbekannter Schlüssel „emmiter“, erlaubt: schemaVersion, look, mood, hotspots, parts, phases, signals, motions, lights, emitters, cameras, sounds, actors, changes, liquids, walkers (room3d.invalid)`,
+    `${FILE}: unbekannter Schlüssel „emmiter“, erlaubt: schemaVersion, look, mood, floor, hotspots, parts, phases, signals, motions, lights, emitters, cameras, sounds, actors, changes, liquids, walkers (room3d.invalid)`,
   ]);
 });
 

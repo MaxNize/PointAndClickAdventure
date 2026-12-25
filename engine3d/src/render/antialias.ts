@@ -23,7 +23,7 @@ export type Smoothing = {
   ready(): boolean;
   dispose(): void;
 };
-type Options = { image: TextureNode; scenePass: PassNode; camera: Camera; /** Schärfen von `fsr`, 0 bis 1 */ sharpness?: number };
+type Options = { image: TextureNode; scenePass: PassNode; /** Bewegung je Bildpunkt, meist die des Hauptpasses */ velocity: TextureNode; camera: Camera; /** Schärfen von `fsr`, 0 bis 1 */ sharpness?: number };
 
 /**
  * Kurzer Verlauf in Bewegung (im Stand gilt der aus fsrProgram.ts), keine Sperre für dünne Linien, feste Belichtung. So, wie das Paket ausgeliefert wird (32 Bilder, Sperre an), zieht es stark nach.
@@ -41,11 +41,11 @@ export const usableScale = (renderer: WebGPURenderer, wanted: UpscaleName): Upsc
 type Upscaler = { settings: Record<string, number | boolean>; readonly isReady: boolean; prepare(): Promise<void>; resetHistory(): void };
 type UpscalerNode = Node<"vec4"> & { upscaler: (Upscaler & { outputTexture: Texture }) | null; _textureNode: TextureNode; _readyUniform: Node<"float">; updateBefore(frame: NodeFrame): void };
 
-function createFsr({ image, scenePass, camera, sharpness = 0 }: Options): Smoothing {
+function createFsr({ image, scenePass, velocity, camera, sharpness = 0 }: Options): Smoothing {
   // Der Bewegungsknoten gehört allen Ketten. Beim Umbau setzt der andere Filter dessen Projektion nach jedem Bild zurück,
   // deshalb trägt `fsr` seine je Bild neu ein. Sonst steckte sein Versatz in jeder Bewegung.
   const source = { velocity: motion, projectionMatrix: null as Matrix4 | null, beginFrame() { motion.setProjectionMatrix(this.projectionMatrix); } };
-  const depth = scenePass.getTextureNode("depth"), velocity = scenePass.getTextureNode("velocity");
+  const depth = scenePass.getTextureNode("depth");
   const uncovered = new UncoveredNode(scenePass, camera as PerspectiveCamera);
   const node = upscale(image as never, depth as never, velocity as never, camera as never, { velocityNode: source as never, reactive: uncovered.getTextureNode() as never }) as unknown as UpscalerNode;
   const setup = node.setup.bind(node), dispatch = node.updateBefore.bind(node);
@@ -74,7 +74,7 @@ function createFsr({ image, scenePass, camera, sharpness = 0 }: Options): Smooth
 
 export function createSmoothing(kind: Antialias, options: Options): Smoothing {
   if (kind === "fsr") return createFsr(options);
-  const { image, scenePass, camera } = options, node = traa(image, scenePass.getTextureNode("depth"), scenePass.getTextureNode("velocity"), camera);
+  const { image, scenePass, velocity, camera } = options, node = traa(image, scenePass.getTextureNode("depth"), velocity, camera);
   const picture = (node as unknown as { getTextureNode(): TextureNode }).getTextureNode();
   return { image: picture, at: (uv) => picture.sample(uv).level(int(0)) as unknown as Node<"vec4">, cut() {}, ready: () => true, dispose: () => node.dispose() };
 }

@@ -11,7 +11,8 @@ import { createSmoothing, type Smoothing } from "./antialias.ts";
 import type { Controls } from "./controls.ts";
 import { SwitchableDof } from "./dof.ts";
 import { ContactNode, type ContactSource } from "./contact.ts";
-import { createMirror } from "./mirror.ts";
+import type { FloorEffects, FloorSource } from "./floorMirror.ts";
+import { createMirrorStep, mirrors } from "./mirrorStep.ts";
 import { MotionBlurNode, movingBlur, NO_BLUR, type MovingBlur } from "./motionBlur.ts";
 import type { Quality } from "./quality.ts";
 import { ShaftsNode, type ShaftSource } from "./shafts.ts";
@@ -25,6 +26,12 @@ export type ChainOptions = {
   shafts: () => ShaftSource | undefined;
   /** Hauptlicht für die Kontaktschatten, in jedem Bild neu gefragt. Ohne kosten sie nichts. */
   contact: () => ContactSource | undefined;
+  /** Boden, der spiegelt, in jedem Bild neu gefragt. Ohne kostet er nichts. */
+  floor: () => FloorSource | undefined;
+  /** Flammen und Funken für sein Spiegelbild */
+  floorEffects: () => FloorEffects | undefined;
+  /** Gibt Ziele frei, sobald nichts mehr übersetzt (holdTargets.ts) */
+  later: (free: () => void) => void;
   noTemporal: boolean;
   debug?: "velocity" | "still" | undefined;
 };
@@ -43,11 +50,11 @@ export type Chain = {
 };
 
 /** Gleicher Schlüssel: Die Kette kann stehen bleiben, `tune` genügt. */
-export const chainKey = ({ ao: occlusion, godrays: rays, bloom: glow, dof: focus, ssr: mirror, contact, motion, antialias }: Quality): string =>
-  [occlusion, rays, glow, focus, mirror, contact, motion].map((on) => (on ? 1 : 0)).join("") + antialias;
+export const chainKey = ({ ao: occlusion, godrays: rays, bloom: glow, dof: focus, ssr: mirror, floor, contact, motion, antialias }: Quality): string =>
+  [occlusion, rays, glow, focus, mirror, floor, contact, motion].map((on) => (on ? 1 : 0)).join("") + antialias;
 
 /** Braucht die Kette die Normalen des Hauptpasses? */
-export const needsNormals = (q: Quality): boolean => q.ao !== null || q.ssr || q.contact;
+export const needsNormals = (q: Quality): boolean => q.ao !== null || mirrors(q) || q.contact;
 
 /** Der Weichzeichner baut sein Material nur einmal, aus demselben Grund wie `ShaftsNode.setup`. */
 export function buildOnce(node: BilateralBlurNode): BilateralBlurNode {
@@ -63,8 +70,8 @@ export function buildOnce(node: BilateralBlurNode): BilateralBlurNode {
 }
 
 /** Kantenglättung und dahinter die Bewegungsunschärfe, wenn die Stufe sie hat. Ohne Bewegungsvektoren gibt es beides nicht. */
-function smoothed(image: TextureNode, { scenePass, camera, controls, quality }: ChainOptions, own: <T extends object>(node: T) => T): { smoothing: Smoothing; blur: MovingBlur } {
-  const smoothing = own(createSmoothing(quality.antialias, { image, scenePass, camera }));
+function smoothed(image: TextureNode, velocity: TextureNode, { scenePass, camera, controls, quality }: ChainOptions, own: <T extends object>(node: T) => T): { smoothing: Smoothing; blur: MovingBlur } {
+  const smoothing = own(createSmoothing(quality.antialias, { image, scenePass, velocity, camera }));
   return { smoothing, blur: quality.motion ? movingBlur(own(new MotionBlurNode(scenePass, camera as PerspectiveCamera, controls.shutter))) : NO_BLUR };
 }
 
@@ -81,7 +88,8 @@ export function buildChain(options: ChainOptions): Chain {
   };
 
   let beauty: Node<"vec4"> = color;
-  let composed = false;
+  /** Weicht das Bild vom Hauptpass ab? Dann braucht es ein Zwischenbild. */
+  let composed = mirrors(quality);
   if (quality.ao) {
     const normal = sample((at) => unpackRGBToNormal(scenePass.getTextureNode("normal").sample(at)));
     const aoPass = own(ao(depth, normal, camera));
@@ -103,13 +111,8 @@ export function buildChain(options: ChainOptions): Chain {
     composed = true;
   }
   // Vor dem Dunst: Er steht vor den Flächen, nicht in ihnen.
-  if (quality.ssr) {
-    const mirror = createMirror({ color, depth, packed: scenePass.getTextureNode("normal"), camera });
-    own(mirror.node);
-    tuners.push((q) => { mirror.node.resolutionScale = q.renderScale * 0.5; });
-    beauty = vec4(mirror.over(beauty.rgb), beauty.a);
-    composed = true;
-  }
+  const mirror = createMirrorStep(options, { own, tuners });
+  beauty = mirror.over(beauty);
   if (quality.godrays) {
     const rays = own(new ShaftsNode(depth, camera as PerspectiveCamera, shafts));
     // Jedes Bild andere Schrittzahl: Die Abtastpunkte wandern, die Kantenglättung mittelt sie. Bei fester Zahl steht ein Muster im Dunst.
@@ -133,7 +136,7 @@ export function buildChain(options: ChainOptions): Chain {
   let result: Node<"vec4"> = image;
   let smoothing: Smoothing | undefined, seen: Node<"vec4"> = image, blur = NO_BLUR;
   if (!noTemporal) {
-    ({ smoothing, blur } = smoothed(image, options, own));
+    ({ smoothing, blur } = smoothed(image, mirror.velocity(), options, own));
     result = smoothing.image;
     // Im letzten Durchgang gerechnet, ohne eigenen in Ausgabegröße. Das Leuchten nimmt das scharfe Bild, es ist ohnehin weich.
     seen = blur.over(result, smoothing.at);
@@ -148,5 +151,5 @@ export function buildChain(options: ChainOptions): Chain {
   const output = debug === "velocity" ? vec4(scenePass.getTextureNode("velocity").rg.abs().mul(60), 0, 1) : vec4(result.rgb.mul(edge).mul(controls.exposure), 1);
   const tune = (q: Quality) => { for (const set of tuners) set(q); };
   tune(quality);
-  return { output, tune, beforeRender: (warm) => { march(warm); touch(warm); blur.warm(warm); }, cut: () => smoothing?.cut(), ready: () => smoothing?.ready() ?? true, dispose() { for (const node of disposables) node.dispose?.(); } };
+  return { output, tune, beforeRender: (warm) => { march(warm); touch(warm); mirror.warm(warm); blur.warm(warm); }, cut: () => smoothing?.cut(), ready: () => smoothing?.ready() ?? true, dispose() { for (const node of disposables) node.dispose?.(); } };
 }
