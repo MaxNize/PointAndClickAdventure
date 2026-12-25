@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "einfahrt": { "position": [ 8.3, 1.9, 7.4 ], "target": [ 6.0, 1.6, 0.6 ], "fov": 36 },
+    "tafel": { "position": [ 7.4, 1.75, 3.4 ], "target": [ 8, 2, 0 ], "fov": 34 },
+    "pult": { "position": [ 7, 1.5, 3.5 ], "target": [ 7.8, 1.35, 1.95 ], "fov": 32 },
+    "tisch": { "position": [ 6, 1.7, 3.6 ], "target": [ 5, 0.95, 2.1 ], "fov": 30 },
+    "kessel": { "position": [ 3.9, 1.6, 3.6 ], "target": [ 2.35, 1, 2.1 ], "fov": 32 },
+    "gespraech-sitznachbarn-player": { "position": [ 3.7, 1.5, 5.9 ], "target": [ 4.85, 1.35, 4.45 ], "fov": 30 },
+    "gespraech-sitznachbarn-audacia-ferrum-neue-freundin": { "position": [ 5.4, 1.5, 5.8 ], "target": [ 4.25, 1.35, 4.5 ], "fov": 30 },
+    "gespraech-sitznachbarn-fides-stannum-neuer-freund": { "position": [ 5.3, 1.5, 6 ], "target": [ 3.55, 1.35, 4.5 ], "fov": 28 }
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "id": "lehrsaal",
+  "frame": {
+    "position": [ 0, 0, 0 ],
+    "rotationY": 0,
+    "height": 5.6,
+    "outline": [ [ 0, 0 ], [ 2200, 0 ], [ 2200, 1800 ], [ 0, 1800 ] ],
+    "floor": [
+      { "area": [ [ 0, 1060 ], [ 2200, 1060 ], [ 2200, 1400 ], [ 0, 1400 ] ], "h": 0.2 },
+      { "area": [ [ 0, 1400 ], [ 2200, 1400 ], [ 2200, 1800 ], [ 0, 1800 ] ], "h": 0.4 }
+    ]
+  },
+  "cameras": {
+    "standard": {
+      "position": [ 5.5, 3.9, 14 ],
+      "target": [ 5.5, 1.7, 0 ],
+      "fov": 30,
+      "follow": { "center": 5.5, "deadZone": 1.6, "factor": 0.3, "ahead": { "from": 3, "factor": 0.5 } }
+    }
+  },
+  "doors": { "hotspot-tuer-gang": { "asset": "tuer-lehrsaal", "leaf": 78 } },
+  "assets": [
+    { "id": "tuer-lehrsaal", "at": [ 2280, 230 ], "rotationY": 90 },
+    {
+      "id": "lehrsaal-fenster-1",
+      "at": [ 400, 2 ],
+      "grey": [
+        { "box": [ 1.51, 3.6, 0.04 ], "at": [ 0, 2.73, 0 ], "color": "#d98a4a" },
+        { "box": [ 0.07, 3.6, 0.08 ], "at": [ 0, 2.73, 0.02 ], "color": "#3a2a30" },
+        { "box": [ 1.51, 0.07, 0.08 ], "at": [ 0, 3.2, 0.02 ], "color": "#3a2a30" },
+        { "box": [ 1.75, 0.1, 0.24 ], "at": [ 0, 0.88, 0.08 ], "color": "#3a2a30" },
+        { "box": [ 0.1, 3.6, 0.62 ], "at": [ -0.82, 2.73, 0.31 ], "part": "laeden-offen-1", "color": "#6b4a35" },
+        { "box": [ 0.74, 3.6, 0.06 ], "at": [ -0.375, 2.73, 0.13 ], "part": "laeden-zu-1", "color": "#1d1519" },
+        { "box": [ 0.1, 3.6, 0.62 ], "at": [ 0.82, 2.73, 0.31 ], "part": "laeden-offen-1", "color": "#6b4a35" },
+        { "box": [ 0.74, 3.6, 0.06 ], "at": [ 0.375, 2.73, 0.13 ], "part": "laeden-zu-1", "color": "#1d1519" },
+        { "box": [ 1.3, 0.008, 2.6 ], "at": [ 0.55, 0.006, 2.5 ], "part": "laeden-offen-1", "turn": -14, "color": "#ffcf96" }
+      ]
+    },
+    {
+      "id": "lehrsaal-fenster-2",
+      "at": [ 770, 2 ],
+      "grey": [
+        { "box": [ 1.51, 3.6, 0.04 ], "at": [ 0, 2.73, 0 ], "color": "#d98a4a", "hotspot": "hotspot-fenster" },
+        { "box": [ 0.07, 3.6, 0.08 ], "at": [ 0, 2.73, 0.02 ], "color": "#3a2a30" },
+        { "box": [ 1.51, 0.07, 0.08 ], "at": [ 0, 3.2, 0.02 ], "color": "#3a2a30" },
+        { "box": [ 1.75, 0.1, 0.24 ], "at": [ 0, 0.88, 0.08 ], "color": "#3a2a30" },
+        { "box": [ 0.1, 3.6, 0.62 ], "at": [ -0.82, 2.73, 0.31 ], "part": "laeden-offen-2", "color": "#6b4a35" },
+        { "box": [ 0.74, 3.6, 0.06 ], "at": [ -0.375, 2.73, 0.13 ], "part": "laeden-zu-2", "color": "#1d1519", "hotspot": "hotspot-fenster" },
+        { "box": [ 0.1, 3.6, 0.62 ], "at": [ 0.82, 2.73, 0.31 ], "part": "laeden-offen-2", "color": "#6b4a35" },
+        { "box": [ 0.74, 3.6, 0.06 ], "at": [ 0.375, 2.73, 0.13 ], "part": "laeden-zu-2", "color": "#1d1519", "hotspot": "hotspot-fenster" },
+        { "box": [ 1.3, 0.008, 2.6 ], "at": [ 0.55, 0.006, 2.5 ], "part": "laeden-offen-2", "turn": -14, "color": "#ffcf96" }
+      ]
+    },
+    {
+      "id": "lehrsaal-fenster-3",
+      "at": [ 1140, 2 ],
+      "grey": [
+        { "box": [ 1.51, 3.6, 0.04 ], "at": [ 0, 2.73, 0 ], "color": "#d98a4a" },
+        { "box": [ 0.07, 3.6, 0.08 ], "at": [ 0, 2.73, 0.02 ], "color": "#3a2a30" },
+        { "box": [ 1.51, 0.07, 0.08 ], "at": [ 0, 3.2, 0.02 ], "color": "#3a2a30" },
+        { "box": [ 1.75, 0.1, 0.24 ], "at": [ 0, 0.88, 0.08 ], "color": "#3a2a30" },
+        { "box": [ 0.1, 3.6, 0.62 ], "at": [ -0.82, 2.73, 0.31 ], "part": "laeden-offen-3", "color": "#6b4a35" },
+        { "box": [ 0.74, 3.6, 0.06 ], "at": [ -0.375, 2.73, 0.13 ], "part": "laeden-zu-3", "color": "#1d1519" },
+        { "box": [ 0.1, 3.6, 0.62 ], "at": [ 0.82, 2.73, 0.31 ], "part": "laeden-offen-3", "color": "#6b4a35" },
+        { "box": [ 0.74, 3.6, 0.06 ], "at": [ 0.375, 2.73, 0.13 ], "part": "laeden-zu-3", "color": "#1d1519" },
+        { "box": [ 1.3, 0.008, 2.6 ], "at": [ 0.55, 0.006, 2.5 ], "part": "laeden-offen-3", "turn": -14, "color": "#ffcf96" }
+      ]
+    },
+    {
+      "id": "tafel",
+      "at": [ 1600, 8 ],
+      "grey": [
+        { "box": [ 2.6, 1.6, 0.06 ], "at": [ 0, 2.15, 0 ], "hotspot": "hotspot-tafel", "color": "#23362f" },
+        { "box": [ 2.7, 0.06, 0.14 ], "at": [ 0, 1.32, 0.05 ], "color": "#6b4a35" },
+        { "box": [ 1.2, 0.05, 0.02 ], "at": [ -0.5, 2.75, 0.035 ], "color": "#e8e4d8" },
+        { "box": [ 0.4, 0.03, 0.02 ], "at": [ -0.85, 2.35, 0.035 ], "color": "#e8e4d8" },
+        { "box": [ 0.4, 0.03, 0.02 ], "at": [ -0.85, 2.2, 0.035 ], "color": "#e8e4d8" },
+        { "box": [ 0.4, 0.03, 0.02 ], "at": [ 0, 2.35, 0.035 ], "color": "#e8e4d8" },
+        { "box": [ 0.4, 0.03, 0.02 ], "at": [ 0, 2.2, 0.035 ], "color": "#e8e4d8" },
+        { "box": [ 0.5, 0.03, 0.02 ], "at": [ 0.8, 2.4, 0.035 ], "color": "#e8e4d8" },
+        { "box": [ 0.5, 0.03, 0.02 ], "at": [ 0.8, 2.0, 0.035 ], "color": "#e8e4d8" },
+        { "box": [ 0.03, 0.4, 0.02 ], "at": [ 1.05, 2.2, 0.035 ], "color": "#e8e4d8" },
+        { "box": [ 0.03, 0.4, 0.02 ], "at": [ 0.55, 2.2, 0.035 ], "color": "#e8e4d8" }
+      ]
+    },
+    {
+      "id": "lehrerpult",
+      "at": [ 1560, 420 ],
+      "grey": [
+        { "box": [ 0.9, 1.05, 0.55 ], "at": [ 0, 0.525, 0 ], "hotspot": "hotspot-pult", "color": "#6b4a35" },
+        { "box": [ 0.06, 0.5, 0.06 ], "at": [ -0.49, 1.2, 0 ], "hotspot": "hotspot-laeden", "color": "#c9974a" },
+        { "box": [ 0.12, 0.1, 0.12 ], "at": [ -0.49, 1.47, 0 ], "hotspot": "hotspot-laeden", "color": "#b03a2e" }
+      ]
+    },
+    {
+      "id": "vorfuehrtisch",
+      "at": [ 1000, 420 ],
+      "grey": [
+        { "box": [ 2.5, 0.08, 0.58 ], "at": [ 0, 0.78, 0 ], "color": "#6b4a35" },
+        { "box": [ 2.2, 0.74, 0.4 ], "at": [ 0, 0.37, 0 ], "color": "#3a2a30" }
+      ]
+    },
+    {
+      "id": "klaerwasser",
+      "at": [ 840, 420 ],
+      "elevation": 0.82,
+      "grey": [ { "box": [ 0.2, 0.3, 0.2 ], "at": [ 0, 0.15, 0 ], "hotspot": "hotspot-klaerwasser", "color": "#8dffbd" } ]
+    },
+    {
+      "id": "bindeleim",
+      "at": [ 950, 420 ],
+      "elevation": 0.82,
+      "grey": [ { "box": [ 0.2, 0.24, 0.2 ], "at": [ 0, 0.12, 0 ], "hotspot": "hotspot-bindeleim", "color": "#ffcf6b" } ]
+    },
+    {
+      "id": "leuchtstein",
+      "at": [ 1180, 420 ],
+      "elevation": 0.82,
+      "grey": [
+        { "box": [ 0.16, 0.12, 0.14 ], "at": [ 0, 0.06, 0 ], "hotspot": "hotspot-leuchtstein", "color": "#8f9691" },
+        { "box": [ 0.24, 0.2, 0.22 ], "at": [ 0, 0.1, 0 ], "part": "leuchtstein-an", "color": "#6dffb0" },
+        { "box": [ 1.0, 0.01, 0.56 ], "at": [ -0.12, 0.005, 0 ], "part": "leuchtstein-an", "color": "#2f9a68" }
+      ]
+    },
+    {
+      "id": "kessel-dreibein",
+      "at": [ 470, 420 ],
+      "grey": [
+        { "box": [ 0.8, 0.55, 0.8 ], "at": [ 0, 0.72, 0 ], "hotspot": "hotspot-kessel", "color": "#2c2a33" },
+        { "box": [ 0.66, 0.03, 0.66 ], "at": [ 0, 1.0, 0 ], "color": "#7fd8ff" },
+        { "box": [ 0.5, 0.12, 0.5 ], "at": [ 0, 0.06, 0 ], "color": "#ff7a2a" }
+      ]
+    },
+    {
+      "id": "athanor",
+      "at": [ 90, 330 ],
+      "grey": [
+        { "box": [ 0.85, 2.1, 1.1 ], "at": [ 0, 1.05, 0 ], "hotspot": "hotspot-athanor", "color": "#5a3a34" },
+        { "box": [ 0.04, 0.5, 0.5 ], "at": [ 0.44, 0.8, 0 ], "hotspot": "hotspot-athanor", "color": "#ff7a2a" },
+        { "box": [ 0.4, 3.4, 0.4 ], "at": [ -0.1, 3.8, 0 ], "color": "#3a2a30" }
+      ]
+    },
+    {
+      "id": "lehrsaal-regal",
+      "at": [ 2035, 43 ],
+      "grey": [ { "box": [ 1.4, 2.4, 0.4 ], "at": [ 0, 1.2, 0 ], "hotspot": "hotspot-regal", "color": "#6b4a35" } ]
+    },
+    {
+      "id": "planetenwerk",
+      "at": [ 1000, 520 ],
+      "elevation": 4.1,
+      "grey": [
+        { "box": [ 2.9, 0.04, 0.05 ], "at": [ 0, 0, 0.12 ], "hotspot": "hotspot-planetenwerk", "color": "#c9974a" },
+        { "box": [ 2.9, 0.04, 0.05 ], "at": [ 0, 0, 0 ], "turn": 60, "color": "#c9974a" },
+        { "box": [ 2.9, 0.04, 0.05 ], "at": [ 0, 0, 0 ], "turn": 120, "color": "#c9974a" },
+        { "box": [ 0.05, 1.35, 0.05 ], "at": [ 0, 0.68, 0 ], "color": "#c9974a" },
+        {
+          "box": [ 0.33599999999999997, 0.33599999999999997, 0.33599999999999997 ],
+          "at": [ -1.25, 0.05, 0 ],
+          "hotspot": "hotspot-planetenwerk",
+          "color": "#5b6170"
+        },
+        {
+          "box": [ 0.27999999999999997, 0.27999999999999997, 0.27999999999999997 ],
+          "at": [ -0.8, 0.3, 0 ],
+          "hotspot": "hotspot-planetenwerk",
+          "color": "#aab2ba"
+        },
+        { "box": [ 0.252, 0.252, 0.252 ], "at": [ -0.4, -0.2, 0 ], "hotspot": "hotspot-planetenwerk", "color": "#6f5a52" },
+        { "box": [ 0.504, 0.504, 0.504 ], "at": [ 0, 0, 0 ], "hotspot": "hotspot-planetenwerk", "color": "#ffcf6b" },
+        {
+          "box": [ 0.27999999999999997, 0.27999999999999997, 0.27999999999999997 ],
+          "at": [ 0.45, -0.25, 0 ],
+          "hotspot": "hotspot-planetenwerk",
+          "color": "#b5673a"
+        },
+        { "box": [ 0.308, 0.308, 0.308 ], "at": [ 1.25, -0.05, 0 ], "hotspot": "hotspot-planetenwerk", "color": "#eef0f4" },
+        { "box": [ 0.03, 0.2, 0.03 ], "at": [ 0.85, 0.12, 0 ], "hotspot": "hotspot-planetenwerk", "color": "#c9974a" },
+        { "box": [ 0.24, 0.03, 0.24 ], "at": [ 0.85, 0.235, 0 ], "hotspot": "hotspot-planetenwerk", "color": "#c9974a" },
+        { "box": [ 0.03, 0.12, 0.03 ], "at": [ 0.74, 0.3, 0 ], "hotspot": "hotspot-planetenwerk", "color": "#c9974a" },
+        { "box": [ 0.03, 0.12, 0.03 ], "at": [ 0.96, 0.3, 0 ], "hotspot": "hotspot-planetenwerk", "color": "#c9974a" }
+      ]
+    },
+    {
+      "id": "bank-links-1",
+      "at": [ 585, 835 ],
+      "grey": [
+        { "box": [ 3.5, 0.06, 0.42 ], "at": [ 0, 0.76, 0 ], "color": "#6b4a35" },
+        { "box": [ 3.4, 0.72, 0.06 ], "at": [ 0, 0.37, -0.14 ], "color": "#3a2a30" },
+        { "box": [ 0.36, 0.05, 0.34 ], "at": [ 1.53, 0.815, 0 ], "hotspot": "hotspot-platz", "color": "#d8c49a" }
+      ]
+    },
+    {
+      "id": "bank-rechts-1",
+      "at": [ 1605, 835 ],
+      "grey": [
+        { "box": [ 3.3, 0.06, 0.42 ], "at": [ 0, 0.76, 0 ], "color": "#6b4a35" },
+        { "box": [ 3.1999999999999997, 0.72, 0.06 ], "at": [ 0, 0.37, -0.14 ], "color": "#3a2a30" }
+      ]
+    },
+    {
+      "id": "bank-links-2",
+      "at": [ 585, 1150 ],
+      "elevation": 0.2,
+      "grey": [
+        { "box": [ 3.5, 0.06, 0.42 ], "at": [ 0, 0.76, 0 ], "color": "#6b4a35" },
+        { "box": [ 3.4, 0.72, 0.06 ], "at": [ 0, 0.37, -0.14 ], "color": "#3a2a30" }
+      ]
+    },
+    {
+      "id": "bank-rechts-2",
+      "at": [ 1605, 1150 ],
+      "elevation": 0.2,
+      "grey": [
+        { "box": [ 3.3, 0.06, 0.42 ], "at": [ 0, 0.76, 0 ], "color": "#6b4a35" },
+        { "box": [ 3.1999999999999997, 0.72, 0.06 ], "at": [ 0, 0.37, -0.14 ], "color": "#3a2a30" }
+      ]
+    },
+    {
+      "id": "bank-links-3",
+      "at": [ 585, 1500 ],
+      "elevation": 0.4,
+      "grey": [
+        { "box": [ 3.5, 0.06, 0.42 ], "at": [ 0, 0.76, 0 ], "color": "#6b4a35" },
+        { "box": [ 3.4, 0.72, 0.06 ], "at": [ 0, 0.37, -0.14 ], "color": "#3a2a30" }
+      ]
+    },
+    {
+      "id": "bank-rechts-3",
+      "at": [ 1605, 1500 ],
+      "elevation": 0.4,
+      "grey": [
+        { "box": [ 3.3, 0.06, 0.42 ], "at": [ 0, 0.76, 0 ], "color": "#6b4a35" },
+        { "box": [ 3.1999999999999997, 0.72, 0.06 ], "at": [ 0, 0.37, -0.14 ], "color": "#3a2a30" }
+      ]
+    },
+    {
+      "id": "mitschueler-3",
+      "at": [ 480, 915 ],
+      "grey": [
+        { "box": [ 0.45, 1.4, 0.3 ], "at": [ 0, 0.7, 0 ], "color": "#241f2c" },
+        { "box": [ 0.24, 0.26, 0.24 ], "at": [ 0, 1.55, 0 ], "color": "#241f2c" }
+      ]
+    },
+    {
+      "id": "mitschueler-4",
+      "at": [ 1360, 915 ],
+      "grey": [
+        { "box": [ 0.45, 1.4, 0.3 ], "at": [ 0, 0.7, 0 ], "color": "#241f2c" },
+        { "box": [ 0.24, 0.26, 0.24 ], "at": [ 0, 1.55, 0 ], "color": "#241f2c" }
+      ]
+    },
+    {
+      "id": "mitschueler-5",
+      "at": [ 1540, 915 ],
+      "grey": [
+        { "box": [ 0.45, 1.4, 0.3 ], "at": [ 0, 0.7, 0 ], "color": "#241f2c" },
+        { "box": [ 0.24, 0.26, 0.24 ], "at": [ 0, 1.55, 0 ], "color": "#241f2c" }
+      ]
+    },
+    {
+      "id": "mitschueler-6",
+      "at": [ 1740, 915 ],
+      "grey": [
+        { "box": [ 0.45, 1.4, 0.3 ], "at": [ 0, 0.7, 0 ], "color": "#241f2c" },
+        { "box": [ 0.24, 0.26, 0.24 ], "at": [ 0, 1.55, 0 ], "color": "#241f2c" }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-tuer-gang": { "node": "hotspot:hotspot-tuer-gang" },
+    "hotspot-tafel": { "node": "hotspot:hotspot-tafel", "closeup": "tafel" },
+    "hotspot-pult": { "node": "hotspot:hotspot-pult", "closeup": "pult" },
+    "hotspot-laeden": { "node": "hotspot:hotspot-laeden" },
+    "hotspot-klaerwasser": { "node": "hotspot:hotspot-klaerwasser" },
+    "hotspot-bindeleim": { "node": "hotspot:hotspot-bindeleim" },
+    "hotspot-leuchtstein": { "node": "hotspot:hotspot-leuchtstein" },
+    "hotspot-kessel": { "node": "hotspot:hotspot-kessel", "closeup": "kessel" },
+    "hotspot-athanor": { "node": "hotspot:hotspot-athanor" },
+    "hotspot-fenster": { "node": "hotspot:hotspot-fenster" },
+    "hotspot-planetenwerk": { "node": "hotspot:hotspot-planetenwerk" },
+    "hotspot-regal": { "node": "hotspot:hotspot-regal" },
+    "hotspot-platz": { "node": "hotspot:hotspot-platz" }
+  }
+}

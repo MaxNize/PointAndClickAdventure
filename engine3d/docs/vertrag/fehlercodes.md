@@ -25,6 +25,7 @@ Schritte `inhalt` und `room3d`, Regeln in [README.md](README.md#ein-ordner-je-sp
 | `game.figure-unknown` | Zu der Figur gibt es keine oder keine vollständige Quelle zum Kopieren |
 | `game.derived` | In die Demo kopiert man keine Figuren, ihr Inhalt entsteht mit `npm run content3d` |
 | `game.unknown` | Das Spiel gibt es nicht. Die Meldung nennt alle |
+| `game.draft` | Das Spiel ist vorläufig (`draft` in `games.mjs`) und wird nicht gebaut, nur im Entwicklungs-Server gespielt |
 | `game.folder-missing` | Das Spiel hat noch keinen Ordner für seinen Inhalt |
 
 ## Prüfung: Asset
