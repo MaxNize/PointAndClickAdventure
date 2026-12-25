@@ -6,9 +6,11 @@ import type { V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { PILLAR, ROOM } from "../korridor-huelle/measures.ts";
 
-const CANDLES = [-0.1, 0.1] as const, OUT = 0.13;
+const CANDLES = [-0.1, 0.1] as const;
+/** Ausladung der Arme. Am ersten Pfeiler kürzer, dort schlägt das offene Blatt der Saaltür vorbei. */
+export const outOf = (i: number): number => (i ? 0.13 : 0.085);
 
-function sconce(kit: Kit, seed: string) {
+function sconce(kit: Kit, seed: string, OUT: number) {
   const random = kit.rng(`leuchter-${seed}`), iron: BufferGeometry[] = [], brass: BufferGeometry[] = [], wax: BufferGeometry[] = [], flames: BufferGeometry[] = [];
   iron.push(kit.place(kit.extrude([[0, -0.17], [0.036, -0.1], [0.026, 0], [0.042, 0.06], [0, 0.11], [-0.042, 0.06], [-0.026, 0], [-0.036, -0.1]], { depth: 0.012, bevel: 0.004, segments: 1, rim: 0 }), { at: [0, 0, 0] }));
   brass.push(kit.place(kit.lathe([[0, 0], [0.022, 0], [0.02, 0.012], [0, 0.018]], { segments: 16 }), { at: [0, -0.04, 0.012], rotate: [90, 0, 0] }));
@@ -28,7 +30,7 @@ export default defineAsset({
   budget: { triangles: 16000, size: [8.17, 0.36, 0.18], tolerance: 0.05 },
   build(kit) {
     kit.ambient({ growth: 0, distance: 0.1, ground: false, wall: false });
-    const all = PILLAR.x.map((x, i) => { const at: V3 = [x - ROOM.middle, 0, 0], one = sconce(kit, String(i)), set = (list: BufferGeometry[]) => list.map((g) => kit.place(g, { at })); return { iron: set(one.iron), brass: set(one.brass), wax: set(one.wax), flames: set(one.flames) }; });
+    const all = PILLAR.x.map((x, i) => { const at: V3 = [x - ROOM.middle, 0, 0], one = sconce(kit, String(i), outOf(i)), set = (list: BufferGeometry[]) => list.map((g) => kit.place(g, { at })); return { iron: set(one.iron), brass: set(one.brass), wax: set(one.wax), flames: set(one.flames) }; });
     const flames = kit.mesh(kit.merge(...all.map((s) => s.flames)), "leuchten-orange", { castShadow: false });
     flames.userData.glow = 5;
     return kit.group(

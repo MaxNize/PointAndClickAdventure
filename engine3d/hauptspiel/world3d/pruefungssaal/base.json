@@ -15,7 +15,7 @@
       "follow": { "center": 4.5, "deadZone": 1.5, "factor": 0.3, "ahead": { "from": 3.25, "factor": 0.5 } }
     }
   },
-  "doors": { "hotspot-tuer-korridor": { "asset": "tuer-pruefungssaal", "leaf": 100 } },
+  "doors": { "hotspot-tuer-korridor": { "asset": "tuer-pruefungssaal", "leaf": 78 } },
   "assets": [
     { "id": "tuer-pruefungssaal", "at": [ 1880, 220 ], "rotationY": 90 },
     {

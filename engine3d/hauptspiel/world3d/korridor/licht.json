@@ -1,9 +1,12 @@
 {
   "schemaVersion": 1,
   "parts": {
+    "buch": { "drives": [ { "do": "show", "node": "part:buch" } ] },
     "tag": {
       "drives": [
         { "do": "show", "node": "part:aussicht-tag" },
+        { "do": "show", "node": "part:spaltlicht" },
+        { "do": "show", "node": "part:eimer-tag" },
         { "do": "show", "node": "part:glas-tag-feuer" },
         { "do": "show", "node": "part:glas-tag-luft" },
         { "do": "show", "node": "part:glas-tag-wasser" },
@@ -20,12 +23,14 @@
         { "do": "light", "light": "farbfleck-luft", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "farbfleck-wasser", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "farbfleck-erde", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "spalt", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "saum-sonne", "ms": 2500, "offMs": 1600 }
       ]
     },
     "abend": {
       "drives": [
         { "do": "show", "node": "part:aussicht-abend" },
+        { "do": "show", "node": "part:eimer-abend" },
         { "do": "show", "node": "part:glas-abend-feuer" },
         { "do": "show", "node": "part:glas-abend-luft" },
         { "do": "show", "node": "part:glas-abend-wasser" },
