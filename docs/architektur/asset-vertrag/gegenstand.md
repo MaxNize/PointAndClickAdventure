@@ -76,6 +76,8 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 
 **Meilenstein** ist ein Flag. Damit freigeschaltete Rezepte verfügbar bleiben (FA-G-03), darf kein Effekt es wieder löschen. Der Spielstand speichert nur Flags, keine Rezepte: Wer ein Meilenstein-Flag nach einer Veröffentlichung umbenennt, sperrt das Rezept in alten Spielständen.
 
+**Seiten:** `core/recipes/book.ts` liefert der Anzeige die freigeschalteten Rezepte als Doppelseiten bis zur höchsten freigeschalteten Seite, ungerade links, gerade rechts, je mit dem Bestand im Inventar. Die Seite eines gesperrten Rezepts ist leer wie eine ohne Rezept, sonst verriete das Buch, was noch kommt.
+
 **Zutaten** sind keine Inventargegenstände. Sie sind unbegrenzt da, Herstellen verbraucht nichts (FA-G-06).
 
 **Herstellen (FA-G-01):** Der Befehl `craft { recipe }` (`core/interaction/items/craft.ts`) legt `result` ins Inventar, in jedem Raum und beliebig oft, und meldet danach `crafted { recipe, item }`. Ein unbekanntes Rezept meldet `recipe.unknown`, ein gesperrtes `recipe.locked`, beides ändert nichts. Läuft die Spielfigur gerade, läuft sie weiter, auch eine vorgemerkte Aktion bleibt. Eine Anzeige zeigt das Ergebnis erst bei `crafted`, nicht schon bei `ok` des Befehls.
