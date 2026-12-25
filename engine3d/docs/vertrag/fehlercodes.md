@@ -116,6 +116,7 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 | `figure.gait-accept` | `gait.accept` nimmt mehr als 5 cm Rutschen hin |
 | `figure.prop-sink` | Ein Teil, meist eine Requisite, steckt über 1 cm im Boden (Warnung) |
 | `figure.part-unknown` | `density.ts` der Figur kürzt ein Teil, das es nicht gibt. Die Meldung nennt alle |
+| `figure.smile-light` | Lächelnde Augen: Das Teil mit den leuchtenden Augen hat keine Punkte, die ganz am Gelenk `eye_l` oder `eye_r` hängen |
 | `figure.triangles` | Die gebaute Figur liegt über ihrer Grenze an Dreiecken. Gekürzt wird in ihrer `density.ts` |
 
 ## Prüfung: Licht

@@ -107,3 +107,10 @@ test("FA-E-35: Erst ab 0,4 s mit geschlossenen Augen lächelt eine Figur, und da
   assert.deepEqual(shut, [[1, 2.1]]);
   assert.deepEqual([0.9, 1.8, 2.4].map((t) => +smileAt(t, shut).toFixed(3)), [0, 1, 0]);
 });
+
+test("FA-E-35: Hängt die leuchtende Scheibe nicht an den Augen, bricht der Bau ab (figure.smile-light)", () => {
+  for (const { was } of made) {
+    const part = light(was), away = { ...part, joint: new Uint16Array(part.joint.length) };
+    assert.throws(() => withSmile({ ...was, parts: new Map([...was.parts, ["augenlicht", away]]) }), /figure\.smile-light/);
+  }
+});
