@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { WINDOW } from "../fenster-rund/measures.ts";
+import { createKit } from "../kit/index.ts";
+import { PATCHES } from "./index.ts";
 import { DADO, DOOR, HEAD, NICHE, nicheOutline, PICTURES, POSTS } from "./measures.ts";
+import { plaster } from "./plaster.ts";
 
 type Box = [from: number, to: number, low: number, high: number];
 const boxOf = (x: number): Box => {
@@ -21,4 +24,10 @@ test("FA-E-33: Nischen, Bilder, Fenster, Ständer und Tür des Zimmers überschn
 test("FA-E-33: Über dem Getäfel ist Platz für die Nischen, der Sturz bleibt unter dem Rähm", () => {
   assert.ok(NICHE.sill > DADO.top + 0.1);
   assert.ok(window[3] < HEAD.bottom);
+});
+
+test("FA-E-33: Die Ziegel hinter einem Fleck im Putz ragen nicht in die Fensteröffnung", () => {
+  const { kit } = createKit("zimmer-huelle"), patch = PATCHES.back[0], { bricks } = plaster(kit, [[0, 0], [6, 0], [6, 3], [0, 3]], [], [patch], 1);
+  const x = bricks.flatMap((g) => Array.from({ length: g.attributes.position.count }, (_, i) => g.attributes.position.getX(i)));
+  assert.ok(Math.max(...x) < WINDOW.x - WINDOW.width / 2, `${Math.max(...x)}`);
 });
