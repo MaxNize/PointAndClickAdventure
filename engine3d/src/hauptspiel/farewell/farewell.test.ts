@@ -19,6 +19,13 @@ const { worlds, content } = loadGame(GAMES.hauptspiel!), LAST = "erster-schnitt"
 const PARTS = ["cura-abschied", "box-geben", "cura-box", "cura-antwort", "gutta-kommt", "gutta-abholung"], GUTTA = "cognitio-gutta-professor", CURA = "cura-lana-adoptivmutter";
 /** Anteil der Bildhöhe über jedem Kopf, solange jemand spricht: drei Zeilen Sprechblase samt Rand */
 const ROOM_ABOVE = 0.17;
+/** Hier ist die Kamera an den Händen, die Köpfe sind nicht im Bild. */
+const CLOSE: ReadonlySet<string> = new Set(["cura-box 0", "cura-box 1"]);
+const aim = (camera: PerspectiveCamera, view: View) => {
+  const { position, target, fov } = poseOf(view);
+  camera.fov = fov; camera.aspect = 16 / 9; camera.updateProjectionMatrix();
+  camera.position.set(...position); camera.lookAt(...target); camera.updateMatrixWorld();
+};
 const home = ({ cameras }: typeof yard): View => { const { position, target, fov } = cameras.standard!; return viewOf(position, target, fov); };
 const shotOf = (world: typeof yard, id: string, i = 0) => { const shot = world.scenes[id]!.shots[i]!; return { shot, at: compileShot(shot, { world }, () => home(world)) }; };
 const figure = (world: typeof yard, id: string, who: string) => { const mine = (world.scenes[id]!.plays ?? []).filter((p): p is PlayOf<"figure"> => p.do === "figure" && p.who === who); return (t: number) => stepAt(activeOf(mine, () => t), t); };
@@ -41,14 +48,21 @@ test("FA-E-40: Die Kamera des Abschieds gleitet, gleich wie schnell jemand weite
 });
 test("FA-E-40: Über jedem Kopf bleibt Platz für die Sprechblase", () => {
   const camera = new PerspectiveCamera(), heads: [string, number, number, number][] = [["Cura", 2.25, 1.62, 2.2], ["Vita", 3.05, 1.62, 2.2]];
-  for (const { part, name, at } of SHOTS) for (const t of [0, 60]) {
-    const { position, target, fov } = poseOf(at(t));
-    camera.fov = fov; camera.aspect = 16 / 9; camera.updateProjectionMatrix();
-    camera.position.set(...position); camera.lookAt(...target); camera.updateMatrixWorld();
+  for (const { part, name, at } of SHOTS) for (const t of CLOSE.has(name) ? [] : [0, 60]) {
+    aim(camera, at(t));
     for (const [who, ...top] of part === "gutta-abholung" ? [...heads, ["Gutta", 5.05, 1.814, 2.1] as const] : heads) {
       const { x, y } = new Vector3(...top).project(camera);
       assert.ok(Math.abs(x) < 0.95 && (1 - y) / 2 > ROOM_ABOVE, `${name}, ${t} s, ${who}: ${x.toFixed(2)}, ${((1 - y) / 2).toFixed(3)}`);
     }
+  }
+});
+test("FA-E-41: In der Nahaufnahme sind Box und Hände ganz im Bild und liegen unter der Sprechblase, ob Cura sie noch hält oder schon Vita", () => {
+  // Hülle um Box und zufassende Hände, von ihrer Bodenmitte aus: 11 cm zu beiden Seiten, 12 cm nach vorn und hinten, von den Fingern darunter bis zum Deckel
+  const camera = new PerspectiveCamera(), held: Record<string, [number, number]> = { "cura-box 0": [2.707, 0.977], "cura-box 1": [2.854, 0.963] };
+  for (const { name, at } of SHOTS.filter((s) => CLOSE.has(s.name))) for (const t of [0, 60]) for (const x of [-0.11, 0.11]) for (const y of [-0.012, 0.141]) for (const z of [-0.12, 0.12]) {
+    aim(camera, at(t));
+    const [bx, by] = held[name]!, spot = new Vector3(bx + x, by + y, 2.2 + z).project(camera), top = (1 - spot.y) / 2;
+    assert.ok(Math.abs(spot.x) < 0.95 && top > ROOM_ABOVE && top < 0.97, `${name}, ${t} s: ${spot.x.toFixed(2)}, ${top.toFixed(3)}`);
   }
 });
 test("FA-E-40: Der Lichtspalt unter der Tür liegt genau auf der Linie des Kapitelnamens", () => {

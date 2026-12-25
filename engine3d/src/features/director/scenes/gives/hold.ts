@@ -2,26 +2,24 @@
 // über die laufende Bewegung der Figur, die jedes Bild von neuem beginnt (characterRig.ts). Ohne Skelett (Graukasten) geschieht nichts.
 import { MathUtils, Quaternion, Vector3, type Object3D } from "three/webgpu";
 import { setWorldQuaternion, solveTwoBone, swing } from "../../../../world/ik.ts";
+import { createFingers } from "./fingers.ts";
 
 /** Ort der Handfläche, Richtung vom Gegenstand weg und Richtung der Finger, alles in der Welt */
-export type Grip = { at: Vector3; out: Vector3; fingers: Vector3; /** Wie fest sich die Finger schließen, 0 bis 1 */ closed: number };
+export type Grip = { at: Vector3; out: Vector3; fingers: Vector3; /** Wie fest sich die Finger schließen, 0 bis 1 */ closed: number; /** Beide Hände tragen von unten, sonst umfasst ihn eine allein */ under?: boolean };
 /** Halbe Dicke der Hand (m): So weit liegt ihr Knochen über der Fläche, die sie berührt */
 const PALM = 0.014;
-/** Beugung der drei Glieder je Finger in Grad: Die Finger liegen an der Wand und greifen unter die Standfläche, der Daumen bleibt an der Wand. */
-const CURL = { thumb: [-20, 0, 2], index: [5, 8, 12], middle: [8, 24, 56], ring: [10, 76, 36], pinky: [22, 80, 28] } as const;
-
-const SIDEWAYS = new Vector3(0, 0, 1), UP = new Vector3(0, 1, 0), goal = new Vector3(), pole = new Vector3(), was = new Quaternion(), turn = new Quaternion(), facing = new Quaternion(), axis = new Vector3();
+const UP = new Vector3(0, 1, 0), goal = new Vector3(), pole = new Vector3(), was = new Quaternion(), turn = new Quaternion(), facing = new Quaternion(), axis = new Vector3();
 
 function createArm(root: Object3D, side: "l" | "r") {
   const [upper, lower, end] = ["upperarm", "forearm", "hand"].map((n) => root.getObjectByName(`${n}_${side}`)), tip = root.getObjectByName(`index_${side}_0`);
   if (!upper || !lower || !end || !tip) return undefined;
-  const x = side === "l" ? -1 : 1, fingers = Object.entries(CURL).flatMap(([name, bend]) => bend.flatMap((degrees, i) => { const bone = root.getObjectByName(`${name}_${side}_${i}`); return bone ? [{ bone, bend: -x * degrees * MathUtils.DEG2RAD }] : []; })), rest = tip.position.clone().setX(0).normalize(), inward = new Vector3(-x, 0, 0), palm = rest.clone().multiplyScalar(tip.position.length() * 0.9);
+  const x = side === "l" ? -1 : 1, fingers = createFingers(root, side), rest = tip.position.clone().setX(0).normalize(), inward = new Vector3(-x, 0, 0), palm = rest.clone().multiplyScalar(tip.position.length() * 0.9);
   const arm = { upper, lower, end, restPole: new Vector3(0, 0, -1) };
   return {
     upper, /** Länge (m) von der Schulter bis zum Handgelenk */ get long() { return (lower.position.length() + end.position.length()) * upper.getWorldScale(axis).x; },
     /** Seite im Bezug der Figur, −1 für `l` */ x,
     /** Führt die Handfläche zum Griff und gibt zurück, wie weit (m) sie ihn verfehlt. `share` 0: die Bewegung der Figur */
-    reach({ at, out, fingers: along, closed }: Grip, share: number): number {
+    reach({ at, out, fingers: along, closed, under = false }: Grip, share: number): number {
       if (share <= 0) return 0;
       swing(rest, inward, along, axis.copy(out).negate(), turn);
       goal.copy(palm).applyQuaternion(turn).negate().add(at).addScaledVector(out, PALM);
@@ -29,7 +27,7 @@ function createArm(root: Object3D, side: "l" | "r") {
       was.copy(end.quaternion);
       setWorldQuaternion(end, turn);
       end.quaternion.slerpQuaternions(was, end.quaternion.clone(), share);
-      for (const { bone, bend } of fingers) bone.quaternion.slerp(was.setFromAxisAngle(SIDEWAYS, bend * closed), share);
+      fingers(closed, under, share);
       end.updateWorldMatrix(false, true);
       return missed;
     },
