@@ -34,14 +34,14 @@
         ]
       }
     },
-    "hotspot-box": {
-      "name": "Box",
-      "visibleIf": { "flag": "tag.abend" },
-      "walkTo": { "x": 860, "y": 300 },
-      "facing": "right",
+    "hotspot-schublade": {
+      "name": "Schublade",
+      "visibleIf": { "all": [ { "flag": "tag.abend" }, { "not": { "hasItem": "box-der-mutter" } } ] },
+      "walkTo": { "x": 655, "y": 280 },
+      "facing": "back",
       "verbs": {
-        "look": [ { "type": "say", "text": "Öffnen darf ich sie erst, wenn die Zeit gekommen ist." } ],
-        "open": [ { "type": "say", "text": "Noch nicht." } ]
+        "look": [ { "type": "say", "text": "Mutters Box. Die geht hier niemanden etwas an." } ],
+        "open": [ { "type": "say", "text": "Noch sagen mir alle, was ich zu tun habe." } ]
       }
     }
   },
@@ -52,6 +52,7 @@
       "y": 220,
       "facing": "front",
       "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": { "any": [ { "not": { "flag": "tag.abend" } }, { "not": { "hasItem": "box-der-mutter" } } ] },
       "verbs": {
         "look": [
           {
@@ -67,7 +68,8 @@
             "cond": { "flag": "tag.abend" },
             "then": [
               { "type": "startDialog", "dialog": "regina-abend" },
-              { "type": "startDialog", "dialog": "regina-abend-ende" }
+              { "type": "startDialog", "dialog": "regina-abend-ende" },
+              { "type": "startCutscene", "cutscene": "prolog-ende" }
             ],
             "else": [
               {
@@ -115,7 +117,7 @@
     {
       "type": "if",
       "cond": { "all": [ { "flag": "tag.abend" }, { "hasItem": "box-der-mutter" } ] },
-      "then": [ { "type": "removeItem", "item": "box-der-mutter" } ]
+      "then": [ { "type": "startCutscene", "cutscene": "box-verstecken" } ]
     }
   ]
 }

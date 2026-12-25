@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "kolben",
+  "role": "wichtig",
   "height": 1.6,
   "maxWidth": 0.56,
   "acquaintance": { "soul": "leuchten-kupfer", "met": { "any": [{ "flag": "kolben.vorgestellt" }, { "flag": "foyer.intro-gesehen" }] }, "known": { "flag": "siegel.buehne" } },

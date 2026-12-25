@@ -91,7 +91,7 @@ Ein Clip ist eine Bewegung, die im Modell steckt, etwa ein Vorhang, der sich öf
 
 ## Dreiecke
 
-`budget.triangles` ist geplant, nicht heilig. Entscheidend ist die [gemessene Leistung](leistung.md). Kürze also kein gutes Modell, nur um unter eine Zahl zu kommen. Miss, und passe dann das Budget an.
+`budget.triangles` ist geplant, nicht heilig. Entscheidend ist die [gemessene Leistung](leistung.md). Kürze also kein gutes Modell, nur um unter eine Zahl zu kommen. Miss, und passe dann das Budget an. Nur für Figuren gelten [feste Grenzen](figur.md#dreiecke-und-rolle).
 
 Mehr als das Budget ist ein Hinweis (`asset.heavy`), kein Fehler. Schon ab 80 % nennt die Prüfung das Asset. Die Maße in `budget.size` bleiben dagegen fest (`asset.size`).
 

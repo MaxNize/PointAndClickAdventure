@@ -4,6 +4,7 @@ import { AnimationMixer, LoopOnce, LoopRepeat, MathUtils, Quaternion, Vector3, t
 import { z } from "zod";
 import { acquaintanceSchema } from "./nightLook.ts";
 import { createFeet, type OnPlant } from "./feet.ts";
+import { normalOf, ROLES } from "../../assets-src/kit/figur/limits.ts";
 import { lookAngles, softLimit, solveTwoBone } from "./ik.ts";
 import { figureEffects } from "./schema.ts";
 import { createFigureLiquids, type FigureLiquids } from "./figureLiquids.ts";
@@ -11,7 +12,8 @@ import { createSprings, type Springs } from "./springs.ts";
 
 const range = z.tuple([z.number().min(0), z.number().min(0)]), part = z.number().min(0).max(1);
 export const figureSchema = z.strictObject({
-  schemaVersion: z.literal(1), id: z.string(),
+  schemaVersion: z.literal(1), id: z.string().refine((id) => !normalOf(id), "Die Endung „-fein“ gehört der feinen Fassung einer Figur"),
+  /** Danach richtet sich, wie viele Dreiecke sie haben darf (assets-src/kit/figur/limits.ts). Ohne Angabe `neben` */ role: z.enum(ROLES).optional(),
   /** Höhe mit Haar oder Mütze und größte Breite in Ruhe, in Metern. */ height: z.number().positive(), maxWidth: z.number().positive(),
   look: z.strictObject({ /** Grenzen in Grad. */ yaw: z.number(), pitch: z.number(), /** Zeit bis zum Ziel in Sekunden. */ seconds: z.number().positive(), share: z.record(z.string(), part) }),
   chains: z.array(z.strictObject({ name: z.string(), stiff: range, damping: z.number().min(0), air: z.number().min(0), weight: part, margin: z.number().min(0), bend: z.number().positive().max(90).optional(), rings: z.array(z.array(z.number().int())).optional(), seams: z.array(z.tuple([z.number().int(), z.number().int(), z.number().int()])).optional() })),

@@ -16,7 +16,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
 | `farewell/` | was vom Abschied Code bleibt, siehe unten |
 | `sound/` | Klang der Fahrt, des letzten Blicks und der Ankunft, siehe unten |
-| `forecourt/` | Kulisse: Gelände, Boden, Himmel, Gras, Weg, Incendium, Ferne, Akademie, Licht |
+| `forecourt/` | Kulisse: Gelände, Boden, Himmel, Gras, Weg, Incendium, Ferne, Akademie, Licht. Was davon gezeichnet wird: [Dreiecke](#dreiecke) |
 
 ## Ablauf
 
@@ -70,6 +70,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 | `world3d/vorplatz/szenen.json` | Kamera, Wege, Balken und Kapitelname des Abschieds, dazu die Übergabe der Box (`gives`) |
 | `world3d/zimmer/szenen.json` | Kamera, Dunkel, Tür und Wege der Ankunft |
 | `farewell/doorLight.ts` | Baustein `tuerlicht`: Licht an der Zimmertür |
+| `farewell/hallway.ts` | der Gang hinter der offenen Zimmertür, nur gemalt: Der echte Korridor müsste dafür mitgeladen werden |
 | `farewell/comes.ts` | Gutta kommt näher, solange Vita und Cura reden. Das hängt am Spielstand, nicht an einer Szene. Wer `gutta-kommt` überspringt, trifft ihn schon 2 m vor seinem Platz, noch neben dem Bild. So steht er zum letzten Blick immer dort, wo sein Weg beginnt |
 | `sound/farewell.ts` | Klang zu den Marken der beiden Szenen |
 
@@ -79,6 +80,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 - **Boden:** Die Wege in `erster-schnitt` haben ab dem Hang Höhen als dritte Zahl. Ändert sich das Gelände (`forecourt/plan.ts`), meldet es der Test.
 - **Sätze zur Box:** Sie erscheinen einzeln, mit Pausen dazwischen. Weil es Pausen innerhalb eines Gesprächs nur in `effects` gibt, steht dort auch der Rest des Gesprächs als `say`. Kamera und Box hängen an gezählten Sätzen (`marks` in `szenen.json`): Kommt einer dazu oder fällt weg, zähl dort nach.
 - **Zeiten:** `erster-schnitt.json` und `ankunft.json` warten so lange, wie ihre Bilder brauchen, das prüft `room3d` (`scene.too-long`).
+- **Abend im Zimmer** (`box-verstecken`, 27 s): Vita kommt herein, das Bild sinkt ins Dunkle, dann steht sie mit der Box am Nachttisch. Schritte, der Lichtspalt unter der Tür, die Box geht in die Schublade, Regina kommt. Vita, Box und Schublade haben je einen Clip, alle drei beginnen an der Marke `allein` und rechnen mit denselben Orten (`assets-src/nachttisch/ablegen.ts`). Vita steht dafür vom ersten Augenblick an ihrem Platz (`points` 1 mm lang, nur für die Blickrichtung): Muss sie erst ankommen, beginnt ihr Clip zu spät, und die Hände greifen neben die Box. **Regina ist da, sobald Vita die Box nicht mehr im Inventar hat:** So stimmt es auch nach Überspringen und Laden.
 - **Gemeinsam gehen:** `walkTo` hält eine Sequenz an, deshalb führt `figure` die Körper. Der Kern kennt nur ihren Platz davor und danach.
 - **Dunkel im Zimmer** ist nur die Belichtung. Das Licht des Raums bleibt unberührt.
 - **Überspringen:** [Gedrückthalten](kamera.md#überspringen) beendet die laufende Sequenz, danach steht alles am Ziel, nur die Box wandert zügig zu Ende. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
@@ -167,3 +169,30 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 **Bauch** (`belly.ts`): Seit die Sonne nicht mehr durch den Rumpf scheint, wäre er bei 30 s fast schwarz. Dort kommt vom Boden das Fünffache an Licht, sonst nirgends: nur auf Flächen, die nach unten zeigen, nur zwischen Boden und Bordkante. Kniet das Gefährt, ist dieses Licht aus.
 
 **Schatten** (`shade.ts`): ein Kasten von 17 × 6 m, der mit dem Gefährt läuft und am Ziel auch die Figuren erfasst. Eine Karte für alles: Kulisse, Gras und die Sonne auf dem Gefährt (`lamps` in `index.ts`) lesen dieselbe. Ohne sie schiene die Sonne durch den Rumpf auf die Träger darunter.
+
+## Dreiecke
+
+Höchstens 2,0 Mio. im Bild samt Figuren, Ziel 1,5 Mio. Gespart wird nur, was man nicht sieht:
+
+| Datei | Was wegfällt |
+|---|---|
+| `forecourt/scenery.ts`, `pieces.ts` | Beim Laden: Dreiecke, die jeder Kamera den Rücken zeigen (`EYES`), und was im Boden steckt. Der Rest liegt in Keilen um den Platz, gezeichnet werden nur die im Bild |
+| `forecourt/turf.ts` | Halme, die im Abstand schon auf null geschrumpft sind. Je Stufe ein eigenes Netz, alle im selben Programm. Kurzer Rasen nah an der Kamera hat vier statt sieben Abschnitte |
+| `forecourt/cart.ts` | Schatten des Gefährts: ein grobes Netz aus denselben Ecken (Zelle 1 cm, rund ein Bildpunkt der Schattenkarte), ohne die Flächen zur Sonne. Im Bild steht immer das ganze Netz |
+
+- **Steht eine Kamera außerhalb von `EYES`,** fehlen ihr Rückseiten. `pieces.test.ts` prüft Fahrt, freies Spiel und alle Ansichten aus `szenen.json`. Schlägt der Test an, den Kasten vergrößern.
+- **Neue Bauteile** gehören in `sources()`, dann werden sie mit gekürzt.
+- Der Test hält Kulisse und Gras fest: höchstens 950.000 auf der Anfahrt, 740.000 auf dem Platz. Gefährt, Figuren und Schatten zählt nur das laufende Spiel.
+
+Im Spiel gemessen (1440p balanced, Schatten mitgezählt), in Tausend:
+
+| Zeit | vorher | jetzt | davon Schatten |
+|---|---|---|---|
+| 0 s, Titel und Zitat | 2.694 | 1.812 | 370 |
+| 18 s | 2.421 | 1.757 | 370 |
+| 30 s | 1.873 | 1.432 | 370 |
+| 48 s | 1.943 | 1.434 | 370 |
+| 54,5 s | 2.033 | 1.508 | 455 |
+| 87 s, Gespräch | 2.272 | 1.712 | 518 |
+| 93 s | 2.177 | 1.586 | 518 |
+| 126 s, letzter Blick | 2.075 | 1.557 | 439 |

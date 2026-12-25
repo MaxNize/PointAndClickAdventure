@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "lio",
+  "role": "spielfigur",
   "height": 1.7,
   "maxWidth": 0.55,
   "acquaintance": { "soul": "leuchten-lio" },

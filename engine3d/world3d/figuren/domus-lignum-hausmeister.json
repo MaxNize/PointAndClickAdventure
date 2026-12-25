@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "domus-lignum-hausmeister",
+  "role": "wichtig",
   "height": 1.649,
   "maxWidth": 0.5,
   "look": {
