@@ -151,6 +151,7 @@ Schritt `room3d`, Regeln in [szene.md](szene.md).
 
 | Code | Bedeutung |
 |---|---|
+| `room3d.scenes-only` | `scenes` oder `gives` stehen außerhalb von `szenen.json`, oder dort steht etwas, das sie nicht enthalten darf |
 | `scene.camera-missing` | Die Ansicht gibt es im Raum nicht |
 
 ## Kommt noch

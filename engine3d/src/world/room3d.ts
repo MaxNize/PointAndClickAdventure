@@ -1,6 +1,7 @@
 // Setzt world3d/<raum>/base.json und alle Fragmente daneben zu einem Raum zusammen. Reine Funktion: Der Browser liefert
 // die Dateien über worldFiles.ts, Node über tools/world3d/readWorld.mjs. Nichts wird überschrieben, Doppeltes ist ein Fehler.
 import { annexIssues } from "./annexIssues.ts";
+import { misplaced } from "./fileRules.ts";
 import { openIssues } from "./openIssues.ts";
 import { fromZod, suggest, type Issue } from "./issues.ts";
 import { baseSchema, fragmentSchema, SECTIONS, type Look, type Room3D, type Section } from "./schema.ts";
@@ -12,8 +13,6 @@ export type ComposedRoom = { room: Room3D; origins: Origins };
 export type Composed = { rooms: Map<string, ComposedRoom>; issues: Issue[] };
 
 const BASE = "base.json";
-/** Diese Datei zählt nicht zum Licht eines Raums (tools/licht/key.mjs). Deshalb darf darin nichts stehen, was es ändert. */
-const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid"], EFFECT_KEYS = ["schemaVersion", "mood", "changes", "liquids", "signals", "emitters"];
 
 /** `files`: Pfad ab Projektwurzel (`world3d/werkstatt/base.json`) → geparstes JSON. */
 export function composeRooms(files: Readonly<Record<string, unknown>>): Composed {
@@ -69,11 +68,12 @@ function composeRoom(id: string, paths: string[], files: Readonly<Record<string,
       }
     }
   };
+  issues.push(...misplaced(baseFile, base.data));
   merge(baseFile, base.data);
   takeSingles(baseFile, base.data);
   for (const file of rest) {
     const fragment = fragmentSchema.safeParse(files[file]);
-    if (fragment.success) { if (file.endsWith(`/${EFFECTS}`)) issues.push(...foreign(file, fragment.data)); merge(file, fragment.data); takeSingles(file, fragment.data); }
+    if (fragment.success) { issues.push(...misplaced(file, fragment.data)); merge(file, fragment.data); takeSingles(file, fragment.data); }
     else issues.push(...fragment.error.issues.map((i) => fromZod(i, files[file], file)));
   }
   for (const [name, h] of Object.entries(sections.hotspots)) {
@@ -85,16 +85,4 @@ function composeRoom(id: string, paths: string[], files: Readonly<Record<string,
   const room = { schemaVersion, id, frame, assets, doors, passages, ...(annex && { annex }), ...sections, ...single } as Room3D;
   issues.push(...annexIssues(room, origins, baseFile), ...openIssues(room, baseFile));
   return { room, origins };
-}
-
-/** Was in effekte.json steht, aber dort nicht hingehört */
-function foreign(file: string, part: { signals?: Record<string, { drives: { do: string; emitter?: string }[] }> | undefined; emitters?: Record<string, { effect: string }> | undefined }): Issue[] {
-  const add = (path: string, message: string): Issue => ({ level: "error", code: "room3d.effects-only", file, path, message: `${message}. Sonst passte das gerechnete Licht nicht mehr zum Raum, ohne dass es auffällt` });
-  return [
-    ...Object.keys(part).filter((k) => !EFFECT_KEYS.includes(k)).map((k) => add(k, `gehört in eine andere Datei des Raums, hier stehen nur ${EFFECT_KEYS.slice(1).join(", ")}`)),
-    // Heiße Luft leuchtet nicht. Jeder andere Emitter kann eine Lampe mitbringen.
-    ...Object.entries(part.emitters ?? {}).flatMap(([name, e]) => (e.effect === "heat" ? [] : [add(`emitters.${name}.effect`, `„${e.effect}“ gehört nach emitters.json, hier geht nur heat`)])),
-    ...Object.entries(part.signals ?? {}).flatMap(([name, s]) => s.drives.flatMap((d, i) => (d.do !== "emit" || part.emitters?.[d.emitter!] ? [] : [add(`signals.${name}.drives[${i}].emitter`, `„${d.emitter}“ steht nicht unter „emitters“ dieser Datei`)]))),
-    ...Object.entries(part.signals ?? {}).flatMap(([name, s]) => s.drives.flatMap((d, i) => (EFFECT_DRIVES.includes(d.do) || d.do === "emit" ? [] : [add(`signals.${name}.drives[${i}].do`, `„${d.do}“ gehört in eine andere Datei des Raums, hier gehen nur ${EFFECT_DRIVES.join(", ")} und emit für heat`)]))),
-  ];
 }

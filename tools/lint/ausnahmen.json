@@ -759,7 +759,7 @@
     },
     "engine3d/src/world/room3d.ts": {
       "complexity": {
-        "Function 'composeRoom'": [14]
+        "Function 'composeRoom'": [13]
       }
     },
     "engine3d/src/world/roomChecks.ts": {

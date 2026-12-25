@@ -1,0 +1,41 @@
+// Zwei Dateien eines Raums zählen nicht zu seinem gebackenen Licht (tools/licht/key.mjs): effekte.json und szenen.json. Hier steht,
+// was sie enthalten dürfen. Szenen stehen umgekehrt nur in szenen.json.
+import type { Issue } from "./issues.ts";
+
+const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid"], EFFECT_KEYS = ["schemaVersion", "mood", "changes", "liquids", "signals", "emitters"];
+const SCENES = "szenen.json", SCENE_KEYS = ["scenes", "gives"], SCENE_DRIVES = ["light", "glow"], ALL_KEYS = ["schemaVersion", ...SCENE_KEYS, "signals"];
+
+type Signals = Record<string, { drives: { do: string; emitter?: string }[] }> | undefined;
+type Part = { signals?: Signals; emitters?: Record<string, { effect: string }> | undefined };
+
+/** Alle Antriebe unter `signals` mit ihrer Fundstelle */
+const drivesOf = (signals: Signals) => Object.entries(signals ?? {}).flatMap(([name, s]) => s.drives.map((d, i) => ({ d, path: `signals.${name}.drives[${i}]` })));
+const others = (part: object, own: readonly string[]) => Object.keys(part).filter((k) => !own.includes(k));
+
+/** Was in dieser Datei steht, aber dort nicht hingehört. `file`: `world3d/<raum>/<name>.json` */
+export function misplaced(file: string, part: Part): Issue[] {
+  const name = file.split("/").at(-1);
+  if (name === SCENES) return inScenes(file, part);
+  const scenes = SCENE_KEYS.filter((k) => k in part).map((k): Issue => ({ level: "error", code: "room3d.scenes-only", file, path: k, message: `gehört nach ${SCENES}, daneben in denselben Ordner` }));
+  return name === EFFECTS ? [...scenes, ...inEffects(file, part)] : scenes;
+}
+
+function inScenes(file: string, part: Part): Issue[] {
+  const add = (path: string, message: string): Issue => ({ level: "error", code: "room3d.scenes-only", file, path, message: `${message}. Sonst passte das gerechnete Licht nicht mehr zum Raum, ohne dass es auffällt` });
+  return [
+    ...others(part, ALL_KEYS).map((k) => add(k, `gehört in eine andere Datei des Raums, hier stehen nur ${ALL_KEYS.slice(1).join(", ")}`)),
+    ...drivesOf(part.signals).filter(({ d }) => !SCENE_DRIVES.includes(d.do)).map(({ d, path }) => add(`${path}.do`, `„${d.do}“ gehört in eine andere Datei des Raums, hier gehen nur ${SCENE_DRIVES.join(" und ")}`)),
+  ];
+}
+
+function inEffects(file: string, part: Part): Issue[] {
+  const add = (path: string, message: string): Issue => ({ level: "error", code: "room3d.effects-only", file, path, message: `${message}. Sonst passte das gerechnete Licht nicht mehr zum Raum, ohne dass es auffällt` });
+  const drives = drivesOf(part.signals), known = part.emitters ?? {};
+  return [
+    ...others(part, [...EFFECT_KEYS, ...SCENE_KEYS]).map((k) => add(k, `gehört in eine andere Datei des Raums, hier stehen nur ${EFFECT_KEYS.slice(1).join(", ")}`)),
+    // Heiße Luft leuchtet nicht. Jeder andere Emitter kann eine Lampe mitbringen.
+    ...Object.entries(known).flatMap(([name, e]) => (e.effect === "heat" ? [] : [add(`emitters.${name}.effect`, `„${e.effect}“ gehört nach emitters.json, hier geht nur heat`)])),
+    ...drives.filter(({ d }) => d.do === "emit" && !known[d.emitter!]).map(({ d, path }) => add(`${path}.emitter`, `„${d.emitter}“ steht nicht unter „emitters“ dieser Datei`)),
+    ...drives.filter(({ d }) => d.do !== "emit" && !EFFECT_DRIVES.includes(d.do)).map(({ d, path }) => add(`${path}.do`, `„${d.do}“ gehört in eine andere Datei des Raums, hier gehen nur ${EFFECT_DRIVES.join(", ")} und emit für heat`)),
+  ];
+}
