@@ -97,7 +97,7 @@ test("FA-E-41: „faces“ dreht eine stehende Figur zur anderen, und der späte
   at(game, key, [2, 4]);
 });
 test("FA-E-41: Beginnt eine Szene im selben Raum, dreht sich eine Figur zum Anfang ihres Wegs, statt umzuspringen", (t) => {
-  const key = `figur-${PARTNER}`, at: [number, number] = [6, 3.5], game = playScenes(t, { hof: { b: cutscene([{ do: "figure", who: PARTNER, points: [at, [7, 3.5]], speed: 1, go: [[1.9, 2]] }]) }, cutscenes: { b: [wait(2)] }, views: VIEWS }), body = game.actors.view(key, HOF)!.root;
+  const key = `figur-${PARTNER}`, at: [number, number] = [6.01, 3.5], game = playScenes(t, { hof: { b: cutscene([{ do: "figure", who: PARTNER, points: [at, [7, 3.5]], speed: 1, go: [[1.9, 2]] }]) }, cutscenes: { b: [wait(2)] }, views: VIEWS }), body = game.actors.view(key, HOF)!.root;
   game.wait(1);
   const start = body.rotation.y;
   game.begin(run("b"));
