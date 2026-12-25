@@ -46,7 +46,7 @@ export function createShade() {
       const sum = tap(-6, -4).add(tap(5, -7)).add(tap(7, 5)).add(tap(-4, 7)).mul(0.25);
       return as<F>(inside.select(saturate(sum), float(1)));
     },
-    dispose() { lamp.shadow.dispose(); blank.dispose(); },
+    dispose() { node.dispose(); lamp.shadow.dispose(); blank.dispose(); }, // der Knoten gibt auch das Schattenmaterial her, an dem sonst Vitas Netze hängen blieben
   };
 }
 export type Shade = ReturnType<typeof createShade>;

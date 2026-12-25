@@ -1,7 +1,7 @@
 // Sagt der Bildkette, welcher Boden gerade spiegelt (`floor.reflect` in world3d): der des aktiven Raums, auf einer Türfahrt auch der
 // des Nachbarn, solange man ihn sieht. Und was im Spiegelbild fehlen darf, weil es dort niemand sieht.
 import { Mesh, Vector3, type Object3D } from "three/webgpu";
-import { createFloorArea } from "../render/floorArea.ts";
+import { createFloorArea, type FloorArea } from "../render/floorArea.ts";
 import type { FloorSource } from "../render/floorMirror.ts";
 import type { Pipeline } from "../render/pipeline.ts";
 import { DEFAULT_OUTLINE } from "../world/roomShape.ts";
@@ -27,11 +27,18 @@ export type FloorMirror = (() => void) & { forget(): void };
 
 export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFloor">): FloorMirror {
   const size = new Vector3(), sources = new WeakMap<StageRoom, Floor>();
+  /** Je Raum einmal für das ganze Spiel, 16 KB: Der Umriss ändert sich nicht, und mit jedem Wiederkommen läge sonst ein Bild mehr auf der Grafikkarte. */
+  const areas = new Map<string, FloorArea>();
+  const areaOf = ({ id, world, frame }: StageRoom): FloorArea => {
+    const area = areas.get(id) ?? createFloorArea((world.frame.outline ?? DEFAULT_OUTLINE).map(([x, y]) => frame.toWorld([x, y], 0)));
+    areas.set(id, area);
+    return area;
+  };
   let last: Floor | undefined;
   const sourceOf = (room: StageRoom): Floor => {
     const known = sources.get(room);
     if (known) return known;
-    const height = room.world.frame.position[1], area = createFloorArea((room.world.frame.outline ?? DEFAULT_OUTLINE).map(([x, y]) => room.frame.toWorld([x, y], 0)));
+    const height = room.world.frame.position[1], area = areaOf(room);
     let hidden: Object3D[] = [], age = LOOK;
     const skip = () => {
       if (age++ < LOOK) return hidden;

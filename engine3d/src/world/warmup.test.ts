@@ -1,6 +1,8 @@
 // Aufwärmen der Räume ohne Browser: Reihenfolge, Vorrang, und dass eine Portion nichts verstellt.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { BoxGeometry, Group, InstancedBufferGeometry, Layers, Mesh, MeshBasicNodeMaterial, PointLight, Scene, type Object3D } from "three/webgpu";
 import type { Stage } from "./stage.ts";
 import { createWarmup, only } from "./warmup.ts";
@@ -120,4 +122,17 @@ test("FA-E-31: Scheitert das Aufwärmen, meldet es sich, und der Raum ist trotzd
   await warmup.done;
   assert.deepEqual(["b", "c"].map(warmup.ready), [true, true]);
   assert.deepEqual(said.mock.calls.map((c) => String(c.arguments[0])), ["b", "c"].map((r) => `warmup.failed: „${r}“ kann beim ersten Betreten stocken: Error: ${r === "b" ? "Programm" : "Bild"} kaputt`));
+});
+
+test("FA-E-31: Das Aufwärmen hält keinen Raum fest: Geht einer, verschwindet er aus dem Speicher, auch der Startraum", async () => {
+  setFlagsFromString("--expose-gc");
+  const collect = runInNewContext("gc") as () => void, { stage, scene } = setup({ a: 3, b: 2 });
+  const warmup = await createWarmup({ stage, order: ["a", "b"], compile: () => Promise.resolve(), draw() {}, turn: () => Promise.resolve(), reveal: () => Promise.resolve() });
+  await warmup.done;
+  const seen = ["a", "b"].map((id) => new WeakRef<Object3D>(stage.room(id).group));
+  (stage.rooms as Map<string, unknown>).clear();
+  scene.clear();
+  for (let i = 0; i < 10 && seen.some((r) => r.deref()); i++) { await new Promise((next) => setTimeout(next, 10)); collect(); }
+  assert.deepEqual(seen.map((r) => r.deref() === undefined), [true, true]);
+  assert.ok(warmup.ready("a"), "das Aufwärmen selbst gibt es noch");
 });

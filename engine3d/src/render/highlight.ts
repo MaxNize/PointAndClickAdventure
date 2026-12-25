@@ -7,6 +7,7 @@ import {
   UnsignedByteType, Vector2, Vector3, Vector4, type Node, type Object3D, type PerspectiveCamera, type WebGPURenderer,
 } from "three/webgpu";
 import { cameraFar, cameraNear, color, float, Fn, If, perspectiveDepthToViewZ, positionView, positionWorld, screenUV, step, texture, uniform, vec2, vec3, vec4 } from "three/tsl";
+import { createProgramKeeper } from "./keepPrograms.ts";
 import type { Pipeline } from "./pipeline.ts";
 
 /** `clip`: Klickkörper. Was außerhalb seines Kastens liegt, gehört nicht zum Ziel, auch wenn es im selben Mesh steckt. */
@@ -69,6 +70,9 @@ export function createHighlight({ renderer, camera, pipeline }: { renderer: WebG
     to.matrixAutoUpdate = to.matrixWorldAutoUpdate = to.frustumCulled = false;
     return to;
   };
+  /** Geometrie und Skelett gehören dem Ziel, die Kopie nur dem Saum. Ohne die Meldung behielte three jede Kopie samt Ziel, solange es das Material gibt. Der Halter merkt sich vorher das Programm, sonst stockte das nächste Hervorheben. */
+  const keeper = createProgramKeeper(renderer, material);
+  const empty = () => { if (pairs.length) keeper.keep(); for (const { to } of pairs) (to as unknown as { dispatchEvent(e: { type: string }): void }).dispatchEvent({ type: "dispose" }); scene.clear(); pairs.length = 0; };
   const same = (a: HighlightTarget, b: HighlightTarget) => a.clip === b.clip && a.meshes.length === b.meshes.length && a.meshes.every((m, i) => m === b.meshes[i]);
   const shown = (o: Object3D | null): boolean => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   const box = new Box3(), meshBox = new Box3(), corner = new Vector3(), size = new Vector2(), old = new Color();
@@ -109,8 +113,7 @@ export function createHighlight({ renderer, camera, pipeline }: { renderer: WebG
       if (!target || (current && same(current, target))) return;
       current = target;
       clip = target.clip;
-      scene.clear();
-      pairs.length = 0;
+      empty();
       for (const from of target.meshes) { const to = copyOf(from); pairs.push({ from, to }); scene.add(to); }
       strength.value = Math.min(strength.value, 0.3); // das alte Ziel verschwindet, das neue wächst heran
     },
@@ -118,7 +121,7 @@ export function createHighlight({ renderer, camera, pipeline }: { renderer: WebG
       due = false;
       if (!wanted && strength.value === 0) return;
       strength.value += ((wanted ? 1 : 0) - strength.value) * (1 - Math.exp(-dt / FADE_SEC));
-      if (!wanted && strength.value < 0.01) { strength.value = 0; current = undefined; scene.clear(); pairs.length = 0; return; }
+      if (!wanted && strength.value < 0.01) { strength.value = 0; current = clip = undefined; empty(); return; }
       box.makeEmpty();
       for (const { from, to } of pairs) {
         to.visible = shown(from);
@@ -142,6 +145,6 @@ export function createHighlight({ renderer, camera, pipeline }: { renderer: WebG
       frame();
       due = true;
     },
-    dispose() { removeOverlay(); material.dispose(); mask.dispose(); scene.clear(); },
+    dispose() { removeOverlay(); current = clip = undefined; empty(); keeper.clear(); material.dispose(); mask.dispose(); },
   };
 }
