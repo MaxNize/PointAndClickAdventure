@@ -2,9 +2,10 @@
 // in Metern des Raums wie in der Prüfung, erst das fertige Bild kommt in die Welt. Die Zeit ist die Uhr des Spielkerns.
 import type { Vector3 } from "three";
 import type { RoomPlan } from "../../../world/stageTypes.ts";
+import { fromDoor } from "../../../world/rideCut.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
 import { curveAt } from "../../../world/sceneSchema.ts";
-import type { CameraGoal } from "../../../world/viewCamera.ts";
+import { liftOf, type CameraGoal } from "../../../world/viewCamera.ts";
 import { safeShot, type Claim, type Desk, type Frame, type Shot } from "../desk.ts";
 import type { V3 } from "../track.ts";
 import { backWay } from "./back.ts";
@@ -51,8 +52,8 @@ export type SceneRide = {
   readonly broken: boolean;
 };
 
-/** `clock`: Uhr des Kerns (ms). `home`: Bild der Folgekamera. `calm`: „Bewegung verringern“, dann ist jeder Übergang ein Schnitt und jede Einstellung steht. */
-export function createSceneRide(desk: Desk, clock: () => number, home: () => CameraGoal, calm: () => boolean): SceneRide {
+/** `clock`: Uhr des Kerns (ms). `home`: Bild der Folgekamera. `calm`: „Bewegung verringern“, dann ist jeder Übergang ein Schnitt und jede Einstellung steht. `aspect`: Seitenverhältnis des Bildes. */
+export function createSceneRide(desk: Desk, clock: () => number, home: () => CameraGoal, calm: () => boolean, aspect: () => number): SceneRide {
   let seat: Seat | undefined;
   const ridden = ({ zero }: Seat) => (clock() - zero) / 1000;
   const look = ({ part: { scene, anchors }, before }: Seat, name: Look, t: number): number => {
@@ -71,7 +72,14 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
     of().broken = true;
     console.error("Bild einer Szene abgebrochen, das Spiel läuft weiter:", error);
   });
-  const compile = ({ part, place }: Seat, i: number) => compileShot(part.scene.shots[i]!, place, steady(() => viewIn(place, home())));
+  const compile = ({ part, place }: Seat, i: number) => {
+    const shot = part.scene.shots[i]!, at = compileShot(shot, place, steady(() => viewIn(place, home())));
+    // Wie am Ende der Türfahrt hebt sich im schmalen Fenster der Blick, sonst spränge er beim Übergang.
+    return fromDoor(shot, place.world) ? (t: number) => { const v = at(t); return { ...v, pitch: v.pitch + liftOf(aspect(), v.fov) }; } : at;
+  };
+
+  /** Wo eine Einstellung steht: am Ende. Setzt sie mit „Bewegung verringern“ die Türfahrt fort, bleibt deren Bild, sonst schnitte es auf fast dasselbe. */
+  const restOf = ({ part, place }: Seat, i: number) => { const shot = part.scene.shots[i]!; return calm() && fromDoor(shot, place.world) ? 0 : lengthOf(shot); };
 
   function join(s: Seat, part: Part): void {
     // Hatte die vorige Szene eine Kurve, bleibt deren Wert stehen.
@@ -122,7 +130,7 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
       for (const { i, start } of liveShots(starts)) {
         if (i <= s.shown) continue;
         const shot = scene.shots[i]!, at = compile(s, i), still = calm();
-        s.glide.go(offset + start, still ? () => at(lengthOf(shot)) : at, still || shot.how === "schnitt" ? 0 : shot.sec);
+        s.glide.go(offset + start, still ? () => at(restOf(s, i)) : at, still || shot.how === "schnitt" ? 0 : shot.sec);
         s.shown = i;
       }
     },
@@ -130,7 +138,7 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
       if (!seat) return 1;
       const s = seat, { scene } = s.part, last = scene.shots.length - 1, at = compile(s, last);
       const end = (name: Look) => { const curve = scene.look?.[name]; return curve ? curveAt(curve).keys.at(-1)![1] : s.before[name](); };
-      s.claim.cut(safe(() => s, () => ({ ...shotOf(s, at(lengthOf(scene.shots[last]!)), 0), exposure: end("exposure"), letterbox: end("letterbox") })));
+      s.claim.cut(safe(() => s, () => ({ ...shotOf(s, at(restOf(s, last)), 0), exposure: end("exposure"), letterbox: end("letterbox") })));
       return end("exposure");
     },
     reset() { seat = undefined; },

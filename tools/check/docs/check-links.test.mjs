@@ -33,6 +33,20 @@ test("EP-17: externe Links, Codeblöcke und Inline-Code werden ignoriert", () =>
   const text = "[w](https://example.org/x) [m](mailto:a@b.de)\n```\n[k](fehlt.md)\n```\n`[i](fehlt.md)`";
   assert.deepEqual(run({ "README.md": text }), []);
 });
+test("EP-17: Links in Inline-Code mit mehreren Backticks und in verschachtelten Codeblöcken werden ignoriert", () => {
+  assert.deepEqual(run({ "README.md": "Text ``[i](fehlt.md)`` und `` ` [i](fehlt.md) ``" }), []);
+  assert.deepEqual(run({ "README.md": "````md\n```\n[k](fehlt.md)\n```\n[k](fehlt.md)\n````" }), []);
+  assert.deepEqual(run({ "README.md": "~~~\n```\n[k](fehlt.md)\n~~~" }), []);
+});
+test("EP-17: Links neben Inline-Code und nach einem Codeblock werden weiter gemeldet", () => {
+  assert.equal(run({ "README.md": "``a`` [i](fehlt.md) `b`" }).length, 1);
+  assert.equal(run({ "README.md": "[`a`](fehlt.md)" }).length, 1);
+  assert.equal(run({ "README.md": "```\nx\n```\n[k](fehlt.md)" })[0].line, 4);
+});
+test("EP-17: Anker einer Überschrift mit Inline-Code", () => {
+  assert.deepEqual(run({ "README.md": "## `make ci`: Lauf\n[l](#make-ci-lauf)" }), []);
+  assert.equal(run({ "README.md": "## `make ci`: Lauf\n[l](#-lauf)" }).length, 1);
+});
 test("EP-17: slug entfernt Satzzeichen und Formatierung", () => {
   assert.equal(slug("Was ist **das**? (Test)"), "was-ist-das-test");
   assert.ok(anchors("# Eins\n").has("eins"));

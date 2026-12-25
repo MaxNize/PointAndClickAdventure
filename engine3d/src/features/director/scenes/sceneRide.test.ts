@@ -15,7 +15,7 @@ const scene: Scene = { on: "cutscene", shots: [{ path: [{ t: 0, position: [4, 1.
 function setup() {
   let ms = 0, asked = 0, broken = false;
   const home = () => ({ position: new Vector3(3, 1.9, 9), target: new Vector3(3, 1.3, 1), fov: 34 });
-  const desk = createDesk(() => { asked++; if (broken) throw new Error("Probe"); return home(); }), ride = createSceneRide(desk, () => ms, home, () => false);
+  const desk = createDesk(() => { asked++; if (broken) throw new Error("Probe"); return home(); }), ride = createSceneRide(desk, () => ms, home, () => false, () => 16 / 9);
   return {
     desk, ride, breakHome() { broken = true; }, mendHome() { broken = false; },
     begin() { const begin = ms, part = { id: "probe", room: "hof", scene, begin, time: () => (ms - begin) / 1000, anchors: { timeOf: () => 0, reached: () => [], dispose() {} } } satisfies Part; ride.begin(part, place, false); },

@@ -4,7 +4,7 @@
 
 **Drehen und Zoomen:** ziehen mit linker oder mittlerer Taste, Rad, Q und E, Plus und Minus. Grenzen in `LIMITS`: ±18° seitlich, −4° bis +14°, Abstand × 0,5 bis × 1,08. Nach 3 s ohne Maus und Tasten kehrt die Kamera zurück, beim Klick auf eine Tür sofort.
 
-**Schmale Fenster** (`lifted` in `viewCamera.ts`): Unter 16:9 bleibt der waagerechte Bildwinkel, das Bild zeigt mehr Höhe. Weil der Boden kurz unter dem Bild endet, hebt sich der Blick der Standardansicht, bis der untere Rand liegt wie bei 16:9, der Gewinn geht an die Decke. Das gilt für Folgekamera, `einfahrt` und die Enden der Türfahrt. Gespräche und der Vergleich mit der Zeichnung bleiben, wie sie sind. Ab 16:9 ändert sich nichts.
+**Schmale Fenster** (`lifted` in `viewCamera.ts`): Unter 16:9 bleibt der waagerechte Bildwinkel, das Bild zeigt mehr Höhe. Weil der Boden kurz unter dem Bild endet, hebt sich der Blick der Standardansicht, bis der untere Rand liegt wie bei 16:9, der Gewinn geht an die Decke. Das gilt für Folgekamera, `einfahrt`, die Enden der Türfahrt und jede Einstellung einer Szene, die an der `einfahrt` beginnt. Gespräche und der Vergleich mit der Zeichnung bleiben, wie sie sind. Ab 16:9 ändert sich nichts.
 
 **Ausblenden:** Was in der GLB `extras.fade` trägt, wird gerastert, sobald es zwischen Kamera und Lio steht. Jeder Haufen, der für sich steht, hat seinen eigenen Kasten, auch wenn der Bau die Meshes zusammengefasst hat (`fade.ts`).
 
@@ -13,13 +13,13 @@
 1. Eine gedrehte Kamera kehrt in 0,7 s auf die Standardansicht zurück (`homeward`), dann erst fährt sie los.
 2. **Anfahrt** im Bogen auf die Türachse. Der Blick dreht dabei, bis er geradeaus durch die Tür geht.
 3. **Gerade Strecke** auf der Achse, 1,62 m hoch, waagerechter Blick, festes Tempo: von 1,2 m vor dem ersten bis 1 m hinter dem zweiten *gebauten* Rahmen. Hängt etwas im Weg, an dem man anpackt (`grip` in `world3d`, z. B. die Vorhangkordel hinter der Bühnentür), endet sie früher.
-4. **Ausfahrt** im Bogen zur Standardansicht des neuen Raums. Hat er in `cameras.json` eine Ansicht `einfahrt`, endet die Fahrt dort, und die Regie fährt von da weiter (Galerie).
+4. **Ausfahrt** im Bogen zur Standardansicht des neuen Raums. Hat er in `cameras.json` eine Ansicht `einfahrt`, endet die Fahrt dort, und die Regie fährt von da weiter (Galerie). Wartet dort eine Szene, die mit `schnitt` beginnt, und müsste der Blick schneller als 20°/s drehen, rollt die Kamera geradeaus aus, steht kurz und schneidet nach 1,4 s auf die `einfahrt` (`rideCut.ts`, Korridor).
 
-- An- und Ausfahrt sind ruckarme Kurven (Polynome fünften Grades), an den Übergängen stimmen Ort, Tempo und Beschleunigung. `calmest` sucht unter den Bögen den ruhigsten, der Abstand zu Figuren, Flügel, Saalwänden und Griffen hält. Werte oben in `transitPath.ts`.
+- An- und Ausfahrt sind ruckarme Kurven (Polynome fünften Grades), an den Übergängen stimmen Ort, Tempo und Beschleunigung. `calmest` sucht unter den Bögen den ruhigsten, der Abstand zu Figuren, Flügel, Saalwänden und Griffen hält. Stellt eine Szene im neuen Raum ihre Figuren um, rechnet `reroute.ts` den Weg in den ersten 0,3 s neu. Lädt der Raum noch, zählen sie ab dem Bild, in dem er dazukommt. Wer am Anfang zu sehen war, zählt immer, auch ein Doppelgänger, den die Fahrt gerade ausblendet. Werte oben in `transitPath.ts`.
 - Lio geht voraus. Steht sein Platz gleich hinter der Tür auf der Achse, geht er erst 0,8 m zur Seite, lässt die Kamera vorbei und tritt dann an seinen Platz.
 - In den Sälen fährt die Kamera durch die offene Seite. Der Blick ist dort so früh gedreht, dass deren Wand nicht mehr im Bild ist.
 - Eine Figur, die in beiden Räumen steht, ist nur in dem Raum zu sehen, in dem die Kamera gerade ist.
-- Tests für jede Tür in beide Richtungen: `doorRide.test.ts` misst Kamera und vordere Schnittebene gegen die gebauten GLB (Rahmen, Flügel in seiner Stellung, beide Hüllen, 15 cm, 16:9, 21:9 und 4:3), dazu die Mitte. `transitPath.test.ts` prüft Figuren, Möbel und Tempo des Blicks, `ride.test.ts` den Anfang aus gedrehter Ansicht.
+- Tests für jede Tür in beide Richtungen: `doorRide.test.ts` misst Kamera und vordere Schnittebene gegen die gebauten GLB (Rahmen, Flügel in seiner Stellung, beide Hüllen, 15 cm, 16:9, 21:9 und 4:3), dazu die Mitte. `transitPath.test.ts` prüft Figuren, Möbel und Tempo des Blicks, `transit.test.ts` den Abstand zu den Figuren in der echten Fahrt, auch bei spät geladenem Raum, `ride.test.ts` den Anfang aus gedrehter Ansicht.
 
 ## Wechsel ohne Tür
 
