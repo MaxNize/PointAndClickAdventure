@@ -11,6 +11,8 @@ Beim Start steht nur der Raum, in dem das Spiel beginnt. Die übrigen lädt es i
 | `warming` | Programme übersetzen, Schatten zeichnen, Spiegelung aufnehmen, einmal unsichtbar zeigen | `src/world/warmup.ts` |
 | `ready` | Der Raum steht unsichtbar bereit | |
 
+Von einer Figur mit feiner Fassung kommt immer nur eine der beiden Dateien. Lager und Räume kennen sie unter demselben Namen (`src/app/modelFiles.ts`).
+
 Die Reihenfolge führt `src/world/roomHost.ts`. Gearbeitet wird am Ende eines Bildes, höchstens rund 4 ms je Bild und nicht während einer Türfahrt oder der Eröffnung. Wartet jemand vor einer Tür, ruhen alle anderen Räume, und ein Bild darf länger dauern (`src/app/rooms.ts`).
 
 ## Welcher Raum wann

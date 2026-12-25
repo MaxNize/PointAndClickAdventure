@@ -19,6 +19,7 @@ Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe
 | `godrays`, `bloom`, `dof`, `ssr` | Teile der Kette |
 | `floor` | [Spiegelnder Boden](#spiegelnder-boden), wo ein Raum ihn hat. An in Hoch und Ultra |
 | `anisotropy` | anisotrope Filterung der Oberflächen: 1 (aus), 2, 4, 8 (Vorgabe in jeder Voreinstellung). Kosten der Stufen: noch nicht ohne Fremdlast gemessen |
+| `models` | [Fassung der Figuren](vertrag/figur.md#normale-und-feine-fassung): `normal`, `fein` (Vorgabe in Ultra). Gilt ab dem nächsten Start, im laufenden Spiel wird keine Figur getauscht. Welche Datei lädt, entscheidet `src/app/modelFiles.ts` |
 | `motion` | [Bewegungsunschärfe](#bewegungsunschärfe) für Gegenstände und Figuren, an in Hoch und Ultra |
 | `adaptive` | Innenauflösung nach Last wechseln, noch ohne Wirkung. Nur in Mittel an: In Hoch und Ultra kämen unter Last die Schlieren zurück |
 | `glass`, `sheen` | Glas bricht das Bild dahinter, Samt schimmert, siehe [Glas und Samt](licht-und-bild.md#glas-und-samt) |
@@ -27,7 +28,7 @@ Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe
 
 ### Grafikmenü
 
-`src/ui/grafik`, im Titel und im Spiel (Knopf oder Taste G). `rows.ts` ist die Tabelle dazu: **Ein neuer Schalter braucht dort eine Zeile.** Was noch keine Wirkung hat (`ssgi`, `adaptive`), steht nicht darin. Neben Auflösung und FSR stehen die wirklich gerechneten Bildpunkte, sie folgen auch der Fenstergröße.
+`src/ui/grafik`, im Titel und im Spiel (Knopf oder Taste G). `rows.ts` ist die Tabelle dazu: **Ein neuer Schalter braucht dort eine Zeile.** Was noch keine Wirkung hat (`ssgi`, `adaptive`), steht nicht darin, und „Figurenmodelle“ fehlt, solange keine feine Figur gebaut ist (`isShown`). Neben Auflösung und FSR stehen die wirklich gerechneten Bildpunkte, sie folgen auch der Fenstergröße.
 
 - **Aufbau:** Voreinstellung oben, darunter zwei Spalten: links Bild und Licht, rechts Material und Effekte sowie Anzeige. Der Hinweis (`hint`) steht unter dem Namen. In Fenstern unter etwa 900 Punkten Breite stehen die Gruppen untereinander, dann rollt das Blatt. In 1080 Punkten ist noch Platz für zwei Zeilen, eine links und eine rechts.
 - **Voreinstellung:** `fps` und `output` gehören nicht zum Vergleich mit der Voreinstellung, nur die Effekte und `upscale` machen „Eigene“ daraus. Ohne eigene Wahl gilt Hoch in 1440p mit 0,57 (Werkstatt 66, Rotunde 72, Maschinenraum 71 FPS bei ruhigem Rechner), bei WebGL2 Mittel in 1080p. Das steht an einer Stelle: `fallback` in `startGame.ts`, die Werte in `PRESETS` (`graphics.ts`).
