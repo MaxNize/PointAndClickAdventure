@@ -53,7 +53,6 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
   const shot = (): Shot => {
     const look = lookAt(t), at = (p: readonly number[]) => new Vector3(...p);
     const position = at(look.position), target = at(look.target), free = MathUtils.smoothstep(t, marks.ride + 2, marks.ride + 4) * (1 - MathUtils.smoothstep(t, marks.end - 2, marks.end));
-    position.y += tread.shake;
     steer?.turn(position, target, free * FULL_ON);
     way.subVectors(target, position).normalize();
     return { position, target, fov: look.fov, focus: eye.copy(position).addScaledVector(way, look.sharp), blur: look.blur, exposure: valueAt(RIDE.exposure, t), letterbox: valueAt(RIDE.letterbox, t) };
@@ -103,7 +102,7 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
       for (const s of seated) s.update(t);
       // Die Kamera selbst steht hier noch auf der Standardansicht, erst das Pult setzt sie um.
       sound.update(t, dt, lookAt(t).position);
-      tread.update(dt, ctx.camera.position);
+      tread.update();
       card?.update(t, steer.dark);
     },
     draw() { forecourt()?.look(); },

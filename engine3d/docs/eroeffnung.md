@@ -12,7 +12,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/steer.ts` | Zeit, Sprung zum nächsten Teil, „Bewegung verringern“, Blick zur Maus |
 | `opening/card.ts` | Zitat, Linie, Ortsschild und Blende über dem Bild |
 | `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren. Sie behalten deren `userData`, sonst rechnet das Figurenlicht falsche Farben. Nur ihre Stufe (`known`) ist die mittlere: hinter der Scheibe fast schwarz. Ihr Lichtsaum (`EDGE`, `EDGES`) ist schmaler und dunkler als der Himmel, sonst sähen Gesicht, Hals und Bluse davor aus wie ein Loch. Umhang und Korb fehlen im Sitzen, gerafft lägen sie als heller Stoff im Schoß. Auch das Leuchtband am Schultertuch fehlt, es wäre bei dieser Belichtung weiß. Die Unterschenkel schrumpfen ins Knie, sonst hingen die Füße unter dem Rumpf |
-| `opening/tread.ts` | Stoß im Bild, wenn ein Fuß nahe der Linse aufsetzt |
+| `opening/tread.ts` | meldet dem Klang, wann und wo ein Fuß aufsetzt |
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
 | `farewell/` | was vom Abschied Code bleibt, siehe unten |
 | `sound/` | Klang der Fahrt, des letzten Blicks und der Ankunft, siehe unten |
