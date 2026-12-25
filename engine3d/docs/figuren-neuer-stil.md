@@ -67,6 +67,8 @@ Bausteine nur ergänzen. Nach jeder Änderung Vita und Regina neu bauen und verg
 
 In `stoffe.json` stehen unter `fabrics` die Familien und unter `uses` die Zuordnung für Netze ohne eigene Angabe. `extras.stoff` geht vor. Eine unbekannte Familie bricht beim Laden mit `fabric.unknown` ab. Für einen neuen Stoff eine eigene Familie anlegen, nie die einer anderen Figur ändern.
 
+Alte und neue Figuren teilen sich je Material ein Programm, der Shader rechnet nur den passenden Zweig (`WEARS` in `src/materials/fabrics.ts`). Fehlen einer alten Figur zweite UV oder Tangente, ergänzt sie das Laden mit neutralem Wert (`evenOut`).
+
 | Regler | Wirkung |
 |---|---|
 | `color` | Grundton. Ein Test hält ihn dunkel, außer bei Metall |

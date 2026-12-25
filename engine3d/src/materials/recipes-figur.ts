@@ -2,10 +2,10 @@
 // Die Farbe trägt die gemalte Verdeckung der Vorlage schon in sich, deshalb wirkt A farbig nicht noch einmal, sondern erst dunkel.
 // Leder, Gewebe und Haarsträhnen hatten bei ihm je eine Normalenkarte. Hier entstehen sie aus dem Rauschen und der UV in
 // Metern, in seinen Maßen. Wie die Figur auf das Licht des Raums antwortet, steht in figureMaterial.ts.
-import { abs, attribute, float, floor, fract, mix, normalView, positionViewDirection, select, smoothstep, sRGBTransferEOTF, uniform, uv, varying, vec2, vec3 } from "three/tsl";
+import { abs, float, floor, fract, mix, normalView, positionViewDirection, select, smoothstep, uniform, uv, vec2, vec3 } from "three/tsl";
 import type { Object3D } from "three";
 import { MATERIALS, type FigureColorName } from "./names.ts";
-import { darkFabric, plainFabric } from "./recipes-stoff.ts";
+import { coat, darkFabric, either, plainFabric, worn } from "./recipes-stoff.ts";
 import type { Look, Recipe } from "./recipes.ts";
 import { blend, cavity, featureSize, hex, place, relief, sharp, tilt, tiltUv, visibleAlong, type F, type ParamNodes, type Surface, type V2, type V3, type V4 } from "./surface.ts";
 
@@ -61,21 +61,20 @@ const hair = (paint: V3, strand: V4): Paint => {
 };
 
 type FigureName = FigureColorName | "figur" | "figur-hell";
-const plain = ([base, rim]: readonly [number, number]): Recipe => (s, { fabric }) => fabric ? plainFabric(s) : silhouette(hex(base), hex(rim), relief(place.mul(SILHOUETTE) as V3), s);
+const plain = ([base, rim]: readonly [number, number]): Recipe => (s) => either(plainFabric(s), silhouette(hex(base), hex(rim), relief(place.mul(SILHOUETTE) as V3), s));
 /** Ort im Rauschen. Der neue Stoff bleibt auch dunkel in UV-Metern, sein Leder ist feiner genarbt. */
-const woveAt = (name: FigureColorName, at: V3, scale: number, own: V3, { dark, fabric }: ParamNodes): V3 => (fabric ? at.mul(name === "figur-leder" ? scale * 2.1 : scale) : mix(at.mul(scale), own, dark as unknown as F)) as V3;
-const weaveOf = (woven?: Look) => (woven?.weave ? { weave: woven.weave } : {});
+const woveAt = (name: FigureColorName, at: V3, scale: number, own: V3, { dark }: ParamNodes): V3 => worn(at.mul(name === "figur-leder" ? scale * 2.1 : scale) as V3, mix(at.mul(scale), own, dark as unknown as F) as V3);
 const both = (name: FigureColorName, look: (paint: V3, grain: V4) => Paint, { at, scale }: Partial<Weave> = {}, extra: Partial<Look> = {}): Recipe => (_, params: ParamNodes): FigureLook => {
-  const v = attribute<"vec4">("color", "vec4"), paint = varying(sRGBTransferEOTF(v.rgb) as V3) as V3, ao = varying(v.a as F) as F, dark = params.dark as unknown as F, tone = bright(), own3 = place.mul(SILHOUETTE) as V3;
+  const paint = coat.rgb as V3, ao = coat.a as F, dark = params.dark as unknown as F, tone = bright(), own3 = place.mul(SILHOUETTE) as V3;
   const grain = relief(at && scale ? woveAt(name, at, scale, own3, params) : own3), own = look(paint, grain);
   // Neuer Stoff: dieselbe Struktur wie in Farbe, dazu Glanz und Flaum je Familie
-  const woven = params.fabric ? darkFabric(name, { shade: look(vec3(1) as V3, grain).color, slope: own.slope, grain }, ao) : undefined;
+  const woven = darkFabric(name, { shade: look(vec3(1) as V3, grain).color, slope: own.slope, grain }, ao);
   // Die dunkle Figur liest Verdeckung und Tönung der Vertexfarbe. Hier bekommt sie A und keine Tönung.
-  const night = woven ?? silhouette(blend(hex(DEEP[0]), hex(LIGHT[0]), tone), blend(hex(DEEP[1]), hex(LIGHT[1]), tone), grain, { ao, tone: float(1) as F });
+  const night = either(woven, silhouette(blend(hex(DEEP[0]), hex(LIGHT[0]), tone), blend(hex(DEEP[1]), hex(LIGHT[1]), tone), grain, { ao, tone: float(1) as F }));
   return {
     ownTone: true, ao: mix(float(1), ao, dark) as F, color: mix(own.color.mul(params.brightness), night.color, dark) as V3,
     rough: mix(own.rough ?? float(MATERIALS[name].rough), night.rough, dark) as F, metal: mix(float(0), night.metal!, dark) as F,
-    normal: mix(own.slope ? tiltUv(own.slope, uv() as V2) : normalView, night.normal!, dark).normalize() as V3, ...(own.emissive ? { emissive: own.emissive } : {}), ...weaveOf(woven), ...extra,
+    normal: mix(own.slope ? tiltUv(own.slope, uv() as V2) : normalView, night.normal!, dark).normalize() as V3, ...(own.emissive ? { emissive: own.emissive } : {}), weave: night.weave!, ...extra,
   };
 };
 

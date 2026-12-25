@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { MeshBasicMaterial, SkinnedMesh, type Mesh } from "three/webgpu";
-import { FABRIC_NAMES, fabricFor, fabricLookSchema, PLAIN_FABRIC, setFabricLook } from "./fabrics.ts";
+import { BufferAttribute, MeshBasicMaterial, SkinnedMesh, SphereGeometry, type Mesh } from "three/webgpu";
+import { evenOut, FABRIC_NAMES, fabricFor, fabricLookSchema, PLAIN_FABRIC, setFabricLook } from "./fabrics.ts";
 import { createLibrary } from "./library.ts";
 import { MATERIAL_PREFIX } from "./names.ts";
 
@@ -30,14 +30,20 @@ test("FA-E-35: eine Stofffamilie, die es nicht gibt, bricht ab und nennt die bek
   assert.throws(() => fabricFor("samt-rosa"), /fabric\.unknown.*samt-rosa.*tuch/);
 });
 
-test("FA-E-35: nur Netze mit Stofffamilie bekommen das neue Material, alle anderen behalten das bisherige", () => {
-  const library = createLibrary(), dressed = (name: string, fabric?: object) => { const m: Mesh = new SkinnedMesh(undefined, new MeshBasicMaterial({ name: MATERIAL_PREFIX + name })); if (fabric) m.userData.fabric = fabric; library.apply(m); return m.material as unknown as { weave?: unknown; nightAo?: unknown }; };
+test("FA-E-35: alte und neue Figuren teilen sich ein Material, es kennt beide Antworten auf das Licht", () => {
+  const library = createLibrary(), dressed = (name: string, fabric?: object) => { const m: Mesh = new SkinnedMesh(new SphereGeometry(1, 4, 3), new MeshBasicMaterial({ name: MATERIAL_PREFIX + name })); if (fabric) m.userData.fabric = fabric; library.apply(m); return m; };
   for (const name of FABRIC_NAMES) {
-    const plain = dressed(name), fresh = dressed(name, PLAIN_FABRIC);
-    assert.equal(plain, library.get(name as never), name);
-    assert.notEqual(fresh, plain, name);
-    if (name.startsWith("leuchten-")) continue;
-    assert.ok(plain.nightAo && !plain.weave && fresh.weave && !fresh.nightAo, name);
+    const plain = dressed(name), fresh = dressed(name, PLAIN_FABRIC), m = plain.material as unknown as { weave?: unknown; nightAo?: unknown };
+    assert.equal(plain.material, fresh.material, name);
+    if (!name.startsWith("leuchten-")) assert.ok(m.nightAo && m.weave, name);
+    assert.deepEqual(Object.keys(plain.geometry.attributes).sort(), Object.keys(fresh.geometry.attributes).sort(), name);
   }
-  assert.equal(dressed("messing", PLAIN_FABRIC), dressed("messing"), "Metall und Glas gibt es nur einmal");
+});
+
+test("FA-E-35: fehlende Attribute kommen mit neutralem Wert dazu, vorhandene bleiben", () => {
+  const old = new SphereGeometry(1, 4, 3), own = new BufferAttribute(new Float32Array(old.getAttribute("position").count * 2).fill(0.3), 2), fresh = new SphereGeometry(1, 4, 3).setAttribute("uv1", own), wall = new SphereGeometry(1, 4, 3);
+  evenOut(old, "figur-haar"); evenOut(fresh, "figur-haar"); evenOut(wall, "messing");
+  assert.deepEqual([old.getAttribute("uv1").getX(3), old.getAttribute("uv1").getY(3), old.getAttribute("tangent").getX(3), old.getAttribute("tangent").getW(3)], [0, 0.5, 1, 1]);
+  assert.equal(fresh.getAttribute("uv1"), own);
+  assert.ok(!wall.hasAttribute("uv1") && !wall.hasAttribute("tangent"));
 });

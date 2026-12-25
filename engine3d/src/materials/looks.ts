@@ -5,6 +5,7 @@ import { FIGURE_GLOW, MATERIALS, SHARD, type GlowColor, type MaterialName, type 
 import type { HallLook } from "./recipes-halls.ts";
 import { glowRecipe, RECIPES } from "./recipes.ts";
 import { shardLook } from "./shard.ts";
+import { either } from "./recipes-stoff.ts";
 import { soulGlow } from "./soul.ts";
 import type { F, ParamNodes, Surface, V3 } from "./surface.ts";
 
@@ -23,7 +24,10 @@ const glowColorOf = () => uniform(new Color()).onObjectUpdate(({ object }: { obj
 const shard = (s: Surface) => shardLook(s, glowOf());
 /** Aussehen eines Materials. Leuchtendes in eigener Farbe hält im neuen Stoff seinen Ton (soul.ts). */
 export function lookOf(name: MaterialName, s: Surface, params: ParamNodes): HallLook {
-  if (name === FIGURE_GLOW) return params.fabric ? soulGlow(glowColorOf(), glowOf()) : glowRecipe(glowColorOf(), glowOf())(s, params);
+  if (name === FIGURE_GLOW) {
+    const color = glowColorOf(), glow = glowOf();
+    return either(soulGlow(color, glow), glowRecipe(color, glow)(s, params));
+  }
   if (name.startsWith("leuchten-")) return glowRecipe(name.slice(9) as GlowColor, glowOf())(s, params);
   return (name === SHARD ? shard : RECIPES[name as Exclude<SurfaceName, "schnitt">])(s, params);
 }

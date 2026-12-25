@@ -4,7 +4,7 @@
 // Stufen aussehen, steht in world3d/figurenlook/stufen.json und liegt hier in gemeinsamen Reglern.
 import type { Camera, Object3D } from "three";
 import { Color, Vector3, Vector4, type Node } from "three/webgpu";
-import { cameraViewMatrix, luminance, mix, modelPosition, normalView, positionView, positionViewDirection, positionWorld, smoothstep, uniform, vec3, vec4 } from "three/tsl";
+import { cameraViewMatrix, If, luminance, mix, modelPosition, normalView, positionView, positionViewDirection, positionWorld, smoothstep, uniform, vec3, vec4 } from "three/tsl";
 import type { LitFromBehind } from "./skipLamps.ts";
 import type { F, V3 } from "./surface.ts";
 
@@ -84,8 +84,9 @@ export const under = (light: V3, cap: F): V3 => light.mul(cap.div(luminance(ligh
 /** Formlicht von links oben vor der Figur, im Blickraum. Es gibt es nicht als Lampe, ohne es wäre das Gesicht im Gegenlicht leer. */
 const FROM = vec3(-0.6, 0.58, 0.55).normalize();
 
-/** Hängt die Antwort an ein frisches Lichtmodell, vor `skipLamps`. `ao`: gemalte Verdeckung. */
-export function answerDark(plain: object, ao: F): void {
+/** Hängt die Antwort an ein frisches Lichtmodell, vor `skipLamps`. `ao`: gemalte Verdeckung. `only`: nur für diese Netze, die anderen antworten in fabricLight.ts. */
+export function answerDark(plain: object, ao: F, only?: Node<"bool">): void {
+  const run = (rest: () => void) => { if (only) If(only, rest); else rest(); };
   const model = plain as Model, direct = model.direct.bind(model), finish = model.finish.bind(model), start = model.start.bind(model);
   // Die Lichtkante und die Gewöhnung an die Helligkeit leben auch von Lampen im Rücken der Fläche.
   model.litFromBehind = NIGHT_ON.greaterThan(0);
@@ -93,6 +94,9 @@ export function answerDark(plain: object, ao: F): void {
   model.start = (b) => { [lit, level, rim] = [0, 0, 0].map(() => vec3(0).toVar() as unknown as Var) as [Var, Var, Var]; start(b); };
   model.direct = (input, b) => {
     direct(input, b);
+    run(() => add(input, b));
+  };
+  const add: Model["direct"] = (input, b) => {
     const { lightDirection, lightColor } = input, behind = smoothstep(-0.25, 0.55, lightDirection.dot(positionViewDirection).negate()) as F;
     rim.addAssign(lightColor.mul(behind).mul(normalView.dot(lightDirection).mul(0.65).add(0.35).clamp(0, 1)));
     // Der Glanz des Messgitters kommt auch hier an. Sein zerstreutes Licht steckt schon in `irradiance`.
@@ -102,6 +106,9 @@ export function answerDark(plain: object, ao: F): void {
   };
   model.finish = (b) => {
     finish(b);
+    run(() => respond(b));
+  };
+  const respond: Model["finish"] = (b) => {
     const { outgoingLight, irradiance } = b.context;
     // Welle: je Bildpunkt ein eigener Stand, zuerst an den Augen, zuletzt an den Füßen
     const middle = eyes[0]!.add(eyes[1]!).mul(0.5) as V3, soft = wave.soft as unknown as F, far = positionView.distance(middle).div(heightOf.mul(1.1)).clamp(0, 1) as F;

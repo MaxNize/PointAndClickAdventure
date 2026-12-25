@@ -1,7 +1,7 @@
 // Stofffamilien der dunklen Figuren: wie Haut, Haar, Tuch, Leder und Metall auf Licht antworten. Die Werte stehen in
 // world3d/figurenlook/stoffe.json und liegen hier in Reglern je Objekt. Eine Familie braucht deshalb kein eigenes Programm.
 import type { Object3D } from "three";
-import { Color, Vector2, Vector4, type Node } from "three/webgpu";
+import { BufferAttribute, Color, Vector2, Vector4, type BufferGeometry, type Node } from "three/webgpu";
 import { uniform } from "three/tsl";
 import { z } from "zod";
 import { FIGURE_COLORS, FIGURE_GLOW } from "./names.ts";
@@ -80,13 +80,26 @@ export function fabricFor(own: string | undefined, ...names: (string | undefined
   return name === undefined ? undefined : made.get(name);
 }
 
-/** Diese Materialien gibt es doppelt: für Figuren mit Stofffamilien und wie bisher für alle anderen. */
+/** Diese Materialien können beides: den neuen Stoff und das bisherige Aussehen. */
 export const FABRIC_NAMES: ReadonlySet<string> = new Set<string>([...FIGURE_COLORS, "figur", "figur-hell", FIGURE_GLOW]);
-/** Trägt dieses Netz den neuen Stoff? Das entscheidet die Figur beim Laden (world/acquaintance.ts). */
-export const wearsFabric = ({ userData }: Object3D, material: string): boolean => userData.fabric !== undefined && FABRIC_NAMES.has(material);
+/**
+ * Ein Programm für alte und neue Figuren braucht überall dieselben Attribute. Wer keine zweite UV und im Haar keine Faserrichtung
+ * hat, bekommt sie mit neutralem Wert. Sein Zweig des Shaders liest sie nicht, das Bild bleibt gleich.
+ */
+export function evenOut(geometry: BufferGeometry, material: string): void {
+  if (!FABRIC_NAMES.has(material)) return;
+  const { count } = geometry.getAttribute("position") ?? { count: 0 }, fill = (name: string, of: readonly number[]) => {
+    if (count && !geometry.hasAttribute(name)) geometry.setAttribute(name, new BufferAttribute(Float32Array.from({ length: count * of.length }, (_, i) => of[i % of.length]!), of.length));
+  };
+  if (material !== "figur" && material !== "figur-hell") fill("uv1", [0, 0.5]);
+  if (material === "figur-haar") fill("tangent", [1, 0, 0, 1]);
+}
 
 type Frame = { object: Object3D | null };
 const of = (o: Object3D | null) => o?.userData.fabric as FabricValues | undefined;
+/** 1: Dieses Netz trägt den neuen Stoff, 0: Es sieht aus wie bisher. Das entscheidet die Figur beim Laden (world/acquaintance.ts). */
+const wears = uniform(0).onObjectUpdate(({ object }: Frame) => (of(object) ? 1 : 0)) as unknown as F;
+export const WEARS = wears.greaterThan(0), WEARS_NOT = wears.lessThanEqual(0);
 const PLAIN_TONE = new Vector2(0, 0), DARK = new Color(0x14100f), SURFACE = new Vector4(0.8, 0, 0.3, 0), REPLY = new Vector4(0.6, 0.2, 0.2, 0), EDGE = new Vector4(0.6, 3, 1, 1), WHITE = new Color(1, 1, 1);
 const pick = (key: "surface" | "reply" | "edge", rest: Vector4) => uniform(rest).onObjectUpdate(({ object }: Frame) => of(object)?.[key] ?? rest) as unknown as Node<"vec4">;
 const color = uniform(DARK).onObjectUpdate(({ object }: Frame) => of(object)?.color ?? DARK) as unknown as V3;
