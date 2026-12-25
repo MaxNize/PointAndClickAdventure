@@ -10,6 +10,7 @@
         { "do": "light", "light": "lampenhof" },
         { "do": "light", "light": "wandschein" },
         { "do": "light", "light": "teppichschein" },
+        { "do": "light", "light": "waescheschein" },
         { "do": "light", "light": "saum-lampe" }
       ]
     },
