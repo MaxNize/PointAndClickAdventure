@@ -1,7 +1,7 @@
 // Startet ein Spiel ohne Code der Demo über den Titel und löst es mit echten Mausklicks nach seinem Lösungsweg:
 //   npm run e2e:start                     das Testspiel e2e/fixtures/graukasten, nur aus Daten
 //   npm run e2e:start -- --spiel hauptspiel --bilder <ordner>
-// Rot bei jedem Fehler der Konsole und des Kerns, bei fremden Räumen und bei jedem Schritt, der mit der Maus nicht geht.
+// Rot bei jedem Fehler der Konsole und des Kerns, bei fremdem oder fehlendem Licht und bei jedem Schritt, der mit der Maus nicht geht.
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -11,7 +11,7 @@ const FIXTURE = "e2e/fixtures/graukasten";
 // Vor dem Laden der Werkzeuge: alias.mjs liest die Wahl beim Import.
 Object.assign(process.env, spiel ? { GAME: spiel } : { GAME: "hauptspiel", CONTENT_DIR: `${FIXTURE}/content`, WORLD_DIR: `${FIXTURE}/world3d` });
 const { launch, openPage, startServer } = await import("../tools/lib/browser.mjs");
-const { CONTENT_DIR, ROOT } = await import("../tools/lib/alias.mjs");
+const { CONTENT_DIR, ROOT, WORLD_DIR } = await import("../tools/lib/alias.mjs"), { checkLight, litRoomsOf } = await import("../tools/lib/lightFiles.mjs");
 
 const VERBS = { look: "look", use: "use", talk: "talk", take: "take", open: "open" }, STEP_MS = 60_000;
 const { steps } = JSON.parse(fs.readFileSync(path.resolve(ROOT, CONTENT_DIR, "walkthrough.json"), "utf8"));
@@ -98,13 +98,12 @@ async function play(page, shoot) {
 const server = await startServer(), browser = await launch();
 let failed;
 try {
-  const { page, errors } = await openPage(browser, `${server.base}index.html?${query}`, { width: 1920, height: 1080, timeout: 180_000 });
+  const { page, errors, requests } = await openPage(browser, `${server.base}index.html?${query}`, { width: 1920, height: 1080, timeout: 180_000 });
   const shoot = async (name) => { if (bilder) { fs.mkdirSync(bilder, { recursive: true }); await page.screenshot({ path: path.join(bilder, `${name}.png`) }); } };
-  const { ended, core, rooms } = await play(page, shoot), light = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => new URL(r.name).pathname).filter((n) => n.startsWith("/licht/")));
-  const foreign = light.filter((n) => !rooms.some((r) => n.startsWith(`/licht/${r}.`)));
-  const wrong = [...(ended ? [] : ["Das Ende ist nicht erreicht"]), ...core.map((c) => `Kern: ${c}`), ...errors, ...foreign.map((n) => `fremdes Licht geladen: ${n}`)];
+  const { ended, core, rooms } = await play(page, shoot), light = checkLight(requests, litRoomsOf(ROOT, WORLD_DIR, rooms));
+  const wrong = [...(ended ? [] : ["Das Ende ist nicht erreicht"]), ...core.map((c) => `Kern: ${c}`), ...errors, ...light.faults];
   for (const w of wrong) console.error(`FEHLER ${w}`);
-  console.log(`${wrong.length ? "ROT" : "ok"}: ${steps.length} Schritte, Räume ${rooms.join(", ")}, ${light.length} Lichtdateien`);
+  console.log(`${wrong.length ? "ROT" : "ok"}: ${steps.length} Schritte, Räume ${rooms.join(", ")}, ${light.files.length} Lichtdateien`);
   failed = wrong.length > 0;
 } catch (e) { console.error(`FEHLER ${e.message}`); failed = true; } finally { await browser.close(); await server.close(); }
 process.exitCode = failed ? 1 : 0;

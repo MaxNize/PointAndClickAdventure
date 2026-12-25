@@ -25,7 +25,7 @@ function setup() {
   const source: FloorSource = { height: 0, area: createFloorArea([[0, 0], [12, 0], [12, 12], [0, 12]].map(([x, z]) => new Vector3(x, 0, z))), skip: () => [] };
   const floor = new FloorMirrorNode(scenePass, { ask: () => source, effects: () => ({ scene: effects, busy: true, depth: texture(new Texture()) as TextureNode }), later: hold.later });
   const frame = { renderer, updateBeforeNode() {} } as unknown as NodeFrame;
-  return { scene, camera, hold, renderer, source, floor, shots, frame };
+  return { scene, camera, hold, scenePass, renderer, source, floor, shots, frame };
 }
 
 test("FA-E-33: Durchsichtiges steht nicht im Spiegelbild, auch wenn es eben erst aufgetaucht ist. Flammen und Funken schon", () => {
@@ -58,6 +58,13 @@ test("FA-E-33: Das Spiegelbild entsteht nur im Ausschnitt des Bodens, beim Aufw�
   camera.rotation.y = Math.PI; camera.updateMatrixWorld();
   floor.updateBefore(frame);
   assert.deepEqual([shots.length, floor.on.value], [4, 0]);
+});
+
+test("FA-E-33: Beide Ziele des Spiegelbilds sind so groß wie ihr Ausschnitt, auch wenn der Hauptpass seine Texturen gewechselt hat", () => {
+  const { floor, frame, shots, scenePass } = setup();
+  scenePass.getTexture("velocity");
+  floor.updateBefore(frame);
+  assert.deepEqual(shots.map(({ target }) => [target.width, target.height]), [[730, 410], [730, 410]]);
 });
 
 test("FA-E-33: Die Ziele des Spiegelbilds bleiben, solange der Hauptpass noch Programme übersetzt", async () => {
