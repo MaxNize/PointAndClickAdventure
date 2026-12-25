@@ -52,6 +52,32 @@ Eine neue Stimmung ist ein Eintrag, kein Code:
 { "schemaVersion": 1, "moods": { "still": { "tint": "#cfdcff", "contrast": 0.96, "saturation": 0.55 } } }
 ```
 
+## Nasser Boden
+
+`floor.wet` in `effekte.json` sagt, wann der [polierte Boden](raum.md#polierter-boden) nass ist. Nass sieht er aus, wie `polish`, `wiped` und `reflect` es sagen. Trocken ist er matt: Das Spiegelbild ist nur noch ein Schimmer.
+
+```json fragment
+{ "schemaVersion": 1, "floor": { "polish": 0.85, "reflect": "alles", "wet": {
+  "when": { "not": { "flag": "tag.abend" } },
+  "dry": { "when": { "not": { "flag": "korridor.betreten" } }, "area": [[1480, 860], [2060, 860], [2060, 1500], [1480, 1500]] },
+  "mop": { "actor": "domus-lignum-hausmeister", "node": "anchor:mopp", "width": 0.36 },
+  "prints": 40
+} } }
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `when` | Solange das gilt, ist der Boden nass, sonst trocken. Er trocknet in 20 s, die Pfützen zuletzt |
+| `matt` | freiwillig, 0 bis 1, Vorgabe 0,45: So viel Glanz bleibt dem trockenen Boden |
+| `dry` | freiwillig: Stück, das noch niemand gewischt hat, solange sein `when` gilt. Danach schließt sich der Film in 6 s vom Rand her. `area` in Einheiten, konvex und im Raum, sonst `room3d.wet-area` |
+| `mop` | freiwillig: Wo dieser Knoten der Figur den Boden berührt, wird er nass. `width` in Metern, 0,1 bis 1 |
+| `prints` | freiwillig, 5 bis 120: So viele Sekunden stehen Abdrücke. Ohne das Feld gibt es keine |
+
+- **Der Zustand folgt nur aus Flags,** auch aus Marken einer Szene ([Szenen](szene.md)). Im Spielstand steht nichts davon.
+- `wet` braucht `reflect`, sonst `room3d.invalid`. Fehlt die Figur im Raum: `room3d.actor-unknown`. Fehlt der Knoten in ihrem Modell: `room3d.node-missing`.
+- Das gebackene Licht bleibt gültig, denn `effekte.json` zählt nicht dazu.
+- **Stand:** Format, Prüfung und die Rechnung der Karte (`src/features/wet/paint.ts`) gibt es. Das Paket, das sie im Spiel aus Flags, Mopp und Füßen füllt, folgt. Bis dahin ist der Boden immer nass.
+
 ## Regeln
 
 | Regel | Fehlercode |

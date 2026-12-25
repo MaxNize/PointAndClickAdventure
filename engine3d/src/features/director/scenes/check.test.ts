@@ -112,6 +112,12 @@ test("FA-E-41: scene.mark-missing für Marken in der Szene und für Flags irgend
   only(check({ ...gruss({ marks: { satz: 2 } }), more: { signals: { glas: { when: { all: [{ flag: "szene.gruss.sats" }, { flag: "szene.gruss" }] }, drives: [{ do: "light", light: "l" }] } } } }), "scene.mark-missing", "signals.glas.when.all[0]", /„szene\.gruss\.sats“/);
 });
 
+test("FA-E-42: Marken unter `floor.wet` prüft dieselbe Regel, mit ihrer Fundstelle", () => {
+  const wet = (mark: string) => check({ ...gruss({ marks: { gewischt: 2 } }), more: { floor: { polish: 0.8, reflect: "alles", wet: { when: { flag: "tag" }, dry: { when: { not: { flag: `szene.gruss.${mark}` } }, area: [[100, 100], [300, 100], [300, 300]] } } } } });
+  assert.deepEqual(wet("gewischt"), check(gruss({ marks: { gewischt: 2 } })));
+  only(wet("gewicht"), "scene.mark-missing", "floor.wet.dry.when.not", /„szene.gruss.gewischt“/);
+});
+
 test("FA-E-41: scene.block-unknown, scene.curve-unknown und scene.curve-range", () => {
   const own = (curves: Json, room = "stube", block = "licht") => check({ ...gruss({ plays: [{ do: "own", block, curves }] }), options: { blocks: { licht: { room, story: "FA-E-41", curves: { hell: { min: 0, max: 1, rest: 0 } } } } } });
   only(own({}, "stube", "lich"), "scene.block-unknown", "scenes.gruss.plays[0].block", /Meintest du „licht“/);
