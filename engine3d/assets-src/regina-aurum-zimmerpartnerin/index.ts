@@ -5,6 +5,7 @@ import type { AnimationClip } from "three";
 import { defineAsset } from "../kit/index.ts";
 import { addData } from "../kit/figur/data.ts";
 import { counted, thinned } from "../kit/figur/density.ts";
+import { withHairChains } from "../kit/figur/hairFall.ts";
 import { smileClips, withSmile } from "../kit/figur/smile.ts";
 import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure, type NetLook } from "../kit/import/bind.ts";
@@ -16,6 +17,7 @@ import { FIGURE_GLOW } from "../../src/materials/names.ts";
 import { withCape } from "./capeMotion.ts";
 import { withLamp } from "./loeschen.ts";
 import { DETAIL, PLAN } from "./density.ts";
+import { CHAINS } from "./hair.ts";
 import { freshParts } from "./parts.ts";
 
 const SOUL = "#dfe6f0", ID = "regina-aurum-zimmerpartnerin";
@@ -40,7 +42,7 @@ const SMILES = ["winken", "jubeln"];
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const plan = await planFigure(delivery, changes, withLamp);
-const source = withSmile(plan.source), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(withCape(source), source, SMILES);
+const source = withHairChains(withSmile(plan.source), CHAINS), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(withCape(source), source, SMILES);
 for (const name of ["hemd", "mieder", "haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n) && !NETS.some((own) => own.parts.includes(n))) }));
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);

@@ -8,19 +8,20 @@ export type ChainOptions = {
   /** Bremse gegen den Körper (1/s) und gegen die Luft (1/s). */ damping: number; air: number;
   /** Anteil der Schwerkraft, 1 = fällt wie Stoff. */ weight: number;
   /** Abstand, den die Kette zu den Kollisionskörpern hält, in Metern. */ margin: number;
+  /** Größter Winkel in Grad, um den ein Glied gegen das davor abbiegt, die Ruheform nicht mitgezählt. Langes Haar fällt damit im Bogen, statt wie eine Gliederkette umzuklappen. */ bend?: number;
   /** Nachbarn, die zusammenhängen, als Nummern der Ketten. Über einen Schlitz hinweg steht nichts. */ rings?: readonly (readonly number[])[];
   /** Geknöpfte Stellen: [Kette, Kette, Zahl der Glieder von oben], die nicht auseinandergehen. */ seams?: readonly (readonly [number, number, number])[];
 };
 export type Capsule = { from: Object3D; to: Object3D; radius: number; /** Verschiebung in Metern im Bezug der Gelenke. */ offset?: Vector3; /** Nur für Ketten dieses Namens. */ only?: string };
 type Chain = { name: string; bones: Object3D[]; tip: Vector3; options: ChainOptions; index: number };
 
-const STEP = 1 / 120, GRAVITY = 9.81, MAX_STEPS = 24;
+const STEP = 1 / 120, GRAVITY = 9.81, MAX_STEPS = 24, /** Schritte, in denen der Stoff nach einem Sprung seine Lage findet */ SETTLE = 40;
 type Point = { x: Vector3; v: Vector3; /** Abweichung von der Ruheform nach den letzten beiden Schritten. */ off: Vector3; last: Vector3; length: number };
 
 export type Springs = {
   /** Nach der Haltung des Körpers aufrufen, Weltlagen müssen aktuell sein. */
   update(dt: number): void;
-  /** Stoff steht sofort in Ruheform, z. B. nach einem Sprung in einen anderen Raum. */
+  /** Stoff hängt sofort ruhig, z. B. nach einem Sprung in einen anderen Raum. */
   reset(): void;
   /** Wind in Metern je Sekunde. Im Betrachter ersetzt er die Fahrt beim Gehen auf der Stelle. */
   readonly wind: Vector3;
@@ -48,7 +49,7 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
   const bars = capsules.map((c) => ({ ...c, a0: new Vector3(), b0: new Vector3(), a1: new Vector3(), b1: new Vector3(), a: new Vector3(), b: new Vector3() }));
   let fresh = true, left = 0;
 
-  const base = new Quaternion(), v1 = new Vector3(), v2 = new Vector3(), rest = new Vector3(), moved = new Vector3();
+  const base = new Quaternion(), v1 = new Vector3(), v2 = new Vector3(), rest = new Vector3(), root = new Vector3(), moved = new Vector3();
   /** Ruheform: starr am Elternknochen der Kette. */
   const measure = () => {
     chains.forEach((c, i) => {
@@ -75,6 +76,18 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
     if (p.y < 0.012) p.y = 0.012;
   };
   const before = states.map((s) => s.points.map(() => new Vector3()));
+
+  const straight = new Vector3(), way = new Vector3(), last = new Vector3(), carry = new Quaternion();
+  /** Biegt ein Glied zurück, wenn es weiter als erlaubt vom vorigen absteht. `anchor`: sein Anfang */
+  const limit = ({ from, to, points }: (typeof states)[number], k: number, share: number, anchor: Vector3, most: number): void => {
+    const line = (n: number, out: Vector3) => out.lerpVectors(from[n + 1], to[n + 1], share).sub(rest.lerpVectors(from[n], to[n], share)).normalize();
+    line(k, straight);
+    // Wohin es zeigte, wenn es dem vorigen Glied ohne eigenen Knick folgte
+    if (k > 0) straight.applyQuaternion(carry.setFromUnitVectors(line(k - 1, way), last));
+    const p = points[k].x, angle = way.copy(p).sub(anchor).normalize().angleTo(straight);
+    if (angle > most) p.copy(anchor).addScaledVector(way.lerp(straight, Math.sin(angle - most) / (Math.sin(angle - most) + Math.sin(most))).normalize(), points[k].length);
+    last.copy(p).sub(anchor).normalize();
+  };
 
   const step = (share: number, dt: number) => {
     for (const b of bars) { b.a.lerpVectors(b.a0, b.a1, share); b.b.lerpVectors(b.b0, b.b1, share); }
@@ -103,8 +116,8 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
       }
       chains.forEach((c, i) => {
         const { points, from, to } = states[i];
-        let anchor = rest.lerpVectors(from[0], to[0], share);
-        points.forEach((p) => {
+        let anchor = root.lerpVectors(from[0], to[0], share);
+        points.forEach((p, k) => {
           push(p.x, c.options.margin, c.name);
           // Auch die Mitte des Glieds darf nicht im Bein stecken
           middle.copy(anchor).add(p.x).multiplyScalar(0.5);
@@ -113,6 +126,7 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
           p.x.addScaledVector(moved.sub(middle), 1.2);
           const d = p.x.distanceTo(anchor);
           if (d > 1e-6) p.x.sub(anchor).multiplyScalar(p.length / d).add(anchor);
+          if (c.options.bend) limit(states[i], k, share, anchor, (c.options.bend * Math.PI) / 180);
           anchor = p.x;
         });
       });
@@ -124,7 +138,14 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
     }));
   };
 
-  const settle = () => { measure(); begin(); left = 0; fresh = false; states.forEach((s) => s.points.forEach((p, k) => { p.x.copy(s.to[k + 1]); p.v.set(0, 0, 0); p.off.set(0, 0, 0); p.last.set(0, 0, 0); })); };
+  const settle = () => {
+    measure(); begin(); left = 0; fresh = false;
+    states.forEach((s) => s.points.forEach((p, k) => { p.x.copy(s.to[k + 1]); p.v.set(0, 0, 0); p.off.set(0, 0, 0); p.last.set(0, 0, 0); }));
+    // Steckt die Ruheform in einem Arm oder in der Schulter, drückte der erste Schritt sie mit Wucht hinaus und das Haar flöge hoch.
+    // Deshalb findet der Stoff seine Lage hier, ohne Schwung zu behalten.
+    for (let i = 0; i < SETTLE; i++) { step(1, STEP); for (const { points } of states) for (const p of points) p.v.set(0, 0, 0); }
+    for (const { points } of states) for (const p of points) p.last.copy(p.off);
+  };
   const turn = new Quaternion(), world = new Quaternion();
   return {
     wind,

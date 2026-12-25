@@ -42,13 +42,24 @@
     {
       "name": "hair",
       "stiff": [
-        68,
-        40
+        60,
+        30
       ],
-      "damping": 5,
-      "air": 1.1,
-      "weight": 0.35,
-      "margin": 0
+      "damping": 7,
+      "air": 1,
+      "weight": 0.9,
+      "margin": 0,
+      "bend": 24,
+      "rings": [
+        [
+          0,
+          2,
+          4,
+          5,
+          3,
+          1
+        ]
+      ]
     }
   ],
   "capsules": [
@@ -75,7 +86,52 @@
     {
       "from": "spine",
       "to": "neck",
-      "radius": 0.14,
+      "radius": 0.1,
+      "offset": [
+        0.05,
+        0,
+        -0.035
+      ],
+      "only": "hair"
+    },
+    {
+      "from": "spine",
+      "to": "neck",
+      "radius": 0.1,
+      "offset": [
+        -0.05,
+        0,
+        -0.035
+      ],
+      "only": "hair"
+    },
+    {
+      "from": "upperarm_l",
+      "to": "upperarm_r",
+      "radius": 0.06,
+      "only": "hair"
+    },
+    {
+      "from": "upperarm_l",
+      "to": "forearm_l",
+      "radius": 0.05,
+      "only": "hair"
+    },
+    {
+      "from": "upperarm_r",
+      "to": "forearm_r",
+      "radius": 0.05,
+      "only": "hair"
+    },
+    {
+      "from": "jaw",
+      "to": "mouth",
+      "radius": 0.09,
+      "offset": [
+        0,
+        0.08,
+        -0.04
+      ],
       "only": "hair"
     }
   ],
