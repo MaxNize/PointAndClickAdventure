@@ -26,6 +26,62 @@
           "points": [ [ 8.95, 4.56 ], [ 5.05, 0.6 ] ], "speed": 0.9, "go": [ [ 8.7, 15.2 ] ]
         }
       ]
+    },
+    "korridor-abend": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "holt": 4.95, "hebt": 8.2, "schlaegt": 9.4, "senkt": 12, "steckt": 13.2 },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [ 9.9, 0.42, 8.2 ], "target": [ 7.4, 0.62, 0 ], "fov": 36 },
+            { "t": 3.3, "position": [ 9.84, 0.43, 8 ], "target": [ 7.36, 0.63, 0 ], "fov": 36 }
+          ]
+        },
+        {
+          "after": 3.3, "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [ 11.1, 0.85, 2 ], "target": [ 3, 0.1, 0.95 ], "fov": 44 },
+            { "t": 3.8, "position": [ 10.85, 0.84, 1.96 ], "target": [ 3, 0.1, 0.95 ], "fov": 44 }
+          ]
+        },
+        {
+          "after": 3.8, "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [ 9.12, 0.32, 7.81 ], "target": [ 8.48, 0.6, 0 ], "fov": 25 },
+            { "t": 8, "position": [ 9.01, 0.434, 7.11 ], "target": [ 8.27, 0.84, 0 ], "fov": 21 }
+          ]
+        }
+      ],
+      "plays": [
+        { "do": "figure", "who": "player", "points": [ [ 3, 0.9 ], [ 4.4, 1.12 ], [ 7.9, 1.15 ] ], "speed": 0.7, "go": [ [ 0.4, 7.6 ] ] },
+        { "do": "figure", "who": "player", "points": [ [ 7.9, 1.15 ], [ 8.5, 1.25 ] ], "speed": 0.7, "go": [ [ 14, 15 ] ] }
+      ],
+      "back": 0
+    }
+  },
+  "gives": {
+    "splitter": {
+      "asset": "splitter", "from": "player", "hands": "links",
+      "held": { "all": [ { "flag": "szene.korridor-abend.holt" }, { "not": { "flag": "szene.korridor-abend.steckt" } } ] },
+      "raise": { "when": { "all": [ { "flag": "szene.korridor-abend.hebt" }, { "not": { "flag": "szene.korridor-abend.senkt" } } ] }, "to": 1.4, "ms": 1400 }
+    }
+  },
+  "signals": {
+    "splitterschein": {
+      "when": { "all": [ { "flag": "szene.korridor-abend.holt" }, { "not": { "flag": "szene.korridor-abend.steckt" } } ] },
+      "drives": [ { "do": "light", "light": "splitterschein", "ms": 900, "offMs": 800 } ]
+    },
+    "kerzen-hoch": {
+      "when": { "all": [ { "flag": "tag.abend" }, { "not": { "flag": "szene.korridor-abend" } } ] },
+      "drives": [
+        { "do": "light", "light": "kerzen-hoch-1", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "kerzen-hoch-2", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "kerzen-hoch-3", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "kerzen-hoch-4", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "kerzen-hoch-5", "ms": 900, "offMs": 400 }
+      ]
     }
   }
 }
