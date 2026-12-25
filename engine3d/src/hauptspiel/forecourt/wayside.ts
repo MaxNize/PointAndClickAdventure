@@ -65,12 +65,12 @@ function slabs(): BufferGeometry[] {
   });
 }
 
+/** Kugeln in drei Feinheiten, einmal verschweißt: Je Stein genügt dann eine Kopie. */
+const balls = () => [0, 1, 2].map((detail) => { const ball = new IcosahedronGeometry(1, detail); for (const name of ["uv", "normal"]) ball.deleteAttribute(name); return mergeVertices(ball); });
 function loose(): BufferGeometry[] {
-  const roll = dice(31), tones = ["#3b2c25", "#2e221f", "#463630", "#352927"];
+  const shapes = balls(), roll = dice(31), tones = ["#3b2c25", "#2e221f", "#463630", "#352927"];
   return pebbles().map(({ x, z, r }, n) => {
-    const ball = new IcosahedronGeometry(r, r > 0.045 ? 2 : r > 0.024 ? 1 : 0);
-    for (const name of ["uv", "normal"]) ball.deleteAttribute(name);
-    const g = mergeVertices(ball), p = g.attributes.position!, [a, b, c] = [roll(), roll(), roll()].map((v) => 0.75 + 0.5 * v) as [number, number, number], k = 1 / r;
+    const g = shapes[r > 0.045 ? 2 : r > 0.024 ? 1 : 0]!.clone().scale(r, r, r), p = g.attributes.position!, [a, b, c] = [roll(), roll(), roll()].map((v) => 0.75 + 0.5 * v) as [number, number, number], k = 1 / r;
     for (let i = 0; i < p.count; i++) { const [px, py, pz] = [p.getX(i), p.getY(i), p.getZ(i)], bump = 1 + 0.19 * Math.sin(px * k * 2.1 + n) * Math.cos(pz * k * 1.7 + py * k) + 0.025 * Math.sin(px * k * 7 + pz * k * 6); p.setXYZ(i, px * a * bump, py * 0.62 * b * bump, pz * c * bump); }
     g.rotateY(roll() * 6.3).translate(x, heightAt(x, z) + r * 0.04, z).computeVertexNormals();
     return dress(g, tones[n % 4]!);

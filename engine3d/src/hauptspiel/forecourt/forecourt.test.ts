@@ -6,11 +6,12 @@ import { CUTS, lookAt } from "../opening/ride.ts";
 import { WALKER } from "../../world/walk/testWalker.ts";
 import { createWalker } from "../../world/walk/walker.ts";
 import { crest, growth, RIDGES } from "./distance.ts";
-import { heightAt, STONE, type V3 } from "./plan.ts";
+import { CLEAR, heightAt, STONE, type V3 } from "./plan.ts";
 import { addDome, BRIGHT, field, raking } from "./soil/fields.ts";
 import { LANE, stepsOf } from "./soil/prints.ts";
 import { wayAt, WAY } from "./soil/yard.ts";
 import { watchStone } from "./spires.ts";
+import { besideTrail } from "./trail.ts";
 import { LAMPS } from "./wayside.ts";
 
 const RAD = Math.PI / 180;
@@ -73,4 +74,16 @@ test("FA-E-40: Die Spitzen der Pilgerstadt fehlen unter dem Zitat und tauchen ni
     }
     assert.equal(before, true, "Auf dem Platz stehen sie");
   }
+});
+
+test("FA-E-40: Abstand zur Fahrt: nah auf den Millimeter genau, ab CLEAR nur noch „weit weg“", () => {
+  // Einfache Rechnung über dieselben Punkte wie in trail.ts: Je Schnitt 200 Orte der Kamera, in den ersten 5 s mit 9 m Zuschlag.
+  const points = Object.values(CUTS).flatMap((cut) => Array.from({ length: 200 }, (_, i) => { const { ride, end } = cut.marks, t = ride + (i / 199) * (end - ride), { position: [x, , z] } = lookAt(cut, t); return { x, z, wide: t < ride + 5 ? 9 : 0 }; }));
+  let near = 0;
+  for (let x = -60; x < 30; x += 0.7) for (let z = -8; z < 12; z += 0.45) {
+    const want = Math.min(CLEAR, ...points.map((p) => Math.hypot(p.x - x, p.z - z) - p.wide));
+    if (want < CLEAR) near++;
+    assert.ok(Math.abs(besideTrail(x, z) - want) < 1e-9, `${x.toFixed(1)}, ${z.toFixed(1)}`);
+  }
+  assert.ok(near > 100, `${near} Punkte nah an der Fahrt`);
 });
