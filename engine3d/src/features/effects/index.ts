@@ -6,9 +6,10 @@ import { usableScale } from "../../render/antialias.ts";
 import { QUALITY, UPSCALE } from "../../render/quality.ts";
 import type { Feature } from "../../world/context.ts";
 import type { StageRoom } from "../../world/stage.ts";
+import { undoable } from "../../world/undoable.ts";
 import { createFlashes } from "./flashes.ts";
 import { createGlowPass } from "./overlay.ts";
-import { createRoomEffects, type RoomEffects } from "./roomEffects.ts";
+import { startRoomEffects, type RoomEffects } from "./roomEffects.ts";
 import { createShading, pixelAt } from "./shading.ts";
 
 const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view }) => {
@@ -22,7 +23,7 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
   let built = graphics.values.base;
   const rooms = new Map<StageRoom, RoomEffects>();
   const build = (room: StageRoom) => {
-    const made = createRoomEffects({ stage, room, shading, flashes, amount: QUALITY[built].particles, wanted: (e) => !only || only.includes(e), allowed: (e) => e !== "heat" || flickers() });
+    const made = startRoomEffects({ stage, room, shading, flashes, amount: QUALITY[built].particles, wanted: (e) => !only || only.includes(e), allowed: (e) => e !== "heat" || flickers() });
     rooms.set(room, made);
     pass.scene.add(made.root);
     flashes.ensure();
@@ -39,7 +40,8 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
     for (const room of [...rooms.keys()]) { drop(room); build(room); }
   });
   return {
-    room(room) { build(room); return { dispose() { drop(room); } }; },
+    // Auch nach einem Fehler: Ein Blitz ohne Raum hielte jedes Bild an (flashes.ts, `ensure`).
+    room: (room) => undoable((later) => { later(() => drop(room)); build(room); return {}; }),
     update({ time }) {
       // Springt die Zeit (Pause, Test), hat sich nichts bewegt.
       shading.before.value = Math.abs(time - shading.time.value) < 0.2 ? shading.time.value : time;

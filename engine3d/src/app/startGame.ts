@@ -76,7 +76,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera);
 
   const figures = [...content.characters.keys()], items = [...content.items.keys()];
-  const ids = [...[...worlds.values()].flatMap((w) => [...w.assets.map((a) => a.id), `${w.id}-huelle`]), ...figures, ...items], total = new Set(ids.filter((id) => built.includes(id))).size;
+  const ids = [...[...worlds.values()].flatMap((w) => [...w.assets.map((a) => a.id), ...Object.values(w.gives).map((g) => g.asset), `${w.id}-huelle`]), ...figures, ...items], total = new Set(ids.filter((id) => built.includes(id))).size;
   let loaded = 0;
   onProgress(0.25, "Die Exponate werden aufgestellt");
   const baked = prepareLight(lit, options.oldLight ? {} : lights);
@@ -94,7 +94,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const transit = createTravel({ host, stage, actors, camera, view, events, ready: (room) => warmup.ready(room), look: viewState });
   const pipeline = createPipeline({ renderer, scene, camera, quality: qualityOf(graphics.values, options.antialias), noTemporal: options.antialias === "aus", ...(options.mood === "aus" && { grade: false }), calm: createCalm({ runtime, transit, camera }) });
   const lightShafts = createLightShafts(stage, pipeline), contactLight = createContactLight(stage, pipeline), floorMirror = createFloorMirror(stage, pipeline), highlight = createHighlight({ renderer, camera, pipeline });
-  const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: viewState, actor: actors.view, baked: await baked };
+  const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: viewState, actor: actors.view, floors: floorMirror, baked: await baked };
   const interactions = trackInteractions(host, events, actors.faceTarget);
 
   await area.ready;

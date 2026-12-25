@@ -2,6 +2,7 @@
 // kennt: Sonst käme statt der Meldung ein Absturz.
 import fs from "node:fs";
 import path from "node:path";
+import { isPointer } from "../lib/lightFiles.mjs";
 
 const numbers = (version) => version.replace(/^\D*/, "").split(".").map(Number);
 export function isOlder(version, than) {
@@ -18,12 +19,6 @@ export function missingPackages(root) {
   return Object.keys(wanted).filter((name) => { const found = installed(name); return !found || found.version !== wanted[name]; });
 }
 
-const POINTER = "version https://git-lfs";
-function isPointer(file) {
-  const start = Buffer.alloc(POINTER.length), handle = fs.openSync(file, "r");
-  try { fs.readSync(handle, start, 0, start.length, 0); } finally { fs.closeSync(handle); }
-  return start.toString() === POINTER;
-}
 /** Lichtdateien, von denen Git nur den Verweis geholt hat */
 export function missingLight(root) {
   const folder = path.join(root, "assets-out/licht");

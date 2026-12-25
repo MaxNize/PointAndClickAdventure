@@ -4,6 +4,8 @@ Vom leeren Ordner bis zur Abnahme, für Entwickler und Agenten. Du baust ein Üb
 
 Was jedes Feld bedeutet, steht im [Vertrag für Räume](../vertrag/raum.md). Neue Wörter erklärt der [Überblick](01-ueberblick.md#begriffe). Alle Befehle laufen in `engine3d/`. Vorher einmal `npm ci` im Wurzelordner und `npm run assets`, das baut alle vorhandenen Modelle.
 
+**Schneller:** `npm run neu` legt einen grauen Raum mit einem Befehl an, siehe [Gerüst](11-geruest.md). Hier baust du von Hand und lernst, was in den Dateien steht.
+
 **Reihenfolge:** erst grau und spielbar, dann schön. Fehler im Grundriss willst du finden, bevor jemand Modelle baut.
 
 ## 1. Ordner und Spiel

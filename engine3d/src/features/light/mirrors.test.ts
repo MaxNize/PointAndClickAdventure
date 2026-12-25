@@ -7,16 +7,17 @@ import { ROOMS } from "./testRooms.ts";
 
 /** Zwei Räume mit einer Lampe, die Aufnahme braucht drei Schritte. */
 function setup() {
-  const taken: string[] = [], level: Record<string, number> = { foyer: 1, werkstatt: 1 }, noise = { now: 0 };
+  const taken: string[] = [], level: Record<string, number> = { foyer: 1, werkstatt: 1 }, noise = { now: 0 }, sun = { glides: false };
   const rooms = ["foyer", "werkstatt"].map((id): MirrorRoom => ({
     values: { ...ROOMS.find((r) => r.room === id)!, dim: undefined } as unknown as MirrorRoom["values"],
     drives: { shown: new Map(), lightLevel: (_, steady) => level[id]! + (steady ? 0 : noise.now) },
+    gliding: () => sun.glides,
     shoot() { let left = 3; return { next() { if (--left) return true; taken.push(id); return false; } }; },
   }));
   const mirrors = createMirrors(rooms), run = (n: number, active = "foyer") => { for (let i = 0; i < n; i++) mirrors.update(active); };
   for (const id of ["foyer", "werkstatt"]) { const work = mirrors.first(id)!; while (work.next()); }
   taken.length = 0;
-  return { taken, level, noise, mirrors, run };
+  return { taken, level, noise, mirrors, run, sun };
 }
 
 test("FA-E-34: Spiegelung: Ohne Schalten bleibt die Aufnahme, auch bei flackerndem Licht", () => {
@@ -61,4 +62,14 @@ test("FA-E-34: Spiegelung: Kasten aus dem Grundriss, nur die Rotunde ist rund", 
   const box = mirrorPlace({ height: 4.4 }, new Matrix4(), [5, 1.7, 2]), round = mirrorPlace({ height: 10.5, outline: Array.from({ length: 36 }, (_, i) => [1200 + 1200 * Math.cos((i * Math.PI) / 18), 1200 + 1200 * Math.sin((i * Math.PI) / 18)] as const) }, new Matrix4(), [6, 1.7, 6]);
   assert.deepEqual([box.low.toArray(), box.high.toArray().map((v) => +v.toFixed(6))], [[0, 0, 0], [9.6, 4.4, 5.4]]);
   assert.ok(box.radius > 100 && Math.abs(round.radius - 6) < 1e-6);
+});
+
+test("FA-E-34: Spiegelung: Solange die Sonne wandert, wartet die Aufnahme, danach kommt sie einmal", () => {
+  const { taken, level, run, sun } = setup();
+  sun.glides = true;
+  for (let i = 0; i < 20; i++) { level.foyer = 1 - i / 25; run(3); }
+  assert.deepEqual(taken, []);
+  sun.glides = false;
+  run(400);
+  assert.ok(taken.length >= 1 && taken.length <= 2 && taken.every((id) => id === "foyer"), taken.join());
 });

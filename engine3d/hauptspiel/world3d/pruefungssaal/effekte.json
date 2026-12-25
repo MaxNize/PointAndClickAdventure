@@ -12,23 +12,37 @@
         { "do": "liquid", "liquid": "klaerwasser", "stir": 1, "ms": 300, "forMs": 2600 }
       ]
     },
-    "bindeleim-schwappt": {
-      "when": { "hasItem": "bindeleim" },
-      "drives": [
-        { "do": "liquid", "liquid": "bindeleim", "fill": 0.35, "ms": 1400 }
-      ]
-    },
-    "sonne-1": {
-      "when": { "any": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+    "bindeleim-schwappt": { "when": { "hasItem": "bindeleim" }, "drives": [ { "do": "liquid", "liquid": "bindeleim", "fill": 0.35, "ms": 1400 } ] },
+    "stimmung-2": {
+      "when": {
+        "all": [
+          { "any": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+          {
+            "not": {
+              "any": [
+                { "all": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+                { "flag": "pruefung.kupfer.geklebt" },
+                { "flag": "pruefung.bestanden" }
+              ]
+            }
+          }
+        ]
+      },
       "drives": [ { "do": "mood", "mood": "sonne-tiefer", "ms": 6000 } ]
     },
-    "sonne-2": {
-      "when": { "all": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+    "stimmung-3": {
+      "when": {
+        "all": [
+          { "flag": "pruefung.kupfer.getrennt" },
+          { "flag": "pruefung.zinn.getrennt" },
+          { "not": { "any": [ { "flag": "pruefung.kupfer.geklebt" }, { "flag": "pruefung.bestanden" } ] } }
+        ]
+      },
       "drives": [ { "do": "mood", "mood": "sonne-tief", "ms": 6000 } ]
     },
-    "sonne-3": {
-      "when": { "flag": "pruefung.kupfer.geklebt" },
-      "drives": [ { "do": "mood", "mood": "sonne-letzte", "ms": 6000 } ]
+    "stimmung-4": {
+      "when": { "all": [ { "flag": "pruefung.kupfer.geklebt" }, { "not": { "flag": "pruefung.bestanden" } } ] },
+      "drives": [ { "do": "mood", "mood": "sonne-letzte", "ms": 9000 } ]
     },
     "sonne-weg": { "when": { "flag": "pruefung.bestanden" }, "drives": [ { "do": "mood", "mood": "glimmen", "ms": 1400 } ] },
     "splitter": { "when": { "flag": "splitter.gereicht" }, "drives": [ { "do": "mood", "mood": "splitterlicht", "ms": 1600 } ] }

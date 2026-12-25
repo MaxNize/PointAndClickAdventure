@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-empfang",
+  "frame": { "position": [ 0, 0, 0 ], "rotationY": 0, "height": 3, "outline": [ [ 0, 0 ], [ 1000, 0 ], [ 1000, 800 ], [ 0, 800 ] ] },
+  "cameras": {
+    "standard": { "position": [ 2.5, 1.9, 8.2 ], "target": [ 2.5, 1.2, 1 ], "fov": 34 },
+    "gutta": { "position": [ 2.2, 1.5, 4.9 ], "target": [ 3.15, 1.35, 2.1 ], "fov": 26 }
+  },
+  "doors": { "hotspot-lagertuer": { "asset": "probe-lagertuer", "leaf": -100 } },
+  "assets": [
+    { "id": "probe-lagertuer", "at": [ 500, 0 ] },
+    {
+      "id": "probe-glocke",
+      "at": [ 180, 200 ],
+      "grey": [
+        { "box": [ 0.5, 0.9, 0.4 ], "at": [ 0, 0.45, 0 ] },
+        { "box": [ 0.2, 0.2, 0.2 ], "at": [ 0, 1, 0 ], "hotspot": "hotspot-glocke", "color": "#d39a4a" }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-glocke": { "node": "hotspot:hotspot-glocke" },
+    "hotspot-lagertuer": { "node": "hotspot:hotspot-lagertuer" }
+  }
+}

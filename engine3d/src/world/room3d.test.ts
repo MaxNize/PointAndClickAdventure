@@ -43,11 +43,12 @@ test("FA-E-31: `near` einer Lampe gibt es nur für einen Kegel mit Schatten und 
 
 test("FA-E-31: `with` und `box` einer Lampe: falsche Angaben fallen schon beim Prüfen auf", () => {
   const sun = { type: "sun", position: [0, 9, 0], color: "#ffffff", intensity: 1, shadow: "static", box: 8 }, moon = { type: "sun", with: "sonne", color: "#8888ff", intensity: 1, layer: "nacht" };
-  assert.deepEqual(errors(check({ lights: { sonne: sun, mond: moon } })), []);
+  const HALF = "„with“ mit eigenem Ort ist ein weiterer Stand der Sonne: nur für „sun“, mit „position“ und „target“, nicht ganz gebacken";
+  assert.deepEqual(errors(check({ lights: { sonne: sun, mond: moon, tiefer: { ...moon, position: [0, 5, 0], target: [0, 0, 1] } } })), []);
   const found = errors(check({ lights: { sonne: { ...sun, type: "spot" }, ohne: { ...moon, layer: undefined }, doppelt: { ...moon, position: [0, 1, 0] }, ziel: { ...moon, target: [0, 0, 0] } } }));
   assert.deepEqual(found.map((t) => t.split(" › ")[1]!.split(" (")[0]), [
-    "lights.sonne: „box“ gibt es nur für „sun“ mit „shadow“", "lights.ohne: „with“ braucht „layer“ und nimmt „target“ und „shadow“ von der anderen Lampe",
-    "lights.doppelt: braucht genau eins von „node“, „position“ und „with“", "lights.ziel: „with“ braucht „layer“ und nimmt „target“ und „shadow“ von der anderen Lampe",
+    "lights.sonne: „box“ gibt es nur für „sun“ mit „shadow“", "lights.ohne: „with“ braucht „layer“ und nimmt „shadow“ von der anderen Lampe",
+    `lights.doppelt: ${HALF}`, `lights.ziel: ${HALF}`,
   ]);
 });
 

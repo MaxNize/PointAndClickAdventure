@@ -1,33 +1,42 @@
-// Spielt die Szenen aus szenen.json (FA-E-41): Kamera, Bildwerte und Marken. Was geschieht und wie lange es dauert, bestimmt der Spielkern,
+// Spielt die Szenen aus szenen.json (FA-E-41): Kamera, Bildwerte, Marken und Bausteine. Was geschieht und wie lange es dauert, bestimmt der Spielkern,
 // hier entsteht nur das Bild dazu. Beschreibung: docs/vertrag/szene.md, Ablauf und Sonderfälle: docs/kamera.md.
 import type { WorldContext } from "../../../world/context.ts";
+import type { GameBlocks } from "../../../world/gameExtras.ts";
 import type { CameraGoal } from "../../../world/viewCamera.ts";
 import { calmMotion } from "../../../app/motion.ts";
 import type { Desk } from "../desk.ts";
 import type { SceneCamera } from "../scene.ts";
+import { createPlays } from "./plays/index.ts";
+import { createOwnBlocks } from "./plays/own.ts";
 import { createSceneRide } from "./sceneRide.ts";
 import { createTurns, type Part } from "./turns.ts";
 
 /** So lange (ms) darf zwischen zwei Szenen nichts laufen, ohne dass die Kamera heimkehrt */
 const PAUSE = 250;
 
-export type PlayerContext = Pick<WorldContext, "host" | "stage" | "events">;
+export type PlayerContext = Pick<WorldContext, "host" | "stage" | "events" | "actor">;
+export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void };
 /** Knöpfe und Inventar, Sprechblasen bleiben (ui/game3d.css) */
 const showUi = (on: boolean) => { globalThis.document?.documentElement?.toggleAttribute("data-scene-no-ui", !on); };
 
-export function createScenePlayer({ host, stage, events }: PlayerContext, desk: Desk, home: () => CameraGoal, { ui = showUi, calm = calmMotion } = {}): SceneCamera {
+export function createScenePlayer({ host, stage, events, actor }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer {
   const { state } = host.runtime, turns = createTurns({ host, stage }), ride = createSceneRide(desk, () => host.clock, home, calm);
+  const own = createOwnBlocks(stage, blocks), plays = createPlays({ host, stage, actor }, own);
   /** Die letzte Szene ist vorbei, ihr Bild wartet kurz auf eine nächste. */
   let left: { at: number; skipped: boolean } | undefined, stays = false;
+  /** Szene, deren Figuren während eines Raumwechsels schon am Anfang stehen */
+  let waiting: Part | undefined, byDoor = false;
 
+  const skipped = () => turns.now?.over?.skipped ?? false;
   /** Räumt die Szene ab, je Szene genau einmal. Ihre Kamera bleibt, bis jemand sie freigibt. */
-  const finish = () => {
-    const { now } = turns;
+  const finish = (cut = skipped()) => {
+    const { now, next } = turns;
     if (!now) return;
     left = now.over ?? { at: host.clock, skipped: false };
     turns.close();
     stage.marks.set(now.id, []);
-    if (!ride.held) ui(turns.next?.scene.ui !== false);
+    if (!ride.held) ui(next?.scene.ui !== false);
+    plays.end(now, { cut, next: next && next.room === now.room ? next.scene : undefined });
   };
   const release = (cut: boolean) => { try { ride.release(cut); } finally { left = undefined; ui(true); } };
   const start = () => {
@@ -44,17 +53,18 @@ export function createScenePlayer({ host, stage, events }: PlayerContext, desk: 
     if (stays) return;
     if (now && !now.over && !state.ended) {
       stage.marks.set(now.id, now.anchors.reached(now.time()));
-      return ride.update();
+      ride.update();
+      return plays.update(now, () => ride.exposure);
     }
     if (now?.scene.back === "stay" && state.ended) return stay(now);
     finish();
     settle();
   };
   /** Mit der Szene ist das Spiel zu Ende: Alles steht auf dem Endstand, auch nach schnellen Klicks. */
-  const stay = ({ id, scene }: Part) => {
+  const stay = (part: Part) => {
     stays = true;
-    stage.marks.set(id, Object.keys(scene.marks ?? {}));
-    ride.rest();
+    stage.marks.set(part.id, Object.keys(part.scene.marks ?? {}));
+    plays.rest(part, ride.rest());
   };
   const settle = () => {
     if (left && (left.skipped || state.ended || host.clock - left.at > PAUSE)) release(left.skipped);
@@ -65,23 +75,36 @@ export function createScenePlayer({ host, stage, events }: PlayerContext, desk: 
     try { step(); return true; } catch (error) { console.error("Szene abgebrochen, das Spiel läuft weiter:", error); return false; }
   };
 
+  /** Figuren der wartenden Szene stehen ab dem Beginn der Sequenz am Anfang, sonst sprängen sie nach der Fahrt. Durch eine Tür geht die Spielfigur selbst. */
+  const wait = (room: string) => {
+    const next = turns.next?.room === room ? turns.next : undefined;
+    if (waiting && waiting !== turns.next && waiting !== turns.now) plays.end(waiting, { cut: true, next: next?.scene });
+    waiting = next;
+    if (next) plays.wait(next, !byDoor && stage.active.id === room);
+  };
+
   const off = events.on("transit", ({ phase, to, passage }) => {
-    if (phase === "start") turns.enter(to);
+    if (phase === "start") { turns.enter(to); byDoor = !passage; }
     // Ohne Tür bleibt das letzte Bild samt allem, was die Szene zeigt, bis der neue Raum da ist. Eine Fahrt durch die Tür braucht freie Figuren.
     if (phase === "threshold" || (phase === "start" && !passage)) {
       ride.reset();
-      attempt(finish);
+      attempt(() => finish(true));
       left = undefined;
       ui(turns.next?.scene.ui !== false); // auch wenn die Szene schon vorbei war und nur ihr Bild noch stand
     }
   });
   return {
+    room(room) {
+      const built = own.room(room);
+      return { update: () => { attempt(() => { if (room.id === host.runtime.state.room) wait(room.id); }); }, dispose() { built?.dispose(); } };
+    },
+    warmed: own.warmed,
     update() {
       if (!ride.broken && attempt(play)) return;
-      attempt(finish);
+      attempt(() => finish(true));
       attempt(() => release(true));
     },
     reset() { ride.reset(); left = undefined; },
-    dispose() { off(); stage.marks.clear(); turns.dispose(); ui(true); },
+    dispose() { off(); attempt(() => finish(true)); stage.marks.clear(); turns.dispose(); ui(true); },
   };
 }

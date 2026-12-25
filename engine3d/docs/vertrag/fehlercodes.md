@@ -82,6 +82,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.drive-type` | Antrieb `motion` und `pose` verwechselt |
 | `room3d.spin-timing` | Anlauf oder Auslauf widerspricht der `phase` |
 | `room3d.gear-source`, `room3d.gear-cycle` | Zahnrad hängt an etwas, das sich nicht dreht, oder Zahnräder treiben sich im Kreis an |
+| `room3d.flag-never` | Eine Bedingung fragt ein Flag, das im Inhalt nichts setzt: Tippfehler, oder die Szene dazu fehlt noch (offen) |
 | `room3d.clip-missing` | Den Clip hat das Asset oder die Figur nicht |
 | `room3d.clip-mode` | Derselbe Clip läuft an zwei Stellen verschieden |
 | `room3d.actor-unknown` | Figur steht nicht in `room.json` |
@@ -130,6 +131,7 @@ Schritte `room3d` und `licht`, Regeln in [licht.md](licht.md).
 | `light.slots-full` | Mehr Lampen in Echtzeit, als es Plätze gibt |
 | `light.shadow-unseated` | Lampe mit `shadow`, die gar nicht in Echtzeit rechnet |
 | `light.missing` | Gebackene Lichtdatei fehlt |
+| `light.pointer` | Statt der `.bin` liegt nur der Verweis von Git LFS da. Holen mit `git lfs checkout <datei>`. In der CI kein Fehler, sie lädt die Dateien nie |
 | `light.stale`, `light.draft` | Gebackenes Licht passt nicht mehr zum Raum, oder es ist nur ein Entwurf |
 | `light.large` | Lichtdatei über 10 MB (Hinweis) |
 
@@ -161,13 +163,15 @@ Schritt `room3d`, Regeln in [szene.md](szene.md).
 | `scene.target-missing` | Tür oder Clip gibt es nicht. Bei `asset` in `gives` offen: Das Modell ist noch nicht gebaut |
 | `scene.figure-missing` | Die Figur steht nicht im Raum |
 | `scene.speaker-missing` | So viele Sätze sagt die Figur in keinem Zweig |
-| `scene.never` | Nichts löst die Marke aus, etwa wegen eines Tippfehlers im Flag. Offen, wenn der Ablauf wegen `walkTo` oder Auswahl nicht feststeht |
+| `scene.never` | Nichts löst die Marke aus, etwa wegen eines Tippfehlers im Flag. Offen, wenn der Ablauf wegen `walkTo` oder Auswahl nicht feststeht. Ebenso die Bedingung einer Übergabe, wenn nichts im Inhalt ihr Flag setzt oder ihren Gegenstand vergibt |
 | `scene.mark-missing` | Die Marke gibt es nicht, auch hinter einem Flag `szene.<id>.<marke>` |
 | `scene.block-unknown`, `scene.curve-unknown`, `scene.curve-range` | Eigener Baustein ist für den Raum nicht angemeldet, kennt die Kurve nicht, oder ein Wert liegt außerhalb |
+| `scene.block-failed` | Nur im Spiel, in der Konsole: Ein eigener Baustein wirft. Beim Bau steht der Raum ohne ihn, in der Szene endet nur sie, das Spiel läuft weiter. Räumt er mit dem Raum nicht auf, gehen die übrigen trotzdem |
 | `scene.jerky` | Die Kamera ist zu schnell oder zu ruckartig. Die Meldung nennt Sekunde, Wert und Grenze |
-| `scene.end-jump` | Eine Figur endet mehr als 10 cm neben ihrem Platz im Spielkern |
+| `scene.end-jump` | Eine Figur endet mehr als 10 cm neben ihrem Platz im Spielkern, oder eine Tür steht am Ende noch offen und spränge zu |
 | `scene.too-long` | Etwas ist erst nach dem Ende der Szene fertig |
 | `scene.give-twice` | Der Gegenstand einer Übergabe steht auch unter `assets` |
+| `scene.give-far` | Geber und Nehmer stehen bei der Übergabe über 0,85 m auseinander, ihre Hände griffen daneben |
 
 ## Kommt noch
 

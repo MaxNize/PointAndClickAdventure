@@ -6,6 +6,7 @@ import { MathUtils, Vector3 } from "three";
 import type { WorldState } from "@engine/core/state/conditions.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { FigureSpec as RigSpec } from "./characterRig.ts";
+import type { OnPlant } from "./feet.ts";
 import { clampTurn, yawTo } from "./follow.ts";
 import { createGait } from "./gait.ts";
 import { createRigFigure } from "./rigFigure.ts";
@@ -15,6 +16,9 @@ export type FigureMotion = { /** m/s */ speed: number; /** Winkel bis zur gewün
 
 /** Was eine Figur gerade statt `idle` oder `talk` zeigt (`actors` in world3d) */
 export type ActorClips = { idle?: string | undefined; talk?: string | undefined };
+
+/** `on`: Die Figur zeigt den Clip gerade, `time` ist seine Stelle in Sekunden. */
+export type ClipAt = { on: boolean; time: number };
 
 export type FigureModel = {
   /** Ursprung zwischen den Füßen, blickt nach +Z */
@@ -36,8 +40,12 @@ export type FigureModel = {
   sync?(state: WorldState, snap: boolean): void;
   /** Aufrufen, wenn `root` an seinem Platz steht */
   update(dtSec: number, motion: FigureMotion): void;
+  /** Stelle eines Clips, siehe `ActorView` */
+  clipAt?(clip: string): ClipAt | undefined;
   /** Fuß setzt auf */
   onStep?: (foot: "l" | "r") => void;
+  /** Sohle liegt ganz auf, mit ihrem Ort in der Welt (feet.ts). Der Graukasten meldet nichts. */
+  onPlant?: OnPlant;
 };
 
 /** Maße in Metern und Strecke je Schrittzyklus */

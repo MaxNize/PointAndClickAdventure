@@ -55,13 +55,14 @@ function tidy({ group, targets }: StageRoom) {
 }
 
 function build(ctx: WorldContext, room: StageRoom): Forecourt {
-  const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade();
+  const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade((ctx.renderer as { backend?: { isWebGLBackend?: boolean } }).backend?.isWebGLBackend === true);
   const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap() }, soil = createSoil(air, maps);
   const material = landMaterial(air, shade, soil, maps.face), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome(), wayside(), distance()].map((g) => new Mesh(g, material)), sky = meshes[3]!, spires = createSpires(material);
   meshes.push(spires.mesh);
   const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
   let time = 0, far = NEAR_FAR;
   sky.frustumCulled = false;
+  tidy(room); // kann werfen, also bevor die Szene unten den Haken bekommt
   // Erst kurz vor dem Zeichnen, denn Bildstimmung und Figurenlicht schreiben ihre Werte in jedem Bild nach dieser Szene.
   const { controls } = ctx.pipeline, before = ctx.scene.onBeforeRender;
   let undo: (() => void) | undefined;
@@ -72,7 +73,6 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
     if (undo) { controls.aoStrength.value = 0; controls.vignette.value = 0.3; }
     before(...args);
   };
-  tidy(room);
   room.group.add(...meshes, grass.group);
   lantern?.traverse((o) => { o.userData.glow = 1.6; });
   ctx.scene.background = dusk.set(0x120b10);
@@ -114,7 +114,7 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
   };
   current = scene;
   reach();
-  scene.update(0);
+  try { scene.update(0); } catch (e) { scene.dispose(); throw e; }
   return scene;
 }
 

@@ -14,6 +14,7 @@ import { installIcons } from "./ui/icons.ts";
 import { titleGate } from "./ui/title/gate.ts";
 import { Title } from "./ui/title/Title.tsx";
 import "./ui/game3d.css";
+import "./ui/sceneText.css";
 
 installPlayArea(document.documentElement);
 const root = document.getElementById("root");

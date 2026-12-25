@@ -19,6 +19,22 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |
 | `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |
 
+## Gerüst
+
+`npm run neu`, Anleitung im [Handbuch](../handbuch/11-geruest.md). Bei jedem dieser Codes ist nichts angelegt.
+
+| Code | Bedeutung |
+|---|---|
+| `scaffold.usage` | Art oder ID fehlt, oder ein Schalter ist unbekannt oder passt nicht zur Art |
+| `scaffold.kind-unknown` | Diese Art gibt es nicht, erlaubt sind `raum`, `figur` und `gegenstand` |
+| `scaffold.id-invalid` | Die ID hat etwas anderes als Kleinbuchstaben, Ziffern und Bindestrich |
+| `scaffold.exists` | Ordner oder Datei gibt es schon, auch in einem anderen Spiel. Das Gerüst überschreibt nichts |
+| `scaffold.size-invalid` | `--groesse` fehlt, ist kein Maß oder liegt außerhalb der Grenzen |
+| `scaffold.room-unknown` | Den Raum hinter `--tuer` oder `--raum` gibt es in diesem Spiel nicht |
+| `scaffold.no-wall` | Im Nachbarraum ist keine Wand frei, hinter der der neue Raum Platz hat |
+| `scaffold.no-place` | Im Raum ist kein Platz für Figur oder Gegenstand frei |
+| `scaffold.template-missing` | Die unbekannte Person fehlt, aus ihr entsteht jede neue Figur |
+
 ## Eigene Lieferung im Figurenraum
 
 Der Figurenraum zeigt zu jedem Code einen Satz für Creative (`src/figurenraum/lieferungTexte.ts`), auch zu denen mit `figure.`.
@@ -43,7 +59,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown`, `actors.room-twice` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar, oder ihr Raum steht schon |
 | `light.load-failed`, `light.file-broken`, `light.file-used`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt, für einen zweiten Besuch nicht neu geladen oder passt nicht zu einem Asset |
 | `bake.layers-full` | Der Raum hat mehr als 32 Lichtschichten. Schalter zusammenlegen |
-| `render.keep-off` | Eine neue Fassung von three hat ihr Inneres geändert: Räume stocken beim Wiederkommen, sonst läuft alles (`src/render/keepPrograms.ts`) |
+| `render.keep-off`, `render.drop-off` | Eine neue Fassung von three hat ihr Inneres geändert, sonst läuft alles. `keep-off`: Räume stocken beim Wiederkommen (`src/render/keepPrograms.ts`). `drop-off`: Gegangene Räume bleiben im Speicher (`src/render/dropLists.ts`) |
 | `light.node-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe oder Hauptlicht fehlt, oder Lampen fielen weg |
 | `effects.unknown`, `effects.node-missing` | Effekt oder sein Knoten fehlt |
 | `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |
@@ -51,7 +67,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `items.empty`, `items.draw-failed` | Bild eines Gegenstands lässt sich nicht zeichnen |
 | `gfx.filter-changed`, `gfx.filter-failed`, `gfx.switch-failed`, `shadow.cache-off`, `ui.warm-up-failed`, `warmup.failed` | Teil der Grafik schaltet nicht um, fällt aus oder ließ sich nicht vorbereiten und stockt beim ersten Zeigen |
 | `app.root-missing`, `title.opening-failed`, `feature.invalid` | Teil der Seite startet nicht |
-| `feature.room-failed`, `feature.leave-failed`, `feature.room-twice` | Ein Paket scheitert an einem Raum, der Raum läuft ohne es. Oder es gibt ihn nicht sauber her, dann hält es ihn vielleicht im Speicher fest. Oder derselbe Raum ist zweimal angemeldet (`src/world/runFeatures.ts`) |
+| `feature.room-failed`, `feature.leave-failed`, `feature.room-twice` | Ein Paket scheitert an einem Raum: Beim Start bricht das Spiel ab, später läuft der Raum ohne das Paket. Oder es gibt ihn nicht sauber her, dann hält es ihn vielleicht im Speicher fest. Oder derselbe Raum ist zweimal angemeldet (`src/world/runFeatures.ts`) |
 
 ## Nur in der Demo
 

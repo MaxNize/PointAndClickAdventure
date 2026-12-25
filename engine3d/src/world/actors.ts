@@ -35,8 +35,7 @@ const MAX_BODY = (50 * Math.PI) / 180;
 type Deps = { host: RuntimeHost; stage: Stage; events: EventBus<SceneEvents>; /** GLB der Spielfiguren und der Räume, die schon stehen */ assets: ReadonlyMap<string, LoadedAsset>; /** Figuren, die man spielen kann. Es beginnt die aus dem Inhalt. */ players: readonly string[]; /** Angaben aus world3d/figuren je Figur */ figures: ReadonlyMap<string, FigureSpec>; nightLook: NightLook; camera: Camera };
 
 export function createActors({ host, stage, events, assets, players, figures, nightLook, camera }: Deps): Actors {
-  const { runtime } = host, { state } = runtime;
-  const root = new Group();
+  const { runtime } = host, { state } = runtime, root = new Group();
   stage.scene.add(root);
   const point = new Vector3(), watched = (at: Vector3) => { const { x, y, z } = point.copy(at).project(camera); return Math.abs(x) < VIEW && Math.abs(y) < VIEW && z < 1; };
   const entries: Entry[] = [], looks = new Set<Known>();
@@ -54,6 +53,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     if (known) looks.add(known);
     stage.prepare(model.root, "shared");
     model.onStep = (foot) => events.emit("footstep", { actor: key, foot, world: model.root.getWorldPosition(new Vector3()) });
+    model.onPlant = (foot, at, yaw) => events.emit("footPlanted", { actor: key, foot, at, yaw });
     return { id, model, who, known, held: holdGeometry(model.root) };
   }
 
@@ -76,9 +76,10 @@ export function createActors({ host, stage, events, assets, players, figures, ni
         if (follow.goTo(pose.position, pose.yaw, { snap })) { show(); model.settle(); }
       },
       setActivity(a) { entry.dress?.(); model.setActivity(a); },
+      home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
-      reach: (v: Vector3) => model.reach?.(v),
+      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip),
       sync: (snap: boolean) => model.sync?.(state, snap),
       wear(next: Body) {
         if (next.model === model) return;
@@ -158,16 +159,15 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     events.on("interactionStarted", ({ target }) => { const at = spotOf(target, "grip"); if (at) player.reach?.(at); }),
   ];
 
-  const settleFigure = (room: RoomPlan, p: NonNullable<RoomPlan["def"]["characters"]>[number]) => {
-    const key = `figur-${p.character}`, here = room.id === state.room, e = find(key, room.id);
-    if (!e) return;
-    e.place(standing(room, (here && state.figures.get(key)) || p), { snap: true });
-    e.setActivity(here ? actorActivity(state, key) : "idle");
+  const homeOf = (room: RoomPlan, id: string) => standing(room, (room.id === state.room && state.figures.get(`figur-${id}`)) || room.def.characters!.find((c) => c.character === id)!);
+  const settle = (e: Entry) => {
+    e.place(e.home!(), { snap: true });
+    e.setActivity(e.room === state.room ? actorActivity(state, e.key) : "idle");
     e.meet?.(true);
   };
   const reset: Actors["reset"] = (id, { player: withPlayer = false } = {}) => {
     const room = stage.plan(id);
-    for (const p of room.def.characters ?? []) settleFigure(room, p);
+    for (const e of entries) if (e.room === id && e.home) settle(e);
     if (!withPlayer) return;
     player.place(standing(room, state.player), { snap: withPlayer !== "walked" });
     player.setActivity(actorActivity(state, PLAYER));
