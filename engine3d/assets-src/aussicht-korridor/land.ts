@@ -107,10 +107,10 @@ function glasshouse(b: Brush, hour: Hour): void {
   p.shape([[cx - 0.05, y + size * 0.9 + 0.12], [cx + 0.05, y + size * 0.9 + 0.12], [cx, y + size * 0.9 + 0.3]], r - 0.04, dark);
 }
 
-/** Dächer unter den Fenstern und ein Vogelschwarm. Zu den Seiten hin nur für schräge Blicke. */
+/** Dächer unter den Fenstern und ein Vogelschwarm. Zu den Seiten hin nur für schräge Blicke, rechts höchstens bis 7: Dahinter liegt das Zimmer. */
 function roofs(kit: Kit, b: Brush, hour: Hour): void {
   const { p, dark, soft, rim } = b, random = kit.rng("daecher-korridor");
-  for (const [x0, x1, y0, y1, r] of [[-3.9, -2.75, 1.3, 1.12, 10], [-2.75, -1.9, 1.12, 1.34, 10.2], [-1.9, 0.6, 1.2, 1.28, 11], [0.6, 2.4, 1.3, 1.16, 11], [2.4, 4.6, 1.24, 1.42, 10], [-6.5, -3.9, 1.8, 1.34, 12], [4.6, 7.5, 1.3, 1.9, 12]] as const) {
+  for (const [x0, x1, y0, y1, r] of [[-3.9, -2.75, 1.3, 1.12, 10], [-2.75, -1.9, 1.12, 1.34, 10.2], [-1.9, 0.6, 1.2, 1.28, 11], [0.6, 2.4, 1.3, 1.16, 11], [2.4, 4.6, 1.24, 1.42, 10], [-6.5, -3.9, 1.8, 1.34, 12], [4.6, 7, 1.3, 1.8, 12]] as const) {
     p.shape([[x0, -6], [x1, -6], [x1, y1], [x0, y0]], r, dark);
     p.shape([[x0, y0], [x1, y1], [x1, y1 + 0.009], [x0, y0 + 0.009]], r - 0.02, rim);
   }
