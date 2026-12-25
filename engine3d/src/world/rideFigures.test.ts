@@ -1,4 +1,4 @@
-// Türfahrten beider Spiele, Bild für Bild wie im Spiel (FA-E-31): Die Kamera hält Abstand zu jedem, der dasteht, und niemand füllt das Bild.
+// Türfahrten beider Spiele, Bild für Bild wie im Spiel (FA-E-31): Kamera und Spielfigur halten Abstand zu jedem, der dasteht, und niemand füllt das Bild.
 // Neue Türen und Figuren kommen von selbst dazu. Mit und ohne die Szene, die im neuen Raum wartet.
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
@@ -12,6 +12,8 @@ const STEP = 1 / 60;
 const MIN_FIGURE = 0.9, MOST_SHARE = 0.25;
 /** Abstand (m) zur eigenen Figur, auch wenn sie geht: Sie weicht aus, und neben mancher Tür steht gleich eine Säule. */
 const MIN_OWN = 0.7;
+/** So weit (m) geht die Spielfigur an anderen vorbei, außer sie steht vor der Tür oder an ihrem Platz schon näher. */
+const MIN_BERTH = 0.75;
 /** Umriss einer stehenden Figur (m, reichlich): Rock, Schultern, Kopf */
 const SHAPE = [[-0.3, 0], [0.3, 0], [0.24, 1.38], [0.12, 1.45], [0.12, 1.72], [-0.12, 1.72], [-0.12, 1.45], [-0.24, 1.38]] as const;
 /** Bildpunkte je Seite, an denen gezählt wird */
@@ -87,13 +89,34 @@ function seen({ actors, camera }: ReturnType<typeof standing>, { content, from, 
     return [{ who, room, distance: Math.hypot(at.x - camera.position.x, at.z - camera.position.z), part: share(at, camera) }];
   }));
 }
+/** Abstände der Spielfigur zu jedem, der zu sehen ist */
+const besides = ({ actors }: ReturnType<typeof standing>, { content, from, to }: Way) => {
+  const own = actors.view("player")!.root.position;
+  return [...content.characters.keys()].flatMap((id) => [from, to].flatMap((room) => { const root = actors.view(`figur-${id}`, room)?.root; return root?.visible ? [{ key: `figur-${id} in ${room}`, distance: Math.hypot(root.position.x - own.x, root.position.z - own.z) }] : []; }));
+};
+/** Wie nah die Spielfigur jemandem kam, näher als vor der Tür und an ihrem Platz. `Infinity`, wenn sie überall Abstand hielt */
+function closest(tracks: Track): Worst {
+  let worst: Worst = { value: Infinity, where: "" };
+  for (const [key, track] of tracks) {
+    const least = track.reduce((a, b) => (b.distance < a.distance ? b : a)), ends = Math.min(track[0]!.distance, track.at(-1)!.distance);
+    if (least.distance < Math.min(MIN_BERTH, ends - 0.02) && least.distance < worst.value) worst = { value: least.distance, where: `${key} bei ${least.sec.toFixed(1)} s` };
+  }
+  return worst;
+}
+type Track = Map<string, { distance: number; sec: number }[]>;
+/** Merkt sich, wie weit die Spielfigur in diesem Bild von jedem weg ist. */
+function follow(tracks: Track, near: ReturnType<typeof besides>, sec: number) {
+  for (const { key, distance } of near) { if (!tracks.has(key)) tracks.set(key, []); tracks.get(key)!.push({ distance, sec }); }
+}
 /** Kleinster Abstand und größter Anteil am Bild über die ganze Fahrt */
-function ride(t: TestContext, way: Way, flags: readonly string[], fresh: boolean): { near: Worst; own: Worst; big: Worst } {
+function ride(t: TestContext, way: Way, flags: readonly string[], fresh: boolean): { near: Worst; own: Worst; big: Worst; /** Spielfigur zu nah an jemandem */ walk: Worst } {
   const game = standing(t, way, flags, fresh);
   let near: Worst = { value: Infinity, where: "" }, own = near, big: Worst = { value: 0, where: "" }, sec = 0;
+  const tracks = new Map() as Track;
   for (; game.travel.active && sec < 20; sec += STEP) {
     game.frame(STEP);
     if (!game.travel.active) break; // danach führt die Regie
+    follow(tracks, besides(game, way), sec);
     for (const { who, room, distance, part } of seen(game, way)) {
       const where = `${who} in ${room} bei ${sec.toFixed(1)} s`;
       if (who === "player") own = distance < own.value ? { value: distance, where } : own;
@@ -102,15 +125,16 @@ function ride(t: TestContext, way: Way, flags: readonly string[], fresh: boolean
     }
   }
   assert.ok(sec > 5 && sec < 20, `die Fahrt dauert ${sec.toFixed(1)} s`);
-  return { near, own, big };
+  return { near, own, big, walk: closest(tracks) };
 }
 
 for (const way of DOORS) for (const [story, flags] of Object.entries(STORIES[way.name])) for (const fresh of [false, true]) {
-  test(`FA-E-31: ${way.name}: ${way.from} → ${way.to}, ${story}${fresh ? ", zum ersten Mal" : ""}: Die Kamera hält ${MIN_FIGURE} m Abstand zu jedem, und niemand füllt ein Viertel des Bildes`, (t) => {
-    const { near, own, big } = ride(t, way, flags, fresh);
+  test(`FA-E-31: ${way.name}: ${way.from} → ${way.to}, ${story}${fresh ? ", zum ersten Mal" : ""}: Die Kamera hält ${MIN_FIGURE} m Abstand zu jedem, die Spielfigur ${MIN_BERTH} m, und niemand füllt ein Viertel des Bildes`, (t) => {
+    const { near, own, big, walk } = ride(t, way, flags, fresh);
     t.diagnostic(`${near.value.toFixed(2)} m zu ${near.where}, ${own.value.toFixed(2)} m zu ${own.where}, ${(big.value * 100).toFixed(0)} % ${big.where}`);
     assert.ok(near.value >= MIN_FIGURE, `${near.value.toFixed(2)} m zu ${near.where}`);
     assert.ok(own.value >= MIN_OWN, `${own.value.toFixed(2)} m zu ${own.where}`);
+    assert.equal(walk.value, Infinity, `die Spielfigur geht ${walk.value.toFixed(2)} m an ${walk.where} vorbei`);
     assert.ok(big.value <= MOST_SHARE, `${(big.value * 100).toFixed(0)} % des Bildes: ${big.where}`);
   });
 }
