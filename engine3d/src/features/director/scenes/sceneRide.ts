@@ -1,0 +1,111 @@
+// Kamera, Belichtung und Balken der Szenen am Pult (FA-E-41): ein Platz über alle Szenen, die ohne Pause aufeinander folgen. Gerechnet wird
+// in Metern des Raums wie in der Prüfung, erst das fertige Bild kommt in die Welt. Die Zeit ist die Uhr des Spielkerns.
+import { Vector3 } from "three";
+import type { RoomPlan } from "../../../world/stageTypes.ts";
+import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
+import { curveAt } from "../../../world/sceneSchema.ts";
+import type { CameraGoal } from "../../../world/viewCamera.ts";
+import type { Claim, Desk, Shot } from "../desk.ts";
+import type { V3 } from "../track.ts";
+import { backSec } from "./back.ts";
+import { liveShots } from "./checkCalm.ts";
+import { valueAt } from "./curve.ts";
+import { shotStarts } from "./flow.ts";
+import { createGlide, near, poseOf, viewOf, type Glide, type View } from "./glide.ts";
+import { compileShot, lengthOf } from "./track.ts";
+import type { Part } from "./turns.ts";
+
+type Look = "exposure" | "letterbox";
+type Place = Pick<RoomPlan, "frame" | "world">;
+type Seat = { claim: Claim; glide: Glide; place: Place; part: Part; /** Uhr des Kerns, bei der die Kamera begann (ms) */ zero: number; /** letzte gezeigte Einstellung der Szene */ shown: number; /** Wert, bis die Szene eine eigene Kurve dafür hat */ before: Record<Look, () => number> };
+
+const toWorld = ({ frame }: Place, [x, y, z]: V3) => frame.toWorld([x / METERS_PER_UNIT, z / METERS_PER_UNIT], y);
+const toRoom = ({ frame, world }: Place, v: Vector3): V3 => { const [x, y] = frame.toPlan(v); return [x * METERS_PER_UNIT, v.y - world.frame.position[1], y * METERS_PER_UNIT]; };
+/** Bild der Welt als Ansicht in Metern des Raums */
+export function viewIn(place: Place, { position, target, fov, blur = 0, focus }: Shot): View {
+  const view = viewOf(toRoom(place, position), toRoom(place, target), fov, blur);
+  return focus ? { ...view, sharp: Math.max(0.3, position.distanceTo(focus)) } : view;
+}
+/** Dieselbe Ansicht, ohne Sprung im Schwenkwinkel, wenn sie über die volle Drehung läuft */
+function steady(at: (t: number) => View): (t: number) => View {
+  let yaw: number | undefined;
+  return (t) => { const v = at(t), kept = near(v, yaw ?? v.yaw); yaw = kept.yaw; return kept; };
+}
+
+export type SceneRide = {
+  /** Eine Szene kommt ins Bild. `joins`: Sie schließt an die vorige an, deren Bild steht noch. Sonst wächst sie über das, was gerade zu sehen ist. */
+  begin(part: Part, place: Place, joins: boolean): void;
+  /** Einstellungen, deren Beginn erreicht ist */
+  update(): void;
+  /** Endstand der Szene, auch wenn sie nicht so weit kam */
+  rest(): void;
+  /** Zurück zur Folgekamera, `cut` ohne Fahrt */
+  release(cut: boolean): void;
+  /** Das Pult hat den Platz schon geräumt. */
+  reset(): void;
+  readonly held: boolean;
+};
+
+/** `clock`: Uhr des Kerns (ms). `home`: Bild der Folgekamera. `calm`: „Bewegung verringern“, dann ist jeder Übergang ein Schnitt und jede Einstellung steht. */
+export function createSceneRide(desk: Desk, clock: () => number, home: () => CameraGoal, calm: () => boolean): SceneRide {
+  let seat: Seat | undefined;
+  const ridden = ({ zero }: Seat) => (clock() - zero) / 1000;
+  const look = ({ part: { scene, anchors }, before }: Seat, name: Look, t: number): number => {
+    const curve = scene.look?.[name];
+    if (!curve) return before[name]();
+    const { mark, keys } = curveAt(curve), from = anchors.timeOf(mark);
+    return from === undefined || t < from ? before[name]() : valueAt(keys, t - from);
+  };
+  const shotOf = (s: Seat, view: View, t: number): Shot => {
+    const { position, target, fov, blur } = poseOf(view), goal = toWorld(s.place, target);
+    return { position: toWorld(s.place, position), target: goal, focus: goal, fov, blur, exposure: look(s, "exposure", t), letterbox: look(s, "letterbox", t) };
+  };
+  const picture = (s: Seat) => () => shotOf(s, s.glide.viewAt(ridden(s)), s.part.time());
+  const compile = ({ part, place }: Seat, i: number) => compileShot(part.scene.shots[i]!, place, steady(() => viewIn(place, home())));
+
+  function join(s: Seat, part: Part): void {
+    // Hatte die vorige Szene eine Kurve, bleibt deren Wert stehen.
+    const kept = (name: Look) => { const own = s.part.scene.look?.[name], value = look(s, name, s.part.time()); return own ? () => value : s.before[name]; };
+    s.before = { exposure: kept("exposure"), letterbox: kept("letterbox") };
+    s.part = part;
+    s.shown = -1;
+  }
+  return {
+    get held() { return seat !== undefined; },
+    begin(part, place, joins) {
+      if (seat && joins) return join(seat, part);
+      seat?.claim.release(0);
+      // Was darunter läuft, etwa die Rückfahrt von der vorigen Szene, bewegt sich weiter, während die Szene darüber wächst.
+      const claim = desk.claim("szene", 20), zero = part.begin, now = () => (clock() - zero) / 1000;
+      const s: Seat = { claim, place, part, zero, shown: -1, glide: createGlide(steady((t) => viewIn(place, claim.under(t - now())))), before: { exposure: () => claim.under().exposure, letterbox: () => claim.under().letterbox } };
+      seat = s;
+      claim.cut(picture(s));
+    },
+    update() {
+      if (!seat) return;
+      const s = seat, { scene, anchors, begin } = s.part, t = s.part.time(), offset = (begin - s.zero) / 1000;
+      const starts = shotStarts(scene, anchors.timeOf).map((start) => (start !== undefined && start <= t ? start : undefined));
+      for (const { i, start } of liveShots(starts)) {
+        if (i <= s.shown) continue;
+        const shot = scene.shots[i]!, at = compile(s, i), still = calm();
+        s.glide.go(offset + start, still ? () => at(lengthOf(shot)) : at, still || shot.how === "schnitt" ? 0 : shot.sec);
+        s.shown = i;
+      }
+    },
+    rest() {
+      if (!seat) return;
+      const s = seat, { scene } = s.part, last = scene.shots.length - 1, at = compile(s, last);
+      const end = (name: Look) => { const curve = scene.look?.[name]; return curve ? curveAt(curve).keys.at(-1)![1] : s.before[name](); };
+      s.claim.cut(() => ({ ...shotOf(s, at(lengthOf(scene.shots[last]!)), 0), exposure: end("exposure"), letterbox: end("letterbox") }));
+    },
+    release(cut) {
+      if (!seat) return;
+      const s = seat, { back } = s.part.scene, from = (t: number) => s.glide.viewAt(ridden(s) + t);
+      seat = undefined;
+      const sec = cut || calm() ? 0 : typeof back === "number" ? back : backSec(from, viewIn(s.place, home()));
+      // Klickt sich jemand mitten im Gleiten heraus, läuft das alte Bild unter der Rückfahrt aus, statt stehen zu bleiben.
+      s.claim.release(sec, picture(s));
+    },
+    reset() { seat = undefined; },
+  };
+}

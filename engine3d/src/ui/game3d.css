@@ -10,3 +10,5 @@
 
 /* Eröffnung (features/director/openingGuard.ts): nur das Bild. Die Leistungsanzeige bleibt, sie misst gerade dort. */
 :root[data-hide-ui] main.game3d > :not(.room, dialog, .leistung) { visibility: hidden; }
+/* Szene mit `ui: false` (features/director/scenes/player.ts): Sprechblasen und Antworten bleiben. */
+:root[data-scene-no-ui] main.game3d :is(.toolbar, .help-button, .inventory) { visibility: hidden; }

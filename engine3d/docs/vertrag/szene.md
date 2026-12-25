@@ -11,7 +11,7 @@ Ohne Bild läuft die Sequenz in der Kamera des Raums. Dafür musst du nichts tun
 
 ## Stand
 
-Heute gibt es das Format und seine Prüfung (Schritt `room3d`). **Das Spiel zeigt `szenen.json` noch nicht**, das folgt mit FA-E-41. Bis dahin stehen vorhandene Bilder in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
+Das Spiel zeigt `shots`, `look`, `marks`, `ui` und `back`. **Bausteine (`plays`) und Übergaben (`gives`) prüft es nur, zu sehen sind sie noch nicht**, das folgt mit FA-E-41. Vorhandene Bilder stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
 
 ## Beispiel zum Abschreiben
 
@@ -60,6 +60,12 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 - `how`: `"gleiten"` (Vorgabe) oder `"schnitt"`. `sec`: Dauer des Gleitens. Ohne Angabe rechnet die Engine sie aus Weg und Drehung, mindestens 2,8 s.
 - `mark` und `after`: Beginn, `after` Sekunden nach der Marke. Ohne Marke zählt `after` ab Beginn der vorigen Einstellung.
 - Es gilt immer die **letzte** Einstellung, deren Beginn erreicht ist. Klickt jemand schnell weiter, entfallen überholte.
+
+## Zeit und Raumwechsel
+
+- Im Menü steht die Szene. Folgt die nächste innerhalb von 0,25 s, wächst ihr Bild über das alte, `exposure` und `letterbox` bleiben, bis sie eine eigene Kurve hat.
+- Beginnt im neuen Raum gleich eine Szene, nimm für den Übergang `schnitt`: Das erste Bild gehört dann ihr. Bei einer Blende ist zuerst die normale Kamera zu sehen.
+- Mit „Bewegung verringern“ steht jede Einstellung auf ihrem letzten Punkt, und jeder Übergang ist ein Schnitt.
 
 ## Marken
 

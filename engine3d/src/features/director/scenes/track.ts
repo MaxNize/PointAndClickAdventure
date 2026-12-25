@@ -26,7 +26,7 @@ function curve(points: readonly PathPoint[]): (t: number) => View {
  * Bild der Einstellung `t` Sekunden nach ihrem Beginn. `standard` liefert das Bild der Folgekamera in Metern des Raums, jedes Mal neu,
  * denn sie folgt der Spielfigur. Eine Ansicht, die es nicht gibt, meldet vorher die Prüfung.
  */
-export function compileShot({ path }: { path: ShotPath }, { world }: { world: Pick<Room3D, "cameras"> }, standard: () => View): (t: number) => View {
+export function compileShot({ path }: { path: ShotPath }, { world }: { world: Pick<Room3D, "cameras"> }, standard: (t: number) => View): (t: number) => View {
   if (path === "standard") return standard;
   if (typeof path === "string") {
     const camera = world.cameras[path];
