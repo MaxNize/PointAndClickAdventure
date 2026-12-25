@@ -25,13 +25,13 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 
 | Datei | Inhalt | bei der nächsten Figur |
 |---|---|---|
-| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und `withCape`, dann `clips = source.clips` |
+| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und ohne Umhang `withWrap`, dann `clips = source.clips` |
 | `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
 | `density.ts` | `PLAN`: Grenze, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
 | `hair.ts`, `locks.ts` | wie eine Strähne fällt, und welche es gibt | Gerüst übernehmen, Frisur neu |
 | `braid.ts`, `cape.ts`, `skirt.ts`, `legs.ts` | Kranz und Schmuck, Umhang mit Borte, Kellerfalten, Strümpfe und Knopfstiefel | als Beispiel |
-| `capeMotion.ts` | Umhang über erhobenem Arm: Gewichte aus Höhe und Winkel, die Ansätze der Tuchbahnen drehen je Clip mit dem Oberarm. Kein Stoff hängt mit Gewichten am Arm selbst, sonst schrumpft er | Nur für Figuren mit Umhang: Ohne die Gelenke `umhang_N` bricht der Bau ab. Sonst `LANES`, `liftOf` anpassen, `withCape` vor `bindFigure` aufrufen |
+| `capeMotion.ts` | sagt nur, was ihr Umhang ist: Fläche, Winkel der sechs Bahnen, ab welcher Höhe er mitgeht, was darunter steckt. Die Rechnung steht im Baustein `wrap.ts`, siehe [Umhang](#umhang) | Nur für Figuren mit Umhang: Fläche und Zahlen anpassen |
 | `density.test.ts` | hält die Grenze fest | Zahlen anpassen |
 
 `rock.ts`, `griff.ts` und `loeschen.ts` gehören zu Reginas eigener Bewegung und nicht zum Stil.
@@ -61,6 +61,9 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `data.ts` | zweite UV und Tangente ins Netz (`addData`), sauberes Glas (`clearGlass`) |
 | `density.ts` | kürzt je Teil (`thinned`), bricht über der Grenze ab (`counted`) |
 | `smile.ts` | [lächelnde Augen](#lächelnde-augen): Bogen und seine Spuren |
+| `wrap.ts` | [Umhang](#umhang) über bewegten Armen: Gewichte (`wrapSkin`) und Spuren für jeden Clip (`withWrap`) |
+| `drape.ts`, `limbs.ts`, `touch.ts` | darunter: Ruhelage des Tuchs, Arme und Rumpf als Hindernis, Berührung mit dem Ärmel |
+| `pierce.ts` | misst für Tests, ob ein Ärmel durch das Tuch sticht (`createPierce`) |
 | `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
 
 Bausteine nur ergänzen. Nach jeder Änderung Vita und Regina neu bauen und vergleichen.
@@ -102,6 +105,22 @@ So bekommt es die nächste Figur (`assets-src/kit/figur/smile.ts`), in dieser Re
 - **Zwei Gelenke mehr** zählen zur Obergrenze der Figur ([Vertrag](vertrag/figur.md#skelett)). Bei Vita sind es jetzt 89 von 90.
 - **Im Spiel** stellt `src/world/blink.ts` das Auge nach dem neuen Gelenk. Ein fremder Betrachter der GLB zeigt den Bogen deshalb schmaler.
 - Der Schein im Gesicht sinkt dabei auf 30 % (`SMILE_LIGHT`).
+
+## Umhang
+
+Ein Umhang liegt auf Schulter und Oberarm, in jeder Haltung: Hand in der Hüfte, Winken, Jubeln, Beugen. Die Lieferung gibt ihm nur starre Bahnen aus Gelenken (`umhang_0` bis `umhang_5`). `wrap.ts` sucht für jedes Bild jedes Clips, wie diese Bahnen liegen müssen, damit das Tuch auf dem Arm aufliegt, seine Länge behält und sonst fällt wie entworfen. Das geschieht beim Bau, im Spiel laufen fertige Spuren.
+
+So bekommt es die nächste Figur mit Umhang:
+
+1. Die Fläche des Tuchs als Formel (`Surface`): `u` von einer Öffnung vorn rundum zur anderen, `v` vom Hals zum Saum. Borte und Futter liegen auf derselben Fläche.
+2. Eine Angabe `Wrap` wie `CAPE` in Reginas `capeMotion.ts`. `lanes` verteilt die Bahnen: je Seite eine vorn, eine über dem Arm, eine hinten. `falls` beginnt am Kragen und endet auf halber Höhe. Beginnt es tiefer, drückt ein erhobener Arm an der Schulter durch.
+3. `net.part([], wrapSkin(CAPE, bone))` für jedes Netz des Umhangs, `withWrap(source, parts, CAPE)` für die Clips. Beides vor `bindFigure`.
+4. Ein Test wie `capeMotion.test.ts`. Er misst, wie weit Punkte des Ärmels vor dem Tuch liegen.
+
+- **Kein Stoff hängt mit Gewichten am Arm.** Zwei weit verdrehte Knochen mischen sich zu einem Wulst, der Saum schrumpft.
+- **Die Arme fahren beim Rechnen in kleinen Schritten aus der Ruhe in ihre Haltung** und nehmen das Tuch mit. Dieselbe Haltung ergibt so immer dieselbe Lage, und Schleifen schließen sich.
+- **Hängende Arme bewegen das Tuch nicht.** Dort bleibt der Entwurf, wie er ist.
+- Der Umhang wird mit abgespreiztem Arm breiter: `maxWidth` in den Angaben nachziehen.
 
 ## Was das Modell mitbringen muss
 

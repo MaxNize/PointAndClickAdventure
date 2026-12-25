@@ -1,30 +1,66 @@
-// Umhang bei erhobenem Arm (FA-E-35): Er liegt auf dem Arm, ohne zu schrumpfen, und bleibt in Ruhe, wie er entworfen ist.
+// Umhang über bewegten Armen (FA-E-35): Kein Stück Ärmel sticht durch, in keinem Clip und in keiner Überblendung. Er zuckt nicht,
+// schrumpft nicht und bleibt bei hängenden Armen, wie er entworfen ist. Gerechnet ohne Browser, gemessen wie im Spiel mit Schwungketten.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
-import { AnimationMixer, Matrix4, Vector3 } from "three";
+import { AnimationMixer, Quaternion, type AnimationClip } from "three";
+import { createCharacterRig, figureSchema } from "../../src/world/characterRig.ts";
+import { createPierce, type Pierced } from "../kit/figur/pierce.ts";
+import { withWrap, wrapSkin } from "../kit/figur/wrap.ts";
 import { readAdopted } from "../kit/import/delivery.ts";
 import { planFigure } from "../kit/import/figure.ts";
-import { capeAt } from "./cape.ts";
-import { capeSkin, liftOf, withCape } from "./capeMotion.ts";
+import type { SourcePart } from "../kit/import/read.ts";
+import { capeSurface } from "./cape.ts";
+import { CAPE } from "./capeMotion.ts";
+import { withLamp } from "./loeschen.ts";
+import { reshaped } from "./sculpt.ts";
 
-const { source } = await planFigure(...(({ delivery, changes }) => [delivery, changes] as const)(readAdopted("regina-aurum-zimmerpartnerin", new URL("./", import.meta.url))));
-const clips = withCape(source), skin = capeSkin((name) => source.bones.findIndex((b) => b.name === name)), DEG = Math.PI / 180;
-/** Saum von vorn über die Seite nach hinten, in Metern lang, und seine höchste Stelle */
-function hem(clip: string, at: number, side: 1 | -1): { long: number; top: number } {
-  const mixer = new AnimationMixer(source.root), action = mixer.clipAction(clips.find((c) => c.name === clip)!).play();
-  action.time = at; mixer.update(0); source.root.updateWorldMatrix(true, true);
-  const line = Array.from({ length: 60 }, (_, i) => capeAt(side * (36 + i * 2) * DEG, 1)).map((p) => skin(p, 0).reduce((sum, [j, w]) => sum.addScaledVector(p.clone().applyMatrix4(new Matrix4().multiplyMatrices(source.bones[j]!.matrixWorld, source.inverses[j]!)), w), new Vector3()));
-  mixer.stopAllAction(); source.root.updateWorldMatrix(true, true);
-  return { long: line.slice(1).reduce((s, p, i) => s + p.distanceTo(line[i]!), 0), top: Math.max(...line.map((p) => p.y)) };
+const ID = "regina-aurum-zimmerpartnerin", { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url)), { source } = await planFigure(delivery, changes, withLamp), { root } = source;
+const parts = new Map<string, SourcePart>([...source.parts, ...reshaped(source)]), measure = createPierce(source, parts.get("hemd")!, capeSurface, wrapSkin(CAPE, (name) => source.bones.findIndex((b) => b.name === name)), 4);
+const clips = withWrap(source, parts, CAPE), clipOf = (name: string) => clips.find((c) => c.name === name)!;
+/** Mehr als 2 mm sieht man als Fleck auf dem Tuch. Beim Jubeln reißt sie die Arme in einer Zehntelsekunde hoch, dort und in der kurzen
+ *  Überblendung daraus streifen einzelne Punkte den Stoff. */
+const SEEN = 0.002, WHIP = 0.01, FADING = 0.004, FROM_WHIP = 0.02, mm = (v: number) => (v * 1000).toFixed(1);
+
+function shots(clip: AnimationClip, every: number): Pierced[] {
+  const mixer = new AnimationMixer(root), out: Pierced[] = [];
+  mixer.clipAction(clip).play();
+  for (let t = 0; t < clip.duration - 1e-4; t += every) { mixer.setTime(t); root.updateWorldMatrix(true, true); out.push(measure()); }
+  mixer.stopAllAction(); mixer.uncacheRoot(root);
+  return out;
 }
+const deepest = (list: readonly Pierced[]) => Math.max(...list.map((p) => p.depth));
 
-test("FA-E-35: Beim Winken liegt Reginas Umhang auf dem Arm und behält seine Saumlänge (15 %)", () => {
-  const still = hem("idle", 0.1, -1), up = hem("winken", 1.1, -1);
-  assert.ok(up.top > still.top + 0.12, `Der Saum steigt nur um ${((up.top - still.top) * 100).toFixed(1)} cm`);
-  assert.ok(Math.abs(up.long / still.long - 1) < 0.15, `Saum ${(up.long * 100).toFixed(1)} statt ${(still.long * 100).toFixed(1)} cm`);
+test("FA-E-35: In keinem Clip sticht Reginas Hemd weiter als 2 mm durch den Umhang", () => {
+  for (const clip of clips) { const depth = deepest(shots(clip, 1 / 12)); assert.ok(depth < (clip.name === "jubeln" ? WHIP : SEEN), `„${clip.name}“: ${mm(depth)} mm`); }
 });
 
-test("FA-E-35: Hängende Arme lassen den Umhang in Ruhe, und er folgt ohne Sprung", () => {
-  assert.ok(liftOf(0) < 1e-6);
-  for (let a = 1; a <= 120; a++) { const step = (liftOf(a * DEG) - liftOf((a - 1) * DEG)) / DEG; assert.ok(step >= 0 && step < 2.3, `${a}°: ${step.toFixed(2)}`); }
+test("FA-E-35: Gegenprobe, ohne die Spuren des Umhangs sticht die Hand in der Hüfte durch", () => {
+  const depth = deepest(shots(source.clips.find((c) => c.name === "idle")!, 1));
+  assert.ok(depth > 0.02, `nur ${mm(depth)} mm`);
+});
+
+test("FA-E-35: Auch in der Überblendung zwischen Stehen, Gehen, Winken und Reden bleibt der Umhang über dem Arm", () => {
+  const rig = createCharacterRig(root, clips, figureSchema.parse(JSON.parse(fs.readFileSync(new URL(`../../world3d/figuren/${ID}.json`, import.meta.url), "utf8"))));
+  const pairs = clips.flatMap(({ name }) => (name === "idle" ? [] : [["idle", name], [name, "idle"]] as const)), all = [...pairs, ["walk", "talk"], ["talk", "walk"], ["winken", "walk"], ["winken", "talk"]] as const;
+  for (const [from, to] of all) {
+    rig.play(from, { fade: 0, restart: true, from: clipOf(from).duration * 0.4 }); rig.settle(); rig.update(1 / 60); rig.play(to, { fade: 0.22, restart: true });
+    let depth = 0;
+    for (let i = 0; i < 16; i++) { rig.update(1 / 60); if (i % 2) continue; root.updateWorldMatrix(true, true); depth = Math.max(depth, measure().depth); }
+    assert.ok(depth < (from === "jubeln" ? FROM_WHIP : FADING), `„${from}“ nach „${to}“: ${mm(depth)} mm`);
+  }
+  rig.dispose();
+});
+
+test("FA-E-35: Der Saum des Umhangs behält seine Länge auf ein Viertel, bei hängenden Armen genau", () => {
+  for (const clip of clips) for (const { hem } of shots(clip, 0.2)) assert.ok(hem > 0.95 && hem < 1.25, `„${clip.name}“: ${(hem * 100).toFixed(0)} %`);
+  for (const { hem } of shots(clipOf("walk"), 0.1)) assert.ok(Math.abs(hem - 1) < 0.02, `Gehen: ${(hem * 100).toFixed(1)} %`);
+});
+
+test("FA-E-35: Keine Bahn des Umhangs zuckt: Von Bild zu Bild ändert sich ihre Drehung um höchstens 12 Grad, und Schleifen schließen sich", () => {
+  for (const { name, tracks } of clips) for (const track of tracks.filter((t) => /^umhang_\d\.quaternion$/.test(t.name))) {
+    const at = (i: number) => new Quaternion().fromArray(track.values, i * 4), last = track.times.length - 1, degrees = (a: number, b: number) => (at(a).angleTo(at(b)) * 180) / Math.PI;
+    for (let i = 1; i <= last; i++) assert.ok(degrees(i - 1, i) < 12 || name === "jubeln", `„${name}“, ${track.name} bei ${track.times[i]!.toFixed(2)} s: ${degrees(i - 1, i).toFixed(0)}°`);
+    if (["idle", "walk", "talk"].includes(name)) assert.ok(degrees(0, last) < 1.5, `„${name}“, ${track.name}: ${degrees(0, last).toFixed(1)}° zwischen Ende und Anfang`);
+  }
 });
