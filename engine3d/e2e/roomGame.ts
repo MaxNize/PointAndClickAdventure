@@ -62,7 +62,7 @@ export async function createRoomGame({ first, forceWebGL, keep = true }: { first
   const look: ViewState = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0, sway: NEUTRAL.sway }, travel = createTravel({ host, stage, actors, camera, view, events, ready: () => true, look });
   const pipeline = createPipeline({ renderer, scene, camera, quality: QUALITY.hoch });
   const shafts = createLightShafts(stage, pipeline), contact = createContactLight(stage, pipeline), floorMirror = createFloorMirror(stage, pipeline), highlight = createHighlight({ renderer, camera, pipeline });
-  const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: look, actor: actors.view, baked };
+  const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: look, actor: actors.view, floors: floorMirror, baked };
   const goal = () => lifted(goalAt(stage.active.frame, stage.active.world, [runtime.state.player.x, runtime.state.player.y]), camera.aspect);
   let shown = first, time = 0;
   stage.setActive(first); stage.show([first]); stage.sync(runtime.state, { snap: true });

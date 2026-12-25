@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "wischen-ruhig": { "rpm": 10, "upSec": 0, "downSec": 0 },
+    "wischen": { "rpm": 25, "upSec": 0, "downSec": 0 },
+    "klang-tropfen": { "rpm": 3, "upSec": 0, "downSec": 0 }
+  },
+  "signals": {
+    "klang-tag": { "when": { "not": { "flag": "tag.abend" } }, "drives": [{ "do": "sound", "sound": "akademie" }, { "do": "sound", "sound": "boden-nass" }, { "do": "sound", "sound": "mopp-hin" }, { "do": "sound", "sound": "mopp-zurueck" }, { "do": "sound", "sound": "mopp-ruht" }, { "do": "sound", "sound": "mopp-schwung" }, { "do": "sound", "sound": "wischeimer-tropft" }] },
+    "klang-abend": { "when": { "flag": "tag.abend" }, "drives": [{ "do": "sound", "sound": "nacht" }, { "do": "sound", "sound": "wandleuchter-knistern" }] },
+    "klang-rezeptbuch": { "when": { "flag": "rezeptbuch.erhalten" }, "drives": [{ "do": "sound", "sound": "rezeptbuch" }] }
+  },
+  "sounds": {
+    "raumton": { "sound": "raumton-gang", "gain": 0.7 },
+    "hall": { "sound": "hall-gang", "gain": 0.42 },
+    "akademie": { "sound": "akademie-fern", "gain": 0.5 },
+    "fenster-hoch-2-incendium": { "sound": "glut-summt", "gain": 0.22 },
+    "nacht": { "sound": "nacht-am-fenster", "gain": 0.75 },
+    "wandleuchter-knistern": { "sound": "knistern", "gain": 0.12 },
+    "boden": { "sound": "boden-fliese", "gain": 0.5 },
+    "boden-nass": { "sound": "boden-nass", "gain": 0.6 },
+    "mopp-hin": { "sound": "mopp-zug-kurz", "gain": 0.5, "phase": "wischen-ruhig", "at": [0.002] },
+    "mopp-zurueck": { "sound": "mopp-zug-lang", "gain": 0.5, "phase": "wischen-ruhig", "at": [0.15] },
+    "mopp-ruht": { "sound": "mopp-kehrt", "gain": 0.5, "phase": "wischen-ruhig", "at": [0.35] },
+    "mopp-schwung": { "sound": "mopp-zug-lang", "gain": 0.5, "phase": "wischen", "at": [0.25, 0.75] },
+    "wischeimer-tropft": { "sound": "tropfen-eimer", "gain": 0.35, "phase": "klang-tropfen", "at": [0.11, 0.42, 0.455, 0.77] },
+    "rezeptbuch": { "sound": "buch-wechselt", "gain": 0.9 },
+    "nehmen": { "sound": "nehmen", "gain": 0.6 },
+    "tuer-auf": { "sound": "zimmertuer-auf", "gain": 0.9 },
+    "tuer-zu": { "sound": "zimmertuer-zu", "gain": 0.8 },
+    "tuer-auf-pruefungssaal": { "sound": "tuer-auf", "gain": 0.8 },
+    "tuer-zu-pruefungssaal": { "sound": "tuer-zu", "gain": 0.6 }
+  }
+}

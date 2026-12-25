@@ -13,7 +13,7 @@ import { airAt, ridePlan, treadAt } from "./ride.ts";
 import { dueIn, towards } from "./timed.ts";
 
 const { worlds, content } = loadGame(GAMES.hauptspiel!);
-const known = { cutscenes: content.cutscenes.keys(), animations: [...content.characters.values()].flatMap((c) => Object.keys((c as { animations?: object }).animations ?? {})), items: content.items.keys() };
+const known = { cutscenes: [...content.cutscenes.keys()], animations: [...content.characters.values()].flatMap((c) => Object.keys((c as { animations?: object }).animations ?? {})), items: [...content.items.keys()] };
 const cues = (room: string) => planRoom(worlds.get(room)!);
 const airOf = (cut: (typeof CUTS)["lang"], t: number) => { const [x, y, z] = lookAt(cut, t).position; return airAt(cut, t, { x, y, z }, 3); };
 const farOf = (cut: (typeof CUTS)["lang"], t: number) => { const [x, , z] = lookAt(cut, t).position, [cx, cz] = cartAt(cut, t); return Math.hypot(x - cx, z - cz); };

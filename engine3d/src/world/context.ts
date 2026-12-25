@@ -3,6 +3,7 @@
 import type { PerspectiveCamera, Scene, Vector3, WebGPURenderer } from "three/webgpu";
 import type { EventBus } from "@engine/core/runtime/events.ts";
 import type { Verb } from "@engine/core/interaction/targets.ts";
+import type { FloorMaps } from "../app/floorMirror.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import type { Settings } from "../app/settings.ts";
 import type { LoadedLight } from "../render/baked/loadLights.ts";
@@ -19,7 +20,10 @@ export type SceneEvents = {
   /** Raumwechsel: Fahrt durch die Tür, mit `passage` Blende oder Schnitt ohne Tür. Bei `threshold` ist der neue Raum der aktive. */
   transit: { phase: "start" | "threshold" | "end"; from: string; to: string; passage?: Passage };
   phaseHit: PhaseHit;
+  /** Klang eines Schritts, am Ort der Figur */
   footstep: { actor: string; foot: "l" | "r"; world: Vector3 };
+  /** Eine Sohle liegt nach der Luft ganz auf: ihre Mitte in der Welt und ihre Richtung, 0 zeigt nach +z. Nur Figuren mit Skelett, nie nach einem Sprung. */
+  footPlanted: { actor: string; foot: "l" | "r"; at: Vector3; yaw: number };
   /** Die Auffaltung ist vorbei */
   introDone: Record<string, never>;
 };
@@ -57,6 +61,8 @@ export type WorldContext = {
   view: ViewState;
   /** Gebackenes Licht je Raum, leer mit `licht=alt`. `features/light` leert die Datei beim Einsetzen: Kommt ein Raum wieder, muss hier vorher eine frisch geladene liegen. */
   baked: ReadonlyMap<string, LoadedLight>;
+  /** Wo der spiegelnde Boden eines Raums nass ist, füllt features/wet */
+  floors: FloorMaps;
   /** Akteur wie im Kern: `player`, `figur-kolben`. Ohne `room` im aktiven Raum. */
   actor(key: string, room?: string): ActorView | undefined;
 };

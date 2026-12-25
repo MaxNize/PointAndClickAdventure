@@ -34,6 +34,7 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
     setActivity(a) { activity = a; },
     setClips(next) { clips = next; },
     lookAt: (at) => rig.lookAt(at),
+    clipAt(clip) { const now = rig.playing; return names.has(clip) ? { on: now?.clip === clip, time: now?.clip === clip ? now.time : 0 } : undefined; },
     reach(at) { waiting = { at: at.clone(), left: 0.8 }; },
     settle,
     sync: (state, snap) => rig.liquids.sync(state, snap),
@@ -54,5 +55,6 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
     },
   };
   rig.onStep = (foot) => model.onStep?.(foot);
+  rig.onPlant = (...planted) => model.onPlant?.(...planted);
   return model;
 }

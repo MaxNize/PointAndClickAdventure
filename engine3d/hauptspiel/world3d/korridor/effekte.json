@@ -1,5 +1,8 @@
 {
   "schemaVersion": 1,
-  "floor": { "polish": 0.85, "wiped": 0.6, "reflect": "alles" },
+  "floor": {
+    "polish": 0.85, "wiped": 0.6, "reflect": "alles",
+    "wet": { "when": { "not": { "flag": "tag.abend" } }, "prints": 40 }
+  },
   "signals": { "abend": { "when": { "flag": "tag.abend" }, "drives": [ { "do": "mood", "mood": "mondlicht", "ms": 1200 } ] } }
 }

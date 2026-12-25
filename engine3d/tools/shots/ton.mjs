@@ -33,8 +33,11 @@ export const catchSound = (page, seconds) => page.addInitScript(([rate, length])
 }, [RATE, seconds]);
 
 /** Schreibt die ersten `seconds` Sekunden als WAV. */
-export async function saveSound(page, file, seconds) {
-  const data = Buffer.from(await page.evaluate((s) => window.__tonDatei(s), seconds), "base64"), head = Buffer.alloc(44);
+export const saveSound = async (page, file, seconds) => writeWav(file, Buffer.from(await page.evaluate((s) => window.__tonDatei(s), seconds), "base64"));
+
+/** @param {Buffer} data zwei Kanäle im Wechsel, 16 Bit, 48 kHz */
+export function writeWav(file, data) {
+  const head = Buffer.alloc(44);
   head.write("RIFF", 0); head.writeUInt32LE(36 + data.length, 4); head.write("WAVEfmt ", 8); head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(2, 22);
   head.writeUInt32LE(RATE, 24); head.writeUInt32LE(RATE * 4, 28); head.writeUInt16LE(4, 32); head.writeUInt16LE(16, 34); head.write("data", 36); head.writeUInt32LE(data.length, 40);
   fs.writeFileSync(file, Buffer.concat([head, data]));

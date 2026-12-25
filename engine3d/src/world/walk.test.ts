@@ -13,10 +13,19 @@ type Leg = { to: [number, number] } | { stand: number; yaw?: number };
 /** Läuft einen Weg wie der Kern: festes Tempo, Knicke, sofortiger Halt. Misst, was `each` nicht sieht. */
 function walk(legs: readonly Leg[], fps = 60) {
   const { root, clips } = body(), model = createFigure("neu", { asset: { root, clips, node: indexNodes(root) } as never, spec: spec() }), follow = createFollow();
-  const bones = new Map<string, Object3D>(), steps: string[] = [], track: { x: number; z: number; yaw: number; speed: number }[] = [];
+  const bones = new Map<string, Object3D>(), steps: string[] = [], track: { x: number; z: number; yaw: number; speed: number }[] = [], planted: { foot: string; off: number; turn: number; flat: number }[] = [];
   model.root.traverse((o) => { if ((o as { isBone?: boolean }).isBone) bones.set(o.name, o); });
   model.onStep = (f) => steps.push(f);
   const soles = ["l", "r"].flatMap((s) => { const f = bones.get(`foot_${s}`)!, h = f.getWorldPosition(new Vector3()).y, toe = bones.get(`toe_${s}`)!.position.z; return [-0.75, 1].map((k) => ({ f, at: new Vector3(0, -h, k * toe), from: undefined as Vector3 | undefined })); });
+  // Gemeldet wird mitten im Bild, gemessen an der Sohle, wie sie danach steht.
+  const news: [string, Vector3, number][] = [];
+  model.onPlant = (...p) => news.push(p);
+  const compare = () => {
+    for (const [foot, at, toward] of news.splice(0)) {
+      const [heel, ball] = soles.slice(foot === "l" ? 0 : 2).map((s) => s.f.localToWorld(s.at.clone())) as [Vector3, Vector3];
+      planted.push({ foot, off: Math.hypot((heel.x + ball.x) / 2 - at.x, (heel.z + ball.z) / 2 - at.z), turn: Math.abs(wrapAngle(Math.atan2(ball.x - heel.x, ball.z - heel.z) - toward)), flat: Math.max(heel.y, ball.y) });
+    }
+  };
   const goal = new Vector3(), dt = 1 / fps;
   let slip = 0, float = 0, sink = 0, yaw = 0;
   follow.goTo(goal, 0, { snap: true });
@@ -27,6 +36,7 @@ function walk(legs: readonly Leg[], fps = 60) {
     model.root.rotation.y = follow.yaw;
     model.update(dt, { speed: follow.speed, turnLeft: follow.turnLeft });
     track.push({ x: follow.position.x, z: follow.position.z, yaw: follow.yaw, speed: follow.speed });
+    compare();
     let low = 1;
     for (const s of soles) {
       const p = s.f.localToWorld(s.at.clone());
@@ -43,7 +53,7 @@ function walk(legs: readonly Leg[], fps = 60) {
     const end = new Vector3(leg.to[0], 0, leg.to[1]);
     while (goal.distanceTo(end) > 1e-6) { const d = end.clone().sub(goal); yaw = Math.atan2(d.x, d.z); goal.addScaledVector(d.normalize(), Math.min(SPEED * dt, goal.distanceTo(end))); frame(); }
   }
-  return { slip, float, sink, steps, track, fps, model, end: follow };
+  return { slip, float, sink, steps, planted, track, fps, model, end: follow };
 }
 
 for (const [name, legs] of Object.entries<Leg[]>({
@@ -87,6 +97,22 @@ test("FA-E-31: Schritte wechseln sich ab, auch beim Anhalten setzt jeder Fuß h�
   const { steps } = walk([{ stand: 0.5 }, { to: [0, 4] }, { stand: 1 }]);
   assert.ok(steps.length >= 6 && steps.length <= 10, steps.join(""));
   assert.ok(!/lll|rrr/.test(steps.join("")), steps.join(""));
+});
+
+for (const fps of [20, 60]) test(`FA-E-35: Aufgesetzte Füße nennen Ort und Richtung der Sohle, abwechselnd, ${fps} Bilder je Sekunde`, () => {
+  const { planted, steps } = walk([{ stand: 0.5 }, { to: [0, 3] }, { to: [2, 3] }, { stand: 1.2, yaw: 0 }], fps), feet = planted.map((p) => p.foot).join("");
+  assert.ok(planted.length >= steps.length - 2 && planted.length <= steps.length + 2, `${feet} gegen Schritte ${steps.join("")}`);
+  assert.ok(!/lll|rrr/.test(feet), feet);
+  for (const [i, p] of planted.entries()) assert.ok(p.off < 0.01 && p.turn < 0.1 && p.flat < 0.02, `Schritt ${i}: ${JSON.stringify(p)}`);
+});
+
+test("FA-E-35: Wer steht oder springt, setzt keinen Fuß auf", () => {
+  const { model, planted } = walk([{ stand: 2 }]);
+  model.root.position.set(5, 0, 5); model.settle();
+  const seen: unknown[] = [];
+  model.onPlant = (...p) => seen.push(p);
+  for (let i = 0; i < 60; i++) model.update(1 / 60, { speed: 0, turnLeft: 0 });
+  assert.deepEqual([planted, seen], [[], []]);
 });
 
 test("FA-E-31: Dieselbe GLB für zwei Figuren: eigene Skelette, gemeinsames Netz", () => {
