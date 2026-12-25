@@ -31,7 +31,8 @@
     { "id": "teppich", "at": [ 680, 370 ] },
     { "id": "buecherstapel", "at": [ 350, 90 ], "rotationY": 12, "elevation": 0.488 },
     { "id": "koffer", "at": [ 1070, 550 ], "rotationY": -20 },
-    { "id": "box-der-mutter", "at": [ 684, 60 ] }
+    { "id": "box-der-mutter", "at": [ 684, 60 ] },
+    { "id": "waeschestange", "at": [ 0, 1040 ] }
   ],
   "hotspots": {
     "hotspot-tuer-korridor": { "node": "hotspot:hotspot-tuer-korridor" },

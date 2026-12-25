@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { test } from "node:test";
 import { AnimationMixer, Quaternion, type AnimationClip } from "three";
 import { createCharacterRig, figureSchema } from "../../src/world/characterRig.ts";
+import { withHairChains } from "../kit/figur/hairFall.ts";
 import { createPierce, type Pierced } from "../kit/figur/pierce.ts";
 import { withWrap, wrapSkin } from "../kit/figur/wrap.ts";
 import { readAdopted } from "../kit/import/delivery.ts";
@@ -12,10 +13,11 @@ import { planFigure } from "../kit/import/figure.ts";
 import type { SourcePart } from "../kit/import/read.ts";
 import { capeSurface } from "./cape.ts";
 import { CAPE } from "./capeMotion.ts";
+import { CHAINS } from "./hair.ts";
 import { withLamp } from "./loeschen.ts";
 import { reshaped } from "./sculpt.ts";
 
-const ID = "regina-aurum-zimmerpartnerin", { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url)), { source } = await planFigure(delivery, changes, withLamp), { root } = source;
+const ID = "regina-aurum-zimmerpartnerin", { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url)), source = withHairChains((await planFigure(delivery, changes, withLamp)).source, CHAINS), { root } = source;
 const parts = new Map<string, SourcePart>([...source.parts, ...reshaped(source)]), measure = createPierce(source, parts.get("hemd")!, capeSurface, wrapSkin(CAPE, (name) => source.bones.findIndex((b) => b.name === name)), 4);
 const clips = withWrap(source, parts, CAPE), clipOf = (name: string) => clips.find((c) => c.name === name)!;
 /** Mehr als 2 mm sieht man als Fleck auf dem Tuch. Beim Jubeln reißt sie die Arme in einer Zehntelsekunde hoch, dort und in der kurzen

@@ -4,7 +4,7 @@ import type { SourcePart } from "../kit/import/read.ts";
 
 /** Dreiecke je Teil in `normal`. Zuerst verteilt, dann gebaut: Haar trägt die Figur und bekommt ein Drittel. */
 const SHARE: Readonly<Record<string, number>> = {
-  haar: 28_300, kranz: 4000,
+  haar: 28_100, kranz: 4000,
   gesicht: 5000, mund: 1200, auge: 800, iris: 1000, strich: 700, lidfalte: 180, braue: 180, glanz: 160,
   haut: 8000, hemd: 7400, mieder: 5200, cape: 6600, futter: 900, borte: 2300, capesaum: 1484,
   rock: 6600, rockfutter: 1300, saum: 2200, schaerpe: 1800,
@@ -20,6 +20,7 @@ const underHair = ({ position, index }: SourcePart) => (t: number): boolean => [
 
 export const PLAN: Plan = {
   figure: "Regina", role: "wichtig", share: { normal: SHARE, fein: FINE },
-  poses: [{ clip: "idle", at: 0.3 }, { clip: "walk", at: 0.1 }, { clip: "walk", at: 0.6 }, { clip: "winken", at: 0.5 }, { clip: "reach", at: 0.9 }, { clip: "bruder-frage", at: 0.5 }],
+  // `swing` biegt das Haar: Ohne das fielen gerade die Punkte weg, an denen es sich im Spiel krümmt, und es knickte wie Papier
+  poses: [{ clip: "idle", at: 0.3 }, { clip: "walk", at: 0.1, swing: 20 }, { clip: "walk", at: 0.6, swing: -20 }, { clip: "winken", at: 0.5, swing: 24 }, { clip: "reach", at: 0.9, swing: -24 }, { clip: "bruder-frage", at: 0.5 }],
   care: (name, part) => ({ normal: SEAMED.has(name) ? 0.006 : name === "haar" ? 0.004 : 0.0025, loose: !SEAMED.has(name), ...(name === "gesicht" ? { hidden: underHair(part) } : {}) }),
 };
