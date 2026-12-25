@@ -36,6 +36,8 @@ function trim(mesh: SkinnedMesh): void {
   }), kept: number[] = [];
   for (let i = 0; i < index.count; i += 3) { const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)]; if (!corners.every((c) => away[c])) kept.push(...corners); }
   if (kept.length === index.count) return;
+  // Nichts übrig, etwa der Kolben in der Hand: Ein Netz ohne Dreiecke wäre ein leerer Zeichenaufruf.
+  if (kept.length === 0) { mesh.visible = false; return; }
   const g = new BufferGeometry();
   for (const [name, attribute] of Object.entries(from.attributes)) g.setAttribute(name, attribute);
   mesh.geometry = g.setIndex(kept);

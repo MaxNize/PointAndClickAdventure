@@ -57,6 +57,20 @@ test("FA-E-40: Im Sitzen fehlen Umhang und Korb, die Bluse und das Vorbild bleib
   assert.equal(mesh.geometry.index!.count, 12);
 });
 
+test("FA-E-40: Ein Netz, das ganz an der Hand hängt, wird im Sitzen nicht gezeichnet", () => {
+  const root = new Group(), prop = new Bone(), g = new BufferGeometry();
+  prop.name = "prop_r"; root.add(prop);
+  g.setAttribute("position", new BufferAttribute(new Float32Array(9), 3));
+  g.setAttribute("skinIndex", new BufferAttribute(new Uint16Array(12), 4));
+  g.setAttribute("skinWeight", new BufferAttribute(new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]), 4));
+  g.setIndex([0, 1, 2]);
+  const mesh = new SkinnedMesh(g), shown: boolean[] = [];
+  root.add(mesh);
+  mesh.bind(new Skeleton([prop]));
+  seat(root, new Group(), 14).root.traverse((o) => { if ((o as SkinnedMesh).isSkinnedMesh) shown.push(o.visible); });
+  assert.deepEqual([shown, mesh.visible], [[false], true]);
+});
+
 test("FA-E-40: Im Gefährt ist der Lichtsaum schmal, warm und dunkler als der Himmel, auf dem Platz bleibt er der der Stufe", () => {
   const { rim, rimSharp, rimCap } = JSON.parse(fs.readFileSync(new URL("../../../world3d/figurenlook/stufen.json", import.meta.url), "utf8")).stages.angesprochen;
   assert.ok(rim > 0, "ohne Saum bliebe nur ein schwarzer Umriss");

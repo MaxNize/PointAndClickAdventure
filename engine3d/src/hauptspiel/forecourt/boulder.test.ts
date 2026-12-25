@@ -9,7 +9,7 @@ const corners = (g: ReturnType<typeof boulder>, name: "position" | "normal") => 
 
 test("FA-E-40: Ein Feldstein ist ringsum geschlossen und blickt überall nach außen", () => {
   for (let seed = 1; seed <= 40; seed++) {
-    const g = boulder(seed % 2 ? 14 : 9, 0.09, dice(seed)), p = corners(g, "position"), n = corners(g, "normal"), sum = new Vector3();
+    const g = boulder([9, 12, 14][seed % 3]!, 0.09, dice(seed)), p = corners(g, "position"), n = corners(g, "normal"), sum = new Vector3();
     let volume = 0;
     for (let i = 0; i < p.length; i += 3) {
       const [a, b, c] = [p[i]!, p[i + 1]!, p[i + 2]!], face = b.clone().sub(a).cross(c.clone().sub(a));

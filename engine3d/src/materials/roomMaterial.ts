@@ -72,7 +72,7 @@ export function withBakedLight<C extends new (...args: any[]) => NodeMaterial>(B
     /** Dasselbe für die Farbe jeder Lampe */
     lampAnswer?: (color: Node<"vec3">) => Node<"vec3">;
 
-    /** Lampen, die dieses Material nicht kennt. Steht beim Übersetzen fest und spart ihre Rechnung ganz. */
+    /** Lampen, die dieses Material nicht kennt. Steht beim Übersetzen fest, von ihrer Rechnung bleibt nur eine leere Abfrage. */
     ignores?: (light: Light) => boolean;
 
     /** Nur Figuren: gemalte Verdeckung für die dunkle Lichtantwort mit Stufen (night.ts) */
