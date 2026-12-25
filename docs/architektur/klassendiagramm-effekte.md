@@ -38,13 +38,13 @@ classDiagram
         run(effects)
         runTask(task) z. B. Sequenz ab Schritt
         tick(dtMs) übrige Zeit oder undefined
-        skip()
+        skip(line) mit line nur der Satz
         fastForward() Vorspulen
     }
     class Blocker {
         <<type>>
         advance(dtMs) number
-        skip?()
+        skip?(line)
         finish?() Endergebnis beim Vorspulen
     }
     class EffectHandlers {

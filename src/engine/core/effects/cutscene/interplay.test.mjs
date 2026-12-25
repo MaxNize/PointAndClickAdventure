@@ -127,6 +127,22 @@ test("FA-E-20: skip spult bis zur Dialogauswahl vor und hält dort an, nach choo
   assert.deepEqual(fullState(rt.state), fullState(full.state), "gleicher Zustand bei gleicher Auswahl");
 });
 
+test("FA-E-20: skip mit line beendet auch im Dialog einer Sequenz und in der Sequenz eines Dialogs nur den Satz", () => {
+  const a = setup(), b = setup(), line = { type: "skip", line: true };
+  a.rt.runEffects([start("mit-dialog")]);
+  tickUntil(a.rt, () => a.rt.state.speech !== undefined);
+  for (let i = 0; i < 3; i++) a.rt.dispatch(line);
+  assert.deepEqual([a.rt.state.speech, offered(a.rt), a.rt.state.cutscenes], [undefined, ["ja", "nein"], ["mit-dialog"]], "die Auswahl steht");
+
+  b.rt.runEffects([{ type: "startDialog", dialog: "mit-sequenz" }]);
+  b.rt.dispatch(line);
+  b.rt.dispatch({ type: "choose", option: "los" });
+  for (let i = 0; i < 3; i++) b.rt.dispatch(line);
+  assert.deepEqual([b.rt.state.speech, b.rt.state.cutscenes, b.log], [undefined, ["kurz"], []], "die Pause der Sequenz läuft noch");
+  tickUntil(b.rt);
+  assert.deepEqual(b.log, ["+kurz-gesehen", "end kurz", "+nach-sequenz"]);
+});
+
 test("FA-E-20: Vorspulen hält auch nach next an der nächsten Auswahl an", () => {
   const { rt } = setup();
   rt.runEffects([start("mit-dialog")]);

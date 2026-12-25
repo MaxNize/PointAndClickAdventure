@@ -12,7 +12,7 @@
 // - Ein anderer Befehl ohne eigenen Weg (z. B. `combine`) liefe beim Abspielen erst nach der Ankunft, im Spiel lief er
 //   unterwegs, und seine Effekte (`face`, `walkTo`, Dialog) treffen die laufende Figur. Das lässt sich nicht
 //   nachspielen: Der Schritt steht im Lösungsweg, der Fall in `untracked`. Ausnahmen: `SAFE_WHILE_WALKING`.
-// - `skip` ohne laufendes Skript ändert nichts und wird nicht aufgezeichnet.
+// - `skip` ohne laufendes Skript und `skip` mit `line` (nur ein Sprechtext) ändern nichts, sie werden nicht aufgezeichnet.
 // Abgelehnte Befehle (`ok: false`) zeichnet er nicht auf. Befehlstypen ohne Schritt auch nicht (`toStep`): `save` ändert
 // den Zustand nicht, alle anderen (z. B. `load`), `setFlag`/`runEffects` an der Laufzeit vorbei, Starts an einer Stelle
 // im Inhalt (`runtime.starts`, `?cutscene=`, `?dialog=`) und neuer Inhalt (`replaceContent`, Hot Reload) landen in
@@ -111,9 +111,12 @@ function createRecorder(runtime: Runtime): Recorder {
     if (hasStep && walking && !replanned && !SAFE_WHILE_WALKING.includes(type)) untracked.push(`Befehl „${type}“ während des Laufens`);
   };
 
+  /** `skip`, das am Zustand nichts ändert (siehe Kopf der Datei). */
+  const isIdleSkip = (cmd: Command, busyBefore: boolean) => cmd.type === "skip" && (!busyBefore || cmd.line === true);
+
   /** Angenommener Befehl → Schritt. `cmd` fehlt, wenn das Schema des Kerns den Befehl nicht kennt (z. B. `save` eines neueren Kerns). */
   const record = (type: string, cmd: Command | undefined, busyBefore: boolean, replanned: boolean, walking: boolean) => {
-    if (type === "skip" && !busyBefore) return;
+    if (cmd && isIdleSkip(cmd, busyBefore)) return;
     const step = cmd && toStep(cmd);
     noteUntracked(type, step !== undefined, replanned, walking);
     if (!step) return;

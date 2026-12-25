@@ -165,6 +165,33 @@ test("FA-E-20: skip ohne Sequenz bleibt wie bisher: nur der Sprechtext endet, wa
   assert.deepEqual(snapshotState(rt.state).flags, ["fertig"]);
 });
 
+test("FA-E-20: skip mit line beendet in der Sequenz nur den laufenden Satz, auch in der verschachtelten, sonst nichts", () => {
+  const full = setup(), { rt, log } = setup(), seen = new Set();
+  const list = [start("haupt"), { type: "setFlag", flag: "nachher" }];
+  full.rt.runEffects(list);
+  runOut(full.rt);
+  rt.runEffects(list);
+  for (let ms = 0; rt.busy; ms += 16) {
+    const at = phase(rt.state), { speech } = rt.state, before = fullState(rt.state);
+    seen.add(at);
+    for (let n = 0; n < 3; n++) assert.deepEqual(rt.dispatch({ type: "skip", line: true }), { ok: true });
+    if (speech) assert.notEqual(rt.state.speech, speech, `Satz endet bei ${ms} ms`);
+    else assert.deepEqual(fullState(rt.state), before, `${at} bei ${ms} ms: nichts passiert`);
+    rt.tick(16);
+  }
+  assert.deepEqual([...seen].sort(), ["playAnimation", "say", "verschachtelt", "wait", "walk"]);
+  assert.deepEqual(fullState(rt.state), fullState(full.rt.state));
+  assert.deepEqual(log, full.log, "dieselben Schritte in derselben Reihenfolge, nichts gilt als übersprungen");
+});
+
+test("FA-E-18: skip mit line beendet einen Satz ohne Sequenz wie skip, andere Werte lehnt der Kern ab", () => {
+  const { rt } = setup();
+  rt.runEffects([{ type: "say", text: "Hallo." }, { type: "wait", ms: 500 }]);
+  rt.dispatch({ type: "skip", line: true });
+  assert.deepEqual([rt.state.speech, rt.busy], [undefined, true]);
+  assert.equal(rt.dispatch({ type: "skip", line: false }).error?.code, "command.invalid");
+});
+
 test("FA-E-20: ein Klick schickt skip während Sprechtext oder Sequenz, sonst nicht", () => {
   const { rt } = setup();
   assert.equal(clickSkips(rt.state), false);
