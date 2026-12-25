@@ -1,8 +1,10 @@
 // Nachgebaute Grafikkarte für three in Node: zählt Programme, Aufbauten, Puffer und Texturen, zeichnet nichts. Damit sagt ein
 // Test ohne Browser, ob etwas neue Programme auslöst. Über Bild, Zeit und WebGL2 sagt sie nichts.
+// Lässt sich der Shader eines Materials nicht bauen, werfen `compile` und `draw` `gpu.shader-broken`. three zeichnet dann still
+// mit einem leeren Material weiter und schreibt nur in die Konsole, und die schalten viele Tests stumm.
 // Vor three einbinden, sonst fehlen die Konstanten von WebGPU.
 import "./fakeGpuGlobals.ts";
-import { Color, HalfFloatType, PCFShadowMap, PerspectiveCamera, Scene, WebGPURenderer, type PassNode } from "three/webgpu";
+import { Color, HalfFloatType, PCFShadowMap, PerspectiveCamera, Scene, WebGPURenderer, type Material, type Object3D, type PassNode } from "three/webgpu";
 import { mrt, normalView, output, packNormalToRGB, pass, vec4, velocity } from "three/tsl";
 
 /** Was gerade auf der Karte liegt */
@@ -49,6 +51,9 @@ export type FakeGpu = {
   /** Was `run` neu gebaut hat */ count(run: () => unknown): Promise<Made>;
 };
 
+type Builder = { build(...args: unknown[]): unknown };
+const pathOf = (o?: Object3D | null): string => (o ? [pathOf(o.parent), o.name || o.type].filter(Boolean).join(" > ") : "");
+
 export async function createFakeGpu(): Promise<FakeGpu> {
   const { device, live, made } = createFakeDevice();
   const context = { configure() {}, unconfigure() {}, getCurrentTexture: () => ({ createView: () => ({}), width: 64, height: 64, format: "bgra8unorm" }) };
@@ -56,8 +61,13 @@ export async function createFakeGpu(): Promise<FakeGpu> {
   const renderer = new WebGPURenderer({ canvas, device, antialias: false, outputBufferType: HalfFloatType } as never);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   await renderer.init();
-  const inner = renderer as unknown as { _callDepth: number; _nodes: { nodeFrame: { frameId: number } }; debug: { onNodeBuilderCreated: (() => void) | null } };
-  inner.debug.onNodeBuilderCreated = () => { made.nodes++; };
+  const inner = renderer as unknown as { _callDepth: number; _nodes: { nodeFrame: { frameId: number } }; debug: { onNodeBuilderCreated: ((builder: Builder, of: { material?: Material; object?: Object3D }) => void) | null } }, broken: string[] = [];
+  inner.debug.onNodeBuilderCreated = (builder, { material, object }) => {
+    made.nodes++;
+    const { build } = builder;
+    builder.build = (...args) => { try { return build.apply(builder, args); } catch (e) { broken.push(`Material „${material?.name}“ an „${pathOf(object)}“: ${String(e)}`); throw e; } };
+  };
+  const whole = () => { if (broken.length) throw new Error(`gpu.shader-broken: ${broken.splice(0).join("\n")}`); };
   const scene = new Scene(), camera = new PerspectiveCamera(34, 1, 0.1, 60);
   scene.background = new Color(0x120b10); camera.position.z = 5;
   const main = pass(scene, camera, { samples: 0 }) as PassNode & { compileAsync(r: unknown): Promise<void>; updateBefore(f: unknown): void };
@@ -65,8 +75,8 @@ export async function createFakeGpu(): Promise<FakeGpu> {
   const deeper = <T>(run: () => T): T => { inner._callDepth++; try { return run(); } finally { inner._callDepth--; } };
   return {
     renderer, scene, camera, live, main,
-    compile: () => deeper(() => main.compileAsync(renderer)),
-    draw() { inner._nodes.nodeFrame.frameId++; deeper(() => main.updateBefore({ renderer })); },
+    async compile() { await deeper(() => main.compileAsync(renderer)); whole(); },
+    draw() { inner._nodes.nodeFrame.frameId++; deeper(() => main.updateBefore({ renderer })); whole(); },
     async count(run) { const { pipelines, modules, nodes } = made; await run(); return { pipelines: made.pipelines - pipelines, modules: made.modules - modules, nodes: made.nodes - nodes }; },
   };
 }

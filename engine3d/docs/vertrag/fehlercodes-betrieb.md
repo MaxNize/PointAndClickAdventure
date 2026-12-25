@@ -63,6 +63,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `bake.layers-full` | Der Raum hat mehr als 32 Lichtschichten. Schalter zusammenlegen |
 | `render.keep-off`, `render.drop-off` | Eine neue Fassung von three hat ihr Inneres geändert, sonst läuft alles. `keep-off`: Räume stocken beim Wiederkommen (`src/render/keepPrograms.ts`). `drop-off`: Gegangene Räume bleiben im Speicher (`src/render/dropLists.ts`) |
 | `light.node-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe oder Hauptlicht fehlt, oder Lampen fielen weg |
+| `gpu.shader-broken` | Nur in Tests auf der nachgebauten Grafikkarte: Der Shader eines Materials lässt sich nicht bauen. Im Browser zeichnet three dann still ein leeres Material |
 | `effects.unknown`, `effects.node-missing` | Effekt oder sein Knoten fehlt |
 | `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |
 | `sound.block-missing`, `sound.render-failed`, `physics.worker` | Klang oder Physik startet nicht |

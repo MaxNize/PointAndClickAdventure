@@ -49,7 +49,8 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
   const room = (id: string) => known(rooms, id, "steht nicht auf der Bühne"), plan = (id: string) => known(plans, id, "gibt es nicht");
   const seat = (group: LightGroup) => { const s = seats.of(group); if (!s) throw new Error(`stage.seat-missing: „${group}“ hat keinen Platz`); return s; };
   lamps.add(seat(SHARED).root, seat(DOORS).root);
-  const uses = Map.groupBy([...worlds.values()].flatMap((w) => w.assets), (a) => a.id), usesOf = (asset: string) => uses.get(asset)?.length ?? 0;
+  // Übergaben und liegende Gegenstände sind Kopien. Steht das Original selbst in einem Raum, trügen sie dessen Licht und Materialien mit.
+  const uses = Map.groupBy([...worlds.values()].flatMap((w) => [...w.assets.map((a) => a.id), ...Object.values(w.gives).map((g) => g.asset), ...(plans.get(w.id)!.def.items ?? []).map((i) => i.item)]), (id) => id), usesOf = (asset: string) => uses.get(asset)?.length ?? 0;
   const kindOf = (id: string): SeatKind => (bakedRoom?.(id) ? "baked" : "free");
 
   const adding: Stage["adding"] = function* (id, assets) {

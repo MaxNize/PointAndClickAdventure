@@ -9,3 +9,5 @@ Object.assign(globalThis, {
   GPUBufferUsage: flags(["MAP_READ", "MAP_WRITE", "COPY_SRC", "COPY_DST", "INDEX", "VERTEX", "UNIFORM", "STORAGE", "INDIRECT", "QUERY_RESOLVE"]),
   GPUTextureUsage: flags(["COPY_SRC", "COPY_DST", "TEXTURE_BINDING", "STORAGE_BINDING", "RENDER_ATTACHMENT"]),
 });
+// Fragt three bei Texturen, die ein Bild mitbringen.
+Object.defineProperty(navigator, "gpu", { value: { getPreferredCanvasFormat: () => "bgra8unorm" }, configurable: true });
