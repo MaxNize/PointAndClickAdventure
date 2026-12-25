@@ -20,7 +20,13 @@ const rise = keyed(CUT.map((c) => [c[0], c[1]] as const)), step = keyed(CUT.map(
 export function buildHat(paint: { felt: RGB; band: RGB; sign: RGB }): { felt: Net; band: Net; sign: Net } {
   const felt = new Net("hut", paint.felt), band = new Net("hutband", paint.band), sign = new Net("zeichen", paint.sign);
   // Von außen gesehen läuft v nach unten: Deckelmitte zuerst, zuletzt die Innenseite
-  felt.grid(72, 62, (u, v) => { const t = 1 - v; return hatAt(u * Math.PI * 2, rise(t), step(t)); }, { closed: true, wear: (_, v) => 0.4 * smooth(0.05, 0, Math.abs(v - 0.33)) });
+  // Unter dem Band ist nichts: Dort läge der Filz im Dunkeln und zöge Flecken bis auf die Wand.
+  for (const [high, low, rows] of [[1, 0.278, 50], [0.155, 0, 10]] as const) {
+    const from = felt.count;
+    felt.grid(72, rows, (u, v) => { const t = mix(high, low, v); return hatAt(u * Math.PI * 2, rise(t), step(t)); }, { closed: true, wear: (_, v) => (high === 1 ? 0.4 * smooth(0.05, 0, Math.abs(v - 0.44)) : 0) });
+    // Auf dem Deckel läuft das Gewebe gerade durch, statt sich in der Mitte zu drängen
+    if (high === 1) for (let i = from; i < felt.count; i++) if (1 - (Math.floor((i - from) / 73) / rows) * (1 - low) > 0.74) { felt.uv[i * 2] = felt.position[i * 3]!; felt.uv[i * 2 + 1] = felt.position[i * 3 + 2]!; }
+  }
   // Wulst an der Kante des Deckels
   felt.tube(96, 7, (t) => hatAt(-t * Math.PI * 2, 0.0692, 0.0017), () => 0.0016, { length: 0.74 });
   const ribbon: Surface = (u, v) => hatAt(u * Math.PI * 2, mix(0.0195, 0.0025, v), 0.0034 + 0.0009 * Math.sin(Math.PI * v) + groove((0.5 - Math.abs(v - 0.5)) * 0.017 - 0.0022) * 0.45);

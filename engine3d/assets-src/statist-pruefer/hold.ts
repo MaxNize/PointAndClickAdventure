@@ -21,7 +21,7 @@ export function hands(source: Source): SourcePart {
 /** Lage aus Ort und zwei Richtungen: `y` genau, `z` ungefähr */
 const lie = (at: Vector3, y: Vector3, z: Vector3): Matrix4 => { const up = y.clone().normalize(), out = z.clone().addScaledVector(up, -z.dot(up)).normalize(); return new Matrix4().makeBasis(up.clone().cross(out), up, out).setPosition(at); };
 /** Handgelenk im Raum des Bretts, Richtung der Finger und Richtung, in die die Handfläche zeigt */
-export const LEFT = { wrist: v3(0.047, -0.1185, -0.0215), fingers: v3(-0.2, 1, 0.02), palm: v3(0, 0, 1) } as const;
+export const LEFT = { wrist: v3(0.047, -0.1225, -0.0232), fingers: v3(-0.2, 1, 0.02), palm: v3(0, 0, 1) } as const;
 /** Spitze der Feder im Raum der rechten Hand wie in der Lieferung, und wohin der Kiel zeigt */
 export const PEN = { tip: v3(-0.033, -0.114, 0.0301), along: v3(0.53, 0.84, 0.03), face: v3(0.2, 0, 1), radius: 0.0018 } as const;
 const PEN_IN_HAND = lie(PEN.tip, PEN.along, PEN.face);

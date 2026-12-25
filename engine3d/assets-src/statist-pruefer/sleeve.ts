@@ -5,7 +5,7 @@ import type { Source } from "../kit/import/read.ts";
 import type { Net } from "../kit/figur/mesh.ts";
 import { noise3 } from "../kit/figur/random.ts";
 import { keyed, mix, smooth, v3, wrap, type Surface } from "../kit/figur/shape.ts";
-import { armhole, groove, mirrored } from "./cut.ts";
+import { armhole, groove, mirrored, onTrunk } from "./cut.ts";
 import type { Sewing } from "./sewing.ts";
 
 export type Side = "l" | "r";
@@ -42,16 +42,25 @@ function sleeveAt(arm: Arm, side: Side): Surface {
   return (u, v) => {
     // Der Anfang steckt unter dem Rumpf, damit die Naht in keiner Haltung aufklafft
     const turn = u * Math.PI * 2, hidden = Math.max(0, TUCK - v) / TUCK, t = (Math.max(0, v - TUCK) / (1 - TUCK)) * CUFF.to;
-    if (hidden) { const p = armhole(turn / (Math.PI * 2)), low = v3(0.045, 1.415, -0.003).sub(p).normalize(); return p.addScaledVector(low, 0.0075 * hidden + 0.0012); }
+    if (hidden) { const p = armhole(turn / (Math.PI * 2)); return onTrunk(p.addScaledVector(v3(0.055, 1.42, p.z).sub(p).normalize(), 0.009 * hidden + 0.001), -0.0014); }
     if (t >= HEAD) return around(arm, side, turn, t);
     // Vom Armloch im Bogen über die Schulter
     const k = t / HEAD, out = 0.5 + 0.5 * Math.sin(turn), from = armhole(turn / (Math.PI * 2)), to = around(arm, side, turn, HEAD), next = around(arm, side, turn, HEAD + 0.02);
-    const leave = v3(0.3, -1, 0).lerp(v3(1, -0.16, 0), smooth(0.1, 0.95, out)).normalize().multiplyScalar(mix(0.03, 0.088, out)), arrive = next.sub(to).normalize().multiplyScalar(mix(0.04, 0.085, out)), k2 = k * k, k3 = k2 * k;
+    const leave = v3(0.3, -1, 0).lerp(v3(1, -0.3, 0), smooth(0.1, 0.95, out)).normalize().multiplyScalar(mix(0.03, 0.088, out)), arrive = next.sub(to).normalize().multiplyScalar(mix(0.04, 0.085, out)), k2 = k * k, k3 = k2 * k;
     const p = from.clone().multiplyScalar(2 * k3 - 3 * k2 + 1).addScaledVector(leave, k3 - 2 * k2 + k).addScaledVector(to, 3 * k2 - 2 * k3).addScaledVector(arrive, k3 - k2);
     // Naht: Der Ärmel steht einen Hauch über dem Rumpf, danach eingehaltene Weite
     const normal = p.clone().sub(v3(0.07, 1.4, -0.002)).normalize(), ease = 0.0011 * Math.exp(-(((k - 0.2) / 0.13) ** 2)) * (1 + 0.85 * Math.cos(turn * 11)) * smooth(0.35, 0.8, out);
-    return p.addScaledVector(normal, 0.0022 * smooth(0, 0.06, k) * smooth(0.5, 0.15, k) + groove(k * 0.1) * 0.9 + ease);
+    return p.addScaledVector(normal, 0.0013 * smooth(0, 0.06, k) * smooth(0.5, 0.15, k) + groove(k * 0.1) * 0.55 + ease);
   };
+}
+
+/**
+ * Am Armloch sind die Fäden vorn, außen und in der Achsel verschieden lang. Jede Spalte misst deshalb ihre eigene Länge vom Aufschlag her,
+ * sonst drängte sich das Gewebe in der Achsel zusammen.
+ */
+function evenWeave(net: Net, from: number, cols: number): void {
+  const at = (i: number) => v3(net.position[i * 3]!, net.position[i * 3 + 1]!, net.position[i * 3 + 2]!), rows = (net.count - from) / cols;
+  for (let c = 0; c < cols; c++) for (let j = rows - 2, long = 0; j >= 0; j--) { const i = from + j * cols + c; long -= at(i).distanceTo(at(i + cols)); net.uv[i * 2 + 1] = net.uv[(from + (rows - 1) * cols + c) * 2 + 1]! + long; }
 }
 
 export function buildSleeves(source: Source, { cloth, lining, start }: Sewing, cuff: Net, shirt: Net): void {
@@ -59,7 +68,9 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing, c
   start("sleeve");
   for (const side of ["r", "l"] as const) {
     const hand = (at: Surface): Surface => (side === "r" ? at : mirrored(at)), turned = (u: number) => u * Math.PI * 2;
+    const from = cloth.count;
     cloth.grid(52, 84, hand(sleeveAt(arm, side)), { closed: true });
+    evenWeave(cloth, from, 53);
     // Futter, so weit man in den Ärmel sieht
     lining.grid(40, 10, hand((u, v) => around(arm, side, turned(u), mix(1.45, CUFF.to, v), -0.0022)), { closed: true, flip: true });
     // Aufschlag: umgelegter Stoff mit runder Kante oben und unten

@@ -10,14 +10,16 @@ import { hatAt } from "./hat.ts";
 
 const Z = -0.004;
 /** Hülle des Haars um den Kopf: Seite, hinten, vorn */
-const side = keyed([[1.56, 0.088], [1.585, 0.1], [1.61, 0.111], [1.635, 0.1185], [1.665, 0.1212], [1.695, 0.1182], [1.715, 0.113]]), back = keyed([[1.555, 0.0815], [1.58, 0.0945], [1.605, 0.1065], [1.635, 0.1165], [1.665, 0.1195], [1.695, 0.1165], [1.715, 0.111]]), front = keyed([[1.6, 0.0985], [1.65, 0.1055], [1.69, 0.105], [1.715, 0.1]]);
+const side = keyed([[1.56, 0.079], [1.585, 0.0935], [1.61, 0.1085], [1.635, 0.1185], [1.665, 0.1212], [1.695, 0.1182], [1.715, 0.113]]), back = keyed([[1.555, 0.069], [1.58, 0.083], [1.605, 0.1], [1.635, 0.1145], [1.665, 0.1195], [1.695, 0.1165], [1.715, 0.111]]), front = keyed([[1.6, 0.09], [1.63, 0.095], [1.66, 0.0995], [1.69, 0.1015], [1.715, 0.099]]);
 const shell = (turn: number, y: number): number => oval(turn, side(y), Math.cos(turn) > 0 ? front(y) : back(y), 2.05);
 /** Unterkante des Haars nach dem Winkel von vorn: Schläfe, Bogen über dem Ohr, Nacken */
 const lowest = keyed([[0.86, 1.668], [1.02, 1.641], [1.2, 1.622], [1.33, 1.6245], [1.46, 1.6405], [1.68, 1.6385], [1.86, 1.608], [2.15, 1.587], [2.6, 1.5765], [3.1416, 1.572]]);
 /** Am Haaransatz neben der Stirn liegt die Lage auf der Haut, sonst sähe man seitlich dahinter */
 const SKULL = 0.096;
 /** Vor diesem Winkel ist Stirn */
-const FACE = 0.9;
+const FACE = 0.86;
+/** So weit streicht das Haar an den Schläfen nach hinten, im Bogenmaß */
+const swept = (off: number): number => 0.3 * smooth(1.4, 2.25, off);
 
 type Lock = { root: number; fall: number; to: number; width: number; thick: number; layer: number; curl: number; bow: number; id: number; steps: number; size: keyof typeof RINGS };
 const RINGS = {
@@ -46,7 +48,7 @@ function grow(net: Net, l: Lock): void {
 
 /** Geschlossene Lage unter den Strähnen, mit derselben Faserrichtung */
 function underlay(net: Net): void {
-  const COLS = 60, ROWS = 9, base = net.count, at = (i: number, j: number) => { const turn = mix(FACE + 0.03, 2 * Math.PI - FACE - 0.03, i / COLS), y = mix(hatAt(turn, 0.008, -0.008).y, lowest(Math.min(turn, 2 * Math.PI - turn)) + 0.011, j / ROWS), edge = Math.min(i, COLS - i) / COLS, r = mix(SKULL, shell(turn, y) - 0.0052, smooth(0, 0.035, edge)); return v3(Math.sin(turn) * r, y, Z + Math.cos(turn) * r); };
+  const COLS = 60, ROWS = 9, base = net.count, at = (i: number, j: number) => { const back = FACE + 0.02 + 0.27 * (j / ROWS), turn = mix(back, 2 * Math.PI - back, i / COLS), y = mix(hatAt(turn, 0.008, -0.008).y, lowest(Math.min(turn, 2 * Math.PI - turn)) + 0.011, j / ROWS), edge = Math.min(i, COLS - i) / COLS, r = mix(SKULL, shell(turn, y) - 0.0052, smooth(0, 0.035, edge)); return v3(Math.sin(turn) * r, y, Z + Math.cos(turn) * r); };
   for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) {
     const p = at(i, j), down = at(i, Math.min(ROWS, j + 1)).sub(at(i, Math.max(0, j - 1))).normalize(), n = v3(p.x, 0, p.z - Z).normalize();
     net.point(p, n.addScaledVector(down, -n.dot(down)).normalize(), [(j / ROWS) * 0.12, (i / COLS) * 0.55], [j / ROWS * 0.8, 0.5]); net.along.push(down.x, down.y, down.z, 1);
@@ -60,7 +62,7 @@ export function buildHair(paint: RGB, head: number): FreshPart {
   const add = (l: Omit<Lock, "id">) => grow(net, { ...l, id: next() }), end = (turn: number) => lowest(clamp(turn > Math.PI ? 2 * Math.PI - turn : turn, 0.86, Math.PI));
   for (let i = 0; i < TUFTS; i++) {
     // Ein Büschel: zwei breite Bahnen, darauf Strähnen, alle zur selben Spitze. Von der Mitte hinten fällt es nach beiden Seiten.
-    const share = (i + 0.5) / TUFTS, at = mix(FACE, 2 * Math.PI - FACE, share), sign = at > Math.PI ? 1 : -1, off = Math.abs(at - Math.PI), lean = sign * 0.05 * smooth(0, 0.5, off) * smooth(2.4, 1.4, off) - sign * 0.09 * smooth(1.75, 2.2, off), fall = at - lean, to = end(fall) + between(-0.004, 0.005), step = (2 * Math.PI - 2 * FACE) / TUFTS, layer = i % 2 ? 0.0012 : -0.0006;
+    const share = (i + 0.5) / TUFTS, at = mix(FACE, 2 * Math.PI - FACE, share), sign = at > Math.PI ? 1 : -1, off = Math.abs(at - Math.PI), lean = sign * 0.05 * smooth(0, 0.5, off) * smooth(2.4, 1.4, off) + sign * swept(off), fall = at - lean, to = end(fall) + between(-0.004, 0.005), step = (2 * Math.PI - 2 * FACE) / TUFTS, layer = i % 2 ? 0.0012 : -0.0006;
     const piece = (k: number, merge: number, rest: Pick<Lock, "width" | "thick" | "steps" | "size"> & { up: number; more: number }) => { const { up, more, ...form } = rest, root = at + k * step; add({ ...form, root, fall: fall + k * step * (1 - merge), to: to + more, layer: layer + up, curl: between(0.001, 0.005), bow: between(-0.012, 0.012) }); };
     for (const k of [-0.4, 0.4]) piece(k, 0.35, { width: 0.0205, thick: 0.0042, steps: 11, size: "wide", up: -0.001, more: between(0.003, 0.01) });
     piece(between(-0.12, 0.12), 0.7, { width: 0.0165, thick: 0.0054, steps: 12, size: "wide", up: 0.0012, more: 0 });
