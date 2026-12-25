@@ -87,7 +87,7 @@ function held(source: Source): AnimationClip[] {
     for (const t of times) {
       const open = openness(stage, clip.name, t, closed), free = new Map([...rightTurns.keys()].map((n) => [n, stage.bone(n).quaternion.clone()]));
       const hand = stage.bone("prop_l").matrixWorld.clone().multiply(HAND_ON_BOARD), wrist = v3(0, 0, 0).setFromMatrixPosition(hand), chest = stage.world("chest");
-      const miss = stage.arm("l", wrist, new Quaternion().setFromRotationMatrix(hand), v3(-0.42, -0.35, -1).applyQuaternion(chest));
+      const miss = stage.arm("l", wrist, new Quaternion().setFromRotationMatrix(hand), v3(-0.56, -0.35, -1).applyQuaternion(chest));
       if (miss > 0.0005) throw new Error(`figure.stage-reach: Linke Hand ist in ${clip.name} ${(miss * 1000).toFixed(1)} mm zu weit weg`);
       for (const n of ["upperarm_l", "forearm_l", "hand_l"]) keep(n, stage.bone(n).quaternion);
       for (const [n, q] of rightTurns) keep(n, q.clone().slerp(free.get(n)!, LETS_GO.test(n) ? open : open * 0.12));
