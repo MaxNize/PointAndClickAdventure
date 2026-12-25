@@ -74,6 +74,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
         if (follow.goTo(pose.position, pose.yaw, { snap })) { show(); model.settle(); }
       },
       setActivity(a) { entry.dress?.(); model.setActivity(a); },
+      home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
       reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip),
@@ -156,16 +157,15 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     events.on("interactionStarted", ({ target }) => { const at = spotOf(target, "grip"); if (at) player.reach?.(at); }),
   ];
 
-  const settleFigure = (room: RoomPlan, p: NonNullable<RoomPlan["def"]["characters"]>[number]) => {
-    const key = `figur-${p.character}`, here = room.id === state.room, e = find(key, room.id);
-    if (!e) return;
-    e.place(standing(room, (here && state.figures.get(key)) || p), { snap: true });
-    e.setActivity(here ? actorActivity(state, key) : "idle");
+  const homeOf = (room: RoomPlan, id: string) => standing(room, (room.id === state.room && state.figures.get(`figur-${id}`)) || room.def.characters!.find((c) => c.character === id)!);
+  const settle = (e: Entry) => {
+    e.place(e.home!(), { snap: true });
+    e.setActivity(e.room === state.room ? actorActivity(state, e.key) : "idle");
     e.meet?.(true);
   };
   const reset: Actors["reset"] = (id, { player: withPlayer = false } = {}) => {
     const room = stage.plan(id);
-    for (const p of room.def.characters ?? []) settleFigure(room, p);
+    for (const e of entries) if (e.room === id && e.home) settle(e);
     if (!withPlayer) return;
     player.place(standing(room, state.player), { snap: withPlayer !== "walked" });
     player.setActivity(actorActivity(state, PLAYER));

@@ -44,8 +44,9 @@ const MISSING = "light.sun-missing: Ein Raum braucht genau ein Hauptlicht, eine 
 /** Die erste Lampe mit Schatten ist das Hauptlicht. Gibt es sie schon (mainLight.ts), gilt diese. */
 function shadowLamp(s: LightSpec, shadowSize: number, main?: ShadowLamp): ShadowLamp {
   if (!main) return buildLight(s, shadowSize) as ShadowLamp;
-  // An einem Knoten kennt erst die geladene Szene den Ort (placeLamps).
-  if (s.node !== undefined) { main.position.set(...s.position); if (s.target) main.target.position.set(...s.target); }
+  // Kommt ein Raum wieder, steht sie noch, wo sie zuletzt schien (`move`, `aim`). An einem Knoten kennt erst die geladene Szene den Ort.
+  main.position.set(...s.position);
+  if (s.target) main.target.position.set(...s.target);
   return main;
 }
 

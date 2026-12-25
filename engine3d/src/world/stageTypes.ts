@@ -39,6 +39,8 @@ export type StageRoom = RoomPlan & {
   /** Knoten mit vollem Namen (`part:rad`) in irgendeinem Asset des Raums, auch in den gemeinsamen Türen */
   node(name: string): Object3D | undefined;
   asset(id: string): LoadedAsset | undefined;
+  /** Gegenstände der Übergaben (`gives`) je Name, der Ursprung ist die Mitte der Standfläche. Wo sie sind, bestimmt allein die Regie. */
+  given: ReadonlyMap<string, Object3D>;
   /** Klickkörper der Hotspots, `userData.target` nennt die Ziel-ID */
   targets: readonly Object3D[];
 };

@@ -8,13 +8,15 @@ import type { ComposedRoom } from "../../../world/room3d.ts";
 import type { AssetNodes } from "../../../world/roomChecks.ts";
 import { curveAt, markFlag, type Curve, type Play, type PlayOf, type Scene, type Trigger } from "../../../world/sceneSchema.ts";
 import { checkCalm } from "./checkCalm.ts";
+import { checkDoors, type Next } from "./checkDoors.ts";
+import { checkGives } from "./checkGives.ts";
 import { checkNever, type Self } from "./checkNever.ts";
 import { checkEnds, checkLength, effectLists, type Add } from "./checkTimes.ts";
 import { flowsOf, type Flow } from "./flow.ts";
 
 type Rooms = ReadonlyMap<string, ComposedRoom>;
 export type SceneCheckOptions = { blocks?: BlockSpecs; /** Asset oder Figur → Clips aus dem Bericht */ clips?: AssetNodes; /** Asset → Knoten, nur gebaute */ nodes?: AssetNodes };
-type Ctx = SceneCheckOptions & { room: ComposedRoom["room"]; content: ContentIndex; graph: ContentGraph; add: Add; open: Add; /** Figuren, die hier vorkommen dürfen */ people: readonly string[] };
+export type Ctx = SceneCheckOptions & { room: ComposedRoom["room"]; content: ContentIndex; graph: ContentGraph; add: Add; open: Add; /** Figuren, die hier vorkommen dürfen */ people: readonly string[] };
 
 const known = (content: ContentIndex, id: string) => content.cutscenes.has(id) || content.dialogs.has(id);
 
@@ -45,7 +47,7 @@ function namedMarks({ marks = {}, shots, look = {}, plays = [] }: Scene): { mark
   return out;
 }
 
-function inRoom(who: string, path: string, { people, add }: Ctx) {
+export function inRoom(who: string, path: string, { people, add }: Ctx) {
   if (!people.includes(who)) add("scene.figure-missing", path, `„${who}“ steht nicht in diesem Raum. ${suggest(who, people)}`);
 }
 
@@ -79,13 +81,13 @@ const PLAYS: { [T in Play["do"]]?: (play: PlayOf<T>, path: string, ctx: Ctx) => 
 
 const INSTANT = ["setFlag", "clearFlag", "addItem", "removeItem", "face", "pickUp"];
 const started = (e: Effect | undefined) => (e?.type === "startCutscene" ? e.cutscene : e?.type === "startDialog" ? e.dialog : undefined);
-/** Was der Inhalt direkt nach dieser Szene tut: Raumwechsel, die nächste Szene oder nichts davon */
-function followers(id: string, lists: readonly Effect[][], scenes: ReadonlySet<string>): Set<"room" | "scene" | "free"> {
-  return new Set(lists.flatMap((list) => list.flatMap((e, i) => {
+/** Was der Inhalt direkt nach dieser Szene tut: Raumwechsel (Ziel), die nächste Szene (ihr Name) oder nichts davon */
+function followers(id: string, lists: readonly Effect[][], scenes: ReadonlySet<string>): Next[] {
+  return lists.flatMap((list) => list.flatMap((e, i): Next[] => {
     if (started(e) !== id) return [];
-    const next = list.slice(i + 1).find((n) => !INSTANT.includes(n.type));
-    return [next?.type === "changeRoom" ? "room" as const : scenes.has(started(next) ?? "") ? "scene" as const : "free" as const];
-  })));
+    const next = list.slice(i + 1).find((n) => !INSTANT.includes(n.type)), scene = started(next);
+    return [next?.type === "changeRoom" ? { room: next.room } : scene !== undefined && scenes.has(scene) ? { scene } : {}];
+  }));
 }
 
 /** Verweise einer Szene. false: Es fehlt eine Marke oder Ansicht, dann rechnete alles Weitere mit Lücken. */
@@ -122,17 +124,9 @@ function checkScene(id: string, scene: Scene, ctx: Ctx, scenes: ReadonlySet<stri
   for (const name of nested(scene, flows, content, scenes)) add("scene.nested", "", `${sequence ? "die Sequenz" : "das Gespräch"} startet „${name}“, und das hat eine eigene Szene. Es läuft immer nur eine: nacheinander starten oder eine der beiden weglassen`);
   if (!checkNames(id, scene, flows, ctx)) return;
   checkLength(scene, room, flows, add);
-  checkEnds(scene, id, room.id, content, flows, next.has("room"), add);
-  checkCalm(scene, room, flows, next.size === 0 || next.has("free"), add);
-}
-
-function checkGives(ctx: Ctx) {
-  const { room, nodes, add, open } = ctx;
-  for (const [name, { asset, from, to }] of Object.entries(room.gives)) {
-    for (const [field, who] of Object.entries({ from, to })) inRoom(who, `gives.${name}.${field}`, ctx);
-    if (room.assets.some((a) => a.id === asset)) add("scene.give-twice", `gives.${name}.asset`, `„${asset}“ steht auch unter „assets“ in base.json. Dort streichen, sonst gibt es den Gegenstand zweimal und er zählt zum gebackenen Licht`);
-    else if (nodes && !nodes.has(asset)) open("scene.target-missing", `gives.${name}.asset`, `„${asset}“ ist noch nicht gebaut, bis dahin steht dort ein Graukasten`);
-  }
+  checkEnds(scene, id, room.id, content, flows, next.some((n) => n.room !== undefined), add);
+  checkDoors(scene, room, flows, next, add);
+  checkCalm(scene, room, flows, next.length === 0 || next.some((n) => n.room === undefined && n.scene === undefined), add);
 }
 
 /** Alle Flags `szene.<id>.<marke>`, die ein Raum liest, mit Fundstelle */

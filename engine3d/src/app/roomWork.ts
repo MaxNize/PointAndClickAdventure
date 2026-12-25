@@ -14,10 +14,10 @@ import type { Stage } from "../world/stage.ts";
 import type { Warmup } from "../world/warmup.ts";
 
 export type Rooms3D = { content: ContentIndex; worlds: ReadonlyMap<string, Room3D> };
-/** Alles, was ein Raum an GLB braucht: Hülle, Türen und Möbel, Figuren, Gegenstände. Was nicht gebaut ist, fehlt einfach. */
+/** Alles, was ein Raum an GLB braucht: Hülle, Türen und Möbel, Übergaben, Figuren, Gegenstände. Was nicht gebaut ist, fehlt einfach. */
 export function assetsOf(id: string, { content, worlds }: Rooms3D): string[] {
   const { characters = [], items = [] } = content.rooms.get(id)!.def;
-  return [...new Set([`${id}-huelle`, ...worlds.get(id)!.assets.map((a) => a.id), ...characters.map((c) => c.character), ...items.map((i) => i.item)])];
+  return [...new Set([`${id}-huelle`, ...worlds.get(id)!.assets.map((a) => a.id), ...Object.values(worlds.get(id)!.gives).map((g) => g.asset), ...characters.map((c) => c.character), ...items.map((i) => i.item)])];
 }
 
 type Deps = Rooms3D & {

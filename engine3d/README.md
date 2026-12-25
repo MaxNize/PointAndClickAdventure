@@ -15,6 +15,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run silhouette -- <figur>` | Umriss einer Figur gegen die drei Ansichten im SVG, siehe [docs/figuren-bauen.md](docs/figuren-bauen.md) |
 | `npm run shot` | Bildschirmfotos, siehe [docs/bilder-und-messen.md](docs/bilder-und-messen.md) |
 | `npm run series` | Bildfolge auf einem Blatt, um Bewegung zu beurteilen, siehe [docs/partikel-physik-klang.md](docs/partikel-physik-klang.md) |
+| `npm run neu -- raum\|figur\|gegenstand <id>` | grauen, spielbaren Platzhalter anlegen, siehe [Gerüst](docs/handbuch/11-geruest.md) |
 | `npm run licht` | indirektes Licht der Räume rechnen, nach `npm run assets`, siehe unten |
 | `npm run bench` | GPU-Messung der Probeszene, siehe [docs/bilder-und-messen.md](docs/bilder-und-messen.md#leistung-messen) |
 | `node tools/bench/hauptpass.mjs` | Teile des Hauptpasses einzeln abschalten, Bild vergleichen oder GPU-Zeit messen, siehe [docs/hauptpass.md](docs/hauptpass.md#was-der-hauptpass-überspringt) |
@@ -40,7 +41,7 @@ Neu hier? Fang mit dem [Handbuch](docs/handbuch/README.md) an.
 
 | Datei | Inhalt |
 |---|---|
-| [handbuch/](docs/handbuch/README.md) | **Einstieg für alle:** Überblick und Begriffe, spielen und prüfen, Vorlagen liefern, einen Raum bauen |
+| [handbuch/](docs/handbuch/README.md) | **Einstieg für alle:** Überblick und Begriffe, spielen und prüfen, Vorlagen liefern, einen Raum bauen, Gerüst |
 | [vertrag/](docs/vertrag/README.md) | **Regeln für 3D-Inhalt** mit allen Fehlercodes: Raum, Asset, Material, Figur, Licht, Effekte, Kamera |
 | [inhalt-und-raeume.md](docs/inhalt-und-raeume.md) | `content3d/` und `world3d/`: was erzeugt wird, was man ändert, wie Räume zusammengesetzt sind |
 | [spiel.md](docs/spiel.md) | Aufbau von `src/`: Bühne, Figuren, Oberfläche, Klicktest |
@@ -53,6 +54,7 @@ Neu hier? Fang mit dem [Handbuch](docs/handbuch/README.md) an.
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |
 | [partikel-physik-klang.md](docs/partikel-physik-klang.md) | Funken, Dampf, Feuerwerk, Physik der Werkstatt, Klänge |
 | [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |
+| [szene-bauen.md](docs/szene-bauen.md) | eine Szene aus Textdateien bauen, mit Beispiel, auch für Creative |
 | [eroeffnung.md](docs/eroeffnung.md) | Eröffnung des Hauptspiels: Fahrt, Titel, Kulisse, Aufnahme |
 | [raeume.md](docs/raeume.md) | wann Räume laden und gehen, Warten vor der Tür |
 | [zwischenspeicher.md](docs/zwischenspeicher.md) | was Bau und Prüfung lokal überspringen, gemeinsamer Vorrat, abschalten |

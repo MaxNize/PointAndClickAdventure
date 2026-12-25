@@ -55,7 +55,7 @@ test("FA-E-41: Formfehler nennen die Stelle und was erwartet wird", () => {
     assert.match(found[0]!, expected);
     assert.match(found[0]!, /\(room3d\.invalid\)$/);
   }
-  assert.match(messages({ gives: { box: { ...gives.box, to: "mutter" } } })[0]!, /gives\.box: „from“ und „to“ sind dieselbe Figur \(room3d\.invalid\)/);
+  assert.match(messages({ gives: { box: { ...gives.box, to: "mutter" } } })[0]!, /gives\.box: „from“ und „to“ sind dieselbe Figur\. .* \(room3d\.invalid\)/);
 });
 
 test("FA-E-41: Szenen stehen nur in szenen.json, und dort steht nichts, was das gerechnete Licht ändert", () => {

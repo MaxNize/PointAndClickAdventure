@@ -19,6 +19,7 @@
     "test": "node tools/check/run.mjs test",
     "assets": "node tools/assets/build.mjs",
     "figur": "node --import ./tools/lib/alias.mjs tools/figuren/run.ts",
+    "neu": "node --import ./tools/lib/alias.mjs tools/neu/run.ts",
     "licht": "node --import ./tools/lib/alias.mjs tools/licht/build.ts",
     "shot": "node tools/shots/shot.mjs",
     "series": "node tools/shots/series.mjs",

@@ -13,6 +13,7 @@ import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { createActors } from "./actors.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { SceneEvents, ViewState } from "./context.ts";
+import { FIGURES } from "./figures.ts";
 import type { NightLook } from "./nightLook.ts";
 import { noCanvas } from "./noCanvas.ts";
 import { composeRooms } from "./room3d.ts";
@@ -51,15 +52,15 @@ function contentWith(more: NonNullable<Play["more"]>) {
   return wider;
 }
 
+type World = { content: typeof content; worlds: Map<string, Room3D>; /** Ohne Eintrag steht dort ein Graukasten. */ assets: Map<string, LoadedAsset>; players: string[]; ready?: string[]; scene?: Scene; };
 /** Welt, Figur und Raumwechsel wie in startGame.ts, ohne Bild */
-export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF, STUBE], edit, scenes, more }: Play = {}) {
+export function playWorld(t: { after(fn: () => void): void }, { content, worlds, assets, players, ready = [...worlds.keys()], scene = new Scene() }: World) {
   noCanvas(t);
-  const composed = compose(edit, scenes), content = more ? contentWith(more) : loaded.content;
-  assert.deepEqual(composed.issues, []);
-  const { worlds } = composed, { startRoom, startSpawn } = content.game!, host = createRuntimeHost(createRuntime(content, { room: startRoom, spawn: startSpawn })), { runtime } = host;
-  const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera), events = createEventBus<SceneEvents>(), assets = new Map([...worlds.values()].flatMap((w) => w.assets.map((a) => [a.id, box(a.id)])));
-  const stage = createStage({ scene: new Scene(), content, worlds, assets, onHit: () => undefined });
-  const actors = createActors({ host, stage, events, assets, players: ["lio"], figures: new Map(), nightLook: NIGHT, camera });
+  for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.kolben!; // ohne Modell und ohne eigene Maße
+  const { startRoom, startSpawn } = content.game!, host = createRuntimeHost(createRuntime(content, { room: startRoom, spawn: startSpawn })), { runtime } = host;
+  const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera), events = createEventBus<SceneEvents>();
+  const stage = createStage({ scene, content, worlds, assets, onHit: () => undefined });
+  const actors = createActors({ host, stage, events, assets, players, figures: new Map(), nightLook: NIGHT, camera });
   const look = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0 } as ViewState, log: string[] = [];
   const travel = createTravel({ host, stage, actors, camera, view, events, ready: (room) => ready.includes(room), look });
   let shown = startRoom;
@@ -76,4 +77,11 @@ export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF,
     frame(sec: number) { host.frame(sec * 1000); travel.update(sec); actors.update(sec); stage.update(sec, 0); view.update(sec); travel.applyCamera(); },
     go: (room: string, spawn: string) => runtime.runEffects([{ type: "changeRoom", room, spawn }]),
   };
+}
+
+/** Das Testspiel mit Hof und Stube */
+export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF, STUBE], edit, scenes, more }: Play = {}) {
+  const { issues, worlds } = compose(edit, scenes), content = more ? contentWith(more) : loaded.content;
+  assert.deepEqual(issues, []);
+  return playWorld(t, { content, worlds, assets: new Map([...worlds.values()].flatMap((w) => w.assets.map((a) => [a.id, box(a.id)]))), players: ["lio"], ready });
 }
