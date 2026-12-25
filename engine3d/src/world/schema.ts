@@ -5,7 +5,7 @@ import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, point, positive } from "@engine/core/schema/common.ts";
 import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
-import { annex, type Annex } from "./annexSchema.ts";
+import { annex, type Annex } from "./annexSchema.ts"; import { carried, CARRIED_RULE, carriedFits } from "./carriedRule.ts";
 import { floorArea, floorFinish, ring, type FloorFinish } from "./floorSchema.ts";
 import { greyList } from "./greySchema.ts";
 import { open, passages, type Passage } from "./passageSchema.ts";
@@ -143,7 +143,7 @@ const light = strict({
   /** Scheint aus derselben Öffnung wie diese Lampe: Ort, Ziel und Schatten kommen von ihr, nur Farbe und Stärke sind eigen. Mit eigenem `position` und `target` ist sie ein weiterer Stand derselben Sonne */
   with: id.optional(),
   /** Löst diese Lampe ab: Solange sie an ist, gehört ihr deren Platz mit Schatten, und die andere ist aus */
-  seat: id.optional(),
+  seat: id.optional(), /** Hängt an dieser Übergabe aus `gives` und wandert mit ihr */ carried: carried.optional(),
   /** Nur mit `with` oder `seat`: wie stark ihre Lichtbahn gegen die der anderen Lampe ist, Vorgabe 1 */
   shaft: share.optional(),
 }).refine((l) => l.layer === undefined || l.bake !== "none", "„layer“ braucht gebackenes Licht, also „bake“ nicht „none“")
@@ -152,7 +152,7 @@ const light = strict({
   .refine((l) => l.seat === undefined || (l.type === "spot" && l.with === undefined && l.layer !== undefined && l.shadow === undefined && l.figures === undefined && l.target !== undefined && l.bake !== "full"), "„seat“ braucht einen „spot“ mit „layer“ und „target“, ohne „with“, „shadow“ und „figures“, nicht ganz gebacken")
   .refine((l) => l.shaft === undefined || l.with !== undefined || l.seat !== undefined, "„shaft“ gibt es nur mit „with“ oder „seat“")
   .refine((l) => l.box === undefined || (l.type === "sun" && l.shadow !== undefined), "„box“ gibt es nur für „sun“ mit „shadow“")
-  .refine((l) => l.near === undefined || (l.type === "spot" && l.shadow !== undefined && l.near < (l.range ?? Infinity)), "„near“ gibt es nur für „spot“ mit „shadow“ und kleiner als „range“");
+  .refine((l) => l.near === undefined || (l.type === "spot" && l.shadow !== undefined && l.near < (l.range ?? Infinity)), "„near“ gibt es nur für „spot“ mit „shadow“ und kleiner als „range“").refine(carriedFits, CARRIED_RULE);
 
 const ambient = strict({ sky: color, ground: color, intensity: notNegative });
 /** Licht und Bild eines Raums, höchstens einmal, in `lights.json`. Raumlampen dazu stehen unter `lights`. */

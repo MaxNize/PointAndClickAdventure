@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BoxGeometry, CylinderGeometry, Mesh, SphereGeometry, type NodeMaterial } from "three/webgpu";
+import { BoxGeometry, CylinderGeometry, DirectionalLight, Mesh, PointLight, SphereGeometry, type Light, type NodeMaterial } from "three/webgpu";
 import { bendOf } from "./bend.ts";
 import { createLibrary } from "./library.ts";
-import { VelvetMaterial } from "./roomMaterial.ts";
+import { RoomMaterial, VelvetMaterial } from "./roomMaterial.ts";
 import { setSheen } from "./switches.ts";
 
 test("FA-E-32: Glas: Scheiben brechen nicht, hohle Gläser nach ihrem Halbmesser, eine Linse vergrößert", () => {
@@ -25,12 +25,26 @@ test("FA-E-32: Glas: Scheiben brechen nicht, hohle Gläser nach ihrem Halbmesser
 
 test("FA-E-32: Glas: glas, glas-rauch und wasser lassen Normale und Bewegung dahinter stehen und werden nie undurchsichtig sortiert", () => {
   const library = createLibrary();
-  for (const name of ["glas", "glas-rauch", "wasser"] as const) {
+  for (const name of ["glas", "glas-alt", "glas-rauch", "wasser"] as const) {
     const m = library.get(name);
     assert.ok(m.outputNode && m.mrtNode?.has("normal") && m.mrtNode.has("velocity"), name);
     assert.ok(m.transparent && !m.depthWrite, name);
   }
   assert.equal(library.get("messing").outputNode, null);
+});
+
+test("FA-E-40: Altes Glas spiegelt weiches Licht ohne Schatten nicht, Sonne und Laterne schon", () => {
+  const library = createLibrary(), sun = Object.assign(new DirectionalLight(), { castShadow: true }), fill = new DirectionalLight(), lantern = new PointLight(), old = library.get("glas-alt") as RoomMaterial;
+  /** Welche Lampen beim Lichtmodell der Fläche ankommen */
+  const reached = (m: RoomMaterial) => {
+    const seen: Light[] = [], stop = Object.assign(new RoomMaterial(), { ignores: m.ignores });
+    stop.limitLamps = (model) => { const { direct } = model as unknown as { direct(input: unknown, b: unknown): void }; for (const light of [sun, fill, lantern]) { try { direct({ get lightNode() { return { light }; }, get lightDirection() { seen.push(light); throw new Error("gerechnet"); } }, {}); } catch { /* bis hier genügt */ } } };
+    stop.setupLightingModel();
+    return seen;
+  };
+  assert.deepEqual(reached(old), [sun, lantern]);
+  assert.deepEqual(reached(library.get("glas") as RoomMaterial), [sun, fill, lantern]);
+  assert.equal(new RoomMaterial().copy(old).ignores, old.ignores, "auch die Fassung zum Ausblenden");
 });
 
 test("FA-E-32: Samt: Der Schalter tauscht das Programm am selben Material, aus bleibt kein Schimmer übrig", () => {

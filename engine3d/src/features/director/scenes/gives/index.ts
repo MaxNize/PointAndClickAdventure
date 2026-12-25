@@ -24,7 +24,7 @@ export type Gives = {
   dispose(): void;
 };
 
-export function createGives({ host, stage, actor }: Pick<WorldContext, "host" | "stage" | "actor">): Gives {
+export function createGives({ host, stage, actor, held }: Pick<WorldContext, "host" | "stage" | "actor" | "held">): Gives {
   const { state, events } = host.runtime, standing = new Map<string, Standing>(), carriers = new WeakMap<Object3D, Carrier>(), busy = new Set<Carrier>();
   /** Je Körper einmal, solange er in Ruhe steht: Kommt der Raum später wieder, wäre die Spielfigur mitten in einer Bewegung. */
   const carrierOf = (root: Object3D): Carrier => { const carrier = carriers.get(root) ?? createCarrier(root); carriers.set(root, carrier); return carrier; };
@@ -35,15 +35,17 @@ export function createGives({ host, stage, actor }: Pick<WorldContext, "host" | 
   let jumped = false;
   const offs = [events.on("cutsceneEnded", ({ skipped }) => { jumped ||= skipped; }), host.onCommand(({ type }, { ok }) => { if (type === "load" && ok) snapAll(); })];
 
-  const standOf = ({ give: { held, offers, given: when, stowed }, since }: Item, holds: (when?: Condition) => boolean): Stand => {
+  const standOf = ({ give: { held, offers, given: when, stowed, raise }, since }: Item, holds: (when?: Condition) => boolean): Stand => {
     const given = holds(when);
-    return { given, offers: holds(offers), shown: given || holds(held), stowed: given && (typeof stowed === "number" ? since >= stowed : holds(stowed)) };
+    return { given, offers: holds(offers), raised: holds(raise?.when), shown: given || holds(held), stowed: given && (typeof stowed === "number" ? since >= stowed : holds(stowed)) };
   };
   const show = (s: Standing, dt: number) => {
     const { snap, items } = s, now = actorState(state, stage.marks.names), holds = (when?: Condition) => when !== undefined && evalCondition(when, now);
     for (const item of items) {
       item.since = !holds(item.give.given) ? 0 : snap ? Infinity : item.since + dt;
       item.pass.update(dt, standOf(item, holds), snap);
+      // Auch im Raum hinter der Tür, wo `once` den Gegenstand gleich ausblendet: Sein Licht scheint in beide.
+      held.put(s.room.id, item.name, item.pass.calm);
       for (const carrier of item.carriers) busy.add(carrier);
     }
     s.snap = false;
@@ -59,11 +61,11 @@ export function createGives({ host, stage, actor }: Pick<WorldContext, "host" | 
         const item = room.given.get(name), holder = (who: string) => { const view = actor(actorKey(who), room.id); return view && { view, carrier: carrierOf(view.root) }; };
         const from = holder(give.from), to = give.to === undefined ? undefined : holder(give.to);
         // Fehlt jemand, meldet das schon die Prüfung (scene.figure-missing).
-        return item && from && (to || give.to === undefined) ? [{ name, give, object: item, since: 0, carriers: [from, ...(to ? [to] : [])].map((h) => h.carrier), pass: createPass(item, handsOf(give), from, to) }] : [];
+        return item && from && (to || give.to === undefined) ? [{ name, give, object: item, since: 0, carriers: [from, ...(to ? [to] : [])].map((h) => h.carrier), pass: createPass(item, handsOf(give), from, to, give.raise) }] : [];
       });
       if (items.length === 0) return undefined;
       standing.set(room.id, { room, items, ready: false, snap: true });
-      return { dispose() { standing.delete(room.id); } };
+      return { dispose() { standing.delete(room.id); held.leave(room.id); } };
     },
     warmed(room) { const s = standing.get(room); if (s) s.ready = true; },
     update(joined = false) {
@@ -75,13 +77,13 @@ export function createGives({ host, stage, actor }: Pick<WorldContext, "host" | 
       for (const s of standing.values()) {
         if (!s.ready) continue;
         // Wer den Raum betritt, findet alles, wie es ist.
-        if (s.room.group.visible) show(s, dt); else s.snap = true;
+        if (s.room.group.visible) show(s, dt); else { s.snap = true; held.leave(s.room.id); }
       }
       // Erst wenn alle Räume gerechnet sind: Wer etwas durch eine Tür trägt, steht mit demselben Gegenstand in beiden.
       for (const carrier of busy) if (!carrier.settle()) busy.delete(carrier);
       once();
     },
     at: (name) => standing.get(stage.active.id)?.items.find((i) => i.name === name)?.pass.at,
-    dispose() { for (const off of offs) off(); standing.clear(); },
+    dispose() { for (const off of offs) off(); for (const room of standing.keys()) held.leave(room); standing.clear(); },
   };
 }

@@ -52,6 +52,7 @@ Name, Grundton, Metall, Rauheit und Besonderes kommen aus [`src/materials/names.
 | `holz-dunkel` | `#3a242b` | 0 | 0,7 | Faser entlang U | dunkle Möbel |
 | `dielen` | `#5e353a` | 0 | 0,55 | Faser entlang U | Holzboden. Schmutz wird Öl |
 | `glas` | `#bfe9f5` | 0 | 0,05 | durchsichtig | Scheiben, Gläser |
+| `glas-alt` | `#e6dcc8` | 0 | 0,05 | durchsichtig | klare alte Fensterscheibe mit feinen Schlieren. Weiches Licht ohne Schatten spiegelt sich nicht darin, Sonne und Laternen nur schwach: Was dahinter dunkel ist, bleibt dunkel |
 | `glas-rauch` | `#2a181d` | 0 | 0,05 | durchsichtig | dunkles Glas |
 | `wachs` | `#ff6a5a` | 0 | 0,4 | – | Kerzen, Siegelwachs |
 | `leder` | `#33202a` | 0 | 0,8 | – | Riemen, Polster |

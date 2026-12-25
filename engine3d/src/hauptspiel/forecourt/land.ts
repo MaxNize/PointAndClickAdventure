@@ -13,7 +13,7 @@ export function landMaterial(air: Air, shade: Shade, soil: Soil, face: Texture):
   m.colorNode = Fn(() => {
     const place = as<V3>(positionWorld).toVar(), way = as<V3>(place.sub(air.eye).normalize()).toVar(), result = vec3(0).toVar(), toward = as<F>(saturate(way.dot(air.sun))).toVar();
     // Ableitungen stehen vor den Zweigen, WGSL verbietet sie darin.
-    const at = as<V2>(place.xz).toVar(), dx = dFdx(at).toVar(), dy = dFdy(at).toVar(), side = dFdx(place.xy).toVar(), rise = dFdy(place.xy).toVar(), light = as<F>(shade.node).toVar();
+    const at = as<V2>(place.xz).toVar(), dx = dFdx(at).toVar(), dy = dFdy(at).toVar(), side = dFdx(place.xy).toVar(), rise = dFdy(place.xy).toVar(), across = as<V3>(vec3(dx.x, side.y, dx.y)), down = as<V3>(vec3(dy.x, rise.y, dy.y)), light = as<F>(shade.node).toVar();
     const smoky = as<Node<"bool">>(look.x.greaterThan(0.4).and(look.x.lessThan(0.7)));
     If(look.x.greaterThan(1.5).or(smoky), () => {
       result.assign(air.sky(way));
@@ -34,6 +34,8 @@ export function landMaterial(air: Air, shade: Shade, soil: Soil, face: Texture):
     }).ElseIf(look.x.greaterThan(0.05), () => {
       const fog = look.y, flat = air.glow(as<V3>(vec3(way.x, 0.012, way.z).normalize()), 0.15), crown = saturate(normalWorld.y).mul(0.4).add(0.75);
       result.assign(air.haze(as<V3>(mix(color.mul(crown).add(air.amber.mul(pow(toward, 6)).mul(0.05)), flat, fog.mul(0.95))), place, as<F>(fog.mul(0.65).add(0.35))));
+    }).ElseIf(look.x.greaterThan(0.015), () => {
+      result.assign(air.haze(soil.stone({ place, normal: as<V3>(normalWorld.normalize()), across, down, way, toward, light, own: color, above: as<F>(look.y) }), place, 0.22));
     }).Else(() => {
       const n = as<V3>(normalWorld), rim = pow(saturate(n.dot(way).add(1)), 3).mul(pow(toward, 3)), sunny = saturate(n.dot(air.sun)).mul(light.mul(0.8).add(0.2));
       const grime = as<F>(texture(air.clouds, as<V2>(place.xy.div(11))).level(int(1)).r.mul(0.7).add(0.62)), body = color.mul(grime).mul(vec3(0.42, 0.28, 0.34).mul(n.y.mul(0.35).add(0.65)).add(vec3(3.4, 1.7, 0.7).mul(sunny))).add(air.amber.mul(rim).mul(0.55)).add(color.mul(soil.warmth(place)).mul(1.4));

@@ -130,6 +130,11 @@ export const RECIPES: Record<Exclude<SurfaceName, "schnitt">, Recipe> = {
     return { ...w, color: mix(w.color, w.color.mul(0.14), oil) as V3, rough: mix(w.spots.y.sub(0.5).mul(0.16).add(0.8).sub(s.wear.mul(0.12)), 0.42, oil) as F, normal: blend(w.normal!, normalView as unknown as V3, oil.mul(0.85) as F).normalize() as V3, mirror: oil };
   },
   glas: glass(0xbfe9f5, 0.1, 0xf3fbfa),
+  // Altes Fensterglas: fast nur zu ahnen. Gezogene Schlieren fangen einen Hauch vom Abendhimmel, zum Rand hin mehr. Etwas rau, damit Glanz nicht zackig wird.
+  "glas-alt": (s, p) => {
+    const reams = detail(place.mul(vec3(1.1, 7, 1.1)) as V3).x as F, graze = facing().oneMinus().pow(3) as F, dim = s.dirt.mul(0.3).add(0.004).add(graze.mul(0.08)) as F;
+    return { ...glass(0xe6dcc8, 0.06, 0xf6f0e2)(s, p), rough: reams.mul(0.12).add(0.13) as F, emissive: hex(0x9a4e44).mul(smoothstep(0.5, 0.8, reams).mul(0.012).add(graze.mul(0.05))) as V3, glass: { clear: hex(0xf6f0e2), film: dim, dust: hex(0xa08a7c) } };
+  },
   "glas-rauch": (s, p) => ({ ...glass(0x3a242b, 0.62, 0xa08a90)(s, p), color: hex(P.dark) }),
   wachs: (s) => {
     const spots = detail(place.mul(6) as V3), edge = facing().oneMinus() as F, c = blend(hex(MATERIALS.wachs.color), hex(P.brick), s.grime(spots.x as F));
