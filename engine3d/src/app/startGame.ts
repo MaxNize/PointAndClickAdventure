@@ -76,7 +76,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera);
 
   const figures = [...content.characters.keys()], items = [...content.items.keys()];
-  const ids = [...[...worlds.values()].flatMap((w) => [...w.assets.map((a) => a.id), `${w.id}-huelle`]), ...figures, ...items], total = new Set(ids.filter((id) => built.includes(id))).size;
+  const ids = [...[...worlds.values()].flatMap((w) => [...w.assets.map((a) => a.id), ...Object.values(w.gives).map((g) => g.asset), `${w.id}-huelle`]), ...figures, ...items], total = new Set(ids.filter((id) => built.includes(id))).size;
   let loaded = 0;
   onProgress(0.25, "Die Exponate werden aufgestellt");
   const baked = prepareLight(lit, options.oldLight ? {} : lights);

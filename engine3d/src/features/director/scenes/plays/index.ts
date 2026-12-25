@@ -6,7 +6,7 @@ import { createDoor } from "./door.ts";
 import { actorKey, createFigurePlay } from "./figure.ts";
 import type { OwnBlocks } from "./own.ts";
 import type { PlayEnd, Playing, PlayNow } from "./playing.ts";
-import { createText, createTextView, type TextView } from "./text.ts";
+import { createText, createTextView } from "./text.ts";
 
 type Named = Playing & { /** Figur, die er führt */ who?: string };
 export type Plays = {
@@ -18,7 +18,7 @@ export type Plays = {
   end(part: Part, how: PlayEnd): void;
 };
 
-export function createPlays({ host, stage, actor }: Pick<WorldContext, "host" | "stage" | "actor">, own: OwnBlocks, viewOf: (lines: readonly string[]) => TextView = createTextView): Plays {
+export function createPlays({ host, stage, actor }: Pick<WorldContext, "host" | "stage" | "actor">, own: OwnBlocks, viewOf: typeof createTextView = createTextView): Plays {
   const running = new Map<Part, { plays: Named[]; clock: number }>();
   const build = ({ room, scene: { plays = [] } }: Part): Named[] => {
     const { frame } = stage.plan(room), figures = Map.groupBy(plays.filter((p) => p.do === "figure"), (p) => p.who), at = { actor: (key: string) => actor(key, room), frame, state: host.runtime.state };

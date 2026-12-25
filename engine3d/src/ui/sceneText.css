@@ -4,6 +4,8 @@
 .scene-text::before { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 0.5) 45%, rgb(0 0 0 / 0.72)); }
 .scene-text__line { position: absolute; top: 74.5%; left: 50%; width: calc(60% * var(--share, 0)); height: 2px; translate: -50% -50%; border-radius: 2px;
   background: linear-gradient(90deg, transparent, #ffcf8a 12%, #fff0cf 50%, #ffcf8a 88%, transparent); box-shadow: 0 0 14px 1px #ffb45c88, 0 0 60px 6px #ff9c4a33; }
+/* `line: false`: Im Bild ist schon eine Linie, etwa eine Naht aus Licht. */
+.scene-text[data-plain]::before, .scene-text[data-plain] .scene-text__line { display: none; }
 .scene-text p { margin: 0; text-shadow: 0 0 24px #1a1024, 0 1px 3px #0d0815; }
 .scene-text .scene-text__first { position: absolute; left: 0; right: 0; bottom: calc(25.5% + 0.35em); font-size: max(26px, calc(3.1 * var(--vw))); padding-left: 0.42em; letter-spacing: 0.42em; }
 .scene-text[data-single] .scene-text__first { font-size: max(22px, calc(2.5 * var(--vw))); padding-left: 0.12em; letter-spacing: 0.12em; }

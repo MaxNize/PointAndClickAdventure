@@ -4,7 +4,7 @@ import { registerHooks } from "node:module";
 import type { WorldContext } from "../../../world/context.ts";
 import type { GameBlocks } from "../../../world/gameExtras.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
-import type { Scene } from "../../../world/sceneSchema.ts";
+import type { Give, Scene } from "../../../world/sceneSchema.ts";
 import { HOF, playPassages, STUBE } from "../../../world/testPassages.ts";
 import { calmOf, type Pose } from "./calm.ts";
 
@@ -43,8 +43,8 @@ function fakeElement(tag: string): FakeElement {
   return e as unknown as FakeElement;
 }
 
-type Setup = { hof?: Record<string, Scene>; stube?: Record<string, Scene>; cutscenes?: Record<string, object[]>; dialogs?: Record<string, { sentences?: number; /** Sprecher je Satz, statt `sentences` */ speakers?: string[]; effects?: object[]; options?: object[] }>; /** Ansichten `gespraech-*` des Hofs. Mit ihnen steht dort die Partnerin. */ views?: Record<string, object>; ready?: string[]; blocks?: GameBlocks; edit?: NonNullable<Parameters<typeof playPassages>[1]>["edit"] };
-export function playScenes(t: { after(fn: () => void): void }, { hof = {}, stube = {}, cutscenes = {}, dialogs = {}, views, ready, blocks, edit }: Setup) {
+type Setup = { hof?: Record<string, Scene>; /** Übergaben im Hof */ gives?: Record<string, Give>; stube?: Record<string, Scene>; cutscenes?: Record<string, object[]>; dialogs?: Record<string, { sentences?: number; /** Sprecher je Satz, statt `sentences` */ speakers?: string[]; effects?: object[]; options?: object[] }>; /** Ansichten `gespraech-*` des Hofs. Mit ihnen steht dort die Partnerin. */ views?: Record<string, object>; ready?: string[]; blocks?: GameBlocks; edit?: NonNullable<Parameters<typeof playPassages>[1]>["edit"] };
+export function playScenes(t: { after(fn: () => void): void }, { hof = {}, gives, stube = {}, cutscenes = {}, dialogs = {}, views, ready, blocks, edit }: Setup) {
   const { window, location } = globalThis;
   Object.assign(globalThis, { window: new EventTarget(), location: { search: "?title=0" } });
   const lines = (speakers: string[]) => speakers.map((speaker, i) => ({ speaker, text: `Satz ${i + 1}` }));
@@ -53,7 +53,7 @@ export function playScenes(t: { after(fn: () => void): void }, { hof = {}, stube
     ...Object.entries(cutscenes).map(([id, steps]) => [`cutscenes/${id}.json`, { id, steps }]),
     ...Object.entries(dialogs).map(([id, { sentences = 0, speakers = Array<string>(sentences).fill("player"), effects, options }]) => [`dialogs/${id}.json`, { id, start: "a", nodes: { a: { lines: lines(speakers), ...(effects && { effects }), ...(options && { options }) } } }]),
   ]);
-  const game = playPassages(t, { more, edit: (own, other) => { Object.assign(own.cameras, views); edit?.(own, other); }, scenes: { [HOF]: { scenes: hof }, [STUBE]: { scenes: stube } }, ...(ready && { ready }) }), { host, stage, camera, events, look, actors, runtime } = game;
+  const game = playPassages(t, { more, edit: (own, other) => { Object.assign(own.cameras, views); edit?.(own, other); }, scenes: { [HOF]: { scenes: hof, gives }, [STUBE]: { scenes: stube } }, ...(ready && { ready }) }), { host, stage, camera, events, look, actors, runtime } = game;
   let ui = true;
   const body = fakeElement("body"), canvas = document.createElement;
   Object.assign(document, { body, createElement: (tag: string) => (tag === "canvas" ? canvas.call(document, tag) : fakeElement(tag)), documentElement: { toggleAttribute: (_name: string, off: boolean) => { ui = !off; } } });

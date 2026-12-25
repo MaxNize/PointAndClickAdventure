@@ -11,7 +11,7 @@ Ohne Bild läuft die Sequenz in der Kamera des Raums. Dafür musst du nichts tun
 
 ## Stand
 
-Das Spiel zeigt alles außer den **Übergaben (`gives`)**. Die prüft es nur, zu sehen sind sie noch nicht, das folgt mit FA-E-41. Vorhandene Bilder stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
+Das Spiel zeigt alles, was hier steht. Vorhandene Bilder stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
 
 ## Beispiel zum Abschreiben
 
@@ -88,7 +88,7 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 
 | `do` | Felder | Was er tut |
 |---|---|---|
-| `text` | `lines`, `at` (Beginn je Zeile), `until` | Schrift im Bild: eine Lichtlinie, die erste Zeile groß darüber, die weiteren kleiner darunter. Die Linie beginnt 0,7 s vor der ersten Zeile. Ohne `until` bleibt sie bis zum Ende |
+| `text` | `lines`, `at` (Beginn je Zeile), `until`, `line` | Schrift im Bild: eine Lichtlinie, die erste Zeile groß darüber, die weiteren kleiner darunter. Die Linie beginnt 0,7 s vor der ersten Zeile. Ohne `until` bleibt sie bis zum Ende. `"line": false` lässt Lichtlinie und Verlauf ins Dunkle weg, wenn im Bild schon eine Linie leuchtet |
 | `door` | `door` (Asset der Tür), `open` (Kurve, 0 zu, 1 offen) | bewegt eine Tür des Raums. Am Ende der Szene ist sie zu, also endet die Kurve bei 0 |
 | `figure` | `who`, `points` (`[x, z]`, auf unebenem Boden `[x, z, Höhe]` in Metern), `speed` (m/s), `go` (`[von, bis]`), `faces` (Figur), `clips` (`[Clip, von, bis]`) | führt eine Figur, auch neben dem Boden zum Laufen. Zwei Einträge für dieselbe Figur: Ab seinem ersten `go` gilt der spätere. Der erste Punkt gilt ab Beginn der Sequenz, auch vor der Marke und schon während des Raumwechsels davor. Nur die Spielfigur geht durch eine Tür selbst hinein: Dort beginnt ihr Weg an der Tür |
 | `own` | `block`, `curves` | gibt eigenem Code des Spiels Zahlen, siehe unten |
@@ -105,7 +105,21 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
     "held": { "flag": "vorplatz.box" }, "given": { "hasItem": "box-der-mutter" }, "stowed": 6 } } }
 ```
 
-`held`: ab hier hält `from` es, ohne Angabe erscheint es erst mit `given`. `given`: Es wandert zu `to`. `stowed`: Bedingung oder Sekunden danach, dann wird es eingesteckt. `hands`: `beide`, `links` oder `rechts`. Das Asset steht **nicht** in `base.json`.
+| Feld | Bedeutung |
+|---|---|
+| `asset` | Modell, der Ursprung ist die Mitte der Standfläche. Es steht **nicht** in `base.json`. Fehlt es, steht dort ein Graukasten |
+| `from`, `to` | Geber und Nehmer. Ohne `to` und `given` trägt `from` ihn sichtbar vor sich her, solange `held` gilt |
+| `held` | Bedingung: Ab hier hält ihn der Geber. Ohne Angabe holt er ihn erst mit `given` hervor |
+| `given` | Bedingung: Er wandert zum Nehmer, einen Augenblick halten ihn beide |
+| `stowed` | Bedingung oder Sekunden nach `given`: Er wird eingesteckt. Ohne Angabe bleibt er in der Hand |
+| `hands` | `beide`, `links`, `rechts` oder ein Paar `["rechts", "links"]` für Geber und Nehmer, nur mit `to`. Links und rechts gelten, wenn man die Figur von vorn sieht, `links` ist das Gelenk `hand_l` |
+
+- **Dauer:** mit beiden Händen 3,3 s hinüber und 1,7 s einstecken, mit einer Hand 1,7 s und 0,8 s. Gilt `stowed` schon, während er noch wandert, geht das gut doppelt so schnell.
+- **Abstand:** Die beiden stehen etwa 0,8 m auseinander und sehen sich an. Bei mehr als 1 m reichen die Arme nicht, das prüft niemand.
+- **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und nach einer übersprungenen Sequenz. Im Menü ruht die Übergabe.
+- Hängt `given` an einer Marke, gilt es nur bis zum Ende der Szene. Was bleiben soll, braucht ein Flag im Ablauf.
+- Zu sehen ist er nur, solange man den sieht, der ihn hält. Trägt jemand ihn in den nächsten Raum, nennt ihn auch dessen `szenen.json` unter `gives`.
+- Was der Geber oder Nehmer sonst in der Hand hat, weicht aus: links auf den Unterarm, rechts an den Gürtel.
 
 ## Regeln
 

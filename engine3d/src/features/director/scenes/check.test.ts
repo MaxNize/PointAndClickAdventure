@@ -8,6 +8,7 @@ import { ROOT } from "../../../../tools/lib/alias.mjs";
 import { GAMES } from "../../../../tools/lib/games.mjs";
 import { loadGame } from "../../../world/loadGame.ts";
 import { composeRooms } from "../../../world/room3d.ts";
+import { give } from "../../../world/sceneSchema.ts";
 import { checkScenes, type SceneCheckOptions } from "./check.ts";
 import { liveShots } from "./checkCalm.ts";
 import { placeAt } from "./plays/walk.ts";
@@ -197,6 +198,14 @@ test("FA-E-41: Ein Weg nimmt die Höhe des Bodens mit, ohne Angabe 0", () => {
 
 test("FA-E-41: scene.give-twice, wenn der Gegenstand auch im Raum steht", () => {
   only(check({ gives: { box: { asset: "kiste", from: "mutter", to: "player", hands: "rechts", given: { flag: "a" } } } }), "scene.give-twice", "gives.box.asset");
+});
+
+test("FA-E-41: „hands“ nennt eine Hand, beide oder ein Paar, und ohne „to“ trägt ihn jemand nur", () => {
+  const ok = (more: Json) => give.safeParse({ asset: "a", from: "mutter", hands: "links", ...more }).success, a = { flag: "a" }, passes = { to: "player", given: a };
+  assert.deepEqual(["beide", "links", ["rechts", "links"], ["beide", "links"], ["links"], "oben"].map((hands) => ok({ ...passes, hands })), [true, true, true, false, false, false]);
+  assert.deepEqual([{ held: a }, { held: a, hands: "beide" }, { held: a, hands: ["links", "rechts"] }, { held: a, stowed: 3 }, {}, { to: "player", held: a }, { given: a, held: a }, { ...passes, to: "mutter" }].map(ok), [true, true, false, false, false, false, false, false]);
+  assert.deepEqual(check({ gives: { box: { asset: "box", from: "player", hands: "links", held: a } } }), []);
+  only(check({ gives: { box: { asset: "box", from: "vater", hands: "links", held: a } } }), "scene.figure-missing", "gives.box.from");
 });
 
 test("FA-E-41: Abläufe kennen Zweige, Auswahl und Kreise, überholte Einstellungen entfallen", () => {

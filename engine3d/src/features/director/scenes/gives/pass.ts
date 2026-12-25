@@ -1,0 +1,151 @@
+// Eine Übergabe (`gives`, FA-E-41): Wo ist der Gegenstand, und wer greift ihn wie fest? Erst hält ihn der Geber vor sich, dann halten ihn
+// einen Augenblick beide, dann nimmt ihn der Nehmer zu sich und steckt ihn ein. Alles in der Welt, die Zeit gibt index.ts.
+import { Box3, MathUtils, Quaternion, Vector3, type Object3D } from "three/webgpu";
+import type { ActorView } from "../../../../world/actorTypes.ts";
+import type { Give } from "../../../../world/sceneSchema.ts";
+import { createArms, createBasket, type Belt, type Grip } from "./hold.ts";
+
+const { smootherstep, clamp } = MathUtils, UP = new Vector3(0, 1, 0);
+/** Griff an der schmalen Seite in Metern: Höhe über der Standfläche, `apart`: Der Geber fasst hinten, der Nehmer vorn, so passen vier Hände daran. `down`: So steil zeigen die Finger nach unten. `most`: Anteil an Höhe und halber Tiefe kleiner Dinge */
+const GRIP = { inset: 0.0011, up: 0.026, apart: 0.04, down: 0.75, most: 0.475 } as const;
+/** Standfläche vor den Schultern [nach vorn, nach oben], mit einer Hand dazu so weit zu deren Seite */
+const HOLD = { from: [0.205, -0.25], to: [0.2, -0.255], side: 0.07 } as const;
+/** Ort der Übergabe: Anteil des Wegs vom Geber zum Nehmer, Höhe unter ihren Schultern */
+const MEET = { share: 0.565, up: 0.0375 } as const;
+/** Eingesteckt wird hinter der Hüfte [zur Seite, nach oben, nach vorn], von den Schultern aus */
+const BEHIND = [0.2, -0.42, -0.06] as const;
+/** Vorbeugen in Grad */
+const LEAN = { from: 15, to: 19 } as const;
+/** So weit (m) streckt der Geber ihn höchstens von sich. Solange er noch geht, bleibt der Gegenstand dadurch in seiner Hand. */
+const STRETCH = 0.265;
+/** Zeiten (s). `give` zählt ab `given`, `both`: So lange halten ihn beide. */
+export const HANDOVER = { offer: 1.1, give: 3.3, both: [0.95, 1.95], stow: 1.7 } as const;
+/** Mit einer Hand geht alles rascher: 1,7 s hinüber, 0,8 s einstecken. */
+const QUICK = { give: 1.7 / HANDOVER.give, stow: 0.8 / HANDOVER.stow } as const;
+const [TOGETHER, ALONE] = HANDOVER.both;
+/** Wer schnell weiterklickt, bekommt die ganze Übergabe, nur zügiger. */
+const HASTE = 2.2;
+
+/** Stand der Übergabe nach `s` Sekunden: wer wie fest hält (0 bis 1), wie weit die Hände noch offen sind, wo der Gegenstand ist */
+export const handover = (s: number) => ({
+  from: 1 - smootherstep(s, ALONE + 0.1, ALONE + 1.05), fromOpen: smootherstep(s, ALONE, ALONE + 0.4),
+  to: smootherstep(s, 0, TOGETHER - 0.1), toOpen: 1 - smootherstep(s, TOGETHER - 0.45, TOGETHER), across: smootherstep(s, ALONE + 0.15, HANDOVER.give),
+});
+/** Einstecken nach `s` Sekunden, rückwärts ist es das Hervorholen. `near`: Griff der Hand auf der anderen Seite, sie lässt zuerst los */
+const tucked = (s: number) => ({ at: smootherstep(s, 0, HANDOVER.stow * 0.8), grip: 1 - smootherstep(s, HANDOVER.stow * 0.7, HANDOVER.stow), near: 1 - smootherstep(s, 0, HANDOVER.stow * 0.45) });
+
+export type Hands = { from: "beide" | "links" | "rechts"; to: "beide" | "links" | "rechts" };
+export const handsOf = ({ hands }: Pick<Give, "hands">): Hands => (Array.isArray(hands) ? { from: hands[0], to: hands[1] } : { from: hands, to: hands });
+/** Was laut Spielstand gilt */
+export type Stand = { /** Jemand hat ihn. */ shown: boolean; /** Er gehört dem Nehmer. */ given: boolean; /** Er soll weg sein. */ stowed: boolean };
+type Side = "from" | "to";
+export type Holder = { view: ActorView; belt: Belt };
+/** −1 für die Hand `_l`, 1 für `_r`. Mit beiden Händen verschwindet er auf der Seite von `_l`. */
+const signOf = (hands: Hands[Side]) => (hands === "rechts" ? 1 : -1);
+
+/** `item`: der Gegenstand im Raum, der Ursprung ist die Mitte seiner Standfläche. Ohne `taker` trägt `from` ihn nur. */
+export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: Holder) {
+  const alone = taker === undefined, to = taker ?? from, two = hands.from === "beide" || hands.to === "beide";
+  const speed = two ? { give: 1, stow: 1 } : { give: 1 / QUICK.give, stow: 1 / QUICK.stow }, size = new Box3().setFromObject(item).getSize(new Vector3());
+  const grip = { side: size.x / 2 - GRIP.inset, up: Math.min(GRIP.up, size.y * GRIP.most), apart: Math.min(GRIP.apart, (size.z / 2) * GRIP.most) };
+  const who = { from: { ...from, arms: createArms(from.view.root), basket: createBasket(from.view.root) }, to: { ...to, arms: createArms(to.view.root), basket: createBasket(to.view.root) } };
+  const world = { at: new Vector3(), turn: new Quaternion() }, start = new Vector3(), end = new Vector3(), meet = new Vector3(), spot = new Vector3(), parent = new Quaternion(), hold: Grip = { at: new Vector3(), out: new Vector3(), fingers: new Vector3(), closed: 0 };
+  /** Sekunden: hervorgeholt, hingestreckt, übergeben, eingesteckt */
+  let drawn = 0, offered = 0, passed = 0, stowed = 0, missed = 0;
+
+  const yawOf = (side: Side) => who[side].view.root.rotation.y;
+  /** Von den Schultern aus [nach vorn, nach oben, zur Seite], im Bezug der Figur */
+  const beside = (side: Side, out: Vector3, far: number, up: number, across: number): Vector3 => {
+    const y = yawOf(side);
+    return who[side].arms.chest(out).add(spot.set(across * Math.cos(y) + far * Math.sin(y), up, far * Math.cos(y) - across * Math.sin(y)));
+  };
+  /** Wo ihn jemand vor sich hält, `away` 1: eingesteckt. Alle Höhen in der Hand kommen von hier. */
+  const held = (side: Side, out: Vector3, away: number): Vector3 => {
+    const [far, up] = HOLD[side], sign = signOf(hands[side]), [across, low, back] = BEHIND;
+    beside(side, out, far, up, hands[side] === "beide" ? 0 : sign * HOLD.side);
+    return away > 0 ? out.lerp(beside(side, meet, back, low, sign * across), away) : out;
+  };
+  /** Hände an die schmalen Seiten. `end`: −1 der Geber hinten, 1 der Nehmer vorn, `open`: noch 0 bis 1 davon entfernt */
+  const grasp = (side: Side, end: number, share: number, open: number, near: number) => {
+    const sign = signOf(hands[side]);
+    for (const arm of who[side].arms.arms) {
+      if (hands[side] !== "beide" && arm.x !== sign) continue;
+      const out = -arm.x * end, own = arm.x === sign ? share : share * near;
+      hold.out.set(out, 0, 0).applyQuaternion(world.turn);
+      hold.closed = 1 - open;
+      hold.fingers.set(0, -GRIP.down, -end).normalize().applyQuaternion(world.turn);
+      hold.at.set(out * (grip.side + 0.055 * open), grip.up, end * grip.apart).applyQuaternion(world.turn).add(world.at);
+      const by = arm.reach(hold, own);
+      if (own === 1) missed = Math.max(missed, by);
+    }
+  };
+  /** Setzt ihn an seinen Ort. Nach der Übergabe dreht er sich mit dem Nehmer. */
+  const place = (across: number, offer: number, away: Record<Side, number>) => {
+    const toYaw = yawOf("to") + Math.PI, fromYaw = alone ? toYaw : yawOf("from");
+    held("to", end, away.to);
+    if (alone) world.at.copy(end);
+    else {
+      held("from", start, away.from);
+      meet.copy(who.from.view.root.position).lerp(who.to.view.root.position, MEET.share).setY((start.y + end.y) / 2 + MEET.up);
+      meet.sub(start).clampLength(0, STRETCH + (1 - STRETCH) * across).add(start);
+      world.at.copy(start).lerp(meet, offer).lerp(end, across);
+    }
+    world.turn.setFromAxisAngle(UP, fromYaw + MathUtils.euclideanModulo(toYaw - fromYaw + Math.PI, 2 * Math.PI) * across - Math.PI * across);
+    item.position.copy(world.at); item.quaternion.copy(world.turn);
+    if (!item.parent) return;
+    item.parent.updateWorldMatrix(true, false);
+    item.parent.worldToLocal(item.position);
+    item.quaternion.premultiply(item.parent.getWorldQuaternion(parent).invert());
+  };
+  /** Ein Halter mit allem, was er sonst trägt */
+  const take = (side: Side, share: number, open: number, { grip: firm, near }: ReturnType<typeof tucked>, lean: number) => {
+    const { belt, arms, basket } = who[side], uses = (hand: "links" | "rechts") => hands[side] === "beide" || hands[side] === hand, free = uses("rechts") ? share * near : 0;
+    belt.before(free);
+    arms.lean(lean);
+    grasp(side, side === "to" ? 1 : -1, share * firm, open, near);
+    if (uses("links")) basket.hang(share * near);
+    belt.after(free);
+  };
+  const step = (now: number, on: boolean, dt: number, length: number, snap: boolean) => clamp(snap ? Number(on) * length : now + (on ? dt : -dt), 0, length);
+  /** Dreht die Zeiten weiter. Erst ist er hervorgeholt, dann wandert er, dann wird er eingesteckt. */
+  const advance = (dt: number, { shown, given, stowed: away }: Stand, snap: boolean) => {
+    const { offer, give, stow } = HANDOVER, fast = dt * speed.give, slow = dt * speed.stow;
+    // Ist er eingesteckt und vergessen, etwa weil eine Marke endete, kommt er nicht noch einmal hervor.
+    if (!shown && stowed > 0) drawn = offered = passed = stowed = 0;
+    drawn = step(drawn, shown, slow, stow, snap);
+    const own = given && drawn === stow;
+    offered = step(offered, own, fast, offer, snap);
+    passed = step(passed, own, away ? fast * HASTE : fast, give, snap);
+    stowed = step(stowed, away && passed === give, slow, stow, snap);
+  };
+  const carry = () => {
+    const out = tucked(HANDOVER.stow - drawn);
+    place(1, 0, { from: 0, to: out.at });
+    take("to", 1, 0, out, 0);
+  };
+  const pass = () => {
+    const now = handover(passed), offer = smootherstep(offered, 0, HANDOVER.offer), out = tucked(HANDOVER.stow - drawn), put = tucked(stowed);
+    place(now.across, offer, { from: out.at, to: put.at });
+    take("from", now.from, now.fromOpen, out, LEAN.from * offer * now.from);
+    take("to", now.to, now.toOpen, put, LEAN.to * now.to * (1 - now.across));
+    if (passed <= 0 || passed >= HANDOVER.give) return;
+    const { position } = from.view.root;
+    to.view.lookAt(passed < ALONE + 0.5 ? spot.copy(world.at) : spot.copy(position).setY(position.y + 1.4));
+  };
+  return {
+    /** Größter Abstand (m) einer zugreifenden Hand von ihrem Griff im letzten Bild */
+    get missed() { return missed; },
+    /** Ort in der Welt, `undefined`: Er ist nicht zu sehen. */
+    get at(): Vector3 | undefined { return item.visible ? world.at : undefined; },
+    /** `dt` auf der Uhr des Spielkerns, bei 0 greifen die Hände trotzdem. `snap`: ohne Übergang */
+    update(dt: number, stand: Stand, snap: boolean) {
+      missed = 0;
+      advance(dt, stand, snap);
+      item.visible = drawn > 0 && stowed < HANDOVER.stow;
+      if (!item.visible) { for (const { belt } of [from, to]) belt.before(0); return; }
+      if (alone) carry(); else pass();
+      item.visible = (passed > ALONE ? to : from).view.root.visible;
+    },
+  };
+}
+export type Pass = ReturnType<typeof createPass>;

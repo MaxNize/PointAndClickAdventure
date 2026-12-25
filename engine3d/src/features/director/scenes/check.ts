@@ -131,7 +131,7 @@ function checkScene(id: string, scene: Scene, ctx: Ctx, scenes: ReadonlySet<stri
 function checkGives(ctx: Ctx) {
   const { room, nodes, add, open } = ctx;
   for (const [name, { asset, from, to }] of Object.entries(room.gives)) {
-    for (const [field, who] of Object.entries({ from, to })) inRoom(who, `gives.${name}.${field}`, ctx);
+    for (const [field, who] of Object.entries({ from, ...(to !== undefined && { to }) })) inRoom(who, `gives.${name}.${field}`, ctx);
     if (room.assets.some((a) => a.id === asset)) add("scene.give-twice", `gives.${name}.asset`, `„${asset}“ steht auch unter „assets“ in base.json. Dort streichen, sonst gibt es den Gegenstand zweimal und er zählt zum gebackenen Licht`);
     else if (nodes && !nodes.has(asset)) open("scene.target-missing", `gives.${name}.asset`, `„${asset}“ ist noch nicht gebaut, bis dahin steht dort ein Graukasten`);
   }

@@ -42,7 +42,7 @@ const shot = strict({ mark: markName.optional(), after: sec.optional(), how: z.e
 const at = { mark: markName.optional() };
 const play = z.discriminatedUnion("do", [
   /** Schrift im Bild. `at`: Beginn je Zeile, ohne `until` bleibt sie bis zum Ende der Szene */
-  strict({ do: z.literal("text"), ...at, lines: z.array(text).min(1), at: z.array(sec), until: sec.optional() })
+  strict({ do: z.literal("text"), ...at, lines: z.array(text).min(1), at: z.array(sec), until: sec.optional(), /** false: ohne Lichtlinie und ohne Verlauf ins Dunkle */ line: z.boolean().optional() })
     .refine((p) => p.at.length === p.lines.length, "„at“ braucht je Zeile eine Zeit")
     .refine((p) => p.until === undefined || p.at.every((t) => t < p.until!), "„until“ liegt nach jeder Zeit in „at“"),
   /** Tür des Raums (Asset aus `doors`), 0 zu, 1 offen */
@@ -68,12 +68,16 @@ export const scene = strict({
   back: z.union([sec, z.literal("stay")], { error: "erwartet Sekunden oder „stay“" }).optional(),
 });
 
-/** Übergabe eines Gegenstands von Hand zu Hand. Sie hängt am Spielstand, nicht an einer Szene. */
+const hand = z.enum(["links", "rechts"]);
+/** Übergabe eines Gegenstands von Hand zu Hand. Sie hängt am Spielstand, nicht an einer Szene. Ohne `to` und `given` trägt `from` ihn nur, solange `held` gilt. */
 export const give = strict({
-  asset: id, from: id, to: id, hands: z.enum(["beide", "links", "rechts"]),
-  held: condition.optional(), given: condition,
+  asset: id, from: id, to: id.optional(), /** ein Paar: [Geber, Nehmer] */ hands: z.union([z.literal("beide"), hand, z.tuple([hand, hand])], { error: "erwartet „beide“, „links“, „rechts“ oder ein Paar [Geber, Nehmer] aus „links“ und „rechts“" }),
+  held: condition.optional(), given: condition.optional(),
   stowed: z.union([sec, condition], { error: "erwartet Sekunden nach „given“ oder eine Bedingung" }).optional(),
-}).refine((g) => g.from !== g.to, "„from“ und „to“ sind dieselbe Figur");
+}).refine((g) => g.from !== g.to, "„from“ und „to“ sind dieselbe Figur. Trägt sie ihn nur, entfallen „to“ und „given“")
+  .refine((g) => (g.to === undefined) === (g.given === undefined), "„to“ und „given“ gehören zusammen: beide angeben oder beide weglassen")
+  .refine((g) => g.to !== undefined || (g.held !== undefined && g.stowed === undefined), "ohne „to“ braucht es „held“, und „stowed“ entfällt: Gilt „held“ nicht mehr, wird er eingesteckt")
+  .refine((g) => g.to !== undefined || !Array.isArray(g.hands), "ein Paar in „hands“ braucht „to“");
 
 export type Scene = z.infer<typeof scene>;
 export type SceneShot = Scene["shots"][number];
