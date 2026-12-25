@@ -4,12 +4,34 @@
   "start": "start",
   "nodes": {
     "start": {
-      "lines": [
+      "lines": [ { "speaker": "cura-lana-adoptivmutter", "text": "Eins noch." } ],
+      "effects": [
+        { "type": "wait", "ms": 500 },
+        { "type": "say", "speaker": "cura-lana-adoptivmutter", "text": "Die ist nur für dich." },
+        { "type": "wait", "ms": 500 },
+        { "type": "setFlag", "flag": "vorplatz.box" },
         {
+          "type": "say",
           "speaker": "cura-lana-adoptivmutter",
-          "text": "Die ist für dich. Öffne sie erst, wenn die Zeit gekommen ist."
+          "text": "Zeig sie niemandem, auch keinem, der nett fragt."
         },
-        { "speaker": "player", "text": "Und woher weiß ich, wann das ist?" }
+        { "type": "wait", "ms": 900 },
+        { "type": "say", "text": "Was ist drin?" },
+        { "type": "wait", "ms": 700 },
+        {
+          "type": "say",
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "Etwas, wofür ich lange die richtigen Worte gesucht habe."
+        },
+        { "type": "wait", "ms": 900 },
+        {
+          "type": "say",
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "Mach sie erst auf, wenn dir niemand mehr sagen darf, was du zu tun hast."
+        },
+        { "type": "wait", "ms": 900 },
+        { "type": "say", "text": "Und woher weiß ich, wann das ist?" },
+        { "type": "wait", "ms": 700 }
       ]
     }
   }

@@ -8,7 +8,7 @@ import { loadGame } from "../../world/loadGame.ts";
 import { playWorld } from "../../world/testPassages.ts";
 import blocks from "../blocks.ts";
 import { ROOM } from "../forecourt/index.ts";
-import { createComes, placeOf } from "./comes.ts";
+import { COMES, createComes, placeOf } from "./comes.ts";
 
 // Erst jetzt: testScenes.ts legt fest, was `@game` im Test ist.
 const { default: extras } = await import("@game");
@@ -20,14 +20,14 @@ function leave(t: { after(fn: () => void): void }, clicks: Click) {
   extras.scenes = [createComes];
   t.after(() => { extras.scenes = before; });
   const game = direct(t, playWorld(t, { content, worlds, assets: new Map(), players: [content.game!.player], ready: [ROOM] }), { specs: blocks, create: { tuerlicht: () => ({ update() {}, dispose() {} }) } }), { state } = game.runtime, seen = new Vector3();
-  const frames: { at: Vector3; shown: boolean; inside: boolean; part: string | undefined }[] = [];
+  const frames: { at: Vector3; shown: boolean; inside: boolean; hidden: boolean; part: string | undefined }[] = [];
   const frame = () => {
     game.step();
     const body = game.actors.view(GUTTA, ROOM)!.root;
     game.camera.updateMatrixWorld();
     // Kopf oder Füße im Bild, mit einer halben Körperbreite Rand
     const inside = body.visible && [0.1, 1.7].some((up) => { seen.copy(body.position).setY(body.position.y + up).project(game.camera); return Math.abs(seen.x) < 1.05 && Math.abs(seen.y) < 1.05 && seen.z < 1; });
-    frames.push({ at: body.position.clone(), shown: body.visible, inside, part: state.dialog?.dialog ?? state.cutscenes.at(-1) });
+    frames.push({ at: body.position.clone(), shown: body.visible, inside, hidden: state.inventory.has("box-der-mutter"), part: state.dialog?.dialog ?? state.cutscenes.at(-1) });
   };
   game.wait(0.5);
   const { talk } = content.rooms.get(ROOM)!.def.characters![0]!.verbs as Record<string, { else: object[] }[]>;
@@ -55,5 +55,12 @@ test("FA-E-41: Gutta springt nie im Bild und steht zum letzten Blick an seinem P
     });
     const start = frames[frames.findIndex(({ part }) => part === LAST) - 1]!.at, off = Math.hypot(start.x - HERE[0], start.z - HERE[1]);
     assert.ok(off < 0.25, `${name}: ${off.toFixed(2)} m vor seinem Platz`);
+  }
+});
+test("FA-E-41: Gutta tritt erst heran, wenn Vita die Box eingesteckt hat", (t) => {
+  for (const every of [0, 48, 300]) {
+    const early = leave(t, (_part, _since, i) => every > 0 && i % every === 0).filter(({ shown, hidden }) => shown && !hidden);
+    assert.ok(early.length > 30, `${early.length} Bilder`);
+    for (const { at, part } of early) assert.ok(Math.hypot(at.x - HERE[0], at.z - HERE[1]) > COMES.near - 0.05, `${part}: ${at.x.toFixed(2)}, ${at.z.toFixed(2)}`);
   }
 });

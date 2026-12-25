@@ -4,10 +4,13 @@
   "start": "start",
   "nodes": {
     "start": {
-      "lines": [
+      "lines": [ { "speaker": "cura-lana-adoptivmutter", "text": "Das wirst du merken." } ],
+      "effects": [
+        { "type": "wait", "ms": 900 },
         {
+          "type": "say",
           "speaker": "cura-lana-adoptivmutter",
-          "text": "Das wirst du merken. Seit du bei uns bist, wusste ich, dass dieser Tag kommt."
+          "text": "Seit du bei uns bist, wusste ich, dass dieser Tag kommt."
         }
       ]
     }

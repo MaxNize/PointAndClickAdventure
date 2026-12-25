@@ -433,8 +433,8 @@
           {
             "type": "if",
             "cond": { "flag": "pruefung.bestanden" },
-            "then": [ { "type": "say", "text": "Der Prüfer. Mein Prüfungsstück hat er jetzt." } ],
-            "else": [ { "type": "say", "text": "Der Prüfer. Er wartet auf mein Prüfungsstück." } ]
+            "then": [ { "type": "say", "text": "Grünspan und altes Papier. Mein Prüfungsstück hat er jetzt." } ],
+            "else": [ { "type": "say", "text": "Grünspan und altes Papier. Er wartet auf mein Prüfungsstück." } ]
           }
         ],
         "talk": [

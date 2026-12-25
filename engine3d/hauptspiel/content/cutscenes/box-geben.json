@@ -2,11 +2,9 @@
   "schemaVersion": 1,
   "id": "box-geben",
   "steps": [
-    { "type": "wait", "ms": 700 },
+    { "type": "wait", "ms": 900 },
     { "type": "walkTo", "character": "cura-lana-adoptivmutter", "x": 450, "y": 440 },
     { "type": "face", "character": "cura-lana-adoptivmutter", "facing": "right" },
-    { "type": "playAnimation", "character": "cura-lana-adoptivmutter", "animation": "reach" },
-    { "type": "setFlag", "flag": "vorplatz.box" },
-    { "type": "wait", "ms": 900 }
+    { "type": "wait", "ms": 1100 }
   ]
 }
