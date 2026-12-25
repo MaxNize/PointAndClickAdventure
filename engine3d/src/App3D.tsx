@@ -3,8 +3,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExtern
 import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
 import type { Game } from "./app/startGame.ts";
+import { bindHold } from "./input/bindHold.ts";
 import { bindInput } from "./input/bindInput.ts";
 import { DoorNotice } from "./ui/DoorNotice.tsx";
+import { createDismissed } from "./input/dismissed.ts";
+import { sequenceHold } from "./input/sequence.ts";
 import type { SpeechScene } from "./ui/bindSpeech3D.ts";
 import { EndCard3D } from "./ui/EndCard3D.tsx";
 import { GraphicsMenu } from "./ui/grafik/GraphicsMenu.tsx";
@@ -38,13 +41,16 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
   const menu = useContextMenu3D(host, pickAt, hurry);
   useEffect(() => hover.setMenu(menu.menu?.target), [hover, menu.menu]);
   const held = useSyncExternalStore(host.onHeld, () => host.held);
+  const dismissed = useMemo(() => createDismissed(), []);
   const speech = useMemo<SpeechScene>(() => ({
     headAt: (actor) => { const head = actors.headOf(actor); return head && game.toScreen(head); },
     headsBeside: (actor) => headsBeside(ctx, actors, actor).flatMap((head) => game.toScreen(head) ?? []),
     onFrame: game.onFrame,
-  }), [game, ctx, actors]);
+    dismissed,
+  }), [game, ctx, actors, dismissed]);
 
   useLayoutEffect(() => { room.current?.replaceChildren(canvas); }, [canvas]);
+  useEffect(() => bindHold(sequenceHold(ctx, dismissed)), [ctx, dismissed]);
   useEffect(() => bindInput(canvas, host, pickAt, hurry), [canvas, host, pickAt, hurry]);
   useEffect(() => {
     let shown = 0;

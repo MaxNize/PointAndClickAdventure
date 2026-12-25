@@ -8,6 +8,7 @@
 @import "./styles/inventory.css";
 @import "./styles/items.css";
 @import "./styles/end.css";
+@import "./styles/hold.css";
 
 /* Eröffnung (features/director/openingGuard.ts): nur das Bild. Die Leistungsanzeige bleibt, sie misst gerade dort. */
 :root[data-hide-ui] main.game3d > :not(.room, dialog, .leistung) { visibility: hidden; }
@@ -17,5 +18,5 @@
 /* Nur unsichtbar, Vorlesehilfen sagen „Spielende“ weiter an. */
 :root[data-scene-stays] main.game3d .end-screen { opacity: 0; animation: none; pointer-events: none; }
 :root[data-scene-stays] main.game3d .end-again { z-index: 31; top: 88%; }
-/* Erster Klick in einer Szene ohne Knöpfe (input/skip.ts), Platz und Schrift wie in der Eröffnung (hauptspiel/title/title.css). Über der Schrift der Szene, deren Verlauf ihn sonst verdunkelt */
-.skip-hint { position: fixed; z-index: 31; right: 3.5%; bottom: 4.5%; margin: 0; font-size: max(16px, calc(1.05 * var(--vw))); letter-spacing: 0.08em; color: #f8e6c8; font-family: Georgia, "Times New Roman", serif; text-shadow: 0 1px 4px #000; opacity: 0.9; pointer-events: none; animation: ui-fade 0.2s ease-out; }
+/* Gedrückthalten mit dem Finger (input/bindHold.ts): Der Browser darf den Druck nicht zum Wischen machen. */
+main.game3d > .room { touch-action: none; }

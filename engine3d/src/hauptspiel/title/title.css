@@ -19,11 +19,10 @@
 .dusk__failed { top: 40%; font-size: 1.2rem; }
 .dusk__note { bottom: 3%; font-size: max(16px, 0.8 * var(--vw)); opacity: 0.7; }
 
-.card { position: fixed; inset: 0; z-index: 30; color: #f8e6c8; font-family: Georgia, "Times New Roman", serif; cursor: default; user-select: none; }
+.card { position: fixed; inset: 0; z-index: 30; color: #f8e6c8; font-family: Georgia, "Times New Roman", serif; cursor: default; user-select: none; touch-action: none; }
 .card--gone { opacity: 0; pointer-events: none; transition: opacity 0.4s; }
 .card__quote { position: absolute; left: 50%; top: 21%; translate: -50% 0; margin: 0; text-align: center; white-space: nowrap; font-size: max(17px, 1.9 * var(--vw)); line-height: 1.62; text-shadow: 0 0 24px #1a1024, 0 1px 3px #0d0815; }
 .card__quote p { margin: 0; opacity: 0; }
 .card__quote cite { display: block; margin-top: 0.9em; font-size: 0.72em; letter-spacing: 0.04em; opacity: 0; }
 .card__sign { position: absolute; left: 6%; top: 9%; margin: 0; padding: 0.5em 1.3em; background: #150d14d9; font-size: max(17px, 1.45 * var(--vw)); letter-spacing: 0.05em; opacity: 0; }
-.card__skip { position: absolute; right: 3.5%; bottom: 4.5%; margin: 0; font-size: max(16px, 1.05 * var(--vw)); letter-spacing: 0.08em; opacity: 0; text-shadow: 0 1px 4px #000; }
 .card__veil { position: absolute; inset: 0; background: #0d0815; opacity: 0; pointer-events: none; }

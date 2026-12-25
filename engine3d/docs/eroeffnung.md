@@ -9,8 +9,8 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/ride.ts` | alle Werte der Fahrt als Daten (`Cut`), dazu die Rechnung `lookAt` |
 | `opening/{spline,calm}.ts` | Kurve mit stetiger Beschleunigung, Messung von Ruck und Schwenk |
 | `opening/index.ts` | Ablauf: Titel, Gefährt, Kamera, Übergabe |
-| `opening/steer.ts` | Zeit, Überspringen, „Bewegung verringern“, Blick zur Maus |
-| `opening/card.ts` | Zitat, Linie, Ortsschild, Hinweis und Blende über dem Bild |
+| `opening/steer.ts` | Zeit, Sprung zum nächsten Teil, „Bewegung verringern“, Blick zur Maus |
+| `opening/card.ts` | Zitat, Linie, Ortsschild und Blende über dem Bild |
 | `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren. Sie behalten deren `userData`, sonst rechnet das Figurenlicht falsche Farben. Nur ihre Stufe (`known`) ist die mittlere: hinter der Scheibe fast schwarz. Ihr Lichtsaum (`EDGE`, `EDGES`) ist schmaler und dunkler als der Himmel, sonst sähen Gesicht, Hals und Bluse davor aus wie ein Loch. Umhang und Korb fehlen im Sitzen, gerafft lägen sie als heller Stoff im Schoß. Auch das Leuchtband am Schultertuch fehlt, es wäre bei dieser Belichtung weiß. Die Unterschenkel schrumpfen ins Knie, sonst hingen die Füße unter dem Rumpf |
 | `opening/tread.ts` | Stoß im Bild, wenn ein Fuß nahe der Linse aufsetzt |
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
@@ -43,11 +43,11 @@ Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad),
 - **Linie:** Titel, Zitat und Horizont liegen auf 74,5 % der Bildhöhe (`LINE`, dieselben Werte in `title.css`).
 - **Halt:** Das Gefährt wird so gestellt, dass es bei `marks.halt` steht. Seinen Weg nennt `gefaehrt.json`. `cartAt` rechnet ihn nach. Ändert sich dessen Ende oder Tempo, zieht `CART` nach.
 
-`ride.test.ts` prüft: 25 cm über dem Boden, Abstand zu Rumpf und Beinen, höchstens 9 m/s² in der Anfahrt und 4 am Gefährt, Schwenk unter 14° je Sekunde ohne Richtungswechsel binnen 2 s, Horizont auf der Linie, Ende auf der Standardansicht, Überspringen und die stehenden Bilder.
+`ride.test.ts` prüft: 25 cm über dem Boden, Abstand zu Rumpf und Beinen, höchstens 9 m/s² in der Anfahrt und 4 am Gefährt, Schwenk unter 14° je Sekunde ohne Richtungswechsel binnen 2 s, Horizont auf der Linie, Ende auf der Standardansicht, Sprünge zum nächsten Teil und die stehenden Bilder.
 
 ## Eingaben
 
-- Im Zitat springt ein Klick oder eine Taste zur Fahrt. Danach zeigt der erste Klick 2 s lang den Hinweis, der zweite blendet ins Spiel. In den ersten 0,4 s zählt er nicht, ein Doppelklick überspringt also nichts. `Esc` springt sofort.
+- [Gedrückthalten](kamera.md#überspringen) führt vom Zitat zur Fahrt, noch einmal gehalten ins Spiel. Jede Taste zählt, auch `Esc`.
 - Ab der Fahrt folgt der Blick der Maus um höchstens 1,5°.
 - „Bewegung verringern“ zeigt vier stehende Bilder mit Blende, rund 24 s.
 
@@ -83,7 +83,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 - **Zeiten:** `erster-schnitt.json` und `ankunft.json` warten so lange, wie ihre Bilder brauchen, das prüft `room3d` (`scene.too-long`).
 - **Gemeinsam gehen:** `walkTo` hält eine Sequenz an, deshalb führt `figure` die Körper. Der Kern kennt nur ihren Platz davor und danach.
 - **Dunkel im Zimmer** ist nur die Belichtung. Das Licht des Raums bleibt unberührt.
-- **Überspringen:** Ein Klick beendet die laufende Sequenz, danach steht alles am Ziel, nur die Box wandert zügig zu Ende. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
+- **Überspringen:** [Gedrückthalten](kamera.md#überspringen) beendet die laufende Sequenz, danach steht alles am Ziel, nur die Box wandert zügig zu Ende. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
 
 `farewell.test.ts` prüft die Kamera für jedes Klicktempo (höchstens 2 m/s², 12° je Sekunde), die Wege, die Zeiten und die Lage des Lichtspalts. `comes.test.ts` prüft, dass Gutta nie im Bild springt.
 

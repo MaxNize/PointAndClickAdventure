@@ -3,6 +3,7 @@
 import type { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import { PLAYERS } from "../../../demo/variants.ts";
+import { bindHold } from "../../../input/bindHold.ts";
 import { titleGate } from "../../../ui/title/gate.ts";
 import type { WorldContext } from "../../../world/context.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
@@ -17,7 +18,6 @@ import { ALIVE, END, lookAt, poseAt, type V3 } from "./timeline.ts";
 
 /** Blenden (s): nach dem Überspringen, und statt der Auffaltung bei „Bewegung verringern“ */
 const SKIP_SEC = 0.35, CALM_SEC = 0.9, CALM_HOLD_MS = 900;
-const MODIFIERS = new Set(["Shift", "Control", "Alt", "AltGraph", "Meta", "CapsLock", "NumLock"]);
 /** Wärmt die Oberfläche noch vor (ui/warmUp.ts), etwa auf einem langsamen Rechner, bleibt der Titel so lange stehen, höchstens diese Zeit (ms). Sonst hielte das die Auffaltung über eine Sekunde an. */
 const WARM_MS = 5000;
 const warmed = async () => { for (const start = performance.now(); document.documentElement.dataset.warmSurface === undefined && performance.now() - start < WARM_MS;) await nextFrame(); };
@@ -56,10 +56,9 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
     await warmed();
     const theatre = await prepared, claim = desk.claim("auffaltung", 30, { still: true }), end = Promise.withResolvers<void>();
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let skipped = false;
+    let skipped = false, letGo = () => {};
     theatre.cast(runtime.content.game!.player);
     const skip = () => { skipped = true; end.resolve(); };
-    const onKey = (e: KeyboardEvent) => { if (e.repeat || MODIFIERS.has(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); skip(); };
     show = { theatre, claim, t: 0, playing: false, done: () => end.resolve() };
     claim.cut(goal);
     document.body.append(theatre.canvas);
@@ -67,8 +66,7 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
       // Unter dem noch stehenden Titel: die Rotunde und das Papier aus dem ersten Blickpunkt zeichnen.
       for (let i = 0; i < 3; i++) await nextFrame();
       title.clear();
-      theatre.canvas.addEventListener("pointerdown", skip);
-      addEventListener("keydown", onKey, true);
+      letGo = bindHold({ owns: () => true, now: () => (show ? "auffaltung" : undefined), skip, whole: true });
       if (calm) await Promise.race([end.promise, new Promise((r) => setTimeout(r, CALM_HOLD_MS))]);
       else { show.playing = true; await end.promise; }
       if (calm || skipped) {
@@ -81,7 +79,7 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
         await theatre.fade(calm ? CALM_SEC : SKIP_SEC);
       }
     } finally {
-      removeEventListener("keydown", onKey, true);
+      letGo();
       show = undefined;
       reveal(true);
       claim.release(0);
