@@ -54,5 +54,6 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
     },
   };
   rig.onStep = (foot) => model.onStep?.(foot);
+  rig.onPlant = (...planted) => model.onPlant?.(...planted);
   return model;
 }

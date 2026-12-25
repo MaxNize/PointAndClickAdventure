@@ -1,7 +1,8 @@
 // Sagt der Bildkette, welcher Boden gerade spiegelt (`floor.reflect` in world3d): der des aktiven Raums, auf einer Türfahrt auch der
-// des Nachbarn, solange man ihn sieht. Und was im Spiegelbild fehlen darf, weil es dort niemand sieht.
+// des Nachbarn, solange man ihn sieht. Dazu, wo er nass ist (features/wet), und was im Spiegelbild fehlen darf, weil es dort niemand sieht.
 import { Mesh, Vector3, type Object3D } from "three/webgpu";
 import { createFloorArea, type FloorArea } from "../render/floorArea.ts";
+import type { FloorMap } from "../render/floorMap.ts";
 import type { FloorSource } from "../render/floorMirror.ts";
 import type { Pipeline } from "../render/pipeline.ts";
 import { DEFAULT_OUTLINE } from "../world/roomShape.ts";
@@ -19,11 +20,13 @@ function isMinor(o: Object3D, size: Vector3): boolean {
   return geometry.boundingSphere!.radius * o.getWorldScale(size).x < SMALL;
 }
 
-/** `forget`: hält danach kein Netz mehr fest, auch keines eines Raums, der inzwischen gegangen ist */
-type Floor = FloorSource & { forget(): void };
+/** `forget`: hält danach kein Netz mehr fest, auch keines eines Raums, der inzwischen gegangen ist. `carry`: seine Nässekarte */
+type Floor = FloorSource & { forget(): void; carry(map: FloorMap | undefined): void };
 
+/** Nässekarte je Raum. Ohne ist sein Boden überall nass. Vor dem Freigeben der Karte `undefined` einstellen. */
+export type FloorMaps = { set(room: StageRoom, map: FloorMap | undefined): void };
 /** Einmal je Bild aufrufen. `forget`: Ein Raum geht, die Liste der ausgeblendeten Netze entsteht im nächsten Bild neu. */
-export type FloorMirror = (() => void) & { forget(): void };
+export type FloorMirror = (() => void) & FloorMaps & { forget(): void };
 
 export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFloor">): FloorMirror {
   const size = new Vector3(), sources = new WeakMap<StageRoom, Floor>();
@@ -39,14 +42,14 @@ export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFlo
     const known = sources.get(room);
     if (known) return known;
     const height = room.world.frame.position[1], area = areaOf(room);
-    let hidden: Object3D[] = [], age = LOOK;
+    let hidden: Object3D[] = [], age = LOOK, wet: FloorMap | undefined;
     const skip = () => {
       if (age++ < LOOK) return hidden;
       age = 0; hidden = [];
       stage.scene.traverseVisible((o) => { if (isMinor(o, size)) hidden.push(o); });
       return hidden;
     };
-    const source = { height, area, skip, forget() { hidden = []; age = LOOK; } };
+    const source: Floor = { height, area, skip, map: () => wet, carry(map) { wet = map; }, forget() { hidden = []; age = LOOK; } };
     sources.set(room, source);
     return source;
   };
@@ -58,5 +61,8 @@ export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFlo
     last = next;
     pipeline.setFloor(next);
   };
-  return Object.assign(follow, { forget() { last?.forget(); } });
+  return Object.assign(follow, {
+    forget() { last?.forget(); },
+    set(room: StageRoom, map: FloorMap | undefined) { if (map || sources.has(room)) sourceOf(room).carry(map); },
+  });
 }

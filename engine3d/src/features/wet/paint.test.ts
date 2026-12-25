@@ -3,16 +3,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Spot } from "./grid.ts";
 import { CLOSE_TIME, createWetPaint, DRY_TIME, MOST_PRINTS, type WetPaint } from "./paint.ts";
+import { filmOf } from "./testFilm.ts";
 
 const RING: Spot[] = [[0, 0], [6, 0], [6, 4], [0, 4]], ISLAND: Spot[] = [[1, 1], [4, 1], [4, 3], [1, 3]];
 const WET = { wet: true, island: false }, KEEP = { wet: true, island: true }, DRY = { wet: false, island: false };
 
 /** Wert der Karte an einem Ort der Welt, 0 bis 255 */
 function at({ map: { data, width, height, area: [x0, z0, w, d] } }: WetPaint, x: number, z: number): number {
-  return data[Math.floor(((x - x0) / w) * width) + width * Math.floor(((z - z0) / d) * height)]!;
+  return data[2 * (Math.floor(((x - x0) / w) * width) + width * Math.floor(((z - z0) / d) * height))]!;
 }
 const run = (p: WetPaint, seconds: number, want: typeof WET, dt = 1 / 30) => { for (let i = 0; i < Math.round(seconds / dt); i++) p.update(dt, want); };
-const extremes = ({ map }: WetPaint) => [Math.min(...map.data), Math.max(...map.data)];
+const extremes = ({ map }: WetPaint) => [Math.min(...filmOf(map)), Math.max(...filmOf(map))];
 
 test("FA-E-42: Die drei Zustände stehen sofort in der Karte", () => {
   const p = createWetPaint({ ring: RING, dry: ISLAND });
@@ -182,4 +183,16 @@ test("FA-E-42: Die Karte meldet sich nur, wenn sich etwas ändert, und höchsten
   assert.ok(told > 20 && told <= 31, String(told));
   run(p, 1, KEEP);
   assert.equal(p.update(1 / 60, KEEP), false);
+});
+
+test("FA-E-42: Neben der Nässe steht der Abdruck selbst in der Karte, nur auf nassem Boden, und Mopp und Zeit nehmen ihn mit", () => {
+  const pressed = (p: WetPaint) => p.map.data.filter((v, i) => i % 2 === 1 && v > 0).length, fresh = () => { const p = createWetPaint({ ring: [[0, 0], [4, 0], [4, 4], [0, 4]], prints: 20 }); p.print({ at: [2, 2], yaw: 0, foot: "l" }); return p; };
+  const p = fresh(), { data } = p.map, most = Math.max(...data.filter((_, i) => i % 2 === 1));
+  assert.ok(pressed(p) > 60 && most > 200, `${pressed(p)} Bildpunkte, höchstens ${most}`);
+  assert.ok(filmOf(p.map).every((v, i) => v + data[2 * i + 1]! >= 254 && v + data[2 * i + 1]! <= 256), "Film und Abdruck ergeben zusammen den ganzen Film");
+  p.mop([1.5, 2], [2.5, 2], 0.6);
+  assert.equal(pressed(p), 0);
+  const dry = fresh();
+  dry.reset("trocken"); dry.print({ at: [2, 2], yaw: 0, foot: "l" });
+  assert.equal(pressed(dry), 0);
 });
