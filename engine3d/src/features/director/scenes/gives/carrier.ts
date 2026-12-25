@@ -2,10 +2,12 @@
 // nichts zu sehen ist. Deshalb sagt jede je Bild nur, was sie will. Bewegt wird die Figur danach genau einmal, sonst nähme die eine
 // zurück, was die andere tut: den Kolben vom Gürtel, den Arm vom Griff.
 import type { Object3D } from "three/webgpu";
+import type { Hang } from "./hang.ts";
 import { createArms, createBasket, createBelt } from "./hold.ts";
 
 export type Want = {
   /** Wie sehr die Hand `_l` und `_r` gebraucht wird, 0 bis 1: So weit weicht aus, was sonst darin ist. */ left: number; right: number;
+  /** Bevor sie zugreift, hängt die Hand `_r` an die Schlaufe, was sie hält. `hand`: so weit ist sie dort, `loop`: so weit hängt es, je 0 bis 1 */ hang?: Hang;
   /** Vorbeugen in Grad */ lean: number;
   /** Greift zu, nach dem Vorbeugen */ grasp(): void;
 };
@@ -22,7 +24,8 @@ export function createCarrier(root: Object3D) {
     /** Einmal je Bild, wenn alle Übergaben gerechnet sind. false: Niemand will mehr etwas von ihr. */
     settle(): boolean {
       for (const [by, want] of wants) if (!want) wants.delete(by);
-      const now = [...wants.values()] as Want[], most = (of: "left" | "right" | "lean") => Math.max(0, ...now.map((w) => w[of])), right = most("right");
+      const now = [...wants.values()] as Want[], most = (of: "left" | "right" | "lean") => Math.max(0, ...now.map((w) => w[of])), hangs = belt.hasLoop ? now.flatMap((w) => w.hang ?? []) : [], right = Math.max(most("right"), ...hangs.map((h) => h.loop)), own = arms.arms.find((a) => a.x === 1);
+      if (own) belt.bring(own, Math.max(0, ...hangs.map((h) => h.hand)));
       belt.before(right);
       arms.lean(most("lean"));
       for (const want of now) want.grasp();
