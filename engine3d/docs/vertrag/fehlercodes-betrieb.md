@@ -19,6 +19,22 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |
 | `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |
 
+## Gerüst
+
+`npm run neu`, Anleitung im [Handbuch](../handbuch/11-geruest.md). Bei jedem dieser Codes ist nichts angelegt.
+
+| Code | Bedeutung |
+|---|---|
+| `scaffold.usage` | Art oder ID fehlt, oder ein Schalter ist unbekannt oder passt nicht zur Art |
+| `scaffold.kind-unknown` | Diese Art gibt es nicht, erlaubt sind `raum`, `figur` und `gegenstand` |
+| `scaffold.id-invalid` | Die ID hat etwas anderes als Kleinbuchstaben, Ziffern und Bindestrich |
+| `scaffold.exists` | Ordner oder Datei gibt es schon, auch in einem anderen Spiel. Das Gerüst überschreibt nichts |
+| `scaffold.size-invalid` | `--groesse` fehlt, ist kein Maß oder liegt außerhalb der Grenzen |
+| `scaffold.room-unknown` | Den Raum hinter `--tuer` oder `--raum` gibt es in diesem Spiel nicht |
+| `scaffold.no-wall` | Im Nachbarraum ist keine Wand frei, hinter der der neue Raum Platz hat |
+| `scaffold.no-place` | Im Raum ist kein Platz für Figur oder Gegenstand frei |
+| `scaffold.template-missing` | Die unbekannte Person fehlt, aus ihr entsteht jede neue Figur |
+
 ## Eigene Lieferung im Figurenraum
 
 Der Figurenraum zeigt zu jedem Code einen Satz für Creative (`src/figurenraum/lieferungTexte.ts`), auch zu denen mit `figure.`.
