@@ -60,6 +60,7 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
   const light = lamps(ctx), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
   let time = 0, far = NEAR_FAR;
   sky.frustumCulled = false;
+  tidy(room); // kann werfen, also bevor die Szene unten den Haken bekommt
   // Erst kurz vor dem Zeichnen, denn Bildstimmung und Figurenlicht schreiben ihre Werte in jedem Bild nach dieser Szene.
   const { controls } = ctx.pipeline, before = ctx.scene.onBeforeRender;
   let undo: (() => void) | undefined;
@@ -70,7 +71,6 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
     if (undo) { controls.aoStrength.value = 0; controls.vignette.value = 0.3; }
     before(...args);
   };
-  tidy(room);
   room.group.add(...meshes, grass.group);
   lantern?.traverse((o) => { o.userData.glow = 1.6; });
   ctx.scene.background = dusk.set(0x120b10);
@@ -112,7 +112,7 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
   };
   current = scene;
   reach();
-  scene.update(0);
+  try { scene.update(0); } catch (e) { scene.dispose(); throw e; }
   return scene;
 }
 
