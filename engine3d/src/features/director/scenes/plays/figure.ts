@@ -49,6 +49,7 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
     if (other) body.lookAt(goal.copy(other.root.position).setY(other.root.position.y + FACE));
     looks ||= other !== undefined;
   };
+  const release = (body: ActorView | undefined) => { if (looks) body?.lookAt(undefined); looks = false; };
   /** Ein Clip geht vor, dann das Gehen, sonst gilt der Kern, etwa beim Sprechen. */
   const activityOf = ({ clips = [] }: PlayOf<"figure">, { moving }: Step, t: number): ActorActivity => {
     const clip = clips.find(([, from, to]) => t >= from && t < to)?.[0], kernel = actorActivity(state, key);
@@ -70,8 +71,7 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
     end({ cut, next }) {
       sent = undefined;
       const body = actor(key), home = body?.home?.();
-      if (looks) body?.lookAt(undefined);
-      looks = false;
+      release(body);
       if (!body || !home || next?.plays?.some((p) => p.do === "figure" && p.who === who)) return;
       body.place(home, { snap: cut || farFrom(body, home) > APART });
       body.setActivity(actorActivity(state, key));
