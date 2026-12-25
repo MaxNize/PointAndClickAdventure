@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "lehrgang",
+  "name": "Lehrgang",
+  "walkable": { "outer": [ [ 70, 140 ], [ 1290, 140 ], [ 1290, 560 ], [ 70, 560 ] ] },
+  "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 560, "scale": 1 } },
+  "spawns": { "start": { "x": 860, "y": 330, "facing": "left" }, "von-lehrsaal": { "x": 760, "y": 230, "facing": "right" } },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "lehrgang.betreten" } },
+      "then": [ { "type": "setFlag", "flag": "lehrgang.betreten" }, { "type": "startCutscene", "cutscene": "kapitel1-beginn" } ],
+      "else": [ { "type": "if", "cond": { "flag": "vorlesung.vorbei" }, "then": [ { "type": "startCutscene", "cutscene": "vorlesung-ende" } ] } ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-tuer-lehrsaal": {
+      "name": "Tür zum Lehrsaal",
+      "walkTo": { "x": 150, "y": 200 },
+      "facing": "left",
+      "verbs": { "look": [ { "type": "say", "text": "Der Lehrsaal. Dahinter riecht es nach Kohle und nassem Stein." } ] },
+      "exit": { "room": "lehrsaal", "spawn": "von-lehrgang" }
+    },
+    "hotspot-bank": {
+      "name": "Bank",
+      "walkTo": { "x": 520, "y": 170 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Eine Bank für alle, die zu früh kommen." } ] }
+    }
+  }
+}
