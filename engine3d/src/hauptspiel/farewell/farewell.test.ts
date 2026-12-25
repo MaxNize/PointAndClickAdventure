@@ -1,7 +1,7 @@
 // Abschied und Ankunft (FA-E-40): Was szenen.json zeigt, als Rechnung, ohne Bild. Zeiten, Verweise und die Ruhe jeder einzelnen Szene prüft room3d.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { MathUtils } from "three";
+import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 import { GAMES } from "../../../tools/lib/games.mjs";
 import { calmOf } from "../../features/director/scenes/calm.ts";
 import { valueAt } from "../../features/director/scenes/curve.ts";
@@ -23,11 +23,13 @@ const home = ({ cameras }: typeof yard): View => { const { position, target, fov
 const shotOf = (world: typeof yard, id: string, i = 0) => { const shot = world.scenes[id]!.shots[i]!; return { shot, at: compileShot(shot, { world }, () => home(world)) }; };
 const figure = (world: typeof yard, id: string, who: string) => { const mine = (world.scenes[id]!.plays ?? []).filter((p): p is PlayOf<"figure"> => p.do === "figure" && p.who === who); return (t: number) => stepAt(activeOf(mine, () => t), t); };
 const lasts = (id: string) => flowsOf(content, "cutscene", id)[0]!.t;
-/** Spielt die Gespräche durch, `pause`: Sekunden bis zum nächsten Teil. Der letzte Blick beginnt meist an der Standardansicht. */
+/** Alle Einstellungen des Abschieds der Reihe nach */
+const SHOTS = PARTS.flatMap((part) => yard.scenes[part]!.shots.map((_, i) => ({ part, name: `${part} ${i}`, ...shotOf(yard, part, i) })));
+/** Spielt die Gespräche durch, `pause`: Sekunden bis zur nächsten Einstellung. Der letzte Blick beginnt meist an der Standardansicht. */
 function played(pause: number): { glide: Glide; end: number } {
   const glide = createGlide(home(yard));
-  PARTS.forEach((part, i) => glide.go(i * pause, shotOf(yard, part).at));
-  return { glide, end: PARTS.length * pause + 12 };
+  SHOTS.forEach(({ shot, at }, i) => glide.go(i * pause, at, shot.sec));
+  return { glide, end: SHOTS.length * pause + 12 };
 }
 
 test("FA-E-40: Die Kamera des Abschieds gleitet, gleich wie schnell jemand weiterklickt, und bleibt über dem Boden", () => {
@@ -38,9 +40,15 @@ test("FA-E-40: Die Kamera des Abschieds gleitet, gleich wie schnell jemand weite
   }
 });
 test("FA-E-40: Über jedem Kopf bleibt Platz für die Sprechblase", () => {
-  for (const part of PARTS) for (const t of [0, 60]) {
-    const { position: [, y, z], pitch, fov } = shotOf(yard, part).at(t), far = z - 2.2, tall = part === "gutta-abholung" ? 1.814 : 1.62, up = (tall - y) / far - Math.tan(pitch * MathUtils.DEG2RAD);
-    assert.ok(0.5 - up / Math.tan((fov * MathUtils.DEG2RAD) / 2) / 2 > ROOM_ABOVE, part);
+  const camera = new PerspectiveCamera(), heads: [string, number, number, number][] = [["Cura", 2.25, 1.62, 2.2], ["Vita", 3.05, 1.62, 2.2]];
+  for (const { part, name, at } of SHOTS) for (const t of [0, 60]) {
+    const { position, target, fov } = poseOf(at(t));
+    camera.fov = fov; camera.aspect = 16 / 9; camera.updateProjectionMatrix();
+    camera.position.set(...position); camera.lookAt(...target); camera.updateMatrixWorld();
+    for (const [who, ...top] of part === "gutta-abholung" ? [...heads, ["Gutta", 5.05, 1.814, 2.1] as const] : heads) {
+      const { x, y } = new Vector3(...top).project(camera);
+      assert.ok(Math.abs(x) < 0.95 && (1 - y) / 2 > ROOM_ABOVE, `${name}, ${t} s, ${who}: ${x.toFixed(2)}, ${((1 - y) / 2).toFixed(3)}`);
+    }
   }
 });
 test("FA-E-40: Der Lichtspalt unter der Tür liegt genau auf der Linie des Kapitelnamens", () => {

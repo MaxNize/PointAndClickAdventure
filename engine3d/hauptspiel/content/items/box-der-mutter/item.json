@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "box-der-mutter",
   "name": "Box von Mutter",
-  "description": "Erst öffnen, wenn die Zeit gekommen ist.",
+  "description": "Erst öffnen, wenn mir niemand mehr sagen darf, was ich zu tun habe.",
   "type": "quest",
   "maxCount": 1
 }

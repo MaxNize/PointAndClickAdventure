@@ -58,7 +58,7 @@
             "type": "if",
             "cond": { "flag": "zimmer.regina-kennengelernt" },
             "then": [ { "type": "say", "text": "Regina. Wir teilen uns das Zimmer." } ],
-            "else": [ { "type": "say", "text": "Ein Mädchen in meinem Alter. Ihr Gesicht sagt mir nichts." } ]
+            "else": [ { "type": "say", "text": "Ein Mädchen in meinem Alter. Sie riecht nach Lampenöl und frischer Wäsche." } ]
           }
         ],
         "talk": [
@@ -67,7 +67,6 @@
             "cond": { "flag": "tag.abend" },
             "then": [
               { "type": "startDialog", "dialog": "regina-abend" },
-              { "type": "startDialog", "dialog": "regina-abend-bruder" },
               { "type": "startDialog", "dialog": "regina-abend-ende" }
             ],
             "else": [

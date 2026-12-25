@@ -5,6 +5,7 @@
   "nodes": {
     "start": {
       "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Na, hast du schon auf mich gewartet?" },
         { "speaker": "cura-lana-adoptivmutter", "text": "Dann sind Sie die Kontaktperson." },
         {
           "speaker": "cognitio-gutta-professor",
