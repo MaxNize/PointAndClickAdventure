@@ -12,9 +12,10 @@ import { contentOf, differences, readIf, readSource } from "./stale.ts";
 
 export type Adopted = { id: string; state: "neu" | "gleich" | "geändert"; plan: Imported; /** Angaben für die Laufzeit, wie sie im Projekt stünden */ spec: Record<string, unknown>; changes: string[]; /** Von Hand geändert und behalten */ kept: string[]; /** Stand im Projekt und wird überschrieben */ replaced: string[]; /** Datei (ab Projektordner) → Inhalt */ writes: Map<string, string | Uint8Array> };
 
-/** Der ganze Quelltext einer übernommenen Figur. Steht in index.ts etwas anderes, ist es ein eigenes Asset, etwa `vita`. */
+/** Quelltext einer übernommenen Figur. Mit `extend` hat sie eigene Clips und Teile und bleibt trotzdem eine Lieferung. Steht in index.ts etwas anderes, ist es ein eigenes Asset, etwa `vita`. */
 const indexOf = (id: string) => `import { importedFigure } from "../kit/import/figure.ts";\n\nexport default await importedFigure("${id}");\n`;
-export const isOwnAsset = (root: string, id: string): boolean => { const now = readIf(path.join(root, "assets-src", id, "index.ts")); return now !== undefined && now.toString().replaceAll("\r\n", "\n") !== indexOf(id); };
+export const isOwnAsset = (root: string, id: string): boolean => { const now = readIf(path.join(root, "assets-src", id, "index.ts")); return now !== undefined && now.toString().replaceAll("\r\n", "\n") !== indexOf(id) && !isExtended(now.toString(), id); };
+const isExtended = (text: string, id: string) => text.includes(`export default await importedFigure("${id}", { extend: `);
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -54,7 +55,8 @@ export async function adopt(root: string, id: string, files: Files, day: string)
     for (const name of deliveryFiles(id)) writes.set(`${own}/quelle/${name}`, files[name]);
     writes.set(`${own}/quelle/${ORIGIN_FILE}`, originOf(readIf(path.join(dir, "quelle", ORIGIN_FILE))?.toString(), before, delivery, files, day));
   }
-  writes.set(`${own}/index.ts`, indexOf(id));
+  // Eine vorhandene Zeile bleibt, sie kann eigene Clips und Teile einbinden
+  if (!readIf(path.join(dir, "index.ts"))) writes.set(`${own}/index.ts`, indexOf(id));
   for (const [name, data] of Object.entries(content)) writes.set(`${own}/inhalt/${name}`, json(data));
   writes.set(specFile, json(figure));
   return { id, state, plan, spec: figure, kept, replaced: [...replaced, ...contentLost(dir, content)], writes: onlyNew(root, writes), changes: state === "geändert" ? changesOf(plan, await planFigure(before!.delivery, { schemaVersion: 1, parts: {} })) : [] };

@@ -114,7 +114,8 @@ function checkSlip(name: string, slip: number, accept?: number): Report {
 
 /** Füße in einem Clip */
 function checkSteps(figure: Figure, clip: Figure["clips"][number], delivered: boolean, accept?: number): Report {
-  const walks = clip.name === "walk", stride = (walks ? clip.userData.stride : 0) as unknown;
+  // Auch ein anderer Clip darf die Figur durch den Raum tragen, negativ rückwärts. Nur `walk` muss es.
+  const walks = clip.name === "walk", stride = (clip.userData.stride ?? (walks ? undefined : 0)) as unknown;
   const steps = measureSteps(figure, clip.name, clip.duration, typeof stride === "number" ? stride : 0, 96, delivered);
   const out = checkSlip(clip.name, steps.slip, walks ? accept : undefined);
   if (typeof stride !== "number") out.errors.push("walk ohne extras.stride");

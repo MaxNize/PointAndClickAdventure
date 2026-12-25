@@ -13,7 +13,7 @@ Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt e
 | Entsteht | |
 |---|---|
 | `assets-src/<id>/quelle/` | die vier Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab. Was du in `HERKUNFT.md` ergänzt, etwa wer die Figur gemacht hat, bleibt bei neuen Lieferungen stehen |
-| `assets-src/<id>/index.ts` | eine Zeile, bei jeder Figur dieselbe |
+| `assets-src/<id>/index.ts` | eine Zeile. Steht schon eine da, bleibt sie, auch mit `extend` |
 | `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Das ist die Quelle, das Spiel bekommt eine geprüfte Kopie. Jeder Lauf schreibt sie neu und nennt, was er überschreibt. Änderungen gehören in `anpassung.json` |
 | `world3d/figuren/<id>.json` | Angaben für die Laufzeit. `soul` ist die Leuchtfarbe, `maxWidth` ist nachgemessen |
 
@@ -74,6 +74,7 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 | `figure.anchor-missing`, `figure.meshes` | Prüfung des Ergebnisses: Anker fehlt, mehr als 20 Netze |
 | `figure.prop-sink` | Warnung der Prüfung: Ein Teil, meist eine Requisite, steckt in einem Clip über 1 cm im Boden |
 | `figure.gait-slip` | Warnung beim Import: Der Fuß rutscht über 1 cm, und keine Korrektur gelang. `check` wird damit rot, bis `accept` es hinnimmt |
+| `figure.extend-lost` | Eigene Clips und Teile (`extend`) haben etwas aus der Lieferung entfernt oder getauscht |
 | `figure.gait-walk`, `figure.gait-sole` | `walk` ohne `extras.stride`, oder kein Punkt eines Fußes am Boden |
 | `figure.gait-reach` | Der korrigierte Gang verlangt mehr, als das Bein lang ist |
 | `figure.prop-lift` | Eine Requisite müsste höher als `max`, oder sie liegt schräg oder dreht sich in der Hand |
@@ -81,6 +82,22 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 | `figure.hand-busy` | Hinweis beim Import: In der Greifhand steckt eine Requisite. `reach` nur umstellen, wenn auch der Clip die andere Hand vorstreckt |
 
 **Stoff und Zöpfe** (`tools/check/cloth.ts`): `check` spielt jeden Clip mit Schwungketten ab, `idle` und `walk` auch mit schneller Wendung, und misst, wie tief Beine durch Rock, Mantel, Schürze oder Umhang treten, Arme im Stoff stecken und Zöpfe im Rumpf. Wie eine Kette geprüft wird und wie viel erlaubt ist, steht in `clothRules.json` (1 cm, beim offenen Mantelschoß 2,5 cm für das Bein). Eine Kette ohne Eintrag bricht ab (`figure.cloth-rule`). Was zu tief liegt, stellt man zuerst in `world3d/figuren/<id>.json` ein (Kapseln, `only` gilt für eine Kette). Geht es nicht, nimmt `"cloth": [{ "chain": "rock", "what": "over", "clip": "bruder-frage", "accept": 0.02, "why": "…" }]` in `anpassung.json` es hin. Einzeln: `node --import ./tools/lib/alias.mjs tools/check/cloth.ts <id> [clip]`.
+
+## Eigene Clips und Teile
+
+Braucht das Spiel eine Bewegung oder ein Werkzeug, das nicht geliefert wurde, kommt es im Bau dazu. `quelle/` bleibt unberührt, eine neue Lieferung läuft weiter mit `npm run figur`:
+
+```ts
+export default await importedFigure("domus-lignum-hausmeister", { extend: withMop });
+```
+
+- `extend` bekommt die Figur nach Gang und angehobenen Requisiten und gibt sie mit weiteren Gelenken, Teilen, Clips und Ankern zurück (`kit/import/extend.ts`). Neue Teile brauchen Angaben wie in `materialien.json`. Fehlt danach etwas aus der Lieferung, bricht der Bau ab (`figure.extend-lost`).
+- **Bewegungen** rechnet `kit/import/poseStage.ts` aus Haltungen der gelieferten Clips. Die Länge kommt unter `clips` in `world3d/figuren/<id>.json`.
+- Trägt der Clip die Figur durch den Raum, nennt er `extras.stride`, siehe [Vertrag](vertrag/figur.md#clips).
+
+**Beispiel Hausmeister** (`assets-src/domus-lignum-hausmeister/`): Über dem Reisig seines Besens sitzt ein Mopp aus 60 Fransen an acht Ketten (`mopp.ts`, `kette.ts`). Wie sie fallen, schleppen und am Boden haften, rechnet `fransen.ts` beim Bau in jeden Clip, im Spiel kostet es nur die Spuren. `griff.ts` legt beide Fäuste an den Stiel, `schurz.ts` hält die Schürze vor den Knien, `wischen.ts` enthält `wischen` und `wischen-ruhig`. In den gelieferten Clips sitzt nur der Stiel höher in der Faust. `anchor:mopp` liegt, wo die Fransen den Boden berühren.
+
+## Weitere Prüfungen
 
 **Ganze Lieferung prüfen, ohne etwas zu übernehmen:** `npm run figur -- <ordner> --alle --nur-pruefen --bericht` baut jede Figur nach `assets-out/pruefung/` und gibt ihr dort in `bericht.md` eine Ampel: rot nähme `check` nicht an, gelb hat Warnungen. Bilder: `viewer.html?scene=bogen&figuren=<id>,<id>`. Der Ordner darf danach weg.
 

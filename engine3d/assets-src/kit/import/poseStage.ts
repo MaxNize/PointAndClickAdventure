@@ -34,8 +34,10 @@ export type Stage = {
   world(name: string): Quaternion;
   /** Merkt sich, wo die Füße stehen, und stellt sie nach einer Bewegung der Hüfte wieder dorthin. */
   holdFeet(): () => void;
-  /** Handgelenk an einen Ort, Hand in eine Weltdrehung, Ellbogen in eine Richtung. `weight` unter 1 mischt mit der Haltung davor. */
-  arm(side: Side, wrist: Vector3, hand: Quaternion, elbow: Vector3, weight?: number): void;
+  /** Fußgelenk an einen Ort, Fuß in eine Weltdrehung, Knie in eine Richtung. */
+  foot(side: Side, ankle: Vector3, turn: Quaternion, knee: Vector3): void;
+  /** Handgelenk an einen Ort, Hand in eine Weltdrehung, Ellbogen in eine Richtung. `weight` unter 1 mischt mit der Haltung davor. Gibt zurück, wie viele Meter der Arm zu kurz ist. */
+  arm(side: Side, wrist: Vector3, hand: Quaternion, elbow: Vector3, weight?: number): number;
   /** Finger zwischen zwei Haltungen derselben Hand. */
   fingers(side: Side, a: Turns, b: Turns, weight: number): void;
   /** Drehung in der Welt, die das Gelenk `level` in `idle` waagerecht stellt. Bei Vita steht der Trank dort 8° schräg: Die Hand ist nachgedreht, die Spur des Tranks nicht. */
@@ -62,16 +64,17 @@ export function createStage(source: Source, { level }: { level?: string } = {}):
       const feet = (["l", "r"] as const).map((s) => { const hip = stage.at(`thigh_${s}`), ankle = stage.at(`foot_${s}`), knee = stage.at(`shin_${s}`); return { s, ankle, turn: stage.world(`foot_${s}`), pole: knee.sub(hip.lerp(ankle, 0.5)).addScaledVector(FRONT, 0.01) }; });
       return () => {
         root.updateMatrixWorld(true);
-        for (const { s, ankle, turn, pole } of feet) {
-          const miss = solveTwoBone({ upper: bone(`thigh_${s}`), lower: bone(`shin_${s}`), end: bone(`foot_${s}`), restPole: FRONT }, ankle, pole);
-          if (miss > 0.0005) fail("figure.stage-reach", `Fuß ${s} ist ${(miss * 1000).toFixed(1)} mm zu weit weg`);
-          setWorldQuaternion(bone(`foot_${s}`), turn);
-        }
+        for (const { s, ankle, turn, pole } of feet) stage.foot(s, ankle, turn, pole);
       };
+    },
+    foot(s, ankle, turn, knee) {
+      const miss = solveTwoBone({ upper: bone(`thigh_${s}`), lower: bone(`shin_${s}`), end: bone(`foot_${s}`), restPole: FRONT }, ankle, knee);
+      if (miss > 0.0005) fail("figure.stage-reach", `Fuß ${s} ist ${(miss * 1000).toFixed(1)} mm zu weit weg`);
+      setWorldQuaternion(bone(`foot_${s}`), turn);
     },
     arm(side, wrist, hand, elbow, weight = 1) {
       const [upper, lower, end] = [`upperarm_${side}`, `forearm_${side}`, `hand_${side}`].map(bone), before = [upper, lower, end].map((b) => b.quaternion.clone());
-      solveTwoBone({ upper, lower, end, restPole: BACK }, wrist, elbow);
+      const miss = solveTwoBone({ upper, lower, end, restPole: BACK }, wrist, elbow);
       const axis = end.position.clone().normalize(), forearm = lower.getWorldQuaternion(new Quaternion()), rel = forearm.clone().invert().multiply(hand), last = twists.get(side) ?? 0;
       // Stetig bleiben, sonst springt der Ärmel bei 180 Grad
       let twist = 2 * Math.atan2(v3(rel.x, rel.y, rel.z).dot(axis), rel.w);
@@ -81,6 +84,7 @@ export function createStage(source: Source, { level }: { level?: string } = {}):
       setWorldQuaternion(end, hand);
       if (weight < 1) [upper, lower, end].forEach((b, i) => b.quaternion.slerpQuaternions(before[i], b.quaternion.clone(), weight));
       upper.updateWorldMatrix(false, true);
+      return miss;
     },
     fingers(side, a, b, weight) { for (const f of FINGERS) for (let i = 0; i < 3; i++) { const n = `${f}_${side}_${i}`; bone(n).quaternion.slerpQuaternions(a.get(n)!, b.get(n)!, weight); } },
     record(name, seconds, fps, pose, face) {

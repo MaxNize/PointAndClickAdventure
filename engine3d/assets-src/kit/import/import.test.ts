@@ -125,3 +125,8 @@ test("FA-E-35: Strähne, die waagerecht um den Kopf läuft: U misst ihre Länge,
   // Gegenprobe: Mit den Ebenen für Stoff läuft V über die ganze Strähne
   assert.ok(span(withUv(part, "cloth").uv, 1) > 8 * thick);
 });
+
+test("FA-E-35: Eine Erweiterung ergänzt, was geliefert wurde, und darf nichts davon weglassen", async () => {
+  const { delivery, changes } = readAdopted("domus-lignum-hausmeister", new URL("../../domus-lignum-hausmeister/", import.meta.url));
+  await assert.rejects(planFigure(delivery, changes, (source) => ({ source: { ...source, clips: source.clips.slice(1), parts: new Map([...source.parts].filter(([name]) => name !== "reisig")) } })), /figure\.extend-lost: .*Teil reisig, Clip idle/);
+});
