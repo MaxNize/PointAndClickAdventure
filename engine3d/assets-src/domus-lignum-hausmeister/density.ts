@@ -4,12 +4,12 @@ import type { SourcePart } from "../kit/import/read.ts";
 
 /** Dreiecke je Teil in `normal`. Kleidung trägt ihn: Schürze und Hemd bekommen am meisten, das Haar ein Fünftel. */
 const SHARE: Readonly<Record<string, number>> = {
-  haar: 14_900, bart: 4400,
+  haar: 14_300, bart: 4200,
   gesicht: 4400, mund: 1000, auge: 700, iris: 900, strich: 700, lidfalte: 180, braue: 180, glanz: 160,
-  haut: 8600, unterarm: 900, hemd: 9500, weste: 5000, hose: 8000,
-  schoss: 7800, schossfutter: 900, latz: 5000, band: 5000, schlaufe: 250,
+  haut: 8200, unterarm: 900, hemd: 9500, weste: 5000, hose: 8500,
+  schoss: 5900, tasche: 1500, schossfutter: 800, latz: 4700, band: 4600, schlaufe: 250,
   schuh: 5000, sohle: 1900, senkel: 1500, oesen: 500,
-  holz: 2400, knoepfe: 750, "mopp-fransen": 5600, schluessel: 1300, eisen: 1400, messing: 400, plakette: 180,
+  holz: 2400, knoepfe: 750, "mopp-fransen": 7100, schluessel: 1300, eisen: 1400, messing: 400, plakette: 180,
 };
 /** In `fein` gibt es nur eine Grenze: Die Hände kommen aus einem sehr dichten Feld. */
 const FINE: Readonly<Record<string, number>> = { haut: 20_000 };

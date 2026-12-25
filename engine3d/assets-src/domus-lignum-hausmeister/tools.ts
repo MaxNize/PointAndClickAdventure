@@ -10,7 +10,9 @@ import { curve, ribbon, spaced } from "./folds.ts";
 import { between, MOP_AT, ropeWeights } from "./kette.ts";
 import { BUTTONS, DISC } from "./vest.ts";
 
-/** Stiel in den Maßen der Lieferung, von Hand gehobelt: nie ganz rund, zwei Äste, oben vom Gebrauch gerundet */
+/** Maserung an einer Stelle des Stiels, 0 dunkel bis 1 hell */
+const rings = (u: number, y: number): number => smooth(0.12, 0.9, 0.5 + 0.5 * Math.sin(u * PI * 10 + 3 * noise3(Math.sin(u * PI * 2) * 0.7, y * 3.4, Math.cos(u * PI * 2) * 0.7)));
+/** Stiel in den Maßen der Lieferung, von Hand gehobelt: nie ganz rund, drei Äste, oben vom Gebrauch gerundet */
 const STICK = { top: 0.475, low: -0.985, radius: 0.0131 } as const, KNOTS = [[0.255, 1.1], [-0.36, 3.9], [-0.71, 5.4]] as const;
 export function buildStick(paint: RGB, prop: Matrix4, bone: Bones): FreshPart {
   const net = new Net("holz", paint), rows = spaced([STICK.top + 0.0002, STICK.top, STICK.top - 0.002, STICK.top - 0.005, STICK.top - 0.009, ...Array.from({ length: 44 }, (_, i) => mix(STICK.top - 0.016, STICK.low, i / 43))]), cap = [0.05, 0.6, 0.84, 0.95, 1];
@@ -18,21 +20,40 @@ export function buildStick(paint: RGB, prop: Matrix4, bone: Bones): FreshPart {
     const y = rows(v), a = u * PI * 2, k = Math.round(v * 48), knot = KNOTS.reduce((s, [at, turn]) => s + 0.0011 * Math.exp(-(((y - at) / 0.0085) ** 2)) * Math.max(0, Math.cos(a - turn)) ** 3, 0);
     const r = STICK.radius * (cap[k] ?? 1) * (1 + 0.012 * Math.sin(y * 7 + 1)) + 0.0004 * noise3(Math.cos(a) * 2.4, y * 9, Math.sin(a) * 2.4) + 0.00042 * Math.sin(a * 5 + 2.6 * noise3(1, y * 5, 2)) + 0.0003 * Math.sin(a * 9 + 3 * noise3(4, y * 4, 7)) + knot, x = 0.0007 * noise3(5, y * 3.2, 1), z = 0.0007 * noise3(9, y * 3.2, 4);
     return v3(x + Math.sin(a) * r, y, z + Math.cos(a) * r).applyMatrix4(prop);
-  }, { closed: true, wear: (u, v) => 0.7 * smooth(0.06, 0, v) + 0.3 * Math.exp(-(((rows(v) - 0.02) / 0.12) ** 2)) + /* Maserung: helle Jahresringe, die langsam um den Stiel wandern */ 0.75 * smooth(0.25, 0.95, Math.sin(u * PI * 12 + 2.6 * noise3(Math.sin(u * PI * 2), rows(v) * 4, Math.cos(u * PI * 2)))) });
+  }, { closed: true, wear: (u, v) => 0.6 * smooth(0.06, 0, v) + /* blank gegriffen, wo die Fäuste sitzen */ 0.42 * Math.exp(-(((rows(v) - 0.02) / 0.13) ** 2)) + 0.24 * Math.exp(-(((rows(v) + 0.36) / 0.12) ** 2)) + 1.5 * rings(u, rows(v)) - 0.35 });
+  // Jahresringe auch im Ton: helles Frühholz, dunkle Streifen, die langsam um den Stiel wandern
+  for (let k = 0; k < net.count; k++) { const u = (k % 25) / 24, y = rows(Math.floor(k / 25) / 48), tone = mix(0.62, 1.4, rings(u, y)); for (let c = 0; c < 3; c++) net.color[k * 3 + c]! *= tone; }
   return net.part([], () => [[bone("prop_r"), 1]]);
 }
 
-/** Abstand vom Stiel, so weit unter der Klemme: gebunden, dann ausgestellt, zum Boden hin wieder enger */
-const bulge = keyed([[-0.01, 0.017], [0.012, 0.032], [0.05, 0.053], [0.1, 0.0645], [0.18, 0.0675], [0.31, 0.062]]);
-/** Dicke gedrehte Baumwollschnüre statt Borsten, drei Lagen, die sich nach unten treffen: Innere lägen sonst unter dem Boden, wenn der Mopp aufliegt. Gewichte je Schnur nach ihrem Winkel, wie die Ketten sie tragen. */
+/** Abstand vom Stiel, so weit unter der Klemme: gebunden, dann fällt das schwere Garn im Bogen über den Rand und hängt gerade hinunter */
+const bulge = keyed([[-0.01, 0.017], [0.012, 0.032], [0.04, 0.0505], [0.08, 0.061], [0.13, 0.0655], [0.2, 0.0662], [0.31, 0.061]]);
+/** Lagen von außen nach innen: Abstand, Abstand am Boden, Länge in Metern, Zahl der Schlingen */
+const LAYERS = [[1, 1, 0.2385, 16], [0.8, 0.94, 0.231, 11]] as const;
+/** Dicke Baumwollschnüre statt Borsten: Jede läuft hinunter, kehrt in einer Schlinge um und wieder hinauf in die Klemme. Die Lagen treffen
+ *  sich nach unten: Innere lägen sonst unter dem Boden, wenn der Mopp aufliegt. Gewichte je Punkt nach seinem Winkel, wie die Ketten sie tragen. */
 export function buildYarn(paint: RGB, prop: Matrix4, bone: Bones): FreshPart {
-  const net = new Net("mopp-fransen", paint), random = rng(1902), COUNT = 58, owner: [turn: number, down: number][] = [];
-  for (let i = 0; i < COUNT; i++) {
-    const turn = (i * 2.399963) % (2 * PI), layer = [1, 0.84, 0.62][i % 3]!, low = [1, 0.95, 0.9][i % 3]!, long = 0.21 + random() * 0.048 - (i % 3) * 0.006, sway = random() * 6.3, wide = 0.1 + random() * 0.12, thick = 0.0041 + random() * 0.0008, shade = 0.8 + random() * 0.3, base = net.count, STEPS = 15, FACES = 6;
-    const path = (t: number) => { const down = -0.006 + long * t, a = turn + Math.sin(sway + down * 26) * wide * between(0.02, 0.14, down), r = bulge(down) * mix(mix(1, layer, between(0, 0.04, down)), low, between(0.05, 0.13, down)) + 0.0016 * Math.sin(sway * 2 + down * 40) * between(0.03, 0.1, down); return v3(Math.cos(a) * r, MOP_AT.clamp - down, Math.sin(a) * r).applyMatrix4(prop); };
-    net.tube(STEPS, FACES, path, (t, a) => thick * (1 + 0.16 * Math.cos(2 * (a - t * long * 210 + i))) * mix(0.8, 1, smooth(0, 0.12, t)) * mix(1, 0.5, smooth(0.97, 1, t)) * (1 + 0.22 * Math.exp(-(((t - 0.93) / 0.025) ** 2))), { length: long, id: random(), up: v3(1, 0, 0.01) });
-    for (let k = base; k < net.count; k++) { const t = Math.floor((k - base) / (FACES + 1)) / STEPS; owner.push([turn, -0.006 + long * t]); for (let c = 0; c < 3; c++) net.color[k * 3 + c]! *= shade * mix(1, 0.74, between(0.05, 0.22, long * t)); }
-  }
+  const net = new Net("mopp-fransen", paint), random = rng(1902), owner: [turn: number, down: number][] = [], TOP = -0.006, ROUND = 6;
+  LAYERS.forEach(([layer, low, long, count], l) => {
+    for (let i = 0; i < count; i++) {
+      const middle = ((i + 0.5 * l + 0.7 * (random() - 0.5)) / count) * 2 * PI, half = (PI / count) * (0.42 + 0.22 * random()), leg = long - random() ** 1.6 * 0.045, sway = random() * 6.3, wide = 0.09 + random() * 0.13, thick = 0.0049 + random() * 0.0009, shade = 0.8 + random() * 0.32, base = net.count;
+      // Schenkel, Schlinge, Schenkel: In der Schlinge stehen die Ringe dicht
+      const bend = 0.0045 + half * bulge(leg) * 0.86, arc = PI * bend, all = 2 * leg + arc, rows = [0, 0.014, 0.036, 0.064, 0.096, 0.13, 0.165, leg - 0.014].map((d) => d / all), turnOver = Array.from({ length: 6 }, (_, k) => (leg + (arc * k) / 5) / all), STEPS = rows.length * 2 + turnOver.length - 1, at = spaced([...rows, ...turnOver, ...rows.map((d) => 1 - d).reverse()]);
+      const place = (t: number): [turn: number, down: number] => {
+        const d = at(t) * all, under = d > leg && d < leg + arc ? (d - leg) / bend : d <= leg ? 0 : PI, down = TOP + (under > 0 && under < PI ? leg + bend * Math.sin(under) : Math.min(d, all - d)), open = Math.cos(under) * mix(1.12, 0.86, between(0.12, 0.23, down));
+        return [middle - half * open + (Math.sin(sway + down * 19 + 1.3 * smooth(0.3, 0.7, t)) + 0.3 * Math.sin(sway * 3 + down * 47)) * wide * between(0.02, 0.15, down), down];
+      };
+      net.tube(STEPS, ROUND, (t) => { const [turn, down] = place(t), r = bulge(down) * mix(mix(1, layer, between(0, 0.04, down)), low, between(0.05, 0.13, down)) + 0.0026 * Math.sin(sway * 2 + down * 31 + 2.2 * smooth(0.3, 0.7, t)) * between(0.03, 0.1, down); return v3(Math.cos(turn) * r, MOP_AT.clamp - down, Math.sin(turn) * r).applyMatrix4(prop); },
+        (t) => thick * mix(0.72, 1, smooth(0, 0.1, Math.min(t, 1 - t))) * (1 + 0.05 * Math.sin(sway + t * 40)), { length: all, id: random(), up: v3(0.3, 0.1, 1).normalize() });
+      for (let k = base; k < net.count; k++) {
+        const ring = Math.floor((k - base) / (ROUND + 1)) / STEPS, around = ((k - base) % (ROUND + 1)) / ROUND, held = place(ring), along = at(ring) * all;
+        owner.push(held);
+        // Gedreht: Die Fäden laufen schräg um die Schnur. Unten ist sie vom Wischen grauer.
+        net.uv[k * 2] = along * 0.77 + around * 2 * PI * thick * 0.64; net.uv[k * 2 + 1] = around * 2 * PI * thick * 0.77 - along * 0.64;
+        for (let c = 0; c < 3; c++) net.color[k * 3 + c]! *= shade * mix(1, 0.72, between(0.08, 0.23, held[1]));
+      }
+    }
+  });
   return net.part([], (_, k) => ropeWeights(owner[k]![0], owner[k]![1]).map(([name, w]) => [bone(name), w] as const));
 }
 

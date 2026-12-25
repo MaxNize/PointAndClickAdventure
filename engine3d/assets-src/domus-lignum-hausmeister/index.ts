@@ -9,7 +9,7 @@ import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure, type NetLook } from "../kit/import/bind.ts";
 import { readAdopted } from "../kit/import/delivery.ts";
 import { planFigure } from "../kit/import/figure.ts";
-import { occlusion } from "../kit/import/occlusion.ts";
+import { occlusion, type Kept } from "../kit/import/occlusion.ts";
 import { FIGURE_GLOW } from "../../src/materials/names.ts";
 import { PLAN } from "./density.ts";
 import { withMop } from "./mopp.ts";
@@ -24,7 +24,7 @@ const NETS: readonly Look[] = [
   { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut", "unterarm"], stoff: "hand-domus" },
   { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["hemd"], stoff: "hemd-domus" },
   { name: "weste", material: "figur-stoff", dark: "figur", parts: ["weste"], stoff: "weste-domus" },
-  { name: "schuerze", material: "figur-stoff", dark: "figur", parts: ["schoss", "schossfutter", "latz", "band", "schlaufe"], stoff: "schuerze-domus" },
+  { name: "schuerze", material: "figur-stoff", dark: "figur", parts: ["schoss", "tasche", "schossfutter", "latz", "band", "schlaufe"], stoff: "schuerze-domus" },
   { name: "hose", material: "figur-stoff", dark: "figur", parts: ["hose"], stoff: "arbeitstuch-domus" },
   { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle"], stoff: "leder-domus" },
   { name: "garn", material: "figur-stoff", dark: "figur-hell", parts: ["mopp-fransen", "senkel"], stoff: "garn-domus" },
@@ -36,7 +36,10 @@ const NETS: readonly Look[] = [
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const { source, nets, anchors } = await planFigure(delivery, changes, withMop), parts = freshParts(source);
 const kept: Look[] = nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n)) }));
-const free = new Set(["schluessel", ...nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);
+const free = new Set(["schluessel", ...nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), full = occlusion({ parts }, free);
+/** Was flach auf der Schürze liegt, verdeckt die Punkte darunter ganz. Reicht ein Dreieck von dort ins Freie, stünde daneben ein schwarzer Fleck. */
+const laid = new Set(["tasche", "band", "schlaufe", "schluessel", "messing", "plakette"]), below = new Set(["schoss", "latz"]), bare = occlusion({ parts: new Map([...parts].filter(([name]) => !laid.has(name))) }, free);
+const shade = (kept: Kept): Float32Array => { const out = full(kept); if (below.has(kept.part.name)) bare(kept).forEach((open, i) => { out[i] = Math.max(out[i]!, 0.86 * open); }); return out; };
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
 export const domus = (detail: Detail) => defineAsset({

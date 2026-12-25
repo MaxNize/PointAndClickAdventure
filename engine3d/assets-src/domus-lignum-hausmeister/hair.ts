@@ -29,12 +29,12 @@ const tips = keyed([[1.0, 1.545], [1.2, 1.535], [1.45, 1.524], [1.66, 1.514], [1
 /** Abstand der hängenden Haare von der Mitte: Seiten anliegend, hinten rund, nach unten eng am Nacken */
 const hang = (turn: number, y: number): number => { const a = from(turn), wide = mix(0.1125, 0.111, smooth(1.5, 2.6, a)); return wide * mix(1, mix(0.955, 0.8, smooth(1.4, 2.7, a)), smooth(1.54, 1.425, y) ** 1.2); };
 
-type Fall = { root: number; start: number; fall: number; to: number; lift: number; curl: number; wave: number; phase: number };
+type Fall = { root: number; start: number; fall: number; to: number; lift: number; curl: number; wave: number; phase: number; /** Welle nach außen: Höhe in Metern, Zahl und Beginn */ swell: number; turns: number; begin: number; /** Höhe, ab der sie sich vom Schädel löst, gegen die übrigen */ late: number };
 /** Weg einer Strähne: erst auf dem Schädel hinab, dann frei. `off` Meter quer dazu */
 function falling(head: Head, f: Fall): (t: number) => Vector3 {
   const top = head.at(f.root, f.start).y, turn = (t: number) => mix(f.root, f.fall, smooth(0, 0.9, t));
   return (t) => {
-    const y = mix(top, f.to, t ** 0.94), a = turn(t) + f.wave * Math.sin(t * 5.2 + f.phase) * smooth(0.1, 0.7, t), rise = smooth(0, 0.62, t) * mix(0.25, 1, smooth(1.15, 2, from(a))), lat = Math.asin(clamp((y - CROWN.y) / 0.107, -0.98, 0.995)), skull = head.at(a, lat), bare = Math.hypot(skull.x, skull.z - CROWN.z), free = smooth(1.6, 1.495, y), r = Math.max(bare + 0.0006, mix(bare, Math.max(bare, hang(a, y)), free) + (f.lift - 0.0045 * free) * rise) + f.curl * smooth(0.6, 1, t) ** 2;
+    const y = mix(top, f.to, t ** 0.94), a = turn(t) + f.wave * Math.sin(t * 5.2 + f.phase) * smooth(0.1, 0.7, t), rise = smooth(0, 0.62, t) * mix(0.25, 1, smooth(1.15, 2, from(a))), lat = Math.asin(clamp((y - CROWN.y) / 0.107, -0.98, 0.995)), skull = head.at(a, lat), bare = Math.hypot(skull.x, skull.z - CROWN.z), free = smooth(1.612 + f.late, 1.478 + f.late, y), r = Math.max(bare + 0.0006, mix(bare, Math.max(bare, hang(a, y)), free) + (f.lift - 0.0045 * free) * rise) + f.curl * smooth(0.6, 1, t) ** 2 + f.swell * Math.sin(t * f.turns + f.begin) * smooth(0.04, 0.3, t);
     return v3(Math.sin(a) * r, y, CROWN.z + Math.cos(a) * r);
   };
 }
@@ -44,9 +44,9 @@ const taper = (born: number, full: number, from: number) => (t: number): number 
 
 function wreath(net: Net, head: Head): void {
   const random = rng(4711), between = (a: number, b: number) => a + (b - a) * random(), FRONT = 1.07, all = 2 * (PI - FRONT), at = (x: number) => FRONT + x * all, back = (root: number, much: number) => root + Math.sign(PI - root) * (much * smooth(PI, 1.4, from(root)) + 0.52 * smooth(1.95, 1.15, from(root)));
-  const add = (size: Size, root: number, low: number, f: Partial<Fall> & { more?: number; width: number; thick: number; steps: number; born?: number; full?: number; from?: number }) => { const a = from(root), fall = f.fall ?? back(root, 0.2); grow(net, { size, steps: f.steps, width: f.width * mix(0.5, 1, smooth(1, 1.4, a)), thick: f.thick, id: random(), path: falling(head, { root, start: line(a) - low, fall, to: tips(from(fall)) + (f.more ?? 0), lift: f.lift ?? 0.004, curl: f.curl ?? 0, wave: f.wave ?? 0.02, phase: f.phase ?? between(0, 6) }), up: away, girth: taper(f.born ?? 0.3, f.full ?? 0.3, f.from ?? 0.55) }); };
+  const add = (size: Size, root: number, low: number, f: Partial<Fall> & { more?: number; width: number; thick: number; steps: number; born?: number; full?: number; from?: number }) => { const a = from(root), fall = f.fall ?? back(root, 0.2); grow(net, { size, steps: f.steps, width: f.width * mix(0.5, 1, smooth(1, 1.4, a)), thick: f.thick, id: random(), path: falling(head, { root, start: line(a) - low, fall, to: tips(from(fall)) + (f.more ?? 0), lift: f.lift ?? 0.004, curl: f.curl ?? 0, wave: f.wave ?? 0.02, phase: f.phase ?? between(0, 6), swell: f.swell ?? (size === "wide" ? 0.0026 : 0.0032), turns: between(4.5, 9), begin: between(0, 6.28), late: between(-0.024, 0.024) }), up: away, girth: taper(f.born ?? 0.3, f.full ?? 0.3, f.from ?? 0.55) }); };
   // Unterlage: schließt jede Lücke
-  for (let i = 0; i < 40; i++) add("mid", at((i + 0.5) / 40), 0.05 + (i % 2) * 0.05, { width: 0.027, thick: 0.0026, steps: 13, lift: 0.0016, more: 0.012 + (i % 3) * 0.004, born: 0.3, full: 0.22, from: 0.7, wave: 0 });
+  for (let i = 0; i < 40; i++) add("mid", at((i + 0.5) / 40), 0.05 + (i % 2) * 0.05, { width: 0.027, thick: 0.0026, steps: 13, lift: 0.0016, more: 0.012 + (i % 3) * 0.004, born: 0.3, full: 0.22, from: 0.7, wave: 0, swell: 0.0008 });
   // Büschel: je zwei breite Bahnen und drei Strähnen, die zur selben Spitze laufen
   const COUNT = 19;
   for (let i = 0; i < COUNT; i++) {

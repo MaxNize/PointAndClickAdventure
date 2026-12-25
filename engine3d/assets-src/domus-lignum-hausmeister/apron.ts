@@ -8,22 +8,25 @@ import { blend, outward, oval, PI, SIDES, trunk, trunkHold, turnAt, type Bones }
 import { creased, curve, ribbon, seam, slub, spaced, type Crease } from "./folds.ts";
 
 export const WAIST = 1.083, HEM = 0.633;
+/** Fadendicke der Schürze gegen gewöhnliches Tuch */
+const COARSE = 1.55;
 /** Schoß: Höhe, halbe Breite, Tiefe vorn */
 const SKIRT = [[HEM, 0.172, 0.1465], [0.7, 0.1605, 0.1395], [0.82, 0.1465, 0.1265], [0.94, 0.133, 0.1155], [1, 0.1232, 0.11], [1.04, 0.1172, 0.1045], [1.07, 0.112, 0.0965], [1.095, 0.105, 0.0935]] as const;
 const [wide, front] = [1, 2].map((k) => keyed(SKIRT.map((r) => [r[0], r[k]!] as const))) as [(y: number) => number, (y: number) => number];
 /** Halber Winkel des Schoßes: oben fast bis zur Naht der Hose, unten etwas offener */
 const reach = keyed([[HEM, 1.19], [0.82, 1.2], [0.94, 1.25], [1.02, 1.33], [1.08, 1.42]]);
-/** Falten: kurze Kräusel am Band, lange weiche Bahnen zum Saum, Zug über den Schenkeln. Quer in Bogenmetern von der Mitte */
+/** Schweres, oft gewaschenes Leinen fällt in wenigen breiten Bahnen, die am Saum am weitesten ausholen und nach oben verlaufen. Am Band
+ *  sitzen nur kurze Kräusel. Nichts davon ist steiler als rund 20 Grad: Steile Flanken fangen Streiflicht und wirken wie Leder. */
 const FALLS: readonly Crease[] = [
-  [-0.168, 1.08, -0.166, 0.72, 0.0125, 0.0062, 0.005], [-0.128, 1.076, -0.15, 0.86, 0.0082, 0.0046, -0.004], [-0.092, 1.078, -0.104, 0.79, 0.0115, 0.0052, 0.006], [-0.045, 1.08, -0.058, 0.93, 0.0078, 0.003], [-0.014, 1.079, -0.02, 0.96, 0.007, 0.0024], [0.03, 1.08, 0.044, 0.9, 0.0086, 0.0034, 0.004], [0.077, 1.078, 0.096, 0.77, 0.012, 0.0054, -0.006], [0.122, 1.077, 0.138, 0.85, 0.0086, 0.0044, 0.004], [0.162, 1.08, 0.168, 0.7, 0.0125, 0.006, -0.004],
-  [-0.132, 0.622, -0.118, 0.84, 0.0165, 0.0066, 0.004], [-0.064, 0.62, -0.052, 0.8, 0.0175, 0.0056, -0.005], [0.004, 0.62, -0.004, 0.76, 0.016, 0.0044, 0.003], [0.066, 0.62, 0.058, 0.83, 0.018, 0.006, 0.005], [0.135, 0.622, 0.124, 0.79, 0.0165, 0.0064, -0.004],
+  [-0.139, 0.612, -0.124, 0.9, 0.0205, 0.0088, 0.006], [-0.086, 0.612, -0.062, 0.8, 0.0165, 0.0056, -0.004], [-0.021, 0.612, -0.033, 0.88, 0.0235, 0.0086, 0.007], [0.052, 0.612, 0.034, 0.77, 0.0175, 0.0058, -0.005], [0.108, 0.612, 0.099, 0.93, 0.0225, 0.0096, 0.006],
+  [-0.158, 1.09, -0.151, 0.93, 0.0122, 0.0036], [-0.122, 1.09, -0.129, 1, 0.0092, 0.0026], [-0.092, 1.09, -0.086, 0.9, 0.0135, 0.0036, 0.004], [-0.051, 1.09, -0.058, 1.01, 0.0088, 0.0022], [-0.015, 1.09, -0.009, 0.95, 0.0118, 0.0027, -0.003], [0.024, 1.09, 0.031, 1.015, 0.0086, 0.0021], [0.061, 1.09, 0.071, 0.9, 0.0138, 0.0035, -0.004], [0.1, 1.09, 0.095, 0.99, 0.0094, 0.0027], [0.136, 1.09, 0.142, 0.91, 0.0126, 0.0036, 0.003],
 ];
 const falls = creased(FALLS);
 const plain = (turn: number, y: number): Vector3 => { const r = oval(turn, wide(y), front(y), front(y), 2.45); return v3(Math.sin(turn) * r, y, Math.cos(turn) * r); };
 /** Punkt auf dem Schoß, `lift` Meter über dem Tuch */
 export function skirtAt(turn: number, y: number, lift = 0): Vector3 {
   const edge = (reach(y) - Math.abs(turn)) * 0.13, roll = 0.0055 * smooth(0.03, 0, edge) * smooth(1.05, 0.9, y) * Math.sin(y * 19 + (turn > 0 ? 1 : 2.4));
-  const p = plain(turn, y), high = falls(turn * 0.128, y) * smooth(1.094, 1.066, y) + roll + slub(p, 0.0016, 17);
+  const p = plain(turn, y), high = falls(turn * 0.128, y) * smooth(1.094, 1.066, y) + roll + slub(p, 0.0021, 13);
   return p.addScaledVector(outward(plain, turn, y), high + lift);
 }
 function skirt(net: Net, inside: Net): void {
@@ -104,7 +107,11 @@ export function skirtSkin(bone: Bones): Skin {
   };
 }
 export function buildApron(paint: RGB, bone: Bones): FreshPart[] {
-  const skirts = new Net("schoss", paint), lining = new Net("schossfutter", paint), top = new Net("latz", paint), tied = new Net("band", paint), hang = skirtSkin(bone), rest = (p: Vector3) => trunkHold(bone, p);
-  skirt(skirts, lining); pocket(skirts); bib(top); straps(top); band(tied); bow(tied);
-  return [skirts.part([], hang), lining.part([], hang), top.part([], rest), tied.part([], (p) => (p.y < 1.066 ? [[bone("hips"), 1]] : rest(p)))];
+  const skirts = new Net("schoss", paint), sack = new Net("tasche", paint), lining = new Net("schossfutter", paint), top = new Net("latz", paint), tied = new Net("band", paint), hang = skirtSkin(bone), rest = (p: Vector3) => trunkHold(bone, p);
+  skirt(skirts, lining); pocket(sack); bib(top); straps(top); band(tied); bow(tied);
+  // Grobes Leinen: Der Stoff zeichnet Fäden von 1,9 mm je Meter UV, hier sind sie um diesen Faktor dicker
+  for (const net of [skirts, sack, lining, top, tied]) net.uv.forEach((x, i) => { net.uv[i] = x / COARSE; });
+  // Ausgewaschen: Auf dem Rücken jeder Falte ist das Tuch heller als im Tal
+  for (let k = 0; k < skirts.count; k++) { const [x, y, z] = skirts.position.slice(k * 3, k * 3 + 3) as [number, number, number], turn = Math.atan2(x, z); skirts.second[k * 2] = Math.max(skirts.second[k * 2]!, 0.95 * smooth(0.0005, 0.0075, falls(turn * 0.128, y))); }
+  return [skirts.part([], hang), sack.part([], hang), lining.part([], hang), top.part([], rest), tied.part([], (p) => (p.y < 1.066 ? [[bone("hips"), 1]] : rest(p)))];
 }
