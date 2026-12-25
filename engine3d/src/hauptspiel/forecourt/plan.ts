@@ -37,6 +37,7 @@ export const FIELD = { x: -170, z: -72, width: 256, depth: 300 };
 
 /** Büschel am Rand des Platzes. Unter dem Zitat liegt diese Stelle außerhalb des Bildes, deshalb dürfen sie über die Kante ragen. */
 export function tuftAt(x: number, z: number): number {
+  if (x <= -24 || z <= -7 || z >= 9) return 0;
   const ragged = 0.75 * wave(x, 3, 1.1) + 0.45 * wave(x, 9, 0.47), edge = Math.max(smooth(0.35 + ragged, -1.1 + ragged, z), smooth(3.6, 5, z), 0.75 * smooth(9, 12, x)), clump = smooth(0.25, 0.8, wave(x, z, 0.62) * 0.6 + wave(z, x, 1.3) * 0.7);
   return smooth(-24, -12, x) * smooth(-7, -3, z) * smooth(9, 6, z) * edge * Math.max(clump, 0.55 * smooth(0, -1.6, z)) * 0.27;
 }

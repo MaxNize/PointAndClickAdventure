@@ -11,7 +11,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/index.ts` | Ablauf: Titel, Gefährt, Kamera, Übergabe |
 | `opening/steer.ts` | Zeit, Überspringen, „Bewegung verringern“, Blick zur Maus |
 | `opening/card.ts` | Zitat, Linie, Ortsschild, Hinweis und Blende über dem Bild |
-| `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren |
+| `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren. Sie teilen sich deren `userData`, sonst rechnet das Figurenlicht falsche Farben. Die Unterschenkel schrumpfen ins Knie, sonst hingen die Füße unter dem Rumpf |
 | `opening/tread.ts` | Stoß im Bild, wenn ein Fuß nahe der Linse aufsetzt |
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
 | `farewell/` | Abschied, Kapitelname, Ankunft im Zimmer, siehe unten |
@@ -122,7 +122,7 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 
 **Akademie** (`forecourt/academy/`): Bausteine in `kit.ts`, Zusammenstellung in `index.ts`. Links der Sternenturm als höchster Punkt wie im Storyboard, in der Mitte eine Kuppel in der Form eines Destillierhelms, deren Rohr in den alten Bergfried führt, rechts die Werkstätten, dahinter drei Reihen im Dunst. Rauch mischt sich den Himmel selbst hinein und darf deshalb nur vor freiem Himmel stehen.
 
-**Boden** (`forecourt/soil/`): Die Sonne steht still, deshalb ist ihr Streiflicht samt Schatten jedes Steinchens in Karten eingerechnet (`fields.ts`, `raking`). Alle Karten entstehen beim Laden, in der Fahrt nichts mehr.
+**Boden** (`forecourt/soil/`): Die Sonne steht still, deshalb ist ihr Streiflicht samt Schatten jedes Steinchens in Karten eingerechnet (`fields.ts`, `raking`). Alle Karten entstehen beim Laden, in der Fahrt nichts mehr. Sie fragen Hunderttausende Punkte ab: Je Punkt keine Listen oder Objekte anlegen, und nur prüfen, was in Reichweite liegt (`wayAt`, `besideTrail`).
 
 | Datei | Inhalt |
 |---|---|
@@ -131,10 +131,10 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 | `prints.ts` | Abdrücke des Gefährts. Es läuft beim Laden einmal in Gedanken, jeder Schritt steht samt Uhrzeit in der Karte. Der Boden zeigt ihn erst, wenn der Fuß aufgesetzt hat, auch nach dem Überspringen |
 | `node.ts` | setzt alles im Programm der Kulisse zusammen, dazu das warme Licht der Laterne am Gefährt |
 
-**Weg** (`wayside.ts`): Trittplatten, Wegstein, Geländer und 15 Laternen bis zum Fuß der Bogenbrücke. Er folgt der Linie, auf der Gutta kommt und geht. Das Gras weicht ihm aus (`maps.ts`).
+**Weg** (`wayside.ts`): Trittplatten, Wegstein, gebrochene Feldsteine, Geländer und 15 Laternen bis zum Fuß der Bogenbrücke. Die Normalen der Geländerstangen blicken zum Platz: Sie laufen fast in Blickrichtung und wären im Gegenlicht sonst ganz hell. Er folgt der Linie, auf der Gutta kommt und geht. Das Gras weicht ihm aus (`maps.ts`).
 
 **Incendium** (`incendium.ts`): Körper aus Bruchebenen und schrägen Schichten, darauf eine Karte der Vorderseite mit den Rissen (`CRACKS`). Kein Riss schließt eine Zelle, sonst wirkt der Stein wie ein Panzer. Nichts daran bewegt sich.
 
 **Ferne** (`distance.ts`): vier Höhenzüge, Bäume, Hecken, Pilgerstadt mit Mauer und Tor. **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft sie. Nur die Spitzen der Stadt sind höher (`spires.ts`): Sie fehlen, bis das Incendium in der Fahrt einmal aus dem Bild war oder die Kamera springt.
 
-**Schatten** (`shade.ts`): ein Kasten von 17 × 6 m, der mit dem Gefährt läuft und am Ziel auch die Figuren erfasst.
+**Schatten** (`shade.ts`): ein Kasten von 17 × 6 m, der mit dem Gefährt läuft und am Ziel auch die Figuren erfasst. Eine Karte für alles: Kulisse, Gras und die Sonne auf dem Gefährt (`lamps` in `index.ts`) lesen dieselbe. Ohne sie schiene die Sonne durch den Rumpf auf die Träger darunter.

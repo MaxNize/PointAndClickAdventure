@@ -36,8 +36,11 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 
 ## Dokumentation
 
+Neu hier? Fang mit dem [Handbuch](docs/handbuch/README.md) an.
+
 | Datei | Inhalt |
 |---|---|
+| [handbuch/](docs/handbuch/README.md) | **Einstieg für alle:** Überblick und Begriffe, spielen und prüfen, Vorlagen liefern, einen Raum bauen |
 | [vertrag/](docs/vertrag/README.md) | **Regeln für 3D-Inhalt** mit allen Fehlercodes: Raum, Asset, Material, Figur, Licht, Effekte, Kamera |
 | [inhalt-und-raeume.md](docs/inhalt-und-raeume.md) | `content3d/` und `world3d/`: was erzeugt wird, was man ändert, wie Räume zusammengesetzt sind |
 | [spiel.md](docs/spiel.md) | Aufbau von `src/`: Bühne, Figuren, Oberfläche, Klicktest |

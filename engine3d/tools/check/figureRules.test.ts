@@ -17,6 +17,14 @@ const read = (id: string) => ({
 });
 /** GLB, in der ein Name gegen einen gleich langen getauscht ist. */
 const renamed = (glb: Uint8Array, from: string, to: string): Uint8Array => Buffer.from(Buffer.from(glb).toString("latin1").replace(`"${from}"`, `"${to}"`), "latin1");
+/** GLB mit geändertem JSON-Teil. */
+function edited(glb: Uint8Array, change: (json: { animations: { name: string; extras?: object }[] }) => void): Uint8Array {
+  const bytes = Buffer.from(glb), length = bytes.readUInt32LE(12), json = JSON.parse(bytes.subarray(20, 20 + length).toString()) as Parameters<typeof change>[0];
+  change(json);
+  const text = Buffer.from(JSON.stringify(json)), head = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, " ")]), out = Buffer.concat([bytes.subarray(0, 20), head, bytes.subarray(20 + length)]);
+  out.writeUInt32LE(out.length, 8); out.writeUInt32LE(head.length, 12);
+  return out;
+}
 const without = <T,>(list: Record<string, T>, ...names: string[]): Record<string, T> => Object.fromEntries(Object.entries(list).filter(([name]) => !names.includes(name)));
 /** Ohne Schwungketten: Die Stoffprüfung dauert Sekunden und zählt hier nicht. */
 const bare = (spec: FigureSpec): FigureSpec => ({ ...spec, chains: [], capsules: [] });
@@ -92,6 +100,12 @@ test("FA-E-35: Wo die Regel schon 2,5 cm erlaubt, sagt die Prüfung, dass sich m
   const { glb, spec, animations } = read("unbekannte-person"), cloth = [{ chain: "schoss", what: "under" as const, clip: "walk", accept: 0.025, why: "Probe" }];
   const { errors } = await checkFigure(glb, spec, animations, { delivered: true, changes: { cloth } });
   assert.match(errors.join("\n"), /figure\.cloth-accept: .*schoss under in „walk“: Erlaubt sind hier schon 25 mm/);
+});
+
+test("FA-E-35: Was im Stand läuft, nennt keine Schrittlänge, und eine falsche Angabe nennt den richtigen Clip", async () => {
+  const { glb, spec, animations } = read("domus-lignum-hausmeister");
+  const run = async (name: string, stride: unknown) => (await checkFigure(edited(glb, (json) => { json.animations.find((a) => a.name === name)!.extras = { stride }; }), bare(spec), animations, { delivered: true })).errors.filter((t) => /stride/.test(t));
+  assert.deepEqual([await run("idle", 0.5), await run("talk", 0.001), await run("winken", "weit"), await run("walk", undefined)], [["Clip „idle“ nennt extras.stride, läuft aber im Stand"], ["Clip „talk“ nennt extras.stride, läuft aber im Stand"], ["Clip „winken“: extras.stride ist keine Zahl"], ["walk ohne extras.stride"]]);
 });
 
 test("FA-E-35: Zeiten einer Spur, die nicht aufsteigen, sind eine Warnung", async () => {
