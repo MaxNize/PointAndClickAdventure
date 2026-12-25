@@ -39,13 +39,5 @@ export function compileShot({ path }: { path: ShotPath }, { world }: { world: Pi
   return last.t > 0 ? (t) => driftAt({ from, to, sec: last.t }, t) : () => from;
 }
 
-const same = (a: V3, b: V3) => a.every((v, i) => v === b[i]);
-/** Beginnt die Einstellung genau an der Ansicht `einfahrt`? Dort endet die Türfahrt, sie setzt also deren Bild fort. */
-export function fromDoor({ path }: { path: ShotPath }, { cameras: { einfahrt: end } }: Pick<Room3D, "cameras">): boolean {
-  if (typeof path === "string") return path === "einfahrt";
-  const { position, target, fov } = path[0]!;
-  return end !== undefined && same(position, end.position) && same(target, end.target) && fov === end.fov;
-}
-
 /** Dauer der Bewegung selbst (s). Danach steht die Kamera. */
 export const lengthOf = ({ path }: { path: ShotPath }): number => (typeof path === "string" ? 0 : path.at(-1)!.t);

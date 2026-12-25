@@ -114,6 +114,7 @@ Eine Kamera stellst du am leichtesten ein, wenn du eine Ansicht aus `cameras` ni
 | Meldung oder Bild | Hilfe |
 |---|---|
 | Die Kamera ruckt (`scene.jerky`) | Mehr Zeit geben, näher zusammenrücken oder schneiden |
+| Der Schwenk von der Tür in die Szene ist zu schnell | Mehr als 20° je Sekunde gibt es dort nicht: Liegt das erste Bild zu weit zur Seite, schneidet die Türfahrt von selbst. In der Szene sind höchstens 12° je Sekunde erlaubt, sonst meldet die Prüfung `scene.jerky` |
 | Etwas ist zu spät fertig (`scene.too-long`) | Im Ablauf eine Pause (`wait`) einfügen. In einem Gespräch zählen Sätze nicht, weil man sie wegklicken kann: Setz die Pause hinter die Sätze |
 | Eine Person springt am Ende (`scene.end-jump`) | Ihr Weg muss dort enden, wo sie in `room.json` steht |
 | Die Hände greifen daneben (`scene.give-far`) | Beide auf 0,7 bis 0,8 m zusammenstellen, von Körpermitte zu Körpermitte |

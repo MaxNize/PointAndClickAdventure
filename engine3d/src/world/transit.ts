@@ -100,7 +100,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
         door, from, viewTo, viewFrom,
         approach: approach(old, door.asset, player.root.position), end: next.frame.toWorld([state.player.x, state.player.y]),
         hall: stage.room(door.back).frame, posts: [old, next].flatMap(gripsIn),
-      }, [old, next], actors);
+      }, [old, next], actors, state.cutscenes);
       run?.release();
       run = { from, to, door: door.asset, route, loose, t: 0, speed: 1, passed: false, open: ready(to), release: host.hold("transit") };
       if (!run.open) { stage.show([from]); actors.refresh(); }

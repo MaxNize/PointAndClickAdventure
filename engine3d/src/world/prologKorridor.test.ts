@@ -8,6 +8,7 @@ import wet from "../features/wet/index.ts";
 import type { FloorMap } from "../render/floorMap.ts";
 import type { WorldContext } from "./context.ts";
 import { loadGame } from "./loadGame.ts";
+import { MAX_SWING } from "./rideCut.ts";
 import { METERS_PER_UNIT as U } from "./roomFrame.ts";
 import { runFeatures } from "./runFeatures.ts";
 import { playWorld } from "./testPassages.ts";
@@ -121,13 +122,32 @@ for (const [name, aspect] of Object.entries({ "21:9": 21 / 9, "16:9": 16 / 9, "1
   assert.ok(moved < 0.03 && turned < 0.1 && Math.abs(camera.fov - fov) < 0.1, `${moved.toFixed(2)} m, ${turned.toFixed(1)}°, Bildwinkel ${fov.toFixed(1)} auf ${camera.fov.toFixed(1)}`);
 });
 
+test("FA-E-41: Vom Klick auf die Tür bis zur normalen Ansicht schwenkt die Kamera höchstens 20 Grad je Sekunde, hinter der Tür schneidet sie", (t) => {
+  const game = play(t), { camera } = game, look = new Vector3(), at = new Vector3(), cuts: string[] = [], dt = 1 / 60;
+  game.run(2); // Vita kommt in ihrem Zimmer zur Ruhe
+  game.come(); game.step(dt);
+  let fastest = 0, near = Infinity;
+  const vita = game.actors.view("player")!.root.position;
+  while (game.travel.active || game.runtime.state.cutscenes.length) {
+    camera.getWorldDirection(look); at.copy(camera.position);
+    game.step(dt);
+    near = Math.min(near, Math.hypot(vita.x - camera.position.x, vita.z - camera.position.z));
+    if (camera.position.distanceTo(at) > 0.5) { cuts.push(game.travel.active ? "fahrt" : "szene"); continue; }
+    fastest = Math.max(fastest, (camera.getWorldDirection(new Vector3()).angleTo(look) * 180) / Math.PI / dt);
+  }
+  assert.deepEqual(cuts, ["fahrt"]);
+  assert.ok(fastest < MAX_SWING, `${fastest.toFixed(0)}°/s`);
+  assert.ok(near > 0.6, `${near.toFixed(2)} m an Vita`);
+});
+
 test("FA-E-41: Mit „Bewegung verringern“ bleibt das letzte Bild der Türfahrt stehen, bis der Boden gewischt ist", (t) => {
   Object.assign(globalThis, { matchMedia: () => ({ matches: true }) });
   t.after(() => { delete (globalThis as { matchMedia?: unknown }).matchMedia; });
   const game = play(t), picture = () => [...game.camera.position.toArray(), ...game.camera.quaternion.toArray(), game.camera.fov].map((v) => v.toFixed(2)).join(" "), seen: string[] = [];
   game.come();
   let last = "";
-  while (game.travel.active) { game.step(); last = picture(); }
+  while (game.travel.active) { last = picture(); game.step(); }
+  seen.push(picture());
   while (game.runtime.state.cutscenes.length) { game.step(); if (seen.at(-1) !== picture()) seen.push(picture()); }
   assert.equal(seen.length, 2, "ein Bild für das Wischen, ein Schnitt auf die normale Ansicht");
   assert.equal(seen[0], last);

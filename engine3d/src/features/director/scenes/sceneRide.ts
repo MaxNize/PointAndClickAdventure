@@ -2,6 +2,7 @@
 // in Metern des Raums wie in der Prüfung, erst das fertige Bild kommt in die Welt. Die Zeit ist die Uhr des Spielkerns.
 import type { Vector3 } from "three";
 import type { RoomPlan } from "../../../world/stageTypes.ts";
+import { fromDoor } from "../../../world/rideCut.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
 import { curveAt } from "../../../world/sceneSchema.ts";
 import { liftOf, type CameraGoal } from "../../../world/viewCamera.ts";
@@ -12,7 +13,7 @@ import { liveShots } from "./checkCalm.ts";
 import { valueAt } from "./curve.ts";
 import { shotStarts } from "./flow.ts";
 import { createGlide, near, poseOf, viewOf, type Glide, type View } from "./glide.ts";
-import { compileShot, fromDoor, lengthOf } from "./track.ts";
+import { compileShot, lengthOf } from "./track.ts";
 import type { Part } from "./turns.ts";
 
 type Look = "exposure" | "letterbox";
