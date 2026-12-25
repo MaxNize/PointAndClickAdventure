@@ -104,7 +104,7 @@ Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die 
 | FA-E-39 | Spiele nebeneinander | Entwickler | Das System muss beim Start nur die Räume, Figuren und Szenen des gewählten Spiels laden. | Unit-Test mit der 3D-Demo und einem Testspiel: je Spiel 0 Räume des anderen, im Testspiel 0 Szenen der Demo. |
 | FA-E-40 | Grauer Raum | Entwickler | Das System muss einen 3D-Raum, dem alle Modelle fehlen, allein aus JSON-Dateien klickbar darstellen. | Unit-Test mit einem Testspiel aus zwei Räumen ohne gebaute Assets: Ein Strahl aus der Standardkamera trifft jedes Klickziel, der Lösungsweg erreicht das Ende. |
 | FA-E-41 | Szenen als Daten | Entwickler | Das System muss jedes Element einer 3D-Szene allein nach der Datei `szenen.json` des Raums darstellen. | Elemente sind Kameraeinstellung, Tür, Figurenweg, Text im Bild, Übergabe, Marke. Unit-Test mit einem Testspiel, das jedes Element einmal enthält: 0 geänderte `.ts`-Dateien. Prüfschritt `room3d`: 0 Fehler `scene.*`. |
-| FA-E-42 | Nasser Boden | Spieler | Das System muss den Boden eines 3D-Raums nach dem Spielstand nass oder trocken zeichnen. | Unit-Test über alle Zustände von `floor.wet`: 0 Abweichungen zwischen Spielstand und Nässekarte. Prüfschritt `room3d`: 0 Fehler. |
+| FA-E-42 | Nasser Boden | Spieler | Das System muss den Boden eines 3D-Raums nach dem Spielstand nass oder trocken zeichnen. | Unit-Test über alle vier Kombinationen von `floor.wet.when` und `floor.wet.dry.when`, nach dem Übergang: `when` falsch = ganz trocken, beide wahr = nur `dry.area` trocken, sonst ganz nass. 0 abweichende Bildpunkte der Nässekarte, bei trockener `dry.area` ohne 25 cm beiderseits ihres Rands. Prüfschritt `room3d`: 0 Fehler. |
 
 ### 2.2 Gegenstände
 

@@ -68,13 +68,15 @@ Eine neue Stimmung ist ein Eintrag, kein Code:
 | Feld | Bedeutung |
 |---|---|
 | `when` | Solange das gilt, ist der Boden nass, sonst trocken. Er trocknet in 20 s, die Pfützen zuletzt |
-| `matt` | freiwillig, 0 bis 1, Vorgabe 0,45: So viel Glanz bleibt dem trockenen Boden |
+| `matt` | freiwillig, 0 bis 1, Vorgabe 0,45: Anteil des Glanzes von `polish`, der trocken bleibt. Ein Faktor, kein eigener Glanz: 0 nichts, 1 wie nass, 0,45 bei `polish` 0,85 ergibt 0,38 |
 | `dry` | freiwillig: Stück, das noch niemand gewischt hat, solange sein `when` gilt. Danach schließt sich der Film in 6 s vom Rand her. `area` in Einheiten, konvex und im Raum, sonst `room3d.wet-area` |
 | `mop` | freiwillig: Wo dieser Knoten der Figur den Boden berührt, wird er nass. `width` in Metern, 0,1 bis 1 |
 | `prints` | freiwillig, 5 bis 120: So viele Sekunden stehen Abdrücke. Ohne das Feld gibt es keine |
 
 - **Der Zustand folgt nur aus Flags,** auch aus Marken einer Szene ([Szenen](szene.md)). Im Spielstand steht nichts davon.
 - `wet` braucht `reflect`, sonst `room3d.invalid`. Fehlt die Figur im Raum: `room3d.actor-unknown`. Fehlt der Knoten in ihrem Modell: `room3d.node-missing`.
+- Wird `dry.when` wieder wahr, während der Boden nass ist, bleibt Gewischtes nass. Ein laufendes Schließen hält nur an.
+- **Große Räume:** Die Nässekarte hat 2 cm je Bildpunkt, aber höchstens 512 je Seite. Über rund 10 m Kantenlänge wird sie gröber, und Abdrücke zerfallen: Bei 40 m sind es 8 cm, ein Abdruck ist 10 cm breit. Lass `prints` dort weg.
 - Das gebackene Licht bleibt gültig, denn `effekte.json` zählt nicht dazu.
 - **Stand:** Format, Prüfung und die Rechnung der Karte (`src/features/wet/paint.ts`) gibt es. Das Paket, das sie im Spiel aus Flags, Mopp und Füßen füllt, folgt. Bis dahin ist der Boden immer nass.
 

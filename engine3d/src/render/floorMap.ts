@@ -7,7 +7,7 @@ type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 
-/** Karte eines Raums. `image`: Rot 0 (trocken) bis 1 (nass), linear gefiltert. `matt`: So viel vom Glanz bleibt, wo es trocken ist */
+/** Karte eines Raums. `image`: Rot 0 (trocken) bis 1 (nass), linear gefiltert. `matt`: Anteil des Glanzes von `polish`, der trocken bleibt */
 export type FloorMap = {
   image: Texture;
   /** Ecke (x, z) und Größe in der Welt, m */

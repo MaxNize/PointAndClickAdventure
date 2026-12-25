@@ -22,7 +22,10 @@ const anchor = z.string().regex(/^anchor:[a-z0-9]+(-[a-z0-9]+)*$/, "Knotenname b
  */
 export const floorWet = strict({
   when: condition,
-  /** So viel Glanz bleibt dem trockenen Boden: 0 keiner, 1 wie nass. Die Vorgabe stammt aus Bildern des Korridors: matt, mit einem Schimmer der Fenster. */
+  /**
+   * Anteil des Glanzes von `polish`, der trocken bleibt: 0 nichts, 1 wie nass. Ein Faktor, kein eigener Glanz: 0,45 bei `polish` 0,85 sind
+   * 0,38. Die Vorgabe stammt aus Bildern des Korridors: matt, mit einem Schimmer der Fenster.
+   */
   matt: share.default(0.45),
   /** Stück, das noch niemand gewischt hat. Es ist trocken, solange sein `when` gilt, danach schließt sich der Film vom Rand her. `area`: konvex, in Einheiten */
   dry: strict({ when: condition, area: ring }).optional(),
