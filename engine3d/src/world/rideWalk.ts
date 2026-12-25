@@ -1,8 +1,10 @@
 // Lios Weg auf der Türfahrt: durch die Tür, zur Seite, damit die Kamera geradeaus fahren kann, und danach an seinen Platz.
 import { MathUtils, Vector3 } from "three";
+import { closestWalkablePoint } from "@engine/core/geometry/closestPoint.ts";
+import { pathAround } from "./aroundFigures.ts";
 import { DOOR_SIZE } from "./doors.ts";
 import { AHEAD_CLEARANCE, OWN_CLEARANCE } from "./rideGaps.ts";
-import type { TransitEnds, TransitPlan } from "./transitPath.ts";
+import { floorPath, type TransitEnds, type TransitPlan } from "./transitPath.ts";
 
 export const WALK_SPEED = 1.6;
 /** Lio geht los, wenn der Flügel offen steht und er sich zur Tür gedreht hat, auch bei doppeltem Tempo. Früher wäre er schon hindurch, bevor die Kamera zur Tür blickt. */
@@ -62,11 +64,20 @@ function waitingAt({ end, viewTo, figures = [] }: TransitEnds, { along, right, s
   return free.length ? free : [spots[0]!];
 }
 
+/** Von der Tür oder dort, wo er gewartet hat, an seinen Platz, um die anderen im neuen Raum herum. Steht niemand im Weg, geht er gerade. Wer hinter der Wand steht, zählt nicht. */
+function onward({ end, floor, figures = [] }: TransitEnds, from: Vector3): Vector3[] {
+  if (!floor) return [end];
+  const { walkable, frame } = floor, inside = figures.map(frame.toPlan).filter(([x, y]) => frame.edges.every(({ nx, ny, d }) => nx * x + ny * y <= d));
+  const start = closestWalkablePoint(walkable, frame.toPlan(from)), path = pathAround(walkable, start, frame.toPlan(end), inside);
+  // Der Boden beginnt erst ein Stück hinter der Tür. Er läuft gleich auf die erste Biegung zu, sonst gäbe es dort einen Knick.
+  return path ? floorPath(frame, [frame.toPlan(from), ...path.slice(1)]).slice(1) : [end];
+}
+
 /** `spot` 1: Er wartet auf der anderen Seite, wenn dort Platz ist (`other`). */
 export function walkThrough(ends: TransitEnds, axis: Axis, spot: 0 | 1) {
   const { approach, end } = ends, { along, right, first, second } = axis, places = waitingAt(ends, axis), wait = places[spot] ?? places[0];
   const ahead = () => end.clone().addScaledVector(along, -0.15).addScaledVector(right, -end.clone().sub(second).dot(right));
-  const way = polyline([...approach, first, second, ...(wait ? curve(second, ahead(), wait) : [end])]), there = WALK_START + way.length / WALK_SPEED;
+  const way = polyline([...approach, first, second, ...(wait ? curve(second, ahead(), wait) : onward(ends, second))]), there = WALK_START + way.length / WALK_SPEED;
   const at = (t: number) => way.at((t - WALK_START) * WALK_SPEED), walker = (t: number) => ({ ...at(t), moving: t > WALK_START && t < there });
   return {
     /** So lange (s) geht er bis vor die Tür. */
@@ -77,7 +88,7 @@ export function walkThrough(ends: TransitEnds, axis: Axis, spot: 0 | 1) {
     /** Er tritt an seinen Platz, sobald die Kamera `eye` weit genug vorbei ist. `from`, `to`: Zeit, in der sie es sein könnte */
     follow(eye: (t: number) => Vector3, from: number, to: number): { leaves: number; end: number; walker: TransitPlan["walker"] } {
       if (!wait) return { leaves: there + SETTLE, end: there, walker };
-      const aside = polyline([wait, end]), close = (p: Vector3) => [wait, end].some((q) => Math.hypot(q.x - p.x, q.z - p.z) < OWN_CLEARANCE);
+      const aside = polyline([wait, ...onward(ends, wait)]), close = (p: Vector3) => [wait, end].some((q) => Math.hypot(q.x - p.x, q.z - p.z) < OWN_CLEARANCE);
       let leaves = there + SETTLE;
       for (let t = from; t <= to; t += 0.02) if (close(eye(t))) leaves = Math.max(leaves, t);
       const done = leaves + aside.length / WALK_SPEED;

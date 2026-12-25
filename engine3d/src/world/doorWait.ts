@@ -2,16 +2,22 @@
 // folgt wie sonst. Die Fahrt selbst (transit.ts) braucht Figuren und Griffe des neuen Raums und wird erst danach geplant.
 import { Vector3 } from "three";
 import { findPath } from "@engine/core/pathfinding/findPath.ts";
-import type { ActorView } from "./actors.ts";
+import type { Actors, ActorView } from "./actors.ts";
+import { pathAround } from "./aroundFigures.ts";
 import { yawTo } from "./follow.ts";
 import type { StageRoom } from "./stage.ts";
 import { WALK_SPEED } from "./rideWalk.ts";
 import { floorPath } from "./transitPath.ts";
 
-/** Weg der Figur bis vor die Tür. Aus einem Gespräch heraus („Bringen Sie mich zur Bühne!“) kann sie überall im Raum stehen. */
-export function approach({ def, world, frame }: StageRoom, asset: string, position: Vector3): Vector3[] {
+/** Wer in diesem Raum gerade zu sehen ist */
+const standing = (actors: Pick<Actors, "view">, { id, def }: StageRoom): Vector3[] =>
+  (def.characters ?? []).flatMap(({ character }) => { const root = actors.view(`figur-${character}`, id)?.root; return root?.visible ? [root.position] : []; });
+
+/** Weg der Figur bis vor die Tür, um die anderen im Raum herum. Aus einem Gespräch heraus („Bringen Sie mich zur Bühne!“) kann sie überall im Raum stehen. */
+export function approach(room: StageRoom, asset: string, position: Vector3, actors: Pick<Actors, "view">): Vector3[] {
+  const { def, world, frame } = room;
   const hotspot = Object.keys(world.doors).find((h) => world.doors[h]!.asset === asset)!, { x, y } = def.hotspots![hotspot]!.walkTo, here = frame.toPlan(position);
-  const found = findPath(def.walkable, here, [x, y]);
+  const around = pathAround(def.walkable, here, [x, y], standing(actors, room).map(frame.toPlan)), found = around ? { ok: true as const, path: around } : findPath(def.walkable, here, [x, y]);
   // Steht sie knapp außerhalb der begehbaren Fläche, geht sie gerade zur Tür.
   return [position.clone(), ...floorPath(frame, found.ok ? found.path : [here, [x, y]]).slice(1)];
 }

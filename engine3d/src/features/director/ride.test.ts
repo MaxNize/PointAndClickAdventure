@@ -27,7 +27,7 @@ for (const room of worlds.values()) for (const hotspot of Object.keys(room.doors
   test(`FA-E-37: ${room.id} → ${to}: aus jeder gedrehten Ansicht kehrt die Kamera ruhig zurück und streift nichts`, (t) => {
     const next = worlds.get(to)!, [a, b] = [createRoomFrame(room.frame), createRoomFrame(next.frame)], door = doorBetween(worlds, room.id, to)!, view = standardView(room), body = a.toWorld(start);
     const viewFrom = standardGoal(a, view, start), viewTo = arrivalGoal(b, standardView(next), next, end), figures = people(room.id);
-    const plan = planTransit({ door, from: room.id, viewFrom, viewTo, hall: door.back === room.id ? a : b, approach: [body], end: b.toWorld(end), figures: [...figures, ...people(to)], posts: [room.id, to].flatMap((id) => grips.get(id)!) });
+    const plan = planTransit({ door, from: room.id, viewFrom, viewTo, hall: door.back === room.id ? a : b, approach: [body], floor: { walkable: def(to).walkable, frame: b }, end: b.toWorld(end), figures: [...figures, ...people(to)], posts: [room.id, to].flatMap((id) => grips.get(id)!) });
     let turning = 0, fastest = 0;
     for (const yaw of [-LIMITS.yaw, 0, LIMITS.yaw]) for (const pitch of [LIMITS.down, 0, LIMITS.up]) for (const zoom of [LIMITS.near, 0.75, 1, LIMITS.far]) {
       const loose = turned(viewFrom, { yaw, pitch, zoom }, body.clone().setY(body.y + 1.15)), at = (sec: number) => homeward(loose, plan.camera(sec), sec), corner = `${yaw}°/${pitch}°, Abstand ${zoom}`;

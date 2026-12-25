@@ -31,7 +31,7 @@ const RIDES: Ride[] = (await Promise.all((["demo", "hauptspiel"] as const).map(a
     const { exit, walkTo } = def(room.id).hotspots![hotspot]!, from = room.id, to = exit!.room, spawn = def(to).spawns[exit!.spawn]!, door = doorBetween(worlds, from, to)!;
     const [a, b] = [frames.get(from)!, frames.get(to)!], start: Point = [walkTo.x, walkTo.y], end: Point = [spawn.x, spawn.y];
     return { name: `${name}: ${from} → ${to}`, ends: {
-      door, from, viewFrom: standardGoal(a, standardView(room), start), viewTo: arrivalGoal(b, standardView(worlds.get(to)!), worlds.get(to)!, end), hall: frames.get(door.back)!, approach: [a.toWorld(start)], end: b.toWorld(end),
+      door, from, viewFrom: standardGoal(a, standardView(room), start), viewTo: arrivalGoal(b, standardView(worlds.get(to)!), worlds.get(to)!, end), hall: frames.get(door.back)!, approach: [a.toWorld(start)], floor: { walkable: def(to).walkable, frame: b }, end: b.toWorld(end),
       figures: [from, to].flatMap((id) => (def(id).characters ?? []).map((c) => frames.get(id)!.toWorld([c.x, c.y]))), posts: [from, to].flatMap((id) => grips.get(id)!),
     } };
   }));
@@ -68,8 +68,9 @@ const hardest = RIDES.find(({ name }) => name === "hauptspiel: korridor → prue
 test("FA-E-31: Im Spiel verteilt sich die Suche auf mehrere Bilder und findet denselben Weg, auch wenn sich noch jemand hinstellt", () => {
   const { roots, route, whole } = staged(hardest), dt = 1 / 30, first = route.plan;
   let t = 0;
-  for (; t < 0.27; t += dt) { route.check(t, t + dt); if (t === 0) assert.equal(route.plan, first, `mehr als ${PROBES_PER_FRAME} Punkte in einem Bild`); }
-  roots.at(-1)!.position.x += 0.1;
+  for (; t < 0.24; t += dt) { route.check(t, t + dt); if (t === 0) assert.equal(route.plan, first, `mehr als ${PROBES_PER_FRAME} Punkte in einem Bild`); }
+  assert.ok(t < 0.3, "danach zählt niemand mehr, der sich hinstellt");
+  roots.at(-2)!.position.x += 0.1; // Gutta steht am Weg.
   route.check(t, t + dt);
   const again = route.plan;
   let frames = 1;

@@ -30,14 +30,24 @@
       "back": 3.4,
       "marks": {
         "hin": { "when": { "says": "cura-lana-adoptivmutter", "nth": 2 } },
+        "nimmt": { "when": { "flag": "vorplatz.box" }, "after": 1.7 },
         "frage": { "when": { "says": "player" }, "after": 0.5 },
         "wann": { "when": { "says": "player", "nth": 2 } }
       },
       "shots": [
         {
+          "sec": 6.4,
           "path": [
-            { "t": 0, "position": [3.1, 1.2, 5.3], "target": [2.66, 1.28, 2.2], "fov": 23, "blur": 0.5 },
-            { "t": 14, "position": [3.02, 1.2, 4.85], "target": [2.66, 1.29, 2.2], "fov": 23, "blur": 0.6 }
+            { "t": 0, "position": [2.67, 1.46, 3.75], "target": [2.785, 1.058, 2.2], "fov": 12, "blur": 1.5 },
+            { "t": 9, "position": [2.65, 1.46, 3.68], "target": [2.785, 1.058, 2.2], "fov": 11.9, "blur": 1.5 }
+          ]
+        },
+        {
+          "mark": "nimmt",
+          "sec": 3.2,
+          "path": [
+            { "t": 0, "position": [2.76, 1.44, 3.7], "target": [2.865, 1.048, 2.2], "fov": 12, "blur": 1.5 },
+            { "t": 8, "position": [2.77, 1.43, 3.64], "target": [2.865, 1.048, 2.2], "fov": 11.9, "blur": 1.5 }
           ]
         },
         {

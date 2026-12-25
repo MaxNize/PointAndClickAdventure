@@ -1,7 +1,7 @@
 // Wege und Zeiten der Türfahrt als reine Rechnung: wo Lio und die Kamera wann sind. Alles folgt aus der Lage der Tür, den
 // beiden Ansichten und Lios Weg. Ein Test prüft damit ohne Browser jede Tür in beide Richtungen.
 import { MathUtils, Vector3 } from "three";
-import type { Point } from "@engine/core/schema/index.ts";
+import type { Point, Room } from "@engine/core/schema/index.ts";
 import type { Door } from "./doors.ts";
 import { glide } from "./rideLegs.ts";
 import { CAMERA_SEC, findRoute } from "./rideRoute.ts";
@@ -43,7 +43,9 @@ export type TransitEnds = {
   approach: readonly Vector3[];
   /** Lios Platz im neuen Raum */
   end: Vector3;
-  /** Wo die anderen Figuren beider Räume stehen. Die Kamera weicht ihnen aus. */
+  /** Boden des neuen Raums. Mit ihm geht Lio um die Figuren herum, die dort stehen, ohne ihn gerade an seinen Platz. */
+  floor?: { walkable: Room["walkable"]; frame: RoomFrame };
+  /** Wo die anderen Figuren beider Räume stehen. Die Kamera und Lio weichen ihnen aus. */
   figures?: readonly Vector3[];
   /** Schmale Dinge in Augenhöhe, an denen man anpackt (`grip` in world3d), z. B. die Vorhangkordel gleich hinter der Tür zur Bühne */
   posts?: readonly Vector3[];
