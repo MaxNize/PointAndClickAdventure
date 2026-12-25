@@ -37,7 +37,7 @@ export function createGestures(ctx: WorldContext, room: string) {
 function build(ctx: WorldContext, desk: Desk, room: StageRoom, belt: Belt): SceneCamera {
   const { camera, stage } = ctx, { state } = ctx.host.runtime, chapter = createChapter(), gestures = createGestures(ctx, ROOM), sound = createPartingSound(), body = (key: string) => ctx.actor(key, ROOM)!.root;
   const box = room.asset(BOX)!.root, gift = createGift(box, ctx.actor(MOTHER, ROOM)!, ctx.actor(PLAYER, ROOM)!, belt);
-  let claim: Claim | undefined, glide: Glide | undefined, shown: string | undefined, time = 0, since = 0, idle = 0, far = lengthOf(COMES), here = false;
+  let claim: Claim | undefined, glide: Glide | undefined, shown: string | undefined, time = 0, since = 0, idle = 0, far = lengthOf(COMES), here = false, first = true;
 
   const shot = (): Shot => {
     const { position, target, fov, blur } = poseOf(glide!.viewAt(time));
@@ -61,12 +61,14 @@ function build(ctx: WorldContext, desk: Desk, room: StageRoom, belt: Belt): Scen
 
   const joins = (part: string | undefined) => JOINS.has(part) || state.flags.has("vorplatz.verabschiedet");
   /** Gutta kommt näher, solange die beiden reden */
-  const approach = (dt: number, part: string | undefined) => {
+  const approach = (dt: number, part: string | undefined, snap: boolean) => {
     const gutta = ctx.actor(GUTTA, ROOM);
     if (!gutta?.root.visible || part === LAST) return;
     const near = joins(part) ? 0 : COMES.near, fresh = !here;
     // Wer schnell weiterklickt, trifft ihn näher an. Dort ist er noch nicht im Bild.
     if (near === 0) far = Math.min(far, COMES.near);
+    // Steht er schon da, wenn der Raum kommt, ist er längst angekommen.
+    if (snap) far = near;
     const next = Math.max(near, far - COMES.speed * dt), moving = next < far;
     far = next;
     const { x, z, yaw } = along(COMES, lengthOf(COMES) - far);
@@ -87,18 +89,21 @@ function build(ctx: WorldContext, desk: Desk, room: StageRoom, belt: Belt): Scen
     ctx.actor(MOTHER, ROOM)?.lookAt(girl.clone().setY(girl.y + 1.4));
   };
   const holder = (): Holder => (state.inventory.has(BOX) ? "none" : state.flags.has("vorplatz.box") ? "vita" : "mother");
+  box.visible = holder() !== "none"; // bis zum ersten Bild der Szene, die Türfahrt läuft davor
   const offs = [ctx.events.on("transit", ({ phase }) => { if (phase === "threshold") chapter.hide(); })];
 
   return {
     update(dt) {
       if (stage.active.id !== ROOM) return;
-      const now = part();
+      // Der Raum kommt, auch zum zweiten Mal: Was schon geschehen ist, steht fertig da.
+      const now = part(), snap = dt === 0 || first;
+      first = false;
       time += dt; since += dt;
       frame(now, dt);
-      approach(dt, now);
+      approach(dt, now, snap);
       if (now === LAST) { parting(); chapter.update(since); sound.update(since, dt, camera.position); } else sound.leave();
       withoutUi(now === LAST);
-      gift.update(dt, holder(), now === "box-geben", dt === 0);
+      gift.update(dt, holder(), now === "box-geben", snap);
       // In der Eröffnung sitzen beide noch im Gefährt, dann schwebte die Box allein über dem Platz.
       box.visible &&= body(MOTHER).visible;
     },
