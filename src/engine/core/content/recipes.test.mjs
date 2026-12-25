@@ -16,9 +16,10 @@ const recipe = (id, extra = {}) => ({
   summary: "Löscht den Durst.", page: 1, ...extra,
 });
 
-/** Testraum mit zwei Alchemiegegenständen, einem Questgegenstand und `recipes`. Das Flag `kiste-offen` setzt die Kiste. */
+/** Testraum ohne eigene Rezepte, mit zwei Alchemiegegenständen, einem Questgegenstand und `recipes`. Das Flag `kiste-offen` setzt die Kiste. */
 function withRecipes(...recipes) {
   const { files } = readContent(FIXTURE);
+  for (const name of Object.keys(files)) if (/^content\/(recipes|items\/(leim|salbe))\//.test(name)) delete files[name];
   const icon = files["content/items/kugel/icon.svg"];
   for (const [id, type] of [["trank", { type: "alchemie" }], ["leim", { type: "alchemie" }], ["siegel", { type: "quest", maxCount: 1 }]]) {
     files[`content/items/${id}/item.json`] = { schemaVersion: 1, id, name: id, description: "Ein Ding.", ...type };
