@@ -3,6 +3,7 @@
 import type { Vector3 } from "three";
 import type { Actors, ActorView } from "./actorTypes.ts";
 import type { StageRoom } from "./stage.ts";
+import { calmExit } from "./rideCalm.ts";
 import { calmArrival, cutsIn } from "./rideCut.ts";
 import { planTransit, type TransitEnds, type TransitPlan } from "./transitPath.ts";
 
@@ -21,7 +22,7 @@ export function createRoute(ends: Omit<TransitEnds, "figures">, rooms: readonly 
     for (const { id, def } of rooms) for (const { character } of def.characters ?? []) { const v = actors.view(`figur-${character}`, id); if (v?.root.visible) known.add(v); }
     return [...known].map((v) => v.root.position.clone());
   };
-  const make = () => { const made = planTransit({ ...ends, figures }); return cut ? calmArrival(made) : made; };
+  const make = () => { const made = planTransit({ ...ends, figures }); return cut ? calmArrival(made) : rooms[1].world.cameras.einfahrt ? calmExit(made) : made; };
   let figures = places(), cut = cutsIn(rooms[1].world, sequences), plan = make(), until = SETTLED;
   return {
     get plan() { return plan; },

@@ -25,7 +25,7 @@ export const cutsIn = (world: World, sequences: readonly string[]): boolean =>
   sequences.some((id) => { const scene = world.scenes?.[id], first = scene?.shots[0]; return scene?.on === "cutscene" && first?.how === "schnitt" && fromDoor(first, world); });
 
 /** Schnellste Drehung des Blicks hinter der Tür, Grad je s */
-function swing({ camera, outDoor, duration }: TransitPlan): number {
+export function swing({ camera, outDoor, duration }: TransitPlan): number {
   const dt = 1 / 60, look = (t: number): Vector3 => { const { position, target } = camera(t); return target.clone().sub(position); };
   let most = 0;
   for (let t = outDoor; t < duration; t += dt) most = Math.max(most, (look(t).angleTo(look(t + dt)) * MathUtils.RAD2DEG) / dt);

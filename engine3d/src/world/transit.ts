@@ -12,6 +12,7 @@ import { yawTo } from "./follow.ts";
 import { doorBetween } from "./doors.ts";
 import type { Stage, StageRoom } from "./stage.ts";
 import { createRoute, type Route } from "./reroute.ts";
+import { hurried } from "./rideCalm.ts";
 import { floorPath, homeward } from "./transitPath.ts";
 import { applyFov, arrivalGoal, lifted, standardGoal, type CameraGoal, type ViewCamera } from "./viewCamera.ts";
 
@@ -20,7 +21,7 @@ export type Transit = {
   /** Lio steht vor der Tür, der Raum dahinter lädt noch. Der Flügel bleibt zu. */
   readonly waiting: boolean;
   start(from: string, to: string): void;
-  /** Klick während der Fahrt: doppeltes Tempo bis zum Ende */
+  /** Klick während der Fahrt: doppeltes Tempo bis zum Ende, auch die Zeit für den ruhigen Blick entfällt */
   hurry(): void;
   /** Vor den Akteuren aufrufen: Lio, Tür, Raumwechsel */
   update(dtSec: number): void;
@@ -108,7 +109,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       player.lookAt(undefined);
       events.emit("transit", { phase: "start", from, to });
     },
-    hurry() { if (run) run.speed = 2; },
+    hurry() { if (run) run.speed = hurried(run.route.plan); },
     update(dt) {
       if (!run) return;
       run.route.check(run.t, run.open);

@@ -52,7 +52,7 @@ export type TransitPlan = {
   /** Gesamtdauer in Sekunden */
   duration: number;
   /** Zeitpunkt, zu dem der aktive Raum wechselt: Die Kamera steht mitten in der Wand. */
-  thresholdAt: number; /** Die gerade Strecke hinter der Tür endet, der Blick beginnt zu drehen. */ outDoor: number;
+  thresholdAt: number; /** Die gerade Strecke hinter der Tür endet, der Blick beginnt zu drehen. */ outDoor: number; /** Lio tritt frühestens jetzt von der Seite an seinen Platz. */ leaves: number; /** So viel länger dauert sie, damit der Blick ruhig dreht (rideCalm.ts) */ extra?: number;
   /** Türflügel 0 bis 1 */
   door(t: number): number;
   /** Fußpunkt und Blickrichtung von Lio */
@@ -205,7 +205,7 @@ export function planTransit(ends: TransitEnds): TransitPlan {
 
   return {
     duration: Math.max(walkEnd, cameraEnd) + 0.1,
-    outDoor, thresholdAt: inDoor + first.clone().lerp(second, 0.5).sub(enter).dot(along) / speed,
+    outDoor, leaves, thresholdAt: inDoor + first.clone().lerp(second, 0.5).sub(enter).dot(along) / speed,
     // Auf geht sie erst, wenn Lio kommt, zu erst, wenn die Kamera durch ist.
     door: (t) => Math.min(ease((t - detour) / DOOR_SEC), 1 - ease((t - (cameraEnd - DOOR_SEC)) / DOOR_SEC)),
     walker(t) {
