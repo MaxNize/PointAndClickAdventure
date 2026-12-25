@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { build } from "vite";
 import { builtAssets, listBuilt, listLights } from "./builtAssets.mjs";
 
 test("FA-E-31: nennt nur GLB-Dateien, ohne Ordner eine leere Liste", () => {
@@ -17,4 +18,15 @@ test("FA-E-31: nennt nur GLB-Dateien, ohne Ordner eine leere Liste", () => {
     assert.deepEqual(listLights(dir), { saal: ["fass", "weg"] }, "nur was neu gebaut oder gelöscht ist, gilt als veraltet");
   } finally { fs.rmSync(dir, { recursive: true }); }
   assert.deepEqual(listBuilt(dir), []);
+});
+
+test("FA-DEV-28: Ein Bau nimmt geprüfte Lieferungen aus assets-out nicht mit", async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bau-")), assets = path.join(root, "assets-out"), dist = path.join(root, "dist");
+  try {
+    fs.mkdirSync(path.join(assets, "pruefung/figurenraum"), { recursive: true });
+    for (const f of ["pult.glb", "pruefung/figurenraum/a.glb"]) fs.writeFileSync(path.join(assets, f), "");
+    fs.writeFileSync(path.join(root, "index.html"), "<p>Seite</p>");
+    await build({ root, configFile: false, logLevel: "silent", publicDir: assets, plugins: [builtAssets(assets)] });
+    assert.deepEqual([fs.existsSync(path.join(dist, "pult.glb")), fs.existsSync(path.join(dist, "pruefung")), fs.existsSync(path.join(assets, "pruefung/figurenraum/a.glb"))], [true, false, true]);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
