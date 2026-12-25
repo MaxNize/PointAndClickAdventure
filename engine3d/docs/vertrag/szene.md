@@ -51,13 +51,13 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 | `look` | `exposure` (Helligkeit, 1 ist normal) und `letterbox` (Balken, 0 keine, 1,44 ist Kinoformat), je eine [Kurve](#kurven) |
 | `plays` | [Bausteine](#bausteine): Schrift, Tür, Figur, eigener Code |
 | `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben |
-| `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen |
+| `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. Bräuchte sie dafür länger als 6 s, schneidet sie. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen |
 
 ## Einstellungen
 
 - `path` mit **einem** Punkt steht, mit **zwei** zieht sie langsam vom ersten zum zweiten, **ab drei** läuft eine ruhige Kurve hindurch. Statt der Punkte geht der Name einer Ansicht aus `cameras`. `"standard"` ist die normale Kamera.
 - Ein Punkt hat `t` (Sekunden ab Beginn der Einstellung, der erste 0), `position`, `target` (dort ist es scharf), `fov` und `blur`.
-- `how`: `"gleiten"` (Vorgabe) oder `"schnitt"`. `sec`: Dauer des Gleitens. Ohne Angabe rechnet die Engine sie aus Weg und Drehung.
+- `how`: `"gleiten"` (Vorgabe) oder `"schnitt"`. `sec`: Dauer des Gleitens. Ohne Angabe rechnet die Engine sie aus Weg und Drehung, mindestens 2,8 s.
 - `mark` und `after`: Beginn, `after` Sekunden nach der Marke. Ohne Marke zählt `after` ab Beginn der vorigen Einstellung.
 - Es gilt immer die **letzte** Einstellung, deren Beginn erreicht ist. Klickt jemand schnell weiter, entfallen überholte.
 

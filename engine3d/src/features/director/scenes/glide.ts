@@ -2,6 +2,7 @@
 // Tempo und Beschleunigung bleiben stetig, auch wenn mitten in der Fahrt schon die nächste Ansicht verlangt wird.
 import { MathUtils } from "three";
 import type { V3 } from "../track.ts";
+import { calmOf, isCalm } from "./calm.ts";
 
 /** Ort in Metern, Blick und Bildwinkel in Grad (`yaw` nach rechts, `pitch` nach oben, `fov` senkrecht), `sharp`: Abstand der Schärfe (m) */
 export type View = { position: V3; yaw: number; pitch: number; fov: number; blur: number; sharp: number };
@@ -12,8 +13,10 @@ export type Path = Drift | ((t: number) => View);
 export type Pose = { position: V3; target: V3; fov: number; blur: number; sharp: number };
 
 const RAD = MathUtils.DEG2RAD, LEAST = 2.8;
-/** Richtwerte für die Dauer eines Übergangs: höchste Beschleunigung (m/s²) und höchster Schwenk (Grad je s) */
-const PULL = 1, PAN = 7;
+/** Richtwerte für die Dauer eines Übergangs: höchste Beschleunigung (m/s²), höchster Schwenk und höchste Neigung (Grad je s) */
+const PULL = 1, PAN = 7, TILT = 4;
+/** Wächst eine Ansicht über eine laufende Fahrt, addieren sich beide Tempi. Dann wird der Übergang so oft um diesen Faktor länger, bis er ruhig ist. */
+const LONGER = 1.15, TRIES = 10;
 /** So lange (s) hat jede Ansicht mindestens, bevor die nächste über sie wächst */
 const APART = 1.3;
 
@@ -47,16 +50,18 @@ export function createGlide(start: View) {
   const viewAt = (t: number) => layers.reduce<View>((view, layer, i) => (i ? mix(view, layer.at(t - layer.born), share(layer, t)) : layer.at(t - layer.born)), start);
   return {
     viewAt,
-    /** Ab `t` gilt `path`. Ohne `sec` richtet sich die Dauer nach Weg und Drehung, 0 ist ein Schnitt. Wer schneller weiterklickt als `APART`, überspringt Ansichten. */
-    go(t: number, path: Path, sec?: number) {
+    /** Ab `t` gilt `path`. Ohne `sec` richtet sich die Dauer nach Weg und Drehung, 0 ist ein Schnitt. Wer schneller weiterklickt als `APART`, überspringt Ansichten. Zurück kommen Beginn und Dauer des Übergangs. */
+    go(t: number, path: Path, sec?: number): { born: number; sec: number } {
       const own = typeof path === "function" ? path : (at: number) => driftAt(path, at), first = own(0), yaw = viewAt(t).yaw, off = near(first, yaw).yaw - first.yaw;
       const at = (s: number) => { const v = own(s); return { ...v, yaw: v.yaw + off }; };
       layers = layers.filter((l) => l.born <= t);
       const born = layers.length > 1 && sec !== 0 ? Math.max(t, layers.at(-1)!.born + APART) : t, last = layers.at(-1)!, from = [viewAt(t), last.at(born - last.born)];
       const most = (of: (v: View) => number) => Math.max(...from.map(of)), { position, pitch } = first, aim = first.yaw + off;
-      const far = most((v) => Math.hypot(...v.position.map((p, i) => p - position[i]!))), turn = most((v) => Math.max(Math.abs(v.yaw - aim), Math.abs(v.pitch - pitch)));
-      const done = layers.findLastIndex((l) => share(l, t) === 1);
-      layers = [...layers.slice(Math.max(0, done)), { at, born, sec: sec ?? Math.max(LEAST, Math.sqrt((5.8 * far) / PULL), (1.9 * turn) / PAN) }];
+      const far = most((v) => Math.hypot(...v.position.map((p, i) => p - position[i]!))), pan = most((v) => Math.abs(v.yaw - aim)), tilt = most((v) => Math.abs(v.pitch - pitch));
+      const kept = layers.slice(Math.max(0, layers.findLastIndex((l) => share(l, t) === 1))), grow = (long: number) => { layers = [...kept, { at, born, sec: long }]; return long; };
+      let long = grow(sec ?? Math.max(LEAST, Math.sqrt((5.8 * far) / PULL), (1.9 * pan) / PAN, (1.9 * tilt) / TILT));
+      for (let i = 0; sec === undefined && i < TRIES && !isCalm(calmOf((s) => poseOf(viewAt(s)), born, born + long)); i++) long = grow(long * LONGER);
+      return { born, sec: long };
     },
   };
 }

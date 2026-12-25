@@ -64,7 +64,7 @@ export const scene = strict({
   plays: z.array(play).optional(),
   /** false: Knöpfe und Inventar weg, Sprechblasen bleiben */
   ui: z.boolean().optional(),
-  /** Sekunden zurück zur Folgekamera, 0 schneidet. Ohne Angabe rechnet die Engine die Dauer. `stay`: Endet damit das Spiel, bleibt das letzte Bild. */
+  /** Sekunden zurück zur Folgekamera, 0 schneidet. Ohne Angabe rechnet die Engine die Dauer oder schneidet. `stay`: Endet damit das Spiel, bleibt das letzte Bild. */
   back: z.union([sec, z.literal("stay")], { error: "erwartet Sekunden oder „stay“" }).optional(),
 });
 
@@ -86,6 +86,8 @@ export type Give = z.infer<typeof give>;
 
 /** Kürzeste Rückfahrt ohne Angabe (s), die wirkliche Dauer rechnet features/director/scenes/back.ts */
 export const BACK_SEC = 2;
+/** Dauerte sie länger (s), schneidet die Kamera */
+export const BACK_MOST = 6;
 /** Marke einer Kurve oder die ihres Bausteins, dazu die Punkte */
 export const curveAt = (curve: Curve, mark?: string): { mark: string | undefined; keys: readonly (readonly [number, number])[] } => (Array.isArray(curve) ? { mark, keys: curve } : curve);
 /** Flag, das ab einer Marke bis zum Ende der Szene gilt. Es steht nie im Spielstand. */

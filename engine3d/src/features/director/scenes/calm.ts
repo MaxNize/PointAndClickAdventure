@@ -19,6 +19,8 @@ export function calmOf(at: (t: number) => Pose, from: number, to: number, every 
   }
   return out;
 }
+/** Bleibt alles unter den Grenzen? 3 % Luft, weil nur an einzelnen Zeitpunkten gemessen wird. */
+export const isCalm = (calm: readonly Calm[]) => calm.every((c) => (Object.keys(LIMITS) as (keyof typeof LIMITS)[]).every((of) => 1.03 * Math.abs(c[of]) <= LIMITS[of]));
 /** Zeitpunkte, an denen der Schwenk die Richtung wechselt. Unter `still` Grad je s gilt er als ruhend. */
 export function turnsBack(calm: readonly Calm[], still = 1): number[] {
   const out: number[] = []; let side = 0;

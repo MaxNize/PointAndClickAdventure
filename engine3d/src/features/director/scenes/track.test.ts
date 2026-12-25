@@ -79,15 +79,28 @@ test("FA-E-41: Wer schnell weiterklickt, bekommt trotzdem eine ruhige Kamera, se
   assert.deepEqual([cut.viewAt(1.999).position, cut.viewAt(2).position], [[3, 2.75, 8.8], [1, 1.5, 4]]);
 });
 
+test("FA-E-41: Die Dauer, die die Engine selbst rechnet, bleibt immer unter den Grenzen, auch beim schnellen Weiterklicken", () => {
+  let seed = 1;
+  const any = (from: number, to: number) => { seed = (seed * 16807) % 2147483647; return from + ((to - from) * seed) / 2147483647; };
+  const view = () => viewOf([any(0, 6), any(0.3, 2.8), any(3, 9)], [any(0, 6), any(0, 3), any(-2, 2.5)], any(18, 45));
+  const check = (views: readonly View[], pace: number) => {
+    const glide = createGlide(views[0]!), { born, sec } = views.slice(1).map((v, i) => glide.go(i * pace, () => v)).at(-1)!;
+    for (const c of calmOf((t) => poseOf(glide.viewAt(t)), 0, born + sec, 0.05)) for (const what of ["pull", "pan", "tilt", "twist"] as const) assert.ok(Math.abs(c[what]) <= LIMITS[what], `${what} ${c[what]} bei ${c.t} s, alle ${pace} s: ${JSON.stringify(views)}`);
+  };
+  check([viewOf([3, 1.5, 6], [3, 1.5, 0], 30), viewOf([3, 1.5, 5.9], [3, 0.2, 0], 30)], 0); // 12 Grad Neigung auf 10 cm
+  for (const [shots, pace] of [[1, 0], [2, 0.3], [4, 0.3], [2, 1], [4, 1], [4, 3]] as const) for (let i = 0; i < 40; i++) check(Array.from({ length: shots + 1 }, view), pace);
+});
+
 test("FA-E-41: Ohne „back“ dauert die Rückfahrt mindestens 2 s und so lange, dass sie ruhig bleibt", () => {
   const near = viewOf([3, 2.6, 8.3], [3, 1.25, 0], 25), half = (v: number) => Math.round(v * 10) / 10;
   assert.equal(backSec(near, home), 2);
+  assert.equal(backSec(viewOf([3, 2.75, -9.2], [3, 1.25, -18], 25), home), 0, "18 m brauchten über 6 s, dort schneidet sie");
   assert.ok(Math.abs(backSec(viewOf([3, 2.75, 4.8], [3, 1.25, -4], 25), home) - 3.55) < 0.1, "4 m geradeaus");
   // Weg, Schwenk, Neigung, auch ein Blick nach vorn über die Naht bei 180 Grad
-  const views = [viewOf([0.5, 1.2, 3], [3, 1, 1], 25), viewOf([3, 2.75, 8.8], [-2, 1, 4], 25), viewOf([3, 0.4, 6], [3, 3, 3], 40)], front = [viewOf([0, 1, 0], [-0.5, 1, 5], 30), viewOf([0, 1, 0], [0.5, 1, 5], 30)] as const;
+  const views = [viewOf([0.5, 1.2, 3], [1.5, 1, -1], 25), viewOf([3, 2.75, 8.8], [1.2, 1, 4], 25), viewOf([3, 1, 8], [3, 1.2, 3], 40)], front = [viewOf([0, 1, 0], [-0.5, 1, 5], 30), viewOf([0, 1, 0], [0.5, 1, 5], 30)] as const;
   for (const [from, to] of [...views.map((v) => [v, home] as const), front]) {
     const sec = backSec(from, to), calm = calmOf(backAt(from, to, sec), 0, sec, 0.01);
     for (const what of ["pull", "pan", "tilt", "twist"] as const) assert.ok(calm.every((c) => Math.abs(c[what]) <= LIMITS[what]), `${what} bei ${half(sec)} s`);
-    assert.ok(sec < 20, `${half(sec)} s`);
+    assert.ok(sec > 0 && sec <= 6, `${half(sec)} s`);
   }
 });
