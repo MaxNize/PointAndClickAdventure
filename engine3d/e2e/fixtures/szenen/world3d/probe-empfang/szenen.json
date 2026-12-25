@@ -30,10 +30,25 @@
     },
     "probe-pulver": {
       "on": "dialog",
-      "marks": { "zeigt": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } } },
+      "marks": {
+        "zeigt": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } },
+        "hat": { "when": { "flag": "probe.pulver" } },
+        "hebt": { "mark": "hat", "after": 2 },
+        "strahlt": { "mark": "hat", "after": 3.5 }
+      },
       "shots": [
         { "path": [ { "t": 0, "position": [ 2.8, 1.45, 5.4 ], "target": [ 2.8, 1.2, 2.1 ], "fov": 28 } ] },
-        { "mark": "zeigt", "path": [ { "t": 0, "position": [ 2.8, 1.4, 4.6 ], "target": [ 2.8, 1.2, 2.1 ], "fov": 26 } ] }
+        { "mark": "zeigt", "path": [ { "t": 0, "position": [ 2.8, 1.4, 4.6 ], "target": [ 2.8, 1.2, 2.1 ], "fov": 26 } ] },
+        { "mark": "strahlt", "sec": 3, "path": [ { "t": 0, "position": [ 3.3, 1.7, 6.6 ], "target": [ 2.2, 1.35, 0.5 ], "fov": 34 } ] }
+      ],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "player",
+          "points": [ [ 2.45, 2.1 ] ],
+          "faces": "cognitio-gutta-professor",
+          "turn": { "mark": "strahlt", "keys": [ [ 0, 0 ], [ 2.5, -40 ] ] }
+        }
       ]
     }
   },
@@ -45,7 +60,18 @@
       "hands": [ "rechts", "links" ],
       "held": { "flag": "probe.gutta-da" },
       "offers": { "flag": "szene.probe-pulver.zeigt" },
-      "given": { "flag": "probe.pulver" }
+      "given": { "flag": "probe.pulver" },
+      "raise": { "when": { "flag": "szene.probe-pulver.hebt" }, "to": 1.4, "ms": 1000 }
+    }
+  },
+  "signals": {
+    "pulverschein": {
+      "when": { "flag": "probe.gutta-da" },
+      "drives": [ { "do": "light", "light": "pulverschein", "ms": 600, "offMs": 600 } ]
+    },
+    "pulverstrahl": {
+      "when": { "flag": "szene.probe-pulver.strahlt" },
+      "drives": [ { "do": "light", "light": "pulverstrahl", "ms": 900, "offMs": 900 } ]
     }
   }
 }

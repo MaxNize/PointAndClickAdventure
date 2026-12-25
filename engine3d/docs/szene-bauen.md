@@ -65,10 +65,25 @@ Es stammt aus dem Testspiel [`e2e/fixtures/szenen`](../e2e/fixtures/szenen/world
     },
     "probe-pulver": {
       "on": "dialog",
-      "marks": { "zeigt": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } } },
+      "marks": {
+        "zeigt": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } },
+        "hat": { "when": { "flag": "probe.pulver" } },
+        "hebt": { "mark": "hat", "after": 2 },
+        "strahlt": { "mark": "hat", "after": 3.5 }
+      },
       "shots": [
         { "path": [ { "t": 0, "position": [ 2.8, 1.45, 5.4 ], "target": [ 2.8, 1.2, 2.1 ], "fov": 28 } ] },
-        { "mark": "zeigt", "path": [ { "t": 0, "position": [ 2.8, 1.4, 4.6 ], "target": [ 2.8, 1.2, 2.1 ], "fov": 26 } ] }
+        { "mark": "zeigt", "path": [ { "t": 0, "position": [ 2.8, 1.4, 4.6 ], "target": [ 2.8, 1.2, 2.1 ], "fov": 26 } ] },
+        { "mark": "strahlt", "sec": 3, "path": [ { "t": 0, "position": [ 3.3, 1.7, 6.6 ], "target": [ 2.2, 1.35, 0.5 ], "fov": 34 } ] }
+      ],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "player",
+          "points": [ [ 2.45, 2.1 ] ],
+          "faces": "cognitio-gutta-professor",
+          "turn": { "mark": "strahlt", "keys": [ [ 0, 0 ], [ 2.5, -40 ] ] }
+        }
       ]
     }
   },
@@ -80,7 +95,18 @@ Es stammt aus dem Testspiel [`e2e/fixtures/szenen`](../e2e/fixtures/szenen/world
       "hands": [ "rechts", "links" ],
       "held": { "flag": "probe.gutta-da" },
       "offers": { "flag": "szene.probe-pulver.zeigt" },
-      "given": { "flag": "probe.pulver" }
+      "given": { "flag": "probe.pulver" },
+      "raise": { "when": { "flag": "szene.probe-pulver.hebt" }, "to": 1.4, "ms": 1000 }
+    }
+  },
+  "signals": {
+    "pulverschein": {
+      "when": { "flag": "probe.gutta-da" },
+      "drives": [ { "do": "light", "light": "pulverschein", "ms": 600, "offMs": 600 } ]
+    },
+    "pulverstrahl": {
+      "when": { "flag": "szene.probe-pulver.strahlt" },
+      "drives": [ { "do": "light", "light": "pulverstrahl", "ms": 900, "offMs": 900 } ]
     }
   }
 }
@@ -97,7 +123,9 @@ Es stammt aus dem Testspiel [`e2e/fixtures/szenen`](../e2e/fixtures/szenen/world
 | `[ [ 0, 0 ], [ 2, 1 ] ]` | Kurve: bei 0 Sekunden der Wert 0, bei 2 Sekunden der Wert 1 |
 | `"position"`, `"target"` | wo die Kamera steht und wohin sie schaut: `[ rechts, hoch, nach vorn ]` in Metern, vom hinteren linken Eck des Raums aus |
 | `"fov"` | Bildwinkel. Klein ist nah wie ein Fernglas, 20 bis 35 ist üblich |
-| `"gives"` | Übergabe: Gutta hält das Pulver (`held`), streckt es hin (`offers`), gibt es her (`given`) |
+| `"gives"` | Übergabe: Gutta hält das Pulver (`held`), streckt es hin (`offers`), gibt es her (`given`). `raise` hebt es, solange die Marke „hebt“ gilt |
+| `"turn": { … -40 … }` | Vita dreht sich in 2,5 s um 40 Grad im Uhrzeigersinn, von oben gesehen |
+| `"signals"` | schaltet Lampen aus `lights.json`. Beide hängen dort mit `carried` am Pulver und wandern mit ihm, siehe [Getragenes Licht](vertrag/licht.md#getragenes-licht) |
 
 ## Schritt für Schritt
 
