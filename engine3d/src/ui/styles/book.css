@@ -1,0 +1,14 @@
+/* Rezeptbuch in 3D: Papier, Tinte und Aufbau kommen aus `render/RecipeBook/recipeBook.css` der Engine. Hier hängen die Maße an der
+   Fläche des Spiels, und der Buchknopf ist aus Holz und Messing wie das Inventar. */
+.game3d .recipe-book { --book-u: max(0.583px, min(var(--area-w) / 1920, var(--area-h) / 1080)); inset: var(--area-y) var(--area-x); width: var(--area-w); height: var(--area-h); font-family: var(--serif); cursor: var(--cursor-pointer); }
+.game3d .recipe-book[data-single] { --book-u: max(0.583px, min(var(--area-w) / 890, var(--area-h) / 1080)); }
+.game3d .recipe-book[data-single][data-register] { --book-u: max(0.583px, min(var(--area-w) / 1080, var(--area-h) / 1080)); }
+.game3d .recipe-book button { cursor: var(--cursor-take); }
+
+.game3d .recipe-book-button { --slot: max(46px, calc(var(--u) * 92)); --size: calc(var(--slot) + var(--u) * 16); z-index: 6; top: calc(var(--u) * 24); left: calc(var(--u) * 24); font-family: var(--serif); }
+.game3d:has(> .recipe-book-button) > .inventory { left: calc(var(--u) * 62 + max(46px, var(--u) * 92)); max-width: calc(54 * var(--vw)); }
+.game3d .recipe-book-button > button { border: 0; border-radius: calc(var(--u) * 11); background: var(--grain), linear-gradient(170deg, #5b3522, #311b14); color: #d98f55; box-shadow: var(--brass-frame), var(--drop); cursor: var(--cursor-take); }
+.game3d .recipe-book-button > button:is(:hover, :focus-visible) { background: var(--grain), linear-gradient(170deg, #7d4a2e, #43261b); color: #f6b983; }
+.game3d .recipe-book-button > button:focus-visible { outline: max(2px, calc(var(--u) * 3)) solid #fff0c4; outline-offset: calc(var(--u) * 8); }
+.game3d .recipe-book-button > button[data-news] { animation-name: recipe-news-3d; }
+@keyframes recipe-news-3d { to { color: #ffd0a0; box-shadow: var(--brass-frame), 0 0 calc(var(--u) * 34) #e08a45; } }

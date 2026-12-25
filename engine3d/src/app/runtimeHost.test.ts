@@ -113,3 +113,21 @@ test("FA-E-41: nach zehn Minuten Pause bekommt der Kern höchstens 10 s, in Stü
   host.frame(600_000);
   assert.deepEqual([host.clock, pieces.length, Math.max(...pieces)], [10_000, 200, 50]);
 });
+
+test("FA-G-01: Herstellen unterwegs lässt die Aktion stehen: interactionStarted kommt trotzdem", () => {
+  const { host, started, run } = tracked();
+  host.runtime.dispatch({ type: "interact", target: "hotspot-fass", verb: "take" });
+  run(0.2);
+  host.onCommand((c, r) => assert.deepEqual([c.type, r.ok], ["craft", true]));
+  host.runtime.content.recipes.set("probe", { file: "", def: { schemaVersion: 1, id: "probe", name: "Probe", result: "probe", unlockedBy: "probe.da", ingredients: ["Wasser"], summary: "Wirkt.", page: 1 } });
+  host.runtime.content.items.set("probe", { file: "", def: { schemaVersion: 1, id: "probe", name: "Probe", description: "Probe.", type: "alchemie" } } as never);
+  try {
+    host.runtime.setFlag("probe.da");
+    host.runtime.dispatch({ type: "craft", recipe: "probe" });
+    run(6);
+    assert.deepEqual(started, [{ target: "hotspot-fass", verb: "take" }]);
+  } finally {
+    host.runtime.content.recipes.delete("probe");
+    host.runtime.content.items.delete("probe");
+  }
+});
