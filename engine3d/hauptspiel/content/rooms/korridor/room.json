@@ -133,6 +133,14 @@
   "onEnter": [
     {
       "type": "if",
+      "cond": { "all": [ { "flag": "tag.abend" }, { "flag": "korridor.betreten" }, { "not": { "flag": "korridor.abend" } } ] },
+      "then": [
+        { "type": "setFlag", "flag": "korridor.abend" },
+        { "type": "startCutscene", "cutscene": "korridor-abend" }
+      ]
+    },
+    {
+      "type": "if",
       "cond": { "not": { "flag": "korridor.betreten" } },
       "then": [
         { "type": "setFlag", "flag": "korridor.betreten" },

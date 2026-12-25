@@ -8,7 +8,10 @@
   "signals": {
     "klang-tag": { "when": { "not": { "flag": "tag.abend" } }, "drives": [{ "do": "sound", "sound": "akademie" }, { "do": "sound", "sound": "boden-nass" }, { "do": "sound", "sound": "mopp-hin" }, { "do": "sound", "sound": "mopp-zurueck" }, { "do": "sound", "sound": "mopp-ruht" }, { "do": "sound", "sound": "mopp-schwung" }, { "do": "sound", "sound": "wischeimer-tropft" }] },
     "klang-abend": { "when": { "flag": "tag.abend" }, "drives": [{ "do": "sound", "sound": "nacht" }, { "do": "sound", "sound": "wandleuchter-knistern" }] },
-    "klang-rezeptbuch": { "when": { "flag": "rezeptbuch.erhalten" }, "drives": [{ "do": "sound", "sound": "rezeptbuch" }] }
+    "klang-rezeptbuch": { "when": { "flag": "rezeptbuch.erhalten" }, "drives": [{ "do": "sound", "sound": "rezeptbuch" }] },
+    "klang-splitter-hand": { "when": { "flag": "szene.korridor-abend.holt" }, "drives": [{ "do": "sound", "sound": "splitter-hand" }] },
+    "klang-uhrturm": { "when": { "flag": "szene.korridor-abend.schlaegt" }, "drives": [{ "do": "sound", "sound": "aussicht-korridor-uhrturm" }] },
+    "klang-splitter-tasche": { "when": { "flag": "szene.korridor-abend.steckt" }, "drives": [{ "do": "sound", "sound": "splitter-tasche" }] }
   },
   "sounds": {
     "raumton": { "sound": "raumton-gang", "gain": 0.7 },
@@ -25,6 +28,9 @@
     "mopp-schwung": { "sound": "mopp-zug-lang", "gain": 0.5, "phase": "wischen", "at": [0.25, 0.75] },
     "wischeimer-tropft": { "sound": "tropfen-eimer", "gain": 0.35, "phase": "klang-tropfen", "at": [0.11, 0.42, 0.455, 0.77] },
     "rezeptbuch": { "sound": "buch-wechselt", "gain": 0.9 },
+    "splitter-hand": { "sound": "splitter-in-handschuh", "gain": 0.7 },
+    "aussicht-korridor-uhrturm": { "sound": "glocke-fern", "gain": 0.4 },
+    "splitter-tasche": { "sound": "splitter-eingesteckt", "gain": 0.8 },
     "nehmen": { "sound": "nehmen", "gain": 0.6 },
     "tuer-auf": { "sound": "zimmertuer-auf", "gain": 0.9 },
     "tuer-zu": { "sound": "zimmertuer-zu", "gain": 0.8 },
