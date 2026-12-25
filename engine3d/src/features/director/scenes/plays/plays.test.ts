@@ -96,15 +96,6 @@ test("FA-E-41: „faces“ dreht eine stehende Figur zur anderen, und der späte
   game.wait(4);
   at(game, key, [2, 4]);
 });
-test("FA-E-41: Beginnt eine Szene im selben Raum, dreht sich eine Figur zum Anfang ihres Wegs, statt umzuspringen", (t) => {
-  const key = `figur-${PARTNER}`, at: [number, number] = [6.01, 3.5], game = playScenes(t, { hof: { b: cutscene([{ do: "figure", who: PARTNER, points: [at, [7, 3.5]], speed: 1, go: [[1.9, 2]] }]) }, cutscenes: { b: [wait(2)] }, views: VIEWS }), body = game.actors.view(key, HOF)!.root;
-  game.wait(1);
-  const start = body.rotation.y;
-  game.begin(run("b"));
-  let last = start, most = 0;
-  game.wait(1.5, () => { most = Math.max(most, Math.abs(wrapAngle(body.rotation.y - last))); last = body.rotation.y; });
-  assert.ok(Math.abs(wrapAngle(last - start)) > 0.5 && most < 0.2, `gedreht um ${wrapAngle(last - start).toFixed(2)}, größter Sprung ${most.toFixed(2)} rad`);
-});
 test("FA-E-41: Zwei Szenen ohne Pause: Die Figur geht nicht erst heim, übersprungen steht sie sofort wieder an ihrem Platz", (t) => {
   const stand = (x: number): Play => ({ do: "figure", who: PARTNER, points: [[x, 2]] }), game = playScenes(t, { hof: { a: cutscene([stand(2)]), b: cutscene([stand(2)]) }, cutscenes: { a: [wait(2)], b: [wait(2)] }, views: VIEWS }), key = `figur-${PARTNER}`;
   game.begin(run("a"), run("b"));
@@ -120,6 +111,15 @@ for (const how of ["schnitt", "blende"] as const) test(`FA-E-41: Der Anfangsort 
   game.begin({ type: "changeRoom", room: STUBE, spawn: Object.keys(game.runtime.content.rooms.get(STUBE)!.def.spawns)[0] }, run("s"));
   game.wait(1.5, () => { if (game.visible()[0] === STUBE && game.stage.active.id === STUBE && seen++ < 5) at(game, "player", [2, 2], STUBE); });
   assert.ok(seen > 0);
+});
+test("FA-E-41: Beginnt eine Szene im selben Raum, dreht sich eine Figur zum Anfang ihres Wegs, statt umzuspringen", (t) => {
+  const key = `figur-${PARTNER}`, at: [number, number] = [6.01, 3.5], game = playScenes(t, { hof: { b: cutscene([{ do: "figure", who: PARTNER, points: [at, [7, 3.5]], speed: 1, go: [[1.9, 2]] }]) }, cutscenes: { b: [wait(2)] }, views: VIEWS }), body = game.actors.view(key, HOF)!.root;
+  game.wait(1);
+  const start = body.rotation.y;
+  game.begin(run("b"));
+  let last = start, most = 0;
+  game.wait(1.5, () => { most = Math.max(most, Math.abs(wrapAngle(body.rotation.y - last))); last = body.rotation.y; });
+  assert.ok(Math.abs(wrapAngle(last - start)) > 0.5 && most < 0.2, `gedreht um ${wrapAngle(last - start).toFixed(2)}, größter Sprung ${most.toFixed(2)} rad`);
 });
 test("FA-E-41: Nach dem Klick auf die Tür steht die Figur schon während der Fahrt am Anfang ihres Weges, die Spielfigur geht selbst hinein", (t) => {
   const plays: Play[] = [WALK, { do: "figure", who: "player", points: [[2, 5]] }], game = playScenes(t, { hof: { s: cutscene(plays) }, cutscenes: { s: [wait(8)] }, views: VIEWS, edit: withDoor }), key = `figur-${PARTNER}`;

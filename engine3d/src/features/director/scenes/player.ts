@@ -15,11 +15,11 @@ import { createTurns, type Part } from "./turns.ts";
 const PAUSE = 250;
 
 export type PlayerContext = Pick<WorldContext, "host" | "stage" | "events" | "actor">;
-export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void; /** In diesem Bild schloss eine Szene ohne Schnitt an die vorige an. */ readonly joined: boolean };
+export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void };
 /** Knöpfe und Inventar, Sprechblasen bleiben (ui/game3d.css) */
 const showUi = (on: boolean) => { globalThis.document?.documentElement?.toggleAttribute("data-scene-no-ui", !on); };
 
-export function createScenePlayer({ host, stage, events, actor }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer {
+export function createScenePlayer({ host, stage, events, actor }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer & { /** In diesem Bild schloss eine Szene ohne Schnitt an die vorige an. */ readonly joined: boolean } {
   const { state } = host.runtime, turns = createTurns({ host, stage }), ride = createSceneRide(desk, () => host.clock, home, calm);
   const own = createOwnBlocks(stage, blocks), plays = createPlays({ host, stage, actor }, own);
   /** Die letzte Szene ist vorbei, ihr Bild wartet kurz auf eine nächste. */
@@ -44,9 +44,9 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
   const start = () => {
     finish();
     const part = turns.next!, joins = left !== undefined && part.begin - left.at <= PAUSE;
+    joined = joins;
     turns.advance();
     ride.begin(part, stage.plan(part.room), joins);
-    joined = joins;
     left = undefined;
     ui(part.scene.ui !== false);
   };
