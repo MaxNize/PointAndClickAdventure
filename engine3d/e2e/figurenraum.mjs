@@ -1,5 +1,5 @@
 // Prüft den Figurenraum (docs/figurenraum.md, FA-DEV-27) auf einer echten Grafikkarte:
-//   npm run e2e:figurenraum                       jede Figur, jeder Raum, jede Bewegung, Laufen, Adresse, Bild speichern
+//   npm run e2e:figurenraum                       jede Figur, jeder Raum, jede Bewegung, Normal und Fein, Laufen, Adresse, Bild speichern
 //   npm run e2e:figurenraum -- --bilder <ordner>  dazu ein Bildpaar Spiel und Figurenraum, gleicher Platz, gleiche Kamera
 // Rot bei jeder Fehlermeldung der Konsole, bei Bewegungen, die stehen bleiben, und wenn das Licht vom Spiel abweicht.
 import fs from "node:fs";
@@ -46,6 +46,37 @@ async function everyClip(page) {
   check(Math.abs((await stance(page)) - still) < 1e-6, "Pause hält die Figur an");
   await page.waitForTimeout(300);
   check(/zeit=/.test(page.url()), "Die angehaltene Stelle steht in der Adresse");
+}
+
+/** Umschalten zwischen den Fassungen: Haltung, Zeit und Kamera bleiben, nichts wird nachgeladen (FA-DEV-29). */
+async function bothVersions(page) {
+  const now = () => page.evaluate(() => { const { hero, camera } = window.__figurenraum.show; return { key: hero.body.entry.key, triangles: hero.body.triangles, time: hero.clock.time, camera: [...camera.position.toArray(), ...camera.quaternion.toArray()] }; });
+  const far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))), asked = [], note = (r) => asked.push(r.url());
+  await page.selectOption("[data-testid=figur]", "vita");
+  await page.click("[data-testid=abspielen]");
+  await page.waitForTimeout(1500);
+  const normal = await now(), pose = await stance(page);
+  page.on("request", note);
+  await page.click("[data-modell=fein]");
+  await page.waitForTimeout(300);
+  const fine = await now();
+  check(fine.key === "vita#fein" && fine.triangles > normal.triangles, `Fein zeigt die feine Fassung (${normal.triangles} und ${fine.triangles} Dreiecke)`);
+  check(fine.time === normal.time && Math.abs((await stance(page)) - pose) < 1e-6 && far(fine.camera, normal.camera) < 1e-4, "In der Pause bleiben Haltung, Zeit und Kamera beim Umschalten gleich");
+  await page.click("[data-testid=abspielen]");
+  await page.waitForTimeout(500);
+  const [from, to] = await page.evaluate(async () => {
+    const { show } = window.__figurenraum, { clock } = show.hero, frame = () => new Promise((done) => { const stop = show.onFrame(() => { stop(); done(); }); }), was = clock.time;
+    document.querySelector("[data-modell=normal]").click();
+    await frame(); await frame();
+    return [was, clock.time];
+  });
+  check(to > from && to - from < 0.4 && (await now()).key === "vita", `In Bewegung läuft sie weiter (${from.toFixed(2)} s, dann ${to.toFixed(2)} s)`);
+  page.off("request", note);
+  check(!asked.length, `Umschalten lädt nichts nach${asked.length ? `: ${asked.join(", ")}` : ""}`);
+  await page.selectOption("[data-testid=figur]", "lio");
+  await page.waitForTimeout(300);
+  check(await page.isDisabled("[data-modell=fein]"), "Ohne feine Fassung lässt sich „Fein“ nicht wählen");
+  await page.selectOption("[data-testid=figur]", "vita");
 }
 
 async function dragAndWalk(page) {
@@ -101,6 +132,7 @@ try {
   const { page, errors } = await open(browser, base, "figur=vita&neben=lio");
   await everyFigure(page);
   await everyClip(page);
+  await bothVersions(page);
   await dragAndWalk(page);
   const [file] = await Promise.all([page.waitForEvent("download"), page.click("[data-testid=speichern]")]);
   check(fs.statSync(await file.path()).size > 50_000, `Bild gespeichert: ${file.suggestedFilename()}`);

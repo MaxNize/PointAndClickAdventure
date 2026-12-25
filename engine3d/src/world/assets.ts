@@ -64,6 +64,7 @@ export async function loadGlb(url: string, { get = createFetchFile(), turn }: { 
   const { scene, animations, parser } = await timed(`Datei ${url}: lesen`, () => new GLTFLoader().parseAsync(bytes, ""));
   markSources(scene, parser.associations as ReadonlyMap<unknown, { nodes?: number; primitives?: number }>);
   shareSkeletons(scene);
+  scene.userData.asset = url.slice(url.lastIndexOf("/") + 1).replace(/\.glb$/, ""); // für die Zählung der Dreiecke (render/countTriangles.ts), geht mit in jede Kopie
   return { root: scene, node: indexNodes(scene), clips: animations };
 }
 

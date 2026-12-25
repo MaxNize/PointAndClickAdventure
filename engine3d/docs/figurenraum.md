@@ -11,6 +11,7 @@ Creative startet ihn mit `npm run figurenraum`, Schritt für Schritt erklärt in
 | eine andere Figur | oben rechts in der Liste wählen |
 | ein ganz scharfes Bild | Pause drücken: Im Stillstand rechnet die Seite in voller Schärfe |
 | deine eigene Figur | Ordner oder ZIP auf die Seite ziehen, oder „Ordner wählen“ und „ZIP wählen“ |
+| Normal und Fein vergleichen | die beiden Knöpfe unter dem Namen. Nur das Modell wechselt, Kamera, Licht und Bewegung bleiben stehen. Auf den Knöpfen steht, wie viele Dreiecke die Fassung hat und wie viele es höchstens sein dürfen. Gibt es keine feine Fassung, ist „Fein“ grau |
 | die Figur drehen | im Bild ziehen. Sie dreht sich im Licht, die Kamera bleibt vor ihr. Nach oben und unten ziehen kippt den Blick |
 | näher heran | Mausrad, oder „Gesicht“ |
 | um sie herumgehen | „Kamera kreist“ einschalten: Ziehen bewegt jetzt die Kamera, das Licht auf der Figur bleibt |
@@ -43,11 +44,13 @@ Code: `src/figurenraum/`. Die Seite steht nicht in den Eingängen von `vite.conf
 
 **Alle Figuren stehen von Anfang an in der Szene**, unsichtbar bis auf die gewählten. Das Licht richtet sich beim Start auf alle Figuren ein, eine später hinzugefügte bekäme keines. Deshalb beginnt mit einer Lieferung eine neue Vorstellung.
 
+**Zwei Fassungen, eine Bewegung.** Hat eine Figur eine [feine Fassung](vertrag/figur.md#normale-und-feine-fassung), stehen beide von Anfang an in der Szene, unter ihrem Schlüssel und `<schlüssel>#fein` (`versionsOf`). `hero.ts` bewegt immer beide, zu sehen ist eine. Umschalten macht deshalb nur sichtbar, was schon richtig dasteht: kein Laden, kein Sprung in Haltung, Haar oder Stoff. An einer angehaltenen Stelle rechnet die unsichtbare erst beim Umschalten. Die Figur daneben steht immer in der normalen Fassung da. Die Dreiecke zählt die Seite an der geladenen GLB (`trianglesIn`), die Grenzen kommen aus `assets-src/kit/figur/limits.ts`.
+
 **Zwei Antriebe je Figur.** Einzelne Bewegungen spielt ein `characterRig`, dessen Stelle sich anspringen lässt (die Figur läuft jedes Mal 1,2 s vor, bis der Stoff ruhig hängt). Beim Laufen führt sie `rigFigure.ts` wie im Spiel, samt Wegsuche des Kerns und stehenden Füßen. Dort gleicht das Spiel kleine Fehler des Gangs aus. Das Laufband zeigt sie ungeschönt, denn es zieht mit `stride` aus der GLB.
 
 **Bildschärfe:** höchstens 1080p, nativ gerechnet, Kanten mit FSR geglättet. Das Spiel selbst rechnet hoch, hier sollen dessen Artefakte beim Beurteilen nicht stören. Zum Vergleich: `gfx=output:1440p,upscale:balanced`. Schafft die Grafikkarte dabei keine 25 Bilder je Sekunde, spart die Seite, solange sich etwas bewegt (`sharpness.ts`). In der Pause und beim gespeicherten Bild ist es wieder nativ. Wer `upscale` in die Adresse schreibt, bekommt immer genau das.
 
-**Schalter der Adresse:** `figur`, `datei`, `raum`, `platz` (x,y im Grundriss), `bewegung`, `zeit`, `tempo`, `schleife`, `drehung`, `hoehe`, `kreis`, `naehe`, `kamera`, `drehteller`, `aussehen`, `neben`, `messlatte`, `laufen`. Dazu gelten `gfx` und `stimmung` wie im Spiel.
+**Schalter der Adresse:** `figur`, `datei`, `modell` (`normal`, `fein`), `raum`, `platz` (x,y im Grundriss), `bewegung`, `zeit`, `tempo`, `schleife`, `drehung`, `hoehe`, `kreis`, `naehe`, `kamera`, `drehteller`, `aussehen`, `neben`, `messlatte`, `laufen`. Dazu gelten `gfx` und `stimmung` wie im Spiel.
 
 ## Bilder ohne Klicken
 
@@ -69,4 +72,4 @@ npm run e2e:figurenraum                       # braucht eine Grafikkarte
 npm run e2e:figurenraum -- --bilder <ordner>  # dazu ein Bildpaar Spiel und Figurenraum
 ```
 
-Der Browsertest zeigt jede Figur und jeden Raum, spielt jede Bewegung von Vita, lässt sie laufen und speichert ein Bild. Er ist rot bei jedem Fehler der Konsole. Das Licht prüft er an Kolben in der Werkstatt: gleicher Platz und gleiche Kamera in Spiel und Figurenraum, die mittlere Farbe auf der Figur darf höchstens 6 von 255 abweichen.
+Der Browsertest zeigt jede Figur und jeden Raum, spielt jede Bewegung von Vita, schaltet zwischen ihren Fassungen um, lässt sie laufen und speichert ein Bild. Er ist rot bei jedem Fehler der Konsole. Das Licht prüft er an Kolben in der Werkstatt: gleicher Platz und gleiche Kamera in Spiel und Figurenraum, die mittlere Farbe auf der Figur darf höchstens 6 von 255 abweichen.

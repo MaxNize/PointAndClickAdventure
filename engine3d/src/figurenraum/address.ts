@@ -1,5 +1,7 @@
 // Was der Figurenraum zeigt, steht ganz in der Adresse: Neuladen oder Weitergeben zeigt dasselbe Bild (FA-DEV-27).
 // Nur Rechnung, ohne Browser. Unbekannte Werte fallen auf die Vorgabe zurück, ein alter Link öffnet also immer.
+import type { Detail } from "../../assets-src/kit/figur/limits.ts";
+
 export const ROOMS = ["studio", "werkstatt", "foyer", "galerie", "maschinenraum", "buehne"] as const;
 export type RoomId = (typeof ROOMS)[number];
 export const LOOKS = ["fremd", "angesprochen", "bekannt", "farbig"] as const;
@@ -9,6 +11,8 @@ export type View = {
   figure: string;
   /** Geprüfte eigene Figur, damit sie das Neuladen übersteht (`recallDelivery`) */
   file: string;
+  /** Gewünschte Fassung der gewählten Figur. Gibt es sie nicht, steht die normale da */
+  detail: Detail;
   room: RoomId;
   clip: string;
   /** Angehaltene Stelle in Sekunden, `undefined`: läuft */
@@ -35,7 +39,7 @@ export type View = {
 };
 
 export const START: View = {
-  figure: "", file: "", room: "studio", clip: "idle", hold: undefined, tempo: 1, loop: true, turn: 20, pitch: 6, circle: 0, zoom: 0,
+  figure: "", file: "", detail: "normal", room: "studio", clip: "idle", hold: undefined, tempo: 1, loop: true, turn: 20, pitch: 6, circle: 0, zoom: 0,
   orbit: false, spin: false, look: "bekannt", other: "vita", ruler: false, walk: false, at: undefined,
 };
 
@@ -62,7 +66,7 @@ const point: Field<View["at"]> = {
 };
 
 const FIELDS: { [K in keyof View]: Field<View[K]> } = {
-  figure: word("figur"), file, room: oneOf("raum", ROOMS), clip: word("bewegung"), hold: number("zeit", 0, 600, 3) as Field<number | undefined>,
+  figure: word("figur"), file, detail: oneOf("modell", ["normal", "fein"]), room: oneOf("raum", ROOMS), clip: word("bewegung"), hold: number("zeit", 0, 600, 3) as Field<number | undefined>,
   tempo: number("tempo", TEMPO.min, TEMPO.max, 2), loop: flag("schleife"), turn: angle("drehung"), pitch: number("hoehe", PITCH.min, PITCH.max), circle: angle("kreis"), zoom: number("naehe", -1, 1, 3),
   orbit: flag("kamera"), spin: flag("drehteller"), look: oneOf("aussehen", LOOKS), other: word("neben"), ruler: flag("messlatte"), walk: flag("laufen"), at: point,
 };
