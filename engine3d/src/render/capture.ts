@@ -10,6 +10,8 @@ import { shapeOf, targetLike } from "./likeMain.ts";
 /** Kantenlänge einer Seite. Kleiner nimmt PMREMGenerator nicht. */
 export const CAPTURE_SIZE = 256;
 const UPRIGHT = new Quaternion();
+/** Ebene nur für das Auge der Aufnahme, kein Netz und keine Lampe liegt darauf. 29 und 30 gehören casters.ts. */
+const CAPTURE_LAYER = 28;
 
 export type Capture = {
   /** Leere, schwarze Spiegelung. Danach steht ihr Knoten in den Materialien, und eine Aufnahme füllt nur noch die Textur. */
@@ -31,6 +33,10 @@ export function createCapture(renderer: WebGPURenderer, scenePass: () => PassNod
   const generator = new PMREMGenerator(renderer);
   const cube = new CubeRenderTarget(CAPTURE_SIZE, { type: HalfFloatType, colorSpace: LinearSRGBColorSpace, minFilter: LinearMipmapLinearFilter, generateMipmaps: false, depthBuffer: false });
   const eyes = new CubeCamera(0.05, 40, cube), material = new NodeMaterial(), copy = new QuadMesh(material), paint = createGlowPaint(CAPTURE_SIZE);
+  // Der Hauptpass desselben Bilds nähme sonst die Schattenkarten der Aufnahme, und darin fehlen die Figuren: Die Schatten sprängen
+  // bei jeder Aufnahme. three teilt eine Karte nur unter Augen mit denselben Ebenen (ShadowBaseNode.js, `needsRefresh`). Die
+  // Bildnummer ein zweites Mal weiterzuzählen hülfe auch, aber dann stünde ein bewegter Vorhang für die Kantenglättung still.
+  eyes.layers.enable(CAPTURE_LAYER);
   let side: RenderTarget | undefined, picture: TextureNode | undefined, depth: TextureNode | undefined;
 
   const target = (): RenderTarget => {

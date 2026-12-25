@@ -86,7 +86,8 @@ export class FloorMirrorNode extends Node<"vec4"> {
       Object.assign(this.side.texture, smoothMips);
       this.picture.value = this.side.texture; this.far.value = this.side.depthTexture!; this.motion.value = this.motionOf(this.side);
     }
-    if (this.side.width !== width || this.side.height !== height) { this.side.setSize(width, height); this.glowTarget.setSize(width, height); }
+    // Jedes für sich: Ein eben erst neu angelegtes Ziel hat schon die richtige Größe, das andere noch nicht.
+    for (const t of [this.side, this.glowTarget]) if (t.width !== width || t.height !== height) t.setSize(width, height);
     return this.side;
   }
 

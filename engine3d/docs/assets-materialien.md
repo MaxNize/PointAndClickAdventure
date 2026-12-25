@@ -26,7 +26,7 @@ Namen und Grundwerte: `src/materials/names.ts`. Musterwand: `npm run sheet -- ma
 
 ### Schärfe prüfen
 
-Große Flächen müssen so fein wirken wie Kleinteile davor. `npm run schaerfe` zeigt je Raum, Material und Asset die Fläche, den Anteil am Bild und wie viele Bildpunkte ein Punkt des feinsten sichtbaren Musters füllt: in der Standardansicht und in der nächsten anderen Kamera, bei 1920 × 1080. Mit `alles` kommen auch Flächen unter 0,3 % des Bilds.
+Große Flächen müssen so fein wirken wie Kleinteile davor. `npm run schaerfe` zeigt je Raum, Material und Asset die Fläche, den Anteil am Bild und wie viele Bildpunkte ein Punkt des feinsten sichtbaren Musters füllt: in der Standardansicht und in der nächsten anderen Kamera, bei 1920 × 1080. Mit `alles` kommen auch Flächen unter 0,3 % des Bilds. Ohne Angabe geht es um die Räume der Demo, mit `-- --spiel hauptspiel` um die des Hauptspiels. Der Prüfschritt liest immer beide.
 
 - **Grenze:** 1,5 Bildpunkte in der Standardansicht, sonst warnt der Prüfschritt `schaerfe`. Kanten sind einen Bildpunkt scharf, ein weicherer Übergang im Muster fällt daneben auf.
 - **Messung:** `npm run schaerfe -- messen` zeichnet jedes Material im Browser aus acht Entfernungen und schreibt `tools/schaerfe/muster.json`. Nötig nach jeder Änderung an `recipes.ts`, `recipes-halls.ts`, `recipes-wand.ts`, `surface.ts`, `filter.ts` oder `noise.ts`, der Prüfschritt erinnert daran. Gemessen wird, was in dieser Entfernung übrig ist: Feines Relief blendet `sharp` aus, dann zählen die groben Flecken.
