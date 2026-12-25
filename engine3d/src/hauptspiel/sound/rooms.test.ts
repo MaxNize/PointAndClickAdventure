@@ -8,7 +8,7 @@ import { beatOf } from "../../features/sound/beat.ts";
 import { BLOCKS, renderBlock } from "../../features/sound/blocks/index.ts";
 import { STROKES } from "../../features/sound/blocks/gang.ts";
 import { HOLDS_AT, LOOSE_AT, SEAT_AT } from "../../features/sound/blocks/pruefung.ts";
-import { checkCues, cueFor, DOOR_OPEN, doorNames, planRoom } from "../../features/sound/cues.ts";
+import { checkCues, cueFor, DOOR_OPEN, doorNames, passed, planRoom } from "../../features/sound/cues.ts";
 import { rmsOf } from "../../features/sound/dsp.ts";
 import { footfalls, strikes } from "../../features/sound/page/record.ts";
 import { TAKES } from "../../features/sound/page/takes.ts";
@@ -57,12 +57,16 @@ test("FA-E-36: Ein Takt, der einer Figur gehört, klingt nur, solange sie den Cl
   const root = new Object3D(), room = { id: "korridor", def: defOf("korridor"), world: roomOf("korridor"), drives: drivesOf("korridor") } as unknown as StageRoom;
   root.position.set(1, 0, 2);
   const clip = { on: true, time: 1.5 }, actor = ((key: string) => (key === "figur-domus-lignum-hausmeister" ? { root, clipAt: (name: string) => (name === "wischen-ruhig" ? clip : undefined) } : undefined)) as unknown as WorldContext["actor"];
-  assert.deepEqual(beatOf(room, "wischen-ruhig", actor), { turns: 0.25, at: new Vector3(1, 0, 2) });
+  assert.deepEqual(beatOf(room, "wischen-ruhig", actor), { turns: 0.25, from: 0.25, at: new Vector3(1, 0, 2) });
+  clip.time = 1 / 30;
+  const begun = beatOf(room, "wischen-ruhig", actor)!;
+  assert.ok(passed(begun.from, begun.turns, room.world.sounds["mopp-hin"]!.at![0]!), "Der erste Zug klingt, auch wenn der Clip beim ersten Blick schon ein Bild weit ist");
   clip.on = false;
   assert.equal(beatOf(room, "wischen-ruhig", actor), undefined, "er geht oder spricht");
   clip.on = true; root.visible = false;
   assert.equal(beatOf(room, "wischen-ruhig", actor), undefined, "er ist nicht zu sehen");
-  assert.deepEqual(beatOf(room, "klang-tropfen", actor), { turns: 0 }, "freie Phasen laufen weiter");
+  assert.deepEqual(beatOf(room, "klang-tropfen", actor), { turns: 0, from: 0 }, "freie Phasen laufen weiter");
+  assert.equal(beatOf(room, "wischen-ruhig", () => undefined), undefined, "Ein Graukasten wischt nicht");
 });
 
 test("FA-E-36: Ein nasser Boden gilt überall, solange er nass ist, eine Zone geht vor", () => {
