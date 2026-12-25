@@ -1,7 +1,7 @@
 // Material für alles, was im Raum steht: nimmt gebackenes Licht an (render/baked). Als Aufsatz auf eine Materialklasse,
 // damit auch MeshPhysicalNodeMaterial (Samt) ihn nutzen kann.
 import { EnvironmentNode, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Light, type Material, type Node, type NodeMaterial } from "three/webgpu";
-import { diffuseContribution, float, luminance, metalness, normalView, positionViewDirection, sheen, sheenRoughness, uniform, vec3 } from "three/tsl";
+import { diffuseContribution, float, luminance, metalness, normalView, positionViewDirection, roughness, sheen, sheenRoughness, uniform, vec3 } from "three/tsl";
 import type { BakedLight } from "../render/baked/sample.ts";
 import { answerDark } from "./night.ts";
 import { beamNode, shapeNode } from "../render/baked/shape.ts";
@@ -15,7 +15,7 @@ export type RoomLit = {
 };
 // Was three 0.188 an Lichtmodell und Kontext übergibt (nodes/functions/PhysicalLightingModel.js), die Typen kennen es nicht.
 type Tone = (radiance: Node<"vec3">) => Node<"vec3">;
-type Var = Node<"vec3"> & { addAssign(n: unknown): void; mulAssign(n: unknown): void };
+type Var = Node<"vec3"> & { assign(n: unknown): void; addAssign(n: unknown): void; mulAssign(n: unknown): void };
 type Lights = { directDiffuse: Var; directSpecular: Var; indirectDiffuse: Var };
 type Model = { indirectDiffuse(builder: Builder): void; direct(input: { lightDirection: Node; lightColor: Node; lightNode?: { light: Light }; reflectedLight: Partial<Lights> }, builder: Builder): void; totalScatteringDielectric: Node<"vec3">; sheen: boolean; sheenSpecularIndirect: Var | null };
 type Builder = { context: { irradiance: Var; ambientOcclusion: Node<"float">; reflectedLight: Lights } };
@@ -75,13 +75,21 @@ export function withBakedLight<C extends new (...args: any[]) => NodeMaterial>(B
     /** Lampen, die dieses Material nicht kennt. Steht beim Übersetzen fest, von ihrer Rechnung bleibt nur eine leere Abfrage. */
     ignores?: (light: Light) => boolean;
 
+    /** Rauheit, wie das Lichtmodell sie bekommt. three schlägt sonst die Krümmung zwischen zwei Bildpunkten auf, das zerlegt dünne Glasränder (glass.ts). */
+    ownRough: Node<"float"> | null = null;
+
     /** Nur Figuren: gemalte Verdeckung für die dunkle Lichtantwort mit Stufen (night.ts) */
     nightAo: Node<"float"> | null = null;
 
     /** Färbt die Spiegelung des Raums um (library.ts: `changing`). Nur mit gebackenem Licht. */
     mirrorTone?: Tone;
     /** Auch die Kopie zum Ausblenden (features/director/fade.ts) braucht sie. */
-    override copy(source: Material): this { super.copy(source as never); const { mirrorTone, lampAnswer, ignores } = source as this; if (ignores) this.ignores = ignores; if (mirrorTone) this.mirrorTone = mirrorTone; if ((mirrorTone || ignores) && lampAnswer) this.lampAnswer = lampAnswer; return this; }
+    override copy(source: Material): this { super.copy(source as never); const { mirrorTone, lampAnswer, ignores, ownRough } = source as this; this.ownRough = ownRough; if (ignores) this.ignores = ignores; if (mirrorTone) this.mirrorTone = mirrorTone; if ((mirrorTone || ignores) && lampAnswer) this.lampAnswer = lampAnswer; return this; }
+
+    setupVariants(builder?: unknown): void {
+      (super.setupVariants as (b?: unknown) => void).call(this, builder);
+      if (this.ownRough) (roughness as unknown as Var).assign(this.ownRough);
+    }
 
     /** Eigene Methode, damit Prüfung und Messung sie austauschen können (e2e/lamps.ts, tools/bench/hauptpass.mjs). */
     limitLamps(model: LightingModel): void { skipLamps(model); }
@@ -95,7 +103,7 @@ export function withBakedLight<C extends new (...args: any[]) => NodeMaterial>(B
       const model = (super.setupLightingModel as unknown as Setup["setupLightingModel"]).call(this, builder), { bakedNode, answer, lampAnswer, ignores } = this;
       if (answer) {
         const plain = model.indirectDiffuse.bind(model);
-        model.indirectDiffuse = (b) => { (b.context.irradiance as Var & { assign(n: unknown): void }).assign(answer(b.context.irradiance)); plain(b); };
+        model.indirectDiffuse = (b) => { b.context.irradiance.assign(answer(b.context.irradiance)); plain(b); };
       }
       if (lampAnswer) {
         const plain = model.direct.bind(model);

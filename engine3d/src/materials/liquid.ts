@@ -1,7 +1,7 @@
 // Leuchtende Flüssigkeit: Farbe und Helligkeit wie `leuchten-<farbe>` (recipes.ts), dazu langsame Schlieren im Inneren, ein
 // heller Rand an der Oberfläche, eine zweite Farbe und bei `schnitt` ein Füllstand. Alles steht je Netz in liquidState.ts
 // und ändert sich ohne neues Programm. Ein Griff ins Rauschen, wie das Rezept, das es ersetzt.
-import { Color, DoubleSide, Vector3, Vector4, WebGLCoordinateSystem, type NodeBuilder, type Object3D } from "three/webgpu";
+import { Color, DoubleSide, Vector4, WebGLCoordinateSystem, type NodeBuilder, type Object3D } from "three/webgpu";
 import { cameraPosition, cameraProjectionMatrix, faceDirection, float, Fn, max, mix, modelViewMatrix, modelWorldMatrixInverse, mrt, normalGeometry, normalView, packNormalToRGB, positionGeometry, positionView, positionViewDirection, select, smoothstep, transformNormalToView, uniform, vec3, vec4 } from "three/tsl";
 import { footprint } from "./filter.ts";
 import { readLiquid } from "./liquidState.ts";
@@ -43,9 +43,11 @@ const depthAt = Fn(([at]: [V3], { renderer }: NodeBuilder) => {
 
 /** Tiefe und Normale der Oberfläche statt der Rückwand, durch die man sie sieht. Sonst verdeckt das Gefäß sie, und auf dem Trank liegt Grieß.
  * Außerhalb des Gefäßes behält die Rückwand ihre Tiefe, sonst überdeckte sie die Vorderwand. */
-function onSurface(m: RoomMaterial, front: Side, surface: V3, normal: V3): void {
-  const open = uniform(new Vector3()).onObjectUpdate(({ object }: Update, self: { value: Vector3 }) => { self.value.copy(readLiquid(object).open); }) as unknown as V3;
-  const at = select(surface.xz.sub(open.xy).length().lessThan(open.z), modelViewMatrix.mul(vec4(surface, 1)).xyz, positionView) as V3;
+function onSurface(m: RoomMaterial, front: Side, surface: V3, normal: V3, level: V4): void {
+  const open = uniform(new Vector4()).onObjectUpdate(({ object }: Update, self: { value: Vector4 }) => { self.value.copy(readLiquid(object).open); }) as unknown as V4;
+  // Höhe der Oberfläche auf der Achse
+  const middle = level.w.sub(level.x.mul(open.x)).sub(level.z.mul(open.y)).div(level.y.max(0.2)) as F;
+  const at = select(surface.xz.sub(open.xy).length().lessThan(open.z.add(surface.y.sub(middle).mul(open.w))), modelViewMatrix.mul(vec4(surface, 1)).xyz, positionView) as V3;
   m.depthNode = depthAt(select(front, positionView, at) as V3);
   m.mrtNode = mrt({ normal: vec4(packNormalToRGB(normal), 0) });
 }
@@ -80,6 +82,6 @@ export function liquidMaterial(name: GlowName, shape: LiquidShape, glow: F): Roo
   m.aoNode = s.ao;
   const inside = cut ? depths(c, wayThrough(front, ray, surface), streak, front) : blend(c, hex(0xfff8e0), core.mul(0.1).mul(glow.clamp(0, 1)) as F).mul(core.mul(0.9).add(0.9)).mul(streak.mul(0.28).add(0.845)) as V3;
   m.emissiveNode = mix(inside, blend(c, hex(0xfff8e0), 0.14).mul(1.8), rim.mul(0.55).mul(float(RIM).div(width))).mul(glow);
-  if (cut) { m.normalNode = normal; m.maskNode = above.lessThanEqual(0); m.side = DoubleSide; onSurface(m, front, surface, normal); }
+  if (cut) { m.normalNode = normal; m.maskNode = above.lessThanEqual(0); m.side = DoubleSide; onSurface(m, front, surface, normal, level); }
   return m;
 }

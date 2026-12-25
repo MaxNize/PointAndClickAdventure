@@ -13,7 +13,7 @@ export const clamp = (t: number) => Math.min(1, Math.max(0, t));
 export const mix = (a: Tone, b: Tone, t: number): Tone => a.map((v, i) => v + (b[i] - v) * clamp(t)) as unknown as Tone;
 
 /** Standardkamera, vom Ursprung des Fensters aus gesehen (base.json) */
-const EYE: V3 = [4.5 - WINDOW.x, 3.6 - WINDOW.sill, 12.6];
+export const EYE: V3 = [4.5 - WINDOW.x, 3.6 - WINDOW.sill, 12.6];
 /** Größe in der Öffnung → Größe in der Tiefe z */
 export const scaleAt = (z: number) => (EYE[2] - z) / EYE[2];
 /** Bogenlänge `s` und Höhe auf dem Zylinder mit Halbmesser `r` */
@@ -24,23 +24,10 @@ export const seen = (x: number, y: number, z: number): V3 => bend(x * scaleAt(z)
 /** Die Kamera reicht 60 m weit und steht bis 13,7 m vor dem Fenster, deshalb endet die Kulisse hier. Die Sonne sitzt vor dem Himmel. */
 export const SKY = -45, SUNK_AT = -44.4, HORIZON = 0.66, SUN: V2 = [0.6, 0.79], STONE: V2 = [0.05, 0.6];
 
-type Palette = { haze: number; near: number; town: number; stone: number; lamp: number; lit: number; rim: number };
-const DAY: Palette = { haze: 0xf0a060, near: 0x24141c, town: 0x6e342f, stone: 0x4e262a, lamp: 0xffd890, lit: 0.12, rim: 0xffcf88 };
-const DUSK: Palette = { haze: 0x8a4648, near: 0x0f0b14, town: 0x2a1a2a, stone: 0x1c121e, lamp: 0xffc868, lit: 0.55, rim: 0xd06a50 };
-/** Farben zu einem Stand von 0 (Tag) bis `HOURS − 1` (Dämmerung) */
-export function paletteAt(hour: number): Palette {
-  const t = hour / (HOURS - 1), at = (a: number, b: number) => mix(rgb(a), rgb(b), t).reduce((sum, v) => sum * 256 + Math.round(v), 0);
-  return Object.fromEntries((Object.keys(DAY) as (keyof Palette)[]).map((k) => [k, k === "lit" ? DAY.lit + (DUSK.lit - DAY.lit) * t : at(DAY[k], DUSK[k])])) as Palette;
-}
-/** Jede spätere Landschaft steht einen Hauch weiter hinten: Verschwindet die frühere, ist sie schon da. */
-export const behind = (hour: number): number => hour * -0.08;
 /** Name des Teils: Anfang und Ende heißen, die Bilder dazwischen zählen. */
 export const hourName = (hour: number): string => (hour === 0 ? "aussicht-tag" : hour === HOURS - 1 ? "aussicht-daemmerung" : `aussicht-${hour}`);
 
-/** `back` rückt alles um so viele Meter nach hinten, das Bild in der Öffnung bleibt gleich. */
 export class Painting {
-  readonly back: number;
-  constructor(back = 0) { this.back = back; }
   points: number[] = []; colors: number[] = []; index: number[] = [];
   poly(corners: readonly V3[], paint: Tone | ((p: V3) => Tone)): void {
     const k = this.points.length / 3;
@@ -50,9 +37,6 @@ export class Painting {
     }
     for (let i = 1; i < corners.length - 1; i++) this.index.push(k, k + i, k + i + 1);
   }
-  /** Umriss in der Fensteröffnung, gegen den Uhrzeigersinn, in der Tiefe z */
-  shape(corners: readonly V2[], z: number, paint: Tone | ((p: V3) => Tone)): void { this.poly(corners.map(([x, y]) => seen(x, y, z + this.back)), paint); }
-  box(x0: number, x1: number, y0: number, y1: number, z: number, paint: Tone | ((p: V3) => Tone)): void { this.shape([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z, paint); }
   done(): BufferGeometry {
     const g = new BufferGeometry(), n = this.points.length / 3;
     g.setAttribute("position", new BufferAttribute(Float32Array.from(this.points), 3));

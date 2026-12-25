@@ -125,7 +125,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
     }
     if (look.both) m.side = DoubleSide;
     if (look.opacity) { m.transparent = true; m.opacityNode = look.opacity; m.side = DoubleSide; m.depthWrite = false; m.forceSinglePass = true; }
-    if (look.glass) { refract(m, look.glass); quiet(name, m); }
+    if (look.glass) { refract(m as RoomMaterial, look.glass, name.startsWith("glas")); quiet(name, m); }
     const mask = mirrorMask(name, { rough: m.roughnessNode as F, metal: (m.metalnessNode as F | null) ?? (float(0) as F), oil: look.mirror, wear: s.wear });
     if (mask) m.mrtNode = mrt({ normal: vec4(packNormalToRGB(normalView), mask) });
     if (lights) m.lightsNode = lights;

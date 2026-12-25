@@ -1,7 +1,7 @@
 // Klänge des Korridors: der lange Gang, die Akademie hinter den Türen, der Mopp des Hausmeisters und die Nacht vor den Fenstern.
 // Die Züge des Mopps dauern so lange wie im Clip `wischen-ruhig` (assets-src/domus-lignum-hausmeister/wischen.ts).
 import { bandNoise, between, clamp01, filter, mix, modes, puff, shape, thud, type Rng, type Take } from "../dsp.ts";
-import { click, creak, hit, type Brush } from "./hits.ts";
+import { creak, hit, type Brush } from "./hits.ts";
 import { wide } from "./journey.ts";
 import { bed, drop, loop } from "./loops.ts";
 import type { BlockSet } from "./types.ts";
@@ -80,10 +80,6 @@ export const CORRIDOR: BlockSet = {
   "lampe-brennt": loop("Öllampe: Die Flamme steht ruhig im Glas", 9, 0.006, (t, out) => {
     bed(t, out, [110, 480], 1, 7, 0.35); bed(t, out, [1500, 3600], 0.07, 4, 0.6);
     for (const at of [2.2, 5.9, 6.05]) mix(out, t.rate, puff(t.rate, t.rng, 0.02, [1400, 5200], 0.0004, 0.0025), at, 0.45, true);
-  }),
-  "lampe-geht-aus": hit("Öllampe: Rädchen dreht den Docht herunter, die Flamme zieht sich zurück", 2.1, 0.07, (b) => {
-    for (let i = 0; i < 5; i++) click(b, 0.02 + i * 0.09, 0.5, b.pick(1900, 2200), 0.005);
-    b.add(shape(bandNoise(Math.round(1.7 * b.r), b.r, b.rng, [260, 1700]), b.r, (s) => Math.min(1, s / 0.15) * clamp01((1.7 - s) / 1.4) ** 2 * (0.8 + 0.2 * Math.sin(s * 55))), 0.3, 0.5);
   }),
   "balken-setzt-sich": hit("Altes Haus bei Nacht: Ein Balken setzt sich", 1.1, 0.07, (b) => {
     creak(b, 0, b.pick(0.35, 0.6), b.pick(165, 215), 0.5, (x) => 0.03 + 0.05 * x); b.add(thud(b.r, 130, b.pick(62, 78), 0.05), b.pick(0.6, 0.75), 0.7);

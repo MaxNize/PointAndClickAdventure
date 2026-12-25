@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "splitter": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "holt": { "when": { "flag": "splitter.gereicht" } },
+        "hat": { "when": { "flag": "splitter.aufnahmepruefung" } },
+        "fasst": { "mark": "hat", "after": 0.9 },
+        "hebt": { "mark": "hat", "after": 3.2 },
+        "hell": { "mark": "hat", "after": 3.6 },
+        "dreht": { "mark": "hat", "after": 5.8 },
+        "dunkel": { "mark": "hat", "after": 12.4 },
+        "steckt": { "when": { "flag": "tag.abend" } }
+      },
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [ 6.7, 1.7, 7.6 ], "target": [ 6.5, 1.35, 3 ], "fov": 30 },
+            { "t": 9, "position": [ 6.85, 1.6, 7.15 ], "target": [ 6.5, 1.32, 3 ], "fov": 30 }
+          ]
+        },
+        { "mark": "hat", "path": [ { "t": 0, "position": [ 7.05, 1.42, 5.7 ], "target": [ 6, 1.3, 3.1 ], "fov": 28 } ] },
+        {
+          "mark": "hat", "after": 5, "sec": 6,
+          "path": [ { "t": 0, "position": [ 7.6, 1.35, 5.6 ], "target": [ 3.5, 2, 2.73 ], "fov": 42 } ]
+        },
+        { "mark": "dunkel", "after": 0.8, "sec": 4.6, "path": [ { "t": 0, "position": [ 7.3, 1.5, 6 ], "target": [ 5.5, 1.4, 2.6 ], "fov": 34 } ] }
+      ],
+      "plays": [
+        {
+          "do": "figure", "who": "cognitio-gutta-professor",
+          "points": [ [ 6.65, 2.4 ], [ 6.95, 1.18 ] ], "speed": 0.9, "go": [ [ 0.8, 2.4 ] ],
+          "clips": [ [ "reach", 2.7, 3.4 ] ]
+        },
+        {
+          "do": "figure", "who": "cognitio-gutta-professor", "mark": "holt",
+          "points": [ [ 6.95, 1.18 ], [ 6.7, 3.25 ] ], "speed": 1, "go": [ [ 1.3, 3.5 ] ], "faces": "player"
+        },
+        {
+          "do": "figure", "who": "cognitio-gutta-professor", "mark": "hat",
+          "points": [ [ 6.7, 3.25 ], [ 7.3, 2.65 ] ], "speed": 0.7, "go": [ [ 1.9, 3.2 ] ], "faces": "player"
+        },
+        {
+          "do": "figure", "who": "cognitio-gutta-professor", "mark": "dunkel",
+          "points": [ [ 7.3, 2.65 ], [ 6.65, 2.4 ] ], "speed": 0.6, "go": [ [ 1.4, 2.6 ] ], "faces": "player"
+        },
+        {
+          "do": "figure", "who": "player", "points": [ [ 5.95, 3.3 ] ], "faces": "cognitio-gutta-professor"
+        },
+        {
+          "do": "figure", "who": "player", "mark": "hat", "points": [ [ 5.95, 3.3 ] ], "go": [ [ 2.2, 2.3 ] ],
+          "turn": { "mark": "hat", "keys": [ [ 2.2, 0 ], [ 4.2, -30 ], [ 5.8, -30 ], [ 10.2, 5 ], [ 13.8, 5 ], [ 15, 0 ] ] }
+        }
+      ]
+    }
+  },
+  "gives": {
+    "splitter": {
+      "asset": "splitter", "from": "cognitio-gutta-professor", "to": "player", "hands": [ "rechts", "links" ],
+      "held": { "flag": "splitter.gereicht" }, "given": { "flag": "splitter.aufnahmepruefung" }, "stowed": { "flag": "tag.abend" },
+      "raise": { "when": { "all": [ { "flag": "szene.splitter.hebt" }, { "not": { "flag": "tag.abend" } } ] }, "to": 1.45, "ms": 1200 }
+    }
+  },
+  "signals": {
+    "splitterschein": {
+      "when": { "all": [ { "flag": "splitter.gereicht" }, { "not": { "flag": "tag.abend" } } ] },
+      "drives": [
+        { "do": "light", "light": "splitterschein", "ms": 900, "offMs": 800 },
+        { "do": "glow", "node": "part:leuchten-rechts", "on": 1.5, "off": 0.9, "ms": 2200 },
+        { "do": "glow", "node": "part:glimmen-rechts", "on": 0.8, "off": 0.35, "ms": 2200 },
+        { "do": "glow", "node": "pivot:klaerwasser-trank", "on": 0.14, "off": 0.5, "ms": 1600 },
+        { "do": "glow", "node": "pivot:bindeleim-trank", "on": 0.2, "off": 0.5, "ms": 1600 }
+      ]
+    },
+    "splitterstrahl": {
+      "when": { "all": [ { "flag": "szene.splitter.hell" }, { "not": { "flag": "szene.splitter.dunkel" } } ] },
+      "drives": [
+        { "do": "light", "light": "splitterstrahl", "ms": 1600, "offMs": 1800 },
+        { "do": "glow", "node": "part:leuchten-links", "on": 1.4, "off": 0.9, "ms": 2600 },
+        { "do": "glow", "node": "part:glimmen-links", "on": 0.7, "off": 0.35, "ms": 2600 }
+      ]
+    }
+  }
+}

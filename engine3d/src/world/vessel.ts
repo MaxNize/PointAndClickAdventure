@@ -16,6 +16,15 @@ export function vesselRadius(g: BufferGeometry, [x, z]: readonly [number, number
   return (y) => { const r = rows[Math.min(ROWS - 1, Math.max(0, Math.floor(((y - min.y) / high) * ROWS)))]!; return Number.isFinite(r) ? r : 0; };
 }
 
+/** Höhe, über die `widening` mittelt, in Metern. So weit steigt eine schwappende Oberfläche etwa. */
+const REACH = 0.016;
+/** Um wie viel das Gefäß je Meter Höhe weiter wird. Schwappt der Inhalt, steht er auf einer Seite im weiteren Teil: Mit dem Radius der Mitte
+ * endete die Oberfläche dort zu früh, und an der falschen Grenze zog die Verdeckung eine dunkle Linie. */
+export function widening(wide: (y: number) => number, y: number): number {
+  const below = wide(y - REACH), above = wide(y + REACH);
+  return below > 0 && above > 0 ? (above - below) / (2 * REACH) : 0;
+}
+
 /** Kleinster Abstand der Schnittlinie von Dreieck und Höhe zur Achse. */
 function crossing(corners: readonly (readonly [number, number, number])[], y: number): number {
   const ends: [number, number][] = [];
