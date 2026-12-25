@@ -145,6 +145,14 @@ Schritt `room3d`, Regeln in [effekte.md](effekte.md).
 | `liquid.node-missing` | Knoten der Flüssigkeit gibt es nicht |
 | `liquid.second-missing` | Mischen ohne zweite Farbe |
 
+## Prüfung: Szene
+
+Schritt `room3d`, Regeln in [szene.md](szene.md).
+
+| Code | Bedeutung |
+|---|---|
+| `scene.camera-missing` | Die Ansicht gibt es im Raum nicht |
+
 ## Kommt noch
 
 Diese Codes gibt es noch nicht. Der Test meldet, wenn einer im Quelltext auftaucht: Dann zieht er in seinen Abschnitt um.
@@ -155,5 +163,5 @@ Diese Codes gibt es noch nicht. Der Test meldet, wenn einer im Quelltext auftauc
 | `prop3d.asset-missing`, `prop3d.not-a-prop`, `prop3d.interactive` | [Requisite](requisite.md) |
 | `item3d.asset-missing` | [Gegenstand](gegenstand.md#kommt-noch) |
 | `camera.dialog-missing`, `camera.blocked`, `camera.axis` | [Kamera](kamera.md#kommt-noch) |
-| `scene.unknown`, `scene.camera-missing`, `scene.mark-missing`, `scene.speaker-missing` | [Zwischensequenz](szene.md#kommt-noch) |
+| `scene.unknown`, `scene.mark-missing`, `scene.speaker-missing` | [Zwischensequenz](szene.md#kommt-noch) |
 | `light.off-target` | [Licht](licht.md#kommt-noch) |
