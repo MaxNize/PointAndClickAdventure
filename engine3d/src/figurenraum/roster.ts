@@ -1,4 +1,5 @@
 // Welche Figuren es gibt, wie sie und ihre Bewegungen auf Deutsch heißen und wer daneben steht. Ohne Browser.
+import { fineOf } from "../../assets-src/kit/figur/limits.ts";
 import type { FigureSpec } from "../world/characterRig.ts";
 import type { Delivery } from "./lieferung.ts";
 
@@ -7,6 +8,7 @@ export type Entry = {
   /** Eindeutig auf der Seite, steht in der Adresse */ key: string;
   name: string;
   /** Adresse der gebauten GLB */ glb: string;
+  /** Adresse der feinen Fassung, wenn es eine gibt */ fine?: string;
   spec: FigureSpec;
   /** Lauftempo in m/s */ speed: number;
   delivered?: boolean;
@@ -25,7 +27,7 @@ export const clipName = (clip: string) => CLIPS[clip] ?? (clip.charAt(0).toUpper
 export function stockEntries(specs: ReadonlyMap<string, FigureSpec>, characters: ReadonlyMap<string, Character>, built: readonly string[]): Entry[] {
   return [...specs].filter(([id]) => built.includes(id)).map(([id, spec]) => {
     const own = characters.get(id);
-    return { key: id, name: own?.name ?? clipName(id), glb: `/${id}.glb`, spec, speed: own ? own.speed * METERS_PER_UNIT : SPEED };
+    return { key: id, name: own?.name ?? clipName(id), glb: `/${id}.glb`, ...(built.includes(fineOf(id)) && { fine: `/${fineOf(id)}.glb` }), spec, speed: own ? own.speed * METERS_PER_UNIT : SPEED };
   }).sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
 
@@ -34,10 +36,15 @@ export function withDeliveries(entries: readonly Entry[], deliveries: readonly D
   const fresh = deliveries.flatMap(({ id, name, figure }): Entry[] => {
     if (!figure) return [];
     const known = entries.find((e) => e.key === id);
-    return [{ key: PREFIX + id, name: `${name} (deine Datei)`, glb: figure.glb, spec: figure.spec, speed: known?.speed ?? SPEED, delivered: true }];
+    return [{ key: PREFIX + id, name: `${name} (deine Datei)`, glb: figure.glb, ...(figure.fine && { fine: figure.fine }), spec: figure.spec, speed: known?.speed ?? SPEED, delivered: true }];
   });
   return [...fresh, ...entries.filter((e) => !fresh.some((f) => f.key === e.key))];
 }
+
+/** Schlüssel der feinen Fassung in der Vorstellung. Das Zeichen kommt in keiner Adresse vor, wählen lässt sie sich so nicht. */
+export const fineKey = (key: string) => `${key}#fein`;
+/** Was für eine Figur zu laden ist: die normale Fassung und, wenn es sie gibt, die feine */
+export const versionsOf = (entry: Entry): Entry[] => [entry, ...(entry.fine ? [{ ...entry, key: fineKey(entry.key), glb: entry.fine }] : [])];
 
 /** War das eine Lieferung? Nach dem Neuladen ist sie weg, das soll die Seite sagen können. */
 export const wasDelivered = (key: string) => key.startsWith(PREFIX);

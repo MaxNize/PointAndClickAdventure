@@ -2,7 +2,7 @@
 // der sie prüft und baut, und macht aus der Antwort Ampel und Meldungen, die ohne Technikwissen helfen.
 import type { FigureSpec } from "../world/characterRig.ts";
 import { belongs, MAX_BYTES, pathOf } from "./lieferungDateien.ts";
-import { messageFor, type Message } from "./lieferungTexte.ts";
+import { hintFor, messageFor, type Hint, type Message } from "./lieferungTexte.ts";
 
 export { droppedFiles } from "./lieferungDateien.ts";
 
@@ -10,20 +10,24 @@ export type Delivery = {
   id: string; name: string;
   verdict: "gruen" | "gelb" | "rot";
   messages: Message[];
+  /** Nur zu wissen, die Ampel bleibt davon, wie sie ist */
+  hints: Hint[];
   /** Fehlt bei Rot, wenn nichts zu zeigen ist. */
-  figure?: { glb: string; spec: FigureSpec };
+  figure?: { glb: string; /** Feine Fassung, wenn eine dabei und zu gebrauchen ist */ fine?: string; spec: FigureSpec };
 };
 
 /** Eine Figur in der Antwort des Servers. Meldungen im Original: `<code>: <text>` oder nur Text. */
-export type Checked = { id: string; name: string; light: "grün" | "gelb" | "rot"; errors: string[]; warnings: string[]; spec?: FigureSpec; glb?: string };
+export type Checked = { id: string; name: string; light: "grün" | "gelb" | "rot"; errors: string[]; warnings: string[]; /** Fehlt in Ergebnissen aus der Zeit davor */ hints?: string[]; spec?: FigureSpec; glb?: string; fine?: string };
 export type Answer = { figures: Checked[] } | { error: string };
 
 const SERVICE = "/__figurenraum/lieferung", VERDICT = { grün: "gruen", gelb: "gelb", rot: "rot" } as const;
 
-const trouble = (error: string): Delivery[] => [{ id: "", name: "Lieferung", verdict: "rot", messages: [messageFor(error)] }];
-const deliveryOf = ({ id, name, light, errors, warnings, spec, glb }: Checked): Delivery => ({
-  id, name: name || "Lieferung", verdict: VERDICT[light], messages: [...errors, ...warnings].map(messageFor),
-  ...(spec && glb ? { figure: { glb, spec } } : {}),
+const trouble = (error: string): Delivery[] => [{ id: "", name: "Lieferung", verdict: "rot", messages: [messageFor(error)], hints: [] }];
+/** Was an beiden Fassungen gleich ist, etwa an ihren gemeinsamen Bewegungen, steht nur einmal da: Zu ändern ist es auch nur einmal, in der normalen. */
+const once = (raw: readonly string[]) => raw.filter((m) => { const plain = m.replace(/^([a-z.-]+: )?feine Fassung: /, "$1"); return plain === m || !raw.includes(plain); });
+const deliveryOf = ({ id, name, light, errors, warnings, hints = [], spec, glb, fine }: Checked): Delivery => ({
+  id, name: name || "Lieferung", verdict: VERDICT[light], messages: once([...errors, ...warnings]).map(messageFor), hints: hints.map(hintFor),
+  ...(spec && glb ? { figure: { glb, ...(fine && { fine }), spec } } : {}),
 });
 
 /** Fragt den Server. Auch wenn er schweigt oder ablehnt, kommt eine Meldung zurück, nie eine Ausnahme. */
