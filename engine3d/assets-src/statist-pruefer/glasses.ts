@@ -39,6 +39,6 @@ export function buildGlasses(eye: Vector3, paint: { wire: RGB; glass: RGB }): { 
   }
   // Steg im flachen Bogen, frei über der Nase
   const inner = LENS.w * c, half = eye.x - inner;
-  frame.tube(22, 6, (t) => { const k = t * 2 - 1; return v3(k * half, eye.y + LENS.up + mix(0.0088, 0.0048, k * k), eye.z + LENS.ahead + LENS.w * s + 0.0052 * (1 - k * k)); }, (t) => 0.00115 + 0.0003 * Math.sin(Math.PI * t), { length: 0.05 });
+  frame.tube(22, 6, (t) => { const k = t * 2 - 1; return v3(k * half, eye.y + LENS.up + mix(0.0088, 0.0048, k * k), eye.z + LENS.ahead + LENS.w * s + 0.0125 * (1 - k * k)); }, (t) => 0.00115 + 0.0003 * Math.sin(Math.PI * t), { length: 0.05 });
   return { frame, lenses };
 }

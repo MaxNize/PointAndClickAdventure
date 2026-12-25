@@ -12,6 +12,8 @@ const LOW = BELT.low + 0.006;
 /** Seitennaht von der Achsel bis unter den Gürtel */
 const sideSeam = (t: number) => v3(mix(PIT.x, 0.0995, t), mix(PIT.y, LOW, t), PIT.z);
 
+/** Am Armloch taucht der Rumpf unter die Kappnaht des Ärmels */
+const sunk = (d: number): number => -0.002 * smooth(0.012, 0.004, d);
 /** Anteil der Bahn, der unter der Nachbarbahn liegt */
 const UNDER = 0.035;
 /** Vorderteil rechts: links die vordere Kante, rechts Armloch und Seitennaht, oben die Schulternaht */
@@ -21,8 +23,9 @@ const frontAt: Surface = (a, w) => {
   const guide = left.clone().lerp(right, u), bow = Math.sin(Math.PI * u) * smooth(0, 0.3, v);
   // Zwischen Kante und Seite läuft die Bahn um den Rumpf, nicht quer hindurch
   guide.z += bow * 0.024;
-  guide.z -= 0.009 * over + (v > arm ? 0.009 * beside : 0); guide.x -= v > arm ? 0 : 0.004 * beside;
-  return dressed(guide, Math.min(v * 0.33, (1 - u) * 0.09 + (v < arm ? 0 : 0.004)), -0.002 * smooth(0, 0.5, Math.max(over, v > arm ? beside : 0)));
+  const low = smooth(arm, arm + 0.07, v);
+  guide.z -= 0.009 * over + 0.009 * beside * low; guide.x -= 0.004 * beside * (1 - low);
+  return dressed(guide, Math.min(v * 0.33, mix(1, (1 - u) * 0.09 + 0.004, low)), sunk((1 - u) * 0.09) * (1 - low) - 0.002 * smooth(0, 0.5, Math.max(over, beside * low)));
 };
 const backAt: Surface = (a, v) => {
   const u = eased(a), arm = 0.36, side = (sign: number) => { const p = v < arm ? armhole(0.25 + 0.5 * (v / arm)) : sideSeam((v - arm) / (1 - arm)); return p.setX(p.x * sign); };
@@ -31,7 +34,7 @@ const backAt: Surface = (a, v) => {
   const top = Math.abs(x) > 0.44 ? v3(x * TIP.x, mix(1.4895, TIP.y, (Math.abs(x) - 0.44) / 0.56), mix(-0.012, TIP.z, (Math.abs(x) - 0.44) / 0.56)) : v3(x * TIP.x, 1.4895, -0.012 - 0.036 * Math.sqrt(Math.max(0, 1 - (x / 0.44) ** 2)));
   guide.z -= 0.075 * (1 - x * x) * smooth(0, 0.35, v);
   const p = top.lerp(guide, smooth(0, 0.42, v));
-  return dressed(p, Math.min(v * 0.33, (1 - Math.abs(x)) * 0.1));
+  return dressed(p, Math.min(v * 0.33, mix(1, (1 - Math.abs(x)) * 0.1, smooth(arm, arm + 0.07, v))), sunk((1 - Math.abs(x)) * 0.1) * smooth(arm + 0.07, arm, v));
 };
 /** Legt einen Punkt auf den Rumpf und gibt ihm Falten. `seam`: Abstand zur nächsten Naht, `lift`: Meter nach außen */
 function dressed(guide: Vector3, seam: number, lift = 0): Vector3 {

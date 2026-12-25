@@ -37,7 +37,7 @@ export const TIP = v3(0.1105, 1.4715, -0.005), PIT = v3(0.0985, 1.367, -0.003);
 /** Armloch: 0 vorn, 0,25 Schulterpunkt, 0,5 hinten, 0,75 Achsel */
 export function armhole(t: number): Vector3 {
   const a = t * Math.PI * 2, s = Math.sin(a), c = Math.cos(a), y = s > 0 ? mix(1.418, TIP.y, s) : mix(1.418, PIT.y, -s), z = c > 0 ? 0.0405 * c - 0.003 : 0.0435 * c - 0.003;
-  return v3(mix(PIT.x, TIP.x, 0.5 + 0.5 * s) - 0.0055 * Math.abs(c) ** 1.5, y, z * (s < 0 ? 0.92 : 1));
+  return v3(mix(PIT.x, TIP.x, 0.5 + 0.5 * s) - 0.0055 * Math.abs(c) ** 1.5, y, z * (1 - 0.08 * smooth(0, 0.7, -s)));
 }
 
 /** Rücken einer Rohrfalte bei ganzen Zahlen, dazwischen ein enges Tal. −0,6 bis 0,4 */

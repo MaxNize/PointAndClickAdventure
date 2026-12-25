@@ -5,7 +5,7 @@ import type { Source } from "../kit/import/read.ts";
 import type { Net } from "../kit/figur/mesh.ts";
 import { noise3 } from "../kit/figur/random.ts";
 import { keyed, mix, smooth, v3, wrap, type Surface } from "../kit/figur/shape.ts";
-import { armhole, groove, mirrored, onTrunk } from "./cut.ts";
+import { armhole, bodiceFolds, groove, mirrored, onTrunk } from "./cut.ts";
 import type { Sewing } from "./sewing.ts";
 
 export type Side = "l" | "r";
@@ -37,12 +37,12 @@ function around(arm: Arm, side: Side, turn: number, t: number, lift = 0): Vector
   return arm.at(t).addScaledVector(x, s * r).addScaledVector(z, c * r);
 }
 /** Bis hierher läuft die Kugel des Ärmels, dann der Arm */
-const HEAD = 0.42, TUCK = 0.025;
+const HEAD = 0.42, TUCK = 0.048, /** So hoch liegt sie auf, in Metern */ LAP = 0.0013;
 function sleeveAt(arm: Arm, side: Side): Surface {
   return (u, v) => {
-    // Der Anfang steckt unter dem Rumpf, damit die Naht in keiner Haltung aufklafft
+    // Die Naht liegt wie eine Kappnaht auf dem Rumpf, damit sie in keiner Haltung aufklafft
     const turn = u * Math.PI * 2, hidden = Math.max(0, TUCK - v) / TUCK, t = (Math.max(0, v - TUCK) / (1 - TUCK)) * CUFF.to;
-    if (hidden) { const p = armhole(turn / (Math.PI * 2)); return onTrunk(p.addScaledVector(v3(0.055, 1.42, p.z).sub(p).normalize(), 0.011 * hidden + 0.001), -0.0034); }
+    if (hidden) { const p = armhole(turn / (Math.PI * 2)); p.addScaledVector(v3(0.055, 1.42, p.z).sub(p).normalize(), 0.0075 * hidden); return onTrunk(p, bodiceFolds(p) + LAP - (LAP + 0.0022) * smooth(0.45, 1, hidden)); }
     if (t >= HEAD) return around(arm, side, turn, t);
     // Vom Armloch im Bogen über die Schulter
     const k = t / HEAD, out = 0.5 + 0.5 * Math.sin(turn), from = armhole(turn / (Math.PI * 2)), to = around(arm, side, turn, HEAD), next = around(arm, side, turn, HEAD + 0.02);
@@ -50,7 +50,7 @@ function sleeveAt(arm: Arm, side: Side): Surface {
     const p = from.clone().multiplyScalar(2 * k3 - 3 * k2 + 1).addScaledVector(leave, k3 - 2 * k2 + k).addScaledVector(to, 3 * k2 - 2 * k3).addScaledVector(arrive, k3 - k2);
     // Naht: Der Ärmel steht einen Hauch über dem Rumpf, danach eingehaltene Weite
     const normal = p.clone().sub(v3(0.07, 1.4, -0.002)).normalize(), ease = 0.0011 * Math.exp(-(((k - 0.2) / 0.13) ** 2)) * (1 + 0.85 * Math.cos(turn * 11)) * smooth(0.35, 0.8, out);
-    return p.addScaledVector(normal, 0.0013 * smooth(0, 0.06, k) * smooth(0.5, 0.15, k) + groove(k * 0.1) * 0.55 + ease);
+    return p.addScaledVector(normal, LAP * smooth(0.5, 0.15, k) + ease * smooth(0, 0.1, k));
   };
 }
 
