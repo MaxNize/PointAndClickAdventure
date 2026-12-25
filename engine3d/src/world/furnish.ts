@@ -4,6 +4,7 @@ import { calmMotion } from "../app/motion.ts";
 import { fullName, type LoadedAsset } from "./assets.ts";
 import { holdGeometry } from "./freeRoom.ts";
 import { asTarget, type GreyAsset } from "./greyAsset.ts";
+import { orderGlass } from "./glassOrder.ts";
 import { createLiquid, type Liquid } from "./liquids.ts";
 import type { Room3D } from "./schema.ts";
 import type { Seat } from "./seats.ts";
@@ -14,7 +15,10 @@ export const noFurnishings = (): Furnishings => ({ greys: [], liquids: [], held:
 
 /** Flüssigkeiten in einem gebauten Asset, vor `furnish`. Ein gemeinsames Asset kann jeder seiner Räume nennen. */
 export function pour(asset: LoadedAsset, tellers: Iterable<Room3D>, into: Furnishings): void {
-  for (const w of tellers) for (const [name, def] of Object.entries(w.liquids)) if (asset.node(def.node)) into.liquids.push({ room: w.id, name, liquid: createLiquid(asset.root, def, { calm: calmMotion }) });
+  for (const w of tellers) for (const [name, def] of Object.entries(w.liquids)) if (asset.node(def.node)) {
+    orderGlass(asset.root);
+    into.liquids.push({ room: w.id, name, liquid: createLiquid(asset.root, def, { calm: calmMotion }) });
+  }
 }
 
 export function furnish(asset: LoadedAsset, seat: Seat, into: Furnishings): void {
