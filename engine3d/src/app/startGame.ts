@@ -25,7 +25,7 @@ import { createWarmup } from "../world/warmup.ts";
 import { warmPass } from "../world/warmPass.ts";
 import { visibleMeshes } from "../ui/hover/parts.ts";
 import { warmUp } from "../ui/warmUp.ts";
-import { watchCanvasSize } from "./canvasSize.ts";
+import { createAfterBook } from "./afterBook.ts"; import { watchCanvasSize } from "./canvasSize.ts";
 import type { GameContent } from "./content.ts";
 import { keepDisplay } from "./displayStore.ts";
 import { keepPlayerDressed } from "./dressPlayer.ts";
@@ -121,8 +121,8 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     actors.reset(room, { player: true });
     actors.refresh();
   });
-  const sync = () => stage.sync(runtime.state);
-  (["flagChanged", "inventoryChanged"] as const).forEach((change) => runtime.events.on(change, sync));
+  const sync = () => stage.sync(runtime.state), afterBook = createAfterBook(host, sync);
+  (["flagChanged", "inventoryChanged"] as const).forEach((change) => runtime.events.on(change, afterBook.changed));
   stage.marks.onChange(() => { sync(); actors.refresh(); });
   // Raumteile dürfen auf eine laufende Zwischensequenz hören (`szene.<id>`), z. B. die Sitze beim Applaus. Ist sie übersprungen, steht am Ziel, was unterwegs ist, wie nach dem Laden (docs/vertrag/laufwerk.md).
   runtime.events.on("cutsceneStarted", sync);
@@ -163,7 +163,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     time += dtSec;
     transit.update(dtSec);
     actors.update(dtSec);
-    stage.update(dtSec, time);
+    afterBook.update(dtSec); stage.update(dtSec, time);
     if (!transit.active) view.follow(goal());
     view.update(dtSec);
     transit.applyCamera();

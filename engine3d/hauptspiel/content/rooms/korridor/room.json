@@ -80,8 +80,7 @@
             "else": [
               { "type": "setFlag", "flag": "rezeptbuch.gereicht" },
               { "type": "startDialog", "dialog": "gutta-rezeptbuch" },
-              { "type": "setFlag", "flag": "rezeptbuch.erhalten" },
-              { "type": "startDialog", "dialog": "gutta-rezepte" }
+              { "type": "setFlag", "flag": "rezeptbuch.erhalten" }
             ]
           }
         ]

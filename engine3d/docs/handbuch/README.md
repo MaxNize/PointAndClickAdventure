@@ -68,6 +68,7 @@ Drei Dinge sind anders, als man es von 3D-Spielen kennt:
 | einen Raum anlegen | [Einen Raum bauen](10-raum-bauen.md), Felder im [Vertrag](../vertrag/raum.md) |
 | ein Möbel oder eine Maschine bauen | [Assets bauen](../assets-bauen.md), Regeln im [Vertrag](../vertrag/asset.md) |
 | ein Material wählen | [Materialien](../assets-materialien.md), Regeln im [Vertrag](../vertrag/material.md) |
+| ein Rezept anlegen | [Ein Rezept anlegen](12-rezept.md) |
 | einen Gegenstand fürs Inventar bauen | [Vertrag für Gegenstände](../vertrag/gegenstand.md) |
 | etwas im Raum bewegen oder leuchten lassen | [Zustände und Bewegung](../vertrag/raum.md#zustände-und-bewegung) |
 | Licht setzen | [Licht und Bild](../licht-und-bild.md), Regeln im [Vertrag](../vertrag/licht.md) |

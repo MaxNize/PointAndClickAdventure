@@ -7,18 +7,28 @@
     ]
   },
   "liquids": {
-    "klaerwasser": { "node": "pivot:klaerwasser-trank", "shape": "schnitt", "fill": 0.42, "slosh": { "hz": 1.7, "damping": 0.09, "max": 17 } },
-    "bindeleim": { "node": "pivot:bindeleim-trank", "shape": "schnitt", "fill": 0.4, "slosh": { "hz": 1.1, "damping": 0.38, "max": 9 } }
+    "klaerwasser": { "node": "pivot:klaerwasser-trank", "shape": "schnitt", "fill": 0, "second": "leuchten-eis", "slosh": { "hz": 1.7, "damping": 0.09, "max": 17 } },
+    "bindeleim": { "node": "pivot:bindeleim-trank", "shape": "schnitt", "fill": 0, "second": "leuchten-glut", "slosh": { "hz": 1.1, "damping": 0.38, "max": 9 } }
   },
   "signals": {
-    "klaerwasser-schwappt": {
+    "klaerwasser-fuellt": {
       "when": { "hasItem": "klaerwasser" },
       "drives": [
-        { "do": "liquid", "liquid": "klaerwasser", "fill": 0.36, "ms": 900 },
-        { "do": "liquid", "liquid": "klaerwasser", "stir": 1, "ms": 300, "forMs": 2600 }
+        { "do": "liquid", "liquid": "klaerwasser", "fill": 0.42, "ms": 2200 },
+        { "do": "liquid", "liquid": "klaerwasser", "mix": 1, "ms": 100, "offMs": 1900, "forMs": 1500 },
+        { "do": "liquid", "liquid": "klaerwasser", "stir": 1, "ms": 200, "offMs": 1500, "forMs": 3000 },
+        { "do": "mood", "mood": "angehaltener-atem", "ms": 700, "offMs": 1900, "forMs": 2600 }
       ]
     },
-    "bindeleim-schwappt": { "when": { "hasItem": "bindeleim" }, "drives": [ { "do": "liquid", "liquid": "bindeleim", "fill": 0.35, "ms": 1400 } ] },
+    "bindeleim-fuellt": {
+      "when": { "hasItem": "bindeleim" },
+      "drives": [
+        { "do": "liquid", "liquid": "bindeleim", "fill": 0.4, "ms": 3000 },
+        { "do": "liquid", "liquid": "bindeleim", "mix": 1, "ms": 100, "offMs": 2200, "forMs": 1900 },
+        { "do": "liquid", "liquid": "bindeleim", "stir": 0.5, "ms": 200, "offMs": 1500, "forMs": 3600 },
+        { "do": "mood", "mood": "angehaltener-atem", "ms": 700, "offMs": 1900, "forMs": 3200 }
+      ]
+    },
     "stimmung-2": {
       "when": {
         "all": [
