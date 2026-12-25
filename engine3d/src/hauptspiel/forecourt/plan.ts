@@ -41,8 +41,10 @@ export function tuftAt(x: number, z: number): number {
   return smooth(-24, -12, x) * smooth(-7, -3, z) * smooth(9, 6, z) * edge * Math.max(clump, 0.55 * smooth(0, -1.6, z)) * 0.27;
 }
 
+/** Ab diesem Abstand (m) weicht das Gras der Fahrt nicht mehr aus. */
+export const CLEAR = 1.2;
 /** Höhe des Grases (m). Es reicht nie über die Kante des Kamms, sonst verriete es unter dem Zitat die Größe. Entlang der Fahrt weicht es aus. */
 export function turfAt(x: number, z: number, aside: number): number {
   const below = -heightAt(x, z) - Math.max(0, z - 3) * 0.0065, patch = 0.72 + 0.28 * wave(x, z, 4.6) + 0.12 * wave(x, z, 1.7);
-  return Math.max(0.045, clamp(below * 0.94, 0, 0.74 * patch) * smooth(-1.5, 0.3, aside) * (0.5 + 0.5 * smooth(0.35, 1.2, aside)));
+  return Math.max(0.045, clamp(below * 0.94, 0, 0.74 * patch) * smooth(-1.5, 0.3, aside) * (0.5 + 0.5 * smooth(0.35, CLEAR, aside)));
 }
