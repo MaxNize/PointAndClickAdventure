@@ -3,11 +3,11 @@
 import { Matrix4, Triangle, Vector3 } from "three";
 import type { Source, SourcePart } from "../import/read.ts";
 import type { Surface } from "./shape.ts";
-import { joint } from "./limbs.ts";
+import { joint, SIDES, type Side } from "./limbs.ts";
 import { createSleeve, outsideOf } from "./touch.ts";
 import type { Skin } from "./weights.ts";
 
-export type Pierced = { /** So weit liegt der ärgste Punkt vor dem Tuch, in Metern */ depth: number; /** Punkte, die mehr als 2 mm davor liegen */ count: number; /** Länge des Saums gegen die Ruhe */ hem: number };
+export type Pierced = { /** So weit liegt der ärgste Punkt vor dem Tuch, in Metern */ depth: number; /** Punkte, die mehr als 2 mm davor liegen */ count: number; /** Länge des Saums gegen die Ruhe */ hem: number; /** So hoch steht das Tuch einer Seite über der höchsten Stelle ihres Arms, in Metern */ above: number };
 const SEEN = 0.002, GRID = [80, 16] as const;
 
 /** Tuch als Raster mit Gewichten. Gibt je Haltung die Punkte in Weltmaßen */
@@ -16,7 +16,9 @@ function createSheet({ bones, inverses }: Pick<Source, "bones" | "inverses">, su
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * w + i; faces.push(a, a + w, a + 1, a + 1, a + w, a + w + 1); }
   const hem = (at: ArrayLike<number>) => { let s = 0; for (let i = nv * w; i < nv * w + nu; i++) s += Math.hypot(at[i * 3]! - at[i * 3 + 3]!, at[i * 3 + 1]! - at[i * 3 + 4]!, at[i * 3 + 2]! - at[i * 3 + 5]!); return s; };
   const still = hem(rest.flatMap((p) => p.toArray()));
-  return { faces, hem: (at: ArrayLike<number>) => hem(at) / still, pose(): Float64Array {
+  /** Höchster Punkt der unteren Hälfte des Tuchs auf einer Seite. Die Figur steht dabei am Ursprung */
+  const top = (at: ArrayLike<number>, side: Side) => rest.reduce((m, p, i) => (i >= (nv / 2) * w && p.x * (side === "l" ? -1 : 1) > 0.05 ? Math.max(m, at[i * 3 + 1]!) : m), -Infinity);
+  return { faces, top, hem: (at: ArrayLike<number>) => hem(at) / still, pose(): Float64Array {
     const place = new Map(used.map((b) => [b, new Matrix4().multiplyMatrices(bones[b]!.matrixWorld, inverses[b]!)])), at = new Float64Array(rest.length * 3);
     rest.forEach((p, i) => { for (const [b, share] of bound[i]!) { q.copy(p).applyMatrix4(place.get(b)!); at[i * 3]! += q.x * share; at[i * 3 + 1]! += q.y * share; at[i * 3 + 2]! += q.z * share; } });
     return at;
@@ -34,7 +36,7 @@ function farFrom(at: ArrayLike<number>, faces: readonly number[], p: Vector3): n
 export function createPierce(source: Pick<Source, "bones" | "inverses">, sleeve: SourcePart, surface: Surface, skin: Skin, every = 2): () => Pierced {
   const sheet = createSheet(source, surface, skin), read = createSleeve(source, sleeve, every, true), at = (name: string) => joint(source, name).getWorldPosition(new Vector3());
   return () => {
-    const cloth = sheet.pose(), far = outsideOf(cloth, sheet.faces, read(), at("chest").lerp(at("neck"), 0.5)).map(({ p }) => farFrom(cloth, sheet.faces, p));
-    return { depth: Math.max(0, ...far), count: far.filter((d) => d > SEEN).length, hem: sheet.hem(cloth) };
+    const cloth = sheet.pose(), sleeves = read(), far = outsideOf(cloth, sheet.faces, sleeves, at("chest").lerp(at("neck"), 0.5)).map(({ p }) => farFrom(cloth, sheet.faces, p));
+    return { depth: Math.max(0, ...far), count: far.filter((d) => d > SEEN).length, hem: sheet.hem(cloth), above: Math.max(...SIDES.map((s) => sheet.top(cloth, s) - Math.max(...Object.values(sleeves.arms[s]).map((p) => p.y)))) };
   };
 }

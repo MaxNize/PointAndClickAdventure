@@ -62,7 +62,7 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `density.ts` | kürzt je Teil (`thinned`), bricht über der Grenze ab (`counted`) |
 | `smile.ts` | [lächelnde Augen](#lächelnde-augen): Bogen und seine Spuren |
 | `wrap.ts` | [Umhang](#umhang) über bewegten Armen: Gewichte (`wrapSkin`) und Spuren für jeden Clip (`withWrap`) |
-| `drape.ts`, `limbs.ts`, `touch.ts` | darunter: Ruhelage des Tuchs, Arme und Rumpf als Hindernis, Berührung mit dem Ärmel |
+| `drape.ts`, `limbs.ts`, `touch.ts`, `follow.ts` | darunter: Ruhelage des Tuchs, Arme und Rumpf als Hindernis, Berührung mit dem Ärmel, beste Folge durch einen Clip |
 | `pierce.ts` | misst für Tests, ob ein Ärmel durch das Tuch sticht (`createPierce`) |
 | `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
 
@@ -118,9 +118,10 @@ So bekommt es die nächste Figur mit Umhang:
 4. Ein Test wie `capeMotion.test.ts`. Er misst, wie weit Punkte des Ärmels vor dem Tuch liegen.
 
 - **Kein Stoff hängt mit Gewichten am Arm.** Zwei weit verdrehte Knochen mischen sich zu einem Wulst, der Saum schrumpft.
-- **Die Arme fahren beim Rechnen in kleinen Schritten aus der Ruhe in ihre Haltung** und nehmen das Tuch mit. Dieselbe Haltung ergibt so immer dieselbe Lage, und Schleifen schließen sich.
+- **Die Arme fahren beim Rechnen in kleinen Schritten aus der Ruhe in ihre Haltung** und nehmen das Tuch mit. Fährt eine Hand schnell unter dem Saum hervor, gibt es oft zwei gültige Lagen. Dann wählt `follow.ts` die Folge, bei der am wenigsten Ärmel durchkommt.
 - **Hängende Arme bewegen das Tuch nicht.** Dort bleibt der Entwurf, wie er ist.
-- Der Umhang wird mit abgespreiztem Arm breiter: `maxWidth` in den Angaben nachziehen.
+- **Offen:** Haarspitzen, die auf dem Umhang liegen, folgen dem gehobenen Tuch nicht und können darin verschwinden.
+- Danach `npm run check -- figuren`: Der Umhang ändert die Breite, `maxWidth` muss noch stimmen.
 
 ## Was das Modell mitbringen muss
 

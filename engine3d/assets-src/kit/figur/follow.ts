@@ -13,8 +13,9 @@ export type Tailor = {
 const DEG = Math.PI / 180;
 /** Bilder je Sekunde in schneller und in ruhiger Bewegung, und ab welcher Drehung eines Arms sie schnell ist */
 const FPS = { fast: 45, calm: 10 }, CALM = 1.5 * DEG;
-/** Ab diesem Winkel sind zwei Lagen verschieden. Was ein Sprung um ein Bogenmaß kostet, in Punkten vor dem Tuch */
-const APART = 2 * DEG, LEAP = 6;
+/** Ab diesem Winkel sind zwei Lagen verschieden. Was ein Bogenmaß kostet, in Punkten vor dem Tuch: als Sprung zum nächsten Bild, und als
+ *  Abstand von der Lage aus der Ruhe. Ohne den zweiten bliebe das Tuch in der Luft stehen, wenn der Arm längst wieder hängt. */
+const APART = 2 * DEG, LEAP = 6, DRIFT = 2;
 /** Drehen sich die Bahnen von Bild zu Bild weiter, stehen dort und so viele Bilder davor und danach andere Lagen zur Wahl */
 const RESTLESS = 7 * DEG, AROUND = 16;
 
@@ -59,7 +60,7 @@ export function chosen(times: readonly number[], tailor: Tailor, show: (time: nu
   for (let i = 1; i < times.length; i++) {
     const alone = ways.length === 1 && options[i]!.length === 1;
     show(times[i]!);
-    const own = options[i]!.map((lay) => (alone ? 0 : tailor.outside(lay)));
+    const own = options[i]!.map((lay) => (alone ? 0 : tailor.outside(lay) + DRIFT * leap(lay, options[i]![0]!)));
     show((times[i - 1]! + times[i]!) / 2);
     ways = options[i]!.map((lay, k) => ways.map(({ cost, list }) => ({ cost: alone ? cost : cost + own[k]! + tailor.outside(between(list.at(-1)!, lay, 0.5)) + LEAP * leap(list.at(-1)!, lay), list: [...list, lay] })).reduce((a, b) => (b.cost < a.cost ? b : a)));
   }

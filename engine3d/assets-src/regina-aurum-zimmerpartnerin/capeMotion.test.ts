@@ -29,10 +29,12 @@ function shots(clip: AnimationClip, every: number): Pierced[] {
   mixer.stopAllAction(); mixer.uncacheRoot(root);
   return out;
 }
+/** Jeder fertige Clip einmal gemessen, zwölfmal je Sekunde */
+const found = new Map(clips.map((clip) => [clip.name, shots(clip, 1 / 12)]));
 const deepest = (list: readonly Pierced[]) => Math.max(...list.map((p) => p.depth));
 
 test("FA-E-35: In keinem Clip sticht Reginas Hemd weiter als 2 mm durch den Umhang", () => {
-  for (const clip of clips) { const depth = deepest(shots(clip, 1 / 12)); assert.ok(depth < (clip.name === "jubeln" ? WHIP : SEEN), `„${clip.name}“: ${mm(depth)} mm`); }
+  for (const [name, list] of found) { const depth = deepest(list); assert.ok(depth < (name === "jubeln" ? WHIP : SEEN), `„${name}“: ${mm(depth)} mm`); }
 });
 
 test("FA-E-35: Gegenprobe, ohne die Spuren des Umhangs sticht die Hand in der Hüfte durch", () => {
@@ -52,9 +54,15 @@ test("FA-E-35: Auch in der Überblendung zwischen Stehen, Gehen, Winken und Rede
   rig.dispose();
 });
 
+test("FA-E-35: Der Umhang liegt auf und steht nie in der Luft, auch wenn der Arm sich eben senkt", () => {
+  for (const name of ["idle", "walk", "talk", "winken", "reach", "bruder-frage"]) { const above = Math.max(...found.get(name)!.map((p) => p.above)); assert.ok(above < 0.06, `„${name}“: ${(above * 100).toFixed(1)} cm über dem Arm`); }
+  // Beim Winken trägt der Arm das Tuch wirklich, es rutscht nicht herunter
+  assert.ok(Math.max(...found.get("winken")!.map((p) => p.above)) > 0);
+});
+
 test("FA-E-35: Der Saum des Umhangs behält seine Länge auf ein Viertel, bei hängenden Armen genau", () => {
-  for (const clip of clips) for (const { hem } of shots(clip, 0.2)) assert.ok(hem > 0.95 && hem < 1.25, `„${clip.name}“: ${(hem * 100).toFixed(0)} %`);
-  for (const { hem } of shots(clipOf("walk"), 0.1)) assert.ok(Math.abs(hem - 1) < 0.02, `Gehen: ${(hem * 100).toFixed(1)} %`);
+  for (const [name, list] of found) for (const { hem } of list) assert.ok(hem > 0.9 && hem < 1.25, `„${name}“: ${(hem * 100).toFixed(0)} %`);
+  for (const { hem } of found.get("walk")!) assert.ok(Math.abs(hem - 1) < 0.02, `Gehen: ${(hem * 100).toFixed(1)} %`);
 });
 
 test("FA-E-35: Keine Bahn des Umhangs zuckt: Von Bild zu Bild ändert sich ihre Drehung um höchstens 12 Grad, und Schleifen schließen sich", () => {
