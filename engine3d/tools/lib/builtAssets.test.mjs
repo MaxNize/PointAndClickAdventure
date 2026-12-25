@@ -20,6 +20,17 @@ test("FA-E-31: nennt nur GLB-Dateien, ohne Ordner eine leere Liste", () => {
   assert.deepEqual(listBuilt(dir), []);
 });
 
+test("FA-DEV-29: eine feine GLB ohne Quelle steht nicht in der Liste, sonst nähme das Spiel sie statt der normalen", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "liste-")), dir = path.join(root, "assets-out"), put = (name) => { fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true }); fs.writeFileSync(path.join(root, name), ""); };
+  try {
+    for (const id of ["lio", "lio-fein", "vita", "vita-fein"]) put(`assets-out/${id}.glb`);
+    put("assets-src/vita-fein/index.ts");
+    // Ein leerer Ordner ist keine Quelle
+    fs.mkdirSync(path.join(root, "assets-src/lio-fein"));
+    assert.deepEqual(listBuilt(dir), ["lio", "vita", "vita-fein"]);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
 test("FA-DEV-28: Ein Bau nimmt geprüfte Lieferungen aus assets-out nicht mit", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "bau-")), assets = path.join(root, "assets-out"), dist = path.join(root, "dist");
   try {

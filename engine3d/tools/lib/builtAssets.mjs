@@ -3,10 +3,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { normalOf } from "../../assets-src/kit/figur/limits.ts";
 
 const ID = "virtual:built-assets", RESOLVED = `\0${ID}`;
 
-export const listBuilt = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".glb")).map((f) => f.slice(0, -4)).sort() : []);
+/** `sources`: Quellen der Assets. Eine feine Fassung ohne Quelle ist übrig geblieben, das Spiel nähme sie sonst statt der normalen. */
+export function listBuilt(dir, sources = path.join(dir, "../assets-src")) {
+  const built = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".glb")).map((f) => f.slice(0, -4)) : [];
+  return built.filter((id) => normalOf(id) === undefined || fs.existsSync(path.join(sources, id, "index.ts"))).sort();
+}
 
 /** Je Raum mit Lichtdatei die Assets, deren GLB nicht mehr zu ihr passt (tools/licht). */
 export function listLights(dir) {
