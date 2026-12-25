@@ -9,6 +9,7 @@ import type { FigureSpec as RigSpec } from "./characterRig.ts";
 import type { OnPlant } from "./feet.ts";
 import { clampTurn, yawTo } from "./follow.ts";
 import { createGait } from "./gait.ts";
+import type { LagPose } from "./lagPose.ts";
 import { createRigFigure } from "./rigFigure.ts";
 
 /** Bewegung der Figur in diesem Bild, wie follow.ts sie wirklich ausführt */
@@ -23,6 +24,8 @@ export type ClipAt = { on: boolean; time: number };
 export type FigureModel = {
   /** Ursprung zwischen den Füßen, blickt nach +Z */
   root: Object3D;
+  /** Eigene Haltung im spiegelnden Boden, nur mit `mirrorDelay` */
+  lag?: LagPose | undefined;
   /** Höhe und größte Breite in Metern */
   height: number; width: number;
   /** Höhe, über der die Sprechblase steht */

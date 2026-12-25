@@ -58,11 +58,13 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `stage.room-twice`, `stage.room-in-use`, `stage.seat-missing`, `seats.taken`, `seats.empty` | Ein Raum kommt oder geht zur falschen Zeit: Er steht schon, ist noch zu sehen, oder sein Platz ist vergeben oder leer. Reihenfolge siehe `src/world/roomExit.ts` |
 | `stage.build-failed`, `stage.degraded`, `stage.failed` | Ein Raum kommt nicht, wie er soll. `build-failed`: Der Aufbau warf, es folgt ein zweiter Versuch, danach stehen Graukästen. `degraded`: Dateien fehlen, das Spiel holt sie später nach. `failed`: Auch die Graukästen scheitern, der Raum lässt sich nicht betreten |
 | `render.device-lost` | Der Browser hat die Grafikkarte verloren, das Bild bleibt stehen. Seite neu laden |
+| `figure.joint-missing` | Angaben mit `mirrorDelay`, aber der GLB fehlt das Gelenk `spine` |
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown`, `actors.room-twice` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar, oder ihr Raum steht schon |
 | `light.load-failed`, `light.file-broken`, `light.file-used`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt, für einen zweiten Besuch nicht neu geladen oder passt nicht zu einem Asset |
 | `bake.layers-full` | Der Raum hat mehr als 32 Lichtschichten. Schalter zusammenlegen |
 | `render.keep-off`, `render.drop-off` | Eine neue Fassung von three hat ihr Inneres geändert, sonst läuft alles. `keep-off`: Räume stocken beim Wiederkommen (`src/render/keepPrograms.ts`). `drop-off`: Gegangene Räume bleiben im Speicher (`src/render/dropLists.ts`) |
 | `light.node-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe oder Hauptlicht fehlt, oder Lampen fielen weg |
+| `gpu.shader-broken` | Nur in Tests auf der nachgebauten Grafikkarte: Der Shader eines Materials lässt sich nicht bauen. Im Browser zeichnet three dann still ein leeres Material |
 | `effects.unknown`, `effects.node-missing` | Effekt oder sein Knoten fehlt |
 | `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |
 | `sound.block-missing`, `sound.render-failed`, `physics.worker` | Klang oder Physik startet nicht |

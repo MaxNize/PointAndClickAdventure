@@ -1,6 +1,7 @@
 // Figuren und Gegenstände je Raum: Raum kommt, geht, kommt wieder. Gezählt wird auf der nachgebauten Grafikkarte.
 import { createFakeGpu } from "../../tools/lib/fakeGpu.ts";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test, type TestContext } from "node:test";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
@@ -12,7 +13,7 @@ import { createActors } from "./actors.ts";
 import { indexNodes, type LoadedAsset } from "./assets.ts";
 import type { FigureSpec } from "./characterRig.ts";
 import type { SceneEvents } from "./context.ts";
-import type { NightLook } from "./nightLook.ts";
+import { nightLookSchema } from "./nightLook.ts";
 import { noCanvas } from "./noCanvas.ts";
 import { createRoomExit } from "./roomExit.ts";
 import { createStage } from "./stage.ts";
@@ -21,7 +22,7 @@ import { body, spec } from "./testFigure.ts";
 import { content, newRuntime, worlds } from "./testWorld.ts";
 
 const FIRST = "foyer", ROOM = "werkstatt", GUEST = "kolben", NOTHING = { pipelines: 0, modules: 0, nodes: 0 };
-const NIGHT = { stages: { fremd: { rim: 1, crease: 1 }, angesprochen: { rim: 1, crease: 1 }, bekannt: { rim: 1, crease: 1 } }, wave: { seconds: [1, 1], delay: 0, edge: 0.1, glow: 1 }, eyes: { spacing: 0.5, size: 0.1, glow: 1, breath: { depth: 0, seconds: 1 } }, flash: 0, tones: { figur: 0 } } as unknown as NightLook;
+const NIGHT = nightLookSchema.parse(JSON.parse(readFileSync(new URL("../../world3d/figurenlook/stufen.json", import.meta.url), "utf8")));
 
 /** Der Gast steht in der Rotunde und in der Werkstatt und ist auch die Spielfigur: dreimal dieselben Netze. */
 async function setup(t: TestContext) {

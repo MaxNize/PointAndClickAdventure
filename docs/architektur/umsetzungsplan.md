@@ -46,4 +46,4 @@ Gate-Stories aus Schritt 0 sind Gate-Änderungen. Sie gehen als eigene PRs, die 
 
 ## Nicht in der Erstimplementierung
 
-Ton und Musik, Zähler-Flags, Sackgassen-Suche und alles unter „Ausbau“ in den [Anforderungen](../voranalyse/03-anforderungen.md#4-nicht-zugesagt).
+Ton und Musik, Zähler-Flags, Sackgassen-Suche und alles unter „Nicht zugesagt“ in den [Anforderungen](../voranalyse/03-anforderungen.md#grundsätze).

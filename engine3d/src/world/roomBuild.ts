@@ -26,7 +26,7 @@ import { createWalkers } from "./walkers.ts";
 const PLAIN = ["werkstatt", "maschinenraum"];
 
 export type BuiltRoom = Furnishings & { room: StageRoom; seat: Seat; /** Überträgt die Antriebe auf die Szene */ apply(dtSec: number): void; /** Gibt alles frei. Danach steht der Platz leer. */ free(): void };
-export type RoomBuildDeps = { between: Between; looks: ReadonlyMap<string, ChangeLook>; onHit(hit: PhaseHit): void; /** Räume, die ein Asset nennen */ usesOf(asset: string): number };
+export type RoomBuildDeps = { between: Between; looks: ReadonlyMap<string, ChangeLook>; onHit(hit: PhaseHit): void; /** Wie oft ein Asset gebraucht wird: in Räumen, als Übergabe, als liegender Gegenstand */ usesOf(asset: string): number };
 
 /** Lampen für den Graukasten. Auf einem Platz für gebackene Räume bleiben die Lampen stehen, das Licht schreibt Werte hinein. */
 function light(seat: Seat, world: Room3D): void {
@@ -63,7 +63,7 @@ function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMa
   seat.root.position.copy(group.position); seat.root.rotation.copy(group.rotation);
   if (!assets.has(`${id}-huelle`)) { const shell = PLAIN.includes(id) ? buildGreyShell(seat.kit, id, world.frame.height) : buildGreyOutline(world); seat.prepare(shell); group.add(shell); }
   const own = (a: Room3D["assets"][number]): LoadedAsset => {
-    // Steht ein Asset in mehreren Räumen an verschiedenen Orten (Uhrwerkvogel), bekommt jeder Raum ein eigenes.
+    // Steht ein Asset mehrfach (Uhrwerkvogel in zwei Räumen, Box im Zimmer und in Curas Händen), bekommt jeder Raum ein eigenes. Das geladene bleibt unberührt.
     const loaded = assets.get(a.id), built = loaded && usesOf(a.id) > 1 ? copyAsset(loaded) : loaded, asset = built ?? buildGrey(seat.kit, world, def, a);
     if (built) standAt(built.root, a);
     group.add(asset.root);
@@ -88,7 +88,7 @@ function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMa
     return o ? [o] : [];
   });
   const drives = createRoomDrives(world, def, onHit, (asset, clip) => placed.get(asset)?.clips.find((c) => c.name === clip)?.duration);
-  const move = createDriveTarget(drives, node), play = createClipPlayer(drives.clips, (a) => placed.get(a));
+  const move = createDriveTarget(drives, node, world.covers), play = createClipPlayer(drives.clips, (a) => placed.get(a));
   const material = (name: MaterialName, mesh: Mesh): Material => {
     const foreign = between.seatOf(mesh);
     if (foreign) borrowed.push({ mesh, material: mesh.material });

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "korridor-abend",
+  "steps": [
+    { "type": "walkTo", "x": 1700, "y": 250 },
+    { "type": "face", "facing": "right" },
+    { "type": "wait", "ms": 11200 }
+  ]
+}

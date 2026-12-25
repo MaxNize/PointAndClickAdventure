@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { Group, type Object3D } from "three";
 import type { Room } from "@engine/core/schema/index.ts";
-import { createRoomDrives, type PhaseHit } from "./drives.ts";
+import { createDriveTarget } from "./applyDrives.ts";
+import { createRoomDrives, type PhaseHit, type RoomDrives } from "./drives.ts";
 import { createFlywheel, createSpring } from "./flywheel.ts";
 import { flickerAt, sampleKeys } from "./motions.ts";
 import { composeRooms } from "./room3d.ts";
@@ -325,4 +327,27 @@ test("FA-E-31: Phasen, Federn und Antriebe laden weder three noch React", () => 
   };
   visit("drives.ts");
   assert.ok(seen.has("flywheel.ts"));
+});
+
+test("FA-E-45: `covers`: Hinter der ersten Kulisse, die voll steht, ist keine sichtbar, und nie fehlt eine", () => {
+  const names = ["part:a", "part:b", "part:c", "part:d"], nodes = new Map<string, Object3D>(names.map((n) => [n, new Group()])), shown = new Map<string, number>();
+  const move = createDriveTarget({ offsets: new Map(), glow: new Map(), shown } as unknown as RoomDrives, (n) => nodes.get(n), { kulisse: names });
+  const seen = (...levels: (number | undefined)[]) => {
+    shown.clear();
+    levels.forEach((l, i) => { if (l !== undefined) shown.set(names[i]!, l); });
+    move();
+    return names.filter((n) => nodes.get(n)?.visible).map((n) => n.at(-1)).join("");
+  };
+  assert.equal(seen(1, 1, 1, 1), "a", "alle voll");
+  assert.equal(seen(0.5, 1, 1, 1), "ab", "geht die vordere, steht die nächste schon da");
+  assert.equal(seen(0.5, 0.2, 1, 1), "abc", "zwei gehen zugleich");
+  assert.equal(seen(0, 0, 1, 1), "c");
+  assert.equal(seen(0, 0, 0, 1), "d");
+  assert.equal(seen(0, 0.3, 0.9, 1), "bcd", "auf dem Rückweg ebenso");
+  assert.equal(seen(1, 1, 0.9, 1), "a");
+  assert.equal(seen(0, 0, 0, undefined), "d", "was kein Antrieb nennt, steht immer");
+  assert.equal(seen(1, undefined, undefined, undefined), "a", "und verschwindet hinter einer vollen");
+  assert.equal(seen(0, undefined, undefined, undefined), "b", "und kommt wieder");
+  nodes.delete("part:a");
+  assert.equal(seen(1, 1, 1, 1), "b", "was es im Raum nicht gibt, verdeckt nichts");
 });

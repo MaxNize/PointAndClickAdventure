@@ -7,6 +7,7 @@ import { calmMotion } from "../app/motion.ts";
 import { shareSkeletons, type LoadedAsset } from "./assets.ts";
 import { createCharacterRig, type FigureSpec } from "./characterRig.ts";
 import type { ActorClips, FigureModel } from "./figures.ts";
+import { createLagPose } from "./lagPose.ts";
 
 /** Ab diesem Tempo (m/s) geht die Figur, darunter steht sie. Dazwischen bleibt es beim Alten. */
 const WALK_ON = 0.3, WALK_OFF = 0.2;
@@ -19,6 +20,7 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
   shareSkeletons(root);
   const rig = createCharacterRig(root, asset.clips, spec, { plant: true, calm: calmMotion }), names = new Set(asset.clips.map((c) => c.name));
   const walk = asset.clips.find((c) => c.name === "walk"), backward = new Set(asset.clips.filter((c) => (c.userData.stride as number | undefined ?? 0) < 0).map((c) => c.name));
+  const lag = spec.mirrorDelay ? createLagPose(root, spec.mirrorDelay) : undefined;
   root.updateMatrixWorld(true);
   let bubble = spec.height;
   root.traverse((o) => { if (o.userData.name === "anchor:sprechblase") bubble = o.getWorldPosition(new Vector3()).y; });
@@ -27,10 +29,10 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
   const loop = (kind: keyof ActorClips) => { const own = clips[kind]; return own !== undefined && names.has(own) ? own : kind; };
   /** Was zum Zustand gehört. Unbekanntes und Gehen ohne Tempo zeigen die Ruhe. */
   const standing = () => (activity === "talk" ? { clip: loop("talk"), once: false } : activity !== "idle" && activity !== "walk" && names.has(activity) ? { clip: activity, once: true } : { clip: loop("idle"), once: false });
-  const settle = () => { walking = false; waiting = undefined; rig.play(standing().clip, { fade: 0, restart: true }); rig.settle(); };
+  const settle = () => { walking = false; waiting = undefined; rig.play(standing().clip, { fade: 0, restart: true }); rig.settle(); lag?.reset(); };
   settle();
   const model: FigureModel = {
-    root, height: spec.height, width: spec.maxWidth, bubble,
+    root, lag, height: spec.height, width: spec.maxWidth, bubble,
     setActivity(a) { activity = a; },
     setClips(next) { clips = next; },
     lookAt: (at) => rig.lookAt(at),
@@ -53,6 +55,7 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
         rig.play(clip, { once, fade: 0.22 });
       }
       rig.update(dt);
+      lag?.note(dt);
     },
   };
   rig.onStep = (foot) => model.onStep?.(foot);
