@@ -11,6 +11,7 @@ export type Goal = {
   /** Bei so vielen Dreiecken ist schon vorher Schluss */ triangles?: number;
   /** Metern je Bogenmaß gleichgesetzt: So teuer ist eine verdrehte Normale. */ normal?: number;
   /** Metern je Farbstufe 0 bis 1 gleichgesetzt (Vorgabe 0,08) */ color?: number;
+  /** Zweite Farbe je Punkt (r g b), wenn `color` des Teils etwas anderes trägt, etwa die Verdeckung. `cost` wie bei `color` */ tint?: { rgb: Float32Array; cost: number };
   /** Kanten dürfen auch über Nähte der UV hinweg fallen, nicht über harte Kanten. */ loose?: boolean;
   /** Punkte, die bleiben müssen */ lock?: (i: number) => boolean;
   /** Dreiecke, die nie jemand sieht (hidden.ts). Sie fallen ganz weg. */ hidden?: (triangle: number) => boolean;
@@ -19,7 +20,7 @@ export type Reduced = { index: Uint32Array; /** Größter Fehler nach Angabe des
 
 /** Gewicht der weiteren Haltungen am Fehler, zusammen. Bei 0 zählt nur der Stand, dann weicht der Daumen im Griff 4 mm ab statt unter 1. */
 const POSED = 4;
-/** Der Vereinfacher nimmt höchstens 32 Eigenschaften: Normale, Farbe und acht Orte. */
+/** Der Vereinfacher nimmt höchstens 32 Eigenschaften: Normale, Farbe und acht Orte. Eine zweite Farbe kostet eine Haltung. */
 export const MAX_POSES = 8;
 
 /** Schalter des Vereinfachers im Feld `lock`: Hier darf keine Kante über die Naht hinweg fallen. */
@@ -31,18 +32,26 @@ function hardEdges({ position, normal }: SourcePart): number[] {
   return [...places.values()].filter((list) => list.some((a) => list.some((b) => normal[a * 3] * normal[b * 3] + normal[a * 3 + 1] * normal[b * 3 + 1] + normal[a * 3 + 2] * normal[b * 3 + 2] < HARD))).flat();
 }
 
+/** Eigenschaften je Punkt und ihre Gewichte, im Maßstab des Vereinfachers: Er teilt Orte durch die größte Ausdehnung. */
+function traitsOf(part: SourcePart, { normal = 0.002, color = 0.08, tint }: Goal, others: readonly Pose[], extent: number) {
+  const most = tint ? MAX_POSES - 1 : MAX_POSES;
+  if (others.length > most) throw new Error(`Höchstens ${most + 1} Haltungen`);
+  const paints = tint ? [part.color, tint.rgb] : [part.color], first = 3 + paints.length * 3, width = first + others.length * 3, count = part.position.length / 3;
+  const data = new Float32Array(count * width), bent = others.map((p) => bend(part, p)), share = POSED / Math.sqrt(Math.max(1, others.length)) / extent;
+  for (let i = 0; i < count; i++) for (let k = 0; k < 3; k++) {
+    data[i * width + k] = part.normal[i * 3 + k];
+    paints.forEach((rgb, n) => { data[i * width + 3 + n * 3 + k] = rgb[i * 3 + k]; });
+    bent.forEach((b, p) => { data[i * width + first + p * 3 + k] = b[i * 3 + k]; });
+  }
+  const three = (cost: number) => Array<number>(3).fill(cost);
+  return { data, width, weights: [...three(normal / extent), ...three(color / extent), ...(tint ? three(tint.cost / extent) : []), ...others.flatMap(() => three(share))] };
+}
+
 export async function reduce(part: SourcePart, goal: Goal, /** Die erste ist der Stand, danach bis zu acht weitere */ poses: readonly Pose[] = []): Promise<Reduced> {
   await MeshoptSimplifier.ready;
   const [stand, ...others] = poses, place = stand ? Float32Array.from(bend(part, stand)) : part.position, count = place.length / 3;
   const extent = [0, 1, 2].reduce((most, k) => { let lo = Infinity, hi = -Infinity; for (let i = k; i < place.length; i += 3) { lo = Math.min(lo, place[i]); hi = Math.max(hi, place[i]); } return Math.max(most, hi - lo); }, 0);
-  if (others.length > MAX_POSES) throw new Error(`Höchstens ${MAX_POSES + 1} Haltungen`);
-  // Eigenschaften im Maßstab des Vereinfachers: Er teilt Orte durch die größte Ausdehnung
-  const width = 6 + others.length * 3, data = new Float32Array(count * width), bent = others.map((p) => bend(part, p)), share = POSED / Math.sqrt(Math.max(1, others.length)) / extent;
-  for (let i = 0; i < count; i++) for (let k = 0; k < 3; k++) {
-    data[i * width + k] = part.normal[i * 3 + k]; data[i * width + 3 + k] = part.color[i * 3 + k];
-    bent.forEach((b, p) => { data[i * width + 6 + p * 3 + k] = b[i * 3 + k]; });
-  }
-  const weights = [...Array<number>(3).fill((goal.normal ?? 0.002) / extent), ...Array<number>(3).fill((goal.color ?? 0.08) / extent), ...Array<number>(others.length * 3).fill(share)];
+  const { data, width, weights } = traitsOf(part, goal, others, extent);
   const lock = Uint8Array.from({ length: count }, (_, i) => (goal.lock?.(i) ? 1 : 0));
   if (goal.loose) for (const i of hardEdges(part)) lock[i] |= PROTECT;
   // Entartete Dreiecke der Quelle (an Polen) und nie Sichtbares fliegen vorher heraus

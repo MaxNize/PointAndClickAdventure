@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-laden-1": { "when": { "flag": "lehrsaal.laden-1" }, "drives": [ { "do": "sound", "sound": "laden-1" } ] },
+    "klang-laden-2": { "when": { "flag": "lehrsaal.laden-2" }, "drives": [ { "do": "sound", "sound": "laden-2" } ] },
+    "klang-laden-3": { "when": { "flag": "lehrsaal.laden-3" }, "drives": [ { "do": "sound", "sound": "laden-3" } ] }
+  },
+  "sounds": {
+    "ofen": { "sound": "feuer", "node": "hotspot:hotspot-athanor", "gain": 0.8 },
+    "kessel": { "sound": "kessel-brodeln", "node": "hotspot:hotspot-kessel", "gain": 0.7 },
+    "laden-1": { "sound": "tuer-zu", "gain": 0.5 },
+    "laden-2": { "sound": "tuer-zu", "gain": 0.6 },
+    "laden-3": { "sound": "tuer-zu", "gain": 0.75 }
+  }
+}
