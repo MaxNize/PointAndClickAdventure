@@ -28,6 +28,7 @@ export function createItemEntry(stage: Stage, room: RoomPlan, { item, x, y }: { 
   body.position.y = size[1] / 2 + 0.02;
   holder.add(body);
   holder.position.copy(room.frame.toWorld([x, y], box?.min[1] ?? restHeight(room.world, [x, y])));
-  if (asset) holder.rotation.y = room.frame.yawOf("front");
+  // Auch ohne GLB: Die Schrift zeigt nach vorn zur Standardkamera, und der Kasten hat die Maße des Raums.
+  holder.rotation.y = room.frame.yawOf("front");
   return { key: `gegenstand-${item}`, room: room.id, root: holder, held: holdGeometry(holder), bubble: size[1], eyes: size[1] / 2, target: body, place: (p) => { holder.position.copy(p.position); }, setActivity() {}, lookAt() {}, turnTo() {}, update() {} };
 }
