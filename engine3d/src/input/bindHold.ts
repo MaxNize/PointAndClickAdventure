@@ -31,7 +31,10 @@ const plain = (e: KeyboardEvent) => !e.ctrlKey && !e.altKey && !e.metaKey && !MO
 export function bindHold(use: HoldUse, { page = window, view = createHoldRing(), frame = requestAnimationFrame, clock = () => performance.now() }: Deps = {}): () => void {
   const hold = createHold(use), stop = new AbortController(), on = { signal: stop.signal, capture: true };
   /** Finger, Maus oder Taste, die zuletzt gedrückt wurde und noch unten ist. Bleibt gesetzt, auch wenn der Druck nichts mehr überspringt. Ein neuer Druck löst sie ab: Ihr Loslassen kann verloren gehen. */
-  let source: string | undefined, click: ReturnType<typeof setTimeout> | undefined, closed = false, drawing = false, last = 0, from = { x: 0, y: 0 };
+  let source: string | undefined;
+  /** Finger oder Maus, die hier gedrückt wurde und noch unten ist, auch wenn eine Taste sie abgelöst hat: Ihr Klick gehört nicht dem Spiel. */
+  let pointer: string | undefined;
+  let click: ReturnType<typeof setTimeout> | undefined, closed = false, drawing = false, last = 0, from = { x: 0, y: 0 };
 
   const draw = (ms: number) => {
     hold.update(Math.min(LONGEST, Math.max(0, ms - last) / 1000));
@@ -40,7 +43,7 @@ export function bindHold(use: HoldUse, { page = window, view = createHoldRing(),
     if (drawing) { view.show(hold.look); frame(draw); } else view.hide();
   };
   const wake = () => { if (drawing) return; drawing = true; last = clock(); frame(draw); };
-  const settle = () => { clearTimeout(click); click = undefined; if (closed && !source) stop.abort(); };
+  const settle = () => { clearTimeout(click); click = undefined; if (closed && !source && !pointer) stop.abort(); };
   const press = (by: string) => { source = by; hold.press(); wake(); };
   const lift = (counts: boolean) => { source = undefined; if (counts) hold.release(); else hold.cancel(); wake(); };
   const mine = (e: Event) => !closed && use.owns() && (use.whole || !inside(e.target, CONTROLS) || inside(e.target, ".inventory"));
@@ -49,29 +52,32 @@ export function bindHold(use: HoldUse, { page = window, view = createHoldRing(),
   const of = (e: PointerEvent) => `pointer ${e.pointerId}`, keyOf = (e: KeyboardEvent) => `key ${e.code || e.key}`;
 
   listen<PointerEvent>("pointerdown", (e) => {
+    pointer = undefined;
     settle();
     if (e.button !== 0 || !mine(e)) return;
     from = { x: e.clientX, y: e.clientY };
-    press(of(e));
+    press((pointer = of(e)));
   });
   for (const type of ["pointerup", "pointercancel"]) listen<PointerEvent>(type, (e) => {
-    if (source !== of(e)) return;
+    if (pointer !== of(e)) return;
+    pointer = undefined;
     click = setTimeout(settle, CLICK_MS);
-    lift(type === "pointerup");
+    if (source === of(e)) lift(type === "pointerup");
   });
   listen<PointerEvent>("pointermove", (e) => {
-    if (source !== of(e)) return;
-    if (e.buttons === 0) { lift(false); settle(); } // Außerhalb des Fensters losgelassen, das meldet nicht jeder Browser.
-    else if (!use.whole && Math.hypot(e.clientX - from.x, e.clientY - from.y) > STRAY_PX) hold.cancel();
+    if (pointer !== of(e)) return;
+    const holds = source === pointer;
+    if (e.buttons === 0) { pointer = undefined; if (holds) lift(false); settle(); } // Außerhalb des Fensters losgelassen, das meldet nicht jeder Browser.
+    else if (holds && !use.whole && Math.hypot(e.clientX - from.x, e.clientY - from.y) > STRAY_PX) hold.cancel();
   });
-  listen("blur", (e) => { if (e.target === page && source) { lift(false); settle(); } });
+  listen("blur", (e) => { if (e.target === page && (source || pointer)) { pointer = undefined; if (source) lift(false); settle(); } });
   listen<MouseEvent>("click", (e) => {
     const own = click !== undefined && e.detail !== 0;
     if (own || mine(e)) swallow(e);
     if (own) settle();
   });
   listen("contextmenu", (e) => {
-    const pressed = source?.startsWith("pointer") || click !== undefined; // langes Antippen
+    const pressed = pointer !== undefined || click !== undefined; // langes Antippen
     if (!pressed && !mine(e)) return;
     swallow(e);
     if (!pressed) { hold.press(); hold.release(); wake(); }
@@ -100,6 +106,6 @@ export function bindHold(use: HoldUse, { page = window, view = createHoldRing(),
   return () => {
     closed = true;
     hold.cancel();
-    if (!source && click === undefined) stop.abort();
+    if (!source && !pointer && click === undefined) stop.abort();
   };
 }
