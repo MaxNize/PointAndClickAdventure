@@ -18,7 +18,9 @@ export const CLICK = { klaerwasser: [[0.2, 0.24, 0.2], [0.07, 0.12, 0.07]], bind
 
 export function flask(kit: Kit, id: keyof typeof CLICK, { line, neck, top, brim, inside, extras }: Flask): Group {
   const smoothLine = kit.curve(line, 5), lip: V2[] = [[neck + 0.0055, top - 0.007], [neck + 0.0075, top - 0.003], [neck + 0.0045, top], [neck - 0.001, top - 0.001], [neck - WALL, top - 0.006], [neck - WALL, top - 0.05]];
-  const glass = kit.paint(kit.lathe([[0, 0], ...smoothLine, ...lip], { segments: 64, bevel: 0, crease: 55 }), { dirt: 0.12 });
+  // Die Innenwand läuft bis auf die Achse. Endete das Profil im Hals, schlösse `lathe` es mit einem Trichter quer durch den Trank.
+  const wall = smoothLine.filter(([, y]) => y > FLOOR && y < top - 0.05).map(([r, y]): V2 => [Math.max(0.001, r - WALL), y]).reverse(), foot: V2[] = [[wall[wall.length - 1]![0] * 0.97, FLOOR], [0, FLOOR]];
+  const glass = kit.paint(kit.lathe([[0, 0], ...smoothLine, ...lip, ...wall, ...foot], { segments: 64, bevel: 0, crease: 55 }), { dirt: 0.12 });
   // Staub am Fuß, Fingerabdrücke am Hals
   kit.paint(glass, { dirt: 0.5, where: ([x, y, z]) => 0.7 * Math.exp(-y / 0.012) + 0.5 * Math.max(0, kit.noise(x * 70, y * 90, z * 70) - 0.55) });
   glass.userData.painted = true;

@@ -193,4 +193,5 @@ Ein einzelnes großes Bild: `npm run sheet -- <id> --cells "schraeg@pivot:rad;zo
 - Das Loch in `extrude({ outline, holes })` ist zugedeckt: Der Randstreifen ist breiter als die Wand. Bei dünnen Wänden `rim: 0`.
 - Zeigt ein Raum mehrere Fassungen eines Teils zugleich oder ein Teil von Anfang an, fehlt in `world3d` ein `{ "do": "show", "node": "part:…" }` je Teil. Im Graukasten fällt das nicht auf, denn der braucht es nicht.
 - `kit.refine` verdreifacht an langen, schmalen Stücken in jedem Durchgang die Dreiecke. `sliced` (`assets-src/pruefungstisch/scheiben.ts`) schneidet sie quer in Scheiben: 4.600 statt 80.000 am Trittbrett.
+- In einem Glas steht ein Trichter von der Lippe zum Boden: Das Profil für `lathe` beginnt auf der Achse und endet an der Lippe. `lathe` schließt es dann quer durch das Gefäß. Innen zurück bis auf die Achse führen, wie `hollow` in `assets-src/laborregal-links/glass.ts`.
 - Zwei Flächen auf derselben Ebene flimmern. Immer mindestens 1 mm Abstand.

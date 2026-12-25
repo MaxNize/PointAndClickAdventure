@@ -104,9 +104,7 @@ test("FA-E-36: Trennen, Setzen und Kleben hat je Figur und Metall einen Klang an
     assert.ok(keys.includes(key) && !sounding("pruefungssaal").has(key) && sounding("pruefungssaal", flag).has(key), key);
   }
 });
-test("FA-E-36: Splitter und Incendium klingen wie Dinge: kein Anschwellen, kein Puls, kaum hörbar", () => {
-  const [left] = renderBlock("splitter-klingt").channels as [Float32Array], parts = Array.from({ length: 13 }, (_, i) => rmsOf([left.subarray(4800 + i * 12000, 16800 + i * 12000)]));
-  parts.slice(1).forEach((v, i) => assert.ok(v < parts[i]!, `der Splitter wird nach ${(i + 1) / 4} s lauter`));
+test("FA-E-36: Das Incendium summt in Korridor und Vorplatz kaum hörbar", () => {
   const humming = [...worlds].flatMap(([id, w]) => Object.entries(w.sounds).filter(([, s]) => s.sound === "glut-summt").map(([key, s]) => ({ id, key, gain: s.gain })));
   assert.deepEqual(humming.map((h) => h.id).sort(), ["korridor", "vorplatz"]);
   for (const h of humming) assert.ok(20 * Math.log10(h.gain * BLOCKS["glut-summt"]!.level) < -46, h.id);

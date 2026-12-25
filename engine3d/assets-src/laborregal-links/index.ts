@@ -1,9 +1,9 @@
 // Linkes Laborregal: der Arbeitsvorrat des Saals. Bücher, Reagenzien, eine Retorte, davor die Leiter an der Messingstange.
 import { defineAsset } from "../kit/index.ts";
-import { put, shelve, stack } from "../kit/stores.ts";
+import { put, stack } from "../kit/stores.ts";
 import { BACK, type Between, carcass, drawers, INNER, ladder, LEVELS } from "./cabinet.ts";
 import { retort } from "./glass.ts";
-import { fill, type Hero, shining } from "./stock.ts";
+import { display, fill, type Hero, shining } from "./stock.ts";
 
 const [A, B, C] = LEVELS, Z = BACK + 0.25;
 export const HEROES: readonly Hero[] = [
@@ -24,6 +24,6 @@ export default defineAsset({
       { y: C, from: -INNER, to: 0.02, clear: 0.5 }, { y: C, from: 0.3, to: INNER, clear: 0.5, books: 0.3 },
     ], HEROES);
     const wood = stack(carcass(kit, BETWEEN), drawers(kit, 6), ladder(kit, 0.32), stock, put(kit, retort(kit, "wachs"), { at: [0.12, C + 0.001, BACK + 0.2] }));
-    return kit.group(...shelve(kit, wood), ...shining(kit, HEROES));
+    return kit.group(...display(kit, wood), ...shining(kit, "links", HEROES));
   },
 });

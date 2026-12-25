@@ -33,6 +33,16 @@ test("FA-E-32: Glas: glas, glas-rauch und wasser lassen Normale und Bewegung dah
   assert.equal(library.get("messing").outputNode, null);
 });
 
+test("FA-E-34: Glas: Der Rand folgt Abstand und Blickwinkel statt der Krümmung zum Nachbarpunkt, Wasser bleibt, wie es ist", () => {
+  const library = createLibrary();
+  for (const name of ["glas", "glas-alt", "glas-rauch"] as const) {
+    const m = library.get(name) as RoomMaterial;
+    assert.ok(m.ownRough && m.normalNode, name);
+    assert.equal(new RoomMaterial().copy(m).ownRough, m.ownRough, "auch die Fassung zum Ausblenden");
+  }
+  for (const name of ["wasser", "messing"] as const) assert.equal((library.get(name) as RoomMaterial).ownRough, null, name);
+});
+
 test("FA-E-40: Altes Glas spiegelt weiches Licht ohne Schatten nicht, Sonne und Laterne schon", () => {
   const library = createLibrary(), sun = Object.assign(new DirectionalLight(), { castShadow: true }), fill = new DirectionalLight(), lantern = new PointLight(), old = library.get("glas-alt") as RoomMaterial;
   /** Welche Lampen beim Lichtmodell der Fläche ankommen */

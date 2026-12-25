@@ -12,7 +12,7 @@ import { ROOT } from "../../tools/lib/alias.mjs";
 import { gameDirs } from "../../tools/lib/games.mjs";
 import { WINDOW } from "../fenster-saal/measures.ts";
 import { bend, heightAt, HORIZON, hourName, HOURS, scaleAt, SKY, STONE, SUN, SUNK_AT } from "../fenster-saal/painting.ts";
-import { ABOVE, SETTING } from "../fenster-saal/sky.ts";
+import { ABOVE, SETTING, SUNK } from "../fenster-saal/sky.ts";
 import { FRONT, ROOM } from "./measures.ts";
 
 type V3 = [number, number, number];
@@ -58,6 +58,8 @@ test("FA-E-34: Die Landschaft wechselt in kleinen Schritten im Takt des sinkende
   const seen = (d: RoomDrives) => Array.from({ length: HOURS }, (_, i) => i).find((i) => (d.shown.get(`part:${hourName(i)}`) ?? 1) > 0)!;
   const hours = STEPS.map((_, i) => seen(at(i)));
   assert.deepEqual([hours[0], hours[4]], [0, HOURS - 1]);
+  // Der Rand der Rauchfahne ist nach dieser Höhe gemalt
+  hours.forEach((hour, step) => assert.ok(Math.abs(at(step).offsets.get("pivot:himmel")!.y - SUNK[hour]!) < 1e-6, `Stand ${step + 1}: SUNK nennt ${SUNK[hour]}`));
   for (let step = 1; step < STEPS.length; step++) {
     const d = at(step - 1), height = () => d.offsets.get("pivot:himmel")!.y, from = height(), to = at(step).offsets.get("pivot:himmel")!.y, count = hours[step]! - hours[step - 1]!;
     d.sync(state(STEPS[step]!));

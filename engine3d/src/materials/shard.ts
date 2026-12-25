@@ -3,10 +3,11 @@
 // Körpers, zweier kleinerer Kristalle im Inneren, der Kanten und feiner Lichtpunkte auf den Flächen. Durch die Spiegelungen
 // steht all das vielfach hintereinander: Innen ist mehr Platz als außen. Nichts davon bewegt sich von selbst.
 import { Vector3, Vector4, type Object3D } from "three/webgpu";
-import { cameraPosition, float, Fn, hash, Loop, max, min, mix, modelWorldMatrixInverse, normalGeometry, normalView, positionGeometry, positionViewDirection, reflect, refract, select, smoothstep, step, uniform, vec3, vec4 } from "three/tsl";
+import { cameraPosition, float, Fn, hash, log2, Loop, max, min, mix, modelWorldMatrixInverse, normalGeometry, normalView, positionGeometry, positionViewDirection, reflect, refract, select, smoothstep, step, texture3D, uniform, vec3, vec4 } from "three/tsl";
 import { FAR, facetsOf, MAX_FACETS } from "./facets.ts";
-import { footprint, lookupWhere } from "./filter.ts";
-import { noiseTextures } from "./noise.ts";
+import { fineness, footprint } from "./filter.ts";
+import { NOISE_SIZE, noiseTextures } from "./noise.ts";
+import { readsNoise } from "./patterns.ts";
 import type { Look } from "./recipes.ts";
 import { hex, place, relief, sharp, tilt, type F, type Surface, type V3, type V4 } from "./surface.ts";
 
@@ -41,13 +42,26 @@ const specks = (at: V3, pixel: F): F => {
 /** Feine helle Linie, wo der Abstand zur Kante null ist. Weit weg bleibt sie gut einen Bildpunkt breit und wird dafür schwächer. */
 const stroke = (distance: F, pixel: F): F => { const width = max(pixel.mul(1.3), LINE) as F; return smoothstep(width, width.mul(0.3), distance.abs()).mul(float(LINE).div(width).pow(0.7)) as F; };
 
-/** Rauschen an Orten im Inneren: Die Stufe folgt der Oberfläche, denn hinter einer Spiegelung springt der Ort. */
-const cloud = (at: V3, scale: number): V4 => lookupWhere(noiseTextures().relief, at.mul(scale) as V3, scale, float(1) as F);
+/**
+ * Rauschen an Orten im Inneren, höchstens so fein, wie ein einzelnes Bild es zeichnen kann. Die Muster der Oberflächen (filter.ts) dürfen feiner
+ * sein, der Kantenfilter setzt sie aus vielen Bildern zusammen. Hier nicht: Was man im Kristall sieht, wandert anders als seine Oberfläche, der
+ * Filter findet es im vorigen Bild nicht wieder und macht aus zu feinem Korn ein Labyrinth.
+ */
+const cloud = (at: V3, scale: number, pixel: F): V4 => (readsNoise() ? texture3D(noiseTextures().relief, at.mul(scale), log2(pixel.mul(scale * NOISE_SIZE).max(1))) : vec4(0.5)) as unknown as V4;
 
-/** Was ein Blick sieht, der den Kristall verlässt: dunkles Grün, wenige helle Felder. Sie machen einzelne Flächen gleißend hell. */
-const outside = (way: V3): V3 => {
-  const field = cloud(way.mul(0.21).add(0.37) as V3, 1).w as F;
-  return hex(DEEP).mul(way.y.mul(0.14).add(0.16)).add(hex(GREEN).mul(smoothstep(0.54, 0.74, field).mul(0.32))).add(hex(PALE).mul(smoothstep(0.62, 0.84, field).mul(0.8))) as V3;
+/** Was ein Blick sieht, der den Kristall verlässt: dunkles Grün, wenige helle Felder. Sie machen einzelne Flächen gleißend hell. Ihr Rand
+ * läuft erst grün, dann eisig, dann weiß an, wie Licht, das ein Prisma bricht. */
+const outside = (way: V3, pixel: F): V3 => {
+  const field = cloud(way.mul(0.21).add(0.37) as V3, 1, pixel).w as F, split = smoothstep(vec3(0.66, 0.59, 0.615), vec3(0.86, 0.79, 0.815), vec3(field)) as V3;
+  return hex(DEEP).mul(way.y.mul(0.14).add(0.16)).add(hex(GREEN).mul(smoothstep(0.54, 0.74, field).mul(0.32))).add(hex(PALE).mul(split).mul(0.85)) as V3;
+};
+
+/** Das Leuchten im Inneren: eine lange weiche Flamme entlang der Achse, am hellsten im Herzen. Gerechnet aus dem kleinsten Abstand des Blicks zu ihr,
+ * deshalb ohne Korn und in jeder Spiegelung wieder da. In der Höhe gestreckt, damit es kein runder Fleck wird. */
+const HEART = vec3(1, 0.3, 1), HEART_AT = -0.012;
+const heart = (p: V3, way: V3, far: F): F => {
+  const at = p.sub(vec3(0, HEART_AT, 0)).mul(HEART) as V3, along = way.mul(HEART) as V3, t = at.dot(along).negate().div(along.dot(along).max(FLAT)).clamp(0, far) as F, off = at.add(along.mul(t)) as V3;
+  return off.dot(off).div(-0.013 * 0.013).exp().mul(smoothstep(0, 0.02, far)) as F;
 };
 
 /** Kante der Dreiecke, aus denen das Sprungnetz besteht, in Metern. */
@@ -68,14 +82,14 @@ const cracks = (u: F, w: F, pixel: F): F => {
   return stroke(main, pixel).add(stroke(line(two), pixel).mul(step(0, main)).mul(0.7)).mul(shine) as F;
 };
 
-/** Verheilte Risse: zwei Ebenen mitten im Kristall mit Wolken feinster Bläschen und haarfeinen Sprüngen. Sie zeigen beim Vorbeigehen die Tiefe. */
+/** Verheilte Risse: zwei Ebenen mitten im Kristall mit milchigen Schleiern, einzelnen Bläschen und haarfeinen Sprüngen. Sie zeigen beim Vorbeigehen die Tiefe. */
 const VEILS = [[0.78, 0.3, 0.55, 0.004], [-0.62, 0.42, 0.66, -0.006]] as const;
 const veils = (p: V3, way: V3, far: F, pixel: F): F => VEILS.reduce<F>((sum, [x, y, z, w]) => {
   const n = new Vector3(x, y, z).normalize(), side = new Vector3(0, 1, 0).cross(n).normalize(), up = n.clone().cross(side), at3 = (a: Vector3) => vec3(a.x, a.y, a.z);
   const down = at3(n).dot(way) as F, t = float(w).sub(at3(n).dot(p)).div(select(down.abs().greaterThan(FLAT), down, FLAT)) as F, at = p.add(way.mul(t.clamp(0, FAR))) as V3;
-  const wide = cloud(at, 9).toVar() as V4, patch = smoothstep(0.56, 0.76, wide.w) as F, bubbles = smoothstep(0.42, 0.9, cloud(at, 70).w) as F;
+  const wide = cloud(at, 9, pixel).toVar() as V4, patch = smoothstep(0.5, 0.78, wide.w) as F, milk = cloud(at, 24, pixel).w.mul(0.75) as F, bubbles = specks(at.mul(2.6) as V3, pixel.mul(2.6) as F).mul(1.5) as F;
   const crack = cracks(at.dot(at3(side)) as F, at.dot(at3(up)) as F, pixel).mul(smoothstep(0.35, 0.6, wide.x)) as F;
-  return sum.add(patch.mul(bubbles).add(crack.mul(1.6)).mul(step(FLAT, t)).mul(step(t, far))) as F;
+  return sum.add(patch.mul(milk.add(bubbles)).add(crack.mul(1.5)).mul(step(FLAT, t)).mul(step(t, far))) as F;
 }, float(0) as F);
 
 /** Die inneren Kristalle entlang eines Blicks: wo er eintritt, wo er austritt und durch welche Fläche. */
@@ -114,27 +128,28 @@ export function shardLook(s: Surface, glow: F): Look {
 
   const inside = Fn(() => {
     const eye = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1)).xyz as V3, skin = normalGeometry.sub(slope).normalize() as V3;
-    const p = v(positionGeometry), way = v(refract(positionGeometry.sub(eye).normalize(), skin, float(1 / IOR))), light = v(vec3(0)), through = v(vec3(1)), pixel = f(footprint);
+    const p = v(positionGeometry), way = v(refract(positionGeometry.sub(eye).normalize(), skin, float(1 / IOR))), light = v(vec3(0)), through = v(vec3(1)), pixel = f(footprint.div(fineness) as F);
     Loop(BOUNCES, () => {
       const { far, hit, cores } = meet(p, way), q = v(p.add(way.mul(far)));
       // Licht des Körpers: je länger der Weg hindurch, desto heller
-      light.addAssign(through.mul(hex(GREEN)).mul(far.mul(0.2).add(veils(p, way, far, pixel).mul(0.4))));
+      light.addAssign(through.mul(hex(GREEN)).mul(far.mul(0.2).add(veils(p, way, far, pixel).mul(0.24))).add(through.mul(hex(GREEN)).mul(heart(p, way, far)).mul(0.42)));
       cores.forEach(({ enter, leave, face }, k) => {
         const [size, bright, faces, edges] = INNER[k]!, front = v(p.add(way.mul(enter))), inner = min(leave, far).sub(enter).max(0) as F, seen = step(1e-5, inner).mul(step(FLAT, enter)) as F;
-        const veil = DIM.mul(enter).negate().exp() as V3, frost = cloud(front, 26).w.mul(0.9).add(0.55) as F;
+        const veil = DIM.mul(enter).negate().exp() as V3, frost = cloud(front, 26, pixel).w.mul(0.9).add(0.55) as F;
         // Jede Fläche des inneren Kristalls leuchtet anders hell, sonst verschwimmt er zu einem weißen Fleck
         const grain = face.dot(vec3(0.62, 0.35, 0.7)).mul(0.45).add(0.62).mul(frost) as F;
         const surface = hex(GREEN).mul(face.dot(way).abs().pow(3).mul(faces).mul(frost)).add(hex(PALE).mul(stroke(toEdge(front, face, size), pixel).mul(edges))) as V3;
         light.addAssign(through.mul(veil).mul(surface.mul(seen).add(hex(GREEN).mul(inner).mul(bright).mul(grain))));
       });
       through.mulAssign(DIM.mul(far).negate().exp());
-      light.addAssign(through.mul(hex(PALE)).mul(stroke(toEdge(q, hit), pixel).mul(1.1).add(specks(q, pixel).mul(16))));
+      light.addAssign(through.mul(hex(PALE)).mul(stroke(toEdge(q, hit), pixel).mul(1.35).add(specks(q, pixel).mul(16))));
       // Totalreflexion oder Austritt. Beim Austritt zählt, was in dieser Richtung liegt.
       const along = way.dot(hit).clamp(0, 1).toVar() as F, bent = along.mul(along).oneMinus().mul(IOR * IOR).oneMinus().toVar() as F, steep = bent.max(0).sqrt().toVar() as F;
       const kept = select(bent.lessThanEqual(0), float(1), steep.oneMinus().pow(5).mul(0.93).add(0.07)).toVar() as F;
-      light.addAssign(through.mul(kept.oneMinus()).mul(outside(way.mul(IOR).sub(hit.mul(along.mul(IOR).sub(steep))) as V3)));
+      light.addAssign(through.mul(kept.oneMinus()).mul(outside(way.mul(IOR).sub(hit.mul(along.mul(IOR).sub(steep))) as V3, pixel)));
       through.mulAssign(kept);
       way.assign(reflect(way, hit)); p.assign(q);
+      pixel.mulAssign(1.25); // Jede Spiegelung zieht den Blick eines Bildpunkts weiter auseinander
     });
     return light.add(through.mul(hex(DEEP)).mul(0.5));
   });

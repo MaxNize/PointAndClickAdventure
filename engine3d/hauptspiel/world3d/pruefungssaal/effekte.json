@@ -45,6 +45,9 @@
       "drives": [ { "do": "mood", "mood": "sonne-letzte", "ms": 9000 } ]
     },
     "sonne-weg": { "when": { "flag": "pruefung.bestanden" }, "drives": [ { "do": "mood", "mood": "glimmen", "ms": 1400 } ] },
-    "splitter": { "when": { "flag": "splitter.gereicht" }, "drives": [ { "do": "mood", "mood": "splitterlicht", "ms": 1600 } ] }
+    "splitterlicht": {
+      "when": { "all": [ { "flag": "szene.splitter.hell" }, { "not": { "flag": "szene.splitter.dunkel" } } ] },
+      "drives": [ { "do": "mood", "mood": "splitterlicht", "ms": 1800 } ]
+    }
   }
 }
