@@ -1,0 +1,54 @@
+// Alle Wege durch Kapitel 1 (kapitel1/wege/*.json), ohne Browser: Jeder endet wie beschrieben. Ein neuer Weg braucht nur eine Datei.
+import assert from "node:assert/strict";
+import path from "node:path";
+import test from "node:test";
+import { ROOT } from "../../tools/lib/alias.mjs";
+import { GAMES } from "../../tools/lib/games.mjs";
+import { playWay, readWays, unknownNames } from "../../tools/lib/ways.mjs";
+import { loadGame } from "./loadGame.ts";
+
+const game = loadGame(GAMES.kapitel1!), WAYS = readWays(path.join(ROOT, "kapitel1/wege"));
+const START = { room: "lehrgang", player: { x: 860, y: 330, facing: "left" } }, STEP = { do: "interact", target: "hotspot-bank", verb: "look" };
+const failureOf = (way: object) => playWay(game, { schemaVersion: 1, steps: [STEP], ...way }).failure;
+
+test("FA-E-50: Jeder Weg durch Kapitel 1 endet wie beschrieben", async (t) => {
+  assert.ok(WAYS.length >= 2);
+  for (const { name, way } of WAYS) await t.test(name, () => {
+    const { failure, errors } = playWay(game, way);
+    assert.deepEqual([failure ?? null, errors], [null, []]);
+  });
+});
+
+test("FA-E-50: Auf jedem Weg gilt nach jedem Schritt höchstens eine Zeit", () => {
+  const out: string[] = [];
+  for (const { name, way } of WAYS) playWay(game, way, ({ flags }, step) => {
+    const times = flags.filter((f) => f.startsWith("zeit."));
+    if (times.length > 1) out.push(`${name}, Schritt ${step + 1}: ${times.join(", ")}`);
+  });
+  assert.deepEqual(out, []);
+});
+
+test("FA-E-50: Ein Weg mit unbekanntem Flag in `expect` fällt auf", () => {
+  assert.deepEqual(WAYS.flatMap(({ name, way }) => unknownNames(game, way).map((u) => `${name}: ${u}`)), []);
+  assert.deepEqual(unknownNames(game, { from: { flags: ["a.b"] }, expect: { flags: ["vorlesung.vorbei", "c.d"], items: ["e"], without: ["lehrgang.betreten", "f"] } }), [
+    "Flag „a.b“ setzt niemand", "Flag „c.d“ setzt niemand", "Gegenstand „e“ gibt es nicht", "„f“ ist weder Flag noch Gegenstand",
+  ]);
+});
+
+test("FA-E-50: Ein Weg beginnt dort, wo `from` steht, und jede Abweichung hat einen Code", () => {
+  const good = { from: { ...START, flags: ["vorlesung.vorbei"] }, expect: { flags: ["vorlesung.vorbei"], without: ["lehrgang.betreten"], ended: false } };
+  assert.equal(failureOf(good), undefined);
+  const bad: Array<[object, string]> = [
+    [{ expect: {} }, "way.invalid"],
+    [{ expect: { ended: false }, form: 1 }, "way.invalid"],
+    [{ from: { ...START, room: "keller" }, expect: { ended: false } }, "way.from-invalid"],
+    [{ from: { ...START, player: { x: 5, y: 5, facing: "left" } }, expect: { ended: false } }, "way.from-invalid"],
+    [{ steps: [{ do: "tanzen" }], expect: { ended: false } }, "way.step-invalid"],
+    [{ steps: [{ do: "choose", option: "nie" }], expect: { ended: false } }, "way.step-invalid"],
+    [{ expect: { ended: true } }, "way.unexpected"],
+    [{ expect: { flags: ["vorlesung.vorbei"] } }, "way.unexpected"],
+    [{ expect: { items: ["nichts"] } }, "way.unexpected"],
+    [{ expect: { without: ["lehrgang.betreten"] } }, "way.unexpected"],
+  ];
+  assert.deepEqual(bad.map(([way]) => failureOf(way)?.code), bad.map(([, code]) => code));
+});
