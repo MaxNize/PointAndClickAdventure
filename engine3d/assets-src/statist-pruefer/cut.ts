@@ -14,7 +14,7 @@ const back = keyed([[1.13, 0.0885], [1.165, 0.0845], [1.19, 0.0835], [1.215, 0.0
 /** Halbmesser eines Ovals mit den Halbachsen `a` und `b`, etwas kastiger als eine Ellipse */
 export const oval = (turn: number, a: number, b: number, power = 2.2): number => (Math.abs(Math.sin(turn) / a) ** power + Math.abs(Math.cos(turn) / b) ** power) ** (-1 / power);
 /** Schulter und Halsansatz als weiche Kapseln über dem Rumpf */
-const SHOULDER: Limb = { a: v3(0.026, 1.4535, -0.01), b: v3(0.107, 1.4385, -0.004), ra: 0.036, rb: 0.0365, k: 0.03 }, NECK: Limb = { a: v3(0, 1.44, -0.014), b: v3(0, 1.5, -0.016), ra: 0.052, rb: 0.0455, k: 0.03 };
+const SHOULDER: Limb = { a: v3(0.026, 1.4535, -0.01), b: v3(0.107, 1.4355, -0.004), ra: 0.036, rb: 0.0365, k: 0.03 }, NECK: Limb = { a: v3(0, 1.44, -0.014), b: v3(0, 1.5, -0.016), ra: 0.052, rb: 0.0455, k: 0.03 };
 const CAP = 1.405, HIGH = 0.06;
 const soft = (a: number, b: number, k: number): number => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.min(a, b) - h * h * k * 0.25; };
 /** Abstand vom glatten Rumpf des Talars ohne Falten */
@@ -33,7 +33,7 @@ export const outward = (p: Vector3): Vector3 => slopeOf(trunk, p, 0.0008);
 /** Vordere Kante, `v` 0 an der Schulter neben dem Hals, 1 am Gürtel. Der Ausschnitt schließt sich nach unten. */
 const EDGE_Y = keyed([[0, 1.4895], [0.08, 1.4795], [0.16, 1.459], [0.26, 1.423], [1, 1.158]]), EDGE_X = keyed([[1.15, 0.0165], [1.2, 0.0205], [1.3, 0.0255], [1.4, 0.0295], [1.44, 0.0335], [1.465, 0.0395], [1.48, 0.0445], [1.4895, 0.0465]]), EDGE_Z = keyed([[0, -0.012], [0.08, 0.014], [0.16, 0.047], [0.26, 0.07], [1, 0.08]]);
 export const edgeAt = (v: number): Vector3 => onTrunk(v3(EDGE_X(EDGE_Y(v)), EDGE_Y(v), EDGE_Z(v)));
-export const TIP = v3(0.1105, 1.4745, -0.005), PIT = v3(0.0985, 1.367, -0.003);
+export const TIP = v3(0.1105, 1.4715, -0.005), PIT = v3(0.0985, 1.367, -0.003);
 /** Armloch: 0 vorn, 0,25 Schulterpunkt, 0,5 hinten, 0,75 Achsel */
 export function armhole(t: number): Vector3 {
   const a = t * Math.PI * 2, s = Math.sin(a), c = Math.cos(a), y = s > 0 ? mix(1.418, TIP.y, s) : mix(1.418, PIT.y, -s), z = c > 0 ? 0.0405 * c - 0.003 : 0.0435 * c - 0.003;

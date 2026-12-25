@@ -42,11 +42,11 @@ function sleeveAt(arm: Arm, side: Side): Surface {
   return (u, v) => {
     // Der Anfang steckt unter dem Rumpf, damit die Naht in keiner Haltung aufklafft
     const turn = u * Math.PI * 2, hidden = Math.max(0, TUCK - v) / TUCK, t = (Math.max(0, v - TUCK) / (1 - TUCK)) * CUFF.to;
-    if (hidden) { const p = armhole(turn / (Math.PI * 2)); return onTrunk(p.addScaledVector(v3(0.055, 1.42, p.z).sub(p).normalize(), 0.009 * hidden + 0.001), -0.0014); }
+    if (hidden) { const p = armhole(turn / (Math.PI * 2)); return onTrunk(p.addScaledVector(v3(0.055, 1.42, p.z).sub(p).normalize(), 0.011 * hidden + 0.001), -0.0034); }
     if (t >= HEAD) return around(arm, side, turn, t);
     // Vom Armloch im Bogen über die Schulter
     const k = t / HEAD, out = 0.5 + 0.5 * Math.sin(turn), from = armhole(turn / (Math.PI * 2)), to = around(arm, side, turn, HEAD), next = around(arm, side, turn, HEAD + 0.02);
-    const leave = v3(0.3, -1, 0).lerp(v3(1, -0.3, 0), smooth(0.1, 0.95, out)).normalize().multiplyScalar(mix(0.03, 0.088, out)), arrive = next.sub(to).normalize().multiplyScalar(mix(0.04, 0.085, out)), k2 = k * k, k3 = k2 * k;
+    const leave = v3(0.3, -1, 0).lerp(v3(1, -0.62, 0), smooth(0.1, 0.95, out)).normalize().multiplyScalar(mix(0.03, 0.066, out)), arrive = next.sub(to).normalize().multiplyScalar(mix(0.04, 0.075, out)), k2 = k * k, k3 = k2 * k;
     const p = from.clone().multiplyScalar(2 * k3 - 3 * k2 + 1).addScaledVector(leave, k3 - 2 * k2 + k).addScaledVector(to, 3 * k2 - 2 * k3).addScaledVector(arrive, k3 - k2);
     // Naht: Der Ärmel steht einen Hauch über dem Rumpf, danach eingehaltene Weite
     const normal = p.clone().sub(v3(0.07, 1.4, -0.002)).normalize(), ease = 0.0011 * Math.exp(-(((k - 0.2) / 0.13) ** 2)) * (1 + 0.85 * Math.cos(turn * 11)) * smooth(0.35, 0.8, out);

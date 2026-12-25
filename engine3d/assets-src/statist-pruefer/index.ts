@@ -43,8 +43,8 @@ const GLOWS = ["zeichen", "paspel", "glaeser"];
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
-/** Brillenglas direkt vor dem dunklen Gesicht: ohne jeden Staub, und das Licht des Raums spiegelt sich darin nur schwach */
-function spotless(g: BufferGeometry): void { clearGlass(g); const { color } = g.attributes as { color: BufferAttribute }; for (let i = 0; i < color.count; i++) color.setXYZW(i, 0.2, 0, 0, 0.5); }
+/** Brillenglas direkt vor dem dunklen Gesicht: ohne jeden Staub. Das Licht des Raums spiegelt sich nur im geschliffenen Rand, sonst sähe man graue Scheiben. */
+function spotless(g: BufferGeometry): void { clearGlass(g); const { color, uv1 } = g.attributes as { color: BufferAttribute; uv1: BufferAttribute }; for (let i = 0; i < color.count; i++) color.setXYZW(i, 0.05 + 0.95 * uv1.getX(i), 0, 0, 0.5); }
 let clips: AnimationClip[] = [];
 const examiner = (detail: Detail) => defineAsset({
   id: detail === "fein" ? fineOf(ID) : ID,

@@ -45,19 +45,19 @@ const rear = keyed([[HEM, 0.125], [0.3, 0.119], [0.45, 0.113], [0.6, 0.107], [0.
 /** Rücken der Falten rechts, Grad von vorn. Ungleich weit, die Seite bleibt ruhig. */
 const RIDGES = [-32, 6, 42, 82, 114, 149, 180], WEIGHT = [0.5, 0.7, 1.05, 0.6, 0.85, 1.15, 1.05];
 /** So weit greift die vordere Kante über die Mitte, in Metern. In den Haltungen des Spiels öffnet sich der Schoß, erst dann hängt er richtig. */
-const across = keyed([[HEM, 0.054], [0.35, 0.056], [0.55, 0.047], [0.7, 0.029], [0.8, 0.021], [0.95, 0.014], [1.08, 0.002], [1.18, 0.004]]);
+const across = keyed([[HEM, 0.072], [0.3, 0.07], [0.45, 0.063], [0.56, 0.05], [0.7, 0.028], [0.8, 0.02], [0.95, 0.014], [1.08, 0.002], [1.18, 0.004]]);
 const amount = keyed([[HEM, 0.0265], [0.35, 0.0225], [0.6, 0.0175], [0.8, 0.0125], [1, 0.0075], [1.1, 0.0052], [1.18, 0.0042]]);
 /** Schoß rechts: `u` 0 vordere Kante, 1 hintere Mitte, `v` 0 unter dem Gürtel, 1 am Saum */
-export const skirtAt: Surface = (a, v) => {
-  const drop = v ** 0.92, high = mix(1.176, HEM, drop), reach = -across(high) / fore(high), sway = 0.0035 * Math.sin(high * 9 + 0.6), from = reach + sway / 0.1, turn = mix(from, Math.PI, a), deg = turn / RAD + 2.4 * Math.sin(high * 5.2 + turn * 2) * smooth(1.1, 0.5, high);
+const skirtAt = (phase: number): Surface => (a, v) => {
+  const drop = v ** 0.92, high = mix(1.176, HEM, drop), reach = -across(high) / fore(high), sway = 0.0085 * Math.sin(high * 9.5 + phase) * smooth(1.05, 0.6, high), from = reach + sway / 0.1, turn = mix(from, Math.PI, a), deg = turn / RAD + 2.4 * Math.sin(high * 5.2 + turn * 2) * smooth(1.1, 0.5, high);
   const s = Math.sin(turn), c = Math.cos(turn), r = oval(turn, wide(high), c > 0 ? fore(high) : rear(high)), t = fallAt(deg, RIDGES), k = clamp(Math.floor(t), 0, RIDGES.length - 2), strong = mix(WEIGHT[k]!, WEIGHT[k + 1]!, clamp(t - k)), deep = amount(high) * strong;
   // Die vordere Kante rollt weich nach innen, statt als Brett zu stehen
-  const edge = (turn - from) * 0.11, roll = -0.011 * Math.exp(-((edge / 0.017) ** 2)) * smooth(1.12, 0.7, high) + 0.004 * Math.exp(-(((edge - 0.03) / 0.016) ** 2)) * smooth(1.1, 0.6, high);
+  const edge = (turn - from) * 0.11, roll = -0.016 * Math.exp(-((edge / 0.018) ** 2)) * smooth(1.12, 0.7, high) + 0.006 * Math.exp(-(((edge - 0.033) / 0.016) ** 2)) * smooth(1.1, 0.6, high);
   const hem = Math.max(0, high - HEM), stitch = groove(hem - 0.03) * 0.8 + 0.0011 * smooth(0.0305, 0.0285, hem), wild = 0.0016 * noise3(s * 6, high * 5, c * 6) * smooth(1.12, 0.8, high);
   const out = r + deep * (pipe(t) + 0.12) + roll + stitch + wild;
   // Die Ketten drehen den Schoß im Stand um 7 bis 8 Grad auf. Was dort am Schenkel hängt, dreht nicht mit und steht deshalb schon so.
   const over = overThigh(turn / RAD, high) * (1.1565 - high);
-  return v3(s * out + over * 0.13, high + (0.0035 * pipe(t) - 0.004 * Math.exp(-((edge / 0.05) ** 2))) * drop ** 3, c * out + over * 0.13);
+  return v3(s * out + over * 0.13, high + (0.0035 * pipe(t) + 0.009 * Math.exp(-((edge / 0.045) ** 2))) * drop ** 3, c * out + over * 0.13);
 };
 
 /** Felder je Hälfte des Schoßes, quer und längs */
@@ -66,7 +66,7 @@ export function buildRobe({ cloth, lining, start }: Sewing): void {
   start("bodice");
   for (const at of [frontAt, mirrored(frontAt)]) cloth.grid(30, 54, at);
   cloth.grid(64, 54, backAt);
-  for (const [piece, at] of [["right", skirtAt], ["left", mirrored(skirtAt)]] as const) {
+  for (const [piece, at] of [["right", skirtAt(0.6)], ["left", mirrored(skirtAt(2.5))]] as const) {
     start(piece);
     const from = lining.count, cols = COLS / 2 + 1;
     cloth.cloth(COLS, ROWS, at, { thick: 0.0024, inside: lining, open: "us" });
