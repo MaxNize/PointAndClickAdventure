@@ -8,6 +8,8 @@
         { "do": "glow", "node": "pivot:flamme", "on": 3.2, "off": 0, "ms": 500, "offMs": 1800 },
         { "do": "light", "light": "lampe" },
         { "do": "light", "light": "lampenhof" },
+        { "do": "light", "light": "wandschein" },
+        { "do": "light", "light": "teppichschein" },
         { "do": "light", "light": "saum-lampe" }
       ]
     }

@@ -184,6 +184,7 @@ Ein einzelnes großes Bild: `npm run sheet -- <id> --cells "schraeg@pivot:rad;zo
 - Blanke Kanten verlaufen über die ganze Fläche: Die Form hat keinen Randstreifen (`rim: 0`, nach `csg`, Umriss ohne Zwischenpunkte). Dann nur die Rundung bemalen, wie `cast` in `assets-src/siegelpresse/parts.ts`: Sie erkennt Kanten an der schrägen Normale und spart die Hälfte der Dreiecke.
 - „csg: … ist nicht geschlossen“: Eine Eingabe ist zusammengefasst oder offen. Einzelformen übergeben.
 - Schwarze Flecken: Die Fläche steckt in einer anderen. `channel=ao` zeigt es.
+- Dunkle Flecken mitten auf Türen und Möbeln mit `panel`: Die Füllung ist hinten offen, die Verdeckung hält Punkte davor für vergraben. Hinten eine Schale schließen, wie `tray` in `assets-src/tuer-zimmer/leaf.ts`.
 - Dunkle Flecken um aufgesetzte Teile: Punkte der großen Fläche liegen darunter und sind voll verdeckt. Aufgesetztes in einen eigenen `pivot:` legen (verdeckt andere nicht) oder die Fläche dort nicht teilen.
 - Selbst bemalte Geometrie braucht `g.userData.painted = true`, sonst malt `kit.mesh` die Kanten noch einmal darüber. `merge` verliert das Zeichen.
 - Über dem Budget: nur ein Hinweis. Sieht das Asset gut aus und stimmt die [Leistung](vertrag/leistung.md), heb das Budget an. Dreiecke ohne sichtbaren Nutzen sparst du mit weniger `segments` und `radial`, `rim: 0` an kleinen Kästen und `kit.ambient({ growth: 0.1 })`.

@@ -42,7 +42,7 @@ const PATCH: V3 = [-0.075, MID - 0.045, FACE + 0.0115];
 const STRAPS = [-0.2, 0.2] as const;
 function straps(kit: Kit): BufferGeometry[] {
   const y = H / 2 + 0.004, z = FACE + 0.012, profile: V2[] = [[-0.019, -0.0025], [0.019, -0.0025], [0.019, 0.0025], [-0.019, 0.0025]];
-  const around = STRAPS.map((x) => kit.tube(kit.roundCorners([[-z, -y], [z, -y], [z, y], [-z, y]], 0.022).map(([a, b]): V3 => [x, MID + b, a]), 0.004, { closed: true, profile, normal: [1, 0, 0] }));
+  const around = STRAPS.map((x) => kit.tube(kit.roundCorners([[-z, -y], [z, -y], [z, y], [-z, y]], 0.022).map(([a, b]): V3 => [x, MID + b, a]), 0.004, { closed: true, profile, normal: [0, -1, 0] }));
   const ends = STRAPS.map((x) => kit.place(kit.deform(kit.refine(kit.bevelBox(0.034, 0.085, 0.0035, { bevel: 0.001, segments: 1, rim: 0 }), 0.02), (p) => { p.z += 0.012 * Math.max(0, -p.y / 0.0425) ** 2; }), { at: [x, MID - 0.045, z + 0.005], rotate: [0, 0, x * 14] }));
   const grip = kit.tube([[-0.075, 0, 0], [-0.066, 0.03, 0], [-0.03, 0.041, 0], [0.03, 0.041, 0], [0.066, 0.03, 0], [0.075, 0, 0]], 0.0085, { bend: 0.02, radial: 12 });
   return [...around, ...ends, kit.place(grip, { at: [0, FOOT + H + 0.004, 0.02] })];
@@ -76,7 +76,7 @@ export default defineAsset({
   budget: { triangles: 72000, size: [0.72, 0.49, 0.27], tolerance: 0.05 },
   build(kit) {
     kit.ambient({ distance: 0.15, growth: 0.05, detail: 0.1, ground: true, wall: false });
-    const at: V3 = [0, 0, 0], small = { castShadow: false }, { tag, ink } = paper(kit), dark = [...trims(kit), ...straps(kit)].map((g) => kit.paintWear(kit.paint(g, { tone: -0.35 }), { amount: 0.8, dirt: 0.4, radius: 0.008 }));
+    const at: V3 = [0, 0, 0], small = { castShadow: false }, { tag, ink } = paper(kit), dark = [...trims(kit), ...straps(kit)].map((g) => kit.paintWear(kit.paint(g, { tone: -0.15 }), { amount: 0.85, dirt: 0.4, radius: 0.01 }));
     return kit.group(
       kit.mesh(own(kit.merge(shells(kit))), "leder"),
       kit.pivot("beschlag", at, kit.mesh(own(kit.merge(dark)), "leder"), kit.mesh(kit.merge(brass(kit)), "messing"), kit.mesh(own(kit.merge(tag)), "papier", small), kit.mesh(kit.merge(ink), "tafel", small)),

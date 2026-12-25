@@ -47,7 +47,7 @@ function sheet(xs: number[], zs: number[], at: (x: number, z: number) => V3): Bu
 /** Feine Maserung: Das Rezept ist für Möbel gemacht, an etwas so Kleinem wären die Jahre sonst fingerbreit */
 export function fineGrain(g: BufferGeometry): BufferGeometry {
   const uv = g.attributes.uv;
-  if (uv) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.4, uv.getY(i) * 1.9);
+  if (uv) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.9, uv.getY(i) * 3.2);
   return g;
 }
 
