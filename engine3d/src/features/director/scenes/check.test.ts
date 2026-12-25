@@ -27,7 +27,7 @@ function check({ scenes = {}, gives = {}, more = {}, effects = {}, others = {} a
     ...others.dialogs,
   };
   const def = { spawns: { start: { x: 400, y: 400, facing: "front" } }, characters: [{ character: "mutter", x: 600, y: 300, walkTo: { x: 600, y: 450 }, visibleIf: { not: { flag: "mutter.weg" } } }], onEnter: [{ type: "startCutscene", cutscene: "gruss" }, ...after] };
-  const map = (o: object) => new Map(Object.entries(o)), content = { rooms: map({ stube: { def, file: "" } }), cutscenes: map(cutscenes), dialogs: map(dialogs), items: new Map(), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } } } as unknown as ContentIndex;
+  const map = (o: object) => new Map(Object.entries(o)), content = { rooms: map({ stube: { def, file: "" } }), cutscenes: map(cutscenes), dialogs: map(dialogs), items: new Map(), recipes: new Map(), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } } } as unknown as ContentIndex;
   const { rooms, issues } = composeRooms({
     "world3d/stube/base.json": { schemaVersion: 1, id: "stube", passages: { keller: { how: "schnitt" } }, frame: { position: [0, 0, 0], rotationY: 0, height: 3 }, assets: [{ id: "kiste" }, { id: "tuer" }], doors: { "hotspot-tuer": { asset: "tuer", leaf: 90 } }, cameras: { standard: { position: [2, 1.8, 7], target: [2, 1.2, 0], fov: 32 }, nah: { position: [2.2, 1.5, 5.6], target: [2, 1.2, 0], fov: 30 } }, ...more },
     "world3d/stube/szenen.json": { schemaVersion: 1, scenes, gives }, "world3d/stube/effekte.json": { schemaVersion: 1, ...effects },

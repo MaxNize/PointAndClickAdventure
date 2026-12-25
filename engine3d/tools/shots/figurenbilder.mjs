@@ -43,6 +43,12 @@ export function pictures(figure, args = {}) {
   })));
 }
 
+/**
+ * Seite für den ganzen Lauf. Das Aussehen steht schon in der Adresse: Stellt man es erst danach um, wandelt sich die Figur wie im
+ * Spiel über gut 5 s (world3d/figurenlook/stufen.json, `wave`), und die Bilder zeigten den Übergang.
+ */
+export const startAddress = ({ figure, room, look }) => `figuren.html?figur=${figure}&raum=${room}&aussehen=${look}&neben=&gfx=output:1080p,upscale:native`;
+
 /** Stellt eine Ansicht ein und liefert das Bild in voller Schärfe als Base64. Was die Seite nicht kennt, wird zum Fehler statt zu einem anderen Bild. */
 async function take(page, view) {
   await page.evaluate((v) => window.__figurenraum.change(v), view);
@@ -67,7 +73,7 @@ async function main() {
   fs.mkdirSync(out, { recursive: true });
   const server = await startServer(), browser = await launch();
   try {
-    const { view } = all[0], { page, errors, info } = await openPage(browser, `${server.base}figuren.html?figur=${view.figure}&raum=${view.room}&neben=&gfx=output:1080p,upscale:native`, { width: 1920 + PANEL, height: 1080, timeout: TIMEOUT });
+    const { view } = all[0], { page, errors, info } = await openPage(browser, `${server.base}${startAddress(view)}`, { width: 1920 + PANEL, height: 1080, timeout: TIMEOUT });
     if (info) for (const { file, view: next } of all) {
       const png = await take(page, next), target = path.join(out, file), blank = await page.evaluate(blankReason, png);
       if (blank) errors.push(`${file}: ${blank}`);

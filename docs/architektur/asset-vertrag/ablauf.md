@@ -36,7 +36,7 @@ Jeder Schritt kann `"checkpoint": "<id>"` tragen. Nach diesem Schritt wird `cont
 | Nach dem letzten Schritt ist das Spiel beendet (`endGame`) | `walkthrough.unsolvable` |
 | Checkpoint-IDs sind eindeutig | `walkthrough.checkpoint-duplicate` |
 
-Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser gegen den Kern ab (FA-DEV-16), bisher für das Demo-Paket unter `demo/`. Er kennt `craft` und `checkpoint` noch nicht: `craft` lehnt er mit `walkthrough.step-invalid` ab, `checkpoint` ignoriert er. Zusätzliche Fehlercodes des Abspielers: `walkthrough.missing`, `walkthrough.invalid`, `walkthrough.content-invalid`, `walkthrough.step-stuck`.
+Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser gegen den Kern ab (FA-DEV-16), bisher für das Demo-Paket unter `demo/`. `checkpoint` ignoriert er noch. Zusätzliche Fehlercodes des Abspielers: `walkthrough.missing`, `walkthrough.invalid`, `walkthrough.content-invalid`, `walkthrough.step-stuck`.
 
 **Rekorder (FA-DEV-11):** Im Entwicklungs-Build zeichnet `src/engine/core/walkthrough/recorder.ts` ab dem Spielstart jeden angenommenen Befehl als Schritt auf. „Lösungsweg speichern“ im Rekorder (unten rechts) ersetzt `content/walkthrough.json` und legt sie an, falls sie fehlt. „Checkpoint“ setzt `checkpoint` am letzten Schritt. `toStep` und `toCommand` in `steps.ts` übersetzen Befehl und Schritt in beide Richtungen. Der Abspieler kommt zum aufgezeichneten Endzustand, dafür gelten diese Regeln:
 
@@ -45,7 +45,8 @@ Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser
 | Befehl abgelehnt (`ok: false`), `skip` ohne laufendes Skript oder mit `line` | kein Schritt |
 | Befehl ohne Schritt: `save` | kein Schritt, ändert den Zustand nicht |
 | anderer Befehl ohne Schritt (z. B. `load`), `setFlag` oder `runEffects` über den DEV-Testzugang, geänderter Inhalt per Hot Reload, Start an einer Stelle im Inhalt (`?cutscene=<id>&step=<n>`, FA-DEV-14, `?dialog=<id>&node=<knoten>`, FA-DEV-13, auch vor dem Anhängen des Rekorders) | kein Schritt, Eintrag in `untracked`, Speichern abgelehnt (`walkthrough.untracked`) |
-| Befehl ohne eigenen Weg (z. B. `combine`), während die Figur noch läuft. Ausnahmen: `inspect`, das nur einen Text sagt, und `skip` | Schritt und Eintrag in `untracked`, Speichern abgelehnt. Seine Effekte (`face`, `walkTo`, Dialog) treffen im Spiel die laufende Figur, beim Abspielen die stehende |
+| Befehl ohne eigenen Weg (z. B. `combine`), während die Figur noch läuft. Ausnahmen: `inspect`, das nur einen Text sagt, `craft` und `skip` | Schritt und Eintrag in `untracked`, Speichern abgelehnt. Seine Effekte (`face`, `walkTo`, Dialog) treffen im Spiel die laufende Figur, beim Abspielen die stehende |
+| `craft`, während die Figur noch läuft | Schritt vor dem laufenden Schritt. So findet dessen Aktion den Gegenstand auch beim Abspielen im Inventar |
 | neuer Befehl, während die Figur noch läuft, der einen neuen Weg plant | der laufende Schritt wird `walkTo` auf die Position in diesem Moment. Die Aktion eines Anlaufwegs lief nie |
 | neuer Befehl verwirft nur die Aktion, die Figur läuft weiter (z. B. `inspect`, auch ein gescheiterter Befehl) | der laufende Schritt wird `walkTo` auf den Punkt, an dem die Figur stehen bleibt |
 | `walkTo` kommt am Ziel an, auch nach einem Klick außerhalb der Fläche | bleibt wie geklickt. Hält die Figur vorher an (z. B. `endGame`), wird er `walkTo` auf den Haltepunkt |

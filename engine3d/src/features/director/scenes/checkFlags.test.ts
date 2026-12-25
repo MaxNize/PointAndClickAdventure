@@ -9,7 +9,7 @@ const drives = [{ do: "mood", mood: "nacht", ms: 100 }];
 /** Eine Stube, deren Sequenz `tag.abend` setzt und in der man eine Kerze nehmen kann */
 function check(own: object) {
   const map = (o: object) => new Map(Object.entries(o)), def = { spawns: {}, items: [{ item: "kerze", x: 1, y: 1 }] };
-  const content = { rooms: map({ stube: { def, file: "content/rooms/stube/room.json" } }), cutscenes: map({ gruss: { steps: [{ type: "setFlag", flag: "tag.abend" }] } }), dialogs: new Map(), items: map({ kerze: { def: {} } }), characters: new Map() } as unknown as ContentIndex;
+  const content = { rooms: map({ stube: { def, file: "content/rooms/stube/room.json" } }), cutscenes: map({ gruss: { steps: [{ type: "setFlag", flag: "tag.abend" }] } }), dialogs: new Map(), items: map({ kerze: { def: {} } }), recipes: new Map(), characters: new Map() } as unknown as ContentIndex;
   const { rooms, issues } = composeRooms({
     "world3d/stube/base.json": { schemaVersion: 1, id: "stube", frame: { position: [0, 0, 0], rotationY: 0, height: 3 }, assets: [{ id: "kiste" }] },
     "world3d/stube/licht.json": { schemaVersion: 1, ...own },

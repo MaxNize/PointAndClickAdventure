@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pictures, VIEWS } from "./figurenbilder.mjs";
+import { readAddress } from "../../src/figurenraum/address.ts";
+import { pictures, startAddress, VIEWS } from "./figurenbilder.mjs";
 
 test("FA-DEV-27: figurenbilder nimmt ohne Angabe jede Ansicht in drei Räumen auf, jede Datei nur einmal", () => {
   const all = pictures("kolben");
@@ -19,4 +20,12 @@ test("FA-DEV-27: figurenbilder zeigt eine Bewegung an mehreren Stellen", () => {
   assert.deepEqual(all.map((p) => [p.file, p.view.hold]), [["kolben-studio-links-walk-0.00.png", 0], ["kolben-studio-links-walk-0.40.png", 0.4]]);
   assert.throws(() => pictures("kolben", { ansicht: "oben" }), /Unbekannte Ansicht oben/);
   assert.throws(() => pictures("kolben", { zeiten: "bald" }), /Sekunden/);
+});
+
+test("FA-DEV-27: figurenbilder öffnet die Seite gleich mit dem gewünschten Aussehen und wechselt es danach nicht mehr", () => {
+  for (const look of ["fremd", "bekannt"]) {
+    const all = pictures("vita", look === "bekannt" ? {} : { aussehen: look });
+    assert.equal(readAddress(`?${startAddress(all[0].view).split("?")[1]}`).look, look);
+    assert.ok(all.every((p) => p.view.look === look));
+  }
 });

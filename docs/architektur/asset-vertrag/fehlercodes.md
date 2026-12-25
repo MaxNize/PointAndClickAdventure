@@ -63,7 +63,10 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `item.unknown` | Laufzeit: `useItem`, `combine` oder `inspect` mit einer Gegenstands-ID ohne `item.json`, die auch nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
 | `recipe.result-quest` | Rezept erzeugt einen Questgegenstand |
 | `recipe.result-duplicate` | Zwei Rezepte für denselben Gegenstand |
+| `recipe.page-duplicate` | Zwei Rezepte auf derselben Seite des Rezeptbuchs |
 | `recipe.unlock-cleared` | Ein Effekt löscht ein Meilenstein-Flag |
+| `recipe.unknown` | Laufzeit: `craft` mit einem Rezept, das es nicht gibt oder dessen Ergebnis kein Alchemiegegenstand ist. Nichts ändert sich (FA-G-01) |
+| `recipe.locked` | Laufzeit: `craft` mit einem Rezept, dessen Meilenstein nicht erreicht ist. Nichts ändert sich (FA-G-01) |
 | `inventory.quest-limit` | Laufzeit: Erhalt über der Höchstmenge abgelehnt (`addItem`, `pickUp`), gemeldet als Ereignis `error`. Der Bestand bleibt bei `maxCount` (FA-G-07) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |

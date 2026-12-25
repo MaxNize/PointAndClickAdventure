@@ -32,10 +32,11 @@ Nach einem `git pull` kann er wieder einiges bauen. Meldet er fehlende Pakete, h
 
    ```
    meine-figur/
-     meine-figur.glb     Modell mit Skelett und Bewegungen
-     figur.json          Größe, Blick, schwingender Stoff
-     materialien.json    Farben und was leuchtet
-     steckbrief.json     Name, Leuchtfarbe, Bewegungen
+     meine-figur.glb         Modell mit Skelett und Bewegungen
+     meine-figur-fein.glb    freiwillig: dieselbe Figur mit mehr Dreiecken
+     figur.json              Größe, Blick, schwingender Stoff
+     materialien.json        Farben und was leuchtet
+     steckbrief.json         Name, Leuchtfarbe, Bewegungen
    ```
 
 2. Zieh den Ordner oder die ZIP-Datei in den Browser. Mehrere Figuren auf einmal gehen auch, höchstens 60, jede in ihrem eigenen Ordner.
@@ -52,6 +53,22 @@ Drehen, Bewegungen abspielen, Räume wechseln, Größen vergleichen, Bild speich
 Etwas geändert? Exportieren und noch einmal hineinziehen. Auch eine neue Fassung einer Figur, die schon im Spiel ist, kannst du so ansehen. Im Spiel bleibt die alte, bis die Entwicklung deine übernimmt.
 
 Verstehst du eine Meldung nicht, schick sie der Entwicklung mit dem kleinen Code dahinter, zum Beispiel `figure.clip-missing`.
+
+## Eine oder zwei Fassungen?
+
+**Eine genügt.** Sie steht dann im Spiel in beiden Einstellungen, Normal und Fein. Willst du für schnelle Rechner mehr zeigen, leg eine zweite daneben: `meine-figur-fein.glb`. Nimm dieselbe Figur mit demselben Skelett und denselben Materialnamen, nur mit mehr Dreiecken. Am einfachsten exportierst du beide aus derselben Datei. Bewegungen braucht nur die normale.
+
+Wie viele Dreiecke eine Figur höchstens haben darf, hängt von ihrer Rolle ab:
+
+| Rolle | normal | fein (freiwillig) |
+|---|---|---|
+| Spielfigur | 150.000 | 300.000 |
+| wichtige Figur | 100.000 | 250.000 |
+| Nebenfigur | 75.000 | 150.000 |
+
+Die Rolle legt die Entwicklung fest, nicht deine Lieferung. Eine neue Figur zählt als Nebenfigur. Soll sie mehr sein, sag Bescheid.
+
+Im Figurenraum schaltest du mit den Knöpfen „Normal“ und „Fein“ um. Dort steht auch, wie viele Dreiecke jede Fassung hat. Hat eine Figur im Spiel schon eine feine Fassung, liefere immer beide. Was sonst noch gleich sein muss, steht im [Figurenvertrag](../../../engine3d/docs/vertrag/figur.md#normale-und-feine-fassung).
 
 ## Mit Claude Code
 

@@ -56,7 +56,7 @@ test("FA-E-01: Schemafehler nennt Datei und Feld, der Rest wird trotzdem geladen
 test("FA-E-01: unbekannte Dateien werden gemeldet, vorgesehene ohne Schema übersprungen", () => {
   const files = readContent(FIXTURE);
   files["content/rooms/testraum/notizen.txt"] = "x";
-  files["content/recipes/trank.json"] = {};
+  files["content/states/kiste-offen.json"] = {};
   assert.deepEqual(codes(loadContent(files)), ["content.unknown-file content/rooms/testraum/notizen.txt"]);
 });
 
@@ -70,6 +70,7 @@ test("FA-E-01: Pfade werden den Dateiarten aus dem Asset-Vertrag zugeordnet", ()
   assert.deepEqual(classifyPath("content/rooms/halle/room.svg"), { kind: "roomSvg", id: "halle" });
   assert.deepEqual(classifyPath("content/characters/lehrling/animations.json"), { kind: "animations", id: "lehrling" });
   assert.deepEqual(classifyPath("content/dialogs/begruessung.json"), { kind: "dialog", id: "begruessung" });
+  assert.deepEqual(classifyPath("content/recipes/trank.json"), { kind: "recipe", id: "trank" });
   assert.deepEqual(classifyPath("content/states/manual/x.json"), { kind: "later" });
   assert.deepEqual(classifyPath("content/rooms/halle/extra/room.json"), { kind: "unknown" });
 });

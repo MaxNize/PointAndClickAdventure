@@ -1,7 +1,7 @@
 // Bewegungen als Knöpfe, darunter Abspielen, Zeitleiste und Tempo.
 import { useEffect, useRef } from "react";
 import { TEMPO, type View } from "../address.ts";
-import { chooseClip, clipName } from "../roster.ts";
+import { bodyFor, chooseClip, clipName } from "../roster.ts";
 import type { Show } from "../show.ts";
 import { Choice } from "./Choice.tsx";
 
@@ -41,8 +41,9 @@ function Transport({ show, view, change }: Props) {
   );
 }
 
-export function Clips({ show, view, change }: Props) {
-  const { clips } = show.hero.body, shown = chooseClip(clips.map((c) => c.name), view.clip);
+/** `figure`: Schlüssel der gewählten Figur */
+export function Clips({ show, figure, view, change }: Props & { figure: string }) {
+  const { clips } = bodyFor(show, figure), shown = chooseClip(clips.map((c) => c.name), view.clip);
   const pick = (clip: string) => { if (clip === shown && view.hold === undefined && !view.walk) show.hero.replay(view); else change({ clip, hold: undefined, walk: false }); };
   return (
     <section>
