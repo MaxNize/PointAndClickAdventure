@@ -6,6 +6,7 @@ import { describeCloth, limitOf, measureCloth, type ClothReport } from "./cloth.
 import { loadFigure, measureSteps, widthAtRest, type Figure } from "./figure.ts";
 import { compare, originalSvg } from "./silhouette.ts";
 import { measureSkirt } from "./skirt.ts";
+import { smileFaults } from "./smileTracks.ts";
 import { measureTrain } from "./train.ts";
 
 const SIDES = ["l", "r"], REQUIRED = ["root", "hips", "spine", "chest", "neck", "head", "jaw", ...["shoulder", "upperarm", "forearm", "hand", "thigh", "shin", "foot", "toe"].flatMap((n) => SIDES.map((s) => `${n}_${s}`))];
@@ -177,6 +178,7 @@ export async function checkFigure(glb: Uint8Array, spec: FigureSpec, animations:
     checkTwice(animations, spec),
     checkTimes(figure),
     checkFabrics(figure),
+    report({ errors: smileFaults(figure) }),
     promised ? checkPromised(figure, promised) : report(),
     delivered ? checkDelivery(figure) : report(),
     ...figure.clips.map((clip) => checkSteps(figure, clip, delivered, delivered ? changes.gait?.accept : undefined)),

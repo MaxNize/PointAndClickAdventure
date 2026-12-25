@@ -20,6 +20,9 @@ import { wearOf } from "../kit/figur/seams.ts";
 /** Stofffamilie je Netz (world3d/figurenlook/stoffe.json) */
 const FABRICS: Readonly<Record<string, string>> = { gesicht: "haut", haut: "haut", haar: "haar", "stoff-dunkel": "tuch", strumpf: "strumpf", "stoff-hell": "bluse", "leder-dunkel": "leder", "leder-hell": "leder", schleppe: "schleier", metall: "metall", stein: "stein" };
 
+/** In diesen Clips lächelt sie mit den Augen */
+const SMILES = ["winken", "jubeln", "klatschen"];
+
 let clips: AnimationClip[] = [];
 export default defineAsset({
   id: "vita",
@@ -34,7 +37,7 @@ export default defineAsset({
       if (net.material === "glas") clearGlass(geometry);
       return { net, geometry };
     });
-    clips = smileClips(regrip(original, demoClips(original)), original);
+    clips = smileClips(regrip(original, demoClips(original)), original, SMILES);
     const figure = bindFigure(kit, original, made);
     figure.traverse((o) => { const stoff = FABRICS[o.name]; if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, original.bones, 1.7);

@@ -1,16 +1,23 @@
 // Lächelnde Augen an den beiden wirklichen Figuren: Form des Bogens, Lage vor dem Gesicht, Spuren aus den Lidspuren.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Matrix4, Vector3, type AnimationClip, type Bone } from "three";
+import fs from "node:fs";
+import { AnimationClip, Matrix4, Vector3, VectorKeyframeTrack, type Bone } from "three";
 import { readAdopted } from "../import/delivery.ts";
 import { planFigure } from "../import/figure.ts";
 import type { Source, SourcePart } from "../import/read.ts";
+import { withLamp } from "../../regina-aurum-zimmerpartnerin/loeschen.ts";
+import { demoClips } from "../../vita/clips.ts";
 import { readSource } from "../../vita/source.ts";
+import { loadFigure } from "../../../tools/check/figure.ts";
 import { LONG, longShut, smileAt, smileClips, withSmile } from "./smile.ts";
 
 const { delivery, changes } = readAdopted("regina-aurum-zimmerpartnerin", new URL("../../regina-aurum-zimmerpartnerin/", import.meta.url));
-const FIGURES = [["Vita", (await readSource()) as unknown as Source], ["Regina", (await planFigure(delivery, changes)).source]] as const;
-const made = FIGURES.map(([who, was]) => { const now = withSmile(was); return { who, was, now, clips: smileClips(now.clips, now) }; });
+const vita = await readSource(), regina = (await planFigure(delivery, changes, withLamp)).source;
+const FIGURES = [["Vita", "vita", { ...vita, clips: demoClips(vita) } as unknown as Source, ["winken", "jubeln", "klatschen"]], ["Regina", "regina-aurum-zimmerpartnerin", regina, ["winken", "jubeln"]]] as const;
+const made = FIGURES.map(([who, id, was, smiles]) => { const now = withSmile(was); return { who, id, was, now, smiles, clips: smileClips(now.clips, now, smiles) }; });
+/** Clips, in denen ein Bogen entsteht: Nur dann sinkt die Tiefe des neuen Gelenks. */
+const arcs = (clips: readonly AnimationClip[]) => clips.filter((c) => ["l", "r"].some((s) => { const { values } = c.tracks.find((t) => t.name === `smile_${s}.scale`)!; return values.some((v, i) => i % 3 === 2 && v < 0.5); })).map((c) => c.name).sort();
 
 /** Stellt Auge und Bogen einer Figur so wie der Clip zu dieser Zeit. `game`: Im Spiel folgt das Auge dem neuen Gelenk (src/world/blink.ts). */
 function pose({ bones }: Source, clip: AnimationClip, t: number, game = true): void {
@@ -78,15 +85,35 @@ test("FA-E-35: Der Bogen liegt überall knapp vor dem Gesicht, auch auf halbem W
 });
 
 test("FA-E-35: Beim gewöhnlichen Lidschlag blitzt kein Bogen auf, das neue Gelenk macht genau das Auge mit", () => {
-  for (const { who, now, clips } of made) for (const clip of clips) {
-    const at = (name: string) => clip.tracks.find((k) => k.name === name)!, eye = at("eye_r.scale"), shut = longShut({ times: eye.times, open: Array.from(eye.times, (_, i) => eye.values[i * 3 + 1]!) });
-    if (["idle", "walk", "talk"].includes(clip.name)) assert.equal(shut.length, 0, `${who} ${clip.name}`);
+  for (const { who, now, smiles, clips } of made) for (const clip of clips) {
+    const at = (name: string) => clip.tracks.find((k) => k.name === name)!, eye = at("eye_r.scale"), shut = (smiles as readonly string[]).includes(clip.name) ? longShut({ times: eye.times, open: Array.from(eye.times, (_, i) => eye.values[i * 3 + 1]!) }) : [];
     for (let t = 0; t <= clip.duration; t += 1 / 60) {
       if (shut.some(([a, b]) => t > a - 0.06 && t < b + 0.15)) continue;
       pose(now, clip, t, false);
       const [open, smile] = ["eye_r", "smile_r"].map((n) => now.bones.find((b) => b.name === n)!) as [Bone, Bone];
       assert.ok(Math.abs(open.scale.y - smile.scale.y) < 1e-3 && Math.abs(smile.scale.x - 1) < 1e-6 && smile.position.distanceTo(open.position) < 1e-6, `${who} ${clip.name} bei ${t.toFixed(2)} s`);
     }
+  }
+});
+
+test("FA-E-35: Nur in den genannten Clips wird aus langem Schließen ein Bogen, auch in der gebauten Figur: beim Löschen der Lampe und im Stand nicht", async () => {
+  for (const { who, id, smiles, clips } of made) {
+    assert.deepEqual(arcs(clips), [...smiles].sort(), who);
+    assert.deepEqual(arcs((await loadFigure(fs.readFileSync(new URL(`../../../assets-out/${id}.glb`, import.meta.url)))).clips), [...smiles].sort(), `${who}, gebaut`);
+  }
+  const eyes = made[1]!.was.clips.find((c) => c.name === "lampe-loeschen")!.tracks.find((t) => t.name === "eye_l.scale")!;
+  assert.equal(longShut({ times: eyes.times, open: Array.from(eyes.times, (_, i) => eyes.values[i * 3 + 1]!) }).length, 1, "Dort sind die Augen lange zu, sonst prüft der Test nichts");
+});
+
+test("FA-E-35: Ein durchgehend geschlossener Clip bleibt von Anfang bis Ende zu, auch am Anfang der Schleife", () => {
+  const { now } = made[0]!, [clip] = smileClips([new AnimationClip("schlaf", 2, ["l", "r"].map((s) => new VectorKeyframeTrack(`eye_${s}.scale`, [0, 2], [1, 0, 1, 1, 0, 1])))], now, []);
+  for (const s of ["l", "r"]) { const { values } = clip!.tracks.find((t) => t.name === `smile_${s}.scale`)!; assert.deepEqual([...values], [1, 0, 1, 1, 0, 1]); }
+});
+
+test("FA-E-35: Ein genannter Clip, den es nicht gibt oder in dem die Augen nie lange zu sind, bricht den Bau ab (figure.override-unused)", () => {
+  for (const { now } of made) {
+    assert.throws(() => smileClips(now.clips, now, ["winken", "wincken"]), /figure\.override-unused: .*keinen Clip „wincken“/);
+    assert.throws(() => smileClips(now.clips, now, ["idle"]), /figure\.override-unused: .*„idle“ sind die Augen nie 0\.4 s lang zu/);
   }
 });
 

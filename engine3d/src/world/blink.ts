@@ -8,8 +8,8 @@ import { MathUtils, Matrix4, Quaternion, Vector3, type BufferAttribute, type Obj
 
 /** So weit dreht sich die Scheibe (Bogenmaß): Ihr Rand rückt um 40 % des Radius, das zählt auch in der Ferne als Bewegung. Die Form bleibt, sie ist fast rund. */
 const TURN = 0.4;
-/** Ab hier gilt ein Auge als ganz offen. Der gehaltene Wert liegt knapp daneben, damit er nie mit dem der Bewegung verwechselt wird. */
-const OPEN = 0.999, HELD = 0.99995;
+/** Ab hier gilt ein Auge als ganz offen. Was hier selbst gestellt wird, liegt knapp neben den Werten der Bewegung (`HELD`, `BESIDE` in Metern), sonst hielte `follow` deren neuen Wert für den eigenen. */
+const OPEN = 0.999, HELD = 0.99995, BESIDE = 1e-6;
 
 type Pose = { position: Vector3; quaternion: Quaternion; scale: Vector3 };
 const PARTS = ["position", "quaternion", "scale"] as const;
@@ -40,7 +40,7 @@ function jointsOf(bones: readonly Object3D[], lights: readonly SkinnedMesh[]): J
 
 /** Auge und Lächeln ergeben zusammen eine Form: Die Höhe des Lids steht an einer Stelle. Wer nicht lächelt, dessen neues Gelenk macht nur das Auge mit. */
 function together(eye: Joint, smile: Joint, smiles: boolean): void {
-  if (!smiles) { smile.bone.scale.set(1, eye.bone.scale.y, 1); smile.bone.position.copy(eye.bone.position); }
+  if (!smiles) { smile.bone.scale.set(HELD, eye.bone.scale.y, 1); smile.bone.position.copy(eye.bone.position); smile.bone.position.x += BESIDE; }
   eye.bone.scale.set(1, smile.bone.scale.y, 1);
 }
 /** Dreht die offene Scheibe ein Bild lang um ihre Mitte. `at`: Ort des Auges, dort sitzen beide Gelenke */

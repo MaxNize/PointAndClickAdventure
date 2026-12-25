@@ -25,7 +25,7 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 
 | Datei | Inhalt | bei der nächsten Figur |
 |---|---|---|
-| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und `withCape`, dann `clips = source.clips` |
+| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und `withCape`. Die Reihenfolge bleibt: `withSmile`, `freshParts`, dann `clips = smileClips(source.clips, source, SMILES)`, dann `bindFigure`. `SMILES` nennt ihre Clips mit [lächelnden Augen](#lächelnde-augen) |
 | `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
 | `density.ts` | `PLAN`: Grenze, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
@@ -91,12 +91,13 @@ Im Browser ohne Neuladen stellen (nur Entwicklungsserver): `__stoffe.look` ände
 
 ## Lächelnde Augen
 
-Bleiben die Augen in einem Clip länger als 0,4 s zu (Winken, Jubeln), zieht sich die leuchtende Scheibe zu einem schmalen Bogen in der Seelenfarbe zusammen und geht danach ebenso wieder auf. Ein Lidschlag bleibt ein Lidschlag. Fremde und die farbige Fassung zeigen nichts davon.
+Bleiben die Augen in einem Clip, in dem die Figur lächelt, länger als 0,4 s zu (Winken, Jubeln, Klatschen), zieht sich die leuchtende Scheibe zu einem schmalen Bogen in der Seelenfarbe zusammen und geht danach ebenso wieder auf. Ein Lidschlag bleibt ein Lidschlag, und in allen anderen Clips (Lampe löschen, Schlaf, Weinen) sind die Augen einfach zu. Fremde und die farbige Fassung zeigen nichts davon.
 
 So bekommt es die nächste Figur (`assets-src/kit/figur/smile.ts`), in dieser Reihenfolge:
 
 1. `const source = withSmile(plan.source)` ganz am Anfang. Das formt das Teil `augenlicht` neu und ergänzt zwei Gelenke, `smile_l` und `smile_r`. Heißt das Teil anders, seinen Namen als zweite Angabe nennen.
-2. `smileClips(clips, source)` ganz am Ende über alle fertigen Clips, vor `bindFigure`. Wann sie lächelt, steht in den Lidspuren der Lieferung, von Hand gibt es nichts zu setzen.
+2. `smileClips(clips, source, SMILES)` ganz am Ende über alle fertigen Clips, vor `bindFigure`. Die eigenen Bewegungen (`withCape`) kommen vorher, ohne sie ist `clips` gleich `source.clips`. `SMILES` nennt von Hand die Clips, in denen sie lächelt, bei Regina `winken` und `jubeln`. Den Zeitpunkt im Clip liest der Bau aus den Lidspuren der Lieferung. Gibt es einen genannten Clip nicht oder sind die Augen darin nie lange zu, bricht der Bau mit `figure.override-unused` ab.
+3. `npm run check -- figuren` prüft, ob beide Gelenke da sind und jeder Clip sie bewegt (`figure.smile-tracks`). Sonst bliebe das Auge dort offen, und die Figur blinzelte nie.
 
 - **Dieselbe Fläche, kein zweites Netz:** kein neues Material, nicht mehr Dreiecke. Die Breite, Höhe und Dicke stehen in `ARC`, das Tempo in `IN` und `OUT`.
 - **Zwei Gelenke mehr** zählen zur Obergrenze der Figur ([Vertrag](vertrag/figur.md#skelett)). Bei Vita sind es jetzt 89 von 90.
