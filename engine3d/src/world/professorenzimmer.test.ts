@@ -12,7 +12,7 @@ import { shotName, talksOf } from "../features/director/dialogShots.ts";
 import { badShot, blockedFloor, content, crowded, leavesPicture, play, roomOf, speakersOf, worlds } from "./kapitel1Stage.ts";
 import { standardGoal } from "./viewCamera.ts";
 
-const ROOM = "professorenzimmer", CRETA = "creare-creta-professor-alchemie-techniken", DOOR = "hotspot-lagertuer", WIDTH = 1800;
+const ROOM = "professorenzimmer", CRETA = "creare-creta-professor-alchemie-techniken", WIDTH = 1800;
 const SEARCH = ["k1.r01.gehoert", "k1.r01.begonnen"], hotspots = roomOf(ROOM).hotspots!, SPOTS = Object.keys(hotspots).filter((h) => /-(links|rechts)$/.test(h));
 const other = (spot: string) => spot.replace(/(links|rechts)$/, (side) => (side === "links" ? "rechts" : "links"));
 /** Wo ein Stück liegt: Nur dort setzt „Nehmen“ das Flag des Ortes. */

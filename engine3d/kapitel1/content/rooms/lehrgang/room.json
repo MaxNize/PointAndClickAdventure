@@ -72,7 +72,7 @@
     {
       "character": "audacia-ferrum-neue-freundin",
       "x": 1090,
-      "y": 455,
+      "y": 530,
       "facing": "left",
       "walkTo": { "x": 850, "y": 330 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
@@ -90,7 +90,7 @@
     {
       "character": "fides-stannum-neuer-freund",
       "x": 1205,
-      "y": 455,
+      "y": 440,
       "facing": "left",
       "walkTo": { "x": 850, "y": 330 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
@@ -108,7 +108,7 @@
     {
       "character": "honor-plumbum-mitschueler",
       "x": 1320,
-      "y": 455,
+      "y": 400,
       "facing": "left",
       "walkTo": { "x": 850, "y": 330 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
