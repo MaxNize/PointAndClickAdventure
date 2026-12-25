@@ -2,8 +2,9 @@
 import fs from "node:fs";
 import type { Changes } from "../../assets-src/kit/import/delivery.ts";
 import type { FigureSpec } from "../../src/world/characterRig.ts";
+import { overLimit, type Detail } from "../../assets-src/kit/figur/limits.ts";
 import { describeCloth, limitOf, measureCloth, type ClothReport } from "./cloth.ts";
-import { loadFigure, measureSteps, widthAtRest, type Figure } from "./figure.ts";
+import { loadFigure, measureSteps, trianglesOf, widthAtRest, type Figure } from "./figure.ts";
 import { compare, originalSvg } from "./silhouette.ts";
 import { measureSkirt } from "./skirt.ts";
 import { measureTrain } from "./train.ts";
@@ -160,11 +161,17 @@ async function checkTrain(glb: Uint8Array, spec: FigureSpec): Promise<Report> {
 
 const checkWidth = (width: number, most: number) => report({ errors: width > most ? [`${(width * 100).toFixed(1)} cm breit in Ruhe, erlaubt sind ${most * 100}`] : [] });
 
-type Options = { /** Übernommen mit `npm run figur` */ delivered?: boolean; /** Clips aus dem Steckbrief einer gelieferten Figur mit ihrer Länge */ promised?: Record<string, number>; /** Was anpassung.json mit Begründung hinnimmt */ changes?: Pick<Changes, "gait" | "cloth">; svg?: string };
-export async function checkFigure(glb: Uint8Array, spec: FigureSpec, animations: Record<string, { duration: number }>, { delivered = false, promised, changes = {}, svg = spec.silhouette ? originalSvg(spec.id) : "" }: Options = {}): Promise<Report> {
+function checkTriangles(triangles: number, { role }: FigureSpec, detail?: Detail): Report {
+  const over = overLimit(triangles, role, detail);
+  return report({ errors: over ? [over] : [] });
+}
+
+type Options = { /** Welche Fassung, ohne Angabe `normal` */ detail?: Detail; /** Übernommen mit `npm run figur` */ delivered?: boolean; /** Clips aus dem Steckbrief einer gelieferten Figur mit ihrer Länge */ promised?: Record<string, number>; /** Was anpassung.json mit Begründung hinnimmt */ changes?: Pick<Changes, "gait" | "cloth">; svg?: string };
+export async function checkFigure(glb: Uint8Array, spec: FigureSpec, animations: Record<string, { duration: number }>, { detail, delivered = false, promised, changes = {}, svg = spec.silhouette ? originalSvg(spec.id) : "" }: Options = {}): Promise<Report> {
   const figure = await loadFigure(glb), lengths = Object.entries({ ...Object.fromEntries(Object.entries(animations).map(([n, a]) => [n, a.duration])), ...spec.clips });
-  const width = widthAtRest(figure);
+  const width = widthAtRest(figure), triangles = trianglesOf(figure);
   const parts = [
+    checkTriangles(triangles, spec, detail),
     checkSkeleton(figure, lengths, bonesOf(spec.id, delivered)),
     checkTwice(animations, spec),
     checkTimes(figure),
@@ -177,5 +184,5 @@ export async function checkFigure(glb: Uint8Array, spec: FigureSpec, animations:
     await checkSkirt(glb, spec),
     await checkTrain(glb, spec),
   ];
-  return { errors: parts.flatMap((p) => p.errors), warnings: parts.flatMap((p) => p.warnings), info: `${parts.map((p) => p.info).join("")}${(width * 100).toFixed(1)} cm breit` };
+  return { errors: parts.flatMap((p) => p.errors), warnings: parts.flatMap((p) => p.warnings), info: `${parts.map((p) => p.info).join("")}${(width * 100).toFixed(1)} cm breit, ${triangles.toLocaleString("de-DE")} Dreiecke` };
 }

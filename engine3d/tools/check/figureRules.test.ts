@@ -9,6 +9,7 @@ import { figureSchema, type FigureSpec } from "../../src/world/characterRig.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { checkFigure } from "./figureRules.ts";
 import step from "./steps/figuren.mjs";
+import { edited } from "./testGlb.ts";
 
 const file = (name: string) => fs.readFileSync(path.join(ROOT, name)), json = (name: string) => JSON.parse(file(name).toString()) as unknown;
 const read = (id: string) => ({
@@ -17,14 +18,6 @@ const read = (id: string) => ({
 });
 /** GLB, in der ein Name gegen einen gleich langen getauscht ist. */
 const renamed = (glb: Uint8Array, from: string, to: string): Uint8Array => Buffer.from(Buffer.from(glb).toString("latin1").replace(`"${from}"`, `"${to}"`), "latin1");
-/** GLB mit geändertem JSON-Teil. */
-function edited(glb: Uint8Array, change: (json: { animations: { name: string; extras?: object }[] }) => void): Uint8Array {
-  const bytes = Buffer.from(glb), length = bytes.readUInt32LE(12), json = JSON.parse(bytes.subarray(20, 20 + length).toString()) as Parameters<typeof change>[0];
-  change(json);
-  const text = Buffer.from(JSON.stringify(json)), head = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, " ")]), out = Buffer.concat([bytes.subarray(0, 20), head, bytes.subarray(20 + length)]);
-  out.writeUInt32LE(out.length, 8); out.writeUInt32LE(head.length, 12);
-  return out;
-}
 const without = <T,>(list: Record<string, T>, ...names: string[]): Record<string, T> => Object.fromEntries(Object.entries(list).filter(([name]) => !names.includes(name)));
 /** Ohne Schwungketten: Die Stoffprüfung dauert Sekunden und zählt hier nicht. */
 const bare = (spec: FigureSpec): FigureSpec => ({ ...spec, chains: [], capsules: [] });

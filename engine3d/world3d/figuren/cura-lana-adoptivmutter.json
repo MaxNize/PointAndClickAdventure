@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cura-lana-adoptivmutter",
+  "role": "wichtig",
   "height": 1.518,
   "maxWidth": 0.5,
   "look": {

@@ -5,6 +5,7 @@ import type { AnimationClip } from "three";
 import { defineAsset } from "../kit/index.ts";
 import { addData } from "../kit/figur/data.ts";
 import { counted, thinned } from "../kit/figur/density.ts";
+import { limitFor } from "../kit/figur/limits.ts";
 import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure, type NetLook } from "../kit/import/bind.ts";
 import { readAdopted } from "../kit/import/delivery.ts";
@@ -47,7 +48,7 @@ export const TRIANGLES = counted(PLAN, slims.values(), DETAIL);
 let clips: AnimationClip[] = [];
 export default defineAsset({
   id: ID,
-  budget: { triangles: PLAN.limit[DETAIL], size: [0.45, 1.58, 0.32] },
+  budget: { triangles: limitFor(PLAN.role, DETAIL), size: [0.45, 1.58, 0.32] },
   build(kit) {
     kit.ambient(false); // steht schon in A
     const make = (net: Look) => { const own = net.parts.map((n) => slims.get(n)!), geometry = assemble(net, own, shade); addData(geometry, own); return { net, geometry }; };

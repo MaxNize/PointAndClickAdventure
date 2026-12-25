@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "vita",
+  "role": "spielfigur",
   "height": 1.62,
   "maxWidth": 0.62,
   "acquaintance": { "soul": "leuchten-gold", "met": { "flag": "vita.hat-gegruesst" }, "known": { "flag": "vita.vorgestellt" }, "keep": ["trank", "trank-orange"] },

@@ -27,7 +27,7 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 |---|---|---|
 | `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | `ID`, `SOUL`, `NETS` und der Name des Gesichtsnetzes, sonst unverändert |
 | `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
-| `density.ts` | `PLAN`: Grenze, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
+| `density.ts` | `PLAN`: Rolle, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
 | `hair.ts`, `locks.ts` | wie eine Strähne fällt, und welche es gibt | Gerüst übernehmen, Frisur neu |
 | `braid.ts`, `cape.ts`, `skirt.ts`, `legs.ts` | Kranz und Schmuck, Umhang mit Borte, Kellerfalten, Strümpfe und Knopfstiefel | als Beispiel |
@@ -59,6 +59,7 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `grip.ts` | sucht die Fingerhaltung um einen Gegenstand |
 | `weights.ts` | Gewichte von den nächsten Punkten der Lieferung oder aus einer Formel |
 | `data.ts` | zweite UV und Tangente ins Netz (`addData`), sauberes Glas (`clearGlass`) |
+| `limits.ts` | Rollen und feste Grenzen der Dreiecke |
 | `density.ts` | kürzt je Teil (`thinned`), bricht über der Grenze ab (`counted`) |
 | `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
 
@@ -102,13 +103,7 @@ Verdeckung, Abrieb, zweite UV und Tangente setzen die Bausteine.
 
 ## Grenzen
 
-| Figur | höchstens Dreiecke |
-|---|---|
-| Vita | 150.000 |
-| wichtige Figur, etwa Regina | 100.000 |
-| Nebenfigur | 75.000 |
-
-Die Grenze ist fest, je Figur hält sie ein Test. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
+Wie viele Dreiecke eine Figur haben darf, folgt aus ihrer Rolle: [Vertrag](vertrag/figur.md#dreiecke-und-rolle). Die Grenze ist fest, `density.ts` nennt nur die Rolle. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
 
 **Vorläufig:** `DETAIL` (Regina) und `BUILD` (Vita) können `fein` heißen, für eine mögliche zweite Modellstufe. Im Spiel gilt `normal`. Die Stufe nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche Fassung aus.
 

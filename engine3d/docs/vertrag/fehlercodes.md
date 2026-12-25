@@ -116,7 +116,7 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 | `figure.gait-accept` | `gait.accept` nimmt mehr als 5 cm Rutschen hin |
 | `figure.prop-sink` | Ein Teil, meist eine Requisite, steckt über 1 cm im Boden (Warnung) |
 | `figure.part-unknown` | `density.ts` der Figur kürzt ein Teil, das es nicht gibt. Die Meldung nennt alle |
-| `figure.triangles` | Die gebaute Figur liegt über ihrer Grenze an Dreiecken. Gekürzt wird in ihrer `density.ts` |
+| `figure.triangles` | Die Figur hat mehr Dreiecke, als ihre [Rolle](figur.md#dreiecke-und-rolle) erlaubt. Im neuen Stil bricht damit schon der Bau ab, gekürzt wird dort in `density.ts` |
 
 ## Prüfung: Licht
 

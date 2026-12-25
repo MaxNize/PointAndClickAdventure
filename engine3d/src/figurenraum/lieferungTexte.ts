@@ -29,6 +29,7 @@ export const ADVICE: Readonly<Record<string, string>> = {
   "figure.stage-reach": `Das Spiel baut für diese Figur eigene Bewegungen, und darin kommt jetzt eine Hand oder ein Fuß nicht mehr bis an die richtige Stelle. Meist sind Arme, Beine oder der Gegenstand in der Hand anders lang als vorher. Gezeigt wird deine Fassung ohne diese Bewegungen. War die Änderung Absicht: ${DEVELOPER}`,
   "figure.hand-busy": "In der rechten Hand steckt schon etwas, aber mit ihr greift die Figur. Trag in figur.json \"reach\": \"l\" ein und lass sie in der Bewegung reach mit links greifen.",
   "figure.anchor-missing": `Ein Ansatzpunkt für Hand, Blick oder Sprechblase fehlt. Prüfe die Gelenke eye_l, eye_r, middle_l_0 und middle_r_0. ${DEVELOPER}`,
+  "figure.triangles": "Das Modell hat zu viele Dreiecke. Vereinfache es dort, wo man es kaum sieht. Ist die Figur wichtiger als eingetragen, sprich mit der Entwicklung.",
   "figure.meshes": "Die Figur besteht aus zu vielen verschiedenen Materialien. Fasse ähnliche zusammen.",
   "figure.prop-sink": "In einer Bewegung steckt ein Teil im Boden, meist etwas in der Hand. Heb es dort an.",
   "figure.prop-lift": `Der Gegenstand in der Hand steckt zu tief im Boden, um ihn im Spiel anzuheben. Heb ihn in der Bewegung selbst an. ${DEVELOPER}`,

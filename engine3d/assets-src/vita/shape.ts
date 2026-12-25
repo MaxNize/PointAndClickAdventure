@@ -3,7 +3,8 @@
 import { hiddenOf, slim, type Slim } from "./model.ts";
 import { NETS, type Net } from "./parts.ts";
 import type { Source, SourceName } from "./source.ts";
-import { DENSITY, type Density, type Detail } from "./detail.ts";
+import type { Detail } from "../kit/figur/limits.ts";
+import { DENSITY, type Density } from "./detail.ts";
 import { growHair } from "./hair.ts";
 import { shapeHands } from "../kit/figur/hand.ts";
 import { longerNeck } from "./regrip.ts";
