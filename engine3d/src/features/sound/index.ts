@@ -3,6 +3,7 @@
 // klingt nichts, Mischpult und Klänge entstehen aber schon beim Laden.
 import { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { deviceLoss } from "../../render/deviceLoss.ts";
 import type { Feature } from "../../world/context.ts";
 import { doorBetween } from "../../world/doors.ts";
 import type { StageRoom } from "../../world/stage.ts";
@@ -64,7 +65,7 @@ const sound: Feature = (ctx) => {
   const early = setTimeout(prepare, 0);
   /** Klingen darf es erst ab dem ersten Klick. Bis dahin bleibt `mixer` leer, sonst käme alles bis dahin auf einmal. */
   function start() {
-    if (mixer) return;
+    if (mixer || deviceLoss.lost) return;
     mixer = prepare();
     const audio = mixer.ctx as AudioContext;
     mixer.setMaster(loudness(settings.values), 0);
@@ -72,12 +73,14 @@ const sound: Feature = (ctx) => {
     void audio.resume();
   }
   const onKey = (e: KeyboardEvent) => { if (wakes(e)) start(); if (isMuteKey(e)) settings.set({ muted: !settings.values.muted }); };
-  const onVisible = () => { const audio = mixer?.ctx as AudioContext | undefined; if (audio) void (document.hidden ? audio.suspend() : audio.resume()); };
+  /** Still im Hintergrund, und für immer, wenn die Grafikkarte weg ist */
+  const onVisible = () => { const audio = mixer?.ctx as AudioContext | undefined; if (audio) void (document.hidden || deviceLoss.lost ? audio.suspend() : audio.resume()); };
   window.addEventListener("pointerdown", start, true);
   window.addEventListener("keydown", onKey, true);
   document.addEventListener("visibilitychange", onVisible);
 
   const offs = [
+    deviceLoss.subscribe(onVisible),
     keepSettings(settings, localStorage),
     settings.subscribe(() => { mixer?.setMaster(loudness(settings.values)); mixer?.setMusic(settings.values.music ? 1 : 0); }),
     events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors.filter((f) => r.room.drives.isOn("sounds", f.key)), world), world, { gain: actor === PLAYER ? 1 : OTHERS }); }),

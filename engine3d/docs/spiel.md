@@ -65,6 +65,8 @@ Ein Teil exportiert aus `src/features/<name>/index.ts` eine Funktion `Feature` (
 const undo = titleGate.openWith(async (title) => { zeigeSvg(); title.clear(); await auffaltung(); });
 ```
 
+**Grafikkarte weg:** Reißt die Verbindung ab, meldet `src/render/deviceLoss.ts` es allen, die zuhören. Die Bildschleife (`src/app/frameLoop.ts`) hält an, der Klang verstummt, und `src/ui/loss` legt ein Fenster mit „Neu laden“ über alles, auch beim Laden und im Titel. Beim Verlassen der Seite bleibt es zu. Die 3D-Fassung speichert keinen Spielstand, deshalb sagt das Fenster „neu starten“ und nicht „weiterspielen“. Kommt das Speichern dazu, gehört der Satz geändert. `npm run e2e:verlust` beendet dafür den Grafikprozess seines Browsers in WebGPU und WebGL2, mit `-- --spiel hauptspiel` im Hauptspiel.
+
 **Aussehen:** `src/ui/styles` kleidet die Teile der Engine über `.game3d …` ein, die Engine bleibt unberührt. Farben und Maße stehen in `theme.css`: `--u` ist ein Bildpunkt bei 1920 × 1080, Schrift hat immer eine Untergrenze (`max(16px, …)`). Zeichen für Menü und Mauszeiger kommen aus `src/ui/icons.ts`.
 
 **Zeiger und Saum:** `src/ui/hover` tastet höchstens einmal je Bild und entscheidet in `aim.ts`, was Zeiger und Schild sagen. Der Saum (`src/render/highlight.ts`) zeichnet nur die Teile des Ziels als Maske, die Ausgabe der Bildkette liest sie im Rechteck des Ziels. Zu einem Klickkörper gehört, was im selben Asset in seinem Kasten liegt, auch wenn es ein Teil eines größeren Meshes ist. Assets brauchen dafür nichts Eigenes. Bei Figuren und Gegenständen gilt das ganze Modell.
