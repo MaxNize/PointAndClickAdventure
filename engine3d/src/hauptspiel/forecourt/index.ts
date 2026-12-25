@@ -6,10 +6,10 @@ import { anisotropy } from "../../materials/filter.ts";
 import { inRoom, type SceneCamera } from "../../features/director/scene.ts";
 import type { StageRoom } from "../../world/stageTypes.ts";
 import type { WorldContext } from "../../world/context.ts";
-import { school } from "./academy/index.ts";
 import { courseMap } from "./academy/courses.ts";
 import { createWall } from "./academy/wall.ts";
 import { createAir } from "./air.ts";
+import { createCartDetail } from "./cart.ts";
 import { createBelly, GROUND } from "./belly.ts";
 import { createCraft } from "./craft.ts";
 import { duskOn } from "./figures.ts";
@@ -18,15 +18,15 @@ import { landMaterial } from "./land.ts";
 import { cloudMap, groundMap } from "./maps.ts";
 import { FAR, PATH_Z, SUN } from "./plan.ts";
 import { createShade, type Shade } from "./shade.ts";
-import { distance } from "./distance.ts";
-import { faceMap, stone } from "./incendium.ts";
+import { faceMap } from "./incendium.ts";
 import { createSpires } from "./spires.ts";
-import { dome, terrain } from "./shapes.ts";
+import { createScenery } from "./scenery.ts";
+import { dome } from "./shapes.ts";
 import { crumbMap } from "./soil/crumb.ts";
 import { createSoil } from "./soil/node.ts";
 import { printMap, stepsOf } from "./soil/prints.ts";
 import { yardMap } from "./soil/yard.ts";
-import { LAMPS, wayside } from "./wayside.ts";
+import { LAMPS } from "./wayside.ts";
 
 export const ROOM = "vorplatz", CART = "gefaehrt";
 const NEAR_FAR = 60;
@@ -62,9 +62,8 @@ function tidy({ group, targets }: StageRoom) {
 function build(ctx: WorldContext, room: StageRoom): Forecourt {
   const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade((ctx.renderer as { backend?: { isWebGLBackend?: boolean } }).backend?.isWebGLBackend === true);
   const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap(), courses: courseMap() }, soil = createSoil(air, maps);
-  const material = landMaterial(air, shade, soil, createWall(air, maps.courses, maps), createCraft(air, soil, maps.courses), maps.face), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome(), wayside(), distance()].map((g) => new Mesh(g, material)), sky = meshes[3]!, spires = createSpires(material);
-  meshes.push(spires.mesh);
-  const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
+  const material = landMaterial(air, shade, soil, createWall(air, maps.courses, maps), createCraft(air, soil, maps.courses), maps.face), grass = createGrass(air, shade, ground), scenery = createScenery(material), sky = new Mesh(dome(), material), spires = createSpires(material), meshes = [...scenery.meshes, sky, spires.mesh];
+  const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color(), hull = room.node("pivot:gefaehrt-rumpf"), detail = hull && createCartDetail(hull, hull.name);
   let time = 0, far = NEAR_FAR;
   sky.frustumCulled = false;
   tidy(room); // kann werfen, also bevor die Szene unten den Haken bekommt
@@ -76,6 +75,7 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
     undo = stage.active.id === ROOM ? duskOn(stage.lights("shared"), scene.open) : undefined;
     // Verdeckung rechnet auch den Himmel als Fläche und nähme ihm das Licht.
     if (undo) { controls.aoStrength.value = 0; controls.vignette.value = 0.3; }
+    if (args[2] === camera) { scenery.look(camera); detail?.look(camera); }
     before(...args);
   };
   room.group.add(...meshes, grass.group);

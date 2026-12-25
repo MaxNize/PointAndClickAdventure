@@ -62,8 +62,12 @@ export function rose(r: number, [x, y, z]: V3, glow: number): Part[] {
 
 /** Bruchebenen eines Felsens: Halbmesser in eine Richtung. So hat er Kanten und Flächen statt einer gekneteten Haut. */
 function broken(roll: () => number, many: number, low: number): (x: number, y: number, z: number) => number {
-  const all = Array.from({ length: many }, (_, i) => { const up = 1 - (2 * (i + roll())) / many, a = i * 2.4 + roll(), k = Math.sqrt(1 - up * up); return [k * Math.cos(a), up, k * Math.sin(a), low + (1 - low) * roll()] as const; });
-  return (x, y, z) => all.reduce((least, [a, b, c, far]) => { const toward = a * x + b * y + c * z; return toward > 0.3 ? Math.min(least, far / toward) : least; }, 1.12);
+  const all = Float64Array.from(Array.from({ length: many }, (_, i) => { const up = 1 - (2 * (i + roll())) / many, a = i * 2.4 + roll(), k = Math.sqrt(1 - up * up); return [k * Math.cos(a), up, k * Math.sin(a), low + (1 - low) * roll()]; }).flat());
+  return (x, y, z) => {
+    let least = 1.12;
+    for (let i = 0; i < all.length; i += 4) { const toward = all[i]! * x + all[i + 1]! * y + all[i + 2]! * z; if (toward > 0.3) least = Math.min(least, all[i + 3]! / toward); }
+    return least;
+  };
 }
 /** Fels, jedes Mal derselbe. Der Umriss folgt weichen Wellen, darin sitzen gebrochene Flächen. */
 export function rock([w, h, d]: V3, at: V3, color: string, seed: number): Part {

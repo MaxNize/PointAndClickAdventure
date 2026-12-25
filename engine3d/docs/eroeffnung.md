@@ -16,7 +16,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
 | `farewell/` | was vom Abschied Code bleibt, siehe unten |
 | `sound/` | Klang der Fahrt, des letzten Blicks und der Ankunft, siehe unten |
-| `forecourt/` | Kulisse: Gelände, Boden, Himmel, Gras, Weg, Incendium, Ferne, Akademie, Licht |
+| `forecourt/` | Kulisse: Gelände, Boden, Himmel, Gras, Weg, Incendium, Ferne, Akademie, Licht. Was davon gezeichnet wird: [Dreiecke](#dreiecke) |
 
 ## Ablauf
 
@@ -167,3 +167,30 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 **Bauch** (`belly.ts`): Seit die Sonne nicht mehr durch den Rumpf scheint, wäre er bei 30 s fast schwarz. Dort kommt vom Boden das Fünffache an Licht, sonst nirgends: nur auf Flächen, die nach unten zeigen, nur zwischen Boden und Bordkante. Kniet das Gefährt, ist dieses Licht aus.
 
 **Schatten** (`shade.ts`): ein Kasten von 17 × 6 m, der mit dem Gefährt läuft und am Ziel auch die Figuren erfasst. Eine Karte für alles: Kulisse, Gras und die Sonne auf dem Gefährt (`lamps` in `index.ts`) lesen dieselbe. Ohne sie schiene die Sonne durch den Rumpf auf die Träger darunter.
+
+## Dreiecke
+
+Höchstens 2,0 Mio. im Bild samt Figuren, Ziel 1,5 Mio. Gespart wird nur, was man nicht sieht:
+
+| Datei | Was wegfällt |
+|---|---|
+| `forecourt/scenery.ts`, `pieces.ts` | Beim Laden: Dreiecke, die jeder Kamera den Rücken zeigen (`EYES`), und was im Boden steckt. Der Rest liegt in Keilen um den Platz, gezeichnet werden nur die im Bild |
+| `forecourt/turf.ts` | Halme, die im Abstand schon auf null geschrumpft sind. Je Stufe ein eigenes Netz, alle im selben Programm. Kurzer Rasen nah an der Kamera hat vier statt sieben Abschnitte |
+| `forecourt/cart.ts` | Das Gefährt hat ein zweites, grobes Netz aus denselben Ecken (Zelle 1 cm). Es gilt für den Schatten und solange das Gefährt weniger als 50 Bildpunkte je Meter groß ist, also bis rund 20 s |
+
+- **Steht eine Kamera außerhalb von `EYES`,** fehlen ihr Rückseiten. `pieces.test.ts` prüft Fahrt, freies Spiel und alle Ansichten aus `szenen.json`. Schlägt der Test an, den Kasten vergrößern.
+- **Neue Bauteile** gehören in `sources()`, dann werden sie mit gekürzt.
+- Der Test hält Kulisse und Gras fest: höchstens 950.000 auf der Anfahrt, 740.000 auf dem Platz. Gefährt, Figuren und Schatten zählt nur das laufende Spiel.
+
+Im Spiel gemessen (1440p balanced, Schatten mitgezählt), in Tausend:
+
+| Zeit | vorher | jetzt | davon Schatten |
+|---|---|---|---|
+| 0 s, Titel und Zitat | 2.694 | 1.655 | 370 |
+| 18 s | 2.421 | 1.600 | 370 |
+| 30 s | 1.873 | 1.432 | 370 |
+| 48 s | 1.943 | 1.434 | 370 |
+| 54,5 s | 2.033 | 1.508 | 455 |
+| 87 s, Gespräch | 2.272 | 1.712 | 518 |
+| 93 s | 2.177 | 1.586 | 518 |
+| 126 s, letzter Blick | 2.075 | 1.552 | 439 |
