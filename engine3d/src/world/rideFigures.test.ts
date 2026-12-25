@@ -21,7 +21,7 @@ const GRID = 40;
 
 /** Stände der Geschichte, zwischen denen andere Leute in den Räumen stehen */
 const LESSON = ["zimmer.gutta-draussen", "korridor.betreten", "rezeptbuch.erhalten"], EXAM = [...LESSON, "pruefung.begonnen"];
-const STORIES = { demo: { immer: [] }, hauptspiel: { "vor der Prüfung": LESSON, "in der Prüfung": EXAM, "am Abend": [...EXAM, "pruefung.bestanden", "tag.abend"] }, kapitel1: { "vor der Vorlesung": ["lehrgang.betreten"], "mit Professor": ["lehrgang.betreten", "vorlesung.professor-da"] } } as const;
+const STORIES = { demo: { immer: [] }, hauptspiel: { "vor der Prüfung": LESSON, "in der Prüfung": EXAM, "am Abend": [...EXAM, "pruefung.bestanden", "tag.abend"] }, kapitel1: { "vor der Vorlesung": ["lehrgang.betreten"], "mit Professor": ["lehrgang.betreten", "vorlesung.professor-da"], "auf der Suche": ["lehrgang.betreten", "vorlesung.vorbei", "zeit.s1w1-techniken", "k1.r01.gehoert", "k1.r01.begonnen"] } } as const;
 
 type Corner = readonly [number, number];
 /** Liegt der Punkt im Vieleck? */

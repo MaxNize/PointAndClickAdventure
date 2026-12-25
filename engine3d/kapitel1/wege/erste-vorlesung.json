@@ -12,5 +12,10 @@
     { "do": "interact", "target": "hotspot-laeden", "verb": "use" },
     { "do": "exit", "target": "hotspot-tuer-gang" }
   ],
-  "expect": { "flags": ["vorlesung.kennengelernt", "vorlesung.vorbei"], "without": ["lehrsaal.laden-1", "lehrsaal.laden-2", "lehrsaal.laden-3"], "ended": true }
+  "expect": {
+    "flags": ["vorlesung.kennengelernt", "vorlesung.vorbei", "zeit.s1w1-techniken"],
+    "without": ["zeit.s1w1", "lehrsaal.laden-1", "lehrsaal.laden-2", "lehrsaal.laden-3"],
+    "items": ["splitter"],
+    "ended": false
+  }
 }
