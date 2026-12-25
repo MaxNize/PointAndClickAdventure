@@ -18,6 +18,14 @@ function createArm(root: Object3D, side: "l" | "r") {
   return {
     upper, /** Länge (m) von der Schulter bis zum Handgelenk */ get long() { return (lower.position.length() + end.position.length()) * upper.getWorldScale(axis).x; },
     /** Seite im Bezug der Figur, −1 für `l` */ x,
+    /** Führt das Handgelenk an einen Ort der Welt, die Hand in diese Drehung */
+    bring(wrist: Vector3, hand: Quaternion, share: number) {
+      solveTwoBone(arm, wrist, pole.set(x * 0.55, -0.7, -0.5).applyQuaternion(root.getWorldQuaternion(facing)), share);
+      was.copy(end.quaternion);
+      setWorldQuaternion(end, hand);
+      end.quaternion.slerpQuaternions(was, end.quaternion.clone(), share);
+      end.updateWorldMatrix(false, true);
+    },
     /** Führt die Handfläche zum Griff und gibt zurück, wie weit (m) sie ihn verfehlt. `share` 0: die Bewegung der Figur */
     reach({ at, out, fingers: along, closed, under = false }: Grip, share: number): number {
       if (share <= 0) return 0;
@@ -58,13 +66,24 @@ export type Arms = ReturnType<typeof createArms>;
 /** Was an `prop_r` hängt, bleibt an der Hüfte, solange die Hand etwas anderes greift: Vita hängt ihren Kolben an den Gürtel, in die Schlaufe bei `anchor:guertel`. Ohne diesen Anker hängt es dort, wo die Bindehaltung es hält. */
 export function createBelt(root: Object3D) {
   const prop = root.getObjectByName("prop_r"), hips = root.getObjectByName("hips");
-  if (!prop?.parent || !hips) return { before() {}, after() {} };
+  if (!prop?.parent || !hips) return { hasLoop: false, bring() {}, before() {}, after() {} };
   const loop = hips.children.find((o) => (o.userData.name ?? o.name) === "anchor:guertel");
   const { parent } = prop, rest = { at: prop.position.clone(), turn: prop.quaternion.clone() }, place = { at: new Vector3(), turn: new Quaternion() }, now = { at: new Vector3(), turn: new Quaternion() }, base = new Quaternion();
   let hung = false;
   /** Lage im Bezug der Hüfte */
   const measure = ({ at, turn: own }: typeof now) => { hips.worldToLocal(prop.getWorldPosition(at)); own.copy(hips.getWorldQuaternion(base).invert()).multiply(prop.getWorldQuaternion(was)); };
+  const hand = new Quaternion(), held = new Quaternion(), from = new Vector3(), to = new Vector3();
   return {
+    hasLoop: loop !== undefined,
+    /** Die Hand hängt selbst ein, was sie hält: Bei `share` 1 liegt es genau in der Schlaufe. Sie dreht sich nur so weit wie nötig. */
+    bring({ bring }: Pick<Arms["arms"][number], "bring">, share: number) {
+      if (!loop || share <= 0) return;
+      loop.getWorldQuaternion(hand); prop.getWorldQuaternion(held);
+      hand.setFromUnitVectors(from.copy(UP).applyQuaternion(held), to.copy(UP).applyQuaternion(hand));
+      prop.getWorldPosition(from).sub(parent.getWorldPosition(to)).applyQuaternion(hand);
+      hand.multiply(parent.getWorldQuaternion(held));
+      bring(loop.getWorldPosition(to).sub(from), hand, share);
+    },
     /** Vor dem Greifen: merkt sich, wo die Bewegung der Figur ihn hält. Greift die Hand nichts, bleibt er unberührt, denn Clips bewegen ihn auch. */
     before(share: number) {
       if (share <= 0) { hung = false; return; }

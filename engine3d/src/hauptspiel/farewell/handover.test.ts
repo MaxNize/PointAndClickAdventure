@@ -45,3 +45,23 @@ test("FA-E-41: Vitas Finger tragen die Box von unten, bevor Cura loslässt, und 
   for (const { name, points } of cura.tips) assert.ok(gap(box, points) > 50, `${name} hat losgelassen`);
   assert.ok(missed < 0.001, `eine Hand greift ${(missed * 1000).toFixed(1)} mm daneben`);
 });
+test("FA-E-41: Streckt Cura die Box hin, hängt Vita den Kolben mit der Hand in die Schlaufe, er schwebt nie allein durch die Luft", async () => {
+  const [cura, vita, box] = [await person("cura-lana-adoptivmutter", 2.25, Math.PI / 2), await person("vita", 3.05, -Math.PI / 2), await readBuilt("box-der-mutter")], pass = createPass(box, { from: "beide", to: "beide" }, cura, vita);
+  const flask = vita.root.getObjectByName("prop_r")!, hand = vita.root.getObjectByName("hand_r")!, hips = vita.root.getObjectByName("hips")!, loop = hips.children.find((o) => (o.userData.name ?? o.name) === "anchor:guertel")!;
+  const at = (o: Object3D) => o.getWorldPosition(new Vector3());
+  vita.rest();
+  const inHand = flask.position.clone();
+  let last = at(flask), held = 0, hangs = 0;
+  // 2 s zwischen „Die ist nur für dich.“ und der Übergabe, danach die ganze Übergabe
+  for (let i = -60; i < 330; i++) {
+    for (const who of [cura, vita]) who.rest();
+    pass.update(FRAME, { shown: true, offers: i >= 0, given: i >= 120, stowed: false }, i === -60);
+    for (const who of [cura, vita]) { who.carrier.settle(); who.root.updateMatrixWorld(true); }
+    const now = at(flask), off = [now.distanceTo(hand.localToWorld(inHand.clone())), now.distanceTo(at(loop))];
+    assert.ok(Math.min(...off) < 0.004, `${(i * FRAME).toFixed(2)} s: ${off.map((v) => (v * 1000).toFixed(0)).join(" und ")} mm neben Hand und Schlaufe`);
+    assert.ok(now.distanceTo(last) < 0.02, `${(i * FRAME).toFixed(2)} s: ${(now.distanceTo(last) * 1000).toFixed(0)} mm in einem Bild`);
+    last = now;
+    if (off[1]! < 0.004) hangs++; else held++;
+  }
+  assert.ok(held > 60 && hangs > 200, `${held} Bilder in der Hand, ${hangs} am Gürtel`);
+});

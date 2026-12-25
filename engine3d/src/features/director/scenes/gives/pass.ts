@@ -6,6 +6,7 @@ import type { HeldPlace } from "../../../../world/held.ts";
 import type { Give } from "../../../../world/sceneSchema.ts";
 import { aheadOf, putUnder } from "./aloft.ts";
 import type { Carrier } from "./carrier.ts";
+import { createHang, type Hang } from "./hang.ts";
 import type { Grip } from "./hold.ts";
 import { createSteady } from "./steady.ts";
 
@@ -66,7 +67,7 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
   const alone = taker === undefined, to = taker ?? from, two = hands.from === "beide" || hands.to === "beide";
   const speed = two ? { give: 1, stow: 1 } : { give: 1 / QUICK.give, stow: 1 / QUICK.stow }, { size, foot } = sizeOf(item);
   const at = two ? GRIP.two : GRIP.one, lean = two ? LEAN.two : LEAN.one, grip = { side: size.x / 2 - at.inset, up: foot + Math.min(at.up, size.y * (two ? GRIP.most : 0.4)), apart: Math.min(at.apart, (size.z / 2) * GRIP.most) };
-  const who = { from, to }, self = {};
+  const who = { from, to }, self = {}, free = createHang(hands.to !== "links");
   const steady = { from: createSteady(from.view.root, from.carrier.arms.chest), to: createSteady(to.view.root, to.carrier.arms.chest) }, calm = { at: new Vector3(), ahead: new Vector3() };
   const world = { at: new Vector3(), turn: new Quaternion() }, start = new Vector3(), end = new Vector3(), meet = new Vector3(), spot = new Vector3(), high = new Vector3(), parent = new Quaternion(), hold: Grip = { at: new Vector3(), out: new Vector3(), fingers: new Vector3(), closed: 0 };
   /** Sekunden: hervorgeholt, hingestreckt, übergeben, eingesteckt. `raised`: gehoben, 0 bis 1 */
@@ -138,10 +139,10 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
     item.quaternion.premultiply(item.parent.getWorldQuaternion(parent).invert());
   };
   /** Was die Übergabe in diesem Bild von einem Halter will */
-  const take = (side: Side, share: number, open: number, { grip: firm, near }: ReturnType<typeof tucked>, lean: number) => {
-    if (share <= 0) return;
+  const take = (side: Side, share: number, open: number, { grip: firm, near }: ReturnType<typeof tucked>, lean: number, hang?: Hang) => {
+    if (share <= 0 && !hang) return;
     const needs = (hand: "links" | "rechts") => (hands[side] === "beide" || hands[side] === hand ? share * near : 0);
-    who[side].carrier.want(self, { left: needs("links"), right: needs("rechts"), lean, grasp: () => grasp(side, side === "to" ? 1 : -1, share * firm, open, near) });
+    who[side].carrier.want(self, { left: needs("links"), right: needs("rechts"), hang, lean, grasp: () => grasp(side, side === "to" ? 1 : -1, share * firm, open, near) });
   };
   /** Erst hervorholen, dann heben. Eingesteckt beginnt es von vorn. */
   const lift = (on: boolean, dt: number, snap: boolean) => { raised = snap ? Number(on) : drawn === 0 ? 0 : clamp(raised + ((on && drawn === HANDOVER.stow ? 1 : -1) * dt * 1000) / raise.ms, 0, 1); };
@@ -150,10 +151,11 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
   const advance = (dt: number, { shown, offers, given, stowed: away }: Stand, snap: boolean) => {
     const { offer, give, stow } = HANDOVER, fast = dt * speed.give, slow = dt * speed.stow;
     // Ist er eingesteckt und vergessen, etwa weil eine Marke endete, kommt er nicht noch einmal hervor.
-    if (!shown && stowed > 0) drawn = offered = passed = stowed = 0;
+    if (!shown && stowed > 0) { drawn = offered = passed = stowed = 0; free.reset(); }
     drawn = step(drawn, shown, slow, stow, snap);
     const ready = drawn === stow, own = given && ready;
     offered = step(offered, own || (offers && ready), fast, offer, snap);
+    free.step(dt, ready && offers, own || passed > 0, snap);
     passed = step(passed, own, away ? fast * HASTE : fast, give, snap);
     stowed = step(stowed, away && passed === give, slow, stow, snap);
   };
@@ -166,7 +168,7 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
     const now = handover(passed), offer = smootherstep(offered, 0, HANDOVER.offer), out = tucked(HANDOVER.stow - drawn), put = tucked(stowed);
     place(now.across, offer, { from: out.at, to: put.at });
     take("from", now.from, now.fromOpen, out, lean.from * offer * now.from);
-    take("to", now.to, now.toOpen, put, lean.to * now.to * (1 - now.across));
+    take("to", now.to, now.toOpen, put, lean.to * now.to * (1 - now.across), free.at(put.near));
     if (passed <= 0 || passed >= HANDOVER.give) return;
     const { position } = from.view.root;
     to.view.lookAt(passed < ALONE + 0.5 ? spot.copy(world.at) : spot.copy(position).setY(position.y + 1.4));
