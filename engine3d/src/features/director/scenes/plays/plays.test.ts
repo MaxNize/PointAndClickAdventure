@@ -6,7 +6,7 @@ import { LINE } from "../../../../hauptspiel/opening/ride.ts";
 import type { GameBlocks } from "../../../../world/gameExtras.ts";
 import { METERS_PER_UNIT } from "../../../../world/roomFrame.ts";
 import type { Play, Scene } from "../../../../world/sceneSchema.ts";
-import { HOF, PARTNER, playScenes, point, run, STUBE, wait } from "../testScenes.ts";
+import { HOF, PARTNER, playScenes, point, run, STUBE, wait, withDoor } from "../testScenes.ts";
 import { textAt } from "./text.ts";
 import { stepAt } from "./walk.ts";
 
@@ -110,14 +110,7 @@ for (const how of ["schnitt", "blende"] as const) test(`FA-E-41: Der Anfangsort 
   assert.ok(seen > 0);
 });
 test("FA-E-41: Nach dem Klick auf die Tür steht die Figur schon während der Fahrt am Anfang ihres Weges, die Spielfigur geht selbst hinein", (t) => {
-  const edit: NonNullable<Parameters<typeof playScenes>[1]["edit"]> = (hof, stube) => {
-    const door = { asset: "probe-tor", leaf: 90 };
-    delete hof.passages; delete stube.passages;
-    Object.assign(stube.frame, { position: [0, 0, -4.5] });
-    hof.doors = { "hotspot-gefaehrt": door }; hof.assets.push({ id: door.asset, at: [600, 0] });
-    stube.doors = { "hotspot-klingel": door }; stube.assets.push({ id: door.asset, at: [600, 900] });
-  };
-  const plays: Play[] = [WALK, { do: "figure", who: "player", points: [[2, 5]] }], game = playScenes(t, { hof: { s: cutscene(plays) }, cutscenes: { s: [wait(8)] }, views: VIEWS, edit }), key = `figur-${PARTNER}`;
+  const plays: Play[] = [WALK, { do: "figure", who: "player", points: [[2, 5]] }], game = playScenes(t, { hof: { s: cutscene(plays) }, cutscenes: { s: [wait(8)] }, views: VIEWS, edit: withDoor }), key = `figur-${PARTNER}`;
   let riding = false, shown = 0;
   game.events.on("transit", ({ phase }) => { riding = phase !== "end"; });
   game.go(STUBE, "angekommen");

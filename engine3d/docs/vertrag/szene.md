@@ -110,15 +110,16 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 | `asset` | Modell, der Ursprung ist die Mitte der Standfläche. Es steht **nicht** in `base.json`. Fehlt es, steht dort ein Graukasten |
 | `from`, `to` | Geber und Nehmer. Ohne `to` und `given` trägt `from` ihn sichtbar vor sich her, solange `held` gilt |
 | `held` | Bedingung: Ab hier hält ihn der Geber. Ohne Angabe holt er ihn erst mit `given` hervor |
+| `offers` | Bedingung, freiwillig: Der Geber streckt ihn schon hin, bevor `given` gilt, etwa solange er darüber spricht (`{ "flag": "szene.<id>.<marke>" }`). Gilt sie nicht mehr, nimmt er ihn zurück. Braucht `held` und `to` |
 | `given` | Bedingung: Er wandert zum Nehmer, einen Augenblick halten ihn beide |
 | `stowed` | Bedingung oder Sekunden nach `given`: Er wird eingesteckt. Ohne Angabe bleibt er in der Hand |
 | `hands` | `beide`, `links`, `rechts` oder ein Paar `["rechts", "links"]` für Geber und Nehmer, nur mit `to`. Links und rechts gelten, wenn man die Figur von vorn sieht, `links` ist das Gelenk `hand_l` |
 
 - **Dauer:** mit beiden Händen 3,3 s hinüber und 1,7 s einstecken, mit einer Hand 1,7 s und 0,8 s. Gilt `stowed` schon, während er noch wandert, geht das gut doppelt so schnell.
-- **Abstand:** Die beiden stehen 0,7 bis 0,8 m auseinander und sehen sich an. Weiter reichen Vitas Arme nicht: Bei 0,9 m greift eine Hand 4 bis 9 cm daneben, bei 1,1 m rund 25 cm. Das prüft niemand.
+- **Abstand:** Die beiden stehen 0,7 bis 0,8 m auseinander und sehen sich an. Weiter reichen Vitas Arme nicht: Bei 0,9 m greift eine Hand 4 bis 9 cm daneben, bei 1,1 m rund 25 cm. Über 0,85 m meldet die Prüfung `scene.give-far`, soweit beide Orte aus den Daten hervorgehen: aus `figure` in der Szene, sonst aus den Plätzen im Inhalt. In einem Gespräch genügt es, wenn der Weg irgendwo nah genug vorbeiführt.
 - **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und nach einer übersprungenen Sequenz. Im Menü ruht die Übergabe.
 - Hängt `given` an einer Marke, gilt es nur bis zum Ende der Szene. Was bleiben soll, braucht ein Flag im Ablauf.
-- Zu sehen ist er nur, solange man den sieht, der ihn hält. Trägt jemand ihn in den nächsten Raum, nennt ihn auch dessen `szenen.json` unter `gives`.
+- Zu sehen ist er nur, solange man den sieht, der ihn hält. Trägt jemand ihn in den nächsten Raum, nennt ihn auch dessen `szenen.json` unter `gives`, mit demselben `asset`. Während der Türfahrt ist er nur einmal zu sehen.
 - Was der Geber oder Nehmer sonst in der Hand hat, weicht aus: links auf den Unterarm, rechts an den Gürtel.
 
 ## Regeln
@@ -136,3 +137,4 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 | Eine Türkurve endet bei 0, sonst spränge die Tür zu. Offen bleiben darf sie nur, wenn die nächste Szene im selben Raum sie weiterführt, der Raum mit Blende oder Schnitt wechselt oder das Spiel endet. Im Gespräch muss sie auch dann zu sein, wenn jemand alle Sätze wegklickt (`scene.too-long`) | `scene.end-jump` |
 | Bausteine und Kurven sind angemeldet, Werte im Bereich | `scene.block-unknown`, `scene.curve-unknown`, `scene.curve-range` |
 | Der Gegenstand einer Übergabe steht nicht unter `assets` | `scene.give-twice` |
+| Geber und Nehmer stehen bei der Übergabe höchstens 0,85 m auseinander | `scene.give-far` |

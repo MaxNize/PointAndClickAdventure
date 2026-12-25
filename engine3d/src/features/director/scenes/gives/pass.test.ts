@@ -28,14 +28,16 @@ const thing = (size: [number, number, number]) => { const o = new Object3D(), me
 const pair = () => [actor(0, Math.PI / 2), actor(0.8, -Math.PI / 2)] as const, view = (a: Actor) => a as unknown as ActorView, holder = (a: Actor) => ({ view: view(a), belt: createBelt(a.root) });
 const BOX: [number, number, number] = [0.2192, 0.1427, 0.1693], FRAME = 1 / 60;
 
-for (const [name, stows] of [["in Ruhe", 6], ["nach schnellem Klick", 0.5]] as const) test(`FA-E-41: Mit beiden Händen gleicht die Übergabe der Box im Abschied, ${name}`, () => {
+/** `offers`: ab wann Cura sie hinstreckt, im Abschied beginnt es mit der Sequenz `box-geben`. `until`: Dann zieht sie sie zurück. */
+const STAYS = Infinity, COMPARED = [["in Ruhe", 6, 0, STAYS], ["nach schnellem Klick", 0.5, 0, STAYS], ["mit dem ganzen Vorlauf", 6, -3, STAYS], ["mitten im Vorlauf genommen", 6, -0.5, STAYS], ["nach zurückgezogenem Angebot", 6, -3, -1.6]] as const;
+for (const [name, stows, offers, until] of COMPARED) test(`FA-E-41: Mit beiden Händen gleicht die Übergabe der Box im Abschied, ${name}`, () => {
   const [a, b] = pair(), [c, d] = pair(), old = thing(BOX), now = thing(BOX), gift = createGift(old, view(a), view(b)), pass = createPass(now, { from: "beide", to: "beide" }, holder(c), holder(d));
   let most = 0, seen = 0;
-  for (let t = -1; t < 9; t += FRAME) {
+  for (let t = -4; t < 9; t += FRAME) {
     for (const x of [a, b, c, d]) x.rest();
-    const who: Holder = t < 0 ? "mother" : t < stows ? "vita" : "none", snap = t === -1;
-    gift.update(FRAME, who, false, snap);
-    pass.update(FRAME, { shown: true, given: t >= 0, stowed: t >= stows }, snap);
+    const who: Holder = t < 0 ? "mother" : t < stows ? "vita" : "none", snap = t === -4, ahead = t >= offers && t < until;
+    gift.update(FRAME, who, ahead, snap);
+    pass.update(FRAME, { shown: true, offers: ahead, given: t >= 0, stowed: t >= stows }, snap);
     assert.equal(now.visible, old.visible, `${t.toFixed(2)} s`);
     if (!old.visible) continue;
     seen++;
@@ -51,7 +53,7 @@ function handOver(hands: Hands, size: [number, number, number]) {
   const [a, b] = pair(), item = thing(size), pass = createPass(item, hands, holder(a), holder(b)), seen: { t: number; at: Vector3; missed: number }[] = [];
   for (let t = 0; t < 14; t += FRAME) {
     a.rest(); b.rest();
-    pass.update(FRAME, { shown: t > 0.5, given: t > 3, stowed: t > 9 }, t === 0);
+    pass.update(FRAME, { shown: t > 0.5, offers: false, given: t > 3, stowed: t > 9 }, t === 0);
     if (item.visible) seen.push({ t, at: item.position.clone(), missed: pass.missed });
   }
   return seen;
@@ -71,7 +73,7 @@ test("FA-E-41: Ohne Nehmer trägt jemand den Gegenstand vor sich, auch wenn er s
   for (let t = 0; t < 4; t += FRAME) {
     a.rest();
     a.root.rotation.y = t;
-    pass.update(FRAME, { shown: true, given: false, stowed: false }, t === 0);
+    pass.update(FRAME, { shown: true, offers: false, given: false, stowed: false }, t === 0);
     const { x, z } = item.position, ahead = x * Math.sin(t) + z * Math.cos(t);
     assert.ok(item.visible && ahead > 0.18 && ahead < 0.24 && pass.missed < 0.05, `${t.toFixed(2)} s: ${ahead.toFixed(2)} m, Hand ${pass.missed.toFixed(3)} m daneben`);
   }
@@ -80,6 +82,6 @@ test("FA-E-41: Ohne Nehmer trägt jemand den Gegenstand vor sich, auch wenn er s
 test("FA-E-41: Der Gegenstand folgt den Figuren auch in einem gedrehten Raum", () => {
   const [a, b] = pair(), [c, d] = pair(), free = thing(BOX), inside = thing(BOX), room = new Object3D(), both = { from: "beide", to: "beide" } as const;
   room.position.set(4, 1, -7); room.rotation.y = 1.1; room.add(inside);
-  for (const [item, x, y] of [[free, a, b], [inside, c, d]] as const) createPass(item, both, holder(x), holder(y)).update(0, { shown: true, given: false, stowed: false }, true);
+  for (const [item, x, y] of [[free, a, b], [inside, c, d]] as const) createPass(item, both, holder(x), holder(y)).update(0, { shown: true, offers: false, given: false, stowed: false }, true);
   assert.ok(inside.getWorldPosition(new Vector3()).distanceTo(free.position) < 1e-6);
 });

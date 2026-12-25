@@ -23,6 +23,8 @@ export const HANDOVER = { offer: 1.1, give: 3.3, both: [0.95, 1.95], stow: 1.7 }
 /** Mit einer Hand geht alles rascher: 1,7 s hinüber, 0,8 s einstecken. */
 const QUICK = { give: 1.7 / HANDOVER.give, stow: 0.8 / HANDOVER.stow } as const;
 const [TOGETHER, ALONE] = HANDOVER.both;
+/** Mitte des Augenblicks, in dem ihn beide halten, in Sekunden nach `given` */
+export const meetingAt = ({ from, to }: Hands) => ((TOGETHER + ALONE) / 2) * (from === "beide" || to === "beide" ? 1 : QUICK.give);
 /** Wer schnell weiterklickt, bekommt die ganze Übergabe, nur zügiger. */
 const HASTE = 2.2;
 
@@ -37,7 +39,7 @@ const tucked = (s: number) => ({ at: smootherstep(s, 0, HANDOVER.stow * 0.8), gr
 export type Hands = { from: "beide" | "links" | "rechts"; to: "beide" | "links" | "rechts" };
 export const handsOf = ({ hands }: Pick<Give, "hands">): Hands => (Array.isArray(hands) ? { from: hands[0], to: hands[1] } : { from: hands, to: hands });
 /** Was laut Spielstand gilt */
-export type Stand = { /** Jemand hat ihn. */ shown: boolean; /** Er gehört dem Nehmer. */ given: boolean; /** Er soll weg sein. */ stowed: boolean };
+export type Stand = { /** Jemand hat ihn. */ shown: boolean; /** Der Geber streckt ihn hin. */ offers: boolean; /** Er gehört dem Nehmer. */ given: boolean; /** Er soll weg sein. */ stowed: boolean };
 type Side = "from" | "to";
 export type Holder = { view: ActorView; belt: Belt };
 /** −1 für die Hand `_l`, 1 für `_r`. Mit beiden Händen verschwindet er auf der Seite von `_l`. */
@@ -108,13 +110,13 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
   };
   const step = (now: number, on: boolean, dt: number, length: number, snap: boolean) => clamp(snap ? Number(on) * length : now + (on ? dt : -dt), 0, length);
   /** Dreht die Zeiten weiter. Erst ist er hervorgeholt, dann wandert er, dann wird er eingesteckt. */
-  const advance = (dt: number, { shown, given, stowed: away }: Stand, snap: boolean) => {
+  const advance = (dt: number, { shown, offers, given, stowed: away }: Stand, snap: boolean) => {
     const { offer, give, stow } = HANDOVER, fast = dt * speed.give, slow = dt * speed.stow;
     // Ist er eingesteckt und vergessen, etwa weil eine Marke endete, kommt er nicht noch einmal hervor.
     if (!shown && stowed > 0) drawn = offered = passed = stowed = 0;
     drawn = step(drawn, shown, slow, stow, snap);
-    const own = given && drawn === stow;
-    offered = step(offered, own, fast, offer, snap);
+    const ready = drawn === stow, own = given && ready;
+    offered = step(offered, own || (offers && ready), fast, offer, snap);
     passed = step(passed, own, away ? fast * HASTE : fast, give, snap);
     stowed = step(stowed, away && passed === give, slow, stow, snap);
   };
@@ -132,9 +134,12 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
     const { position } = from.view.root;
     to.view.lookAt(passed < ALONE + 0.5 ? spot.copy(world.at) : spot.copy(position).setY(position.y + 1.4));
   };
+  const holder = () => (passed > ALONE ? to : from);
   return {
     /** Größter Abstand (m) einer zugreifenden Hand von ihrem Griff im letzten Bild */
     get missed() { return missed; },
+    /** Wer ihn hält */
+    get by(): Object3D { return holder().view.root; },
     /** Ort in der Welt, `undefined`: Er ist nicht zu sehen. */
     get at(): Vector3 | undefined { return item.visible ? world.at : undefined; },
     /** `dt` auf der Uhr des Spielkerns, bei 0 greifen die Hände trotzdem. `snap`: ohne Übergang */
@@ -144,7 +149,7 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
       item.visible = drawn > 0 && stowed < HANDOVER.stow;
       if (!item.visible) { for (const { belt } of [from, to]) belt.before(0); return; }
       if (alone) carry(); else pass();
-      item.visible = (passed > ALONE ? to : from).view.root.visible;
+      item.visible = holder().view.root.visible;
     },
   };
 }

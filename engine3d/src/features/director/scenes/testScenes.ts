@@ -43,8 +43,18 @@ function fakeElement(tag: string): FakeElement {
   return e as unknown as FakeElement;
 }
 
-type Setup = { hof?: Record<string, Scene>; /** Übergaben im Hof */ gives?: Record<string, Give>; stube?: Record<string, Scene>; cutscenes?: Record<string, object[]>; dialogs?: Record<string, { sentences?: number; /** Sprecher je Satz, statt `sentences` */ speakers?: string[]; effects?: object[]; options?: object[] }>; /** Ansichten `gespraech-*` des Hofs. Mit ihnen steht dort die Partnerin. */ views?: Record<string, object>; ready?: string[]; blocks?: GameBlocks; edit?: NonNullable<Parameters<typeof playPassages>[1]>["edit"] };
-export function playScenes(t: { after(fn: () => void): void }, { hof = {}, gives, stube = {}, cutscenes = {}, dialogs = {}, views, ready, blocks, edit }: Setup) {
+type Edit = NonNullable<Parameters<typeof playPassages>[1]>["edit"];
+/** Verbindet Hof und Stube mit einer Tür statt mit Blende und Schnitt */
+export const withDoor: NonNullable<Edit> = (hof, stube) => {
+  const door = { asset: "probe-tor", leaf: 90 };
+  delete hof.passages; delete stube.passages;
+  Object.assign(stube.frame, { position: [0, 0, -4.5] });
+  hof.doors = { "hotspot-gefaehrt": door }; hof.assets.push({ id: door.asset, at: [600, 0] });
+  stube.doors = { "hotspot-klingel": door }; stube.assets.push({ id: door.asset, at: [600, 900] });
+};
+
+type Setup = { hof?: Record<string, Scene>; /** Übergaben im Hof und in der Stube */ gives?: Record<string, Give>; stubeGives?: Record<string, Give>; stube?: Record<string, Scene>; cutscenes?: Record<string, object[]>; dialogs?: Record<string, { sentences?: number; /** Sprecher je Satz, statt `sentences` */ speakers?: string[]; effects?: object[]; options?: object[] }>; /** Ansichten `gespraech-*` des Hofs. Mit ihnen steht dort die Partnerin. */ views?: Record<string, object>; ready?: string[]; blocks?: GameBlocks; edit?: Edit };
+export function playScenes(t: { after(fn: () => void): void }, { hof = {}, gives, stubeGives, stube = {}, cutscenes = {}, dialogs = {}, views, ready, blocks, edit }: Setup) {
   const { window, location } = globalThis;
   Object.assign(globalThis, { window: new EventTarget(), location: { search: "?title=0" } });
   const lines = (speakers: string[]) => speakers.map((speaker, i) => ({ speaker, text: `Satz ${i + 1}` }));
@@ -53,7 +63,7 @@ export function playScenes(t: { after(fn: () => void): void }, { hof = {}, gives
     ...Object.entries(cutscenes).map(([id, steps]) => [`cutscenes/${id}.json`, { id, steps }]),
     ...Object.entries(dialogs).map(([id, { sentences = 0, speakers = Array<string>(sentences).fill("player"), effects, options }]) => [`dialogs/${id}.json`, { id, start: "a", nodes: { a: { lines: lines(speakers), ...(effects && { effects }), ...(options && { options }) } } }]),
   ]);
-  const game = playPassages(t, { more, edit: (own, other) => { Object.assign(own.cameras, views); edit?.(own, other); }, scenes: { [HOF]: { scenes: hof, gives }, [STUBE]: { scenes: stube } }, ...(ready && { ready }) }), { host, stage, camera, events, look, actors, runtime } = game;
+  const game = playPassages(t, { more, edit: (own, other) => { Object.assign(own.cameras, views); edit?.(own, other); }, scenes: { [HOF]: { scenes: hof, gives }, [STUBE]: { scenes: stube, gives: stubeGives } }, ...(ready && { ready }) }), { host, stage, camera, events, look, actors, runtime } = game;
   let ui = true;
   const body = fakeElement("body"), canvas = document.createElement;
   Object.assign(document, { body, createElement: (tag: string) => (tag === "canvas" ? canvas.call(document, tag) : fakeElement(tag)), documentElement: { toggleAttribute: (_name: string, off: boolean) => { ui = !off; } } });

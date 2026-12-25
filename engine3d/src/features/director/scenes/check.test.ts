@@ -26,7 +26,7 @@ function check({ scenes = {}, gives = {}, more = {}, effects = {}, others = {} a
     frage: { start: "a", nodes: { a: { lines: [{ speaker: "player", text: "Und?" }], options: [{ id: "ja", text: "Ja", next: "b" }, { id: "nein", text: "Nein", end: true }] }, b: { lines: [{ speaker: "mutter", text: "Eins" }, { speaker: "mutter", text: "Zwei" }] } } },
     ...others.dialogs,
   };
-  const def = { spawns: { start: { x: 400, y: 400, facing: "front" } }, characters: [{ character: "mutter", x: 600, y: 300, visibleIf: { not: { flag: "mutter.weg" } } }], onEnter: [{ type: "startCutscene", cutscene: "gruss" }, ...after] };
+  const def = { spawns: { start: { x: 400, y: 400, facing: "front" } }, characters: [{ character: "mutter", x: 600, y: 300, walkTo: { x: 600, y: 450 }, visibleIf: { not: { flag: "mutter.weg" } } }], onEnter: [{ type: "startCutscene", cutscene: "gruss" }, ...after] };
   const map = (o: object) => new Map(Object.entries(o)), content = { rooms: map({ stube: { def, file: "" } }), cutscenes: map(cutscenes), dialogs: map(dialogs), items: new Map(), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } } } as unknown as ContentIndex;
   const { rooms, issues } = composeRooms({
     "world3d/stube/base.json": { schemaVersion: 1, id: "stube", passages: { keller: { how: "schnitt" } }, frame: { position: [0, 0, 0], rotationY: 0, height: 3 }, assets: [{ id: "kiste" }, { id: "tuer" }], doors: { "hotspot-tuer": { asset: "tuer", leaf: 90 } }, cameras: { standard: { position: [2, 1.8, 7], target: [2, 1.2, 0], fov: 32 }, nah: { position: [2.2, 1.5, 5.6], target: [2, 1.2, 0], fov: 30 } }, ...more },
@@ -200,10 +200,28 @@ test("FA-E-41: scene.give-twice, wenn der Gegenstand auch im Raum steht", () => 
   only(check({ gives: { box: { asset: "kiste", from: "mutter", to: "player", hands: "rechts", given: { flag: "a" } } } }), "scene.give-twice", "gives.box.asset");
 });
 
+test("FA-E-41: scene.give-far, wenn Geber und Nehmer bei der Übergabe zu weit auseinander stehen", () => {
+  const gives = { box: { asset: "box", from: "mutter", to: "player", hands: "links", given: { flag: "a" } } }, steps = [wait(3000), flag("a"), wait(3000)], still = (x: number, z: number) => ({ do: "figure", who: "player", points: [[x, z]] });
+  only(check({ ...gruss({ plays: [still(2, 2)] }), gives, steps }), "scene.give-far", "gives.box", /in „gruss“ stehen „mutter“ und „player“ bei der Übergabe 1\.12 m auseinander/);
+  assert.deepEqual(check({ ...gruss({ plays: [still(3, 2.3)] }), gives, steps }), []);
+  // Sie geht heran: Es zählt der Augenblick, in dem ihn beide halten, 0,75 s nach dem Flag oder der Marke.
+  const comes = (start: number, end = start + 2.5) => gruss({ marks: { nimm: 1 }, plays: [{ ...still(0, 0), points: [[3, 4], [3, 2.25]], speed: 0.7, go: [[start, end]] }] });
+  assert.deepEqual(check({ ...comes(1), gives, steps }), []);
+  only(check({ ...comes(2.5), gives, steps }), "scene.give-far", "gives.box");
+  only(check({ ...comes(1), gives: { box: { ...gives.box, given: { flag: "szene.gruss.nimm" } } }, steps }), "scene.give-far", "gives.box");
+  // Ohne Szene zählt, wo der Spielkern beide hat.
+  const goes = (y: number) => check({ gives, steps: [{ type: "walkTo", x: 600, y }, ...steps] });
+  assert.deepEqual(goes(450), []);
+  only(goes(500), "scene.give-far", "gives.box");
+  // Im Gespräch steht nicht fest, wie weit sie schon ist.
+  const talks = (z: number) => check({ scenes: { plausch: { on: "dialog", back: 3, shots: [near], plays: [{ ...still(0, 0), points: [[3, 4], [3, z], [3, 4]], speed: 1, go: [[0, 9]] }] } }, others: { dialogs: { plausch: talk(1.4, flag("a")) } }, gives }).map((i) => i.code).filter((c) => c === "scene.give-far");
+  assert.deepEqual([talks(2.3), talks(2.8)], [[], ["scene.give-far"]]);
+});
+
 test("FA-E-41: „hands“ nennt eine Hand, beide oder ein Paar, und ohne „to“ trägt ihn jemand nur", () => {
   const ok = (more: Json) => give.safeParse({ asset: "a", from: "mutter", hands: "links", ...more }).success, a = { flag: "a" }, passes = { to: "player", given: a };
   assert.deepEqual(["beide", "links", ["rechts", "links"], ["beide", "links"], ["links"], "oben"].map((hands) => ok({ ...passes, hands })), [true, true, true, false, false, false]);
-  assert.deepEqual([{ held: a }, { held: a, hands: "beide" }, { held: a, hands: ["links", "rechts"] }, { held: a, stowed: 3 }, {}, { to: "player", held: a }, { given: a, held: a }, { ...passes, to: "mutter" }].map(ok), [true, true, false, false, false, false, false, false]);
+  assert.deepEqual([{ held: a }, { held: a, hands: "beide" }, { held: a, hands: ["links", "rechts"] }, { held: a, stowed: 3 }, {}, { to: "player", held: a }, { given: a, held: a }, { ...passes, to: "mutter" }, { ...passes, held: a, offers: a }, { ...passes, offers: a }, { held: a, offers: a }].map(ok), [true, true, false, false, false, false, false, false, true, false, false]);
   assert.deepEqual(check({ gives: { box: { asset: "box", from: "player", hands: "links", held: a } } }), []);
   only(check({ gives: { box: { asset: "box", from: "vater", hands: "links", held: a } } }), "scene.figure-missing", "gives.box.from");
 });

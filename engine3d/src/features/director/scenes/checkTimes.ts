@@ -42,7 +42,7 @@ export function checkLength(scene: Scene, world: Room3D, flows: readonly Flow[],
   for (const [path, { over, end, least }] of most) add("scene.too-long", path, `endet bei ${end.toFixed(1)} s, die Szene dauert mindestens ${least.toFixed(1)} s. ${hint}Im Ablauf ${over.toFixed(1)} s länger warten („wait“) oder hier kürzen`);
 }
 
-type Spot = readonly [number, number];
+export type Spot = readonly [number, number];
 /** Jede Effektliste, auch verschachtelt */
 export function effectLists(value: unknown): Effect[][] {
   if (value === null || typeof value !== "object") return [];
@@ -52,12 +52,12 @@ export function effectLists(value: unknown): Effect[][] {
 const spot = ({ x, y }: { x: number; y: number }): Spot => [x * METER, y * METER];
 
 /** Plätze, an denen der Kern eine Figur nach der Szene haben kann: das letzte Ziel in der Szene selbst, sonst jeder Platz, den der Inhalt kennt */
-function spots(content: FlowContent, room: string, who: string, scene: { on: Scene["on"]; id: string }): Spot[] {
+export function spots(content: FlowContent, room: string, who: string, scene?: { on: Scene["on"]; id: string }): Spot[] {
   const def = content.rooms.get(room)!.def, hero = who === "player", self = content.game?.player;
   const walks = (value: unknown) => effectLists(value).flat().flatMap((e) => (e.type === "walkTo" && (e.character === undefined || e.character === self ? hero : e.character === who) ? [e] : []));
   const target = (e: ReturnType<typeof walks>[number]): Spot[] => (e.x !== undefined && e.y !== undefined ? [spot({ x: e.x, y: e.y })] : hotspots(e.hotspot));
   const hotspots = (name?: string): Spot[] => Object.entries(def.hotspots ?? {}).flatMap(([h, { walkTo }]) => (walkTo && (name === undefined || h === name) ? [spot(walkTo)] : []));
-  const own = walks(scene.on === "cutscene" ? content.cutscenes.get(scene.id) : content.dialogs.get(scene.id)).at(-1);
+  const own = scene && walks(scene.on === "cutscene" ? content.cutscenes.get(scene.id) : content.dialogs.get(scene.id)).at(-1);
   if (own) return target(own);
   const all = [def, ...content.dialogs.values(), ...content.cutscenes.values()].flatMap(walks).flatMap(target);
   if (!hero) return [...(def.characters ?? []).filter((c) => c.character === who).map(spot), ...all];

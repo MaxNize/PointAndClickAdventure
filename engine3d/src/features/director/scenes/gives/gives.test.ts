@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Vector3 } from "three/webgpu";
 import type { Give, Scene } from "../../../../world/sceneSchema.ts";
-import { HOF, PARTNER, playScenes, point, run, STUBE, wait } from "../testScenes.ts";
+import { HOF, PARTNER, playScenes, point, run, STUBE, wait, withDoor } from "../testScenes.ts";
 
 const VIEWS = { "gespraech-x-vita": { position: [3, 1.6, 8], target: [6, 1.2, 3], fov: 30 } }, flag = (name: string) => ({ type: "setFlag", flag: name });
 const BOX: Give = { asset: "kiste", from: PARTNER, to: "player", hands: "beide", held: { flag: "da" }, given: { flag: "gegeben" }, stowed: { flag: "weg" } };
@@ -107,4 +107,28 @@ test("FA-E-41: Geht der Raum, geht sein Gegenstand mit, und niemand fragt mehr n
   game.begin(flag("gegeben"));
   game.wait(1);
   assert.equal(item.position.x, x);
+});
+test("FA-E-41: Der Geber streckt ihn mit „offers“ schon hin und zieht ihn zurück, wenn es nicht mehr gilt", (t) => {
+  const { game, item, holder } = play(t, { offers: { flag: "reicht" } });
+  game.begin(flag("da"));
+  game.wait(2);
+  const { x } = item.position;
+  game.begin(flag("reicht"));
+  game.wait(1.3);
+  assert.equal(holder(), "unterwegs");
+  game.begin({ type: "clearFlag", flag: "reicht" });
+  game.wait(1.3);
+  assert.deepEqual([holder(), Math.abs(item.position.x - x) < 0.005], ["geber", true]);
+});
+test("FA-E-41: Trägt jemand etwas durch eine Tür, sieht man es in jedem Bild der Fahrt genau einmal", (t) => {
+  const carried: Give = { asset: "kiste", from: "player", hands: "links", held: { flag: "da" } }, game = playScenes(t, { gives: { box: carried }, stubeGives: { kiste: carried }, edit: withDoor }), rooms = [HOF, STUBE];
+  game.begin(flag("da"));
+  game.wait(2);
+  let both = 0;
+  const count = () => { const seen = game.visible(); if (seen.length === 2) both++; assert.equal(rooms.filter((r) => seen.includes(r) && [...game.stage.room(r).given.values()].some((o) => o.visible)).length, 1); };
+  game.go(STUBE, "angekommen");
+  game.wait(6, count);
+  game.go(HOF, "zurueck");
+  game.wait(6, count);
+  assert.ok(both > 60 && game.log.every((l) => l.endsWith("tuer")), `${both} Bilder mit beiden Räumen`);
 });

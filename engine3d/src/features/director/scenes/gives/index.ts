@@ -12,7 +12,7 @@ import { actorKey } from "../plays/figure.ts";
 import { createBelt, type Belt } from "./hold.ts";
 import { createPass, handsOf, type Pass, type Stand } from "./pass.ts";
 
-type Item = { name: string; give: Give; pass: Pass; /** Sekunden seit `given` */ since: number };
+type Item = { name: string; give: Give; object: Object3D; pass: Pass; /** Sekunden seit `given` */ since: number };
 type Standing = { room: StageRoom; items: Item[]; /** vorgewärmt, vorher bleibt alles zu sehen */ ready: boolean; /** Beim nächsten Bild ohne Übergang */ snap: boolean };
 export type Gives = {
   room(room: StageRoom): RoomPart | undefined;
@@ -33,9 +33,9 @@ export function createGives({ host, stage, actor }: Pick<WorldContext, "host" | 
   let clock = host.clock;
   const off = events.on("cutsceneEnded", ({ skipped }) => { if (skipped) for (const s of standing.values()) s.snap = true; });
 
-  const standOf = ({ give: { held, given: when, stowed }, since }: Item, holds: (when?: Condition) => boolean): Stand => {
+  const standOf = ({ give: { held, offers, given: when, stowed }, since }: Item, holds: (when?: Condition) => boolean): Stand => {
     const given = holds(when);
-    return { given, shown: given || holds(held), stowed: given && (typeof stowed === "number" ? since >= stowed : holds(stowed)) };
+    return { given, offers: holds(offers), shown: given || holds(held), stowed: given && (typeof stowed === "number" ? since >= stowed : holds(stowed)) };
   };
   const show = (s: Standing, dt: number) => {
     const { snap, items } = s, now = actorState(state, stage.marks.names), holds = (when?: Condition) => when !== undefined && evalCondition(when, now);
@@ -45,13 +45,18 @@ export function createGives({ host, stage, actor }: Pick<WorldContext, "host" | 
     }
     s.snap = false;
   };
+  /** Tragen beide Räume einer Türfahrt denselben Gegenstand in denselben Händen, zeigt ihn nur der aktive. */
+  const once = () => {
+    const here = standing.get(stage.active.id)?.items.filter((i) => i.object.visible) ?? [];
+    for (const s of standing.values()) if (s.room.id !== stage.active.id) for (const { give, pass, object } of s.items) object.visible &&= !here.some((i) => i.give.asset === give.asset && i.pass.by === pass.by);
+  };
   return {
     room(room) {
       const items = Object.entries(room.world.gives).flatMap(([name, give]): Item[] => {
         const item = room.given.get(name), holder = (who: string) => { const view = actor(actorKey(who), room.id); return view && { view, belt: beltOf(view.root) }; };
         const from = holder(give.from), to = give.to === undefined ? undefined : holder(give.to);
         // Fehlt jemand, meldet das schon die Prüfung (scene.figure-missing).
-        return item && from && (to || give.to === undefined) ? [{ name, give, since: 0, pass: createPass(item, handsOf(give), from, to) }] : [];
+        return item && from && (to || give.to === undefined) ? [{ name, give, object: item, since: 0, pass: createPass(item, handsOf(give), from, to) }] : [];
       });
       if (items.length === 0) return undefined;
       standing.set(room.id, { room, items, ready: false, snap: true });
@@ -66,6 +71,7 @@ export function createGives({ host, stage, actor }: Pick<WorldContext, "host" | 
         // Wer den Raum betritt, findet alles, wie es ist.
         if (s.room.group.visible) show(s, dt); else s.snap = true;
       }
+      once();
     },
     at: (name) => standing.get(stage.active.id)?.items.find((i) => i.name === name)?.pass.at,
     dispose() { off(); standing.clear(); },

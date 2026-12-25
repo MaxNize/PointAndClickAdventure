@@ -72,12 +72,13 @@ const hand = z.enum(["links", "rechts"]);
 /** Übergabe eines Gegenstands von Hand zu Hand. Sie hängt am Spielstand, nicht an einer Szene. Ohne `to` und `given` trägt `from` ihn nur, solange `held` gilt. */
 export const give = strict({
   asset: id, from: id, to: id.optional(), /** ein Paar: [Geber, Nehmer] */ hands: z.union([z.literal("beide"), hand, z.tuple([hand, hand])], { error: "erwartet „beide“, „links“, „rechts“ oder ein Paar [Geber, Nehmer] aus „links“ und „rechts“" }),
-  held: condition.optional(), given: condition.optional(),
+  held: condition.optional(), /** Der Geber streckt ihn schon hin, bevor `given` gilt. */ offers: condition.optional(), given: condition.optional(),
   stowed: z.union([sec, condition], { error: "erwartet Sekunden nach „given“ oder eine Bedingung" }).optional(),
 }).refine((g) => g.from !== g.to, "„from“ und „to“ sind dieselbe Figur. Trägt sie ihn nur, entfallen „to“ und „given“")
   .refine((g) => (g.to === undefined) === (g.given === undefined), "„to“ und „given“ gehören zusammen: beide angeben oder beide weglassen")
   .refine((g) => g.to !== undefined || (g.held !== undefined && g.stowed === undefined), "ohne „to“ braucht es „held“, und „stowed“ entfällt: Gilt „held“ nicht mehr, wird er eingesteckt")
-  .refine((g) => g.to !== undefined || !Array.isArray(g.hands), "ein Paar in „hands“ braucht „to“");
+  .refine((g) => g.to !== undefined || !Array.isArray(g.hands), "ein Paar in „hands“ braucht „to“")
+  .refine((g) => g.offers === undefined || (g.to !== undefined && g.held !== undefined), "„offers“ braucht „to“ und „held“: Hinstrecken kann nur, wer ihn schon hält");
 
 export type Scene = z.infer<typeof scene>;
 export type SceneShot = Scene["shots"][number];

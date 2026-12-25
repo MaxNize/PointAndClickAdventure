@@ -169,6 +169,7 @@ Schritt `room3d`, Regeln in [szene.md](szene.md).
 | `scene.end-jump` | Eine Figur endet mehr als 10 cm neben ihrem Platz im Spielkern, oder eine Tür steht am Ende noch offen und spränge zu |
 | `scene.too-long` | Etwas ist erst nach dem Ende der Szene fertig |
 | `scene.give-twice` | Der Gegenstand einer Übergabe steht auch unter `assets` |
+| `scene.give-far` | Geber und Nehmer stehen bei der Übergabe über 0,85 m auseinander, ihre Hände griffen daneben |
 
 ## Kommt noch
 
