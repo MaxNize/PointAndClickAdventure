@@ -7,12 +7,13 @@ import type { RoomLight } from "../features/light/values.ts";
 import { loadGlb, type LoadedAsset } from "../world/assets.ts";
 import { createAssetStore, type AssetStore } from "../world/assetStore.ts";
 import { createFetchFile } from "../world/fetchFile.ts";
+import { chooseModels, type Models } from "./modelFiles.ts";
 import { ownLights, prepareLight } from "./roomLight.ts";
 import { assetsOf, gapsOf, type Rooms3D } from "./roomWork.ts";
 
 /** Unter diesem Namen hält das Lager die Spielfiguren. Sie gehen nie. */
 const PLAYERS = "spielfiguren";
-type Deps = Rooms3D & { built: readonly string[]; /** je Raum mit Lichtdatei die veralteten Assets */ lights: Readonly<Record<string, readonly string[]>>; lit: readonly RoomLight[] };
+type Deps = Rooms3D & { built: readonly string[]; /** je Raum mit Lichtdatei die veralteten Assets */ lights: Readonly<Record<string, readonly string[]>>; lit: readonly RoomLight[]; /** Fassung der Figuren, steht mit dem Start fest */ models: Models };
 export type RoomFiles3D = {
   store: AssetStore;
   hasLight(room: string): boolean;
@@ -26,10 +27,10 @@ export type RoomFiles3D = {
   calmly(turn: () => Promise<void>): void;
 };
 
-export function createRoomFiles({ content, worlds, built, lights, lit }: Deps): RoomFiles3D {
+export function createRoomFiles({ content, worlds, built, lights, lit, models }: Deps): RoomFiles3D {
   const get = createFetchFile(), open = createLightReader(), own = ownLights(lights, lit), never = new AbortController().signal, lost: RoomFiles3D["lost"] = new Map();
   let turn: (() => Promise<void>) | undefined, onLoaded = () => {};
-  const store = createAssetStore(built, async (url) => { const asset = await loadGlb(url, { get, ...(turn && { turn }) }); onLoaded(); return asset; });
+  const store = createAssetStore(built, chooseModels(models, built, async (url) => { const asset = await loadGlb(url, { get, ...(turn && { turn }) }); onLoaded(); return asset; }));
   const light = async (room: string) => (await loadLights({ [room]: own[room]! }, { get, open })).get(room);
   return {
     store, light, lost, hasLight: (room) => room in own,
