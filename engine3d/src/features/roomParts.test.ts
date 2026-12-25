@@ -14,6 +14,7 @@ import { createStage } from "../world/stage.ts";
 import { assetsOf } from "../world/testAssets.ts";
 import { content, newRuntime, worlds } from "../world/testWorld.ts";
 import effects from "./effects/index.ts";
+import { EFFECTS } from "./effects/registry.ts";
 import physics from "./physics/index.ts";
 import sound from "./sound/index.ts";
 
@@ -50,6 +51,13 @@ async function setup(t: TestContext, modules: Record<string, Feature>, first = F
   const problems = () => errors.calls.map((c) => String(c.arguments[0])).filter((m) => m.startsWith("feature."));
   return { ...browser, gpu, stage, come, go, tick, heard, problems, graphics, /** Node merkt sich zu jeder Meldung den Aufrufstapel, und der hält den Raum. */ forget: () => errors.resetCalls() };
 }
+/** Werkstatt mit einer Kette, an der die Physik etwas zu tun hat */
+function workshop() {
+  const all = assetsOf(ROOM), chain = all.get("kette")!, links = Object.assign(new Group(), { name: "part:kette-glieder" }), hook = new Group();
+  links.add(new InstancedMesh(new BoxGeometry(), new MeshBasicMaterial(), 2));
+  chain.root.add(links, hook);
+  return all.set("kette", { ...chain, node: (name) => ({ "part:kette-glieder": links, "pivot:haken": hook })[name] ?? chain.node(name) });
+}
 const settle = () => new Promise((next) => setTimeout(next, 20));
 
 test("FA-E-36: Effekte je Raum: Kommt der Raum wieder, sind sie da, geht er, zeichnet und leuchtet keiner mehr", async (t) => {
@@ -75,6 +83,17 @@ test("FA-E-36: Effekte je Raum: Kommt der Raum wieder, sind sie da, geht er, zei
   assert.deepEqual(problems(), []);
 });
 
+test("FA-E-36: Scheitern die Effekte nach dem Blitz, läuft das Spiel weiter, auch wenn der Raum danach geht", async (t) => {
+  const { stage, come, go, problems, tick } = await setup(t, { effects });
+  // Die Funken haben ihren Blitz schon angemeldet, dann wirft der nächste Effekt.
+  t.mock.method(EFFECTS as Required<typeof EFFECTS>, "squeak", () => { throw new Error("kaputt"); });
+  come(ROOM);
+  assert.match(problems().join(), /^feature\.room-failed.*kaputt/);
+  const { lights } = stage.seat(ROOM);
+  assert.ok(lights.every((l) => l.name !== "blitz" || l.intensity === 0));
+  assert.doesNotThrow(() => { go(ROOM); tick(); });
+});
+
 test("FA-E-36: Klang je Raum: Stimmen und Knoten des Raums gehen mit ihm, die der anderen bleiben", async (t) => {
   const { counts, click, stage, come, go, problems, tick } = await setup(t, { sound });
   await settle(); click(); tick(); await settle(); tick();
@@ -93,16 +112,18 @@ test("FA-E-36: Klang je Raum: Stimmen und Knoten des Raums gehen mit ihm, die de
   assert.deepEqual(problems(), []);
 });
 
+test("FA-E-36: Scheitert die Physik nach dem Start des Rechenfadens, endet er", async (t) => {
+  const { counts, heard, come, problems } = await setup(t, { physics }), before = { ...counts, ...heard }, all = workshop();
+  t.mock.method(Worker.prototype, "postMessage", () => { throw new Error("kaputt"); });
+  come(ROOM, all);
+  assert.match(problems().join(), /^feature\.room-failed.*kaputt/);
+  assert.deepEqual({ ...counts, ...heard }, before);
+});
+
 test("FA-E-36: Physik je Raum: Der Rechenfaden läuft nur, solange die Werkstatt steht", async (t) => {
   const { counts, heard, come, go, problems } = await setup(t, { physics }), before = { ...counts, ...heard };
-  const assets = () => {
-    const all = assetsOf(ROOM), chain = all.get("kette")!, links = Object.assign(new Group(), { name: "part:kette-glieder" }), hook = new Group();
-    links.add(new InstancedMesh(new BoxGeometry(), new MeshBasicMaterial(), 2));
-    chain.root.add(links, hook);
-    return all.set("kette", { ...chain, node: (name) => ({ "part:kette-glieder": links, "pivot:haken": hook })[name] ?? chain.node(name) });
-  };
   for (let i = 0; i < 2; i++) {
-    come(ROOM, assets());
+    come(ROOM, workshop());
     assert.deepEqual([counts.workers, heard.on], [before.workers + 1, before.on + 3]);
     go(ROOM);
     assert.deepEqual({ ...counts, ...heard }, before);

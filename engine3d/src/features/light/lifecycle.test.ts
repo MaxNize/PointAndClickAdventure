@@ -26,7 +26,7 @@ const lightOf = (room: string): LoadedLight => ({ stale: [], file: { room, layer
 
 async function setup(t: TestContext) {
   noCanvas(t);
-  t.mock.method(console, "warn", () => {});
+  const warnings = t.mock.method(console, "warn", () => {}).mock;
   const errors = t.mock.method(console, "error", () => {}).mock, gpu = await createFakeGpu(), { scene, renderer, camera } = gpu;
   setLitRooms(ROOMS);
   const stage = createStage({ scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), baked = new Map([[FIRST, lightOf(FIRST)]]);
@@ -37,7 +37,9 @@ async function setup(t: TestContext) {
   const come = async (room: string) => { baked.set(room, lightOf(room)); stage.add(room, assetsOf(room)); all.enter(room); stage.show([FIRST, room], { all: true }); await gpu.compile(); tick(); tick(); };
   const go = (room: string) => { stage.show([FIRST]); exit.leave(room); baked.delete(room); tick(); tick(); };
   const problems = () => errors.calls.map((c) => String(c.arguments[0])).filter((m) => /feature\.|light\./.test(m));
-  return { gpu, stage, come, go, errors, problems, all, baked };
+  /** Node merkt sich zu jeder Meldung den Aufrufstapel, und der hält den Raum. */
+  const forget = () => { errors.resetCalls(); warnings.resetCalls(); };
+  return { gpu, stage, come, go, forget, problems, all, baked };
 }
 
 test("FA-E-34: Licht je Raum: kommt, geht, kommt wieder, ohne neue Programme, und auf der Grafikkarte bleibt nichts liegen", async (t) => {
@@ -61,14 +63,14 @@ test("FA-E-34: Licht je Raum: kommt, geht, kommt wieder, ohne neue Programme, un
 });
 
 test("FA-E-34: Licht je Raum: Nach dem Gehen hält das Licht den Raum nicht fest", async (t) => {
-  const { stage, come, go, errors, problems } = await setup(t);
+  const { stage, come, go, forget, problems } = await setup(t);
   setFlagsFromString("--expose-gc");
   const collect = runInNewContext("gc") as () => void;
   await come(ROOM);
   const seen = new WeakRef<Object3D>(stage.room(ROOM).group);
   go(ROOM);
   assert.deepEqual(problems(), []);
-  errors.resetCalls();
+  forget();
   for (let i = 0; i < 8 && seen.deref(); i++) { await new Promise((next) => setTimeout(next, 10)); collect(); }
   assert.ok(!seen.deref(), "Das Licht hält den Raum fest");
 });
@@ -81,4 +83,17 @@ test("FA-E-34: Licht je Raum: Eine schon geleerte Lichtdatei meldet sich, der Ra
   assert.match(problems().join(), /feature\.room-failed.*light\.file-used/);
   all.update({ dt: 0.1, time: 0 });
   assert.ok(stage.rooms.has(ROOM));
+});
+
+test("FA-E-34: Licht je Raum: Scheitert das Licht mittendrin, läuft das Spiel weiter, der Raum geht, und beim nächsten Mal leuchtet er", async (t) => {
+  const { stage, come, go, all, baked, problems } = await setup(t), broken = lightOf(ROOM);
+  Reflect.deleteProperty(broken.file, "entries"); // Lampen und Figurenlicht stehen da schon
+  baked.set(ROOM, broken); stage.add(ROOM, assetsOf(ROOM)); all.enter(ROOM);
+  assert.match(problems().join(), /^feature\.room-failed/);
+  assert.ok(stage.seat(ROOM).lights.every((l) => l.intensity === 0), "Der Platz ist wieder leer");
+  assert.doesNotThrow(() => go(ROOM));
+  await come(ROOM);
+  assert.ok(stage.seat(ROOM).lights.some((l) => l.intensity > 0));
+  go(ROOM);
+  assert.equal(problems().length, 1);
 });
