@@ -806,7 +806,7 @@
     },
     "engine3d/tools/check/skirt.ts": {
       "complexity": {
-        "Function 'measureSkirt'": [34]
+        "Function 'measureSkirt'": [26]
       }
     },
     "engine3d/tools/check/steps/hauptpass.mjs": {
