@@ -10,7 +10,7 @@ import { mayHold } from "./facts.ts";
 export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game">;
 export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room"; name: string };
 export type Flow = {
-  /** Kürzeste Dauer (s): Was sich in der Szene wegklicken lässt, zählt 0 */ t: number;
+  /** Kürzeste Dauer (s): Was sich in der Szene wegklicken oder überspringen lässt, zählt 0 */ t: number;
   events: readonly FlowEvent[];
   /** Ein Weg oder eine Auswahl: Wie lange es dauert, weiß niemand vorher. */ open: boolean;
   /** Ein Gespräch führt im Kreis, Sätze können sich wiederholen. */ loops: boolean;
@@ -21,8 +21,9 @@ export const MOST = 64;
 const INSTANT = { setFlag: "set", clearFlag: "clear", addItem: "add", removeItem: "remove", pickUp: "add" } as const;
 
 /**
- * Was ein Klick überspringt, ohne dass die Szene endet (Kern: session.ts, cutscene.ts). `none`: nichts. In einer Sequenz spult er
- * alles vor, auch Gespräche darin, dann ist auch die Szene vorbei. `line`: im Gespräch den Satz. `all`: im Gespräch eine ganze Sequenz.
+ * Was der Spieler abkürzt, ohne dass die Szene endet (input/sequence.ts). `none`: nichts. In der Szene einer Sequenz blendet ein Klick
+ * den Satz nur aus, auch in Gesprächen darin, und Gedrückthalten beendet mit der Sequenz auch die Szene. `line`: Im Gespräch beendet ein
+ * Klick den Satz. `all`: Im Gespräch überspringt Gedrückthalten eine ganze Sequenz.
  */
 type Clicks = "none" | "line" | "all";
 type Walk = { content: FlowContent; clicks: Clicks; inside: readonly string[] };

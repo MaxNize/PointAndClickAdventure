@@ -17,9 +17,13 @@ function hall(gives: Record<string, Give>) {
   const giver = actor(0, Math.PI / 2), player = actor(0.8, -Math.PI / 2), flags = new Set<string>(), held = createHeldPlaces(), given = new Map(Object.keys(gives).map((name): [string, Object3D] => [name, thing(THING)]));
   const host = { clock: 0, onCommand: () => () => {}, runtime: { events: createEventBus(), state: { flags, inventory: new Map(), cutscenes: [] } } }, room = { id: "saal", world: { gives }, given, group: { visible: true } };
   const stage = { active: room, marks: { names: new Set() } }, regie = createGives({ host, stage, held, actor: (key: string) => (key === PLAYER ? player : giver) } as unknown as Pick<WorldContext, "host" | "stage" | "actor" | "held">);
-  regie.room(room as unknown as StageRoom); regie.warmed("saal");
+  const enter = () => { const part = regie.room(room as unknown as StageRoom)!; regie.warmed("saal"); return part; };
+  let part = enter();
   return {
     giver, player, held, room, flags, item: (name: string) => given.get(name)!,
+    leave: () => part.dispose!(),
+    /** Der Raum kommt neu gebaut wieder, mit neuen Gegenständen. */
+    again() { for (const name of given.keys()) given.set(name, thing(THING)); part = enter(); },
     play<T>(sec: number, on: string[], see: () => T): T[] {
       for (const f of on) flags.add(f);
       return Array.from({ length: Math.round(sec / FRAME) }, () => { host.clock += FRAME * 1000; giver.rest(); player.rest(true); regie.update(); return see(); });
@@ -81,4 +85,20 @@ test("FA-E-41: Wo etwas gehalten wird, steht auch für das Licht bereit, und mit
   assert.equal(h.play(0.1, [], place).at(-1), undefined);
   h.room.group.visible = true;
   assert.ok(h.play(0.1, [], place).at(-1)! < 0.03);
+});
+
+test("FA-E-31: Geht der Raum, während jemand etwas hochhält, hängt nichts mehr daran, und kommt er neu gebaut wieder, ist es gleich im ersten Bild oben", () => {
+  const h = hall({ splitter: { asset: "splitter", from: "player", hands: "links", held: { flag: "traegt" }, raise: { when: { flag: "hoch" }, to: 1.45, ms: 1200 } } }), see = () => h.item("splitter").position.clone();
+  h.play(2, ["traegt"], see);
+  const up = h.play(1.5, ["hoch"], see).at(-1)!, old = h.item("splitter");
+  h.leave();
+  assert.equal(h.held.of("saal", "splitter"), undefined, "daran hinge sonst noch die Lampe");
+  h.player.root.position.x += 1;
+  h.play(0.5, [], see);
+  assert.ok(old.position.equals(up), "der alte Gegenstand folgt niemandem mehr");
+  h.player.root.position.x -= 1;
+  h.again();
+  const first = h.play(FRAME, [], see)[0]!;
+  assert.ok(first.distanceTo(up) < 1e-6, `${first.toArray().join(" / ")} statt ${up.toArray().join(" / ")}`);
+  assert.ok(h.held.of("saal", "splitter")!.at.distanceTo(first) < 0.03);
 });

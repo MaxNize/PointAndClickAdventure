@@ -1,5 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "gutta-kommt",
-  "steps": [ { "type": "addItem", "item": "box-der-mutter" }, { "type": "wait", "ms": 3600 } ]
+  "steps": [
+    { "type": "wait", "ms": 1800 },
+    { "type": "addItem", "item": "box-der-mutter" },
+    { "type": "wait", "ms": 5000 }
+  ]
 }

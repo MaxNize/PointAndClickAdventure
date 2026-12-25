@@ -36,11 +36,12 @@ Der Prolog ist im Aufbau. **Graue Kästen mit Schrift sind Absicht**, dort fehlt
 | Rechtsklick | zeigt, was mit einem Ding oder einer Person geht |
 | Rechtsklick ins Inventar | ansehen, kombinieren, in die Hand nehmen |
 | Klick beim Reden, `Leertaste` | nächster Satz |
+| Maustaste oder `Leertaste` 1 s halten | Zwischensequenz oder Eröffnung überspringen |
 | Ziehen, `Q` und `E` | Blick drehen |
 | Mausrad, `+` und `-` | näher heran und zurück |
 | `Tab`, dann `Eingabe` | von Ziel zu Ziel, Menü öffnen |
 | `1` bis `9` | Antwort wählen |
-| `Esc` | schließen, weglegen. In der Eröffnung: überspringen |
+| `Esc` | schließen, weglegen |
 | `H` | Hilfe mit allen Tasten |
 | `G` | Grafik einstellen |
 | `L` | Bilder je Sekunde anzeigen |

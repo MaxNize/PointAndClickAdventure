@@ -8,7 +8,7 @@ import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
 import { setWorldQuaternion } from "./ik.ts";
 import type { LiquidDef } from "./schema.ts";
 import { createSlosh } from "./slosh.ts";
-import { vesselRadius } from "./vessel.ts";
+import { vesselRadius, widening } from "./vessel.ts";
 
 export type LiquidChange = { fill?: number; /** Zweite Farbe. */ second?: GlowName; /** Ihr Anteil, 0 bis 1. */ mix?: number; /** Rühren, 0 bis 1: Schlieren laufen schneller. */ stir?: number; /** Leuchtstärke, 1 wie gebaut. */ glow?: number };
 export type Liquid = {
@@ -84,7 +84,7 @@ export function createLiquid(root: Object3D, def: LiquidDef, { calm = () => fals
       // Die Ebene dreht sich um die Mitte der Oberfläche. In einem aufrechten Gefäß bleibt die Menge dabei gleich.
       middle.y = box.min.y + (box.max.y - box.min.y) * fill;
       up.copy(UP).applyQuaternion(lean).applyQuaternion(mesh.getWorldQuaternion(turn).invert());
-      state.level.set(up.x, up.y, up.z, up.dot(middle)); state.open.set(middle.x, middle.z, wide(middle.y));
+      state.level.set(up.x, up.y, up.z, up.dot(middle)); state.open.set(middle.x, middle.z, wide(middle.y), widening(wide, middle.y));
     };
   }
   return {

@@ -123,7 +123,7 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string, spawn
       return settle() ? 0 : undefined;
     },
     // `skip` überspringt nur die laufende Zeile (FA-E-18), nicht den Dialog.
-    skip: () => sub.skip(),
+    skip: (line) => sub.skip(line),
     // Vorspulen einer Zwischensequenz (FA-E-20): Zeilen und Effekte enden sofort, bis zur nächsten Auswahl oder zum
     // Ende. Dort hält auch das Vorspulen an. Höchstens zwei Runden: Effekte der Option, dann der Knoten nach `next`.
     // Auch nach dem Schließen (Raumwechsel an einer Option), solange der innere Läufer noch `onEnter` abarbeitet.

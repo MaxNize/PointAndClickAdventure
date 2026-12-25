@@ -26,8 +26,7 @@
     "zinn-naht-fremd": { "visibleIf": { "not": { "flag": "pruefung.zinn.getrennt" } } },
     "zinn-naht": { "visibleIf": { "flag": "pruefung.zinn.geklebt" } },
     "tag": { "visibleIf": { "not": { "flag": "pruefung.bestanden" } } },
-    "daemmerung": { "visibleIf": { "flag": "pruefung.bestanden" } },
-    "splitter": { "visibleIf": { "all": [ { "flag": "splitter.gereicht" }, { "not": { "flag": "tag.abend" } } ] } }
+    "daemmerung": { "visibleIf": { "flag": "pruefung.bestanden" } }
   },
   "hotspots": {
     "hotspot-tuer-korridor": {
@@ -404,10 +403,9 @@
                 "type": "if",
                 "cond": { "flag": "pruefung.bestanden" },
                 "then": [
-                  { "type": "setFlag", "flag": "splitter.gereicht" },
-                  { "type": "startDialog", "dialog": "gutta-splitter" },
-                  { "type": "startDialog", "dialog": "vita-splitter" },
-                  { "type": "startDialog", "dialog": "gutta-heimweg" }
+                  { "type": "walkTo", "x": 1190, "y": 660 },
+                  { "type": "face", "facing": "right" },
+                  { "type": "startCutscene", "cutscene": "splitter" }
                 ],
                 "else": [
                   {
@@ -433,8 +431,8 @@
           {
             "type": "if",
             "cond": { "flag": "pruefung.bestanden" },
-            "then": [ { "type": "say", "text": "Der Prüfer. Mein Prüfungsstück hat er jetzt." } ],
-            "else": [ { "type": "say", "text": "Der Prüfer. Er wartet auf mein Prüfungsstück." } ]
+            "then": [ { "type": "say", "text": "Grünspan und altes Papier. Mein Prüfungsstück hat er jetzt." } ],
+            "else": [ { "type": "say", "text": "Grünspan und altes Papier. Er wartet auf mein Prüfungsstück." } ]
           }
         ],
         "talk": [
@@ -472,12 +470,9 @@
           },
           { "type": "say", "text": "Ganz aus Kupfer.", "speaker": "statist-pruefer" },
           { "type": "setFlag", "flag": "pruefung.bestanden" },
-          { "type": "walkTo", "x": 1250, "y": 640 },
-          { "type": "face", "facing": "back" },
-          { "type": "setFlag", "flag": "splitter.gereicht" },
-          { "type": "startDialog", "dialog": "gutta-splitter" },
-          { "type": "startDialog", "dialog": "vita-splitter" },
-          { "type": "startDialog", "dialog": "gutta-heimweg" }
+          { "type": "walkTo", "x": 1190, "y": 660 },
+          { "type": "face", "facing": "right" },
+          { "type": "startCutscene", "cutscene": "splitter" }
         ]
       }
     }

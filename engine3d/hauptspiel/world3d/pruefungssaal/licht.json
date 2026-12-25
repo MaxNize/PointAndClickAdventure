@@ -1,14 +1,6 @@
 {
   "schemaVersion": 1,
   "parts": {
-    "splitter": {
-      "drives": [
-        { "do": "show", "node": "part:splitter" },
-        { "do": "light", "light": "splitterschein", "ms": 1600, "offMs": 600 },
-        { "do": "glow", "node": "pivot:klaerwasser-trank", "on": 0.14, "off": 0.5, "ms": 1600 },
-        { "do": "glow", "node": "pivot:bindeleim-trank", "on": 0.2, "off": 0.5, "ms": 1600 }
-      ]
-    },
     "tag": {
       "drives": [
         { "do": "show", "node": "part:aussicht-5", "fadeMs": 690 },
@@ -149,6 +141,8 @@
         { "do": "light", "light": "gesicht-gutta-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "regal-links-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "regal-rechts-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "waerme-rechts-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "waerme-links-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "gestuehl-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "gestuehl-sonne-3", "ms": 6000, "offMs": 3000 }
       ]

@@ -1,5 +1,5 @@
 // Das Spiel wie in src/app/startGame.ts, nur steht immer bloß ein Raum: Der nächste kommt mit allen Paketen, Figuren, Licht und
-// Dateien, die Spielfigur geht hinüber, und der alte geht ganz. Im Spiel selbst löst das noch niemand aus.
+// Dateien, die Spielfigur geht hinüber, und der alte geht ganz. Im Spiel regelt das src/app/rooms.ts, hier geht es Schritt für Schritt.
 import { PerspectiveCamera, Scene, type Mesh, type Object3D } from "three/webgpu";
 import built, { lights } from "virtual:built-assets";
 import { createEventBus } from "@engine/core/runtime/events.ts";
@@ -62,7 +62,7 @@ export async function createRoomGame({ first, forceWebGL, keep = true }: { first
   const actors = createActors({ host, stage, events, assets, players, figures, nightLook, camera });
   const look: ViewState = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0, sway: NEUTRAL.sway }, travel = createTravel({ host, stage, actors, camera, view, events, ready: () => true, look });
   const pipeline = createPipeline({ renderer, scene, camera, quality: QUALITY.hoch });
-  const shafts = createLightShafts(stage, pipeline), contact = createContactLight(stage, pipeline), floorMirror = createFloorMirror(stage, pipeline), highlight = createHighlight({ renderer, camera, pipeline });
+  const shafts = createLightShafts(stage, pipeline), contact = createContactLight(stage, pipeline), floorMirror = createFloorMirror(stage, pipeline, actors.lagging), highlight = createHighlight({ renderer, camera, pipeline });
   const ctx: WorldContext = { host, stage, held: createHeldPlaces(), scene, camera, renderer, pipeline, settings, events, view: look, actor: actors.view, floors: floorMirror, baked };
   const goal = () => lifted(goalAt(stage.active.frame, stage.active.world, [runtime.state.player.x, runtime.state.player.y]), camera.aspect);
   let shown = first, time = 0;
@@ -89,8 +89,8 @@ export async function createRoomGame({ first, forceWebGL, keep = true }: { first
     draw();
   };
   const run = async (count: number) => { for (let i = 0; i < count; i++) { frame(); await nextTick(); } };
-  const warmup = createWarmup({ stage, order: [first], ...pass, warmed: features.warmed, turn: nextTick, reveal: previews.reveal });
-  await (await warmup).done;
+  const warmup = createWarmup({ stage, first, ...pass, warmed: features.warmed, reveal: previews.reveal });
+  await (await warmup).finish(nextTick);
   window.dispatchEvent(new Event("pointerdown")); // ab hier darf es klingen
   await run(20);
 

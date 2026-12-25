@@ -52,7 +52,7 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 | `shots` | Kameraeinstellungen der Reihe nach, mindestens eine |
 | `look` | `exposure` (Helligkeit, 1 ist normal) und `letterbox` (Balken, 0 keine, 1,44 ist Kinoformat), je eine [Kurve](#kurven) |
 | `plays` | [Bausteine](#bausteine): Schrift, Tür, Figur, eigener Code |
-| `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben. In einer Sequenz überspringt dann erst der zweite Klick: Der erste zeigt 2 s lang „Noch einmal klicken: Überspringen“. Ein Doppelklick zählt als einer (0,4 s) |
+| `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben. Überspringen geht wie in jeder Sequenz durch [Gedrückthalten](../kamera.md#überspringen) |
 | `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. Bräuchte sie dafür länger als 6 s, bremst zuerst die laufende Bewegung. Reicht das nicht, schneidet sie, aber nie auf ein Bild, das fast dasselbe zeigt: Dorthin fährt sie bis zu 15 s. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen, und statt der Endkarte erscheint nur der Knopf „Noch einmal von vorn“ am unteren Rand |
 
 ## Einstellungen
@@ -142,7 +142,7 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 | Jede Bedingung einer Übergabe (`held`, `offers`, `given`, `stowed`, `raise`) kann gelten: Irgendwo im Inhalt wird das Flag gesetzt oder der Gegenstand vergeben | `scene.never` |
 | Solange eine Szene läuft, startet ihre Sequenz oder ihr Gespräch keine zweite | `scene.nested` |
 | **Ruhige Kamera:** Beschleunigung bis 2 m/s², Schwenk bis 12 °/s, Neigen bis 6 °/s, Drehbeschleunigung bis 12 °/s², auch auf dem Rückweg. Zwei Schnitte liegen mindestens 1 s auseinander | `scene.jerky` |
-| Alles ist fertig, bevor die Szene endet, eine Einstellung nach Gleiten **und** Weg. Geprüft für Sequenzen und `"stay"`. In der Szene eines Gesprächs zählen Sätze 0 s, weil man sie wegklicken kann, ebenso eine Sequenz darin. In einer Sequenz zählen Sätze voll, auch die eines Gesprächs darin: Ein Klick beendet dort die ganze Szene. Mit `walkTo` oder Auswahl steht die Dauer nicht fest, dann prüft es niemand | `scene.too-long` |
+| Alles ist fertig, bevor die Szene endet, eine Einstellung nach Gleiten **und** Weg. Geprüft für Sequenzen und `"stay"`. In der Szene eines Gesprächs zählen Sätze 0 s, weil man sie wegklicken kann, ebenso eine Sequenz darin. In einer Sequenz zählen Sätze voll, auch die eines Gesprächs darin: Ein Klick [blendet sie dort nur aus](../kamera.md#überspringen), Gedrückthalten beendet die ganze Szene. Mit `walkTo` oder Auswahl steht die Dauer nicht fest, dann prüft es niemand | `scene.too-long` |
 | Eine Figur endet höchstens 10 cm neben einem Platz, an dem der Spielkern sie haben kann. Das gilt nicht, wenn sie weg ist oder der Raum wechselt | `scene.end-jump` |
 | Eine Türkurve endet bei 0, sonst spränge die Tür zu. Offen bleiben darf sie nur, wenn die nächste Szene im selben Raum sie weiterführt, der Raum mit Blende oder Schnitt wechselt oder das Spiel endet. Im Gespräch muss sie auch dann zu sein, wenn jemand alle Sätze wegklickt (`scene.too-long`) | `scene.end-jump` |
 | Bausteine und Kurven sind angemeldet, Werte im Bereich | `scene.block-unknown`, `scene.curve-unknown`, `scene.curve-range` |

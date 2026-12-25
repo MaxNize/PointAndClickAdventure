@@ -1,60 +1,68 @@
-// Was man durch das große Fenster vor dem Himmel sieht: der Kraterrand, das Incendium vor der untergehenden Sonne, die Pilgerstadt.
+// Was man durch das große Fenster vor dem Himmel sieht: der Kraterrand, das Incendium vor der untergehenden Sonne, davor die
+// Pilgerstadt und die Dächer der Akademie.
 import type { BufferGeometry } from "three";
-import type { V2 } from "../kit/solid.ts";
+import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
-import { behind, heightAt, HORIZON, mix, Painting, paletteAt, rgb, scaleAt, seen, STONE, SUNK_AT, type Tone } from "./painting.ts";
-import { roofs } from "./roofs.ts";
+import { academy } from "./academy.ts";
+import { clamp, EYE, HORIZON, HOURS, mix, rgb, scaleAt, seen, STONE, SUNK_AT, type Tone } from "./painting.ts";
+import { LIGHT, Scenery, type Tint } from "./scenery.ts";
+import { skyTone, SUNK } from "./sky.ts";
+import { town } from "./town.ts";
 
-type Ridge = { z: number; y: number; rough: number; tone: Tone; haze: Tone; rim: Tone; ground: Tone };
+const HILL = rgb(0x6e342f), DEEP = rgb(0x24141c), ROCK = rgb(0x4e262a), NIGHT = rgb(0x1c121e);
+const late = (hour: number) => hour / (HOURS - 1);
+type Ridge = { z: number; y: number; rough: number; fog: number; edge: number };
 /** Höhenzug: Oberkante `y` in der Öffnung, unten löst er sich im Dunst auf. Darunter der Kratergrund für den Blick von oben. */
-function ridge(kit: Kit, p: Painting, { z, y, rough, tone, haze, rim, ground }: Ridge): void {
-  const at = (x: number) => y + (kit.noise(x * 3.4 + z, z, 1) - 0.5) * rough + (kit.noise(x * 12, z, 4) - 0.5) * rough * 0.3;
-  // Weit nach den Seiten für schräge Blicke, dort gröber
+function ridge(kit: Kit, s: Scenery, { z, y, rough, fog, edge }: Ridge): void {
+  const at = (x: number) => y + (kit.noise(x * 3.4 + z, z, 1) - 0.5) * rough + (kit.noise(x * 12, z, 4) - 0.5) * rough * 0.3 + (kit.noise(x * 41, z, 6) - 0.5) * rough * 0.12;
+  const haze: Tint = (h) => LIGHT[h].haze, tone = (x: number): Tint => { const own = mix(HILL, NIGHT, 0.35 * kit.noise(x * 9, z, 8)); return (h) => mix(own.map((v, i) => v * LIGHT[h].dim[i]) as unknown as Tone, LIGHT[h].haze, fog); };
+  const rim: Tint = (h) => mix(LIGHT[h].rim, LIGHT[h].haze, edge + 0.2 * late(h)), deep: Tint = (h) => DEEP.map((v, i) => v * LIGHT[h].dim[i]) as unknown as Tone;
   for (let x = -13, step = 0.15; x < 13; x += step) {
-    step = Math.abs(x) < 2.6 ? 0.03 : 0.15;
-    const a = at(x), b = at(x + step);
-    p.shape([[x, a - 0.7], [x + step, b - 0.7], [x + step, b], [x, a]], z, (q) => mix(haze, tone, (q[1] - heightAt(y - 0.4, z)) / (0.4 * scaleAt(z))));
-    p.shape([[x, a], [x + step, b], [x + step, b + 0.004], [x, a + 0.004]], z + 0.02, rim);
-    p.shape([[x, -0.45], [x + step, -0.45], [x + step, b - 0.7], [x, a - 0.7]], z, (q) => (q[1] < heightAt(-0.4, z) ? ground : haze));
-    p.box(x, x + step, -8, -0.45, z, ground);
-  }
-}
-
-/** Die Pilgerstadt im Krater, drei Tiefen Häuser mit Giebeln und einzelnen Lichtern */
-function town(kit: Kit, p: Painting, hour: number): void {
-  const c = paletteAt(hour), haze = rgb(c.haze), random = kit.rng("pilgerstadt-saal");
-  for (const [z, y, size, fog] of [[-36, 0.5, 0.045, 0.62], [-31, 0.4, 0.062, 0.45], [-26, 0.28, 0.085, 0.26]] as const) {
-    const tone = mix(rgb(c.town), haze, fog);
-    for (let x = -4.8; x < 4.8; x += size * (0.7 + random() * 0.6)) {
-      const tower = random() < 0.08, w = size * (tower ? 0.4 : 0.7 + random() * 0.7), h = size * (tower ? 2 : 0.5 + random() * 0.6), foot = y + (random() - 0.5) * size * 0.7, d = z - random();
-      const own = mix(tone, rgb(0x100a14), random() * 0.18), low = seen(0, foot - 0.15, d)[1], high = seen(0, foot + h, d)[1];
-      p.box(x, x + w, foot - 0.15, foot + h, d, (q) => mix(mix(haze, tone, 0.3), own, (q[1] - low) / (high - low)));
-      p.shape([[x - 0.004, foot + h], [x + w + 0.004, foot + h], [x + w / 2, foot + h + size * (tower ? 1.3 : 0.45)]], d, mix(own, rgb(0x120a10), 0.3));
-      if (random() < c.lit) p.box(x + w * 0.4, x + w * 0.4 + 0.009, foot + h * 0.35, foot + h * 0.35 + 0.013, d + 0.05, mix(rgb(c.lamp), haze, fog * 0.45));
-    }
+    step = Math.abs(x) < 2.6 ? 0.02 : 0.15;
+    const [a, b, q] = [at(x), at(x + step), x + step], up = (u: number, v: number, dz = 0) => seen(u, v, z + dz);
+    s.sheet([up(x, a - 0.32), up(q, b - 0.32), up(q, b), up(x, a)], [haze, haze, tone(q), tone(x)]);
+    s.sheet([up(x, a, 0.02), up(q, b, 0.02), up(q, b + 0.004, 0.02), up(x, a + 0.004, 0.02)], [rim, rim, rim, rim]);
+    s.sheet([up(x, -0.45), up(q, -0.45), up(q, b - 0.32), up(x, a - 0.32)], [deep, deep, haze, haze]);
+    s.sheet([up(x, -8), up(q, -8), up(q, -0.45), up(x, -0.45)], [deep, deep, deep, deep]);
   }
 }
 
 /** Das Incendium: ein halb versunkener, gespaltener Stein, seine Risse glimmen */
-function stone(kit: Kit, p: Painting, hour: number): BufferGeometry[] {
-  const c = paletteAt(hour), z = -39, r = 0.25, n = 48;
+function stone(kit: Kit, s: Scenery): BufferGeometry[] {
+  const z = -39, r = 0.25, n = 48, foot = STONE[1] - 0.05, own = (h: number) => mix(ROCK, NIGHT, late(h)), low = (h: number) => mix(own(h), LIGHT[h].haze, 0.4);
   const ring = Array.from({ length: n + 1 }, (_, i): V2 => { const a = (Math.PI * i) / n, k = r * (1 + 0.13 * (kit.noise(a * 1.7, 2, 7) - 0.5) + 0.04 * (kit.noise(a * 7, 1, 3) - 0.5)); return [STONE[0] + Math.cos(a) * k * 1.12, STONE[1] + Math.sin(a) * k]; });
-  const foot = seen(0, STONE[1] - 0.05, z)[1];
-  p.shape([STONE, ...ring], z, (q) => mix(mix(rgb(c.stone), rgb(c.haze), 0.4), rgb(c.stone), (q[1] - foot) / (r * scaleAt(z))));
+  const all = [STONE, ...ring];
+  s.sheet(all.map(([x, y]) => seen(x, y, z)), all.map(([, y]): Tint => { const t = clamp((y - foot) / r); return (h) => mix(low(h), own(h), t); }));
   // Die Sonne steht rechts dahinter: schmaler Saum auf dieser Seite
-  for (let i = 0; i < n * 0.55; i++) { const [a, b] = [ring[i], ring[i + 1]], thick = 0.009 * (1 - i / (n * 0.55)); p.shape([a, b, [b[0] - thick, b[1] - thick * 0.4], [a[0] - thick, a[1]]].reverse() as V2[], z + 0.03, rgb(c.rim)); }
+  const rim: Tint = (h) => LIGHT[h].rim;
+  for (let i = 0; i < n * 0.55; i++) { const [a, b] = [ring[i], ring[i + 1]], thick = 0.009 * (1 - i / (n * 0.55)); s.sheet([[a[0] - thick, a[1]], [b[0] - thick, b[1] - thick * 0.4], b, a].map(([x, y]) => seen(x, y, z + 0.03)), [rim, rim, rim, rim]); }
   const cracks: V2[][] = [[[-0.03, 0.243], [0.02, 0.165], [-0.03, 0.113], [0.023, 0.05], [0.007, 0]], [[0.02, 0.165], [0.092, 0.117], [0.117, 0.05]], [[-0.03, 0.113], [-0.1, 0.083], [-0.125, 0.025]], [[0.092, 0.117], [0.15, 0.13]]];
-  return cracks.map((line) => kit.tube(line.map(([x, y]) => seen(STONE[0] + x, STONE[1] + y, z + p.back + 0.1)), 0.0024 * scaleAt(z), { radial: 5, bend: 0.01 }));
+  return cracks.map((line) => kit.tube(line.map(([x, y]) => seen(STONE[0] + x, STONE[1] + y, z + 0.1)), 0.0024 * scaleAt(z), { radial: 5, bend: 0.01 }));
+}
+
+/** Rauchfahne vor freiem Himmel. Der Rand hat die Farbe, die der Himmel dahinter in diesem Stand hat, deshalb läuft er weich aus. */
+function smoke(kit: Kit, s: Scenery, [x, y]: V2, z: number, tall: number, lean: number, dense: number): void {
+  const rows = 22, across = [-1, -0.6, -0.2, 0.2, 0.6, 1], k = scaleAt(z), far = scaleAt(-45) / k;
+  const line = Array.from({ length: rows + 1 }, (_, j) => {
+    const t = j / rows, half = 0.008 + 0.075 * t ** 0.8, mid = x + lean * t ** 1.4 + 0.035 * t * Math.sin(t * 9 + x * 20), v = y + tall * t;
+    return across.map((u): [V3, Tint] => {
+      const p = seen(mid + u * half, v, z), back: V3 = [p[0] * far, EYE[1] + (p[1] - EYE[1]) * far, 0], puff = clamp((1 - u * u) * (0.55 + 0.9 * (kit.noise(mid * 14, v * 11 - u, 9) - 0.3))) * dense * (1 - t) ** 0.8 * Math.min(1, t * 8 + 0.4);
+      return [p, (h) => mix(skyTone(kit, back[0], back[1] - SUNK[h]), mix(LIGHT[h].haze, DEEP, 0.55), puff)];
+    });
+  });
+  for (let j = 0; j < rows; j++) for (let i = 0; i < across.length - 1; i++) { const four = [line[j][i], line[j][i + 1], line[j + 1][i + 1], line[j + 1][i]]; s.sheet(four.map(([p]) => p), four.map(([, t]) => t)); }
 }
 
 export const disc = (kit: Kit): BufferGeometry => kit.place(kit.lathe([[0, 0], [0.075 * scaleAt(SUNK_AT), 0], [0, 0.02]], { segments: 48, bevel: 0 }), { rotate: [90, 0, 0] });
 
-export function view(kit: Kit, hour: number): { painting: BufferGeometry; cracks: BufferGeometry[] } {
-  const p = new Painting(behind(hour)), c = paletteAt(hour), haze = rgb(c.haze), far = (fog: number) => ({ tone: mix(rgb(c.town), haze, fog), haze, ground: rgb(c.near) });
-  ridge(kit, p, { z: -43.5, y: HORIZON + 0.03, rough: 0.1, ...far(0.72), rim: mix(rgb(c.rim), haze, 0.35) });
-  const cracks = stone(kit, p, hour);
-  ridge(kit, p, { z: -37.5, y: HORIZON - 0.07, rough: 0.05, ...far(0.55), rim: mix(rgb(c.rim), haze, 0.5) });
-  town(kit, p, hour);
-  roofs(kit, p, hour);
-  return { painting: p.done(), cracks };
+/** Je Stand ein Bild, dazu die Risse im Incendium */
+export function view(kit: Kit): { hours: BufferGeometry[]; cracks: BufferGeometry } {
+  const s = new Scenery();
+  ridge(kit, s, { z: -43.5, y: HORIZON + 0.03, rough: 0.1, fog: 0.72, edge: 0.35 });
+  const cracks = stone(kit, s);
+  ridge(kit, s, { z: -37.6, y: HORIZON - 0.07, rough: 0.05, fog: 0.55, edge: 0.5 });
+  town(kit, s);
+  academy(kit, s);
+  smoke(kit, s, [-0.36, 0.72], -30, 0.95, -0.22, 0.75);
+  return { hours: s.hours(), cracks: kit.merge(cracks) };
 }

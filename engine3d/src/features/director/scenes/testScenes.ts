@@ -1,11 +1,12 @@
 // Nur für Tests: Szenen in der echten Regie, ohne Browser, im Testspiel mit zwei Räumen (world/testPassages.ts).
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
-import type { WorldContext } from "../../../world/context.ts";
+import type { Feature, WorldContext } from "../../../world/context.ts";
 import type { GameBlocks } from "../../../world/gameExtras.ts";
 import { createHeldPlaces } from "../../../world/held.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
 import type { Give, Scene } from "../../../world/sceneSchema.ts";
+import { finish } from "../../../world/steps.ts";
 import { HOF, playPassages, STUBE, type playWorld } from "../../../world/testPassages.ts";
 import { calmOf, type Pose } from "./calm.ts";
 
@@ -65,6 +66,7 @@ export function playScenes(t: { after(fn: () => void): void }, { hof = {}, gives
   const game = playPassages(t, { more, edit: (own, other) => { Object.assign(own.cameras, views); edit?.(own, other); }, scenes: { [HOF]: { scenes: hof, gives }, [STUBE]: { scenes: stube, gives: stubeGives } }, ...(ready && { ready }) });
   return direct(t, game, blocks);
 }
+const whole = (part: ReturnType<NonNullable<ReturnType<Feature>["room"]>>) => (part && "next" in part ? finish(part) : part);
 /** Die echte Regie über einer Welt aus testPassages.ts */
 export function direct(t: { after(fn: () => void): void }, game: ReturnType<typeof playWorld>, blocks?: GameBlocks) {
   const { window, location } = globalThis, { host, stage, camera, events, look, actors, runtime } = game;
@@ -76,7 +78,7 @@ export function direct(t: { after(fn: () => void): void }, game: ReturnType<type
   look.sway = { roll: 0, drift: 0, zoom: 0, sec: 4 };
   const ctx = { host, stage, camera, events, view: look, actor: actors.view, held, renderer: { domElement: new EventTarget() }, settings: { values: { compare: 0 } } } as unknown as WorldContext;
   if (blocks) extras.blocks = blocks;
-  const feature = director(ctx), parts = new Map([...stage.rooms.values()].map((room) => [room.id, feature.room?.(room)]));
+  const feature = director(ctx), parts = new Map([...stage.rooms.values()].map((room) => [room.id, whole(feature.room?.(room))]));
   for (const id of stage.rooms.keys()) feature.warmed?.(id);
   const leave = (id: string) => { parts.get(id)?.dispose(); parts.delete(id); }, all = () => { for (const id of [...parts.keys()]) leave(id); };
   t.after(() => { all(); delete extras.blocks; feature.dispose(); Object.assign(globalThis, { window, location }); });
@@ -96,7 +98,7 @@ export function direct(t: { after(fn: () => void): void }, game: ReturnType<type
     texts: () => body.children.map((e) => ({ share: Number(e.style.opacity), lines: e.all("p").map((p) => ({ text: p.textContent, share: Number(p.style.opacity) })) })),
     dispose: all, leave,
     /** Ein Raum kommt dazu. Bis `warmed` ist alles an ihm zu sehen, damit es übersetzt wird. */
-    enter(id: string) { parts.set(id, feature.room?.(stage.room(id))); }, warmed: (id: string) => feature.warmed?.(id),
+    enter(id: string) { parts.set(id, whole(feature.room?.(stage.room(id)))); }, warmed: (id: string) => feature.warmed?.(id),
     /** Sind Knöpfe und Inventar zu sehen? */
     ui: () => ui,
     /** Bleibt von der Endkarte nur der Knopf? */

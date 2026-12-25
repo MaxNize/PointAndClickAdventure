@@ -22,7 +22,7 @@ function setup(reflect?: "alles") {
   scene.updateMatrixWorld(true);
   const stage = { scene, rooms, active: rooms.get("foyer") } as unknown as Stage;
   let source: FloorSource | undefined;
-  return { stage, scene, rooms, parts, update: createFloorMirror(stage, { setFloor: (s) => { source = s; } }), source: () => source };
+  return { stage, scene, rooms, parts, update: createFloorMirror(stage, { setFloor: (s) => { source = s; } }, () => []), source: () => source };
 }
 const missing = ({ parts, source }: ReturnType<typeof setup>) => Object.entries(parts).filter(([, p]) => source()!.skip().includes(p)).map(([name]) => name);
 

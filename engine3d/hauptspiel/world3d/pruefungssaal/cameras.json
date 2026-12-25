@@ -1,13 +1,6 @@
 {
   "schemaVersion": 1,
   "cameras": {
-    "einfahrt": { "position": [ 4.9, 1.3, 6.4 ], "target": [ 4.4, 1.85, 0 ], "fov": 36 },
-    "gespraech-gutta-splitter-cognitio-gutta-professor": { "position": [ 6.74, 1.5, 4.34 ], "target": [ 6.56, 1.6, 2.58 ], "fov": 32 },
-    "gespraech-gutta-splitter-player": { "position": [ 7.86, 1.5, 2.11 ], "target": [ 6.34, 1.45, 3.02 ], "fov": 32 },
-    "gespraech-gutta-splitter-knoten-splitter": { "position": [ 8.02, 1.3, 3.58 ], "target": [ 6.45, 1.33, 2.8 ], "fov": 40 },
-    "gespraech-vita-splitter-cognitio-gutta-professor": { "position": [ 6.74, 1.5, 4.34 ], "target": [ 6.56, 1.6, 2.58 ], "fov": 32 },
-    "gespraech-vita-splitter-player": { "position": [ 7.86, 1.5, 2.11 ], "target": [ 6.34, 1.45, 3.02 ], "fov": 32 },
-    "gespraech-gutta-heimweg-cognitio-gutta-professor": { "position": [ 6.74, 1.5, 4.34 ], "target": [ 6.56, 1.6, 2.58 ], "fov": 32 },
-    "gespraech-gutta-heimweg-player": { "position": [ 7.86, 1.5, 2.11 ], "target": [ 6.34, 1.45, 3.02 ], "fov": 32 }
+    "einfahrt": { "position": [ 4.9, 1.3, 6.4 ], "target": [ 4.4, 1.85, 0 ], "fov": 36 }
   }
 }

@@ -33,8 +33,8 @@ export type FloorMaps = { set(room: StageRoom, map: FloorMap | undefined): void 
 /** Einmal je Bild aufrufen. `forget`: Ein Raum geht, die Liste der ausgeblendeten Netze entsteht im nächsten Bild neu. */
 export type FloorMirror = (() => void) & FloorMaps & { forget(): void };
 
-/** `lagging`: Figuren mit eigener Haltung im Spiegelbild (world/lagPose.ts) */
-export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFloor">, lagging: () => readonly LagPose[] = () => []): FloorMirror {
+/** `lagging`: Figuren mit eigener Haltung im Spiegelbild (world/lagPose.ts). Pflicht, sonst fiele ihr Verzug still weg. */
+export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFloor">, lagging: () => readonly LagPose[]): FloorMirror {
   const size = new Vector3(), sources = new WeakMap<StageRoom, Floor>();
   /** Je Raum einmal für das ganze Spiel, 16 KB: Der Umriss ändert sich nicht, und mit jedem Wiederkommen läge sonst ein Bild mehr auf der Grafikkarte. */
   const areas = new Map<string, FloorArea>();

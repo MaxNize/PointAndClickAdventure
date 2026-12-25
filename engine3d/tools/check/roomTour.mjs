@@ -22,10 +22,11 @@ async function visitGame(game) {
     }
     errors.push(...broken);
     if (game !== "demo") return { errors, notes };
-    // Zwei absichtliche Fehler, der Schritt muss beide sehen.
-    const [loose, deaf] = [await rounds({ laps: 2, fault: "programme" }), await rounds({ fault: "zuhörer" })].map((r) => judge("Gegenprobe", r, perLap, lit));
+    // Drei absichtliche Fehler, der Schritt muss alle sehen.
+    const [loose, deaf, litter] = [await rounds({ laps: 2, fault: "programme" }), await rounds({ fault: "zuhörer" }), await rounds({ fault: "rest" })].map((r) => judge("Gegenprobe", r, perLap, lit));
     if (!loose.some((e) => e.includes("baut neu"))) errors.push("Die Gegenprobe ohne Halter fällt nicht auf");
     for (const sign of ["bleibt im Hauptspeicher", "Angemeldet"]) if (!deaf.some((e) => e.includes(sign))) errors.push(`Die Gegenprobe mit vergessenem Zuhörer fällt nicht auf („${sign}“)`);
+    if (!litter.some((e) => e.includes("Auf der Grafikkarte liegt"))) errors.push("Die Gegenprobe mit einem vergessenen Netz fällt nicht auf");
     return { errors, notes };
   } finally { await browser.close(); await server.close(); }
 }

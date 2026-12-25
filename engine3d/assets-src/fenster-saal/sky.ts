@@ -12,6 +12,8 @@ export const ABOVE = 19.5;
 const CLOUD = 0x7a3a4a, CIRRUS = 0x96506a, LIT = 0xffc888, GLOW = 0xfff0c0, STAR = [15, 30] as const;
 /** So weit liegt die Bahn in der Dämmerung unter ihrer Ruhelage. Zu Beginn der Prüfung steht sie darüber (`…-sinkt…` in licht.json). */
 export const SETTING = 6.6;
+/** Höhe der Bahn in jedem Bild der Landschaft: So tief ist der Himmel gesunken, wenn es zu sehen ist (`licht.json`). */
+export const SUNK: readonly number[] = [4.8, 2.9, 2.05, 1.2, 0.75, 0.3, -2, -4.3, -SETTING];
 const BASE = heightAt(HORIZON, SKY), SUN_AT = [SUN[0] * scaleAt(SKY), heightAt(SUN[1], SKY)] as const;
 
 export function skyTone(kit: Kit, s: number, y: number): Tone {

@@ -1,7 +1,8 @@
 // Zwischensequenz (FA-E-20, Asset-Vertrag: Aktionen, Abschnitt Zwischensequenz). Der Effekt `startCutscene` spielt die
 // `steps` der Sequenz in einem eigenen Läufer ab und hält die aufrufende Liste bis zum Ende an. Solange sie läuft, ist
 // die Laufzeit busy: Befehle außer `skip` lehnt der Kern ab. `skip` spult den Rest vor: Jeder Effekt stellt sofort sein
-// Endergebnis her (Figuren am Ziel, Flags und Inventar gesetzt, Texte entfallen), sofortige laufen normal.
+// Endergebnis her (Figuren am Ziel, Flags und Inventar gesetzt, Texte entfallen), sofortige laufen normal. Mit
+// `line` endet nur der laufende Sprechtext, die Sequenz geht mit dem nächsten Schritt weiter.
 // FA-DEV-14 (ab Schritt n, `cutsceneAt`): Schritte 0 bis n−1 laufen und werden vorgespult wie bei `skip`, dann der Rest.
 import type { ContentIndex } from "../../content/load.ts";
 import type { RuntimeError } from "../../runtime/events.ts";
@@ -60,7 +61,7 @@ export function playCutscene(ctx: EffectContext, id: string, steps: readonly Eff
       end();
       return rest;
     },
-    skip: fastForward,
+    skip: (line) => (line ? inner.skip(true) : fastForward()),
     finish: fastForward,
   };
 }

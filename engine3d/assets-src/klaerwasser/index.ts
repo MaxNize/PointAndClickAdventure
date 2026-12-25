@@ -7,7 +7,7 @@ const LINE: V2[] = [[0.05, 0], [0.062, 0.004], [0.081, 0.026], [0.0935, 0.062], 
 
 export default defineAsset({
   id: "klaerwasser",
-  budget: { triangles: 16000, size: [0.2, 0.36, 0.2], tolerance: 0.02 },
+  budget: { triangles: 21000, size: [0.2, 0.36, 0.2], tolerance: 0.02 },
   build(kit) {
     kit.ambient({ distance: 0.05, dirt: 0, wall: false });
     // Messingband am Halsansatz, daran an einem Ring ein Schildchen mit dem Zeichen für Wasser (Dreieck, Spitze unten)
