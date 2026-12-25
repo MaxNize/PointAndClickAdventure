@@ -18,9 +18,9 @@ const say = (speaker: string, text = "Zwanzig Zeichen hier.") => ({ type: "say",
 const p = (t: number, x: number, z: number) => ({ t, position: [x, 1.5, z], target: [2, 1.2, 0], fov: 30 });
 const near = { path: [p(0, 2.2, 5.4)] };
 type Json = Record<string, unknown>;
-/** Eine Stube mit Mutter und Spielfigur. `gruss`: Sequenz von 6 s, `ende`: Gespräch, nach dem das Spiel endet, `frage`: Gespräch mit Auswahl */
+/** Eine Stube mit Mutter und Spielfigur. `gruss`: Sequenz von 6 s, `nebenbei`: setzt das Flag `a` und gibt die Brosche, `ende`: Gespräch, nach dem das Spiel endet, `frage`: Gespräch mit Auswahl */
 function check({ scenes = {}, gives = {}, more = {}, effects = {}, others = {} as { cutscenes?: object; dialogs?: object }, steps = [wait(3000), say("mutter"), wait(1500)] as object[], endWait = 9600, after = [] as object[], options = {} as SceneCheckOptions }) {
-  const cutscenes = { gruss: { steps }, zweite: { steps: [{ type: "startDialog", dialog: "frage" }, wait(1000)] }, ...others.cutscenes };
+  const cutscenes = { gruss: { steps }, zweite: { steps: [{ type: "startDialog", dialog: "frage" }, wait(1000)] }, nebenbei: { steps: [flag("a"), { type: "addItem", item: "brosche" }] }, ...others.cutscenes };
   const dialogs = {
     ende: { start: "a", nodes: { a: { lines: [{ speaker: "mutter", text: "Mit Splittern schaffst du alles!" }], effects: [flag("prolog.ende"), wait(endWait), { type: "endGame" }] } } },
     frage: { start: "a", nodes: { a: { lines: [{ speaker: "player", text: "Und?" }], options: [{ id: "ja", text: "Ja", next: "b" }, { id: "nein", text: "Nein", end: true }] }, b: { lines: [{ speaker: "mutter", text: "Eins" }, { speaker: "mutter", text: "Zwei" }] } } },
@@ -216,6 +216,18 @@ test("FA-E-41: scene.give-far, wenn Geber und Nehmer bei der Übergabe zu weit a
   // Im Gespräch steht nicht fest, wie weit sie schon ist.
   const talks = (z: number) => check({ scenes: { plausch: { on: "dialog", back: 3, shots: [near], plays: [{ ...still(0, 0), points: [[3, 4], [3, z], [3, 4]], speed: 1, go: [[0, 9]] }] } }, others: { dialogs: { plausch: talk(1.4, flag("a")) } }, gives }).map((i) => i.code).filter((c) => c === "scene.give-far");
   assert.deepEqual([talks(2.3), talks(2.8)], [[], ["scene.give-far"]]);
+});
+
+test("FA-E-41: scene.never für jede Bedingung einer Übergabe, die nichts im Inhalt je erfüllt", () => {
+  const a = { flag: "a" }, broken = (more: Json) => check({ gives: { box: { asset: "box", from: "mutter", to: "player", hands: "links", held: a, offers: a, given: a, stowed: a, ...more } } });
+  assert.deepEqual(broken({}), []);
+  for (const field of ["held", "offers", "given", "stowed"]) {
+    only(broken({ [field]: { flag: "prolog.end" } }), "scene.never", `gives.box.${field}`, /Kein Effekt setzt das Flag „prolog\.end“\. Meintest du „prolog\.ende“/);
+    only(broken({ [field]: { hasItem: "broche" } }), "scene.never", `gives.box.${field}`, /bekommt man den Gegenstand „broche“\. Meintest du „brosche“/);
+    assert.deepEqual(broken({ [field]: { any: [{ hasItem: "brosche" }, { flag: "prolog.ende" }] } }), []);
+  }
+  only(broken({ held: { flag: "szene.grus" } }), "scene.never", "gives.box.held", /Meintest du „szene\.gruss“/);
+  assert.deepEqual([broken({ held: { flag: "szene.gruss" } }), broken({ held: { not: a }, stowed: 3 })], [[], []]);
 });
 
 test("FA-E-41: „hands“ nennt eine Hand, beide oder ein Paar, und ohne „to“ trägt ihn jemand nur", () => {

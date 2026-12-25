@@ -3,6 +3,7 @@ import { evalCondition } from "@engine/core/state/conditions.ts";
 import { markFlag, type Give, type Scene } from "../../../world/sceneSchema.ts";
 import { inRoom, type Ctx } from "./check.ts";
 import { effectLists, spots, type Spot } from "./checkTimes.ts";
+import { checkEver } from "./checkNever.ts";
 import { flowsOf, markTime, type Flow, type FlowEvent } from "./flow.ts";
 import { handsOf, meetingAt } from "./gives/pass.ts";
 import { activeOf, placeAt } from "./plays/walk.ts";
@@ -62,6 +63,10 @@ function checkApart(name: string, give: Passing, ctx: Ctx) {
     return;
   }
 }
+/** Ein Tippfehler im Flag oder Gegenstand bliebe sonst stumm: Der Gegenstand wäre nie zu sehen oder bliebe beim Geber. */
+function checkConditions(name: string, { held, offers, given, stowed }: Give, ctx: Ctx) {
+  for (const [field, when] of Object.entries({ held, offers, given, stowed })) if (typeof when === "object") checkEver(when, `gives.${name}.${field}`, ctx);
+}
 const passes = (give: Give): give is Passing => give.to !== undefined && give.given !== undefined;
 
 export function checkGives(ctx: Ctx) {
@@ -69,6 +74,7 @@ export function checkGives(ctx: Ctx) {
   for (const [name, give] of Object.entries(room.gives)) {
     const { asset, from, to } = give;
     for (const [field, who] of Object.entries({ from, ...(to !== undefined && { to }) })) inRoom(who, `gives.${name}.${field}`, ctx);
+    checkConditions(name, give, ctx);
     if (passes(give) && people.includes(give.from) && people.includes(give.to)) checkApart(name, give, ctx);
     if (room.assets.some((a) => a.id === asset)) add("scene.give-twice", `gives.${name}.asset`, `„${asset}“ steht auch unter „assets“ in base.json. Dort streichen, sonst gibt es den Gegenstand zweimal und er zählt zum gebackenen Licht`);
     else if (nodes && !nodes.has(asset)) open("scene.target-missing", `gives.${name}.asset`, `„${asset}“ ist noch nicht gebaut, bis dahin steht dort ein Graukasten`);
