@@ -1,6 +1,5 @@
 // Verzug der Spiegelung je Figur: im Stillstand deckungsgleich, Füße und Hände immer, der Kopf genau um den Verzug später.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { Matrix4, Object3D, Quaternion, Vector3, type Skeleton, type SkinnedMesh } from "three";
 import { createLagPose, elbowFor } from "./lagPose.ts";
@@ -97,10 +96,9 @@ test("FA-E-35: Der Hauptpass merkt nichts: gleiche Texturen, gleiche Daten, glei
   assert.equal(freed, 1);
 });
 
-test("FA-E-35: Ohne Rumpf meldet die Figur den Fehler, und höchstens eine Figur nennt einen Verzug", () => {
+test("FA-E-35: Ohne Rumpf meldet die Figur den Fehler, und ein Verzug geht nur von 0 bis 0,5 s und bei Figuren, die man sofort kennt", () => {
   assert.throws(() => createLagPose(new Object3D(), DELAY), /figure\.joint-missing/);
   assert.throws(() => spec({ mirrorDelay: DELAY, acquaintance: { soul: "#ffffff", met: { flag: "a.b" } } }), /sofort kennt/);
   assert.equal(spec({ mirrorDelay: DELAY, acquaintance: { soul: "#ffffff" } }).mirrorDelay, DELAY);
-  const dir = new URL("../../world3d/figuren/", import.meta.url), late = readdirSync(dir).filter((f) => "mirrorDelay" in (JSON.parse(readFileSync(new URL(f, dir), "utf8")) as object));
-  assert.deepEqual(late, ["domus-lignum-hausmeister.json"]);
+  for (const wrong of [-0.1, 0.6]) assert.throws(() => spec({ mirrorDelay: wrong }), /mirrorDelay/);
 });
