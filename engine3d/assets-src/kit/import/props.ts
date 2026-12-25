@@ -27,7 +27,8 @@ function neededIn(source: Source, clip: AnimationClip, bone: Bone, points: reado
   return by;
 }
 
-function raised(clip: AnimationClip, bone: Bone, by: number): AnimationClip {
+/** Derselbe Clip, die Requisite sitzt `by` Meter höher in der Faust. Alle anderen Spuren bleiben dieselben. */
+export function raised(clip: AnimationClip, bone: Bone, by: number): AnimationClip {
   const place = clip.tracks.find((t) => t.name === `${bone.name}.position`), turn = clip.tracks.find((t) => t.name === `${bone.name}.quaternion`);
   if (!place || !turn || turn.values.some((v, i) => Math.abs(v - turn.values[i % 4]) > 1e-4)) return fail("figure.prop-lift", `${bone.name} dreht sich in „${clip.name}“ in der Hand oder hat keine Spur`);
   const step = new Vector3(0, by, 0).applyQuaternion(new Quaternion().fromArray(turn.values)).toArray(), next = new AnimationClip(clip.name, clip.duration, clip.tracks.map((t) => (t === place ? new VectorKeyframeTrack(t.name, [...t.times], [...t.values].map((v, i) => v + step[i % 3])) : t)));
