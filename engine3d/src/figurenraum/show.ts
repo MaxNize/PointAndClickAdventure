@@ -128,7 +128,7 @@ export async function createShow({ canvas, paper, content, entries, view: start,
     time += dt;
     refine(dt);
     hero.update(dt, view);
-    other?.update(dt);
+    if (view.hold === undefined) other?.update(dt); // Angehalten stehen beide, sonst blinzelt die zweite auf dem Bild gerade
     aim(dt);
     for (const b of hero.bodies) b.glow(dt);
     other?.glow(dt);
