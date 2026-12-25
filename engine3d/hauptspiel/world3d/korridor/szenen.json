@@ -67,16 +67,16 @@
           "path": [ { "t": 0, "position": [ 8.360, 1.94, 2.716 ], "target": [ 8.819, 1.28, 0.873 ], "fov": 26, "blur": 0.6 } ]
         },
         {
-          "after": 2.7, "how": "schnitt",
+          "after": 2.4, "how": "schnitt",
           "path": [
             { "t": 0, "position": [ 7.44, 1.5, 1.2 ], "target": [ 9, 1.26, 1.06 ], "fov": 30, "blur": 0.5 },
-            { "t": 2.1, "position": [ 7.56, 1.49, 1.2 ], "target": [ 9, 1.26, 1.06 ], "fov": 30, "blur": 0.5 }
+            { "t": 2.4, "position": [ 7.56, 1.49, 1.2 ], "target": [ 9, 1.26, 1.06 ], "fov": 30, "blur": 0.5 }
           ]
         }
       ],
       "plays": [
         { "do": "figure", "who": "player", "points": [ [ 9.09, 1.085 ] ], "go": [ [ 0, 60 ] ], "faces": "cognitio-gutta-professor" },
-        { "do": "figure", "who": "cognitio-gutta-professor", "points": [ [ 8.5, 0.625 ] ], "go": [ [ 0, 60 ] ], "faces": "player" }
+        { "do": "figure", "who": "cognitio-gutta-professor", "points": [ [ 8.5, 0.625 ] ], "go": [ [ 0, 60 ] ], "faces": "player", "clips": [ [ "notieren", 2, 4.8 ] ] }
       ]
     },
     "korridor-abend": {

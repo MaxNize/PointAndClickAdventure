@@ -7,8 +7,8 @@ import { Box3, Matrix4, Quaternion, Vector3, type Object3D, type SkinnedMesh } f
 const FLAT = 0.25;
 /** Lage auf dem Unterarm (m): die Unterseite über dem Knochen, die hintere Kante vor dem Ellbogen, die Mitte nach außen, weg vom Bauch */
 const REST = { over: 0.038, elbow: 0.074, out: 0.016 } as const;
-/** So hoch (m) hebt es sich auf halbem Weg zwischen Unterarm und Hand, sonst glitte es durch den Ärmel. */
-const LIFT = 0.05;
+/** Auf halbem Weg zwischen Unterarm und Hand (m): so weit hebt es sich und weicht zum Bauch hin aus. Sonst glitte es länger durch den Ärmel. */
+const WAY = { up: 0.05, inward: 0.1 } as const;
 
 /** Kasten aller Ecken, die ganz an einem Gelenk hängen, in dessen eigenem Bezug */
 function boxAt(root: Object3D, joint: Object3D): Box3 {
@@ -36,13 +36,14 @@ export function createPlate(root: Object3D, joint: Object3D) {
   return {
     /** `elbow`, `wrist`: Enden des Unterarms in der Welt */
     place(elbow: Vector3, wrist: Vector3, at: Vector3, turn: Quaternion, share: number) {
+      const way = 4 * share * (1 - share);
       along.copy(wrist).sub(elbow).normalize();
       // Außen ist fest die Seite der Figur. So dreht es sich auch dann ruhig mit, wenn der Arm gerade herabhängt.
       side.set(-1, 0, 0).applyQuaternion(root.getWorldQuaternion(facing));
       over.crossVectors(side, along).normalize();
       side.crossVectors(along, over);
       turn.setFromRotationMatrix(basis.makeBasis(side, along, over)).multiply(own);
-      at.copy(elbow).addScaledVector(along, REST.elbow + size.getComponent(long) / 2).addScaledVector(side, REST.out).addScaledVector(over, REST.over + size.getComponent(thin) / 2 + LIFT * 4 * share * (1 - share));
+      at.copy(elbow).addScaledVector(along, REST.elbow + size.getComponent(long) / 2).addScaledVector(side, REST.out - WAY.inward * way).addScaledVector(over, REST.over + size.getComponent(thin) / 2 + WAY.up * way);
       at.sub(offset.copy(mid).applyQuaternion(turn));
     },
   };
