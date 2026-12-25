@@ -32,8 +32,10 @@ export function landMaterial(air: Air, shade: Shade, soil: Soil, face: Texture):
       const mist = smoothstep(17, -3, place.y).mul(0.5).mul(awake);
       result.assign(air.haze(as<V3>(mix(rock.add(fire), air.glow(as<V3>(vec3(way.x, 0.012, way.z).normalize()), 0.2), mist)), place, 0.3));
     }).ElseIf(look.x.greaterThan(0.05), () => {
-      const fog = look.y, flat = air.glow(as<V3>(vec3(way.x, 0.012, way.z).normalize()), 0.15), crown = saturate(normalWorld.y).mul(0.4).add(0.75);
-      result.assign(air.haze(as<V3>(mix(color.mul(crown).add(air.amber.mul(pow(toward, 6)).mul(0.05)), flat, fog.mul(0.95))), place, as<F>(fog.mul(0.65).add(0.35))));
+      // Laub gegen die Sonne: vorn dunkel, warm an den Rändern der Ballen und wo durch Lücken die ferne Seite der Krone zu sehen ist.
+      const fog = look.y, flat = air.glow(as<V3>(vec3(way.x, 0.012, way.z).normalize()), 0.15), top = saturate(normalWorld.y).mul(0.4).add(0.75), leafy = as<Node<"bool">>(look.x.lessThan(0.1));
+      const through = as<F>(smoothstep(-0.3, 0.65, normalWorld.normalize().dot(way)).mul(pow(toward, 10)).mul(0.42)), slope = as<F>(pow(toward, 6).mul(0.05));
+      result.assign(air.haze(as<V3>(mix(color.mul(top).add(air.amber.mul(vec3(1, 0.8, 0.62)).mul(as<F>(leafy.select(through, slope)))), flat, fog.mul(0.95))), place, as<F>(fog.mul(0.65).add(0.35))));
     }).ElseIf(look.x.greaterThan(0.015), () => {
       result.assign(air.haze(soil.stone({ place, normal: as<V3>(normalWorld.normalize()), across, down, way, toward, light, own: color, above: as<F>(look.y) }), place, 0.22));
     }).Else(() => {

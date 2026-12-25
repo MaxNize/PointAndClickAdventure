@@ -5,11 +5,12 @@ import { PerspectiveCamera } from "three/webgpu";
 import { CUTS, lookAt } from "../opening/ride.ts";
 import { WALKER } from "../../world/walk/testWalker.ts";
 import { createWalker } from "../../world/walk/walker.ts";
-import { crest, growth, RIDGES } from "./distance.ts";
+import { distance } from "./distance.ts";
+import { createInk, DAMP, KINDS, plant, type Name } from "./foliage.ts";
 import { clamp, CLEAR, heightAt, smooth, STONE, type V3 } from "./plan.ts";
-import { addDome, BRIGHT, field, raking } from "./soil/fields.ts";
+import { addDome, BRIGHT, dice, field, raking } from "./soil/fields.ts";
 import { LANE, stepsOf } from "./soil/prints.ts";
-import { wayAt, WAY } from "./soil/yard.ts";
+import { TRACKS, wayAt, WAY, wheel } from "./soil/yard.ts";
 import { watchStone } from "./spires.ts";
 import { besideTrail } from "./trail.ts";
 import { LAMPS } from "./wayside.ts";
@@ -21,14 +22,38 @@ const slope = ([x, y, z]: V3, [ex, ey, ez]: V3) => (y - ey) / Math.hypot(x - ex,
 const edge = (eye: V3, [x, , z]: V3) => Math.max(...Array.from({ length: 40 }, (_, i) => { const k = (eye[2] - (6 - i * 0.2)) / (eye[2] - z), at: V3 = [eye[0] + (x - eye[0]) * k, 0, 6 - i * 0.2]; return slope([at[0], heightAt(at[0], at[2]), at[2]], eye); }));
 
 test("FA-E-40: Unter dem Zitat ragt außer dem Incendium nichts über die Linie", () => {
+  // Alle Ecken der Ferne, dazu die Laternen am Weg. Je Richtung zählt nur die höchste.
+  const all = distance().attributes.position!, corners = Array.from({ length: all.count }, (_, i): V3 => [all.getX(i), all.getY(i), all.getZ(i)]).concat(LAMPS);
   for (const cut of Object.values(CUTS)) for (const t of [0, cut.marks.ride / 2, cut.marks.ride]) {
-    const { position, target, fov } = lookAt(cut, t), yaw = Math.atan2(target[0] - position[0], position[2] - target[2]) / RAD, wide = Math.atan(Math.tan((fov * RAD) / 2) * (16 / 9)) / RAD + 0.5;
-    const seen = ([x, , z]: V3) => Math.abs(Math.atan2(x - position[0], position[2] - z) / RAD - yaw) < wide;
-    const tops = growth().map(({ at: [x, y, z], tall }): V3 => [x, y + tall, z]).concat(RIDGES.flatMap((ridge) => Array.from({ length: 330 }, (_, i): V3 => { const a = -84 + i * 0.5; return [Math.sin(a * RAD) * ridge.r, crest(ridge, a), -Math.cos(a * RAD) * ridge.r]; })), LAMPS);
-    const shown = tops.filter(seen);
-    assert.ok(shown.length > 20, `${shown.length} Punkte im Bild`);
-    for (const p of shown) assert.ok(slope(p, position) <= edge(position, p) + 1e-4, `${p.map((v) => v.toFixed(1))} bei ${t} s`);
+    const { position, target, fov } = lookAt(cut, t), yaw = Math.atan2(target[0] - position[0], position[2] - target[2]) / RAD, wide = Math.atan(Math.tan((fov * RAD) / 2) * (16 / 9)) / RAD + 0.5, tops = new Map<number, readonly [number, V3]>();
+    for (const p of corners) {
+      const way = Math.atan2(p[0] - position[0], position[2] - p[2]) / RAD, rise = slope(p, position), part = Math.round(way * 20);
+      if (Math.abs(way - yaw) < wide && rise > (tops.get(part)?.[0] ?? -Infinity)) tops.set(part, [rise, p]);
+    }
+    assert.ok(tops.size > 300, `${tops.size} Richtungen im Bild`);
+    for (const [rise, p] of tops.values()) assert.ok(rise <= edge(position, p) + 1e-4, `${p.map((v) => v.toFixed(1))} bei ${t} s`);
   }
+});
+
+test("FA-E-40: Ein Baum bleibt unter seiner Höhe und zeigt jedes Blatt zum Platz", () => {
+  for (const name of [...(Object.keys(KINDS) as Name[]), "kahl" as const]) for (const seed of [1, 2, 3, 4]) {
+    const ink = createInk();
+    plant(ink, dice(seed), name, [-40, -9, -120], 9, 0.25, 0.05, DAMP);
+    const { position: p } = ink.done().attributes, at = (i: number) => [p!.getX(i), p!.getY(i), p!.getZ(i)] as const;
+    assert.ok(p!.count > 150, `${name}: ${p!.count} Ecken`);
+    for (let i = 0; i < p!.count; i += 3) {
+      const [a, b, c] = [at(i), at(i + 1), at(i + 2)];
+      assert.ok(Math.max(a[1], b[1], c[1]) <= 0, `${name} (${seed}): ${Math.max(a[1], b[1], c[1]).toFixed(2)} m über der Höhe`);
+      const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      assert.ok((uy * vz - uz * vy) * (-6 - a[0]) + (uz * vx - ux * vz) * (2 - a[1]) + (ux * vy - uy * vx) * (8 - a[2]) > -1e-2, `${name}: Blatt von hinten`);
+    }
+  }
+});
+
+test("FA-E-40: Wagenspuren wenden und biegen ab, statt gleichlaufend durchs Bild zu ziehen", () => {
+  const turns = TRACKS.map(({ line }) => { const run = wheel(line, 0, 0.25).map(({ x, z }, i, all) => { const next = all[i + 1]; return next ? Math.atan2(next.z - z, next.x - x) / RAD : undefined; }).filter((a) => a !== undefined); return Math.max(...run) - Math.min(...run); });
+  assert.ok(turns.filter((a) => a > 60).length >= 2, turns.map((a) => a.toFixed(0)).join(", "));
+  for (const { line } of TRACKS) { const [left, right] = [wheel(line, -0.66, 0.25), wheel(line, 0.66, 0.25)]; for (const [i, { x, z }] of left.entries()) assert.ok(Math.abs(Math.hypot(right[i]!.x - x, right[i]!.z - z) - 1.32) < 0.07); }
 });
 
 test("FA-E-40: Das Incendium steckt ringsum im Boden", () => {
