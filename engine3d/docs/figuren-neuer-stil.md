@@ -25,13 +25,13 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 
 | Datei | Inhalt | bei der nächsten Figur |
 |---|---|---|
-| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | `ID`, `SOUL`, `NETS` und der Name des Gesichtsnetzes, sonst unverändert |
+| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und `withCape`, dann `clips = source.clips` |
 | `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
 | `density.ts` | `PLAN`: Grenze, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
 | `hair.ts`, `locks.ts` | wie eine Strähne fällt, und welche es gibt | Gerüst übernehmen, Frisur neu |
 | `braid.ts`, `cape.ts`, `skirt.ts`, `legs.ts` | Kranz und Schmuck, Umhang mit Borte, Kellerfalten, Strümpfe und Knopfstiefel | als Beispiel |
-| `capeMotion.ts` | Umhang über erhobenem Arm: Gewichte aus Höhe und Winkel, die Ansätze der Tuchbahnen drehen je Clip mit dem Oberarm. Kein Stoff hängt mit Gewichten am Arm selbst, sonst schrumpft er | `LANES`, `liftOf`. `withCape` vor `bindFigure` aufrufen |
+| `capeMotion.ts` | Umhang über erhobenem Arm: Gewichte aus Höhe und Winkel, die Ansätze der Tuchbahnen drehen je Clip mit dem Oberarm. Kein Stoff hängt mit Gewichten am Arm selbst, sonst schrumpft er | Nur für Figuren mit Umhang: Ohne die Gelenke `umhang_N` bricht der Bau ab. Sonst `LANES`, `liftOf` anpassen, `withCape` vor `bindFigure` aufrufen |
 | `density.test.ts` | hält die Grenze fest | Zahlen anpassen |
 
 `rock.ts`, `griff.ts` und `loeschen.ts` gehören zu Reginas eigener Bewegung und nicht zum Stil.
@@ -63,6 +63,8 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
 
 Bausteine nur ergänzen. Nach jeder Änderung Vita und Regina neu bauen und vergleichen.
+
+**Mit eigenem `index.ts` ist die Figur ein eigenes Asset.** `npm run figur` bricht dann mit `figure.own-asset` ab und überschreibt nichts, gebaut wird mit `npm run assets -- <id>`. Meldet die Prüfung `figure.import-stale`, trägst du den Sollwert aus der Meldung selbst in `inhalt/` oder `world3d/figuren/<id>.json` ein, denn der dort genannte Befehl läuft für sie nicht mehr. Danach `npm run spiel:figuren -- hauptspiel <id>`.
 
 ## Stofffamilien
 
@@ -105,7 +107,7 @@ Verdeckung, Abrieb, zweite UV und Tangente setzen die Bausteine.
 | Figur | höchstens Dreiecke |
 |---|---|
 | Vita | 150.000 |
-| wichtige Figur, etwa Regina | 100.000 |
+| wichtige Figur: Regina, Hausmeister, Professor, Adoptivmutter, Kolben | 100.000 |
 | Nebenfigur | 75.000 |
 
 Die Grenze ist fest, je Figur hält sie ein Test. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.

@@ -126,7 +126,9 @@ Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört 
 
 Daran merkt die Prüfung, ob der GLB ein Clip fehlt (`figure.clip-missing`) oder ob er anders lang ist (`figure.clip-length`). In jeder Spur steigen die Zeiten auf, wie glTF es verlangt (`figure.clip-times`). Die Schrittlänge steht nicht hier, sondern in der GLB (`extras.stride` an `walk`). Weitere Felder sind erlaubt, der Import übergeht sie.
 
-Dreiecke haben auch hier keine harte Grenze ([leistung.md](leistung.md)).
+Dreiecke sind auch hier ein Richtwert ([leistung.md](leistung.md)). Ausnahme: Figuren im neuen Stil haben eine feste Grenze je Rolle, darüber bricht der Bau ab (`figure.triangles`).
+
+**Freiwillig:** `extras.stoff` an einem Netz nennt eine Stofffamilie aus `world3d/figurenlook/stoffe.json`. Damit trägt die ganze Figur den neuen Stoff ([Anleitung](../figuren-neuer-stil.md#stofffamilien)).
 
 ### Anpassungen von Hand
 
