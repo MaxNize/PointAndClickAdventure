@@ -9,6 +9,7 @@ import { lightRooms } from "../features/light/rooms.ts";
 import type { RoomLight } from "../features/light/values.ts";
 import { figureSchema, type FigureSpec } from "../world/characterRig.ts";
 import { composeEffects, type ChangeLook } from "../world/effects.ts";
+import { applyFabricLook } from "../world/fabricLook.ts";
 import { formatIssue } from "../world/issues.ts";
 import { composeRooms } from "../world/room3d.ts";
 import type { Room3D } from "../world/schema.ts";
@@ -28,5 +29,6 @@ export function loadGameContent(): GameContent {
   const { rooms, issues } = composeRooms(readWorldFiles());
   const problems = [...[...errors, ...loaded.flatMap(([, own]) => own.errors)].map((e) => `${e.code} ${e.file}: ${e.message}`), ...issues.filter((i) => i.level === "error").map(formatIssue)];
   if (problems.length) throw new Error(`Inhalt ungültig:\n${problems.join("\n")}`);
+  applyFabricLook(); // gemeinsame Regler, gelten für alle Figuren, die danach entstehen
   return { content: loaded[0]![1].content, variants, worlds: new Map([...rooms].map(([id, r]) => [id, r.room])), lit: lightRooms(rooms), figures, nightLook: nightLookSchema.parse(readNightLook()), looks: composeEffects(readEffectFiles()).effects.looks };
 }
