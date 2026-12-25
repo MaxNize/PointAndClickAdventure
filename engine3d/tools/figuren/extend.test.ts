@@ -25,7 +25,7 @@ async function seen(sent: Files) {
   try {
     fs.mkdirSync(folder, { recursive: true });
     for (const [name, data] of Object.entries(sent)) fs.writeFileSync(path.join(folder, name), data);
-    return await inspect(ROOT, box, { id: ID, errors: [], warnings: [] });
+    return await inspect(ROOT, box, { id: ID, errors: [], warnings: [], hints: [] });
   } finally { fs.rmSync(box, { recursive: true, force: true }); }
 }
 

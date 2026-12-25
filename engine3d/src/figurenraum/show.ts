@@ -13,17 +13,19 @@ import { loadGlb, type LoadedAsset } from "../world/assets.ts";
 import { clamp, type View } from "./address.ts";
 import type { Body } from "./body.ts";
 import { cameraStand, FOV } from "./camera.ts";
-import { createHero, type Hero } from "./hero.ts";
+import { createHero, type Hero, type Versions } from "./hero.ts";
 import { createOverlay } from "./overlay.ts";
 import type { Place, Report } from "./place.ts";
 import { createRoomPlace } from "./roomPlace.ts";
-import { chooseFigure, chooseOther, type Entry } from "./roster.ts";
+import { chooseFigure, chooseOther, fineKey, versionsOf, type Entry } from "./roster.ts";
 import { createSharpness } from "./sharpness.ts";
 import { createStudioPlace } from "./studioPlace.ts";
 
 export type Show = {
   readonly room: View["room"];
   readonly hero: Hero;
+  /** Geladene Fassungen einer Figur, auch wenn gerade eine andere gewählt ist */
+  versions(key: string): Versions | undefined;
   set(view: View): void;
   /** Klick ins Bild, Fensterpunkt. `false`: Dorthin kann man nicht gehen. */
   walkTo(x: number, y: number): boolean;
@@ -63,13 +65,14 @@ export async function createShow({ canvas, paper, content, entries, view: start,
   const graphics = createGraphicsStore({ address: { ...SHARP, ...wanted }, fallback: info.backend === "webgl" ? "mittel" : "hoch" });
   applyFabricLook();
   setNightLook(content.nightLook.stages, content.nightLook.wave);
-  const camera = new PerspectiveCamera(FOV, 16 / 9, 0.05, 60), figures = await loadFigures(entries, cache, report);
+  const camera = new PerspectiveCamera(FOV, 16 / 9, 0.05, 60), figures = await loadFigures(entries.flatMap(versionsOf), cache, report);
   const input = { renderer, camera, settings: createSettings({}, graphics), night: content.nightLook, figures, report };
   const place = start.room === "studio" ? createStudioPlace(input) : await createRoomPlace(content, start.room, input);
-  const shown = [...place.bodies.values()].map((b) => b.entry), bodyOf = (e: Entry) => place.bodies.get(e.key)!;
+  const shown = entries.filter((e) => place.bodies.has(e.key)), bodyOf = (e: Entry) => place.bodies.get(e.key)!;
+  const versions = (key: string): Versions | undefined => { const normal = place.bodies.get(key); return normal && { normal, fine: place.bodies.get(fineKey(key)) }; };
   const home = place.spot(start.at);
   let view = start, other: Body | undefined, stopped = false, output: [number, number] = [1, 1];
-  const hero = createHero(bodyOf(chooseFigure(shown, view.figure)), place.front, view), paint = createOverlay(paper);
+  const hero = createHero(versions(chooseFigure(shown, view.figure).key)!, place.front, view), paint = createOverlay(paper);
   place.scene.add(hero.treadmill.mesh);
 
   const anchor = home.clone(), target = new Vector3(), middle = new Vector3(), side = new Vector3(Math.cos(place.front), 0, -Math.sin(place.front));
@@ -84,17 +87,17 @@ export async function createShow({ canvas, paper, content, entries, view: start,
   };
   const dress = (snap: boolean) => {
     NIGHT_ON.value = view.look === "farbig" ? 0 : 1;
-    for (const b of [hero.body, ...(other ? [other] : [])]) b.dress(view.look, { snap });
+    for (const b of [...hero.bodies, ...(other ? [other] : [])]) b.dress(view.look, { snap });
   };
-  /** Wer im Bild steht. Die zweite Figur steht ruhig auf ihrem Platz. */
+  /** Wer im Bild steht. Die zweite Figur steht ruhig auf ihrem Platz, immer in der normalen Fassung. */
   const cast = () => {
-    const next = bodyOf(chooseFigure(shown, view.figure)), entry = chooseOther(shown, view.other, next.entry.key), beside = entry && bodyOf(entry);
-    if (next !== hero.body) hero.wear(next, view);
-    for (const b of place.bodies.values()) b.root.visible = b === next || b === beside;
+    const next = versions(chooseFigure(shown, view.figure).key)!, entry = chooseOther(shown, view.other, next.normal.entry.key), beside = entry && bodyOf(entry);
+    if (!hero.bodies.includes(next.normal)) hero.wear(next, view);
+    for (const b of place.bodies.values()) b.root.visible = b === hero.body || b === beside;
     if (beside) { beside.root.position.copy(home).addScaledVector(side, BESIDE); beside.root.rotation.y = place.front; beside.root.updateMatrixWorld(true); if (beside !== other) beside.pose("idle", 0, true); }
     other = beside;
   };
-  hero.put(home); hero.wear(hero.body, view); cast(); dress(true);
+  hero.put(home); hero.wear(versions(hero.bodies[0]!.entry.key)!, view); cast(); dress(true);
   aim(1e3);
 
   await area.ready;
@@ -127,7 +130,8 @@ export async function createShow({ canvas, paper, content, entries, view: start,
     hero.update(dt, view);
     other?.update(dt);
     aim(dt);
-    hero.body.glow(dt); other?.glow(dt);
+    for (const b of hero.bodies) b.glow(dt);
+    other?.glow(dt);
     place.frame(dt, time, camera.position.distanceTo(target));
     paint.draw({ camera, feet: hero.position, bodies: other ? [hero.body, other] : [hero.body], ruler: view.ruler });
     for (const shot of [...shots]) if (--shot.left <= 0) { shots.splice(shots.indexOf(shot), 1); shot.done(copy()); }
@@ -147,13 +151,16 @@ export async function createShow({ canvas, paper, content, entries, view: start,
 
   const ray = new Raycaster(), hit = new Vector3();
   return {
-    room: start.room, hero, place, camera, info, get output() { return output; },
+    room: start.room, hero, versions, place, camera, info, get output() { return output; },
     set(next) {
-      const before = view;
+      const before = view, changed = (Object.keys(next) as (keyof View)[]).filter((k) => next[k] !== before[k]);
       view = next;
-      calm = 0;
+      // Beim Wechsel der Fassung bleibt auch die Schärfe, wie sie ist: Verglichen wird im Stillstand
+      if (changed.some((k) => k !== "detail")) calm = 0;
       hero.set(next, before);
-      if (next.figure !== before.figure || next.other !== before.other) { cast(); dress(true); } else if (next.look !== before.look) dress(false);
+      if (next.figure !== before.figure || next.other !== before.other) { cast(); dress(true); return; }
+      if (next.detail !== before.detail) cast();
+      if (next.look !== before.look) dress(false);
     },
     walkTo(x, y) {
       const box = canvas.getBoundingClientRect();

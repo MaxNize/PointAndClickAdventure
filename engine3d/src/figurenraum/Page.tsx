@@ -56,7 +56,7 @@ export function Page({ content, stock, recalled }: { content: GameContent; stock
   const { frame, show, loading, error } = useShow(content, entries, view), figure = chooseFigure(entries, view.figure);
   useEffect(() => exposeRoom({ show, view, change, error }), [show, view, change, error]);
   useEffect(() => { document.title = `${figure.name}: Figurenraum`; }, [figure]);
-  const onSave = async () => save(await show!.picture(), `${figure.key}-${view.room}-${view.clip}.png`);
+  const onSave = async () => save(await show!.picture(), `${figure.key}${view.detail === "fein" && show!.versions(figure.key)?.fine ? "-fein" : ""}-${view.room}-${view.clip}.png`);
   // Vor jedem Warten: Danach gibt der Browser die Dateien nicht mehr heraus.
   const drop = async (e: DragEvent) => { e.preventDefault(); const files = droppedFiles(e.dataTransfer); setOver(false); void take(await files); };
   return (
