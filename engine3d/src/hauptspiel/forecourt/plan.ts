@@ -8,7 +8,7 @@ export const toSun = (azimuth: number, height: number): V3 => [Math.sin(azimuth 
 export const DISC = toSun(-7.3, 1.35), SUN = toSun(-7.3, 6);
 
 export const FAR = 1200;
-export const STONE = { at: [-148, -4, -885], radius: 50 } as const, SCHOOL = { at: [70, -9, -172] } as const;
+export const STONE = { at: [-154, -2.5, -885], radius: 55 } as const, SCHOOL = { at: [70, -9, -172] } as const;
 /** Kamm, auf dem gelaufen wird */
 export const PATH_Z = 1.2;
 

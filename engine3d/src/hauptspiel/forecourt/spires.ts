@@ -1,7 +1,8 @@
-// Spitzen von Kapellen und Herbergen der Pilgerstadt. Sie ragen über die Linie des Zitats und verrieten dort, wie groß der Kiesel
+// Spitzen von Kapellen und Herbergen der Pilgerstadt. Sie ragen über die Linie des Zitats und verrieten dort, wie groß der Stein
 // ist. Deshalb fehlen sie zuerst und stehen erst da, wenn das Incendium in der Fahrt einmal aus dem Bild war.
 import { Frustum, Matrix4, Mesh, Sphere, Vector3, type Material, type PerspectiveCamera } from "three/webgpu";
 import { cone, post } from "./academy/kit.ts";
+import { ARENA } from "./arena.ts";
 import { atStone, TOWN, veiled } from "./distance.ts";
 import { STONE } from "./plan.ts";
 import { join } from "./shapes.ts";
@@ -11,7 +12,7 @@ import { dice } from "./soil/fields.ts";
 const CUT = 8;
 export const spires = () => {
   const roll = dice(1105);
-  return join(Array.from({ length: 17 }, (_, i) => { const at = atStone(-1.35 + i * 0.165 + 0.12 * roll(), 60 + 18 * roll()), all = 9 + 9 * roll() ** 1.6, tall = all * 0.56; return veiled([post(1.15, 1, tall, at, TOWN, 8), cone(1.5, all - tall, [at[0], at[1] + tall, at[2]], TOWN, 8)], at[1]); }).flat());
+  return join(Array.from({ length: 17 }, (_, i) => { const at = atStone(-1.35 + i * 0.165 + 0.12 * roll(), ARENA.radius + 10 + 16 * roll()), all = 8 + 6 * roll() ** 1.6, tall = all * 0.56; return veiled([post(1.15, 1, tall, at, TOWN, 8), cone(1.5, all - tall, [at[0], at[1] + tall, at[2]], TOWN, 8)], at[1]); }).flat());
 };
 
 export type Watch = { shown: boolean; look(camera: PerspectiveCamera, ember: number): boolean };

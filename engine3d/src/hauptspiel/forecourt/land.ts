@@ -35,7 +35,7 @@ export function landMaterial(air: Air, shade: Shade, soil: Soil, wall: Wall, cra
       result.assign(air.haze(wall({ place, normal: as<V3>(normalWorld.normalize()), way, toward, own: color, kind: as<F>(look.x), haze: as<F>(look.y), lay, dx: layX, dy: layY }), place, 0.22));
     }).ElseIf(look.x.greaterThan(0.2), () => {
       // Incendium: Bruchflächen im Gegenlicht, Schichten, Glut tief in den Rissen, am Fuß Dunst. Vor der Fahrt (`ember` 0) nur der dunkle Umriss.
-      const span = vec2(FACE.width, FACE.height), uv = place.xy.sub(vec2(STONE.at[0] + FACE.x, STONE.at[1] + FACE.y)).div(span), skin = as<Node<"vec4">>(as<{ grad(a: unknown, b: unknown): unknown }>(texture(face, uv)).grad(side.div(span), rise.div(span))).toVar();
+      const grown = STONE.radius / FACE.radius, span = vec2(FACE.width, FACE.height).mul(grown), uv = place.xy.sub(vec2(STONE.at[0] + FACE.x * grown, STONE.at[1] + FACE.y * grown)).div(span), skin = as<Node<"vec4">>(as<{ grad(a: unknown, b: unknown): unknown }>(texture(face, uv)).grad(side.div(span), rise.div(span))).toVar();
       const n = as<V3>(normalWorld), awake = air.ember, tint = mix(0.62, skin.g.mul(2).sub(0.08), awake.mul(0.75).add(0.25)), rim = pow(saturate(n.dot(way).add(1)), 2.2), plane = saturate(n.x.mul(0.75).add(n.y.mul(0.5)).add(0.12)), top = saturate(n.y);
       const hollow = skin.b.mul(0.8).oneMinus(), rock = color.mul(tint).mul(hollow).mul(vec3(0.5, 0.33, 0.4).add(vec3(2.1, 1.02, 0.55).mul(plane.mul(plane))).add(vec3(0.75, 0.34, 0.36).mul(top))).add(air.amber.mul(rim).mul(0.2).mul(hollow));
       const heat = skin.r, fire = mix(vec3(0.85, 0.13, 0.02), vec3(1.9, 0.98, 0.3), smoothstep(0.3, 0.95, heat)).mul(heat).mul(1.3).mul(awake);
@@ -43,11 +43,11 @@ export function landMaterial(air: Air, shade: Shade, soil: Soil, wall: Wall, cra
       result.assign(air.haze(as<V3>(mix(rock.add(fire), air.glow(as<V3>(vec3(way.x, 0.012, way.z).normalize()), 0.2), mist)), place, 0.3));
     }).ElseIf(look.x.greaterThan(0.05), () => {
       // Laub gegen die Sonne: vorn dunkel, warm an den Rändern der Ballen und wo durch Lücken die ferne Seite der Krone zu sehen ist.
-      const fog = look.y.mul(as<F>(look.x.greaterThan(0.09).and(look.x.lessThan(0.11)).select(0.3, 1))), flat = air.glow(as<V3>(vec3(way.x, 0.012, way.z).normalize()), 0.15), top = saturate(normalWorld.y).mul(0.4).add(0.75), leafy = as<Node<"bool">>(look.x.lessThan(0.09)), below = as<Node<"bool">>(look.x.lessThan(0.11));
+      const awake = as<F>(look.x.greaterThan(0.14).select(air.ember, 1)), fog = look.y.mul(awake).mul(as<F>(look.x.greaterThan(0.09).and(look.x.lessThan(0.11)).select(0.3, 1))), flat = air.glow(as<V3>(vec3(way.x, 0.012, way.z).normalize()), 0.15), top = saturate(normalWorld.y).mul(0.4).add(0.75), leafy = as<Node<"bool">>(look.x.lessThan(0.09)), below = as<Node<"bool">>(look.x.lessThan(0.11));
       const through = as<F>(smoothstep(-0.3, 0.65, normalWorld.normalize().dot(way)).mul(pow(toward, 10)).mul(0.3)), slope = as<F>(pow(toward, 6).mul(0.05));
       // Laub am Fuß der Akademie: jeder Ballen links und oben warm gestreift, innen fast schwarz
       const n = as<V3>(normalWorld.normalize()), swept = as<F>(pow(saturate(n.dot(WEST).mul(0.6).add(0.4)), 2.2)), clump = as<V3>(color.mul(vec3(0.3, 0.2, 0.2).mul(n.y.mul(0.5).add(0.7)).add(vec3(6.5, 3.4, 1.1).mul(swept))));
-      result.assign(air.haze(as<V3>(mix(as<V3>(leafy.not().and(below).select(clump, color.mul(top))).add(air.amber.mul(vec3(1, 0.8, 0.62)).mul(as<F>(leafy.select(through, below.select(0, slope))))), flat, fog.mul(0.95))), place, as<F>(fog.mul(0.65).add(0.35))));
+      result.assign(air.haze(as<V3>(mix(as<V3>(leafy.not().and(below).select(clump, color.mul(top).mul(awake.mul(0.94).add(0.06)))).add(air.amber.mul(vec3(1, 0.8, 0.62)).mul(as<F>(leafy.select(through, below.select(0, slope.mul(awake)))))), flat, fog.mul(0.95))), place, as<F>(fog.mul(0.65).add(0.35))));
     }).ElseIf(look.x.greaterThan(0.015), () => {
       result.assign(air.haze(soil.stone({ place, normal: as<V3>(normalWorld.normalize()), across, down, way, toward, light, own: color, above: as<F>(look.y) }), place, 0.22));
     }).Else(() => {
