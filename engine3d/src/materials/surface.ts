@@ -10,7 +10,7 @@ export type F = Node<"float">; export type V2 = Node<"vec2">; export type V3 = N
 /** Regler je Material. Alle ändern sich ohne neues Programm. */
 export type Params = { tint: { value: Color }; roughness: { value: number }; wear: { value: number }; dirt: { value: number }; edgeLight: { value: number }; /** Helligkeit unbeleuchteter Materialien (`bild`, `himmel`). */ brightness: { value: number }; /** Farbige Figur: 0 farbig, 1 dunkel wie `figur`. */ dark: { value: number } };
 export const createParams = (edgeLight: number) => ({ tint: uniform(new Color(1, 1, 1)), roughness: uniform(1), wear: uniform(1), dirt: uniform(1), edgeLight: uniform(edgeLight), brightness: uniform(1), dark: uniform(0) });
-export type ParamNodes = ReturnType<typeof createParams> & { /** Figur mit Stofffamilien (fabrics.ts) */ fabric?: boolean };
+export type ParamNodes = ReturnType<typeof createParams>;
 
 /** Vertexfarbe des Vertrags. Fehlt sie (fremde Geometrie), gilt: frei, neu, sauber, neutral. */
 const paintAttribute = Fn((builder) => ((builder as unknown as { hasGeometryAttribute(name: string): boolean }).hasGeometryAttribute("color") ? attribute<"vec4">("color", "vec4") : vec4(1, 0, 0, 0.5))) as unknown as () => V4;

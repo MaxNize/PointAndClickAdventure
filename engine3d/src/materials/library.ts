@@ -6,7 +6,7 @@ import { float, luminance, mrt, normalView, packNormalToRGB, vec3, vec4 } from "
 import { changing } from "./change.ts";
 import { staysAsIs } from "./changeState.ts";
 import { FigureMaterial } from "./figureMaterial.ts";
-import { wearsFabric } from "./fabrics.ts";
+import { evenOut } from "./fabrics.ts";
 import { isKept, keep } from "./kept.ts";
 import { glowOf, lookOf } from "./looks.ts";
 import { liquidMaterial, type LiquidShape } from "./liquid.ts";
@@ -61,10 +61,10 @@ const UNSHADED = /^figur-(gesicht|glanz)$/;
 /** Farbig wie bei Vita: eigene Antwort auf das Licht (figureMaterial.ts) */
 const FIGURE = new Set<string>(FIGURE_COLORS);
 
-/** Material einer Figur mit ihrer Antwort im Dunkeln: neuer Stoff oder die bisherige */
+/** Material einer Figur mit ihren Antworten im Dunkeln: neuer Stoff und die bisherige */
 function figureMaterial(name: MaterialName, params: { dark: object }, { weave, ao }: HallLook, own: F): RoomMaterial | FigureMaterial | undefined {
   const m = FIGURE.has(name) ? Object.assign(new FigureMaterial(), { darkNode: params.dark as F }) : name === "figur" || name === "figur-hell" ? new RoomMaterial() : undefined;
-  return m && Object.assign(m, weave ? { weave } : { nightAo: ao ?? own });
+  return m && Object.assign(m, { nightAo: ao ?? own }, weave ? { weave } : {});
 }
 
 /** Messschalter `muster=aus`: nur Grundton, Rauheit und Metall. Glas, Leuchtendes und Unbeleuchtetes behalten ihr Rezept ohne Rauschen. */
@@ -75,16 +75,16 @@ function flatten(look: HallLook, name: MaterialName, ao: F): HallLook {
 }
 
 export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library {
-  const made = new Map<string, { material: NodeMaterial; params: ReturnType<typeof createParams> }>(), liquids = new Map<string, NodeMaterial>(), changed = new Map<MaterialName, NodeMaterial>(), faded = new Map<Material, NodeMaterial>();
+  const made = new Map<MaterialName, { material: NodeMaterial; params: ReturnType<typeof createParams> }>(), liquids = new Map<string, NodeMaterial>(), changed = new Map<MaterialName, NodeMaterial>(), faded = new Map<Material, NodeMaterial>();
 
-  function make(name: MaterialName, params = createParams(PLAIN.test(name) ? 0 : 0.1), { changes = false, old, fabric = false }: { changes?: boolean; old?: NodeMaterial; /** Figur mit Stofffamilien */ fabric?: boolean } = {}) {
+  function make(name: MaterialName, params = createParams(PLAIN.test(name) ? 0 : 0.1), changes = false, old?: NodeMaterial) {
     if (name === "schnitt") {
       const cut = new MeshBasicNodeMaterial({ color: new Color(MATERIALS.schnitt.color) });
       cut.name = name;
       return { material: cut as NodeMaterial, params };
     }
     const s = readSurface(params);
-    const build = () => lookOf(name, s, { ...params, fabric });
+    const build = () => lookOf(name, s, params);
     const look = isFlat(name) ? flatten(withoutLookups(build), name, s.ao) : build();
     if (look.unlit) {
       const flat = new MeshBasicNodeMaterial();
@@ -123,21 +123,17 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
     if (lights) m.lightsNode = lights;
     return { material: m as NodeMaterial, params };
   }
-  /** `fabric`: dasselbe Material im Stoff der neuen Figuren. Die Regler (`dark`) teilen sich beide. */
-  const entry = (name: MaterialName, fabric = false): ReturnType<typeof make> => {
-    const key = fabric ? `${name} stoff` : name, known = made.get(key);
-    if (known) return known;
-    const e = make(name, fabric ? entry(name).params : undefined, { fabric });
-    made.set(key, e);
-    keep(e.material);
+  const entry = (name: MaterialName) => {
+    let e = made.get(name);
+    if (!e) { made.set(name, (e = make(name))); keep(e.material); }
     return e;
   };
 
   /** Schalter „Samt“: dieselben Materialien mit neuem Programm, die Netze behalten sie. */
   const stop = onSheen(() => {
     const e = made.get("samt"), next = changed.get("samt");
-    if (e) make("samt", e.params, { old: e.material }).material.needsUpdate = true;
-    if (next) make("samt", entry("samt").params as ReturnType<typeof createParams>, { changes: true, old: next }).material.needsUpdate = true;
+    if (e) make("samt", e.params, false, e.material).material.needsUpdate = true;
+    if (next) make("samt", entry("samt").params as ReturnType<typeof createParams>, true, next).material.needsUpdate = true;
   });
 
   const library: Library = {
@@ -157,7 +153,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
     changing(name) {
       if (staysAsIs(name) || FIGURE.has(name)) throw new Error(`change.stays: „${name}“ verwandelt sich nicht`);
       let m = changed.get(name);
-      if (!m) changed.set(name, (m = keep(make(name, entry(name).params as ReturnType<typeof createParams>, { changes: true }).material)));
+      if (!m) changed.set(name, (m = keep(make(name, entry(name).params as ReturnType<typeof createParams>, true).material)));
       return m;
     },
     screened(material) {
@@ -175,7 +171,8 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
         checkShard(name, mesh);
         const shape = mesh.userData.liquid as LiquidShape | undefined;
         if (shape && !canFlow(name)) throw new Error(`liquid.not-glowing: Die Flüssigkeit „${mesh.name}“ trägt „${name}“, sie braucht „leuchten-…“`);
-        mesh.material = shape ? library.liquid(name as GlowName, shape) : entry(name, wearsFabric(mesh, name)).material;
+        mesh.material = shape ? library.liquid(name as GlowName, shape) : entry(name).material;
+        evenOut(mesh.geometry, name);
         mesh.castShadow = mesh.userData.castShadow !== false && !SHADOWLESS.test(name);
         mesh.receiveShadow = !SHADOWLESS.test(name) && !UNSHADED.test(name);
       });

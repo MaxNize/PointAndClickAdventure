@@ -2,8 +2,8 @@
 // Farbe des Raumlichts: dunkler Stoff in diesem Licht, nur sanft an die Helligkeit des Raums gewöhnt. Was Haut, Haar, Tuch,
 // Leder und Metall unterscheidet, steht in den Reglern je Netz (fabrics.ts).
 import type { Node } from "three/webgpu";
-import { cameraViewMatrix, float, luminance, mix, modelPosition, normalView, positionView, positionViewDirection, positionWorld, smoothstep, tangentView, vec3, vec4 } from "three/tsl";
-import { FABRIC, LIGHT, STAGE } from "./fabrics.ts";
+import { cameraViewMatrix, If, float, luminance, mix, modelPosition, normalView, positionView, positionViewDirection, positionWorld, smoothstep, tangentView, vec3, vec4 } from "three/tsl";
+import { FABRIC, LIGHT, STAGE, WEARS } from "./fabrics.ts";
 import { CARRY, FIGURE, NIGHT_ON, passed, under } from "./night.ts";
 import type { LitFromBehind } from "./skipLamps.ts";
 import { SOUL_HOLD } from "./soul.ts";
@@ -43,7 +43,7 @@ function strandGloss(light: V3, shift: F, loose: F): { sharp: F; wide: F } {
   return { sharp: band(shift.mul(0.06).mul(apart).add(0.09) as F, float(170).div(soft) as F), wide: band(shift.mul(0.09).mul(apart).sub(0.13) as F, float(40) as F) };
 }
 
-/** Hängt die Antwort an ein frisches Lichtmodell, vor `skipLamps`. */
+/** Hängt die Antwort an ein frisches Lichtmodell, vor `skipLamps`. Gerechnet wird sie nur für Netze im neuen Stoff. */
 export function answerFabric(plain: object, { ao, color = FABRIC.color, tint = FABRIC.sheen, strand, open, stray, streak }: Weave): void {
   const model = plain as Model, direct = model.direct.bind(model), finish = model.finish.bind(model), start = model.start.bind(model);
   model.litFromBehind = NIGHT_ON.greaterThan(0);
@@ -51,6 +51,9 @@ export function answerFabric(plain: object, { ao, color = FABRIC.color, tint = F
   model.start = (b) => { [lit, rim, thru, gloss] = [0, 0, 0, 0].map(() => vec3(0).toVar() as unknown as Var) as [Var, Var, Var, Var]; start(b); };
   model.direct = (input, b) => {
     direct(input, b);
+    If(WEARS, () => add(input, b));
+  };
+  const add: Model["direct"] = (input, b) => {
     const { lightDirection: toward } = input, lightColor = seen(input.lightColor).toVar() as unknown as V3, slope = normalView.dot(toward).toVar() as unknown as F, against = positionViewDirection.dot(toward).negate().toVar() as unknown as F;
     const arrives = slope.add(FABRIC.soft).div(FABRIC.soft.add(1)).clamp(0, 1).toVar() as unknown as F;
     // Die Kante sitzt nur dort, wo dieses Licht wirklich hinfällt, und wächst, je weiter es von hinten kommt.
@@ -65,6 +68,9 @@ export function answerFabric(plain: object, { ao, color = FABRIC.color, tint = F
   };
   model.finish = (b) => {
     finish(b);
+    If(WEARS, () => answer(b));
+  };
+  const answer: Model["finish"] = (b) => {
     const { outgoingLight, reflectedLight } = b.context, irradiance = seen(b.context.irradiance).toVar() as unknown as V3, { met, close } = passed(), [a, m, k] = STAGE;
     const pick = (key: "form" | "gloss" | "rim" | "soul" | "cap") => mix(mix(a![key], m![key], met), k![key], close) as F;
     const form = pick("form").toVar() as unknown as F, room = luminance(irradiance).max(1e-3).toVar() as unknown as F;
