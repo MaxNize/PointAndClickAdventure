@@ -16,6 +16,8 @@ const CALM = 40;
 export type MirrorRoom = {
   values: RoomLight;
   drives: Pick<RoomDrives, "lightLevel" | "shown">;
+  /** Wandert die Sonne? Dann wartet die Aufnahme, bis sie steht: Schatten und Aufnahme zugleich wären zu viel. */
+  gliding?(): boolean;
   /** Bereitet den Raum vor, auch wenn ihn niemand sieht, und beginnt eine Aufnahme. `next` macht einen Schritt. */
   shoot(): Portions;
 };
@@ -56,7 +58,7 @@ export function createMirrors(rooms: readonly MirrorRoom[]): Mirrors {
   /** Der Raum mit Lio geht vor, die anderen kommen reihum dran. */
   const pick = (active: string): State | undefined => {
     const here = of.get(active), others = states.filter((s) => s !== here), other = others[turn++ % Math.max(1, others.length)];
-    if (here && due(here, true)) return here;
+    if (here && due(here, !here.room.gliding?.())) return here;
     return other && due(other, false) ? other : undefined;
   };
   return {

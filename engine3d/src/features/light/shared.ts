@@ -9,6 +9,7 @@ import { roomLight, type LightSpec, type RoomLight } from "./values.ts";
 
 export type Extras = {
   /** Lampe, aus deren Öffnung diese scheint */ with?: string;
+  /** Weiterer Stand derselben Sonne: mit `with` und eigenem Ort (stands.ts) */ stand?: true;
   /** Lampe, deren Platz diese übernimmt, solange sie an ist */ seat?: string;
   /** Nur mit `with` oder `seat`: Stärke der Lichtbahn gegen die der anderen Lampe */ shaft?: number;
   /** Halbe Kantenlänge (m) des Schattenkastens einer Sonne. Was außerhalb liegt, gilt als beschienen. */ box?: number;
@@ -20,6 +21,8 @@ export type Extras = {
 const extras = (spec: LightSpec) => spec as LightSpec & Extras;
 /** Name der Lampe, deren Öffnung sich diese teilt (`with`) */
 export const partnerOf = (spec: LightSpec): string | undefined => extras(spec).with;
+/** Partnerin mit eigenem Ort, ein weiterer Stand der Sonne */
+export const isStand = (spec: LightSpec): boolean => extras(spec).stand === true;
 /** Name der Lampe, die diese ablöst (`seat`) */
 export const seatOf = (spec: object): string | undefined => (spec as Extras).seat;
 /** Name der Lampe, auf deren Platz diese sitzt. Sie braucht keinen eigenen. */
@@ -28,7 +31,8 @@ export const shaftOf = (spec: LightSpec): number => extras(spec).shaft ?? 1;
 export const boxOf = (spec: LightSpec): number => extras(spec).box ?? 6.2;
 export const nearOf = (spec: LightSpec): number => extras(spec).near ?? 0.5;
 
-/** Setzt für jede Lampe mit `with` Ort und Ziel ein, damit der Rechenschritt sie wie jede andere behandelt. */
+const placed = (light: Light, { position, target }: Light): Light & Pick<Extras, "stand"> => (light.position ? { ...light, stand: true } : { ...light, position, target });
+/** Setzt für jede Lampe mit `with` ohne eigenen Ort den der anderen ein, damit der Rechenschritt sie wie jede andere behandelt. */
 export function joinLamps(room: string, lights: Readonly<Record<string, Light>> = {}): Record<string, Light> {
   return Object.fromEntries(Object.entries(lights).map(([name, light]) => {
     if (light.seat !== undefined) {
@@ -38,7 +42,7 @@ export function joinLamps(room: string, lights: Readonly<Record<string, Light>> 
     if (light.with === undefined) return [name, light];
     const host = lights[light.with];
     if (!host?.shadow || !host.position || host.type !== light.type || host.figures || light.layer === undefined || light.shadow) throw new Error(`light.with-unknown: Lampe „${name}“ in „${room}“ braucht „layer“ und mit „with“ eine Lampe derselben Art mit „shadow“ und „position“, nicht „${light.with}“`);
-    return [name, { ...light, position: host.position, target: host.target }];
+    return [name, placed(light, host)];
   }));
 }
 

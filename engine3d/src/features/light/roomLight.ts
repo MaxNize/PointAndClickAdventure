@@ -49,6 +49,8 @@ export type AttachedLight = {
   setMirror(values: RoomLight, texture: Texture, strength?: number): void;
   /** Neues Ziel einer Lampe, raumlokal: für den Raum, ihre Schattenkamera, Figuren und Türen. Ändert nur Werte, kein Programm. */
   aim(room: string, name: string, target: Vector3): void;
+  /** Neuer Ort und neues Ziel einer Sonne, raumlokal: für den Raum, die Schattenkamera, Figuren und Türen. Ändert nur Werte. */
+  move(room: string, spec: LightSpec, position: Vector3, target: Vector3): void;
   /** Setzt `spec` auf den Platz von `host`, statt `before`: für den Raum, die Schattenkamera, Figuren und Türen. Ändert nur Werte. */
   seat(room: string, host: string, before: string, spec: LightSpec): void;
   /** Alles, was wandert oder zwischen Räumen steht: Figuren, Gegenstände, Türen */
@@ -56,7 +58,7 @@ export type AttachedLight = {
   detach(): void;
 };
 
-export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadowSize, main, baked = () => false, level, share }: { /** Gemeinsames Licht an einem Platz, nur für Figuren (figureLight.ts) */ share?: (room: string, name: string, color: Color) => number | undefined; /** Stärke einer Figurenlampe je Raum (levels.ts) */ level?: (room: string, name: string) => number; /** Hat der Raum eine Lichtdatei? */ baked?: (room: string) => boolean; shadowSize?: number; /** Schon gebaute Lampen mit Schatten (mainLight.ts) */ main?: (room: string) => ShadowLamp } = {}): AttachedLight {
+export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadowSize, main, baked = () => false, level, share, shareDoors }: { /** Dasselbe für Türen */ shareDoors?: typeof share; /** Gemeinsames Licht an einem Platz, nur für Figuren (figureLight.ts) */ share?: (room: string, name: string, color: Color) => number | undefined; /** Stärke einer Figurenlampe je Raum (levels.ts) */ level?: (room: string, name: string) => number; /** Hat der Raum eine Lichtdatei? */ baked?: (room: string) => boolean; shadowSize?: number; /** Schon gebaute Lampen mit Schatten (mainLight.ts) */ main?: (room: string) => ShadowLamp } = {}): AttachedLight {
   const rigs = new Map(rooms.map((v) => [v.room, (baked(v.room) ? createSlotRig : createRoomRig)(v, shadowSize, main?.(v.room))] as [string, RoomRig]));
   const free = rooms.filter((v) => !baked(v.room)).map((v) => v.room);
   if (free.length) console.warn(`light.unbaked-room: ohne Lichtdatei, mit eigener Lampenliste und eigenen Programmen: ${free.join(", ")}`);
@@ -65,7 +67,7 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
     const made = of(v, rigs.get(v.room)!.shadows, baked(v.room));
     if (made.dropped?.length) short.set(v.room, new Set([...(short.get(v.room) ?? []), ...made.dropped]));
     return [v.room, made];
-  })), level, joint), figures = wandering(figuresOf, FIGURE_PLAN, share), doors = wandering(doorsOf, DOOR_PLAN);
+  })), level, joint), figures = wandering(figuresOf, FIGURE_PLAN, share), doors = wandering(doorsOf, DOOR_PLAN, shareDoors);
   // Lieber dunklere Figuren als kein Spiel: Eine Lichtdatei kann fehlen, und `licht=alt` schaltet alle ab.
   if (short.size) console.warn(`light.slots-short: Ohne Lichtdatei reichen die Plätze für Figuren und Türen nicht, die schwächsten Lampen bleiben dort aus: ${[...short].map(([room, names]) => `${room} (${[...names].join(", ")})`).join("; ")}`);
   const lenders = [...rigs].flatMap(([id, { lenders: root }]) => {
@@ -104,6 +106,16 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
       for (const l of [...rig.room, ...(rig.lenders?.children ?? [])]) if (l.name === name && "target" in l) (l as SpotLight).target.position.copy(target);
       world.copy(target).applyMatrix4(stage.room(room).group.matrixWorld);
       figures.aim(room, name, world); doors.aim(room, name, world);
+    },
+    move(room, spec, position, target) {
+      const rig = rigs.get(room);
+      if (!rig) return;
+      const now: LightSpec = { ...spec, position: position.toArray(), target: target.toArray() }, slot = valuesOf(now, true), put = (l: Object3D, at: Vector3) => { if (l.name === spec.name) { l.position.copy(at); (l as SpotLight).target.position.copy(target); } };
+      // Der Platz ist ein Kegel und steht weit weg, die echte Lampe daneben führt die Schattenkamera und bleibt nah.
+      for (const l of rig.room) put(l, rig.lenders ? slot.position : position);
+      for (const l of rig.lenders?.children ?? []) put(l, position);
+      const far = valuesOf(now, true, stage.room(room).group.matrixWorld);
+      for (const group of [figures, doors]) group.aim(room, spec.name, far.target, far.position);
     },
     seat(room, host, before, spec) {
       const rig = rigs.get(room);

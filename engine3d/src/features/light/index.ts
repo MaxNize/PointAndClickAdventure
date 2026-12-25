@@ -31,6 +31,7 @@ import { createProbeLight, type ProbeRoom } from "../../render/baked/probes.ts";
 import { bakedLight } from "../../render/baked/sample.ts";
 import { seatLight } from "../../render/baked/seatLight.ts";
 import { partnerOf } from "./shared.ts";
+import { sunOf } from "./stands.ts";
 import { createFlames } from "./flames.ts";
 import { createLevels, lampLevel, sharedLight, type RoomLevels } from "./levels.ts";
 import { createMirrors } from "./mirrors.ts";
@@ -57,10 +58,12 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => 
   // Wer sich mit einer anderen Lampe die Öffnung teilt (`with`), scheint auch auf Figuren: in der Rotunde nachts der Mond.
   const joint = new Map(rooms.map((v) => [v.room, new Map(v.lights.filter((l) => v.lights.some((o) => partnerOf(o) === l.name)).map((l) => [l.name, l] as const))] as const));
   const tint = new Color(), share = (room: string, name: string, color: Color) => { const host = joint.get(room)?.get(name); return host && sharedLight(valuesOf.get(room)!, stage.room(room).drives, host, color, tint, true) / host.intensity; };
-  const attached = attachLights(stage, rooms, { level, share, main: mainLight, baked: (room) => baked.has(room) }), { figures, doors } = attached, probes = createProbeLight();
+  // Türen folgen einer Sonne mit Ständen, sonst stünden sie nach dem ersten im Dunkeln.
+  const shareDoors: typeof share = (room, name, color) => { const v = valuesOf.get(room); return v && sunOf(v, { name }) ? share(room, name, color) : undefined; };
+  const attached = attachLights(stage, rooms, { level, share, shareDoors, main: mainLight, baked: (room) => baked.has(room) }), { figures, doors } = attached, probes = createProbeLight();
   const leap = createLeap(events), off = events.on("transit", (e) => { for (const g of [figures, doors]) rideLight(g, e); mirrors.pause(e.phase !== "end"); });
   const levels = new Map<string, RoomLevels>(), levelsOf = (room: string, mixer?: Mixer, layers?: readonly string[]) => {
-    const { group, drives, node } = stage.room(room), made = createLevels(valuesOf.get(room)!, drives, { lights: attached.rigs.get(room)!.room, ...(mixer && layers ? { mixer, layers } : {}), shown: () => group.visible, seat: (host, before, spec) => attached.seat(room, host, before, spec), night: (level) => node("pivot:himmel")?.traverse((o) => { o.userData.night = level; }) });
+    const { group, drives, node } = stage.room(room), made = createLevels(valuesOf.get(room)!, drives, { lights: attached.rigs.get(room)!.room, ...(mixer && layers ? { mixer, layers } : {}), shown: () => group.visible, seat: (host, before, spec) => attached.seat(room, host, before, spec), move: (host, position, target) => attached.move(room, specOf.get(room)!.get(host)!, position, target), night: (level) => node("pivot:himmel")?.traverse((o) => { o.userData.night = level; }) });
     made.update(0, true);
     levels.set(room, made);
   };
@@ -91,7 +94,7 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => 
   rooms.forEach((v, i) => attached.setMirror(v, targets[i]!.texture, 0));
   const flames = new Map(rooms.map(({ room }) => [room, createFlames(stage.room(room))] as const));
   const mirrors = createMirrors(rooms.map((values, i) => ({
-    values, drives: stage.room(values.room).drives,
+    values, drives: stage.room(values.room).drives, gliding: () => levels.get(values.room)?.gliding() ?? false,
     shoot() {
       const { room, environment } = values, { group } = stage.room(room), { texture } = targets[i]!, known = strength.get(room) ?? 0;
       stage.pose(room);

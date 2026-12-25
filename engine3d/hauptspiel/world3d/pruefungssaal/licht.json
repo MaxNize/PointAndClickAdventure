@@ -11,26 +11,11 @@
     },
     "tag": {
       "drives": [
-        { "do": "show", "node": "part:aussicht-tag", "fadeMs": 380 },
-        { "do": "show", "node": "part:aussicht-1", "fadeMs": 740 },
-        { "do": "show", "node": "part:aussicht-2", "fadeMs": 1060 },
-        { "do": "show", "node": "part:aussicht-3", "fadeMs": 1390 },
-        { "do": "show", "node": "part:aussicht-4", "fadeMs": 1770 },
-        { "do": "show", "node": "part:aussicht-5", "fadeMs": 2230 },
-        { "do": "show", "node": "part:aussicht-6", "fadeMs": 2880 },
-        { "do": "show", "node": "part:aussicht-7", "fadeMs": 4190 },
+        { "do": "show", "node": "part:aussicht-5", "fadeMs": 690 },
+        { "do": "show", "node": "part:aussicht-6", "fadeMs": 1570 },
+        { "do": "show", "node": "part:aussicht-7", "fadeMs": 3030 },
         { "do": "show", "node": "pivot:sonne", "fadeMs": 4000 },
-        { "do": "light", "light": "sonne", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "himmel-tag", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "abendrot", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "gestuehl-sonne", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "fleckschein", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "tischschein", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "metalle-sonne", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "saum-sonne", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "regal-links", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "regal-rechts", "ms": 2500, "offMs": 1400 },
-        { "do": "light", "light": "gestuehl", "ms": 2500, "offMs": 1400 }
+        { "do": "light", "light": "saum-sonne", "ms": 2500, "offMs": 1400 }
       ]
     },
     "daemmerung": {
@@ -38,34 +23,189 @@
         { "do": "show", "node": "part:aussicht-daemmerung" },
         { "do": "pose", "motion": "himmel-sinkt" },
         { "do": "pose", "motion": "sonne-sinkt" },
-        { "do": "light", "light": "daemmerschein", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "himmel-daemmerung", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "nachglut", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "nachglut-tisch", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "schein-links", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "schein-rechts", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "schein-pfeiler-links", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "schein-pfeiler-rechts", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "tisch-klaerwasser", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "tisch-bindeleim", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "kupferglanz", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "metalle-daemmerung", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "gestuehl-glas", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "glas-links-gruen", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "glas-links-rot", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "glas-links-violett", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "glas-rechts-wasser", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "glas-rechts-gruen", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "glas-rechts-kupfer", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "saum-daemmerung", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "regal-links-abend", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "regal-rechts-abend", "ms": 2200, "offMs": 1200 },
-        { "do": "light", "light": "gestuehl-abend", "ms": 2200, "offMs": 1200 }
+        { "do": "light", "light": "daemmerschein", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "himmel-daemmerung", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "nachglut", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "nachglut-tisch", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "schein-links", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "schein-rechts", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "schein-pfeiler-links", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "schein-pfeiler-rechts", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "tisch-klaerwasser", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "tisch-bindeleim", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "kupferglanz", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "metalle-daemmerung", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "gestuehl-glas", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "glas-links-gruen", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "glas-links-rot", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "glas-links-violett", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "glas-rechts-wasser", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "glas-rechts-gruen", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "glas-rechts-kupfer", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "saum-daemmerung", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "regal-links-abend", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "regal-rechts-abend", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "gestuehl-abend", "ms": 3600, "offMs": 1200 }
       ]
     }
   },
   "motions": {
-    "himmel-sinkt": { "type": "pose", "node": "pivot:himmel", "a": {}, "b": { "y": -6.6 }, "hz": 0.17, "damping": 1 },
-    "sonne-sinkt": { "type": "pose", "node": "pivot:sonne", "a": {}, "b": { "y": -6.6 }, "hz": 0.17, "damping": 1 }
+    "himmel-sinkt-2": { "type": "pose", "node": "pivot:himmel", "a": { "y": 1.9 }, "b": { "ry": 0.4 }, "hz": 0.17, "damping": 1 },
+    "sonne-sinkt-2": { "type": "pose", "node": "pivot:sonne", "a": { "y": 1.9 }, "b": { "x": -0.31 }, "hz": 0.17, "damping": 1 },
+    "himmel-sinkt-3": { "type": "pose", "node": "pivot:himmel", "a": { "y": 1.7 }, "b": { "ry": 0.8 }, "hz": 0.17, "damping": 1 },
+    "sonne-sinkt-3": { "type": "pose", "node": "pivot:sonne", "a": { "y": 1.7 }, "b": { "x": -0.62 }, "hz": 0.17, "damping": 1 },
+    "himmel-sinkt-4": { "type": "pose", "node": "pivot:himmel", "a": { "y": 0.9 }, "b": { "ry": 2 }, "hz": 0.12, "damping": 1 },
+    "sonne-sinkt-4": { "type": "pose", "node": "pivot:sonne", "a": { "y": 0.9 }, "b": { "x": -1.55 }, "hz": 0.12, "damping": 1 },
+    "himmel-sinkt": { "type": "pose", "node": "pivot:himmel", "a": { "y": 0.3 }, "b": { "y": -6.6 }, "hz": 0.17, "damping": 1 },
+    "sonne-sinkt": { "type": "pose", "node": "pivot:sonne", "a": { "y": 0.3 }, "b": { "y": -6.6 }, "hz": 0.17, "damping": 1 }
+  },
+  "signals": {
+    "stand-1": {
+      "when": {
+        "not": {
+          "any": [
+            { "flag": "pruefung.kupfer.getrennt" },
+            { "flag": "pruefung.zinn.getrennt" },
+            { "flag": "pruefung.kupfer.geklebt" },
+            { "flag": "pruefung.bestanden" }
+          ]
+        }
+      },
+      "drives": [
+        { "do": "light", "light": "sonne", "ms": 2500, "offMs": 6000 },
+        { "do": "light", "light": "himmel-tag", "ms": 2500, "offMs": 6000 },
+        { "do": "light", "light": "abendrot", "ms": 2500, "offMs": 6000 },
+        { "do": "light", "light": "fleckschein", "ms": 2500, "offMs": 6000 },
+        { "do": "light", "light": "tischschein", "ms": 2500, "offMs": 6000 },
+        { "do": "light", "light": "metalle-sonne", "ms": 2500, "offMs": 6000 },
+        { "do": "light", "light": "regal-links", "ms": 2500, "offMs": 6000 },
+        { "do": "light", "light": "regal-rechts", "ms": 2500, "offMs": 6000 },
+        { "do": "light", "light": "gestuehl", "ms": 2500, "offMs": 6000 },
+        { "do": "light", "light": "gestuehl-sonne", "ms": 2500, "offMs": 6000 }
+      ]
+    },
+    "stand-2": {
+      "when": {
+        "all": [
+          { "any": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+          {
+            "not": {
+              "any": [
+                { "all": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+                { "flag": "pruefung.kupfer.geklebt" },
+                { "flag": "pruefung.bestanden" }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        { "do": "light", "light": "sonne-2", "ms": 6000, "offMs": 6000 },
+        { "do": "light", "light": "himmel-tag-2", "ms": 6000, "offMs": 6000 },
+        { "do": "light", "light": "abendrot-2", "ms": 6000, "offMs": 6000 },
+        { "do": "light", "light": "fleckschein-2", "ms": 6000, "offMs": 6000 },
+        { "do": "light", "light": "tischschein-2", "ms": 6000, "offMs": 6000 },
+        { "do": "light", "light": "metalle-sonne-2", "ms": 6000, "offMs": 6000 },
+        { "do": "light", "light": "gesicht-pruefer-2", "ms": 6000, "offMs": 6000 },
+        { "do": "light", "light": "regal-links-2", "ms": 6000, "offMs": 6000 },
+        { "do": "light", "light": "regal-rechts-2", "ms": 6000, "offMs": 6000 },
+        { "do": "light", "light": "gestuehl-2", "ms": 6000, "offMs": 6000 },
+        { "do": "light", "light": "gestuehl-sonne-2", "ms": 6000, "offMs": 6000 }
+      ]
+    },
+    "stand-3": {
+      "when": {
+        "all": [
+          { "flag": "pruefung.kupfer.getrennt" },
+          { "flag": "pruefung.zinn.getrennt" },
+          { "not": { "any": [ { "flag": "pruefung.kupfer.geklebt" }, { "flag": "pruefung.bestanden" } ] } }
+        ]
+      },
+      "drives": [ { "do": "light", "light": "sonne-3", "ms": 6000, "offMs": 9000 } ]
+    },
+    "stand-4": {
+      "when": { "all": [ { "flag": "pruefung.kupfer.geklebt" }, { "not": { "flag": "pruefung.bestanden" } } ] },
+      "drives": [ { "do": "light", "light": "sonne-4", "ms": 9000, "offMs": 3000 } ]
+    },
+    "stand-3-oder-4": {
+      "when": {
+        "all": [
+          {
+            "any": [
+              { "all": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+              { "flag": "pruefung.kupfer.geklebt" }
+            ]
+          },
+          { "not": { "flag": "pruefung.bestanden" } }
+        ]
+      },
+      "drives": [
+        { "do": "light", "light": "himmel-tag-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "abendrot-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "fleckschein-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "tischschein-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "metalle-sonne-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "gesicht-pruefer-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "gesicht-gutta-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "regal-links-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "regal-rechts-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "gestuehl-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "gestuehl-sonne-3", "ms": 6000, "offMs": 3000 }
+      ]
+    },
+    "bis-stand-1": {
+      "when": {
+        "not": {
+          "any": [
+            { "flag": "pruefung.kupfer.getrennt" },
+            { "flag": "pruefung.zinn.getrennt" },
+            { "flag": "pruefung.kupfer.geklebt" },
+            { "flag": "pruefung.bestanden" }
+          ]
+        }
+      },
+      "drives": [ { "do": "show", "node": "part:aussicht-tag", "fadeMs": 1570 } ]
+    },
+    "bis-stand-2": {
+      "when": {
+        "not": {
+          "any": [
+            { "all": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+            { "flag": "pruefung.kupfer.geklebt" },
+            { "flag": "pruefung.bestanden" }
+          ]
+        }
+      },
+      "drives": [ { "do": "show", "node": "part:aussicht-1", "fadeMs": 900 }, { "do": "show", "node": "part:aussicht-2", "fadeMs": 2520 } ]
+    },
+    "bis-stand-3": {
+      "when": { "not": { "any": [ { "flag": "pruefung.kupfer.geklebt" }, { "flag": "pruefung.bestanden" } ] } },
+      "drives": [ { "do": "show", "node": "part:aussicht-3", "fadeMs": 1280 }, { "do": "show", "node": "part:aussicht-4", "fadeMs": 3570 } ]
+    },
+    "sinkt-2": {
+      "when": {
+        "any": [
+          { "flag": "pruefung.kupfer.getrennt" },
+          { "flag": "pruefung.zinn.getrennt" },
+          { "flag": "pruefung.kupfer.geklebt" },
+          { "flag": "pruefung.bestanden" }
+        ]
+      },
+      "drives": [ { "do": "pose", "motion": "himmel-sinkt-2" }, { "do": "pose", "motion": "sonne-sinkt-2" } ]
+    },
+    "sinkt-3": {
+      "when": {
+        "any": [
+          { "all": [ { "flag": "pruefung.kupfer.getrennt" }, { "flag": "pruefung.zinn.getrennt" } ] },
+          { "flag": "pruefung.kupfer.geklebt" },
+          { "flag": "pruefung.bestanden" }
+        ]
+      },
+      "drives": [ { "do": "pose", "motion": "himmel-sinkt-3" }, { "do": "pose", "motion": "sonne-sinkt-3" } ]
+    },
+    "sinkt-4": {
+      "when": { "any": [ { "flag": "pruefung.kupfer.geklebt" }, { "flag": "pruefung.bestanden" } ] },
+      "drives": [ { "do": "pose", "motion": "himmel-sinkt-4" }, { "do": "pose", "motion": "sonne-sinkt-4" } ]
+    }
   }
 }

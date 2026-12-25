@@ -59,8 +59,8 @@ export type FigureLights = {
   follow(room: string, options?: { snap?: boolean }): void;
   /** Die Fahrt ist vorbei, alles steht in diesem Raum. */
   arrive(room: string): void;
-  /** Neues Ziel einer Lampe in Weltachsen, gilt ab dem nächsten `update`. Hat die Gruppe sie nicht, geschieht nichts. */
-  aim(room: string, name: string, target: Vector3): void;
+  /** Neues Ziel und auf Wunsch neuer Ort einer Lampe in Weltachsen, gilt ab dem nächsten `update`. Hat die Gruppe sie nicht, geschieht nichts. */
+  aim(room: string, name: string, target: Vector3, position?: Vector3): void;
   /** Auf dem Platz der Lampe `before` sitzt ab jetzt eine andere, Werte in Weltachsen. Hat die Gruppe sie nicht, geschieht nichts. */
   seat(room: string, before: string, values: SlotValues): void;
   update(dtSec: number): void;
@@ -122,10 +122,11 @@ export function createFigureLights(stage: Stage, plan: SlotPlan, values: Readonl
       apply();
       if (!sides.includes(room)) reflect(room);
     },
-    aim(room, name, target) {
+    aim(room, name, target, position) {
       const seat = get(room).slots.find((s) => s.name === name);
       if (!seat) return;
       seat.target.copy(target);
+      if (position) seat.position.copy(position);
       if (room === home) turned = true;
     },
     seat(room, before, next) {
