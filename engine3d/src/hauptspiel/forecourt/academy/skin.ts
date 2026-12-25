@@ -44,13 +44,13 @@ export const around = ([cx, , cz]: V3): Lay => (corners, normal) => {
 export function clad(source: BufferGeometry, color: string, lay: Lay, roof = false): BufferGeometry {
   const skin = SKINS[color], g = dress(source, color, skin ? WALL + STEP * (roof ? skin.roof : skin.wall) : SOLID, skin?.haze ?? 0);
   if (!skin) return g;
+  // Die Giebelwand unter dem Dach ist gemauert.
+  const gable = (m: Vector3) => roof && skin.roof === LAYER.schiefer && lay === flat && Math.abs(m.y) < 0.05;
   const { position, look } = g.attributes, spots: Spots = [new Vector3(), new Vector3(), new Vector3()], a = new Vector3(), n = new Vector3();
   for (let i = 0; i < position!.count; i += 3) {
     spots.forEach((p, k) => p.fromBufferAttribute(position!, i + k));
     n.subVectors(spots[1], spots[0]).cross(a.subVectors(spots[2], spots[0])).normalize();
-    // Die Giebelwand unter dem Dach ist gemauert.
-    const gable = roof && skin.roof === LAYER.schiefer && lay === flat && Math.abs(n.y) < 0.05;
-    lay(spots, n).forEach(([u, v], k) => { look!.setZ(i + k, u); look!.setW(i + k, v); if (gable) look!.setX(i + k, WALL + STEP * LAYER.quader); });
+    lay(spots, n).forEach(([u, v], k) => { look!.setZ(i + k, u); look!.setW(i + k, v); if (gable(n)) look!.setX(i + k, WALL + STEP * LAYER.quader); });
   }
   return g;
 }

@@ -2,6 +2,7 @@
 // `vorplatz` und ist mit ihm zu sehen. Entwurf für das Urteil über die Eröffnung: Sobald Räume Himmel, Weite und Gras als
 // Daten kennen, entfällt dieser Ordner.
 import { Color, DirectionalLight, HemisphereLight, Mesh, PointLight, Vector3, type Material } from "three/webgpu";
+import { anisotropy } from "../../materials/filter.ts";
 import { inRoom, type SceneCamera } from "../../features/director/scene.ts";
 import type { StageRoom } from "../../world/stageTypes.ts";
 import type { WorldContext } from "../../world/context.ts";
@@ -81,11 +82,15 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
   lantern?.traverse((o) => { o.userData.glow = 1.6; });
   ctx.scene.background = dusk.set(0x120b10);
 
+  // Die Karten folgen der Einstellung „Anisotrope Filterung“. three liest sie erst mit einer neuen Fassung der Karte wieder, ohne neues Programm.
+  const filtered = [clouds, maps.crumb, maps.yard, maps.prints, maps.courses, maps.face];
+  const sharpen = () => { for (const map of filtered) if (map.anisotropy !== anisotropy.value) { map.anisotropy = anisotropy.value; map.needsUpdate = true; } };
   const reach = () => { const want = stage.active.id === ROOM ? FAR : NEAR_FAR; if (want === far) return; far = camera.far = want; camera.updateProjectionMatrix(); };
   const scene: Forecourt = {
     open: 1, ember: 1, material,
     update(dt) {
       reach();
+      sharpen();
       if (stage.active.id !== ROOM) return;
       air.before.value = time;
       air.time.value = time += dt;

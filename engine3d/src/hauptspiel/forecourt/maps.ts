@@ -43,6 +43,6 @@ export function cloudMap(): DataTexture {
   const map = new DataTexture(data, CLOUD, CLOUD, RGBAFormat);
   map.wrapS = map.wrapT = RepeatWrapping;
   map.magFilter = LinearFilter; map.minFilter = LinearMipmapLinearFilter;
-  map.generateMipmaps = true; map.needsUpdate = true;
+  map.generateMipmaps = true; map.anisotropy = 8; map.needsUpdate = true;
   return map;
 }

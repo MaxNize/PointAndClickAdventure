@@ -135,6 +135,8 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 
 **Zaun und Laternen** (`forecourt/craft.ts`): Holz mit Maserung und Rissen, Gusseisen mit Narben und Rost, Glas mit Flamme. Holz und Eisen sind zwei weitere Lagen derselben Musterkarte, zehnmal feiner aufgelegt. `made()` färbt ein Bauteil. Wird ihm der Ort einer Flamme genannt, leuchtet sie es an, je näher, desto heller.
 
+**Schärfe:** Die Karten der Kulisse folgen der Einstellung „Anisotrope Filterung“, auch im laufenden Spiel. Alle Ableitungen in `land.ts` rechnen mit `fineness` aus `src/materials/filter.ts`, sonst nähme FSR eine zu grobe Stufe. Nah an der Kamera ist die Karte des Platzes zu grob, dort bricht die Krume ihre Kanten auf (`soil/node.ts`).
+
 **Boden** (`forecourt/soil/`): Die Sonne steht still, deshalb ist ihr Streiflicht samt Schatten jedes Steinchens in Karten eingerechnet (`fields.ts`, `raking`). Alle Karten entstehen beim Laden, in der Fahrt nichts mehr. Sie fragen Hunderttausende Punkte ab: Je Punkt keine Listen oder Objekte anlegen, und nur prüfen, was in Reichweite liegt (`wayAt`, `besideTrail`).
 
 | Datei | Inhalt |

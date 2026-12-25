@@ -1,6 +1,7 @@
 // Ein Material für Boden, Himmel, Kulisse und Platzhalter. Die Art steht je Ecke (shapes.ts), so bleibt es bei einem Programm.
 import { MeshBasicNodeMaterial, type Node, type Texture } from "three/webgpu";
 import { attribute, dFdx, dFdy, Fn, If, int, mix, normalWorld, positionWorld, pow, saturate, smoothstep, texture, vec2, vec3 } from "three/tsl";
+import { fineness } from "../../materials/filter.ts";
 import { STEP } from "./academy/skin.ts";
 import { WEST, type Wall } from "./academy/wall.ts";
 import { CRAFT, type Craft } from "./craft.ts";
@@ -16,9 +17,9 @@ export function landMaterial(air: Air, shade: Shade, soil: Soil, wall: Wall, cra
   m.name = "aussen";
   m.colorNode = Fn(() => {
     const place = as<V3>(positionWorld).toVar(), way = as<V3>(place.sub(air.eye).normalize()).toVar(), result = vec3(0).toVar(), toward = as<F>(saturate(way.dot(air.sun))).toVar();
-    // Ableitungen stehen vor den Zweigen, WGSL verbietet sie darin.
-    const at = as<V2>(place.xz).toVar(), dx = dFdx(at).toVar(), dy = dFdy(at).toVar(), side = dFdx(place.xy).toVar(), rise = dFdy(place.xy).toVar(), across = as<V3>(vec3(dx.x, side.y, dx.y)), down = as<V3>(vec3(dy.x, rise.y, dy.y)), light = as<F>(shade.node).toVar();
-    const lay = as<V2>(look.zw).toVar(), layX = as<V2>(dFdx(lay)).toVar(), layY = as<V2>(dFdy(lay)).toVar();
+    // Ableitungen stehen vor den Zweigen, WGSL verbietet sie darin. `fineness`: Bei FSR zählt die Größe des ausgegebenen Bildpunkts.
+    const at = as<V2>(place.xz).toVar(), dx = as<V2>(dFdx(at).mul(fineness)).toVar(), dy = as<V2>(dFdy(at).mul(fineness)).toVar(), side = as<V2>(dFdx(place.xy).mul(fineness)).toVar(), rise = as<V2>(dFdy(place.xy).mul(fineness)).toVar(), across = as<V3>(vec3(dx.x, side.y, dx.y)), down = as<V3>(vec3(dy.x, rise.y, dy.y)), light = as<F>(shade.node).toVar();
+    const lay = as<V2>(look.zw).toVar(), layX = as<V2>(dFdx(lay).mul(fineness)).toVar(), layY = as<V2>(dFdy(lay).mul(fineness)).toVar();
     const smoky = as<Node<"bool">>(look.x.greaterThan(0.4).and(look.x.lessThan(0.7)));
     If(look.x.greaterThan(1.5).or(smoky), () => {
       result.assign(air.sky(way));
