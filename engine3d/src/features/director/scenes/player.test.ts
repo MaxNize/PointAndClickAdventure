@@ -76,6 +76,16 @@ test("FA-E-41: vor einer Fahrt durch eine Tür ist die Szene schon beim Losfahre
   assert.deepEqual([game.marks(), game.ui()], [[], true]);
 });
 
+for (const [how, door] of [["durch eine Tür", true], ["ohne Tür", false]] as const) test(`FA-E-41: wechselt der Raum ${how}, während nur noch das Bild der Szene steht, kommen Knöpfe und Inventar wieder`, (t) => {
+  const game = playScenes(t, { hof: { fahrt: cutscene({ ui: false }) }, cutscenes: { fahrt: [wait(2)] } });
+  game.begin(run("fahrt"), wait(0.1), ...(door ? [] : [{ type: "changeRoom", room: STUBE, spawn: "angekommen" }]));
+  game.wait(2.05);
+  assert.deepEqual([game.runtime.state.cutscenes.length, game.ui()], [0, false]);
+  if (door) for (const phase of ["start", "threshold", "end"] as const) game.events.emit("transit", { phase, from: HOF, to: STUBE });
+  game.wait(3);
+  assert.deepEqual([game.stage.active.id, game.ui()], [door ? HOF : STUBE, true]);
+});
+
 test("FA-E-41: nach zehn Minuten Pause vor einem Raumwechsel ist der Kern der Szene im neuen Raum nicht voraus", (t) => {
   const game = playScenes(t, {
     stube: { ankunft: cutscene({ shots: [{ path: "standard" }] }) },
