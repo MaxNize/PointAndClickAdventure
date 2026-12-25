@@ -17,7 +17,10 @@ export type Extras = {
    * Beginn der Schattenkarte eines Kegels (m ab Lampe). Steht die Lampe weit weg, gehört er dicht vor das erste Teil, das
    * Schatten wirft: Die Tiefe wird sonst so grob, dass Schatten sich ablösen und gemustert sind.
    */ near?: number;
+  /** Übergabe (`gives` in szenen.json), an der die Lampe hängt (carried.ts) */ carried?: string | Carried;
 };
+/** Versatz in Metern vom Gegenstand aus, `ahead` in Blickrichtung dessen, der ihn hält */
+export type Carried = { give: string; ahead?: number; up?: number };
 const extras = (spec: LightSpec) => spec as LightSpec & Extras;
 /** Name der Lampe, deren Öffnung sich diese teilt (`with`) */
 export const partnerOf = (spec: LightSpec): string | undefined => extras(spec).with;
@@ -29,7 +32,11 @@ export const seatOf = (spec: object): string | undefined => (spec as Extras).sea
 export const hostOf = (spec: LightSpec): string | undefined => partnerOf(spec) ?? seatOf(spec);
 export const shaftOf = (spec: LightSpec): number => extras(spec).shaft ?? 1;
 export const boxOf = (spec: LightSpec): number => extras(spec).box ?? 6.2;
-export const nearOf = (spec: LightSpec): number => extras(spec).near ?? 0.5;
+/** Übergabe, mit der diese Lampe wandert */
+export const carriedOf = (spec: LightSpec): Carried | undefined => { const { carried } = extras(spec); return typeof carried === "string" ? { give: carried } : carried; };
+/** Wer eine Lampe trägt, hat den Kopf nur 0,3 bis 0,4 m daneben. Mit 0,5 fehlte sein Schatten. */
+const CARRIED_NEAR = 0.2;
+export const nearOf = (spec: LightSpec): number => extras(spec).near ?? (carriedOf(spec) === undefined ? 0.5 : CARRIED_NEAR);
 
 const placed = (light: Light, { position, target }: Light): Light & Pick<Extras, "stand"> => (light.position ? { ...light, stand: true } : { ...light, position, target });
 /** Setzt für jede Lampe mit `with` ohne eigenen Ort den der anderen ein, damit der Rechenschritt sie wie jede andere behandelt. */

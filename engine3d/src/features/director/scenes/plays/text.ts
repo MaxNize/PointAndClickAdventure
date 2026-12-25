@@ -13,7 +13,7 @@ export type TextView = { draw(state: TextState): void; remove(soft: boolean): vo
 /** Stand der Schrift, `undefined`, solange nichts zu sehen ist */
 export function textAt({ at, until = Infinity, line = true }: Pick<PlayOf<"text">, "at" | "until" | "line">, t: number): TextState | undefined {
   const from = Math.max(0, Math.min(...at) - (line ? LEAD : 0)), rise = (start: number) => MathUtils.smoothstep(t, start, start + RISE);
-  if (t < from || t >= until) return undefined;
+  if (t < from || (t >= until && until !== Infinity)) return undefined;
   return { share: MathUtils.smoothstep(t, from, from + FADE_IN) * (until === Infinity ? 1 : 1 - MathUtils.smoothstep(t, until - FADE_OUT, until)), line: rise(from), lines: at.map(rise) };
 }
 

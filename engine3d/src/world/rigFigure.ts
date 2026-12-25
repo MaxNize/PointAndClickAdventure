@@ -18,7 +18,7 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
   const root = clone(asset.root);
   shareSkeletons(root);
   const rig = createCharacterRig(root, asset.clips, spec, { plant: true, calm: calmMotion }), names = new Set(asset.clips.map((c) => c.name));
-  const walk = asset.clips.find((c) => c.name === "walk");
+  const walk = asset.clips.find((c) => c.name === "walk"), backward = new Set(asset.clips.filter((c) => (c.userData.stride as number | undefined ?? 0) < 0).map((c) => c.name));
   root.updateMatrixWorld(true);
   let bubble = spec.height;
   root.traverse((o) => { if (o.userData.name === "anchor:sprechblase") bubble = o.getWorldPosition(new Vector3()).y; });
@@ -35,6 +35,7 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
     setClips(next) { clips = next; },
     lookAt: (at) => rig.lookAt(at),
     clipAt(clip) { const now = rig.playing; return names.has(clip) ? { on: now?.clip === clip, time: now?.clip === clip ? now.time : 0 } : undefined; },
+    get backwards() { return backward.has(loop("idle")); },
     reach(at) { waiting = { at: at.clone(), left: 0.8 }; },
     settle,
     sync: (state, snap) => rig.liquids.sync(state, snap),

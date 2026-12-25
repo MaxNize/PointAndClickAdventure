@@ -4,6 +4,7 @@
 import type { Portions } from "../../world/context.ts";
 import type { RoomDrives } from "../../world/drives.ts";
 import { lampLevel } from "./levels.ts";
+import { carriedOf } from "./shared.ts";
 import type { RoomLight } from "./values.ts";
 
 /** Ab dieser Änderung einer Lampe (1 = ganz an) lohnt eine neue Aufnahme */
@@ -33,10 +34,10 @@ export type Mirrors = {
   pause(on: boolean): void;
 };
 
-/** Was man einem Raum an Licht ansieht, als Zahlen von 0 bis 1. Flackern zählt nicht. */
+/** Was man einem Raum an Licht ansieht, als Zahlen von 0 bis 1. Flackern zählt nicht, ebenso wenig, was jemand trägt: In der Aufnahme fehlt es (shoot.ts). */
 export function lookOf({ values, drives }: Pick<MirrorRoom, "values" | "drives">): number[] {
   const steady = { lightLevel: (name: string) => drives.lightLevel(name, true) };
-  return [...values.lights.map((l) => lampLevel(values, steady, l)), ...drives.shown.values()];
+  return [...values.lights.filter((l) => carriedOf(l) === undefined).map((l) => lampLevel(values, steady, l)), ...drives.shown.values()];
 }
 const apart = (a: readonly number[], b: readonly number[]) => (a.length !== b.length ? 1 : a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i]!)), 0));
 

@@ -14,13 +14,13 @@ import { createTurns, type Part } from "./turns.ts";
 /** So lange (ms) darf zwischen zwei Szenen nichts laufen, ohne dass die Kamera heimkehrt */
 const PAUSE = 250;
 
-export type PlayerContext = Pick<WorldContext, "host" | "stage" | "events" | "actor">;
+export type PlayerContext = Pick<WorldContext, "host" | "stage" | "events" | "actor" | "camera">;
 export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void };
-/** Knöpfe und Inventar, Sprechblasen bleiben (ui/game3d.css) */
-const showUi = (on: boolean) => { globalThis.document?.documentElement?.toggleAttribute("data-scene-no-ui", !on); };
+/** Knöpfe und Inventar, Sprechblasen bleiben. `last`: Endet das Spiel in dieser Szene, bleibt ihr Bild frei, von der Endkarte kommt nur der Knopf (ui/game3d.css). */
+const showUi = (on: boolean, last = false) => { const root = globalThis.document?.documentElement; root?.toggleAttribute("data-scene-no-ui", !on); root?.toggleAttribute("data-scene-stays", last); };
 
-export function createScenePlayer({ host, stage, events, actor }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer {
-  const { state } = host.runtime, turns = createTurns({ host, stage }), ride = createSceneRide(desk, () => host.clock, home, calm);
+export function createScenePlayer({ host, stage, events, actor, camera }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer {
+  const { state } = host.runtime, turns = createTurns({ host, stage }), ride = createSceneRide(desk, () => host.clock, home, calm, () => camera.aspect);
   const own = createOwnBlocks(stage, blocks), plays = createPlays({ host, stage, actor }, own);
   /** Die letzte Szene ist vorbei, ihr Bild wartet kurz auf eine nächste. */
   let left: { at: number; skipped: boolean } | undefined, stays = false;
@@ -45,7 +45,7 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
     turns.advance();
     ride.begin(part, stage.plan(part.room), joins);
     left = undefined;
-    ui(part.scene.ui !== false);
+    ui(part.scene.ui !== false, part.scene.back === "stay");
   };
   const play = () => {
     if (turns.next?.room === stage.active.id) start();
