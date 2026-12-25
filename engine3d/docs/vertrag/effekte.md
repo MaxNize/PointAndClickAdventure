@@ -60,7 +60,7 @@ Eine neue Stimmung ist ein Eintrag, kein Code:
 { "schemaVersion": 1, "floor": { "polish": 0.85, "reflect": "alles", "wet": {
   "when": { "not": { "flag": "tag.abend" } },
   "dry": { "when": { "not": { "flag": "korridor.betreten" } }, "area": [[1480, 860], [2060, 860], [2060, 1500], [1480, 1500]] },
-  "mop": { "actor": "domus-lignum-hausmeister", "node": "anchor:mopp", "width": 0.36 },
+  "mop": { "actor": "domus-lignum-hausmeister", "node": "anchor:mopp", "width": 0.44 },
   "prints": 40
 } } }
 ```

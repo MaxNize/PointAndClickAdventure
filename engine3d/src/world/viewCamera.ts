@@ -28,13 +28,16 @@ export function arrivalGoal(frame: RoomFrame, view: StandardView, { cameras: { e
 export const fovFor = (aspect: number, fov: number) =>
   Math.max(fov, 2 * Math.atan((Math.tan((fov * Math.PI) / 360) * ASPECT) / aspect) * MathUtils.RAD2DEG);
 
+/** So weit (Grad) hebt sich der Blick in einem schmalen Fenster, siehe `lifted` */
+export const liftOf = (aspect: number, fov: number) => (fovFor(aspect, fov) - fov) / 2;
+
 /**
  * Schmaler als 16:9 zeigt das Bild mehr Höhe. Der Boden endet aber kurz unter dem Bild, deshalb hebt sich der Blick, bis der
- * untere Rand liegt wie bei 16:9, und der Gewinn geht an die Decke. Nur für die Standardansicht: In Gesprächen rutschten sonst
+ * untere Rand liegt wie bei 16:9, und der Gewinn geht an die Decke. Nur für die Standardansicht und `einfahrt`: In Gesprächen rutschten sonst
  * die Gesichter nach unten, und der Vergleich braucht genau die Ansicht der Zeichnung.
  */
 export function lifted(goal: CameraGoal, aspect: number): CameraGoal {
-  const lift = ((fovFor(aspect, goal.fov) - goal.fov) / 2) * MathUtils.DEG2RAD;
+  const lift = liftOf(aspect, goal.fov) * MathUtils.DEG2RAD;
   if (lift < 1e-6) return goal;
   const look = goal.target.clone().sub(goal.position), flat = Math.hypot(look.x, look.z), pitch = Math.atan2(look.y, flat) + lift, reach = look.length();
   look.set((look.x / flat) * Math.cos(pitch), Math.sin(pitch), (look.z / flat) * Math.cos(pitch)).multiplyScalar(reach);

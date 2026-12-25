@@ -11,7 +11,8 @@ import { yawTo } from "./follow.ts";
 import { doorBetween } from "./doors.ts";
 import { approach, walkTo } from "./doorWait.ts";
 import type { Stage, StageRoom } from "./stage.ts";
-import { homeward, planTransit, type TransitPlan } from "./transitPath.ts";
+import { createRoute, type Route } from "./reroute.ts";
+import { homeward } from "./transitPath.ts";
 import { applyFov, arrivalGoal, lifted, standardGoal, type CameraGoal, type ViewCamera } from "./viewCamera.ts";
 
 export type Transit = {
@@ -38,9 +39,6 @@ export type DoorRide = Transit & {
 
 export type TransitDeps = { host: RuntimeHost; stage: Stage; actors: Actors; camera: PerspectiveCamera; view: ViewCamera; events: EventBus<SceneEvents>; /** Lässt sich der Raum schon zeigen (warmup.ts)? */ ready(room: string): boolean };
 
-/** Wo die sichtbaren Figuren eines Raums gerade stehen */
-const figuresIn = ({ id, def }: StageRoom, actors: Actors) =>
-  (def.characters ?? []).map((c) => actors.view(`figur-${c.character}`, id)).filter((v) => v?.root.visible).map((v) => v!.root.position.clone());
 
 /** Wo man in einem Raum anpackt. Schmale Dinge in Augenhöhe, denen die Kamera ausweicht wie den Figuren. */
 const gripsIn = ({ world, node }: StageRoom) =>
@@ -54,7 +52,7 @@ function looseView(camera: PerspectiveCamera, base: CameraGoal): CameraGoal | un
 }
 
 export function createTransit({ host, stage, actors, camera, view, events, ready }: TransitDeps): DoorRide {
-  let run: { from: string; to: string; door: string; plan: TransitPlan; loose: CameraGoal | undefined; t: number; speed: number; passed: boolean; release(): void } | undefined;
+  let run: { from: string; to: string; door: string; route: Route; loose: CameraGoal | undefined; t: number; speed: number; passed: boolean; release(): void } | undefined;
   let wait: { from: string; to: string; speed: number; walk(dtSec: number): void; release(): void } | undefined;
   const player = actors.view(PLAYER)!;
 
@@ -89,13 +87,13 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
     const door = doorBetween(stage.worlds, from, to);
     if (!door) throw new Error(`transit.door-missing: Zwischen „${from}“ und „${to}“ gibt es keine Tür`);
     const viewFrom = lifted(standardGoal(old.frame, old.view, old.frame.toPlan(player.root.position)), camera.aspect), loose = looseView(camera, viewFrom);
-    const plan = planTransit({
+    const route = createRoute({
       door, from, viewTo, viewFrom,
       approach: approach(old, door.asset, player.root.position), end: next.frame.toWorld([state.player.x, state.player.y]),
-      hall: stage.room(door.back).frame, figures: [old, next].flatMap((r) => figuresIn(r, actors)), posts: [old, next].flatMap(gripsIn),
-    });
+      hall: stage.room(door.back).frame, posts: [old, next].flatMap(gripsIn),
+    }, [old, next], actors, state.cutscenes);
     run?.release();
-    run = { from, to, door: door.asset, plan, loose, t: 0, speed, passed: false, release };
+    run = { from, to, door: door.asset, route, loose, t: 0, speed, passed: false, release };
     view.snap(lifted(standardGoal(next.frame, next.view, at), camera.aspect));
     player.lookAt(undefined);
     events.emit("transit", { phase: "start", from, to });
@@ -117,7 +115,8 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
     update(dt) {
       if (wait) { if (ready(wait.to)) go(); else wait.walk(dt * wait.speed); }
       if (!run) return;
-      const { plan, from, to, door } = run;
+      run.route.check(run.t);
+      const { from, to, door, route: { plan } } = run;
       run.t += dt * run.speed;
       const { t } = run, { position, direction, moving } = plan.walker(t);
       player.place({ position, yaw: yawTo(direction.x, direction.z), moving });
@@ -146,7 +145,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
     },
     applyCamera() {
       if (!run) return;
-      const { position, target, fov } = homeward(run.loose, run.plan.camera(run.t), run.t);
+      const { position, target, fov } = homeward(run.loose, run.route.plan.camera(run.t), run.t);
       camera.position.copy(position);
       camera.lookAt(target);
       applyFov(camera, fov);
