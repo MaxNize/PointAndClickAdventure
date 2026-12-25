@@ -1,4 +1,57 @@
-import { importedFigure } from "../kit/import/figure.ts";
+// Der Hausmeister im neuen Stil (docs/figuren-neuer-stil.md). Entwurf, Skelett, Maße und Bewegungen sind die der Lieferung (quelle/), der
+// Mopp mit seinen Ketten und Clips kommt weiter aus mopp.ts. Neu gebaut sind Kleidung, Schürze, Haar, Bart, Hände, Schuhe und Kleinteile.
+// Ein Ziel mit Lächeln der Augen (kit/figur/smile.ts) hat er nicht: Der Schritt entfällt hier.
+import { defineAsset } from "../kit/index.ts";
+import { addData } from "../kit/figur/data.ts";
+import { counted, thinned } from "../kit/figur/density.ts";
+import { fineOf, limitFor, type Detail } from "../kit/figur/limits.ts";
+import { assemble } from "../kit/import/assemble.ts";
+import { addAnchors, bindFigure, type NetLook } from "../kit/import/bind.ts";
+import { readAdopted } from "../kit/import/delivery.ts";
+import { planFigure } from "../kit/import/figure.ts";
+import { occlusion } from "../kit/import/occlusion.ts";
+import { FIGURE_GLOW } from "../../src/materials/names.ts";
+import { PLAN } from "./density.ts";
 import { withMop } from "./mopp.ts";
+import { freshParts } from "./parts.ts";
 
-export default await importedFigure("domus-lignum-hausmeister", { extend: withMop });
+/** Leuchtfarbe, vorläufig. Sie steht nur hier und als `soul` in world3d/figuren/domus-lignum-hausmeister.json. */
+const SOUL = "#f2b632", ID = "domus-lignum-hausmeister";
+type Look = NetLook & { parts: readonly string[]; stoff?: string };
+/** Neue Netze: je Stofffamilie eines. Züge im Gesicht und Augen bleiben die Netze der Lieferung. */
+const NETS: readonly Look[] = [
+  { name: "haar", material: "figur-haar", dark: "figur", parts: ["haar", "bart"], stoff: "haar-domus" },
+  { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut", "unterarm"], stoff: "hand-domus" },
+  { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["hemd"], stoff: "hemd-domus" },
+  { name: "weste", material: "figur-stoff", dark: "figur", parts: ["weste"], stoff: "weste-domus" },
+  { name: "schuerze", material: "figur-stoff", dark: "figur", parts: ["schoss", "schossfutter", "latz", "band", "schlaufe"], stoff: "schuerze-domus" },
+  { name: "hose", material: "figur-stoff", dark: "figur", parts: ["hose"], stoff: "arbeitstuch-domus" },
+  { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle"], stoff: "leder-domus" },
+  { name: "garn", material: "figur-stoff", dark: "figur-hell", parts: ["mopp-fransen", "senkel"], stoff: "garn-domus" },
+  { name: "holz", material: "figur-stoff", dark: "figur-hell", parts: ["holz", "knoepfe"], stoff: "holz-domus" },
+  { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["mopp-klemme", "eisen", "oesen", "messing", "plakette"], stoff: "eisen-domus" },
+  { name: "schluessel-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, darkGlow: 0.6, color: SOUL, own: true, glow: 0.25, castShadow: false, parts: ["schluessel"] },
+];
+
+const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
+const { source, nets, anchors } = await planFigure(delivery, changes, withMop), parts = freshParts(source);
+const kept: Look[] = nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n)) }));
+const free = new Set(["schluessel", ...nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);
+/** Alle Teile, gekürzt auf diese Fassung */
+export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
+export const domus = (detail: Detail) => defineAsset({
+  id: detail === "fein" ? fineOf(ID) : ID,
+  budget: { triangles: limitFor(PLAN.role, detail), size: [0.5, 1.65, 0.4] },
+  async build(kit) {
+    kit.ambient(false); // steht schon in A
+    const slims = await thinParts(detail);
+    counted(PLAN, slims.values(), detail);
+    const make = (net: Look) => { const own = net.parts.map((n) => slims.get(n)!), geometry = assemble(net, own, shade); addData(geometry, own); return { net, geometry }; };
+    const figure = bindFigure(kit, source, [...kept, ...NETS].map(make));
+    figure.traverse((o) => { const stoff = NETS.find((n) => n.name === o.name)?.stoff ?? (o.name === "gesicht" ? "haut-domus" : undefined); if (stoff) o.userData.stoff = stoff; });
+    addAnchors(kit, source.bones, (delivery.figure.height as number) + 0.08, anchors);
+    return figure;
+  },
+  clips: () => source.clips,
+});
+export default domus("normal");
