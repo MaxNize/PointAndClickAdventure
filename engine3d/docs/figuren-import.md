@@ -1,19 +1,20 @@
 # Gelieferte Figur übernehmen
 
-Der Regelfall für neue Figuren: Eine Figur kommt fertig als Ordner oder ZIP mit `<id>.glb`, `figur.json`, `materialien.json` und `steckbrief.json`.
+Der Regelfall für neue Figuren: Eine Figur kommt fertig als Ordner oder ZIP mit `<id>.glb`, `figur.json`, `materialien.json` und `steckbrief.json`. Eine [feine Fassung](#zwei-fassungen) `<id>-fein.glb` ist freiwillig.
 
 ```
-npm run figur -- <ordner|zip> [id …] [--alle] [--nur-pruefen] [--bericht]
+npm run figur -- <ordner|zip> [id …] [--alle] [--nur-pruefen] [--bericht] [--ohne-fein]
 npm run check -- assets figuren
 npm run shot -- --scene viewer --query "scene=figur&figur=<id>" --view all --size 760x1280
 ```
 
-Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt er „neu“, „gleich“ oder „geändert“, bei „geändert“ auch, was. Der letzte Befehl zeigt die Lieferung neben unserer Fassung, farbig und dunkel in drei Stufen, im Licht der Werkstatt.
+Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt er „neu“, „gleich“ oder „geändert“, bei „geändert“ auch, was, und wie viele [Dreiecke](vertrag/figur.md#dreiecke-und-rolle) sie hat und haben darf. Der letzte Befehl zeigt die Lieferung neben unserer Fassung, farbig und dunkel in drei Stufen, im Licht der Werkstatt.
 
 | Entsteht | |
 |---|---|
-| `assets-src/<id>/quelle/` | die vier Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab. Was du in `HERKUNFT.md` ergänzt, etwa wer die Figur gemacht hat, bleibt bei neuen Lieferungen stehen |
+| `assets-src/<id>/quelle/` | die gelieferten Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab. Was du in `HERKUNFT.md` ergänzt, etwa wer die Figur gemacht hat, bleibt bei neuen Lieferungen stehen |
 | `assets-src/<id>/index.ts` | eine Zeile. Steht schon eine da, bleibt sie, auch mit `extend` |
+| `assets-src/<id>-fein/index.ts` | nur mit feiner Fassung: eine Zeile, die sie aus derselben `quelle/` baut, mit demselben `extend`. Die schreibt jeder Lauf |
 | `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Das ist die Quelle, das Spiel bekommt eine geprüfte Kopie. Jeder Lauf schreibt sie neu und nennt, was er überschreibt. Änderungen gehören in `anpassung.json` |
 | `world3d/figuren/<id>.json` | Angaben für die Laufzeit. `soul` ist die Leuchtfarbe, `maxWidth` ist nachgemessen |
 
@@ -60,9 +61,12 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 
 | Code | Bedeutung |
 |---|---|
-| `figure.source-missing`, `figure.source-invalid` | Datei fehlt, liegt in der ZIP-Datei zweimal, ihr Inhalt passt nicht zum Schema, oder die GLB verweist auf andere Dateien statt alles einzubetten. Auch, wenn in `HERKUNFT.md` Datum oder Summen fehlen |
+| `figure.source-missing`, `figure.source-invalid` | Datei fehlt, darunter eine feine Fassung, die das Projekt schon hat, liegt in der ZIP-Datei zweimal, ihr Inhalt passt nicht zum Schema, oder die GLB verweist auf andere Dateien statt alles einzubetten. Auch, wenn in `HERKUNFT.md` Datum oder Summen fehlen oder die `id` auf `-fein` endet |
 | `figure.source-changed` | Datei in `quelle/` anders als in `HERKUNFT.md` |
-| `figure.own-asset` | `assets-src/<id>` ist ein eigenes Asset, etwa `vita`. Der Import überschreibt es nicht, mit `--alle` übergeht er es |
+| `figure.own-asset` | `assets-src/<id>` ist ein eigenes Asset, etwa `vita`. Der Import überschreibt es nicht, mit `--alle` übergeht er es. Dasselbe gilt für ein selbst gebautes `<id>-fein` |
+| `figure.fine-mismatch` | Die feine Fassung passt nicht zur normalen. Geschrieben ist dann nichts |
+| `figure.fine-missing` | Hinweis, keine Warnung: Es gibt nur die normale Fassung |
+| `figure.triangles` | Eine Fassung hat mehr Dreiecke, als ihre Rolle erlaubt. Übernommen wird sie, `check` ist damit rot |
 | `figure.role-unknown` | GLB und `materialien.json` nennen verschiedene Materialien, oder Leuchtendes hat keine Farbe |
 | `figure.part-twice` | ein Material an zwei Netzen |
 | `figure.skin-mismatch` | Gelenk fehlt, ist verschieden gebunden, oder die Ruhehaltung ist nicht die Bindehaltung |
@@ -70,7 +74,7 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 | `figure.clip-missing`, `figure.clip-length` | Der GLB fehlt ein Clip aus dem Steckbrief, oder er ist anders lang (Warnung) |
 | `figure.clip-twice` | `clips` in den Angaben nennt einen Clip, der schon in `animations.json` steht |
 | `figure.clip-times` | Warnung: Die Zeiten einer Spur springen zurück. Gehört in der Lieferung behoben |
-| `figure.import-stale` | `inhalt/` oder `reach` passt nicht zu Quelle und `anpassung.json`: von Hand geändert, oder der Import lief danach nicht |
+| `figure.import-stale` | `inhalt/` oder `reach` passt nicht zu Quelle und `anpassung.json`: von Hand geändert, oder der Import lief danach nicht. Auch, wenn die Zeile der feinen Fassung fehlt oder ein anderes `extend` nennt |
 | `figure.cloth-accept`, `figure.gait-accept` | `cloth` nimmt mehr als 2,5 cm hin, `gait.accept` mehr als 5 cm |
 | `figure.anchor-missing`, `figure.meshes` | Prüfung des Ergebnisses: Anker fehlt, mehr als 20 Netze |
 | `figure.prop-sink` | Warnung der Prüfung: Ein Teil, meist eine Requisite, steckt in einem Clip über 1 cm im Boden |
@@ -83,6 +87,20 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 | `figure.hand-busy` | Hinweis beim Import: In der Greifhand steckt eine Requisite. `reach` nur umstellen, wenn auch der Clip die andere Hand vorstreckt |
 
 **Stoff und Zöpfe** (`tools/check/cloth.ts`): `check` spielt jeden Clip mit Schwungketten ab, `idle` und `walk` auch mit schneller Wendung, und misst, wie tief Beine durch Rock, Mantel, Schürze oder Umhang treten, Arme im Stoff stecken und Zöpfe im Rumpf. Wie eine Kette geprüft wird und wie viel erlaubt ist, steht in `clothRules.json` (1 cm, beim offenen Mantelschoß 2,5 cm für das Bein). Eine Kette ohne Eintrag bricht ab (`figure.cloth-rule`). Was zu tief liegt, stellt man zuerst in `world3d/figuren/<id>.json` ein (Kapseln, `only` gilt für eine Kette). Geht es nicht, nimmt `"cloth": [{ "chain": "rock", "what": "over", "clip": "bruder-frage", "accept": 0.02, "why": "…" }]` in `anpassung.json` es hin. Einzeln: `node --import ./tools/lib/alias.mjs tools/check/cloth.ts <id> [clip]`.
+
+## Zwei Fassungen
+
+**Eine genügt.** Sie steht dann im Spiel in beiden Einstellungen, und der Lauf sagt das nur (`figure.fine-missing`). Liegt `<id>-fein.glb` daneben, übernimmt er beide und vergleicht sie vorher. Passen sie nicht zusammen, schreibt er nichts und sagt, woran es liegt (`figure.fine-mismatch`). Was gleich sein muss, steht im [Vertrag](vertrag/figur.md#normale-und-feine-fassung). Bewegungen braucht nur die normale.
+
+**Fehlt die feine in einer neuen Lieferung**, hält der Lauf an und ändert nichts, denn die alte feine passt vielleicht nicht mehr zur neuen normalen. Entweder kommt die Datei dazu, oder die feine Fassung soll weg:
+
+```
+npm run figur -- <ordner|zip> <id> --ohne-fein
+```
+
+Das übernimmt die Figur ohne feine Fassung, auch wenn eine dabei ist. Aus dem Projekt geht dann ihre Datei in `quelle/`, der Ordner `assets-src/<id>-fein/` und GLB und Bericht in `assets-out/`. Es gilt immer nur für eine einzelne Figur. Hat jemand in `<id>-fein/` selbst gebaut, bleibt der Ordner, und der Lauf bricht ab (`figure.own-asset`).
+
+**Der Figurenraum** zeigt bisher nur die normale Fassung einer Lieferung. **Kommt noch:** beide.
 
 ## Eigene Clips und Teile
 

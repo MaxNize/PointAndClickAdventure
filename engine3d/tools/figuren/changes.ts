@@ -6,7 +6,8 @@ const listed = (label: string, now: readonly string[], before: readonly string[]
   return [...(more.length ? [`${label} neu: ${more.join(", ")}`] : []), ...(less.length ? [`${label} entfallen: ${less.join(", ")}`] : [])];
 };
 const bones = (f: Imported) => f.source.bones.map((b) => b.name), clips = (f: Imported) => f.source.clips.map((c) => c.name);
-const triangles = (f: Imported) => [...f.source.parts.values()].reduce((s, p) => s + p.index.length / 3, 0);
+/** So viele hat danach auch die gebaute GLB. */
+export const triangles = (f: Pick<Imported, "source">): number => [...f.source.parts.values()].reduce((s, p) => s + p.index.length / 3, 0);
 const lengths = (f: Imported) => new Map(f.source.clips.map((c) => [c.name, c.duration.toFixed(3)]));
 
 export function changesOf(now: Imported, before: Imported): string[] {

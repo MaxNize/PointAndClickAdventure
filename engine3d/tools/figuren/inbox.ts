@@ -1,15 +1,15 @@
 // Findet die Figuren einer Lieferung: Ordner mit Unterordnern oder ZIPs je Figur, der Ordner oder das ZIP einer einzelnen Figur.
 import fs from "node:fs";
 import path from "node:path";
-import { deliveryFiles, type Files } from "../../assets-src/kit/import/delivery.ts";
+import { knownFiles, type Files } from "../../assets-src/kit/import/delivery.ts";
 import { fail } from "../../assets-src/kit/import/read.ts";
 import { readZip } from "./zip.ts";
 
 /** Name der Figur → liest ihre Dateien. */
 export type Inbox = ReadonlyMap<string, () => Files>;
 
-const fromFolder = (id: string, dir: string) => (): Files => Object.fromEntries(deliveryFiles(id).filter((n) => fs.existsSync(path.join(dir, n))).map((n) => [n, fs.readFileSync(path.join(dir, n))]));
-const fromZip = (id: string, file: string) => (): Files => readZip(fs.readFileSync(file), deliveryFiles(id));
+const fromFolder = (id: string, dir: string) => (): Files => Object.fromEntries(knownFiles(id).filter((n) => fs.existsSync(path.join(dir, n))).map((n) => [n, fs.readFileSync(path.join(dir, n))]));
+const fromZip = (id: string, file: string) => (): Files => readZip(fs.readFileSync(file), knownFiles(id));
 const isZip = (name: string) => name.toLowerCase().endsWith(".zip");
 
 export function openInbox(place: string): Inbox {

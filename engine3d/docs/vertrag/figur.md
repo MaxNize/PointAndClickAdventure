@@ -97,7 +97,9 @@ Beide Fassungen bestehen alle Regeln dieser Datei, und sie passen zusammen (`fig
 
 Die feine hat immer mehr Dreiecke als die normale. Eine Ausnahme in `anpassung.json` ist erst überflüssig, wenn keine der beiden sie braucht. Fehlt die feine, nennt die Prüfung das nur (`figure.fine-missing`).
 
-**Kommt noch:** die Auswahl im Grafikmenü und die feine Fassung in einer Lieferung. Bis dahin zeigt das Spiel immer die normale.
+Eine gelieferte Figur bekommt ihre feine Fassung [mit der Lieferung](../figuren-import.md#zwei-fassungen).
+
+**Kommt noch:** die Auswahl im Grafikmenü. Bis dahin zeigt das Spiel immer die normale.
 
 ## Aussehen
 
@@ -132,7 +134,7 @@ Der erste Eintrag mit erfüllter Bedingung gilt. Unbekannte Figur: `room3d.actor
 
 ## Gelieferte Figuren
 
-Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört zusammen, tausch nie nur eines. Die gelieferten Dateien bleiben unverändert (`figure.source-changed`). Was fehlt, ergänzt der Bau: Anker, dunkle Fassung, weniger Netze, Füße ohne Rutschen.
+Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört zusammen, tausch nie nur eines. Eine zweite GLB `<id>-fein.glb` ist freiwillig, für sie gilt [dasselbe wie für jede feine Fassung](#normale-und-feine-fassung). Ihre Clips liest der Bau nicht, er nimmt die der normalen. Die gelieferten Dateien bleiben unverändert (`figure.source-changed`). Was fehlt, ergänzt der Bau: Anker, dunkle Fassung, weniger Netze, Füße ohne Rutschen.
 
 - **`npm run figur -- <ordner|zip>`** prüft eine Lieferung und bindet sie ein, ohne Änderung am Code. Ablauf: [gelieferte Figur übernehmen](../figuren-import.md).
 - **Leuchtendes** trägt dunkel das Material `leuchten-figur`, seine Farbe steht am Netz. So braucht nicht jede Figur ein eigenes.
@@ -152,7 +154,7 @@ Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört 
 
 | Feld | Bedeutung |
 |---|---|
-| `id` | wie der Ordner und die GLB |
+| `id` | wie der Ordner und die GLB, nie mit der Endung `-fein` |
 | `name` | Name im Spiel |
 | `leuchtfarbe` | Seelenfarbe und Textfarbe, `#rrggbb`, klein geschrieben |
 | `clips.<name>.sekunden` | **jeder** Clip der GLB mit seiner Länge, größer als 0. Die Länge ist die letzte Zeit der längsten Spur, auf 2 ms genau |

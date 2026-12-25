@@ -1,14 +1,14 @@
 // Vergleicht eine übernommene Figur mit dem, was der Import aus `quelle/` und anpassung.json ableiten würde. Für den Prüfschritt
 // `figuren`, deshalb billig: Er liest nur die Clips der Quelle, baut keine GLB und misst nichts.
-import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { CHANGES_FILE, deliveryFiles, readChanges, readDelivery, type Files } from "../../assets-src/kit/import/delivery.ts";
+import { CHANGES_FILE, knownFiles, readChanges, readDelivery, type Files } from "../../assets-src/kit/import/delivery.ts";
 import { fail, readFigure } from "../../assets-src/kit/import/read.ts";
+import { fineOf } from "../../assets-src/kit/figur/limits.ts";
 import { animationsOf, characterOf } from "./derive.ts";
+import { fineIndexStale, readIf } from "./indexFile.ts";
 
 type Json = Record<string, unknown>;
-export const readIf = (file: string) => (fs.existsSync(file) ? fs.readFileSync(file) : undefined);
 const isJson = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
 const shown = (value: unknown) => (value === undefined ? "nichts" : JSON.stringify(value));
 
@@ -22,7 +22,7 @@ export function differences(now: unknown, next: unknown, place = ""): string[] {
 /** Kerndaten in `inhalt/`, wie der Import sie schreibt. */
 export const contentOf = (from: Parameters<typeof characterOf>[0]): Record<string, Json> => ({ "character.json": characterOf(from), "animations.json": animationsOf(from) });
 
-export const readSource = (id: string, dir: string): Files => Object.fromEntries(deliveryFiles(id).flatMap((name) => { const bytes = readIf(path.join(dir, name)); return bytes ? [[name, bytes]] : []; }));
+export const readSource = (id: string, dir: string): Files => Object.fromEntries(knownFiles(id).flatMap((name) => { const bytes = readIf(path.join(dir, name)); return bytes ? [[name, bytes]] : []; }));
 
 function parsed(file: string): unknown {
   const bytes = readIf(file);
@@ -37,7 +37,8 @@ async function compare(root: string, id: string, reach: string | undefined): Pro
     return off.length ? [`figure.import-stale: ${own}/inhalt/${name}: ${off.join(", ")}. Die Datei schreibt der Import, Abweichungen gehören in ${own}/${CHANGES_FILE}. Danach: ${again}`] : [];
   });
   const hand = changes.reach && changes.reach !== reach ? [`figure.import-stale: world3d/figuren/${id}.json: reach ${shown(reach)} statt ${shown(changes.reach)} aus ${CHANGES_FILE}. Nachziehen: ${again}`] : [];
-  return [...content, ...hand];
+  const fine = delivery.fine && fineIndexStale(root, id) ? [`figure.import-stale: assets-src/${fineOf(id)}/index.ts fehlt oder bindet nicht dasselbe ein wie ${own}/index.ts. Nachziehen: ${again}`] : [];
+  return [...content, ...hand, ...fine];
 }
 
 /** Meldungen für den Prüfschritt. `reach`: Greifhand aus world3d/figuren. Eine unlesbare Quelle ist auch eine Meldung, kein Abbruch. */
