@@ -102,7 +102,7 @@ export function createRoomHost<T>({ work, first, rings, pinned, budget, megabyte
       phases.set(room, "building");
       try { await build(room, got?.files, next); return got?.missing ?? false; } catch (e) {
         if (signal.aborted || !left) throw e;
-        console.error(`room.build-failed: „${room}“ ${left > 1 ? "wird noch einmal gebaut" : "steht nur aus Graukästen"}: ${String(e)}`);
+        console.error(`stage.build-failed: „${room}“ ${left > 1 ? "wird noch einmal gebaut" : "steht nur aus Graukästen"}: ${String(e)}`);
       }
     }
   };
@@ -124,7 +124,7 @@ export function createRoomHost<T>({ work, first, rings, pinned, budget, megabyte
     const stop = new AbortController();
     phases.set(room, "loading");
     const over = () => { jobs.delete(room); if (!ready(room)) phases.delete(room); if (wanted === room && (ready(room) || !stop.signal.aborted)) wanted = undefined; wake(); };
-    const ended = bring(room, stop.signal).catch((e: unknown) => { if (!stop.signal.aborted) console.error(`room.failed: „${room}“ lässt sich nicht aufbauen: ${String(e)}`); }).finally(over);
+    const ended = bring(room, stop.signal).catch((e: unknown) => { if (!stop.signal.aborted) console.error(`stage.failed: „${room}“ lässt sich nicht aufbauen: ${String(e)}`); }).finally(over);
     jobs.set(room, { stop, ended });
     return ended;
   };
@@ -142,7 +142,7 @@ export function createRoomHost<T>({ work, first, rings, pinned, budget, megabyte
   const go = () => { looping ??= loop().finally(() => { looping = undefined; }); };
   /** Holt nach, was beim Laden fehlte, und baut den Raum neu, sobald ihn niemand sieht. */
   async function mend(room: string) {
-    console.warn(`room.degraded: In „${room}“ fehlen Dateien, dort stehen Graukästen oder das Licht ist nicht gebacken`);
+    console.warn(`stage.degraded: In „${room}“ fehlen Dateien, dort stehen Graukästen oder das Licht ist nicht gebacken`);
     for (const ms of MEND) {
       await delay(ms);
       if (!ready(room)) return;

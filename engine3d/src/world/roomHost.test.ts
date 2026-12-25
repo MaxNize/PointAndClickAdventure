@@ -64,7 +64,7 @@ test("FA-E-31: Wirft der Aufbau, folgt ein zweiter Versuch mit frischen Dateien,
     await host.done;
     assert.deepEqual([host.ready("b"), from, half], [true, [built], ["b"]]);
   }
-  assert.deepEqual(codes(), Array(3).fill("room.build-failed"));
+  assert.deepEqual(codes(), Array(3).fill("stage.build-failed"));
 });
 
 test("FA-E-31: Fehlt eine Datei, ist der Raum trotzdem bereit und wird neu gebaut, sobald sie da ist und ihn niemand sieht", async (t) => {

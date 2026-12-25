@@ -1,5 +1,5 @@
 // Entpackt Lichtdateien neben dem Bild: Bei 8 bis 15 MB hielte das Rechnen das Spiel sonst rund eine Sekunde an.
-import { plainLight } from "./codec.ts";
+import { plainLight } from "./plainLight.ts";
 
 export type LightJob = { id: number; json: unknown; bin: ArrayBuffer };
 export type LightAnswer = { id: number; bin?: ArrayBuffer; error?: string };

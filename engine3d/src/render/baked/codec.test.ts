@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
 import test from "node:test";
 import { openLight, packLight, unpackLight } from "./codec.ts";
-import { LIGHT_VERSION, LIGHT_WIDTH, packDirection, packRgb9e5, PROBE_WIDTH, releaseLight, sections, unpackDirection, unpackRgb9e5, type LightHeader } from "./lightFile.ts";
+import { LIGHT_VERSION, LIGHT_WIDTH, packDirection, packRgb9e5, parseLight, PROBE_WIDTH, releaseLight, sections, unpackDirection, unpackRgb9e5, type LightHeader } from "./lightFile.ts";
+import { plainLight } from "./plainLight.ts";
 
 const SIZE = 32, HEAD: LightHeader = { version: LIGHT_VERSION, room: "saal", hashes: {}, layers: ["a", "b", "lampe"], base: 2, count: 2000, height: 2, map: { size: SIZE, small: SIZE / 2, corners: 5 }, probes: { min: [0, 0, 0], count: [2, 2, 2], spacing: 1 }, doors: [], entries: [], words: 0 };
 const AT = sections(HEAD);
@@ -65,4 +66,12 @@ test("FA-E-33: Nach dem Freigeben bleiben die Messpunkte", async () => {
   releaseLight(file);
   assert.equal(file.words32.length + file.data.color.length + file.mapData.color.length + file.smallData.color.length, 0);
   assert.equal(file.probeData[0]!.buffer.byteLength, 8 * PROBE_WIDTH * 4, "hält den großen Speicher nicht fest");
+});
+
+test("FA-E-31, FA-E-33: Der Rechenfaden liest dieselbe Datei wie der direkte Weg und lehnt dieselben ab", async () => {
+  const pack = () => new Uint8Array(gzipSync(packLight(HEAD, example()))).buffer;
+  assert.deepEqual(parseLight(HEAD, await plainLight(HEAD, pack())), await openLight(HEAD, pack()));
+  await assert.rejects(plainLight(HEAD, pack().slice(0, 100)));
+  const strange = { ...HEAD, version: 2 }, bin = await plainLight(strange, pack());
+  assert.throws(() => parseLight(strange, bin), /Fassung 2.*npm run licht/);
 });
