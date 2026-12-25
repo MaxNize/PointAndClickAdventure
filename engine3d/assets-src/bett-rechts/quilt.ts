@@ -15,21 +15,31 @@ const padAt = (x: number, s: number): number => { const k = Math.PI / CELL / 1.4
 /** Strecke von der Wandseite zu einem Punkt der fertigen Decke, für das Malen der Nähte */
 const alongAt = ([, y, z]: V3): number => (y < TOP - 0.05 ? 0.96 + TOP - 0.056 - y : z > FRONT - 0.056 ? 0.85 + 0.07 * Math.atan2(z - FRONT + 0.056, y - TOP + 0.056) : z - FRONT + 0.906);
 /** Naht: hier sammelt sich Schatten, auch dort, wo das Polster selbst keinen wirft */
-export const seam = (p: V3): number => Math.max(0, 1 - padAt(p[0], alongAt(p)) * 4.5);
+export const seam = (p: V3): number => Math.max(0, 1 - padAt(p[0], alongAt(p)) * 5);
 
 /** Punkt der Decke: `x` längs, `s` von der Wand über die Kante bis zum Saum. */
 function on(kit: Kit, x: number, s: number, lift: number, puff: number): V3 {
   const [y, z, over] = across(s, HANG);
-  const own = 0.75 + 0.5 * kit.noise(x * 4, s * 4, 3), up = padAt(x, s) ** 0.55 * puff * own + 0.004 * (kit.noise(x * 16, s * 15, 8) - 0.5), sit = 0.03 * gauss((x - 0.12) / 0.24) * gauss((z - 0.4) / 0.2) * (1 - over);
+  const own = 0.75 + 0.5 * kit.noise(x * 4, s * 4, 3), up = padAt(x, s) ** 0.6 * puff * own + 0.004 * (kit.noise(x * 16, s * 15, 8) - 0.5), sit = 0.03 * gauss((x - 0.12) / 0.24) * gauss((z - 0.4) / 0.2) * (1 - over);
   const fold = over * (0.02 * Math.sin(x * 15 + 1.4 * kit.noise(x * 2, 4, 5)) + 0.008), down = Math.min(1, Math.max(0, (s - 0.85) / 0.11));
   return [x, y + lift + up * (1 - down) - sit, z + lift + fold + up * down];
+}
+
+/** Bezogene Knöpfe, wo sich die Nähte kreuzen: Sie halten das Polster und fangen Licht, wo sonst nur ein Loch wäre */
+export function buttons(kit: Kit, x0: number, x1: number): BufferGeometry[] {
+  const step = CELL * 1.414, half = step / 2, dome = kit.lathe([[0, -0.003], [0.0125, -0.002], [0.0115, 0.0035], [0.007, 0.0065], [0, 0.0075]], { segments: 12, bevel: 0 }), out: BufferGeometry[] = [];
+  for (let j = 1; j * half < LONG - 0.03; j++) for (let i = Math.ceil(x0 / half); i * half < x1 - 0.02; i++) {
+    const x = i * half, s = j * half, tilt = Math.min(1, Math.max(0, (s - 0.85) / 0.11)) * 90;
+    if ((i + j) % 2 === 0 && x > x0 + 0.02) out.push(kit.place(dome, { at: on(kit, x, s, 0.014, PUFF), rotate: [tilt, 0, 0] }));
+  }
+  return out;
 }
 
 export const quilt = (kit: Kit, x0: number, x1: number): BufferGeometry => cloth(112, 124, (v, u) => on(kit, x0 + (x1 - x0) * u, v * LONG, 0.014, PUFF), 0.012);
 /** Wulst aus Samt an Saum und Fußende, umlaufend */
 export function binding(kit: Kit, x0: number, x1: number): BufferGeometry[] {
   const roll = (t: number): [number, number] => [0.019 * Math.cos(t * Math.PI * 2), 0.0125 * Math.sin(t * Math.PI * 2)];
-  const hem = cloth(120, 10, (u, v) => { const [a, b] = roll(v), p = on(kit, x0 + (x1 - x0) * u, LONG - 0.006, 0.016, PUFF * 0.4); return [p[0], p[1] + a, p[2] + b]; }, 0);
+  const hem = cloth(10, 120, (v, u) => { const [a, b] = roll(v), p = on(kit, x0 + (x1 - x0) * u, LONG - 0.006, 0.016, PUFF * 0.4); return [p[0], p[1] + a, p[2] + b]; }, 0);
   const end = cloth(90, 10, (u, v) => { const [a, b] = roll(v), p = on(kit, x1, u * LONG, 0.016, PUFF * 0.4); return [p[0] - a * 0.8, p[1] + b, p[2]]; }, 0);
   return [hem, end];
 }

@@ -7,14 +7,14 @@ import { bedstead } from "../bett-links/frame.ts";
 import { defineAsset } from "../kit/index.ts";
 import { walnut } from "../kit/joinery.ts";
 import type { V3 } from "../kit/solid.ts";
-import { binding, folded, quilt, scarf, seam, TOP } from "./quilt.ts";
+import { binding, buttons, folded, quilt, scarf, seam, TOP } from "./quilt.ts";
 import { feather, letters, openBook, slipper } from "./things.ts";
 
 const own = (g: BufferGeometry) => { g.userData.painted = true; return g; };
 
 export default defineAsset({
   id: "bett-rechts",
-  budget: { triangles: 145000, size: [1.76, 1.0, 1.1], tolerance: 0.12 },
+  budget: { triangles: 165000, size: [1.76, 1.0, 1.1], tolerance: 0.12 },
   build(kit) {
     kit.ambient({ distance: 0.3, growth: 0.05, detail: 0.15, ground: true, wall: true });
     const at: V3 = [0, 0, 0], linen = (g: BufferGeometry, tone = -0.2) => kit.paint(g, { tone, dirt: 1 }), stripe = (y: number) => (Math.abs(((y * 14) % 1) - 0.5) < 0.16 ? 1 : 0);
@@ -31,7 +31,7 @@ export default defineAsset({
       kit.mesh(kit.merge(wood), "holz-dunkel"),
       kit.mesh(own(kit.merge(mattress)), "stein"),
       // Eigene Knoten: Was aufeinander liegt, würde sich sonst schwarz verdecken.
-      kit.pivot("steppdecke", at, kit.mesh(own(kit.paint(linen(quilt(kit, -0.3, 0.77), 0.1), { tone: -1, dirt: 0.2, where: seam })), "stein"), kit.mesh(own(kit.merge(...velvet, kit.paint(cushion, { tone: 0.1 }), shawl)), "samt")),
+      kit.pivot("steppdecke", at, kit.mesh(own(kit.merge(kit.paint(linen(quilt(kit, -0.3, 0.77), 0.1), { tone: -0.45, dirt: 0.8, where: seam }), linen(kit.merge(buttons(kit, -0.3, 0.77)), 0.35))), "stein"), kit.mesh(own(kit.merge(...velvet, kit.paint(cushion, { tone: 0.1 }), shawl)), "samt")),
       kit.pivot("kissen", at, kit.mesh(own(linen(kit.merge(lean, flat))), "stein")),
       kit.pivot("sachen", at,
         kit.mesh(own(kit.merge(book.cover, ...shoes)), "leder"),

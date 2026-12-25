@@ -24,17 +24,8 @@
     { "id": "nachttisch", "at": [ 684, 60 ] },
     { "id": "tischlampe", "at": [ 684, 60 ], "elevation": 0.52 },
     { "id": "fenster-rund", "at": [ 792, 0 ], "elevation": 1 },
-    {
-      "id": "teppich",
-      "at": [ 680, 370 ],
-      "grey": [ { "box": [ 2.6, 0.02, 1.1 ], "at": [ 0, 0.01, 0 ], "color": "#7a4440" } ]
-    },
-    {
-      "id": "buecherstapel",
-      "at": [ 350, 90 ],
-      "elevation": 0.45,
-      "grey": [ { "box": [ 0.26, 0.16, 0.2 ], "at": [ 0, 0.08, 0 ], "color": "#5a4238" } ]
-    },
+    { "id": "teppich", "at": [ 680, 370 ] },
+    { "id": "buecherstapel", "at": [ 350, 90 ], "rotationY": 12, "elevation": 0.488 },
     { "id": "koffer", "at": [ 1070, 550 ], "rotationY": -20 },
     {
       "id": "box-der-mutter",
