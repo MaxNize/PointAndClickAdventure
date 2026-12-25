@@ -13,12 +13,12 @@ import { BUTTONS, DISC } from "./vest.ts";
 /** Stiel in den Maßen der Lieferung, von Hand gehobelt: nie ganz rund, zwei Äste, oben vom Gebrauch gerundet */
 const STICK = { top: 0.475, low: -0.985, radius: 0.0131 } as const, KNOTS = [[0.255, 1.1], [-0.36, 3.9], [-0.71, 5.4]] as const;
 export function buildStick(paint: RGB, prop: Matrix4, bone: Bones): FreshPart {
-  const net = new Net("holz", paint), rows = spaced([STICK.top + 0.0002, STICK.top, STICK.top - 0.002, STICK.top - 0.005, STICK.top - 0.009, ...Array.from({ length: 74 }, (_, i) => mix(STICK.top - 0.016, STICK.low, i / 73))]), cap = [0.05, 0.6, 0.84, 0.95, 1];
-  net.grid(24, 78, (u, v) => {
-    const y = rows(v), a = u * PI * 2, k = Math.round(v * 78), knot = KNOTS.reduce((s, [at, turn]) => s + 0.0011 * Math.exp(-(((y - at) / 0.0085) ** 2)) * Math.max(0, Math.cos(a - turn)) ** 3, 0);
+  const net = new Net("holz", paint), rows = spaced([STICK.top + 0.0002, STICK.top, STICK.top - 0.002, STICK.top - 0.005, STICK.top - 0.009, ...Array.from({ length: 44 }, (_, i) => mix(STICK.top - 0.016, STICK.low, i / 43))]), cap = [0.05, 0.6, 0.84, 0.95, 1];
+  net.grid(24, 48, (u, v) => {
+    const y = rows(v), a = u * PI * 2, k = Math.round(v * 48), knot = KNOTS.reduce((s, [at, turn]) => s + 0.0011 * Math.exp(-(((y - at) / 0.0085) ** 2)) * Math.max(0, Math.cos(a - turn)) ** 3, 0);
     const r = STICK.radius * (cap[k] ?? 1) * (1 + 0.012 * Math.sin(y * 7 + 1)) + 0.0004 * noise3(Math.cos(a) * 2.4, y * 9, Math.sin(a) * 2.4) + 0.00042 * Math.sin(a * 5 + 2.6 * noise3(1, y * 5, 2)) + 0.0003 * Math.sin(a * 9 + 3 * noise3(4, y * 4, 7)) + knot, x = 0.0007 * noise3(5, y * 3.2, 1), z = 0.0007 * noise3(9, y * 3.2, 4);
     return v3(x + Math.sin(a) * r, y, z + Math.cos(a) * r).applyMatrix4(prop);
-  }, { closed: true, wear: (_, v) => 0.7 * smooth(0.06, 0, v) + 0.35 * Math.exp(-(((rows(v) - 0.02) / 0.12) ** 2)) });
+  }, { closed: true, wear: (u, v) => 0.7 * smooth(0.06, 0, v) + 0.3 * Math.exp(-(((rows(v) - 0.02) / 0.12) ** 2)) + /* Maserung: helle Jahresringe, die langsam um den Stiel wandern */ 0.75 * smooth(0.25, 0.95, Math.sin(u * PI * 12 + 2.6 * noise3(Math.sin(u * PI * 2), rows(v) * 4, Math.cos(u * PI * 2)))) });
   return net.part([], () => [[bone("prop_r"), 1]]);
 }
 
