@@ -277,7 +277,7 @@
     },
     "engine3d/assets-src/vita/reduce.ts": {
       "complexity": {
-        "Async function 'reduce'": [18]
+        "Async function 'reduce'": [13]
       }
     },
     "engine3d/assets-src/vita/surface.ts": {

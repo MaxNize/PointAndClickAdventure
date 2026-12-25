@@ -62,6 +62,7 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `data.ts` | zweite UV und Tangente ins Netz (`addData`), sauberes Glas (`clearGlass`) |
 | `limits.ts` | Rollen und feste Grenzen der Dreiecke |
 | `density.ts` | kürzt je Teil (`thinned`), bricht über der Grenze ab (`counted`) |
+| `tint.ts` | gemalte Farbe eines Teils: zählt beim Kürzen mit (`tintOf`), danach wird nachgemessen (`strayed`) |
 | `smile.ts` | [lächelnde Augen](#lächelnde-augen): Bogen und seine Spuren |
 | `wrap.ts` | [Umhang](#umhang) über bewegten Armen: Gewichte (`wrapSkin`) und Spuren für jeden Clip (`withWrap`) |
 | `drape.ts`, `limbs.ts`, `touch.ts`, `follow.ts` | darunter: Ruhelage des Tuchs, Arme und Rumpf als Hindernis, Berührung mit dem Ärmel, beste Folge durch einen Clip |
@@ -159,6 +160,8 @@ Wie viele Dreiecke eine Figur haben darf, folgt aus ihrer Rolle: [Vertrag](vertr
 **Die Rolle steht an zwei Stellen:** `role` in `density.ts` gilt beim Bau und ist dort Pflicht, `role` in `world3d/figuren/<id>.json` gilt bei der Prüfung und heißt ohne Angabe `neben`. Beide sind gleich, das hält der Test fest.
 
 Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
+
+**Gemalte Augen bleiben rund.** Pupille, Irisrand und Lippen stehen oft nur in den Punktfarben, im Netz gibt es dort keine Kante. `thinned` rechnet die Farbe deshalb neben Form und Verdeckung mit. Steht danach auf mehr als 1 % der Fläche eines Teils eine falsche Farbe, bricht der Bau mit `figure.color-frayed` ab: Gib dem Teil in `density.ts` mehr Dreiecke. Reginas Iris kommt mit 1.100 von 2.016 aus. Nach dem Kürzen ein Bild beider Augen von ganz nah neben die feine Fassung legen.
 
 **Feine Fassung:** `index.ts` baut beide, `assets-src/<id>-fein/index.ts` ruft sie mit `"fein"` auf ([Vertrag](vertrag/figur.md#normale-und-feine-fassung)). Die Fassung nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche aus.
 

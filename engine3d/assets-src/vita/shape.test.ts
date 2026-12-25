@@ -16,6 +16,7 @@ import { regrip } from "./regrip.ts";
 import { sewSkirt } from "./skirt.ts";
 import { split } from "../kit/figur/relief.ts";
 import { sculpted } from "./sculpt.ts";
+import { strayed } from "../kit/figur/tint.ts";
 
 const source = await readSource(), old = source.parts.get("haar")!, hair = growHair(old);
 const span = (a: Float32Array, k: number) => { let lo = Infinity, hi = -Infinity; for (let i = k; i < a.length; i += 3) { lo = Math.min(lo, a[i]!); hi = Math.max(hi, a[i]!); } return [lo, hi] as const; };
@@ -89,8 +90,9 @@ test("FA-E-35: Die neue Beinform lässt Sohle und Rocklänge, wo sie waren, und 
   }
 });
 
+const NORMAL = await shapeVita(source, "normal");
 test("FA-E-35, FA-E-44: Vita bleibt unter der Grenze ihrer Rolle, alles eingerechnet", async () => {
-  const count = trianglesOf(await shapeVita(source, "normal"));
+  const count = trianglesOf(NORMAL);
   const { role } = figureSchema.parse(JSON.parse(fs.readFileSync(new URL("../../world3d/figuren/vita.json", import.meta.url), "utf8")));
   for (const detail of ["normal", "fein"] as const) assert.equal(DENSITY[detail].triangles, limitFor(role, detail), "Bau und Angaben nennen dieselbe Rolle");
   assert.ok(count <= DENSITY.normal.triangles, `${count} Dreiecke`);
@@ -109,4 +111,11 @@ test("FA-E-35: Die feine Fassung hat dieselben Teile und denselben Umriss, nur m
     // Der verdeckte Ansatz der unteren Rocklagen fehlt in der normalen Fassung, deshalb zählt in der Höhe nur die Unterkante
     for (const k of [0, 1, 2]) span(part.position, k).forEach((v, i) => { if (k !== 1 || i === 0) assert.ok(Math.abs(v - span(other.position, k)[i]!) < 0.003, `${name}, Achse ${k}: ${v} statt ${span(other.position, k)[i]}`); });
   }
+});
+
+test("FA-E-35: Vitas gemalte Pupillen und Irisränder bleiben beim Vereinfachen sauber", () => {
+  const { part, index, keep } = NORMAL.nets.flatMap(({ slims }) => slims).find((s) => s.part.name === "auge")!;
+  assert.ok(index.length < part.index.length, "gekürzt");
+  const wrong = strayed(part, index.map((v) => keep[v]!));
+  assert.ok(wrong < 0.005, `${(wrong * 100).toFixed(1)} % der Fläche in falscher Farbe`);
 });
