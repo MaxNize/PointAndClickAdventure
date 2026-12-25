@@ -74,21 +74,39 @@ test("FA-E-31: Vitas Trank: „Bewegung verringern“ halbiert die größte Neig
 /** Dasselbe ohne Rechnung: reine Handanimation */
 const plain = { ...spec, liquids: undefined };
 
-test("FA-E-31: Vitas Trank: Im Clip „kolben“ gilt die Bewegung der Vorlage, der Weg hinein und heraus springt nicht", async () => {
-  const fps = 120, one = await vita("walk"), hand = await vita("walk", { by: plain }), up = () => new Vector3(0, 1, 0).applyQuaternion(one.node.getWorldQuaternion(new Quaternion()));
-  let last = up(), most = 0, swung = 0;
-  for (const [clip, sec] of [["walk", 1], ["kolben", 2.5], ["walk", 1], ["kolben", 0.1], ["walk", 1]] as const) {
+/** Hin zum Schwenken und zurück, einmal in Ruhe und einmal mitten im Übergang abgebrochen */
+const SWINGS = [["walk", 1], ["kolben", 2.5], ["walk", 1], ["kolben", 0.1], ["walk", 1]] as const;
+
+/** Größte Drehung der Oberfläche in einem Bild, in Grad. */
+async function fastest(by: typeof spec, fps: number, fade = 0.22): Promise<number> {
+  const { rig, node } = await vita("walk", { by }), up = () => new Vector3(0, 1, 0).applyQuaternion(node.getWorldQuaternion(new Quaternion()));
+  let last = up(), most = 0;
+  for (const [clip, sec] of SWINGS) {
+    rig.play(clip, { fade });
+    for (let i = 0; i < sec * fps; i++) { rig.update(1 / fps); const now = up(); most = Math.max(most, now.angleTo(last) / RAD); last = now; }
+  }
+  return most;
+}
+
+test("FA-E-31: Vitas Trank: Im Clip „kolben“ gilt die Bewegung der Vorlage", async () => {
+  const fps = 120, one = await vita("walk"), hand = await vita("walk", { by: plain });
+  let swung = 0;
+  for (const [clip, sec] of SWINGS) {
     for (const { rig } of [one, hand]) rig.play(clip, { fade: 0.22 });
     for (let i = 0; i < sec * fps; i++) {
       for (const { rig } of [one, hand]) rig.update(1 / fps);
-      const now = up();
-      most = Math.max(most, now.angleTo(last) / RAD);
-      last = now;
       if (clip === "kolben" && i > 0.3 * fps) { const [a, b] = [one.lean(), hand.lean()]; swung = Math.max(swung, Math.hypot(...a)); assert.ok(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!) < 0.01, `Bild ${i}: ${a} statt ${b}`); }
     }
   }
   assert.ok(swung > 10, `kolben schwappt nur ${swung.toFixed(1)}°`);
-  assert.ok(most < 4, `Sprung von ${most.toFixed(2)}° in einem Bild`);
+});
+
+test("FA-E-31: Vitas Trank: Der Weg in den Clip „kolben“ und heraus springt nicht", async () => {
+  // Eine stetige Bewegung schafft bei doppelt so vielen Bildern je Bild halb so viel, ein Sprung bleibt gleich groß.
+  const slow = await fastest(spec, 120), fine = await fastest(spec, 240), sheet = await fastest(plain, 120);
+  assert.ok(fine < 0.6 * slow, `Sprung: ${fine.toFixed(2)}° je Bild bei 240 Bildern, ${slow.toFixed(2)}° bei 120`);
+  assert.ok(slow <= sheet, `${slow.toFixed(2)}° in einem Bild, die Handanimation kommt nur auf ${sheet.toFixed(2)}°`);
+  assert.ok((await fastest(spec, 240, 0)) > 0.9 * (await fastest(spec, 120, 0)), "Ohne Übergang springt es, und die Prüfung merkt es");
 });
 
 test("FA-E-31: Flüssigkeit einer Figur: keepClips nennt nur Clips, die es gibt, ausgeschaltet bleibt alles wie im Clip", async () => {
