@@ -64,7 +64,7 @@ Verdecken Kulissen einander ganz, nennt `covers` sie der Reihe nach, die vorders
 - **Wann eine steht,** sagt weiter ihr Antrieb `show`. Eine Kulisse ohne Antrieb steht immer. `covers` lässt nur weg, was dahinter liegt.
 - **Im Wechsel fehlt nie eine:** Solange die vordere geht (`fadeMs`), steht die nächste schon dahinter.
 - **Ob sie sich wirklich verdecken, prüft niemand.** Ist die vordere kleiner, durchsichtig oder von der Seite zu umgehen, entsteht ein Loch. Sieh dir jede Kamera an.
-- Alle Knoten sind `part:` oder `pivot:`, jeder höchstens einmal, sonst `room3d.invalid`.
+- Alle Knoten sind `part:` oder `pivot:`, jeder je Liste höchstens einmal, sonst `room3d.invalid`.
 
 ## Nasser Boden
 
