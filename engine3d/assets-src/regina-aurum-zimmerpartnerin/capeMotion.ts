@@ -30,7 +30,7 @@ export function capeSkin(bone: (name: string) => number): Skin {
 export function withCape({ root, bones, clips }: Pick<Source, "root" | "bones" | "clips">): AnimationClip[] {
   const bone = (name: string): Object3D => bones.find((b) => b.name === name)!, chest = bone("chest"), home = bones.map((b) => [b, b.position.clone(), b.quaternion.clone()] as const);
   if (!root.getObjectByName("chest")) fail("figure.skin-mismatch", "der Umhang findet das Skelett nicht unter `source.root`, `withCape` gehört vor `bindFigure`");
-  const lanes = LANES.map(({ share, side }, i) => ({ anchor: bone(`umhang_${i}`), rest: bone(`umhang_${i}`).quaternion.clone(), place: bone(`umhang_${i}`).position.clone(), share, side })), into = new Quaternion(), swing = new Quaternion(), from = new Vector3(), to = new Vector3();
+  const lanes = LANES.map(({ at, share, side }, i) => ({ /** Achse, um die diese Bahn nach außen kippt */ tilt: new Vector3(-Math.cos(at * DEG), 0, Math.sin(at * DEG)), anchor: bone(`umhang_${i}`), rest: bone(`umhang_${i}`).quaternion.clone(), place: bone(`umhang_${i}`).position.clone(), share, side })), into = new Quaternion(), swing = new Quaternion(), from = new Vector3(), to = new Vector3();
   /** Richtung des Oberarms, von der Brust aus gesehen */
   const arm = (side: "l" | "r", out: Vector3) => { bone(`upperarm_${side}`).getWorldPosition(from); return bone(`forearm_${side}`).getWorldPosition(out).sub(from).normalize().applyQuaternion(chest.getWorldQuaternion(into).invert()); };
   /** Ort des Schultergelenks in der Brust: Beim Heben steigt es mit dem Schlüsselbein */
@@ -42,10 +42,14 @@ export function withCape({ root, bones, clips }: Pick<Source, "root" | "bones" |
     const mixer = new AnimationMixer(root), action = mixer.clipAction(clip).play(), count = Math.max(2, Math.ceil(clip.duration * 20)), times = Array.from({ length: count + 1 }, (_, i) => (i / count) * clip.duration), turns = lanes.map((): number[] => []), places = lanes.map((): number[] => []);
     for (const time of times) {
       action.time = Math.min(time, clip.duration - 1e-5); mixer.update(0); root.updateWorldMatrix(true, true);
-      lanes.forEach(({ rest, place, share, side }, i) => {
+      lanes.forEach(({ rest, place, tilt, share, side }, i) => {
         swing.setFromUnitVectors(hang[side], arm(side, to));
-        const angle = 2 * Math.acos(Math.min(1, Math.abs(swing.w))), axis = new Vector3(swing.x, swing.y, swing.z).multiplyScalar(Math.sign(swing.w) || 1);
-        if (axis.lengthSq() > 1e-12) swing.setFromAxisAngle(axis.normalize(), liftOf(angle) * share); else swing.identity();
+        const angle = 2 * Math.acos(Math.min(1, Math.abs(swing.w))), way = new Vector3(swing.x, swing.y, swing.z).multiplyScalar(Math.sign(swing.w) || 1);
+        way.setLength(way.lengthSq() > 1e-12 ? liftOf(angle) * share : 0);
+        // Nach innen kippt keine Bahn: Streckt sie den Arm nach vorn, zöge er die hinteren sonst durch den Rücken
+        way.addScaledVector(tilt, -Math.min(0, way.dot(tilt)));
+        const turned = way.length();
+        if (turned > 1e-6) swing.setFromAxisAngle(way.divideScalar(turned), turned); else swing.identity();
         turns[i]!.push(...swing.multiply(rest).toArray());
         places[i]!.push(...joint(side, to).sub(seat[side]).multiplyScalar(share).add(place).toArray());
       });
