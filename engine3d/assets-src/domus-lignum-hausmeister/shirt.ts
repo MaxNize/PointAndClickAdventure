@@ -9,7 +9,7 @@ import { creased, seam, slub, type Crease } from "./folds.ts";
 import { armhole } from "./vest.ts";
 
 /** Radius des Ärmels je Abstand vom Ellbogen in Metern */
-const wide = keyed([[-0.1034, 0.0368], [-0.07, 0.0355], [-0.03, 0.0346], [0, 0.0348], [0.028, 0.035], [0.05, 0.0354], [0.066, 0.0336], [0.09, 0.0312]]);
+const wide = keyed([[-0.1034, 0.0368], [-0.07, 0.0355], [-0.03, 0.0334], [0, 0.0334], [0.028, 0.0337], [0.05, 0.0342], [0.066, 0.0328], [0.09, 0.0312]]);
 /** So weit reicht der Aufschlag unter den Ellbogen */
 export const ROLL = { from: 0.05, to: 0.1 } as const;
 const ROUND = 0.228;
@@ -54,7 +54,7 @@ function cuff(net: Net, side: Turned, hold: Map<number, Held>): void {
   net.grid(nu, nv, mirrored(side, (u, v) => {
     const [, lift] = LAYERS[Math.round(v * nv)]!, s = along(u, v), { at, out, fore } = armAt(s), n = fore.clone().multiplyScalar(Math.cos(u * PI * 2)).addScaledVector(out, Math.sin(u * PI * 2));
     const pinch = 0.0013 * Math.sin(u * PI * 10 + s * 130 * side) * Math.sin(u * PI * 4 + 1) + 0.0012 * Math.sin(u * PI * 16 - s * 90) * smooth(0, 0.004, lift);
-    return at.addScaledVector(n, 0.0322 + 0.0018 * Math.cos(u * PI * 4 + side) + lift + pinch);
+    return at.addScaledVector(n, 0.0296 + 0.0018 * Math.cos(u * PI * 4 + side) + lift + pinch);
   }), { closed: true, wear: (_, v) => 0.4 * smooth(0.12, 0, Math.abs(v - 0.8)) });
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) hold.set(base + j * (nu + 1) + i, [along(i / nu, j / nv), 0]);
 }
