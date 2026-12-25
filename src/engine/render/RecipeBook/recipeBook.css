@@ -1,0 +1,119 @@
+/* Rezeptbuch (FA-G-01, FA-G-03): ein benutztes Buch, das fast das ganze Bild füllt, dahinter dunkel das Spiel. Orte und Größen auf der
+   Seite stehen in layout.ts und kommen als `--x`, `--y`, `--w`, `--h` und `--size` herein, `--book-u` ist ein Bildpunkt bei 1920 × 1080.
+   Kleiner als 0,583 wird er nie, damit die kleinste Schrift 14 Bildpunkte behält: Dann rollt das Fenster. Über dem Buch bleibt Platz. */
+.recipe-book {
+  --book-u: max(0.583px, min(100vw / 1920, 100vh / 1080));
+  --ink: #2b190b; --faded: #59371a; --copper: #873c12;
+  position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: calc(var(--book-u) * 58) 0 calc(var(--book-u) * 24); border: 0; outline: 0; overflow: auto;
+  background: none; color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-variant-numeric: lining-nums;
+}
+.recipe-book[open] { display: grid; grid-template-rows: auto auto; place-content: safe center; justify-items: center; gap: calc(var(--book-u) * 34); }
+.recipe-book[data-single] { --book-u: max(0.583px, min(100vw / 890, 100vh / 1080)); }
+.recipe-book[data-single][data-register] { --book-u: max(0.583px, min(100vw / 1080, 100vh / 1080)); }
+.recipe-book::backdrop { background: radial-gradient(circle at 50% 46%, rgb(24 11 6 / 0.6), rgb(6 3 3 / 0.86)); animation: recipe-fade 0.2s ease-out; }
+.recipe-book button { cursor: pointer; }
+
+.recipe-book__body { position: relative; isolation: isolate; animation: recipe-open 0.26s ease-out; }
+[data-register] > .recipe-book__body { margin-left: calc(var(--book-u) * 206); }
+.recipe-book__pages { position: relative; display: flex; filter: drop-shadow(0 calc(var(--book-u) * 22) calc(var(--book-u) * 30) rgb(0 0 0 / 0.65)); }
+/* Einband und darauf die Schnittkanten der übrigen Blätter */
+.recipe-book__pages::before { content: ""; position: absolute; z-index: -2; inset: calc(var(--book-u) * -13) calc(var(--book-u) * -29); border-radius: calc(var(--book-u) * 9); background: linear-gradient(100deg, #57341f, #2c1710 30% 70%, #4a2a1a); box-shadow: inset 0 0 0 calc(var(--book-u) * 2) #160a06, inset 0 0 calc(var(--book-u) * 16) #0009; }
+.recipe-book__pages::after { content: ""; position: absolute; z-index: -1; inset: calc(var(--book-u) * 3) calc(var(--book-u) * -17); border-radius: calc(var(--book-u) * 4); background: linear-gradient(90deg, #0000 60%, #3a210caa) 0 0 / calc(var(--book-u) * 20) 100% no-repeat, linear-gradient(270deg, #0000 60%, #3a210caa) 100% 0 / calc(var(--book-u) * 20) 100% no-repeat, linear-gradient(90deg, #0000 calc(var(--book-u) * 24), #cbb27c 0 calc(100% - var(--book-u) * 24), #0000 0), repeating-linear-gradient(90deg, #dcc592 0 calc(var(--book-u) * 2.6), #8a6839 0 calc(var(--book-u) * 4)); }
+
+.recipe-paper { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.recipe-page { position: relative; isolation: isolate; width: calc(var(--book-u) * 800); height: calc(var(--book-u) * 880); }
+.recipe-page[data-side="right"] > .recipe-paper { scale: -1 1; }
+.recipe-page > :not(.recipe-paper) { position: absolute; left: calc(var(--book-u) * var(--x)); top: calc(var(--book-u) * var(--y)); box-sizing: border-box; width: calc(var(--book-u) * var(--w)); height: calc(var(--book-u) * var(--h)); margin: 0; font-size: calc(var(--book-u) * var(--size)); line-height: 1.32; }
+.recipe-page__name { font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+.recipe-page__summary { font-style: italic; line-height: 1.3; hyphens: auto; }
+.recipe-page__note { color: var(--copper); font-style: italic; line-height: 1.28; rotate: -1.6deg; }
+.recipe-page__ingredients h3 { margin: 0 0 0.18em; font-size: calc(var(--book-u) * 28); font-weight: 400; color: var(--copper); }
+.recipe-page__ingredients ul { margin: 0; padding: 0; list-style: none; }
+.recipe-page__ingredients li { width: max-content; padding-left: 1.15em; background: linear-gradient(var(--ink), var(--ink)) 0 54% / 0.62em max(1px, calc(var(--book-u) * 2)) no-repeat; line-height: 1.4; }
+.recipe-page__ingredients[data-crafted] li { animation: recipe-glow 0.7s ease-out backwards; }
+.recipe-page__held { color: var(--faded); }
+.recipe-page__number { text-align: center; color: var(--faded); }
+.recipe-page__craft { padding: 0; border: max(1px, calc(var(--book-u) * 3)) solid #20110a; border-radius: calc(var(--book-u) * 5); background: #4a2616; box-shadow: inset 0 0 0 max(1px, calc(var(--book-u) * 2)) #b9773f; color: #fbf0d8; font-family: inherit; }
+.recipe-page__craft:hover { background: #7a3c1c; }
+.recipe-page__craft:active { translate: 0 calc(var(--book-u) * 2); }
+.recipe-book button:focus-visible { outline: max(2px, calc(var(--book-u) * 4)) solid #a8501a; outline-offset: max(2px, calc(var(--book-u) * 4)); }
+
+.recipe-star { color: #a8501a; }
+.recipe-star svg { display: block; width: 100%; height: 100%; fill: currentColor; stroke: #4b1f08; stroke-width: 1.6; }
+.recipe-star__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Holzschnitt */
+.recipe-picture { overflow: visible; fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.recipe-picture__ground { fill: #d9c28f; stroke: none; }
+.recipe-picture__cut { stroke-width: 2.1; }
+.recipe-picture__halo { fill: #d9c28f; stroke: #d9c28f; stroke-width: 15; }
+.recipe-picture__glass { fill: #efe2be; stroke: none; }
+.recipe-picture__shadow, .recipe-picture__fill { fill: var(--ink); stroke: none; }
+.recipe-picture__fill { fill: #c46a2b; }
+.recipe-picture__line { stroke-width: 3.4; }
+.recipe-picture__bubbles { fill: #efe2be; stroke-width: 2.4; }
+.recipe-picture__outline { stroke-width: 6; }
+.recipe-picture__frame { stroke-width: 9; stroke-linejoin: miter; }
+.recipe-picture__inner { stroke-width: 2; }
+.recipe-picture__liquid { translate: 0 110px; }
+.recipe-picture[data-full] .recipe-picture__liquid { translate: 0 0; }
+.recipe-picture__liquid[data-crafted] { animation: recipe-pour 0.85s cubic-bezier(0.3, 0.1, 0.2, 1) backwards; }
+
+.recipe-page[data-inking] > :not(.recipe-paper, .recipe-page__craft, .recipe-page__number) { animation: recipe-ink 0.9s ease-out backwards; }
+.recipe-page[data-inking] > .recipe-picture { animation-delay: 0.25s; }
+.recipe-page[data-inking] > .recipe-page__summary { animation-delay: 0.5s; }
+.recipe-page[data-inking] > :is(.recipe-page__ingredients, .recipe-page__held) { animation-delay: 0.75s; }
+.recipe-page[data-inking] > .recipe-page__note { animation-delay: 1.1s; }
+
+/* Register: ein kürzeres Blatt, das links unter dem Buch hervorsteht */
+.recipe-register { position: absolute; z-index: -1; top: calc(var(--book-u) * 44); left: calc(var(--book-u) * -244); width: calc(var(--book-u) * 264); height: calc(var(--book-u) * 760); isolation: isolate; rotate: -0.7deg; }
+.recipe-register ul { box-sizing: border-box; height: 100%; margin: 0; padding: calc(var(--book-u) * 30) calc(var(--book-u) * 62) calc(var(--book-u) * 24) calc(var(--book-u) * 14); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #8a6839 #0000; list-style: none; }
+.recipe-register li { border-bottom: max(1px, calc(var(--book-u) * 1.5)) solid #59371a88; }
+.recipe-register button { position: relative; width: 100%; padding: 0.42em 0 0.36em 1.15em; border: 0; background: none; color: var(--ink); font-family: inherit; font-size: calc(var(--book-u) * 24); line-height: 1.16; text-align: right; hyphens: auto; }
+.recipe-register button:hover { background: #a8501a26; }
+.recipe-register button[aria-current] { font-weight: 700; color: var(--copper); }
+.recipe-register button:focus-visible { outline-offset: 0; }
+.recipe-register .recipe-star { position: absolute; left: 0; top: 0.42em; width: 1.05em; height: 1.05em; }
+
+/* Ecke zum Umblättern */
+.recipe-book__turn { position: absolute; bottom: calc(var(--book-u) * 4); width: calc(var(--book-u) * 80); height: calc(var(--book-u) * 80); padding: 0; border: 0; background: none; transition: scale 0.16s ease-out; }
+.recipe-book__turn[hidden] { display: none; }
+.recipe-book__turn[data-turn="on"] { right: calc(var(--book-u) * 3); transform-origin: 100% 100%; }
+.recipe-book__turn[data-turn="back"] { left: calc(var(--book-u) * 3); transform-origin: 0 100%; }
+.recipe-book__turn[data-turn="back"] svg { scale: -1 1; }
+.recipe-book__turn:is(:hover, :focus-visible) { scale: 1.16; }
+.recipe-book__turn svg { display: block; width: 100%; height: 100%; }
+.recipe-book__under { fill: #6d4a24; }
+.recipe-book__fold { fill: #f3e5c1; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.recipe-book__crease { fill: none; stroke: #59371a; stroke-width: 2; stroke-linecap: round; }
+
+.recipe-book__keys { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--book-u) * 10) calc(var(--book-u) * 64); margin: 0; font-size: calc(var(--book-u) * 25); line-height: 1.4; color: #f6ecd8; }
+.recipe-book__keys button { padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+.recipe-book__keys button:hover { color: #ffd9a0; }
+.recipe-book__keys kbd { display: inline-block; min-width: 1em; margin-right: 0.35em; padding: 0 0.42em 0.06em; border-radius: 0.24em; background: linear-gradient(#f3e4c4, #cfb27c); color: #2b190b; font: 700 0.86em / 1.42 Georgia, serif; text-align: center; }
+/* Nur für Vorleser: Zu sehen ist es am Gefäß und am Bestand. Eine Ablehnung steht sichtbar unter dem Buch. */
+.recipe-book__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.recipe-book__said[data-refused] { position: static; width: auto; height: auto; clip-path: none; font-size: calc(var(--book-u) * 26); color: #ffe2a0; }
+
+/* Knopf neben dem Inventar. Gibt es ihn, rückt das Inventar nach rechts. */
+.recipe-book-button {
+  --stage-w: min(100vw, 100vh * 16 / 9); --stage-h: min(100vh, 100vw * 9 / 16); --slot: calc(var(--stage-w) * 0.045); --size: calc(var(--slot) * 1.24);
+  position: absolute; top: calc((100vh - var(--stage-h)) / 2 + var(--stage-w) * 0.01); left: calc((100vw - var(--stage-w)) / 2 + var(--stage-w) * 0.01); font-family: Georgia, serif;
+}
+:has(> .recipe-book-button) > .inventory { left: calc((100vw - var(--stage-w)) / 2 + var(--stage-w) * 0.018 + var(--slot) * 1.24); }
+.recipe-book-button > button { display: grid; place-items: center; box-sizing: border-box; width: var(--size); height: var(--size); padding: 0; border: 1px solid #5a3a2c; border-radius: calc(var(--slot) * 0.15); background: rgb(42 26 20 / 0.85); color: #d98f55; cursor: pointer; }
+.recipe-book-button > button:is(:hover, :focus-visible) { background: #5a3a2c; color: #f3b67e; }
+.recipe-book-button svg { width: 76%; height: 76%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+.recipe-book-button > button[data-news] { animation: recipe-news 1.8s ease-in-out infinite alternate; }
+.recipe-book-button > [role="status"] > span { position: absolute; top: calc(100% + var(--slot) * 0.16); left: 0; width: max-content; padding: 0.25em 0.7em 0.32em; border-radius: 0.25em; background: linear-gradient(#fff8e8, #e6cf9f); color: #3a1a12; font-size: max(14px, calc(var(--slot) * 0.26)); font-weight: 700; pointer-events: none; animation: recipe-fade 0.3s ease-out, recipe-fade 0.6s 7s ease-in reverse forwards; }
+
+@keyframes recipe-fade { from { opacity: 0; } }
+@keyframes recipe-open { from { opacity: 0; scale: 0.97; } }
+@keyframes recipe-ink { from { opacity: 0; filter: blur(calc(var(--book-u) * 5)); } }
+@keyframes recipe-pour { from { translate: 0 110px; } }
+@keyframes recipe-glow { 35% { color: #b0480c; text-shadow: 0 0 calc(var(--book-u) * 14) #ff9d3c; } }
+@keyframes recipe-news { to { color: #ffd0a0; box-shadow: 0 0 calc(var(--slot) * 0.35) #e08a45; } }
+@media (prefers-reduced-motion: reduce) {
+  .recipe-book, .recipe-book::backdrop, .recipe-book *, .recipe-book-button > button { animation: none !important; transition: none !important; }
+  .recipe-book-button > button[data-news] { color: #ffd0a0; box-shadow: 0 0 calc(var(--slot) * 0.35) #e08a45; }
+}

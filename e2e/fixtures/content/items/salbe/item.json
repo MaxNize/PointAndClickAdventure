@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "salbe",
+  "name": "Salbe",
+  "description": "Eine Dose Salbe.",
+  "type": "alchemie"
+}
