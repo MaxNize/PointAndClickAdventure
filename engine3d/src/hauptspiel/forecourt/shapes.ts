@@ -1,10 +1,10 @@
-// Netze des Vorplatzes: Boden, Himmelskuppel, Kulisse als Umriss. Alle tragen dieselben Angaben je Ecke,
-// deshalb genügt ein Programm (land.ts). `look`: x = Art (0 fest, 0,25 Glut im Incendium, 0,6 Rauch, 1 Boden, 2 Himmel), y = Leuchten, bei Rauch die Dichte.
-import { BoxGeometry, BufferAttribute, BufferGeometry, Color, IcosahedronGeometry, SphereGeometry } from "three/webgpu";
+// Netze des Vorplatzes: Boden, Himmelskuppel, Bausteine der Kulisse. Alle tragen dieselben Angaben je Ecke,
+// deshalb genügt ein Programm (land.ts). `look`: x = Art (0 fest, 0,12 Ferne, 0,25 Incendium, 0,6 Rauch, 1 Boden, 2 Himmel), y = Leuchten, bei Rauch die Dichte, in der Ferne der Dunst.
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color, SphereGeometry } from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { FAR, heightAt, STONE, type V3 } from "./plan.ts";
+import { FAR, heightAt, type V3 } from "./plan.ts";
 
-export const SOLID = 0, EMBER = 0.25, SMOKE = 0.6, GROUND = 1, SKY = 2;
+export const SOLID = 0, DISTANT = 0.12, EMBER = 0.25, SMOKE = 0.6, GROUND = 1, SKY = 2;
 
 export function dress(source: BufferGeometry, color: string, kind = SOLID, glow = 0): BufferGeometry {
   const g = source.index && kind < GROUND ? source.toNonIndexed() : source, n = g.attributes.position!.count, c = new Color(color), colors = new Float32Array(n * 3), looks = new Float32Array(n * 2);
@@ -39,15 +39,3 @@ export function terrain(): BufferGeometry {
 
 /** Von innen zu sehen, wandert mit der Kamera mit */
 export const dome = () => dress(new SphereGeometry(FAR * 0.93, 48, 32).scale(-1, 1, 1), "#000000", SKY);
-
-export function stone(): BufferGeometry {
-  const g = new IcosahedronGeometry(STONE.radius, 9), p = g.attributes.position!;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i) / STONE.radius, y = p.getY(i) / STONE.radius, z = p.getZ(i) / STONE.radius, k = 1 + 0.022 * Math.sin(5 * x + 3 * z) + 0.02 * Math.sin(9 * y + 6 * x) + 0.013 * Math.sin(23 * x - 17 * y);
-    p.setXYZ(i, x * k * STONE.radius * 1.12, y * k * STONE.radius * 0.96, z * k * STONE.radius);
-  }
-  g.computeVertexNormals();
-  const cracks = [[[-6, 45], [-9, 36], [-2, 28], [-8, 18], [-1, 6]], [[14, 42], [19, 33], [12, 26], [20, 15]], [[-27, 30], [-22, 22], [-30, 12]]] as const;
-  const seams = cracks.flatMap((line) => line.slice(1).map((b, i) => { const a = line[i]!, dx = b[0] - a[0], dy = b[1] - a[1], h = Math.hypot(dx, dy); return dress(new BoxGeometry(0.8, h + 0.6, 0.8).rotateZ(-Math.atan2(dx, dy)).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 44 - Math.abs(b[1] - 14) * 0.42), "#ffb040", EMBER, 2.2); }));
-  return join([dress(g, "#1c1116"), ...seams]).translate(...STONE.at);
-}

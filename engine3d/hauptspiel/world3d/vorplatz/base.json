@@ -36,10 +36,10 @@
     },
     {
       "id": "weg-akademie",
-      "at": [ 1380, 250 ],
+      "at": [ 1230, -20 ],
       "grey": [
         {
-          "box": [ 1.5, 0.02, 1.4 ],
+          "box": [ 2.6, 0.02, 2.2 ],
           "at": [ 0, 0.01, 0 ],
           "hotspot": "hotspot-weg-akademie",
           "color": "#0e0908"

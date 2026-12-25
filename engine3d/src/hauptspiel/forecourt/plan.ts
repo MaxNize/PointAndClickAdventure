@@ -27,11 +27,19 @@ function hills(x: number, z: number): number {
 export function heightAt(x: number, z: number): number {
   const flat = 2.4 + 3.4 * smooth(-9, -2, x), off = Math.max(z - flat, -1.4 - z, 0), bumps = 0.28 * smooth(3, 25, off) * (wave(x, z, 7.3) + 0.6 * wave(z, x, 3.1));
   if (z > 0) return -2.65 * smooth(flat, 29, z) + 0.5 * smooth(150, 205, z) + bumps + hills(x, z);
-  return -1.3 * smooth(1.4, 17, -z) - 7.7 * smooth(12, 150, -z) + 5 * smooth(300, 800, -z) + bumps * 1.6 + hills(x, z);
+  // Rund um das Incendium senkt sich das Land zum Krater.
+  const crater = -5 * Math.exp(-((x - STONE.at[0]) ** 2 + (z - STONE.at[2]) ** 2) / 26000);
+  return crater - 1.3 * smooth(1.4, 17, -z) - 7.7 * smooth(12, 150, -z) + 5 * smooth(300, 800, -z) + bumps * 1.6 + hills(x, z);
 }
 
 /** Feld, auf dem Halme stehen: Ecke, Größe */
 export const FIELD = { x: -170, z: -72, width: 256, depth: 300 };
+
+/** Büschel am Rand des Platzes. Unter dem Zitat liegt diese Stelle außerhalb des Bildes, deshalb dürfen sie über die Kante ragen. */
+export function tuftAt(x: number, z: number): number {
+  const ragged = 0.75 * wave(x, 3, 1.1) + 0.45 * wave(x, 9, 0.47), edge = Math.max(smooth(0.35 + ragged, -1.1 + ragged, z), smooth(3.6, 5, z), 0.75 * smooth(9, 12, x)), clump = smooth(0.25, 0.8, wave(x, z, 0.62) * 0.6 + wave(z, x, 1.3) * 0.7);
+  return smooth(-24, -12, x) * smooth(-7, -3, z) * smooth(9, 6, z) * edge * Math.max(clump, 0.55 * smooth(0, -1.6, z)) * 0.27;
+}
 
 /** Höhe des Grases (m). Es reicht nie über die Kante des Kamms, sonst verriete es unter dem Zitat die Größe. Entlang der Fahrt weicht es aus. */
 export function turfAt(x: number, z: number, aside: number): number {
