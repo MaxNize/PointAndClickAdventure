@@ -1,0 +1,35 @@
+// Weg der Türfahrt, solange sich am Anfang noch jemand hinstellt: Eine Szene im neuen Raum rückt ihre Figuren erst ein Bild
+// nach dem Klick an ihren Platz.
+import type { Vector3 } from "three";
+import type { Actors, ActorView } from "./actorTypes.ts";
+import type { StageRoom } from "./stage.ts";
+import { planTransit, type TransitEnds, type TransitPlan } from "./transitPath.ts";
+
+/** So lange (s) zählt noch, wer sich hinstellt, ab dem Start oder ab dem Bild, in dem der neue Raum dazukommt. */
+const SETTLED = 0.3;
+/** Ab hier (m) steht jemand woanders. */
+const MOVED = 0.05;
+
+export type Route = { readonly plan: TransitPlan; /** Vor jedem Bild, `t` ist die Zeit der Fahrt. `open`: Beide Räume sind zu sehen. */ check(t: number, open: boolean): void };
+
+/** Beim Aufruf sind beide Räume zu sehen. */
+export function createRoute(ends: Omit<TransitEnds, "figures">, rooms: readonly StageRoom[], actors: Pick<Actors, "view">): Route {
+  /** Wer einmal zu sehen war, zählt weiter: `transit.ts` blendet Doppelgänger und den ladenden Raum aus, die Kamera kommt trotzdem an ihnen vorbei. */
+  const known = new Set<ActorView>();
+  const places = (): Vector3[] => {
+    for (const { id, def } of rooms) for (const { character } of def.characters ?? []) { const v = actors.view(`figur-${character}`, id); if (v?.root.visible) known.add(v); }
+    return [...known].map((v) => v.root.position.clone());
+  };
+  let figures = places(), plan = planTransit({ ...ends, figures }), until = SETTLED;
+  return {
+    get plan() { return plan; },
+    check(t, open) {
+      if (!open) until = t + SETTLED;
+      if (t >= until) return;
+      const now = places();
+      if (now.length === figures.length && now.every((p, i) => p.distanceTo(figures[i]!) < MOVED)) return;
+      figures = now;
+      plan = planTransit({ ...ends, figures });
+    },
+  };
+}
