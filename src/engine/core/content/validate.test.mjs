@@ -40,6 +40,19 @@ test("NF-V-01: Verweise auf fehlende Räume, Figuren, Gegenstände, Dialoge und 
   ]);
 });
 
+test("FA-E-47: Flags und Gegenstände in einer Mindestzahl zählen als gelesen", () => {
+  const files = fixture();
+  files[ROOM].hotspots["hotspot-kiste"].verbs.use = [
+    { type: "if", cond: { atLeast: { count: 2, of: [{ flag: "nie-a" }, { hasItem: "schluessel" }, { not: { flag: "nie-b" } }] } }, then: [say("Zwei von drei.")] },
+  ];
+  const where = "hotspots.hotspot-kiste.verbs.use.0.cond";
+  assert.deepEqual(found(files), [
+    `content.ref-missing ${ROOM} ${where}: Gegenstand „schluessel“ gibt es nicht`,
+    `content.flag-never-set ${ROOM} ${where}: Flag „nie-a“ wird nirgends gesetzt`,
+    `content.flag-never-set ${ROOM} ${where}: Flag „nie-b“ wird nirgends gesetzt`,
+  ]);
+});
+
 test("NF-V-01: Ausgang auf fehlenden Spawn und Gegenstand nur mit item.json werden richtig behandelt", () => {
   const files = fixture();
   files[ROOM].hotspots["hotspot-kiste"].exit = { room: "testraum", spawn: "hinten" };

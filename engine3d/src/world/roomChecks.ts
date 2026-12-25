@@ -2,7 +2,7 @@
 // Zuordnung aller Teile und Hotspots, Paare, Verweise, Knoten. Was ein anderes Paket noch liefert, ist `open`.
 import { partVisibility } from "@engine/core/scene/parts.ts";
 import type { Condition, Room } from "@engine/core/schema/index.ts";
-import { evalCondition } from "@engine/core/state/conditions.ts";
+import { evalCondition, subConditions } from "@engine/core/state/conditions.ts";
 import { suggest, type Issue } from "./issues.ts";
 import type { ComposedRoom } from "./room3d.ts";
 import type { Drive, Room3D } from "./schema.ts";
@@ -60,8 +60,7 @@ function checkParts({ room, def, file, add }: Ctx) {
 function atoms(c: Condition): string[] {
   if ("flag" in c) return [`f:${c.flag}`];
   if ("hasItem" in c) return [`i:${c.hasItem}`];
-  if ("not" in c) return atoms(c.not);
-  return ("all" in c ? c.all : c.any).flatMap(atoms);
+  return subConditions(c).flatMap(atoms);
 }
 
 /** Sind `a` und `b` in jedem Spielstand gegenteilig? Probiert alle Belegungen durch. */

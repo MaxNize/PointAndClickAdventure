@@ -407,6 +407,23 @@
                       "type": "say",
                       "speaker": "kolben",
                       "text": "Jede volle Mulde ist ein Raumteil mit Bedingung. Es erscheint, sobald das Flag steht. Live!"
+                    },
+                    {
+                      "type": "if",
+                      "cond": {
+                        "atLeast": {
+                          "count": 3,
+                          "of": [
+                            { "flag": "item.galerie.siegel.taken" },
+                            { "flag": "siegel.werkstatt" },
+                            { "flag": "siegel.buehne" },
+                            { "flag": "siegel.maschinenraum" }
+                          ]
+                        }
+                      },
+                      "then": [
+                        { "type": "say", "text": "Drei von vier. Welche noch fehlt, ist der Tafel egal. Mir nicht." }
+                      ]
                     }
                   ],
                   "else": [{ "type": "say", "text": "Noch alle leer. Sie gucken mich erwartungsvoll an." }]
