@@ -3,7 +3,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExtern
 import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
 import type { Game } from "./app/startGame.ts";
+import { bindHold } from "./input/bindHold.ts";
 import { bindInput } from "./input/bindInput.ts";
+import { sequenceHold } from "./input/sequence.ts";
 import type { SpeechScene } from "./ui/bindSpeech3D.ts";
 import { EndCard3D } from "./ui/EndCard3D.tsx";
 import { GraphicsMenu } from "./ui/grafik/GraphicsMenu.tsx";
@@ -44,6 +46,7 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
   }), [game, ctx, actors]);
 
   useLayoutEffect(() => { room.current?.replaceChildren(canvas); }, [canvas]);
+  useEffect(() => bindHold(sequenceHold(host)), [host]);
   useEffect(() => bindInput(canvas, host, pickAt, hurry), [canvas, host, pickAt, hurry]);
   useEffect(() => {
     let shown = 0;

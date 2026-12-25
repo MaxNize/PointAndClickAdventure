@@ -8,13 +8,14 @@ const MOUSE = [
   ["Rechtsklick", "Zeigt, was mit einem Ding oder einer Person geht."],
   ["Rechtsklick ins Inventar", "Ansehen, kombinieren oder in die Hand nehmen."],
   ["Klick beim Reden", "Weiter zum nächsten Satz."],
+  ["Gedrückt halten", "Überspringt eine Zwischensequenz."],
   ["Ziehen", "Dreht den Blick. Nach einer Weile kehrt er zurück."],
   ["Mausrad", "Holt den Raum näher und wieder weg."],
 ] as const;
 const KEYS = [
   [["Tab"], "Zum nächsten Ziel im Raum"],
   [["Eingabe"], "Menü des Ziels öffnen"],
-  [["Leertaste"], "Hingehen, nächster Satz"],
+  [["Leertaste"], "Hingehen, nächster Satz, gehalten: überspringen"],
   [["↑", "↓"], "Menü und Antwort wählen"],
   [["1", "bis", "9"], "Antwort geben"],
   [["Esc"], "Schließen, weglegen"],

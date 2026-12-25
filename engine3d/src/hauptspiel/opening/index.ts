@@ -4,6 +4,7 @@ import { MathUtils, Vector3, type Object3D } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import { calmMotion } from "../../app/motion.ts";
 import type { Claim, Desk, Shot } from "../../features/director/desk.ts";
+import { bindHold } from "../../input/bindHold.ts";
 import { titleGate } from "../../ui/title/gate.ts";
 import type { WorldContext } from "../../world/context.ts";
 import { freeTree } from "../../world/freeRoom.ts";
@@ -46,7 +47,7 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
   const cut = chosen(), { marks } = cut, cart = ctx.stage.rooms.has(ROOM) ? ctx.stage.room(ROOM).walkers.all.get(CART) : undefined;
   if (!cart) return { update() {}, dispose() {} };
   const { actors, seated } = cast(ctx), sound = createRideSound(cut, (who, share) => footfall(ctx, who === "vita" ? PLAYER : `figur-${MOTHER}`, share)), tread = createTread(ctx.stage.room(ROOM), sound.tread), eye = new Vector3(), way = new Vector3();
-  let t = 0, claim: Claim | undefined, card: ReturnType<typeof createCard> | undefined, steer: ReturnType<typeof createSteer> | undefined;
+  let t = 0, claim: Claim | undefined, card: ReturnType<typeof createCard> | undefined, steer: ReturnType<typeof createSteer> | undefined, letGo = () => {};
 
   /** Das Laufwerk läuft in der Bühne mit derselben Uhr weiter, hier wird es nur gestellt. */
   const place = (to: number) => { t = to; cart.kneel(true); cart.seek(Math.max(0, cart.arrival - marks.halt + to)); cart.apply(); };
@@ -67,6 +68,7 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
     if (t < marks.end - 0.1) sound.jump(marks.end);
     sound.leave();
     steer.dispose();
+    letGo();
     card?.leave();
     steer = card = undefined;
     place(marks.end + 1);
@@ -80,6 +82,7 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
     card = createCard(marks);
     const done = Promise.withResolvers<void>();
     steer = createSteer(cut, { calm: calmMotion(), now: () => t, jump(to) { place(to); tread.reset(); sound.jump(to); }, done: done.resolve });
+    letGo = bindHold({ owns: () => true, now: () => steer?.running(), skip: () => steer?.skip(), whole: true });
     try {
       place(steer.start);
       claim.cut(shot);
@@ -104,7 +107,7 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
       // Die Kamera selbst steht hier noch auf der Standardansicht, erst das Pult setzt sie um.
       sound.update(t, dt, lookAt(cut, t).position);
       tread.update(dt, ctx.camera.position);
-      card?.update(t, steer.hint, steer.dark);
+      card?.update(t, steer.dark);
     },
     draw() { forecourt()?.look(); },
     dispose() { release(); finish(); sound.leave(); for (const s of seated) freeTree(s.root); },

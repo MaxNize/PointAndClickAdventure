@@ -46,13 +46,30 @@ Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/pass
 - Steht jemand mehr als 30 cm neben seinem Platz (nach dem Theaterstück), läuft eine Zwischensequenz oder fehlt die Ansicht, bleibt die Folgekamera.
 - `dialog.test.ts` findet neue Dialoge selbst und meldet fehlende Ansichten, Wände, Möbel, verdeckte Gesichter und Achsensprünge.
 
+## Überspringen
+
+Niemand soll eine Sequenz aus Versehen überspringen. Deshalb gilt überall dasselbe Gedrückthalten: in jeder Zwischensequenz, in der Eröffnung und in der Auffaltung. Bei „Bewegung verringern“ ist es genauso.
+
+| Eingabe | Wirkung |
+|---|---|
+| Leertaste, Eingabe, linke Maustaste oder Finger 1 s halten | Der Ring unten rechts füllt sich. Voll überspringt er, genau einmal |
+| vorher loslassen | Der Ring läuft zurück, sonst nichts |
+| kürzer als 0,25 s drücken, Rechtsklick | Der laufende Satz endet, die Sequenz geht weiter. Ohne Satz steht 2 s „Halten zum Überspringen“ |
+
+- `src/input/hold.ts` rechnet Zeiten, Ring und Hinweis, `bindHold.ts` hört Maus und Tasten, `holdRing.ts` zeichnet. `sequence.ts` verbindet es mit dem Kern: `skip` mit `line: true` für den Satz, `skip` für die ganze Sequenz. Einen zweiten Weg gibt es nicht.
+- Ein Druck gehört dem, was beim Drücken lief. Endet es oder beginnt das nächste, zählt er nicht weiter, und bis zum Loslassen kommt nichts davon im Spiel an.
+- Verliert das Fenster den Fokus, gilt losgelassen. Tastenwiederholung zählt nicht. Wer beim Halten den Blick dreht, überspringt nichts.
+- Knöpfe, Antworten und offene Fenster behalten ihre Klicks und Tasten. Wartet ein Gespräch in der Sequenz auf eine Antwort, lässt sich nichts überspringen.
+- In Eröffnung und Auffaltung (`whole`) zählt jede Taste, auch `Esc`. `M` und Tastenkürzel gehen durch.
+- Unverändert: Ein Klick beendet den Satz in einem Gespräch und beschleunigt die Fahrt durch eine Tür.
+
 ## Eigene Eröffnung
 
 Jedes Spiel darf seine eigene Eröffnung haben. `opening` in seinem Eigencode ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)) ist eine Funktion `(ctx, desk, home) => Opening`, `startGame.ts` bleibt dabei unverändert:
 
 - Sie hängt sich beim Bauen mit `titleGate.openWith` an den Titel. Das Kapitel beginnt, wenn dieses Versprechen erfüllt ist. Einen eigenen Titel mit eigenem Ladebalken liefert `Title`.
 - Die Kamera führt sie über das Pult: `desk.claim(name, 30).cut(() => …)` mit Ort, Bildwinkel, Schärfe (`focus`, `blur`), Belichtung (`exposure`) und Balken (`letterbox`). `home()` ist das Bild, mit dem das Spiel danach weitergeht.
-- Solange sie läuft, nimmt das Spiel keine Klicks und Tasten an, und Knöpfe, Inventar und Sprechblase sind ausgeblendet (`openingGuard.ts`). Auch der Klick und die Taste, die sie überspringen, kommen nicht mehr im Spiel an. Zitat und Untertitel zeigt sie als eigenes Element am `document.body` mit `z-index` 21 bis 39, zwischen Oberfläche und Titel. Text im Film braucht `aria-live="polite"`, sonst liest ihn kein Bildschirmleser vor. Verdeckt sie die Oberfläche selbst wie die Auffaltung, lässt `keepsUi` sie stehen.
+- Solange sie läuft, nimmt das Spiel keine Klicks und Tasten an, und Knöpfe, Inventar und Sprechblase sind ausgeblendet (`openingGuard.ts`). Auch der Klick und die Taste, die sie überspringen, kommen nicht mehr im Spiel an. Dafür ruft sie [`bindHold`](#überspringen) mit `whole: true`. Zitat und Untertitel zeigt sie als eigenes Element am `document.body` mit `z-index` 21 bis 39, zwischen Oberfläche und Titel. Text im Film braucht `aria-live="polite"`, sonst liest ihn kein Bildschirmleser vor. Verdeckt sie die Oberfläche selbst wie die Auffaltung, lässt `keepsUi` sie stehen.
 - `update(dt)` läuft vor dem Pult, `draw()` danach mit der fertigen Kamera.
 - Bis zu ihrem Ende wärmt die Engine keine weiteren Räume auf, sonst stockte die Fahrt. Wer das nicht braucht, setzt `moving: false` (Auffaltung). Gemessen an der Demo mit zehn Sekunden Eröffnung nach langem Warten auf dem Titel: 1 statt 20 neue Programme. Die Räume folgen danach, auch nach einem Fehler.
 - Am Ende gibt die Engine alle Plätze am Pult frei, die die Eröffnung vergessen hat, mit einem Schnitt auf die Folgekamera. Ein `release(sec)`, das schon läuft, fährt zu Ende. Einen neuen Platz bekommt sie danach nicht mehr.
@@ -68,7 +85,7 @@ Beispiele: die [Eröffnung des Hauptspiels](eroeffnung.md) und die Auffaltung de
 - `timeline.ts`: Zeiten und Kamera. `paper.ts`: Netz des Papiermodells, jeder Punkt mit seinem Ort im Blatt und im Raum. `drawing.ts`: Bilder aus `demo/rooms/foyer/room.svg`. `people.ts`: Papierfiguren aus `content3d/characters/<figur>/character.svg`, Ansicht nach `facing`. Lio und Vita liegen beide bereit, `theatre.cast` zeigt die gewählte. `theatre.ts`: Zeichnen. `index.ts`: Titel, Überspringen, Kamerapult.
 - Das Papier liegt auf einem eigenen Canvas (WebGL2) über dem Spiel. Im Renderer der Räume entsteht dafür kein Programm neu, die Farben sind genau die des SVG, danach ist alles wieder frei. Beide zeichnen im selben Bild mit derselben Kamera.
 - Vorbereitet wird beim Laden, samt einem ersten Bild, das niemand sieht. Nach dem Klick auf „Eintreten“ beginnt die Auffaltung ohne Wartezeit. Gebraucht wird nur die fertig geladene Rotunde als aktiver Raum.
-- Klick oder Taste überspringt (0,35 s Blende). Bei „Bewegung verringern“ steht die Zeichnung 0,9 s und blendet dann über.
+- [Gedrückthalten](#überspringen) überspringt (0,35 s Blende). Bei „Bewegung verringern“ steht die Zeichnung 0,9 s und blendet dann über.
 - Ohne Titel (`title=0`, `ui=0`, `room=…`) läuft nichts davon. Am Ende meldet `introDone`.
 - Ändern sich Radius oder Kuppel der Rotunde, `RADIUS`, `SPRING` und `RISE` in `paper.ts` nachziehen.
 

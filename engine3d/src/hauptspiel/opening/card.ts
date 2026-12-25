@@ -1,6 +1,5 @@
-// Was die Eröffnung über das Bild legt: Zitat, Linie, Ortsschild, „Überspringen“ und die Blende. Alles folgt allein der Zeit.
+// Was die Eröffnung über das Bild legt: Zitat, Linie, Ortsschild und die Blende. Alles folgt allein der Zeit.
 import { MathUtils } from "three";
-import { SKIP_TEXT } from "../../input/twice.ts";
 import type { Marks } from "./ride.ts";
 
 /** docs/creative/meta/kapitel-zitate.md */
@@ -24,17 +23,17 @@ export function createCard(marks: Marks) {
   root.dataset.testid = "opening";
   root.ariaLive = "polite";
   const line = add("div", "card__line"), quote = add("blockquote", "card__quote"), verses = VERSES.map((v) => add("p", "", v, quote)), source = add("cite", "", SOURCE, quote);
-  const sign = add("p", "card__sign", PLACE), skip = add("p", "card__skip", SKIP_TEXT), veil = add("div", "card__veil");
+  const sign = add("p", "card__sign", PLACE), veil = add("div", "card__veil");
   const show = (e: HTMLElement, share: number) => { const text = share.toFixed(3); if (e.style.opacity !== text) e.style.opacity = text; };
   return {
     root,
     /** Räumt auf. Eine dunkle Blende geht dabei über dem Spiel wieder auf. */
     leave() { root.classList.add("card--gone"); setTimeout(() => root.remove(), GONE_MS); },
-    /** `hint`, `dark`: Deckkraft von Hinweis und Blende */
-    update(t: number, hint: number, dark: number) {
+    /** `dark`: Deckkraft der Blende */
+    update(t: number, dark: number) {
       const now = cardAt(marks, t);
       verses.forEach((v, i) => show(v, now.verses[i]!));
-      show(source, now.source); show(line, now.line); show(sign, now.sign); show(skip, hint); show(veil, dark);
+      show(source, now.source); show(line, now.line); show(sign, now.sign); show(veil, dark);
     },
   };
 }
