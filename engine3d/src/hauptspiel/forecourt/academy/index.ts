@@ -20,7 +20,7 @@ function starTower(at: V3): Part[] {
     box([9, 18, 9], up(9), STONE.gothic), box([9.8, 0.7, 9.8], up(18), STONE.gothic), box([9.6, 0.5, 9.6], up(9.4), STONE.gothic), ...corners,
     post(4, 3.4, 19, up(18), STONE.gothic, 8), turned([[3.4, 36.2], [4.7, 38.4], [5, 38.5], [5, 39.9], [4.7, 39.9], [4.7, 39], [0.1, 39]], [x, HILL, z], STONE.gothic, 16), ...crown(4.8, up(39.6), STONE.gothic, 16),
     post(2.9, 2.7, 1.6, up(39.6), STONE.gothic, 12), ...columns, post(1.9, 1.9, 3.2, up(41.3), STONE.gothic, 10), ...[-0.9, -0.3, 0.3, 0.9].map((a) => lancet([0.95, 2.7], onRound(1.95, at, HILL + 41.4, a), 2.1, LIGHT.lamp, a)),
-    spire(2.9, 11.5, up(44.8), STONE.roof, 12), ring(2.1, 0.13, up(53.6), [1.25, 0.32], STONE.copper), ring(1.55, 0.11, up(53.6), [0.4, -0.7], STONE.copper),
+    spire(2.9, 10.2, up(44.8), STONE.roof, 12), ring(2.1, 0.13, up(52.6), [1.25, 0.32], STONE.copper), ring(1.55, 0.11, up(52.6), [0.4, -0.7], STONE.copper),
     ...stair, ...row(x, HILL + 11, z + 4.53, 2, "xox", [0.9, 3.4]), ...row(x, HILL + 4.5, z + 4.53, 2.2, "o.x", [0.7, 1.7]),
   ];
 }
@@ -76,7 +76,7 @@ function behind(): Part[] {
     ...long([44, 24, 10], [2, 0, -50], 8, STONE.third), ...tower(-20, -48, 3.4, 40, 12, STONE.third, 0.3), ...tower(9.5, -52, 3, 46, 14, STONE.third, 0.3), ...tower(28, -48, 3.2, 33, 10, STONE.third, 0.25), ...tower(33.5, -52, 2.2, 38, 9, STONE.third),
     arches([28, 22, -46], [78, 13, -62], 0, 8, 3, STONE.third), ...long([70, 16, 12], [0, 0, -88], 8, STONE.last), ...tower(-34, -84, 3.8, 33, 11, STONE.last), ...tower(-12, -90, 3, 43, 13, STONE.last), ...tower(23, -90, 3.6, 41, 13, STONE.last), ...tower(44, -86, 4, 27, 10, STONE.last),
     // Schlot hinter allem: Sein Rauch zieht vor freiem Himmel hinter den Türmen vorbei.
-    post(2.2, 1.5, 36, [-60, 0, -98], STONE.last, 10), smoke([-60, 36.4, -98], 32, 30, 1),
+    ...long([15, 11, 9], [-49, 0, -94], 5, STONE.last), post(2, 1.4, 35, [-53, 0, -98], STONE.last, 10), smoke([-53, 35.4, -98], 32, 30, 1),
   ]);
 }
 function tint(g: Part, color: string): Part { const c = new Color(color), a = g.attributes.color!; for (let i = 0; i < a.count; i++) a.setXYZ(i, c.r, c.g, c.b); return g; }

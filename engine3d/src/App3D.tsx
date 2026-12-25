@@ -16,6 +16,7 @@ import { ItemView } from "./ui/items/ItemView.tsx";
 import { studioOf } from "./ui/items/studio.ts";
 import { PerformanceMeter } from "./ui/leistung/PerformanceMeter.tsx";
 import { MenuFrame } from "./ui/MenuFrame.tsx";
+import { headsBeside } from "./ui/bubbleRoom.ts";
 import { SpeechBubble3D } from "./ui/SpeechBubble3D.tsx";
 import { Toolbar } from "./ui/toolbar/Toolbar.tsx";
 import { useContextMenu3D } from "./ui/useContextMenu3D.ts";
@@ -38,9 +39,9 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
   const held = useSyncExternalStore(host.onHeld, () => host.held);
   const speech = useMemo<SpeechScene>(() => ({
     headAt: (actor) => { const head = actors.headOf(actor); return head && game.toScreen(head); },
-    headsBeside: (actor) => actors.headsBeside(actor).flatMap((head) => game.toScreen(head) ?? []),
+    headsBeside: (actor) => headsBeside(ctx, actors, actor).flatMap((head) => game.toScreen(head) ?? []),
     onFrame: game.onFrame,
-  }), [game, actors]);
+  }), [game, ctx, actors]);
 
   useLayoutEffect(() => { room.current?.replaceChildren(canvas); }, [canvas]);
   useEffect(() => bindInput(canvas, host, pickAt, hurry), [canvas, host, pickAt, hurry]);

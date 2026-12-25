@@ -2,7 +2,7 @@
 /* Letzter Blick und Ankunft: nur Bild und Sprechblasen */
 :root[data-farewell] main.game3d :is(.toolbar, .help-button, .inventory) { visibility: hidden; }
 .chapter { position: fixed; inset: 0; z-index: 30; pointer-events: none; color: #f8e6c8; text-align: center; font-family: Georgia, "Times New Roman", serif; }
-.chapter::before { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, #0d081599 45%, #0d0815cc); }
+.chapter::before { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 0.5) 45%, rgb(0 0 0 / 0.72)); }
 .chapter__line { position: absolute; top: 74.5%; left: 50%; width: calc(60% * var(--share, 0)); height: 2px; translate: -50% -50%; border-radius: 2px;
   background: linear-gradient(90deg, transparent, #ffcf8a 12%, #fff0cf 50%, #ffcf8a 88%, transparent); box-shadow: 0 0 14px 1px #ffb45c88, 0 0 60px 6px #ff9c4a33; }
 .chapter p { position: absolute; left: 0; right: 0; margin: 0; text-shadow: 0 0 24px #1a1024, 0 1px 3px #0d0815; }

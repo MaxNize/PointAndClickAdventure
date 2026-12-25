@@ -188,7 +188,6 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       const e = find(key, room);
       return e && e.root.position.clone().add(new Vector3(0, e.bubble, 0));
     },
-    headsBeside: (key) => [player, ...entries].filter((e) => e.key !== key && (e === player || (e.room === stage.active.id && e.key.startsWith("figur-"))) && e.root.visible).map((e) => e.root.position.clone().setY(e.root.position.y + e.bubble)),
     targets: () => entries.flatMap((e) => (e.target && e.room === stage.active.id && e.root.visible ? [e.target] : [])),
     reset(id, { player: withPlayer = false } = {}) {
       const room = stage.room(id);

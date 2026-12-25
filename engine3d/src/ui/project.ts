@@ -16,7 +16,7 @@ export function bubblePlace(head: { x: number; y: number }, bubble: Size, view: 
   };
 }
 
-type Block = { left: number; right: number; top: number; bottom: number };
+export type Block = { left: number; right: number; top: number; bottom: number };
 /** Weicht Knöpfen und Inventar seitlich zur Bildmitte aus. Auf den letzten `RAMP` Einheiten darunter gleitet die Blase schon hinüber, sonst spränge sie, wenn die Kamera fährt. */
 const RAMP = 48;
 export function clearOf(at: { left: number; top: number }, bubble: Size, blocks: readonly Block[], view: Size): { left: number; top: number } {
