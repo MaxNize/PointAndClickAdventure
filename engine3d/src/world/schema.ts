@@ -9,7 +9,7 @@ import { annex, type Annex } from "./annexSchema.ts";
 import { floorArea, floorFinish, ring, type FloorFinish } from "./floorSchema.ts";
 import { greyList } from "./greySchema.ts";
 import { open, passages, type Passage } from "./passageSchema.ts";
-import { isConvex } from "./roomShape.ts";
+import { isConvex } from "./roomShape.ts"; import { give, scene } from "./sceneSchema.ts";
 import { strict } from "./strict.ts";
 import { walkDrive, walker } from "./walkerSchema.ts";
 
@@ -201,7 +201,7 @@ const phase = strict({ part: id.optional(), rpm: positive, upSec: notNegative, d
 const hotspotFields = { node: node("hotspot"), lookAt: anyNode.optional(), grip: node("anchor").optional(), closeup: id.optional() };
 
 /** Alle Abschnitte mit benannten Einträgen. Jedes Fragment darf jeden Abschnitt füllen, jeden Schlüssel aber nur einmal. */
-export const SECTIONS = ["hotspots", "parts", "phases", "signals", "motions", "lights", "emitters", "cameras", "sounds", "actors", "changes", "liquids", "walkers"] as const;
+export const SECTIONS = ["hotspots", "parts", "phases", "signals", "motions", "lights", "emitters", "cameras", "sounds", "actors", "changes", "liquids", "walkers", "scenes", "gives"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const entries = {
@@ -220,7 +220,7 @@ const entries = {
   actors: z.record(id, strict({ clips: z.array(strict({ for: z.enum(["idle", "talk"]), clip: id, when: condition.optional() })).min(1) })).optional(),
   changes: z.record(id, change).optional(),
   liquids: z.record(id, liquid).optional(),
-  walkers: z.record(id, walker).optional(),
+  walkers: z.record(id, walker).optional(), /** nur in szenen.json */ scenes: z.record(id, scene).optional(), gives: z.record(id, give).optional(),
 };
 /** Grundstimmung des Raums aus world3d/effekte/stimmungen.json, höchstens einmal */
 const mood = id.optional();
