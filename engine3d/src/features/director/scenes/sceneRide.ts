@@ -18,7 +18,7 @@ import type { Part } from "./turns.ts";
 
 type Look = "exposure" | "letterbox";
 type Place = Pick<RoomPlan, "frame" | "world">;
-type Seat = { claim: Claim; glide: Glide; place: Place; part: Part; /** Uhr des Kerns, bei der die Kamera begann (ms) */ zero: number; /** letzte gezeigte Einstellung der Szene */ shown: number; /** Wert, bis die Szene eine eigene Kurve dafür hat */ before: Record<Look, () => number>;
+type Seat = { claim: Claim; glide: Glide; place: Place; part: Part; /** Uhr des Kerns, bei der die Kamera begann (ms) */ zero: number; /** letzte gezeigte Einstellung der Szene */ shown: number; /** Die Szene schloss an die vorige an, deren Bild stand noch. */ joined?: boolean; /** Wert, bis die Szene eine eigene Kurve dafür hat */ before: Record<Look, () => number>;
   /** Bild darunter, einmal je Bild gerechnet: Bei n Rückfahrten übereinander wären es sonst 3^n. */ base?: Frame | undefined;
   /** Was am Pult hängt */ picture(): Shot; /** Das Bild hat geworfen. */ broken?: boolean };
 
@@ -81,12 +81,20 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
   /** Wo eine Einstellung steht: am Ende. Setzt sie mit „Bewegung verringern“ die Türfahrt fort, bleibt deren Bild, sonst schnitte es auf fast dasselbe. */
   const restOf = ({ part, place }: Seat, i: number) => { const shot = part.scene.shots[i]!; return calm() && fromDoor(shot, place.world) ? 0 : lengthOf(shot); };
 
+  /**
+   * So lange (s) wartet mit „Bewegung verringern“ der Schnitt. Ein Gespräch, das an eine Szene anschließt, darf lange vor dem Ziel losgleiten:
+   * Ein Schnitt zeigte es sofort, etwa die Hände, bevor sie etwas reichen. Bis zur Hälfte von `sec` überwiegt auch im Gleiten das alte Bild, so
+   * lange bleibt es stehen. Sequenzen warten nicht: Dort zählen Belichtung und Wege ab denselben Zeiten.
+   */
+  const waits = ({ part: { scene }, joined }: Seat, i: number) => (calm() && joined && i === 0 && scene.on === "dialog" ? (scene.shots[i]!.sec ?? 0) / 2 : 0);
+
   function join(s: Seat, part: Part): void {
     // Hatte die vorige Szene eine Kurve, bleibt deren Wert stehen.
     const kept = (name: Look) => { const own = s.part.scene.look?.[name], value = look(s, name, s.part.time()); return own ? () => value : s.before[name]; };
     s.before = { exposure: kept("exposure"), letterbox: kept("letterbox") };
     s.part = part;
     s.shown = -1;
+    s.joined = true;
   }
   function release(cut: boolean): void {
     if (!seat) return;
@@ -126,7 +134,7 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
     update() {
       if (!seat) return;
       const s = seat, { scene, anchors, begin } = s.part, t = s.part.time(), offset = (begin - s.zero) / 1000;
-      const starts = shotStarts(scene, anchors.timeOf).map((start) => (start !== undefined && start <= t ? start : undefined));
+      const starts = shotStarts(scene, anchors.timeOf).map((start, i) => (start !== undefined && start + waits(s, i) <= t ? start : undefined));
       for (const { i, start } of liveShots(starts)) {
         if (i <= s.shown) continue;
         const shot = scene.shots[i]!, at = compile(s, i), still = calm(), cut = still || shot.how === "schnitt";
