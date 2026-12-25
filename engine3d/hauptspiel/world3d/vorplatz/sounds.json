@@ -12,13 +12,13 @@
     "box-wechselt": { "sound": "box-wechselt", "gain": 0.8 },
     "nehmen": { "sound": "nehmen", "gain": 0.6 },
     "szene-streifen": { "sound": "gras-streift", "gain": 0.9 },
-    "szene-innen": { "sound": "gefaehrt-innen", "gain": 0.9 },
-    "szene-insekt": { "sound": "tritt-fern", "gain": 0.35 },
-    "szene-tritt": { "sound": "tritt-nah", "gain": 0.6 },
-    "szene-knarrt": { "sound": "gefaehrt-knarrt", "gain": 0.6 },
+    "szene-innen": { "sound": "gefaehrt-innen", "gain": 0.22 },
+    "szene-insekt": { "sound": "tritt-fern", "gain": 0.9 },
+    "szene-tritt": { "sound": "tritt-nah", "gain": 1 },
+    "szene-knarrt": { "sound": "gefaehrt-knarrt", "gain": 0.7 },
     "szene-kniet": { "sound": "gefaehrt-kniet", "gain": 1 },
     "szene-tuer": { "sound": "gefaehrt-tuer", "gain": 0.8 },
-    "szene-glocke": { "sound": "glocke-fern", "gain": 0.3 },
+    "szene-glocke": { "sound": "glocke-fern", "gain": 0.6 },
     "szene-schrift": { "sound": "schrift-waechst", "gain": 0.8 }
   }
 }

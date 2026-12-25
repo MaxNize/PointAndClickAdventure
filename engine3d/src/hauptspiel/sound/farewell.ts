@@ -12,7 +12,7 @@ export const PARTING_CUES: readonly Timed<"szene-glocke" | "szene-schrift">[] = 
   { at: PARTING.name - 0.5, do: "szene-glocke" }, { at: PARTING.name, do: "szene-schrift" }, { at: PARTING.cut - 1.1, do: "szene-glocke" },
 ];
 export const ARRIVAL_CUES: readonly Timed<string>[] = [
-  { at: 0.05, do: "szene-flur" }, { at: ARRIVAL.open[1]![0], do: "szene-tuer-auf" }, { at: ARRIVAL.open[4]![0] - 0.06, do: "szene-tuer-zu" },
+  { at: 0.3, do: "szene-flur" }, { at: ARRIVAL.open[1]![0], do: "szene-tuer-auf" }, { at: ARRIVAL.open[4]![0] - 0.06, do: "szene-tuer-zu" },
 ];
 /** Wind und Gras zur Zeit `t` des letzten Blicks */
 export const partingAir = (t: number) => 1 + 0.7 * MathUtils.smoothstep(t, PARTING.name - 2, PARTING.cut);

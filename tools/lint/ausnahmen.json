@@ -525,7 +525,7 @@
       "complexity": {
         "Arrow function": [11],
         "Function 'loops'": [19],
-        "Method 'update'": [24]
+        "Method 'update'": [23]
       }
     },
     "engine3d/src/features/sound/mixer.ts": {

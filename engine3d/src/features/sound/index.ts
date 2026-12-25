@@ -124,14 +124,15 @@ const sound: Feature = (ctx) => {
   }
 
   const ear = new Vector3(), look = new Vector3();
+  function listen(m: Mixer) {
+    const player = soundBoard.atCamera ? undefined : ctx.actor(PLAYER)?.root.position;
+    ear.copy(ctx.camera.position);
+    if (player) ear.lerp(look.copy(player).setY(player.y + HEAD), EAR);
+    m.setListener(ear, ctx.camera.getWorldDirection(look));
+  }
   return {
     update() {
-      const player = soundBoard.atCamera ? undefined : ctx.actor(PLAYER)?.root.position;
-      if (mixer) {
-        ear.copy(ctx.camera.position);
-        if (player) ear.lerp(look.copy(player).setY(player.y + HEAD), EAR);
-        mixer.setListener(ear, ctx.camera.getWorldDirection(look));
-      }
+      if (mixer) listen(mixer);
       // Höchstens ein Nachhall je Bild, alle fünf zugleich hielten es rund 100 ms an.
       if (ready) for (const r of order) {
         const clip = !r.hall && r.cues.hall ? bank.get(r.cues.hall.def.sound)?.[0] : undefined;
