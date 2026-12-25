@@ -57,7 +57,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 |---|---|
 | `cura-abschied` | Zweierbild, das Incendium steht genau zwischen beiden. Cura hält die Box schon seit der Ankunft |
 | `box-geben` | Stille. Cura tritt näher, die Kamera auch, das Incendium bleibt zwischen den Gesichtern |
-| `cura-box` | „Die ist nur für dich.“: Cura streckt die Box hin. „Zeig sie niemandem …“: Vita greift zu, beide halten sie. Nach „Was ist drin?“ wandert die Kamera ruhig über Vitas Schulter zu Cura und bleibt bei ihr. Mit „Und woher weiß ich, wann das ist?“ kehrt sie zurück |
+| `cura-box` | **Nahaufnahme der Hände.** Mit „Eins noch.“ gleitet die Kamera hinein, bei „Die ist nur für dich.“ streckt Cura die Box hin. „Zeig sie niemandem …“: Vita greift zu, beide halten sie, dann folgt der Blick der Box zu Vita. Nach „Was ist drin?“ wandert die Kamera ruhig über Vitas Schulter zu Cura und bleibt bei ihr. Mit „Und woher weiß ich, wann das ist?“ kehrt sie zurück |
 | `cura-antwort` | wieder beide vor dem Incendium, langsam näher |
 | `gutta-kommt`, `gutta-abholung` | Noch einmal Stille. Dann verschwindet die Box hinter Vitas Rock, erst danach kommt Gutta heran. Die Kamera gleitet zurück, beide wenden sich ihm zu, und er fragt nett |
 | frei | Ein Klick auf Gutta oder den Weg startet den letzten Blick |
@@ -74,7 +74,9 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 | `farewell/comes.ts` | Gutta kommt näher, solange Vita und Cura reden. Das hängt am Spielstand, nicht an einer Szene. Wer `gutta-kommt` überspringt, trifft ihn schon 2 m vor seinem Platz, noch neben dem Bild. So steht er zum letzten Blick immer dort, wo sein Weg beginnt |
 | `sound/farewell.ts` | Klang zu den Marken der beiden Szenen |
 
-- **Box:** Sie steht nur unter `gives`, nicht in `base.json`. Zeiten und Griffe kommen aus der Engine (`features/director/scenes/gives/`). Eine Sekunde lang halten beide sie. Wer Sätze schnell wegklickt, sieht dieselbe Übergabe zügiger. Das gilt auch, wenn jemand `box-geben` oder `gutta-kommt` überspringt, denn die nächste Szene schließt ohne Schnitt an. Betritt man den Vorplatz später wieder, ist die Box längst verstaut.
+- **Box:** Sie steht nur unter `gives`, nicht in `base.json`. Zeiten und Griffe kommen aus der Engine (`features/director/scenes/gives/`). Eine Sekunde lang halten beide sie. Die Finger tragen sie von unten (`gives/fingers.ts`, gesucht mit `assets-src/kit/figur/grip.ts`), `farewell/handover.test.ts` misst es an der Haut beider Figuren: Wird eine Hand oder die Box neu geformt, meldet es der Test. Wer Sätze schnell wegklickt, sieht dieselbe Übergabe zügiger. Das gilt auch, wenn jemand `box-geben` oder `gutta-kommt` überspringt, denn die nächste Szene schließt ohne Schnitt an. Betritt man den Vorplatz später wieder, ist die Box längst verstaut.
+- **Kolben:** Streckt Cura die Box hin (Marke `hin`), hängt Vita ihn mit der Hand in die Schlaufe am Gürtel, bevor die Kamera nah ist. Klickt jemand so schnell, dass dafür keine Zeit bleibt, gleitet er dorthin.
+- **Nahaufnahme:** lange Brennweite aus 1,6 m statt kurzem Abstand, so bleibt der Weg kurz. Der Blick senkt sich dabei um 15 bis 20°, deshalb braucht sie 6,4 s und beginnt schon mit „Eins noch.“. Die Marke `nimmt` hängt am Flag der Übergabe, nicht an einem Satz: Auch wer schnell klickt, sieht die Kamera erst mitgehen, wenn Cura loslässt.
 - **`gutta-kommt`** steht erst 2,2 s still. Gutta geht los, sobald die Box im Inventar ist (`comes.ts`), nicht früher: Er soll sie nicht sehen.
 - **Letzte Fahrt der Ankunft:** Ihr Ziel ist die normale Ansicht des Zimmers als feste Zahlen, nicht `standard`, denn die folgt Vita durch die Tür und wiche dabei zur Seite aus. Ändert sich die Ansicht in `base.json`, meldet es der Test.
 - **Boden:** Die Wege in `erster-schnitt` haben ab dem Hang Höhen als dritte Zahl. Ändert sich das Gelände (`forecourt/plan.ts`), meldet es der Test.
@@ -85,7 +87,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 - **Dunkel im Zimmer** ist nur die Belichtung. Das Licht des Raums bleibt unberührt.
 - **Überspringen:** [Gedrückthalten](kamera.md#überspringen) beendet die laufende Sequenz, danach steht alles am Ziel, nur die Box wandert zügig zu Ende. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
 
-`farewell.test.ts` prüft die Kamera für jedes Klicktempo (höchstens 2 m/s², 12° je Sekunde), die Wege, die Zeiten und die Lage des Lichtspalts. `comes.test.ts` prüft, dass Gutta nie im Bild springt.
+`farewell.test.ts` prüft die Kamera für jedes Klicktempo (höchstens 2 m/s², 12° je Sekunde), dass die Nahaufnahme Box und Hände ganz zeigt, die Wege, die Zeiten und die Lage des Lichtspalts. `comes.test.ts` prüft, dass Gutta nie im Bild springt.
 
 ## Klang
 

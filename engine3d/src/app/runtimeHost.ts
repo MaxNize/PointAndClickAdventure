@@ -1,8 +1,9 @@
 // Hält die Laufzeit des Kerns und ihre Uhr. Die Darstellung darf die Uhr anhalten (Fahrt durch die Tür), sonst ändert sie
-// nichts am Spielstand. `runtime` ist die Laufzeit des Kerns, nur `dispatch` meldet zusätzlich jeden Befehl. So bemerken
-// Kamera, Figuren und Tests auch Befehle, die übernommene Teile der Engine selbst schicken.
+// nichts am Spielstand. `runtime` ist die Laufzeit des Kerns, nur `dispatch` meldet zusätzlich jeden Befehl und führt die
+// Spielfigur um andere herum (walkAround.ts). So bemerken Kamera, Figuren und Tests auch Befehle, die übernommene Teile der Engine selbst schicken.
 import type { Command, CommandResult } from "@engine/core/runtime/commands.ts";
 import type { Runtime } from "@engine/core/runtime/runtime.ts";
+import { dispatchAround } from "./walkAround.ts";
 
 export type CommandListener = (command: Command, result: CommandResult) => void;
 
@@ -39,7 +40,7 @@ export function createRuntimeHost(core: Runtime): RuntimeHost {
   const runtime: Runtime = Object.create(core, {
     dispatch: {
       value(command: unknown) {
-        const result = core.dispatch(command);
+        const result = dispatchAround(core, command);
         for (const listener of [...commandListeners]) listener(command as Command, result);
         return result;
       },

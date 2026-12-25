@@ -60,7 +60,7 @@ export function steps(root) {
     engine3d("assets", "Assets bauen", { rule: "ci.assets3d_failed", anteilig: true }),
     engine3d("pruefen", "Räume, Assets, Licht"),
     engine3d("tests", "Tests", { anteilig: true }),
-    engine3d("figuren", "Figuren"),
+    engine3d("figuren", "Figuren", { anteilig: true }),
     // Zwei Schritte: `--shard` teilt nur ein Projekt, von dem kein anderes abhängt.
     e2e("e2e-spiel", ["--project=chromium"], { anteilig: true, anteilOption: "--shard=" }),
     e2e("e2e-inhalt", ["--project=aendert-inhalt", "--no-deps"]),

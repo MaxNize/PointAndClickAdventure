@@ -85,6 +85,17 @@ test("EP-01: Anteile bauen zusammen jedes Asset, fremde Reste aus dem Zwischensp
   assert.deepEqual(gebaut.sort(), ["fass.glb", "pult.glb", "uhr.glb"]);
 });
 
+test("EP-01: Anteile prüfen zusammen jede Figur genau einmal, ohne Anteil prüft ein Lauf alle", () => {
+  const figuren = ['a', 'b', 'c', 'd', 'e', 'f'], step = `export default { name: "figuren", run: ({ pick }) => { for (const id of pick(${JSON.stringify(figuren)})) console.log("figur " + id); return { errors: [] }; } };`;
+  const { lauf } = repo({ ...BASIS, "tools/check/steps/figuren.mjs": step });
+  lauf("assets");
+  const lief = (...anteil) => [...lauf("figuren", ...anteil).out.matchAll(/^figur (.+)$/gm)].map((m) => m[1]);
+  const teile = ["1/3", "2/3", "3/3"].map((a) => lief(a));
+  assert.ok(teile.every((t) => t.length < figuren.length));
+  assert.deepEqual(teile.flat().sort(), figuren);
+  assert.deepEqual(lief(), figuren);
+});
+
 test("EP-01: fehlende GLB sind ein Fehler, kein stilles Grün", () => {
   const { lauf, root } = repo(BASIS);
   for (const teil of ["pruefen", "tests", "figuren"]) assert.match(lauf(teil).out, /ci\.engine3d_glb_missing/);
