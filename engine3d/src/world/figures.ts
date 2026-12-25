@@ -42,6 +42,7 @@ export type FigureModel = {
   update(dtSec: number, motion: FigureMotion): void;
   /** Stelle eines Clips, siehe `ActorView` */
   clipAt?(clip: string): ClipAt | undefined;
+  /** Der Clip für „steht“ geht rückwärts (`extras.stride` negativ). */ readonly backwards?: boolean;
   /** Fuß setzt auf */
   onStep?: (foot: "l" | "r") => void;
   /** Sohle liegt ganz auf, mit ihrem Ort in der Welt (feet.ts). Der Graukasten meldet nichts. */

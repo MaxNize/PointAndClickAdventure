@@ -721,7 +721,7 @@
     },
     "engine3d/src/world/follow.ts": {
       "complexity": {
-        "Method 'update'": [14]
+        "Method 'update'": [13]
       }
     },
     "engine3d/src/world/greyAsset.ts": {

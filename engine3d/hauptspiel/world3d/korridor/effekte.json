@@ -2,7 +2,20 @@
   "schemaVersion": 1,
   "floor": {
     "polish": 0.85, "wiped": 0.6, "reflect": "alles",
-    "wet": { "when": { "not": { "flag": "tag.abend" } }, "prints": 40 }
+    "wet": {
+      "when": { "not": { "flag": "tag.abend" } },
+      "dry": {
+        "when": {
+          "any": [
+            { "not": { "flag": "korridor.betreten" } },
+            { "all": [ { "flag": "szene.korridor-ankunft" }, { "not": { "flag": "szene.korridor-ankunft.gewischt" } } ] }
+          ]
+        },
+        "area": [ [ 1480, 860 ], [ 2060, 860 ], [ 2060, 1500 ], [ 1480, 1500 ] ]
+      },
+      "mop": { "actor": "domus-lignum-hausmeister", "node": "anchor:mopp", "width": 0.44 },
+      "prints": 40
+    }
   },
   "signals": { "abend": { "when": { "flag": "tag.abend" }, "drives": [ { "do": "mood", "mood": "mondlicht", "ms": 1200 } ] } }
 }

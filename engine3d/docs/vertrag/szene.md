@@ -67,7 +67,8 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 
 - Im Menü steht die Szene. Folgt die nächste innerhalb von 0,25 s, wächst ihr Bild über das alte, `exposure` und `letterbox` bleiben, bis sie eine eigene Kurve hat.
 - Beginnt im neuen Raum gleich eine Szene, nimm für den Übergang `schnitt`: Das erste Bild gehört dann ihr. Bei einer Blende ist zuerst die normale Kamera zu sehen.
-- Mit „Bewegung verringern“ steht jede Einstellung auf ihrem letzten Punkt, und jeder Übergang ist ein Schnitt.
+- Kommt die Spielfigur durch eine Tür und hat der Raum eine Ansicht `einfahrt`, endet die Türfahrt dort. Beginnt die erste Einstellung mit `schnitt` an genau diesem Punkt, geht die Fahrt ohne Naht in die Szene über, auch im Fenster schmaler als 16:9: Diese Einstellung hebt dort ihren Blick wie die Türfahrt. Müsste der Blick hinter der Tür dafür schneller als 20° je Sekunde drehen, rollt die Kamera stattdessen geradeaus aus und schneidet auf `einfahrt`. Die Fahrt dauert dadurch nicht länger. So macht es `korridor-ankunft`.
+- Mit „Bewegung verringern“ steht jede Einstellung auf ihrem letzten Punkt, und jeder Übergang ist ein Schnitt. Nur eine Einstellung, die an der `einfahrt` beginnt, bleibt auf ihrem ersten Punkt: Dort steht die Kamera nach der Türfahrt schon, ein Schnitt auf fast dasselbe Bild wirkte wie ein Ruck.
 
 ## Marken
 
@@ -94,6 +95,8 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 | `door` | `door` (Asset der Tür), `open` (Kurve, 0 zu, 1 offen) | bewegt eine Tür des Raums. Am Ende der Szene ist sie zu, also endet die Kurve bei 0 |
 | `figure` | `who`, `points` (`[x, z]`, auf unebenem Boden `[x, z, Höhe]` in Metern), `speed` (m/s), `go` (`[von, bis]`), `faces` (Figur), `turn` ([Kurve](#kurven) in Grad), `clips` (`[Clip, von, bis]`) | führt eine Figur, auch neben dem Boden zum Laufen. Zwei Einträge für dieselbe Figur: Ab seinem ersten `go` gilt der spätere. Der erste Punkt gilt ab Beginn der Sequenz, auch vor der Marke und schon während des Raumwechsels davor. Nur die Spielfigur geht durch eine Tür selbst hinein: Dort beginnt ihr Weg an der Tür. `turn` dreht sie im Stehen gegenüber der Richtung, in die sie sonst schaute: nach `faces`, ihrem Weg oder ihrem Platz. Positiv heißt gegen den Uhrzeigersinn, von oben gesehen. Mit `faces` bleibt der Kopf der anderen Figur zugewandt, so weit er reicht |
 | `own` | `block`, `curves` | gibt eigenem Code des Spiels Zahlen, siehe unten |
+
+**Rückwärts gehen:** Zeigt die Figur für „steht“ einen Clip, der rückwärts geht (`extras.stride` negativ, etwa `wischen` beim Hausmeister), blickt sie gegen ihren Weg. Wähl den Clip in `actors` mit einer Marke der Szene und geh genau mit dessen Tempo, sonst rutschen die Füße. Ihr Blick bleibt dabei stehen, auch wenn das Bild einmal ruckt.
 
 **Eigener Baustein:** Das Spiel meldet ihn in `src/<spiel>/blocks.ts` an, mit Raum, Story und dem erlaubten Bereich je Kurve ([`blockSpec.ts`](../../src/world/blockSpec.ts)). Der Code dazu steht in den Extras des Spiels unter `blocks` ([`gameExtras.ts`](../../src/world/gameExtras.ts)). Er bekommt nur seine Gruppe im Raum und Zahlen: keine Kamera, keinen Kern, keine Figuren. Außerhalb der Szene ist er unsichtbar. Scheitert er, endet nur die Szene, und die Konsole nennt `scene.block-failed`. Jeder braucht eine eigene Story. Heute gibt es einen: `tuerlicht` im Zimmer des Prologs.
 
