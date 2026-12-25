@@ -70,10 +70,10 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 | `score.ts` | alle Ansichten (`SHOTS`), Wege und Zeiten als Daten |
 | `glide.ts` | gleitende Kamera: Eine neue Ansicht wächst über die alte, Tempo und Beschleunigung bleiben stetig |
 | `index.ts`, `arrival.ts` | Vorplatz und Zimmer: führen Kamera, Figuren und Tür nach diesen Daten |
-| `box.ts`, `hold.ts` | Übergabe der Box: Zeiten (`HANDOVER`), Griffe, Ort. Arme, die zufassen, und der Kolben, der solange am Gürtel hängt |
+| `box.ts`, `hold.ts` | Übergabe der Box: Zeiten (`HANDOVER`), Griffe, Ort. Arme, die zufassen, der Kolben, der solange am Gürtel hängt, und der Korb am Arm |
 | `doorLight.ts`, `chapter.ts` | Licht an der Tür, Kapitelname |
 
-- **Box:** Das Asset `box-der-mutter` steht in `vorplatz/base.json`, die Szene führt es. Eine Sekunde lang halten beide sie. Wer schnell weiterklickt, sieht dieselbe Übergabe zügiger.
+- **Box:** Das Asset `box-der-mutter` steht in `vorplatz/base.json`, die Szene führt es. Eine Sekunde lang halten beide sie. Die Finger greifen unter ihre Standfläche (`CURL`), beide beugen sich vor (`LEAN`), sonst reichen vier Arme nicht heran. Curas Korb hängt dabei senkrecht am Unterarm. Wer schnell weiterklickt, sieht dieselbe Übergabe zügiger.
 - **Satz zur Box:** die erste Zeile von `cura-box.json`, allein tauschbar.
 - **Zeiten:** `erster-schnitt.json` und `ankunft.json` warten so lange, wie `score.ts` vorgibt, der Test vergleicht beide.
 - **Gemeinsam gehen:** `walkTo` hält eine Sequenz an, deshalb führt die Szene die Körper selbst. Der Kern kennt nur ihren Platz davor und danach.

@@ -4,28 +4,31 @@ import { MathUtils, Quaternion, Vector3, type Object3D } from "three/webgpu";
 import { setWorldQuaternion, solveTwoBone, swing } from "../../world/ik.ts";
 
 /** Ort der Handfläche, Richtung vom Gegenstand weg und Richtung der Finger, alles in der Welt */
-export type Grip = { at: Vector3; out: Vector3; fingers: Vector3 };
+export type Grip = { at: Vector3; out: Vector3; fingers: Vector3; /** Wie fest sich die Finger schließen, 0 bis 1 */ closed: number };
 /** Halbe Dicke der Hand (m): So weit liegt ihr Knochen über der Fläche, die sie berührt */
 const PALM = 0.014;
+/** Beugung der drei Glieder je Finger in Grad: Die Finger liegen an der Wand und greifen unter die Standfläche, der Daumen bleibt an der Wand. */
+const CURL = { thumb: [-20, 0, 2], index: [5, 8, 12], middle: [8, 24, 56], ring: [10, 76, 36], pinky: [22, 80, 28] } as const;
 
-const goal = new Vector3(), pole = new Vector3(), was = new Quaternion(), turn = new Quaternion(), facing = new Quaternion(), axis = new Vector3();
+const SIDEWAYS = new Vector3(0, 0, 1), UP = new Vector3(0, 1, 0), goal = new Vector3(), pole = new Vector3(), was = new Quaternion(), turn = new Quaternion(), facing = new Quaternion(), axis = new Vector3();
 
 function createArm(root: Object3D, side: "l" | "r") {
   const [upper, lower, end] = ["upperarm", "forearm", "hand"].map((n) => root.getObjectByName(`${n}_${side}`)), tip = root.getObjectByName(`index_${side}_0`);
   if (!upper || !lower || !end || !tip) return undefined;
-  const x = side === "l" ? -1 : 1, rest = tip.position.clone().setX(0).normalize(), inward = new Vector3(-x, 0, 0), palm = rest.clone().multiplyScalar(tip.position.length() * 0.9);
+  const x = side === "l" ? -1 : 1, fingers = Object.entries(CURL).flatMap(([name, bend]) => bend.flatMap((degrees, i) => { const bone = root.getObjectByName(`${name}_${side}_${i}`); return bone ? [{ bone, bend: -x * degrees * MathUtils.DEG2RAD }] : []; })), rest = tip.position.clone().setX(0).normalize(), inward = new Vector3(-x, 0, 0), palm = rest.clone().multiplyScalar(tip.position.length() * 0.9);
   const arm = { upper, lower, end, restPole: new Vector3(0, 0, -1) };
   return {
     upper, /** Seite im Bezug der Figur, −1 für `l` */ x,
     /** Führt die Handfläche zum Griff und gibt zurück, wie weit (m) sie ihn verfehlt. `share` 0: die Bewegung der Figur */
-    reach({ at, out, fingers }: Grip, share: number): number {
+    reach({ at, out, fingers: along, closed }: Grip, share: number): number {
       if (share <= 0) return 0;
-      swing(rest, inward, fingers, axis.copy(out).negate(), turn);
+      swing(rest, inward, along, axis.copy(out).negate(), turn);
       goal.copy(palm).applyQuaternion(turn).negate().add(at).addScaledVector(out, PALM);
       const missed = solveTwoBone(arm, goal, pole.set(x * 0.35, -1, -0.45).applyQuaternion(root.getWorldQuaternion(facing)), share);
       was.copy(end.quaternion);
       setWorldQuaternion(end, turn);
       end.quaternion.slerpQuaternions(was, end.quaternion.clone(), share);
+      for (const { bone, bend } of fingers) bone.quaternion.slerp(was.setFromAxisAngle(SIDEWAYS, bend * closed), share);
       end.updateWorldMatrix(false, true);
       return missed;
     },
@@ -73,6 +76,24 @@ export function createBelt(root: Object3D) {
       if (!hung) return;
       prop.position.copy(parent.worldToLocal(hips.localToWorld(now.at.lerp(place.at, share))));
       setWorldQuaternion(prop, now.turn.slerp(place.turn, share).premultiply(hips.getWorldQuaternion(base)));
+    },
+  };
+}
+
+/** Korb am Unterarm: Anteil vom Handgelenk zum Ellbogen, Dicke des Ärmels und Abstand nach außen (m) */
+const BASKET = { up: 0.34, sleeve: 0.036, out: 0.02 } as const;
+/** Curas Korb hängt am Arm. Ihre Bewegungen halten ihn für hängende Arme gerade, streckt sie die Box von sich, läge er sonst auf der Seite. */
+export function createBasket(root: Object3D) {
+  const [prop, lower, end] = ["prop_l", "forearm_l", "hand_l"].map((n) => root.getObjectByName(n)), from = new Vector3(), at = new Vector3(), now = new Quaternion();
+  return {
+    /** Hängt ihn senkrecht unter den Unterarm, mit `share` unter 1 geht er weich in die Bewegung der Figur über */
+    hang(share: number) {
+      if (!prop?.parent || !lower || !end || share <= 0) return;
+      lower.getWorldPosition(from); end.getWorldPosition(at);
+      const yaw = Math.atan2(at.x - from.x, at.z - from.z);
+      at.lerp(from, BASKET.up).add(from.set(-Math.cos(yaw) * BASKET.out, BASKET.sleeve, Math.sin(yaw) * BASKET.out));
+      prop.position.lerp(prop.parent.worldToLocal(at), share);
+      setWorldQuaternion(prop, prop.getWorldQuaternion(now).slerp(turn.setFromAxisAngle(UP, yaw), share));
     },
   };
 }
