@@ -3,7 +3,9 @@ import { test } from "node:test";
 import { Box3, Vector3, type Object3D } from "three";
 import { createKit } from "../kit/index.ts";
 import stool, { SEAT } from "../schemel/index.ts";
+import { BODY, flared } from "./body.ts";
 import box from "./index.ts";
+import { LID } from "./lid.ts";
 
 const named = (root: Object3D, name: string): Object3D => {
   let found: Object3D | undefined;
@@ -30,4 +32,11 @@ test("FA-E-33: Der Klickkörper am Schemel umschließt die Box, die daraufsteht"
   const root = await stool.build(createKit("schemel").kit), target = bounds(named(root, "hotspot:hotspot-box"));
   assert.ok(target.min.y < SEAT && target.max.y > SEAT + 0.141);
   assert.ok(target.max.x - target.min.x > 0.379 && target.max.z - target.min.z > 0.269);
+});
+
+test("FA-E-33: Die goldene Naht liegt im Spalt, weder Holz noch Deckel stehen klobig über", async () => {
+  const root = await box.build(createKit("box-der-mutter").kit), seam = bounds(named(root, "pivot:naht")), size = seam.getSize(new Vector3());
+  const wood = bounds(root).getSize(new Vector3());
+  assert.ok(wood.x - size.x > 0.004 && size.y < 0.004, `Naht ${size.toArray()}, Box ${wood.toArray()}`);
+  assert.ok((LID.w - BODY.w) / 2 < 0.004 && flared(BODY.w, 0) <= LID.w + 0.001, "der Deckel steht höchstens 4 mm über");
 });
