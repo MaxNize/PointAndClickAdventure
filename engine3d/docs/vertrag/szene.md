@@ -45,7 +45,7 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 
 | Feld | Bedeutung |
 |---|---|
-| `on` | `cutscene` oder `dialog`. Der Name der Szene ist die ID der Sequenz oder des Gesprächs |
+| `on` | `cutscene` oder `dialog`. Der Name der Szene ist die ID der Sequenz oder des Gesprächs. Die Szene eines Gesprächs ersetzt dessen Ansichten `gespraech-*` |
 | `marks` | benannte Zeitpunkte, siehe [Marken](#marken) |
 | `shots` | Kameraeinstellungen der Reihe nach, mindestens eine |
 | `look` | `exposure` (Helligkeit, 1 ist normal) und `letterbox` (Balken, 0 keine, 1,44 ist Kinoformat), je eine [Kurve](#kurven) |

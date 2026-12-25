@@ -153,9 +153,11 @@ if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera
 | Raumwechsel ohne Tür | bei `threshold`, bis dahin steht das letzte Bild | führt `passage.ts` |
 | Raumwechsel durch eine Tür | bei `start` | führt `transit.ts` |
 | Spielende mit `back: "stay"` | nie | springt auf den Endstand und bleibt |
-| Fehler | sofort, Meldung in der Konsole | Schnitt, das Spiel läuft weiter |
+| Fehler, auch in ihrem Bild | sofort, Meldung in der Konsole | Schnitt, das Spiel läuft weiter |
 
-- `claim.under()` ist das Bild, das ohne diesen Platz zu sehen wäre. Eine Szene wächst darüber, auch über eine Rückfahrt, die noch läuft.
+- `claim.under()` ist das Bild, das zuletzt gezeichnet war, als der Platz genommen wurde. Eine Szene wächst darüber. Es bewegt sich weiter: die Folgekamera, eine Rückfahrt, das Nachgleiten einer Gesprächsansicht.
+- `claim.goal()` ist das Bild, zu dem `release` zurückfährt. In einem offenen Gespräch ist das dessen Ansicht, nicht die Folgekamera.
+- Hat ein Gespräch eine Szene, führt nur sie. Seine Ansichten `gespraech-*` gelten dann nicht, auch nicht nach einem Fehler in der Szene. Gespräche ohne Szene schneiden wie bisher.
 - `claim.release(sec, bild)`: `bild` läuft unter der Rückfahrt aus. Ohne Angabe bleibt das letzte Bild stehen, aus einer Bewegung heraus ruckt das.
 - `scenes/testScenes.ts` spielt eine Szene samt Raumwechsel ohne Browser (`player.test.ts`).
 

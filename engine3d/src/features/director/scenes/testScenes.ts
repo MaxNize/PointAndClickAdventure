@@ -1,4 +1,5 @@
 // Nur für Tests: Szenen in der echten Regie, ohne Browser, im Testspiel mit zwei Räumen (world/testPassages.ts).
+import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import type { WorldContext } from "../../../world/context.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
@@ -17,16 +18,28 @@ export const say = (text = "Ein Satz.") => ({ type: "say", text });
 export const wait = (sec: number) => ({ type: "wait", ms: sec * 1000 });
 export const run = (cutscene: string) => ({ type: "startCutscene", cutscene });
 
-type Setup = { hof?: Record<string, Scene>; stube?: Record<string, Scene>; cutscenes?: Record<string, object[]>; dialogs?: Record<string, { sentences: number; effects?: object[] }>; ready?: string[] };
-export function playScenes(t: { after(fn: () => void): void }, { hof = {}, stube = {}, cutscenes = {}, dialogs = {}, ready }: Setup) {
+/** Partnerin der Gespräche, eine Figur mit Graukasten. Lio steht am Anfang schon dort, wo man mit ihr spricht. */
+export const PARTNER = "vita";
+const HERE = { x: 900, y: 700 };
+/** Der Hof mit der Partnerin, die jedes dieser Gespräche beginnt */
+function hofWith(dialogs: readonly string[]) {
+  const read = (file: string) => readFileSync(new URL(`../../../../e2e/fixtures/durchgaenge/content/${file}`, import.meta.url), "utf8");
+  const room = JSON.parse(read(`rooms/${HOF}/room.json`)) as object, figure = { id: PARTNER, name: "Vita", height: 340, speed: 300, textColor: "#ffffff", pivots: { side: {}, front: {}, back: {} } };
+  const partner = { character: PARTNER, x: 1200, y: 700, facing: "left", walkTo: HERE, verbs: { look: [say()], talk: dialogs.map((dialog) => ({ type: "startDialog", dialog })) } };
+  return { [`rooms/${HOF}/room.json`]: { ...room, characters: [partner] }, [`characters/${PARTNER}/character.json`]: figure, [`characters/${PARTNER}/character.svg`]: read("characters/lio/character.svg") };
+}
+
+type Setup = { hof?: Record<string, Scene>; stube?: Record<string, Scene>; cutscenes?: Record<string, object[]>; dialogs?: Record<string, { sentences?: number; /** Sprecher je Satz, statt `sentences` */ speakers?: string[]; effects?: object[]; options?: object[] }>; /** Ansichten `gespraech-*` des Hofs. Mit ihnen steht dort die Partnerin. */ views?: Record<string, object>; ready?: string[] };
+export function playScenes(t: { after(fn: () => void): void }, { hof = {}, stube = {}, cutscenes = {}, dialogs = {}, views, ready }: Setup) {
   const { window, location } = globalThis;
   Object.assign(globalThis, { window: new EventTarget(), location: { search: "?title=0" } });
-  const lines = (n: number) => Array.from({ length: n }, (_, i) => ({ speaker: "player", text: `Satz ${i + 1}` }));
+  const lines = (speakers: string[]) => speakers.map((speaker, i) => ({ speaker, text: `Satz ${i + 1}` }));
   const more = Object.fromEntries([
+    ...Object.entries(views ? hofWith(Object.keys(dialogs)) : {}),
     ...Object.entries(cutscenes).map(([id, steps]) => [`cutscenes/${id}.json`, { id, steps }]),
-    ...Object.entries(dialogs).map(([id, { sentences, effects }]) => [`dialogs/${id}.json`, { id, start: "a", nodes: { a: { lines: lines(sentences), ...(effects && { effects }) } } }]),
+    ...Object.entries(dialogs).map(([id, { sentences = 0, speakers = Array<string>(sentences).fill("player"), effects, options }]) => [`dialogs/${id}.json`, { id, start: "a", nodes: { a: { lines: lines(speakers), ...(effects && { effects }), ...(options && { options }) } } }]),
   ]);
-  const game = playPassages(t, { more, scenes: { [HOF]: { scenes: hof }, [STUBE]: { scenes: stube } }, ...(ready && { ready }) }), { host, stage, camera, events, look, actors, runtime } = game;
+  const game = playPassages(t, { more, edit: (own) => Object.assign(own.cameras, views), scenes: { [HOF]: { scenes: hof }, [STUBE]: { scenes: stube } }, ...(ready && { ready }) }), { host, stage, camera, events, look, actors, runtime } = game;
   let ui = true;
   Object.assign(document, { documentElement: { toggleAttribute: (_name: string, off: boolean) => { ui = !off; } } });
   look.sway = { roll: 0, drift: 0, zoom: 0, sec: 4 };

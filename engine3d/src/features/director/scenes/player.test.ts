@@ -157,6 +157,21 @@ for (const [pause, joins] of [[0.2, true], [1, false]] as const) test(`FA-E-41: 
   calmly(poses);
 });
 
+test("FA-E-41: liegen Ende, Pause und nächster Beginn in einem langen Bild, springt nichts, und die Balken der ersten Szene gehen zurück", (t) => {
+  const game = playScenes(t, { hof: { eins: cutscene({ look: { letterbox: [[0, 0], [1, 1.2]] } }), zwei: cutscene({ shots: [{ path: [C] }] }) }, cutscenes: { eins: [wait(7)], zwei: [wait(9)] } });
+  game.wait(2);
+  game.begin(run("eins"), wait(1), run("zwei"));
+  game.wait(6.95);
+  const before = game.pose().position;
+  game.host.frame(1200);
+  game.step();
+  near(game.pose().position, before);
+  assert.ok(game.shot().letterbox > 1.15);
+  game.wait(7);
+  near(game.pose().position, C.position);
+  assert.equal(game.shot().letterbox, 0);
+});
+
 test("FA-E-41: mitten im Gleiten weggeklickt läuft die Kamera ruhig zurück", (t) => {
   for (const after of [0.3, 0.8, 1.4]) {
     const game = playScenes(t, { hof: { rede: { on: "dialog", shots: [{ path: [C] }] } }, dialogs: { rede: { sentences: 1 } } }), poses: Pose[] = [];
@@ -215,4 +230,34 @@ test("FA-E-41: ein Fehler in einer Szene gibt die Kamera frei, das Spiel läuft 
   game.begin(run("fahrt"));
   game.wait(4);
   assert.deepEqual([told.length, game.shot().owner, game.marks(), game.runtime.state.flags.has("weiter")], [1, undefined, [], true]);
+});
+
+/** Fängt die Meldungen der Konsole */
+function listen(t: { after(fn: () => void): void }) {
+  const { error } = console, told: unknown[] = [];
+  console.error = (...what) => { told.push(what); };
+  t.after(() => { console.error = error; });
+  return told;
+}
+
+test("FA-E-41: wirft das Bild einer Szene am Pult, läuft die Bildschleife weiter, und die Szene ist abgeräumt", (t) => {
+  const told = listen(t), game = playScenes(t, { hof: { fahrt: cutscene({ ui: false, marks: { immer: 0 }, look: { letterbox: [[0, 1]] } }) }, cutscenes: { fahrt: [wait(3), { type: "setFlag", flag: "weiter" }] } });
+  game.wait(1);
+  const home = game.shot();
+  game.begin(run("fahrt"));
+  game.wait(1);
+  Object.defineProperty(game.stage.worlds.get(HOF)!.scenes!.fahrt, "look", { get() { throw new Error("Probe"); } });
+  const before = game.shot().at;
+  game.step();
+  assert.deepEqual(game.shot().at, before, "das letzte gute Bild steht");
+  game.wait(3);
+  assert.deepEqual([told.length, game.shot(), game.marks(), game.ui(), game.runtime.state.flags.has("weiter")], [1, home, [], true, true]);
+});
+
+test("FA-E-41: scheitert auch das Abräumen, endet die Bildschleife trotzdem nicht", (t) => {
+  const told = listen(t), game = playScenes(t, { hof: { fahrt: cutscene({ ui: false, marks: { immer: 0 }, shots: [{ path: [A] }, { after: 1, path: "gibt-es-nicht" }] }) }, cutscenes: { fahrt: [wait(3), { type: "setFlag", flag: "weiter" }] } });
+  game.stage.marks.onChange(() => { if (!game.stage.marks.names.size) throw new Error("Probe"); });
+  game.begin(run("fahrt"));
+  game.wait(4);
+  assert.deepEqual([told.length, game.shot().owner, game.ui(), game.runtime.state.flags.has("weiter")], [2, undefined, true, true]);
 });

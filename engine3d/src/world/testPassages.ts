@@ -26,7 +26,7 @@ const GAME = path.join(ROOT, "e2e/fixtures/durchgaenge"), files = () => readCont
 export const { content } = loaded, contentErrors = loaded.errors;
 const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 
-export type BaseFile = { frame: Room3D["frame"]; passages?: Record<string, object>; doors?: Record<string, object>; assets: { id: string; at: number[] }[]; walkers?: Record<string, object>; signals?: Record<string, object> };
+export type BaseFile = { frame: Room3D["frame"]; passages?: Record<string, object>; doors?: Record<string, object>; cameras: Record<string, object>; assets: { id: string; at: number[] }[]; walkers?: Record<string, object>; signals?: Record<string, object> };
 /** `scenes`: je Raum der Inhalt seiner szenen.json */
 export function compose(edit: (hof: BaseFile, stube: BaseFile) => void = () => {}, scenes: Readonly<Record<string, object>> = {}) {
   const { files, issues } = readWorld(GAME), of = (id: string) => files[`world3d/${id}/base.json`] as BaseFile;
@@ -43,10 +43,10 @@ function box(id: string): LoadedAsset {
   return { root, node: (name) => (name === hotspot ? node : undefined), clips: [] };
 }
 
-type Play = { /** Räume, die schon vorgewärmt sind */ ready?: string[]; edit?: Parameters<typeof compose>[0]; scenes?: Parameters<typeof compose>[1]; /** Weitere Dateien des Inhalts, Pfad ab `content/` */ more?: Readonly<Record<string, object>> };
+type Play = { /** Räume, die schon vorgewärmt sind */ ready?: string[]; edit?: Parameters<typeof compose>[0]; scenes?: Parameters<typeof compose>[1]; /** Weitere Dateien des Inhalts, Pfad ab `content/`, SVG als Text */ more?: Readonly<Record<string, object | string>> };
 /** Inhalt des Testspiels mit weiteren Dateien */
 function contentWith(more: NonNullable<Play["more"]>) {
-  const { content: wider, errors } = validateContent({ ...files(), ...Object.fromEntries(Object.entries(more).map(([at, file]) => [`content/${at}`, { schemaVersion: 1, ...file }])) });
+  const { content: wider, errors } = validateContent({ ...files(), ...Object.fromEntries(Object.entries(more).map(([at, file]) => [`content/${at}`, typeof file === "string" ? file : { schemaVersion: 1, ...file }])) });
   assert.deepEqual(errors, []);
   return wider;
 }

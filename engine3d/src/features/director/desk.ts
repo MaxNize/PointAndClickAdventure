@@ -30,8 +30,10 @@ export type Claim = {
   cut(to: ShotSource): void;
   /** Gibt die Kamera zurück: nach `sec` Sekunden Fahrt, mit 0 als Schnitt. Danach ist der Platz verbraucht. `from`: Bild, das unter der Fahrt noch ausläuft, sonst steht das letzte. */
   release(sec?: number, from?: () => Shot): void;
-  /** Bild, das ohne diesen Platz zu sehen wäre, in `ahead` Sekunden. Eine Rückfahrt darunter läuft weiter. */
+  /** Bild, das beim Nehmen des Platzes zuletzt gezeichnet war, in `ahead` Sekunden. Es läuft weiter: eine Rückfahrt, die Folgekamera, eine Fahrt. Führte ein höherer Rang, zählt das Bild darunter. */
   under(ahead?: number): Frame;
+  /** Bild, zu dem `release` zurückfährt: das des Platzes, der dann führt, sonst das der Folgekamera */
+  goal(): Frame;
 };
 
 export type Desk = {
@@ -54,18 +56,22 @@ export type Desk = {
  */
 export type OwnSeats = { readonly desk: Desk; check(): void; close(): void };
 
+/** Bildfunktionen ruft das Pult mitten im Bild auf. Wirft eine, erfährt es `failed` einmal, danach steht ihr letztes gutes Bild, am Anfang `home`. */
+export function safeShot(to: () => Shot, home: () => Shot, failed: (error: unknown) => void): () => Shot {
+  let last: Shot | undefined, broken = false;
+  return () => {
+    if (!broken) try { last = to(); } catch (error) { broken = true; failed(error); }
+    return last ?? home();
+  };
+}
+
 /**
  * Plätze anderer bleiben, und eine Rückfahrt, die schon läuft (`release(sec)`), läuft weiter: Ihr Platz ist da bereits verbraucht.
- * Bildfunktionen ruft das Pult mitten im Bild auf. Wirft eine, gilt für dieses Bild ihr letztes gutes, am Anfang `home`.
  */
 export function ownSeats(desk: Desk, home: () => Shot): OwnSeats {
   const mine: Claim[] = [];
   let closed = false, fault: { error: unknown } | undefined;
-  const safe = (to: ShotSource): ShotSource => {
-    if (typeof to !== "function") return to;
-    let last: Shot | undefined;
-    return () => { try { last = to(); } catch (error) { fault ??= { error }; } return last ?? home(); };
-  };
+  const safe = (to: ShotSource): ShotSource => (typeof to === "function" ? safeShot(to, home, (error) => { fault ??= { error }; }) : to);
   const claim: Desk["claim"] = (...how) => {
     const seat = desk.claim(...how);
     if (closed) seat.release(0); else mine.push(seat);
@@ -93,19 +99,29 @@ export function between(a: Frame, b: Frame, k: number, position = a.position.clo
   };
 }
 
-type Run = { from?: ShotSource; to: ShotSource; t: number; sec: number; via: readonly Vector3[]; ease(x: number): number; /** Lief unter dem Platz, der diese Rückfahrt begann, und läuft unter seinem Bild noch aus */ below?: Run | undefined };
+type Run = { from?: ShotSource | undefined; to: ShotSource; t: number; sec: number; via: readonly Vector3[]; ease(x: number): number; /** Lief unter dem Platz, der diese Rückfahrt begann, und läuft unter seinem Bild noch aus */ below?: Run | undefined };
 
 /** `follow` liefert das Bild der Folgekamera und wird jedes Bild gefragt. */
 export function createDesk(follow: () => Shot): Desk {
-  type Seat = { name: string; rank: number; still: boolean; run?: Run };
+  type Seat = { name: string; rank: number; still: boolean; run?: Run; /** Fahrt, über die der Platz wächst, siehe `under` */ base?: Run };
   let seats: Seat[] = [], back: Run = { to: follow, t: 0, sec: 0, via: [], ease: smooth }, now = read(follow);
+  /** Fahrt des letzten gezeichneten Bildes. `now` ist nach einem Schnitt schon weiter. */
+  let drawn = { run: back, rank: 0 };
   const top = (except?: Seat) => seats.reduce<Seat | undefined>((best, s) => (s !== except && s.run && (!best || s.rank >= best.rank) ? s : best), undefined);
 
   /** Was ohne diesen Platz führte */
   const beneath = (seat: Seat) => top(seat)?.run ?? back;
   const leaving = (to: ShotSource, sec: number, from: ShotSource | undefined, below: Run): Run =>
     ({ to, t: 0, sec, via: [], ease: smooth, ...(sec > 0 && { from: from ?? now }), ...(from && { below }) });
-  const advance = (run: Run, dt: number) => { for (let r: Run | undefined = run; r; r = r.below) r.t += dt; };
+  /** Jede Fahrt, die zu sehen ist oder unter einem Bild noch ausläuft, genau einmal */
+  const advance = (dt: number) => {
+    const moving = new Set<Run>();
+    for (const first of [top()?.run, back, ...seats.map((s) => s.base)]) for (let r = first; r && !moving.has(r); r = r.below) moving.add(r);
+    for (const r of moving) {
+      r.t += dt;
+      if (r.t >= r.sec) r.from = r.below = undefined; // sonst hinge eine Kette aller früheren Fahrten daran
+    }
+  };
   const frameAt = (run: Run, t: number): Frame => {
     const to = read(run.to), x = run.sec > 0 ? t / run.sec : 1;
     if (!run.from || x >= 1) return to;
@@ -118,32 +134,32 @@ export function createDesk(follow: () => Shot): Desk {
     get still() { return top()?.still ?? false; },
     claim(name, rank, { still = false } = {}) {
       const seat: Seat = { name, rank, still };
+      const base = (seat.base = drawn.rank <= rank ? drawn.run : beneath(seat));
       seats.push(seat);
-      let below: Run | undefined;
       const used = () => seats.includes(seat);
       return {
         get active() { return top() === seat; },
         get arrived() { return !seat.run || seat.run.t >= seat.run.sec; },
         move({ to, sec, via = [], ease = smooth }) { if (used()) seat.run = { from: now, to, t: 0, sec, via, ease }; },
         cut(to) { if (used()) { if (!top() || top()!.rank <= seat.rank) now = read(to); seat.run = { to, t: 0, sec: 0, via: [], ease: smooth }; } },
-        under(ahead = 0) { const run = below ?? beneath(seat); return frameAt(run, run.t + ahead); },
+        under: (ahead = 0) => frameAt(base, base.t + ahead),
+        goal: () => read(top(seat)?.run?.to ?? follow),
         release(sec = 1.2, from) {
           const led = top() === seat;
-          below = beneath(seat);
-          if (below.t >= below.sec) below.below = undefined; // sonst hinge eine Kette aller früheren Fahrten daran
           seats = seats.filter((s) => s !== seat);
           if (!led) return;
           // Führt danach ein anderer Platz, fährt dessen Bild von hier aus weiter, sonst die Folgekamera.
-          const next = top(), run = leaving(next?.run?.to ?? follow, sec, from, below);
+          const next = top(), run = leaving(next?.run?.to ?? follow, sec, from, base);
           if (next) next.run = run; else back = run;
+          if (sec > 0) drawn = { run, rank: next?.rank ?? 0 }; // sie beginnt genau auf dem letzten Bild
         },
       };
     },
-    reset() { seats = []; back = { to: follow, t: 0, sec: 0, via: [], ease: smooth }; now = read(follow); },
+    reset() { seats = []; back = { to: follow, t: 0, sec: 0, via: [], ease: smooth }; now = read(follow); drawn = { run: back, rank: 0 }; },
     update(dt) {
-      const run = top()?.run ?? back;
-      advance(run, dt);
-      if (run !== back) advance(back, dt); // eine Rückfahrt läuft auch unter einem Platz weiter
+      const leads = top(), run = leads?.run ?? back;
+      advance(dt);
+      drawn = { run, rank: leads?.rank ?? 0 };
       return (now = frameAt(run, run.t));
     },
   };

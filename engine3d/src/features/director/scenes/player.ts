@@ -29,7 +29,7 @@ export function createScenePlayer({ host, stage, events }: PlayerContext, desk: 
     stage.marks.set(now.id, []);
     if (!ride.held) ui(turns.next?.scene.ui !== false);
   };
-  const release = (cut: boolean) => { ride.release(cut); left = undefined; ui(true); };
+  const release = (cut: boolean) => { try { ride.release(cut); } finally { left = undefined; ui(true); } };
   const start = () => {
     finish();
     const part = turns.next!, joins = left !== undefined && part.begin - left.at <= PAUSE;
@@ -60,23 +60,26 @@ export function createScenePlayer({ host, stage, events }: PlayerContext, desk: 
     if (left && (left.skipped || state.ended || host.clock - left.at > PAUSE)) release(left.skipped);
   };
 
+  /** Ein Fehler darf die Bildschleife nie beenden (app/startGame.ts), auch keiner beim Abräumen. */
+  const attempt = (step: () => void): boolean => {
+    try { step(); return true; } catch (error) { console.error("Szene abgebrochen, das Spiel läuft weiter:", error); return false; }
+  };
+
   const off = events.on("transit", ({ phase, to, passage }) => {
     if (phase === "start") turns.enter(to);
     // Ohne Tür bleibt das letzte Bild samt allem, was die Szene zeigt, bis der neue Raum da ist. Eine Fahrt durch die Tür braucht freie Figuren.
     if (phase === "threshold" || (phase === "start" && !passage)) {
       ride.reset();
-      finish();
+      attempt(finish);
       left = undefined;
       ui(turns.next?.scene.ui !== false); // auch wenn die Szene schon vorbei war und nur ihr Bild noch stand
     }
   });
   return {
     update() {
-      try { play(); } catch (error) {
-        console.error("Szene abgebrochen, das Spiel läuft weiter:", error);
-        finish();
-        release(true);
-      }
+      if (!ride.broken && attempt(play)) return;
+      attempt(finish);
+      attempt(() => release(true));
     },
     reset() { ride.reset(); left = undefined; },
     dispose() { off(); stage.marks.clear(); turns.dispose(); ui(true); },
