@@ -2,9 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Object3D, Vector3 } from "three/webgpu";
-import { createGift, type Holder } from "../../../../hauptspiel/farewell/box.ts";
 import { createPass, HANDOVER, type Hands, type Stand } from "./pass.ts";
-import { actor, holder, IN_CLIP, thing, view, type Actor } from "./testBody.ts";
+import { actor, holder, IN_CLIP, thing, type Actor } from "./testBody.ts";
 
 const pair = () => [actor(0, Math.PI / 2), actor(0.8, -Math.PI / 2)] as const;
 type Held = ReturnType<typeof holder>;
@@ -15,24 +14,26 @@ function pass1(item: Object3D, hands: Hands, from: Held, to?: Held) {
 }
 const BOX: [number, number, number] = [0.2192, 0.1427, 0.1693], FRAME = 1 / 60;
 
-/** `offers`: ab wann Cura sie hinstreckt, im Abschied beginnt es mit der Sequenz `box-geben`. `until`: Dann zieht sie sie zurück. */
-const STAYS = Infinity, COMPARED = [["in Ruhe", 6, 0, STAYS], ["nach schnellem Klick", 0.5, 0, STAYS], ["mit dem ganzen Vorlauf", 6, -3, STAYS], ["mitten im Vorlauf genommen", 6, -0.5, STAYS], ["nach zurückgezogenem Angebot", 6, -3, -1.6]] as const;
-for (const [name, stows, offers, until] of COMPARED) test(`FA-E-41: Mit beiden Händen gleicht die Übergabe der Box im Abschied, ${name}`, () => {
-  const [a, b] = pair(), [c, d] = pair(), old = thing(BOX), now = thing(BOX), gift = createGift(old, view(a), view(b)), pass = pass1(now, { from: "beide", to: "beide" }, holder(c), holder(d));
-  let most = 0, seen = 0;
-  for (let t = -4; t < 9; t += FRAME) {
-    for (const x of [a, b, c, d]) x.rest();
-    const who: Holder = t < 0 ? "mother" : t < stows ? "vita" : "none", snap = t === -4, ahead = t >= offers && t < until;
-    gift.update(FRAME, who, ahead, snap);
-    pass.update(FRAME, { shown: true, offers: ahead, given: t >= 0, stowed: t >= stows }, snap);
-    assert.equal(now.visible, old.visible, `${t.toFixed(2)} s`);
-    if (!old.visible) continue;
-    seen++;
-    // Curas Korb hängt an `prop_l`, Vitas Kolben an `prop_r`. An den anderen beiden trägt niemand etwas.
-    const both = [[...old.position.toArray(), ...a.places("prop_l"), ...b.places("prop_r")], [...now.position.toArray(), ...c.places("prop_l"), ...d.places("prop_r")]] as const;
-    most = Math.max(most, ...both[0].map((v, i) => Math.abs(v - both[1][i]!)));
+/** Abgenommene Übergabe der Box im Abschied, `offers` 3 s vorher: Sekunden ab `given`, Ort der Box, Curas Korb (`prop_l`), Vitas Kolben (`prop_r`) */
+const FILM: readonly (readonly number[])[] = [
+  [-200, 0.205, 1.1, 0, 0.1304, 1.152, 0.1225, 0.1304, 1.152, -0.1225, 0.0541, 1.1861, 0.1597, 0.77, 0.87, -0.145, 0.77, 0.87, 0.145, 0.77, 0.813, 0.145],
+  [-150, 0.3145, 1.1155, 0, 0.2399, 1.1675, 0.1225, 0.2399, 1.1675, -0.1225, 0.1647, 1.1872, 0.1584, 0.77, 0.87, -0.145, 0.77, 0.87, 0.145, 0.77, 0.813, 0.145],
+  [30, 0.452, 1.135, 0, 0.3774, 1.187, 0.1225, 0.3774, 1.187, -0.1225, 0.3045, 1.1965, 0.157, 0.5293, 1.0471, -0.2039, 0.5293, 1.0471, 0.2039, 0.77, 0.813, 0.145],
+  [90, 0.452, 1.135, 0, 0.3774, 1.187, 0.1225, 0.3774, 1.187, -0.1225, 0.3045, 1.1965, 0.157, 0.5266, 1.187, -0.1225, 0.5266, 1.187, 0.1225, 0.77, 0.813, 0.145],
+  [150, 0.4862, 1.1258, 0, 0.3084, 0.9948, 0.1904, 0.3084, 0.9948, -0.1904, 0.2893, 1.0148, 0.1961, 0.5608, 1.1777, -0.1225, 0.5608, 1.1777, 0.1225, 0.77, 0.813, 0.145],
+  [240, 0.6, 1.095, 0, 0.03, 0.87, 0.145, 0.03, 0.87, -0.145, 0.03, 0.813, 0.145, 0.6746, 1.147, -0.1225, 0.6746, 1.147, 0.1225, 0.77, 0.813, 0.145],
+  [390, 0.6737, 1.0483, -0.0567, 0.03, 0.87, 0.145, 0.03, 0.87, -0.145, 0.03, 0.813, 0.145, 0.7483, 1.1002, -0.1792, 0.7803, 0.8767, 0.1318, 0.77, 0.813, 0.145],
+  [420, 0.8324, 0.9475, -0.1788, 0.03, 0.87, 0.145, 0.03, 0.87, -0.145, 0.03, 0.813, 0.145, 0.907, 0.9995, -0.3013, 0.77, 0.87, 0.145, 0.77, 0.813, 0.145],
+];
+test("FA-E-41: Mit beiden Händen läuft die Übergabe wie im abgenommenen Abschied", () => {
+  const [a, b] = pair(), item = thing(BOX), pass = pass1(item, { from: "beide", to: "beide" }, holder(a), holder(b)), seen: number[][] = [];
+  for (let i = -240; i < 480; i++) {
+    for (const x of [a, b]) x.rest();
+    pass.update(FRAME, { shown: true, offers: i >= -180, given: i >= 0, stowed: i >= 360 }, i === -240);
+    if ([-200, -150, 30, 90, 150, 240, 390, 420].includes(i)) seen.push([i, ...item.position.toArray(), ...a.places("prop_l"), ...b.places("prop_r")]);
   }
-  assert.ok(seen > 200 && most < 1e-4, `${seen} Bilder, ${most.toFixed(6)} m Abstand`);
+  seen.forEach((row, n) => row.forEach((v, i) => assert.ok(Math.abs(v - FILM[n]![i]!) < 2e-4, `Bild ${row[0]}, Wert ${i}: ${v.toFixed(4)} statt ${FILM[n]![i]}`)));
+  assert.equal(item.visible, false, "eingesteckt");
 });
 
 /** Hervorholen ab 0,5 s, übergeben ab 3 s, einstecken ab 9 s: jedes Bild, in dem man ihn sieht */
@@ -96,18 +97,18 @@ test("FA-E-41: Im Raum, der um −90° gedreht steht, liegen die Hände genauso 
   }
 });
 
-/** Am Gürtel hängt der Kolben wie im Abschied, in der Hand dort, wo ihn der Clip hält. Dazwischen geht er weich über. */
-test("FA-E-41: Bewegt ein Clip den Kolben, bleibt er ohne Griff unberührt und hängt beim Greifen am selben Ort wie im Abschied", () => {
-  const [a, b] = pair(), [c, d] = pair(), old = thing(BOX), now = thing(BOX), gift = createGift(old, view(a), view(b)), pass = pass1(now, { from: "beide", to: "beide" }, holder(c), holder(d)), prop = d.root.getObjectByName("prop_r")!, untouched = () => prop.position.equals(IN_CLIP.at) && prop.quaternion.equals(IN_CLIP.turn), hung = (x: Actor) => x.root.worldToLocal(x.root.getObjectByName("prop_r")!.getWorldPosition(new Vector3()));
+/** Am Gürtel hängt der Kolben wie in der Bindehaltung, in der Hand dort, wo ihn der Clip hält. Dazwischen geht er weich über. */
+test("FA-E-41: Bewegt ein Clip den Kolben, bleibt er ohne Griff unberührt und hängt beim Greifen immer gleich am Gürtel", () => {
+  const [c, d] = pair(), bound = pair()[1], pass = pass1(thing(BOX), { from: "beide", to: "beide" }, holder(c), holder(d)), prop = d.root.getObjectByName("prop_r")!, untouched = () => prop.position.equals(IN_CLIP.at) && prop.quaternion.equals(IN_CLIP.turn), hung = (x: Actor) => x.root.worldToLocal(x.root.getObjectByName("prop_r")!.getWorldPosition(new Vector3()));
   const flask: { t: number; at: Vector3; off: number; free: boolean }[] = [];
   for (let t = -2; t < 12; t += FRAME) {
-    for (const x of [a, b, c, d]) x.rest(true);
-    gift.update(FRAME, t < 0 ? "mother" : t < 6 ? "vita" : "none", false, t === -2);
+    for (const x of [c, d]) x.rest(true);
+    bound.rest();
     pass.update(FRAME, { shown: true, offers: false, given: t >= 0, stowed: t >= 6 }, t === -2);
-    flask.push({ t, at: hung(d), off: hung(b).distanceTo(hung(d)), free: untouched() });
+    flask.push({ t, at: hung(d), off: hung(bound).distanceTo(hung(d)), free: untouched() });
   }
   const span = (from: number, to: number) => flask.filter(({ t }) => t > from && t < to);
   for (const { t, free } of [...span(-3, 0), ...span(8, 12)]) assert.ok(free, `${t.toFixed(2)} s: angefasst`);
-  for (const { t, off } of span(1, 6)) assert.ok(off < 1e-4, `${t.toFixed(2)} s: ${off.toFixed(4)} m neben dem Abschied`);
+  for (const { t, off } of span(1, 6)) assert.ok(off < 1e-4, `${t.toFixed(2)} s: ${off.toFixed(4)} m neben der Bindehaltung`);
   flask.slice(1).forEach(({ t, at }, i) => assert.ok(at.distanceTo(flask[i]!.at) < 0.02, `${t.toFixed(2)} s: Der Kolben springt`));
 });

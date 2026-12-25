@@ -28,26 +28,27 @@ import { inRoom, type SceneCamera } from "./scene.ts";
 // Stile kann Node nicht lesen.
 registerHooks({ resolve: (name, context, next) => name.endsWith(".css") ? { url: "data:text/javascript,", shortCircuit: true } : next(name === "@game" ? new URL("../../world/noExtras.ts", import.meta.url).href : name, context) });
 const { default: extras } = await import("@game"), { default: director } = await import("./index.ts");
-const { createForecourt } = await import("../../hauptspiel/forecourt/index.ts"), { createFarewell } = await import("../../hauptspiel/farewell/index.ts"), { createArrival } = await import("../../hauptspiel/farewell/arrival.ts"), { along, COMES, lengthOf } = await import("../../hauptspiel/farewell/score.ts");
+const { createForecourt } = await import("../../hauptspiel/forecourt/index.ts"), { createComes, placeOf } = await import("../../hauptspiel/farewell/comes.ts"), { createDoorLight } = await import("../../hauptspiel/farewell/doorLight.ts"), { default: specs } = await import("../../hauptspiel/blocks.ts");
 const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 
-type Game = { content: ContentIndex; worlds: ReadonlyMap<string, Room3D>; first: string; assets?: (room: string) => Map<string, LoadedAsset>; scenes?: NonNullable<typeof extras.scenes> };
-function setup(t: TestContext, { content, worlds, first, assets = () => new Map(), scenes = [] }: Game) {
+type Game = { content: ContentIndex; worlds: ReadonlyMap<string, Room3D>; first: string; assets?: (room: string) => Map<string, LoadedAsset>; scenes?: NonNullable<typeof extras.scenes>; blocks?: NonNullable<typeof extras.blocks> };
+function setup(t: TestContext, { content, worlds, first, assets = () => new Map(), scenes = [], blocks }: Game) {
   noCanvas(t);
   const errors = t.mock.method(console, "error", () => {}).mock, { window, location, matchMedia } = globalThis;
   Object.assign(globalThis, { window: new EventTarget(), location: { search: "?title=0" }, matchMedia: () => ({ matches: false }) });
   Object.assign(document, { documentElement: { toggleAttribute() {} } });
   extras.scenes = scenes;
+  if (blocks) extras.blocks = blocks;
   const spawn = Object.keys(content.rooms.get(first)!.def.spawns)[0]!, host = createRuntimeHost(createRuntime(content, { room: first, spawn })), scene = new Scene(), camera = new PerspectiveCamera(), events = createEventBus<SceneEvents>();
   const stage = createStage({ scene, content, worlds, assets: assets(first), rooms: [first], onHit() {} }), actors = createActors({ host, stage, events, assets: new Map(), players: [content.game!.player], figures: new Map(), nightLook: NIGHT, camera });
   const controls = { aoStrength: { value: 0 }, vignette: { value: 0 } }, view = { sway: { roll: 0, drift: 0, zoom: 0, sec: 4 } };
   const ctx = { host, stage, scene, camera, events, view, actor: actors.view, pipeline: { controls }, renderer: { domElement: new EventTarget() }, settings: { values: { compare: 0 } } } as unknown as WorldContext;
   const all = runFeatures(ctx, { director }), tick = () => { actors.update(0.1); all.update({ dt: 0.1, time: 1 }); };
-  t.after(() => { all.dispose(); Object.assign(globalThis, { window, location, matchMedia }); delete extras.scenes; });
+  t.after(() => { all.dispose(); Object.assign(globalThis, { window, location, matchMedia }); delete extras.scenes; delete extras.blocks; });
   stage.show([first]); actors.refresh(); tick();
   return {
     stage, tick, scene, runtime: host.runtime, actor: actors.view, refresh: actors.refresh,
-    come(room: string) { stage.add(room, assets(room)); actors.enter(room, new Map()); all.enter(room); },
+    come(room: string) { stage.add(room, assets(room)); actors.enter(room, new Map()); all.enter(room); all.warmed(room); },
     go(room: string) { all.leave(room); actors.leave(room); stage.remove(room); tick(); },
     visit(room: string) { stage.setActive(room); stage.show([room]); tick(); tick(); },
     problems: () => errors.calls.map((c) => String(c.arguments[0])).filter((m) => m.startsWith("feature.")), forget: () => errors.resetCalls(),
@@ -81,7 +82,7 @@ test("FA-E-37: Regie je Raum: Ausblenden und gemalter Schatten sind nach jedem K
 test("FA-E-40: Regie je Raum: Vorplatz und Zimmer bekommen Kulisse, Box und Türlicht bei jedem Kommen, danach hält sie niemand fest", async (t) => {
   const { content, worlds } = loadGame(GAMES.hauptspiel!);
   for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.vita!;
-  const { stage, scene, come, go, visit, problems, forget } = setup(t, { content, worlds, first: "korridor", scenes: [createForecourt, createFarewell, createArrival] });
+  const { stage, scene, come, go, visit, problems, forget } = setup(t, { content, worlds, first: "korridor", scenes: [createForecourt, createComes], blocks: { specs, create: { tuerlicht: createDoorLight } } });
   const before = scene.onBeforeRender, parts = (room: string) => stage.room(room).group.children.length, seen: WeakRef<Object3D>[] = [];
   for (const room of ["vorplatz", "zimmer"]) {
     const built: number[] = [];
@@ -101,15 +102,14 @@ test("FA-E-40: Regie je Raum: Vorplatz und Zimmer bekommen Kulisse, Box und Tür
 test("FA-E-40: Regie je Raum: Kommt der Vorplatz nach dem Abschied wieder, ist die Box schon verstaut und Gutta schon da", (t) => {
   const { content, worlds } = loadGame(GAMES.hauptspiel!), BOX = "box-der-mutter", VORPLATZ = "vorplatz";
   for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.vita!;
-  const { stage, runtime, actor, refresh, come, visit, problems } = setup(t, { content, worlds, first: "korridor", scenes: [createFarewell] });
+  const { stage, runtime, actor, refresh, come, visit, problems } = setup(t, { content, worlds, first: "korridor", scenes: [createComes] });
   runtime.setFlag("vorplatz.box"); runtime.setFlag("vorplatz.verabschiedet"); runtime.runEffects([{ type: "addItem", item: BOX }]);
   come(VORPLATZ);
-  const box = stage.room(VORPLATZ).asset(BOX)!.root, gutta = actor("figur-cognitio-gutta-professor", VORPLATZ)!.root, end = along(COMES, lengthOf(COMES));
-  assert.equal(box.visible, false, "auch auf der Fahrt hinein");
+  const box = stage.room(VORPLATZ).given.get("box")!, gutta = actor("figur-cognitio-gutta-professor", VORPLATZ)!.root, [endX, endZ] = placeOf(0);
   stage.show([VORPLATZ]); refresh(); // wie die Türfahrt
   visit(VORPLATZ);
   assert.equal(box.visible, false);
-  assert.ok(gutta.visible && Math.hypot(gutta.position.x - end.x, gutta.position.z - end.z) < 0.01, `Gutta steht bei ${gutta.position.toArray().join()}`);
+  assert.ok(gutta.visible && Math.hypot(gutta.position.x - endX, gutta.position.z - endZ) < 0.01, `Gutta steht bei ${gutta.position.toArray().join()}`);
   assert.deepEqual(problems(), []);
 });
 

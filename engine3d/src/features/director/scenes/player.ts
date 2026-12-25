@@ -25,7 +25,7 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
   /** Die letzte Szene ist vorbei, ihr Bild wartet kurz auf eine nächste. */
   let left: { at: number; skipped: boolean } | undefined, stays = false;
   /** Szene, deren Figuren während eines Raumwechsels schon am Anfang stehen */
-  let waiting: Part | undefined, byDoor = false;
+  let waiting: Part | undefined, byDoor = false, passing = false;
 
   const skipped = () => turns.now?.over?.skipped ?? false;
   /** Räumt die Szene ab, je Szene genau einmal. Ihre Kamera bleibt, bis jemand sie freigibt. */
@@ -75,15 +75,18 @@ export function createScenePlayer({ host, stage, events, actor }: PlayerContext,
     try { step(); return true; } catch (error) { console.error("Szene abgebrochen, das Spiel läuft weiter:", error); return false; }
   };
 
+  const changes = (room: string) => passing || stage.active.id !== room;
   /** Figuren der wartenden Szene stehen ab dem Beginn der Sequenz am Anfang, sonst sprängen sie nach der Fahrt. Durch eine Tür geht die Spielfigur selbst. */
   const wait = (room: string) => {
     const next = turns.next?.room === room ? turns.next : undefined;
     if (waiting && waiting !== turns.next && waiting !== turns.now) plays.end(waiting, { cut: true, next: next?.scene });
     waiting = next;
-    if (next) plays.wait(next, !byDoor && stage.active.id === room);
+    // Ohne Raumwechsel beginnt die Szene noch in diesem Bild. Dann geht und dreht sich jeder von dort aus, wo er steht.
+    if (next && changes(room)) plays.wait(next, !byDoor && stage.active.id === room);
   };
 
   const off = events.on("transit", ({ phase, to, passage }) => {
+    if (phase !== "threshold") passing = phase === "start";
     if (phase === "start") { turns.enter(to); byDoor = !passage; }
     // Ohne Tür bleibt das letzte Bild samt allem, was die Szene zeigt, bis der neue Raum da ist. Eine Fahrt durch die Tür braucht freie Figuren.
     if (phase === "threshold" || (phase === "start" && !passage)) {

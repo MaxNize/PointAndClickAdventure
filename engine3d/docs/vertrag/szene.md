@@ -11,7 +11,7 @@ Ohne Bild läuft die Sequenz in der Kamera des Raums. Dafür musst du nichts tun
 
 ## Stand
 
-Das Spiel zeigt alles, was hier steht. Vorhandene Bilder stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
+Das Spiel zeigt alles, was hier steht. Abschied und Ankunft des Prologs sind so gebaut ([Eröffnung und Abschied](../eroeffnung.md#abschied)). Die Szenen der Demo stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
 
 Schritt für Schritt, mit einem ganzen Beispiel: [Eine Szene bauen](../szene-bauen.md).
 
@@ -95,7 +95,7 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 | `figure` | `who`, `points` (`[x, z]`, auf unebenem Boden `[x, z, Höhe]` in Metern), `speed` (m/s), `go` (`[von, bis]`), `faces` (Figur), `clips` (`[Clip, von, bis]`) | führt eine Figur, auch neben dem Boden zum Laufen. Zwei Einträge für dieselbe Figur: Ab seinem ersten `go` gilt der spätere. Der erste Punkt gilt ab Beginn der Sequenz, auch vor der Marke und schon während des Raumwechsels davor. Nur die Spielfigur geht durch eine Tür selbst hinein: Dort beginnt ihr Weg an der Tür |
 | `own` | `block`, `curves` | gibt eigenem Code des Spiels Zahlen, siehe unten |
 
-**Eigener Baustein:** Das Spiel meldet ihn in `src/<spiel>/blocks.ts` an, mit Raum, Story und dem erlaubten Bereich je Kurve ([`blockSpec.ts`](../../src/world/blockSpec.ts)). Der Code dazu steht in den Extras des Spiels unter `blocks` ([`gameExtras.ts`](../../src/world/gameExtras.ts)). Er bekommt nur seine Gruppe im Raum und Zahlen: keine Kamera, keinen Kern, keine Figuren. Außerhalb der Szene ist er unsichtbar. Scheitert er, endet nur die Szene, und die Konsole nennt `scene.block-failed`. Jeder braucht eine eigene Story. Heute gibt es keinen.
+**Eigener Baustein:** Das Spiel meldet ihn in `src/<spiel>/blocks.ts` an, mit Raum, Story und dem erlaubten Bereich je Kurve ([`blockSpec.ts`](../../src/world/blockSpec.ts)). Der Code dazu steht in den Extras des Spiels unter `blocks` ([`gameExtras.ts`](../../src/world/gameExtras.ts)). Er bekommt nur seine Gruppe im Raum und Zahlen: keine Kamera, keinen Kern, keine Figuren. Außerhalb der Szene ist er unsichtbar. Scheitert er, endet nur die Szene, und die Konsole nennt `scene.block-failed`. Jeder braucht eine eigene Story. Heute gibt es einen: `tuerlicht` im Zimmer des Prologs.
 
 ## Übergaben
 

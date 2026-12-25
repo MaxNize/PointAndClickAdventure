@@ -1,9 +1,11 @@
 // Licht an der Zimmertür: der Spalt darunter, der Keil auf den Dielen und der helle Gang dahinter. Es sind leuchtende Flächen mit
 // einem gemeinsamen Material, keine Lampen: Eine neue Lampe baute alle Programme des Raums neu. Raumlokale Meter.
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, Group, MathUtils, Mesh, MeshBasicNodeMaterial } from "three/webgpu";
-import { ARRIVAL } from "./score.ts";
+// Baustein `tuerlicht` für szenen.json, seine Kurven stehen in blocks.ts.
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, MathUtils, Mesh, MeshBasicNodeMaterial, type Group } from "three/webgpu";
+import type { Block, BlockRoom } from "../../world/gameExtras.ts";
+import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
 
-const GOLD = new Color("#ffb45a"), HALF = 0.5, STRIP = 0.011;
+const DOOR = "tuer-zimmer", GOLD = new Color("#ffb45a"), HALF = 0.5, STRIP = 0.011;
 type Corner = readonly [x: number, y: number, z: number, light: number];
 /** Viereck aus vier Ecken im Kreis, `light` 0 bis 1 */
 function quad(corners: readonly Corner[]): BufferGeometry {
@@ -16,12 +18,15 @@ function quad(corners: readonly Corner[]): BufferGeometry {
 }
 const flat = (x0: number, x1: number, y: number, z: number) => quad([[x0, y - STRIP / 2, z, 1], [x1, y - STRIP / 2, z, 1], [x1, y + STRIP / 2, z, 1], [x0, y + STRIP / 2, z, 1]]);
 
-export function createDoorLight() {
-  const group = new Group(), door = ARRIVAL.door, materials: MeshBasicNodeMaterial[] = [];
+/** Mitte der Tür in Metern, sie steht in der Wand z = 0 */
+export const doorAt = ({ world }: BlockRoom["plan"]) => world.assets.find(({ id }) => id === DOOR)!.at![0] * METERS_PER_UNIT;
+
+type Look = { level: number; open: number; feet: number; night: number };
+/** Baut die Flächen in `group`. Zurück kommt, was sie stellt. */
+function build(group: Group, door: number): (look: Look) => void {
   const add = (geometry: BufferGeometry, over = true) => {
     const material = new MeshBasicNodeMaterial({ vertexColors: true, side: DoubleSide, transparent: over, depthWrite: !over, ...(over && { blending: AdditiveBlending }) }), mesh = new Mesh(geometry, material);
     material.name = "tuerlicht";
-    materials.push(material);
     mesh.frustumCulled = false;
     group.add(mesh);
     return { mesh, set: (level: number) => { material.color.setScalar(level); mesh.visible = level > 1e-3; } };
@@ -35,20 +40,25 @@ export function createDoorLight() {
   const planks = add(quad([[door - 1.5, 0.01, -0.06, 0.32], [door + 1.5, 0.01, -0.06, 0.32], [door + 1.5, 0.01, -2.4, 0.5], [door - 1.5, 0.01, -2.4, 0.5]]), false);
   // Die Angel sitzt links, das Licht fällt also zuerst rechts herein.
   wedge.mesh.position.set(door + HALF, 0, 0.02);
+  /** `level`: Helligkeit im Verhältnis zur Belichtung, `open`: Tür 0 bis 1, `feet`: 0 niemand davor, 1 zwei stehen im Spalt, `night`: 1 dunkles Zimmer */
+  return ({ level, open, feet, night }) => {
+    const [from, to] = [door - HALF, door + HALF], shut = 1 - MathUtils.smoothstep(open, 0, 0.35);
+    // Die Schatten kommen von rechts, erst einer, dann der andere.
+    const a = MathUtils.lerp(to, door - 0.17, MathUtils.smoothstep(feet, 0, 0.7)), b = MathUtils.lerp(to, door + 0.2, MathUtils.smoothstep(feet, 0.35, 1));
+    const cuts = [from, a - 0.07, Math.min(to, a + 0.07), b - 0.08, Math.min(to, b + 0.08), to];
+    strips.forEach((s, i) => { const [x0, x1] = [cuts[i * 2]!, Math.max(cuts[i * 2]! + 1e-4, cuts[i * 2 + 1]!)]; s.mesh.position.x = x0; s.mesh.position.z = 0.045; s.mesh.scale.x = x1 - x0; s.set(level * 1.5 * shut); });
+    spill.set(level * 0.16 * shut * night);
+    wedge.mesh.scale.x = Math.max(0.02, open);
+    wedge.set(level * 0.5 * MathUtils.smoothstep(open, 0, 0.5) * night);
+    for (const behind of [hall, planks]) behind.set(level * 1.1 * MathUtils.smoothstep(open, 0, 0.1));
+  };
+}
+
+export function createDoorLight({ group, plan }: BlockRoom): Block {
+  const set = build(group, doorAt(plan));
+  set({ level: 1, open: 0.5, feet: 1, night: 1 }); // alles sichtbar, damit das Vorwärmen sein Programm baut
   return {
-    group,
-    /** `level`: Helligkeit im Verhältnis zur Belichtung, `open`: Tür 0 bis 1, `feet`: 0 niemand davor, 1 zwei stehen im Spalt, `night`: 1 dunkles Zimmer */
-    set({ level, open, feet, night }: { level: number; open: number; feet: number; night: number }) {
-      const [from, to] = [door - HALF, door + HALF], shut = 1 - MathUtils.smoothstep(open, 0, 0.35);
-      // Die Schatten kommen von rechts, erst einer, dann der andere.
-      const a = MathUtils.lerp(to, door - 0.17, MathUtils.smoothstep(feet, 0, 0.7)), b = MathUtils.lerp(to, door + 0.2, MathUtils.smoothstep(feet, 0.35, 1));
-      const cuts = [from, a - 0.07, Math.min(to, a + 0.07), b - 0.08, Math.min(to, b + 0.08), to];
-      strips.forEach((s, i) => { const [x0, x1] = [cuts[i * 2]!, Math.max(cuts[i * 2]! + 1e-4, cuts[i * 2 + 1]!)]; s.mesh.position.x = x0; s.mesh.position.z = 0.045; s.mesh.scale.x = x1 - x0; s.set(level * 1.5 * shut); });
-      spill.set(level * 0.16 * shut * night);
-      wedge.mesh.scale.x = Math.max(0.02, open);
-      wedge.set(level * 0.5 * MathUtils.smoothstep(open, 0, 0.5) * night);
-      for (const behind of [hall, planks]) behind.set(level * 1.1 * MathUtils.smoothstep(open, 0, 0.1));
-    },
-    dispose() { group.removeFromParent(); for (const m of materials) m.dispose(); group.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); }); },
+    update(_dt, { open = 0, feet = 0, night = 0 }, { exposure }) { set({ level: 1 / exposure, open, feet, night }); },
+    dispose() {}, // Die Gruppe räumt die Engine frei, samt Netzen und Materialien.
   };
 }

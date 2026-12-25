@@ -91,6 +91,8 @@ for (const pace of [0.3, 3, 20]) test(`FA-E-41: Der Lösungsweg des Testspiels z
 });
 
 /** Szenen, deren Kamera zu nah an etwas kommt */
+/** Die Ankunft im Zimmer beginnt 23 cm über den Dielen, auf der Höhe des Lichtspalts unter der Tür. So ist sie abgenommen. */
+const LOW: Readonly<Record<string, number>> = { ankunft: 0.22 };
 function tooNear(t: Context, game: ReturnType<typeof load>, edit: (scenes: Record<string, Scene>) => void = () => {}) {
   const { stage, actors } = start(t, game), found: string[] = [];
   let count = 0;
@@ -100,7 +102,7 @@ function tooNear(t: Context, game: ReturnType<typeof load>, edit: (scenes: Recor
     stage.setActive(room.id); stage.show([room.id]);
     // Figuren zählen dort, wo die Szene sie hinstellt.
     const bodies = ["player", ...(room.def.characters ?? []).map((c) => `figur-${c.character}`)].flatMap((key) => actors.view(key, room.id)?.root ?? []), solids = solidsIn(stage.scene, new Set<Object3D>(bodies));
-    for (const [id, scene] of Object.entries(scenes)) { count++; const { what, off } = closest(id, scene, room, solids, game.content); if (off < CLEAR) found.push(`${id}: ${what}`); }
+    for (const [id, scene] of Object.entries(scenes)) { count++; const { what, off } = closest(id, scene, room, solids, game.content); if (off < (LOW[id] ?? CLEAR)) found.push(`${id}: ${what}`); }
   }
   return { count, found };
 }

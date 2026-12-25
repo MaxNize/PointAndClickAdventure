@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry } from "three/webgpu";
 import { LINE } from "../../../../hauptspiel/opening/ride.ts";
+import { wrapAngle } from "../../../../world/follow.ts";
 import type { GameBlocks } from "../../../../world/gameExtras.ts";
 import { METERS_PER_UNIT } from "../../../../world/roomFrame.ts";
 import type { Play, Scene } from "../../../../world/sceneSchema.ts";
@@ -94,6 +95,15 @@ test("FA-E-41: „faces“ dreht eine stehende Figur zur anderen, und der späte
   assert.ok(Math.abs(game.actors.view(key, HOF)!.root.rotation.y - Math.atan2(x - 2, z - 2)) < 0.02);
   game.wait(4);
   at(game, key, [2, 4]);
+});
+test("FA-E-41: Beginnt eine Szene im selben Raum, dreht sich eine Figur zum Anfang ihres Wegs, statt umzuspringen", (t) => {
+  const key = `figur-${PARTNER}`, at: [number, number] = [6, 3.5], game = playScenes(t, { hof: { b: cutscene([{ do: "figure", who: PARTNER, points: [at, [7, 3.5]], speed: 1, go: [[1.9, 2]] }]) }, cutscenes: { b: [wait(2)] }, views: VIEWS }), body = game.actors.view(key, HOF)!.root;
+  game.wait(1);
+  const start = body.rotation.y;
+  game.begin(run("b"));
+  let last = start, most = 0;
+  game.wait(1.5, () => { most = Math.max(most, Math.abs(wrapAngle(body.rotation.y - last))); last = body.rotation.y; });
+  assert.ok(Math.abs(wrapAngle(last - start)) > 0.5 && most < 0.2, `gedreht um ${wrapAngle(last - start).toFixed(2)}, größter Sprung ${most.toFixed(2)} rad`);
 });
 test("FA-E-41: Zwei Szenen ohne Pause: Die Figur geht nicht erst heim, übersprungen steht sie sofort wieder an ihrem Platz", (t) => {
   const stand = (x: number): Play => ({ do: "figure", who: PARTNER, points: [[x, 2]] }), game = playScenes(t, { hof: { a: cutscene([stand(2)]), b: cutscene([stand(2)]) }, cutscenes: { a: [wait(2)], b: [wait(2)] }, views: VIEWS }), key = `figur-${PARTNER}`;
