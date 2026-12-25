@@ -6,6 +6,7 @@ import { Color, HalfFloatType, RenderTarget, Scene, Vector2, type Mesh, type Nod
 import { screenUV, texture, uniform, vec4 } from "three/tsl";
 import type { PipelineHooks } from "../../render/pipeline.ts";
 import type { Portions } from "../../world/context.ts";
+import { deeper } from "../../world/warmPass.ts";
 import { only } from "../../world/warmup.ts";
 
 export type GlowPass = {
@@ -57,7 +58,9 @@ export function createGlowPass({ renderer, camera, pipeline, scale }: { renderer
           // three nimmt beim Übersetzen die Tiefe des Bildschirms an, dieses Ziel hat keine. Mit ihr entstünde das falsche Programm.
           renderer.depth = target.depthBuffer;
           // Ziel und Sichtbarkeit liest three sofort. Auf das Ergebnis wartet niemand: `next` darf auch in einem Zug laufen, und bis es da ist, lässt three das Netz aus. Scheitert es, übersetzt das erste Bild.
-          try { only(scene, [mesh], () => renderer.compileAsync(scene, camera)).catch(() => {}); } finally { renderer.setRenderTarget(before); renderer.depth = depth; }
+          // Rück- und Vorderseite sind zwei Stücke, dazwischen macht three gern eine Pause. Die Angaben zum Ziel liest es für das zweite neu:
+          // Nur auf der Ebene, auf der auch gezeichnet wird, stehen dort noch die der Effekte. Sonst entstünde ein Programm, das niemand benutzt.
+          try { deeper(renderer, () => only(scene, [mesh], () => renderer.compileAsync(scene, camera))).catch(() => {}); } finally { renderer.setRenderTarget(before); renderer.depth = depth; }
           return left.length > 0;
         },
       };
