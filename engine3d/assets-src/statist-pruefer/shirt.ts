@@ -12,7 +12,7 @@ export function buildShirt(paint: { shirt: RGB; button: RGB }): { shirt: Net; bu
   const shirt = new Net("hemd", paint.shirt), buttons = new Net("hemdknopf", paint.button);
   // Hemdbrust, seitlich unter dem Talar
   const chest: Surface = (u, v) => {
-    const y = mix(1.486, 1.162, v), x = (u * 2 - 1) * mix(0.03, 0.05, smooth(0, 0.16, v)) , p = onTrunk(v3(x, y, mix(0.036, 0.08, smooth(0, 0.2, v))), -0.0075), off = Math.abs(p.x);
+    const y = mix(1.486, 1.162, v), x = (u * 2 - 1) * mix(0.043, 0.056, smooth(0, 0.2, v)), p = onTrunk(v3(x, y, mix(0.036, 0.08, smooth(0, 0.2, v))), -0.0075), off = Math.abs(p.x);
     const placket = 0.0014 * smooth(0.0088, 0.0078, off) + groove(off - 0.0066) * 0.35, pull = 0.0011 * Math.sin(v * 21 + off * 60) * smooth(0.012, 0.03, off);
     return p.addScaledVector(outward(p), placket + pull);
   };

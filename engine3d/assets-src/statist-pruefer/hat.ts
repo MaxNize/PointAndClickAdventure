@@ -23,10 +23,10 @@ export function buildHat(paint: { felt: RGB; band: RGB; sign: RGB }): { felt: Ne
   felt.grid(72, 62, (u, v) => { const t = 1 - v; return hatAt(u * Math.PI * 2, rise(t), step(t)); }, { closed: true, wear: (_, v) => 0.4 * smooth(0.05, 0, Math.abs(v - 0.33)) });
   // Wulst an der Kante des Deckels
   felt.tube(96, 7, (t) => hatAt(-t * Math.PI * 2, 0.0692, 0.0017), () => 0.0016, { length: 0.74 });
-  const ribbon: Surface = (u, v) => hatAt(u * Math.PI * 2, mix(0.0195, 0.0025, v), 0.0026 + 0.0009 * Math.sin(Math.PI * v) + groove((0.5 - Math.abs(v - 0.5)) * 0.017 - 0.0022) * 0.45);
+  const ribbon: Surface = (u, v) => hatAt(u * Math.PI * 2, mix(0.0195, 0.0025, v), 0.0034 + 0.0009 * Math.sin(Math.PI * v) + groove((0.5 - Math.abs(v - 0.5)) * 0.017 - 0.0022) * 0.45);
   band.cloth(84, 8, ribbon, { thick: 0.0016, closed: true, open: "ou" });
   // Ende des Bandes, links schräg abgeschnitten
-  band.cloth(12, 6, (u, v) => hatAt(-1.62 + u * mix(0.25, 0.17, v), mix(0.0202, 0.0018, v), 0.0052 - 0.0014 * smooth(0.25, 0, u) + 0.0006 * Math.sin(Math.PI * v)), { thick: 0.0014, open: "ous" });
+  band.cloth(12, 6, (u, v) => hatAt(-1.62 + u * mix(0.25, 0.17, v), mix(0.0202, 0.0018, v), 0.006 - 0.0014 * smooth(0.25, 0, u) + 0.0006 * Math.sin(Math.PI * v)), { thick: 0.0014, open: "ous" });
   emblem(sign);
   return { felt, band, sign };
 }

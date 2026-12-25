@@ -12,13 +12,17 @@ const LOW = BELT.low + 0.006;
 /** Seitennaht von der Achsel bis unter den Gürtel */
 const sideSeam = (t: number) => v3(mix(PIT.x, 0.0995, t), mix(PIT.y, LOW, t), PIT.z);
 
+/** Anteil der Bahn, der unter der Nachbarbahn liegt */
+const UNDER = 0.035;
 /** Vorderteil rechts: links die vordere Kante, rechts Armloch und Seitennaht, oben die Schulternaht */
-const frontAt: Surface = (a, v) => {
-  const u = eased(a), left = edgeAt(v), arm = 0.4, right = v < arm ? armhole(0.25 - 0.5 * (v / arm)) : sideSeam((v - arm) / (1 - arm));
+const frontAt: Surface = (a, w) => {
+  // Oben und an der Seite greift die Bahn unter den Rücken, damit die Naht in keiner Haltung aufklafft
+  const over = Math.max(0, UNDER - w) / UNDER, v = Math.max(0, w - UNDER) / (1 - UNDER), beside = Math.max(0, a - 1 + UNDER) / UNDER, u = eased(Math.min(1, a / (1 - UNDER))), left = edgeAt(v), arm = 0.4, right = v < arm ? armhole(0.25 - 0.5 * (v / arm)) : sideSeam((v - arm) / (1 - arm));
   const guide = left.clone().lerp(right, u), bow = Math.sin(Math.PI * u) * smooth(0, 0.3, v);
   // Zwischen Kante und Seite läuft die Bahn um den Rumpf, nicht quer hindurch
   guide.z += bow * 0.024;
-  return dressed(guide, Math.min(v * 0.33, (1 - u) * 0.09 + (v < arm ? 0 : 0.004)));
+  guide.z -= 0.009 * over + (v > arm ? 0.009 * beside : 0); guide.x -= v > arm ? 0 : 0.004 * beside;
+  return dressed(guide, Math.min(v * 0.33, (1 - u) * 0.09 + (v < arm ? 0 : 0.004)), -0.002 * smooth(0, 0.5, Math.max(over, v > arm ? beside : 0)));
 };
 const backAt: Surface = (a, v) => {
   const u = eased(a), arm = 0.36, side = (sign: number) => { const p = v < arm ? armhole(0.25 + 0.5 * (v / arm)) : sideSeam((v - arm) / (1 - arm)); return p.setX(p.x * sign); };
@@ -29,10 +33,10 @@ const backAt: Surface = (a, v) => {
   const p = top.lerp(guide, smooth(0, 0.42, v));
   return dressed(p, Math.min(v * 0.33, (1 - Math.abs(x)) * 0.1));
 };
-/** Legt einen Punkt auf den Rumpf und gibt ihm Falten. `seam`: Abstand zur nächsten Naht */
-function dressed(guide: Vector3, seam: number): Vector3 {
+/** Legt einen Punkt auf den Rumpf und gibt ihm Falten. `seam`: Abstand zur nächsten Naht, `lift`: Meter nach außen */
+function dressed(guide: Vector3, seam: number, lift = 0): Vector3 {
   const p = onTrunk(guide), n = outward(p);
-  return p.addScaledVector(n, bodiceFolds(p) + groove(seam) + 0.0009 * noise3(p.x * 26, p.y * 15, p.z * 26));
+  return p.addScaledVector(n, bodiceFolds(p) + groove(seam) + lift + 0.0009 * noise3(p.x * 26, p.y * 15, p.z * 26));
 }
 
 const wide = keyed([[HEM, 0.13], [0.3, 0.127], [0.45, 0.125], [0.6, 0.1245], [0.75, 0.1255], [0.9, 0.1265], [1, 0.1235], [1.08, 0.1155], [1.13, 0.1065], [1.165, 0.1], [1.18, 0.0985]]);
@@ -56,10 +60,18 @@ export const skirtAt: Surface = (a, v) => {
   return v3(s * out + over * 0.13, high + (0.0035 * pipe(t) - 0.004 * Math.exp(-((edge / 0.05) ** 2))) * drop ** 3, c * out + over * 0.13);
 };
 
+/** Felder je Hälfte des Schoßes, quer und längs */
+const COLS = 150, ROWS = 52;
 export function buildRobe({ cloth, lining, start }: Sewing): void {
   start("bodice");
   for (const at of [frontAt, mirrored(frontAt)]) cloth.grid(30, 54, at);
   cloth.grid(64, 54, backAt);
-  start("right"); cloth.cloth(150, 52, skirtAt, { thick: 0.0024, inside: lining, open: "us" });
-  start("left"); cloth.cloth(150, 52, mirrored(skirtAt), { thick: 0.0024, inside: lining, open: "us" });
+  for (const [piece, at] of [["right", skirtAt], ["left", mirrored(skirtAt)]] as const) {
+    start(piece);
+    const from = lining.count, cols = COLS / 2 + 1;
+    cloth.cloth(COLS, ROWS, at, { thick: 0.0024, inside: lining, open: "us" });
+    // Das Futter ist gröber. Hinter den Kanten hängt es freier, sonst träte es in den Tälern der Falten nach außen.
+    const rows = (lining.count - from) / cols - 1;
+    for (let k = from; k < lining.count; k++) { const i = (k - from) % cols, j = Math.floor((k - from) / cols), deep = 0.0045 * smooth(0, 3, Math.min(i, cols - 1 - i)) * smooth(0, 2, rows - j); for (const axis of [0, 1, 2]) lining.position[k * 3 + axis]! += deep * lining.normal[k * 3 + axis]!; }
+  }
 }

@@ -37,10 +37,12 @@ function around(arm: Arm, side: Side, turn: number, t: number, lift = 0): Vector
   return arm.at(t).addScaledVector(x, s * r).addScaledVector(z, c * r);
 }
 /** Bis hierher läuft die Kugel des Ärmels, dann der Arm */
-const HEAD = 0.42;
+const HEAD = 0.42, TUCK = 0.025;
 function sleeveAt(arm: Arm, side: Side): Surface {
   return (u, v) => {
-    const turn = u * Math.PI * 2, t = v * CUFF.to;
+    // Der Anfang steckt unter dem Rumpf, damit die Naht in keiner Haltung aufklafft
+    const turn = u * Math.PI * 2, hidden = Math.max(0, TUCK - v) / TUCK, t = (Math.max(0, v - TUCK) / (1 - TUCK)) * CUFF.to;
+    if (hidden) { const p = armhole(turn / (Math.PI * 2)), low = v3(0.045, 1.415, -0.003).sub(p).normalize(); return p.addScaledVector(low, 0.0075 * hidden + 0.0012); }
     if (t >= HEAD) return around(arm, side, turn, t);
     // Vom Armloch im Bogen über die Schulter
     const k = t / HEAD, out = 0.5 + 0.5 * Math.sin(turn), from = armhole(turn / (Math.PI * 2)), to = around(arm, side, turn, HEAD), next = around(arm, side, turn, HEAD + 0.02);
@@ -66,6 +68,6 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing, c
     const wrist = (u: number, t: number, lift: number) => { const a = turned(u), r = 0.0232 + lift + 0.0006 * noise3(Math.sin(a) * 2, t * 9, Math.cos(a) * 2); return arm.at(t).addScaledVector(arm.x, Math.sin(a) * r * 0.9).addScaledVector(arm.z(t), Math.cos(a) * r * 1.12); };
     shirt.cloth(36, 7, hand((u, v) => wrist(u, mix(1.62, 1.955, v), 0.0016 * smooth(0, 0.3, v))), { thick: 0.0016, closed: true, open: "u" });
     // Boden zwischen Manschette und Ärmel, sonst sähe man durch den Ärmel hindurch
-    lining.grid(40, 3, hand((u, v) => wrist(u, 1.66, 0).lerp(around(arm, side, turned(u), 1.6, -0.003), v)), { closed: true });
+    for (const flip of [false, true]) lining.grid(24, 2, hand((u, v) => wrist(u, 1.68, 0).lerp(around(arm, side, turned(u), 1.6, -0.003), v)), { closed: true, flip });
   }
 }

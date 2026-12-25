@@ -1,6 +1,6 @@
 // Prüfer im neuen Stil. Entwurf, Skelett, Maße und Bewegungen sind die der Lieferung (quelle/), neu gebaut sind Talar, Hemd, Schärpe,
 // Hut, Haar, Brille, Hose, Schuhe und Klemmbrett. Aufbau nach Reginas Muster: docs/figuren-neuer-stil.md.
-import type { AnimationClip } from "three";
+import type { AnimationClip, BufferAttribute, BufferGeometry } from "three";
 import { defineAsset } from "../kit/index.ts";
 import { addData, clearGlass } from "../kit/figur/data.ts";
 import { counted, thinned } from "../kit/figur/density.ts";
@@ -31,7 +31,7 @@ const NETS: readonly Look[] = [
   { name: "papier", material: "figur-stoff", dark: "figur-hell", parts: ["papier", "feder"], stoff: "papier-pruefer" },
   { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["fassung", "klemme", "hemdknopf", "plakette"], stoff: "metall-pruefer" },
   { name: "glas", material: "glas", dark: "glas", castShadow: false, parts: ["glaeser"] },
-  { name: "merkmal-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, darkGlow: 0.8, color: SOUL, own: true, glow: 0.35, castShadow: false, parts: ["zeichen", "paspel"] },
+  { name: "merkmal-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, darkGlow: 0.62, color: SOUL, own: true, glow: 0.35, castShadow: false, parts: ["zeichen", "paspel"] },
 ];
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
@@ -43,6 +43,8 @@ const GLOWS = ["zeichen", "paspel", "glaeser"];
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
+/** Brillenglas direkt vor dem dunklen Gesicht: ohne jeden Staub, und das Licht des Raums spiegelt sich darin nur halb */
+function spotless(g: BufferGeometry): void { clearGlass(g); const { color } = g.attributes as { color: BufferAttribute }; for (let i = 0; i < color.count; i++) color.setXYZW(i, 0.5, 0, 0, 0.5); }
 let clips: AnimationClip[] = [];
 const examiner = (detail: Detail) => defineAsset({
   id: detail === "fein" ? fineOf(ID) : ID,
@@ -51,7 +53,7 @@ const examiner = (detail: Detail) => defineAsset({
     kit.ambient(false); // steht schon in A
     const slims = await thinParts(detail);
     counted(PLAN, slims.values(), detail);
-    const make = (net: Look) => { const own = net.parts.map((n) => slims.get(n)!), geometry = assemble(net, own, shade); addData(geometry, own); if (net.material === "glas") clearGlass(geometry); return { net, geometry }; };
+    const make = (net: Look) => { const own = net.parts.map((n) => slims.get(n)!), geometry = assemble(net, own, shade); addData(geometry, own); if (net.material === "glas") spotless(geometry); return { net, geometry }; };
     const figure = bindFigure(kit, source, [...kept, ...NETS].map(make));
     figure.traverse((o) => { const stoff = NETS.find((n) => n.name === o.name)?.stoff ?? (o.name === "gesicht" ? "haut-pruefer" : undefined); if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, source.bones, (delivery.figure.height as number) + 0.08);

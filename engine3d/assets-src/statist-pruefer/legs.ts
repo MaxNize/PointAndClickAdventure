@@ -6,11 +6,11 @@ import { clamp, keyed, mix, smooth, v3, type RGB } from "../kit/figur/shape.ts";
 import { groove } from "./cut.ts";
 
 const HIP = 0.0679, bump = (y: number, at: number, w: number) => Math.exp(-(((y - at) / w) ** 2));
-const fore = keyed([[0.1, 0.0455], [0.135, 0.0425], [0.17, 0.0405], [0.3, 0.0395], [0.45, 0.0415], [0.59, 0.0485], [0.7, 0.0475], [0.85, 0.0485], [1, 0.05], [1.12, 0.052]]), aft = keyed([[0.1, 0.0475], [0.135, 0.0455], [0.17, 0.044], [0.3, 0.0465], [0.45, 0.0485], [0.59, 0.0475], [0.7, 0.0475], [0.85, 0.0535], [1, 0.0585], [1.12, 0.063]]), wide = keyed([[0.1, 0.0405], [0.135, 0.0385], [0.17, 0.0375], [0.3, 0.039], [0.45, 0.0415], [0.59, 0.0445], [0.7, 0.0465], [0.85, 0.05], [1, 0.0485], [1.12, 0.048]]);
+const fore = keyed([[0.1, 0.0455], [0.135, 0.0425], [0.17, 0.0405], [0.3, 0.0395], [0.45, 0.0415], [0.59, 0.0485], [0.7, 0.0475], [0.85, 0.0485], [1, 0.05], [1.12, 0.052]]), aft = keyed([[0.1, 0.0475], [0.135, 0.0455], [0.17, 0.044], [0.3, 0.0465], [0.45, 0.0485], [0.59, 0.0475], [0.7, 0.0475], [0.85, 0.0535], [1, 0.0585], [1.12, 0.063]]), wide = keyed([[0.1, 0.0405], [0.135, 0.0385], [0.17, 0.0375], [0.3, 0.039], [0.45, 0.0415], [0.59, 0.0445], [0.7, 0.0465], [0.85, 0.05], [1, 0.047], [1.05, 0.0405], [1.12, 0.035]]);
 export function buildTrousers(paint: RGB): Net {
   const net = new Net("hose", paint);
   for (const outer of [-1, 1]) net.cloth(34, 58, (u, v) => {
-    const y = mix(1.035, 0.098, v ** 0.94), turn = u * Math.PI * 2, s = Math.sin(turn), c = Math.cos(turn), z = c > 0 ? fore(y) : aft(y), r = 1 / Math.hypot(s / wide(y), c / z);
+    const y = mix(1.1, 0.098, v ** 0.94), turn = u * Math.PI * 2, s = Math.sin(turn), c = Math.cos(turn), z = c > 0 ? fore(y) : aft(y), r = 1 / Math.hypot(s / wide(y), c / z);
     // Bügelfalte vorn und hinten, Zug am Knie, zwei Stauchfalten über dem Schuh
     const crease = 0.0032 * (Math.exp(-((s / 0.13) ** 2)) - 0.18) * smooth(1.05, 0.85, y), knee = 0.0022 * bump(y, 0.56, 0.055) * Math.max(0, -c) * Math.cos((y - 0.56) * 150 + s * 1.5), stack = 0.003 * bump(y, 0.158, 0.034) * Math.cos((y - 0.158) * 165 + 0.9 * s * outer + 0.5 * c), wild = 0.0011 * noise3(s * 2 + outer * 4, y * 9, c * 2);
     const out = r + crease + knee + stack + wild + groove(y - 0.122) * 0.5 * smooth(0.14, 0.13, y);

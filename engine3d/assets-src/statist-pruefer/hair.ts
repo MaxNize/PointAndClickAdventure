@@ -14,6 +14,8 @@ const side = keyed([[1.56, 0.088], [1.585, 0.1], [1.61, 0.111], [1.635, 0.1185],
 const shell = (turn: number, y: number): number => oval(turn, side(y), Math.cos(turn) > 0 ? front(y) : back(y), 2.05);
 /** Unterkante des Haars nach dem Winkel von vorn: Schläfe, Bogen über dem Ohr, Nacken */
 const lowest = keyed([[0.86, 1.668], [1.02, 1.641], [1.2, 1.622], [1.33, 1.6245], [1.46, 1.6405], [1.68, 1.6385], [1.86, 1.608], [2.15, 1.587], [2.6, 1.5765], [3.1416, 1.572]]);
+/** Am Haaransatz neben der Stirn liegt die Lage auf der Haut, sonst sähe man seitlich dahinter */
+const SKULL = 0.096;
 /** Vor diesem Winkel ist Stirn */
 const FACE = 0.9;
 
@@ -44,7 +46,7 @@ function grow(net: Net, l: Lock): void {
 
 /** Geschlossene Lage unter den Strähnen, mit derselben Faserrichtung */
 function underlay(net: Net): void {
-  const COLS = 60, ROWS = 9, base = net.count, at = (i: number, j: number) => { const turn = mix(FACE + 0.03, 2 * Math.PI - FACE - 0.03, i / COLS), y = mix(hatAt(turn, 0.008, -0.008).y, lowest(Math.min(turn, 2 * Math.PI - turn)) + 0.011, j / ROWS), r = shell(turn, y) - 0.0052; return v3(Math.sin(turn) * r, y, Z + Math.cos(turn) * r); };
+  const COLS = 60, ROWS = 9, base = net.count, at = (i: number, j: number) => { const turn = mix(FACE + 0.03, 2 * Math.PI - FACE - 0.03, i / COLS), y = mix(hatAt(turn, 0.008, -0.008).y, lowest(Math.min(turn, 2 * Math.PI - turn)) + 0.011, j / ROWS), edge = Math.min(i, COLS - i) / COLS, r = mix(SKULL, shell(turn, y) - 0.0052, smooth(0, 0.035, edge)); return v3(Math.sin(turn) * r, y, Z + Math.cos(turn) * r); };
   for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) {
     const p = at(i, j), down = at(i, Math.min(ROWS, j + 1)).sub(at(i, Math.max(0, j - 1))).normalize(), n = v3(p.x, 0, p.z - Z).normalize();
     net.point(p, n.addScaledVector(down, -n.dot(down)).normalize(), [(j / ROWS) * 0.12, (i / COLS) * 0.55], [j / ROWS * 0.8, 0.5]); net.along.push(down.x, down.y, down.z, 1);
