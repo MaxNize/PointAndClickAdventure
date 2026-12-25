@@ -14,7 +14,9 @@
     "klang-zinn-kopf-kupfer": { "when": { "flag": "pruefung.zinn.kopf-kupfer" }, "drives": [{ "do": "sound", "sound": "zinnfigur-kopf-kupfer" }] },
     "klang-zinn-kopf-zinn": { "when": { "flag": "pruefung.zinn.kopf-zinn" }, "drives": [{ "do": "sound", "sound": "zinnfigur-kopf-zinn" }] },
     "klang-zinn-geklebt": { "when": { "flag": "pruefung.zinn.geklebt" }, "drives": [{ "do": "sound", "sound": "zinnfigur-geklebt" }] },
-    "klang-splitter": { "when": { "flag": "splitter.gereicht" }, "drives": [{ "do": "sound", "sound": "splitter" }] }
+    "klang-splitter": { "when": { "flag": "szene.splitter.holt" }, "drives": [{ "do": "sound", "sound": "laborregal-rechts-splitter" }] },
+    "klang-splitter-hand": { "when": { "flag": "szene.splitter.fasst" }, "drives": [{ "do": "sound", "sound": "splitter-hand" }] },
+    "klang-splitter-tasche": { "when": { "flag": "szene.splitter.steckt" }, "drives": [{ "do": "sound", "sound": "splitter-tasche" }] }
   },
   "sounds": {
     "raumton": { "sound": "raumton-gewoelbe", "gain": 0.75 },
@@ -34,7 +36,9 @@
     "zinnfigur-kopf-kupfer": { "sound": "kopf-setzt-kupfer", "gain": 0.9 },
     "zinnfigur-kopf-zinn": { "sound": "kopf-setzt-zinn", "gain": 0.9 },
     "zinnfigur-geklebt": { "sound": "leim-klebt", "gain": 1 },
-    "splitter": { "sound": "splitter-klingt", "gain": 0.8 },
+    "laborregal-rechts-splitter": { "sound": "splitter-klingt", "gain": 0.8 },
+    "splitter-hand": { "sound": "splitter-in-handschuh", "gain": 0.9 },
+    "splitter-tasche": { "sound": "splitter-eingesteckt", "gain": 0.9 },
     "statist-pruefer-pruefungsstueck": { "sound": "kupferstueck", "gain": 0.7 },
     "nehmen": { "sound": "nehmen", "gain": 0.6 },
     "nehmen-klaerwasser": { "sound": "klaerwasser-nehmen", "gain": 0.9 },

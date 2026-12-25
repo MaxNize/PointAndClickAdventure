@@ -141,6 +141,8 @@
         { "do": "light", "light": "gesicht-gutta-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "regal-links-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "regal-rechts-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "waerme-rechts-3", "ms": 6000, "offMs": 3000 },
+        { "do": "light", "light": "waerme-links-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "gestuehl-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "gestuehl-sonne-3", "ms": 6000, "offMs": 3000 }
       ]
