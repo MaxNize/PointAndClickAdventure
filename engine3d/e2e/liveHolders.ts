@@ -39,14 +39,18 @@ function watchPage(held: Held): () => void {
   return () => { page.addEventListener = add; page.removeEventListener = remove; };
 }
 
-/** Dauerklänge, die noch klingen. Kurze Klänge enden von selbst. */
+/** Dauerklänge, die niemand gestoppt hat. Was ausblendet, endet von selbst, je nach Last vor oder nach dem Zählen. Kurze Klänge auch. */
 function watchLoops(held: Held): () => void {
-  const node = AudioBufferSourceNode.prototype, { start } = node;
+  const node = AudioBufferSourceNode.prototype, { start, stop } = node, on = new WeakSet<AudioBufferSourceNode>();
   node.start = function (this: AudioBufferSourceNode, ...how: [number?, number?, number?]) {
-    if (this.loop) { held.loops++; this.addEventListener("ended", () => { held.loops--; }, { once: true }); }
+    if (this.loop) { held.loops++; on.add(this); }
     start.apply(this, how);
   };
-  return () => { node.start = start; };
+  node.stop = function (this: AudioBufferSourceNode, ...how: [number?]) {
+    if (on.delete(this)) held.loops--;
+    stop.apply(this, how);
+  };
+  return () => { node.start = start; node.stop = stop; };
 }
 
 function watchWorkers(held: Held): () => void {
