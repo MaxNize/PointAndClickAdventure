@@ -13,16 +13,23 @@ import { readSource } from "./stale.ts";
 
 const ID = "domus-lignum-hausmeister", GLB = `${ID}.glb`, files = readSource(ID, path.join(ROOT, "assets-src", ID, "quelle"));
 /** Der Hausmeister hat im neuen Stil ein eigenes `index.ts`. Hier steht er wie jede andere erweiterte Figur mit der einen Zeile da: ein
- *  Abbild des Projekts aus Verweisen, in dem nur diese Datei anders ist. Lieferung, Mopp und Angaben sind die echten. */
-function extendedProject(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "projekt-")), own = path.join("assets-src", ID);
-  const mirror = (dir: string, skip: string) => { fs.mkdirSync(path.join(root, dir), { recursive: true }); for (const name of fs.readdirSync(path.join(ROOT, dir))) if (name !== skip) fs.symlinkSync(path.join(ROOT, dir, name), path.join(root, dir, name)); };
-  mirror("", "assets-src"); mirror("assets-src", ID); mirror(own, "index.ts");
-  fs.writeFileSync(path.join(root, own, "index.ts"), `import { importedFigure } from "../kit/import/figure.ts";\nimport { withMop } from "./mopp.ts";\n\nexport default await importedFigure("${ID}", { extend: withMop });\n`);
-  return root;
+ *  Abbild des Projekts, in dem nur diese Datei anders ist. Lieferung, Mopp und Angaben sind die echten. Ordner sind Junctions und Dateien
+ *  Kopien, denn unter Windows braucht ein Verweis auf eine Datei Sonderrechte. */
+const BOX = fs.mkdtempSync(path.join(os.tmpdir(), "projekt-")), PROJECT = path.join(BOX, "engine3d");
+after(() => fs.rmSync(BOX, { recursive: true, force: true }));
+const link = (from: string, to: string) => fs.symlinkSync(path.resolve(from), to, "junction");
+function mirror(dir: string, skip: string): void {
+  fs.mkdirSync(path.join(PROJECT, dir), { recursive: true });
+  for (const { name } of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+    const from = path.join(ROOT, dir, name), to = path.join(PROJECT, dir, name);
+    if (name === skip) continue;
+    if (fs.statSync(from).isDirectory()) link(from, to); else fs.copyFileSync(from, to);
+  }
 }
-const PROJECT = extendedProject();
-after(() => fs.rmSync(PROJECT, { recursive: true, force: true }));
+mirror("", "assets-src"); mirror("assets-src", ID); mirror(path.join("assets-src", ID), "index.ts");
+// Die kopierten Quellen finden ihre Pakete wie im Projekt eine Ebene höher
+link(path.join(ROOT, "../node_modules"), path.join(BOX, "node_modules"));
+fs.writeFileSync(path.join(PROJECT, "assets-src", ID, "index.ts"), `import { importedFigure } from "../kit/import/figure.ts";\nimport { withMop } from "./mopp.ts";\n\nexport default await importedFigure("${ID}", { extend: withMop });\n`);
 /** Lieferung, in der ein Name im Modell gegen einen gleich langen getauscht ist */
 const renamed = (from: string, to: string): Files => {
   const text = Buffer.from(files[GLB]!).toString("latin1");
