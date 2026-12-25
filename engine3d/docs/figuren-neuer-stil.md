@@ -125,7 +125,7 @@ Verdeckung, Abrieb, zweite UV und Tangente setzen die Bausteine.
 | wichtige Figur: Regina, Hausmeister, Professor, Adoptivmutter, Kolben | 100.000 |
 | Nebenfigur | 75.000 |
 
-Die Grenze ist fest, je Figur hält sie ein Test. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
+Die Grenze ist fest. Jede Figur im neuen Stil bekommt eine `density.ts` (bricht darüber den Bau ab) und einen Test nach Reginas Muster. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
 
 **Vorläufig:** `DETAIL` (Regina) und `BUILD` (Vita) können `fein` heißen, für eine mögliche zweite Modellstufe. Im Spiel gilt `normal`. Die Stufe nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche Fassung aus.
 
@@ -138,6 +138,7 @@ Aus `engine3d/`:
 | `npm run assets -- <id>` | baut eine Figur und nennt Dreiecke, Netze und Größe |
 | `npm run figurenraum` | Figur in Räumen, Haltungen und Stufen ansehen |
 | `npm run figurenvorschau -- <id>` | Form und Umriss in wenigen Sekunden als Bild, ohne Browser und Grafikkarte. `kopf`, `beine` und andere Ausschnitte, `--netz <name>` für einzelne Teile |
+| `npm run figurenbilder -- <id>` | feste Prüfansichten im Raumlicht als Bilder, ohne selbst zu klicken: ganz, von hinten, von beiden Seiten, halbnah, nah, Haar, neben Vita. `--raum`, `--bewegung`, `--zeiten`, alles mit `--help`. Braucht eine Grafikkarte |
 | `npm run check -- figuren` | Vertrag, Durchdringung, Gang und Breite |
 | `node --import ./tools/lib/alias.mjs --test assets-src/<id>/density.test.ts` | Grenze der Dreiecke |
 

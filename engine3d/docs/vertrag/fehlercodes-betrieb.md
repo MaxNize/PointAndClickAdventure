@@ -92,4 +92,4 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `shots.figure-unknown`, `shots.not-built` | Die Figur gibt es nicht, oder ihr Modell ist nicht gebaut |
 | `shots.view-unknown`, `shots.mesh-unknown` | Ansicht oder Netz gibt es nicht. Die Meldung nennt alle |
 | `shots.exists` | Das Bild gibt es schon, Bilder werden nie überschrieben |
-| `fabric.unknown` | Ein Netz nennt in `extras.stoff` eine Familie, die nicht in `stoffe.json` steht. Die Meldung nennt alle. Prüfschritt `figuren` und Laden im Spiel |
+| `fabric.unknown` | Ein Netz nennt in `extras.stoff` eine Familie, die nicht in `stoffe.json` steht. Die Meldung nennt alle. Prüfschritt `figuren` und Laden im Spiel, nicht die Vorschau |

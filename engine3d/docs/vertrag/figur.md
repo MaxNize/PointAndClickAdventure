@@ -20,6 +20,7 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 
 - **Pflichtgelenke:** `root`, `hips`, `spine`, `chest`, `neck`, `head`, `jaw`, und je Seite `shoulder_`, `upperarm_`, `forearm_`, `hand_`, `thigh_`, `shin_`, `foot_`, `toe_` mit `l` oder `r`. `_l` liegt bei −x.
 - **Gelieferte Figuren** brauchen dazu `eye_l`, `eye_r`, `middle_l_0` und `middle_r_0`. Aus Augen und Mittelfingern entstehen die Anker für Blick und Handfläche. Fehlt ein Gelenk, bricht der Import ab (`figure.skin-mismatch`).
+- **Freiwillig:** `smile_l` und `smile_r`, je am Ort von `eye_l` und `eye_r`. Damit zieht sich ein länger geschlossenes Auge zu einem leuchtenden Bogen zusammen. Die Lieferung bringt sie nicht mit, der Bau ergänzt sie ([Anleitung](../figuren-neuer-stil.md#lächelnde-augen)). Ohne sie bleibt alles wie bisher.
 - Die Figur blickt nach `+z` und steht mit den Sohlen auf 0.
 - Höchstens 60 Gelenke, bei Vita 90, bei gelieferten Figuren 140: Sie bringen Finger, Rock, Umhang und Haar mit.
 - Höchstens 4 Gewichte je Punkt (`asset.weights`).
@@ -126,7 +127,7 @@ Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört 
 
 Daran merkt die Prüfung, ob der GLB ein Clip fehlt (`figure.clip-missing`) oder ob er anders lang ist (`figure.clip-length`). In jeder Spur steigen die Zeiten auf, wie glTF es verlangt (`figure.clip-times`). Die Schrittlänge steht nicht hier, sondern in der GLB (`extras.stride` an `walk`). Weitere Felder sind erlaubt, der Import übergeht sie.
 
-Dreiecke sind auch hier ein Richtwert ([leistung.md](leistung.md)). Ausnahme: Figuren im neuen Stil haben eine feste Grenze je Rolle, darüber bricht der Bau ab (`figure.triangles`).
+Dreiecke sind auch hier ein Richtwert ([leistung.md](leistung.md)). Ausnahme: Figuren im neuen Stil haben eine feste Grenze je Rolle. Ihre `density.ts` bricht darüber den Bau ab (`figure.triangles`).
 
 **Freiwillig:** `extras.stoff` an einem Netz nennt eine Stofffamilie aus `world3d/figurenlook/stoffe.json`. Damit trägt die ganze Figur den neuen Stoff ([Anleitung](../figuren-neuer-stil.md#stofffamilien)).
 

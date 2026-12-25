@@ -49,6 +49,18 @@ Code: `src/figurenraum/`. Die Seite steht nicht in den Eingängen von `vite.conf
 
 **Schalter der Adresse:** `figur`, `datei`, `raum`, `platz` (x,y im Grundriss), `bewegung`, `zeit`, `tempo`, `schleife`, `drehung`, `hoehe`, `kreis`, `naehe`, `kamera`, `drehteller`, `aussehen`, `neben`, `messlatte`, `laufen`. Dazu gelten `gfx` und `stimmung` wie im Spiel.
 
+## Bilder ohne Klicken
+
+`npm run figurenbilder -- <figur>` öffnet den Figurenraum ohne Fenster und speichert feste Ansichten in mehreren Räumen, je Bild 1080p in voller Schärfe. Gedacht für Prüfungen und für Claude Code. Beispiele:
+
+```bash
+npm run figurenbilder -- vita                                        # alle Ansichten in Studio, Foyer und Werkstatt
+npm run figurenbilder -- vita --raum foyer --ansicht nah,haar
+npm run figurenbilder -- vita --raum studio --ansicht links --bewegung walk --zeiten 0,0.2,0.4,0.6
+```
+
+Die Bilder liegen in `test-results/shots/figuren/`, mit `--out` woanders. Gleiche Angaben überschreiben ein Bild. Für einen Vergleich vorher und nachher je einen eigenen Ordner oder `--name` nehmen.
+
 ## Prüfen
 
 ```bash
