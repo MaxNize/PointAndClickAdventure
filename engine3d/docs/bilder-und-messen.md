@@ -41,4 +41,6 @@ npm run shot -- --scene probe --view figur --time 1.4 --play 40
 
 **Was kosten die Muster?** `npm run bench -- --scene game --case "alles=room=werkstatt;ohne=room=werkstatt&muster=aus"`. Die Namen stehen in `src/materials/names.ts`, ein falscher ist ein Fehler. Glas und Leuchtendes behalten bei `aus` ihr Rezept, nur ohne Rauschen.
 
+**Wie viele Dreiecke liegen im Bild?** `npm run check -- szenengrenze` zählt beide Spiele, `node --import ./tools/lib/alias.mjs tools/check/sceneTour.mjs hauptspiel zimmer` nur einen Raum und gibt jeden Blick mit seinen Posten als JSON aus (`eroeffnung` zählt die Eröffnung). Was zählt, steht im [Vertrag](vertrag/leistung.md#dreiecke-im-blickfeld).
+
 **Wofür braucht der Prozessor seine Zeit?** `node tools/bench/cpu.mjs --room werkstatt --seconds 10` nimmt ein Profil des laufenden Spiels auf und nennt Zeit je Bild und Anteil der Funktionen. Der Grafikprozess des Browsers steckt nicht darin, dafür den Bildabstand bei kleiner Auflösung messen: `gfx=upscale:performance`.
