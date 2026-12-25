@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { Box3, MathUtils, type Object3D } from "three";
+import { Box3, MathUtils, type Mesh, type Object3D } from "three";
+import { paintAOTree } from "../kit/ao.ts";
 import { createKit } from "../kit/index.ts";
 import { DOOR } from "../zimmer-huelle/measures.ts";
 import door from "./index.ts";
@@ -23,4 +24,18 @@ test("FA-E-33: Das offene Blatt stößt nicht an die Seitenwand", async () => {
   leaf.rotation.y = MathUtils.degToRad(base.doors["hotspot-tuer-korridor"].leaf);
   root.updateMatrixWorld(true);
   assert.ok(new Box3().setFromObject(leaf, true).min.x + DOOR.x > 0.02);
+});
+
+test("FA-E-33: Auch die Korridorseite des Blatts ist hell, kein Holz gilt als vergraben", async () => {
+  const { root, leaf } = await built(), moving = new Set(["pivot:tuerblatt"]);
+  paintAOTree(root, { distance: 0.25, growth: 0.05, detail: 0.15, ground: true, wall: false }, moving);
+  const all: Mesh[] = [];
+  leaf.traverse((o) => { if ((o as Mesh).isMesh) all.push(o as Mesh); });
+  const wood = all.find((m) => (m.material as { name: string }).name.endsWith("holz"));
+  assert.ok(wood);
+  const { position, normal, color } = wood.geometry.attributes;
+  let open = 0, dark = 0, back = Infinity;
+  for (let i = 0; i < position.count; i++) back = Math.min(back, position.getZ(i));
+  for (let i = 0; i < position.count; i++) if (position.getZ(i) < back + 0.001 && normal.getZ(i) < -0.95) if ((color.array[i * 4] ?? 0) < 120) dark++; else open++;
+  assert.ok(open > 100 && dark < open * 0.02, `${dark} dunkel, ${open} hell`);
 });

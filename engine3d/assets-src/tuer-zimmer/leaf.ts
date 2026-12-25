@@ -2,14 +2,14 @@
 import type { BufferGeometry } from "three";
 import { knuckle, LEAF, near, own } from "../kit/doorway.ts";
 import { panel } from "../kit/joinery.ts";
-import type { V2, V3 } from "../kit/solid.ts";
+import { finish, type V2, type V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { DOOR } from "../zimmer-huelle/measures.ts";
 
 /** Unterkante des Blatts: So hoch steht der Spalt, durch den man das Licht des Korridors sieht */
 export const GAP = 0.03;
 const { half: X, front: FRONT, back: BACK } = LEAF, TOP = DOOR.height - 0.024, MID = (FRONT + BACK) / 2;
-const STILE = 0.125, MULLION = 0.1, RAILS = [[GAP, 0.24], [0.94, 0.17], [1.72, 0.12], [TOP - 0.13, 0.13]] as const;
+const STILE = 0.125, MULLION = 0.1, DEEP = 0.015, RAILS = [[GAP, 0.24], [0.94, 0.17], [1.72, 0.12], [TOP - 0.13, 0.13]] as const;
 export const BANDS = [0.36, 1.98] as const;
 const HANDLE: V2 = [0.455, 1.06];
 
@@ -23,6 +23,14 @@ function used(kit: Kit, g: BufferGeometry, tone: number): BufferGeometry {
   return own(g);
 }
 
+/** Rücken und Seiten einer Füllung, im Holz verborgen. Ohne sie ist das Blatt innen hohl und vorn offen: Ein Strahl vom Querholz
+ * der Rückseite fände nur den Austritt, die Verdeckung hielte den Punkt für vergraben und malte ihn schwarz. */
+function tray(w: number, h: number, deep: number): BufferGeometry {
+  const points = [-deep - 0.002, 0].flatMap((z) => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).flatMap(([x, y]) => [(x * w) / 2, (y * h) / 2, z])), index = [0, 2, 1, 0, 3, 2];
+  for (let i = 0; i < 4; i++) { const next = (i + 1) % 4; index.push(i, next, next + 4, i, next + 4, i + 4); }
+  return finish({ points, index }, { crease: 20 });
+}
+
 /** Rahmenhölzer und Füllungen, vorn und hinten. Jedes Holz ist ein eigenes Stück mit eigener Faser. */
 export function wood(kit: Kit): BufferGeometry[] {
   const out: BufferGeometry[] = [], random = kit.rng("blatt"), thick = FRONT - BACK, tone = () => 0.55 + (random() - 0.5) * 0.35;
@@ -33,8 +41,8 @@ export function wood(kit: Kit): BufferGeometry[] {
     const low = RAILS[i][0] + RAILS[i][1], high = RAILS[i + 1][0], h = high - low, w = X - STILE - MULLION / 2;
     bar(MULLION, h - 0.001, 0, (low + high) / 2);
     for (const s of [-1, 1]) for (const face of [1, -1]) {
-      const { frame, field } = panel(kit, w, h, { deep: 0.015, grain: "y", step: 0.13, seed: `tuer${i}${s}${face}` }), t = tone();
-      for (const g of [frame, field]) out.push(used(kit, kit.place(g, { at: [s * (MULLION / 2 + w / 2), (low + high) / 2, face > 0 ? FRONT - 0.003 : BACK + 0.003], rotate: [0, face > 0 ? 0 : 180, 0] }), t));
+      const { frame, field } = panel(kit, w, h, { deep: DEEP, grain: "y", step: 0.13, seed: `tuer${i}${s}${face}` }), t = tone();
+      for (const g of [frame, field, tray(w, h, DEEP)]) out.push(used(kit, kit.place(g, { at: [s * (MULLION / 2 + w / 2), (low + high) / 2, face > 0 ? FRONT - 0.003 : BACK + 0.003], rotate: [0, face > 0 ? 0 : 180, 0] }), t));
     }
   }
   return out;
