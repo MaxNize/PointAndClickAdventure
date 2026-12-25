@@ -32,12 +32,12 @@ function endsIn(scene: Scene, world: Room3D, flow: Flow): End[] {
   return [...items.map(({ path, mark, sec }) => ({ path, from: markTime(scene, mark, flow), sec })), ...shots];
 }
 
-/** `scene.too-long`, für Sequenzen und für `stay`, wenn der Ablauf feststeht. Je Stelle zählt der kürzeste Ablauf. */
+/** `scene.too-long`, für Sequenzen und für `stay`, wenn der Ablauf feststeht. Je Stelle zählt der kürzeste Ablauf. In jedem anderen Gespräch zählen nur die Türen: Sie fielen beim Wegklicken sonst mitten in der Bewegung zu. */
 export function checkLength(scene: Scene, world: Room3D, flows: readonly Flow[], add: Add): void {
-  if (scene.on === "dialog" && scene.back !== "stay") return;
+  const all = scene.on === "cutscene" || scene.back === "stay", counts = (path: string) => all || path.endsWith(".open");
   const most = new Map<string, { over: number; end: number; least: number }>(), hint = scene.on === "dialog" ? "Sätze lassen sich wegklicken und zählen nicht. " : "";
   // Ohne Beginn kommt die Marke in diesem Zweig nicht vor.
-  const late = flows.filter((f) => !f.open).flatMap((flow) => endsIn(scene, world, flow).map(({ path, from = -Infinity, sec }) => ({ path, end: from + sec, over: from + sec - flow.t, least: flow.t }))).filter(({ over }) => over > SLACK);
+  const late = flows.filter((f) => !f.open).flatMap((flow) => endsIn(scene, world, flow).filter(({ path }) => counts(path)).map(({ path, from = -Infinity, sec }) => ({ path, end: from + sec, over: from + sec - flow.t, least: flow.t }))).filter(({ over }) => over > SLACK);
   for (const { path, ...one } of late) if (one.over > (most.get(path)?.over ?? 0)) most.set(path, one);
   for (const [path, { over, end, least }] of most) add("scene.too-long", path, `endet bei ${end.toFixed(1)} s, die Szene dauert mindestens ${least.toFixed(1)} s. ${hint}Im Ablauf ${over.toFixed(1)} s länger warten („wait“) oder hier kürzen`);
 }

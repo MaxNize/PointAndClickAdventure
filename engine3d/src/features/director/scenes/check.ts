@@ -8,6 +8,7 @@ import type { ComposedRoom } from "../../../world/room3d.ts";
 import type { AssetNodes } from "../../../world/roomChecks.ts";
 import { curveAt, markFlag, type Curve, type Play, type PlayOf, type Scene, type Trigger } from "../../../world/sceneSchema.ts";
 import { checkCalm } from "./checkCalm.ts";
+import { checkDoors, type Next } from "./checkDoors.ts";
 import { checkNever, type Self } from "./checkNever.ts";
 import { checkEnds, checkLength, effectLists, type Add } from "./checkTimes.ts";
 import { flowsOf, type Flow } from "./flow.ts";
@@ -79,13 +80,13 @@ const PLAYS: { [T in Play["do"]]?: (play: PlayOf<T>, path: string, ctx: Ctx) => 
 
 const INSTANT = ["setFlag", "clearFlag", "addItem", "removeItem", "face", "pickUp"];
 const started = (e: Effect | undefined) => (e?.type === "startCutscene" ? e.cutscene : e?.type === "startDialog" ? e.dialog : undefined);
-/** Was der Inhalt direkt nach dieser Szene tut: Raumwechsel, die nächste Szene oder nichts davon */
-function followers(id: string, lists: readonly Effect[][], scenes: ReadonlySet<string>): Set<"room" | "scene" | "free"> {
-  return new Set(lists.flatMap((list) => list.flatMap((e, i) => {
+/** Was der Inhalt direkt nach dieser Szene tut: Raumwechsel (Ziel), die nächste Szene (ihr Name) oder nichts davon */
+function followers(id: string, lists: readonly Effect[][], scenes: ReadonlySet<string>): Next[] {
+  return lists.flatMap((list) => list.flatMap((e, i): Next[] => {
     if (started(e) !== id) return [];
-    const next = list.slice(i + 1).find((n) => !INSTANT.includes(n.type));
-    return [next?.type === "changeRoom" ? "room" as const : scenes.has(started(next) ?? "") ? "scene" as const : "free" as const];
-  })));
+    const next = list.slice(i + 1).find((n) => !INSTANT.includes(n.type)), scene = started(next);
+    return [next?.type === "changeRoom" ? { room: next.room } : scene !== undefined && scenes.has(scene) ? { scene } : {}];
+  }));
 }
 
 /** Verweise einer Szene. false: Es fehlt eine Marke oder Ansicht, dann rechnete alles Weitere mit Lücken. */
@@ -122,8 +123,9 @@ function checkScene(id: string, scene: Scene, ctx: Ctx, scenes: ReadonlySet<stri
   for (const name of nested(scene, flows, content, scenes)) add("scene.nested", "", `${sequence ? "die Sequenz" : "das Gespräch"} startet „${name}“, und das hat eine eigene Szene. Es läuft immer nur eine: nacheinander starten oder eine der beiden weglassen`);
   if (!checkNames(id, scene, flows, ctx)) return;
   checkLength(scene, room, flows, add);
-  checkEnds(scene, id, room.id, content, flows, next.has("room"), add);
-  checkCalm(scene, room, flows, next.size === 0 || next.has("free"), add);
+  checkEnds(scene, id, room.id, content, flows, next.some((n) => n.room !== undefined), add);
+  checkDoors(scene, room, flows, next, add);
+  checkCalm(scene, room, flows, next.length === 0 || next.some((n) => n.room === undefined && n.scene === undefined), add);
 }
 
 function checkGives(ctx: Ctx) {
