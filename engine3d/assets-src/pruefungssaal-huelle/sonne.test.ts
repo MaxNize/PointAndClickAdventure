@@ -1,8 +1,10 @@
 // Die sinkende Sonne des Prüfungssaals: vier Stände, Himmel, Landschaft und Schattenkarte passen in jeder Zwischenlage zusammen.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MathUtils } from "three";
+import { Color, MathUtils } from "three";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
+import { sharedLight } from "../../src/features/light/levels.ts";
+import { lightRooms } from "../../src/features/light/rooms.ts";
 import { wayOf } from "../../src/features/light/stands.ts";
 import { createRoomDrives, type RoomDrives } from "../../src/world/drives.ts";
 import { loadGame } from "../../src/world/loadGame.ts";
@@ -71,6 +73,18 @@ test("FA-E-34: Die Landschaft wechselt in kleinen Schritten im Takt des sinkende
     }
     assert.equal(last, hours[step]);
   }
+});
+
+test("FA-E-34: Nach der Prüfung geht die Sonne in gut anderthalb Sekunden weich aus, ohne Ruck am Ende", () => {
+  const values = lightRooms(game.rooms).find((r) => r.room === ID)!, d = at(3), power = () => sharedLight(values, d, values.lights.find((l) => l.name === "sonne")!, new Color()), full = power(), HZ = 60;
+  d.sync(state(STEPS[4]!));
+  const seen = [full];
+  for (let t = 0; t < 4; t += 1 / HZ) { d.update(1 / HZ); seen.push(power()); }
+  const speed = seen.slice(1).map((v, i) => ((seen[i]! - v) / full) * HZ), out = seen.findIndex((v) => v < full * 0.01) / HZ;
+  assert.ok(out > 1.4 && out < 2.2, `aus nach ${out.toFixed(2)} s`);
+  // Je Sekunde höchstens so viel der vollen Stärke, und das Tempo ändert sich nie auf einen Schlag
+  assert.ok(Math.max(...speed) < 1.3, `${Math.max(...speed).toFixed(2)} der Stärke je Sekunde`);
+  speed.slice(1).forEach((v, i) => assert.ok(Math.abs(v - speed[i]!) < 0.12, `Ruck bei ${((i + 1) / HZ).toFixed(2)} s: ${speed[i]!.toFixed(2)} → ${v.toFixed(2)}`));
 });
 
 /** Grenzen der Schattenkamera wie in src/features/light/rig.ts. Was dahinter liegt, gilt als beschienen. */

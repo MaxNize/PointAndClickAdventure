@@ -12,8 +12,10 @@ type Lights = Pick<RoomLight, "lights">;
 
 /** Unter dieser Summe geht die Sonne aus. Beim Gleiten fällt sie nie so tief, auch nicht mit drei Ständen zugleich. */
 const FAINT = 0.25;
-/** So weit darf eine Partnerin ohne Ort angehen, bis die Sonne ganz aus ist. Danach erst scheint sie selbst. */
+/** So weit darf eine Lampe mit `seat` angehen, bis die andere am Platz ganz aus ist (levels.ts). */
 export const HANDOVER = 0.2;
+/** Dasselbe für die Partnerin ohne Ort nach der Sonne. Später, denn eine untergehende Sonne soll weich ausgehen. */
+export const SUNSET = 0.5;
 
 /** Hauptlicht mit Ständen, zu dem diese Lampe gehört, als Stand oder als Partnerin ohne Ort */
 export function sunOf({ lights }: Lights, { name }: Pick<LightSpec, "name">): LightSpec | undefined {
@@ -28,9 +30,9 @@ export function standLevel({ lights }: Lights, drives: Drives, host: LightSpec, 
   for (const l of lights) {
     if (belongs(l, host)) { sum += drives.lightLevel(l.name); stand ||= l.name === name; } else if (partnerOf(l) === host.name) other = Math.max(other, drives.lightLevel(l.name));
   }
-  if (!stand) return Math.max(0, own - HANDOVER) / (1 - HANDOVER);
+  if (!stand) return Math.max(0, own - SUNSET) / (1 - SUNSET);
   own = sum > 0 ? own / sum : 0;
-  return own * Math.min(1, sum / FAINT) * Math.max(0, 1 - other / HANDOVER);
+  return own * Math.min(1, sum / FAINT) * (1 - MathUtils.smoothstep(other, 0, SUNSET));
 }
 
 /** Pegel aller Stände derselben Sonne in der Schicht dieses Stands. Teilen sich zwei eine, wird sie auf dem Weg vom einen zum anderen nicht dunkler. */
@@ -54,7 +56,7 @@ export function wayOf(position: V3, target: V3 = [position[0], 0, position[2]]):
 export function standPlace({ lights }: Lights, drives: Drives, host: LightSpec, out: { position: Vector3; target: Vector3 }): boolean {
   const base = wayOf(host.position, host.target);
   // Scheint die Partnerin ohne Ort, ist die Sonne schon aus: Der dunkle Platz springt zurück, von dort ist ihr Licht gebacken.
-  if (lights.some((l) => partnerOf(l) === host.name && !isStand(l) && drives.lightLevel(l.name) >= HANDOVER)) {
+  if (lights.some((l) => partnerOf(l) === host.name && !isStand(l) && drives.lightLevel(l.name) >= SUNSET)) {
     out.position.set(...host.position); out.target.set(...(host.target ?? [host.position[0], 0, host.position[2]]));
     return true;
   }
