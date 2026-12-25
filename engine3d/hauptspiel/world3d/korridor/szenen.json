@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "korridor-ankunft": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "wischt": 0, "gewischt": 8.7 },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [ 9.9, 0.42, 8.2 ], "target": [ 7.4, 0.62, 0 ], "fov": 36 },
+            { "t": 8.7, "position": [ 9.95, 0.44, 8.45 ], "target": [ 7.5, 0.8, 0 ], "fov": 44 }
+          ]
+        },
+        { "mark": "gewischt", "sec": 6, "path": "standard" }
+      ],
+      "plays": [
+        { "do": "figure", "who": "domus-lignum-hausmeister", "points": [ [ 9, 6.2 ] ] },
+        {
+          "do": "figure", "who": "domus-lignum-hausmeister",
+          "points": [ [ 9, 6.2 ], [ 9, 4.46 ] ], "speed": 0.2, "go": [ [ 0, 8.7 ] ]
+        },
+        {
+          "do": "figure", "who": "domus-lignum-hausmeister",
+          "points": [ [ 9, 4.46 ], [ 5.05, 0.6 ] ], "speed": 0.9, "go": [ [ 8.7, 14.9 ] ]
+        }
+      ]
+    }
+  }
+}

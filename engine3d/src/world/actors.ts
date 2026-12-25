@@ -79,7 +79,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
-      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip),
+      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip), get backwards() { return model.backwards ?? false; },
       sync: (snap: boolean) => model.sync?.(state, snap),
       wear(next: Body) {
         if (next.model === model) return;

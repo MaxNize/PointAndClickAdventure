@@ -136,7 +136,7 @@
       "cond": { "not": { "flag": "korridor.betreten" } },
       "then": [
         { "type": "setFlag", "flag": "korridor.betreten" },
-        { "type": "say", "text": "Nicht auf den frisch gewischten Boden!", "speaker": "domus-lignum-hausmeister" }
+        { "type": "startCutscene", "cutscene": "korridor-ankunft" }
       ]
     }
   ]

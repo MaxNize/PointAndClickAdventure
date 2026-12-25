@@ -35,7 +35,8 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
     const position = toWorld(x, z, y), other = faces === undefined || moving ? undefined : actor(actorKey(faces))?.root.position;
     if (other) return { position, moving, yaw: yawTo(other.x - position.x, other.z - position.z) };
     if (!along) return { position, moving, yaw: body.home?.().yaw ?? 0 };
-    const ahead = toWorld(x + along[0], z + along[1]);
+    // Wer rückwärts wischt, hat den Weg im Rücken.
+    const way = body.backwards && moving ? -1 : 1, ahead = toWorld(x + way * along[0], z + way * along[1]);
     return { position, moving, yaw: yawTo(ahead.x - position.x, ahead.z - position.z) };
   };
   const look = (body: ActorView, faces: string | undefined) => {
@@ -52,7 +53,8 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
       const body = actor(key), apart = waits ? 0 : sent ? APART : FIRST;
       if (!body) return;
       // Der Anfangsort gilt vom ersten Bild an, auch wenn die Marke noch fehlt. Blick und Clips warten auf sie.
-      const play = activeOf(plays, since), t = since(play.mark), step = stepAt(play, t ?? -1), faces = t === undefined ? undefined : play.faces, pose = poseOf(body, step, faces);
+      // Während sie auf den Raum wartet, geht noch niemand.
+      const play = waits ? plays[0]! : activeOf(plays, since), t = since(play.mark), step = stepAt(play, t ?? -1), faces = t === undefined ? undefined : play.faces, pose = poseOf(body, step, faces);
       body.place(pose, { snap: farFrom(body, pose) > apart });
       look(body, faces);
       setActivity(body, activityOf(play, step, t ?? -1));

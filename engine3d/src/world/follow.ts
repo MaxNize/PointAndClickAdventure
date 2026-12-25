@@ -19,6 +19,8 @@ const START = 7;
 const CATCH_UP = 1.3;
 /** Darüber zählt der Ort als Sprung, nicht als Weg. */
 const JUMP = 2.5;
+/** Darunter (m/s) schiebt sich die Figur nur, etwa rückwärts beim Wischen. Sie behält ihren Blick. */
+const CREEP = 0.25;
 /** So weit darf der Körper beim Loslaufen noch von der Laufrichtung weg sein */
 const START_CONE = MathUtils.degToRad(65);
 
@@ -60,7 +62,7 @@ export function createFollow(): Follow {
       cruise = Math.max(pace, cruise * Math.exp(-dt / 0.6));
       const dx = goal.x - position.x, dz = goal.z - position.z, gap = Math.hypot(dx, dz), slow = Math.hypot(velocity.x, velocity.z) < 0.3;
       // Aus dem Stand erst in die Laufrichtung wenden, sonst liefe er rückwärts los
-      const starting = slow && gap > 0.04 && Math.abs(wrapAngle(yawTo(dx, dz) - yaw)) > START_CONE;
+      const starting = slow && gap > 0.04 && !(pace > 0 && pace < CREEP) && Math.abs(wrapAngle(yawTo(dx, dz) - yaw)) > START_CONE;
       if (starting) { velocity.multiplyScalar(Math.exp(-dt * FOLLOW)); position.addScaledVector(velocity, dt); direction = yawTo(dx, dz); } else {
         // Kritisch gedämpfte Feder zu einem Ziel, das sich in diesem Bild gleichmäßig bewegt
         const w = FOLLOW, e = Math.exp(-w * dt);
@@ -72,10 +74,10 @@ export function createFollow(): Follow {
         velocity.copy(drift).addScaledVector(pull, e).addScaledVector(offset, -w * e).addScaledVector(pull, -w * dt * e);
         const limit = Math.min(Math.max(1, cruise * CATCH_UP), Math.hypot(velocity0.x, velocity0.z) + START * dt), moved = Math.hypot(position.x - before.x, position.z - before.z) / dt;
         if (moved > limit) { position.lerpVectors(before, position, limit / moved); velocity.clampLength(0, limit); }
-        if (Math.hypot(velocity.x, velocity.z) > 0.25) direction = yawTo(velocity.x, velocity.z);
+        if (Math.hypot(velocity.x, velocity.z) > CREEP) direction = yawTo(velocity.x, velocity.z);
       }
       last.copy(goal);
-      const walking = starting || (Math.hypot(velocity.x, velocity.z) > 0.25 && pace > 0), to = walking ? direction : restYaw;
+      const walking = starting || (Math.hypot(velocity.x, velocity.z) > CREEP && pace > 0), to = walking ? direction : restYaw;
       const off = -wrapAngle(to - yaw), c = rate + TURN * off, e = Math.exp(-TURN * dt), turned = (off + c * dt) * e;
       let next = (rate - TURN * c * dt) * e, step = turned - off;
       const most = walking && !starting ? WALK_RATE : STAND_RATE;

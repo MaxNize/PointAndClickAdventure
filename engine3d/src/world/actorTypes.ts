@@ -22,6 +22,8 @@ export type ActorView = {
   lookAt(v?: Vector3): void;
   /** Stelle eines Clips, für alles, was im Takt der Figur bleiben soll. `undefined`: Sie kennt ihn nicht, wie jeder Graukasten. */
   clipAt?(clip: string): ClipAt | undefined;
+  /** Ihr Clip für „steht“ geht rückwärts (`extras.stride` negativ), etwa beim Wischen. Wer sie so führt, lässt sie in die Gegenrichtung blicken. */
+  readonly backwards?: boolean;
 };
 
 /** Ein Akteur mit allem, was nur `createActors` selbst braucht */
