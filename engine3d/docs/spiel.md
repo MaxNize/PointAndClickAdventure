@@ -45,6 +45,7 @@ Feste Ansichten für `npm run shot -- --scene game`: `standard`, `links`, `mitte
 | Materialien | `src/world/seats.ts`, `prepare` | setzt je Platz eine eigene Bibliothek ein und ersetzt `mat:<name>` der GLB |
 | Figuren | `assets-src/<id>`, `world3d/figuren/<id>.json` | mehr nicht: Gibt es GLB und Angaben, ersetzt die Figur überall ihren Graukasten, siehe [docs/figuren-bauen.md](figuren-bauen.md), „Im Spiel“ |
 | Licht | `src/features/light` | je Raum nur Werte (`RoomLight`), siehe Kopf von `index.ts`. Figuren, Türen und Gegenstände (`shared`) haben feste Lichtplätze in Weltachsen, ein Raumwechsel blendet deren Werte über. `stage.setLights` baut Programme neu, also nur beim Laden |
+| Nasser Boden | `src/features/wet` | füllt die Nässekarte aus Flags, `footPlanted` und dem Mopp einer Figur, siehe [Nasser Boden](vertrag/effekte.md#nasser-boden) |
 | Effekte | `src/features/effects` | siehe [Effekte](partikel-physik-klang.md) |
 | Physik | `src/features/physics` | siehe [Physik](partikel-physik-klang.md) |
 | Klang | `src/features/sound` | `events`: `phaseHit`, `footstep`, `interactionStarted`, `transit`. An und aus: `stage.active.drives.isOn("emitters", "funken")` |

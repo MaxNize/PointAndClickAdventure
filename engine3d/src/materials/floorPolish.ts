@@ -12,6 +12,13 @@ export function polishShell({ id, floor: finish }: { id: string; floor?: { polis
   if (asset === `${id}-huelle`) root.traverse((o) => Object.assign(o.userData, { polish: finish?.polish ?? 0, wiped: finish?.wiped ?? 0 }));
 }
 
+/** Netze der Hülle, an denen die Politur steht. Ein neuer Wert gilt ab dem nächsten Bild und braucht kein Programm. */
+export function polishedParts(shell: Object3D): { polish: number }[] {
+  const parts: { polish: number }[] = [];
+  shell.traverse((o) => { if (typeof o.userData.polish === "number") parts.push(o.userData as { polish: number }); });
+  return parts;
+}
+
 /** Politur, 0 bis 1. Wie stark eine einzelne Stelle spiegelt, sagt `floorMap` in render/floorMap.ts. */
 export const floorPolish = (): F => ofMesh("polish").mul(polished) as F;
 
