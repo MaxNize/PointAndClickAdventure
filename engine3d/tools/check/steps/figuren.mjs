@@ -58,11 +58,18 @@ function orphans(root) {
   return ids.filter((id) => !fs.existsSync(path.join(root, `world3d/figuren/${id}.json`))).map((id) => `figure.fine-mismatch: assets-src/${fineOf(id)}: Eine Figur „${id}“ gibt es nicht`);
 }
 
+/** Kennungen aller Figuren, also die Namen ihrer Dateien */
+function figureIds(root) {
+  const dir = path.join(root, "world3d/figuren");
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -".json".length)) : [];
+}
+
 export default {
   name: "figuren", order: 60,
-  async run({ root, store = openStore() }) {
-    const dir = path.join(root, "world3d/figuren"), sources = openSources(), found = [{ errors: [...stockErrors({ [LOOK]: toJson(sources.bytes(path.join(root, LOOK))) }), ...orphans(root)], warnings: [] }];
-    for (const file of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json")) : []) found.push(await checkOne(root, file, { sources, store }));
+  /** `pick` wählt aus, welche Figuren dieser Lauf vermisst. Die CI verteilt sie so auf mehrere Jobs (tools/ci/engine3d.mjs). */
+  async run({ root, store = openStore(), pick = (ids) => ids }) {
+    const sources = openSources(), found = [{ errors: [...stockErrors({ [LOOK]: toJson(sources.bytes(path.join(root, LOOK))) }), ...orphans(root)], warnings: [] }];
+    for (const id of pick(figureIds(root))) found.push(await checkOne(root, `${id}.json`, { sources, store }));
     // Nur zu wissen: Eine Fassung genügt, die normale gilt dann in beiden Einstellungen
     const single = found.flatMap((f) => f.single ?? []), info = [...found.flatMap((f) => f.info ?? []), ...(single.length ? [`figure.fine-missing: ohne feine Fassung: ${single.join(", ")}`] : [])];
     return { errors: found.flatMap((f) => f.errors), warnings: found.flatMap((f) => f.warnings), info: info.join(" | ") };
