@@ -1,7 +1,7 @@
 // Prüfungen über Dateien hinweg (NF-V-01): content.ref-missing, content.animation-missing und content.flag-never-set
 // (Asset-Vertrag: Aktionen).
 // `collectUses` und `neverSetFlags` nutzt auch der Inhaltsgraph (FA-DEV-12).
-import type { ContentError, Room } from "../schema/index.ts";
+import type { ContentError, Item, Recipe, Room } from "../schema/index.ts";
 import type { ContentIndex } from "./load.ts";
 import { at, emptyUses, ref, walkCondition, walkEffects, walkTarget, type At, type FlagSite, type RefKind, type Uses } from "./uses.ts";
 
@@ -33,7 +33,19 @@ function walkRoom(room: Room, a: At) {
   });
 }
 
-/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Dialog, Sequenz, Gegenstand). */
+/** Kombinationen (FA-G-11): Schlüssel ist eine Gegenstands-ID, dazu die Effekte. Der Besitzer liest mit. */
+function walkItem(item: Item, a: At) {
+  for (const other of Object.keys(item.combine ?? {})) ref(at(a, other), "item", item.id, "combine");
+  walkTarget({}, a, item.combine, "combine");
+}
+
+/** Rezept (FA-G-01): Das Ergebnis ist eine Herkunft des Gegenstands, der Meilenstein ein gelesenes Flag. */
+function walkRecipe(recipe: Recipe, a: At) {
+  ref(at(a, "result"), "item", recipe.result, "craft");
+  walkCondition({ flag: recipe.unlockedBy }, at(a, "unlockedBy"));
+}
+
+/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Dialog, Sequenz, Gegenstand, Rezept). */
 export function collectUses(content: ContentIndex): Uses {
   const uses = emptyUses();
   const start = (file: string): At => ({ uses, file, where: "" });
@@ -51,12 +63,8 @@ export function collectUses(content: ContentIndex): Uses {
     }
   }
   for (const [id, c] of content.cutscenes) walkEffects(c.steps, at(start(`content/cutscenes/${id}.json`), "steps"));
-  // Kombinationen (FA-G-11): Schlüssel ist eine Gegenstands-ID, dazu die Effekte. Der Besitzer liest mit.
-  for (const [id, i] of content.items) {
-    const a = at(start(i.file), "combine");
-    for (const other of Object.keys(i.def.combine ?? {})) ref(at(a, other), "item", id, "combine");
-    walkTarget({}, a, i.def.combine, "combine");
-  }
+  for (const [, i] of content.items) walkItem(i.def, at(start(i.file), "combine"));
+  for (const [, r] of content.recipes) walkRecipe(r.def, start(r.file));
   return uses;
 }
 

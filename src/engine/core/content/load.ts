@@ -1,7 +1,7 @@
 // Lädt alle Inhaltsdateien (FA-E-01, NF-W-01). Reiner Kern: Die Dateien liefert ein Adapter (Browser oder Node),
 // dieser Code kennt weder Dateisystem noch import.meta.glob.
 import { id as idFormat } from "../schema/common.ts";
-import type { Animations, Character, ContentError, ContentKind, Cutscene, Dialog, Game, Item, Prop, Room } from "../schema/index.ts";
+import type { Animations, Character, ContentError, ContentKind, Cutscene, Dialog, Game, Item, Prop, Recipe, Room } from "../schema/index.ts";
 import { parseContent } from "../schema/index.ts";
 import { classifyPath, type ContentFileKind } from "./paths.ts";
 
@@ -17,6 +17,8 @@ export type CharacterEntry = { def: Character; svg?: string; animations?: Animat
 export type ItemEntry = { def: Item; worldSvg?: string; iconSvg?: string; file: string };
 /** Prop (FA-E-25): geprüfte prop.json, dazu prop.svg, falls vorhanden, und die Kategorie aus dem Pfad. */
 export type PropEntry = { def: Prop; svg?: string; category: string; file: string };
+/** Rezept (FA-G-01): geprüfte recipes/<id>.json. */
+export type RecipeEntry = { def: Recipe; file: string };
 
 export type ContentIndex = {
   game?: Game;
@@ -27,11 +29,14 @@ export type ContentIndex = {
   cutscenes: Map<string, Cutscene>;
   /** wiederverwendbare Deko, Schlüssel ist die Prop-ID (FA-E-25) */
   props: Map<string, PropEntry>;
+  /** Rezepte in Dateireihenfolge, die Reihenfolge im Buch gibt `page` vor (recipes/book.ts) */
+  recipes: Map<string, RecipeEntry>;
 };
 
 /** Leerer Index. Wer einen Index von Hand baut, beginnt hier oder übernimmt einen vorhandenen per Spread. */
 export const emptyContentIndex = (): ContentIndex => ({
   rooms: new Map(), characters: new Map(), items: new Map(), dialogs: new Map(), cutscenes: new Map(), props: new Map(),
+  recipes: new Map(),
 });
 
 export type LoadResult = { content: ContentIndex; errors: ContentError[] };
@@ -130,6 +135,10 @@ const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
     const svg = siblingSvg(ctx, file, "prop.svg");
     if (svg === undefined) ctx.errors.push(err("prop.svg-missing", file, "prop.svg fehlt neben prop.json"));
     ctx.content.props.set(id, { def, svg, category, file });
+  },
+  recipe: (ctx, id, file) => {
+    const def = parse(ctx, "recipe", id, file);
+    if (def) ctx.content.recipes.set(id, { def, file });
   },
   // SVGs und animations.json lädt der zugehörige JSON-Handler mit. Ohne gültige JSON-Datei gibt es den Eintrag nicht.
   roomSvg: undefined,
