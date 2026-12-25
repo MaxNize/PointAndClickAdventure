@@ -64,7 +64,7 @@ Vita ist ein fertiges Modell, nicht aus dem Baukasten (`assets-src/vita`, Herkun
 | `hidden.json` | Dreiecke, die in keiner Haltung zu sehen sind, erzeugt von `tools/vita/hidden.mjs` |
 | `measure.ts`, `vita.test.ts` | Abstand, Umriss und Punkte gegen das Original in allen Clips |
 | `clips.ts` | alle Clips der Demo: seine eigenen, dazu `klatschen` und ein `reach` mit der freien Hand. **Neue Bewegungen kommen hierhin** |
-| `stage.ts` | Werkzeug dafür: Haltung aus einem seiner Clips laden, Gelenke drehen, Hand und Füße an einen Ort setzen, Finger mischen, aufnehmen |
+| `../kit/import/poseStage.ts` | Werkzeug dafür, für jede gelieferte Figur: Haltung aus einem ihrer Clips laden, Gelenke drehen, Hand und Füße an einen Ort setzen, Finger mischen, aufnehmen |
 | `../kit/import/gait.ts` | setzt beim Gang die Füße fest. Nur Oberschenkel, Unterschenkel und Fuß weichen ab, höchstens 11 mm |
 
 - **Dunkel und farbig:** `src/world/figureLook.ts` stellt um, im Spiel über `settings.figures`, sofort und ohne neues Programm. `extras.dark` am Netz nennt das dunkle Material, `""` heißt unsichtbar, `extras.darkGlow` stellt die Stärke, wenn es dunkel leuchtet. Bei `figur-*` wird der Regler `dark` gestellt. Verlangt Dunkel ein anderes Material (Messing, Linse), steht von Anfang an ein zweites, ausgeblendetes Netz `<name>-dunkel` daneben: So übersetzt das Aufwärmen beide. `createFigureLook` gehört deshalb **vor** `stage.prepare`. `part:nur-dunkel` (Lichter in Augen und auf den Wangen) ist nur dunkel zu sehen. Ansehen: `npm run sheet -- vita --cells "vorn vorn;aussehen=dunkel"`.

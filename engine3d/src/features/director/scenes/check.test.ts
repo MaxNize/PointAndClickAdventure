@@ -18,7 +18,7 @@ const p = (t: number, x: number, z: number) => ({ t, position: [x, 1.5, z], targ
 const near = { path: [p(0, 2.2, 5.4)] };
 type Json = Record<string, unknown>;
 /** Eine Stube mit Mutter und Spielfigur. `gruss`: Sequenz von 6 s, `ende`: Gespräch, nach dem das Spiel endet, `frage`: Gespräch mit Auswahl */
-function check({ scenes = {}, gives = {}, more = {}, others = {} as { cutscenes?: object; dialogs?: object }, steps = [wait(3000), say("mutter"), wait(1500)] as object[], endWait = 9600, after = [] as object[], options = {} as SceneCheckOptions }) {
+function check({ scenes = {}, gives = {}, more = {}, effects = {}, others = {} as { cutscenes?: object; dialogs?: object }, steps = [wait(3000), say("mutter"), wait(1500)] as object[], endWait = 9600, after = [] as object[], options = {} as SceneCheckOptions }) {
   const cutscenes = { gruss: { steps }, zweite: { steps: [{ type: "startDialog", dialog: "frage" }, wait(1000)] }, ...others.cutscenes };
   const dialogs = {
     ende: { start: "a", nodes: { a: { lines: [{ speaker: "mutter", text: "Mit Splittern schaffst du alles!" }], effects: [flag("prolog.ende"), wait(endWait), { type: "endGame" }] } } },
@@ -29,10 +29,10 @@ function check({ scenes = {}, gives = {}, more = {}, others = {} as { cutscenes?
   const map = (o: object) => new Map(Object.entries(o)), content = { rooms: map({ stube: { def, file: "" } }), cutscenes: map(cutscenes), dialogs: map(dialogs), items: new Map(), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } } } as unknown as ContentIndex;
   const { rooms, issues } = composeRooms({
     "world3d/stube/base.json": { schemaVersion: 1, id: "stube", frame: { position: [0, 0, 0], rotationY: 0, height: 3 }, assets: [{ id: "kiste" }, { id: "tuer" }], doors: { "hotspot-tuer": { asset: "tuer", leaf: 90 } }, cameras: { standard: { position: [2, 1.8, 7], target: [2, 1.2, 0], fov: 32 }, nah: { position: [2.2, 1.5, 5.6], target: [2, 1.2, 0], fov: 30 } }, ...more },
-    "world3d/stube/szenen.json": { schemaVersion: 1, scenes, gives },
+    "world3d/stube/szenen.json": { schemaVersion: 1, scenes, gives }, "world3d/stube/effekte.json": { schemaVersion: 1, ...effects },
   });
   assert.deepEqual(issues, []);
-  return checkScenes(rooms, content, options).map((i) => ({ code: i.code, path: i.path, message: i.message, level: i.level }));
+  return checkScenes(rooms, content, options).map((i) => ({ code: i.code, file: i.file, path: i.path, message: i.message, level: i.level }));
 }
 const gruss = (more: Json) => ({ scenes: { gruss: { on: "cutscene", back: 3, shots: [near], ...more } } });
 const only = (found: ReturnType<typeof check>, code: string, path: string, message?: RegExp) => {
@@ -110,6 +110,13 @@ test("FA-E-41: scene.figure-missing und scene.speaker-missing", () => {
 test("FA-E-41: scene.mark-missing für Marken in der Szene und für Flags irgendwo im Raum", () => {
   only(check(gruss({ marks: { satz: 2 }, look: { exposure: { mark: "saz", keys: [[0, 1]] } } })), "scene.mark-missing", "scenes.gruss.look.exposure.mark", /Meintest du „satz“/);
   only(check({ ...gruss({ marks: { satz: 2 } }), more: { signals: { glas: { when: { all: [{ flag: "szene.gruss.sats" }, { flag: "szene.gruss" }] }, drives: [{ do: "light", light: "l" }] } } } }), "scene.mark-missing", "signals.glas.when.all[0]", /„szene\.gruss\.sats“/);
+});
+
+test("FA-E-42: Marken unter `floor.wet` prüft dieselbe Regel, mit Fundstelle und Datei", () => {
+  const wet = (mark: string) => check({ ...gruss({ marks: { gewischt: 2 } }), effects: { floor: { polish: 0.8, reflect: "alles", wet: { when: { flag: "tag" }, dry: { when: { not: { flag: `szene.gruss.${mark}` } }, area: [[100, 100], [300, 100], [300, 300]] } } } } });
+  assert.deepEqual(wet("gewischt"), check(gruss({ marks: { gewischt: 2 } })));
+  only(wet("gewicht"), "scene.mark-missing", "floor.wet.dry.when.not", /„szene.gruss.gewischt“/);
+  assert.equal(wet("gewicht")[0]!.file, "world3d/stube/effekte.json");
 });
 
 test("FA-E-41: scene.block-unknown, scene.curve-unknown und scene.curve-range", () => {

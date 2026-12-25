@@ -65,24 +65,32 @@ function hasp(kit: Kit): { iron: BufferGeometry; brass: BufferGeometry } {
   return { iron: own(iron), brass: kit.merge(rim, knob, kit.rivets([[-0.0095, 0.0115, z + 0.0026], [0.0095, 0.0113, z + 0.0026]], { radius: 0.0016, segments: 10 })) };
 }
 
+/** Zwei Scharniere hinten, sie unterbrechen die Naht: Lappen am Kasten, Lappen und Rolle am Deckel */
+function hinges(kit: Kit): { low: BufferGeometry[]; high: BufferGeometry[] } {
+  const leaf = (x: number, y: number, z: number) => kit.place(kit.extrude(kit.roundCorners([[-0.012, -0.0065], [0.012, -0.0065], [0.012, 0.0065], [-0.012, 0.0065]], 0.003, { segments: 5 }), { depth: 0.0012, bevel: 0.0004, segments: 1, rim: 0 }), { rotate: [0, 180, 0], at: [x, y, z] });
+  const pins = (x: number, y: number, z: number) => kit.rivets([-0.0075, 0.0075].map((o): V3 => [x + o, y, z]), { radius: 0.0014, height: 0.0008, segments: 10, up: [0, 0, -1] });
+  const roll = (x: number) => kit.tube([[x - 0.0122, 0.0002, -LID.d / 2 - 0.001], [x + 0.0122, 0.0002, -LID.d / 2 - 0.001]], 0.0021, { radial: 14 }), wall = -flared(BODY.d / 2, BODY.seam - 0.009);
+  return { low: [-0.036, 0.036].flatMap((x) => [leaf(x, BODY.seam - 0.0085, wall), pins(x, BODY.seam - 0.0095, wall - 0.0012)]), high: [-0.036, 0.036].flatMap((x) => [leaf(x, 0.0095, -LID.d / 2 + 0.0004), pins(x, 0.0105, -LID.d / 2 - 0.0008), roll(x)]) };
+}
+
 const glow = <T extends Object3D>(o: T, value: number): T => { o.userData.glow = value; return o; };
 
 export default defineAsset({
   id: "box-der-mutter",
-  budget: { triangles: 66000, size: [0.221, 0.141, 0.167], tolerance: 0.006 },
+  budget: { triangles: 110000, size: [0.221, 0.141, 0.167], tolerance: 0.006 },
   build(kit) {
     kit.ambient({ distance: 0.05, growth: 0.05, detail: 0.06, ground: true, wall: false });
     // Der Deckel liegt mit der Fuge auf y = 0 seines Knotens, der Drehpunkt an der Hinterkante
     const up = (g: BufferGeometry) => { const painted = g.userData.painted as boolean | undefined, moved = kit.place(g, { at: [0, 0, -HINGE[2]] }); if (painted) moved.userData.painted = true; return moved; };
-    const { iron, brass } = hasp(kit), below = bodyBands(kit), above = lidBands(kit), small = { castShadow: false }, front = BODY.d / 2 + 0.0018, back = -LID.d / 2 - 0.0016;
+    const { iron, brass } = hasp(kit), hinge = hinges(kit), below = bodyBands(kit), above = lidBands(kit), small = { castShadow: false }, front = BODY.d / 2 + 0.0018, back = -LID.d / 2 - 0.0016;
     const low = nails(kit, (x) => [1, -1].flatMap((s): V3[] => [[x, 0.008, s * (flared(front, 0.008))], [x, BODY.seam - 0.008, s * flared(front, BODY.seam - 0.008)]]), "naegel-kasten");
     const high = nails(kit, (x) => [[x, 0.0095, -back], [x, 0.0095, back]], "naegel-deckel");
     return kit.group(kit.part("box",
       kit.mesh(own(body(kit)), "holz-dunkel"),
-      kit.pivot("beschlag", [0, 0, 0], kit.mesh(own(kit.merge(below.cloth)), "samt", small), kit.mesh(own(kit.merge(below.thread)), "papier", small), kit.mesh(kit.merge(low), "messing", small)),
+      kit.pivot("beschlag", [0, 0, 0], kit.mesh(own(kit.merge(below.cloth)), "samt", small), kit.mesh(own(kit.merge(below.thread)), "papier", small), kit.mesh(kit.merge(low, ...hinge.low), "messing", small)),
       kit.pivot("deckel", HINGE,
         kit.mesh(own(up(lid(kit))), "holz-dunkel"),
-        kit.pivot("deckel-beschlag", [0, 0, 0], kit.mesh(own(up(kit.merge(above.cloth))), "samt", small), kit.mesh(own(up(kit.merge(above.thread))), "papier", small), kit.mesh(up(iron), "gusseisen", small), kit.mesh(up(kit.merge(brass, ...high)), "messing", small)),
+        kit.pivot("deckel-beschlag", [0, 0, 0], kit.mesh(own(up(kit.merge(above.cloth))), "samt", small), kit.mesh(own(up(kit.merge(above.thread))), "papier", small), kit.mesh(up(iron), "gusseisen", small), kit.mesh(up(kit.merge(brass, ...high, ...hinge.high)), "messing", small)),
         kit.pivot("naht", [0, 0, 0], glow(kit.mesh(up(seamLine(kit)), "leuchten-gold", small), 1)),
       ),
       kit.marker("anchor", "box-griff-l", [-0.104, 0.036, 0.012], [-1, 0, 0]), kit.marker("anchor", "box-griff-r", [0.104, 0.036, 0.012], [1, 0, 0]), kit.marker("anchor", "box-blick", [0, BODY.seam, LID.d / 2]),

@@ -1,22 +1,22 @@
 // Abschied auf dem Vorplatz: eine gleitende Kamera über alle Gespräche, die Box, Guttas Ankunft und der letzte Blick auf die Mutter.
 // Der Inhalt steht in den JSON-Dateien des Spiels, hier steht nur, wie er aussieht. Werte: score.ts, Beschreibung: docs/eroeffnung.md.
-import { Mesh, Vector3 } from "three/webgpu";
+import { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import type { ActorActivity } from "@engine/core/runtime/activity.ts";
 import { calmMotion } from "../../app/motion.ts";
 import type { Claim, Desk, Shot } from "../../features/director/desk.ts";
 import type { SceneCamera } from "../../features/director/scene.ts";
 import type { WorldContext } from "../../world/context.ts";
-import { forecourt, ROOM } from "../forecourt/index.ts";
+import { ROOM } from "../forecourt/index.ts";
 import { heightAt } from "../forecourt/plan.ts";
 import { valueAt } from "../opening/ride.ts";
 import { createPartingSound } from "../sound/farewell.ts";
-import { boxShape, createGift, type Holder } from "./box.ts";
+import { createGift, type Holder } from "./box.ts";
 import { createChapter, withoutUi } from "./chapter.ts";
 import { createGlide, poseOf, viewOf, type Glide } from "./glide.ts";
 import { along, BACK, COMES, lengthOf, PARTING, SHOTS, stepAt, type Step } from "./score.ts";
 
-export const MOTHER = "figur-cura-lana-adoptivmutter", GUTTA = "figur-cognitio-gutta-professor", LAST = "erster-schnitt";
+export const MOTHER = "figur-cura-lana-adoptivmutter", GUTTA = "figur-cognitio-gutta-professor", LAST = "erster-schnitt", BOX = "box-der-mutter";
 /** So lange (s) darf zwischen zwei Teilen nichts laufen, ohne dass die Kamera heimkehrt */
 const PAUSE = 0.25;
 /** In diesen Teilen tritt Gutta ganz heran */
@@ -34,9 +34,8 @@ export function createGestures(ctx: WorldContext, room: string) {
 
 function build(ctx: WorldContext, desk: Desk): SceneCamera {
   const { camera, stage } = ctx, { state } = ctx.host.runtime, chapter = createChapter(), gestures = createGestures(ctx, ROOM), sound = createPartingSound(), body = (key: string) => ctx.actor(key, ROOM)!.root;
-  const mesh = new Mesh(boxShape(), forecourt()!.material), gift = createGift(ctx, mesh, body(MOTHER), body(PLAYER));
+  const box = stage.room(ROOM).asset(BOX)!.root, gift = createGift(box, ctx.actor(MOTHER, ROOM)!, ctx.actor(PLAYER, ROOM)!);
   let claim: Claim | undefined, glide: Glide | undefined, shown: string | undefined, time = 0, since = 0, idle = 0, far = lengthOf(COMES), here = false;
-  stage.room(ROOM).group.add(mesh);
 
   const shot = (): Shot => {
     const { position, target, fov, blur } = poseOf(glide!.viewAt(time));
@@ -85,7 +84,7 @@ function build(ctx: WorldContext, desk: Desk): SceneCamera {
     }
     ctx.actor(MOTHER, ROOM)?.lookAt(girl.clone().setY(girl.y + 1.4));
   };
-  const holder = (): Holder => (state.inventory.has("box-der-mutter") ? "none" : state.flags.has("vorplatz.box") ? "vita" : "mother");
+  const holder = (): Holder => (state.inventory.has(BOX) ? "none" : state.flags.has("vorplatz.box") ? "vita" : "mother");
   const offs = [ctx.events.on("transit", ({ phase }) => { if (phase === "threshold") chapter.hide(); })];
 
   return {
@@ -97,14 +96,14 @@ function build(ctx: WorldContext, desk: Desk): SceneCamera {
       approach(dt, now);
       if (now === LAST) { parting(); chapter.update(since); sound.update(since, dt, camera.position); } else sound.leave();
       withoutUi(now === LAST);
-      gift.update(dt, holder(), dt === 0);
+      gift.update(dt, holder(), now === "box-geben", dt === 0);
       // In der Eröffnung sitzen beide noch im Gefährt, dann schwebte die Box allein über dem Platz.
-      mesh.visible &&= body(MOTHER).visible;
+      box.visible &&= body(MOTHER).visible;
     },
     reset() { sound.leave(); claim = shown = undefined; gestures.clear(); },
-    dispose() { sound.leave(); offs.forEach((off) => off()); chapter.hide(); withoutUi(false); mesh.removeFromParent(); mesh.geometry.dispose(); },
+    dispose() { sound.leave(); offs.forEach((off) => off()); chapter.hide(); withoutUi(false); },
   };
 }
 
 const NONE: SceneCamera = { update() {}, reset() {}, dispose() {} };
-export const createFarewell = (ctx: WorldContext, desk: Desk): SceneCamera => (ctx.stage.rooms.has(ROOM) && ctx.actor(MOTHER, ROOM) ? build(ctx, desk) : NONE);
+export const createFarewell = (ctx: WorldContext, desk: Desk): SceneCamera => (ctx.stage.rooms.get(ROOM)?.asset(BOX) && ctx.actor(MOTHER, ROOM) ? build(ctx, desk) : NONE);

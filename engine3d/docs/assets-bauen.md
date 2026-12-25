@@ -84,6 +84,8 @@ Alle Maße in Metern, alle Winkel in Grad. Punkte sind `[x, y]` oder `[x, y, z]`
 
 Farbe sitzt auf Punkten. Malst du mitten auf eine große Fläche, vorher `refine`. `where` weich auslaufen lassen (`1 - abstand * 3`), harte Grenzen werden zackig. Den ausgefransten Rand macht das Material.
 
+**Spuren auf einer großen Fläche** (Vorlage `assets-src/pruefungstisch`): `sheet` in `netz.ts` baut ein Höhenfeld, dessen Maschen an Kerben und Fleckrändern 1,5 mm fein sind und daneben bis 5 cm grob, ohne Lücken. `care` verlangt vorn mehr als hinten. `spuren.ts` hat Ringe, Brände, Säure, Kerben, Dellen und Mulden. Eine Spur ändert Höhe und Farbe zugleich, sonst wirkt sie aufgemalt.
+
 **Umrisse aus der Zeichnung:** `import { outlines } from "../kit/path.ts"` liest SVG-Pfade mit M, L, Q, C, A und Z (absolut) und gibt je Zug einen Umriss in SVG-Einheiten zurück. Bemalte Flächen und Pinselstriche für `bild`: `assets-src/kit/pinsel.ts`.
 
 **Rundum gemalt** (Vorlage `assets-src/fluchtpunkt`): `Canvas` sammelt alles in einer Geometrie. `bristle` ist ein Strich mit sichtbaren Borsten, `onto(ort, normale, richtung)` legt ihn auf jede Fläche im Raum, `body` übernimmt ein Netz und fragt je Punkt nach der Farbe, `facet` ist ein einzelnes Dreieck.
@@ -189,5 +191,6 @@ Ein einzelnes großes Bild: `npm run sheet -- <id> --cells "schraeg@pivot:rad;zo
 - Selbst bemalte Geometrie braucht `g.userData.painted = true`, sonst malt `kit.mesh` die Kanten noch einmal darüber. `merge` verliert das Zeichen.
 - Über dem Budget: nur ein Hinweis. Sieht das Asset gut aus und stimmt die [Leistung](vertrag/leistung.md), heb das Budget an. Dreiecke ohne sichtbaren Nutzen sparst du mit weniger `segments` und `radial`, `rim: 0` an kleinen Kästen und `kit.ambient({ growth: 0.1 })`.
 - Das Loch in `extrude({ outline, holes })` ist zugedeckt: Der Randstreifen ist breiter als die Wand. Bei dünnen Wänden `rim: 0`.
-- Zeigt ein Raum mehrere Fassungen eines Teils zugleich, fehlt in `world3d` ein `{ "do": "show", "node": "part:…" }` je Teil.
+- Zeigt ein Raum mehrere Fassungen eines Teils zugleich oder ein Teil von Anfang an, fehlt in `world3d` ein `{ "do": "show", "node": "part:…" }` je Teil. Im Graukasten fällt das nicht auf, denn der braucht es nicht.
+- `kit.refine` verdreifacht an langen, schmalen Stücken in jedem Durchgang die Dreiecke. `sliced` (`assets-src/pruefungstisch/scheiben.ts`) schneidet sie quer in Scheiben: 4.600 statt 80.000 am Trittbrett.
 - Zwei Flächen auf derselben Ebene flimmern. Immer mindestens 1 mm Abstand.

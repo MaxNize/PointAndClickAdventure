@@ -8,6 +8,7 @@ import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
 import { setWorldQuaternion } from "./ik.ts";
 import type { LiquidDef } from "./schema.ts";
 import { createSlosh } from "./slosh.ts";
+import { vesselRadius } from "./vessel.ts";
 
 export type LiquidChange = { fill?: number; /** Zweite Farbe. */ second?: GlowName; /** Ihr Anteil, 0 bis 1. */ mix?: number; /** Rühren, 0 bis 1: Schlieren laufen schneller. */ stir?: number; /** Leuchtstärke, 1 wie gebaut. */ glow?: number };
 export type Liquid = {
@@ -76,14 +77,14 @@ export function createLiquid(root: Object3D, def: LiquidDef, { calm = () => fals
     };
   } else {
     mesh.geometry.computeBoundingBox();
-    const box = mesh.geometry.boundingBox ?? new Box3(), middle = box.getCenter(new Vector3());
+    const box = mesh.geometry.boundingBox ?? new Box3(), middle = box.getCenter(new Vector3()), wide = vesselRadius(mesh.geometry, [middle.x, middle.z]);
     pose = (dt) => {
       mesh.updateWorldMatrix(true, false);
       swing(dt, mesh.getWorldPosition(at));
       // Die Ebene dreht sich um die Mitte der Oberfläche. In einem aufrechten Gefäß bleibt die Menge dabei gleich.
       middle.y = box.min.y + (box.max.y - box.min.y) * fill;
       up.copy(UP).applyQuaternion(lean).applyQuaternion(mesh.getWorldQuaternion(turn).invert());
-      state.level.set(up.x, up.y, up.z, up.dot(middle));
+      state.level.set(up.x, up.y, up.z, up.dot(middle)); state.open.set(middle.x, middle.z, wide(middle.y));
     };
   }
   return {

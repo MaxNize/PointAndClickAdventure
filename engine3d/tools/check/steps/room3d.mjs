@@ -7,7 +7,7 @@ import { lightIssues } from "../../../src/features/light/lightIssues.ts";
 import { checkDoors } from "../../../src/world/doorChecks.ts";
 import { hotspotAsset } from "../../../src/world/greybox.ts";
 import { checkGrey, greyHome } from "../../../src/world/greyChecks.ts";
-import { checkFloor } from "../../../src/world/floorChecks.ts";
+import { checkFloor, checkWet } from "../../../src/world/floorChecks.ts";
 import { checkEffects, unchanged } from "../../../src/world/effectChecks.ts";
 import { checkWalkers } from "../../../src/world/walkerChecks.ts";
 import { composeEffects } from "../../../src/world/effects.ts";
@@ -40,7 +40,7 @@ function checkGame(root, game, reports) {
   const all = [...world.issues, ...issues, ...effectIssues];
   for (const [id, { def }] of content.rooms) {
     const composed = rooms.get(id);
-    if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkFloor(composed, reports.materials), ...checkWalkers(composed, reports.nodes));
+    if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkFloor(composed, reports.materials), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes));
     else if (!issues.length) all.push({ level: "error", code: "room3d.base-missing", file: `world3d/${id}/base.json`, message: "fehlt oder ist ungültig" });
   }
   for (const id of rooms.keys()) if (!content.rooms.has(id)) all.push({ level: "error", code: "room3d.room-unknown", file: `world3d/${id}/base.json`, message: `Raum gibt es in ${game.content} nicht. ${suggest(id, content.rooms.keys())}` });

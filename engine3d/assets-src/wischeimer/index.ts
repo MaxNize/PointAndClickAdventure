@@ -1,6 +1,7 @@
-// Wischeimer und Mopp des Hausmeisters. Am Tag steht der Mopp im Eimer und lehnt am Fenster, daneben Bürste und Seife. Am Abend
+// Wischeimer des Hausmeisters. Am Tag steht er am Fenster, daneben Bürste und Seife. Am Abend
 // ist alles weggeräumt bis auf die Bürste und den Lappen, zum Trocknen über sie gelegt. Ursprung: Mitte des Eimers am Boden.
-// Der Mopp ist ein eigenes Teil (`part:mopp`): Hat der Hausmeister ihn in der Hand, steht der Eimer allein da.
+// Den Mopp hat der Hausmeister in der Hand (`assets-src/domus-lignum-hausmeister/mopp.ts`). Der im Eimer ist ein eigenes Teil
+// (`part:mopp`) und im Korridor immer aus (Signal `mopp-im-eimer` in `licht.json`).
 import type { BufferGeometry } from "three";
 import { defineAsset } from "../kit/index.ts";
 import { type Lay, MOP, mopClamp, mopFringe } from "../kit/mop.ts";
