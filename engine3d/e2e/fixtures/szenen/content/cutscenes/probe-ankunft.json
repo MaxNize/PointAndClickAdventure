@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-ankunft",
+  "steps": [
+    { "type": "setFlag", "flag": "probe.gutta-da" },
+    { "type": "wait", "ms": 6500 },
+    { "type": "say", "speaker": "cognitio-gutta-professor", "text": "Ah, du hast geläutet. Komm näher!" },
+    { "type": "wait", "ms": 1500 }
+  ]
+}

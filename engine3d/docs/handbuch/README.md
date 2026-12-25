@@ -74,7 +74,7 @@ Drei Dinge sind anders, als man es von 3D-Spielen kennt:
 | Funken, Dampf, Klang | [Partikel, Physik, Klang](../partikel-physik-klang.md) |
 | eine Stimmung über das Bild legen | [Effekte](../effekte.md) |
 | Kameras für ein Gespräch setzen | [Vertrag für Kameras](../vertrag/kamera.md#gespräche) |
-| eine Zwischensequenz ins Bild setzen | [Vertrag für Szenen](../vertrag/szene.md) |
+| eine Zwischensequenz ins Bild setzen | [Eine Szene bauen](../szene-bauen.md), Felder im [Vertrag](../vertrag/szene.md) |
 | eine Fehlermeldung verstehen | [Fehlercodes](../vertrag/fehlercodes.md), beim Bauen und im Browser [diese](../vertrag/fehlercodes-betrieb.md) |
 | Bildschirmfotos machen oder Leistung messen | [Bilder und Messungen](../bilder-und-messen.md) |
 | am Code der Engine arbeiten | [Spiel](../spiel.md), [Inhalt und Räume](../inhalt-und-raeume.md), [Bildkette](../bildkette.md) |

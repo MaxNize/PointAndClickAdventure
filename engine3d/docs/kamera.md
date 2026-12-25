@@ -146,6 +146,8 @@ if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera
 | `anchors.ts` | wann Auslöser und Marken erreicht waren |
 | `sceneRide.ts` | Kamera, Belichtung und Balken am Pult |
 | `track.ts`, `glide.ts`, `back.ts`, `curve.ts` | Rechnung in Metern des Raums, die Prüfung benutzt dieselbe |
+| `plays/index.ts` | legt die Bausteine an und räumt sie ab. Figuren einer wartenden Szene stellt er schon während des Raumwechsels hin |
+| `plays/{text,door,figure,own}.ts` | je ein Baustein. `walk.ts` rechnet den Weg einer Figur, auch für die Prüfung. Eigene Bausteine baut `own.ts` mit ihrem Raum auf, sichtbar, damit das Aufwärmen ihre Programme mitnimmt |
 
 | Ende der Szene | Abgeräumt | Kamera |
 |---|---|---|

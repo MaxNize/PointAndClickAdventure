@@ -11,7 +11,9 @@ Ohne Bild läuft die Sequenz in der Kamera des Raums. Dafür musst du nichts tun
 
 ## Stand
 
-Das Spiel zeigt `shots`, `look`, `marks`, `ui` und `back`. **Bausteine (`plays`) und Übergaben (`gives`) prüft es nur, zu sehen sind sie noch nicht**, das folgt mit FA-E-41. Vorhandene Bilder stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
+Das Spiel zeigt alles, was hier steht. Vorhandene Bilder stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
+
+Schritt für Schritt, mit einem ganzen Beispiel: [Eine Szene bauen](../szene-bauen.md).
 
 ## Beispiel zum Abschreiben
 
@@ -51,7 +53,7 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 | `look` | `exposure` (Helligkeit, 1 ist normal) und `letterbox` (Balken, 0 keine, 1,44 ist Kinoformat), je eine [Kurve](#kurven) |
 | `plays` | [Bausteine](#bausteine): Schrift, Tür, Figur, eigener Code |
 | `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben |
-| `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. Bräuchte sie dafür länger als 6 s, schneidet sie. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen |
+| `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. Bräuchte sie dafür länger als 6 s, bremst zuerst die laufende Bewegung. Reicht das nicht, schneidet sie, aber nie auf ein Bild, das fast dasselbe zeigt: Dorthin fährt sie bis zu 15 s. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen |
 
 ## Einstellungen
 
@@ -88,12 +90,12 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 
 | `do` | Felder | Was er tut |
 |---|---|---|
-| `text` | `lines`, `at` (Beginn je Zeile), `until` | Schrift im Bild. Ohne `until` bleibt sie bis zum Ende |
-| `door` | `door` (Asset der Tür), `open` (Kurve, 0 zu, 1 offen) | bewegt eine Tür des Raums |
-| `figure` | `who`, `points` (`[x, z]`, auf unebenem Boden `[x, z, Höhe]` in Metern), `speed` (m/s), `go` (`[von, bis]`), `faces` (Figur), `clips` (`[Clip, von, bis]`) | führt eine Figur, auch neben dem Boden zum Laufen. Zwei Einträge für dieselbe Figur: Ab seinem ersten `go` gilt der spätere |
+| `text` | `lines`, `at` (Beginn je Zeile), `until`, `line` | Schrift im Bild: eine Lichtlinie, die erste Zeile groß darüber, die weiteren kleiner darunter. Die Linie beginnt 0,7 s vor der ersten Zeile. Ohne `until` bleibt sie bis zum Ende. `"line": false` lässt Lichtlinie und Verlauf ins Dunkle weg, wenn im Bild schon eine Linie leuchtet |
+| `door` | `door` (Asset der Tür), `open` (Kurve, 0 zu, 1 offen) | bewegt eine Tür des Raums. Am Ende der Szene ist sie zu, also endet die Kurve bei 0 |
+| `figure` | `who`, `points` (`[x, z]`, auf unebenem Boden `[x, z, Höhe]` in Metern), `speed` (m/s), `go` (`[von, bis]`), `faces` (Figur), `clips` (`[Clip, von, bis]`) | führt eine Figur, auch neben dem Boden zum Laufen. Zwei Einträge für dieselbe Figur: Ab seinem ersten `go` gilt der spätere. Der erste Punkt gilt ab Beginn der Sequenz, auch vor der Marke und schon während des Raumwechsels davor. Nur die Spielfigur geht durch eine Tür selbst hinein: Dort beginnt ihr Weg an der Tür |
 | `own` | `block`, `curves` | gibt eigenem Code des Spiels Zahlen, siehe unten |
 
-**Eigener Baustein:** Das Spiel meldet ihn in `src/<spiel>/blocks.ts` an, mit Raum, Story und dem erlaubten Bereich je Kurve ([`blockSpec.ts`](../../src/world/blockSpec.ts)). Jeder braucht eine eigene Story. Heute gibt es keinen.
+**Eigener Baustein:** Das Spiel meldet ihn in `src/<spiel>/blocks.ts` an, mit Raum, Story und dem erlaubten Bereich je Kurve ([`blockSpec.ts`](../../src/world/blockSpec.ts)). Der Code dazu steht in den Extras des Spiels unter `blocks` ([`gameExtras.ts`](../../src/world/gameExtras.ts)). Er bekommt nur seine Gruppe im Raum und Zahlen: keine Kamera, keinen Kern, keine Figuren. Außerhalb der Szene ist er unsichtbar. Scheitert er, endet nur die Szene, und die Konsole nennt `scene.block-failed`. Jeder braucht eine eigene Story. Heute gibt es keinen.
 
 ## Übergaben
 
@@ -105,7 +107,24 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
     "held": { "flag": "vorplatz.box" }, "given": { "hasItem": "box-der-mutter" }, "stowed": 6 } } }
 ```
 
-`held`: ab hier hält `from` es, ohne Angabe erscheint es erst mit `given`. `given`: Es wandert zu `to`. `stowed`: Bedingung oder Sekunden danach, dann wird es eingesteckt. `hands`: `beide`, `links` oder `rechts`. Das Asset steht **nicht** in `base.json`.
+| Feld | Bedeutung |
+|---|---|
+| `asset` | Modell, der Ursprung ist die Mitte der Standfläche. Es steht **nicht** in `base.json`. Fehlt es, steht dort ein Graukasten |
+| `from`, `to` | Geber und Nehmer. Ohne `to` und `given` trägt `from` ihn sichtbar vor sich her, solange `held` gilt |
+| `held` | Bedingung: Ab hier hält ihn der Geber. Ohne Angabe holt er ihn erst mit `given` hervor |
+| `offers` | Bedingung, freiwillig: Der Geber streckt ihn schon hin, bevor `given` gilt, etwa solange er darüber spricht (`{ "flag": "szene.<id>.<marke>" }`). Gilt sie nicht mehr, nimmt er ihn zurück. Braucht `held` und `to` |
+| `given` | Bedingung: Er wandert zum Nehmer, einen Augenblick halten ihn beide |
+| `stowed` | Bedingung oder Sekunden nach `given`: Er wird eingesteckt. Ohne Angabe bleibt er in der Hand |
+| `hands` | `beide`, `links`, `rechts` oder ein Paar `["rechts", "links"]` für Geber und Nehmer, nur mit `to`. Links und rechts gelten, wenn man die Figur von vorn sieht, `links` ist das Gelenk `hand_l` |
+
+- **Dauer:** mit beiden Händen 3,3 s hinüber und 1,7 s einstecken, mit einer Hand 1,7 s und 0,8 s. Gilt `stowed` schon, während er noch wandert, geht das gut doppelt so schnell.
+- **Größe:** Eine Hand fasst Dinge bis etwa 12 cm Breite. Breitere, etwa eine Kiste oder einen großen Kolben, gibst du mit `beide`, sonst scheinen sie an der Hand zu kleben.
+- **Abstand:** Die beiden stehen 0,7 bis 0,8 m auseinander und sehen sich an. Weiter reichen Vitas Arme nicht: Bei 0,9 m greift eine Hand 4 bis 9 cm daneben, bei 1,1 m rund 25 cm. Über 0,85 m meldet die Prüfung `scene.give-far`, soweit beide Orte aus den Daten hervorgehen: aus `figure` in der Szene, sonst aus den Plätzen im Inhalt. In einem Gespräch genügt es, wenn der Weg irgendwo nah genug vorbeiführt.
+- **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und nach einer übersprungenen Sequenz. Im Menü ruht die Übergabe.
+- Hängt `given` an einer Marke, gilt es nur bis zum Ende der Szene. Was bleiben soll, braucht ein Flag im Ablauf.
+- Zu sehen ist er nur, solange man den sieht, der ihn hält. Trägt jemand ihn in den nächsten Raum, nennt ihn auch dessen `szenen.json` unter `gives`, mit demselben `asset`. Während der Türfahrt ist er nur einmal zu sehen.
+- Was der Geber oder Nehmer sonst in der Hand hat, weicht aus: links auf den Unterarm, rechts an den Gürtel. Greift die Hand nichts, bleibt es, wo der Clip es hält.
+- Eine Figur darf in mehreren Übergaben vorkommen, auch zugleich, wenn jede eine andere Hand braucht. Brauchen zwei dieselbe Hand, greift sie nach dem, was zuletzt kam, und der andere Gegenstand schwebt. Das meldet niemand.
 
 ## Regeln
 
@@ -115,9 +134,12 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 | Sequenz, Gespräch, Ansicht, Tür, Clip, Figur und Marke gibt es | `scene.unknown`, `scene.camera-missing`, `scene.target-missing`, `scene.figure-missing`, `scene.mark-missing` |
 | Die Figur sagt so viele Sätze, in irgendeinem Zweig | `scene.speaker-missing` |
 | Jeder andere Auslöser kommt vor: Der Ablauf setzt das Flag, oder es kann schon vorher gelten. Im zweiten Fall prüft niemand, wann die Marke kommt. Mit `walkTo` oder Auswahl im Ablauf ist es nur ein Hinweis | `scene.never` |
+| Jede Bedingung einer Übergabe (`held`, `offers`, `given`, `stowed`) kann gelten: Irgendwo im Inhalt wird das Flag gesetzt oder der Gegenstand vergeben | `scene.never` |
 | Solange eine Szene läuft, startet ihre Sequenz oder ihr Gespräch keine zweite | `scene.nested` |
 | **Ruhige Kamera:** Beschleunigung bis 2 m/s², Schwenk bis 12 °/s, Neigen bis 6 °/s, Drehbeschleunigung bis 12 °/s², auch auf dem Rückweg. Zwei Schnitte liegen mindestens 1 s auseinander | `scene.jerky` |
 | Alles ist fertig, bevor die Szene endet, eine Einstellung nach Gleiten **und** Weg. Geprüft für Sequenzen und `"stay"`. In der Szene eines Gesprächs zählen Sätze 0 s, weil man sie wegklicken kann, ebenso eine Sequenz darin. In einer Sequenz zählen Sätze voll, auch die eines Gesprächs darin: Ein Klick beendet dort die ganze Szene. Mit `walkTo` oder Auswahl steht die Dauer nicht fest, dann prüft es niemand | `scene.too-long` |
 | Eine Figur endet höchstens 10 cm neben einem Platz, an dem der Spielkern sie haben kann. Das gilt nicht, wenn sie weg ist oder der Raum wechselt | `scene.end-jump` |
+| Eine Türkurve endet bei 0, sonst spränge die Tür zu. Offen bleiben darf sie nur, wenn die nächste Szene im selben Raum sie weiterführt, der Raum mit Blende oder Schnitt wechselt oder das Spiel endet. Im Gespräch muss sie auch dann zu sein, wenn jemand alle Sätze wegklickt (`scene.too-long`) | `scene.end-jump` |
 | Bausteine und Kurven sind angemeldet, Werte im Bereich | `scene.block-unknown`, `scene.curve-unknown`, `scene.curve-range` |
 | Der Gegenstand einer Übergabe steht nicht unter `assets` | `scene.give-twice` |
+| Geber und Nehmer stehen bei der Übergabe höchstens 0,85 m auseinander | `scene.give-far` |

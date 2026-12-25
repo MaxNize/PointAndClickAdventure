@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-empfang",
+  "name": "Empfang",
+  "walkable": { "outer": [ [ 60, 260 ], [ 940, 260 ], [ 940, 760 ], [ 60, 760 ] ] },
+  "depth": { "far": { "y": 260, "scale": 1 }, "near": { "y": 760, "scale": 1 } },
+  "spawns": { "start": { "x": 420, "y": 640, "facing": "back" }, "vom-lager": { "x": 500, "y": 330, "facing": "front" } },
+  "hotspots": {
+    "hotspot-glocke": {
+      "name": "Glocke",
+      "walkTo": { "x": 180, "y": 400 },
+      "facing": "back",
+      "verbs": {
+        "look": [ { "type": "say", "text": "Eine Glocke." } ],
+        "use": [ { "type": "startCutscene", "cutscene": "probe-ankunft" } ]
+      }
+    },
+    "hotspot-lagertuer": {
+      "name": "Tür zum Lager",
+      "walkTo": { "x": 500, "y": 280 },
+      "facing": "back",
+      "verbs": { "look": [ { "type": "say", "text": "Dahinter liegt das Lager." } ] },
+      "exit": { "room": "probe-lager", "spawn": "vom-empfang" }
+    }
+  },
+  "characters": [
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 640,
+      "y": 420,
+      "facing": "left",
+      "visibleIf": { "flag": "probe.gutta-da" },
+      "walkTo": { "x": 490, "y": 420 },
+      "verbs": {
+        "look": [ { "type": "say", "text": "Der Professor." } ],
+        "talk": [ { "type": "startDialog", "dialog": "probe-pulver" } ]
+      }
+    }
+  ]
+}

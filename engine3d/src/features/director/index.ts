@@ -27,6 +27,7 @@ import { createPaintingCamera } from "./painting.ts";
 import { createRepair } from "./repair.ts";
 import { enterAll } from "./roomHolders.ts";
 import type { SceneCamera } from "./scene.ts";
+import { createGives } from "./scenes/gives/index.ts";
 import { createScenePlayer } from "./scenes/player.ts";
 import { createStartup } from "./startup.ts";
 import { createTheatreCamera } from "./theatre.ts";
@@ -41,7 +42,8 @@ const director: Feature = (ctx) => {
   const start = () => { follow.snap(); return lifted(follow.update(0, stage.active, stage.active.frame.toWorld([state.player.x, state.player.y])), camera.aspect); };
   let followed = start(), shown: CameraGoal = followed;
   const desk = createDesk(() => followed), dialog = createDialogCamera(ctx, desk), compare = createCompareCamera(ctx, desk);
-  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), createScenePlayer(ctx, desk, () => followed)], gallery = createGalleryCamera(ctx, desk, () => followed);
+  const player = createScenePlayer(ctx, desk, () => followed, extras.blocks), gives = createGives(ctx);
+  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player], gallery = createGalleryCamera(ctx, desk, () => followed);
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
   const shadow = createPaintShadow(ctx, lio);
@@ -64,17 +66,18 @@ const director: Feature = (ctx) => {
   });
 
   return {
-    room: (room) => enterAll(room, [fade, shadow, ...scenes, intro]),
+    room: (room) => enterAll(room, [fade, shadow, ...scenes, gives, intro]),
     update(t) {
       grab.update(t.dt);
       for (const m of motions) m.update(t.dt);
       fade.update(t.dt, camera.position, lio.position);
-      if (riding) { swing(t.dt); return; }
+      if (riding) { gives.update(); swing(t.dt); return; }
       look.update(t.dt);
       // Läuft auch mit, wenn gerade eine Szene die Kamera führt, damit die Rückfahrt am richtigen Ort endet.
       followed = lifted(follow.update(t.dt, stage.active, lio.position), camera.aspect);
       dialog.update(t.dt);
       for (const s of scenes) s.update(t.dt);
+      gives.update();
       gallery.update(t.dt);
       compare.update();
       opening?.update(t.dt);
@@ -90,8 +93,9 @@ const director: Feature = (ctx) => {
       if (shot.focus) view.focusDistance = Math.max(0.3, ahead.copy(shot.focus).sub(shot.position).dot(camera.getWorldDirection(forward)));
       opening?.draw?.();
     },
+    warmed(room) { player.warmed(room); gives.warmed(room); return undefined; },
     quiet: () => opening?.moving ?? false,
-    dispose() { off(); for (const s of scenes) s.dispose(); gallery.dispose(); look.dispose(); grab.dispose(); opening?.dispose(); },
+    dispose() { off(); for (const s of scenes) s.dispose(); gives.dispose(); gallery.dispose(); look.dispose(); grab.dispose(); opening?.dispose(); },
   };
 };
 export default director;

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "vita",
+  "name": "Vita",
+  "height": 330,
+  "speed": 300,
+  "textColor": "#ffffff",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

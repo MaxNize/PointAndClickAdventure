@@ -9,7 +9,7 @@ export type Fact = `${"flag" | "item"} ${string}`;
 /** Mehr offene Angaben probiert die Prüfung nicht durch. */
 const MOST_OPEN = 10;
 
-const factsOf = (c: Condition): Fact[] => ("flag" in c ? [`flag ${c.flag}`] : "hasItem" in c ? [`item ${c.hasItem}`] : "not" in c ? factsOf(c.not) : ("all" in c ? c.all : c.any).flatMap(factsOf));
+export const factsOf = (c: Condition): Fact[] => ("flag" in c ? [`flag ${c.flag}`] : "hasItem" in c ? [`item ${c.hasItem}`] : "not" in c ? factsOf(c.not) : ("all" in c ? c.all : c.any).flatMap(factsOf));
 
 /** Stand nach diesen Ereignissen. Wer einen Gegenstand abgibt, kann noch einen haben, das bleibt offen. */
 function settled(events: readonly FlowEvent[]): Map<Fact, boolean> {

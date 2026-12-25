@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MathUtils } from "three";
-import { backAt, backSec } from "./back.ts";
+import { alike, backAt, backSec, backWay } from "./back.ts";
 import { calmOf, LIMITS } from "./calm.ts";
 import { valueAt } from "./curve.ts";
 import { createGlide, driftAt, poseOf, viewOf, type View } from "./glide.ts";
@@ -102,5 +102,18 @@ test("FA-E-41: Ohne „back“ dauert die Rückfahrt mindestens 2 s und so lange
     const sec = backSec(from, to), calm = calmOf(backAt(from, to, sec), 0, sec, 0.01);
     for (const what of ["pull", "pan", "tilt", "twist"] as const) assert.ok(calm.every((c) => Math.abs(c[what]) <= LIMITS[what]), `${what} bei ${half(sec)} s`);
     assert.ok(sec > 0 && sec <= 6, `${half(sec)} s`);
+  }
+});
+
+test("FA-E-41: Wer sich mitten im Gleiten herausklickt, sieht eine ruhige Rückfahrt oder einen echten Schnitt, nie einen kleinen Sprung", () => {
+  const home = viewOf([3, 2.75, 8.8], [3, 1.25, 0], 25);
+  for (const [to, sec] of [[viewOf([3, 1.6, 2], [6, 1.2, -3], 25), 5], [viewOf([4, 1.6, 6], [6, 1.2, 1], 30), 4], [viewOf([-3, 1.6, 0], [6, 1.2, 0], 25), 12]] as const) for (let left = 0.1; left < 6; left += 0.35) {
+    const glide = createGlide(home);
+    glide.go(0, () => to, sec);
+    const from = (t: number) => glide.viewAt(left + t), way = backWay(from, home);
+    if (way.sec === 0) { assert.ok(!alike(from(0), home), `${left.toFixed(2)} s: kleiner Sprung`); continue; }
+    const start = calmOf((t) => poseOf(from(t)), 0, 0.1, 0.02), calm = calmOf(backAt(way.from, home, way.sec), 0, way.sec, 0.02);
+    // Schneller als das Gleiten, aus dem sie kommt, wird sie nie.
+    for (const key of ["pull", "pan", "tilt", "twist"] as const) assert.ok(Math.max(...calm.map((c) => Math.abs(c[key]))) <= Math.max(LIMITS[key], ...start.map((c) => 1.1 * Math.abs(c[key]))), `${left.toFixed(2)} s, ${way.sec.toFixed(1)} s: ${key}`);
   }
 });

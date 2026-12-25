@@ -7,7 +7,7 @@ import { curveAt } from "../../../world/sceneSchema.ts";
 import type { CameraGoal } from "../../../world/viewCamera.ts";
 import { safeShot, type Claim, type Desk, type Frame, type Shot } from "../desk.ts";
 import type { V3 } from "../track.ts";
-import { backSec } from "./back.ts";
+import { backWay } from "./back.ts";
 import { liveShots } from "./checkCalm.ts";
 import { valueAt } from "./curve.ts";
 import { shotStarts } from "./flow.ts";
@@ -39,13 +39,14 @@ export type SceneRide = {
   begin(part: Part, place: Place, joins: boolean): void;
   /** Einstellungen, deren Beginn erreicht ist */
   update(): void;
-  /** Endstand der Szene, auch wenn sie nicht so weit kam */
-  rest(): void;
+  /** Endstand der Szene, auch wenn sie nicht so weit kam. Zurück kommt seine Belichtung. */
+  rest(): number;
   /** Zurück zur Folgekamera, `cut` ohne Fahrt */
   release(cut: boolean): void;
   /** Das Pult hat den Platz schon geräumt. */
   reset(): void;
   readonly held: boolean;
+  /** Belichtung der laufenden Szene */ readonly exposure: number;
   /** Das Bild der Szene ließ sich nicht rechnen, es steht. Der Grund ist schon gemeldet. */
   readonly broken: boolean;
 };
@@ -81,20 +82,25 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
   }
   function release(cut: boolean): void {
     if (!seat) return;
-    const s = seat, { back } = s.part.scene, from = (t: number) => s.glide.viewAt(ridden(s) + t);
-    let sec = 0;
+    const s = seat, { back } = s.part.scene, left = ridden(s), from = (t: number) => s.glide.viewAt(left + t);
+    let sec = 0, picture = s.picture;
     try {
-      if (!cut && !calm()) sec = typeof back === "number" ? back : backSec(from, viewIn(s.place, s.claim.goal()));
+      if (!cut && !calm()) {
+        const way = typeof back === "number" ? { sec: back, from } : backWay(from, viewIn(s.place, s.claim.goal()));
+        ({ sec } = way);
+        picture = safe(() => s, () => shotOf(s, way.from(ridden(s) - left), s.part.time()));
+      }
     } finally {
       // Auch wenn die Rechnung wirft, wird der Platz frei. Klickt sich jemand mitten im Gleiten heraus, läuft das alte Bild unter der
       // Rückfahrt aus, statt stehen zu bleiben.
-      s.claim.release(sec, s.picture);
+      s.claim.release(sec, picture);
       seat = undefined;
     }
   }
   return {
     release,
     get held() { return seat !== undefined; },
+    get exposure() { return seat ? look(seat, "exposure", seat.part.time()) : 1; },
     get broken() { return seat?.broken ?? false; },
     begin(part, place, joins) {
       if (seat && joins) return join(seat, part);
@@ -121,10 +127,11 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
       }
     },
     rest() {
-      if (!seat) return;
+      if (!seat) return 1;
       const s = seat, { scene } = s.part, last = scene.shots.length - 1, at = compile(s, last);
       const end = (name: Look) => { const curve = scene.look?.[name]; return curve ? curveAt(curve).keys.at(-1)![1] : s.before[name](); };
       s.claim.cut(safe(() => s, () => ({ ...shotOf(s, at(lengthOf(scene.shots[last]!)), 0), exposure: end("exposure"), letterbox: end("letterbox") })));
+      return end("exposure");
     },
     reset() { seat = undefined; },
   };

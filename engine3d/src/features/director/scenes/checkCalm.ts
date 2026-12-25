@@ -39,9 +39,9 @@ export function rideOf(scene: Scene, world: Room3D, live: readonly Live[]) {
   return { viewAt: glide.viewAt, home, done };
 }
 
-type Pace = { live: Live[]; /** Die Abstände stehen fest und hängen nicht am Klick. */ fixed: boolean };
+export type Pace = { live: Live[]; /** Die Abstände stehen fest und hängen nicht am Klick. */ fixed: boolean };
 /** Zeiten der Einstellungen: aus dem Ablauf, wenn er feststeht, sonst je Klicktempo */
-function paces(scene: Scene, flows: readonly Flow[]): Pace[] {
+export function paces(scene: Scene, flows: readonly Flow[]): Pace[] {
   if (scene.on === "cutscene" && flows.every((f) => !f.open)) return flows.map((f) => ({ live: liveShots(shotStarts(scene, (m) => markTime(scene, m, f))), fixed: true }));
   const marks = scene.marks ?? {}, order = Object.keys(marks).filter((m) => typeof marks[m] === "object" && "when" in marks[m]);
   return PACES.map((sec) => ({ live: liveShots(shotStarts(scene, (m) => timeOf(marks, m, (_when, name) => (order.indexOf(name) + 1) * sec))), fixed: sec > CUTS_APART }));
