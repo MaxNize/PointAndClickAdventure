@@ -12,6 +12,8 @@ import { loadFigure, type Figure } from "./figure.ts";
 export type SkirtReport = { clip: string; /** Tiefste Stelle in Metern und ihr Zeitpunkt. */ depth: number; at: number; /** Anteil der Beinpunkte im Rock, die herausschauen. */ share: number; /** Dasselbe für Arme und Requisiten, die in den Rock geraten. */ arm: number; armAt: number };
 /** Höhe eines Streifens in Metern. Das Ergebnis hängt nicht davon ab, nur die Zeit: Je flacher, desto weniger Dreiecke je Punkt. */
 const BIN = 0.005;
+/** Hinter der Achse, oder weiter außen als der Stoff, der schon getroffen ist */
+const beside = (t: number, first: number) => t < 0 || t >= first;
 
 export function measureSkirt(figure: Figure, spec: FigureSpec, name: string, fps = 60, every = 2): SkirtReport {
   const { root, clips, meshes } = figure, clip = clips.find((c) => c.name === name)!, rig = createCharacterRig(root, clips, spec), stride = (clip.userData.stride as number | undefined) ?? 0, speed = stride / clip.duration;
@@ -51,7 +53,7 @@ export function measureSkirt(figure: Figure, spec: FigureSpec, name: string, fps
         const down = n.dot(ray);
         if (Math.abs(down) < 1e-12) continue;
         const t = n.dot(hit.copy(u).sub(a)) / down;
-        if (t < 0 || t >= first) continue;
+        if (beside(t, first)) continue;
         hit.copy(a).addScaledVector(ray, t);
         const s1 = b.copy(v).sub(u).cross(c.copy(hit).sub(u)).dot(n), s2 = b.copy(w).sub(v).cross(c.copy(hit).sub(v)).dot(n), s3 = b.copy(u).sub(w).cross(c.copy(hit).sub(w)).dot(n);
         if (s1 < 0 || s2 < 0 || s3 < 0) continue;

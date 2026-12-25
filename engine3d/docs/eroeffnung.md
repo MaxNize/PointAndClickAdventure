@@ -125,6 +125,18 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 
 **Akademie** (`forecourt/academy/`): Bausteine in `kit.ts`, Zusammenstellung in `index.ts`. Links der Sternenturm als höchster Punkt wie im Storyboard, in der Mitte eine Kuppel in der Form eines Destillierhelms, deren Rohr in den alten Bergfried führt, rechts die Werkstätten, dahinter drei Reihen im Dunst. Rauch mischt sich den Himmel selbst hinein und darf deshalb nur vor freiem Himmel stehen.
 
+**Haut der Akademie:** Mauern, Dächer, Kupfer und Fels haben ein Muster in echten Metern, ohne eigenes Programm.
+
+| Datei | Aufgabe |
+|---|---|
+| `skin.ts` | welche Farbe aus welchem Stoff ist und wie das Muster auf Wand, Turm oder Dach liegt. Steht je Ecke in `look` |
+| `courses.ts` | Musterkarte: je Stoff eine Lage zu 12,8 m mit Neigung, Ton und Fugen. Sie wird mit der Entfernung von selbst glatt, deshalb flimmert nichts |
+| `wall.ts` | Licht: links warm vom Himmel um die Sonne, rechts kühl, von unten Schein der Wiese. Dazu Patina, Ruß an den Schloten, Moos und Nässe am Fuß. Schmale Seiten von Pfeilern und Gesimsen (`SLIM` in `skin.ts`) bleiben dunkel: Ein heller Streifen, dünner als ein Bildpunkt, zerfiele im Schwenk in jedem Bild anders |
+
+**Zaun und Laternen** (`forecourt/craft.ts`): Holz mit Maserung und Rissen, glattes Gusseisen mit Gießwülsten und wenig Rost, Glas mit Flamme. Holz und Eisen sind zwei weitere Lagen derselben Musterkarte, zehnmal feiner aufgelegt. `made()` färbt ein Bauteil. Wird ihm der Ort einer Flamme genannt, leuchtet sie es an, je näher, desto heller.
+
+**Schärfe:** Die Karten der Kulisse folgen der Einstellung „Anisotrope Filterung“, auch im laufenden Spiel. Alle Ableitungen in `land.ts` rechnen mit `fineness` aus `src/materials/filter.ts`, sonst nähme FSR eine zu grobe Stufe. Nah an der Kamera ist die Karte des Platzes zu grob, dort bricht die Krume ihre Kanten auf (`soil/node.ts`).
+
 **Boden** (`forecourt/soil/`): Die Sonne steht still, deshalb ist ihr Streiflicht samt Schatten jedes Steinchens in Karten eingerechnet (`fields.ts`, `raking`). Alle Karten entstehen beim Laden, in der Fahrt nichts mehr. Sie fragen Hunderttausende Punkte ab: Je Punkt keine Listen oder Objekte anlegen, und nur prüfen, was in Reichweite liegt (`wayAt`, `besideTrail`).
 
 | Datei | Inhalt |

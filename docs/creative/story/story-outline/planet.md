@@ -6,6 +6,7 @@ Die Welt im Großen. Für das Spiel zählt, was man vom Fenster aus sieht und wa
 
 - Der Meteor schlug im Feld des armen Bauern [Messis Terra](../../figuren/messis-terra-bauer/messis-terra-bauer.md) ein. *(Konzeptidee Intro)*
 - Die Welt hat eine Zeitrechnung ab dem Einschlag, v. Ip und n. Ip. *(Fabian, [timeline.md](timeline.md))*
+- Von Vitas Zimmer aus darf man das Incendium sehen. *(Benedict, 2026-12-25)*
 - Es gibt Laufwagen mit Beinen statt Rädern. Die Welt ist reich an alchemischer Technik. *(Benedict, ST-01)*
 
 ## Offen

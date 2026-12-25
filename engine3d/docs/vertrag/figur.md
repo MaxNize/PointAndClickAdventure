@@ -156,6 +156,8 @@ Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört 
 
 Daran merkt die Prüfung, ob der GLB ein Clip fehlt (`figure.clip-missing`) oder ob er anders lang ist (`figure.clip-length`). In jeder Spur steigen die Zeiten auf, wie glTF es verlangt (`figure.clip-times`). Die Schrittlänge steht nicht hier, sondern in der GLB (`extras.stride` an `walk`). Weitere Felder sind erlaubt, der Import übergeht sie.
 
+**Freiwillig:** `extras.stoff` an einem Netz nennt eine Stofffamilie aus `world3d/figurenlook/stoffe.json`. Damit trägt die ganze Figur den neuen Stoff ([Anleitung](../figuren-neuer-stil.md#stofffamilien)).
+
 ### Anpassungen von Hand
 
 `anpassung.json` hält alles fest, was von der Lieferung abweichen soll. Die Datei schreibt nur ein Mensch, jeder Import liest sie. `inhalt/` dagegen überschreibt jeder Lauf. Passen `inhalt/` oder `reach` in den Angaben nicht zu Quelle und `anpassung.json`, ist das ein Fehler (`figure.import-stale`). Nachziehen mit `npm run figur -- assets-src/<id>`.

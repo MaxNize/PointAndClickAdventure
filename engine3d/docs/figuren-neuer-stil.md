@@ -25,13 +25,13 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 
 | Datei | Inhalt | bei der nächsten Figur |
 |---|---|---|
-| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | `ID`, `SOUL`, `NETS` und der Name des Gesichtsnetzes, sonst unverändert |
+| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und `withCape`, dann `clips = source.clips` |
 | `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
 | `density.ts` | `PLAN`: Rolle, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
 | `hair.ts`, `locks.ts` | wie eine Strähne fällt, und welche es gibt | Gerüst übernehmen, Frisur neu |
 | `braid.ts`, `cape.ts`, `skirt.ts`, `legs.ts` | Kranz und Schmuck, Umhang mit Borte, Kellerfalten, Strümpfe und Knopfstiefel | als Beispiel |
-| `capeMotion.ts` | Umhang über erhobenem Arm: Gewichte aus Höhe und Winkel, die Ansätze der Tuchbahnen drehen je Clip mit dem Oberarm. Kein Stoff hängt mit Gewichten am Arm selbst, sonst schrumpft er | `LANES`, `liftOf`. `withCape` vor `bindFigure` aufrufen |
+| `capeMotion.ts` | Umhang über erhobenem Arm: Gewichte aus Höhe und Winkel, die Ansätze der Tuchbahnen drehen je Clip mit dem Oberarm. Kein Stoff hängt mit Gewichten am Arm selbst, sonst schrumpft er | Nur für Figuren mit Umhang: Ohne die Gelenke `umhang_N` bricht der Bau ab. Sonst `LANES`, `liftOf` anpassen, `withCape` vor `bindFigure` aufrufen |
 | `density.test.ts` | hält die Grenze fest | Zahlen anpassen |
 
 `rock.ts`, `griff.ts` und `loeschen.ts` gehören zu Reginas eigener Bewegung und nicht zum Stil.
@@ -64,6 +64,8 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
 
 Bausteine nur ergänzen. Nach jeder Änderung Vita und Regina neu bauen und vergleichen.
+
+**Mit eigenem `index.ts` ist die Figur ein eigenes Asset.** `npm run figur` bricht dann mit `figure.own-asset` ab und überschreibt nichts, gebaut wird mit `npm run assets -- <id>`. Meldet die Prüfung `figure.import-stale`, trägst du den Sollwert aus der Meldung selbst in `inhalt/` oder `world3d/figuren/<id>.json` ein, denn der dort genannte Befehl läuft für sie nicht mehr. Danach `npm run spiel:figuren -- hauptspiel <id>`.
 
 ## Stofffamilien
 
@@ -103,7 +105,7 @@ Verdeckung, Abrieb, zweite UV und Tangente setzen die Bausteine.
 
 ## Grenzen
 
-Wie viele Dreiecke eine Figur haben darf, folgt aus ihrer Rolle: [Vertrag](vertrag/figur.md#dreiecke-und-rolle). Die Grenze ist fest, `density.ts` nennt nur die Rolle. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
+Wie viele Dreiecke eine Figur haben darf, folgt aus ihrer Rolle: [Vertrag](vertrag/figur.md#dreiecke-und-rolle). Die Grenze ist fest. Jede Figur im neuen Stil bekommt eine `density.ts` mit ihrer Rolle (bricht darüber den Bau ab) und einen Test nach Reginas Muster. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
 
 **Feine Fassung:** `index.ts` baut beide, `assets-src/<id>-fein/index.ts` ruft sie mit `"fein"` auf ([Vertrag](vertrag/figur.md#normale-und-feine-fassung)). Die Fassung nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche aus.
 
@@ -116,6 +118,7 @@ Aus `engine3d/`:
 | `npm run assets -- <id>` | baut eine Figur und nennt Dreiecke, Netze und Größe |
 | `npm run figurenraum` | Figur in Räumen, Haltungen und Stufen ansehen |
 | `npm run figurenvorschau -- <id>` | Form und Umriss in wenigen Sekunden als Bild, ohne Browser und Grafikkarte. `kopf`, `beine` und andere Ausschnitte, `--netz <name>` für einzelne Teile |
+| `npm run figurenbilder -- <id>` | feste Prüfansichten im Raumlicht als Bilder, ohne selbst zu klicken: ganz, von hinten, von beiden Seiten, halbnah, nah, Haar, neben Vita. `--raum`, `--bewegung`, `--zeiten`, alles mit `--help`. Braucht eine Grafikkarte |
 | `npm run check -- figuren` | Vertrag, Durchdringung, Gang und Breite |
 | `node --import ./tools/lib/alias.mjs --test assets-src/<id>/density.test.ts` | Grenze der Dreiecke |
 
