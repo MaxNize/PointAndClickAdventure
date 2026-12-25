@@ -59,6 +59,9 @@ export class FloorMotionNode extends Node<"vec4"> {
   /** 1, wo sich im Spiegelbild gerade etwas gegen seine Umgebung bewegt, also am Umriss einer Figur. Danach fällt es auf 0. */
   get stirred(): F { return this.image.z as F; }
 
+  /** Voriges Bild vergessen, nach einem Schnitt */
+  forget(): void { this.known.value = 0; }
+
   override updateBefore(frame: NodeFrame): undefined {
     const { renderer } = frame, run = (n: Node) => { (frame as unknown as { updateBeforeNode(n: Node): void }).updateBeforeNode(n); };
     if (!renderer) return;

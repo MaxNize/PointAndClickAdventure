@@ -26,7 +26,7 @@ test("FA-E-33: Der bewegte Umriss im Spiegelbild klingt nach. Jedes Bild liest d
   for (const i of [1, 2]) assert.equal(drawn[i]!.read, drawn[i - 1]!.into.texture);
 });
 
-test("FA-E-33: War der Spiegelboden aus dem Bild oder wechselt die Innenauflösung, gilt kein alter Umriss mehr", () => {
+test("FA-E-33: War der Spiegelboden aus dem Bild, wechselt die Innenauflösung oder kam ein Schnitt, gilt kein alter Umriss mehr", () => {
   const { node, ground, drawn, plain, renderTarget, frame } = fixture();
   frame(); frame();
   ground.on.value = 0;
@@ -36,7 +36,9 @@ test("FA-E-33: War der Spiegelboden aus dem Bild oder wechselt die Innenauflösu
   frame(); frame();
   renderTarget.setSize(16, 12);
   frame(); frame();
-  assert.deepEqual(drawn.map((d) => d.known), [0, 1, 0, 1, 0, 1]);
+  node.forget();
+  frame(); frame();
+  assert.deepEqual(drawn.map((d) => d.known), [0, 1, 0, 1, 0, 1, 0, 1]);
   assert.deepEqual([drawn.at(-1)!.into.width, drawn.at(-1)!.into.height], [16, 12]);
 });
 
