@@ -1,0 +1,54 @@
+// Licht an der Zimmertür: der Spalt darunter, der Keil auf den Dielen und der helle Gang dahinter. Es sind leuchtende Flächen mit
+// einem gemeinsamen Material, keine Lampen: Eine neue Lampe baute alle Programme des Raums neu. Raumlokale Meter.
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, Group, MathUtils, Mesh, MeshBasicNodeMaterial } from "three/webgpu";
+import { ARRIVAL } from "./score.ts";
+
+const GOLD = new Color("#ffb45a"), HALF = 0.5, STRIP = 0.011;
+type Corner = readonly [x: number, y: number, z: number, light: number];
+/** Viereck aus vier Ecken im Kreis, `light` 0 bis 1 */
+function quad(corners: readonly Corner[]): BufferGeometry {
+  const g = new BufferGeometry(), order = [0, 1, 2, 0, 2, 3];
+  g.setAttribute("position", new BufferAttribute(new Float32Array(order.flatMap((i) => corners[i]!.slice(0, 3))), 3));
+  g.setAttribute("color", new BufferAttribute(new Float32Array(order.flatMap((i) => { const s = corners[i]![3]; return [GOLD.r * s, GOLD.g * s, GOLD.b * s]; })), 3));
+  // Ohne Normalen rauscht die Verdeckung auf den Flächen.
+  g.computeVertexNormals();
+  return g;
+}
+const flat = (x0: number, x1: number, y: number, z: number) => quad([[x0, y - STRIP / 2, z, 1], [x1, y - STRIP / 2, z, 1], [x1, y + STRIP / 2, z, 1], [x0, y + STRIP / 2, z, 1]]);
+
+export function createDoorLight() {
+  const group = new Group(), door = ARRIVAL.door, materials: MeshBasicNodeMaterial[] = [];
+  const add = (geometry: BufferGeometry, over = true) => {
+    const material = new MeshBasicNodeMaterial({ vertexColors: true, side: DoubleSide, transparent: over, depthWrite: !over, ...(over && { blending: AdditiveBlending }) }), mesh = new Mesh(geometry, material);
+    material.name = "tuerlicht";
+    materials.push(material);
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    return { mesh, set: (level: number) => { material.color.setScalar(level); mesh.visible = level > 1e-3; } };
+  };
+  // Der Spalt in drei Stücken: Dazwischen stehen die Füße der beiden, die draußen warten.
+  const strips = [0, 1, 2].map(() => add(flat(0, 1, 0.012, 0)));
+  const spill = add(quad([[door - HALF, 0.006, 0.03, 0.5], [door + HALF, 0.006, 0.03, 0.5], [door + HALF * 1.25, 0.006, 0.55, 0], [door - HALF * 1.25, 0.006, 0.55, 0]]));
+  const wedge = add(quad([[0, 0.008, 0, 1], [-1, 0.008, 0, 1], [-1.9, 0.008, 3.6, 0], [0.25, 0.008, 3.6, 0]]));
+  const hall = add(quad([[door - 1.5, 0, 0, 0.55], [door + 1.5, 0, 0, 0.55], [door + 1.5, 2.6, 0, 1], [door - 1.5, 2.6, 0, 1]]), false);
+  hall.mesh.position.z = -2.4;
+  const planks = add(quad([[door - 1.5, 0.01, -0.06, 0.32], [door + 1.5, 0.01, -0.06, 0.32], [door + 1.5, 0.01, -2.4, 0.5], [door - 1.5, 0.01, -2.4, 0.5]]), false);
+  // Die Angel sitzt links, das Licht fällt also zuerst rechts herein.
+  wedge.mesh.position.set(door + HALF, 0, 0.02);
+  return {
+    group,
+    /** `level`: Helligkeit im Verhältnis zur Belichtung, `open`: Tür 0 bis 1, `feet`: 0 niemand davor, 1 zwei stehen im Spalt, `night`: 1 dunkles Zimmer */
+    set({ level, open, feet, night }: { level: number; open: number; feet: number; night: number }) {
+      const [from, to] = [door - HALF, door + HALF], shut = 1 - MathUtils.smoothstep(open, 0, 0.35);
+      // Die Schatten kommen von rechts, erst einer, dann der andere.
+      const a = MathUtils.lerp(to, door - 0.17, MathUtils.smoothstep(feet, 0, 0.7)), b = MathUtils.lerp(to, door + 0.2, MathUtils.smoothstep(feet, 0.35, 1));
+      const cuts = [from, a - 0.07, Math.min(to, a + 0.07), b - 0.08, Math.min(to, b + 0.08), to];
+      strips.forEach((s, i) => { const [x0, x1] = [cuts[i * 2]!, Math.max(cuts[i * 2]! + 1e-4, cuts[i * 2 + 1]!)]; s.mesh.position.x = x0; s.mesh.position.z = 0.045; s.mesh.scale.x = x1 - x0; s.set(level * 1.5 * shut); });
+      spill.set(level * 0.16 * shut * night);
+      wedge.mesh.scale.x = Math.max(0.02, open);
+      wedge.set(level * 0.5 * MathUtils.smoothstep(open, 0, 0.5) * night);
+      for (const behind of [hall, planks]) behind.set(level * 1.1 * MathUtils.smoothstep(open, 0, 0.1));
+    },
+    dispose() { group.removeFromParent(); for (const m of materials) m.dispose(); group.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); }); },
+  };
+}

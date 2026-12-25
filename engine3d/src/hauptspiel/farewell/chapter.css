@@ -1,0 +1,10 @@
+/* Kapitelname über dem letzten Bild der Mutter. Die Linie liegt auf derselben Höhe wie im Titel und unter dem Zitat (LINE in opening/ride.ts). */
+/* Letzter Blick und Ankunft: nur Bild und Sprechblasen */
+:root[data-farewell] main.game3d :is(.toolbar, .help-button, .inventory) { visibility: hidden; }
+.chapter { position: fixed; inset: 0; z-index: 30; pointer-events: none; color: #f8e6c8; text-align: center; font-family: Georgia, "Times New Roman", serif; }
+.chapter::before { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 0.5) 45%, rgb(0 0 0 / 0.72)); }
+.chapter__line { position: absolute; top: 74.5%; left: 50%; width: calc(60% * var(--share, 0)); height: 2px; translate: -50% -50%; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #ffcf8a 12%, #fff0cf 50%, #ffcf8a 88%, transparent); box-shadow: 0 0 14px 1px #ffb45c88, 0 0 60px 6px #ff9c4a33; }
+.chapter p { position: absolute; left: 0; right: 0; margin: 0; text-shadow: 0 0 24px #1a1024, 0 1px 3px #0d0815; }
+.chapter__stage { bottom: calc(25.5% + 0.35em); font-size: max(26px, calc(3.1 * var(--vw))); padding-left: 0.42em; letter-spacing: 0.42em; }
+.chapter__name { top: calc(74.5% + 0.55em); font-size: max(17px, calc(1.75 * var(--vw))); letter-spacing: 0.08em; }
