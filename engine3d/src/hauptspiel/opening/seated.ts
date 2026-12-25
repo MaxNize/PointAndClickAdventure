@@ -1,6 +1,6 @@
 // Cura am Steuer und Vita hinter ihr, solange das Gefährt läuft. Es sind Abzüge der echten Figuren mit deren Material, also
 // ohne neue Programme. Jedes Bild übernehmen sie die Ruhebewegung ihres Vorbilds und beugen sich dann in den Sitz.
-import { BufferGeometry, MathUtils, type Object3D, type SkinnedMesh } from "three/webgpu";
+import { BufferGeometry, MathUtils, Vector4, type Object3D, type SkinnedMesh } from "three/webgpu";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import type { FigureNight } from "../../materials/night.ts";
 
@@ -14,6 +14,14 @@ const LOWER_LEG = /^shin_/, GONE = 0.02;
 const LEFT_OUT = /^(umhang|prop)/;
 /** Stufe des Figurenlichts (materials/night.ts, `known`). Hinter der Scheibe zeichnet die mittlere am besten: fast schwarz, mit warmem Saum vor dem hellen Abend. */
 const BEHIND_GLASS = 1;
+/**
+ * Lichtsaum im Gegenlicht (`edge` in night.ts): Farbe mal rgb, Schärfe mal w. Mit dem Saum der Stufe hatten Gesicht, Hals und Bluse
+ * die Farbe des Himmels, und Cura sah hohl aus. Er ist hier schmaler, oranger und dunkler als der Himmel. Am Gesicht ist er am
+ * schärfsten, sonst löst sich das Profil auf. Am Haar bleibt ein Hauch: Aus hellen Strähnen macht die Bewegungsunschärfe ein Punktraster.
+ */
+export const EDGE = new Vector4(1, 0.6, 0.38, 3), EDGES: Readonly<Record<string, Vector4>> = { gesicht: new Vector4(1, 0.6, 0.38, 6), haar: new Vector4(0.25, 0.15, 0.1, 3) };
+/** Das Leuchtband am Schultertuch. Bei der Belichtung der Fahrt wird es weiß und steht als Loch in der Silhouette. */
+const TOO_BRIGHT = /^stoff-leuchtend-dunkel$/;
 const HEAD = { rate: 0.9, nod: 1.6 };
 
 export type Seated = { root: Object3D; update(time: number): void };
@@ -39,7 +47,7 @@ export function seat(source: Object3D, seat: Object3D, reach: number): Seated {
   root.traverse((o) => { own.push(o); o.frustumCulled = false; });
   source.traverse((o) => { from.push(o); });
   // `clone` schreibt die Angaben je Netz als JSON ab. Aus der Farbe der Seele wird dabei eine Zahl, und die Gesichter leuchten hellblau.
-  own.forEach((o, i) => { const { userData } = from[i]!, figure = userData.figure as Partial<FigureNight> | undefined; o.userData = figure ? { ...userData, figure: { ...figure, known: BEHIND_GLASS } } : userData; });
+  own.forEach((o, i) => { const { userData } = from[i]!, figure = userData.figure as Partial<FigureNight> | undefined; o.userData = figure ? { ...userData, figure: { ...figure, known: BEHIND_GLASS, edge: EDGES[o.name] ?? EDGE } } : userData; if (TOO_BRIGHT.test(o.name)) o.visible = false; });
   for (const o of own) if ((o as SkinnedMesh).isSkinnedMesh) trim(o as SkinnedMesh);
   root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.visible = true;
   const bones = own.map((o, i) => [o, from[i]!] as const).filter(([o]) => (o as { isBone?: boolean }).isBone), hips = bones.find(([o]) => o.name === "hips")?.[0];

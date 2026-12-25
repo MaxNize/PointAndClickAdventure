@@ -11,7 +11,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/index.ts` | Ablauf: Titel, Gefährt, Kamera, Übergabe |
 | `opening/steer.ts` | Zeit, Überspringen, „Bewegung verringern“, Blick zur Maus |
 | `opening/card.ts` | Zitat, Linie, Ortsschild, Hinweis und Blende über dem Bild |
-| `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren. Sie behalten deren `userData`, sonst rechnet das Figurenlicht falsche Farben. Nur ihre Stufe (`known`) ist die mittlere: hinter der Scheibe fast schwarz mit warmem Saum. Umhang und Korb fehlen im Sitzen, gerafft lägen sie als heller Stoff im Schoß. Die Unterschenkel schrumpfen ins Knie, sonst hingen die Füße unter dem Rumpf |
+| `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren. Sie behalten deren `userData`, sonst rechnet das Figurenlicht falsche Farben. Nur ihre Stufe (`known`) ist die mittlere: hinter der Scheibe fast schwarz. Ihr Lichtsaum (`EDGE`, `EDGES`) ist schmaler und dunkler als der Himmel, sonst sähen Gesicht, Hals und Bluse davor aus wie ein Loch. Umhang und Korb fehlen im Sitzen, gerafft lägen sie als heller Stoff im Schoß. Auch das Leuchtband am Schultertuch fehlt, es wäre bei dieser Belichtung weiß. Die Unterschenkel schrumpfen ins Knie, sonst hingen die Füße unter dem Rumpf |
 | `opening/tread.ts` | Stoß im Bild, wenn ein Fuß nahe der Linse aufsetzt |
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
 | `farewell/` | Abschied, Kapitelname, Ankunft im Zimmer, siehe unten |

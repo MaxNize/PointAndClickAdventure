@@ -1,9 +1,10 @@
 // Cura und Vita im Gefährt: Nichts von ihnen hängt unter dem Rumpf, und sie behalten das Licht ihrer Vorbilder.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import { Bone, BufferAttribute, BufferGeometry, Color, Group, Mesh, Skeleton, SkinnedMesh, Vector3 } from "three/webgpu";
 import { belly, SEATS } from "../../../assets-src/gefaehrt/masse.ts";
-import { seat } from "./seated.ts";
+import { EDGE, EDGES, seat } from "./seated.ts";
 
 /** Knochen einer Figur von 1,5 m, dazu ein Netz mit den Angaben, die das Figurenlicht liest */
 function figure() {
@@ -54,4 +55,22 @@ test("FA-E-40: Im Sitzen fehlen Umhang und Korb, die Bluse und das Vorbild bleib
   assert.deepEqual([...own!.geometry.index!.array], [0, 1, 2, 9, 10, 11]);
   assert.equal(own!.geometry.attributes.position, g.attributes.position, "dieselben Ecken, kein zweiter Speicher");
   assert.equal(mesh.geometry.index!.count, 12);
+});
+
+test("FA-E-40: Im Gefährt ist der Lichtsaum schmal, warm und dunkler als der Himmel, auf dem Platz bleibt er der der Stufe", () => {
+  const { rim, rimSharp, rimCap } = JSON.parse(fs.readFileSync(new URL("../../../world3d/figurenlook/stufen.json", import.meta.url), "utf8")).stages.angesprochen;
+  assert.ok(rim > 0, "ohne Saum bliebe nur ein schwarzer Umriss");
+  for (const [name, { x: r, y: g, z: b, w }] of Object.entries({ ...EDGES, rest: EDGE })) {
+    assert.ok(r > g && g > b, `${name}: warm`);
+    // Mit 0,8 lag er auf der Helligkeit des Himmels, und ein Sechstel davon reichte bis zur Mitte der Fläche
+    assert.ok(rimCap * (0.2126 * r + 0.7152 * g + 0.0722 * b) < 0.6, `${name}: dunkler als der Himmel`);
+    assert.ok(0.5 ** (rimSharp * w) < 0.01, `${name}: schon 60° zur Kamera ist er weg`);
+  }
+  const { root, mesh } = figure(), face = mesh.clone(), hair = mesh.clone(), band = mesh.clone();
+  face.name = "gesicht"; hair.name = "haar"; band.name = "stoff-leuchtend-dunkel";
+  for (const m of [face, hair, band]) { m.userData = mesh.userData; root.add(m); }
+  const own = seat(root, new Group(), 14).root, edge = (name: string) => own.getObjectByName(name)!.userData.figure.edge;
+  assert.equal(edge("gesicht"), EDGES.gesicht); assert.equal(edge("haar"), EDGES.haar); assert.equal(edge("stoff-leuchtend-dunkel"), EDGE);
+  assert.equal(mesh.userData.figure.edge, undefined);
+  assert.deepEqual([own.getObjectByName("stoff-leuchtend-dunkel")!.visible, own.getObjectByName("gesicht")!.visible, band.visible], [false, true, true]);
 });
