@@ -32,17 +32,18 @@ export function surface(ground: BufferGeometry): (x: number, z: number) => numbe
 }
 /** Tiefer (m) unter dem Boden sieht niemand mehr etwas. */
 const SUNK = 0.001;
+const above = (p: ArrayLike<number>, height: (x: number, z: number) => number) => (at: number) => p[at + 1]! > height(p[at]!, p[at + 2]!) - SUNK;
 
 /** Fester Teil der Kulisse. `soil`: Boden, in dem er steckt */
 export type Source = { geometry: BufferGeometry; soil?: BufferGeometry };
+const cornersOf = (g: BufferGeometry): ArrayLike<number> => g.index?.array ?? Uint32Array.from({ length: g.attributes.position!.count }, (_, i) => i);
 /** Ecken (je drei ein Dreieck), die übrig bleiben */
 export function visible({ geometry, soil }: Source): Uint32Array {
-  const p = geometry.attributes.position!.array, index = geometry.index?.array, count = index?.length ?? p.length / 3, kept = new Uint32Array(count), height = soil && surface(soil);
-  const out = (at: number) => p[at + 1]! > height!(p[at]!, p[at + 2]!) - SUNK;
+  const p = geometry.attributes.position!.array, all = cornersOf(geometry), kept = new Uint32Array(all.length), out = soil ? above(p, surface(soil)) : () => true;
   let n = 0;
-  for (let i = 0; i < count; i += 3) {
-    const a = index ? index[i]! : i, b = index ? index[i + 1]! : i + 1, c = index ? index[i + 2]! : i + 2;
-    if (!faces(p, a * 3, b * 3, c * 3, EYES) || (height && !out(a * 3) && !out(b * 3) && !out(c * 3))) continue;
+  for (let i = 0; i < all.length; i += 3) {
+    const a = all[i]!, b = all[i + 1]!, c = all[i + 2]!;
+    if (!faces(p, a * 3, b * 3, c * 3, EYES) || !(out(a * 3) || out(b * 3) || out(c * 3))) continue;
     kept[n] = a; kept[n + 1] = b; kept[n + 2] = c; n += 3;
   }
   return kept.subarray(0, n);
