@@ -25,10 +25,10 @@ export function hiddenOf(name: SourceName): (triangle: number) => boolean {
 /** Ein vereinfachtes Teil: gebliebene Punkte der Quelle und Dreiecke darauf. */
 export type Slim = { part: SourcePart; /** Nummern in der Quelle */ keep: Uint32Array; index: Uint32Array; error: number };
 
-export async function slim(source: Source, net: Net): Promise<Slim[]> {
+export async function slim(source: Source, net: Net, hide = hiddenOf): Promise<Slim[]> {
   const pose = poser(source), poses = candidates(source).map((m) => pose(m)), out: Slim[] = [];
   for (const [name, limit] of Object.entries(net.parts) as [SourceName, Limit][]) {
-    const part = source.parts.get(name)!, fit = distinct(part, poses, MAX_POSES + 1), hidden = hiddenOf(name), sizes = net.small && pieceSizes(part), parts: number[] = [];
+    const part = source.parts.get(name)!, fit = distinct(part, poses, MAX_POSES + 1), hidden = hide(name), sizes = net.small && pieceSizes(part), parts: number[] = [];
     const runs: [Limit, (t: number) => boolean][] = sizes ? [[limit, (t) => sizes[t] > SMALL], [net.small!, (t) => sizes[t] <= SMALL]] : [[limit, () => true]];
     let error = 0;
     for (const [{ mm, normal, color }, mine] of runs) {
