@@ -10,8 +10,9 @@ import { longerNeck } from "./regrip.ts";
 import { sculpted, SEAMS, SPLIT } from "./sculpt.ts";
 import { sewSkirt } from "./skirt.ts";
 import { seamsOn } from "../kit/figur/seams.ts";
+import { buildLoop } from "./belt.ts";
 import { trainTrim } from "./train.ts";
-import type { FreshPart } from "../kit/figur/shape.ts";
+import type { FreshPart, RGB } from "../kit/figur/shape.ts";
 
 /** Netze der Vorlage. Der Strumpf ist ein eigener Stoff, Falten brauchen feinere Grenzen beim Vereinfachen. */
 const netsFor = ({ mm }: Density): Net[] => NETS.flatMap((net): Net[] => {
@@ -33,11 +34,12 @@ export function partsOf(original: Source, density: Density): Map<SourceName, Fre
   const skirt = sewSkirt(old("rock"), old("rock-hell"), density.skirt);
   add("naht", seamsOn(parts.get("korsett")!, { name: "naht", turns: SEAMS, low: 1.024, high: 1.166 })); add("spitze", trainTrim(parts.get("schleppe")!, skirt["rock-hell"], density.train));
   add("haar", growHair(old("haar"), density.hair)); add("haut", shapeHands(original, old("haut"))); add("rock", skirt.rock); add("rock-hell", skirt["rock-hell"]);
+  add("schlaufe", buildLoop([...old("leder").color.subarray(0, 3)] as unknown as RGB, original.bones.findIndex((b) => b.name === "hips")));
   for (const [name, part] of parts) parts.set(name, longerNeck(original, part));
   return parts;
 }
 export async function shapeVita(original: Source, detail: Detail): Promise<Shaped> {
-  const density = DENSITY[detail], parts = partsOf(original, density), source = { ...original, parts }, made: Shaped["nets"] = [], ready: Record<string, string[]> = { haar: ["haar"], "stoff-dunkel": ["rock"], "stoff-hell": ["rock-hell", "naht", "spitze"] };
+  const density = DENSITY[detail], parts = partsOf(original, density), source = { ...original, parts }, made: Shaped["nets"] = [], ready: Record<string, string[]> = { haar: ["haar"], "stoff-dunkel": ["rock"], "stoff-hell": ["rock-hell", "naht", "spitze"], "leder-hell": ["schlaufe"] };
   for (const net of netsFor(density)) {
     const own = ready[net.name] ?? [], rest = Object.fromEntries(Object.entries(net.parts).filter(([n]) => !own.includes(n)));
     made.push({ net, slims: [...(await slim(source, { ...net, parts: rest }, hide)), ...own.map((n) => whole(parts.get(n as SourceName)!))] });

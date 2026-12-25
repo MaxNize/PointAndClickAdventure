@@ -12,6 +12,7 @@ import { UNSHADED } from "./parts.ts";
 import { readSource } from "./source.ts";
 import { BUILD, DENSITY } from "./detail.ts";
 import { shapeVita } from "./shape.ts";
+import { addBelt } from "./belt.ts";
 import { regrip } from "./regrip.ts";
 import { wearOf } from "../kit/figur/seams.ts";
 
@@ -36,6 +37,7 @@ export default defineAsset({
     const figure = bindFigure(kit, original, made);
     figure.traverse((o) => { const stoff = FABRICS[o.name]; if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, original.bones, 1.7);
+    addBelt(kit, original.bones);
     return figure;
   },
   clips: () => clips,

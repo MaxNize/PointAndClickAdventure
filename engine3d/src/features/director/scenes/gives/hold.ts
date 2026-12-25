@@ -57,10 +57,11 @@ export function createArms(root: Object3D) {
 }
 export type Arms = ReturnType<typeof createArms>;
 
-/** Was an `prop_r` hängt, bleibt an der Hüfte, solange die Hand etwas anderes greift: Vita hängt ihren Kolben an den Gürtel. */
+/** Was an `prop_r` hängt, bleibt an der Hüfte, solange die Hand etwas anderes greift: Vita hängt ihren Kolben an den Gürtel, in die Schlaufe bei `anchor:guertel`. Ohne diesen Anker hängt es dort, wo die Bindehaltung es hält. */
 export function createBelt(root: Object3D) {
   const prop = root.getObjectByName("prop_r"), hips = root.getObjectByName("hips");
   if (!prop?.parent || !hips) return { before() {}, after() {} };
+  const loop = hips.children.find((o) => (o.userData.name ?? o.name) === "anchor:guertel");
   const { parent } = prop, rest = { at: prop.position.clone(), turn: prop.quaternion.clone() }, place = { at: new Vector3(), turn: new Quaternion() }, now = { at: new Vector3(), turn: new Quaternion() }, base = new Quaternion();
   let hung = false;
   /** Lage im Bezug der Hüfte */
@@ -71,10 +72,11 @@ export function createBelt(root: Object3D) {
       if (share <= 0) { hung = false; return; }
       measure(now);
       if (hung) return;
+      hung = true;
+      if (loop) { place.at.copy(loop.position); place.turn.copy(loop.quaternion); return; }
       // Am Gürtel hängt er immer gleich, wie die Bindehaltung ihn in die Hand legt, egal in welchem Clip sie zugreift.
       prop.position.copy(rest.at); prop.quaternion.copy(rest.turn);
       measure(place);
-      hung = true;
     },
     /** Nach dem Greifen: hängt ihn dorthin zurück, mit `share` unter 1 kommt er weich wieder in die Hand */
     after(share: number) {

@@ -82,6 +82,7 @@ Welche Werte zu den Stufen gehören, steht für alle Figuren gemeinsam in `world
 |---|---|
 | `anchor:griff-l`, `anchor:griff-r` | Handflächen |
 | `anchor:blick` | Augenhöhe, für Blick und Augenpunkte |
+| `anchor:guertel` | Freiwillig, an der Hüfte: Lage dessen, was an `prop_r` hängt, solange die rechte Hand etwas anderes greift. Ohne ihn bleibt es, wo die Bindehaltung es hält |
 | `anchor:sprechblase` | Ort der Sprechblase |
 
 ## Clips im Raum
