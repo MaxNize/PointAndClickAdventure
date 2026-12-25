@@ -49,6 +49,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `items.empty`, `items.draw-failed` | Bild eines Gegenstands lässt sich nicht zeichnen |
 | `gfx.filter-changed`, `gfx.filter-failed`, `gfx.switch-failed`, `shadow.cache-off`, `ui.warm-up-failed`, `warmup.failed` | Teil der Grafik schaltet nicht um, fällt aus oder ließ sich nicht vorbereiten und stockt beim ersten Zeigen |
 | `app.root-missing`, `title.opening-failed`, `feature.invalid` | Teil der Seite startet nicht |
+| `feature.room-failed`, `feature.leave-failed`, `feature.room-twice` | Ein Paket scheitert an einem Raum, der Raum läuft ohne es. Oder es gibt ihn nicht sauber her, dann hält es ihn vielleicht im Speicher fest. Oder derselbe Raum ist zweimal angemeldet (`src/world/runFeatures.ts`) |
 
 ## Nur in der Demo
 
