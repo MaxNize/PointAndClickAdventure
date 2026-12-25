@@ -4,7 +4,7 @@ import type { DataTexture } from "three/webgpu";
 import type { Walker } from "../../../world/walk/walker.ts";
 import { PATH_Z } from "../plan.ts";
 import { tiled } from "./crumb.ts";
-import { addDome, addNoise, BRIGHT, field, raking, relief } from "./fields.ts";
+import { addDome, addNoise, BRIGHT, field, raking, relief, texel } from "./fields.ts";
 
 export const LANE = { x: -47, z: PATH_Z - 1.57, width: 50.2, depth: 3.14, w: 4096, h: 256 } as const;
 export type Print = { x: number; z: number; /** Sekunde, in der er entsteht */ at: number };
@@ -33,7 +33,7 @@ export function printMap(prints: readonly Print[], end: number): DataTexture {
     }
   }
   const light = raking(ground, 0.003), low = relief(ground, 6, 0.045);
-  for (let i = 0; i < w * h; i++) data.set([(light[i]! / BRIGHT) * 255, low[i]! * 255, Math.min(1, clock[i]! / end) * 255, edge[i]! * 255], i * 4);
+  for (let i = 0; i < w * h; i++) texel(data, i, (light[i]! / BRIGHT) * 255, low[i]! * 255, Math.min(1, clock[i]! / end) * 255, edge[i]! * 255);
   const map = tiled(data, w, h, false);
   return map;
 }

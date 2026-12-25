@@ -1,7 +1,7 @@
 // Krume: 2,56 m Erde und Kies, kachelbar, 2,5 mm je Punkt. Das Streiflicht der tiefen Sonne ist samt Schatten jedes Steinchens
 // eingerechnet, weil die Sonne über dem Vorplatz stillsteht. Rot Licht (geteilt durch BRIGHT), Grün Ton, Blau Lage, Alpha Kiesel.
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat } from "three/webgpu";
-import { addDome, addNoise, BRIGHT, dice, field, raking, relief } from "./fields.ts";
+import { addDome, addNoise, BRIGHT, dice, field, raking, relief, texel } from "./fields.ts";
 
 export const CRUMB = 2.56;
 const SIZE = 1024;
@@ -24,7 +24,7 @@ export function crumbMap(): DataTexture {
   for (const n of [7, 23, 61]) addNoise(tone, n, n, 0.2, n + 5);
   for (let i = 0; i < SIZE * SIZE; i++) {
     const stone = Math.min(1, stones.v[i]! / 0.003);
-    data.set([(light[i]! / BRIGHT) * 255, Math.min(1, Math.max(0, 0.5 + tone.v[i]! + stone * 0.22)) * 255, low[i]! * 255, stone * 255], i * 4);
+    texel(data, i, (light[i]! / BRIGHT) * 255, Math.min(1, Math.max(0, 0.5 + tone.v[i]! + stone * 0.22)) * 255, low[i]! * 255, stone * 255);
   }
   return tiled(data, SIZE, SIZE, true);
 }
