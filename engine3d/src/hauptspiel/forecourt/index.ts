@@ -14,6 +14,7 @@ import { createBelly, GROUND } from "./belly.ts";
 import { createCraft } from "./craft.ts";
 import { duskOn } from "./figures.ts";
 import { createGrass } from "./grass.ts";
+import { bounceOn } from "./hands.ts";
 import { landMaterial } from "./land.ts";
 import { cloudMap, groundMap } from "./maps.ts";
 import { FAR, PATH_Z, SUN } from "./plan.ts";
@@ -63,7 +64,7 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
   const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade((ctx.renderer as { backend?: { isWebGLBackend?: boolean } }).backend?.isWebGLBackend === true);
   const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap(), courses: courseMap() }, soil = createSoil(air, maps);
   const material = landMaterial(air, shade, soil, createWall(air, maps.courses, maps), createCraft(air, soil, maps.courses), maps.face), grass = createGrass(air, shade, ground), scenery = createScenery(material), sky = new Mesh(dome(), material), spires = createSpires(material), meshes = [...scenery.meshes, sky, spires.mesh];
-  const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color(), hull = room.node("pivot:gefaehrt-rumpf");
+  const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color(), hull = room.node("pivot:gefaehrt-rumpf"), box = room.given.get("box");
   let time = 0, far = NEAR_FAR;
   sky.frustumCulled = false;
   if (hull) coarseShadow(hull, hull.name);
@@ -73,7 +74,11 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
   let undo: (() => void) | undefined;
   ctx.scene.onBeforeRender = (...args) => {
     undo?.();
-    undo = stage.active.id === ROOM ? duskOn(stage.lights("shared"), scene.open) : undefined;
+    undo = undefined;
+    if (stage.active.id === ROOM) {
+      const day = duskOn(stage.lights("shared"), scene.open), near = bounceOn(camera, box, stage.lights("shared"), light.fill);
+      undo = () => { near?.(); day(); };
+    }
     // Verdeckung rechnet auch den Himmel als Fläche und nähme ihm das Licht.
     if (undo) { controls.aoStrength.value = 0; controls.vignette.value = 0.3; }
     if (args[2] === camera) scenery.look(camera);
