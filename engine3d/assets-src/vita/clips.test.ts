@@ -1,8 +1,9 @@
 // Vitas Clips: Der Gang ist der Gang der Vorlage mit stehenden Füßen, `klatschen` und `reach` schließen an seine Haltungen an.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AnimationMixer, Quaternion, Vector3, type AnimationClip } from "three";
+import { AnimationMixer, Matrix4, Quaternion, Vector3, type AnimationClip } from "three";
 import { measureSteps, type Figure } from "../../tools/check/figure.ts";
+import { boxAt, SECONDS, STAND } from "../nachttisch/ablegen.ts";
 import { CLAP, demoClips } from "./clips.ts";
 import { plantWalk } from "../kit/import/gait.ts";
 import { bend, poser } from "./pose.ts";
@@ -52,7 +53,7 @@ test("FA-E-35: Die übrigen Clips sind die Spuren der Vorlage, nur der Trank ste
   assert.ok(tilt(get("idle", source.clips), 0) > 7, "in der Quelle steht er schräg");
   for (const name of ["idle", "talk", "reach"]) for (let t = 0; t < get(name).duration; t += 0.31) assert.ok(tilt(get(name), t) < 1, `${name} bei ${t.toFixed(2)} s: ${tilt(get(name), t).toFixed(1)}°`);
   for (const name of ["winken", "jubeln", "klatschen"]) for (const t of [0, get(name).duration]) assert.ok(tilt(get(name), t) < 1, `${name} bei ${t} s`);
-  assert.deepEqual(clips.map((c) => c.name), [...source.clips.map((c) => c.name), "klatschen"]);
+  assert.deepEqual(clips.map((c) => c.name), [...source.clips.map((c) => c.name), "klatschen", "box-ablegen"]);
 });
 
 /** Weltlage von Gelenken in einem Clip */
@@ -88,4 +89,15 @@ test("FA-E-35: klatschen: Bei jedem Schlag liegt die freie Hand auf dem Handrüc
   const pose = poser({ ...source, clips: [clip] }), gap = (t: number) => { const at = pose({ clip: "klatschen", at: t / clip.duration }), a = bend(l, at), b = bend(r, at); let best = Infinity; for (let i = 0; i < a.length; i += 3) for (let j = 0; j < b.length; j += 3) best = Math.min(best, Math.hypot(a[i] - b[j], a[i + 1] - b[j + 1], a[i + 2] - b[j + 2])); return best * 1000; };
   for (let k = 0; k < CLAP.count; k++) { const t = CLAP.first + k * CLAP.beat, touch = gap(t), away = gap(t - CLAP.beat * 0.45); assert.ok(touch < 5, `Schlag bei ${t.toFixed(2)} s: ${touch.toFixed(1)} mm Abstand`); assert.ok(away > 25, `vor ${t.toFixed(2)} s nur ${away.toFixed(1)} mm weg`); }
   for (const t of [0.6, 0.9, 1.5]) { const [liquid] = place(clip, t, ["liquid"]); assert.ok(new Vector3(0, 1, 0).applyQuaternion(liquid.turn).y > 0.9998); }
+});
+
+test("FA-E-35: box-ablegen: beginnt mit der Box in den Händen, endet im Stand, und beide Hände erreichen Box und Schublade", () => {
+  const clip = clips.find((c) => c.name === "box-ablegen")!, pose = poser({ ...source, clips }), spots = (name: string, at: number, joint: string) => { const m = pose({ clip: name, at }), i = source.bones.findIndex((b) => b.name === joint) * 16, bind = source.inverses[i / 16]!.clone().invert().elements; return new Vector3(bind[12], bind[13], bind[14]).applyMatrix4(new Matrix4().fromArray(m, i)); };
+  assert.ok(Math.abs(clip.duration - SECONDS) < 2e-3);
+  for (const joint of ["hips", "head", "foot_l", "foot_r", "hand_l"]) assert.ok(spots("box-ablegen", 1, joint).distanceTo(spots("idle", 0, joint)) < 0.004, `Ende ${joint}`);
+  // Solange die Box in ihren Händen ist, bleiben beide Handgelenke gleich weit von ihr entfernt
+  for (const t of [1, 4, 7, 9, 10]) for (const s of ["l", "r"] as const) {
+    const [x, y, z] = boxAt(t), wrist = spots("box-ablegen", t / clip.duration, `hand_${s}`), far = wrist.distanceTo(new Vector3(STAND.x - x, y + 0.05, STAND.z - z));
+    assert.ok(far > 0.085 && far < 0.135, `${s} bei ${t} s: ${far.toFixed(3)}`);
+  }
 });

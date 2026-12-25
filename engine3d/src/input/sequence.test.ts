@@ -16,6 +16,7 @@ const flag = (name: string) => ({ type: "setFlag", flag: name }), into = (room: 
 const BEFORE: Record<string, object[]> = {
   "ankunft": [into("zimmer", "start")],
   "korridor-ankunft": [flag("zimmer.betreten"), flag("zimmer.gutta-draussen"), into("zimmer", "von-korridor"), into("korridor", "von-zimmer")],
+  "box-verstecken": [flag("zimmer.betreten"), flag("zimmer.gutta-draussen"), flag("tag.abend"), { type: "addItem", item: "box-der-mutter" }, into("zimmer", "von-korridor")],
   "erster-schnitt": [flag("vorplatz.box"), { type: "startCutscene", cutscene: "erster-schnitt" }],
   "splitter": [flag("pruefung.begonnen"), flag("pruefung.bestanden"), into("pruefungssaal", "von-korridor"), { type: "walkTo", x: 1190, y: 660 }, { type: "face", facing: "right" }, { type: "startCutscene", cutscene: "splitter" }],
 };

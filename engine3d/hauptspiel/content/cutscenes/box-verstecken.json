@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "box-verstecken",
+  "steps": [
+    { "type": "wait", "ms": 2600 },
+    { "type": "setFlag", "flag": "zimmer.abend" },
+    { "type": "wait", "ms": 12100 },
+    { "type": "removeItem", "item": "box-der-mutter" },
+    { "type": "wait", "ms": 3700 },
+    { "type": "say", "text": "Was war das?", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Nur etwas von zu Hause." },
+    { "type": "walkTo", "x": 620, "y": 350 },
+    { "type": "wait", "ms": 2600 }
+  ]
+}

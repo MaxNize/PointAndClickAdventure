@@ -1,13 +1,16 @@
 // Nachttisch zwischen den Betten, das einzige Möbel, das sich beide teilen. Links, bei Vita, ist noch Platz. Rechts steht Reginas
-// Tasse, aus der Schublade schaut ihr Papier. Ursprung: Mitte der Standfläche, die Wand liegt bei −Z.
+// Tasse. Die Schublade gehört Vita: Abends legt sie die Box ihrer Mutter hinein (ablegen.ts). Ursprung: Mitte der Standfläche, die Wand liegt bei −Z.
 import type { BufferGeometry } from "three";
 import { lyingBook, placeBook } from "../buecherstapel/book.ts";
 import { defineAsset } from "../kit/index.ts";
 import { panel, spindle, walnut } from "../kit/joinery.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
+import { drawerClip } from "./ablegen.ts";
 
-const W = 0.32, D = 0.33, TOP = 0.52, LEG = 0.034, OUT = 0.028;
+const W = 0.32, D = 0.33, TOP = 0.52, LEG = 0.034;
+/** Maße der geschlossenen Schublade: Breite und Höhe der Front, deren Mitte (y, z), Hinterkante und Oberseite des Bodens */
+export const DRAWER = { w: W - 2 * LEG - 0.005, h: 0.166, y: 0.4075, front: D / 2 - 0.004, back: -0.14, floor: 0.3392 } as const;
 const near = (d: number, r: number) => Math.max(0, 1 - Math.abs(d) / r);
 
 /** Platte mit runder Nase. Ringe vom Fuß früherer Lampen haben sich eingebrannt, keiner sitzt genau über dem anderen. */
@@ -32,22 +35,23 @@ function carcass(kit: Kit): BufferGeometry[] {
   }
   put(kit.board(W - LEG, 0.4, 0.012, { bevel: 0, rim: 0 }), [0, 0.29, -D / 2 + 0.01]);
   put(kit.refine(kit.board(W - 0.02, 0.014, D - 0.02, { bevel: 0.003 }), 0.05), [0, 0.123, 0]);
-  put(kit.board(W - 0.02, 0.014, D - 0.02, { bevel: 0.003 }), [0, 0.35, 0]);
+  put(kit.board(W - 0.02, 0.014, D - 0.02, { bevel: 0.003 }), [0, 0.3155, 0]);
   const wide = W / 2 - LEG, apron: V2[] = [[-wide, 0], [-wide, -0.045], [-0.07, -0.022], [-0.03, -0.034], [0, -0.038], [0.03, -0.034], [0.07, -0.022], [wide, -0.045], [wide, 0]];
   put(kit.uv(kit.extrude(apron, { depth: 0.014, bevel: 0.002, segments: 1, rim: 0 }), "grain", { along: "x" }), [0, 0.118, D / 2 - 0.02]);
   return out;
 }
 
-/** Schublade, einen Finger breit offen, darin Papier */
-function drawer(kit: Kit): { wood: BufferGeometry[]; brass: BufferGeometry[]; paper: BufferGeometry[] } {
-  const w = W - 2 * LEG - 0.005, h = 0.118, y = 0.425, z = D / 2 - 0.004 + OUT, { frame, field } = panel(kit, w - 0.036, h - 0.036, { deep: 0.006, grain: "x", step: 0.05, seed: "schublade" });
-  const front = kit.refine(kit.board(w, h, 0.016, { bevel: 0.003 }), 0.04), inner = [-1, 1].map((s) => kit.place(kit.board(0.009, h - 0.03, 0.2, { bevel: 0, rim: 0 }), { at: [s * (w / 2 - 0.012), y - 0.008, z - 0.11] }));
-  const wood = [kit.place(front, { at: [0, y, z] }), ...[frame, field].map((g) => kit.place(g, { at: [0, y, z + 0.0125] })), ...inner];
+/** Schublade, innen Platz für die Box der Mutter (22 × 14 × 17 cm, quer): Front, Seiten, Rückwand und ein Boden aus hellerem Holz */
+function drawer(kit: Kit): { wood: BufferGeometry[]; inside: BufferGeometry[]; brass: BufferGeometry[]; slit: BufferGeometry } {
+  const { w, h, y, front: z, back, floor } = DRAWER, { frame, field } = panel(kit, w - 0.036, h - 0.036, { deep: 0.006, grain: "x", step: 0.05, seed: "schublade" }), deep = z - 0.008 - back, mid = (z - 0.008 + back) / 2;
+  const front = kit.refine(kit.board(w, h, 0.016, { bevel: 0.003 }), 0.04), wood = [kit.place(front, { at: [0, y, z] }), ...[frame, field].map((g) => kit.place(g, { at: [0, y, z + 0.0125] }))];
+  const low = floor - 0.008, side = h - 0.022, plank = (sx: number, sy: number, sz: number, at: V3) => kit.place(kit.refine(kit.board(sx, sy, sz, { bevel: 0.0015, rim: 0 }), 0.03), { at });
+  const inside = [...[-1, 1].map((s) => plank(0.009, side, deep, [s * (w / 2 - 0.0055), low + side / 2, mid])), plank(w - 0.02, side - 0.008, 0.009, [0, low + side / 2, back + 0.0045]), plank(w - 0.018, 0.007, deep - 0.002, [0, floor - 0.0036, mid])];
   const plateShape: V2[] = [[-0.026, 0], [-0.017, -0.013], [0, -0.017], [0.017, -0.013], [0.026, 0], [0.017, 0.013], [0, 0.017], [-0.017, 0.013]];
   const ring = kit.circle(0.015, 18).map(([a, b]): V3 => [a, y - 0.016 + b, z + 0.0265 - b * 0.18]);
   const brass = [kit.place(kit.extrude(plateShape, { depth: 0.003, bevel: 0.001, segments: 1, rim: 0 }), { at: [0, y, z + 0.0125] }), kit.place(kit.lathe([[0, 0], [0.006, 0], [0.004, 0.006], [0.0065, 0.011], [0, 0.014]], { segments: 12 }), { at: [0, y, z + 0.015], rotate: [90, 0, 0] }), kit.tube(ring, 0.0021, { closed: true, radial: 7 })];
-  const sheet = (x: number, turn: number, tone: number) => kit.paint(kit.place(kit.bevelBox(0.1, 0.0012, 0.16, { bevel: 0, rim: 0 }), { at: [x, y + h / 2 + 0.0035 + tone * 0.002, z - 0.058], rotate: [-1.5, turn, 0] }), { tone });
-  return { wood, brass, paper: [sheet(0.045, 9, 0.5), sheet(0.06, -6, 0.1)] };
+  // Hinter der Oberkante der Front: Dort dringt am Ende des Prologs das Licht der Box heraus (`pivot:spaltlicht`, hier aus).
+  return { wood, inside, brass, slit: kit.place(kit.bevelBox(w - 0.024, 0.005, 0.001, { bevel: 0, rim: 0 }), { at: [0, y + h / 2 + 0.0005, z - 0.009] }) };
 }
 
 /** Tasse mit Henkel und Löffel, zwei abgebrannte Hölzchen daneben */
@@ -76,20 +80,26 @@ function clip(kit: Kit): BufferGeometry {
 
 export default defineAsset({
   id: "nachttisch",
-  budget: { triangles: 60000, size: [0.36, 0.61, 0.41], tolerance: 0.03 },
+  budget: { triangles: 60000, size: [0.36, 0.61, 0.375], tolerance: 0.03 },
   build(kit) {
     kit.ambient({ distance: 0.2, growth: 0.05, detail: 0.1, ground: true, wall: true });
-    const { wood, brass, paper } = drawer(kit), { clay, spoon, matches } = cup(kit), shelf = stored(kit), small = { castShadow: false };
-    const top = plate(kit), frame = [...carcass(kit), ...wood].map((g) => walnut(kit, g, 0.05));
+    const { wood, inside, brass, slit } = drawer(kit), { clay, spoon, matches } = cup(kit), shelf = stored(kit), small = { castShadow: false };
+    const top = plate(kit), frame = carcass(kit).map((g) => walnut(kit, g, 0.05)), glow = kit.mesh(slit, "leuchten-gold", small);
+    glow.userData.glow = 0;
+    const chest = kit.group(kit.mesh(kit.merge([...wood.map((g) => walnut(kit, g, 0.05)), ...inside.map((g) => walnut(kit, g, 0.55, { wear: 0.3 }))]), "holz-dunkel"), kit.mesh(kit.merge(brass), "messing"), kit.pivot("spaltlicht", [0, 0, 0], glow));
+    chest.name = "lade"; // ohne Präfix: Ihn bewegt der Clip
     const shelfCover = kit.merge(shelf.leather);
     shelfCover.userData.painted = true;
     top.userData.painted = true;
     return kit.group(
       kit.mesh(kit.merge(frame), "holz-dunkel"),
+      chest,
+      kit.hotspot("hotspot-schublade", kit.place(kit.bevelBox(W + 0.02, 0.24, 0.12, { bevel: 0, rim: 0 }), { at: [0, DRAWER.y, 0.17] })),
       // Eigene Knoten: Was auf der Platte steht, soll sie nicht zu schwarzen Flecken verdecken.
       kit.pivot("platte", [0, 0, 0], kit.mesh(top, "holz-dunkel")),
-      kit.pivot("tasse", [0, 0, 0], kit.mesh(kit.paint(clay, { tone: 0.6 }), "stein"), kit.mesh(kit.merge(brass, spoon, shelf.can), "messing"), kit.mesh(kit.merge(paper, matches, shelf.paper), "papier", small), kit.mesh(shelfCover, "leder")),
+      kit.pivot("tasse", [0, 0, 0], kit.mesh(kit.paint(clay, { tone: 0.6 }), "stein"), kit.mesh(kit.merge(spoon, ...shelf.can), "messing"), kit.mesh(kit.merge(...matches, ...shelf.paper), "papier", small), kit.mesh(shelfCover, "leder")),
       kit.part("haarspange", kit.mesh(kit.paint(clip(kit), { wear: 0.8 }), "eisen-matt", small)),
     );
   },
+  clips: () => [drawerClip()],
 });

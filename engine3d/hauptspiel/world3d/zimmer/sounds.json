@@ -22,10 +22,12 @@
     "boden": { "sound": "boden-dielen", "gain": 0.38 },
     "teppich": { "sound": "boden-teppich", "gain": 0.7 },
     "nehmen": { "sound": "nehmen", "gain": 0.6 },
-    "hotspot-box-open": { "sound": "box-wechselt", "gain": 0.45 },
+    "hotspot-schublade-open": { "sound": "box-wechselt", "gain": 0.45 },
     "tuer-auf": { "sound": "zimmertuer-auf", "gain": 1 },
     "tuer-zu": { "sound": "zimmertuer-zu", "gain": 0.8 },
     "szene-flur": { "sound": "schritte-vor-tuer", "gain": 0.7 },
+    "szene-liegt": { "sound": "box-wechselt", "gain": 0.5 },
+    "szene-lade-zu": { "sound": "zimmertuer-zu", "gain": 0.3 },
     "szene-tuer-auf": { "sound": "zimmertuer-auf", "gain": 1 },
     "szene-tuer-zu": { "sound": "zimmertuer-zu", "gain": 0.8 }
   }

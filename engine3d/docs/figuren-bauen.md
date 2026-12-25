@@ -63,7 +63,7 @@ Vita ist ein fertiges Modell, nicht aus dem Baukasten (`assets-src/vita`, Herkun
 | `reduce.ts` | vereinfacht. Punkte werden nur weggelassen, nie verschoben. Neun Haltungen je Teil zählen mit, sonst knicken Finger und Knie |
 | `hidden.json` | Dreiecke, die in keiner Haltung zu sehen sind, erzeugt von `tools/vita/hidden.mjs` |
 | `measure.ts`, `vita.test.ts` | Abstand, Umriss und Punkte gegen das Original in allen Clips |
-| `clips.ts` | alle Clips der Demo: seine eigenen, dazu `klatschen` und ein `reach` mit der freien Hand. **Neue Bewegungen kommen hierhin** |
+| `clips.ts` | alle Clips der Demo: seine eigenen, dazu `klatschen` und ein `reach` mit der freien Hand. **Neue Bewegungen kommen hierhin**. `box-ablegen` steht in `ablegen.ts` und rechnet mit denselben Orten wie die Clips von Schublade und Box (`nachttisch/ablegen.ts`), deshalb greifen die Hände genau zu |
 | `../kit/import/poseStage.ts` | Werkzeug dafür, für jede gelieferte Figur: Haltung aus einem ihrer Clips laden, Gelenke drehen, Hand und Füße an einen Ort setzen, Finger mischen, aufnehmen |
 | `../kit/import/gait.ts` | setzt beim Gang die Füße fest. Nur Oberschenkel, Unterschenkel und Fuß weichen ab, höchstens 11 mm |
 
