@@ -20,12 +20,12 @@
       "keep": { "color": "#8dffbd", "width": 60 }
     },
     "mondlicht": {
-      "tint": "#a4b8ff",
+      "tint": "#dfe4ff",
       "shadows": "#8a9cf0",
       "lights": "#dfe8ff",
-      "exposure": 0.34,
-      "contrast": 1.18,
-      "saturation": 0.45
+      "exposure": 1,
+      "contrast": 1.06,
+      "saturation": 0.92
     },
     "zimmer-abend": { "shadows": "#b0a8f0", "lights": "#ffe6c4", "exposure": 1, "contrast": 1.06, "saturation": 0.95 },
     "ausklang": { "shadows": "#9a90e8", "lights": "#ffd9a0", "exposure": 0.004, "contrast": 1.25, "saturation": 0.8 }

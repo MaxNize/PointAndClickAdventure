@@ -1,7 +1,8 @@
-// Zwei Datentexturen des Vorplatzes: `ground` (Bodenhöhe, Grashöhe, Bewuchs) für die Halme und `cloud` (kachelbares Wolkenrauschen
+// Zwei Datentexturen des Vorplatzes: `ground` (Bodenhöhe, Grashöhe, Bewuchs, Weg) für die Halme und `cloud` (kachelbares Wolkenrauschen
 // samt Steigung) für Himmel, Windböen und Bodenkorn. Beide entstehen beim Laden aus Rechnung.
 import { DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat } from "three/webgpu";
-import { clamp, FIELD, heightAt, smooth, turfAt } from "./plan.ts";
+import { clamp, FIELD, heightAt, smooth, tuftAt, turfAt } from "./plan.ts";
+import { wayAt } from "./soil/yard.ts";
 import { besideTrail } from "./trail.ts";
 
 const GROUND = 512, CLOUD = 512;
@@ -9,8 +10,8 @@ const GROUND = 512, CLOUD = 512;
 export function groundMap(): DataTexture {
   const data = new Uint16Array(GROUND * GROUND * 4), put = (i: number, v: number) => { data[i] = DataUtils.toHalfFloat(v); };
   for (let j = 0; j < GROUND; j++) for (let i = 0; i < GROUND; i++) {
-    const x = FIELD.x + ((i + 0.5) / GROUND) * FIELD.width, z = FIELD.z + ((j + 0.5) / GROUND) * FIELD.depth, turf = turfAt(x, z, besideTrail(x, z)), at = (j * GROUND + i) * 4;
-    put(at, heightAt(x, z)); put(at + 1, turf); put(at + 2, smooth(0.02, 0.25, turf) * 0.6 + 0.4); put(at + 3, 1);
+    const x = FIELD.x + ((i + 0.5) / GROUND) * FIELD.width, z = FIELD.z + ((j + 0.5) / GROUND) * FIELD.depth, way = z < 6 ? wayAt(x, z) : 0, turf = Math.max(turfAt(x, z, besideTrail(x, z)) * (1 - 0.95 * way), tuftAt(x, z) * (1 - way)), at = (j * GROUND + i) * 4;
+    put(at, heightAt(x, z)); put(at + 1, turf); put(at + 2, smooth(0.02, 0.25, turf) * 0.6 + 0.4); put(at + 3, way);
   }
   const map = new DataTexture(data, GROUND, GROUND, RGBAFormat, HalfFloatType);
   map.minFilter = map.magFilter = LinearFilter;

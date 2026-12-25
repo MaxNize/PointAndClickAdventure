@@ -5,6 +5,7 @@ import { DataTexture, Frustum, HalfFloatType, LinearFilter, LinearMipmapLinearFi
 import { passTexture, texture, uniform } from "three/tsl";
 import { partOf, type FloorArea } from "./floorArea.ts";
 import { aimFloorEye } from "./floorEye.ts";
+import { setFloorMap, type FloorMap } from "./floorMap.ts";
 import { shapeOf, targetLike } from "./likeMain.ts";
 import { borrowShadows } from "./shadowCache.ts";
 import { keepMotion } from "./velocity.ts";
@@ -14,6 +15,8 @@ export type FloorSource = {
   height: number;
   /** Fläche des Bodens in der Welt. Liegt sie außerhalb des Bildes, zeichnet nichts. */
   area: FloorArea;
+  /** Wo dieser Boden nass ist, in jedem Bild neu gefragt. Ohne Karte überall */
+  map?(): FloorMap | undefined;
   /** Was nicht ins Spiegelbild gehört, in jedem Bild neu gefragt */
   skip(): readonly Object3D[];
 };
@@ -31,6 +34,8 @@ const { resetRendererAndSceneState: reset, restoreRendererAndSceneState: restore
 let saved: State;
 type Inner = { _callDepth: number };
 
+/** Steht da, bis der erste Boden seine Fläche nennt. Filtert wie sie (floorArea.ts), denn three schreibt die Art zu filtern fest ins Programm. */
+const noShape = () => Object.assign(new DataTexture(new Uint8Array(1), 1, 1, RedFormat), { minFilter: LinearFilter, magFilter: LinearFilter });
 const smoothMips = { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter };
 
 export class FloorMirrorNode extends Node<"vec4"> {
@@ -40,7 +45,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
   readonly glowing = uniform(0);
   readonly height = uniform(0);
   /** Fläche des Bodens, siehe `FloorArea` */
-  readonly shape = texture(new DataTexture(new Uint8Array(1), 1, 1, RedFormat)) as TextureNode;
+  readonly shape = texture(noShape()) as TextureNode;
   readonly place = uniform(new Vector4(0, 0, 1, 1));
   readonly shift = uniform(new Vector2());
   readonly toWorld = uniform(new Matrix4());
@@ -86,7 +91,8 @@ export class FloorMirrorNode extends Node<"vec4"> {
       Object.assign(this.side.texture, smoothMips);
       this.picture.value = this.side.texture; this.far.value = this.side.depthTexture!; this.motion.value = this.motionOf(this.side);
     }
-    if (this.side.width !== width || this.side.height !== height) { this.side.setSize(width, height); this.glowTarget.setSize(width, height); }
+    // Jedes für sich: Ein eben erst neu angelegtes Ziel hat schon die richtige Größe, das andere noch nicht.
+    for (const t of [this.side, this.glowTarget]) if (t.width !== width || t.height !== height) t.setSize(width, height);
     return this.side;
   }
 
@@ -115,6 +121,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
     (frame as unknown as { updateBeforeNode(n: Node): void }).updateBeforeNode(this.source);
     const source = this.wanted(camera), { eye } = this;
     this.on.value = 0;
+    setFloorMap(undefined); // Bliebe die Karte des vorigen Raums hängen, lüde three sie nach ihrer Freigabe neu hoch.
     if (!source) return;
     const target = this.ready();
     aimFloorEye(eye, camera, source.height, this.scale, this.shift.value);
@@ -122,6 +129,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
     this.on.value = 1;
     this.height.value = source.height;
     this.shape.value = source.area.image;
+    setFloorMap(source.map?.());
     this.place.value.copy(source.area.place);
     this.toWorld.value.copy(camera.matrixWorld);
     this.lens.value.copy(eye.projectionMatrixInverse);

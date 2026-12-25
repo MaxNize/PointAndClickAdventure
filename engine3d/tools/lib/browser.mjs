@@ -40,11 +40,12 @@ export async function startServer() {
 /** `channel: "chromium"` ist das volle Chromium ohne Fenster. Die kleine „headless shell“ hat keine Grafik. */
 export const launch = (args = []) => chromium.launch({ channel: process.env.SHOT_CHANNEL ?? "chromium", headless: true, args: ["--enable-webgpu-developer-features", ...args] });
 
-/** Ohne `width` gilt die Größe des Browserfensters. Öffnet eine Seite, sammelt Fehler und wartet, bis sie über `window.__k3d` bereit meldet. */
+/** Ohne `width` gilt die Größe des Browserfensters. Öffnet eine Seite, sammelt Fehler und wartet, bis sie über `window.__k3d` bereit meldet. `requests`: Pfade aller Anfragen, auch der späteren. `performance` in der Seite hört nach 250 auf, das sind schon die Module. */
 export async function openPage(browser, url, { width, height, timeout = 60_000, prepare = undefined }) {
   const page = await browser.newPage({ viewport: null, ...(width && { viewport: { width, height }, deviceScaleFactor: 1 }) });
-  const errors = [], notes = [];
+  const errors = [], notes = [], requests = [];
   await prepare?.(page);
+  page.on("request", (r) => requests.push(new URL(r.url()).pathname));
   page.on("console", (m) => {
     const text = m.text();
     if (m.type() === "error" || (m.type() === "warning" && GPU_WARNING.test(text))) errors.push(`Konsole: ${text}`);
@@ -62,10 +63,10 @@ export async function openPage(browser, url, { width, height, timeout = 60_000, 
     ]);
     const info = await page.evaluate(() => window.__k3d.info());
     if (info.software || SOFTWARE.test(info.adapter)) errors.push(`Softwaregrafik statt echter Grafik: ${info.adapter}`);
-    return { page, errors, notes, info };
+    return { page, errors, notes, info, requests };
   } catch (e) {
     errors.unshift(`Seite nicht bereit: ${e.message}`);
-    return { page, errors, notes, info: null };
+    return { page, errors, notes, info: null, requests };
   }
 }
 

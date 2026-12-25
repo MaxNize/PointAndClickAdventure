@@ -119,6 +119,7 @@ Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.
 | `polish` | 0 wie gebrannt, 1 spiegelblank. Gilt für `fliese` in der Hülle des Raums (`<raum>-huelle`). Fehlt eins davon: `room3d.floor-tiles` |
 | `wiped` | freiwillig, 0 bis 1: Bögen des Mopps im Glanz |
 | `reflect` | freiwillig: `alles` spiegelt den ganzen Raum samt Figuren, andere Werte gibt es nicht. Ohne das Feld glänzt der Boden nur |
+| `wet` | freiwillig: wann und wo der Boden nass ist, siehe [Nasser Boden](effekte.md#nasser-boden). Ohne das Feld ist er es immer |
 
 `floor` steht höchstens einmal je Raum (`room3d.duplicate-key`), am besten in `effekte.json`: Am gebackenen Licht ändert es nichts. `reflect` braucht `polish` über 0, sonst `room3d.invalid`. Gespiegelt wird nur die Fläche in `frame.outline` und nur eine Bodenhöhe je Bild, die von `frame.position`. Podeste, Rampen und der Boden des Nachbarraums spiegeln nicht mit. Ohne `floor` bleibt der Raum, wie er ist, und kostet nichts. Mehr dazu: [Bildkette](../bildkette.md#spiegelnder-boden).
 

@@ -13,7 +13,15 @@ import { landMaterial } from "./land.ts";
 import { cloudMap, groundMap } from "./maps.ts";
 import { FAR, PATH_Z, SUN } from "./plan.ts";
 import { createShade } from "./shade.ts";
-import { dome, stone, terrain } from "./shapes.ts";
+import { distance } from "./distance.ts";
+import { faceMap, stone } from "./incendium.ts";
+import { createSpires } from "./spires.ts";
+import { dome, terrain } from "./shapes.ts";
+import { crumbMap } from "./soil/crumb.ts";
+import { createSoil } from "./soil/node.ts";
+import { printMap, stepsOf } from "./soil/prints.ts";
+import { yardMap } from "./soil/yard.ts";
+import { LAMPS, wayside } from "./wayside.ts";
 
 export const ROOM = "vorplatz", CART = "gefaehrt";
 const NEAR_FAR = 60;
@@ -46,9 +54,10 @@ function tidy({ group, targets }: StageRoom) {
 
 function build(ctx: WorldContext, room: StageRoom): Forecourt {
   const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade();
-  const material = landMaterial(air, shade), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome()].map((g) => new Mesh(g, material)), sky = meshes[3]!;
+  const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap() }, soil = createSoil(air, maps);
+  const material = landMaterial(air, shade, soil, maps.face), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome(), wayside(), distance()].map((g) => new Mesh(g, material)), sky = meshes[3]!, spires = createSpires(material);
+  meshes.push(spires.mesh);
   const light = lamps(ctx), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
-  const cart = room.walkers.all.get(CART);
   let time = 0, far = NEAR_FAR;
   sky.frustumCulled = false;
   // Erst kurz vor dem Zeichnen, denn Bildstimmung und Figurenlicht schreiben ihre Werte in jedem Bild nach dieser Szene.
@@ -78,7 +87,9 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
       air.ember.value = scene.ember;
       [light.sun, light.sky, light.fill, light.lantern].forEach((l, i) => { l.intensity = light.full[i]! * (i === 3 ? 0.35 + 0.65 * scene.open : 0.03 + 0.97 * scene.open ** 1.5); });
       if (cart) focus.set(cart.body.x, 0, cart.body.z); else focus.set(0, 0, PATH_Z);
-      if (glow) { glow.getWorldPosition(light.lantern.position); room.group.worldToLocal(light.lantern.position); }
+      if (glow) { glow.getWorldPosition(light.lantern.position); room.group.worldToLocal(light.lantern.position); glow.getWorldPosition(soil.lantern.value); }
+      soil.lamp.value = 0.25 + 0.75 * scene.open;
+      soil.clock.value = cart ? cart.time / cart.arrival : 1;
       shade.follow(focus);
       scene.look();
     },
@@ -87,13 +98,14 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
       air.eye.value.copy(camera.position);
       sky.position.copy(camera.position);
       grass.update(camera);
+      spires.look(camera, scene.ember);
     },
     reset() { reach(); },
     dispose() {
       current = undefined;
       undo?.();
       ctx.scene.onBeforeRender = before;
-      grass.dispose(); shade.dispose(); material.dispose(); clouds.dispose(); ground.dispose();
+      grass.dispose(); shade.dispose(); material.dispose(); clouds.dispose(); for (const map of Object.values(maps)) map.dispose();
       for (const m of meshes) { m.removeFromParent(); m.geometry.dispose(); }
       grass.group.removeFromParent();
     },

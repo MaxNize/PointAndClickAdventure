@@ -43,7 +43,7 @@ export function createFakeDevice() {
 }
 
 export type FakeGpu = {
-  renderer: WebGPURenderer; scene: Scene; camera: PerspectiveCamera; live: Live;
+  renderer: WebGPURenderer; scene: Scene; camera: PerspectiveCamera; live: Live; /** Der Hauptpass */ main: PassNode;
   /** Übersetzt im Hintergrund wie `compile` in warmPass.ts */ compile(): Promise<void>;
   /** Ein Bild des Hauptpasses samt Schatten, mit denselben drei Zielen wie im Spiel */ draw(): void;
   /** Was `run` neu gebaut hat */ count(run: () => unknown): Promise<Made>;
@@ -64,7 +64,7 @@ export async function createFakeGpu(): Promise<FakeGpu> {
   main.setMRT(mrt({ output, normal: vec4(packNormalToRGB(normalView), 0), velocity }));
   const deeper = <T>(run: () => T): T => { inner._callDepth++; try { return run(); } finally { inner._callDepth--; } };
   return {
-    renderer, scene, camera, live,
+    renderer, scene, camera, live, main,
     compile: () => deeper(() => main.compileAsync(renderer)),
     draw() { inner._nodes.nodeFrame.frameId++; deeper(() => main.updateBefore({ renderer })); },
     async count(run) { const { pipelines, modules, nodes } = made; await run(); return { pipelines: made.pipelines - pipelines, modules: made.modules - modules, nodes: made.nodes - nodes }; },
