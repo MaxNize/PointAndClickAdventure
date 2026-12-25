@@ -44,19 +44,25 @@ export const around = ([cx, , cz]: V3): Lay => (corners, normal) => {
   });
 };
 
+/** Zuschlag zu `look.x` für Seiten quer zur Front, die so schmal sind, dass ein heller Streifen darauf im Schwenk in jedem Bild anders zerfiele. Nur an Mauern, nie an Dach, Rohr oder Turm */
+const walled = (wall: Layer, lay: Lay, roof: boolean) => lay === flat && !roof && wall <= LAYER.ziegel;
+function slim(normal: Vector3, laid: ReturnType<Lay>): number {
+  const across = laid.map(([u]) => u);
+  return Math.abs(normal.x) > 0.7 && Math.max(...across) - Math.min(...across) < NARROW ? SLIM * STEP : 0;
+}
+
 /** Färbt ein Bauteil. Farben der Akademie bekommen ihren Stoff samt Lage, alle anderen bleiben glatt. */
 export function clad(source: BufferGeometry, color: string, lay: Lay, roof = false): BufferGeometry {
   const skin = SKINS[color], g = dress(source, color, skin ? WALL + STEP * (roof ? skin.roof : skin.wall) : SOLID, skin?.haze ?? 0);
   if (!skin) return g;
   // Die Giebelwand unter dem Dach ist gemauert.
   const gable = (m: Vector3) => roof && skin.roof === LAYER.schiefer && lay === flat && Math.abs(m.y) < 0.05;
-  // Seiten quer zur Front, so schmal, dass ein heller Streifen darauf im Schwenk in jedem Bild anders zerfiele
-  const walled = lay === flat && !roof && skin.wall <= LAYER.ziegel, slim = (m: Vector3, spots: readonly (readonly [number, number])[]) => walled && Math.abs(m.x) > 0.7 && Math.max(...spots.map(([u]) => u)) - Math.min(...spots.map(([u]) => u)) < NARROW;
+  const edged = walled(skin.wall, lay, roof) ? slim : () => 0;
   const { position, look } = g.attributes, spots: Spots = [new Vector3(), new Vector3(), new Vector3()], a = new Vector3(), n = new Vector3();
   for (let i = 0; i < position!.count; i += 3) {
     spots.forEach((p, k) => p.fromBufferAttribute(position!, i + k));
     n.subVectors(spots[1], spots[0]).cross(a.subVectors(spots[2], spots[0])).normalize();
-    const laid = lay(spots, n), kind = (gable(n) ? WALL + STEP * LAYER.quader : look!.getX(i)) + (slim(n, laid) ? SLIM * STEP : 0);
+    const laid = lay(spots, n), kind = (gable(n) ? WALL + STEP * LAYER.quader : look!.getX(i)) + edged(n, laid);
     laid.forEach(([u, v], k) => { look!.setX(i + k, kind); look!.setZ(i + k, u); look!.setW(i + k, v); });
   }
   return g;
