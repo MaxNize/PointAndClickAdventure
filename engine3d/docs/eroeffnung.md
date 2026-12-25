@@ -6,7 +6,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 
 | Datei | Inhalt |
 |---|---|
-| `opening/ride.ts` | alle Werte der Fahrt als Daten (`Cut`), dazu die Rechnung `lookAt` |
+| `opening/ride.ts` | alle Werte der Fahrt als Daten (`RIDE`), dazu die Rechnung `lookAt` |
 | `opening/{spline,calm}.ts` | Kurve mit stetiger Beschleunigung, Messung von Ruck und Schwenk |
 | `opening/index.ts` | Ablauf: Titel, Gefährt, Kamera, Übergabe |
 | `opening/steer.ts` | Zeit, Sprung zum nächsten Teil, „Bewegung verringern“, Blick zur Maus |
@@ -37,8 +37,6 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 
 Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad), Bildwinkel, Unschärfe und Abstand der Schärfe. Mit `with: 1` zählt der Ort vom Boden unter der Mitte des Gefährts. `lookAt` rechnet zuerst alle Punkte in den Raum um und legt dann eine einzige Kurve hindurch, deren Beschleunigung stetig ist. Wenige Punkte mit 2 bis 5 s Abstand laufen am ruhigsten. Die Anfahrt (`approach`) ist eine Gerade mit einem einzigen Bogen im Tempo. `open`, `letterbox` und `exposure` sind Kurven über die Zeit, `marks` die Zeitpunkte für Text, Glut, Halt und Ende.
 
-- **Zwei Fassungen:** `lang` (54 s) und `kurz` (38 s, kürzeres Zitat, ohne das Bild am Fenster), umschaltbar mit `?eroeffnung=kurz`.
-- **Weitere Fassung:** ein neuer Eintrag in `CUTS`. Die Tests prüfen jede Fassung von selbst.
 - **Letzter Punkt** ist die Standardansicht aus `base.json`, sonst springt das Bild bei der Übergabe.
 - **Linie:** Titel, Zitat und Horizont liegen auf 74,5 % der Bildhöhe (`LINE`, dieselben Werte in `title.css`).
 - **Halt:** Das Gefährt wird so gestellt, dass es bei `marks.halt` steht. Seinen Weg nennt `gefaehrt.json`. `cartAt` rechnet ihn nach. Ändert sich dessen Ende oder Tempo, zieht `CART` nach.

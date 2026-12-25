@@ -2,15 +2,15 @@
 // wenig der Maus folgt. Keine Wartezeiten des Browsers, alles hängt an `update`. Übersprungen wird mit input/bindHold.ts.
 import { MathUtils, Vector3 } from "three/webgpu";
 import { playArea } from "../../app/playArea.ts";
-import type { Cut } from "./ride.ts";
+import { RIDE } from "./ride.ts";
 
 const FADE_SEC = 0.35, STILL_FADE = 0.8, EASE = 2.2;
 const UP = new Vector3(0, 1, 0);
 
 type Deps = { calm: boolean; now(): number; /** Stellt alles auf eine Zeit */ jump(t: number): void; done(): void };
 
-export function createSteer(cut: Cut, { calm, now, jump, done }: Deps) {
-  const { marks, stills } = cut, stop = new AbortController(), listen = { signal: stop.signal, capture: true };
+export function createSteer({ calm, now, jump, done }: Deps) {
+  const { marks, stills } = RIDE, stop = new AbortController(), listen = { signal: stop.signal, capture: true };
   /** Laufende Blende: erst dunkel, dann bei `to` wieder hell */
   let fade: { x: number; sec: number; to: number } | undefined, dark = calm ? 1 : 0, still = 0, held = 0, ended = false;
   const pointer = { x: 0, y: 0 }, eased = { x: 0, y: 0 }, side = new Vector3(), way = new Vector3();

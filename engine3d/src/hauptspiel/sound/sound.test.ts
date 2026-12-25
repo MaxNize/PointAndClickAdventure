@@ -7,7 +7,7 @@ import { BLOCKS } from "../../features/sound/blocks/index.ts";
 import { checkCues, planRoom } from "../../features/sound/cues.ts";
 import { flowsOf } from "../../features/director/scenes/flow.ts";
 import { loadGame } from "../../world/loadGame.ts";
-import { cartAt, CUTS, lookAt } from "../opening/ride.ts";
+import { cartAt, lookAt, RIDE } from "../opening/ride.ts";
 import { ARRIVAL, CUES, LAST, partingAir, WIND } from "./farewell.ts";
 import { airAt, ridePlan, treadAt } from "./ride.ts";
 import { dueIn, towards } from "./timed.ts";
@@ -17,28 +17,26 @@ const known = { cutscenes: [...content.cutscenes.keys()], animations: [...conten
 /** Marken der Szene in szenen.json und ihre Dauer im Spielkern (s) */
 const marksOf = (room: string, id: string) => worlds.get(room)!.scenes[id]!.marks as Record<string, number>, lasts = (id: string) => flowsOf(content, "cutscene", id)[0]!.t;
 const cues = (room: string) => planRoom(worlds.get(room)!);
-const airOf = (cut: (typeof CUTS)["lang"], t: number) => { const [x, y, z] = lookAt(cut, t).position; return airAt(cut, t, { x, y, z }, 3); };
-const farOf = (cut: (typeof CUTS)["lang"], t: number) => { const [x, , z] = lookAt(cut, t).position, [cx, cz] = cartAt(cut, t); return Math.hypot(x - cx, z - cz); };
+const airOf = (t: number) => { const [x, y, z] = lookAt(t).position; return airAt(t, { x, y, z }, 3); };
+const farOf = (t: number) => { const [x, , z] = lookAt(t).position, [cx, cz] = cartAt(t); return Math.hypot(x - cx, z - cz); };
 
 test("FA-E-40: sounds.json des Hauptspiels nennt nur, was es gibt und erklingt", () => {
   for (const [id, room] of worlds) assert.deepEqual(checkCues(room, content.rooms.get(id)!.def, known), [], id);
 });
 test("FA-E-40: Jedes Geräusch, das eine Szene ruft, steht in ihrem Raum", () => {
-  const ride = Object.values(CUTS).flatMap((cut) => ridePlan(cut).flatMap(({ do: c }) => ("key" in c ? [c.key] : [])));
+  const ride = ridePlan().flatMap(({ do: c }) => ("key" in c ? [c.key] : []));
   for (const key of [...ride, "szene-insekt", "szene-tritt", "szene-knarrt"]) assert.ok(cues("vorplatz").named.has(key), key);
   for (const { scene, mark, key } of CUES) { const room = scene === LAST ? "vorplatz" : "zimmer"; assert.ok(cues(room).named.has(key) && marksOf(room, scene)[mark] !== undefined, `${scene}: ${mark}`); }
-  for (const key of Object.keys(airOf(CUTS.lang, 0))) assert.ok(cues("vorplatz").loops.some((c) => c.key === key), key);
+  for (const key of Object.keys(airOf(0))) assert.ok(cues("vorplatz").loops.some((c) => c.key === key), key);
 });
 test("FA-E-40: Unter dem Zitat läuft ein Insekt, neben der Linse das Gefährt", () => {
-  for (const [name, cut] of Object.entries(CUTS)) {
-    const quote = treadAt(farOf(cut, cut.marks.ride - 1)), close = treadAt(Math.min(...Array.from({ length: 60 }, (_, i) => farOf(cut, cut.marks.ride + i * 0.4))));
-    assert.ok(quote.insect.gain > 0.98 && quote.cart.gain < 0.2, `${name}: ${JSON.stringify(quote)}`);
-    assert.ok(close.insect.gain < 0.02 && close.cart.gain > 0.98, `${name}: ${JSON.stringify(close)}`);
-  }
+  const { ride } = RIDE.marks, quote = treadAt(farOf(ride - 1)), close = treadAt(Math.min(...Array.from({ length: 60 }, (_, i) => farOf(ride + i * 0.4))));
+  assert.ok(quote.insect.gain > 0.98 && quote.cart.gain < 0.2, JSON.stringify(quote));
+  assert.ok(close.insect.gain < 0.02 && close.cart.gain > 0.98, JSON.stringify(close));
   for (let far = 1; far < 300; far += 3) { const a = treadAt(far), b = treadAt(far + 3); assert.ok(b.insect.gain >= a.insect.gain && b.cart.gain <= a.cart.gain, `${far} m`); }
 });
 test("FA-E-40: Der Wind öffnet sich mit dem Abend und tritt unter dem Bauch und am Fenster zurück", () => {
-  const cut = CUTS.lang, at = (t: number) => airOf(cut, t);
+  const at = airOf;
   assert.ok(at(17).wind > 2.5 * at(10).wind, "Blende auf");
   assert.ok(at(30).wind < 0.7 * at(20).wind, "unter dem Bauch");
   assert.ok(at(39).wind < 0.4 * at(20).wind && at(39)["szene-innen"] > 0.8, "am Fenster");
