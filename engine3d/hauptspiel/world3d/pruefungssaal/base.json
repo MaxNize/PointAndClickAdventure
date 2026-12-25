@@ -87,27 +87,13 @@
       "id": "kupferfigur",
       "at": [ 990, 510 ],
       "elevation": 0.85,
-      "grey": [
-        {
-          "box": [ 0.15, 0.2, 0.13 ],
-          "at": [ 0, 0.1, 0 ],
-          "hotspot": "hotspot-kupferfigur",
-          "part": "kupfer-koerper",
-          "color": "#b5673a"
-        },
-        { "box": [ 0.12, 0.13, 0.12 ], "at": [ 0, 0.265, 0 ], "part": "kupfer-kopf-zinn", "color": "#aab2ba" },
-        { "box": [ 0.12, 0.13, 0.12 ], "at": [ 0, 0.265, 0 ], "part": "kupfer-kopf-kupfer", "color": "#b5673a" }
-      ]
+      "grey": [ { "box": [ 0.18, 0.34, 0.17 ], "at": [ 0, 0.17, 0 ], "hotspot": "hotspot-kupferfigur", "color": "#b5673a" } ]
     },
     {
       "id": "zinnfigur",
       "at": [ 1084, 510 ],
       "elevation": 0.85,
-      "grey": [
-        { "box": [ 0.15, 0.2, 0.13 ], "at": [ 0, 0.1, 0 ], "hotspot": "hotspot-zinnfigur", "color": "#aab2ba" },
-        { "box": [ 0.12, 0.13, 0.12 ], "at": [ 0, 0.265, 0 ], "part": "zinn-kopf-kupfer", "color": "#b5673a" },
-        { "box": [ 0.12, 0.13, 0.12 ], "at": [ 0, 0.265, 0 ], "part": "zinn-kopf-zinn", "color": "#aab2ba" }
-      ]
+      "grey": [ { "box": [ 0.18, 0.34, 0.17 ], "at": [ 0, 0.17, 0 ], "hotspot": "hotspot-zinnfigur", "color": "#aab2ba" } ]
     },
     {
       "id": "splitter",

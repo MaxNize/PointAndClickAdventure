@@ -188,4 +188,6 @@ Ein einzelnes großes Bild: `npm run sheet -- <id> --cells "schraeg@pivot:rad;zo
 - Dunkle Flecken um aufgesetzte Teile: Punkte der großen Fläche liegen darunter und sind voll verdeckt. Aufgesetztes in einen eigenen `pivot:` legen (verdeckt andere nicht) oder die Fläche dort nicht teilen.
 - Selbst bemalte Geometrie braucht `g.userData.painted = true`, sonst malt `kit.mesh` die Kanten noch einmal darüber. `merge` verliert das Zeichen.
 - Über dem Budget: nur ein Hinweis. Sieht das Asset gut aus und stimmt die [Leistung](vertrag/leistung.md), heb das Budget an. Dreiecke ohne sichtbaren Nutzen sparst du mit weniger `segments` und `radial`, `rim: 0` an kleinen Kästen und `kit.ambient({ growth: 0.1 })`.
+- Das Loch in `extrude({ outline, holes })` ist zugedeckt: Der Randstreifen ist breiter als die Wand. Bei dünnen Wänden `rim: 0`.
+- Zeigt ein Raum mehrere Fassungen eines Teils zugleich, fehlt in `world3d` ein `{ "do": "show", "node": "part:…" }` je Teil.
 - Zwei Flächen auf derselben Ebene flimmern. Immer mindestens 1 mm Abstand.

@@ -8,8 +8,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 - **Jede Anforderung ist ein Gate:** Ein Skript prüft das Akzeptanzkriterium. Rot blockiert den Merge.
 - **Startwerte** (markiert) stammen aus Referenz-Repos oder Google-Schwellen. Sie werden nach der ersten Messung fest und danach nur verschärft.
 - **Stack** laut [Engine-Konzept](../architektur/engine-konzept.md): React, TypeScript, Vite, SVG-Räume, 3D-Räume mit three.js (`engine3d/`), Zod, GSAP. Prüfwerkzeuge: Vitest, Playwright, Lighthouse, ESLint, jscpd, knip.
-
-**Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 81 FA (39 Engine, 14 Gegenstände, 28 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
+- **Begriffe:** *Spiellogik* = `src/engine/core`, reines TypeScript mit Zustand und Regeln. *Spielinhalt* = Räume, Figuren, Gegenstände, Animationen, Dialoge, Lösungsweg als SVG- und JSON-Dateien unter `content/`. *Gate-Lauf* = `make ci`, lokal und in der CI gleich. *Nutzerrolle*: Systemrollen Spieler und Entwickler, Projektrollen Team, Architekt und Agent (siehe [Stakeholder und Rollen](01-stakeholder-und-rollen.md)). In Teil 3 meint „System“ das Repository mit seiner Pipeline. **Umfang der Zusage:** 22 NF, 82 FA (40 Engine, 14 Gegenstände, 28 Entwicklungsmodus), 26 Prozess-Gates. Die Vorgabe von mindestens 15 FA ist erfüllt.
 
 ## 1. Nicht-funktionale Anforderungen
 
@@ -61,7 +60,7 @@ Schritt 3 der Voranalyse. Herkunft jeder Anforderung: [Personas](02-personas.md)
 
 ### 2.1 Engine
 
-Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-30 stammen aus Issue #269, FA-E-30 wendet die Zeichenreihenfolge aus FA-E-02 auf Props an. FA-E-31 bis FA-E-40 beschreiben die 3D-Fassung in `engine3d/`. Die 2D-Anforderungen gelten, bis das Spiel auf 3D umschaltet.
+Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-30 stammen aus Issue #269, FA-E-30 wendet die Zeichenreihenfolge aus FA-E-02 auf Props an. FA-E-31 bis FA-E-41 beschreiben die 3D-Fassung in `engine3d/`. Die 2D-Anforderungen gelten, bis das Spiel auf 3D umschaltet.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
@@ -105,6 +104,7 @@ Aus dem [Engine-Konzept](../architektur/engine-konzept.md) der Architektur. Die 
 | FA-E-38 | Demo in 3D | Spieler | Das System muss die 3D-Demo über den hinterlegten Lösungsweg vom Start bis zum Ende spielbar halten. | Headless-Test spielt den Lösungsweg der 3D-Inhalte gegen die Spiellogik ab: Endzustand erreicht. Klicktest `npm run e2e` im Browser mit Grafikkarte von Hand vor jedem Release, kein CI-Gate. |
 | FA-E-39 | Spiele nebeneinander | Entwickler | Das System muss beim Start nur die Räume, Figuren und Szenen des gewählten Spiels laden. | Unit-Test mit der 3D-Demo und einem Testspiel: je Spiel 0 Räume des anderen, im Testspiel 0 Szenen der Demo. |
 | FA-E-40 | Grauer Raum | Entwickler | Das System muss einen 3D-Raum, dem alle Modelle fehlen, allein aus JSON-Dateien klickbar darstellen. | Unit-Test mit einem Testspiel aus zwei Räumen ohne gebaute Assets: Ein Strahl aus der Standardkamera trifft jedes Klickziel, der Lösungsweg erreicht das Ende. |
+| FA-E-41 | Szenen als Daten | Entwickler | Das System muss jedes Element einer 3D-Szene allein nach der Datei `szenen.json` des Raums darstellen. | Elemente sind Kameraeinstellung, Tür, Figurenweg, Text im Bild, Übergabe, Marke. Unit-Test mit einem Testspiel, das jedes Element einmal enthält: 0 geänderte `.ts`-Dateien. Prüfschritt `room3d`: 0 Fehler `scene.*`. |
 
 ### 2.2 Gegenstände
 

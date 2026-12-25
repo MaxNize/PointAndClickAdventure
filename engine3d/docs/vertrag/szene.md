@@ -1,48 +1,117 @@
 # Zwischensequenz
 
-Eine Zwischensequenz hat zwei Hälften:
+Eine Szene hat zwei Hälften:
 
 | Hälfte | Wo | Wer sie liest |
 |---|---|---|
-| **Ablauf:** wer geht wohin, wer sagt was, welches Flag fällt | `cutscenes/<id>.json` im Inhalt, wie im Vertrag des Spielkerns | Spielkern |
-| **Bild:** Schnitte, Fahrten, Schärfe | heute in TypeScript, unter `src/features/director/` | 3D-Engine |
+| **Ablauf:** wer sagt was, welches Flag fällt, wie lange es dauert | `cutscenes/<id>.json` oder `dialogs/<id>.json` im Inhalt | Spielkern |
+| **Bild:** Kamera, Schrift, Türen, Wege | `world3d/<raum>/szenen.json` | 3D-Engine |
 
-## Heute
+Ohne Bild läuft die Sequenz in der Kamera des Raums. Dafür musst du nichts tun.
 
-- Eine Sequenz **ohne** eigenes Bild läuft einfach in der Kamera des Raums. Dafür musst du nichts tun.
-- In einer Sequenz gilt für Figuren zusätzlich das Flag `szene.<id>`. So kann eine Figur nur in dieser Szene andere Clips zeigen ([figur.md](figur.md#clips-im-raum)).
-- Ein eigenes Bild ist eine Aufgabe für die Engine. Anleitung: [Kamera, eigene Kamerafahrten](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale).
+## Stand
 
-Regeln für jedes Bild, geprüft in `scenes.test.ts`:
+Heute gibt es das Format und seine Prüfung (Schritt `room3d`). **Das Spiel zeigt `szenen.json` noch nicht**, das folgt mit FA-E-41. Bis dahin stehen vorhandene Bilder in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
 
-- Die Kamera steckt nie in Wand oder Möbel und fährt durch keine Figur.
-- Sie dreht höchstens 150° je Sekunde.
-- Überspringen endet sauber: Die Kamera schneidet zurück, nichts bleibt hängen.
-- Bei „Bewegung verringern“ stehen ruhige Bilder statt Fahrten.
+## Beispiel zum Abschreiben
 
-## Kommt noch
+Die Sequenz heißt im Inhalt `box-geben` und dauert mindestens 9 Sekunden. Die Kamera gleitet zu den beiden, rückt langsam näher und geht mit dem ersten Satz der Mutter in ihr Gesicht. Dazu kommt eine Zeile Schrift.
 
-Das Bild einer Sequenz steht dann als Daten in `szenen.json` des Raums, ohne TypeScript. So sieht der Entwurf aus:
-
-```json kommt-noch
+```json szenen
 { "schemaVersion": 1,
-  "scenes": { "abschied": [
-    { "after": 0, "cut": "totale", "focus": "figur-cura" },
-    { "when": { "says": "cura-lana", "nth": 2 }, "move": "nah-box", "sec": 3 },
-    { "when": { "mark": "kutsche-faehrt" }, "cut": "kutsche-weg", "exposure": 0.8 },
-    { "end": "standard", "sec": 1.5 }
-  ] } }
+  "scenes": {
+    "box-geben": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "satz": { "when": { "says": "cura-lana-adoptivmutter" } } },
+      "shots": [
+        { "path": [
+          { "t": 0, "position": [3.3, 1.2, 6.6], "target": [2.6, 1.2, 2.2], "fov": 25 },
+          { "t": 5, "position": [3.2, 1.2, 6], "target": [2.6, 1.2, 2.2], "fov": 25 }
+        ] },
+        { "mark": "satz", "path": [
+          { "t": 0, "position": [2.9, 1.3, 5.3], "target": [2.6, 1.3, 2.2], "fov": 23, "blur": 0.4 }
+        ] }
+      ],
+      "look": { "letterbox": [[0, 0], [2, 1]] },
+      "plays": [ { "do": "text", "lines": ["Am Morgen"], "at": [1], "until": 4 } ]
+    }
+  } }
 ```
 
-- `cut` schneidet, `move` fährt. Die Namen sind Ansichten aus `cameras.json`.
-- **Auslöser:** eine Zeit, eine benannte Marke im Ablauf, der n-te Satz einer Figur, ein Flag, oder dass eine andere Sequenz läuft.
-- Der **Wortlaut** eines Satzes ist nie ein Auslöser. Sonst bräche jede Textkorrektur das Bild. Auch gezählte Schritte sind keiner: Ein neuer Schritt würde alles verschieben. Deshalb gibt es Marken.
+Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht selbst? Dann beschreib in Worten, was man sieht, bei welchem Satz es wechselt und was am Ende im Bild steht.
+
+## Felder einer Szene
+
+| Feld | Bedeutung |
+|---|---|
+| `on` | `cutscene` oder `dialog`. Der Name der Szene ist die ID der Sequenz oder des Gesprächs |
+| `marks` | benannte Zeitpunkte, siehe [Marken](#marken) |
+| `shots` | Kameraeinstellungen der Reihe nach, mindestens eine |
+| `look` | `exposure` (Helligkeit, 1 ist normal) und `letterbox` (Balken, 0 keine, 1,44 ist Kinoformat), je eine [Kurve](#kurven) |
+| `plays` | [Bausteine](#bausteine): Schrift, Tür, Figur, eigener Code |
+| `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben |
+| `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. Bräuchte sie dafür länger als 6 s, schneidet sie. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen |
+
+## Einstellungen
+
+- `path` mit **einem** Punkt steht, mit **zwei** zieht sie langsam vom ersten zum zweiten, **ab drei** läuft eine ruhige Kurve hindurch. Statt der Punkte geht der Name einer Ansicht aus `cameras`. `"standard"` ist die normale Kamera.
+- Ein Punkt hat `t` (Sekunden ab Beginn der Einstellung, der erste 0), `position`, `target` (dort ist es scharf), `fov` und `blur`.
+- `how`: `"gleiten"` (Vorgabe) oder `"schnitt"`. `sec`: Dauer des Gleitens. Ohne Angabe rechnet die Engine sie aus Weg und Drehung, mindestens 2,8 s.
+- `mark` und `after`: Beginn, `after` Sekunden nach der Marke. Ohne Marke zählt `after` ab Beginn der vorigen Einstellung.
+- Es gilt immer die **letzte** Einstellung, deren Beginn erreicht ist. Klickt jemand schnell weiter, entfallen überholte.
+
+## Marken
+
+| Form | Erreicht |
+|---|---|
+| `8.8` | so viele Sekunden nach Beginn |
+| `{ "when": …, "after": 0.8 }` | so lange nach einem Auslöser |
+| `{ "mark": "satz", "after": 0.8 }` | so lange nach einer Marke, die weiter oben steht |
+
+- **Auslöser**, genau einer: eine Bedingung wie `{ "flag": "prolog.ende" }`, der n-te Satz einer Figur `{ "says": "<figur>", "nth": 2 }` oder etwas, das läuft: `{ "runs": "<sequenz oder gespräch>" }`. `player` ist die Spielfigur.
+- Der **Wortlaut** eines Satzes ist nie ein Auslöser, sonst bräche jede Textkorrektur das Bild. Auch gezählte Schritte sind keiner.
+- Einstellungen, Kurven und Bausteine nennen eine Marke mit `"mark"`. Dann zählen ihre Zeiten ab dort, sonst ab Beginn der Szene.
+- Ab der Marke bis zum Ende der Szene gilt das Flag `szene.<id>.<marke>`, etwa für `signals`, `sounds` und `actors`. Es steht nicht im Spielstand. **Was bleiben soll**, etwa eine gelöschte Lampe, braucht ein Flag im Ablauf.
+
+## Kurven
+
+`[[Zeit, Wert], …]` oder `{ "mark": "satz", "keys": [[Zeit, Wert], …] }`. Die Zeiten wachsen, dazwischen läuft der Wert sanft.
+
+## Bausteine
+
+| `do` | Felder | Was er tut |
+|---|---|---|
+| `text` | `lines`, `at` (Beginn je Zeile), `until` | Schrift im Bild. Ohne `until` bleibt sie bis zum Ende |
+| `door` | `door` (Asset der Tür), `open` (Kurve, 0 zu, 1 offen) | bewegt eine Tür des Raums |
+| `figure` | `who`, `points` (`[x, z]`, auf unebenem Boden `[x, z, Höhe]` in Metern), `speed` (m/s), `go` (`[von, bis]`), `faces` (Figur), `clips` (`[Clip, von, bis]`) | führt eine Figur, auch neben dem Boden zum Laufen. Zwei Einträge für dieselbe Figur: Ab seinem ersten `go` gilt der spätere |
+| `own` | `block`, `curves` | gibt eigenem Code des Spiels Zahlen, siehe unten |
+
+**Eigener Baustein:** Das Spiel meldet ihn in `src/<spiel>/blocks.ts` an, mit Raum, Story und dem erlaubten Bereich je Kurve ([`blockSpec.ts`](../../src/world/blockSpec.ts)). Jeder braucht eine eigene Story. Heute gibt es keinen.
+
+## Übergaben
+
+Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an Flags und stimmt deshalb auch nach dem Laden.
+
+```json szenen
+{ "schemaVersion": 1,
+  "gives": { "box": { "asset": "box-der-mutter", "from": "cura-lana-adoptivmutter", "to": "player", "hands": "beide",
+    "held": { "flag": "vorplatz.box" }, "given": { "hasItem": "box-der-mutter" }, "stowed": 6 } } }
+```
+
+`held`: ab hier hält `from` es, ohne Angabe erscheint es erst mit `given`. `given`: Es wandert zu `to`. `stowed`: Bedingung oder Sekunden danach, dann wird es eingesteckt. `hands`: `beide`, `links` oder `rechts`. Das Asset steht **nicht** in `base.json`.
+
+## Regeln
 
 | Regel | Fehlercode |
 |---|---|
-| Die Sequenz gibt es | `scene.unknown` |
-| Jede Ansicht gibt es | `scene.camera-missing` |
-| Jede Marke steht im Ablauf | `scene.mark-missing` |
-| Die Figur sagt so viele Sätze | `scene.speaker-missing` |
-
-Sehr aufwendige Szenen dürfen weiter Code sein. Das ist dann eine eigene Aufgabe für die Engine.
+| `szenen.json` enthält nur `scenes`, `gives` und `signals` mit `light` oder `glow`, und nur sie enthält Szenen. Sie zählt nicht zum gebackenen Licht | `room3d.scenes-only` |
+| Sequenz, Gespräch, Ansicht, Tür, Clip, Figur und Marke gibt es | `scene.unknown`, `scene.camera-missing`, `scene.target-missing`, `scene.figure-missing`, `scene.mark-missing` |
+| Die Figur sagt so viele Sätze, in irgendeinem Zweig | `scene.speaker-missing` |
+| Jeder andere Auslöser kommt vor: Der Ablauf setzt das Flag, oder es kann schon vorher gelten. Im zweiten Fall prüft niemand, wann die Marke kommt. Mit `walkTo` oder Auswahl im Ablauf ist es nur ein Hinweis | `scene.never` |
+| Solange eine Szene läuft, startet ihre Sequenz oder ihr Gespräch keine zweite | `scene.nested` |
+| **Ruhige Kamera:** Beschleunigung bis 2 m/s², Schwenk bis 12 °/s, Neigen bis 6 °/s, Drehbeschleunigung bis 12 °/s², auch auf dem Rückweg. Zwei Schnitte liegen mindestens 1 s auseinander | `scene.jerky` |
+| Alles ist fertig, bevor die Szene endet, eine Einstellung nach Gleiten **und** Weg. Geprüft für Sequenzen und `"stay"`. In der Szene eines Gesprächs zählen Sätze 0 s, weil man sie wegklicken kann, ebenso eine Sequenz darin. In einer Sequenz zählen Sätze voll, auch die eines Gesprächs darin: Ein Klick beendet dort die ganze Szene. Mit `walkTo` oder Auswahl steht die Dauer nicht fest, dann prüft es niemand | `scene.too-long` |
+| Eine Figur endet höchstens 10 cm neben einem Platz, an dem der Spielkern sie haben kann. Das gilt nicht, wenn sie weg ist oder der Raum wechselt | `scene.end-jump` |
+| Bausteine und Kurven sind angemeldet, Werte im Bereich | `scene.block-unknown`, `scene.curve-unknown`, `scene.curve-range` |
+| Der Gegenstand einer Übergabe steht nicht unter `assets` | `scene.give-twice` |

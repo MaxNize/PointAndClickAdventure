@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "kupfer-zinnkopf-setzt": { "type": "pose", "node": "pivot:kupfer-zinnkopf", "a": { "y": 0.028, "rz": -16.8 }, "b": {}, "hz": 2.4, "damping": 0.22 },
+    "kupfer-zinnkopf-fest": { "type": "pose", "node": "pivot:kupfer-zinnkopf", "a": { "y": 0.002, "rx": 3, "ry": 13, "rz": -7 }, "b": {}, "hz": 1.6, "damping": 0.5 },
+    "kupfer-kupferkopf-setzt": { "type": "pose", "node": "pivot:kupfer-kupferkopf", "a": { "y": 0.028, "rz": 9.6 }, "b": {}, "hz": 2.4, "damping": 0.22 },
+    "kupfer-kupferkopf-lose": { "type": "pose", "node": "pivot:kupfer-kupferkopf", "a": { "y": 0.0015, "rx": 2, "ry": -12, "rz": 7 }, "b": { "y": 0.0015, "rx": 2, "ry": -12, "rz": 7 }, "hz": 1.6, "damping": 0.5 },
+    "zinn-kupferkopf-setzt": { "type": "pose", "node": "pivot:zinn-kupferkopf", "a": { "y": 0.028, "rz": 19.2 }, "b": {}, "hz": 2.4, "damping": 0.22 },
+    "zinn-kupferkopf-fest": { "type": "pose", "node": "pivot:zinn-kupferkopf", "a": { "y": -0.003, "rx": 3, "ry": -16, "rz": 8 }, "b": {}, "hz": 1.6, "damping": 0.5 },
+    "zinn-zinnkopf-setzt": { "type": "pose", "node": "pivot:zinn-zinnkopf", "a": { "y": 0.028, "rz": -9.6 }, "b": {}, "hz": 2.4, "damping": 0.22 },
+    "zinn-zinnkopf-fest": { "type": "pose", "node": "pivot:zinn-zinnkopf", "a": { "y": 0.002, "rx": 2, "ry": 14, "rz": -6 }, "b": {}, "hz": 1.6, "damping": 0.5 }
+  },
+  "parts": {
+    "kupfer-koerper": { "drives": [ { "do": "show", "node": "part:kupfer-koerper" } ] },
+    "kupfer-kopf-zinn": { "drives": [
+      { "do": "show", "node": "part:kupfer-kopf-zinn" },
+      { "do": "pose", "motion": "kupfer-zinnkopf-setzt" }
+    ] },
+    "kupfer-naht": { "drives": [
+      { "do": "show", "node": "part:kupfer-naht" },
+      { "do": "pose", "motion": "kupfer-zinnkopf-fest" }
+    ] },
+    "kupfer-kopf-kupfer": { "drives": [
+      { "do": "show", "node": "part:kupfer-kopf-kupfer" },
+      { "do": "pose", "motion": "kupfer-kupferkopf-setzt" }
+    ] },
+    "zinn-kopf-kupfer": { "drives": [
+      { "do": "show", "node": "part:zinn-kopf-kupfer" },
+      { "do": "pose", "motion": "zinn-kupferkopf-setzt" }
+    ] },
+    "zinn-naht-fremd": { "drives": [
+      { "do": "show", "node": "part:zinn-naht-fremd" },
+      { "do": "pose", "motion": "zinn-kupferkopf-fest" }
+    ] },
+    "zinn-kopf-zinn": { "drives": [
+      { "do": "show", "node": "part:zinn-kopf-zinn" },
+      { "do": "pose", "motion": "zinn-zinnkopf-setzt" }
+    ] },
+    "zinn-naht": { "drives": [
+      { "do": "show", "node": "part:zinn-naht" },
+      { "do": "pose", "motion": "zinn-zinnkopf-fest" },
+      { "do": "glow", "node": "part:zinn-naht", "on": 0.55, "off": 0, "ms": 900 }
+    ] }
+  }
+}

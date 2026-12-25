@@ -1,0 +1,51 @@
+// Sagt der Bildkette, welcher Boden gerade spiegelt (`floor.reflect` in world3d): der des aktiven Raums, auf einer Türfahrt auch der
+// des Nachbarn, solange man ihn sieht. Und was im Spiegelbild fehlen darf, weil es dort niemand sieht.
+import { Mesh, Vector3, type Object3D } from "three/webgpu";
+import { createFloorArea } from "../render/floorArea.ts";
+import type { FloorSource } from "../render/floorMirror.ts";
+import type { Pipeline } from "../render/pipeline.ts";
+import { DEFAULT_OUTLINE } from "../world/roomShape.ts";
+import type { Stage, StageRoom } from "../world/stage.ts";
+
+/** Kleineres als das (Halbmesser in m) sieht im Boden niemand. */
+const SMALL = 0.07;
+/** Alle so viele Bilder neu nachsehen, was fehlen darf */
+const LOOK = 30;
+
+function isMinor(o: Object3D, size: Vector3): boolean {
+  if (!(o instanceof Mesh) || o.userData.target !== undefined) return false;
+  const { geometry } = o;
+  if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+  return geometry.boundingSphere!.radius * o.getWorldScale(size).x < SMALL;
+}
+
+/** `forget`: hält danach kein Netz mehr fest, auch keines eines Raums, der inzwischen gegangen ist */
+type Floor = FloorSource & { forget(): void };
+
+export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFloor">): () => void {
+  const size = new Vector3(), sources = new WeakMap<StageRoom, Floor>();
+  let last: Floor | undefined;
+  const sourceOf = (room: StageRoom): Floor => {
+    const known = sources.get(room);
+    if (known) return known;
+    const height = room.world.frame.position[1], area = createFloorArea((room.world.frame.outline ?? DEFAULT_OUTLINE).map(([x, y]) => room.frame.toWorld([x, y], 0)));
+    let hidden: Object3D[] = [], age = LOOK;
+    const skip = () => {
+      if (age++ < LOOK) return hidden;
+      age = 0; hidden = [];
+      stage.scene.traverseVisible((o) => { if (isMinor(o, size)) hidden.push(o); });
+      return hidden;
+    };
+    const source = { height, area, skip, forget() { hidden = []; age = LOOK; } };
+    sources.set(room, source);
+    return source;
+  };
+  return () => {
+    const reflecting = (r: StageRoom) => r.world.floor?.reflect !== undefined && r.group.visible;
+    const room = reflecting(stage.active) ? stage.active : [...stage.rooms.values()].find(reflecting);
+    const next = room && sourceOf(room);
+    if (last !== next) last?.forget();
+    last = next;
+    pipeline.setFloor(next);
+  };
+}

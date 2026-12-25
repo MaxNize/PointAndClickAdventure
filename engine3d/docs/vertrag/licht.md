@@ -88,7 +88,7 @@ Das Ergebnis sind `assets-out/licht/<raum>.json` und `.bin`. Beide gehören ins 
 |---|---|
 | `base.json`, auch die Standardkamera darin | `cameras.json` |
 | `lights.json` | darin nur `look.picture` |
-| `emitters.json` und alle Dateien nach Themen, etwa `presse.json` | `sounds.json`, `figuren.json`, `effekte.json` |
+| `emitters.json` und alle Dateien nach Themen, etwa `presse.json` | `sounds.json`, `figuren.json`, `effekte.json`, `szenen.json` |
 | die GLB jedes Assets im Raum | Assets, die nicht im Raum stehen |
 | der Rechenschritt selbst (`tools/licht/`) | |
 

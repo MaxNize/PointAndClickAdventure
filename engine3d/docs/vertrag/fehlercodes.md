@@ -92,6 +92,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.passage-missing` | Raumwechsel ohne Tür und ohne Eintrag unter `passages` |
 | `room3d.passage-unknown` | Eintrag unter `passages` nennt keinen anderen Raum |
 | `room3d.open-wall` | Wand eines offenen Raums liegt nicht auf einer Kante des Umrisses |
+| `room3d.floor-tiles` | `floor` ohne Wirkung: Die Hülle des Raums fehlt unter `assets` oder hat kein Material `fliese` |
 | `room3d.annex-area` | Fläche des Anbaus überlappt den Raum oder einen anderen Anbau |
 | `room3d.annex-opening` | Öffnung liegt nicht auf Wand und Anbau, oder ihre Höhe passt nicht |
 | `room3d.annex-camera` | Kamera des Anbaus fehlt oder steht außerhalb |
@@ -145,6 +146,27 @@ Schritt `room3d`, Regeln in [effekte.md](effekte.md).
 | `liquid.node-missing` | Knoten der Flüssigkeit gibt es nicht |
 | `liquid.second-missing` | Mischen ohne zweite Farbe |
 
+## Prüfung: Szene
+
+Schritt `room3d`, Regeln in [szene.md](szene.md).
+
+| Code | Bedeutung |
+|---|---|
+| `room3d.scenes-only` | `scenes` oder `gives` stehen außerhalb von `szenen.json`, oder dort steht etwas, das sie nicht enthalten darf |
+| `scene.unknown` | Sequenz oder Gespräch dieses Namens gibt es nicht, oder `on` passt nicht |
+| `scene.nested` | Eine Sequenz oder ein Gespräch mit Szene startet etwas, das selbst eine Szene hat |
+| `scene.camera-missing` | Die Ansicht gibt es im Raum nicht |
+| `scene.target-missing` | Tür oder Clip gibt es nicht. Bei `asset` in `gives` offen: Das Modell ist noch nicht gebaut |
+| `scene.figure-missing` | Die Figur steht nicht im Raum |
+| `scene.speaker-missing` | So viele Sätze sagt die Figur in keinem Zweig |
+| `scene.never` | Nichts löst die Marke aus, etwa wegen eines Tippfehlers im Flag. Offen, wenn der Ablauf wegen `walkTo` oder Auswahl nicht feststeht |
+| `scene.mark-missing` | Die Marke gibt es nicht, auch hinter einem Flag `szene.<id>.<marke>` |
+| `scene.block-unknown`, `scene.curve-unknown`, `scene.curve-range` | Eigener Baustein ist für den Raum nicht angemeldet, kennt die Kurve nicht, oder ein Wert liegt außerhalb |
+| `scene.jerky` | Die Kamera ist zu schnell oder zu ruckartig. Die Meldung nennt Sekunde, Wert und Grenze |
+| `scene.end-jump` | Eine Figur endet mehr als 10 cm neben ihrem Platz im Spielkern |
+| `scene.too-long` | Etwas ist erst nach dem Ende der Szene fertig |
+| `scene.give-twice` | Der Gegenstand einer Übergabe steht auch unter `assets` |
+
 ## Kommt noch
 
 Diese Codes gibt es noch nicht. Der Test meldet, wenn einer im Quelltext auftaucht: Dann zieht er in seinen Abschnitt um.
@@ -155,5 +177,4 @@ Diese Codes gibt es noch nicht. Der Test meldet, wenn einer im Quelltext auftauc
 | `prop3d.asset-missing`, `prop3d.not-a-prop`, `prop3d.interactive` | [Requisite](requisite.md) |
 | `item3d.asset-missing` | [Gegenstand](gegenstand.md#kommt-noch) |
 | `camera.dialog-missing`, `camera.blocked`, `camera.axis` | [Kamera](kamera.md#kommt-noch) |
-| `scene.unknown`, `scene.camera-missing`, `scene.mark-missing`, `scene.speaker-missing` | [Zwischensequenz](szene.md#kommt-noch) |
 | `light.off-target` | [Licht](licht.md#kommt-noch) |

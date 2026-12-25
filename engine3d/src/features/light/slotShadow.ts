@@ -3,7 +3,7 @@
 // Vorspannung. Ihr `shadow.map` zeigt auf die Karte des Platzes, daraus lesen Lichtbahnen (render/shafts.ts).
 // Greift in Interna von three 0.188 ein (nodes/lighting/ShadowNode.js, ShadowBaseNode.js).
 import { ShadowNode, SpotLight, type Camera, type NodeFrame, type NodeMaterial, type RenderTarget, type Scene, type WebGPURenderer } from "three/webgpu";
-import { isWarmingShadows } from "../../render/shadowCache.ts";
+import { isBorrowingShadows, isWarmingShadows } from "../../render/shadowCache.ts";
 import type { ShadowLamp } from "./borrowedShadow.ts";
 
 type Internals = {
@@ -28,6 +28,7 @@ export class SlotShadowNode extends ShadowNode {
   disposeShadowMaterial(): void {}
 
   override updateBefore(frame: NodeFrame): undefined {
+    if (isBorrowingShadows()) return;
     const { shadowMap } = this as unknown as Internals;
     // Ein dunkler Platz zeichnet nichts, nur einmal, damit es seine Karte gibt. Sitzt dort eine Lampe, zeichnet er beim
     // Aufwärmen jede Portion mit, sonst baute das erste Einschalten alle Netze für diese Karte auf und das Bild stockte.

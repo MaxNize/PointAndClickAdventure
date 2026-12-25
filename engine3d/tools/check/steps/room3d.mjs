@@ -1,9 +1,13 @@
 // world3d/ jedes Spiels: Schema, Zuordnung aller Raumteile und Hotspots, Paare, Verweise. Gibt es Asset-Berichte, auch jeder Knoten.
 // Was andere Pakete noch liefern, ist eine Warnung und mit CHECK_STRICT=1 ein Fehler.
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { checkScenes } from "../../../src/features/director/scenes/check.ts";
 import { lightIssues } from "../../../src/features/light/lightIssues.ts";
 import { checkDoors } from "../../../src/world/doorChecks.ts";
 import { hotspotAsset } from "../../../src/world/greybox.ts";
 import { checkGrey, greyHome } from "../../../src/world/greyChecks.ts";
+import { checkFloor } from "../../../src/world/floorChecks.ts";
 import { checkEffects, unchanged } from "../../../src/world/effectChecks.ts";
 import { checkWalkers } from "../../../src/world/walkerChecks.ts";
 import { composeEffects } from "../../../src/world/effects.ts";
@@ -11,7 +15,8 @@ import { formatIssue, suggest } from "../../../src/world/issues.ts";
 import { loadGame } from "../../../src/world/loadGame.ts";
 import { checkPassages } from "../../../src/world/passageChecks.ts";
 import { checkRoom } from "../../../src/world/roomChecks.ts";
-import { gameDirs, roomClashes } from "../../lib/games.mjs";
+import { ROOT } from "../../lib/alias.mjs";
+import { GAMES, gameDirs, roomClashes } from "../../lib/games.mjs";
 import { readAssetNodes } from "../../world3d/readWorld.mjs";
 
 /** Vor Funden anderer Spiele als der Demo steht der Name, denn jede Datei heißt hier `world3d/…`. */
@@ -25,6 +30,9 @@ function roomIssues(composed, def, { nodes, clips }) {
   return [...checkRoom(composed, def, { nodes, clips, hotspotAsset: (h) => inCode(h) ?? greyHome(composed.room, h) }), ...checkGrey(composed, def, { nodes, hotspotAsset: inCode })];
 }
 
+/** Eigene Bausteine je Spiel für seine Szenen. Sie sind Code und kommen deshalb immer aus diesem Ordner, auch wenn die Prüfung andere Daten liest. */
+const BLOCKS = new Map(await Promise.all(Object.entries(GAMES).map(async ([id, { blocks }]) => [id, blocks ? (await import(pathToFileURL(path.join(ROOT, blocks)).href)).default : {}])));
+
 /** Alle Funde zu einem Spiel */
 function checkGame(root, game, reports) {
   const { content, world, rooms, issues } = loadGame(game, root);
@@ -32,12 +40,12 @@ function checkGame(root, game, reports) {
   const all = [...world.issues, ...issues, ...effectIssues];
   for (const [id, { def }] of content.rooms) {
     const composed = rooms.get(id);
-    if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkWalkers(composed, reports.nodes));
+    if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkFloor(composed, reports.materials), ...checkWalkers(composed, reports.nodes));
     else if (!issues.length) all.push({ level: "error", code: "room3d.base-missing", file: `world3d/${id}/base.json`, message: "fehlt oder ist ungültig" });
   }
   for (const id of rooms.keys()) if (!content.rooms.has(id)) all.push({ level: "error", code: "room3d.room-unknown", file: `world3d/${id}/base.json`, message: `Raum gibt es in ${game.content} nicht. ${suggest(id, content.rooms.keys())}` });
   const worlds = new Map([...rooms].map(([id, r]) => [id, r.room]));
-  all.push(...checkPassages(worlds, content), ...checkDoors(worlds, new Map([...content.rooms].map(([id, r]) => [id, r.def])), reports.nodes));
+  all.push(...checkScenes(rooms, content, { ...reports, blocks: BLOCKS.get(game.id) }), ...checkPassages(worlds, content), ...checkDoors(worlds, new Map([...content.rooms].map(([id, r]) => [id, r.def])), reports.nodes));
   for (const [id, composed] of rooms) if (isLit(world.files, id, composed.room)) all.push(...lightIssues(id, composed));
   const of = (level) => all.filter((i) => i.level === level).map((i) => prefix(game) + formatIssue(i));
   return { id: game.id, rooms, errors: of("error"), warnings: of("open"), info: `${prefix(game)}${rooms.size} Räume, ${Object.keys(world.files).length} Dateien` };
