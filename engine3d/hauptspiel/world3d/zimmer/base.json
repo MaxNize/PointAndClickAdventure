@@ -27,29 +27,8 @@
     { "id": "teppich", "at": [ 680, 370 ] },
     { "id": "buecherstapel", "at": [ 350, 90 ], "rotationY": 12, "elevation": 0.488 },
     { "id": "koffer", "at": [ 1070, 550 ], "rotationY": -20 },
-    {
-      "id": "box-der-mutter",
-      "at": [ 958, 232 ],
-      "rotationY": -14,
-      "grey": [
-        {
-          "box": [ 0.36, 0.2, 0.24 ],
-          "at": [ 0, 0.1, 0 ],
-          "part": "abend",
-          "hotspot": "hotspot-box",
-          "color": "#2b1f24"
-        },
-        {
-          "box": [ 0.38, 0.08, 0.26 ],
-          "at": [ 0, 0.24, 0 ],
-          "part": "abend",
-          "hotspot": "hotspot-box",
-          "color": "#35262b"
-        },
-        { "box": [ 0.385, 0.012, 0.265 ], "at": [ 0, 0.2, 0 ], "part": "abend", "color": "#ffcf6b" },
-        { "box": [ 0.06, 0.08, 0.02 ], "at": [ 0, 0.2, 0.135 ], "part": "abend", "color": "#ffcf6b" }
-      ]
-    }
+    { "id": "schemel", "at": [ 958, 232 ], "rotationY": 24 },
+    { "id": "box-der-mutter", "at": [ 958, 232 ], "rotationY": -14, "elevation": 0.24 }
   ],
   "hotspots": {
     "hotspot-tuer-korridor": { "node": "hotspot:hotspot-tuer-korridor" },
