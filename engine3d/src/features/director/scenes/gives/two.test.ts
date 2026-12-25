@@ -5,6 +5,7 @@ import { Vector3, type Object3D } from "three/webgpu";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import type { WorldContext } from "../../../../world/context.ts";
+import { createHeldPlaces } from "../../../../world/held.ts";
 import type { Give } from "../../../../world/sceneSchema.ts";
 import type { StageRoom } from "../../../../world/stage.ts";
 import { createGives } from "./index.ts";
@@ -13,12 +14,12 @@ import { actor, IN_CLIP, thing } from "./testBody.ts";
 const FRAME = 1 / 60, THING: [number, number, number] = [0.06, 0.09, 0.06];
 /** Geber und Spielfigur, die einen Kolben in der Hand hat. `play` spielt alle Bilder und liefert je Bild, was `see` liest. */
 function hall(gives: Record<string, Give>) {
-  const giver = actor(0, Math.PI / 2), player = actor(0.8, -Math.PI / 2), flags = new Set<string>(), given = new Map(Object.keys(gives).map((name): [string, Object3D] => [name, thing(THING)]));
+  const giver = actor(0, Math.PI / 2), player = actor(0.8, -Math.PI / 2), flags = new Set<string>(), held = createHeldPlaces(), given = new Map(Object.keys(gives).map((name): [string, Object3D] => [name, thing(THING)]));
   const host = { clock: 0, onCommand: () => () => {}, runtime: { events: createEventBus(), state: { flags, inventory: new Map(), cutscenes: [] } } }, room = { id: "saal", world: { gives }, given, group: { visible: true } };
-  const stage = { active: room, marks: { names: new Set() } }, regie = createGives({ host, stage, actor: (key: string) => (key === PLAYER ? player : giver) } as unknown as Pick<WorldContext, "host" | "stage" | "actor">);
+  const stage = { active: room, marks: { names: new Set() } }, regie = createGives({ host, stage, held, actor: (key: string) => (key === PLAYER ? player : giver) } as unknown as Pick<WorldContext, "host" | "stage" | "actor" | "held">);
   regie.room(room as unknown as StageRoom); regie.warmed("saal");
   return {
-    giver, player, item: (name: string) => given.get(name)!,
+    giver, player, held, room, flags, item: (name: string) => given.get(name)!,
     play<T>(sec: number, on: string[], see: () => T): T[] {
       for (const f of on) flags.add(f);
       return Array.from({ length: Math.round(sec / FRAME) }, () => { host.clock += FRAME * 1000; giver.rest(); player.rest(true); regie.update(); return see(); });
@@ -59,4 +60,25 @@ test("FA-E-41: Hängt der Kolben schon am Gürtel, bleibt er dort, auch wenn die
   const h = hall({ stueck: { asset: "stueck", from: "player", hands: "rechts", held: { flag: "traegt" } }, splitter: passing() }), flask = () => h.player.root.getObjectByName("prop_r")!.getWorldPosition(new Vector3());
   const hung = h.play(3, ["traegt", "da"], flask).at(-1)!;
   for (const at of h.play(4, ["gegeben"], flask)) assert.ok(at.distanceTo(hung) < 1e-6, `${at.distanceTo(hung).toFixed(3)} m vom Gürtel`);
+});
+
+test("FA-E-41: „raise“ hebt auf die Höhe über dem Boden, solange die Bedingung gilt, ohne Sprung und mit der Hand daran", () => {
+  const h = hall({ splitter: { asset: "splitter", from: "player", hands: "links", held: { flag: "traegt" }, raise: { when: { flag: "hoch" }, to: 1.45, ms: 1200 } } }), at = () => h.item("splitter").position.clone();
+  const see = () => ({ at: at(), hand: palm(h.player, "l").distanceTo(at()) }), low = h.play(2, ["traegt"], see), up = h.play(1.5, ["hoch"], see);
+  h.flags.delete("hoch");
+  const down = h.play(1.5, [], see), all = [...low.slice(60), ...up, ...down];
+  assert.ok(Math.abs(up.at(-1)!.at.y - 1.45) < 1e-6 && Math.abs(0.8 - up.at(-1)!.at.x - 0.42) < 1e-6, `oben bei ${up.at(-1)!.at.toArray().join(" / ")}`);
+  assert.ok(up[50]!.at.y < 1.45 && up[80]!.at.y === up.at(-1)!.at.y, "nach 1,2 s oben");
+  assert.ok(down.at(-1)!.at.distanceTo(low.at(-1)!.at) < 1e-6, "danach wieder unten");
+  all.forEach((f, i) => { assert.ok(f.hand < 0.12, `Bild ${i}: Hand ${f.hand.toFixed(3)} m weg`); assert.ok(i === 0 || f.at.distanceTo(all[i - 1]!.at) < 0.02, `Bild ${i}: springt`); });
+});
+
+test("FA-E-41: Wo etwas gehalten wird, steht auch für das Licht bereit, und mit dem Raum ist es weg", () => {
+  const h = hall({ splitter: passing({ hands: "links" }) }), place = () => h.held.of("saal", "splitter")?.at.distanceTo(h.item("splitter").position);
+  assert.equal(h.play(0.1, [], place).at(-1), undefined, "noch hält es niemand");
+  for (const off of h.play(3, ["da"], place).slice(1)) assert.ok(off! < 0.03);
+  h.room.group.visible = false;
+  assert.equal(h.play(0.1, [], place).at(-1), undefined);
+  h.room.group.visible = true;
+  assert.ok(h.play(0.1, [], place).at(-1)! < 0.03);
 });

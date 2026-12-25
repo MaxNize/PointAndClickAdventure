@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { leftClickAction } from "@engine/render/input/rightClick.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
+import { skip } from "../input/skip.ts";
 
 /** Nächster Eintrag im Kreis. Ohne Fokus (`-1`) beginnt es am Anfang oder Ende. */
 export const nextIndex = (at: number, step: 1 | -1, count: number) => (at < 0 ? (step > 0 ? 0 : count - 1) : (at + step + count) % count);
@@ -27,7 +28,7 @@ export function useKeys(host: RuntimeHost, started: () => boolean, onHeldKey: ()
       // Vor dem Knopf, der gerade den Fokus hat, sonst öffnete die Taste zugleich ein Menü.
       e.preventDefault();
       e.stopPropagation();
-      if (action === "hurry") onHeldKey(); else host.runtime.dispatch({ type: "skip" });
+      if (action === "hurry") onHeldKey(); else skip(host.runtime);
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);

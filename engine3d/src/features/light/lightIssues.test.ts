@@ -17,7 +17,7 @@ const nowhere: Light = { type: "point", color: "#ffffff", intensity: 1, bake: "n
 const spot: Light = { ...lamp, type: "spot", target: [0, 0, 0], shadow: "static" };
 /** `beside`: Lampen aus einer anderen Datei des Raums, `emitters`: seine Effekte */
 const roomOf = ({ look, lights }: File, beside: Record<string, Light> = {}, emitters: Record<string, Emitter> = {}): ComposedRoom => ({
-  room: { ...worlds.get("werkstatt")!, look, lights: { ...lights, ...beside }, emitters } as ComposedRoom["room"],
+  room: { ...worlds.get("werkstatt")!, look, lights: { ...lights, ...beside }, emitters, gives: { splitter: {} } } as unknown as ComposedRoom["room"],
   origins: new Map([[lights, "lights"], [beside, "kamin"]].flatMap(([some, file]) => Object.keys(some as object).map((n) => [`lights.${n}`, `world3d/probe/${file as string}.json`] as const))),
 });
 const found = (...file: Parameters<typeof roomOf>) => lightIssues("probe", roomOf(...file));
@@ -77,4 +77,15 @@ test("FA-E-34: FLASHING nennt genau die Effekte mit eigener Lampe", () => {
 
 test("FA-E-34: ein Fehler ohne Code ist ein Fehler im Programm und bricht ab", () => {
   assert.throws(() => found({ look: {} as Look, lights: { spot } }), /sky|undefined/);
+});
+
+test("FA-E-34: Eine getragene Lampe braucht ihre Übergabe und kann nicht das Hauptlicht sein", () => {
+  const held: Light = { ...lamp, carried: "splitter" }, codes = (lights: Record<string, Light>) => found({ look, lights }).map(({ code, message }) => [code, message] as const);
+  assert.deepEqual(codes({ haupt: spot, schein: held }), []);
+  for (const carried of ["spliter", { give: "spliter", ahead: 0.6 }]) {
+    const [code, message] = codes({ haupt: spot, schein: { ...held, carried } })[0]!;
+    assert.equal(code, "light.carried-unknown");
+    assert.match(message, /„spliter“.*„splitter“/);
+  }
+  assert.deepEqual(codes({ strahl: { ...spot, bake: "none", carried: "splitter" }, haupt: spot }).map(([c]) => c), ["light.shadow-missing"]);
 });

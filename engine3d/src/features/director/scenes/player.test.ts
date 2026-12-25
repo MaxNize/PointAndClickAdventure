@@ -141,7 +141,7 @@ for (const after of [0.1, 20]) test(`FA-E-41: „stay“: Klick nach ${after} s 
   game.begin({ type: "startDialog", dialog: "ende" });
   for (let i = 0; i < 2; i++) { game.wait(after); game.skip(); }
   game.wait(30);
-  assert.deepEqual([game.runtime.state.ended, game.ui()], [true, false]);
+  assert.deepEqual([game.runtime.state.ended, game.ui(), game.stays()], [true, false, true]);
   assert.deepEqual([game.shot(), game.marks()], [{ at: [4.2, 1.5, 6.6], letterbox: 1.44, exposure: 0.03, owner: "szene" }, ["ende.schluss"]]);
 });
 
@@ -260,4 +260,16 @@ test("FA-E-41: scheitert auch das Abräumen, endet die Bildschleife trotzdem nic
   game.begin(run("fahrt"));
   game.wait(4);
   assert.deepEqual([told.length, game.shot().owner, game.ui(), game.runtime.state.flags.has("weiter")], [2, undefined, true, true]);
+});
+
+test("FA-E-41: Endet das Spiel ohne „stay“ oder geht es nach einer Szene mit „stay“ weiter, bleibt die Endkarte ganz", (t) => {
+  const plain: Scene = { on: "cutscene", shots: [{ path: [A] }] }, game = playScenes(t, { hof: { a: { ...plain, back: "stay" }, b: plain }, cutscenes: { a: [wait(1)], b: [wait(1), { type: "endGame" }] } });
+  game.begin(run("a"));
+  game.wait(0.5);
+  assert.equal(game.stays(), true);
+  game.wait(1);
+  assert.equal(game.stays(), false);
+  game.begin(run("b"));
+  game.wait(2);
+  assert.deepEqual([game.runtime.state.ended, game.stays()], [true, false]);
 });

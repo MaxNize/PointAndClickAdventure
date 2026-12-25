@@ -1,5 +1,6 @@
 // Was die Eröffnung über das Bild legt: Zitat, Linie, Ortsschild, „Überspringen“ und die Blende. Alles folgt allein der Zeit.
 import { MathUtils } from "three";
+import { SKIP_TEXT } from "../../input/twice.ts";
 import type { Marks } from "./ride.ts";
 
 /** docs/creative/meta/kapitel-zitate.md */
@@ -23,7 +24,7 @@ export function createCard(marks: Marks) {
   root.dataset.testid = "opening";
   root.ariaLive = "polite";
   const line = add("div", "card__line"), quote = add("blockquote", "card__quote"), verses = VERSES.map((v) => add("p", "", v, quote)), source = add("cite", "", SOURCE, quote);
-  const sign = add("p", "card__sign", PLACE), skip = add("p", "card__skip", "Noch einmal klicken: Überspringen"), veil = add("div", "card__veil");
+  const sign = add("p", "card__sign", PLACE), skip = add("p", "card__skip", SKIP_TEXT), veil = add("div", "card__veil");
   const show = (e: HTMLElement, share: number) => { const text = share.toFixed(3); if (e.style.opacity !== text) e.style.opacity = text; };
   return {
     root,
