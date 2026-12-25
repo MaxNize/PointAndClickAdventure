@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Box3, Vector3 } from "three";
 import { assemble } from "../kit/import/assemble.ts";
-import { splitGlass } from "./glass.ts";
+import { HOLLOW } from "../../src/materials/bend.ts";
+import { FLASK_BEND, splitGlass } from "./glass.ts";
 import { slim } from "./model.ts";
 import { NETS } from "./parts.ts";
 import { readSource } from "./source.ts";
@@ -27,4 +28,8 @@ test("FA-E-35: Vitas Kolben: Seine ganze Außenwand zeigt von der Mitte seines N
   }
   assert.ok(outer > 200, `${outer} Punkte`);
   assert.equal(wrong, 0, `${wrong} von ${outer} Punkten`);
+});
+
+test("FA-E-32: Vitas Kolben bricht am Rand so stark wie jedes andere hohle Glas seiner Größe", () => {
+  assert.equal(FLASK_BEND, HOLLOW * 0.0363);
 });

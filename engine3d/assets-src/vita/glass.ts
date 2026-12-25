@@ -1,13 +1,13 @@
 // Vitas Gläser: der Kolben an der Hand und das Fläschchen am Gürtel sind in der Vorlage ein Teil. Das Material bricht jedes Netz um
 // seine eigene Mitte (src/materials/glass.ts). Zusammen lag sie zwischen beiden, und die halbe Kugel des Kolbens brach nichts.
-import { HOLLOW } from "../../src/materials/bend.ts";
 import type { Slim } from "./model.ts";
 import type { Net } from "./parts.ts";
 
 type Built = { net: Net; slims: Slim[] };
 
-/** Verschiebung am Rand des Kolbens in Metern (`extras.refract`), aus dem Halbmesser seines Bauchs. Sein Netz ist durch den Hals länger. */
-export const FLASK_BEND = HOLLOW * 0.0363;
+/** Verschiebung am Rand des Kolbens in Metern (`extras.refract`), aus dem Halbmesser seines Bauchs. Sein Netz ist durch den Hals länger. 0,3 ist `HOLLOW` aus
+ * src/materials/bend.ts, der Test vergleicht beide: Quellen eines Assets liegen unter assets-src, sonst baut die CI es nach einer Änderung nicht neu. */
+export const FLASK_BEND = 0.3 * 0.0363;
 
 /** Dreiecke, die `mine` nimmt, mit nur den Punkten, die sie brauchen */
 function only({ part, keep, index, error }: Slim, mine: (point: number) => boolean): Slim {
