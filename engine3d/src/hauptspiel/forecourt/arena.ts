@@ -2,23 +2,13 @@
 // Links stehen noch drei Geschosse, zur Sonne hin ist der Ring abgetragen. Tor und Turm blicken zum Pilgerweg, an festen Posten
 // brennen kleine Feuer. Alles ist ein Netz im Programm der Kulisse, Licht und Dunst sind je Ecke eingerechnet.
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from "three/webgpu";
+import { ARENA, POSTS, standing, STOREYS, type Storey } from "../../../assets-src/aussicht-korridor/arenaPlan.ts";
 import { clamp, smooth, STONE } from "./plan.ts";
 import { RING } from "./shapes.ts";
 import { dice } from "./soil/fields.ts";
 
 type P2 = readonly [u: number, v: number];
-/** Außenmaß, Zahl der Joche, Fuß über dem Meer der Kulisse, Neigung der Mauer nach innen (m je m Höhe) */
-export const ARENA = { radius: 78, bays: 48, foot: -1, lean: 0.07 } as const;
 const SIDE = Math.tan(Math.PI / ARENA.bays) * ARENA.radius, TURN = Math.atan2(-STONE.at[0], -STONE.at[2]);
-/** Geschoss: Unter- und Oberkante, halbe Öffnung, Kämpfer, Spitze des Bogens (1 rund, größer spitz), Tiefe */
-type Storey = { low: number; high: number; half: number; spring: number; point: number; deep: number };
-export const STOREYS: readonly Storey[] = [
-  { low: 0, high: 9.6, half: 3.3, spring: 4.6, point: 1.3, deep: 2.4 },
-  { low: 9.6, high: 17, half: 3.2, spring: 12.4, point: 1.15, deep: 2 },
-  { low: 17, high: 23, half: 3.2, spring: 18.7, point: 1, deep: 1.6 },
-];
-/** Was noch steht: Winkel (0 zum Platz, größer nach rechts) und Geschosse. Rechts steht die Sonne, dort ist der Ring am niedrigsten. */
-const PROFILE: readonly P2[] = [[-2, 3], [-1, 3], [-0.93, 2.45], [-0.8, 3], [-0.42, 3], [-0.34, 2.6], [-0.2, 2], [0.08, 2], [0.15, 1.5], [0.27, 2], [0.5, 2], [0.57, 1.35], [0.7, 1.1], [0.84, 2], [1.02, 2], [1.1, 1.6], [2, 1.7]];
 /** Pfeiler zwischen den Jochen: halbe Breite, wie weit er unten vorspringt */
 const PIER = { half: 0.85, jut: 2.4 } as const;
 /** Tor in Jochen ab der Mitte, halbe Öffnung, Höhe, Schaft des Turms, freie Joche ringsum */
@@ -27,14 +17,6 @@ const GATE = { at: -4.72, half: 4.6, tall: 15.6, tower: 23.5, clear: 1.6 } as co
 const SHUT = 0.16;
 /** Dunst am Fuß und oben, ganz frei ab dieser Höhe (m), dazu der Schein aus dem Inneren auf den Laibungen */
 const MIST = { low: 0.3, high: 0, free: 9 } as const, HEAT = 0.16;
-
-/** Wie viele Geschosse an diesem Winkel noch stehen, als Zahl mit Bruch. Zwischen den Stellen läuft die Kante gerade. */
-export function standing(a: number): number {
-  const all = PROFILE, n = Math.max(1, all.findIndex(([at]) => at > a)), [x0, s0] = all[n - 1]!, [x1, s1] = all[n]!;
-  return s0 + (s1 - s0) * clamp((a - x0) / (x1 - x0));
-}
-/** Joche mit einem Feuer auf der Mauerkrone und einer Wache daneben */
-export const POSTS: readonly number[] = [-9, -1, 3, 7];
 
 const base = new Color("#271618"), warm = new Color("#ff9a4a"), coal = new Color("#ff5a1c");
 function mason() {

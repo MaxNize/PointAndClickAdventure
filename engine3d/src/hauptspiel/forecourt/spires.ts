@@ -2,7 +2,7 @@
 // ist. Deshalb fehlen sie zuerst und stehen erst da, wenn das Incendium in der Fahrt einmal aus dem Bild war.
 import { Frustum, Matrix4, Mesh, Sphere, Vector3, type Material, type PerspectiveCamera } from "three/webgpu";
 import { cone, post } from "./academy/kit.ts";
-import { ARENA } from "./arena.ts";
+import { ARENA } from "../../../assets-src/aussicht-korridor/arenaPlan.ts";
 import { atStone, TOWN, veiled } from "./distance.ts";
 import { STONE } from "./plan.ts";
 import { join } from "./shapes.ts";

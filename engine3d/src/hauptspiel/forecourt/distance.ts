@@ -3,7 +3,7 @@
 // der Kante des Kamms (`below`), denn Häuser und Lichter verrieten dort schon die Größe des Steins.
 import { IcosahedronGeometry, type BufferGeometry } from "three/webgpu";
 import { house, LIGHT, pane } from "./academy/kit.ts";
-import { ARENA } from "./arena.ts";
+import { ARENA } from "../../../assets-src/aussicht-korridor/arenaPlan.ts";
 import { countryside } from "./countryside.ts";
 import { farms } from "./farms.ts";
 import { clamp, heightAt, smooth, STONE, type V3 } from "./plan.ts";

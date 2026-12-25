@@ -1,8 +1,8 @@
 // Der Ring um das Incendium, wie man ihn aus den Fenstern der Akademie sieht: derselbe Bau wie auf dem Vorplatz
-// (src/hauptspiel/forecourt/arena.ts), mit dessen Maßen, Geschossen und Posten. Die Akademie steht rechts vom Platz, deshalb
+// (src/hauptspiel/forecourt/arena.ts), mit denselben Maßen, Geschossen und Posten (arenaPlan.ts). Die Akademie steht rechts vom Platz, deshalb
 // sieht man ihn von dort um ein Joch gedreht: Tor und Turm rücken nach links aus dem Stein heraus vor den Himmel. Hier entstehen
 // nur die Flächen in Metern ab dem Fuß des Steins. Jedes Fenster malt sie mit seinen eigenen Farben (`coat`).
-import { ARENA, POSTS, standing, STOREYS } from "../../src/hauptspiel/forecourt/arena.ts";
+import { ARENA, POSTS, standing, STOREYS } from "./arenaPlan.ts";
 import { clamp, mix, type Tone } from "./brush.ts";
 
 /** Ort aus der Sicht des Fensters: nach rechts, nach oben, auf den Betrachter zu (m) */
