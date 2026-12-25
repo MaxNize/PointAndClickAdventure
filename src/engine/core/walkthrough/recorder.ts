@@ -27,11 +27,10 @@ import { atRest, toStep, type Walkthrough, type WalkthroughStep } from "./steps.
 /** Befehlstypen ohne Schritt, die den Spielzustand nicht ändern. Sie fehlen im Lösungsweg, ohne ihn zu verfälschen. */
 export const STATE_NEUTRAL: readonly string[] = ["save"];
 /**
- * Befehle ohne eigenen Weg, die während des Laufens nichts an der Figur ändern: `inspect` sagt nur die Beschreibung.
- * `skip` überspringt ein laufendes Skript. Läuft eines, während ein aufgezeichneter Schritt läuft, kam es von einem
- * Befehl unterwegs: `inspect` (nur Text) oder ein Befehl, der schon in `untracked` steht.
+ * Befehle, die beim Laufen nichts an der Figur ändern: `inspect` sagt nur die Beschreibung, `skip` gilt einem Skript von
+ * unterwegs. `craft` steht vor dem laufenden Schritt, dessen Aktion den Gegenstand schon abfragen kann.
  */
-export const SAFE_WHILE_WALKING: readonly string[] = ["inspect", "skip"];
+export const SAFE_WHILE_WALKING: readonly string[] = ["inspect", "craft", "skip"];
 
 export type Recording = {
   /** Aufgezeichnete Schritte seit dem Spielstart, als Kopie */
@@ -114,13 +113,14 @@ function createRecorder(runtime: Runtime): Recorder {
   /** `skip`, das am Zustand nichts ändert (siehe Kopf der Datei). */
   const isIdleSkip = (cmd: Command, busyBefore: boolean) => cmd.type === "skip" && (!busyBefore || cmd.line === true);
 
+  const place = (step: WalkthroughStep) => (step.do === "craft" && inflight ? steps.splice(inflight.index++, 0, step) : steps.push(step));
   /** Angenommener Befehl → Schritt. `cmd` fehlt, wenn das Schema des Kerns den Befehl nicht kennt (z. B. `save` eines neueren Kerns). */
   const record = (type: string, cmd: Command | undefined, busyBefore: boolean, replanned: boolean, walking: boolean) => {
     if (cmd && isIdleSkip(cmd, busyBefore)) return;
     const step = cmd && toStep(cmd);
     noteUntracked(type, step !== undefined, replanned, walking);
     if (!step) return;
-    steps.push(step);
+    place(step);
     // Läuft die Figur wegen dieses Befehls: `walkTo` oder ein Anlaufweg. Ein Weg aus den Effekten des Befehls (Aktion
     // schon gelaufen, z. B. `walkTo` der Spielfigur in einer Sequenz) gehört nicht dazu, der Schritt bleibt.
     const goal = state.player.path.at(-1);

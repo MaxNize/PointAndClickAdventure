@@ -19,6 +19,8 @@ export type EngineEvents = {
   flagChanged: { flag: string; on: boolean };
   /** Die Anzahl eines Gegenstands im Inventar hat sich geändert, `count` ist die neue Anzahl (FA-E-17). */
   inventoryChanged: { item: string; count: number };
+  /** Ein Rezept ist fertig hergestellt, `item` liegt im Inventar (FA-G-01). Darauf hört die Anzeige, nicht auf `ok` von `craft`. */
+  crafted: { recipe: string; item: string };
   /** Ein Befehl oder Effekt ist gescheitert. */
   error: RuntimeError;
   /** Ein Raumteil mit `visibleIf` im aktuellen Raum ist erschienen oder verschwunden (FA-E-23). */
