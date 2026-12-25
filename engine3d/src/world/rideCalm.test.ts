@@ -103,3 +103,35 @@ test("FA-E-31: Fährt die Kamera langsamer, wartet die Figur an der Seite auf si
   assert.ok(Math.abs(at(calm.duration) - 6) < 1e-6 && Math.abs(calm.door(calm.duration)) < 1e-6 && Math.abs(calm.walker(calm.duration).position.x - way(calm.duration - (calm.leaves - 4))) < 1e-6);
   assert.equal(calmExit({ ...plan, camera: () => plan.camera(0) }).duration, 6, "dreht nichts, bleibt der Plan");
 });
+
+/** Ecken dessen, was im Zimmer gegenüber der Tür hängt (assets-src/waeschestange), raumlokale Meter */
+const LAUNDRY = [[0.3, 1.95], [2.4, 1.95], [0.3, 0.8], [2.4, 0.8], [1.35, 1.4]].map(([x, y]) => new Vector3(x, y, 5.2));
+for (const evening of [false, true]) test(`FA-E-31: hauptspiel: korridor → zimmer${evening ? ", am Abend mit wartender Szene" : ""}: Durch die Tür und bis zum Schnitt sieht man die Wäsche, nie nur eine leere Wand`, (t) => {
+  const way = DOORS.find((d) => d.from === "korridor" && d.to === "zimmer")!, game = standing(t, way), { camera, stage, runtime } = game;
+  assert.ok(way.worlds.get("zimmer")!.assets.some(({ id }) => id === "waeschestange"), "ohne sie ist die Wand gegenüber der Tür leer");
+  if (evening) {
+    // Mit der Box beginnt `box-verstecken`, sobald der Kern im Zimmer steht.
+    game.go("korridor", "von-zimmer"); while (game.travel.active) game.frame(0.1);
+    runtime.runEffects([{ type: "setFlag", flag: "tag.abend" }, { type: "setFlag", flag: "korridor.abend" }, { type: "addItem", item: "box-der-mutter" }]);
+    Object.assign(runtime.state.player, { x: way.walkTo.x, y: way.walkTo.y }); game.actors.reset("korridor", { player: true });
+    game.go("zimmer", way.spawn); for (let i = 0; i < 10 && !game.travel.active; i++) game.frame(0);
+    assert.deepEqual(runtime.state.cutscenes, ["box-verstecken"]);
+  }
+  const { into } = doorBetween(way.worlds, "korridor", "zimmer")!, look = (): Vector3 => camera.getWorldDirection(new Vector3()), { frame } = stage.room("zimmer");
+  /** Anteil der Ecken im Bild. */
+  const share = (): number => { camera.updateMatrixWorld(true); return LAUNDRY.filter((p) => { const { x, y, z } = p.clone().project(camera); return z < 1 && Math.abs(x) < 1 && Math.abs(y) < 1; }).length / LAUNDRY.length; };
+  let last = look(), fastest = 0, least = 1, cut = false, turned = 0, nearest = Infinity;
+  const sec = ride(game, () => {
+    const now = look(), step = now.angleTo(last) * MathUtils.RAD2DEG;
+    if (stage.active.id === "zimmer" && !cut) {
+      cut = step > CUT.degrees;
+      if (!cut) { fastest = Math.max(fastest, step / STEP); least = Math.min(least, share()); turned = now.angleTo(into.clone().multiplyScalar(Math.sign(now.dot(into)))) * MathUtils.RAD2DEG; nearest = Math.min(nearest, 5.2 - frame.toPlan(camera.position)[1] / 200); }
+    }
+    last = now;
+  });
+  t.diagnostic(`${(least * 100).toFixed(0)} % der Ecken im Bild, ${nearest.toFixed(1)} m davor, ${turned.toFixed(0)}° gedreht, ${fastest.toFixed(0)}°/s, ${sec.toFixed(2)} s`);
+  assert.ok(cut, "geschnitten wird weiterhin");
+  assert.equal(least, 1, "hinter der Tür liegt ein Teil der Wäsche außerhalb des Bildes");
+  assert.ok(turned > 10, `der Blick wendet sich nur um ${turned.toFixed(0)}° dem Raum zu`);
+  assert.ok(fastest < 20 && sec < PLAIN + 0.1, `${fastest.toFixed(0)}°/s, ${sec.toFixed(2)} s`);
+});
