@@ -130,6 +130,7 @@ Schritte `room3d` und `licht`, Regeln in [licht.md](licht.md).
 | `light.slots-full` | Mehr Lampen in Echtzeit, als es Plätze gibt |
 | `light.shadow-unseated` | Lampe mit `shadow`, die gar nicht in Echtzeit rechnet |
 | `light.missing` | Gebackene Lichtdatei fehlt |
+| `light.pointer` | Statt der `.bin` liegt nur der Verweis von Git LFS da. Holen mit `git lfs checkout <datei>`. In der CI kein Fehler, sie lädt die Dateien nie |
 | `light.stale`, `light.draft` | Gebackenes Licht passt nicht mehr zum Raum, oder es ist nur ein Entwurf |
 | `light.large` | Lichtdatei über 10 MB (Hinweis) |
 

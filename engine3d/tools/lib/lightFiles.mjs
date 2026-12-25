@@ -1,6 +1,15 @@
-// Welche Lichtdateien ein Spiel geladen hat und welche es hätte laden müssen (e2e/start.mjs).
+// Welche Lichtdateien ein Spiel geladen hat und welche es hätte laden müssen (e2e/start.mjs), und ob eine wirklich da ist.
+// Läuft auch in altem Node, tools/figurenraum/preflight.mjs braucht es vor der Prüfung der Fassung.
 import fs from "node:fs";
 import path from "node:path";
+
+const POINTER = "version https://git-lfs";
+/** Liegt statt der Datei nur der Verweis von Git LFS da? */
+export function isPointer(file) {
+  const start = Buffer.alloc(POINTER.length), handle = fs.openSync(file, "r");
+  try { fs.readSync(handle, start, 0, start.length, 0); } finally { fs.closeSync(handle); }
+  return start.toString() === POINTER;
+}
 
 /** Räume, die beides haben: eigene Lichtwerte im Spiel (`world`) und gebackenes Licht (`npm run licht`). */
 export const litRoomsOf = (root, world, rooms) => rooms.filter((r) => fs.existsSync(path.resolve(root, world, r, "lights.json")) && fs.existsSync(path.join(root, "assets-out/licht", `${r}.json`)));
