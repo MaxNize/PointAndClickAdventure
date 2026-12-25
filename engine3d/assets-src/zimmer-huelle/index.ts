@@ -27,7 +27,7 @@ const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; 
 const wall = (g: BufferGeometry): BufferGeometry => { g.userData.uv = "wall"; return own(g); };
 const box = (a: number, b: number, lo: number, hi: number): V2[] => [[a, lo], [b, lo], [b, hi], [a, hi]];
 
-const PATCHES: Record<Side, Patch[]> = {
+export const PATCHES: Record<Side, Patch[]> = {
   back: [{ at: [2.98, 2.62], r: [0.3, 0.17], seed: "fenster" }, { at: [1.72, 1.12], r: [0.17, 0.2], seed: "bett" }, { at: [5.5, 2.5], r: [0.34, 0.24], seed: "ecke" }],
   left: [{ at: [5.75, 1.6], r: [0.2, 0.4], seed: "tuer" }],
   right: [{ at: [0.55, 1.35], r: [0.22, 0.34], seed: "regina" }],
