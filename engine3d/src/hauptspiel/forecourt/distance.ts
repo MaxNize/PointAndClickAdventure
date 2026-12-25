@@ -52,12 +52,12 @@ function tree([x, y, z]: V3, tall: number, slim: boolean, roll: () => number, mi
   return [trunk, heart, ...crown];
 }
 export type Growth = { at: V3; tall: number; slim: boolean };
-/** Baumgruppen im Tal, je weiter, desto mehr. Unter dem Zitat bleibt jede Krone hinter dem Kamm. */
+/** Kleine Pappeln sähen von fern wie Gestalten aus, deshalb gibt es nur hohe. Baumgruppen stehen nur im vorderen Tal, weiter hinten schwebten sie über dem Dunst. Unter dem Zitat bleibt jede Krone hinter dem Kamm. */
 export function growth(): Growth[] {
   const roll = dice(64), out: Growth[] = [];
   for (let group = 0; group < 34; group++) {
-    const azimuth = -44 + 62 * roll(), r = 95 + 300 * roll() ** 1.4, slim = roll() < 0.55, many = 1 + Math.floor(roll() * 4.5);
-    for (let i = 0; i < many; i++) { const a = azimuth + ((i + roll() * 0.6) * (slim ? 3 : 5.5)) / r / RAD, x = Math.sin(a * RAD) * r, z = -Math.cos(a * RAD) * r, y = heightAt(x, z) - 0.3, tall = Math.min(5 + 4.5 * roll(), below(z) - y); if (tall > 3.4) out.push({ at: [x, y, z], tall, slim }); }
+    const azimuth = -44 + 62 * roll(), r = 95 + 165 * roll() ** 1.4, slim = roll() < 0.55, many = 1 + Math.floor(roll() * 4.5);
+    for (let i = 0; i < many; i++) { const a = azimuth + ((i + roll() * 0.6) * (slim ? 3 : 5.5)) / r / RAD, x = Math.sin(a * RAD) * r, z = -Math.cos(a * RAD) * r, y = heightAt(x, z) - 0.3, tall = Math.min(5 + 4.5 * roll(), below(z) - y); if (tall > (slim ? 7 : 3.4)) out.push({ at: [x, y, z], tall, slim }); }
   }
   return out;
 }
