@@ -1,6 +1,6 @@
 // Türfahrt, die an der `einfahrt` eines Raums endet: Dort zeigt sich der Raum zum ersten Mal ganz, also nimmt sich die Kamera Zeit.
 // Hinter der Tür fährt sie genau denselben Weg, nur langsamer, wenn ihr Blick sonst zu schnell drehte. Die Spielfigur geht wie immer.
-// Müsste sie fast umkehren, zöge dabei sekundenlang nur Wand vorbei: Dann rollt sie aus und schneidet.
+// Müsste sie fast umkehren, zöge dabei sekundenlang nur Wand vorbei: Dann rollt sie aus, blickt dabei in den Raum und schneidet.
 import type { Vector3 } from "three";
 import { calmArrival, swing } from "./rideCut.ts";
 import type { TransitPlan } from "./transitPath.ts";
@@ -12,10 +12,11 @@ export const MOST = 2.5;
 /** In dieser Zeit (s) hinter der Tür wird sie langsamer. Der Blick dreht dann noch kaum. */
 const EASE = 0.5;
 
-export function calmExit(plan: TransitPlan, figures: readonly Vector3[] = []): TransitPlan {
-  const { outDoor, duration, leaves, ahead } = plan, rest = duration - outDoor, rate = CALM_LOOK / swing(plan);
+/** `cuts`: Im neuen Raum wartet eine Szene, die mit einem Schnitt beginnt (rideCut.ts). `middle`: Mitte des neuen Raums auf dem Boden. Müsste die Kamera fast umkehren, blickt sie beim Ausrollen dorthin. */
+export function calmExit(plan: TransitPlan, figures: readonly Vector3[] = [], { cuts = false, middle }: { cuts?: boolean; middle?: Vector3 } = {}): TransitPlan {
+  const { outDoor, duration, leaves, ahead } = plan, rest = duration - outDoor, rate = CALM_LOOK / swing(plan), back = rate < rest / (rest + MOST);
+  if (cuts || back) return calmArrival(plan, figures, back ? middle : undefined);
   if (rate >= 1) return plan;
-  if (rate < rest / (rest + MOST)) return calmArrival(plan, figures);
   /** Weiche Rampe von 0 auf Steigung 1 */
   const ramp = (x: number) => (x < 1 ? x ** 3 - x ** 4 / 2 : x - 0.5);
   /** Zeit im Plan nach `t` Sekunden Fahrt */

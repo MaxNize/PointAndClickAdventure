@@ -33,7 +33,7 @@ for (const { from, to, start, end } of RUNS) {
   const [a, b] = [frames.get(from)!, frames.get(to)!], door = doorBetween(worlds, from, to)!, name = `${from} → ${to}`;
   const viewFrom = standardGoal(a, standardView(worlds.get(from)!), start), viewTo = arrivalGoal(b, standardView(worlds.get(to)!), worlds.get(to)!, end);
   const figures = [from, to].flatMap((id) => (def(id).characters ?? []).map((c) => frames.get(id)!.toWorld([c.x, c.y])));
-  const plan = planTransit({ door, from, viewFrom, viewTo, hall: frames.get(door.back)!, approach: [a.toWorld(start)], end: b.toWorld(end), figures, posts: [from, to].flatMap((id) => grips.get(id)!) });
+  const plan = planTransit({ door, from, viewFrom, viewTo, hall: frames.get(door.back)!, approach: [a.toWorld(start)], floor: { walkable: def(to).walkable, frame: b }, end: b.toWorld(end), figures, posts: [from, to].flatMap((id) => grips.get(id)!) });
   const times = Array.from({ length: 501 }, (_, i) => (i / 500) * plan.duration), step = plan.duration / 500;
   /** Meter hinter der vorderen Wandfläche und Meter neben der Türmitte */
   const inDoor = (p: Vector3) => { const v = p.clone().sub(door.position); return { depth: v.dot(door.into), aside: Math.abs(v.dot(new Vector3(-door.into.z, 0, door.into.x))) }; };

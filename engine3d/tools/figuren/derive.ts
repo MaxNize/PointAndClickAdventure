@@ -14,11 +14,15 @@ const UNIT = 0.005;
 /** Diese Clips laufen in Schleife, alle anderen einmal. Ausnahmen je Figur: `character.loop` in anpassung.json. */
 const LOOPS: readonly string[] = ["idle", "walk", "talk"];
 
-/** Breite mit etwas Luft. Die gelieferte Angabe gilt für die Bindehaltung, wir messen im Stand mit seinen Bewegungen. */
-const widthOf = async (glb: Uint8Array) => Math.ceil((widthAtRest(await loadFigure(glb)) + 0.002) * 100) / 100;
+/** Breite mit etwas Luft, für die breitere Fassung. Die gelieferte Angabe gilt für die Bindehaltung, wir messen im Stand mit seinen Bewegungen. */
+async function widthOf({ glb, fine }: Pick<Delivery, "glb" | "fine">): Promise<number> {
+  const normal = await loadFigure(glb), other = fine && await loadFigure(fine);
+  other?.clips.splice(0, Infinity, ...normal.clips); // auch die feine steht in den Bewegungen der normalen
+  return Math.ceil((Math.max(widthAtRest(normal), other ? widthAtRest(other) : 0) + 0.002) * 100) / 100;
+}
 
 /** world3d/figuren/<id>.json, wie die Lieferung sie vorgibt. */
-export const figureOf = async ({ glb, figure, profile }: Delivery, { reach }: Changes): Promise<Json> => ({ ...figure, maxWidth: await widthOf(glb), acquaintance: { soul: profile.leuchtfarbe }, ...(reach ? { reach } : {}) });
+export const figureOf = async ({ glb, fine, figure, profile }: Delivery, { reach }: Changes): Promise<Json> => ({ ...figure, maxWidth: await widthOf({ glb, ...(fine ? { fine } : {}) }), acquaintance: { soul: profile.leuchtfarbe }, ...(reach ? { reach } : {}) });
 
 const soulOf = (figure?: Json) => (figure?.acquaintance as Json | undefined)?.soul;
 

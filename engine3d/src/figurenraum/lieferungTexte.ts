@@ -32,6 +32,7 @@ export const ADVICE: Readonly<Record<string, string>> = {
   "figure.anchor-missing": `Ein Ansatzpunkt für Hand, Blick oder Sprechblase fehlt. Prüfe die Gelenke eye_l, eye_r, middle_l_0 und middle_r_0. ${DEVELOPER}`,
   "figure.triangles": "Das Modell hat zu viele Dreiecke. Vereinfache es dort, wo man es kaum sieht. Ist die Figur wichtiger als eingetragen, sprich mit der Entwicklung.",
   "figure.fine-mismatch": "Die feine Fassung passt nicht zur normalen. Beide brauchen dasselbe Skelett, dieselben Materialnamen und dieselbe Größe, nur die Zahl der Dreiecke ist anders. Am einfachsten exportierst du beide aus derselben Datei.",
+  "figure.fine-missing": "Nur zur Info, an deiner Lieferung ist nichts falsch: Von dieser Figur gibt es eine Fassung. Sie steht im Spiel in beiden Einstellungen, Normal und Fein. Wenn du magst, leg für schnelle Rechner eine zweite mit mehr Einzelheiten daneben.",
   "figure.meshes": "Die Figur besteht aus zu vielen verschiedenen Materialien. Fasse ähnliche zusammen.",
   "figure.prop-sink": "In einer Bewegung steckt ein Teil im Boden, meist etwas in der Hand. Heb es dort an.",
   "figure.prop-lift": `Der Gegenstand in der Hand steckt zu tief im Boden, um ihn im Spiel anzuheben. Heb ihn in der Bewegung selbst an. ${DEVELOPER}`,

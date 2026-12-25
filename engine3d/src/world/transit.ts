@@ -106,7 +106,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
     const viewFrom = lifted(standardGoal(old.frame, old.view, old.frame.toPlan(player.root.position)), camera.aspect), loose = looseView(camera, viewFrom);
     const route = createRoute({
       door, from, viewTo, viewFrom,
-      approach: approach(old, door.asset, player.root.position), end: next.frame.toWorld([state.player.x, state.player.y]),
+      approach: approach(old, door.asset, player.root.position, actors), floor: { walkable: next.def.walkable, frame: next.frame }, end: next.frame.toWorld([state.player.x, state.player.y]),
       hall: stage.room(door.back).frame, posts: [old, next].flatMap(gripsIn),
     }, [old, next], actors, state.cutscenes);
     run?.release();
@@ -129,7 +129,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       wait = undefined;
       if (!door || ready(to)) { ride(from, to, 1, release); return; }
       if (run) land(); // Sonst führten Fahrt und Warten dieselbe Figur.
-      wait = { from, to, speed: 1, release, walk: walkTo(player, approach(stage.room(from), door.asset, player.root.position)) };
+      wait = { from, to, speed: 1, release, walk: walkTo(player, approach(stage.room(from), door.asset, player.root.position, actors)) };
     },
     hurry() { if (run) run.fast = true; if (wait) wait.speed = 2; },
     update(dt) {

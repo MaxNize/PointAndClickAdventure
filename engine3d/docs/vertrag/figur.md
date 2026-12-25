@@ -64,7 +64,7 @@ Pflicht sind die normale GLB und die Angaben. Einen grauen Körper als Ersatz ha
 | `reach` | Greifhand, Vorgabe `r`. Hält sie rechts etwas, nimm `l` |
 | `acquaintance` | Seelenfarbe und wann man sie kennt |
 | `clips` | Länge der Clips, die nicht in `animations.json` stehen, in Sekunden |
-| `chains`, `capsules` | schwingender Stoff, und was ihn vom Körper fernhält |
+| `chains`, `capsules` | schwingender Stoff und Haar, und was beides vom Körper fernhält. `chains[].bend` ist freiwillig, über 0 bis 90 Grad: So weit biegt ein Glied höchstens gegen das davor ab. Alle Felder stehen in [Figuren bauen](../figuren-bauen.md) |
 | `mirrorDelay` | freiwillig, 0 bis 0,5: So viele Sekunden zeigt ihr Bild im [spiegelnden Boden](raum.md#polierter-boden) den Kopf später, zum Becken hin immer weniger. Ohne das Feld spiegelt sie sich genau. Nur ohne `met` und `known`, denn die Augenpunkte Fremder haben keinen Verzug |
 | `liquids`, `changes` | Flüssigkeit und Verwandlung, siehe [effekte.md](effekte.md) |
 | `silhouette` | nur für gebaute Figuren: wie genau der Umriss zur Zeichnung passt |
@@ -97,9 +97,9 @@ Beide Fassungen bestehen alle Regeln dieser Datei, und sie passen zusammen (`fig
 
 Die feine hat immer mehr Dreiecke als die normale. Eine Ausnahme in `anpassung.json` ist erst überflüssig, wenn keine der beiden sie braucht. Fehlt die feine, nennt die Prüfung das nur (`figure.fine-missing`).
 
-Das Spiel lädt immer genau eine: in der Voreinstellung Ultra die feine, sonst die normale. Was beim Start eingestellt ist (`models`, [Bildkette](../bildkette.md#einstellungen)), gilt bis zum nächsten. Gibt es keine feine, steht still die normale da. Lädt eine gebaute feine nicht, ebenso, dann mit einer Meldung (`asset.load-failed`).
+Eine gelieferte Figur bekommt ihre feine Fassung [mit der Lieferung](../figuren-import.md#zwei-fassungen).
 
-**Kommt noch:** die feine Fassung in einer Lieferung.
+Das Spiel lädt immer genau eine: in der Voreinstellung Ultra die feine, sonst die normale. Was beim Start eingestellt ist (`models`, [Bildkette](../bildkette.md#einstellungen)), gilt bis zum nächsten. Gibt es keine feine, steht still die normale da. Lädt eine gebaute feine nicht, ebenso, dann mit einer Meldung (`asset.load-failed`).
 
 ## Aussehen
 
@@ -134,7 +134,7 @@ Der erste Eintrag mit erfüllter Bedingung gilt. Unbekannte Figur: `room3d.actor
 
 ## Gelieferte Figuren
 
-Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört zusammen, tausch nie nur eines. Die gelieferten Dateien bleiben unverändert (`figure.source-changed`). Was fehlt, ergänzt der Bau: Anker, dunkle Fassung, weniger Netze, Füße ohne Rutschen.
+Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört zusammen, tausch nie nur eines. Eine zweite GLB `<id>-fein.glb` ist freiwillig, für sie gilt [dasselbe wie für jede feine Fassung](#normale-und-feine-fassung). Ihre Clips liest der Bau nicht, er nimmt die der normalen. Die gelieferten Dateien bleiben unverändert (`figure.source-changed`). Was fehlt, ergänzt der Bau: Anker, dunkle Fassung, weniger Netze, Füße ohne Rutschen.
 
 - **`npm run figur -- <ordner|zip>`** prüft eine Lieferung und bindet sie ein, ohne Änderung am Code. Ablauf: [gelieferte Figur übernehmen](../figuren-import.md).
 - **Leuchtendes** trägt dunkel das Material `leuchten-figur`, seine Farbe steht am Netz. So braucht nicht jede Figur ein eigenes.
@@ -154,7 +154,7 @@ Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört 
 
 | Feld | Bedeutung |
 |---|---|
-| `id` | wie der Ordner und die GLB |
+| `id` | wie der Ordner und die GLB, nie mit der Endung `-fein` |
 | `name` | Name im Spiel |
 | `leuchtfarbe` | Seelenfarbe und Textfarbe, `#rrggbb`, klein geschrieben |
 | `clips.<name>.sekunden` | **jeder** Clip der GLB mit seiner Länge, größer als 0. Die Länge ist die letzte Zeit der längsten Spur, auf 2 ms genau |

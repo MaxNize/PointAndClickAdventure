@@ -5,6 +5,7 @@ import type { SourcePart } from "../kit/import/read.ts";
 import { locks } from "./locks.ts";
 import { Net } from "../kit/figur/mesh.ts";
 import { strand, THREAD } from "../kit/figur/strands.ts";
+import { hairSkin, type HairChain, type Hanging } from "../kit/figur/hairFall.ts";
 import { capeAt } from "./cape.ts";
 import { clamp, keyed, mix, smooth, v3, wrap, type FreshPart, type RGB } from "../kit/figur/shape.ts";
 
@@ -28,6 +29,8 @@ export function hairRadius(turn: number, y: number): number {
 const SOFT = 1.4, NEAR = [[-0.036, 0.1], [-0.022, 0.2], [-0.008, 0.2], [0.008, 0.2], [0.022, 0.2], [0.036, 0.1]] as const;
 /** Höhe, in der das Haar auf der Schulter aufliegt */
 const REST = 1.256;
+/** Luft unter dem langen Haar: Hinten und an den Seiten steht es ab dem Kinn von Nacken und Rücken ab */
+const loose = (turn: number, y: number): number => mix(0.014, 0.027, smooth(1.7, 2.6, Math.abs(wrap(turn)))) * smooth(1.1, 1.5, Math.abs(wrap(turn))) * smooth(1.425, 1.31, y);
 const table = new Map<number, number>();
 /** Umhang unter dem Haar, in Stufen von einem Grad und zwei Millimetern gemerkt */
 function onCape(turn: number, y: number): number {
@@ -54,7 +57,7 @@ export function lockPath(l: Lock): (t: number, off?: number) => Vector3 {
     const over = Math.min(1, t / cut), down = clamp((t - cut) / (1 - cut)), a = mix(0.1 + l.start * 0.9, Math.PI / 2, over), y = t < cut ? MID + (TOP - MID) * Math.cos(a) : mix(MID, l.to, down);
     // Nachbarn schwingen gemeinsam: Die Welle hängt an der Höhe und nur langsam am Winkel
     const main = mix(l.root, l.fall, smooth(0.08, 0.8, t)), beat = (MID - y) * 21 + 1.3 * Math.sin(main * 1.4 + 0.6), swell = l.wave * smooth(1.45, 1.3, y), ease = smooth(0, 0.18, t), turn = main + 0.062 * swell * Math.sin(beat) + off / Math.max(0.045, hairRadius(main, y));
-    const r = hairRadius(turn, y) + l.layer * ease - 0.004 * (1 - ease) + l.lift * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.0032 * swell * Math.cos(beat) - l.curl * smooth(0.6, 1, t) ** 1.5;
+    const r = hairRadius(turn, y) + loose(turn, y) + l.layer * ease - 0.004 * (1 - ease) + l.lift * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.0032 * swell * Math.cos(beat) - l.curl * smooth(0.6, 1, t) ** 1.5;
     return v3(Math.sin(turn) * r, y, Z + Math.cos(turn) * r + 0.022 * (1 - smooth(0, 0.35, t)) * Math.cos(l.root));
   };
 }
@@ -79,26 +82,18 @@ function grow(net: Net, l: Lock): void {
   });
 }
 
-const CHAINS: readonly (readonly [number, string])[] = [[-1.7, "hair_0"], [1.7, "hair_1"], [-2.34, "hair_2"], [2.34, "hair_3"], [Math.PI, "hair_4"]];
-/** Wo das Haar auf der Schulter liegt, bremst das Tuch: Es geht dort mit der Brust, darunter schwingt es wieder frei. */
-const rests = (turn: number, y: number): number => 0.75 * smooth(1.35, 1.27, y) * smooth(1.13, 1.2, y) * smooth(0.034, 0.01, hairRadius(turn, y) - onCape(turn, y));
-/** Je Strähne feste Anteile der Ketten, je Höhe das Glied */
+/** Eine Kette auf der Haarfläche, in gleich hohen Gliedern */
+const hanging = (turn: number, to: number, links: number, alone = false): HairChain => ({ turn, alone, points: Array.from({ length: links + 1 }, (_, k) => { const y = mix(1.43, to, k / links), r = hairRadius(turn, y) + loose(turn, y); return v3(Math.sin(turn) * r, y, Z + Math.cos(turn) * r); }) });
+/** Schwungketten: sechs hinter den Schultern, dazu je Seite eine für die Strähnen vor der Brust */
+export const CHAINS: readonly HairChain[] = [hanging(-1.8, 1.085, 5), hanging(1.8, 1.085, 5), hanging(-2.3, 1.07, 5), hanging(2.3, 1.07, 5), hanging(-2.85, 1.06, 5), hanging(2.85, 1.06, 5), hanging(-0.86, 1.18, 4, true), hanging(0.86, 1.18, 4, true)];
+/** Haar mit seinen Gewichten. Der Pony hängt nur am Kopf, jede andere Strähne an den Ketten neben ihr. */
 export function buildHair(paint: RGB, bone: (name: string) => number): FreshPart {
-  const net = new Net("haar", paint), owner: Lock[] = [];
-  for (const l of locks()) { grow(net, l); while (owner.length < net.count) owner.push(l); }
-  const shares = new Map<Lock, readonly (readonly [string, number])[]>();
-  for (const l of new Set(owner)) { const near = CHAINS.map(([a, name]) => [name, 1 / (Math.abs(wrap(l.fall - a)) + 0.08) ** 2] as const).sort((a, b) => b[1] - a[1]).slice(0, 2), sum = near[0]![1] + near[1]![1]; shares.set(l, near.map(([n, w]) => [n, w / sum] as const)); }
-  const head = bone("head"), chest = bone("chest");
-  return net.part([], (p, k) => {
-    const l = owner[k]!, free = l.to > 1.32 ? 0 : smooth(1.432, 1.372, p.y);
-    if (free === 0) return [[head, 1]];
-    const a = smooth(1.37, 1.245, p.y), b = smooth(1.255, 1.135, p.y);
-    // Die vorderen Bahnen liegen auf der Schulter: Sie gehen mit der Brust, nur ein Rest schwingt mit. Frei schwängen sie bei einer Wendung durch den Rumpf.
-    if (Math.abs(l.fall) < 1.2) { const rest = smooth(1.4, 1.27, p.y), own = shares.get(l)![0]![0]; return [[head, 1 - free], [bone(`${own}_0`), free * (1 - 0.86 * rest)], [chest, free * 0.86 * rest]]; }
-    // Vier Gewichte je Punkt: Die Strähne gehört zwei Ketten, je Höhe höchstens zwei Gliedern
-    const held = free * rests(l.fall, p.y), swing = free - held;
-    return [[head, 1 - free], [chest, held], ...shares.get(l)!.flatMap(([name, w]) => [[bone(`${name}_0`), swing * w * (1 - a)], [bone(`${name}_1`), swing * w * a * (1 - b)], [bone(`${name}_2`), swing * w * b]] as const)];
-  });
+  const net = new Net("haar", paint), owner: (Lock & Hanging)[] = [];
+  for (const l of locks()) { const lock = { ...l, early: (l.id - 0.5) * EARLY }; grow(net, l); while (owner.length < net.count) owner.push(lock); }
+  const head = bone("head"), skin = hairSkin(CHAINS, bone);
+  return net.part([], (p, k) => (owner[k]!.to > 1.32 ? [[head, 1]] : skin(p, owner[k]!)));
 }
+/** So weit gehen die Höhen auseinander, in denen sich Strähnen biegen, in Metern */
+const EARLY = 0.035;
 /** Teile, die am Kopf sitzen */
 export const onHead = (net: Net, head: number, from: readonly SourcePart[] = []): FreshPart => net.part(from, () => [[head, 1]]);

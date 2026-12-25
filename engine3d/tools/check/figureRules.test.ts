@@ -7,13 +7,14 @@ import { test } from "node:test";
 import { promisedClips, readChanges, readProfile } from "../../assets-src/kit/import/delivery.ts";
 import { figureSchema, type FigureSpec } from "../../src/world/characterRig.ts";
 import { ROOT } from "../lib/alias.mjs";
+import { deliveredSpec } from "./deliveredSpec.ts";
 import { checkFigure } from "./figureRules.ts";
 import step from "./steps/figuren.mjs";
 import { edited } from "./testGlb.ts";
 
 const file = (name: string) => fs.readFileSync(path.join(ROOT, name)), json = (name: string) => JSON.parse(file(name).toString()) as unknown;
 const read = (id: string) => ({
-  glb: file(`assets-src/${id}/quelle/${id}.glb`), spec: figureSchema.parse(json(`world3d/figuren/${id}.json`)), changes: readChanges(fs.existsSync(path.join(ROOT, `assets-src/${id}/anpassung.json`)) ? file(`assets-src/${id}/anpassung.json`) : undefined),
+  glb: file(`assets-src/${id}/quelle/${id}.glb`), spec: deliveredSpec(figureSchema.parse(json(`world3d/figuren/${id}.json`))), changes: readChanges(fs.existsSync(path.join(ROOT, `assets-src/${id}/anpassung.json`)) ? file(`assets-src/${id}/anpassung.json`) : undefined),
   animations: json(`assets-src/${id}/inhalt/animations.json`) as Record<string, { duration: number }>,
 });
 /** GLB, in der ein Name gegen einen gleich langen getauscht ist. */

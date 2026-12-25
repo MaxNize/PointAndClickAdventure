@@ -19,3 +19,10 @@ test("FA-E-35: `bright` kommt beim Netz an und muss positiv sein", () => {
   assert.equal(fabricFor("haar")!.edge.w, 5);
   assert.ok(!fabricLookSchema.safeParse(look(0)).success);
 });
+
+test("FA-E-35: Gedämpft an der Lampe und gehoben im Dunkeln wird nur Haar mit klaren Bändern (`wear`). Vitas Haar nennt 0 und bleibt gleich", () => {
+  const raw = file();
+  setFabricLook(fabricLookSchema.parse({ ...raw, uses: { haar: "haar", "haar-silber": "haar-silber" } }));
+  assert.equal(fabricFor("haar")!.surface.w, 0);
+  assert.ok(fabricFor("haar-silber")!.surface.w >= 0.2, "Unter 0,2 wirkt die Dämpfung nur zum Teil");
+});

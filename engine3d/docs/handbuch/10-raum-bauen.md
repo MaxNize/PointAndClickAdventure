@@ -40,7 +40,7 @@ Miss zuerst auf Papier. 200 Einheiten sind 1 m, `x` geht nach rechts, `y` von de
     "verbs": { "look": [{ "type": "say", "text": "Der Hausmeister." }], "talk": [{ "type": "setFlag", "flag": "uebung.gefragt" }, { "type": "say", "text": "Mach es ruhig auf.", "speaker": "domus-lignum-hausmeister" }] } }] }
 ```
 
-- **Begehbar** ist nur `walkable`. Fass und Hausmeister stehen außerhalb. Jedes `walkTo` und jeder Ankunftsort (`spawns`) liegt mindestens 10 Einheiten vom Rand der Fläche.
+- **Begehbar** ist nur `walkable`. Fass und Hausmeister stehen außerhalb. Jedes `walkTo` und jeder Ankunftsort (`spawns`) liegt mindestens 10 Einheiten vom Rand der Fläche. Um Figuren braucht `walkable` kein Loch: Die Spielfigur geht nach einem Klick und hinter einer Tür von selbst um sie herum. In einer Zwischensequenz geht sie den kürzesten Weg, dort legst du ihn mit mehreren `walkTo` außen herum.
 - `scale` in `depth` bleibt auf 1. Eine Zeichnung `room.svg` brauchst du nicht.
 - Alle Felder, Verben und Aktionen: [Asset-Vertrag](../../../docs/architektur/asset-vertrag/raum.md) und [Aktionen](../../../docs/architektur/asset-vertrag/aktionen.md).
 
