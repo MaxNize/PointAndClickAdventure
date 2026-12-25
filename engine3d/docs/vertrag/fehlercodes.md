@@ -117,6 +117,8 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 | `figure.prop-sink` | Ein Teil, meist eine Requisite, steckt über 1 cm im Boden (Warnung) |
 | `figure.part-unknown` | `density.ts` der Figur kürzt ein Teil, das es nicht gibt. Die Meldung nennt alle |
 | `figure.triangles` | Die Figur hat mehr Dreiecke, als ihre [Rolle](figur.md#dreiecke-und-rolle) erlaubt. Im neuen Stil bricht damit schon der Bau ab, gekürzt wird dort in `density.ts` |
+| `figure.fine-mismatch` | Die [feine Fassung](figur.md#normale-und-feine-fassung) passt nicht zur normalen, oder zu ihr gibt es keine Figur |
+| `figure.fine-missing` | Es gibt nur die normale Fassung. Nur zu wissen, steht bei den Werten und macht nie rot oder gelb |
 
 ## Prüfung: Licht
 

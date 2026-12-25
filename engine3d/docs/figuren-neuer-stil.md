@@ -105,7 +105,7 @@ Verdeckung, Abrieb, zweite UV und Tangente setzen die Bausteine.
 
 Wie viele Dreiecke eine Figur haben darf, folgt aus ihrer Rolle: [Vertrag](vertrag/figur.md#dreiecke-und-rolle). Die Grenze ist fest, `density.ts` nennt nur die Rolle. Fein bauen, dann kürzen: zuerst unter Kleidung, an Unterseiten und Innenflächen.
 
-**Vorläufig:** `DETAIL` (Regina) und `BUILD` (Vita) können `fein` heißen, für eine mögliche zweite Modellstufe. Im Spiel gilt `normal`. Die Stufe nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche Fassung aus.
+**Feine Fassung:** `index.ts` baut beide, `assets-src/<id>-fein/index.ts` ruft sie mit `"fein"` auf ([Vertrag](vertrag/figur.md#normale-und-feine-fassung)). Die Fassung nie über eine Umgebungsvariable wählen: Der Zwischenspeicher der Assets kennt nur Quelldateien und gäbe die falsche aus.
 
 ## Befehle
 

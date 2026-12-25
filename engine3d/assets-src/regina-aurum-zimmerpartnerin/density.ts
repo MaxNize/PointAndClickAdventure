@@ -1,11 +1,6 @@
 // Reginas Dreiecke: Verteilung je Teil. Die Grenze folgt aus ihrer Rolle. Das Kürzen selbst: kit/figur/density.ts.
-import type { Detail } from "../kit/figur/limits.ts";
 import type { Plan } from "../kit/figur/density.ts";
 import type { SourcePart } from "../kit/import/read.ts";
-
-/** Diese Fassung landet in der GLB. Als Wert in der Quelle und nicht als Umgebungsvariable, denn der Zwischenspeicher der Assets kennt
- *  nur Quellen: Sonst läge die feine Fassung unter dem Schlüssel der normalen. */
-export const DETAIL = "normal" as Detail;
 
 /** Dreiecke je Teil in `normal`. Zuerst verteilt, dann gebaut: Haar trägt die Figur und bekommt ein Drittel. */
 const SHARE: Readonly<Record<string, number>> = {

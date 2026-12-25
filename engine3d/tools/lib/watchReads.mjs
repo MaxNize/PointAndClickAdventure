@@ -34,8 +34,8 @@ export function watchReads() {
 const inside = (file, dir) => { const rel = path.relative(dir, file); return !rel.startsWith("..") && !path.isAbsolute(rel); };
 
 /**
- * Gelesenes, das nicht in `files` steht. Pakete zählen mit ihrer Fassung. In `home` zählt ohnehin jede Datei, dort darf das Programm
+ * Gelesenes, das nicht in `files` steht. Pakete zählen mit ihrer Fassung. In `homes` zählt ohnehin jede Datei, dort darf das Programm
  * auch nach einer fragen, die es nicht gibt: Sobald sie da ist, ändert sie den Fingerabdruck.
  */
-export const strangers = (seen, files, home) =>
-  seen.filter((file) => !files.has(file) && !/[\\/]node_modules[\\/]/.test(file) && !(home && inside(file, home) && !fs.statSync(file, { throwIfNoEntry: false })?.isFile()));
+export const strangers = (seen, files, ...homes) =>
+  seen.filter((file) => !files.has(file) && !/[\\/]node_modules[\\/]/.test(file) && !(homes.some((home) => inside(file, home)) && !fs.statSync(file, { throwIfNoEntry: false })?.isFile()));

@@ -14,6 +14,12 @@ export const FIGURE_LIMITS: Readonly<Record<Role, Readonly<Record<Detail, number
 };
 const NAMES: Readonly<Record<Role, string>> = { spielfigur: "Spielfigur", wichtig: "wichtige Figur", neben: "Nebenfigur" };
 
+const FINE = "-fein";
+/** Kennung des Assets mit der feinen Fassung */
+export const fineOf = (id: string) => `${id}${FINE}`;
+/** Figur, zu der diese feine Fassung gehört. Ohne Endung nichts */
+export const normalOf = (id: string): string | undefined => (id.endsWith(FINE) ? id.slice(0, -FINE.length) : undefined);
+
 /** So viele Dreiecke darf diese Fassung höchstens haben. */
 export const limitFor = (role: Role = "neben", detail: Detail = "normal"): number => FIGURE_LIMITS[role][detail];
 

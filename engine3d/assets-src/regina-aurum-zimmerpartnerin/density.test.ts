@@ -5,14 +5,13 @@ import { test } from "node:test";
 import { figureSchema } from "../../src/world/characterRig.ts";
 import { limitFor } from "../kit/figur/limits.ts";
 import { counted } from "../kit/figur/density.ts";
-import { DETAIL, PLAN } from "./density.ts";
-import { TRIANGLES } from "./index.ts";
+import { PLAN } from "./density.ts";
+import { thinParts } from "./index.ts";
 
-const LIMIT = limitFor(PLAN.role, "normal");
+const LIMIT = limitFor(PLAN.role, "normal"), TRIANGLES = counted(PLAN, (await thinParts("normal")).values(), "normal");
 
 test("FA-E-35, FA-E-44: Regina bleibt unter der Grenze ihrer Rolle und schöpft sie aus", () => {
   assert.equal(PLAN.role, figureSchema.parse(JSON.parse(fs.readFileSync(new URL("../../world3d/figuren/regina-aurum-zimmerpartnerin.json", import.meta.url), "utf8"))).role, "Bau und Angaben nennen dieselbe Rolle");
-  assert.equal(DETAIL, "normal", "Im Spiel gilt die normale Fassung");
   assert.ok(TRIANGLES <= LIMIT, `${TRIANGLES}`);
   assert.ok(TRIANGLES > 0.9 * LIMIT, `${TRIANGLES}: Das Budget ist verteilt, nicht verschenkt`);
 });

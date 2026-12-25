@@ -24,3 +24,11 @@ export const padded = (glb: Uint8Array, triangles: number, name = "mehr") => edi
   json.nodes.push({ name, mesh: json.meshes.length - 1 });
   json.scenes[json.scene ?? 0]!.nodes.push(json.nodes.length - 1);
 });
+
+/** Mehr Dreiecke in einem vorhandenen Netz, Name des Knotens. Seine Fläche ist danach weg, seine Punkte bleiben. */
+export const denser = (glb: Uint8Array, name: string, triangles: number) => edited(glb, (json) => {
+  const node = json.nodes.find((n) => n.name === name && n.mesh !== undefined);
+  if (!node) throw new Error(`Kein Netz „${name}“`);
+  json.accessors.push({ componentType: 5125, count: triangles * 3, type: "SCALAR" });
+  json.meshes[node.mesh!]!.primitives[0]!.indices = json.accessors.length - 1;
+});

@@ -3,9 +3,6 @@
 import { limitFor, type Detail } from "../kit/figur/limits.ts";
 import type { SourceName } from "./source.ts";
 
-/** Diese Fassung landet in der GLB. Als Wert in der Quelle und nicht als Umgebungsvariable, denn der Zwischenspeicher der Assets kennt
- *  nur Quellen: Sonst läge die feine Fassung unter dem Schlüssel der normalen. */
-export const BUILD: Detail = "normal";
 export type Density = {
   /** Feste Grenze der ganzen Figur nach ihrer Rolle, mit Haar, Spitze, Schleppe und Kolben */ triangles: number;
   hair: { /** Ringe je Strähne, Anteil */ rings: number; /** Seiten einer breiten, mittleren und feinen Strähne */ sides: readonly [number, number, number] };
