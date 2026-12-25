@@ -74,7 +74,8 @@ export function kabine(kit: Kit): Object3D[] {
   return [
     kit.mesh(kit.paintWear(walls(kit), { amount: 0.45, dirt: 0.5 }), "holz-dunkel"), kit.mesh(kit.paintWear(kit.merge(...mouldings(kit)), { amount: 0.8, dirt: 0.4 }), "holz"),
     kit.mesh(kit.merge(...frames, ...heads), "messing"), kit.mesh(bars(kit), "holz-dunkel"),
-    kit.mesh(kit.merge(...OPENINGS.map((w) => pane(kit, w))), "glas", { castShadow: false }),
+    // Reisestaub: Blankes Glas spiegelte das weiche Licht von vorn als grellen violetten Strich über Vitas Gesicht.
+    kit.mesh(kit.paint(kit.merge(...OPENINGS.map((w) => pane(kit, w))), { dirt: 0.3 }), "glas", { castShadow: false }),
     ...roof(kit), ...doors(kit),
   ];
 }
