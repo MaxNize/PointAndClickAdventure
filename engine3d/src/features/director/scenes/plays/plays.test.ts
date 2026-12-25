@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry } from "three/webgpu";
 import { LINE } from "../../../../hauptspiel/opening/ride.ts";
+import { wrapAngle } from "../../../../world/follow.ts";
 import type { GameBlocks } from "../../../../world/gameExtras.ts";
 import { METERS_PER_UNIT } from "../../../../world/roomFrame.ts";
 import type { Play, Scene } from "../../../../world/sceneSchema.ts";
@@ -89,13 +90,17 @@ test("FA-E-41: Eine Figur steht vom ersten Bild an am Anfang, geht nur in ihren 
 });
 test("FA-E-41: „faces“ dreht eine stehende Figur zur anderen, und der spätere Eintrag gilt ab seinem ersten go", (t) => {
   const plays: Play[] = [{ do: "figure", who: PARTNER, points: [[2, 2]], faces: "player" }, { do: "figure", who: PARTNER, points: [[2, 2], [2, 4]], speed: 1, go: [[2, 30]] }];
-  const game = playScenes(t, { hof: { s: cutscene(plays) }, cutscenes: { s: [wait(8)] }, views: VIEWS }), key = `figur-${PARTNER}`;
+  const game = playScenes(t, { hof: { s: cutscene(plays) }, cutscenes: { s: [wait(8)] }, views: VIEWS }), key = `figur-${PARTNER}`, view = game.actors.view(key, HOF)!, { lookAt } = view, looks: boolean[] = [];
+  view.lookAt = (v) => { looks.push(v !== undefined); lookAt(v); };
   game.begin(run("s"));
   game.wait(1);
+  assert.equal(looks.at(-1), true);
   const [x, z] = spot(game, "player");
   assert.ok(Math.abs(game.actors.view(key, HOF)!.root.rotation.y - Math.atan2(x - 2, z - 2)) < 0.02);
   game.wait(4);
   at(game, key, [2, 4]);
+  game.wait(4);
+  assert.equal(looks.at(-1), false, "nach der Szene schaut sie wieder geradeaus");
 });
 test("FA-E-41: „turn“ dreht eine stehende Figur stetig von ihrer Richtung weg und endet auf der Kurve, beim Gehen schaut sie nach vorn", (t) => {
   const turn = { mark: "los", keys: [[0, 0], [3, 40]] as [number, number][] }, plays: Play[] = [{ do: "figure", who: PARTNER, points: [[2, 2], [2, 4]], speed: 1, go: [[0, 2], [6, 7]], turn }];
@@ -122,6 +127,24 @@ for (const how of ["schnitt", "blende"] as const) test(`FA-E-41: Der Anfangsort 
   game.begin({ type: "changeRoom", room: STUBE, spawn: Object.keys(game.runtime.content.rooms.get(STUBE)!.def.spawns)[0] }, run("s"));
   game.wait(1.5, () => { if (game.visible()[0] === STUBE && game.stage.active.id === STUBE && seen++ < 5) at(game, "player", [2, 2], STUBE); });
   assert.ok(seen > 0);
+});
+test("FA-E-41: Beginnt eine Szene im selben Raum, dreht sich eine Figur zum Anfang ihres Wegs, statt umzuspringen", (t) => {
+  const key = `figur-${PARTNER}`, at: [number, number] = [6.01, 3.5], game = playScenes(t, { hof: { b: cutscene([{ do: "figure", who: PARTNER, points: [at, [7, 3.5]], speed: 1, go: [[1.9, 2]] }]) }, cutscenes: { b: [wait(2)] }, views: VIEWS }), body = game.actors.view(key, HOF)!.root;
+  game.wait(1);
+  const start = body.rotation.y;
+  game.begin(run("b"));
+  let last = start, most = 0;
+  game.wait(1.5, () => { most = Math.max(most, Math.abs(wrapAngle(body.rotation.y - last))); last = body.rotation.y; });
+  assert.ok(Math.abs(wrapAngle(last - start)) > 0.5 && most < 0.2, `gedreht um ${wrapAngle(last - start).toFixed(2)}, größter Sprung ${most.toFixed(2)} rad`);
+});
+test("FA-E-41: Beginnt eine Szene, während die Spielfigur im Bild noch zu ihrem Anfang geht, geht sie zu Ende, statt zu springen", (t) => {
+  const game = playScenes(t, { hof: { b: cutscene([{ do: "figure", who: "player", points: [[4.5, 3.5], [4.5, 4]], speed: 1, go: [[2, 2.5]] }]) }, cutscenes: { b: [wait(3)] }, views: VIEWS }), { player } = game.runtime.state, body = game.actors.view("player")!.root;
+  game.begin({ type: "walkTo", x: 700, y: 700 });
+  game.wait(3);
+  game.begin({ type: "walkTo", x: 900, y: 700 }, run("b"));
+  let last = body.position.clone(), most = 0, late = 0;
+  game.wait(3, () => { most = Math.max(most, body.position.distanceTo(last)); last = body.position.clone(); if (game.runtime.state.cutscenes.includes("b")) late ||= Math.abs(player.x * METERS_PER_UNIT - last.x); });
+  assert.ok(late > 0.3 && most < 0.06, `${late.toFixed(2)} m hinter dem Kern, größter Schritt ${most.toFixed(3)} m`);
 });
 test("FA-E-41: Nach dem Klick auf die Tür steht die Figur schon während der Fahrt am Anfang ihres Weges, die Spielfigur geht selbst hinein", (t) => {
   const plays: Play[] = [WALK, { do: "figure", who: "player", points: [[2, 5]] }], game = playScenes(t, { hof: { s: cutscene(plays) }, cutscenes: { s: [wait(8)] }, views: VIEWS, edit: withDoor }), key = `figur-${PARTNER}`;

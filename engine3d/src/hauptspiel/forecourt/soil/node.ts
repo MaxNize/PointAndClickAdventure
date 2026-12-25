@@ -37,7 +37,8 @@ export function createSoil(air: Air, { crumb, yard, prints, ground }: SoilMaps) 
     const land = as<V4>(texture(ground, as<V2>(at.sub(vec2(FIELD.x, FIELD.z)).div(vec2(FIELD.width, FIELD.depth)))).level(int(0))), lot = sheet(yard, YARD, spot), lane = sheet(prints, LANE, spot);
     // Abdruck erst, wenn der Fuß aufgesetzt hat
     const pressed = as<F>(lane.map.a.mul(lane.inside).mul(smoothstep(-0.002, 0.004, clock.sub(lane.map.b)))).toVar();
-    const worn = as<F>(saturate(mix(land.a, lot.map.g, lot.inside))).toVar(), field = as<F>(smoothstep(0.25, 1.1, place.y.negate()).mul(worn.oneMinus())).toVar();
+    // Zwischen den Büscheln am Rand liegt trockenes Gras, so läuft die Wiese in die Erde aus.
+    const worn = as<F>(saturate(mix(land.a, lot.map.g, lot.inside))).toVar(), turf = as<F>(smoothstep(0.02, 0.34, land.g).mul(clods.g.add(0.45)).min(1)), field = as<F>(smoothstep(0.25, 1.1, place.y.negate()).max(turf.mul(0.85)).mul(worn.oneMinus())).toVar();
     // Kies liegt in Nestern, dazwischen ist die Erde festgetreten. Weiter weg zählt nur noch die große Form, sonst glitzert der Boden wie Schuppen.
     const nest = as<F>(smoothstep(0.52, 0.78, wide.g)).toVar(), far = as<F>(place.sub(air.eye).length()).toVar(), calm = as<F>(mix(0.62, 0.3, smoothstep(2.5, 11, far)));
     const loose = as<F>(calm.mul(nest.mul(0.55).add(0.45)).mul(mix(1, 0.55, worn.mul(0.8).add(pressed.mul(0.6)).add(slab).min(1)))), grit = mix(1, fine.r.mul(BRIGHT), loose), lumps = mix(1, clods.r.mul(BRIGHT).min(2), as<F>(slab.oneMinus().mul(0.5))), form = mix(1, lot.map.r.mul(BRIGHT), lot.inside);

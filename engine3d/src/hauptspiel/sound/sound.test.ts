@@ -5,15 +5,17 @@ import { GAMES } from "../../../tools/lib/games.mjs";
 import { createSoundBoard } from "../../features/sound/board.ts";
 import { BLOCKS } from "../../features/sound/blocks/index.ts";
 import { checkCues, planRoom } from "../../features/sound/cues.ts";
+import { flowsOf } from "../../features/director/scenes/flow.ts";
 import { loadGame } from "../../world/loadGame.ts";
-import { ARRIVAL, PARTING } from "../farewell/score.ts";
 import { cartAt, CUTS, lookAt } from "../opening/ride.ts";
-import { ARRIVAL_CUES, partingAir, PARTING_CUES } from "./farewell.ts";
+import { ARRIVAL, CUES, LAST, partingAir, WIND } from "./farewell.ts";
 import { airAt, ridePlan, treadAt } from "./ride.ts";
 import { dueIn, towards } from "./timed.ts";
 
 const { worlds, content } = loadGame(GAMES.hauptspiel!);
 const known = { cutscenes: [...content.cutscenes.keys()], animations: [...content.characters.values()].flatMap((c) => Object.keys((c as { animations?: object }).animations ?? {})), items: [...content.items.keys()] };
+/** Marken der Szene in szenen.json und ihre Dauer im Spielkern (s) */
+const marksOf = (room: string, id: string) => worlds.get(room)!.scenes[id]!.marks as Record<string, number>, lasts = (id: string) => flowsOf(content, "cutscene", id)[0]!.t;
 const cues = (room: string) => planRoom(worlds.get(room)!);
 const airOf = (cut: (typeof CUTS)["lang"], t: number) => { const [x, y, z] = lookAt(cut, t).position; return airAt(cut, t, { x, y, z }, 3); };
 const farOf = (cut: (typeof CUTS)["lang"], t: number) => { const [x, , z] = lookAt(cut, t).position, [cx, cz] = cartAt(cut, t); return Math.hypot(x - cx, z - cz); };
@@ -23,8 +25,8 @@ test("FA-E-40: sounds.json des Hauptspiels nennt nur, was es gibt und erklingt",
 });
 test("FA-E-40: Jedes Geräusch, das eine Szene ruft, steht in ihrem Raum", () => {
   const ride = Object.values(CUTS).flatMap((cut) => ridePlan(cut).flatMap(({ do: c }) => ("key" in c ? [c.key] : [])));
-  for (const key of [...ride, "szene-insekt", "szene-tritt", "szene-knarrt", ...PARTING_CUES.map((c) => c.do)]) assert.ok(cues("vorplatz").named.has(key), key);
-  for (const { do: key } of ARRIVAL_CUES) assert.ok(cues("zimmer").named.has(key), key);
+  for (const key of [...ride, "szene-insekt", "szene-tritt", "szene-knarrt"]) assert.ok(cues("vorplatz").named.has(key), key);
+  for (const { scene, mark, key } of CUES) { const room = scene === LAST ? "vorplatz" : "zimmer"; assert.ok(cues(room).named.has(key) && marksOf(room, scene)[mark] !== undefined, `${scene}: ${mark}`); }
   for (const key of Object.keys(airOf(CUTS.lang, 0))) assert.ok(cues("vorplatz").loops.some((c) => c.key === key), key);
 });
 test("FA-E-40: Unter dem Zitat läuft ein Insekt, neben der Linse das Gefährt", () => {
@@ -50,10 +52,10 @@ test("FA-E-40: Das Incendium summt gleichmäßig und kaum hörbar, nichts daran 
   assert.ok(Math.max(...loud) / Math.min(...loud) < 1.02, "der Ton pulsiert");
 });
 test("FA-E-40: Der Schnitt bricht Wind, Glocke und Ton ab, solange sie klingen", () => {
-  const ends = PARTING_CUES.map(({ at, do: key }) => at + BLOCKS[worlds.get("vorplatz")!.sounds[key]!.sound]!.seconds);
-  assert.ok(ends.at(-1)! > PARTING.cut + 1 && ends[1]! > PARTING.cut, "beim Schnitt muss noch etwas klingen");
-  assert.ok(PARTING_CUES.every(({ at }) => at < PARTING.cut) && partingAir(PARTING.cut) > partingAir(5));
-  assert.ok(ARRIVAL_CUES.every(({ at }) => at <= ARRIVAL.end), "die Tür fällt zu, bevor die Szene endet");
+  const marks = marksOf("vorplatz", LAST), cut = lasts(LAST), parting = CUES.filter((c) => c.scene === LAST), ends = parting.map(({ mark, key }) => marks[mark]! + BLOCKS[worlds.get("vorplatz")!.sounds[key]!.sound]!.seconds);
+  assert.ok(ends.at(-1)! > cut + 1 && ends[1]! > cut, "beim Schnitt muss noch etwas klingen");
+  assert.ok(parting.every(({ mark }) => marks[mark]! < cut) && partingAir(cut - marks[WIND]!) > 1.69 && partingAir(0) === 1);
+  assert.ok(Object.values(marksOf("zimmer", ARRIVAL)).every((t) => t <= lasts(ARRIVAL)), "die Tür fällt zu, bevor die Szene endet");
 });
 test("FA-E-40: Ein Sprung holt keine Geräusche nach und bricht laufende ab", () => {
   const list = [{ at: 1, do: "a" }, { at: 1.02, do: "b" }];
