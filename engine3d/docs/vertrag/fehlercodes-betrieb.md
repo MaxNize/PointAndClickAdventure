@@ -8,7 +8,7 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 |---|---|
 | `gear.spec`, `gear.bore`, `gear.hub`, `gear.helix`, `gear.face`, `gear.axes`, `gear.undercut`, `gear.pointed`, `gear.mismatch`, `gear.interference`, `gear.contact` | Diese Zahnräder kann es so nicht geben. Der Text nennt den Ausweg |
 | `belt.overlap` | Zwei Riemenscheiben berühren sich |
-| `figure.source-missing`, `figure.source-invalid`, `figure.source-changed` | Datei einer gelieferten Figur fehlt, liegt in der ZIP-Datei zweimal, passt nicht zum Schema oder nicht zur Summe in `HERKUNFT.md` |
+| `figure.source-missing`, `figure.source-invalid`, `figure.source-changed` | Datei einer gelieferten Figur fehlt, liegt in der ZIP-Datei zweimal, passt nicht zum Schema oder nicht zur Summe in `HERKUNFT.md`, oder die GLB verweist auf andere Dateien |
 | `figure.own-asset` | Unter dieser `id` gibt es schon ein eigenes Asset. `npm run figur` überschreibt es nicht |
 | `figure.role-unknown`, `figure.part-twice`, `figure.skin-mismatch` | Material ohne Angaben oder Farbe, ein Material an zwei Netzen, oder Gelenke passen nicht |
 | `figure.override-unused`, `figure.prop-lift` | `anpassung.json` nennt etwas, das es nicht gibt oder das nichts bewirkt, oder eine Requisite lässt sich nicht so weit anheben |
@@ -16,6 +16,18 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `figure.hand-busy` | In der Greifhand steckt eine Requisite (Warnung) |
 | `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |
 | `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |
+
+## Eigene Lieferung im Figurenraum
+
+Der Figurenraum zeigt zu jedem Code einen Satz für Creative (`src/figurenraum/lieferungTexte.ts`), auch zu denen mit `figure.`.
+
+| Codes | Bedeutung |
+|---|---|
+| `delivery.name-mismatch` | Ordner oder ZIP-Datei heißt anders als die Figur im Steckbrief (Warnung) |
+| `delivery.unreadable`, `delivery.rule` | Das Modell lässt sich nicht lesen, oder es verletzt eine Figurenregel, die noch keinen eigenen Code hat |
+| `delivery.path-forbidden`, `delivery.too-large`, `delivery.origin-forbidden`, `delivery.request-invalid` | Der Server nimmt die Lieferung nicht an: Pfad führt aus der ZIP-Datei heraus, zu groß oder über 60 Figuren, Anfrage von einer fremden Seite oder unvollständig |
+| `delivery.busy`, `delivery.check-failed`, `delivery.server-gone`, `delivery.gone` | Es läuft noch eine Prüfung, sie brach ab, der Server antwortet nicht, oder die Lieferung ist schon weggeräumt |
+| `figurenraum.no-figures`, `figurenraum.room-unknown`, `figurenraum.load-failed` | Keine Figur ist gebaut, den Raum aus der Adresse gibt es nicht, oder eine Figur lädt nicht und fehlt in der Auswahl |
 
 ## Im Spiel
 
@@ -25,8 +37,11 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 |---|---|
 | `asset.load-failed`, `asset.unknown` | Asset lädt nicht (der Graukasten bleibt stehen) oder hat keinen Graukasten |
 | `stage.room-missing`, `stage.door-missing`, `stage.hotspot-missing`, `stage.rooms-overlap`, `transit.door-missing` | Raum, Tür oder Klickkörper fehlt, oder zwei Räume lägen übereinander |
+| `stage.room-twice`, `stage.room-in-use`, `stage.seat-missing`, `seats.taken`, `seats.empty` | Ein Raum kommt oder geht zur falschen Zeit: Er steht schon, ist noch zu sehen, oder sein Platz ist vergeben oder leer. Reihenfolge siehe `src/world/roomExit.ts` |
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar |
 | `light.load-failed`, `light.file-broken`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt oder passt nicht zu einem Asset |
+| `bake.layers-full` | Der Raum hat mehr als 32 Lichtschichten. Schalter zusammenlegen |
+| `render.keep-off` | Eine neue Fassung von three hat ihr Inneres geändert: Räume stocken beim Wiederkommen, sonst läuft alles (`src/render/keepPrograms.ts`) |
 | `light.node-missing`, `light.room-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe, Figurenlicht oder Hauptlicht fehlt, oder Lampen fielen weg |
 | `effects.unknown`, `effects.node-missing`, `flash.order` | Effekt oder sein Knoten fehlt, oder Blitze sind vertauscht |
 | `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |

@@ -1,11 +1,12 @@
 // Materialbibliothek. Eine Bibliothek je Raum: Alle Materialien darin teilen sich die Lichter des Raums.
 // `apply` ersetzt die Platzhalter einer geladenen GLB (`mat:<name>`) durch die echten Oberflächen.
-import type { LightsNode, Mesh, NodeMaterial, Object3D } from "three/webgpu";
+import type { LightsNode, Material, Mesh, NodeMaterial, Object3D } from "three/webgpu";
 import { Color, DoubleSide, MeshBasicNodeMaterial } from "three/webgpu";
 import { float, luminance, mrt, normalView, packNormalToRGB, uniform, vec3, vec4 } from "three/tsl";
 import { changing } from "./change.ts";
 import { staysAsIs } from "./changeState.ts";
 import { FigureMaterial } from "./figureMaterial.ts";
+import { isKept, keep } from "./kept.ts";
 import { liquidMaterial, type LiquidShape } from "./liquid.ts";
 import { mirrorMask } from "./mirror.ts";
 import { FIGURE_COLORS, FIGURE_GLOW, isMaterialName, MATERIAL_NAMES, MATERIAL_PREFIX, MATERIALS, type GlowColor, type GlowName, type MaterialName, type SurfaceName } from "./names.ts";
@@ -14,6 +15,7 @@ import type { HallLook } from "./recipes-halls.ts";
 import { glowRecipe, RECIPES } from "./recipes.ts";
 import { refract } from "./glass.ts";
 import { RoomMaterial, VelvetMaterial } from "./roomMaterial.ts";
+import { screened } from "./screened.ts";
 import { onSheen } from "./switches.ts";
 import { blend, cavity, createParams, edgeGlow, hex, readSurface, type F, type Params, type V3 } from "./surface.ts";
 
@@ -28,6 +30,8 @@ export type Library = {
   liquid(name: GlowName, shape: LiquidShape): NodeMaterial;
   /** Fassung von `name`, die sich verwandelt (change.ts). Nur für vorgemerkte Netze (src/world/changes.ts), alle anderen behalten `get(name)`. */
   changing(name: MaterialName): NodeMaterial;
+  /** Fassung zum Ausblenden (screened.ts). Für eigene Materialien immer dieselbe, für fremde jedes Mal eine neue. */
+  screened(material: Material): NodeMaterial;
   /** Ersetzt Platzhalter, setzt Schatten nach `extras.castShadow`, nimmt für Flüssigkeiten (`userData.liquid`, src/world/liquids.ts) `liquid`. Klickkörper (`hotspot:`) bleiben unberührt. */
   apply(root: Object3D): void;
   dispose(): void;
@@ -64,7 +68,7 @@ function flatten(look: HallLook, name: MaterialName, ao: F): HallLook {
 }
 
 export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library {
-  const made = new Map<MaterialName, { material: NodeMaterial; params: ReturnType<typeof createParams> }>(), liquids = new Map<string, NodeMaterial>(), changed = new Map<MaterialName, NodeMaterial>();
+  const made = new Map<MaterialName, { material: NodeMaterial; params: ReturnType<typeof createParams> }>(), liquids = new Map<string, NodeMaterial>(), changed = new Map<MaterialName, NodeMaterial>(), faded = new Map<Material, NodeMaterial>();
 
   function make(name: MaterialName, params = createParams(PLAIN.test(name) ? 0 : 0.1), changes = false, old?: NodeMaterial) {
     if (name === "schnitt") {
@@ -115,7 +119,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
   }
   const entry = (name: MaterialName) => {
     let e = made.get(name);
-    if (!e) made.set(name, (e = make(name)));
+    if (!e) { made.set(name, (e = make(name))); keep(e.material); }
     return e;
   };
 
@@ -136,15 +140,21 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
         const build = () => liquidMaterial(name, shape, glowOf());
         m = (isFlat(name) ? withoutLookups(build) : build()) as NodeMaterial;
         if (lights) m.lightsNode = lights;
-        liquids.set(key, m);
+        liquids.set(key, keep(m));
       }
       return m;
     },
     changing(name) {
       if (staysAsIs(name) || FIGURE.has(name)) throw new Error(`change.stays: „${name}“ verwandelt sich nicht`);
       let m = changed.get(name);
-      if (!m) changed.set(name, (m = make(name, entry(name).params as ReturnType<typeof createParams>, true).material));
+      if (!m) changed.set(name, (m = keep(make(name, entry(name).params as ReturnType<typeof createParams>, true).material)));
       return m;
+    },
+    screened(material) {
+      if (!isKept(material)) return screened(material);
+      const known = faded.get(material) ?? keep(screened(material));
+      faded.set(material, known);
+      return known;
     },
     apply(root) {
       root.traverse((o) => {
@@ -159,7 +169,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
         mesh.receiveShadow = !SHADOWLESS.test(name) && !UNSHADED.test(name);
       });
     },
-    dispose() { stop(); for (const { material } of made.values()) material.dispose(); for (const m of [...liquids.values(), ...changed.values()]) m.dispose(); made.clear(); liquids.clear(); changed.clear(); },
+    dispose() { stop(); for (const { material } of made.values()) material.dispose(); for (const m of [...liquids.values(), ...changed.values(), ...faded.values()]) m.dispose(); for (const all of [made, liquids, changed, faded]) all.clear(); },
   };
   return library;
 }

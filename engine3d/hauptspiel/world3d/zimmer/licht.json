@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "parts": {
+    "tag": {
+      "drives": [
+        { "do": "show", "node": "part:aussicht-tag" },
+        { "do": "light", "light": "sonne", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "fensterschein", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "abendrot", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "fleckschein", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "saum-sonne", "ms": 2500, "offMs": 1600 }
+      ]
+    },
+    "abend": {
+      "drives": [
+        { "do": "show", "node": "part:aussicht-abend" },
+        { "do": "show", "node": "part:wolltuch" },
+        { "do": "light", "light": "mond", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "nachthimmel", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "lampe", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "lampenhof", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "saum-lampe", "ms": 900, "offMs": 400 }
+      ]
+    }
+  }
+}

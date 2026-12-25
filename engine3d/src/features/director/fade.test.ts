@@ -4,6 +4,7 @@ import test from "node:test";
 import { BoxGeometry, Group, Mesh, MeshStandardNodeMaterial, Vector3 } from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Stage } from "../../world/stage.ts";
+import { createLibrary } from "../../materials/library.ts";
 import { createFade, fadePiles } from "./fade.ts";
 
 /** Kisten wie in der Werkstatt: ein Haufen links, einer rechts, dahinter an der Wand eine Kiste, die nie ausblendet. */
@@ -18,9 +19,10 @@ function crates() {
   };
   return { root, wood, iron, left: [box(-3, 0.25, 3, wood), box(-3, 0.75, 3, iron)], right: [box(3, 0.25, 3, wood), box(3, 0.75, 3, iron)], wall: box(0, 0.25, -3, wood, false) };
 }
+const LIBRARY = createLibrary();
 const stageWith = (root: Group, fade?: boolean) => {
   const room = { id: "r", world: { assets: [{ id: "kisten", ...(fade && { fade }) }] }, asset: () => ({ root }) };
-  return { rooms: new Map([["r", room]]), active: room, prepare() {} } as unknown as Stage;
+  return { rooms: new Map([["r", room]]), active: room, prepare() {}, library: () => LIBRARY } as unknown as Stage;
 };
 
 test("FA-E-37: Ausblenden: getrennt stehende Haufen haben je einen Kasten, Gestapeltes einen gemeinsamen", () => {

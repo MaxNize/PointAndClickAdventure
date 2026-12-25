@@ -1,0 +1,93 @@
+// Baut einen Raum auf seinem Platz auf und nimmt ihn wieder weg. Die Bühne (stage.ts) hält fest, welche gerade stehen.
+import { Group, type Material, type Mesh } from "three/webgpu";
+import { calmMotion } from "../app/motion.ts";
+import { polishShell } from "../materials/floorPolish.ts";
+import type { MaterialName } from "../materials/names.ts";
+import { createDriveTarget } from "./applyDrives.ts";
+import { copyAsset, type LoadedAsset } from "./assets.ts";
+import type { Between } from "./betweenRooms.ts";
+import { createChanges } from "./changes.ts";
+import { createClipPlayer } from "./clipPlayer.ts";
+import { createRoomDrives, type PhaseHit } from "./drives.ts";
+import type { ChangeLook } from "./effects.ts";
+import { freeTree } from "./freeRoom.ts";
+import { furnish, noFurnishings, pour, type Furnishings } from "./furnish.ts";
+import { createGreyLights } from "./greyLight.ts";
+import { buildGreyOutline } from "./greyOutline.ts";
+import { buildGrey, standAt } from "./greyRoom.ts";
+import { buildGreyShell } from "./greyShell.ts";
+import type { Room3D } from "./schema.ts";
+import type { Seat } from "./seats.ts";
+import type { RoomPlan, StageRoom } from "./stageTypes.ts";
+import { createWalkers } from "./walkers.ts";
+
+/** Räume mit eigener rechteckiger Schale (Fenster, Schnittkanten), alle anderen folgen ihrem Umriss */
+const PLAIN = ["werkstatt", "maschinenraum"];
+
+export type BuiltRoom = Furnishings & { room: StageRoom; seat: Seat; /** Überträgt die Antriebe auf die Szene */ apply(dtSec: number): void; /** Gibt alles frei. Danach steht der Platz leer. */ free(): void };
+export type RoomBuildDeps = { between: Between; looks: ReadonlyMap<string, ChangeLook>; onHit(hit: PhaseHit): void; /** Räume, die ein Asset nennen */ usesOf(asset: string): number };
+
+/** Lampen für den Graukasten. Auf einem Platz für gebackene Räume bleiben die Lampen stehen, das Licht schreibt Werte hinein. */
+function light(seat: Seat, world: Room3D): void {
+  if (seat.kind === "free" || !seat.lights.length) seat.setLights(createGreyLights([world]).get(world.id)!);
+}
+
+function groupOf({ frame }: Room3D): Group {
+  const group = new Group();
+  group.position.set(...frame.position);
+  group.rotation.y = (frame.rotationY * Math.PI) / 180;
+  return group;
+}
+
+/** Was der Aufbau hinstellt und `free` wieder wegnimmt, auch wenn er mittendrin scheitert */
+type Site = { group: Group; things: Furnishings; /** Türflügel, die sich mit diesem Raum verwandeln */ borrowed: { mesh: Mesh; material: Mesh["material"] }[] };
+
+/** Wirft der Aufbau, ist danach alles wieder weg. Den Platz gibt die Bühne zurück. */
+export function buildRoom(plan: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, deps: RoomBuildDeps): BuiltRoom {
+  const site: Site = { group: groupOf(plan.world), things: noFurnishings(), borrowed: [] };
+  const free = () => {
+    // Eine Tür kann stehen bleiben, die Verwandlung gehört aber diesem Raum.
+    for (const { mesh, material: before } of site.borrowed) { mesh.material = before; delete mesh.userData.change; }
+    deps.between.leave(plan.id);
+    freeTree(site.group, site.things.held);
+  };
+  try { return { ...site.things, seat, ...assemble(plan, assets, seat, deps, site), free }; } catch (e) { free(); throw e; }
+}
+
+function assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, { between, looks, onHit, usesOf }: RoomBuildDeps, { group, things, borrowed }: Site): Pick<BuiltRoom, "room" | "apply"> {
+  const placed = new Map<string, LoadedAsset>();
+  light(seat, world);
+  seat.root.position.copy(group.position); seat.root.rotation.copy(group.rotation);
+  if (!assets.has(`${id}-huelle`)) { const shell = PLAIN.includes(id) ? buildGreyShell(seat.kit, id, world.frame.height) : buildGreyOutline(world); seat.prepare(shell); group.add(shell); }
+  const own = (a: Room3D["assets"][number]): LoadedAsset => {
+    // Steht ein Asset in mehreren Räumen an verschiedenen Orten (Uhrwerkvogel), bekommt jeder Raum ein eigenes.
+    const loaded = assets.get(a.id), built = loaded && usesOf(a.id) > 1 ? copyAsset(loaded) : loaded, asset = built ?? buildGrey(seat.kit, world, def, a);
+    if (built) standAt(built.root, a);
+    group.add(asset.root);
+    if (built) pour(asset, [world], things);
+    furnish(asset, seat, things);
+    polishShell(world, a.id, asset.root);
+    return asset;
+  };
+  for (const a of world.assets) { const asset = between.has(a.id) ? between.enter(world, a.id, assets) : own(a); if (asset) placed.set(a.id, asset); }
+  const node = (name: string) => { for (const asset of placed.values()) { const o = asset.node(name); if (o) return o; } return undefined; };
+  const targets = Object.keys(def.hotspots ?? {}).flatMap((h) => {
+    const o = node(world.hotspots[h]?.node ?? `hotspot:${h}`);
+    if (!o) console.error(`stage.hotspot-missing: Klickkörper für „${h}“ fehlt in „${id}“`);
+    return o ? [o] : [];
+  });
+  const drives = createRoomDrives(world, def, onHit, (asset, clip) => placed.get(asset)?.clips.find((c) => c.name === clip)?.duration);
+  const move = createDriveTarget(drives, node), play = createClipPlayer(drives.clips, (a) => placed.get(a));
+  const material = (name: MaterialName, mesh: Mesh): Material => {
+    const foreign = between.seatOf(mesh);
+    if (foreign) borrowed.push({ mesh, material: mesh.material });
+    return (foreign ?? seat).library.changing(name);
+  };
+  // Zuletzt, wenn alles in Ruhe an seinem Platz steht: Ausgangspunkte dürfen in jedem Asset des Raums liegen.
+  const changes = createChanges(world.changes, looks, { calm: calmMotion, base: group, node, asset: (a) => placed.get(a)?.root, material, changed: (mesh) => (between.seatOf(mesh) ?? seat).prepare(mesh) });
+  const walkers = createWalkers(world, frame, (a) => placed.get(a));
+  return {
+    room: { id, def, world, frame, view, group, drives, changes, walkers, node, asset: (a) => placed.get(a), targets },
+    apply(dtSec) { move(); play(); walkers.update(dtSec); walkers.apply(); changes.update(drives.changed); },
+  };
+}

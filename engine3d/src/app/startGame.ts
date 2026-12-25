@@ -82,7 +82,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const assets = await loadBuilt(ids, built, async (url) => { const asset = await loadGlb(url); onProgress(0.25 + (0.4 * ++loaded) / total, "Die Exponate werden aufgestellt"); return asset; });
   onProgress(0.65, "Die Räume werden eingerichtet");
   await new Promise(requestAnimationFrame);
-  const stage = createStage({ scene, content, worlds, assets, looks: options.change?.at === "aus" ? new Map() : looks, onHit: (hit) => events.emit("phaseHit", hit) });
+  const stage = createStage({ scene, content, worlds, assets, looks: options.change?.at === "aus" ? new Map() : looks, bakedRoom: (room) => !options.oldLight && room in lights, onHit: (hit) => events.emit("phaseHit", hit) });
   const figureSpecs = options.oldLiquids ? new Map([...specs].map(([id, spec]) => [id, { ...spec, liquids: undefined }])) : specs;
   const actors = createActors({ host, stage, events, assets, players: [...variants.keys()], figures: figureSpecs, nightLook, camera });
   const dressFigures = () => actors.setLook(settings.values.figures);

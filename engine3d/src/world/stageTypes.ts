@@ -10,13 +10,15 @@ import type { PhaseHit, RoomDrives } from "./drives.ts";
 import type { ChangeLook } from "./effects.ts";
 import type { RoomFrame } from "./roomFrame.ts";
 import type { Room3D } from "./schema.ts";
+import type { Seat, Seats } from "./seats.ts";
 import type { StandardView } from "./standardView.ts";
 import type { Walkers } from "./walkers.ts";
 
 /** Lichtgruppe: Raum-ID oder `shared` für alles, was in mehreren Räumen zu sehen ist (Figuren, Türen). */
 export type LightGroup = string;
 
-export type StageRoom = {
+/** Lage und Maße eines Raums. Es gibt sie immer, auch wenn er nicht steht. */
+export type RoomPlan = {
   id: string;
   /** Raum aus content3d */
   def: Room;
@@ -24,6 +26,9 @@ export type StageRoom = {
   world: Room3D;
   frame: RoomFrame;
   view: StandardView;
+};
+
+export type StageRoom = RoomPlan & {
   /** Alles im Raum, raumlokale Meter */
   group: Group;
   drives: RoomDrives;
@@ -41,8 +46,17 @@ export type Stage = {
   scene: Scene;
   /** Räume aus world3d, für Rechnungen über Türen (doors.ts) */
   readonly worlds: ReadonlyMap<string, Room3D>;
-  rooms: ReadonlyMap<string, StageRoom>;
+  /** Nur Räume, die gerade stehen */
+  readonly rooms: ReadonlyMap<string, StageRoom>;
+  /** Wirft, wenn der Raum nicht steht. Wer nur Lage und Maße braucht, fragt `plan`. */
   room(id: string): StageRoom;
+  plan(id: string): RoomPlan;
+  /** Setzt einen Raum auf einen Platz seiner Art, unsichtbar. Er braucht frisch geladene oder kopierte Assets: Der Aufbau ändert sie, auch wenn er scheitert. Dann wirft es, und alles ist wieder frei. */
+  add(id: string, assets: ReadonlyMap<string, LoadedAsset>): StageRoom;
+  /** Gibt einen Raum samt Puffern frei, sein Platz bleibt mit allen Programmen. Pakete müssen ihn vorher losgelassen haben, und nur `leave` (roomExit.ts) hält vorher seine Programme fest. */
+  remove(id: string): void;
+  /** Alle Plätze, etwa um einen Ersatzplatz anzulegen (`spare`) */
+  readonly seats: Seats;
   /** Raum, in dem Klicks, Licht und Klang gerade gelten */
   readonly active: StageRoom;
   setActive(id: string): void;
@@ -60,6 +74,8 @@ export type Stage = {
   prepare(root: Object3D, group: LightGroup): void;
   /** Oberflächen einer Gruppe, für Regler und für Material, das erst später ans Netz kommt (figureLook.ts). */
   library(group: LightGroup): Library;
+  /** Platz einer Gruppe (seats.ts), für alles, was mit ihm stehen bleibt, wenn der Raum geht */
+  seat(group: LightGroup): Seat;
   /** Türflügel, 0 zu bis 1 ganz offen. An immer offenen Türen vergeht der Lichtschleier. */
   setDoor(asset: string, open: number): void;
   /** Gleicht alle Raumteile mit dem Spielstand ab, `snap` ohne Übergang. `arrive`: Was läuft, steht sofort am Ziel. */
@@ -75,7 +91,11 @@ export type StageOptions = {
   worlds: ReadonlyMap<string, Room3D>;
   /** Fertig geladene GLB (assets.ts: `loadBuilt`) */
   assets: ReadonlyMap<string, LoadedAsset>;
+  /** Räume, die von Anfang an stehen, Vorgabe alle */
+  rooms?: readonly string[];
   /** Stoffe für Verwandlungen (effects.ts) */
   looks?: ReadonlyMap<string, ChangeLook>;
+  /** Hat der Raum eine Lichtdatei? Danach richtet sich die Art seines Platzes (seats.ts). */
+  bakedRoom?: (room: string) => boolean;
   onHit(hit: PhaseHit): void;
 };

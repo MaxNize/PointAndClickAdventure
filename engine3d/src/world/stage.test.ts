@@ -51,3 +51,12 @@ test("FA-E-31: Flüssigkeit im Raum: Material beim Aufstellen, Füllstand und Mi
   assert.deepEqual(step(["an"], 1), [1, 1]);
   assert.notEqual(state.second.getHex(), 0xffffff, "zweite Farbe aus den Daten");
 });
+
+test("FA-E-33: Die Bühne gibt der Hülle die Politur ihres Raums, auch wenn er erst später kommt", (t) => {
+  noCanvas(t);
+  const shell = () => { const root = new Group().add(new Mesh(new BoxGeometry(), new MeshBasicMaterial({ name: "mat:fliese" }))); return { root, node: indexNodes(root), clips: [] } satisfies LoadedAsset; };
+  const stage = createStage({ scene: new Scene(), content, worlds, assets: new Map([["galerie-huelle", shell()]]), rooms: ["galerie"], onHit: () => undefined });
+  stage.add("foyer", new Map([["foyer-huelle", shell()]]));
+  const polishOf = (room: string) => stage.room(room).asset(`${room}-huelle`)!.root.children[0]!.userData.polish;
+  assert.deepEqual([polishOf("foyer"), polishOf("galerie")], [worlds.get("foyer")!.floor!.polish, 0]);
+});

@@ -768,11 +768,6 @@
     "engine3d/src/world/schema.ts": {
       "max-lines": 286
     },
-    "engine3d/src/world/stage.ts": {
-      "complexity": {
-        "Function 'createStage'": [18]
-      }
-    },
     "engine3d/src/world/testMeshes.ts": {
       "complexity": {
         "Arrow function": [15]
@@ -868,7 +863,7 @@
     },
     "engine3d/tools/licht/build.ts": {
       "complexity": {
-        "Async function 'main'": [23]
+        "Async function 'main'": [22]
       }
     },
     "engine3d/tools/licht/bvh.ts": {
