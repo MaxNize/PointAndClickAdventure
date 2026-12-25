@@ -22,11 +22,18 @@ const radiusAt = (line: readonly V2[], y: number): number => {
 };
 
 export type Vessel = { shape: Shape; h: number; fill?: number; inside?: MaterialName; tag?: boolean; dust?: number };
+/** Glasdicke an der Wand und am Boden, Anteil der Höhe */
+const WALL = 0.014, FLOOR = 0.03;
+/** Außen hoch, über die Lippe, innen zurück auf die Achse. Endete das Profil an der Lippe, schlösse `lathe` es mit einem Trichter bis zum Boden. */
+export const hollow = (line: readonly V2[]): V2[] => {
+  const inner = line.filter(([, y]) => y > FLOOR * 1.5).map(([r, y]): V2 => [Math.max(r - WALL, r * 0.5), y]).reverse(), last = inner[inner.length - 1]!;
+  return [...line, ...inner, [last[0] * 0.92, FLOOR], [0, FLOOR]];
+};
 const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; return g; };
 
 export function vessel(kit: Kit, { shape, h, fill = 0.4, inside, tag, dust = 0.3 }: Vessel): Goods {
   const { line, neck, cork } = PROFILE[shape], out: Goods = {}, segments = h > 0.2 ? 26 : 20;
-  out.glas = [own(kit.paint(kit.lathe(line.map(([r, y]): V2 => [r * h, y * h]), { segments, bevel: 0, crease: 50 }), { dirt: dust, where: ([, y], n) => (n[1] > 0.2 ? 1 : 0.35 + 0.5 * (1 - y / h)) }))];
+  out.glas = [own(kit.paint(kit.lathe(hollow(line).map(([r, y]): V2 => [r * h, y * h]), { segments, bevel: 0, crease: 50 }), { dirt: dust, where: ([, y], n) => (n[1] > 0.2 ? 1 : 0.35 + 0.5 * (1 - y / h)) }))];
   if (inside) out[inside] = [own(content(kit, line, h, Math.min(fill, neck), segments))];
   if (cork) out.papier = [own(kit.paint(kit.place(kit.lathe([[0, 0], [0.06 * h, 0], [0.075 * h, 0.09 * h], [0, 0.09 * h]].map(([r, y]): V2 => [shape === "bauch" ? r * 2.1 : r, y]), { segments: 12, bevel: 0 }), { at: [0, h * (shape === "bauch" ? 0.89 : 0.95), 0], rotate: [2, 0, 3] }), { tone: -0.6 }))];
   if (!tag) return out;

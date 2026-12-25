@@ -2,11 +2,11 @@
 // daneben gelungen (Kopf und Körper passen nicht) und an den Rand geschoben. Ein Platz ist frei.
 import type { MaterialName } from "../../src/materials/names.ts";
 import { defineAsset } from "../kit/index.ts";
-import { type Goods, put, shelve, stack } from "../kit/stores.ts";
+import { type Goods, put, stack } from "../kit/stores.ts";
 import type { Kit } from "../kit/types.ts";
 import { BACK, type Between, carcass, drawers, INNER, LEVELS } from "../laborregal-links/cabinet.ts";
 import { piece, retort } from "../laborregal-links/glass.ts";
-import { fill, type Hero, shining } from "../laborregal-links/stock.ts";
+import { display, fill, type Hero, shining } from "../laborregal-links/stock.ts";
 
 const [A, B, C] = LEVELS, Z = BACK + 0.25;
 export const HEROES: readonly Hero[] = [
@@ -38,6 +38,6 @@ export default defineAsset({
       { y: C, from: -0.5, to: INNER, clear: 0.5, books: 0.2 },
     ], HEROES);
     const all = stack(carcass(kit, BETWEEN), drawers(kit, 9), stock, collection(kit), put(kit, retort(kit, "wachs"), { at: [0.35, A + 0.001, BACK + 0.16], rotate: [0, 8, 0] }));
-    return kit.group(...shelve(kit, all), ...shining(kit, HEROES));
+    return kit.group(...display(kit, all), ...shining(kit, HEROES));
   },
 });
