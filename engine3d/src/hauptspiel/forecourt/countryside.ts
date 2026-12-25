@@ -27,8 +27,8 @@ const HEDGES: readonly (readonly [number, number, number, number, number])[] = [
 const GROVES: readonly (readonly [number, number, number, number])[] = [[-150, -205, 7, 17], [-104, -196, 6, 14], [-62, -186, 6, 13], [-30, -205, 4, 12], [-2, -192, 5, 13], [26, -196, 4, 10], [128, -168, 7, 19], [196, -150, 7, 18], [230, -112, 6, 16]];
 const MIX: readonly Name[] = ["linde", "eiche", "birke", "linde", "kiefer", "eiche", "pappel"];
 
-/** Blattgröße nach Abstand: aus der Fahrt gesehen drei bis vier Bildpunkte */
-const leafAt = (x: number, z: number) => Math.max(0.2, Math.hypot(x + 6, z - 6) * 0.0019);
+/** Blattgröße nach Abstand: aus der Fahrt gesehen rund vier Bildpunkte, in der Spielvorgabe drei gerechnete */
+const leafAt = (x: number, z: number) => Math.max(0.22, Math.hypot(x + 6, z - 6) * 0.0021);
 const mistAt = (x: number, z: number) => Math.hypot(x, z) / 1500 - 0.05;
 /** Sichtlinie vom Gespräch auf dem Platz zum Stein: Dort steht nichts Hohes. */
 const veils = (x: number, z: number) => Math.abs(x - 3.9 - ((STONE.at[0] - 3.9) * (z - 9)) / (STONE.at[2] - 9)) < 5;

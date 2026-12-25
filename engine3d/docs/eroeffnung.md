@@ -144,7 +144,7 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 | `countryside.ts` | wo sie stehen: `SET` einzeln gesetzt, `GROVES` lockere Gruppen weiter hinten, `HEDGES` Hecken |
 | `farms.ts` | zwei Höfe mit Licht in den Fenstern, Feldwege, Weidezäune, Heuhaufen, Laternen am Tor |
 
-- **Blattgröße** wächst mit dem Abstand (`leafAt`), damit kein Blatt kleiner als drei Bildpunkte wird. Kleinere flimmern in der Fahrt.
+- **Blattgröße** wächst mit dem Abstand (`leafAt`), damit kein Blatt kleiner als drei Bildpunkte wird. Kleinere flimmern in der Fahrt. Lichtes Laub (`dense`) hat einen kleineren Kern, aber immer einen: Lose Blätter allein flimmern ebenso.
 - **Warmer Rand:** `look` 0,08 (`FOLIAGE`) lässt die Sonne durch Blätter am Rand eines Ballens scheinen. Vor der Akademie ist es dafür zu dunkel, dort gilt `shaded`.
 - **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft jede Ecke des Netzes. Nur die Spitzen der Stadt sind höher (`spires.ts`): Sie fehlen, bis das Incendium in der Fahrt einmal aus dem Bild war oder die Kamera springt.
 - Zwischen dem Gespräch auf dem Platz und dem Stein bleibt eine Lücke, hinten hält `veils` sie frei.

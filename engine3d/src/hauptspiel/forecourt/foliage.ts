@@ -48,18 +48,18 @@ function limb(ink: Ink, stand: Stand, a: V3, b: V3, from: number, to: number): v
   const [p, q, r, s] = [add(a, side, -f), add(a, side, f), add(b, side, t), add(b, side, -t)], low = mistAt(stand, a[1]), high = mistAt(stand, b[1]);
   ink.tri([p, q, r], [m, m, m], 0.8, [low, low, high]); ink.tri([p, r, s], [m, m, m], 0.8, [low, high, high]);
 }
-/** Laubballen: innen ein dunkler Kern, außen Blätter. `heart`: Mitte der ganzen Krone, `dense`: wie dicht, unter 0,6 ohne Kern */
+/** Laubballen: innen ein dunkler Kern, außen Blätter. `heart`: Mitte der ganzen Krone, `dense`: wie dicht, lichtes Laub hat einen kleineren Kern */
 function puff(ink: Ink, roll: Roll, stand: Stand, at: V3, r: number, flat: number, dense: number, heart: V3): void {
-  const { leaf } = stand, toward = unit(less(EYE, at)), right = unit(cross([0, 1, 0], toward)), rim = (a: number, k: number): V3 => [at[0] + right[0] * Math.cos(a) * k, at[1] + Math.sin(a) * k * flat, at[2] + right[2] * Math.cos(a) * k];
-  if (dense > 0.6) for (let i = 0, turn = roll() * 6; i < 9; i++) {
-    const [a, b] = [turn + (i * Math.PI) / 4.5, turn + ((i + 1) * Math.PI) / 4.5], [p, q] = [rim(a, r * (0.64 + 0.1 * Math.sin(a * 3 + r))), rim(b, r * (0.64 + 0.1 * Math.sin(b * 3 + r)))];
+  const { leaf } = stand, core = clamp(dense - 0.3, 0.36, 0.64), toward = unit(less(EYE, at)), right = unit(cross([0, 1, 0], toward)), rim = (a: number, k: number): V3 => [at[0] + right[0] * Math.cos(a) * k, at[1] + Math.sin(a) * k * flat, at[2] + right[2] * Math.cos(a) * k];
+  for (let i = 0, turn = roll() * 6; i < 9; i++) {
+    const [a, b] = [turn + (i * Math.PI) / 4.5, turn + ((i + 1) * Math.PI) / 4.5], [p, q] = [rim(a, r * (core + 0.1 * Math.sin(a * 3 + r))), rim(b, r * (core + 0.1 * Math.sin(b * 3 + r)))];
     ink.tri([at, p, q], [toward, unit(less(p, at)), unit(less(q, at))].map((m) => unit(add(m, toward, 1.4))) as unknown as [V3, V3, V3], 0.62, [mistAt(stand, at[1]), mistAt(stand, p[1]), mistAt(stand, q[1])]);
   }
   const many = Math.round(dense * 4.6 * (r / leaf) ** 2 * Math.min(1, flat));
   for (let i = 0; i < many; i++) {
     const out = anywhere(roll), far = r * (0.62 + 0.52 * roll() ** 1.6), p: V3 = [at[0] + out[0] * far, at[1] + out[1] * far * flat, at[2] + out[2] * far], size = leaf * (0.55 + 0.75 * roll()), a = roll() * 6.283;
     const spot = (turn: number, k: number): V3 => [p[0] + right[0] * Math.cos(turn) * k, p[1] + Math.sin(turn) * k, p[2] + right[2] * Math.cos(turn) * k], m = unit(add(add(out, unit(less(p, heart)), 0.7), [0, 1, 0], 0.15)), mist = mistAt(stand, p[1]);
-    ink.tri([spot(a, size * 0.66), spot(a + 1.9 + 0.5 * roll(), size * 0.5), spot(a + 3.9 + 0.6 * roll(), size * 0.6)], [m, m, m], 0.7 + 0.65 * roll(), [mist, mist, mist]);
+    ink.tri([spot(a, size * 0.66), spot(a + 1.9 + 0.5 * roll(), size * 0.5), spot(a + 3.9 + 0.6 * roll(), size * 0.6)], [m, m, m], 0.84 + 0.32 * roll(), [mist, mist, mist]);
   }
 }
 
@@ -75,7 +75,7 @@ const round = (low: number) => (k: number) => Math.sin(Math.PI * (low + (0.94 - 
 export const KINDS = {
   eiche: { color: "#1d1210", bare: 0.24, wide: 0.44, puffs: 13, size: 0.15, flat: 0.72, dense: 1, outline: round(0.3) },
   linde: { color: "#1f1511", bare: 0.17, wide: 0.27, puffs: 14, size: 0.135, flat: 0.95, dense: 1, outline: round(0.2) },
-  birke: { color: "#33201a", bare: 0.3, wide: 0.2, puffs: 13, size: 0.095, flat: 1.25, dense: 0.55, outline: round(0.32) },
+  birke: { color: "#33201a", bare: 0.3, wide: 0.2, puffs: 13, size: 0.1, flat: 1.2, dense: 0.68, outline: round(0.32) },
   kiefer: { color: "#1b1111", bare: 0.6, wide: 0.28, puffs: 7, size: 0.13, flat: 0.4, dense: 1.15, outline: (k: number) => 1 - 0.62 * k },
   pappel: { color: "#1c1211", bare: 0.09, wide: 0.05, puffs: 15, size: 0.066, flat: 2.1, dense: 0.95, outline: (k: number) => Math.sin(Math.PI * (0.16 + 0.8 * k)) },
   busch: { color: "#1e1410", bare: 0.02, wide: 0.5, puffs: 7, size: 0.32, flat: 0.8, dense: 0.95, outline: (k: number) => 1 - 0.7 * k },
