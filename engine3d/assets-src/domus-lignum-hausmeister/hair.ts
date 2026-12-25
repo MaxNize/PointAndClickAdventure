@@ -24,17 +24,17 @@ function grow(net: Net, { size, steps, width, thick, id, path, up, girth }: Lock
 const from = (turn: number): number => Math.min(Math.abs(turn), Math.abs(2 * PI - turn));
 /** Obere Grenze des Haars: vorn tief an der Schläfe, hinten am Wirbel hoch. Höhenwinkel über der Kopfmitte */
 const line = keyed([[1.0, 0.02], [1.1, 0.26], [1.28, 0.5], [1.65, 0.66], [2.3, 0.8], [2.8, 0.9], [PI, 0.93]]);
-/** Untere Kante: Koteletten kurz, hinter dem Ohr tief, im Nacken am tiefsten */
-const tips = keyed([[1.0, 1.512], [1.18, 1.484], [1.42, 1.466], [1.72, 1.45], [2.2, 1.436], [PI, 1.428]]);
-/** Abstand der hängenden Haare von der Mitte: Seiten bauschig, hinten rund, nach unten eng am Nacken */
-const hang = (turn: number, y: number): number => { const a = from(turn), wide = mix(0.1168, 0.1115, smooth(1.5, 2.6, a)) + 0.0022 * Math.exp(-(((a - 1.66) / 0.3) ** 2)); return wide * mix(1, mix(0.955, 0.8, smooth(1.4, 2.7, a)), smooth(1.54, 1.425, y) ** 1.2); };
+/** Untere Kante: über dem Ohr kurz, dahinter tief, im Nacken am tiefsten */
+const tips = keyed([[1.0, 1.545], [1.2, 1.535], [1.45, 1.524], [1.66, 1.514], [1.9, 1.462], [2.2, 1.438], [PI, 1.428]]);
+/** Abstand der hängenden Haare von der Mitte: Seiten anliegend, hinten rund, nach unten eng am Nacken */
+const hang = (turn: number, y: number): number => { const a = from(turn), wide = mix(0.1125, 0.111, smooth(1.5, 2.6, a)); return wide * mix(1, mix(0.955, 0.8, smooth(1.4, 2.7, a)), smooth(1.54, 1.425, y) ** 1.2); };
 
 type Fall = { root: number; start: number; fall: number; to: number; lift: number; curl: number; wave: number; phase: number };
 /** Weg einer Strähne: erst auf dem Schädel hinab, dann frei. `off` Meter quer dazu */
 function falling(head: Head, f: Fall): (t: number) => Vector3 {
   const top = head.at(f.root, f.start).y, turn = (t: number) => mix(f.root, f.fall, smooth(0, 0.9, t));
   return (t) => {
-    const y = mix(top, f.to, t ** 0.94), a = turn(t) + f.wave * Math.sin(t * 5.2 + f.phase) * smooth(0.1, 0.7, t), rise = smooth(0, 0.62, t) * mix(0.35, 1, smooth(1.05, 1.5, from(a))), lat = Math.asin(clamp((y - CROWN.y) / 0.107, -0.98, 0.995)), skull = head.at(a, lat), bare = Math.hypot(skull.x, skull.z - CROWN.z), free = smooth(1.6, 1.495, y), r = Math.max(bare + 0.0006, mix(bare, Math.max(bare, hang(a, y)), free) + (f.lift - 0.0045 * free) * rise) + f.curl * smooth(0.6, 1, t) ** 2;
+    const y = mix(top, f.to, t ** 0.94), a = turn(t) + f.wave * Math.sin(t * 5.2 + f.phase) * smooth(0.1, 0.7, t), rise = smooth(0, 0.62, t) * mix(0.25, 1, smooth(1.15, 2, from(a))), lat = Math.asin(clamp((y - CROWN.y) / 0.107, -0.98, 0.995)), skull = head.at(a, lat), bare = Math.hypot(skull.x, skull.z - CROWN.z), free = smooth(1.6, 1.495, y), r = Math.max(bare + 0.0006, mix(bare, Math.max(bare, hang(a, y)), free) + (f.lift - 0.0045 * free) * rise) + f.curl * smooth(0.6, 1, t) ** 2;
     return v3(Math.sin(a) * r, y, CROWN.z + Math.cos(a) * r);
   };
 }
@@ -43,7 +43,7 @@ const away = (p: Vector3): Vector3 => v3(p.x, (p.y - CROWN.y) * 0.9 * smooth(1.5
 const taper = (born: number, full: number, from: number) => (t: number): number => mix(born, 1, smooth(0, full, t)) * Math.max(0.02, 1 - smooth(from, 1.02, t) ** 1.25);
 
 function wreath(net: Net, head: Head): void {
-  const random = rng(4711), between = (a: number, b: number) => a + (b - a) * random(), FRONT = 1.03, all = 2 * (PI - FRONT), at = (x: number) => FRONT + x * all, back = (root: number, much: number) => root + Math.sign(PI - root) * much * smooth(PI, 1.4, from(root));
+  const random = rng(4711), between = (a: number, b: number) => a + (b - a) * random(), FRONT = 1.07, all = 2 * (PI - FRONT), at = (x: number) => FRONT + x * all, back = (root: number, much: number) => root + Math.sign(PI - root) * (much * smooth(PI, 1.4, from(root)) + 0.52 * smooth(1.95, 1.15, from(root)));
   const add = (size: Size, root: number, low: number, f: Partial<Fall> & { more?: number; width: number; thick: number; steps: number; born?: number; full?: number; from?: number }) => { const a = from(root), fall = f.fall ?? back(root, 0.2); grow(net, { size, steps: f.steps, width: f.width * mix(0.5, 1, smooth(1, 1.4, a)), thick: f.thick, id: random(), path: falling(head, { root, start: line(a) - low, fall, to: tips(from(fall)) + (f.more ?? 0), lift: f.lift ?? 0.004, curl: f.curl ?? 0, wave: f.wave ?? 0.02, phase: f.phase ?? between(0, 6) }), up: away, girth: taper(f.born ?? 0.3, f.full ?? 0.3, f.from ?? 0.55) }); };
   // Unterlage: schließt jede Lücke
   for (let i = 0; i < 40; i++) add("mid", at((i + 0.5) / 40), 0.05 + (i % 2) * 0.05, { width: 0.027, thick: 0.0026, steps: 13, lift: 0.0016, more: 0.012 + (i % 3) * 0.004, born: 0.3, full: 0.22, from: 0.7, wave: 0 });
@@ -56,7 +56,7 @@ function wreath(net: Net, head: Head): void {
     add("fine", root + between(-0.12, 0.12), between(0, 0.2), { fall: tip + between(-0.1, 0.1), width: between(0.0014, 0.0024), thick: 0.0011, steps: 13, lift: high + between(0.004, 0.0065), more: more + between(-0.004, 0.018), curl: curl + 0.002, phase });
   }
   // Auslauf zur Glatze: kurze feine Härchen, die sich an die Haut legen
-  for (let i = 0; i < 96; i++) { const root = at((i + between(0.1, 0.9)) / 96), a = from(root), start = line(a) + between(-0.02, 0.085); grow(net, { size: "fine", steps: 7, width: between(0.0018, 0.0036), thick: 0.0007, id: random(), path: ((f) => (t: number) => { const lat = start - t * f.long, turn = f.root + t * f.side; return head.at(turn, lat, 0.0004 + 0.0032 * t); })({ root, long: between(0.26, 0.46), side: Math.sign(PI - root) * between(0.02, 0.12) * smooth(PI, 2.4, a) }), up: away, girth: taper(0.1, 0.45, 0.6) }); }
+  for (let i = 0; i < 96; i++) { const root = at((i + between(0.1, 0.9)) / 96), a = from(root), start = line(a) + between(-0.02, 0.085); grow(net, { size: "fine", steps: 7, width: between(0.0018, 0.0036), thick: 0.0007, id: random(), path: ((f) => (t: number) => { const lat = start - t * f.long, turn = f.root + t * f.side; return head.at(turn, lat, 0.0004 + 0.0032 * t); })({ root, long: between(0.26, 0.46), side: Math.sign(PI - root) * (between(0.02, 0.12) * smooth(PI, 2.4, a) + 0.3 * smooth(1.95, 1.15, a)) }), up: away, girth: taper(0.1, 0.45, 0.6) }); }
 }
 /** Quer über die Glatze gekämmt: von seiner linken Schläfe nach rechts, oben am höchsten */
 function combed(net: Net, head: Head): void {
@@ -64,12 +64,12 @@ function combed(net: Net, head: Head): void {
   const over = (from: Vector3, mid: Vector3, to: Vector3, lift: number) => (t: number): Vector3 => { const d = from.clone().multiplyScalar((1 - t) ** 2).addScaledVector(mid, 2 * t * (1 - t)).addScaledVector(to, t * t).normalize(), turn = Math.atan2(d.x, d.z), lat = Math.asin(clamp(d.y, -1, 1)); return head.at(turn, lat, 0.0012 + lift * Math.sin(PI * clamp(t * 0.96 + 0.04)) ** 1.5); };
   const dir = (turn: number, lat: number) => v3(Math.sin(turn) * Math.cos(lat), Math.sin(lat), Math.cos(turn) * Math.cos(lat));
   // Von vorn liegen sie flach am Schädel, damit die Glatze ihren Umriss behält. Zwischen ihnen scheint die Haut durch.
-  const COUNT = 8;
-  for (let i = 0; i < COUNT; i++) {
-    const k = (i + between(-0.22, 0.22)) / (COUNT - 1), root = -mix(1.36, 2.2, k), start = dir(root, line(-root) - 0.1), top = dir(mix(-0.5, -2.75, k), mix(1.24, 1.38, Math.sin(PI * clamp(k)))).multiplyScalar(1.5), end = dir(mix(1.06, 1.95, k) + between(-0.07, 0.07), 0.78 + between(-0.14, 0.12)), broad = i % 3 === 1;
-    grow(net, { size: broad ? "wide" : "mid", steps: 24, width: broad ? between(0.0085, 0.011) : between(0.0045, 0.0072), thick: broad ? 0.0026 : 0.0021, id: random(), path: over(start, top, end, between(0.0018, 0.0034)), up: away2, girth: taper(0.5, 0.2, 0.32) });
-  }
-  for (let i = 0; i < 12; i++) { const k = (i + random()) / 12, root = -mix(1.32, 2.25, k); grow(net, { size: "fine", steps: 20, width: between(0.0012, 0.0021), thick: 0.0008, id: random(), path: over(dir(root, line(-root) - 0.05), dir(mix(-0.5, -2.75, k) + between(-0.2, 0.2), 1.25).multiplyScalar(1.5), dir(mix(1, 2, k) + between(-0.2, 0.2), 0.72 + between(-0.2, 0.2)), between(0.002, 0.005)), up: away2, girth: taper(0.4, 0.2, 0.45) }); }
+  const comb = (k: number, size: Size, width: number, thick: number, lift: number, from2: number) => {
+    const root = -mix(1.42, 2.4, k), low = between(0.02, 0.16);
+    grow(net, { size, steps: 22, width, thick, id: random(), path: over(dir(root, line(-root) - low), dir(mix(-0.55, -2.75, k) + between(-0.1, 0.1), mix(1.2, 1.38, Math.sin(PI * clamp(k)))).multiplyScalar(1.5), dir(mix(1.12, 2.1, k) + between(-0.12, 0.12), 0.84 + between(-0.2, 0.14)), lift), up: away2, girth: taper(0.25, 0.3, from2) });
+  };
+  for (let i = 0; i < 7; i++) comb(clamp((i + between(0.1, 0.9)) / 7), "mid", between(0.0028, 0.0046), 0.0017, between(0.0008, 0.0022), 0.3);
+  for (let i = 0; i < 12; i++) comb((i + random()) / 12, "fine", between(0.001, 0.0018), 0.0008, between(0.001, 0.0034), 0.4);
 }
 const away2 = (p: Vector3): Vector3 => p.clone().sub(CROWN).normalize();
 

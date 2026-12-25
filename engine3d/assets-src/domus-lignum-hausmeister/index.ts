@@ -15,7 +15,7 @@ import { PLAN } from "./density.ts";
 import { withMop } from "./mopp.ts";
 import { freshParts } from "./parts.ts";
 
-/** Leuchtfarbe, vorläufig. Sie steht nur hier und als `soul` in world3d/figuren/domus-lignum-hausmeister.json. */
+/** Leuchtfarbe. Sie steht nur hier und als `soul` in world3d/figuren/domus-lignum-hausmeister.json. */
 const SOUL = "#f2b632", ID = "domus-lignum-hausmeister";
 type Look = NetLook & { parts: readonly string[]; stoff?: string };
 /** Neue Netze: je Stofffamilie eines. Züge im Gesicht und Augen bleiben die Netze der Lieferung. */
@@ -28,7 +28,7 @@ const NETS: readonly Look[] = [
   { name: "hose", material: "figur-stoff", dark: "figur", parts: ["hose"], stoff: "arbeitstuch-domus" },
   { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle"], stoff: "leder-domus" },
   { name: "garn", material: "figur-stoff", dark: "figur-hell", parts: ["mopp-fransen", "senkel"], stoff: "garn-domus" },
-  { name: "holz", material: "figur-stoff", dark: "figur-hell", parts: ["holz", "knoepfe"], stoff: "holz-domus" },
+  { name: "holz", material: "figur-leder", dark: "figur-hell", parts: ["holz", "knoepfe"], stoff: "holz-domus" },
   { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["mopp-klemme", "eisen", "oesen", "messing", "plakette"], stoff: "eisen-domus" },
   { name: "schluessel-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, darkGlow: 0.6, color: SOUL, own: true, glow: 0.25, castShadow: false, parts: ["schluessel"] },
 ];

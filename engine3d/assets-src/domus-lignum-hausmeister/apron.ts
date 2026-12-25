@@ -9,7 +9,7 @@ import { creased, curve, ribbon, seam, slub, spaced, type Crease } from "./folds
 
 export const WAIST = 1.083, HEM = 0.633;
 /** Schoß: Höhe, halbe Breite, Tiefe vorn */
-const SKIRT = [[HEM, 0.172, 0.1465], [0.7, 0.1605, 0.1395], [0.82, 0.1465, 0.1265], [0.94, 0.1345, 0.1155], [1, 0.127, 0.11], [1.04, 0.1198, 0.1045], [1.07, 0.112, 0.0985], [1.095, 0.105, 0.0955]] as const;
+const SKIRT = [[HEM, 0.172, 0.1465], [0.7, 0.1605, 0.1395], [0.82, 0.1465, 0.1265], [0.94, 0.133, 0.1155], [1, 0.1232, 0.11], [1.04, 0.1172, 0.1045], [1.07, 0.112, 0.0965], [1.095, 0.105, 0.0935]] as const;
 const [wide, front] = [1, 2].map((k) => keyed(SKIRT.map((r) => [r[0], r[k]!] as const))) as [(y: number) => number, (y: number) => number];
 /** Halber Winkel des Schoßes: oben fast bis zur Naht der Hose, unten etwas offener */
 const reach = keyed([[HEM, 1.19], [0.82, 1.2], [0.94, 1.25], [1.02, 1.33], [1.08, 1.42]]);

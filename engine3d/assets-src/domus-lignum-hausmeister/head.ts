@@ -23,6 +23,6 @@ export function createHead(skin: SourcePart): Head {
   const known = new Map<string, number>();
   return {
     at: (turn, lat, lift = 0) => CROWN.clone().addScaledVector(dir(turn, lat), read(turn, lat) + lift),
-    face(x, y) { const key = `${Math.round(x * 500)}_${Math.round(y * 500)}`, old = known.get(key); if (old !== undefined) return old; const z = far(skin, new Ray(v3(Math.round(x * 500) / 500, Math.round(y * 500) / 500, 0), v3(0, 0, 1))); known.set(key, z); return z; },
+    face(x, y) { const key = `${Math.round(x * 500)}_${Math.round(y * 500)}`, old = known.get(key); if (old !== undefined) return old; const [a, b] = [Math.round(x * 500) / 500, Math.round(y * 500) / 500], z = far(skin, new Ray(v3(a, b, 0), v3(0, 0, 1))) || /* genau auf einer Kante trifft der Strahl nichts */ far(skin, new Ray(v3(a * 0.985, b + 0.0007, 0), v3(0, 0, 1))); known.set(key, z); return z; },
   };
 }

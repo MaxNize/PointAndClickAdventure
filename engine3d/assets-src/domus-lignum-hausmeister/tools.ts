@@ -14,9 +14,9 @@ import { BUTTONS, DISC } from "./vest.ts";
 const STICK = { top: 0.475, low: -0.985, radius: 0.0131 } as const, KNOTS = [[0.255, 1.1], [-0.36, 3.9], [-0.71, 5.4]] as const;
 export function buildStick(paint: RGB, prop: Matrix4, bone: Bones): FreshPart {
   const net = new Net("holz", paint), rows = spaced([STICK.top + 0.0002, STICK.top, STICK.top - 0.002, STICK.top - 0.005, STICK.top - 0.009, ...Array.from({ length: 74 }, (_, i) => mix(STICK.top - 0.016, STICK.low, i / 73))]), cap = [0.05, 0.6, 0.84, 0.95, 1];
-  net.grid(14, 78, (u, v) => {
+  net.grid(24, 78, (u, v) => {
     const y = rows(v), a = u * PI * 2, k = Math.round(v * 78), knot = KNOTS.reduce((s, [at, turn]) => s + 0.0011 * Math.exp(-(((y - at) / 0.0085) ** 2)) * Math.max(0, Math.cos(a - turn)) ** 3, 0);
-    const r = STICK.radius * (cap[k] ?? 1) * (1 + 0.012 * Math.sin(y * 7 + 1)) + 0.0004 * noise3(Math.cos(a) * 2.4, y * 9, Math.sin(a) * 2.4) + 0.00022 * Math.sin(a * 5 + 2.2 * noise3(1, y * 6, 2)) + knot, x = 0.0007 * noise3(5, y * 3.2, 1), z = 0.0007 * noise3(9, y * 3.2, 4);
+    const r = STICK.radius * (cap[k] ?? 1) * (1 + 0.012 * Math.sin(y * 7 + 1)) + 0.0004 * noise3(Math.cos(a) * 2.4, y * 9, Math.sin(a) * 2.4) + 0.00042 * Math.sin(a * 5 + 2.6 * noise3(1, y * 5, 2)) + 0.0003 * Math.sin(a * 9 + 3 * noise3(4, y * 4, 7)) + knot, x = 0.0007 * noise3(5, y * 3.2, 1), z = 0.0007 * noise3(9, y * 3.2, 4);
     return v3(x + Math.sin(a) * r, y, z + Math.cos(a) * r).applyMatrix4(prop);
   }, { closed: true, wear: (_, v) => 0.7 * smooth(0.06, 0, v) + 0.35 * Math.exp(-(((rows(v) - 0.02) / 0.12) ** 2)) });
   return net.part([], () => [[bone("prop_r"), 1]]);
@@ -69,7 +69,7 @@ export function buildSmall(paint: { gold: RGB; iron: RGB; brass: RGB; wood: RGB;
   const turn = 0.66, high = 1.022, at = skirtAt(turn, high, 0.0075), spot = skirtAt(turn, 0.985), front = hang(spot, 0), down = skirtAt(turn, 0.94, 0.012).sub(at).normalize(), across = skirtAt(turn + 0.05, high).sub(skirtAt(turn - 0.05, high)).normalize();
   ribbon(loop, curve([[0, 0.052, 0.004], [0, 0.03, 0.0065], [0, 0.0135, 0.0045], [0, 0.0125, -0.0005], [0, 0.03, -0.001]].map(([, y, z]) => { const p = skirtAt(turn, high + y!, 0.0045 + z!); return [p.x, p.y, p.z] as const; })), () => v3(Math.sin(turn), 0, Math.cos(turn)), { steps: 16, across: 4, width: () => 0.0125, thick: 0.0016, stitched: 0.0024 });
   bunch(brass, shine, { at, down, across, radius: 0.0132, keys: GOLD }); fix(shine, front); fix(brass, front); fix(loop, front);
-  const side = 1.83, hip = v3(Math.sin(side) * 0.126, 1.012, Math.cos(side) * 0.118 - 0.004), pelvis: Hold = [[bone("hips"), 1]];
+  const side = 1.83, hip = v3(Math.sin(side) * 0.1195, 1.012, Math.cos(side) * 0.112 - 0.004), pelvis: Hold = [[bone("hips"), 1]];
   bunch(iron, iron, { at: hip, down: v3(0.03, -1, 0).normalize(), across: v3(Math.cos(side), 0, -Math.sin(side)), radius: 0.0138, keys: IRON }); iron.tube(12, 5, (t) => v3(hip.x - 0.004, hip.y + 0.012 + 0.052 * t, hip.z), () => 0.0015); fix(iron, pelvis);
   // Knöpfe: Holz an den Trägern und an der Weste, Messing nur als Ring
   for (const s of SIDES) { const p = strapAt(s, 0.035, 0.0016), n = strapAt(s, 0.035, 0.01).sub(p).normalize(); disc(wood, p, n, 0.0072, 0.0034, true); }

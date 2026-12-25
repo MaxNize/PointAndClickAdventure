@@ -35,26 +35,28 @@ function ring(q: number, t: number): { p: Vector3; n: Vector3; s: number } {
   const s = mix(START, END, (t - SWING) / (1 - SWING)), { at, out, fore } = armAt(s), n = fore.clone().multiplyScalar(c).addScaledVector(out, sn);
   return { p: at.addScaledVector(n, wide(s)), n, s };
 }
+/** Je Punkt der Abstand vom Ellbogen und wie weit er unter dem Arm liegt, 0 bis 1 */
+type Held = readonly [s: number, under: number];
 /** Der ganze Ärmel in einem Stück, unten verschwindet er im Aufschlag. Merkt sich je Punkt den Abstand vom Ellbogen. */
-function sleeve(net: Net, side: Turned, hold: Map<number, number>): void {
-  const base = net.count, nu = 44, nv = 64, seen: number[] = [], at = (u: number, v: number) => {
+function sleeve(net: Net, side: Turned, hold: Map<number, Held>): void {
+  const base = net.count, nu = 44, nv = 64, seen: Held[] = [], at = (u: number, v: number) => {
     const { p, n, s } = ring(u, v), a = u * ROUND, high = folds[side](a, s) * smooth(0.02, 0.2, v) * smooth(ROLL.from + 0.02, ROLL.from + 0.004, s) + 0.0016 * smooth(0.005, 0.045, s) * Math.sin(u * PI * 14 + side) * smooth(ROLL.from + 0.02, ROLL.from, s);
     return p.addScaledVector(n, high + slub(p, 0.001, 30, side) + seam((u - 0.78) * ROUND, 0.0006, 0.001) * smooth(SWING, SWING + 0.1, v));
   };
-  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) seen.push(ring(i / nu, j / nv).s);
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) seen.push([ring(i / nu, j / nv).s, smooth(0.35, -0.8, Math.sin((i / nu) * PI * 2) * (side > 0 ? 1 : -1))]);
   net.grid(nu, nv, mirrored(side, at), { closed: true });
   seen.forEach((s, k) => hold.set(base + k, s));
 }
 /** Aufschlag: zweimal umgelegt, oben die offene Kante, unten der Bruch. Abstand vom Ellbogen und Höhe über dem Ärmel */
 const LAYERS: readonly (readonly [number, number])[] = [[0.0545, -0.0008], [0.0525, 0.0018], [0.053, 0.0042], [0.0565, 0.0056], [0.064, 0.0062], [0.0705, 0.0058], [0.0728, 0.0046], [0.0732, 0.0066], [0.0755, 0.0084], [0.083, 0.0092], [0.0915, 0.0088], [0.0975, 0.007], [0.0995, 0.0038], [0.0975, 0.0006], [0.09, -0.0012], [0.078, -0.0022]];
-function cuff(net: Net, side: Turned, hold: Map<number, number>): void {
+function cuff(net: Net, side: Turned, hold: Map<number, Held>): void {
   const base = net.count, nu = 48, nv = LAYERS.length - 1, along = (u: number, v: number) => { const [s] = LAYERS[Math.round(v * nv)]!; return s + 0.0022 * Math.sin(u * PI * 2 + side * 1.1) + 0.0011 * Math.sin(u * PI * 6 + side) * (v > 0.4 ? 1 : 0.4); };
   net.grid(nu, nv, mirrored(side, (u, v) => {
     const [, lift] = LAYERS[Math.round(v * nv)]!, s = along(u, v), { at, out, fore } = armAt(s), n = fore.clone().multiplyScalar(Math.cos(u * PI * 2)).addScaledVector(out, Math.sin(u * PI * 2));
     const pinch = 0.0013 * Math.sin(u * PI * 10 + s * 130 * side) * Math.sin(u * PI * 4 + 1) + 0.0012 * Math.sin(u * PI * 16 - s * 90) * smooth(0, 0.004, lift);
     return at.addScaledVector(n, 0.0322 + 0.0018 * Math.cos(u * PI * 4 + side) + lift + pinch);
   }), { closed: true, wear: (_, v) => 0.4 * smooth(0.12, 0, Math.abs(v - 0.8)) });
-  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) hold.set(base + j * (nu + 1) + i, along(i / nu, j / nv));
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) hold.set(base + j * (nu + 1) + i, [along(i / nu, j / nv), 0]);
 }
 
 /** Kragenrand auf der Weste: Winkel von vorn und Abstand von der Mitte */
@@ -79,14 +81,15 @@ function front(net: Net): void {
 }
 
 export function buildShirt(paint: RGB, bone: Bones): FreshPart {
-  const net = new Net("hemd", paint), hold = new Map<number, number>(), from: [Turned, number, number][] = [];
+  const net = new Net("hemd", paint), hold = new Map<number, Held>(), from: [Turned, number, number][] = [];
   front(net); collar(net);
   for (const side of SIDES) { const start = net.count; sleeve(net, side, hold); cuff(net, side, hold); from.push([side, start, net.count]); }
   const rest = (p: Vector3): Hold => trunkHold(bone, p);
   return net.part([], (p, k) => {
-    const s = hold.get(k);
-    if (s === undefined) return blend(rest(p), [[bone("neck"), 1]], 0.35 * smooth(1.345, 1.385, p.y));
-    const side = from.find(([, a, b]) => k >= a && k < b)![0];
-    return blend(rest(p), armHold(bone, side, s), smooth(-0.15, -0.1, s));
+    const held = hold.get(k);
+    if (!held) return blend(rest(p), [[bone("neck"), 1]], 0.35 * smooth(1.345, 1.385, p.y));
+    const [s, under] = held, side = from.find(([, a, b]) => k >= a && k < b)![0];
+    // Unter dem Arm wechselt das Tuch über eine ganze Handbreit vom Rumpf zum Arm, sonst reißt es beim Heben an der Achsel ein
+    return blend(rest(p), armHold(bone, side, s), smooth(mix(-0.15, -0.142, under), mix(-0.1, -0.035, under), s));
   });
 }
