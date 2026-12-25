@@ -3,6 +3,8 @@
 import { EnvironmentNode, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Light, type Material, type Node, type NodeMaterial } from "three/webgpu";
 import { diffuseContribution, float, luminance, metalness, normalView, positionViewDirection, roughness, sheen, sheenRoughness, uniform, vec3 } from "three/tsl";
 import type { BakedLight } from "../render/baked/sample.ts";
+import { answerFabric, type Weave } from "./fabricLight.ts";
+import { WEARS_NOT } from "./fabrics.ts";
 import { answerDark } from "./night.ts";
 import { beamNode, shapeNode } from "../render/baked/shape.ts";
 import { skipLamps } from "./skipLamps.ts";
@@ -80,6 +82,8 @@ export function withBakedLight<C extends new (...args: any[]) => NodeMaterial>(B
 
     /** Nur Figuren: gemalte Verdeckung für die dunkle Lichtantwort mit Stufen (night.ts) */
     nightAo: Node<"float"> | null = null;
+    /** Neuer Figurenstoff (fabricLight.ts). Er gilt für Netze mit Stofffamilie, `nightAo` für alle anderen. */
+    weave: Weave | null = null;
 
     /** Färbt die Spiegelung des Raums um (library.ts: `changing`). Nur mit gebackenem Licht. */
     mirrorTone?: Tone;
@@ -113,7 +117,8 @@ export function withBakedLight<C extends new (...args: any[]) => NodeMaterial>(B
         const plain = model.direct.bind(model);
         model.direct = (input, b) => { if (!input.lightNode || !ignores(input.lightNode.light)) plain(input, b); };
       }
-      if (this.nightAo) answerDark(model, this.nightAo);
+      if (this.nightAo) answerDark(model, this.nightAo, this.weave ? WEARS_NOT : undefined);
+      if (this.weave) answerFabric(model, this.weave);
       this.limitLamps(model as unknown as LightingModel); // zuletzt: Was `lampAnswer` und `answerDark` rechnen, gehört mit in den Zweig
       if (!bakedNode) return model as unknown as LightingModel;
       const realtime = model.indirectDiffuse.bind(model), { probe, weight } = bakedNode;

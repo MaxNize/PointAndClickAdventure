@@ -2,20 +2,20 @@
 // `apply` ersetzt die Platzhalter einer geladenen GLB (`mat:<name>`) durch die echten Oberflächen.
 import type { DirectionalLight, Light, LightsNode, Material, Mesh, NodeMaterial, Object3D } from "three/webgpu";
 import { Color, DoubleSide, MeshBasicNodeMaterial } from "three/webgpu";
-import { float, luminance, mrt, normalView, packNormalToRGB, uniform, vec3, vec4 } from "three/tsl";
+import { float, luminance, mrt, normalView, packNormalToRGB, vec3, vec4 } from "three/tsl";
 import { changing } from "./change.ts";
 import { staysAsIs } from "./changeState.ts";
 import { FigureMaterial } from "./figureMaterial.ts";
+import { evenOut } from "./fabrics.ts";
 import { isKept, keep } from "./kept.ts";
+import { glowOf, lookOf } from "./looks.ts";
 import { liquidMaterial, type LiquidShape } from "./liquid.ts";
 import { mirrorMask } from "./mirror.ts";
-import { FIGURE_COLORS, FIGURE_GLOW, isMaterialName, MATERIAL_NAMES, MATERIAL_PREFIX, MATERIALS, SHARD, type GlowColor, type GlowName, type MaterialName, type SurfaceName } from "./names.ts";
+import { FIGURE_COLORS, FIGURE_GLOW, isMaterialName, MATERIAL_NAMES, MATERIAL_PREFIX, MATERIALS, SHARD, type GlowName, type MaterialName } from "./names.ts";
 import { isFlat, withoutLookups } from "./patterns.ts";
 import type { HallLook } from "./recipes-halls.ts";
-import { glowRecipe, RECIPES } from "./recipes.ts";
 import { refract } from "./glass.ts";
 import { checkFacets } from "./facets.ts";
-import { shardLook } from "./shard.ts";
 import { RoomMaterial, VelvetMaterial } from "./roomMaterial.ts";
 import { screened } from "./screened.ts";
 import { onSheen } from "./switches.ts";
@@ -39,21 +39,8 @@ export type Library = {
   dispose(): void;
 };
 
-/** Leuchtstärke je Objekt: `mesh.userData.glow = 0` aus, 1 an (Vorgabe). Braucht kein eigenes Material. */
-const glowOf = () => uniform(1).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData.glow as number | undefined) ?? 1) as unknown as F;
-
-const PLAIN_GLOW = new Color(MATERIALS[FIGURE_GLOW].color), parsed = new Map<string, Color>();
 /** Flüssigkeit braucht ein Leuchten mit fester Farbe. */
 const canFlow = (name: MaterialName) => name.startsWith("leuchten-") && name !== FIGURE_GLOW;
-/** Leuchtfarbe je Objekt für `leuchten-figur`: `mesh.userData.color = "#rrggbb"`. */
-const glowColorOf = () => uniform(new Color()).onObjectUpdate(({ object }: { object: Object3D | null }) => {
-  const hex = object?.userData.color as string | undefined;
-  if (!hex) return PLAIN_GLOW;
-  return parsed.get(hex) ?? parsed.set(hex, new Color(hex)).get(hex)!;
-}) as unknown as V3;
-
-/** Splitter (shard.ts): eigenes Programm, das nur entsteht, wenn ein Asset es nennt. */
-const shard = (s: ReturnType<typeof readSurface>) => shardLook(s, glowOf());
 /** Bricht beim Laden ab, statt später falsch zu zeichnen. */
 const checkShard = (name: MaterialName, mesh: Mesh): void => { if (name === SHARD) checkFacets(mesh); };
 
@@ -74,6 +61,12 @@ const UNSHADED = /^figur-(gesicht|glanz)$/;
 /** Farbig wie bei Vita: eigene Antwort auf das Licht (figureMaterial.ts) */
 const FIGURE = new Set<string>(FIGURE_COLORS);
 
+/** Material einer Figur mit ihren Antworten im Dunkeln: neuer Stoff und die bisherige */
+function figureMaterial(name: MaterialName, params: { dark: object }, { weave, ao }: HallLook, own: F): RoomMaterial | FigureMaterial | undefined {
+  const m = FIGURE.has(name) ? Object.assign(new FigureMaterial(), { darkNode: params.dark as F }) : name === "figur" || name === "figur-hell" ? new RoomMaterial() : undefined;
+  return m && Object.assign(m, { nightAo: ao ?? own }, weave ? { weave } : {});
+}
+
 /** Messschalter `muster=aus`: nur Grundton, Rauheit und Metall. Glas, Leuchtendes und Unbeleuchtetes behalten ihr Rezept ohne Rauschen. */
 function flatten(look: HallLook, name: MaterialName, ao: F): HallLook {
   if (look.unlit || look.opacity || look.emissive) return look;
@@ -91,7 +84,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
       return { material: cut as NodeMaterial, params };
     }
     const s = readSurface(params);
-    const build = (): HallLook => (name.startsWith("leuchten-") ? glowRecipe(name === FIGURE_GLOW ? glowColorOf() : name.slice(9) as GlowColor, glowOf()) : name === SHARD ? shard : RECIPES[name as Exclude<SurfaceName, "schnitt">])(s, params);
+    const build = () => lookOf(name, s, params);
     const look = isFlat(name) ? flatten(withoutLookups(build), name, s.ao) : build();
     if (look.unlit) {
       const flat = new MeshBasicNodeMaterial();
@@ -101,8 +94,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
       if (look.occlusion) flat.mrtNode = mrt({ occlusion: look.occlusion });
       return { material: flat as NodeMaterial, params };
     }
-    const m = FIGURE.has(name) ? Object.assign(new FigureMaterial(), { darkNode: params.dark as unknown as F }) : name === "samt" ? (old as VelvetMaterial | undefined) ?? new VelvetMaterial() : new RoomMaterial();
-    if (FIGURE.has(name) || name === "figur" || name === "figur-hell") m.nightAo = look.ao ?? s.ao;
+    const m = figureMaterial(name, params, look, s.ao) ?? (name === "samt" ? (old as VelvetMaterial | undefined) ?? new VelvetMaterial() : new RoomMaterial());
     m.name = changes ? `${name}-wandel` : name;
     m.colorNode = (look.ownTone ? look.color : look.color.mul(s.tone)).mul(params.tint as unknown as V3);
     m.roughnessNode = look.rough.mul(params.roughness).clamp(0.04, 1);
@@ -180,6 +172,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
         const shape = mesh.userData.liquid as LiquidShape | undefined;
         if (shape && !canFlow(name)) throw new Error(`liquid.not-glowing: Die Flüssigkeit „${mesh.name}“ trägt „${name}“, sie braucht „leuchten-…“`);
         mesh.material = shape ? library.liquid(name as GlowName, shape) : entry(name).material;
+        evenOut(mesh.geometry, name);
         mesh.castShadow = mesh.userData.castShadow !== false && !SHADOWLESS.test(name);
         mesh.receiveShadow = !SHADOWLESS.test(name) && !UNSHADED.test(name);
       });

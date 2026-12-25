@@ -1,4 +1,5 @@
-// Vita gegen die Vorlage: gleiche Punkte, gleicher Umriss, gleiche Verformung in allen Clips.
+// Das Vereinfachen (`slim`) gegen die ganze Vorlage: gleiche Punkte, gleicher Umriss, gleiche Verformung in allen Clips. Aus ihr stammen
+// Gesicht, Skelett und Bewegungen. Die gebaute Vita mit neuen Teilen prüft shape.test.ts.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gapOf, outline } from "./measure.ts";

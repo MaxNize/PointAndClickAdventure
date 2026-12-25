@@ -3,6 +3,7 @@
 // `?stimmung=<name>` zeigt überall eine feste, `neutral` das unveränderte Bild, `aus` nimmt den Schritt ganz heraus (Messen).
 // Alle Werte: docs/effekte.md.
 import { readGameOptions } from "../../app/options.ts";
+import { holdSoul } from "../../materials/soul.ts";
 import type { Feature } from "../../world/context.ts";
 import { composeEffects } from "../../world/effects.ts";
 import { formatIssue } from "../../world/issues.ts";
@@ -27,6 +28,7 @@ const mood: Feature = ({ stage, host, pipeline, view, events }) => {
       const { id, world, drives } = stage.active;
       const { grading, picture } = mixer.update(dt + leap.take(), { room: id, picture: world.look?.picture ?? usual, mood: forced === "aus" ? undefined : (forced ?? world.mood), drives: forced === undefined ? drives.moods : NOTHING, state: host.runtime.state });
       pipeline.setGrading(grading);
+      holdSoul(grading); // Seelenfarben behalten ihren Ton, nur die neuen Figuren lesen das
       view.sway = grading.sway;
       view.light = picture.exposure;
       controls.bloomStrength.value = picture.bloom;

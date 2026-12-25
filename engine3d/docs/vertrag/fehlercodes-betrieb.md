@@ -82,3 +82,14 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `variant.alt-mismatch`, `variant.file-missing` | Eine Fassung mit anderer Spielfigur passt nicht |
 | `vita.source-changed`, `vita.part-unknown`, `vita.part-twice`, `vita.skin-mismatch`, `vita.hidden-stale`, `vita.reduce-error` | Vita lässt sich nicht aus ihrer Quelle bauen |
 | `unfold.part-missing`, `unfold.figure-missing`, `unfold.figure-empty`, `compare.room-missing`, `compare.failed`, `physics.spender-clips` | Auffaltung, Vergleich mit der Zeichnung oder Spender haben ihre Teile nicht |
+
+## Bilder einer Figur
+
+`npm run figurenvorschau`, jede Meldung nennt den nächsten Schritt.
+
+| Code | Bedeutung |
+|---|---|
+| `shots.figure-unknown`, `shots.not-built` | Die Figur gibt es nicht, oder ihr Modell ist nicht gebaut |
+| `shots.view-unknown`, `shots.mesh-unknown` | Ansicht oder Netz gibt es nicht. Die Meldung nennt alle |
+| `shots.exists` | Das Bild gibt es schon, Bilder werden nie überschrieben |
+| `fabric.unknown` | Ein Netz nennt in `extras.stoff` eine Familie, die nicht in `stoffe.json` steht. Die Meldung nennt alle |

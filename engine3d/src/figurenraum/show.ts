@@ -6,6 +6,7 @@ import { createFrameGate } from "../app/frameGate.ts";
 import { outputSize } from "../app/graphics.ts";
 import { createGraphicsStore, readGraphicsAddress } from "../app/graphicsStore.ts";
 import { createSettings } from "../app/settings.ts";
+import { applyFabricLook } from "../world/fabricLook.ts";
 import { NIGHT_ON, setNightLook } from "../materials/night.ts";
 import { createRenderer } from "../render/renderer.ts";
 import { loadGlb, type LoadedAsset } from "../world/assets.ts";
@@ -60,6 +61,7 @@ export async function createShow({ canvas, paper, content, entries, view: start,
   const area = watchCanvasSize(canvas), { renderer, info } = await createRenderer({ canvas });
   const wanted = readGraphicsAddress(new URLSearchParams(location.search)), sharpness = createSharpness(wanted.upscale === undefined);
   const graphics = createGraphicsStore({ address: { ...SHARP, ...wanted }, fallback: info.backend === "webgl" ? "mittel" : "hoch" });
+  applyFabricLook();
   setNightLook(content.nightLook.stages, content.nightLook.wave);
   const camera = new PerspectiveCamera(FOV, 16 / 9, 0.05, 60), figures = await loadFigures(entries, cache, report);
   const input = { renderer, camera, settings: createSettings({}, graphics), night: content.nightLook, figures, report };
