@@ -4,6 +4,6 @@
 .hold p { margin: 0; text-shadow: 0 0 2px #0d0815, 0 1px 4px #0d0815, 0 0 14px #0d0815; }
 .hold svg { width: 2.3em; height: 2.3em; }
 .hold circle { fill: none; stroke-width: 2.6; }
-.hold .hold__disc { fill: #150d14; opacity: 0.62; }
+.hold .hold__disc { fill: #150d14; opacity: 0.8; }
 .hold__track { stroke: #f8e6c8; opacity: 0.28; }
 .hold__fill { stroke: #ffcf8a; stroke-dasharray: var(--fill) 1; transform: rotate(-90deg); transform-origin: 50% 50%; }

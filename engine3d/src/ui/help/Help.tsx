@@ -15,7 +15,7 @@ const MOUSE = [
 const KEYS = [
   [["Tab"], "Zum nächsten Ziel im Raum"],
   [["Eingabe"], "Menü des Ziels öffnen"],
-  [["Leertaste"], "Hingehen, nächster Satz, gehalten: überspringen"],
+  [["Leertaste"], "Hingehen, nächster Satz"],
   [["↑", "↓"], "Menü und Antwort wählen"],
   [["1", "bis", "9"], "Antwort geben"],
   [["Esc"], "Schließen, weglegen"],
