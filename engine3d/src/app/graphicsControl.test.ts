@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DirectionalLight, PointLight, Scene } from "three/webgpu";
+import { DirectionalLight, PointLight, Scene, type PassNode } from "three/webgpu";
 import { anisotropy } from "../materials/filter.ts";
 import { refraction, sheenOn } from "../materials/switches.ts";
 import type { Quality } from "../render/quality.ts";
@@ -32,7 +32,7 @@ test("FA-E-38: Jede Einstellung landet an ihrer Stelle, und nur dort", () => {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   scene.add(sun, new PointLight());
-  applyGraphics({ graphics, lamps: scene, resize: () => { resized++; }, pipeline: { apply: async (q) => { applied.push(q); return true; } } });
+  applyGraphics({ graphics, lamps: scene, resize: () => { resized++; }, pipeline: { scenePass: {} as PassNode, apply: async (q) => { applied.push(q); return true; } } });
   graphics.change({ shadows: "mittel" });
   assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.mapSize.y, resized], [1024, 1024, 0]);
   graphics.change({ preset: "hoch" });
@@ -52,4 +52,21 @@ test("FA-E-38: Jede Einstellung landet an ihrer Stelle, und nur dort", () => {
   assert.deepEqual([refraction.value, sheenOn()], [0, false]);
   graphics.change({ preset: "hoch" });
   assert.deepEqual([refraction.value, sheenOn()], [1, true]);
+});
+
+test("FA-E-38: Erst wenn der neue Hauptpass gilt, sind die Aufbauten des alten wertlos", async () => {
+  const graphics = createGraphicsStore(), [one, two] = [{} as PassNode, {} as PassNode];
+  let next = one, cleared = 0;
+  const pipeline = { scenePass: one, apply: async () => { await Promise.resolve(); pipeline.scenePass = next; return true; } };
+  applyGraphics({ graphics, lamps: new Scene(), resize() {}, pipeline, newPass: () => { cleared++; } });
+  const settled = () => new Promise((go) => setTimeout(go, 0));
+  graphics.change({ shadows: "mittel" }); await settled();
+  assert.equal(cleared, 0, "derselbe Durchgang");
+  next = two;
+  graphics.change({ shadows: "hoch" });
+  assert.equal(cleared, 0, "der alte zeichnet noch");
+  await settled();
+  assert.equal(cleared, 1);
+  graphics.change({ shadows: "mittel" }); await settled();
+  assert.equal(cleared, 1);
 });

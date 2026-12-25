@@ -32,10 +32,10 @@ async function setup(t: TestContext) {
   const stage = createStage({ scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), baked = new Map([[FIRST, lightOf(FIRST)]]);
   stage.show([FIRST]);
   const scenePass = pass(scene, camera) as unknown as PassNode, ctx = { stage, scene, renderer, baked, pipeline: { scenePass }, events: createEventBus<SceneEvents>() } as unknown as WorldContext;
-  const all = runFeatures(ctx, { light }), exit = createRoomExit(stage, renderer), tick = () => { all.update({ dt: 0.1, time: 0 }); gpu.draw(); };
+  const all = runFeatures(ctx, { light }), exit = createRoomExit(stage, renderer, { features: all }), tick = () => { all.update({ dt: 0.1, time: 0 }); gpu.draw(); };
   await gpu.compile(); tick();
   const come = async (room: string) => { baked.set(room, lightOf(room)); stage.add(room, assetsOf(room)); all.enter(room); stage.show([FIRST, room], { all: true }); await gpu.compile(); tick(); tick(); };
-  const go = (room: string) => { stage.show([FIRST]); exit.keeper.keep(); all.leave(room); exit.leave(room); baked.delete(room); tick(); tick(); };
+  const go = (room: string) => { stage.show([FIRST]); exit.leave(room); baked.delete(room); tick(); tick(); };
   const problems = () => errors.calls.map((c) => String(c.arguments[0])).filter((m) => /feature\.|light\./.test(m));
   return { gpu, stage, come, go, errors, problems, all, baked };
 }

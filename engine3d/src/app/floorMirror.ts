@@ -22,7 +22,10 @@ function isMinor(o: Object3D, size: Vector3): boolean {
 /** `forget`: hält danach kein Netz mehr fest, auch keines eines Raums, der inzwischen gegangen ist */
 type Floor = FloorSource & { forget(): void };
 
-export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFloor">): () => void {
+/** Einmal je Bild aufrufen. `forget`: Ein Raum geht, die Liste der ausgeblendeten Netze entsteht im nächsten Bild neu. */
+export type FloorMirror = (() => void) & { forget(): void };
+
+export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFloor">): FloorMirror {
   const size = new Vector3(), sources = new WeakMap<StageRoom, Floor>();
   let last: Floor | undefined;
   const sourceOf = (room: StageRoom): Floor => {
@@ -40,7 +43,7 @@ export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFlo
     sources.set(room, source);
     return source;
   };
-  return () => {
+  const follow = () => {
     const reflecting = (r: StageRoom) => r.world.floor?.reflect !== undefined && r.group.visible;
     const room = reflecting(stage.active) ? stage.active : [...stage.rooms.values()].find(reflecting);
     const next = room && sourceOf(room);
@@ -48,4 +51,5 @@ export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFlo
     last = next;
     pipeline.setFloor(next);
   };
+  return Object.assign(follow, { forget() { last?.forget(); } });
 }

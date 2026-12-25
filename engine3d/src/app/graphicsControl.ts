@@ -36,12 +36,12 @@ export function createShadowSizes(lamps: Object3D): (shadows: GraphicsSettings["
 export type Rebuild = { readonly state: "fertig" | "umbau" | "gescheitert"; subscribe(listener: () => void): () => void };
 
 /** Erst aufrufen, wenn alle Lampen stehen. */
-export function applyGraphics({ graphics, pipeline, lamps, resize, antialias }: { graphics: GraphicsStore; pipeline: Pick<Pipeline, "apply">; /** Alles, worunter Lampen stehen (`stage.lamps`) */ lamps: Object3D; resize(): void; antialias?: Antialias | "aus" | undefined }): Rebuild {
+export function applyGraphics({ graphics, pipeline, lamps, resize, antialias, newPass }: { graphics: GraphicsStore; pipeline: Pick<Pipeline, "apply" | "scenePass">; /** Der Hauptpass ist ein anderer, der alte schon frei: Aufbauten für ihn sind wertlos (keepPrograms.ts, `clear`). */ newPass?(): void; /** Alles, worunter Lampen stehen (`stage.lamps`) */ lamps: Object3D; resize(): void; antialias?: Antialias | "aus" | undefined }): Rebuild {
   const setShadows = createShadowSizes(lamps);
   const listeners = new Set<() => void>();
   let state: Rebuild["state"] = "fertig", turn = 0;
   const report = (next: Rebuild["state"]) => { if (next !== state) { state = next; for (const l of [...listeners]) l(); } };
-  let now = graphics.values;
+  let now = graphics.values, pass = pipeline.scenePass;
   const setMaterials = () => { anisotropy.value = now.anisotropy; refraction.value = now.glass ? 1 : 0; polished.value = now.floor ? 1 : 0; setSheen(now.sheen); };
   setShadows(now.shadows);
   setMaterials();
@@ -54,7 +54,7 @@ export function applyGraphics({ graphics, pipeline, lamps, resize, antialias }: 
     const mine = ++turn;
     report("umbau");
     // Ein neuerer Wunsch überholt diesen, dann zählt nur dessen Ergebnis.
-    void pipeline.apply(qualityOf(now, antialias)).then((ok) => { if (mine === turn) report(ok ? "fertig" : "gescheitert"); });
+    void pipeline.apply(qualityOf(now, antialias)).then((ok) => { if (pass !== pipeline.scenePass) { pass = pipeline.scenePass; newPass?.(); } if (mine === turn) report(ok ? "fertig" : "gescheitert"); });
   });
   return { get state() { return state; }, subscribe(listener) { listeners.add(listener); return () => void listeners.delete(listener); } };
 }

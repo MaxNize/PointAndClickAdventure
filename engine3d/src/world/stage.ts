@@ -63,6 +63,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
   for (const id of first) add(id, loaded);
   let active = [...rooms.values()][0]!;
 
+  const checkFree = (id: string) => { if (room(id).group.visible || active.id === id) throw new Error(`stage.room-in-use: „${id}“ ist aktiv oder zu sehen und lässt sich nicht freigeben`); };
   const flow = ({ liquids }: Furnishings, dtSec: number) => {
     for (const { room: id, name, liquid } of liquids) {
       const r = rooms.get(id);
@@ -75,9 +76,9 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
     library: (group) => seat(group).library, lights: (group) => seat(group).lights,
     get active() { return active; },
     setActive(id) { active = room(id); },
+    checkFree,
     remove(id) {
-      const { group } = room(id);
-      if (active.id === id || group.visible) throw new Error(`stage.room-in-use: „${id}“ ist aktiv oder zu sehen und lässt sich nicht freigeben`);
+      checkFree(id);
       built.get(id)!.free();
       built.delete(id); rooms.delete(id); seats.give(id);
       invalidateShadows();

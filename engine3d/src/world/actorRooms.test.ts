@@ -34,12 +34,12 @@ async function setup(t: TestContext) {
   const things = new Map([[GUEST, figure], ...[...content.items.keys()].map((id) => [id, asset("messing")] as const)]);
   const figures = new Map<string, FigureSpec>([[GUEST, spec({ acquaintance: { soul: "leuchten-gold", met: { flag: "x" }, known: { flag: "y" } } })]]);
   const stage = createStage({ scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), host = createRuntimeHost(newRuntime(FIRST));
-  const actors = createActors({ host, stage, events: createEventBus<SceneEvents>(), assets: things, players: [GUEST], figures, nightLook: NIGHT, camera }), exit = createRoomExit(stage, renderer);
+  const actors = createActors({ host, stage, events: createEventBus<SceneEvents>(), assets: things, players: [GUEST], figures, nightLook: NIGHT, camera }), exit = createRoomExit(stage, renderer, { actors });
   stage.show([FIRST]); actors.refresh();
   const draw = async () => { await gpu.compile(); gpu.draw(); actors.update(0.1); gpu.draw(); };
   await draw();
   const come = async () => { stage.add(ROOM, assetsOf(ROOM)); actors.enter(ROOM, things); stage.show([FIRST, ROOM], { all: true }); actors.refresh(); await draw(); };
-  const go = () => { stage.show([FIRST]); exit.keeper.keep(); actors.leave(ROOM); exit.leave(ROOM); gpu.draw(); actors.update(0.1); };
+  const go = () => { stage.show([FIRST]); exit.leave(ROOM); gpu.draw(); actors.update(0.1); };
   return { gpu, stage, actors, things, come, go, errors, freed: () => freed, root: actors.view(`figur-${GUEST}`, FIRST)!.root.parent! };
 }
 

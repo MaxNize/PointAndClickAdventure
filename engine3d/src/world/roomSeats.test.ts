@@ -121,3 +121,17 @@ for (const at of ["Raum", "Tür"]) test(`FA-E-31: Scheitert der Aufbau (${at}), 
   stage.remove(ROOM);
   assert.deepEqual([drawn(), stage.seats.count], before.slice(0, 2));
 });
+
+test("FA-E-31: Beim Gehen lassen alle Halter in fester Reihenfolge los, und ein Raum, den man sieht, bleibt bei allen", async (t) => {
+  quiet(t);
+  const gpu = await createFakeGpu(), { stage, come } = setup(gpu), log: string[] = [], stands = () => (stage.rooms.has(ROOM) ? "steht" : "weg");
+  const holder = (name: string) => ({ leave(room: string) { log.push(`${name} ${room} ${stands()}`); } });
+  const exit = createRoomExit(stage, gpu.renderer, { features: holder("pakete"), actors: holder("figuren"), floorMirror: { forget() { log.push(`boden ${stands()}`); } }, store: { release(room) { log.push(`dateien ${room} ${stands()}`); } } });
+  await come(ROOM);
+  assert.throws(() => exit.leave(ROOM), /stage\.room-in-use/);
+  assert.deepEqual([log, exit.keeper.count], [[], 0]);
+  stage.show([FIRST]);
+  exit.leave(ROOM);
+  assert.deepEqual(log, [`pakete ${ROOM} steht`, `figuren ${ROOM} steht`, "boden steht", `dateien ${ROOM} weg`]);
+  assert.ok(exit.keeper.count > 0);
+});
