@@ -119,6 +119,7 @@ Aus `engine3d/`:
 |---|---|
 | `npm run assets -- <id>` | baut eine Figur und nennt Dreiecke, Netze und Größe |
 | `npm run figurenraum` | Figur in Räumen, Haltungen und Stufen ansehen |
+| `npm run figurenvorschau -- <id>` | Form und Umriss in wenigen Sekunden als Bild, ohne Browser und Grafikkarte. `kopf`, `beine` und andere Ausschnitte, `--netz <name>` für einzelne Teile |
 | `npm run check -- figuren` | Vertrag, Durchdringung, Gang und Breite |
 | `node --import ./tools/lib/alias.mjs --test assets-src/<id>/density.test.ts` | Grenze der Dreiecke |
 
