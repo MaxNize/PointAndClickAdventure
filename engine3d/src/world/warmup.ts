@@ -3,7 +3,7 @@
 //
 // Eine Portion sind wenige Meshes. Alle anderen liegen so lange auf keiner Ebene. Erst übersetzt three die Farbe
 // im Hintergrund (`compileAsync`), dann zeichnet ein Bild, das niemand sieht, die Portion samt Schatten.
-import { Layers, type Mesh, type Object3D } from "three/webgpu";
+import { Layers, type InstancedBufferGeometry, type Mesh, type Object3D } from "three/webgpu";
 import type { Portions } from "./context.ts";
 import type { Stage } from "./stage.ts";
 import type { Transit } from "./transit.ts";
@@ -72,6 +72,12 @@ export function only<T>(scene: Object3D, portion: readonly Mesh[], run: () => T)
   try { return run(); } finally { for (const back of undo.reverse()) back(); }
 }
 
+/** Zählt ein Raum seine Instanzen erst, wenn er aktiv ist, steht hier noch three's Vorgabe `Infinity`. Damit bricht WebGPU mitten im
+ * Bild ab, und auch die nächsten Bilder scheitern. Bis der Raum selbst zählt, genügt eine: Das Programm ist dasselbe. */
+function countInstances(meshes: readonly Mesh[]) {
+  for (const { geometry } of meshes) if ((geometry as InstancedBufferGeometry).instanceCount === Infinity) (geometry as InstancedBufferGeometry).instanceCount = 1;
+}
+
 /** Meldet es und gilt als erledigt */
 const failed = (effect: string, e: unknown) => { console.error(`warmup.failed: ${effect}: ${String(e)}`); return true; };
 
@@ -87,6 +93,7 @@ export async function createWarmup({ stage, order, compile, draw, turn, reveal, 
 
   const heat = async (room: string, first: boolean) => {
     const meshes = [...meshesOf(stage.room(room).group), ...(first ? between.flatMap(meshesOf) : [])].filter((m) => !warm.has(m));
+    countInstances(meshes);
     // Vor dem Titelbild stört nichts, also alles auf einmal: Die Grafik übersetzt dann mehrere Programme nebeneinander.
     const size = first ? meshes.length : portion;
     for (let i = 0; i < meshes.length; i += size) {

@@ -16,7 +16,7 @@
     }
   },
   "doors": {
-    "hotspot-tuer-zimmer": { "asset": "tuer-zimmer", "leaf": -100 },
+    "hotspot-tuer-zimmer": { "asset": "tuer-zimmer", "leaf": -92 },
     "hotspot-tuer-pruefungssaal": { "asset": "tuer-pruefungssaal", "leaf": 100 }
   },
   "assets": [

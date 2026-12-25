@@ -38,14 +38,17 @@ export function uneven(kit: Kit, g: BufferGeometry, [w, h]: V2, seed: number): B
   });
 }
 
+const around = (values: number[]): [number, number] => [Math.min(...values) - 0.012, Math.max(...values) + 0.012];
+
 /** Fläche samt Bruchkanten und den Ziegeln dahinter */
 export function plaster(kit: Kit, outline: V2[], holes: V2[][], patches: Patch[], step = 0.2) {
   const broken = patches.map((p) => ragged(kit, p));
   const face = sheet(kit, outline, [...holes, ...broken].map((h) => [...h].reverse()), step);
   const edges = broken.map((o) => kit.paint(rim(o, [0, -THICK]), { wear: 0.9 }));
-  const bricks = patches.map(({ at: [x, y], r: [rx, ry] }) => {
-    const a = rx * 1.7, b = ry * 1.7;
-    return kit.place(sheet(kit, [[x - a, y - b], [x + a, y - b], [x + a, y + b], [x - a, y + b]], [], 0.3), { at: [0, 0, -THICK] });
+  // Nur so groß wie der Fleck: Größer ragte die Rückseite neben dem Fenster in die Öffnung.
+  const bricks = broken.map((o) => {
+    const [x0, x1] = around(o.map(([x]) => x)), [y0, y1] = around(o.map(([, y]) => y));
+    return kit.place(sheet(kit, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [], 0.3), { at: [0, 0, -THICK] });
   });
   return { face, edges, bricks };
 }
