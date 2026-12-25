@@ -1,10 +1,11 @@
-// Griff an der Box (FA-E-40): Hände, Finger und Korb an einem nachgebauten Skelett, ohne Bild.
+// Griff an einem Gegenstand (FA-E-41): Hände, Finger und Korb an einem nachgebauten Skelett, ohne Bild.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Object3D, Vector3 } from "three/webgpu";
-import type { ActorView } from "../../world/actorTypes.ts";
-import { createGift } from "./box.ts";
+import type { ActorView } from "../../../../world/actorTypes.ts";
+import { createCarrier } from "./carrier.ts";
 import { createArms, createBasket, type Grip } from "./hold.ts";
+import { createPass } from "./pass.ts";
 
 const SIDES = [["l", -1], ["r", 1]] as const;
 const bone = (name: string, parent: Object3D, [x, y, z]: readonly [number, number, number]) => { const b = new Object3D(); b.name = name; b.position.set(x, y, z); parent.add(b); return b; };
@@ -19,7 +20,7 @@ function body(): Object3D {
 }
 const at = (root: Object3D, name: string) => root.getObjectByName(name)!.getWorldPosition(new Vector3());
 
-test("FA-E-40: Beide Hände erreichen die Box, die Finger schließen sich zu ihr hin", () => {
+test("FA-E-41: Beide Hände erreichen die Box, die Finger schließen sich zu ihr hin", () => {
   for (const [side, x] of SIDES) {
     const tips = [0, 1].map((closed) => {
       const root = body(), arm = createArms(root).arms.find((a) => a.x === x)!, grip: Grip = { at: new Vector3(x * 0.1, 1, 0.24), out: new Vector3(x, 0, 0), fingers: new Vector3(0, -0.6, 0.8), closed };
@@ -31,7 +32,7 @@ test("FA-E-40: Beide Hände erreichen die Box, die Finger schließen sich zu ihr
     assert.ok(tips[1]! < tips[0]! - 0.005, `${side}: ${tips.map((t) => t.toFixed(3)).join(" zu ")}`);
   }
 });
-test("FA-E-40: Curas Korb hängt senkrecht, gleich wie sie den Arm hält", () => {
+test("FA-E-41: Curas Korb hängt senkrecht, gleich wie sie den Arm hält", () => {
   const root = body(), arm = createArms(root).arms[0]!;
   root.rotation.y = 1.2;
   root.updateMatrixWorld(true);
@@ -40,8 +41,8 @@ test("FA-E-40: Curas Korb hängt senkrecht, gleich wie sie den Arm hält", () =>
   const up = new Vector3(0, 1, 0).transformDirection(root.getObjectByName("prop_l")!.matrixWorld);
   assert.ok(up.y > 0.9999, `${up.toArray()}`);
 });
-test("FA-E-40: Solange Cura noch auf Vita zugeht, bleibt die Box in ihren Händen", () => {
-  const box = new Object3D(), actor = (x: number) => { const root = new Object3D(); root.position.x = x; return { root, lookAt() {} } as unknown as ActorView; }, mother = actor(1.7);
-  const gift = createGift(box, mother, actor(3.05));
-  for (let x = 1.7; x < 2.25; x += 0.01) { mother.root.position.x = x; gift.update(1 / 30, "mother", true, false); assert.ok(box.position.x - x < 0.48, `${(box.position.x - x).toFixed(2)} m vor ihr`); }
+test("FA-E-41: Solange Cura noch auf Vita zugeht, bleibt die Box in ihren Händen", () => {
+  const box = new Object3D(), actor = (x: number, yaw: number) => { const root = new Object3D(); root.position.x = x; root.rotation.y = yaw; return { view: { root, lookAt() {} } as unknown as ActorView, carrier: createCarrier(root) }; }, mother = actor(1.7, Math.PI / 2);
+  const pass = createPass(box, { from: "beide", to: "beide" }, mother, actor(3.05, -Math.PI / 2));
+  for (let x = 1.7, i = 0; x < 2.25; x += 0.01, i++) { mother.view.root.position.x = x; pass.update(1 / 30, { shown: true, offers: true, given: false, stowed: false }, i === 0); assert.ok(box.position.x - x < 0.48, `${(box.position.x - x).toFixed(2)} m vor ihr`); }
 });
