@@ -48,6 +48,7 @@ Als Homunkulus *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
 - **Asset:** NPC „Herr Grombart, Hausmeister“ im NPC-Pool. Der Name passt nicht mehr (NA-10).
 - **Gebetsname:** *Domus Lignum*, „Zuhause“ und „Holz“, der Name des echten Hausmeisters auf seiner Plakette. Er wünschte sich ein Zuhause und pflegt jetzt ein Haus, das nicht seins ist *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
 - **Leuchtfarbe:** von Anfang an die Farbe des Meteors, wie es RS-01 für Homunkuli vorsieht *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*. Die Farbe selbst ist noch offen (RS-01).
+- **Werkzeug:** Er arbeitet mit einem Mopp, nicht mit einem Besen. *(Benedict, 2026-12-25)*
 - **Alte Sätze:** „Nicht auf den frisch gewischten Boden!“, „Wer hat schon wieder Schwefel verschüttet?“, „Hmpf. Lehrlinge.“ Als Vorher-Nachher-Paar nutzbar.
 
 ## Offen
