@@ -1,7 +1,6 @@
 // Ausblenden: Dinge mit `extras.fade` in der GLB (oder `fade` am Asset in base.json) werden durchscheinend, sobald sie
 // zwischen Kamera und Lio stehen. Gerastert statt durchsichtig: Es bleibt ein Programm je Material, die Kantenglättung löst das Raster auf.
-import { Box3, BufferGeometry, Ray, Vector3, type InstancedMesh, type Material, type Mesh, type NodeMaterial, type Object3D } from "three/webgpu";
-import { float, fract, screenCoordinate, uniform, vec2 } from "three/tsl";
+import { Box3, BufferGeometry, Ray, Vector3, type InstancedMesh, type Material, type Mesh, type Object3D } from "three/webgpu";
 import type { Stage } from "../../world/stage.ts";
 
 /** So viel bleibt stehen, damit man noch weiß, was da steht. */
@@ -87,10 +86,10 @@ function cutOut(mesh: Mesh, parts: readonly number[]): Mesh {
 
 export function createFade(stage: Stage) {
   const bodies: Body[] = [], copies = new Map<Material, Material>();
-  /** Ein Klon je Ausgangsmaterial: Der Anteil steht am Mesh, nicht am Material. */
-  const copyOf = (m: Material) => { const copy = copies.get(m) ?? screened(m); copies.set(m, copy); return copy; };
   for (const room of stage.rooms.values()) for (const { id, fade } of room.world.assets) {
     const root = room.asset(id)?.root;
+    /** Ein Klon je Ausgangsmaterial: Der Anteil steht am Mesh, nicht am Material. */
+    const copyOf = (m: Material) => { const copy = copies.get(m) ?? stage.library(room.id).screened(m); copies.set(m, copy); return copy; };
     for (const pile of root ? fadePiles(root, fade) : []) {
       bodies.push({ ...pile, room: room.id, share: 1 });
       for (const m of pile.meshes) {
@@ -117,12 +116,4 @@ export function createFade(stage: Stage) {
       }
     },
   };
-}
-
-/** Kopie des Materials, die einen Teil ihrer Bildpunkte weglässt. Geteilte Materialien bleiben unberührt. */
-function screened(material: Material): Material {
-  const copy = material.clone() as NodeMaterial, shown = uniform(1).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData.shown as number | undefined) ?? 1);
-  const noise = fract(float(52.9829189).mul(fract(screenCoordinate.xy.dot(vec2(0.06711056, 0.00583715)))));
-  copy.maskNode = noise.lessThan(shown as never) as never;
-  return copy;
 }
