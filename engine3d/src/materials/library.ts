@@ -1,6 +1,6 @@
 // Materialbibliothek. Eine Bibliothek je Raum: Alle Materialien darin teilen sich die Lichter des Raums.
 // `apply` ersetzt die Platzhalter einer geladenen GLB (`mat:<name>`) durch die echten Oberflächen.
-import type { LightsNode, Material, Mesh, NodeMaterial, Object3D } from "three/webgpu";
+import type { DirectionalLight, Light, LightsNode, Material, Mesh, NodeMaterial, Object3D } from "three/webgpu";
 import { Color, DoubleSide, MeshBasicNodeMaterial } from "three/webgpu";
 import { float, luminance, mrt, normalView, packNormalToRGB, uniform, vec3, vec4 } from "three/tsl";
 import { changing } from "./change.ts";
@@ -59,6 +59,13 @@ const checkShard = (name: MaterialName, mesh: Mesh): void => { if (name === SHAR
 
 /** Materialien ohne warme Lichtkante: Figuren (Artstyle), Glas, alles Leuchtende. */
 const PLAIN = /^(figur|glas|leuchten|schnitt|wasser|himmel|bild)/;
+/** Weiches Licht ohne Schatten hellt nur auf, im Raum steht dort nichts. Eine blanke Scheibe spiegelte es trotzdem als grellen Fleck. */
+const isFill = (light: Light) => (light as DirectionalLight).isDirectionalLight === true && !light.castShadow;
+
+/** So viel Glanz gibt altes Glas zurück. Ganz spiegelte die streifende Sonne auf der Frontscheibe als greller Strich durch das Bild. */
+const OLD_GLINT = 0.1;
+const quiet = (name: MaterialName, m: NodeMaterial): void => { if (name === "glas-alt") Object.assign(m, { ignores: isFill, lampAnswer: (color: V3) => color.mul(OLD_GLINT) as V3 }); };
+
 /** Werfen und fangen keinen Schatten. */
 const SHADOWLESS = /^(glas|leuchten|schnitt|wasser|himmel|bild)/;
 
@@ -118,7 +125,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
     }
     if (look.both) m.side = DoubleSide;
     if (look.opacity) { m.transparent = true; m.opacityNode = look.opacity; m.side = DoubleSide; m.depthWrite = false; m.forceSinglePass = true; }
-    if (look.glass) refract(m, look.glass);
+    if (look.glass) { refract(m, look.glass); quiet(name, m); }
     const mask = mirrorMask(name, { rough: m.roughnessNode as F, metal: (m.metalnessNode as F | null) ?? (float(0) as F), oil: look.mirror, wear: s.wear });
     if (mask) m.mrtNode = mrt({ normal: vec4(packNormalToRGB(normalView), mask) });
     if (lights) m.lightsNode = lights;

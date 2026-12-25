@@ -14,7 +14,7 @@
 //    selbst, sondern gibt dem Platz `haupt` seine Schattenkamera (slotShadow.ts).
 // 3. Schaltbar wird eine Lampe über ein Drive `{ "do": "light", "light": "<name>" }` in world3d. Rampe und Flackern kommen vom
 //    Leuchten desselben Teils (levels.ts). Mit `layer` und `bake: "full"` steckt sie samt Abprallern in der Lichtdatei.
-//    `rotate` dreht eine Lampe mit einer Bewegung mit, samt Schatten (turning.ts).
+//    `rotate` dreht eine Lampe mit einer Bewegung mit, samt Schatten (turning.ts), `carried` trägt sie in der Hand (carried.ts).
 // 4. Je Raum: Kommt er, gibt er Werte auf seinen Platz (src/world/seats.ts), geht er, bleiben Lampen, Ziele und Knoten dort für
 //    den nächsten stehen. Nur `bakeRoom`, Pegel und Messpunkte gehören dem Raum.
 // 5. Flackern und Dimmen im Betrieb ändert nur Werte (`intensity`, `color`, Lage) oder das Gewicht einer Schicht
@@ -31,6 +31,7 @@ import { bakedLight } from "../../render/baked/sample.ts";
 import { createCapture } from "../../render/capture.ts";
 import { settleShaders } from "../../render/sameShaders.ts";
 import { bakeRoom, checkFresh } from "./bakeRoom.ts";
+import { createCarried, lampPlace } from "./carried.ts";
 import { createLevels, lampLevel, sharedLight } from "./levels.ts";
 import { forgetMainLight, mainLight } from "./mainLight.ts";
 import { createMirrors } from "./mirrors.ts";
@@ -45,7 +46,7 @@ import { placeLamps, type LightSpec, type RoomLight } from "./values.ts";
 
 export { mainLight, mainLightRooms } from "./mainLight.ts";
 
-const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => {
+const light: Feature = ({ stage, scene, renderer, pipeline, events, baked, held }) => {
   settleShaders(renderer);
   /** Werte der Räume, die stehen, samt Lampen an Knoten ihrer GLB. `joint`: Wer sich mit einer anderen Lampe die Öffnung teilt (`with`), scheint auch auf Figuren: in der Rotunde nachts der Mond. */
   type Lit = { values: RoomLight; specs: Map<string, LightSpec>; joint: Map<string, LightSpec> };
@@ -94,6 +95,7 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => 
       // Alles andere nimmt die Messpunkte: Bewegtes und Graukästen je Netz.
       if (bake) { group.traverse((o) => { if ((o as Mesh).isMesh) probes.add(o, { rooms: [bake.room], direct: true }); }); bakedRooms.push(bake.room); later(() => void bakedRooms.splice(bakedRooms.indexOf(bake.room), 1)); later(openAir(bake.room)); }
       yield "Licht: Messpunkte";
+      const carried = createCarried(values, { held: (by, out) => { const place = held.of(id, by.give); return place && group.worldToLocal(lampPlace(by, place, out)); }, level: (spec) => level(id, spec.name), shown: () => group.visible, move: (spec, position, target) => attached.move(id, spec, position, target) });
       const turning = createTurning([values], () => room, attached.aim);
       // Erst leer und mit Stärke 0: So stehen die Materialien schon beim ersten Übersetzen fertig da. Aufgenommen wird der Raum,
       // sobald seine Programme stehen (`warmed`).
@@ -101,7 +103,7 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked }) => 
       greet();
       later(() => mirrors.leave(id));
       mirrors.enter({ values, drives, gliding: () => levels.gliding(), shoot: createShoot({ scene, stage, room, values, capture, target, attached, before() { levels.update(0, true); bake?.mixer.update(); } }) });
-      return { update({ dt }) { levels.update(dt); turning.update(); } };
+      return { update({ dt }) { levels.update(dt); carried.update(dt); turning.update(); } };
     }),
     warmed: (room) => mirrors.first(room),
     update({ dt }) { figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const r of bakedRooms) (r.mixer as Mixer).update(); mirrors.update(stage.active.id); },

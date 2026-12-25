@@ -34,6 +34,7 @@ Dunkle Räume mit klaren Lichtinseln und starken Schatten. Jede Lampe gehört zu
 | `layer` | Name einer schaltbaren Schicht |
 | `figures` | nur für Figuren, etwa eine Lichtkante von hinten |
 | `flicker` | Flackern |
+| `carried` | wandert mit einer Übergabe, siehe [Getragenes Licht](#getragenes-licht) |
 
 | `bake` | Bedeutung | Nimm es für |
 |---|---|---|
@@ -53,6 +54,29 @@ Dunkle Räume mit klaren Lichtinseln und starken Schatten. Jede Lampe gehört zu
 ## Schalten
 
 Soll eine Lampe an- und ausgehen, bekommt sie eine `layer` und einen Antrieb `{ "do": "light", "light": "kerze" }` ([raum.md](raum.md#zustände-und-bewegung)). Lampen mit derselben `layer` schalten zusammen. Dann braucht jede von ihnen einen Antrieb, sonst bleibt die Schicht immer an.
+
+## Getragenes Licht
+
+Mit `carried` hängt eine Lampe an einem Gegenstand, den jemand in der Hand hält. Sie nennt den Namen der Übergabe aus `gives` ([Zwischensequenz](szene.md#übergaben)):
+
+```json fragment
+{ "schemaVersion": 1,
+  "lights": {
+    "schein": { "type": "point", "carried": "splitter", "position": [3, 1.2, 2], "color": "#8dffbd", "intensity": 2, "range": 3, "bake": "none" },
+    "strahl": { "type": "spot", "carried": { "give": "splitter", "ahead": 0.6, "up": -0.3 }, "position": [3, 1.2, 2], "target": [1, 1.9, 0], "angle": 65, "color": "#8dffbd", "intensity": 9, "range": 12, "shadow": "dynamic", "bake": "none" } } }
+```
+
+- Nur der Name: Die Lampe sitzt im Gegenstand. Mit `ahead` und `up` (Meter, höchstens 1,5) sitzt sie vor und über ihm, in Blickrichtung dessen, der ihn hält, und dreht sich mit ihm. Weiter weg wirft die Figur einen kleineren, klareren Schatten. Wechselt der Halter, gleitet sie in 2 s auf dessen Seite, mitten durch den Gegenstand. Beide stehen dabei nah an ihr, ihre Schatten jagen über die Wände. Einen `spot` mit Schatten schaltest du deshalb erst rund 3,5 s nach `given` an (mit beiden Händen 5 s).
+- Sie geht nicht von selbst an. Schalte sie mit `{ "do": "light" }` unter `signals`.
+- Hält niemand den Gegenstand, wartet sie auf `position`. Wird er eingesteckt, solange sie leuchtet, bleibt sie am letzten Ort, bis sie aus ist.
+- `target` bleibt stehen, `near` ist ohne Angabe 0,2 m. Das Wippen beim Gehen ist geglättet, damit die Schatten an der Wand ruhig ziehen.
+- In den Spiegelungen fehlt sie. Sie belegt einen Lampenplatz und wird nie gebacken.
+
+| Regel | Fehlercode |
+|---|---|
+| `carried` gibt es für `point` und für `spot` mit `target`, mit `"bake": "none"` und `position`, ohne `figures`, `rotate`, `seat` und `layer` | `room3d.invalid` |
+| Die Übergabe steht unter `gives` in `szenen.json` desselben Raums | `light.carried-unknown` |
+| Das Hauptlicht, also die erste Lampe mit `shadow`, wird nicht getragen | `light.shadow-missing` |
 
 ## Lampenplätze
 
@@ -98,6 +122,7 @@ npm run licht -- keller              # für den Commit, einige Minuten
 | Regel | Fehlercode |
 |---|---|
 | Jeder Raum mit `lights.json` hat eine Lichtdatei | `light.missing` |
+| Die `.bin` ist wirklich da, nicht nur ihr Verweis von Git LFS | `light.pointer` |
 | Sie passt zum heutigen Stand des Raums | `light.stale` |
 | Sie ist kein Entwurf | `light.draft` |
 | Richtwert: höchstens 10 MB je Raum | `light.large` (Hinweis) |

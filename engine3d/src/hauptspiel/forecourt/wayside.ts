@@ -3,8 +3,9 @@
 import { BoxGeometry, Color, CylinderGeometry, IcosahedronGeometry, TorusGeometry, type BufferGeometry } from "three/webgpu";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { cone, LIGHT, post } from "./academy/kit.ts";
+import { boulder } from "./boulder.ts";
 import { clamp, heightAt, type V3 } from "./plan.ts";
-import { box, dress, GROUND, join } from "./shapes.ts";
+import { BOULDER, box, dress, GROUND, join } from "./shapes.ts";
 import { dice } from "./soil/fields.ts";
 import { pebbles, WAY } from "./soil/yard.ts";
 
@@ -45,21 +46,27 @@ function railing(): BufferGeometry[] {
   return [...feet.map((f, i) => bar([f[0], f[1] - 0.1, f[2]], [tops[i]![0], tops[i]![1] + 0.07, tops[i]![2]], 0.042)), ...tops.slice(1).flatMap((t, i) => [0, -0.36].map((low) => shadeSides(bar([tops[i]![0], tops[i]![1] + low - 0.03 * roll(), tops[i]![2]], [t[0], t[1] + low - 0.03 * roll(), t[2]], 0.03))))];
 }
 
+/** Feldstein: unten hängt Erde an ihm, deshalb kennt jede Ecke ihre Höhe über dem Boden. `tall`: ab hier ist er sauber (m) */
+function bedded(source: BufferGeometry, color: string, ground: number, tall: number): BufferGeometry {
+  const g = dress(source, color, BOULDER), { position, look } = g.attributes;
+  for (let i = 0; i < position!.count; i++) look!.setY(i, clamp((position!.getY(i) - ground) / tall));
+  return g;
+}
 /** Block mit abgewetzten Kanten und gewölbtem Kopf */
 function hewn(): BufferGeometry {
   const g = new CylinderGeometry(0.2, 0.27, 0.74, 40, 26).translate(0, 0.37, 0), p = g.attributes.position!;
   for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], k = 1 + 0.05 * Math.sin(y * 13 + x * 11) * Math.cos(z * 9 + y * 5) + 0.022 * Math.sin(y * 41 + x * 29) + 0.012 * Math.sin(x * 83 - y * 71), top = clamp((y - 0.5) / 0.24); p.setXYZ(i, x * k * (1 - 0.22 * top ** 3), y - 1.3 * top * (x * x + z * z) + 0.02 * x, z * 0.62 * k); }
   g.computeVertexNormals();
-  const out = dress(g, ROCK), { position, color } = out.attributes, moss = new Color("#1f1d0e"), tint = new Color();
+  const out = bedded(g, ROCK, 0.1, 0.3), { position, color } = out.attributes, moss = new Color("#1f1d0e"), tint = new Color();
   for (let i = 0; i < position!.count; i++) { const y = position!.getY(i), wet = clamp((0.34 - y) / 0.2 + 0.7 * Math.sin(position!.getX(i) * 31 + y * 23)) * 0.85; tint.fromBufferAttribute(color as never, i).lerp(moss, wet); color!.setXYZ(i, tint.r, tint.g, tint.b); }
   return out;
 }
 /** Wegstein am Rand des Platzes: ein grob behauener Block, darin das Zeichen der Akademie, ein Kreis im Dreieck, und ein Pfeil geradeaus */
 function waystone(): BufferGeometry[] {
   const place = (g: BufferGeometry) => g.rotateZ(-0.05).rotateY(-0.3).translate(7.5, -0.15, -0.3), carved = (g: BufferGeometry) => dress(place(g), "#160c0c");
-  const body = hewn(), front = 0.172, bar = (long: number, x: number, y: number, a: number) => carved(new BoxGeometry(long, 0.014, 0.05).rotateZ(a).translate(x, y, front));
+  const roll = dice(83), body = hewn(), front = 0.172, bar = (long: number, x: number, y: number, a: number) => carved(new BoxGeometry(long, 0.014, 0.05).rotateZ(a).translate(x, y, front));
   const sign = [bar(0.19, 0, 0.4, 0), bar(0.19, -0.048, 0.482, Math.PI / 3), bar(0.19, 0.048, 0.482, -Math.PI / 3), carved(new TorusGeometry(0.036, 0.006, 5, 18).scale(1, 1, 3).translate(0, 0.452, front)), bar(0.17, 0, 0.26, Math.PI / 2), bar(0.08, -0.026, 0.32, Math.PI / 4), bar(0.08, 0.026, 0.32, -Math.PI / 4)];
-  return [place(body), ...[[-0.27, 0.13, 0.09], [0.24, 0.17, 0.07], [0.31, 0, 0.1], [-0.06, 0.21, 0.06]].map(([x, z, r]) => dress(place(new IcosahedronGeometry(r!, 2).scale(1.5, 0.6, 1).translate(x!, 0.14, z!)), "#2a1f19")), ...sign];
+  return [place(body), ...[[-0.27, 0.13, 0.09], [0.24, 0.17, 0.07], [0.31, 0, 0.1], [-0.06, 0.21, 0.06]].map(([x, z, r]) => bedded(place(boulder(12, 0.08, roll).scale(1.4 * r!, 0.65 * r!, r!).translate(x!, 0.14, z!)), "#33271f", 0, 0.05)), ...sign];
 }
 
 /** Trittplatten im Weg, jede anders gebrochen, halb in die Erde gesunken und nach unten hin lückenhaft */
@@ -71,17 +78,18 @@ function slabs(): BufferGeometry[] {
   });
 }
 
-/** Kugeln in drei Feinheiten, einmal verschweißt: Je Stein genügt dann eine Kopie. */
-const balls = () => [0, 1, 2].map((detail) => { const ball = new IcosahedronGeometry(1, detail); for (const name of ["uv", "normal"]) ball.deleteAttribute(name); return mergeVertices(ball); });
+/** Kiesel: Kugeln in zwei Feinheiten, einmal verschweißt: Je Stein genügt dann eine Kopie. */
+const balls = () => [0, 1].map((detail) => { const ball = new IcosahedronGeometry(1, detail); for (const name of ["uv", "normal"]) ball.deleteAttribute(name); return mergeVertices(ball); });
 function loose(): BufferGeometry[] {
   const shapes = balls(), roll = dice(31), crack = dice(67), tones = ["#3b2c25", "#2e221f", "#463630", "#352927"];
   return pebbles().map(({ x, z, r }, n) => {
-    const g = shapes[r > 0.045 ? 2 : r > 0.024 ? 1 : 0]!.clone().scale(r, r, r), p = g.attributes.position!, [a, b, c] = [roll(), roll(), roll()].map((v) => 0.75 + 0.5 * v) as [number, number, number], k = 1 / r;
-    // Größere Steine sind gebrochen, nicht rund geschliffen: Flache Seiten nehmen dem Rund das Ei.
-    const sides = r > 0.024 ? Array.from({ length: 7 }, () => { const turn = crack() * 6.3, up = crack() * 1.5 - 0.3, flat = Math.sqrt(Math.max(0, 1 - up * up)); return [flat * Math.cos(turn), up, flat * Math.sin(turn), 0.62 + 0.24 * crack()] as const; }) : [];
-    for (let i = 0; i < p.count; i++) { const [px, py, pz] = [p.getX(i), p.getY(i), p.getZ(i)], cut = sides.reduce((least, [sx, sy, sz, far]) => { const c = (px * sx + py * sy + pz * sz) * k; return c > far ? Math.min(least, far / c) : least; }, 1), bump = cut + 0.08 * Math.sin(px * k * 2.1 + n) * Math.cos(pz * k * 1.7 + py * k) + 0.025 * Math.sin(px * k * 7 + pz * k * 6); p.setXYZ(i, px * a * bump, py * 0.62 * b * bump, pz * c * bump); }
-    g.rotateY(roll() * 6.3).translate(x, heightAt(x, z) + r * 0.04, z).computeVertexNormals();
-    return dress(g, tones[n % 4]!);
+    const [a, b, c] = [roll(), roll(), roll()].map((v) => 0.75 + 0.5 * v) as [number, number, number], turn = roll() * 6.3, y = heightAt(x, z), k = 1 / r;
+    // Größere Steine sind gebrochen, nicht rund geschliffen: Flache Seiten und Kanten nehmen dem Rund das Ei.
+    if (r > 0.024) return bedded(boulder(r > 0.045 ? 14 : 9, 0.09, crack).scale(r * a, r * 0.66 * b, r * c).rotateY(turn).translate(x, y + r * 0.04, z), tones[n % 4]!, y, r * 0.35);
+    const g = shapes[r > 0.018 ? 1 : 0]!.clone().scale(r, r, r), p = g.attributes.position!;
+    for (let i = 0; i < p.count; i++) { const [px, py, pz] = [p.getX(i), p.getY(i), p.getZ(i)], bump = 1 + 0.08 * Math.sin(px * k * 2.1 + n) * Math.cos(pz * k * 1.7 + py * k) + 0.025 * Math.sin(px * k * 7 + pz * k * 6); p.setXYZ(i, px * a * bump, py * 0.62 * b * bump, pz * c * bump); }
+    g.rotateY(turn).translate(x, y + r * 0.04, z).computeVertexNormals();
+    return bedded(g, tones[n % 4]!, y, r * 0.35);
   });
 }
 export const wayside = () => join([...posts(), ...railing(), ...waystone(), ...slabs(), ...loose()]);

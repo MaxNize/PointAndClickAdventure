@@ -11,6 +11,7 @@ import type { SwayValues } from "../render/grade.ts";
 import type { Pipeline, PipelineHooks } from "../render/pipeline.ts";
 import type { ActorView } from "./actors.ts";
 import type { PhaseHit } from "./drives.ts";
+import type { HeldPlaces } from "./held.ts";
 import type { Passage } from "./passageSchema.ts";
 import type { Stage, StageRoom } from "./stage.ts";
 
@@ -63,6 +64,8 @@ export type WorldContext = {
   baked: ReadonlyMap<string, LoadedLight>;
   /** Wo der spiegelnde Boden eines Raums nass ist, füllt features/wet */
   floors: FloorMaps;
+  /** Wo die Dinge in den Händen gerade sind, schreibt nur features/director */
+  held: HeldPlaces;
   /** Akteur wie im Kern: `player`, `figur-kolben`. Ohne `room` im aktiven Raum. */
   actor(key: string, room?: string): ActorView | undefined;
 };

@@ -45,6 +45,12 @@ const walks = (points: number[][], go = [[0, 3]]) => ({ do: "figure", who: "mutt
 /** Gespräch mit einem Satz der Mutter von `sec` Sekunden, danach `effects` */
 const talk = (sec: number, ...effects: object[]) => ({ start: "a", nodes: { a: { lines: [{ speaker: "mutter", text: "x".repeat((sec * 1000) / 70) }], effects } } });
 
+test("FA-E-41: „turn“ nennt eine Marke, die es gibt, und ist fertig, bevor die Szene endet", () => {
+  const turning = (turn: object) => check(gruss({ plays: [{ do: "figure", who: "player", points: [[2, 2]], turn }] }));
+  only(turning({ mark: "nie", keys: [[0, 0]] }), "scene.mark-missing", "scenes.gruss.plays[0].turn.mark");
+  only(turning([[0, 0], [500, 40]]), "scene.too-long", "scenes.gruss.plays[0].turn");
+});
+
 test("FA-E-41: eine vollständige Szene hat keine Funde", () => {
   const blocks = { licht: { room: "stube", story: "FA-E-41", curves: { hell: { min: 0, max: 1, rest: 0 } } } };
   assert.deepEqual(check({

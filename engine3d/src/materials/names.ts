@@ -47,6 +47,8 @@ const SURFACES = {
   "holz-dunkel": spec(0x3a242b, 0, 0.7, 0.8, { uv: "grain" }),
   dielen: spec(0x5e353a, 0, 0.55, 0.6, { uv: "grain" }),
   glas: spec(0xbfe9f5, 0, 0.05, 0, { transparent: true }),
+  // Klare alte Scheibe mit Schlieren. Weiches Licht ohne Schatten spiegelt sich nicht darin (library.ts)
+  "glas-alt": spec(0xe6dcc8, 0, 0.05, 0, { transparent: true }),
   "glas-rauch": spec(0x2a181d, 0, 0.05, 0, { transparent: true }),
   wachs: spec(0xff6a5a, 0, 0.4, 0.2),
   leder: spec(0x33202a, 0, 0.8, 0.7),
