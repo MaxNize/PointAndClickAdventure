@@ -88,13 +88,17 @@ test("FA-E-41: Eine Figur steht vom ersten Bild an am Anfang, geht nur in ihren 
 });
 test("FA-E-41: „faces“ dreht eine stehende Figur zur anderen, und der spätere Eintrag gilt ab seinem ersten go", (t) => {
   const plays: Play[] = [{ do: "figure", who: PARTNER, points: [[2, 2]], faces: "player" }, { do: "figure", who: PARTNER, points: [[2, 2], [2, 4]], speed: 1, go: [[2, 30]] }];
-  const game = playScenes(t, { hof: { s: cutscene(plays) }, cutscenes: { s: [wait(8)] }, views: VIEWS }), key = `figur-${PARTNER}`;
+  const game = playScenes(t, { hof: { s: cutscene(plays) }, cutscenes: { s: [wait(8)] }, views: VIEWS }), key = `figur-${PARTNER}`, view = game.actors.view(key, HOF)!, { lookAt } = view, looks: boolean[] = [];
+  view.lookAt = (v) => { looks.push(v !== undefined); lookAt(v); };
   game.begin(run("s"));
   game.wait(1);
+  assert.equal(looks.at(-1), true);
   const [x, z] = spot(game, "player");
   assert.ok(Math.abs(game.actors.view(key, HOF)!.root.rotation.y - Math.atan2(x - 2, z - 2)) < 0.02);
   game.wait(4);
   at(game, key, [2, 4]);
+  game.wait(4);
+  assert.equal(looks.at(-1), false, "nach der Szene schaut sie wieder geradeaus");
 });
 test("FA-E-41: Zwei Szenen ohne Pause: Die Figur geht nicht erst heim, übersprungen steht sie sofort wieder an ihrem Platz", (t) => {
   const stand = (x: number): Play => ({ do: "figure", who: PARTNER, points: [[x, 2]] }), game = playScenes(t, { hof: { a: cutscene([stand(2)]), b: cutscene([stand(2)]) }, cutscenes: { a: [wait(2)], b: [wait(2)] }, views: VIEWS }), key = `figur-${PARTNER}`;

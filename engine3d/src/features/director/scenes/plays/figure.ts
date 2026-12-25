@@ -26,6 +26,8 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
   let sent: { kernel: ActorActivity; shown: ActorActivity } | undefined;
   /** Rückstand auf den Kern zu Beginn, soweit sie ihn noch nicht aufgeholt hat (m) */
   let slack = 0;
+  /** Sah sie zu `faces`? Dann geht ihr Kopf nach der Szene wieder geradeaus. */
+  let looks = false;
   const toWorld = (x: number, z: number, y = 0) => frame.toWorld([x / METERS_PER_UNIT, z / METERS_PER_UNIT], y);
   const setActivity = (body: ActorView, shown: ActorActivity) => {
     // Der Kern meldet seine Bewegungen selbst an den Körper, etwa das Sprechen. Danach gilt wieder, was hier steht.
@@ -45,6 +47,7 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
   const look = (body: ActorView, faces: string | undefined) => {
     const other = faces === undefined ? undefined : actor(actorKey(faces));
     if (other) body.lookAt(goal.copy(other.root.position).setY(other.root.position.y + FACE));
+    looks ||= other !== undefined;
   };
   /** Ein Clip geht vor, dann das Gehen, sonst gilt der Kern, etwa beim Sprechen. */
   const activityOf = ({ clips = [] }: PlayOf<"figure">, { moving }: Step, t: number): ActorActivity => {
@@ -67,6 +70,8 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
     end({ cut, next }) {
       sent = undefined;
       const body = actor(key), home = body?.home?.();
+      if (looks) body?.lookAt(undefined);
+      looks = false;
       if (!body || !home || next?.plays?.some((p) => p.do === "figure" && p.who === who)) return;
       body.place(home, { snap: cut || farFrom(body, home) > APART });
       body.setActivity(actorActivity(state, key));
