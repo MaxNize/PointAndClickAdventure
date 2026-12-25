@@ -31,7 +31,7 @@ Verbindlich mit allen Fehlercodes stehen sie im [Vertrag](vertrag/asset.md). `to
 - **Ursprung:** Mitte der Standfläche auf dem Boden, bei Wandteilen die Berührung mit der Wand, bei Türen die Mitte der Schwelle, bei raumfesten Assets der Raumpunkt (0, 0). Welche Art gilt, steht in `src/world/greybox.ts`. Meter, +Y oben, +Z nach vorn.
 - **Knoten:** `part:` (schaltbar), `pivot:` (beweglich), `hotspot:` (Klickkörper, höchstens 200 Dreiecke), `emit:`, `light:`, `anchor:` (Orte), dahinter Kleinbuchstaben, Ziffern und Bindestriche. Clips bewegen nur Knoten ohne Präfix.
 - **Netze:** Dreiecke mit Normale, UV und Vertexfarbe (RGBA, 8 Bit: Verdeckung, Abnutzung, Schmutz, Tönung), Material aus `src/materials/names.ts`. Keine Texturen, Lampen und Kameras.
-- **Budget:** `triangles` ist ein Richtwert (darüber kommt ein Hinweis), `size` das Maß in Metern, auf `tolerance` (Vorgabe 5 cm) genau.
+- **Budget:** `triangles` ist ein Richtwert (darüber kommt ein Hinweis; [Figuren](vertrag/figur.md#dreiecke-und-rolle) haben dagegen feste Grenzen), `size` das Maß in Metern, auf `tolerance` (Vorgabe 5 cm) genau.
 
 ## Was von selbst passiert
 
@@ -189,7 +189,7 @@ Ein einzelnes großes Bild: `npm run sheet -- <id> --cells "schraeg@pivot:rad;zo
 - Dunkle Flecken mitten auf Türen und Möbeln mit `panel`: Die Füllung ist hinten offen, die Verdeckung hält Punkte davor für vergraben. Hinten eine Schale schließen, wie `tray` in `assets-src/tuer-zimmer/leaf.ts`.
 - Dunkle Flecken um aufgesetzte Teile: Punkte der großen Fläche liegen darunter und sind voll verdeckt. Aufgesetztes in einen eigenen `pivot:` legen (verdeckt andere nicht) oder die Fläche dort nicht teilen.
 - Selbst bemalte Geometrie braucht `g.userData.painted = true`, sonst malt `kit.mesh` die Kanten noch einmal darüber. `merge` verliert das Zeichen.
-- Über dem Budget: nur ein Hinweis. Sieht das Asset gut aus und stimmt die [Leistung](vertrag/leistung.md), heb das Budget an. Dreiecke ohne sichtbaren Nutzen sparst du mit weniger `segments` und `radial`, `rim: 0` an kleinen Kästen und `kit.ambient({ growth: 0.1 })`.
+- Über dem Budget: nur ein Hinweis. Eine Figur über der Grenze ihrer Rolle ist dagegen ein Fehler (`figure.triangles`): vereinfachen. Eine Fassung genügt, eine [feine mit mehr Dreiecken](vertrag/figur.md#normale-und-feine-fassung) ist freiwillig. Sieht das Asset gut aus und stimmt die [Leistung](vertrag/leistung.md), heb das Budget an. Dreiecke ohne sichtbaren Nutzen sparst du mit weniger `segments` und `radial`, `rim: 0` an kleinen Kästen und `kit.ambient({ growth: 0.1 })`.
 - Das Loch in `extrude({ outline, holes })` ist zugedeckt: Der Randstreifen ist breiter als die Wand. Bei dünnen Wänden `rim: 0`.
 - Zeigt ein Raum mehrere Fassungen eines Teils zugleich oder ein Teil von Anfang an, fehlt in `world3d` ein `{ "do": "show", "node": "part:…" }` je Teil. Im Graukasten fällt das nicht auf, denn der braucht es nicht.
 - `kit.refine` verdreifacht an langen, schmalen Stücken in jedem Durchgang die Dreiecke. `sliced` (`assets-src/pruefungstisch/scheiben.ts`) schneidet sie quer in Scheiben: 4.600 statt 80.000 am Trittbrett.
