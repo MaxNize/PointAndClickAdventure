@@ -2,7 +2,7 @@
 // Punkts zu ihnen. So prüft ein Test gegen das, was zu sehen ist, statt gegen den Grundriss.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { Box3, Matrix4, Triangle, Vector3, type InstancedMesh, type Mesh, type Object3D } from "three";
+import { type AnimationClip, Box3, Matrix4, Triangle, Vector3, type InstancedMesh, type Mesh, type Object3D } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { fullName } from "./assets.ts";
 import { assetPose } from "./roomFrame.ts";
@@ -14,10 +14,12 @@ const CELL = 0.5;
 export const REACH = CELL;
 
 /** Lädt eine gebaute GLB. Fehlt sie, ist das ein Fehler: Ein Test ohne Netz wäre grün, ohne etwas zu prüfen. */
-export async function readBuilt(id: string): Promise<Object3D> {
+export const readBuilt = async (id: string): Promise<Object3D> => (await readBuiltAll(id)).scene;
+/** Dasselbe mit den Clips */
+export async function readBuiltAll(id: string): Promise<{ scene: Object3D; animations: AnimationClip[] }> {
   const file = `${FOLDER}${id}.glb`;
   if (!fs.existsSync(file)) throw new Error(`${file} fehlt. Erst „npm run assets“, sonst prüft dieser Test nichts.`);
-  return (await new GLTFLoader().parseAsync(new Uint8Array(fs.readFileSync(file)).buffer, "")).scene;
+  return new GLTFLoader().parseAsync(new Uint8Array(fs.readFileSync(file)).buffer, "");
 }
 
 /** Setzt ein Asset an seinen Platz in der Welt. */
