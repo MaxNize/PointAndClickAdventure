@@ -10,7 +10,8 @@ import { staleImport } from "../../figuren/stale.ts";
 import { ROOT } from "../../lib/alias.mjs";
 import { openSources } from "../../lib/sources.mjs";
 import { openStore } from "../../lib/store.mjs";
-import { checkFigure } from "../figureRules.ts";
+import { fineOf, normalOf } from "../../../assets-src/kit/figur/limits.ts";
+import { checkVersions } from "../figureVersions.ts";
 import { remembered } from "../remember.mjs";
 import { readFigure, stockErrors } from "../stockFiles.mjs";
 
@@ -23,15 +24,17 @@ export function figureFiles(root, id) {
   return {
     delivered,
     spec: path.join(root, `world3d/figuren/${id}.json`), glb: path.join(root, `assets-out/${id}.glb`), profile,
+    fineSource: path.join(root, `assets-src/${fineOf(id)}/index.ts`), fineGlb: path.join(root, `assets-out/${fineOf(id)}.glb`),
     animations: path.join(root, delivered ? `assets-src/${id}/inhalt/animations.json` : `content3d/characters/${id}/animations.json`),
     byHand: path.join(root, `assets-src/${id}/anpassung.json`),
     drawing: path.join(ROOT, `../demo/characters/${id}/character.svg`),
   };
 }
 
-function measure(data, { delivered, glb, profile, animations, byHand, drawing }, { bytes }) {
+function measure(data, { delivered, glb, fineSource, fineGlb, profile, animations, byHand, drawing }, { bytes }) {
   const promised = delivered ? promisedClips(readProfile(bytes(profile))) : undefined, svg = data.silhouette ? bytes(drawing).toString("utf8") : "";
-  return checkFigure(bytes(glb), data, toJson(bytes(animations)), { delivered, promised, changes: readChanges(bytes(byHand)), svg });
+  // Ohne Quelle ist eine feine GLB übrig geblieben und zählt nicht
+  return checkVersions({ normal: bytes(glb), fine: bytes(fineSource) && bytes(fineGlb) }, data, toJson(bytes(animations)), { delivered, promised, changes: readChanges(bytes(byHand)), svg });
 }
 
 async function checkOne(root, file, { sources, store }) {
@@ -44,15 +47,24 @@ async function checkOne(root, file, { sources, store }) {
   if (!sources.bytes(files.glb)) return { errors: stale, warnings: named(["Asset ist noch nicht gebaut"]) };
   // Fehlen die Kerndaten einer gelieferten Figur, hat figure.import-stale das schon gemeldet.
   if (delivered && !sources.bytes(files.animations)) return { errors: stale, warnings: [] };
+  const fine = Boolean(sources.bytes(files.fineSource)), unbuilt = fine && !sources.bytes(files.fineGlb) ? named(["feine Fassung ist noch nicht gebaut"]) : [];
   const found = await remembered({ kind: "figuren", id, code: CODE, data: Object.values(files), sources, store }, () => measure(data, { delivered, ...files }, sources));
-  return { errors: [...stale, ...named(found.errors)], warnings: named(found.warnings), info: `${id}: ${found.unchanged ? "unverändert, " : ""}${found.info}` };
+  return { errors: [...stale, ...named(found.errors)], warnings: [...unbuilt, ...named(found.warnings)], single: fine ? [] : [id], info: `${id}: ${found.unchanged ? "unverändert, " : ""}${found.info}` };
+}
+
+/** Ordner `<id>-fein`, zu denen es keine Figur gibt. Die Endung ist vergeben, auch für andere Assets. */
+function orphans(root) {
+  const dir = path.join(root, "assets-src"), ids = fs.existsSync(dir) ? fs.readdirSync(dir).map(normalOf).filter(Boolean) : [];
+  return ids.filter((id) => !fs.existsSync(path.join(root, `world3d/figuren/${id}.json`))).map((id) => `figure.fine-mismatch: assets-src/${fineOf(id)}: Eine Figur „${id}“ gibt es nicht`);
 }
 
 export default {
   name: "figuren", order: 60,
   async run({ root, store = openStore() }) {
-    const dir = path.join(root, "world3d/figuren"), sources = openSources(), found = [{ errors: stockErrors({ [LOOK]: toJson(sources.bytes(path.join(root, LOOK))) }), warnings: [] }];
+    const dir = path.join(root, "world3d/figuren"), sources = openSources(), found = [{ errors: [...stockErrors({ [LOOK]: toJson(sources.bytes(path.join(root, LOOK))) }), ...orphans(root)], warnings: [] }];
     for (const file of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json")) : []) found.push(await checkOne(root, file, { sources, store }));
-    return { errors: found.flatMap((f) => f.errors), warnings: found.flatMap((f) => f.warnings), info: found.flatMap((f) => f.info ?? []).join(" | ") };
+    // Nur zu wissen: Eine Fassung genügt, die normale gilt dann in beiden Einstellungen
+    const single = found.flatMap((f) => f.single ?? []), info = [...found.flatMap((f) => f.info ?? []), ...(single.length ? [`figure.fine-missing: ohne feine Fassung: ${single.join(", ")}`] : [])];
+    return { errors: found.flatMap((f) => f.errors), warnings: found.flatMap((f) => f.warnings), info: info.join(" | ") };
   },
 };

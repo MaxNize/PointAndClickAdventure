@@ -118,7 +118,9 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 | `figure.part-unknown` | `density.ts` der Figur kürzt ein Teil, das es nicht gibt (die Meldung nennt alle), oder für die lächelnden Augen fehlt das Teil mit den leuchtenden Scheiben |
 | `figure.smile-light` | Lächelnde Augen: Das Teil mit den leuchtenden Augen hat keine Punkte, die ganz am Gelenk `eye_l` oder `eye_r` hängen |
 | `figure.smile-tracks` | Lächelnde Augen: Nur eines der Gelenke `smile_l` und `smile_r` ist da, oder einem Clip fehlen Spuren dafür. Das Auge bliebe dort offen (gilt für alle Figuren) |
-| `figure.triangles` | Die gebaute Figur liegt über ihrer Grenze an Dreiecken. Gekürzt wird in ihrer `density.ts` |
+| `figure.triangles` | Die Figur hat mehr Dreiecke, als ihre [Rolle](figur.md#dreiecke-und-rolle) erlaubt. Im neuen Stil bricht damit schon der Bau ab, gekürzt wird dort in `density.ts`, bei Vita in `detail.ts` |
+| `figure.fine-mismatch` | Die [feine Fassung](figur.md#normale-und-feine-fassung) passt nicht zur normalen, oder zu ihr gibt es keine Figur |
+| `figure.fine-missing` | Es gibt nur die normale Fassung. Nur zu wissen, steht bei den Werten und macht nie rot oder gelb |
 
 ## Prüfung: Licht
 

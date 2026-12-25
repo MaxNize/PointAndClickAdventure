@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cognitio-gutta-professor",
+  "role": "wichtig",
   "height": 1.814,
   "maxWidth": 0.56,
   "look": {
