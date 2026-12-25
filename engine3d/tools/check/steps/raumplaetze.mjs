@@ -16,13 +16,16 @@ function compare(which, { made, live, held, glb }, before, free) {
   return out;
 }
 
+/** Ohne Lichtdatei baut ein Raum seine Shader auf der CPU neu auf, aber nie mehr als beim Besuch davor. */
+const rebuilt = (which, { made }, before, free) => (free && made.seat > before.made.seat ? [`${which}: ${made.seat} Aufbauten auf der CPU, eine Runde davor ${before.made.seat}`] : []);
+
 /** Die erste Runde baut auf, was für immer steht. Verglichen wird ab der zweiten: Programme gegen null, Bestand gegen die Runde davor. */
 export function judge(name, rounds, perLap, lit) {
   const out = [], [{ made, full, live }] = rounds;
   for (const [i, round] of rounds.entries()) {
     const which = `${name}, Besuch ${i + 1} (${round.left} → ${round.room})`, free = !lit.includes(round.room);
     if (!round.gone) out.push(`${which}: „${round.left}“ bleibt im Hauptspeicher, jemand hält ihn fest`);
-    if (i >= perLap) out.push(...compare(which, round, i < 2 * perLap ? round : rounds[i - perLap], free));
+    if (i >= perLap) out.push(...compare(which, round, i < 2 * perLap ? round : rounds[i - perLap], free), ...rebuilt(which, round, rounds[i - perLap], free));
   }
   if (!made.programs || !made.seat) out.push(`${name}: Schon der erste Besuch baut nichts, die Zählung sagt nichts`);
   if (!(full.buffers > live.buffers)) out.push(`${name}: Der Raum belegt keine Puffer, die Zählung sagt nichts`);

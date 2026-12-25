@@ -125,6 +125,22 @@ test("FA-E-41: Geht der Raum, geht sein Gegenstand mit, und niemand fragt mehr n
   game.wait(1);
   assert.equal(item.position.x, x);
 });
+test("FA-E-31: Kommt ein freigegebener Raum wieder, hat der Richtige den neuen Gegenstand sofort in der Hand, der alte ist weg", (t) => {
+  const { game, item } = play(t), { stage, actors } = game, see = (id: string) => { stage.setActive(id); stage.show([id]); actors.refresh(); game.step(); };
+  game.begin(flag("da"));
+  game.wait(1);
+  see(STUBE);
+  game.leave(HOF); actors.leave(HOF); stage.remove(HOF);
+  game.begin(flag("gegeben"));
+  game.wait(1);
+  stage.add(HOF, new Map()); actors.enter(HOF, new Map()); game.enter(HOF); game.warmed(HOF);
+  see(HOF);
+  const next = stage.room(HOF).given.get("box")!, at = next.getWorldPosition(item.position.clone()) as Vector3, { x, z } = actors.view("player", HOF)!.root.position;
+  let old = 0;
+  stage.scene.traverse((o) => { if (o === item) old++; });
+  assert.deepEqual([next === item, old, next.visible, Math.hypot(at.x - x, at.z - z) < 0.3], [false, 0, true, true]);
+});
+
 test("FA-E-41: Der Geber streckt ihn mit „offers“ schon hin und zieht ihn zurück, wenn es nicht mehr gilt", (t) => {
   const { game, item, holder } = play(t, { offers: { flag: "reicht" } });
   game.begin(flag("da"));

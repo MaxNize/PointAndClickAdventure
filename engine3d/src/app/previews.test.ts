@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Group, Scene } from "three/webgpu";
 import type { Stage } from "../world/stage.ts";
-import { createWarmup } from "../world/warmup.ts";
+import { warmAll } from "../world/testWarmup.ts";
 import { createPreviews } from "./previews.ts";
 
 test("FA-E-33: Scheitert der spiegelnde Boden beim Vorzeigen eines Raums, stehen danach wieder die alten Räume da, und das Aufwärmen läuft zu Ende", async (t) => {
@@ -14,7 +14,7 @@ test("FA-E-33: Scheitert der spiegelnde Boden beim Vorzeigen eines Raums, stehen
   const floorMirror = () => { if (rooms.get("b")!.group.visible) throw new Error("Boden ohne Umriss"); };
   let refreshed = 0;
   const previews = createPreviews({ stage, refresh: () => { refreshed++; }, draw() { floorMirror(); drawn.push(shown()); } });
-  const warmup = await createWarmup({ stage, order: ["a", "b", "c"], compile: async () => {}, draw() {}, turn: async () => {}, reveal: previews.reveal });
+  const warmup = await warmAll({ stage, order: ["a", "b", "c"], compile: async () => {}, draw() {}, turn: async () => {}, reveal: previews.reveal });
   for (let i = 0; i < 40; i++) { previews.run(); assert.deepEqual(shown(), ["a"]); await new Promise((r) => setTimeout(r, 0)); }
   await warmup.done;
   assert.deepEqual(["b", "c"].map(warmup.ready), [true, true]);

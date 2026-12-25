@@ -1,9 +1,12 @@
 // Cura und Vita im Gefährt: Nichts von ihnen hängt unter dem Rumpf, und sie behalten das Licht ihrer Vorbilder.
+import { createFakeGpu } from "../../../tools/lib/fakeGpu.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { Bone, BufferAttribute, BufferGeometry, Color, Group, Mesh, Skeleton, SkinnedMesh, Vector3 } from "three/webgpu";
+import { Bone, BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshBasicNodeMaterial, Skeleton, SkinnedMesh, Vector3 } from "three/webgpu";
 import { belly, SEATS } from "../../../assets-src/gefaehrt/masse.ts";
+import { keep } from "../../materials/kept.ts";
+import { holdGeometry } from "../../world/freeRoom.ts";
 import { EDGE, EDGES, seat } from "./seated.ts";
 
 /** Knochen einer Figur von 1,5 m, dazu ein Netz mit den Angaben, die das Figurenlicht liest */
@@ -87,4 +90,24 @@ test("FA-E-40: Im Gefährt ist der Lichtsaum schmal, warm und dunkler als der Hi
   assert.equal(edge("gesicht"), EDGES.gesicht); assert.equal(edge("haar"), EDGES.haar); assert.equal(edge("stoff-leuchtend-dunkel"), EDGE);
   assert.equal(mesh.userData.figure.edge, undefined);
   assert.deepEqual([own.getObjectByName("stoff-leuchtend-dunkel")!.visible, own.getObjectByName("gesicht")!.visible, band.visible], [false, true, true]);
+});
+
+test("FA-E-31: Geht der Vorplatz samt den Sitzenden, behält ihr Vorbild seine Ecken auf der Grafikkarte", async () => {
+  const gpu = await createFakeGpu(), figure = new Group(), place = new Group(), bones = ["chest", "umhang_1"].map((name) => { const b = new Bone(); b.name = name; figure.add(b); return b; }), g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array(18), 3));
+  g.setAttribute("skinIndex", new BufferAttribute(new Uint16Array([0, 0, 0, 1, 1, 1].flatMap((b) => [b, 0, 0, 0])), 4));
+  g.setAttribute("skinWeight", new BufferAttribute(new Float32Array([0, 1, 2, 3, 4, 5].flatMap(() => [1, 0, 0, 0])), 4));
+  g.setIndex([0, 1, 2, 3, 4, 5]);
+  const mesh = new SkinnedMesh(g, keep(new MeshBasicNodeMaterial()));
+  figure.add(mesh); mesh.bind(new Skeleton(bones)); holdGeometry(figure);
+  mesh.frustumCulled = false;
+  gpu.scene.add(figure, place);
+  gpu.draw();
+  const alone = gpu.live.buffers, seated = seat(figure, place, 14);
+  gpu.draw();
+  assert.ok(gpu.live.buffers > alone, "eigene Dreiecke");
+  seated.dispose();
+  assert.equal(gpu.live.buffers, alone);
+  gpu.draw();
+  assert.equal(gpu.live.buffers, alone);
 });

@@ -5,6 +5,7 @@ import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
 import type { Game } from "./app/startGame.ts";
 import { bindHold } from "./input/bindHold.ts";
 import { bindInput } from "./input/bindInput.ts";
+import { DoorNotice } from "./ui/DoorNotice.tsx";
 import { createDismissed } from "./input/dismissed.ts";
 import { sequenceHold } from "./input/sequence.ts";
 import type { SpeechScene } from "./ui/bindSpeech3D.ts";
@@ -79,6 +80,7 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
           <Help host={host} note={note} started={started} />
           <PerformanceMeter game={game} />
           <GraphicsMenu game={game} />
+          <DoorNotice game={game} />
           <EndCard3D runtime={runtime} />
         </>
       )}

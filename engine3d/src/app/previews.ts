@@ -1,6 +1,7 @@
 // Zeigt Räume, die das Aufwärmen fertig übersetzt hat, für ein Bild durch die volle Bildkette, damit auch Effekte, Schatten und der
 // spiegelnde Boden ihre Programme bauen. Das Spiel übermalt das Bild sofort.
 import type { Stage } from "../world/stage.ts";
+import { timed } from "../world/steps.ts";
 
 type Wish = { room: string; done(): void; fail(e: unknown): void };
 export type Previews = {
@@ -20,6 +21,6 @@ export function createPreviews({ stage, refresh, draw }: { stage: Pick<Stage, "r
   };
   return {
     reveal: (room) => new Promise((done, fail) => wishes.push({ room, done, fail })),
-    run() { for (const { room, done, fail } of wishes.splice(0)) try { preview(room); done(); } catch (e) { fail(e); } },
+    run() { for (const { room, done, fail } of wishes.splice(0)) try { timed(`${room}: zeigen`, () => preview(room)); done(); } catch (e) { fail(e); } },
   };
 }

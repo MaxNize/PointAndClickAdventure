@@ -1,5 +1,5 @@
 // Das Spiel wie in src/app/startGame.ts, nur steht immer bloß ein Raum: Der nächste kommt mit allen Paketen, Figuren, Licht und
-// Dateien, die Spielfigur geht hinüber, und der alte geht ganz. Im Spiel selbst löst das noch niemand aus.
+// Dateien, die Spielfigur geht hinüber, und der alte geht ganz. Im Spiel regelt das src/app/rooms.ts, hier geht es Schritt für Schritt.
 import { PerspectiveCamera, Scene, type Mesh, type Object3D } from "three/webgpu";
 import built, { lights } from "virtual:built-assets";
 import { createEventBus } from "@engine/core/runtime/events.ts";
@@ -89,8 +89,8 @@ export async function createRoomGame({ first, forceWebGL, keep = true }: { first
     draw();
   };
   const run = async (count: number) => { for (let i = 0; i < count; i++) { frame(); await nextTick(); } };
-  const warmup = createWarmup({ stage, order: [first], ...pass, warmed: features.warmed, turn: nextTick, reveal: previews.reveal });
-  await (await warmup).done;
+  const warmup = createWarmup({ stage, first, ...pass, warmed: features.warmed, reveal: previews.reveal });
+  await (await warmup).finish(nextTick);
   window.dispatchEvent(new Event("pointerdown")); // ab hier darf es klingen
   await run(20);
 

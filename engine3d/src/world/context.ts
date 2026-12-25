@@ -79,8 +79,10 @@ export type Feature = (ctx: WorldContext) => {
    * Der Raum steht. Einmal je Raum, auch für die vom Start, und wieder, wenn er zurückkommt, dann mit einem neuen `StageRoom`.
    * Alles, was an seinen Netzen und Knoten hängt, gehört hierher und nicht in den Start des Pakets. Lage und Maße eines Raums,
    * der gerade nicht steht, gibt `stage.plan(id)`. Ohne Ergebnis hat das Paket in diesem Raum nichts zu tun.
+   * Dauert der Aufbau länger als ein paar Millisekunden, gibt ein Generator nach jedem Stück dessen Namen her, dazwischen laufen
+   * Bilder. Er räumt selbst auf, wenn er wirft oder abgebrochen wird (undoable.ts).
    */
-  room?(room: StageRoom): RoomPart | undefined;
+  room?(room: StageRoom): RoomPart | Generator<string, RoomPart> | undefined;
   /** Einmal je Bild, nach den `update` der Räume dieses Pakets */
   update?(t: FrameTime): void;
   /** Alle Programme des Raums stehen, gezeigt wird er erst nach dieser Arbeit (warmup.ts). */

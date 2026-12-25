@@ -28,6 +28,8 @@ export type GameOptions = {
   title: boolean;
   /** Startraum statt game.json, mit `flags` und `items`. Der Raum beginnt dann in Ruhe, `onEnter` läuft nicht. */
   room?: string;
+  /** `raeume=<n>`: höchstens so viele Räume im Speicher, auch Nachbarn gehen. Nur für Tests */
+  rooms?: number;
   /** `licht=alt`: ohne gebackenes Licht, für Vergleichsbilder bis zum Ende des Lichtpakets */
   oldLight: boolean;
   /** `figur`: wen man spielt (Demo: lio, vita), geht vor dem Speicher und wird nicht gespeichert */
@@ -45,6 +47,12 @@ export type GameOptions = {
 };
 
 const list = (v: string | null) => (v ?? "").split(",").filter(Boolean);
+
+function readRooms(rooms: string | null): { rooms?: number } {
+  if (rooms === null) return {};
+  if (!/^([2-9]|[1-9]\d+)$/.test(rooms)) throw new Error(`Unbekannte raeume „${rooms}“. Erwartet eine Zahl ab 2, denn bei einer Türfahrt sind zwei zu sehen`);
+  return { rooms: Number(rooms) };
+}
 
 export function readGameOptions(search: string): GameOptions {
   const q = new URLSearchParams(search), backend = q.get("backend") ?? "webgpu", room = q.get("room");
@@ -66,5 +74,5 @@ export function readGameOptions(search: string): GameOptions {
   if (wanted !== null && !stage) throw new Error(`Unbekannte Stufe „${wanted}“. Es gibt: ${STAGES.join(", ")}`);
   const meter = q.get("leistung");
   if (meter !== null && meter !== "0" && meter !== "1") throw new Error(`Unbekannte leistung „${meter}“. Es gibt: 0, 1`);
-  return { ...(meter === null ? {} : { meter: meter === "1" }), ...(figures ? { figures } : {}), ...readPlayerAddress(q), ...(stage ? { stage } : {}), dithering: dither !== "aus", freshShadows: shadows === "immer", ...(patterns === null ? {} : { patterns: readPatterns(patterns) }), ...(antialias ? { antialias } : {}), ...(mood === null ? {} : { mood }), ...(wandel === null ? {} : { change }), graphics: readGraphicsAddress(q), oldLight: light === "alt", oldLiquids: liquids === "alt", forceWebGL: backend === "webgl", ui: q.get("ui") !== "0", title: q.get("ui") !== "0" && !room && q.get("title") !== "0", flags: list(q.get("flags")), items: list(q.get("items")), ...(room ? { room } : {}) };
+  return { ...readRooms(q.get("raeume")), ...(meter === null ? {} : { meter: meter === "1" }), ...(figures ? { figures } : {}), ...readPlayerAddress(q), ...(stage ? { stage } : {}), dithering: dither !== "aus", freshShadows: shadows === "immer", ...(patterns === null ? {} : { patterns: readPatterns(patterns) }), ...(antialias ? { antialias } : {}), ...(mood === null ? {} : { mood }), ...(wandel === null ? {} : { change }), graphics: readGraphicsAddress(q), oldLight: light === "alt", oldLiquids: liquids === "alt", forceWebGL: backend === "webgl", ui: q.get("ui") !== "0", title: q.get("ui") !== "0" && !room && q.get("title") !== "0", flags: list(q.get("flags")), items: list(q.get("items")), ...(room ? { room } : {}) };
 }

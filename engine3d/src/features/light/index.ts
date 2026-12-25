@@ -22,7 +22,7 @@
 import { Color, Vector3, type Mesh, type Object3D } from "three/webgpu";
 import type { Feature } from "../../world/context.ts";
 import { createLeap } from "../../world/leap.ts";
-import { undoable } from "../../world/undoable.ts";
+import { undoableSteps } from "../../world/undoable.ts";
 import { openAir } from "../../render/baked/air.ts";
 import { switchBaked } from "../../render/baked/attach.ts";
 import type { Mixer } from "../../render/baked/mixer.ts";
@@ -71,7 +71,7 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked, held 
   };
   return {
     // Scheitert der Raum mittendrin, darf nichts von ihm stehen bleiben: Figuren- und Türlicht fragten ihn sonst in jedem Bild.
-    room: (room) => undoable((later) => {
+    room: (room) => undoableSteps(function* (later) {
       const raw = litRooms().find((r) => r.room === room.id);
       if (!raw) { greet(); return {}; }
       const { group, drives, node, id } = room, file = baked.get(id);
@@ -85,13 +85,16 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked, held 
       const specs = named([...values.figures, ...values.lights]);
       attached.enter(values);
       lit.set(id, { values, specs, joint: named(values.lights.filter((l) => values.lights.some((o) => partnerOf(o) === l.name))) });
+      yield "Licht: Lampen";
       const bake = file && bakeRoom(renderer, stage, room, file), lamps = attached.rigs.get(id)!.room;
       if (bake) later(() => { probes.drop(bake.room); bake.mixer.dispose(); });
+      yield "Licht: Datei";
       const levels = createLevels(values, drives, { lights: lamps, ...(bake ? { mixer: bake.mixer, layers: file.file.layers } : {}), shown: () => group.visible, seat: (host, before, spec) => attached.seat(id, host, before, spec), move: (host, position, target) => attached.move(id, specs.get(host)!, position, target), night: (now) => node("pivot:himmel")?.traverse((o) => { o.userData.night = now; }) });
       levels.update(0, true);
       bake?.mixer.update();
       // Alles andere nimmt die Messpunkte: Bewegtes und Graukästen je Netz.
       if (bake) { group.traverse((o) => { if ((o as Mesh).isMesh) probes.add(o, { rooms: [bake.room], direct: true }); }); bakedRooms.push(bake.room); later(() => void bakedRooms.splice(bakedRooms.indexOf(bake.room), 1)); later(openAir(bake.room)); }
+      yield "Licht: Messpunkte";
       const carried = createCarried(values, { held: (by, out) => { const place = held.of(id, by.give); return place && group.worldToLocal(lampPlace(by, place, out)); }, level: (spec) => level(id, spec.name), shown: () => group.visible, move: (spec, position, target) => attached.move(id, spec, position, target) });
       const turning = createTurning([values], () => room, attached.aim);
       // Erst leer und mit Stärke 0: So stehen die Materialien schon beim ersten Übersetzen fertig da. Aufgenommen wird der Raum,

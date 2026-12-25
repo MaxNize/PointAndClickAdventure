@@ -89,6 +89,8 @@ function createStudio(game: Game): Studio {
   const carried = () => { const { inventory } = ctx.host.runtime.state; return new Set(items.flatMap((id, i) => ((inventory.get(id) ?? 0) > 0 ? [i] : []))); };
   const calm = createCalm({ phase: () => titleGate.view.phase, wanted: () => carried().size > 0, moving: () => game.transit.active });
   const turn = async () => { do await new Promise(requestAnimationFrame); while (!calm()); };
+  /** Hält nur an, wenn gerade nichts stocken darf */
+  const rest = async () => { if (!calm()) await turn(); };
 
   // In Portionen, jede in einem eigenen Bild: So sind die Programme übersetzt, bevor der erste Gegenstand in der Tasche liegt, und
   // „Eintreten“ reagiert trotzdem sofort (calm.ts). Was schon in der Tasche liegt, kommt zuerst.
@@ -102,11 +104,11 @@ function createStudio(game: Game): Studio {
       waiting.delete(slot);
       await turn();
       showcase.add(slot, assets[slot]!);
-      await showcase.compile(slot, "row");
+      await showcase.compile(slot, "row", rest);
       await turn();
       showcase.drawRow(new Set([slot]), cell, () => 0);
       await turn();
-      await showcase.compile(slot, "large");
+      await showcase.compile(slot, "large", rest);
       await turn();
       showcase.drawLarge(slot, 64, 0, 0, 1);
       loaded.add(slot);
