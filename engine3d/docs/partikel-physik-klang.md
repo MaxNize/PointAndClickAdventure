@@ -45,7 +45,7 @@ In der Werkstatt rechnet Rapier die 54 Zahnräder in der Glaskugel, das Rad, das
 
 ## Klang (`world3d/<raum>/sounds.json`)
 
-Alle Klänge rechnet der Code (`src/features/sound/blocks`), es gibt keine Tondateien. Ein neuer Raum braucht nur eine `sounds.json`. Anhören: `npm run dev`, dann `http://127.0.0.1:5301/klang.html` (Hörproben mit allen Bausteinen).
+Alle Klänge rechnet der Code (`src/features/sound/blocks`), es gibt keine Tondateien. Ein neuer Raum braucht nur eine `sounds.json`. Anhören: `npm run dev`, dann `http://127.0.0.1:5301/klang.html` (Hörproben mit allen Bausteinen). Mit `npm run spiel -- hauptspiel` zeigt sie auch Gänge durch die Räume des Prologs (`page/takes.ts`).
 
 ```json
 { "schemaVersion": 1,
@@ -75,5 +75,7 @@ Alle Klänge rechnet der Code (`src/features/sound/blocks`), es gibt keine Tonda
 - **Offener Durchgang:** Türen mit `open` in `base.json` haben kein `tuer-auf` und `tuer-zu`.
 - **Bewegung und Schlag:** Beginnt ein Geräusch mit einer Bewegung, steckt die Verzögerung im Baustein (`schalter-schlag`: 0,33 s, `schachtklappe`: Riegel bei 0 s, Klappe bei 0,34 s). `rooms.test.ts` vergleicht mit den Federn und Takten der Assets.
 - **Klang aus einer Szene:** Kameraszenen eines Spiels stellen Dauerklänge ein und rufen einzelne Geräusche über `soundBoard` (`src/features/sound/board.ts`): `lead` für Anteile je Dauerklang und den Ort des Hörers, `play` für ein Geräusch, `hush` nach einem Sprung. Baustein und Lautstärke stehen auch hier in `sounds.json`. Schlüssel mit der Vorsilbe `szene-` gehören allein der Szene, ein solcher Dauerklang schweigt ohne sie.
-- **Pegel:** `npm run check -- klang` mischt jeden Raum im `OfflineAudioContext`, alles gleichzeitig. Bei Lautstärke 0,7 darf die Begrenzung nicht eingreifen.
+- **Tageszeit:** Je Tageszeit ein Eintrag unter `signals` in `sounds.json`, der alles anschaltet, was nur dann klingt (`klang-tag`, `klang-abend` im Korridor). Was kein Drive nennt, klingt immer.
+- **Aufnahme als Datei:** `node tools/shots/hoerproben.mjs <ordner>` schreibt die Gänge als WAV, mit Orten, Weg und Nachhall wie im Spiel, und nennt Mittelwert und Spitze.
+- **Pegel:** `npm run check -- klang` mischt jeden Raum beider Spiele im `OfflineAudioContext`, alles gleichzeitig. Bei Lautstärke 0,7 darf die Begrenzung nicht eingreifen.
 - **Bedienung:** `ctx.settings.set({ muted, volume, music })`, `volume` von 0 bis 1. Alle drei bleiben über einen Neustart erhalten. Vor dem ersten Klick gibt es keinen Ton.
