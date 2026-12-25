@@ -56,7 +56,7 @@ Werte in `#rrggbb`. Neue Farben nur nach Absprache mit Creative.
 | Hauptkante | `#d98a62` | 1,6 |
 | Nebenkante | `#b5665a` | 1,3 |
 
-Die Kante liegt als `stroke` auf der Fläche, mit `stroke-linejoin="round"`. Figuren bekommen keine Lichtkante, nur einen Umriss in Figurfarbe.
+Die Kante liegt als `stroke` auf der Fläche, mit `stroke-linejoin="round"`. Gezeichnete Figuren (SVG) bekommen keine Lichtkante, nur einen Umriss in Figurfarbe. In 3D haben sie einen feinen Lichtrand, siehe [Farbwelten](#farbwelten-der-kapitel).
 
 ### Leuchtfarben (Spielrelevantes)
 
