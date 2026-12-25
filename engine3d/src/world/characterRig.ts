@@ -16,7 +16,7 @@ export const figureSchema = z.strictObject({
   /** Danach richtet sich, wie viele Dreiecke sie haben darf (assets-src/kit/figur/limits.ts). Ohne Angabe `neben` */ role: z.enum(ROLES).optional(),
   /** Höhe mit Haar oder Mütze und größte Breite in Ruhe, in Metern. */ height: z.number().positive(), maxWidth: z.number().positive(),
   look: z.strictObject({ /** Grenzen in Grad. */ yaw: z.number(), pitch: z.number(), /** Zeit bis zum Ziel in Sekunden. */ seconds: z.number().positive(), share: z.record(z.string(), part) }),
-  chains: z.array(z.strictObject({ name: z.string(), stiff: range, damping: z.number().min(0), air: z.number().min(0), weight: part, margin: z.number().min(0), rings: z.array(z.array(z.number().int())).optional(), seams: z.array(z.tuple([z.number().int(), z.number().int(), z.number().int()])).optional() })),
+  chains: z.array(z.strictObject({ name: z.string(), stiff: range, damping: z.number().min(0), air: z.number().min(0), weight: part, margin: z.number().min(0), bend: z.number().positive().max(90).optional(), rings: z.array(z.array(z.number().int())).optional(), seams: z.array(z.tuple([z.number().int(), z.number().int(), z.number().int()])).optional() })),
   capsules: z.array(z.strictObject({ from: z.string(), to: z.string(), radius: z.number().positive(), offset: z.tuple([z.number(), z.number(), z.number()]).optional(), only: z.string().optional() })),
   /** Mit dieser Hand greift sie: `reach`, Handfläche `anchor:griff-<seite>`. `l` liegt bei −X. */ reach: z.enum(["l", "r"]).default("r"),
   /** Seelenfarbe und wann Vita die Figur wie gut kennt (nightLook.ts) */ acquaintance: acquaintanceSchema.optional(),

@@ -6,12 +6,15 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import type { Mesh, SkinnedMesh } from "three";
-import { loadFigure } from "../../../tools/check/figure.ts";
+import { loadFigure, trianglesOf } from "../../../tools/check/figure.ts";
+import { pairErrors } from "../../../tools/check/figurePair.ts";
+import { finer, type TestGlb } from "../../../tools/check/testFine.ts";
 import { buildAsset } from "../export.ts";
-import { CHANGES_FILE, readAdopted, type Changes, type Delivery } from "./delivery.ts";
+import { withMop } from "../../domus-lignum-hausmeister/mopp.ts";
+import { CHANGES_FILE, fineFile, readAdopted, readDelivery, sha256, type Changes, type Delivery } from "./delivery.ts";
 import type { Extension } from "./extend.ts";
-import { defineFigure, NEEDED, planFigure } from "./figure.ts";
-import type { Source } from "./read.ts";
+import { defineFigure, NEEDED, planFigure, planFine } from "./figure.ts";
+import { readFigure, type Source } from "./read.ts";
 import { netsOf, roleOf } from "./roles.ts";
 import { piecesOf } from "./hairUv.ts";
 import { withUv } from "./uv.ts";
@@ -140,4 +143,59 @@ test("FA-E-35: Eine Erweiterung ergänzt, was geliefert wurde, und darf nichts d
   await assert.rejects(plan((s) => ({ source: { ...s, clips: [...s.clips, s.clips.find((c) => c.name === "talk")!] } })), /figure\.extend-lost: .*Clip talk \(doppelt\)/);
   await assert.rejects(plan(() => ({ materials: { reisig: { color: "#ffffff" } } })), /figure\.extend-lost: .*Angaben zu reisig/);
   assert.equal((await plan((s) => ({ source: recut(s, "talk", bent), moves: ["head.quaternion"] }))).source.clips.length, (await planFigure(delivery, changes)).source.clips.length);
+});
+
+/** Normale und feine Fassung derselben Lieferung, wie der Bau sie plant */
+async function versions(id: string, change?: (json: TestGlb) => void, turned = false) {
+  const { delivery, changes } = read(id), extend = id === "domus-lignum-hausmeister" ? withMop : undefined, normal = await planFigure({ ...delivery, fine: finer(delivery.glb, { turned, ...(change ? { change } : {}) }) }, changes, extend);
+  return { normal, fine: () => planFine(normal, extend) };
+}
+const PERSON = "unbekannte-person";
+
+for (const id of [PERSON, "domus-lignum-hausmeister"]) test(`FA-DEV-29: ${id}: die feine Fassung hat mehr Dreiecke und die Bewegungen der normalen, auch wenn ihre GLB keine hat und alles anders ordnet`, async () => {
+  const { normal, fine } = await versions(id, (json) => {
+    delete json.animations;
+    json.meshes.reverse(); for (const node of json.nodes as { mesh?: number }[]) if (node.mesh !== undefined) node.mesh = json.meshes.length - 1 - node.mesh;
+  }), planned = await fine();
+  assert.deepEqual(planned.source.clips, normal.source.clips);
+  assert.deepEqual([planned.gait, planned.lifts, planned.nets.map((n) => n.name)], [normal.gait, normal.lifts, normal.nets.map((n) => n.name)]);
+  const [def, other] = [defineFigure(normal), defineFigure(planned)], [a, b] = [await loadFigure((await buildAsset(def)).glb), await loadFigure((await buildAsset(other)).glb)];
+  assert.deepEqual([def.id, other.id], [id, `${id}-fein`]);
+  assert.ok(trianglesOf(b) > 1.8 * trianglesOf(a), `${trianglesOf(b)} statt ${trianglesOf(a)}`);
+  assert.deepEqual(pairErrors(a, b), []);
+});
+
+test("FA-DEV-29: Andere Reihenfolge der Gelenke stört nicht, jeder Punkt folgt weiter seinem Gelenk", async () => {
+  const { normal, fine } = await versions(PERSON, undefined, true), planned = await fine();
+  assert.notEqual((await readFigure(normal.delivery.fine!)).bones[0]!.name, normal.source.bones[0]!.name);
+  assert.deepEqual(planned.source.bones.map((b) => b.name), normal.source.bones.map((b) => b.name));
+  // Die geteilten Dreiecke bringen Punkte am Ende dazu, die ersten sind die der normalen
+  for (const [name, { joint }] of normal.source.parts) assert.deepEqual(planned.source.parts.get(name)!.joint.subarray(0, joint.length), joint, name);
+});
+
+test("FA-DEV-29: Was sich nicht verbinden lässt, meldet schon der Import: Gelenk, Ruhelage, Material, Skelett ohne Bindehaltung", async () => {
+  const node = (json: TestGlb, name: string) => json.nodes.find((n) => n.name === name)!, says = async (change: (json: TestGlb) => void, text: RegExp) => assert.rejects((await versions(PERSON, change)).fine(), text);
+  await says((json) => { node(json, "jaw").name = "kiefer"; }, /^Error: figure\.fine-mismatch: feine Fassung: Gelenk jaw fehlt; Gelenk kiefer gibt es nur hier$/);
+  await says((json) => { json.materials.find((m) => m.name === "haar")!.name = "haare"; }, /^Error: figure\.fine-mismatch: feine Fassung: Material haar fehlt; Material haare gibt es nur hier$/);
+  await says((json) => { const at = json.nodes.indexOf(node(json, "jaw")), head = node(json, "head"); head.children = head.children!.filter((c) => c !== at); (node(json, "neck").children ??= []).push(at); }, /feine Fassung: Gelenk jaw hängt an „neck“ statt an „head“/);
+  await says((json) => { node(json, "jaw").translation![1]! += 0.0002; }, /^Error: figure\.fine-mismatch: feine Fassung: Gelenk jaw liegt in Ruhe 0\.2 mm daneben$/);
+  await says((json) => { for (const n of json.nodes) if (/^middle/.test(n.name)) n.name = `x${n.name}`; }, /; und \d+ weitere$/);
+  // Innerhalb der Toleranz, aber nicht mehr die Bindehaltung: Das ist ein Fehler der Fassung selbst
+  await says((json) => { for (const n of json.nodes) if (n.name === "neck" || n.name === "head" || n.name === "chest") n.translation![0]! += 0.00009; }, /^Error: figure\.skin-mismatch: feine Fassung: Gelenk \S+ steht in Ruhe nicht in der Bindehaltung$/);
+});
+
+test("FA-DEV-29: Die Endung -fein ist vergeben, und die feine Datei muss zu ihrer Summe passen", async () => {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "figur-")), url = pathToFileURL(`${copy}/`), origin = path.join(copy, "quelle/HERKUNFT.md"), glb = path.join(copy, "quelle", fineFile(PERSON));
+  try {
+    fs.cpSync(folder(PERSON), copy, { recursive: true });
+    assert.throws(() => readAdopted(PERSON, url, "fein"), /figure\.source-missing: .*unbekannte-person-fein\.glb/);
+    const bytes = finer(read(PERSON).delivery.glb);
+    fs.writeFileSync(glb, bytes);
+    assert.throws(() => readAdopted(PERSON, url, "fein"), /figure\.source-changed: .*unbekannte-person-fein\.glb/);
+    fs.appendFileSync(origin, `| \`${fineFile(PERSON)}\` | \`${sha256(bytes)}\` |\n`);
+    assert.ok(readAdopted(PERSON, url, "fein").delivery.fine);
+    assert.equal(readAdopted(PERSON, url).delivery.fine, undefined);
+    const files = Object.fromEntries(fs.readdirSync(path.join(copy, "quelle")).map((n) => [n.replace(PERSON, "person-fein"), fs.readFileSync(path.join(copy, "quelle", n))]));
+    assert.throws(() => readDelivery("person-fein", files), /figure\.source-invalid: „person-fein“ geht nicht als id\. Die Endung „-fein“ gehört der feinen Fassung einer Figur/);
+  } finally { fs.rmSync(copy, { recursive: true, force: true }); }
 });

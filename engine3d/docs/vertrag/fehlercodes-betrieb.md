@@ -8,8 +8,8 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 |---|---|
 | `gear.spec`, `gear.bore`, `gear.hub`, `gear.helix`, `gear.face`, `gear.axes`, `gear.undercut`, `gear.pointed`, `gear.mismatch`, `gear.interference`, `gear.contact` | Diese Zahnräder kann es so nicht geben. Der Text nennt den Ausweg |
 | `belt.overlap` | Zwei Riemenscheiben berühren sich |
-| `figure.source-missing`, `figure.source-invalid`, `figure.source-changed` | Datei einer gelieferten Figur fehlt, liegt in der ZIP-Datei zweimal, passt nicht zum Schema oder nicht zur Summe in `HERKUNFT.md`, oder die GLB verweist auf andere Dateien |
-| `figure.own-asset` | Unter dieser `id` gibt es schon ein eigenes Asset. `npm run figur` überschreibt es nicht |
+| `figure.source-missing`, `figure.source-invalid`, `figure.source-changed` | Datei einer gelieferten Figur fehlt (auch eine feine Fassung, die das Projekt schon hat), liegt in der ZIP-Datei zweimal, passt nicht zum Schema oder nicht zur Summe in `HERKUNFT.md`, oder die GLB verweist auf andere Dateien |
+| `figure.own-asset` | Unter dieser `id` gibt es schon ein eigenes Asset, oder die feine Fassung dazu ist selbst gebaut. `npm run figur` überschreibt und entfernt es nicht |
 | `figure.role-missing` | In `density.ts` einer Figur im neuen Stil fehlt die [Rolle](figur.md#dreiecke-und-rolle), oder es gibt sie nicht. Steht dort noch `limit`: [Umstieg](../figuren-neuer-stil.md#umstieg-von-der-alten-vorlage) |
 | `figure.role-unknown`, `figure.part-twice`, `figure.skin-mismatch` | Material ohne Angaben oder Farbe, ein Material an zwei Netzen, oder Gelenke passen nicht |
 | `figure.override-unused`, `figure.prop-lift` | `anpassung.json` oder die Liste der Clips mit lächelnden Augen (`smileClips`) nennt etwas, das es nicht gibt oder das nichts bewirkt, oder eine Requisite lässt sich nicht so weit anheben |

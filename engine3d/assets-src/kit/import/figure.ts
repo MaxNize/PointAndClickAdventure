@@ -1,12 +1,14 @@
 // Eine gelieferte Figur als Asset. `assets-src/<id>/index.ts` besteht nur aus dieser Zeile:
 //   export default await importedFigure("<id>");
-// Eigene Clips und Teile kommen über `extend` dazu.
+// Eigene Clips und Teile kommen über `extend` dazu. Die feine Fassung in `assets-src/<id>-fein/` entsteht mit `fine: true`.
 // Anleitung: docs/figuren-import.md.
+import { fineOf, type Detail } from "../figur/limits.ts";
 import { defineAsset, type AssetDef } from "../index.ts";
 import { assemble } from "./assemble.ts";
 import { addAnchors, bindFigure, type OwnAnchor } from "./bind.ts";
-import { readAdopted, type Changes, type Delivery } from "./delivery.ts";
+import { fineFile, readAdopted, type Changes, type Delivery } from "./delivery.ts";
 import { extended, type Extend } from "./extend.ts";
+import { readFine } from "./fine.ts";
 import { searchGait, type Gait } from "./gaitSearch.ts";
 import { occlusion } from "./occlusion.ts";
 import { liftProps, type Lift } from "./props.ts";
@@ -45,7 +47,7 @@ function sizeOf(source: Source): [number, number, number] {
   return high.map((v, k) => v - low[k]) as [number, number, number];
 }
 
-export type Imported = { source: Source; /** Dieselbe Figur ohne die eigenen Clips und Teile aus `extend` */ delivered: Source; nets: ImportedNet[]; delivery: Delivery; changes: Changes; /** Fehlt, wenn die Figur nicht geht */ gait?: Gait; /** Angehobene Requisiten */ lifts: Lift[]; /** Eigene Anker aus `extend` */ anchors: readonly OwnAnchor[] };
+export type Imported = { /** Welche Fassung der Figur */ detail: Detail; source: Source; /** Dieselbe Figur ohne die eigenen Clips und Teile aus `extend` */ delivered: Source; nets: ImportedNet[]; delivery: Delivery; changes: Changes; /** Fehlt, wenn die Figur nicht geht */ gait?: Gait; /** Angehobene Requisiten */ lifts: Lift[]; /** Eigene Anker aus `extend` */ anchors: readonly OwnAnchor[] };
 
 /** Gang mit stehenden Füßen, alle anderen Clips bleiben die der Lieferung. */
 function plantFeet(source: Source, { gait }: Changes): { source: Source; gait?: Gait } {
@@ -60,16 +62,28 @@ export async function planFigure(delivery: Delivery, changes: Changes, extend?: 
   checkSkeleton(read, delivery);
   const { source: planted, gait } = plantFeet(read, changes), { source: lifted, lifts } = liftProps(planted, changes), { source, materials, anchors } = extended(lifted, extend, delivery.materials);
   const nets = netsOf(rolesOf(source, { materials: { ...delivery.materials, ...materials } }, changes));
-  return { source, delivered: lifted, gait, lifts, nets, delivery, changes, anchors };
+  return { detail: "normal", source, delivered: lifted, gait, lifts, nets, delivery, changes, anchors };
+}
+
+/**
+ * Die feine Fassung zu einer geplanten normalen. Aus ihrer GLB kommen nur die Teile. Skelett, Bewegungen, Gang und angehobene
+ * Requisiten sind die der normalen, auch wenn ihre eigenen Clips anders sind oder fehlen.
+ */
+export async function planFine(normal: Imported, extend?: Extend): Promise<Imported> {
+  const { delivery, changes } = normal, glb = delivery.fine ?? fail("figure.source-missing", `${delivery.id}: es fehlt ${fineFile(delivery.id)}`);
+  // Noch einmal lesen: Am Skelett der normalen hängen schon ihre eigenen Teile und Anker
+  const own = await readFigure(delivery.glb), parts = await readFine(glb, own, (fine) => checkSkeleton(fine, delivery)), lifted: Source = { ...own, parts, clips: normal.delivered.clips };
+  const { source, materials, anchors } = extended(lifted, extend, delivery.materials), nets = netsOf(rolesOf(source, { materials: { ...delivery.materials, ...materials } }, changes));
+  return { ...normal, detail: "fein", source: { ...source, clips: normal.source.clips }, delivered: lifted, nets, anchors };
 }
 
 /** Die Figur, wie sie ohne `extend` wäre: Daraus kommen die Kerndaten und der Vergleich mit der alten Lieferung. */
 export const asDelivered = (plan: Imported): Imported => ({ ...plan, source: plan.delivered });
 
-export function defineFigure({ source, nets, delivery, anchors }: Imported): AssetDef {
+export function defineFigure({ detail, source, nets, delivery, anchors }: Imported): AssetDef {
   const roles = new Map(nets.flatMap((net) => net.parts.map((name) => [name, net as Role]))), height = delivery.figure.height as number;
   return defineAsset({
-    id: delivery.id,
+    id: detail === "fein" ? fineOf(delivery.id) : delivery.id,
     // Maß und Dreiecke der Quelle: Kommt beim Bau etwas anderes heraus, ist unterwegs etwas verloren gegangen
     budget: { triangles: [...source.parts.values()].reduce((s, p) => s + p.index.length / 3, 0), size: sizeOf(source), tolerance: 0.002 },
     build(kit) {
@@ -84,7 +98,7 @@ export function defineFigure({ source, nets, delivery, anchors }: Imported): Ass
   });
 }
 
-export async function importedFigure(id: string, { extend }: { extend?: Extend } = {}): Promise<AssetDef> {
-  const { delivery, changes } = readAdopted(id, new URL(`../../${id}/`, import.meta.url));
-  return defineFigure(await planFigure(delivery, changes, extend));
+export async function importedFigure(id: string, { extend, fine = false }: { extend?: Extend; fine?: boolean } = {}): Promise<AssetDef> {
+  const { delivery, changes } = readAdopted(id, new URL(`../../${id}/`, import.meta.url), fine ? "fein" : "normal"), normal = await planFigure(delivery, changes, extend);
+  return defineFigure(fine ? await planFine(normal, extend) : normal);
 }
