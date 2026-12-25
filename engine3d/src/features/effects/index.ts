@@ -5,9 +5,10 @@ import { heat } from "../../materials/switches.ts";
 import { usableScale } from "../../render/antialias.ts";
 import { QUALITY, UPSCALE } from "../../render/quality.ts";
 import type { Feature } from "../../world/context.ts";
+import type { StageRoom } from "../../world/stage.ts";
 import { createFlashes } from "./flashes.ts";
 import { createGlowPass } from "./overlay.ts";
-import { createRoomEffects } from "./roomEffects.ts";
+import { createRoomEffects, type RoomEffects } from "./roomEffects.ts";
 import { createShading, pixelAt } from "./shading.ts";
 
 const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view }) => {
@@ -19,27 +20,34 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
   const flickers = () => graphics.values.heat && !calmMotion();
   // Wie viele Teilchen es gibt, steckt in den Netzen. Mit der Voreinstellung wechselt es, dann entstehen sie neu.
   let built = graphics.values.base;
-  const build = () => [...stage.rooms.values()].map((room) => createRoomEffects({ stage, room, shading, flashes, amount: QUALITY[built].particles, wanted: (e) => !only || only.includes(e), allowed: (e) => e !== "heat" || flickers() }));
-  let rooms = build();
-  pass.scene.add(...rooms.map((r) => r.root));
+  const rooms = new Map<StageRoom, RoomEffects>();
+  const build = (room: StageRoom) => {
+    const made = createRoomEffects({ stage, room, shading, flashes, amount: QUALITY[built].particles, wanted: (e) => !only || only.includes(e), allowed: (e) => e !== "heat" || flickers() });
+    rooms.set(room, made);
+    pass.scene.add(made.root);
+    flashes.ensure();
+  };
+  const drop = (room: StageRoom) => {
+    const made = rooms.get(room);
+    made?.dispose(); made?.root.removeFromParent();
+    rooms.delete(room);
+    flashes.drop(room.id);
+  };
   const off = graphics.subscribe(() => {
     if (graphics.values.base === built) return;
     built = graphics.values.base;
-    for (const r of rooms) { r.dispose(); r.root.removeFromParent(); }
-    flashes.reuse();
-    rooms = build();
-    pass.scene.add(...rooms.map((r) => r.root));
+    for (const room of [...rooms.keys()]) { drop(room); build(room); }
   });
-  flashes.ensure();
   return {
+    room(room) { build(room); return { dispose() { drop(room); } }; },
     update({ time }) {
       // Springt die Zeit (Pause, Test), hat sich nichts bewegt.
       shading.before.value = Math.abs(time - shading.time.value) < 0.2 ? shading.time.value : time;
       shading.time.value = time;
       camera.updateMatrixWorld();
       let busy = false;
-      for (const r of rooms) busy = r.update(time) || busy;
-      heat.shown = rooms.some((r) => r.heat);
+      for (const r of rooms.values()) busy = r.update(time) || busy;
+      heat.shown = [...rooms.values()].some((r) => r.heat);
       flashes.update();
       renderer.getDrawingBufferSize(pass.size).multiplyScalar(renderScale());
       shading.pixel.value = pixelAt(camera.fov, pass.size);
@@ -47,7 +55,6 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
     },
     dispose() {
       off();
-      for (const r of rooms) r.dispose();
       flashes.dispose();
       pass.dispose();
     },

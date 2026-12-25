@@ -22,17 +22,18 @@ const EAR = 0.45, HEAD = 1.5;
 const sound: Feature = (ctx) => {
   const { stage, settings, events, host } = ctx, { runtime } = host;
   const bank = createBank(), floorAt = createFloorFinder();
-  const rooms = new Map<string, RoomState>([...stage.rooms.values()].map((room) => [room.id, {
-    room, cues: planRoom(room.world), voices: new Map(), turns: new Map(), on: new Map(), hall: false,
-  }]));
+  const rooms = new Map<string, RoomState>(), waiting: RoomState[] = [];
   let mixer: Mixer | undefined, fresh = true, count = 0;
   /** In diesem Bild wurde ein Gegenstand abgelehnt, weil die Höchstmenge erreicht ist. */
   let full = false;
 
   // Reihenfolge: erst der Startraum mit seiner Musik, dann die übrigen Räume, deren Musik zuletzt, sie rechnet am längsten.
-  const order = [...rooms.values()].sort((a, b) => Number(b.room === stage.active) - Number(a.room === stage.active));
   const sounds = (r: RoomState) => [...r.cues.floors, ...r.cues.loops, ...r.cues.timed, ...r.cues.switched, ...r.cues.named.values(), ...(r.cues.hall ? [r.cues.hall] : [])];
-  for (const c of [...sounds(order[0]!), ...(order[0]!.cues.music ? [order[0]!.cues.music] : []), ...order.slice(1).flatMap(sounds), ...order.slice(1).flatMap((r) => r.cues.music ?? [])]) void bank.want(c.def.sound);
+  /** Alle, die zugleich kamen. Berechnete Klänge bleiben in der Bank, auch wenn der Raum geht. */
+  const request = () => {
+    const [first, ...rest] = waiting.splice(0).sort((a, b) => Number(b.room === stage.active) - Number(a.room === stage.active));
+    if (first) for (const c of [...sounds(first), ...(first.cues.music ? [first.cues.music] : []), ...rest.flatMap(sounds), ...rest.flatMap((r) => r.cues.music ?? [])]) void bank.want(c.def.sound);
+  };
 
   const hearing = createHearing(stage);
   /** Einmal abspielen. `at` geht vor dem Ort aus sounds.json. */
@@ -114,6 +115,18 @@ const sound: Feature = (ctx) => {
 
   const ear = new Vector3(), look = new Vector3();
   return {
+    room(room) {
+      const state: RoomState = { room, cues: planRoom(room.world), voices: new Map(), turns: new Map(), on: new Map(), hall: false };
+      rooms.set(room.id, state);
+      if (waiting.push(state) === 1) queueMicrotask(request);
+      return {
+        dispose() {
+          for (const voice of state.voices.values()) voice.stop(0);
+          ready?.dropRoom(room.id);
+          rooms.delete(room.id);
+        },
+      };
+    },
     update() {
       const player = ctx.actor(PLAYER)?.root.position;
       if (mixer) {
@@ -122,7 +135,7 @@ const sound: Feature = (ctx) => {
         mixer.setListener(ear, ctx.camera.getWorldDirection(look));
       }
       // Höchstens ein Nachhall je Bild, alle fünf zugleich hielten es rund 100 ms an.
-      if (ready) for (const r of order) {
+      if (ready) for (const r of rooms.values()) {
         const clip = !r.hall && r.cues.hall ? bank.get(r.cues.hall.def.sound)?.[0] : undefined;
         if (clip) { ready.setHall(r.room.id, clip, r.cues.hall!.def.gain); r.hall = true; break; }
       }

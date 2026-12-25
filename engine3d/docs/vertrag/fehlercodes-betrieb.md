@@ -43,7 +43,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `bake.layers-full` | Der Raum hat mehr als 32 Lichtschichten. Schalter zusammenlegen |
 | `render.keep-off` | Eine neue Fassung von three hat ihr Inneres geändert: Räume stocken beim Wiederkommen, sonst läuft alles (`src/render/keepPrograms.ts`) |
 | `light.node-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe oder Hauptlicht fehlt, oder Lampen fielen weg |
-| `effects.unknown`, `effects.node-missing`, `flash.order` | Effekt oder sein Knoten fehlt, oder Blitze sind vertauscht |
+| `effects.unknown`, `effects.node-missing` | Effekt oder sein Knoten fehlt |
 | `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |
 | `sound.block-missing`, `sound.render-failed`, `physics.worker` | Klang oder Physik startet nicht |
 | `items.empty`, `items.draw-failed` | Bild eines Gegenstands lässt sich nicht zeichnen |

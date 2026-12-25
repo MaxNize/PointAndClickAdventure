@@ -2,7 +2,8 @@
 // rechnet in einem eigenen Faden (worker.ts) und nur, solange sich etwas bewegt. Fehlt ein Asset, bleibt dessen Teil aus.
 // `?physics=0` schaltet alles ab.
 import { Euler, type InstancedMesh, Matrix4, type Object3D, Quaternion, Vector3 } from "three/webgpu";
-import type { Feature } from "../../world/context.ts";
+import type { Feature, RoomPart, WorldContext } from "../../world/context.ts";
+import type { StageRoom } from "../../world/stage.ts";
 import { createCrank } from "./crank.ts";
 import { pack, unpack, type FromWorker, type Pose, type ToWorker } from "./messages.ts";
 
@@ -29,11 +30,12 @@ function write(mesh: InstancedMesh, shift: Vector3, poses: readonly Pose[]): voi
 /** Die Hüllkugel gilt für die Ruhelage, ein Ausschlag soll am Bildrand nicht verschwinden. */
 const widen = (mesh: InstancedMesh, by: number) => { mesh.computeBoundingSphere(); mesh.boundingSphere!.radius += by; };
 
-const physics: Feature = ({ stage, events, host }) => {
-  const room = stage.rooms.get(ROOM), spender = room?.asset("spender"), chain = room?.asset("kette");
+/** Der Rechenfaden läuft nur, solange die Werkstatt steht. */
+function startWorkshop({ stage, events, host }: WorldContext, room: StageRoom): RoomPart | undefined {
+  const spender = room.asset("spender"), chain = room.asset("kette");
   const globe = spender && instances(spender.node("part:kugel-raeder")), tray = spender?.node("part:schale-rad");
   const links = chain && instances(chain.node("part:kette-glieder")), hook = chain?.node("pivot:haken");
-  if (!room || new URLSearchParams(location.search).get("physics") === "0" || (!globe && !links)) return { dispose() {} };
+  if (new URLSearchParams(location.search).get("physics") === "0" || (!globe && !links)) return undefined;
 
   const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }), send = (m: ToWorker) => worker.postMessage(m);
   /** `waiting`: eine Antwort steht aus. `busy`: beim letzten Mal bewegte sich etwas, oder gleich wird es. `fresh`: seit dem letzten
@@ -93,5 +95,7 @@ const physics: Feature = ({ stage, events, host }) => {
     },
     dispose() { offs.forEach((off) => off()); worker.terminate(); },
   };
-};
+}
+
+const physics: Feature = (ctx) => ({ room: (room) => (room.id === ROOM ? startWorkshop(ctx, room) : undefined), dispose() {} });
 export default physics;
