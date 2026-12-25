@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "floor": { "polish": 0.8, "wiped": 1, "reflect": "alles" },
   "changes": {
     "putto": { "asset": "brunnen", "to": "gold", "from": ["emit:wunderkerze"], "reach": 0.9, "sec": 3, "backSec": 1.5, "sparks": true }
   },

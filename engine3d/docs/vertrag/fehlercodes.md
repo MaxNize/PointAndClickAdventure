@@ -92,6 +92,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.passage-missing` | Raumwechsel ohne Tür und ohne Eintrag unter `passages` |
 | `room3d.passage-unknown` | Eintrag unter `passages` nennt keinen anderen Raum |
 | `room3d.open-wall` | Wand eines offenen Raums liegt nicht auf einer Kante des Umrisses |
+| `room3d.floor-tiles` | `floor` ohne Wirkung: Die Hülle des Raums fehlt unter `assets` oder hat kein Material `fliese` |
 | `room3d.annex-area` | Fläche des Anbaus überlappt den Raum oder einen anderen Anbau |
 | `room3d.annex-opening` | Öffnung liegt nicht auf Wand und Anbau, oder ihre Höhe passt nicht |
 | `room3d.annex-camera` | Kamera des Anbaus fehlt oder steht außerhalb |

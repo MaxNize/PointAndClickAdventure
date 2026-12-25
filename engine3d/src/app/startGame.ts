@@ -3,7 +3,7 @@ import { Color, PerspectiveCamera, Scene } from "three/webgpu";
 import built, { lights } from "virtual:built-assets";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
-import { createPick, shownHotspots } from "../input/pick.ts";
+import { createPick, createToScreen, shownHotspots } from "../input/pick.ts";
 import { STAGES } from "../materials/night.ts";
 import { setPatterns } from "../materials/patterns.ts";
 import { NEUTRAL } from "../render/grade.ts";
@@ -35,7 +35,9 @@ import { applyGraphics, createCalm } from "./graphicsControl.ts";
 import { browserStorage, createGraphicsStore } from "./graphicsStore.ts";
 import { trackInteractions } from "./interactions.ts";
 import { createContactLight } from "./contactLight.ts";
+import { createFloorMirror } from "./floorMirror.ts";
 import { createLightShafts } from "./lightShafts.ts";
+import { createPreviews } from "./previews.ts";
 import type { GameOptions } from "./options.ts";
 import type { PlayerStore } from "./playerStore.ts";
 import { prepareLight } from "./roomLight.ts";
@@ -91,7 +93,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const viewState: ViewState = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0, sway: NEUTRAL.sway };
   const transit = createTravel({ host, stage, actors, camera, view, events, ready: (room) => warmup.ready(room), look: viewState });
   const pipeline = createPipeline({ renderer, scene, camera, quality: qualityOf(graphics.values, options.antialias), noTemporal: options.antialias === "aus", ...(options.mood === "aus" && { grade: false }), calm: createCalm({ runtime, transit, camera }) });
-  const lightShafts = createLightShafts(stage, pipeline), contactLight = createContactLight(stage, pipeline), highlight = createHighlight({ renderer, camera, pipeline });
+  const lightShafts = createLightShafts(stage, pipeline), contactLight = createContactLight(stage, pipeline), floorMirror = createFloorMirror(stage, pipeline), highlight = createHighlight({ renderer, camera, pipeline });
   const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: viewState, actor: actors.view, baked: await baked };
   const interactions = trackInteractions(host, events, actors.faceTarget);
 
@@ -134,21 +136,17 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const features = startFeatures(ctx);
   const rebuild = applyGraphics({ graphics, pipeline, lamps: stage.lamps, resize: () => { resized = true; }, antialias: options.antialias });
   // Bis zum Ende des Aufwärmens darf nichts zeichnen, sonst baut three die Programme nacheinander statt im Hintergrund.
-  /** Zeigt für ein Bild auch `room`, damit Effekte und Schatten seine Programme bauen. Das Spiel übermalt es sofort. */
-  const preview = (room: string) => {
-    const shown = [...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id);
-    stage.show([...shown, room], { all: true });
-    try { actors.refresh(); features.update({ dt: 0, time }); pipeline.render(); } finally { stage.show(shown); actors.refresh(); }
-  };
-  const turns: (() => void)[] = [], previews: { room: string; done(): void; fail(e: unknown): void }[] = [];
+  const previews = createPreviews({ stage, refresh: actors.refresh, draw() { features.update({ dt: 0, time }); floorMirror(); pipeline.render(); } });
+  const turns: (() => void)[] = [];
   // Zugleich mit dem Startraum: Das Übersetzen der Oberfläche hält das Bild an, und hier stört das niemanden.
   const surface = options.ui ? warmUp(ctx).catch((e: unknown) => console.warn(`ui.warm-up-failed: Beim ersten Öffnen kann das Bild kurz stehen: ${String(e)}`)) : Promise.resolve();
   const warmup = await createWarmup({
     stage, order: [shownRoom, ...[...stage.rooms.keys()].filter((id) => id !== shownRoom)], ...warmPass(renderer, () => pipeline.scenePass),
     warmed: features.warmed, turn: () => new Promise((go) => turns.push(go)),
-    reveal: (room) => new Promise((done, fail) => previews.push({ room, done, fail })),
+    reveal: previews.reveal,
   }, (share) => onProgress(0.7 + 0.25 * share, "Das Licht wird eingestellt"));
   warmup.after(surface);
+  floorMirror();
   // Mindestens zwei Bilder, dazu so viele, bis der Kantenfilter übersetzt und sein Verlauf gefüllt ist.
   // Im ersten zeichnen auch dunkle Lampen ihre Schattenkarte: Den Startraum wärmt sonst niemand mit Schatten auf.
   for (let i = 0; i < 2 || !pipeline.smoothed; i++) { highlight.update(1); features.update({ dt: 0, time: 0 }); if (i) pipeline.render(); else withoutShadowCache(() => pipeline.render()); await new Promise(requestAnimationFrame); }
@@ -161,7 +159,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();
     const calm = () => mayWarm(features.quiet(), transit);
-    if (calm()) previews.splice(0).forEach(({ room, done, fail }) => { try { preview(room); done(); } catch (e) { fail(e); } });
+    if (calm()) previews.run();
     if (started) host.frame(coreMs);
     interactions.check();
     time += dtSec;
@@ -177,6 +175,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     shot?.();
     camera.updateMatrixWorld();
     [lightShafts, contactLight].forEach((follow) => follow(dtSec + transit.skipped));
+    floorMirror();
     setViewControls(pipeline.controls, viewState, dtSec);
     for (const listener of listeners) listener(t);
     highlight.update(dtSec);
@@ -196,19 +195,13 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   };
   requestAnimationFrame(loop);
 
-  const point = camera.position.clone();
   return {
     ctx, info, actors, transit, warmup, surface, highlight, rebuild, player, output: () => output,
     pickAt: createPick({
       camera, rect: () => canvas.getBoundingClientRect(), room: () => ({ frame: stage.active.frame, height: clearHeight(stage.active.world.frame), annex: stage.active.world.annex }),
       actors: actors.targets, hotspots: () => shownHotspots(stage.active, runtime.state),
     }),
-    toScreen(world) {
-      point.copy(world).project(camera);
-      if (point.z > 1 || point.z < -1) return undefined;
-      const r = canvas.getBoundingClientRect();
-      return { x: r.left + ((point.x + 1) / 2) * r.width, y: r.top + ((1 - point.y) / 2) * r.height };
-    },
+    toScreen: createToScreen(camera, () => canvas.getBoundingClientRect()),
     onFrame(listener) { listeners.add(listener); return () => void listeners.delete(listener); },
     setMeter(next) { meter = next; return () => { if (meter === next) meter = undefined; }; },
     setShot(look) { shot = look; },

@@ -3,6 +3,7 @@
 import type { Object3D } from "three/webgpu";
 import { abs, attribute, clamp, float, floor, fract, fwidth, hash, max, min, mix, normalGeometry, normalView, normalWorld, positionGeometry, positionViewDirection, select, sign, smoothstep, sRGBTransferEOTF, time, uniform, uv, varying, vec2, vec3 } from "three/tsl";
 import { perAxis } from "./filter.ts";
+import { floorPolish, wipeMarks } from "./floorPolish.ts";
 import type { SurfaceName } from "./names.ts";
 import { sheenOn } from "./switches.ts";
 import type { Look, Recipe } from "./recipes.ts";
@@ -36,7 +37,7 @@ const perObject = (key: string, fallback: number): F => uniform(fallback).onObje
 
 /** Fliesen aus der UV in Metern. `extras.tile` = Kantenlänge: ab 10 cm Schachbrett, darunter Mosaik mit streuenden Tönen. */
 const tiles: HallRecipe = (s) => {
-  const size = perObject("tile", 0.4), mosaic = size.lessThan(0.1), t = uv() as V2, grid = t.div(size) as V2, id = floor(grid) as V2, at = fract(grid).sub(0.5) as V2;
+  const dull = floorPolish().mul(0.75).oneMinus().toVar() as F, size = perObject("tile", 0.4), mosaic = size.lessThan(0.1), t = uv() as V2, grid = t.div(size) as V2, id = floor(grid) as V2, at = fract(grid).sub(0.5) as V2;
   const spots = detail(place.mul(1.9) as V3), seen = grainy(featureSize(9)), grain = grainWhere(9, seen), w = grain.w.sub(0.5) as F, pixel = fwidth(grid) as V2, wide = max(pixel.x, pixel.y) as F;
   const seed = id.x.mul(37).add(id.y.mul(1013)).add(40000) as F, one = hash(seed) as F, two = hash(seed.add(7)) as F;
   // Schachbrett aus zwei Dreieckswellen: Die Flanke ist genau einen Bildpunkt breit, in der Ferne wird daraus der Mittelton
@@ -55,8 +56,8 @@ const tiles: HallRecipe = (s) => {
   return {
     ownTone: true,
     color: blend(blend(base.mul(speckle) as V3, hex(0x2a181d), g.mul(0.55) as F), hex(0x2a181d).mul(0.75) as V3, joint).mul(cavity(s.ao)) as V3,
-    rough: mix(mix(f(0.42).add(two.mul(0.1)).add(smoothstep(0.2, 0.8, spots.x).mul(0.08)).sub(w.mul(0.25)).add(pores.mul(0.2)), 0.68, max(b, g.mul(0.8))), 0.92, joint) as F,
-    normal: tiltUv(across.mul(lip.mul(0.3)).mul(near).add(lean.mul(min(near.x, near.y))) as V2, t).add(tilt(grain.xyz.mul(joint.oneMinus()).mul(0.05) as V3).sub(normalView)).normalize() as V3,
+    rough: mix(mix(f(0.42).add(two.mul(0.1)).add(smoothstep(0.2, 0.8, spots.x).mul(0.08)).sub(w.mul(0.25)).add(pores.mul(0.2)), 0.68, max(b, g.mul(0.8))).mul(dull).add(wipeMarks()).clamp(0.05, 1), 0.92, joint) as F,
+    normal: tiltUv(across.mul(lip.mul(0.3)).mul(near).add(lean.mul(min(near.x, near.y)).mul(dull)) as V2, t).add(tilt(grain.xyz.mul(joint.oneMinus()).mul(0.05).mul(dull) as V3).sub(normalView)).normalize() as V3,
   };
 };
 

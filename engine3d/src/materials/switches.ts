@@ -6,6 +6,10 @@ const bends = uniform(1);
 /** 1: Glas bricht das Bild dahinter, 0: einfache Durchsicht. Nur ein Wert, kein neues Programm. */
 export const refraction = bends as unknown as F & { value: number };
 
+const shines = uniform(1);
+/** 1: Polierte Böden glänzen (`floor` in world3d), 0: matt wie jeder andere. Nur ein Wert. */
+export const polished = shines as unknown as F & { value: number };
+
 /** Flimmert in diesem Bild irgendwo heiße Luft? Setzt features/effects. Auch ohne Glas braucht sie dann die Kopie (behind.ts). */
 export const heat = { shown: false };
 

@@ -1,5 +1,5 @@
 // Was liegt unter dem Mauszeiger? Gegenstück zu `targetAt` der Engine, mit Raycaster statt DOM.
-import { Raycaster, Vector2, type Camera, type Object3D, type Vector3 } from "three";
+import { Raycaster, Vector2, Vector3, type Camera, type Object3D } from "three";
 import type { Point } from "@engine/core/schema/index.ts";
 import { isVisible, type WorldState } from "@engine/core/state/conditions.ts";
 import { TARGET_LAYER } from "../world/greyAsset.ts";
@@ -53,5 +53,16 @@ export function createPick({ camera, rect, room, actors, hotspots }: PickScene):
     if (!at) return undefined;
     const target = nearest(actors(), active) ?? nearest(hotspots(), active);
     return target === undefined ? at : { ...at, target };
+  };
+}
+
+/** Umkehrung: Punkt der Welt → Punkt im Fenster, `undefined` hinter der Kamera oder jenseits ihrer Weite */
+export function createToScreen(camera: Camera, rect: PickScene["rect"]): (world: Vector3) => { x: number; y: number } | undefined {
+  const point = new Vector3();
+  return (world) => {
+    point.copy(world).project(camera);
+    if (point.z > 1 || point.z < -1) return undefined;
+    const r = rect();
+    return { x: r.left + ((point.x + 1) / 2) * r.width, y: r.top + ((1 - point.y) / 2) * r.height };
   };
 }

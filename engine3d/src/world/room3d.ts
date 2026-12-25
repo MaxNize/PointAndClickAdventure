@@ -4,7 +4,7 @@ import { annexIssues } from "./annexIssues.ts";
 import { misplaced } from "./fileRules.ts";
 import { openIssues } from "./openIssues.ts";
 import { fromZod, suggest, type Issue } from "./issues.ts";
-import { baseSchema, fragmentSchema, SECTIONS, type Look, type Room3D, type Section } from "./schema.ts";
+import { baseSchema, fragmentSchema, SECTIONS, type FloorFinish, type Look, type Room3D, type Section } from "./schema.ts";
 import { SHARED } from "./stock.ts";
 
 /** Aus welcher Datei ein Eintrag stammt, Schlüssel `abschnitt.name`, bei Hotspots `hotspots.name.feld`. */
@@ -12,6 +12,8 @@ export type Origins = ReadonlyMap<string, string>;
 export type ComposedRoom = { room: Room3D; origins: Origins };
 export type Composed = { rooms: Map<string, ComposedRoom>; issues: Issue[] };
 
+/** Steht je Raum höchstens einmal, egal in welcher Datei */
+type Single = { look?: Look; mood?: string; floor?: FloorFinish };
 const BASE = "base.json";
 
 /** `files`: Pfad ab Projektwurzel (`world3d/werkstatt/base.json`) → geparstes JSON. */
@@ -47,14 +49,14 @@ function composeRoom(id: string, paths: string[], files: Readonly<Record<string,
   const { schemaVersion, frame, assets, doors = {}, passages, annex } = base.data;
   const sections = Object.fromEntries(SECTIONS.map((s) => [s, {}])) as Record<Section, Record<string, Record<string, unknown>>>;
   const origins = new Map<string, string>();
-  const single: { look?: Look; mood?: string } = {};
-  const takeSingle = <K extends "look" | "mood">(file: string, key: K, own: (typeof single)[K]) => {
+  const single: Single = {};
+  const takeSingle = <K extends keyof Single>(file: string, key: K, own: (typeof single)[K]) => {
     if (own === undefined) return;
     if (single[key] !== undefined) { issues.push({ level: "error", code: "room3d.duplicate-key", file, path: key, message: `steht schon in ${origins.get(key)}. Ein Raum hat genau ein „${key}“` }); return; }
     single[key] = own;
     origins.set(key, file);
   };
-  const takeSingles = (file: string, from: typeof single | { look?: Look | undefined; mood?: string | undefined }) => { takeSingle(file, "look", from.look); takeSingle(file, "mood", from.mood); };
+  const takeSingles = (file: string, from: { [K in keyof Single]?: Single[K] | undefined }) => { takeSingle(file, "look", from.look); takeSingle(file, "mood", from.mood); takeSingle(file, "floor", from.floor); };
   const merge = (file: string, part: Partial<Record<Section, Record<string, object>>>) => {
     for (const section of SECTIONS) {
       for (const [name, value] of Object.entries(part[section] ?? {})) {

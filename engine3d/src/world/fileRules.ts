@@ -2,7 +2,7 @@
 // was sie enthalten dürfen. Szenen stehen umgekehrt nur in szenen.json.
 import type { Issue } from "./issues.ts";
 
-const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid"], EFFECT_KEYS = ["schemaVersion", "mood", "changes", "liquids", "signals", "emitters"];
+const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid"], EFFECT_KEYS = ["schemaVersion", "mood", "floor", "changes", "liquids", "signals", "emitters"];
 const SCENES = "szenen.json", SCENE_KEYS = ["scenes", "gives"], SCENE_DRIVES = ["light", "glow"], ALL_KEYS = ["schemaVersion", ...SCENE_KEYS, "signals"];
 
 type Signals = Record<string, { drives: { do: string; emitter?: string }[] }> | undefined;
