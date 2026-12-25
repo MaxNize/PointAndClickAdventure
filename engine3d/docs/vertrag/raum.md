@@ -127,7 +127,7 @@ Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.
 
 Eine Tür ist **ein** Asset, das in beiden Räumen steht, an derselben Stelle der Welt. Sie hat je Seite einen Klickkörper und einen Flügel `pivot:tuerblatt`. Steht sie immer offen (`"open": true`), hat sie stattdessen `pivot:schleier`.
 
-**Vorn** ist die Seite, in die der Flügel aufschlägt. Dorthin zeigt `+z` des Assets. Der Ursprung liegt in der Mitte der Schwelle, in der vorderen Wandfläche.
+**Vorn** ist die Seite, in die der Flügel aufschlägt. Dorthin zeigt `+z` des Assets. Der Ursprung liegt in der Mitte der Schwelle, in der vorderen Wandfläche. Die Öffnung ist 1,10 m breit und 2,35 m hoch, zwischen beiden Räumen liegen 40 cm Wand. Wie man daraus `position` und `at` rechnet: [Handbuch](../handbuch/10-raum-bauen.md#4-die-tür-und-der-zweite-raum).
 
 | Feld in `doors` | Bedeutung |
 |---|---|

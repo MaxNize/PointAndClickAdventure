@@ -1,12 +1,13 @@
 # Flüssigkeit im Glas
 
-Die Oberfläche neigt sich, wenn sich das Gefäß bewegt, und schwingt nach. Im Spiel gilt das für Vitas Trank, als Spielfigur und als Gast. Nur im Clip `kolben` bleibt die Handanimation der Vorlage. Räume können Flüssigkeiten über Daten bekommen, benutzt wird es dort noch nicht.
+Die Oberfläche neigt sich, wenn sich das Gefäß bewegt, und schwingt nach. Im Spiel gilt das für Vitas Trank, als Spielfigur und als Gast. Nur im Clip `kolben` bleibt die Handanimation der Vorlage. Räume bekommen Flüssigkeiten über Daten: Im Prüfungssaal schwappen Klärwasser und Bindeleim, wenn Vita sich davon nimmt (`world3d/pruefungssaal/effekte.json`, das Verrücken der Flasche in `pruefungstisch.json`).
 
 | Datei | Aufgabe |
 |---|---|
 | `src/world/slosh.ts` | Pendel in festen Schritten von 1/120 s, gleich bei jeder Bildrate. Begrenzt nur den Winkel. Ein Sprung über 0,6 m setzt es zurück |
 | `src/world/liquids.ts` | `createLiquid(root, def, { calm })`: führt Gelenk oder Ebene nach, stellt Füllstand, Mischung, Rühren und Leuchten |
 | `src/world/figureLiquids.ts` | Flüssigkeiten einer Figur: nach dem Rig, mit `keepClips` und `swell` |
+| `src/world/vessel.ts` | Weite des Gefäßes je Höhe, nur für `schnitt` |
 | `src/materials/liquid.ts` | Material über `library.liquid(farbe, form)`: Schlieren, heller Rand, zweite Farbe, Füllstand. Ein Griff ins Rauschen |
 | `src/materials/liquidState.ts` | Zustand je Netz. Nicht in `userData`, `clone` würde ihn einfrieren |
 
@@ -28,7 +29,7 @@ Im Code genügt `createLiquid` **vor** `stage.prepare`: Es merkt das Netz vor (`
 ## Zwei Formen
 
 - **`kugel`:** Das Netz ist ein Stück einer Kugel um ein Gelenk, dessen +Y senkrecht auf der Oberfläche steht. Nur das Gelenk dreht sich. So ist Vitas Trank gebaut (32,9 mm im Glas mit 36,3 mm). Die Neigung aus dem Clip wird ersetzt, nicht ergänzt. `liquid.not-round` heißt: falsches Gelenk oder keine Kugel.
-- **`schnitt`:** Das Netz ist das ganze Innere des Gefäßes, geschlossen. Das Material lässt über einer Ebene alles weg, damit gehen Füllstand und jede Gefäßform. Die Menge stimmt, solange das Gefäß ungefähr aufrecht steht. Die Oberfläche hat die Tiefe der Rückwand: Teile, die in der Flüssigkeit schwimmen, gehören deshalb nicht hinein.
+- **`schnitt`:** Das Netz ist das ganze Innere des Gefäßes, geschlossen. Das Material lässt über einer Ebene alles weg, damit gehen Füllstand und jede Gefäßform. Die Menge stimmt, solange das Gefäß ungefähr aufrecht steht. Die Oberfläche schreibt ihre eigene Tiefe, gerechnet über die Projektion der Kamera, damit sie auch im Spiegelbild des Bodens stimmt. Was darunter liegt, sieht man von oben nicht. Dafür misst `src/world/vessel.ts`, wie weit das Gefäß in dieser Höhe ist. In den Ecken eines kantigen Gefäßes gilt weiter die Tiefe der Rückwand. Zeigt das Netz ein ganzes Gefäß, `userData.glow` auf etwa 0,5 stellen (`assets-src/klaerwasser/gefaess.ts`). Wo der Blick wenig Flüssigkeit trifft, ist sie dunkel und satt, in der Mitte hell (`depths` in `liquid.ts`). `glow` im Raum dämpft sie: Im Prüfungssaal treten beide Fläschchen zurück, sobald der Splitter leuchtet.
 
 ## Werte
 

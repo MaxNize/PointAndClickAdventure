@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "actors": {
+    "domus-lignum-hausmeister": { "clips": [ { "for": "idle", "clip": "wischen-ruhig", "when": { "not": { "flag": "tag.abend" } } } ] }
+  }
+}

@@ -58,6 +58,15 @@ Rezepte in `src/materials/recipes-halls.ts`. Proben an echten Formen: `npm run s
 - Für die Bildkette steht A im Ziel `occlusion` (`material.mrtNode`). Wer es auswertet, legt in `pipeline.ts` das Ziel mit Vorgabe 1 an. Bis dahin wirkt die Umgebungsverdeckung auf `bild` wie auf alles.
 - Helligkeit für den ganzen Raum: `library.params("bild").brightness.value`, bei 1 kommt genau die gemalte Farbe heraus. Danach folgen Belichtung, Vignette und Farbabbildung (`toneMap.ts`). Bis 0,62 linear, etwa `#cfcfcf`, bleibt der Ton dabei gleich. `himmel` hat denselben Regler.
 
+### `glas-splitter`: Edelstein, in den man hineinsieht
+
+Nur für Splitter des Meteors, Regeln für das Netz im [Vertrag](vertrag/material.md#splitter). Vorlage: `assets-src/splitter`, `schliff.ts` baut den Körper aus einer Liste von Ebenen und bricht seine Kanten unregelmäßig.
+
+- **Rechnung** (`src/materials/shard.ts`): Der Blick wird an der Oberfläche gebrochen und läuft über höchstens `BOUNCES` = 4 Spiegelungen an den Ebenen entlang, die `facets.ts` aus dem Netz liest. Texturen aus dem Rauschen geben Wolken, sonst ist alles gerechnet.
+- **Regler oben in der Datei:** `IOR` Brechzahl, `DIM` Dämpfung je Farbe (macht die Tiefe grün), `INNER` die drei Kristalle im Inneren mit Leuchten, Flächen und Kanten, `VEILS` zwei Ebenen mit verheilten Rissen, `CELL` die Länge der haarfeinen Sprünge darin. Die Sprünge sind gerade Strecken mit Knicken. Höhenlinien aus dem Rauschen sahen aus wie eine Landkarte.
+- **Nichts bewegt sich von selbst.** Funkeln entsteht nur, wenn sich Kamera oder Splitter drehen. Er soll fremd wirken, nicht lebendig.
+- **Ein Programm** und nur, wenn ein Asset das Material nennt.
+
 ### `figur-*`: farbige Figur
 
 `figur-gesicht`, `-haut`, `-haar`, `-stoff`, `-leder`, `-schleier`, `-glanz` (`src/materials/recipes-figur.ts`) sind nur für Vita. `COLOR_0` wie bei `bild`: RGB ist die Farbe in sRGB, A die Umgebungsverdeckung, aber beleuchtet. `library.params(name).dark.value` blendet von farbig (0) auf dunkel (1), dann sieht die Fläche aus wie `figur` oder `figur-hell`, je nachdem, was `mesh.userData.dark` nennt. Der Export rechnet hier keine Verdeckung hinein. Gesicht und Glanz fangen keinen Schlagschatten.

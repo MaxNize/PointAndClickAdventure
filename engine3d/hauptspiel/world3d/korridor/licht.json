@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "signals": { "mopp-im-eimer": { "when": { "flag": "tag.abend" }, "drives": [ { "do": "show", "node": "part:mopp" } ] } },
   "parts": {
     "buch": { "drives": [ { "do": "show", "node": "part:buch" } ] },
     "tag": {

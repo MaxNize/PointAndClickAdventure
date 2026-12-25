@@ -1,8 +1,10 @@
 // Übernimmt eine Figur ins Projekt: Quelle mit Summen, eine Zeile Asset, Begleitdaten. Schreibt nur, was sich ändert.
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { CHANGES_FILE, deliveryFiles, ORIGIN_FILE, readChanges, readDelivery, sha256, type Changes, type Delivery, type Files } from "../../assets-src/kit/import/delivery.ts";
-import { planFigure, type Imported } from "../../assets-src/kit/import/figure.ts";
+import type { Extend } from "../../assets-src/kit/import/extend.ts";
+import { asDelivered, planFigure, type Imported } from "../../assets-src/kit/import/figure.ts";
 import { fail } from "../../assets-src/kit/import/read.ts";
 import { changesOf } from "./changes.ts";
 import { figureOf, mergeFigure } from "./derive.ts";
@@ -12,9 +14,21 @@ import { contentOf, differences, readIf, readSource } from "./stale.ts";
 
 export type Adopted = { id: string; state: "neu" | "gleich" | "geändert"; plan: Imported; /** Angaben für die Laufzeit, wie sie im Projekt stünden */ spec: Record<string, unknown>; changes: string[]; /** Von Hand geändert und behalten */ kept: string[]; /** Stand im Projekt und wird überschrieben */ replaced: string[]; /** Datei (ab Projektordner) → Inhalt */ writes: Map<string, string | Uint8Array> };
 
-/** Der ganze Quelltext einer übernommenen Figur. Steht in index.ts etwas anderes, ist es ein eigenes Asset, etwa `vita`. */
+/** Quelltext einer übernommenen Figur. Mit `extend` hat sie eigene Clips und Teile und bleibt trotzdem eine Lieferung. Steht in index.ts etwas anderes, ist es ein eigenes Asset, etwa `vita`. */
 const indexOf = (id: string) => `import { importedFigure } from "../kit/import/figure.ts";\n\nexport default await importedFigure("${id}");\n`;
-export const isOwnAsset = (root: string, id: string): boolean => { const now = readIf(path.join(root, "assets-src", id, "index.ts")); return now !== undefined && now.toString().replaceAll("\r\n", "\n") !== indexOf(id); };
+export const isOwnAsset = (root: string, id: string): boolean => { const now = readIf(path.join(root, "assets-src", id, "index.ts")); return now !== undefined && now.toString().replaceAll("\r\n", "\n") !== indexOf(id) && !extensionIn(now.toString(), id); };
+/** `extend` steht in einer Datei neben index.ts und kommt mit einer eigenen Import-Zeile herein (docs/figuren-import.md). */
+function extensionIn(text: string, id: string): { name: string; file: string } | undefined {
+  const name = new RegExp(`^export default await importedFigure\\("${id}", \\{ extend: (\\w+) \\}\\);$`, "m").exec(text)?.[1], file = name && new RegExp(`^import \\{ ${name} \\} from "\\./([\\w-]+\\.ts)";$`, "m").exec(text)?.[1];
+  return name && file ? { name, file } : undefined;
+}
+/** Eigene Clips und Teile der Figur. Geladen wird nur Code aus dem Projekt, nie aus der Lieferung. */
+async function extendOf(dir: string, id: string): Promise<Extend | undefined> {
+  const found = extensionIn(readIf(path.join(dir, "index.ts"))?.toString() ?? "", id);
+  if (!found) return undefined;
+  const extend = (await import(pathToFileURL(path.join(dir, found.file)).href) as Record<string, unknown>)[found.name];
+  return typeof extend === "function" ? extend as Extend : fail("figure.extend-lost", `assets-src/${id}/${found.file} gibt ${found.name} nicht her`);
+}
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -47,17 +61,18 @@ export async function adopt(root: string, id: string, files: Files, day: string)
   if (isOwnAsset(root, id)) fail("figure.own-asset", `assets-src/${id} ist ein eigenes Asset und wird nicht überschrieben`);
   if (files[`${id}.glb`]) refuseLinks(`${id}.glb`, files[`${id}.glb`]);
   const dir = path.join(root, "assets-src", id), delivery = readDelivery(id, files), before = readBefore(id, dir), changes: Changes = readChanges(readIf(path.join(dir, CHANGES_FILE)));
-  const plan = await planFigure(delivery, changes), state = stateOf(id, files, before);
+  const plan = await planFigure(delivery, changes, await extendOf(dir, id)), state = stateOf(id, files, before);
   const specFile = `world3d/figuren/${id}.json`, { figure, kept, replaced } = await specOf(path.join(root, specFile), delivery, before, changes);
-  const writes = new Map<string, string | Uint8Array>(), own = `assets-src/${id}`, content = contentOf(plan);
+  const writes = new Map<string, string | Uint8Array>(), own = `assets-src/${id}`, content = contentOf(asDelivered(plan));
   if (state !== "gleich") {
     for (const name of deliveryFiles(id)) writes.set(`${own}/quelle/${name}`, files[name]);
     writes.set(`${own}/quelle/${ORIGIN_FILE}`, originOf(readIf(path.join(dir, "quelle", ORIGIN_FILE))?.toString(), before, delivery, files, day));
   }
-  writes.set(`${own}/index.ts`, indexOf(id));
+  // Eine vorhandene Zeile bleibt, sie kann eigene Clips und Teile einbinden
+  if (!readIf(path.join(dir, "index.ts"))) writes.set(`${own}/index.ts`, indexOf(id));
   for (const [name, data] of Object.entries(content)) writes.set(`${own}/inhalt/${name}`, json(data));
   writes.set(specFile, json(figure));
-  return { id, state, plan, spec: figure, kept, replaced: [...replaced, ...contentLost(dir, content)], writes: onlyNew(root, writes), changes: state === "geändert" ? changesOf(plan, await planFigure(before!.delivery, { schemaVersion: 1, parts: {} })) : [] };
+  return { id, state, plan, spec: figure, kept, replaced: [...replaced, ...contentLost(dir, content)], writes: onlyNew(root, writes), changes: state === "geändert" ? changesOf(asDelivered(plan), await planFigure(before!.delivery, { schemaVersion: 1, parts: {} })) : [] };
 }
 
 export function write(root: string, { writes }: Adopted): void {

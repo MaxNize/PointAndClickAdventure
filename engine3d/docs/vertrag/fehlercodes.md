@@ -43,6 +43,7 @@ Schritt `assets`, Regeln in [asset.md](asset.md).
 | `asset.camera` | Kamera in der GLB |
 | `asset.light` | Lampe in der GLB |
 | `asset.material-unknown` | Material steht nicht in der [Liste](material.md#alle-materialien) |
+| `asset.facets` | Ein Netz aus `glas-splitter` hat weniger als 4 oder mehr als 16 ebene Flächen, ist nicht konvex, offen, in der Diagonale 0,6 m oder länger oder steht als Instanz da ([Regeln](material.md#splitter)). Auch das Spiel bricht beim Laden damit ab |
 | `asset.attributes` | Punkte, Normalen, UV oder Vertexfarbe fehlen oder haben die falsche Form |
 | `asset.mesh-broken` | Netz ist kaputt: keine Dreiecke, Dreiecke ohne Fläche, ungültige Zahlen |
 | `asset.weights` | Gewichte am Skelett fehlen, sind mehr als vier je Punkt oder ergeben nicht 1 |

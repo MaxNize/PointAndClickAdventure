@@ -129,6 +129,12 @@ Alle Lampen dieser Tabelle außer `fensterschein` und `abendrot` sind `bakedOnly
 - **Die Lampe lässt sich löschen:** Das Flag `zimmer.lampe-aus` blendet über `lampe.json` Schirm, Flamme und alle Lichter der Schicht `lampe` aus. Danach bleiben Mond und Nachthimmel. Eine neue Lampe der Schicht braucht dort ihren eigenen Eintrag, sonst leuchtet sie weiter.
 - **Die Aussicht endet bei z −46.** Die Kamera reicht 60 m weit, dahinter wird abgeschnitten.
 
+**Sonne und Dämmerung im Prüfungssaal** (Hauptspiel, Flag `pruefung.bestanden`): Zwei schaltbare Schichten: `tag` (Sonne, heller Himmel und was beide im Raum nachahmt) und `daemmerung` (Himmel danach, leuchtende Gefäße in den Regalen). Jede Schicht kostet rund 3 MB der Lichtdatei, denn der Saal hat 467.000 Werte je Ecke. Deshalb teilen sich Lampen, die zusammen schalten, eine Schicht, der Splitter (`splitterschein`) scheint nur in Echtzeit (`"bake": "none"`), und die beiden Lampen vor den Regalen und die am Gestühl, die immer an sind, stehen in beiden Schichten (`…-abend`): So bleibt `ruhe` leer. In der Hülle fehlt alles, was in Wand oder Boden steckt (`facing` in `stone.ts`). Geschaltet wird über die Raumteile `tag` und `daemmerung` in `licht.json`.
+
+- **`daemmerschein` hängt mit `with` an `sonne`.** Hat das Hauptlicht keine solche Partnerin, bleibt seine Lichtbahn stehen, auch wenn die Lampe aus ist (`src/app/lightShafts.ts`). Die Schattenkarte einer `sun` reicht 19 m ab Lampe (`rig.ts`), dahinter gilt alles als beschienen.
+- **Der Himmel sinkt, statt zu wechseln.** `himmel-sinkt` und `sonne-sinkt` schieben beide gleich weit nach unten, die Nacht kommt von oben nach (`assets-src/fenster-saal/sky.ts`). Nur die Landschaft wechselt, in acht kleinen Schritten im Takt der Feder (`HOURS`, ein Test vergleicht). Bei zwei Schritten sprang die Stadt sichtbar. `fadeMs` an einem `show` blendet nicht, der Teil verschwindet nur später. Die Kulisse steht auf Zylindern, höchstens 45 m weit: Eine flache schnitt die Kamera bei ±18° schräg ab. Über dem Bild der Standardkamera hat der Himmel eigene Schleier (`ABOVE`): Die Einfahrt blickt von unten hinauf, dort wäre er sonst schon bei Sonne nachtblau.
+- **Farbe in der Dämmerung kommt aus Paaren:** Jede `glas-*`-Lampe steht 15 cm vor ihrem Gefäß (`HEROES` in `laborregal-links` und `laborregal-rechts`, ein Test vergleicht), `schein-*` und `tisch-*` tragen sie auf Boden, Pfeiler und Tisch. `nachglut` legt den warmen Rand auf Bank und Tisch. **Kupfer und Zinn** gleichen `metalle-sonne` und `metalle-daemmerung` an: Der Zinnkörper hat gebackenes Licht und wurde im violetten Grundlicht blau, die Köpfe nehmen die Messpunkte und blieben grau. Das Rätsel verlangt, dass Kopf und Körper aus einem Metall gleich aussehen.
+
 ## Lampenplätze
 
 Wie viele Lampen ein Raum hat und welcher Art sie sind, steckt in jedem seiner Programme. Deshalb hat jeder Raum mit Lichtdatei dieselben Plätze (`src/features/light/seats.ts`), und ein neuer Raum löst auf der Grafikkarte nichts Neues aus:
@@ -182,7 +188,7 @@ Beide Stände in 1920 × 1080 nativ, gleiche Kamera, gleiche Zeit. `licht=alt` i
 
 ## Glas und Samt
 
-Beides steht im Grafikmenü, in Hoch und Ultra an, in Mittel aus. Aus heißt: die Fassung davor, zum Vergleichen. Die Schalter liegen in `src/materials/switches.ts`.
+Beides steht im Grafikmenü, in Hoch und Ultra an, in Mittel aus. Aus heißt: die Fassung davor, zum Vergleichen. Die Schalter liegen in `src/materials/switches.ts`. Der Schalter ist ein Wert im Shader, kein neues Programm.
 
 **Glas** (`glas`, `glas-rauch`, `wasser`) bricht das Bild dahinter (`src/materials/glass.ts`), ohne `transmission`:
 
@@ -191,7 +197,5 @@ Beides steht im Grafikmenü, in Hoch und Ultra an, in Mittel aus. Aus heißt: di
 - **Was vor dem Glas steht, erscheint nicht darin.** Liegt an der gebrochenen Stelle etwas näher als das Glas, bleibt dort das Bild ohne Versatz.
 - **Schmutz** (B der Vertexfarbe) liegt als matter Film darauf. Die Farbe des Glases steht im Rezept (`clear`).
 - **Normale und Bewegung** bleiben die der Fläche dahinter. Nur wo das gebrochene Bild sie ersetzt, zählt die Bewegung des Glases. Die Normale gilt für alles Durchsichtige: Die Verdeckung (GTAO) liest auch die Tiefe dahinter.
-
-Der Schalter ist ein Wert im Shader, kein neues Programm.
 
 **Samt** nutzt `sheen` von three (`VelvetMaterial` in `roomMaterial.ts`, Farbe und Breite im Rezept `samt`). Der Schimmer entsteht aus den Lampen und dem gebackenen Licht: Im Dunkeln bleibt der Stoff dunkel. Er hat deshalb auch keine warme Lichtkante (`edgeLight`). Der Schalter übersetzt nur die Samtmaterialien neu, das kann im Menü kurz stocken. Ausgeschaltet kostet er nichts.

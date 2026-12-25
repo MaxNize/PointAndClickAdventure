@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "domus-lignum-hausmeister",
   "height": 1.649,
-  "maxWidth": 0.46,
+  "maxWidth": 0.5,
   "look": {
     "yaw": 12,
     "pitch": 5,
@@ -12,6 +12,10 @@
       "neck": 0.3,
       "head": 0.56
     }
+  },
+  "clips": {
+    "wischen": 2.4,
+    "wischen-ruhig": 6
   },
   "chains": [
     {

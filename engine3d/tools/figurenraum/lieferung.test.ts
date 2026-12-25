@@ -89,7 +89,7 @@ test("FA-DEV-28: Vergebene Namen und zu viele Figuren werden mit Grund abgelehnt
 });
 
 test("FA-DEV-28: Regeln ohne eigenen Code bekommen auch einen verständlichen Satz", () => {
-  for (const raw of ["Gelenke fehlen: jaw", "150 Gelenke, erlaubt sind 140", "Clip „walk“: Fuß rutscht 2.2 cm, erlaubt ist 1", "walk ohne extras.stride", "Clip „idle“: Sohle steckt 9 mm im Boden", "60.0 cm breit in Ruhe, erlaubt sind 45", "Clip „x“ fehlt", "Figur a: kein Gelenk „b“"]) {
+  for (const raw of ["Gelenke fehlen: jaw", "150 Gelenke, erlaubt sind 140", "Clip „walk“: Fuß rutscht 2.2 cm, erlaubt ist 1", "walk ohne extras.stride", "Clip „idle“ nennt extras.stride, läuft aber im Stand", "Clip „winken“: extras.stride ist keine Zahl", "Clip „idle“: Sohle steckt 9 mm im Boden", "60.0 cm breit in Ruhe, erlaubt sind 45", "Clip „x“ fehlt", "Figur a: kein Gelenk „b“"]) {
     const { code, text: said } = messageFor(raw);
     assert.equal(code, "delivery.rule"); assert.ok(said.length > raw.length + 20 && said.endsWith(raw), said);
   }

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { buildAsset } from "../../assets-src/kit/export.ts";
 import { promisedClips } from "../../assets-src/kit/import/delivery.ts";
-import { defineFigure } from "../../assets-src/kit/import/figure.ts";
+import { asDelivered, defineFigure } from "../../assets-src/kit/import/figure.ts";
 import { figureSchema } from "../../src/world/characterRig.ts";
 import { checkFigure } from "../check/figureRules.ts";
 import type { Adopted } from "./adopt.ts";
@@ -25,7 +25,7 @@ function table(folder: string): string {
 }
 
 /** Bricht eine Regel ab statt zu melden, etwa bei einer Kette ohne Eintrag, ist das auch ein Fehler der Figur. Ihre GLB gibt es trotzdem. */
-const check = (glb: Uint8Array, { plan, spec }: Adopted) => checkFigure(glb, figureSchema.parse(spec), animationsOf(plan) as Record<string, { duration: number }>, { delivered: true, promised: promisedClips(plan.delivery.profile), changes: plan.changes })
+const check = (glb: Uint8Array, { plan, spec }: Adopted) => checkFigure(glb, figureSchema.parse(spec), animationsOf(asDelivered(plan)) as Record<string, { duration: number }>, { delivered: true, promised: promisedClips(plan.delivery.profile), changes: plan.changes })
   .catch((e: Error) => ({ errors: [e.message], warnings: [], info: "" }));
 
 /** Baut die Figur, prüft sie wie `check` und schreibt GLB, Angaben und Urteil nach `folder`. */
