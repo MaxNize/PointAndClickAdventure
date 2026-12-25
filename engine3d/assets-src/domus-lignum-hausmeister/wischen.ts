@@ -54,12 +54,12 @@ function wipe(stage: Stage): AnimationClip {
     const lead = at(0.05), sway = at(0);
     stage.bone("hips").position.add(v3(0.04 * sway, -0.04 - 0.008 * Math.cos(2 * TURN * phase), -0.035));
     torso(stage, 21 + 2 * eight, 22 * lead, 3 * sway);
-    head(stage, 15, 14 * at(0.08));
+    head(stage, 8, 14 * at(0.08));
     stage.turn("shoulder_l", 0, 8, -2 * sway); stage.turn("shoulder_r", 0, -22, 2 * sway);
     walkBack(stage, phase);
     hangApron(stage);
-    const stick = stickFrom(chestSpot(stage, 0.03, -0.035, 0.265), 43 * RAD * sway, 0.91 + 0.055 * eight, 0.4);
-    grip(stick, { l: 0.4, r: 0.2 }, { r: v3(0.75, -0.6, -0.25), l: v3(-0.85, -0.35, -0.25) });
+    const stick = stickFrom(chestSpot(stage, 0.045, -0.05, 0.3), 43 * RAD * sway, 0.95 + 0.055 * eight, 0.44);
+    grip(stick, { l: 0.44, r: 0.24 }, { r: v3(0.75, -0.6, -0.25), l: v3(-0.85, -0.35, -0.25) });
   }, { clip: "idle", time: (s) => (s * WIPE.seconds) / 6 });
   clip.userData = { stride: WIPE.stride, steps: (["l", "r"] as const).map((foot) => ({ t: +landing(foot).toFixed(3), foot })).sort((a, b) => a.t - b.t) };
   return clip;
@@ -79,7 +79,7 @@ function calm(stage: Stage): AnimationClip {
     stage.turn("shoulder_l", 0, 5, -1.2 * breath); stage.turn("shoulder_r", 0, -18, 1.2 * breath);
     plant();
     hangApron(stage);
-    const stick = stickFrom(chestSpot(stage, -0.02, -0.02 + 0.004 * breath, 0.24), turn * RAD, 0.52 + keyed(t, PULL.map(([a, b]) => [a, b])), 0.2);
+    const stick = stickFrom(chestSpot(stage, 0.15, -0.045 + 0.004 * breath, 0.25), (turn - 8) * RAD, 0.52 + keyed(t, PULL.map(([a, b]) => [a, b])), 0.2);
     grip(stick, { l: 0.2, r: 0.01 }, { r: v3(0.7, -0.7, -0.25), l: v3(-0.8, -0.5, -0.25) });
   }, { clip: "idle", time: (s) => s });
 }

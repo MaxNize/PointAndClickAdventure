@@ -74,3 +74,12 @@ test("FA-E-35: Mit 0,2 m/s rückwärts macht er zwei Schritte je Durchlauf, und 
   assert.ok(Math.abs(steps - 8) <= 1, `${steps} Schritte`);
   assert.ok(slip < 0.01, `${(slip * 1000).toFixed(0)} mm`);
 });
+
+test("FA-E-35: Das Ende des Stiels bleibt beim Wischen vor Kinn und Brust", async () => {
+  const { meshes } = await loadFigure(glb), body = meshes.flatMap(({ skeleton, geometry: { attributes: { skinIndex, skinWeight } } }) => Array.from({ length: skinIndex.count }, (_, i) => /^(head|neck|jaw|chest)$/.test(skeleton.bones[skinIndex.getX(i)]!.name) && skinWeight.getX(i) > 0.5));
+  for (const clip of ["wischen", "wischen-ruhig"]) for await (const { at, points } of during(clip)) {
+    const top = at("prop_r", 0, 0.475), axis = at("prop_r", 0, -0.7).sub(top).normalize(), v = new Vector3();
+    const near = body.reduce((least, own, i) => { if (!own) return least; v.fromArray(points, i * 3).sub(top); return Math.min(least, v.addScaledVector(axis, -Math.max(0, v.dot(axis))).length()); }, 9);
+    assert.ok(near > 0.0132 + 0.01, `${clip}: Stielmitte ${(near * 1000).toFixed(0)} mm vor dem Körper`);
+  }
+});
