@@ -32,20 +32,20 @@ type V4 = Node<"vec4"> & { r: F; g: F; b: F; a: F };
 export type CraftSpot = { place: V3; normal: V3; across: V3; down: V3; way: V3; toward: F; light: F; own: V3; kind: F; flame: F; lay: V2; dx: V2; dy: V2 };
 
 export function createCraft(air: Air, soil: Soil, courses: DataArrayTexture) {
-  const rust = tone("#54301f"), silver = tone("#8a7566"), fire = tone("#ffb04a");
+  const rust = tone("#6a3820"), silver = tone("#75685a"), fire = tone("#ffb04a");
   return ({ place, normal, across, down, way, toward, light, own, kind, flame, lay, dx, dy }: CraftSpot): V3 => {
     const layer = as<F>(kind.sub(WALL).div(STEP).round()).toVar(), glass = as<F>(step(CRAFT.glas - 0.5, layer)).toVar(), iron = as<F>(step(CRAFT.eisen - 0.5, layer).mul(glass.oneMinus())).toVar(), wood = as<F>(step(layer, CRAFT.holz + 0.5));
     const grid = 1 / TILE, skin = as<V4>(as<{ grad(a: unknown, b: unknown): { depth(n: unknown): unknown } }>(texture(courses as never, lay.mul(grid))).grad(dx.mul(grid), dy.mul(grid)).depth(layer.min(CRAFT.eisen).toInt())).toVar();
     // Richtungen des Musters aus den Nachbarpunkten, denn Stangen liegen schräg. Der Betrag fällt heraus.
     const a = as<V3>(cross(down, normal)).toVar(), b = as<V3>(cross(normal, across)).toVar(), side = as<V3>(a.mul(dx.x).add(b.mul(dy.x))).toVar(), rise = as<V3>(a.mul(dx.y).add(b.mul(dy.y))).toVar();
-    const bump = as<F>(iron.mul(-1.9).add(3)), unit = (v: V3) => as<V3>(v.div(v.length().max(1e-12))), n = as<V3>(normalize(normal.add(unit(side).mul(skin.r.sub(0.5).mul(bump))).add(unit(rise).mul(skin.g.sub(0.5).mul(bump))))).toVar();
-    // Holz: grau verwitterte Fasern über warmem Kern. Eisen: Rost in Flecken, dazwischen blank gegriffen
+    const bump = as<F>(iron.mul(-1.6).add(3)), unit = (v: V3) => as<V3>(v.div(v.length().max(1e-12))), n = as<V3>(normalize(normal.add(unit(side).mul(skin.r.sub(0.5).mul(bump))).add(unit(rise).mul(skin.g.sub(0.5).mul(bump))))).toVar();
+    // Holz: grau verwitterte Fasern über dunklem Kern, Risse fast schwarz. Eisen: wenig Rost, dazwischen glatt
     const grey = as<F>(smoothstep(0.42, 0.7, skin.b).mul(wood)), rusty = as<F>(smoothstep(0.5, 0.08, skin.a).mul(iron)).toVar(), open = as<F>(mix(skin.a, 1, iron));
-    const base = as<V3>(mix(mix(own, silver, grey.mul(0.42)), rust, rusty.mul(0.6))).mul(mix(skin.b.mul(1.5).add(0.25), skin.b.mul(0.8).add(0.5), iron)).toVar();
-    const sun = as<F>(saturate(n.dot(air.sun).div(SUN[1]).mul(0.4)).mul(2.5).mul(light)), west = as<F>(pow(saturate(n.dot(WEST).mul(0.6).add(0.4)), 2));
-    const sky = vec3(0.5, 0.32, 0.38).mul(n.y.mul(0.5).add(0.65)).mul(open), bounce = vec3(0.42, 0.2, 0.08).mul(n.y.oneMinus().mul(0.5)), low = vec3(1.08, 0.55, 0.235).mul(sun.add(west.mul(2.6))).mul(open);
-    const shine = as<F>(pow(saturate(as<V3>(way.sub(n.mul(n.dot(way).mul(2)))).dot(WEST)), 9).mul(iron).mul(rusty.oneMinus()).mul(0.3).mul(skin.b.add(0.3))), rim = as<F>(pow(saturate(n.dot(way).add(1)), 3).mul(pow(toward, 3)).mul(0.16).mul(open));
-    const solid = base.mul(as<V3>(sky.add(bounce).add(low).add(soil.warmth(place).mul(1.4)).add(fire.mul(flame).mul(n.y.mul(0.35).add(0.9)).mul(3.4)))).add(air.amber.mul(rim.add(shine))).add(fire.mul(flame.mul(flame)).mul(0.1).mul(skin.b));
+    const base = as<V3>(mix(mix(own, silver, grey.mul(0.45)), rust, rusty.mul(0.75))).mul(mix(skin.b.mul(1.9).add(0.02), skin.b.mul(1.2).add(0.25), iron)).toVar();
+    const sun = as<F>(saturate(n.dot(air.sun).div(SUN[1]).mul(0.4)).mul(2.5).mul(light)), west = as<F>(pow(saturate(n.dot(WEST).mul(0.6).add(0.4)), iron.mul(-2).add(5)));
+    const sky = mix(vec3(0.52, 0.38, 0.32), vec3(0.34, 0.27, 0.32), iron).mul(n.y.mul(0.5).add(0.65)).mul(open), bounce = vec3(0.42, 0.2, 0.08).mul(n.y.oneMinus().mul(0.5)), low = vec3(1.08, 0.55, 0.235).mul(sun.add(west.mul(iron.mul(-3.4).add(6)))).mul(open);
+    const shine = as<F>(pow(saturate(as<V3>(way.sub(n.mul(n.dot(way).mul(2)))).dot(WEST)), 12).mul(iron).mul(rusty.oneMinus()).mul(0.7).mul(skin.b.add(0.3))), rim = as<F>(pow(saturate(n.dot(way).add(1)), 3).mul(pow(toward, 3)).mul(mix(as<F>(smoothstep(-0.1, 0.6, n.dot(WEST)).mul(0.6).add(0.03)), 0.16, iron)).mul(open));
+    const solid = base.mul(as<V3>(sky.add(bounce).add(low).add(soil.warmth(place).mul(1.4)).add(fire.mul(flame.mul(flame)).mul(n.y.mul(0.35).add(0.9)).mul(3.4)))).add(air.amber.mul(rim.add(shine))).add(fire.mul(flame.mul(flame)).mul(0.1).mul(skin.b));
     // Scheibe: unten die Flamme mit hellem Kern, darum ihr Schein auf rußigem Glas, am Rand spiegelt sich der Abend
     const x = lay.x, y = lay.y, heart = exp(x.mul(x).mul(9).add(pow(y.add(0.22), 2).mul(y.greaterThan(-0.22).select(2.6, 9))).negate()), halo = exp(x.mul(x).mul(1.1).add(pow(y.add(0.15), 2).mul(0.9)).negate()), sooty = as<F>(smoothstep(0.35, 1.05, y).mul(0.55).oneMinus());
     const pane = own.mul(halo.mul(1.75).mul(sooty).add(0.12)).add(vec3(1.6, 1.05, 0.42).mul(heart)).add(air.rose.mul(smoothstep(0.7, 1, x.abs().max(y.abs()))).mul(0.12));

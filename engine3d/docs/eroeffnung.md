@@ -131,9 +131,9 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 |---|---|
 | `skin.ts` | welche Farbe aus welchem Stoff ist und wie das Muster auf Wand, Turm oder Dach liegt. Steht je Ecke in `look` |
 | `courses.ts` | Musterkarte: je Stoff eine Lage zu 12,8 m mit Neigung, Ton und Fugen. Sie wird mit der Entfernung von selbst glatt, deshalb flimmert nichts |
-| `wall.ts` | Licht: links warm vom Himmel um die Sonne, rechts kühl, von unten Schein der Wiese. Dazu Patina, Ruß an den Schloten, Moos und Nässe am Fuß |
+| `wall.ts` | Licht: links warm vom Himmel um die Sonne, rechts kühl, von unten Schein der Wiese. Dazu Patina, Ruß an den Schloten, Moos und Nässe am Fuß. Schmale Seiten von Pfeilern und Gesimsen (`SLIM` in `skin.ts`) bleiben dunkel: Ein heller Streifen, dünner als ein Bildpunkt, zerfiele im Schwenk in jedem Bild anders |
 
-**Zaun und Laternen** (`forecourt/craft.ts`): Holz mit Maserung und Rissen, Gusseisen mit Narben und Rost, Glas mit Flamme. Holz und Eisen sind zwei weitere Lagen derselben Musterkarte, zehnmal feiner aufgelegt. `made()` färbt ein Bauteil. Wird ihm der Ort einer Flamme genannt, leuchtet sie es an, je näher, desto heller.
+**Zaun und Laternen** (`forecourt/craft.ts`): Holz mit Maserung und Rissen, glattes Gusseisen mit Gießwülsten und wenig Rost, Glas mit Flamme. Holz und Eisen sind zwei weitere Lagen derselben Musterkarte, zehnmal feiner aufgelegt. `made()` färbt ein Bauteil. Wird ihm der Ort einer Flamme genannt, leuchtet sie es an, je näher, desto heller.
 
 **Schärfe:** Die Karten der Kulisse folgen der Einstellung „Anisotrope Filterung“, auch im laufenden Spiel. Alle Ableitungen in `land.ts` rechnen mit `fineness` aus `src/materials/filter.ts`, sonst nähme FSR eine zu grobe Stufe. Nah an der Kamera ist die Karte des Platzes zu grob, dort bricht die Krume ihre Kanten auf (`soil/node.ts`).
 

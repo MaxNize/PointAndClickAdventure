@@ -10,7 +10,7 @@ import { BOULDER, dress, GROUND, join } from "./shapes.ts";
 import { dice } from "./soil/fields.ts";
 import { pebbles, WAY } from "./soil/yard.ts";
 
-const WOOD = "#5e4030", IRON = "#2b2022", ROCK = "#3a2d29", SLAB = "#6f5a4d";
+const WOOD = "#43382f", IRON = "#272122", ROCK = "#3a2d29", SLAB = "#6f5a4d";
 /** Punkt am Weg, `side` Meter rechts der Mitte, dazu die Richtung des Wegs um y */
 export function onWay(along: number, side = 0): { at: V3; turn: number } {
   let left = along;

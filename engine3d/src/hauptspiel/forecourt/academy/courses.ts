@@ -71,7 +71,7 @@ function shatter({ high, tone, open }: Sheet, nx: number, ny: number, { deep, le
     const at = j * SIZE + i, x = (i + 0.5) * CELL + bend.v[at]!, y = (j + 0.5) * CELL + 0.6 * bend.v[at]!, cx = Math.floor(x / w), cy = Math.floor(y / h);
     let best = Infinity, second = Infinity, bit = bits[0]!, ox = 0, oy = 0;
     for (let n = -1; n <= 1; n++) for (let m = -1; m <= 1; m++) {
-      const b = bits[((cy + n + ny) % ny) * nx + ((cx + m + nx) % nx)]!, dx = x - (cx + m + b.x) * w, dy = y - (cy + n + b.y) * h, d = Math.hypot(dx / w, dy / h);
+      const b = bits[((cy + n + ny) % ny) * nx + ((cx + m + nx) % nx)]!, dx = x - (cx + m + b.x) * w, dy = y - (cy + n + b.y) * h, d = Math.sqrt((dx / w) ** 2 + (dy / h) ** 2);
       if (d < best) { second = best; best = d; bit = b; ox = dx; oy = dy; } else if (d < second) second = d;
     }
     const gap = clamp((second - best) / crack);
@@ -92,15 +92,18 @@ function holz(): Sheet {
   const sheet = blank(), { high, tone, open } = sheet, rift = field(SIZE, SIZE, CELL, true), bend = field(SIZE, SIZE, CELL, true);
   for (const [nx, ny, amount] of [[29, 2, 0.1], [71, 4, 0.08], [160, 9, 0.04]] as const) { addNoise(high, nx, ny, amount, nx); addNoise(tone, nx, ny, amount * 3, nx + 1); }
   addNoise(rift, 19, 3, 1, 71); addNoise(bend, 5, 6, 1, 72);
-  for (let i = 0; i < SIZE * SIZE; i++) { const crack = clamp(1 - Math.abs(rift.v[i]!) / 0.09) * clamp(bend.v[i]! * 3); high.v[i]! -= 0.2 * crack; open[i] = 1 - 0.8 * crack; tone.v[i]! += 0.25 * bend.v[i]! - 0.4 * crack; }
+  for (let i = 0; i < SIZE * SIZE; i++) { const crack = clamp(1 - Math.abs(rift.v[i]!) / 0.09) * clamp(bend.v[i]! * 3); high.v[i]! -= 0.2 * crack; open[i] = 1 - 0.8 * crack; tone.v[i]! += 0.12 * bend.v[i]! - 0.4 * crack; }
   return sheet;
 }
-/** Gusseisen: narbige Haut. `open` ist hier der Rost: 1 blank, 0 zerfressen */
+/** Gusseisen: glatt mit feinem Gießkorn, alle 32 cm am Pfosten ein schmaler Wulst. `open` ist hier der Rost: 1 blank, 0 zerfressen, er sitzt vor allem unter den Wülsten */
 function eisen(): Sheet {
-  const sheet = blank(), { high, tone, open } = sheet, spread = field(SIZE, SIZE, CELL, true);
+  const sheet = blank(), { high, tone, open } = sheet, spread = field(SIZE, SIZE, CELL, true), gap = TILE / 4;
   for (const [n, amount] of [[9, 0.6], [23, 0.45], [67, 0.3]] as const) addNoise(spread, n, n, amount, n + 80);
-  for (const [n, amount] of [[41, 0.07], [101, 0.05], [190, 0.03]] as const) { addNoise(high, n, n, amount, n); addNoise(tone, n, n, amount * 3, n + 1); }
-  for (let i = 0; i < SIZE * SIZE; i++) { open[i] = clamp(0.62 - spread.v[i]!); high.v[i]! += 0.05 * clamp(spread.v[i]! * 3); }
+  for (const [n, amount] of [[29, 0.02], [190, 0.006]] as const) { addNoise(high, n, n, amount, n); addNoise(tone, n, n, amount * 8, n + 1); }
+  for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) {
+    const at = j * SIZE + i, y = ((j + 0.5) * CELL) % gap, bead = Math.max(0, 1 - Math.abs(y - gap / 2) / 0.26), below = clamp(1 - Math.abs(y - gap / 2 + 0.42) / 0.4), rust = spread.v[at]! + 0.4 * below;
+    open[at] = clamp(1.02 - rust); high.v[at]! += 0.3 * bead * (2 - bead) + 0.02 * clamp(rust * 2 - 1.2); tone.v[at]! += 0.6 * bead - 0.6 * below * (1 - bead);
+  }
   return sheet;
 }
 

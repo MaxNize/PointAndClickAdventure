@@ -11,6 +11,10 @@ export const LAYER = { quader: 0, ziegel: 1, schiefer: 2, kupfer: 3, fels: 4, ho
 export type Layer = (typeof LAYER)[keyof typeof LAYER];
 /** Schritt in `look.x` von Stoff zu Stoff */
 export const STEP = 0.01;
+/** So weit (in Schritten) liegt `look.x` höher, wenn die Fläche eine schmale Seite ist: Pfeiler, Gesims, Zinne. Aus der Ferne ist sie dünner als ein Bildpunkt. */
+export const SLIM = 0.3;
+/** Bis zu dieser Breite (m) gilt eine Seite als schmal. */
+const NARROW = 2.6;
 
 type Skin = { wall: Layer; roof: Layer; haze: number };
 const front = (wall: Layer): Skin => ({ wall, roof: wall, haze: 0 }), rear = (haze: number): Skin => ({ wall: LAYER.quader, roof: LAYER.schiefer, haze });
@@ -46,11 +50,14 @@ export function clad(source: BufferGeometry, color: string, lay: Lay, roof = fal
   if (!skin) return g;
   // Die Giebelwand unter dem Dach ist gemauert.
   const gable = (m: Vector3) => roof && skin.roof === LAYER.schiefer && lay === flat && Math.abs(m.y) < 0.05;
+  // Seiten quer zur Front, so schmal, dass ein heller Streifen darauf im Schwenk in jedem Bild anders zerfiele
+  const walled = lay === flat && !roof && skin.wall <= LAYER.ziegel, slim = (m: Vector3, spots: readonly (readonly [number, number])[]) => walled && Math.abs(m.x) > 0.7 && Math.max(...spots.map(([u]) => u)) - Math.min(...spots.map(([u]) => u)) < NARROW;
   const { position, look } = g.attributes, spots: Spots = [new Vector3(), new Vector3(), new Vector3()], a = new Vector3(), n = new Vector3();
   for (let i = 0; i < position!.count; i += 3) {
     spots.forEach((p, k) => p.fromBufferAttribute(position!, i + k));
     n.subVectors(spots[1], spots[0]).cross(a.subVectors(spots[2], spots[0])).normalize();
-    lay(spots, n).forEach(([u, v], k) => { look!.setZ(i + k, u); look!.setW(i + k, v); if (gable(n)) look!.setX(i + k, WALL + STEP * LAYER.quader); });
+    const laid = lay(spots, n), kind = (gable(n) ? WALL + STEP * LAYER.quader : look!.getX(i)) + (slim(n, laid) ? SLIM * STEP : 0);
+    laid.forEach(([u, v], k) => { look!.setX(i + k, kind); look!.setZ(i + k, u); look!.setW(i + k, v); });
   }
   return g;
 }
