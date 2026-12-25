@@ -60,8 +60,8 @@ export function createRoomHost<T>({ work, first, rings, pinned, budget, megabyte
   const phase = (room: string) => phases.get(room) ?? "empty", ready = (room: string) => phase(room) === "ready";
   const wake = () => { for (const go of sleepers) go(); sleepers.clear(); };
   const blocked = (room: string | undefined) => (wanted === undefined ? held > 0 : wanted !== room);
-  /** Nächste Gelegenheit für `room`, ohne Angabe für alles andere */
-  const gate = async (room?: string) => { do { while (blocked(room)) await new Promise<void>((go) => sleepers.add(go)); await turn(); } while (blocked(room)); };
+  /** Nächste Gelegenheit für `room`, ohne Angabe für alles andere. Wer abgebrochen ist, ruht nicht länger: Der gewünschte Raum wartet auf sein Ende. */
+  const gate = async (room?: string, signal?: AbortSignal) => { const rests = () => blocked(room) && !signal?.aborted; do { while (rests()) await new Promise<void>((go) => sleepers.add(go)); await turn(); } while (rests()); };
 
   const plan = () => planRooms({
     pinned: [...new Set([...pinned(), ...(wanted === undefined ? [] : [wanted])])], rings: around,
@@ -71,11 +71,11 @@ export function createRoomHost<T>({ work, first, rings, pinned, budget, megabyte
   const limit = (): Budget => { const rooms = [...phases.keys()].reduce((sum, id) => sum + (sizes.get(id) ?? 0), 0); return { ...budget, megabytes: budget.megabytes - Math.max(0, megabytes() - rooms) }; };
   const free = (room: string) => { phases.delete(room); work.free(room); };
   /** Gibt her, was zu viel ist. Immer zwischen zwei Bildern und nie mitten in einer Portion eines Raums, der noch kommt. */
-  const tidy = async (room?: string) => {
+  const tidy = async (room?: string, signal?: AbortSignal) => {
     for (const id of plan().drop) {
       const job = jobs.get(id);
-      if (job) { job.stop.abort(new Error(`„${id}“ wird nicht mehr gebraucht`)); await job.ended; continue; }
-      await gate(room);
+      if (job) { job.stop.abort(new Error(`„${id}“ wird nicht mehr gebraucht`)); wake(); await job.ended; continue; }
+      await gate(room, signal);
       if (ready(id) && plan().drop.includes(id)) free(id);
     }
   };
@@ -107,8 +107,9 @@ export function createRoomHost<T>({ work, first, rings, pinned, budget, megabyte
     }
   };
   const bring = async (room: string, signal: AbortSignal) => {
-    const next = async () => { await gate(room); signal.throwIfAborted(); };
-    await tidy(room);
+    const next = async () => { await gate(room, signal); signal.throwIfAborted(); };
+    await tidy(room, signal);
+    signal.throwIfAborted();
     const before = megabytes(), missing = await raise(room, signal, next);
     phases.set(room, "warming");
     // Lieber stockt der Raum beim ersten Zeigen, als dass der Wechsel dorthin für immer schwarz bleibt.

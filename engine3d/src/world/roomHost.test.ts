@@ -76,3 +76,10 @@ test("FA-E-31: Fehlt eine Datei, ist der Raum trotzdem bereit und wird neu gebau
   await host.done;
   assert.deepEqual([host.ready("b"), loads, log.filter((l) => !l.startsWith("lädt"))], [true, 2, ["baut b", "frei b", "baut b"]]);
 });
+
+test("FA-E-31: Ein halb gebauter Raum, der für den gewünschten ruht, bricht ab, statt ihn für immer aufzuhalten", { timeout: 5000 }, async () => {
+  const { host, stands, go } = setup(4, { rooms: 2 });
+  while (host.phase("b") !== "building") await tick();
+  await Promise.race([go("d"), tick(1000).then(() => { throw new Error("„d“ kommt nie"); })]);
+  assert.deepEqual([host.ready("d"), stands.has("b")], [true, false]);
+});
