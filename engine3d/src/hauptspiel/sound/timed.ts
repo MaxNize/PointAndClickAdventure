@@ -2,7 +2,7 @@
 import type { Spot } from "../../features/sound/mixer.ts";
 
 /** Länger (s) dauert kein Bild. Was mehr Zeit überbrückt, ist ein Sprung. */
-const LEAP = 0.5;
+export const LEAP = 0.5;
 export type Timed<T> = { at: number; do: T };
 export const dueIn = <T>(list: readonly Timed<T>[], from: number, to: number): T[] => (to - from > LEAP ? [] : list.filter(({ at }) => at > from && at <= to).map((e) => e.do));
 

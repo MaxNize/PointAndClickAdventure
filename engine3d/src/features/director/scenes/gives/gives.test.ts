@@ -8,8 +8,8 @@ import { HOF, PARTNER, playScenes, point, run, STUBE, wait, withDoor } from "../
 const VIEWS = { "gespraech-x-vita": { position: [3, 1.6, 8], target: [6, 1.2, 3], fov: 30 } }, flag = (name: string) => ({ type: "setFlag", flag: name });
 const BOX: Give = { asset: "kiste", from: PARTNER, to: "player", hands: "beide", held: { flag: "da" }, given: { flag: "gegeben" }, stowed: { flag: "weg" } };
 const scene: Scene = { on: "cutscene", shots: [{ path: [point(0, [3.4, 1.7, 8])] }], marks: { spaet: 1 } };
-function play(t: Parameters<typeof playScenes>[0], give: Partial<Give> = {}) {
-  const game = playScenes(t, { gives: { box: { ...BOX, ...give } }, views: VIEWS, hof: { s: scene }, cutscenes: { s: [wait(1), flag("gegeben"), wait(1), flag("weg"), wait(4)] } }), item = game.stage.room(HOF).given.get("box")!;
+function play(t: Parameters<typeof playScenes>[0], give: Partial<Give> = {}, scenes: Record<string, Scene> = {}, cutscenes: Record<string, object[]> = {}) {
+  const game = playScenes(t, { gives: { box: { ...BOX, ...give } }, views: VIEWS, hof: { s: scene, ...scenes }, cutscenes: { s: [wait(1), flag("gegeben"), wait(1), flag("weg"), wait(4)], ...cutscenes } }), item = game.stage.room(HOF).given.get("box")!;
   const off = (key: string) => { const { x, z } = game.actors.view(key, HOF)!.root.position, at = item.getWorldPosition(item.position.clone()) as Vector3; return Math.hypot(at.x - x, at.z - z); };
   /** Wer ihn vor sich hält */
   return { game, item, holder: () => (!item.visible ? "niemand" : off(`figur-${PARTNER}`) < 0.3 ? "geber" : off("player") < 0.3 ? "nehmer" : "unterwegs") };
@@ -48,6 +48,23 @@ test("FA-E-41: Im Menü ruht die Übergabe, nach dem Überspringen gilt sofort d
   game.skip();
   game.step();
   assert.equal(holder(), "niemand");
+});
+test("FA-E-41: Überspringt jemand die Übergabe und die nächste Szene schließt ohne Schnitt an, läuft sie weiter, mit Schnitt gilt sofort der Endstand", (t) => {
+  for (const how of ["gleiten", "schnitt"] as const) {
+    const next: Scene = { on: "cutscene", shots: [{ how, path: [point(0, [3, 1.7, 7])] }] };
+    const { game, item, holder } = play(t, { stowed: undefined }, { t: next }, { s: [wait(1), flag("gegeben"), wait(2)], t: [wait(9)] });
+    game.begin(flag("da"));
+    game.wait(2);
+    game.begin(run("s"), run("t"));
+    game.wait(1.5);
+    game.skip();
+    let at = item.position.clone(), most = 0;
+    game.wait(0.5, () => { most = Math.max(most, item.position.distanceTo(at)); at = item.position.clone(); });
+    if (how === "schnitt") assert.equal(holder(), "nehmer");
+    else assert.ok(most < 0.05 && holder() !== "nehmer", `${most.toFixed(3)} m in einem Bild, ${holder()}`);
+    game.wait(3);
+    assert.equal(holder(), "nehmer");
+  }
 });
 test("FA-E-41: Beim Betreten des Raums hat ihn sofort der Richtige, auch wenn er inzwischen gewechselt hat", (t) => {
   const { game, holder } = play(t);

@@ -11,7 +11,7 @@ Ohne Bild läuft die Sequenz in der Kamera des Raums. Dafür musst du nichts tun
 
 ## Stand
 
-Das Spiel zeigt alles, was hier steht. Vorhandene Bilder stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
+Das Spiel zeigt alles, was hier steht. Abschied und Ankunft des Prologs sind so gebaut ([Eröffnung und Abschied](../eroeffnung.md#abschied)). Die Szenen der Demo stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
 
 Schritt für Schritt, mit einem ganzen Beispiel: [Eine Szene bauen](../szene-bauen.md).
 
@@ -98,7 +98,7 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 
 **Rückwärts gehen:** Zeigt die Figur für „steht“ einen Clip, der rückwärts geht (`extras.stride` negativ, etwa `wischen` beim Hausmeister), blickt sie gegen ihren Weg. Wähl den Clip in `actors` mit einer Marke der Szene und geh genau mit dessen Tempo, sonst rutschen die Füße. Ihr Blick bleibt dabei stehen, auch wenn das Bild einmal ruckt.
 
-**Eigener Baustein:** Das Spiel meldet ihn in `src/<spiel>/blocks.ts` an, mit Raum, Story und dem erlaubten Bereich je Kurve ([`blockSpec.ts`](../../src/world/blockSpec.ts)). Der Code dazu steht in den Extras des Spiels unter `blocks` ([`gameExtras.ts`](../../src/world/gameExtras.ts)). Er bekommt nur seine Gruppe im Raum und Zahlen: keine Kamera, keinen Kern, keine Figuren. Außerhalb der Szene ist er unsichtbar. Scheitert er, endet nur die Szene, und die Konsole nennt `scene.block-failed`. Jeder braucht eine eigene Story. Heute gibt es keinen.
+**Eigener Baustein:** Das Spiel meldet ihn in `src/<spiel>/blocks.ts` an, mit Raum, Story und dem erlaubten Bereich je Kurve ([`blockSpec.ts`](../../src/world/blockSpec.ts)). Der Code dazu steht in den Extras des Spiels unter `blocks` ([`gameExtras.ts`](../../src/world/gameExtras.ts)). Er bekommt nur seine Gruppe im Raum und Zahlen: keine Kamera, keinen Kern, keine Figuren. Außerhalb der Szene ist er unsichtbar. Scheitert er, endet nur die Szene, und die Konsole nennt `scene.block-failed`. Jeder braucht eine eigene Story. Heute gibt es einen: `tuerlicht` im Zimmer des Prologs.
 
 ## Übergaben
 
@@ -125,7 +125,7 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 - **Größe:** Eine Hand fasst Dinge bis etwa 12 cm Breite. Breitere, etwa eine Kiste oder einen großen Kolben, gibst du mit `beide`, sonst scheinen sie an der Hand zu kleben.
 - **Licht daran:** Eine Lampe mit `carried` wandert mit dem Gegenstand, siehe [Licht](licht.md#getragenes-licht).
 - **Abstand:** Die beiden stehen 0,7 bis 0,8 m auseinander und sehen sich an. Weiter reichen Vitas Arme nicht: Bei 0,9 m greift eine Hand 4 bis 9 cm daneben, bei 1,1 m rund 25 cm. Über 0,85 m meldet die Prüfung `scene.give-far`, soweit beide Orte aus den Daten hervorgehen: aus `figure` in der Szene, sonst aus den Plätzen im Inhalt. In einem Gespräch genügt es, wenn der Weg irgendwo nah genug vorbeiführt.
-- **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und nach einer übersprungenen Sequenz. Im Menü ruht die Übergabe.
+- **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und wenn nach einer übersprungenen Sequenz das Bild schneidet. Schließt gleich eine Szene ohne Schnitt an, läuft die Übergabe weiter. Im Menü ruht sie.
 - Hängt `given` an einer Marke, gilt es nur bis zum Ende der Szene. Was bleiben soll, braucht ein Flag im Ablauf.
 - Zu sehen ist er nur, solange man den sieht, der ihn hält. Trägt jemand ihn in den nächsten Raum, nennt ihn auch dessen `szenen.json` unter `gives`, mit demselben `asset`. Während der Türfahrt ist er nur einmal zu sehen.
 - Was der Geber oder Nehmer sonst in der Hand hat, weicht aus: links auf den Unterarm, rechts an den Gürtel. Greift die Hand nichts, bleibt es, wo der Clip es hält.
