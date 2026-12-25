@@ -12,6 +12,7 @@
 | – | [Gegenstände](creative/story/game/gegenstaende.md) | Creative-Vorgabe mit Begriffen und ID-Zuordnung |
 | – | [Artstyle](creative/guides/artstyle.md) | Scherenschnitt im Dämmerlicht: Palette, Regeln für Räume, Figuren, Gegenstände, Animationen (Entwurf) |
 | – | [Asset-Vertrag](architektur/asset-vertrag/README.md) | Format aller Inhaltsdateien unter `content/`, auch Gegenstände nach Typ und Props, Fehlercodes (Entwurf bis Spike) |
+| – | [3D-Handbuch](../engine3d/docs/handbuch/README.md) | Einstieg in die 3D-Engine: Überblick und Begriffe, für Creative spielen, prüfen und Vorlagen liefern, für Entwickler einen Raum bauen |
 | – | [3D-Vertrag](../engine3d/docs/vertrag/README.md) | Regeln für Räume, Assets, Figuren, Licht und Kameras in 3D, mit Einstieg für Creative und allen Fehlercodes |
 | – | [Briefing Claude Design](architektur/claude-design-briefing.md) | Prompt-Vorlagen für Räume, Figuren, Gegenstände |
 | – | [Autoren-Workflow](architektur/autoren-workflow.md) | Wie Creative aus Assets ein Spiel baut, Werkzeuge |
