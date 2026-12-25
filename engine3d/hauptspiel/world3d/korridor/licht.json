@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "parts": {
+    "tag": {
+      "drives": [
+        { "do": "show", "node": "part:aussicht-tag" },
+        { "do": "show", "node": "part:glas-tag-feuer" },
+        { "do": "show", "node": "part:glas-tag-luft" },
+        { "do": "show", "node": "part:glas-tag-wasser" },
+        { "do": "show", "node": "part:glas-tag-erde" },
+        { "do": "light", "light": "sonne", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "himmel-tag-1", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "himmel-tag-2", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "himmel-tag-3", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "himmel-tag-4", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "fleckschein-1", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "fleckschein-2", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "fleckschein-3", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "farbfleck-feuer", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "farbfleck-luft", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "farbfleck-wasser", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "farbfleck-erde", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "saum-sonne", "ms": 2500, "offMs": 1600 }
+      ]
+    },
+    "abend": {
+      "drives": [
+        { "do": "show", "node": "part:aussicht-abend" },
+        { "do": "show", "node": "part:glas-abend-feuer" },
+        { "do": "show", "node": "part:glas-abend-luft" },
+        { "do": "show", "node": "part:glas-abend-wasser" },
+        { "do": "show", "node": "part:glas-abend-erde" },
+        { "do": "show", "node": "part:kerzen-an" },
+        { "do": "light", "light": "mond", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "himmel-abend-1", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "himmel-abend-2", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "himmel-abend-3", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "himmel-abend-4", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "kerzen-1", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "kerzen-2", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "kerzen-3", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "kerzen-4", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "kerzen-5", "ms": 900, "offMs": 400 },
+        { "do": "light", "light": "saum-abend", "ms": 2500, "offMs": 1600 }
+      ]
+    }
+  }
+}

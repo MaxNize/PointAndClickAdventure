@@ -20,6 +20,8 @@
     "hotspot-tuer-pruefungssaal": { "asset": "tuer-pruefungssaal", "leaf": 100 }
   },
   "assets": [
+    { "id": "korridor-huelle", "at": [ 0, 0 ] },
+    { "id": "aussicht-korridor", "at": [ 1400, 0 ] },
     { "id": "tuer-zimmer", "at": [ 2420, 180 ], "rotationY": 90 },
     { "id": "tuer-pruefungssaal", "at": [ 460, 180 ], "rotationY": 90 },
     {
@@ -79,8 +81,8 @@
     },
     {
       "id": "wandleuchter",
-      "at": [ 1400, 70 ],
-      "elevation": 2.3,
+      "at": [ 1400, 72 ],
+      "elevation": 1.92,
       "grey": [
         { "box": [ 0.12, 0.3, 0.14 ], "at": [ -3.94, 0, 0.07 ], "color": "#d9a35a" },
         { "box": [ 0.12, 0.3, 0.14 ], "at": [ -1.97, 0, 0.07 ], "color": "#d9a35a" },
@@ -90,13 +92,16 @@
       ]
     },
     {
-      "id": "saeulen-vorn",
-      "at": [ 1400, 640 ],
+      "id": "saeule-gold",
+      "at": [ 580, 640 ],
       "fade": true,
-      "grey": [
-        { "box": [ 0.32, 5, 0.32 ], "at": [ -4.1, 2.5, 0 ], "color": "#4a3638" },
-        { "box": [ 0.32, 5, 0.32 ], "at": [ 4.1, 2.5, 0 ], "color": "#4a3638" }
-      ]
+      "grey": [ { "box": [ 0.32, 5, 0.32 ], "at": [ 0, 2.5, 0 ], "color": "#4a3638" } ]
+    },
+    {
+      "id": "saeule-blei",
+      "at": [ 2220, 640 ],
+      "fade": true,
+      "grey": [ { "box": [ 0.32, 5, 0.32 ], "at": [ 0, 2.5, 0 ], "color": "#4a3638" } ]
     },
     {
       "id": "bank",
