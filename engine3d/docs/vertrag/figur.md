@@ -21,6 +21,7 @@ Pflicht sind die normale GLB und die Angaben. Einen grauen Körper als Ersatz ha
 
 - **Pflichtgelenke:** `root`, `hips`, `spine`, `chest`, `neck`, `head`, `jaw`, und je Seite `shoulder_`, `upperarm_`, `forearm_`, `hand_`, `thigh_`, `shin_`, `foot_`, `toe_` mit `l` oder `r`. `_l` liegt bei −x.
 - **Gelieferte Figuren** brauchen dazu `eye_l`, `eye_r`, `middle_l_0` und `middle_r_0`. Aus Augen und Mittelfingern entstehen die Anker für Blick und Handfläche. Fehlt ein Gelenk, bricht der Import ab (`figure.skin-mismatch`).
+- **Freiwillig:** `smile_l` und `smile_r`, je am Ort von `eye_l` und `eye_r`. Damit zieht sich ein länger geschlossenes Auge zu einem leuchtenden Bogen zusammen, aber nur in den Clips, die der Bau der Figur als Lächeln nennt. Es gibt beide oder keins, und jeder Clip hat Spuren für `scale` und `position` von beiden (`figure.smile-tracks`). Die Lieferung bringt sie nicht mit, der Bau ergänzt sie ([Anleitung](../figuren-neuer-stil.md#lächelnde-augen)). Ohne sie bleibt alles wie bisher.
 - Die Figur blickt nach `+z` und steht mit den Sohlen auf 0.
 - Höchstens 60 Gelenke, bei Vita 90, bei gelieferten Figuren 140: Sie bringen Finger, Rock, Umhang und Haar mit.
 - Höchstens 4 Gewichte je Punkt (`asset.weights`).

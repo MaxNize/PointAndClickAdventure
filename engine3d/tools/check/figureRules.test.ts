@@ -125,3 +125,22 @@ test("FA-E-35: Geliefert ist eine Figur mit Steckbrief, eine eigene mit inhalt/ 
     assert.doesNotMatch(delivered, /Gelenke/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test("FA-E-35: Eine Stofffamilie, die es nicht gibt, fällt schon in der Prüfung auf, mit Netz und Namen", async () => {
+  const { glb, spec, animations } = read("regina-aurum-zimmerpartnerin");
+  const wearing = async (stoff: string) => { const own = edited(glb, (json) => { const { nodes } = json as unknown as { nodes: { name: string; mesh?: number; extras?: object }[] }; nodes.find((n) => n.mesh !== undefined)!.extras = { stoff }; }); return (await checkFigure(own, bare(spec), animations, { delivered: true })).errors.filter((e) => e.startsWith("fabric.unknown")); };
+  assert.deepEqual(await wearing("haar-silber"), []);
+  const [message, ...more] = await wearing("har-silber");
+  assert.match(message!, /Netz „.+“ nennt die Stofffamilie „har-silber“.*Bekannt: .*haar-silber/);
+  assert.equal(more.length, 0);
+});
+
+test("FA-E-35: Wer lächelnde Augen hat, braucht beide Gelenke und in jedem Clip Spuren dafür, sonst blinzelt die Figur dort nie (figure.smile-tracks)", async () => {
+  const id = "regina-aurum-zimmerpartnerin", { spec, animations } = read(id), built = file(`assets-out/${id}.glb`);
+  type Json = { nodes: { name: string }[]; animations: { name: string; channels: { target: { node: number; path: string } }[] }[] };
+  const run = async (change: (json: Json) => void) => (await checkFigure(edited(built, (json) => change(json as unknown as Json)), bare(spec), animations, { delivered: true })).errors.filter((e) => e.startsWith("figure.smile-tracks"));
+  assert.deepEqual(await run(() => {}), []);
+  assert.deepEqual(await run(({ nodes, animations: list }) => { const clip = list.find((a) => a.name === "idle")!; clip.channels = clip.channels.filter(({ target }) => nodes[target.node]!.name !== "smile_r" || target.path !== "scale"); }), ["figure.smile-tracks: Ohne Spur für das Lid bliebe das Auge offen: idle (smile_r.scale)"]);
+  assert.deepEqual(await run(({ nodes }) => { nodes.find((n) => n.name === "smile_l")!.name = "anders_l"; }), ["figure.smile-tracks: Es fehlt das Gelenk smile_l, lächelnde Augen brauchen beide"]);
+  assert.deepEqual((await checkFigure(read(id).glb, bare(spec), animations, { delivered: true })).errors.filter((e) => /smile/.test(e)), [], "ohne die Gelenke gilt nichts davon");
+});

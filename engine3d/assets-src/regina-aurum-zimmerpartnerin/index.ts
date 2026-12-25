@@ -7,6 +7,7 @@ import { defineAsset } from "../kit/index.ts";
 import { addData } from "../kit/figur/data.ts";
 import { counted, thinned } from "../kit/figur/density.ts";
 import { fineOf, limitFor, type Detail } from "../kit/figur/limits.ts";
+import { smileClips, withSmile } from "../kit/figur/smile.ts";
 import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure, type NetLook } from "../kit/import/bind.ts";
 import { readAdopted } from "../kit/import/delivery.ts";
@@ -36,10 +37,12 @@ const NETS: readonly Look[] = [
   { name: "sterne-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, color: SOUL, own: true, glow: 0.35, castShadow: false, parts: ["sternsilber"] },
 ];
 const GLOWS = ["capesaum", "sternsilber"];
+/** In diesen Clips lächelt sie mit den Augen. Nicht in `lampe-loeschen`: Dort schließt sie sie nur. */
+const SMILES = ["winken", "jubeln"];
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const plan = await planFigure(delivery, changes, withLamp);
-const { source } = plan, parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = withCape(source);
+const source = withSmile(plan.source), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(withCape(source), source, SMILES);
 for (const name of ["hemd", "mieder", "haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n) && !NETS.some((own) => own.parts.includes(n))) }));
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);
