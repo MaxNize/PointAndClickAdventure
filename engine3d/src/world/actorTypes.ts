@@ -7,7 +7,7 @@ import type { Look } from "./figureLook.ts";
 import type { ClipAt } from "./figures.ts";
 
 /** Lage in der Welt. `yaw`: Drehung um y, 0 blickt nach +Z. */
-export type ActorPose = { position: Vector3; yaw: number; moving?: boolean };
+export type ActorPose = { position: Vector3; yaw: number; moving?: boolean; /** Sie geht rückwärts: `yaw` gilt auch unterwegs, bei jedem Tempo. */ backwards?: boolean };
 
 export type ActorView = {
   /** wie im Kern: `player`, `figur-kolben`, `gegenstand-oelkanne` */

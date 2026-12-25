@@ -36,8 +36,8 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
     if (other) return { position, moving, yaw: yawTo(other.x - position.x, other.z - position.z) };
     if (!along) return { position, moving, yaw: body.home?.().yaw ?? 0 };
     // Wer rückwärts wischt, hat den Weg im Rücken.
-    const way = body.backwards && moving ? -1 : 1, ahead = toWorld(x + way * along[0], z + way * along[1]);
-    return { position, moving, yaw: yawTo(ahead.x - position.x, ahead.z - position.z) };
+    const backwards = moving && body.backwards === true, way = backwards ? -1 : 1, ahead = toWorld(x + way * along[0], z + way * along[1]);
+    return { position, moving, backwards, yaw: yawTo(ahead.x - position.x, ahead.z - position.z) };
   };
   const look = (body: ActorView, faces: string | undefined) => {
     const other = faces === undefined ? undefined : actor(actorKey(faces));
