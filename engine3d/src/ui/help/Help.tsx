@@ -1,5 +1,6 @@
 // Hilfe als „Besucherordnung“. Taste H oder der Knopf oben rechts. Solange sie offen ist, steht die Uhr des Kerns.
 import { useEffect, useRef, useState } from "react";
+import { unlockedRecipes } from "@engine/core/recipes/book.ts";
 import type { RuntimeHost } from "../../app/runtimeHost.ts";
 import "./help.css";
 
@@ -27,6 +28,8 @@ const KEYS = [
   [["M"], "Ton aus und an"],
   [["H"], "Diese Ordnung zeigen"],
 ] as const;
+/** Steht erst da, wenn es ein Rezeptbuch gibt. */
+const BOOK = [["R"], "Rezeptbuch auf und zu"] as const;
 
 export function Help({ host, note, started }: { host: RuntimeHost; started: () => boolean; note?: string | undefined }) {
   const [open, setOpen] = useState(false), box = useRef<HTMLDialogElement>(null);
@@ -44,6 +47,7 @@ export function Help({ host, note, started }: { host: RuntimeHost; started: () =
     dialog.showModal();
     return () => { dialog.close(); release(); };
   }, [open, host]);
+  const { content, state } = host.runtime, keys = open && unlockedRecipes(content, state).length ? [...KEYS, BOOK] : KEYS;
   return (
     <>
       <button type="button" className="brass-button help-button" data-testid="help-button" aria-label="Hilfe" onClick={() => setOpen(true)}>?</button>
@@ -51,7 +55,7 @@ export function Help({ host, note, started }: { host: RuntimeHost; started: () =
         <div className="help__sheet">
           <h2 id="help-title">Besucherordnung</h2>
           <dl>{MOUSE.map(([what, effect]) => <div key={what}><dt>{what}</dt><dd>{effect}</dd></div>)}</dl>
-          <dl className="help__keys">{KEYS.map(([keys, effect]) => <div key={effect}><dt>{keys.map((k) => (k === "bis" ? <span key={k}>{k}</span> : <kbd key={k}>{k}</kbd>))}</dt><dd>{effect}</dd></div>)}</dl>
+          <dl className="help__keys">{keys.map(([keys, effect]) => <div key={effect}><dt>{keys.map((k) => (k === "bis" ? <span key={k}>{k}</span> : <kbd key={k}>{k}</kbd>))}</dt><dd>{effect}</dd></div>)}</dl>
           {note && <p className="help__note">{note}</p>}
           <button type="button" className="brass-button" autoFocus onClick={() => setOpen(false)}>Verstanden</button>
         </div>

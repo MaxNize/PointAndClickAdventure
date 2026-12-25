@@ -70,7 +70,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 | `world3d/vorplatz/szenen.json` | Kamera, Wege, Balken und Kapitelname des Abschieds, dazu die Übergabe der Box (`gives`) |
 | `world3d/zimmer/szenen.json` | Kamera, Dunkel, Tür und Wege der Ankunft |
 | `farewell/doorLight.ts` | Baustein `tuerlicht`: Licht an der Zimmertür |
-| `farewell/hallway.ts` | der Gang hinter der offenen Zimmertür, nur gemalt: Der echte Korridor müsste dafür mitgeladen werden. Kommt man wirklich aus dem Korridor, nimmt `farewell/beyond.ts` das Dach der gemalten Aussicht weg, das durch die Zimmerwand ragt |
+| `farewell/hallway.ts` | der Gang hinter der offenen Zimmertür, nur gemalt: Der echte Korridor müsste dafür mitgeladen werden. |
 | `farewell/comes.ts` | Gutta kommt näher, solange Vita und Cura reden. Das hängt am Spielstand, nicht an einer Szene. Wer `gutta-kommt` überspringt, trifft ihn schon 2 m vor seinem Platz, noch neben dem Bild. So steht er zum letzten Blick immer dort, wo sein Weg beginnt |
 | `sound/farewell.ts` | Klang zu den Marken der beiden Szenen |
 

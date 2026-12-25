@@ -14,6 +14,7 @@ import { SaveControls } from "./SaveControls/index.ts";
 import { DevRecorder } from "./DevRecorder.tsx";
 import { DevRoomOverlay } from "./DevRoomOverlay.tsx";
 import { DialogChoices } from "./DialogChoices/index.ts";
+import { RecipeBook } from "./RecipeBook/index.ts";
 import { SpeechBubble } from "./SpeechBubble/index.ts";
 import { useRuntime } from "./useRuntime.ts";
 import "./game.css";
@@ -39,6 +40,7 @@ export function Game() {
       <ItemActions runtime={runtime} content={content} />
       {entered.ok && scene && runtime && <SpeechBubble room={scene.room.element} runtime={runtime} content={content} />}
       <DialogChoices runtime={runtime} />
+      <RecipeBook runtime={runtime} />
       <SaveControls runtime={runtime} />
       <EndScreen runtime={runtime} content={content} />
       <DevRecorder runtime={runtime} />
