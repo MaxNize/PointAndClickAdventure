@@ -121,6 +121,15 @@ test("FA-E-41: Beginnt eine Szene im selben Raum, dreht sich eine Figur zum Anfa
   game.wait(1.5, () => { most = Math.max(most, Math.abs(wrapAngle(body.rotation.y - last))); last = body.rotation.y; });
   assert.ok(Math.abs(wrapAngle(last - start)) > 0.5 && most < 0.2, `gedreht um ${wrapAngle(last - start).toFixed(2)}, größter Sprung ${most.toFixed(2)} rad`);
 });
+test("FA-E-41: Beginnt eine Szene, während die Spielfigur im Bild noch zu ihrem Anfang geht, geht sie zu Ende, statt zu springen", (t) => {
+  const game = playScenes(t, { hof: { b: cutscene([{ do: "figure", who: "player", points: [[4.5, 3.5], [4.5, 4]], speed: 1, go: [[2, 2.5]] }]) }, cutscenes: { b: [wait(3)] }, views: VIEWS }), { player } = game.runtime.state, body = game.actors.view("player")!.root;
+  game.begin({ type: "walkTo", x: 700, y: 700 });
+  game.wait(3);
+  game.begin({ type: "walkTo", x: 900, y: 700 }, run("b"));
+  let last = body.position.clone(), most = 0, late = 0;
+  game.wait(3, () => { most = Math.max(most, body.position.distanceTo(last)); last = body.position.clone(); if (game.runtime.state.cutscenes.includes("b")) late ||= Math.abs(player.x * METERS_PER_UNIT - last.x); });
+  assert.ok(late > 0.3 && most < 0.06, `${late.toFixed(2)} m hinter dem Kern, größter Schritt ${most.toFixed(3)} m`);
+});
 test("FA-E-41: Nach dem Klick auf die Tür steht die Figur schon während der Fahrt am Anfang ihres Weges, die Spielfigur geht selbst hinein", (t) => {
   const plays: Play[] = [WALK, { do: "figure", who: "player", points: [[2, 5]] }], game = playScenes(t, { hof: { s: cutscene(plays) }, cutscenes: { s: [wait(8)] }, views: VIEWS, edit: withDoor }), key = `figur-${PARTNER}`;
   let riding = false, shown = 0;

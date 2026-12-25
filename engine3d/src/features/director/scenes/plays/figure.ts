@@ -16,12 +16,16 @@ const FIRST = 0.25, APART = 0.6;
 /** So hoch (m) über dem Boden sieht man jemandem ins Gesicht */
 const FACE = 1.4;
 export const actorKey = (who: string) => (who === "player" ? PLAYER : `figur-${who}`);
+/** So weit (m) hängt ihr Körper gerade hinter dem Kern zurück. Nach einer Wende aus dem Stand ist es fast ein halber Meter, mehr als `most` ist kein Gehen. */
+const lagOf = ({ root, home }: ActorView, most = 0.75) => { const at = home?.().position; return at ? Math.min(most, Math.hypot(at.x - root.position.x, at.z - root.position.z)) : 0; };
 const farFrom = ({ root: { position: p } }: ActorView, { position: q }: ActorPose) => Math.hypot(q.x - p.x, q.z - p.z);
 export type FigureStage = { actor(key: string): ActorView | undefined; frame: RoomFrame; state: GameState };
 
 export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[], { actor, frame, state }: FigureStage): Playing {
   const key = actorKey(who), goal = new Vector3();
   let sent: { kernel: ActorActivity; shown: ActorActivity } | undefined;
+  /** Rückstand auf den Kern zu Beginn, soweit sie ihn noch nicht aufgeholt hat (m) */
+  let slack = 0;
   const toWorld = (x: number, z: number, y = 0) => frame.toWorld([x / METERS_PER_UNIT, z / METERS_PER_UNIT], y);
   const setActivity = (body: ActorView, shown: ActorActivity) => {
     // Der Kern meldet seine Bewegungen selbst an den Körper, etwa das Sprechen. Danach gilt wieder, was hier steht.
@@ -49,11 +53,14 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
   };
   return {
     update({ since, waits = false }) {
-      const body = actor(key), apart = waits ? 0 : sent ? APART : FIRST;
+      const body = actor(key);
       if (!body) return;
+      if (!sent) slack = lagOf(body);
+      const apart = waits ? 0 : (sent ? APART : FIRST) + slack;
       // Der Anfangsort gilt vom ersten Bild an, auch wenn die Marke noch fehlt. Blick und Clips warten auf sie.
       const play = activeOf(plays, since), t = since(play.mark), step = stepAt(play, t ?? -1), faces = t === undefined ? undefined : play.faces, pose = poseOf(body, step, faces);
       body.place(pose, { snap: farFrom(body, pose) > apart });
+      slack = Math.min(slack, farFrom(body, pose));
       look(body, faces);
       setActivity(body, activityOf(play, step, t ?? -1));
     },
