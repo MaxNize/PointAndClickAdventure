@@ -24,7 +24,7 @@ function underlay({ add }: Hand): void {
 /** Büschel: vorn je Seite zwei, die vor der Schulter spitz zusammenlaufen, der Rest fällt hinter die Schulter, zur Mitte länger */
 function tufts({ between }: Hand): Tuft[] {
   const BACK = 15, front = [-1, 1].flatMap((s) => [{ at: s * 0.97, fall: s * 0.74, to: 1.178, out: 0.004, curl: 0.004 }, { at: s * 1.13, fall: s * 0.98, to: 1.2 + 0.012 * s, out: 0.001, curl: 0.006 }]);
-  const back = Array.from({ length: BACK }, (_, i) => { const x = (i + 0.5) / BACK, a = FRONT + x * 2 * (Math.PI - FRONT), mid = 1 - Math.abs(x - 0.5) * 2; return { at: wrap(a), fall: wrap(mix(1.78, 2 * Math.PI - 1.78, x)), to: mix(1.158, 1.062, smooth(0, 0.7, mid)) + between(-0.012, 0.014), out: (i % 2 ? 0.0035 : -0.001) + between(-0.001, 0.001), curl: between(0, 0.009) }; });
+  const back = Array.from({ length: BACK }, (_, i) => { const x = (i + 0.5) / BACK, a = FRONT + x * 2 * (Math.PI - FRONT), mid = 1 - Math.abs(x - 0.5) * 2; return { at: wrap(a), fall: wrap(mix(1.78, 2 * Math.PI - 1.78, x)), to: mix(1.176, 1.062, smooth(0.36, 0.86, mid)) + between(-0.01, 0.014), out: (i % 2 ? 0.0035 : -0.001) + between(-0.001, 0.001), curl: between(0, 0.009) }; });
   return [...front, ...back];
 }
 

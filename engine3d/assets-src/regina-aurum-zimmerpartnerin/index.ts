@@ -12,6 +12,7 @@ import { planFigure } from "../kit/import/figure.ts";
 import { occlusion } from "../kit/import/occlusion.ts";
 import { withUv } from "../kit/import/uv.ts";
 import { FIGURE_GLOW } from "../../src/materials/names.ts";
+import { withCape } from "./capeMotion.ts";
 import { withLamp } from "./loeschen.ts";
 import { DETAIL, PLAN } from "./density.ts";
 import { freshParts } from "./parts.ts";
@@ -36,7 +37,7 @@ const GLOWS = ["capesaum", "sternsilber"];
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const plan = await planFigure(delivery, changes, withLamp);
-const { source } = plan, parts = freshParts(source);
+const { source } = plan, parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = withCape(source);
 for (const name of ["hemd", "mieder", "haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n) && !NETS.some((own) => own.parts.includes(n))) }));
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);
@@ -53,7 +54,7 @@ export default defineAsset({
     const figure = bindFigure(kit, source, [...kept, ...NETS].map(make));
     figure.traverse((o) => { const stoff = NETS.find((n) => n.name === o.name)?.stoff ?? (o.name === "gesicht" ? "haut-kuehl" : undefined); if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, source.bones, (delivery.figure.height as number) + 0.08);
-    clips = source.clips;
+    clips = moved;
     return figure;
   },
   clips: () => clips,

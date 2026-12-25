@@ -8,6 +8,7 @@ import { Net } from "../kit/figur/mesh.ts";
 import { pieces, reshaped } from "./sculpt.ts";
 import { buildSkirt } from "./skirt.ts";
 import { buildCape } from "./cape.ts";
+import { capeSkin } from "./capeMotion.ts";
 import { v3, type FreshPart, type RGB } from "../kit/figur/shape.ts";
 
 const rgb = (hex: string): RGB => { const { r, g, b } = new Color(hex); return [r, g, b]; };
@@ -22,7 +23,8 @@ export function freshParts(source: Source): Map<string, FreshPart> {
   for (const name of REPLACED) parts.delete(name);
   for (const [name, part] of reshaped(source)) parts.set(name, part);
   const cape = buildCape({ cloth: BLUE, lining: SILK, braid: SILVER, thread: SILVER }), jewels = buildJewels({ glow: SILVER, silver: METAL }, pieces(old("sternsilber")[0]!));
-  for (const net of Object.values(cape)) put(net, old("cape", "capesaum"));
+  const drape = capeSkin(bone);
+  for (const net of Object.values(cape)) parts.set(net.name, net.part([], drape));
   for (const net of buildSkirt({ cloth: DEEP, lining: DEEP, hem: SILVER, sash: SILVER })) put(net, net.name === "schaerpe" ? old("band", "mieder").map((p) => above(p, 0.9)) : old("rock", "saum"));
   for (const net of buildStockings({ knit: KNIT, cuff: SILVER })) put(net, old("strumpf"));
   const [leather, sole, bootButtons] = buildBoots({ leather: rgb("#4a3a44"), sole: rgb("#1e1620"), button: METAL }) as [Net, Net, Net];

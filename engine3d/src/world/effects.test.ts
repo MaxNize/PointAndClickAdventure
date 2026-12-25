@@ -10,6 +10,7 @@ import { checkEffects, unchanged } from "./effectChecks.ts";
 import { composeEffects } from "./effects.ts";
 import { formatIssue, type Issue } from "./issues.ts";
 import { composeRooms } from "./room3d.ts";
+import { checkRoom } from "./roomChecks.ts";
 import { content, worlds } from "./testWorld.ts";
 
 const FILE = "world3d/foyer/effekte.json", base = { schemaVersion: 1, id: "foyer", frame: worlds.get("foyer")!.frame, assets: [{ id: "brunnen" }] };
@@ -126,6 +127,17 @@ test("FA-E-31: effekte.json trägt nur, was das gerechnete Licht nicht ändert, 
   assert.equal(lightKey("r", { root }), before);
   write("world3d/r/tor.json", "{}");
   assert.notEqual(lightKey("r", { root }), before);
+});
+
+test("FA-E-45: `covers` steht nur in effekte.json, ein unbekannter oder doppelter Knoten ist ein Fehler", () => {
+  const covers = { aussicht: ["part:tag", "part:nacht"] }, nodes = new Map([["brunnen", ["part:tag", "part:nacht"]]]);
+  const { composed, issues } = compose({ covers });
+  assert.deepEqual([issues, composed.room.covers], [[], covers]);
+  assert.deepEqual(compose({ covers }, "world3d/foyer/tor.json").issues.map((i) => [i.code, i.file, i.path]), [["room3d.effects-only", "world3d/foyer/tor.json", "covers"]]);
+  const def = content.rooms.get("foyer")!.def, unknown = (list: string[]) => checkRoom(compose({ covers: { aussicht: list } }).composed, def, { nodes }).filter((i) => i.path?.startsWith("covers")).map((i) => [i.level, i.code, i.file, i.path]);
+  assert.deepEqual(unknown(covers.aussicht), []);
+  assert.deepEqual(unknown(["part:tag", "part:nahct"]), [["error", "room3d.node-missing", FILE, "covers.aussicht[1]"]]);
+  assert.deepEqual(compose({ covers: { aussicht: ["part:tag", "part:tag"] } }).issues.map((i) => [i.code, i.path]), [["room3d.invalid", "covers.aussicht"]]);
 });
 
 test("FA-E-31: `look.picture` stellt nur das fertige Bild ein und zählt nicht zum Fingerabdruck des Lichts, alles andere in lights.json schon", (t) => {

@@ -9,7 +9,7 @@
   },
   "lights": {
     "sonne": { "type": "sun", "position": [ 1.93, 5.86, -4.03 ], "target": [7, 1.5, 2], "color": "#ffc27c", "intensity": 76, "shadow": "static", "box": 8, "layer": "tag" },
-    "mond": { "type": "sun", "with": "sonne", "color": "#8ea6ff", "intensity": 7, "layer": "abend", "shaft": 0.45 },
+    "mond": { "type": "sun", "with": "sonne", "color": "#8ea6ff", "intensity": 15, "layer": "abend", "shaft": 0.45 },
     "himmel-tag-1": { "type": "point", "position": [4.045, 2.7, 0.75], "color": "#ffc896", "intensity": 2.8, "range": 4.6, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.6, "layer": "tag" },
     "himmel-abend-1": { "type": "point", "position": [4.045, 2.7, 0.75], "color": "#6f86e8", "intensity": 3.4, "range": 4.6, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.6, "layer": "abend" },
     "himmel-tag-2": { "type": "point", "position": [6.015, 2.7, 0.75], "color": "#ffc896", "intensity": 2.8, "range": 4.6, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.6, "layer": "tag" },
@@ -29,11 +29,16 @@
     "farbfleck-wasser": { "type": "point", "position": [ 11.35, 0.3, 4.4 ], "color": "#48a8ff", "intensity": 1.4, "range": 1.7, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.2, "layer": "tag" },
     "glas-erde": { "type": "point", "position": [10.055, 3.35, 0.3], "color": "#66d878", "intensity": 1.1, "range": 1.7, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.15, "layer": "glas" },
     "farbfleck-erde": { "type": "point", "position": [ 11.4, 1.9, 2.1 ], "color": "#66d878", "intensity": 1.3, "range": 1.7, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.2, "layer": "tag" },
-    "kerzen-1": { "type": "point", "position": [3.06, 2.08, 0.58], "color": "#ffa24c", "intensity": 7, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen" },
-    "kerzen-2": { "type": "point", "position": [5.03, 2.08, 0.58], "color": "#ffa24c", "intensity": 7, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen" },
-    "kerzen-3": { "type": "point", "position": [7, 2.08, 0.58], "color": "#ffa24c", "intensity": 7, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen" },
-    "kerzen-4": { "type": "point", "position": [8.97, 2.08, 0.58], "color": "#ffa24c", "intensity": 7, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen" },
-    "kerzen-5": { "type": "point", "position": [10.94, 2.08, 0.58], "color": "#ffa24c", "intensity": 7, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen" },
+    "kerzen-1": { "type": "point", "position": [3.06, 2.08, 0.58], "color": "#ffa24c", "intensity": 2.8, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen" },
+    "kerzen-2": { "type": "point", "position": [5.03, 2.08, 0.58], "color": "#ffa24c", "intensity": 2.8, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen" },
+    "kerzen-3": { "type": "point", "position": [7, 2.08, 0.58], "color": "#ffa24c", "intensity": 2.8, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen" },
+    "kerzen-4": { "type": "point", "position": [8.97, 2.08, 0.58], "color": "#ffa24c", "intensity": 2.8, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen" },
+    "kerzen-5": { "type": "point", "position": [10.94, 2.08, 0.58], "color": "#ffa24c", "intensity": 2.8, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen" },
+    "kerzen-hoch-1": { "type": "point", "position": [3.06, 2.08, 0.58], "color": "#ffa24c", "intensity": 4.2, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen-hoch" },
+    "kerzen-hoch-2": { "type": "point", "position": [5.03, 2.08, 0.58], "color": "#ffa24c", "intensity": 4.2, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen-hoch" },
+    "kerzen-hoch-3": { "type": "point", "position": [7, 2.08, 0.58], "color": "#ffa24c", "intensity": 4.2, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen-hoch" },
+    "kerzen-hoch-4": { "type": "point", "position": [8.97, 2.08, 0.58], "color": "#ffa24c", "intensity": 4.2, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen-hoch" },
+    "kerzen-hoch-5": { "type": "point", "position": [10.94, 2.08, 0.58], "color": "#ffa24c", "intensity": 4.2, "range": 4.4, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.09, "layer": "kerzen-hoch" },
     "schatten-links": { "type": "point", "position": [ 4.4, 0.7, 1.3 ], "color": "#6e5cf4", "intensity": 2.4, "range": 4, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 0.7 },
     "schatten-mitte": { "type": "point", "position": [ 7, 0.7, 1.3 ], "color": "#6e5cf4", "intensity": 2.4, "range": 4, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 0.7 },
     "schatten-rechts": { "type": "point", "position": [ 9.6, 0.7, 1.3 ], "color": "#6e5cf4", "intensity": 2.4, "range": 4, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 0.7 },
@@ -45,6 +50,7 @@
     "saum-sonne": { "type": "sun", "position": [1.5, 5, -4], "target": [7, 1.1, 1.6], "color": "#ff9a58", "intensity": 6, "figures": true },
     "saum-abend": { "type": "sun", "position": [4, 5, -5], "target": [7, 1.1, 1.6], "color": "#8fa4ff", "intensity": 3, "figures": true },
     "saum-rechts": { "type": "point", "position": [ 10.2, 2.3, 0.9 ], "color": "#a88ae0", "intensity": 5, "range": 7, "decay": 1.4, "figures": true },
+    "splitterschein": { "type": "point", "carried": "splitter", "position": [ 6, 1.23, 1.15 ], "color": "#1cff82", "intensity": 6, "range": 4.2, "decay": 1.3, "bake": "none" },
     "figurenschein": { "type": "sun", "position": [5, 4, 12], "target": [7, 1.1, 1.6], "color": "#ffc8a0", "intensity": 0.4, "figures": true }
   }
 }

@@ -5,6 +5,8 @@ import { FIGURE_GLOW, GLOW_COLORS, MATERIAL_PREFIX, type GlowColor } from "../ma
 import { fabricFor, PLAIN_FABRIC } from "../materials/fabrics.ts";
 import type { FigureNight } from "../materials/night.ts";
 import { fullName } from "./assets.ts";
+import { createBlink } from "./blink.ts";
+import { carried, eyeLight, rich } from "./figureLight.ts";
 import type { FigureLook, Look } from "./figureLook.ts";
 import type { Acquaintance, NightLook } from "./nightLook.ts";
 
@@ -23,8 +25,6 @@ type Face = { points: [Vector3, Vector3]; width: number; /** Etwas verdeckt die 
 const ABOVE = 0.47, COVER = 0.03;
 /** Gesicht je Form, Figuren gibt es mehrfach (Kolben steht in jedem Raum). Lage im Raum des Kopfs. */
 const faces = new WeakMap<BufferGeometry, Face>();
-/** Seelenlicht auf dunklem Stoff: satter als die Leuchtfarbe, blasses Gold sähe dort olivgrün aus. */
-const rich = ({ r, g, b }: Color) => { const top = Math.max(r, g, b); return new Color(...([r, g, b].map((v) => (v / top) ** 2) as [number, number, number])); };
 const materialOf = (o: Object3D) => ((o as Mesh).material as { name: string }).name.replace(MATERIAL_PREFIX, "");
 
 /**
@@ -95,14 +95,6 @@ function clothe(meshes: readonly Mesh[]): { fresh: boolean; plain: { fabric?: ob
   return { fresh: true, plain: { fabric: PLAIN_FABRIC } };
 }
 
-/** Leuchtendes in der Hand (Kolben): Der neue Stoff legt seinen Schein auf Hand und Rock. Gibt zurück, was je Bild zu tun ist. */
-function carried(root: Object3D, night: FigureNight, fresh: boolean): () => void {
-  const held = fresh ? root.getObjectByName("liquid") : undefined;
-  if (!held) return () => {};
-  const lamp = night.carry = { at: new Vector3(), color: rich(new Color(GLOW_COLORS.gruen)) };
-  return () => { held.getWorldPosition(lamp.at); };
-}
-
 /** Vor `stage.prepare` und nach `createFigureLook` aufrufen: Neue Netze tragen Platzhalter wie in der GLB. */
 export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, { wave, eyes, flash, tones }: NightLook, { height, look, watched = () => true }: { height: number; look?: FigureLook | undefined; /** Ist dieser Ort im Bild? Der Wandel wartet, bis man das Gesicht sieht. */ watched?: ((at: Vector3) => boolean) | undefined }): Known {
   root.updateWorldMatrix(true, true);
@@ -131,7 +123,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     lights.push({ mesh, veil, glow, full: glow ?? 1, allowed: mesh.visible });
   }
 
-  const carry = carried(root, night, fresh);
+  const carry = carried(root, night, fresh), shine = eyeLight(root, night, fresh), blink = createBlink(root, lights.map(({ mesh }) => mesh as SkinnedMesh), fresh);
   let covered = false;
   const points: Mesh[] = [], lamps: Vector3[] = [];
   if (head && blick) {
@@ -155,9 +147,10 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
   const merge = covered || points.length > 0 && lights.some(({ mesh }) => holds(mesh as SkinnedMesh, points.map((p) => p.getWorldPosition(new Vector3()))));
 
   let target = 2, wait = 0, time = 0, dark = false;
-  const show = () => {
+  const show = (dt = 0) => {
     carry();
     const { known } = night, hidden = dark && known <= 0, lit = MathUtils.smoothstep(known, merge ? BLINK : 0, LIT), shut = MathUtils.smoothstep(known, 0, BLINK), flare = 1 + flash * Math.sin(Math.PI * MathUtils.clamp(known / 0.8, 0, 1)) ** 2;
+    shine(dt, merge ? lit : 0);
     for (const l of lights) {
       l.mesh.visible = l.allowed && !hidden;
       l.veil.visible = l.allowed && hidden;
@@ -188,13 +181,14 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     },
     update(dt) {
       time += dt;
+      blink(dark);
       if (night.known !== target && watched(night.eyes[0])) {
         wait -= dt;
         // Rückwärts geht es auch: Später soll sich Vita durch die Splitter fremd werden können
         const up = target > night.known, step = dt / wave.seconds[(up ? night.known : night.known - 1e-6) < 1 ? 0 : 1];
         if (wait <= 0) night.known = up ? Math.min(target, night.known + step) : Math.max(target, night.known - step);
       }
-      show();
+      show(dt);
     },
   };
 }

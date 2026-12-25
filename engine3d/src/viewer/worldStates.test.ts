@@ -22,7 +22,7 @@ test("FA-E-38: Presse: Zustände kommen aus room.json, Phasen und Wechsel aus wo
 
 /** Kleiner Raum mit zwei Phasen, Signal, Gegenstand und zwei Flags. */
 const room = {
-  id: "r", assets: [{ id: "a" }, { id: "b" }], hotspots: {}, lights: {}, emitters: {}, cameras: {}, sounds: {}, changes: {}, liquids: {},
+  id: "r", assets: [{ id: "a" }, { id: "b" }], hotspots: {}, lights: {}, emitters: {}, cameras: {}, sounds: {}, changes: {}, covers: {}, liquids: {},
   phases: { schnell: { part: "p", rpm: 60, upSec: 1, downSec: 1 }, immer: { rpm: 30, upSec: 0, downSec: 0 } },
   motions: { m: { type: "spin", node: "pivot:m", rpm: 60, phase: "schnell" }, n: { type: "spin", node: "pivot:n", rpm: 30, phase: "immer" } },
   parts: { p: { drives: [{ do: "show", node: "part:p" }] } }, signals: { s: { when: { hasItem: "rad" }, drives: [{ do: "glow", node: "part:s", on: 1, off: 0, ms: 0 }] } },

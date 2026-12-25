@@ -13,7 +13,7 @@ import type { LoadedAsset } from "./assets.ts";
 import type { FigureSpec } from "./characterRig.ts";
 import { actorClip, actorState } from "./clips.ts";
 import type { SceneEvents } from "./context.ts";
-import { NIGHT_ON, setLooks } from "./fabricLook.ts";
+import { NIGHT_ON, setNightLook } from "../materials/night.ts";
 import { createKnown, type Known } from "./acquaintance.ts";
 import { createFigureLook, type Look } from "./figureLook.ts";
 import { createFigure } from "./figures.ts";
@@ -38,7 +38,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   const point = new Vector3(), watched = (at: Vector3) => { const { x, y, z } = point.copy(at).project(camera); return Math.abs(x) < VIEW && Math.abs(y) < VIEW && z < 1; };
   const entries: Entry[] = [], looks = new Set<Known>();
   let fixed: number | undefined, dressed: Look | undefined;
-  setLooks(nightLook);
+  setNightLook(nightLook.stages, nightLook.wave);
   const bodies = new Map<string, Body>(), carrier = new Group(), first = runtime.content.game!.player;
   for (const id of new Set([first, ...players])) { const b = bodyOf(PLAYER, id, assets); b.model.root.visible = id === first; bodies.set(id, b); carrier.add(b.model.root); }
   const player = figureEntry(PLAYER, bodies.get(first)!, undefined, carrier);
@@ -60,14 +60,14 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     const follow = createFollow();
     let { id, model, known } = body; // die Spielfigur tauscht sie in `wear`
     root.add(at); if (room) at.visible = false; // Bis der ganze Raum steht (`refresh`): Dazwischen laufen Bilder, und sie stünde am Nullpunkt der Welt.
-    let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false;
+    let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false, led = false;
     const from = (v: Vector3) => yawTo(v.x - follow.position.x, v.z - follow.position.z);
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
     let facing = 0;
     const entry = {
       key, room: room?.id, root: at, held: body.held, known: body.known, get lag() { return model.lag; }, bubble: model.bubble, eyes: model.height * 0.86,
-      place(pose, { snap = false } = {}) {
-        ({ moving = false, backwards = false } = pose);
+      place(pose, { snap = false, leads = false } = {}) {
+        led = leads; ({ moving = false, backwards = false } = pose);
         facing = pose.yaw;
         if (moving || snap) bodyTarget = undefined;
         if (snap) lookTarget = undefined;
@@ -77,7 +77,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
-      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip), get backwards() { return model.backwards ?? false; },
+      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip), get backwards() { return model.backwards ?? false; }, get led() { return led; },
       sync: (snap: boolean) => model.sync?.(state, snap),
       wear(next: Body) {
         if (next.model === model) return;
@@ -91,7 +91,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
         model.settle();
       },
       update(dt) {
-        follow.update(dt, facing + (bodyTarget && !moving ? clampTurn(facing, from(bodyTarget), MAX_BODY) : 0));
+        led = false; follow.update(dt, facing + (bodyTarget && !moving ? clampTurn(facing, from(bodyTarget), MAX_BODY) : 0));
         show();
         model.lookAt(moving ? undefined : lookTarget);
         model.update(dt, { speed: backwards ? 0 : follow.speed, turnLeft: follow.turnLeft }); // Rückwärts gilt ihr Clip für „steht“, auch wenn ein langes Bild sie kurz schneller macht.
@@ -138,7 +138,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   const offs = [
     runtime.events.on("actorMoved", (e) => {
       const room = stage.plan(state.room), entry = find(e.actor, state.room);
-      if (!entry) return;
+      if (!entry || entry.led) return; // Eine Szene führt sie gerade.
       const pose = { ...standing(room, e), moving: e.moving };
       const [dx, dz] = [pose.position.x - entry.root.position.x, pose.position.z - entry.root.position.z];
       // Unterwegs zählt die echte Richtung, nicht eine der vier aus dem Kern. Am Ziel gilt dessen Blickrichtung.

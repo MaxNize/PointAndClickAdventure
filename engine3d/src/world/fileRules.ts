@@ -1,8 +1,8 @@
 // Zwei Dateien eines Raums zählen nicht zu seinem gebackenen Licht (tools/licht/key.mjs): effekte.json und szenen.json. Hier steht,
-// was sie enthalten dürfen. Szenen stehen umgekehrt nur in szenen.json.
+// was sie enthalten dürfen. Umgekehrt stehen Szenen nur in szenen.json und `covers` nur in effekte.json.
 import type { Issue } from "./issues.ts";
 
-const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid"], EFFECT_KEYS = ["schemaVersion", "mood", "floor", "changes", "liquids", "signals", "emitters"];
+const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid"], COVERS = "covers", EFFECT_KEYS = ["schemaVersion", "mood", "floor", "changes", COVERS, "liquids", "signals", "emitters"];
 const SCENES = "szenen.json", SCENE_KEYS = ["scenes", "gives"], SCENE_DRIVES = ["light", "glow"], ALL_KEYS = ["schemaVersion", ...SCENE_KEYS, "signals"];
 
 type Signals = Record<string, { drives: { do: string; emitter?: string }[] }> | undefined;
@@ -17,7 +17,8 @@ export function misplaced(file: string, part: Part): Issue[] {
   const name = file.split("/").at(-1);
   if (name === SCENES) return inScenes(file, part);
   const scenes = SCENE_KEYS.filter((k) => k in part).map((k): Issue => ({ level: "error", code: "room3d.scenes-only", file, path: k, message: `gehört nach ${SCENES}, daneben in denselben Ordner` }));
-  return name === EFFECTS ? [...scenes, ...inEffects(file, part)] : scenes;
+  if (name === EFFECTS) return [...scenes, ...inEffects(file, part)];
+  return COVERS in part ? [...scenes, { level: "error", code: "room3d.effects-only", file, path: COVERS, message: `gehört nach ${EFFECTS}, daneben in denselben Ordner` }] : scenes;
 }
 
 function inScenes(file: string, part: Part): Issue[] {

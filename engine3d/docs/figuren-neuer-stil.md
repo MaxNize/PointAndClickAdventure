@@ -31,6 +31,7 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
 | `hair.ts`, `locks.ts` | wie eine Strähne fällt, und welche es gibt | Gerüst übernehmen, Frisur neu |
 | `braid.ts`, `cape.ts`, `skirt.ts`, `legs.ts` | Kranz und Schmuck, Umhang mit Borte, Kellerfalten, Strümpfe und Knopfstiefel | als Beispiel |
+| `capeMotion.ts` | Umhang über erhobenem Arm: Gewichte aus Höhe und Winkel, die Ansätze der Tuchbahnen drehen je Clip mit dem Oberarm. Kein Stoff hängt mit Gewichten am Arm selbst, sonst schrumpft er | `LANES`, `liftOf`. `withCape` vor `bindFigure` aufrufen |
 | `density.test.ts` | hält die Grenze fest | Zahlen anpassen |
 
 `rock.ts`, `griff.ts` und `loeschen.ts` gehören zu Reginas eigener Bewegung und nicht zum Stil.
