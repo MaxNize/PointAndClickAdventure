@@ -18,7 +18,8 @@ function createArm(root: Object3D, side: "l" | "r") {
   const x = side === "l" ? -1 : 1, fingers = Object.entries(CURL).flatMap(([name, bend]) => bend.flatMap((degrees, i) => { const bone = root.getObjectByName(`${name}_${side}_${i}`); return bone ? [{ bone, bend: -x * degrees * MathUtils.DEG2RAD }] : []; })), rest = tip.position.clone().setX(0).normalize(), inward = new Vector3(-x, 0, 0), palm = rest.clone().multiplyScalar(tip.position.length() * 0.9);
   const arm = { upper, lower, end, restPole: new Vector3(0, 0, -1) };
   return {
-    upper, /** Seite im Bezug der Figur, −1 für `l` */ x,
+    upper, /** Länge (m) von der Schulter bis zum Handgelenk */ get long() { return (lower.position.length() + end.position.length()) * upper.getWorldScale(axis).x; },
+    /** Seite im Bezug der Figur, −1 für `l` */ x,
     /** Führt die Handfläche zum Griff und gibt zurück, wie weit (m) sie ihn verfehlt. `share` 0: die Bewegung der Figur */
     reach({ at, out, fingers: along, closed }: Grip, share: number): number {
       if (share <= 0) return 0;

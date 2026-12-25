@@ -66,7 +66,7 @@ Mit `carried` hängt eine Lampe an einem Gegenstand, den jemand in der Hand häl
     "strahl": { "type": "spot", "carried": { "give": "splitter", "ahead": 0.6, "up": -0.3 }, "position": [3, 1.2, 2], "target": [1, 1.9, 0], "angle": 65, "color": "#8dffbd", "intensity": 9, "range": 12, "shadow": "dynamic", "bake": "none" } } }
 ```
 
-- Nur der Name: Die Lampe sitzt im Gegenstand. Mit `ahead` und `up` (Meter, höchstens 1,5) sitzt sie vor und über ihm, in Blickrichtung dessen, der ihn hält, und dreht sich mit ihm. Weiter weg wirft die Figur einen kleineren, klareren Schatten. Wechselt der Halter, gleitet sie in 2 s auf dessen Seite.
+- Nur der Name: Die Lampe sitzt im Gegenstand. Mit `ahead` und `up` (Meter, höchstens 1,5) sitzt sie vor und über ihm, in Blickrichtung dessen, der ihn hält, und dreht sich mit ihm. Weiter weg wirft die Figur einen kleineren, klareren Schatten. Wechselt der Halter, gleitet sie in 2 s auf dessen Seite, mitten durch den Gegenstand. Beide stehen dabei nah an ihr, ihre Schatten jagen über die Wände. Einen `spot` mit Schatten schaltest du deshalb erst rund 3,5 s nach `given` an (mit beiden Händen 5 s).
 - Sie geht nicht von selbst an. Schalte sie mit `{ "do": "light" }` unter `signals`.
 - Hält niemand den Gegenstand, wartet sie auf `position`. Wird er eingesteckt, solange sie leuchtet, bleibt sie am letzten Ort, bis sie aus ist.
 - `target` bleibt stehen, `near` ist ohne Angabe 0,2 m. Das Wippen beim Gehen ist geglättet, damit die Schatten an der Wand ruhig ziehen.

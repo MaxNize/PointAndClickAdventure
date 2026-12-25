@@ -109,13 +109,13 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 
 | Feld | Bedeutung |
 |---|---|
-| `asset` | Modell, der Ursprung ist die Mitte der Standfläche. Es steht **nicht** in `base.json`. Fehlt es, steht dort ein Graukasten |
+| `asset` | Modell, der Ursprung ist die Mitte der Standfläche. Liegt er höher, wie die Mitte des Splitters, fasst die Hand trotzdem unten. Es steht **nicht** in `base.json`. Fehlt es, steht dort ein Graukasten |
 | `from`, `to` | Geber und Nehmer. Ohne `to` und `given` trägt `from` ihn sichtbar vor sich her, solange `held` gilt |
 | `held` | Bedingung: Ab hier hält ihn der Geber. Ohne Angabe holt er ihn erst mit `given` hervor |
 | `offers` | Bedingung, freiwillig: Der Geber streckt ihn schon hin, bevor `given` gilt, etwa solange er darüber spricht (`{ "flag": "szene.<id>.<marke>" }`). Gilt sie nicht mehr, nimmt er ihn zurück. Braucht `held` und `to` |
 | `given` | Bedingung: Er wandert zum Nehmer, einen Augenblick halten ihn beide |
 | `stowed` | Bedingung oder Sekunden nach `given`: Er wird eingesteckt. Ohne Angabe bleibt er in der Hand |
-| `raise` | freiwillig: `{ "when": …, "to": 1.45, "ms": 1200 }`. Wer ihn hält, hebt ihn, solange `when` gilt, auf `to` Meter über dem Boden (0,8 bis 1,8), eine Armlänge vor sich. `ms` dauert der Weg hinauf und wieder hinab |
+| `raise` | freiwillig: `{ "when": …, "to": 1.45, "ms": 1200 }`. Wer ihn hält, hebt ihn, solange `when` gilt, den Ursprung auf `to` Meter über dem Boden (0,8 bis 1,8), so weit vor sich, wie der Arm reicht (Vita rund 0,35 m bei 1,45 m). Mit einer Hand liegt sie dabei unter ihm. `ms` dauert der Weg hinauf und wieder hinab |
 | `hands` | `beide`, `links`, `rechts` oder ein Paar `["rechts", "links"]` für Geber und Nehmer, nur mit `to`. Links und rechts gelten, wenn man die Figur von vorn sieht, `links` ist das Gelenk `hand_l` |
 
 - **Dauer:** mit beiden Händen 3,3 s hinüber und 1,7 s einstecken, mit einer Hand 1,7 s und 0,8 s. Gilt `stowed` schon, während er noch wandert, geht das gut doppelt so schnell.
