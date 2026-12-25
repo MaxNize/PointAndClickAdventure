@@ -32,7 +32,7 @@ function play(t: Parameters<typeof noCanvas>[0], home: string, passages: Record<
   stage.setActive(home); stage.show([home]); actors.reset(home, { player: true }); actors.refresh();
   camera.position.set(1, 2, 3);
   return {
-    host, stage, camera, travel, log, look, at: () => actors.view("player")!.root.position, come(room: string) { stage.add(room, new Map()); actors.enter(room, new Map()); stage.sync(host.runtime.state, { snap: true, room }); },
+    host, stage, actors, camera, travel, log, look, at: () => actors.view("player")!.root.position, come(room: string) { stage.add(room, new Map()); actors.enter(room, new Map()); stage.sync(host.runtime.state, { snap: true, room }); },
     visible: () => [...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id),
     go(...rooms: string[]) { for (const room of rooms) host.runtime.runEffects([{ type: "changeRoom", room, spawn: Object.keys(content.rooms.get(room)!.def.spawns)[0]! }]); },
     frame(sec: number) { travel.update(sec); travel.applyCamera(); },
@@ -107,4 +107,21 @@ test("FA-E-31: Zwei Wechsel, bevor der erste Raum steht: Es geht vom sichtbaren 
   back.go("foyer", "werkstatt");
   back.frame(0.05);
   assert.deepEqual([back.visible(), back.travel.active, back.host.held, back.log], [["werkstatt"], false, false, []]);
+});
+
+for (const [when, sec] of [["vor", 0.5], ["nach", 4]] as const) test(`FA-E-31: Beginnt ${when} der Schwelle der nächste Wechsel in einen Raum, der noch lädt, endet die Fahrt zuerst, und nur einer führt die Figur`, (t) => {
+  const game = play(t, "galerie", {}, ["galerie", "foyer"]), { host, travel, log } = game, { state } = host.runtime;
+  game.go("foyer");
+  const { x, y } = state.player, landed = game.stage.room("foyer").frame.toWorld([x, y]);
+  for (let s = 0; s < sec; s += 0.05) game.frame(0.05);
+  assert.deepEqual([log.length, travel.waiting], [when === "vor" ? 1 : 2, false]);
+  game.go("werkstatt");
+  assert.deepEqual(log, ["start", "threshold", "end"].map((p) => `${p} galerie foyer tuer`));
+  assert.deepEqual([travel.waiting, host.held, game.visible(), game.stage.active.id], [true, true, ["foyer"], "foyer"]);
+  assert.ok(game.at().distanceTo(landed) < 0.05, "sie steht, wo die Fahrt geendet hätte");
+  let last = game.at().clone();
+  for (let i = 0; i < 400; i++) { game.frame(0.05); game.actors.update(0.05); assert.ok(game.at().distanceTo(last) < 0.12, "die Figur springt"); last = game.at().clone(); }
+  game.come("werkstatt");
+  for (let i = 0; i < 400 && travel.active; i++) game.frame(0.05);
+  assert.deepEqual([game.visible(), host.held, log.length], [["werkstatt"], false, 6]);
 });

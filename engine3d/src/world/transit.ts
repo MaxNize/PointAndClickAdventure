@@ -64,7 +64,15 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
     }
   };
 
+  const cross = () => {
+    const { from, to } = run!;
+    run!.passed = true;
+    stage.setActive(to);
+    actors.refresh();
+    events.emit("transit", { phase: "threshold", from, to });
+  };
   const finish = () => {
+    if (!run!.passed) cross();
     const { to, from, door, release } = run!;
     run = undefined;
     stage.setDoor(door, 0);
@@ -73,6 +81,13 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
     actors.reset(to, { player: "walked" });
     events.emit("transit", { phase: "end", from, to });
     release();
+  };
+
+  /** Es geht schon weiter, und der Raum dahinter lädt noch: Die Fahrt endet, und die Figur steht, wo sie hinführte. Der Kern nennt bereits den Platz im übernächsten Raum. */
+  const land = () => {
+    const { plan } = run!.route, { position, direction } = plan.walker(plan.duration);
+    finish();
+    player.place({ position, yaw: yawTo(direction.x, direction.z) }, { snap: true });
   };
 
   /** Der neue Raum ist bereit, die Fahrt beginnt dort, wo die Figur gerade steht. */
@@ -109,6 +124,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       wait?.release();
       wait = undefined;
       if (!door || ready(to)) { ride(from, to, 1, release); return; }
+      if (run) land(); // Sonst führten Fahrt und Warten dieselbe Figur.
       wait = { from, to, speed: 1, release, walk: walkTo(player, approach(stage.room(from), door.asset, player.root.position)) };
     },
     hurry() { if (run) run.speed = 2; if (wait) wait.speed = 2; },
@@ -122,12 +138,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       player.place({ position, yaw: yawTo(direction.x, direction.z), moving });
       player.setActivity(moving ? "walk" : "idle");
       stage.setDoor(door, plan.door(t));
-      if (!run.passed && t >= plan.thresholdAt) {
-        run.passed = true;
-        stage.setActive(to);
-        actors.refresh();
-        events.emit("transit", { phase: "threshold", from, to });
-      }
+      if (!run.passed && t >= plan.thresholdAt) cross();
       hideTwins(run.passed ? to : from, run.passed ? from : to);
       if (t >= plan.duration) finish();
     },
