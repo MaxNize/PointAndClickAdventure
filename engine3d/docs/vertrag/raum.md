@@ -104,6 +104,7 @@ Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.
 | Verweise führen zu etwas. Bei Licht, Effekt, Klang und Kamera zuerst nur offen | `room3d.ref-missing` |
 | Antrieb und Art der Bewegung passen | `room3d.drive-type`, `room3d.spin-timing` |
 | Zahnräder hängen an einem `spin`, nicht im Kreis | `room3d.gear-source`, `room3d.gear-cycle` |
+| Jedes Flag in einer Bedingung (`signals`, `actors`, `floor.wet`) setzt der Inhalt irgendwo | `room3d.flag-never` (offen) |
 | Clips gibt es, und derselbe Clip läuft überall gleich | `room3d.clip-missing`, `room3d.clip-mode` |
 
 **Neue Räume nennen nur den „an“-Zustand:** `schacht-offen` genügt, die Klappe geht von selbst zurück. Paare wie `hebel-oben` und `hebel-unten` mit `pair` gibt es nur in der Demo (`room3d.pair-not-opposite`, `room3d.pair-empty`).
