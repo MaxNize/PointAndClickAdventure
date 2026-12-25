@@ -63,14 +63,14 @@ Alle Klänge rechnet der Code (`src/features/sound/blocks`), es gibt keine Tonda
 | Dauerklang (`brunnen`, `raumton-…`) | solange ein Drive ihn anschaltet, ohne Drive immer. Mit `phase` folgen Lautstärke und Tempo der Drehzahl |
 | Geräusch mit `phase` und `at` | an diesen Stellen jeder Umdrehung |
 | Geräusch, das ein Drive nennt | einmal, wenn der Drive angeht. Nicht beim Betreten des Raums |
-| anderes Geräusch | auf Zuruf, der Schlüssel ist der Name: `<ziel>-<verb>` (`use`, `take`, `open`), `<ziel>-<gegenstand>`, `<ziel>`, eine Zwischensequenz (`applaus`), eine Figurenanimation (`fegen`), `nehmen` oder `nehmen-<gegenstand>`, `tuer-auf`, `tuer-zu`. Der genauere Name gewinnt |
-| Schritt (`boden-…`) | Schlüssel `boden` überall, `boden-erhoeht` auf Podest und Treppe (`frame.floor` über 10 cm), jeder andere nur auf den Körpern seines `node` oder Assets (`gitterroste`) |
+| anderes Geräusch | auf Zuruf, der Schlüssel ist der Name: `<ziel>-<verb>` (`use`, `take`, `open`), `<ziel>-<gegenstand>`, `<ziel>`, eine Zwischensequenz (`applaus`), eine Figurenanimation (`fegen`), `nehmen` oder `nehmen-<gegenstand>`, `tuer-auf`, `tuer-zu`, für eine bestimmte Tür `tuer-auf-<nachbarraum>`. Der genauere Name gewinnt |
+| Schritt (`boden-…`) | Schlüssel `boden` überall, `boden-erhoeht` auf Podest und Treppe (`frame.floor` über 10 cm), `boden-<zustand>` (`boden-nass`) überall, solange ein Drive ihn anschaltet, jeder andere nur auf den Körpern seines `node` oder Assets (`gitterroste`) |
 | `hall-…`, `musik-…` | je Raum höchstens einer. `gain` ist beim Hall der Anteil am Klang |
 
 - **Ort:** `node`, sonst der Hotspot oder das Asset, mit dessen ID der Schlüssel beginnt (`uhr-tick` → `uhr`). Ohne Ort klingt es überall.
 - **Nebenan:** Räume, die ein Ausgang verbindet, sind dumpf zu hören, aber nur Klänge mit Ort. Bei offener Tür wird es heller.
 - **Phasen:** `klang-werk` spiegelt die Phase eines Assets. Gibt es die echte Phase, in `sounds.json` auf sie umstellen und die Kopie löschen. Weichen die Werte ab, wird der Test rot.
-- **Takt eines Clips:** Heißt eine Phase wie eine Clip-Schleife im Raum (`zucken`, Drehzahl 60 geteilt durch die Länge des Clips), zählt die Stelle im Clip. So rastet der Vogel hörbar, wenn er zuckt, auch nach erneutem Betreten.
+- **Takt eines Clips:** Heißt eine Phase wie eine Clip-Schleife im Raum (`zucken`, Drehzahl 60 geteilt durch die Länge des Clips), zählt die Stelle im Clip. So rastet der Vogel hörbar, wenn er zuckt, auch nach erneutem Betreten. Kennt eine Figur des Raums den Clip (`wischen-ruhig` des Hausmeisters), klingt er nur, solange sie ihn zeigt, und dort, wo sie steht.
 - **Höchstmenge erreicht:** `<ziel>-<verb>-voll` ersetzt das Geräusch des Griffs, wenn der Kern den Gegenstand ablehnt (`hotspot-spender-use-voll`).
 - **Offener Durchgang:** Türen mit `open` in `base.json` haben kein `tuer-auf` und `tuer-zu`.
 - **Bewegung und Schlag:** Beginnt ein Geräusch mit einer Bewegung, steckt die Verzögerung im Baustein (`schalter-schlag`: 0,33 s, `schachtklappe`: Riegel bei 0 s, Klappe bei 0,34 s). `rooms.test.ts` vergleicht mit den Federn und Takten der Assets.

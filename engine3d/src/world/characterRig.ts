@@ -25,6 +25,7 @@ export const figureSchema = z.strictObject({
 export type FigureSpec = z.infer<typeof figureSchema>;
 
 export type PlayOptions = { /** Überblendung in Sekunden. */ fade?: number; /** Einmal abspielen und auf dem letzten Bild bleiben. */ once?: boolean; /** Von vorn, auch wenn der Clip schon läuft. */ restart?: boolean; /** Beginn in Sekunden. */ from?: number };
+export type Playing = { clip: string; time: number };
 export type CharacterRig = {
   readonly bones: ReadonlyMap<string, Object3D>;
   play(clip: string, options?: PlayOptions): void;
@@ -38,6 +39,8 @@ export type CharacterRig = {
    */
   reach(target: Vector3): void;
   readonly reaching: boolean;
+  /** Laufender Clip und seine Stelle in Sekunden */
+  readonly playing: Playing | undefined;
   /** Einmal je Bild, nachdem `root` an seinem Platz steht. */
   update(dt: number): void;
   /** Nach einem Ortswechsel oder dem Einblenden: Stoff hängt sofort ruhig. */
@@ -112,6 +115,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
 
   const rig: CharacterRig = {
     bones, springs, liquids,
+    get playing() { const time = actions.get(current)?.time; return time === undefined ? undefined : { clip: current, time }; },
     play(name, { fade = FADE, once = false, restart = false, from = 0 } = {}) {
       if (name === current && !restart) return;
       const clip = clipOf(name);

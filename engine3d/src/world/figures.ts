@@ -16,6 +16,9 @@ export type FigureMotion = { /** m/s */ speed: number; /** Winkel bis zur gewün
 /** Was eine Figur gerade statt `idle` oder `talk` zeigt (`actors` in world3d) */
 export type ActorClips = { idle?: string | undefined; talk?: string | undefined };
 
+/** `on`: Die Figur zeigt den Clip gerade, `time` ist seine Stelle in Sekunden. */
+export type ClipAt = { on: boolean; time: number };
+
 export type FigureModel = {
   /** Ursprung zwischen den Füßen, blickt nach +Z */
   root: Object3D;
@@ -36,6 +39,8 @@ export type FigureModel = {
   sync?(state: WorldState, snap: boolean): void;
   /** Aufrufen, wenn `root` an seinem Platz steht */
   update(dtSec: number, motion: FigureMotion): void;
+  /** Stelle eines Clips, siehe `ActorView` */
+  clipAt?(clip: string): ClipAt | undefined;
   /** Fuß setzt auf */
   onStep?: (foot: "l" | "r") => void;
 };
