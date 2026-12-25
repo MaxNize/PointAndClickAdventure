@@ -1,11 +1,13 @@
 // Vita legt die Box ihrer Mutter in die Schublade (Abend im Prolog): Sie hält sie vor sich, hört Schritte, kniet sich hin, legt sie
 // hinein, schiebt die Schublade zu und steht auf. Wo Box und Schublade gerade sind, steht in nachttisch/ablegen.ts. Hier folgt ihr Körper.
-import type { AnimationClip, Quaternion, Vector3 } from "three";
+import { Matrix4, Quaternion, type AnimationClip, type Bone, type Vector3 } from "three";
 import { BEATS as B, boxAt, boxTilt, CLIP, pulled, SECONDS, STAND } from "../nachttisch/ablegen.ts";
 import { DRAWER } from "../nachttisch/index.ts";
 import { keyed } from "../kit/clip.ts";
 import { facing, FINGERS, mix, v3, yxz, type Side, type Stage, type Turns } from "../kit/import/poseStage.ts";
-import { fail } from "../kit/import/read.ts";
+import { fail, type Source } from "../kit/import/read.ts";
+import { holdOf, turnsOf } from "../kit/figur/grip.ts";
+import { HANGS } from "./belt.ts";
 
 const FPS = 30, /** So weit (m) darf eine Hand ihren Griff verfehlen */ REACH = 0.004;
 type Keys = readonly (readonly [number, number])[];
@@ -22,18 +24,39 @@ const breath = curve([[0, 0], [1.6, 0.2], [3, 1], [4.5, 0], [B.hears + 0.6, 0.9]
 const sway = curve([[0, 0], [2.2, 0.006], [4.6, -0.005], [B.kneels, 0], [SECONDS, 0]]);
 
 const grips = curve([[0, 1], [B.lets - 0.25, 1], [B.lets + 0.15, 0]]), clear = curve([[B.lets - 0.25, 0], [B.lets, 1]]), lifts = curve([[B.lets - 0.1, 0], [B.lets + 0.3, 1]]);
-const steep = curve([[B.kneels, 0], [B.over, 0.6], [B.lies, 1]]), presses = curve([[B.lets, 0], [B.pushes, 1], [B.shut, 1], [B.shut + 0.45, 0]]), home = curve([[B.shut + 0.05, 1], [SECONDS - 0.1, 0]]);
+const above = curve([[B.kneels - 0.3, 0], [B.over - 0.4, 1]]), presses = curve([[B.lets + 0.12, 0], [B.pushes, 1], [B.shut, 1], [B.shut + 0.45, 0]]), home = curve([[B.shut + 0.05, 1], [SECONDS - 0.1, 0]]);
 
 const local = (x: number, y: number, z: number) => v3(STAND.x - x, y, STAND.z - z);
 type Hand = { wrist: Vector3; turn: Quaternion };
 /** Handgelenk, wenn die Mitte der Handfläche bei `palm` liegt, `x` im Bezug der Hand zeigt aus der Handfläche */
 const wristAt = (side: Side, palm: Vector3, turn: Quaternion, long = 0.05): Hand => ({ wrist: palm.clone().sub(v3((side === "l" ? 1 : -1) * 0.012, -long, 0).applyQuaternion(turn)), turn });
 
-/** Handflächen an den Längsseiten der Box, Finger nach vorn unten */
+/**
+ * Zwei Griffe um die Box, im Bezug ihrer Bodenmitte (x quer vor Vita, z von ihr weg). `carry`: Im Stand trägt sie die Box, der Handballen liegt
+ * unten an der Wand, die Finger greifen unter den Boden. `lower`: Über der Schublade kommen die Hände von oben, damit die Manschetten über
+ * der Kante bleiben. Das Umfassen (`above`) liegt im Schnitt auf die Tür.
+ */
+const HOLDS = { carry: { palm: [0.0855, 0.006, -0.05], fingers: [-0.05, -0.62, 0.78] }, lower: { palm: [0.0855, 0.112, -0.02], fingers: [-0.02, -1, 0.16] } } as const;
+function gripOf(side: Side, hold: keyof typeof HOLDS): Hand {
+  const s = side === "l" ? -1 : 1, { palm: [x, y, z], fingers: [a, b, c] } = HOLDS[hold];
+  return wristAt(side, v3(s * x, y, z), facing(side, v3(s * a, b, c), v3(-s, 0, 0)));
+}
+/** Halbe Maße der Box und ihre Mitte. Den Fingerschluss sucht wie beim Kolben grip.ts. */
+const HALF = v3(0.0772, 0.0705, 0.1065);
+function closed(hold: keyof typeof HOLDS): Record<Side, Turns> {
+  const { wrist, turn } = gripOf("r", hold), q = v3(0, 0, 0), box = (p: Vector3) => {
+    q.copy(p).applyQuaternion(turn).add(wrist); q.y -= HALF.y;
+    const x = Math.abs(q.x) - HALF.x, y = Math.abs(q.y) - HALF.y, z = Math.abs(q.z) - HALF.z;
+    return Math.hypot(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(0, Math.max(x, y, z));
+  };
+  const under = hold === "carry", found = holdOf(box, { touch: { index: 1, middle: 1, ring: 1, pinky: 1, thumb: 1 }, start: under ? { index: [70, 24, 12, 0, 0], middle: [70, 24, 12, 0, 0], ring: [70, 24, 12, 0, 0], pinky: [70, 24, 12, 0, 0] } : { index: [4, 6, 6, 3, 0], middle: [5, 8, 8, 0, 0], ring: [6, 10, 9, -2, 0], pinky: [8, 12, 10, -6, 0] } });
+  const turns = FINGERS.map((f) => [f, turnsOf(f, found[f])] as const), of = (side: Side): Turns => new Map(turns.flatMap(([f, list]) => list.map((t, i) => [`${f}_${side}_${i}`, side === "r" ? t : new Quaternion(t.x, -t.y, -t.z, t.w)] as const)));
+  return { l: of("l"), r: of("r") };
+}
 function atBox(side: Side, t: number): Hand {
-  const [x, y, z] = boxAt(t), s = side === "l" ? -1 : 1, tilt = yxz(-boxTilt(t)), k = steep(t), up = lifts(t);
-  const palm = local(x, y, z).add(v3(s * (0.0795 + 0.014 * clear(t)), mix(0.045, 0.062, k), mix(-0.03, -0.045, k)).applyQuaternion(tilt)).add(v3(0, 0.12 * up, -0.05 * up));
-  return wristAt(side, palm, facing(side, v3(-s * 0.05, mix(-0.55, -0.9, k), mix(0.85, 0.6, k)).applyQuaternion(tilt), v3(-s, 0, 0)));
+  const s = side === "l" ? -1 : 1, tilt = yxz(-boxTilt(t)), k = above(t), up = lifts(t), [low, high] = [gripOf(side, "carry"), gripOf(side, "lower")];
+  const wrist = low.wrist.lerp(high.wrist, k).add(v3(s * (0.05 * Math.sin(Math.PI * k) + 0.008 * clear(t)), 0, 0)).applyQuaternion(tilt).add(local(...boxAt(t))).add(v3(s * 0.015 * up, 0.12 * up, -0.05 * up));
+  return { wrist, turn: tilt.multiply(low.turn.slerp(high.turn, k)) };
 }
 /** Rechts im Bild (`r`) schieben die Fingerspitzen an der Front, die andere Hand liegt auf dem Schenkel */
 function after(stage: Stage, side: Side, t: number): Hand {
@@ -43,52 +66,67 @@ function after(stage: Stage, side: Side, t: number): Hand {
   return wristAt("l", hip.lerp(knee, 0.26).addScaledVector(out, 0.085), facing("l", along.add(v3(0.3, 0, 0)), out.clone().negate()));
 }
 
-/** Beugung je Glied in Grad: an der Box anliegend, beim Schieben leicht gekrümmt */
-const BOX = { thumb: [-20, 0, 2], index: [4, 6, 9], middle: [5, 9, 14], ring: [7, 13, 18], pinky: [10, 16, 20] } as const, PUSH = { thumb: [-14, 6, 6], index: [16, 14, 8], middle: [14, 16, 9], ring: [18, 18, 10], pinky: [26, 22, 12] } as const;
+/** Beugung je Glied in Grad beim Schieben: leicht gekrümmt */
+const PUSH = { thumb: [-14, 6, 6], index: [16, 14, 8], middle: [14, 16, 9], ring: [18, 18, 10], pinky: [26, 22, 12] } as const;
 const fingers = (side: Side, bends: Record<(typeof FINGERS)[number], readonly number[]>): Turns => new Map(FINGERS.flatMap((f) => bends[f].map((deg, i) => [`${f}_${side}_${i}`, yxz(0, 0, (side === "l" ? 1 : -1) * deg)] as const)));
 
 function body(stage: Stage, t: number): void {
-  const k = down(t), l = lean(t), g = gaze(t), d = door(t), b = breath(t);
-  stage.bone("hips").position.add(v3(sway(t), -0.463 * k + 0.003 * b * (1 - k), -0.075 * k));
+  const k = down(t), l = lean(t), g = gaze(t), d = door(t), b = breath(t), h = 1 - above(t);
+  stage.bone("hips").position.add(v3(sway(t), -0.463 * k + 0.003 * b * (1 - k), -0.075 * k - 0.014 * h * grips(t)));
   stage.turn("hips", 18 * l, 5 * d * (1 - k), 0);
-  stage.turn("spine", 24 * l - 1.5 * b, 5 * d, 0);
-  stage.turn("chest", 20 * l - 2 * b + 3 * g * (1 - k), 8 * d, 0);
+  stage.turn("spine", 24 * l - 1.5 * b + 6 * h, 5 * d, 0);
+  stage.turn("chest", 20 * l - 2 * b + 6 * h, 8 * d, 0);
+  // Die Last zieht die Schultern nach vorn unten
+  for (const [s, x] of [["l", 1], ["r", -1]] as const) stage.turn(`shoulder_${s}`, 0, x * 7 * h, x * 6 * h);
   stage.turn("neck", 13 * g - 17 * l, 18 * d, 0); stage.turn("head", 17 * g - 12 * l - 3 * d, 27 * d, -3 * d);
 }
+type Foot = { ankle: Vector3; turn: Quaternion; /** Richtung des Knies */ knee: Vector3 };
+const footOf = (stage: Stage, s: Side): Foot => ({ ankle: stage.at(`foot_${s}`), turn: stage.world(`foot_${s}`), knee: stage.at(`shin_${s}`).sub(stage.at(`thigh_${s}`).lerp(stage.at(`foot_${s}`), 0.5)).normalize() });
 /** Füße: im Knien liegen die Schienbeine auf dem Boden, die Zehen zeigen nach hinten */
-function legs(stage: Stage, stand: Record<Side, { ankle: Vector3; turn: Quaternion }>, t: number): void {
+function legs(stage: Stage, stand: Record<Side, Foot>, t: number): void {
   const k = down(t);
   for (const s of ["l", "r"] as const) {
-    const { ankle, turn } = stand[s], x = s === "l" ? -0.075 : 0.085;
-    const lead = Math.min(1, k * (s === "l" ? 1.25 : 1)), spot = ankle.clone().lerp(v3(x, 0.07, -0.385), lead);
-    stage.foot(s, spot, yxz(68 * lead).multiply(turn), v3(s === "l" ? -0.06 : 0.06, -0.4 * k, 1));
+    const { ankle, turn, knee } = stand[s], x = s === "l" ? -0.075 : 0.085;
+    const lead = Math.min(1, k * (s === "l" ? 1.25 : 1)), spot = ankle.clone().lerp(v3(x, 0.118, -0.385), lead);
+    stage.foot(s, spot, yxz(68 * lead).multiply(turn), knee.clone().lerp(v3(s === "l" ? -0.06 : 0.06, -0.4 * k, 1), Math.min(1, k * 4)));
   }
 }
 
-export function putAway(stage: Stage): AnimationClip {
-  const idle = stage.read("idle", 0), stand = { l: { ankle: stage.at("foot_l"), turn: stage.world("foot_l") }, r: { ankle: stage.at("foot_r"), turn: stage.world("foot_r") } };
-  const box = { l: fingers("l", BOX), r: fingers("r", BOX) }, push = { l: fingers("l", PUSH), r: fingers("r", PUSH) };
-  const upright = stage.upright.clone().multiply(stage.world("prop_r"));
+/** Wo der Kolben am Gürtel hängt (belt.ts), im Bezug der Hüfte */
+function hanging({ bones, inverses }: Source): Matrix4 {
+  return new Matrix4().compose(HANGS.at, new Quaternion().setFromUnitVectors(v3(0, 1, 0), HANGS.axis), v3(1, 1, 1)).premultiply(inverses[bones.findIndex((b) => b.name === "hips")]!);
+}
+
+export function putAway(stage: Stage, source: Source): AnimationClip {
+  const idle = stage.read("idle", 0), stand = { l: footOf(stage, "l"), r: footOf(stage, "r") };
+  const carry = closed("carry"), box = closed("lower"), push = { l: fingers("l", PUSH), r: fingers("r", PUSH) }, belt = hanging(source), inHand = stage.bone("prop_r").matrix.clone();
   return stage.record(CLIP.vita, SECONDS, FPS, (t) => {
     const back = home(t), idleAt = { l: { wrist: stage.at("hand_l"), turn: stage.world("hand_l") }, r: { wrist: stage.at("hand_r"), turn: stage.world("hand_r") } };
     body(stage, t);
     stage.bone("root").updateMatrixWorld(true);
     legs(stage, stand, t);
+    const flask = stage.bone("hips").matrixWorld.clone().multiply(belt), hook = atBelt(flask, inHand, idleAt.r.turn);
     for (const side of ["l", "r"] as const) {
-      const s = side === "l" ? -1 : 1, held = atBox(side, t), then = after(stage, side, t), p = presses(t), firm = grips(t);
-      const spot = t < B.shut ? held.wrist.clone().lerp(then.wrist, p) : then.wrist.clone().lerp(idleAt[side].wrist, 1 - back), turn = t < B.shut ? held.turn.clone().slerp(then.turn, p) : then.turn.clone().slerp(idleAt[side].turn, 1 - back);
-      const miss = stage.arm(side, spot, turn, v3(s * mix(0.55, 0.9, down(t)), -0.7, -0.5), back);
-      if (miss > REACH && (firm > 0.5 || (p === 1 && side === "r"))) fail("figure.stage-reach", `Hand ${side} ist bei ${t.toFixed(2)} s ${(miss * 1000).toFixed(0)} mm zu weit weg`);
-      stage.fingers(side, idle, t < B.lets ? box[side] : push[side], back);
+      const s = side === "l" ? -1 : 1, held = atBox(side, t), then = after(stage, side, t), p = presses(t), firm = grips(t), late = side === "r" ? takes(t) : 0;
+      const from = { wrist: then.wrist.clone().lerp(hook.wrist, late), turn: then.turn.clone().slerp(hook.turn, late) }, gone = side === "r" ? 1 - carries(t) : back;
+      const spot = t < B.shut ? held.wrist.clone().lerp(then.wrist, p).addScaledVector(OVER, Math.sin(Math.PI * p)) : from.wrist.lerp(idleAt[side].wrist, 1 - gone).addScaledVector(AROUND, Math.sin(Math.PI * late)), turn = t < B.shut ? held.turn.clone().slerp(then.turn, p) : from.turn.slerp(idleAt[side].turn, 1 - gone);
+      const miss = stage.arm(side, spot, turn, v3(s * mix(0.55, 0.9, down(t)), -0.7, -0.5), gone);
+      if (miss > REACH && (firm > 0.5 || (side === "r" && (p === 1 || late === 1)))) fail("figure.stage-reach", `Hand ${side} ist bei ${t.toFixed(2)} s ${(miss * 1000).toFixed(0)} mm zu weit weg`);
+      if (t < B.lets) stage.fingers(side, carry[side], box[side], above(t));
+      else stage.fingers(side, idle, push[side], side === "r" ? 1 - closes(t) : back);
     }
-    hangFlask(stage, upright, back);
+    if (t < TAKES) hang(stage.bone("prop_r"), flask);
   }, { clip: "idle", time: (s) => (s / 6) * SECONDS });
 }
 
-/** Beide Hände brauchen Platz: Der Kolben hängt solange am Gürtel (wie bei Übergaben, `createBelt`). */
-function hangFlask(stage: Stage, upright: Quaternion, share: number): void {
-  const prop = stage.bone("prop_r"), world = stage.world("prop_r").slerp(upright, share), belt = stage.bone("hips").localToWorld(v3(0.15, -0.1, -0.05));
-  prop.position.copy(prop.parent!.worldToLocal(stage.at("prop_r").lerp(belt, share)));
-  prop.quaternion.copy(prop.parent!.getWorldQuaternion(yxz(0)).invert().multiply(world));
+/** Beide Hände brauchen Platz: Der Kolben hängt solange in der Schlaufe. Beim Aufstehen holt ihre linke Hand (`r`) ihn dort ab. */
+const TAKES = 13.6, takes = curve([[B.shut + 0.05, 0], [TAKES, 1]]), closes = curve([[TAKES - 0.45, 0], [TAKES, 1]]), carries = curve([[TAKES, 0], [SECONDS - 0.03, 1]]), AROUND = v3(0.1, 0.02, 0.02), /** Bogen der Hände über die Kante der Schublade */ OVER = v3(0, 0.07, -0.02);
+/** So greift die Hand den hängenden Kolben mit dem Griff aus dem Stand: Sie dreht sich nur so weit wie nötig */
+function atBelt(flask: Matrix4, inHand: Matrix4, turn: Quaternion): Hand {
+  const hold = new Quaternion().setFromRotationMatrix(inHand), up = v3(0, 1, 0).applyQuaternion(turn.clone().multiply(hold)), now = new Quaternion().setFromUnitVectors(up, v3(0, 1, 0).applyQuaternion(new Quaternion().setFromRotationMatrix(flask))).multiply(turn);
+  return { turn: now, wrist: v3(0, 0, 0).setFromMatrixPosition(flask).sub(v3(0, 0, 0).setFromMatrixPosition(inHand).applyQuaternion(now)) };
+}
+function hang(prop: Bone, at: Matrix4): void {
+  prop.matrix.copy(prop.parent!.matrixWorld).invert().multiply(at).decompose(prop.position, prop.quaternion, v3(1, 1, 1));
   prop.updateWorldMatrix(false, true);
 }

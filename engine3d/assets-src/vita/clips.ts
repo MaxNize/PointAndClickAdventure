@@ -4,6 +4,7 @@ import { AnimationClip, Quaternion, QuaternionKeyframeTrack } from "three";
 import { keyed } from "../kit/clip.ts";
 import { plantWalk } from "../kit/import/gait.ts";
 import { putAway } from "./ablegen.ts";
+import { regrip } from "./regrip.ts";
 import type { Source } from "./source.ts";
 import { createStage, facing, mix, v3, yxz, type Stage } from "../kit/import/poseStage.ts";
 
@@ -91,11 +92,17 @@ function levelled(stage: Stage, clip: AnimationClip, share: (t: number) => numbe
   return out;
 }
 
-/** Alle Clips in der Reihenfolge der Vorlage, `klatschen` und `box-ablegen` am Ende. */
+/** Alle Clips mit dem Kolben in der Hand, in der Reihenfolge der Vorlage, `klatschen` am Ende. Den neuen Griff legt danach `regrip` darüber. */
 export function demoClips(source: Source): AnimationClip[] {
   const stage = createStage(source, { level: "liquid" }), clip = (name: string) => source.clips.find((c) => c.name === name)!;
   // Winken und Jubeln: Nur der Anfang und das Ende im Stand, dazwischen schwappt er wie in der Vorlage
   const ends = (length: number) => (t: number) => 1 - smooth(0.05, 0.3, t) + smooth(length - 0.3, length - 0.05, t);
   const own = new Map([["walk", plantWalk(source).clip], ["reach", reach(source, stage)], ...["idle", "talk"].map((n) => [n, levelled(stage, clip(n), () => 1)] as const), ...["winken", "jubeln"].map((n) => [n, levelled(stage, clip(n), ends(clip(n).duration))] as const)]);
-  return [...source.clips.map((c) => own.get(c.name) ?? c), klatschen(stage), putAway(stage)];
+  return [...source.clips.map((c) => own.get(c.name) ?? c), klatschen(stage)];
+}
+
+/** So stehen die Clips in der GLB. `box-ablegen` entsteht zuletzt: Dort hält die Hand die Box, und der Kolben hängt am Gürtel. */
+export function allClips(source: Source): AnimationClip[] {
+  const held = regrip(source, demoClips(source));
+  return [...held, putAway(createStage({ ...source, clips: held }, { level: "liquid" }), source)];
 }

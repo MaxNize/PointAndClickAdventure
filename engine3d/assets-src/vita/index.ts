@@ -7,13 +7,12 @@ import { addData, clearGlass } from "../kit/figur/data.ts";
 import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure } from "../kit/import/bind.ts";
 import { occlusion } from "../kit/import/occlusion.ts";
-import { demoClips } from "./clips.ts";
+import { allClips } from "./clips.ts";
 import { UNSHADED } from "./parts.ts";
 import { readSource } from "./source.ts";
 import { BUILD, DENSITY } from "./detail.ts";
 import { shapeVita } from "./shape.ts";
 import { addBelt } from "./belt.ts";
-import { regrip } from "./regrip.ts";
 import { wearOf } from "../kit/figur/seams.ts";
 
 /** Stofffamilie je Netz (world3d/figurenlook/stoffe.json) */
@@ -33,7 +32,7 @@ export default defineAsset({
       if (net.material === "glas") clearGlass(geometry);
       return { net, geometry };
     });
-    clips = regrip(original, demoClips(original));
+    clips = allClips(original);
     const figure = bindFigure(kit, original, made);
     figure.traverse((o) => { const stoff = FABRICS[o.name]; if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, original.bones, 1.7);

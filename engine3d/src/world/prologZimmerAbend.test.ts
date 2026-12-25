@@ -52,6 +52,9 @@ test("FA-E-41: Vita, Box und Schublade beginnen im selben Augenblick, und erst d
   const clips = scene.plays!.flatMap((p) => (p.do === "figure" && p.who === "player" && p.clips ? p.clips.map((c) => ({ mark: p.mark, c })) : []));
   assert.deepEqual(clips.map(({ mark, c }) => [mark, c[0], c[1]]), [["allein", CLIP.vita, 0]]);
   assert.ok(clips[0]!.c[2] >= SECONDS - 0.1);
+  // Ihr Weg gibt nur die Blickrichtung. Käme sie erst an, begänne ihr Clip 0,4 s nach der Box, und die Hände griffen daneben.
+  const [from, to] = scene.plays!.flatMap((p) => (p.do === "figure" && p.clips?.some(([c]) => c === CLIP.vita) ? p.points : []));
+  assert.ok(Math.hypot(from![0] - to![0], from![1] - to![1]) < 0.002, "Vita steht schon am Nachttisch, wenn die Box sich bewegt");
   const signal = world.signals.schublade!;
   assert.deepEqual(signal.drives.flatMap((d) => (d.do === "clip" ? [[d.asset, d.clip, d.mode]] : [])), [["nachttisch", CLIP.drawer, "hold"], [BOX, CLIP.box, "hold"]]);
   const door = scene.plays!.find((p) => p.do === "door")!, opens = Array.isArray(door.open) ? 0 : door.open.keys[0]![0];
