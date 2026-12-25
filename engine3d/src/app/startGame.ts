@@ -7,6 +7,7 @@ import { createPick, createToScreen, shownHotspots } from "../input/pick.ts";
 import { STAGES } from "../materials/night.ts";
 import { setPatterns } from "../materials/patterns.ts";
 import { NEUTRAL } from "../render/grade.ts";
+import { deviceLoss } from "../render/deviceLoss.ts";
 import { createHighlight } from "../render/highlight.ts";
 import type { FrameMeter } from "../render/frameMeter.ts";
 import { createPipeline } from "../render/pipeline.ts";
@@ -28,7 +29,7 @@ import { watchCanvasSize } from "./canvasSize.ts";
 import type { GameContent } from "./content.ts";
 import { keepDisplay } from "./displayStore.ts";
 import { keepPlayerDressed } from "./dressPlayer.ts";
-import { createFrameGate } from "./frameGate.ts";
+import { runFrames } from "./frameLoop.ts";
 import type { Game } from "./game.ts";
 import { outputSize, qualityOf } from "./graphics.ts";
 import { applyGraphics, createCalm } from "./graphicsControl.ts";
@@ -179,18 +180,15 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     pipeline.render();
     rooms.turn(dtSec);
   };
-  const gate = createFrameGate(performance.now());
   let meter: FrameMeter | undefined;
-  const loop = (now: number) => {
-    const ms = gate.tick(now, graphics.values.fps);
-    if (ms !== undefined) {
+  runFrames({
+    limit: () => graphics.values.fps, stopped: () => deviceLoss.lost,
+    draw(ms) {
       meter?.begin(ms);
       if (frozen) frame(0, 0); else frame(Math.min(MAX_STEP, ms / 1000), ms);
       meter?.end();
-    }
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
+    },
+  });
 
   return {
     ctx, info, actors, transit, warmup: rooms, surface, highlight, rebuild, player, output: () => output,
