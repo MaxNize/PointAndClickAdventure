@@ -8,6 +8,7 @@
         { "do": "light", "light": "fensterschein", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "abendrot", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "fleckschein", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "waeschetag", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "saum-sonne", "ms": 2500, "offMs": 1600 }
       ]
     },
