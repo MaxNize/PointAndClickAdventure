@@ -4,7 +4,7 @@
 
 **Drehen und Zoomen:** ziehen mit linker oder mittlerer Taste, Rad, Q und E, Plus und Minus. Grenzen in `LIMITS`: ±18° seitlich, −4° bis +14°, Abstand × 0,5 bis × 1,08. Nach 3 s ohne Maus und Tasten kehrt die Kamera zurück, beim Klick auf eine Tür sofort.
 
-**Schmale Fenster** (`lifted` in `viewCamera.ts`): Unter 16:9 bleibt der waagerechte Bildwinkel, das Bild zeigt mehr Höhe. Weil der Boden kurz unter dem Bild endet, hebt sich der Blick der Standardansicht, bis der untere Rand liegt wie bei 16:9, der Gewinn geht an die Decke. Das gilt für Folgekamera, `einfahrt` und die Enden der Türfahrt. Gespräche und der Vergleich mit der Zeichnung bleiben, wie sie sind. Ab 16:9 ändert sich nichts.
+**Schmale Fenster** (`lifted` in `viewCamera.ts`): Unter 16:9 bleibt der waagerechte Bildwinkel, das Bild zeigt mehr Höhe. Weil der Boden kurz unter dem Bild endet, hebt sich der Blick der Standardansicht, bis der untere Rand liegt wie bei 16:9, der Gewinn geht an die Decke. Das gilt für Folgekamera, `einfahrt`, die Enden der Türfahrt und jede Einstellung einer Szene, die an der `einfahrt` beginnt. Gespräche und der Vergleich mit der Zeichnung bleiben, wie sie sind. Ab 16:9 ändert sich nichts.
 
 **Ausblenden:** Was in der GLB `extras.fade` trägt, wird gerastert, sobald es zwischen Kamera und Lio steht. Jeder Haufen, der für sich steht, hat seinen eigenen Kasten, auch wenn der Bau die Meshes zusammengefasst hat (`fade.ts`).
 

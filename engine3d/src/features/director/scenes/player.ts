@@ -14,13 +14,13 @@ import { createTurns, type Part } from "./turns.ts";
 /** So lange (ms) darf zwischen zwei Szenen nichts laufen, ohne dass die Kamera heimkehrt */
 const PAUSE = 250;
 
-export type PlayerContext = Pick<WorldContext, "host" | "stage" | "events" | "actor">;
+export type PlayerContext = Pick<WorldContext, "host" | "stage" | "events" | "actor" | "camera">;
 export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void };
 /** Knöpfe und Inventar, Sprechblasen bleiben (ui/game3d.css) */
 const showUi = (on: boolean) => { globalThis.document?.documentElement?.toggleAttribute("data-scene-no-ui", !on); };
 
-export function createScenePlayer({ host, stage, events, actor }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer {
-  const { state } = host.runtime, turns = createTurns({ host, stage }), ride = createSceneRide(desk, () => host.clock, home, calm);
+export function createScenePlayer({ host, stage, events, actor, camera }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer {
+  const { state } = host.runtime, turns = createTurns({ host, stage }), ride = createSceneRide(desk, () => host.clock, home, calm, () => camera.aspect);
   const own = createOwnBlocks(stage, blocks), plays = createPlays({ host, stage, actor }, own);
   /** Die letzte Szene ist vorbei, ihr Bild wartet kurz auf eine nächste. */
   let left: { at: number; skipped: boolean } | undefined, stays = false;

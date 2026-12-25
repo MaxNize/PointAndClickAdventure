@@ -67,8 +67,8 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 
 - Im Menü steht die Szene. Folgt die nächste innerhalb von 0,25 s, wächst ihr Bild über das alte, `exposure` und `letterbox` bleiben, bis sie eine eigene Kurve hat.
 - Beginnt im neuen Raum gleich eine Szene, nimm für den Übergang `schnitt`: Das erste Bild gehört dann ihr. Bei einer Blende ist zuerst die normale Kamera zu sehen.
-- Kommt die Spielfigur durch eine Tür und hat der Raum eine Ansicht `einfahrt`, endet die Türfahrt dort. Beginnt die erste Einstellung mit `schnitt` an genau diesem Punkt, geht die Fahrt ohne Naht in die Szene über. So macht es `korridor-ankunft`.
-- Mit „Bewegung verringern“ steht jede Einstellung auf ihrem letzten Punkt, und jeder Übergang ist ein Schnitt.
+- Kommt die Spielfigur durch eine Tür und hat der Raum eine Ansicht `einfahrt`, endet die Türfahrt dort. Beginnt die erste Einstellung mit `schnitt` an genau diesem Punkt, geht die Fahrt ohne Naht in die Szene über, auch im Fenster schmaler als 16:9: Diese Einstellung hebt dort ihren Blick wie die Türfahrt. So macht es `korridor-ankunft`.
+- Mit „Bewegung verringern“ steht jede Einstellung auf ihrem letzten Punkt, und jeder Übergang ist ein Schnitt. Nur eine Einstellung, die an der `einfahrt` beginnt, bleibt auf ihrem ersten Punkt: Dort steht die Kamera nach der Türfahrt schon, ein Schnitt auf fast dasselbe Bild wirkte wie ein Ruck.
 
 ## Marken
 

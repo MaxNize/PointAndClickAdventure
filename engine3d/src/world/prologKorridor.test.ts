@@ -73,9 +73,11 @@ test("FA-E-41: Der Hausmeister sagt in der Szene genau seinen Satz, und nur beim
   assert.deepEqual(said, [`figur-${HAUSMEISTER}: Nicht auf den frisch gewischten Boden!`]);
 });
 
-test("FA-E-41: Nach dem Klick auf die Tür steht er schon vorn auf seinem Platz, und die Insel wartet trocken auf ihn", (t) => {
+for (const late of [0, 3]) test(`FA-E-41: Nach dem Klick auf die Tür steht er schon vorn auf seinem Platz, und die Insel wartet trocken auf ihn${late ? ", auch wenn der Korridor erst lädt" : ""}`, (t) => {
   const game = play(t);
+  if (late) game.ready.splice(game.ready.indexOf("korridor"), 1);
   game.come();
+  if (late) { game.run(late); game.ready.push("korridor"); }
   game.step();
   const [x, z] = game.place();
   let ride = 0, near = Infinity;
@@ -108,12 +110,27 @@ test("FA-E-41: Der Mopp legt mindestens 80 % der Fensterbilder frei, danach ist 
   assert.ok(Math.hypot(game.place()[0] - home.x * U, game.place()[1] - home.y * U) < 0.02);
 });
 
-test("FA-E-41: Die Kamera übernimmt das letzte Bild der Türfahrt ohne Sprung", (t) => {
-  const game = play(t), last = new Vector3();
+for (const [name, aspect] of Object.entries({ "21:9": 21 / 9, "16:9": 16 / 9, "16:10": 1.6, "4:3": 4 / 3 })) test(`FA-E-41: Die Kamera übernimmt das letzte Bild der Türfahrt ohne Sprung, Fenster ${name}`, (t) => {
+  const game = play(t), { camera } = game, last = new Vector3(), look = new Vector3();
+  let fov = 0;
+  camera.aspect = aspect;
   game.come();
-  while (game.travel.active) { last.copy(game.camera.position); game.step(); }
+  while (game.travel.active) { last.copy(camera.position); camera.getWorldDirection(look); ({ fov } = camera); game.step(); }
   game.step();
-  assert.ok(game.camera.position.distanceTo(last) < 0.03, `${game.camera.position.distanceTo(last).toFixed(2)} m`);
+  const moved = camera.position.distanceTo(last), turned = (camera.getWorldDirection(new Vector3()).angleTo(look) * 180) / Math.PI;
+  assert.ok(moved < 0.03 && turned < 0.1 && Math.abs(camera.fov - fov) < 0.1, `${moved.toFixed(2)} m, ${turned.toFixed(1)}°, Bildwinkel ${fov.toFixed(1)} auf ${camera.fov.toFixed(1)}`);
+});
+
+test("FA-E-41: Mit „Bewegung verringern“ bleibt das letzte Bild der Türfahrt stehen, bis der Boden gewischt ist", (t) => {
+  Object.assign(globalThis, { matchMedia: () => ({ matches: true }) });
+  t.after(() => { delete (globalThis as { matchMedia?: unknown }).matchMedia; });
+  const game = play(t), picture = () => [...game.camera.position.toArray(), ...game.camera.quaternion.toArray(), game.camera.fov].map((v) => v.toFixed(2)).join(" "), seen: string[] = [];
+  game.come();
+  let last = "";
+  while (game.travel.active) { game.step(); last = picture(); }
+  while (game.runtime.state.cutscenes.length) { game.step(); if (seen.at(-1) !== picture()) seen.push(picture()); }
+  assert.equal(seen.length, 2, "ein Bild für das Wischen, ein Schnitt auf die normale Ansicht");
+  assert.equal(seen[0], last);
 });
 
 test("FA-E-41: Zu 20 Zeitpunkten übersprungen, bleibt immer derselbe Endstand wie zu Ende gesehen", (t) => {
