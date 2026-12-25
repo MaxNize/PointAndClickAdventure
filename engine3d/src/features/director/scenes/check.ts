@@ -152,7 +152,9 @@ export function checkScenes(rooms: Rooms, content: ContentIndex, options: SceneC
     const ctx: Ctx = { ...options, room, content, graph, add: to("error"), open: to("open"), people: ["player", ...(def.characters ?? []).map((c) => c.character)] };
     for (const [name, scene] of Object.entries(room.scenes)) checkScene(name, scene, { ...ctx, add: to("error", `scenes.${name}`), open: to("open", `scenes.${name}`) }, scenes, lists);
     checkGives(ctx);
-    for (const { flag, path } of markFlags(room)) if (!flags.includes(flag)) issues.push({ level: "error", code: "scene.mark-missing", file: origins.get(path.split(/[.[]/, 2).join(".")) ?? file, path, message: `die Marke zum Flag „${flag}“ gibt es in keiner Szene. ${suggest(flag, flags)}` });
+    // `origins` kennt „abschnitt.name“ und Einzelnes wie `floor`.
+    const home = (path: string) => { const [section, name] = path.split(/[.[]/, 2); return origins.get(`${section}.${name}`) ?? origins.get(section!) ?? file; };
+    for (const { flag, path } of markFlags(room)) if (!flags.includes(flag)) issues.push({ level: "error", code: "scene.mark-missing", file: home(path), path, message: `die Marke zum Flag „${flag}“ gibt es in keiner Szene. ${suggest(flag, flags)}` });
   }
   return issues;
 }

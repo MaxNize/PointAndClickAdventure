@@ -6,7 +6,7 @@ import type { Camera, Node, TextureNode } from "three/webgpu";
 import { float, Fn, luminance, max, min, mix, sample, screenUV, select, smoothstep, uniform, unpackRGBToNormal, vec3, vec4, getViewPosition } from "three/tsl";
 import { ssr } from "three/addons/tsl/display/SSRNode.js";
 import type { FloorMirrorNode } from "./floorMirror.ts";
-import { floorStrength } from "./floorMap.ts";
+import { dryGloss, dryTile, floorDryness } from "./floorMap.ts";
 import { floorSeen, floorShare, onFloor } from "./floorSeen.ts";
 
 type F = Node<"float">;
@@ -46,19 +46,19 @@ export function createMirror({ rays, floor, ...parts }: Parts & { rays: boolean;
   const { depth, packed, camera } = parts, node = rays ? createRays(parts) : undefined, strength = uniform(1);
   /** Was ein Bildpunkt über seine Fläche weiß */
   const surface = () => {
-    const code = packed.a.toVar() as unknown as F, g = glossOf(code).toVar(), metal = code.greaterThan(0.495);
+    const code = packed.a.toVar() as unknown as F, metal = code.greaterThan(0.495);
     const at = (getViewPosition(screenUV, depth.sample(screenUV).r, uniform(camera.projectionMatrixInverse)) as unknown as V3).toVar(), normal = (unpackRGBToNormal(packed.rgb) as unknown as V3).toVar();
     const facing = normal.dot(at.normalize().negate()).clamp(0, 1).toVar() as F, any = select(code.greaterThan(0), float(1), float(0)) as F;
     const ground = (floor ? onFloor(floor, at, normal).mul(any).mul(select(metal, float(0), float(1))).toVar() : float(0)) as F;
-    const strong = (floor ? floorStrength(ground, floor.toWorld.mul(vec4(at, 1)).xz as unknown as Node<"vec2">) : float(1)) as F;
-    return { g, metal, at, normal, facing, any, ground, floorPart: floorShare(g, facing).mul(strong) as F };
+    const dryness = (floor ? floorDryness(ground, floor.toWorld.mul(vec4(at, 1)).xz as unknown as Node<"vec2">).toVar() : float(0)) as F, g = dryGloss(glossOf(code), dryness).toVar();
+    return { g, metal, at, normal, facing, any, ground, dryness, floorPart: floorShare(g, facing) };
   };
   return {
     node, strength,
     /** Anteil des Spiegelbilds im Boden am Bildpunkt */
     floorShare: (): F => Fn(() => { const { ground, floorPart } = surface(); return floorPart.mul(ground); })() as unknown as F,
-    over(below: V3): V3 {
-      const { g, metal, at, normal, facing, any, ground, floorPart } = surface(), graze = facing.oneMinus().pow(5) as F;
+    over(image: V3): V3 {
+      const { g, metal, at, normal, facing, any, ground, dryness, floorPart } = surface(), below = floor ? dryTile(image, dryness).toVar() as V3 : image, graze = facing.oneMinus().pow(5) as F;
       // Glasur und Öl spiegeln von vorn kaum und streifend stark, Metall immer. Rauheit nimmt beiden etwas.
       const usual = select(metal, g.mul(0.6), graze.mul(g).mul(0.96).add(0.05).mul(g).mul(5)).clamp(0, 0.6) as F;
       const share = mix(usual, floorPart, ground).mul(strength).mul(any).toVar() as F, tint = select(metal, TINT, vec3(1)) as unknown as V3;
