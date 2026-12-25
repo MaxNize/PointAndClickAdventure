@@ -41,8 +41,8 @@ function createRays({ color, depth, packed, camera }: Parts) {
   return node;
 }
 
-/** `rays`: Strahlen durch das Bild (SSR). `floor`: Spiegelbild des Raums im Boden, dort braucht es keine Strahlen. */
-export function createMirror({ rays, floor, ...parts }: Parts & { rays: boolean; floor?: FloorMirrorNode | undefined }) {
+/** `rays`: Strahlen durch das Bild (SSR). `floor`: Spiegelbild des Raums im Boden, dort braucht es keine Strahlen. `stirred`: wo sich darin eben ein Umriss bewegt hat */
+export function createMirror({ rays, floor, stirred, ...parts }: Parts & { rays: boolean; floor?: FloorMirrorNode | undefined; stirred?: () => F }) {
   const { depth, packed, camera } = parts, node = rays ? createRays(parts) : undefined, strength = uniform(1);
   /** Was ein Bildpunkt über seine Fläche weiß */
   const surface = () => {
@@ -63,7 +63,7 @@ export function createMirror({ rays, floor, ...parts }: Parts & { rays: boolean;
       const usual = select(metal, g.mul(0.6), graze.mul(g).mul(0.96).add(0.05).mul(g).mul(5)).clamp(0, 0.6) as F;
       const share = mix(usual, floorPart, ground).mul(strength).mul(any).toVar() as F, tint = select(metal, TINT, vec3(1)) as unknown as V3;
       const near = node ? node.getTextureNode().toVar() as unknown as V4 : vec4(0);
-      const found = (floor ? mix(near, floorSeen(floor, ground, at, normal, g), ground) : near).toVar() as V4;
+      const found = (floor ? mix(near, floorSeen(floor, ground, at, normal, g, stirred?.() ?? (float(0) as F)), ground) : near).toVar() as V4;
       // Glanzlichter der Lampen liegen obenauf, die nimmt keine Spiegelung weg.
       const keep = smoothstep(0.5, 1.2, max(luminance(below), 0)) as unknown as F;
       return mix(below.mul(found.a.mul(share).oneMinus()), below, keep).add(found.rgb.mul(share).mul(tint)) as unknown as V3;
