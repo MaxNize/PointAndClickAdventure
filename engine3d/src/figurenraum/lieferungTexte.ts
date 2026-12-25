@@ -16,6 +16,7 @@ export const ADVICE: Readonly<Record<string, string>> = {
   "figure.clip-length": "Eine Bewegung ist anders lang als im Steckbrief. Gleiche die Sekunden im Steckbrief an oder kürze die Bewegung.",
   "figure.clip-twice": "figur.json nennt unter „clips“ eine Bewegung, die schon im Modell steckt. Streiche sie dort.",
   "figure.clip-times": "In einer Bewegung springen die Schlüsselbilder zurück. Backe die Bewegung im 3D-Programm neu und exportiere sie noch einmal.",
+  "figure.smile-tracks": "Für lächelnde Augen fehlt ein Gelenk oder seine Bewegung. Eine Lieferung braucht smile_l und smile_r nicht. Lass beide weg, das Spiel ergänzt sie.",
   "figure.cloth": "Ein Körperteil geht durch den Stoff, oder Haar steckt im Körper. Mach den Stoff dort weiter oder die Bewegung kleiner.",
   "figure.cloth-rule": `Diese Art Stoff kennt das Spiel noch nicht. Bekannt sind rock, schoss, schuerze, umhang, stola_l, stola_r, hair und bart. Passt einer davon, nenne die Kette so. ${DEVELOPER}`,
   "figure.cloth-accept": `Eine Ausnahme für den Stoff, die im Spiel zu dieser Figur steht, ist zu groß. ${DEVELOPER}`,

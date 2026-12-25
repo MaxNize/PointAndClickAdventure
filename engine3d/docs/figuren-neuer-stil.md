@@ -25,7 +25,7 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 
 | Datei | Inhalt | bei der nächsten Figur |
 |---|---|---|
-| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und `withCape`, dann `clips = source.clips` |
+| `index.ts` | liest die Lieferung, ordnet Teile zu Netzen, gibt jedem Netz seine Stofffamilie, bindet alles ans Skelett | Ersetzen: `ID`, `SOUL`, `NETS`, `GLOWS`, `size`, die Familie des Gesichtsnetzes, die Liste `hemd`, `mieder`, `haut` (Teile, die eine neue UV brauchen). Weglassen: `withLamp` (ihr eigener Clip) und `withCape`. Die Reihenfolge bleibt: `withSmile`, `freshParts`, dann `clips = smileClips(source.clips, source, SMILES)`, dann `bindFigure`. `SMILES` nennt ihre Clips mit [lächelnden Augen](#lächelnde-augen) |
 | `parts.ts` | sammelt alle Teile: `REPLACED` nennt die ersetzten Teile der Lieferung, `freshParts` baut die neuen | neu |
 | `density.ts` | `PLAN`: Grenze, Dreiecke je Teil, Haltungen, Sonderfälle | neue Zahlen |
 | `sculpt.ts` | Relief auf gelieferten Teilen: Ärmel, Mieder, Hände, Gesicht | Falten neu setzen |
@@ -60,6 +60,7 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 | `weights.ts` | Gewichte von den nächsten Punkten der Lieferung oder aus einer Formel |
 | `data.ts` | zweite UV und Tangente ins Netz (`addData`), sauberes Glas (`clearGlass`) |
 | `density.ts` | kürzt je Teil (`thinned`), bricht über der Grenze ab (`counted`) |
+| `smile.ts` | [lächelnde Augen](#lächelnde-augen): Bogen und seine Spuren |
 | `random.ts` | fester Zufall und Rauschen: dieselbe Quelle ergibt dieselbe Figur |
 
 Bausteine nur ergänzen. Nach jeder Änderung Vita und Regina neu bauen und vergleichen.
@@ -84,9 +85,24 @@ Alte und neue Figuren teilen sich je Material ein Programm, der Shader rechnet n
 | `wear` | an Leder Abrieb, im Haar dunkler Grund mit klaren, je Strähne versetzten Bändern |
 | `soul`, `wide` | Schein der Augen auf diesem Stoff: Stärke und Reichweite. `wide` 0 ist eng um das Auge |
 
-**`calm` hoch nur für das eine Material, das die Figur ausmacht** (bei Regina Silber: Haar, Borte, Seide, Schmuck), die Haut höchstens 0,4, alles andere 0 bis 0,3. Mit hohen Werten auf allen Stoffen bringt die Figur ihr eigenes Licht mit und gehört nicht mehr in den Raum.
+**`calm` ab 0,5 nur für das eine Material, das die Figur ausmacht** (bei Regina Silber: Haar, Borte und Seide 0,5, der kleine Schmuck 0,8), die Haut höchstens 0,4, alles andere 0 bis 0,3. Auf großen Flächen wie dem Haar ist mehr als 0,5 zu viel: Mit 0,85 blieb es im warmen Gegenlicht kalt und wirkte blau. Mit hohen Werten auf allen Stoffen bringt die Figur ihr eigenes Licht mit und gehört nicht mehr in den Raum.
 
 Im Browser ohne Neuladen stellen (nur Entwicklungsserver): `__stoffe.look` ändern, dann `__stoffe.set(__stoffe.look)`.
+
+## Lächelnde Augen
+
+Bleiben die Augen in einem Clip, in dem die Figur lächelt, länger als 0,4 s zu (Winken, Jubeln, Klatschen), zieht sich die leuchtende Scheibe zu einem schmalen Bogen in der Seelenfarbe zusammen und geht danach ebenso wieder auf. Ein Lidschlag bleibt ein Lidschlag, und in allen anderen Clips (Lampe löschen, Schlaf, Weinen) sind die Augen einfach zu. Fremde und die farbige Fassung zeigen nichts davon.
+
+So bekommt es die nächste Figur (`assets-src/kit/figur/smile.ts`), in dieser Reihenfolge:
+
+1. `const source = withSmile(plan.source)` ganz am Anfang. Das formt das Teil `augenlicht` neu und ergänzt zwei Gelenke, `smile_l` und `smile_r`. Heißt das Teil anders, seinen Namen als zweite Angabe nennen.
+2. `smileClips(clips, source, SMILES)` ganz am Ende über alle fertigen Clips, vor `bindFigure`. Die eigenen Bewegungen (`withCape`) kommen vorher, ohne sie ist `clips` gleich `source.clips`. `SMILES` nennt von Hand die Clips, in denen sie lächelt, bei Regina `winken` und `jubeln`. Den Zeitpunkt im Clip liest der Bau aus den Lidspuren der Lieferung. Gibt es einen genannten Clip nicht oder sind die Augen darin nie lange zu, bricht der Bau mit `figure.override-unused` ab.
+3. `npm run check -- figuren` prüft, ob beide Gelenke da sind und jeder Clip sie bewegt (`figure.smile-tracks`). Sonst bliebe das Auge dort offen, und die Figur blinzelte nie.
+
+- **Dieselbe Fläche, kein zweites Netz:** kein neues Material, nicht mehr Dreiecke. Die Breite, Höhe und Dicke stehen in `ARC`, das Tempo in `IN` und `OUT`.
+- **Zwei Gelenke mehr** zählen zur Obergrenze der Figur ([Vertrag](vertrag/figur.md#skelett)). Bei Vita sind es jetzt 89 von 90.
+- **Im Spiel** stellt `src/world/blink.ts` das Auge nach dem neuen Gelenk. Ein fremder Betrachter der GLB zeigt den Bogen deshalb schmaler.
+- Der Schein im Gesicht sinkt dabei auf 30 % (`SMILE_LIGHT`).
 
 ## Was das Modell mitbringen muss
 
