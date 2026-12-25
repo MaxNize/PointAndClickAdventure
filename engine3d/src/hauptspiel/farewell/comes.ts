@@ -36,9 +36,11 @@ export const createComes = (ctx: WorldContext): SceneCamera => inRoom(ROOM, () =
   const move = (gutta: ActorView, stand: Stand, dt: number, snap: boolean) => {
     // Steht er schon da, wenn der Raum kommt, ist er längst angekommen.
     const next = snap ? nearOf(stand) : closer(far, dt, stand), moving = !snap && next < far, now = moving ? "walk" : "idle";
+    // Trifft man ihn näher an, steht er gleich dort. Sonst liefe er neben dem Bild her und käme rennend herein.
+    const nearer = moving && far - next > 0.5;
     far = next;
     const [x, z] = placeOf(far);
-    gutta.place({ position: new Vector3(x, heightAt(x, z), z), yaw: far > 0 ? yawTo(X1 - X0, Z1 - Z0) : -Math.PI / 2, moving }, { snap: !placed });
+    gutta.place({ position: new Vector3(x, heightAt(x, z), z), yaw: far > 0 ? yawTo(X1 - X0, Z1 - Z0) : -Math.PI / 2, moving }, { snap: !placed || nearer });
     placed = true;
     // Nur melden, wenn sie wechselt, sonst begänne die Bewegung jedes Bild von vorn.
     if (shown !== now) gutta.setActivity((shown = now));

@@ -51,7 +51,7 @@ test("FA-E-41: Gutta springt nie im Bild und steht zum letzten Blick an seinem P
     const frames = leave(t, clicks);
     frames.forEach(({ at, inside, part }, i) => {
       const from = frames[i - 1];
-      if (from?.shown && (inside || from.inside)) assert.ok(at.distanceTo(from.at) < 0.1, `${name}, ${part}, Bild ${i}: ${at.distanceTo(from.at).toFixed(2)} m`);
+      if (from?.shown && (inside || from.inside)) assert.ok(at.distanceTo(from.at) < 0.05, `${name}, ${part}, Bild ${i}: ${at.distanceTo(from.at).toFixed(2)} m`);
     });
     const start = frames[frames.findIndex(({ part }) => part === LAST) - 1]!.at, off = Math.hypot(start.x - HERE[0], start.z - HERE[1]);
     assert.ok(off < 0.25, `${name}: ${off.toFixed(2)} m vor seinem Platz`);
