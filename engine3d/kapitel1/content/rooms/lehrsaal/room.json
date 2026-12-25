@@ -196,7 +196,7 @@
               {
                 "type": "if",
                 "cond": { "flag": "vorlesung.kennengelernt" },
-                "then": [ { "type": "setFlag", "flag": "vorlesung.professor-da" }, { "type": "setFlag", "flag": "vorlesung.vorbei" } ],
+                "then": [ { "type": "startCutscene", "cutscene": "erste-vorlesung" } ],
                 "else": [ { "type": "say", "text": "Erst will ich wissen, neben wem ich hier stehe." } ]
               }
             ]
