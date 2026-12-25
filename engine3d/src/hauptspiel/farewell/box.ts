@@ -29,8 +29,9 @@ export const handover = (s: number) => ({
   toVita: smootherstep(s, ALONE + 0.15, HANDOVER.give),
 });
 
-export function createGift(box: Object3D, mother: ActorView, vita: ActorView) {
-  const arms = { mother: createArms(mother.root), vita: createArms(vita.root) }, belt = createBelt(vita.root), basket = createBasket(mother.root), grip: Grip = { at: new Vector3(), out: new Vector3(), fingers: new Vector3(), closed: 0 };
+/** `belt`: Vitas Gürtel merkt sich, wo der Kolben beim Laden hängt. Kommt der Platz später wieder, stünde sie mitten in einer Bewegung. */
+export function createGift(box: Object3D, mother: ActorView, vita: ActorView, belt = createBelt(vita.root)) {
+  const arms = { mother: createArms(mother.root), vita: createArms(vita.root) }, basket = createBasket(mother.root), grip: Grip = { at: new Vector3(), out: new Vector3(), fingers: new Vector3(), closed: 0 };
   const from = new Vector3(), to = new Vector3(), meet = new Vector3(), spot = new Vector3();
   /** Sekunden: Cura reicht sie, Vita nimmt sie, sie ist verstaut */
   let offered = 0, given = 0, stowed = 0, missed = 0;

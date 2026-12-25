@@ -501,11 +501,6 @@
         "Method 'update'": [11]
       }
     },
-    "engine3d/src/features/physics/index.ts": {
-      "complexity": {
-        "Arrow function": [16]
-      }
-    },
     "engine3d/src/features/physics/simulate.ts": {
       "complexity": {
         "Arrow function": [18]
@@ -679,10 +674,7 @@
       }
     },
     "engine3d/src/world/actors.ts": {
-      "complexity": {
-        "Method 'reset'": [13]
-      },
-      "max-lines": 220
+      "max-lines": 219
     },
     "engine3d/src/world/annexIssues.ts": {
       "complexity": {

@@ -40,7 +40,7 @@ export function createMixer(ctx: BaseAudioContext) {
     if (seconds <= 0) { p.cancelScheduledValues(0); p.value = value; } else p.setTargetAtTime(value, ctx.currentTime, seconds / 3);
   };
 
-  type Strip = { dry: GainNode; filter: BiquadFilterNode; level: GainNode; wet: GainNode; tail: GainNode; send: number; hearing: Hearing };
+  type Strip = { dry: GainNode; filter: BiquadFilterNode; level: GainNode; wet: GainNode; tail: GainNode; hall?: ConvolverNode; send: number; hearing: Hearing };
   const strips = new Map<string, Strip>();
   const strip = (room: string): Strip => {
     let s = strips.get(room);
@@ -64,9 +64,18 @@ export function createMixer(ctx: BaseAudioContext) {
     setHall(room: string, clip: Clip, send: number) {
       const s = strip(room), hall = ctx.createConvolver();
       hall.buffer = bufferOf(clip);
+      s.hall?.disconnect();
+      s.hall = hall;
       s.wet.connect(hall).connect(s.tail);
       s.send = send;
       glide(s.wet.gain, send * HEARING[s.hearing].wet, 0);
+    },
+    /** Der Raum geht: Sein Zug verstummt sofort, samt allem, was dort noch ausklingt. */
+    dropRoom(room: string) {
+      const s = strips.get(room);
+      if (!s) return;
+      strips.delete(room);
+      for (const node of [s.dry, s.filter, s.level, s.wet, s.tail, s.hall]) node?.disconnect();
     },
     setHearing(room: string, hearing: Hearing, seconds = 0.5) {
       const s = strip(room), h = HEARING[hearing];

@@ -2,7 +2,7 @@
 // Die Lampen sind feste Plätze. Ein Raum beschreibt nur, was auf den Plätzen gilt, der Wechsel blendet Werte über. Käme
 // eine Lampe dazu oder fiele eine weg, müsste three alle Programme der Figuren neu bauen, und die Türfahrt stockte. Aus
 // demselben Grund bleiben `castShadow` und die Liste immer gleich, ein leerer Platz hat Stärke 0.
-import { MathUtils, type Color, type Light, type NodeMaterial, type Vector3 } from "three/webgpu";
+import { MathUtils, Matrix4, type Color, type Light, type NodeMaterial, type Vector3 } from "three/webgpu";
 import { doorBetween } from "../../world/doors.ts";
 import type { Stage } from "../../world/stage.ts";
 import { BorrowedShadowNode, type ShadowLamp } from "./borrowedShadow.ts";
@@ -51,6 +51,10 @@ export type FigureLights = {
   readonly lights: readonly Light[];
   /** Spiegelung für Materialien der Gruppe, erst nach dem ersten `setMirror`. Immer derselbe Knoten. */
   readonly environment: NodeMaterial["envNode"];
+  /** Ein Raum steht: seine Werte. Bis dahin und nach `drop` gilt dort das Licht der Graukästen. Ist Lio dort, gelten sie sofort. */
+  put(room: string, values: FigureLight): void;
+  /** Der Raum ist gegangen. Nicht für den Raum mit Lio. */
+  drop(room: string): void;
   /** Spiegelung eines Raums, gilt für Figuren, solange Lio dort ist oder durch dessen Tür geht */
   setMirror(room: string, mirror: RoomMirror): void;
   /** Lio geht durch die Tür zwischen zwei Räumen: Bis `arrive` spiegelt jede Seite der Tür ihren Raum. */
@@ -76,12 +80,15 @@ export function createFigureLights(stage: Stage, plan: SlotPlan, values: Readonl
   /** Erster Schattenplatz unter den Plätzen */
   const first = plan.ambient ? 1 : 0, isShadow = (i: number) => i >= first && i < first + borrowed.length;
 
-  const rooms = new Map([...stage.rooms.values()].map((r): [string, RoomValues] => {
-    r.group.updateMatrixWorld();
-    const { ambient, lights, shadows = [] } = values.get(r.id) ?? GREY_FIGURES;
-    return [r.id, { slots: assignSlots(r.id, lights, plan, { toWorld: r.group.matrixWorld, ambient, shadows: shadows.map((s) => s.name) }), shadows: borrowed.map((_, i) => shadows[i]?.lamp) }];
-  }));
-  const get = (id: string) => { const r = rooms.get(id); if (!r) throw new Error(`light.room-missing: Raum „${id}“ hat kein Figurenlicht`); return r; };
+  const rooms = new Map<string, RoomValues>(), place = new Matrix4();
+  /** Lage aus `plan`: Die Werte braucht es auch, wenn der Raum gerade nicht steht. */
+  const seated = (id: string, { ambient, lights, shadows = [] }: FigureLight): RoomValues => {
+    const { position, rotationY } = stage.plan(id).world.frame;
+    place.makeRotationY(MathUtils.degToRad(rotationY)).setPosition(...position);
+    return { slots: assignSlots(id, lights, plan, { toWorld: place, ambient, shadows: shadows.map((s) => s.name) }), shadows: borrowed.map((_, i) => shadows[i]?.lamp) };
+  };
+  for (const [id, v] of values) rooms.set(id, seated(id, v));
+  const get = (id: string) => { let r = rooms.get(id); if (!r) rooms.set(id, (r = seated(id, GREY_FIGURES))); return r; };
   let turned = false;
   let mirror: ReturnType<typeof createDoorMirror> | undefined, sides: readonly [string, string?] = [stage.active.id];
   let to = get(stage.active.id), home = stage.active.id, k = 1, shadows = to.shadows;
@@ -105,8 +112,21 @@ export function createFigureLights(stage: Stage, plan: SlotPlan, values: Readonl
     if (there === undefined) mirror.set(of(here)); else mirror.set(of(here), of(there), doorBetween(stage.worlds, here, there));
   };
   apply();
+  const follow: FigureLights["follow"] = (room, { snap = false } = {}) => {
+    from = { slots: now.map(clone), shadows };
+    to = get(room); home = room; to.slots.forEach((v, i) => { powers[i] = powerOf(v); });
+    k = snap ? 1 : 0;
+    apply();
+    if (!sides.includes(room)) reflect(room);
+  };
   return {
     lights: slots.lights,
+    put(room, next) { rooms.set(room, seated(room, next)); if (room === home) follow(room, { snap: true }); },
+    drop(room) {
+      rooms.delete(room);
+      // Ein leerer Schattenplatz behält sonst die Lampe des Raums davor.
+      if (room !== home && k >= 1) { from = { slots: now.map(clone), shadows: to.shadows }; apply(); }
+    },
     get environment() { return (mirror?.node ?? null) as NodeMaterial["envNode"]; },
     setMirror(room, value) {
       get(room).mirror = value;
@@ -115,13 +135,7 @@ export function createFigureLights(stage: Stage, plan: SlotPlan, values: Readonl
     },
     between: reflect,
     arrive(room) { reflect(room); },
-    follow(room, { snap = false } = {}) {
-      from = { slots: now.map(clone), shadows };
-      to = get(room); home = room; to.slots.forEach((v, i) => { powers[i] = powerOf(v); });
-      k = snap ? 1 : 0;
-      apply();
-      if (!sides.includes(room)) reflect(room);
-    },
+    follow,
     aim(room, name, target) {
       const seat = get(room).slots.find((s) => s.name === name);
       if (!seat) return;

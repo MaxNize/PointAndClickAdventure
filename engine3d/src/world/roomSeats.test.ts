@@ -4,32 +4,17 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { BoxGeometry, BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial, type Object3D } from "three/webgpu";
+import type { Mesh} from "three/webgpu";
+import { BoxGeometry, Group, InstancedMesh, MeshStandardMaterial, type Object3D } from "three/webgpu";
 import { settleShaders } from "../render/sameShaders.ts";
-import { copyAsset, indexNodes, type LoadedAsset } from "./assets.ts";
+import { copyAsset } from "./assets.ts";
 import { createRoomExit } from "./roomExit.ts";
 import type { Seat } from "./seats.ts";
 import { createStage } from "./stage.ts";
+import { asset, assetsOf } from "./testAssets.ts";
 import { content, worlds } from "./testWorld.ts";
 
 const FIRST = "foyer", ROOM = "werkstatt", NEXT = "galerie", DOOR = Object.values(worlds.get(ROOM)!.doors)[0]!.asset;
-
-/** Asset wie aus einer GLB: Platzhalter statt Materialien */
-function asset(...names: string[]): LoadedAsset {
-  const root = new Group();
-  for (const name of names) {
-    const geometry = new BoxGeometry(), mesh = new Mesh(geometry, new MeshStandardMaterial({ name: `mat:${name}` }));
-    geometry.setAttribute("color", new BufferAttribute(new Float32Array(geometry.attributes.position!.count * 3).fill(1), 3));
-    mesh.frustumCulled = false; mesh.name = name;
-    root.add(mesh);
-  }
-  // Kettenglieder, Räder: ein Netz an vielen Stellen, mit eigenen Puffern für die Lagen
-  if (names.length > 2) root.add(Object.assign(new InstancedMesh(new BoxGeometry(), new MeshStandardMaterial({ name: `mat:${names[2]}` }), 3), { frustumCulled: false }));
-  return { root, node: indexNodes(root), clips: [] };
-}
-const PRISTINE = { shell: asset("holz-dunkel", "eisen-matt", "messing"), piece: asset("nietenstahl-wand", "holz-dunkel") };
-/** Alles gebaut, kein Graukasten: Dessen Leuchtflächen und Schrift gehören dem Raum, nicht dem Platz, und entstünden jedes Mal neu. */
-const assetsOf = (room: string) => new Map([[`${room}-huelle`, copyAsset(PRISTINE.shell)], ...worlds.get(room)!.assets.map(({ id }) => [id, copyAsset(PRISTINE.piece)] as [string, LoadedAsset])]);
 
 function setup(gpu: FakeGpu) {
   settleShaders(gpu.renderer);
@@ -135,4 +120,18 @@ for (const at of ["Raum", "Tür"]) test(`FA-E-31: Scheitert der Aufbau (${at}), 
   assert.equal(stage.add(ROOM, assetsOf(ROOM)).id, ROOM);
   stage.remove(ROOM);
   assert.deepEqual([drawn(), stage.seats.count], before.slice(0, 2));
+});
+
+test("FA-E-31: Beim Gehen lassen alle Halter in fester Reihenfolge los, und ein Raum, den man sieht, bleibt bei allen", async (t) => {
+  quiet(t);
+  const gpu = await createFakeGpu(), { stage, come } = setup(gpu), log: string[] = [], stands = () => (stage.rooms.has(ROOM) ? "steht" : "weg");
+  const holder = (name: string) => ({ leave(room: string) { log.push(`${name} ${room} ${stands()}`); } });
+  const exit = createRoomExit(stage, gpu.renderer, { features: holder("pakete"), actors: holder("figuren"), floorMirror: { forget() { log.push(`boden ${stands()}`); } }, store: { release(room) { log.push(`dateien ${room} ${stands()}`); } } });
+  await come(ROOM);
+  assert.throws(() => exit.leave(ROOM), /stage\.room-in-use/);
+  assert.deepEqual([log, exit.keeper.count], [[], 0]);
+  stage.show([FIRST]);
+  exit.leave(ROOM);
+  assert.deepEqual(log, [`pakete ${ROOM} steht`, `figuren ${ROOM} steht`, "boden steht", `dateien ${ROOM} weg`]);
+  assert.ok(exit.keeper.count > 0);
 });

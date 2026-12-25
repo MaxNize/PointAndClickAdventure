@@ -6,6 +6,7 @@ import { calmMotion } from "../../app/motion.ts";
 import type { Claim, Desk, Shot } from "../../features/director/desk.ts";
 import { titleGate } from "../../ui/title/gate.ts";
 import type { WorldContext } from "../../world/context.ts";
+import { freeTree } from "../../world/freeRoom.ts";
 import type { Opening } from "../../world/gameExtras.ts";
 import { createRideSound } from "../sound/ride.ts";
 import { CART, forecourt, ROOM } from "../forecourt/index.ts";
@@ -106,6 +107,6 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
       card?.update(t, steer.hint, steer.dark);
     },
     draw() { forecourt()?.look(); },
-    dispose() { release(); finish(); sound.leave(); for (const s of seated) s.root.removeFromParent(); },
+    dispose() { release(); finish(); sound.leave(); for (const s of seated) freeTree(s.root); },
   };
 }

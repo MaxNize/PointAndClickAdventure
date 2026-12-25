@@ -25,6 +25,8 @@ const stageWith = (root: Group, fade?: boolean) => {
   return { rooms: new Map([["r", room]]), active: room, prepare() {}, library: () => LIBRARY } as unknown as Stage;
 };
 
+const fadeIn = (stage: Stage) => { const fade = createFade(stage); fade.room(stage.active); return fade; };
+
 test("FA-E-37: Ausblenden: getrennt stehende Haufen haben je einen Kasten, Gestapeltes einen gemeinsamen", () => {
   const { root, left, right } = crates(), piles = fadePiles(root);
   assert.deepEqual(piles.map((p) => new Set(p.meshes)), [new Set(left), new Set(right)]);
@@ -62,7 +64,7 @@ test("FA-E-37: Ausblenden: ein markierter Knoten nimmt alles unter sich mit, ein
 });
 
 test("FA-E-37: Ausblenden: nur der Haufen vor Lio verschwindet, zwischen den Haufen bleiben beide stehen", () => {
-  const { root, left, right } = crates(), fade = createFade(stageWith(root)), shown = () => [left, right].map(([m]) => m!.userData.shown as number);
+  const { root, left, right } = crates(), fade = fadeIn(stageWith(root)), shown = () => [left, right].map(([m]) => m!.userData.shown as number);
   const run = (camera: Vector3, body: Vector3) => { for (let i = 0; i < 60; i++) fade.update(1 / 60, camera, body); return shown(); };
   assert.deepEqual(run(new Vector3(0, 1, 6), new Vector3(0, 0, 0)), [1, 1]);
   const [gone, kept] = run(new Vector3(-3, 1, 6), new Vector3(-3, 0, 0));
@@ -72,7 +74,7 @@ test("FA-E-37: Ausblenden: nur der Haufen vor Lio verschwindet, zwischen den Hau
 
 test("FA-E-37: Ausblenden: ein Klon je Ausgangsmaterial, das Original bleibt an allem Übrigen", () => {
   const { root, left, right, wall, wood, iron } = crates();
-  createFade(stageWith(root));
+  fadeIn(stageWith(root));
   assert.equal(left[0]!.material, right[0]!.material);
   assert.equal(left[1]!.material, right[1]!.material);
   assert.notEqual(left[0]!.material, left[1]!.material);

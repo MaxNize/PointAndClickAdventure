@@ -12,8 +12,7 @@ export type Flash = { group: LightGroup; peak: number; position: Vector3; color:
 const DEFAULT = { color: "#ffb765", intensity: 16, range: 5 }, FIGURES = "shared";
 
 export function createFlashes(stage: Stage) {
-  const all: Flash[] = [], groups = new Set<LightGroup>(), own: PointLight[] = [];
-  let used = 0;
+  const all: Flash[] = [], groups = new Set<LightGroup>(), own = new WeakSet<PointLight>();
   const lampOf = (group: LightGroup) => stage.lights(group).find((l) => l.name === FLASH) as PointLight | undefined;
   /** features/light setzt beim Laden ganze Lichtgruppen neu, danach muss jede wieder ihre Lampe haben. */
   const ensure = () => {
@@ -22,7 +21,7 @@ export function createFlashes(stage: Stage) {
       if (lampOf(group)) continue;
       const lamp = new PointLight(DEFAULT.color, 0, DEFAULT.range, 2);
       lamp.name = FLASH;
-      own.push(lamp);
+      own.add(lamp);
       stage.setLights(group, [...stage.lights(group), lamp]);
     }
   };
@@ -34,15 +33,14 @@ export function createFlashes(stage: Stage) {
   };
   return {
     ensure,
-    /** Vor dem Neuaufbau derselben Effekte: `add` gibt dann der Reihe nach die alten Blitze wieder her. */
-    reuse() { used = 0; },
+    /** Der Raum geht, oder seine Effekte entstehen gleich neu. Die Lampe bleibt dunkel stehen, sie gehört dem Platz. */
+    drop(group: LightGroup) {
+      for (let i = all.length - 1; i >= 0; i--) if (all[i]!.group === group) all.splice(i, 1);
+      groups.delete(group);
+      const lamp = lampOf(group);
+      if (lamp) lamp.intensity = 0;
+    },
     add(group: LightGroup, def: LightDef | undefined): Flash {
-      const old = all[used++];
-      if (old) {
-        if (old.group !== group) throw new Error(`flash.order: Blitz ${used} gehört zu „${old.group}“, nicht zu „${group}“`);
-        old.intensity = 0;
-        return old;
-      }
       const { color, intensity, range } = { ...DEFAULT, ...def }, flash: Flash = { group, peak: intensity, position: new Vector3(), color: new Color(color), intensity: 0, distance: range };
       all.push(flash); groups.add(group);
       return flash;
@@ -59,11 +57,11 @@ export function createFlashes(stage: Stage) {
     },
     dispose() {
       for (const f of all) f.intensity = 0;
-      for (const group of all.length ? [...groups, FIGURES] : []) {
+      for (const group of [...groups, FIGURES]) {
         const lamp = lampOf(group);
         if (!lamp) continue;
         lamp.intensity = 0;
-        if (own.includes(lamp)) stage.setLights(group, stage.lights(group).filter((l) => l !== lamp));
+        if (own.has(lamp)) stage.setLights(group, stage.lights(group).filter((l) => l !== lamp));
       }
     },
   };

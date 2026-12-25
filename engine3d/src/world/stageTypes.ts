@@ -56,6 +56,8 @@ export type Stage = {
   add(id: string, assets: ReadonlyMap<string, LoadedAsset>): StageRoom;
   /** Gibt einen Raum samt Puffern frei, sein Platz bleibt mit allen Programmen. Pakete müssen ihn vorher losgelassen haben, und nur `leave` (roomExit.ts) hält vorher seine Programme fest. */
   remove(id: string): void;
+  /** Wirft wie `remove`, wenn der Raum nicht steht, aktiv oder zu sehen ist, ändert aber nichts. */
+  checkFree(id: string): void;
   /** Alle Plätze, etwa um einen Ersatzplatz anzulegen (`spare`) */
   readonly seats: Seats;
   /** Raum, in dem Klicks, Licht und Klang gerade gelten */

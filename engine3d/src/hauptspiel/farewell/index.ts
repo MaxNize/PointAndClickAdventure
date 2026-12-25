@@ -5,8 +5,9 @@ import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import type { ActorActivity } from "@engine/core/runtime/activity.ts";
 import { calmMotion } from "../../app/motion.ts";
 import type { Claim, Desk, Shot } from "../../features/director/desk.ts";
-import type { SceneCamera } from "../../features/director/scene.ts";
+import { inRoom, type SceneCamera } from "../../features/director/scene.ts";
 import type { WorldContext } from "../../world/context.ts";
+import type { StageRoom } from "../../world/stage.ts";
 import { ROOM } from "../forecourt/index.ts";
 import { heightAt } from "../forecourt/plan.ts";
 import { valueAt } from "../opening/ride.ts";
@@ -14,6 +15,7 @@ import { createPartingSound } from "../sound/farewell.ts";
 import { createGift, type Holder } from "./box.ts";
 import { createChapter, withoutUi } from "./chapter.ts";
 import { createGlide, poseOf, viewOf, type Glide } from "./glide.ts";
+import { createBelt, type Belt } from "./hold.ts";
 import { along, BACK, COMES, lengthOf, PARTING, SHOTS, stepAt, type Step } from "./score.ts";
 
 export const MOTHER = "figur-cura-lana-adoptivmutter", GUTTA = "figur-cognitio-gutta-professor", LAST = "erster-schnitt", BOX = "box-der-mutter";
@@ -32,9 +34,9 @@ export function createGestures(ctx: WorldContext, room: string) {
   return { clear: () => last.clear(), set(key: string, now: ActorActivity) { if (last.get(key) === now) return; last.set(key, now); ctx.actor(key, room)?.setActivity(now); } };
 }
 
-function build(ctx: WorldContext, desk: Desk): SceneCamera {
+function build(ctx: WorldContext, desk: Desk, room: StageRoom, belt: Belt): SceneCamera {
   const { camera, stage } = ctx, { state } = ctx.host.runtime, chapter = createChapter(), gestures = createGestures(ctx, ROOM), sound = createPartingSound(), body = (key: string) => ctx.actor(key, ROOM)!.root;
-  const box = stage.room(ROOM).asset(BOX)!.root, gift = createGift(box, ctx.actor(MOTHER, ROOM)!, ctx.actor(PLAYER, ROOM)!);
+  const box = room.asset(BOX)!.root, gift = createGift(box, ctx.actor(MOTHER, ROOM)!, ctx.actor(PLAYER, ROOM)!, belt);
   let claim: Claim | undefined, glide: Glide | undefined, shown: string | undefined, time = 0, since = 0, idle = 0, far = lengthOf(COMES), here = false;
 
   const shot = (): Shot => {
@@ -105,5 +107,7 @@ function build(ctx: WorldContext, desk: Desk): SceneCamera {
   };
 }
 
-const NONE: SceneCamera = { update() {}, reset() {}, dispose() {} };
-export const createFarewell = (ctx: WorldContext, desk: Desk): SceneCamera => (ctx.stage.rooms.get(ROOM)?.asset(BOX) && ctx.actor(MOTHER, ROOM) ? build(ctx, desk) : NONE);
+export function createFarewell(ctx: WorldContext, desk: Desk): SceneCamera {
+  const belt = createBelt(ctx.actor(PLAYER)!.root);
+  return inRoom(ROOM, (room) => (room.asset(BOX) && ctx.actor(MOTHER, ROOM) ? build(ctx, desk, room, belt) : undefined));
+}

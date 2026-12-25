@@ -72,9 +72,15 @@ export function only<T>(scene: Object3D, portion: readonly Mesh[], run: () => T)
   try { return run(); } finally { for (const back of undo.reverse()) back(); }
 }
 
+/** Türen, Figuren und Gegenstände gehören zu keinem Raum, sie kommen mit dem ersten. Hier gefragt und nicht gemerkt, sonst hielte das Aufwärmen jeden Raum fest, der später geht. */
+function betweenRooms({ scene, rooms }: Stage): Mesh[] {
+  const groups = new Set<Object3D>([...rooms.values()].map((r) => r.group));
+  return scene.children.filter((o) => !groups.has(o)).flatMap(meshesOf);
+}
+
 /** Zählt ein Raum seine Instanzen erst, wenn er aktiv ist, steht hier noch three's Vorgabe `Infinity`. Damit bricht WebGPU mitten im
  * Bild ab, und auch die nächsten Bilder scheitern. Bis der Raum selbst zählt, genügt eine: Das Programm ist dasselbe. */
-function countInstances(meshes: readonly Mesh[]) {
+export function countInstances(meshes: readonly Mesh[]) {
   for (const { geometry } of meshes) if ((geometry as InstancedBufferGeometry).instanceCount === Infinity) (geometry as InstancedBufferGeometry).instanceCount = 1;
 }
 
@@ -87,12 +93,9 @@ export async function createWarmup({ stage, order, compile, draw, turn, reveal, 
   const unseen: Mesh[] = [];
   let wanted: string | undefined, held = 0, wake = () => {};
   const free = async () => { while (held > 0 && wanted === undefined) await new Promise<void>((go) => { wake = go; }); };
-  const groups = new Set<Object3D>([...stage.rooms.values()].map((r) => r.group));
-  /** Türen, Figuren und Gegenstände gehören zu keinem Raum, sie kommen mit dem ersten. */
-  const between = scene.children.filter((o) => !groups.has(o));
 
   const heat = async (room: string, first: boolean) => {
-    const meshes = [...meshesOf(stage.room(room).group), ...(first ? between.flatMap(meshesOf) : [])].filter((m) => !warm.has(m));
+    const meshes = [...meshesOf(stage.room(room).group), ...(first ? betweenRooms(stage) : [])].filter((m) => !warm.has(m));
     countInstances(meshes);
     // Vor dem Titelbild stört nichts, also alles auf einmal: Die Grafik übersetzt dann mehrere Programme nebeneinander.
     const size = first ? meshes.length : portion;

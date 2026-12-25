@@ -48,11 +48,11 @@ export function attachBaked(room: BakedRoom, file: LightFile, light: BakedLight,
   return { stale: [...old], meshes, dispose() { for (const f of undo) f(); } };
 }
 
-/** Schaltet gebackenes Licht in allen Materialien unter `root` ein. Baut Programme neu, also nur beim Laden. Ergebnis: Rückweg */
-export function switchBaked(root: Object3D, light: BakedLight, all: boolean): () => void {
+/** Schaltet gebackenes Licht in allen Materialien unter `root` ein, mit `null` aus. Baut Programme neu, also nur beim Laden, aber nie für ein Material, das schon richtig steht. Ergebnis: Rückweg */
+export function switchBaked(root: Object3D, light: BakedLight | null, all: boolean): () => void {
   const materials = new Set<Material>();
   root.traverse((o) => { const { material } = o as Mesh; for (const m of material ? [material].flat() : []) if (isRoomMaterial(m)) materials.add(m); });
-  const set = (value: BakedLight | null) => { for (const m of materials) if (isRoomMaterial(m)) { m.bakedNode = value; m.allBaked = all && value !== null; m.needsUpdate = true; } };
+  const set = (value: BakedLight | null) => { for (const m of materials) if (isRoomMaterial(m) && (m.bakedNode !== value || m.allBaked !== (all && value !== null))) { m.bakedNode = value; m.allBaked = all && value !== null; m.needsUpdate = true; } };
   set(light);
   return () => set(null);
 }

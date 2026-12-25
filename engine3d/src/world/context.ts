@@ -11,7 +11,7 @@ import type { Pipeline, PipelineHooks } from "../render/pipeline.ts";
 import type { ActorView } from "./actors.ts";
 import type { PhaseHit } from "./drives.ts";
 import type { Passage } from "./passageSchema.ts";
-import type { Stage } from "./stage.ts";
+import type { Stage, StageRoom } from "./stage.ts";
 
 export type SceneEvents = {
   /** Lio steht am Ziel und greift zu: `use`, `take`, `open` oder ein Gegenstand (`item`) */
@@ -55,7 +55,7 @@ export type WorldContext = {
   settings: Settings;
   events: EventBus<SceneEvents>;
   view: ViewState;
-  /** Gebackenes Licht je Raum, leer mit `licht=alt` */
+  /** Gebackenes Licht je Raum, leer mit `licht=alt`. `features/light` leert die Datei beim Einsetzen: Kommt ein Raum wieder, muss hier vorher eine frisch geladene liegen. */
   baked: ReadonlyMap<string, LoadedLight>;
   /** Akteur wie im Kern: `player`, `figur-kolben`. Ohne `room` im aktiven Raum. */
   actor(key: string, room?: string): ActorView | undefined;
@@ -63,7 +63,16 @@ export type WorldContext = {
 
 /** Arbeit in Portionen, je Bild eine. `next` gibt `false`, sobald nichts mehr zu tun ist. */
 export type Portions = { next(): boolean };
+/** Was ein Paket für einen Raum hält. `update`: jedes Bild, solange der Raum steht, auch unsichtbar. */
+export type RoomPart = { update?(t: FrameTime): void; /** Der Raum geht. Danach hält das Paket nichts mehr von ihm: keine Netze, Zuhörer, Stimmen. */ dispose(): void };
 export type Feature = (ctx: WorldContext) => {
+  /**
+   * Der Raum steht. Einmal je Raum, auch für die vom Start, und wieder, wenn er zurückkommt, dann mit einem neuen `StageRoom`.
+   * Alles, was an seinen Netzen und Knoten hängt, gehört hierher und nicht in den Start des Pakets. Lage und Maße eines Raums,
+   * der gerade nicht steht, gibt `stage.plan(id)`. Ohne Ergebnis hat das Paket in diesem Raum nichts zu tun.
+   */
+  room?(room: StageRoom): RoomPart | undefined;
+  /** Einmal je Bild, nach den `update` der Räume dieses Pakets */
   update?(t: FrameTime): void;
   /** Alle Programme des Raums stehen, gezeigt wird er erst nach dieser Arbeit (warmup.ts). */
   warmed?(room: string): Portions | undefined;

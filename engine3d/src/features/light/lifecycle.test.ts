@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { test, type TestContext } from "node:test";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
+import { type Object3D, type PassNode } from "three/webgpu";
+import { pass } from "three/tsl";
+import { createEventBus } from "@engine/core/runtime/events.ts";
+import { createFakeGpu } from "../../../tools/lib/fakeGpu.ts";
+import { LIGHT_WIDTH, PROBE_WIDTH, type LightFile } from "../../render/baked/lightFile.ts";
+import type { LoadedLight } from "../../render/baked/loadLights.ts";
+import type { SceneEvents, WorldContext } from "../../world/context.ts";
+import { noCanvas } from "../../world/noCanvas.ts";
+import { createRoomExit } from "../../world/roomExit.ts";
+import { runFeatures } from "../../world/runFeatures.ts";
+import { createStage } from "../../world/stage.ts";
+import { assetsOf } from "../../world/testAssets.ts";
+import { content, worlds } from "../../world/testWorld.ts";
+import light from "./index.ts";
+import { setLitRooms } from "./rooms.ts";
+import { ROOMS } from "./testRooms.ts";
+
+const FIRST = "foyer", ROOM = "werkstatt", NEXT = "galerie", NOTHING = { pipelines: 0, modules: 0, nodes: 0 };
+const words = (n: number) => ({ color: new Uint32Array(n), direction: new Uint32Array(n) });
+/** Lichtdatei ohne Einträge: Alle Netze nehmen die Messpunkte. */
+const lightOf = (room: string): LoadedLight => ({ stale: [], file: { room, layers: ["ruhe"], base: 1, count: 1, height: 1, map: { size: 0, small: 0, corners: 0 }, probes: { min: [0, 0, 0], count: [2, 2, 2], spacing: 1 }, doors: [], entries: [], data: words(LIGHT_WIDTH), mapData: words(0), smallData: words(0), uv: new Float32Array(2), probeData: [new Float32Array(8 * PROBE_WIDTH)], words32: new Uint32Array(1) } as unknown as LightFile });
+
+async function setup(t: TestContext) {
+  noCanvas(t);
+  t.mock.method(console, "warn", () => {});
+  const errors = t.mock.method(console, "error", () => {}).mock, gpu = await createFakeGpu(), { scene, renderer, camera } = gpu;
+  setLitRooms(ROOMS);
+  const stage = createStage({ scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), baked = new Map([[FIRST, lightOf(FIRST)]]);
+  stage.show([FIRST]);
+  const scenePass = pass(scene, camera) as unknown as PassNode, ctx = { stage, scene, renderer, baked, pipeline: { scenePass }, events: createEventBus<SceneEvents>() } as unknown as WorldContext;
+  const all = runFeatures(ctx, { light }), exit = createRoomExit(stage, renderer, { features: all }), tick = () => { all.update({ dt: 0.1, time: 0 }); gpu.draw(); };
+  await gpu.compile(); tick();
+  const come = async (room: string) => { baked.set(room, lightOf(room)); stage.add(room, assetsOf(room)); all.enter(room); stage.show([FIRST, room], { all: true }); await gpu.compile(); tick(); tick(); };
+  const go = (room: string) => { stage.show([FIRST]); exit.leave(room); baked.delete(room); tick(); tick(); };
+  const problems = () => errors.calls.map((c) => String(c.arguments[0])).filter((m) => /feature\.|light\./.test(m));
+  return { gpu, stage, come, go, errors, problems, all, baked };
+}
+
+test("FA-E-34: Licht je Raum: kommt, geht, kommt wieder, ohne neue Programme, und auf der Grafikkarte bleibt nichts liegen", async (t) => {
+  const { gpu, stage, come, go, problems } = await setup(t);
+  await come(ROOM);
+  const seat = stage.seat(ROOM), lamps = seat.lights, parts = [...seat.parts.values()];
+  assert.ok(lamps.some((l) => l.intensity > 0) && parts.length >= 3, "Der Platz trägt Lampen, Licht und Spiegelung");
+  go(ROOM);
+  assert.ok(lamps.every((l) => l.intensity === 0), "Ein leerer Platz ist dunkel");
+  // Die Schattenkarten des Platzes haben die Größe des letzten Raums, deshalb zählen Bildpunkte nur gegen denselben Raum.
+  const rest = { ...gpu.live };
+  for (const room of [ROOM, NEXT, ROOM]) {
+    assert.deepEqual(await gpu.count(() => come(room)), NOTHING, room);
+    assert.equal(stage.seat(room), seat);
+    assert.deepEqual([seat.lights, [...seat.parts.values()]], [lamps, parts], "Lampen und Ziele sind dieselben Objekte");
+    go(room);
+    assert.deepEqual({ ...gpu.live, texels: 0 }, { ...rest, texels: 0 }, `nach ${room}`);
+    if (room === ROOM) assert.equal(gpu.live.texels, rest.texels);
+  }
+  assert.deepEqual(problems(), []);
+});
+
+test("FA-E-34: Licht je Raum: Nach dem Gehen hält das Licht den Raum nicht fest", async (t) => {
+  const { stage, come, go, errors, problems } = await setup(t);
+  setFlagsFromString("--expose-gc");
+  const collect = runInNewContext("gc") as () => void;
+  await come(ROOM);
+  const seen = new WeakRef<Object3D>(stage.room(ROOM).group);
+  go(ROOM);
+  assert.deepEqual(problems(), []);
+  errors.resetCalls();
+  for (let i = 0; i < 8 && seen.deref(); i++) { await new Promise((next) => setTimeout(next, 10)); collect(); }
+  assert.ok(!seen.deref(), "Das Licht hält den Raum fest");
+});
+
+test("FA-E-34: Licht je Raum: Eine schon geleerte Lichtdatei meldet sich, der Raum bleibt stehen", async (t) => {
+  const { stage, come, go, all, baked, problems } = await setup(t), used = lightOf(ROOM);
+  await come(NEXT); go(NEXT);
+  used.file.data = words(0); used.file.words32 = new Uint32Array();
+  baked.set(ROOM, used); stage.add(ROOM, assetsOf(ROOM)); all.enter(ROOM);
+  assert.match(problems().join(), /feature\.room-failed.*light\.file-used/);
+  all.update({ dt: 0.1, time: 0 });
+  assert.ok(stage.rooms.has(ROOM));
+});

@@ -50,6 +50,8 @@ export function buildRoom(plan: RoomPlan, assets: ReadonlyMap<string, LoadedAsse
     for (const { mesh, material: before } of site.borrowed) { mesh.material = before; delete mesh.userData.change; }
     deps.between.leave(plan.id);
     freeTree(site.group, site.things.held);
+    // Feste Lampen gehören dem Platz. Ohne Lichtdatei bringt jeder Raum eigene mit, und mit ihnen blieben ihre Schattenkarten liegen.
+    if (seat.kind === "free") for (const lamp of seat.lights) lamp.dispose();
   };
   try { return { ...site.things, seat, ...assemble(plan, assets, seat, deps, site), free }; } catch (e) { free(); throw e; }
 }

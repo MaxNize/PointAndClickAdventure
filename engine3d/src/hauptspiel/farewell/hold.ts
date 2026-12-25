@@ -80,6 +80,8 @@ export function createBelt(root: Object3D) {
   };
 }
 
+export type Belt = ReturnType<typeof createBelt>;
+
 /** Korb am Unterarm: Anteil vom Handgelenk zum Ellbogen, Dicke des Ärmels und Abstand nach außen (m) */
 const BASKET = { up: 0.34, sleeve: 0.036, out: 0.02 } as const;
 /** Curas Korb hängt am Arm. Ihre Bewegungen halten ihn für hängende Arme gerade, streckt sie die Box von sich, läge er sonst auf der Seite. */

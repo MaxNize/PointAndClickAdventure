@@ -1,6 +1,8 @@
 // Was die Akteure der Szene (actors.ts) nach außen zeigen.
-import type { Object3D, Vector3 } from "three/webgpu";
+import type { BufferGeometry, Object3D, Vector3 } from "three/webgpu";
 import type { ActorActivity } from "@engine/core/runtime/activity.ts";
+import type { Known } from "./acquaintance.ts";
+import type { LoadedAsset } from "./assets.ts";
 import type { Look } from "./figureLook.ts";
 
 /** Lage in der Welt. `yaw`: Drehung um y, 0 blickt nach +Z. */
@@ -23,6 +25,9 @@ export type Entry = ActorView & {
   /** Höhe der Sprechblase und der Augen über dem Boden */
   bubble: number; eyes: number;
   target?: Object3D;
+  /** Angemeldete Formen (freeRoom.ts): Dieselbe Figur steht in mehreren Räumen und als Spielfigur, alle teilen sich ihre Netze. */
+  readonly held: readonly BufferGeometry[];
+  readonly known?: Known | undefined;
   /** Zusatzdrehung des Körpers zum Ziel einer Aktion, höchstens 50° */
   turnTo(v?: Vector3): void;
   reach?(v: Vector3): void;
@@ -36,6 +41,13 @@ export type Entry = ActorView & {
 };
 
 export type Actors = {
+  /**
+   * Der Raum steht auf der Bühne: Seine Figuren und Gegenstände kommen dazu, an ihrem Platz und im Zustand des Spielstands. Vor den
+   * Paketen aufrufen, das Licht nimmt sie dort auf. `assets` bleibt unverändert. Räume, die am Anfang stehen, sind schon da.
+   */
+  enter(room: string, assets: ReadonlyMap<string, LoadedAsset>): void;
+  /** Gibt sie wieder her, samt Puffern. Nach den Paketen und vor `stage.remove` (roomExit.ts). */
+  leave(room: string): void;
   /** Ohne `room` im aktiven Raum. Lio gibt es nur einmal. */
   view(key: string, room?: string): ActorView | undefined;
   /** Punkt über dem Kopf, für die Sprechblase */
