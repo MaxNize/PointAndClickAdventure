@@ -237,6 +237,7 @@
       "when": { "all": [ { "flag": "szene.box-verstecken.allein" }, { "not": { "flag": "szene.box-verstecken.zu" } } ] },
       "drives": [ { "do": "glow", "node": "pivot:naht", "on": 4.5, "off": 1, "ms": 300, "offMs": 600 } ]
     },
+    "mondkante": { "when": { "flag": "zimmer.lampe-aus" }, "drives": [ { "do": "light", "light": "mondkante", "ms": 2600, "offMs": 600 } ] },
     "spaltlicht": {
       "when": { "all": [ { "flag": "zimmer.lampe-aus" }, { "not": { "flag": "prolog.ende" } } ] },
       "drives": [ { "do": "glow", "node": "pivot:spaltlicht", "on": 4, "off": 0, "ms": 3000, "offMs": 1800 } ]

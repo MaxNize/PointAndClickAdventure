@@ -25,6 +25,8 @@ async function everyFigure(page) {
     await page.waitForTimeout(300);
     const shown = await page.evaluate(() => { const { body } = window.__figurenraum.show.hero; return [body.entry.key, body.root.visible]; });
     check(shown[0] === key && shown[1], `Figur ${key} steht im Bild`);
+    const [own, offered] = await page.evaluate(() => [window.__figurenraum.show.hero.body.clips.map((c) => c.name), [...document.querySelectorAll("[data-clip]")].map((b) => b.dataset.clip)]);
+    check(own.join() === offered.join(), `Unter „Bewegung“ stehen die ${own.length} Bewegungen von ${key}`);
   }
 }
 

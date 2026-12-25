@@ -9,7 +9,7 @@ import { EFFECT_TYPES, parseContent } from "./index.ts";
 
 const CONTRACT = path.join(repoRoot(), "docs", "architektur", "asset-vertrag");
 
-// Überschrift im Vertrag → Schema. Andere JSON-Beispiele (Rezept, Ablauf) haben noch kein Schema.
+// Überschrift im Vertrag → Schema. Andere JSON-Beispiele (Ablauf) haben hier kein Schema.
 const KIND_BY_HEADING = {
   "README.md#Spiel": "game",
   "raum.md#room.json": "room",
@@ -18,6 +18,7 @@ const KIND_BY_HEADING = {
   "aktionen.md#Dialog": "dialog",
   "aktionen.md#Zwischensequenz": "cutscene",
   "gegenstand.md#Gegenstand": "item",
+  "gegenstand.md#Rezept": "recipe",
   "prop.md#prop.json": "prop",
 };
 

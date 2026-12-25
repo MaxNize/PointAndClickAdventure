@@ -23,9 +23,9 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | Zeit | Was man sieht |
 |---|---|
 | Titel | Dunkel und eine Linie aus Licht. Sie wächst mit dem Ladestand auf 60 % der Bildbreite |
-| 0 bis 12,5 s | Zitat in 2,6 : 1. Auf der Linie läuft ein Käfer auf einen Kiesel zu |
+| 0 bis 12,5 s | Zitat in 2,6 : 1. Auf der Linie läuft ein Käfer auf einen Stein zu, der in einer zerbrochenen Fassung steckt |
 | 12,5 bis 17 s | Aus Violett wird Abend, die Balken gehen auf |
-| 14 bis 26 s | gerade nach vorn durchs Gras, der Blick schwenkt langsam nach rechts: Der Käfer ist das Gefährt, der Kiesel das Incendium |
+| 14 bis 26 s | gerade nach vorn durchs Gras, der Blick schwenkt langsam nach rechts: Der Käfer ist das Gefährt, der Stein das Incendium, die Fassung ein gewaltiger Ring aus Bogengängen. Mit der Glut gehen dort die Wachfeuer an |
 | 26 bis 32 s | unter dem Bauch hindurch, die Akademie steht zwischen den Beinen |
 | 32 bis 40 s | an der Laterne vorbei hinauf zum Fenster |
 | 40 bis 45 s | Ankunft, Ortsschild, das Gefährt kniet sich hin |
@@ -152,7 +152,9 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 
 **Weg** (`wayside.ts`): Trittplatten, Wegstein, Feldsteine aus Bruchebenen mit abgeschlagenen Kanten (`boulder.ts`), ihr Korn kommt aus der Krume des Bodens (`stone` in `soil/node.ts`). Dazu Geländer und 15 Laternen bis zum Fuß der Bogenbrücke. Die Normalen der Geländerstangen blicken zum Platz: Sie laufen fast in Blickrichtung und wären im Gegenlicht sonst ganz hell. Er folgt der Linie, auf der Gutta kommt und geht. Das Gras weicht ihm aus (`maps.ts`).
 
-**Incendium** (`incendium.ts`): Körper aus Bruchebenen und schrägen Schichten, darauf eine Karte der Vorderseite mit den Rissen (`CRACKS`). Kein Riss schließt eine Zelle, sonst wirkt der Stein wie ein Panzer. Nichts daran bewegt sich.
+**Incendium** (`incendium.ts`): Körper aus Bruchebenen und schrägen Schichten, darauf eine Karte der Vorderseite mit den Rissen (`CRACKS`). Kein Riss schließt eine Zelle, sonst wirkt der Stein wie ein Panzer. Nichts daran bewegt sich. Größe und Ort: `STONE` in `plan.ts`, die Karte wächst mit. Bei diesen Werten steht die Sonne vom Platz aus halb hinter seiner rechten Flanke.
+
+**Ring um das Incendium** (`arena.ts`): ein uraltes Bauwerk aus Bogengängen, 156 m weit, der Stein ragt darüber hinaus. Links stehen drei Geschosse, vorn zwei, zur Sonne hin ist es abgetragen. Tor und Turm liegen links, damit sie die Risse nicht verdecken und sich vor dem Himmel abheben. `STOREYS` nennt die Geschosse, `PROFILE`, was an welchem Winkel noch steht, `POSTS` die Feuer mit Wache auf der Mauerkrone (nur auf heilen Jochen), `GATE` das Tor. Licht und Dunst stehen je Ecke, denn vom Platz aus füllt ein Meter nur zwei Bildpunkte. Hohe Flächen sind deshalb in Stücke von höchstens 3 m geteilt. Pfeiler sind mindestens 1,7 m breit, sonst flimmern sie in der Fahrt. Unter dem Zitat (`ember` 0) ist der Ring so dunkel wie der Stein, noch ohne Feuer. Innenseiten fehlen, näher als vom Platz aus ist das Netz nicht zu gebrauchen.
 
 **Ferne** (`distance.ts` setzt sie zusammen): alles im Programm der Kulisse.
 
@@ -165,8 +167,7 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 
 - **Blattgröße** wächst mit dem Abstand (`leafAt`), damit kein Blatt kleiner als drei Bildpunkte wird. Kleinere flimmern in der Fahrt. Lichtes Laub (`dense`) hat einen kleineren Kern, aber immer einen: Lose Blätter allein flimmern ebenso.
 - **Warmer Rand:** `look` 0,08 (`FOLIAGE`) lässt die Sonne durch Blätter am Rand eines Ballens scheinen. Vor der Akademie ist es dafür zu dunkel, dort gilt `shaded`.
-- **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft jede Ecke des Netzes. Nur die Spitzen der Stadt sind höher (`spires.ts`): Sie fehlen, bis das Incendium in der Fahrt einmal aus dem Bild war oder die Kamera springt.
-- Zwischen dem Gespräch auf dem Platz und dem Stein bleibt eine Lücke, hinten hält `veils` sie frei.
+- **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft jede Ecke des Netzes. Höher sind nur der Ring, der zur Silhouette gehört, und die Spitzen der Stadt (`spires.ts`): Sie fehlen, bis das Incendium in der Fahrt einmal aus dem Bild war oder die Kamera springt. Zwischen dem Gespräch auf dem Platz und dem Stein bleibt eine Lücke, hinten hält `veils` sie frei.
 
 **Bauch** (`belly.ts`): Seit die Sonne nicht mehr durch den Rumpf scheint, wäre er bei 30 s fast schwarz. Dort kommt vom Boden das Fünffache an Licht, sonst nirgends: nur auf Flächen, die nach unten zeigen, nur zwischen Boden und Bordkante. Kniet das Gefährt, ist dieses Licht aus.
 
@@ -182,8 +183,7 @@ Höchstens 2,0 Mio. im Bild samt Figuren, Ziel 1,5 Mio. Gespart wird nur, was ma
 | `forecourt/turf.ts` | Halme, die im Abstand schon auf null geschrumpft sind. Je Stufe ein eigenes Netz, alle im selben Programm. Kurzer Rasen nah an der Kamera hat vier statt sieben Abschnitte |
 | `forecourt/cart.ts` | Schatten des Gefährts: ein grobes Netz aus denselben Ecken (Zelle 1 cm, rund ein Bildpunkt der Schattenkarte), ohne die Flächen zur Sonne. Im Bild steht immer das ganze Netz |
 
-- **Steht eine Kamera außerhalb von `EYES`,** fehlen ihr Rückseiten. `pieces.test.ts` prüft Fahrt, freies Spiel und alle Ansichten aus `szenen.json`. Schlägt der Test an, den Kasten vergrößern.
-- **Neue Bauteile** gehören in `sources()`, dann werden sie mit gekürzt.
+- **Steht eine Kamera außerhalb von `EYES`,** fehlen ihr Rückseiten. `pieces.test.ts` prüft Fahrt, freies Spiel und alle Ansichten aus `szenen.json`. Schlägt der Test an, den Kasten vergrößern. **Neue Bauteile** gehören in `sources()`, dann werden sie mit gekürzt.
 - Der Test hält Kulisse und Gras fest: höchstens 950.000 auf der Anfahrt, 740.000 auf dem Platz. Gefährt, Figuren und Schatten zählt nur das laufende Spiel.
 
 Im Spiel gemessen (1440p balanced, Schatten mitgezählt), in Tausend:

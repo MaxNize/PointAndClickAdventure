@@ -220,11 +220,26 @@ test("FA-DEV-16: abgelehnter Befehl und unbekannter Schritt melden walkthrough.s
   assert.equal(r.failure.step, 1);
   assert.match(r.failure.message, /^Schritt 2 .* abgelehnt: [a-z]+\.[a-z-]+ /);
   assert.equal(r.errors.length, 1, "der abgelehnte Befehl steht auch in der Fehlerliste");
-  for (const step of [{ do: "craft", recipe: "x" }, { do: "fliegen" }, {}]) {
+  const craft = playWalkthrough(fixture(), walkthrough([{ do: "craft", recipe: "x" }]));
+  assert.equal(craft.failure.code, "walkthrough.step-invalid");
+  assert.match(craft.failure.message, /recipe\.unknown/, "craft hat einen Befehl (FA-G-01), das Rezept fehlt");
+  for (const step of [{ do: "fliegen" }, {}]) {
     const u = playWalkthrough(fixture(), walkthrough([step]));
     assert.equal(u.failure.code, "walkthrough.step-invalid", JSON.stringify(step));
     assert.match(u.failure.message, /Erlaubt: interact, exit/);
   }
+});
+
+test("FA-G-01: der Abspieler stellt mit craft her, sobald der Meilenstein gesetzt ist", () => {
+  const files = fixture();
+  files["content/recipes/trank.json"] = {
+    schemaVersion: 1, id: "trank", name: "Trank", result: "trank", unlockedBy: "kiste-offen", ingredients: ["Wasser"], summary: "Löscht den Durst.", page: 1,
+  };
+  const craft = { do: "craft", recipe: "trank" }, open = { do: "interact", target: "hotspot-kiste", verb: "open" };
+  const count = (r) => r.state.inventory.trank ?? 0;
+  const early = playWalkthrough(files, walkthrough([craft]));
+  assert.match(early.failure.message, /recipe\.locked/);
+  assert.equal(count(playWalkthrough(files, walkthrough([open, craft]))) - count(playWalkthrough(files, walkthrough([open]))), 1);
 });
 
 test("FA-DEV-16: ohne endGame nach dem letzten Schritt meldet der Abspieler walkthrough.unsolvable", () => {
