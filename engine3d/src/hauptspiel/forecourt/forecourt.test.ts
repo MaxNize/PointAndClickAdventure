@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PerspectiveCamera } from "three/webgpu";
-import { CUTS, lookAt } from "../opening/ride.ts";
+import { lookAt, RIDE } from "../opening/ride.ts";
 import { WALKER } from "../../world/walk/testWalker.ts";
 import { createWalker } from "../../world/walk/walker.ts";
 import { distance } from "./distance.ts";
@@ -24,8 +24,8 @@ const edge = (eye: V3, [x, , z]: V3) => Math.max(...Array.from({ length: 40 }, (
 test("FA-E-40: Unter dem Zitat ragt außer dem Incendium nichts über die Linie", () => {
   // Alle Ecken der Ferne, dazu die Laternen am Weg. Je Richtung zählt nur die höchste.
   const all = distance().attributes.position!, corners = Array.from({ length: all.count }, (_, i): V3 => [all.getX(i), all.getY(i), all.getZ(i)]).concat(LAMPS);
-  for (const cut of Object.values(CUTS)) for (const t of [0, cut.marks.ride / 2, cut.marks.ride]) {
-    const { position, target, fov } = lookAt(cut, t), yaw = Math.atan2(target[0] - position[0], position[2] - target[2]) / RAD, wide = Math.atan(Math.tan((fov * RAD) / 2) * (16 / 9)) / RAD + 0.5, tops = new Map<number, readonly [number, V3]>();
+  for (const t of [0, RIDE.marks.ride / 2, RIDE.marks.ride]) {
+    const { position, target, fov } = lookAt(t), yaw = Math.atan2(target[0] - position[0], position[2] - target[2]) / RAD, wide = Math.atan(Math.tan((fov * RAD) / 2) * (16 / 9)) / RAD + 0.5, tops = new Map<number, readonly [number, V3]>();
     for (const p of corners) {
       const way = Math.atan2(p[0] - position[0], position[2] - p[2]) / RAD, rise = slope(p, position), part = Math.round(way * 20);
       if (Math.abs(way - yaw) < wide && rise > (tops.get(part)?.[0] ?? -Infinity)) tops.set(part, [rise, p]);
@@ -86,24 +86,22 @@ test("FA-E-40: Streiflicht: ebener Boden 1, hinter einer Kuppe Schatten, davor h
 });
 
 test("FA-E-40: Die Spitzen der Pilgerstadt fehlen unter dem Zitat und tauchen nie vor laufendem Bild auf", () => {
-  for (const cut of Object.values(CUTS)) {
-    const watch = watchStone(), camera = new PerspectiveCamera(30, 16 / 9, 0.1, 1200), inView = () => { const p = camera.position.clone().set(...STONE.at).project(camera); return Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && p.z < 1; };
-    let before = false;
-    for (let t = 0; t <= cut.marks.end; t += 1 / 30) {
-      const { position, target, fov } = lookAt(cut, t);
-      camera.position.set(...position); camera.lookAt(...target); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-      const shown = watch.look(camera, Math.min(1, Math.max(0, (t - cut.marks.ember) / 3)));
-      if (t < cut.marks.ember) assert.equal(shown, false, `Spitzen bei ${t.toFixed(1)} s`);
-      if (shown && !before) assert.equal(inView(), false, `erscheinen bei ${t.toFixed(1)} s im Bild`);
-      before = shown;
-    }
-    assert.equal(before, true, "Auf dem Platz stehen sie");
+  const watch = watchStone(), camera = new PerspectiveCamera(30, 16 / 9, 0.1, 1200), inView = () => { const p = camera.position.clone().set(...STONE.at).project(camera); return Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && p.z < 1; };
+  let before = false;
+  for (let t = 0; t <= RIDE.marks.end; t += 1 / 30) {
+    const { position, target, fov } = lookAt(t);
+    camera.position.set(...position); camera.lookAt(...target); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const shown = watch.look(camera, Math.min(1, Math.max(0, (t - RIDE.marks.ember) / 3)));
+    if (t < RIDE.marks.ember) assert.equal(shown, false, `Spitzen bei ${t.toFixed(1)} s`);
+    if (shown && !before) assert.equal(inView(), false, `erscheinen bei ${t.toFixed(1)} s im Bild`);
+    before = shown;
   }
+  assert.equal(before, true, "Auf dem Platz stehen sie");
 });
 
 test("FA-E-40: Abstand zur Fahrt: nah auf den Millimeter genau, ab CLEAR nur noch „weit weg“", () => {
-  // Einfache Rechnung über dieselben Punkte wie in trail.ts: Je Schnitt 200 Orte der Kamera, in den ersten 5 s mit 9 m Zuschlag.
-  const points = Object.values(CUTS).flatMap((cut) => Array.from({ length: 200 }, (_, i) => { const { ride, end } = cut.marks, t = ride + (i / 199) * (end - ride), { position: [x, , z] } = lookAt(cut, t); return { x, z, wide: t < ride + 5 ? 9 : 0 }; }));
+  // Einfache Rechnung über dieselben Punkte wie in trail.ts: 200 Orte der Kamera, in den ersten 5 s mit 9 m Zuschlag.
+  const points = Array.from({ length: 200 }, (_, i) => { const { ride, end } = RIDE.marks, t = ride + (i / 199) * (end - ride), { position: [x, , z] } = lookAt(t); return { x, z, wide: t < ride + 5 ? 9 : 0 }; });
   let near = 0;
   for (let x = -60; x < 30; x += 0.7) for (let z = -8; z < 12; z += 0.45) {
     const want = Math.min(CLEAR, ...points.map((p) => Math.hypot(p.x - x, p.z - z) - p.wide));

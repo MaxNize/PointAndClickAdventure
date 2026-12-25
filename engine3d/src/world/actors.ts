@@ -65,7 +65,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
     let facing = 0;
     const entry = {
-      key, room: room?.id, root: at, held: body.held, known: body.known, bubble: model.bubble, eyes: model.height * 0.86,
+      key, room: room?.id, root: at, held: body.held, known: body.known, get lag() { return model.lag; }, bubble: model.bubble, eyes: model.height * 0.86,
       place(pose, { snap = false, leads = false } = {}) {
         led = leads; ({ moving = false, backwards = false } = pose);
         facing = pose.yaw;
@@ -175,7 +175,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   const leave: Actors["leave"] = (id) => {
     for (const e of entries.filter((x) => x.room === id)) {
       entries.splice(entries.indexOf(e), 1);
-      if (e.known) looks.delete(e.known);
+      if (e.known) looks.delete(e.known); e.lag?.dispose();
       stage.seat("shared").forget(e.root);
       freeTree(e.root, e.held);
     }
@@ -199,7 +199,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       const e = find(key, room);
       return e && e.root.position.clone().add(new Vector3(0, e.bubble, 0));
     },
-    targets: () => entries.flatMap((e) => (e.target && e.room === stage.active.id && e.root.visible ? [e.target] : [])),
+    lagging: () => entries.flatMap((e) => (e.lag && e.root.visible ? [e.lag] : [])), targets: () => entries.flatMap((e) => (e.target && e.room === stage.active.id && e.root.visible ? [e.target] : [])),
     faceTarget(target) {
       const at = spotOf(target, "lookAt");
       if (at) player.turnTo(at);

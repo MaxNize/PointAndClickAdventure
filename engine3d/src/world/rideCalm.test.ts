@@ -5,6 +5,7 @@ import { MathUtils, Vector3 } from "three";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { DOOR_SIZE, doorBetween } from "./doors.ts";
 import { loadGame } from "./loadGame.ts";
+import { CUT } from "../render/cut.ts";
 import { calmExit, CALM_LOOK, MOST } from "./rideCalm.ts";
 import { playWorld } from "./testPassages.ts";
 import type { TransitPlan } from "./transitPath.ts";
@@ -45,25 +46,27 @@ function ride(game: ReturnType<typeof standing>, each: () => void = () => {}): n
 
 for (const way of DOORS.filter((d) => d.calm)) {
   const { name, from, to, worlds } = way, title = `FA-E-31: ${name}: ${from} → ${to}`;
-  test(`${title}: Hinter der Tür dreht der Blick ruhig, und die Fahrt dauert höchstens ${MOST} s länger`, (t) => {
+  test(`${title}: Hinter der Tür dreht der Blick ruhig oder schneidet einmal, und die Fahrt dauert höchstens ${MOST} s länger`, (t) => {
     const game = standing(t, way), { camera, stage } = game, look = camera.getWorldDirection(new Vector3()), at = camera.position.clone(), lio = game.actors.view("player")!.root, stood = lio.position.clone();
     const door = doorBetween(worlds, from, to)!;
-    let fastest = 0, near = Infinity, strides = 0, jolt = 0, open = 1, pace: number | undefined;
+    let fastest = 0, cuts = 0, near = Infinity, strides = 0, jolt = 0, open = 1, pace: number | undefined;
     const { setDoor } = stage;
     stage.setDoor = (id, k) => { open = k; setDoor(id, k); };
     const sec = ride(game, () => {
       const turned = (camera.getWorldDirection(new Vector3()).angleTo(look) * MathUtils.RAD2DEG) / STEP, moved = camera.position.distanceTo(at) / STEP;
       const { x, z } = camera.position, through = Math.abs(camera.position.clone().sub(door.position).dot(door.into) - DOOR_SIZE.wall / 2);
-      if (stage.active.id === to) fastest = Math.max(fastest, turned);
+      const cut = turned * STEP > CUT.degrees;
+      if (cut) cuts++;
+      else if (stage.active.id === to) fastest = Math.max(fastest, turned);
       if (through < 0.5) assert.ok(open > 0.99, "der Flügel geht zu, während die Kamera in der Tür ist");
       near = Math.min(near, Math.hypot(lio.position.x - x, lio.position.z - z));
       strides = Math.max(strides, lio.position.distanceTo(stood) / STEP);
-      jolt = Math.max(jolt, Math.abs(moved - (pace ?? moved)) / STEP);
-      pace = moved; look.copy(camera.getWorldDirection(new Vector3())); at.copy(camera.position); stood.copy(lio.position);
+      jolt = Math.max(jolt, cut ? 0 : Math.abs(moved - (pace ?? moved)) / STEP);
+      pace = cut ? undefined : moved; look.copy(camera.getWorldDirection(new Vector3())); at.copy(camera.position); stood.copy(lio.position);
     });
-    t.diagnostic(`${fastest.toFixed(0)}°/s, ${sec.toFixed(2)} s, ${near.toFixed(2)} m, ${jolt.toFixed(0)} m/s²`);
-    // Dreht sie über eine halbe Drehung, nutzt sie die ganze Zeit aus und ist dann etwas schneller.
-    assert.ok(fastest < CALM_LOOK + 2 || (fastest < 60 && sec > PLAIN + MOST - 0.4), `Blick dreht mit ${fastest.toFixed(0)}° je Sekunde`);
+    t.diagnostic(`${cuts ? "Schnitt, " : ""}${fastest.toFixed(0)}°/s, ${sec.toFixed(2)} s, ${near.toFixed(2)} m, ${jolt.toFixed(0)} m/s²`);
+    assert.equal(cuts, from === "korridor" && to === "zimmer" ? 1 : 0, "nur wer fast umkehren müsste, schneidet");
+    assert.ok(fastest < CALM_LOOK + 2, `Blick dreht mit ${fastest.toFixed(0)}° je Sekunde`);
     assert.ok(sec < PLAIN + MOST + 0.2, `die Fahrt dauert ${sec.toFixed(2)} s`);
     assert.ok(near > MIN_FIGURE, `${near.toFixed(2)} m an der Spielfigur`);
     assert.ok(strides < 2.2, `die Spielfigur geht mit ${strides.toFixed(1)} m/s`);

@@ -151,5 +151,5 @@ export function buildChain(options: ChainOptions): Chain {
   const output = debug === "velocity" ? vec4(scenePass.getTextureNode("velocity").rg.abs().mul(60), 0, 1) : vec4(result.rgb.mul(edge).mul(controls.exposure), 1);
   const tune = (q: Quality) => { for (const set of tuners) set(q); };
   tune(quality);
-  return { output, tune, beforeRender: (warm) => { march(warm); touch(warm); mirror.warm(warm); blur.warm(warm); }, cut: () => smoothing?.cut(), ready: () => smoothing?.ready() ?? true, dispose() { for (const node of disposables) node.dispose?.(); } };
+  return { output, tune, beforeRender: (warm) => { march(warm); touch(warm); mirror.warm(warm); blur.warm(warm); }, cut() { smoothing?.cut(); mirror.forget(); }, ready: () => smoothing?.ready() ?? true, dispose() { for (const node of disposables) node.dispose?.(); } };
 }

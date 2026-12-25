@@ -90,7 +90,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const viewState: ViewState = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0, sway: NEUTRAL.sway };
   const transit = createTravel({ host, stage, actors, camera, view, events, ready: (room) => rooms.ready(room), look: viewState });
   const pipeline = createPipeline({ renderer, scene, camera, quality: qualityOf(graphics.values, options.antialias), noTemporal: options.antialias === "aus", ...(options.mood === "aus" && { grade: false }), calm: createCalm({ runtime, transit, camera }) });
-  const lightShafts = createLightShafts(stage, pipeline), contactLight = createContactLight(stage, pipeline), floorMirror = createFloorMirror(stage, pipeline), highlight = createHighlight({ renderer, camera, pipeline });
+  const lightShafts = createLightShafts(stage, pipeline), contactLight = createContactLight(stage, pipeline), floorMirror = createFloorMirror(stage, pipeline, actors.lagging), highlight = createHighlight({ renderer, camera, pipeline });
   const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: viewState, actor: actors.view, floors: floorMirror, held: createHeldPlaces(), baked };
   const interactions = trackInteractions(host, events, actors.faceTarget);
 

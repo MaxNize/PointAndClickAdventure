@@ -20,8 +20,9 @@ export const figureSchema = z.strictObject({
   /** Seelenfarbe und wann Vita die Figur wie gut kennt (nightLook.ts) */ acquaintance: acquaintanceSchema.optional(),
   /** Länge in Sekunden von Clips, die nicht im Inhalt des Kerns stehen (tools/check/figureRules.ts) */ clips: z.record(z.string(), z.number().positive()).optional(),
   /** Mindestwert des Umrisstests je Ansicht (tools/check/silhouette.ts). */ silhouette: z.strictObject({ front: part, side: part, back: part }).optional(),
+  /** So viele Sekunden zeigt der spiegelnde Boden ihren Kopf später, zum Becken hin immer weniger (lagPose.ts) */ mirrorDelay: z.number().min(0).max(0.5).optional(),
   ...figureEffects,
-});
+}).refine((f) => !f.mirrorDelay || !(f.acquaintance?.met || f.acquaintance?.known), "`mirrorDelay` geht nur bei Figuren, die man sofort kennt: Die Augenpunkte Fremder sind starr und blieben ohne Verzug");
 export type FigureSpec = z.infer<typeof figureSchema>;
 
 export type PlayOptions = { /** Überblendung in Sekunden. */ fade?: number; /** Einmal abspielen und auf dem letzten Bild bleiben. */ once?: boolean; /** Von vorn, auch wenn der Clip schon läuft. */ restart?: boolean; /** Beginn in Sekunden. */ from?: number };

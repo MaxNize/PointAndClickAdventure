@@ -30,7 +30,7 @@ function fakeBubble() {
 function pressing<G extends ReturnType<typeof direct>>(t: TestContext, game: G) {
   const dismissed = createDismissed(), bubble = fakeBubble(), use = sequenceHold(game, dismissed);
   t.after(bindSpeech3D(bubble, game.host, { headAt: () => undefined, onFrame: () => () => {}, dismissed }));
-  return { ...game, /** `false`: nichts bewirkt, der Hinweis erscheint */ tap: () => use.owns() && use.tap!(), shown: () => (bubble.hidden ? undefined : bubble.textContent) };
+  return { ...game, /** `false`: nichts bewirkt, der Hinweis erscheint */ press: use.press!, tap: () => { if (!use.owns()) return false; use.press!(); return use.tap!(); }, /** nach `press` */ lift: use.tap!, shown: () => (bubble.hidden ? undefined : bubble.textContent) };
 }
 
 function play(t: TestContext) {
@@ -79,6 +79,16 @@ test("FA-E-41: Ein ausgeblendeter Satz kommt nicht wieder, ein gleichlautender n
   assert.deepEqual([game.shown(), game.runtime.state.speech?.text, game.runtime.state.speaking.size], [undefined, "Halt!", 1], "im Kern läuft er weiter, der Mund auch");
   game.wait(0.6);
   assert.deepEqual([game.shown(), game.tap(), game.shown()], ["Halt!", true, undefined]);
+});
+
+test("FA-E-41: Es zählt der Satz beim Drücken: Endet er vor dem Loslassen, bleibt der nächste stehen", (t) => {
+  for (const hof of [undefined, { gruss: { on: "cutscene" as const, shots: near } }]) {
+    const game = pressing(t, playScenes(t, { ...(hof && { hof }), cutscenes: { gruss: [say("Eins."), say("Zwei.")] } }));
+    game.begin(RUN); game.step();
+    game.press(); game.wait(1.6);
+    assert.deepEqual([game.shown(), game.lift(), game.shown()], ["Zwei.", true, "Zwei."]);
+    assert.deepEqual([game.tap(), game.shown()], [true, undefined], "der nächste Druck gilt ihm");
+  }
 });
 
 test("FA-E-41: Im Gespräch einer solchen Szene blendet der Druck auch nur aus, die Auswahl kommt zu ihrer Zeit und lässt sich bedienen", (t) => {

@@ -24,6 +24,10 @@
         {
           "do": "figure", "who": "domus-lignum-hausmeister",
           "points": [ [ 8.95, 4.56 ], [ 5.05, 0.6 ] ], "speed": 0.9, "go": [ [ 8.7, 15.2 ] ]
+        },
+        {
+          "do": "figure", "who": "domus-lignum-hausmeister",
+          "points": [ [ 5.05, 0.6 ] ], "go": [ [ 15.2, 15.3 ] ], "clips": [ [ "aufschauen", 16.1, 19 ] ]
         }
       ]
     },

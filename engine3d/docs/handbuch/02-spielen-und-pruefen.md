@@ -62,7 +62,6 @@ Häng Zusätze an die Adresse. Der erste beginnt mit `?`, jeder weitere mit `&`:
 | `flags=tag.abend` | so, als wäre das schon geschehen. Mehrere mit Komma |
 | `items=box-der-mutter` | mit diesem Gegenstand im Inventar. Mehrere mit Komma |
 | `title=0` | ohne Titel und Eröffnung |
-| `eroeffnung=kurz` | kurze Fassung der Eröffnung, nur Hauptspiel |
 | `ruhig=1` | „Bewegung verringern“: Kamera ohne Schwanken, Eröffnung in stehenden Bildern |
 | `figuren=farbig` | Figuren in den Farben der Vorlage, `dunkel` wie im Spiel |
 | `gfx=upscale:native` | schärfstes Bild, braucht eine starke Grafikkarte |

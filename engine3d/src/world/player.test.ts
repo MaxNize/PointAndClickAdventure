@@ -5,22 +5,24 @@ import { PerspectiveCamera, Scene } from "three/webgpu";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { createActors } from "./actors.ts";
+import type { LoadedAsset } from "./assets.ts";
 import type { SceneEvents } from "./context.ts";
 import type { NightLook } from "./nightLook.ts";
 import { createStage } from "./stage.ts";
+import { body, spec } from "./testFigure.ts";
 import { asVita, content, newRuntime, worlds } from "./testWorld.ts";
 
 const NIGHT = { stages: { fremd: { rim: 1, crease: 1 }, angesprochen: { rim: 1, crease: 1 }, bekannt: { rim: 1, crease: 1 } }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 
 /** Beschriftungen des Graukastens malen auf ein Canvas, hier auf eins ohne Bild. */
-function game(t: { after(fn: () => void): void }) {
+function game(t: { after(fn: () => void): void }, { assets = new Map<string, LoadedAsset>(), figures = new Map<string, ReturnType<typeof spec>>() } = {}) {
   const context = new Proxy({}, { get: (_, key) => (key === "measureText" ? () => ({ width: 40 }) : () => undefined), set: () => true });
   Object.assign(globalThis, { document: { createElement: () => ({ getContext: () => context, width: 0, height: 0 }) } });
   t.after(() => { delete (globalThis as { document?: unknown }).document; });
   const scene = new Scene(), host = createRuntimeHost(newRuntime("foyer")), events = createEventBus<SceneEvents>();
   const stage = createStage({ scene, content, worlds, assets: new Map(), onHit: () => undefined });
   stage.setActive("foyer"); stage.show(["foyer"]);
-  const actors = createActors({ host, stage, events, assets: new Map(), players: ["lio", "vita"], figures: new Map(), nightLook: NIGHT, camera: new PerspectiveCamera() });
+  const actors = createActors({ host, stage, events, assets, players: ["lio", "vita"], figures, nightLook: NIGHT, camera: new PerspectiveCamera() });
   for (const id of stage.rooms.keys()) actors.reset(id, { player: id === "foyer" });
   actors.refresh();
   return { host, stage, events, actors, choose(id: "lio" | "vita") { host.runtime.replaceContent(id === "vita" ? asVita : content); actors.setPlayer(id); actors.refresh(); } };
@@ -65,4 +67,16 @@ test("FA-E-35: Vita: Wer sie spielt, trifft sie nicht, und ihre Schritte klingen
   assert.ok(actors.view("player")!.root.position.distanceTo(before) > 0.5);
   assert.ok(steps.length > 1);
   assert.ok(Math.max(...steps) < 0.05);
+});
+
+test("FA-E-35: Nach dem Wechsel der Spielfigur spiegelt der Boden den Verzug des neuen Körpers, nicht den des alten", (t) => {
+  const asset = () => { const { root, clips } = body(); return { root, clips, node: () => undefined } as unknown as LoadedAsset; };
+  const { actors, choose } = game(t, { assets: new Map([["lio", asset()], ["vita", asset()]]), figures: new Map([["lio", spec({ mirrorDelay: 0.1 })], ["vita", spec({ mirrorDelay: 0.2 })]]) });
+  const first = actors.lagging();
+  choose("vita");
+  const second = actors.lagging();
+  assert.deepEqual([first.length, second.length], [1, 1]);
+  assert.notEqual(second[0], first[0]);
+  choose("lio");
+  assert.equal(actors.lagging()[0], first[0]);
 });

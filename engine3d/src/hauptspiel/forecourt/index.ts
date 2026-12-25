@@ -7,6 +7,7 @@ import type { StageRoom } from "../../world/stageTypes.ts";
 import type { WorldContext } from "../../world/context.ts";
 import { school } from "./academy/index.ts";
 import { createAir } from "./air.ts";
+import { createBelly, GROUND } from "./belly.ts";
 import { duskOn } from "./figures.ts";
 import { createGrass } from "./grass.ts";
 import { landMaterial } from "./land.ts";
@@ -38,13 +39,13 @@ export const forecourt = () => current;
 
 /** Ersatz für das Licht des Graukastens: tiefe Sonne von hinten, violetter Himmel, Schein vom Boden, die Laterne. Die Sonne leiht sich die Schattenkarte der Kulisse, sonst schiene sie durch den Rumpf auf alles, was darunter hängt. */
 function lamps(ctx: WorldContext, shade: Shade) {
-  const sun = new DirectionalLight(0xff9c4a, 7), sky = new HemisphereLight(0x8a6a92, 0x5a3426, 1), fill = new DirectionalLight(0x9a6f9a, 0.55), lantern = new PointLight(0xffb45c, 5, 6, 2);
+  const sun = new DirectionalLight(0xff9c4a, 7), sky = new HemisphereLight(0x8a6a92, GROUND, 1), fill = new DirectionalLight(0x9a6f9a, 0.55), lantern = new PointLight(0xffb45c, 5, 6, 2), belly = createBelly();
   sun.position.set(SUN[0] * 40, SUN[1] * 40, SUN[2] * 40);
   sun.castShadow = true;
   (sun.shadow as unknown as { shadowNode: unknown }).shadowNode = shade.node;
   fill.position.set(-14, 12, 20);
-  ctx.stage.setLights(ROOM, [sky, sun, fill, lantern]);
-  return { sun, sky, fill, lantern, full: [sun, sky, fill, lantern].map((l) => l.intensity) };
+  ctx.stage.setLights(ROOM, [sky, sun, fill, lantern, belly.light]);
+  return { belly, sun, sky, fill, lantern, full: [sun, sky, fill, lantern].map((l) => l.intensity) };
 }
 
 /** Der graue Boden und die Schilder des Graukastens stünden mitten in der Landschaft. */
@@ -87,7 +88,9 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
       air.time.value = time += dt;
       air.open.value = scene.open;
       air.ember.value = scene.ember;
-      [light.sun, light.sky, light.fill, light.lantern].forEach((l, i) => { l.intensity = light.full[i]! * (i === 3 ? 0.35 + 0.65 * scene.open : 0.03 + 0.97 * scene.open ** 1.5); });
+      const evening = 0.03 + 0.97 * scene.open ** 1.5;
+      [light.sun, light.sky, light.fill, light.lantern].forEach((l, i) => { l.intensity = light.full[i]! * (i === 3 ? 0.35 + 0.65 * scene.open : evening); });
+      if (cart) light.belly.follow(cart, evening);
       if (cart) focus.set(cart.body.x, 0, cart.body.z); else focus.set(0, 0, PATH_Z);
       if (glow) { glow.getWorldPosition(light.lantern.position); room.group.worldToLocal(light.lantern.position); glow.getWorldPosition(soil.lantern.value); }
       soil.lamp.value = 0.25 + 0.75 * scene.open;
