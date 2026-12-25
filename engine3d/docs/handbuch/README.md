@@ -51,7 +51,7 @@ Drei Dinge sind anders, als man es von 3D-Spielen kennt:
 |---|---|
 | neu hier | [Überblick](01-ueberblick.md) |
 | Creative | [Spielen und prüfen](02-spielen-und-pruefen.md), dann [Vorlagen liefern](03-vorlagen-liefern.md) |
-| Entwickler oder Agent | [Überblick](01-ueberblick.md), dann [Einen Raum bauen](10-raum-bauen.md) |
+| Entwickler oder Agent | [Überblick](01-ueberblick.md), dann [Einen Raum bauen](10-raum-bauen.md) und [Gerüst](11-geruest.md) |
 
 ## Ich will …
 
@@ -64,6 +64,7 @@ Drei Dinge sind anders, als man es von 3D-Spielen kennt:
 | ein Bild für einen Raum liefern | [Vorlagen liefern](03-vorlagen-liefern.md#ein-raum) |
 | eine Figur im Licht des Spiels ansehen | [Figur im Licht ansehen](../../../docs/creative/guides/figur-im-licht-ansehen.md) |
 | eine gelieferte Figur ins Spiel holen | [Figuren-Import](../figuren-import.md) |
+| Raum, Figur oder Gegenstand mit einem Befehl anlegen | [Gerüst](11-geruest.md) |
 | einen Raum anlegen | [Einen Raum bauen](10-raum-bauen.md), Felder im [Vertrag](../vertrag/raum.md) |
 | ein Möbel oder eine Maschine bauen | [Assets bauen](../assets-bauen.md), Regeln im [Vertrag](../vertrag/asset.md) |
 | ein Material wählen | [Materialien](../assets-materialien.md), Regeln im [Vertrag](../vertrag/material.md) |
