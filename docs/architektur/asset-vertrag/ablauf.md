@@ -16,7 +16,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `choose` | `option` (Options-ID, die der offene Dialog gerade anbietet, FA-E-19) |
 | `walkTo` | `x`, `y` |
 | `inspect` | `item` (Ansehen im Inventar) |
-| `skip` | – (überspringt Sprechtext oder spult eine laufende Zwischensequenz vor, mit `line: true` nur den Sprechtext) |
+| `skip` | – (überspringt Sprechtext oder spult eine laufende Zwischensequenz vor) |
 
 Jeder Schritt kann `"checkpoint": "<id>"` tragen. Nach diesem Schritt wird `content/states/<id>.json` erzeugt.
 
