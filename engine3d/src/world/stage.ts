@@ -1,6 +1,6 @@
 // Bühne: eine Welt, in der Räume stehen, dazu gemeinsame Türen und Lichter je Raum. Für jedes Asset aus base.json steht
 // entweder die GLB oder ihr Graukasten da, der Rest des Codes merkt den Unterschied nicht. `add` setzt einen Raum auf einen Platz
-// (seats.ts), `remove` gibt ihn wieder her. Im Spiel stehen alle von Anfang an.
+// (seats.ts), `remove` gibt ihn wieder her. Wann das geschieht, regelt roomHost.ts.
 import { Group } from "three/webgpu";
 import { invalidateShadows } from "../render/shadowCache.ts";
 import { createBetween } from "./betweenRooms.ts";
@@ -8,6 +8,7 @@ import { actorState } from "./clips.ts";
 import { overlapping } from "./doors.ts";
 import type { Furnishings } from "./furnish.ts";
 import { buildRoom, type BuiltRoom } from "./roomBuild.ts";
+import { finish } from "./steps.ts";
 import { visibleParts } from "./roomChecks.ts";
 import { createRoomFrame } from "./roomFrame.ts";
 import { createSceneFlags } from "./sceneFlags.ts";
@@ -20,6 +21,10 @@ export type { LightGroup, RoomPlan, Stage, StageOptions, StageRoom } from "./sta
 const SHARED = "shared";
 /** Lichtgruppe der Türen: Sie gehören zu zwei Räumen, tragen aber keine Figurensäume. */
 export const DOORS = "doors";
+
+/** three rechnet die Lagen auch unter dem, was es nicht zeichnet. Ein Raum, den man nicht sieht, spart sich das. */
+const rest = (group: Group) => { group.updateMatrixWorld = () => {}; };
+const wakeUp = (group: Group) => { delete (group as Partial<Group>).updateMatrixWorld; };
 
 /** Lage und Maße jedes Raums, auch wenn er nicht steht */
 function plansOf({ worlds, content }: Pick<StageOptions, "worlds" | "content">): Map<string, RoomPlan> {
@@ -47,12 +52,12 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
   const uses = Map.groupBy([...worlds.values()].flatMap((w) => w.assets), (a) => a.id), usesOf = (asset: string) => uses.get(asset)?.length ?? 0;
   const kindOf = (id: string): SeatKind => (bakedRoom?.(id) ? "baked" : "free");
 
-  const add: Stage["add"] = (id, assets) => {
+  const adding: Stage["adding"] = function* (id, assets) {
     if (rooms.has(id)) throw new Error(`stage.room-twice: „${id}“ steht schon`);
     const wanted = plan(id), at = seats.take(id, kindOf(id));
-    let made: BuiltRoom;
+    let made: BuiltRoom | undefined;
     // Scheitert der Aufbau, hat `buildRoom` schon aufgeräumt. Der Platz wartet dann auf den nächsten Versuch.
-    try { made = buildRoom(wanted, assets, at, { between, looks, onHit, usesOf }); } catch (e) { seats.give(id); throw e; }
+    try { made = yield* buildRoom(wanted, assets, at, { between, looks, onHit, usesOf }); } finally { if (!made) seats.give(id); }
     made.room.group.visible = false;
     lamps.add(at.root);
     scene.add(made.room.group);
@@ -60,6 +65,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
     invalidateShadows();
     return made.room;
   };
+  const add: Stage["add"] = (id, assets) => finish(adding(id, assets));
   for (const id of first) add(id, loaded);
   let active = [...rooms.values()][0]!;
 
@@ -71,7 +77,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
     }
   };
   return {
-    scene, lamps, worlds, rooms, room, plan, add, seat, seats, marks,
+    scene, lamps, worlds, rooms, room, plan, add, adding, seat, seats, marks,
     setLights: (group, lights) => seat(group).setLights(lights), prepare: (root, group) => seat(group).prepare(root),
     library: (group) => seat(group).library, lights: (group) => seat(group).lights,
     get active() { return active; },
@@ -86,7 +92,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
     show(ids, { all = false } = {}) {
       const clash = all ? undefined : overlapping(worlds, ids);
       if (clash) throw new Error(clash);
-      for (const r of rooms.values()) r.group.visible = ids.includes(r.id);
+      for (const r of rooms.values()) { const on = ids.includes(r.id); if (r.group.visible && !on) rest(r.group); else if (on) wakeUp(r.group); r.group.visible = on; }
       between.show(ids);
     },
     setDoor: between.setDoor,

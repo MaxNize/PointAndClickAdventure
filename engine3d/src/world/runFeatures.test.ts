@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { Feature } from "./context.ts";
 import { runFeatures } from "./runFeatures.ts";
 import type { Stage, StageRoom } from "./stage.ts";
+import { undoableSteps } from "./undoable.ts";
 
 /** Bühne mit `ids`. Jeder Raum ist ein neues Objekt, wie nach dem Wiederkommen. */
 function stageOf(...ids: string[]) {
@@ -47,4 +48,43 @@ test("FA-E-31: Scheitert ein Paket an einem Raum, der später kommt, läuft der 
 test("FA-E-31: Scheitert ein Paket an einem Raum, der beim Start steht, startet das Spiel nicht und nennt Paket, Raum und Ursache", () => {
   const cause = new Error("kaputt"), broken: Feature = () => ({ room: ({ id }) => { if (id === "b") throw cause; return undefined; }, dispose() {} });
   assert.throws(() => runFeatures({ stage: stageOf("a", "b").stage }, { "licht.ts": broken }), (e: Error) => e.message === "feature.room-failed: licht.ts scheitert in „b“: Error: kaputt" && e.cause === cause);
+});
+
+/** Paket, das in drei Schritten aufbaut und nach jedem etwas angemeldet hat. `breaks`: Schritt, in dem es wirft */
+const stepping = (held: Set<string>, breaks = 0): Feature => () => ({
+  room: ({ id }) => undoableSteps(function* (later) {
+    for (const n of [1, 2, 3]) {
+      if (n === breaks) throw new Error("kaputt");
+      held.add(`${id}${n}`); later(() => held.delete(`${id}${n}`));
+      yield `Schritt ${n}`;
+    }
+    return { update() { held.add(`Bild ${id}`); } };
+  }),
+  dispose() {},
+});
+
+test("FA-E-31: Baut ein Paket in Schritten und bricht der Raum dazwischen ab, bleibt nichts angemeldet, auch vom Paket davor", () => {
+  for (const after of [1, 2, 3, 4, 5]) {
+    const held = new Set<string>(), log: string[] = [], { stage, rooms } = stageOf(), all = runFeatures({ stage }, { eins: noting("1", log), zwei: stepping(held) });
+    rooms.set("a", { id: "a" } as StageRoom);
+    const steps = all.entering("a");
+    for (let i = 0; i < after; i++) steps.next();
+    assert.equal(held.size, Math.min(3, after - 1));
+    all.update({ dt: 0, time: 0 });
+    assert.equal(held.has("Bild a"), after === 5, "vor dem letzten Schritt rechnet das Paket den Raum nicht");
+    held.delete("Bild a");
+    steps.return();
+    all.leave("a");
+    assert.deepEqual([[...held], log.filter((l) => l === "1 -a").length], [[], 1], `Abbruch nach Schritt ${after}`);
+    all.enter("a");
+    assert.equal(held.size, 3, "danach kann der Raum wiederkommen");
+  }
+});
+
+test("FA-E-31: Wirft ein Paket zwischen zwei Schritten, bleibt nichts davon angemeldet, und der Raum läuft ohne es", (t) => {
+  const errors = t.mock.method(console, "error", () => {}), held = new Set<string>(), log: string[] = [], { stage, rooms } = stageOf(), all = runFeatures({ stage }, { eins: stepping(held, 3), zwei: noting("2", log) });
+  rooms.set("a", { id: "a" } as StageRoom);
+  all.enter("a");
+  all.update({ dt: 0, time: 0 });
+  assert.deepEqual([[...held], log, errors.mock.callCount()], [[], ["2 +a", "2 a", "2 alle"], 1]);
 });

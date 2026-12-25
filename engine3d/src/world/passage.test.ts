@@ -96,12 +96,15 @@ test("FA-E-31: ein Klick macht die Blende doppelt so schnell, und wer sofort wei
   assert.deepEqual([back.host.held, back.look.exposure, back.stage.active.id], [false, 1, HOF]);
 });
 
-test("FA-E-31: fehlt der Eintrag im Spiel trotzdem, meldet es sich und schneidet, statt stehen zu bleiben", (t) => {
-  const game = playPassages(t, { edit: (hof) => { delete hof.passages; } }), said = t.mock.method(console, "error", () => {});
+test("FA-E-31: verbindet nichts zwei Räume, etwa bei einem geladenen Spielstand, blendet es je eine Viertelsekunde ab und auf", (t) => {
+  const game = playPassages(t, { edit: (hof) => { delete hof.passages; } });
   game.go(STUBE, "angekommen");
-  game.frame(STEP);
-  assert.deepEqual([game.visible(), game.host.held], [[STUBE], false]);
-  assert.match(String(said.mock.calls[0]!.arguments[0]), /^transit\.door-missing: Zwischen „probe-hof“ und „probe-stube“/);
+  game.frame(0.2);
+  assert.deepEqual([game.visible(), game.host.held], [[HOF], true]);
+  game.frame(0.1);
+  assert.deepEqual([game.visible(), game.host.held], [[STUBE], true]);
+  game.frame(0.3);
+  assert.deepEqual([game.look.exposure, game.host.held], [1, false]);
 });
 
 test("FA-E-31: ohne Tür springt das Licht der Figuren mit dem Bild, durch die Tür blendet es wie bisher", () => {

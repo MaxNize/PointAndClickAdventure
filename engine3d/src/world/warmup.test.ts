@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm";
 import { BoxGeometry, Group, InstancedBufferGeometry, Layers, Mesh, MeshBasicNodeMaterial, PointLight, Scene, type Object3D } from "three/webgpu";
 import type { Stage } from "./stage.ts";
 import { createWarmup, only } from "./warmup.ts";
+import { warmAll } from "./testWarmup.ts";
 
 const CAMERA = new Layers();
 function setup(rooms: Record<string, number>) {
@@ -43,14 +44,14 @@ test("FA-E-31: Der Startraum ist als Erster bereit, ein gewünschter Raum überh
   const { stage, seen, state } = setup({ a: 3, b: 6, c: 4, d: 2 }), before = state(), compiled: string[] = [], drawn: string[] = [], shown: string[] = [];
   let open = false;
   const turns: (() => void)[] = [];
-  const warmup = await createWarmup({
+  const warmup = await warmAll({
     stage, order: ["a", "b", "c", "d"], portion: 2,
     compile: () => { compiled.push(...seen()); return Promise.resolve(); }, draw: () => { drawn.push(...seen()); },
     turn: () => (open ? Promise.resolve() : new Promise((go) => turns.push(go))), reveal: (room) => { shown.push(room); return Promise.resolve(); },
   });
   assert.deepEqual(["a", "b", "c", "d"].map(warmup.ready), [true, false, false, false]);
   assert.deepEqual([...compiled].sort(), ["a-0", "a-1", "a-2", "figur", "gast"], "der Startraum samt Figuren");
-  warmup.first("d");
+  void warmup.want("d");
   open = true;
   for (const go of turns) go();
   await warmup.done;
@@ -63,11 +64,38 @@ test("FA-E-31: Der Startraum ist als Erster bereit, ein gewünschter Raum überh
   assert.deepEqual(state(), before);
 });
 
+test("FA-E-31: Beginnt mitten in einer Portion eine Fahrt, übersetzt nichts mehr, bis sie vorbei ist", async () => {
+  const { stage } = setup({ a: 1, b: 4 }), turns: (() => void)[] = [];
+  let built = 0;
+  const warmup = await warmAll({
+    stage, order: ["a", "b"], compile: () => { built++; return Promise.resolve(); }, draw() {}, slice: () => 0,
+    turn: () => new Promise((go) => turns.push(go)), reveal: () => Promise.resolve(),
+  });
+  const frame = async () => { for (const go of turns.splice(0)) go(); await new Promise((go) => setTimeout(go, 2)); }, before = built;
+  for (let i = 0; i < 20 && built === before; i++) await frame();
+  assert.equal(built, before + 1);
+  await new Promise((go) => setTimeout(go, 20)); // die Fahrt: keine Gelegenheit
+  assert.equal(built, before + 1, "die Portion geht erst danach weiter");
+  for (let i = 0; i < 20 && !warmup.ready("b"); i++) await frame();
+  assert.equal(built, before + 4);
+});
+
+test("FA-E-31: Wird der Raum mitten im Übersetzen aufgegeben, endet das Aufwärmen erst, wenn three fertig ist", async () => {
+  const { stage } = setup({ a: 1, b: 3 }), slow = Promise.withResolvers<void>();
+  let first = true, turns = 0, over = false;
+  const { heat } = await createWarmup({ stage, first: "a", compile: () => (first ? ((first = false), Promise.resolve()) : slow.promise), draw() {}, slice: () => 0, reveal: () => Promise.resolve() });
+  const ended = heat("b", () => (++turns > 1 ? Promise.reject(new Error("aufgegeben")) : Promise.resolve())).catch((e: unknown) => { over = true; return String(e); });
+  await new Promise((go) => setTimeout(go, 5));
+  assert.equal(over, false);
+  slow.resolve();
+  assert.equal(await ended, "Error: aufgegeben");
+});
+
 test("FA-E-31: Instanzen, die ihr Raum noch nie gezählt hat, zeichnet das Aufwärmen als eine statt als unendlich viele", async () => {
   const { stage } = setup({ a: 1, b: 1 }), grass = [Infinity, 40, 0].map((n) => Object.assign(new InstancedBufferGeometry(), { instanceCount: n })), drawn: number[][] = [];
   for (const g of grass) stage.room("b").group.add(new Mesh(g, new MeshBasicNodeMaterial()));
   const note = () => { drawn.push(grass.map((g) => g.instanceCount)); };
-  const warmup = await createWarmup({ stage, order: ["a", "b"], compile: () => Promise.resolve(), draw: note, turn: () => Promise.resolve(), reveal: () => { note(); return Promise.resolve(); } });
+  const warmup = await warmAll({ stage, order: ["a", "b"], compile: () => Promise.resolve(), draw: note, turn: () => Promise.resolve(), reveal: () => { note(); return Promise.resolve(); } });
   await warmup.done;
   assert.ok(drawn.length >= 2);
   // Auch `reveal` zeichnet den Raum, ohne dass er aktiv ist. Wer schon gezählt hat, behält seine Zahl.
@@ -76,7 +104,7 @@ test("FA-E-31: Instanzen, die ihr Raum noch nie gezählt hat, zeichnet das Aufw�
 
 test("FA-E-31: Andere Arbeit geht vor: Die übrigen Räume warten darauf, nur der gewünschte nicht, auch wenn sie scheitert", async () => {
   const { stage } = setup({ a: 1, b: 2, c: 2, d: 2 }), shown: string[] = [], calls: string[] = [];
-  const warmup = await createWarmup({
+  const warmup = await warmAll({
     stage, order: ["a", "b", "c", "d"], compile: () => { calls.push("compile"); return Promise.resolve(); }, draw() {},
     turn: () => Promise.resolve(), reveal: (room) => { shown.push(room); return Promise.resolve(); },
   });
@@ -84,7 +112,7 @@ test("FA-E-31: Andere Arbeit geht vor: Die übrigen Räume warten darauf, nur de
   warmup.after(other.promise);
   await idle();
   assert.deepEqual([calls.length, shown], [1, []], "nur der Startraum");
-  warmup.first("c");
+  void warmup.want("c");
   await idle();
   assert.deepEqual(shown, ["c"]);
   other.reject(new Error("Gegenstände fehlen"));
@@ -95,7 +123,7 @@ test("FA-E-31: Andere Arbeit geht vor: Die übrigen Räume warten darauf, nur de
 test("FA-E-31: Arbeit der Pakete am fertigen Raum: vor dem Titel am Stück, danach eine Portion je Bild, erst dann ist er bereit", async () => {
   const { stage } = setup({ a: 1, b: 1 }), log: string[] = [];
   let ready = () => false, turns: (() => void)[] = [];
-  const warmup = await createWarmup({
+  const warmup = await warmAll({
     stage, order: ["a", "b"], compile: () => { log.push("übersetzt"); return Promise.resolve(); }, draw() {},
     turn: () => new Promise((go) => turns.push(go)), reveal: (room) => { log.push(`gezeigt ${room}`); return Promise.resolve(); },
     warmed: (room) => { let n = 0; return [{ next() { log.push(`${room}${++n}`); assert.equal(ready(), false, "noch nicht bereit"); return n < 3; } }]; },
@@ -115,7 +143,7 @@ test("FA-E-31: Arbeit der Pakete am fertigen Raum: vor dem Titel am Stück, dana
 test("FA-E-31: Scheitert das Aufwärmen, meldet es sich, und der Raum ist trotzdem frei", async (t) => {
   const { stage } = setup({ a: 1, b: 2, c: 2 }), said = t.mock.method(console, "error", () => {});
   let calls = 0;
-  const warmup = await createWarmup({
+  const warmup = await warmAll({
     stage, order: ["a", "b", "c"], compile: () => (++calls === 2 ? Promise.reject(new Error("Programm kaputt")) : Promise.resolve()), draw() {},
     turn: () => Promise.resolve(), reveal: (room) => (room === "c" ? Promise.reject(new Error("Bild kaputt")) : Promise.resolve()),
   });
@@ -127,7 +155,7 @@ test("FA-E-31: Scheitert das Aufwärmen, meldet es sich, und der Raum ist trotzd
 test("FA-E-31: Das Aufwärmen hält keinen Raum fest: Geht einer, verschwindet er aus dem Speicher, auch der Startraum", async () => {
   setFlagsFromString("--expose-gc");
   const collect = runInNewContext("gc") as () => void, { stage, scene } = setup({ a: 3, b: 2 });
-  const warmup = await createWarmup({ stage, order: ["a", "b"], compile: () => Promise.resolve(), draw() {}, turn: () => Promise.resolve(), reveal: () => Promise.resolve() });
+  const warmup = await warmAll({ stage, order: ["a", "b"], compile: () => Promise.resolve(), draw() {}, turn: () => Promise.resolve(), reveal: () => Promise.resolve() });
   await warmup.done;
   const seen = ["a", "b"].map((id) => new WeakRef<Object3D>(stage.room(id).group));
   (stage.rooms as Map<string, unknown>).clear();

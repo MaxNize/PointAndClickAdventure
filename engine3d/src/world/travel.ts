@@ -7,11 +7,21 @@ import { createTransit } from "./transit.ts";
 
 export function createTravel(deps: PassageDeps): Omit<PassageRide, "before"> {
   const ride = createTransit(deps), passage = createPassage(deps), both = [ride, passage];
+  const skip = (seen: string, between: string, to: string) => {
+    const { stage, actors, host } = deps;
+    if (seen !== to) { if (doorBetween(stage.worlds, seen, to)) ride.start(seen, to); else passage.start(between, to, { from: seen }); return; }
+    stage.sync(host.runtime.state, { snap: true, room: to });
+    actors.reset(to, { player: true });
+    actors.refresh();
+  };
   return {
     get active() { return ride.active || passage.active; },
     get waiting() { return ride.waiting || passage.waiting; },
     get skipped() { return passage.skipped; },
     start(from, to) {
+      // Der Raum dazwischen steht vielleicht nie: Es geht vom sichtbaren direkt in den letzten.
+      const seen = ride.waiting && ride.before !== from ? ride.before : undefined;
+      if (seen !== undefined) { ride.drop(); skip(seen, from, to); return; }
       const door = doorBetween(deps.stage.worlds, from, to) !== undefined;
       if (door && passage.before) passage.start(from, to, { way: passage.before });
       else if (door) { passage.finish(); ride.start(from, to); }

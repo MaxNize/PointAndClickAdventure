@@ -1,14 +1,14 @@
 // Akteure in der Szene: die Spielfigur einmal für alle Räume, alle anderen Figuren und Gegenstände je Raum einmal. Sie kommen mit
 // ihrem Raum (`enter`) und gehen mit ihm (`leave`). Lage und Sichtbarkeit kommen aus dem Kern. Hier entstehen Bögen und Drehung
 // (follow.ts), Blick, Griff und Schritte.
-import { CylinderGeometry, Group, Vector3, type BufferGeometry, type Camera, type Object3D } from "three/webgpu";
+import { CylinderGeometry, Group, Vector3, type Camera, type Object3D } from "three/webgpu";
 import type { EventBus } from "@engine/core/runtime/events.ts";
 import { actorActivity, PLAYER } from "@engine/core/runtime/runtime.ts";
 import { sceneActors } from "@engine/core/scene/actors.ts";
 import type { Facing } from "@engine/core/schema/index.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import { createItemEntry } from "./actorItem.ts";
-import type { ActorPose, Actors, Entry } from "./actorTypes.ts";
+import type { ActorPose, Actors, Body, Entry } from "./actorTypes.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { FigureSpec } from "./characterRig.ts";
 import { actorClip, actorState } from "./clips.ts";
@@ -16,17 +16,15 @@ import type { SceneEvents } from "./context.ts";
 import { NIGHT_ON, setNightLook } from "../materials/night.ts";
 import { createKnown, type Known } from "./acquaintance.ts";
 import { createFigureLook, type Look } from "./figureLook.ts";
-import { createFigure, type FigureModel } from "./figures.ts";
+import { createFigure } from "./figures.ts";
 import { clampTurn, createFollow, yawTo } from "./follow.ts";
 import { freeTree, holdGeometry } from "./freeRoom.ts";
 import { TARGET_PADDING, targetBody } from "./greyAsset.ts";
-import { stageOf, type Acquaintance, type NightLook } from "./nightLook.ts";
+import { stageOf, type NightLook } from "./nightLook.ts";
+import { finish, undoing } from "./steps.ts";
 import type { RoomPlan, Stage } from "./stage.ts";
 
 export type { ActorPose, Actors, ActorView } from "./actorTypes.ts";
-
-/** Ein Körper und wie gut man ihn kennt */
-type Body = { id: string; model: FigureModel; who: Acquaintance | undefined; known: Known | undefined; held: readonly BufferGeometry[] };
 
 /** So weit vom Bildrand (0 bis 1) muss ein Gesicht liegen, damit sich die Figur wandelt */
 const VIEW = 0.85;
@@ -61,7 +59,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   function figureEntry(key: string, body: Body, room: RoomPlan | undefined, at: Object3D = body.model.root): Entry & { wear(body: Body): void } {
     const follow = createFollow();
     let { id, model, known } = body; // die Spielfigur tauscht sie in `wear`
-    root.add(at);
+    root.add(at); if (room) at.visible = false; // Bis der ganze Raum steht (`refresh`): Dazwischen laufen Bilder, und sie stünde am Nullpunkt der Welt.
     let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false;
     const from = (v: Vector3) => yawTo(v.x - follow.position.x, v.z - follow.position.z);
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
@@ -172,7 +170,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     player.place(standing(room, state.player), { snap: withPlayer !== "walked" });
     player.setActivity(actorActivity(state, PLAYER));
   };
-  /** Farbig oder dunkel stellt auch Regler, die alle Figuren teilen, und eine neue Figur setzt sie zurück. Deshalb immer für alle. */
+  /** Farbig oder dunkel stellt auch Regler, die alle Figuren teilen. Deshalb immer für alle. */
   const dressAll = () => { if (dressed) for (const l of looks) l.dress(dressed); };
   const leave: Actors["leave"] = (id) => {
     for (const e of entries.filter((x) => x.room === id)) {
@@ -182,19 +180,21 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       freeTree(e.root, e.held);
     }
   };
-  const enter: Actors["enter"] = (id, from) => {
-    if (entries.some((e) => e.room === id)) throw new Error(`actors.room-twice: Figuren und Gegenstände von „${id}“ stehen schon`);
+  const stand: Actors["entering"] = function* (id, from) {
     const room = stage.plan(id), { characters = [], items = [] } = room.def;
-    try {
-      for (const p of characters) figureEntry(`figur-${p.character}`, bodyOf(`figur-${p.character}`, p.character, from), room);
-      for (const p of items) { const e = createItemEntry(stage, room, p, { asset: from.get(p.item), name: runtime.content.items.get(p.item)?.def.name }); root.add(e.root); entries.push(e); }
-    } catch (e) { leave(id); throw e; }
+    for (const p of characters) { figureEntry(`figur-${p.character}`, bodyOf(`figur-${p.character}`, p.character, from), room); yield `Figur ${p.character}`; }
+    for (const p of items) { const e = createItemEntry(stage, room, p, { asset: from.get(p.item), name: runtime.content.items.get(p.item)?.def.name }); e.root.visible = false; root.add(e.root); entries.push(e); yield `Gegenstand ${p.item}`; }
     dressAll(); reset(id); refresh();
   };
+  const entering: Actors["entering"] = (id, from) => {
+    if (entries.some((e) => e.room === id)) throw new Error(`actors.room-twice: Figuren und Gegenstände von „${id}“ stehen schon`);
+    return undoing(stand(id, from), () => leave(id));
+  };
+  const enter: Actors["enter"] = (id, from) => finish(entering(id, from));
   for (const id of stage.rooms.keys()) enter(id, assets);
 
   return {
-    view: find, refresh, reset, enter, leave,
+    view: find, refresh, reset, enter, entering, leave,
     headOf(key, room) {
       const e = find(key, room);
       return e && e.root.position.clone().add(new Vector3(0, e.bubble, 0));

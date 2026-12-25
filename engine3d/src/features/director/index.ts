@@ -25,7 +25,7 @@ import { createNeedle } from "./needle.ts";
 import { createPaintShadow } from "./paintShadow.ts";
 import { createPaintingCamera } from "./painting.ts";
 import { createRepair } from "./repair.ts";
-import { enterAll } from "./roomHolders.ts";
+import { enteringAll } from "./roomHolders.ts";
 import type { SceneCamera } from "./scene.ts";
 import { createGives } from "./scenes/gives/index.ts";
 import { createScenePlayer } from "./scenes/player.ts";
@@ -66,7 +66,7 @@ const director: Feature = (ctx) => {
   });
 
   return {
-    room: (room) => enterAll(room, [fade, shadow, ...scenes, gives, intro]),
+    room: (room) => enteringAll(room, [fade, shadow, ...scenes, gives, intro]),
     update(t) {
       grab.update(t.dt);
       for (const m of motions) m.update(t.dt);

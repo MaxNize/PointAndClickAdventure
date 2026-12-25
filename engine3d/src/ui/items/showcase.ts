@@ -7,6 +7,7 @@ import {
 import { lights as lightsNode } from "three/tsl";
 import { createLibrary } from "../../materials/library.ts";
 import type { LoadedAsset } from "../../world/assets.ts";
+import { only as alone } from "../../world/warmup.ts";
 import { fitScale, measureItem, TILT } from "./turntable.ts";
 
 /** Steht nur in der Galerie unter dem Siegel, nicht in der Tasche */
@@ -103,10 +104,17 @@ export function createShowcase(renderer: WebGPURenderer, count: number) {
       big[slot] = mount(copy, fit, 0.5 / Math.hypot(fit.radius, fit.halfHeight));
       big[slot].position.set(0, -FAR, 0);
     },
-    /** Programme eines Gegenstands, erst fürs Fach, dann fürs Ansehen. Erst danach zeichnen. */
-    async compile(slot: number, where: "row" | "large") {
-      only(where === "row" ? small : big, (i) => i === slot);
-      await (where === "row" ? compile(row, rowCamera) : compile(large, largeCamera));
+    /** Programme eines Gegenstands, erst fürs Fach, dann fürs Ansehen. Erst danach zeichnen. Netz für Netz, weil three eine begonnene Übersetzung nicht anhält: `rest` wartet, solange nichts stocken darf. */
+    async compile(slot: number, where: "row" | "large", rest: () => Promise<void>) {
+      const list = where === "row" ? small : big, meshes: Mesh[] = [];
+      only(list, (i) => i === slot);
+      list[slot]!.traverseVisible((o) => { if ((o as Mesh).isMesh) meshes.push(o as Mesh); });
+      for (const mesh of meshes) {
+        await rest();
+        // Inzwischen kann das Ansehen etwas anderes eingeblendet haben.
+        only(list, (i) => i === slot);
+        await alone(scene, [mesh], () => (where === "row" ? compile(row, rowCamera) : compile(large, largeCamera)));
+      }
     },
     /** Alle Fächer aus `slots` in einem Durchgang. `cell`: Kantenlänge eines Fachs in Bildpunkten */
     drawRow(slots: ReadonlySet<number>, cell: number, angle: (slot: number) => number) {

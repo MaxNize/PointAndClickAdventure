@@ -7,7 +7,7 @@ import type { RendererInfo } from "../render/renderer.ts";
 import type { Actors } from "../world/actors.ts";
 import type { FrameTime, WorldContext } from "../world/context.ts";
 import type { Transit } from "../world/transit.ts";
-import type { Warmup } from "../world/warmup.ts";
+import type { Rooms } from "./rooms.ts";
 import type { Rebuild } from "./graphicsControl.ts";
 import type { PlayerStore } from "./playerStore.ts";
 
@@ -21,8 +21,8 @@ export type Game = {
   player: PlayerStore;
   actors: Actors;
   transit: Transit;
-  /** Welche Räume schon bereit sind. Nach dem Start fehlen noch alle bis auf den ersten. */
-  warmup: Warmup;
+  /** Welche Räume stehen und bereit sind. Nach dem Start fehlen noch alle bis auf den ersten. */
+  warmup: Rooms;
   /** Erfüllt, wenn der Browser die Verläufe der Oberfläche übersetzt hat (ui/warmUp.ts), auch nach einem Fehler */
   surface: Promise<void>;
   pickAt: PickAt;

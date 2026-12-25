@@ -54,12 +54,14 @@ export function createFigureLook(root: Object3D, library: Library): FigureLook |
     dark.push(twin);
   }
   let look: Look = "farbig";
-  const set = (next: Look) => {
-    look = next;
-    for (const name of recipes) library.params(name).dark.value = next === "dunkel" ? 1 : 0;
-    for (const o of light) o.visible = next === "farbig";
-    for (const o of dark) o.visible = next === "dunkel";
+  const show = () => { for (const o of light) o.visible = look === "farbig"; for (const o of dark) o.visible = look === "dunkel"; };
+  show(); // Den Regler teilen alle Figuren, und bis eine neue eingekleidet ist, laufen Bilder. Ihn stellt deshalb erst `set`.
+  return {
+    get look() { return look; },
+    set(next) {
+      look = next;
+      for (const name of recipes) library.params(name).dark.value = next === "dunkel" ? 1 : 0;
+      show();
+    },
   };
-  set("farbig");
-  return { get look() { return look; }, set };
 }

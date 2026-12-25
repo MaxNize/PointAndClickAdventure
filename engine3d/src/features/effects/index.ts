@@ -42,6 +42,8 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
   return {
     // Auch nach einem Fehler: Ein Blitz ohne Raum hielte jedes Bild an (flashes.ts, `ensure`).
     room: (room) => undoable((later) => { later(() => drop(room)); build(room); return {}; }),
+    // Den Startraum zeichnet gleich das erste Bild hinter dem Ladebalken, dort stört kein Halt.
+    warmed(id) { const made = [...rooms].find(([room]) => room.id === id)?.[1]; return made && stage.active.id !== id ? pass.compile(made.root) : undefined; },
     update({ time }) {
       // Springt die Zeit (Pause, Test), hat sich nichts bewegt.
       shading.before.value = Math.abs(time - shading.time.value) < 0.2 ? shading.time.value : time;

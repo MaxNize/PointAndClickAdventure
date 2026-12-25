@@ -4,7 +4,8 @@ import type { ActorActivity } from "@engine/core/runtime/activity.ts";
 import type { Known } from "./acquaintance.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { Look } from "./figureLook.ts";
-import type { ClipAt } from "./figures.ts";
+import type { ClipAt, FigureModel } from "./figures.ts";
+import type { Acquaintance } from "./nightLook.ts";
 
 /** Lage in der Welt. `yaw`: Drehung um y, 0 blickt nach +Z. */
 export type ActorPose = { position: Vector3; yaw: number; moving?: boolean; /** Sie geht rückwärts: `yaw` gilt auch unterwegs, bei jedem Tempo. */ backwards?: boolean };
@@ -53,6 +54,8 @@ export type Actors = {
    * Paketen aufrufen, das Licht nimmt sie dort auf. `assets` bleibt unverändert. Räume, die am Anfang stehen, sind schon da.
    */
   enter(room: string, assets: ReadonlyMap<string, LoadedAsset>): void;
+  /** Wie `enter`, aber in Schritten, einer je Figur und Gegenstand */
+  entering(room: string, assets: ReadonlyMap<string, LoadedAsset>): Generator<string, void>;
   /** Gibt sie wieder her, samt Puffern. Nach den Paketen und vor `stage.remove` (roomExit.ts). */
   leave(room: string): void;
   /** Ohne `room` im aktiven Raum. Lio gibt es nur einmal. */
@@ -81,3 +84,6 @@ export type Actors = {
   update(dtSec: number): void;
   dispose(): void;
 };
+
+/** Ein Körper und wie gut man ihn kennt */
+export type Body = { id: string; model: FigureModel; who: Acquaintance | undefined; known: Known | undefined; held: readonly BufferGeometry[] };

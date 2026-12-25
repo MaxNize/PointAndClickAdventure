@@ -10,7 +10,7 @@ import type { CameraGoal } from "./viewCamera.ts";
 export const DOOR_SEC = 0.5;
 /** Kamera von der Ausgangsansicht bis zur Ansicht des neuen Raums */
 export const CAMERA_SEC = 5.5;
-const WALK_SPEED = 1.6;
+export const WALK_SPEED = 1.6;
 /** Lio geht los, wenn der Flügel offen steht und er sich zur Tür gedreht hat, auch bei doppeltem Tempo. Früher wäre er schon hindurch, bevor die Kamera zur Tür blickt. */
 const WALK_START = 1;
 /** Die Kamera fährt nach ihm an, erst wenn eine gedrehte Ansicht zurückgekehrt ist (HOME_SEC). */
