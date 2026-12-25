@@ -23,6 +23,7 @@ import { createNeedle } from "./needle.ts";
 import { createPaintShadow } from "./paintShadow.ts";
 import { createPaintingCamera } from "./painting.ts";
 import { createRepair } from "./repair.ts";
+import { createScenePlayer } from "./scenes/player.ts";
 import { createStartup } from "./startup.ts";
 import { createTheatreCamera } from "./theatre.ts";
 import { startOpening } from "./opening.ts";
@@ -36,7 +37,7 @@ const director: Feature = (ctx) => {
   const start = () => { follow.snap(); return lifted(follow.update(0, stage.active, stage.active.frame.toWorld([state.player.x, state.player.y])), camera.aspect); };
   let followed = start(), shown: CameraGoal = followed;
   const desk = createDesk(() => followed), dialog = createDialogCamera(ctx, desk), compare = createCompareCamera(ctx, desk);
-  const scenes = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk))], gallery = createGalleryCamera(ctx, desk, () => followed);
+  const scenes = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), createScenePlayer(ctx, desk, () => followed)], gallery = createGalleryCamera(ctx, desk, () => followed);
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
   const shadow = createPaintShadow(ctx, lio);

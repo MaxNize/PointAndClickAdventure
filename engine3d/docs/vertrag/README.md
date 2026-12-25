@@ -37,7 +37,7 @@ Aus dem Bild wird kein 3D-Modell automatisch erzeugt. Es ist die Vorlage, nach d
 
 ## Grundsätze
 
-- **Ein Raum besteht nur aus Daten.** Braucht ein Raum eine Änderung unter `src/`, dann fehlt der Engine eine Funktion. Schlag sie als eigene Aufgabe vor. Ausnahme heute: die Kamerafahrten der Szenen, siehe [szene.md](szene.md).
+- **Ein Raum besteht nur aus Daten.** Braucht ein Raum eine Änderung unter `src/`, dann fehlt der Engine eine Funktion. Schlag sie als eigene Aufgabe vor. Ausnahme heute: das Bild der Szenen, siehe [szene.md](szene.md#stand).
 - **Assets sind Quelltext.** Jedes Modell entsteht aus einer Datei `assets-src/<id>/index.ts`. Gleiche Quelle ergibt gleiche Bytes.
 - **Eine Regel, eine Prüfung.** Fast jede Regel hat einen [Fehlercode](fehlercodes.md). Wo eine Prüfung noch fehlt, steht es dabei.
 - **Das Schema ist die Quelle.** Verbindlich sind die Zod-Schemas in [`src/world/schema.ts`](../../src/world/schema.ts). Dieser Text ist die lesbare Fassung und ändert sich im selben Commit. Die JSON-Beispiele hier prüft ein Test gegen das Schema.
@@ -52,6 +52,7 @@ content3d/                     Inhalt für den Spielkern: Räume, Dialoge, Gegen
 world3d/
   <raum>/base.json             Rahmen, Liste der Assets, Türen, Hotspots, Standardkamera
   <raum>/<name>.json           weitere Teile des Raums, je Thema eine Datei
+  <raum>/szenen.json           Bild der Zwischensequenzen und Gespräche
   figuren/<id>.json            Angaben zu einer Figur
   figurenlook/stufen.json      Aussehen dunkler Figuren, je Stufe der Bekanntschaft
   effekte/stimmungen.json      Bildstimmungen für das ganze Spiel

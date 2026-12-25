@@ -25,7 +25,7 @@ export function cloth(nu: number, nv: number, at: (u: number, v: number) => V3, 
 
 export const TOP = 0.47, FRONT = 0.455;
 /** Querschnitt: `s` läuft in Metern von der Wandseite über die Kante bis zum Saum */
-function across(s: number, hang: number): [y: number, z: number, over: number] {
+export function across(s: number, hang: number): [y: number, z: number, over: number] {
   const flat = 0.85, r = 0.07, bend = (Math.PI / 2) * r;
   if (s < flat) return [TOP, FRONT - r - flat + s, 0];
   if (s < flat + bend) { const a = (s - flat) / r; return [TOP - r + Math.cos(a) * r, FRONT - r + Math.sin(a) * r, 0]; }

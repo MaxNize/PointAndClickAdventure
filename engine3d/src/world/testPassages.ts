@@ -22,16 +22,17 @@ import { createTravel } from "./travel.ts";
 import { createViewCamera, goalAt } from "./viewCamera.ts";
 
 export const HOF = "probe-hof", STUBE = "probe-stube";
-const GAME = path.join(ROOT, "e2e/fixtures/durchgaenge"), loaded = validateContent(readContent(path.join(GAME, "content")).files);
+const GAME = path.join(ROOT, "e2e/fixtures/durchgaenge"), files = () => readContent(path.join(GAME, "content")).files, loaded = validateContent(files());
 export const { content } = loaded, contentErrors = loaded.errors;
 const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 
-export type BaseFile = { frame: Room3D["frame"]; passages?: Record<string, object>; doors?: Record<string, object>; assets: { id: string; at: number[] }[]; walkers?: Record<string, object>; signals?: Record<string, object> };
-export function compose(edit: (hof: BaseFile, stube: BaseFile) => void = () => {}) {
+export type BaseFile = { frame: Room3D["frame"]; passages?: Record<string, object>; doors?: Record<string, object>; cameras: Record<string, object>; assets: { id: string; at: number[] }[]; walkers?: Record<string, object>; signals?: Record<string, object> };
+/** `scenes`: je Raum der Inhalt seiner szenen.json */
+export function compose(edit: (hof: BaseFile, stube: BaseFile) => void = () => {}, scenes: Readonly<Record<string, object>> = {}) {
   const { files, issues } = readWorld(GAME), of = (id: string) => files[`world3d/${id}/base.json`] as BaseFile;
   assert.deepEqual(issues, []);
   edit(of(HOF), of(STUBE));
-  const composed = composeRooms(files);
+  const composed = composeRooms({ ...files, ...Object.fromEntries(Object.entries(scenes).map(([id, own]) => [`world3d/${id}/szenen.json`, { schemaVersion: 1, ...own }])) });
   return { issues: composed.issues, worlds: new Map([...composed.rooms].map(([id, r]) => [id, r.room])) };
 }
 
@@ -42,16 +43,27 @@ function box(id: string): LoadedAsset {
   return { root, node: (name) => (name === hotspot ? node : undefined), clips: [] };
 }
 
-/** Welt, Figur und Raumwechsel wie in startGame.ts, ohne Bild. `ready`: Räume, die schon vorgewärmt sind */
-export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF, STUBE], edit }: { ready?: string[]; edit?: Parameters<typeof compose>[0] } = {}) {
+type Play = { /** Räume, die schon vorgewärmt sind */ ready?: string[]; edit?: Parameters<typeof compose>[0]; scenes?: Parameters<typeof compose>[1]; /** Weitere Dateien des Inhalts, Pfad ab `content/`, SVG als Text */ more?: Readonly<Record<string, object | string>> };
+/** Inhalt des Testspiels mit weiteren Dateien */
+function contentWith(more: NonNullable<Play["more"]>) {
+  const { content: wider, errors } = validateContent({ ...files(), ...Object.fromEntries(Object.entries(more).map(([at, file]) => [`content/${at}`, typeof file === "string" ? file : { schemaVersion: 1, ...file }])) });
+  assert.deepEqual(errors, []);
+  return wider;
+}
+
+/** Welt, Figur und Raumwechsel wie in startGame.ts, ohne Bild */
+export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF, STUBE], edit, scenes, more }: Play = {}) {
   noCanvas(t);
-  const { worlds } = compose(edit), { startRoom, startSpawn } = content.game!, host = createRuntimeHost(createRuntime(content, { room: startRoom, spawn: startSpawn })), { runtime } = host;
+  const composed = compose(edit, scenes), content = more ? contentWith(more) : loaded.content;
+  assert.deepEqual(composed.issues, []);
+  const { worlds } = composed, { startRoom, startSpawn } = content.game!, host = createRuntimeHost(createRuntime(content, { room: startRoom, spawn: startSpawn })), { runtime } = host;
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera), events = createEventBus<SceneEvents>(), assets = new Map([...worlds.values()].flatMap((w) => w.assets.map((a) => [a.id, box(a.id)])));
   const stage = createStage({ scene: new Scene(), content, worlds, assets, onHit: () => undefined });
   const actors = createActors({ host, stage, events, assets, players: ["lio"], figures: new Map(), nightLook: NIGHT, camera });
   const look = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0 } as ViewState, log: string[] = [];
   const travel = createTravel({ host, stage, actors, camera, view, events, ready: (room) => ready.includes(room), look });
   let shown = startRoom;
+  stage.marks.onChange(() => { stage.sync(runtime.state); actors.refresh(); });
   runtime.events.on("roomEntered", ({ room }) => { if (room !== shown) { const from = shown; shown = room; travel.start(from, room); } });
   events.on("transit", ({ phase, from, to, passage }) => log.push(`${phase} ${from} ${to} ${passage?.how ?? "tuer"}`));
   stage.setActive(startRoom); stage.show([startRoom]); stage.sync(runtime.state, { snap: true }); actors.reset(startRoom, { player: true }); actors.refresh();

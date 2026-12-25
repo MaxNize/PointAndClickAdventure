@@ -124,7 +124,9 @@ Alle Lampen dieser Tabelle außer `fensterschein` und `abendrot` sind `bakedOnly
 
 **Zwei Tageszeiten im Zimmer** (Hauptspiel, Flag `tag.abend`): Der Raum hat eine Lichtdatei, beide Stände sind Schichten darin. Das Grundlicht (`baked.ambient`) ist das des dunkleren Stands und gilt immer. Alles, was die Dämmerung heller macht, liegt in der Schicht `tag`, Mond und Nachthimmel in `abend`, die Lampe in `lampe`. `mond` hängt mit `with` an `sonne`: gleiche Richtung, gleicher Schattenplatz. Geschaltet wird in `licht.json` über die Raumteile `tag` und `abend`, zusammen mit der Aussicht im Fenster (`part:aussicht-tag`, `part:aussicht-abend`).
 
-- **Die Lampe steht als Licht vor dem Nachttisch,** nicht in ihrem Schirm, sonst meldet das Backen `bake.lamp-in-wall`. `lampenhof` trägt ihren Schein weiter in den Raum. Zu stark, und die Insel verschwindet.
+- **Die Lampe steht als Licht vor dem Nachttisch,** nicht in ihrem Schirm, sonst meldet das Backen `bake.lamp-in-wall`. `lampenhof` trägt ihren Schein über die Kopfhäupter hinweg weiter in den Raum. Zu stark, und die Insel verschwindet.
+- **Zwei Abpraller der Lampe gehören dazu:** `wandschein` kommt vom hellen Getäfel und Putz neben ihr und macht Reginas Bett lesbar, das sonst ganz im Schatten seines Kopfhaupts läge. `teppichschein` kommt vom Teppich und zeichnet Koffer und Box.
+- **Die Lampe lässt sich löschen:** Das Flag `zimmer.lampe-aus` blendet über `lampe.json` Schirm, Flamme und alle Lichter der Schicht `lampe` aus. Danach bleiben Mond und Nachthimmel. Eine neue Lampe der Schicht braucht dort ihren eigenen Eintrag, sonst leuchtet sie weiter.
 - **Die Aussicht endet bei z −46.** Die Kamera reicht 60 m weit, dahinter wird abgeschnitten.
 
 ## Lampenplätze

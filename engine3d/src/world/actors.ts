@@ -103,7 +103,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     if (room) {
       const { who, known } = body;
       if (who && known) entry.meet = (snap) => known.set(fixed ?? stageOf(who, state), { snap });
-      entry.dress = () => { const now = actorState(state); model.setClips({ idle: actorClip(room.world, id, "idle", now), talk: actorClip(room.world, id, "talk", now) }); };
+      entry.dress = () => { const now = actorState(state, stage.marks.names); model.setClips({ idle: actorClip(room.world, id, "idle", now), talk: actorClip(room.world, id, "talk", now) }); };
       const target = targetBody(new CylinderGeometry(model.width / 2 + TARGET_PADDING, model.width / 2 + TARGET_PADDING, model.height + 0.05, 12), id);
       target.position.y = model.height / 2;
       model.root.add(target);

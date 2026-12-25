@@ -1,5 +1,6 @@
 // Dialogkamera: Schnitt auf den Sprecher, bei der Auswahl auf Lio, am Ende zurück auf die Folgekamera. Stehen die beiden
 // nicht auf ihren Plätzen (nach dem Theaterstück sitzt Lio im Parkett) oder fehlt die Ansicht, bleibt die Folgekamera.
+// Hat das Gespräch eine eigene Szene (szenen.json), führt sie die Kamera allein. Lios Blick bleibt hier.
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import type { WorldContext } from "../../world/context.ts";
 import type { Claim, Desk } from "./desk.ts";
@@ -7,9 +8,12 @@ import { inPlace, nodeShotName, PLAYER_SPEAKER, shotAt, shotName, speakerOf, tal
 
 export function createDialogCamera({ host, stage, actor }: WorldContext, desk: Desk) {
   const { state } = host.runtime;
-  let claim: Claim | undefined, speaker: string | undefined, shown = "", since = 0;
+  let claim: Claim | undefined, speaker: string | undefined, shown = "", time = 0;
 
   const talkNow = () => talksOf(stage.active.def).find((t) => t.dialog === state.dialog?.dialog);
+  /** Szene des Gesprächs, gesucht wie in scenes/turns.ts */
+  const staged = () => stage.worlds.get(state.room)?.scenes?.[state.dialog!.dialog]?.on === "dialog";
+  const release = () => { claim?.release(0); claim = undefined; };
   /** Gesicht einer Figur, auf der Höhe, auf die ihre Ansicht zielt */
   const faceOf = (id: string) => {
     const { frame, world } = stage.active, camera = world.cameras[shotName(state.dialog!.dialog, id)];
@@ -33,23 +37,22 @@ export function createDialogCamera({ host, stage, actor }: WorldContext, desk: D
 
   return {
     update(dt: number) {
-      since += dt;
+      time += dt;
       const name = wanted();
       if (name === undefined) {
-        claim?.release(0);
-        claim = undefined;
+        release();
         shown = "";
         if (!state.dialog) speaker = undefined;
         return;
       }
       if (name === shown) return;
-      const { frame, world } = stage.active, camera = world.cameras[name]!;
+      const { frame, world } = stage.active, camera = world.cameras[name]!, cut = time; // jeder Schnitt zählt für sich: Unter einer Szene läuft sein Bild noch aus
       shown = name;
-      since = 0;
       // Bei der Auswahl wendet sich Lio wieder dem zu, der angesprochen ist, auch wenn zuletzt ein Dritter sprach.
       if (!state.speech) actor(PLAYER)!.lookAt(faceOf(talkNow()!.partner));
+      if (staged()) return release();
       claim ??= desk.claim("dialog", 10);
-      claim.cut(() => shotAt(frame, camera, since));
+      claim.cut(() => shotAt(frame, camera, time - cut));
     },
     /** Eine Türfahrt hat das Pult geräumt. */
     reset() { claim = undefined; speaker = undefined; shown = ""; },

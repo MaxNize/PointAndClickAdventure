@@ -72,3 +72,44 @@ test("FA-E-38: ein ersetzter Befehl meldet nichts, skip unterwegs ändert nichts
   run(6);
   assert.equal(started.length, 1);
 });
+
+test("FA-E-41: ein langes Bild und viele kurze ergeben denselben Spielstand", () => {
+  const play = (steps: number, ms: number) => {
+    const host = createRuntimeHost(newRuntime()), { runtime } = host;
+    runtime.dispatch({ type: "interact", target: "hotspot-spender", verb: "use" });
+    for (let i = 0; i < steps; i++) host.frame(ms);
+    const { player, flags, inventory, speech } = runtime.state;
+    assert.ok(Math.abs(host.clock - steps * ms) < 1e-6);
+    return { x: player.x.toFixed(3), y: player.y.toFixed(3), flags: [...flags], inventory: [...inventory], speech: speech?.text };
+  };
+  for (const sec of [2, 5]) assert.deepEqual(play(1, sec * 1000), play(sec * 60, 1000 / 60));
+});
+
+test("FA-E-41: die Uhr zählt nur Zeit, die der Kern bekommt, und hält mitten in einem langen Bild an", () => {
+  const host = createRuntimeHost(newRuntime()), { runtime } = host;
+  host.frame(16);
+  assert.equal(host.clock, 16);
+  const release = host.hold("menü");
+  host.frame(3000);
+  assert.equal(host.clock, 16);
+  release();
+  let began = -1;
+  runtime.events.on("flagChanged", () => { began = host.clock; host.hold("transit"); });
+  runtime.runEffects([{ type: "wait", ms: 1000 }, { type: "setFlag", flag: "probe" }, { type: "wait", ms: 1000 }, { type: "setFlag", flag: "danach" }]);
+  host.frame(60_000);
+  assert.ok(began >= 1016 && began <= 1016 + 50, `${began}`);
+  assert.deepEqual([host.clock, runtime.state.flags.has("danach")], [began, false], "der Rest des Bildes verfällt");
+});
+
+test("FA-E-41: nach dem Spielende steht die Uhr", () => {
+  const host = createRuntimeHost(newRuntime());
+  host.runtime.runEffects([{ type: "wait", ms: 100 }, { type: "endGame" }]);
+  host.frame(2000);
+  assert.equal(host.clock, 100);
+});
+
+test("FA-E-41: nach zehn Minuten Pause bekommt der Kern höchstens 10 s, in Stücken von 50 ms", () => {
+  const core = newRuntime(), pieces: number[] = [], { tick } = core, host = createRuntimeHost(Object.assign(core, { tick(ms: number) { pieces.push(ms); tick(ms); } }));
+  host.frame(600_000);
+  assert.deepEqual([host.clock, pieces.length, Math.max(...pieces)], [10_000, 200, 50]);
+});

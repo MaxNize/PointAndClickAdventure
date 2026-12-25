@@ -10,6 +10,7 @@ import type { Furnishings } from "./furnish.ts";
 import { buildRoom, type BuiltRoom } from "./roomBuild.ts";
 import { visibleParts } from "./roomChecks.ts";
 import { createRoomFrame } from "./roomFrame.ts";
+import { createSceneFlags } from "./sceneFlags.ts";
 import { createSeats, type SeatKind } from "./seats.ts";
 import { standardView } from "./standardView.ts";
 import type { LightGroup, RoomPlan, Stage, StageOptions, StageRoom } from "./stageTypes.ts";
@@ -30,7 +31,7 @@ function plansOf({ worlds, content }: Pick<StageOptions, "worlds" | "content">):
 }
 
 export function createStage({ scene, content, worlds, assets: loaded, rooms: first = [...worlds.keys()], looks = new Map(), bakedRoom, onHit }: StageOptions): Stage {
-  const plans = plansOf({ worlds, content }), built = new Map<string, BuiltRoom>(), rooms = new Map<string, StageRoom>(), lamps = new Group(), seats = createSeats();
+  const plans = plansOf({ worlds, content }), built = new Map<string, BuiltRoom>(), rooms = new Map<string, StageRoom>(), lamps = new Group(), seats = createSeats(), marks = createSceneFlags();
   const between = createBetween(content, worlds, { shared: seats.take(SHARED, "free"), doors: seats.take(DOORS, "free") });
   // Vor jedem Zeichnen, auch für Aufnahmen und Schatten: Sonst rechnet three die Matrizen nur für das, was in der Szene steht.
   scene.onBeforeRender = () => lamps.updateMatrixWorld();
@@ -69,7 +70,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
     }
   };
   return {
-    scene, lamps, worlds, rooms, room, plan, add, seat, seats,
+    scene, lamps, worlds, rooms, room, plan, add, seat, seats, marks,
     setLights: (group, lights) => seat(group).setLights(lights), prepare: (root, group) => seat(group).prepare(root),
     library: (group) => seat(group).library, lights: (group) => seat(group).lights,
     get active() { return active; },
@@ -89,7 +90,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
     },
     setDoor: between.setDoor,
     sync(state, { snap = false, arrive = false, room: only } = {}) {
-      const now = actorState(state);
+      const now = actorState(state, marks.names);
       for (const { room: r, greys } of built.values()) {
         if (only !== undefined && r.id !== only) continue;
         r.drives.sync(now, { snap }); r.walkers.sync(r.drives.walks, { snap, arrive });

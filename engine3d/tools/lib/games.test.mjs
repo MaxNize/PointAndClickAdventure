@@ -16,7 +16,7 @@ test("FA-E-39: ohne Angabe läuft die Demo, GAME wählt ein anderes Spiel, ein u
 
 test("FA-E-39: CONTENT_DIR und WORLD_DIR gehen vor, jede für sich", () => {
   const game = gameNamed("hauptspiel"), { content, world } = game;
-  delete game.extras;
+  delete game.extras; delete game.blocks;
   assert.deepEqual(gameOf({ GAME: "hauptspiel", CONTENT_DIR: "probe/content" }), { ...game, content: "probe/content", world });
   assert.deepEqual(gameOf({ GAME: "hauptspiel", WORLD_DIR: "probe/world3d" }), { ...game, content, world: "probe/world3d" });
 });

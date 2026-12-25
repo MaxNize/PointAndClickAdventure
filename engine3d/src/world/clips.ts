@@ -35,10 +35,10 @@ export function createClipClock(mode: ClipMode, duration: number): ClipClock {
 
 /**
  * Spielstand für `when` unter `actors`: Während einer Zwischensequenz gilt zusätzlich das Flag `szene.<id>`. So spielt Kolben
- * nur im Stück mit großen Gesten, nicht im Parkett vor offenem Vorhang.
+ * nur im Stück mit großen Gesten, nicht im Parkett vor offenem Vorhang. `marks`: erreichte Marken der Szene (sceneFlags.ts)
  */
-export const actorState = ({ flags, inventory, cutscenes }: WorldState & { cutscenes: readonly string[] }): WorldState =>
-  ({ inventory, flags: new Set([...flags, ...cutscenes.map((id) => `szene.${id}`)]) });
+export const actorState = ({ flags, inventory, cutscenes }: WorldState & { cutscenes: readonly string[] }, marks: Iterable<string> = []): WorldState =>
+  ({ inventory, flags: new Set([...flags, ...cutscenes.map((id) => `szene.${id}`), ...marks]) });
 
 /** Clip, den eine Figur in diesem Raum statt `idle` oder `talk` zeigt. Der erste Eintrag mit erfüllter Bedingung gilt. */
 export const actorClip = (room: Pick<Room3D, "actors">, actor: string, activity: "idle" | "talk", state: WorldState): string | undefined =>
