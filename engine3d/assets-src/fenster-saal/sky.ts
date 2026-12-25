@@ -5,12 +5,12 @@ import type { V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { bend, clamp, heightAt, HORIZON, mix, Painting, rgb, scaleAt, SKY, SUN, type Tone } from "./painting.ts";
 
-/** Meter über dem Horizont → Farbe. Bei der Dämmerung liegt der Horizont bei `SETTING`. */
+/** Meter über dem Horizont → Farbe. In der Dämmerung liegt der Horizont bei `SETTING`. */
 const STOPS: readonly (readonly [number, number])[] = [[-14, 0xffdc9c], [0, 0xffcf8a], [1, 0xf4a662], [2.8, 0xd87450], [5.2, 0xb0504a], [7.6, 0x904650], [11.5, 0x643858], [16, 0x443062], [19.5, 0x362c5e], [24, 0x3a2656], [33, 0x2a2048], [50, 0x0e1230]];
 /** Ab hier sieht die Standardkamera in keinem Stand mehr hin, nur wer tief steht und nach oben blickt */
 export const ABOVE = 19.5;
 const CLOUD = 0x7a3a4a, CIRRUS = 0x96506a, LIT = 0xffc888, GLOW = 0xfff0c0, STAR = [15, 30] as const;
-/** So weit sinkt die Bahn vom Beginn der Prüfung bis zur Dämmerung (`himmel-sinkt` in licht.json) */
+/** So weit liegt die Bahn in der Dämmerung unter ihrer Ruhelage. Zu Beginn der Prüfung steht sie darüber (`…-sinkt…` in licht.json). */
 export const SETTING = 6.6;
 const BASE = heightAt(HORIZON, SKY), SUN_AT = [SUN[0] * scaleAt(SKY), heightAt(SUN[1], SKY)] as const;
 
