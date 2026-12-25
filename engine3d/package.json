@@ -40,6 +40,7 @@
     "e2e:figuren": "node e2e/figures.mjs",
     "e2e:figurenraum": "node e2e/figurenraum.mjs",
     "e2e:schatten": "node e2e/shadows.mjs",
+    "e2e:verlust": "node e2e/lost.mjs",
     "e2e:laden": "node e2e/loading.mjs",
     "e2e:oberflaeche": "node e2e/surface.mjs"
   },

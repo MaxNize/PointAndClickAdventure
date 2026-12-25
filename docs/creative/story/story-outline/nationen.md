@@ -65,6 +65,8 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete.
 *(Fabian, Weltlore 7, beantwortet NA-07)*
 
 - Die Regierung hat die Akademie gegründet.
+- **Zeichen der Akademie:** ein Kreis im Dreieck. *(Benedict, 2026-12-25)*
+- **Korridor:** An der Wand hängt eine Ahnenreihe. *(Benedict, 2026-12-25)*
 - **Nach außen:** Sie bringt Menschen Alchemie bei.
 - **In Wahrheit:** Sie sucht nach Talenten, die beim Beten keine Seele verlieren. Bisher vergebens.
 - **Arme Schüler:** Jedes Jahr nimmt sie ein paar arme Kinder auf und wirbt damit, dass es jeder schaffen kann. Verschwindet eines, fragt niemand nach. Beispiel: [Venia Argilla](../../figuren/venia-argilla-armes-maedchen/venia-argilla-armes-maedchen.md) (armes Mädchen) *(Fabian, aus einem KI-Vorschlag, 2026-12-22, beantwortet NA-08)*.
