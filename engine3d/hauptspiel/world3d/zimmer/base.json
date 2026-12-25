@@ -20,15 +20,7 @@
     { "id": "zimmer-huelle", "at": [ 0, 0 ] },
     { "id": "tuer-zimmer", "at": [ 144, 0 ] },
     { "id": "bett-links", "at": [ 474, 100 ] },
-    {
-      "id": "bett-rechts",
-      "at": [ 1026, 100 ],
-      "grey": [
-        { "box": [ 1.7, 0.45, 0.95 ], "at": [ 0, 0.225, 0 ], "color": "#8a6f66" },
-        { "box": [ 0.08, 0.68, 0.95 ], "at": [ -0.81, 0.34, 0 ], "color": "#5a4238" },
-        { "box": [ 0.4, 0.12, 0.6 ], "at": [ -0.6, 0.51, 0 ], "color": "#c9b8a8" }
-      ]
-    },
+    { "id": "bett-rechts", "at": [ 1022, 100 ] },
     { "id": "nachttisch", "at": [ 684, 60 ] },
     { "id": "tischlampe", "at": [ 684, 60 ], "elevation": 0.52 },
     { "id": "fenster-rund", "at": [ 792, 0 ], "elevation": 1 },
@@ -43,12 +35,7 @@
       "elevation": 0.45,
       "grey": [ { "box": [ 0.26, 0.16, 0.2 ], "at": [ 0, 0.08, 0 ], "color": "#5a4238" } ]
     },
-    {
-      "id": "koffer",
-      "at": [ 1070, 550 ],
-      "rotationY": -20,
-      "grey": [ { "box": [ 0.75, 0.5, 0.26 ], "at": [ 0, 0.25, 0 ], "color": "#5a4238" } ]
-    },
+    { "id": "koffer", "at": [ 1070, 550 ], "rotationY": -20 },
     {
       "id": "box-der-mutter",
       "at": [ 958, 232 ],
