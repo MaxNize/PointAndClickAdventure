@@ -1,6 +1,7 @@
 // Eine Figur in ihren Fassungen: die normale, dazu freiwillig eine feine mit mehr Dreiecken (docs/vertrag/figur.md). Jede besteht
 // dieselben Regeln, und beide passen zusammen.
 import { overLimit } from "../../assets-src/kit/figur/limits.ts";
+import { inFine } from "../../assets-src/kit/import/fine.ts";
 import { loadFigure, trianglesOf } from "./figure.ts";
 import { pairErrors } from "./figurePair.ts";
 import type { Report } from "./figureFindings.ts";
@@ -9,8 +10,7 @@ import { checkFigure, measureFigure, type Options } from "./figureRules.ts";
 export type Versions = { normal: Uint8Array; fine?: Uint8Array | undefined };
 type Rest = [spec: Parameters<typeof measureFigure>[1], animations: Parameters<typeof measureFigure>[2], options?: Omit<Options, "detail">];
 
-/** Der Code bleibt vorn, daran erkennt der Figurenraum die Meldung. */
-const named = (list: readonly string[]) => list.map((text) => text.replace(/^(figure\.[a-z-]+: )?/, "$1feine Fassung: "));
+const named = (list: readonly string[]) => list.map(inFine);
 
 /**
  * Gibt es nur die normale Fassung, gelten für sie die Regeln aus figureRules.ts, mehr nicht. Eine Ausnahme in anpassung.json gilt für

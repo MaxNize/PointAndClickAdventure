@@ -9,7 +9,7 @@ import { remembered } from "./remember.mjs";
 import { figureFiles } from "./steps/figuren.mjs";
 
 /** Code der Prüfung, der Dateien lesen kann. Grenzen und Regeln stehen als Text im Code, das Übrige kommt aus `figureFiles` oder läuft nur von Hand. */
-const READERS = ["assets-src/kit/import/delivery.ts", "tools/check/cloth.ts", "tools/check/figureRules.ts", "tools/check/silhouette.ts", "tools/check/skirt.ts", "tools/check/steps/figuren.mjs", "tools/check/stockFiles.mjs", "tools/check/train.ts", "tools/figuren/stale.ts",
+const READERS = ["assets-src/kit/import/delivery.ts", "tools/check/cloth.ts", "tools/check/figureRules.ts", "tools/check/silhouette.ts", "tools/check/skirt.ts", "tools/check/steps/figuren.mjs", "tools/check/stockFiles.mjs", "tools/check/train.ts", "tools/figuren/indexFile.ts",
   "tools/check/remember.mjs", "tools/lib/alias.mjs", "tools/lib/games.mjs", "tools/lib/sources.mjs", "tools/lib/store.mjs", "tools/lib/watchReads.mjs"].sort();
 const STEP = path.join(import.meta.dirname, "steps/figuren.mjs");
 
