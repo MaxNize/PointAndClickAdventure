@@ -23,7 +23,6 @@ Die Sequenz heißt im Inhalt `box-geben` und dauert mindestens 9 Sekunden. Die K
     "box-geben": {
       "on": "cutscene",
       "ui": false,
-      "back": 3.5,
       "marks": { "satz": { "when": { "says": "cura-lana-adoptivmutter" } } },
       "shots": [
         { "path": [
@@ -52,7 +51,7 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 | `look` | `exposure` (Helligkeit, 1 ist normal) und `letterbox` (Balken, 0 keine, 1,44 ist Kinoformat), je eine [Kurve](#kurven) |
 | `plays` | [Bausteine](#bausteine): Schrift, Tür, Figur, eigener Code |
 | `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben |
-| `back` | Sekunden zurück zur normalen Kamera, Vorgabe 2, `0` schneidet. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen |
+| `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen |
 
 ## Einstellungen
 
@@ -115,5 +114,3 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 | Eine Figur endet höchstens 10 cm neben einem Platz, an dem der Spielkern sie haben kann. Das gilt nicht, wenn sie weg ist oder der Raum wechselt | `scene.end-jump` |
 | Bausteine und Kurven sind angemeldet, Werte im Bereich | `scene.block-unknown`, `scene.curve-unknown`, `scene.curve-range` |
 | Der Gegenstand einer Übergabe steht nicht unter `assets` | `scene.give-twice` |
-
-**Bei `scene.jerky` nach der Szene:** Die Vorgabe `back` von 2 s reicht nur, wenn die Kamera etwa 1,3 m von der normalen Ansicht entfernt ist. Für 4 m braucht sie 3,5 s.

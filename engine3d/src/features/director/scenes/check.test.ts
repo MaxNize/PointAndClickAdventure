@@ -92,6 +92,7 @@ test("FA-E-41: scene.block-unknown, scene.curve-unknown und scene.curve-range", 
 test("FA-E-41: scene.jerky für Einstellung, Übergang, Rückfahrt und zwei Schnitte", () => {
   only(check(gruss({ shots: [{ how: "schnitt", path: [p(0, 2.2, 5.4), p(1, 2.6, 5)] }] })), "scene.jerky", "scenes.gruss.shots[0]", /ruckt bei \d\.\d s: .* erlaubt sind/);
   only(check(gruss({ shots: [near, { after: 2, sec: 0.8, path: "standard" }] })), "scene.jerky", "scenes.gruss.shots[1]");
+  assert.deepEqual(check({ scenes: { gruss: { on: "cutscene", shots: [near] } } }), [], "ohne „back“ rechnet die Engine die Dauer");
   only(check(gruss({ shots: [near], back: 0.5 })), "scene.jerky", "scenes.gruss.back", /Beschleunigung .* m\/s², erlaubt sind 2\./);
   only(check(gruss({ shots: [{ how: "schnitt", path: "nah" }, { after: 0.5, how: "schnitt", path: [p(0, 2, 5.5)] }] })), "scene.jerky", "scenes.gruss.shots[1]", /0\.5 s nach dem vorigen/);
   // Der Schnitt selbst zählt nicht, und vor einem Raumwechsel fährt nichts zurück.

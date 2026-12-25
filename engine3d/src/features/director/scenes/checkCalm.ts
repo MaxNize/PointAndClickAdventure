@@ -1,17 +1,15 @@
 // Prüft, ob die Kamera einer Szene ruhig bleibt (FA-E-41): jede Einstellung, jeder Übergang und die Rückfahrt, auch wenn jemand
 // schnell weiterklickt. Die Grenzen gelten für jede Kamerafahrt und werden nicht gelockert.
-import { MathUtils } from "three";
 import type { Issue } from "../../../world/issues.ts";
 import type { Room3D } from "../../../world/schema.ts";
-import { BACK_SEC, type Scene } from "../../../world/sceneSchema.ts";
+import type { Scene } from "../../../world/sceneSchema.ts";
 import { standardView } from "../../../world/standardView.ts";
-import type { V3 } from "../track.ts";
-import { calmOf, type Calm } from "./calm.ts";
+import { backAt, backSec } from "./back.ts";
+import { calmOf, LIMITS, type Calm } from "./calm.ts";
 import { markTime, shotStarts, timeOf, type Flow } from "./flow.ts";
 import { createGlide, poseOf, viewOf, type View } from "./glide.ts";
 import { compileShot, lengthOf } from "./track.ts";
 
-export const LIMITS = { pull: 2, pan: 12, tilt: 6, twist: 12 } as const;
 const UNITS = { pull: ["Beschleunigung", "m/s²"], pan: ["Schwenk", "°/s"], tilt: ["Neigen", "°/s"], twist: ["Drehbeschleunigung", "°/s²"] } as const;
 /** So viele Sekunden liegen in der Prüfung zwischen zwei Auslösern, wenn der Spieler das Tempo bestimmt */
 const PACES = [0.3, 1, 3, 8, 20], SETTLE = 12, CUTS_APART = 1, EPS = 1e-6;
@@ -46,12 +44,11 @@ type Found = { path: string; message: string };
 const say = (path: string, { of, t, value }: ReturnType<typeof worst>[number], hint: string): Found =>
   ({ path, message: `die Kamera ruckt bei ${t.toFixed(1)} s: ${UNITS[of][0]} ${value.toFixed(1)} ${UNITS[of][1]}, erlaubt sind ${LIMITS[of]}. ${hint}` });
 
-/** Rückfahrt zur Folgekamera, dieselbe Rechnung wie am Pult: Ort und Ziel laufen mit smoothstep zurück. */
-function checkBack({ back = BACK_SEC }: Scene, from: View, home: View): Found[] {
+/** Rückfahrt zur Folgekamera */
+function checkBack({ back }: Scene, from: View, home: View): Found[] {
   if (back === "stay" || back === 0) return [];
-  const a = poseOf(from), b = poseOf(home), mix = (p: V3, q: V3, k: number) => p.map((v, c) => MathUtils.lerp(v, q[c]!, k)) as unknown as V3;
-  const calm = calmOf((t) => { const k = MathUtils.smoothstep(t, 0, back); return { position: mix(a.position, b.position, k), target: mix(a.target, b.target, k) }; }, 0, back, 0.05);
-  return worst(calm).map((w) => say("back", w, "„back“ größer wählen oder mit 0 schneiden"));
+  const sec = back ?? backSec(from, home), calm = calmOf(backAt(from, home, sec), 0, sec, 0.05);
+  return worst(calm).map((w) => say("back", w, "„back“ weglassen, größer wählen oder mit 0 schneiden"));
 }
 
 const checkCuts = (cuts: readonly Live[]): Found[] => cuts.slice(1).flatMap(({ i, start }, n) => {

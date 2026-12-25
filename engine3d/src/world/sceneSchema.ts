@@ -64,7 +64,7 @@ export const scene = strict({
   plays: z.array(play).optional(),
   /** false: Knöpfe und Inventar weg, Sprechblasen bleiben */
   ui: z.boolean().optional(),
-  /** Sekunden zurück zur Folgekamera, Vorgabe 2, 0 schneidet. `stay`: Endet damit das Spiel, bleibt das letzte Bild. */
+  /** Sekunden zurück zur Folgekamera, 0 schneidet. Ohne Angabe rechnet die Engine die Dauer. `stay`: Endet damit das Spiel, bleibt das letzte Bild. */
   back: z.union([sec, z.literal("stay")], { error: "erwartet Sekunden oder „stay“" }).optional(),
 });
 
@@ -84,7 +84,7 @@ export type Play = NonNullable<Scene["plays"]>[number];
 export type PlayOf<T extends Play["do"]> = Extract<Play, { do: T }>;
 export type Give = z.infer<typeof give>;
 
-/** Rückfahrt ohne Angabe (s) */
+/** Kürzeste Rückfahrt ohne Angabe (s), die wirkliche Dauer rechnet features/director/scenes/back.ts */
 export const BACK_SEC = 2;
 /** Marke einer Kurve oder die ihres Bausteins, dazu die Punkte */
 export const curveAt = (curve: Curve, mark?: string): { mark: string | undefined; keys: readonly (readonly [number, number])[] } => (Array.isArray(curve) ? { mark, keys: curve } : curve);
