@@ -5,7 +5,8 @@ import { findPath } from "@engine/core/pathfinding/findPath.ts";
 import type { ActorView } from "./actors.ts";
 import { yawTo } from "./follow.ts";
 import type { StageRoom } from "./stage.ts";
-import { floorPath, WALK_SPEED } from "./transitPath.ts";
+import { WALK_SPEED } from "./rideWalk.ts";
+import { floorPath } from "./transitPath.ts";
 
 /** Weg der Figur bis vor die Tür. Aus einem Gespräch heraus („Bringen Sie mich zur Bühne!“) kann sie überall im Raum stehen. */
 export function approach({ def, world, frame }: StageRoom, asset: string, position: Vector3): Vector3[] {
