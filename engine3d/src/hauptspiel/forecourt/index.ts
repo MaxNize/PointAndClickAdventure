@@ -15,6 +15,7 @@ import { FAR, PATH_Z, SUN } from "./plan.ts";
 import { createShade } from "./shade.ts";
 import { distance } from "./distance.ts";
 import { faceMap, stone } from "./incendium.ts";
+import { createSpires } from "./spires.ts";
 import { dome, terrain } from "./shapes.ts";
 import { crumbMap } from "./soil/crumb.ts";
 import { createSoil } from "./soil/node.ts";
@@ -54,7 +55,8 @@ function tidy({ group, targets }: StageRoom) {
 function build(ctx: WorldContext): Forecourt {
   const { camera, stage } = ctx, room = stage.room(ROOM), clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade();
   const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap() }, soil = createSoil(air, maps);
-  const material = landMaterial(air, shade, soil, maps.face), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome(), wayside(), distance()].map((g) => new Mesh(g, material)), sky = meshes[3]!;
+  const material = landMaterial(air, shade, soil, maps.face), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome(), wayside(), distance()].map((g) => new Mesh(g, material)), sky = meshes[3]!, spires = createSpires(material);
+  meshes.push(spires.mesh);
   const light = lamps(ctx), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
   let time = 0, far = NEAR_FAR;
   sky.frustumCulled = false;
@@ -96,6 +98,7 @@ function build(ctx: WorldContext): Forecourt {
       air.eye.value.copy(camera.position);
       sky.position.copy(camera.position);
       grass.update(camera);
+      spires.look(camera, scene.ember);
     },
     reset() { reach(); },
     dispose() {

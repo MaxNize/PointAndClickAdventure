@@ -32,7 +32,7 @@ export function landMaterial(air: Air, shade: Shade, soil: Soil, face: Texture):
       const mist = smoothstep(17, -3, place.y).mul(0.5).mul(awake);
       result.assign(air.haze(as<V3>(mix(rock.add(fire), air.glow(as<V3>(vec3(way.x, 0.012, way.z).normalize()), 0.2), mist)), place, 0.3));
     }).ElseIf(look.x.greaterThan(0.05), () => {
-      const fog = mix(1, look.y, air.ember), flat = air.glow(as<V3>(vec3(way.x, 0.012, way.z).normalize()), 0.15), crown = saturate(normalWorld.y).mul(0.4).add(0.75);
+      const fog = look.y, flat = air.glow(as<V3>(vec3(way.x, 0.012, way.z).normalize()), 0.15), crown = saturate(normalWorld.y).mul(0.4).add(0.75);
       result.assign(air.haze(as<V3>(mix(color.mul(crown).add(air.amber.mul(pow(toward, 6)).mul(0.05)), flat, fog.mul(0.95))), place, as<F>(fog.mul(0.65).add(0.35))));
     }).Else(() => {
       const n = as<V3>(normalWorld), rim = pow(saturate(n.dot(way).add(1)), 3).mul(pow(toward, 3)), sunny = saturate(n.dot(air.sun)).mul(light.mul(0.8).add(0.2));

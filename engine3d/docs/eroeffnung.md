@@ -133,6 +133,6 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 
 **Incendium** (`incendium.ts`): Körper aus Bruchebenen und schrägen Schichten, darauf eine Karte der Vorderseite mit den Rissen (`CRACKS`). Kein Riss schließt eine Zelle, sonst wirkt der Stein wie ein Panzer. Nichts daran bewegt sich.
 
-**Ferne** (`distance.ts`): vier Höhenzüge, Bäume, Hecken, Pilgerstadt mit Mauer und Tor. **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft sie. Nur die Spitzen der Stadt sind höher: Sie treten mit der Glut (`marks.ember`) aus dem Dunst.
+**Ferne** (`distance.ts`): vier Höhenzüge, Bäume, Hecken, Pilgerstadt mit Mauer und Tor. **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft sie. Nur die Spitzen der Stadt sind höher (`spires.ts`): Sie fehlen, bis das Incendium in der Fahrt einmal aus dem Bild war oder die Kamera springt.
 
 **Schatten** (`shade.ts`): ein Kasten von 17 × 6 m, der mit dem Gefährt läuft und am Ziel auch die Figuren erfasst.
