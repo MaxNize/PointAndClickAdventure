@@ -3,12 +3,13 @@
 import { MathUtils, Quaternion, Vector3, type Object3D } from "three/webgpu";
 import { setWorldQuaternion, solveTwoBone, swing } from "../../../../world/ik.ts";
 import { createFingers } from "./fingers.ts";
+import { createPlate } from "./plate.ts";
 
 /** Ort der Handfläche, Richtung vom Gegenstand weg und Richtung der Finger, alles in der Welt */
 export type Grip = { at: Vector3; out: Vector3; fingers: Vector3; /** Wie fest sich die Finger schließen, 0 bis 1 */ closed: number; /** Beide Hände tragen von unten, sonst umfasst ihn eine allein */ under?: boolean };
 /** Halbe Dicke der Hand (m): So weit liegt ihr Knochen über der Fläche, die sie berührt */
 const PALM = 0.014;
-const UP = new Vector3(0, 1, 0), goal = new Vector3(), pole = new Vector3(), was = new Quaternion(), turn = new Quaternion(), facing = new Quaternion(), axis = new Vector3();
+const UP = new Vector3(0, 1, 0), goal = new Vector3(), pole = new Vector3(), was = new Quaternion(), turn = new Quaternion(), facing = new Quaternion(), axis = new Vector3(), wrist = new Vector3();
 
 function createArm(root: Object3D, side: "l" | "r") {
   const [upper, lower, end] = ["upperarm", "forearm", "hand"].map((n) => root.getObjectByName(`${n}_${side}`)), tip = root.getObjectByName(`index_${side}_0`);
@@ -106,18 +107,23 @@ export function createBelt(root: Object3D) {
 
 /** Korb am Unterarm: Anteil vom Handgelenk zum Ellbogen, Dicke des Ärmels und Abstand nach außen (m) */
 const BASKET = { up: 0.34, sleeve: 0.036, out: 0.02 } as const;
-/** Was an `prop_l` hängt, rutscht auf den Unterarm, wie Curas Korb. Die Bewegungen halten ihn für hängende Arme gerade, streckt sie etwas von sich, läge er sonst auf der Seite. */
+/** Was an `prop_l` hängt, rutscht auf den Unterarm: Curas Korb hängt daran, Guttas Klemmbrett liegt darauf (plate.ts). Die Bewegungen halten einen Korb für hängende Arme gerade, streckt sie etwas von sich, läge er sonst auf der Seite. */
 export function createBasket(root: Object3D) {
-  const [prop, lower, end] = ["prop_l", "forearm_l", "hand_l"].map((n) => root.getObjectByName(n)), from = new Vector3(), at = new Vector3(), now = new Quaternion();
+  const [prop, lower, end] = ["prop_l", "forearm_l", "hand_l"].map((n) => root.getObjectByName(n)), from = new Vector3(), at = new Vector3(), now = new Quaternion(), place = new Quaternion(), plate = prop && createPlate(root, prop);
+  /** Senkrecht unter dem Unterarm */
+  const below = () => {
+    const yaw = Math.atan2(at.x - from.x, at.z - from.z);
+    at.lerp(from, BASKET.up).add(from.set(-Math.cos(yaw) * BASKET.out, BASKET.sleeve, Math.sin(yaw) * BASKET.out));
+    place.setFromAxisAngle(UP, yaw);
+  };
   return {
-    /** Hängt ihn senkrecht unter den Unterarm, mit `share` unter 1 geht er weich in die Bewegung der Figur über */
+    /** Mit `share` unter 1 geht er weich in die Bewegung der Figur über */
     hang(share: number) {
       if (!prop?.parent || !lower || !end || share <= 0) return;
       lower.getWorldPosition(from); end.getWorldPosition(at);
-      const yaw = Math.atan2(at.x - from.x, at.z - from.z);
-      at.lerp(from, BASKET.up).add(from.set(-Math.cos(yaw) * BASKET.out, BASKET.sleeve, Math.sin(yaw) * BASKET.out));
+      if (plate) plate.place(from, wrist.copy(at), at, place, share); else below();
       prop.position.lerp(prop.parent.worldToLocal(at), share);
-      setWorldQuaternion(prop, prop.getWorldQuaternion(now).slerp(turn.setFromAxisAngle(UP, yaw), share));
+      setWorldQuaternion(prop, prop.getWorldQuaternion(now).slerp(place, share));
     },
   };
 }

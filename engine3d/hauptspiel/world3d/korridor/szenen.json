@@ -31,6 +31,54 @@
         }
       ]
     },
+    "gutta-rezeptbuch": {
+      "on": "dialog",
+      "marks": {
+        "hin": { "when": { "says": "cognitio-gutta-professor" }, "after": 0.4 },
+        "eigenes": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [ 7.097, 1.72, 3.799 ], "target": [ 8.795, 1.24, 0.855 ], "fov": 26, "blur": 0.3 },
+            { "t": 14, "position": [ 7.322, 1.72, 3.409 ], "target": [ 8.795, 1.24, 0.855 ], "fov": 26, "blur": 0.3 }
+          ]
+        },
+        {
+          "mark": "eigenes", "sec": 4.4,
+          "path": [
+            { "t": 0, "position": [ 8.324, 1.95, 2.862 ], "target": [ 8.819, 1.28, 0.873 ], "fov": 26, "blur": 0.6 },
+            { "t": 12, "position": [ 8.365, 1.93, 2.697 ], "target": [ 8.819, 1.28, 0.873 ], "fov": 26, "blur": 0.6 }
+          ]
+        }
+      ],
+      "plays": [
+        { "do": "figure", "who": "player", "points": [ [ 9.09, 1.085 ] ], "go": [ [ 0, 60 ] ], "faces": "cognitio-gutta-professor" },
+        { "do": "figure", "who": "cognitio-gutta-professor", "points": [ [ 8.5, 0.625 ] ], "go": [ [ 0, 60 ] ], "faces": "player" }
+      ]
+    },
+    "buch-nehmen": {
+      "on": "cutscene",
+      "marks": { "fasst": 0.8 },
+      "shots": [
+        {
+          "sec": 1.8,
+          "path": [ { "t": 0, "position": [ 8.360, 1.94, 2.716 ], "target": [ 8.819, 1.28, 0.873 ], "fov": 26, "blur": 0.6 } ]
+        },
+        {
+          "after": 2.4, "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [ 7.44, 1.5, 1.2 ], "target": [ 9, 1.26, 1.06 ], "fov": 30, "blur": 0.5 },
+            { "t": 2.4, "position": [ 7.56, 1.49, 1.2 ], "target": [ 9, 1.26, 1.06 ], "fov": 30, "blur": 0.5 }
+          ]
+        }
+      ],
+      "plays": [
+        { "do": "figure", "who": "player", "points": [ [ 9.09, 1.085 ] ], "go": [ [ 0, 60 ] ], "faces": "cognitio-gutta-professor" },
+        { "do": "figure", "who": "cognitio-gutta-professor", "points": [ [ 8.5, 0.625 ] ], "go": [ [ 0, 60 ] ], "faces": "player", "clips": [ [ "notieren", 2, 4.8 ] ] }
+      ]
+    },
     "korridor-abend": {
       "on": "cutscene",
       "ui": false,
@@ -66,6 +114,13 @@
     }
   },
   "gives": {
+    "rezeptbuch": {
+      "asset": "rezeptbuch", "from": "cognitio-gutta-professor", "to": "player", "hands": "beide",
+      "held": { "not": { "flag": "rezeptbuch.erhalten" } },
+      "offers": { "flag": "szene.gutta-rezeptbuch.hin" },
+      "given": { "flag": "rezeptbuch.erhalten" },
+      "stowed": 6
+    },
     "splitter": {
       "asset": "splitter", "from": "player", "hands": "links",
       "held": { "all": [ { "flag": "szene.korridor-abend.holt" }, { "not": { "flag": "szene.korridor-abend.steckt" } } ] },
