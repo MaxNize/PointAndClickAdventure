@@ -4,6 +4,9 @@ import type { Delivery } from "../lieferung.ts";
 
 const VERDICT: Record<Delivery["verdict"], string> = { gruen: "Alles in Ordnung", gelb: "Geht, mit Hinweisen", rot: "So geht es noch nicht" };
 
+/** Bei einer ganzen Besetzung bleiben die grünen zu, sonst stünden die roten weit unten. */
+const FEW = 3;
+
 type Props = { deliveries: readonly Delivery[]; busy: boolean; onFiles(files: readonly File[]): void };
 
 export function Deliveries({ deliveries, busy, onFiles }: Props) {
@@ -20,9 +23,10 @@ export function Deliveries({ deliveries, busy, onFiles }: Props) {
       <input ref={zip} type="file" hidden multiple accept=".zip" onChange={take} data-testid="zip" />
       {busy && <p className="busy" role="status">Wird geprüft … Das dauert etwa eine halbe Minute. Du kannst solange weiterarbeiten.</p>}
       {deliveries.map((d) => (
-        <details key={d.id} className={`verdict ${d.verdict}`} open={d.verdict !== "gruen"} data-testid="meldung">
+        <details key={d.id} className={`verdict ${d.verdict}`} open={d.verdict !== "gruen" || (d.hints.length > 0 && deliveries.length <= FEW)} data-testid="meldung">
           <summary><strong>{d.name}</strong> {VERDICT[d.verdict]}</summary>
           {d.messages.length > 0 && <ul>{d.messages.map((m, i) => <li key={i}>{m.text} <code>{m.code}</code></li>)}</ul>}
+          {d.hints.map((h, i) => <p className="info" key={i} data-testid="hinweis">{h.text} {h.code && <code>{h.code}</code>}</p>)}
         </details>
       ))}
     </div>

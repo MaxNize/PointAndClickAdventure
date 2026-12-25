@@ -7,6 +7,7 @@ import type { Show } from "../show.ts";
 import { Choice } from "./Choice.tsx";
 import { Clips } from "./Clips.tsx";
 import { Deliveries } from "./Deliveries.tsx";
+import { Versions } from "./Versions.tsx";
 
 export const ROOM_NAMES: readonly (readonly [RoomId, string])[] = [["studio", "Studio"], ["werkstatt", "Werkstatt"], ["foyer", "Rotunde"], ["galerie", "Galerie"], ["maschinenraum", "Maschinenraum"], ["buehne", "Bühne"]];
 const LOOK_NAMES: readonly (readonly [LookId, string])[] = [["fremd", "Fremd"], ["angesprochen", "Angesprochen"], ["bekannt", "Bekannt"], ["farbig", "Farbig"]];
@@ -29,6 +30,7 @@ export function Panel({ entries, view, show, deliveries, busy, change, onFiles }
       <section>
         <h1>Figurenraum</h1>
         <select aria-label="Figur" value={shown.key} onChange={(e) => change({ figure: e.target.value, hold: undefined })} data-testid="figur"><Options entries={entries} /></select>
+        {show && <Versions entry={shown} loaded={show.versions(shown.key)} view={view} change={change} />}
         <Deliveries deliveries={deliveries} busy={busy} onFiles={onFiles} />
       </section>
       {show && <Clips show={show} view={view} change={change} />}
