@@ -1,13 +1,14 @@
 // Startet ein Spiel ohne Code der Demo über den Titel und löst es mit echten Mausklicks nach seinem Lösungsweg:
 //   npm run e2e:start                     das Testspiel e2e/fixtures/graukasten, nur aus Daten
+//   npm run e2e:start -- --testspiel szenen  das Testspiel mit Szenen, e2e/fixtures/szenen
 //   npm run e2e:start -- --spiel hauptspiel --bilder <ordner>
 // Rot bei jedem Fehler der Konsole und des Kerns, bei fremdem oder fehlendem Licht und bei jedem Schritt, der mit der Maus nicht geht.
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
-const { spiel, bilder, query } = parseArgs({ options: { spiel: { type: "string" }, bilder: { type: "string" }, query: { type: "string", default: "" } } }).values;
-const FIXTURE = "e2e/fixtures/graukasten";
+const { spiel, testspiel, bilder, query } = parseArgs({ options: { spiel: { type: "string" }, testspiel: { type: "string", default: "graukasten" }, bilder: { type: "string" }, query: { type: "string", default: "" } } }).values;
+const FIXTURE = `e2e/fixtures/${testspiel}`;
 // Vor dem Laden der Werkzeuge: alias.mjs liest die Wahl beim Import.
 Object.assign(process.env, spiel ? { GAME: spiel } : { GAME: "hauptspiel", CONTENT_DIR: `${FIXTURE}/content`, WORLD_DIR: `${FIXTURE}/world3d` });
 const { launch, openPage, startServer } = await import("../tools/lib/browser.mjs");

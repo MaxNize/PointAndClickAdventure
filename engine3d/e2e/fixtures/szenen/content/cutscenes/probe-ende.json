@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "probe-ende",
+  "steps": [
+    { "type": "wait", "ms": 1500 },
+    { "type": "setFlag", "flag": "probe.eingesteckt" },
+    { "type": "wait", "ms": 6000 },
+    { "type": "endGame" }
+  ]
+}

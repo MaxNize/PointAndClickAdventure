@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "cognitio-gutta-professor",
+  "name": "Professor Gutta",
+  "height": 330,
+  "speed": 300,
+  "textColor": "#ffffff",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

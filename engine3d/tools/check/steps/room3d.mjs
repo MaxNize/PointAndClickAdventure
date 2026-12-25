@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { checkScenes } from "../../../src/features/director/scenes/check.ts";
 import { checkFlags } from "../../../src/features/director/scenes/checkFlags.ts";
 import { lightIssues } from "../../../src/features/light/lightIssues.ts";
+import { standIssues } from "../../../src/features/light/standIssues.ts";
 import { checkDoors } from "../../../src/world/doorChecks.ts";
 import { hotspotAsset } from "../../../src/world/greybox.ts";
 import { checkGrey, greyHome } from "../../../src/world/greyChecks.ts";
@@ -48,7 +49,7 @@ function checkGame(root, game, reports) {
   all.push(...checkFlags(rooms, content));
   const worlds = new Map([...rooms].map(([id, r]) => [id, r.room]));
   all.push(...checkScenes(rooms, content, { ...reports, blocks: BLOCKS.get(game.id) }), ...checkPassages(worlds, content), ...checkDoors(worlds, new Map([...content.rooms].map(([id, r]) => [id, r.def])), reports.nodes));
-  for (const [id, composed] of rooms) if (isLit(world.files, id, composed.room)) all.push(...lightIssues(id, composed));
+  for (const [id, composed] of rooms) if (isLit(world.files, id, composed.room)) all.push(...lightIssues(id, composed), ...standIssues(id, composed, content.rooms.get(id)?.def ?? {}));
   const of = (level) => all.filter((i) => i.level === level).map((i) => prefix(game) + formatIssue(i));
   return { id: game.id, rooms, errors: of("error"), warnings: of("open"), info: `${prefix(game)}${rooms.size} Räume, ${Object.keys(world.files).length} Dateien` };
 }

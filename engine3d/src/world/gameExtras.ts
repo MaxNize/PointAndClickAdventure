@@ -1,12 +1,15 @@
 // Was ein Spiel an eigenem Code mitbringt. Die Engine importiert es über `@game` (tools/lib/games.mjs, `extras`) und kennt kein
 // Spiel beim Namen. Alles ist freiwillig: Ein Spiel nur aus Daten hat nichts davon (noExtras.ts).
 import type { ComponentType } from "react";
+import type { Group, Object3D } from "three/webgpu";
 import type { ContentFiles } from "@engine/core/content/load.ts";
 import type { PlayerStore } from "../app/playerStore.ts";
 import type { Desk } from "../features/director/desk.ts";
 import type { SceneCamera } from "../features/director/scene.ts";
 import type { TitleGate } from "../ui/title/gate.ts";
+import type { BlockSpecs } from "./blockSpec.ts";
 import type { WorldContext } from "./context.ts";
+import type { RoomPlan } from "./stageTypes.ts";
 import type { CameraGoal } from "./viewCamera.ts";
 
 /** Eine Figur zur Wahl auf dem Titel. `svg`: Zeichnung, aus der das Bildnis kommt, `box`: Ausschnitt von Kopf und Schultern */
@@ -30,6 +33,14 @@ export type CreateOpening = (ctx: WorldContext, desk: Desk, home: () => CameraGo
 /** Kameraszene wie die in features/director: `update` jedes Bild außer während eines Raumwechsels, `reset` an dessen Anfang und Ende, dann sind alte Plätze am Pult verbraucht. */
 export type CreateScene = (ctx: WorldContext, desk: Desk) => SceneCamera;
 
+/** Was ein eigener Baustein einer Szene bekommt: seine Gruppe im Raum (raumlokale Meter), Lage und Maße, und `prepare`, das ein Netz an die Lampen des Raums hängt */
+export type BlockRoom = { group: Group; plan: RoomPlan; prepare(root: Object3D): void };
+/** `values`: je angemeldeter Kurve eine Zahl im erlaubten Bereich. `dt` und `t` zählen auf der Uhr des Spielkerns. Netze in der Gruppe gibt die Engine frei, alles andere `dispose`. */
+export type Block = { update(dt: number, values: Readonly<Record<string, number>>, now: { t: number; exposure: number }): void; dispose(): void };
+export type CreateBlock = (room: BlockRoom) => Block;
+/** `specs`: dieselben Angaben wie in `blocks.ts` des Spiels, die Prüfung liest sie dort. `create`: je Baustein sein Code */
+export type GameBlocks = { specs: BlockSpecs; create: Readonly<Record<string, CreateBlock>> };
+
 export type TitleProps = { gate: TitleGate; title: string; tagline?: string | undefined; player: PlayerStore; faces?: readonly PlayerFace[] | undefined };
 
 export type GameExtras = {
@@ -46,4 +57,6 @@ export type GameExtras = {
   opening?: CreateOpening;
   /** Eigene Kameraszenen, z. B. zu den Zwischensequenzen des Spiels */
   scenes?: readonly CreateScene[];
+  /** Eigene Bausteine der Szenen (`own` in szenen.json, docs/vertrag/szene.md) */
+  blocks?: GameBlocks;
 };

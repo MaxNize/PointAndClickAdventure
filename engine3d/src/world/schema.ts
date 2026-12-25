@@ -140,15 +140,15 @@ const light = strict({
   box: positive.optional(),
   /** Beginn der Schattenkarte eines Kegels (m ab Lampe), Vorgabe 0,5 */
   near: positive.optional(),
-  /** Scheint aus derselben Öffnung wie diese Lampe: Ort, Ziel und Schatten kommen von ihr, nur Farbe und Stärke sind eigen */
+  /** Scheint aus derselben Öffnung wie diese Lampe: Ort, Ziel und Schatten kommen von ihr, nur Farbe und Stärke sind eigen. Mit eigenem `position` und `target` ist sie ein weiterer Stand derselben Sonne */
   with: id.optional(),
   /** Löst diese Lampe ab: Solange sie an ist, gehört ihr deren Platz mit Schatten, und die andere ist aus */
   seat: id.optional(),
   /** Nur mit `with` oder `seat`: wie stark ihre Lichtbahn gegen die der anderen Lampe ist, Vorgabe 1 */
   shaft: share.optional(),
 }).refine((l) => l.layer === undefined || l.bake !== "none", "„layer“ braucht gebackenes Licht, also „bake“ nicht „none“")
-  .refine((l) => [l.node, l.position, l.with].filter((v) => v !== undefined).length === 1, "braucht genau eins von „node“, „position“ und „with“")
-  .refine((l) => l.with === undefined || (l.layer !== undefined && l.shadow === undefined && l.target === undefined), "„with“ braucht „layer“ und nimmt „target“ und „shadow“ von der anderen Lampe")
+  .refine((l) => [l.node, l.position ?? l.with].filter((v) => v !== undefined).length === 1, "braucht genau eins von „node“, „position“ und „with“")
+  .refine((l) => l.with === undefined || (l.layer !== undefined && l.shadow === undefined), "„with“ braucht „layer“ und nimmt „shadow“ von der anderen Lampe").refine((l) => l.with === undefined || (l.position === undefined && l.target === undefined) || (l.type === "sun" && l.position !== undefined && l.target !== undefined && l.bake !== "full"), "„with“ mit eigenem Ort ist ein weiterer Stand der Sonne: nur für „sun“, mit „position“ und „target“, nicht ganz gebacken")
   .refine((l) => l.seat === undefined || (l.type === "spot" && l.with === undefined && l.layer !== undefined && l.shadow === undefined && l.figures === undefined && l.target !== undefined && l.bake !== "full"), "„seat“ braucht einen „spot“ mit „layer“ und „target“, ohne „with“, „shadow“ und „figures“, nicht ganz gebacken")
   .refine((l) => l.shaft === undefined || l.with !== undefined || l.seat !== undefined, "„shaft“ gibt es nur mit „with“ oder „seat“")
   .refine((l) => l.box === undefined || (l.type === "sun" && l.shadow !== undefined), "„box“ gibt es nur für „sun“ mit „shadow“")
