@@ -52,7 +52,7 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 | `shots` | Kameraeinstellungen der Reihe nach, mindestens eine |
 | `look` | `exposure` (Helligkeit, 1 ist normal) und `letterbox` (Balken, 0 keine, 1,44 ist Kinoformat), je eine [Kurve](#kurven) |
 | `plays` | [Bausteine](#bausteine): Schrift, Tür, Figur, eigener Code |
-| `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben |
+| `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben. In einer Sequenz überspringt dann erst der zweite Klick: Der erste zeigt 2 s lang „Noch einmal klicken: Überspringen“ |
 | `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. Bräuchte sie dafür länger als 6 s, bremst zuerst die laufende Bewegung. Reicht das nicht, schneidet sie, aber nie auf ein Bild, das fast dasselbe zeigt: Dorthin fährt sie bis zu 15 s. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen, und statt der Endkarte erscheint nur der Knopf „Noch einmal von vorn“ am unteren Rand |
 
 ## Einstellungen
