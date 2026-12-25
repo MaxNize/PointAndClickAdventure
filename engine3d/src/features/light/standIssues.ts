@@ -8,6 +8,8 @@ import { allDrives } from "../../world/roomChecks.ts";
 
 /** Mehr Angaben (Flags und Gegenstände) in den Bedingungen einer Sonne spielt die Prüfung nicht durch: 2^12 Spielstände. */
 const MOST = 12;
+/** Bis zu diesem `bakeGain` trägt ein Stand nichts Sichtbares zur gemeinsamen Schicht bei. */
+const DARK = 0.01;
 
 /** Flags und Gegenstände einer Bedingung, als `flag:…` und `item:…` */
 function leaves(cond: Condition): string[] {
@@ -32,11 +34,13 @@ export function standIssues(id: string, { room }: ComposedRoom, def: Pick<Room, 
   const conditions = (name: string): (Condition | undefined)[] => allDrives(room).filter(({ drive }) => drive.do === "light" && drive.light === name)
     .map(({ key }) => (key.startsWith("signals.") ? room.signals[key.slice(8)]?.when : def.parts?.[key.slice(6)]?.visibleIf));
   return [...hosts].flatMap((host) => {
+    const baked = lamps.filter(([n, l]) => (n === host || (l.with === host && l.position)) && l.bake !== "none" && (l.bakeGain ?? 1) > DARK);
+    for (const [layer, list] of Map.groupBy(baked, ([, l]) => l.layer)) if (layer !== undefined && list.length > 1) return [issue(list[1]![0], `teilt sich die Schicht „${layer}“ mit ${list.filter((_, i) => i !== 1).map(([n]) => `„${n}“`).join(", ")}. Gebackenes addiert sich: Nur einer dieser Stände darf beitragen, die anderen brauchen „bakeGain“ von höchstens ${DARK}`)];
     const switches = lamps.filter(([n, l]) => n === host || l.with === host).map(([name, l]) => ({ name, stand: name === host || l.position !== undefined, when: conditions(name) }));
     const still = switches.filter((s) => s.stand && s.when.length === 0);
     if (still.length) return still.map(({ name }) => issue(name, "ist ein Stand der Sonne, aber kein Drive schaltet ihn: Er bliebe immer an"));
     const names = [...new Set(switches.flatMap((s) => s.when.flatMap((c) => (c ? leaves(c) : []))))];
-    if (names.length > MOST) return [];
+    if (names.length > MOST) return [issue(host, `Die Stände der Sonne hängen an ${names.length} Flags und Gegenständen, durchspielen lassen sich höchstens ${MOST}. Fass Bedingungen in einem gemeinsamen Flag zusammen`)];
     for (const { state, text } of states(names)) {
       const on = switches.filter((s) => s.when.some((c) => !c || evalCondition(c, state))), stands = on.filter((s) => s.stand);
       if (stands.length > 1) return [issue(host, `Genau ein Stand der Sonne darf an sein. Gesetzt: ${text}, an: ${stands.map((s) => s.name).join(", ")}`)];
