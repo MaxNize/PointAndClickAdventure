@@ -47,7 +47,7 @@ Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad),
 
 ## Eingaben
 
-- Im Zitat springt ein Klick oder eine Taste zur Fahrt. Danach zeigt der erste Klick 2 s lang den Hinweis, der zweite blendet ins Spiel. `Esc` springt sofort.
+- Im Zitat springt ein Klick oder eine Taste zur Fahrt. Danach zeigt der erste Klick 2 s lang den Hinweis, der zweite blendet ins Spiel. In den ersten 0,4 s zählt er nicht, ein Doppelklick überspringt also nichts. `Esc` springt sofort.
 - Ab der Fahrt folgt der Blick der Maus um höchstens 1,5°.
 - „Bewegung verringern“ zeigt vier stehende Bilder mit Blende, rund 24 s.
 
@@ -127,7 +127,7 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 | Datei | Inhalt |
 |---|---|
 | `crumb.ts` | Erde und Kies, 2,56 m kachelbar, 2,5 mm je Punkt. Zwei verschobene Griffe verbergen die Wiederholung |
-| `yard.ts` | der Platz: Weg (`WAY`), Wagenspuren, Schuhabdrücke, Steine, Schein der ersten Laternen, 3 cm je Punkt |
+| `yard.ts` | der Platz: Weg (`WAY`), Wagenspuren (`TRACKS`: einer hat gewendet, einer bog zur Akademie ab, ein alter quert), Schuhabdrücke, Steine, Schein der ersten Laternen, 3 cm je Punkt |
 | `prints.ts` | Abdrücke des Gefährts. Es läuft beim Laden einmal in Gedanken, jeder Schritt steht samt Uhrzeit in der Karte. Der Boden zeigt ihn erst, wenn der Fuß aufgesetzt hat, auch nach dem Überspringen |
 | `node.ts` | setzt alles im Programm der Kulisse zusammen, dazu das warme Licht der Laterne am Gefährt |
 
@@ -135,6 +135,18 @@ Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forec
 
 **Incendium** (`incendium.ts`): Körper aus Bruchebenen und schrägen Schichten, darauf eine Karte der Vorderseite mit den Rissen (`CRACKS`). Kein Riss schließt eine Zelle, sonst wirkt der Stein wie ein Panzer. Nichts daran bewegt sich.
 
-**Ferne** (`distance.ts`): vier Höhenzüge, Bäume, Hecken, Pilgerstadt mit Mauer und Tor. **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft sie. Nur die Spitzen der Stadt sind höher (`spires.ts`): Sie fehlen, bis das Incendium in der Fahrt einmal aus dem Bild war oder die Kamera springt.
+**Ferne** (`distance.ts` setzt sie zusammen): alles im Programm der Kulisse.
+
+| Datei | Inhalt |
+|---|---|
+| `ridges.ts` | sechs Höhenzüge, jeder heller und tiefer im Dunst als der davor, mit Feldern, Hecken und Wald auf dem Kamm |
+| `foliage.ts` | Bäume und Büsche. Eiche, Linde, Birke, Kiefer, Pappel, Busch und ein kahler Baum, jede Art am Umriss zu erkennen (`KINDS`). Eine Krone besteht aus Ballen, ein Ballen aus einem dunklen Kern und einzelnen Blättern. Alle Blätter zeigen zum Platz, von hinten sind sie unsichtbar |
+| `countryside.ts` | wo sie stehen: `SET` einzeln gesetzt, `GROVES` lockere Gruppen weiter hinten, `HEDGES` Hecken |
+| `farms.ts` | zwei Höfe mit Licht in den Fenstern, Feldwege, Weidezäune, Heuhaufen, Laternen am Tor |
+
+- **Blattgröße** wächst mit dem Abstand (`leafAt`), damit kein Blatt kleiner als drei Bildpunkte wird. Kleinere flimmern in der Fahrt. Lichtes Laub (`dense`) hat einen kleineren Kern, aber immer einen: Lose Blätter allein flimmern ebenso.
+- **Warmer Rand:** `look` 0,08 (`FOLIAGE`) lässt die Sonne durch Blätter am Rand eines Ballens scheinen. Vor der Akademie ist es dafür zu dunkel, dort gilt `shaded`.
+- **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft jede Ecke des Netzes. Nur die Spitzen der Stadt sind höher (`spires.ts`): Sie fehlen, bis das Incendium in der Fahrt einmal aus dem Bild war oder die Kamera springt.
+- Zwischen dem Gespräch auf dem Platz und dem Stein bleibt eine Lücke, hinten hält `veils` sie frei.
 
 **Schatten** (`shade.ts`): ein Kasten von 17 × 6 m, der mit dem Gefährt läuft und am Ziel auch die Figuren erfasst. Eine Karte für alles: Kulisse, Gras und die Sonne auf dem Gefährt (`lamps` in `index.ts`) lesen dieselbe. Ohne sie schiene die Sonne durch den Rumpf auf die Träger darunter.

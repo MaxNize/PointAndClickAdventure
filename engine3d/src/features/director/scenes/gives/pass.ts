@@ -2,9 +2,12 @@
 // einen Augenblick beide, dann nimmt ihn der Nehmer zu sich und steckt ihn ein. Alles in der Welt, die Zeit gibt index.ts.
 import { Box3, MathUtils, Quaternion, Vector3, type Object3D } from "three/webgpu";
 import type { ActorView } from "../../../../world/actorTypes.ts";
+import type { HeldPlace } from "../../../../world/held.ts";
 import type { Give } from "../../../../world/sceneSchema.ts";
+import { aheadOf, putUnder } from "./aloft.ts";
 import type { Carrier } from "./carrier.ts";
 import type { Grip } from "./hold.ts";
+import { createSteady } from "./steady.ts";
 
 const { smootherstep, clamp } = MathUtils, UP = new Vector3(0, 1, 0);
 /** Griff an der schmalen Seite in Metern: Höhe über der Standfläche, `one`: mit einer Hand höher, damit sie ihn umfasst statt am Rand zu tragen, `apart`: Der Geber fasst hinten, der Nehmer vorn, so passen vier Hände daran. `down`: So steil zeigen die Finger nach unten. `most`: Anteil an Höhe und halber Tiefe kleiner Dinge */
@@ -15,6 +18,8 @@ const HOLD = { from: [0.205, -0.25], to: [0.2, -0.255], side: 0.07 } as const;
 const MEET = { share: 0.565, up: 0.0375 } as const;
 /** Eingesteckt wird hinter der Hüfte [zur Seite, nach oben, nach vorn], von den Schultern aus */
 const BEHIND = [0.2, -0.42, -0.06] as const;
+/** So lange (s) schwenkt die Blickrichtung des Gebers in die des Nehmers. Licht mit Versatz wechselt dabei die Seite, das darf dauern. */
+const SWING = 2;
 /** Vorbeugen in Grad */
 const LEAN = { from: 15, to: 19 } as const;
 /** So weit (m) streckt der Geber ihn höchstens von sich. Solange er noch geht, bleibt der Gegenstand dadurch in seiner Hand. */
@@ -40,31 +45,34 @@ const tucked = (s: number) => ({ at: smootherstep(s, 0, HANDOVER.stow * 0.8), gr
 export type Hands = { from: "beide" | "links" | "rechts"; to: "beide" | "links" | "rechts" };
 export const handsOf = ({ hands }: Pick<Give, "hands">): Hands => (Array.isArray(hands) ? { from: hands[0], to: hands[1] } : { from: hands, to: hands });
 /** Was laut Spielstand gilt */
-export type Stand = { /** Jemand hat ihn. */ shown: boolean; /** Der Geber streckt ihn hin. */ offers: boolean; /** Er gehört dem Nehmer. */ given: boolean; /** Er soll weg sein. */ stowed: boolean };
+export type Stand = { /** Jemand hat ihn. */ shown: boolean; /** Der Geber streckt ihn hin. */ offers: boolean; /** Er gehört dem Nehmer. */ given: boolean; /** Er soll weg sein. */ stowed: boolean; /** Er soll oben sein. */ raised?: boolean };
 type Side = "from" | "to";
 export type Holder = { view: ActorView; carrier: Carrier };
 /** −1 für die Hand `_l`, 1 für `_r`. Mit beiden Händen verschwindet er auf der Seite von `_l`. */
 const signOf = (hands: Hands[Side]) => (hands === "rechts" ? 1 : -1);
 
-/** Größe im eigenen Bezug. In der Welt wären in einem um 90° gedrehten Raum Breite und Tiefe vertauscht. */
-function sizeOf(item: Object3D): Vector3 {
+/** Größe im eigenen Bezug und sein tiefster Punkt unter dem Ursprung. In der Welt wären in einem um 90° gedrehten Raum Breite und Tiefe vertauscht. */
+function sizeOf(item: Object3D): { size: Vector3; foot: number } {
   const { parent } = item, turn = item.quaternion.clone();
   item.parent = null; item.quaternion.identity();
-  const size = new Box3().setFromObject(item).getSize(new Vector3());
+  const box = new Box3().setFromObject(item), size = box.getSize(new Vector3()), foot = box.isEmpty() ? 0 : box.min.y - item.position.y;
   item.parent = parent; item.quaternion.copy(turn);
   item.updateWorldMatrix(true, true);
-  return size;
+  return { size, foot };
 }
 
-/** `item`: der Gegenstand im Raum, der Ursprung ist die Mitte seiner Standfläche. Ohne `taker` trägt `from` ihn nur. */
-export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: Holder) {
+/** `item`: der Gegenstand im Raum, der Ursprung ist die Mitte seiner Standfläche oder liegt darüber wie beim Splitter. Ohne `taker` trägt `from` ihn nur. */
+export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: Holder, raise: Pick<NonNullable<Give["raise"]>, "to" | "ms"> = { to: 1, ms: 1 }) {
   const alone = taker === undefined, to = taker ?? from, two = hands.from === "beide" || hands.to === "beide";
-  const speed = two ? { give: 1, stow: 1 } : { give: 1 / QUICK.give, stow: 1 / QUICK.stow }, size = sizeOf(item);
-  const grip = { side: size.x / 2 - GRIP.inset, up: two ? Math.min(GRIP.up, size.y * GRIP.most) : Math.min(GRIP.one, size.y * 0.4), apart: Math.min(GRIP.apart, (size.z / 2) * GRIP.most) };
+  const speed = two ? { give: 1, stow: 1 } : { give: 1 / QUICK.give, stow: 1 / QUICK.stow }, { size, foot } = sizeOf(item);
+  const grip = { side: size.x / 2 - GRIP.inset, up: foot + (two ? Math.min(GRIP.up, size.y * GRIP.most) : Math.min(GRIP.one, size.y * 0.4)), apart: Math.min(GRIP.apart, (size.z / 2) * GRIP.most) };
   const who = { from, to }, self = {};
-  const world = { at: new Vector3(), turn: new Quaternion() }, start = new Vector3(), end = new Vector3(), meet = new Vector3(), spot = new Vector3(), parent = new Quaternion(), hold: Grip = { at: new Vector3(), out: new Vector3(), fingers: new Vector3(), closed: 0 };
-  /** Sekunden: hervorgeholt, hingestreckt, übergeben, eingesteckt */
-  let drawn = 0, offered = 0, passed = 0, stowed = 0, missed = 0;
+  const steady = { from: createSteady(from.view.root, from.carrier.arms.chest), to: createSteady(to.view.root, to.carrier.arms.chest) }, calm = { at: new Vector3(), ahead: new Vector3() };
+  const world = { at: new Vector3(), turn: new Quaternion() }, start = new Vector3(), end = new Vector3(), meet = new Vector3(), spot = new Vector3(), high = new Vector3(), parent = new Quaternion(), hold: Grip = { at: new Vector3(), out: new Vector3(), fingers: new Vector3(), closed: 0 };
+  /** Sekunden: hervorgeholt, hingestreckt, übergeben, eingesteckt. `raised`: gehoben, 0 bis 1 */
+  let drawn = 0, offered = 0, passed = 0, stowed = 0, raised = 0, swung = 0, missed = 0;
+
+  const farOf = ({ view: { root }, carrier: { arms } }: Holder) => aheadOf(arms, root.position.y + raise.to + foot - arms.chest(high).y), far = { from: farOf(from), to: farOf(to) };
 
   const yawOf = (side: Side) => who[side].view.root.rotation.y;
   /** Von den Schultern aus [nach vorn, nach oben, zur Seite], im Bezug der Figur */
@@ -74,9 +82,11 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
   };
   /** Wo ihn jemand vor sich hält, `away` 1: eingesteckt. Alle Höhen in der Hand kommen von hier. */
   const held = (side: Side, out: Vector3, away: number): Vector3 => {
-    const [far, up] = HOLD[side], sign = signOf(hands[side]), [across, low, back] = BEHIND;
-    beside(side, out, far, up, hands[side] === "beide" ? 0 : sign * HOLD.side);
-    return away > 0 ? out.lerp(beside(side, meet, back, low, sign * across), away) : out;
+    const [near, up] = HOLD[side], sign = signOf(hands[side]), [across, low, back] = BEHIND;
+    const aside = hands[side] === "beide" ? 0 : sign * HOLD.side;
+    beside(side, out, near, up - foot, aside);
+    if (raised > 0) out.lerp(beside(side, high, far[side], 0, aside).setY(who[side].view.root.position.y + raise.to), smootherstep(raised, 0, 1));
+    return away > 0 ? out.lerp(beside(side, meet, back, low - foot, sign * across), away) : out;
   };
   /** Hände an die schmalen Seiten. `end`: −1 der Geber hinten, 1 der Nehmer vorn, `open`: noch 0 bis 1 davon entfernt */
   const grasp = (side: Side, end: number, share: number, open: number, near: number) => {
@@ -84,13 +94,29 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
     for (const arm of who[side].carrier.arms.arms) {
       if (hands[side] !== "beide" && arm.x !== sign) continue;
       const out = -arm.x * end, own = arm.x === sign ? share : share * near;
-      hold.out.set(out, 0, 0).applyQuaternion(world.turn);
+      hold.out.set(out, 0, 0);
       hold.closed = 1 - open;
-      hold.fingers.set(0, -GRIP.down, -end).normalize().applyQuaternion(world.turn);
-      hold.at.set(out * (grip.side + 0.055 * open), grip.up, end * grip.apart).applyQuaternion(world.turn).add(world.at);
+      hold.fingers.set(0, -GRIP.down, -end).normalize();
+      hold.at.set(out * (grip.side + 0.055 * open), grip.up, end * grip.apart);
+      if (hands[side] !== "beide") putUnder(hold, out, end, foot, smootherstep(raised, 0, 1));
+      for (const way of [hold.out, hold.fingers, hold.at]) way.applyQuaternion(world.turn);
+      hold.at.add(world.at);
       const by = arm.reach(hold, own);
       if (own === 1) missed = Math.max(missed, by);
     }
+  };
+  const looks = (side: Side) => spot.set(Math.sin(yawOf(side)), 0, Math.cos(yawOf(side)));
+  /** Ort ohne das Wippen dessen, der ihn hält, und dessen Blickrichtung */
+  const settle = (dt: number, fresh: boolean, across: number) => {
+    const a = steady.from(dt, fresh), b = steady.to(dt, fresh);
+    a.multiplyScalar(1 - across).add(b.multiplyScalar(across));
+    // Gehoben zählt die Höhe über dem Boden, da wippt nichts, was zu glätten wäre.
+    a.y *= 1 - smootherstep(raised, 0, 1);
+    calm.at.copy(world.at).add(a);
+    // Beide sehen sich an: Die Richtung geht über null, das Licht also durch den Gegenstand und nicht außen herum.
+    swung = clamp(fresh ? Number(across > 0) * SWING : swung + (across > 0 ? dt : -dt), 0, SWING);
+    const share = smootherstep(swung, 0, SWING);
+    calm.ahead.copy(looks("from")).multiplyScalar(1 - share).addScaledVector(looks("to"), share);
   };
   /** Setzt ihn an seinen Ort. Nach der Übergabe dreht er sich mit dem Nehmer. */
   const place = (across: number, offer: number, away: Record<Side, number>) => {
@@ -116,6 +142,8 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
     const needs = (hand: "links" | "rechts") => (hands[side] === "beide" || hands[side] === hand ? share * near : 0);
     who[side].carrier.want(self, { left: needs("links"), right: needs("rechts"), lean, grasp: () => grasp(side, side === "to" ? 1 : -1, share * firm, open, near) });
   };
+  /** Erst hervorholen, dann heben. Eingesteckt beginnt es von vorn. */
+  const lift = (on: boolean, dt: number, snap: boolean) => { raised = snap ? Number(on) : drawn === 0 ? 0 : clamp(raised + ((on && drawn === HANDOVER.stow ? 1 : -1) * dt * 1000) / raise.ms, 0, 1); };
   const step = (now: number, on: boolean, dt: number, length: number, snap: boolean) => clamp(snap ? Number(on) * length : now + (on ? dt : -dt), 0, length);
   /** Dreht die Zeiten weiter. Erst ist er hervorgeholt, dann wandert er, dann wird er eingesteckt. */
   const advance = (dt: number, { shown, offers, given, stowed: away }: Stand, snap: boolean) => {
@@ -150,13 +178,18 @@ export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: H
     get by(): Object3D { return holder().view.root; },
     /** Ort in der Welt, `undefined`: Er ist nicht zu sehen. */
     get at(): Vector3 | undefined { return item.visible ? world.at : undefined; },
+    /** Derselbe Ort, aber ruhig: für Licht, das daran hängt */
+    get calm(): HeldPlace | undefined { return item.visible ? calm : undefined; },
     /** Setzt den Gegenstand an seinen Ort, zugegriffen wird erst mit `Carrier.settle`. `dt` auf der Uhr des Spielkerns, bei 0 greifen die Hände trotzdem. `snap`: ohne Übergang */
     update(dt: number, stand: Stand, snap: boolean) {
+      const fresh = snap || !drawn;
       missed = 0;
       advance(dt, stand, snap);
+      lift(stand.raised ?? false, dt, snap);
       item.visible = drawn > 0 && stowed < HANDOVER.stow;
       if (!item.visible) return;
       if (alone) carry(); else pass();
+      settle(dt, fresh, alone ? 1 : handover(passed).across);
       item.visible = holder().view.root.visible;
     },
   };

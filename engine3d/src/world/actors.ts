@@ -62,24 +62,24 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     const follow = createFollow();
     let { id, model, known } = body; // die Spielfigur tauscht sie in `wear`
     root.add(at);
-    let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false;
+    let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false;
     const from = (v: Vector3) => yawTo(v.x - follow.position.x, v.z - follow.position.z);
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
     let facing = 0;
     const entry = {
       key, room: room?.id, root: at, held: body.held, known: body.known, bubble: model.bubble, eyes: model.height * 0.86,
       place(pose, { snap = false } = {}) {
-        moving = pose.moving ?? false;
+        ({ moving = false, backwards = false } = pose);
         facing = pose.yaw;
         if (moving || snap) bodyTarget = undefined;
         if (snap) lookTarget = undefined;
-        if (follow.goTo(pose.position, pose.yaw, { snap })) { show(); model.settle(); }
+        if (follow.goTo(pose.position, pose.yaw, { snap, backwards })) { show(); model.settle(); }
       },
       setActivity(a) { entry.dress?.(); model.setActivity(a); },
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
-      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip),
+      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip), get backwards() { return model.backwards ?? false; },
       sync: (snap: boolean) => model.sync?.(state, snap),
       wear(next: Body) {
         if (next.model === model) return;
@@ -96,7 +96,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
         follow.update(dt, facing + (bodyTarget && !moving ? clampTurn(facing, from(bodyTarget), MAX_BODY) : 0));
         show();
         model.lookAt(moving ? undefined : lookTarget);
-        model.update(dt, { speed: follow.speed, turnLeft: follow.turnLeft });
+        model.update(dt, { speed: backwards ? 0 : follow.speed, turnLeft: follow.turnLeft }); // Rückwärts gilt ihr Clip für „steht“, auch wenn ein langes Bild sie kurz schneller macht.
         known?.update(dt);
       },
     } as Entry & { wear(body: Body): void };

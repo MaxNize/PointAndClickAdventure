@@ -146,7 +146,7 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
     move(room, spec, position, target) {
       const rig = rigs.get(room);
       if (!rig) return;
-      const now: LightSpec = { ...spec, position: position.toArray(), target: target.toArray() }, slot = valuesOf(now, true), put = (l: Object3D, at: Vector3) => { if (l.name === spec.name) { l.position.copy(at); (l as SpotLight).target.position.copy(target); } };
+      const now: LightSpec = { ...spec, position: position.toArray(), target: target.toArray() }, slot = valuesOf(now, true), put = (l: Object3D, at: Vector3) => { if (l.name === spec.name) { l.position.copy(at); (l as Partial<SpotLight>).target?.position.copy(target); } };
       // Der Platz ist ein Kegel und steht weit weg, die echte Lampe daneben führt die Schattenkamera und bleibt nah.
       for (const l of rig.room) put(l, rig.lenders ? slot.position : position);
       for (const l of rig.lenders?.children ?? []) put(l, position);

@@ -19,7 +19,7 @@ function itemsOf(play: Play, path: string): Item[] {
   if (play.do === "text") return [at("at", Math.max(...play.at)), ...(play.until === undefined ? [] : [at("until", play.until)])];
   if (play.do === "door") return [curve(`${path}.open`, play.open, play.mark)];
   if (play.do === "own") return Object.entries(play.curves).map(([name, c]) => curve(`${path}.curves.${name}`, c, play.mark));
-  return [...(play.go ?? []).map(([from], i) => at(`go[${i}]`, from)), ...(play.clips ?? []).map(([, , to], i) => at(`clips[${i}]`, to))];
+  return [...(play.go ?? []).map(([from], i) => at(`go[${i}]`, from)), ...(play.clips ?? []).map(([, , to], i) => at(`clips[${i}]`, to)), ...(play.turn ? [curve(`${path}.turn`, play.turn, play.mark)] : [])];
 }
 
 type End = { path: string; from: number | undefined; sec: number };

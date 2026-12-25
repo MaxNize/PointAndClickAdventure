@@ -7,7 +7,7 @@ import type { Look } from "./figureLook.ts";
 import type { ClipAt } from "./figures.ts";
 
 /** Lage in der Welt. `yaw`: Drehung um y, 0 blickt nach +Z. */
-export type ActorPose = { position: Vector3; yaw: number; moving?: boolean };
+export type ActorPose = { position: Vector3; yaw: number; moving?: boolean; /** Sie geht rückwärts: `yaw` gilt auch unterwegs, bei jedem Tempo. */ backwards?: boolean };
 
 export type ActorView = {
   /** wie im Kern: `player`, `figur-kolben`, `gegenstand-oelkanne` */
@@ -22,6 +22,8 @@ export type ActorView = {
   lookAt(v?: Vector3): void;
   /** Stelle eines Clips, für alles, was im Takt der Figur bleiben soll. `undefined`: Sie kennt ihn nicht, wie jeder Graukasten. */
   clipAt?(clip: string): ClipAt | undefined;
+  /** Ihr Clip für „steht“ geht rückwärts (`extras.stride` negativ), etwa beim Wischen. Wer sie so führt, lässt sie in die Gegenrichtung blicken. */
+  readonly backwards?: boolean;
 };
 
 /** Ein Akteur mit allem, was nur `createActors` selbst braucht */

@@ -30,6 +30,8 @@ test("FA-E-41: Schrift: Die Linie kommt vor der ersten Zeile, nichts springt ins
   assert.equal(textAt({ at: [0] }, 0)!.share, 0);
   assert.ok(textAt({ at: [1], until: 4 }, 3.99)!.share < 0.001);
   assert.equal(textAt({ at: [1], until: 4 }, 4), undefined);
+  // Endet das Spiel in der Szene (`stay`), fragt der Endstand mit t = unendlich: Ohne `until` bleibt die Schrift stehen.
+  assert.deepEqual([textAt({ at: [4] }, Infinity)?.share, textAt({ at: [4], until: 9 }, Infinity)], [1, undefined]);
   // Ohne Linie beginnt alles erst mit der ersten Zeile.
   assert.deepEqual([textAt({ ...like, line: false }, 11.09), +textAt({ ...like, line: false }, 11.4)!.share.toFixed(6)], [undefined, 0.5]);
   assert.equal(LINE.y, 0.745, "ui/sceneText.css hat dieselbe Höhe fest");
@@ -94,6 +96,16 @@ test("FA-E-41: „faces“ dreht eine stehende Figur zur anderen, und der späte
   assert.ok(Math.abs(game.actors.view(key, HOF)!.root.rotation.y - Math.atan2(x - 2, z - 2)) < 0.02);
   game.wait(4);
   at(game, key, [2, 4]);
+});
+test("FA-E-41: „turn“ dreht eine stehende Figur stetig von ihrer Richtung weg und endet auf der Kurve, beim Gehen schaut sie nach vorn", (t) => {
+  const turn = { mark: "los", keys: [[0, 0], [3, 40]] as [number, number][] }, plays: Play[] = [{ do: "figure", who: PARTNER, points: [[2, 2], [2, 4]], speed: 1, go: [[0, 2], [6, 7]], turn }];
+  const game = playScenes(t, { hof: { s: cutscene(plays, { marks: { los: 2.5 } }) }, cutscenes: { s: [wait(9)] }, views: VIEWS }), yaw = () => game.actors.view(`figur-${PARTNER}`, HOF)!.root.rotation.y * (180 / Math.PI), seen: number[] = [];
+  game.begin(run("s"));
+  game.wait(2.5);
+  assert.ok(Math.abs(yaw()) < 0.5, `vor der Marke ${yaw()}`);
+  game.wait(3.4, () => seen.push(yaw()));
+  seen.forEach((v, i) => assert.ok(i === 0 || (v - seen[i - 1]! > -1e-6 && v - seen[i - 1]! < 0.5), `Bild ${i}: ${v}`));
+  assert.ok(Math.abs(yaw() - 40) < 0.5, `am Ende ${yaw()}`);
 });
 test("FA-E-41: Zwei Szenen ohne Pause: Die Figur geht nicht erst heim, übersprungen steht sie sofort wieder an ihrem Platz", (t) => {
   const stand = (x: number): Play => ({ do: "figure", who: PARTNER, points: [[x, 2]] }), game = playScenes(t, { hof: { a: cutscene([stand(2)]), b: cutscene([stand(2)]) }, cutscenes: { a: [wait(2)], b: [wait(2)] }, views: VIEWS }), key = `figur-${PARTNER}`;

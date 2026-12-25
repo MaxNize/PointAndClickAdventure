@@ -8,9 +8,13 @@ import { addDome, addNoise, BRIGHT, dice, field, raking, relief, texel, type Fie
 export const YARD = { x: -46, z: -12, width: 64, depth: 24, w: 2048, h: 768 } as const;
 /** Mitte des Wegs: erst die Linie, auf der Gutta kommt und geht, dann im Bogen durch die Senke zum Fuß der Brücke */
 export const WAY: readonly (readonly [number, number])[] = [[3.6, 4.6], [4.6, 2.4], [6.1, -0.9], [8.3, -7.2], [10.9, -14.6], [14.1, -25], [15.8, -36], [14.6, -48], [10.8, -62], [6.4, -78], [3, -98], [2, -122], [3.4, -146], [5.5, -165]];
-/** Zwei Wagenspuren von links, z über x: Eine wendet nach vorn hinaus, die andere führt am Weg vorbei. */
-const RUTS = [(x: number) => 2.85 + 0.26 * Math.sin(x * 0.31 + 1) + 0.09 * Math.sin(x * 1.13) + 9 * smooth(3, 19, x) ** 2, (x: number) => -0.1 + 0.3 * Math.sin(x * 0.27 + 0.4) + 0.1 * Math.sin(x * 0.97 + 2)] as const;
-const GAUGE = 0.66, RUT = 0.075;
+/** Wagenspuren als Mittellinien, `deep`: wie frisch. Einer kam von links, hat vor den Stufen gewendet und ist wieder fort. Einer fuhr den Weg zur Akademie hinab, ein alter quert schräg. */
+export const TRACKS: readonly { line: readonly (readonly [number, number])[]; deep: number }[] = [
+  { deep: 1.05, line: [[-47, 3.5], [-38, 2.7], [-29, 3.3], [-20, 2.5], [-12, 3.1], [-5, 2.5], [1, 2.75], [5.6, 2.2], [8.9, 2.7], [10.3, 4.6], [8.6, 6.6], [4.6, 6.9], [-1, 5.7], [-8, 5.1], [-17, 5.7], [-27, 4.9], [-37, 5.6], [-47, 4.8]] },
+  { deep: 0.95, line: [[-47, 0.5], [-37, -0.5], [-27, 0.3], [-17, -0.7], [-9, -0.1], [-2, -0.55], [2.6, 0.25], [5.2, -0.5], [6.6, -2.7], [8.3, -7.2], [10, -12.5]] },
+  { deep: 0.6, line: [[-19, 9], [-10, 6.6], [-4, 3.4], [1.5, 1.5], [7, 0.9], [12, 1.7], [18.5, 0.7]] },
+];
+const GAUGE = 0.66, RUT = 0.075, STEP = 0.24;
 
 /** Halbe Breite des Wegs, oben und unten, und wie weit er ins Gras ausläuft */
 const HALF = 1.25, THINNER = 0.55, FADE = 1.35, REACH = HALF * FADE;
@@ -47,26 +51,53 @@ const cellAt = (x: number, z: number) => [((x - YARD.x) / YARD.width) * YARD.w, 
 /** Rinne mit aufgeworfenem Rand */
 const groove = (d: number) => -0.038 * Math.exp(-((d / RUT) ** 2)) + 0.017 * Math.exp(-(((d - 0.17) / 0.055) ** 2));
 
-type Rut = { z: number; flat: number; fade: number };
-/** Lage der vier Rinnen in einer Spalte der Karte */
-const rutsAt = (x: number): Rut[] => RUTS.flatMap((line) => { const flat = 1 / Math.hypot(1, (line(x + 0.05) - line(x - 0.05)) * 10); return [-GAUGE, GAUGE].map((side) => ({ z: line(x) + side / flat, flat, fade: 1.1 * smooth(-0.35, 0.8, Math.sin(x * 0.83 + side * 3) + 0.55 * Math.sin(x * 2.3 + side * 5)) })); });
+type Path = readonly (readonly [number, number])[];
+type Rolled = { x: number; z: number; /** Fahrtrichtung */ tx: number; tz: number; /** Weg bis hierher (m) */ run: number };
+/** Glatte Kurve durch die Stützpunkte (Catmull-Rom), etwa alle `step` Meter ein Punkt. `side`: so weit daneben läuft das Rad */
+export function wheel(line: Path, side: number, step: number): Rolled[] {
+  const out: Rolled[] = [];
+  let run = 0;
+  for (let i = 0; i < line.length - 1; i++) {
+    const [a, b, c, d] = [line[Math.max(0, i - 1)]!, line[i]!, line[i + 1]!, line[Math.min(line.length - 1, i + 2)]!], count = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / step);
+    for (let n = 0; n < count; n++) {
+      const k = n / count, at = (m: 0 | 1) => b[m] + 0.5 * k * (c[m] - a[m] + k * (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m] + k * (3 * b[m] - a[m] - 3 * c[m] + d[m]))), along = (m: 0 | 1) => 0.5 * (c[m] - a[m] + 2 * k * (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) + 3 * k * k * (3 * b[m] - a[m] - 3 * c[m] + d[m]));
+      const dx = along(0), dz = along(1), long = Math.hypot(dx, dz), off = side + 0.03 * Math.sin(run * 1.7 + side * 4);
+      out.push({ x: at(0) - (dz / long) * off, z: at(1) + (dx / long) * off, tx: dx / long, tz: dz / long, run });
+      run += step;
+    }
+  }
+  return out;
+}
+/** Drückt ein Rad in den Boden. Je Punkt zählt nur die nächste Stelle der Spur, quer zur Fahrt gemessen, deshalb erst messen, dann graben. Auf hartem Grund verliert sich die Rinne. */
+function roll({ w, h, v }: Field, worn: Float32Array, line: Path, side: number, deep: number): void {
+  const cell = YARD.width / w, reach = Math.ceil(0.4 / cell), best = new Float32Array(w * h).fill(0.4), where = new Float32Array(w * h);
+  for (const { x, z, tx, tz, run } of wheel(line, side, STEP)) {
+    const [ci, cj] = cellAt(x, z);
+    for (let j = Math.max(0, Math.ceil(cj - reach)); j <= Math.min(h - 1, cj + reach); j++) for (let i = Math.max(0, Math.ceil(ci - reach)); i <= Math.min(w - 1, ci + reach); i++) {
+      const dx = (i - ci) * cell, dz = (j - cj) * cell, d = Math.abs(dz * tx - dx * tz), at = j * w + i;
+      if (d < best[at]! && Math.abs(dx * tx + dz * tz) < STEP) { best[at] = d; where[at] = run; }
+    }
+  }
+  for (let at = 0; at < w * h; at++) {
+    const d = best[at]!, run = where[at]!;
+    if (d >= 0.4) continue;
+    const fade = deep * smooth(-0.75, 0.75, Math.sin(run * 0.47 + side * 3) + 0.6 * Math.sin(run * 1.31 + side * 5) + 0.3 * Math.sin(run * 3.7));
+    v[at] = v[at]! + groove(d) * fade; worn[at] = Math.max(worn[at]!, 0.75 * fade * Math.exp(-((d / 0.12) ** 2)));
+  }
+}
 
-/** Gräbt Weg und Rinnen in den Boden und gibt zurück, wie ausgetreten er ist. Zeile für Zeile, wie die Karte im Speicher liegt. */
+/** Gräbt Weg und Spuren in den Boden und gibt zurück, wie ausgetreten er ist. Zeile für Zeile, wie die Karte im Speicher liegt. */
 function carve({ w, h, v }: Field): Float32Array {
-  const worn = new Float32Array(w * h), columns = Array.from({ length: w }, (_, i) => { const x = YARD.x + ((i + 0.5) / w) * YARD.width; return { x, near: x > 0.5 && x < 14, aside: -(((x - 3.6) / 3.4) ** 2), ruts: rutsAt(x) }; });
+  const worn = new Float32Array(w * h), columns = Array.from({ length: w }, (_, i) => { const x = YARD.x + ((i + 0.5) / w) * YARD.width; return { x, near: x > 0.5 && x < 14, aside: -(((x - 3.6) / 3.4) ** 2) }; });
   for (let j = 0, at = 0; j < h; j++) {
     const z = YARD.z + ((j + 0.5) / h) * YARD.depth, deep = ((z - 2.4) / 1.3) ** 2;
     for (let i = 0; i < w; i++, at++) {
-      const { x, near, aside, ruts } = columns[i]!, way = near ? wayAt(x, z) : 0;
+      const { x, near, aside } = columns[i]!, way = near ? wayAt(x, z) : 0;
       // Wo ausgestiegen, verabschiedet und gewartet wird
-      let high = v[at]! * (1 - 0.6 * way) - 0.035 * way, bare = Math.max(way, 0.7 * Math.exp(aside - deep));
-      for (let n = 0; n < ruts.length; n++) {
-        const rut = ruts[n]!, d = Math.abs(z - rut.z) * rut.flat;
-        if (d < 0.4) { high += groove(d) * rut.fade; bare = Math.max(bare, 0.75 * rut.fade * Math.exp(-((d / 0.12) ** 2))); }
-      }
-      v[at] = high; worn[at] = bare;
+      v[at] = v[at]! * (1 - 0.6 * way) - 0.035 * way; worn[at] = Math.max(way, 0.7 * Math.exp(aside - deep));
     }
   }
+  for (const { line, deep } of TRACKS) for (const side of [-GAUGE, GAUGE]) roll({ w, h, v, cell: YARD.width / w, wrap: false }, worn, line, side, deep);
   return worn;
 }
 
