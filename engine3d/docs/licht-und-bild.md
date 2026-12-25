@@ -189,7 +189,7 @@ Beide Stände in 1920 × 1080 nativ, gleiche Kamera, gleiche Zeit. `licht=alt` i
 
 Beides steht im Grafikmenü, in Hoch und Ultra an, in Mittel aus. Aus heißt: die Fassung davor, zum Vergleichen. Die Schalter liegen in `src/materials/switches.ts`. Der Schalter ist ein Wert im Shader, kein neues Programm.
 
-**Glas** (`glas`, `glas-rauch`, `wasser`) bricht das Bild dahinter (`src/materials/glass.ts`), ohne `transmission`:
+**Glas** (`glas`, `glas-alt`, `glas-rauch`, `wasser`) bricht das Bild dahinter (`src/materials/glass.ts`), ohne `transmission`:
 
 - **Eine Kopie für alle.** Vor dem ersten Glas im Bild kopiert three Farbe und Tiefe des Hauptpasses. Glas hinter Glas sieht sich deshalb nicht, steht aber noch im Bild, solange das vordere eben ist. Ohne Glas im Bild und bei ausgeschaltetem Schalter entfällt die Kopie.
 - **Die Form sagt, wie stark** (`bend.ts`): Ebene Scheiben verschieben nichts, hohle Gläser stauchen das Bild am Rand, flache runde Körper sind Linsen und vergrößern. `userData.refract` am Netz (Meter) geht vor.

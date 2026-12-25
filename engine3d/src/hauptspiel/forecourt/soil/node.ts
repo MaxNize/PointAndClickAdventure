@@ -11,6 +11,8 @@ import { YARD } from "./yard.ts";
 
 type V4 = Node<"vec4"> & { r: F; g: F; b: F; a: F };
 export type SoilMaps = { crumb: Texture; yard: Texture; prints: Texture; ground: Texture };
+/** Feldstein. `across`, `down`: Weg im Raum zum nächsten Bildpunkt, `above`: 0 am Boden, 1 frei */
+export type StoneSpot = { place: V3; normal: V3; across: V3; down: V3; way: V3; toward: F; light: F; own: V3; above: F };
 export type Spot = { place: V3; normal: V3; at: V2; dx: V2; dy: V2; toward: F; light: F; /** Trittplatten: eigene Farbe und wie sehr sie zählt */ own: V3; slab: F };
 
 export function createSoil(air: Air, { crumb, yard, prints, ground }: SoilMaps) {
@@ -49,6 +51,20 @@ export function createSoil(air: Air, { crumb, yard, prints, ground }: SoilMaps) 
     const lit = base.mul(as<V3>(sky.add(low).add(glow))).add(glint).add(air.gold.mul(vec3(1, 0.7, 0.34)).mul(sheen));
     return as<V3>(lit);
   };
-  return { node, warmth, clock, lantern, lamp };
+
+  /** Korn aus derselben Krume, nur feiner: ein Griff für Punkte und Poren, ein grober für Flecken. Die Karte liegt schräg auf dem Stein,
+   *  je Seite in die passende Richtung gekippt, so zieht sie sich nirgends in die Länge. Licht wie auf dem Boden daneben. */
+  const stone = ({ place, normal, across, down, way, toward, light, own, above }: StoneSpot): V3 => {
+    const lean = as<V2>(normal.xz.greaterThanEqual(0).select(vec2(-0.7), vec2(0.7))), flat = (v: V3, scale: number) => as<V2>(v.xz.add(lean.mul(v.y)).div(CRUMB).mul(scale));
+    const fine = as<V4>(read(crumb, flat(place, 2.6), flat(across, 2.6), flat(down, 2.6)).toVar()), broad = as<V4>(read(crumb, flat(place, 0.7), flat(across, 0.7), flat(down, 0.7)).toVar());
+    const grain = as<F>(mix(1, fine.r.mul(BRIGHT).min(2.2), 0.55)).toVar(), pore = as<F>(fine.b.mul(1.2).add(0.4)), sun = as<F>(saturate(normal.dot(air.sun).div(SUN[1]).mul(0.4)).mul(2.5).mul(light).mul(grain)).toVar();
+    // Unten hängt Erde, oben liegt Staub
+    const soiled = as<F>(smoothstep(0.75, 0.1, above.add(broad.g.sub(0.5).mul(0.7)))), dusty = as<F>(smoothstep(0.55, 1, normal.y.add(broad.g.sub(0.5).mul(0.5))).mul(0.55));
+    const tint = as<V3>(mix(mix(own.mul(fine.g.mul(1.3).add(0.35)).mul(broad.g.add(0.5)), dust, dusty), earth, as<F>(soiled.mul(0.8))));
+    const sky = vec3(0.37, 0.235, 0.285).mul(normal.y.mul(0.5).add(0.6)).mul(pore).mul(above.mul(0.55).add(0.45)), bounce = vec3(0.34, 0.16, 0.07).mul(normal.y.oneMinus().mul(0.5)), low = vec3(1.08, 0.55, 0.235).mul(sun);
+    const rim = as<F>(pow(saturate(normal.dot(way).add(1)), 3).mul(pow(toward, 3)).mul(0.4).mul(grain));
+    return as<V3>(tint.mul(sky.add(bounce).add(low).add(warmth(place).mul(grain).mul(1.4))).add(air.amber.mul(rim)));
+  };
+  return { node, stone, warmth, clock, lantern, lamp };
 }
 export type Soil = ReturnType<typeof createSoil>;

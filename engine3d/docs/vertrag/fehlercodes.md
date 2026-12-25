@@ -82,6 +82,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.drive-type` | Antrieb `motion` und `pose` verwechselt |
 | `room3d.spin-timing` | Anlauf oder Auslauf widerspricht der `phase` |
 | `room3d.gear-source`, `room3d.gear-cycle` | Zahnrad hängt an etwas, das sich nicht dreht, oder Zahnräder treiben sich im Kreis an |
+| `room3d.flag-never` | Eine Bedingung fragt ein Flag, das im Inhalt nichts setzt: Tippfehler, oder die Szene dazu fehlt noch (offen) |
 | `room3d.clip-missing` | Den Clip hat das Asset oder die Figur nicht |
 | `room3d.clip-mode` | Derselbe Clip läuft an zwei Stellen verschieden |
 | `room3d.actor-unknown` | Figur steht nicht in `room.json` |
@@ -130,6 +131,7 @@ Schritte `room3d` und `licht`, Regeln in [licht.md](licht.md).
 | `light.slots-full` | Mehr Lampen in Echtzeit, als es Plätze gibt |
 | `light.shadow-unseated` | Lampe mit `shadow`, die gar nicht in Echtzeit rechnet |
 | `light.missing` | Gebackene Lichtdatei fehlt |
+| `light.pointer` | Statt der `.bin` liegt nur der Verweis von Git LFS da. Holen mit `git lfs checkout <datei>`. In der CI kein Fehler, sie lädt die Dateien nie |
 | `light.stale`, `light.draft` | Gebackenes Licht passt nicht mehr zum Raum, oder es ist nur ein Entwurf |
 | `light.large` | Lichtdatei über 10 MB (Hinweis) |
 

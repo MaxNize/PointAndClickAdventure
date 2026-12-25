@@ -133,6 +133,21 @@ test("FA-E-39, FA-E-34: der Schritt „licht“ prüft auch Räume des anderen S
   assert.deepEqual(await codes(licht), ["light.stale"]);
 });
 
+test("FA-E-31, FA-E-34: ein LFS-Verweis statt der Lichtdatei ist auf dem Rechner ein Fehler, in der CI nur eine Angabe", async (t) => {
+  const { root, full, fill, write } = project(t);
+  fill();
+  write("hauptspiel/world3d/zimmer/lights.json", { schemaVersion: 1 });
+  for (const file of ["src/render/baked/lightFile.ts", "src/render/baked/codec.ts", "src/features/light/values.ts", "tools/licht/bake.ts"]) write(file, "");
+  write("assets-out/licht/zimmer.json", { stand: lightKey("zimmer", { root, world: "hauptspiel/world3d" }) });
+  fs.writeFileSync(full("assets-out/licht/zimmer.bin"), `version https://git-lfs.github.com/spec/v1\noid sha256:${"a".repeat(64)}\nsize 5000\n`);
+  const { errors } = await licht.run({ root, ci: false });
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /git lfs checkout assets-out\/licht\/zimmer\.bin.*\(light\.pointer\)$/);
+  assert.deepEqual(await licht.run({ root, ci: true }), { errors: [], info: "1 von 1 Räumen aktuell, 1 davon nur als Verweis von Git LFS" });
+  fs.writeFileSync(full("assets-out/licht/zimmer.bin"), "Licht");
+  assert.deepEqual(await licht.run({ root, ci: false }), { errors: [], info: "1 von 1 Räumen aktuell" });
+});
+
 test("FA-E-39, FA-E-32: der Schritt „schaerfe“ misst auch Räume des anderen Spiels", (t) => {
   const { root, full, fill } = project(t), surfaces = () => Number(/^(\d+) Flächen/.exec(schaerfe.run({ root }).info)[1]);
   fill();
