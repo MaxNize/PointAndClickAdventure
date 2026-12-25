@@ -4,7 +4,7 @@
   "steps": [
     { "type": "wait", "ms": 2600 },
     { "type": "setFlag", "flag": "zimmer.lampe-aus" },
-    { "type": "wait", "ms": 14200 },
+    { "type": "wait", "ms": 14800 },
     { "type": "setFlag", "flag": "prolog.ende" },
     { "type": "wait", "ms": 2600 },
     { "type": "endGame" }

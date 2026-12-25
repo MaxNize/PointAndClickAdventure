@@ -53,7 +53,7 @@ function drawer(kit: Kit): { wood: BufferGeometry[]; inside: BufferGeometry[]; b
   const brass = [kit.place(kit.extrude(plateShape, { depth: 0.003, bevel: 0.001, segments: 1, rim: 0 }), { at: [0, y, z + 0.0125] }), kit.place(kit.lathe([[0, 0], [0.006, 0], [0.004, 0.006], [0.0065, 0.011], [0, 0.014]], { segments: 12 }), { at: [0, y, z + 0.015], rotate: [90, 0, 0] }), kit.tube(ring, 0.0021, { closed: true, radial: 7 })];
   // Über der Oberkante der Front: Dort dringt am Ende des Prologs das Licht der Box heraus (`pivot:spaltlicht`, hier aus). Dünn und an
   // beiden Enden auslaufend wie die Linie im Titel, zwischen Front und Platte bleibt der Spalt darum dunkel.
-  const half = w / 2 - 0.012, along = Array.from({ length: 41 }, (_, i) => i / 20 - 1), thick = (u: number) => 0.0002 + 0.0009 * Math.sqrt(Math.max(0, 1 - u ** 2));
+  const half = w / 2 - 0.012, along = Array.from({ length: 81 }, (_, i) => i / 40 - 1), thick = (u: number) => 0.00001 + 0.0003 * Math.min(1, (1 - Math.abs(u)) / 0.1);
   const line: V2[] = [...along.map((u): V2 => [u * half, -thick(u)]), ...along.toReversed().map((u): V2 => [u * half, thick(u)])];
   return { wood, inside, brass, slit: kit.place(kit.extrude(line, { depth: 0.0006, bevel: 0, rim: 0 }), { at: [0, y + h / 2 + 0.0019, z - 0.009] }) };
 }
@@ -86,7 +86,7 @@ export default defineAsset({
       // Eigene Knoten: Was auf der Platte steht, soll sie nicht zu schwarzen Flecken verdecken.
       kit.pivot("platte", [0, 0, 0], kit.mesh(top, "holz-dunkel")),
       kit.pivot("tasse", [0, 0, 0], kit.mesh(kit.paint(clay, { tone: 0.6 }), "stein"), kit.mesh(kit.merge(spoon, ...shelf.can), "messing"), kit.mesh(kit.merge(...shelf.paper), "papier", small), kit.mesh(shelfCover, "leder")),
-      kit.part("haarspange", kit.mesh(kit.paint(barrette(kit, TOP), { wear: 0.8 }), "eisen-matt", small)),
+      kit.part("haarspange", kit.mesh(kit.paint(barrette(kit, TOP), { wear: 0.12 }), "gusseisen", small)),
     );
   },
   clips: () => [drawerClip()],

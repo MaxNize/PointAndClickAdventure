@@ -17,7 +17,8 @@
         { "do": "show", "node": "part:wolltuch" },
         { "do": "show", "node": "part:haarspange" },
         { "do": "light", "light": "mond", "ms": 2500, "offMs": 1600 },
-        { "do": "light", "light": "nachthimmel", "ms": 2500, "offMs": 1600 }
+        { "do": "light", "light": "nachthimmel", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "mondsaum", "ms": 2500, "offMs": 1600 }
       ]
     }
   }

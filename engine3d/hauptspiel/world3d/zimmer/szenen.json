@@ -192,8 +192,8 @@
         {
           "sec": 3.2,
           "path": [
-            { "t": 0, "position": [3.74, 1.08, 2.55], "target": [3.62, 0.88, 0.38], "fov": 30, "blur": 0.35 },
-            { "t": 3, "position": [3.72, 1.05, 2.45], "target": [3.61, 0.86, 0.38], "fov": 30, "blur": 0.35 }
+            { "t": 0, "position": [3.76, 1.16, 2.68], "target": [3.64, 1.0, 0.38], "fov": 35, "blur": 0.35 },
+            { "t": 3, "position": [3.74, 1.14, 2.6], "target": [3.63, 0.99, 0.38], "fov": 35, "blur": 0.35 }
           ]
         },
         {
@@ -202,7 +202,7 @@
           "path": [ { "t": 0, "position": [3.42, 0.5432, 1.312], "target": [3.42, 0.5432, 0.4595], "fov": 14, "blur": 0.9 } ]
         }
       ],
-      "look": { "exposure": [[5.3, 1], [11.4, 0.7], [16.8, 0.7], [18.6, 0.22]], "letterbox": [[5.3, 0], [10.4, 1.2]] },
+      "look": { "exposure": [[5.3, 1], [11.4, 0.95], [17.4, 0.95], [19.2, 0.28]], "letterbox": [[5.3, 0], [10.4, 1.2]] },
       "plays": [
         {
           "do": "figure",
@@ -215,7 +215,7 @@
         },
         { "do": "figure", "who": "regina-aurum-zimmerpartnerin", "points": [[3.89, 0.37], [4.0, 1.05], [4.5, 1.55]], "speed": 0.9, "go": [[5.1, 30]] },
         { "do": "figure", "who": "player", "points": [[3.1, 1.75], [2.72, 1.72]], "speed": 0.5, "go": [[0, 30]] },
-        { "do": "text", "lines": ["Ende des Prologs"], "at": [12.6], "line": false }
+        { "do": "text", "lines": ["Ende des Prologs"], "at": [12.6], "until": 17.099999999999998, "line": false }
       ]
     }
   },

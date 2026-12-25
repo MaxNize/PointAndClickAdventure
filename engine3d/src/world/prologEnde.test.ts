@@ -53,14 +53,15 @@ test("FA-E-41: Die Linie im Spalt liegt im Schlussbild genau da, wo im Titel die
   assert.match(css, /scene-text__line \{[^}]*top: 74\.5%/, "Die Linie der Schrift liegt nicht mehr auf 74,5 %");
 });
 
-test("FA-E-41: Erst geht die Lampe aus, dann steht die Linie, dann erlischt sie, dann endet das Spiel", () => {
+test("FA-E-41: Erst geht die Lampe aus, dann stehen Linie und Schrift, die Schrift geht, zuletzt erlischt die Linie", () => {
   const { at, state } = play(), text = scene.plays!.find((p) => p.do === "text")!;
   assert.ok(at["zimmer.lampe-aus"]! < at["prolog.ende"]! && at["prolog.ende"]! < at.ended!, JSON.stringify(at));
   assert.ok(state.ended);
   const arrives = scene.shots.at(-1)!.after! + scene.shots.at(-1)!.sec!, written = text.at[0]! + 1.6;
   assert.ok(arrives <= text.at[0]!, "Die Schrift kommt, bevor die Kamera steht");
-  assert.ok(at["prolog.ende"]! / 1000 - written >= 2, "zu kurz, um Schrift und Linie zusammen zu sehen");
-  assert.deepEqual([text.lines, text.line, text.until, scene.back], [["Ende des Prologs"], false, undefined, "stay"]);
+  assert.ok(text.until! < at["prolog.ende"]! / 1000, "Die Schrift geht vor der Linie, die Linie erlischt als Letztes");
+  assert.ok(text.until! - 0.8 - written >= 2, "zu kurz, um Schrift und Linie zusammen zu sehen");
+  assert.deepEqual([text.lines, text.line, scene.back], [["Ende des Prologs"], false, "stay"]);
 });
 
 test("FA-E-41: Linie, Ton und Spielende passen zusammen, und das Licht im Spalt ist vorher und nachher aus", () => {
