@@ -5,6 +5,7 @@
 // im Hintergrund (`compileAsync`), dann zeichnet ein Bild, das niemand sieht, die Portion samt Schatten.
 import { Layers, type InstancedBufferGeometry, type Mesh, type Object3D } from "three/webgpu";
 import type { Portions } from "./context.ts";
+import { timed } from "./steps.ts";
 import type { Stage } from "./stage.ts";
 import type { Transit } from "./transit.ts";
 
@@ -96,13 +97,13 @@ export async function createWarmup({ stage, first, compile, draw, reveal, warmed
       for (const cold = coldIn(room); cold.length;) {
         await turn();
         const part = cold.splice(0, portion);
-        await only(scene, part, compile);
+        await timed(`${room}: übersetzen`, () => only(scene, part, compile));
         await turn();
-        only(scene, part, draw);
+        timed(`${room}: zeichnen`, () => only(scene, part, draw));
         for (const m of part) warm.add(m);
       }
       // Danach eine Portion je Bild und nie während einer Fahrt
-      for (const work of warmed(room)) do await turn(); while (work.next());
+      for (const work of warmed(room)) do await turn(); while (timed(`${room}: Nacharbeit`, () => work.next()));
       await reveal(room);
     },
     async finish(turn) {

@@ -1,0 +1,45 @@
+# Räume nach Bedarf
+
+Beim Start steht nur der Raum, in dem das Spiel beginnt. Die übrigen lädt es im Hintergrund, die nächsten zuerst. Wer an eine Tür kommt, soll davon nichts merken. In einem neuen Raum ist dafür nichts anzugeben: Türen (`exit`) und `passages` genügen.
+
+## Ablauf
+
+| Zustand | Was geschieht | Wo |
+|---|---|---|
+| `loading` | GLB und Lichtdatei holen. Die Lichtdatei entpackt ein eigener Rechenfaden | `src/app/roomFiles.ts`, `src/render/baked/lightReader.ts` |
+| `building` | Bühne, Figuren und Gegenstände, dann die Pakete unter `src/features` | `src/app/roomWork.ts` |
+| `warming` | Programme übersetzen, Schatten zeichnen, Spiegelung aufnehmen, einmal unsichtbar zeigen | `src/world/warmup.ts` |
+| `ready` | Der Raum steht unsichtbar bereit | |
+
+Die Reihenfolge führt `src/world/roomHost.ts`. Gearbeitet wird am Ende eines Bildes, höchstens rund 4 ms je Bild und nicht während einer Türfahrt oder der Eröffnung. Wartet jemand vor einer Tür, ruhen alle anderen Räume, und ein Bild darf länger dauern (`src/app/rooms.ts`).
+
+## Welcher Raum wann
+
+`src/world/residency.ts` rechnet das ohne three:
+
+- **Laden:** nach der Zahl der Wechsel vom aktuellen Raum aus, also Nachbarn, dann deren Nachbarn. Unter den Nachbarn kommt der zuletzt besuchte zuerst.
+- **Freigeben:** erst ab 2 GB belegtem Grafikspeicher (`renderer.info.memory.total`). Dann geht, wo man am längsten nicht war.
+- **Nie freigegeben** werden der aktuelle Raum, beide Räume einer Fahrt und alle Nachbarn, auch nicht über der Grenze.
+
+`raeume=<n>` in der Adresse erlaubt höchstens `n` Räume, dann gehen auch Nachbarn. Das ist nur für Tests.
+
+## An der Tür
+
+- **Der Raum ist bereit:** Die Fahrt beginnt sofort.
+- **Er ist es noch nicht:** Die Figur geht zur Tür, im alten Raum läuft alles weiter, die Uhr des Kerns steht. Nach 1,5 s erscheint „Einen Moment, dahinter wird noch aufgebaut.“ Die Fahrt wird erst geplant, wenn der Raum steht, denn sie weicht seinen Figuren aus.
+- **Nichts verbindet die Räume** (geladener Spielstand): Blende, je 0,25 s ab und auf.
+- **Zwei Wechsel, bevor der erste Raum steht:** Es geht vom sichtbaren Raum direkt in den letzten.
+
+## Wenn etwas fehlt
+
+Ein Raum wird immer bereit, denn der Kern steht schon darin. Jede Datei hat 20 s und drei Versuche. Danach steht dort der Graukasten oder das Licht rechnet ohne Lichtdatei (`room.degraded`). Das Spiel sieht nach 5, 20 und 60 s noch einmal nach und baut den Raum neu, sobald ihn niemand sieht. Alle Codes: [Fehlercodes im Betrieb](vertrag/fehlercodes-betrieb.md).
+
+## Für Pakete
+
+- `room(room)` darf ein Generator sein (`src/world/context.ts`). Er gibt nach jedem Stück dessen Namen her, dazwischen laufen Bilder. Nötig ist das, sobald der Aufbau länger als ein paar Millisekunden dauert.
+- Zwischen zwei Schritten läuft das `update` aller Pakete. Melde dort also nichts halb Fertiges an. `undoableSteps` (`src/world/undoable.ts`) räumt bei Fehler und Abbruch auf.
+- Wie lange jedes Stück dauert, zeigen die Entwicklerwerkzeuge des Browsers unter „Timings“ (`raum <id>: …`).
+
+## Prüfen
+
+`node e2e/bedarf.mjs` geht durch die Türen und nennt, was das Bild am längsten aufhielt. Mit `--rooms 2` muss bei jeder Tür ein Raum gehen. Was beim Gehen liegen bliebe, findet `npm run check -- raumplätze`.

@@ -54,6 +54,7 @@ Neu hier? Fang mit dem [Handbuch](docs/handbuch/README.md) an.
 | [partikel-physik-klang.md](docs/partikel-physik-klang.md) | Funken, Dampf, Feuerwerk, Physik der Werkstatt, Klänge |
 | [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |
 | [eroeffnung.md](docs/eroeffnung.md) | Eröffnung des Hauptspiels: Fahrt, Titel, Kulisse, Aufnahme |
+| [raeume.md](docs/raeume.md) | wann Räume laden und gehen, Warten vor der Tür |
 | [zwischenspeicher.md](docs/zwischenspeicher.md) | was Bau und Prüfung lokal überspringen, gemeinsamer Vorrat, abschalten |
 | [bilder-und-messen.md](docs/bilder-und-messen.md) | Bildschirmfotos, Vergleichsbilder, Leistung messen |
 

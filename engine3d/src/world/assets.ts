@@ -4,6 +4,7 @@ import type { AnimationClip, Group, Material, Mesh, Object3D, Skeleton, SkinnedM
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createFetchFile, type FetchFile } from "./fetchFile.ts";
+import { timed } from "./steps.ts";
 
 export type LoadedAsset = { root: Group; node(name: string): Object3D | undefined; clips: AnimationClip[] };
 
@@ -60,7 +61,7 @@ export function copyAsset({ root, clips }: LoadedAsset): LoadedAsset {
 export async function loadGlb(url: string, { get = createFetchFile(), turn }: { get?: FetchFile; turn?: () => Promise<void> } = {}): Promise<LoadedAsset> {
   const bytes = await get(url);
   await turn?.();
-  const { scene, animations, parser } = await new GLTFLoader().parseAsync(bytes, "");
+  const { scene, animations, parser } = await timed(`Datei ${url}: lesen`, () => new GLTFLoader().parseAsync(bytes, ""));
   markSources(scene, parser.associations as ReadonlyMap<unknown, { nodes?: number; primitives?: number }>);
   shareSkeletons(scene);
   return { root: scene, node: indexNodes(scene), clips: animations };

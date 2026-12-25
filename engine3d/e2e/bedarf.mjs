@@ -17,11 +17,13 @@ try {
   await page.waitForFunction(() => window.__spiel, undefined, wait);
   await countPrograms(page, "window.__spiel.game.transit.active && !window.__spiel.game.transit.waiting");
   await page.evaluate(() => {
-    const { game } = window.__spiel, { stage } = game.ctx, log = (window.__rooms = { most: 0, unready: 0, waited: 0, halts: [] });
+    const { game } = window.__spiel, { stage } = game.ctx, log = (window.__rooms = { most: 0, unready: 0, waited: 0, halts: [], long: [] });
     let last = performance.now();
     game.onFrame(() => {
       const now = performance.now();
-      log.halts.push(now - last); last = now;
+      log.halts.push(now - last);
+      if (now - last > 60) log.long.push([last, now]);
+      last = now;
       log.most = Math.max(log.most, stage.rooms.size);
       if (game.transit.waiting) log.waited++;
       for (const r of stage.rooms.values()) if (r.group.visible && !game.warmup.ready(r.id)) log.unready++;
@@ -44,6 +46,9 @@ try {
   if (limit) check(`höchstens ${limit} Räume`, log.most <= limit, `${log.most}`);
   check("kein Raum kommt ins Bild, bevor er bereit ist", log.unready === 0);
   const steps = await page.evaluate(() => performance.getEntriesByType("measure").filter((m) => m.name.startsWith("raum ")).map(({ name, duration }) => [name, duration]));
+  // Was in den längsten Bildern lief
+  const why = await page.evaluate(() => { const all = performance.getEntriesByType("measure").filter((m) => m.name.startsWith("raum ")); return window.__rooms.long.sort((a, b) => b[1] - b[0] - a[1] + a[0]).slice(0, 12).map(([from, to]) => [Math.round(to - from), all.filter((m) => m.startTime < to && m.startTime + m.duration > from).map((m) => `${m.name.slice(5)} ${Math.round(m.duration)}`).join(" | ")]); });
+  for (const [ms, names] of why) console.log(`  Bild ${ms} ms: ${names || "nichts vom Laden"}`);
   console.log(steps.sort((a, b) => b[1] - a[1]).slice(0, 14).map(([name, ms]) => `  ${ms.toFixed(0)} ms  ${name}`).join("\n"));
 } catch (e) { check("Ablauf", false, e.message); } finally { await browser.close(); await server.close(); }
 process.exit(failed ? 1 : 0);

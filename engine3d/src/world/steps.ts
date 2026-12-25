@@ -9,3 +9,9 @@ export function* undoing<T>(steps: Generator<string, T>, undo: () => void): Gene
   let done = false;
   try { const made = yield* steps; done = true; return made; } finally { if (!done) undo(); }
 }
+
+/** Schreibt mit, wie lange ein Stück das Bild aufhält, für die Entwicklerwerkzeuge des Browsers und e2e/bedarf.mjs */
+export function timed<T>(name: string, run: () => T): T {
+  const start = performance.now();
+  try { return run(); } finally { performance.measure(`raum ${name}`, { start }); }
+}
