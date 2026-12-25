@@ -1,10 +1,6 @@
-// Reginas Dreiecke: Grenze und Verteilung je Teil. Das Kürzen selbst: kit/figur/density.ts.
-import type { Detail, Plan } from "../kit/figur/density.ts";
+// Reginas Dreiecke: Verteilung je Teil. Die Grenze folgt aus ihrer Rolle. Das Kürzen selbst: kit/figur/density.ts.
+import type { Plan } from "../kit/figur/density.ts";
 import type { SourcePart } from "../kit/import/read.ts";
-
-/** Diese Fassung landet in der GLB. Als Wert in der Quelle und nicht als Umgebungsvariable, denn der Zwischenspeicher der Assets kennt
- *  nur Quellen: Sonst läge die feine Fassung unter dem Schlüssel der normalen. */
-export const DETAIL = "normal" as Detail;
 
 /** Dreiecke je Teil in `normal`. Zuerst verteilt, dann gebaut: Haar trägt die Figur und bekommt ein Drittel. */
 const SHARE: Readonly<Record<string, number>> = {
@@ -23,7 +19,7 @@ const SEAMED = new Set(["hemd", "mieder"]);
 const underHair = ({ position, index }: SourcePart) => (t: number): boolean => [0, 1, 2].every((k) => { const i = index[t * 3 + k]! * 3; return position[i + 1]! > 1.5 || (position[i + 1]! > 1.35 && position[i + 2]! < 0.005); });
 
 export const PLAN: Plan = {
-  figure: "Regina", limit: { normal: 100_000, fein: 250_000 }, share: { normal: SHARE, fein: FINE },
+  figure: "Regina", role: "wichtig", share: { normal: SHARE, fein: FINE },
   poses: [{ clip: "idle", at: 0.3 }, { clip: "walk", at: 0.1 }, { clip: "walk", at: 0.6 }, { clip: "winken", at: 0.5 }, { clip: "reach", at: 0.9 }, { clip: "bruder-frage", at: 0.5 }],
   care: (name, part) => ({ normal: SEAMED.has(name) ? 0.006 : name === "haar" ? 0.004 : 0.0025, loose: !SEAMED.has(name), ...(name === "gesicht" ? { hidden: underHair(part) } : {}) }),
 };

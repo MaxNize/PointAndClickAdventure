@@ -10,7 +10,7 @@ import { loadFigure, type Figure } from "./figure.ts";
 
 export type TrainReport = { clip: string; /** Tiefste Stelle in Metern und ihr Zeitpunkt. */ skirt: number; skirtAt: number; leg: number; legAt: number };
 type Part = { mesh: SkinnedMesh; faces: [number, number, number][]; used: number[] };
-const BIN = 0.03, /** Beginn und Dauer der Wendung in Sekunden, so schnell wie im Spiel (400 Grad/s) */ TURN = [0.6, 0.45];
+const BIN = 0.005, /** Beginn und Dauer der Wendung in Sekunden, so schnell wie im Spiel (400 Grad/s) */ TURN = [0.6, 0.45];
 
 /** Dreiecke, deren Punkte überwiegend an diesen Gelenken hängen */
 const partsOn = (figure: Figure, bones: RegExp): Part[] => figure.meshes.flatMap((mesh) => {

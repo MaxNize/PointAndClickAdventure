@@ -42,6 +42,12 @@ function nameIn(files: Files, id: string): string {
   try { const { name } = JSON.parse(new TextDecoder().decode(files["steckbrief.json"])) as { name?: unknown }; return typeof name === "string" && name ? name : id; } catch { return id; }
 }
 
+/** Rolle der Figur aus dem Projekt. Die Lieferung kennt sie nicht, und ohne sie gälte die Grenze einer Nebenfigur. */
+function roleIn(root: string, id: string): { role?: unknown } {
+  const file = path.join(root, `world3d/figuren/${id}.json`), { role } = fs.existsSync(file) ? read<{ role?: unknown }>(file) : {};
+  return role === undefined ? {} : { role };
+}
+
 /**
  * Zuerst wie der Import, also mit anpassung.json und den Angaben aus dem Projekt. Ist die Figur dort selbst gebaut oder passt
  * anpassung.json oder eine eigene Bewegung des Projekts nicht mehr, zeigt der Raum sie trotzdem, wie sie geliefert ist. `nowhere` ist ein Projekt ohne Figuren.
@@ -50,7 +56,8 @@ async function adoptOrShow(root: string, nowhere: string, id: string, files: Fil
   try { return { adopted: await adopt(root, id, files, "") }; } catch (e) {
     const error = messageOf(e);
     if (!isOwnAsset(root, id) && !/^figure\.(override-unused|prop-lift|gait-reach|extend-lost|stage-bone|stage-reach|clip-missing): /.test(error)) throw e;
-    return { adopted: await adopt(nowhere, id, files, ""), error };
+    const adopted = await adopt(nowhere, id, files, "");
+    return { adopted: { ...adopted, spec: { ...adopted.spec, ...roleIn(root, id) } }, error };
   }
 }
 

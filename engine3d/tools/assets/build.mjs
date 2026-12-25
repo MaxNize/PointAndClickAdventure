@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { runNode } from "../check/exec.mjs";
+import { normalOf } from "../../assets-src/kit/figur/limits.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { nameOf, openSources } from "../lib/sources.mjs";
 import { openStore } from "../lib/store.mjs";
@@ -22,9 +23,12 @@ export const assetIds = (dir = SOURCES) => fs.readdirSync(dir, { withFileTypes: 
 
 const filesIn = (dir) => fs.readdirSync(dir, { recursive: true }).map((f) => path.join(dir, f)).filter((f) => fs.statSync(f).isFile() && !/\.test\.ts$/.test(f));
 
-/** Alles, was das Ergebnis bestimmt: was `index.ts` direkt oder über andere einbindet, und jede Datei im eigenen Ordner außer Tests. */
+/** Ordner, in denen jede Datei zum Asset gehört. Die feine Fassung einer Figur entsteht aus den Dateien der normalen. */
+const homesOf = (id) => [id, normalOf(id)].filter((name) => name && fs.existsSync(path.join(SOURCES, name))).map((name) => path.join(SOURCES, name));
+
+/** Alles, was das Ergebnis bestimmt: was `index.ts` direkt oder über andere einbindet, und jede Datei in seinen Ordnern außer Tests. */
 export function sourcesOf(id, sources = openSources()) {
-  const { files, packages } = sources.collect([...PROGRAM, path.join(SOURCES, id, "index.ts")], filesIn(path.join(SOURCES, id)));
+  const { files, packages } = sources.collect([...PROGRAM, path.join(SOURCES, id, "index.ts")], homesOf(id).flatMap(filesIn));
   return { files, packages: new Set([...PACKAGES, ...packages]) };
 }
 
@@ -55,7 +59,7 @@ async function run(id) {
     const { code, out } = await runNode(ROOT, ["--import", "./tools/lib/alias.mjs", "tools/assets/one.mjs", id, dir]);
     // Stürzt der Prozess ab, etwa ohne freien Speicher, sagt er nichts. Ohne Text gälte das Asset als gebaut
     if (code !== 0) return { error: out || `Der Bau brach ohne Meldung ab (Exit-Code ${code}). Bitte noch einmal bauen.` };
-    const { report, reads } = JSON.parse(fs.readFileSync(path.join(dir, "bericht.json"), "utf8")), unknown = strangers(reads, files, path.join(SOURCES, id));
+    const { report, reads } = JSON.parse(fs.readFileSync(path.join(dir, "bericht.json"), "utf8")), unknown = strangers(reads, files, ...homesOf(id));
     if (unknown.length) return { error: `Der Bau liest ${unknown.map(nameOf).join(", ")}. Der Fingerabdruck kennt das nicht, eine Änderung daran bliebe unbemerkt. Als Text neben dem Code nennen (new URL("./datei.json", import.meta.url)) oder in den Ordner des Assets legen.` };
     if (hashOf(id) !== hash) return { changed: true, error: "Die Quellen haben sich während des Baus geändert. Bitte noch einmal bauen." };
     return { glb: fs.readFileSync(path.join(dir, "fertig.glb")), report: { ...report, hash, v8: process.versions.v8 } };

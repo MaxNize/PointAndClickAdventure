@@ -1,5 +1,5 @@
 // Misst eine Figur aus ihrer GLB: Haltung zu jedem Zeitpunkt eines Clips, Fußgleiten, Bodenkontakt, Breite in Ruhe.
-import { AnimationMixer, Vector3, type AnimationClip, type Object3D, type SkinnedMesh } from "three";
+import { AnimationMixer, Vector3, type AnimationClip, type Mesh, type Object3D, type SkinnedMesh } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 export type Figure = {
@@ -42,6 +42,16 @@ export async function loadFigure(glb: Uint8Array): Promise<Figure> {
       return out;
     },
   };
+}
+
+/** Dreiecke aller Netze, ohne Klickkörper, wie `checkGlb` sie zählt. */
+export function trianglesOf({ root }: Pick<Figure, "root">): number {
+  let sum = 0;
+  root.traverse((o) => {
+    const { isMesh, geometry, userData, count = 1 } = o as Mesh & { count?: number };
+    if (isMesh && !String(userData.name).startsWith("hotspot:")) sum += ((geometry.index ?? geometry.attributes.position).count / 3) * count;
+  });
+  return sum;
 }
 
 export type StepReport = { /** Weiteste Strecke, die ein aufliegender Punkt über den Boden rutscht, in Metern. */ slip: number; /** Tiefster Punkt unter dem Boden. */ sink: number; /** Längste Zeit ohne Bodenkontakt in Sekunden. */ airborne: number };

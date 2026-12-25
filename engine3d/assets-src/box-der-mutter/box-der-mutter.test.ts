@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Box3, Vector3, type Object3D } from "three";
 import { createKit } from "../kit/index.ts";
-import stool, { SEAT } from "../schemel/index.ts";
+import table, { DRAWER } from "../nachttisch/index.ts";
 import { BODY, flared } from "./body.ts";
 import box from "./index.ts";
 import { LID } from "./lid.ts";
@@ -28,10 +28,10 @@ test("FA-E-33: Die Box passt in zwei Hände, ihr Deckel ist ein eigener Knoten u
   assert.ok(right.position.x - left.position.x > 0.2);
 });
 
-test("FA-E-33: Der Klickkörper am Schemel umschließt die Box, die daraufsteht", async () => {
-  const root = await stool.build(createKit("schemel").kit), target = bounds(named(root, "hotspot:hotspot-box"));
-  assert.ok(target.min.y < SEAT && target.max.y > SEAT + 0.141);
-  assert.ok(target.max.x - target.min.x > 0.379 && target.max.z - target.min.z > 0.269);
+test("FA-E-33: Der Klickkörper am Nachttisch umschließt die Front der Schublade, in der die Box liegt", async () => {
+  const root = await table.build(createKit("nachttisch").kit), target = bounds(named(root, "hotspot:hotspot-schublade"));
+  assert.ok(target.min.y < DRAWER.y - DRAWER.h / 2 && target.max.y > DRAWER.y + DRAWER.h / 2 && target.max.x - target.min.x > DRAWER.w);
+  assert.ok(target.max.z > DRAWER.front + 0.04);
 });
 
 test("FA-E-33: Die goldene Naht liegt im Spalt, weder Holz noch Deckel stehen klobig über", async () => {

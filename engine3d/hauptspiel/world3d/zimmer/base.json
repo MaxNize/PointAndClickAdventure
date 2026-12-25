@@ -21,25 +21,20 @@
     { "id": "tuer-zimmer", "at": [ 144, 0 ] },
     { "id": "bett-links", "at": [ 474, 100 ] },
     { "id": "bett-rechts", "at": [ 1022, 100 ] },
-    { "id": "nachttisch", "at": [ 684, 60 ] },
+    {
+      "id": "nachttisch",
+      "at": [ 684, 60 ],
+      "grey": [ { "box": [ 0.36, 0.52, 0.37 ], "at": [ 0, 0.26, 0 ], "hotspot": "hotspot-schublade", "color": "#5a4238" } ]
+    },
     { "id": "tischlampe", "at": [ 684, 60 ], "elevation": 0.52 },
     { "id": "fenster-rund", "at": [ 792, 0 ], "elevation": 1 },
     { "id": "teppich", "at": [ 680, 370 ] },
     { "id": "buecherstapel", "at": [ 350, 90 ], "rotationY": 12, "elevation": 0.488 },
     { "id": "koffer", "at": [ 1070, 550 ], "rotationY": -20 },
-    {
-      "id": "schemel",
-      "at": [ 958, 232 ],
-      "rotationY": 24,
-      "grey": [
-        { "box": [ 0.33, 0.24, 0.27 ], "at": [ 0, 0.12, 0 ], "hotspot": "hotspot-box", "color": "#5a4238" },
-        { "box": [ 0.22, 0.14, 0.16 ], "at": [ 0, 0.31, 0 ], "part": "abend", "hotspot": "hotspot-box", "color": "#35262b" }
-      ]
-    },
-    { "id": "box-der-mutter", "at": [ 958, 232 ], "rotationY": -14, "elevation": 0.24 }
+    { "id": "box-der-mutter", "at": [ 684, 60 ] }
   ],
   "hotspots": {
     "hotspot-tuer-korridor": { "node": "hotspot:hotspot-tuer-korridor" },
-    "hotspot-box": { "node": "hotspot:hotspot-box" }
+    "hotspot-schublade": { "node": "hotspot:hotspot-schublade" }
   }
 }

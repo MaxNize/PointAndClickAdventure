@@ -1,7 +1,8 @@
 // Dreiecke nach Höhe sortiert, und wo eine waagerechte Linie sie trifft. Für Stoffprüfungen: Von der Körpermitte nach außen.
 import type { Vector3 } from "three";
 
-const BIN = 0.02;
+/** Höhe eines Streifens in Metern. Das Ergebnis hängt nicht davon ab, nur die Zeit: Je flacher, desto weniger Dreiecke je Strahl. */
+const BIN = 0.005;
 /** Je Höhenstreifen die Dreiecke, neun Zahlen je Dreieck */
 export type Layers = ReadonlyMap<number, number[]>;
 

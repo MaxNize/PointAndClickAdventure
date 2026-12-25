@@ -3,7 +3,9 @@
 import { hiddenOf, slim, type Slim } from "./model.ts";
 import { NETS, type Net } from "./parts.ts";
 import type { Source, SourceName } from "./source.ts";
-import { DENSITY, type Density, type Detail } from "./detail.ts";
+import type { Detail } from "../kit/figur/limits.ts";
+import { counted } from "../kit/figur/density.ts";
+import { DENSITY, ROLE, type Density } from "./detail.ts";
 import { growHair } from "./hair.ts";
 import { shapeHands } from "../kit/figur/hand.ts";
 import { longerNeck } from "./regrip.ts";
@@ -39,11 +41,12 @@ export function partsOf(original: Source, density: Density): Map<SourceName, Fre
   return parts;
 }
 export async function shapeVita(original: Source, detail: Detail): Promise<Shaped> {
-  const density = DENSITY[detail], parts = partsOf(original, density), source = { ...original, parts }, made: Shaped["nets"] = [], ready: Record<string, string[]> = { haar: ["haar"], "stoff-dunkel": ["rock"], "stoff-hell": ["rock-hell", "naht", "spitze"], "leder-hell": ["schlaufe"] };
+  const density = DENSITY[detail], parts = partsOf(original, density), source = { ...original, parts }, made: Shaped["nets"] = [], ready: Record<string, string[]> = { haar: ["haar"], "stoff-dunkel": ["rock"], "stoff-hell": ["rock-hell", "naht", "spitze"], "leder-hell": ["schlaufe"], /* jeder Punkt trägt Auge und Bogen */ lichter: ["augenlicht"] };
   for (const net of netsFor(density)) {
     const own = ready[net.name] ?? [], rest = Object.fromEntries(Object.entries(net.parts).filter(([n]) => !own.includes(n)));
     made.push({ net, slims: [...(await slim(source, { ...net, parts: rest }, hide)), ...own.map((n) => whole(parts.get(n as SourceName)!))] });
   }
+  counted({ figure: "Vita", role: ROLE }, made.flatMap(({ slims }) => slims), detail);
   return { source, nets: made };
 }
 export const trianglesOf = ({ nets }: Shaped): number => nets.reduce((sum, { slims }) => sum + slims.reduce((s, x) => s + x.index.length / 3, 0), 0);
