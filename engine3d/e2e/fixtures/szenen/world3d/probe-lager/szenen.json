@@ -11,11 +11,11 @@
     }
   },
   "gives": {
-    "leim": {
-      "asset": "bindeleim",
+    "pulver": {
+      "asset": "funkenpulver",
       "from": "player",
       "hands": "links",
-      "held": { "all": [ { "flag": "probe.leim" }, { "not": { "flag": "probe.eingesteckt" } } ] }
+      "held": { "all": [ { "flag": "probe.pulver" }, { "not": { "flag": "probe.eingesteckt" } } ] }
     }
   }
 }

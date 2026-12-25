@@ -33,7 +33,7 @@
       "walkTo": { "x": 490, "y": 420 },
       "verbs": {
         "look": [ { "type": "say", "text": "Der Professor." } ],
-        "talk": [ { "type": "startDialog", "dialog": "probe-leim" } ]
+        "talk": [ { "type": "startDialog", "dialog": "probe-pulver" } ]
       }
     }
   ]

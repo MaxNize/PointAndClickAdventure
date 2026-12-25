@@ -30,7 +30,7 @@ Sätze genügen, Zahlen brauchst du nicht:
 Es stammt aus dem Testspiel [`e2e/fixtures/szenen`](../e2e/fixtures/szenen/world3d/probe-empfang/szenen.json), das nur aus solchen Dateien besteht. Der Raum heißt „Empfang“. In Worten:
 
 - **Ankunft:** Jemand läutet die Glocke. Die Kamera zieht langsam auf die Tür zu, im Bild steht „Der Empfang“ und darunter „Am Morgen“. Die Tür geht auf, Professor Gutta kommt herein und bleibt stehen. Mit seinem ersten Satz schneidet das Bild nah auf ihn.
-- **Gespräch:** Beide stehen im Bild. Beim zweiten Satz rückt die Kamera heran, und Gutta streckt Vita eine Flasche Leim hin. Nach dem Satz nimmt sie die Flasche.
+- **Gespräch:** Beide stehen im Bild. Beim zweiten Satz rückt die Kamera heran, und Gutta streckt Vita eine Flasche Funkenpulver hin. Nach dem Satz nimmt sie die Flasche.
 
 ```json
 {
@@ -63,7 +63,7 @@ Es stammt aus dem Testspiel [`e2e/fixtures/szenen`](../e2e/fixtures/szenen/world
         }
       ]
     },
-    "probe-leim": {
+    "probe-pulver": {
       "on": "dialog",
       "marks": { "zeigt": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } } },
       "shots": [
@@ -73,14 +73,14 @@ Es stammt aus dem Testspiel [`e2e/fixtures/szenen`](../e2e/fixtures/szenen/world
     }
   },
   "gives": {
-    "leim": {
-      "asset": "bindeleim",
+    "pulver": {
+      "asset": "funkenpulver",
       "from": "cognitio-gutta-professor",
       "to": "player",
       "hands": [ "rechts", "links" ],
       "held": { "flag": "probe.gutta-da" },
-      "offers": { "flag": "szene.probe-leim.zeigt" },
-      "given": { "flag": "probe.leim" }
+      "offers": { "flag": "szene.probe-pulver.zeigt" },
+      "given": { "flag": "probe.pulver" }
     }
   }
 }
@@ -97,7 +97,7 @@ Es stammt aus dem Testspiel [`e2e/fixtures/szenen`](../e2e/fixtures/szenen/world
 | `[ [ 0, 0 ], [ 2, 1 ] ]` | Kurve: bei 0 Sekunden der Wert 0, bei 2 Sekunden der Wert 1 |
 | `"position"`, `"target"` | wo die Kamera steht und wohin sie schaut: `[ rechts, hoch, nach vorn ]` in Metern, vom hinteren linken Eck des Raums aus |
 | `"fov"` | Bildwinkel. Klein ist nah wie ein Fernglas, 20 bis 35 ist üblich |
-| `"gives"` | Übergabe: Gutta hält den Leim (`held`), streckt ihn hin (`offers`), gibt ihn her (`given`) |
+| `"gives"` | Übergabe: Gutta hält das Pulver (`held`), streckt es hin (`offers`), gibt es her (`given`) |
 
 ## Schritt für Schritt
 

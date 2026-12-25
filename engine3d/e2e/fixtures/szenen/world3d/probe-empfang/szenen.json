@@ -28,7 +28,7 @@
         }
       ]
     },
-    "probe-leim": {
+    "probe-pulver": {
       "on": "dialog",
       "marks": { "zeigt": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } } },
       "shots": [
@@ -38,14 +38,14 @@
     }
   },
   "gives": {
-    "leim": {
-      "asset": "bindeleim",
+    "pulver": {
+      "asset": "funkenpulver",
       "from": "cognitio-gutta-professor",
       "to": "player",
       "hands": [ "rechts", "links" ],
       "held": { "flag": "probe.gutta-da" },
-      "offers": { "flag": "szene.probe-leim.zeigt" },
-      "given": { "flag": "probe.leim" }
+      "offers": { "flag": "szene.probe-pulver.zeigt" },
+      "given": { "flag": "probe.pulver" }
     }
   }
 }

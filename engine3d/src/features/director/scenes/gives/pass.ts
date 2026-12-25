@@ -6,8 +6,8 @@ import type { Give } from "../../../../world/sceneSchema.ts";
 import { createArms, createBasket, type Belt, type Grip } from "./hold.ts";
 
 const { smootherstep, clamp } = MathUtils, UP = new Vector3(0, 1, 0);
-/** Griff an der schmalen Seite in Metern: Höhe über der Standfläche, `apart`: Der Geber fasst hinten, der Nehmer vorn, so passen vier Hände daran. `down`: So steil zeigen die Finger nach unten. `most`: Anteil an Höhe und halber Tiefe kleiner Dinge */
-const GRIP = { inset: 0.0011, up: 0.026, apart: 0.04, down: 0.75, most: 0.475 } as const;
+/** Griff an der schmalen Seite in Metern: Höhe über der Standfläche, `one`: mit einer Hand höher, damit sie ihn umfasst statt am Rand zu tragen, `apart`: Der Geber fasst hinten, der Nehmer vorn, so passen vier Hände daran. `down`: So steil zeigen die Finger nach unten. `most`: Anteil an Höhe und halber Tiefe kleiner Dinge */
+const GRIP = { inset: 0.0011, up: 0.026, one: 0.08, apart: 0.04, down: 0.75, most: 0.475 } as const;
 /** Standfläche vor den Schultern [nach vorn, nach oben], mit einer Hand dazu so weit zu deren Seite */
 const HOLD = { from: [0.205, -0.25], to: [0.2, -0.255], side: 0.07 } as const;
 /** Ort der Übergabe: Anteil des Wegs vom Geber zum Nehmer, Höhe unter ihren Schultern */
@@ -49,7 +49,7 @@ const signOf = (hands: Hands[Side]) => (hands === "rechts" ? 1 : -1);
 export function createPass(item: Object3D, hands: Hands, from: Holder, taker?: Holder) {
   const alone = taker === undefined, to = taker ?? from, two = hands.from === "beide" || hands.to === "beide";
   const speed = two ? { give: 1, stow: 1 } : { give: 1 / QUICK.give, stow: 1 / QUICK.stow }, size = new Box3().setFromObject(item).getSize(new Vector3());
-  const grip = { side: size.x / 2 - GRIP.inset, up: Math.min(GRIP.up, size.y * GRIP.most), apart: Math.min(GRIP.apart, (size.z / 2) * GRIP.most) };
+  const grip = { side: size.x / 2 - GRIP.inset, up: two ? Math.min(GRIP.up, size.y * GRIP.most) : Math.min(GRIP.one, size.y * 0.4), apart: Math.min(GRIP.apart, (size.z / 2) * GRIP.most) };
   const who = { from: { ...from, arms: createArms(from.view.root), basket: createBasket(from.view.root) }, to: { ...to, arms: createArms(to.view.root), basket: createBasket(to.view.root) } };
   const world = { at: new Vector3(), turn: new Quaternion() }, start = new Vector3(), end = new Vector3(), meet = new Vector3(), spot = new Vector3(), parent = new Quaternion(), hold: Grip = { at: new Vector3(), out: new Vector3(), fingers: new Vector3(), closed: 0 };
   /** Sekunden: hervorgeholt, hingestreckt, übergeben, eingesteckt */

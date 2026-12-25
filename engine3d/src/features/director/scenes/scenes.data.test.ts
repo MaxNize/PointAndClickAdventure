@@ -86,7 +86,7 @@ function playThrough(t: Context, pace: number) {
 }
 for (const pace of [0.3, 3, 20]) test(`FA-E-41: Der Lösungsweg des Testspiels zeigt jede Szene, mit einem Klick alle ${pace} s`, (t) => {
   const { worst, ...rest } = playThrough(t, pace);
-  assert.deepEqual(rest, { ended: true, failed: [], seen: ["probe-ankunft", "probe-leim", "probe-ende"], shown: ["Der Empfang", "Am Morgen", "Ende"], carried: [EMPFANG, LAGER] });
+  assert.deepEqual(rest, { ended: true, failed: [], seen: ["probe-ankunft", "probe-pulver", "probe-ende"], shown: ["Der Empfang", "Am Morgen", "Ende"], carried: [EMPFANG, LAGER] });
   assert.ok(worst.off >= CLEAR, `${worst.scene}: ${worst.off.toFixed(2)} m vor „${worst.what}“`);
 });
 
@@ -110,8 +110,8 @@ for (const [name, dirs] of Object.entries({ ...GAMES, testspiel: SZENEN })) test
   if (name === "testspiel") assert.equal(count, 3);
 });
 test("FA-E-41: Gegenprobe: Kamera in der Wand, im Kasten und in der Figur fallen auf", (t) => {
-  const at = (x: number, y: number, z: number, target: [number, number, number] = [2.5, 1.2, 1.5]) => tooNear(t, load(SZENEN), (scenes) => { if (scenes["probe-leim"]) scenes["probe-leim"].shots = [{ path: [{ t: 0, position: [x, y, z], target, fov: 30 }] }]; }).found;
-  assert.deepEqual(at(3.2, 1.5, 2.4), ["probe-leim: cognitio-gutta-professor"]);
+  const at = (x: number, y: number, z: number, target: [number, number, number] = [2.5, 1.2, 1.5]) => tooNear(t, load(SZENEN), (scenes) => { if (scenes["probe-pulver"]) scenes["probe-pulver"].shots = [{ path: [{ t: 0, position: [x, y, z], target, fov: 30 }] }]; }).found;
+  assert.deepEqual(at(3.2, 1.5, 2.4), ["probe-pulver: cognitio-gutta-professor"]);
   assert.equal(at(0.9, 0.7, 1.3).length, 1, "neben dem Pult der Glocke");
   assert.equal(at(0.1, 1.5, 2, [0.3, 1.2, 0.5]).length, 1, "10 cm neben der Wand, Blick daran entlang");
   assert.deepEqual(at(0.1, 1.5, 3), [], "mit dem Rücken zur Wand sieht man sie nicht");
@@ -125,13 +125,13 @@ for (const keeps of [true, false]) test(`FA-E-41: Dreimal kommen und gehen, mit 
   const world = playWorld(t, { content: loaded.content, worlds: loaded.worlds, assets: new Map(), players: ["vita"], scene: gpu.scene }), { stage, actors, runtime } = world;
   const create = ({ group, prepare }: BlockRoom): Block => { const mesh = new Mesh(new BoxGeometry(), new MeshBasicNodeMaterial({ transparent: true })); log.built++; mesh.frustumCulled = false; group.add(mesh); prepare(mesh); return { update() {}, dispose() { log.gone++; if (keeps) mesh.geometry.dispose(); else gpu.scene.add(mesh); } }; };
   const game = direct(t, world, { specs: { probe: { room: LAGER, story: "FA-E-41", curves: {} } }, create: { probe: create } }), exit = createRoomExit(stage, gpu.renderer, { features: { leave: (id) => game.leave(id) }, actors });
-  // Der Leim ist schon in ihrer Hand, wenn der Raum kommt.
-  runtime.runEffects([{ type: "setFlag", flag: "probe.leim" }]);
+  // Das Pulver ist schon in ihrer Hand, wenn der Raum kommt.
+  runtime.runEffects([{ type: "setFlag", flag: "probe.pulver" }]);
   const show = (rooms: string[]) => { stage.show(rooms); game.step(); }, go = () => { show([EMPFANG]); exit.leave(LAGER); gpu.draw(); };
   const come = async () => { stage.add(LAGER, new Map()); actors.enter(LAGER, new Map()); game.enter(LAGER); stage.show([EMPFANG, LAGER], { all: true }); await gpu.compile(); game.warmed(LAGER); show([EMPFANG, LAGER]); gpu.draw(); gpu.draw(); };
   go(); await gpu.compile(); gpu.draw();
   const visits: { made: { pipelines: number; modules: number; nodes: number }; live: object }[] = [];
-  for (let i = 0; i < 3; i++) { const made = await gpu.count(come); assert.ok(stage.room(LAGER).given.get("leim")); go(); visits.push({ made, live: { ...gpu.live } }); }
+  for (let i = 0; i < 3; i++) { const made = await gpu.count(come); assert.ok(stage.room(LAGER).given.get("pulver")); go(); visits.push({ made, live: { ...gpu.live } }); }
   const [first, ...later] = visits;
   if (!keeps) { assert.notDeepEqual(later[1]!.live, later[0]!.live); return; }
   assert.ok(first!.made.pipelines > 0, "Das erste Mal baut auf, sonst sagt die Zählung nichts");
