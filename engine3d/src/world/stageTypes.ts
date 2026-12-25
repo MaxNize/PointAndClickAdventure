@@ -56,6 +56,8 @@ export type Stage = {
   plan(id: string): RoomPlan;
   /** Setzt einen Raum auf einen Platz seiner Art, unsichtbar. Er braucht frisch geladene oder kopierte Assets: Der Aufbau ändert sie, auch wenn er scheitert. Dann wirft es, und alles ist wieder frei. */
   add(id: string, assets: ReadonlyMap<string, LoadedAsset>): StageRoom;
+  /** Wie `add`, aber in Schritten, einer je Asset. Bis zum letzten steht der Raum nicht in `rooms`. `return()` räumt auf, was schon steht. */
+  adding(id: string, assets: ReadonlyMap<string, LoadedAsset>): Generator<string, StageRoom>;
   /** Gibt einen Raum samt Puffern frei, sein Platz bleibt mit allen Programmen. Pakete müssen ihn vorher losgelassen haben, und nur `leave` (roomExit.ts) hält vorher seine Programme fest. */
   remove(id: string): void;
   /** Wirft wie `remove`, wenn der Raum nicht steht, aktiv oder zu sehen ist, ändert aber nichts. */

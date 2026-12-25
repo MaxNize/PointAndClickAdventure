@@ -71,27 +71,38 @@ test("FA-E-40: Zitat, Schild und Balken sind am Ende weg", () => {
 
 /** Spielt die Steuerung ohne Browser */
 function play(calm: boolean) {
-  const heard = new Map<string, (e: unknown) => void>(), old = globalThis.addEventListener;
-  globalThis.addEventListener = ((type: string, on: (e: unknown) => void) => { heard.set(type, on); }) as typeof addEventListener;
-  const run = { t: 0, ended: false }, steer = createSteer(CUTS.lang, { calm, now: () => run.t, jump: (to) => { run.t = to; }, done: () => { run.ended = true; } });
+  const old = globalThis.addEventListener, run = { t: 0, ended: false };
+  globalThis.addEventListener = () => {};
+  const steer = createSteer(CUTS.lang, { calm, now: () => run.t, jump: (to) => { run.t = to; }, done: () => { run.ended = true; } });
   globalThis.addEventListener = old;
   const pass = (sec: number) => { for (let i = 0; i < sec * 60 && !run.ended; i++) { const passed = steer.update(STEP); run.t += passed; } };
-  return { run, steer, pass, begin: () => { run.t = steer.start; }, click: () => heard.get("pointerdown")!({}), key: (key: string) => heard.get("keydown")!({ key, repeat: false, preventDefault() {}, stopImmediatePropagation() {} }) };
+  return { run, steer, pass, begin: () => { run.t = steer.start; } };
 }
 
-test("FA-E-40: Ein Klick im Zitat springt zur Fahrt, danach braucht es zwei, Escape beendet sofort", () => {
+test("FA-E-40: Überspringen führt vom Zitat zur Fahrt und von dort ins Spiel, auch gleich nacheinander", () => {
   const a = play(false), { ride } = CUTS.lang.marks;
-  a.pass(3); a.click(); a.pass(1);
+  a.pass(3);
+  assert.equal(a.steer.running(), "zitat");
+  a.steer.skip();
+  assert.equal(a.steer.running(), "fahrt", "schon in der Blende, ein alter Druck gilt nicht weiter");
+  a.pass(1);
   assert.ok(a.run.t >= ride && a.run.t < ride + 2 && !a.run.ended);
-  a.click(); a.pass(0.5);
-  assert.ok(a.steer.hint > 0 && !a.run.ended);
-  a.pass(3); a.click(); a.pass(0.5);
-  assert.equal(a.run.ended, false, "der Hinweis war schon weg, der Klick zählt neu");
-  a.click(); a.pass(0.5);
+  a.steer.skip(); a.pass(0.5);
   assert.equal(a.run.ended, true);
-  const b = play(false);
-  b.pass(20); b.key("Escape");
-  assert.equal(b.run.ended, true);
+});
+
+test("FA-E-40: Überspringen gilt auch mitten in einer Blende, ohne dass es heller oder dunkler springt", () => {
+  for (const calm of [false, true]) for (const wait of [0.1, 0.3, 0.45, 0.6]) {
+    const a = play(calm);
+    a.begin();
+    if (!calm) { a.pass(3); a.steer.skip(); }
+    a.pass(wait);
+    const before = a.steer.dark;
+    a.steer.skip(); a.pass(STEP);
+    assert.ok(Math.abs(a.steer.dark - before) < 0.1, `calm ${calm}, ${wait} s: ${before} → ${a.steer.dark}`);
+    a.pass(1);
+    assert.equal(a.run.ended, true, `calm ${calm}, ${wait} s`);
+  }
 });
 
 test("FA-E-40: „Bewegung verringern“ zeigt stehende Bilder und endet nach rund 24 s", () => {

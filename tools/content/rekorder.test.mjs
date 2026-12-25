@@ -266,6 +266,18 @@ test("FA-DEV-11: inspect und skip während des Laufens: Speichern erlaubt, 0 abw
   assert.deepEqual(rec.walkthrough.steps.map((s) => s.do), ["interact", "walkTo", "inspect", "skip"]);
 });
 
+test("FA-E-20: skip mit line zeichnet der Rekorder nicht auf, der Lösungsweg führt trotzdem zum selben Zustand", () => {
+  const session = itemSession([{ type: "face", facing: "left" }]);
+  const { rt, wait } = session;
+  ok(rt.dispatch({ type: "inspect", item: "oelkanne" }));
+  ok(rt.dispatch({ type: "skip", line: true }));
+  assert.equal(rt.busy, false, "der Satz ist weg");
+  wait();
+  const { diff, rec } = replay(session, { complete: false });
+  assert.deepEqual(diff, []);
+  assert.deepEqual(rec.walkthrough.steps.map((s) => s.do), ["interact", "inspect"]);
+});
+
 test("FA-DEV-11: Hot Reload mit geändertem Inhalt landet in untracked, gleicher Inhalt nicht", () => {
   const { rt, recorder, files } = live();
   rt.replaceContent(loadContent(structuredClone(files)).content); // z. B. nach dem Speichern von walkthrough.json

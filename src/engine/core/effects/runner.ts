@@ -24,9 +24,9 @@ export type EffectRunner = {
   tick(dtMs: number): number | undefined;
   /**
    * Überspringt den blockierenden Effekt, wenn er das kann (`Blocker.skip`, FA-E-18), und führt danach aus, was sofort
-   * geht. Sonst passiert nichts.
+   * geht. Sonst passiert nichts. `line`: höchstens einen Sprechtext beenden, nie eine ganze Zwischensequenz.
    */
-  skip(): void;
+  skip(line?: boolean): void;
   /**
    * Vorspulen (FA-E-20): Jeder wartende und jeder folgende Effekt stellt sofort sein Endergebnis her (`Blocker.finish`),
    * sofortige laufen normal. Hält an, wenn ein Effekt danach noch wartet.
@@ -137,9 +137,9 @@ export function createEffectRunner(ctx: EffectContext, handlers: EffectHandlers 
       if (dtMs > 0) return drain(dtMs);
       return blocker || queue.length > 0 ? undefined : 0;
     },
-    skip() {
+    skip(line) {
       if (!blocker?.skip) return;
-      blocker.skip();
+      blocker.skip(line);
       drain(0);
     },
     fastForward() {

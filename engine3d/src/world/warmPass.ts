@@ -24,17 +24,22 @@ function remember(renderer: WebGPURenderer, scene: Scene): () => void {
   };
 }
 
+/**
+ * Führt `run` eine Ebene tiefer aus, als zeichnete gerade die Bildkette. Ziele mit gleichem Format teilen sich in three je Ebene ihre
+ * Angaben (`RenderContexts`). Wer eine Ebene zu hoch übersetzt, teilt sie mit der Spiegelaufnahme und nicht mit seinem eigenen Zeichnen.
+ */
+export function deeper<T>(renderer: WebGPURenderer, run: () => T): T {
+  const inner = renderer as unknown as { _callDepth: number };
+  inner._callDepth++;
+  try { return run(); } finally { inner._callDepth--; }
+}
+
 /** `scenePass`: der Hauptpass (`pipeline.scenePass`), jedes Mal neu gefragt, weil er beim Umbau der Bildkette wechseln kann */
 export function warmPass(renderer: WebGPURenderer, scenePass: () => PassNode) {
   const pass = () => scenePass() as Inner;
-  const deeper = <T>(run: () => T): T => {
-    const inner = renderer as unknown as { _callDepth: number };
-    inner._callDepth++;
-    try { return run(); } finally { inner._callDepth--; }
-  };
   return {
     /** Übersetzt im Hintergrund, was jetzt sichtbar ist. Später Ausgeblendetes gehört noch dazu. */
-    compile: () => deeper(() => pass().compileAsync(renderer)),
+    compile: () => deeper(renderer, () => pass().compileAsync(renderer)),
     /** Zeichnet in das Ziel des Hauptpasses, samt Schatten. Das nächste Bild überschreibt es. */
     draw() {
       const p = pass(), before = p._previousTextures, back = remember(renderer, p.scene);
@@ -44,7 +49,7 @@ export function warmPass(renderer: WebGPURenderer, scenePass: () => PassNode) {
       // dran, ohne neue Bildnummer fehlten also die Schattenprogramme und das Bild stockte beim ersten Auftritt.
       (renderer as unknown as { _nodes: { nodeFrame: { frameId: number } } })._nodes.nodeFrame.frameId++;
       // Im Bild liegt nur eine Portion der Netze. Was hier in einer Schattenkarte steht, darf niemand für den ganzen Raum halten.
-      try { withoutShadowCache(() => deeper(() => p.updateBefore({ renderer }))); } finally { p._previousTextures = before; back(); }
+      try { withoutShadowCache(() => deeper(renderer, () => p.updateBefore({ renderer }))); } finally { p._previousTextures = before; back(); }
     },
   };
 }

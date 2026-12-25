@@ -21,6 +21,9 @@ export type PassageRide = Transit & {
   readonly skipped: number;
 };
 
+/** Sprung zwischen Räumen, die nichts verbindet: je 0,25 s nach Schwarz und wieder auf */
+const LEAP: Passage = { how: "blende", ms: 500 };
+
 /** Helligkeit von 1 (ganz da) bis 0. Die Belichtung rechnet linear, das Auge nicht: Mit dem Quadrat wirkt die Blende gleichmäßig. */
 export const brightness = (x: number) => { const s = Math.min(1, Math.max(0, x)); return (s * s * (3 - 2 * s)) ** 2; };
 
@@ -30,10 +33,8 @@ export function createPassage({ host, stage, actors, camera, view, events, ready
   const player = actors.view(PLAYER)!;
   const tell = ({ from, to, way }: Run, phase: SceneEvents["transit"]["phase"]) => events.emit("transit", { phase, from, to, passage: way });
   const wayTo = (from: string, to: string): Passage => {
-    const way = stage.worlds.get(from)?.passages[to];
-    // Die Prüfung meldet das vorher (`room3d.passage-missing`). Kommt es doch vor, soll das Spiel trotzdem weitergehen.
-    if (!way) console.error(`transit.door-missing: Zwischen „${from}“ und „${to}“ gibt es keine Tür, und „${from}“ nennt „${to}“ nicht unter „passages“`);
-    return way ?? { how: "schnitt" };
+    // Ohne Tür und ohne Angabe ist es ein Sprung, etwa ein geladener Spielstand. Was der Inhalt vergisst, meldet die Prüfung (`room3d.passage-missing`).
+    return stage.worlds.get(from)?.passages[to] ?? LEAP;
   };
 
   const enter = (r: Run) => {

@@ -12,10 +12,13 @@ const FIXTURE = `e2e/fixtures/${testspiel}`;
 // Vor dem Laden der Werkzeuge: alias.mjs liest die Wahl beim Import.
 Object.assign(process.env, spiel ? { GAME: spiel } : { GAME: "hauptspiel", CONTENT_DIR: `${FIXTURE}/content`, WORLD_DIR: `${FIXTURE}/world3d` });
 const { launch, openPage, startServer } = await import("../tools/lib/browser.mjs");
-const { CONTENT_DIR, ROOT, WORLD_DIR } = await import("../tools/lib/alias.mjs"), { checkLight, litRoomsOf } = await import("../tools/lib/lightFiles.mjs");
+const { holdToSkip } = await import("./hold.mjs"), { CONTENT_DIR, ROOT, WORLD_DIR } = await import("../tools/lib/alias.mjs"), { checkLight, litRoomsOf } = await import("../tools/lib/lightFiles.mjs");
 
 const VERBS = { look: "look", use: "use", talk: "talk", take: "take", open: "open" }, STEP_MS = 60_000;
 const { steps } = JSON.parse(fs.readFileSync(path.resolve(ROOT, CONTENT_DIR, "walkthrough.json"), "utf8"));
+
+/** So viele Sequenzen überstanden einen kurzen Klick. */
+let tapped = 0;
 
 function hands(page) {
   const state = () => page.evaluate(() => window.__spiel.state());
@@ -38,13 +41,25 @@ function hands(page) {
     choose: (s) => page.locator(`[data-option="${s.option}"]`).click({ timeout: 5000 }),
   };
   const calm = (s) => s.ended || s.dialog.length > 0 || !(s.busy || s.held || s.approaching || s.player.path.length);
+  const inCutscene = () => page.evaluate(() => window.__spiel.inCutscene());
+  /** Klickt einmal kurz. Spult das eine Sequenz vor, ist das ein Fehler: Übersprungen wird sie nur durch Halten. */
+  const tap = async (label) => {
+    if (!(await inCutscene())) return page.mouse.click(960, 1040);
+    await page.evaluate(() => { window.__vorgespult = undefined; window.__spiel.game.ctx.host.runtime.events.on("cutsceneEnded", (e) => { if (e.skipped) window.__vorgespult ??= e.cutscene; }); });
+    await page.mouse.click(960, 1040);
+    await page.waitForTimeout(100);
+    const jumped = await page.evaluate(() => window.__vorgespult);
+    if (jumped) throw new Error(`${label}: Ein kurzer Klick überspringt die ganze Sequenz „${jumped}“`);
+    tapped++;
+    if (await inCutscene()) await holdToSkip(page);
+  };
   /** Wartet, bis wieder etwas zu tun ist, und klickt Sprechtexte weg. */
   const rest = async (label) => {
     for (const end = Date.now() + STEP_MS; ;) {
       const s = await state();
       if (calm(s)) return s;
       if (Date.now() > end) throw new Error(`${label}: kommt nicht zur Ruhe. Stand: ${JSON.stringify(s)}`);
-      if (s.speech && !s.held) await page.mouse.click(960, 1040);
+      if (s.speech && !s.held) await tap(label);
       await page.waitForTimeout(60);
     }
   };
@@ -64,6 +79,17 @@ async function walk(page) {
   throw new Error("Die Figur läuft nach keinem Klick auf den Boden los");
 }
 
+/** Die lange Eröffnung hat zwei Teile: Klicks und kurze Tasten ändern nichts, einmal Halten führt zur Fahrt, das zweite Mal ins Spiel. */
+async function skipOpening(page) {
+  const runs = () => page.locator("[data-testid=opening]:not(.card--gone)").count();
+  for (let i = 0; i < 4; i++) { await page.mouse.click(960, 540); await page.keyboard.press("Escape"); }
+  if ((await page.locator("[data-testid=hold] [role=status]").textContent({ timeout: 5000 })) !== "Halten zum Überspringen") throw new Error("Kurz gedrückt fehlt der Hinweis zum Überspringen");
+  await holdToSkip(page);
+  await page.waitForTimeout(1000);
+  if (!(await runs())) throw new Error("Einmal halten beendet die ganze Eröffnung statt nur das Zitat");
+  await holdToSkip(page, "Escape");
+}
+
 /** Der Übergang vom Titel ins Spiel: Der Kern nimmt so lange nichts an. Blendet eine Eröffnung die Oberfläche aus, bleibt nur das Bild. */
 async function enter(page) {
   await page.locator("[data-testid=title-enter]").click({ timeout: 10_000 });
@@ -75,7 +101,7 @@ async function enter(page) {
     return { phase: document.querySelector("[data-testid=title]")?.dataset.phase, held: window.__spiel.state().held, seen: [...seen, ...(shown(".toolbar") ? ["danach"] : [])].join() };
   });
   if (phase !== "opening" || !held || seen !== ".room canvas,danach") throw new Error(`Übergang vom Titel: Phase „${phase}“, Eingaben gesperrt: ${held}, ohne Oberfläche zu sehen: ${seen}`);
-  if (await page.locator("[data-testid=opening]").count()) await page.keyboard.press("Escape"); // eine lange Eröffnung des Spiels
+  if (await page.locator("[data-testid=opening]").count()) await skipOpening(page);
   await page.waitForFunction(() => !document.querySelector("[data-testid=title]"), undefined, { timeout: 20_000 });
 }
 
@@ -104,7 +130,7 @@ try {
   const { ended, core, rooms } = await play(page, shoot), light = checkLight(requests, litRoomsOf(ROOT, WORLD_DIR, rooms));
   const wrong = [...(ended ? [] : ["Das Ende ist nicht erreicht"]), ...core.map((c) => `Kern: ${c}`), ...errors, ...light.faults];
   for (const w of wrong) console.error(`FEHLER ${w}`);
-  console.log(`${wrong.length ? "ROT" : "ok"}: ${steps.length} Schritte, Räume ${rooms.join(", ")}, ${light.files.length} Lichtdateien`);
+  console.log(`${wrong.length ? "ROT" : "ok"}: ${steps.length} Schritte, Räume ${rooms.join(", ")}, ${light.files.length} Lichtdateien, ${tapped} Sequenzen überstehen einen kurzen Klick`);
   failed = wrong.length > 0;
 } catch (e) { console.error(`FEHLER ${e.message}`); failed = true; } finally { await browser.close(); await server.close(); }
 process.exitCode = failed ? 1 : 0;

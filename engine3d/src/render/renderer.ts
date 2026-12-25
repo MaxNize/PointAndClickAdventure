@@ -42,6 +42,16 @@ export function applyOutput(renderer: WebGPURenderer, dithering = true): void {
   renderer.dithering = dithering;
 }
 
+/** Verliert der Browser die Grafikkarte (Treiber neu gestartet, Ruhezustand), zeichnet three nichts mehr. Bisher meldet sich das nur in der Konsole. */
+export function reportDeviceLoss(renderer: Pick<WebGPURenderer, "onDeviceLost">): void {
+  const lost = renderer.onDeviceLost as (info: { reason?: string | null; message?: string }) => void;
+  renderer.onDeviceLost = ((info: { reason?: string | null; message?: string }) => {
+    lost.call(renderer, info);
+    // Beim Schließen der Seite gibt das Spiel sie selbst her.
+    if (info.reason !== "destroyed") console.error(`render.device-lost: Die Grafikkarte ist weg, das Bild bleibt stehen, bis die Seite neu lädt: ${info.message ?? ""}`);
+  }) as typeof renderer.onDeviceLost;
+}
+
 export async function createRenderer({ canvas, forceWebGL = false, dithering = true }: RendererOptions): Promise<RendererHandle> {
   // Kantenglättung macht die Bildkette zeitlich, MSAA muss dafür aus sein.
   const renderer = new WebGPURenderer({ canvas, antialias: false, forceWebGL, powerPreference: "high-performance" });
@@ -49,6 +59,7 @@ export async function createRenderer({ canvas, forceWebGL = false, dithering = t
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   applyOutput(renderer, dithering);
+  reportDeviceLoss(renderer);
   prepareNoise(renderer);
   return { renderer, info: await describe(renderer) };
 }

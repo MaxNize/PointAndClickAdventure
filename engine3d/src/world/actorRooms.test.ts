@@ -43,6 +43,18 @@ async function setup(t: TestContext) {
   return { gpu, stage, actors, things, come, go, errors, freed: () => freed, root: actors.view(`figur-${GUEST}`, FIRST)!.root.parent! };
 }
 
+test("FA-E-31: Solange ein Raum Stück für Stück entsteht, ist keine seiner Figuren und keiner seiner Gegenstände zu sehen", async (t) => {
+  const { stage, actors, things, root } = await setup(t), before = new Set(root.children);
+  stage.add(ROOM, assetsOf(ROOM));
+  const steps = actors.entering(ROOM, things);
+  let pieces = 0;
+  for (let step = steps.next(); !step.done; step = steps.next()) {
+    pieces++;
+    for (const o of root.children) if (!before.has(o)) assert.equal(o.visible, false, step.value);
+  }
+  assert.ok(pieces > 0);
+});
+
 test("FA-E-35: Figuren je Raum: kommen, gehen und kommen wieder, ohne neue Programme, und nichts bleibt liegen", async (t) => {
   const { gpu, stage, actors, come, go, root, freed } = await setup(t), key = `figur-${GUEST}`, alone = root.children.length;
   await come(); go();
@@ -69,6 +81,19 @@ test("FA-E-35: Figuren je Raum: Aussehen und feste Stufe gelten auch für eine F
   await come();
   assert.deepEqual(shown(ROOM), shown(FIRST));
   assert.equal(dark.value, before, "Eine neue Figur stellt die anderen nicht um");
+});
+
+test("FA-E-31: Entsteht ein Raum Stück für Stück, bleibt die Farbe aller anderen Figuren in jedem Bild dazwischen, auch wenn er abbricht", async (t) => {
+  const { stage, actors, things } = await setup(t), { dark } = stage.library("shared").params("figur-stoff");
+  stage.add(ROOM, assetsOf(ROOM));
+  for (const [look, value] of [["dunkel", 1], ["farbig", 0]] as const) {
+    actors.setLook(look);
+    const steps = actors.entering(ROOM, things), seen: number[] = [];
+    let step = steps.next();
+    for (; !step.done; step = steps.next()) { seen.push(dark.value); if (seen.length === 2) break; }
+    steps.return(undefined as never);
+    assert.deepEqual([seen, dark.value], [[value, value], value], look);
+  }
 });
 
 test("FA-E-35: Figuren je Raum: Nach dem Gehen hält niemand sie fest, und zweimal kommen geht nicht", async (t) => {

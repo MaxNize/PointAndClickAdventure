@@ -31,9 +31,10 @@ export type Blocker = {
   /**
    * Befehl `skip`: beendet oder überspringt, was der Effekt als überspringbar anbietet. `say` endet sofort, danach
    * liefert `advance` die ganze Zeit als übrig (FA-E-18). Ein Dialog überspringt nur die laufende Zeile und wartet weiter
-   * (FA-E-19). Eine Zwischensequenz spult vor (FA-E-20). Ohne `skip` lässt sich der Effekt nicht überspringen.
+   * (FA-E-19). Eine Zwischensequenz spult vor (FA-E-20), mit `line` reicht sie es nach innen weiter: Dort endet nur der
+   * laufende Sprechtext. Ohne `skip` lässt sich der Effekt nicht überspringen.
    */
-  skip?(): void;
+  skip?(line?: boolean): void;
   /**
    * Vorspulen einer Zwischensequenz (FA-E-20): stellt das Endergebnis sofort her, z. B. Figur am Ziel. Danach ruft der
    * Läufer `advance(Infinity)`. Ohne `finish` reicht das allein (`wait`, `say`). Wartet der Effekt danach noch (z. B. auf

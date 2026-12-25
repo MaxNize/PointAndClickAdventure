@@ -18,6 +18,7 @@ import { createRuntimeHost, type RuntimeHost } from "../src/app/runtimeHost.ts";
 import { bindInput } from "../src/input/bindInput.ts";
 import type { PickAt } from "../src/input/pick.ts";
 import { ItemActions3D } from "../src/ui/ItemActions3D.tsx";
+import { createDismissed } from "../src/input/dismissed.ts";
 import { SpeechBubble3D } from "../src/ui/SpeechBubble3D.tsx";
 import { useContextMenu3D } from "../src/ui/useContextMenu3D.ts";
 
@@ -39,9 +40,10 @@ const hubert = ["hubert.in-werkstatt"], tools = ["oelkanne", "zahnrad"];
 
 const CASES: Case[] = [
   { name: "Linksklick auf Boden, Lio, Hotspot, Figur, Gegenstand, Ausgang", flags: hubert, steps: [L("leer"), T(300), L("player"), L("hotspot-fass"), T(300), L("kolben"), L("hubert"), L("oelkanne"), L("hotspot-tuer-foyer"), T(9000)] },
-  { name: "Doppelklick auf Ziel, Boden und Ausgang", flags: hubert, steps: [L("hotspot-spender", true), T(100), L("leer", true), T(100), L("hotspot-tuer-foyer", true), T(9000), L("leer", true)] },
+  { name: "Doppelklick auf Ziel, Boden und Ausgang", flags: [...hubert, "foyer.intro-gesehen"], steps: [L("hotspot-spender", true), T(100), L("leer", true), T(100), L("hotspot-tuer-foyer", true), T(9000), L("leer", true)] },
   { name: "Klick während eines Sprechtexts überspringt, auch doppelt und rechts", steps: [say, L("hotspot-fass"), L("leer"), say, L("leer", true), say, R("kolben"), R("kolben"), R("kolben")] },
-  { name: "Klick in der Zwischensequenz spult vor", room: "buehne", steps: [cutscene, T(500), L("hotspot-vorhang"), T(100), L("leer")] },
+  // In der Sequenz selbst gilt in 3D etwas anderes: Ein Klick beendet nur den Satz, Halten überspringt (src/input/bindHold.test.ts).
+  { name: "Nach der übersprungenen Zwischensequenz gilt wieder jeder Klick", room: "buehne", steps: [cutscene, T(500), { name: "überspringen", run: (r) => r.dispatch({ type: "skip" }) }, L("hotspot-vorhang"), T(100), L("leer")] },
   { name: "Rechtsklick öffnet, Klick daneben schließt nur", steps: [R("hotspot-spender"), L("leer"), L("leer"), T(50), R("kolben"), R("hotspot-fass"), R("leer")] },
   { name: "Menüwahl schickt das Verb, Escape schließt", steps: [R("hotspot-spender"), L(entry("use")), T(20000), R("kolben"), { key: "Escape" }, R("kolben"), L(entry("look"))] },
   { name: "Gegenstand benutzen und geben über das Menü", flags: hubert, items: tools, steps: [R("hotspot-siegelpresse"), L(entry("useItem")), L(pick("zahnrad")), T(6000), L("leer"), L("leer"), R("hubert"), L(entry("give")), L(pick("oelkanne"))] },
@@ -73,7 +75,7 @@ function Original({ runtime }: { runtime: Runtime }) {
 
 function Ersatz({ host, pickAt }: { host: RuntimeHost; pickAt: PickAt }) {
   const box = useRef<HTMLDivElement>(null), canvas = useMemo(() => document.createElement("canvas"), []);
-  const menu = useContextMenu3D(host, pickAt), scene = useMemo(() => ({ headAt: () => ({ x: 400, y: 300 }), onFrame: () => () => {} }), []);
+  const menu = useContextMenu3D(host, pickAt), scene = useMemo(() => ({ headAt: () => ({ x: 400, y: 300 }), onFrame: () => () => {}, dismissed: createDismissed() }), []);
   useLayoutEffect(() => { box.current!.replaceChildren(canvas); }, [canvas]);
   useEffect(() => bindInput(canvas, host, pickAt), [canvas, host, pickAt]);
   return (

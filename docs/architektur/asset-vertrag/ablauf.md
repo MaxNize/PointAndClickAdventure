@@ -42,7 +42,7 @@ Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser
 
 | Fall im Spiel | Aufzeichnung |
 |---|---|
-| Befehl abgelehnt (`ok: false`) oder `skip` ohne laufendes Skript | kein Schritt |
+| Befehl abgelehnt (`ok: false`), `skip` ohne laufendes Skript oder mit `line` | kein Schritt |
 | Befehl ohne Schritt: `save` | kein Schritt, ändert den Zustand nicht |
 | anderer Befehl ohne Schritt (z. B. `load`), `setFlag` oder `runEffects` über den DEV-Testzugang, geänderter Inhalt per Hot Reload, Start an einer Stelle im Inhalt (`?cutscene=<id>&step=<n>`, FA-DEV-14, `?dialog=<id>&node=<knoten>`, FA-DEV-13, auch vor dem Anhängen des Rekorders) | kein Schritt, Eintrag in `untracked`, Speichern abgelehnt (`walkthrough.untracked`) |
 | Befehl ohne eigenen Weg (z. B. `combine`), während die Figur noch läuft. Ausnahmen: `inspect`, das nur einen Text sagt, und `skip` | Schritt und Eintrag in `untracked`, Speichern abgelehnt. Seine Effekte (`face`, `walkTo`, Dialog) treffen im Spiel die laufende Figur, beim Abspielen die stehende |
