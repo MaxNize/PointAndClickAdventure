@@ -1,10 +1,12 @@
 // Eine gelieferte Figur als Asset. `assets-src/<id>/index.ts` besteht nur aus dieser Zeile:
 //   export default await importedFigure("<id>");
+// Eigene Clips und Teile kommen über `extend` dazu.
 // Anleitung: docs/figuren-import.md.
 import { defineAsset, type AssetDef } from "../index.ts";
 import { assemble } from "./assemble.ts";
-import { addAnchors, bindFigure } from "./bind.ts";
+import { addAnchors, bindFigure, type OwnAnchor } from "./bind.ts";
 import { readAdopted, type Changes, type Delivery } from "./delivery.ts";
+import { extended, type Extend } from "./extend.ts";
 import { searchGait, type Gait } from "./gaitSearch.ts";
 import { occlusion } from "./occlusion.ts";
 import { liftProps, type Lift } from "./props.ts";
@@ -43,7 +45,7 @@ function sizeOf(source: Source): [number, number, number] {
   return high.map((v, k) => v - low[k]) as [number, number, number];
 }
 
-export type Imported = { source: Source; nets: ImportedNet[]; delivery: Delivery; changes: Changes; /** Fehlt, wenn die Figur nicht geht */ gait?: Gait; /** Angehobene Requisiten */ lifts: Lift[] };
+export type Imported = { source: Source; /** Dieselbe Figur ohne die eigenen Clips und Teile aus `extend` */ delivered: Source; nets: ImportedNet[]; delivery: Delivery; changes: Changes; /** Fehlt, wenn die Figur nicht geht */ gait?: Gait; /** Angehobene Requisiten */ lifts: Lift[]; /** Eigene Anker aus `extend` */ anchors: readonly OwnAnchor[] };
 
 /** Gang mit stehenden Füßen, alle anderen Clips bleiben die der Lieferung. */
 function plantFeet(source: Source, { gait }: Changes): { source: Source; gait?: Gait } {
@@ -53,14 +55,18 @@ function plantFeet(source: Source, { gait }: Changes): { source: Source; gait?: 
 }
 
 /** Lesen, prüfen, Rollen verteilen, Füße setzen. Baut noch nichts. */
-export async function planFigure(delivery: Delivery, changes: Changes): Promise<Imported> {
+export async function planFigure(delivery: Delivery, changes: Changes, extend?: Extend): Promise<Imported> {
   const read = await readFigure(delivery.glb);
   checkSkeleton(read, delivery);
-  const nets = netsOf(rolesOf(read, delivery, changes)), { source: planted, gait } = plantFeet(read, changes), { source, lifts } = liftProps(planted, changes);
-  return { source, gait, lifts, nets, delivery, changes };
+  const { source: planted, gait } = plantFeet(read, changes), { source: lifted, lifts } = liftProps(planted, changes), { source, materials, anchors } = extended(lifted, extend, delivery.materials);
+  const nets = netsOf(rolesOf(source, { materials: { ...delivery.materials, ...materials } }, changes));
+  return { source, delivered: lifted, gait, lifts, nets, delivery, changes, anchors };
 }
 
-export function defineFigure({ source, nets, delivery }: Imported): AssetDef {
+/** Die Figur, wie sie ohne `extend` wäre: Daraus kommen die Kerndaten und der Vergleich mit der alten Lieferung. */
+export const asDelivered = (plan: Imported): Imported => ({ ...plan, source: plan.delivered });
+
+export function defineFigure({ source, nets, delivery, anchors }: Imported): AssetDef {
   const roles = new Map(nets.flatMap((net) => net.parts.map((name) => [name, net as Role]))), height = delivery.figure.height as number;
   return defineAsset({
     id: delivery.id,
@@ -71,14 +77,14 @@ export function defineFigure({ source, nets, delivery }: Imported): AssetDef {
       const parts = new Map([...source.parts].map(([name, part]) => [name, withUv(part, isHair(roles.get(name)) ? "hair" : "cloth")]));
       const shade = occlusion({ parts }, new Set([...roles].filter(([, r]) => r.unshaded).map(([name]) => name)));
       const figure = bindFigure(kit, source, nets.map((net) => ({ net: { ...net, ...(net.unshaded ? { castShadow: false } : {}) }, geometry: assemble(net, net.parts.map((name) => whole(parts.get(name)!)), shade) })));
-      addAnchors(kit, source.bones, height + 0.08);
+      addAnchors(kit, source.bones, height + 0.08, anchors);
       return figure;
     },
     clips: () => source.clips,
   });
 }
 
-export async function importedFigure(id: string): Promise<AssetDef> {
+export async function importedFigure(id: string, { extend }: { extend?: Extend } = {}): Promise<AssetDef> {
   const { delivery, changes } = readAdopted(id, new URL(`../../${id}/`, import.meta.url));
-  return defineFigure(await planFigure(delivery, changes));
+  return defineFigure(await planFigure(delivery, changes, extend));
 }

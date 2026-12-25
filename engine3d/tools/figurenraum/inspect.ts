@@ -44,12 +44,12 @@ function nameIn(files: Files, id: string): string {
 
 /**
  * Zuerst wie der Import, also mit anpassung.json und den Angaben aus dem Projekt. Ist die Figur dort selbst gebaut oder passt
- * anpassung.json nicht mehr, zeigt der Raum sie trotzdem, wie sie geliefert ist. `nowhere` ist ein Projekt ohne Figuren.
+ * anpassung.json oder eine eigene Bewegung des Projekts nicht mehr, zeigt der Raum sie trotzdem, wie sie geliefert ist. `nowhere` ist ein Projekt ohne Figuren.
  */
 async function adoptOrShow(root: string, nowhere: string, id: string, files: Files): Promise<{ adopted: Adopted; error?: string }> {
   try { return { adopted: await adopt(root, id, files, "") }; } catch (e) {
     const error = messageOf(e);
-    if (!isOwnAsset(root, id) && !/^figure\.(override-unused|prop-lift|gait-reach): /.test(error)) throw e;
+    if (!isOwnAsset(root, id) && !/^figure\.(override-unused|prop-lift|gait-reach|extend-lost|stage-bone|stage-reach|clip-missing): /.test(error)) throw e;
     return { adopted: await adopt(nowhere, id, files, ""), error };
   }
 }

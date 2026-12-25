@@ -81,7 +81,7 @@ npm run licht -- keller --entwurf    # zum Einregeln, rund eine Minute
 npm run licht -- keller              # für den Commit, einige Minuten
 ```
 
-Das Ergebnis sind `assets-out/licht/<raum>.json` und `.bin`. Beide gehören ins Git, zusammen mit der Änderung, die sie nötig macht.
+`npm run licht` rechnet die Räume aller Spiele. Das Ergebnis sind `assets-out/licht/<raum>.json` und `.bin`. Beide gehören ins Git, zusammen mit der Änderung, die sie nötig macht.
 
 **Neu backen** musst du, sobald sich etwas ändert, das zum Fingerabdruck des Raums zählt. Die Prüfung schaut auf ganze Dateien, nicht darauf, ob man die Änderung sieht.
 
@@ -104,5 +104,4 @@ Das Ergebnis sind `assets-out/licht/<raum>.json` und `.bin`. Beide gehören ins 
 
 ## Kommt noch
 
-- `npm run licht` rechnet heute nur Räume der Demo. Die anderen Spiele kommen mit ihrem ersten gebackenen Raum dazu.
 - Zielfarben an festen Stellen im Bild, mit Warnung bei Abweichung (`light.off-target`).

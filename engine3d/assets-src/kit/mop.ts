@@ -14,11 +14,11 @@ export const hanging = (length: number, spread: number): Lay => (angle, random) 
   return [[Math.cos(angle) * 0.018, 0, Math.sin(angle) * 0.018], [Math.cos(angle) * r * 0.7, -low * 0.3, Math.sin(angle) * r * 0.7], [Math.cos(angle + twist) * r, -low * 0.7, Math.sin(angle + twist) * r], [Math.cos(angle + twist * 1.6) * r * 0.92, -low, Math.sin(angle + twist * 1.6) * r * 0.92]];
 };
 
-export type FringeOptions = { lay: Lay; count?: number; seed?: string; /** Halbe Stärke einer Franse */ thick?: number };
+export type FringeOptions = { lay: Lay; count?: number; seed?: string; /** Halbe Stärke einer Franse */ thick?: number; /** Rundung an jedem Punkt des Verlaufs, 0 bei dicht gesetzten Punkten */ bend?: number };
 /** Eine Geometrie je Franse, damit jede ihren eigenen Ton bekommen kann */
-export function mopFringe(kit: Kit, { lay, count = 26, seed = "mopp", thick = 0.0058 }: FringeOptions): BufferGeometry[] {
+export function mopFringe(kit: Kit, { lay, count = 26, seed = "mopp", thick = 0.0058, bend = 0.03 }: FringeOptions): BufferGeometry[] {
   const random = kit.rng(seed);
-  return Array.from({ length: count }, (_, i) => kit.tube(lay((i / count) * 2 * Math.PI + random() * 0.2, random), thick, { radial: 5, bend: 0.03 }));
+  return Array.from({ length: count }, (_, i) => kit.tube(lay((i / count) * 2 * Math.PI + random() * 0.2, random), thick, { radial: 5, bend }));
 }
 
 /** Klemme, in der die Fransen stecken: Unterkante im Ursprung, der Stiel geht nach +Y hinein */

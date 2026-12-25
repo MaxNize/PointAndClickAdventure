@@ -13,6 +13,8 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `figure.role-unknown`, `figure.part-twice`, `figure.skin-mismatch` | Material ohne Angaben oder Farbe, ein Material an zwei Netzen, oder Gelenke passen nicht |
 | `figure.override-unused`, `figure.prop-lift` | `anpassung.json` nennt etwas, das es nicht gibt oder das nichts bewirkt, oder eine Requisite lässt sich nicht so weit anheben |
 | `figure.gait-walk`, `figure.gait-sole`, `figure.gait-reach`, `figure.gait-slip` | `walk` ohne `extras.stride`, Fuß ohne Sohle oder zu weit weg, oder der Fuß rutscht, und keine Korrektur gelang (Warnung) |
+| `figure.extend-lost` | Eigene Clips und Teile einer gelieferten Figur haben etwas aus der Lieferung entfernt, getauscht oder ihm denselben Namen gegeben |
+| `figure.stage-bone`, `figure.stage-reach` | Eine selbst gebaute Bewegung nennt ein Gelenk, das es nicht gibt, oder eine Hand oder ein Fuß reicht nicht bis an ihren Ort |
 | `figure.hand-busy` | In der Greifhand steckt eine Requisite (Warnung) |
 | `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |
 | `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |
@@ -41,7 +43,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown`, `actors.room-twice` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar, oder ihr Raum steht schon |
 | `light.load-failed`, `light.file-broken`, `light.file-used`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt, für einen zweiten Besuch nicht neu geladen oder passt nicht zu einem Asset |
 | `bake.layers-full` | Der Raum hat mehr als 32 Lichtschichten. Schalter zusammenlegen |
-| `render.keep-off` | Eine neue Fassung von three hat ihr Inneres geändert: Räume stocken beim Wiederkommen, sonst läuft alles (`src/render/keepPrograms.ts`) |
+| `render.keep-off`, `render.drop-off` | Eine neue Fassung von three hat ihr Inneres geändert, sonst läuft alles. `keep-off`: Räume stocken beim Wiederkommen (`src/render/keepPrograms.ts`). `drop-off`: Gegangene Räume bleiben im Speicher (`src/render/dropLists.ts`) |
 | `light.node-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe oder Hauptlicht fehlt, oder Lampen fielen weg |
 | `effects.unknown`, `effects.node-missing` | Effekt oder sein Knoten fehlt |
 | `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |
@@ -49,7 +51,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `items.empty`, `items.draw-failed` | Bild eines Gegenstands lässt sich nicht zeichnen |
 | `gfx.filter-changed`, `gfx.filter-failed`, `gfx.switch-failed`, `shadow.cache-off`, `ui.warm-up-failed`, `warmup.failed` | Teil der Grafik schaltet nicht um, fällt aus oder ließ sich nicht vorbereiten und stockt beim ersten Zeigen |
 | `app.root-missing`, `title.opening-failed`, `feature.invalid` | Teil der Seite startet nicht |
-| `feature.room-failed`, `feature.leave-failed`, `feature.room-twice` | Ein Paket scheitert an einem Raum, der Raum läuft ohne es. Oder es gibt ihn nicht sauber her, dann hält es ihn vielleicht im Speicher fest. Oder derselbe Raum ist zweimal angemeldet (`src/world/runFeatures.ts`) |
+| `feature.room-failed`, `feature.leave-failed`, `feature.room-twice` | Ein Paket scheitert an einem Raum: Beim Start bricht das Spiel ab, später läuft der Raum ohne das Paket. Oder es gibt ihn nicht sauber her, dann hält es ihn vielleicht im Speicher fest. Oder derselbe Raum ist zweimal angemeldet (`src/world/runFeatures.ts`) |
 
 ## Nur in der Demo
 
@@ -58,5 +60,5 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `grundriss.missing`, `grundriss.unknown`, `grundriss.sequence-mismatch` | Grundriss und Inhalt der Demo passen nicht zusammen |
 | `overlay.alt-mismatch`, `overlay.file-exists`, `overlay.file-missing`, `overlay.hotspot-exists`, `overlay.not-a-list`, `overlay.path-missing` | Eine Abweichung vom Original der Demo passt nicht |
 | `variant.alt-mismatch`, `variant.file-missing` | Eine Fassung mit anderer Spielfigur passt nicht |
-| `vita.source-changed`, `vita.part-unknown`, `vita.part-twice`, `vita.skin-mismatch`, `vita.hidden-stale`, `vita.reduce-error`, `vita.stage-bone`, `vita.stage-reach` | Vita lässt sich nicht aus ihrer Quelle bauen |
+| `vita.source-changed`, `vita.part-unknown`, `vita.part-twice`, `vita.skin-mismatch`, `vita.hidden-stale`, `vita.reduce-error` | Vita lässt sich nicht aus ihrer Quelle bauen |
 | `unfold.part-missing`, `unfold.figure-missing`, `unfold.figure-empty`, `compare.room-missing`, `compare.failed`, `physics.spender-clips` | Auffaltung, Vergleich mit der Zeichnung oder Spender haben ihre Teile nicht |

@@ -12,7 +12,7 @@ import { createGrass } from "./grass.ts";
 import { landMaterial } from "./land.ts";
 import { cloudMap, groundMap } from "./maps.ts";
 import { FAR, PATH_Z, SUN } from "./plan.ts";
-import { createShade } from "./shade.ts";
+import { createShade, type Shade } from "./shade.ts";
 import { distance } from "./distance.ts";
 import { faceMap, stone } from "./incendium.ts";
 import { createSpires } from "./spires.ts";
@@ -36,10 +36,12 @@ export type Forecourt = SceneCamera & {
 let current: Forecourt | undefined;
 export const forecourt = () => current;
 
-/** Ersatz für das Licht des Graukastens: tiefe Sonne von hinten, violetter Himmel, Schein vom Boden, die Laterne */
-function lamps(ctx: WorldContext) {
+/** Ersatz für das Licht des Graukastens: tiefe Sonne von hinten, violetter Himmel, Schein vom Boden, die Laterne. Die Sonne leiht sich die Schattenkarte der Kulisse, sonst schiene sie durch den Rumpf auf alles, was darunter hängt. */
+function lamps(ctx: WorldContext, shade: Shade) {
   const sun = new DirectionalLight(0xff9c4a, 7), sky = new HemisphereLight(0x8a6a92, 0x5a3426, 1), fill = new DirectionalLight(0x9a6f9a, 0.55), lantern = new PointLight(0xffb45c, 5, 6, 2);
   sun.position.set(SUN[0] * 40, SUN[1] * 40, SUN[2] * 40);
+  sun.castShadow = true;
+  (sun.shadow as unknown as { shadowNode: unknown }).shadowNode = shade.node;
   fill.position.set(-14, 12, 20);
   ctx.stage.setLights(ROOM, [sky, sun, fill, lantern]);
   return { sun, sky, fill, lantern, full: [sun, sky, fill, lantern].map((l) => l.intensity) };
@@ -53,13 +55,14 @@ function tidy({ group, targets }: StageRoom) {
 }
 
 function build(ctx: WorldContext, room: StageRoom): Forecourt {
-  const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade();
+  const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade((ctx.renderer as { backend?: { isWebGLBackend?: boolean } }).backend?.isWebGLBackend === true);
   const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap() }, soil = createSoil(air, maps);
   const material = landMaterial(air, shade, soil, maps.face), grass = createGrass(air, shade, ground), meshes = [terrain(), stone(), school(), dome(), wayside(), distance()].map((g) => new Mesh(g, material)), sky = meshes[3]!, spires = createSpires(material);
   meshes.push(spires.mesh);
-  const light = lamps(ctx), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
+  const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color();
   let time = 0, far = NEAR_FAR;
   sky.frustumCulled = false;
+  tidy(room); // kann werfen, also bevor die Szene unten den Haken bekommt
   // Erst kurz vor dem Zeichnen, denn Bildstimmung und Figurenlicht schreiben ihre Werte in jedem Bild nach dieser Szene.
   const { controls } = ctx.pipeline, before = ctx.scene.onBeforeRender;
   let undo: (() => void) | undefined;
@@ -70,7 +73,6 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
     if (undo) { controls.aoStrength.value = 0; controls.vignette.value = 0.3; }
     before(...args);
   };
-  tidy(room);
   room.group.add(...meshes, grass.group);
   lantern?.traverse((o) => { o.userData.glow = 1.6; });
   ctx.scene.background = dusk.set(0x120b10);
@@ -112,7 +114,7 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
   };
   current = scene;
   reach();
-  scene.update(0);
+  try { scene.update(0); } catch (e) { scene.dispose(); throw e; }
   return scene;
 }
 

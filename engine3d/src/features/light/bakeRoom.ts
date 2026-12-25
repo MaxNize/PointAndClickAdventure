@@ -20,7 +20,7 @@ export function bakeRoom(renderer: WebGPURenderer, stage: Stage, room: StageRoom
   const { group, world: { frame } } = room, outline = (frame.outline ?? DEFAULT_OUTLINE).map(([x, z]) => [x * METERS_PER_UNIT, z * METERS_PER_UNIT] as const), seat = seatLight(stage.seat(room.id));
   seat.sit(file);
   const mixer = createMixer(renderer, file, seat, group.matrixWorld);
-  attachBaked(room, file, seat.light, stale);
+  try { attachBaked(room, file, seat.light, stale); } catch (e) { mixer.dispose(); throw e; }
   releaseLight(file);
   return { mixer, room: { file, mixer, group, outline } };
 }

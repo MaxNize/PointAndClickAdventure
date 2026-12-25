@@ -35,11 +35,21 @@ export type RoomEffects = {
   dispose(): void;
 };
 
-export function createRoomEffects({ stage, room, shading, flashes, amount, wanted, allowed = () => true }: {
+type Options = {
   stage: Stage; room: StageRoom; shading: Shading; flashes: ReturnType<typeof createFlashes>; amount: number; wanted: (effect: string) => boolean;
   /** Je Bild gefragt: Zeigt der Schalter diesen Effekt gerade? */ allowed?: (effect: string) => boolean;
-}): RoomEffects {
-  const root = new Group(), light = createLightSample(), running: Running[] = [], turn = new Quaternion(), parent = new Quaternion();
+};
+const release = (running: readonly Running[]) => { for (const { effect } of running) { effect.object.removeFromParent(); effect.dispose(); } };
+
+/** Scheitert ein Effekt, sind auch die schon gebauten wieder weg. */
+export function startRoomEffects(options: Options): RoomEffects {
+  const running: Running[] = [];
+  try { return createRoomEffects(options, running); } catch (e) { release(running); throw e; }
+}
+
+/** `running`: leer. Wirft der Aufbau, steht darin, was schon gebaut ist. */
+function createRoomEffects({ stage, room, shading, flashes, amount, wanted, allowed = () => true }: Options, running: Running[]): RoomEffects {
+  const root = new Group(), light = createLightSample(), turn = new Quaternion(), parent = new Quaternion();
   root.matrixAutoUpdate = false;
   room.group.updateWorldMatrix(true, true);
   const outline = room.world.frame.outline ?? DEFAULT_OUTLINE, xs = outline.map((p) => p[0] * METERS_PER_UNIT), ys = outline.map((p) => p[1] * METERS_PER_UNIT);
@@ -81,6 +91,7 @@ export function createRoomEffects({ stage, room, shading, flashes, amount, wante
       ...(emitter.phase === undefined ? {} : { phase: emitter.phase }), ...(emitter.burst ? { at: emitter.burst.at } : {}),
     };
     if (!locate(emitter.node, r.origin, r.direction)) { console.warn(`effects.node-missing: „${emitter.node}“ fehlt in „${room.id}“, „${name}“ bleibt aus`); effect.dispose(); continue; }
+    running.push(r);
     if (effect.flash && emitter.burst) {
       const def = room.world.lights[name];
       r.flash = flashes.add(room.id, def);
@@ -88,7 +99,6 @@ export function createRoomEffects({ stage, room, shading, flashes, amount, wante
     }
     if (effect.layer === "scene") { room.group.add(effect.object); stage.prepare(effect.object, room.id); } else root.add(effect.object);
     if (effect.replacesGrey) room.node(`grau:${name}`)?.clear();
-    running.push(r);
   }
 
   // Eine gemeinsame Lampe für alles, was `lamp` hat. Werte aus `lights.<name>` des ersten solchen Effekts, der dort steht.
@@ -150,6 +160,6 @@ export function createRoomEffects({ stage, room, shading, flashes, amount, wante
       last = time;
       return running.some((r) => r.effect.layer === "glow" && r.effect.object.visible);
     },
-    dispose() { for (const { effect } of running) { effect.object.removeFromParent(); effect.dispose(); } },
+    dispose: () => release(running),
   };
 }

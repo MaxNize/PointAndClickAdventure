@@ -33,11 +33,18 @@ test("FA-E-31: Pakete bekommen jeden Raum einzeln, beim Gehen rückwärts, und w
   assert.equal(take(), "2 -a, 1 -a, 2 -b, 1 -b, 1 Ende, 2 Ende");
 });
 
-test("FA-E-31: Scheitert ein Paket an einem Raum, läuft der Raum ohne dieses Paket, und alle anderen lassen ihn trotzdem los", (t) => {
-  const errors = t.mock.method(console, "error", () => {}), log: string[] = [], { stage } = stageOf("a", "b");
+test("FA-E-31: Scheitert ein Paket an einem Raum, der später kommt, läuft der Raum ohne dieses Paket, und alle anderen lassen ihn trotzdem los", (t) => {
+  const errors = t.mock.method(console, "error", () => {}), log: string[] = [], { stage, rooms } = stageOf("b");
   const broken: Feature = () => ({ room: ({ id }) => { if (id === "a") throw new Error("kaputt"); return { dispose() { throw new Error("klemmt"); } }; }, dispose() {} });
   const all = runFeatures({ stage }, { eins: noting("1", log), kaputt: broken, zwei: noting("2", log) });
+  rooms.set("a", { id: "a" } as StageRoom);
+  all.enter("a");
   all.leave("a"); all.leave("b"); all.leave("b");
-  assert.deepEqual(log, ["1 +a", "2 +a", "1 +b", "2 +b", "2 -a", "1 -a", "2 -b", "1 -b"]);
+  assert.deepEqual(log, ["1 +b", "2 +b", "1 +a", "2 +a", "2 -a", "1 -a", "2 -b", "1 -b"]);
   assert.deepEqual(errors.mock.calls.map((c) => String(c.arguments[0]).split(":")[0]), ["feature.room-failed", "feature.leave-failed"]);
+});
+
+test("FA-E-31: Scheitert ein Paket an einem Raum, der beim Start steht, startet das Spiel nicht und nennt Paket, Raum und Ursache", () => {
+  const cause = new Error("kaputt"), broken: Feature = () => ({ room: ({ id }) => { if (id === "b") throw cause; return undefined; }, dispose() {} });
+  assert.throws(() => runFeatures({ stage: stageOf("a", "b").stage }, { "licht.ts": broken }), (e: Error) => e.message === "feature.room-failed: licht.ts scheitert in „b“: Error: kaputt" && e.cause === cause);
 });
