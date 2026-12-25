@@ -1,8 +1,8 @@
 // Leuchtende Flüssigkeit: Farbe und Helligkeit wie `leuchten-<farbe>` (recipes.ts), dazu langsame Schlieren im Inneren, ein
 // heller Rand an der Oberfläche, eine zweite Farbe und bei `schnitt` ein Füllstand. Alles steht je Netz in liquidState.ts
 // und ändert sich ohne neues Programm. Ein Griff ins Rauschen, wie das Rezept, das es ersetzt.
-import { Color, DoubleSide, Vector4, type Object3D } from "three/webgpu";
-import { cameraPosition, faceDirection, float, max, mix, modelWorldMatrixInverse, normalView, positionGeometry, positionViewDirection, select, smoothstep, transformNormalToView, uniform, vec3, vec4 } from "three/tsl";
+import { Color, DoubleSide, Vector3, Vector4, WebGLCoordinateSystem, type NodeBuilder, type Object3D } from "three/webgpu";
+import { cameraPosition, cameraProjectionMatrix, faceDirection, float, Fn, max, mix, modelViewMatrix, modelWorldMatrixInverse, mrt, normalGeometry, normalView, packNormalToRGB, positionGeometry, positionView, positionViewDirection, select, smoothstep, transformNormalToView, uniform, vec3, vec4 } from "three/tsl";
 import { footprint } from "./filter.ts";
 import { readLiquid } from "./liquidState.ts";
 import { GLOW_COLORS, type GlowName } from "./names.ts";
@@ -11,11 +11,44 @@ import { blend, cavity, createParams, detail, hex, place, readSurface, type F, t
 
 export type LiquidShape = "kugel" | "schnitt";
 type Update = { object: Object3D | null };
+/** Schaut die Wand zum Betrachter? */
+type Side = Parameters<typeof select>[0];
+
+/** Nach diesem Weg durch die Flüssigkeit, in Metern, leuchtet sie zu gut zwei Dritteln. */
+const DEPTH = 0.085;
 
 /** Breite des hellen Rands in Metern, mindestens anderthalb Bildpunkte. Weiter weg wird er dafür schwächer, sonst hellte er den ganzen Trank auf. */
 const RIM = 0.0007;
 /** Weichheit der Grenze zwischen zwei Farben. */
 const SOFT = 0.4;
+
+/** Weg des Blicks durch die Flüssigkeit in Metern. Auf der Oberfläche genau (bis zur Rückwand), an der Vorderwand geschätzt wie in
+ * einem runden Gefäß. Am vorderen Rand der Oberfläche sind beide gleich lang, deshalb gehen sie dort ineinander über. */
+const wayThrough = (front: Side, ray: V3, surface: V3): F => {
+  const round = normalGeometry.dot(ray.normalize()).clamp(0, 1).mul(positionGeometry.xz.length()).mul(2);
+  return select(front, round, surface.sub(positionGeometry).length()) as F;
+};
+/** Leuchten von `schnitt`: Wo der Blick wenig Flüssigkeit trifft, ist sie dunkel und satt, in der Mitte hell. So wirkt sie rund und klar. */
+function depths(c: V3, way: F, streak: F, front: Side): V3 {
+  const full = way.div(-DEPTH).exp().oneMinus() as F, deep = c.pow(vec3(2)).mul(0.26) as V3;
+  return mix(deep, c.mul(2), full.mul(streak.mul(select(front, 0.34, 0.16)).add(select(front, 0.72, 0.66)))) as V3;
+}
+
+/** Tiefe eines Orts in Blickachsen, wie die Grafikkarte sie rechnet: über die ganze Projektion, denn im Spiegelbild des Bodens liegt
+ * die Nahebene schräg (src/render/floorEye.ts). WebGL2 zählt dabei von −1 bis 1, WebGPU schon von 0 bis 1. */
+const depthAt = Fn(([at]: [V3], { renderer }: NodeBuilder) => {
+  const clip = cameraProjectionMatrix.mul(vec4(at, 1)).toVar(), z = clip.z.div(clip.w) as F;
+  return renderer.coordinateSystem === WebGLCoordinateSystem ? z.mul(0.5).add(0.5) : z;
+});
+
+/** Tiefe und Normale der Oberfläche statt der Rückwand, durch die man sie sieht. Sonst verdeckt das Gefäß sie, und auf dem Trank liegt Grieß.
+ * Außerhalb des Gefäßes behält die Rückwand ihre Tiefe, sonst überdeckte sie die Vorderwand. */
+function onSurface(m: RoomMaterial, front: Side, surface: V3, normal: V3): void {
+  const open = uniform(new Vector3()).onObjectUpdate(({ object }: Update, self: { value: Vector3 }) => { self.value.copy(readLiquid(object).open); }) as unknown as V3;
+  const at = select(surface.xz.sub(open.xy).length().lessThan(open.z), modelViewMatrix.mul(vec4(surface, 1)).xyz, positionView) as V3;
+  m.depthNode = depthAt(select(front, positionView, at) as V3);
+  m.mrtNode = mrt({ normal: vec4(packNormalToRGB(normal), 0) });
+}
 
 export function liquidMaterial(name: GlowName, shape: LiquidShape, glow: F): RoomMaterial {
   const params = createParams(0), s = readSurface(params), cut = shape === "schnitt";
@@ -42,11 +75,11 @@ export function liquidMaterial(name: GlowName, shape: LiquidShape, glow: F): Roo
   const m = new RoomMaterial();
   m.name = name;
   m.colorNode = c.mul(0.25).mul(cavity(s.ao)).mul(s.tone);
-  m.roughnessNode = float(cut ? 0.2 : 0.35);
+  m.roughnessNode = float(cut ? 0.12 : 0.35);
   m.metalness = 0;
   m.aoNode = s.ao;
-  const inside = blend(c, hex(0xfff8e0), core.mul(0.1).mul(glow.clamp(0, 1)) as F).mul(core.mul(0.9).add(0.9)).mul(streak.mul(0.28).add(0.845)) as V3;
+  const inside = cut ? depths(c, wayThrough(front, ray, surface), streak, front) : blend(c, hex(0xfff8e0), core.mul(0.1).mul(glow.clamp(0, 1)) as F).mul(core.mul(0.9).add(0.9)).mul(streak.mul(0.28).add(0.845)) as V3;
   m.emissiveNode = mix(inside, blend(c, hex(0xfff8e0), 0.14).mul(1.8), rim.mul(0.55).mul(float(RIM).div(width))).mul(glow);
-  if (cut) { m.normalNode = normal; m.maskNode = above.lessThanEqual(0); m.side = DoubleSide; }
+  if (cut) { m.normalNode = normal; m.maskNode = above.lessThanEqual(0); m.side = DoubleSide; onSurface(m, front, surface, normal); }
   return m;
 }
