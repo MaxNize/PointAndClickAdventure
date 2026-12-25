@@ -73,8 +73,8 @@ try {
     const { game } = window.__spiel, { stage } = game.ctx, log = (window.__log = { waited: 0, early: 0, others: undefined, rode: false });
     game.onFrame(() => {
       const { transit, warmup } = game;
-      if (transit.waiting) { log.waited++; if (stage.room(to).group.visible) log.early++; }
-      else if (transit.active && !log.rode) { log.rode = true; log.others = [...stage.rooms.keys()].filter((r) => !warmup.ready(r)); }
+      if (transit.waiting) { log.waited++; if (stage.rooms.get(to)?.group.visible) log.early++; }
+      else if (transit.active && !log.rode) { log.rode = true; log.others = [...stage.worlds.keys()].filter((r) => !warmup.ready(r)); }
     });
     const spots = stage.active.def.hotspots;
     return Object.keys(spots).find((h) => spots[h].exit?.room === to);
