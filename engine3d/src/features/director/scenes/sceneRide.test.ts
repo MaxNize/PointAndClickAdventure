@@ -1,0 +1,49 @@
+// Kamera der Szenen am echten Pult, ohne Spielkern (FA-E-41).
+import assert from "node:assert/strict";
+import test from "node:test";
+import { Vector3 } from "three";
+import { createRoomFrame } from "../../../world/roomFrame.ts";
+import type { Room3D } from "../../../world/schema.ts";
+import type { Scene } from "../../../world/sceneSchema.ts";
+import { createDesk } from "../desk.ts";
+import { createSceneRide } from "./sceneRide.ts";
+import type { Part } from "./turns.ts";
+
+const world = { frame: { position: [0, 0, 0], rotationY: 0 }, cameras: {} } as unknown as Room3D, place = { frame: createRoomFrame(world.frame), world };
+const scene: Scene = { on: "cutscene", shots: [{ path: [{ t: 0, position: [4, 1.6, 7], target: [6, 1.2, 1], fov: 28 }] }] };
+
+function setup() {
+  let ms = 0, asked = 0, broken = false;
+  const home = () => ({ position: new Vector3(3, 1.9, 9), target: new Vector3(3, 1.3, 1), fov: 34 });
+  const desk = createDesk(() => { asked++; if (broken) throw new Error("Probe"); return home(); }), ride = createSceneRide(desk, () => ms, home, () => false);
+  return {
+    desk, ride, breakHome() { broken = true; }, mendHome() { broken = false; },
+    begin() { const begin = ms, part = { id: "probe", room: "hof", scene, begin, time: () => (ms - begin) / 1000, anchors: { timeOf: () => 0, reached: () => [], dispose() {} } } satisfies Part; ride.begin(part, place, false); },
+    /** Wie oft das Bild der Folgekamera je Bild gerechnet wird */
+    frame(sec: number) { ms += sec * 1000; ride.update(); asked = 0; desk.update(sec); return asked; },
+  };
+}
+
+test("FA-E-41: wirft die Rechnung der Rückfahrt, wird der Platz am Pult trotzdem frei", () => {
+  const { desk, ride, begin, frame, breakHome, mendHome } = setup();
+  begin();
+  for (let i = 0; i < 120; i++) frame(1 / 60);
+  assert.equal(desk.owner, "szene");
+  breakHome();
+  assert.throws(() => ride.release(false), /Probe/);
+  mendHome();
+  assert.deepEqual([ride.held, desk.owner], [false, undefined]);
+  frame(1 / 60);
+});
+
+test("FA-E-41: über mehreren laufenden Rückfahrten rechnet jedes Bild jede davon nur einmal", () => {
+  const { ride, begin, frame } = setup(), asked: number[] = [];
+  for (let n = 0; n < 5; n++) {
+    begin();
+    for (let i = 0; i < 30; i++) frame(1 / 60);
+    asked.push(frame(1 / 60));
+    ride.release(false);
+    for (let i = 0; i < 6; i++) frame(1 / 60);
+  }
+  assert.ok(asked.every((count, n) => count <= 2 * n + 2), `Folgekamera je Bild: ${asked.join(", ")}`);
+});

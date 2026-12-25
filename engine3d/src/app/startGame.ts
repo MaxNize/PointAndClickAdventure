@@ -47,7 +47,7 @@ import { setViewControls } from "./viewControls.ts";
 
 export type { Game } from "./game.ts";
 
-/** Nach einer Pause des Browsers (Tab im Hintergrund) rechnet die Darstellung höchstens so viel nach. Der Kern bekommt die volle Zeit. */
+/** Nach einer Pause des Browsers (Tab im Hintergrund) rechnet die Darstellung höchstens so viel nach. Der Kern bekommt bis zu 10 s (runtimeHost.ts). */
 const MAX_STEP = 0.1;
 
 export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, figures: specs, nightLook, looks }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
@@ -124,8 +124,8 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     actors.refresh();
   });
   const sync = () => stage.sync(runtime.state);
-  runtime.events.on("flagChanged", sync);
-  runtime.events.on("inventoryChanged", sync);
+  (["flagChanged", "inventoryChanged"] as const).forEach((change) => runtime.events.on(change, sync));
+  stage.marks.onChange(() => { sync(); actors.refresh(); });
   // Raumteile dürfen auf eine laufende Zwischensequenz hören (`szene.<id>`), z. B. die Sitze beim Applaus. Ist sie übersprungen, steht am Ziel, was unterwegs ist, wie nach dem Laden (docs/vertrag/laufwerk.md).
   runtime.events.on("cutsceneStarted", sync);
   runtime.events.on("cutsceneEnded", ({ skipped }) => stage.sync(runtime.state, { arrive: skipped }));

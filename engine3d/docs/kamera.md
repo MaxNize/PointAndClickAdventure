@@ -130,10 +130,38 @@ if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera
 - Jeder Raumwechsel räumt am Anfang und am Ende alle Plätze ab. Danach ist ein alter Platz wirkungslos, und jede Szene bekommt `reset()`. Einen neuen Platz nimmt sie erst im nächsten `update`. Wer selbst auf `transit` hört, käme zu früh dran und verlöre ihn gleich wieder.
 - `desk.claim(name, rang, { still: true })`: Solange dieser Platz führt, schwankt die Kamera nicht. Das braucht ein Bild, auf das etwas Gezeichnetes genau passen muss (Auffaltung, Vergleich).
 - Das Pult sperrt keine Eingaben. Wer das braucht, nimmt `host.hold(…)` und gibt es am Ende frei.
+- Zeit einer Szene ist `host.clock` (ms), die Zeit, die der Spielkern wirklich bekommen hat. Sie steht im Menü und beim Raumwechsel. Lange Bilder bekommt der Kern in Stücken von höchstens 50 ms, je Bild höchstens 10 s. Nach einer längeren Pause (Tab im Hintergrund) verfällt der Rest.
+- Erreichte Marken einer Szene stehen in `stage.marks` und gelten für `signals` und `actors` als Flags `szene.<id>.<marke>`, nie im Spielstand ([Marken](vertrag/szene.md#marken)). Setzen darf sie nur der Abspieler.
 - Ob eine Fahrt frei ist, prüft ein Test: `inWall` aus `follow.ts` für Wände, `insideBox` mit `PLAN` für Möbel, siehe `director.test.ts`.
 - `camera.userData.shot` nennt den Platz, der führt. Beginnt eine Türfahrt aus einer Einstellung, schneidet sie zuerst auf die Standardansicht.
 
-### Szenen, die einer Zwischensequenz folgen
+### Szenen aus `szenen.json`
+
+`scenes/player.ts` spielt sie ab, Format: [Zwischensequenz](vertrag/szene.md). Er hat einen Platz „szene“ (Rang 20) und die Zeit `host.clock`.
+
+| Datei in `scenes/` | Aufgabe |
+|---|---|
+| `turns.ts` | welche Szene im Bild ist und welche im Kern schon läuft und wartet |
+| `anchors.ts` | wann Auslöser und Marken erreicht waren |
+| `sceneRide.ts` | Kamera, Belichtung und Balken am Pult |
+| `track.ts`, `glide.ts`, `back.ts`, `curve.ts` | Rechnung in Metern des Raums, die Prüfung benutzt dieselbe |
+
+| Ende der Szene | Abgeräumt | Kamera |
+|---|---|---|
+| abgelaufen | im nächsten Bild | wartet 0,25 s auf eine nächste Szene, dann Rückfahrt |
+| übersprungen | im nächsten Bild | Schnitt, außer die nächste Szene schließt an |
+| Raumwechsel ohne Tür | bei `threshold`, bis dahin steht das letzte Bild | führt `passage.ts` |
+| Raumwechsel durch eine Tür | bei `start` | führt `transit.ts` |
+| Spielende mit `back: "stay"` | nie | springt auf den Endstand und bleibt |
+| Fehler, auch in ihrem Bild | sofort, Meldung in der Konsole | Schnitt, das Spiel läuft weiter |
+
+- `claim.under()` ist das Bild, das zuletzt gezeichnet war, als der Platz genommen wurde. Eine Szene wächst darüber. Es bewegt sich weiter: die Folgekamera, eine Rückfahrt, das Nachgleiten einer Gesprächsansicht.
+- `claim.goal()` ist das Bild, zu dem `release` zurückfährt. In einem offenen Gespräch ist das dessen Ansicht, nicht die Folgekamera.
+- Hat ein Gespräch eine Szene, führt nur sie. Seine Ansichten `gespraech-*` gelten dann nicht, auch nicht nach einem Fehler in der Szene. Gespräche ohne Szene schneiden wie bisher.
+- `claim.release(sec, bild)`: `bild` läuft unter der Rückfahrt aus. Ohne Angabe bleibt das letzte Bild stehen, aus einer Bewegung heraus ruckt das.
+- `scenes/testScenes.ts` spielt eine Szene samt Raumwechsel ohne Browser (`player.test.ts`).
+
+### Szenen aus Code, die einer Zwischensequenz folgen
 
 `scene.ts` nimmt den Platz, solange die Sequenz läuft, und arbeitet eine Liste von Einstellungen ab. Eine Einstellung kommt dran, wenn seit der vorigen `after` Sekunden vergangen sind und `when` gilt. Am Ende fährt die Kamera zurück, beim Überspringen schneidet sie.
 

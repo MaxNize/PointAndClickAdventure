@@ -43,11 +43,12 @@ export function poseOf({ position, yaw, pitch, fov, blur, sharp }: View): Pose {
   return { position, target: [x + sharp * Math.sin(a) * Math.cos(b), y + sharp * Math.sin(b), z - sharp * Math.cos(a) * Math.cos(b)], fov, blur, sharp };
 }
 
-export function createGlide(start: View) {
+/** `start`: Bild vor der ersten Ansicht, `t` auf der Zeit des Gleitens. Bewegt es sich noch, läuft es unter ihr aus. */
+export function createGlide(start: View | ((t: number) => View)) {
   type Layer = { at(t: number): View; born: number; sec: number };
-  let layers: Layer[] = [{ at: () => start, born: 0, sec: 0 }];
+  let layers: Layer[] = [{ at: typeof start === "function" ? start : () => start, born: 0, sec: 0 }];
   const share = ({ born, sec }: Layer, t: number) => (sec ? MathUtils.smootherstep(t, born, born + sec) : Number(t >= born));
-  const viewAt = (t: number) => layers.reduce<View>((view, layer, i) => (i ? mix(view, layer.at(t - layer.born), share(layer, t)) : layer.at(t - layer.born)), start);
+  const viewAt = (t: number) => layers.slice(1).reduce<View>((view, layer) => mix(view, layer.at(t - layer.born), share(layer, t)), layers[0]!.at(t - layers[0]!.born));
   return {
     viewAt,
     /** Ab `t` gilt `path`. Ohne `sec` richtet sich die Dauer nach Weg und Drehung, 0 ist ein Schnitt. Wer schneller weiterklickt als `APART`, überspringt Ansichten. Zurück kommen Beginn und Dauer des Übergangs. */
