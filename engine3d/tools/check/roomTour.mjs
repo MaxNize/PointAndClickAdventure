@@ -15,8 +15,7 @@ async function visitGame(game) {
     const { page, errors: broken, info } = await openPage(browser, `${server.base}probe.html`, { width: 320, height: 180, timeout: 180_000 });
     if (!info) return { errors: broken, notes };
     const rounds = (options) => page.evaluate(async (o) => (await import("/e2e/roomSeats.ts")).checkRoomSeats(o), { tour, laps: LAPS, forceWebGL: false, ...options });
-    // Der Vorplatz meldet mit WebGL2 auch im Spiel ohne jeden Raumwechsel einen falschen Texturtyp (GL_INVALID_OPERATION). Bis das behoben ist, geht das Hauptspiel nur mit WebGPU.
-    for (const forceWebGL of game === "demo" ? [false, true] : [false]) {
+    for (const forceWebGL of [false, true]) {
       const name = `${game}, ${forceWebGL ? "WebGL2" : "WebGPU"}`, all = await rounds({ forceWebGL });
       errors.push(...judge(name, all, perLap, lit));
       notes.push(`${name}: ${all.length} Wechsel, zuerst ${all[0].made.programs} Programme, ab Runde 2 ${all.slice(perLap).reduce((sum, r) => sum + r.made.programs, 0)}`);

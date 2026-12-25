@@ -69,3 +69,16 @@ test("FA-E-31: Kennt der Halter three nicht wieder, meldet er es und hält nicht
   assert.deepEqual([keeper.keep(), keeper.count, keeper.builds], [0, 0, 0]);
   assert.match(String(seen.mock.calls[0]!.arguments[0]), /render\.keep-off/);
 });
+
+test("FA-E-31: Zählt three seine Nutzer unter anderem Namen, meldet der Halter es einmal und fasst nichts an", async (t) => {
+  const { gpu, material, keeper } = await setup(), seen = t.mock.method(console, "error", () => {});
+  await visit(gpu, material(true), () => {
+    const { _pipelines, _nodes } = gpu.renderer as unknown as { _pipelines: { caches: Map<unknown, object> }; _nodes: { nodeBuilderCache: Map<unknown, object> } };
+    const counted = [..._pipelines.caches.values(), ..._nodes.nodeBuilderCache.values()] as { usedTimes?: number }[], before = counted.map((c) => c.usedTimes);
+    for (const c of counted) delete c.usedTimes;
+    assert.equal(keeper.keep(), 0);
+    assert.deepEqual([keeper.count, keeper.builds, counted.some((c) => "usedTimes" in c)], [0, 0, false]);
+    counted.forEach((c, i) => { c.usedTimes = before[i]!; });
+  });
+  assert.deepEqual(seen.mock.calls.map((c) => String(c.arguments[0]).split(":")[0]), ["render.keep-off"]);
+});

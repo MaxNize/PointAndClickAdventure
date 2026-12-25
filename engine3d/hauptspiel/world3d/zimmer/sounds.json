@@ -1,10 +1,27 @@
 {
   "schemaVersion": 1,
+  "phases": {
+    "klang-haus": { "rpm": 1.6, "upSec": 0, "downSec": 0 }
+  },
+  "signals": {
+    "klang-daemmerung": { "when": { "all": [{ "flag": "zimmer.gutta-draussen" }, { "not": { "flag": "tag.abend" } }] }, "drives": [{ "do": "sound", "sound": "haus" }, { "do": "sound", "sound": "fenster-rund-wind" }] },
+    "klang-abend": { "when": { "flag": "tag.abend" }, "drives": [{ "do": "sound", "sound": "fenster-rund-nacht" }, { "do": "sound", "sound": "balken" }] },
+    "klang-lampe": { "when": { "all": [{ "flag": "tag.abend" }, { "not": { "flag": "zimmer.lampe-aus" } }] }, "drives": [{ "do": "sound", "sound": "tischlampe-brennt" }] },
+    "klang-lampe-aus": { "when": { "flag": "zimmer.lampe-aus" }, "drives": [{ "do": "sound", "sound": "tischlampe-aus" }] }
+  },
   "sounds": {
     "raumton": { "sound": "raumton-zimmer", "gain": 0.7 },
     "hall": { "sound": "hall-holzraum", "gain": 0.22 },
+    "haus": { "sound": "akademie-fern", "gain": 0.28 },
+    "fenster-rund-wind": { "sound": "wind-weite", "gain": 0.22 },
+    "fenster-rund-nacht": { "sound": "nacht-am-fenster", "gain": 0.75 },
+    "tischlampe-brennt": { "sound": "lampe-brennt", "gain": 0.7 },
+    "tischlampe-aus": { "sound": "lampe-geht-aus", "gain": 0.9 },
+    "balken": { "sound": "balken-setzt-sich", "gain": 0.45, "phase": "klang-haus", "at": [0.31, 0.74] },
     "boden": { "sound": "boden-dielen", "gain": 0.38 },
+    "teppich": { "sound": "boden-teppich", "gain": 0.7 },
     "nehmen": { "sound": "nehmen", "gain": 0.6 },
+    "hotspot-box-open": { "sound": "box-wechselt", "gain": 0.45 },
     "tuer-auf": { "sound": "zimmertuer-auf", "gain": 1 },
     "tuer-zu": { "sound": "zimmertuer-zu", "gain": 0.8 },
     "szene-flur": { "sound": "schritte-vor-tuer", "gain": 0.7 },

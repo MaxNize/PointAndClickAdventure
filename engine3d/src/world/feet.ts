@@ -21,10 +21,16 @@ export type Feet = {
   readonly swinging: Side;
   /** Eigener Schritt aufgesetzt, zusätzlich zu `extras.steps` der Clips. */
   onStep?: (foot: Side) => void;
+  /** Ein Fuß war in der Luft und steht jetzt mit Ferse und Ballen, auch nach einem eigenen Schritt, nie nach `reset`. */
+  onPlant?: OnPlant;
 };
+/** `at`: Mitte der Sohle in der Welt, `yaw`: ihre Richtung, 0 zeigt nach +z */
+export type OnPlant = (foot: Side, at: Vector3, yaw: number) => void;
 
 /** Höhe der Sohle, ab der ein Fuß in der Luft ist */
 const CONTACT = 0.012;
+/** Liegen Ferse und Ballen tiefer, steht der ganze Fuß. Etwas mehr als `CONTACT`, denn der Ballen senkt sich, während die Ferse schon trägt. */
+const FLAT = 0.016;
 /** Dauer und Höhe eines eigenen Schritts */
 const STEP_SEC = 0.26, QUICK_STEP_SEC = 0.19, STEP_LIFT = 0.045;
 /** Ab diesem Anteil des Schritts steht der Fuß in der Welt fest und senkt sich nur noch. Sonst schleift er bei einer schnellen Wende im Aufsetzen mit dem Körper mit. */
@@ -39,7 +45,7 @@ type Foot = {
   pivot: 0 | 1; locked: boolean; at: Vector3; yaw: number;
   /** Abweichung vom Clip: Verschiebung am Boden, Drehung */ off: Vector3; turn: number;
   step?: { t: number; off: Vector3; turn: number }; lift: number;
-  ankle: Vector3; rotation: Quaternion; clipYaw: number; points: [Vector3, Vector3]; air: boolean; pole: Vector3;
+  ankle: Vector3; rotation: Quaternion; clipYaw: number; points: [Vector3, Vector3]; air: boolean; pole: Vector3; /** War in der Luft und steht noch nicht wieder */ flew: boolean;
 };
 
 export function createFeet(root: Object3D, bone: (name: string) => Object3D): Feet {
@@ -51,7 +57,7 @@ export function createFeet(root: Object3D, bone: (name: string) => Object3D): Fe
     return {
       side, leg: { upper: bone(`thigh_${side}`), lower: bone(`shin_${side}`), end, restPole: FORWARD.clone() }, sole: [new Vector3(0, -height, -0.75 * ball), new Vector3(0, -height, ball)],
       pivot: 1, locked: false, at: new Vector3(), yaw: 0, off: new Vector3(), turn: 0, lift: 0,
-      ankle: new Vector3(), rotation: new Quaternion(), clipYaw: 0, points: [new Vector3(), new Vector3()], air: false, pole: new Vector3(),
+      ankle: new Vector3(), rotation: new Quaternion(), clipYaw: 0, points: [new Vector3(), new Vector3()], air: false, pole: new Vector3(), flew: false,
     };
   });
   const turnBy = new Quaternion(), v = new Vector3(), hip = new Vector3(), knee = new Vector3(), forward = new Vector3(), lastRoot = new Vector3();
@@ -66,6 +72,13 @@ export function createFeet(root: Object3D, bone: (name: string) => Object3D): Fe
     f.off.set(f.at.x - v.x, 0, f.at.z - v.z);
   };
   const lock = (f: Foot, pivot: 0 | 1) => { actual(f, pivot, f.at); f.yaw = f.clipYaw + f.turn; f.pivot = pivot; f.locked = true; };
+  /** Meldet jedes Aufsetzen einmal, sobald die Sohle ganz liegt */
+  const plant = (f: Foot) => {
+    if (f.step || f.air) { f.flew = true; return; }
+    if (!f.flew || Math.max(f.points[0].y, f.points[1].y) - floor.y > FLAT) return;
+    f.flew = false;
+    if (feetApi.onPlant) feetApi.onPlant(f.side, actual(f, 0, new Vector3()).add(actual(f, 1, v)).multiplyScalar(0.5).setY(floor.y), wrapAngle(f.clipYaw + f.turn));
+  };
   const begin = (f: Foot) => { f.step = { t: 0, off: f.off.clone(), turn: f.turn }; f.locked = false; };
   const errorOf = (f: Foot) => Math.hypot(f.off.x, f.off.z) + Math.abs(f.turn) * YAW_WEIGHT;
 
@@ -96,7 +109,7 @@ export function createFeet(root: Object3D, bone: (name: string) => Object3D): Fe
       forward.copy(FORWARD).applyQuaternion(root.getWorldQuaternion(turnBy));
       const yaw = Math.atan2(forward.x, forward.z);
       for (const f of feet) read(f, stretch, weight);
-      if (fresh) { for (const f of feet) { f.off.set(0, 0, 0); f.turn = f.lift = 0; f.locked = false; f.step = undefined; } fresh = false; lastRoot.copy(floor); lastYaw = yaw; }
+      if (fresh) { for (const f of feet) { f.off.set(0, 0, 0); f.turn = f.lift = 0; f.locked = f.flew = false; f.step = undefined; } fresh = false; lastRoot.copy(floor); lastYaw = yaw; }
       const pace = dt > 0 ? Math.hypot(floor.x - lastRoot.x, floor.z - lastRoot.z) / dt : 0, spin = dt > 0 ? Math.abs(wrapAngle(yaw - lastYaw)) / dt : 0;
       lastRoot.copy(floor); lastYaw = yaw;
       // Beim Anhalten setzt der hintere Fuß noch einen Schritt neben den vorderen, statt nach vorn zu schleifen.
@@ -152,6 +165,7 @@ export function createFeet(root: Object3D, bone: (name: string) => Object3D): Fe
         v.y += f.lift + Math.max(0, floor.y - Math.min(f.points[0].y, f.points[1].y));
         solveTwoBone(f.leg, v, f.pole.applyAxisAngle(UP, f.turn * 0.5));
         setWorldQuaternion(f.leg.end, turnBy.setFromAxisAngle(UP, f.turn).multiply(f.rotation));
+        plant(f);
       }
     },
   };

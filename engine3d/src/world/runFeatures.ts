@@ -1,9 +1,9 @@
 // Führt die Pakete aus und reicht ihnen jeden Raum einzeln: `enter`, sobald er steht, `leave`, bevor er geht. Kommt er wieder,
-// beginnt alles von vorn. Pakete kommen in fester Reihenfolge dran und gehen rückwärts: Was später kam, darf auf Früheres bauen.
+// beginnt alles von vorn. Ein Fehler beim Start bricht das Spiel ab, später fällt nur das Paket in diesem Raum aus. Pakete kommen in fester Reihenfolge dran und gehen rückwärts: Was später kam, darf auf Früheres bauen.
 import type { Feature, FrameTime, Portions, RoomPart, WorldContext } from "./context.ts";
 
 export type Features = {
-  /** Der Raum steht auf der Bühne. Scheitert ein Paket daran, läuft der Raum ohne dieses Paket. */
+  /** Ein Raum kommt im laufenden Spiel und steht auf der Bühne. Scheitert ein Paket daran, läuft der Raum ohne dieses Paket. Danach `newLamps` rufen (src/app/graphicsControl.ts). */
   enter(room: string): void;
   /** Alle Pakete lassen den Raum los. Vor `stage.remove` aufrufen (roomExit.ts). Wirft nie, sonst bliebe er halb stehen. */
   leave(room: string): void;
@@ -13,14 +13,14 @@ export type Features = {
   dispose(): void;
 };
 
-/** `modules`: je Datei ihre Vorgabe, die Räume der Bühne betreten sie sofort. */
+/** `modules`: je Datei ihre Vorgabe, die Räume der Bühne betreten sie sofort. Scheitert dabei ein Paket, wirft es: Noch spielt niemand, und die Seite zeigt den Fehler. */
 export function runFeatures(ctx: Pick<WorldContext, "stage"> & Partial<WorldContext>, modules: Readonly<Record<string, Feature>>): Features {
   const running = Object.entries(modules).map(([file, feature]) => {
     if (typeof feature !== "function") throw new Error(`feature.invalid: ${file} exportiert keine Funktion als Vorgabe`);
     return { file, feature: feature(ctx as WorldContext), rooms: new Map<string, RoomPart>() };
   });
   const entered = new Set<string>();
-  const enter = (id: string) => {
+  const enter = (id: string, failed: (message: string, cause: unknown) => void) => {
     if (entered.has(id)) throw new Error(`feature.room-twice: „${id}“ ist schon bei den Paketen angemeldet`);
     const room = ctx.stage.room(id);
     entered.add(id);
@@ -28,7 +28,7 @@ export function runFeatures(ctx: Pick<WorldContext, "stage"> & Partial<WorldCont
       try {
         const part = feature.room?.(room);
         if (part) rooms.set(id, part);
-      } catch (e) { console.error(`feature.room-failed: ${file} fällt in „${id}“ aus, der Raum läuft ohne: ${String(e)}`); }
+      } catch (e) { failed(`feature.room-failed: ${file} scheitert in „${id}“: ${String(e)}`, e); }
     }
   };
   const leave = (id: string) => {
@@ -39,9 +39,9 @@ export function runFeatures(ctx: Pick<WorldContext, "stage"> & Partial<WorldCont
       try { part?.dispose(); } catch (e) { console.error(`feature.leave-failed: ${file} gibt „${id}“ nicht sauber her: ${String(e)}`); }
     }
   };
-  for (const id of ctx.stage.rooms.keys()) enter(id);
+  for (const id of ctx.stage.rooms.keys()) enter(id, (message, cause) => { throw new Error(message, { cause }); });
   return {
-    enter, leave,
+    enter: (id) => enter(id, (message) => console.error(`${message}. Der Raum läuft ohne dieses Paket`)), leave,
     update(t) { for (const { feature, rooms } of running) { for (const part of rooms.values()) part.update?.(t); feature.update?.(t); } },
     warmed: (room) => running.flatMap(({ feature }) => feature.warmed?.(room) ?? []),
     quiet: () => running.some(({ feature }) => feature.quiet?.() ?? false),

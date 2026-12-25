@@ -7,8 +7,9 @@ import type { Feature } from "../../world/context.ts";
 import { doorBetween } from "../../world/doors.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import { createBank } from "./bank.ts";
+import { beatOf } from "./beat.ts";
 import { soundBoard, type Note } from "./board.ts";
-import { cueFor, DOOR_OPEN, DOOR_SHUT, interactionNames, passed, PICK_UP, planRoom, turnsOf, type Cue, type RoomCues } from "./cues.ts";
+import { cueFor, DOOR_OPEN, DOOR_SHUT, doorNames, interactionNames, passed, PICK_UP, planRoom, type Cue, type RoomCues } from "./cues.ts";
 import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
@@ -79,7 +80,7 @@ const sound: Feature = (ctx) => {
   const offs = [
     keepSettings(settings, localStorage),
     settings.subscribe(() => { mixer?.setMaster(loudness(settings.values)); mixer?.setMusic(settings.values.music ? 1 : 0); }),
-    events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors, world), world, { gain: actor === PLAYER ? 1 : OTHERS }); }),
+    events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors.filter((f) => r.room.drives.isOn("sounds", f.key)), world), world, { gain: actor === PLAYER ? 1 : OTHERS }); }),
     events.on("interactionStarted", ({ target, verb, item }) => { const r = active(); strike(r, cueFor(r.cues, ...interactionNames(target, item ?? verb, full))); }),
     runtime.events.on("error", ({ code }) => { if (code === "inventory.quest-limit") full = true; }),
     events.on("transit", (e) => {
@@ -87,8 +88,8 @@ const sound: Feature = (ctx) => {
       hearing.ride(e);
       // Ohne Tür und in einem Durchgang, der immer offen steht, gibt es keine Klinke.
       if (e.passage || doorBetween(stage.worlds, from, to)?.open !== false) return;
-      if (phase === "start") strike(rooms.get(from)!, cueFor(rooms.get(from)!.cues, DOOR_OPEN));
-      if (phase === "end") strike(rooms.get(to)!, cueFor(rooms.get(to)!.cues, DOOR_SHUT));
+      if (phase === "start") strike(rooms.get(from)!, cueFor(rooms.get(from)!.cues, ...doorNames(DOOR_OPEN, to)));
+      if (phase === "end") strike(rooms.get(to)!, cueFor(rooms.get(to)!.cues, ...doorNames(DOOR_SHUT, from)));
     }),
     runtime.events.on("inventoryChanged", ({ item, count: now }) => {
       const before = bag.get(item) ?? 0, r = active();
@@ -124,6 +125,17 @@ const sound: Feature = (ctx) => {
     }
   }
 
+  /** Was an festen Stellen einer Phase oder eines Clips erklingt */
+  function beats(r: RoomState) {
+    for (const cue of r.cues.timed) {
+      const beat = beatOf(r.room, cue.def.phase!, ctx.actor);
+      if (!beat) { r.turns.delete(cue.key); continue; }
+      const now = beat.turns, before = fresh ? now : r.turns.get(cue.key) ?? beat.from;
+      r.turns.set(cue.key, now);
+      if (r.room.drives.isOn("sounds", cue.key) && cue.def.at!.some((at) => passed(before, now, at))) strike(r, cue, beat.at);
+    }
+  }
+
   const ear = new Vector3(), look = new Vector3();
   function listen(m: Mixer) {
     const player = soundBoard.atCamera ? undefined : ctx.actor(PLAYER)?.root.position;
@@ -153,11 +165,7 @@ const sound: Feature = (ctx) => {
       }
       for (const r of rooms.values()) {
         const heard = hearing.of(r.room.id), { drives } = r.room;
-        for (const cue of r.cues.timed) {
-          const now = turnsOf(r.room, cue.def.phase!), before = fresh ? now : r.turns.get(cue.key) ?? now;
-          r.turns.set(cue.key, now);
-          if (drives.isOn("sounds", cue.key) && cue.def.at!.some((at) => passed(before, now, at))) strike(r, cue);
-        }
+        beats(r);
         for (const cue of r.cues.switched) {
           const now = drives.isOn("sounds", cue.key), before = r.on.get(cue.key) ?? now;
           r.on.set(cue.key, now);

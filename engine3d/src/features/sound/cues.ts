@@ -28,17 +28,20 @@ export const DOOR_OPEN = "tuer-auf", DOOR_SHUT = "tuer-zu", PICK_UP = "nehmen";
 export const FLOOR = "boden";
 /** Boden auf Podesten und Treppen: wo `frame.floor` höher als STEP liegt */
 export const RAISED = "boden-erhoeht", STEP = 0.1;
+/** Zustand des ganzen Bodens (`boden-nass`): hat keinen Ort und gilt, solange ein Drive ihn anschaltet. Zonen gehen ihm vor. */
+export const isWholeFloor = ({ key, def }: Pick<Cue, "key" | "def">) => key.startsWith(`${FLOOR}-`) && key !== RAISED && def.node === undefined;
 /** Endung für einen Griff, bei dem die Höchstmenge schon erreicht ist (`hotspot-spender-use-voll`) */
 const FULL = "voll";
 
+const drivenSounds = (room: Pick<Room3D, "parts" | "signals">) => new Set(allDrives(room as Room3D).flatMap(({ drive }) => (drive.do === "sound" ? [drive.sound] : [])));
 /** `skip`: unbekannte Bausteine auslassen statt abbrechen, die Prüfung meldet sie einzeln. */
 export function planRoom(room: Pick<Room3D, "sounds" | "parts" | "signals">, { skip = false } = {}): RoomCues {
-  const driven = new Set(allDrives(room as Room3D).flatMap(({ drive }) => (drive.do === "sound" ? [drive.sound] : [])));
+  const driven = drivenSounds(room);
   const cues = Object.entries(room.sounds).filter(([, def]) => !skip || BLOCKS[def.sound]).map(([key, def]) => ({ key, def, block: blockOf(def.sound) }));
   const of = (kind: Block["kind"]) => cues.filter((c) => c.block.kind === kind), hits = of("hit");
   const hall = of("hall")[0], music = of("music")[0];
   return {
-    loops: of("loop"), floors: of("floor"), ...(hall ? { hall } : {}), ...(music ? { music } : {}),
+    loops: of("loop"), floors: of("floor").sort((a, b) => Number(isWholeFloor(a)) - Number(isWholeFloor(b))), ...(hall ? { hall } : {}), ...(music ? { music } : {}),
     timed: hits.filter((c) => c.def.at),
     switched: hits.filter((c) => !c.def.at && driven.has(c.key)),
     named: new Map(hits.filter((c) => !c.def.at && !driven.has(c.key)).map((c) => [c.key, c])),
@@ -72,7 +75,17 @@ export function ownerOf(key: string, ids: Iterable<string>): string | undefined 
   return best;
 }
 
+/** Türgeräusche, vom genauen Nachbarraum (`tuer-auf-pruefungssaal`) zum allgemeinen (`tuer-auf`) */
+export const doorNames = (sound: typeof DOOR_OPEN | typeof DOOR_SHUT, room: string) => [`${sound}-${room}`, sound] as const;
+
 export type KnownNames = { cutscenes: Iterable<string>; animations: Iterable<string>; items: Iterable<string> };
+/** Alle Zurufe, die in diesem Raum vorkommen können */
+function calls(def: Room, known: KnownNames, scene: string[]): Set<string> {
+  const items = [...known.items], beyond = Object.values(def.hotspots ?? {}).flatMap((h) => h.exit?.room ?? []);
+  const targets = [...Object.keys(def.hotspots ?? {}), ...(def.items ?? []).map((i) => i.item), ...(def.characters ?? []).map((c) => c.character)];
+  return new Set([PICK_UP, ...[DOOR_OPEN, DOOR_SHUT].flatMap((d) => [d, ...beyond.map((room) => `${d}-${room}`)]), ...items.map((i) => `${PICK_UP}-${i}`), ...known.cutscenes, ...known.animations, ...scene,
+    ...targets, ...targets.flatMap((t) => ["use", "take", "open", ...items].flatMap((h) => [`${t}-${h}`, `${t}-${h}-${FULL}`]))]);
+}
 /** Tippfehler in sounds.json: Bausteine, die es nicht gibt, und Geräusche, die nie jemand ruft. */
 export function checkCues(room: Room3D, def: Room, known: KnownNames): string[] {
   const out: string[] = [], cues = planRoom(room, { skip: true });
@@ -81,10 +94,8 @@ export function checkCues(room: Room3D, def: Room, known: KnownNames): string[] 
     const all = Object.entries(room.sounds).filter(([, s]) => BLOCKS[s.sound]?.kind === kind).map(([k]) => k);
     if (all.length > 1) out.push(`${all.join(", ")}: höchstens ein Baustein der Art „${kind}“ je Raum`);
   }
-  const targets = [...Object.keys(def.hotspots ?? {}), ...(def.items ?? []).map((i) => i.item), ...(def.characters ?? []).map((c) => c.character)];
-  const items = [...known.items];
-  const names = new Set([DOOR_OPEN, DOOR_SHUT, PICK_UP, ...items.map((i) => `${PICK_UP}-${i}`), ...known.cutscenes, ...known.animations, ...[...cues.named.keys()].filter((k) => k.startsWith(SCENE_KEY)),
-    ...targets, ...targets.flatMap((t) => ["use", "take", "open", ...items].flatMap((h) => [`${t}-${h}`, `${t}-${h}-${FULL}`]))]);
+  const names = calls(def, known, [...cues.named.keys()].filter((k) => k.startsWith(SCENE_KEY))), driven = drivenSounds(room);
+  for (const f of cues.floors) if (isWholeFloor(f) && !driven.has(f.key)) out.push(`${f.key}: gilt immer und verdeckt „${FLOOR}“. Es fehlt ein Drive { "do": "sound", "sound": "${f.key}" }`);
   for (const key of cues.named.keys()) if (!names.has(key)) out.push(`${key}: erklingt nie. Es fehlt „at“, ein Drive { "do": "sound", "sound": "${key}" } oder ein Name aus der Liste im README, „Klang“`);
   // Eigene Phasen für den Klang spiegeln die eines Asset-Pakets. Laufen sie auseinander, sitzt der Schlag nicht mehr.
   const phases = Object.entries(room.phases);

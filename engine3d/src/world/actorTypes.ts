@@ -4,6 +4,7 @@ import type { ActorActivity } from "@engine/core/runtime/activity.ts";
 import type { Known } from "./acquaintance.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { Look } from "./figureLook.ts";
+import type { ClipAt } from "./figures.ts";
 
 /** Lage in der Welt. `yaw`: Drehung um y, 0 blickt nach +Z. */
 export type ActorPose = { position: Vector3; yaw: number; moving?: boolean };
@@ -19,6 +20,8 @@ export type ActorView = {
   home?(): ActorPose;
   /** Blickziel in der Welt. Der Kopf folgt bis 70°. Ohne Angabe schaut die Figur geradeaus. Beim Gehen ruht der Blick. */
   lookAt(v?: Vector3): void;
+  /** Stelle eines Clips, für alles, was im Takt der Figur bleiben soll. `undefined`: Sie kennt ihn nicht, wie jeder Graukasten. */
+  clipAt?(clip: string): ClipAt | undefined;
 };
 
 /** Ein Akteur mit allem, was nur `createActors` selbst braucht */

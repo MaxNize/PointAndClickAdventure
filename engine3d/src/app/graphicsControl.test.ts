@@ -70,3 +70,19 @@ test("FA-E-38: Erst wenn der neue Hauptpass gilt, sind die Aufbauten des alten w
   graphics.change({ shadows: "mittel" }); await settled();
   assert.equal(cleared, 1);
 });
+
+test("FA-E-38: Lampen eines Raums, der später kommt, nehmen die eingestellte Schattenstufe an, auch wenn dieselbe Lampe wiederkommt", () => {
+  const scene = new Scene(), graphics = createGraphicsStore(), lamp = (size: number) => { const l = new DirectionalLight(); l.castShadow = true; l.shadow.mapSize.set(size, size); return l; };
+  const first = lamp(2048), late = lamp(1024);
+  scene.add(first);
+  const { newLamps } = applyGraphics({ graphics, lamps: scene, resize() {}, pipeline: { scenePass: {} as PassNode, apply: async () => true } });
+  graphics.change({ shadows: "mittel" });
+  scene.add(late); newLamps();
+  assert.deepEqual([first.shadow.mapSize.x, late.shadow.mapSize.x], [1024, 512]);
+  newLamps();
+  assert.equal(late.shadow.mapSize.x, 512, "nicht noch einmal kleiner");
+  scene.remove(late);
+  graphics.change({ shadows: "hoch" });
+  scene.add(late); newLamps();
+  assert.deepEqual([first.shadow.mapSize.x, late.shadow.mapSize.x], [2048, 1024]);
+});

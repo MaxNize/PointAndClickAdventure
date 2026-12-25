@@ -6,7 +6,7 @@ import { CUTS, lookAt } from "../opening/ride.ts";
 import { WALKER } from "../../world/walk/testWalker.ts";
 import { createWalker } from "../../world/walk/walker.ts";
 import { crest, growth, RIDGES } from "./distance.ts";
-import { CLEAR, heightAt, STONE, type V3 } from "./plan.ts";
+import { clamp, CLEAR, heightAt, smooth, STONE, type V3 } from "./plan.ts";
 import { addDome, BRIGHT, field, raking } from "./soil/fields.ts";
 import { LANE, stepsOf } from "./soil/prints.ts";
 import { wayAt, WAY } from "./soil/yard.ts";
@@ -86,4 +86,25 @@ test("FA-E-40: Abstand zur Fahrt: nah auf den Millimeter genau, ab CLEAR nur noc
     assert.ok(Math.abs(besideTrail(x, z) - want) < 1e-9, `${x.toFixed(1)}, ${z.toFixed(1)}`);
   }
   assert.ok(near > 100, `${near} Punkte nah an der Fahrt`);
+});
+
+test("FA-E-40: Der Weg ist Bit für Bit derselbe, auch wenn nur Strecken in Reichweite zählen", () => {
+  // Einfache Rechnung über alle Strecken, danach die Breite an der nächsten Stelle
+  const plain = (x: number, z: number): number => {
+    let best = Infinity, along = 0, run = 0;
+    for (let i = 1; i < WAY.length; i++) {
+      const [ax, az] = WAY[i - 1]!, [bx, bz] = WAY[i]!, dx = bx - ax, dz = bz - az, long = Math.hypot(dx, dz), t = clamp(((x - ax) * dx + (z - az) * dz) / (long * long)), ex = x - ax - dx * t, ez = z - az - dz * t, d = Math.sqrt(ex * ex + ez * ez);
+      if (d < best) { best = d; along = run + long * t; }
+      run += long;
+    }
+    const half = 1.25 - 0.55 * smooth(6, 40, along);
+    return 1 - smooth(half * 0.55, half * 1.35, best);
+  };
+  let on = 0;
+  for (let x = -6; x < 22; x += 0.13) for (let z = -170; z < 9; z += 0.37) {
+    const want = plain(x, z);
+    if (want > 0) on++;
+    assert.equal(wayAt(x, z), want, `${x.toFixed(2)}, ${z.toFixed(2)}`);
+  }
+  assert.ok(on > 2000, `${on} Punkte auf dem Weg`);
 });

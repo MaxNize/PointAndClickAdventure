@@ -28,7 +28,7 @@ import { inRoom, type SceneCamera } from "./scene.ts";
 // Stile kann Node nicht lesen.
 registerHooks({ resolve: (name, context, next) => name.endsWith(".css") ? { url: "data:text/javascript,", shortCircuit: true } : next(name === "@game" ? new URL("../../world/noExtras.ts", import.meta.url).href : name, context) });
 const { default: extras } = await import("@game"), { default: director } = await import("./index.ts");
-const { createForecourt } = await import("../../hauptspiel/forecourt/index.ts"), { createFarewell } = await import("../../hauptspiel/farewell/index.ts"), { createArrival } = await import("../../hauptspiel/farewell/arrival.ts");
+const { createForecourt } = await import("../../hauptspiel/forecourt/index.ts"), { createFarewell } = await import("../../hauptspiel/farewell/index.ts"), { createArrival } = await import("../../hauptspiel/farewell/arrival.ts"), { along, COMES, lengthOf } = await import("../../hauptspiel/farewell/score.ts");
 const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 
 type Game = { content: ContentIndex; worlds: ReadonlyMap<string, Room3D>; first: string; assets?: (room: string) => Map<string, LoadedAsset>; scenes?: NonNullable<typeof extras.scenes> };
@@ -46,7 +46,7 @@ function setup(t: TestContext, { content, worlds, first, assets = () => new Map(
   t.after(() => { all.dispose(); Object.assign(globalThis, { window, location, matchMedia }); delete extras.scenes; });
   stage.show([first]); actors.refresh(); tick();
   return {
-    stage, tick, scene,
+    stage, tick, scene, runtime: host.runtime, actor: actors.view, refresh: actors.refresh,
     come(room: string) { stage.add(room, assets(room)); actors.enter(room, new Map()); all.enter(room); },
     go(room: string) { all.leave(room); actors.leave(room); stage.remove(room); tick(); },
     visit(room: string) { stage.setActive(room); stage.show([room]); tick(); tick(); },
@@ -96,6 +96,21 @@ test("FA-E-40: Regie je Raum: Vorplatz und Zimmer bekommen Kulisse, Box und Tür
   assert.deepEqual(problems(), []);
   forget();
   for (const room of seen) assert.ok(await gone(room), "Eine Szene hält ihren Raum fest");
+});
+
+test("FA-E-40: Regie je Raum: Kommt der Vorplatz nach dem Abschied wieder, ist die Box schon verstaut und Gutta schon da", (t) => {
+  const { content, worlds } = loadGame(GAMES.hauptspiel!), BOX = "box-der-mutter", VORPLATZ = "vorplatz";
+  for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.vita!;
+  const { stage, runtime, actor, refresh, come, visit, problems } = setup(t, { content, worlds, first: "korridor", scenes: [createFarewell] });
+  runtime.setFlag("vorplatz.box"); runtime.setFlag("vorplatz.verabschiedet"); runtime.runEffects([{ type: "addItem", item: BOX }]);
+  come(VORPLATZ);
+  const box = stage.room(VORPLATZ).asset(BOX)!.root, gutta = actor("figur-cognitio-gutta-professor", VORPLATZ)!.root, end = along(COMES, lengthOf(COMES));
+  assert.equal(box.visible, false, "auch auf der Fahrt hinein");
+  stage.show([VORPLATZ]); refresh(); // wie die Türfahrt
+  visit(VORPLATZ);
+  assert.equal(box.visible, false);
+  assert.ok(gutta.visible && Math.hypot(gutta.position.x - end.x, gutta.position.z - end.z) < 0.01, `Gutta steht bei ${gutta.position.toArray().join()}`);
+  assert.deepEqual(problems(), []);
 });
 
 test("FA-E-39: Regie je Raum: Scheitert ein Teil, lassen alle den Raum los, und beim Gehen räumen trotz Fehler alle auf", () => {

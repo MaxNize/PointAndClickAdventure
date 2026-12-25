@@ -4,6 +4,7 @@
 import { Euler, type InstancedMesh, Matrix4, type Object3D, Quaternion, Vector3 } from "three/webgpu";
 import type { Feature, RoomPart, WorldContext } from "../../world/context.ts";
 import type { StageRoom } from "../../world/stage.ts";
+import { undoable } from "../../world/undoable.ts";
 import { createCrank } from "./crank.ts";
 import { pack, unpack, type FromWorker, type Pose, type ToWorker } from "./messages.ts";
 
@@ -41,12 +42,13 @@ function chainIn(room: StageRoom) {
   return links && hook ? { links, hook } : undefined;
 }
 
-/** Der Rechenfaden läuft nur, solange die Werkstatt steht. */
-function startWorkshop({ stage, events, host }: WorldContext, room: StageRoom): RoomPart | undefined {
+/** Der Rechenfaden läuft nur, solange die Werkstatt steht. `later`: undoable.ts */
+function startWorkshop({ stage, events, host }: WorldContext, room: StageRoom, later: (undo: () => void) => void): Pick<RoomPart, "update"> {
   const dispenser = dispenserIn(room), chain = chainIn(room);
-  if (new URLSearchParams(location.search).get("physics") === "0" || (!dispenser && !chain)) return undefined;
+  if (new URLSearchParams(location.search).get("physics") === "0" || (!dispenser && !chain)) return {};
 
   const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }), send = (m: ToWorker) => worker.postMessage(m);
+  later(() => worker.terminate());
   /** `waiting`: eine Antwort steht aus. `busy`: beim letzten Mal bewegte sich etwas, oder gleich wird es. `fresh`: seit dem letzten
    * Schritt kam ein neuer Anstoß, die ausstehende Antwort weiß davon noch nichts. */
   let waiting = false, busy = false, fresh = false, owed = 0;
@@ -88,11 +90,11 @@ function startWorkshop({ stage, events, host }: WorldContext, room: StageRoom): 
   // Beim Zugreifen hat der Kern das Zahnrad schon gegeben. Ob eins dazukam, zeigt der Vergleich mit dem Bild davor.
   const owned = () => host.runtime.state.inventory.get(GEAR) ?? 0;
   let had = owned();
-  const offs = [
+  [
     events.on("interactionStarted", ({ target, verb }) => { if (target === SPENDER && verb === "use") crank?.start(owned() > had ? "kurbeln" : "klonk"); }),
     events.on("phaseHit", ({ key }) => { if (key === "emitters.funken" && stage.active.id === ROOM) act({ do: "push", v: [...STROKE.v], rattle: STROKE.rattle }); }),
     events.on("transit", ({ phase, to }) => { if (phase === "threshold" && to === ROOM) act({ do: "push", v: [...DRAFT.v], rattle: DRAFT.rattle }); }),
-  ];
+  ].forEach(later);
   return {
     update({ dt }) {
       had = owned();
@@ -106,9 +108,8 @@ function startWorkshop({ stage, events, host }: WorldContext, room: StageRoom): 
       send({ do: "step", dt: owed });
       owed = 0;
     },
-    dispose() { offs.forEach((off) => off()); worker.terminate(); },
   };
 }
 
-const physics: Feature = (ctx) => ({ room: (room) => (room.id === ROOM ? startWorkshop(ctx, room) : undefined), dispose() {} });
+const physics: Feature = (ctx) => ({ room: (room) => (room.id === ROOM ? undoable((later) => startWorkshop(ctx, room, later)) : undefined), dispose() {} });
 export default physics;

@@ -35,8 +35,7 @@ const MAX_BODY = (50 * Math.PI) / 180;
 type Deps = { host: RuntimeHost; stage: Stage; events: EventBus<SceneEvents>; /** GLB der Spielfiguren und der Räume, die schon stehen */ assets: ReadonlyMap<string, LoadedAsset>; /** Figuren, die man spielen kann. Es beginnt die aus dem Inhalt. */ players: readonly string[]; /** Angaben aus world3d/figuren je Figur */ figures: ReadonlyMap<string, FigureSpec>; nightLook: NightLook; camera: Camera };
 
 export function createActors({ host, stage, events, assets, players, figures, nightLook, camera }: Deps): Actors {
-  const { runtime } = host, { state } = runtime;
-  const root = new Group();
+  const { runtime } = host, { state } = runtime, root = new Group();
   stage.scene.add(root);
   const point = new Vector3(), watched = (at: Vector3) => { const { x, y, z } = point.copy(at).project(camera); return Math.abs(x) < VIEW && Math.abs(y) < VIEW && z < 1; };
   const entries: Entry[] = [], looks = new Set<Known>();
@@ -54,6 +53,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     if (known) looks.add(known);
     stage.prepare(model.root, "shared");
     model.onStep = (foot) => events.emit("footstep", { actor: key, foot, world: model.root.getWorldPosition(new Vector3()) });
+    model.onPlant = (foot, at, yaw) => events.emit("footPlanted", { actor: key, foot, at, yaw });
     return { id, model, who, known, held: holdGeometry(model.root) };
   }
 
@@ -79,7 +79,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
-      reach: (v: Vector3) => model.reach?.(v),
+      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip),
       sync: (snap: boolean) => model.sync?.(state, snap),
       wear(next: Body) {
         if (next.model === model) return;

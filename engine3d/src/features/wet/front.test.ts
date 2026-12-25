@@ -4,6 +4,7 @@ import test from "node:test";
 import { AT_ONCE, createFront, sortCells } from "./front.ts";
 import type { Spot } from "./grid.ts";
 import { CLOSE_TIME, createWetPaint, DRY_TIME, type WetMap, type WetState } from "./paint.ts";
+import { filmOf } from "./testFilm.ts";
 
 test("FA-E-42: Jeder Bildpunkt steht einmal in der Reihenfolge, der mit dem kleinsten Rang zuerst", () => {
   const rank = Float32Array.from({ length: 5000 }, (_, i) => ((i * 7919) % 5000) / 4999), { cells, starts } = sortCells(Uint32Array.from(rank, (_, i) => i), rank);
@@ -27,7 +28,8 @@ test("FA-E-42: Ein Schritt rechnet nur die Front und nie viel auf einmal, am End
 });
 
 /** Bildpunkte, die aus ihren beiden Nachbarn nach derselben Seite um mehr als 12 herausragen: über und unter ihnen, links und rechts */
-function spikes({ data, width, height }: WetMap): [rows: number, columns: number] {
+function spikes(map: WetMap): [rows: number, columns: number] {
+  const { width, height } = map, data = filmOf(map);
   const count = (o: number) => { let n = 0; for (let k = 1; k < height - 1; k++) for (let i = k * width + 1; i < (k + 1) * width - 1; i++) { const a = data[i]! - data[i - o]!, b = data[i]! - data[i + o]!; if (a * b > 0 && Math.min(Math.abs(a), Math.abs(b)) > 12) n++; } return n; };
   return [count(width), count(1)];
 }

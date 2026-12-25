@@ -33,6 +33,9 @@ export type ProgramKeeper = {
   readonly builds: number;
 };
 
+/** Zählt three die Nutzer noch so? Sonst rechnete der Halter mit `NaN` und three gäbe nie wieder etwas frei. */
+const counts = (all: readonly Counted[]) => all.every((c) => typeof c.usedTimes === "number");
+
 function innerOf(renderer: WebGPURenderer): { pipelines: Map<unknown, Pipeline>; drawn: Set<Drawn>; nodes: Nodes } | undefined {
   const { _pipelines, _objects, _nodes } = renderer as unknown as Inner, pipelines = _pipelines?.caches, drawn = _objects?._renderObjects;
   const known = pipelines instanceof Map && drawn instanceof Set && _nodes?.nodeBuilderCache instanceof Map && typeof _nodes.getForRenderCacheKey === "function" && typeof _nodes.getCustomProgramCacheKey === "function";
@@ -42,13 +45,17 @@ function innerOf(renderer: WebGPURenderer): { pipelines: Map<unknown, Pipeline>;
 /** Erst nach `renderer.init()` anlegen. Kennt der Halter die Interna nicht wieder, hält er nichts: Räume stocken dann beim Wiederkommen, sonst geht alles. `only`: hält nur, was mit diesem Material gezeichnet ist, und auch dessen Aufbauten. */
 export function createProgramKeeper(renderer: WebGPURenderer, only?: Material): ProgramKeeper {
   const programs = new Set<Pipeline>(), builds = new Map<Counted, Build>();
-  if (!innerOf(renderer)) console.error("render.keep-off: three hat sein Inneres geändert, Programme freigegebener Räume bleiben nicht stehen (src/render/keepPrograms.ts)");
+  let told = false;
+  const changed = () => { if (!told) console.error("render.keep-off: three hat sein Inneres geändert, Programme freigegebener Räume bleiben nicht stehen (src/render/keepPrograms.ts)"); told = true; };
+  if (!innerOf(renderer)) changed();
   const holdPrograms = (pipelines: Iterable<Pipeline>) => {
     const before = programs.size;
     for (const p of pipelines) {
       // Rechenprogramme hängen an ihrem Knoten, nicht am Text: Ein neuer Raum bräuchte trotzdem neue.
       if (programs.has(p) || !p.vertexProgram || !p.fragmentProgram) continue;
-      for (const counted of [p, p.vertexProgram, p.fragmentProgram]) counted.usedTimes++;
+      const users = [p, p.vertexProgram, p.fragmentProgram];
+      if (!counts(users)) { changed(); continue; }
+      for (const counted of users) counted.usedTimes++;
       programs.add(p);
     }
     return programs.size - before;
@@ -67,6 +74,7 @@ export function createProgramKeeper(renderer: WebGPURenderer, only?: Material): 
       const key = nodes.getForRenderCacheKey(d);
       // Manche Aufbauten gelten nur für ein Netz, die legt three gar nicht erst ab.
       if (nodes.nodeBuilderCache.get(key) !== state) continue;
+      if (!counts([state])) { changed(); continue; }
       state.usedTimes++;
       builds.set(state, { key, material, look: nodes.getCustomProgramCacheKey(material, {}) });
     }

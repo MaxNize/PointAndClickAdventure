@@ -1,7 +1,7 @@
 // Wo ein Klang im Raum sitzt und worauf jemand tritt. Alles kommt aus Knoten und Assets, nicht aus Zahlen in sounds.json.
 import { Box3, Raycaster, Vector3, type Object3D } from "three/webgpu";
 import type { StageRoom } from "../../world/stage.ts";
-import { FLOOR, ownerOf, RAISED, STEP, type Cue } from "./cues.ts";
+import { FLOOR, isWholeFloor, ownerOf, RAISED, STEP, type Cue } from "./cues.ts";
 
 /** Mitte der Körper, bei einem leeren Knoten sein Ursprung */
 export function centerOf(o: Object3D): Vector3 {
@@ -19,10 +19,11 @@ export function objectOf(room: StageRoom, { key, def }: Pick<Cue, "key" | "def">
 }
 
 const DOWN = new Vector3(0, -1, 0), SOLE = 0.05;
-/** Bodenklang unter `foot`: eine Zone, deren Körper dort liegt, auf Podest und Treppe `boden-erhoeht`, sonst `boden`. */
+/** Bodenklang unter `foot`: eine Zone, deren Körper dort liegt, auf Podest und Treppe `boden-erhoeht`, dann der Zustand des ganzen Bodens (`boden-nass`), sonst `boden`. `floors`: nur, was gerade gilt. */
 export function createFloorFinder() {
   const ray = new Raycaster(undefined, undefined, 0, 1.5), from = new Vector3();
   return (room: StageRoom, floors: readonly Cue[], foot: Vector3): Cue | undefined => floors.find((f) => {
+    if (isWholeFloor(f)) return true;
     if (f.key === RAISED) return room.frame.floorAt(room.frame.toPlan(foot)) > STEP;
     const o = f.key === FLOOR ? undefined : objectOf(room, f);
     // Fünf Strahlen, weil ein einzelner zwischen zwei Stäben eines Rosts hindurchfallen kann.

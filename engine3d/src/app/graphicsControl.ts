@@ -23,20 +23,24 @@ export function createCalm({ runtime, transit, camera, now = () => performance.n
   };
 }
 
-/** Kantenlänge der Schattenkarten im Verhältnis zu der, mit der die Lampen gebaut sind. Nur ein Wert, kein neues Programm. */
+/** Kantenlänge der Schattenkarten im Verhältnis zu der, mit der die Lampen gebaut sind. Nur ein Wert, kein neues Programm. Gilt für die Lampen, die gerade stehen. */
 export function createShadowSizes(lamps: Object3D): (shadows: GraphicsSettings["shadows"]) => void {
-  const full = new Map<DirectionalLight, number>();
-  return (shadows) => {
-    lamps.traverse((o) => { if ((o as Light).isLight && (o as DirectionalLight).castShadow && !full.has(o as DirectionalLight)) full.set(o as DirectionalLight, (o as DirectionalLight).shadow.mapSize.width); });
-    for (const [light, size] of full) light.shadow.mapSize.setScalar((size * QUALITY[shadows].sunShadow.size) / QUALITY.hoch.sunShadow.size);
-  };
+  // Schwach gehalten: Lampen gehen mit ihrem Raum, manche kommen als dasselbe Objekt wieder.
+  const full = new WeakMap<DirectionalLight, number>();
+  return (shadows) => lamps.traverse((o) => {
+    const light = o as DirectionalLight;
+    if (!(o as Light).isLight || !light.castShadow) return;
+    const size = full.get(light) ?? light.shadow.mapSize.width;
+    full.set(light, size);
+    light.shadow.mapSize.setScalar((size * QUALITY[shadows].sunShadow.size) / QUALITY.hoch.sunShadow.size);
+  });
 }
 
 /** Stand der letzten Änderung. `gescheitert`: Die alte Kette zeichnet weiter. Passt zu `useSyncExternalStore`. */
 export type Rebuild = { readonly state: "fertig" | "umbau" | "gescheitert"; subscribe(listener: () => void): () => void };
 
-/** Erst aufrufen, wenn alle Lampen stehen. */
-export function applyGraphics({ graphics, pipeline, lamps, resize, antialias, newPass }: { graphics: GraphicsStore; pipeline: Pick<Pipeline, "apply" | "scenePass">; /** Der Hauptpass ist ein anderer, der alte schon frei: Aufbauten für ihn sind wertlos (keepPrograms.ts, `clear`). */ newPass?(): void; /** Alles, worunter Lampen stehen (`stage.lamps`) */ lamps: Object3D; resize(): void; antialias?: Antialias | "aus" | undefined }): Rebuild {
+/** Erst aufrufen, wenn die Lampen der Räume vom Start stehen. `newLamps`: Ein Raum kam dazu, seine Lampen nehmen die eingestellte Stufe an. Nach `features.enter` und vor dem nächsten Bild aufrufen. */
+export function applyGraphics({ graphics, pipeline, lamps, resize, antialias, newPass }: { graphics: GraphicsStore; pipeline: Pick<Pipeline, "apply" | "scenePass">; /** Der Hauptpass ist ein anderer, der alte schon frei: Aufbauten für ihn sind wertlos (keepPrograms.ts, `clear`). */ newPass?(): void; /** Alles, worunter Lampen stehen (`stage.lamps`) */ lamps: Object3D; resize(): void; antialias?: Antialias | "aus" | undefined }): Rebuild & { newLamps(): void } {
   const setShadows = createShadowSizes(lamps);
   const listeners = new Set<() => void>();
   let state: Rebuild["state"] = "fertig", turn = 0;
@@ -56,5 +60,5 @@ export function applyGraphics({ graphics, pipeline, lamps, resize, antialias, ne
     // Ein neuerer Wunsch überholt diesen, dann zählt nur dessen Ergebnis.
     void pipeline.apply(qualityOf(now, antialias)).then((ok) => { if (pass !== pipeline.scenePass) { pass = pipeline.scenePass; newPass?.(); } if (mine === turn) report(ok ? "fertig" : "gescheitert"); });
   });
-  return { get state() { return state; }, subscribe(listener) { listeners.add(listener); return () => void listeners.delete(listener); } };
+  return { newLamps: () => setShadows(now.shadows), get state() { return state; }, subscribe(listener) { listeners.add(listener); return () => void listeners.delete(listener); } };
 }
