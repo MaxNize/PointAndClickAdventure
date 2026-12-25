@@ -70,7 +70,7 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 | `world3d/vorplatz/szenen.json` | Kamera, Wege, Balken und Kapitelname des Abschieds, dazu die Übergabe der Box (`gives`) |
 | `world3d/zimmer/szenen.json` | Kamera, Dunkel, Tür und Wege der Ankunft |
 | `farewell/doorLight.ts` | Baustein `tuerlicht`: Licht an der Zimmertür |
-| `farewell/comes.ts` | Gutta kommt näher, solange Vita und Cura reden. Das hängt am Spielstand, nicht an einer Szene |
+| `farewell/comes.ts` | Gutta kommt näher, solange Vita und Cura reden. Das hängt am Spielstand, nicht an einer Szene. Wer `gutta-kommt` überspringt, trifft ihn schon 2 m vor seinem Platz, noch neben dem Bild. So steht er zum letzten Blick immer dort, wo sein Weg beginnt |
 | `sound/farewell.ts` | Klang zu den Marken der beiden Szenen |
 
 - **Box:** Sie steht nur unter `gives`, nicht in `base.json`. Zeiten und Griffe kommen aus der Engine (`features/director/scenes/gives/`). Eine Sekunde lang halten beide sie. Wer Sätze schnell wegklickt, sieht dieselbe Übergabe zügiger. Das gilt auch, wenn jemand `box-geben` oder `gutta-kommt` überspringt, denn die nächste Szene schließt ohne Schnitt an. Betritt man den Vorplatz später wieder, ist die Box längst verstaut.
@@ -81,9 +81,9 @@ Was geschieht, steht in JSON (`hauptspiel/content/{dialogs,cutscenes}`), wie es 
 - **Zeiten:** `erster-schnitt.json` und `ankunft.json` warten so lange, wie ihre Bilder brauchen, das prüft `room3d` (`scene.too-long`).
 - **Gemeinsam gehen:** `walkTo` hält eine Sequenz an, deshalb führt `figure` die Körper. Der Kern kennt nur ihren Platz davor und danach.
 - **Dunkel im Zimmer** ist nur die Belichtung. Das Licht des Raums bleibt unberührt.
-- **Überspringen:** Ein Klick beendet die laufende Sequenz, danach steht alles am Ziel. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
+- **Überspringen:** Ein Klick beendet die laufende Sequenz, danach steht alles am Ziel, nur die Box wandert zügig zu Ende. **„Bewegung verringern“:** feste Bilder mit Schnitten statt Fahrten.
 
-`farewell.test.ts` prüft die Kamera für jedes Klicktempo (höchstens 2 m/s², 12° je Sekunde), die Wege, die Zeiten und die Lage des Lichtspalts.
+`farewell.test.ts` prüft die Kamera für jedes Klicktempo (höchstens 2 m/s², 12° je Sekunde), die Wege, die Zeiten und die Lage des Lichtspalts. `comes.test.ts` prüft, dass Gutta nie im Bild springt.
 
 ## Klang
 
