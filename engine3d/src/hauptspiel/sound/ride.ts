@@ -1,6 +1,7 @@
 // Klang der Eröffnung. Die Größe kippt auch im Ohr: Aus dem Ticken eines Insekts auf Papier werden Tritte aus Holz und Eisen, allein
 // nach dem Abstand der Linse. Wind, Gras und das Innere des Gefährts folgen dem Ort der Kamera, deshalb passt jede Fassung der Fahrt.
-import { MathUtils, type Vector3 } from "three/webgpu";
+import { MathUtils } from "three/webgpu";
+import type { V3 } from "../../features/director/track.ts";
 import { soundBoard, type Note } from "../../features/sound/board.ts";
 import type { Spot } from "../../features/sound/mixer.ts";
 import { heightAt, SCHOOL } from "../forecourt/plan.ts";
@@ -51,7 +52,7 @@ export function createRideSound(cut: Cut, step: (who: "mother" | "vita", share: 
   let stop: (() => void) | undefined = soundBoard.lead({ atCamera: true, level: (key) => air[key as keyof Air] });
   const cartSpot = (t: number): Spot => { const [x, z] = cartAt(cut, t); return { x, y: 1.5, z }; };
   return {
-    update(t: number, dt: number, { x, y, z }: Vector3) {
+    update(t: number, dt: number, [x, y, z]: Readonly<V3>) {
       const eye = { x, y, z }, speed = seen && dt > 0 ? Math.hypot(x - last.x, y - last.y, z - last.z) / dt : 0;
       Object.assign(last, eye); seen = true; clock += dt;
       air = airAt(cut, t, eye, Math.min(12, speed));
@@ -61,9 +62,9 @@ export function createRideSound(cut: Cut, step: (who: "mother" | "vita", share: 
       }
       then = t;
     },
-    /** Ein Fuß setzt bei `at` auf, `eye` ist der Ort der Kamera. */
-    tread(at: Spot, eye: Spot, front: boolean) {
-      const far = Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z), { insect, cart } = treadAt(far), when = Math.max(clock, next), delay = when - clock, muffled = 1 - 0.8 * air["szene-innen"];
+    /** Ein Fuß setzt bei `at` auf. */
+    tread(at: Spot, front: boolean) {
+      const eye = { ...last }, far = Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z), { insect, cart } = treadAt(far), when = Math.max(clock, next), delay = when - clock, muffled = 1 - 0.8 * air["szene-innen"];
       next = when + SPREAD;
       const say = (key: string, sound: { gain: number; rate: number }, from: { at: Spot; gain: number }) => { if (sound.gain > 0.02) soundBoard.play({ key, at: from.at, gain: sound.gain * from.gain * muffled, rate: sound.rate, delay } satisfies Note); };
       say("szene-insekt", insect, towards(eye, at, 4));

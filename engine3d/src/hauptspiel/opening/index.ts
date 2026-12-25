@@ -100,7 +100,8 @@ export function createOpening(ctx: WorldContext, desk: Desk): Opening {
       light();
       dress(t < marks.alight);
       for (const s of seated) s.update(t);
-      sound.update(t, dt, ctx.camera.position);
+      // Die Kamera selbst steht hier noch auf der Standardansicht, erst das Pult setzt sie um.
+      sound.update(t, dt, lookAt(cut, t).position);
       tread.update(dt, ctx.camera.position);
       card?.update(t, steer.hint, steer.dark);
     },
