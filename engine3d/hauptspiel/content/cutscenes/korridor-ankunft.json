@@ -4,6 +4,6 @@
   "steps": [
     { "type": "wait", "ms": 7000 },
     { "type": "say", "text": "Nicht auf den frisch gewischten Boden!", "speaker": "domus-lignum-hausmeister" },
-    { "type": "wait", "ms": 6400 }
+    { "type": "wait", "ms": 9400 }
   ]
 }

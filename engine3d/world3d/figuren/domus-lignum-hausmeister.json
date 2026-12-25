@@ -16,7 +16,8 @@
   "mirrorDelay": 0.15,
   "clips": {
     "wischen": 2.4,
-    "wischen-ruhig": 6
+    "wischen-ruhig": 6,
+    "aufschauen": 2.8
   },
   "chains": [
     {

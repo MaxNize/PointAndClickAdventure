@@ -1,5 +1,5 @@
 // Wie der Hausmeister wischt. `wischen`: liegende Achten vor den Füßen, dabei geht er rückwärts, ein Schritt je Schwung. `wischen-ruhig`:
-// zwei kurze Züge am Platz, dann ruht er auf dem Stiel. Gleichförmig, wie er geht. Einbau: docs/figuren-import.md, „Eigene Clips und Teile“.
+// zwei kurze Züge am Platz, dann ruht er auf dem Stiel. `aufschauen`: Er ruht, blickt auf den Boden und hebt nur den Kopf. Gleichförmig, wie er geht. Einbau: docs/figuren-import.md, „Eigene Clips und Teile“.
 import type { AnimationClip } from "three";
 import { keyed } from "../kit/clip.ts";
 import { createStage, v3, yxz, type Side, type Stage } from "../kit/import/poseStage.ts";
@@ -12,6 +12,8 @@ const FPS = 30, RAD = Math.PI / 180, TURN = Math.PI * 2;
 /** `stride`: Weg je Durchlauf in Metern, negativ heißt rückwärts. Mit 0,2 m/s stehen die Füße am Boden still. */
 export const WIPE = { seconds: 2.4, stride: -0.48 } as const;
 export const CALM_SECONDS = 6;
+/** Dauer, und von wann bis wann sich der Kopf hebt. Sonst bewegt sich nichts, nicht einmal der Atem. */
+export const RISE = { seconds: 2.8, from: 0.95, to: 1.3 } as const;
 
 /** Anteil des Schritts, den der Fuß steht. Fußgelenk über Sohle, Ferse und Zehengelenk. */
 const STAND = 0.78, ANKLE = 0.066, HEEL = v3(0, 0.066, 0.045), TOE = v3(0, 0.049, -0.064), LIFT = 0.05;
@@ -84,7 +86,22 @@ function calm(stage: Stage): AnimationClip {
   }, { clip: "idle", time: (s) => s });
 }
 
+/** Haltung aus der Ruhe von `wischen-ruhig`, damit beide ohne Ruck ineinander übergehen */
+function riseHead(stage: Stage): AnimationClip {
+  const grip = createGrip(stage, stage.read("idle", 0));
+  return stage.record("aufschauen", RISE.seconds, FPS, (t) => {
+    const up = between(RISE.from, RISE.to, t), plant = stage.holdFeet();
+    stage.bone("hips").position.add(v3(0, -0.012, -0.012));
+    torso(stage, 7, 0, 0);
+    head(stage, 19 - 30 * up, 6 * up);
+    stage.turn("shoulder_l", 0, 5); stage.turn("shoulder_r", 0, -18);
+    plant();
+    hangApron(stage);
+    grip(stickFrom(chestSpot(stage, 0.15, -0.045, 0.25), -8 * RAD, 0.52, 0.2), { l: 0.2, r: 0.01 }, { r: v3(0.7, -0.7, -0.25), l: v3(-0.8, -0.5, -0.25) });
+  }, { clip: "idle", time: () => 0 });
+}
+
 export function wipingClips(source: Source): AnimationClip[] {
   const stage = createStage(source);
-  return [wipe(stage), calm(stage)];
+  return [wipe(stage), calm(stage), riseHead(stage)];
 }
