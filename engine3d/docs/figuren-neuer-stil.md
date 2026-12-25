@@ -82,7 +82,7 @@ Alte und neue Figuren teilen sich je Material ein Programm, der Shader rechnet n
 | `wear` | an Leder Abrieb, im Haar dunkler Grund mit klaren, je Strähne versetzten Bändern |
 | `soul`, `wide` | Schein der Augen auf diesem Stoff: Stärke und Reichweite. `wide` 0 ist eng um das Auge |
 
-**`calm` hoch nur für das eine Material, das die Figur ausmacht** (bei Regina Silber: Haar, Borte, Seide, Schmuck), die Haut höchstens 0,4, alles andere 0 bis 0,3. Mit hohen Werten auf allen Stoffen bringt die Figur ihr eigenes Licht mit und gehört nicht mehr in den Raum.
+**`calm` ab 0,5 nur für das eine Material, das die Figur ausmacht** (bei Regina Silber: Haar, Borte und Seide 0,5, der kleine Schmuck 0,8), die Haut höchstens 0,4, alles andere 0 bis 0,3. Auf großen Flächen wie dem Haar ist mehr als 0,5 zu viel: Mit 0,85 blieb es im warmen Gegenlicht kalt und wirkte blau. Mit hohen Werten auf allen Stoffen bringt die Figur ihr eigenes Licht mit und gehört nicht mehr in den Raum.
 
 Im Browser ohne Neuladen stellen (nur Entwicklungsserver): `__stoffe.look` ändern, dann `__stoffe.set(__stoffe.look)`.
 
