@@ -19,15 +19,15 @@ export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warme
 /** Knöpfe und Inventar, Sprechblasen bleiben. `last`: Endet das Spiel in dieser Szene, bleibt ihr Bild frei, von der Endkarte kommt nur der Knopf (ui/game3d.css). */
 const showUi = (on: boolean, last = false) => { const root = globalThis.document?.documentElement; root?.toggleAttribute("data-scene-no-ui", !on); root?.toggleAttribute("data-scene-stays", last); };
 
-export function createScenePlayer({ host, stage, events, actor, camera }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer & { /** In diesem Bild schloss eine Szene ohne Schnitt an die vorige an. */ readonly joined: boolean } {
+export function createScenePlayer({ host, stage, events, actor, camera }: PlayerContext, desk: Desk, home: () => CameraGoal, blocks?: GameBlocks, { ui = showUi, calm = calmMotion } = {}): ScenePlayer {
   const { state } = host.runtime, turns = createTurns({ host, stage }), ride = createSceneRide(desk, () => host.clock, home, calm, () => camera.aspect);
   const own = createOwnBlocks(stage, blocks), plays = createPlays({ host, stage, actor }, own);
   /** Die letzte Szene ist vorbei, ihr Bild wartet kurz auf eine nächste. */
   let left: { at: number; skipped: boolean } | undefined, stays = false;
   /** Szene, deren Figuren während eines Raumwechsels schon am Anfang stehen */
-  let waiting: Part | undefined, byDoor = false, passing = false;
-  /** In diesem Bild: Eine Szene schloss an die vorige an. Das Bild schnitt. */
-  let joined = false, cut = false;
+  let waiting: Part | undefined, byDoor = false;
+  /** Der Raum wechselt, bis einschließlich des ersten Bildes danach: Darin stellt `actors.reset` alle an ihren Platz im Kern, und `wait` gleich wieder an den Anfang. */
+  let passing = false;
 
   const skipped = () => turns.now?.over?.skipped ?? false;
   /** Räumt die Szene ab, je Szene genau einmal. Ihre Kamera bleibt, bis jemand sie freigibt. */
@@ -44,7 +44,6 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
   const start = () => {
     finish();
     const part = turns.next!, joins = left !== undefined && part.begin - left.at <= PAUSE;
-    joined = joins;
     turns.advance();
     ride.begin(part, stage.plan(part.room), joins);
     left = undefined;
@@ -56,7 +55,7 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
     if (stays) return;
     if (now && !now.over && !state.ended) {
       stage.marks.set(now.id, now.anchors.reached(now.time()));
-      cut = ride.update();
+      ride.update();
       return plays.update(now, () => ride.exposure);
     }
     if (now?.scene.back === "stay" && state.ended) return stay(now);
@@ -89,8 +88,7 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
   };
 
   const off = events.on("transit", ({ phase, to, passage }) => {
-    if (phase !== "threshold") passing = phase === "start";
-    if (phase === "start") { turns.enter(to); byDoor = !passage; }
+    if (phase === "start") { turns.enter(to); byDoor = !passage; passing = true; }
     // Ohne Tür bleibt das letzte Bild samt allem, was die Szene zeigt, bis der neue Raum da ist. Eine Fahrt durch die Tür braucht freie Figuren.
     if (phase === "threshold" || (phase === "start" && !passage)) {
       ride.reset();
@@ -105,14 +103,13 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
       return { update: () => { attempt(() => { if (room.id === host.runtime.state.room) wait(room.id); }); }, dispose() { built?.dispose(); } };
     },
     warmed: own.warmed,
-    get joined() { return joined && !cut; },
     update() {
-      joined = cut = false;
+      passing = false; // `wait` lief schon, die Regie ruht während des Wechsels
       if (!ride.broken && attempt(play)) return;
       attempt(() => finish(true));
       attempt(() => release(true));
     },
-    reset() { ride.reset(); left = undefined; joined = false; },
+    reset() { ride.reset(); left = undefined; },
     dispose() { off(); attempt(() => finish(true)); stage.marks.clear(); turns.dispose(); ui(true); },
   };
 }

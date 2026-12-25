@@ -7,6 +7,7 @@ import type { Feature } from "../../world/context.ts";
 import type { Opening } from "../../world/gameExtras.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import { calmMotion } from "../../app/motion.ts";
+import { createCutWatch } from "../../render/cut.ts";
 import { applySway, createSway } from "../../world/sway.ts";
 import { applyFov, lifted, type CameraGoal } from "../../world/viewCamera.ts";
 import { createBird } from "./bird.ts";
@@ -53,6 +54,8 @@ const director: Feature = (ctx) => {
   const sway = createSway(calmMotion);
   const swing = (dt: number) => { const pose = sway.update(dt, view.sway, riding ? "fahrt" : desk.still ? "still" : "frei"); if (pose) applySway(camera, pose); };
   const ahead = new Vector3(), forward = new Vector3();
+  /** Schneidet die Kamera, und sei es ein kurzes Stück? Mit eigener Ablage, `userData.cut` gehört der Bildkette. */
+  const cut = createCutWatch(Object.create(camera, { userData: { value: {} } }) as typeof camera, { meters: 0.25, degrees: 4, zoom: 1.05 });
   const off = events.on("transit", ({ phase }) => {
     if (phase === "threshold") return;
     riding = phase === "start";
@@ -71,13 +74,12 @@ const director: Feature = (ctx) => {
       grab.update(t.dt);
       for (const m of motions) m.update(t.dt);
       fade.update(t.dt, camera.position, lio.position);
-      if (riding) { gives.update(); swing(t.dt); return; }
+      if (riding) { gives.update(cut()); swing(t.dt); return; }
       look.update(t.dt);
       // Läuft auch mit, wenn gerade eine Szene die Kamera führt, damit die Rückfahrt am richtigen Ort endet.
       followed = lifted(follow.update(t.dt, stage.active, lio.position), camera.aspect);
       dialog.update(t.dt);
       for (const s of scenes) s.update(t.dt);
-      gives.update(player.joined);
       gallery.update(t.dt);
       compare.update();
       opening?.update(t.dt);
@@ -85,6 +87,7 @@ const director: Feature = (ctx) => {
       camera.position.copy(shot.position);
       camera.lookAt(shot.target);
       applyFov(camera, shot.fov);
+      gives.update(cut()); // nach allem, was Figuren bewegt, und mit der Kamera dieses Bildes
       swing(t.dt); // vor `opening.draw` und den Effekten, alle sehen dieselbe Kamera
       camera.userData.shot = desk.owner;
       view.blur = shot.blur;
