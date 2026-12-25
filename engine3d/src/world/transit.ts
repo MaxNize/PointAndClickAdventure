@@ -53,7 +53,7 @@ function looseView(camera: PerspectiveCamera, base: CameraGoal): CameraGoal | un
 }
 
 export function createTransit({ host, stage, actors, camera, view, events, ready }: TransitDeps): DoorRide {
-  let run: { from: string; to: string; door: string; route: Route; loose: CameraGoal | undefined; t: number; speed: number; passed: boolean; release(): void } | undefined;
+  let run: { from: string; to: string; door: string; route: Route; loose: CameraGoal | undefined; t: number; /** Es wurde geklickt, die Fahrt läuft doppelt so schnell. */ fast: boolean; passed: boolean; release(): void } | undefined;
   let wait: { from: string; to: string; speed: number; walk(dtSec: number): void; release(): void } | undefined;
   const player = actors.view(PLAYER)!;
 
@@ -86,6 +86,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
 
   /** Es geht schon weiter, und der Raum dahinter lädt noch: Die Fahrt endet, und die Figur steht, wo sie hinführte. Der Kern nennt bereits den Platz im übernächsten Raum. */
   const land = () => {
+    run!.route.check(run!.t, Infinity); // Ihr Ziel steht erst fest, wenn der Weg gefunden ist.
     const { plan } = run!.route, { position, direction } = plan.walker(plan.duration);
     finish();
     player.place({ position, yaw: yawTo(direction.x, direction.z) }, { snap: true });
@@ -109,11 +110,13 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       hall: stage.room(door.back).frame, posts: [old, next].flatMap(gripsIn),
     }, [old, next], actors, state.cutscenes);
     run?.release();
-    run = { from, to, door: door.asset, route, loose, t: 0, speed: speed > 1 ? hurried(route.plan) : 1, passed: false, release };
+    run = { from, to, door: door.asset, route, loose, t: 0, fast: speed > 1, passed: false, release };
     view.snap(lifted(standardGoal(next.frame, next.view, at), camera.aspect));
     player.lookAt(undefined);
     events.emit("transit", { phase: "start", from, to });
   };
+  /** Zeit der Fahrt nach diesem Bild */
+  const ahead = ({ t, fast, route }: NonNullable<typeof run>, dt: number) => t + dt * (fast ? hurried(route.plan) : 1);
   const go = () => { const { from, to, speed, release } = wait!; wait = undefined; ride(from, to, speed, release); };
 
   return {
@@ -128,14 +131,14 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       if (run) land(); // Sonst führten Fahrt und Warten dieselbe Figur.
       wait = { from, to, speed: 1, release, walk: walkTo(player, approach(stage.room(from), door.asset, player.root.position)) };
     },
-    hurry() { if (run) run.speed = hurried(run.route.plan); if (wait) wait.speed = 2; },
+    hurry() { if (run) run.fast = true; if (wait) wait.speed = 2; },
     update(dt) {
       if (wait) { if (ready(wait.to)) go(); else wait.walk(dt * wait.speed); }
       if (!run) return;
-      run.route.check(run.t);
-      const { from, to, door, route: { plan } } = run;
-      run.t += dt * run.speed;
-      const { t } = run, { position, direction, moving } = plan.walker(t);
+      const { from, to, door, route } = run, t = ahead(run, dt);
+      route.check(run.t, t);
+      run.t = t;
+      const { plan } = route, { position, direction, moving } = plan.walker(t);
       player.place({ position, yaw: yawTo(direction.x, direction.z), moving });
       player.setActivity(moving ? "walk" : "idle");
       stage.setDoor(door, plan.door(t));

@@ -1,6 +1,7 @@
 // Türfahrt, die an der `einfahrt` eines Raums endet: Dort zeigt sich der Raum zum ersten Mal ganz, also nimmt sich die Kamera Zeit.
 // Hinter der Tür fährt sie genau denselben Weg, nur langsamer, wenn ihr Blick sonst zu schnell drehte. Die Spielfigur geht wie immer.
 // Müsste sie fast umkehren, zöge dabei sekundenlang nur Wand vorbei: Dann rollt sie aus und schneidet.
+import type { Vector3 } from "three";
 import { calmArrival, swing } from "./rideCut.ts";
 import type { TransitPlan } from "./transitPath.ts";
 
@@ -11,10 +12,10 @@ export const MOST = 2.5;
 /** In dieser Zeit (s) hinter der Tür wird sie langsamer. Der Blick dreht dann noch kaum. */
 const EASE = 0.5;
 
-export function calmExit(plan: TransitPlan): TransitPlan {
-  const { outDoor, duration, leaves } = plan, rest = duration - outDoor, rate = CALM_LOOK / swing(plan);
+export function calmExit(plan: TransitPlan, figures: readonly Vector3[] = []): TransitPlan {
+  const { outDoor, duration, leaves, ahead } = plan, rest = duration - outDoor, rate = CALM_LOOK / swing(plan);
   if (rate >= 1) return plan;
-  if (rate < rest / (rest + MOST)) return calmArrival(plan);
+  if (rate < rest / (rest + MOST)) return calmArrival(plan, figures);
   /** Weiche Rampe von 0 auf Steigung 1 */
   const ramp = (x: number) => (x < 1 ? x ** 3 - x ** 4 / 2 : x - 0.5);
   /** Zeit im Plan nach `t` Sekunden Fahrt */
@@ -26,8 +27,9 @@ export function calmExit(plan: TransitPlan): TransitPlan {
     ...plan, duration: end, extra: end - duration, leaves: goes,
     camera: (t) => plan.camera(planned(t)),
     door: (t) => plan.door(planned(t)),
-    // An ihren Platz tritt sie erst, wenn die Kamera vorbei ist, dann im gewohnten Schritt.
-    walker: (t) => plan.walker(t < goes ? Math.min(t, leaves) : leaves + t - goes),
+    // An ihren Platz tritt sie erst, wenn die Kamera vorbei ist, dann im gewohnten Schritt. Geht sie voraus, wird sie mit der Kamera langsamer:
+    // Sonst kreuzte sie deren Weg zu einer Zeit, mit der er nicht gerechnet ist.
+    walker: (t) => plan.walker(ahead ? planned(t) : t < goes ? Math.min(t, leaves) : leaves + t - goes),
   };
 }
 /** Tempo nach einem Klick: Von Anfang an beschleunigt, dauert jede Fahrt halb so lange wie eine ohne `extra`. */
