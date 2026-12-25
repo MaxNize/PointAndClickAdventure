@@ -98,6 +98,11 @@ Schrift: Serifenschrift aus dem System (`Georgia, "Times New Roman", serif`), ke
 - Eine leichte Vignette (Schwarz, außen 25 % Deckkraft) schließt das Bild ab.
 - Beschriftungen (Gläser, Tafel, Schilder) in Kupfer oder Gold. Laut Asset-Vertrag sind `<text>`-Elemente verboten: Schrift als Pfad zeichnen oder weglassen.
 
+## Farbwelten der Kapitel
+
+- Raum und Licht nehmen die Farbe des laufenden Kapitels an: Nigredo, Albedo, Citrinitas, Rubedo ([Kapitelnamen](../story/game/kapitel.md#grundsätze)). Immer nur die Farbe des laufenden Kapitels. *(Benedict, 2026-12-25)*
+- Figuren bleiben dunkle Silhouetten mit feinem Lichtrand. Leuchtfarben werden nie mitgefärbt. *(Benedict, 2026-12-25)*
+
 ## Figuren
 
 - Vollständig dunkle Silhouette in `#140e10`. Gesicht, Augen und Kleidungsdetails sind nicht zu sehen.
