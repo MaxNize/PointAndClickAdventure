@@ -13,7 +13,8 @@ export type ContentFileKind =
   | "itemWorld"
   | "itemIcon"
   | "prop"
-  | "propSvg";
+  | "propSvg"
+  | "recipe";
 
 export type ClassifiedPath =
   /**
@@ -21,7 +22,7 @@ export type ClassifiedPath =
    * Bei Props die Kategorie, ungeprüft: Das ID-Format prüft der Loader (`prop.category-invalid`, FA-E-25).
    */
   | { kind: ContentFileKind; id: string; folder?: string }
-  /** im Vertrag vorgesehen, aber noch ohne Schema (Rezepte, Lösungsweg, Zustände) */
+  /** im Vertrag vorgesehen, aber noch ohne Schema (Lösungsweg, Zustände) */
   | { kind: "later" }
   | { kind: "unknown" };
 
@@ -49,7 +50,7 @@ const RULES: ReadonlyArray<[RegExp, ContentFileKind | "later"]> = [
   [new RegExp(`^${ITEM}/icon\\.svg$`), "itemIcon"],
   [new RegExp(`^${PROP}/prop\\.json$`), "prop"],
   [new RegExp(`^${PROP}/prop\\.svg$`), "propSvg"],
-  [/^content\/recipes\/[^/]+\.json$/, "later"],
+  [new RegExp(`^content/recipes/${SEG}\\.json$`), "recipe"],
   [/^content\/walkthrough\.json$/, "later"],
   [/^content\/states\/(manual\/)?[^/]+\.json$/, "later"],
 ];

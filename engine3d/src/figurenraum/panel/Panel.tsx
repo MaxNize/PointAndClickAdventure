@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import type { LookId, RoomId, View } from "../address.ts";
 import type { Delivery } from "../lieferung.ts";
-import { chooseFigure, chooseOther, type Entry } from "../roster.ts";
+import { bodyFor, chooseFigure, chooseOther, type Entry } from "../roster.ts";
 import type { Show } from "../show.ts";
 import { Choice } from "./Choice.tsx";
 import { Clips } from "./Clips.tsx";
@@ -24,7 +24,7 @@ type Props = {
 const Options = ({ entries }: { entries: readonly Entry[] }) => <>{entries.map((e) => <option key={e.key} value={e.key}>{e.name}</option>)}</>;
 
 export function Panel({ entries, view, show, deliveries, busy, change, onFiles }: Props) {
-  const shown = chooseFigure(entries, view.figure), other = chooseOther(entries, view.other, shown.key), staged = show?.hero.body.staged ?? true;
+  const shown = chooseFigure(entries, view.figure), other = chooseOther(entries, view.other, shown.key), staged = show ? bodyFor(show, shown.key).staged : true;
   return (
     <aside className="panel">
       <section>
@@ -33,7 +33,7 @@ export function Panel({ entries, view, show, deliveries, busy, change, onFiles }
         {show && <Versions entry={shown} loaded={show.versions(shown.key)} view={view} change={change} />}
         <Deliveries deliveries={deliveries} busy={busy} onFiles={onFiles} />
       </section>
-      {show && <Clips show={show} view={view} change={change} />}
+      {show && <Clips show={show} figure={shown.key} view={view} change={change} />}
       <section>
         <h2>Licht</h2>
         <Choice label="Licht" value={view.room} options={ROOM_NAMES} onPick={(room) => change({ room, at: undefined })} />

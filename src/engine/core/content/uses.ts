@@ -4,10 +4,10 @@ import type { Condition, Effect } from "../schema/index.ts";
 export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop";
 
 /**
- * Wie ein Verweis einen Gegenstand verwendet (Inhaltsgraph, FA-DEV-12). Setzend: `addItem`, `pickUp` und die
- * Platzierung in `room.items` (`placed`). Lesend: alle anderen.
+ * Wie ein Verweis einen Gegenstand verwendet (Inhaltsgraph, FA-DEV-12). Setzend: `addItem`, `pickUp`, die
+ * Platzierung in `room.items` (`placed`) und das Ergebnis eines Rezepts (`craft`). Lesend: alle anderen.
  */
-export type ItemUse = "addItem" | "pickUp" | "placed" | "removeItem" | "hasItem" | "useItem" | "give" | "combine";
+export type ItemUse = "addItem" | "pickUp" | "placed" | "removeItem" | "hasItem" | "useItem" | "give" | "combine" | "craft";
 
 /** Fundstelle eines Flags: Datei und Ort darin. */
 export type FlagSite = { flag: string; file: string; where: string };

@@ -2,9 +2,9 @@
 // auch, wenn der Unterarm vor dem Tuch steht: Dort kommt er unter dem Saum hervor und schneidet nichts.
 import { Matrix4, Triangle, Vector3 } from "three";
 import type { Source, SourcePart } from "../import/read.ts";
-import type { Surface } from "./shape.ts";
+import type { FreshPart, Surface } from "./shape.ts";
 import { joint, SIDES, type Side } from "./limbs.ts";
-import { createSleeve, outsideOf } from "./touch.ts";
+import { createSleeve, hitsOn, outsideOf } from "./touch.ts";
 import type { Skin } from "./weights.ts";
 
 export type Pierced = { /** So weit liegt der ärgste Punkt vor dem Tuch, in Metern */ depth: number; /** Punkte, die mehr als 2 mm davor liegen */ count: number; /** Länge des Saums gegen die Ruhe */ hem: number; /** So hoch steht das Tuch einer Seite über der höchsten Stelle ihres Arms, in Metern */ above: number };
@@ -38,5 +38,24 @@ export function createPierce(source: Pick<Source, "bones" | "inverses">, sleeve:
   return () => {
     const cloth = sheet.pose(), sleeves = read(), far = outsideOf(cloth, sheet.faces, sleeves, at("chest").lerp(at("neck"), 0.5)).map(({ p }) => farFrom(cloth, sheet.faces, p));
     return { depth: Math.max(0, ...far), count: far.filter((d) => d > SEEN).length, hem: sheet.hem(cloth), above: Math.max(...SIDES.map((s) => sheet.top(cloth, s) - Math.max(...Object.values(sleeves.arms[s]).map((p) => p.y)))) };
+  };
+}
+
+/** Schnitte je Strähne von der Wurzel zur Spitze, je Schnitt seine Punkte. Die zweite UV sagt, wo ein Punkt sitzt und zu welcher Strähne er gehört */
+function cutsOf({ second }: Pick<FreshPart, "second">): number[][][] {
+  const all = new Map<number, Map<number, number[]>>();
+  for (let i = 0; i < second!.length / 2; i++) { const t = second![i * 2]!, id = second![i * 2 + 1]!, one = all.get(id) ?? all.set(id, new Map()).get(id)!; (one.get(t) ?? one.set(t, []).get(t)!).push(i); }
+  return [...all.values()].map((one) => [...one].sort(([a], [b]) => a - b).map(([, points]) => points));
+}
+/** Zählt Strähnen, die in der jetzigen Haltung durch das Tuch gehen und mit der Spitze darunter stecken. `below`: Höhe in der Bindehaltung, ab der das Haar über dem Tuch hängt */
+export function createStrandPierce(source: Pick<Source, "bones" | "inverses">, hair: FreshPart, surface: Surface, skin: Skin, below: number): () => number {
+  const sheet = createSheet(source, surface, skin), strands = cutsOf(hair).map((cuts) => cuts.filter((points) => hair.position[points[0]! * 3 + 1]! < below)).filter((cuts) => cuts.length > 1), v = new Vector3();
+  return () => {
+    const cloth = sheet.pose(), place = source.bones.map((b, i) => new Matrix4().multiplyMatrices(b.matrixWorld, source.inverses[i]!));
+    const at = (i: number, out: Vector3) => { for (let k = 0; k < 4; k++) { const w = hair.weight[i * 4 + k]!; if (w) out.addScaledVector(v.fromArray(hair.position, i * 3).applyMatrix4(place[hair.joint[i * 4 + k]!]!), w); } return out; };
+    return strands.filter((cuts) => {
+      const line = cuts.map((points) => points.reduce((sum, i) => at(i, sum), new Vector3()).divideScalar(points.length));
+      return line.slice(1).reduce((n, p, k) => n + hitsOn(cloth, sheet.faces, line[k]!, p).length, 0) % 2 === 1;
+    }).length;
   };
 }

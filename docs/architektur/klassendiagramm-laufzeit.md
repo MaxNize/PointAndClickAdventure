@@ -89,6 +89,7 @@ classDiagram
         roomEntered
         flagChanged
         inventoryChanged
+        crafted: recipe, item (FA-G-01)
         partVisibilityChanged
         say: SpeechLine
         sayEnded, gameEnded
@@ -99,9 +100,9 @@ classDiagram
     }
     class Command {
         <<Zod>>
-        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, save, load
+        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, craft, save, load
         point: Point, bei interact target und verb, bei exit target, bei choose option
-        useItem item und target, combine a ≠ b, inspect item
+        useItem item und target, combine a ≠ b, inspect item, craft recipe
     }
     class InventoryCommands {
         <<Modul core/interaction/items>>

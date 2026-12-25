@@ -2,6 +2,8 @@
 
 Spielbare Demo eines Raums mit der Alchemistin (Vita) als Spielfigur. Aus ihr erzeugt der [Export](../../figuren/_export/README.md#raum-lehrsaal-der-alchemie) den Raum `content/rooms/lehrsaal/`.
 
+In 3D gibt es den Lehrsaal als grauen Raum mit der ersten Vorlesung: [`engine3d/kapitel1/`](../../../../engine3d/kapitel1/content/game.json), Start in `engine3d/` mit `npm run spiel -- kapitel1`. Fenster, Tafel, Regal, Kessel, Athanor und Tür kommen von hier, das Rätsel dieser Demo nicht.
+
 ## Schnellstart
 
 `index.html` ist komplett eigenständig (alle Grafiken als SVG, CSS und JavaScript in einer Datei). Im Browser öffnen genügt. In VS Code: Rechtsklick auf `index.html`, **Open With…**, **Integrated Browser** (siehe [Figuren](../../figuren/README.md#vorschau-ansehen)).

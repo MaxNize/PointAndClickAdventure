@@ -3,10 +3,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/** `content`: Inhalt für den Spielkern, `world`: 3D-Daten der Räume, `extras`: eigener Code des Spiels (src/world/gameExtras.ts), z. B. seine Eröffnung. Ohne ihn besteht ein Spiel nur aus Daten. `blocks`: eigene Bausteine der Szenen, reine Daten für die Prüfung (src/world/blockSpec.ts). */
+/** `content`: Inhalt für den Spielkern, `world`: 3D-Daten der Räume, `extras`: eigener Code des Spiels (src/world/gameExtras.ts), z. B. seine Eröffnung. Ohne ihn besteht ein Spiel nur aus Daten. `blocks`: eigene Bausteine der Szenen, reine Daten für die Prüfung (src/world/blockSpec.ts). `draft`: vorläufig, läuft nur im Entwicklungs-Server. Ein Build davon bricht ab (`refuseDraft`). */
 export const GAMES = {
   demo: { content: "content3d", world: "world3d", title: "Das Kabinett der Kunststücke", extras: "src/demo/index.ts" },
   hauptspiel: { content: "hauptspiel/content", world: "hauptspiel/world3d", title: "Prolog", extras: "src/hauptspiel/index.ts", blocks: "src/hauptspiel/blocks.ts" },
+  kapitel1: { content: "kapitel1/content", world: "kapitel1/world3d", title: "Kapitel 1", draft: true },
 };
 
 export function gameNamed(id) {
@@ -19,6 +20,11 @@ export function gameOf(env) {
   const game = gameNamed(env.GAME || "demo");
   const { extras, blocks, ...data } = { ...game, content: env.CONTENT_DIR || game.content, world: env.WORLD_DIR || game.world };
   return extras && data.content === game.content && data.world === game.world ? { ...data, extras, ...(blocks && { blocks }) } : data;
+}
+
+/** Ein vorläufiges Spiel kommt nie in eine ausgelieferte Seite. Ruft vite.config.ts vor jedem Build. */
+export function refuseDraft({ id, draft }) {
+  if (draft) throw new Error(`game.draft: „${id}“ ist vorläufig und wird nicht gebaut. Zum Spielen: npm run spiel -- ${id}`);
 }
 
 const exists = (root, { content, world }) => [content, world].some((dir) => fs.existsSync(path.join(root, dir)));

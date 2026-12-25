@@ -12,7 +12,7 @@ Der Code ist funktionales TypeScript. Bis auf die Error-Boundary `RoomBoundary` 
 | durchgezogene Raute | enthält |
 | gestrichelter Pfeil „per ID“ | Verweis über einen ID-String, meist über Dateigrenzen hinweg |
 
-Das Diagramm zeigt nur, was im Code steht. Ein Schema für Rezepte gibt es noch nicht. Die 14 einfachen Effekt-Typen (`say`, `setFlag`, `walkTo` usw.) stehen zusammengefasst als `Effect`. Das Format der Dateien regelt der [Asset-Vertrag](asset-vertrag/README.md).
+Das Diagramm zeigt nur, was im Code steht. Die 14 einfachen Effekt-Typen (`say`, `setFlag`, `walkTo` usw.) stehen zusammengefasst als `Effect`. Das Format der Dateien regelt der [Asset-Vertrag](asset-vertrag/README.md).
 
 `loadContent` in `src/engine/core/content/load.ts` baut aus den Dateien unter `content/` den `ContentIndex`.
 
@@ -157,7 +157,7 @@ classDiagram
     ContentIndex "1" *-- "*" Cutscene : cutscenes
     ContentIndex "1" *-- "*" PropEntry : props
     PropEntry *-- Prop : def, svg, category
-
+    ContentIndex "1" *-- "*" Recipe : recipes, je mit file
     RoomEntry *-- Room : def
     Room *-- "*" Hotspot : hotspots
     Room *-- "*" CharacterPlacement : characters
@@ -169,7 +169,6 @@ classDiagram
     CharacterEntry *-- Character : def
     CharacterEntry *-- "*" Animation : animations
     Animation *-- "*" Keyframe : tracks je Ansicht
-
     ItemEntry *-- Item : def
     Item *-- "*" Effect : combine
     Item ..> ItemEntry : combine-Schlüssel per ID
@@ -190,10 +189,12 @@ classDiagram
     Hotspot ..> RoomEntry : exit.room per ID
     CharacterPlacement ..> CharacterEntry : per ID
     ItemPlacement ..> ItemEntry : per ID
+    Recipe ..> ItemEntry : result per ID
     PropPlacement ..> PropEntry : per ID
     Effect ..> Dialog : startDialog per ID
     Effect ..> Cutscene : startCutscene per ID
     <<type>> PropEntry
     <<Zod>> Prop
+    <<Zod>> Recipe
     <<Zod>> PropPlacement
 ```

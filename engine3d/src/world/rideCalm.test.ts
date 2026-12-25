@@ -13,7 +13,7 @@ import type { TransitPlan } from "./transitPath.ts";
 const STEP = 1 / 60, MIN_FIGURE = 0.6;
 /** Dauer einer Fahrt, die sich keine Zeit nimmt (transitPath.ts), s */
 const PLAIN = 6.35;
-const DOORS = (["demo", "hauptspiel"] as const).flatMap((name) => {
+const DOORS = (["demo", "hauptspiel", "kapitel1"] as const).flatMap((name) => {
   const game = loadGame(GAMES[name]!);
   return [...game.worlds.values()].flatMap((room) => Object.keys(room.doors).map((hotspot) => {
     const { exit, walkTo } = game.content.rooms.get(room.id)!.def.hotspots![hotspot]!;

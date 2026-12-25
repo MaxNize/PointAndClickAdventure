@@ -1,5 +1,5 @@
-// content/items/<gegenstand-id>/item.json (Asset-Vertrag: Gegenstand, FA-G-11). Rezepte folgen nach der Entscheidung
-// zur Alchemie-Mechanik. Typ und Höchstmenge zusammen sowie doppelte Kombinationen prüft der Validator, nicht dieses
+// content/items/<gegenstand-id>/item.json (Asset-Vertrag: Gegenstand, FA-G-11). Rezepte haben ihr
+// eigenes Schema (recipe.ts). Typ und Höchstmenge zusammen sowie doppelte Kombinationen prüft der Validator, nicht dieses
 // Schema, damit die Fehler ihren eigenen Code tragen (item.quest-max-missing, item.alchemie-max-forbidden).
 import { z } from "zod";
 import { id, schemaVersion, text } from "./common.ts";

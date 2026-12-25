@@ -134,6 +134,72 @@
         -0.04
       ],
       "only": "hair"
+    },
+    {
+      "from": "umhang_0_0",
+      "to": "umhang_1_0",
+      "radius": 0.048,
+      "offset": [
+        0.115,
+        0.032,
+        0.018
+      ],
+      "only": "hair"
+    },
+    {
+      "from": "umhang_5_0",
+      "to": "umhang_4_0",
+      "radius": 0.048,
+      "offset": [
+        -0.115,
+        0.032,
+        0.018
+      ],
+      "only": "hair"
+    },
+    {
+      "from": "umhang_1_0",
+      "to": "umhang_2_0",
+      "radius": 0.064,
+      "offset": [
+        0.032,
+        -0.083,
+        0
+      ],
+      "only": "hair"
+    },
+    {
+      "from": "umhang_4_0",
+      "to": "umhang_3_0",
+      "radius": 0.064,
+      "offset": [
+        -0.032,
+        -0.083,
+        0
+      ],
+      "only": "hair"
+    },
+    {
+      "from": "umhang_1_0",
+      "to": "umhang_2_0",
+      "radius": 0.038,
+      "offset": [
+        0.039,
+        -0.112,
+        -0.036
+      ],
+      "only": "hair"
+    },
+    {
+      "from": "umhang_4_0",
+      "to": "umhang_3_0",
+      "radius": 0.038,
+      "offset": [
+        -0.039,
+        -0.112,
+        -0.036
+      ],
+      "only": "hair"
     }
   ],
   "acquaintance": {

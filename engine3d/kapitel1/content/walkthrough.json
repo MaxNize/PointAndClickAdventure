@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    { "do": "interact", "target": "hotspot-bank", "verb": "look" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "interact", "target": "audacia-ferrum-neue-freundin", "verb": "talk" },
+    { "do": "choose", "option": "kennen" },
+    { "do": "choose", "option": "weiter" },
+    { "do": "interact", "target": "hotspot-platz", "verb": "use" },
+    { "do": "interact", "target": "hotspot-laeden", "verb": "use" },
+    { "do": "interact", "target": "hotspot-leuchtstein", "verb": "look" },
+    { "do": "interact", "target": "hotspot-laeden", "verb": "use" },
+    { "do": "exit", "target": "hotspot-tuer-gang" }
+  ]
+}

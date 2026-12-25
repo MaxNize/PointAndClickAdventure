@@ -1,7 +1,7 @@
 // Änderungen an Flags und Inventar (FA-E-17, Engine-Konzept: Befehle und Ereignisse). Der eine Punkt, an dem Flags
 // und Inventar zur Laufzeit wechseln: Effekte, DEV-Testzugang und Laufzeit gehen alle hierüber. Jede echte Änderung
 // läuft durch `around`. Dort docken Folgen an, die den Zustand vorher und nachher vergleichen (z. B. Raumteile, FA-E-23).
-// Jeder Erhalt eines Gegenstands (`addItem`, `pickUp`, später `craft`) läuft über `addItem`. Dort gilt die Höchstmenge
+// Jeder Erhalt eines Gegenstands (`addItem`, `pickUp`, `craft`) läuft über `addItem`. Dort gilt die Höchstmenge
 // der Questgegenstände (FA-G-07).
 import type { EngineEvents, EventBus } from "../runtime/events.ts";
 import type { WorldState } from "./conditions.ts";

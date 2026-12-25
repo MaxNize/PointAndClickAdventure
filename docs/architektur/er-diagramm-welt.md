@@ -8,8 +8,8 @@ Anders als die Klassendiagramme zeigen sie das **Zielmodell** aus dem [Asset-Ver
 
 | Stand | Entitäten |
 |---|---|
-| Zod-Schema in `src/engine/core/schema` | `GAME`, `ROOM` mit allem, was `room.json` enthält, `CHARACTER`, `ANIMATION`, `DIALOG` mit Knoten, Zeilen und Optionen, `CUTSCENE`, `EFFECT`, `CONDITION`, `ITEM`, `ITEM_COMBINATION`, `PROP`, `PROP_PLACEMENT` |
-| nur Vertragsentwurf, noch ohne Schema | `RECIPE` ([Gegenstand](asset-vertrag/gegenstand.md)), `WALKTHROUGH_STEP`, `STATE`, `INVENTORY_ENTRY` ([Lösungsweg und Zustand](asset-vertrag/ablauf.md)) |
+| Zod-Schema in `src/engine/core/schema` | `GAME`, `ROOM` mit allem, was `room.json` enthält, `CHARACTER`, `ANIMATION`, `DIALOG` mit Knoten, Zeilen und Optionen, `CUTSCENE`, `EFFECT`, `CONDITION`, `ITEM`, `ITEM_COMBINATION`, `RECIPE`, `PROP`, `PROP_PLACEMENT` |
+| nur Vertragsentwurf, noch ohne Schema | `WALKTHROUGH_STEP`, `STATE`, `INVENTORY_ENTRY` ([Lösungsweg und Zustand](asset-vertrag/ablauf.md)) |
 | ohne eigene Datei | `FLAG` |
 
 ## Lesart
@@ -113,8 +113,11 @@ erDiagram
     }
     RECIPE {
         id id PK
+        string name
         id result UK, FK "nur alchemie"
         string unlockedBy FK "Flag"
+        string summary "Wirkung"
+        int page UK "Seite im Buch"
     }
 
     GAME |o..|| ROOM : "startRoom"

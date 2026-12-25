@@ -5,10 +5,10 @@ import type { SourcePart } from "../kit/import/read.ts";
 /** Dreiecke je Teil in `normal`. Zuerst verteilt, dann gebaut: Haar trägt die Figur und bekommt ein Drittel. */
 const SHARE: Readonly<Record<string, number>> = {
   haar: 28_100, kranz: 4000,
-  gesicht: 5000, mund: 1200, auge: 800, iris: 1000, strich: 700, lidfalte: 180, braue: 180, glanz: 160,
+  gesicht: 5000, mund: 1200, auge: 800, iris: 1100, strich: 1000, lidfalte: 180, braue: 180, glanz: 160,
   haut: 8000, hemd: 7400, mieder: 5200, cape: 6600, futter: 900, borte: 2300, capesaum: 1484,
   rock: 6600, rockfutter: 1300, saum: 2200, schaerpe: 1800,
-  strumpf: 2200, bund: 1100, stiefel: 4600, sohle: 1000, knoepfe: 900,
+  strumpf: 2200, bund: 1100, stiefel: 4600, sohle: 700, knoepfe: 900,
   knopf: 800, plakettenrand: 400, plakette: 200, schleife: 2300, silber: 1100,
 };
 /** In `fein` gibt es nur eine Grenze: Die Hände kommen aus einem sehr dichten Feld. */

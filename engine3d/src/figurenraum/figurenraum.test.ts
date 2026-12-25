@@ -9,7 +9,7 @@ import { cameraStand, FOV } from "./camera.ts";
 import { createClock, FRAME } from "./clock.ts";
 import { createHero } from "./hero.ts";
 import type { Delivery } from "./lieferung.ts";
-import { chooseClip, chooseFigure, chooseOther, clipName, stockEntries, versionsOf, wasDelivered, withDeliveries } from "./roster.ts";
+import { bodyFor, chooseClip, chooseFigure, chooseOther, clipName, stockEntries, versionsOf, wasDelivered, withDeliveries } from "./roster.ts";
 import { createSharpness } from "./sharpness.ts";
 import { createWalker } from "./walker.ts";
 
@@ -150,4 +150,11 @@ test("FA-DEV-27: Nur bei langsamer Grafik und nur in Bewegung wird gespart, der 
   assert.deepEqual(run(true, 1 / 12), [false, true]);
   assert.deepEqual(run(true, 1 / 60), [true, true]);
   assert.deepEqual(run(false, 1 / 12), [true, true]);
+});
+
+test("FA-DEV-27: Direkt nach dem Wechsel gelten schon die Bewegungen der neuen Figur, nicht die der vorigen", () => {
+  const regina = { clips: ["idle", "lampe-loeschen"] }, lio = { clips: ["idle"] };
+  const show = { versions: (key: string) => (key === "lio" ? { normal: lio } : undefined), hero: { body: regina } };
+  assert.equal(bodyFor(show, "lio"), lio);
+  assert.equal(bodyFor(show, "laedt-nicht"), regina, "Lädt die gewählte nicht, steht die vorige im Bild");
 });

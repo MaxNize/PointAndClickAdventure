@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "id": "vorlesung-ende",
+  "steps": [ { "type": "wait", "ms": 900 }, { "type": "say", "text": "Drei Rezepte. Und zwei Namen." }, { "type": "wait", "ms": 5600 }, { "type": "endGame" } ]
+}
