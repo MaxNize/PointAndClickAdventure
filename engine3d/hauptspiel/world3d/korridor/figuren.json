@@ -1,6 +1,15 @@
 {
   "schemaVersion": 1,
   "actors": {
-    "domus-lignum-hausmeister": { "clips": [ { "for": "idle", "clip": "wischen-ruhig", "when": { "not": { "flag": "tag.abend" } } } ] }
+    "domus-lignum-hausmeister": {
+      "clips": [
+        {
+          "for": "idle",
+          "clip": "wischen",
+          "when": { "all": [ { "flag": "szene.korridor-ankunft.wischt" }, { "not": { "flag": "szene.korridor-ankunft.gewischt" } } ] }
+        },
+        { "for": "idle", "clip": "wischen-ruhig", "when": { "not": { "flag": "tag.abend" } } }
+      ]
+    }
   }
 }
