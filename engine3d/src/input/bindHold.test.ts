@@ -5,6 +5,7 @@ import type { ContentIndex } from "@engine/core/content/load.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { bindHold, CLICK_MS, type HoldUse } from "./bindHold.ts";
+import { createDismissed } from "./dismissed.ts";
 import type { HoldLook } from "./hold.ts";
 import { endSpeech, sequenceHold } from "./sequence.ts";
 
@@ -46,7 +47,8 @@ function game(t: TestContext, cutscene?: string) {
   const host = createRuntimeHost(createRuntime(content(), { room: "r", spawn: "start" })), { runtime } = host, sent: unknown[] = [];
   if (cutscene) runtime.runEffects([{ type: "startCutscene", cutscene }]);
   host.onCommand((c) => sent.push(c));
-  return { ...screen(t, sequenceHold(host)), host, runtime, sent };
+  const ctx = { host, stage: { worlds: new Map() } }; // ohne Szene, mit ihr: sequence.test.ts
+  return { ...screen(t, sequenceHold(ctx, createDismissed())), host, runtime, sent };
 }
 const LINE = { type: "skip", line: true }, SKIP = { type: "skip" };
 
@@ -96,6 +98,20 @@ test("FA-E-20: Fokus weg, Finger abgebrochen oder außerhalb losgelassen gilt al
   assert.deepEqual([g.sent, g.arrived], [[], []]);
 });
 
+test("FA-E-20: Geht ein Loslassen verloren, löst der nächste Druck den alten ab, und nach der Sequenz ist nichts blockiert", (t) => {
+  const g = game(t, "szene");
+  g.key("keydown", " "); g.wait(0.5);
+  g.click();
+  assert.deepEqual([g.sent, g.arrived], [[LINE], []], "Klick nach verlorener Taste");
+  g.key("keydown", " "); g.wait(0.5);
+  g.key("keydown", " "); g.wait(0.9);
+  assert.equal(g.sent.length, 1, "die Sekunde beginnt neu");
+  g.wait(0.2);
+  assert.deepEqual(g.sent, [LINE, SKIP], "dieselbe Taste noch einmal gehalten");
+  g.fire("contextmenu"); g.key("keydown", " "); g.key("keyup", " ");
+  assert.deepEqual(g.arrived, ["contextmenu", "keydown", "keyup"], "Rechtsklick und Taste gehören wieder dem Spiel");
+});
+
 test("FA-E-20: Wer beim Halten den Blick dreht, überspringt nichts. Ein leichtes Zittern stört nicht", (t) => {
   for (const [far, sent] of [[60, []], [8, [SKIP]]] as const) {
     const g = game(t, "szene");
@@ -143,6 +159,9 @@ test("FA-E-40: In der Eröffnung zählt jede Taste gleich, auch Esc, nur Ton und
   assert.deepEqual([skips, g.look()?.text, g.arrived], [0, 1, []]);
   g.key("keydown", "m"); g.key("keydown", "r", { ctrlKey: true }); g.key("keydown", "Shift");
   assert.equal(g.arrived.length, 3);
+  for (let i = 1; i <= 12; i++) assert.equal(g.key("keydown", `F${i}`).defaultPrevented, false, `F${i} gehört dem Browser`);
+  g.wait(1.1);
+  assert.deepEqual([skips, g.arrived.splice(3).length], [0, 12]);
   g.key("keydown", "Escape"); g.wait(1.1);
   assert.equal(skips, 1);
   g.off(); g.key("keydown", "Escape", { repeat: true }); g.key("keyup", "Escape");

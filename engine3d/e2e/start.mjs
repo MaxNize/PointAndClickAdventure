@@ -17,6 +17,9 @@ const { holdToSkip } = await import("./hold.mjs"), { CONTENT_DIR, ROOT, WORLD_DI
 const VERBS = { look: "look", use: "use", talk: "talk", take: "take", open: "open" }, STEP_MS = 60_000;
 const { steps } = JSON.parse(fs.readFileSync(path.resolve(ROOT, CONTENT_DIR, "walkthrough.json"), "utf8"));
 
+/** So viele Sequenzen überstanden einen kurzen Klick. */
+let tapped = 0;
+
 function hands(page) {
   const state = () => page.evaluate(() => window.__spiel.state());
   const pointOf = async (target) => {
@@ -38,16 +41,25 @@ function hands(page) {
     choose: (s) => page.locator(`[data-option="${s.option}"]`).click({ timeout: 5000 }),
   };
   const calm = (s) => s.ended || s.dialog.length > 0 || !(s.busy || s.held || s.approaching || s.player.path.length);
-  /** Wartet, bis wieder etwas zu tun ist, und klickt Sprechtexte weg. Eine Sequenz übersteht den Klick, übersprungen wird sie durch Halten. */
+  const inCutscene = () => page.evaluate(() => window.__spiel.inCutscene());
+  /** Klickt einmal kurz. Spult das eine Sequenz vor, ist das ein Fehler: Übersprungen wird sie nur durch Halten. */
+  const tap = async (label) => {
+    if (!(await inCutscene())) return page.mouse.click(960, 1040);
+    await page.evaluate(() => { window.__vorgespult = undefined; window.__spiel.game.ctx.host.runtime.events.on("cutsceneEnded", (e) => { if (e.skipped) window.__vorgespult ??= e.cutscene; }); });
+    await page.mouse.click(960, 1040);
+    await page.waitForTimeout(100);
+    const jumped = await page.evaluate(() => window.__vorgespult);
+    if (jumped) throw new Error(`${label}: Ein kurzer Klick überspringt die ganze Sequenz „${jumped}“`);
+    tapped++;
+    if (await inCutscene()) await holdToSkip(page);
+  };
+  /** Wartet, bis wieder etwas zu tun ist, und klickt Sprechtexte weg. */
   const rest = async (label) => {
     for (const end = Date.now() + STEP_MS; ;) {
       const s = await state();
       if (calm(s)) return s;
       if (Date.now() > end) throw new Error(`${label}: kommt nicht zur Ruhe. Stand: ${JSON.stringify(s)}`);
-      if (s.speech && !s.held) {
-        await page.mouse.click(960, 1040);
-        if (await page.evaluate(() => window.__spiel.inCutscene())) await holdToSkip(page);
-      }
+      if (s.speech && !s.held) await tap(label);
       await page.waitForTimeout(60);
     }
   };
@@ -118,7 +130,7 @@ try {
   const { ended, core, rooms } = await play(page, shoot), light = checkLight(requests, litRoomsOf(ROOT, WORLD_DIR, rooms));
   const wrong = [...(ended ? [] : ["Das Ende ist nicht erreicht"]), ...core.map((c) => `Kern: ${c}`), ...errors, ...light.faults];
   for (const w of wrong) console.error(`FEHLER ${w}`);
-  console.log(`${wrong.length ? "ROT" : "ok"}: ${steps.length} Schritte, Räume ${rooms.join(", ")}, ${light.files.length} Lichtdateien`);
+  console.log(`${wrong.length ? "ROT" : "ok"}: ${steps.length} Schritte, Räume ${rooms.join(", ")}, ${light.files.length} Lichtdateien, ${tapped} Sequenzen überstehen einen kurzen Klick`);
   failed = wrong.length > 0;
 } catch (e) { console.error(`FEHLER ${e.message}`); failed = true; } finally { await browser.close(); await server.close(); }
 process.exitCode = failed ? 1 : 0;

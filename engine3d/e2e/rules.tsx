@@ -18,6 +18,7 @@ import { createRuntimeHost, type RuntimeHost } from "../src/app/runtimeHost.ts";
 import { bindInput } from "../src/input/bindInput.ts";
 import type { PickAt } from "../src/input/pick.ts";
 import { ItemActions3D } from "../src/ui/ItemActions3D.tsx";
+import { createDismissed } from "../src/input/dismissed.ts";
 import { SpeechBubble3D } from "../src/ui/SpeechBubble3D.tsx";
 import { useContextMenu3D } from "../src/ui/useContextMenu3D.ts";
 
@@ -74,7 +75,7 @@ function Original({ runtime }: { runtime: Runtime }) {
 
 function Ersatz({ host, pickAt }: { host: RuntimeHost; pickAt: PickAt }) {
   const box = useRef<HTMLDivElement>(null), canvas = useMemo(() => document.createElement("canvas"), []);
-  const menu = useContextMenu3D(host, pickAt), scene = useMemo(() => ({ headAt: () => ({ x: 400, y: 300 }), onFrame: () => () => {} }), []);
+  const menu = useContextMenu3D(host, pickAt), scene = useMemo(() => ({ headAt: () => ({ x: 400, y: 300 }), onFrame: () => () => {}, dismissed: createDismissed() }), []);
   useLayoutEffect(() => { box.current!.replaceChildren(canvas); }, [canvas]);
   useEffect(() => bindInput(canvas, host, pickAt), [canvas, host, pickAt]);
   return (

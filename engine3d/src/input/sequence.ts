@@ -1,12 +1,22 @@
 // Überspringen im Spiel: In einer Zwischensequenz beendet ein kurzer Druck nur den laufenden Satz, erst Gedrückthalten überspringt sie
-// (bindHold.ts). Sätze in Gesprächen enden wie immer mit einem Klick.
+// (bindHold.ts). Läuft dazu eine Szene aus szenen.json, blendet er den Satz nur aus: Kamera und Figuren folgen dort festen Zeiten und
+// sprängen, wenn die Sequenz früher endet. Sätze in Gesprächen außerhalb einer Sequenz enden wie immer mit einem Klick.
 import { inCutscene } from "@engine/core/effects/cutscene/cutscene.ts";
 import type { Runtime } from "@engine/core/runtime/runtime.ts";
-import type { RuntimeHost } from "../app/runtimeHost.ts";
+import type { WorldContext } from "../world/context.ts";
 import type { HoldUse } from "./bindHold.ts";
+import type { Dismissed } from "./dismissed.ts";
 
-export function sequenceHold(host: Pick<RuntimeHost, "runtime" | "held">): HoldUse {
-  const { runtime } = host;
+type Context = { host: Pick<WorldContext["host"], "runtime" | "held">; stage: Pick<WorldContext["stage"], "worlds"> };
+
+/** Gehört zu einer laufenden Sequenz oder ihrem Gespräch eine Szene? Jede hat Einstellungen (`shots`) mit festen Zeiten. */
+function inScene({ host: { runtime: { state } }, stage }: Context): boolean {
+  const scenes = stage.worlds.get(state.room)?.scenes ?? {}, { dialog } = state;
+  return state.cutscenes.some((id) => scenes[id]?.on === "cutscene") || (dialog !== undefined && scenes[dialog.dialog]?.on === "dialog");
+}
+
+export function sequenceHold(ctx: Context, dismissed: Dismissed): HoldUse {
+  const { host } = ctx, { runtime } = host;
   // Während der Türfahrt steht die Uhr, dann beschleunigt der Klick die Fahrt.
   const owns = () => !host.held && !runtime.state.ended && inCutscene(runtime.state);
   return {
@@ -14,8 +24,10 @@ export function sequenceHold(host: Pick<RuntimeHost, "runtime" | "held">): HoldU
     // Wartet ein Gespräch in der Sequenz auf eine Antwort, kommt auch `skip` nicht daran vorbei.
     now: () => (owns() && !runtime.state.dialog?.options.length ? runtime.state.cutscenes[0] : undefined),
     tap() {
-      if (!runtime.state.speech) return false;
-      runtime.dispatch({ type: "skip", line: true });
+      const { speech } = runtime.state;
+      if (!speech || dismissed.has(speech)) return false;
+      if (inScene(ctx)) dismissed.hide(speech);
+      else runtime.dispatch({ type: "skip", line: true });
       return true;
     },
     skip() { runtime.dispatch({ type: "skip" }); },

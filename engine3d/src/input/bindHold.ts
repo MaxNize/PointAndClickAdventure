@@ -24,11 +24,13 @@ const CHOICES = ".dialog-choices, .context-menu, dialog", CONTROLS = `${CHOICES}
 
 const inside = (target: EventTarget | null, what: string) => !!(target as Partial<Element> | null)?.closest?.(what);
 const swallow = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); };
-const plain = (e: KeyboardEvent) => !e.ctrlKey && !e.altKey && !e.metaKey && !MODIFIERS.has(e.key) && !isMuteKey(e);
+/** F1 bis F12 gehören dem Browser: Neuladen, Vollbild, Werkzeuge. */
+const FUNCTION = /^F([1-9]|1[0-2])$/;
+const plain = (e: KeyboardEvent) => !e.ctrlKey && !e.altKey && !e.metaKey && !MODIFIERS.has(e.key) && !FUNCTION.test(e.key) && !isMuteKey(e);
 
 export function bindHold(use: HoldUse, { page = window, view = createHoldRing(), frame = requestAnimationFrame, clock = () => performance.now() }: Deps = {}): () => void {
   const hold = createHold(use), stop = new AbortController(), on = { signal: stop.signal, capture: true };
-  /** Finger, Maus oder Taste, die gerade unten ist. Bleibt gesetzt, auch wenn der Druck nichts mehr überspringt. */
+  /** Finger, Maus oder Taste, die zuletzt gedrückt wurde und noch unten ist. Bleibt gesetzt, auch wenn der Druck nichts mehr überspringt. Ein neuer Druck löst sie ab: Ihr Loslassen kann verloren gehen. */
   let source: string | undefined, click: ReturnType<typeof setTimeout> | undefined, closed = false, drawing = false, last = 0, from = { x: 0, y: 0 };
 
   const draw = (ms: number) => {
@@ -48,7 +50,7 @@ export function bindHold(use: HoldUse, { page = window, view = createHoldRing(),
 
   listen<PointerEvent>("pointerdown", (e) => {
     settle();
-    if (e.button !== 0 || source || !mine(e)) return;
+    if (e.button !== 0 || !mine(e)) return;
     from = { x: e.clientX, y: e.clientY };
     press(of(e));
   });
@@ -69,7 +71,7 @@ export function bindHold(use: HoldUse, { page = window, view = createHoldRing(),
     if (own) settle();
   });
   listen("contextmenu", (e) => {
-    const pressed = source !== undefined || click !== undefined; // langes Antippen
+    const pressed = source?.startsWith("pointer") || click !== undefined; // langes Antippen
     if (!pressed && !mine(e)) return;
     swallow(e);
     if (!pressed) { hold.press(); hold.release(); wake(); }
@@ -79,10 +81,14 @@ export function bindHold(use: HoldUse, { page = window, view = createHoldRing(),
   const counts = (e: KeyboardEvent) => plain(e) && mineKey(e) && (use.whole || e.key === " " || e.key === "Enter");
   const mineKey = (e: KeyboardEvent) => !closed && use.owns() && (use.whole || (!inside(e.target, CHOICES) && !document.querySelector("dialog[open]")));
   listen<KeyboardEvent>("keydown", (e) => {
-    if (source === keyOf(e)) return swallow(e); // Wiederholung
+    if (source === keyOf(e)) {
+      if (e.repeat) return swallow(e);
+      lift(false); // Ihr Loslassen kam nie an, das ist ein neuer Druck.
+      settle();
+    }
     if (!counts(e)) return;
     swallow(e);
-    if (!e.repeat && !source) press(keyOf(e));
+    if (!e.repeat) press(keyOf(e));
   });
   listen<KeyboardEvent>("keyup", (e) => {
     if (source !== keyOf(e)) return;

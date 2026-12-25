@@ -54,11 +54,15 @@ Niemand soll eine Sequenz aus Versehen überspringen. Deshalb gilt überall dass
 |---|---|
 | Leertaste, Eingabe, linke Maustaste oder Finger 1 s halten | Der Ring unten rechts füllt sich. Voll überspringt er, genau einmal |
 | vorher loslassen | Der Ring läuft zurück, sonst nichts |
-| kürzer als 0,25 s drücken, Rechtsklick | Der laufende Satz endet, die Sequenz geht weiter. Ohne Satz steht 2 s „Halten zum Überspringen“ |
+| kürzer als 0,35 s drücken, Rechtsklick, ohne Szene | Der laufende Satz endet, die Sequenz geht mit dem nächsten Schritt weiter |
+| dasselbe, während eine [Szene](vertrag/szene.md) aus `szenen.json` läuft | Nur die Sprechblase verschwindet. Die Sequenz behält ihr Tempo, der nächste Satz kommt zu seiner Zeit |
+| dasselbe ohne Satz oder auf einen schon ausgeblendeten | 2 s steht „Halten zum Überspringen“ |
 
 - `src/input/hold.ts` rechnet Zeiten, Ring und Hinweis, `bindHold.ts` hört Maus und Tasten, `holdRing.ts` zeichnet. `sequence.ts` verbindet es mit dem Kern: `skip` mit `line: true` für den Satz, `skip` für die ganze Sequenz. Einen zweiten Weg gibt es nicht.
+- In einer Szene laufen Kamera, Figuren und Klang nach festen Zeiten. Endete der Satz dort früher, wäre die Sequenz zu Ende, bevor alle am Ziel sind. Deshalb erfährt der Kern vom kurzen Druck nichts, `dismissed.ts` merkt sich nur, welche Blase weg ist. `sequence.test.ts` vergleicht jede Szene des Hauptspiels mit und ohne Klicks, Bild für Bild. Kameras der Regie ohne `szenen.json` (Theaterstück, Finale) richten sich nach Sätzen und Flaggen und kommen mit.
 - Ein Druck gehört dem, was beim Drücken lief. Endet es oder beginnt das nächste, zählt er nicht weiter, und bis zum Loslassen kommt nichts davon im Spiel an.
-- Verliert das Fenster den Fokus, gilt losgelassen. Tastenwiederholung zählt nicht. Wer beim Halten den Blick dreht, überspringt nichts.
+- Verliert das Fenster den Fokus, gilt losgelassen. Tastenwiederholung zählt nicht, ein neuer Druck löst den alten ab. Wer beim Halten den Blick dreht, überspringt nichts.
+- `M`, `F1` bis `F12` und Tasten mit `Strg`, `Alt` oder `Meta` gehen immer durch, auch in Eröffnung und Auffaltung.
 - Knöpfe, Antworten und offene Fenster behalten ihre Klicks und Tasten. Wartet ein Gespräch in der Sequenz auf eine Antwort, lässt sich nichts überspringen.
 - In Eröffnung und Auffaltung (`whole`) zählt jede Taste, auch `Esc`. `M` und Tastenkürzel gehen durch.
 - Unverändert: Ein Klick beendet den Satz in einem Gespräch und beschleunigt die Fahrt durch eine Tür.
@@ -112,7 +116,7 @@ Beispiele: die [Eröffnung des Hauptspiels](eroeffnung.md) und die Auffaltung de
 - **Auslöser** ist Lios Ziel, nicht das Verb: die Sequenzen `ins-bild` und `aus-dem-bild`, sonst jeder Weg, der auf der anderen Seite endet, sobald er nah genug an der Öffnung ist (`START`). Drinnen auf Kolben klicken führt also auch hinaus.
 - **Weg:** zwei ruckarme Bögen (`rideLegs.ts`), die sich in der Öffnung mit gleichem Tempo treffen. Gesucht wird der ruhigste, der Abstand zu Lio hält. Die Drehung liegt um den Augenblick, in dem die Kamera an ihm vorbeikommt, und geht auf seiner Seite herum. Kreuzt er den Weg der Kamera, dauert es bis zu 10,3 s.
 - **Grenzen** (`painting.test.ts`, Kamera und Schnittebene gegen die gebauten Netze, 16:9, 21:9, 4:3): Drehung 74 °/s, Lio wandert höchstens 56 °/s durchs Bild und ist immer darin, 25 cm zu allem Gebauten, 60 cm zu Lio.
-- **Überspringen:** Ein Klick in der Sequenz spult sie vor, die Kamera schneidet. Wer frei läuft, sieht die Fahrt zu Ende, denn zurück ginge es durch die Wand. Kehrt Lio unterwegs um, folgt gleich die Fahrt zurück.
+- **Überspringen:** [Gedrückthalten](#überspringen) überspringt die Sequenz, die Kamera schneidet. Wer frei läuft, sieht die Fahrt zu Ende, denn zurück ginge es durch die Wand. Kehrt Lio unterwegs um, folgt gleich die Fahrt zurück.
 - Am Ende beider Sequenzen steht ein `wait`, damit der nächste Satz erst fällt, wenn die Kamera steht. Ändert sich die Dauer, zieht er nach, der Test meldet es.
 - **Bewegung verringern:** ein Schnitt beim Durchschreiten, ohne das Warten am Ende.
 - **Schatten:** Die gemalte Landschaft nimmt keinen Schatten an. `paintShadow.ts` legt Lio einen flachen, dunklen Streifen an die Füße, weg von der gemalten Sonne. Er ist nie unsichtbar geschaltet, damit im Spiel kein Programm entsteht, außerhalb liegt er unter dem Boden.

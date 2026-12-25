@@ -97,7 +97,7 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 | Linksklick | Ausgang-Hotspot | `exit`: hinlaufen zum `walkTo`-Punkt, dann Raumwechsel |
 | Linksklick | Hotspot ohne Ausgang, Figur, Gegenstand | Spielfigur läuft zum `walkTo`-Punkt des Ziels |
 | Linksklick | irgendwo, während eines Sprechtexts | `skip`: Text endet sofort, die Effektliste läuft weiter (FA-E-18) |
-| Linksklick | irgendwo, während einer Zwischensequenz | `skip`: der Rest der Sequenz gilt sofort (FA-E-20). In der 3D-Darstellung beendet der Klick nur den Satz, übersprungen wird durch [Gedrückthalten](../../engine3d/docs/kamera.md#überspringen) |
+| Linksklick | irgendwo, während einer Zwischensequenz | `skip`: der Rest der Sequenz gilt sofort (FA-E-20). In der 3D-Darstellung beendet der Klick nur den Satz oder blendet ihn aus, übersprungen wird durch [Gedrückthalten](../../engine3d/docs/kamera.md#überspringen) |
 | Rechtsklick | Hotspot, Figur, Gegenstand im Raum | Kontextmenü, während eines Sprechtexts oder einer Zwischensequenz `skip`, solange sonst ein Skript läuft nichts (FA-E-19, FA-E-20) |
 | Linksklick | Option in der Dialogauswahl | `choose`: Option wählen (FA-E-19) |
 | Rechtsklick | Gegenstand im Inventar | Kontextmenü: Ansehen, Kombinieren mit …, Benutzen mit …, während eines Sprechtexts oder einer Zwischensequenz `skip`, solange sonst ein Skript läuft nichts (`render/input/rightClick.ts`) |

@@ -4,7 +4,7 @@
 /** So lange (s) muss man halten. */
 export const HOLD_SEC = 1;
 /** Kürzer (s) gilt als Klick. */
-export const TAP_SEC = 0.25;
+export const TAP_SEC = 0.35;
 /** So lange (s) steht der Hinweis nach einem Klick, der nichts bewirkt. */
 export const HINT_SEC = 2;
 /** Ein voller Ring läuft in dieser Zeit (s) zurück, Ring und Hinweis blenden so schnell auf und ab. */
