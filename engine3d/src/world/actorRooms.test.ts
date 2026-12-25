@@ -83,6 +83,19 @@ test("FA-E-35: Figuren je Raum: Aussehen und feste Stufe gelten auch für eine F
   assert.equal(dark.value, before, "Eine neue Figur stellt die anderen nicht um");
 });
 
+test("FA-E-31: Entsteht ein Raum Stück für Stück, bleibt die Farbe aller anderen Figuren in jedem Bild dazwischen, auch wenn er abbricht", async (t) => {
+  const { stage, actors, things } = await setup(t), { dark } = stage.library("shared").params("figur-stoff");
+  stage.add(ROOM, assetsOf(ROOM));
+  for (const [look, value] of [["dunkel", 1], ["farbig", 0]] as const) {
+    actors.setLook(look);
+    const steps = actors.entering(ROOM, things), seen: number[] = [];
+    let step = steps.next();
+    for (; !step.done; step = steps.next()) { seen.push(dark.value); if (seen.length === 2) break; }
+    steps.return(undefined as never);
+    assert.deepEqual([seen, dark.value], [[value, value], value], look);
+  }
+});
+
 test("FA-E-35: Figuren je Raum: Nach dem Gehen hält niemand sie fest, und zweimal kommen geht nicht", async (t) => {
   const { actors, things, come, go, errors } = await setup(t);
   await come();

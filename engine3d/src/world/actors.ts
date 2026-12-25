@@ -170,7 +170,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     player.place(standing(room, state.player), { snap: withPlayer !== "walked" });
     player.setActivity(actorActivity(state, PLAYER));
   };
-  /** Farbig oder dunkel stellt auch Regler, die alle Figuren teilen, und eine neue Figur setzt sie zurück. Deshalb immer für alle. */
+  /** Farbig oder dunkel stellt auch Regler, die alle Figuren teilen. Deshalb immer für alle. */
   const dressAll = () => { if (dressed) for (const l of looks) l.dress(dressed); };
   const leave: Actors["leave"] = (id) => {
     for (const e of entries.filter((x) => x.room === id)) {
