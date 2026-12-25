@@ -21,7 +21,7 @@ function setup(reflect?: "alles") {
   scene.updateMatrixWorld(true);
   const stage = { scene, rooms, active: rooms.get("foyer") } as unknown as Stage;
   let source: FloorSource | undefined;
-  return { stage, rooms, parts, update: createFloorMirror(stage, { setFloor: (s) => { source = s; } }), source: () => source };
+  return { stage, scene, rooms, parts, update: createFloorMirror(stage, { setFloor: (s) => { source = s; } }), source: () => source };
 }
 const missing = ({ parts, source }: ReturnType<typeof setup>) => Object.entries(parts).filter(([, p]) => source()!.skip().includes(p)).map(([name]) => name);
 
@@ -41,4 +41,18 @@ test("FA-E-33: Kleinteile fehlen im Spiegelbild, der Rest des Raums steht darin"
   const s = setup("alles");
   s.update();
   assert.deepEqual(missing(s), ["coin"]);
+});
+
+test("FA-E-33: Spiegelt der Boden nicht mehr, hält er keine Netze fest, und ein neu gebauter Raum bekommt einen eigenen Boden", () => {
+  const s = setup("alles"), foyer = s.rooms.get("foyer")!;
+  s.update();
+  const before = s.source()!;
+  assert.ok(before.skip().includes(s.parts.coin));
+  foyer.group.visible = false; s.update();
+  s.scene.remove(foyer.group);
+  assert.deepEqual(before.skip(), [], "sucht neu, statt die alte Liste zu behalten");
+  const again = { ...foyer, group: new Group() };
+  s.scene.add(again.group);
+  s.rooms.set("foyer", again); (s.stage as { active: unknown }).active = again; s.update();
+  assert.ok(s.source() && s.source() !== before);
 });

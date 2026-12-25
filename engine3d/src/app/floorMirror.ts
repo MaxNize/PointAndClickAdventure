@@ -19,10 +19,14 @@ function isMinor(o: Object3D, size: Vector3): boolean {
   return geometry.boundingSphere!.radius * o.getWorldScale(size).x < SMALL;
 }
 
+/** `forget`: hält danach kein Netz mehr fest, auch keines eines Raums, der inzwischen gegangen ist */
+type Floor = FloorSource & { forget(): void };
+
 export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFloor">): () => void {
-  const size = new Vector3(), sources = new Map<string, FloorSource>();
-  const sourceOf = (room: StageRoom): FloorSource => {
-    const known = sources.get(room.id);
+  const size = new Vector3(), sources = new WeakMap<StageRoom, Floor>();
+  let last: Floor | undefined;
+  const sourceOf = (room: StageRoom): Floor => {
+    const known = sources.get(room);
     if (known) return known;
     const height = room.world.frame.position[1], area = createFloorArea((room.world.frame.outline ?? DEFAULT_OUTLINE).map(([x, y]) => room.frame.toWorld([x, y], 0)));
     let hidden: Object3D[] = [], age = LOOK;
@@ -32,13 +36,16 @@ export function createFloorMirror(stage: Stage, pipeline: Pick<Pipeline, "setFlo
       stage.scene.traverseVisible((o) => { if (isMinor(o, size)) hidden.push(o); });
       return hidden;
     };
-    const source = { height, area, skip };
-    sources.set(room.id, source);
+    const source = { height, area, skip, forget() { hidden = []; age = LOOK; } };
+    sources.set(room, source);
     return source;
   };
   return () => {
     const reflecting = (r: StageRoom) => r.world.floor?.reflect !== undefined && r.group.visible;
     const room = reflecting(stage.active) ? stage.active : [...stage.rooms.values()].find(reflecting);
-    pipeline.setFloor(room && sourceOf(room));
+    const next = room && sourceOf(room);
+    if (last !== next) last?.forget();
+    last = next;
+    pipeline.setFloor(next);
   };
 }
