@@ -184,10 +184,10 @@ function checkGears({ room, file, add }: Ctx) {
 
 /** Alle Knoten, die world3d nennt, mit Fundstelle. */
 export function namedNodes(room: Room3D): Array<{ node: string; key: string; path: string }> {
-  const out: Array<{ node: string; key: string; path: string }> = [];
-  const add = (node: string | undefined, key: string, path: string) => { if (node !== undefined) out.push({ node, key, path }); };
+  const out: ReturnType<typeof namedNodes> = [], add = (node: string | undefined, key: string, path: string) => { if (node !== undefined) out.push({ node, key, path }); };
   for (const [name, h] of Object.entries(room.hotspots)) for (const f of ["node", "lookAt", "grip"] as const) add(h[f], `hotspots.${name}.${f}`, `hotspots.${name}.${f}`);
   for (const { drive, key, path } of allDrives(room)) if (drive.do === "show" || drive.do === "glow") add(drive.node, key, `${path}.node`);
+  for (const [name, list] of Object.entries(room.covers)) list.forEach((node, i) => add(node, `covers.${name}`, `covers.${name}[${i}]`));
   for (const s of ["motions", "lights", "emitters", "sounds"] as const) for (const [name, e] of Object.entries(room[s])) add(e.node, `${s}.${name}`, `${s}.${name}.node`);
   return out;
 }

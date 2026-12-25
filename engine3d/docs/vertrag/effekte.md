@@ -11,6 +11,7 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 | Bildstimmung (`mood`) | Stimmungen in `world3d/effekte/stimmungen.json` | Farben verblassen, das Bild schwankt |
 | Verwandlung (`changes`) | Stoffe in `world3d/effekte/verwandlungen.json` | ein Putto wird zu Gold |
 | Flüssigkeit (`liquids`) | `world3d/<raum>/effekte.json` oder Figur | ein Glas füllt sich und schwappt |
+| Kulissen hintereinander (`covers`) | `world3d/<raum>/effekte.json` | neun Landschaften vor einem Fenster, gezeichnet wird nur die sichtbare |
 
 ## Teilchen
 
@@ -51,6 +52,19 @@ Eine neue Stimmung ist ein Eintrag, kein Code:
 ```json stimmungen
 { "schemaVersion": 1, "moods": { "still": { "tint": "#cfdcff", "contrast": 0.96, "saturation": 0.55 } } }
 ```
+
+## Kulissen hintereinander
+
+Verdecken Kulissen einander ganz, nennt `covers` sie der Reihe nach, die vorderste zuerst. Hinter der ersten, die voll steht, zeichnet das Spiel keine mehr.
+
+```json fragment
+{ "schemaVersion": 1, "covers": { "aussicht": [ "part:aussicht-tag", "part:aussicht-1", "part:aussicht-abend" ] } }
+```
+
+- **Wann eine steht,** sagt weiter ihr Antrieb `show`. Eine Kulisse ohne Antrieb steht immer. `covers` lässt nur weg, was dahinter liegt.
+- **Im Wechsel fehlt nie eine:** Solange die vordere geht (`fadeMs`), steht die nächste schon dahinter.
+- **Ob sie sich wirklich verdecken, prüft niemand.** Ist die vordere kleiner, durchsichtig oder von der Seite zu umgehen, entsteht ein Loch. Sieh dir jede Kamera an.
+- Alle Knoten sind `part:` oder `pivot:`, jeder höchstens einmal, sonst `room3d.invalid`.
 
 ## Nasser Boden
 
@@ -93,7 +107,8 @@ Eine neue Stimmung ist ein Eintrag, kein Code:
 | Der Knoten der Flüssigkeit ist im Raum | `liquid.node-missing` |
 | Mischen (`mix`) braucht eine zweite Farbe (`second`) | `liquid.second-missing` |
 | Der Eintrag, den ein Antrieb nennt, steht im Raum | `room3d.ref-missing` |
-| `effekte.json` enthält nur, was das gebackene Licht nicht ändert | `room3d.effects-only` |
+| Jede Kulisse aus `covers` ist im Raum | `room3d.node-missing` |
+| `effekte.json` enthält nur, was das gebackene Licht nicht ändert, und nur sie enthält `covers` | `room3d.effects-only` |
 
 Die letzte Regel hat einen Grund: `effekte.json` zählt nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ändern, ohne neu zu backen. Deshalb darf dort nichts stehen, was leuchtet.
 
