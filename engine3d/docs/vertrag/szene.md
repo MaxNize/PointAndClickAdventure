@@ -51,7 +51,7 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 | `look` | `exposure` (Helligkeit, 1 ist normal) und `letterbox` (Balken, 0 keine, 1,44 ist Kinoformat), je eine [Kurve](#kurven) |
 | `plays` | [Bausteine](#bausteine): Schrift, Tür, Figur, eigener Code |
 | `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben |
-| `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. Bräuchte sie dafür länger als 6 s, schneidet sie. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen |
+| `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. Bräuchte sie dafür länger als 6 s, bremst zuerst die laufende Bewegung. Reicht das nicht, schneidet sie, aber nie auf ein Bild, das fast dasselbe zeigt: Dorthin fährt sie bis zu 15 s. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen |
 
 ## Einstellungen
 

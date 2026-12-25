@@ -7,7 +7,7 @@ import { curveAt } from "../../../world/sceneSchema.ts";
 import type { CameraGoal } from "../../../world/viewCamera.ts";
 import { safeShot, type Claim, type Desk, type Frame, type Shot } from "../desk.ts";
 import type { V3 } from "../track.ts";
-import { backSec } from "./back.ts";
+import { backWay } from "./back.ts";
 import { liveShots } from "./checkCalm.ts";
 import { valueAt } from "./curve.ts";
 import { shotStarts } from "./flow.ts";
@@ -81,14 +81,18 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
   }
   function release(cut: boolean): void {
     if (!seat) return;
-    const s = seat, { back } = s.part.scene, from = (t: number) => s.glide.viewAt(ridden(s) + t);
-    let sec = 0;
+    const s = seat, { back } = s.part.scene, left = ridden(s), from = (t: number) => s.glide.viewAt(left + t);
+    let sec = 0, picture = s.picture;
     try {
-      if (!cut && !calm()) sec = typeof back === "number" ? back : backSec(from, viewIn(s.place, s.claim.goal()));
+      if (!cut && !calm()) {
+        const way = typeof back === "number" ? { sec: back, from } : backWay(from, viewIn(s.place, s.claim.goal()));
+        ({ sec } = way);
+        picture = safe(() => s, () => shotOf(s, way.from(ridden(s) - left), s.part.time()));
+      }
     } finally {
       // Auch wenn die Rechnung wirft, wird der Platz frei. Klickt sich jemand mitten im Gleiten heraus, läuft das alte Bild unter der
       // Rückfahrt aus, statt stehen zu bleiben.
-      s.claim.release(sec, s.picture);
+      s.claim.release(sec, picture);
       seat = undefined;
     }
   }
