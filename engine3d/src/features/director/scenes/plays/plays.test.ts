@@ -1,12 +1,14 @@
 // Bausteine der Szenen im echten Ablauf mit Spielkern, Raumwechsel und Regie, ohne Browser (FA-E-41).
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Mesh, MeshBasicNodeMaterial, PlaneGeometry } from "three/webgpu";
+import { Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry } from "three/webgpu";
 import { LINE } from "../../../../hauptspiel/opening/ride.ts";
 import type { GameBlocks } from "../../../../world/gameExtras.ts";
 import { METERS_PER_UNIT } from "../../../../world/roomFrame.ts";
 import type { Play, Scene } from "../../../../world/sceneSchema.ts";
+import type { StageRoom } from "../../../../world/stage.ts";
 import { HOF, PARTNER, playScenes, point, run, STUBE, wait, withDoor } from "../testScenes.ts";
+import { createOwnBlocks } from "./own.ts";
 import { textAt } from "./text.ts";
 import { stepAt } from "./walk.ts";
 
@@ -177,6 +179,15 @@ test("FA-E-41: Wirft ein Baustein, endet nur seine Szene, scheitert sein Bau, st
   game.wait(4);
   assert.match(told(), /scene\.block-failed: Baustein „licht“/);
   assert.deepEqual([game.shot(), group()!.visible, game.ui()], [home, false, true]);
+});
+test("FA-E-41: Räumt ein Baustein nicht auf, gehen die übrigen trotzdem, danach meldet der Raum alle Fehler", () => {
+  const gone: string[] = [], one = (name: string) => () => ({ update() {}, dispose() { gone.push(name); if (name !== "b") throw new Error(`${name} klemmt`); } });
+  const names = ["a", "b", "c"], of = <T>(value: (name: string) => T) => Object.fromEntries(names.map((n) => [n, value(n)]));
+  const stage = { plan: () => ({}), prepare() {} } as unknown as Parameters<typeof createOwnBlocks>[0], group = new Group(), room = { id: HOF, group } as unknown as StageRoom;
+  const part = createOwnBlocks(stage, { specs: of(() => ({ room: HOF, story: "FA-E-41", curves: {} })), create: of(one) } as GameBlocks).room(room)!;
+  assert.equal(group.children.length, 3);
+  assert.throws(() => part.dispose(), /Baustein „a“ .* räumt nicht auf: Error: a klemmt\n.*Baustein „c“ .* c klemmt/);
+  assert.deepEqual([gone, group.children.length], [names, 0]);
 });
 test("FA-E-41: Scheitert der Bau eines Bausteins, läuft die Szene ohne ihn", (t) => {
   const { game, group, told } = blockGame(t, "build");

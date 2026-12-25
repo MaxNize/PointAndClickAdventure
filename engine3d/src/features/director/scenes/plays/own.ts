@@ -46,7 +46,16 @@ export function createOwnBlocks(stage: Pick<Stage, "plan" | "prepare">, { specs 
       if (mine.length === 0) return undefined;
       const built = new Map(mine.flatMap(([name, spec]) => { const one = build(room, name, spec); return one ? [[name, one] as const] : []; }));
       standing.set(room.id, built);
-      return { dispose() { standing.delete(room.id); for (const { group, block } of built.values()) try { block.dispose(); } finally { freeTree(group); } } };
+      return { dispose() {
+        const errors: unknown[] = [];
+        standing.delete(room.id);
+        // Räumt einer nicht auf, gehen die übrigen trotzdem. Gemeldet wird danach, wie in roomHolders.ts.
+        for (const [name, { group, block }] of built) {
+          try { block.dispose(); } catch (error) { errors.push(new Error(failed(name, room.id, "räumt nicht auf", error), { cause: error })); }
+          freeTree(group);
+        }
+        if (errors.length) throw errors.length > 1 ? new AggregateError(errors, errors.map((e) => (e as Error).message).join("\n")) : errors[0];
+      } };
     },
     warmed(room) { for (const { group } of standing.get(room)?.values() ?? []) group.visible = false; },
     play(play, room) {
