@@ -69,10 +69,10 @@ export function playScenes(t: { after(fn: () => void): void }, { hof = {}, gives
 export function direct(t: { after(fn: () => void): void }, game: ReturnType<typeof playWorld>, blocks?: GameBlocks) {
   const { window, location } = globalThis, { host, stage, camera, events, look, actors, runtime } = game;
   Object.assign(globalThis, { window: new EventTarget(), location: { search: "?title=0" } });
-  let ui = true;
+  let ui = true, stays = false;
   const held = createHeldPlaces();
   const body = fakeElement("body"), canvas = document.createElement;
-  Object.assign(document, { body, createElement: (tag: string) => (tag === "canvas" ? canvas.call(document, tag) : fakeElement(tag)), documentElement: { toggleAttribute: (_name: string, off: boolean) => { ui = !off; } } });
+  Object.assign(document, { body, createElement: (tag: string) => (tag === "canvas" ? canvas.call(document, tag) : fakeElement(tag)), documentElement: { toggleAttribute: (name: string, on: boolean) => { if (name === "data-scene-no-ui") ui = !on; if (name === "data-scene-stays") stays = on; } } });
   look.sway = { roll: 0, drift: 0, zoom: 0, sec: 4 };
   const ctx = { host, stage, camera, events, view: look, actor: actors.view, held, renderer: { domElement: new EventTarget() }, settings: { values: { compare: 0 } } } as unknown as WorldContext;
   if (blocks) extras.blocks = blocks;
@@ -99,6 +99,8 @@ export function direct(t: { after(fn: () => void): void }, game: ReturnType<type
     enter(id: string) { parts.set(id, feature.room?.(stage.room(id))); }, warmed: (id: string) => feature.warmed?.(id),
     /** Sind Knöpfe und Inventar zu sehen? */
     ui: () => ui,
+    /** Bleibt von der Endkarte nur der Knopf? */
+    stays: () => stays,
     /** Ort, Balken und Belichtung, gerundet */
     shot: () => ({ at: pose().position.map((v) => +v.toFixed(3)), letterbox: +look.letterbox.toFixed(3), exposure: +look.exposure.toFixed(3), owner: camera.userData.shot as string | undefined }),
   };

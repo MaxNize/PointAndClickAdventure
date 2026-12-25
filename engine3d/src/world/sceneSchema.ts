@@ -51,7 +51,8 @@ const play = z.discriminatedUnion("do", [
   strict({
     do: z.literal("figure"), ...at, who: id, points: z.array(ground).min(1), speed: positive.optional(),
     go: z.array(z.tuple([sec, sec])).min(1).refine((g) => g.every(([a, b]) => a < b) && rising(g.map(([a]) => a)), "jede Zeitspanne ist [von, bis], der Reihe nach").optional(),
-    faces: id.optional(), clips: z.array(z.tuple([id, sec, sec]).refine(([, a, b]) => a < b, "ein Clip ist [Name, von, bis]")).optional(),
+    faces: id.optional(), /** Grad gegenüber der Richtung, in die sie im Stehen sonst schaute, positiv gegen den Uhrzeigersinn von oben */ turn: curveOf(z.number().min(-180).max(180)).optional(),
+    clips: z.array(z.tuple([id, sec, sec]).refine(([, a, b]) => a < b, "ein Clip ist [Name, von, bis]")).optional(),
   }).refine((p) => p.points.length < 2 || (p.speed !== undefined && p.go !== undefined), "ab zwei Punkten braucht der Weg „speed“ und „go“"),
   /** Gibt angemeldetem Code des Spiels Zahlen (blocks.ts des Spiels) */
   strict({ do: z.literal("own"), ...at, block: id, curves: z.record(id, curveOf(z.number())) }),

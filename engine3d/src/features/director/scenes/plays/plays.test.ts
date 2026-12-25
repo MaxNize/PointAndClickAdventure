@@ -95,6 +95,16 @@ test("FA-E-41: „faces“ dreht eine stehende Figur zur anderen, und der späte
   game.wait(4);
   at(game, key, [2, 4]);
 });
+test("FA-E-41: „turn“ dreht eine stehende Figur stetig von ihrer Richtung weg und endet auf der Kurve, beim Gehen schaut sie nach vorn", (t) => {
+  const turn = { mark: "los", keys: [[0, 0], [3, 40]] as [number, number][] }, plays: Play[] = [{ do: "figure", who: PARTNER, points: [[2, 2], [2, 4]], speed: 1, go: [[0, 2], [6, 7]], turn }];
+  const game = playScenes(t, { hof: { s: cutscene(plays, { marks: { los: 2.5 } }) }, cutscenes: { s: [wait(9)] }, views: VIEWS }), yaw = () => game.actors.view(`figur-${PARTNER}`, HOF)!.root.rotation.y * (180 / Math.PI), seen: number[] = [];
+  game.begin(run("s"));
+  game.wait(2.5);
+  assert.ok(Math.abs(yaw()) < 0.5, `vor der Marke ${yaw()}`);
+  game.wait(3.4, () => seen.push(yaw()));
+  seen.forEach((v, i) => assert.ok(i === 0 || (v - seen[i - 1]! > -1e-6 && v - seen[i - 1]! < 0.5), `Bild ${i}: ${v}`));
+  assert.ok(Math.abs(yaw() - 40) < 0.5, `am Ende ${yaw()}`);
+});
 test("FA-E-41: Zwei Szenen ohne Pause: Die Figur geht nicht erst heim, übersprungen steht sie sofort wieder an ihrem Platz", (t) => {
   const stand = (x: number): Play => ({ do: "figure", who: PARTNER, points: [[x, 2]] }), game = playScenes(t, { hof: { a: cutscene([stand(2)]), b: cutscene([stand(2)]) }, cutscenes: { a: [wait(2)], b: [wait(2)] }, views: VIEWS }), key = `figur-${PARTNER}`;
   game.begin(run("a"), run("b"));

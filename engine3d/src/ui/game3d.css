@@ -12,3 +12,6 @@
 :root[data-hide-ui] main.game3d > :not(.room, dialog, .leistung) { visibility: hidden; }
 /* Szene mit `ui: false` (features/director/scenes/player.ts): Sprechblasen und Antworten bleiben. */
 :root[data-scene-no-ui] main.game3d :is(.toolbar, .help-button, .inventory) { visibility: hidden; }
+/* Endet das Spiel in einer Szene mit `back: "stay"`, ist ihr Bild der Schluss. Von der Endkarte bleibt nur der Knopf, unten am Rand. */
+:root[data-scene-stays] main.game3d .end-screen { display: none; }
+:root[data-scene-stays] main.game3d .end-again { top: 88%; }

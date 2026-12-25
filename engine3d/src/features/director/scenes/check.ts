@@ -42,6 +42,7 @@ function namedMarks({ marks = {}, shots, look = {}, plays = [] }: Scene): { mark
   plays.forEach((p, i) => {
     take(`plays[${i}]`, p.mark);
     if (p.do === "door") curve(`plays[${i}].open`, p.open);
+    if (p.do === "figure") curve(`plays[${i}].turn`, p.turn);
     if (p.do === "own") for (const [name, c] of Object.entries(p.curves)) curve(`plays[${i}].curves.${name}`, c);
   });
   return out;
