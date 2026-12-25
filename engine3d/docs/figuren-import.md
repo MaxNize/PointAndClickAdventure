@@ -74,7 +74,7 @@ Dort stehen auch Eingriffe in die Bewegung, jeder mit `why`:
 | `figure.anchor-missing`, `figure.meshes` | Prüfung des Ergebnisses: Anker fehlt, mehr als 20 Netze |
 | `figure.prop-sink` | Warnung der Prüfung: Ein Teil, meist eine Requisite, steckt in einem Clip über 1 cm im Boden |
 | `figure.gait-slip` | Warnung beim Import: Der Fuß rutscht über 1 cm, und keine Korrektur gelang. `check` wird damit rot, bis `accept` es hinnimmt |
-| `figure.extend-lost` | Eigene Clips und Teile (`extend`) haben etwas aus der Lieferung entfernt oder getauscht |
+| `figure.extend-lost` | Eigene Clips und Teile (`extend`) haben etwas aus der Lieferung entfernt, getauscht oder ihm denselben Namen gegeben |
 | `figure.gait-walk`, `figure.gait-sole` | `walk` ohne `extras.stride`, oder kein Punkt eines Fußes am Boden |
 | `figure.gait-reach` | Der korrigierte Gang verlangt mehr, als das Bein lang ist |
 | `figure.prop-lift` | Eine Requisite müsste höher als `max`, oder sie liegt schräg oder dreht sich in der Hand |
@@ -91,7 +91,8 @@ Braucht das Spiel eine Bewegung oder ein Werkzeug, das nicht geliefert wurde, ko
 export default await importedFigure("domus-lignum-hausmeister", { extend: withMop });
 ```
 
-- `extend` bekommt die Figur nach Gang und angehobenen Requisiten und gibt sie mit weiteren Gelenken, Teilen, Clips und Ankern zurück (`kit/import/extend.ts`). Neue Teile brauchen Angaben wie in `materialien.json`. Fehlt danach etwas aus der Lieferung, bricht der Bau ab (`figure.extend-lost`).
+- `extend` bekommt die Figur nach Gang und angehobenen Requisiten und gibt sie mit weiteren Gelenken, Teilen, Clips und Ankern zurück (`kit/import/extend.ts`). Neue Teile brauchen Angaben wie in `materialien.json`. Fehlt danach etwas aus der Lieferung oder ist es anders, bricht der Bau ab (`figure.extend-lost`). Darf sich eine gelieferte Spur ändern, nennt `extend` sie unter `moves`.
+- **`npm run figur` und der Figurenraum** planen eine neue Lieferung mit `extend`. Fehlt ihr etwas, das die eigenen Bewegungen brauchen, fällt es vor dem Schreiben auf. Dafür braucht `index.ts` genau diese Form: `import { withMop } from "./mopp.ts";` und die Zeile oben. Alles andere gilt als eigenes Asset (`figure.own-asset`).
 - **Bewegungen** rechnet `kit/import/poseStage.ts` aus Haltungen der gelieferten Clips. Die Länge kommt unter `clips` in `world3d/figuren/<id>.json`.
 - Trägt der Clip die Figur durch den Raum, nennt er `extras.stride`, siehe [Vertrag](vertrag/figur.md#clips).
 
@@ -101,4 +102,4 @@ export default await importedFigure("domus-lignum-hausmeister", { extend: withMo
 
 **Ganze Lieferung prüfen, ohne etwas zu übernehmen:** `npm run figur -- <ordner> --alle --nur-pruefen --bericht` baut jede Figur nach `assets-out/pruefung/` und gibt ihr dort in `bericht.md` eine Ampel: rot nähme `check` nicht an, gelb hat Warnungen. Bilder: `viewer.html?scene=bogen&figuren=<id>,<id>`. Der Ordner darf danach weg.
 
-**Ohne Terminal prüfen:** Im Figurenraum (`npm run figurenraum`) zieht man die Lieferung in den Browser. Dahinter steht derselbe Weg: `tools/figurenraum/service.ts` nimmt die Dateien nur im Entwicklungsserver und nur von der eigenen Seite an, `inspect.ts` baut und prüft in einem eigenen Prozess mit `adopt` und `verdictOf`. Alles landet unter `assets-out/pruefung/figurenraum/<summe>/`, die letzten zehn Lieferungen bleiben, höchstens 60 Figuren gehen auf einmal. `vite build` nimmt `pruefung/` nicht mit. Zwei Dinge sind anders: Passt `anpassung.json` nicht mehr oder ist die Figur ein eigenes Asset, zeigt der Raum sie rot ohne die Anpassungen, statt abzubrechen. Und die Kennung kommt aus dem Steckbrief, nicht vom Namen des Ordners. Bekommt eine Regel einen neuen Code, gehört ein Satz dazu in `src/figurenraum/lieferungTexte.ts`, ein Test besteht darauf.
+**Ohne Terminal prüfen:** Im Figurenraum (`npm run figurenraum`) zieht man die Lieferung in den Browser. Dahinter steht derselbe Weg: `tools/figurenraum/service.ts` nimmt die Dateien nur im Entwicklungsserver und nur von der eigenen Seite an, `inspect.ts` baut und prüft in einem eigenen Prozess mit `adopt` und `verdictOf`. Alles landet unter `assets-out/pruefung/figurenraum/<summe>/`, die letzten zehn Lieferungen bleiben, höchstens 60 Figuren gehen auf einmal. `vite build` nimmt `pruefung/` nicht mit. Zwei Dinge sind anders: Passt `anpassung.json` oder `extend` nicht mehr oder ist die Figur ein eigenes Asset, zeigt der Raum sie rot ohne die Anpassungen und Ergänzungen, statt abzubrechen. Und die Kennung kommt aus dem Steckbrief, nicht vom Namen des Ordners. Bekommt eine Regel einen neuen Code, gehört ein Satz dazu in `src/figurenraum/lieferungTexte.ts`, ein Test besteht darauf.

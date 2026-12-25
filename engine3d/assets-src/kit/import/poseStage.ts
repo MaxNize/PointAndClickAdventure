@@ -48,7 +48,7 @@ export type Stage = {
 
 /** `level`: Gelenk an `prop_r`, das in neuen Clips waagerecht bleibt, etwa ein Trank im Kolben */
 export function createStage(source: Source, { level }: { level?: string } = {}): Stage {
-  const { root, bones, clips } = source, byName = new Map(bones.map((b) => [b.name, b])), mixer = new AnimationMixer(root), clipOf = (name: string) => clips.find((c) => c.name === name)!, twists = new Map<Side, number>();
+  const { root, bones, clips } = source, byName = new Map(bones.map((b) => [b.name, b])), mixer = new AnimationMixer(root), clipOf = (name: string) => clips.find((c) => c.name === name) ?? fail("figure.clip-missing", `eine eigene Bewegung braucht den Clip „${name}“`), twists = new Map<Side, number>();
   const bone = (name: string) => { const b = byName.get(name); return b ?? fail("figure.stage-bone", `kein Gelenk „${name}“`); };
   const load = (clip: string, t: number) => { mixer.stopAllAction(); mixer.clipAction(clipOf(clip)).play(); mixer.setTime(Math.min(t, clipOf(clip).duration - 1e-6)); root.updateMatrixWorld(true); };
   load("idle", 0);

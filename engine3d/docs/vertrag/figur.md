@@ -38,7 +38,7 @@ Beide Dateien sind Pflicht: die GLB und die Angaben. Einen grauen Körper als Er
 - Ein Clip ist genau so lang, wie `animations.json` sagt. Clips ohne Vorbild dort stehen mit ihrer Länge unter `clips` in den Angaben, nie beides (`figure.clip-twice`).
 - Gelieferte Figuren haben alle Clips, die ihr Steckbrief nennt (`figure.clip-missing`). Weicht eine Länge ab, ist das eine Warnung (`figure.clip-length`).
 - `walk` nennt in `extras.stride`, wie viele Meter ein Zyklus schafft. Daraus rechnet das Spiel das Tempo.
-- Auch ein anderer Clip darf `extras.stride` nennen, wenn er die Figur durch den Raum trägt, negativ heißt rückwärts. Er gilt **nur bei diesem Tempo** (`stride` durch Länge des Clips), **nicht im Stand**: Dort trippeln die Füße. Beispiel: `wischen` des Hausmeisters, -0,48 m in 2,4 s, also 0,2 m/s rückwärts.
+- Auch ein anderer Clip darf `extras.stride` nennen, wenn er die Figur durch den Raum trägt, negativ heißt rückwärts. Er gilt **nur bei diesem Tempo** (`stride` durch Länge des Clips), **nicht im Stand**: Dort trippeln die Füße. `idle` und `talk` nennen deshalb keinen. Beispiel: `wischen` des Hausmeisters, -0,48 m in 2,4 s, also 0,2 m/s rückwärts.
 - Ein Fuß rutscht höchstens 1 cm. Die Sohle steckt höchstens 4 mm im Boden.
 - Beine und Arme stoßen höchstens 1 cm durch den Rock, höchstens 4 mm durch eine Schleppe. Bei gelieferten Figuren gilt das für jeden Stoff, und Zöpfe stecken höchstens 1 cm im Rumpf (`figure.cloth`). Nur durch einen offenen Mantelschoß darf das Bein 2,5 cm treten.
 - Übergänge stimmen: Bewegt ein Clip ein Gelenk, das die anderen in Ruhe lassen, brauchen diese dafür eine Spur in Ruhe.
@@ -103,7 +103,7 @@ Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört 
 - **Leuchtendes** trägt dunkel das Material `leuchten-figur`, seine Farbe steht am Netz. So braucht nicht jede Figur ein eigenes.
 - **Höchstens 20 Netze** je Figur (`figure.meshes`), Ziel 12.
 - **Alle vier Anker** sind da (`figure.anchor-missing`).
-- **Eigene Clips und Teile** kommen über `extend` in `index.ts` dazu, siehe [gelieferte Figur übernehmen](../figuren-import.md#eigene-clips-und-teile). Was geliefert wurde, bleibt ganz erhalten (`figure.extend-lost`). Ihre Länge steht unter `clips` in den Angaben.
+- **Eigene Clips und Teile** kommen über `extend` in `index.ts` dazu, siehe [gelieferte Figur übernehmen](../figuren-import.md#eigene-clips-und-teile). Gelieferte Teile, Gelenke, Materialangaben und Clips bleiben, wie sie sind (`figure.extend-lost`). Ausgenommen sind nur Spuren, die `extend` unter `moves` nennt, beim Hausmeister `prop_r.position`: Der Stiel sitzt höher in der Faust. Ihre Länge steht unter `clips` in den Angaben.
 - **Ausnahmen** stehen mit Begründung in `assets-src/<id>/anpassung.json`. Die Prüfung meldet sie weiter als Warnung.
 
 ### Steckbrief

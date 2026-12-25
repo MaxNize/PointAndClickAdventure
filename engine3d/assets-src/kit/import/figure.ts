@@ -45,7 +45,7 @@ function sizeOf(source: Source): [number, number, number] {
   return high.map((v, k) => v - low[k]) as [number, number, number];
 }
 
-export type Imported = { source: Source; nets: ImportedNet[]; delivery: Delivery; changes: Changes; /** Fehlt, wenn die Figur nicht geht */ gait?: Gait; /** Angehobene Requisiten */ lifts: Lift[]; /** Eigene Anker aus `extend` */ anchors: readonly OwnAnchor[] };
+export type Imported = { source: Source; /** Dieselbe Figur ohne die eigenen Clips und Teile aus `extend` */ delivered: Source; nets: ImportedNet[]; delivery: Delivery; changes: Changes; /** Fehlt, wenn die Figur nicht geht */ gait?: Gait; /** Angehobene Requisiten */ lifts: Lift[]; /** Eigene Anker aus `extend` */ anchors: readonly OwnAnchor[] };
 
 /** Gang mit stehenden Füßen, alle anderen Clips bleiben die der Lieferung. */
 function plantFeet(source: Source, { gait }: Changes): { source: Source; gait?: Gait } {
@@ -58,10 +58,13 @@ function plantFeet(source: Source, { gait }: Changes): { source: Source; gait?: 
 export async function planFigure(delivery: Delivery, changes: Changes, extend?: Extend): Promise<Imported> {
   const read = await readFigure(delivery.glb);
   checkSkeleton(read, delivery);
-  const { source: planted, gait } = plantFeet(read, changes), { source: lifted, lifts } = liftProps(planted, changes), { source, materials, anchors } = extended(lifted, extend);
+  const { source: planted, gait } = plantFeet(read, changes), { source: lifted, lifts } = liftProps(planted, changes), { source, materials, anchors } = extended(lifted, extend, delivery.materials);
   const nets = netsOf(rolesOf(source, { materials: { ...delivery.materials, ...materials } }, changes));
-  return { source, gait, lifts, nets, delivery, changes, anchors };
+  return { source, delivered: lifted, gait, lifts, nets, delivery, changes, anchors };
 }
+
+/** Die Figur, wie sie ohne `extend` wäre: Daraus kommen die Kerndaten und der Vergleich mit der alten Lieferung. */
+export const asDelivered = (plan: Imported): Imported => ({ ...plan, source: plan.delivered });
 
 export function defineFigure({ source, nets, delivery, anchors }: Imported): AssetDef {
   const roles = new Map(nets.flatMap((net) => net.parts.map((name) => [name, net as Role]))), height = delivery.figure.height as number;

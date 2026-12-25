@@ -183,7 +183,8 @@ test("FA-E-35: Ein eigenes Asset überschreibt der Import nicht, mit --alle übe
     fs.writeFileSync(index, fs.readFileSync(path.join(ROOT, "assets-src", ID, "index.ts"), "utf8").replace(/\r?\n/g, "\r\n"));
     assert.equal((await adopt(root, ID, files, "01.01.2027")).state, "neu");
     // Mit eigenen Clips und Teilen bleibt sie eine Lieferung, und der Import lässt ihre Zeile stehen
-    fs.writeFileSync(index, `export default await importedFigure("${ID}", { extend: mehr });\n`);
+    fs.writeFileSync(index, `import { mehr } from "./mehr.ts";\n\nexport default await importedFigure("${ID}", { extend: mehr });\n`);
+    fs.writeFileSync(path.join(path.dirname(index), "mehr.ts"), "export const mehr = (source) => ({ source });\n");
     assert.equal((await adopt(root, ID, files, "01.01.2027")).writes.has(`assets-src/${ID}/index.ts`), false);
     for (const id of [ID, "vita"]) { fs.mkdirSync(path.join(box, id), { recursive: true }); for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(box, id, name.replace(ID, id)), data); }
     const all = run("--alle"), one = run("vita");

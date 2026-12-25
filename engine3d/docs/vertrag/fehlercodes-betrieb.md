@@ -13,8 +13,8 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `figure.role-unknown`, `figure.part-twice`, `figure.skin-mismatch` | Material ohne Angaben oder Farbe, ein Material an zwei Netzen, oder Gelenke passen nicht |
 | `figure.override-unused`, `figure.prop-lift` | `anpassung.json` nennt etwas, das es nicht gibt oder das nichts bewirkt, oder eine Requisite lässt sich nicht so weit anheben |
 | `figure.gait-walk`, `figure.gait-sole`, `figure.gait-reach`, `figure.gait-slip` | `walk` ohne `extras.stride`, Fuß ohne Sohle oder zu weit weg, oder der Fuß rutscht, und keine Korrektur gelang (Warnung) |
-| `figure.extend-lost` | Eigene Clips und Teile einer gelieferten Figur haben etwas aus der Lieferung entfernt oder getauscht |
-| `figure.stage-bone`, `figure.stage-reach` | Eine selbst gebaute Bewegung nennt ein Gelenk, das es nicht gibt, oder ein Fuß reicht nicht bis an seinen Ort |
+| `figure.extend-lost` | Eigene Clips und Teile einer gelieferten Figur haben etwas aus der Lieferung entfernt, getauscht oder ihm denselben Namen gegeben |
+| `figure.stage-bone`, `figure.stage-reach` | Eine selbst gebaute Bewegung nennt ein Gelenk, das es nicht gibt, oder eine Hand oder ein Fuß reicht nicht bis an ihren Ort |
 | `figure.hand-busy` | In der Greifhand steckt eine Requisite (Warnung) |
 | `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |
 | `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |

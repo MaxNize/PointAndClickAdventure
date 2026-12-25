@@ -5,7 +5,7 @@ import { Bone, Color, Vector3, type BufferGeometry } from "three";
 import type { MaterialEntry } from "../kit/import/delivery.ts";
 import type { Extension } from "../kit/import/extend.ts";
 import { raised } from "../kit/import/props.ts";
-import type { Source, SourcePart } from "../kit/import/read.ts";
+import { fail, type Source, type SourcePart } from "../kit/import/read.ts";
 import { createKit } from "../kit/index.ts";
 import { mopClamp, mopFringe, type Lay } from "../kit/mop.ts";
 import type { V3 } from "../kit/solid.ts";
@@ -73,10 +73,10 @@ const IRON_LOOK: MaterialEntry = { color: "#5d606a", metal: 0.85, game: "figur-h
 
 /** Hängt den Mopp an seinen Besen. In den gelieferten Clips rutscht nur der Stiel in der Faust, alles andere bleibt. */
 export function withMop(source: Source): Extension {
-  const prop = source.bones.find((b) => b.name === "prop_r")!;
+  const prop = source.bones.find((b) => b.name === "prop_r") ?? fail("figure.stage-bone", "kein Gelenk „prop_r“, daran hängt der Mopp");
   source.root.updateMatrixWorld(true);
   const skeleton = withChains(source, prop), parts = partsOf(skeleton.bones, prop.matrixWorld.clone());
   const kept = source.clips.map((c) => raised(c, prop, c.name === "walk" ? RAISE.walk : RAISE.stand)), full: Source = { ...source, ...skeleton, clips: kept, parts: new Map([...source.parts, ...parts.map((p) => [p.name, p] as const)]) };
   const clips = [...kept, ...wipingClips(full)];
-  return { source: { ...full, clips: clips.map((c) => swinging(full, c)) }, materials: { "mopp-fransen": YARN_LOOK, "mopp-klemme": IRON_LOOK }, anchors: [{ name: "mopp", bone: "prop_r", at: [0, MOP_AT.floor, 0] }] };
+  return { source: { ...full, clips: clips.map((c) => swinging(full, c)) }, materials: { "mopp-fransen": YARN_LOOK, "mopp-klemme": IRON_LOOK }, anchors: [{ name: "mopp", bone: "prop_r", at: [0, MOP_AT.floor, 0] }], moves: ["prop_r.position"] };
 }

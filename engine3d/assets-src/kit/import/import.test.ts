@@ -9,7 +9,9 @@ import type { Mesh, SkinnedMesh } from "three";
 import { loadFigure } from "../../../tools/check/figure.ts";
 import { buildAsset } from "../export.ts";
 import { CHANGES_FILE, readAdopted, type Changes, type Delivery } from "./delivery.ts";
+import type { Extension } from "./extend.ts";
 import { defineFigure, NEEDED, planFigure } from "./figure.ts";
+import type { Source } from "./read.ts";
 import { netsOf, roleOf } from "./roles.ts";
 import { piecesOf } from "./hairUv.ts";
 import { withUv } from "./uv.ts";
@@ -129,4 +131,13 @@ test("FA-E-35: Strähne, die waagerecht um den Kopf läuft: U misst ihre Länge,
 test("FA-E-35: Eine Erweiterung ergänzt, was geliefert wurde, und darf nichts davon weglassen", async () => {
   const { delivery, changes } = readAdopted("domus-lignum-hausmeister", new URL("../../domus-lignum-hausmeister/", import.meta.url));
   await assert.rejects(planFigure(delivery, changes, (source) => ({ source: { ...source, clips: source.clips.slice(1), parts: new Map([...source.parts].filter(([name]) => name !== "reisig")) } })), /figure\.extend-lost: .*Teil reisig, Clip idle/);
+  const plan = (change: (source: Source) => Partial<Extension>) => planFigure(delivery, changes, (source) => ({ source, ...change(source) }));
+  /** Tauscht einen Clip gegen eine Kopie mit einer Änderung */
+  const recut = (source: Source, name: string, change: (clip: Source["clips"][number]) => void): Source => ({ ...source, clips: source.clips.map((c) => { if (c.name !== name) return c; const next = c.clone(); next.userData = c.userData; change(next); return next; }) });
+  const bent = (clip: Source["clips"][number]) => { clip.tracks.find((t) => t.name === "head.quaternion")!.values[0]! += 0.01; };
+  await assert.rejects(plan((s) => ({ source: recut(s, "talk", bent) })), /figure\.extend-lost: .*tauscht Spur head\.quaternion in Clip talk, das/);
+  await assert.rejects(plan((s) => ({ source: recut(s, "walk", (c) => { c.userData = { stride: 2 }; }) })), /figure\.extend-lost: .*Länge oder extras von Clip walk/);
+  await assert.rejects(plan((s) => ({ source: { ...s, clips: [...s.clips, s.clips.find((c) => c.name === "talk")!] } })), /figure\.extend-lost: .*Clip talk \(doppelt\)/);
+  await assert.rejects(plan(() => ({ materials: { reisig: { color: "#ffffff" } } })), /figure\.extend-lost: .*Angaben zu reisig/);
+  assert.equal((await plan((s) => ({ source: recut(s, "talk", bent), moves: ["head.quaternion"] }))).source.clips.length, (await planFigure(delivery, changes)).source.clips.length);
 });
