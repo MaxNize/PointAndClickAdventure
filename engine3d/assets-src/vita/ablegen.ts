@@ -82,13 +82,13 @@ function body(stage: Stage, t: number): void {
 }
 type Foot = { ankle: Vector3; turn: Quaternion; /** Richtung des Knies */ knee: Vector3 };
 const footOf = (stage: Stage, s: Side): Foot => ({ ankle: stage.at(`foot_${s}`), turn: stage.world(`foot_${s}`), knee: stage.at(`shin_${s}`).sub(stage.at(`thigh_${s}`).lerp(stage.at(`foot_${s}`), 0.5)).normalize() });
-/** Füße: im Knien liegen die Schienbeine auf dem Boden, die Zehen zeigen nach hinten */
+/** Ein Fuß nach dem anderen geht zurück und beim Aufstehen wieder vor, sonst schleiften beide über den Boden */
+const BACK = { r: curve([[B.kneels + 0.1, 0], [B.kneels + 0.85, 1], [B.rises + 0.62, 1], [SECONDS - 0.2, 0]]), l: curve([[B.kneels + 0.8, 0], [B.kneels + 1.45, 1], [B.rises + 0.05, 1], [B.rises + 0.66, 0]]) };
+/** Im Knien liegen die Schienbeine auf dem Boden, die Fußballen stehen auf. */
 function legs(stage: Stage, stand: Record<Side, Foot>, t: number): void {
-  const k = down(t);
   for (const s of ["l", "r"] as const) {
-    const { ankle, turn, knee } = stand[s], x = s === "l" ? -0.075 : 0.085;
-    const lead = Math.min(1, k * (s === "l" ? 1.25 : 1)), spot = ankle.clone().lerp(v3(x, 0.118, -0.385), lead);
-    stage.foot(s, spot, yxz(68 * lead).multiply(turn), knee.clone().lerp(v3(s === "l" ? -0.06 : 0.06, -0.4 * k, 1), Math.min(1, k * 4)));
+    const { ankle, turn, knee } = stand[s], k = BACK[s](t), x = s === "l" ? -0.075 : 0.085, spot = ankle.clone().lerp(v3(x, 0.138, -0.385), k).add(v3(0, 0.075 * Math.sin(Math.PI * k), 0));
+    stage.foot(s, spot, yxz(68 * k).multiply(turn), knee.clone().lerp(v3(s === "l" ? -0.06 : 0.06, -0.4 * k, 1), Math.min(1, Math.max(k, down(t)) * 4)));
   }
 }
 
@@ -107,17 +107,30 @@ export function putAway(stage: Stage, source: Source): AnimationClip {
     legs(stage, stand, t);
     const flask = stage.bone("hips").matrixWorld.clone().multiply(belt), hook = atBelt(flask, inHand, idleAt.r.turn);
     for (const side of ["l", "r"] as const) {
-      const s = side === "l" ? -1 : 1, held = atBox(side, t), then = after(stage, side, t), p = presses(t), firm = grips(t), late = side === "r" ? takes(t) : 0;
-      const from = { wrist: then.wrist.clone().lerp(hook.wrist, late), turn: then.turn.clone().slerp(hook.turn, late) }, gone = side === "r" ? 1 - carries(t) : back;
-      const spot = t < B.shut ? held.wrist.clone().lerp(then.wrist, p).addScaledVector(OVER, Math.sin(Math.PI * p)) : from.wrist.lerp(idleAt[side].wrist, 1 - gone).addScaledVector(AROUND, Math.sin(Math.PI * late)), turn = t < B.shut ? held.turn.clone().slerp(then.turn, p) : from.turn.slerp(idleAt[side].turn, 1 - gone);
-      const miss = stage.arm(side, spot, turn, v3(s * mix(0.55, 0.9, down(t)), -0.7, -0.5), gone);
-      if (miss > REACH && (firm > 0.5 || (side === "r" && (p === 1 || late === 1)))) fail("figure.stage-reach", `Hand ${side} ist bei ${t.toFixed(2)} s ${(miss * 1000).toFixed(0)} mm zu weit weg`);
+      const gone = side === "r" ? 1 - carries(t) : back, goal = t < B.shut ? putting(stage, side, t) : leaving(after(stage, side, t), side === "r" ? { hook, late: takes(t) } : undefined, idleAt[side], 1 - gone);
+      const miss = stage.arm(side, goal.wrist, goal.turn, v3((side === "l" ? -1 : 1) * mix(0.55, 0.9, down(t)), -0.7, -0.5), gone);
+      if (miss > REACH && mustReach(side, t)) fail("figure.stage-reach", `Hand ${side} ist bei ${t.toFixed(2)} s ${(miss * 1000).toFixed(0)} mm zu weit weg`);
       if (t < B.lets) stage.fingers(side, carry[side], box[side], above(t));
-      else stage.fingers(side, idle, push[side], side === "r" ? 1 - closes(t) : back);
+      else stage.fingers(side, idle, push[side], eases(side, t));
     }
     if (t < TAKES) hang(stage.bone("prop_r"), flask);
   }, { clip: "idle", time: (s) => (s / 6) * SECONDS });
 }
+
+/** Bis die Schublade zu ist: von der Box zur Front der Schublade und zum Schenkel, im Bogen über ihre Kante */
+function putting(stage: Stage, side: Side, t: number): Hand {
+  const held = atBox(side, t), then = after(stage, side, t), p = presses(t);
+  return { wrist: held.wrist.lerp(then.wrist, p).addScaledVector(OVER, Math.sin(Math.PI * p)), turn: held.turn.slerp(then.turn, p) };
+}
+/** Danach zurück in den Stand (`home` 1), die Hand des Kolbens holt ihn vorher am Gürtel ab */
+function leaving(from: Hand, flask: { hook: Hand; late: number } | undefined, stand: Hand, home: number): Hand {
+  if (flask) { from.wrist.lerp(flask.hook.wrist, flask.late).addScaledVector(AROUND, Math.sin(Math.PI * flask.late)); from.turn.slerp(flask.hook.turn, flask.late); }
+  return { wrist: from.wrist.lerp(stand.wrist, home), turn: from.turn.slerp(stand.turn, home) };
+}
+/** Wie weit die Finger noch in der Haltung vom Schieben sind */
+const eases = (side: Side, t: number) => (side === "r" ? 1 - closes(t) : home(t));
+/** Wann eine Hand etwas anfasst und deshalb wirklich dort sein muss */
+const mustReach = (side: Side, t: number) => grips(t) > 0.5 || (side === "r" && (presses(t) === 1 || takes(t) === 1));
 
 /** Beide Hände brauchen Platz: Der Kolben hängt solange in der Schlaufe. Beim Aufstehen holt ihre linke Hand (`r`) ihn dort ab. */
 const TAKES = 13.6, takes = curve([[B.shut + 0.05, 0], [TAKES, 1]]), closes = curve([[TAKES - 0.45, 0], [TAKES, 1]]), carries = curve([[TAKES, 0], [SECONDS - 0.03, 1]]), AROUND = v3(0.1, 0.02, 0.02), /** Bogen der Hände über die Kante der Schublade */ OVER = v3(0, 0.07, -0.02);

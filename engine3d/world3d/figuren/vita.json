@@ -18,6 +18,7 @@
     { "from": "thigh_l", "to": "shin_l", "radius": 0.036 }, { "from": "shin_l", "to": "foot_l", "radius": 0.034 },
     { "from": "thigh_r", "to": "shin_r", "radius": 0.036 }, { "from": "shin_r", "to": "foot_r", "radius": 0.034 },
     { "from": "thigh_l", "to": "shin_l", "radius": 0.05, "offset": [0, -0.13, 0.01], "only": "skirt" }, { "from": "thigh_r", "to": "shin_r", "radius": 0.05, "offset": [0, -0.13, 0.01], "only": "skirt" },
+    { "from": "foot_l", "to": "foot_r", "radius": 0.085, "offset": [0, -0.02, -0.04], "only": "train" },
     { "from": "foot_l", "to": "toe_l", "radius": 0.055, "only": "train" }, { "from": "foot_r", "to": "toe_r", "radius": 0.055, "only": "train" }
   ]
 }
