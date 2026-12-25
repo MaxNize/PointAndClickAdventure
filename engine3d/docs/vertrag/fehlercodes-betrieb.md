@@ -41,7 +41,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown`, `actors.room-twice` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar, oder ihr Raum steht schon |
 | `light.load-failed`, `light.file-broken`, `light.file-used`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt, für einen zweiten Besuch nicht neu geladen oder passt nicht zu einem Asset |
 | `bake.layers-full` | Der Raum hat mehr als 32 Lichtschichten. Schalter zusammenlegen |
-| `render.keep-off` | Eine neue Fassung von three hat ihr Inneres geändert: Räume stocken beim Wiederkommen, sonst läuft alles (`src/render/keepPrograms.ts`) |
+| `render.keep-off`, `render.drop-off` | Eine neue Fassung von three hat ihr Inneres geändert, sonst läuft alles. `keep-off`: Räume stocken beim Wiederkommen (`src/render/keepPrograms.ts`). `drop-off`: Gegangene Räume bleiben im Speicher (`src/render/dropLists.ts`) |
 | `light.node-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe oder Hauptlicht fehlt, oder Lampen fielen weg |
 | `effects.unknown`, `effects.node-missing` | Effekt oder sein Knoten fehlt |
 | `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |
