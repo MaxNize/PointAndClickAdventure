@@ -3,6 +3,7 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkScenes } from "../../../src/features/director/scenes/check.ts";
+import { checkFlags } from "../../../src/features/director/scenes/checkFlags.ts";
 import { lightIssues } from "../../../src/features/light/lightIssues.ts";
 import { standIssues } from "../../../src/features/light/standIssues.ts";
 import { checkDoors } from "../../../src/world/doorChecks.ts";
@@ -45,6 +46,7 @@ function checkGame(root, game, reports) {
     else if (!issues.length) all.push({ level: "error", code: "room3d.base-missing", file: `world3d/${id}/base.json`, message: "fehlt oder ist ungültig" });
   }
   for (const id of rooms.keys()) if (!content.rooms.has(id)) all.push({ level: "error", code: "room3d.room-unknown", file: `world3d/${id}/base.json`, message: `Raum gibt es in ${game.content} nicht. ${suggest(id, content.rooms.keys())}` });
+  all.push(...checkFlags(rooms, content));
   const worlds = new Map([...rooms].map(([id, r]) => [id, r.room]));
   all.push(...checkScenes(rooms, content, { ...reports, blocks: BLOCKS.get(game.id) }), ...checkPassages(worlds, content), ...checkDoors(worlds, new Map([...content.rooms].map(([id, r]) => [id, r.def])), reports.nodes));
   for (const [id, composed] of rooms) if (isLit(world.files, id, composed.room)) all.push(...lightIssues(id, composed), ...standIssues(id, composed, content.rooms.get(id)?.def ?? {}));

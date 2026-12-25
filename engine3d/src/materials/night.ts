@@ -3,7 +3,7 @@
 // Alle Stufen stecken in denselben Programmen. Je Netz gibt es nur, was die Figur gerade ist (`userData.figure`), wie die
 // Stufen aussehen, steht in world3d/figurenlook/stufen.json und liegt hier in gemeinsamen Reglern.
 import type { Camera, Object3D } from "three";
-import { Color, Vector3, type Node } from "three/webgpu";
+import { Color, Vector3, Vector4, type Node } from "three/webgpu";
 import { cameraViewMatrix, luminance, mix, modelPosition, normalView, positionView, positionViewDirection, positionWorld, smoothstep, uniform, vec3, vec4 } from "three/tsl";
 import type { LitFromBehind } from "./skipLamps.ts";
 import type { F, V3 } from "./surface.ts";
@@ -19,6 +19,7 @@ export type WaveLook = { /** Breite des Übergangs, Anteil der Figurenhöhe */ s
 export type FigureNight = {
   /** 0 fremd, 1 angesprochen, 2 gut bekannt, dazwischen läuft der Wandel */ known: number;
   soul: Color; /** Augen in der Welt */ eyes: readonly [Vector3, Vector3]; /** Höhe in Metern */ height: number;
+  /** Lichtsaum gegen den der Stufe: rgb mal seine Farbe, w mal seine Schärfe. Fehlt es, bleibt er unverändert. */ edge?: Vector4;
 };
 
 type Frame = { object: Object3D | null; camera?: Camera | null };
@@ -27,6 +28,8 @@ const knownOf = uniform(2).onObjectUpdate(({ object }: Frame) => figureOf(object
 const heightOf = uniform(1.7).onObjectUpdate(({ object }: Frame) => figureOf(object)?.height ?? 1.7) as unknown as F;
 /** Rückwurf des Teils, trennt helle von dunklen Stoffen */
 const toneOf = uniform(0.2).onObjectUpdate(({ object }: Frame) => (object?.userData.tone as number | undefined) ?? 0.2) as unknown as F;
+const PLAIN = new Vector4(1, 1, 1, 1);
+const edgeOf = uniform(PLAIN).onObjectUpdate(({ object }: Frame) => figureOf(object)?.edge ?? PLAIN) as unknown as Node<"vec4">;
 const NONE = new Color(0), FAR = new Vector3(0, -999, 0);
 const soulOf = uniform(new Color(0)).onObjectUpdate(({ object }: Frame) => figureOf(object)?.soul ?? NONE) as unknown as V3;
 const eyes = [0, 1].map((i) => uniform(new Vector3()).onObjectUpdate(({ object, camera }: Frame, self: { value: Vector3 }) => {
@@ -101,7 +104,7 @@ export function answerDark(plain: object, ao: F): void {
 
     const graze = normalView.dot(positionViewDirection).clamp(0, 1).oneMinus().toVar() as unknown as F;
     // Erst die Obergrenze, dann der Verlauf: Unter einer starken Lampe wird die Kante heller, aber nie breiter
-    const edge = under((rim as unknown as V3).mul(pick("rim")) as V3, pick("rimCap")).mul(graze.pow(pick("rimSharp"))).mul(folds) as V3;
+    const edge = under((rim as unknown as V3).mul(pick("rim")) as V3, pick("rimCap")).mul(edgeOf.rgb).mul(graze.pow(pick("rimSharp").mul(edgeOf.w))).mul(folds) as V3;
     let near = vec3(0).x as F;
     for (const at of eyes) {
       const to = at.sub(positionView) as V3, d2 = to.dot(to) as F;
