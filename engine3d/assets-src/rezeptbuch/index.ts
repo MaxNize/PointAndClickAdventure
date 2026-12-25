@@ -1,6 +1,6 @@
 // Guttas eigenes Rezeptbuch, das er Vita im Korridor überreicht: ein schwerer alter Lederband mit Bünden, Beschlägen, zwei Schließen
 // und seinem Zeichen in Kupfer. Es liegt flach, wie man es mit beiden Händen trägt. Ursprung: Mitte der Standfläche. Der Deckel
-// zeigt nach +Y, der Kopf nach +Z, der Rücken nach +X: So liest es, wer es trägt, denn vorn ist von ihm weg.
+// zeigt nach +Y, der Kopf nach −Z, der Rücken nach −X: So liest es, wer es bekommt, denn +Z zeigt bei der Übergabe zum Nehmer.
 import type { BufferGeometry } from "three";
 import { defineAsset } from "../kit/index.ts";
 import type { V2, V3 } from "../kit/solid.ts";
@@ -62,9 +62,11 @@ export default defineAsset({
   build(kit: Kit) {
     kit.ambient({ distance: 0.05, growth: 0.02, detail: 0.05, ground: false, wall: false });
     const ribbon = kit.tube([[0.03, THICK * 0.55, -LONG / 2 + 0.02], [0.031, THICK * 0.55, -LONG / 2 - 0.001], [0.0335, THICK * 0.42, -LONG / 2 - 0.0065], [0.0325, THICK * 0.12, -LONG / 2 - 0.0075]], 0.004, { profile: [[-0.0042, -0.0004], [0.0042, -0.0004], [0.0042, 0.0004], [-0.0042, 0.0004]], normal: [0, 1, 0] });
+    // Gebaut ist es andersherum, Kopf nach +Z und Rücken nach +X
+    const turned = (g: BufferGeometry) => kit.place(g, { at: [0, 0, 0], rotate: [0, 180, 0] });
     return kit.group(kit.part("buch",
-      kit.mesh(leather(kit), "leder"), kit.mesh(pages(kit), "papier"), kit.mesh(brass(kit), "messing"),
-      kit.mesh(ribbon, "samt", { castShadow: false }), kit.mesh(sign(kit), "leuchten-kupfer", { castShadow: false }),
+      kit.mesh(turned(leather(kit)), "leder"), kit.mesh(turned(pages(kit)), "papier"), kit.mesh(turned(brass(kit)), "messing"),
+      kit.mesh(turned(ribbon), "samt", { castShadow: false }), kit.mesh(turned(sign(kit)), "leuchten-kupfer", { castShadow: false }),
     ));
   },
 });
