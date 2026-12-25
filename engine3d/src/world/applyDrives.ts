@@ -2,10 +2,25 @@
 // nicht gibt (Asset fehlt), werden übergangen.
 import type { Object3D } from "three";
 import type { RoomDrives } from "./drives.ts";
+import type { Room3D } from "./schema.ts";
 
 type Rest = { position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number] };
 
-export function createDriveTarget(drives: RoomDrives, node: (name: string) => Object3D | undefined) {
+/** Ab diesem Pegel zeigt sich ein Knoten, ab `FULL` verdeckt er in `covers` alles hinter sich. */
+const SEEN = 0.01, FULL = 0.999;
+
+/** Hinter der ersten Kulisse, die voll steht, sähe man nichts. Beginnt sie zu gehen, steht die nächste im selben Bild da. */
+function cover(names: readonly string[], shown: RoomDrives["shown"], node: (name: string) => Object3D | undefined): void {
+  let hidden = false;
+  for (const name of names) {
+    const o = node(name), level = shown.get(name) ?? 1;
+    if (!o) continue;
+    o.visible = !hidden && level > SEEN;
+    hidden ||= level >= FULL;
+  }
+}
+
+export function createDriveTarget(drives: RoomDrives, node: (name: string) => Object3D | undefined, covers: Room3D["covers"] = {}) {
   const rests = new Map<Object3D, Rest>();
   /** Ruhelage aus der GLB, gemerkt, bevor zum ersten Mal etwas bewegt wird. */
   const restOf = (o: Object3D): Rest => {
@@ -24,8 +39,9 @@ export function createDriveTarget(drives: RoomDrives, node: (name: string) => Ob
     }
     for (const [name, level] of drives.shown) {
       const o = node(name);
-      if (o) o.visible = level > 0.01;
+      if (o) o.visible = level > SEEN;
     }
+    for (const list of Object.values(covers)) cover(list, drives.shown, node);
     // Die Materialbibliothek liest die Stärke je Objekt aus `userData.glow`.
     for (const [name, value] of drives.glow) node(name)?.traverse((o) => { o.userData.glow = value; });
   };

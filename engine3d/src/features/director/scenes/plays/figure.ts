@@ -69,7 +69,7 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
       // Während sie auf den Raum wartet, geht noch niemand.
       const play = waits ? plays[0]! : activeOf(plays, since), t = since(play.mark), step = stepAt(play, t ?? -1), faces = t === undefined ? undefined : play.faces, pose = poseOf(body, step, faces);
       pose.yaw += turned(play, step, since);
-      body.place(pose, { snap: farFrom(body, pose) > apart });
+      body.place(pose, { snap: farFrom(body, pose) > apart, leads: true });
       slack = Math.min(slack, farFrom(body, pose));
       look(body, faces);
       setActivity(body, activityOf(play, step, t ?? -1), waits);

@@ -201,7 +201,7 @@ const phase = strict({ part: id.optional(), rpm: positive, upSec: notNegative, d
 const hotspotFields = { node: node("hotspot"), lookAt: anyNode.optional(), grip: node("anchor").optional(), closeup: id.optional() };
 
 /** Alle Abschnitte mit benannten Einträgen. Jedes Fragment darf jeden Abschnitt füllen, jeden Schlüssel aber nur einmal. */
-export const SECTIONS = ["hotspots", "parts", "phases", "signals", "motions", "lights", "emitters", "cameras", "sounds", "actors", "changes", "liquids", "walkers", "scenes", "gives"] as const;
+export const SECTIONS = ["hotspots", "parts", "phases", "signals", "motions", "lights", "emitters", "cameras", "sounds", "actors", "changes", "covers", "liquids", "walkers", "scenes", "gives"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const entries = {
@@ -219,7 +219,7 @@ const entries = {
   /** Figur aus room.json: welchen Clip sie in diesem Raum statt `idle` oder `talk` zeigt. Der erste mit erfülltem `when` gilt. */
   actors: z.record(id, strict({ clips: z.array(strict({ for: z.enum(["idle", "talk"]), clip: id, when: condition.optional() })).min(1) })).optional(),
   changes: z.record(id, change).optional(),
-  liquids: z.record(id, liquid).optional(),
+  /** Kulissen, die einander ganz verdecken, vorderste zuerst (applyDrives.ts), nur in effekte.json */ covers: z.record(id, z.array(movable).min(2).refine((l) => new Set(l).size === l.length, "nennt einen Knoten zweimal")).optional(), liquids: z.record(id, liquid).optional(),
   walkers: z.record(id, walker).optional(), /** nur in szenen.json */ scenes: z.record(id, scene).optional(), gives: z.record(id, give).optional(),
 };
 /** Grundstimmung des Raums aus world3d/effekte/stimmungen.json, höchstens einmal */

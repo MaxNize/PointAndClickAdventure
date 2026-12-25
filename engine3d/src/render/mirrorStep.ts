@@ -18,24 +18,28 @@ export type MirrorStep = {
   velocity(): TextureNode;
   /** `on`: Dieses Bild soll jedes Programm übersetzen, auch wenn der Boden nicht zu sehen ist. */
   warm(on: boolean): void;
+  /** Nach einem Schnitt: Was sich davor im Spiegelbild bewegt hat, gilt nicht mehr. */
+  forget(): void;
 };
 
 /** Spiegelt die Stufe überhaupt etwas? */
 export const mirrors = (q: Quality): boolean => q.ssr || q.floor !== null;
 
-export function createMirrorStep({ scenePass, camera, quality, floor: ask, floorEffects, later }: ChainOptions, { own, tuners }: Keep): MirrorStep {
+export function createMirrorStep({ scenePass, camera, quality, floor: ask, floorEffects, later, noTemporal }: ChainOptions, { own, tuners }: Keep): MirrorStep {
   const plain = () => scenePass.getTextureNode("velocity");
-  if (!mirrors(quality)) return { over: (below) => below, velocity: plain, warm() {} };
+  if (!mirrors(quality)) return { over: (below) => below, velocity: plain, warm() {}, forget() {} };
   const color = scenePass.getTextureNode("output"), depth = scenePass.getTextureNode("depth"), packed = scenePass.getTextureNode("normal");
   const floor = quality.floor ? own(new FloorMirrorNode(scenePass, { ask, effects: floorEffects, later })) : undefined;
-  const { node, over: blend, floorShare } = createMirror({ color, depth, packed, camera, rays: quality.ssr, floor });
+  // Braucht den Anteil aus `createMirror`, und das liest umgekehrt aus ihm. Ohne zeitliche Glättung gibt es keine Bewegung.
+  let moves: FloorMotionNode | undefined;
+  const { node, over: blend, floorShare } = createMirror({ color, depth, packed, camera, rays: quality.ssr, floor, ...(noTemporal ? {} : { stirred: () => moves!.stirred }) });
   const over: MirrorStep["over"] = (below) => vec4(blend(below.rgb), below.a);
   if (node) {
     own(node);
     tuners.push((q) => { node.resolutionScale = q.renderScale * 0.5; });
   }
-  if (!floor) return { over, velocity: plain, warm() {} };
-  const moves = own(new FloorMotionNode(scenePass, floor, floorShare()));
+  if (!floor) return { over, velocity: plain, warm() {}, forget() {} };
+  const motion = moves = own(new FloorMotionNode(scenePass, floor, floorShare()));
   tuners.push((q) => { if (q.floor) floor.scale = q.floor.scale; });
-  return { over, velocity: () => moves.getTextureNode(), warm(on) { floor.warm = moves.warm = on; } };
+  return { over, velocity: () => motion.getTextureNode(), warm(on) { floor.warm = motion.warm = on; }, forget: () => { motion.forget(); } };
 }

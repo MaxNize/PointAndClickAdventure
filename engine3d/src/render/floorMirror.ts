@@ -19,6 +19,8 @@ export type FloorSource = {
   map?(): FloorMap | undefined;
   /** Was nicht ins Spiegelbild gehört, in jedem Bild neu gefragt */
   skip(): readonly Object3D[];
+  /** Figuren, die im Spiegelbild eine eigene Haltung haben: setzt sie ein und gibt zurück, was sie wieder wegnimmt */
+  pose?(): () => void;
 };
 /** Leuchtende Teilchen, die einen eigenen Durchgang haben (features/effects/overlay.ts). `depth`: der Knoten, an dem sie sich verdecken */
 export type FloorEffects = { scene: Scene; busy: boolean; depth: TextureNode };
@@ -135,10 +137,11 @@ export class FloorMirrorNode extends Node<"vec4"> {
     this.lens.value.copy(eye.projectionMatrixInverse);
     saved = reset(renderer, scene, saved);
     const auto = scene.matrixWorldAutoUpdate, inner = renderer as unknown as Inner, depth = inner._callDepth;
-    let hidden: Object3D[] = [];
+    let hidden: Object3D[] = [], unpose: (() => void) | undefined;
     try {
       hidden = source.skip().filter((o) => o.visible);
       for (const o of hidden) o.visible = false;
+      unpose = source.pose?.();
       scene.matrixWorldAutoUpdate = false;
       inner._callDepth = 0; // wie der Hauptpass, three trennt danach seine Schlüssel
       // Durchsichtiges bräuchte eine eigene Kopie des Bildes dahinter, Staub und heiße Luft sieht man im Boden nicht.
@@ -150,6 +153,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
       keepMotion(() => borrowShadows(() => renderer.render(scene, eye)));
       this.drawEffects(renderer as WebGPURenderer, target);
     } finally {
+      unpose?.();
       inner._callDepth = depth;
       scene.matrixWorldAutoUpdate = auto;
       for (const o of hidden) o.visible = true;
