@@ -115,10 +115,12 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 | `offers` | Bedingung, freiwillig: Der Geber streckt ihn schon hin, bevor `given` gilt, etwa solange er darüber spricht (`{ "flag": "szene.<id>.<marke>" }`). Gilt sie nicht mehr, nimmt er ihn zurück. Braucht `held` und `to` |
 | `given` | Bedingung: Er wandert zum Nehmer, einen Augenblick halten ihn beide |
 | `stowed` | Bedingung oder Sekunden nach `given`: Er wird eingesteckt. Ohne Angabe bleibt er in der Hand |
+| `raise` | freiwillig: `{ "when": …, "to": 1.45, "ms": 1200 }`. Wer ihn hält, hebt ihn, solange `when` gilt, auf `to` Meter über dem Boden (0,8 bis 1,8), eine Armlänge vor sich. `ms` dauert der Weg hinauf und wieder hinab |
 | `hands` | `beide`, `links`, `rechts` oder ein Paar `["rechts", "links"]` für Geber und Nehmer, nur mit `to`. Links und rechts gelten, wenn man die Figur von vorn sieht, `links` ist das Gelenk `hand_l` |
 
 - **Dauer:** mit beiden Händen 3,3 s hinüber und 1,7 s einstecken, mit einer Hand 1,7 s und 0,8 s. Gilt `stowed` schon, während er noch wandert, geht das gut doppelt so schnell.
 - **Größe:** Eine Hand fasst Dinge bis etwa 12 cm Breite. Breitere, etwa eine Kiste oder einen großen Kolben, gibst du mit `beide`, sonst scheinen sie an der Hand zu kleben.
+- **Licht daran:** Eine Lampe mit `carried` wandert mit dem Gegenstand, siehe [Licht](licht.md#getragenes-licht).
 - **Abstand:** Die beiden stehen 0,7 bis 0,8 m auseinander und sehen sich an. Weiter reichen Vitas Arme nicht: Bei 0,9 m greift eine Hand 4 bis 9 cm daneben, bei 1,1 m rund 25 cm. Über 0,85 m meldet die Prüfung `scene.give-far`, soweit beide Orte aus den Daten hervorgehen: aus `figure` in der Szene, sonst aus den Plätzen im Inhalt. In einem Gespräch genügt es, wenn der Weg irgendwo nah genug vorbeiführt.
 - **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und nach einer übersprungenen Sequenz. Im Menü ruht die Übergabe.
 - Hängt `given` an einer Marke, gilt es nur bis zum Ende der Szene. Was bleiben soll, braucht ein Flag im Ablauf.
@@ -134,7 +136,7 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 | Sequenz, Gespräch, Ansicht, Tür, Clip, Figur und Marke gibt es | `scene.unknown`, `scene.camera-missing`, `scene.target-missing`, `scene.figure-missing`, `scene.mark-missing` |
 | Die Figur sagt so viele Sätze, in irgendeinem Zweig | `scene.speaker-missing` |
 | Jeder andere Auslöser kommt vor: Der Ablauf setzt das Flag, oder es kann schon vorher gelten. Im zweiten Fall prüft niemand, wann die Marke kommt. Mit `walkTo` oder Auswahl im Ablauf ist es nur ein Hinweis | `scene.never` |
-| Jede Bedingung einer Übergabe (`held`, `offers`, `given`, `stowed`) kann gelten: Irgendwo im Inhalt wird das Flag gesetzt oder der Gegenstand vergeben | `scene.never` |
+| Jede Bedingung einer Übergabe (`held`, `offers`, `given`, `stowed`, `raise`) kann gelten: Irgendwo im Inhalt wird das Flag gesetzt oder der Gegenstand vergeben | `scene.never` |
 | Solange eine Szene läuft, startet ihre Sequenz oder ihr Gespräch keine zweite | `scene.nested` |
 | **Ruhige Kamera:** Beschleunigung bis 2 m/s², Schwenk bis 12 °/s, Neigen bis 6 °/s, Drehbeschleunigung bis 12 °/s², auch auf dem Rückweg. Zwei Schnitte liegen mindestens 1 s auseinander | `scene.jerky` |
 | Alles ist fertig, bevor die Szene endet, eine Einstellung nach Gleiten **und** Weg. Geprüft für Sequenzen und `"stay"`. In der Szene eines Gesprächs zählen Sätze 0 s, weil man sie wegklicken kann, ebenso eine Sequenz darin. In einer Sequenz zählen Sätze voll, auch die eines Gesprächs darin: Ein Klick beendet dort die ganze Szene. Mit `walkTo` oder Auswahl steht die Dauer nicht fest, dann prüft es niemand | `scene.too-long` |

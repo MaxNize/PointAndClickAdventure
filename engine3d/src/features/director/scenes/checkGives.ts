@@ -64,8 +64,8 @@ function checkApart(name: string, give: Passing, ctx: Ctx) {
   }
 }
 /** Ein Tippfehler im Flag oder Gegenstand bliebe sonst stumm: Der Gegenstand wäre nie zu sehen oder bliebe beim Geber. */
-function checkConditions(name: string, { held, offers, given, stowed }: Give, ctx: Ctx) {
-  for (const [field, when] of Object.entries({ held, offers, given, stowed })) if (typeof when === "object") checkEver(when, `gives.${name}.${field}`, ctx);
+function checkConditions(name: string, { held, offers, given, stowed, raise }: Give, ctx: Ctx) {
+  for (const [field, when] of Object.entries({ held, offers, given, stowed, "raise.when": raise?.when })) if (typeof when === "object") checkEver(when, `gives.${name}.${field}`, ctx);
 }
 const passes = (give: Give): give is Passing => give.to !== undefined && give.given !== undefined;
 

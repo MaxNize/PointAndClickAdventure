@@ -7,6 +7,7 @@ import type { Seat, SeatPart } from "../../world/seats.ts";
 import type { Stage, StageRoom } from "../../world/stage.ts";
 import { createFlames } from "./flames.ts";
 import { showOnly, type AttachedLight } from "./roomLight.ts";
+import { carriedOf } from "./shared.ts";
 import type { RoomLight } from "./values.ts";
 
 const PART = "aufnahme";
@@ -26,8 +27,8 @@ export function createShoot({ scene, stage, room: { id, group, ...rest }, values
     const known = strength;
     stage.pose(id);
     before();
-    // Ein umlaufender Strahl stünde in der Aufnahme still.
-    const turned = attached.rigs.get(id)!.room.filter((l) => values.lights.some((s) => s.name === l.name && s.rotate !== undefined));
+    // Ein umlaufender Strahl stünde in der Aufnahme still, eine getragene Lampe bliebe darin am alten Ort.
+    const turned = attached.rigs.get(id)!.room.filter((l) => values.lights.some((s) => s.name === l.name && (s.rotate !== undefined || carriedOf(s) !== undefined)));
     const sides = capture.begin(scene, group.localToWorld(new Vector3(...environment.from)), target, group.getWorldQuaternion(new Quaternion()), flames());
     return {
       next() {

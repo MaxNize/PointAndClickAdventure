@@ -74,6 +74,8 @@ export const give = strict({
   asset: id, from: id, to: id.optional(), /** ein Paar: [Geber, Nehmer] */ hands: z.union([z.literal("beide"), hand, z.tuple([hand, hand])], { error: "erwartet „beide“, „links“, „rechts“ oder ein Paar [Geber, Nehmer] aus „links“ und „rechts“" }),
   held: condition.optional(), /** Der Geber streckt ihn schon hin, bevor `given` gilt. */ offers: condition.optional(), given: condition.optional(),
   stowed: z.union([sec, condition], { error: "erwartet Sekunden nach „given“ oder eine Bedingung" }).optional(),
+  /** Wer ihn hält, hebt ihn, solange `when` gilt, auf `to` Meter über dem Boden, eine Armlänge vor sich. `ms` dauert der Weg hinauf und hinab. */
+  raise: strict({ when: condition, to: z.number().min(0.8).max(1.8), ms: positive }).optional(),
 }).refine((g) => g.from !== g.to, "„from“ und „to“ sind dieselbe Figur. Trägt sie ihn nur, entfallen „to“ und „given“")
   .refine((g) => (g.to === undefined) === (g.given === undefined), "„to“ und „given“ gehören zusammen: beide angeben oder beide weglassen")
   .refine((g) => g.to !== undefined || (g.held !== undefined && g.stowed === undefined), "ohne „to“ braucht es „held“, und „stowed“ entfällt: Gilt „held“ nicht mehr, wird er eingesteckt")
