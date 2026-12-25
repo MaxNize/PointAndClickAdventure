@@ -4,7 +4,7 @@
   "name": "Bindeleim",
   "result": "bindeleim",
   "unlockedBy": "rezeptbuch.erhalten",
-  "ingredients": ["Knochenleim", "Baumharz"],
+  "ingredients": ["Harz", "Nährschlamm"],
   "summary": "Verbindet, was zusammengehört.",
   "page": 1,
   "note": "Warm verarbeiten. Geduld klebt mit."
