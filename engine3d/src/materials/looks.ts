@@ -1,0 +1,29 @@
+// Vom Namen eines Materials zu seinem Rezept, dazu die Regler für Leuchtendes, die je Objekt gelten.
+import { Color, type Object3D } from "three/webgpu";
+import { uniform } from "three/tsl";
+import { FIGURE_GLOW, MATERIALS, SHARD, type GlowColor, type MaterialName, type SurfaceName } from "./names.ts";
+import type { HallLook } from "./recipes-halls.ts";
+import { glowRecipe, RECIPES } from "./recipes.ts";
+import { shardLook } from "./shard.ts";
+import { soulGlow } from "./soul.ts";
+import type { F, ParamNodes, Surface, V3 } from "./surface.ts";
+
+/** Leuchtstärke je Objekt: `mesh.userData.glow = 0` aus, 1 an (Vorgabe). Braucht kein eigenes Material. */
+export const glowOf = () => uniform(1).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData.glow as number | undefined) ?? 1) as unknown as F;
+
+const PLAIN_GLOW = new Color(MATERIALS[FIGURE_GLOW].color), parsed = new Map<string, Color>();
+/** Leuchtfarbe je Objekt für `leuchten-figur`: `mesh.userData.color = "#rrggbb"`. */
+const glowColorOf = () => uniform(new Color()).onObjectUpdate(({ object }: { object: Object3D | null }) => {
+  const hex = object?.userData.color as string | undefined;
+  if (!hex) return PLAIN_GLOW;
+  return parsed.get(hex) ?? parsed.set(hex, new Color(hex)).get(hex)!;
+}) as unknown as V3;
+
+/** Splitter (shard.ts): eigenes Programm, das nur entsteht, wenn ein Asset es nennt. */
+const shard = (s: Surface) => shardLook(s, glowOf());
+/** Aussehen eines Materials. Leuchtendes in eigener Farbe hält im neuen Stoff seinen Ton (soul.ts). */
+export function lookOf(name: MaterialName, s: Surface, params: ParamNodes): HallLook {
+  if (name === FIGURE_GLOW) return params.fabric ? soulGlow(glowColorOf(), glowOf()) : glowRecipe(glowColorOf(), glowOf())(s, params);
+  if (name.startsWith("leuchten-")) return glowRecipe(name.slice(9) as GlowColor, glowOf())(s, params);
+  return (name === SHARD ? shard : RECIPES[name as Exclude<SurfaceName, "schnitt">])(s, params);
+}

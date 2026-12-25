@@ -20,6 +20,8 @@ export type FigureNight = {
   /** 0 fremd, 1 angesprochen, 2 gut bekannt, dazwischen läuft der Wandel */ known: number;
   soul: Color; /** Augen in der Welt */ eyes: readonly [Vector3, Vector3]; /** Höhe in Metern */ height: number;
   /** Lichtsaum gegen den der Stufe: rgb mal seine Farbe, w mal seine Schärfe. Fehlt es, bleibt er unverändert. */ edge?: Vector4;
+  /** Eigene Seelenfarbe: Sie behält ihren Ton gegen die Bildstimmung (soul.ts) */ hold?: boolean;
+  /** Leuchtendes, das sie trägt */ carry?: { at: Vector3; color: Color };
 };
 
 type Frame = { object: Object3D | null; camera?: Camera | null };
@@ -54,6 +56,22 @@ export function setNightLook(stages: Record<StageName, StageLook>, to: WaveLook)
   wave.soft.value = to.soft; wave.glow.value = to.glow;
 }
 
+/** Leuchtendes in der Hand (Kolben): Ort in der Welt und Farbe. Nur der neue Stoff liest es. */
+const lampOf = (o: Object3D | null) => figureOf(o)?.carry;
+export const CARRY = {
+  color: uniform(new Color(0)).onObjectUpdate(({ object }: Frame) => lampOf(object)?.color ?? NONE) as unknown as V3,
+  at: uniform(new Vector3()).onObjectUpdate(({ object, camera }: Frame, self: { value: Vector3 }) => { const lamp = lampOf(object); return lamp && camera ? self.value.copy(lamp.at).applyMatrix4(camera.matrixWorldInverse) : self.value.copy(FAR); }) as unknown as V3,
+};
+const holdOf = uniform(0).onObjectUpdate(({ object }: Frame) => (figureOf(object)?.hold ? 1 : 0)) as unknown as F;
+/** Was der neue Stoff (fabricLight.ts) von der Figur braucht */
+export const FIGURE = { hold: holdOf, height: heightOf, soul: soulOf, eyes, edge: edgeOf, waveGlow: wave.glow as unknown as F };
+/** Welle des Wandels: je Bildpunkt ein eigener Stand, zuerst an den Augen, zuletzt an den Füßen */
+export function passed(): { met: F; close: F } {
+  const middle = eyes[0]!.add(eyes[1]!).mul(0.5) as V3, soft = wave.soft as unknown as F, far = positionView.distance(middle).div(heightOf.mul(1.1)).clamp(0, 1) as F;
+  const at = (t: F) => smoothstep(0, 1, t.mul(soft.add(1)).sub(far).div(soft)).toVar() as unknown as F;
+  return { met: at(knownOf.clamp(0, 1) as F), close: at(knownOf.sub(1).clamp(0, 1) as F) };
+}
+
 /** Größe des Lichtpunkts in Metern: hält die Stelle direkt am Auge weich. */
 const SIZE = 0.05;
 type Var = Node<"vec3"> & { assign(n: unknown): void; addAssign(n: unknown): void };
@@ -62,7 +80,7 @@ type Direct = { lightDirection: V3; lightColor: V3; reflectedLight: object };
 type Model = LitFromBehind & { start(b: unknown): void; direct(input: Direct, b: { context: Context }): void; finish(b: { context: Context }): void };
 
 /** Weiche Obergrenze der Helligkeit, der Farbton bleibt. */
-const under = (light: V3, cap: F): V3 => light.mul(cap.div(luminance(light).add(cap).max(1e-4))) as V3;
+export const under = (light: V3, cap: F): V3 => light.mul(cap.div(luminance(light).add(cap).max(1e-4))) as V3;
 /** Formlicht von links oben vor der Figur, im Blickraum. Es gibt es nicht als Lampe, ohne es wäre das Gesicht im Gegenlicht leer. */
 const FROM = vec3(-0.6, 0.58, 0.55).normalize();
 

@@ -539,7 +539,7 @@
     },
     "engine3d/src/materials/library.ts": {
       "complexity": {
-        "Function 'make'": [42]
+        "Function 'make'": [40]
       }
     },
     "engine3d/src/probe/options.ts": {

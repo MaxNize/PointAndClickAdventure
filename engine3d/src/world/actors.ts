@@ -13,7 +13,7 @@ import type { LoadedAsset } from "./assets.ts";
 import type { FigureSpec } from "./characterRig.ts";
 import { actorClip, actorState } from "./clips.ts";
 import type { SceneEvents } from "./context.ts";
-import { NIGHT_ON, setNightLook } from "../materials/night.ts";
+import { NIGHT_ON, setLooks } from "./fabricLook.ts";
 import { createKnown, type Known } from "./acquaintance.ts";
 import { createFigureLook, type Look } from "./figureLook.ts";
 import { createFigure } from "./figures.ts";
@@ -38,7 +38,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   const point = new Vector3(), watched = (at: Vector3) => { const { x, y, z } = point.copy(at).project(camera); return Math.abs(x) < VIEW && Math.abs(y) < VIEW && z < 1; };
   const entries: Entry[] = [], looks = new Set<Known>();
   let fixed: number | undefined, dressed: Look | undefined;
-  setNightLook(nightLook.stages, nightLook.wave);
+  setLooks(nightLook);
   const bodies = new Map<string, Body>(), carrier = new Group(), first = runtime.content.game!.player;
   for (const id of new Set([first, ...players])) { const b = bodyOf(PLAYER, id, assets); b.model.root.visible = id === first; bodies.set(id, b); carrier.add(b.model.root); }
   const player = figureEntry(PLAYER, bodies.get(first)!, undefined, carrier);
