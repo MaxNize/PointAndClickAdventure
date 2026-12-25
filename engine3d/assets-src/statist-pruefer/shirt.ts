@@ -1,11 +1,11 @@
 // Hemd: glatte Hemdbrust mit Knopfleiste, Stehkragen und zwei umgelegte Kragenecken. Dazu die Schärpe: Gürtel in ruhigen Falten und
 // der Besatz, der von dort an beiden Kanten hinauf und als Kragen um den Nacken läuft. An seiner Innenkante sitzt die leuchtende Paspel.
-import type { Vector3 } from "three";
+import { Matrix4, type Vector3 } from "three";
 import { Net } from "../kit/figur/mesh.ts";
 import { noise3 } from "../kit/figur/random.ts";
 import { keyed, mix, smooth, v3, type RGB, type Surface } from "../kit/figur/shape.ts";
 import { BELT, edgeAt, groove, mirrored, onTrunk, outward, oval } from "./cut.ts";
-import { button } from "./small.ts";
+import { button, placed, plate, rounded } from "./small.ts";
 
 const NECK_Z = -0.0095;
 export function buildShirt(paint: { shirt: RGB; button: RGB }): { shirt: Net; buttons: Net } {
@@ -28,6 +28,15 @@ export function buildShirt(paint: { shirt: RGB; button: RGB }): { shirt: Net; bu
   };
   for (const at of [fall, mirrored(fall)]) shirt.cloth(22, 9, at, { thick: 0.0015, open: "us" });
   return { shirt, buttons };
+}
+
+/** Dienstplakette auf der Brust: gerahmtes Schild mit zwei erhabenen Feldern */
+export function buildBadge(paint: { rim: RGB; field: RGB }): Net {
+  const net = new Net("plakette", paint.rim), flat = new Net("schild", paint.rim), at = onTrunk(v3(0.0745, 1.3685, 0.06), 0.0016), z = outward(at), x = v3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x);
+  plate(flat, { outline: rounded(0.0125, 0.0185, 0.0018), steps: 20, low: 0, high: 0.0015, bevel: 0.0005 });
+  for (const up of [0.0041, -0.0041]) { const field = new Net("feld", paint.field); plate(field, { outline: rounded(0.0088, 0.0062, 0.001), steps: 12, low: 0.0012, high: 0.0023, bevel: 0.0004 }); placed(flat, field, new Matrix4().makeTranslation(0, up, 0)); }
+  placed(net, flat, new Matrix4().makeBasis(x, y, z).setPosition(at));
+  return net;
 }
 
 /** Weg des Besatzes rechts: 0 Nackenmitte, `TURN` neben dem Hals, 1 am Gürtel */

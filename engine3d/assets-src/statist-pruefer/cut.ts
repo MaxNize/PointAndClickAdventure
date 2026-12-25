@@ -64,3 +64,8 @@ export function bodiceFolds(p: Vector3): number {
   const yoke = rear ? groove(p.y - yokeAt(x)) * smooth(0.099, 0.09, x) : 0;
   return yoke + from * side * deep * mix(1, 0.62, smooth(1.23, 1.18, p.y)) * (pipe(t) + 0.1);
 }
+/**
+ * So viel folgt die Vorderbahn über dem Oberschenkel dem Bein, `deg` Grad von vorn. Sonst wiche sie beim Schritt nur zur Seite, und das
+ * Knie stünde hindurch.
+ */
+export const overThigh = (deg: number, y: number): number => 0.55 * smooth(82, 44, deg) * smooth(1.12, 0.98, y) * smooth(0.57, 0.86, y);

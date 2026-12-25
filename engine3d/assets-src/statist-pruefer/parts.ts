@@ -12,7 +12,7 @@ import { hands } from "./hold.ts";
 import { buildShoes, buildTrousers } from "./legs.ts";
 import { buildRobe } from "./robe.ts";
 import { sewing, skinOf } from "./sewing.ts";
-import { buildSash, buildShirt } from "./shirt.ts";
+import { buildBadge, buildSash, buildShirt } from "./shirt.ts";
 import { buildSleeves } from "./sleeve.ts";
 import { rigid } from "./small.ts";
 
@@ -31,7 +31,7 @@ export function freshParts(source: Source): Map<string, FreshPart> {
   for (const part of sewn.done()) put(part);
   for (const net of [cuff, wrist]) put(net.part([], skinOf(source, [{ from: 0, piece: "sleeve" }])));
   const { shirt, buttons } = buildShirt({ shirt: SHIRT, button: IRON }), { sash, piping } = buildSash({ sash: SASH, glow: SIGN });
-  for (const net of [shirt, buttons, sash, piping]) onBody(net);
+  for (const net of [shirt, buttons, sash, piping, buildBadge({ rim: BRASS, field: rgb("#6a7a80") })]) onBody(net);
   const { felt, band, sign } = buildHat({ felt: FELT, band: SASH, sign: SIGN }), { frame, lenses } = buildGlasses(eyeOf(old("augenlicht")[0]!), { wire: IRON, glass: SHIRT });
   for (const net of [felt, band, sign, frame, lenses]) onHead(net);
   put(calmFace(old("gesicht")[0]!)); put(hands(source)); put(buildHair(HAIR, head));

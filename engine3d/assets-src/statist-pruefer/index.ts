@@ -29,7 +29,7 @@ const NETS: readonly Look[] = [
   { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut"], stoff: "hand-pruefer" },
   { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle", "holz", "schrift"], stoff: "leder-pruefer" },
   { name: "papier", material: "figur-stoff", dark: "figur-hell", parts: ["papier", "feder"], stoff: "papier-pruefer" },
-  { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["fassung", "klemme", "hemdknopf"], stoff: "metall-pruefer" },
+  { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["fassung", "klemme", "hemdknopf", "plakette"], stoff: "metall-pruefer" },
   { name: "glas", material: "glas", dark: "glas", castShadow: false, parts: ["glaeser"] },
   { name: "merkmal-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, darkGlow: 0.8, color: SOUL, own: true, glow: 0.35, castShadow: false, parts: ["zeichen", "paspel"] },
 ];

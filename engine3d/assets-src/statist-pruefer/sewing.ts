@@ -5,7 +5,7 @@ import type { Source } from "../kit/import/read.ts";
 import { Net } from "../kit/figur/mesh.ts";
 import { clamp, mix, smooth, v3, type FreshPart, type RGB } from "../kit/figur/shape.ts";
 import type { Skin } from "../kit/figur/weights.ts";
-import { armhole, RAD } from "./cut.ts";
+import { armhole, overThigh, RAD } from "./cut.ts";
 
 export type Piece = "bodice" | "right" | "left" | "sleeve";
 type Mark = { from: number; piece: Piece };
@@ -45,8 +45,8 @@ function skirtSkin(p: Vector3, bone: Bones, right: boolean): Weights {
     const n = right ? k : 7 - k, low = JOINTS.map((y) => smooth(y + BLEND, y - BLEND, p.y));
     return [[bone(`schoss_${n}_0`), w * (1 - low[0]!)], [bone(`schoss_${n}_1`), w * low[0]! * (1 - low[1]!)], [bone(`schoss_${n}_2`), w * low[1]! * (1 - low[2]!)], [bone(`schoss_${n}_3`), w * low[2]!]];
   };
-  const hang = smooth(1.125, 0.97, p.y);
-  return [[bone("hips"), 1 - hang], ...scaled([...chain(one, 1 - part), ...chain(one + 1, part)], hang)];
+  const hang = smooth(1.125, 0.97, p.y), over = turn < -60 ? 0 : overThigh(turn, p.y);
+  return [[bone("hips"), (1 - hang) * (1 - over)], [bone(right ? "thigh_r" : "thigh_l"), over], ...scaled([...chain(one, 1 - part), ...chain(one + 1, part)], hang * (1 - over))];
 }
 
 /** Zwei Netze, außen und Futter, an denen Stück für Stück genäht wird */

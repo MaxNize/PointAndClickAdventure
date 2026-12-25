@@ -34,6 +34,13 @@ export function plate(net: Net, { outline, steps, low, high, bevel, color = net.
   for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < steps; i++) { const a = base + r * steps + i, b = base + r * steps + ((i + 1) % steps); net.index.push(a, a + steps, b, b, a + steps, b + steps); }
 }
 
+/** Setzt ein flach gebautes Teil an seinen Platz */
+export function placed(to: Net, flat: Net, at: Matrix4): void {
+  const base = to.count, p = v3(0, 0, 0), n = v3(0, 0, 0);
+  for (let i = 0; i < flat.count; i++) to.point(p.fromArray(flat.position, i * 3).applyMatrix4(at).clone(), n.fromArray(flat.normal, i * 3).transformDirection(at).clone(), [flat.uv[i * 2]!, flat.uv[i * 2 + 1]!], [flat.second[i * 2]!, flat.second[i * 2 + 1]!], [flat.color[i * 3]!, flat.color[i * 3 + 1]!, flat.color[i * 3 + 2]!]);
+  to.index.push(...flat.index.map((i) => i + base));
+}
+
 /** Teil aus dem eigenen Raum eines Gelenks in die Bindehaltung, ganz an diesem Gelenk */
 export function rigid(net: Net, source: Source, joint: string, color?: RGB): FreshPart {
   const at = source.bones.findIndex((b) => b.name === joint), part = net.part([], () => [[at, 1]]), out = new Matrix4().copy(source.inverses[at]!).invert(), p = v3(0, 0, 0);
