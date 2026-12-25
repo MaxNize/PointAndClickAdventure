@@ -8,7 +8,7 @@ Vier Effekte der Grafikengine, die jeder Raum über Daten auslöst. Kein Raum st
 |---|---|
 | `world3d/effekte/stimmungen.json` | alle Bildstimmungen mit Namen, dazu `rules` für das ganze Spiel |
 | `world3d/effekte/verwandlungen.json` | alle Stoffe (`looks`): `gold`, `stein`, `asche` |
-| `world3d/<raum>/effekte.json` | was dieser Raum benutzt: `mood`, `floor` ([polierter Boden](vertrag/raum.md#polierter-boden)), `changes`, `liquids`, `signals`, dazu `emitters` mit heißer Luft |
+| `world3d/<raum>/effekte.json` | was dieser Raum benutzt: `mood`, `floor` ([polierter Boden](vertrag/raum.md#polierter-boden)), `changes`, `liquids`, `signals`, `covers` ([Kulissen hintereinander](vertrag/effekte.md#kulissen-hintereinander)), dazu `emitters` mit heißer Luft |
 | `world3d/figuren/<id>.json` | `liquids` und `changes` einer Figur, beide dürfen fehlen |
 
 `effekte.json` ist ein gewöhnliches Fragment des Raums, zählt aber nicht zum Fingerabdruck des gerechneten Lichts. Der Raum muss also nicht neu gerechnet werden. Damit das stimmt, sind dort nur die drei Antriebe unten erlaubt, dazu `emit` für heiße Luft aus derselben Datei, sonst `room3d.effects-only`.
