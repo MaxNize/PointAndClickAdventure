@@ -1,6 +1,6 @@
 # Eröffnung des Hauptspiels
 
-Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, eine einzige Einstellung ohne Schnitt. Sie läuft in Echtzeit in der Engine, nie als Video. Stand: Entwurf in Grau. Er zeigt Rhythmus, Kamera und Umrisse. Oberflächen fehlen noch.
+Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, eine einzige Einstellung ohne Schnitt. Sie läuft in Echtzeit in der Engine, nie als Video. Der Vorplatz hat sein endgültiges Aussehen, siehe [Kulisse](#kulisse).
 
 **Code:** `src/hauptspiel/`, geladen über `@game` ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)). Der Raum selbst besteht nur aus JSON: `hauptspiel/content/rooms/vorplatz` und `hauptspiel/world3d/vorplatz`.
 
@@ -16,7 +16,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
 | `farewell/` | Abschied, Kapitelname, Ankunft im Zimmer, siehe unten |
 | `sound/` | Klang der Fahrt, des letzten Blicks und der Ankunft, siehe unten |
-| `forecourt/` | Kulisse: Gelände, Himmel, Gras, Incendium, Akademie, Licht |
+| `forecourt/` | Kulisse: Gelände, Boden, Himmel, Gras, Weg, Incendium, Ferne, Akademie, Licht |
 
 ## Ablauf
 
@@ -119,3 +119,20 @@ node tools/shots/eroeffnung.mjs --at 24.4,30.2,54.5 --spalten 3
 Räume kennen noch keinen Himmel, keine Weite und kein Gras. Deshalb baut `forecourt/` sie im Code des Spiels und hängt sie an den Raum `vorplatz`. Solange dieser Raum gilt, reicht die Kamera 1200 m weit, die Verdeckung ist aus und Figuren stehen im Gegenlicht. Sobald Räume das als Daten können, entfällt der Ordner.
 
 **Akademie** (`forecourt/academy/`): Bausteine in `kit.ts`, Zusammenstellung in `index.ts`. Links der Sternenturm als höchster Punkt wie im Storyboard, in der Mitte eine Kuppel in der Form eines Destillierhelms, deren Rohr in den alten Bergfried führt, rechts die Werkstätten, dahinter drei Reihen im Dunst. Rauch mischt sich den Himmel selbst hinein und darf deshalb nur vor freiem Himmel stehen.
+
+**Boden** (`forecourt/soil/`): Die Sonne steht still, deshalb ist ihr Streiflicht samt Schatten jedes Steinchens in Karten eingerechnet (`fields.ts`, `raking`). Alle Karten entstehen beim Laden, in der Fahrt nichts mehr.
+
+| Datei | Inhalt |
+|---|---|
+| `crumb.ts` | Erde und Kies, 2,56 m kachelbar, 2,5 mm je Punkt. Zwei verschobene Griffe verbergen die Wiederholung |
+| `yard.ts` | der Platz: Weg (`WAY`), Wagenspuren, Schuhabdrücke, Steine, Schein der ersten Laternen, 3 cm je Punkt |
+| `prints.ts` | Abdrücke des Gefährts. Es läuft beim Laden einmal in Gedanken, jeder Schritt steht samt Uhrzeit in der Karte. Der Boden zeigt ihn erst, wenn der Fuß aufgesetzt hat, auch nach dem Überspringen |
+| `node.ts` | setzt alles im Programm der Kulisse zusammen, dazu das warme Licht der Laterne am Gefährt |
+
+**Weg** (`wayside.ts`): Trittplatten, Wegstein, Geländer und 15 Laternen bis zum Fuß der Bogenbrücke. Er folgt der Linie, auf der Gutta kommt und geht. Das Gras weicht ihm aus (`maps.ts`).
+
+**Incendium** (`incendium.ts`): Körper aus Bruchebenen und schrägen Schichten, darauf eine Karte der Vorderseite mit den Rissen (`CRACKS`). Kein Riss schließt eine Zelle, sonst wirkt der Stein wie ein Panzer. Nichts daran bewegt sich.
+
+**Ferne** (`distance.ts`): vier Höhenzüge, Bäume, Hecken, Pilgerstadt mit Mauer und Tor. **Unter dem Zitat darf davon nichts über die Linie ragen,** sonst verriete es die Größe des Steins. `below(z)` nennt die erlaubte Höhe, `forecourt.test.ts` prüft sie. Nur die Spitzen der Stadt sind höher: Sie treten mit der Glut (`marks.ember`) aus dem Dunst.
+
+**Schatten** (`shade.ts`): ein Kasten von 17 × 6 m, der mit dem Gefährt läuft und am Ziel auch die Figuren erfasst.

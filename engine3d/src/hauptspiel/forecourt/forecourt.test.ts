@@ -1,0 +1,58 @@
+// Vorplatz ohne Grafik: Was die Landschaft verraten darf und was nicht, dazu Streiflicht, Weg und Fußabdrücke.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { CUTS, lookAt } from "../opening/ride.ts";
+import { WALKER } from "../../world/walk/testWalker.ts";
+import { createWalker } from "../../world/walk/walker.ts";
+import { crest, growth, RIDGES } from "./distance.ts";
+import { heightAt, STONE, type V3 } from "./plan.ts";
+import { addDome, BRIGHT, field, raking } from "./soil/fields.ts";
+import { LANE, stepsOf } from "./soil/prints.ts";
+import { wayAt, WAY } from "./soil/yard.ts";
+import { LAMPS } from "./wayside.ts";
+
+const RAD = Math.PI / 180;
+/** Steigung des Blicks von der Kamera zu einem Punkt */
+const slope = ([x, y, z]: V3, [ex, ey, ez]: V3) => (y - ey) / Math.hypot(x - ex, z - ez);
+/** Kante des Kamms, in dieser Richtung gesehen */
+const edge = (eye: V3, [x, , z]: V3) => Math.max(...Array.from({ length: 40 }, (_, i) => { const k = (eye[2] - (6 - i * 0.2)) / (eye[2] - z), at: V3 = [eye[0] + (x - eye[0]) * k, 0, 6 - i * 0.2]; return slope([at[0], heightAt(at[0], at[2]), at[2]], eye); }));
+
+test("FA-E-40: Unter dem Zitat ragt außer dem Incendium nichts über die Linie", () => {
+  for (const cut of Object.values(CUTS)) for (const t of [0, cut.marks.ride / 2, cut.marks.ride]) {
+    const { position, target, fov } = lookAt(cut, t), yaw = Math.atan2(target[0] - position[0], position[2] - target[2]) / RAD, wide = Math.atan(Math.tan((fov * RAD) / 2) * (16 / 9)) / RAD + 0.5;
+    const seen = ([x, , z]: V3) => Math.abs(Math.atan2(x - position[0], position[2] - z) / RAD - yaw) < wide;
+    const tops = growth().map(({ at: [x, y, z], tall }): V3 => [x, y + tall, z]).concat(RIDGES.flatMap((ridge) => Array.from({ length: 330 }, (_, i): V3 => { const a = -84 + i * 0.5; return [Math.sin(a * RAD) * ridge.r, crest(ridge, a), -Math.cos(a * RAD) * ridge.r]; })), LAMPS);
+    const shown = tops.filter(seen);
+    assert.ok(shown.length > 20, `${shown.length} Punkte im Bild`);
+    for (const p of shown) assert.ok(slope(p, position) <= edge(position, p) + 1e-4, `${p.map((v) => v.toFixed(1))} bei ${t} s`);
+  }
+});
+
+test("FA-E-40: Das Incendium steckt ringsum im Boden", () => {
+  for (let a = 0; a < 360; a += 10) assert.ok(heightAt(STONE.at[0] + 52 * Math.sin(a * RAD), STONE.at[2] + 52 * Math.cos(a * RAD)) > STONE.at[1] - 9);
+});
+
+test("FA-E-40: Der Weg führt lückenlos vom Platz bis zur Brücke, Laternen stehen daneben", () => {
+  assert.equal(wayAt(4.6, 2.4), 1);
+  for (const [x, z] of WAY) assert.ok(wayAt(x, z) > 0.95);
+  for (const [x, , z] of LAMPS) assert.ok(wayAt(x, z) < 0.35, `Laterne bei ${x.toFixed(1)}, ${z.toFixed(1)}`);
+});
+
+test("FA-E-40: Jeder Schritt des Gefährts steht mit seiner Uhrzeit fest, danach steht es wieder, wo es war", () => {
+  const cart = createWalker({ ...WALKER, path: [[-20, 1.2], [0, 1.2]] }, () => 0);
+  cart.seek(2.5);
+  const steps = stepsOf(cart);
+  assert.ok(steps.length > 40);
+  assert.ok(Math.abs(cart.time - 2.5) < 0.02);
+  for (const [i, { z, at }] of steps.entries()) { assert.ok(z > LANE.z && z < LANE.z + LANE.depth); assert.ok(at > 0 && at <= cart.arrival + 0.2 && (i === 0 || at >= steps[i - 1]!.at)); }
+});
+
+test("FA-E-40: Streiflicht: ebener Boden 1, hinter einer Kuppe Schatten, davor heller", () => {
+  const flat = field(40, 60, 0.01, false), ground = field(40, 60, 0.01, false);
+  assert.ok(raking(flat, 0.002).every((v) => Math.abs(v - 1) < 1e-6));
+  addDome(ground, 20, 20, 6, 0.03);
+  const light = raking(ground, 0.002), at = (x: number, z: number) => light[z * 40 + x]!;
+  assert.ok(at(20, 16) > 1.5 && at(20, 16) <= BRIGHT);
+  assert.ok(at(21, 34) < 0.05);
+  assert.ok(at(5, 34) > 0.99);
+});

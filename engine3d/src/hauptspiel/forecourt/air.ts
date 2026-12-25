@@ -52,7 +52,7 @@ export const createAir = (clouds: Texture) => {
   const haze = (color: V3, place: V3, amount: F | number = 1): V3 => {
     const path = place.sub(eye).toVar(), far = path.length().toVar(), way = as<V3>(path.div(far));
     const flat = normalize(vec3(way.x, way.y.max(0.012), way.z)), deep = smoothstep(0, 9, place.y.negate());
-    const thick = float(1).sub(exp(far.mul(deep.mul(0.0009).add(0.00024)).negate()));
+    const thick = float(1).sub(exp(far.mul(deep.mul(0.0009).add(deep.mul(deep).mul(0.0013)).add(0.00024)).negate()));
     return as<V3>(mix(color, glow(as<V3>(flat), 0.22), saturate(thick.mul(amount))));
   };
 
