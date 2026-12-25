@@ -22,19 +22,27 @@ export function leg(from: Pose, to: Pose, sec: number, bend: Vector3, top: numbe
   };
 }
 
-/** Mittlere Beschleunigung zum Quadrat: Je kleiner, desto ruhiger die Fahrt */
-export function strain({ sec, at }: Leg, samples = 40): number {
+/** Mittlere Beschleunigung zum Quadrat: Je kleiner, desto ruhiger die Fahrt. Dazu die größte (m/s²) */
+export function effort({ sec, at }: Leg, samples = 40): { mean: number; peak: number } {
   const dt = sec / samples, points = Array.from({ length: samples + 1 }, (_, i) => at(i * dt));
-  let sum = 0;
-  for (let i = 1; i < samples; i++) sum += points[i - 1]!.clone().add(points[i + 1]!).addScaledVector(points[i]!, -2).lengthSq() / dt ** 4;
-  return sum / (samples - 1);
+  let sum = 0, peak = 0;
+  for (let i = 1; i < samples; i++) {
+    const push = points[i - 1]!.clone().add(points[i + 1]!).addScaledVector(points[i]!, -2).lengthSq() / dt ** 4;
+    sum += push;
+    peak = Math.max(peak, push);
+  }
+  return { mean: sum / (samples - 1), peak: Math.sqrt(peak) };
 }
+export const strain = (l: Leg): number => effort(l).mean;
+
+/** Schärfer (m/s²) beschleunigt keine Kamera, sonst ruckt es. Was darüber liegt, wiegt so schwer wie zu wenig Abstand. */
+const MOST_PUSH = 20, HARSH = 200;
 
 /** Sucht den ruhigsten Bogen, bei dem nichts zu nahe kommt: erst im Raster, dann feiner um den besten Fund. */
 export function calmest(make: (along: number, aside: number) => Leg, trouble: (leg: Leg) => number): { leg: Leg; cost: number; trouble: number } {
   let best: { leg: Leg; cost: number; trouble: number; along: number; aside: number } | undefined;
   const look = (along: number, aside: number) => {
-    const next = make(along, aside), near = trouble(next), cost = near + strain(next);
+    const next = make(along, aside), { mean, peak } = effort(next), near = trouble(next) + HARSH * Math.max(0, peak - MOST_PUSH), cost = near + mean;
     if (!best || cost < best.cost) best = { leg: next, cost, trouble: near, along, aside };
   };
   for (const along of [-0.6, 0, 0.6]) for (let aside = -2.4; aside < 2.5; aside += 0.4) look(along, aside);

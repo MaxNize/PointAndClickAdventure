@@ -22,7 +22,7 @@ export function createRoute(ends: Omit<TransitEnds, "figures">, rooms: readonly 
     for (const { id, def } of rooms) for (const { character } of def.characters ?? []) { const v = actors.view(`figur-${character}`, id); if (v?.root.visible) known.add(v); }
     return [...known].map((v) => v.root.position.clone());
   };
-  const make = () => { const made = planTransit({ ...ends, figures }); return cut ? calmArrival(made) : rooms[1].world.cameras.einfahrt ? calmExit(made) : made; };
+  const make = () => { const made = planTransit({ ...ends, figures }); return cut ? calmArrival(made, figures) : rooms[1].world.cameras.einfahrt ? calmExit(made, figures) : made; };
   let figures = places(), cut = cutsIn(rooms[1].world, sequences), plan = make();
   return {
     get plan() { return plan; },

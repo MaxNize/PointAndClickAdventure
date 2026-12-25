@@ -88,7 +88,7 @@ test("FA-E-31: Fährt die Kamera langsamer, wartet die Figur an der Seite auf si
   // Der Blick dreht in 3 s um 180 Grad, also 60 statt 45 je Sekunde. Die Figur geht 1 m je Sekunde, wartet von 3,5 bis 4 s und tritt dann an ihren Platz.
   const turn = (t: number) => (Math.PI * MathUtils.clamp(t - 3, 0, 3)) / 3, way = (t: number) => Math.min(t, 3.5) + Math.max(0, t - 4);
   const plan: TransitPlan = {
-    duration: 6, thresholdAt: 2.8, outDoor: 3, leaves: 4, door: (t) => (t < 5.5 ? 1 : 12 - 2 * t),
+    duration: 6, thresholdAt: 2.8, outDoor: 3, leaves: 4, ahead: false, door: (t) => (t < 5.5 ? 1 : 12 - 2 * t),
     walker: (t) => ({ position: new Vector3(way(t), 0, 0), direction: new Vector3(1, 0, 0), moving: t < 3.5 || t > 4 }),
     camera: (t) => ({ position: new Vector3(0, 0, t), target: new Vector3(Math.sin(turn(t)), 0, t + Math.cos(turn(t))), fov: 40 }),
   };
