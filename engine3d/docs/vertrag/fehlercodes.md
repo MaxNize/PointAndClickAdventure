@@ -154,11 +154,12 @@ Schritt `room3d`, Regeln in [szene.md](szene.md).
 |---|---|
 | `room3d.scenes-only` | `scenes` oder `gives` stehen außerhalb von `szenen.json`, oder dort steht etwas, das sie nicht enthalten darf |
 | `scene.unknown` | Sequenz oder Gespräch dieses Namens gibt es nicht, oder `on` passt nicht |
-| `scene.nested` | Eine Sequenz mit Szene startet etwas, das selbst eine Szene hat |
+| `scene.nested` | Eine Sequenz oder ein Gespräch mit Szene startet etwas, das selbst eine Szene hat |
 | `scene.camera-missing` | Die Ansicht gibt es im Raum nicht |
 | `scene.target-missing` | Tür oder Clip gibt es nicht. Bei `asset` in `gives` offen: Das Modell ist noch nicht gebaut |
 | `scene.figure-missing` | Die Figur steht nicht im Raum |
 | `scene.speaker-missing` | So viele Sätze sagt die Figur in keinem Zweig |
+| `scene.never` | Nichts löst die Marke aus, etwa wegen eines Tippfehlers im Flag. Offen, wenn der Ablauf wegen `walkTo` oder Auswahl nicht feststeht |
 | `scene.mark-missing` | Die Marke gibt es nicht, auch hinter einem Flag `szene.<id>.<marke>` |
 | `scene.block-unknown`, `scene.curve-unknown`, `scene.curve-range` | Eigener Baustein ist für den Raum nicht angemeldet, kennt die Kurve nicht, oder ein Wert liegt außerhalb |
 | `scene.jerky` | Die Kamera ist zu schnell oder zu ruckartig. Die Meldung nennt Sekunde, Wert und Grenze |

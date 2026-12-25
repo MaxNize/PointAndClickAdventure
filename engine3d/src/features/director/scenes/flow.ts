@@ -5,22 +5,32 @@ import type { Effect } from "@engine/core/schema/index.ts";
 import { speechDurationMs } from "@engine/core/speech/speech.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import type { Mark, Scene, Trigger } from "../../../world/sceneSchema.ts";
+import { mayHold } from "./facts.ts";
 
 export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game">;
 export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room"; name: string };
 export type Flow = {
-  /** Kürzeste Dauer (s): Sätze in Gesprächen lassen sich sofort wegklicken und zählen 0 */ t: number;
+  /** Kürzeste Dauer (s): Was sich in der Szene wegklicken lässt, zählt 0 */ t: number;
   events: readonly FlowEvent[];
   /** Ein Weg oder eine Auswahl: Wie lange es dauert, weiß niemand vorher. */ open: boolean;
   /** Ein Gespräch führt im Kreis, Sätze können sich wiederholen. */ loops: boolean;
   /** `endGame`, danach kommt nichts */ over: boolean;
 };
 /** Mehr Zweige sieht sich die Prüfung nicht an. */
-const MOST = 64;
+export const MOST = 64;
 const INSTANT = { setFlag: "set", clearFlag: "clear", addItem: "add", removeItem: "remove", pickUp: "add" } as const;
 
-type Walk = { content: FlowContent; talk: boolean; inside: readonly string[] };
+/**
+ * Was ein Klick überspringt, ohne dass die Szene endet (Kern: session.ts, cutscene.ts). `none`: nichts. In einer Sequenz spult er
+ * alles vor, auch Gespräche darin, dann ist auch die Szene vorbei. `line`: im Gespräch den Satz. `all`: im Gespräch eine ganze Sequenz.
+ */
+type Clicks = "none" | "line" | "all";
+type Walk = { content: FlowContent; clicks: Clicks; inside: readonly string[] };
 const later = (f: Flow, sec: number): Flow => ({ ...f, t: f.t + sec });
+/** Zeit, die nur vergeht, solange niemand die Sequenz überspringt */
+const pause = (f: Flow, sec: number, { clicks }: Walk): Flow => later(f, clicks === "all" ? 0 : sec);
+const speech = (f: Flow, who: string | undefined, text: string, { clicks, content }: Walk): Flow =>
+  later(note(f, "say", speaker(who, content)), clicks === "none" ? speechDurationMs(text, content.game?.text) / 1000 : 0);
 const note = (f: Flow, kind: FlowEvent["kind"], name: string): Flow => ({ ...f, events: [...f.events, { t: f.t, kind, name }] });
 
 function run(list: readonly Effect[], from: Flow, walk: Walk): Flow[] {
@@ -28,15 +38,16 @@ function run(list: readonly Effect[], from: Flow, walk: Walk): Flow[] {
 }
 
 const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow, walk: Walk) => Flow[] } = {
-  say: (e, f, { talk, content }) => [later(note(f, "say", speaker(e.speaker, content)), talk ? 0 : speechDurationMs(e.text, content.game?.text) / 1000)],
-  wait: (e, f) => [later(f, e.ms / 1000)],
-  playAnimation: (e, f, { content }) => [later(f, content.characters.get(e.character ?? content.game?.player ?? "")?.animations?.[e.animation]?.duration ?? 0)],
+  say: (e, f, walk) => [speech(f, e.speaker, e.text, walk)],
+  wait: (e, f, walk) => [pause(f, e.ms / 1000, walk)],
+  playAnimation: (e, f, walk) => [pause(f, walk.content.characters.get(e.character ?? walk.content.game?.player ?? "")?.animations?.[e.animation]?.duration ?? 0, walk)],
   walkTo: (_e, f) => [{ ...f, open: true }],
   endGame: (_e, f) => [{ ...f, over: true }],
-  if: (e, f, walk) => [...run(e.then, f, walk), ...run(e.else ?? [], f, walk)],
+  // Ein Zweig, dem der Ablauf selbst schon widerspricht, kommt nicht vor.
+  if: (e, f, walk) => [...(mayHold(e.cond, f.events) ? run(e.then, f, walk) : []), ...(mayHold(e.cond, f.events, false) ? run(e.else ?? [], f, walk) : [])],
   changeRoom: (e, f, walk) => enter(`room ${e.room}`, note(f, "room", e.room), walk, (next) => run(walk.content.rooms.get(e.room)?.def.onEnter ?? [], note(f, "room", e.room), next)),
-  startCutscene: (e, f, walk) => enter(`cutscene ${e.cutscene}`, f, walk, (next) => run(walk.content.cutscenes.get(e.cutscene)?.steps ?? [], note(f, "run", e.cutscene), next)),
-  startDialog: (e, f, walk) => enter(`dialog ${e.dialog}`, f, walk, (next) => node(e.dialog, walk.content.dialogs.get(e.dialog)?.start, note(f, "run", e.dialog), { ...next, talk: true }, [])),
+  startCutscene: (e, f, walk) => enter(`cutscene ${e.cutscene}`, f, walk, (next) => run(walk.content.cutscenes.get(e.cutscene)?.steps ?? [], note(f, "run", e.cutscene), { ...next, clicks: walk.clicks === "none" ? "none" : "all" })),
+  startDialog: (e, f, walk) => enter(`dialog ${e.dialog}`, f, walk, (next) => node(e.dialog, walk.content.dialogs.get(e.dialog)?.start, note(f, "run", e.dialog), next, [])),
 };
 
 /** `player` steht in der Szene für die Spielfigur, gleich wie der Inhalt sie nennt. */
@@ -55,15 +66,17 @@ function node(dialog: string, id: string | undefined, f: Flow, walk: Walk, seen:
   const def = id === undefined ? undefined : walk.content.dialogs.get(dialog)?.nodes[id];
   if (!def) return [f];
   if (seen.includes(id!)) return [{ ...f, open: true, loops: true }];
-  const said = def.lines.reduce((flow, { speaker: who }) => note(flow, "say", speaker(who, walk.content)), f);
-  return run(def.effects ?? [], said, walk).flatMap((after) => (after.over || !def.options?.length ? [after]
-    : def.options.flatMap((o) => run(o.effects ?? [], { ...after, open: true }, walk).flatMap((chosen) => (chosen.over ? [chosen] : node(dialog, o.next, chosen, walk, [...seen, id!])))))).slice(0, MOST);
+  const said = def.lines.reduce((flow, { speaker: who, text }) => speech(flow, who, text, walk), f);
+  return run(def.effects ?? [], said, walk).flatMap((after) => {
+    const offered = after.over ? [] : (def.options ?? []).filter((o) => o.if === undefined || mayHold(o.if, after.events));
+    return offered.length === 0 ? [after] : offered.flatMap((o) => run(o.effects ?? [], { ...after, open: true }, walk).flatMap((chosen) => (chosen.over ? [chosen] : node(dialog, o.next, chosen, walk, [...seen, id!]))));
+  }).slice(0, MOST);
 }
 
 /** Alle Abläufe der Sequenz oder des Gesprächs `id` */
 export function flowsOf(content: FlowContent, on: Scene["on"], id: string): Flow[] {
-  const start: Flow = { t: 0, events: [], open: false, loops: false, over: false }, walk: Walk = { content, talk: false, inside: [`${on} ${id}`] };
-  return on === "cutscene" ? run(content.cutscenes.get(id)?.steps ?? [], start, walk) : node(id, content.dialogs.get(id)?.start, start, { ...walk, talk: true }, []);
+  const start: Flow = { t: 0, events: [], open: false, loops: false, over: false }, walk: Walk = { content, clicks: on === "cutscene" ? "none" : "line", inside: [`${on} ${id}`] };
+  return on === "cutscene" ? run(content.cutscenes.get(id)?.steps ?? [], start, walk) : node(id, content.dialogs.get(id)?.start, start, walk, []);
 }
 
 function triggered(when: Trigger, { events }: Flow): number | undefined {

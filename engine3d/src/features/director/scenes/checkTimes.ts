@@ -1,7 +1,9 @@
 // Zeiten einer Szene gegen den Ablauf im Kern (FA-E-41): Endet sie, bevor alles gezeigt ist? Und steht jede Figur am Ende dort, wo der Kern sie hat?
-import type { Condition, Effect } from "@engine/core/schema/index.ts";
-import { evalCondition } from "@engine/core/state/conditions.ts";
+import type { Effect } from "@engine/core/schema/index.ts";
+import type { Room3D } from "../../../world/schema.ts";
 import { curveAt, type Curve, type Play, type PlayOf, type Scene } from "../../../world/sceneSchema.ts";
+import { liveShots, rideOf } from "./checkCalm.ts";
+import { mayHold } from "./facts.ts";
 import { markTime, shotStarts, type Flow, type FlowContent } from "./flow.ts";
 import { lengthOf } from "./track.ts";
 
@@ -21,18 +23,20 @@ function itemsOf(play: Play, path: string): Item[] {
 
 type End = { path: string; from: number | undefined; sec: number };
 /** Beginn und Dauer von allem, was die Szene in diesem Ablauf zeigt */
-function endsIn(scene: Scene, flow: Flow): End[] {
+function endsIn(scene: Scene, world: Room3D, flow: Flow): End[] {
   const looks = Object.entries(scene.look ?? {}).flatMap(([name, c]) => (c ? [curve(`look.${name}`, c)] : [])), items = [...looks, ...(scene.plays ?? []).flatMap((p, i) => itemsOf(p, `plays[${i}]`))];
-  const starts = shotStarts(scene, (m) => markTime(scene, m, flow));
-  return [...items.map(({ path, mark, sec }) => ({ path, from: markTime(scene, mark, flow), sec })), ...scene.shots.map((shot, i) => ({ path: `shots[${i}]`, from: starts[i], sec: shot.sec ?? lengthOf(shot) }))];
+  const starts = shotStarts(scene, (m) => markTime(scene, m, flow)), live = liveShots(starts), { done } = rideOf(scene, world, live), last = live.at(-1);
+  // Bei der letzten Einstellung zählt, wann die Kamera wirklich steht. Über jede andere wächst vorher die nächste.
+  const shots = scene.shots.map((shot, i): End => ({ path: `shots[${i}]`, ...(i === last?.i ? { from: 0, sec: done } : { from: starts[i], sec: Math.max(shot.sec ?? 0, lengthOf(shot)) }) }));
+  return [...items.map(({ path, mark, sec }) => ({ path, from: markTime(scene, mark, flow), sec })), ...shots];
 }
 
 /** `scene.too-long`, für Sequenzen und für `stay`, wenn der Ablauf feststeht. Je Stelle zählt der kürzeste Ablauf. */
-export function checkLength(scene: Scene, flows: readonly Flow[], add: Add): void {
+export function checkLength(scene: Scene, world: Room3D, flows: readonly Flow[], add: Add): void {
   if (scene.on === "dialog" && scene.back !== "stay") return;
   const most = new Map<string, { over: number; end: number; least: number }>(), hint = scene.on === "dialog" ? "Sätze lassen sich wegklicken und zählen nicht. " : "";
   // Ohne Beginn kommt die Marke in diesem Zweig nicht vor.
-  const late = flows.filter((f) => !f.open).flatMap((flow) => endsIn(scene, flow).map(({ path, from = -Infinity, sec }) => ({ path, end: from + sec, over: from + sec - flow.t, least: flow.t }))).filter(({ over }) => over > SLACK);
+  const late = flows.filter((f) => !f.open).flatMap((flow) => endsIn(scene, world, flow).map(({ path, from = -Infinity, sec }) => ({ path, end: from + sec, over: from + sec - flow.t, least: flow.t }))).filter(({ over }) => over > SLACK);
   for (const { path, ...one } of late) if (one.over > (most.get(path)?.over ?? 0)) most.set(path, one);
   for (const [path, { over, end, least }] of most) add("scene.too-long", path, `endet bei ${end.toFixed(1)} s, die Szene dauert mindestens ${least.toFixed(1)} s. ${hint}Im Ablauf ${over.toFixed(1)} s länger warten („wait“) oder hier kürzen`);
 }
@@ -48,15 +52,6 @@ export function placeAt({ points, speed = 0, go = [] }: Pick<PlayOf<"figure">, "
     left -= long;
   }
   return place(points.at(-1)!, points.at(-1)!, 0);
-}
-
-const flagsOf = (c: Condition): string[] => ("flag" in c ? [c.flag] : "hasItem" in c ? [] : "not" in c ? flagsOf(c.not) : ("all" in c ? c.all : c.any).flatMap(flagsOf));
-/** Kann die Figur am Ende dieses Ablaufs noch zu sehen sein? Was er nicht setzt, ist offen. */
-function maySee(when: Condition | undefined, { events }: Flow): boolean {
-  if (when === undefined) return true;
-  const known = new Map(events.filter(({ kind }) => kind === "set" || kind === "clear").map((e) => [e.name, e.kind === "set"])), free = [...new Set(flagsOf(when))].filter((f) => !known.has(f)).slice(0, 10);
-  const inventory = new Map<string, number>(), set = [...known].filter(([, on]) => on).map(([f]) => f);
-  return Array.from({ length: 2 ** free.length }, (_, bits) => new Set([...set, ...free.filter((_f, i) => bits & (1 << i))])).some((flags) => evalCondition(when, { flags, inventory }));
 }
 
 type Spot = readonly [number, number];
@@ -96,7 +91,7 @@ export function checkEnds(scene: Scene, id: string, room: string, content: FlowC
   for (const [who, mine] of figures) {
     const seen = content.rooms.get(room)!.def.characters?.find((c) => c.character === who)?.visibleIf, places = spots(content, room, who, { on: scene.on, id });
     // Wer nicht im Raum steht, hat keinen Platz. Das meldet schon scene.figure-missing.
-    const jump = places.length === 0 ? undefined : flows.filter((f) => maySee(seen, f)).map((f) => endOf(scene, mine, f)).map((e) => ({ ...e, off: Math.min(...places.map(([x, z]) => Math.hypot(x - e.at[0], z - e.at[1]))) })).find(({ off }) => off > OFF);
+    const jump = places.length === 0 ? undefined : flows.filter((f) => seen === undefined || mayHold(seen, f.events)).map((f) => endOf(scene, mine, f)).map((e) => ({ ...e, off: Math.min(...places.map(([x, z]) => Math.hypot(x - e.at[0], z - e.at[1]))) })).find(({ off }) => off > OFF);
     if (jump) add("scene.end-jump", `plays[${jump.i}].points`, `„${who}“ steht am Ende bei [${jump.at.map((v) => v.toFixed(2)).join(", ")}], das sind ${jump.off.toFixed(2)} m neben dem Platz im Spielkern. Erlaubt sind ${OFF} m, sonst springt die Figur`);
   }
 }

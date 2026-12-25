@@ -12,7 +12,7 @@ import { compileShot, lengthOf } from "./track.ts";
 
 const UNITS = { pull: ["Beschleunigung", "m/s²"], pan: ["Schwenk", "°/s"], tilt: ["Neigen", "°/s"], twist: ["Drehbeschleunigung", "°/s²"] } as const;
 /** So viele Sekunden liegen in der Prüfung zwischen zwei Auslösern, wenn der Spieler das Tempo bestimmt */
-const PACES = [0.3, 1, 3, 8, 20], SETTLE = 12, CUTS_APART = 1, EPS = 1e-6;
+const PACES = [0.3, 1, 3, 8, 20], CUTS_APART = 1, EPS = 1e-6;
 
 export type Live = { i: number; start: number };
 /** Einstellungen, die wirklich gezeigt werden: Es gilt immer die letzte der Liste, deren Beginn erreicht ist. Überholte entfallen. */
@@ -26,6 +26,17 @@ export function liveShots(starts: readonly (number | undefined)[]): Live[] {
     live.unshift({ i, start });
   }
   return live;
+}
+
+/** Kamera der Szene mit diesen Einstellungen. `done`: Ab dann steht sie, das letzte Gleiten und der Weg der letzten Einstellung sind fertig. */
+export function rideOf(scene: Scene, world: Room3D, live: readonly Live[]) {
+  const { position, target, fov } = standardView(world), home = viewOf(position, target, fov), glide = createGlide(home);
+  let done = 0;
+  for (const { i, start } of live) {
+    const shot = scene.shots[i]!, { born, sec } = glide.go(start, compileShot(shot, { world }, () => home), shot.how === "schnitt" ? 0 : shot.sec);
+    done = born + Math.max(sec, lengthOf(shot));
+  }
+  return { viewAt: glide.viewAt, home, done };
 }
 
 type Pace = { live: Live[]; /** Die Abstände stehen fest und hängen nicht am Klick. */ fixed: boolean };
@@ -47,7 +58,7 @@ const say = (path: string, { of, t, value }: ReturnType<typeof worst>[number], h
 /** Rückfahrt zur Folgekamera */
 function checkBack({ back }: Scene, from: View, home: View): Found[] {
   if (back === "stay" || back === 0) return [];
-  const sec = back ?? backSec(from, home), calm = calmOf(backAt(from, home, sec), 0, sec, 0.05);
+  const sec = back ?? backSec(from, home), calm = calmOf(backAt(from, home, sec), 0, sec, 0.05); // 0 s: ein Schnitt, nichts zu messen
   return worst(calm).map((w) => say("back", w, "„back“ weglassen, größer wählen oder mit 0 schneiden"));
 }
 
@@ -57,14 +68,12 @@ const checkCuts = (cuts: readonly Live[]): Found[] => cuts.slice(1).flatMap(({ i
 });
 
 function checkPace(scene: Scene, world: Room3D, { live, fixed }: Pace, returns: boolean): Found[] {
-  const { position, target, fov } = standardView(world), home = viewOf(position, target, fov), glide = createGlide(home), cut = (i: number) => scene.shots[i]!.how === "schnitt", last = live.at(-1);
-  if (!last) return [];
-  for (const { i, start } of live) glide.go(start, compileShot(scene.shots[i]!, { world }, () => home), cut(i) ? 0 : scene.shots[i]!.sec);
-  const cuts = live.filter(({ i }) => cut(i)), end = last.start + lengthOf(scene.shots[last.i]!) + SETTLE, edges = [0, ...cuts.map((c) => c.start), end];
+  if (live.length === 0) return [];
+  const { viewAt, home, done: end } = rideOf(scene, world, live), cuts = live.filter(({ i }) => scene.shots[i]!.how === "schnitt"), edges = [0, ...cuts.map((c) => c.start), end];
   // Ein Schnitt zählt nicht als Bewegung, deshalb wird zwischen den Schnitten gemessen.
-  const moves = edges.slice(0, -1).flatMap((from, n) => worst(calmOf((t) => poseOf(glide.viewAt(t)), from + EPS, edges[n + 1]! - EPS, 0.05)));
+  const moves = edges.slice(0, -1).flatMap((from, n) => worst(calmOf((t) => poseOf(viewAt(t)), from + EPS, edges[n + 1]! - EPS, 0.05)));
   const shotAt = (t: number) => live.findLast(({ start }) => start <= t + 0.05)?.i ?? 0;
-  return [...moves.map((w) => say(`shots[${shotAt(w.t)}]`, w, "Mehr Zeit geben, näher zusammenrücken oder schneiden")), ...(fixed ? checkCuts(cuts) : []), ...(returns ? checkBack(scene, glide.viewAt(end), home) : [])];
+  return [...moves.map((w) => say(`shots[${shotAt(w.t)}]`, w, "Mehr Zeit geben, näher zusammenrücken oder schneiden")), ...(fixed ? checkCuts(cuts) : []), ...(returns ? checkBack(scene, viewAt(end), home) : [])];
 }
 
 /** Höchstens eine Meldung je Stelle, die erste. `returns`: Nach der Szene geht es in demselben Raum weiter, die Kamera fährt zurück. */

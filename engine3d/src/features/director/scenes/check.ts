@@ -1,4 +1,5 @@
 // Prüft szenen.json aller Räume eines Spiels gegen den Inhalt (FA-E-41). Die Regeln stehen in docs/vertrag/szene.md.
+import { contentGraph, type ContentGraph } from "@engine/core/content/graph.ts";
 import type { ContentIndex } from "@engine/core/content/load.ts";
 import type { Effect } from "@engine/core/schema/index.ts";
 import type { BlockSpecs } from "../../../world/blockSpec.ts";
@@ -7,22 +8,23 @@ import type { ComposedRoom } from "../../../world/room3d.ts";
 import type { AssetNodes } from "../../../world/roomChecks.ts";
 import { curveAt, markFlag, type Curve, type Play, type PlayOf, type Scene, type Trigger } from "../../../world/sceneSchema.ts";
 import { checkCalm } from "./checkCalm.ts";
+import { checkNever, type Self } from "./checkNever.ts";
 import { checkEnds, checkLength, effectLists, type Add } from "./checkTimes.ts";
 import { flowsOf, type Flow } from "./flow.ts";
 
 type Rooms = ReadonlyMap<string, ComposedRoom>;
 export type SceneCheckOptions = { blocks?: BlockSpecs; /** Asset oder Figur → Clips aus dem Bericht */ clips?: AssetNodes; /** Asset → Knoten, nur gebaute */ nodes?: AssetNodes };
-type Ctx = SceneCheckOptions & { room: ComposedRoom["room"]; content: ContentIndex; add: Add; open: Add; /** Figuren, die hier vorkommen dürfen */ people: readonly string[] };
+type Ctx = SceneCheckOptions & { room: ComposedRoom["room"]; content: ContentIndex; graph: ContentGraph; add: Add; open: Add; /** Figuren, die hier vorkommen dürfen */ people: readonly string[] };
 
 const known = (content: ContentIndex, id: string) => content.cutscenes.has(id) || content.dialogs.has(id);
 
-function checkTrigger(when: Trigger, path: string, flows: readonly Flow[], ctx: Ctx) {
+function checkTrigger(when: Trigger, path: string, self: Self, flows: readonly Flow[], ctx: Ctx) {
   const { content, add, people } = ctx;
-  if ("runs" in when) {
-    if (!known(content, when.runs)) add("scene.unknown", `${path}.runs`, `Sequenz oder Gespräch „${when.runs}“ gibt es nicht. ${suggest(when.runs, [...content.cutscenes.keys(), ...content.dialogs.keys()])}`);
+  if ("runs" in when && !known(content, when.runs)) {
+    add("scene.unknown", `${path}.runs`, `Sequenz oder Gespräch „${when.runs}“ gibt es nicht. ${suggest(when.runs, [...content.cutscenes.keys(), ...content.dialogs.keys()])}`);
     return;
   }
-  if (!("says" in when)) return;
+  if (!("says" in when)) return checkNever(when, path, self, flows, ctx);
   const { says, nth = 1 } = when, most = Math.max(0, ...flows.map((f) => (f.loops ? Infinity : f.events.filter((e) => e.kind === "say" && e.name === says).length)));
   inRoom(says, `${path}.says`, ctx);
   if (people.includes(says) && most < nth) add("scene.speaker-missing", `${path}.nth`, `„${says}“ sagt in dieser Szene höchstens ${most} Sätze, verlangt ist der ${nth}.`);
@@ -87,9 +89,9 @@ function followers(id: string, lists: readonly Effect[][], scenes: ReadonlySet<s
 }
 
 /** Verweise einer Szene. false: Es fehlt eine Marke oder Ansicht, dann rechnete alles Weitere mit Lücken. */
-function checkNames(scene: Scene, flows: readonly Flow[], ctx: Ctx): boolean {
+function checkNames(id: string, scene: Scene, flows: readonly Flow[], ctx: Ctx): boolean {
   const { room, add } = ctx, { marks = {}, shots, plays = [] } = scene, names = Object.keys(marks);
-  for (const [name, m] of Object.entries(marks)) if (typeof m === "object" && "when" in m) checkTrigger(m.when, `marks.${name}.when`, flows, ctx);
+  for (const [name, m] of Object.entries(marks)) if (typeof m === "object" && "when" in m) checkTrigger(m.when, `marks.${name}.when`, { on: scene.on, id }, flows, ctx);
   const lost = namedMarks(scene).filter(({ mark }) => !names.includes(mark));
   for (const { mark, path } of lost) add("scene.mark-missing", path, `Marke „${mark}“ steht nicht unter „marks“. ${suggest(mark, names)}`);
   for (const [i, play] of plays.entries()) (PLAYS[play.do] as ((p: Play, path: string, ctx: Ctx) => void) | undefined)?.(play, `plays[${i}]`, ctx);
@@ -104,14 +106,22 @@ function unknownScene(id: string, { on }: Scene, { content, add }: Ctx) {
   add("scene.unknown", "", `${what} „${id}“ gibt es nicht. ${known(content, id) ? `„on“ ist hier „${other}“` : suggest(id, own.keys())}`);
 }
 
+/**
+ * Was mit eigener Szene startet, solange diese läuft. Ein Gespräch schließt beim Raumwechsel, und ein zweites Gespräch startet der
+ * Kern darin nicht (session.ts, startDialog.ts).
+ */
+function nested({ on }: Scene, flows: readonly Flow[], content: ContentIndex, scenes: ReadonlySet<string>): Set<string> {
+  const during = flows.flatMap(({ events }) => { const left = on === "dialog" ? events.findIndex((e) => e.kind === "room") : -1; return left < 0 ? events : events.slice(0, left); });
+  return new Set(during.filter((e) => e.kind === "run" && scenes.has(e.name) && (on === "cutscene" || content.cutscenes.has(e.name))).map((e) => e.name));
+}
+
 function checkScene(id: string, scene: Scene, ctx: Ctx, scenes: ReadonlySet<string>, lists: readonly Effect[][]) {
   const { content, room, add } = ctx, sequence = scene.on === "cutscene";
   if (!(sequence ? content.cutscenes : content.dialogs).has(id)) return unknownScene(id, scene, ctx);
   const flows = flowsOf(content, scene.on, id), next = followers(id, lists, scenes);
-  const nested = sequence ? flows.flatMap((f) => f.events).filter((e) => e.kind === "run" && scenes.has(e.name)).map((e) => e.name) : [];
-  for (const name of new Set(nested)) add("scene.nested", "", `die Sequenz startet „${name}“, und das hat eine eigene Szene. Es läuft immer nur eine: nacheinander starten oder eine der beiden weglassen`);
-  if (!checkNames(scene, flows, ctx)) return;
-  checkLength(scene, flows, add);
+  for (const name of nested(scene, flows, content, scenes)) add("scene.nested", "", `${sequence ? "die Sequenz" : "das Gespräch"} startet „${name}“, und das hat eine eigene Szene. Es läuft immer nur eine: nacheinander starten oder eine der beiden weglassen`);
+  if (!checkNames(id, scene, flows, ctx)) return;
+  checkLength(scene, room, flows, add);
   checkEnds(scene, id, room.id, content, flows, next.has("room"), add);
   checkCalm(scene, room, flows, next.size === 0 || next.has("free"), add);
 }
@@ -134,12 +144,13 @@ function markFlags(value: unknown, path = ""): { flag: string; path: string }[] 
 export function checkScenes(rooms: Rooms, content: ContentIndex, options: SceneCheckOptions = {}): Issue[] {
   const issues: Issue[] = [], all = [...rooms.values()].flatMap(({ room }) => Object.entries(room.scenes)), scenes = new Set(all.map(([id]) => id));
   const flags = all.flatMap(([id, s]) => Object.keys(s.marks ?? {}).map((m) => markFlag(id, m))), lists = effectLists([...[...content.rooms.values()].map((r) => r.def), ...content.dialogs.values(), ...content.cutscenes.values(), ...[...content.items.values()].map((i) => i.def)]);
+  const graph = contentGraph(content);
   for (const [id, { room, origins }] of rooms) {
     const def = content.rooms.get(id)?.def, file = `world3d/${id}/szenen.json`;
     if (!def) continue; // meldet room3d.room-unknown
     const to = (level: Issue["level"], prefix = ""): Add => (code, path, message) => void issues.push({ level, code, file, path: [prefix, path].filter(Boolean).join("."), message });
-    const ctx: Ctx = { ...options, room, content, add: to("error"), open: to("open"), people: ["player", ...(def.characters ?? []).map((c) => c.character)] };
-    for (const [name, scene] of Object.entries(room.scenes)) checkScene(name, scene, { ...ctx, add: to("error", `scenes.${name}`) }, scenes, lists);
+    const ctx: Ctx = { ...options, room, content, graph, add: to("error"), open: to("open"), people: ["player", ...(def.characters ?? []).map((c) => c.character)] };
+    for (const [name, scene] of Object.entries(room.scenes)) checkScene(name, scene, { ...ctx, add: to("error", `scenes.${name}`), open: to("open", `scenes.${name}`) }, scenes, lists);
     checkGives(ctx);
     for (const { flag, path } of markFlags(room)) if (!flags.includes(flag)) issues.push({ level: "error", code: "scene.mark-missing", file: origins.get(path.split(/[.[]/, 2).join(".")) ?? file, path, message: `die Marke zum Flag „${flag}“ gibt es in keiner Szene. ${suggest(flag, flags)}` });
   }

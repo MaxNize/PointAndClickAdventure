@@ -18,11 +18,12 @@ const p = (t: number, x: number, z: number) => ({ t, position: [x, 1.5, z], targ
 const near = { path: [p(0, 2.2, 5.4)] };
 type Json = Record<string, unknown>;
 /** Eine Stube mit Mutter und Spielfigur. `gruss`: Sequenz von 6 s, `ende`: Gespräch, nach dem das Spiel endet, `frage`: Gespräch mit Auswahl */
-function check({ scenes = {}, gives = {}, more = {}, steps = [wait(3000), say("mutter"), wait(1500)] as object[], endWait = 9600, after = [] as object[], options = {} as SceneCheckOptions }) {
-  const cutscenes = { gruss: { steps }, zweite: { steps: [{ type: "startDialog", dialog: "frage" }, wait(1000)] } };
+function check({ scenes = {}, gives = {}, more = {}, others = {} as { cutscenes?: object; dialogs?: object }, steps = [wait(3000), say("mutter"), wait(1500)] as object[], endWait = 9600, after = [] as object[], options = {} as SceneCheckOptions }) {
+  const cutscenes = { gruss: { steps }, zweite: { steps: [{ type: "startDialog", dialog: "frage" }, wait(1000)] }, ...others.cutscenes };
   const dialogs = {
     ende: { start: "a", nodes: { a: { lines: [{ speaker: "mutter", text: "Mit Splittern schaffst du alles!" }], effects: [flag("prolog.ende"), wait(endWait), { type: "endGame" }] } } },
     frage: { start: "a", nodes: { a: { lines: [{ speaker: "player", text: "Und?" }], options: [{ id: "ja", text: "Ja", next: "b" }, { id: "nein", text: "Nein", end: true }] }, b: { lines: [{ speaker: "mutter", text: "Eins" }, { speaker: "mutter", text: "Zwei" }] } } },
+    ...others.dialogs,
   };
   const def = { spawns: { start: { x: 400, y: 400, facing: "front" } }, characters: [{ character: "mutter", x: 600, y: 300, visibleIf: { not: { flag: "mutter.weg" } } }], onEnter: [{ type: "startCutscene", cutscene: "gruss" }, ...after] };
   const map = (o: object) => new Map(Object.entries(o)), content = { rooms: map({ stube: { def, file: "" } }), cutscenes: map(cutscenes), dialogs: map(dialogs), items: new Map(), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } } } as unknown as ContentIndex;
@@ -40,6 +41,9 @@ const only = (found: ReturnType<typeof check>, code: string, path: string, messa
 };
 const walks = (points: number[][], go = [[0, 3]]) => ({ do: "figure", who: "mutter", points, speed: 1, go });
 
+/** Gespräch mit einem Satz der Mutter von `sec` Sekunden, danach `effects` */
+const talk = (sec: number, ...effects: object[]) => ({ start: "a", nodes: { a: { lines: [{ speaker: "mutter", text: "x".repeat((sec * 1000) / 70) }], effects } } });
+
 test("FA-E-41: eine vollständige Szene hat keine Funde", () => {
   const blocks = { licht: { room: "stube", story: "FA-E-41", curves: { hell: { min: 0, max: 1, rest: 0 } } } };
   assert.deepEqual(check({
@@ -47,7 +51,7 @@ test("FA-E-41: eine vollständige Szene hat keine Funde", () => {
       marks: { satz: { when: { says: "mutter" } }, blitz: { mark: "satz", after: 0.5 } }, shots: [near, { mark: "satz", path: "nah" }, { mark: "blitz", after: 0.5, path: "standard" }], look: { letterbox: [[0, 0], [2, 1]] },
       plays: [{ do: "text", lines: ["Eins"], at: [1], until: 4 }, { do: "door", door: "tuer", open: [[0, 0], [2, 1]] }, walks([[1, 1.5], [3, 1.5]]), { do: "own", block: "licht", curves: { hell: { mark: "blitz", keys: [[0, 0], [1, 1]] } } }],
     }),
-    gives: { box: { asset: "box", from: "mutter", to: "player", hands: "beide", given: { flag: "szene.gruss.blitz" } } }, options: { blocks, nodes: new Map([["box", []]]), clips: new Map([["mutter", ["winken"]]]) },
+    steps: [wait(3000), say("mutter"), wait(2900)], gives: { box: { asset: "box", from: "mutter", to: "player", hands: "beide", given: { flag: "szene.gruss.blitz" } } }, options: { blocks, nodes: new Map([["box", []]]), clips: new Map([["mutter", ["winken"]]]) },
   }), []);
 });
 
@@ -59,6 +63,32 @@ test("FA-E-41: scene.unknown nennt, was es stattdessen gibt", () => {
 
 test("FA-E-41: scene.nested, auch über ein Gespräch ohne eigene Szene", () => {
   only(check({ scenes: { ...gruss({}).scenes, ende: { on: "dialog", back: 3, shots: [near] } }, steps: [{ type: "startDialog", dialog: "ende" }] }), "scene.nested", "scenes.gruss", /startet „ende“/);
+});
+
+test("FA-E-41: scene.nested auch für ein Gespräch, bis es beim Raumwechsel schließt", () => {
+  const scenes = { ...gruss({}).scenes, plausch: { on: "dialog", back: 3, shots: [near] } }, start = { type: "startCutscene", cutscene: "gruss" }, dialogs = (...effects: object[]) => ({ others: { dialogs: { plausch: talk(1.4, ...effects) } } });
+  only(check({ scenes, ...dialogs(start) }), "scene.nested", "scenes.plausch", /das Gespräch startet „gruss“/);
+  assert.deepEqual(check({ scenes, ...dialogs({ type: "changeRoom", room: "keller", spawn: "x" }, start) }), []);
+});
+
+test("FA-E-41: ein Zweig, dem der Ablauf selbst widerspricht, kommt nicht vor", () => {
+  const scenes = { ...gruss({}).scenes, ende: { on: "dialog", back: 3, shots: [near] } }, start = { type: "startDialog", dialog: "ende" }, branch = (cond: object, first: object) => check({ scenes, steps: [first, { type: "if", cond, then: [start] }, wait(6000)] }).map((i) => i.code);
+  assert.deepEqual(branch({ not: { flag: "a" } }, flag("a")), []);
+  assert.deepEqual(branch({ all: [{ flag: "a" }, { hasItem: "b" }] }, { type: "clearFlag", flag: "a" }), []);
+  assert.deepEqual(branch({ flag: "a" }, flag("a")), ["scene.nested"]);
+  assert.deepEqual(branch({ flag: "b" }, flag("a")), ["scene.nested"], "b kann schon vorher gelten");
+});
+
+test("FA-E-41: scene.never, wenn nichts die Marke auslöst", () => {
+  const marks = (when: object) => ({ a: { when } }), at = (when: object, more: Partial<Parameters<typeof check>[0]> = {}) => check({ ...gruss({ marks: marks(when) }), steps: [wait(3000), flag("tor.auf"), wait(3000)], ...more });
+  only(at({ flag: "tor.auv" }), "scene.never", "scenes.gruss.marks.a.when", /nie erreicht\. Meintest du „tor\.auf“/);
+  only(at({ all: [{ flag: "tor.auf" }, { hasItem: "seil" }] }), "scene.never", "scenes.gruss.marks.a.when");
+  only(at({ runs: "zweite" }), "scene.never", "scenes.gruss.marks.a.when.runs");
+  for (const when of [{ flag: "tor.auf" }, { not: { flag: "x" } }, { flag: "prolog.ende" }, { all: [{ flag: "tor.auf" }, { flag: "prolog.ende" }] }, { runs: "gruss" }]) assert.deepEqual(at(when), [], JSON.stringify(when));
+  // `rahmen` startet die Sequenz, läuft also daneben.
+  assert.deepEqual(at({ runs: "rahmen" }, { others: { cutscenes: { rahmen: { steps: [{ type: "startCutscene", cutscene: "gruss" }] } } } }), []);
+  const [open, ...rest] = check({ scenes: { frage: { on: "dialog", back: 3, shots: [near], marks: marks({ flag: "tor.auv" }) } } });
+  assert.deepEqual([open!.code, open!.level, rest], ["scene.never", "open", []], "mit Auswahl steht der Ablauf nicht fest");
 });
 
 test("FA-E-41: scene.camera-missing und scene.target-missing", () => {
@@ -116,6 +146,22 @@ test("FA-E-41: scene.too-long: Sätze zählen in Sequenzen voll, in Gesprächen 
   assert.deepEqual(check({ scenes: end }), [], "9,6 s genügen");
   only(check({ scenes: end, endWait: 8500 }), "scene.too-long", "scenes.ende.shots[0]", /mindestens 8\.5 s\. Sätze lassen sich wegklicken/);
   assert.deepEqual(check({ scenes: end, endWait: 4200 }).map((i) => [i.code, i.path]), [["scene.too-long", "scenes.ende.plays[0].at"], ["scene.too-long", "scenes.ende.shots[0]"]]);
+});
+
+test("FA-E-41: Was ein Klick überspringt, ohne dass die Szene endet, zählt 0 s", () => {
+  const content = { rooms: new Map(), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } }, dialogs: new Map([["plausch", talk(7, wait(1000))], ["rahmen", talk(7, { type: "startCutscene", cutscene: "pause" }, wait(2000))]]), cutscenes: new Map([["s", { steps: [{ type: "startDialog", dialog: "plausch" }, wait(500)] }], ["pause", { steps: [say("mutter"), wait(4000)] }]]) } as unknown as ContentIndex;
+  const long = (on: "cutscene" | "dialog", id: string) => flowsOf(content, on, id).map((f) => f.t);
+  assert.deepEqual(long("cutscene", "s"), [8.5], "in einer Sequenz überspringt der Klick die ganze Szene, Sätze zählen voll");
+  assert.deepEqual(long("dialog", "plausch"), [1], "im Gespräch nur den Satz");
+  assert.deepEqual(long("dialog", "rahmen"), [2], "und eine Sequenz darin ganz");
+});
+
+test("FA-E-41: scene.too-long: Eine Einstellung ist fertig, wenn Gleiten und Weg fertig sind", () => {
+  const slow = { path: [p(0, 2.2, 6), p(9, 2.4, 5)] };
+  only(check(gruss({ shots: [{ ...slow, sec: 4 }] })), "scene.too-long", "scenes.gruss.shots[0]", /endet bei 9\.0 s/);
+  only(check(gruss({ shots: [near, { after: 3.5, path: "nah" }] })), "scene.too-long", "scenes.gruss.shots[1]", /endet bei 6\.3 s/);
+  assert.deepEqual(check(gruss({ shots: [near, { after: 3, path: "nah" }] })), []);
+  assert.deepEqual(check(gruss({ shots: [near, { after: 5.5, how: "schnitt", path: "nah" }] })), [], "ein Schnitt ist sofort fertig");
 });
 
 test("FA-E-41: Ein Weg nimmt die Höhe des Bodens mit, ohne Angabe 0", () => {
