@@ -24,6 +24,8 @@ const CREEP = 0.25;
 /** So weit darf der Körper beim Loslaufen noch von der Laufrichtung weg sein */
 const START_CONE = MathUtils.degToRad(65);
 
+const turnsFirst = (gap: number, pace: number, off: number) => gap > 0.04 && !(pace > 0 && pace < CREEP) && Math.abs(off) > START_CONE;
+
 export type Follow = {
   readonly position: Vector3;
   readonly yaw: number;
@@ -62,7 +64,7 @@ export function createFollow(): Follow {
       cruise = Math.max(pace, cruise * Math.exp(-dt / 0.6));
       const dx = goal.x - position.x, dz = goal.z - position.z, gap = Math.hypot(dx, dz), slow = Math.hypot(velocity.x, velocity.z) < 0.3;
       // Aus dem Stand erst in die Laufrichtung wenden, sonst liefe er rückwärts los
-      const starting = slow && gap > 0.04 && !(pace > 0 && pace < CREEP) && Math.abs(wrapAngle(yawTo(dx, dz) - yaw)) > START_CONE;
+      const starting = slow && turnsFirst(gap, pace, wrapAngle(yawTo(dx, dz) - yaw));
       if (starting) { velocity.multiplyScalar(Math.exp(-dt * FOLLOW)); position.addScaledVector(velocity, dt); direction = yawTo(dx, dz); } else {
         // Kritisch gedämpfte Feder zu einem Ziel, das sich in diesem Bild gleichmäßig bewegt
         const w = FOLLOW, e = Math.exp(-w * dt);

@@ -50,6 +50,16 @@ function approach({ def, world, frame }: StageRoom, asset: string, position: Vec
 const figuresIn = ({ id, def }: StageRoom, actors: Actors) =>
   (def.characters ?? []).map((c) => actors.view(`figur-${c.character}`, id)).filter((v) => v?.root.visible).map((v) => v!.root.position.clone());
 
+/** So lange (s) nach dem Start zählt noch, wer sich hinstellt: Eine Szene im neuen Raum rückt ihre Figuren erst ein Bild später an den Anfang. */
+const SETTLED = 0.3;
+/** Neuer Weg, falls eine Figur jetzt woanders steht als beim letzten Mal */
+function replanned(way: Parameters<typeof planTransit>[0], figures: Vector3[]): TransitPlan | undefined {
+  const before = way.figures ?? [];
+  if (figures.length === before.length && figures.every((f, i) => f.distanceTo(before[i]!) < 0.05)) return undefined;
+  way.figures = figures;
+  return planTransit(way);
+}
+
 /** Wo man in einem Raum anpackt. Schmale Dinge in Augenhöhe, denen die Kamera ausweicht wie den Figuren. */
 const gripsIn = ({ world, node }: StageRoom) =>
   Object.values(world.hotspots).flatMap(({ grip }) => { const o = grip && node(grip); if (!o) return []; o.updateWorldMatrix(true, false); return [o.getWorldPosition(new Vector3())]; });
@@ -62,7 +72,7 @@ function looseView(camera: PerspectiveCamera, base: CameraGoal): CameraGoal | un
 }
 
 export function createTransit({ host, stage, actors, camera, view, events, ready }: TransitDeps): DoorRide {
-  let run: { from: string; to: string; door: string; plan: TransitPlan; loose: CameraGoal | undefined; t: number; speed: number; passed: boolean; /** Beide Räume sind zu sehen */ open: boolean; release(): void } | undefined;
+  let run: { from: string; to: string; door: string; plan: TransitPlan; /** Weg, falls inzwischen jemand anders steht */ again(now: { plan: TransitPlan; t: number }): TransitPlan; loose: CameraGoal | undefined; t: number; speed: number; passed: boolean; /** Beide Räume sind zu sehen */ open: boolean; release(): void } | undefined;
   const player = actors.view(PLAYER)!;
 
   /** Wer in beiden Räumen steht (Kolben), ist nur in dem zu sehen, in dem die Kamera ist. Sonst stünde sie durch die Tür zweimal im Bild. */
@@ -99,13 +109,13 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
       const door = doorBetween(stage.worlds, from, to);
       if (!door) throw new Error(`transit.door-missing: Zwischen „${from}“ und „${to}“ gibt es keine Tür`);
       const viewFrom = lifted(standardGoal(old.frame, old.view, old.frame.toPlan(player.root.position)), camera.aspect), loose = looseView(camera, viewFrom);
-      const plan = planTransit({
+      const figures = () => [old, next].flatMap((r) => figuresIn(r, actors)), way: Parameters<typeof planTransit>[0] = {
         door, from, viewTo, viewFrom,
         approach: approach(old, door.asset, player.root.position), end: next.frame.toWorld([state.player.x, state.player.y]),
-        hall: stage.room(door.back).frame, figures: [old, next].flatMap((r) => figuresIn(r, actors)), posts: [old, next].flatMap(gripsIn),
-      });
+        hall: stage.room(door.back).frame, figures: figures(), posts: [old, next].flatMap(gripsIn),
+      };
       run?.release();
-      run = { from, to, door: door.asset, plan, loose, t: 0, speed: 1, passed: false, open: ready(to), release: host.hold("transit") };
+      run = { from, to, door: door.asset, plan: planTransit(way), again: ({ plan, t }) => (t < SETTLED ? replanned(way, figures()) : undefined) ?? plan, loose, t: 0, speed: 1, passed: false, open: ready(to), release: host.hold("transit") };
       if (!run.open) { stage.show([from]); actors.refresh(); }
       view.snap(lifted(standardGoal(next.frame, next.view, at), camera.aspect));
       player.lookAt(undefined);
@@ -114,7 +124,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
     hurry() { if (run) run.speed = 2; },
     update(dt) {
       if (!run) return;
-      const { plan, from, to, door } = run;
+      const { from, to, door } = run, plan = (run.plan = run.again(run));
       if (!run.open && ready(to)) { run.open = true; stage.show([from, to]); actors.refresh(); }
       const next = run.t + dt * run.speed, held = !run.open && plan.door(next) > 0;
       if (!held) run.t = next;

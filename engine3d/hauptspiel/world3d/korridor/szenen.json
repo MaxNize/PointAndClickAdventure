@@ -13,17 +13,17 @@
             { "t": 8.7, "position": [ 9.95, 0.44, 8.45 ], "target": [ 7.5, 0.8, 0 ], "fov": 44 }
           ]
         },
-        { "mark": "gewischt", "sec": 6, "path": "standard" }
+        { "mark": "gewischt", "after": 1.4, "sec": 6, "path": "standard" }
       ],
       "plays": [
-        { "do": "figure", "who": "domus-lignum-hausmeister", "points": [ [ 9, 6.2 ] ] },
+        { "do": "figure", "who": "domus-lignum-hausmeister", "points": [ [ 8.95, 6.3 ] ] },
         {
           "do": "figure", "who": "domus-lignum-hausmeister",
-          "points": [ [ 9, 6.2 ], [ 9, 4.46 ] ], "speed": 0.2, "go": [ [ 0, 8.7 ] ]
+          "points": [ [ 8.95, 6.3 ], [ 8.95, 4.56 ] ], "speed": 0.2, "go": [ [ 0, 8.7 ] ]
         },
         {
           "do": "figure", "who": "domus-lignum-hausmeister",
-          "points": [ [ 9, 4.46 ], [ 5.05, 0.6 ] ], "speed": 0.9, "go": [ [ 8.7, 14.9 ] ]
+          "points": [ [ 8.95, 4.56 ], [ 5.05, 0.6 ] ], "speed": 0.9, "go": [ [ 8.7, 15.2 ] ]
         }
       ]
     }

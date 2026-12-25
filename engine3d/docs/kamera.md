@@ -15,7 +15,7 @@
 3. **Gerade Strecke** auf der Achse, 1,62 m hoch, waagerechter Blick, festes Tempo: von 1,2 m vor dem ersten bis 1 m hinter dem zweiten *gebauten* Rahmen. Hängt etwas im Weg, an dem man anpackt (`grip` in `world3d`, z. B. die Vorhangkordel hinter der Bühnentür), endet sie früher.
 4. **Ausfahrt** im Bogen zur Standardansicht des neuen Raums. Hat er in `cameras.json` eine Ansicht `einfahrt`, endet die Fahrt dort, und die Regie fährt von da weiter (Galerie).
 
-- An- und Ausfahrt sind ruckarme Kurven (Polynome fünften Grades), an den Übergängen stimmen Ort, Tempo und Beschleunigung. `calmest` sucht unter den Bögen den ruhigsten, der Abstand zu Figuren, Flügel, Saalwänden und Griffen hält. Werte oben in `transitPath.ts`.
+- An- und Ausfahrt sind ruckarme Kurven (Polynome fünften Grades), an den Übergängen stimmen Ort, Tempo und Beschleunigung. `calmest` sucht unter den Bögen den ruhigsten, der Abstand zu Figuren, Flügel, Saalwänden und Griffen hält. Stellt eine Szene im neuen Raum ihre Figuren um, rechnet `transit.ts` den Weg in den ersten 0,3 s neu. Werte oben in `transitPath.ts`.
 - Lio geht voraus. Steht sein Platz gleich hinter der Tür auf der Achse, geht er erst 0,8 m zur Seite, lässt die Kamera vorbei und tritt dann an seinen Platz.
 - In den Sälen fährt die Kamera durch die offene Seite. Der Blick ist dort so früh gedreht, dass deren Wand nicht mehr im Bild ist.
 - Eine Figur, die in beiden Räumen steht, ist nur in dem Raum zu sehen, in dem die Kamera gerade ist.
