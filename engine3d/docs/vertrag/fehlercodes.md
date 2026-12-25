@@ -99,6 +99,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.annex-area` | Fläche des Anbaus überlappt den Raum oder einen anderen Anbau |
 | `room3d.annex-opening` | Öffnung liegt nicht auf Wand und Anbau, oder ihre Höhe passt nicht |
 | `room3d.annex-camera` | Kamera des Anbaus fehlt oder steht außerhalb |
+| `room3d.triangles` | Im Blickfeld liegen mehr Dreiecke als [erlaubt](leistung.md#dreiecke-im-blickfeld) |
 
 ## Prüfung: Figur
 
