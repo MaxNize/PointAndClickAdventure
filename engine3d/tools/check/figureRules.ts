@@ -112,13 +112,22 @@ function checkSlip(name: string, slip: number, accept?: number): Report {
   return slip <= (accept ?? 0) ? report({ errors, warnings: text }) : report({ errors: [...errors, ...text] });
 }
 
+/** Diese Clips laufen im Stand. */
+const STANDING: readonly string[] = ["idle", "talk"];
+/** Schrittlänge eines Clips. Auch ein anderer als `walk` darf die Figur durch den Raum tragen, negativ rückwärts. Was im Stand läuft, misst immer am stehenden Boden. */
+function strideOf({ name, userData }: Figure["clips"][number]): { stride: number; errors: string[] } {
+  const given = userData.stride as unknown;
+  if (STANDING.includes(name)) return { stride: 0, errors: given === undefined ? [] : [`Clip „${name}“ nennt extras.stride, läuft aber im Stand`] };
+  if (typeof given === "number") return { stride: given, errors: [] };
+  if (name === "walk") return { stride: 0, errors: ["walk ohne extras.stride"] };
+  return { stride: 0, errors: given === undefined ? [] : [`Clip „${name}“: extras.stride ist keine Zahl`] };
+}
+
 /** Füße in einem Clip */
 function checkSteps(figure: Figure, clip: Figure["clips"][number], delivered: boolean, accept?: number): Report {
-  // Auch ein anderer Clip darf die Figur durch den Raum tragen, negativ rückwärts. Nur `walk` muss es.
-  const walks = clip.name === "walk", stride = (clip.userData.stride ?? (walks ? undefined : 0)) as unknown;
-  const steps = measureSteps(figure, clip.name, clip.duration, typeof stride === "number" ? stride : 0, 96, delivered);
+  const walks = clip.name === "walk", { stride, errors } = strideOf(clip), steps = measureSteps(figure, clip.name, clip.duration, stride, 96, delivered);
   const out = checkSlip(clip.name, steps.slip, walks ? accept : undefined);
-  if (typeof stride !== "number") out.errors.push("walk ohne extras.stride");
+  out.errors.push(...errors);
   if (steps.sink > LIMITS.sink) out.errors.push(`Clip „${clip.name}“: Sohle steckt ${(steps.sink * 1000).toFixed(0)} mm im Boden`);
   return walks ? { ...out, info: `Gang rutscht ${(steps.slip * 1000).toFixed(0)} mm, ` } : out;
 }
