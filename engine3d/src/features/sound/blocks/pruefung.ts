@@ -1,6 +1,6 @@
-// Klänge des Prüfungssaals: Gefäße im Regal, Pendeluhr, Klärwasser und Bindeleim, Köpfe aus Kupfer und Zinn, der Splitter.
+// Klänge des Prüfungssaals: Gefäße im Regal, Pendeluhr, Klärwasser und Bindeleim, Köpfe aus Kupfer und Zinn.
 // Kupfer schwingt lange und warm. Zinn ist stumpf und knirscht, wenn man es drückt („Zinngeschrei“).
-import { between, metal, modes, puff, silence, thud, mix, type Rng } from "../dsp.ts";
+import { between, metal, modes, puff, thud, mix, type Rng } from "../dsp.ts";
 import { clack, click, creak, hit, type Brush } from "./hits.ts";
 import { wide } from "./journey.ts";
 import { bed, crackle, drop, loop, scatter } from "./loops.ts";
@@ -77,13 +77,4 @@ export const EXAM: BlockSet = {
   }),
   "kupferstueck": hit("Die ganze Figur aus Kupfer: ein ruhiger, voller Ton", 3.2, 0.17, whole(0.35)),
   "kupferstueck-haelt": hit("Die ganze Figur aus Kupfer klingt, sobald der Leim hält", 4, 0.17, whole(HOLDS_AT + 0.12)),
-  // Kein Anschwellen, kein Puls, keine Terz: ein Mineral, das jemand anfasst, kein Wesen.
-  "splitter-klingt": { ...hit("Der Splitter: kalter, fremder Glaston, der gerade verklingt", 3.6, 0.09, () => {}), render(t) {
-    return [0, 1].map((right) => {
-      const out = silence(t), side = (l: number, r: number) => (right ? r : l);
-      mix(out, t.rate, modes(t.rate, [[1873, 0.5, 0.62], [2741, side(0.5, 0.3), 0.5], [4219, side(0.18, 0.34), 0.33], [6133, side(0.16, 0.08), 0.2], [8890, 0.05, 0.1]], 3.5), 0.012, 0.6);
-      for (let i = 0; i < 10; i++) mix(out, t.rate, puff(t.rate, t.rng, 0.012, [5000, 13000], 0.0004, 0.0015), 0.012 + 0.3 * t.rng() ** 2, between(t.rng, 0.02, 0.09));
-      return out;
-    });
-  } },
 };

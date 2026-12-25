@@ -10,7 +10,7 @@ const skin = (y: number): number => { const i = Math.max(1, LINE.findIndex(([, a
 
 export default defineAsset({
   id: "bindeleim",
-  budget: { triangles: 20000, size: [0.2, 0.42, 0.2], tolerance: 0.03 },
+  budget: { triangles: 22000, size: [0.2, 0.42, 0.2], tolerance: 0.03 },
   build(kit) {
     kit.ambient({ distance: 0.05, dirt: 0, wall: false });
     // Spatel lehnt innen am Hals, sein Blatt steckt im Leim

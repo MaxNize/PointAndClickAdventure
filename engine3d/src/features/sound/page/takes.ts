@@ -20,9 +20,9 @@ export const TAKES: Take[] = [
     hits: [{ key: "tuer-zu", at: 1 }, { key: "nehmen-klaerwasser", at: 13, spot: PLACE }, { key: "nehmen-bindeleim", at: 15.6, spot: PLACE }, { key: "kupferfigur-getrennt", at: 18.6 }, { key: "nehmen-zinnkopf", at: 18.6, spot: PLACE },
       { key: "zinnfigur-getrennt", at: 22 }, { key: "nehmen-kupferkopf", at: 22, spot: PLACE }, { key: "zinnfigur-kopf-zinn", at: 26 }, { key: "kupferfigur-kopf-kupfer", at: 28.4 }, { key: "kupferfigur-geklebt", at: 32 }, { key: "nehmen-pruefungsstueck", at: 32, spot: PLACE }] },
   { file: "pruefungssaal-daemmerung", title: "Prüfungssaal in der Dämmerung, der Splitter", room: "pruefungssaal", seconds: 32, flags: ["pruefung.begonnen", "pruefung.bestanden"],
-    path: [[2, 880, 650], [5, 1250, 640], [32, 1250, 640]], hits: [{ key: "statist-pruefer-pruefungsstueck", at: 0.6, spot: [460, 370] }, { key: "splitter", at: 10 }] },
+    path: [[2, 880, 650], [5, 1250, 640], [32, 1250, 640]], hits: [{ key: "statist-pruefer-pruefungsstueck", at: 0.6, spot: [460, 370] }, { key: "laborregal-rechts-splitter", at: 10 }, { key: "splitter-hand", at: 17.2 }, { key: "splitter-tasche", at: 29.4 }] },
   { file: "zimmer-daemmerung", title: "Vitas Zimmer in der Dämmerung", room: "zimmer", seconds: 32, flags: ["zimmer.gutta-draussen"],
     path: [[4, 470, 350], [6, 620, 350], [16, 620, 350], [21, 144, 300], [23, 144, 100], [32, 144, 100]], hits: [{ key: "tuer-auf", at: 24.5 }, { key: "tuer-zu", at: 28.5 }] },
   { file: "zimmer-abend", title: "Vitas Zimmer am Abend", room: "zimmer", seconds: 40, flags: ["tag.abend"],
-    path: [[3, 144, 100], [5, 144, 300], [11, 860, 300], [40, 860, 300]], hits: [{ key: "tuer-zu", at: 1 }, { key: "hotspot-box-open", at: 14 }, { key: "tischlampe-aus", at: 34 }] },
+    path: [[3, 144, 100], [5, 144, 300], [11, 860, 300], [40, 860, 300]], hits: [{ key: "tuer-zu", at: 1 }, { key: "hotspot-box-open", at: 14 }, { key: "tischlampe-docht", at: 34 }, { key: "tischlampe-erlischt", at: 34 }] },
 ];
