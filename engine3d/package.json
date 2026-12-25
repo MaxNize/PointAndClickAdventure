@@ -25,6 +25,7 @@
     "series": "node tools/shots/series.mjs",
     "vergleich": "node tools/shots/vergleich.mjs",
     "figurenvorschau": "node --import ./tools/lib/alias.mjs tools/shots/figurenvorschau.ts",
+    "figurenbilder": "node tools/shots/figurenbilder.mjs",
     "sheet": "node tools/shots/sheet.mjs",
     "silhouette": "node --import ./tools/lib/alias.mjs tools/check/silhouette.ts",
     "bench": "node tools/bench/bench.mjs",
