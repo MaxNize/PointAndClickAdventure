@@ -1,0 +1,68 @@
+// Führt den Körper einer Figur (`figure`, FA-E-41), auch neben dem Boden zum Laufen. Wo sie wirklich steht, weiß allein der Spielkern:
+// Nach der Szene geht sie dorthin zurück. Alle Einträge einer Figur laufen hier zusammen, damit immer genau einer gilt.
+import { Vector3 } from "three";
+import { actorActivity, PLAYER } from "@engine/core/runtime/runtime.ts";
+import type { ActorActivity } from "@engine/core/runtime/activity.ts";
+import type { GameState } from "@engine/core/runtime/state.ts";
+import type { ActorPose, ActorView } from "../../../../world/actorTypes.ts";
+import { yawTo } from "../../../../world/follow.ts";
+import { METERS_PER_UNIT, type RoomFrame } from "../../../../world/roomFrame.ts";
+import type { PlayOf } from "../../../../world/sceneSchema.ts";
+import type { Playing } from "./playing.ts";
+import { activeOf, stepAt, type Step } from "./walk.ts";
+
+/** Weiter weg (m) ist es kein Schritt mehr: Dann steht sie sofort dort. Im ersten Bild zählt nur, was einem gehenden Körper ohnehin auf seinen Weg fehlt, später auch ein Ruck. */
+const FIRST = 0.25, APART = 0.6;
+/** So hoch (m) über dem Boden sieht man jemandem ins Gesicht */
+const FACE = 1.4;
+export const actorKey = (who: string) => (who === "player" ? PLAYER : `figur-${who}`);
+const farFrom = ({ root: { position: p } }: ActorView, { position: q }: ActorPose) => Math.hypot(q.x - p.x, q.z - p.z);
+export type FigureStage = { actor(key: string): ActorView | undefined; frame: RoomFrame; state: GameState };
+
+export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[], { actor, frame, state }: FigureStage): Playing {
+  const key = actorKey(who), goal = new Vector3();
+  let sent: { kernel: ActorActivity; shown: ActorActivity } | undefined;
+  const toWorld = (x: number, z: number, y = 0) => frame.toWorld([x / METERS_PER_UNIT, z / METERS_PER_UNIT], y);
+  const setActivity = (body: ActorView, shown: ActorActivity) => {
+    // Der Kern meldet seine Bewegungen selbst an den Körper, etwa das Sprechen. Danach gilt wieder, was hier steht.
+    const kernel = actorActivity(state, key);
+    if (sent?.kernel === kernel && sent.shown === shown) return;
+    sent = { kernel, shown };
+    body.setActivity(shown);
+  };
+  /** Wohin sie schaut: beim Gehen nach vorn, sonst zu `faces`, sonst wie auf ihrem Weg, ohne Weg wie im Kern */
+  const poseOf = (body: ActorView, { at: [x, z, y], along, moving }: Step, faces: string | undefined): ActorPose => {
+    const position = toWorld(x, z, y), other = faces === undefined || moving ? undefined : actor(actorKey(faces))?.root.position;
+    if (other) return { position, moving, yaw: yawTo(other.x - position.x, other.z - position.z) };
+    if (!along) return { position, moving, yaw: body.home?.().yaw ?? 0 };
+    const ahead = toWorld(x + along[0], z + along[1]);
+    return { position, moving, yaw: yawTo(ahead.x - position.x, ahead.z - position.z) };
+  };
+  const look = (body: ActorView, faces: string | undefined) => {
+    const other = faces === undefined ? undefined : actor(actorKey(faces));
+    if (other) body.lookAt(goal.copy(other.root.position).setY(other.root.position.y + FACE));
+  };
+  /** Ein Clip geht vor, dann das Gehen, sonst gilt der Kern, etwa beim Sprechen. */
+  const activityOf = ({ clips = [] }: PlayOf<"figure">, { moving }: Step, t: number): ActorActivity => {
+    const clip = clips.find(([, from, to]) => t >= from && t < to)?.[0], kernel = actorActivity(state, key);
+    return clip ?? (moving ? "walk" : kernel === "walk" ? "idle" : kernel);
+  };
+  return {
+    update({ since, waits = false }) {
+      const body = actor(key), apart = waits ? 0 : sent ? APART : FIRST;
+      if (!body) return;
+      // Der Anfangsort gilt vom ersten Bild an, auch wenn die Marke noch fehlt. Blick und Clips warten auf sie.
+      const play = activeOf(plays, since), t = since(play.mark), step = stepAt(play, t ?? -1), faces = t === undefined ? undefined : play.faces, pose = poseOf(body, step, faces);
+      body.place(pose, { snap: farFrom(body, pose) > apart });
+      look(body, faces);
+      setActivity(body, activityOf(play, step, t ?? -1));
+    },
+    end({ cut, next }) {
+      sent = undefined;
+      const body = actor(key), home = body?.home?.();
+      if (!body || !home || next?.plays?.some((p) => p.do === "figure" && p.who === who)) return;
+      body.place(home, { snap: cut || farFrom(body, home) > APART });
+      body.setActivity(actorActivity(state, key));
+    },
+  };
+}

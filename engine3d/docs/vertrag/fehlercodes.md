@@ -163,6 +163,7 @@ Schritt `room3d`, Regeln in [szene.md](szene.md).
 | `scene.never` | Nichts löst die Marke aus, etwa wegen eines Tippfehlers im Flag. Offen, wenn der Ablauf wegen `walkTo` oder Auswahl nicht feststeht |
 | `scene.mark-missing` | Die Marke gibt es nicht, auch hinter einem Flag `szene.<id>.<marke>` |
 | `scene.block-unknown`, `scene.curve-unknown`, `scene.curve-range` | Eigener Baustein ist für den Raum nicht angemeldet, kennt die Kurve nicht, oder ein Wert liegt außerhalb |
+| `scene.block-failed` | Nur im Spiel, in der Konsole: Ein eigener Baustein wirft. Beim Bau steht der Raum ohne ihn, in der Szene endet nur sie, das Spiel läuft weiter |
 | `scene.jerky` | Die Kamera ist zu schnell oder zu ruckartig. Die Meldung nennt Sekunde, Wert und Grenze |
 | `scene.end-jump` | Eine Figur endet mehr als 10 cm neben ihrem Platz im Spielkern |
 | `scene.too-long` | Etwas ist erst nach dem Ende der Szene fertig |

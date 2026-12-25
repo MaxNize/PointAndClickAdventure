@@ -41,7 +41,8 @@ const director: Feature = (ctx) => {
   const start = () => { follow.snap(); return lifted(follow.update(0, stage.active, stage.active.frame.toWorld([state.player.x, state.player.y])), camera.aspect); };
   let followed = start(), shown: CameraGoal = followed;
   const desk = createDesk(() => followed), dialog = createDialogCamera(ctx, desk), compare = createCompareCamera(ctx, desk);
-  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), createScenePlayer(ctx, desk, () => followed)], gallery = createGalleryCamera(ctx, desk, () => followed);
+  const player = createScenePlayer(ctx, desk, () => followed, extras.blocks);
+  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player], gallery = createGalleryCamera(ctx, desk, () => followed);
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
   const shadow = createPaintShadow(ctx, lio);
@@ -90,6 +91,7 @@ const director: Feature = (ctx) => {
       if (shot.focus) view.focusDistance = Math.max(0.3, ahead.copy(shot.focus).sub(shot.position).dot(camera.getWorldDirection(forward)));
       opening?.draw?.();
     },
+    warmed(room) { player.warmed(room); return undefined; },
     quiet: () => opening?.moving ?? false,
     dispose() { off(); for (const s of scenes) s.dispose(); gallery.dispose(); look.dispose(); grab.dispose(); opening?.dispose(); },
   };

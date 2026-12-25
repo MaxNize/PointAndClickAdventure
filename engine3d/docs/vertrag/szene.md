@@ -11,7 +11,7 @@ Ohne Bild läuft die Sequenz in der Kamera des Raums. Dafür musst du nichts tun
 
 ## Stand
 
-Das Spiel zeigt `shots`, `look`, `marks`, `ui` und `back`. **Bausteine (`plays`) und Übergaben (`gives`) prüft es nur, zu sehen sind sie noch nicht**, das folgt mit FA-E-41. Vorhandene Bilder stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
+Das Spiel zeigt alles außer den **Übergaben (`gives`)**. Die prüft es nur, zu sehen sind sie noch nicht, das folgt mit FA-E-41. Vorhandene Bilder stehen noch in TypeScript ([Kamera](../kamera.md#eigene-kamerafahrten-auffaltung-reparatur-hochfahren-theaterstück-finale)). Die Eröffnung bleibt Code.
 
 ## Beispiel zum Abschreiben
 
@@ -88,12 +88,12 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 
 | `do` | Felder | Was er tut |
 |---|---|---|
-| `text` | `lines`, `at` (Beginn je Zeile), `until` | Schrift im Bild. Ohne `until` bleibt sie bis zum Ende |
-| `door` | `door` (Asset der Tür), `open` (Kurve, 0 zu, 1 offen) | bewegt eine Tür des Raums |
-| `figure` | `who`, `points` (`[x, z]`, auf unebenem Boden `[x, z, Höhe]` in Metern), `speed` (m/s), `go` (`[von, bis]`), `faces` (Figur), `clips` (`[Clip, von, bis]`) | führt eine Figur, auch neben dem Boden zum Laufen. Zwei Einträge für dieselbe Figur: Ab seinem ersten `go` gilt der spätere |
+| `text` | `lines`, `at` (Beginn je Zeile), `until` | Schrift im Bild: eine Lichtlinie, die erste Zeile groß darüber, die weiteren kleiner darunter. Die Linie beginnt 0,7 s vor der ersten Zeile. Ohne `until` bleibt sie bis zum Ende |
+| `door` | `door` (Asset der Tür), `open` (Kurve, 0 zu, 1 offen) | bewegt eine Tür des Raums. Am Ende der Szene ist sie zu, also lass die Kurve bei 0 enden |
+| `figure` | `who`, `points` (`[x, z]`, auf unebenem Boden `[x, z, Höhe]` in Metern), `speed` (m/s), `go` (`[von, bis]`), `faces` (Figur), `clips` (`[Clip, von, bis]`) | führt eine Figur, auch neben dem Boden zum Laufen. Zwei Einträge für dieselbe Figur: Ab seinem ersten `go` gilt der spätere. Der erste Punkt gilt ab Beginn der Sequenz, auch vor der Marke und schon während des Raumwechsels davor. Nur die Spielfigur geht durch eine Tür selbst hinein: Dort beginnt ihr Weg an der Tür |
 | `own` | `block`, `curves` | gibt eigenem Code des Spiels Zahlen, siehe unten |
 
-**Eigener Baustein:** Das Spiel meldet ihn in `src/<spiel>/blocks.ts` an, mit Raum, Story und dem erlaubten Bereich je Kurve ([`blockSpec.ts`](../../src/world/blockSpec.ts)). Jeder braucht eine eigene Story. Heute gibt es keinen.
+**Eigener Baustein:** Das Spiel meldet ihn in `src/<spiel>/blocks.ts` an, mit Raum, Story und dem erlaubten Bereich je Kurve ([`blockSpec.ts`](../../src/world/blockSpec.ts)). Der Code dazu steht in den Extras des Spiels unter `blocks` ([`gameExtras.ts`](../../src/world/gameExtras.ts)). Er bekommt nur seine Gruppe im Raum und Zahlen: keine Kamera, keinen Kern, keine Figuren. Außerhalb der Szene ist er unsichtbar. Scheitert er, endet nur die Szene, und die Konsole nennt `scene.block-failed`. Jeder braucht eine eigene Story. Heute gibt es keinen.
 
 ## Übergaben
 

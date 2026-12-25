@@ -15,6 +15,8 @@ export type ActorView = {
   /** Neuer Ort laut Kern. Die Figur läuft und dreht weich hinterher, `snap` setzt sie sofort hin. */
   place(pose: ActorPose, options?: { snap?: boolean }): void;
   setActivity(a: ActorActivity): void;
+  /** Platz laut Kern, nur bei Figuren. In einem Raum, in dem er nicht ist, gilt ihre Platzierung. Dorthin geht zurück, wer in einer Szene geführt wurde. */
+  home?(): ActorPose;
   /** Blickziel in der Welt. Der Kopf folgt bis 70°. Ohne Angabe schaut die Figur geradeaus. Beim Gehen ruht der Blick. */
   lookAt(v?: Vector3): void;
 };

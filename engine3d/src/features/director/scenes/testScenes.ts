@@ -2,13 +2,14 @@
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import type { WorldContext } from "../../../world/context.ts";
+import type { GameBlocks } from "../../../world/gameExtras.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
 import type { Scene } from "../../../world/sceneSchema.ts";
 import { HOF, playPassages, STUBE } from "../../../world/testPassages.ts";
 import { calmOf, type Pose } from "./calm.ts";
 
 registerHooks({ resolve: (name, context, next) => next(name === "@game" ? new URL("../../../world/noExtras.ts", import.meta.url).href : name, context) });
-const { default: director } = await import("../index.ts");
+const { default: extras } = await import("@game"), { default: director } = await import("../index.ts");
 
 export { HOF, STUBE };
 type V3 = [number, number, number];
@@ -29,8 +30,21 @@ function hofWith(dialogs: readonly string[]) {
   return { [`rooms/${HOF}/room.json`]: { ...room, characters: [partner] }, [`characters/${PARTNER}/character.json`]: figure, [`characters/${PARTNER}/character.svg`]: read("characters/lio/character.svg") };
 }
 
-type Setup = { hof?: Record<string, Scene>; stube?: Record<string, Scene>; cutscenes?: Record<string, object[]>; dialogs?: Record<string, { sentences?: number; /** Sprecher je Satz, statt `sentences` */ speakers?: string[]; effects?: object[]; options?: object[] }>; /** Ansichten `gespraech-*` des Hofs. Mit ihnen steht dort die Partnerin. */ views?: Record<string, object>; ready?: string[] };
-export function playScenes(t: { after(fn: () => void): void }, { hof = {}, stube = {}, cutscenes = {}, dialogs = {}, views, ready }: Setup) {
+type FakeElement = { tag: string; textContent: string; style: Record<string, string> & { setProperty(k: string, v: string): void }; children: FakeElement[]; all(tag: string): FakeElement[]; append(...more: FakeElement[]): void; remove(): void };
+/** So viel Seite, wie die Schrift im Bild braucht */
+function fakeElement(tag: string): FakeElement {
+  let parent: FakeElement | undefined;
+  const e = {
+    tag, textContent: "", dataset: {}, children: [] as FakeElement[], style: { setProperty(k: string, v: string) { (this as unknown as Record<string, string>)[k] = v; } }, setAttribute() {},
+    all: (wanted: string): FakeElement[] => e.children.flatMap((c) => [...(c.tag === wanted ? [c] : []), ...c.all(wanted)]),
+    append(...more: (FakeElement & { into(p: FakeElement): void })[]) { for (const c of more) c.into(e as unknown as FakeElement); e.children.push(...more); },
+    into(p: FakeElement) { parent = p; }, remove() { parent?.children.splice(parent.children.indexOf(e as unknown as FakeElement), 1); },
+  };
+  return e as unknown as FakeElement;
+}
+
+type Setup = { hof?: Record<string, Scene>; stube?: Record<string, Scene>; cutscenes?: Record<string, object[]>; dialogs?: Record<string, { sentences?: number; /** Sprecher je Satz, statt `sentences` */ speakers?: string[]; effects?: object[]; options?: object[] }>; /** Ansichten `gespraech-*` des Hofs. Mit ihnen steht dort die Partnerin. */ views?: Record<string, object>; ready?: string[]; blocks?: GameBlocks; edit?: NonNullable<Parameters<typeof playPassages>[1]>["edit"] };
+export function playScenes(t: { after(fn: () => void): void }, { hof = {}, stube = {}, cutscenes = {}, dialogs = {}, views, ready, blocks, edit }: Setup) {
   const { window, location } = globalThis;
   Object.assign(globalThis, { window: new EventTarget(), location: { search: "?title=0" } });
   const lines = (speakers: string[]) => speakers.map((speaker, i) => ({ speaker, text: `Satz ${i + 1}` }));
@@ -39,25 +53,31 @@ export function playScenes(t: { after(fn: () => void): void }, { hof = {}, stube
     ...Object.entries(cutscenes).map(([id, steps]) => [`cutscenes/${id}.json`, { id, steps }]),
     ...Object.entries(dialogs).map(([id, { sentences = 0, speakers = Array<string>(sentences).fill("player"), effects, options }]) => [`dialogs/${id}.json`, { id, start: "a", nodes: { a: { lines: lines(speakers), ...(effects && { effects }), ...(options && { options }) } } }]),
   ]);
-  const game = playPassages(t, { more, edit: (own) => Object.assign(own.cameras, views), scenes: { [HOF]: { scenes: hof }, [STUBE]: { scenes: stube } }, ...(ready && { ready }) }), { host, stage, camera, events, look, actors, runtime } = game;
+  const game = playPassages(t, { more, edit: (own, other) => { Object.assign(own.cameras, views); edit?.(own, other); }, scenes: { [HOF]: { scenes: hof }, [STUBE]: { scenes: stube } }, ...(ready && { ready }) }), { host, stage, camera, events, look, actors, runtime } = game;
   let ui = true;
-  Object.assign(document, { documentElement: { toggleAttribute: (_name: string, off: boolean) => { ui = !off; } } });
+  const body = fakeElement("body"), canvas = document.createElement;
+  Object.assign(document, { body, createElement: (tag: string) => (tag === "canvas" ? canvas.call(document, tag) : fakeElement(tag)), documentElement: { toggleAttribute: (_name: string, off: boolean) => { ui = !off; } } });
   look.sway = { roll: 0, drift: 0, zoom: 0, sec: 4 };
   const ctx = { host, stage, camera, events, view: look, actor: actors.view, renderer: { domElement: new EventTarget() }, settings: { values: { compare: 0 } } } as unknown as WorldContext;
-  const feature = director(ctx);
-  t.after(() => { feature.dispose(); Object.assign(globalThis, { window, location }); });
+  if (blocks) extras.blocks = blocks;
+  const feature = director(ctx), parts = [...stage.rooms.values()].map((room) => feature.room?.(room));
+  for (const id of stage.rooms.keys()) feature.warmed?.(id);
+  t.after(() => { for (const part of parts) part?.dispose(); delete extras.blocks; feature.dispose(); Object.assign(globalThis, { window, location }); });
   /** Kamera in Metern des Raums, das Ziel 5 m voraus */
   const pose = (): Pose => {
     const { frame, world } = stage.active, local = (v: typeof camera.position): V3 => { const [x, y] = frame.toPlan(v); return [x * METERS_PER_UNIT, v.y - world.frame.position[1], y * METERS_PER_UNIT]; };
     return { position: local(camera.position), target: local(camera.getWorldDirection(camera.position.clone()).multiplyScalar(5).add(camera.position)) };
   };
-  const step = (sec = 1 / 60) => { game.frame(sec); feature.update!({ dt: sec, time: 0 }); };
+  const step = (sec = 1 / 60) => { game.frame(sec); for (const part of parts) part?.update?.({ dt: sec, time: 0 }); feature.update!({ dt: sec, time: 0 }); };
   return {
     ...game, step, pose, marks: () => [...stage.marks.names].map((n) => n.replace("szene.", "")),
     /** `each` nach jedem Bild */
     wait(sec: number, each: () => void = () => {}) { for (let i = 0; i < Math.round(sec * 60); i++) { step(); each(); } },
     begin: (...effects: object[]) => runtime.runEffects(effects as Parameters<typeof runtime.runEffects>[0]),
     skip: () => runtime.dispatch({ type: "skip" }),
+    /** Schrift im Bild: ihre Zeilen und wie weit sie da sind */
+    texts: () => body.children.map((e) => ({ share: Number(e.style.opacity), lines: e.all("p").map((p) => ({ text: p.textContent, share: Number(p.style.opacity) })) })),
+    dispose: () => { for (const part of parts.splice(0)) part?.dispose(); },
     /** Sind Knöpfe und Inventar zu sehen? */
     ui: () => ui,
     /** Ort, Balken und Belichtung, gerundet */

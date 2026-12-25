@@ -5,6 +5,7 @@ import { curveAt, type Curve, type Play, type PlayOf, type Scene } from "../../.
 import { liveShots, rideOf } from "./checkCalm.ts";
 import { mayHold } from "./facts.ts";
 import { markTime, shotStarts, type Flow, type FlowContent } from "./flow.ts";
+import { activeOf, placeAt } from "./plays/walk.ts";
 import { lengthOf } from "./track.ts";
 
 type Item = { path: string; mark: string | undefined; sec: number };
@@ -41,19 +42,6 @@ export function checkLength(scene: Scene, world: Room3D, flows: readonly Flow[],
   for (const [path, { over, end, least }] of most) add("scene.too-long", path, `endet bei ${end.toFixed(1)} s, die Szene dauert mindestens ${least.toFixed(1)} s. ${hint}Im Ablauf ${over.toFixed(1)} s länger warten („wait“) oder hier kürzen`);
 }
 
-type Point = PlayOf<"figure">["points"][number];
-const place = ([x, z, y = 0]: Point, [x2, z2, y2 = 0]: Point, k: number) => [x + (x2 - x) * k, z + (z2 - z) * k, y + (y2 - y) * k] as const;
-/** Ort `[x, z, Höhe des Bodens]` eines Körpers `t` Sekunden nach dem Anker seines Bausteins, Meter des Raums. Das Tempo gilt in der Ebene. */
-export function placeAt({ points, speed = 0, go = [] }: Pick<PlayOf<"figure">, "points" | "speed" | "go">, t: number): readonly [x: number, z: number, ground: number] {
-  let left = speed * go.reduce((sum, [from, to]) => sum + Math.max(0, Math.min(t, to) - from), 0);
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1]!, b = points[i]!, long = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (left < long) return place(a, b, left / long);
-    left -= long;
-  }
-  return place(points.at(-1)!, points.at(-1)!, 0);
-}
-
 type Spot = readonly [number, number];
 /** Jede Effektliste, auch verschachtelt */
 export function effectLists(value: unknown): Effect[][] {
@@ -78,10 +66,9 @@ function spots(content: FlowContent, room: string, who: string, scene: { on: Sce
 
 /** Wo die Figur am Ende dieses Ablaufs steht, und in welchem Baustein. Steht die Dauer nicht fest, zählt das Ende des Weges. */
 function endOf(scene: Scene, figures: readonly { play: PlayOf<"figure">; i: number }[], flow: Flow): { i: number; at: Spot } {
-  const end = scene.on === "cutscene" && !flow.open ? flow.t : Infinity, timed = figures.map((f) => ({ ...f, from: markTime(scene, f.play.mark, flow) }));
-  const last = timed.findLast(({ play, from }) => from !== undefined && from + (play.go?.[0]?.[0] ?? 0) <= end) ?? timed[0]!;
-  const [x, z] = placeAt(last.play, end - (last.from ?? 0));
-  return { i: last.i, at: [x, z] };
+  const end = scene.on === "cutscene" && !flow.open ? flow.t : Infinity, since = (mark?: string) => { const from = markTime(scene, mark, flow); return from === undefined || end < from ? undefined : end - from; };
+  const play = activeOf(figures.map((f) => f.play), since), [x, z] = placeAt(play, since(play.mark) ?? -1);
+  return { i: figures.find((f) => f.play === play)!.i, at: [x, z] };
 }
 
 /** `scene.end-jump`. `leaves`: Nach der Szene wechselt der Raum. */

@@ -39,13 +39,14 @@ export type SceneRide = {
   begin(part: Part, place: Place, joins: boolean): void;
   /** Einstellungen, deren Beginn erreicht ist */
   update(): void;
-  /** Endstand der Szene, auch wenn sie nicht so weit kam */
-  rest(): void;
+  /** Endstand der Szene, auch wenn sie nicht so weit kam. Zurück kommt seine Belichtung. */
+  rest(): number;
   /** Zurück zur Folgekamera, `cut` ohne Fahrt */
   release(cut: boolean): void;
   /** Das Pult hat den Platz schon geräumt. */
   reset(): void;
   readonly held: boolean;
+  /** Belichtung der laufenden Szene */ readonly exposure: number;
   /** Das Bild der Szene ließ sich nicht rechnen, es steht. Der Grund ist schon gemeldet. */
   readonly broken: boolean;
 };
@@ -99,6 +100,7 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
   return {
     release,
     get held() { return seat !== undefined; },
+    get exposure() { return seat ? look(seat, "exposure", seat.part.time()) : 1; },
     get broken() { return seat?.broken ?? false; },
     begin(part, place, joins) {
       if (seat && joins) return join(seat, part);
@@ -125,10 +127,11 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
       }
     },
     rest() {
-      if (!seat) return;
+      if (!seat) return 1;
       const s = seat, { scene } = s.part, last = scene.shots.length - 1, at = compile(s, last);
       const end = (name: Look) => { const curve = scene.look?.[name]; return curve ? curveAt(curve).keys.at(-1)![1] : s.before[name](); };
       s.claim.cut(safe(() => s, () => ({ ...shotOf(s, at(lengthOf(scene.shots[last]!)), 0), exposure: end("exposure"), letterbox: end("letterbox") })));
+      return end("exposure");
     },
     reset() { seat = undefined; },
   };

@@ -10,7 +10,7 @@ import { loadGame } from "../../../world/loadGame.ts";
 import { composeRooms } from "../../../world/room3d.ts";
 import { checkScenes, type SceneCheckOptions } from "./check.ts";
 import { liveShots } from "./checkCalm.ts";
-import { placeAt } from "./checkTimes.ts";
+import { placeAt } from "./plays/walk.ts";
 import { flowsOf } from "./flow.ts";
 
 const say = (speaker: string, text = "Zwanzig Zeichen hier.") => ({ type: "say", speaker, text }), wait = (ms: number) => ({ type: "wait", ms }), flag = (name: string) => ({ type: "setFlag", flag: name });
