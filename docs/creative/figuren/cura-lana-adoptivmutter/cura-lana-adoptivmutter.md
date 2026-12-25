@@ -45,7 +45,7 @@
 *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 
 - (Prolog, Abschied) „Hast du alles? Bücher, Socken, noch mehr Socken? Hast du wirklich alles?“
-- (Prolog, mit der Box) „Mach sie erst auf, wenn du alt genug bist, um mir böse zu sein.“
+- (Prolog, mit der Box) „Eins noch. Die ist nur für dich. Zeig sie niemandem, auch keinem, der nett fragt.“ Vita: „Was ist drin?“ – „Etwas, wofür ich lange die richtigen Worte gesucht habe. Mach sie erst auf, wenn dir niemand mehr sagen darf, was du zu tun hast.“ Vita: „Und woher weiß ich, wann das ist?“ – „Das wirst du merken. Seit du bei uns bist, wusste ich, dass dieser Tag kommt.“ *(Benedict, 2026-12-25, ersetzt „Mach sie erst auf, wenn du alt genug bist, um mir böse zu sein.“, **Fabian mitsehen**)*
 - (im Brief) „Wir haben Geld dafür genommen, dass du gehst. Wir hätten jeden Preis bezahlt, damit du bleibst.“
 
 ## Darstellung

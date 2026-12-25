@@ -41,7 +41,7 @@ Hauptfokus des Kapitels *(Fabian)*. Fest steht:
 - **Strafe:** Wer am Ende angeklagt wird, bekommt einen Akademieverweis auf Lebenszeit statt geopfert zu werden. Das trifft auch Erwachsene, sie dürfen dort nicht mehr arbeiten *(Fabian, 2026-12-11, **Benedict mitsehen**)*.
 - **Ende des Kapitels** *(Fabian, 2026-12-11)*:
   1. Ob die Zimmerpartnerin zu Gold wird, zeigt sich erst am Ende des Kapitels. Ihre Statue ist am Anfang von Kapitel 3 zu sehen.
-  2. Vita hat Geburtstag, ist alt genug und darf die Box öffnen. Das hängt an ihrem Alter, nicht mehr am Schuljahr *(Fabian, 2026-12-11, ST-07)*. Sie wird 18, damit sie es als Erwachsene erfährt *(Fabian, 2026-12-11, OP-55)*. Sie erfährt, was ihre Eltern wissen: ein spannender Reveal ([Brief der Eltern](../story-outline/storyoutline.md#5-gegen-ende-der-brief)).
+  2. Vita hat Geburtstag, ist alt genug und darf die Box öffnen. Das hängt an ihrem Alter, nicht mehr am Schuljahr *(Fabian, 2026-12-11, ST-07)*. Sie wird 18, damit sie es als Erwachsene erfährt *(Fabian, 2026-12-11, OP-55)*. Sie erfährt, was ihre Eltern wissen: ein spannender Reveal ([Brief der Eltern](../story-outline/storyoutline.md#5-gegen-ende-der-brief)). Bis dahin sagt Vita an der Schublade mit der Box: „Mutter hat gesagt, ich würde es merken. Ich merke nichts.“ An ihrem Geburtstag sagt sie: „Heute sagt mir niemand mehr, was ich zu tun habe.“ Dann öffnet sie die Box. *(Benedict, 2026-12-25)*
   3. Direkt danach schiebt jemand einen Brief ohne Absender unter der Tür durch. Darin steht: Wenn Vita die Wahrheit erfahren will, soll sie zu Zeitpunkt X an Ort X sein. Der Brief ist von Gutta. Ende von Kapitel 2.
 
 ### Vorschlag (KI): Wochen in Semester 4

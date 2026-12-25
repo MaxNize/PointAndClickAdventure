@@ -36,7 +36,7 @@ Ausgelagert aus [kapitel.md](kapitel.md), dort stehen Grundsätze und Vorlage. D
 3. **Vorlesung: Trends in Alchemie** bei [Novitas Fumus](../../figuren/novitas-fumus-trends-in-alchemie/novitas-fumus-trends-in-alchemie.md) (Professor für Trends in Alchemie) *(Fabian, 2026-12-23)*. Für diese eine Vorlesung machen die Schüler ein Projekt und experimentieren ein bisschen herum, z. B. mit Splittern. Zwei Gruppen werden zufällig eingeteilt. Vita ist mit [Dominae Feroces](../../figuren/dominae-feroces-klassenclown/dominae-feroces-klassenclown.md) (Klassenclown) in einer Gruppe. Es gibt eine ähnliche Situation wie mit dem Mitschüler. Fabians Idee: Sie experimentieren an Splittern, und Vita muss irgendetwas übernehmen.
 
 4. **Zurück zum Zimmer:** Vita sieht, wie [Ordo Cera](../../figuren/ordo-cera-kommunikator/ordo-cera-kommunikator.md) (Kommunikator) in Guttas Zimmer geht, die Folge von Guttas Notiz. Sie sieht nur eine fremde Silhouette. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
-5. **Abend im Zimmer:** [Regina Aurum](../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) (Zimmerpartnerin) fragt: „Hast du beim Gebet nicht gefroren? Alle frieren.“ Der Spieler merkt, dass Vita anders ist. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
+5. **Abend im Zimmer:** [Regina Aurum](../../figuren/regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) (Zimmerpartnerin) fragt: „Hast du beim Gebet nicht gefroren? Alle frieren.“ Der Spieler merkt, dass Vita anders ist. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)* Die Schublade mit der Box ist im Zimmer das ganze Kapitel über anklickbar. Vita: „Noch nicht. Ich hab’s versprochen.“ *(Benedict, 2026-12-25)*
 
 **Projekt mit dem Klassenclown** *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*:
 
