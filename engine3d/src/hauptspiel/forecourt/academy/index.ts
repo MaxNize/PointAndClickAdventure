@@ -1,10 +1,11 @@
 // Akademie in Grau: über fünf Jahrhunderte gewachsen und als Umriss sofort zu erkennen. Links der hohe Sternenturm wie im
 // Storyboard, in der Mitte eine Kuppel in der Form eines Destillierhelms, deren Rohr sich zum alten Bergfried hinüberbiegt,
 // rechts die Werkstätten mit ihren Schornsteinen, dahinter weitere Reihen im Dunst. Alles auf Fels, ein Bogenweg führt zum Tor.
-import { Color } from "three/webgpu";
+import { BoxGeometry, CylinderGeometry } from "three/webgpu";
+import { made } from "../craft.ts";
 import { SCHOOL, type V3 } from "../plan.ts";
-import { box, join } from "../shapes.ts";
-import { arches, cone, crown, house, lancet, LIGHT, onRound, pane, pipe, post, ring, rock, rose, smoke, spire, STONE, turned, type Part } from "./kit.ts";
+import { join } from "../shapes.ts";
+import { arches, block, cone, crown, house, lancet, LIGHT, onRound, pane, pipe, post, ring, rock, rose, smoke, spire, STONE, turned, type Part } from "./kit.ts";
 
 /** Höhe des Felsens, auf dem die vorderen Gebäude stehen */
 const HILL = 7;
@@ -17,7 +18,7 @@ function starTower(at: V3): Part[] {
   const columns = Array.from({ length: 8 }, (_, i) => post(0.24, 0.24, 3.6, onRound(2.5, at, HILL + 41.2, (i / 8) * 2 * Math.PI), STONE.gothic, 6));
   const corners = ([[-1, 1], [1, 1], [-1, -1], [1, -1]] as const).flatMap(([a, b]) => [post(0.9, 0.9, 6, [x + a * 4, HILL + 13.5, z + b * 4], STONE.gothic, 8), spire(0.95, 5.4, [x + a * 4, HILL + 19.5, z + b * 4])]);
   return [
-    box([9, 18, 9], up(9), STONE.gothic), box([9.8, 0.7, 9.8], up(18), STONE.gothic), box([9.6, 0.5, 9.6], up(9.4), STONE.gothic), ...corners,
+    block([9, 18, 9], up(9), STONE.gothic), block([9.8, 0.7, 9.8], up(18), STONE.gothic), block([9.6, 0.5, 9.6], up(9.4), STONE.gothic), ...corners,
     post(4, 3.4, 19, up(18), STONE.gothic, 8), turned([[3.4, 36.2], [4.7, 38.4], [5, 38.5], [5, 39.9], [4.7, 39.9], [4.7, 39], [0.1, 39]], [x, HILL, z], STONE.gothic, 16), ...crown(4.8, up(39.6), STONE.gothic, 16),
     post(2.9, 2.7, 1.6, up(39.6), STONE.gothic, 12), ...columns, post(1.9, 1.9, 3.2, up(41.3), STONE.gothic, 10), ...[-0.9, -0.3, 0.3, 0.9].map((a) => lancet([0.95, 2.7], onRound(1.95, at, HILL + 41.4, a), 2.1, LIGHT.lamp, a)),
     spire(2.9, 10.2, up(44.8), STONE.roof, 12), ring(2.1, 0.13, up(52.6), [1.25, 0.32], STONE.copper), ring(1.55, 0.11, up(52.6), [0.4, -0.7], STONE.copper),
@@ -38,7 +39,7 @@ function alembic(at: V3, into: V3): Part[] {
 }
 /** Das Älteste: ein runder Bergfried, später mit Erkern und einer Haube für das Rohr versehen */
 function keep(at: V3, top: number): Part[] {
-  const [x, , z] = at, oriel = (y: number, a: number): Part[] => { const [ox, oy, oz] = onRound(4.9, at, y, a); return [box([2.2, 2.6, 2.2], [ox, oy, oz], STONE.brick), cone(1.9, 1.7, [ox, oy + 1.3, oz], STONE.roof), cone(1.1, -1.6, [ox, oy - 1.3, oz], STONE.brick), pane([0.55, 1.1], [ox - 0.45, oy, oz + 1.12], 1.1), pane([0.55, 1.1], [ox + 0.45, oy, oz + 1.12], 1.1)]; };
+  const [x, , z] = at, oriel = (y: number, a: number): Part[] => { const [ox, oy, oz] = onRound(4.9, at, y, a); return [block([2.2, 2.6, 2.2], [ox, oy, oz], STONE.brick), cone(1.9, 1.7, [ox, oy + 1.3, oz], STONE.roof), cone(1.1, -1.6, [ox, oy - 1.3, oz], STONE.brick), pane([0.55, 1.1], [ox - 0.45, oy, oz + 1.12], 1.1), pane([0.55, 1.1], [ox + 0.45, oy, oz + 1.12], 1.1)]; };
   return [
     post(5.3, 4.6, top - HILL, [x, HILL, z], STONE.keep, 20), turned([[4.6, -1.4], [5.4, 0], [5.4, 0.9], [4.9, 0.9], [4.9, 0.2], [0.1, 0.2]], [x, top, z], STONE.keep, 20), ...crown(5.15, [x, top + 0.8, z], STONE.keep, 14),
     turned([[3.4, 0], [3.5, 1.4], [2.7, 3], [1.5, 3.8], [1, 4.2]], [x, top, z], STONE.copper, 18), ...oriel(HILL + 13, 0.55), ...oriel(HILL + 8.5, -0.5), ...[-0.35, -0.1, 0.15].map((a) => lancet([0.5, 1.5], onRound(4.75, at, top - 4.4, a), 0.8, LIGHT.candle, a)),
@@ -46,10 +47,10 @@ function keep(at: V3, top: number): Part[] {
 }
 /** Große Halle mit der Rose über dem Tor, Strebepfeiler, Fialen */
 function gate([x, , z]: V3): Part[] {
-  const front = z + 7.02, piers = [-6.2, -3.6, 3.6, 6.2].flatMap((dx) => [box([1, 14, 1.8], [x + dx, HILL + 7, front + 0.4], STONE.gothic), spire(0.62, 4.6, [x + dx, HILL + 14, front + 0.4], STONE.gothic, 4)]);
+  const front = z + 7.02, piers = [-6.2, -3.6, 3.6, 6.2].flatMap((dx) => [block([1, 14, 1.8], [x + dx, HILL + 7, front + 0.4], STONE.gothic), spire(0.62, 4.6, [x + dx, HILL + 14, front + 0.4], STONE.gothic, 4)]);
   return [
     ...house([12, 14, 14], [x, HILL, z], 10.5, STONE.gothic, "z"), ...piers, ...rose(2.2, [x, HILL + 11.3, front], 1.35), pane([0.9, 0.9], [x, HILL + 17.4, front + 0.42], 0.9, LIGHT.candle, 0), ...row(x, HILL + 6, front + 0.02, 1.35, "xxx", [0.85, 2.5]), cone(0.3, 3, [x, HILL + 24, front], STONE.roof),
-    lancet([4, 5.6], [x, HILL - 0.2, front + 0.02], 1, LIGHT.lamp), box([0.2, 5.2, 0.2], [x, HILL + 2.4, front + 0.1], STONE.gothic), box([3.8, 0.2, 0.2], [x, HILL + 3.3, front + 0.1], STONE.gothic),
+    lancet([4, 5.6], [x, HILL - 0.2, front + 0.02], 1, LIGHT.lamp), block([0.2, 5.2, 0.2], [x, HILL + 2.4, front + 0.1], STONE.gothic), block([3.8, 0.2, 0.2], [x, HILL + 3.3, front + 0.1], STONE.gothic),
   ];
 }
 /** Werkstätten: Sägedach, Schlote, der Ofen glüht durch die Türen */
@@ -70,7 +71,7 @@ function outpost(at: V3, to: number): Part[] {
 function behind(): Part[] {
   const lift = (parts: Part[]) => parts.map((g) => g.translate(0, 4, 0));
   const tower = (x: number, z: number, r: number, tall: number, roof: number, color: string, lit = 0): Part[] => [post(r * 1.1, r, tall, [x, 0, z], color, 10), post(r * 1.25, r * 1.25, 1.1, [x, tall - 1, z], color, 10), spire(r * 1.1, roof, [x, tall, z], color), ...(lit ? [0.62, 0.8].map((k, i) => lancet([0.6, 1.6], [x + (i ? 0.8 : -0.7), tall * k, z + r * 1.12], lit)) : [])];
-  const long = (size: V3, at: V3, rise: number, color: string): Part[] => { const parts = house(size, at, rise, color); return [parts[0]!, ...house([size[0], 0.2, size[2]], [at[0], at[1] + size[1], at[2]], rise, color).slice(1).map((roof) => tint(roof, color))]; };
+  const long = (size: V3, at: V3, rise: number, color: string): Part[] => [house(size, at, rise, color)[0]!, ...house([size[0], 0.2, size[2]], [at[0], at[1] + size[1], at[2]], rise, color, "x", color).slice(1)];
   return lift([
     ...long([36, 21, 9], [6, 0, -20], 7, STONE.second), ...[-6, -1.5, 3].flatMap((x) => [cone(1.6, 2.6, [x, 23.5, -16.4], STONE.second)]), ...tower(-23.5, -18, 2.4, 29, 9, STONE.second, 0.55), ...tower(-3.6, -24, 2.7, 38, 11, STONE.second, 0.6), ...tower(17, -23, 2.9, 32, 10, STONE.second, 0.5),
     ...long([44, 24, 10], [2, 0, -50], 8, STONE.third), ...tower(-20, -48, 3.4, 40, 12, STONE.third, 0.3), ...tower(9.5, -52, 3, 46, 14, STONE.third, 0.3), ...tower(28, -48, 3.2, 33, 10, STONE.third, 0.25), ...tower(33.5, -52, 2.2, 38, 9, STONE.third),
@@ -79,21 +80,14 @@ function behind(): Part[] {
     ...long([15, 11, 9], [-49, 0, -94], 5, STONE.last), post(2, 1.4, 35, [-53, 0, -98], STONE.last, 10), smoke([-53, 35.4, -98], 32, 30, 1),
   ]);
 }
-function tint(g: Part, color: string): Part { const c = new Color(color), a = g.attributes.color!; for (let i = 0; i < a.count; i++) a.setXYZ(i, c.r, c.g, c.b); return g; }
 /** Fels unter den Mauern, Bogenweg mit Laternen vom Feld zum Tor */
 function ground(door: V3): Part[] {
   const rocks = ([[-27, 7, 9, 10, 7], [-14, 8, 12, 9.4, 7], [-1, 9, 8, 7.6, 6], [14, 9, 14, 10, 7], [31, 7, 12, 8.6, 8], [-36, 3, 8, 6, 7], [43, 3, 11, 6.4, 8], [5, 12, 9, 5.4, 6]] as const).map(([x, z, w, h, d], i) => rock([w, h, d], [x, -0.6, z], STONE.rock, i + 1));
-  const from: V3 = [-54, 5, 27], to: V3 = [door[0] - 1, HILL + 0.1, door[2] + 9.5], lamps = [0.12, 0.3, 0.48, 0.66, 0.84, 1].flatMap((k) => { const p = from.map((v, i) => v + (to[i]! - v) * k) as unknown as V3; return [post(0.09, 0.09, 2.2, p, STONE.keep, 5), box([0.42, 0.55, 0.42], [p[0], p[1] + 2.3, p[2]], LIGHT.lamp, 1.7)]; });
-  return [box([72, HILL, 26], [3, HILL / 2 - 0.2, -4], STONE.keep), ...rocks, arches(from, to, -2, 6, 3, STONE.keep), ...lamps];
+  const from: V3 = [-54, 5, 27], to: V3 = [door[0] - 1, HILL + 0.1, door[2] + 9.5], lamps = [0.12, 0.3, 0.48, 0.66, 0.84, 1].flatMap((k) => { const p = from.map((v, i) => v + (to[i]! - v) * k) as unknown as V3; return [made(new CylinderGeometry(0.09, 0.09, 2.2, 5).translate(p[0], p[1] + 1.1, p[2]), "#2b2022", "eisen", [0.56, 2.2], [p[0], p[1] + 2.3, p[2]]), made(new BoxGeometry(0.42, 0.55, 0.42).translate(p[0], p[1] + 2.3, p[2]), LIGHT.lamp, "glas", [1, 1])]; });
+  return [block([72, HILL, 26], [3, HILL / 2 - 0.2, -4], STONE.keep), ...rocks, arches(from, to, -2, 6, 3, STONE.keep), ...lamps];
 }
 
-/** Unten liegt Abenddunst vor den Mauern, nach oben werden sie dunkler. */
-function mist(g: Part): Part {
-  const { position, color, look } = g.attributes, air = new Color("#8a4f3c"), c = new Color();
-  for (let i = 0; i < position!.count; i++) { if (look!.getX(i) !== 0 || look!.getY(i) > 0) continue; c.fromBufferAttribute(color as never, i).lerp(air, 0.34 * Math.exp(-Math.max(0, position!.getY(i)) / 11)); color!.setXYZ(i, c.r, c.g, c.b); }
-  return g;
-}
 export function school(): Part {
   const star: V3 = [-14, 0, 0], round: V3 = [21, 0, 3], top = 27, door: V3 = [-2.5, 0, 4];
-  return mist(join([...ground(door), ...behind(), ...starTower(star), ...alembic([8, 0, -5], [round[0], top + 4, round[2]]), ...keep(round, top), ...gate(door), ...works([33, 0, 2]), ...outpost([-28, 0, 2], -18.4)])).translate(-5, 0, 0).rotateY(-0.32).translate(...SCHOOL.at);
+  return join([...ground(door), ...behind(), ...starTower(star), ...alembic([8, 0, -5], [round[0], top + 4, round[2]]), ...keep(round, top), ...gate(door), ...works([33, 0, 2]), ...outpost([-28, 0, 2], -18.4)]).translate(-5, 0, 0).rotateY(-0.32).translate(...SCHOOL.at);
 }

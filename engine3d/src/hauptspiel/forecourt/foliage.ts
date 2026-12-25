@@ -2,7 +2,7 @@
 // Ballen bleibt Luft, dort scheint der Himmel durch. Alle Blätter stehen zum Platz hin, denn nur von dort sieht man sie.
 import { BufferAttribute, BufferGeometry, Color } from "three/webgpu";
 import { clamp, smooth, type V3 } from "./plan.ts";
-import { DISTANT, FOLIAGE } from "./shapes.ts";
+import { FOLIAGE, SHADED } from "./shapes.ts";
 
 type Roll = () => number;
 /** Hierhin zeigen alle Blätter: Mitte des Platzes */
@@ -14,16 +14,16 @@ export function createInk() {
   const shade = new Color(), corner = (p: V3, m: V3, tint: number, mist: number) => { all.set(p, n); all.set(m, n + 3); all[n + 6] = shade.r * tint; all[n + 7] = shade.g * tint; all[n + 8] = shade.b * tint; all[n + 9] = kind; all[n + 10] = mist; n += 11; };
   return {
     color(hex: string, dark = 1) { shade.set(hex).multiplyScalar(dark); },
-    /** Wo ein Bau die Sonne verdeckt, scheint kein Licht durchs Laub. */
-    shaded(on: boolean) { kind = on ? DISTANT : FOLIAGE; },
+    /** Wo ein Bau die Sonne verdeckt, scheint kein Licht durchs Laub. Dort streift es die Ballen von links. */
+    shaded(on: boolean) { kind = on ? SHADED : FOLIAGE; },
     /** Dreieck mit eigener Richtung je Ecke. `mist`: Dunst je Ecke */
     tri(p: readonly [V3, V3, V3], m: readonly [V3, V3, V3], tint: number, mist: readonly [number, number, number]) {
       if (n + 33 > all.length) { const more = new Float32Array(all.length * 2); more.set(all); all = more; }
       for (let i = 0; i < 3; i++) corner(p[i]!, m[i]!, tint, mist[i]!);
     },
     done(): BufferGeometry {
-      const count = n / 11, g = new BufferGeometry(), take = (from: number, size: number) => { const out = new Float32Array(count * size); for (let i = 0; i < count; i++) for (let k = 0; k < size; k++) out[i * size + k] = all[i * 11 + from + k]!; return new BufferAttribute(out, size); };
-      g.setAttribute("position", take(0, 3)); g.setAttribute("normal", take(3, 3)); g.setAttribute("color", take(6, 3)); g.setAttribute("look", take(9, 2));
+      const count = n / 11, g = new BufferGeometry(), take = (from: number, size: number, wide = size) => { const out = new Float32Array(count * wide); for (let i = 0; i < count; i++) for (let k = 0; k < size; k++) out[i * wide + k] = all[i * 11 + from + k]!; return new BufferAttribute(out, wide); };
+      g.setAttribute("position", take(0, 3)); g.setAttribute("normal", take(3, 3)); g.setAttribute("color", take(6, 3)); g.setAttribute("look", take(9, 2, 4));
       return g;
     },
   };

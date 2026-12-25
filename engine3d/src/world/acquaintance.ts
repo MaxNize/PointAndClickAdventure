@@ -181,7 +181,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     },
     update(dt) {
       time += dt;
-      blink(dark);
+      blink(dark, night.known > 0);
       if (night.known !== target && watched(night.eyes[0])) {
         wait -= dt;
         // Rückwärts geht es auch: Später soll sich Vita durch die Splitter fremd werden können

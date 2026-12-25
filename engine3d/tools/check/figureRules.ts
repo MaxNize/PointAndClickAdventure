@@ -6,6 +6,7 @@ import { describeCloth, limitOf, measureCloth, type ClothReport } from "./cloth.
 import { loadFigure, measureSteps, widthAtRest, type Figure } from "./figure.ts";
 import { compare, originalSvg } from "./silhouette.ts";
 import { measureSkirt } from "./skirt.ts";
+import { smileFaults } from "./smileTracks.ts";
 import { measureTrain } from "./train.ts";
 
 const SIDES = ["l", "r"], REQUIRED = ["root", "hips", "spine", "chest", "neck", "head", "jaw", ...["shoulder", "upperarm", "forearm", "hand", "thigh", "shin", "foot", "toe"].flatMap((n) => SIDES.map((s) => `${n}_${s}`))];
@@ -161,6 +162,14 @@ async function checkTrain(glb: Uint8Array, spec: FigureSpec): Promise<Report> {
 const checkWidth = (width: number, most: number) => report({ errors: width > most ? [`${(width * 100).toFixed(1)} cm breit in Ruhe, erlaubt sind ${most * 100}`] : [] });
 
 type Options = { /** Übernommen mit `npm run figur` */ delivered?: boolean; /** Clips aus dem Steckbrief einer gelieferten Figur mit ihrer Länge */ promised?: Record<string, number>; /** Was anpassung.json mit Begründung hinnimmt */ changes?: Pick<Changes, "gait" | "cloth">; svg?: string };
+/** Stofffamilien der neuen Figuren. Ein Tippfehler fiele sonst erst beim Laden auf (src/materials/fabrics.ts). */
+const FABRICS = Object.keys((JSON.parse(fs.readFileSync(new URL("../../world3d/figurenlook/stoffe.json", import.meta.url), "utf8")) as { fabrics: object }).fabrics);
+function checkFabrics({ root }: Figure): Report {
+  const errors: string[] = [];
+  root.traverse(({ name, userData: { stoff } }) => { if (stoff !== undefined && !FABRICS.includes(stoff as string)) errors.push(`fabric.unknown: Netz „${name}“ nennt die Stofffamilie „${String(stoff)}“, sie steht nicht in stoffe.json. Bekannt: ${FABRICS.join(", ")}`); });
+  return report({ errors });
+}
+
 export async function checkFigure(glb: Uint8Array, spec: FigureSpec, animations: Record<string, { duration: number }>, { delivered = false, promised, changes = {}, svg = spec.silhouette ? originalSvg(spec.id) : "" }: Options = {}): Promise<Report> {
   const figure = await loadFigure(glb), lengths = Object.entries({ ...Object.fromEntries(Object.entries(animations).map(([n, a]) => [n, a.duration])), ...spec.clips });
   const width = widthAtRest(figure);
@@ -168,6 +177,8 @@ export async function checkFigure(glb: Uint8Array, spec: FigureSpec, animations:
     checkSkeleton(figure, lengths, bonesOf(spec.id, delivered)),
     checkTwice(animations, spec),
     checkTimes(figure),
+    checkFabrics(figure),
+    report({ errors: smileFaults(figure) }),
     promised ? checkPromised(figure, promised) : report(),
     delivered ? checkDelivery(figure) : report(),
     ...figure.clips.map((clip) => checkSteps(figure, clip, delivered, delivered ? changes.gait?.accept : undefined)),
