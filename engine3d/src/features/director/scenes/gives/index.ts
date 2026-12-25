@@ -17,8 +17,8 @@ type Standing = { room: StageRoom; items: Item[]; /** vorgewärmt, vorher bleibt
 export type Gives = {
   room(room: StageRoom): RoomPart | undefined;
   warmed(room: string): void;
-  /** Jedes Bild, nach allem, was Figuren bewegt, auch während einer Türfahrt. `joined`: Eine Szene schloss eben ohne Schnitt an die vorige an. */
-  update(joined?: boolean): void;
+  /** Jedes Bild, nach allem, was Figuren bewegt, auch während einer Türfahrt. `cut`: In diesem Bild springt die Kamera. */
+  update(cut?: boolean): void;
   /** Ort eines Gegenstands im aktiven Raum, in der Welt, solange man ihn sieht. Daran hängt etwa eine Lampe. */
   at(name: string): Vector3 | undefined;
   dispose(): void;
@@ -68,11 +68,11 @@ export function createGives({ host, stage, actor, held }: Pick<WorldContext, "ho
       return { dispose() { standing.delete(room.id); held.leave(room.id); } };
     },
     warmed(room) { const s = standing.get(room); if (s) s.ready = true; },
-    update(joined = false) {
+    update(cut = false) {
       const dt = (host.clock - clock) / 1000;
       clock = host.clock;
-      // Nach dem Überspringen gilt der Endstand, denn das Bild schneidet. Läuft es ohne Schnitt weiter, läuft auch die Übergabe weiter.
-      if (jumped && !joined) snapAll();
+      // Schneidet das Bild nach dem Überspringen, gilt der Endstand. Läuft es ohne Schnitt weiter, läuft auch die Übergabe weiter.
+      if (jumped && cut) snapAll();
       jumped = false;
       for (const s of standing.values()) {
         if (!s.ready) continue;
