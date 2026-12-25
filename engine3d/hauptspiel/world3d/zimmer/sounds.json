@@ -5,9 +5,11 @@
   },
   "signals": {
     "klang-daemmerung": { "when": { "all": [{ "flag": "zimmer.gutta-draussen" }, { "not": { "flag": "tag.abend" } }] }, "drives": [{ "do": "sound", "sound": "haus" }, { "do": "sound", "sound": "fenster-rund-wind" }] },
-    "klang-abend": { "when": { "flag": "tag.abend" }, "drives": [{ "do": "sound", "sound": "fenster-rund-nacht" }, { "do": "sound", "sound": "balken" }] },
+    "klang-raum": { "when": { "not": { "any": [{ "flag": "szene.prolog-ende.still" }, { "flag": "prolog.ende" }] } }, "drives": [{ "do": "sound", "sound": "raumton" }] },
+    "klang-abend": { "when": { "all": [{ "flag": "tag.abend" }, { "not": { "any": [{ "flag": "szene.prolog-ende.still" }, { "flag": "prolog.ende" }] } }] }, "drives": [{ "do": "sound", "sound": "fenster-rund-nacht" }, { "do": "sound", "sound": "balken" }] },
     "klang-lampe": { "when": { "all": [{ "flag": "tag.abend" }, { "not": { "flag": "zimmer.lampe-aus" } }] }, "drives": [{ "do": "sound", "sound": "tischlampe-brennt" }] },
-    "klang-lampe-aus": { "when": { "flag": "zimmer.lampe-aus" }, "drives": [{ "do": "sound", "sound": "tischlampe-docht" }, { "do": "sound", "sound": "tischlampe-erlischt" }] }
+    "klang-lampe-aus": { "when": { "flag": "zimmer.lampe-aus" }, "drives": [{ "do": "sound", "sound": "tischlampe-docht" }, { "do": "sound", "sound": "tischlampe-erlischt" }] },
+    "klang-naht": { "when": { "flag": "prolog.ende" }, "drives": [{ "do": "sound", "sound": "nachttisch-naht" }] }
   },
   "sounds": {
     "raumton": { "sound": "raumton-zimmer", "gain": 0.7 },
@@ -18,6 +20,7 @@
     "tischlampe-brennt": { "sound": "lampe-brennt", "gain": 0.7 },
     "tischlampe-docht": { "sound": "docht-dreht", "gain": 0.9 },
     "tischlampe-erlischt": { "sound": "flamme-erlischt", "gain": 0.9 },
+    "nachttisch-naht": { "sound": "naht-verklingt", "gain": 0.9 },
     "balken": { "sound": "balken-setzt-sich", "gain": 0.45, "phase": "klang-haus", "at": [0.31, 0.74] },
     "boden": { "sound": "boden-dielen", "gain": 0.38 },
     "teppich": { "sound": "boden-teppich", "gain": 0.7 },

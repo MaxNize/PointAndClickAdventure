@@ -68,7 +68,8 @@
             "cond": { "flag": "tag.abend" },
             "then": [
               { "type": "startDialog", "dialog": "regina-abend" },
-              { "type": "startDialog", "dialog": "regina-abend-ende" }
+              { "type": "startDialog", "dialog": "regina-abend-ende" },
+              { "type": "startCutscene", "cutscene": "prolog-ende" }
             ],
             "else": [
               {

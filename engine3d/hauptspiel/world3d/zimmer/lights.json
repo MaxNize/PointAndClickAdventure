@@ -23,6 +23,6 @@
     "saum-links": { "type": "sun", "position": [-3, 3.4, -2], "target": [3, 1.1, 1.4], "color": "#9a80d0", "intensity": 1.8, "figures": true },
     "figurenschein": { "type": "sun", "position": [1, 4, 9], "target": [3, 1.1, 1.2], "color": "#ffc8a0", "intensity": 0.4, "figures": true },
     "splitterschein": { "type": "point", "carried": "splitter", "position": [3.1, 1.13, 1.6], "color": "#8dffbd", "intensity": 2.6, "range": 2.2, "decay": 1.6, "bake": "none" },
-    "boxschein": { "type": "point", "position": [3.42, 0.56, 0.6], "color": "#ffb45c", "intensity": 0.5, "range": 1.1, "decay": 1.2, "bake": "none" }
+    "boxschein": { "type": "point", "position": [3.29, 1.0, 0.72], "color": "#ffb45c", "intensity": 0.6, "range": 1.1, "decay": 1.2, "bake": "none" }
   }
 }
