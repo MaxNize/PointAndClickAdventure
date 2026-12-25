@@ -29,10 +29,11 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
   /** Sah sie zu `faces`? Dann geht ihr Kopf nach der Szene wieder geradeaus. */
   let looks = false;
   const toWorld = (x: number, z: number, y = 0) => frame.toWorld([x / METERS_PER_UNIT, z / METERS_PER_UNIT], y);
-  const setActivity = (body: ActorView, shown: ActorActivity) => {
-    // Der Kern meldet seine Bewegungen selbst an den Körper, etwa das Sprechen. Danach gilt wieder, was hier steht.
+  const setActivity = (body: ActorView, shown: ActorActivity, waits: boolean) => {
+    // Der Kern meldet seine Bewegungen selbst an den Körper, etwa das Sprechen. Danach gilt wieder, was hier steht. Beim Raumwechsel setzt
+    // ihn auch die Bühne zurück, ohne dass der Kern etwas meldet.
     const kernel = actorActivity(state, key);
-    if (sent?.kernel === kernel && sent.shown === shown) return;
+    if (!waits && sent?.kernel === kernel && sent.shown === shown) return;
     sent = { kernel, shown };
     body.setActivity(shown);
   };
@@ -71,7 +72,7 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
       body.place(pose, { snap: farFrom(body, pose) > apart });
       slack = Math.min(slack, farFrom(body, pose));
       look(body, faces);
-      setActivity(body, activityOf(play, step, t ?? -1));
+      setActivity(body, activityOf(play, step, t ?? -1), waits);
     },
     end({ cut, next }) {
       sent = undefined;

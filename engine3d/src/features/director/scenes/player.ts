@@ -25,7 +25,9 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
   /** Die letzte Szene ist vorbei, ihr Bild wartet kurz auf eine nächste. */
   let left: { at: number; skipped: boolean } | undefined, stays = false;
   /** Szene, deren Figuren während eines Raumwechsels schon am Anfang stehen */
-  let waiting: Part | undefined, byDoor = false, passing = false;
+  let waiting: Part | undefined, byDoor = false;
+  /** Der Raum wechselt, bis einschließlich des ersten Bildes danach: Darin stellt `actors.reset` alle an ihren Platz im Kern, und `wait` gleich wieder an den Anfang. */
+  let passing = false;
   /** In diesem Bild: Eine Szene schloss an die vorige an. Das Bild schnitt. */
   let joined = false, cut = false;
 
@@ -89,8 +91,7 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
   };
 
   const off = events.on("transit", ({ phase, to, passage }) => {
-    if (phase !== "threshold") passing = phase === "start";
-    if (phase === "start") { turns.enter(to); byDoor = !passage; }
+    if (phase === "start") { turns.enter(to); byDoor = !passage; passing = true; }
     // Ohne Tür bleibt das letzte Bild samt allem, was die Szene zeigt, bis der neue Raum da ist. Eine Fahrt durch die Tür braucht freie Figuren.
     if (phase === "threshold" || (phase === "start" && !passage)) {
       ride.reset();
@@ -107,7 +108,7 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
     warmed: own.warmed,
     get joined() { return joined && !cut; },
     update() {
-      joined = cut = false;
+      joined = cut = passing = false; // `wait` lief schon, die Regie ruht während des Wechsels
       if (!ride.broken && attempt(play)) return;
       attempt(() => finish(true));
       attempt(() => release(true));
