@@ -38,6 +38,6 @@ export default defineAsset({
       { y: C, from: -0.5, to: INNER, clear: 0.5, books: 0.2 },
     ], HEROES);
     const all = stack(carcass(kit, BETWEEN), drawers(kit, 9), stock, collection(kit), put(kit, retort(kit, "wachs"), { at: [0.35, A + 0.001, BACK + 0.16], rotate: [0, 8, 0] }));
-    return kit.group(...display(kit, all), ...shining(kit, HEROES));
+    return kit.group(...display(kit, all), ...shining(kit, "rechts", HEROES));
   },
 });

@@ -52,16 +52,6 @@
       "at": [ 1084, 510 ],
       "elevation": 0.85,
       "grey": [ { "box": [ 0.18, 0.34, 0.17 ], "at": [ 0, 0.17, 0 ], "hotspot": "hotspot-zinnfigur", "color": "#aab2ba" } ]
-    },
-    {
-      "id": "splitter",
-      "at": [ 1290, 560 ],
-      "elevation": 1.16,
-      "rotationY": 30,
-      "grey": [
-        { "box": [ 0.07, 0.2, 0.07 ], "at": [ 0, 0, 0 ], "part": "splitter", "color": "#8dffbd" },
-        { "box": [ 0.045, 0.3, 0.045 ], "at": [ 0, 0, 0 ], "turn": 45, "part": "splitter", "color": "#8dffbd" }
-      ]
     }
   ],
   "hotspots": {

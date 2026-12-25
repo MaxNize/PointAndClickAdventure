@@ -50,12 +50,12 @@ const BENDS = 0.006;
 /** Netze eines eingeräumten Regals, je Material eines */
 export const display = (kit: Kit, goods: Goods): Mesh[] => shelve(kit, goods).map((mesh) => { if ((mesh.material as { name?: string }).name?.endsWith("glas")) mesh.userData.refract = BENDS; return mesh; });
 
-/** Die leuchtenden Gefäße in zwei schaltbaren Teilen: `leuchten` und das leisere `glimmen` */
-export function shining(kit: Kit, heroes: readonly Hero[]): Object3D[] {
+/** Die leuchtenden Gefäße in zwei schaltbaren Teilen: `leuchten` und das leisere `glimmen`. `side` hält die Namen im Raum auseinander. */
+export function shining(kit: Kit, side: "links" | "rechts", heroes: readonly Hero[]): Object3D[] {
   const lit = (calm: boolean, glow: number): Object3D => {
     const goods = stack(...heroes.filter((h) => Boolean(h.calm) === calm).map((h) => put(kit, vessel(kit, { shape: h.shape, h: h.h, fill: h.fill ?? 0.42, inside: `leuchten-${h.glow}`, dust: 0.12 }), { at: [h.at[0], h.at[1] + 0.001, h.at[2]] }))), all = display(kit, goods);
     for (const mesh of all) if ((mesh.material as { name?: string }).name?.startsWith("leuchten-") || mesh.name.includes("leuchten")) mesh.userData.glow = glow;
-    return kit.part(calm ? "glimmen" : "leuchten", ...all);
+    return kit.part(`${calm ? "glimmen" : "leuchten"}-${side}`, ...all);
   };
   return [lit(false, 0.9), lit(true, 0.35)];
 }

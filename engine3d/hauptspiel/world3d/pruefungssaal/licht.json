@@ -1,14 +1,6 @@
 {
   "schemaVersion": 1,
   "parts": {
-    "splitter": {
-      "drives": [
-        { "do": "show", "node": "part:splitter" },
-        { "do": "light", "light": "splitterschein", "ms": 1600, "offMs": 600 },
-        { "do": "glow", "node": "pivot:klaerwasser-trank", "on": 0.14, "off": 0.5, "ms": 1600 },
-        { "do": "glow", "node": "pivot:bindeleim-trank", "on": 0.2, "off": 0.5, "ms": 1600 }
-      ]
-    },
     "tag": {
       "drives": [
         { "do": "show", "node": "part:aussicht-5", "fadeMs": 690 },

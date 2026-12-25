@@ -1,6 +1,0 @@
-{
-  "schemaVersion": 1,
-  "id": "gutta-heimweg",
-  "start": "start",
-  "nodes": { "start": { "lines": [ { "speaker": "cognitio-gutta-professor", "text": "Geh zurück in dein Zimmer." } ] } }
-}
