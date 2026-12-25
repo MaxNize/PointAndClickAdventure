@@ -55,7 +55,7 @@ export function createLevels(values: RoomLight, drives: Pick<RoomDrives, "lightL
   /** Jedes Bild, nicht im Takt der Mischung: Ein Schatten, der in Stufen wandert, fällt auf. */
   const glide = (force: boolean) => {
     if (force || shown()) for (const sun of suns) {
-      sun.glides = standPlace(values, drives, sun.spec, place) && place.position.distanceToSquared(sun.at) > 1e-10;
+      sun.glides = standPlace(values, drives, sun.spec, place, sun.at) && place.position.distanceToSquared(sun.at) > 1e-10;
       if (sun.glides) { sun.at.copy(place.position); move?.(sun.spec.name, place.position, place.target); }
     }
   };

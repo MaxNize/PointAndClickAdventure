@@ -31,7 +31,7 @@ test("FA-E-34: Die Sonne steigt nie und wird nicht dunkler, auch wenn die zweite
   for (const changes of [[[0, "s1"], [1, "s2"], [9, "s3"], [17, "s4"]], [[0, "s1"], [1, "s2"], [4, "s3"], [5, "s4"]]] as [number, string][][]) {
     let last = Infinity;
     play(changes, 26, (t, level) => {
-      assert.ok(standPlace(values, level, host, sun));
+      assert.ok(standPlace(values, level, host, sun, sun.position));
       assert.ok(angle() <= last + 1e-6, `bei ${t.toFixed(1)} s steigt sie von ${last.toFixed(2)}° auf ${angle().toFixed(2)}°`);
       last = angle();
       const sum = values.lights.slice(0, 4).reduce((s, l) => s + lampLevel(values, level, l), 0);
@@ -48,11 +48,24 @@ test("FA-E-34: Die Dämmerung scheint vom Hauptlicht aus, der Platz springt erst
     const four = lampLevel(values, level, values.lights[3] as LightSpec), blue = lampLevel(values, level, values.lights[4] as LightSpec);
     assert.ok(four === 0 || blue === 0, `bei ${t.toFixed(2)} s scheinen beide: ${four}, ${blue}`);
     end = sharedLight(values, level, host, new Color());
-    if (!standPlace(values, level, host, sun)) return;
+    if (!standPlace(values, level, host, sun, sun.position)) return;
     assert.ok(angle() <= last + 1e-6 || (four === 0 && end < 0.1), `springt bei ${t.toFixed(2)} s, obwohl der Platz mit ${end} leuchtet`);
     last = angle();
   });
   assert.ok(Math.abs(last - 29) < 1e-6 && end === 3, `Am Ende scheint nur noch die Dämmerung, vom Ort des Hauptlichts: ${last}, ${end}`);
+});
+
+test("FA-E-34: Kommt die Sonne aus der Dämmerung zurück, steht sie im neuen Stand, bevor sie hell wird, ebenso bei halber Dämmerung nach dem Laden", () => {
+  let last = NaN;
+  play([[0, "blau"], [1, "s4"]], 8, (t, level) => {
+    standPlace(values, level, host, sun, sun.position);
+    if (values.lights.slice(0, 4).some((l) => lampLevel(values, level, l) > 0)) assert.ok(Math.abs(angle() - 3) < 1e-6, `bei ${t.toFixed(2)} s steht sie ${angle().toFixed(1)}° hoch`);
+    last = angle();
+  });
+  assert.ok(Math.abs(last - 3) < 1e-6);
+  const seen: Vector3[] = [], half = createLevels(values, { lightLevel: (name) => ({ s4: 0.8, blau: 0.2 })[name] ?? 0 }, { lights: [], shown: () => true, move: (_, p) => seen.push(p.clone()) });
+  half.update(0, true);
+  assert.ok(seen.length === 1 && seen[0]!.distanceTo(new Vector3(...values.lights[3]!.position)) < 1e-6);
 });
 
 test("FA-E-34: Jeder Stand wiegt seine Schicht der Lichtdatei mit seinem Anteil", () => {

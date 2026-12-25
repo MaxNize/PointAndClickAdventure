@@ -1,8 +1,8 @@
 // Eine Sonne in mehreren Ständen: das Hauptlicht und Partnerinnen (`with`) mit eigenem Ort. Der Spielstand schaltet immer genau
 // einen Stand an. Dazwischen gleitet die Richtung, und Farbe und Stärke mischen sich nach denselben Anteilen, die Summe bleibt 1.
 // Eine Partnerin ohne eigenen Ort (die Dämmerung) scheint vom Hauptlicht aus: Erst geht die Sonne aus, dann springt der dunkle Platz
-// dorthin, dann geht sie an. So sieht es nach dem Laden genauso aus wie im Spiel.
-import { MathUtils, type Vector3 } from "three/webgpu";
+// dorthin, dann geht sie an. Solange die Sonne ausgeht, bleibt sie stehen. So sieht es nach dem Laden genauso aus wie im Spiel.
+import { MathUtils, Vector3 } from "three/webgpu";
 import type { RoomDrives } from "../../world/drives.ts";
 import { isStand, partnerOf } from "./shared.ts";
 import type { LightSpec, RoomLight, V3 } from "./values.ts";
@@ -48,18 +48,24 @@ export function wayOf(position: V3, target: V3 = [position[0], 0, position[2]]):
   return { up: Math.asin(y / far), around: Math.atan2(x, z), far };
 }
 
+/** Wie weit die Dämmerung ist: Pegel der hellsten Partnerin ohne eigenen Ort */
+const nightLevel = ({ lights }: Lights, drives: Drives, host: LightSpec) => Math.max(0, ...lights.filter((l) => partnerOf(l) === host.name && !isStand(l)).map((l) => drives.lightLevel(l.name)));
+
 /**
  * Ort und Ziel der Sonne nach den Anteilen ihrer Stände. Gemischt werden die Winkel, nicht die Orte: Sinkt der Stand, sinkt sie
  * in jeder Zwischenlage. Der Abstand ist immer der des Hauptlichts, sonst wanderte der Raum aus der Schattenkamera.
- * `false`: Kein Stand ist an, sie bleibt, wo sie ist.
+ * `false`: Sie bleibt, wo sie ist, weil kein Stand an ist oder weil sie gerade ausgeht. Dabei verlöschen die Stände verschieden
+ * schnell, die Anteile kippten sonst zum höheren Stand zurück. Steht sie am dunklen Platz (`at` ist der Ort des Hauptlichts), gilt
+ * das nicht: Beim Laden und auf dem Rückweg aus der Dämmerung nimmt sie ihren Ort ein, bevor sie wieder hell ist.
  */
-export function standPlace({ lights }: Lights, drives: Drives, host: LightSpec, out: { position: Vector3; target: Vector3 }): boolean {
-  const base = wayOf(host.position, host.target);
+export function standPlace({ lights }: Lights, drives: Drives, host: LightSpec, out: { position: Vector3; target: Vector3 }, /** Wo sie gerade steht */ at: Vector3): boolean {
+  const base = wayOf(host.position, host.target), night = nightLevel({ lights }, drives, host);
   // Scheint die Partnerin ohne Ort, ist die Sonne schon aus: Der dunkle Platz springt zurück, von dort ist ihr Licht gebacken.
-  if (lights.some((l) => partnerOf(l) === host.name && !isStand(l) && drives.lightLevel(l.name) >= SUNSET)) {
+  if (night >= SUNSET) {
     out.position.set(...host.position); out.target.set(...(host.target ?? [host.position[0], 0, host.position[2]]));
     return true;
   }
+  if (night > 0 && at.distanceToSquared(new Vector3(...host.position)) > 1e-10) return false;
   let sum = 0, up = 0, around = 0, x = 0, y = 0, z = 0;
   for (const l of lights) {
     const share = belongs(l, host) ? drives.lightLevel(l.name) : 0;

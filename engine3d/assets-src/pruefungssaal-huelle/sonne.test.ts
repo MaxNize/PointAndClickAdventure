@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Color, MathUtils } from "three";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
-import { sharedLight } from "../../src/features/light/levels.ts";
+import { createLevels, lampLevel, sharedLight } from "../../src/features/light/levels.ts";
 import { lightRooms } from "../../src/features/light/rooms.ts";
 import { wayOf } from "../../src/features/light/stands.ts";
 import { createRoomDrives, type RoomDrives } from "../../src/world/drives.ts";
@@ -85,6 +85,29 @@ test("FA-E-34: Nach der Prüfung geht die Sonne in gut anderthalb Sekunden weich
   // Je Sekunde höchstens so viel der vollen Stärke, und das Tempo ändert sich nie auf einen Schlag
   assert.ok(Math.max(...speed) < 1.3, `${Math.max(...speed).toFixed(2)} der Stärke je Sekunde`);
   speed.slice(1).forEach((v, i) => assert.ok(Math.abs(v - speed[i]!) < 0.12, `Ruck bei ${((i + 1) / HZ).toFixed(2)} s: ${speed[i]!.toFixed(2)} → ${v.toFixed(2)}`));
+});
+
+test("FA-E-34: Ist die Prüfung bestanden, während die Sonne noch zu Gutta schwenkt, steigt sie nie und schwenkt nie zurück, solange sie scheint", () => {
+  const values = lightRooms(game.rooms).find((r) => r.room === ID)!, stands = values.lights.filter((l) => /^sonne(-\d)?$/.test(l.name)), HZ = 60, first = values.lights.find((l) => l.name === "sonne")!;
+  assert.equal(stands.length, 4);
+  // Seitenwinkel gegen Stand 3, Richtung Stand 4 positiv
+  const wrap = (a: number) => MathUtils.euclideanModulo(a + Math.PI, 2 * Math.PI) - Math.PI, way = Math.sign(wrap(ways[3]!.around - ways[2]!.around));
+  for (let wait = 1; wait <= 10; wait += 0.5) {
+    const d = at(2), now = { up: NaN, side: NaN };
+    const levels = createLevels(values, d, { lights: [], shown: () => true, move: (_, p, t) => { const w = wayOf(p.toArray(), t.toArray()); now.up = deg(w.up); now.side = way * deg(wrap(w.around - ways[2]!.around)); } });
+    levels.update(0, true);
+    let last = { ...now };
+    d.sync(state(STEPS[3]!));
+    for (let frame = 1; frame <= (wait + 6) * HZ; frame++) {
+      if (frame === wait * HZ + 1) d.sync(state(STEPS[4]!));
+      d.update(1 / HZ); levels.update(1 / HZ);
+      const power = stands.reduce((sum, l) => sum + lampLevel(values, d, l), 0), when = `bestanden nach ${wait} s, bei ${(frame / HZ).toFixed(2)} s`;
+      if (power > 0) assert.ok(now.up <= last.up + 1e-6 && now.side >= last.side - 1e-6, `${when}: Höhe ${last.up.toFixed(2)}° → ${now.up.toFixed(2)}°, Seite ${last.side.toFixed(2)}° → ${now.side.toFixed(2)}°, Stärke ${power.toFixed(3)}`);
+      else if (now.up > last.up + 1) assert.ok(sharedLight(values, d, first, new Color()) < 0.1, `${when}: springt bei hellem Licht`);
+      last = { ...now };
+    }
+    assert.ok(Math.abs(now.up - deg(ways[0]!.up)) < 1e-3, `bestanden nach ${wait} s: Die Dämmerung scheint vom Hauptlicht aus`);
+  }
 });
 
 /** Grenzen der Schattenkamera wie in src/features/light/rig.ts. Was dahinter liegt, gilt als beschienen. */
