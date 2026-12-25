@@ -6,13 +6,20 @@ const LINK = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const SCHEME = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const HEADING = /^#{1,6}\s+(.*?)\s*#*\s*$/;
 
-// Zeilen mit Nummer, ohne Codeblöcke und ohne Inline-Code.
+// Inline-Code beginnt und endet mit gleich vielen Backticks, darin dürfen andere Folgen stehen.
+const INLINE_CODE = /(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)/g;
+
+// Zeilen mit Nummer, ohne Codeblöcke. `raw` enthält Inline-Code, `text` nicht. Einen Codeblock schließt nur ein Zaun
+// aus demselben Zeichen, der mindestens so lang ist.
 export function proseLines(text) {
   const out = [];
-  let fenced = false;
+  let fence = null;
   text.split("\n").forEach((line, i) => {
-    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
-    else if (!fenced) out.push({ n: i + 1, text: line.replace(/`[^`]*`/g, "") });
+    const mark = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
+    if (fence) {
+      if (mark?.startsWith(fence) && line.trim() === mark) fence = null;
+    } else if (mark) fence = mark;
+    else out.push({ n: i + 1, raw: line, text: line.replace(INLINE_CODE, "") });
   });
   return out;
 }
@@ -26,7 +33,7 @@ export function slug(heading) {
 export function anchors(text) {
   const seen = new Map();
   const result = new Set();
-  for (const { text: line } of proseLines(text)) {
+  for (const { raw: line } of proseLines(text)) {
     const m = line.match(HEADING);
     if (!m) continue;
     const base = slug(m[1]);

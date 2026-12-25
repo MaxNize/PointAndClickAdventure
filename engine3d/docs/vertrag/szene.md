@@ -52,8 +52,8 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 | `shots` | Kameraeinstellungen der Reihe nach, mindestens eine |
 | `look` | `exposure` (Helligkeit, 1 ist normal) und `letterbox` (Balken, 0 keine, 1,44 ist Kinoformat), je eine [Kurve](#kurven) |
 | `plays` | [Bausteine](#bausteine): Schrift, Tür, Figur, eigener Code |
-| `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben |
-| `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. Bräuchte sie dafür länger als 6 s, bremst zuerst die laufende Bewegung. Reicht das nicht, schneidet sie, aber nie auf ein Bild, das fast dasselbe zeigt: Dorthin fährt sie bis zu 15 s. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen |
+| `ui` | `false`: Knöpfe und Inventar sind weg, Sprechblasen bleiben. In einer Sequenz überspringt dann erst der zweite Klick: Der erste zeigt 2 s lang „Noch einmal klicken: Überspringen“. Ein Doppelklick zählt als einer (0,4 s) |
+| `back` | Sekunden zurück zur normalen Kamera, `0` schneidet. Ohne Angabe dauert es mindestens 2 s und so lange, dass die Kamera ruhig bleibt. Bräuchte sie dafür länger als 6 s, bremst zuerst die laufende Bewegung. Reicht das nicht, schneidet sie, aber nie auf ein Bild, das fast dasselbe zeigt: Dorthin fährt sie bis zu 15 s. `"stay"`: Endet damit das Spiel, bleibt das letzte Bild stehen, und statt der Endkarte erscheint nur der Knopf „Noch einmal von vorn“ am unteren Rand |
 
 ## Einstellungen
 
@@ -93,7 +93,7 @@ Orte sind Meter des Raums `[x, y, z]`, Zeiten Sekunden. Du schreibst sie nicht s
 |---|---|---|
 | `text` | `lines`, `at` (Beginn je Zeile), `until`, `line` | Schrift im Bild: eine Lichtlinie, die erste Zeile groß darüber, die weiteren kleiner darunter. Die Linie beginnt 0,7 s vor der ersten Zeile. Ohne `until` bleibt sie bis zum Ende. `"line": false` lässt Lichtlinie und Verlauf ins Dunkle weg, wenn im Bild schon eine Linie leuchtet |
 | `door` | `door` (Asset der Tür), `open` (Kurve, 0 zu, 1 offen) | bewegt eine Tür des Raums. Am Ende der Szene ist sie zu, also endet die Kurve bei 0 |
-| `figure` | `who`, `points` (`[x, z]`, auf unebenem Boden `[x, z, Höhe]` in Metern), `speed` (m/s), `go` (`[von, bis]`), `faces` (Figur), `clips` (`[Clip, von, bis]`) | führt eine Figur, auch neben dem Boden zum Laufen. Zwei Einträge für dieselbe Figur: Ab seinem ersten `go` gilt der spätere. Der erste Punkt gilt ab Beginn der Sequenz, auch vor der Marke und schon während des Raumwechsels davor. Nur die Spielfigur geht durch eine Tür selbst hinein: Dort beginnt ihr Weg an der Tür |
+| `figure` | `who`, `points` (`[x, z]`, auf unebenem Boden `[x, z, Höhe]` in Metern), `speed` (m/s), `go` (`[von, bis]`), `faces` (Figur), `turn` ([Kurve](#kurven) in Grad), `clips` (`[Clip, von, bis]`) | führt eine Figur, auch neben dem Boden zum Laufen. Zwei Einträge für dieselbe Figur: Ab seinem ersten `go` gilt der spätere. Der erste Punkt gilt ab Beginn der Sequenz, auch vor der Marke und schon während des Raumwechsels davor. Nur die Spielfigur geht durch eine Tür selbst hinein: Dort beginnt ihr Weg an der Tür. `turn` dreht sie im Stehen gegenüber der Richtung, in die sie sonst schaute: nach `faces`, ihrem Weg oder ihrem Platz. Positiv heißt gegen den Uhrzeigersinn, von oben gesehen. Mit `faces` bleibt der Kopf der anderen Figur zugewandt, so weit er reicht |
 | `own` | `block`, `curves` | gibt eigenem Code des Spiels Zahlen, siehe unten |
 
 **Rückwärts gehen:** Zeigt die Figur für „steht“ einen Clip, der rückwärts geht (`extras.stride` negativ, etwa `wischen` beim Hausmeister), blickt sie gegen ihren Weg. Wähl den Clip in `actors` mit einer Marke der Szene und geh genau mit dessen Tempo, sonst rutschen die Füße. Ihr Blick bleibt dabei stehen, auch wenn das Bild einmal ruckt.
@@ -112,16 +112,18 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 
 | Feld | Bedeutung |
 |---|---|
-| `asset` | Modell, der Ursprung ist die Mitte der Standfläche. Es steht **nicht** in `base.json`. Fehlt es, steht dort ein Graukasten |
+| `asset` | Modell, der Ursprung ist die Mitte der Standfläche. Liegt er höher, wie die Mitte des Splitters, fasst die Hand trotzdem unten. Es steht **nicht** in `base.json`. Fehlt es, steht dort ein Graukasten |
 | `from`, `to` | Geber und Nehmer. Ohne `to` und `given` trägt `from` ihn sichtbar vor sich her, solange `held` gilt |
 | `held` | Bedingung: Ab hier hält ihn der Geber. Ohne Angabe holt er ihn erst mit `given` hervor |
 | `offers` | Bedingung, freiwillig: Der Geber streckt ihn schon hin, bevor `given` gilt, etwa solange er darüber spricht (`{ "flag": "szene.<id>.<marke>" }`). Gilt sie nicht mehr, nimmt er ihn zurück. Braucht `held` und `to` |
 | `given` | Bedingung: Er wandert zum Nehmer, einen Augenblick halten ihn beide |
 | `stowed` | Bedingung oder Sekunden nach `given`: Er wird eingesteckt. Ohne Angabe bleibt er in der Hand |
+| `raise` | freiwillig: `{ "when": …, "to": 1.45, "ms": 1200 }`. Wer ihn hält, hebt ihn, solange `when` gilt, den Ursprung auf `to` Meter über dem Boden (0,8 bis 1,8), so weit vor sich, wie der Arm reicht (Vita rund 0,35 m bei 1,45 m). Mit einer Hand liegt sie dabei unter ihm. `ms` dauert der Weg hinauf und wieder hinab |
 | `hands` | `beide`, `links`, `rechts` oder ein Paar `["rechts", "links"]` für Geber und Nehmer, nur mit `to`. Links und rechts gelten, wenn man die Figur von vorn sieht, `links` ist das Gelenk `hand_l` |
 
 - **Dauer:** mit beiden Händen 3,3 s hinüber und 1,7 s einstecken, mit einer Hand 1,7 s und 0,8 s. Gilt `stowed` schon, während er noch wandert, geht das gut doppelt so schnell.
 - **Größe:** Eine Hand fasst Dinge bis etwa 12 cm Breite. Breitere, etwa eine Kiste oder einen großen Kolben, gibst du mit `beide`, sonst scheinen sie an der Hand zu kleben.
+- **Licht daran:** Eine Lampe mit `carried` wandert mit dem Gegenstand, siehe [Licht](licht.md#getragenes-licht).
 - **Abstand:** Die beiden stehen 0,7 bis 0,8 m auseinander und sehen sich an. Weiter reichen Vitas Arme nicht: Bei 0,9 m greift eine Hand 4 bis 9 cm daneben, bei 1,1 m rund 25 cm. Über 0,85 m meldet die Prüfung `scene.give-far`, soweit beide Orte aus den Daten hervorgehen: aus `figure` in der Szene, sonst aus den Plätzen im Inhalt. In einem Gespräch genügt es, wenn der Weg irgendwo nah genug vorbeiführt.
 - **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und nach einer übersprungenen Sequenz. Im Menü ruht die Übergabe.
 - Hängt `given` an einer Marke, gilt es nur bis zum Ende der Szene. Was bleiben soll, braucht ein Flag im Ablauf.
@@ -137,7 +139,7 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 | Sequenz, Gespräch, Ansicht, Tür, Clip, Figur und Marke gibt es | `scene.unknown`, `scene.camera-missing`, `scene.target-missing`, `scene.figure-missing`, `scene.mark-missing` |
 | Die Figur sagt so viele Sätze, in irgendeinem Zweig | `scene.speaker-missing` |
 | Jeder andere Auslöser kommt vor: Der Ablauf setzt das Flag, oder es kann schon vorher gelten. Im zweiten Fall prüft niemand, wann die Marke kommt. Mit `walkTo` oder Auswahl im Ablauf ist es nur ein Hinweis | `scene.never` |
-| Jede Bedingung einer Übergabe (`held`, `offers`, `given`, `stowed`) kann gelten: Irgendwo im Inhalt wird das Flag gesetzt oder der Gegenstand vergeben | `scene.never` |
+| Jede Bedingung einer Übergabe (`held`, `offers`, `given`, `stowed`, `raise`) kann gelten: Irgendwo im Inhalt wird das Flag gesetzt oder der Gegenstand vergeben | `scene.never` |
 | Solange eine Szene läuft, startet ihre Sequenz oder ihr Gespräch keine zweite | `scene.nested` |
 | **Ruhige Kamera:** Beschleunigung bis 2 m/s², Schwenk bis 12 °/s, Neigen bis 6 °/s, Drehbeschleunigung bis 12 °/s², auch auf dem Rückweg. Zwei Schnitte liegen mindestens 1 s auseinander | `scene.jerky` |
 | Alles ist fertig, bevor die Szene endet, eine Einstellung nach Gleiten **und** Weg. Geprüft für Sequenzen und `"stay"`. In der Szene eines Gesprächs zählen Sätze 0 s, weil man sie wegklicken kann, ebenso eine Sequenz darin. In einer Sequenz zählen Sätze voll, auch die eines Gesprächs darin: Ein Klick beendet dort die ganze Szene. Mit `walkTo` oder Auswahl steht die Dauer nicht fest, dann prüft es niemand | `scene.too-long` |

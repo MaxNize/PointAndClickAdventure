@@ -8,7 +8,7 @@
         { "speaker": "cognitio-gutta-professor", "text": "Das hier muss ins Lager." },
         { "speaker": "cognitio-gutta-professor", "text": "Nimm es bitte. Vorsicht, es funkt." }
       ],
-      "effects": [ { "type": "setFlag", "flag": "probe.pulver" }, { "type": "wait", "ms": 2500 } ]
+      "effects": [ { "type": "setFlag", "flag": "probe.pulver" }, { "type": "wait", "ms": 7500 } ]
     }
   }
 }

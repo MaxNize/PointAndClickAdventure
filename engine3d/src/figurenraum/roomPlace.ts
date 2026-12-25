@@ -26,6 +26,7 @@ import { warmPass } from "../world/warmPass.ts";
 import { createBody } from "./body.ts";
 import { onlyRoom, SPOTS } from "./onlyRoom.ts";
 import type { Place, PlaceInput, Report } from "./place.ts";
+import { createHeldPlaces } from "../world/held.ts";
 
 const nextFrame = () => new Promise(requestAnimationFrame);
 
@@ -52,7 +53,7 @@ export async function createRoomPlace(all: GameContent, id: string, { renderer, 
   const view: ViewState = { focusDistance: 5, blur: 0, exposure: 1, light: 1, letterbox: 0, sway: NEUTRAL.sway };
   const pipeline = createPipeline({ renderer, scene, camera, quality: qualityOf(settings.graphics.values) });
   const shafts = createLightShafts(stage, pipeline), contact = createContactLight(stage, pipeline);
-  const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events: createEventBus<SceneEvents>(), floors: { set() {} }, view, actor: () => undefined, baked };
+  const ctx: WorldContext = { host, stage, held: createHeldPlaces(), scene, camera, renderer, pipeline, settings, events: createEventBus<SceneEvents>(), floors: { set() {} }, view, actor: () => undefined, baked };
   stage.setActive(id);
   stage.show([id]);
   stage.sync(state, { snap: true });

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "ambient": { "sky": "#8a7698", "ground": "#584470", "intensity": 1.1 },
+    "environment": { "from": [ 2.5, 1.7, 2 ], "intensity": 0.4 },
+    "picture": { "exposure": 1, "bloom": 0.2, "godrays": 0, "haze": "#8a7698", "vignette": 0.3, "occlusion": 0.8 }
+  },
+  "lights": {
+    "lampe": {
+      "type": "spot",
+      "position": [ 3.6, 2.9, 3.8 ],
+      "target": [ 2.2, 0.4, 1.2 ],
+      "color": "#ffb070",
+      "intensity": 14,
+      "range": 9,
+      "angle": 50,
+      "shadow": "static"
+    },
+    "pulverschein": {
+      "type": "point",
+      "carried": "pulver",
+      "position": [ 3, 1.2, 2.1 ],
+      "color": "#8dffbd",
+      "intensity": 1.5,
+      "range": 2.5,
+      "bake": "none"
+    },
+    "pulverstrahl": {
+      "type": "spot",
+      "carried": { "give": "pulver", "ahead": 0.6, "up": -0.3 },
+      "position": [ 3, 1.2, 2.1 ],
+      "target": [ 0.5, 1.6, 0 ],
+      "color": "#8dffbd",
+      "intensity": 14,
+      "range": 9,
+      "decay": 0.8,
+      "angle": 65,
+      "shadow": "dynamic",
+      "bake": "none"
+    }
+  }
+}

@@ -47,7 +47,7 @@ Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad),
 
 ## Eingaben
 
-- Im Zitat springt ein Klick oder eine Taste zur Fahrt. Danach zeigt der erste Klick 2 s lang den Hinweis, der zweite blendet ins Spiel. `Esc` springt sofort.
+- Im Zitat springt ein Klick oder eine Taste zur Fahrt. Danach zeigt der erste Klick 2 s lang den Hinweis, der zweite blendet ins Spiel. In den ersten 0,4 s zählt er nicht, ein Doppelklick überspringt also nichts. `Esc` springt sofort.
 - Ab der Fahrt folgt der Blick der Maus um höchstens 1,5°.
 - „Bewegung verringern“ zeigt vier stehende Bilder mit Blende, rund 24 s.
 

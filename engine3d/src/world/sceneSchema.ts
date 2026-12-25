@@ -51,7 +51,8 @@ const play = z.discriminatedUnion("do", [
   strict({
     do: z.literal("figure"), ...at, who: id, points: z.array(ground).min(1), speed: positive.optional(),
     go: z.array(z.tuple([sec, sec])).min(1).refine((g) => g.every(([a, b]) => a < b) && rising(g.map(([a]) => a)), "jede Zeitspanne ist [von, bis], der Reihe nach").optional(),
-    faces: id.optional(), clips: z.array(z.tuple([id, sec, sec]).refine(([, a, b]) => a < b, "ein Clip ist [Name, von, bis]")).optional(),
+    faces: id.optional(), /** Grad gegenüber der Richtung, in die sie im Stehen sonst schaute, positiv gegen den Uhrzeigersinn von oben */ turn: curveOf(z.number().min(-180).max(180)).optional(),
+    clips: z.array(z.tuple([id, sec, sec]).refine(([, a, b]) => a < b, "ein Clip ist [Name, von, bis]")).optional(),
   }).refine((p) => p.points.length < 2 || (p.speed !== undefined && p.go !== undefined), "ab zwei Punkten braucht der Weg „speed“ und „go“"),
   /** Gibt angemeldetem Code des Spiels Zahlen (blocks.ts des Spiels) */
   strict({ do: z.literal("own"), ...at, block: id, curves: z.record(id, curveOf(z.number())) }),
@@ -74,6 +75,8 @@ export const give = strict({
   asset: id, from: id, to: id.optional(), /** ein Paar: [Geber, Nehmer] */ hands: z.union([z.literal("beide"), hand, z.tuple([hand, hand])], { error: "erwartet „beide“, „links“, „rechts“ oder ein Paar [Geber, Nehmer] aus „links“ und „rechts“" }),
   held: condition.optional(), /** Der Geber streckt ihn schon hin, bevor `given` gilt. */ offers: condition.optional(), given: condition.optional(),
   stowed: z.union([sec, condition], { error: "erwartet Sekunden nach „given“ oder eine Bedingung" }).optional(),
+  /** Wer ihn hält, hebt ihn, solange `when` gilt, auf `to` Meter über dem Boden, eine Armlänge vor sich. `ms` dauert der Weg hinauf und hinab. */
+  raise: strict({ when: condition, to: z.number().min(0.8).max(1.8), ms: positive }).optional(),
 }).refine((g) => g.from !== g.to, "„from“ und „to“ sind dieselbe Figur. Trägt sie ihn nur, entfallen „to“ und „given“")
   .refine((g) => (g.to === undefined) === (g.given === undefined), "„to“ und „given“ gehören zusammen: beide angeben oder beide weglassen")
   .refine((g) => g.to !== undefined || (g.held !== undefined && g.stowed === undefined), "ohne „to“ braucht es „held“, und „stowed“ entfällt: Gilt „held“ nicht mehr, wird er eingesteckt")

@@ -1,6 +1,6 @@
 // Führt den Körper einer Figur (`figure`, FA-E-41), auch neben dem Boden zum Laufen. Wo sie wirklich steht, weiß allein der Spielkern:
 // Nach der Szene geht sie dorthin zurück. Alle Einträge einer Figur laufen hier zusammen, damit immer genau einer gilt.
-import { Vector3 } from "three";
+import { MathUtils, Vector3 } from "three";
 import { actorActivity, PLAYER } from "@engine/core/runtime/runtime.ts";
 import type { ActorActivity } from "@engine/core/runtime/activity.ts";
 import type { GameState } from "@engine/core/runtime/state.ts";
@@ -8,7 +8,7 @@ import type { ActorPose, ActorView } from "../../../../world/actorTypes.ts";
 import { yawTo } from "../../../../world/follow.ts";
 import { METERS_PER_UNIT, type RoomFrame } from "../../../../world/roomFrame.ts";
 import type { PlayOf } from "../../../../world/sceneSchema.ts";
-import type { Playing } from "./playing.ts";
+import { curveNow, type Playing, type Since } from "./playing.ts";
 import { activeOf, stepAt, type Step } from "./walk.ts";
 
 /** Weiter weg (m) ist es kein Schritt mehr: Dann steht sie sofort dort. Im ersten Bild zählt nur, was einem gehenden Körper ohnehin auf seinen Weg fehlt, später auch ein Ruck. */
@@ -39,6 +39,8 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
     const backwards = moving && body.backwards === true, way = backwards ? -1 : 1, ahead = toWorld(x + way * along[0], z + way * along[1]);
     return { position, moving, backwards, yaw: yawTo(ahead.x - position.x, ahead.z - position.z) };
   };
+  /** Beim Gehen schaut sie nach vorn, die Drehung wartet. */
+  const turned = ({ turn, mark }: PlayOf<"figure">, { moving }: Step, since: Since) => (turn && !moving ? (curveNow(turn, mark, since) ?? 0) * MathUtils.DEG2RAD : 0);
   const look = (body: ActorView, faces: string | undefined) => {
     const other = faces === undefined ? undefined : actor(actorKey(faces));
     if (other) body.lookAt(goal.copy(other.root.position).setY(other.root.position.y + FACE));
@@ -55,6 +57,7 @@ export function createFigurePlay(who: string, plays: readonly PlayOf<"figure">[]
       // Der Anfangsort gilt vom ersten Bild an, auch wenn die Marke noch fehlt. Blick und Clips warten auf sie.
       // Während sie auf den Raum wartet, geht noch niemand.
       const play = waits ? plays[0]! : activeOf(plays, since), t = since(play.mark), step = stepAt(play, t ?? -1), faces = t === undefined ? undefined : play.faces, pose = poseOf(body, step, faces);
+      pose.yaw += turned(play, step, since);
       body.place(pose, { snap: farFrom(body, pose) > apart });
       look(body, faces);
       setActivity(body, activityOf(play, step, t ?? -1));
