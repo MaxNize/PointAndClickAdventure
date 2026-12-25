@@ -65,6 +65,17 @@ test("FA-E-34: Greift wieder jemand danach, solange sie leuchtet, springt sie ni
   assert.ok(last.distanceTo(world.at) < 0.01);
 });
 
+test("FA-E-34: Ist sie im ersten Bild mit Halter schon an, steht sie sofort in der Hand und fegt nicht von „position“ durchs Bild", () => {
+  const start = hand();
+  start.world.at = new Vector3(5, 1, 1); start.step();
+  assert.deepEqual(start.now(), [5, 1, 1], "nach dem Laden");
+  start.world.shown = false; start.step(); start.world.shown = true; start.step();
+  assert.deepEqual(start.now(), [5, 1, 1], "Raum per Schnitt betreten");
+  const together = hand();
+  together.world.level = 0; together.step(3); together.world.level = 0.1; together.world.at = new Vector3(5, 1, 1); together.step();
+  assert.deepEqual(together.now(), [5, 1, 1], "Licht und Halter am selben Flag");
+});
+
 test("FA-E-34: Ist der Raum nicht zu sehen, steht sie auf „position“, auch wenn sie noch an wäre", () => {
   const { world, step, now } = hand();
   world.at = new Vector3(4, 1, 1); step(300); world.shown = false; step();

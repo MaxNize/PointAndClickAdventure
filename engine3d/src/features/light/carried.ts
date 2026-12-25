@@ -19,14 +19,16 @@ type Deps = {
 };
 
 export function createCarried({ lights }: Pick<RoomLight, "lights">, { held, level, shown, move }: Deps) {
-  const lamps = lights.flatMap((spec) => { const by = carriedOf(spec), home = new Vector3(...spec.position); return by === undefined ? [] : [{ spec, by, home, at: home.clone(), lag: new Vector3(), had: false }]; });
+  const lamps = lights.flatMap((spec) => { const by = carriedOf(spec), home = new Vector3(...spec.position); return by === undefined ? [] : [{ spec, by, home, at: home.clone(), lag: new Vector3(), had: false, lit: false }]; });
   const now = new Vector3(), target = new Vector3();
   type Lamp = (typeof lamps)[number];
   /** Wo sie in diesem Bild steht */
   const place = (lamp: Lamp, dt: number): Vector3 => {
-    const { spec, by, home, at, lag } = lamp, on = shown() && level(spec) > 0, here = shown() ? held(by, now) : undefined;
+    const { spec, by, home, at, lag } = lamp, on = shown() && level(spec) > 0, here = shown() ? held(by, now) : undefined, lit = lamp.lit;
+    lamp.lit = on;
     if (!here) { lamp.had = false; return now.copy(on ? at : home); }
-    if (!lamp.had) lag.copy(at).sub(here).multiplyScalar(Number(on));
+    // Nur wer sie schon leuchten sah, soll sie gleiten sehen. Geht sie erst jetzt an, steht sie sofort in der Hand.
+    if (!lamp.had) lag.copy(at).sub(here).multiplyScalar(Number(on && lit));
     lamp.had = true;
     return here.add(lag.multiplyScalar(Math.exp(-CATCH * dt)));
   };
