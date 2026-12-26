@@ -9,7 +9,7 @@ const SHARE: Readonly<Record<string, number>> = {
   haut: 8200, unterarm: 900, hemd: 9500, weste: 5000, hose: 8500,
   schoss: 5900, tasche: 1500, schossfutter: 800, latz: 4700, band: 4600, schlaufe: 250,
   schuh: 5000, sohle: 1900, senkel: 1500, oesen: 500,
-  holz: 2400, knoepfe: 750, "mopp-fransen": 7100, schluessel: 1300, eisen: 1400, messing: 400, plakette: 180,
+  holz: 2400, knoepfe: 750, "mopp-fransen": 7600, schluessel: 1300, eisen: 1400, messing: 400, plakette: 180,
 };
 /** In `fein` gibt es nur eine Grenze: Die Hände kommen aus einem sehr dichten Feld. */
 const FINE: Readonly<Record<string, number>> = { haut: 20_000 };

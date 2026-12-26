@@ -46,6 +46,8 @@ export function buildVest(paint: RGB): Net {
     net.cloth(20, 34, mirrored(side, panel(side, true)), { thick: 0.0024, open: "us" });
     pocket(net, side);
   }
+  // Rippen: Der Faden läuft lang herab, quer dazu sitzt er etwas gröber
+  for (let k = 0; k < net.count; k++) { net.uv[k * 2]! *= 0.72; net.uv[k * 2 + 1]! *= 0.07; }
   return net;
 }
 /** Runder Verlauf für Knöpfe und Nieten, gemeinsam für alle Teile aus Holz und Metall */
