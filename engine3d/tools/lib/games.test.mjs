@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { GAMES, gameDirs, gameNamed, gameOf, refuseDraft, roomClashes } from "./games.mjs";
+import { baseOf, GAMES, gameDirs, gameNamed, gameOf, refuseDraft, roomClashes } from "./games.mjs";
 import { viteCall } from "../spiel.mjs";
 
 const temp = (t) => { const root = fs.mkdtempSync(path.join(os.tmpdir(), "spiele-")); t.after(() => fs.rmSync(root, { recursive: true })); return root; };
@@ -61,4 +61,11 @@ test("FA-E-39: npm run spiel startet Vite mit dem Spiel und reicht Schalter weit
   const { args, env } = viteCall(["hauptspiel", "--open"], root);
   assert.deepEqual([env, args.slice(1)], [{ GAME: "hauptspiel" }, ["--open"]]);
   assert.ok(fs.existsSync(args[0]));
+});
+
+test("FA-E-52: Eine Schicht liegt nur über einem ganzen Spiel, das es gibt", () => {
+  const games = { unten: { title: "Unten" }, mitte: { over: "unten" }, oben: { over: "mitte" } };
+  assert.deepEqual([baseOf(games.unten, games), baseOf(games.mitte, games)], [undefined, { id: "unten", title: "Unten" }]);
+  assert.throws(() => baseOf(games.oben, games), /^Error: game\.layer-nested: „mitte“ ist selbst eine Schicht über „unten“/);
+  assert.throws(() => baseOf({ over: "prolog" }), /^Error: game\.unknown/);
 });

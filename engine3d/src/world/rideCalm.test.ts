@@ -15,7 +15,7 @@ const STEP = 1 / 60, MIN_FIGURE = 0.6;
 const PLAIN = 6.35;
 const DOORS = (["demo", "hauptspiel", "kapitel1"] as const).flatMap((name) => {
   const game = loadGame(GAMES[name]!);
-  return [...game.worlds.values()].flatMap((room) => Object.keys(room.doors).map((hotspot) => {
+  return [...game.worlds.values()].filter((room) => game.own.has(room.id)).flatMap((room) => Object.keys(room.doors).map((hotspot) => {
     const { exit, walkTo } = game.content.rooms.get(room.id)!.def.hotspots![hotspot]!;
     return { ...game, name, from: room.id, to: exit!.room, spawn: exit!.spawn, walkTo, calm: game.worlds.get(exit!.room)!.cameras.einfahrt !== undefined };
   }));

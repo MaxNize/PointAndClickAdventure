@@ -11,11 +11,11 @@ import { bakedKey, DRAFT_RAYS, lightKey } from "../../licht/key.mjs";
 /** Richtwert je Raum in MB. Darüber kommt ein Hinweis, kein Fehler: Es zählt, was der Spieler insgesamt lädt. */
 const ROOMY = 10;
 
-/** Räume mit `lights.json` und der Ordner ihres Spiels. Ein anderes Spiel als die Demo darf noch ohne Räume sein. */
+/** Räume mit `base.json`, `lights.json` und der Ordner ihres Spiels. Ein anderes Spiel als die Demo darf noch ohne Räume sein. */
 function litRooms(root, { id, world }) {
   const dir = path.join(root, world);
   if (id !== "demo" && !fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((r) => fs.existsSync(path.join(dir, r, "lights.json"))).map((room) => [room, world]);
+  return fs.readdirSync(dir).filter((r) => ["base.json", "lights.json"].every((f) => fs.existsSync(path.join(dir, r, f)))).map((room) => [room, world]);
 }
 
 export default {

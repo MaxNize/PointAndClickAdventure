@@ -55,7 +55,7 @@ test("FA-E-31: Der Umriss zählt richtig: 2,5 m vor der Kamera rund ein Sechstel
 
 const DOORS = (["demo", "hauptspiel", "kapitel1"] as const).flatMap((name) => {
   const game = loadGame(GAMES[name]!);
-  return [...game.worlds.values()].flatMap((room) => Object.keys(room.doors).map((hotspot) => {
+  return [...game.worlds.values()].filter((room) => game.own.has(room.id)).flatMap((room) => Object.keys(room.doors).map((hotspot) => {
     const { exit, walkTo } = game.content.rooms.get(room.id)!.def.hotspots![hotspot]!;
     return { ...game, name, from: room.id, to: exit!.room, spawn: exit!.spawn, walkTo };
   }));

@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/** `content`: Inhalt für den Spielkern, `world`: 3D-Daten der Räume, `extras`: eigener Code des Spiels (src/world/gameExtras.ts), z. B. seine Eröffnung. Ohne ihn besteht ein Spiel nur aus Daten. `blocks`: eigene Bausteine der Szenen, reine Daten für die Prüfung (src/world/blockSpec.ts). `draft`: vorläufig, läuft nur im Entwicklungs-Server. Ein Build davon bricht ab (`refuseDraft`). */
+/** `content`: Inhalt für den Spielkern, `world`: 3D-Daten der Räume, `extras`: eigener Code des Spiels (src/world/gameExtras.ts), z. B. seine Eröffnung. Ohne ihn besteht ein Spiel nur aus Daten. `blocks`: eigene Bausteine der Szenen, reine Daten für die Prüfung (src/world/blockSpec.ts). `draft`: vorläufig, läuft nur im Entwicklungs-Server. Ein Build davon bricht ab (`refuseDraft`). `over`: Spiel, über dem dieses als Schicht liegt (docs/vertrag/schicht.md). */
 export const GAMES = {
   demo: { content: "content3d", world: "world3d", title: "Das Kabinett der Kunststücke", extras: "src/demo/index.ts" },
   hauptspiel: { content: "hauptspiel/content", world: "hauptspiel/world3d", title: "Prolog", extras: "src/hauptspiel/index.ts", blocks: "src/hauptspiel/blocks.ts" },
@@ -15,11 +15,18 @@ export function gameNamed(id) {
   return { id, ...GAMES[id] };
 }
 
-/** Das Spiel aus `GAME`, Vorgabe ist die Demo. `CONTENT_DIR` und `WORLD_DIR` gehen vor, damit Tests ein eigenes Spiel laden können. Zu fremdem Inhalt passt der Code des Spiels nicht, er entfällt. */
+/** Das Spiel unter einer Schicht (`over`), `undefined` bei jedem anderen. Eine Schicht über einer Schicht gibt es nicht. */
+export function baseOf({ over }, games = GAMES) {
+  if (over === undefined) return undefined;
+  if (games[over]?.over !== undefined) throw new Error(`game.layer-nested: „${over}“ ist selbst eine Schicht über „${games[over].over}“. Eine Schicht liegt nur über einem ganzen Spiel`);
+  return games === GAMES ? gameNamed(over) : { id: over, ...games[over] };
+}
+
+/** Das Spiel aus `GAME`, Vorgabe ist die Demo. `CONTENT_DIR` und `WORLD_DIR` gehen vor, damit Tests ein eigenes Spiel laden können. Zu fremdem Inhalt passt der Code des Spiels nicht, er entfällt. Auch die Schicht (`over`) gehört nur zu den eigenen Ordnern. */
 export function gameOf(env) {
   const game = gameNamed(env.GAME || "demo");
-  const { extras, blocks, ...data } = { ...game, content: env.CONTENT_DIR || game.content, world: env.WORLD_DIR || game.world };
-  return extras && data.content === game.content && data.world === game.world ? { ...data, extras, ...(blocks && { blocks }) } : data;
+  const { extras, blocks, over, ...data } = { ...game, content: env.CONTENT_DIR || game.content, world: env.WORLD_DIR || game.world };
+  return data.content === game.content && data.world === game.world ? { ...data, ...(over && { over }), ...(extras && { extras }), ...(extras && blocks && { blocks }) } : data;
 }
 
 /** Ein vorläufiges Spiel kommt nie in eine ausgelieferte Seite. Ruft vite.config.ts vor jedem Build. */

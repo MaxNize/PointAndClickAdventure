@@ -2,7 +2,9 @@
 // JSON.parse nähme still den letzten, ein Teil der Arbeit wäre weg.
 import fs from "node:fs";
 import path from "node:path";
+import { joinWorld } from "../../src/world/layerWorld.ts";
 import { withStock } from "../../src/world/stock.ts";
+import { baseOf } from "../lib/games.mjs";
 
 /** Doppelte Schlüssel eines gültigen JSON-Texts als [{ path, line }]. */
 export function duplicateKeys(text) {
@@ -27,12 +29,11 @@ export function duplicateKeys(text) {
 const listJson = (dir) => Object.fromEntries((fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }) : [])
   .map((f) => f.split(path.sep).join("/")).filter((f) => f.endsWith(".json")).sort().map((f) => [`world3d/${f}`, path.join(dir, f)]));
 
-/** @returns {{ files: Record<string, unknown>, issues: import("../../src/world/issues.ts").Issue[] }} */
-export function readWorld(root, { world = "world3d" } = {}) {
+/** Liest und parst die Dateien aus `listJson`. */
+function readFiles(all) {
   const files = {};
   const issues = [];
   const add = (code, file, message, at) => issues.push({ level: "error", code, file, path: at, message });
-  const own = listJson(path.resolve(root, world)), all = world === "world3d" ? own : withStock(listJson(path.join(root, "world3d")), own);
   for (const [file, full] of Object.entries(all)) {
     if (file.split("/").length !== 3) {
       add("room3d.path-invalid", file, "erwartet world3d/<raum>/<paket>.json");
@@ -46,6 +47,20 @@ export function readWorld(root, { world = "world3d" } = {}) {
     for (const d of duplicateKeys(text)) add("room3d.duplicate-key", file, `steht zweimal in dieser Datei, zuletzt in Zeile ${d.line}`, d.path);
   }
   return { files, issues };
+}
+
+const roomsIn = (files) => Object.keys(files).filter((f) => f.endsWith("/base.json")).map((f) => f.split("/")[1]);
+
+/**
+ * Alle 3D-Dateien eines Spiels samt Vorrat. `over`: das Grundspiel einer Schicht. `own`: Räume mit eigener `base.json`,
+ * nicht die des Grundspiels. `extras`: Raum → Assets aus Beigaben. `ownFiles`: Dateien der Schicht allein.
+ */
+export function readWorld(root, { world = "world3d", over } = {}) {
+  const list = listJson(path.resolve(root, world)), base = baseOf({ over }), under = base ? listJson(path.resolve(root, base.world)) : {}, named = { ...under, ...list };
+  const mine = readFiles(list), below = readFiles(under), joined = base ? joinWorld(below.files, mine.files) : { files: mine.files, issues: [], extras: new Map() };
+  // Der Vorrat kommt erst nach dem Zusammenführen dazu, sonst gälte er als Datei beider Seiten.
+  const stock = readFiles(world === "world3d" ? {} : Object.fromEntries(Object.entries(withStock(listJson(path.join(root, "world3d")), {})).filter(([file]) => !(file in named))));
+  return { files: { ...stock.files, ...joined.files }, issues: [...stock.issues, ...below.issues, ...mine.issues, ...joined.issues], own: new Set(roomsIn(mine.files)), extras: joined.extras, ownFiles: mine.files };
 }
 
 /** Namen der Knoten, Clips und Materialien je Asset aus `assets-out/<asset>.report.json`. Erwartet `nodes`: Liste voller Namen wie `part:rad`. */

@@ -1,0 +1,81 @@
+// Eine kleine Schicht über dem echten Hauptspiel, von der Platte geladen wie jedes Spiel (tools/lib/games.mjs, `over`).
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test, { type TestContext } from "node:test";
+import { playWalkthrough } from "../../../tools/content/demoPlay.mjs";
+import { readContent } from "../../../tools/content/readContent.mjs";
+import { ROOT } from "../../tools/lib/alias.mjs";
+import { GAMES } from "../../tools/lib/games.mjs";
+import { lightKey } from "../../tools/licht/key.mjs";
+import { loadGame } from "./loadGame.ts";
+import { checkGrey } from "./greyChecks.ts";
+import { checkRoom } from "./roomChecks.ts";
+
+const PROLOG = GAMES.hauptspiel, SINCE = "probe.begonnen", GAME = "content/game.json", WAY = "content/walkthrough.json";
+const read = (file: string) => JSON.parse(fs.readFileSync(path.join(ROOT, PROLOG.content, file), "utf8")) as object;
+const say = (text: string) => ({ type: "say", text });
+
+/** Eigener Raum, dazu das Zimmer mit einer Waage unter dem Fenster */
+function probe(t: TestContext) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "schicht-")), write = (file: string, json: unknown) => { const full = path.join(root, file); fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full, JSON.stringify(json)); };
+  t.after(() => fs.rmSync(root, { recursive: true }));
+  write("schicht.json", { schemaVersion: 1, since: SINCE, start: { flags: ["prolog.ende"], inventory: [{ item: "bindeleim", count: 1 }] } });
+  write("content/game.json", { ...read("game.json"), startRoom: "probe-flur" });
+  write("content/rooms/probe-flur/room.json", { ...read("rooms/zimmer/room.json"), id: "probe-flur", hotspots: {}, characters: [], parts: {}, onEnter: [{ type: "setFlag", flag: "probe.waage" }] });
+  write("content/rooms/zimmer/room.json", {
+    schemaVersion: 1, id: "zimmer", parts: { waage: { visibleIf: { flag: "probe.waage" } } },
+    hotspots: { "hotspot-tuer-korridor": { verbs: { look: [say("Nicht jetzt.")] }, exit: { else: [say("Nicht jetzt.")] } }, "hotspot-waage": { name: "Waage", walkTo: { x: 850, y: 285 }, verbs: { look: [say("Eine Waage.")] } } },
+  });
+  write("world3d/probe-flur/base.json", { schemaVersion: 1, id: "probe-flur", frame: { position: [90, 0, 0], rotationY: 0, height: 3 }, assets: [{ id: "probe-kiste", grey: [{ box: [1, 1, 1], at: [0, 0.5, 0] }] }], cameras: { standard: { position: [3, 2, 8], target: [3, 1, 0], fov: 34 } } });
+  write("world3d/zimmer/beigabe.json", { schemaVersion: 1, assets: [{ id: "probe-waage", at: [850, 150], grey: [{ box: [0.36, 0.75, 0.36], at: [0, 0.375, 0], hotspot: "hotspot-waage", part: "waage" }] }], hotspots: { "hotspot-waage": { node: "hotspot:hotspot-waage" } } });
+  return { write, dirs: { content: path.join(root, "content"), world: path.join(root, "world3d"), over: "hauptspiel" } };
+}
+
+test("FA-E-52: Demo und Hauptspiel laden genau die Dateien ihrer Ordner", () => {
+  for (const { content, world } of [GAMES.demo, PROLOG]) {
+    const game = loadGame({ content, world }), files = fs.readdirSync(path.join(ROOT, world), { recursive: true }).map((f) => `world3d/${String(f).replaceAll("\\", "/")}`).filter((f) => f.endsWith(".json")).sort();
+    assert.deepEqual([Object.keys(game.world.ownFiles).sort(), [...game.own].sort(), game.world.extras.size], [files, [...game.worlds.keys()].sort(), 0]);
+    for (const [file, json] of Object.entries(readContent(path.join(ROOT, content)).files)) if (!file.endsWith("animations.json")) assert.deepEqual(game.files[file], json, file);
+  }
+  assert.deepEqual([GAMES.demo.over, PROLOG.over], [undefined, undefined], "sie sind keine Schicht");
+});
+
+test("FA-E-52: Eine Schicht über dem Hauptspiel lädt ohne Fehler, seine Räume bleiben seine", (t) => {
+  const { dirs } = probe(t), game = loadGame(dirs), prolog = loadGame(PROLOG);
+  assert.deepEqual([game.errors, game.issues, game.world.issues], [[], [], []]);
+  assert.deepEqual([[...game.own], [...game.worlds.keys()].sort()], [["probe-flur"], [...prolog.worlds.keys(), "probe-flur"].sort()]);
+  assert.deepEqual([...game.world.extras.keys()], ["zimmer"]);
+  // Räume ohne Ergänzung sind Datei für Datei dieselben, auch der Vorrat.
+  for (const [file, json] of Object.entries(prolog.world.files)) if (file !== "world3d/zimmer/base.json") assert.deepEqual(game.world.files[file], json, file);
+  for (const [file, json] of Object.entries(prolog.files)) if (![GAME, WAY].includes(file) && !file.startsWith("content/rooms/zimmer/")) assert.deepEqual(game.files[file], json, file);
+  const composed = game.rooms.get("zimmer")!, { def } = game.content.rooms.get("zimmer")!;
+  assert.deepEqual([...checkRoom(composed, def), ...checkGrey(composed, def)].filter((i) => i.level === "error"), []);
+});
+
+test("FA-E-52: Der Prolog spielt sich unter einer Schicht bis zum selben Endstand", (t) => {
+  const { dirs } = probe(t), plain = loadGame(PROLOG).files, { files } = loadGame(dirs);
+  const [alone, under] = [plain, { ...files, [GAME]: plain[GAME] }].map((all) => playWalkthrough(all, plain[WAY]));
+  assert.deepEqual([under!.failure, under!.errors, under!.ended], [undefined, [], true]);
+  assert.deepEqual(under!.state, alone!.state);
+});
+
+test("FA-E-53: Beigaben stehen im Raum und ändern den Lichtschlüssel nicht", (t) => {
+  const before = lightKey("zimmer", { world: PROLOG.world }), { dirs, write } = probe(t), ids = () => loadGame(dirs).worlds.get("zimmer")!.assets.map((a) => a.id);
+  assert.ok(ids().includes("probe-waage"));
+  assert.ok(!loadGame(PROLOG).worlds.get("zimmer")!.assets.some((a) => a.id === "probe-waage"));
+  assert.equal(lightKey("zimmer", { world: PROLOG.world }), before);
+  // Gegenprobe: Im Ordner des Prologs wäre dieselbe Datei Teil des Schlüssels.
+  fs.cpSync(path.join(ROOT, PROLOG.world, "zimmer"), path.join(dirs.world, "../kopie/zimmer"), { recursive: true });
+  const copy = () => lightKey("zimmer", { world: path.join(dirs.world, "../kopie") });
+  assert.equal(copy(), before);
+  write("kopie/zimmer/beigabe.json", { schemaVersion: 1 });
+  assert.notEqual(copy(), before);
+});
+
+test("FA-E-52: Ohne schicht.json lädt nur die Schicht, mit Fehler", (t) => {
+  const { dirs } = probe(t);
+  fs.rmSync(path.join(dirs.content, "../schicht.json"));
+  assert.ok(loadGame(dirs).errors.some((e) => e.code === "layer.invalid" && e.file === "schicht.json"));
+});

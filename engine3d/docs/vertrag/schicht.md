@@ -1,0 +1,81 @@
+# Kapitel als Schicht
+
+Ein späteres Kapitel benutzt Räume des Prologs, aber mit anderen Figuren, Sätzen und Dingen. Dafür liegt es als **Schicht** über dem Prolog: Das Spiel lädt beide und führt sie zusammen, bevor der Spielkern sie sieht. Bis zu einem Flag gelten die Einträge des Prologs, danach die der Schicht. Der Prolog bleibt dabei Datei für Datei gleich.
+
+**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerWorld.ts` und diese Seite. Beigaben stehen dann in `base.json`, die Räume werden dabei einmal neu gebacken.
+
+Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
+
+## Einrichten
+
+- `over: "hauptspiel"` am Eintrag des Kapitels in [`tools/lib/games.mjs`](../../tools/lib/games.mjs). Eine Schicht über einer Schicht gibt es nicht (`game.layer-nested`).
+- `schicht.json` neben dem Ordner `content/` des Kapitels:
+
+```json schicht
+{ "schemaVersion": 1,
+  "since": "kapitel1.begonnen",
+  "start": { "flags": ["prolog.ende", "tag.abend"], "inventory": [{ "item": "bindeleim", "count": 1 }] } }
+```
+
+`since` ist das Flag, ab dem die Schicht gilt. `start` ist der Spielstand, mit dem das Grundspiel endet. Startet man das Kapitel allein, setzt sein Startraum zuerst diesen Stand und dann `since`. Der Startraum aus `game.json` gehört deshalb der Schicht (`layer.invalid`).
+
+## Inhalt
+
+| Datei der Schicht | Was gilt |
+|---|---|
+| `game.json`, `walkthrough.json` | immer die der Schicht |
+| Datei, die es nur auf einer Seite gibt | unverändert |
+| `rooms/<raum>/room.json` auf beiden Seiten | eine **Ergänzung**, siehe unten |
+| jede andere Datei auf beiden Seiten | Fehler `layer.file-duplicate`, auch wenn beide gleich sind. Figuren und Gegenstände des Grundspiels sind schon da |
+
+Eine Ergänzung nennt `schemaVersion`, `id` und davon, was sie braucht: `spawns`, `hotspots`, `characters`, `parts`, `onEnter`. `A` heißt: `since` ist gesetzt.
+
+| Teil | Einträge des Grundspiels | Einträge der Schicht |
+|---|---|---|
+| `characters` | nur ohne `A` | nur mit `A` |
+| `items` | nur ohne `A` | noch nicht möglich |
+| Hotspot nur auf einer Seite | nur ohne `A` | nur mit `A`, in voller Form |
+| `onEnter` | nur ohne `A` | nur mit `A` |
+| `parts` | immer, denn Licht hängt daran | neue Namen, nur mit `A` |
+| `spawns` | immer | neue Namen, immer |
+
+Die eigene Bedingung eines Eintrags gilt dazu. Denselben Namen bei `parts` und `spawns` gibt es nicht (`layer.file-duplicate`). Form und Zeichnung des Raums kommen vom Grundspiel: `name`, `walkable`, `depth`, `layers`, `animations`, `props` (`layer.shape-fixed`).
+
+### Hotspot auf beiden Seiten
+
+Die Schicht nennt nur, was sich ändert: `verbs`, `visibleIf`, `exit.if`, `exit.else`.
+
+- **Fehlt ein Feld in der Schicht, gilt das des Grundspiels vor und nach `A`.** Eine Tür ohne `exit` in der Ergänzung öffnet sich also im Kapitel unter der Bedingung des Prologs. Auch `useItem` bleibt immer das des Grundspiels.
+- **Steht ein Feld da, ersetzt es das alte ab `A` ganz.** Die alte Bedingung zählt dann nicht mehr mit.
+- `verbs` nennt dieselben Verben wie im Grundspiel, sonst stünde ein leeres Verb im Menü (`layer.verbs-differ`).
+- `name`, `walkTo`, `facing`, `exit.room` und `exit.spawn` bleiben (`layer.shape-fixed`).
+
+```json ergaenzung
+{ "schemaVersion": 1, "id": "zimmer",
+  "parts": { "waage": { "visibleIf": { "flag": "zimmer.waage" } } },
+  "hotspots": {
+    "hotspot-tuer-korridor": { "exit": { "if": { "flag": "zeit.morgen" } } },
+    "hotspot-waage": { "name": "Waage", "walkTo": { "x": 850, "y": 285 }, "verbs": { "look": [{ "type": "say", "text": "Eine Waage." }] } } } }
+```
+
+## 3D-Seite
+
+Zu einem Raum des Grundspiels darf die Schicht `sounds.json`, `cameras.json`, `figuren.json`, `effekte.json` und `szenen.json` haben. Sie zählen nicht zum gebackenen Licht. Gleichnamige Dateien wachsen Abschnitt für Abschnitt zusammen, denselben Schlüssel gibt es nur auf einer Seite (`room3d.duplicate-key`). Jede andere Datei dort, auch `base.json`, ist ein Fehler (`game.base-light`). In `effekte/stimmungen.json` gelten die Stimmungen beider Seiten, die Regeln der Schicht folgen auf die des Grundspiels.
+
+### Beigaben
+
+`beigabe.json` stellt Dinge in einen gebackenen Raum. Sie kennt `assets`, `hotspots` und `passages` wie `base.json`.
+
+```json beigabe
+{ "schemaVersion": 1,
+  "assets": [{ "id": "waage", "at": [850, 150], "grey": [{ "box": [0.36, 0.75, 0.36], "at": [0, 0.375, 0], "hotspot": "hotspot-waage", "part": "waage" }] }],
+  "hotspots": { "hotspot-waage": { "node": "hotspot:hotspot-waage" } } }
+```
+
+- **Beigaben sind nie gebacken.** Sie nehmen ihr Licht von den Messpunkten des Raums und werfen keinen gebackenen Schatten. Nimm sie nur für kleine, freie Dinge, nie für Wände, Böden oder Lampen. Der Lichtschlüssel bleibt gleich.
+- **Jeder Kasten nennt ein `part`**, das die Schicht unter `parts` in ihrer Ergänzung anlegt, mit Bedingung (`room3d.extra-part`). Sonst stünde die Beigabe nach dem Umzug auch im Prolog. Ein gebautes Modell geht deshalb noch nicht: Es hätte keine Bedingung.
+- Nur in einer Schicht und nur zu einem Raum des Grundspiels (`room3d.extra-only`). In eigenen Räumen gehören Assets nach `base.json`.
+
+## Prüfen
+
+`inhalt` und `room3d` prüfen das zusammengeführte Spiel. `licht`, `npm run licht`, `schaerfe` und die Rundgänge nehmen aus einer Schicht nur deren eigene Räume und die Beigaben, denn die Räume des Grundspiels sind mit ihm dran.
