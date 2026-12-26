@@ -3,9 +3,9 @@
 import type { BufferGeometry } from "three";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
-import { heightAt, HORIZON, type Hour, mix, Painting, PALETTE, rgb, scaleAt, seen, STONE, type Tone } from "./brush.ts";
+import { heightAt, HORIZON, type Hour, isDay, mix, Painting, PALETTE, rgb, scaleAt, seen, STONE, type Tone } from "./brush.ts";
 import { coat, DEPTH, depthOf, type Face, type Light, ring, rock, unitOf } from "./ring.ts";
-import { sky } from "./sky.ts";
+import { sky, streaks } from "./sky.ts";
 
 type Ridge = { r: number; y: number; rough: number; tone: Tone; haze: Tone; rim: Tone; ground: Tone };
 function ridge(kit: Kit, p: Painting, { r, y, rough, tone, haze, rim, ground }: Ridge): void {
@@ -39,7 +39,10 @@ function town(kit: Kit, p: Painting, hour: Hour): void {
 const SIZE = 0.295;
 const LIGHT: Record<Hour, Light> = {
   tag: { wall: rgb(0x43202a), haze: rgb(PALETTE.tag.haze), edge: rgb(PALETTE.tag.rim), ember: rgb(0xffa860), lamp: rgb(PALETTE.tag.lamp), fire: 0.25, fog: 0.12 },
-  abend: { wall: rgb(0x0e0b18), haze: rgb(PALETTE.abend.haze), edge: rgb(PALETTE.abend.rim), ember: rgb(0xc05a3c), lamp: rgb(0xffb450), fire: 1, fog: 0.1 },
+  glut: { wall: rgb(0x180a14), haze: rgb(PALETTE.glut.haze), edge: rgb(PALETTE.glut.rim), ember: rgb(0xd8602c), lamp: rgb(0xffb450), fire: 0.8, fog: 0.14 },
+  abend: { wall: rgb(0x0a0812), haze: rgb(PALETTE.abend.haze), edge: rgb(PALETTE.abend.rim), ember: rgb(0xc05a3c), lamp: rgb(0xffb450), fire: 1, fog: 0.1 },
+  silber: { wall: rgb(0x4a5769), haze: rgb(PALETTE.silber.haze), edge: rgb(PALETTE.silber.rim), ember: rgb(0xffa860), lamp: rgb(PALETTE.silber.lamp), fire: 0.25, fog: 0.12 },
+  silbernacht: { wall: rgb(0x1a2336), haze: rgb(PALETTE.silbernacht.haze), edge: rgb(PALETTE.silbernacht.rim), ember: rgb(0xc8744c), lamp: rgb(0xffc070), fire: 0.8, fog: 0.12 },
 };
 /** Der Ring aus Bogengängen. Vom Fuß des Steins aus in Metern gerechnet, hier in den Maßstab des Fensters gebracht. */
 function arena(p: Painting, faces: readonly Face[], light: Light): void {
@@ -93,9 +96,10 @@ function viaduct(kit: Kit, b: Brush): void {
   }
 }
 
+const PANES: Record<Hour, number> = { tag: 0xe09a68, glut: 0xa8402c, abend: 0x3f6f58, silber: 0xb1c0d0, silbernacht: 0x7c96b8 };
 /** Glashaus mit Rippenkuppel im vierten Fenster, von innen schwach erleuchtet */
 function glasshouse(b: Brush, hour: Hour): void {
-  const { p, dark, soft, rim } = b, r = 15, cx = 3.02, y = 1.96, size = 0.46, glow = mix(rgb(hour === "tag" ? 0xe09a68 : 0x5f8f74), dark, hour === "tag" ? 0.35 : 0.42), on = (a: number, k = 1): V2 => [cx + Math.cos(a) * size * k, y + Math.sin(a) * size * 0.92 * k];
+  const { p, dark, soft, rim } = b, r = 15, cx = 3.02, y = 1.96, size = 0.46, glow = mix(rgb(PANES[hour]), dark, isDay(hour) ? 0.35 : 0.42), on = (a: number, k = 1): V2 => [cx + Math.cos(a) * size * k, y + Math.sin(a) * size * 0.92 * k];
   p.box(cx - size, cx + size, -6, 1.6, r, dark);
   p.box(cx - size, cx + size, 1.6, y, r, (q) => mix(glow, dark, (q[1] - heightAt(1.6, r)) / (0.5 * scaleAt(r))));
   p.shape([[cx, y], ...Array.from({ length: 31 }, (_, i) => on((Math.PI * i) / 30))], r, (q) => mix(glow, dark, 0.2 + (q[1] - heightAt(y, r)) / (size * 1.3 * scaleAt(r))));
@@ -115,13 +119,14 @@ function roofs(kit: Kit, b: Brush, hour: Hour): void {
     p.shape([[x0, y0], [x1, y1], [x1, y1 + 0.009], [x0, y0 + 0.009]], r - 0.02, rim);
   }
   for (const [x, h] of [[-3.32, 1.56], [-2.6, 1.42], [-1.34, 1.52], [0.86, 1.55], [1.36, 1.48], [2.56, 1.56]] as const) { p.box(x, x + 0.06, 0, h, 9.8, dark); p.box(x - 0.01, x + 0.07, h, h + 0.02, 9.78, soft); }
-  if (hour === "tag") for (let i = 0; i < 17; i++) { const x = 1.02 + i * 0.035 + random() * 0.16 + (i > 11 ? 1.5 : 0), y = 2.72 + (i % 7) * 0.06 + random() * 0.12, w = 0.016 + random() * 0.012, up = 0.006 + random() * 0.012; for (const s of [-1, 1]) p.shape(s > 0 ? [[x, y], [x + w, y + up], [x + w * 0.4, y + up + 0.004]] : [[x, y], [x - w * 0.4, y + up + 0.004], [x - w, y + up]], 21, dark); }
+  if (isDay(hour)) for (let i = 0; i < 17; i++) { const x = 1.02 + i * 0.035 + random() * 0.16 + (i > 11 ? 1.5 : 0), y = 2.72 + (i % 7) * 0.06 + random() * 0.12, w = 0.016 + random() * 0.012, up = 0.006 + random() * 0.012; for (const s of [-1, 1]) p.shape(s > 0 ? [[x, y], [x + w, y + up], [x + w * 0.4, y + up + 0.004]] : [[x, y], [x - w * 0.4, y + up + 0.004], [x - w, y + up]], 21, dark); }
 }
 
 export function view(kit: Kit, hour: Hour): { painting: BufferGeometry; cracks: BufferGeometry[] } {
-  const p = new Painting(), c = PALETTE[hour], haze = rgb(c.haze), near = rgb(c.near), day = hour === "tag", far = (fog: number) => ({ tone: mix(rgb(c.town), haze, fog), haze, ground: near });
+  const p = new Painting(), c = PALETTE[hour], haze = rgb(c.haze), near = rgb(c.near), day = isDay(hour), far = (fog: number) => ({ tone: mix(rgb(c.town), haze, fog), haze, ground: near });
   const b: Brush = { p, dark: near, soft: mix(near, haze, 0.16), rim: mix(rgb(c.rim), near, day ? 0.2 : 0.45), lamp: mix(rgb(c.lamp), near, day ? 0.15 : 0.02) };
   sky(kit, p, hour);
+  if (hour === "glut") streaks(p);
   ridge(kit, p, { r: 43.5, y: HORIZON - 0.03, rough: 0.14, ...far(0.72), rim: mix(rgb(c.rim), haze, 0.35) });
   const { back, front } = ring(kit.rng("ring-korridor"));
   arena(p, back, LIGHT[hour]);
