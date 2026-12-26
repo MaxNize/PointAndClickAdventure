@@ -3,11 +3,12 @@
 // Jeder Raum mit `look.palette` hat je Rolle einen Faktor. Lampen, Grundlicht und Dunst zeigen mit `by` auf den ihrer Rolle, `ink`
 // rechnet ihn beim Setzen einer Farbe ein. Beim Wechsel ändern sich nur die Zahlen darin: Wer eine Farbe danach neu setzt, bekommt
 // die richtige, keine Lampe und keine Liste entsteht neu. Räume ohne `look.palette` und Lampen ohne Rolle haben kein `by`.
-import type { Color } from "three/webgpu";
+import type { Color, Object3D } from "three/webgpu";
 import type { WorldState } from "@engine/core/state/conditions.ts";
 import type { Mixer } from "../../render/baked/mixer.ts";
 import type { LightFile } from "../../render/baked/lightFile.ts";
 import { tintProbes } from "../../render/baked/tint.ts";
+import { paintedUnder, showVersions } from "../../world/paintedVersions.ts";
 import { factorOf, paletteNow, ROLES, type Palettes, type Rgb, type Role } from "../../world/palettes.ts";
 import type { LightSpec, RoomLight } from "./values.ts";
 
@@ -55,6 +56,8 @@ export type PaletteSwitch = {
   update(): boolean;
   /** `paint` färbt einen stehenden Raum nach jedem Wechsel neu. `since`: `version` zu Beginn seines Aufbaus, wechselte sie schon dabei, färbt es sofort. Räume ohne Farbwelt folgen nicht. */
   follow(values: RoomLight, since: number, paint: () => void): () => void;
+  /** Zeigt unter `root` die gemalten Fassungen der geltenden Farbwelt, auch in Räumen ohne `look.palette` */
+  followPainted(root: Object3D): () => void;
   /** Zählung für die Spiegelung eines Raums, ohne Farbwelt immer 0 */
   countOf(values: RoomLight): number;
 };
@@ -62,7 +65,7 @@ export type PaletteSwitch = {
 /** Eine für alle Räume, auch für die, die erst noch laden. So haben zwei Räume an einer Tür nie verschiedene Farbwelten. */
 export function createPaletteSwitch(all: Palettes, rooms: readonly RoomLight[], state: () => WorldState): PaletteSwitch {
   const tints = rooms.flatMap((r) => tintOf(r) ?? []);
-  const painters = new Set<() => void>();
+  const painters = new Set<() => void>(), join = (paint: () => void) => { painters.add(paint); return () => void painters.delete(paint); };
   let now: string | undefined, version = 0;
   return {
     get now() { return now; },
@@ -78,8 +81,12 @@ export function createPaletteSwitch(all: Palettes, rooms: readonly RoomLight[], 
     follow(values, since, paint) {
       if (!hasPalette(values)) return () => {};
       if (since !== version) paint();
-      painters.add(paint);
-      return () => void painters.delete(paint);
+      return join(paint);
+    },
+    followPainted(root) {
+      const painted = paintedUnder(root), paint = () => showVersions(painted, now, all.palettes);
+      paint();
+      return painted.length ? join(paint) : () => {};
     },
     countOf: (values) => (hasPalette(values) ? version : 0),
   };

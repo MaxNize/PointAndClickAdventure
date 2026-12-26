@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { Color, type PassNode } from "three/webgpu";
+import { Color, Object3D, type PassNode } from "three/webgpu";
 import { pass } from "three/tsl";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createFakeGpu } from "../../../tools/lib/fakeGpu.ts";
@@ -44,7 +44,7 @@ async function setup(t: TestContext, flags: string[], rooms = ROOMS.map(rolesOf)
   stage.show([FIRST]);
   const ctx = { host: { runtime }, stage, held: createHeldPlaces(), scene, renderer, baked, pipeline: { scenePass: pass(scene, camera) as unknown as PassNode }, events: createEventBus<SceneEvents>() } as unknown as WorldContext;
   const all = runFeatures(ctx, { light }), tick = () => { all.update({ dt: 0.1, time: 0 }); gpu.draw(); };
-  const come = async (room: string) => { const file = lightOf(room); file.file.probeData[0]!.fill(1); baked.set(room, file); stage.add(room, assetsOf(room)); all.enter(room); await gpu.compile(); tick(); tick(); };
+  const come = async (room: string, dress: (group: Object3D) => void = () => {}) => { const file = lightOf(room); file.file.probeData[0]!.fill(1); baked.set(room, file); stage.add(room, assetsOf(room)); dress(stage.room(room).group); all.enter(room); await gpu.compile(); tick(); tick(); };
   const values = (room: string) => rooms.find((r) => r.room === room)!;
   /** Hauptlicht des Raums auf seinem Platz, linear. Das Hauptlicht der Rotunde teilt sich den Platz nachts mit dem Mond, der ist hier aus. */
   const sun = (room: string) => { const spec = values(room).lights.find((l) => l.shadow)!; return { spec, now: stage.seat(room).lights.find((l) => l.name === spec.name)!.color.toArray() }; };
@@ -98,7 +98,14 @@ test("FA-E-55: Ein geladener Spielstand im Winter steht beim ersten Aufbau in de
 test("FA-E-55: Altes Zeitflag weg und neues da im selben Bild gibt einen Wechsel, je Bild eine Frage, und er erreicht auch vorgeladene Räume mit denselben Lampen", async (t) => {
   const { gpu, stage, now, tick, come, sun, baked, problems } = await setup(t, [BEGUN, OLD]);
   await gpu.compile(); tick();
-  await come(NEXT);
+  const painted = ["nigredo", "albedo"].map((name) => Object.assign(new Object3D(), { name: `palette:${name}` })), seen = () => painted.filter((o) => o.visible).map((o) => o.name).join();
+  now.state = stateOf();
+  tick(); // Prolog
+  await come(NEXT, (group) => { group.add(...painted); });
+  assert.equal(seen(), "palette:nigredo");
+  now.state = stateOf(BEGUN, OLD);
+  tick();
+  assert.equal(seen(), "palette:albedo");
   const lamps = [FIRST, NEXT].map((r) => stage.seat(r).lights), figures = stage.lights("shared"), saum = ROOMS.map(rolesOf).find((r) => r.room === FIRST)!.figures[0]!;
   for (const r of [FIRST, NEXT]) near(sun(r).now, linear(sun(r).spec.color), r);
   now.asked = 0;

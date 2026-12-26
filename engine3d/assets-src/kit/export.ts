@@ -21,6 +21,8 @@ export type AssetReport = {
   budget: AssetDef["budget"];
   materials: Record<string, number>;
   nodes: string[];
+  /** Gemalte Fassungen je Teil, "" ohne Teil darüber. Fehlt, wenn es keine gibt. */
+  palettes?: Record<string, string[]>;
   clips: { name: string; duration: number }[];
 };
 
@@ -55,9 +57,18 @@ function dissolve(o: Object3D, container: Object3D): void {
   o.removeFromParent();
 }
 
+const PALETTE = "palette:";
+const partOf = (o: Object3D): string => { let at = o.parent; while (at && !at.name.startsWith("part:")) at = at.parent; return at?.name ?? ""; };
+function versionsOf(root: Object3D): Record<string, string[]> {
+  const found: Record<string, string[]> = {};
+  root.traverse((o) => { if (o.name.startsWith(PALETTE)) (found[partOf(o)] ??= []).push(o.name.slice(PALETTE.length)); });
+  return Object.fromEntries(Object.entries(found).sort().map(([part, names]) => [part, names.sort()]));
+}
+
+/** Jeder Name nur einmal, eine Fassung `palette:` nur einmal je Teil */
 function checkNames(root: Object3D): string[] {
   const names: string[] = [];
-  root.traverse((o) => { if (o !== root && o.name) names.push(o.name); });
+  root.traverse((o) => { if (o !== root && o.name) names.push(o.name.startsWith(PALETTE) ? `${partOf(o)} ${o.name}`.trim() : o.name); });
   const twice = names.filter((n, i) => names.indexOf(n) !== i);
   if (twice.length) throw new Error(`Knotennamen doppelt: ${[...new Set(twice)].join(", ")}`);
   return names;
@@ -89,9 +100,10 @@ export function measure(def: Pick<AssetDef, "id" | "budget">, root: Object3D, cl
   });
   const names: string[] = [], array = (v: Vector3) => v.toArray().map(round) as [number, number, number];
   root.traverse((o) => { if (o !== root && o.name) names.push(o.name); });
+  const palettes = versionsOf(root);
   return {
     id: def.id, triangles: count, vertices, drawCalls, bytes, size: array(box.getSize(new Vector3())), min: array(box.min), max: array(box.max), budget: def.budget,
-    materials: Object.fromEntries(Object.entries(materials).sort()), nodes: names.sort(), clips: clips.map((c) => ({ name: c.name, duration: round(c.duration) })),
+    materials: Object.fromEntries(Object.entries(materials).sort()), nodes: names.sort(), ...(Object.keys(palettes).length && { palettes }), clips: clips.map((c) => ({ name: c.name, duration: round(c.duration) })),
   };
 }
 

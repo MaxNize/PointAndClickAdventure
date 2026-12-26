@@ -77,6 +77,7 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
   return {
     // Scheitert der Raum mittendrin, darf nichts von ihm stehen bleiben: Figuren- und Türlicht fragten ihn sonst in jedem Bild.
     room: (room) => undoableSteps(function* (later) {
+      later(palette.followPainted(room.group));
       const raw = litRooms().find((r) => r.room === room.id);
       if (!raw) { greet(); return {}; }
       const { group, drives, node, id } = room, file = baked.get(id);
