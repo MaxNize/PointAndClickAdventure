@@ -15,6 +15,7 @@ import { createBookSounds, craftCues, CUES } from "./sounds.ts";
 import { calmTurns, warmBook } from "./warm.ts";
 import { AGAIN, CALM, CLOSE, CLOSED, closing, curlAt, FIRST, INK, OPEN, opening, type Stand } from "./motion.ts";
 import { BOOK_ASSET, originOf, type Origin } from "./origin.ts";
+import { sketch } from "./ink/vessel.ts";
 import { createPages, type Pages } from "./pages.ts";
 import { createPicture, type BookScene } from "./scene.ts";
 import { createSpread, type Spread } from "./spread.ts";
@@ -28,7 +29,7 @@ type Ready = { scene: BookScene; pages: Pages; spread: Spread };
 type Run = { kind: "auf" | "zu" | "still"; t: number; first: boolean; from: Stand };
 
 function createBookStage(game: Game): BookStage {
-  const { ctx } = game, { recipes } = ctx.host.runtime.content, less = matchMedia("(prefers-reduced-motion: reduce)"), models = new Map<string, Object3D | undefined>();
+  const { ctx } = game, { recipes } = ctx.host.runtime.content, less = matchMedia("(prefers-reduced-motion: reduce)"), turn = calmTurns(game), models = new Map<string, Object3D | undefined>();
   const sounds = createBookSounds();
   let ready: Ready | undefined, /** Das offene Fenster, auch wenn es gerade die Doppelseite zeigt */ asked: { dialog: HTMLElement; view: BookView } | undefined, dialog: HTMLElement | undefined, view: BookView | undefined, run: Run | undefined, stand: Stand = CLOSED, origin: Origin | undefined;
   let release: (() => void) | undefined, ink = 0, dirty = false, known = false;
@@ -37,7 +38,7 @@ function createBookStage(game: Game): BookStage {
   const model = (item: string) => {
     if (!models.has(item) && built.includes(item)) {
       models.set(item, undefined);
-      loadGlb(`/${item}.glb`).then(({ root }) => { hideRoomParts(root); models.set(item, root); if (dialog && view) lay(); }, (e: unknown) => console.error(`book.model-failed: ${item} bleibt der gezeichnete Kolben: ${String(e)}`));
+      loadGlb(`/${item}.glb`).then(({ root }) => { hideRoomParts(root); models.set(item, root); if (dialog && view) lay(); else return sketch(root, turn); }, (e: unknown) => console.error(`book.model-failed: ${item} bleibt der gezeichnete Kolben: ${String(e)}`));
     }
     return models.get(item);
   };
@@ -46,7 +47,7 @@ function createBookStage(game: Game): BookStage {
     ctx.pipeline.addOverlay(picture.overlay, { graded: false });
     sounds.ready();
     for (const { def } of recipes.values()) model(def.result);
-    const scene = await warmBook(game, picture, calmTurns(game));
+    const scene = await warmBook(game, picture, turn);
     ready = { scene, pages: createPages(model, () => { dirty = true; }), spread: createSpread(scene.body) };
   };
   // Ohne Rezepte gibt es kein Buch, dann kostet es auch nichts.
@@ -125,6 +126,8 @@ function createBookStage(game: Game): BookStage {
     sounds.update(step);
     if (run) frame(ready, run, step); // `advance` kann das Buch gerade geschlossen haben
   });
+  /** Alle Tinte trocken, kein Blatt mehr in der Luft */
+  const hasten = (pages: Pages, spread: Spread) => { for (const page of pages.writing()) page.written = 2; spread.finish(); };
   /** Das Fenster ist zu klein geworden: Die Doppelseite übernimmt sofort. */
   const yieldTo = (d: HTMLElement) => {
     for (const el of d.querySelectorAll<HTMLElement>("[data-placed]")) { el.style.transform = ""; delete el.dataset.placed; }
@@ -164,9 +167,8 @@ function createBookStage(game: Game): BookStage {
       const opens = run.kind === "auf", { pages, spread } = ready, moving = opens || pages.writing().length > 0;
       // Kam das Buch von selbst, gilt der erste Klick oft noch dem Gespräch davor. Er soll das Aufschlagen nicht verschlucken.
       if (opens && view!.byItself && run.t * 1000 < IMPATIENT_MS) return true;
-      for (const page of pages.writing()) page.written = 2;
+      hasten(pages, spread);
       if (moving) sounds.stop();
-      spread.finish();
       if (opens) settle();
       dirty = true;
       return moving;

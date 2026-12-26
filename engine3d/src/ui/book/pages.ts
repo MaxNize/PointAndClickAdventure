@@ -33,17 +33,23 @@ export function createPages(model: (item: string) => Object3D | undefined, onPap
     page.clock.dispose();
     Object.assign(page, { ink, clock });
   };
+  /** Was der letzte Druck auf „Herstellen“ mit diesem Rezept zu tun hat */
+  const craftOf = (recipe: string | undefined, last: BookView["crafted"], old: Kept | undefined) => {
+    const times = last && last.recipe === recipe ? last.times : 0;
+    return { times, crafted: old !== undefined && times > 0 && times !== old.times, ticked: times > 0 || (old?.ticked ?? false) };
+  };
   return {
     /** Eine aufliegende Seite. Neue Rezepte sind noch nicht geschrieben (`written` 0). `crafted`: Hier ist gerade etwas entstanden. */
     page(el: HTMLElement, unit: number, { pages, crafted: last, fresh }: BookView): { page: Page; crafted: boolean } {
       const number = Number(el.dataset.page), key = `seite-${number}`, info = pages[number - 1]!, { recipe } = info, thing = recipe && model(recipe.result), old = made.get(key);
-      const times = last && last.recipe === recipe?.id ? last.times : 0, crafted = old !== undefined && times > 0 && times !== old.times, ticked = times > 0 || (old?.ticked ?? false);
-      const state = `${JSON.stringify(info)} ${thing ? "modell" : ""} ${ticked} ${unit}`;
-      if (old) old.times = times;
-      if (old && old.state === state && !crafted) return { page: old.page, crafted };
-      const ink = paintPage(readPage(el, unit, thing, { ticked, crafting: crafted }), SHEET);
-      if (old) { rewrite(old.page, ink, crafted); Object.assign(old, { state, ticked }); return { page: old.page, crafted }; }
-      const page = make(key, el, SHEET, ink);
+      const { times, crafted, ticked } = craftOf(recipe?.id, last, old), state = `${JSON.stringify(info)} ${thing ? "modell" : ""} ${ticked} ${unit}`;
+      const paint = () => paintPage(readPage(el, unit, thing, { ticked, crafting: crafted }), SHEET);
+      if (old) {
+        if (old.state !== state || crafted) rewrite(old.page, paint(), crafted);
+        Object.assign(old, { state, ticked, times });
+        return { page: old.page, crafted };
+      }
+      const page = make(key, el, SHEET, paint());
       made.set(key, { page, state, times, ticked });
       if (recipe && fresh.has(recipe.id)) page.written = 0;
       return { page, crafted };

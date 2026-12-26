@@ -11,6 +11,7 @@ import { createBank } from "./bank.ts";
 import { beatOf } from "./beat.ts";
 import { soundBoard, type Note } from "./board.ts";
 import { cueFor, DOOR_OPEN, DOOR_SHUT, doorNames, interactionNames, passed, PICK_UP, planRoom, type Cue, type RoomCues } from "./cues.ts";
+import { nextHall } from "./halls.ts";
 import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
@@ -140,6 +141,14 @@ const sound: Feature = (ctx) => {
       if (r.room.drives.isOn("sounds", cue.key) && cue.def.at!.some((at) => passed(before, now, at))) strike(r, cue, beat.at);
     }
   }
+  /** Was ein Drive gerade angeschaltet hat */
+  function switches(r: RoomState, near: boolean) {
+    for (const cue of r.cues.switched) {
+      const now = r.room.drives.isOn("sounds", cue.key), before = r.on.get(cue.key) ?? now;
+      r.on.set(cue.key, now);
+      if (now && !before && !fresh && near) strike(r, cue);
+    }
+  }
 
   const ear = new Vector3(), look = new Vector3();
   function listen(m: Mixer) {
@@ -164,19 +173,11 @@ const sound: Feature = (ctx) => {
     update() {
       if (mixer) listen(mixer);
       for (const name of soundBoard.ordered()) void bank.want(name);
-      // Höchstens ein Nachhall je Bild, alle fünf zugleich hielten es rund 100 ms an.
-      if (ready) for (const r of rooms.values()) {
-        const clip = !r.hall && r.cues.hall ? bank.get(r.cues.hall.def.sound)?.[0] : undefined;
-        if (clip) { ready.setHall(r.room.id, clip, r.cues.hall!.def.gain); r.hall = true; break; }
-      }
+      if (ready) nextHall(rooms.values(), ready, bank);
       for (const r of rooms.values()) {
-        const heard = hearing.of(r.room.id), { drives } = r.room;
+        const heard = hearing.of(r.room.id);
         beats(r);
-        for (const cue of r.cues.switched) {
-          const now = drives.isOn("sounds", cue.key), before = r.on.get(cue.key) ?? now;
-          r.on.set(cue.key, now);
-          if (now && !before && !fresh && (heard === "open" || heard === "door")) strike(r, cue);
-        }
+        switches(r, heard === "open" || heard === "door");
         if (!mixer) continue;
         mixer.setHearing(r.room.id, heard, hearing.seconds);
         loops(r, heard);

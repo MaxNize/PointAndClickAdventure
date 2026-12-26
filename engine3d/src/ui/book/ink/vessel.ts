@@ -2,6 +2,7 @@
 // im Schatten und, wenn welche da ist, die Flüssigkeit. So braucht kein Rezept eine eigene Zeichnung (NF-W-01). Gerechnet wird ohne
 // Grafikkarte in einem kleinen Raster, deshalb ist das Bild überall gleich.
 import { Box3, Matrix4, Vector3, type Mesh, type Object3D } from "three/webgpu";
+import { BOXES } from "@engine/render/RecipeBook/layout.ts";
 import { byHand, type Loose, type P } from "./marks.ts";
 import { outlines } from "./outlines.ts";
 
@@ -95,11 +96,17 @@ export function drawVessel(root: Object3D, frame: Frame, { ink, paper, fill }: V
   return [...fills(whole.slice(0, 1), paper, 13), ...rise(fills(liquid.slice(0, 1), fill)), ...lines(whole.slice(0, 3), 5.4), ...rise(lines(liquid.slice(0, 2), 3)), ...(full ? rise(sparkle(picture, { ink, paper, fill })) : []), ...lines(solid.slice(0, 8), 2.8), ...hatching(picture, ink)];
 }
 
-/** Fertige Zeichnungen je Modell: Beim Herstellen soll das Bild nicht auf das Raster warten. */
-const drawn = new WeakMap<Object3D, Map<string, readonly Loose[]>>();
-export function vesselOf(root: Object3D, frame: Frame, ink: VesselInk, full: boolean): readonly Loose[] {
-  const known = drawn.get(root) ?? new Map<string, readonly Loose[]>(), key = JSON.stringify([frame, ink, full]);
+/** Rahmen der Doppelseite, die Tischkante liegt wie dort (RecipeBook/Vessel.tsx) */
+const PICTURE: Frame = { w: BOXES.picture.w, h: BOXES.picture.h, table: 262 };
+/** Fertige Zeichnungen je Modell, mit Namen statt Farben: Das Raster kostet rund 100 ms, darauf soll beim Aufschlagen und Herstellen niemand warten. */
+const drawn = new WeakMap<Object3D, Partial<Record<"full" | "empty", readonly Loose[]>>>();
+export function vesselOf(root: Object3D, inks: VesselInk, full: boolean): Loose[] {
+  const known = drawn.get(root) ?? {};
   drawn.set(root, known);
-  if (!known.has(key)) known.set(key, drawVessel(root, frame, ink, full));
-  return known.get(key)!;
+  const list = (known[full ? "full" : "empty"] ??= drawVessel(root, PICTURE, { ink: "ink", paper: "paper", fill: "fill" }, full));
+  return list.map((m) => ({ ...m, color: inks[m.color as keyof VesselInk] }) as Loose);
+}
+/** Zeichnet beides vor, in ruhigen Augenblicken (ui/book/warm.ts). */
+export async function sketch(root: Object3D, turn: () => Promise<void>): Promise<void> {
+  for (const full of [false, true]) { await turn(); vesselOf(root, { ink: "", paper: "", fill: "" }, full); }
 }

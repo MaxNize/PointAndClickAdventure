@@ -76,9 +76,9 @@ function picture(svg: SVGSVGElement, reader: Reader, model: Object3D | undefined
   const all = [...svg.querySelectorAll<SVGGraphicsElement>("path:not(clipPath *), rect")], is = (name: string) => (el: Element) => el.classList.contains(`recipe-picture__${name}`), outer = all.filter((el) => el.parentElement === svg.querySelector("g"));
   const frame = outer.filter((el) => is("frame")(el) || is("inner")(el)), back = outer.filter((el) => ["ground", "cut", "line", "shadow"].some((n) => is(n)(el))), full = svg.dataset.full !== undefined;
   const flask = () => all.flatMap((el) => (["halo", "glass", "outline"].some((n) => is(n)(el)) ? shapes([el], reader) : full && is("fill")(el) ? shapes([el], reader).map((m): Loose => ({ ...m, rise: true })) : []));
-  const [x, y] = reader.at(svg.getBoundingClientRect().left, svg.getBoundingClientRect().top), box = svg.viewBox.baseVal, shift = ([a, b]: P): P => [a + x, b + y];
+  const [x, y] = reader.at(svg.getBoundingClientRect().left, svg.getBoundingClientRect().top), shift = ([a, b]: P): P => [a + x, b + y];
   const color = (name: string) => getComputedStyle(all.find(is(name))!).fill;
-  const vessel = model && vesselOf(model, { w: box.width, h: box.height, table: 262 }, { ink: vars.color, paper: color("glass"), fill: color("fill") }, full).map((m) => ({ ...m, points: (m as unknown as { points: P[] }).points.map(shift) }) as Loose);
+  const vessel = model && vesselOf(model, { ink: vars.color, paper: color("glass"), fill: color("fill") }, full).map((m) => ({ ...m, points: (m as unknown as { points: P[] }).points.map(shift) }) as Loose);
   return [...shapes(back, reader), ...(vessel ?? flask()), ...shapes(frame, reader)];
 }
 
