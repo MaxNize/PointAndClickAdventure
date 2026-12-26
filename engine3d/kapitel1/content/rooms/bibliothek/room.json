@@ -9,7 +9,7 @@
   "depth": { "far": { "y": 150, "scale": 1 }, "near": { "y": 1180, "scale": 1 } },
   "spawns": {
     "von-lehrgang": { "x": 620, "y": 250, "facing": "right" },
-    "von-magazin": { "x": 1840, "y": 240, "facing": "left" }
+    "von-magazin": { "x": 1640, "y": 250, "facing": "left" }
   },
   "onEnter": [
     {
