@@ -9,5 +9,5 @@ import { DeviceLost } from "./DeviceLost.tsx";
 export function mountDeviceLost(): void {
   const notice = document.createElement("div");
   document.body.append(notice);
-  createRoot(notice).render(<StrictMode><DeviceLost loss={deviceLoss} /></StrictMode>);
+  createRoot(notice).render(<StrictMode><DeviceLost loss={deviceLoss} after="" /></StrictMode>);
 }
