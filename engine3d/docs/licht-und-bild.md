@@ -12,7 +12,7 @@ npm run licht -- werkstatt --entwurf    # zum Einregeln, rund eine Minute, mit e
 
 `npm run licht` rechnet die Räume aller Spiele, die in `lights.json` ein `look` haben, auch die des Hauptspiels.
 
-Der Rechenschritt läuft in Node auf allen Kernen (`--kerne 8` begrenzt), ohne Browser und Grafik. Ergebnis: `assets-out/licht/<raum>.{json,bin}`, zusammen rund 42 MB. Sie gehören ins Git, die Zahlen (`.bin`) in Git LFS: Wer etwas ändert, wovon das Licht abhängt, committet das neue Licht mit.
+Der Rechenschritt läuft in Node auf allen Kernen (`--kerne 8` begrenzt), ohne Browser und Grafik. Ergebnis: `assets-out/licht/<raum>.{json,bin}`, je Raum bis rund 16 MB. Sie gehören ins Git, die Zahlen (`.bin`) in Git LFS: Wer etwas ändert, wovon das Licht abhängt, committet das neue Licht mit.
 
 **Neu backen** nach `npm run assets` und nach jeder Änderung an Lampen oder an der Lage von Assets. Wurde eine GLB neu gebaut, nimmt nur dieses Asset die Messpunkte, die Konsole nennt es (`bake.stale`). Im Kopf der Datei steht ein Fingerabdruck von Lampen, Lagen, GLB und Rechenschritt (`tools/licht/key.mjs`). `look.picture` zählt nicht dazu: Belichtung, Leuchten und Vignette ändern sich ohne neues Backen. Stimmt er, überspringt `npm run licht` den Raum (`--neu` rechnet trotzdem), sonst ist `npm run check -- licht` rot (`light.stale`, ohne Datei `light.missing`). Auch ein Entwurf ist dort ein Fehler (`light.draft`). Eine Lichtdatei älterer Fassung wird abgelehnt (`light.load-failed`), der Raum hat dann sein altes Licht.
 
