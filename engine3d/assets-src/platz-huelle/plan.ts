@@ -1,0 +1,23 @@
+// Maße des Platzes am Incendium, raumlokal in Metern: x nach rechts, z 0 an der Brüstung, nach vorn zur Ringmauer, dahinter Mulde und Stein.
+import type { V3 } from "../kit/solid.ts";
+
+/** Breite der Fläche, Mitte, Ringmauer im Rücken der Klasse */
+export const WIDTH = 40, MID = 20, RING_Z = 15;
+/** Brüstung: von, bis, Vorderkante, Tiefe, Höhe */
+export const RAIL = { from: 15.6, to: 27.2, z: 0.62, deep: 0.5, tall: 0.78 } as const;
+/**
+ * Der Stein. Sein Fuß liegt 25 m vor der Klasse (z 2). Der Umriss ist so breit und hoch wie der Stein des Vorplatzes, in die Tiefe ist er
+ * flacher, denn die Kamera sieht nur 60 m weit. Die Mitte liegt über dem Boden: Er wölbt sich über die Mulde, und oben endet er erst weit über dem Bild.
+ */
+export const STONE = { at: [MID, 13, -36.8] as V3, half: [61.6, 53, 14] as V3 } as const;
+/** Bogen links neben der Brüstung: der Weg zurück zur Akademie. Mitte und halbe Breite */
+export const EXIT = { x: 12.6, z: 0.5, half: 1.05, side: 1.5, tall: 3.9 } as const;
+/** Feuerschalen mit je einer Wache, links nah, links fern, rechts nah, rechts fern */
+export const POSTS: readonly { fire: V3; guard: V3 }[] = [
+  { fire: [15.05, 0, 0.1], guard: [14.5, 0, 0.8] }, { fire: [7.4, 0, -13.6], guard: [8.4, 0, -13.2] },
+  { fire: [27.8, 0, -0.9], guard: [28.8, 0, -0.5] }, { fire: [32.6, 0, -13.6], guard: [31.6, 0, -13.2] },
+];
+/** Wo der Atem der Frierenden steht: Mund von Fides, Audacia, Regina, Honor und Gutta. Vita hat keinen. */
+export const BREATH = { fides: [16, 1.42, 1.72], audacia: [17.4, 1.42, 1.72], regina: [21, 1.38, 1.72], honor: [22.4, 1.42, 1.72], gutta: [24.6, 1.6, 2.35] } as const satisfies Record<string, V3>;
+export const clamp = (t: number, a = 0, b = 1) => Math.min(b, Math.max(a, t));
+export const smooth = (a: number, b: number, t: number) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };

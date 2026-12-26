@@ -1,21 +1,91 @@
 {
   "schemaVersion": 1,
   "steps": [
-    { "do": "interact", "target": "hotspot-bank", "verb": "look" },
-    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
-    { "do": "interact", "target": "audacia-ferrum-neue-freundin", "verb": "talk" },
-    { "do": "choose", "option": "sagen" },
-    { "do": "choose", "option": "weiter" },
-    { "do": "interact", "target": "hotspot-platz", "verb": "use" },
-    { "do": "interact", "target": "hotspot-laeden", "verb": "use" },
-    { "do": "interact", "target": "hotspot-leuchtstein", "verb": "look" },
-    { "do": "interact", "target": "hotspot-laeden", "verb": "use" },
-    { "do": "exit", "target": "hotspot-tuer-gang" }
+    {
+      "do": "interact",
+      "target": "hotspot-bank",
+      "verb": "look"
+    },
+    {
+      "do": "exit",
+      "target": "hotspot-tuer-lehrsaal"
+    },
+    {
+      "do": "interact",
+      "target": "audacia-ferrum-neue-freundin",
+      "verb": "talk"
+    },
+    {
+      "do": "choose",
+      "option": "sagen"
+    },
+    {
+      "do": "choose",
+      "option": "weiter"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-platz",
+      "verb": "use"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-laeden",
+      "verb": "use"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-leuchtstein",
+      "verb": "look"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-laeden",
+      "verb": "use"
+    },
+    {
+      "do": "exit",
+      "target": "hotspot-tuer-gang"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-incendium",
+      "verb": "look"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-bruestung",
+      "verb": "use"
+    },
+    {
+      "do": "choose",
+      "option": "schlimm"
+    },
+    {
+      "do": "choose",
+      "option": "mich"
+    },
+    {
+      "do": "exit",
+      "target": "hotspot-bogengang"
+    }
   ],
   "expect": {
-    "flags": ["vorlesung.kennengelernt", "vorlesung.vorbei", "zeit.s1w1-techniken"],
-    "without": ["zeit.s1w1", "lehrsaal.laden-1", "lehrsaal.laden-2", "lehrsaal.laden-3"],
-    "items": ["splitter"],
+    "flags": [
+      "vorlesung.kennengelernt",
+      "vorlesung.vorbei",
+      "zeit.s1w1-techniken",
+      "gebet.gesprochen"
+    ],
+    "without": [
+      "zeit.s1w1",
+      "lehrsaal.laden-1",
+      "lehrsaal.laden-2",
+      "lehrsaal.laden-3"
+    ],
+    "items": [
+      "splitter"
+    ],
     "ended": false
   }
 }

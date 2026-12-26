@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "platz-ankunft",
+  "steps": [
+    {
+      "type": "wait",
+      "ms": 2600
+    },
+    {
+      "type": "say",
+      "text": "Der Bauer fand das Feuer, das Feuer fand sein Feld.",
+      "speaker": "kind-am-incendium"
+    },
+    {
+      "type": "wait",
+      "ms": 500
+    },
+    {
+      "type": "say",
+      "text": "Er bat um eine Ernte und bekam die ganze Welt.",
+      "speaker": "kind-am-incendium"
+    },
+    {
+      "type": "wait",
+      "ms": 4600
+    },
+    {
+      "type": "say",
+      "text": "Das Incendium. Ihr dürft staunen. Mich habt ihr ja schon gesehen.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    {
+      "type": "wait",
+      "ms": 400
+    }
+  ]
+}

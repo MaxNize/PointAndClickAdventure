@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "platz",
+    "player": {
+      "x": 3840,
+      "y": 1000,
+      "facing": "back"
+    },
+    "flags": [
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "zeit.s1w1",
+      "platz.betreten"
+    ],
+    "inventory": [
+      {
+        "item": "splitter",
+        "count": 1
+      }
+    ]
+  },
+  "steps": [
+    {
+      "do": "interact",
+      "target": "kind-am-incendium",
+      "verb": "talk"
+    },
+    {
+      "do": "interact",
+      "target": "cognitio-gutta-professor",
+      "verb": "talk"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-wache",
+      "verb": "talk"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-bruestung",
+      "verb": "use"
+    },
+    {
+      "do": "choose",
+      "option": "schlimm"
+    },
+    {
+      "do": "choose",
+      "option": "mich"
+    },
+    {
+      "do": "interact",
+      "target": "regina-aurum-zimmerpartnerin",
+      "verb": "talk"
+    },
+    {
+      "do": "exit",
+      "target": "hotspot-bogengang"
+    }
+  ],
+  "expect": {
+    "flags": [
+      "gebet.gesprochen",
+      "zeit.s1w1-techniken"
+    ],
+    "without": [
+      "zeit.s1w1"
+    ],
+    "items": [
+      "splitter"
+    ],
+    "ended": false
+  }
+}

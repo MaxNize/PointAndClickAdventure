@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "gebet-gutta",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Du hast nicht gefroren? Interessant. Sehr interessant."
+        }
+      ],
+      "options": [
+        {
+          "id": "schlimm",
+          "text": "Ist das schlimm, Professor?",
+          "next": "foerderung"
+        }
+      ]
+    },
+    "foerderung": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Im Gegenteil. Eine Förderung! So etwas bekommen nur Talente."
+        }
+      ],
+      "effects": [
+        {
+          "type": "addItem",
+          "item": "splitter"
+        },
+        {
+          "type": "setFlag",
+          "flag": "gebet.gesprochen"
+        }
+      ],
+      "options": [
+        {
+          "id": "mich",
+          "text": "Für mich?",
+          "next": "ende"
+        }
+      ]
+    },
+    "ende": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Für dich. Ich habe es mir notiert."
+        }
+      ]
+    }
+  }
+}

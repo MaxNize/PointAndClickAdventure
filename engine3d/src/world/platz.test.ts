@@ -1,0 +1,59 @@
+// Der Platz am Incendium aus Kapitel 1: jedes Ziel ist aus der Standardkamera zu treffen, der Stein füllt das Bild bis zum oberen Rand,
+// und beim Gebet bekommt jeder eine Atemwolke, nur Vita nicht.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { Vector3 } from "three/webgpu";
+import { BREATH, STONE } from "../../assets-src/platz-huelle/plan.ts";
+import { talksOf } from "../features/director/dialogShots.ts";
+import { badShot, blockedFloor, content, crowded, leavesPicture, play, roomOf, speakersOf, targetsOf, worlds } from "./kapitel1Stage.ts";
+import { standardGoal } from "./viewCamera.ts";
+
+const ROOM = "platz", BEFORE = ["platz.betreten", "zeit.s1w1"], AFTER = [...BEFORE, "gebet.vorbei", "gebet.gesprochen"], U = 200;
+
+test("FA-E-40: Auf dem Platz trifft ein Klick aus der Standardkamera jedes Ziel und jede Figur, Wege und Kameras sind frei", (t) => {
+  const game = play(t);
+  for (const [flags, many] of [[BEFORE, 5 + 6], [AFTER, 5 + 5]] as const) {
+    game.enter(ROOM, flags);
+    game.look(standardGoal(game.stage.active.frame, game.stage.active.view));
+    const targets = targetsOf(ROOM, game.state);
+    assert.equal(targets.length, many);
+    assert.deepEqual(targets.flatMap((h) => { const hit = game.aim(h); return hit === h ? [] : [`${h}: ${hit}`]; }), []);
+  }
+  assert.deepEqual([...blockedFloor(ROOM), ...leavesPicture(game, ROOM, "aus-dem-tor"), ...crowded(game, ROOM)], []);
+});
+
+test("FA-E-37: Im Gespräch mit Gutta sind beide Gesichter frei zu sehen", (t) => {
+  const game = play(t);
+  game.enter(ROOM, AFTER);
+  const talks = talksOf(roomOf(ROOM));
+  assert.deepEqual([...new Set(talks.map((k) => k.dialog))], ["gebet-gutta"]);
+  assert.deepEqual([...new Set(talks.flatMap((k) => speakersOf(k.dialog).flatMap((s) => badShot(game, ROOM, k, s))))], []);
+});
+
+/** Blick von `eye` in Richtung `to`: trifft er die Wölbung des Steins, und nach wie viel Metern? */
+function reach(eye: Vector3, to: Vector3): number | undefined {
+  const [hx, hy, hz] = STONE.half, scale = new Vector3(1 / hx, 1 / hy, 1 / hz), o = eye.clone().sub(new Vector3(...STONE.at)).multiply(scale), d = to.clone().normalize().multiply(scale);
+  const a = d.dot(d), b = o.dot(d), c = o.dot(o) - 1, root = b * b - a * c;
+  return root < 0 ? undefined : (-b - Math.sqrt(root)) / a;
+}
+test("FA-E-40: Der Stein steht 25 m vor der Klasse und füllt den oberen Bildrand in jeder Ansicht zu ihm hin, näher als die 60 m Sicht der Kamera", () => {
+  const { cameras } = worlds.get(ROOM)!, shots = (JSON.parse(JSON.stringify(worlds.get(ROOM)!.scenes?.["platz-ankunft"]?.shots ?? [])) as { path: { position: number[]; target: number[]; fov: number }[] }[]).flatMap((s) => s.path);
+  assert.ok(shots.length >= 4, "ohne die Fahrt der Ankunft prüft der Test nichts");
+  const foot = reach(new Vector3(20, 0, 2), new Vector3(0, 0, -1))!;
+  assert.ok(Math.abs(foot - 25) < 1, `${foot.toFixed(1)} m`);
+  for (const [name, { position, target, fov }] of [["standard", cameras.standard!], ["einfahrt", cameras.einfahrt!], ...shots.map((s, i) => [`Ankunft ${i}`, s] as const)] as const) {
+    const eye = new Vector3(...(position as [number, number, number])), ahead = new Vector3(...(target as [number, number, number])).sub(eye).normalize(), right = ahead.clone().cross(new Vector3(0, 1, 0)).normalize(), up = right.clone().cross(ahead), k = Math.tan((fov! * Math.PI) / 360);
+    for (const x of [-1, -0.5, 0, 0.5, 1]) {
+      const far = reach(eye, ahead.clone().addScaledVector(up, k).addScaledVector(right, k * (16 / 9) * x));
+      assert.ok(far !== undefined && far * 1 < 60, `${name} bei ${x}: ${far?.toFixed(1) ?? "über den Rand hinaus"}`);
+    }
+  }
+});
+
+test("FA-E-41: Beim Gebet stehen Atemwolken genau vor den Mündern der fünf anderen, vor Vita keine", () => {
+  const steps = JSON.stringify(content.cutscenes.get("gebet")), places = new Map(roomOf(ROOM).characters!.map((c) => [c.character, c])), where: Record<keyof typeof BREATH, string> = { fides: "fides-stannum-neuer-freund", audacia: "audacia-ferrum-neue-freundin", regina: "regina-aurum-zimmerpartnerin", honor: "honor-plumbum-mitschueler", gutta: "cognitio-gutta-professor" };
+  for (const n of [1, 2, 3, 4]) assert.ok(steps.includes(`"gebet.atem-${n}"`));
+  for (const [who, [x, , z]] of Object.entries(BREATH)) { const c = places.get(where[who as keyof typeof BREATH])!; assert.ok(Math.hypot(c.x / U - x, c.y / U - z) < 0.5, who); }
+  const stand = content.cutscenes.get("gebet")!.steps.find((s) => s.type === "walkTo") as { x: number; y: number };
+  assert.ok(Object.values(BREATH).every(([x, , z]) => Math.hypot(stand.x / U - x, stand.y / U - z) > 1), "eine Wolke steht vor Vita");
+});

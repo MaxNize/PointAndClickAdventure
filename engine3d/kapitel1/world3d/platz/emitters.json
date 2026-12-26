@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "feuer-1": {
+      "effect": "flame",
+      "node": "emit:feuer-1",
+      "rate": 0.6
+    },
+    "feuer-2": {
+      "effect": "flame",
+      "node": "emit:feuer-2",
+      "rate": 0.6
+    },
+    "feuer-3": {
+      "effect": "flame",
+      "node": "emit:feuer-3",
+      "rate": 0.6
+    },
+    "feuer-4": {
+      "effect": "flame",
+      "node": "emit:feuer-4",
+      "rate": 0.6
+    },
+    "funken-1": {
+      "effect": "embers",
+      "node": "emit:funken-1",
+      "rate": 5
+    },
+    "funken-2": {
+      "effect": "embers",
+      "node": "emit:funken-2",
+      "rate": 5
+    },
+    "funken-3": {
+      "effect": "embers",
+      "node": "emit:funken-3",
+      "rate": 5
+    },
+    "atem-fides": {
+      "effect": "steam",
+      "node": "emit:atem-fides",
+      "rate": 0.8
+    },
+    "atem-audacia": {
+      "effect": "steam",
+      "node": "emit:atem-audacia",
+      "rate": 0.8
+    },
+    "atem-regina": {
+      "effect": "steam",
+      "node": "emit:atem-regina",
+      "rate": 0.8
+    },
+    "atem-honor": {
+      "effect": "steam",
+      "node": "emit:atem-honor",
+      "rate": 0.8
+    },
+    "atem-gutta": {
+      "effect": "steam",
+      "node": "emit:atem-gutta",
+      "rate": 0.8
+    }
+  },
+  "signals": {
+    "atem-1": {
+      "when": {
+        "flag": "gebet.atem-1"
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "atem-honor"
+        }
+      ]
+    },
+    "atem-2": {
+      "when": {
+        "flag": "gebet.atem-2"
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "atem-fides"
+        }
+      ]
+    },
+    "atem-3": {
+      "when": {
+        "flag": "gebet.atem-3"
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "atem-audacia"
+        }
+      ]
+    },
+    "atem-4": {
+      "when": {
+        "flag": "gebet.atem-4"
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "atem-regina"
+        },
+        {
+          "do": "emit",
+          "emitter": "atem-gutta"
+        }
+      ]
+    }
+  }
+}

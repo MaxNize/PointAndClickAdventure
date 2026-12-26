@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "platz-ankunft": {
+      "on": "cutscene",
+      "ui": false,
+      "look": {
+        "exposure": [
+          [
+            0,
+            0
+          ],
+          [
+            2.4,
+            0.75
+          ],
+          [
+            10,
+            1
+          ]
+        ]
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                20,
+                1.6,
+                21.6
+              ],
+              "target": [
+                20,
+                1.1,
+                12
+              ],
+              "fov": 40
+            },
+            {
+              "t": 6.5,
+              "position": [
+                20,
+                1.6,
+                16.6
+              ],
+              "target": [
+                20,
+                1.5,
+                4
+              ],
+              "fov": 42
+            },
+            {
+              "t": 12,
+              "position": [
+                20,
+                1.5,
+                12.4
+              ],
+              "target": [
+                19,
+                4.4,
+                -2
+              ],
+              "fov": 40
+            },
+            {
+              "t": 17.5,
+              "position": [
+                20,
+                1.35,
+                11.6
+              ],
+              "target": [
+                18.4,
+                6,
+                -6
+              ],
+              "fov": 36
+            }
+          ]
+        }
+      ]
+    },
+    "gebet": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "beginnt": {
+          "when": {
+            "flag": "gebet.beginnt"
+          }
+        },
+        "vorbei": {
+          "when": {
+            "flag": "gebet.vorbei"
+          }
+        }
+      },
+      "shots": [
+        {
+          "mark": "beginnt",
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                23.6,
+                1.5,
+                -1.9
+              ],
+              "target": [
+                22.6,
+                1.42,
+                2
+              ],
+              "fov": 32
+            },
+            {
+              "t": 4.5,
+              "position": [
+                23.4,
+                1.5,
+                -1.9
+              ],
+              "target": [
+                22.2,
+                1.42,
+                2
+              ],
+              "fov": 32
+            },
+            {
+              "t": 11,
+              "position": [
+                18.4,
+                1.5,
+                -1.9
+              ],
+              "target": [
+                17.2,
+                1.42,
+                2
+              ],
+              "fov": 32
+            },
+            {
+              "t": 15.5,
+              "position": [
+                20.2,
+                1.5,
+                -1.4
+              ],
+              "target": [
+                19.6,
+                1.4,
+                2
+              ],
+              "fov": 30
+            },
+            {
+              "t": 21,
+              "position": [
+                20.2,
+                1.5,
+                -1.1
+              ],
+              "target": [
+                19.7,
+                1.4,
+                2
+              ],
+              "fov": 30
+            }
+          ]
+        },
+        {
+          "mark": "vorbei",
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                26.6,
+                1.5,
+                6.6
+              ],
+              "target": [
+                23.6,
+                1.4,
+                2.8
+              ],
+              "fov": 36
+            },
+            {
+              "t": 8,
+              "position": [
+                26.3,
+                1.5,
+                6
+              ],
+              "target": [
+                23.9,
+                1.4,
+                2.8
+              ],
+              "fov": 36
+            }
+          ]
+        }
+      ],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "regina-aurum-zimmerpartnerin",
+          "mark": "beginnt",
+          "points": [
+            [
+              21,
+              2
+            ]
+          ],
+          "turn": [
+            [
+              0,
+              0
+            ],
+            [
+              16.6,
+              0
+            ],
+            [
+              18,
+              48
+            ]
+          ],
+          "speed": 1,
+          "go": [
+            [
+              0,
+              0.1
+            ]
+          ]
+        }
+      ],
+      "back": 0
+    }
+  },
+  "gives": {
+    "splitter": {
+      "asset": "splitter",
+      "from": "cognitio-gutta-professor",
+      "to": "player",
+      "hands": [
+        "rechts",
+        "links"
+      ],
+      "held": {
+        "flag": "gebet.vorbei"
+      },
+      "given": {
+        "flag": "gebet.gesprochen"
+      },
+      "stowed": 4
+    }
+  }
+}

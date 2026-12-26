@@ -2,35 +2,156 @@
   "schemaVersion": 1,
   "id": "lehrgang",
   "name": "Lehrgang",
-  "walkable": { "outer": [[70, 140], [1290, 140], [1290, 560], [70, 560]] },
-  "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 560, "scale": 1 } },
+  "walkable": {
+    "outer": [
+      [
+        70,
+        140
+      ],
+      [
+        1290,
+        140
+      ],
+      [
+        1290,
+        560
+      ],
+      [
+        70,
+        560
+      ]
+    ]
+  },
+  "depth": {
+    "far": {
+      "y": 140,
+      "scale": 1
+    },
+    "near": {
+      "y": 560,
+      "scale": 1
+    }
+  },
   "spawns": {
-    "start": { "x": 860, "y": 330, "facing": "left" },
-    "von-lehrsaal": { "x": 760, "y": 230, "facing": "right" },
-    "von-professorenzimmer": { "x": 980, "y": 200, "facing": "front" }
+    "start": {
+      "x": 860,
+      "y": 330,
+      "facing": "left"
+    },
+    "von-lehrsaal": {
+      "x": 760,
+      "y": 230,
+      "facing": "right"
+    },
+    "von-professorenzimmer": {
+      "x": 980,
+      "y": 200,
+      "facing": "front"
+    },
+    "von-platz": {
+      "x": 1000,
+      "y": 300,
+      "facing": "left"
+    }
   },
   "onEnter": [
     {
       "type": "if",
-      "cond": { "not": { "flag": "lehrgang.betreten" } },
+      "cond": {
+        "not": {
+          "flag": "lehrgang.betreten"
+        }
+      },
       "then": [
-        { "type": "setFlag", "flag": "lehrgang.betreten" },
-        { "type": "setFlag", "flag": "zeit.s1w1" },
-        { "type": "setFlag", "flag": "rezeptbuch.erhalten" },
-        { "type": "addItem", "item": "splitter" },
-        { "type": "startCutscene", "cutscene": "kapitel1-beginn" }
+        {
+          "type": "setFlag",
+          "flag": "lehrgang.betreten"
+        },
+        {
+          "type": "setFlag",
+          "flag": "zeit.s1w1"
+        },
+        {
+          "type": "setFlag",
+          "flag": "rezeptbuch.erhalten"
+        },
+        {
+          "type": "addItem",
+          "item": "splitter"
+        },
+        {
+          "type": "startCutscene",
+          "cutscene": "kapitel1-beginn"
+        }
       ],
       "else": [
         {
           "type": "if",
-          "cond": { "all": [{ "flag": "vorlesung.vorbei" }, { "flag": "zeit.s1w1" }] },
+          "cond": {
+            "all": [
+              {
+                "flag": "vorlesung.vorbei"
+              },
+              {
+                "flag": "zeit.s1w1"
+              }
+            ]
+          },
           "then": [
-            { "type": "clearFlag", "flag": "zeit.s1w1" },
-            { "type": "setFlag", "flag": "zeit.s1w1-techniken" },
-            { "type": "wait", "ms": 900 },
-            { "type": "walkTo", "x": 850, "y": 330 },
-            { "type": "face", "facing": "right" },
-            { "type": "startDialog", "dialog": "techniken-fehlt" }
+            {
+              "type": "if",
+              "cond": {
+                "flag": "gebet.gesprochen"
+              },
+              "then": [
+                {
+                  "type": "clearFlag",
+                  "flag": "zeit.s1w1"
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "zeit.s1w1-techniken"
+                },
+                {
+                  "type": "wait",
+                  "ms": 900
+                },
+                {
+                  "type": "walkTo",
+                  "x": 850,
+                  "y": 330
+                },
+                {
+                  "type": "face",
+                  "facing": "right"
+                },
+                {
+                  "type": "startDialog",
+                  "dialog": "techniken-fehlt"
+                }
+              ],
+              "else": [
+                {
+                  "type": "wait",
+                  "ms": 700
+                },
+                {
+                  "type": "say",
+                  "text": "Religion! Wer sitzen will, war hier falsch. Wir gehen zum Incendium.",
+                  "speaker": "cognitio-gutta-professor"
+                },
+                {
+                  "type": "say",
+                  "text": "Mäntel zu. Wer friert, hat nicht zugehört.",
+                  "speaker": "cognitio-gutta-professor"
+                },
+                {
+                  "type": "changeRoom",
+                  "room": "platz",
+                  "spawn": "aus-dem-tor"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -39,45 +160,157 @@
   "hotspots": {
     "hotspot-tuer-lehrsaal": {
       "name": "Tür zum Lehrsaal",
-      "walkTo": { "x": 150, "y": 200 },
+      "walkTo": {
+        "x": 150,
+        "y": 200
+      },
       "facing": "left",
-      "verbs": { "look": [{ "type": "say", "text": "Der Lehrsaal. Dahinter riecht es nach Kohle und nassem Stein." }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Der Lehrsaal. Dahinter riecht es nach Kohle und nassem Stein."
+          }
+        ]
+      },
       "exit": {
         "room": "lehrsaal",
         "spawn": "von-lehrgang",
-        "if": { "any": [{ "not": { "flag": "zeit.s1w1-techniken" } }, { "flag": "k1.r01.geloest" }] },
-        "else": [{ "type": "say", "text": "Da ist jetzt keiner. Der Professor fehlt ja." }]
+        "if": {
+          "any": [
+            {
+              "not": {
+                "flag": "zeit.s1w1-techniken"
+              }
+            },
+            {
+              "flag": "k1.r01.geloest"
+            }
+          ]
+        },
+        "else": [
+          {
+            "type": "say",
+            "text": "Da ist jetzt keiner. Der Professor fehlt ja."
+          }
+        ]
       }
     },
     "hotspot-bank": {
       "name": "Bank",
-      "walkTo": { "x": 520, "y": 170 },
+      "walkTo": {
+        "x": 520,
+        "y": 170
+      },
       "facing": "back",
-      "verbs": { "look": [{ "type": "say", "text": "Eine Bank für alle, die zu früh kommen." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Eine Bank für alle, die zu früh kommen."
+          }
+        ]
+      }
     },
     "hotspot-tuer-professorenzimmer": {
       "name": "Tür zum Professorenzimmer",
-      "walkTo": { "x": 980, "y": 170 },
+      "walkTo": {
+        "x": 980,
+        "y": 170
+      },
       "facing": "back",
-      "verbs": { "look": [{ "type": "say", "text": "Auf dem Schild steht „Creare Creta“. Es ist angeklebt." }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Auf dem Schild steht „Creare Creta“. Es ist angeklebt."
+          }
+        ]
+      },
       "exit": {
         "room": "professorenzimmer",
         "spawn": "von-lehrgang",
-        "if": { "flag": "zeit.s1w1-techniken" },
-        "else": [{ "type": "say", "text": "Da habe ich jetzt nichts zu suchen." }]
+        "if": {
+          "flag": "zeit.s1w1-techniken"
+        },
+        "else": [
+          {
+            "type": "say",
+            "text": "Da habe ich jetzt nichts zu suchen."
+          }
+        ]
       }
     }
   },
   "characters": [
     {
+      "character": "cognitio-gutta-professor",
+      "x": 1080,
+      "y": 300,
+      "facing": "left",
+      "walkTo": {
+        "x": 850,
+        "y": 330
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "vorlesung.vorbei"
+          },
+          {
+            "flag": "zeit.s1w1"
+          },
+          {
+            "not": {
+              "flag": "gebet.gesprochen"
+            }
+          }
+        ]
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Professor Gutta. Er wartet nicht gern."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Zum Incendium. Mir nach.",
+            "speaker": "cognitio-gutta-professor"
+          }
+        ]
+      }
+    },
+    {
       "character": "audacia-ferrum-neue-freundin",
       "x": 1090,
       "y": 530,
       "facing": "left",
-      "walkTo": { "x": 850, "y": 330 },
-      "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
+      "walkTo": {
+        "x": 850,
+        "y": 330
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "zeit.s1w1-techniken"
+          },
+          {
+            "not": {
+              "flag": "k1.r01.geloest"
+            }
+          }
+        ]
+      },
       "verbs": {
-        "look": [{ "type": "say", "text": "Eisen. Sie steht so, dass sie als Erste durch die Tür käme." }],
+        "look": [
+          {
+            "type": "say",
+            "text": "Eisen. Sie steht so, dass sie als Erste durch die Tür käme."
+          }
+        ],
         "talk": [
           {
             "type": "say",
@@ -92,10 +325,29 @@
       "x": 1205,
       "y": 440,
       "facing": "left",
-      "walkTo": { "x": 850, "y": 330 },
-      "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
+      "walkTo": {
+        "x": 850,
+        "y": 330
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "zeit.s1w1-techniken"
+          },
+          {
+            "not": {
+              "flag": "k1.r01.geloest"
+            }
+          }
+        ]
+      },
       "verbs": {
-        "look": [{ "type": "say", "text": "Er übt schon, wie er es erzählt." }],
+        "look": [
+          {
+            "type": "say",
+            "text": "Er übt schon, wie er es erzählt."
+          }
+        ],
         "talk": [
           {
             "type": "say",
@@ -110,14 +362,35 @@
       "x": 1320,
       "y": 400,
       "facing": "left",
-      "walkTo": { "x": 850, "y": 330 },
-      "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
+      "walkTo": {
+        "x": 850,
+        "y": 330
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "zeit.s1w1-techniken"
+          },
+          {
+            "not": {
+              "flag": "k1.r01.geloest"
+            }
+          }
+        ]
+      },
       "verbs": {
-        "look": [{ "type": "say", "text": "Blei. Er rechnet etwas an den Fingern." }],
+        "look": [
+          {
+            "type": "say",
+            "text": "Blei. Er rechnet etwas an den Fingern."
+          }
+        ],
         "talk": [
           {
             "type": "if",
-            "cond": { "flag": "k1.r01.geschickt" },
+            "cond": {
+              "flag": "k1.r01.geschickt"
+            },
             "then": [
               {
                 "type": "say",
@@ -125,7 +398,12 @@
                 "speaker": "honor-plumbum-mitschueler"
               }
             ],
-            "else": [{ "type": "startDialog", "dialog": "techniken-fehlt" }]
+            "else": [
+              {
+                "type": "startDialog",
+                "dialog": "techniken-fehlt"
+              }
+            ]
           }
         ]
       }
