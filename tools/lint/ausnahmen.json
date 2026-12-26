@@ -372,7 +372,7 @@
     },
     "engine3d/src/features/director/dialog.ts": {
       "complexity": {
-        "Arrow function": [16]
+        "Arrow function": [15]
       }
     },
     "engine3d/src/features/director/director.test.ts": {

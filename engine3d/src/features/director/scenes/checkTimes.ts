@@ -76,9 +76,9 @@ export function checkEnds(scene: Scene, id: string, room: string, content: FlowC
   if (leaves || flows.some((f) => f.events.some((e) => e.kind === "room") || f.over)) return;
   const figures = Map.groupBy((scene.plays ?? []).flatMap((play, i) => (play.do === "figure" ? [{ play, i }] : [])), ({ play }) => play.who);
   for (const [who, mine] of figures) {
-    const seen = content.rooms.get(room)!.def.characters?.find((c) => c.character === who)?.visibleIf, places = spots(content, room, who, { on: scene.on, id });
+    const entries = content.rooms.get(room)!.def.characters?.filter((c) => c.character === who) ?? [], places = spots(content, room, who, { on: scene.on, id });
     // Wer nicht im Raum steht, hat keinen Platz. Das meldet schon scene.figure-missing.
-    const jump = places.length === 0 ? undefined : flows.filter((f) => seen === undefined || mayHold(seen, f.events)).map((f) => endOf(scene, mine, f)).map((e) => ({ ...e, off: Math.min(...places.map(([x, z]) => Math.hypot(x - e.at[0], z - e.at[1]))) })).find(({ off }) => off > OFF);
+    const jump = places.length === 0 ? undefined : flows.filter((f) => entries.length === 0 || entries.some(({ visibleIf }) => visibleIf === undefined || mayHold(visibleIf, f.events))).map((f) => endOf(scene, mine, f)).map((e) => ({ ...e, off: Math.min(...places.map(([x, z]) => Math.hypot(x - e.at[0], z - e.at[1]))) })).find(({ off }) => off > OFF);
     if (jump) add("scene.end-jump", `plays[${jump.i}].points`, `„${who}“ steht am Ende bei [${jump.at.map((v) => v.toFixed(2)).join(", ")}], das sind ${jump.off.toFixed(2)} m neben dem Platz im Spielkern. Erlaubt sind ${OFF} m, sonst springt die Figur`);
   }
 }
