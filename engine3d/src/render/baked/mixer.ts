@@ -1,8 +1,9 @@
-// Mischt die Schichten einer Lichtdatei: `Σ Gewicht · Schicht`, je einmal für die Werte je Ecke und für die Karte. Der
+// Mischt die Schichten einer Lichtdatei: `Σ Gewicht · Farbe · Schicht`, je einmal für die Werte je Ecke und für die Karte. Der
 // Hauptpass liest nur das Ergebnis und kostet deshalb gleich viel, egal wie viele Schichten es gibt. Neu gemischt wird nur,
-// wenn sich ein Gewicht ändert. Heraus kommen Farbe und Hauptrichtung, wie shape.ts sie braucht, die Richtung in Weltachsen.
+// wenn sich ein Gewicht oder eine Farbe ändert. Heraus kommen Farbe und Hauptrichtung, wie shape.ts sie braucht, die Richtung in Weltachsen.
 // Gemischt wird mit einem Programm für alle Räume (mixProgram.ts) in die Ziele des Raumplatzes (seatLight.ts).
 import { Matrix4, type RenderTarget, type WebGPURenderer } from "three/webgpu";
+import type { Rgb } from "../../world/palettes.ts";
 import { LIGHT_WIDTH, type LightFile } from "./lightFile.ts";
 import { layerPair, MAX_LAYERS, mixProgram, type MixJob } from "./mixProgram.ts";
 import type { SeatLight } from "./seatLight.ts";
@@ -11,7 +12,9 @@ export type Mixer = {
   /** Stärke einer Schicht, Vorgabe 1 */
   set(layer: string, weight: number): void;
   weights(): readonly number[];
-  /** Zählt mit jedem geänderten Gewicht hoch */
+  /** Farbe einer Schicht: Faktor je Kanal, linear, Vorgabe 1. `weights` bleibt davon frei, die Messpunkte färbt tint.ts. */
+  tint(layer: string, by: Rgb): void;
+  /** Zählt mit jedem geänderten Gewicht und jeder geänderten Farbe hoch */
   readonly version: number;
   /** Mischt, falls nötig. `true`: Es hat gemischt. Außerhalb eines Bildes aufrufen. */
   update(): boolean;
@@ -31,22 +34,33 @@ function partsOf(file: LightFile, vertices: RenderTarget, map: RenderTarget): Pa
 /** `seat`: schon auf diese Datei eingerichtet (`sit`). `toWorld`: Lage des Raums in der Welt */
 export function createMixer(renderer: Pick<WebGPURenderer, "getRenderTarget" | "setRenderTarget">, file: LightFile, seat: Pick<SeatLight, "vertices" | "map">, toWorld = new Matrix4()): Mixer {
   if (file.layers.length > MAX_LAYERS) throw new Error(`bake.layers-full: „${file.room}“ hat ${file.layers.length} Schichten, es gibt Platz für ${MAX_LAYERS}`);
-  const values = file.layers.map(() => 1), place = toWorld.clone(), parts = partsOf(file, seat.vertices, seat.map), textures = parts.flatMap(({ large = [], small = [] }) => [...large, ...small]);
+  const values = file.layers.map(() => 1), tints = file.layers.map((): Rgb => [1, 1, 1]), place = toWorld.clone(), parts = partsOf(file, seat.vertices, seat.map), textures = parts.flatMap(({ large = [], small = [] }) => [...large, ...small]);
   let dirty = true, uploaded = false, version = 0;
+  const indexOf = (layer: string) => {
+    const i = file.layers.indexOf(layer);
+    if (i < 0) throw new Error(`bake.layer-unknown: „${file.room}“ hat keine Schicht „${layer}“. Es gibt: ${file.layers.join(", ")}`);
+    return i;
+  };
+  const changed = () => { dirty = true; version++; };
   return {
     get version() { return version; },
     weights: () => values,
     set(layer, weight) {
-      const i = file.layers.indexOf(layer);
-      if (i < 0) throw new Error(`bake.layer-unknown: „${file.room}“ hat keine Schicht „${layer}“. Es gibt: ${file.layers.join(", ")}`);
+      const i = indexOf(layer);
       if (values[i] === weight) return;
       values[i] = weight;
-      dirty = true; version++;
+      changed();
+    },
+    tint(layer, by) {
+      const i = indexOf(layer);
+      if (tints[i]!.every((v, c) => v === by[c])) return;
+      tints[i] = [...by];
+      changed();
     },
     update() {
       if (!dirty) return false;
       dirty = false;
-      for (const part of parts) mixProgram(renderer).draw({ ...part, weights: values, toWorld: place });
+      for (const part of parts) mixProgram(renderer).draw({ ...part, weights: values, tints, toWorld: place });
       // Die Schichten liegen jetzt auf der Grafikkarte, im Arbeitsspeicher braucht sie niemand mehr.
       if (!uploaded) { for (const t of textures) (t.image as { data: unknown }).data = null; uploaded = true; }
       return true;
