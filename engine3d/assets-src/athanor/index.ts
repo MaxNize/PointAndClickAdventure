@@ -113,7 +113,8 @@ function still(kit: Kit): Object3D[] {
 
 export default defineAsset({
   id: "athanor",
-  budget: { triangles: 45000, size: [1.13, 3.12, 0.85], tolerance: 0.12 },
+  // Tief samt der offenen Klappe
+  budget: { triangles: 45000, size: [1.13, 3.12, 1.13], tolerance: 0.12 },
   build(kit) {
     kit.ambient({ distance: 0.25, growth: 0.06, detail: 0.1, ground: true, wall: false });
     const { bed, hot, crust } = coals(kit);
