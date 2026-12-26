@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { TOP, SIZE } from "../vorfuehrtisch/top.ts";
-import { BUBBLES } from "./index.ts";
+import { BUBBLES, SKIRT } from "./index.ts";
 import { LEVEL, RIM } from "./pot.ts";
 
 const read = (file: string) => JSON.parse(fs.readFileSync(new URL(`../../kapitel1/world3d/lehrsaal/${file}`, import.meta.url), "utf8"));
@@ -16,6 +16,7 @@ test("FA-E-40: Kessel: Blubb, blubb, Pause. Zwei Blasen steigen nacheinander, da
   const top = (n: number) => { const { keys } = motions[`kesselblase-${n}`]!; return keys.toSorted((a, b) => b[1] - a[1])[0]![0]; };
   assert.ok(top(2) - top(1) > 0.15, "Die zweite Blase kommt erkennbar nach der ersten");
   for (let t = 0.75; t < 1; t += 0.01) for (const [i, [, , r]] of BUBBLES.entries()) assert.ok(height(motions[`kesselblase-${i + 1}`]!.keys, t) + r * 0.86 < 0.004, `Blase ${i + 1} stört die Pause bei ${t.toFixed(2)}`);
+  for (const i of BUBBLES.keys()) assert.ok(Math.max(...motions[`kesselblase-${i + 1}`]!.keys.map(([, y]) => y)) < SKIRT - 0.01, `Blase ${i + 1} löst sich vom Sud, man sieht darunter`);
   assert.equal(60 / phases["kessel-brodeln"]!.rpm, 4, "Ein Takt dauert vier Sekunden");
 });
 

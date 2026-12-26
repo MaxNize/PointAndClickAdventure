@@ -29,28 +29,28 @@ function cupboard(kit: Kit, side: number): Goods {
     // Aufgesetzte Leiste rund um die Füllung: Ihre Schattenkante gliedert die dunkle Front
     wood.push(walnut(kit, kit.place(border(leaf - 0.09, h - 0.11, 0.017, 0.014), { at: [at[0], at[1], at[2] + 0.002] }), 0.42, { seed: `l${side}${k}` }));
     const x = at[0] - k * (leaf / 2 - 0.03);
-    brass.push(cast(kit.place(kit.lathe([[0, 0], [0.013, 0], [0.012, 0.003], [0.005, 0.005], [0.005, 0.012], [0.014, 0.02], [0.013, 0.028], [0, 0.032]], { segments: 14 }), { at: [x, at[1] + 0.05, FRONT - 0.01], rotate: [90, 0, 0] }), { wear: 0.7 }));
+    brass.push(cast(kit.place(kit.lathe([[0, 0], [0.013, 0], [0.012, 0.003], [0.005, 0.005], [0.005, 0.012], [0.014, 0.02], [0.013, 0.028], [0, 0.032]], { segments: 14, bevel: 0 }), { at: [x, at[1] + 0.05, FRONT - 0.01], rotate: [90, 0, 0] }), { wear: 0.7 }));
     for (const v of [-0.18, 0.18]) brass.push(kit.paint(kit.place(kit.bevelBox(0.05, 0.016, 0.004, { bevel: 0.0015, segments: 1, rim: 0 }), { at: [at[0] + k * (leaf / 2 - 0.02), at[1] + v, FRONT - 0.008] }), { dirt: 0.4, wear: 0.3 }));
   }
   wood.push(kit.place(kit.board(w - 0.06, UNDER - 0.12, 0.012, { bevel: 0, rim: 0, tone: -0.7 }), { at: [mid, UNDER / 2 + 0.04, FRONT - 0.045] }), kit.place(kit.board(w - 0.06, UNDER - 0.12, 0.014, { bevel: 0, rim: 0, tone: -0.4 }), { at: [mid, UNDER / 2 + 0.04, -FRONT + 0.02] }));
   beam(w - 0.1, 0.05, 0.03, [mid, 0.075, FRONT - 0.02], 0.05, `sockel${side}`);
-  for (const k of [-1, 1]) wood.push(walnut(kit, kit.place(kit.lathe([[0, 0], [0.024, 0], [0.034, 0.012], [0.034, 0.03], [0.022, 0.044], [0.026, 0.05], [0, 0.05]], { segments: 14 }), { at: [mid + k * (w / 2 - 0.0275), 0, -FRONT + 0.04] }), -0.2));
+  for (const k of [-1, 1]) wood.push(walnut(kit, kit.place(kit.lathe([[0, 0], [0.024, 0], [0.034, 0.012], [0.034, 0.03], [0.022, 0.044], [0.026, 0.05], [0, 0.05]], { segments: 10, bevel: 0 }), { at: [mid + k * (w / 2 - 0.0275), 0, -FRONT + 0.04] }), -0.2));
   return { "holz-dunkel": wood, messing: brass };
 }
 /** Zarge mit den Zeichen, eingelegt in Messing. Reihenfolge der Ringe von außen nach innen, das Gold in der Mitte */
 function apron(kit: Kit): Goods {
-  const names = ["blei", "zinn", "eisen", "gold", "kupfer", "quecksilber", "silber"], y = UNDER - 0.047, brass: BufferGeometry[] = [], dark: BufferGeometry[] = [], wood = [walnut(kit, kit.place(kit.refine(plank(kit, W, 0.094, 0.028, "zarge", 0.004), 0.12), { at: [0, y, FRONT + 0.002] }), 0.12), walnut(kit, kit.place(plank(kit, W, 0.09, 0.024, "zarge-hinten", 0.003), { at: [0, y, -FRONT + 0.01] }), -0.2)];
+  const names = ["blei", "zinn", "eisen", "gold", "kupfer", "quecksilber", "silber"], y = UNDER - 0.047, brass: BufferGeometry[] = [], dark: BufferGeometry[] = [], wood = [walnut(kit, kit.place(kit.refine(plank(kit, W, 0.094, 0.028, "zarge", 0.004), 0.2), { at: [0, y, FRONT + 0.002] }), 0.12), walnut(kit, kit.place(plank(kit, W, 0.09, 0.024, "zarge-hinten", 0.003), { at: [0, y, -FRONT + 0.01] }), -0.2)];
   for (const [i, name] of names.entries()) {
     const x = -0.96 + i * 0.32, big = name === "gold" ? 1.15 : 1, z = FRONT + 0.0155;
     // Messingscheibe, das Zeichen darin schwarz ausgelegt. Das Gold in der Mitte ist am meisten angefasst worden
-    brass.push(cast(kit.place(kit.lathe([[0, 0], [0.037 * big, 0], [0.0365 * big, 0.003], [0.0335 * big, 0.0042], [0.032 * big, 0.0026], [0, 0.0026]], { segments: 28, bevel: 0 }), { at: [x, y - 0.006, z], rotate: [90, 0, 0] }), { wear: name === "gold" ? 0.6 : 0.18, dirt: name === "gold" ? 0.3 : 0.55 }));
+    brass.push(cast(kit.place(kit.lathe([[0.037 * big, 0], [0.0365 * big, 0.003], [0.0335 * big, 0.0042], [0.032 * big, 0.0026], [0, 0.0026]], { segments: 28, bevel: 0 }), { at: [x, y - 0.006, z], rotate: [90, 0, 0] }), { wear: name === "gold" ? 0.6 : 0.18, dirt: name === "gold" ? 0.3 : 0.55 }));
     dark.push(...SIGNS[name]!.map((path) => kit.tube(path.map(([u, v]): V3 => [x + u * 0.05 * big, y - 0.006 + v * 0.05 * big, z + 0.0026]), 0.0029, { radial: 4, bend: 0 })));
   }
   return { "holz-dunkel": wood, messing: brass, tafel: dark };
 }
 /** Löscheimer aus Leder mit Sand, Blasebalg am Haken: Beides wurde schon gebraucht */
 function bay(kit: Kit): Goods {
-  const pail = kit.paint(kit.lathe([[0, 0], [0.092, 0], [0.1, 0.01], [0.122, 0.2], [0.13, 0.205], [0.13, 0.217], [0.116, 0.217], [0.112, 0.2], [0.104, 0.15], [0, 0.15]], { segments: 26, bevel: 0.001 }), { tone: 0.35, wear: 0.3 });
+  const pail = kit.paint(kit.lathe([[0, 0], [0.092, 0], [0.1, 0.01], [0.122, 0.2], [0.13, 0.205], [0.13, 0.217], [0.116, 0.217], [0.112, 0.2], [0.104, 0.15], [0, 0.15]], { segments: 26, bevel: 0 }), { tone: 0.35, wear: 0.3 });
   const hoops = [0.035, 0.165].map((v) => cast(kit.place(kit.lathe([[0.1 + v * 0.115, 0], [0.105 + v * 0.115, 0], [0.107 + v * 0.115, 0.018], [0.102 + v * 0.115, 0.018]], { segments: 26, bevel: 0 }), { at: [0, v, 0] }), { wear: 0.4, dirt: 0.4 }));
   const grip = kit.tube([[-0.126, 0.2, 0], [-0.118, 0.27, 0.035], [0, 0.315, 0.06], [0.118, 0.27, 0.035], [0.126, 0.2, 0]], 0.0055, { radial: 7, bend: 0.05 });
   const sand = kit.paint(kit.lathe([[0, 0.192], [0.04, 0.188], [0.09, 0.166], [0.108, 0.158], [0, 0.156]], { segments: 22, bevel: 0 }), { tone: 0.8 });

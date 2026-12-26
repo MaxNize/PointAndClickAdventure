@@ -7,6 +7,7 @@ Alles, woran im Lehrsaal gearbeitet wird. Verdrahtet in `kapitel1/world3d/lehrsa
 Neben dem Ofen das zweite Licht im Saal: unten Glut und zwei Flammen, oben der blaue Sud.
 
 - **Sud:** `pivot:kesselinhalt` ist das ganze Innere, die Höhe sagt `fill` (0,955 steht 5 cm unter dem Rand). Ändert sie sich, stimmt `LEVEL` in `pot.ts` nicht mehr, der Test meldet es. Violette Schlieren kommen aus `mix` und `stir`.
+- **Boden:** Innen endet der Guss bei 0,93 m knapp unter dem Sud. Wer den Sud absenkt, braucht das Innere wieder.
 - **Blasen:** `pivot:kesselblase-1` bis `-4` steigen im Takt der `phase` `kessel-brodeln`: „Blubb, blubb, Pause“, vier Sekunden, wie in `raetsel-r03-ruehren`. Wer den Takt ändert, ändert den Text mit.
 - **Schild:** `part:schild-nicht` („Nicht anfassen“) und `part:schild-schon` („Heute schon“, solange das Projekt läuft).
 - **Licht:** `kesselfeuer` liegt in der Schicht `glut` und atmet mit dem Ofen. `kessel` und `kessel-nacht` sind der Schein des Suds.
@@ -15,6 +16,10 @@ Neben dem Ofen das zweite Licht im Saal: unten Glut und zwei Flammen, oben der b
 ## Vorführtisch (`assets-src/vorfuehrtisch`)
 
 Die Platte liegt auf 0,819 m, Gefäße stehen auf 0,82 m. Rechts der Mitte ist ein Feld aus Schiefer für Heißes, dort steht Honors Schale. Auf der Zarge sitzen die sieben Zeichen der Metalle, Gold in der Mitte.
+
+**Nur von vorn gebaut:** Alle Kameras stehen auf der Seite der Klasse. Rückseiten, Unterseiten und die Innenseite des Tuchs fehlen (`visible` aus `kit/hidden.ts`). Eine Kamera hinter dem Tisch braucht sie wieder.
+
+**Brandflecken** (`brand.ts`, Liste `burns` in `top.ts`): Der verkohlte Kern ist aus dem Stoff der Tafel, und seine Normalen kippen zur Klasse. Sonst spiegelt sich die tiefe Sonne auch in schwarzem Holz.
 
 | Raumteil | Knoten | Asset |
 |---|---|---|

@@ -2,6 +2,7 @@
 // dem Schiefer, ein Tuch über der Kante. Plätze für Klärwasser, Bindeleim, Honors Blei und den Leuchtstein bleiben frei.
 import { cast } from "../kit/fittings.ts";
 import type { Kit, V3 } from "../kit/index.ts";
+import { finish } from "../kit/solid.ts";
 import { type Goods, put, stack } from "../kit/stores.ts";
 import { TOP } from "./top.ts";
 
@@ -18,18 +19,23 @@ function scales(kit: Kit): Goods {
   return { messing: [post, beam, hand, ...pans].map((g) => cast(g, { wear: 0.55, dirt: 0.3 })), "eisen-matt": [kit.paint(cube(0), { tone: -0.5, dirt: 0.4 })], kupfer: [kit.paint(cube(1), { wear: 0.5 })] };
 }
 function mortar(kit: Kit): Goods {
-  const bowl = kit.lathe([[0, 0], [0.045, 0], [0.047, 0.008], [0.036, 0.016], [0.05, 0.045], [0.062, 0.085], [0.068, 0.092], [0.064, 0.097], [0.054, 0.086], [0.04, 0.04], [0, 0.032]], { segments: 30, bevel: 0.0008 });
+  const bowl = kit.lathe([[0, 0], [0.045, 0], [0.047, 0.008], [0.036, 0.016], [0.05, 0.045], [0.062, 0.085], [0.068, 0.092], [0.064, 0.097], [0.054, 0.086], [0.04, 0.04], [0, 0.032]], { segments: 28, bevel: 0 });
   const powder = kit.lathe([[0, 0.062], [0.028, 0.056], [0.0465, 0.052], [0, 0.05]], { segments: 20, bevel: 0 }), pestle = kit.place(kit.lathe([[0, 0], [0.014, 0.003], [0.018, 0.014], [0.012, 0.03], [0.0085, 0.08], [0.011, 0.128], [0.007, 0.138], [0, 0.14]], { segments: 14, bevel: 0 }), { at: [-0.008, 0.052, 0], rotate: [8, 0, -36] });
   return { stein: [kit.paint(bowl, { tone: 0.75, wear: 0.4 }), kit.paint(pestle, { tone: 0.85, wear: 0.5 })], papier: [kit.paint(powder, { tone: 0.9 })] };
 }
 /** Spirituslampe aus Messing, kalt, der Docht ist schwarz */
 function lamp(kit: Kit): Goods {
-  const font = kit.lathe([[0, 0], [0.034, 0], [0.036, 0.004], [0.043, 0.014], [0.041, 0.034], [0.024, 0.05], [0.014, 0.054], [0.014, 0.064], [0.017, 0.066], [0.017, 0.072], [0.008, 0.075], [0.007, 0.081], [0, 0.081]], { segments: 26, bevel: 0.0008 }), grip = kit.tube([[0.04, 0.03, 0], [0.066, 0.036, 0], [0.066, 0.014, 0], [0.043, 0.012, 0]], 0.0028, { radial: 6, bend: 0.01 });
+  const font = kit.lathe([[0, 0], [0.034, 0], [0.036, 0.004], [0.043, 0.014], [0.041, 0.034], [0.024, 0.05], [0.014, 0.054], [0.014, 0.064], [0.017, 0.066], [0.017, 0.072], [0.008, 0.075], [0.007, 0.081], [0, 0.081]], { segments: 24, bevel: 0 }), grip = kit.tube([[0.04, 0.03, 0], [0.066, 0.036, 0], [0.066, 0.014, 0], [0.043, 0.012, 0]], 0.0028, { radial: 6, bend: 0.01 });
   return { messing: [font, grip].map((g) => cast(g, { wear: 0.5, dirt: 0.45 })), stoff: [kit.paint(kit.lathe([[0, 0.078], [0.0045, 0.078], [0.004, 0.092], [0, 0.094]], { segments: 7, bevel: 0 }), { tone: -0.6 })] };
 }
-/** Leinentuch über der vorderen Kante, unten zipfelig und an einer Ecke angesengt */
+/** Leinentuch über der vorderen Kante, unten zipfelig und an einer Ecke angesengt. Die Seite zum Holz fehlt, sie ist nie zu sehen */
 function rag(kit: Kit): Goods {
-  const w = 0.2, back = 0.15, fall = 0.25, g = kit.deform(kit.refine(kit.bevelBox(w, 0.004, back + fall, { bevel: 0.0014, segments: 1, rim: 0 }), 0.024), (p) => {
+  const w = 0.2, back = 0.15, fall = 0.25, columns = 22, points: number[] = [], index: number[] = [];
+  // An der Tischkante liegen die Reihen dicht, sonst knickt das Tuch in Zacken. Der Rand ringsum ist umgeschlagen
+  const rows = [0, 0, ...Array.from({ length: 6 }, (_, i) => (i + 1) * 0.0235), back, ...[0.004, 0.008, 0.012, 0.017, 0.03].map((d) => back + d), ...Array.from({ length: 9 }, (_, i) => back + 0.03 + ((i + 1) * (fall - 0.03)) / 9), back + fall];
+  for (const [j, t] of rows.entries()) for (let i = -1; i <= columns + 1; i++) points.push((Math.min(columns, Math.max(0, i)) / columns - 0.5) * w, j && i >= 0 && i <= columns && j < rows.length - 1 ? 0.002 : -0.002, t - (back + fall) / 2);
+  for (let j = 0, n = columns + 3; j < rows.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; index.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+  const g = kit.deform(finish({ points, index }, { crease: 70 }), (p) => {
     const t = p.z + (back + fall) / 2, x = p.x, fold = Math.sin(x * 58 + 1) * 0.6 + Math.sin(x * 97) * 0.35, lift = p.y;
     if (t < back) { p.y = 0.004 + lift + 0.0045 * Math.max(0, fold) * (0.3 + (0.7 * t) / back); p.z = 0.293 - (back - t); p.x += 0.012 * Math.sin(t * 30); return; }
     const d = t - back, open = Math.min(1, d / 0.09), a = Math.min(1, d / 0.016) * (Math.PI / 2);
