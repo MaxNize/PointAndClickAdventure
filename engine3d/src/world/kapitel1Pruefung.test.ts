@@ -71,6 +71,13 @@ test("FA-E-40: Nach Ordos Lob warten Prüfer und Honor, Ordo ist gegangen, und d
   }
 });
 
+test("FA-E-41: Vita hält die Medaille schon hoch, wenn das Bild auf ihre Hände schneidet", () => {
+  const { scenes, gives } = worlds.get("pruefungssaal")!, scene = scenes["r05-lob"]! as unknown as { marks: Record<string, object> }, { raise } = gives!.medaille! as unknown as { raise: { when: object; ms: number } };
+  const steps = content.cutscenes.get("r05-lob")!.steps as { type: string; item?: string; ms?: number }[], got = steps.findIndex(({ item }) => item === "pruefungspreis"), said = steps.findIndex(({ type }, i) => i > got && type === "say");
+  assert.deepEqual(scene.marks.erhalten, { when: { hasItem: "pruefungspreis" } });
+  assert.match(JSON.stringify(raise.when), /"flag":"szene\.r05-lob\.erhalten"/);
+  assert.ok(steps.slice(got, said).reduce((sum, { ms = 0 }) => sum + ms, 0) >= raise.ms, "Der Schnitt kommt, bevor die Hand oben ist");
+});
 test("FA-G-02: Die Prüfung steckt in einem Dialog, den genau eine Stelle startet", () => {
   const starts = [...content.rooms.values()].flatMap(({ def }) => JSON.stringify(def).match(/"dialog":"raetsel-r05-spiel"/g) ?? []);
   assert.equal(starts.length, 1);

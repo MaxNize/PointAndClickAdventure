@@ -7,7 +7,7 @@
     { "type": "wait", "ms": 3000 },
     { "type": "say", "text": "Du noch. Wer besteht, bekommt eine. Silber, mit Namen.", "speaker": "statist-pruefer" },
     { "type": "addItem", "item": "pruefungspreis" },
-    { "type": "wait", "ms": 500 },
+    { "type": "wait", "ms": 800 },
     { "type": "say", "text": "Da steht wirklich Vita. Hinten, wo man es nur sieht, wenn man sie umdreht." },
     { "type": "wait", "ms": 1500 },
     {
