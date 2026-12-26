@@ -9,7 +9,7 @@ import type { V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { sheet } from "../pruefungstisch/netz.ts";
 import { smooth } from "../pruefungstisch/spuren.ts";
-import { picture, ghost, PICTURES } from "./pictures.ts";
+import { dust, picture, ghost, PICTURES } from "./pictures.ts";
 
 /** Außenmaß des Rahmens, Mitte in der Höhe, Tiefe des Schiefers vor dem Ursprung. Zwischen den Ständern sind 2,605 m frei. */
 const BOARD = { w: 2.58, h: 1.62, mid: 2.15, rail: 0.085, face: 0.004, back: -0.036 } as const;
@@ -81,11 +81,11 @@ function tools(kit: Kit): { holz: BufferGeometry[]; messing: BufferGeometry[] } 
 
 export default defineAsset({
   id: "tafel",
-  budget: { triangles: 126000, size: [2.68, 2.22, 0.18], tolerance: 0.08 },
+  budget: { triangles: 133000, size: [2.68, 2.22, 0.18], tolerance: 0.08 },
   build(kit) {
     kit.ambient({ distance: 0.18, dirt: 0.2, wall: false, ground: false, growth: 0.12 });
     const front = BOARD.face + 0.0016, { w, h, mid } = BOARD;
-    const write = (name: keyof typeof PICTURES) => kit.part(`tafel-${name}`, kit.pivot(`kreide-${name}`, [0, mid, front + 0.0012], kit.mesh(picture(kit, name), "stein", { castShadow: false })));
+    const write = (name: keyof typeof PICTURES) => kit.part(`tafel-${name}`, kit.pivot(`kreide-${name}`, [0, mid, front + 0.0012], kit.mesh(picture(kit, name), "stein", { castShadow: false })), ...(name === "geschichte" ? [kit.pivot("kreide-wisch", [0, mid, front + 0.0006], kit.mesh(dust(kit), "tafel", { castShadow: false }))] : []));
     const goods = [{ tafel: [slate(kit)] }, frame(kit), tray(kit), tools(kit)] as Record<string, BufferGeometry[]>[];
     return kit.group(
       ...goods.flatMap((set) => Object.entries(set).flatMap(([name, list]) => list.map((g) => kit.mesh(g, name as "holz")))),

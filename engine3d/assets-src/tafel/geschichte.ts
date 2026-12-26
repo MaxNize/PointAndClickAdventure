@@ -2,11 +2,11 @@
 // Das einzige Fremde ist der Rest von „Trends“. Er ging nicht ab, also hat er einen Rahmen bekommen, und alles andere weicht ihm aus.
 // Leserlich ist nur, was sie in der Stunde selbst sagt (leihzettel.json, room.json). Alles Weitere bleibt Gekritzel: Was in diesen
 // Jahren geschah, ist im Kanon offen.
-import type { Chalk, WriteOptions } from "../kit/chalk.ts";
+import type { Chalk, StrokeOptions, WriteOptions } from "../kit/chalk.ts";
 import type { V2 } from "../kit/solid.ts";
 
 /** Überschrift von Novitas Fumus. Muss in beiden Bildern der erste Strich sein, sonst sieht die Schrift anders aus. */
-export const headline = (c: Chalk, dry: number): number => c.write("TRENDS!", [-1.1, 0.42], { size: 0.135, w: 0.02, dry, slant: 0.22 });
+export const headline = (c: Chalk, how: StrokeOptions): number => c.write("TRENDS!", [-1.1, 0.42], { size: 0.135, w: 0.02, slant: 0.22, ...how });
 
 /** Achse der Zeitleiste: Jahr 0 links, das Jahr der Handlung rechts, dazwischen gleich viel Platz für jedes Jahr */
 export const AXIS = { y: -0.06, from: -1.12, to: 1.12, last: 511 } as const;
@@ -28,12 +28,15 @@ function column(c: Chalk, [year, end, width, title]: Column): void {
   for (const floor = up ? start : end; y > floor; y -= LEADING) c.scrawl([x + 0.014, y], width, TINY);
 }
 
-/** Was von der Stunde davor übrig ist: verwischt, die rote Kreide am hartnäckigsten */
+/** Vier Züge mit dem Schwamm, immer waagerecht, dann aufgegeben. Liegt als Staub auf dem Schiefer, unter der Schrift. */
+export function wiped(c: Chalk): void {
+  for (const [y, from, to, faint] of [[0.612, -1.0, -0.16, 0.45], [0.55, -1.1, -0.04, 0.3], [0.487, -1.12, -0.08, 0.35], [0.425, -1.04, -0.2, 0.5]] as const) c.curve([[from, y - 0.012], [(from + to) / 2, y + 0.01], [to, y - 0.004]], { w: 0.066, lanes: 15, dry: 0.4, faint, step: 0.024, shake: 0 });
+}
+
+/** Was von der Stunde davor übrig ist: Der Staub ist verteilt, das Wort steht noch, die rote Kreide ist am hartnäckigsten */
 function leftover(c: Chalk): void {
-  headline(c, 0.72);
-  // Erst mit dem Schwamm, dann mit dem Lappen, dann aufgegeben
-  for (const [y, w] of [[0.6, 0.05], [0.53, 0.07], [0.45, 0.06]] as const) c.curve([[-1.08, y - 0.02], [-0.6, y + 0.015], [-0.12, y - 0.01]], { w, dry: 0.93, step: 0.03 });
-  c.curve([[-1.12, 0.35], [-0.7, 0.372], [-0.22, 0.362]], { red: true, w: 0.017, dry: 0.55 }); c.curve([[-1.04, 0.315], [-0.66, 0.332], [-0.3, 0.325]], { red: true, w: 0.012, dry: 0.65 });
+  headline(c, { dry: 0.45, faint: 0.42 });
+  c.curve([[-1.12, 0.35], [-0.7, 0.372], [-0.22, 0.362]], { red: true, w: 0.017, dry: 0.4 }); c.curve([[-1.04, 0.315], [-0.66, 0.332], [-0.3, 0.325]], { red: true, w: 0.012, dry: 0.5 });
   const box = (gap: number, w: number): void => { const [l, b, r, t] = [-1.15 - gap, 0.287 - gap, 0.005 + gap, 0.672 + gap]; const corners: V2[] = [[l, b], [r, b], [r, t], [l, t]]; corners.forEach((p, i) => c.line([p, corners[(i + 1) % 4]!], { ...RULED, w })); };
   box(0, 0.0075); box(0.014, 0.004);
   c.write("511", [-0.195, 0.348], neat(0.0205)); c.write("Nicht von mir", [-0.195, 0.306], neat(0.0175));

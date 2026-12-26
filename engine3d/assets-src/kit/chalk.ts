@@ -10,6 +10,7 @@ import type { Kit } from "./types.ts";
 export type StrokeOptions = {
   /** Breite in Metern */ w?: number;
   /** Wie trocken die Kreide ist: 0 deckt voll, 1 lässt nur Krümel */ dry?: number;
+  /** Verwischt: 0 ist frische weiße Kreide, 1 nur noch der Stein */ faint?: number;
   /** Rote Kreide statt weißer */ red?: boolean;
   /** Zittern der Hand in Metern */ shake?: number;
   /** Abstand der Stützpunkte in Metern, für Schrift unter 2 cm kleiner als die Vorgabe, 0 nimmt nur die Ecken des Zugs */ step?: number;
@@ -23,8 +24,9 @@ const MINIMS: readonly (readonly V2[])[] = [
   [[0.3, 1], [0.32, 0]], [[0.25, 1.7], [0.28, 0.05], [0.5, 0]], [[0.1, 1.7], [0.12, 0], [0.55, 0.1], [0.5, 0.9], [0.14, 0.7]], [[0.08, 0], [0.12, 0.95], [0.55, 0.9]], [[0.55, 0.95], [0.12, 0.8], [0.5, 0.35], [0.1, 0.02]], [[0.6, 0.95], [0.15, 0.6], [0.55, 0.3], [0.45, -0.6], [0.1, -0.5]],
 ];
 
-/** Gleiche Abstände entlang des Zugs */
-function even(points: readonly V2[], step: number): V2[] {
+/** Gleiche Abstände entlang des Zugs, bei 0 die Ecken, wie sie sind */
+function even(points: readonly V2[], step: number): readonly V2[] {
+  if (step <= 0) return points;
   const run = [0];
   for (let i = 1; i < points.length; i++) run.push(run[i - 1]! + Math.hypot(points[i]![0] - points[i - 1]![0], points[i]![1] - points[i - 1]![1]));
   const total = run.at(-1)!, n = Math.max(1, Math.ceil(total / step));
@@ -40,8 +42,8 @@ function even(points: readonly V2[], step: number): V2[] {
 export function chalk(kit: Kit, seed: string) {
   const random = kit.rng(`kreide/${seed}`), points: number[] = [], index: number[] = [], look: number[] = [];
   let stroke = 0;
-  const line = (path: readonly V2[], { w = 0.009, dry = 0.3, red = false, shake = 0.0014, step = STEP, lanes: wanted }: StrokeOptions = {}): void => {
-    const id = ++stroke, p = (step > 0 ? even(path, step) : path).map(([x, y]): V2 => [x + shake * 2 * (kit.noise(x * 14, y * 14, id) - 0.5), y + shake * 2 * (kit.noise(x * 14, y * 14, id + 91) - 0.5)]);
+  const line = (path: readonly V2[], { w = 0.009, dry = 0.3, faint = 0, red = false, shake = 0.0014, step = STEP, lanes: wanted }: StrokeOptions = {}): void => {
+    const id = ++stroke, p = even(path, step).map(([x, y]): V2 => [x + shake * 2 * (kit.noise(x * 14, y * 14, id) - 0.5), y + shake * 2 * (kit.noise(x * 14, y * 14, id + 91) - 0.5)]);
     const lanes = wanted ?? Math.max(2, Math.round(w / LANE)), wide = w / lanes, press = 0.85 + 0.3 * random();
     for (let l = 0; l < lanes; l++) {
       const off = (l - (lanes - 1) / 2) * wide, rim = Math.abs(l - (lanes - 1) / 2) / (lanes / 2);
@@ -52,7 +54,7 @@ export function chalk(kit: Kit, seed: string) {
         const grain = kit.noise((x + nx * off) * 95, (y + ny * off) * 95, 7), cover = grain + 0.45 * (1 - dry) - 0.42 * rim * (0.35 + dry) - 0.32 * dry + 0.1;
         if (cover < 0.24) { last = -1; return; }
         const half = wide * (0.3 + 0.2 * Math.min(1, cover) + 0.34 * kit.noise(x * 260 + l * 7, y * 260, 13)) * press, at = points.length / 3;
-        for (const s of [-1, 1]) { points.push(x + nx * (off + s * half), y + ny * (off + s * half), 0); look.push(red ? -1 : Math.min(1, 0.42 + cover * 0.75)); }
+        for (const s of [-1, 1]) { points.push(x + nx * (off + s * half), y + ny * (off + s * half), 0); look.push(red ? -1 : (1 - faint) * Math.min(1, 0.42 + cover * 0.75)); }
         if (last >= 0) index.push(last, at, at + 1, last, at + 1, last + 1);
         last = at;
       });
