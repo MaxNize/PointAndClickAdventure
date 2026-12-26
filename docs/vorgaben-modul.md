@@ -1,6 +1,6 @@
 # Vorgaben aus dem Modul
 
-Modul: Agile Software Engineering und Softwaretechnik. Diese Vorgaben gelten für alle Anforderungen in [`voranalyse/03-anforderungen.md`](voranalyse/03-anforderungen.md). Menschen und Agenten prüfen jede neue Anforderung dagegen.
+Modul: Agile Software Engineering und Softwaretechnik. Diese Vorgaben gelten für alle Anforderungen im Anforderungskatalog, [`voranalyse/03-anforderungen.md`](voranalyse/03-anforderungen.md) mit seinen Teildateien. Menschen und Agenten prüfen jede neue Anforderung dagegen.
 
 ## Lieferumfang der Voranalyse
 
