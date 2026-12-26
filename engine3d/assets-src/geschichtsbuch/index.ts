@@ -59,11 +59,11 @@ function emblem(kit: Kit): BufferGeometry[] {
   return [kit.place(kit.extrude(star, { depth: 0.0021, bevel: 0.0008, segments: 1, rim: 0 }), { at }), ...tail];
 }
 
-/** Doppelter Rahmen, Titel und Jahr */
+/** Doppelter Rahmen, Titel und Jahr. Ohne Fase: Ihre schmalen Dreiecke funkeln weiß. */
 function gilding(kit: Kit): BufferGeometry {
   const frame = [0.0145, 0.0185].map((inset, i) => { const x = WIDE / 2 - inset, y = MID - inset; return kit.tube(kit.roundCorners([[-x + 0.008, -y], [x, -y], [x, y], [-x + 0.008, y]], 0.02, { segments: 7 }).map(([a, b]): V3 => [a, MID + b, FRONT + 0.0001]), i ? 0.0006 : 0.0011, { closed: true, radial: 6 }); });
-  const line = (text: string, y: number, height: number) => kit.place(kit.text7(text, { height, depth: 0.0011, weight: 0.19 }), { at: [0.003, y, FRONT + 0.0004] });
-  const back = kit.place(kit.text7(YEAR, { height: 0.0125, depth: 0.0011, weight: 0.17 }), { at: [-WIDE / 2 - 0.0082, 0.121, 0], rotate: [0, -90, 0] });
+  const line = (text: string, y: number, height: number) => kit.place(kit.text7(text, { height, depth: 0.0011, weight: 0.19, bevel: 0 }), { at: [0.003, y, FRONT + 0.0004] });
+  const back = kit.place(kit.text7(YEAR, { height: 0.0125, depth: 0.0011, weight: 0.17, bevel: 0 }), { at: [-WIDE / 2 - 0.0082, 0.121, 0], rotate: [0, -90, 0] });
   const gilt = kit.paint(kit.merge(...frame, line(TITLE[0], 0.2065, 0.0132), line(TITLE[1], 0.1885, 0.0098), line(TITLE[2], 0.165, 0.0155), line(YEAR, 0.0285, 0.0105), back), { wear: 0.12, tone: 0.7, dirt: 0 });
   gilt.userData.painted = true;
   return gilt;
