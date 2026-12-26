@@ -12,7 +12,7 @@ import { GAMES } from "../../tools/lib/games.mjs";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { PLAYER_SPEAKER, shotName, type Talk } from "../features/director/dialogShots.ts";
 import { inWall } from "../features/director/follow.ts";
-import { createPick } from "../input/pick.ts";
+import { createPick, shownHotspots } from "../input/pick.ts";
 import { createActors } from "./actors.ts";
 import type { SceneEvents } from "./context.ts";
 import { FIGURES, type FigureSpec } from "./figures.ts";
@@ -81,7 +81,12 @@ export function play(t: { after(fn: () => void): void }) {
     const span = (v: number[], i: number) => { const [a, b] = [Math.max(-1, Math.min(...v)), Math.min(1, Math.max(...v))]; return a + ((b - a) * (i + 0.5)) / many; };
     return Array.from({ length: many * many }, (_, i) => new Vector2(span(seen.map((p) => p.x), i % many), span(seen.map((p) => p.y), Math.floor(i / many))));
   };
-  /** Welcher Anteil des Ziels im Bild lässt sich anklicken? Ein Klick auf die Mitte allein übersieht, was daneben davorsteht. */
+  /** Was verdeckt das Ziel in der Entfernung `own`? Figuren gehen beim Klick vor, auch wenn ein Hotspot davorsteht. Zu sehen ist dort aber der Hotspot */
+  const coverAt = (ray: Raycaster, own: number): string => {
+    const front = ray.intersectObjects(shownHotspots(stage.active, runtime.state), true)[0];
+    return front && front.distance < own - 1e-3 ? String(front.object.userData.target) : "verdeckt";
+  };
+  /** Welcher Anteil des Ziels im Bild lässt sich anklicken? Ein Klick auf die Mitte allein übersieht, was daneben davorsteht. `instead`: `verdeckt` von Möbeln oder das Ziel, das den Klick dort bekommt */
   const clickable = (target: string): { share: number; instead: string[] } => {
     const body = bodyOf(target);
     if (!body) return { share: 0, instead: ["kein Klickkörper"] };
@@ -92,7 +97,8 @@ export function play(t: { after(fn: () => void): void }) {
       const own = ray.intersectObject(body, true)[0]?.distance;
       if (own === undefined) return [];
       const wall = ray.intersectObjects(walls, false)[0]?.distance ?? Infinity;
-      return [wall < own - 1e-3 ? "verdeckt" : pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts"];
+      const got = pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts";
+      return [got === target && wall < own - 1e-3 ? coverAt(ray, own) : got];
     });
     return { share: hits.filter((h) => h === target).length / Math.max(1, hits.length), instead: [...new Set(hits)].filter((h) => h !== target) };
   };

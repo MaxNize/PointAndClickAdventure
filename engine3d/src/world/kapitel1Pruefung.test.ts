@@ -104,8 +104,8 @@ test("FA-E-40: Bei der Notenvergabe ist jede Person zu treffen, die Klasse vom H
     const { walkTo, rest } = characters.filter((c) => c.character === who).at(-1)!;
     game.look(goalAt(frame, world, [walkTo.x, walkTo.y]));
     const { share, instead } = game.clickable(who);
-    // Von Sitzenden sieht man über der Bank dahinter nur Kopf und Schultern
-    assert.ok(share > (rest === undefined ? 0.4 : 0.3), `${who}: ${share.toFixed(2)}, dort ${instead.join()}`);
+    // Von Sitzenden sieht man über der Bank dahinter nur Kopf und Schultern. Den Rest verdecken nur Möbel, nie ein anderes Klickziel
+    assert.ok(rest === undefined ? share > 0.4 : share > 0.3 && instead.every((what) => what === "verdeckt"), `${who}: ${share.toFixed(2)}, dort ${instead.join()}`);
   }
 });
 
