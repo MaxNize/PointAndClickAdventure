@@ -26,8 +26,8 @@ const ALL = (["demo", "hauptspiel", "kapitel1", "kapitel1 über dem Prolog"] as 
 const cuts = ({ worlds, from, to }: (typeof ALL)[number]) => doorFrom(worlds, from, to)!.how !== undefined, DOORS = ALL.filter((d) => !cuts(d));
 type Way = (typeof DOORS)[number];
 
-test("FA-E-31: Genau eine Tür aller Spiele schneidet, durch jede andere fährt die Kamera", () => {
-  assert.deepEqual(ALL.filter(cuts).map(({ from, to }) => `${from} → ${to}`), ["professorenzimmer → lehrgang"]);
+test("FA-E-31: Nur die zwei Türen aus Bibliothek und Professorenzimmer in den Lehrgang schneiden, durch jede andere fährt die Kamera", () => {
+  assert.deepEqual(ALL.filter(cuts).map(({ from, to }) => `${from} → ${to}`).sort(), ["bibliothek → lehrgang", "professorenzimmer → lehrgang"]);
 });
 
 /** Steht vor der Tür. Beide Räume waren schon einmal dran, was sie beim ersten Mal zeigen, ist vorbei. */
@@ -54,7 +54,7 @@ function ride(game: ReturnType<typeof standing>, each: () => void = () => {}): n
 }
 
 /** Hier liegt die `einfahrt` hinter der Schulter: Wer aus der Tür kommt, müsste fast umkehren. */
-const TURNS_BACK = ["korridor → zimmer", "bibliothek → lehrgang"];
+const TURNS_BACK = ["korridor → zimmer"];
 
 for (const way of DOORS.filter((d) => d.calm)) {
   const { name, from, to, worlds } = way, title = `FA-E-31: ${name}: ${from} → ${to}`;

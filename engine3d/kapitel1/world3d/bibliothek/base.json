@@ -16,7 +16,7 @@
     }
   },
   "doors": {
-    "hotspot-tuer-lehrgang": { "asset": "tuer-bibliothek", "leaf": -78 },
+    "hotspot-tuer-lehrgang": { "asset": "tuer-bibliothek", "leaf": -78, "how": "schnitt" },
     "hotspot-gitter": { "asset": "tuer-magazin", "leaf": -78 }
   },
   "assets": [
