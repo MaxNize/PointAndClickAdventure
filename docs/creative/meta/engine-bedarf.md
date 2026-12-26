@@ -8,10 +8,10 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 |---|---|---|
 | Zähler für Gerettete | EN-04, EN-18 | Bedarf steht fest |
 | Zähler für benutzte Splitter oder Flag je Erinnerung | EN-17 | Bedarf steht fest |
-| Dialogoptionen, die nach Spielstand ausgegraut oder versteckt sind | EN-17, EN-21 | Bedarf steht fest |
-| Splitter an jedem Hotspot und Rezept, löst das Rätsel sofort | EN-20 | Bedarf steht fest |
+| Dialogoptionen, die nach Spielstand ausgegraut oder versteckt sind | EN-17, EN-21 | gebaut: `if` versteckt, `lockedIf` graut aus (FA-E-46) |
+| Splitter an jedem Hotspot und Rezept, löst das Rätsel sofort | EN-20 | teilweise gebaut: eigene Gegenstandsart mit eigener Anzeige, an jedem Ziel benutzbar (FA-G-16). Beim Brauen offen |
 | Flag „ohne Splitter gelöst“ je Rätsel, Folgedialoge lesen es | ST-28, ST-29 | Bedarf steht fest |
-| Bedingung „mindestens n von m Rätseln ohne Splitter gelöst“ (Rettung der Zimmerpartnerin) | Kapitel 2, W-06 | **neu**, Bedarf steht fest |
+| Bedingung „mindestens n von m Rätseln ohne Splitter gelöst“ (Rettung der Zimmerpartnerin) | Kapitel 2, W-06 | gebaut: Bedingung `atLeast` über eine Liste von Flags (FA-E-47) |
 | Warnzeichen nach Splitterzahl (Bildschwanken) | EN-21 | Bedarf steht fest |
 | Figurvarianten nach Spielstand: SVG, Leuchtfarbe, Laufstil, Dialog. Einheitssilhouette, bis eine Bedingung erfüllt ist | EN-01, FG-12 | Bedarf steht fest |
 | Anzeigename nach Spielstand (Materialname, bis vorgestellt) | NA-10, FG-12 | Bedarf steht fest |

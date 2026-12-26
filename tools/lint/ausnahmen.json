@@ -754,7 +754,7 @@
         "Function 'checkReferences'": [28],
         "Function 'checkNodes'": [12]
       },
-      "max-lines": 221
+      "max-lines": 220
     },
     "engine3d/src/world/schema.ts": {
       "max-lines": 286

@@ -58,6 +58,7 @@ export function collectUses(content: ContentIndex): Uses {
       walkEffects(n.effects, at(a, `nodes.${nid}.effects`));
       n.options?.forEach((o, i) => {
         walkCondition(o.if, at(a, `nodes.${nid}.options.${i}.if`));
+        walkCondition(o.lockedIf, at(a, `nodes.${nid}.options.${i}.lockedIf`));
         walkEffects(o.effects, at(a, `nodes.${nid}.options.${i}.effects`));
       });
     }

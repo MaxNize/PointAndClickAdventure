@@ -122,13 +122,13 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 | `hands` | `beide`, `links`, `rechts` oder ein Paar `["rechts", "links"]` für Geber und Nehmer, nur mit `to`. Links und rechts gelten, wenn man die Figur von vorn sieht, `links` ist das Gelenk `hand_l` |
 
 - **Dauer:** mit beiden Händen 3,3 s hinüber und 1,7 s einstecken, mit einer Hand 1,7 s und 0,8 s. Gilt `stowed` schon, während er noch wandert, geht das gut doppelt so schnell.
-- **Größe:** Eine Hand fasst Dinge bis etwa 12 cm Breite. Breitere, etwa eine Kiste oder einen großen Kolben, gibst du mit `beide`, sonst scheinen sie an der Hand zu kleben.
+- **Größe:** Eine Hand fasst Dinge bis etwa 12 cm Breite. Breitere, etwa eine Kiste oder einen großen Kolben, gibst du mit `beide`, sonst scheinen sie an der Hand zu kleben. Mit `beide` hält man Tiefes, etwa ein großes Buch, von selbst weiter von sich und fasst es näher an der Mitte.
 - **Licht daran:** Eine Lampe mit `carried` wandert mit dem Gegenstand, siehe [Licht](licht.md#getragenes-licht).
 - **Abstand:** Die beiden stehen 0,7 bis 0,8 m auseinander und sehen sich an. Weiter reichen Vitas Arme nicht: Bei 0,9 m greift eine Hand 4 bis 9 cm daneben, bei 1,1 m rund 25 cm. Über 0,85 m meldet die Prüfung `scene.give-far`, soweit beide Orte aus den Daten hervorgehen: aus `figure` in der Szene, sonst aus den Plätzen im Inhalt. In einem Gespräch genügt es, wenn der Weg irgendwo nah genug vorbeiführt.
 - **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und wenn nach einer übersprungenen Sequenz das Bild schneidet. Schneidet nichts, weil gleich eine Szene mit `gleiten` anschließt oder die Sequenz gar kein eigenes Bild hatte, läuft die Übergabe weiter. Im Menü ruht sie.
 - Hängt `given` an einer Marke, gilt es nur bis zum Ende der Szene. Was bleiben soll, braucht ein Flag im Ablauf.
 - Zu sehen ist er nur, solange man den sieht, der ihn hält. Trägt jemand ihn in den nächsten Raum, nennt ihn auch dessen `szenen.json` unter `gives`, mit demselben `asset`. Während der Türfahrt ist er nur einmal zu sehen.
-- Was der Geber oder Nehmer sonst in der Hand hat, weicht aus: links auf den Unterarm, rechts an den Gürtel. Mit `offers` hängt der Nehmer es selbst mit der Hand ein, das dauert 1,6 s. Greift die Hand nichts, bleibt es, wo der Clip es hält.
+- Was der Geber oder Nehmer sonst in der Hand hat, weicht aus: links auf den Unterarm, rechts an den Gürtel. Links hängt ein Korb unter dem Arm, etwas Flaches wie Guttas Klemmbrett liegt darauf, die Schrift nach unten. Was flach ist, erkennt die Engine an der Form. Mit `offers` hängt der Nehmer es selbst mit der Hand ein, das dauert 1,6 s. Greift die Hand nichts, bleibt es, wo der Clip es hält.
 - Dasselbe Asset darf in einem anderen Raum unter `assets` stehen, wie die Box im Zimmer. Jeder Ort bekommt dann ein eigenes Exemplar mit dem Licht und den Materialien seines Raums, egal welcher Raum zuerst lädt.
 - Eine Figur darf in mehreren Übergaben vorkommen, auch zugleich, wenn jede eine andere Hand braucht. Brauchen zwei dieselbe Hand, greift sie nach dem, was zuletzt kam, und der andere Gegenstand schwebt. Das meldet niemand.
 

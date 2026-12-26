@@ -3,6 +3,7 @@
 // abhängen (Schalter im Panel, Einstellung `w.buehnenwahl`). Reine Funktionen, ohne DOM, in Node testbar.
 import type { ContentIndex } from "../../../../../core/content/load.ts";
 import type { Condition, ContentError, Room } from "../../../../../core/schema/index.ts";
+import { subConditions } from "../../../../../core/state/conditions.ts";
 import { setStage, type StageSource, type TestraumSetup } from "../../../setup/setup.ts";
 import { STUDIO_PARAM } from "../../../setup/url.ts";
 import { STAGE_ID } from "../../../buehne/studio.ts";
@@ -49,8 +50,7 @@ type Reads = { flags: Set<string>; items: Set<string> };
 function collect(c: Condition, out: Reads): void {
   if ("flag" in c) out.flags.add(c.flag);
   else if ("hasItem" in c) out.items.add(c.hasItem);
-  else if ("not" in c) collect(c.not, out);
-  else ("all" in c ? c.all : c.any).forEach((sub) => collect(sub, out));
+  else subConditions(c).forEach((sub) => collect(sub, out));
 }
 
 /** Bedingungen im Bild des Raums, die über seine Sichtbarkeit entscheiden. Eine weitere Quelle ist eine Zeile. */
