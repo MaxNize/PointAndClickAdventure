@@ -37,33 +37,31 @@
       "exit": { "room": "korridor", "spawn": "von-pruefungssaal" }
     },
     "hotspot-klaerwasser": {
-      "name": "Klärwasser",
+      "name": "Flasche für Klärwasser",
       "walkTo": { "x": 880, "y": 650 },
       "facing": "back",
       "verbs": {
-        "look": [ { "type": "say", "text": "Klärwasser. Es trennt, was nicht zusammengehört." } ],
-        "take": [
+        "look": [
           {
             "type": "if",
             "cond": { "hasItem": "klaerwasser" },
-            "then": [ { "type": "say", "text": "Davon habe ich genug." } ],
-            "else": [ { "type": "addItem", "item": "klaerwasser" } ]
+            "then": [ { "type": "say", "text": "Klärwasser. Es trennt, was nicht zusammengehört." } ],
+            "else": [ { "type": "say", "text": "Leer. Das Rezept steht in meinem Buch." } ]
           }
         ]
       }
     },
     "hotspot-bindeleim": {
-      "name": "Bindeleim",
+      "name": "Flasche für Bindeleim",
       "walkTo": { "x": 880, "y": 650 },
       "facing": "back",
       "verbs": {
-        "look": [ { "type": "say", "text": "Bindeleim. Er verbindet, was zusammengehört." } ],
-        "take": [
+        "look": [
           {
             "type": "if",
             "cond": { "hasItem": "bindeleim" },
-            "then": [ { "type": "say", "text": "Davon habe ich genug." } ],
-            "else": [ { "type": "addItem", "item": "bindeleim" } ]
+            "then": [ { "type": "say", "text": "Bindeleim. Er verbindet, was zusammengehört." } ],
+            "else": [ { "type": "say", "text": "Leer. Das Rezept steht in meinem Buch." } ]
           }
         ]
       }
@@ -450,6 +448,11 @@
                     "type": "say",
                     "text": "Bring mir die Figur aus Kupfer. Ganz aus Kupfer.",
                     "speaker": "statist-pruefer"
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "not": { "all": [ { "hasItem": "klaerwasser" }, { "hasItem": "bindeleim" } ] } },
+                    "then": [ { "type": "say", "text": "Dein Rezeptbuch darfst du benutzen.", "speaker": "statist-pruefer" } ]
                   }
                 ]
               }
