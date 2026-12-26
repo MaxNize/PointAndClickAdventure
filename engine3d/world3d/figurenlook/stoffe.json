@@ -25,7 +25,15 @@
     "tuch-blau": { "color": "#26325c", "rough": 0.93, "metal": 0, "gloss": 0.25, "fuzz": 3.2, "soft": 0.2, "through": 0, "rim": 1.3, "rimSharp": 4.6, "relief": 1, "wear": 0.1, "soul": 0.8, "bright": 2.2, "calm": 0.25, "sheen": "#8ba0e6", "wide": 1 },
     "seide-silber": { "color": "#31353f", "rough": 0.42, "metal": 0, "gloss": 6, "fuzz": 3, "soft": 0.2, "through": 0.4, "rim": 0.8, "rimSharp": 3.4, "relief": 0.4, "wear": 0, "soul": 0.9, "bright": 3, "calm": 0.5, "sheen": "#dadfea", "wide": 1 },
     "bluse-kuehl": { "color": "#31343f", "rough": 0.8, "metal": 0, "gloss": 0.8, "fuzz": 5, "soft": 0.32, "through": 0.9, "rim": 1.4, "rimSharp": 4.2, "relief": 0.7, "wear": 0, "soul": 1.1, "bright": 3.4, "calm": 0.25, "sheen": "#d2d8ea", "wide": 1 },
-    "silber": { "color": "#9aa3b4", "rough": 0.26, "metal": 1, "gloss": 2.5, "fuzz": 0, "soft": 0, "through": 0, "rim": 0.2, "rimSharp": 4, "relief": 0.4, "wear": 0.4, "soul": 1, "calm": 0.8, "wide": 1 }
+    "silber": { "color": "#9aa3b4", "rough": 0.26, "metal": 1, "gloss": 2.5, "fuzz": 0, "soft": 0, "through": 0, "rim": 0.2, "rimSharp": 4, "relief": 0.4, "wear": 0.4, "soul": 1, "calm": 0.8, "wide": 1 },
+    "tuch-unbekannt": { "color": "#35313a", "rough": 0.9, "metal": 0, "gloss": 2.2, "fuzz": 5.5, "soft": 0.4, "through": 0.3, "rim": 0.4, "rimSharp": 4, "relief": 1.1, "wear": 0, "soul": 0.8, "bright": 0.7, "calm": 0.15, "sheen": "#cac3cf", "wide": 1 },
+    "futter-unbekannt": { "color": "#211d25", "rough": 0.72, "metal": 0, "gloss": 2, "fuzz": 1.5, "soft": 0.2, "through": 0, "rim": 0.05, "rimSharp": 6, "relief": 0.4, "wear": 0, "soul": 0.7, "bright": 0.5, "calm": 0.15, "sheen": "#b3a6bb", "wide": 1 },
+    "hose-unbekannt": { "color": "#25242a", "rough": 1, "metal": 0, "gloss": 1.2, "fuzz": 5, "soft": 0.35, "through": 0.1, "rim": 0.4, "rimSharp": 4, "relief": 1.4, "wear": 0, "soul": 0.8, "bright": 0.7, "calm": 0.15, "sheen": "#bcb9c4", "wide": 1 },
+    "haar-unbekannt": { "color": "#171418", "rough": 0.8, "metal": 0, "gloss": 1.2, "fuzz": 0.2, "soft": 0.4, "through": 0.25, "rim": 0.25, "rimSharp": 3.8, "relief": 0.8, "wear": 0.4, "soul": 0.7, "bright": 3, "calm": 0.25, "sheen": "#bdb3b8", "wide": 1 },
+    "haut-unbekannt": { "color": "#1d1a1d", "rough": 0.7, "metal": 0, "gloss": 0.05, "fuzz": 0.04, "soft": 0.42, "through": 0.01, "rim": 0.02, "rimSharp": 6, "relief": 0.2, "wear": 0, "soul": 0.15, "calm": 0.25, "sheen": "#dcd2d2", "wide": 0 },
+    "hand-unbekannt": { "color": "#2d282b", "rough": 0.7, "metal": 0, "gloss": 3.6, "fuzz": 1, "soft": 0.42, "through": 0.1, "rim": 0.05, "rimSharp": 5, "relief": 0.2, "wear": 0, "soul": 0.9, "bright": 0.6, "calm": 0.2, "sheen": "#dfd5d2", "wide": 1 },
+    "leder-unbekannt": { "color": "#1e1a1d", "rough": 0.42, "metal": 0, "gloss": 2.3, "fuzz": 0, "soft": 0, "through": 0, "rim": 0.6, "rimSharp": 4, "relief": 0.35, "wear": 0.3, "soul": 0.9, "calm": 0.15, "sheen": "#d8ccd0", "wide": 1 },
+    "fassung-unbekannt": { "color": "#6b655f", "rough": 0.38, "metal": 1, "gloss": 1.3, "fuzz": 0, "soft": 0, "through": 0, "rim": 0.2, "rimSharp": 4, "relief": 0.3, "wear": 0.4, "soul": 1, "calm": 0.15, "wide": 1 }
   },
   "uses": {
     "figur": "tuch", "figur-hell": "bluse", "figur-gesicht": "haut", "figur-haut": "haut", "figur-haar": "haar", "figur-stoff": "tuch", "figur-leder": "leder", "figur-schleier": "schleier", "figur-glanz": "stein",
