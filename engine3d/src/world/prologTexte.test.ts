@@ -49,3 +49,30 @@ test("FA-E-41: Vor der Zimmertür wartet der Professor nur, bis die Prüfung beg
   assert.deepEqual(look(["pruefung.begonnen"]), [["player", "Die Prüfung läuft noch. Von hier aus bestehe ich sie nicht."]]);
   assert.deepEqual(look(["pruefung.begonnen", "tag.abend"]), [["player", "Für heute bleibe ich hier."]]);
 });
+
+test("FA-E-41: Vita spricht ihre Gesichtsblindheit aus, bevor Gutta ihr das Rezeptbuch gibt, und nur dieses eine Mal", () => {
+  const ask = (flags: string[]) => answers("korridor", ["korridor.betreten", ...flags], [], interact(GUTTA, "talk"));
+  const said = ask([]);
+  assert.deepEqual(said[0], ["player", "Kupfer und Tinte, richtig? Entschuldigung. Gesichter vergesse ich, Material nie."]);
+  assert.deepEqual(said.slice(1).map(([who]) => who), [GUTTA, GUTTA]);
+  assert.match(said[1]![1]!, /^Hier, Vita, nimm dieses Rezeptbuch\./);
+  assert.deepEqual(ask(["rezeptbuch.erhalten"]), [[GUTTA, "Der Prüfungssaal ist am Ende des Korridors."]]);
+});
+
+test("FA-E-19: Cura weiß es, seit Vita bei ihr ist", () => {
+  const { lines, effects } = content.dialogs.get("cura-antwort")!.nodes.start!, said = effects!.flatMap((e) => (e.type === "say" ? [e.text] : []));
+  assert.deepEqual([...lines.map((l) => l.text), ...said], ["Das wirst du merken.", "Seit du bei uns bist, weiß ich, dass dieser Tag kommt."]);
+});
+
+test("FA-G-04: Die losen Köpfe heißen nach ihrem Material, kein Text im Prolog nennt sie nach der Figur", () => {
+  assert.deepEqual(["kupferkopf", "zinnkopf"].map((id) => content.items.get(id)!.def.name), ["Kupferkopf", "Zinnkopf"]);
+  const { files } = loadGame(GAMES.hauptspiel!);
+  assert.deepEqual(Object.entries(files).filter(([, file]) => /Kopf der (Kupfer|Zinn)figur/.test(JSON.stringify(file))).map(([name]) => name), []);
+});
+
+test("FA-E-14: Regina lässt Vita den Splitter, schwärmt vorher davon, und der Prolog geht zu Ende", () => {
+  const evening = ["zimmer.betreten", "zimmer.regina-kennengelernt", "zimmer.gutta-draussen", "zimmer.abend", "tag.abend"], REGINA = "regina-aurum-zimmerpartnerin";
+  const talk = answers("zimmer", evening, ["splitter"], interact(REGINA, "talk")), given = answers("zimmer", evening, ["splitter"], apply("splitter", REGINA));
+  assert.deepEqual(given, talk.toSpliced(2, 0, [REGINA, "Behalt ihn. Er ist deiner. Aber zeig noch mal, wie er leuchtet."]));
+  assert.equal(talk.length, 3);
+});

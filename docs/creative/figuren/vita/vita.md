@@ -64,7 +64,7 @@ Bis zum Ende von Kapitel 2 weiß sie nichts über Seele, Wesen und ihre Herkunft
 
 *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*
 
-- „Kupfer und Tinte, richtig? Entschuldige, ich merke mir Gesichter schlecht. Material nie.“ (zu einem Fremden, Prolog)
+- „Kupfer und Tinte, richtig? Entschuldigung. Gesichter vergesse ich, Material nie.“ (zu Gutta, Prolog, bevor er ihr das Rezeptbuch gibt) *(Lars, 2026-12-26, ersetzt „Entschuldige, ich merke mir Gesichter schlecht. Material nie.“, **Fabian mitsehen**)*
 - „Das ist kein Gold. Das ist Messing, schlecht gemischt. Wer hat das gemacht? Kann ich es noch mal machen?“ (Vorlesung, Kapitel 1)
 - „Ein Splitter ist ja nur ein Stück vom Incendium.“ (zu Honor, nur wenn sie ihm mit Splitter hilft, Kapitel 1, 2026-12-22, OP-17)
 - „Ich weiß es einfach. Nur nicht, woher.“ (nach einem Splitter, Kapitel 2, OP-83)

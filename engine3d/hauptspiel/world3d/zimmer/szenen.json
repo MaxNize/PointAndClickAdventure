@@ -172,6 +172,26 @@
         }
       ]
     },
+    "regina-abend-splitter": {
+      "on": "dialog",
+      "marks": { "gibt": 0, "leuchtet": { "when": { "flag": "zimmer.splitter-gezeigt" } } },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.11, 1.5, 2.99], "target": [3.71, 1.36, 1.23], "fov": 32, "blur": 0.5 },
+            { "t": 8, "position": [3.17, 1.49, 2.84], "target": [3.71, 1.36, 1.23], "fov": 32, "blur": 0.5 }
+          ]
+        },
+        {
+          "mark": "leuchtet", "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.64, 1.27, 3.72], "target": [3.44, 1.15, 1.2], "fov": 30, "blur": 0.4 },
+            { "t": 12, "position": [3.64, 1.26, 3.56], "target": [3.44, 1.15, 1.2], "fov": 30, "blur": 0.4 }
+          ]
+        }
+      ]
+    },
     "regina-abend-ende": {
       "on": "dialog",
       "shots": [
@@ -223,12 +243,12 @@
       "asset": "splitter",
       "from": "player",
       "hands": "links",
-      "held": { "flag": "szene.regina-abend.zeigt" },
-      "raise": { "when": { "flag": "szene.regina-abend.zeigt" }, "to": 1.3, "ms": 1100 }
+      "held": { "any": [{ "flag": "szene.regina-abend.zeigt" }, { "flag": "szene.regina-abend-splitter.gibt" }] },
+      "raise": { "when": { "any": [{ "flag": "szene.regina-abend.zeigt" }, { "flag": "szene.regina-abend-splitter.leuchtet" }] }, "to": 1.3, "ms": 1100 }
     }
   },
   "signals": {
-    "splitterschein": { "when": { "flag": "szene.regina-abend.zeigt" }, "drives": [ { "do": "light", "light": "splitterschein", "ms": 700, "offMs": 700 } ] },
+    "splitterschein": { "when": { "any": [{ "flag": "szene.regina-abend.zeigt" }, { "flag": "szene.regina-abend-splitter.leuchtet" }] }, "drives": [ { "do": "light", "light": "splitterschein", "ms": 700, "offMs": 700 } ] },
     "boxschein": {
       "when": { "all": [ { "flag": "szene.box-verstecken.allein" }, { "not": { "flag": "szene.box-verstecken.zu" } } ] },
       "drives": [ { "do": "light", "light": "boxschein", "ms": 300, "offMs": 1100 } ]

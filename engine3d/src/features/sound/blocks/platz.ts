@@ -1,6 +1,6 @@
 // Klang vom Platz am Incendium: das Lied vom Bauern, wie es über den Platz weht. Niemand singt, man hört nur die Töne.
 import { silence } from "../dsp.ts";
-import { loop } from "./loops.ts";
+import { fire, loop } from "./loops.ts";
 import type { BlockSet } from "./types.ts";
 
 /** Halbtöne über dem Grundton und Länge in Schlägen, vier Zeilen wie im Lied. `null` ist die Pause zum Luftholen. */
@@ -11,7 +11,11 @@ export const SONG: readonly (readonly [step: number | null, beats: number])[] = 
 const BEAT = 0.62, ROOT = 293.66, TOTAL = SONG.reduce((s, [, beats]) => s + beats, 0);
 
 export const SQUARE: BlockSet = {
-  "lied-fern": loop("Ein Kinderlied, weit weg über einem Platz: nur die Töne, keine Stimme", TOTAL * BEAT, 0.012, (t, out) => {
+  // Mit `feuer` vier Feuer, die nie zugleich knacken. Verschieden lang, damit sich auch ihr Zusammenspiel nicht wiederholt.
+  "feuer-2": fire("Zweites Feuer am Platz, knackt für sich", 8.7),
+  "feuer-3": fire("Drittes Feuer am Platz, knackt für sich", 7.4),
+  "feuer-4": fire("Viertes Feuer am Platz, knackt für sich", 9.3),
+  "lied-fern": loop("Ein Kinderlied, weit weg über einem Platz: nur die Töne, keine Stimme", TOTAL * BEAT, 0.052, (t, out) => {
     let at = 0;
     const tones = silence(t);
     for (const [step, beats] of SONG) {
