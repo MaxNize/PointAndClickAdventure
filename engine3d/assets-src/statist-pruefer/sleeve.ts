@@ -80,5 +80,8 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing, c
     shirt.cloth(36, 7, hand((u, v) => wrist(u, mix(1.62, 1.955, v), 0.0016 * smooth(0, 0.3, v))), { thick: 0.0016, closed: true, open: "u" });
     // Boden zwischen Manschette und Ärmel, sonst sähe man durch den Ärmel hindurch
     for (const flip of [false, true]) lining.grid(24, 2, hand((u, v) => wrist(u, 1.68, 0).lerp(around(arm, side, turned(u), 1.6, -0.003), v)), { closed: true, flip });
+    // Und einer in der Manschette: Neben dem Handgelenk blitzte sonst der Raum dahinter durch
+    lining.grid(24, 2, hand((u, v) => wrist(u, 1.67, 0).lerp(arm.at(1.67), v * 0.96)), { closed: true });
+    lining.grid(24, 2, hand((u, v) => wrist(u, 1.672, 0).lerp(arm.at(1.672), v * 0.96)), { closed: true, flip: true });
   }
 }
