@@ -4,6 +4,7 @@
 // Schnitt steht so lange der alte.
 import type { Quaternion, Vector3 } from "three";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { calmMotion } from "../app/motion.ts";
 import type { SceneEvents, ViewState } from "./context.ts";
 import { SKIP_SEC } from "./leap.ts";
 import type { Passage } from "./passageSchema.ts";
@@ -109,8 +110,8 @@ export function createPassage({ host, stage, actors, camera, view, events, ready
         return;
       }
       const { frame, view: own, world } = stage.room(to), { x, y } = host.runtime.state.player;
-      // Hat der Raum eine `einfahrt`, beginnt er dort, und die Regie fährt weiter, wie nach einer Türfahrt.
-      const goal = lifted(world.cameras.einfahrt ? arrivalGoal(frame, own, world, [x, y]) : goalAt(frame, world, [x, y]), camera.aspect);
+      // Hat der Raum eine `einfahrt`, beginnt er dort, und die Regie fährt weiter, wie nach einer Türfahrt. Bei „Bewegung verringern“ fährt nichts.
+      const goal = lifted(world.cameras.einfahrt && !calmMotion() ? arrivalGoal(frame, own, world, [x, y]) : goalAt(frame, world, [x, y]), camera.aspect);
       camera.position.copy(goal.position);
       camera.lookAt(goal.target);
       applyFov(camera, goal.fov);
