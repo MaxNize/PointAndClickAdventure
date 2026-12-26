@@ -28,6 +28,8 @@ Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
 | `rooms/<raum>/room.json` auf beiden Seiten | eine **Ergänzung**, siehe unten |
 | jede andere Datei auf beiden Seiten | Fehler `layer.file-duplicate`, auch wenn beide gleich sind. Figuren und Gegenstände des Grundspiels sind schon da |
 
+**Ein Raum ohne Ergänzung bleibt auch im Kapitel der des Grundspiels**, mit Figuren, Sätzen und `onEnter`. Jeder Raum, in den das Kapitel führt, braucht deshalb eine, notfalls nur mit `schemaVersion` und `id`. Ein Test prüft das für Kapitel 1.
+
 Eine Ergänzung nennt `schemaVersion`, `id` und davon, was sie braucht: `spawns`, `hotspots`, `characters`, `parts`, `onEnter`. `A` heißt: `since` ist gesetzt.
 
 | Teil | Einträge des Grundspiels | Einträge der Schicht |

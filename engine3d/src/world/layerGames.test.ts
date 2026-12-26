@@ -100,16 +100,25 @@ test("FA-E-54: Kapitel 1 beginnt mit dem Endstand des Prologs", () => {
   assert.deepEqual(begun.map((s) => [[...s.flags].sort(), s.inventory]), [[[...flags, since].sort(), inventory]]);
 });
 
-test("FA-E-54: Danach ist es Tag, der Splitter liegt einmal im Inventar, die Fläschchen bleiben", () => {
-  const { content, layer } = loadGame(GAMES.kapitel1), { flags, inventory } = layer!.start, begin = (extra: string[] = []) => {
+test("FA-E-54: Danach ist es Tag, der Splitter liegt einmal im Inventar, auch wenn ihn ein alter Prolog nicht gab", () => {
+  const { content, layer } = loadGame(GAMES.kapitel1), { flags, inventory } = layer!.start, begin = (from?: { items: string[] }) => {
     const runtime = createRuntime(content, { room: content.game!.startRoom, spawn: content.game!.startSpawn });
-    for (const item of extra) runtime.runEffects([{ type: "addItem", item }]);
+    // Aus dem Prolog kommt man mit dessen Stand und dem Flag der Schicht.
+    if (from) runtime.runEffects([...[...flags, layer!.since].map((flag) => ({ type: "setFlag" as const, flag })), ...from.items.map((item) => ({ type: "addItem" as const, item }))]);
     runtime.start();
     assert.ok(settle(runtime, DEFAULTS));
     return snapshotState(runtime.state);
   };
   const over = ["prolog.ende", "tag.abend", "zimmer.lampe-aus"], { flags: now, inventory: bag } = begin();
   assert.deepEqual([...now].sort(), [...flags.filter((f) => !over.includes(f)), layer!.since, "lehrgang.betreten", "zeit.s1w1"].sort());
-  assert.deepEqual(bag, { ...Object.fromEntries(inventory.map((i) => [i.item, i.count])), splitter: 1 });
-  assert.equal(begin(["splitter"]).inventory.splitter, 1, "Gibt ihn schon der Prolog, kommt keiner dazu");
+  assert.deepEqual(bag, Object.fromEntries(inventory.map((i) => [i.item, i.count])));
+  assert.deepEqual([["splitter"], []].map((items) => begin({ items }).inventory), [{ splitter: 1 }, { splitter: 1 }], "mit Splitter und aus einem alten Spielstand ohne");
+});
+
+test("FA-E-52: Jeder Raum des Prologs, in den Kapitel 1 führt, hat eine Ergänzung", () => {
+  // Ohne sie gälten dort weiter die Einträge des Prologs, auch sein `onEnter`: Er gäbe einen verbrauchten Splitter zurück.
+  const { content, own, world } = loadGame(GAMES.kapitel1), extended = readContent(path.join(ROOT, GAMES.kapitel1.content)).files, reached = new Set(own);
+  for (const id of reached) for (const { exit } of Object.values(content.rooms.get(id)!.def.hotspots ?? {})) if (exit) reached.add(exit.room);
+  for (const id of reached) for (const to of Object.keys(content.rooms.has(id) ? ((world.files[`world3d/${id}/base.json`] as { passages?: object }).passages ?? {}) : {})) reached.add(to);
+  assert.deepEqual([...reached].filter((id) => !(`content/rooms/${id}/room.json` in extended)), []);
 });

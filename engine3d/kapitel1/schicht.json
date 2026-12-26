@@ -26,7 +26,8 @@
     ],
     "inventory": [
       { "item": "bindeleim", "count": 1 },
-      { "item": "klaerwasser", "count": 1 }
+      { "item": "klaerwasser", "count": 1 },
+      { "item": "splitter", "count": 1 }
     ]
   }
 }
