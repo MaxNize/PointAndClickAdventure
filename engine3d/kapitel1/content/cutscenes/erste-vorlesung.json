@@ -19,7 +19,7 @@
     { "type": "say", "text": "Vita." },
     {
       "type": "say",
-      "text": "Schön, dass ihr da seid. Drei Rezepte für heute, alle stehen in eurem Buch.",
+      "text": "Schön, dass ihr da seid. Drei Rezepte für heute. Zwei stehen schon in eurem Buch.",
       "speaker": "iuvare-sal-professor-alchemie"
     },
     { "type": "say", "text": "Klärwasser trennt, was nicht zusammengehört.", "speaker": "iuvare-sal-professor-alchemie" },
