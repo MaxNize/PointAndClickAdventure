@@ -114,7 +114,7 @@ export function createRoomHost<T>({ work, first, lacking = false, rings, pinned,
     signal.throwIfAborted();
     const before = megabytes(), missing = await raise(room, signal, next);
     phases.set(room, "warming");
-    // Lieber stockt der Raum beim ersten Zeigen, als dass der Wechsel dorthin für immer schwarz bleibt.
+    // Lieber stockt der Raum beim ersten Zeigen, als dass der Wechsel dorthin nie beginnt und man im alten Raum festsitzt.
     try { await work.warm(room, next); } catch (e) { if (signal.aborted) { free(room); throw e; } console.error(`warmup.failed: „${room}“ kann beim ersten Betreten stocken: ${String(e)}`); }
     sizes.set(room, Math.max(1, megabytes() - before));
     phases.set(room, "ready");

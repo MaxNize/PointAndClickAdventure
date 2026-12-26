@@ -58,7 +58,8 @@ for (const how of ["schnitt", "blende"] as const) test(`FA-E-41: ${how === "schn
   game.wait(1.1, () => { if (game.travel.active) assert.deepEqual([game.shot().at, game.shot().letterbox, game.marks(), game.stage.active.id], [old.at, 1.44, ["abfahrt.los"], HOF]); });
   assert.deepEqual([game.travel.active, game.runtime.state.cutscenes.length], [true, 2], "die neue Szene läuft im Kern schon");
   ready.push(STUBE);
-  do game.step(); while (game.travel.active);
+  game.step();
+  if (how === "blende") while (game.travel.active) game.step();
   assert.deepEqual([game.stage.active.id, game.marks(), game.shot().letterbox], [STUBE, [], 0.3]);
   near(game.pose().position, ahead.position);
   game.wait(0.4);
