@@ -41,5 +41,5 @@ export function createMirrorStep({ scenePass, camera, quality, floor: ask, floor
   if (!floor) return { over, velocity: plain, warm() {}, forget() {} };
   const motion = moves = own(new FloorMotionNode(scenePass, floor, floorShare()));
   tuners.push((q) => { if (q.floor) floor.scale = q.floor.scale; });
-  return { over, velocity: () => motion.getTextureNode(), warm(on) { floor.warm = motion.warm = on; }, forget: () => { motion.forget(); } };
+  return { over, velocity: () => motion.getTextureNode(), warm(on) { floor.warm = motion.warm = on; }, forget: () => { motion.forget(); floor.calm.forget(); } };
 }
