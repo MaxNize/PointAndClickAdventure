@@ -14,8 +14,8 @@ import { createShowcase, type Showcase } from "./showcase.ts";
 import { turnAngle } from "./turntable.ts";
 
 const HZ = 30;
-/** Fächer mit gerader Kantenlänge, damit eine Größenänderung nicht jedes Mal neuen Speicher braucht */
-const cellSize = () => { const slot = document.querySelector(".inventory__icon")?.getBoundingClientRect().width ?? 82; return Math.min(256, Math.max(64, Math.ceil((slot * Math.min(2, devicePixelRatio)) / 16) * 16)); };
+/** Fächer mit gerader Kantenlänge, damit eine Größenänderung nicht jedes Mal neuen Speicher braucht. Das größte Bildchen auf der Seite bestimmt sie, das ist meist der Splitter. */
+const cellSize = () => { const slot = Math.max(0, ...[...document.querySelectorAll<HTMLElement>(".inventory__icon")].map((e) => e.offsetWidth)) || 82; return Math.min(256, Math.max(64, Math.ceil((slot * Math.min(2, devicePixelRatio)) / 16) * 16)); };
 
 export type Studio = {
   /** Stellplatz eines Gegenstands, der fertig geladen ist */
