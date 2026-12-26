@@ -180,3 +180,44 @@ for (const [width, height, pages] of [[1920, 1080, 2], [1280, 720, 2], [700, 900
     }));
     expect(register).toEqual(RECIPES.map(() => ({ size: true, free: true })));
   });
+
+/** Rechtsklick auf die Kiste, das Kontextmenü des Raums geht auf. */
+async function openMenu(page: Page) {
+  const box = (await page.locator('svg[data-room] g#hotspots [id="hotspot-kiste"]').boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: "right" });
+  await expect(page.getByTestId("context-menu")).toBeVisible();
+}
+
+test("FA-G-01: bei offenem Kontextmenü bleibt das Buch zu, danach gilt schon der erste Klick auf „Herstellen“", async ({ page }) => {
+  await allUnlocked(page);
+  await openMenu(page);
+  await page.keyboard.press("r");
+  await expect(book(page)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("context-menu")).toHaveCount(0);
+  await page.keyboard.press("r");
+  await book(page).getByRole("button", { name: "Trank herstellen" }).click();
+  await expect.poll(async () => (await engineState(page)).inventory).toEqual({ trank: 1 });
+});
+
+test("FA-G-01: eine gehaltene Eingabetaste stellt einmal her, Esc schließt nur das Buch, der Gegenstand bleibt in der Hand", async ({ page }) => {
+  await allUnlocked(page);
+  await page.keyboard.press("r");
+  await expect(book(page).getByRole("button", { name: "Trank herstellen" })).toBeFocused();
+  for (let i = 0; i < 4; i++) await page.keyboard.down("Enter"); // ab dem zweiten Mal als Wiederholung
+  await page.keyboard.up("Enter");
+  expect((await engineState(page)).inventory).toEqual({ trank: 1 });
+  await page.keyboard.press("Escape");
+
+  const held = page.locator('[data-inventory-item="trank"][data-held]');
+  await page.locator('[data-inventory-item="trank"]').click({ button: "right" });
+  await page.getByTestId("context-menu").getByText("Benutzen mit …").click();
+  await expect(held).toHaveCount(1);
+  await page.keyboard.press("r");
+  await expect(book(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(book(page)).toHaveCount(0);
+  await expect(held).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(held).toHaveCount(0);
+});

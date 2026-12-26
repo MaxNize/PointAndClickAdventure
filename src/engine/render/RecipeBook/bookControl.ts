@@ -35,7 +35,12 @@ export type BookGate = {
   ready(): boolean;
   /** Hält die Uhr des Spiels an, solange das Buch offen ist. Die Rückgabe lässt sie weiterlaufen. */
   hold?(): () => void;
+  /** Uhr des Browsers in ms, Vorgabe `performance.now`. Nicht die des Spiels: Die steht bei offenem Buch. */
+  now?(): number;
 };
+
+/** So lange nach dem Aufgehen von selbst gilt ein Klick daneben noch dem Gespräch davor (ms). */
+export const IMPATIENT_MS = 500;
 
 export type BookControl = {
   subscribe(onChange: () => void): () => void;
@@ -46,6 +51,8 @@ export type BookControl = {
   check(): void;
   toggle(): void;
   close(): void;
+  /** Klick daneben oder Rechtsklick. Gleich nach dem Aufgehen von selbst bleibt das Buch offen, es käme sonst nie wieder. */
+  dismiss(): void;
   /** Legt die Doppelseite mit Seite `page` auf, begrenzt auf die vorhandenen. */
   turnTo(page: number): void;
   /** Blättert um eine Doppelseite weiter oder zurück, mit `span` 1 um eine Seite. */
@@ -70,6 +77,8 @@ export function createBookControl(runtime: Runtime, gate: BookGate): BookControl
   /** Das Spiel stand seit seinem Beginn schon einmal still. Vorher gilt alles als bekannt. */
   let settled = false;
   let wantsOpen = false;
+  let openedAt = 0;
+  const now = gate.now ?? (() => performance.now());
   const unread = new Set<string>();
 
   const unlocked = () => unlockedRecipes(runtime.content, runtime.state);
@@ -87,6 +96,7 @@ export function createBookControl(runtime: Runtime, gate: BookGate): BookControl
   const open = (byItself: boolean) => {
     const first = unlocked().find((r) => unread.has(r.id));
     release = gate.hold?.();
+    openedAt = now();
     wantsOpen = false;
     show({ ...shown, open: true, byItself, page: first?.page ?? Math.min(shown.page, pages().length) });
   };
@@ -133,9 +143,9 @@ export function createBookControl(runtime: Runtime, gate: BookGate): BookControl
   return {
     subscribe: (onChange) => { listeners.add(onChange); return () => void listeners.delete(onChange); },
     getSnapshot() {
-      const now = pages(), key = JSON.stringify([now, [...unread]]);
+      const all = pages(), key = JSON.stringify([all, [...unread]]);
       const { page: _, ...rest } = shown;
-      if (cache?.key !== key) cache = { key, view: { ...rest, first: firstOf(shown), pages: now, fresh: new Set(unread) } };
+      if (cache?.key !== key) cache = { key, view: { ...rest, first: firstOf(shown), pages: all, fresh: new Set(unread) } };
       return cache.view;
     },
     connect() {
@@ -161,6 +171,7 @@ export function createBookControl(runtime: Runtime, gate: BookGate): BookControl
       else if (canOpen()) { judge(); open(false); }
     },
     close,
+    dismiss() { if (!shown.byItself || now() - openedAt >= IMPATIENT_MS) close(); },
     turnTo,
     turn: (by) => turnTo(firstOf(shown) + by * shown.span),
     fit(span) { if (span !== shown.span) show({ ...shown, span }); },

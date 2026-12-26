@@ -14,6 +14,8 @@
     "klang-zinn-kopf-kupfer": { "when": { "flag": "pruefung.zinn.kopf-kupfer" }, "drives": [{ "do": "sound", "sound": "zinnfigur-kopf-kupfer" }] },
     "klang-zinn-kopf-zinn": { "when": { "flag": "pruefung.zinn.kopf-zinn" }, "drives": [{ "do": "sound", "sound": "zinnfigur-kopf-zinn" }] },
     "klang-zinn-geklebt": { "when": { "flag": "pruefung.zinn.geklebt" }, "drives": [{ "do": "sound", "sound": "zinnfigur-geklebt" }] },
+    "klang-klaerwasser-fuellt": { "when": { "hasItem": "klaerwasser" }, "drives": [{ "do": "sound", "sound": "klaerwasser-fuellt" }] },
+    "klang-bindeleim-fuellt": { "when": { "hasItem": "bindeleim" }, "drives": [{ "do": "sound", "sound": "bindeleim-fuellt" }] },
     "klang-splitter": { "when": { "flag": "szene.splitter.holt" }, "drives": [{ "do": "sound", "sound": "laborregal-rechts-splitter" }] },
     "klang-splitter-hand": { "when": { "flag": "szene.splitter.fasst" }, "drives": [{ "do": "sound", "sound": "splitter-hand" }] },
     "klang-splitter-tasche": { "when": { "flag": "szene.splitter.steckt" }, "drives": [{ "do": "sound", "sound": "splitter-tasche" }] }
@@ -36,6 +38,8 @@
     "zinnfigur-kopf-kupfer": { "sound": "kopf-setzt-kupfer", "gain": 0.9 },
     "zinnfigur-kopf-zinn": { "sound": "kopf-setzt-zinn", "gain": 0.9 },
     "zinnfigur-geklebt": { "sound": "leim-klebt", "gain": 1 },
+    "klaerwasser-fuellt": { "sound": "klaerwasser-fuellt", "gain": 0.8 },
+    "bindeleim-fuellt": { "sound": "bindeleim-fuellt", "gain": 0.8 },
     "laborregal-rechts-splitter": { "sound": "splitter-klingt", "gain": 0.8 },
     "splitter-hand": { "sound": "splitter-in-handschuh", "gain": 0.9 },
     "splitter-tasche": { "sound": "splitter-eingesteckt", "gain": 0.9 },
