@@ -13,6 +13,7 @@ import { liveShots } from "./checkCalm.ts";
 import { valueAt } from "./curve.ts";
 import { shotStarts } from "./flow.ts";
 import { createGlide, near, poseOf, viewOf, type Glide, type View } from "./glide.ts";
+import { alike } from "./stills.ts";
 import { compileShot, lengthOf } from "./track.ts";
 import type { Part } from "./turns.ts";
 
@@ -21,6 +22,8 @@ export type Place = Pick<RoomPlan, "frame" | "world">;
 type Seat = { claim: Claim; glide: Glide; place: Place; part: Part; /** Uhr des Kerns, bei der die Kamera begann (ms) */ zero: number; /** letzte gezeigte Einstellung der Szene */ shown: number; /** Die Szene schloss an die vorige an, deren Bild stand noch. */ joined?: boolean; /** Wert, bis die Szene eine eigene Kurve dafür hat */ before: Record<Look, () => number>;
   /** Bild darunter, einmal je Bild gerechnet: Bei n Rückfahrten übereinander wären es sonst 3^n. */ base?: Frame | undefined;
   /** Was am Pult hängt */ picture(): Shot; /** Das Bild hat geworfen. */ broken?: boolean };
+/** Was es braucht, um ein Bild der Szene zu rechnen */
+type Staged = Pick<Seat, "place" | "part" | "before">;
 
 /** Punkt in Metern des Raums, in der Welt */
 export const toWorld = ({ frame }: Place, [x, y, z]: V3) => frame.toWorld([x / METERS_PER_UNIT, z / METERS_PER_UNIT], y);
@@ -39,6 +42,8 @@ function steady(at: (t: number) => View): (t: number) => View {
 export type SceneRide = {
   /** Eine Szene kommt ins Bild. `joins`: Sie schließt an die vorige an, deren Bild steht noch. Sonst wächst sie über das, was gerade zu sehen ist. */
   begin(part: Part, place: Place, joins: boolean): void;
+  /** Bild, mit dem die Szene bei „Bewegung verringern“ beginnt, bevor `begin` sie zeigt. Darauf endet der Raumwechsel davor. */
+  first(part: Part, place: Place): Shot;
   /** Einstellungen, deren Beginn erreicht ist */
   update(): void;
   /** Endstand der Szene, auch wenn sie nicht so weit kam. Zurück kommt seine Belichtung. */
@@ -57,13 +62,13 @@ export type SceneRide = {
 export function createSceneRide(desk: Desk, clock: () => number, home: () => CameraGoal, calm: () => boolean, aspect: () => number): SceneRide {
   let seat: Seat | undefined;
   const ridden = ({ zero }: Seat) => (clock() - zero) / 1000;
-  const look = ({ part: { scene, anchors }, before }: Seat, name: Look, t: number): number => {
+  const look = ({ part: { scene, anchors }, before }: Staged, name: Look, t: number): number => {
     const curve = scene.look?.[name];
     if (!curve) return before[name]();
     const { mark, keys } = curveAt(curve), from = anchors.timeOf(mark);
     return from === undefined || t < from ? before[name]() : valueAt(keys, t - from);
   };
-  const shotOf = (s: Seat, view: View, t: number): Shot => {
+  const shotOf = (s: Staged, view: View, t: number): Shot => {
     const { position, target, fov, blur } = poseOf(view), goal = toWorld(s.place, target);
     return { position: toWorld(s.place, position), target: goal, focus: goal, fov, blur, exposure: look(s, "exposure", t), letterbox: look(s, "letterbox", t) };
   };
@@ -73,14 +78,23 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
     of().broken = true;
     console.error("Bild einer Szene abgebrochen, das Spiel läuft weiter:", error);
   });
-  const compile = ({ part, place }: Seat, i: number) => {
+  const compile = ({ part, place }: Staged, i: number) => {
     const shot = part.scene.shots[i]!, at = compileShot(shot, place, steady(() => viewIn(place, home())));
     // Wie am Ende der Türfahrt hebt sich im schmalen Fenster der Blick, sonst spränge er beim Übergang.
     return fromDoor(shot, place.world) ? (t: number) => { const v = at(t); return { ...v, pitch: v.pitch + liftOf(aspect(), v.fov) }; } : at;
   };
 
-  /** Wo eine Einstellung steht: am Ende. Setzt sie mit „Bewegung verringern“ die Türfahrt fort, bleibt deren Bild, sonst schnitte es auf fast dasselbe. */
-  const restOf = ({ part, place }: Seat, i: number) => { const shot = part.scene.shots[i]!; return calm() && fromDoor(shot, place.world) ? 0 : lengthOf(shot); };
+  /**
+   * Bild einer Einstellung bei „Bewegung verringern“: ihr letzter Punkt. Zeigt er fast dasselbe wie `now`, was gerade zu sehen ist, bleibt das stehen.
+   * Nur `standard` folgt weiter der Spielfigur. Alles steht schon beim Beginn fest: Später ist womöglich die nächste Szene dran.
+   */
+  const stillOf = (s: Staged, i: number, now: View): (() => View) => {
+    const shot = s.part.scene.shots[i]!, at = compile(s, i), end = lengthOf(shot);
+    return shot.path !== "standard" && alike(now, at(end)) ? () => now : () => at(end);
+  };
+  /** Einstellungen, deren Beginn `t` Sekunden nach dem der Szene erreicht ist */
+  const due = ({ scene, anchors }: Part, t: number, wait: (i: number) => number) =>
+    liveShots(shotStarts(scene, anchors.timeOf).map((start, i) => (start !== undefined && start + wait(i) <= t ? start : undefined)));
 
   /**
    * So lange (s) wartet mit „Bewegung verringern“ der Schnitt. Ein Gespräch, das an eine Szene anschließt, darf lange vor dem Ziel losgleiten:
@@ -132,22 +146,25 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
       seat = s;
       claim.cut(s.picture);
     },
+    first(part, place) {
+      const s: Staged = { part, place, before: { exposure: () => 1, letterbox: () => 0 } }, t = part.time(), now = viewIn(place, home()), shown = due(part, t, () => 0).at(-1);
+      return shotOf(s, shown ? stillOf(s, shown.i, now)() : now, t);
+    },
     update() {
       if (!seat) return;
-      const s = seat, { scene, anchors, begin } = s.part, t = s.part.time(), offset = (begin - s.zero) / 1000;
-      const starts = shotStarts(scene, anchors.timeOf).map((start, i) => (start !== undefined && start + waits(s, i) <= t ? start : undefined));
-      for (const { i, start } of liveShots(starts)) {
+      const s = seat, { scene, begin } = s.part, offset = (begin - s.zero) / 1000;
+      for (const { i, start } of due(s.part, s.part.time(), (n) => waits(s, n))) {
         if (i <= s.shown) continue;
-        const shot = scene.shots[i]!, at = compile(s, i), still = calm(), cut = still || shot.how === "schnitt";
-        s.glide.go(offset + start, still ? () => at(restOf(s, i)) : at, cut ? 0 : shot.sec);
+        const shot = scene.shots[i]!, still = calm(), cut = still || shot.how === "schnitt";
+        s.glide.go(offset + start, still ? stillOf(s, i, s.glide.viewAt(ridden(s))) : compile(s, i), cut ? 0 : shot.sec);
         s.shown = i;
       }
     },
     rest() {
       if (!seat) return 1;
-      const s = seat, { scene } = s.part, last = scene.shots.length - 1, at = compile(s, last);
+      const s = seat, { scene } = s.part, last = scene.shots.length - 1, at = compile(s, last), view = calm() ? stillOf(s, last, s.glide.viewAt(ridden(s))) : () => at(lengthOf(scene.shots[last]!));
       const end = (name: Look) => { const curve = scene.look?.[name]; return curve ? curveAt(curve).keys.at(-1)![1] : s.before[name](); };
-      s.claim.cut(safe(() => s, () => ({ ...shotOf(s, at(restOf(s, last)), 0), exposure: end("exposure"), letterbox: end("letterbox") })));
+      s.claim.cut(safe(() => s, () => ({ ...shotOf(s, view(), 0), exposure: end("exposure"), letterbox: end("letterbox") })));
       return end("exposure");
     },
     reset() { seat = undefined; },

@@ -1,6 +1,7 @@
 // Hochfahren des Maschinenraums: Der Countdown zeigt, was gleich aufwacht (Zahnräder, Kessel, Schacht), danach zeigt
 // dieselbe Reihe, wie es läuft. Beim „Eins …“ steht der Schacht schon vorn im Bild: Die Klappe springt im selben Schritt
 // auf, in dem der Kern die Maschine anwirft. Was sich bewegt, steht in world3d/maschinenraum, Text und Dauer im Kern.
+import { calmMotion } from "../../app/motion.ts";
 import type { WorldContext } from "../../world/context.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
 import type { Claim, Desk, Shot } from "./desk.ts";
@@ -66,7 +67,7 @@ export function createStartup({ host, stage, events }: WorldContext, desk: Desk)
       const on = (flag: string) => state.flags.has(flag);
       // Alles andere ist „Klack. Nichts.“ oder „Sie läuft doch schon!“. Bei „Bewegung verringern“ zeigt die Standardansicht
       // Kessel, Zahnräder und Schacht zugleich, sie bleibt stehen.
-      if (!on(A!) || !on(B!) || on(C!) || on(RUNS) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!on(A!) || !on(B!) || on(C!) || on(RUNS) || calmMotion()) return;
       [beat, t, run, line] = [0, 0, undefined, state.speech];
       claim?.release(0);
       claim = desk.claim("hochfahren", 20);

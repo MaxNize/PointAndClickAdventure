@@ -2,6 +2,7 @@
 // gehört zur Demo (src/demo). Sie braucht vom Spiel nur die fertig geladene Rotunde, die Kamera und das Kamerapult. Beschreibung: docs/kamera.md.
 import type { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { calmMotion } from "../../../app/motion.ts";
 import { PLAYERS } from "../../../demo/variants.ts";
 import { bindHold } from "../../../input/bindHold.ts";
 import { titleGate } from "../../../ui/title/gate.ts";
@@ -56,7 +57,7 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
     entered = true;
     await warmed();
     const theatre = await prepared, claim = desk.claim("auffaltung", 30, { still: true }), end = Promise.withResolvers<void>();
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = calmMotion();
     let skipped = false, letGo = () => {};
     theatre.cast(runtime.content.game!.player);
     const skip = () => { skipped = true; end.resolve(); };
