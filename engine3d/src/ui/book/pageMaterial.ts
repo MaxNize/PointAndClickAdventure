@@ -1,11 +1,16 @@
 // Oberflächen aus Papier im Buch vor der Kamera: ein Blatt mit zwei beschriebenen Seiten und der Schnitt der übrigen Lagen.
-import { Color, DataTexture, DoubleSide, MeshStandardNodeMaterial, SRGBColorSpace, type Node, type Texture } from "three/webgpu";
+import { Color, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshStandardNodeMaterial, SRGBColorSpace, type Node, type Texture } from "three/webgpu";
 import { attribute, color, float, Fn, mix, mx_noise_float, normalLocal, positionGeometry, positionViewDirection, select, smoothstep, texture, transformNormalToView, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 
 /** Eine beschriebene Seite. `written`: So weit ist die Feder, 0 leer, ab 1,1 alles trocken. */
 export type Page = { paper: Texture; ink: Texture; clock: Texture; written: number; dispose(): void };
-const dot = (r: number, g: number, b: number, a: number) => { const t = new DataTexture(new Uint8Array([r, g, b, a]), 1, 1); t.colorSpace = SRGBColorSpace; t.needsUpdate = true; return t; };
-const blank = (): Page => ({ paper: dot(226, 206, 163, 255), ink: dot(0, 0, 0, 0), clock: dot(0, 0, 0, 255), written: 2, dispose() {} });
+/** Filter wie bei den gemalten Seiten (ink/paint.ts): WebGPU behält den Abtaster der ersten Textur, sonst bliebe die Schrift zackig. */
+const dot = (r: number, g: number, b: number, a: number, mipmaps = true) => {
+  const t = new DataTexture(new Uint8Array([r, g, b, a]), 1, 1);
+  Object.assign(t, { colorSpace: SRGBColorSpace, magFilter: LinearFilter, minFilter: mipmaps ? LinearMipmapLinearFilter : LinearFilter, generateMipmaps: mipmaps, anisotropy: 8, needsUpdate: true });
+  return t;
+};
+const blank = (): Page => ({ paper: dot(226, 206, 163, 255), ink: dot(0, 0, 0, 0), clock: dot(0, 0, 0, 255, false), written: 2, dispose() {} });
 /** Leeres Blatt, bis das Papier gemalt ist */
 export const BLANK = blank();
 /** Gleiche Texturen fasst three beim Übersetzen zu einer zusammen, dann zeigten beide Seiten dasselbe. Deshalb hat die Rückseite eigene. */
