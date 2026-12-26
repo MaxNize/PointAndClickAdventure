@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "palettes": {
     "vorlage": {
-      "sonne": ["#f2e0e8", 1], "himmel": ["#f0e4f0", 1], "nacht": ["#a8b4f4", 1], "schatten": ["#8c84c8", 1], "dunst": ["#f0e0e0", 1],
+      "sonne": ["#f2e0e8", 1], "himmel": ["#f0e4f0", 1], "nacht": ["#a8b4ec", 1], "schatten": ["#927cc8", 1], "dunst": ["#f0e0e0", 1],
       "lampe": 1, "glas": 1
     },
     "nigredo": {
