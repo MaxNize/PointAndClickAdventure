@@ -59,6 +59,14 @@
           "node": "part:tafel-trends"
         }
       ]
+    },
+    "tafel-geschichte": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:tafel-geschichte"
+        }
+      ]
     }
   }
 }

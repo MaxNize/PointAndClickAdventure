@@ -52,7 +52,7 @@ export type { Game } from "./game.ts";
 /** Nach einer Pause des Browsers (Tab im Hintergrund) rechnet die Darstellung höchstens so viel nach. Der Kern bekommt bis zu 10 s (runtimeHost.ts). */
 const MAX_STEP = 0.1;
 
-export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, figures: specs, nightLook, looks, layer }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
+export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, figures: specs, nightLook, looks, layer, drawings }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
   const { game } = content;
   if (!game) throw new Error("content.game-missing: game.json fehlt");
   const startRoom = options.room ?? game.startRoom;
@@ -136,7 +136,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const previews = createPreviews({ stage, refresh: actors.refresh, draw() { features.update({ dt: 0, time }); floorMirror(); pipeline.render(); } });
   const turns: (() => void)[] = [];
   // Zugleich mit dem Startraum: Das Übersetzen der Oberfläche hält das Bild an, und hier stört das niemanden.
-  const surface = options.ui ? warmUp(ctx).catch((e: unknown) => console.warn(`ui.warm-up-failed: Beim ersten Öffnen kann das Bild kurz stehen: ${String(e)}`)) : Promise.resolve();
+  const surface = options.ui ? warmUp(ctx, { drawings }).catch((e: unknown) => console.warn(`ui.warm-up-failed: Beim ersten Öffnen kann das Bild kurz stehen: ${String(e)}`)) : Promise.resolve();
   const warmup = await createWarmup({
     stage, first: shownRoom, ...warmPass(renderer, () => pipeline.scenePass), warmed: features.warmed, reveal: previews.reveal, slice: () => sliceOf(transit),
   }, (share) => onProgress(0.7 + 0.25 * share, "Das Licht wird eingestellt"));

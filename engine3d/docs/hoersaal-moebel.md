@@ -20,6 +20,10 @@ Bausätze für Bänke, Kreide und Handschrift, zuerst im Lehrsaal benutzt. Allge
 
 **Neues Tafelbild im Lehrsaal:** eine Funktion in `assets-src/tafel/pictures.ts`, ein Eintrag unter `parts` in `moebel.json` und die Bedingung unter `parts` in `room.json`. Dazu ein Satz für Vita am `hotspot-tafel`: `lehrsaalTafel.test.ts` prüft, dass zitierte Worte wirklich auf der Tafel stehen.
 
+**Kleine Schrift:** Unter 2 cm braucht `write` einen kleineren `step`, sonst werden die Bögen eckig. `narrow` macht die Schrift enger, `slant: 0` stellt sie auf. Fülltext schreibt `scrawl`, unleserlich und mit höchstens zwölf Dreiecken je Buchstabe.
+
+**Zeitleiste von Memoria Pulvis** (`tafel/geschichte.ts`, ab Woche 4 bis zu den Noten in Woche 20): Mit dem Lineal und im Maßstab, `yearX(jahr)` gibt den Ort. Leserlich sind nur Jahre, die sie in der Stunde selbst nennt, dazu das Jahr der Handlung. Alles andere bleibt Gekritzel, denn was in den Jahren dazwischen geschah, ist im Kanon offen. Der Test meldet jedes weitere Jahr. Im Rahmen steht der Rest von „TRENDS!“: `headline` ist in beiden Bildern der erste Strich und bekommt denselben Anfang (`HANDS` in `pictures.ts`), darum ist es Strich für Strich dieselbe Schrift.
+
 ## Seile zu den Läden
 
 Die drei Seile vom Hebel laufen am Lehrerpult in den Boden (`lehrerpult/lever.ts`). An jedem Fenster kommt eines wieder heraus, läuft über eine Rolle am Fuß des Ständers nach oben und von dort zum Laden (`pulley` in `lehrsaal-fenster-1/window.ts`). Es ist derselbe helle Hanf wie am Hebel, dunkles Seil sieht man vor dem Holz nicht. Es bewegen sich nur der Hebel und die Gewichte.

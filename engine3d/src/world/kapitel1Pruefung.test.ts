@@ -3,9 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { exitEffects } from "@engine/core/effects/room/exit.ts";
 import { isVisible } from "@engine/core/state/conditions.ts";
-import { PICTURES } from "../../assets-src/tafel/pictures.ts";
 import { talksOf } from "../features/director/dialogShots.ts";
-import { badShot, blockedFloor, content, crowded, leavesPicture, play, roomOf, speakersOf, targetsOf, worlds } from "./kapitel1Stage.ts";
+import { badShot, blockedFloor, content, crowded, leavesPicture, play, roomOf, speakersOf, targetsOf, worlds, writtenOn } from "./kapitel1Stage.ts";
 import { goalAt } from "./viewCamera.ts";
 
 const PRUEFER = "statist-pruefer", GLORIA = "gloria-vitrum-ehrgeiziger-mitschueler", HONOR = "honor-plumbum-mitschueler", ORDO = "ordo-cera-kommunikator", SAL = "iuvare-sal-professor-alchemie";
@@ -87,13 +86,14 @@ test("FA-E-40: Bei der Notenvergabe ist jede Person zu treffen, die Klasse vom H
 test("FA-E-41: Was Vita bei den Noten von der Tafel vorliest, steht auf dem Bild, das dann zu sehen ist", (t) => {
   for (const key of ["k1.r01.schief", "k1.r01.splitter", "k1.r01.gerade"]) {
     const { runtime, enter, state } = play(t), lines: string[] = [];
-    enter("lehrsaal", [...NOTES, "k1.w2.freunde", key]);
+    enter("lehrsaal", [...NOTES, "k1.w2.freunde", "k1.w4.leihzettel", key]);
     const shown = Object.entries(roomOf("lehrsaal").parts ?? {}).filter(([name, p]) => name.startsWith("tafel-") && isVisible(p.visibleIf, state)).map(([name]) => name);
     runtime.events.on("say", ({ text }) => lines.push(text));
     runtime.runEffects(roomOf("lehrsaal").hotspots!["hotspot-tafel"]!.verbs.look!);
-    // Der Quelltext des Bildes nennt jedes Wort, das er schreibt.
-    const board = shown.map((name) => String(PICTURES[name.replace("tafel-", "") as keyof typeof PICTURES])).join().toLowerCase(), quotes = lines.flatMap((l) => [...l.matchAll(/„([^“]+)“/g)].map((m) => m[1]!));
-    assert.deepEqual([shown, quotes.length > 0, quotes.filter((q) => !board.includes(q.toLowerCase()))], [["tafel-trends"], true, []], key);
+    const board = shown.flatMap(writtenOn).join("\n").toLowerCase(), quotes = lines.flatMap((l) => [...l.matchAll(/„([^“]+)“/g)].map((m) => m[1]!));
+    assert.deepEqual([shown, quotes.length > 0, quotes.filter((q) => !board.includes(q.toLowerCase()))], [["tafel-geschichte"], true, []], key);
+    // Memoria hat es stehen lassen und umrahmt, der Satz kennt den Rahmen
+    assert.match(lines[0]!, /Trends.*Rahmen/, key);
   }
 });
 

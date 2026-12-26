@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { exitEffects } from "@engine/core/effects/room/exit.ts";
 import { talksOf } from "../features/director/dialogShots.ts";
-import { badShot, blockedFloor, content, play, roomOf, speakersOf, targetsOf, worlds } from "./kapitel1Stage.ts";
+import { badShot, blockedFloor, content, files, layer, play, roomOf, speakersOf, targetsOf, worlds } from "./kapitel1Stage.ts";
 import { goalAt } from "./viewCamera.ts";
 
 const DAY = ["zeit.s2w1"], WEEK2 = ["zeit.s1w2", "tag.abend", "ordo.gesehen"], LAST = ["zeit.s1w20", "tag.abend"];
@@ -69,4 +69,16 @@ test("FA-E-41: Beide Abende enden dunkel, erst dann wechselt der Raum", () => {
   const { lehrgang, tore } = worlds.get("zimmer")!.passages!;
   assert.deepEqual([lehrgang!.how, tore!.how], ["schnitt", "schnitt"]);
   assert.match(JSON.stringify(worlds.get("lehrgang")!.scenes["zeit-s1w4"]!.look), /"exposure":\[\[0,0\.02\]/);
+});
+
+test("FA-E-52: Die Box der Mutter steht im Zimmer, im Inventar kann man sie in Kapitel 1 nicht haben", () => {
+  // Nur eine Sequenz gibt sie her, nur der Vorplatz startet sie, und dorthin führt kein Weg.
+  const BOX = "box-der-mutter", GIVES = "content/cutscenes/gutta-kommt.json", YARD = "content/rooms/vorplatz/room.json";
+  const using = (pattern: RegExp) => Object.entries(files as Record<string, unknown>).filter(([file, json]) => file.endsWith(".json") && pattern.test(JSON.stringify(json))).map(([file]) => file);
+  assert.deepEqual(using(new RegExp(`"addItem","item":"${BOX}"`)), [GIVES]);
+  assert.deepEqual(using(/"startCutscene","cutscene":"gutta-kommt"/), [YARD]);
+  assert.deepEqual(using(/"room":"vorplatz"/), []);
+  assert.notEqual(content.game!.startRoom, "vorplatz");
+  assert.ok(!layer!.start.inventory.some(({ item }) => item === BOX));
+  assert.ok(worlds.get("zimmer")!.assets.some((a) => a.id === BOX));
 });

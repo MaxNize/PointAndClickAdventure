@@ -558,6 +558,16 @@
         ]
       }
     },
+    "herbst-abend": { "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] } },
+    "schnee-tag": {
+      "visibleIf": {
+        "any": [
+          { "flag": "zeit.s1w19" },
+          { "flag": "zeit.s1w20-morgen" },
+          { "all": [{ "flag": "zeit.s1w20" }, { "not": { "flag": "k1.w20.abend" } }] }
+        ]
+      }
+    },
     "guttas-tuer-zu": { "visibleIf": { "not": { "flag": "gutta.tuer-offen" } } },
     "guttas-tuer-offen": { "visibleIf": { "flag": "gutta.tuer-offen" } },
     "vitrine-stein": { "visibleIf": { "flag": "k1.r03.vorbei" } },

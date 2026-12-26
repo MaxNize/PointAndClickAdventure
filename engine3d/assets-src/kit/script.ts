@@ -47,9 +47,11 @@ function letter(char: string): V2[][] {
   return DOTS[char] ? [...strokes, [[0.24, top], [0.28, top - 0.07]], [[0.6, top], [0.64, top - 0.07]]] : strokes;
 }
 
-export type ScriptOptions = { /** Höhe von „x“ in Metern */ size: number; align?: "left" | "center" | "right"; /** Neigung nach rechts */ slant?: number; /** Wie unruhig die Zeile läuft, 0 ist wie gestochen */ hand?: number; random?: () => number };
+/** Wie viel der Zeile links vom Ansatz steht */
+const PULL = { left: 0, center: 0.5, right: 1 } as const;
+export type ScriptOptions = { /** Höhe von „x“ in Metern */ size: number; align?: "left" | "center" | "right"; /** Neigung nach rechts */ slant?: number; /** Wie unruhig die Zeile läuft, 0 ist wie gestochen */ hand?: number; /** Breite der Buchstaben und Lücken, 1 ist normal */ narrow?: number; random?: () => number };
 /** Eine Zeile als Striche, beginnend bei `at` auf der Grundlinie. `width` ist ihre Länge. */
-export function script(text: string, at: V2, { size, align = "left", slant = 0.12, hand = 0.05, random = () => 0.5 }: ScriptOptions): { strokes: V2[][]; width: number } {
+export function script(text: string, at: V2, { size, align = "left", slant = 0.12, hand = 0.05, narrow = 1, random = () => 0.5 }: ScriptOptions): { strokes: V2[][]; width: number } {
   let pen = 0;
   const strokes: V2[][] = [];
   for (const char of text) {
@@ -58,6 +60,6 @@ export function script(text: string, at: V2, { size, align = "left", slant = 0.1
     for (const s of shape) strokes.push(s.map(([x, y]) => [pen + (x + y * lean) * grow, y * grow + lift]));
     pen += right * grow + GAP * (0.85 + 0.3 * random());
   }
-  const width = (pen - GAP) * size, x0 = at[0] - (align === "center" ? width / 2 : align === "right" ? width : 0);
-  return { strokes: strokes.map((s) => s.map(([x, y]): V2 => [x0 + x * size, at[1] + y * size])), width };
+  const width = (pen - GAP) * size * narrow, x0 = at[0] - PULL[align] * width;
+  return { strokes: strokes.map((s) => s.map(([x, y]): V2 => [x0 + x * size * narrow, at[1] + y * size])), width };
 }
