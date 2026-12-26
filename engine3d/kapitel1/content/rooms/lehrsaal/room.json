@@ -22,7 +22,10 @@
     ]
   },
   "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 1030, "scale": 1 } },
-  "spawns": { "von-lehrgang": { "x": 1760, "y": 430, "facing": "left" } },
+  "spawns": {
+    "von-lehrgang": { "x": 1760, "y": 430, "facing": "left" },
+    "zur-notenvergabe": { "x": 1000, "y": 880, "facing": "back" }
+  },
   "parts": {
     "laeden-offen-1": { "visibleIf": { "not": { "flag": "lehrsaal.laden-1" } } },
     "laeden-zu-1": { "visibleIf": { "flag": "lehrsaal.laden-1" } },
@@ -61,14 +64,25 @@
         "room": "lehrgang",
         "spawn": "von-lehrsaal",
         "if": {
-          "all": [{ "flag": "vorlesung.vorbei" }, { "any": [{ "not": { "flag": "k1.r03.begonnen" } }, { "flag": "k1.r03.vorbei" }] }]
+          "all": [
+            { "flag": "vorlesung.vorbei" },
+            { "any": [{ "not": { "flag": "k1.r03.begonnen" } }, { "flag": "k1.r03.vorbei" }] },
+            { "any": [{ "not": { "flag": "zeit.s1w20" } }, { "flag": "k1.w20.zeugnis" }] }
+          ]
         },
         "else": [
           {
             "type": "if",
-            "cond": { "flag": "k1.r03.begonnen" },
-            "then": [{ "type": "say", "text": "Ich lasse Dominae nicht mit einem Kessel allein." }],
-            "else": [{ "type": "say", "text": "Die Vorlesung fängt gleich an. Hoffe ich." }]
+            "cond": { "all": [{ "flag": "zeit.s1w20" }, { "not": { "flag": "k1.w20.zeugnis" } }] },
+            "then": [{ "type": "say", "text": "Erst mein Zettel. Iuvare Sal winkt schon damit." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r03.begonnen" },
+                "then": [{ "type": "say", "text": "Ich lasse Dominae nicht mit einem Kessel allein." }],
+                "else": [{ "type": "say", "text": "Die Vorlesung fängt gleich an. Hoffe ich." }]
+              }
+            ]
           }
         ]
       }
@@ -81,29 +95,61 @@
         "look": [
           {
             "type": "if",
-            "cond": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] },
+            "cond": { "flag": "zeit.s1w20" },
             "then": [
+              { "type": "say", "text": "„Trends“ steht da immer noch. Der Rahmen auch." },
               {
-                "type": "say",
-                "text": "511 Jahre, mit dem Lineal. Und um „Trends“ ein Rahmen: „Nicht von mir“."
+                "type": "if",
+                "cond": { "flag": "k1.r01.schief" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Und Creare Creta bittet mich, keine Schlüssel mehr zu kleben. Zweimal schon."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.splitter" },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Creare Creta fragt immer noch herum, wer seinen Schlüssel so schön gemacht hat."
+                      }
+                    ],
+                    "else": [{ "type": "say", "text": "Creare Creta sagt, sein Schlüssel hält immer noch." }]
+                  }
+                ]
               }
             ],
             "else": [
               {
                 "type": "if",
-                "cond": { "flag": "k1.w2.freunde" },
-                "then": [{ "type": "say", "text": "„Trends“, dick unterstrichen. Die Kurve geht nach oben." }],
+                "cond": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "511 Jahre, mit dem Lineal. Und um „Trends“ ein Rahmen: „Nicht von mir“."
+                  }
+                ],
                 "else": [
                   {
                     "type": "if",
-                    "cond": { "flag": "zeit.s1w2" },
-                    "then": [{ "type": "say", "text": "Unten rechts hat Honor gerechnet. Viermal durchgestrichen." }],
+                    "cond": { "flag": "k1.w2.freunde" },
+                    "then": [{ "type": "say", "text": "„Trends“, dick unterstrichen. Die Kurve geht nach oben." }],
                     "else": [
                       {
                         "type": "if",
-                        "cond": { "flag": "k1.r01.geloest" },
-                        "then": [{ "type": "say", "text": "„Alchemie-Techniken“. Das Zeichen für Gold ist rot durchgestrichen." }],
-                        "else": [{ "type": "say", "text": "Kreide über alter Kreide. „Grundlagen der Alchemie“ steht ganz oben." }]
+                        "cond": { "flag": "zeit.s1w2" },
+                        "then": [{ "type": "say", "text": "Unten rechts hat Honor gerechnet. Viermal durchgestrichen." }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k1.r01.geloest" },
+                            "then": [{ "type": "say", "text": "„Alchemie-Techniken“. Das Zeichen für Gold ist rot durchgestrichen." }],
+                            "else": [{ "type": "say", "text": "Kreide über alter Kreide. „Grundlagen der Alchemie“ steht ganz oben." }]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -122,9 +168,25 @@
         "look": [
           {
             "type": "if",
-            "cond": { "flag": "vorlesung.vorbei" },
-            "then": [{ "type": "say", "text": "Kein Zettel, kein Plan. Er macht das aus dem Kopf." }],
-            "else": [{ "type": "say", "text": "Leer. Kein Professor." }]
+            "cond": { "flag": "zeit.s1w20" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "rettung.salus" },
+                "then": [{ "type": "say", "text": "Leer. Alle haben ihren Zettel abgeholt." }],
+                "else": [
+                  { "type": "say", "text": "Ein Zettel liegt noch da. „Salus Herba.“ Sonst steht nichts darauf." }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "vorlesung.vorbei" },
+                "then": [{ "type": "say", "text": "Kein Zettel, kein Plan. Er macht das aus dem Kopf." }],
+                "else": [{ "type": "say", "text": "Leer. Kein Professor." }]
+              }
+            ]
           }
         ]
       }
@@ -307,9 +369,16 @@
         "look": [
           {
             "type": "if",
-            "cond": { "flag": "lehrsaal.laden-3" },
-            "then": [{ "type": "say", "text": "Die Läden sind zu. Nur an den Kanten ist noch Tag." }],
-            "else": [{ "type": "say", "text": "Drei Fenster, höher als jedes Haus bei uns." }]
+            "cond": { "flag": "zeit.s1w20" },
+            "then": [{ "type": "say", "text": "Audacia und Fides sind schon draußen. Man hört Fides durch das Glas." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "lehrsaal.laden-3" },
+                "then": [{ "type": "say", "text": "Die Läden sind zu. Nur an den Kanten ist noch Tag." }],
+                "else": [{ "type": "say", "text": "Drei Fenster, höher als jedes Haus bei uns." }]
+              }
+            ]
           }
         ]
       }
@@ -334,9 +403,16 @@
         "look": [
           {
             "type": "if",
-            "cond": { "flag": "vorlesung.vorbei" },
-            "then": [{ "type": "say", "text": "Mein Platz." }],
-            "else": [{ "type": "say", "text": "Hier ist noch frei." }]
+            "cond": { "flag": "zeit.s1w20" },
+            "then": [{ "type": "say", "text": "Mein Platz. Ein ganzes Semester lang." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "vorlesung.vorbei" },
+                "then": [{ "type": "say", "text": "Mein Platz." }],
+                "else": [{ "type": "say", "text": "Hier ist noch frei." }]
+              }
+            ]
           }
         ],
         "use": [
@@ -545,7 +621,11 @@
         ]
       },
       "visibleIf": {
-        "all": [{ "not": { "flag": "zeit.s1w2" } }, { "any": [{ "not": { "flag": "zeit.s1w1-techniken" } }, { "flag": "k1.r01.geloest" }] }]
+        "all": [
+          { "not": { "flag": "zeit.s1w2" } },
+          { "any": [{ "not": { "flag": "zeit.s1w1-techniken" } }, { "flag": "k1.r01.geloest" }] },
+          { "not": { "flag": "zeit.s1w20" } }
+        ]
       }
     },
     {
@@ -579,7 +659,11 @@
         ]
       },
       "visibleIf": {
-        "all": [{ "not": { "flag": "zeit.s1w2" } }, { "any": [{ "not": { "flag": "zeit.s1w1-techniken" } }, { "flag": "k1.r01.geloest" }] }]
+        "all": [
+          { "not": { "flag": "zeit.s1w2" } },
+          { "any": [{ "not": { "flag": "zeit.s1w1-techniken" } }, { "flag": "k1.r01.geloest" }] },
+          { "not": { "flag": "zeit.s1w20" } }
+        ]
       }
     },
     {
@@ -594,7 +678,8 @@
           { "not": { "flag": "zeit.s1w1-techniken" } },
           { "not": { "flag": "zeit.s1w2" } },
           { "not": { "flag": "zeit.s1w4" } },
-          { "not": { "flag": "zeit.s1w6" } }
+          { "not": { "flag": "zeit.s1w6" } },
+          { "not": { "flag": "zeit.s1w20" } }
         ]
       },
       "verbs": {
@@ -615,7 +700,8 @@
           { "flag": "k1.r01.geloest" },
           { "not": { "flag": "zeit.s1w2" } },
           { "not": { "flag": "zeit.s1w4" } },
-          { "not": { "flag": "zeit.s1w6" } }
+          { "not": { "flag": "zeit.s1w6" } },
+          { "not": { "flag": "zeit.s1w20" } }
         ]
       },
       "verbs": {
@@ -787,6 +873,257 @@
           }
         ]
       }
+    },
+    {
+      "character": "iuvare-sal-professor-alchemie",
+      "x": 1060,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 1060, "y": 560 },
+      "visibleIf": { "flag": "zeit.s1w20" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kreide an den Ärmeln, Zettel in beiden Händen. Einen hält er mir hin." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.w20.zeugnis" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Schöne Ferien, Vita. Iss was. Das ist eine Hausaufgabe.",
+                "speaker": "iuvare-sal-professor-alchemie"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r05.splitter" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Eine Eins. Am Rand steht „golden“, zweimal unterstrichen. Weißt du, was er damit meint?",
+                    "speaker": "iuvare-sal-professor-alchemie"
+                  },
+                  { "type": "say", "text": "Nein." },
+                  {
+                    "type": "say",
+                    "text": "Ich auch nicht. Klingt aber nett.",
+                    "speaker": "iuvare-sal-professor-alchemie"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "rettung.gloria" },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Eine Eins. Und ein Ausrufezeichen vom Prüfer. Der malt sonst keine.",
+                        "speaker": "iuvare-sal-professor-alchemie"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k1.r05.leicht" },
+                        "then": [
+                          {
+                            "type": "say",
+                            "text": "Eine Zwei. Mehr gibt es für die leichte nicht.",
+                            "speaker": "iuvare-sal-professor-alchemie"
+                          },
+                          { "type": "say", "text": "Ich weiß." },
+                          {
+                            "type": "say",
+                            "text": "Dachte ich mir. Dann ist es ja gut.",
+                            "speaker": "iuvare-sal-professor-alchemie"
+                          }
+                        ],
+                        "else": [
+                          {
+                            "type": "say",
+                            "text": "Eine Drei. Falsch gemischt? Super. Jetzt weißt du was, das nicht im Rezeptbuch steht.",
+                            "speaker": "iuvare-sal-professor-alchemie"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              { "type": "setFlag", "flag": "k1.w20.zeugnis" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 1320,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1130, "y": 560 },
+      "visibleIf": { "flag": "zeit.s1w20" },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Er hält den Zettel mit beiden Händen fest, als könnte ihn jemand zurückverlangen."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.honor" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Eine Zwei. Selbst gemacht. Ich hab sie nur dreimal nachgerechnet.",
+                "speaker": "honor-plumbum-mitschueler"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Bestanden. Mehr steht da nicht. Ich hab den Zettel schon umgedreht.",
+                "speaker": "honor-plumbum-mitschueler"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "dominae-feroces-klassenclown",
+      "x": 280,
+      "y": 560,
+      "facing": "right",
+      "walkTo": { "x": 620, "y": 560 },
+      "visibleIf": { "flag": "zeit.s1w20" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Haut, Seife und ein Zettel, der schon ein Papierflieger ist." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.dominae" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Drei minus, Digga! Das ist fast eine Zwei. Mit Persönlichkeit.",
+                "speaker": "dominae-feroces-klassenclown"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Drei minus. Sag mal, gibt es den Krümel nächstes Semester wieder?",
+                "speaker": "dominae-feroces-klassenclown"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "gloria-vitrum-ehrgeiziger-mitschueler",
+      "x": 636,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 650, "y": 560 },
+      "visibleIf": { "flag": "zeit.s1w20" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Glas. Er liest seinen Zettel laut vor. Allen." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.gloria" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Zweiter! Ich übe über die Ferien. Heimlich. Jetzt weißt du es, Mist.",
+                "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Der Herr von der Regierung will mich nach den Ferien sprechen. Mich! Was war noch mal die Frage?",
+                "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "venia-argilla-armes-maedchen",
+      "x": 820,
+      "y": 905,
+      "facing": "right",
+      "walkTo": { "x": 1000, "y": 880 },
+      "visibleIf": { "flag": "zeit.s1w20" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.venia" },
+            "then": [{ "type": "say", "text": "Ton. Sie steht in der zweiten Reihe, nicht mehr an der Wand." }],
+            "else": [{ "type": "say", "text": "Ton. Sie steht so, dass man an ihr vorbeisehen kann." }]
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.venia" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Entschuldigung, ich glaube, das ist der falsche Zettel. Da steht „gut“.",
+                "speaker": "venia-argilla-armes-maedchen"
+              }
+            ],
+            "else": [
+              { "type": "say", "text": "Entschuldigung. Stehe ich im Weg?", "speaker": "venia-argilla-armes-maedchen" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "salus-herba-schueler-mit-kranker-mutter",
+      "x": 670,
+      "y": 905,
+      "facing": "right",
+      "walkTo": { "x": 1000, "y": 880 },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w20" }, { "flag": "rettung.salus" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Thymian. Und ein Koffer, der schon zu ist." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Sie kocht wieder selbst. Es gibt Suppe, und ich muss sie loben. Endlich.",
+            "speaker": "salus-herba-schueler-mit-kranker-mutter"
+          }
+        ]
+      }
+    },
+    {
+      "character": "plus-argentum-schulbully",
+      "x": 1890,
+      "y": 250,
+      "facing": "left",
+      "walkTo": { "x": 1780, "y": 330 },
+      "visibleIf": { "flag": "zeit.s1w20" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Silber. Er hat seinen Zettel gefaltet, bevor jemand fragen konnte." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Deine Note ist beachtlich. Für jemanden von dort, wo du herkommst.",
+            "speaker": "plus-argentum-schulbully"
+          }
+        ]
+      }
     }
   ],
   "onEnter": [
@@ -820,6 +1157,11 @@
       "type": "if",
       "cond": { "all": [{ "flag": "zeit.s1w4" }, { "not": { "flag": "k1.w4.leihzettel" } }] },
       "then": [{ "type": "startCutscene", "cutscene": "leihzettel" }]
+    },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.geloest" }] },
+      "then": [{ "type": "startCutscene", "cutscene": "zeit-s1w20" }]
     }
   ]
 }

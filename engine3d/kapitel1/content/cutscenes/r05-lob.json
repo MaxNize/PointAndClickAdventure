@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-lob",
+  "steps": [
+    { "type": "setFlag", "flag": "k1.r05.leer" },
+    { "type": "setFlag", "flag": "pruefung.bestanden" },
+    { "type": "wait", "ms": 3000 },
+    { "type": "say", "text": "Du noch. Wer besteht, bekommt eine. Silber, mit Namen.", "speaker": "statist-pruefer" },
+    { "type": "addItem", "item": "pruefungspreis" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Da steht wirklich Vita. Hinten, wo man es nur sieht, wenn man sie umdreht." },
+    { "type": "wait", "ms": 1500 },
+    {
+      "type": "if",
+      "cond": { "flag": "k1.r05.abgelaufen" },
+      "then": [{ "type": "say", "text": "Knapp. Und trotzdem interessant.", "speaker": "ordo-cera-kommunikator" }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r05.leicht" },
+          "then": [
+            { "type": "say", "text": "Die leichte. Und angesehen hast du die schwere.", "speaker": "ordo-cera-kommunikator" }
+          ],
+          "else": [
+            {
+              "type": "say",
+              "text": "Die Regierung fördert Talente. Und Talente zeigen sich, früher oder später.",
+              "speaker": "ordo-cera-kommunikator"
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "say", "text": "Schreiben Sie da etwas über mich?" },
+    { "type": "say", "text": "Keine Sorge. Ich schreibe nur auf, was ohnehin geschieht.", "speaker": "ordo-cera-kommunikator" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Und wer sind Sie?" },
+    { "type": "say", "text": "Ordo Cera. Merken musst du dir das nicht.", "speaker": "ordo-cera-kommunikator" },
+    { "type": "setFlag", "flag": "ordo.vorgestellt" },
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "say",
+      "text": "Ein Lob. Von sehr weit oben. Du wirst es brauchen können, Vita.",
+      "speaker": "ordo-cera-kommunikator"
+    },
+    { "type": "addItem", "item": "splitter" },
+    { "type": "wait", "ms": 1700 },
+    { "type": "setFlag", "flag": "k1.r05.lob" },
+    { "type": "say", "text": "Ein Splitter. Und ich habe ihm meinen Namen gar nicht gesagt." },
+    { "type": "wait", "ms": 2600 }
+  ]
+}
