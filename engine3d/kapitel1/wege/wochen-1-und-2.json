@@ -11,6 +11,11 @@
     { "do": "interact", "target": "hotspot-leuchtstein", "verb": "look" },
     { "do": "interact", "target": "hotspot-laeden", "verb": "use" },
     { "do": "exit", "target": "hotspot-tuer-gang" },
+    { "do": "interact", "target": "hotspot-incendium", "verb": "look" },
+    { "do": "interact", "target": "hotspot-bruestung", "verb": "use" },
+    { "do": "choose", "option": "schlimm" },
+    { "do": "choose", "option": "mich" },
+    { "do": "exit", "target": "hotspot-bogengang" },
     { "do": "exit", "target": "hotspot-tuer-professorenzimmer" },
     { "do": "interact", "target": "hotspot-lagertuer", "verb": "talk" },
     { "do": "choose", "option": "wo" },
@@ -52,9 +57,9 @@
     { "do": "exit", "target": "hotspot-tuer-gang" }
   ],
   "expect": {
-    "flags": ["k1.r01.gerade", "k1.r02.geloest", "rettung.honor", "rettung.dominae", "zeit.s1w2"],
-    "without": ["zeit.s1w1", "zeit.s1w1-techniken"],
+    "flags": ["k1.r01.gerade", "k1.r02.geloest", "rettung.honor", "rettung.dominae", "zeit.s1w2", "ordo.gesehen"],
+    "without": ["zeit.s1w1", "zeit.s1w1-techniken", "gutta.tuer-offen", "k1.w2.gast"],
     "items": ["lagernotiz", "splitter"],
-    "ended": true
+    "ended": false
   }
 }

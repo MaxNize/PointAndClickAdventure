@@ -30,8 +30,8 @@
     { "do": "exit", "target": "hotspot-tuer-gang" }
   ],
   "expect": {
-    "flags": ["k1.r03.splitter", "k1.r03.dominae-haelt", "k1.r03.vorbei"],
-    "without": ["k1.r03.vita-haelt", "rettung.dominae", "splitter"],
-    "ended": true
+    "flags": ["k1.r03.splitter", "k1.r03.dominae-haelt", "k1.r03.vorbei", "ordo.gesehen"],
+    "without": ["k1.r03.vita-haelt", "rettung.dominae", "splitter", "gutta.tuer-offen", "k1.w2.gast"],
+    "ended": false
   }
 }

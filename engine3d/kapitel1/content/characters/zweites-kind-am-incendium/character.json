@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "zweites-kind-am-incendium",
+  "name": "Kind",
+  "height": 228,
+  "speed": 150,
+  "textColor": "#ffb0a0",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

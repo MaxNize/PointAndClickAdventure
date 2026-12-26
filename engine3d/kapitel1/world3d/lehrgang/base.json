@@ -5,13 +5,21 @@
     "position": [11.4, 0, 0.25],
     "rotationY": 0,
     "height": 3.4,
-    "outline": [[0, 0], [1400, 0], [1400, 700], [0, 700]]
+    "outline": [[0, 0], [2400, 0], [2400, 700], [0, 700]]
   },
-  "cameras": { "standard": { "position": [3.9, 1.85, 8.6], "target": [3.1, 1.6, 0.8], "fov": 34 } },
+  "cameras": {
+    "standard": {
+      "position": [5.5, 1.95, 9.6],
+      "target": [6.75, 1.45, 0.8],
+      "fov": 38,
+      "follow": { "center": 6, "deadZone": 0.4, "factor": 0.7 }
+    }
+  },
   "doors": {
     "hotspot-tuer-lehrsaal": { "asset": "tuer-lehrsaal", "leaf": 78 },
     "hotspot-tuer-professorenzimmer": { "asset": "tuer-professorenzimmer", "leaf": -78 }
   },
+  "passages": { "festsaal": { "how": "blende", "ms": 1600 }, "platz": { "how": "schnitt" } },
   "assets": [
     { "id": "tuer-lehrsaal", "at": [0, 180], "rotationY": 90 },
     { "id": "tuer-professorenzimmer", "at": [980, 0] },
@@ -19,6 +27,16 @@
       "id": "lehrgang-bank",
       "at": [520, 55],
       "grey": [{ "box": [1.8, 0.46, 0.4], "at": [0, 0.23, 0], "hotspot": "hotspot-bank", "color": "#6b4a35" }]
+    },
+    {
+      "id": "tuer-bibliothek",
+      "at": [1520, 0],
+      "grey": [
+        { "box": [1, 2.2, 0.08], "at": [0, 1.1, 0.05], "hotspot": "hotspot-tuer-bibliothek", "color": "#54402f" },
+        { "box": [0.12, 2.35, 0.14], "at": [-0.57, 1.18, 0.07], "color": "#4a3638" },
+        { "box": [0.12, 2.35, 0.14], "at": [0.57, 1.18, 0.07], "color": "#4a3638" },
+        { "box": [1.26, 0.14, 0.14], "at": [0, 2.36, 0.07], "color": "#4a3638" }
+      ]
     },
     {
       "id": "vitrine",
@@ -32,18 +50,145 @@
       ]
     },
     {
-      "id": "lehrgang-fenster",
-      "at": [1396, 200],
+      "id": "aushang",
+      "at": [1240, 0],
       "grey": [
-        { "box": [0.04, 2.3, 1.1], "at": [0, 1.75, 0], "color": "#ffd9a0" },
-        { "box": [0.08, 0.08, 1.3], "at": [-0.04, 0.56, 0], "color": "#4a3638" }
+        { "box": [1.1, 0.8, 0.04], "at": [0, 1.6, 0.03], "hotspot": "hotspot-aushang", "color": "#8a6a4a" },
+        { "box": [1.18, 0.06, 0.07], "at": [0, 2.03, 0.035], "color": "#4a3638" },
+        { "box": [1.18, 0.06, 0.07], "at": [0, 1.17, 0.035], "color": "#4a3638" },
+        { "box": [0.28, 0.38, 0.01], "at": [-0.3, 1.62, 0.056], "color": "#f2e6c8" },
+        { "box": [0.24, 0.3, 0.01], "at": [0.05, 1.72, 0.056], "color": "#e6d3a8" },
+        { "box": [0.2, 0.16, 0.01], "at": [0.33, 1.5, 0.056], "color": "#f2e6c8" },
+        { "box": [0.18, 0.2, 0.01], "at": [0.36, 1.78, 0.056], "color": "#d8bf90" }
+      ]
+    },
+    {
+      "id": "guttas-tuer",
+      "at": [1800, 0],
+      "grey": [
+        {
+          "box": [0.94, 2.06, 0.08],
+          "at": [0, 1.03, 0.05],
+          "hotspot": "hotspot-guttas-tuer",
+          "part": "guttas-tuer-zu",
+          "color": "#6b4a35"
+        },
+        { "box": [0.12, 2.2, 0.14], "at": [-0.54, 1.1, 0.07], "color": "#4a3638" },
+        { "box": [0.12, 2.2, 0.14], "at": [0.54, 1.1, 0.07], "color": "#4a3638" },
+        { "box": [1.2, 0.12, 0.14], "at": [0, 2.2, 0.07], "color": "#4a3638" },
+        { "box": [0.26, 0.14, 0.02], "at": [0, 1.62, 0.1], "part": "guttas-tuer-zu", "color": "#d8bf90" },
+        { "box": [0.94, 2.06, 0.02], "at": [0, 1.03, 0.02], "part": "guttas-tuer-offen", "color": "#ffd98c" },
+        { "box": [0.06, 2.06, 0.5], "at": [0.5, 1.03, 0.36], "part": "guttas-tuer-offen", "color": "#6b4a35" },
+        { "box": [1, 0.01, 0.8], "at": [0, 0.006, 0.5], "part": "guttas-tuer-offen", "color": "#ffd98c" },
+        { "box": [1.45, 0.01, 0.9], "at": [-0.12, 0.006, 1.35], "part": "guttas-tuer-offen", "color": "#d9ae6c" },
+        { "box": [1.95, 0.01, 1], "at": [-0.26, 0.006, 2.3], "part": "guttas-tuer-offen", "color": "#a07c50" }
+      ]
+    },
+    {
+      "id": "treppe",
+      "at": [2000, 0],
+      "grey": [
+        { "box": [0.25, 0.2, 1.06], "at": [0.125, 0.1, 0.55], "hotspot": "hotspot-treppe", "color": "#9a8778" },
+        { "box": [0.25, 0.4, 1.06], "at": [0.375, 0.2, 0.55], "hotspot": "hotspot-treppe", "color": "#8d7a6c" },
+        { "box": [0.25, 0.6, 1.06], "at": [0.625, 0.3, 0.55], "hotspot": "hotspot-treppe", "color": "#9a8778" },
+        { "box": [0.25, 0.8, 1.06], "at": [0.875, 0.4, 0.55], "hotspot": "hotspot-treppe", "color": "#8d7a6c" },
+        { "box": [0.25, 1, 1.06], "at": [1.125, 0.5, 0.55], "hotspot": "hotspot-treppe", "color": "#9a8778" },
+        { "box": [0.25, 1.2, 1.06], "at": [1.375, 0.6, 0.55], "hotspot": "hotspot-treppe", "color": "#8d7a6c" },
+        { "box": [0.25, 1.4, 1.06], "at": [1.625, 0.7, 0.55], "hotspot": "hotspot-treppe", "color": "#9a8778" },
+        { "box": [0.25, 1.6, 1.06], "at": [1.875, 0.8, 0.55], "hotspot": "hotspot-treppe", "color": "#8d7a6c" },
+        { "box": [0.09, 1.15, 0.09], "at": [0.06, 0.78, 1.03], "hotspot": "hotspot-treppe", "color": "#4a3638" },
+        { "box": [0.07, 1, 0.07], "at": [0.62, 1.1, 1.03], "hotspot": "hotspot-treppe", "color": "#4a3638" },
+        { "box": [0.07, 1, 0.07], "at": [1.12, 1.5, 1.03], "hotspot": "hotspot-treppe", "color": "#4a3638" },
+        { "box": [0.07, 1, 0.07], "at": [1.62, 1.9, 1.03], "hotspot": "hotspot-treppe", "color": "#4a3638" },
+        { "box": [0.5, 0.07, 0.09], "at": [0.31, 1.37, 1.03], "hotspot": "hotspot-treppe", "color": "#6b4a35" },
+        { "box": [0.5, 0.07, 0.09], "at": [0.81, 1.77, 1.03], "hotspot": "hotspot-treppe", "color": "#6b4a35" },
+        { "box": [0.5, 0.07, 0.09], "at": [1.31, 2.17, 1.03], "hotspot": "hotspot-treppe", "color": "#6b4a35" },
+        { "box": [0.5, 0.07, 0.09], "at": [1.75, 2.5, 1.03], "hotspot": "hotspot-treppe", "color": "#6b4a35" },
+        { "box": [1.96, 3.24, 0.02], "at": [1, 1.64, 0.01], "hotspot": "hotspot-treppe", "color": "#54454c" },
+        { "box": [0.03, 1.66, 0.96], "at": [1.985, 2.44, 0.55], "hotspot": "hotspot-treppe", "color": "#1a1218" }
+      ]
+    },
+    {
+      "id": "lehrgang-fenster",
+      "at": [2400, 460],
+      "grey": [
+        { "box": [0.01, 2.5, 1.9], "at": [-0.005, 1.8, 0], "hotspot": "hotspot-fenster", "color": "#20202c" },
+        { "box": [0.02, 2.5, 1.9], "at": [-0.02, 1.8, 0], "part": "jahr-herbst", "color": "#f0a55a" },
+        { "box": [0.02, 0.45, 1.9], "at": [-0.045, 0.78, 0], "part": "jahr-herbst", "color": "#8f5b32" },
+        { "box": [0.03, 0.3, 0.42], "at": [-0.09, 2.62, 0.42], "part": "jahr-herbst", "color": "#c9502a" },
+        { "box": [0.03, 0.16, 0.26], "at": [-0.09, 2.3, -0.42], "part": "jahr-herbst", "color": "#c9502a" },
+        { "box": [0.03, 0.34, 0.6], "at": [-0.09, 2.72, -0.1], "part": "laub-voll", "color": "#e8872e" },
+        { "box": [0.03, 0.4, 0.44], "at": [-0.09, 2.42, 0.62], "part": "laub-voll", "color": "#e8872e" },
+        { "box": [0.03, 0.3, 0.5], "at": [-0.09, 2.2, -0.5], "part": "laub-voll", "color": "#e8872e" },
+        { "box": [0.03, 0.22, 0.3], "at": [-0.09, 1.95, 0.66], "part": "laub-voll", "color": "#e8872e" },
+        { "box": [0.03, 0.05, 0.3], "at": [-0.09, 1.03, 0.2], "part": "laub-gefallen", "color": "#d98a3a" },
+        { "box": [0.03, 0.04, 0.4], "at": [-0.09, 1.02, -0.5], "part": "laub-gefallen", "color": "#d98a3a" },
+        { "box": [0.03, 0.06, 0.08], "at": [-0.09, 1.5, -0.62], "part": "laub-gefallen", "color": "#d98a3a" },
+        { "box": [0.06, 0.015, 0.1], "at": [-0.14, 0.548, -0.55], "part": "laub-gefallen", "color": "#c9502a" },
+        { "box": [0.01, 2.5, 1.9], "at": [-0.036, 1.8, 0], "part": "fenster-abend", "color": "#2b2f5c" },
+        { "box": [0.02, 2.5, 1.9], "at": [-0.02, 1.8, 0], "part": "jahr-schnee", "color": "#c3d2e6" },
+        { "box": [0.02, 0.45, 1.9], "at": [-0.045, 0.78, 0], "part": "jahr-schnee", "color": "#f6faff" },
+        { "box": [0.03, 0.05, 0.86], "at": [-0.09, 2.44, -0.2], "part": "jahr-schnee", "color": "#ffffff" },
+        { "box": [0.03, 0.05, 0.5], "at": [-0.09, 2.13, 0.52], "part": "jahr-schnee", "color": "#ffffff" },
+        { "box": [0.03, 0.05, 0.4], "at": [-0.09, 2.75, 0.42], "part": "jahr-schnee", "color": "#ffffff" },
+        { "box": [0.03, 0.05, 0.05], "at": [-0.09, 1.45, -0.6], "part": "jahr-schnee", "color": "#ffffff" },
+        { "box": [0.03, 0.05, 0.05], "at": [-0.09, 1.9, -0.3], "part": "jahr-schnee", "color": "#ffffff" },
+        { "box": [0.03, 0.05, 0.05], "at": [-0.09, 2.9, -0.6], "part": "jahr-schnee", "color": "#ffffff" },
+        { "box": [0.03, 0.05, 0.05], "at": [-0.09, 1.6, 0.7], "part": "jahr-schnee", "color": "#ffffff" },
+        { "box": [0.2, 0.05, 1.9], "at": [-0.12, 0.565, 0], "part": "jahr-schnee", "color": "#ffffff" },
+        { "box": [0.02, 2.5, 1.9], "at": [-0.02, 1.8, 0], "part": "jahr-fruehling", "color": "#9fd4f2" },
+        { "box": [0.02, 0.45, 1.9], "at": [-0.045, 0.78, 0], "part": "jahr-fruehling", "color": "#7cba5c" },
+        { "box": [0.03, 0.3, 0.6], "at": [-0.09, 2.72, 0], "part": "jahr-fruehling", "color": "#ffc9dc" },
+        { "box": [0.03, 0.34, 0.4], "at": [-0.09, 2.45, 0.62], "part": "jahr-fruehling", "color": "#ffc9dc" },
+        { "box": [0.03, 0.26, 0.46], "at": [-0.09, 2.26, -0.5], "part": "jahr-fruehling", "color": "#ffc9dc" },
+        { "box": [0.03, 0.16, 0.4], "at": [-0.09, 2.95, 0.45], "part": "jahr-fruehling", "color": "#a8d672" },
+        { "box": [0.03, 0.16, 0.3], "at": [-0.09, 2.02, 0.62], "part": "jahr-fruehling", "color": "#a8d672" },
+        { "box": [0.02, 2.5, 1.9], "at": [-0.02, 1.8, 0], "part": "jahr-sommernacht", "color": "#1d2556" },
+        { "box": [0.02, 0.45, 1.9], "at": [-0.045, 0.78, 0], "part": "jahr-sommernacht", "color": "#121a2e" },
+        { "box": [0.02, 0.24, 0.24], "at": [-0.045, 2.72, -0.62], "part": "jahr-sommernacht", "color": "#fff0b8" },
+        { "box": [0.03, 0.44, 0.9], "at": [-0.09, 2.72, 0.25], "part": "jahr-sommernacht", "color": "#1f3d30" },
+        { "box": [0.03, 0.4, 0.5], "at": [-0.09, 2.3, 0.62], "part": "jahr-sommernacht", "color": "#1f3d30" },
+        { "box": [0.03, 0.24, 0.5], "at": [-0.09, 2.28, -0.35], "part": "jahr-sommernacht", "color": "#1f3d30" },
+        { "box": [0.03, 0.04, 0.04], "at": [-0.09, 1.35, -0.55], "part": "jahr-sommernacht", "color": "#e4ff7a" },
+        { "box": [0.03, 0.04, 0.04], "at": [-0.09, 1.62, -0.25], "part": "jahr-sommernacht", "color": "#e4ff7a" },
+        { "box": [0.03, 0.04, 0.04], "at": [-0.09, 1.2, 0.1], "part": "jahr-sommernacht", "color": "#e4ff7a" },
+        { "box": [0.03, 0.04, 0.04], "at": [-0.09, 1.5, 0.72], "part": "jahr-sommernacht", "color": "#e4ff7a" },
+        { "box": [0.03, 1.75, 0.15], "at": [-0.07, 1.43, 0.4], "color": "#33241f" },
+        { "box": [0.03, 0.09, 0.95], "at": [-0.07, 2.38, -0.1], "color": "#33241f" },
+        { "box": [0.03, 0.07, 0.55], "at": [-0.07, 2.07, 0.6], "color": "#33241f" },
+        { "box": [0.03, 0.5, 0.08], "at": [-0.07, 2.5, 0.42], "color": "#33241f" },
+        { "box": [0.14, 2.62, 0.07], "at": [-0.07, 1.8, 0], "hotspot": "hotspot-fenster", "color": "#4a3638" },
+        { "box": [0.14, 2.62, 0.09], "at": [-0.07, 1.8, -0.97], "color": "#4a3638" },
+        { "box": [0.14, 2.62, 0.09], "at": [-0.07, 1.8, 0.97], "color": "#4a3638" },
+        { "box": [0.14, 0.09, 2.03], "at": [-0.07, 3.1, 0], "color": "#4a3638" },
+        { "box": [0.13, 0.05, 1.9], "at": [-0.065, 1.7, 0], "color": "#4a3638" },
+        { "box": [0.24, 0.08, 2.1], "at": [-0.12, 0.5, 0], "color": "#4a3638" }
+      ]
+    },
+    {
+      "id": "fensterlicht",
+      "at": [2400, 460],
+      "grey": [
+        { "box": [1.3, 0.01, 1.7], "at": [-0.95, 0.006, 0], "part": "jahr-herbst", "color": "#c98a52" },
+        { "box": [1.3, 0.01, 1.35], "at": [-2.3, 0.006, 0.05], "part": "jahr-herbst", "color": "#c98a52" },
+        { "box": [1.3, 0.01, 1.7], "at": [-0.95, 0.006, 0], "part": "jahr-schnee", "color": "#c9d6e8" },
+        { "box": [1.3, 0.01, 1.35], "at": [-2.3, 0.006, 0.05], "part": "jahr-schnee", "color": "#c9d6e8" },
+        { "box": [1.3, 0.01, 1.7], "at": [-0.95, 0.006, 0], "part": "jahr-fruehling", "color": "#d9dca0" },
+        { "box": [1.3, 0.01, 1.35], "at": [-2.3, 0.006, 0.05], "part": "jahr-fruehling", "color": "#d9dca0" },
+        { "box": [1.3, 0.01, 1.7], "at": [-0.95, 0.006, 0], "part": "jahr-sommernacht", "color": "#4a5690" },
+        { "box": [1.3, 0.01, 1.35], "at": [-2.3, 0.006, 0.05], "part": "jahr-sommernacht", "color": "#4a5690" }
       ]
     }
   ],
   "hotspots": {
     "hotspot-tuer-lehrsaal": { "node": "hotspot:hotspot-tuer-lehrsaal" },
-    "hotspot-vitrine": { "node": "hotspot:hotspot-vitrine" },
     "hotspot-bank": { "node": "hotspot:hotspot-bank" },
-    "hotspot-tuer-professorenzimmer": { "node": "hotspot:hotspot-tuer-professorenzimmer" }
+    "hotspot-vitrine": { "node": "hotspot:hotspot-vitrine" },
+    "hotspot-tuer-professorenzimmer": { "node": "hotspot:hotspot-tuer-professorenzimmer" },
+    "hotspot-aushang": { "node": "hotspot:hotspot-aushang" },
+    "hotspot-tuer-bibliothek": { "node": "hotspot:hotspot-tuer-bibliothek" },
+    "hotspot-guttas-tuer": { "node": "hotspot:hotspot-guttas-tuer" },
+    "hotspot-treppe": { "node": "hotspot:hotspot-treppe" },
+    "hotspot-fenster": { "node": "hotspot:hotspot-fenster" }
   }
 }

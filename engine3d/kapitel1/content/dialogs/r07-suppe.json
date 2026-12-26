@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-suppe",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "patiens-charta-schueler-ohne-post",
+          "text": "Wieder nichts. Patiens Charta, übrigens. Falls morgen jemand fragt."
+        }
+      ],
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "patiens.vorgestellt"
+        }
+      ],
+      "options": [
+        {
+          "id": "schreiben",
+          "text": "Ich könnte dir einen schreiben.",
+          "next": "schreiben"
+        },
+        {
+          "id": "morgen",
+          "text": "Morgen kommt wieder Post.",
+          "next": "morgen"
+        }
+      ]
+    },
+    "schreiben": {
+      "lines": [
+        {
+          "speaker": "patiens-charta-schueler-ohne-post",
+          "text": "Du? Worüber denn?"
+        },
+        {
+          "speaker": "player",
+          "text": "Über die Suppe."
+        },
+        {
+          "speaker": "patiens-charta-schueler-ohne-post",
+          "text": "Das wäre gut. Schreib lang, bitte."
+        }
+      ]
+    },
+    "morgen": {
+      "lines": [
+        {
+          "speaker": "patiens-charta-schueler-ohne-post",
+          "text": "Das sage ich auch immer."
+        }
+      ]
+    }
+  }
+}
