@@ -3,7 +3,7 @@ import { MathUtils, Vector3 } from "three";
 import { poseOf, zoom, type View } from "./glide.ts";
 
 /** Liegen zwei Bilder näher beieinander (m, Grad, Vergrößerung), wirkt der Schnitt dazwischen wie ein Ruck. */
-export const ALIKE = { meters: 0.4, degrees: 6, zoom: 1.15 } as const;
+export const ALIKE = { meters: 0.5, degrees: 6, zoom: 1.15 } as const;
 
 const look = (view: View) => { const { position, target } = poseOf(view); return new Vector3(...target).sub(new Vector3(...position)); };
 /** Zeigen beide Ansichten fast dasselbe? */
