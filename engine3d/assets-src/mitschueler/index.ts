@@ -16,7 +16,7 @@ function pupil(kit: Kit, { name, at }: Pupil, { body, head, neck }: { body: Buff
 
 export default defineAsset({
   id: "mitschueler",
-  budget: { triangles: 32000, size: [7.3, 1.27, 0.95], tolerance: 0.12 },
+  budget: { triangles: 32000, size: [7.28, 1.25, 0.71], tolerance: 0.05 },
   async build(kit) {
     kit.ambient({ distance: 0.12, dirt: 0, wall: false, growth: 0 });
     const people: Object3D[] = [];

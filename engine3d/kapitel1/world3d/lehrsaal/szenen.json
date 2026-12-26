@@ -25,8 +25,8 @@
           "mark": "geht",
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [5.6, 2.3, 8.5], "target": [5.3, 1.7, 0], "fov": 41 },
-            { "t": 12, "position": [5.4, 2.2, 8], "target": [5.2, 1.7, 0], "fov": 41 }
+            { "t": 0, "position": [5.9, 2.3, 8.6], "target": [4.9, 1.7, 0], "fov": 43 },
+            { "t": 12, "position": [5.8, 2.2, 8.3], "target": [4.9, 1.7, 0], "fov": 43 }
           ]
         },
         {

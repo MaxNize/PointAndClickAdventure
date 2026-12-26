@@ -10,6 +10,7 @@ import { CLASS, REST } from "../../assets-src/mitschueler/klasse.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { blockedFloor, LIGHT, play, roomOf, targetsOf, worlds } from "./kapitel1Stage.ts";
 import { METERS_PER_UNIT as U } from "./roomFrame.ts";
+import { goalAt, standardGoal } from "./viewCamera.ts";
 
 const SAAL = "lehrsaal", AUDACIA = "audacia-ferrum-neue-freundin", FIDES = "fides-stannum-neuer-freund";
 const base = LIGHT.filter((f) => f !== "zeit.s1w1"), world = () => worlds.get(SAAL)!;
@@ -31,6 +32,15 @@ test("FA-E-51: Die Mitschüler sitzen in jeder Woche auf ihrer Bank, wer am Tisc
     game.enter(SAAL, flags);
     const there = targetsOf(SAAL, game.state).filter((id) => !id.startsWith("hotspot-"));
     assert.deepEqual(there.filter((id) => restOf(roomOf(SAAL), id, game.state as GameState) !== undefined).sort(), seated, name);
+  }
+});
+
+test("FA-E-51: Audacia und Fides sind auch im Sitzen gut zu treffen, von hinten und aus dem Gang", (t) => {
+  const game = play(t), { frame, view } = (game.enter(SAAL), game.stage.active);
+  for (const goal of [standardGoal(frame, view), goalAt(frame, world(), [1000, 880])]) for (const who of [AUDACIA, FIDES]) {
+    game.look(goal);
+    const { share, instead } = game.clickable(who);
+    assert.ok(share > 0.3, `${who}: ${share.toFixed(2)}, dort ${instead.join()}`);
   }
 });
 

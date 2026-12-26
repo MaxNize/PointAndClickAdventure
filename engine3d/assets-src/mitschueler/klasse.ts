@@ -57,6 +57,6 @@ export async function frozen(kit: Kit, { posture, look, turn }: Pupil, cut: numb
   rig.dispose();
   const above = (i: number) => up.dot(new Vector3().fromArray(small.points, i * 3).sub(neck)) > cut, whole = geometryOf(small.points, small.index), parts: [number[], number[]] = [[], []];
   for (let i = 0; i < small.index.length; i += 3) { const face = small.index.slice(i, i + 3); parts[face.filter(above).length >= 2 ? 1 : 0].push(...face); }
-  const piece = (list: number[]) => { const g = whole.clone(); g.setIndex(list); return g.toNonIndexed(); };
+  const piece = (list: number[]) => { const g = whole.clone(); g.setIndex(list); return kit.uv(g.toNonIndexed(), "grain", { along: "y" }); };
   return { body: piece(parts[0]), head: piece(parts[1]).translate(-neck.x, -neck.y, -neck.z), neck: neck.toArray() };
 }

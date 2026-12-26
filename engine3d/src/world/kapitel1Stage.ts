@@ -26,7 +26,8 @@ import { applyFov, arrivalGoal, goalAt, type CameraGoal } from "./viewCamera.ts"
 /** `worlds` enthält auch die Räume des Prologs, `own` nur die des Kapitels (docs/vertrag/schicht.md). */
 export const { content, files, errors, worlds, issues, own, layer } = loadGame(GAMES.kapitel1!);
 /** Wie groß jemand steht und wie viel tiefer der Kopf im Sitzen liegt (m). Mit dem Skelett gerechnet: `actorRest.test.ts` */
-const TALL = 1.65, SEATED = 0.4;
+const TALL = 1.65;
+export const SEATED = 0.4;
 const SCREEN = { left: 0, top: 0, width: 1920, height: 1080 }, LOOK = { rim: 1, crease: 1 };
 const NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 // Der Graukörper kennt nur die Figuren der Demo. Für die Klickprobe reichen die Maße der Person, die Mitschüler und Professoren vertritt:
