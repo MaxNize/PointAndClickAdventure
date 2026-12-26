@@ -9,7 +9,7 @@ import { engineState, waitForEngine } from "./helpers/raum";
 const FLAG = "kiste-offen";
 const ROOM_JSON = fileURLToPath(new URL("fixtures/content/rooms/testraum/room.json", import.meta.url));
 
-type Condition = { flag: string } | { hasItem: string } | { not: Condition } | { all: Condition[] } | { any: Condition[] };
+type Condition = { flag: string } | { hasItem: string } | { not: Condition } | { all: Condition[] } | { any: Condition[] } | { atLeast: { count: number; of: Condition[] } };
 type State = { flags: string[]; inventory: Record<string, number> };
 
 const parts = (JSON.parse(fs.readFileSync(ROOM_JSON, "utf8")) as { parts: Record<string, { visibleIf: Condition }> }).parts;
@@ -19,7 +19,8 @@ function holds(c: Condition, s: State): boolean {
   if ("hasItem" in c) return (s.inventory[c.hasItem] ?? 0) > 0;
   if ("not" in c) return !holds(c.not, s);
   if ("all" in c) return c.all.every((x) => holds(x, s));
-  return c.any.some((x) => holds(x, s));
+  if ("any" in c) return c.any.some((x) => holds(x, s));
+  return c.atLeast.of.filter((x) => holds(x, s)).length >= c.atLeast.count;
 }
 
 // „Angezeigt“ heißt hier wie bei Playwright `toBeVisible`: Das Teil hat einen nicht leeren Umriss. Ein Teil mit

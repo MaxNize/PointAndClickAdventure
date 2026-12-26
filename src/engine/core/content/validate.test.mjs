@@ -40,6 +40,52 @@ test("NF-V-01: Verweise auf fehlende Räume, Figuren, Gegenstände, Dialoge und 
   ]);
 });
 
+test("FA-E-47: Flags und Gegenstände in einer Mindestzahl zählen als gelesen", () => {
+  const files = fixture();
+  files[ROOM].hotspots["hotspot-kiste"].verbs.use = [
+    { type: "if", cond: { atLeast: { count: 2, of: [{ flag: "nie-a" }, { hasItem: "schluessel" }, { not: { flag: "nie-b" } }] } }, then: [say("Zwei von drei.")] },
+  ];
+  const where = "hotspots.hotspot-kiste.verbs.use.0.cond";
+  assert.deepEqual(found(files), [
+    `content.ref-missing ${ROOM} ${where}: Gegenstand „schluessel“ gibt es nicht`,
+    `content.flag-never-set ${ROOM} ${where}: Flag „nie-a“ wird nirgends gesetzt`,
+    `content.flag-never-set ${ROOM} ${where}: Flag „nie-b“ wird nirgends gesetzt`,
+  ]);
+});
+
+test("FA-E-46: die Sperrbedingung einer Option zählt als gelesen", () => {
+  const files = fixture();
+  files["content/dialogs/d.json"] = dialog({ a: node([{ id: "x", text: "X", lockedIf: { flag: "nie" }, end: true }]) });
+  assert.deepEqual(found(files), ["content.flag-never-set content/dialogs/d.json nodes.a.options.0.lockedIf: Flag „nie“ wird nirgends gesetzt"]);
+});
+
+/** Fixtures mit Splittern unter diesen IDs, flach unter items/ */
+function withSplitters(...items) {
+  const files = fixture();
+  for (const { id, ...more } of items) {
+    files[`content/items/${id}/item.json`] = { schemaVersion: 1, id, name: id, description: "Glimmt.", type: "splitter", maxCount: 2, ...more };
+    files[`content/items/${id}/icon.svg`] = files["content/items/kugel/icon.svg"];
+  }
+  return files;
+}
+
+test("FA-G-16: ein Splitter mit Höchstmenge besteht, Splitter ohne Höchstmenge wird gemeldet", () => {
+  assert.deepEqual(found(withSplitters({ id: "splitter" })), []);
+  assert.deepEqual(found(withSplitters({ id: "splitter", maxCount: undefined })), ["item.quest-max-missing content/items/splitter/item.json Splitter braucht maxCount"]);
+});
+
+test("FA-G-16: zweiter Splitter wird gemeldet", () => {
+  assert.deepEqual(found(withSplitters({ id: "splitter" }, { id: "zweiter" })), [
+    "item.splitter-duplicate content/items/zweiter/item.json Es gibt schon den Splitter „splitter“, je Spiel ist nur einer erlaubt",
+  ]);
+});
+
+test("FA-G-16: Rezept mit Splitter als Ergebnis wird gemeldet", () => {
+  const files = withSplitters({ id: "splitter" }), [file, recipe] = Object.entries(files).find(([name]) => name.startsWith("content/recipes/"));
+  files[file] = { ...recipe, result: "splitter" };
+  assert.deepEqual(found(files), [`recipe.result-quest ${file} result: Splitter „splitter“ ist nicht herstellbar`]);
+});
+
 test("NF-V-01: Ausgang auf fehlenden Spawn und Gegenstand nur mit item.json werden richtig behandelt", () => {
   const files = fixture();
   files[ROOM].hotspots["hotspot-kiste"].exit = { room: "testraum", spawn: "hinten" };

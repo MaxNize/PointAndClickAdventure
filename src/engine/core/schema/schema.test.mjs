@@ -96,6 +96,19 @@ test("NF-V-01: verschachtelte Bedingungen und if-Effekte werden angenommen", () 
   assert.ok(parseContent("room", room, "test").ok);
 });
 
+test("FA-E-47: Mindestzahl wird angenommen, 0, zu viele, leere Liste und fremde Felder nicht", () => {
+  const withCondition = (atLeast) => {
+    const room = example("room");
+    room.parts["kiste-zu"].visibleIf = { atLeast };
+    return room;
+  };
+  const of = [{ flag: "a" }, { not: { flag: "b" } }, { any: [{ hasItem: "kugel" }] }];
+  for (const count of [1, 3]) assert.ok(parseContent("room", withCondition({ count, of }), "test").ok, `count ${count}`);
+  rejects("room", withCondition({ count: 4, of }), /parts\.kiste-zu\.visibleIf.*nie erfüllbar/);
+  for (const wrong of [{ count: 0, of }, { count: 1.5, of }, { count: 1, of: [] }, { of }, { count: 1, of, mindestens: 1 }])
+    rejects("room", withCondition(wrong), /parts\.kiste-zu\.visibleIf/);
+});
+
 test("NF-V-01: depth.near.y muss größer als depth.far.y sein", () => {
   const room = example("room");
   room.depth.near.y = room.depth.far.y;
