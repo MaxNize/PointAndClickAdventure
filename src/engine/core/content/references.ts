@@ -2,7 +2,7 @@
 // (Asset-Vertrag: Aktionen).
 // Dazu Plätze, die nie gelten (room.character-shadowed, FA-E-49).
 // `collectUses` und `neverSetFlags` nutzt auch der Inhaltsgraph (FA-DEV-12).
-import type { ContentError, Item, Recipe, Room } from "../schema/index.ts";
+import type { Character, ContentError, Item, Recipe, Room } from "../schema/index.ts";
 import type { ContentIndex, RoomEntry } from "./load.ts";
 import { at, emptyUses, ref, walkCondition, walkEffects, walkTarget, type At, type FlagSite, type RefKind, type Uses } from "./uses.ts";
 
@@ -40,6 +40,9 @@ function walkItem(item: Item, a: At) {
   walkTarget({}, a, item.combine, "combine");
 }
 
+/** Ersatzname (FA-E-48): Bis wann er gilt, ist eine gelesene Bedingung. */
+const walkCharacter = ({ unknown }: Character, a: At) => walkCondition(unknown?.until, at(a, "unknown.until"));
+
 /** Rezept (FA-G-01): Das Ergebnis ist eine Herkunft des Gegenstands, der Meilenstein ein gelesenes Flag. */
 function walkRecipe(recipe: Recipe, a: At) {
   ref(at(a, "result"), "item", recipe.result, "craft");
@@ -59,12 +62,13 @@ function shadowedErrors({ def, file }: RoomEntry): ContentError[] {
   });
 }
 
-/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Dialog, Sequenz, Gegenstand, Rezept). */
+/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept). */
 export function collectUses(content: ContentIndex): Uses {
   const uses = emptyUses();
   const start = (file: string): At => ({ uses, file, where: "" });
   if (content.game) ref(at(start("content/game.json"), "player"), "character", content.game.player);
   for (const [, r] of content.rooms) walkRoom(r.def, start(r.file));
+  for (const [, c] of content.characters) walkCharacter(c.def, start(c.file));
   for (const [id, d] of content.dialogs) {
     const a = start(`content/dialogs/${id}.json`);
     for (const [nid, n] of Object.entries(d.nodes)) {

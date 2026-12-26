@@ -53,6 +53,14 @@ test("FA-E-47: Flags und Gegenstände in einer Mindestzahl zählen als gelesen",
   ]);
 });
 
+test("FA-E-48: ein Ersatzname, dessen Bedingung nie gilt, fällt auf, einer ohne Bedingung auch", () => {
+  const files = fixture(), file = Object.keys(files).find((f) => f.endsWith("/character.json"));
+  files[file].unknown = { name: "Blei", until: { flag: "nie" } };
+  assert.deepEqual(found(files), [`content.flag-never-set ${file} unknown.until: Flag „nie“ wird nirgends gesetzt`]);
+  files[file].unknown = { name: "Blei" };
+  assert.ok(found(files).some((e) => e.includes("unknown.until")), "until ist Pflicht");
+});
+
 test("FA-E-49: ein Platz hinter einem Eintrag ohne visibleIf meldet room.character-shadowed", () => {
   const files = fixture(), open = structuredClone(files[ROOM].characters[0]);
   delete open.visibleIf;

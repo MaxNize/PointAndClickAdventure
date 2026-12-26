@@ -44,7 +44,8 @@ Sichtbarkeit (`display`, `visibility`) der Ansichtsgruppen setzt die Engine. Ang
 
 | Feld | Typ | Pflicht | Bedeutung |
 |---|---|---|---|
-| `schemaVersion`, `id`, `name` | – | ja | `name` erscheint im Kontextmenü |
+| `schemaVersion`, `id`, `name` | – | ja | `name` erscheint im Kontextmenü und in 3D über der Sprechblase |
+| `unknown` | `{ name, until }` | nein | Ersatzname für Fremde, siehe unten |
 | `height` | Zahl | ja | Höhe der viewBox in Raumeinheiten bei Skalierung 1 |
 | `speed` | Zahl | ja | Laufgeschwindigkeit in Raumeinheiten je Sekunde bei Skalierung 1 |
 | `textColor` | Farbe `#rrggbb` | ja | Farbe der Sprechtexte in der Textblase (FA-E-18) |
@@ -65,6 +66,8 @@ Sichtbarkeit (`display`, `visibility`) der Ansichtsgruppen setzt die Engine. Ang
   }
 }
 ```
+
+**Ersatzname (FA-E-48):** Vita nennt Fremde nach ihrem Material. `"unknown": { "name": "Eisen", "until": { "flag": "audacia.vorgestellt" } }` heißt: Die Figur heißt überall „Eisen“, bis die Bedingung `until` gilt, danach gilt `name`. Beide Felder sind Pflicht. Das Flag setzt der Inhalt dort, wo die Figur ihren Namen sagt. Der Satz selbst steht noch unter dem Ersatznamen, der nächste unter dem Namen. Ein Flag, das niemand setzt, meldet der Validator als `content.flag-never-set`. In 3D nennt `acquaintance.known` dieselbe Bedingung ([Figur in 3D](../../../engine3d/docs/vertrag/figur.md)), damit Name und Leuchten zusammen wechseln.
 
 ## animations.json
 

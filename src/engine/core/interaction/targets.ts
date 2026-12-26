@@ -7,6 +7,7 @@ import type { Effect, Facing, Position, Room } from "../schema/index.ts";
 import { placementOf } from "../scene/placement.ts";
 import { isVisible, type WorldState } from "../state/conditions.ts";
 import { isPlacedItemShown } from "../state/placedItems.ts";
+import { displayName } from "./displayName.ts";
 
 /** Verben aus dem Asset-Vertrag (Aktionen), in der Reihenfolge des Kontextmenüs. */
 export const VERBS = ["look", "take", "use", "open", "talk"] as const;
@@ -16,7 +17,7 @@ export type VerbEffects = { look: readonly Effect[] } & Partial<Record<Verb, rea
 export type InteractionTarget = {
   id: string;
   kind: "hotspot" | "character" | "item";
-  /** Anzeigename: Hotspot `name`, Figur `name` aus character.json, Gegenstand `name` aus item.json */
+  /** Anzeigename: Hotspot `name`, Figur `displayName` (FA-E-48), Gegenstand `name` aus item.json */
   name: string;
   /** Hier steht die Spielfigur bei jeder Aktion. */
   walkTo: Position;
@@ -53,8 +54,7 @@ function hotspotTarget({ room, state, id }: Lookup): InteractionTarget | undefin
 function characterTarget({ content, room, state, id }: Lookup): InteractionTarget | undefined {
   const p = placementOf(room, id, state);
   if (!p) return undefined;
-  const name = content.characters.get(id)?.def.name ?? id;
-  return { id, kind: "character", name, walkTo: p.walkTo, verbs: p.verbs, exit: false, itemEffects: p.give };
+  return { id, kind: "character", name: displayName(content, id, state), walkTo: p.walkTo, verbs: p.verbs, exit: false, itemEffects: p.give };
 }
 
 /** Ohne eigene `verbs` gilt: Ansehen sagt `description`, Nehmen führt `pickUp` aus (Asset-Vertrag: Raum). */
