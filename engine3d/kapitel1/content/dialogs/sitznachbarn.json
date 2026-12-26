@@ -27,7 +27,7 @@
     },
     "name": {
       "lines": [
-        { "speaker": "fides-stannum-neuer-freund", "text": "Fides Stannum. Ich bin hinterhergelaufen und hab es allen erzählt." },
+        { "speaker": "fides-stannum-neuer-freund", "text": "Fides Stannum. Audacia läuft vor, ich laufe hinterher und erzähle es allen." },
         { "speaker": "player", "text": "Eisen und Zinn." },
         { "speaker": "audacia-ferrum-neue-freundin", "text": "Der Platz neben mir ist frei." }
       ],

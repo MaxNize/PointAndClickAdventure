@@ -1,6 +1,7 @@
 // Verlust der Grafikkarte im Browser: `npm run e2e:verlust`, mit `-- --spiel hauptspiel` im Hauptspiel. Beendet in WebGPU und in WebGL2 den
 // Grafikprozess des eigenen Browsers, dazu einmal schon im Titel. Rot, wenn die Meldung fehlt, sich mit Esc schließen lässt oder beim Neuladen aufblitzt,
-// wenn danach noch ein Bild gezeichnet wird oder etwas klingt, oder wenn „Neu laden“ nicht ins Spiel zurückführt. `--shots <ordner>` speichert Bilder.
+// wenn danach noch ein Bild gezeichnet wird oder etwas klingt, oder wenn „Neu laden“ nicht ins Spiel zurückführt. Figurenraum, Betrachter und
+// Probeszene müssen dieselbe Meldung zeigen. `--shots <ordner>` speichert Bilder.
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -72,9 +73,30 @@ async function scene(base, { name, backend, title }) {
   } finally { await browser.close(); }
 }
 
+/** Die Seiten neben dem Spiel: dieselbe Meldung, ihr Bild ist verborgen. */
+async function side(base, name, address) {
+  const browser = await launch();
+  try {
+    const { page, errors } = await openPage(browser, `${base}${address}`, { width: 1920, height: 1080, timeout: 180_000 });
+    if (errors.length) throw new Error(`${name}: ${errors[0]}`);
+    const box = page.locator("[data-testid=device-lost]");
+    await (await browser.newBrowserCDPSession()).send("Browser.crashGpuProcess").catch(() => { /* Der Befehl antwortet nicht immer */ });
+    await box.waitFor({ timeout: 20_000 }).catch(() => { throw new Error(`${name}: Die Meldung erscheint nicht`); });
+    await page.waitForTimeout(600);
+    if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, `${name}.png`) }); }
+    const codes = errors.filter((e) => e.includes("render.device-lost")).length; expect(`${name}, Code in der Konsole`, codes === 1, `${codes}-mal`);
+    const canvas = await page.locator("canvas").first().isVisible(); expect(`${name}, das tote Bild ist verborgen`, !canvas, canvas ? "zu sehen" : "verborgen");
+    for (const other of errors.filter((e) => !e.includes("render.device-lost")).slice(0, 3)) console.log(`     ${name}, weitere Meldung: ${other.slice(0, 200)}`);
+    await Promise.all([page.waitForEvent("load"), page.locator("[data-testid=device-lost-reload]").click()]);
+    await page.waitForFunction(() => window.__k3d, undefined, { timeout: 180_000 });
+    expect(`${name}, „Neu laden“ führt zur Seite zurück`, !(await box.isVisible()), "geladen");
+  } finally { await browser.close(); }
+}
+
 const server = await startServer();
 try {
   for (const s of [{ name: "webgpu", backend: "webgpu" }, { name: "webgl", backend: "webgl" }, { name: "titel", backend: "webgpu", title: true }]) await scene(server.base, s);
+  for (const [name, address] of [["figurenraum", "figuren.html"], ["betrachter", "viewer.html?asset=vita"], ["probe", "probe.html"]]) await side(server.base, name, address);
 } catch (e) { console.error(`FEHLER ${e.message}`); failed.push(e.message); } finally { await server.close(); }
 console.log(failed.length ? `e2e:verlust: ${failed.length} rot` : "e2e:verlust: grün");
 process.exitCode = failed.length ? 1 : 0;

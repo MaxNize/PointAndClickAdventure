@@ -132,7 +132,7 @@
     },
     "runde-2-klein": {
       "lines": [
-        { "speaker": "novitas-fumus-trends-in-alchemie", "text": "Noch kleiner. Langsam wird das ein Trend." },
+        { "speaker": "novitas-fumus-trends-in-alchemie", "text": "Ich nehme Feuer weg. Weniger ist gerade sehr im Trend." },
         { "speaker": "player", "text": "Der Pfeil zeigt nach rechts. Er rührt nach links." }
       ],
       "options": [
@@ -210,7 +210,7 @@
     },
     "runde-3-klein": {
       "lines": [
-        { "speaker": "novitas-fumus-trends-in-alchemie", "text": "Kleiner geht es nicht. Dann wäre es aus." },
+        { "speaker": "novitas-fumus-trends-in-alchemie", "text": "So, ganz kleine Flamme. Noch weniger, und es wäre aus." },
         { "speaker": "player", "text": "Der Löffel muss raus. Sofort." }
       ],
       "options": [
