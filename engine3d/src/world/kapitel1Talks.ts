@@ -26,8 +26,7 @@ type Scene = { on: string; marks?: Record<string, Mark>; shots: { mark?: string;
 type Runtime = ReturnType<typeof createRuntime>;
 
 const KIND = 1.14, GROWN = 1.63;
-/** Scheitel über dem Boden (m). Haare und Mützen eingerechnet */
-/** Scheitel im Stehen, `headOf` auch im Sitzen */
+/** Scheitel im Stehen über dem Boden (m), Haare und Mützen eingerechnet. `headOf` rechnet auch das Sitzen */
 export const topOf = (id: string) => (/kind-am-incendium/.test(id) ? KIND : GROWN) + 0.02;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * Math.min(1, Math.max(0, k));
 

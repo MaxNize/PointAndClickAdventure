@@ -138,7 +138,7 @@ rig.settle();                  // nach Raumwechsel oder Einblenden
 
 ## Sitzen
 
-Sitzen ist kein Clip, sondern gerechnet (`src/world/restPose.ts`): `rig.rest({ height: 0.56, desk: { height: 0.79, edge: 0.23 } }, haltung)`, danach `rig.settle()`. Der Knoten der Figur steht unter der Mitte des Sitzes und blickt über die Platte. `rig.rest()` lässt sie wieder stehen. Räume nutzen das noch nicht, bisher zeigt es nur der Betrachter.
+Sitzen ist kein Clip, sondern gerechnet (`src/world/restPose.ts`): `rig.rest({ height: 0.56, desk: { height: 0.79, edge: 0.23 } }, haltung)`, danach `rig.settle()`. Der Knoten der Figur steht unter der Mitte des Sitzes und blickt über die Platte. `rig.rest()` lässt sie wieder stehen. Im Raum ruft das niemand von Hand auf: Dort genügt ein [Ruheplatz](vertrag/ruheplatz.md) in den Daten.
 
 | Datei | |
 |---|---|

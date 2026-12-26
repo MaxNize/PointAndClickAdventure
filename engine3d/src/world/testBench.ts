@@ -1,4 +1,4 @@
-// Bank zum Prüfen und Zeigen der Sitzhaltung, bis die Räume Ruheplätze haben. Maße der Bänke im Lehrsaal, Bezug ist die Sitzmitte am
+// Bank aus Kästen, an der die Prüfung (tools/check/seat.ts) und der Betrachter die Sitzhaltung messen und zeigen. Maße der Bänke im Lehrsaal, Bezug ist die Sitzmitte am
 // Boden, +Z zur Platte. Sitz und Platte folgen den Angaben, das Fach hängt unter der Platte.
 import type { Rest } from "./restPose.ts";
 
