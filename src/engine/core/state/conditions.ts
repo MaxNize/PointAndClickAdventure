@@ -13,7 +13,19 @@ export function evalCondition(cond: Condition, state: WorldState): boolean {
   if ("hasItem" in cond) return (state.inventory.get(cond.hasItem) ?? 0) > 0;
   if ("not" in cond) return !evalCondition(cond.not, state);
   if ("all" in cond) return cond.all.every((c) => evalCondition(c, state));
-  return cond.any.some((c) => evalCondition(c, state));
+  if ("any" in cond) return cond.any.some((c) => evalCondition(c, state));
+  return cond.atLeast.of.filter((c) => evalCondition(c, state)).length >= cond.atLeast.count;
+}
+
+/**
+ * Teilbedingungen von `not`, `all`, `any` und `atLeast`, leer bei `flag` und `hasItem`. Wer nur wissen will, welche Flags
+ * und Gegenstände eine Bedingung liest, steigt hierüber ab und kennt so jede Art der Verschachtelung.
+ */
+export function subConditions(cond: Condition): readonly Condition[] {
+  if ("not" in cond) return [cond.not];
+  if ("all" in cond) return cond.all;
+  if ("any" in cond) return cond.any;
+  return "atLeast" in cond ? cond.atLeast.of : [];
 }
 
 /** Ohne Bedingung ist etwas immer sichtbar. */

@@ -6,6 +6,7 @@ import { useItemActions } from "@engine/render/ItemActions/useItemActions.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import type { PickAt } from "../input/pick.ts";
 import { MenuFrame } from "./MenuFrame.tsx";
+import { ShardField } from "./shards/ShardField.tsx";
 import { useHeldItem3D } from "./useHeldItem3D.ts";
 
 type Props = { host: RuntimeHost; pickAt: PickAt; canvas: HTMLCanvasElement; onHeldClick?: () => void; /** Meldet den Gegenstand in der Hand, für Zeiger und Schild */ onHand?: (item: string | undefined) => void };
@@ -22,7 +23,7 @@ export function ItemActions3D({ host, pickAt, canvas, onHeldClick, onHand }: Pro
   };
   return (
     <>
-      <Inventory runtime={runtime} content={runtime.content} onItemContextMenu={open} held={hand.held} />
+      <Inventory runtime={runtime} content={runtime.content} onItemContextMenu={open} held={hand.held} splitterField={ShardField} />
       {actions.menu && <MenuFrame><ContextMenu menu={actions.menu} onSelect={actions.select} onClose={actions.close} /></MenuFrame>}
     </>
   );

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "hausmeister-morgen",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "domus-lignum-hausmeister",
+          "text": "Morgens wird aufgeschlossen. Morgens wird immer aufgeschlossen."
+        }
+      ],
+      "options": [
+        {
+          "id": "abgeholt",
+          "text": "Ich werde abgeholt.",
+          "next": "abgeholt"
+        },
+        {
+          "id": "morgen",
+          "text": "Ist es denn schon Morgen?",
+          "next": "morgen"
+        }
+      ]
+    },
+    "abgeholt": {
+      "lines": [
+        {
+          "speaker": "domus-lignum-hausmeister",
+          "text": "Dann braucht es das Tor."
+        }
+      ]
+    },
+    "morgen": {
+      "lines": [
+        {
+          "speaker": "domus-lignum-hausmeister",
+          "text": "Die Laterne sagt nein. Der Schlüssel sagt ja."
+        }
+      ]
+    }
+  }
+}

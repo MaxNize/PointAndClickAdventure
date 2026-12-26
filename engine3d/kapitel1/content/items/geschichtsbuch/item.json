@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "geschichtsbuch",
+  "name": "Geschichtsbuch",
+  "description": "„Geschichte der Alchemie“, von 409. Auf Seite zwölf ist ein Suppenfleck.",
+  "type": "quest",
+  "maxCount": 1
+}

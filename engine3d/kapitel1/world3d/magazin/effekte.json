@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "stein-1": {
+      "when": {
+        "all": [
+          {
+            "atLeast": {
+              "count": 1,
+              "of": [
+                { "flag": "k1.r04.regal-a1" },
+                { "flag": "k1.r04.regal-a2" },
+                { "flag": "k1.r04.regal-a3" },
+                { "flag": "k1.r04.regal-a4" },
+                { "flag": "k1.r04.regal-h1" },
+                { "flag": "k1.r04.regal-h2" },
+                { "flag": "k1.r04.regal-h3" },
+                { "flag": "k1.r04.regal-h4" },
+                { "flag": "k1.r04.regal-g1" },
+                { "flag": "k1.r04.regal-g2" },
+                { "flag": "k1.r04.regal-g4" }
+              ]
+            }
+          },
+          {
+            "not": {
+              "atLeast": {
+                "count": 2,
+                "of": [
+                  { "flag": "k1.r04.regal-a1" },
+                  { "flag": "k1.r04.regal-a2" },
+                  { "flag": "k1.r04.regal-a3" },
+                  { "flag": "k1.r04.regal-a4" },
+                  { "flag": "k1.r04.regal-h1" },
+                  { "flag": "k1.r04.regal-h2" },
+                  { "flag": "k1.r04.regal-h3" },
+                  { "flag": "k1.r04.regal-h4" },
+                  { "flag": "k1.r04.regal-g1" },
+                  { "flag": "k1.r04.regal-g2" },
+                  { "flag": "k1.r04.regal-g4" }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "drives": [{ "do": "mood", "mood": "stein-schwach", "ms": 1200, "offMs": 1200 }]
+    },
+    "stein-2": {
+      "when": {
+        "atLeast": {
+          "count": 2,
+          "of": [
+            { "flag": "k1.r04.regal-a1" },
+            { "flag": "k1.r04.regal-a2" },
+            { "flag": "k1.r04.regal-a3" },
+            { "flag": "k1.r04.regal-a4" },
+            { "flag": "k1.r04.regal-h1" },
+            { "flag": "k1.r04.regal-h2" },
+            { "flag": "k1.r04.regal-h3" },
+            { "flag": "k1.r04.regal-h4" },
+            { "flag": "k1.r04.regal-g1" },
+            { "flag": "k1.r04.regal-g2" },
+            { "flag": "k1.r04.regal-g4" }
+          ]
+        }
+      },
+      "drives": [{ "do": "mood", "mood": "stein-glimmt", "ms": 1200, "offMs": 1200 }]
+    },
+    "stein-aus": {
+      "when": { "not": { "flag": "k1.r04.licht" } },
+      "drives": [{ "do": "mood", "mood": "stein-aus", "ms": 1600, "offMs": 1400 }]
+    },
+    "stein-gold": {
+      "when": { "flag": "k1.r04.splitter" },
+      "drives": [{ "do": "mood", "mood": "stein-gold", "ms": 1500, "offMs": 1500 }]
+    }
+  }
+}

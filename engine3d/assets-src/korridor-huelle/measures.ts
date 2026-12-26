@@ -5,8 +5,11 @@ import type { V2 } from "../kit/solid.ts";
 export const ROOM = { left: 2.3, right: 11.7, middle: 7, depth: 3.5, height: 5 } as const;
 /** Erst hier steht die Vorderwand, hinter dem gespiegelten Boden: Platz für Drehen und Zoomen */
 export const FRONT = 9.3;
-/** So weit stecken Wände im Boden und laufen über die Ecken hinaus, damit kein Licht durch Fugen fällt */
-export const SUNK = 0.08, LAP = 0.45;
+/** So weit stecken Wände im Boden und laufen über die Ecken hinaus, damit kein Licht durch Fugen fällt. Weniger als die 40 cm der
+ *  Wände, in denen die Türen stehen: Dahinter liegen Zimmer und Prüfungssaal, und was dort hineinragt, zeigt die Türfahrt als Strich. */
+export const SUNK = 0.08, LAP = 0.35;
+/** So weit hinter den Seitenwänden steht die zweite Haut. Vitas Nische ist von der anderen Seite 24 cm tief in dieselbe Wand gebaut. */
+export const SKIN = 0.15;
 export const BAY = 1.97;
 /** Hohes Fenster: Umriss der Vorlage, oben und unten rund. `x` sind die vier Mitten */
 export const WINDOW = { x: [4.045, 6.015, 7.985, 9.955], width: 1.15, sill: 0.93, height: 3.25, depth: 0.55, ring: 0.14 } as const;

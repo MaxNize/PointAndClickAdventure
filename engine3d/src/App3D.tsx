@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type PointerEvent } from "react";
 import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
+import { RecipeBook } from "@engine/render/RecipeBook/index.ts";
+import { BOOK } from "./app/afterBook.ts";
 import type { Game } from "./app/startGame.ts";
 import { bindHold } from "./input/bindHold.ts";
 import { bindInput } from "./input/bindInput.ts";
@@ -16,6 +18,7 @@ import { createHover } from "./ui/hover/hover.ts";
 import { HoverLayer } from "./ui/hover/HoverLayer.tsx";
 import { TargetList } from "./ui/hover/TargetList.tsx";
 import { ItemActions3D } from "./ui/ItemActions3D.tsx";
+import { bookStageOf } from "./ui/book/stage.ts";
 import { ItemView } from "./ui/items/ItemView.tsx";
 import { studioOf } from "./ui/items/studio.ts";
 import { PerformanceMeter } from "./ui/leistung/PerformanceMeter.tsx";
@@ -26,12 +29,12 @@ import { Toolbar } from "./ui/toolbar/Toolbar.tsx";
 import { useContextMenu3D } from "./ui/useContextMenu3D.ts";
 import { useKeys } from "./ui/useKeys.ts";
 
-type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel ist offen, das Kapitel darf beginnen */ entered: Promise<void>; note?: string | undefined };
+type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel ist offen, das Kapitel darf beginnen */ entered: Promise<void>; /** Hat das Spiel Zeichnungen, mit denen man vergleichen kann? */ drawings: boolean; note?: string | undefined };
 
 /** Den Namen zeigt schon das Schildchen am Fach, der Hinweis des Browsers käme ein zweites Mal. */
 const noTooltip = (e: PointerEvent) => (e.target as Element).closest(".inventory__entry[title]")?.removeAttribute("title");
 
-export function App3D({ game, canvas, showUi, entered, note }: Props) {
+export function App3D({ game, canvas, showUi, entered, drawings, note }: Props) {
   const { ctx, transit, actors, player } = game, { host } = ctx, { runtime } = host;
   // Mit der Wahl auf dem Titel wechselt der Inhalt des Kerns, die Oberfläche hängt da schon.
   useSyncExternalStore(player.subscribe, () => player.value);
@@ -63,6 +66,8 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
   useEffect(() => { void entered.then(() => { begun.current = true; game.begin(); }); }, [game, entered]);
   const started = useCallback(() => begun.current, []);
   useKeys(host, started, hurry);
+  const bookReady = useCallback(() => begun.current && !host.held, [host]), holdForBook = useCallback(() => host.hold(BOOK), [host]);
+  const bookStage = useMemo(() => (showUi ? bookStageOf(game) : undefined), [game, showUi]);
 
   return (
     <main ref={main} className="game3d" data-testid="game" onPointerOver={noTooltip}>
@@ -71,13 +76,14 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
         <>
           {menu.menu && <MenuFrame><ContextMenu menu={menu.menu} onSelect={menu.select} onClose={menu.close} /></MenuFrame>}
           <ItemActions3D host={host} pickAt={pickAt} canvas={canvas} onHeldClick={hurry} onHand={hover.setHand} />
+          <RecipeBook runtime={runtime} ready={bookReady} hold={holdForBook} stage={bookStage} />
           <SpeechBubble3D host={host} scene={speech} />
           <HoverLayer hover={hover} content={runtime.content} />
           {!held && <DialogChoices runtime={runtime} />}
           <ItemView game={game} />
           <TargetList game={game} hover={hover} />
-          <Toolbar game={game} started={started} />
-          <Help host={host} note={note} started={started} />
+          <Toolbar game={game} drawings={drawings} started={started} />
+          <Help host={host} drawings={drawings} note={note} started={started} />
           <PerformanceMeter game={game} />
           <GraphicsMenu game={game} />
           <DoorNotice game={game} />

@@ -19,6 +19,7 @@ function freeShot(name: string): Shot | undefined {
 
 export type TargetSize = { target: string; /** Anteil des Bildes */ share: number; width: number; height: number };
 export type GameHandle = {
+  /** `dialog`: nur die wählbaren Antworten */
   state(): StateSnapshot & { ended: boolean; busy: boolean; held: boolean; approaching: boolean; speech?: string; dialog: string[] };
   /** Klickpunkt im Fenster, an dem wirklich dieses Ziel getroffen wird. `undefined`, wenn es gerade nirgends zu treffen ist. */
   screenOf(target: string): { x: number; y: number } | undefined;
@@ -53,7 +54,7 @@ function createHandle(game: Game): GameHandle {
     game, errors, commands, walk: (x, y) => void runtime.dispatch({ type: "walkTo", point: [x, y] }), footsteps: () => steps, inCutscene: () => runtime.state.cutscenes.length > 0,
     state: () => ({
       ...snapshotState(runtime.state), ended: runtime.state.ended, busy: runtime.busy, held: ctx.host.held, approaching: runtime.approaching,
-      ...(runtime.state.speech ? { speech: runtime.state.speech.text } : {}), dialog: (runtime.state.dialog?.options ?? []).map((o) => o.id),
+      ...(runtime.state.speech ? { speech: runtime.state.speech.text } : {}), dialog: (runtime.state.dialog?.options ?? []).filter((o) => !o.locked).map((o) => o.id),
     }),
     screenOf(target) {
       const o = objectOf(target);

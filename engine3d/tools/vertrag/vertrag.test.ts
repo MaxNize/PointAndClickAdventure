@@ -9,10 +9,14 @@ import { buildAsset } from "../../assets-src/kit/export.ts";
 import { readChanges, readProfile } from "../../assets-src/kit/import/delivery.ts";
 import { figureSchema } from "../../src/world/characterRig.ts";
 import { composeEffects } from "../../src/world/effects.ts";
+import { joinContent, parseLayer } from "../../src/world/layer.ts";
+import { joinWorld } from "../../src/world/layerWorld.ts";
 import { passages } from "../../src/world/passageSchema.ts";
 import { misplaced } from "../../src/world/fileRules.ts";
 import { baseSchema, fragmentSchema, frame } from "../../src/world/schema.ts";
+import { readContent } from "../../../tools/content/readContent.mjs";
 import { ROOT } from "../lib/alias.mjs";
+import { GAMES } from "../lib/games.mjs";
 import { checkGlb } from "../check/glb.mjs";
 import { codesIn, CORE, sources } from "./codes.mjs";
 import { glowRows, surfaceRows } from "./materials.ts";
@@ -74,6 +78,9 @@ test("FA-E-31: die Beispiele bestehen ihr Schema", () => {
     anpassung: (json) => readChanges(Buffer.from(JSON.stringify(json))),
     steckbrief: (json) => readProfile(Buffer.from(JSON.stringify(json))),
     stimmungen: (json) => assert.deepEqual(composeEffects({ "world3d/effekte/stimmungen.json": json }).issues, []), "kommt-noch": () => {},
+    schicht: (json) => assert.deepEqual(parseLayer(JSON.stringify(json)).errors, []),
+    ergaenzung: (json) => assert.deepEqual(joinContent(readContent(`${ROOT}${GAMES.hauptspiel.content}`).files, { "content/rooms/zimmer/room.json": json }, { since: "kapitel", start: { flags: [], inventory: [] } }).errors, []),
+    beigabe: (json) => assert.deepEqual(joinWorld({ "world3d/r/base.json": { assets: [] } }, { "world3d/r/beigabe.json": json }).issues, []),
   };
   let count = 0;
   for (const [file, text] of docs) for (const [, kind, json] of text.matchAll(/^ *```json ?(\S*)\n([^]*?)^ *```/gm)) {

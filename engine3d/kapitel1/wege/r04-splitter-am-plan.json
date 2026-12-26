@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 1520, "y": 230, "facing": "front" },
+    "flags": [
+      "kapitel1.begonnen",
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "iuvare.vorgestellt",
+      "honor.vorgestellt",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "ordo.gesehen",
+      "zeit.s1w4",
+      "k1.w4.leihzettel",
+      "memoria.vorgestellt"
+    ],
+    "inventory": [{ "item": "leihzettel", "count": 1 }, { "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-bibliothek" },
+    { "do": "interact", "target": "fabula-membrana-bibliothekarin", "verb": "talk" },
+    { "do": "choose", "option": "dunkel" },
+    { "do": "choose", "option": "gut" },
+    { "do": "interact", "target": "hotspot-schild", "verb": "look" },
+    { "do": "interact", "target": "hotspot-lageplan", "verb": "look" },
+    { "do": "useItem", "target": "hotspot-lageplan", "item": "splitter" },
+    { "do": "craft", "recipe": "leuchtstein" },
+    { "do": "interact", "target": "fabula-membrana-bibliothekarin", "verb": "talk" },
+    { "do": "choose", "option": "zeigen" },
+    { "do": "choose", "option": "los" },
+    { "do": "exit", "target": "hotspot-gitter" },
+    { "do": "interact", "target": "hotspot-regal-a1", "verb": "open" },
+    { "do": "interact", "target": "hotspot-regal-a2", "verb": "open" },
+    { "do": "interact", "target": "hotspot-regal-h1", "verb": "open" },
+    { "do": "interact", "target": "hotspot-regal-h4", "verb": "open" },
+    { "do": "interact", "target": "hotspot-regal-g3", "verb": "open" },
+    { "do": "exit", "target": "hotspot-gitter-bibliothek" },
+    { "do": "choose", "option": "wer" },
+    { "do": "choose", "option": "weiter" },
+    { "do": "choose", "option": "ende" }
+  ],
+  "expect": {
+    "flags": ["k1.r04.geloest", "k1.r04.fertig", "fabula.vorgestellt", "zeit.s1w4", "k1.r04.splitter"],
+    "without": ["splitter", "leihzettel", "k1.r04.regal-a1"],
+    "items": ["geschichtsbuch"],
+    "ended": false
+  }
+}

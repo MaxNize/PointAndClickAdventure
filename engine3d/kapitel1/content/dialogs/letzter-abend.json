@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "letzter-abend",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ein ganzer Monat zu Hause. Was macht man da?" },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Dreißig Tage. Ohne eine einzige Note." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Honor, das nennt man Ferien." }
+      ],
+      "options": [{ "id": "suppe", "text": "Bei mir sind es dreißig Tage Suppe.", "next": "tuer" }]
+    },
+    "tuer": {
+      "lines": [
+        {
+          "speaker": "honor-plumbum-mitschueler",
+          "text": "Meine Mutter hängt meine Noten an die Tür. Außen. Damit die Nachbarn sie sehen."
+        }
+      ],
+      "options": [
+        { "id": "gut", "text": "Dann hoffentlich gute.", "next": "gut" },
+        { "id": "schlecht", "text": "Auch die schlechten?", "next": "schlecht" },
+        { "id": "meine", "text": "Meine fragt nur, ob ich genug gegessen habe.", "next": "meine" }
+      ]
+    },
+    "gut": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Das hofft die ganze Straße." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Kommt ihr beide wieder? Versprochen?" }
+      ],
+      "options": [{ "id": "versprochen", "text": "Versprochen.", "next": "ende" }]
+    },
+    "schlecht": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Ich weiß es nicht. Es gab noch keine." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Kommt ihr beide wieder? Versprochen?" }
+      ],
+      "options": [{ "id": "versprochen", "text": "Versprochen.", "next": "ende" }]
+    },
+    "meine": {
+      "lines": [{ "speaker": "honor-plumbum-mitschueler", "text": "Und wie viele Punkte gibt das?" }],
+      "options": [{ "id": "nachschlag", "text": "Nachschlag.", "next": "wieder" }]
+    },
+    "wieder": {
+      "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Kommt ihr beide wieder? Versprochen?" }],
+      "options": [{ "id": "versprochen", "text": "Versprochen.", "next": "ende" }]
+    },
+    "ende": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Ich habe schon den neuen Stundenplan abgeschrieben." },
+        {
+          "speaker": "honor-plumbum-mitschueler",
+          "text": "Gute Nacht. Wer jetzt noch wach ist, verliert morgen drei Punkte."
+        }
+      ]
+    }
+  }
+}

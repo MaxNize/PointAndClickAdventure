@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { readCatalog } from "../../../tools/check/docs/lib.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES, gameOf } from "../../tools/lib/games.mjs";
 import { lightKey } from "../../tools/licht/key.mjs";
@@ -80,7 +81,7 @@ test("FA-E-41: szenen.json ändert den Fingerabdruck des gebackenen Lichts nicht
 });
 
 test("FA-E-41: Jeder eigene Baustein hat eine Story aus dem Anforderungskatalog, und sein Ruhewert liegt im Bereich", async () => {
-  const catalog = fs.readFileSync(path.join(ROOT, "../docs/voranalyse/03-anforderungen.md"), "utf8");
+  const catalog = readCatalog(path.join(ROOT, ".."));
   for (const [game, { blocks: file }] of Object.entries(GAMES)) {
     if (!file) continue;
     const { default: blocks } = await import(`../../${file}`) as { default: BlockSpecs };

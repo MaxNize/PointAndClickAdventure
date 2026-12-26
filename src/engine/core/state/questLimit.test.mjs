@@ -24,7 +24,7 @@ function content(items) {
   };
 }
 
-const ITEMS = [itemEntry("schluessel", { type: "quest", maxCount: 2 }), itemEntry("trank", { type: "alchemie" })];
+const ITEMS = [itemEntry("schluessel", { type: "quest", maxCount: 2 }), itemEntry("trank", { type: "alchemie" }), itemEntry("splitter", { type: "splitter", maxCount: 2 })];
 
 function setup(items = ITEMS) {
   const rt = createRuntime(content(items), { room: "r", spawn: "start" });
@@ -64,6 +64,12 @@ test("FA-G-07: die Höchstmenge kommt aus dem aktuellen Inhalt, auch nach replac
   rt.replaceContent(content([itemEntry("schluessel", { type: "quest", maxCount: 1 })]));
   rt.runEffects(add("schluessel", 2));
   assert.deepEqual(log, ["schluessel=1", "inventory.quest-limit"]);
+});
+
+test("FA-G-16: für den Splitter gilt die Höchstmenge wie für Questgegenstände", () => {
+  const { rt, log } = setup();
+  rt.runEffects(add("splitter", 3));
+  assert.deepEqual(log, ["splitter=1", "splitter=2", "inventory.quest-limit"]);
 });
 
 test("FA-G-07: createWorld ohne Höchstmengen zählt ohne Grenze", () => {

@@ -19,6 +19,8 @@ export type RuntimeHost = {
   frame(dtMs: number): void;
   /** Hält die Uhr an, bis die Rückgabe gerufen wird. Mehrere Gründe zugleich sind möglich. */
   hold(reason: string): () => void;
+  /** Hält jemand mit diesem Grund die Uhr? */
+  heldBy(reason: string): boolean;
   /** Steht die Uhr? Dann nimmt die Oberfläche keine Befehle an. */
   readonly held: boolean;
   /** Meldet Anhalten und Weiterlaufen. Passt zu `useSyncExternalStore`. */
@@ -64,6 +66,7 @@ export function createRuntimeHost(core: Runtime): RuntimeHost {
       if (holds.size === 1) changed();
       return () => { if (holds.delete(entry) && !holds.size) changed(); };
     },
+    heldBy: (reason) => [...holds].some((h) => h.reason === reason),
     get held() { return holds.size > 0; },
     onHeld: (listener) => on(heldListeners, listener),
     onCommand: (listener) => on(commandListeners, listener),

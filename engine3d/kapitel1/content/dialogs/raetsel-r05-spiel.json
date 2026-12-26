@@ -1,0 +1,1176 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r05-spiel",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "statist-pruefer",
+          "text": "Links die leichte Aufgabe, rechts die schwere. Bei der schweren läuft die Sanduhr."
+        },
+        {
+          "speaker": "player",
+          "text": "Links Kupfer und Zinn. Rechts Schwefel, gelb und bröselig. Und am Fenster blättert jemand um."
+        }
+      ],
+      "options": [
+        {
+          "id": "zeigen",
+          "text": "Zeigen, was ich kann.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.schwer" }],
+          "next": "kalt-0"
+        },
+        {
+          "id": "zurueckhalten",
+          "text": "Mich zurückhalten.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.leicht" }],
+          "next": "leicht"
+        },
+        { "id": "umsehen", "text": "Ich brauche noch einen Moment.", "next": "moment" }
+      ]
+    },
+    "moment": { "lines": [{ "speaker": "statist-pruefer", "text": "Die Uhr läuft erst, wenn du anfängst." }] },
+    "leicht": {
+      "lines": [
+        { "speaker": "player", "text": "Kupfer nach links, Zinn nach rechts. Das kann ich seit dem Herbst." },
+        { "speaker": "player", "text": "Am Fenster blättert niemand mehr um." }
+      ]
+    },
+    "kalt-0": {
+      "lines": [
+        { "speaker": "statist-pruefer", "text": "Drei Striche am Glas. Unter dem letzten ist Schluss." },
+        { "speaker": "player", "text": "Trennen und neu verbinden. Wie immer. Nur dass Schwefel mir noch nie begegnet ist." }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" }
+          ],
+          "next": "fehler-1-klumpen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-0"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" }
+          ],
+          "next": "fehler-1-leim"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "kalt-0-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "warm-0": {
+      "lines": [{ "speaker": "player", "text": "Er wird weich. Und dunkler, wie Honig." }],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" }
+          ],
+          "next": "fehler-1-leim"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Noch heißer machen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" }
+          ],
+          "next": "fehler-1-heiss"
+        },
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.getrennt" }],
+          "next": "getrennt-0"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "warm-0-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "getrennt-0": {
+      "lines": [{ "speaker": "player", "text": "Er trennt sich! Oben klar, und unten liegt etwas Graues." }],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" }
+          ],
+          "next": "fehler-1-schmutz"
+        },
+        {
+          "id": "schmutz",
+          "text": "Den Schmutz herausnehmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.sauber" }],
+          "next": "sauber-0"
+        },
+        {
+          "id": "buch",
+          "text": "Im Geschichtsbuch nachschlagen.",
+          "if": { "hasItem": "geschichtsbuch" },
+          "next": "getrennt-0-buch"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "sauber-0": {
+      "lines": [{ "speaker": "player", "text": "Nur noch Schwefel. Sonst nichts." }],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.fertig" }],
+          "next": "geschafft"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Noch einmal erwärmen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" }
+          ],
+          "next": "fehler-1-heiss"
+        }
+      ]
+    },
+    "kalt-0-buch": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
+        }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" }
+          ],
+          "next": "fehler-1-klumpen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-0"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" }
+          ],
+          "next": "fehler-1-leim"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "warm-0-buch": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
+        }
+      ],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" }
+          ],
+          "next": "fehler-1-leim"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Noch heißer machen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" }
+          ],
+          "next": "fehler-1-heiss"
+        },
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.getrennt" }],
+          "next": "getrennt-0"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "getrennt-0-buch": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
+        }
+      ],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-1" }
+          ],
+          "next": "fehler-1-schmutz"
+        },
+        {
+          "id": "schmutz",
+          "text": "Den Schmutz herausnehmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.sauber" }],
+          "next": "sauber-0"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "warm-1": {
+      "lines": [{ "speaker": "player", "text": "Wieder weich. Diesmal weiß ich, dass das so soll." }],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-leim"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Noch heißer machen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-heiss"
+        },
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.getrennt" }],
+          "next": "getrennt-1"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "warm-1-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "getrennt-1": {
+      "lines": [{ "speaker": "player", "text": "Getrennt. Das Graue liegt wieder unten." }],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-schmutz"
+        },
+        {
+          "id": "schmutz",
+          "text": "Den Schmutz herausnehmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.sauber" }],
+          "next": "sauber-1"
+        },
+        {
+          "id": "buch",
+          "text": "Im Geschichtsbuch nachschlagen.",
+          "if": { "hasItem": "geschichtsbuch" },
+          "next": "getrennt-1-buch"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "sauber-1": {
+      "lines": [{ "speaker": "player", "text": "Sauber. Jetzt bloß nichts Neues ausprobieren." }],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.fertig" }],
+          "next": "geschafft"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Noch einmal erwärmen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-heiss"
+        }
+      ]
+    },
+    "kalt-1-buch": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
+        }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" }
+          ],
+          "next": "fehler-2-klumpen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-1"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-leim"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "warm-1-buch": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
+        }
+      ],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-leim"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Noch heißer machen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-heiss"
+        },
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.getrennt" }],
+          "next": "getrennt-1"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "getrennt-1-buch": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
+        }
+      ],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-schmutz"
+        },
+        {
+          "id": "schmutz",
+          "text": "Den Schmutz herausnehmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.sauber" }],
+          "next": "sauber-1"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "warm-2": {
+      "lines": [{ "speaker": "player", "text": "Weich. Meine Hände zittern, er nicht." }],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Noch heißer machen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.getrennt" }],
+          "next": "getrennt-2"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "warm-2-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "getrennt-2": {
+      "lines": [{ "speaker": "player", "text": "Getrennt. Unten das Graue. Ich weiß, wer du bist." }],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "schmutz",
+          "text": "Den Schmutz herausnehmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.sauber" }],
+          "next": "sauber-2"
+        },
+        {
+          "id": "buch",
+          "text": "Im Geschichtsbuch nachschlagen.",
+          "if": { "hasItem": "geschichtsbuch" },
+          "next": "getrennt-2-buch"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "sauber-2": {
+      "lines": [{ "speaker": "player", "text": "Sauber. Im Glas ist noch ein Fingerbreit Sand." }],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.fertig" }],
+          "next": "geschafft"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Noch einmal erwärmen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        }
+      ]
+    },
+    "kalt-2-buch": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
+        }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-2"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "warm-2-buch": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
+        }
+      ],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Noch heißer machen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.getrennt" }],
+          "next": "getrennt-2"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "getrennt-2-buch": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
+        }
+      ],
+      "options": [
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "schmutz",
+          "text": "Den Schmutz herausnehmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.sauber" }],
+          "next": "sauber-2"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "fehler-1-klumpen": {
+      "lines": [
+        { "speaker": "player", "text": "Er verklumpt! Klärwasser trennt doch. Immer. Nur hier nicht." },
+        { "speaker": "statist-pruefer", "text": "Der erste Strich. Neues Material liegt bereit." },
+        { "speaker": "gloria-vitrum-ehrgeiziger-mitschueler", "text": "Ich hab schon die Hälfte! Glaube ich!" }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" }
+          ],
+          "next": "fehler-2-klumpen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-1"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-leim"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "kalt-1-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "fehler-1-leim": {
+      "lines": [
+        { "speaker": "player", "text": "Jetzt hält alles zusammen. Auch das, was nicht hineingehört." },
+        { "speaker": "statist-pruefer", "text": "Der erste Strich. Neues Material liegt bereit." },
+        { "speaker": "gloria-vitrum-ehrgeiziger-mitschueler", "text": "Ich hab schon die Hälfte! Glaube ich!" }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" }
+          ],
+          "next": "fehler-2-klumpen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-1"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-leim"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "kalt-1-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "fehler-1-heiss": {
+      "lines": [
+        { "speaker": "player", "text": "Zu viel. Er brennt, ganz leise und blau." },
+        { "speaker": "statist-pruefer", "text": "Der erste Strich. Neues Material liegt bereit." },
+        { "speaker": "gloria-vitrum-ehrgeiziger-mitschueler", "text": "Ich hab schon die Hälfte! Glaube ich!" }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" }
+          ],
+          "next": "fehler-2-klumpen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-1"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-leim"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "kalt-1-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "fehler-1-schmutz": {
+      "lines": [
+        { "speaker": "player", "text": "Es hält. Und das Graue klebt mit drin." },
+        { "speaker": "statist-pruefer", "text": "Der erste Strich. Neues Material liegt bereit." },
+        { "speaker": "gloria-vitrum-ehrgeiziger-mitschueler", "text": "Ich hab schon die Hälfte! Glaube ich!" }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" }
+          ],
+          "next": "fehler-2-klumpen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-1"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-2" }
+          ],
+          "next": "fehler-2-leim"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "kalt-1-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "fehler-2-klumpen": {
+      "lines": [
+        { "speaker": "player", "text": "Er verklumpt! Klärwasser trennt doch. Immer. Nur hier nicht." },
+        { "speaker": "statist-pruefer", "text": "Der zweite Strich." },
+        { "speaker": "gloria-vitrum-ehrgeiziger-mitschueler", "text": "Ich hab drei Viertel! Von der richtigen Hälfte!" }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-2"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "kalt-2-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "fehler-2-leim": {
+      "lines": [
+        { "speaker": "player", "text": "Jetzt hält alles zusammen. Auch das, was nicht hineingehört." },
+        { "speaker": "statist-pruefer", "text": "Der zweite Strich." },
+        { "speaker": "gloria-vitrum-ehrgeiziger-mitschueler", "text": "Ich hab drei Viertel! Von der richtigen Hälfte!" }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-2"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "kalt-2-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "fehler-2-heiss": {
+      "lines": [
+        { "speaker": "player", "text": "Zu viel. Er brennt, ganz leise und blau." },
+        { "speaker": "statist-pruefer", "text": "Der zweite Strich." },
+        { "speaker": "gloria-vitrum-ehrgeiziger-mitschueler", "text": "Ich hab drei Viertel! Von der richtigen Hälfte!" }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-2"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "kalt-2-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "fehler-2-schmutz": {
+      "lines": [
+        { "speaker": "player", "text": "Es hält. Und das Graue klebt mit drin." },
+        { "speaker": "statist-pruefer", "text": "Der zweite Strich." },
+        { "speaker": "gloria-vitrum-ehrgeiziger-mitschueler", "text": "Ich hab drei Viertel! Von der richtigen Hälfte!" }
+      ],
+      "options": [
+        {
+          "id": "klaerwasser",
+          "text": "Das Klärwasser daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        {
+          "id": "erwaermen",
+          "text": "Erst erwärmen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.warm" }, { "type": "clearFlag", "flag": "k1.r05.klumpen" }],
+          "next": "warm-2"
+        },
+        {
+          "id": "bindeleim",
+          "text": "Den Bindeleim daraufgeben.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k1.r05.warm" },
+            { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+            { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
+            { "type": "setFlag", "flag": "k1.r05.strich-3" },
+            { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
+          ],
+          "next": "abgelaufen"
+        },
+        { "id": "buch", "text": "Im Geschichtsbuch nachschlagen.", "if": { "hasItem": "geschichtsbuch" }, "next": "kalt-2-buch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter benutzen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r05.splitter" }],
+          "next": "splitter"
+        }
+      ]
+    },
+    "geschafft": { "lines": [{ "speaker": "player", "text": "Ein Tropfen. Und jetzt nicht atmen." }] },
+    "abgelaufen": { "lines": [{ "speaker": "statist-pruefer", "text": "Der dritte Strich. Hände vom Tisch." }] },
+    "splitter": { "lines": [{ "speaker": "player", "text": "Nur kurz. Es sieht ja keiner her." }] }
+  }
+}

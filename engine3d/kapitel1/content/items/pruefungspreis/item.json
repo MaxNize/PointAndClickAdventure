@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "pruefungspreis",
+  "name": "Prüfungspreis",
+  "description": "Eine silberne Medaille. Auf der Rückseite steht „Vita“.",
+  "type": "quest",
+  "maxCount": 1
+}

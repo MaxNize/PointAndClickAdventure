@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "patiens-charta-schueler-ohne-post",
+  "name": "Patiens Charta",
+  "unknown": {
+    "name": "Papier",
+    "until": {
+      "flag": "patiens.vorgestellt"
+    }
+  },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#e6d9b8",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

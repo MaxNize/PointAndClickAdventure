@@ -8,7 +8,7 @@ import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { buildBvh } from "../../assets-src/kit/bvh.ts";
-import { bend, moments, poser } from "../../assets-src/vita/pose.ts";
+import { bend, moments, poser } from "../../assets-src/kit/import/pose.ts";
 import { readSource, SOURCE_SHA256 } from "../../assets-src/vita/source.ts";
 
 const OPEN = new Set(["rock", "rock-hell", "schleppe", "haar", "glas", "trank", "blase", "trank-orange", "augenlicht", "wangenlicht"]);

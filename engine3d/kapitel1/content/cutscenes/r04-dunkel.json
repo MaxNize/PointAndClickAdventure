@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-dunkel",
+  "steps": [
+    { "type": "wait", "ms": 500 },
+    { "type": "clearFlag", "flag": "k1.r04.licht" },
+    { "type": "wait", "ms": 1900 },
+    { "type": "say", "text": "Aus." },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Da vorn. Ein Streifen Licht. Das muss das Gitter sein." },
+    { "type": "changeRoom", "room": "magazin", "spawn": "von-bibliothek" },
+    { "type": "wait", "ms": 1800 },
+    {
+      "type": "say",
+      "text": "Am Gitter trinkt er sich wieder hell. Also noch einmal, und diesmal erst lesen, dann laufen."
+    }
+  ]
+}

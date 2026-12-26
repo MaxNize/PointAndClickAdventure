@@ -69,6 +69,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `effects.unknown`, `effects.node-missing` | Effekt oder sein Knoten fehlt |
 | `liquid.mesh-unclear`, `liquid.not-round`, `liquid.not-glowing`, `change.stays` | Netz oder Material passt nicht zu Flüssigkeit oder Verwandlung |
 | `sound.block-missing`, `sound.render-failed`, `physics.worker` | Klang oder Physik startet nicht |
+| `book.stage-failed`, `book.model-failed`, `book.paper-failed` | Das 3D-Rezeptbuch baut sich nicht auf (die gezeichnete Doppelseite bleibt), das Modell eines Ergebnisses lädt nicht (der gezeichnete Kolben bleibt) oder ein Papier lädt nicht (es bleibt glatt) |
 | `items.empty`, `items.draw-failed` | Bild eines Gegenstands lässt sich nicht zeichnen |
 | `gfx.filter-changed`, `gfx.filter-failed`, `gfx.switch-failed`, `shadow.cache-off`, `ui.warm-up-failed`, `warmup.failed` | Teil der Grafik schaltet nicht um, fällt aus oder ließ sich nicht vorbereiten und stockt beim ersten Zeigen |
 | `app.root-missing`, `title.opening-failed`, `feature.invalid` | Teil der Seite startet nicht |
@@ -86,11 +87,12 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 
 ## Bilder einer Figur
 
-`npm run figurenvorschau`, jede Meldung nennt den nächsten Schritt.
+`npm run figurenvorschau`, jede Meldung nennt den nächsten Schritt. `npm run figurenbilder` nutzt davon nur `shots.view-unknown` und `shots.look-unknown`.
 
 | Code | Bedeutung |
 |---|---|
 | `shots.figure-unknown`, `shots.not-built` | Die Figur gibt es nicht, oder ihr Modell ist nicht gebaut |
 | `shots.view-unknown`, `shots.mesh-unknown` | Ansicht oder Netz gibt es nicht. Die Meldung nennt alle |
+| `shots.look-unknown` | Das Aussehen hinter `--aussehen` gibt es nicht. Die Meldung nennt alle |
 | `shots.exists` | Das Bild gibt es schon, Bilder werden nie überschrieben |
 | `fabric.unknown` | Ein Netz nennt in `extras.stoff` eine Familie, die nicht in `stoffe.json` steht. Die Meldung nennt alle. Prüfschritt `figuren` und Laden im Spiel, nicht die Vorschau |

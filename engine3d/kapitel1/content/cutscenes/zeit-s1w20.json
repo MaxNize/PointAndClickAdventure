@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s1w20",
+  "steps": [
+    { "type": "wait", "ms": 1800 },
+    { "type": "clearFlag", "flag": "zeit.s1w19" },
+    { "type": "setFlag", "flag": "zeit.s1w20" },
+    { "type": "wait", "ms": 4300 },
+    {
+      "type": "say",
+      "text": "Sorry, bin zu spät. Auf dem Flur wollte jemand wissen, ob man Noten umtauschen kann.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Kann man?", "speaker": "gloria-vitrum-ehrgeiziger-mitschueler" },
+    { "type": "say", "text": "Nein, Gloria. Ich hab nachgefragt.", "speaker": "iuvare-sal-professor-alchemie" },
+    { "type": "setFlag", "flag": "gloria.vorgestellt" },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "say",
+      "text": "Die Zettel liegen bei mir. Wer ihn lieber allein liest, liest ihn allein.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    {
+      "type": "say",
+      "text": "Und dann ist Schluss. Ein Monat Ferien. Alle nach Hause, zur Familie.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Dreißig Tage. Kriegen wir dafür wenigstens Aufgaben?",
+      "speaker": "honor-plumbum-mitschueler"
+    },
+    { "type": "say", "text": "Ausschlafen. Schriftlich.", "speaker": "iuvare-sal-professor-alchemie" },
+    { "type": "wait", "ms": 3400 },
+    { "type": "setFlag", "flag": "k1.w20.noten" }
+  ]
+}

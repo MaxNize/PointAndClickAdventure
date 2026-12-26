@@ -10,7 +10,7 @@
       "name": "Weg zur Akademie",
       "walkTo": { "x": 800, "y": 440 },
       "facing": "right",
-      "verbs": { "look": [ { "type": "say", "text": "Die Akademie der Alchemie." } ] },
+      "verbs": { "look": [ { "type": "say", "text": "Da drin kann man alles lernen. Ich fange mit allem an." } ] },
       "exit": {
         "room": "zimmer",
         "spawn": "start",
@@ -37,7 +37,7 @@
       "facing": "right",
       "walkTo": { "x": 610, "y": 440 },
       "verbs": {
-        "look": [ { "type": "say", "text": "Meine Mutter." } ],
+        "look": [ { "type": "say", "text": "Wolle, von Kopf bis Fuß. Mutter erkenne ich immer." } ],
         "talk": [
           {
             "type": "if",
@@ -54,6 +54,9 @@
             ]
           }
         ]
+      },
+      "give": {
+        "box-der-mutter": [ { "type": "say", "text": "Nein, Vita. Die gehört jetzt dir.", "speaker": "cura-lana-adoptivmutter" } ]
       }
     },
     {
@@ -69,7 +72,8 @@
           { "type": "startCutscene", "cutscene": "erster-schnitt" },
           { "type": "changeRoom", "room": "zimmer", "spawn": "start" }
         ]
-      }
+      },
+      "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
     }
   ],
   "parts": {

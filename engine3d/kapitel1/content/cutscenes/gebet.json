@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "gebet",
+  "steps": [
+    {
+      "type": "walkTo",
+      "x": 3840,
+      "y": 400
+    },
+    {
+      "type": "face",
+      "facing": "back"
+    },
+    {
+      "type": "setFlag",
+      "flag": "gebet.beginnt"
+    },
+    {
+      "type": "wait",
+      "ms": 500
+    },
+    {
+      "type": "say",
+      "text": "Hände auf den Stein. Jeder für sich, und keiner laut.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    {
+      "type": "wait",
+      "ms": 500
+    },
+    {
+      "type": "setFlag",
+      "flag": "gebet.atem-1"
+    },
+    {
+      "type": "wait",
+      "ms": 1300
+    },
+    {
+      "type": "setFlag",
+      "flag": "gebet.atem-2"
+    },
+    {
+      "type": "wait",
+      "ms": 1500
+    },
+    {
+      "type": "setFlag",
+      "flag": "gebet.atem-3"
+    },
+    {
+      "type": "wait",
+      "ms": 1200
+    },
+    {
+      "type": "setFlag",
+      "flag": "gebet.atem-4"
+    },
+    {
+      "type": "wait",
+      "ms": 12200
+    },
+    {
+      "type": "setFlag",
+      "flag": "gebet.vorbei"
+    },
+    {
+      "type": "walkTo",
+      "x": 4300,
+      "y": 640
+    },
+    {
+      "type": "walkTo",
+      "x": 4790,
+      "y": 600
+    },
+    {
+      "type": "face",
+      "facing": "right"
+    },
+    {
+      "type": "startDialog",
+      "dialog": "gebet-gutta"
+    }
+  ]
+}

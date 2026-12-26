@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "parts": {
+    "tor-offen": {
+      "drives": [
+        {
+          "do": "clip",
+          "asset": "tore-fluegel",
+          "clip": "oeffnen",
+          "mode": "hold"
+        }
+      ]
+    },
+    "laterne-an": {
+      "drives": [
+        {
+          "do": "light",
+          "light": "laterne"
+        }
+      ]
+    }
+  }
+}

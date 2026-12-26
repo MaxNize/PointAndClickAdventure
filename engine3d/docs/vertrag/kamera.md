@@ -45,7 +45,7 @@ Steht jemand woanders als vorgesehen, bleibt das Spiel in der Standardansicht.
 | Name | Bedeutung |
 |---|---|
 | `standard` | Ansicht des Raums |
-| `einfahrt` | hier endet die Fahrt durch die Tür, danach gleitet die Kamera zur Standardansicht |
+| `einfahrt` | hier endet die Fahrt durch die Tür, danach gleitet die Kamera zur Standardansicht. Mit „Bewegung verringern“ kommt sie nicht ins Bild |
 | `gespraech-…` | Gespräche, siehe oben |
 
 Andere Namen sind frei, etwa für `closeup` an einem Hotspot oder für die Kamera eines Anbaus.
@@ -58,6 +58,7 @@ Andere Namen sind frei, etwa für `closeup` an einem Hotspot oder für die Kamer
 | Genannte Ansichten gibt es | `room3d.ref-missing` (offen) |
 | Je Dialog und Sprecher gibt es eine Ansicht | Test `dialog.test.ts` |
 | Keine Kamera in Wand oder Möbel, Gesicht frei, kein Achsensprung | Test `dialog.test.ts` |
+| In Kapitel 1 steht in keinem Gespräch jemand vor dem Sprecher, kein Kopf ist oben abgeschnitten, und in jeder Szene ist zu sehen, wer spricht | Test `kapitel1Gespraeche.test.ts` |
 | Fahrten durch Türen stoßen nirgends an | Test `doorRide.test.ts` |
 | Nur ein Anbau darf eine Kamera haben, die bis hinter die Rückwand folgt | `room3d.invalid` |
 

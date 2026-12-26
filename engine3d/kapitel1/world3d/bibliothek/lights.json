@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "ambient": { "sky": "#5a5a86", "ground": "#3a2a30", "intensity": 0.8 },
+    "environment": { "from": [5, 1.6, 4], "intensity": 0.2 },
+    "picture": { "exposure": 1, "bloom": 0.35, "godrays": 2.0, "haze": "#ffc27a", "vignette": 0.45, "occlusion": 0.9 }
+  },
+  "lights": {
+    "strahl": {
+      "type": "spot",
+      "position": [3.1, 4.8, 1.1],
+      "target": [4.75, 1.0, 2.8],
+      "angle": 12.5,
+      "soft": 0.35,
+      "color": "#ffd9a0",
+      "intensity": 850,
+      "range": 12,
+      "near": 0.3,
+      "shadow": "static"
+    },
+    "schein": {
+      "type": "point",
+      "position": [5.0, 1.9, 3.9],
+      "color": "#ffc58a",
+      "intensity": 12,
+      "range": 9,
+      "bake": "none"
+    },
+    "saum": {
+      "type": "sun",
+      "position": [2, 6, -4],
+      "target": [5, 1, 4],
+      "color": "#9fb0ff",
+      "intensity": 0.9,
+      "figures": true
+    },
+    "strahl-figuren": {
+      "type": "sun",
+      "position": [3.1, 5, 1.1],
+      "target": [4.8, 1.2, 2.9],
+      "color": "#ffd9a0",
+      "intensity": 3.4,
+      "figures": true
+    },
+    "pult-figuren": {
+      "type": "sun",
+      "position": [6.5, 3, 9],
+      "target": [4.8, 1.2, 2.6],
+      "color": "#ffb878",
+      "intensity": 0.8,
+      "figures": true
+    }
+  }
+}

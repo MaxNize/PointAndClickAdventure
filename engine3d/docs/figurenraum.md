@@ -1,6 +1,6 @@
 # Figurenraum
 
-Hier siehst du eine Figur so, wie sie im Spiel aussieht: im Licht der echten Räume, mit ihren Bewegungen, drehbar mit der Maus. Der Raum ist zum Ansehen da, er ändert keine Datei.
+Hier siehst du eine Figur so, wie sie im Spiel aussieht: im Licht der echten Räume, mit ihren Bewegungen, drehbar mit der Maus. Der Raum ist zum Ansehen da, er ändert keine Datei. Verliert der Browser die Grafikkarte, legt sich dasselbe Fenster mit „Neu laden“ über die Seite wie im Spiel.
 
 ## Für Creative
 

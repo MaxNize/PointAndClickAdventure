@@ -21,7 +21,7 @@ function stroke(b: Brush, seconds: number, force: number): void {
 }
 
 /** Jemand spricht zwei Türen weiter: Silben und Tonfall, kein Wort */
-function murmur({ rate, rng }: Take, seconds: number, pitch: number): Float32Array {
+export function murmur({ rate, rng }: Take, seconds: number, pitch: number): Float32Array {
   const out = new Float32Array(Math.round(seconds * rate)), beats = Math.ceil(seconds * 4.4) + 1, syllables = Array.from({ length: beats }, () => (rng() < 0.24 ? 0 : between(rng, 0.4, 1)));
   let phase = 0;
   for (let i = 0; i < out.length; i++) {

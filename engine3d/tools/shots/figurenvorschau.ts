@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { ROOT } from "../lib/alias.mjs";
-import { freeName, missing } from "./figur/ablage.mjs";
+import { freeName, knownView, missing } from "./figur/ablage.mjs";
 import { draw, piecesOf, png, type Camera, type Piece } from "./figur/raster.ts";
 
 /** Lage und Ausschnitt je Ansicht, gemessen an der Höhe der Figur */
@@ -22,8 +22,7 @@ export function camerasFor(views: readonly string[], pieces: readonly Piece[]): 
   let height = 0;
   for (const { position } of pieces) for (let i = 1; i < position.length; i += 3) height = Math.max(height, position[i]!);
   return views.map((name) => {
-    const v = VIEWS[name];
-    if (!v) throw new Error(`shots.view-unknown: Die Ansicht „${name}“ gibt es nicht. Es gibt: ${Object.keys(VIEWS).join(", ")}`);
+    const v = knownView(name, VIEWS);
     return { yaw: v.yaw, pitch: v.pitch ?? 0, at: [0, v.at * height, 0], span: v.span * height };
   });
 }

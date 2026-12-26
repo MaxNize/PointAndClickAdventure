@@ -1,12 +1,12 @@
 # Vorgaben aus dem Modul
 
-Modul: Agile Software Engineering und Softwaretechnik. Diese Vorgaben gelten für alle Anforderungen in [`voranalyse/03-anforderungen.md`](voranalyse/03-anforderungen.md). Menschen und Agenten prüfen jede neue Anforderung dagegen.
+Modul: Agile Software Engineering und Softwaretechnik. Diese Vorgaben gelten für alle Anforderungen im Anforderungskatalog, [`voranalyse/03-anforderungen.md`](voranalyse/03-anforderungen.md) mit seinen Teildateien. Menschen und Agenten prüfen jede neue Anforderung dagegen.
 
 ## Lieferumfang der Voranalyse
 
 | Liefergegenstand | Vorgabe | Stand |
 |---|---|---|
-| Funktionale Anforderungen | mind. 15 | 88 (44 Engine, 15 Gegenstände, 29 Entwicklungsmodus) |
+| Funktionale Anforderungen | mind. 15 | 97 (52 Engine, 16 Gegenstände, 29 Entwicklungsmodus) |
 | Nicht-funktionale Anforderungen | mind. 5, gegliedert nach Akzeptanz, Verlässlichkeit, Effizienz, Wartbarkeit, messbar | 22 |
 | Projektsteckbrief | Name, Ausgangssituation, Ziel (1–3 Sätze), Zielgruppe und Nutzerrollen, Abgrenzung, Tech-Stack (vorläufig), Entscheidungsbegründung | offen |
 

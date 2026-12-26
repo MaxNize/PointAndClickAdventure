@@ -64,14 +64,22 @@
     }
   },
   "signals": {
+    "klaerwasser-leuchtet": {
+      "when": { "all": [ { "hasItem": "klaerwasser" }, { "any": [ { "not": { "flag": "splitter.gereicht" } }, { "flag": "tag.abend" } ] } ] },
+      "drives": [ { "do": "glow", "node": "pivot:klaerwasser-trank", "on": 0.5, "off": 0, "ms": 3200, "offMs": 1600 } ]
+    },
+    "bindeleim-leuchtet": {
+      "when": { "all": [ { "hasItem": "bindeleim" }, { "any": [ { "not": { "flag": "splitter.gereicht" } }, { "flag": "tag.abend" } ] } ] },
+      "drives": [ { "do": "glow", "node": "pivot:bindeleim-trank", "on": 0.5, "off": 0, "ms": 3800, "offMs": 1600 } ]
+    },
     "splitterschein": {
       "when": { "all": [ { "flag": "splitter.gereicht" }, { "not": { "flag": "tag.abend" } } ] },
       "drives": [
         { "do": "light", "light": "splitterschein", "ms": 900, "offMs": 800 },
         { "do": "glow", "node": "part:leuchten-rechts", "on": 1.5, "off": 0.9, "ms": 2200 },
         { "do": "glow", "node": "part:glimmen-rechts", "on": 0.8, "off": 0.35, "ms": 2200 },
-        { "do": "glow", "node": "pivot:klaerwasser-trank", "on": 0.14, "off": 0.5, "ms": 1600 },
-        { "do": "glow", "node": "pivot:bindeleim-trank", "on": 0.2, "off": 0.5, "ms": 1600 }
+        { "do": "glow", "node": "pivot:klaerwasser-trank", "on": 0.14, "off": 0, "ms": 1600 },
+        { "do": "glow", "node": "pivot:bindeleim-trank", "on": 0.2, "off": 0, "ms": 1600 }
       ]
     },
     "splitterstrahl": {

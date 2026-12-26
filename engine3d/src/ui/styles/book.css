@@ -1,0 +1,38 @@
+/* Rezeptbuch in 3D: Papier, Tinte und Aufbau kommen aus `render/RecipeBook/recipeBook.css` der Engine. Hier hängen die Maße an der
+   Fläche des Spiels, und der Buchknopf ist aus Holz und Messing wie das Inventar. */
+.game3d .recipe-book { --book-u: max(0.583px, min(var(--area-w) / 1920, var(--area-h) / 1080)); inset: var(--area-y) var(--area-x); width: var(--area-w); height: var(--area-h); font-family: var(--serif); cursor: var(--cursor-pointer); }
+.game3d .recipe-book[data-single] { --book-u: max(0.583px, min(var(--area-w) / 890, var(--area-h) / 1080)); }
+.game3d .recipe-book[data-single][data-register] { --book-u: max(0.583px, min(var(--area-w) / 1080, var(--area-h) / 1080)); }
+.game3d .recipe-book button { cursor: var(--cursor-take); }
+
+.game3d .recipe-book-button { --slot: max(46px, calc(var(--u) * 92)); --size: calc(var(--slot) + var(--u) * 16); z-index: 6; top: calc(var(--u) * 24); left: calc(var(--u) * 24); font-family: var(--serif); }
+.game3d:has(> .recipe-book-button) > .inventory { left: calc(var(--u) * 62 + max(46px, var(--u) * 92)); max-width: calc(54 * var(--vw)); }
+.game3d .recipe-book-button > button { border: 0; border-radius: calc(var(--u) * 11); background: var(--grain), linear-gradient(170deg, #5b3522, #311b14); color: #d98f55; box-shadow: var(--brass-frame), var(--drop); cursor: var(--cursor-take); }
+.game3d .recipe-book-button > button:is(:hover, :focus-visible) { background: var(--grain), linear-gradient(170deg, #7d4a2e, #43261b); color: #f6b983; }
+.game3d .recipe-book-button > button:focus-visible { outline: max(2px, calc(var(--u) * 3)) solid #fff0c4; outline-offset: calc(var(--u) * 8); }
+.game3d .recipe-book-button > button[data-news] { animation-name: recipe-news-3d; }
+@keyframes recipe-news-3d { to { color: #ffd0a0; box-shadow: var(--brass-frame), 0 0 calc(var(--u) * 34) #e08a45; } }
+
+/* Buch vor der Kamera (src/ui/book/stage.ts): Bild und Schrift kommen aus der Grafik, die Doppelseite liegt unsichtbar darüber. Sie
+   behält Knöpfe, Fokus und Vorlesetext. `data-measure`: für einen Augenblick wieder sichtbar gesetzt, damit die Grafik sie abliest. */
+.recipe-book[data-stage] { display: block; overflow: hidden; padding: 0; }
+.recipe-book[data-stage]::backdrop { background: none; }
+.recipe-book[data-stage] :is(.recipe-book__body, .recipe-book__pages) { position: static; margin: 0; filter: none; animation: none; }
+.recipe-book[data-stage] .recipe-book__pages::before, .recipe-book[data-stage] .recipe-book__pages::after { content: none; }
+.recipe-book[data-stage] :is(.recipe-page, .recipe-register, .recipe-book__turn) { position: absolute; inset: 0 auto auto 0; margin: 0; rotate: none; scale: none; transform-origin: 0 0; }
+.recipe-book[data-stage] .recipe-register { z-index: 0; }
+.recipe-book[data-stage] .recipe-page :is(*, *::before) { animation: none; }
+.recipe-book[data-stage] .recipe-page__note { rotate: none; }
+.recipe-book[data-stage]:not([data-measure]) :is(.recipe-page > :not(.recipe-page__craft), .recipe-paper, .recipe-book__turn svg, .recipe-register .recipe-star) { opacity: 0; }
+.recipe-book[data-stage]:not([data-measure]) :is(.recipe-page__craft, .recipe-register button) { border-color: #0000; background: none; box-shadow: none; color: #0000; }
+.recipe-book[data-stage]:not([data-measure]) .recipe-register li { border-color: #0000; }
+.recipe-book[data-stage]:not([data-measure]) .recipe-page__craft:hover { background: #ffb46a38; }
+.recipe-book[data-stage] .recipe-book__keys { position: absolute; bottom: calc(var(--book-u) * 13); left: 0; width: 100%; transition: opacity 0.25s ease-out; }
+.recipe-book[data-stage] .recipe-book__said[data-refused] { position: absolute; bottom: calc(var(--book-u) * 56); left: 0; width: 100%; text-align: center; }
+.recipe-book[data-moving] .recipe-book__keys { opacity: 0; transition: none; }
+.recipe-book:is([data-moving], [data-writing]) .recipe-page__craft { outline-color: #0000 !important; }
+.recipe-book[data-moving] .recipe-book__body { pointer-events: none; }
+/* Das Buch liegt im Bild und damit unter der Oberfläche: Sie macht Platz und kommt mit dem Zuklappen wieder. */
+.game3d > :not(.room, .recipe-book) { transition: opacity 0.25s 0.3s ease-out; }
+.game3d:has(> .recipe-book[data-stage]) > :not(.room, .recipe-book) { opacity: 0; transition: opacity 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .game3d > :not(.room, .recipe-book), .recipe-book[data-stage] .recipe-book__keys { transition: none !important; } }

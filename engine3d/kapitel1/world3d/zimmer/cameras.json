@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "gespraech-regina-gebet-regina-aurum-zimmerpartnerin": {
+      "position": [3.11, 1.5, 2.99],
+      "target": [3.71, 1.38, 1.23],
+      "fov": 32
+    },
+    "gespraech-regina-gebet-player": { "position": [4.4, 1.5, 2.75], "target": [3.2, 1.42, 1.65], "fov": 32 },
+    "gespraech-regina-gebet-knoten-start": { "position": [3.56, 1.25, 4.35], "target": [3.47, 1.08, 1.2], "fov": 32 },
+    "gespraech-regina-ferien-regina-aurum-zimmerpartnerin": {
+      "position": [3.11, 1.5, 2.99],
+      "target": [3.71, 1.38, 1.23],
+      "fov": 32
+    },
+    "gespraech-regina-ferien-player": { "position": [4.4, 1.5, 2.75], "target": [3.2, 1.42, 1.65], "fov": 32 },
+    "gespraech-regina-ferien-knoten-start": { "position": [3.56, 1.25, 4.35], "target": [3.47, 1.08, 1.2], "fov": 32 },
+    "gespraech-letzter-abend-regina-aurum-zimmerpartnerin": {
+      "position": [3.11, 1.5, 2.99],
+      "target": [3.71, 1.38, 1.23],
+      "fov": 32
+    },
+    "gespraech-letzter-abend-player": { "position": [4.4, 1.5, 2.75], "target": [3.2, 1.42, 1.65], "fov": 32 },
+    "gespraech-letzter-abend-honor-plumbum-mitschueler": {
+      "position": [3.85, 1.5, 2.9],
+      "target": [4.7, 1.38, 1.2],
+      "fov": 32
+    },
+    "gespraech-letzter-abend-knoten-start": { "position": [3.95, 1.3, 4.8], "target": [3.95, 1.1, 1.3], "fov": 34 }
+  }
+}

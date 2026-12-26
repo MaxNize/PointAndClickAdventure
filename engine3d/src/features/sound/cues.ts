@@ -75,6 +75,9 @@ export function ownerOf(key: string, ids: Iterable<string>): string | undefined 
   return best;
 }
 
+/** Erhalt eines Gegenstands. Ein Splitter kommt nie mit dem allgemeinen Griff: Wie er klingt, sagt seine Szene oder ein eigener Eintrag `nehmen-<splitter>`. */
+export const pickUpNames = (item: string, splitter: boolean) => (splitter ? [`${PICK_UP}-${item}`] : [`${PICK_UP}-${item}`, PICK_UP]);
+
 /** Türgeräusche, vom genauen Nachbarraum (`tuer-auf-pruefungssaal`) zum allgemeinen (`tuer-auf`) */
 export const doorNames = (sound: typeof DOOR_OPEN | typeof DOOR_SHUT, room: string) => [`${sound}-${room}`, sound] as const;
 

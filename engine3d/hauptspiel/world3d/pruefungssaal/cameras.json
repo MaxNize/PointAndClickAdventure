@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "cameras": {
-    "einfahrt": { "position": [ 4.9, 1.3, 6.4 ], "target": [ 4.4, 1.85, 0 ], "fov": 36 }
+    "einfahrt": { "position": [ 4.9, 1.3, 6.4 ], "target": [ 4.4, 1.85, 0 ], "fov": 36 },
+    "flaschen": { "position": [ 4.15, 3.2, 11.2 ], "target": [ 4.03, 1.12, 2.55 ], "fov": 10 }
   }
 }

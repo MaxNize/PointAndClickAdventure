@@ -8,7 +8,9 @@ import type { Mark, Scene, Trigger } from "../../../world/sceneSchema.ts";
 import { mayHold } from "./facts.ts";
 
 export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game">;
-export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room"; name: string };
+export type WalkTo = Extract<Effect, { type: "walkTo" }>;
+/** Bei `walk` ist `name` die Figur und `to` der Schritt mit ihrem Ziel. */
+export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room" | "walk"; name: string; to?: WalkTo };
 export type Flow = {
   /** Kürzeste Dauer (s): Was sich in der Szene wegklicken oder überspringen lässt, zählt 0 */ t: number;
   events: readonly FlowEvent[];
@@ -42,7 +44,7 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
   say: (e, f, walk) => [speech(f, e.speaker, e.text, walk)],
   wait: (e, f, walk) => [pause(f, e.ms / 1000, walk)],
   playAnimation: (e, f, walk) => [pause(f, walk.content.characters.get(e.character ?? walk.content.game?.player ?? "")?.animations?.[e.animation]?.duration ?? 0, walk)],
-  walkTo: (_e, f) => [{ ...f, open: true }],
+  walkTo: (e, f, { content }) => [{ ...f, open: true, events: [...f.events, { t: f.t, kind: "walk", name: speaker(e.character, content), to: e }] }],
   endGame: (_e, f) => [{ ...f, over: true }],
   // Ein Zweig, dem der Ablauf selbst schon widerspricht, kommt nicht vor.
   if: (e, f, walk) => [...(mayHold(e.cond, f.events) ? run(e.then, f, walk) : []), ...(mayHold(e.cond, f.events, false) ? run(e.else ?? [], f, walk) : [])],
@@ -52,7 +54,7 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
 };
 
 /** `player` steht in der Szene für die Spielfigur, gleich wie der Inhalt sie nennt. */
-const speaker = (id: string | undefined, { game }: FlowContent) => (id === undefined || id === game?.player ? "player" : id);
+export const speaker = (id: string | undefined, { game }: FlowContent) => (id === undefined || id === game?.player ? "player" : id);
 
 function step(e: Effect, f: Flow, walk: Walk): Flow[] {
   if (e.type in INSTANT) return [note(f, INSTANT[e.type as keyof typeof INSTANT], "flag" in e ? e.flag : (e as { item: string }).item)];
@@ -69,7 +71,7 @@ function node(dialog: string, id: string | undefined, f: Flow, walk: Walk, seen:
   if (seen.includes(id!)) return [{ ...f, open: true, loops: true }];
   const said = def.lines.reduce((flow, { speaker: who, text }) => speech(flow, who, text, walk), f);
   return run(def.effects ?? [], said, walk).flatMap((after) => {
-    const offered = after.over ? [] : (def.options ?? []).filter((o) => o.if === undefined || mayHold(o.if, after.events));
+    const offered = after.over ? [] : (def.options ?? []).filter((o) => (o.if === undefined || mayHold(o.if, after.events)) && (o.lockedIf === undefined || mayHold(o.lockedIf, after.events, false)));
     return offered.length === 0 ? [after] : offered.flatMap((o) => run(o.effects ?? [], { ...after, open: true }, walk).flatMap((chosen) => (chosen.over ? [chosen] : node(dialog, o.next, chosen, walk, [...seen, id!]))));
   }).slice(0, MOST);
 }

@@ -10,18 +10,20 @@ import type { SceneEvents, ViewState } from "./context.ts";
 import type { NightLook } from "./nightLook.ts";
 import type { Passage } from "./passageSchema.ts";
 import { noCanvas } from "./noCanvas.ts";
+import type { Room3D } from "./schema.ts";
 import { createStage } from "./stage.ts";
 import { content, newRuntime, worlds } from "./testWorld.ts";
 import { createTravel } from "./travel.ts";
-import { createViewCamera } from "./viewCamera.ts";
+import { createViewCamera, standardGoal } from "./viewCamera.ts";
 
 const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 /** Die Demo, ohne was beim Betreten geschieht: Dort begänne ein Gespräch, und der Kern nähme den zweiten Wechsel nicht an. */
 const quiet = { ...content, rooms: new Map([...content.rooms].map(([id, r]) => [id, { ...r, def: { ...r.def, onEnter: [] } }])) };
 /** Das Spiel ohne Bild ab dem Raum `home`. `passages` je Raum kommen dazu. */
-function play(t: Parameters<typeof noCanvas>[0], home: string, passages: Record<string, Record<string, Passage>>, /** Nur diese Räume stehen am Anfang, weitere holt `come`. */ rooms: readonly string[] = [...worlds.keys()]) {
+function play(t: Parameters<typeof noCanvas>[0], home: string, passages: Record<string, Record<string, Passage>>, /** Nur diese Räume stehen am Anfang, weitere holt `come`. */ rooms: readonly string[] = [...worlds.keys()], /** Türen, die schneiden: aus welchem Raum in welchen */ cuts: Record<string, string> = {}) {
   noCanvas(t);
-  const own = new Map([...worlds].map(([id, w]) => [id, passages[id] ? { ...w, passages: passages[id] } : w]));
+  const doorsOf = (id: string, { doors }: Room3D) => Object.fromEntries(Object.entries(doors).map(([h, door]) => [h, content.rooms.get(id)!.def.hotspots![h]!.exit!.room === cuts[id] ? { ...door, how: "schnitt" as const } : door]));
+  const own = new Map([...worlds].map(([id, w]) => [id, { ...w, passages: passages[id] ?? w.passages, doors: doorsOf(id, w) }]));
   const host = createRuntimeHost(newRuntime(home, quiet)), events = createEventBus<SceneEvents>(), camera = new PerspectiveCamera(34, 16 / 9), log: string[] = [], look = { exposure: 1 } as ViewState;
   const stage = createStage({ scene: new Scene(), content, worlds: own, assets: new Map(), rooms, onHit: () => undefined });
   const actors = createActors({ host, stage, events, assets: new Map(), players: ["lio"], figures: new Map(), nightLook: NIGHT, camera });
@@ -83,6 +85,15 @@ test("FA-E-31: zwei Wechsel im selben Tick, erst Blende, dann Tür: die Blende f
   watch(game, "werkstatt", "foyer");
 });
 
+for (const foyer of ["steht", "lädt noch"]) for (const [from, to] of [["werkstatt", "foyer"], ["foyer", "galerie"]] as const) test(`FA-E-31: Zwei Türen im selben Tick, ${from} → ${to} schneidet, das Foyer dazwischen ${foyer}: ein Schnitt aus dem alten Raum in den letzten`, (t) => {
+  const game = play(t, "werkstatt", {}, foyer === "steht" ? undefined : ["werkstatt", "galerie"], { [from]: to });
+  game.go("foyer", "galerie");
+  assert.deepEqual(game.visible(), ["werkstatt"]);
+  game.frame(0.02);
+  assert.deepEqual([game.visible(), game.look.exposure, game.travel.active, game.host.held], [["galerie"], 1, false, false]);
+  assert.deepEqual(game.log.slice(-2), ["threshold", "end"].map((p) => `${p} werkstatt galerie schnitt`));
+});
+
 test("FA-E-31: Steht der Raum hinter der Tür noch nicht, geht die Figur hin und wartet, der alte Raum bleibt, wie er ist, dann beginnt die Fahrt ohne Sprung", (t) => {
   const game = play(t, "werkstatt", {}, ["werkstatt"]), { travel, host, log, camera } = game;
   game.go("foyer");
@@ -124,4 +135,20 @@ for (const [when, sec] of [["vor", 0.5], ["nach", 4.5]] as const) test(`FA-E-31:
   game.come("werkstatt");
   for (let i = 0; i < 400 && travel.active; i++) game.frame(0.05);
   assert.deepEqual([game.visible(), host.held, log.length], [["werkstatt"], false, 6]);
+});
+
+test("FA-E-31: Mit „Bewegung verringern“ fährt keine Kamera durch die Tür: Blende, dann steht sie auf der Standardansicht, auch wo es eine `einfahrt` gibt", (t) => {
+  let calm = true;
+  Object.assign(globalThis, { matchMedia: () => ({ get matches() { return calm; } }), location: { search: "" } });
+  t.after(() => { calm = false; });
+  const game = play(t, "foyer", {}), galerie = game.stage.room("galerie");
+  assert.ok(galerie.world.cameras.einfahrt);
+  game.go("galerie");
+  watch(game, "foyer", "galerie");
+  const { x, y } = game.host.runtime.state.player, home = standardGoal(galerie.frame, galerie.view, [x, y]);
+  assert.ok(game.camera.position.distanceTo(home.position) < 1e-6);
+  // Zwei Wechsel, bevor der erste Raum steht: auch dann eine Blende, vom sichtbaren in den letzten Raum
+  const on = play(t, "werkstatt", {});
+  on.go("foyer", "galerie");
+  watch(on, "werkstatt", "galerie");
 });

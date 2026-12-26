@@ -22,9 +22,9 @@ export function roomTriangles(rooms, triangles) {
   });
 }
 
-/** Räume aller Spiele und ihre Assets. Raum-IDs sind über alle Spiele eindeutig. Fehler in world3d/ meldet der Schritt `room3d`. */
+/** Räume aller Spiele und ihre Assets, bei einer Schicht samt Beigaben. Raum-IDs sind über alle Spiele eindeutig. Fehler in world3d/ meldet der Schritt `room3d`. */
 export const allRooms = (root) =>
-  new Map(gameDirs(root).flatMap(({ world }) => [...composeRooms(readWorld(root, { world }).files).rooms]).map(([id, { room }]) => [id, room.assets.map((a) => a.id)]));
+  new Map(gameDirs(root).flatMap((game) => [...composeRooms(readWorld(root, game).files).rooms]).map(([id, { room }]) => [id, room.assets.map((a) => a.id)]));
 
 /** Ergebnis des Schritts. Das Dreiecksbudget steht nur in `info`: Es macht nie rot, auch nicht mit CHECK_STRICT. */
 export function summary(checked, rooms) {

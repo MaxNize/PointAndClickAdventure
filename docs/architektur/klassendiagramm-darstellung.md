@@ -1,6 +1,6 @@
 # Klassendiagramm: Darstellung und Adapter
 
-Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü), FA-E-16 (Raumwechsel), FA-E-19 (Dialogauswahl), FA-E-14 (Gegenstand anwenden), FA-E-15 (Kombinieren) FA-E-20 (Zwischensequenz) FA-E-21 (Speichern) und NF-V-03 (Laden). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
+Stand: `main` am 04.12.2026 mit FA-E-18 (Textblase), FA-G-10 (Inventar), FA-E-22 (Endbildschirm), FA-E-06 (Kontextmenü), FA-E-16 (Raumwechsel), FA-E-19 (Dialogauswahl), FA-E-14 (Gegenstand anwenden), FA-E-15 (Kombinieren) FA-E-20 (Zwischensequenz) FA-E-21 (Speichern) und NF-V-03 (Laden), am 25.12.2026 ergänzt um FA-G-01 und FA-G-03 (Rezeptbuch). Fortsetzung des [Klassendiagramms: Laufzeit](klassendiagramm-laufzeit.md): Zeitgeber, Szene und React-Komponenten rund um die Laufzeit. Markierungen und Pfeile wie im [Klassendiagramm: Inhaltsmodell](klassendiagramm-inhalte.md), dazu:
 
 | Markierung | Bedeutung |
 |---|---|
@@ -123,6 +123,17 @@ classDiagram
         <<React-Komponente>>
         data-dialog, data-node (FA-DEV-13)
     }
+    class RecipeBook {
+        <<React-Komponente>>
+        ready, hold (nur 3D)
+    }
+    class BookControl {
+        <<type>>
+        subscribe(onChange)
+        getSnapshot() BookView
+        connect(), check() je Bild
+        toggle(), close(), turn(by), turnTo(page), craft(recipe)
+    }
     class ChoicesSource {
         <<type>>
         subscribe(onChange)
@@ -171,6 +182,9 @@ classDiagram
     Game --> EndScreen
     EndScreen ..> Runtime : state.ended, gameEnded
     Game --> DialogChoices
+    Game --> RecipeBook
+    RecipeBook ..> BookControl : useSyncExternalStore
+    BookControl ..> Runtime : bookSpreads, craft, hört auf crafted
     Game --> SaveControls
     SaveControls ..> Runtime : Klick wird save oder load, Rückmeldung mit Fehlercode, z. B. save.busy
     DialogChoices ..> ChoicesSource : useSyncExternalStore

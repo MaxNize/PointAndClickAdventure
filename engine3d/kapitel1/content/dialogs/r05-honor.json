@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-honor",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "honor-plumbum-mitschueler",
+          "text": "Ich hab vier Stunden geschlafen. Das sind drei zu wenig. Oder vier zu viel, da hätte ich lernen können."
+        }
+      ],
+      "options": [
+        { "id": "atmen", "text": "Atme mal.", "next": "atmen" },
+        { "id": "zuerst", "text": "Was machst du zuerst?", "if": { "flag": "rettung.honor" }, "next": "kann" },
+        { "id": "zuerst-leim", "text": "Was machst du zuerst?", "if": { "not": { "flag": "rettung.honor" } }, "next": "hofft" },
+        { "id": "nah", "text": "Ich stehe direkt neben dir.", "next": "nah" },
+        { "id": "beide", "text": "Wir schaffen das.", "next": "beide" }
+      ]
+    },
+    "atmen": {
+      "lines": [{ "speaker": "honor-plumbum-mitschueler", "text": "Ich atme. Ich zähle mit. Es sind zu viele." }],
+      "options": [
+        { "id": "zuerst", "text": "Was machst du zuerst?", "if": { "flag": "rettung.honor" }, "next": "kann" },
+        { "id": "zuerst-leim", "text": "Was machst du zuerst?", "if": { "not": { "flag": "rettung.honor" } }, "next": "hofft" },
+        { "id": "nah", "text": "Ich stehe direkt neben dir.", "next": "nah" },
+        { "id": "beide", "text": "Wir schaffen das.", "next": "beide" }
+      ]
+    },
+    "kann": {
+      "lines": [
+        {
+          "speaker": "honor-plumbum-mitschueler",
+          "text": "Klärwasser. Dann hinsehen. Dann raus mit dem, was nicht hineingehört. Und dann erst der Leim."
+        },
+        { "speaker": "player", "text": "Und wer hat dir das beigebracht?" },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Eine, die abends Zeit hatte." }
+      ],
+      "options": [
+        { "id": "atmen", "text": "Atme mal.", "next": "atmen" },
+        { "id": "nah", "text": "Ich stehe direkt neben dir.", "next": "nah" },
+        { "id": "beide", "text": "Wir schaffen das.", "next": "beide" }
+      ]
+    },
+    "hofft": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Klärwasser, dann Leim. Ganz schnell, bevor ich nachdenke." },
+        { "speaker": "player", "text": "Und dazwischen?" },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Dazwischen denke ich ja nach." }
+      ],
+      "options": [
+        { "id": "atmen", "text": "Atme mal.", "next": "atmen" },
+        { "id": "nah", "text": "Ich stehe direkt neben dir.", "next": "nah" },
+        { "id": "beide", "text": "Wir schaffen das.", "next": "beide" }
+      ]
+    },
+    "nah": {
+      "lines": [
+        {
+          "speaker": "honor-plumbum-mitschueler",
+          "text": "Gut. Bleib da. Aber nicht so nah, dass es nach Abschreiben aussieht."
+        }
+      ],
+      "options": [
+        { "id": "atmen", "text": "Atme mal.", "next": "atmen" },
+        { "id": "zuerst", "text": "Was machst du zuerst?", "if": { "flag": "rettung.honor" }, "next": "kann" },
+        { "id": "zuerst-leim", "text": "Was machst du zuerst?", "if": { "not": { "flag": "rettung.honor" } }, "next": "hofft" },
+        { "id": "beide", "text": "Wir schaffen das.", "next": "beide" }
+      ]
+    },
+    "beide": {
+      "lines": [{ "speaker": "honor-plumbum-mitschueler", "text": "Beide?" }, { "speaker": "player", "text": "Beide." }]
+    }
+  }
+}

@@ -21,5 +21,5 @@ test("FA-E-31: createRuntime aus @engine lädt die Demo, Lio läuft zum Klickpun
 
 test("FA-E-31: der Validator der Engine startet und findet die Demo fehlerfrei", () => {
   const out = execFileSync(process.execPath, [at("../tools/content/validate.mjs"), at("../demo")], { encoding: "utf8" });
-  assert.match(out, /41 Dateien, 0 Fehler/);
+  assert.match(out, /43 Dateien, 0 Fehler/);
 });

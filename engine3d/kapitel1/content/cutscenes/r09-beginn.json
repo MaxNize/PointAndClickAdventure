@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-beginn",
+  "steps": [
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Entschuldigung. Ich stand im Weg.", "speaker": "venia-argilla-armes-maedchen" },
+    {
+      "type": "say",
+      "text": "Verzeih, ich wollte nicht stören. Ich wusste nur nicht, dass man hier auch Fußvolk aufnimmt.",
+      "speaker": "plus-argentum-schulbully"
+    },
+    { "type": "say", "text": "Fußvolk! Haha. Fußvolk, sagt er.", "speaker": "placere-mel-schleimer" },
+    { "type": "walkTo", "x": 1800, "y": 420 },
+    { "type": "face", "facing": "right" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Sie steht nicht im Weg. Du stehst in ihrem." },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Und du bist?", "speaker": "plus-argentum-schulbully" },
+    { "type": "say", "text": "Vita. Und du?" },
+    { "type": "say", "text": "Plus Argentum. Man kennt meinen Vater.", "speaker": "plus-argentum-schulbully" },
+    { "type": "setFlag", "flag": "plus.vorgestellt" },
+    { "type": "say", "text": "Das ist Placere. Er lacht gern.", "speaker": "plus-argentum-schulbully" },
+    { "type": "setFlag", "flag": "placere.vorgestellt" },
+    { "type": "say", "text": "Gern! Haha.", "speaker": "placere-mel-schleimer" },
+    { "type": "wait", "ms": 500 }
+  ]
+}

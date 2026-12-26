@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-honor",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "honor-plumbum-mitschueler", "text": "Frag ruhig. Fragen kostet nichts." }],
+      "options": [
+        { "id": "zeigen", "text": "Zeig mir noch einmal, was du machst.", "next": "zeigen" },
+        { "id": "blei", "text": "Woher hast du das Blei?", "next": "blei" },
+        {
+          "id": "drei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "not": { "flag": "k1.r02.fehler-1" } },
+          "next": "drei"
+        },
+        {
+          "id": "zwei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "all": [{ "flag": "k1.r02.fehler-1" }, { "not": { "flag": "k1.r02.fehler-2" } }] },
+          "next": "zwei"
+        },
+        {
+          "id": "eins",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "flag": "k1.r02.fehler-2" },
+          "next": "eins"
+        },
+        { "id": "gut", "text": "Schon gut. Ich probiere es.", "end": true }
+      ]
+    },
+    "zeigen": {
+      "lines": [
+        {
+          "speaker": "honor-plumbum-mitschueler",
+          "text": "Klärwasser drauf. Es wird trüb, das wird immer so. Dann sofort der Bindeleim."
+        },
+        { "speaker": "player", "text": "Sofort?" },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Dazwischen passiert ja nichts." }
+      ],
+      "options": [
+        { "id": "zeigen", "text": "Zeig mir noch einmal, was du machst.", "next": "zeigen" },
+        { "id": "blei", "text": "Woher hast du das Blei?", "next": "blei" },
+        {
+          "id": "drei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "not": { "flag": "k1.r02.fehler-1" } },
+          "next": "drei"
+        },
+        {
+          "id": "zwei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "all": [{ "flag": "k1.r02.fehler-1" }, { "not": { "flag": "k1.r02.fehler-2" } }] },
+          "next": "zwei"
+        },
+        {
+          "id": "eins",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "flag": "k1.r02.fehler-2" },
+          "next": "eins"
+        },
+        { "id": "gut", "text": "Schon gut. Ich probiere es.", "end": true }
+      ]
+    },
+    "blei": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Aus der Kiste im Gang. Da liegt, was andere übrig lassen." },
+        { "speaker": "player", "text": "Und das ist reines Blei?" },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Es ist umsonst." }
+      ],
+      "options": [
+        { "id": "zeigen", "text": "Zeig mir noch einmal, was du machst.", "next": "zeigen" },
+        { "id": "blei", "text": "Woher hast du das Blei?", "next": "blei" },
+        {
+          "id": "drei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "not": { "flag": "k1.r02.fehler-1" } },
+          "next": "drei"
+        },
+        {
+          "id": "zwei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "all": [{ "flag": "k1.r02.fehler-1" }, { "not": { "flag": "k1.r02.fehler-2" } }] },
+          "next": "zwei"
+        },
+        {
+          "id": "eins",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "flag": "k1.r02.fehler-2" },
+          "next": "eins"
+        },
+        { "id": "gut", "text": "Schon gut. Ich probiere es.", "end": true }
+      ]
+    },
+    "drei": {
+      "lines": [{ "speaker": "honor-plumbum-mitschueler", "text": "Drei. Ich hab nachgewogen. Zweimal." }],
+      "options": [
+        { "id": "zeigen", "text": "Zeig mir noch einmal, was du machst.", "next": "zeigen" },
+        { "id": "blei", "text": "Woher hast du das Blei?", "next": "blei" },
+        {
+          "id": "drei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "not": { "flag": "k1.r02.fehler-1" } },
+          "next": "drei"
+        },
+        {
+          "id": "zwei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "all": [{ "flag": "k1.r02.fehler-1" }, { "not": { "flag": "k1.r02.fehler-2" } }] },
+          "next": "zwei"
+        },
+        {
+          "id": "eins",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "flag": "k1.r02.fehler-2" },
+          "next": "eins"
+        },
+        { "id": "gut", "text": "Schon gut. Ich probiere es.", "end": true }
+      ]
+    },
+    "zwei": {
+      "lines": [{ "speaker": "honor-plumbum-mitschueler", "text": "Zwei. Kein Druck. Doch. Druck." }],
+      "options": [
+        { "id": "zeigen", "text": "Zeig mir noch einmal, was du machst.", "next": "zeigen" },
+        { "id": "blei", "text": "Woher hast du das Blei?", "next": "blei" },
+        {
+          "id": "drei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "not": { "flag": "k1.r02.fehler-1" } },
+          "next": "drei"
+        },
+        {
+          "id": "zwei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "all": [{ "flag": "k1.r02.fehler-1" }, { "not": { "flag": "k1.r02.fehler-2" } }] },
+          "next": "zwei"
+        },
+        {
+          "id": "eins",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "flag": "k1.r02.fehler-2" },
+          "next": "eins"
+        },
+        { "id": "gut", "text": "Schon gut. Ich probiere es.", "end": true }
+      ]
+    },
+    "eins": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Einer. Danach kann ich nur noch die Schale abgeben." }
+      ],
+      "options": [
+        { "id": "zeigen", "text": "Zeig mir noch einmal, was du machst.", "next": "zeigen" },
+        { "id": "blei", "text": "Woher hast du das Blei?", "next": "blei" },
+        {
+          "id": "drei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "not": { "flag": "k1.r02.fehler-1" } },
+          "next": "drei"
+        },
+        {
+          "id": "zwei",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "all": [{ "flag": "k1.r02.fehler-1" }, { "not": { "flag": "k1.r02.fehler-2" } }] },
+          "next": "zwei"
+        },
+        {
+          "id": "eins",
+          "text": "Wie viele Versuche sind es noch?",
+          "if": { "flag": "k1.r02.fehler-2" },
+          "next": "eins"
+        },
+        { "id": "gut", "text": "Schon gut. Ich probiere es.", "end": true }
+      ]
+    }
+  }
+}

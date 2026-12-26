@@ -30,7 +30,8 @@ const clear = (f: Frame) => {
   assert.ok(!inWall(frame, view, f.position), `in der Wand: ${where}`);
   for (const [what, box] of Object.entries(PLAN.galerie!.objekte)) assert.ok(!insideBox(planBox(box), [x, y, f.position.y * 100], 15), `in „${what}“: ${where}`);
 };
-globalThis.matchMedia = (() => ({ matches: false })) as unknown as typeof matchMedia;
+let calm = false;
+Object.assign(globalThis, { location: { search: "" }, matchMedia: () => ({ get matches() { return calm; } }) });
 
 test("FA-E-37: Einfahrt: beginnt weit neben der Standardansicht, rastet auf ihr ein und ruht dort", () => {
   const { gallery, desk, follow, run } = setup();
@@ -40,6 +41,16 @@ test("FA-E-37: Einfahrt: beginnt weit neben der Standardansicht, rastet auf ihr 
   const f = desk.update(0);
   assert.ok(f.position.distanceTo(follow().position) < 1e-6 && f.target.distanceTo(follow().target) < 1e-6);
   assert.equal(desk.owner, undefined);
+});
+
+test("FA-E-37: Mit „Bewegung verringern“ steht die Kamera nach der Ankunft gleich auf der Standardansicht", () => {
+  calm = true;
+  try {
+    const { gallery, desk, follow, run } = setup();
+    gallery.arrive();
+    run(REVEAL.hold + REVEAL.glide, (f) => assert.ok(f.position.distanceTo(follow().position) < 1e-6));
+    assert.equal(desk.owner, undefined);
+  } finally { calm = false; }
 });
 
 test("FA-E-37: Kolbens Zeile gibt es wörtlich, die Kamera geht dazu auf das Gemälde zu und zurück", () => {

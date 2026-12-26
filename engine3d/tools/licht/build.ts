@@ -18,7 +18,8 @@ import { encodeLight, writeLight } from "./write.ts";
 /** Räume mit Lichtwerten aus allen Spielen. Raum-IDs sind über alle Spiele eindeutig (`game.room-duplicate`). */
 const ROOMS = gameDirs(ROOT).flatMap((dirs) => {
   const game = loadGame(dirs);
-  return lightRooms(game.rooms).map((light) => ({ ...light, game, world: dirs.world }));
+  // Eine Schicht backt nur ihre eigenen Räume, die des Grundspiels sind schon dabei.
+  return lightRooms(game.rooms).filter(({ room }) => game.own.has(room)).map((light) => ({ ...light, game, world: dirs.world }));
 });
 /** Der Raum, wie man ihn zum ersten Mal betritt: noch kein Flag gesetzt. */
 const firstState = ({ content }: LoadedGame, room: string) => createRuntime(content, { room, spawn: Object.keys(content.rooms.get(room)!.def.spawns)[0]! }).state;

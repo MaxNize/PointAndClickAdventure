@@ -17,3 +17,9 @@ export function missing(ids, root = ROOT) {
 
 /** Freier Name: Blätter werden nie überschrieben. */
 export function freeName(dir, name) { let n = 1, file = path.join(dir, `${name}.png`); while (fs.existsSync(file)) file = path.join(dir, `${name}-${++n}.png`); return file; }
+
+/** Eine der Ansichten aus `views`. Ein Tippfehler nennt alle, die es gibt. */
+export function knownView(name, views) {
+  if (!Object.hasOwn(views, name)) throw new Error(`shots.view-unknown: Die Ansicht „${name}“ gibt es nicht. Es gibt: ${Object.keys(views).join(", ")}`);
+  return views[name];
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "gesperrte-antwort",
+  "start": "frage",
+  "nodes": {
+    "frage": {
+      "lines": [{ "speaker": "figur-b", "text": "Und?" }],
+      "options": [
+        { "id": "offen", "text": "Die Kiste steht offen.", "lockedIf": { "not": { "flag": "kiste-offen" } }, "end": true },
+        { "id": "nochmal", "text": "Frag noch einmal.", "next": "frage" },
+        { "id": "tschuess", "text": "Tschüss.", "end": true }
+      ]
+    }
+  }
+}

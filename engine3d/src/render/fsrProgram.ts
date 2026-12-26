@@ -6,18 +6,33 @@
 import { EDGE_EDITS } from "./fsrEdges.ts";
 
 /** Länge des Verlaufs im Stand, in Bildern. Etwas mehr als eine Runde der Versätze (25 bei 0,57), sonst schwankt das Bild mit ihr. */
-const STILL_FRAMES = 32;
-/** Wie schnell das Gewicht mit dem Abstand in Bildpunkten der Ausgabe fällt. Höher ist schärfer, aber es zählen weniger Bilder. */
-const STEEP = 5;
+export const STILL_FRAMES = 32;
+/** Wie schnell das Gewicht mit dem Abstand in Bildpunkten der Ausgabe fällt. Höher ist schärfer, aber es zählen weniger Messpunkte. */
+export const STEEP = 5;
+/**
+ * Dasselbe an Umrissen (Tiefensprung) bei starkem Hochrechnen. Mit `STEEP` treffen dort zu wenige Messpunkte die Kante, und weil sie zu jedem Bildpunkt anders
+ * liegen, sieht jeder zweite mehr von ihr als sein Nachbar: Dünne Fenstersprossen vor hellem Himmel wären gepunktet. Schrift und Muster auf Flächen bleiben scharf.
+ */
+export const STEEP_RIM = 2.5;
 
 /** Ab so vielen Bildern Verlauf beginnt das Neue, ab dem zweiten Wert gilt es ganz. Vorher zählt jedes Bild, sonst wären frei gewordene Stellen kurz gezackt. */
 const SETTLED = [8, 20];
 
 const EDITS: [was: string, now: string][] = [
+  // Im Stand zählt jeder Messpunkt für sich nach seinem Abstand (`near`). Das hochgerechnete Bild des Pakets mischt die Nachbarn nach Bildpunkten der
+  // Innenauflösung hinein und verschiebt so jede Kante ein wenig, je nach Lage des Bildpunkts anders.
+  ["var weightSum = 0.0;", `var weightSum = 0.0;
+    let ratio = C.displaySize * C.renderSizeInv;
+    let offX = (srcPos.x - vec3f(vec3i(baseTexel.x) + vec3i(-1, 0, 1))) * ratio.x;
+    let offY = (srcPos.y - vec3f(vec3i(baseTexel.y) + vec3i(-1, 0, 1))) * ratio.y;
+    let steep = mix(${STEEP}.0, ${STEEP_RIM}, depthStep * clamp((ratio.x - 1.0) * 2.0, 0.0, 1.0));
+    let nearX = exp(-steep * offX * offX); let nearY = exp(-steep * offY * offY);
+    var near = vec4f(0.0);`],
+  ["colorSum += c * w;", "colorSum += c * w;\n            near += vec4f(c, 1.0) * (nearX[x + 1] * nearY[y + 1]);"],
   // Der kurze Verlauf (`quick`) liegt in den Kanälen, die das Paket nur mit `lockThinFeatures` braucht. Dort steht, was es selbst zeigen würde.
   ["textureStore(locksOut, gid.xy, rn16(vec4f(0.0, 0.0, 0.0, currentAlpha)));", "textureStore(locksOut, gid.xy, rn16(vec4f(current, currentAlpha)));"],
   ["textureStore(locksOut, gid.xy, rn16(vec4f(lockLife, lockedLuma, shadingChange, resultAlpha)));", `let quickHeld = yCoCgToRgb(clipToAABB(mean, sqrt(variance) * CLIP_GAMMA * (1.0 + STILL_CLAMP_RELAX * still) + stroke, rgbToYCoCg(lockPrev.rgb)));
-    let quick = select(result, mix(quickHeld, current, 1.0 / C.maxAccumulation), settled > 0.0);
+    let quick = select(result, mix(quickHeld, upsampled, 1.0 / C.maxAccumulation), settled > 0.0);
     textureStore(locksOut, gid.xy, rn16(vec4f(quick, resultAlpha)));`],
   // `still`: 1, wo sich nichts bewegt, nichts frei wurde und kein Licht wechselt. Nur dort wächst der Verlauf über den des Pakets hinaus. `settled`:
   // Er ist so lang, dass nur noch die nächsten Messpunkte zählen dürfen. In Bewegung bleibt beides 0, dort sammelt FSR wie bisher.
@@ -32,7 +47,8 @@ const EDITS: [was: string, now: string][] = [
         const DRIFT_SPREAD : f32 = 0.3;
         const NOW_FLOOR : f32 = 0.06;
         const NOW_SPREAD : f32 = 1.0;
-        const NOW_RANGE : f32 = 0.25;
+        // Ein heller Strich am Umriss, den gerade kein Messpunkt trifft, weicht um die Hälfte des Kontrasts ab. Sonst begänne er immer wieder neu und bekäme Löcher.
+        let nowRange = mix(0.25, 0.5, depthStep);
         const DRIFT_FULL : f32 = 2.0;
         // So viele Bilder Verlauf bleiben nach einem Wechsel. Weniger als beim Paket (8), das holt die Zeit bis zum Erkennen wieder auf.
         const DRIFT_KEEP : f32 = 4.0;
@@ -48,7 +64,7 @@ const EDITS: [was: string, now: string][] = [
         let slowLow = slowSum * 0.125; let quickLow = quickSum * 0.125; let range = max(high, history.rgb) - min(low, history.rgb);
         let bright = max(max(slowLow.r, max(slowLow.g, slowLow.b)), max(quickLow.r, max(quickLow.g, quickLow.b))) + 1.0e-4;
         let off = abs(quickLow - slowLow) / (DRIFT_FLOOR * bright + DRIFT_SPREAD * range);
-        let offNow = abs(rgbToYCoCg(quickLow) - mean) / (NOW_FLOOR * bright + NOW_SPREAD * max(sqrt(variance.x), NOW_RANGE * max(range.r, max(range.g, range.b))));
+        let offNow = abs(rgbToYCoCg(quickLow) - mean) / (NOW_FLOOR * bright + NOW_SPREAD * max(sqrt(variance.x), nowRange * max(range.r, max(range.g, range.b))));
         let changed = smoothstep(1.0, DRIFT_FULL, max(max(off.r, max(off.g, off.b)), max(offNow.x, max(offNow.y, offNow.z))));
         // Ein einzelner Punkt mit alter Farbe zählt oben zum Kontrast und löst selbst nie aus. Haben seine Nachbarn gerade neu begonnen, hält er sich an sie.
         let held = clamp(history.rgb, min(low, lockPrev.rgb), max(high, lockPrev.rgb));
@@ -62,10 +78,10 @@ const EDITS: [was: string, now: string][] = [
     }
     // Trifft gerade kein Messpunkt den Strich, ist die Umgebung einfarbig und der erlaubte Bereich fast null. Das schnitte den Strich wieder weg.
     let stillRelax = STILL_CLAMP_RELAX * exp2(20.0 * settled) *`],
-  ["let newCount = min(sampleCount + 1.0, C.maxAccumulation);", `let ratio = C.displaySize * C.renderSizeInv;
-    let away = (srcPos - vec2f(baseTexel)) * ratio;
+  ["let newCount = min(sampleCount + 1.0, C.maxAccumulation);", `let upsampled = current;
+    current = mix(current, near.rgb / max(near.a, 1.0e-6), settled);
     // Im Mittel über alle Versätze 1, damit die Zählung weiter Bilder zählt
-    let weight = max(exp(-${STEEP}.0 * dot(away, away)), 0.02) / min(1.0, PI / (${STEEP}.0 * ratio.x * ratio.y));
+    let weight = max(near.a, 0.02) / min(1.0, PI / (steep * ratio.x * ratio.y));
     let maxCount = mix(C.maxAccumulation, ${STILL_FRAMES}.0, still);
     let newCount = min(sampleCount + mix(1.0, weight, settled), maxCount);`],
   ["let baseAlpha = clamp(confidence / newCount, 1.0 / C.maxAccumulation, 1.0);", "let baseAlpha = mix(clamp(confidence / newCount, 1.0 / C.maxAccumulation, 1.0), clamp(weight / max(newCount, 1.0e-3), 0.0, 1.0), settled);"],

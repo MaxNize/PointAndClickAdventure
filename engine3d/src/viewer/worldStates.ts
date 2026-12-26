@@ -1,6 +1,7 @@
 // Zustände eines Assets aus world3d und content3d, für jeden Raum und jedes Asset gleich. Ohne Browser, damit es in
 // Node prüfbar ist. Die Werte rechnet createRoomDrives, dieselbe Rechnung wie im Spiel.
 import type { Condition, Room } from "@engine/core/schema/index.ts";
+import { subConditions } from "@engine/core/state/conditions.ts";
 import { createRoomDrives, type RoomDrives } from "../world/drives.ts";
 import { namedNodes } from "../world/roomChecks.ts";
 import type { Drive, Room3D } from "../world/schema.ts";
@@ -15,7 +16,7 @@ export type WorldStates = {
 
 const START = "start";
 /** Flags und Gegenstände einer Bedingung mit vollem Namen. */
-const atoms = (c: Condition): string[] => ("flag" in c ? [c.flag] : "hasItem" in c ? [c.hasItem] : "not" in c ? atoms(c.not) : ("all" in c ? c.all : c.any).flatMap(atoms));
+const atoms = (c: Condition): string[] => ("flag" in c ? [c.flag] : "hasItem" in c ? [c.hasItem] : subConditions(c).flatMap(atoms));
 /** Kurzname: `werkstatt.presse-repariert` → `presse-repariert`. */
 const short = (name: string) => name.slice(name.lastIndexOf(".") + 1);
 

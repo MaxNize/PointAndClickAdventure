@@ -236,6 +236,19 @@ test("FA-E-14: Gegenstands-Auswahl und Inventar-Menü als reine Funktionen, unab
   assert.deepEqual(heldClickCommand(c, full, "kugel", "hotspot-tuer"), { type: "useItem", item: "kugel", target: "hotspot-tuer" }, "Ausgang: useItem, nicht exit");
 });
 
+test("FA-G-16: Splitter fehlt bei Kombinieren, steht aber beim Benutzen am Ziel zur Wahl", () => {
+  const c = content();
+  c.items.set("splitter", { def: { id: "splitter", name: "Splitter", description: "Ein Splitter.", type: "splitter", maxCount: 2 }, file: "" });
+  const world = (inventory) => ({ room: "r", flags: new Set(), inventory: new Map(Object.entries(inventory)) });
+  const ids = (picks) => picks.map((p) => p.item), actions = (state, item) => inventoryMenu(c, state, item).entries.map((e) => e.action);
+  const both = world({ kugel: 1, splitter: 2, trank: 1 });
+  assert.deepEqual(ids(itemPicks(c, both)), ["kugel", "splitter", "trank"], "Benutzen am Ziel");
+  assert.deepEqual(ids(itemPicks(c, both, "kugel")), ["trank"], "Kombinieren mit …");
+  assert.deepEqual(actions(both, "splitter"), ["inspect", "hold"], "eigenes Menü ohne Kombinieren");
+  assert.deepEqual(actions(both, "kugel"), ["inspect", "combine", "hold"]);
+  assert.deepEqual(actions(world({ kugel: 1, splitter: 1 }), "kugel"), ["inspect", "hold"], "der Splitter allein ist kein Partner");
+});
+
 test("FA-E-14: useItem auf einen Ausgang wendet den Gegenstand an, statt den Raum zu wechseln", () => {
   const { rt, log } = setup();
   const entered = [];

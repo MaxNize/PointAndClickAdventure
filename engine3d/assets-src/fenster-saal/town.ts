@@ -6,8 +6,8 @@ import { house } from "./houses.ts";
 import { rgb, scaleAt } from "./painting.ts";
 import { lamp, lit, onGround, type Place, type Scenery, type Tint, turned } from "./scenery.ts";
 
-/** Hier stehen große Bauten, da ist kein Platz für Häuser: Lage in der Öffnung, Tiefe, halbe Breite und halbe Tiefe in Metern */
-const PLOTS: readonly (readonly [x: number, depth: number, w: number, d: number])[] = [[0.4, 27, 0.75, 1.1], [-0.2, 30.6, 0.6, 0.6], [0.66, 32.4, 0.3, 0.4], [-0.36, 24.4, 0.3, 0.4], [-0.33, 34.6, 0.4, 0.5], [-0.24, 20.6, 0.62, 0.35], [0.7, 24.2, 1.5, 0.3], ...[[-1.75, 31, 0.3, 0.4], [-2.3, 26.5, 0.5, 0.5], [-3.1, 32.5, 0.3, 0.4], [1.7, 29.5, 0.5, 0.5], [2.35, 33, 0.3, 0.4], [3.05, 27, 0.3, 0.4]] as const];
+/** Hier stehen große Bauten, da ist kein Platz für Häuser, zuletzt das freie Feld vor dem Ring um das Incendium: Lage in der Öffnung, Tiefe, halbe Breite und halbe Tiefe in Metern */
+const PLOTS: readonly (readonly [x: number, depth: number, w: number, d: number])[] = [[0.4, 27, 0.75, 1.1], [-0.17, 27.4, 0.6, 0.6], [0.66, 32.4, 0.3, 0.4], [-0.36, 24.4, 0.3, 0.4], [0.78, 34.6, 0.4, 0.5], [0.05, 35.9, 2.15, 1.6], [-0.24, 20.6, 0.62, 0.35], [0.7, 24.2, 1.5, 0.3], ...[[-1.75, 31, 0.3, 0.4], [-2.3, 26.5, 0.5, 0.5], [-3.1, 32.5, 0.3, 0.4], [1.7, 29.5, 0.5, 0.5], [2.35, 33, 0.3, 0.4], [3.05, 27, 0.3, 0.4]] as const];
 const free = (x: number, d: number, w: number): boolean => Math.abs(x - wayAt(d)) * scaleAt(-d) > w / 2 + 0.15 && PLOTS.every(([px, pd, pw, deep]) => Math.abs(x - px) * scaleAt(-d) > pw + w / 2 || Math.abs(d - pd) > deep + 0.15);
 const SHAFT = rgb(0x6a3a38), HELM = rgb(0x3a2430), COPPER = rgb(0x4a4238);
 type Site = { s: Scenery; kit: Kit; at: Place; fog: number };
@@ -36,7 +36,7 @@ function hall(s: Scenery, kit: Kit): void {
   s.arch(at, 0, 0, 0.66, 0.1, 0.14, lamp(0, 0.7, fog));
 }
 /** Badehaus der Pilger mit flacher Kuppel und Laterne */
-function baths(s: Scenery, kit: Kit, x = -0.2, depth = 30.6): void {
+function baths(s: Scenery, kit: Kit, x = -0.17, depth = 27.4): void {
   const o = site(s, kit, x, depth), r = 0.42;
   round(o, [[r, 0], [r, 0.34], [r * 1.08, 0.36], [r * 1.08, 0.4], [r * 0.95, 0.41]], 0, 0, SHAFT, 26);
   round(o, [[r, 0.4], [r * 0.94, 0.56], [r * 0.74, 0.72], [r * 0.42, 0.83], [0.09, 0.87], [0.08, 0.99], [0.11, 1], [0.05, 1.1], [0.008, 1.2], [0.006, 1.32], [0, 1.33]], 0, 0, COPPER, 26);
@@ -61,9 +61,9 @@ function aqueduct(s: Scenery, kit: Kit): void {
   s.box(o.at, [0, h, 0.06], [long, 0.035, 0.17], wall);
   s.pane(o.at, 0, h + 0.034, 0.06, long, 0.014, lit(rgb(0xffc890), [0.4, 0.4, -0.8], o.fog));
 }
-/** Windmühle auf dem linken Hang, vor dem Himmel */
+/** Windmühle am rechten Rand, neben dem Ring vor dem Himmel */
 function mill(s: Scenery, kit: Kit): void {
-  const o = site(s, kit, -0.33, 34.6), { at, fog } = o, dark = lit(HELM, [0, 0, 1], fog * 0.75);
+  const o = site(s, kit, 0.78, 34.6), { at, fog } = o, dark = lit(HELM, [0, 0, 1], fog * 0.75);
   round(o, [[0.17, 0], [0.11, 0.52], [0.14, 0.53], [0.13, 0.58], [0.08, 0.68], [0, 0.72]], 0, 0);
   for (const a of [0.35, 1.92, 3.49, 5.06]) { const [c, n] = [Math.cos(a), Math.sin(a)], q = (l: number, w: number): V3 => [c * l - n * w, 0.56 + n * l + c * w, 0.17]; s.face(at, [q(0.02, -0.008), q(0.44, -0.008), q(0.44, 0.008), q(0.02, 0.008)], dark); s.face(at, [q(0.12, 0.008), q(0.44, 0.008), q(0.44, 0.075), q(0.12, 0.075)], dark); }
   s.pane(at, 0, 0.2, 0.16, 0.04, 0.06, lamp(2, 0.9, fog));

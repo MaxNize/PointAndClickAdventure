@@ -1,5 +1,6 @@
 // Sammelt, worauf Inhalte verweisen und welche Flags sie lesen oder setzen (Asset-Vertrag: Aktionen).
 import type { Condition, Effect } from "../schema/index.ts";
+import { subConditions } from "../state/conditions.ts";
 
 export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop";
 
@@ -39,8 +40,7 @@ export function walkCondition(cond: Condition | undefined, a: At): void {
   if (cond === undefined) return;
   if ("flag" in cond) a.uses.flagsRead.push(flagSite(cond.flag, a));
   else if ("hasItem" in cond) ref(a, "item", cond.hasItem, "hasItem");
-  else if ("not" in cond) walkCondition(cond.not, a);
-  else for (const c of "all" in cond ? cond.all : cond.any) walkCondition(c, a);
+  else for (const c of subConditions(cond)) walkCondition(c, a);
 }
 
 type Visitor<T extends Effect["type"]> = (e: Extract<Effect, { type: T }>, a: At) => void;

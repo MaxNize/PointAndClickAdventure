@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "lagernotiz",
+  "name": "Lagernotiz",
+  "description": "„Darf ins Lager. Creta.“ Darunter ein Leimfleck.",
+  "type": "quest",
+  "maxCount": 1
+}

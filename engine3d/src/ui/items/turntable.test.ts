@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BoxGeometry, Group, Mesh, Vector3 } from "three";
-import { coasted, fitScale, measureItem, TILT, TURN_SEC, turnAngle, turned } from "./turntable.ts";
+import { BoxGeometry, Group, Mesh, Vector3, type Material } from "three";
+import { readBuilt } from "../../world/testMeshes.ts";
+import { coasted, fitScale, hideRoomParts, measureItem, TILT, TURN_SEC, turnAngle, turned } from "./turntable.ts";
 
 test("FA-E-38: Drehteller: dreht nur vorwärts, nach einer Umdrehung steht der Gegenstand wieder gleich", () => {
   for (let t = 0; t < TURN_SEC; t += 0.05) assert.ok(turnAngle(t + 0.05) > turnAngle(t));
@@ -34,4 +35,13 @@ test("FA-E-38: Ansehen: kippt höchstens bis Boden und Deckel, Schwung läuft au
   assert.equal(turned(s, 0, -9).pitch, -Math.PI / 2);
   for (let i = 0; i < 300; i++) s = coasted(s, 1 / 60);
   assert.equal(s.speed, 0);
+});
+
+for (const id of ["klaerwasser", "bindeleim"]) test(`FA-E-38: Drehteller: ${id} zeigt in der Tasche die Flasche ohne ihren Klickkörper`, async () => {
+  const root = await readBuilt(id), seen = () => { const names: string[] = []; root.traverseVisible((o) => { if ((o as Mesh).isMesh) names.push(((o as Mesh).material as Material).name); }); return names; };
+  assert.ok(seen().includes("hotspot"), "im Raum ist er da");
+  const wide = measureItem(root).radius;
+  hideRoomParts(root);
+  assert.ok(seen().includes("mat:glas") && !seen().includes("hotspot"), seen().join());
+  assert.ok(measureItem(root).radius < wide, "das Fach misst die Flasche, nicht den Kasten");
 });

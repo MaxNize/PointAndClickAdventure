@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "regina-abend-splitter",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Behalt ihn. Er ist deiner. Aber zeig noch mal, wie er leuchtet."
+        }
+      ],
+      "effects": [ { "type": "setFlag", "flag": "zimmer.splitter-gezeigt" }, { "type": "wait", "ms": 2400 } ]
+    }
+  }
+}

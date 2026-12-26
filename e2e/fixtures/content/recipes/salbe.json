@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "salbe",
+  "name": "Wundersalbe nach Meister",
+  "result": "salbe",
+  "unlockedBy": "rezepte.zweite",
+  "ingredients": [
+    "Getrocknete Ringelblumenwurz",
+    "Bienenwachs aus dem Sommer",
+    "Olivenöl aus der Bergmühle",
+    "Mondwasser, dreimal gesiebt"
+  ],
+  "summary": "Schließt kleine Wunden über Nacht und wärmt kalte Hände auch nach langen Wegen.",
+  "page": 3,
+  "note": "Nur dünn auftragen und danach mindestens eine Stunde warten."
+}

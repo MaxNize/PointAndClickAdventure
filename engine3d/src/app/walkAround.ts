@@ -5,13 +5,13 @@ import type { ContentIndex } from "@engine/core/content/load.ts";
 import { findTarget } from "@engine/core/interaction/targets.ts";
 import { command, type Command, type CommandResult } from "@engine/core/runtime/commands.ts";
 import type { Runtime } from "@engine/core/runtime/runtime.ts";
+import { placementsOf } from "@engine/core/scene/placement.ts";
 import type { Point, Room } from "@engine/core/schema/index.ts";
-import { isVisible } from "@engine/core/state/conditions.ts";
 import { pathAround, standAround, stripAlong } from "../world/aroundFigures.ts";
 
 /** Wo die Figuren stehen oder gleich stehen werden, im Grundriss */
 function standing({ state }: Runtime, room: Room): Point[] {
-  return (room.characters ?? []).filter((c) => isVisible(c.visibleIf, state)).map((c) => {
+  return placementsOf(room, state).map((c) => {
     const now = state.figures.get(`figur-${c.character}`);
     return now?.path.at(-1) ?? [(now ?? c).x, (now ?? c).y];
   });

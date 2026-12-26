@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-zugestellt",
+  "steps": [
+    {
+      "type": "walkTo",
+      "x": 1490,
+      "y": 1380
+    },
+    {
+      "type": "face",
+      "facing": "left"
+    },
+    {
+      "type": "wait",
+      "ms": 400
+    },
+    {
+      "type": "setFlag",
+      "flag": "k1.r07.uebergeben"
+    },
+    {
+      "type": "removeItem",
+      "item": "brief-kranke-mutter"
+    },
+    {
+      "type": "wait",
+      "ms": 2400
+    },
+    {
+      "type": "say",
+      "text": "Thymian.",
+      "speaker": "salus-herba-schueler-mit-kranker-mutter"
+    },
+    {
+      "type": "wait",
+      "ms": 2600
+    },
+    {
+      "type": "say",
+      "text": "Es geht ihr besser. Hier, nimm das. Meine Mutter schwört darauf.",
+      "speaker": "salus-herba-schueler-mit-kranker-mutter"
+    },
+    {
+      "type": "addItem",
+      "item": "heilkraut"
+    },
+    {
+      "type": "wait",
+      "ms": 500
+    },
+    {
+      "type": "if",
+      "cond": {
+        "not": {
+          "flag": "salus.vorgestellt"
+        }
+      },
+      "then": [
+        {
+          "type": "say",
+          "text": "Ich bin Salus. Salus Herba.",
+          "speaker": "salus-herba-schueler-mit-kranker-mutter"
+        },
+        {
+          "type": "setFlag",
+          "flag": "salus.vorgestellt"
+        },
+        {
+          "type": "say",
+          "text": "Vita."
+        }
+      ]
+    },
+    {
+      "type": "setFlag",
+      "flag": "rettung.salus"
+    },
+    {
+      "type": "setFlag",
+      "flag": "k1.r07.geloest"
+    },
+    {
+      "type": "wait",
+      "ms": 900
+    },
+    {
+      "type": "say",
+      "text": "Hast du schon gegessen? Jetzt hätte ich Hunger.",
+      "speaker": "salus-herba-schueler-mit-kranker-mutter"
+    },
+    {
+      "type": "wait",
+      "ms": 900
+    }
+  ]
+}

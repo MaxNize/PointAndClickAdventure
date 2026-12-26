@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "rezepte-zweite",
+  "steps": [
+    {
+      "type": "setFlag",
+      "flag": "rezepte.zweite"
+    },
+    {
+      "type": "wait",
+      "ms": 300
+    }
+  ]
+}

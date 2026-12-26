@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-fabula",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Moment. Er macht gerade die Tür auf." },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "So. Jetzt ist er drin, und ich habe Zeit. Was suchst du?"
+        },
+        { "speaker": "player", "text": "Das Geschichtsbuch. Ich habe einen Leihzettel." },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Ach, das. Es steht im Magazin, hinter dem Gitter. Ich bin Fabula Membrana. Mir gehört hier nichts, ich passe nur auf."
+        }
+      ],
+      "effects": [
+        { "type": "setFlag", "flag": "fabula.vorgestellt" },
+        { "type": "setFlag", "flag": "k1.r04.begonnen" }
+      ],
+      "options": [
+        { "id": "dunkel", "text": "Da hinten ist es dunkel.", "next": "dunkel" },
+        { "id": "gut", "text": "Ich sehe mich um.", "end": true }
+      ]
+    },
+    "dunkel": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Das soll es auch sein. Eine Lampe, und in hundert Jahren sind alle Seiten leer."
+        },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Ein Leuchtstein geht. Der ist kalt und hat Manieren. Zeig ihn mir, bevor du hineingehst."
+        }
+      ],
+      "options": [{ "id": "gut", "text": "Mach ich.", "end": true }]
+    }
+  }
+}

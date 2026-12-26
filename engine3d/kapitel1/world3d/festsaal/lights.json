@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "ambient": {
+      "sky": "#6f6f9c",
+      "ground": "#5a3a34",
+      "intensity": 0.8
+    },
+    "environment": {
+      "from": [
+        8,
+        1.6,
+        5
+      ],
+      "intensity": 0.4
+    },
+    "picture": {
+      "exposure": 1,
+      "bloom": 0.3,
+      "godrays": 0,
+      "haze": "#ff9a55",
+      "vignette": 0.4,
+      "occlusion": 0.85
+    }
+  },
+  "lights": {
+    "lampen-links": {
+      "type": "spot",
+      "position": [
+        5.6,
+        4.7,
+        5.4
+      ],
+      "target": [
+        5.6,
+        0,
+        5.5
+      ],
+      "angle": 62,
+      "color": "#ffb56a",
+      "intensity": 78,
+      "range": 9,
+      "shadow": "dynamic",
+      "bake": "none"
+    },
+    "lampen-rechts": {
+      "type": "spot",
+      "position": [
+        10.4,
+        4.7,
+        5.4
+      ],
+      "target": [
+        10.4,
+        0,
+        5.5
+      ],
+      "angle": 62,
+      "color": "#ffb56a",
+      "intensity": 78,
+      "range": 9,
+      "shadow": "dynamic",
+      "bake": "none"
+    },
+    "lampen-post": {
+      "type": "point",
+      "position": [
+        8,
+        3.2,
+        3.7
+      ],
+      "color": "#ffbe7a",
+      "intensity": 13,
+      "range": 8,
+      "bake": "none"
+    },
+    "lampen-gang": {
+      "type": "point",
+      "position": [
+        8,
+        3.5,
+        7.4
+      ],
+      "color": "#ffb46c",
+      "intensity": 11,
+      "range": 8,
+      "bake": "none"
+    },
+    "saum-fenster": {
+      "type": "sun",
+      "position": [
+        8.5,
+        6,
+        -5
+      ],
+      "target": [
+        8,
+        1,
+        6
+      ],
+      "color": "#8fb0ff",
+      "intensity": 2.2,
+      "figures": true
+    },
+    "figuren-lampen": {
+      "type": "sun",
+      "position": [
+        6,
+        6,
+        14
+      ],
+      "target": [
+        8,
+        1.1,
+        5
+      ],
+      "color": "#ffbf86",
+      "intensity": 1.9,
+      "figures": true
+    }
+  }
+}

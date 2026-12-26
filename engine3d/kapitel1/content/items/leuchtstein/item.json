@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "leuchtstein",
+  "name": "Leuchtstein",
+  "description": "Gibt Licht. Kalt, geduldig und ein bisschen grün.",
+  "type": "alchemie"
+}

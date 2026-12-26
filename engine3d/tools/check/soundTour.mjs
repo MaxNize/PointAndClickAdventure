@@ -1,4 +1,9 @@
-// Pegel aller Räume eines Spiels, ein Prozess je Spiel, denn das Spiel steckt in den Pfaden von Vite (`GAME`): node tools/check/soundTour.mjs <spiel>
+// Pegel aller Räume eines Spiels, bei einer Schicht nur der Räume, zu denen sie Dateien hat, ein Prozess je Spiel, denn das Spiel steckt in den Pfaden von Vite (`GAME`): node tools/check/soundTour.mjs <spiel>
+import fs from "node:fs";
+import path from "node:path";
+import { gameNamed } from "../lib/games.mjs";
+
+const ROOT = path.join(import.meta.dirname, "../..");
 /** Mit normaler Lautstärke darf die Begrenzung nicht eingreifen, mit voller darf nichts übersteuern. */
 function judge(game, levels) {
   if (!levels.length) return [`${game}: kein Raum mit Klängen gefunden`];
@@ -19,7 +24,7 @@ async function visitGame(game) {
     page.on("console", (m) => { if (m.type() === "error") errors.push(`${game}: Konsole: ${m.text()}`); });
     await page.goto(`${server.base}klang.html?messen`);
     await page.waitForFunction(() => window.__klang, undefined, { timeout: 30_000 });
-    const levels = await page.evaluate(() => window.__klang.levels());
+    const levels = await page.evaluate((rooms) => window.__klang.levels(rooms), fs.readdirSync(path.join(ROOT, gameNamed(game).world)));
     return { errors: [...errors, ...judge(game, levels)], notes: levels.map((l) => `${l.room} ${Math.round(l.volume * 100)} %: Spitze ${l.peak.toFixed(2)}, Mittel ${(20 * Math.log10(l.rms)).toFixed(0)} dB`) };
   } finally { await browser?.close(); await server.close(); }
 }

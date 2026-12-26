@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "abgebrochener-schluessel",
+  "name": "Stück eines Schlüssels",
+  "description": "An den Bruchkanten klebt alter Leim.",
+  "type": "quest",
+  "maxCount": 5
+}

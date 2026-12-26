@@ -10,7 +10,7 @@ export const RAYS = 256;
 /** Strahlen je Probe mit `--entwurf`. Daran erkennt der Prüfschritt „licht“ einen Entwurf. */
 export const DRAFT_RAYS = 32;
 /** Daran ändert das Licht nichts. Was in effekte.json und szenen.json stehen darf, prüft src/world/fileRules.ts. */
-const SILENT = ["sounds.json", "cameras.json", "figuren.json", "effekte.json", "szenen.json"];
+export const SILENT = ["sounds.json", "cameras.json", "figuren.json", "effekte.json", "szenen.json"];
 /** Rechenschritt und die Dateiform, dazu die Umrechnung der Lichtwerte */
 const CODE = ["src/render/baked/lightFile.ts", "src/render/baked/codec.ts", "src/features/light/values.ts"];
 

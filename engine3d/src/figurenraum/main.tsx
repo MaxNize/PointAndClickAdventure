@@ -3,12 +3,14 @@
 import built from "virtual:built-assets";
 import { createRoot } from "react-dom/client";
 import { loadGameContent } from "../app/content.ts";
+import { mountDeviceLost } from "../ui/loss/standalone.tsx";
 import { readAddress } from "./address.ts";
 import { stock } from "./characters.ts";
 import { recallDelivery } from "./lieferung.ts";
 import { Page } from "./Page.tsx";
 import "./figurenraum.css";
 
+mountDeviceLost();
 const root = createRoot(document.getElementById("root")!);
 try {
   const content = loadGameContent(), { file } = readAddress(location.search), recalled = file ? await recallDelivery(file) : [];

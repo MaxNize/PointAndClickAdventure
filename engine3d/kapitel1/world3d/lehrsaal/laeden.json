@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "gewicht-1": {
+      "type": "pose",
+      "node": "pivot:gewicht-1",
+      "a": {
+        "y": 0
+      },
+      "b": {
+        "y": -1.75
+      },
+      "hz": 1.1,
+      "damping": 0.5
+    },
+    "gewicht-2": {
+      "type": "pose",
+      "node": "pivot:gewicht-2",
+      "a": {
+        "y": 0
+      },
+      "b": {
+        "y": -1.75
+      },
+      "hz": 1.1,
+      "damping": 0.5
+    },
+    "gewicht-3": {
+      "type": "pose",
+      "node": "pivot:gewicht-3",
+      "a": {
+        "y": 0
+      },
+      "b": {
+        "y": -1.75
+      },
+      "hz": 1.1,
+      "damping": 0.5
+    }
+  },
+  "parts": {
+    "laeden-zu-1": {
+      "drives": [
+        {
+          "do": "clip",
+          "asset": "lehrsaal-fenster-1",
+          "clip": "verdunkeln",
+          "mode": "hold"
+        },
+        {
+          "do": "pose",
+          "motion": "gewicht-1"
+        }
+      ]
+    },
+    "laeden-zu-2": {
+      "drives": [
+        {
+          "do": "clip",
+          "asset": "lehrsaal-fenster-2",
+          "clip": "verdunkeln",
+          "mode": "hold"
+        },
+        {
+          "do": "pose",
+          "motion": "gewicht-2"
+        }
+      ]
+    },
+    "laeden-zu-3": {
+      "drives": [
+        {
+          "do": "clip",
+          "asset": "lehrsaal-fenster-3",
+          "clip": "verdunkeln",
+          "mode": "hold"
+        },
+        {
+          "do": "pose",
+          "motion": "gewicht-3"
+        }
+      ]
+    }
+  }
+}

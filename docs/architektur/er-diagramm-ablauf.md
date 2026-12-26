@@ -14,7 +14,7 @@ erDiagram
         id ref FK "je nach type"
     }
     CONDITION {
-        string kind "flag, hasItem, not, all, any"
+        string kind "flag, hasItem, not, all, any, atLeast"
         string ref FK
     }
     DIALOG {
@@ -66,8 +66,8 @@ erDiagram
     EFFECT |o--o{ EFFECT : "if: then, else"
     EFFECT |o--o| CONDITION : "if.cond"
     HOTSPOT |o--o| CONDITION : "visibleIf, exit.if"
-    DIALOG_OPTION |o--o| CONDITION : "if"
-    CONDITION |o--o{ CONDITION : "not, all, any"
+    DIALOG_OPTION |o--o| CONDITION : "if, lockedIf"
+    CONDITION |o--o{ CONDITION : "not, all, any, atLeast"
 
     EFFECT }o..o| FLAG : "setFlag, clearFlag"
     CONDITION }o..o| FLAG : "flag"

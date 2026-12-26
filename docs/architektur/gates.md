@@ -76,7 +76,7 @@ Jede Agentenaufgabe läuft in einem eigenen Worktree. Skript: [`tools/repo/workt
 
 ## Doku-Gates
 
-Prüfen Katalog, Doku und Backlog. Reines Node ohne Pakete, die Skripte liegen in [`tools/check/docs/`](../../tools/check/docs/). `make ci` startet sie (Schritt 4).
+Prüfen Katalog (`03-anforderungen.md` und alle Dateien unter `docs/voranalyse/anforderungen/`), Doku und Backlog. Reines Node ohne Pakete, die Skripte liegen in [`tools/check/docs/`](../../tools/check/docs/). `make ci` startet sie (Schritt 4).
 
 | ID | Gate | Skript | Regel bei Fund | Netz nötig |
 |---|---|---|---|---|

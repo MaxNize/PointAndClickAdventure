@@ -16,8 +16,8 @@ test("FA-E-39: der Inhalt der Demo ohne eine einzige Zeichnung ist mit Ersatz fe
 test("FA-E-39: vorhandene Zeichnungen und Clips bleiben, wie sie sind, in der Demo kommt nur Fehlendes dazu", () => {
   const filled = withStandIns(demo), added = Object.keys(filled).filter((file) => !(file in demo));
   for (const file of Object.keys(demo)) assert.equal(filled[file], demo[file], file);
-  // Diese drei liegen nie in einem Raum, deshalb hat die Demo dafür keine Zeichnung.
-  assert.deepEqual(added.sort(), ["funkenpulver", "zahnrad-geoelt", "zahnrad"].map((id) => `content/items/${id}/world.svg`));
+  // Diese vier liegen nie in einem Raum, deshalb hat die Demo dafür keine Zeichnung.
+  assert.deepEqual(added.sort(), ["funkenpulver", "splitter", "zahnrad-geoelt", "zahnrad"].map((id) => `content/items/${id}/world.svg`));
 });
 
 const clip = { loop: true, duration: 2, views: {} };

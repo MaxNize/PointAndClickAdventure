@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "letzter-abend-ende",
+  "steps": [
+    { "type": "wait", "ms": 5300 },
+    { "type": "setFlag", "flag": "k1.w20.honor-weg" },
+    { "type": "wait", "ms": 3700 },
+    { "type": "setFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "wait", "ms": 6000 },
+    { "type": "say", "text": "Vita? Schläfst du schon?", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Ja." },
+    { "type": "wait", "ms": 1100 },
+    { "type": "setFlag", "flag": "k1.w20.schlaf" },
+    { "type": "wait", "ms": 2800 }
+  ]
+}

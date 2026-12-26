@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "leihzettel",
+  "steps": [
+    { "type": "wait", "ms": 1200 },
+    {
+      "type": "say",
+      "text": "Memoria Pulvis. Geschichte der Alchemie. Seit 489, ohne Fehltag.",
+      "speaker": "memoria-pulvis-geschichte-der-alchemie"
+    },
+    { "type": "setFlag", "flag": "memoria.vorgestellt" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Jahr 0. Der Einschlag. Jahr 1. Nichts überliefert. Fragen dazu stehen nicht im Lehrplan.",
+      "speaker": "memoria-pulvis-geschichte-der-alchemie"
+    },
+    { "type": "say", "text": "Und Jahr 2?", "speaker": "audacia-ferrum-neue-freundin" },
+    { "type": "say", "text": "Auch nicht.", "speaker": "memoria-pulvis-geschichte-der-alchemie" },
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "say",
+      "text": "Für den Rest braucht ihr das Buch. Es liegt in der Bibliothek, gleich am Gang.",
+      "speaker": "memoria-pulvis-geschichte-der-alchemie"
+    },
+    {
+      "type": "say",
+      "text": "Das Buch ist von 409. Behandelt es besser als eure Vorgänger.",
+      "speaker": "memoria-pulvis-geschichte-der-alchemie"
+    },
+    { "type": "say", "text": "Was haben die gemacht?", "speaker": "fides-stannum-neuer-freund" },
+    { "type": "say", "text": "Gegessen.", "speaker": "memoria-pulvis-geschichte-der-alchemie" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Der Reihe nach. Vita, du fängst an. Dein Leihzettel.", "speaker": "memoria-pulvis-geschichte-der-alchemie" },
+    { "type": "addItem", "item": "leihzettel" },
+    { "type": "setFlag", "flag": "k1.w4.leihzettel" },
+    { "type": "wait", "ms": 800 }
+  ]
+}

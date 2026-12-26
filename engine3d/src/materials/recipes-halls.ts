@@ -61,6 +61,13 @@ const tiles: HallRecipe = (s) => {
   };
 };
 
+/** Farbe des Flors, wo er aufrecht steht. Mit eigenem Schimmer bleibt es dabei. */
+const PILE = 0.431;
+/** Farbe der Haarspitzen: die des Stoffs, dazu ein Hauch Rosa */
+const tips = (base: V3): V3 => base.mul(2.4).add(hex(0xc8606a).mul(0.35)) as V3;
+/** Samt ohne eigenen Schimmer (Stufe Mittel): Was der Schimmer im Mittel dazugäbe, steht hier in der Farbe. Es folgt der des Stoffs, sonst verschwindet jedes Muster. `graze`: 1 streifend gesehen */
+export const plainVelvet = (base: V3, graze: F): V3 => base.mul(PILE).add(tips(base).mul(graze.pow(2).mul(0.16))) as V3;
+
 export const HALL_RECIPES: Record<HallName, HallRecipe> = {
   // Rötlicher Kalkstein: grobe Flecken, feine helle Adern, offene Poren. Schmutz ist hier Kalk, wie ihn Wasser hinterlässt.
   stein: (s) => {
@@ -102,19 +109,17 @@ export const HALL_RECIPES: Record<HallName, HallRecipe> = {
     // Strichrichtung: Wo der Flor anders liegt, kippt der helle Saum früher oder später
     const graze = facing().oneMinus().add(nap.x.sub(0.5).mul(0.26)).add(streak.mul(0.12)).add(pile.w.sub(0.5).mul(0.2)).clamp(0, 1) as F;
     const base = ramp(toneOf(s), [[-1, 0x33202a], [0, 0x5a2530], [1, 0x8e2c26]]), bald = s.bare(nap.y as F), dust = s.grime(nap.z as F).mul(s.dirt) as F;
+    const lie = pile.w.sub(0.5).mul(0.5).add(streak.mul(0.6)).add(nap.x.sub(0.5).mul(0.5)).add(1) as F, worn = base.mul(1.1).add(hex(0x6a3e42).mul(0.3)) as V3;
     if (sheenOn()) {
-      const lie = pile.w.sub(0.5).mul(0.5).add(streak.mul(0.6)).add(nap.x.sub(0.5).mul(0.5)).add(1) as F;
       return {
-        ownTone: true, color: blend(blend(base.mul(lie.mul(0.431)) as V3, base.mul(1.1).add(hex(0x6a3e42).mul(0.3)) as V3, bald.mul(0.7) as F), hex(0xa08a7c), dust.mul(0.35) as F).mul(cavity(s.ao, 0.92)) as V3,
+        ownTone: true, color: blend(blend(base.mul(lie.mul(PILE)) as V3, worn, bald.mul(0.7) as F), hex(0xa08a7c), dust.mul(0.35) as F).mul(cavity(s.ao, 0.92)) as V3,
         rough: mix(f(0.95), 0.7, bald) as F, normal: tilt(pile.xyz.mul(0.16).add(nap.xyz.sub(0.5).mul(vec3(0.16, 0, 0.16))) as V3),
-        sheen: { color: blend(base.mul(2.4).add(hex(0xc8606a).mul(0.35)) as V3, hex(0x8a6a66), bald).mul(lie).mul(cavity(s.ao, 0.92)) as V3, rough: mix(f(0.36), 0.8, bald).sub(streak.mul(0.12)) as F },
+        sheen: { color: blend(tips(base), hex(0x8a6a66), bald).mul(lie).mul(cavity(s.ao, 0.92)) as V3, rough: mix(f(0.36), 0.8, bald).sub(streak.mul(0.12)) as F },
       };
     }
-    const pileLight = blend(base.mul(0.42) as V3, base.mul(1.5).add(hex(0x8a4048).mul(0.45)) as V3, smoothstep(0.08, 0.75, graze) as F);
-    const rim = blend(pileLight, hex(0xf0a08c), graze.pow(3.5).mul(0.7) as F).mul(pile.w.sub(0.5).mul(0.55).add(streak.mul(0.35)).add(1)) as V3;
     return {
       ownTone: true,
-      color: blend(blend(rim, base.mul(1.25).add(hex(0x6a3e42).mul(0.4)) as V3, bald.mul(0.8) as F), hex(0xa08a7c), dust.mul(0.35) as F).mul(cavity(s.ao, 0.6)) as V3,
+      color: blend(blend(plainVelvet(base, graze).mul(lie) as V3, worn, bald.mul(0.7) as F), hex(0xa08a7c), dust.mul(0.35) as F).mul(cavity(s.ao, 0.92)) as V3,
       rough: mix(f(0.95), 0.7, bald) as F, normal: tilt(pile.xyz.mul(0.12) as V3),
     };
   },

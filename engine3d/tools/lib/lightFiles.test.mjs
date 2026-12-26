@@ -17,6 +17,6 @@ test("FA-E-39: Licht erwartet der Starttest nur, wo ein Raum Lichtwerte und eine
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "licht-"));
   try {
     for (const f of ["welt/zimmer/lights.json", "welt/flur/lights.json", "welt/hof/base.json", "assets-out/licht/zimmer.json", "assets-out/licht/hof.json"]) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), "{}"); }
-    assert.deepEqual(litRoomsOf(root, "welt", ["zimmer", "flur", "hof"]), ["zimmer"]);
+    assert.deepEqual(litRoomsOf(root, ["anderswo", "welt"], ["zimmer", "flur", "hof"]), ["zimmer"]);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

@@ -5,7 +5,7 @@ Ein Raum hat zwei Seiten:
 - `content3d/rooms/<raum>/room.json` gehört dem Spielkern: Hotspots, begehbare Fläche, Ausgänge, Zustände.
 - `world3d/<raum>/*.json` ist die 3D-Seite: welche Assets stehen wo, was bewegt sich, was leuchtet.
 
-Die 3D-Seite ist die Vereinigung aller Dateien im Ordner. `base.json` ist Pflicht. Alles Weitere darfst du nach Themen aufteilen: `presse.json`, `lights.json`, `cameras.json`. Neue Dateien findet das Spiel von selbst. Alle Einzelheiten: [Inhalt und Räume](../inhalt-und-raeume.md).
+Die 3D-Seite ist die Vereinigung aller Dateien im Ordner. `base.json` ist Pflicht. Alles Weitere darfst du nach Themen aufteilen: `presse.json`, `lights.json`, `cameras.json`. Neue Dateien findet das Spiel von selbst. Alle Einzelheiten: [Inhalt und Räume](../inhalt-und-raeume.md). Benutzt ein späteres Kapitel den Raum mit, ergänzt es ihn als [Schicht](schicht.md).
 
 ## Dateien
 
@@ -137,11 +137,12 @@ Eine Tür ist **ein** Asset, das in beiden Räumen steht, an derselben Stelle de
 | `leaf` | Winkel des offenen Flügels in Grad, etwa `-100`. Das Vorzeichen folgt der Seite, auf der das Scharnier sitzt. In beiden Räumen gleich |
 | `open` | freiwillig: Die Tür steht immer offen |
 | `side` | freiwillig, nur im vorderen Raum: Seite, auf der die Kamera zur Tür kommt, von vorn gesehen. `1` ist rechts, `-1` links |
+| `how` | freiwillig: `schnitt` wechselt beim Hinausgehen **aus diesem Raum** in einem Bild, statt durch die Tür zu fahren. Der Rückweg bleibt eine Fahrt, solange die andere Seite es nicht auch nennt. Für Türen, hinter denen die Fahrt nur Wand zeigt. Im neuen Raum fällt die Tür hörbar zu. Hat der Raum gebackenes Licht, danach neu backen, denn `base.json` zählt zum Lichtschlüssel |
 
 | Regel | Fehlercode |
 |---|---|
 | Jede Tür hat einen Ausgang, und zwar auf beiden Seiten. Ausgänge ganz ohne Tür: [Wechsel ohne Tür](wechsel.md#wechsel-ohne-tür) | `room3d.door-unknown`, `room3d.door-missing` |
-| Beide Räume nennen sie, mit gleichem `leaf` und `open` | `room3d.door-single`, `room3d.door-mismatch` |
+| Beide Räume nennen sie, mit gleichem `leaf` und `open`. `how` darf ungleich sein | `room3d.door-single`, `room3d.door-mismatch` |
 | Beide Räume stellen sie an dieselbe Stelle | `room3d.door-offset` |
 
 ## Graukästen
@@ -170,7 +171,7 @@ Fehlt ein Modell noch, stehen graue Kästen an seinem Platz. Damit ist ein Raum 
 | `part` | freiwillig: Der Kasten ist nur zu sehen, wenn dieses Raumteil sichtbar ist. Anklicken kann man ihn immer, ob das etwas tut, entscheidet `room.json` |
 | `color` | freiwillig: Farbe statt Grau |
 
-- **Schrift:** Auf dem ersten Kasten jedes Hotspots steht dessen Name aus `room.json`. Ein Asset ohne Hotspot zeigt seine ID.
+- **Schrift:** Auf dem ersten Kasten jedes Hotspots steht dessen Name aus `room.json`. Ein Asset ohne Hotspot zeigt einen deutschen Namen zu seiner ID (`src/world/greyNames.ts`).
 - **Gegenstände** liegen von selbst auf dem höchsten Kasten unter ihnen, sonst auf dem Boden. Es zählen Kästen ohne `part`, die höchstens 2 m hoch reichen. So liegt nichts auf der Lampe über dem Tisch.
 - **Wände, Boden und Türen** brauchen keine Kästen. Die Engine baut sie aus `outline`, `floor` und `doors`. An einer Tür wirkt `grey` nicht.
 - **Dasselbe Asset in zwei Räumen an derselben Stelle** steht nur einmal da. Dort schaltet `part` noch nicht, der Kasten bleibt sichtbar.

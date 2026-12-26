@@ -170,13 +170,13 @@ const look = strict({
 });
 
 const emitter = strict({
-  effect: z.enum(["sparks", "steam", "embers", "flame", "candle", "dust", "drip", "squeak", "water", "firework", "heat"]), node: node("emit", "anchor"), rate: notNegative,
+  effect: z.enum(["sparks", "steam", "embers", "flame", "candle", "dust", "drip", "squeak", "water", "firework", "heat", "breath"]), node: node("emit", "anchor"), rate: notNegative,
   /** nur für `water` und `firework`, dort die Farbe von Strahl oder Blüte */
   color: color.optional(),
   /** nur für `heat`: Breite und Höhe der flimmernden Luft in m, raumlokaler Versatz vom Knoten, Anteil, der auch ohne Antrieb bleibt */
   size: z.tuple([positive, positive]).optional(), offset: vec3.optional(), rest: share.optional(),
   phase: id.optional(), burst: strict({ at: share, count: positive }).optional(),
-}).refine((e) => e.burst === undefined || e.phase !== undefined, "„burst“ braucht eine „phase“")
+}).refine((e) => e.burst === undefined || (e.phase !== undefined && e.effect !== "breath"), "„burst“ braucht eine „phase“, für „breath“ gibt es ihn nicht")
   .refine((e) => e.color === undefined || e.effect === "water" || e.effect === "firework", "„color“ gibt es nur für „water“ und „firework“")
   .refine((e) => e.effect === "heat" || (e.size ?? e.offset ?? e.rest) === undefined, "„size“, „offset“ und „rest“ gibt es nur für „heat“")
   .refine((e) => e.effect !== "heat" || e.size !== undefined, "„heat“ braucht „size“: [Breite, Höhe] in Metern");
@@ -240,7 +240,7 @@ export const frame = strict({
  * Tür an einem Ausgang: Asset des Türpaars, `leaf` ist der Winkel des offenen Flügels. `open`: steht immer offen.
  * `side` nur im Raum vor der Tür: Seite, auf der die Kamera zu ihr kommt (1 rechts, −1 links, von vorn gesehen).
  */
-const door = strict({ asset: id, leaf: number, open: z.boolean().optional(), side: z.union([z.literal(1), z.literal(-1)]).optional() });
+const door = strict({ asset: id, leaf: number, open: z.boolean().optional(), side: z.union([z.literal(1), z.literal(-1)]).optional(), /** nur für den Weg aus diesem Raum hinaus */ how: z.literal("schnitt").optional() });
 
 export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.optional(), mood, floor: floorFinish.optional(), ...entries });
 export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), passages, annex: z.record(id, annex).optional(), look: look.optional(), mood, floor: floorFinish.optional(), ...entries });

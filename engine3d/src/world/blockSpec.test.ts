@@ -1,14 +1,14 @@
 // Eigene Bausteine jedes Spiels (FA-E-41): Jeder hat eine Story im Anforderungskatalog, und sein Ruhewert liegt im Bereich.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
+import { readCatalog } from "../../../tools/check/docs/lib.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import type { BlockSpecs } from "./blockSpec.ts";
 
-const catalog = readFileSync(path.join(ROOT, "../docs/voranalyse/03-anforderungen.md"), "utf8");
+const catalog = readCatalog(path.join(ROOT, ".."));
 /** Was an der Anmeldung nicht stimmt */
 const wrong = (specs: BlockSpecs) => Object.entries(specs).flatMap(([name, { story, curves }]) => [
   ...(new RegExp(`^\\| *${story} *\\|`, "m").test(catalog) ? [] : [`${name}: Story ${story} steht nicht im Katalog`]),

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-geschafft",
+  "steps": [
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r02.zinn" },
+    { "type": "wait", "ms": 2600 },
+    { "type": "say", "text": "Zinn.", "speaker": "honor-plumbum-mitschueler" },
+    {
+      "type": "say",
+      "text": "Eisenspäne. Das Klärwasser holt sie heraus, und du hast sie jedes Mal wieder mit eingeklebt."
+    },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "say",
+      "text": "Das Trübe war der Fehler? Ich dachte, das wird immer so.",
+      "speaker": "honor-plumbum-mitschueler"
+    },
+    { "type": "say", "text": "Nur, wenn etwas drin ist." },
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "say",
+      "text": "Zeigst du mir das noch mal? Langsam. Ich schreibe mit.",
+      "speaker": "honor-plumbum-mitschueler"
+    },
+    { "type": "say", "text": "Morgen. Mit deinem Blei." },
+    { "type": "wait", "ms": 1200 },
+    {
+      "type": "say",
+      "text": "Ich hab das gemacht. Also, du. Aber ich hab es verstanden.",
+      "speaker": "honor-plumbum-mitschueler"
+    },
+    { "type": "wait", "ms": 1200 },
+    { "type": "setFlag", "flag": "k1.r02.geloest" },
+    { "type": "setFlag", "flag": "rettung.honor" },
+    { "type": "setFlag", "flag": "k1.r02.vorbei" }
+  ]
+}

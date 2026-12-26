@@ -63,6 +63,11 @@ test("FA-DEV-24: Flags aus visibleIf der Props zählen mit, Props ohne Bedingung
   assert.deepEqual(partConditions({ props, parts: { a: { visibleIf: { flag: "licht" } } } }), { flags: ["fass-weg", "licht"], items: ["streichholz"] });
 });
 
+test("FA-E-47: Flags und Gegenstände einer Mindestzahl bekommen ihren Schalter", () => {
+  const visibleIf = { atLeast: { count: 2, of: [{ flag: "b" }, { not: { flag: "a" } }, { hasItem: "kerze" }] } };
+  assert.deepEqual(partConditions({ parts: { t: { visibleIf } } }), { flags: ["a", "b"], items: ["kerze"] });
+});
+
 test("FA-DEV-24: Soll-Stand der Flags für eine neue Laufzeit aus Bühne und Einstellung", () => {
   const stage = room("_buehne", { parts: { a: { visibleIf: { flag: "a" } }, b: { visibleIf: { flag: "b" } } } });
   const derived = { ...emptyContentIndex(), rooms: new Map([["_buehne", stage]]) };

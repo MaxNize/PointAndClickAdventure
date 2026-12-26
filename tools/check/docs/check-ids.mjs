@@ -2,16 +2,17 @@
 // EP-19: jeder Verweis auf eine Projekt-ID zeigt auf eine definierte ID (docs.id_undefined).
 // Ausnahme: vorläufige IDs in ids.baseline.json. Die Baseline darf nur schrumpfen:
 // eine definierte oder nirgends mehr verwiesene ID in der Baseline ist ein Fund (docs.id_baseline_stale).
-import { CATALOG, ID_PATTERN, catalogRows, finding, loadJson, readMarkdown, runIfMain } from "./lib.mjs";
+import { ID_PATTERN, catalogOf, finding, loadJson, readMarkdown, runIfMain } from "./lib.mjs";
 
 const BASELINE = "tools/check/docs/ids.baseline.json";
 
-function definitions(text) {
+function definitions(rows) {
   const problems = [];
   const defined = new Map();
-  for (const row of catalogRows(text)) {
-    if (defined.has(row.id)) problems.push(finding("docs.id_duplicate", CATALOG, row.line, `${row.id} auch in Zeile ${defined.get(row.id)}`));
-    else defined.set(row.id, row.line);
+  for (const row of rows) {
+    const first = defined.get(row.id);
+    if (first) problems.push(finding("docs.id_duplicate", row.file, row.line, `${row.id} auch in ${first.file} Zeile ${first.line}`));
+    else defined.set(row.id, row);
   }
   return { defined, problems };
 }
@@ -26,7 +27,7 @@ function staleEntries(baseline, defined, used) {
 }
 
 export function findIdProblems(files, baseline = []) {
-  const { defined, problems } = definitions(files[CATALOG] ?? "");
+  const { defined, problems } = definitions(catalogOf(files));
   const allowed = new Set(baseline);
   const used = new Set();
   const ref = new RegExp(`\\b${ID_PATTERN}\\b`, "g");

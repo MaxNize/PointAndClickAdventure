@@ -2,9 +2,11 @@
 // gehört zur Demo (src/demo). Sie braucht vom Spiel nur die fertig geladene Rotunde, die Kamera und das Kamerapult. Beschreibung: docs/kamera.md.
 import type { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { calmMotion } from "../../../app/motion.ts";
 import { PLAYERS } from "../../../demo/variants.ts";
 import { bindHold } from "../../../input/bindHold.ts";
 import { titleGate } from "../../../ui/title/gate.ts";
+import { placementsOf } from "@engine/core/scene/placement.ts";
 import type { WorldContext } from "../../../world/context.ts";
 import { METERS_PER_UNIT } from "../../../world/roomFrame.ts";
 import type { Opening } from "../../../world/gameExtras.ts";
@@ -28,7 +30,7 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
   const { frame, world, def, id: room } = ctx.stage.active, { runtime } = ctx.host, { state } = runtime;
   // Wer beim Eintreten in der Rotunde steht: die Figuren des Raums und jede, die man auf dem Titel noch wählen kann
   const specs = readFigureFiles() as Record<string, { height: number } | undefined>;
-  const cast = [...PLAYERS.map((id) => ({ key: PLAYER as string, id: id as string, facing: state.player.facing, playable: true })), ...(def.characters ?? []).map((c) => ({ key: `figur-${c.character}`, id: c.character, facing: c.facing, playable: false }))]
+  const cast = [...PLAYERS.map((id) => ({ key: PLAYER as string, id: id as string, facing: state.player.facing, playable: true })), ...placementsOf(def, state).map((c) => ({ key: `figur-${c.character}`, id: c.character, facing: c.facing, playable: false }))]
     .flatMap((c) => { const root = ctx.actor(c.key, room)?.root, spec = specs[c.id]; return root?.visible && spec ? [{ ...c, root, height: spec.height }] : []; });
   /** Echte Figuren bleiben unsichtbar, solange ihr Ausschnitt sie vertritt. */
   const reveal = (visible: boolean) => { for (const c of cast) c.root.visible = visible; };
@@ -55,7 +57,7 @@ export function createUnfold(ctx: WorldContext, desk: Desk, home: () => CameraGo
     entered = true;
     await warmed();
     const theatre = await prepared, claim = desk.claim("auffaltung", 30, { still: true }), end = Promise.withResolvers<void>();
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = calmMotion();
     let skipped = false, letGo = () => {};
     theatre.cast(runtime.content.game!.player);
     const skip = () => { skipped = true; end.resolve(); };

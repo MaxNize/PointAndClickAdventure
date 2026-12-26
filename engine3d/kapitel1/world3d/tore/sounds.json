@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-glocke": {
+      "when": {
+        "flag": "tore.gelaeutet"
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "glocke"
+        }
+      ]
+    },
+    "klang-tor": {
+      "when": {
+        "flag": "tore.offen"
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "tor"
+        }
+      ]
+    },
+    "klang-schloss": {
+      "when": {
+        "flag": "tore.schloss"
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "schloss"
+        }
+      ]
+    }
+  },
+  "sounds": {
+    "wind": {
+      "sound": "wind-weite",
+      "gain": 0.6
+    },
+    "boden": {
+      "sound": "boden-stein",
+      "gain": 0.5
+    },
+    "glocke": {
+      "sound": "glocke-fern",
+      "gain": 0.8
+    },
+    "tor": {
+      "sound": "tor-auf",
+      "gain": 0.7
+    },
+    "schloss": {
+      "sound": "tuer-zu",
+      "gain": 0.35
+    }
+  }
+}

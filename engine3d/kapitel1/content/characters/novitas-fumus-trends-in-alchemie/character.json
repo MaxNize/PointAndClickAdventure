@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "novitas-fumus-trends-in-alchemie",
+  "name": "Novitas Fumus",
+  "unknown": { "name": "Rauch", "until": { "flag": "novitas.vorgestellt" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#8fd3ff",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

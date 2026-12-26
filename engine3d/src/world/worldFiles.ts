@@ -1,17 +1,27 @@
 // Browser-Adapter: alle world3d-Dateien des gewählten Spiels samt Vorrat (stock.ts), von Vite beim Bauen eingesammelt. Neue
 // Fragmente brauchen keine Codeänderung. `@world` zeigt auf den Ordner des Spiels (tools/lib/games.mjs).
+import type { ContentFiles } from "@engine/core/content/load.ts";
+import type { Issue } from "./issues.ts";
+import { builtExtras, extraIssues, joinWorld } from "./layerWorld.ts";
 import { withStock } from "./stock.ts";
 
 /** Schlüssel von Vite, z. B. `/hauptspiel/world3d/zimmer/base.json` → `world3d/zimmer/base.json` */
-function normalize(key: string): string {
-  const at = key.indexOf(__WORLD_DIR__);
-  return at >= 0 ? `world3d/${key.slice(at + __WORLD_DIR__.length)}` : key.slice(1);
+function normalize(key: string, dir: string): string {
+  const at = key.indexOf(dir);
+  return at >= 0 ? `world3d/${key.slice(at + dir.length)}` : key.slice(1);
 }
-const named = (modules: Record<string, unknown>) => Object.fromEntries(Object.entries(modules).map(([key, json]) => [normalize(key), json]));
+const named = (modules: Record<string, unknown>, dir = __WORLD_DIR__) => Object.fromEntries(Object.entries(modules).map(([key, json]) => [normalize(key, dir), json]));
+
+const own = named(import.meta.glob("@world/*/*.json", { eager: true, import: "default" }));
+/** Nur bei einer Schicht: beide Spiele als eines. Der Vorrat kommt danach dazu, wie in Node (tools/world3d/readWorld.mjs). */
+const joined = __LAYER__ ? joinWorld(named(import.meta.glob("@baseWorld/*/*.json", { eager: true, import: "default" }), __LAYER__.world), own) : undefined;
 
 export const readWorldFiles = (): Record<string, unknown> => withStock(
-  named(import.meta.glob("/world3d/{figuren,figurenlook,effekte}/*.json", { eager: true, import: "default" })),
-  named(import.meta.glob("@world/*/*.json", { eager: true, import: "default" })));
+  named(import.meta.glob("/world3d/{figuren,figurenlook,effekte}/*.json", { eager: true, import: "default" })), joined?.files ?? own);
+
+/** Was an den 3D-Dateien einer Schicht nicht stimmt. `content`: ihre Inhaltsdateien allein, `built`: Assets mit GLB */
+export const layerIssues = (content: ContentFiles, built: readonly string[]): Issue[] =>
+  joined ? [...joined.issues, ...extraIssues(own, content), ...builtExtras(joined.extras, new Set(built))] : [];
 
 const inFolder = (folder: string) => Object.entries(readWorldFiles()).filter(([file]) => file.startsWith(`world3d/${folder}/`));
 

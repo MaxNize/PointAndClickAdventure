@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "salus-herba-schueler-mit-kranker-mutter",
+  "name": "Salus Herba",
+  "unknown": {
+    "name": "Kraut",
+    "until": {
+      "flag": "salus.vorgestellt"
+    }
+  },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#a4d27a",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

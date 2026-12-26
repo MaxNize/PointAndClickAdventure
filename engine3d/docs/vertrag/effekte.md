@@ -6,7 +6,7 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 
 | Effekt | Datei | Beispiele |
 |---|---|---|
-| Teilchen und Flammen (`emitters`) | `world3d/<raum>/emitters.json` | `sparks`, `steam`, `embers`, `flame`, `candle`, `dust`, `drip`, `squeak`, `water`, `firework` |
+| Teilchen und Flammen (`emitters`) | `world3d/<raum>/emitters.json` | `sparks`, `steam`, `embers`, `flame`, `candle`, `dust`, `drip`, `squeak`, `water`, `firework`, `breath` |
 | Heiße Luft (`heat`) | `world3d/<raum>/effekte.json` | Flimmern über einem Kessel |
 | Bildstimmung (`mood`) | Stimmungen in `world3d/effekte/stimmungen.json` | Farben verblassen, das Bild schwankt |
 | Verwandlung (`changes`) | Stoffe in `world3d/effekte/verwandlungen.json` | ein Putto wird zu Gold |
@@ -24,6 +24,7 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 
 - `node` ist ein Knoten `emit:` oder `anchor:` in einem Asset. Sonst: `room3d.invalid` oder `room3d.node-missing`.
 - `burst` gibt je Umdrehung der `phase` einen Stoß.
+- `breath` ist Atem in der Kälte: `rate` sind **Atemzüge je Sekunde** (ruhig rund 0,25, frierend rund 0,4), der Knoten sitzt am Mund und zeigt dorthin, wohin die Figur blickt. Die Wolken sind klein und kühl, das Licht am Ort färbt sie kaum. Auch im Dunkeln bleibt der Atem deshalb sichtbar. Jeder Name atmet zu seiner eigenen Zeit, der erste Zug kommt bis zu 1/`rate` Sekunden nach dem Einschalten. Ausschalten bricht einen laufenden Zug ab. Ab rund 0,9 gehen die Züge ineinander über. `burst` gibt es hier nicht.
 - An und aus geht es mit `{ "do": "emit", "emitter": "ventil" }`. Ohne Antrieb läuft der Effekt immer.
 - Effekt, Licht und Klang derselben Sache heißen gleich: `ventil`, `ventil`, `ventil`.
 
@@ -93,7 +94,7 @@ Verdecken Kulissen einander ganz, nennt `covers` sie der Reihe nach, die vorders
 - **Große Räume:** Die Nässekarte hat 2 cm je Bildpunkt, aber höchstens 512 je Seite. Über rund 10 m Kantenlänge wird sie gröber, und Abdrücke zerfallen: Bei 40 m sind es 8 cm, ein Abdruck ist 10 cm breit. Lass `prints` dort weg.
 - Das gebackene Licht bleibt gültig, denn `effekte.json` zählt nicht dazu.
 - **Übersprungen, geladen, neu betreten:** Der Boden steht sofort im Endzustand, ohne Abdrücke. Ein Übergang läuft nur vor den Augen des Spielers. Gefüllt wird die Karte in `src/features/wet`.
-- Unter Mittel oder mit abgeschaltetem „Spiegelnden Boden“ sieht man von alldem nichts, der Boden ist dort immer matt.
+- Unter Mittel oder mit abgeschaltetem „Spiegelnden Boden“ fehlt das Spiegelbild, und mit ihm Pfützen, Bahnen und Abdrücke. Zu sehen ist nur, wie der Boden im Ganzen Glanz verliert, wenn er trocknet.
 
 ## Regeln
 

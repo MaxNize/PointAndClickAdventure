@@ -2,7 +2,7 @@
 // `dispatch` nimmt Befehle an, `tick` lässt die Zeit laufen, Änderungen kommen über den Event-Bus.
 import type { ContentIndex } from "../content/load.ts";
 import { refuseAfterEnd } from "../effects/ending/ending.ts";
-import { moveFigures } from "../effects/figures/figure.ts";
+import { dropStalePoses, moveFigures } from "../effects/figures/figure.ts";
 import { createEffectRunner } from "../effects/runner.ts";
 import { createApproach } from "../interaction/approach.ts";
 import { partChanges, partVisibility } from "../scene/parts.ts";
@@ -104,6 +104,9 @@ export function createRuntime(
   events.on("roomEntered", () => approach.cancel());
   // Nebenfiguren stehen beim Betreten wieder an ihrer Platzierung (FA-E-20, Asset-Vertrag: Zustand).
   events.on("roomEntered", () => state.figures.clear());
+  // Vor allen anderen Zuhörern, damit die Darstellung nach einem Platzwechsel schon den neuen Platz liest (FA-E-49).
+  events.on("flagChanged", () => dropStalePoses(content, state));
+  events.on("inventoryChanged", () => dropStalePoses(content, state));
   events.on("gameEnded", () => approach.cancel());
   // Zuletzt gemeldeter Zustand je Akteur, fehlend heißt `idle`. Abgleich nach jedem Befehl und jedem Tick.
   const reported = new Map<string, ActorActivity>();
