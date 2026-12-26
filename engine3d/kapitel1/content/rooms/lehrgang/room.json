@@ -317,80 +317,8 @@
                                                         ],
                                                         "else": [
                                                           {
-                                                            "type": "if",
-                                                            "cond": { "flag": "zeit.s1w20" },
-                                                            "then": [
-                                                              {
-                                                                "type": "say",
-                                                                "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
-                                                              }
-                                                            ],
-                                                            "else": [
-                                                              {
-                                                                "type": "if",
-                                                                "cond": { "flag": "zeit.s1w20" },
-                                                                "then": [
-                                                                  {
-                                                                    "type": "say",
-                                                                    "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
-                                                                  }
-                                                                ],
-                                                                "else": [
-                                                                  {
-                                                                    "type": "if",
-                                                                    "cond": { "flag": "zeit.s1w20" },
-                                                                    "then": [
-                                                                      {
-                                                                        "type": "say",
-                                                                        "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
-                                                                      }
-                                                                    ],
-                                                                    "else": [
-                                                                      {
-                                                                        "type": "if",
-                                                                        "cond": { "flag": "zeit.s1w20" },
-                                                                        "then": [
-                                                                          {
-                                                                            "type": "say",
-                                                                            "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
-                                                                          }
-                                                                        ],
-                                                                        "else": [
-                                                                          {
-                                                                            "type": "if",
-                                                                            "cond": { "flag": "zeit.s1w20" },
-                                                                            "then": [
-                                                                              {
-                                                                                "type": "say",
-                                                                                "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
-                                                                              }
-                                                                            ],
-                                                                            "else": [
-                                                                              {
-                                                                                "type": "if",
-                                                                                "cond": { "flag": "zeit.s1w20" },
-                                                                                "then": [
-                                                                                  {
-                                                                                    "type": "say",
-                                                                                    "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
-                                                                                  }
-                                                                                ],
-                                                                                "else": [
-                                                                                  {
-                                                                                    "type": "say",
-                                                                                    "text": "Alte Zettel. Der neueste sucht einen Handschuh. Links, Wolle, vermisst."
-                                                                                  }
-                                                                                ]
-                                                                              }
-                                                                            ]
-                                                                          }
-                                                                        ]
-                                                                      }
-                                                                    ]
-                                                                  }
-                                                                ]
-                                                              }
-                                                            ]
+                                                            "type": "say",
+                                                            "text": "Alte Zettel. Der neueste sucht einen Handschuh. Links, Wolle, vermisst."
                                                           }
                                                         ]
                                                       }
