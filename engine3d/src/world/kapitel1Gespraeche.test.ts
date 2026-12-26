@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { talksOf } from "../features/director/dialogShots.ts";
 import { content, own, roomOf } from "./kapitel1Stage.ts";
-import { cutHeads, everythingSaid, hiddenSpeaker, type Said } from "./kapitel1Talks.ts";
+import { cutHeads, everythingSaid, hiddenSpeaker, peeping, type Said } from "./kapitel1Talks.ts";
 
 const ALL = everythingSaid(), HONOR = "honor-plumbum-mitschueler", CRETA = "creare-creta-professor-alchemie-techniken";
 const faults = (said: Said[], of: (s: Said) => string[]) => [...new Set(said.flatMap((s) => of(s).map((f) => `${s.id}, ${s.camera}: ${f}`)))].sort();
@@ -20,6 +20,14 @@ test("FA-E-37: Eine Kamera hinter der Spielfigur fällt auf, in der Prüfung und
   const with1 = (id: string, speaker: string, view: Said["view"]) => { const said = ALL.find((s) => !s.scene && s.id === id && s.speaker === speaker)!; return [...hiddenSpeaker({ ...said, view }), ...cutHeads({ ...said, view })]; };
   assert.deepEqual(with1("r05-honor", HONOR, { position: [5.35, 1.5, 4], target: [6.5, 1.35, 2.45], fov: 32 }), [`player steht vor ${HONOR}`]);
   assert.deepEqual(with1("r01-tuer", CRETA, { position: [4.75, 1.35, 2.1], target: [4.72, 1.1, 0.05], fov: 30 }), ["player oben abgeschnitten"]);
+});
+
+test("FA-E-41: Spricht Audacia im Lehrgang, sieht niemand halb hinter ihrem Kopf hervor", () => {
+  const said = ALL.filter((s) => !s.scene && s.room === "lehrgang" && s.speaker === "audacia-ferrum-neue-freundin");
+  assert.deepEqual([...new Set(said.map((s) => s.id))].sort(), ["techniken-fehlt", "w2-freunde"]);
+  assert.deepEqual(faults(said, peeping), []);
+  const before = said.map((s) => ({ ...s, people: s.people.map((p) => (p.id === s.speaker ? { ...p, x: 5.45, z: 2.65 } : p)) }));
+  assert.equal(faults(before, peeping).length, 2, "an ihrem alten Platz fiel Fides auf");
 });
 
 /** Hier zeigt das Bild, worüber jemand spricht, oder die Totale des Orts. Jeder andere Satz zeigt seinen Sprecher. */

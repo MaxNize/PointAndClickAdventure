@@ -1,7 +1,7 @@
 // Raumwechsel ohne Tür (world3d, `passages`): Blende über Schwarz oder Schnitt. Wie bei der Türfahrt steht der Kern schon im
 // neuen Raum, und seine Uhr steht, bis die Darstellung nachgekommen ist. Zu sehen ist immer nur einer der beiden Räume, sie
-// dürfen in der Welt also übereinander liegen. Ist der neue noch nicht vorgewärmt, bleibt es so lange schwarz, vor einem
-// Schnitt steht so lange der alte.
+// dürfen in der Welt also übereinander liegen. Ist der neue noch nicht vorgewärmt, steht so lange der alte, auch vor einer
+// Blende: Sie beginnt erst, wenn sie ganz durchlaufen kann.
 import type { Quaternion, Vector3 } from "three";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import { calmMotion } from "../app/motion.ts";
@@ -29,7 +29,7 @@ const LEAP: Passage = { how: "blende", ms: 500 };
 export const brightness = (x: number) => { const s = Math.min(1, Math.max(0, x)); return (s * s * (3 - 2 * s)) ** 2; };
 
 export function createPassage({ host, stage, actors, camera, view, events, ready, look }: PassageDeps): PassageRide {
-  type Run = { from: string; to: string; way: Passage; /** halbe Dauer (s) */ half: number; t: number; speed: number; /** Belichtung am Anfang */ bright: number; still: { eye: Vector3; turn: Quaternion; fov: number; body: Vector3; yaw: number }; passed: boolean; release(): void };
+  type Run = { from: string; to: string; way: Passage; /** halbe Dauer (s) */ half: number; t: number; speed: number; /** Belichtung am Anfang der Blende */ bright: number; /** und die, mit der der alte Raum steht, bis sie beginnt */ rest: number; /** Der neue Raum lädt noch, die Blende hat nicht begonnen. */ waits: boolean; still: { eye: Vector3; turn: Quaternion; fov: number; body: Vector3; yaw: number }; passed: boolean; release(): void };
   let run: Run | undefined, skipped = 0;
   const player = actors.view(PLAYER)!;
   const tell = ({ from, to, way }: Run, phase: SceneEvents["transit"]["phase"]) => events.emit("transit", { phase, from, to, passage: way });
@@ -38,8 +38,22 @@ export function createPassage({ host, stage, actors, camera, view, events, ready
     return stage.worlds.get(from)?.passages[to] ?? LEAP;
   };
 
+  const restOf = (before: Run | undefined) => (!before ? look.exposure : before.passed ? 1 : before.rest);
+  const begin = (r: Run) => { r.waits = false; r.bright = look.exposure; tell(r, "start"); };
+  const lightOf = ({ passed, half, t, bright }: Run) => {
+    if (!half) return passed ? 1 : bright;
+    return passed ? brightness((t - half) / half) : bright * brightness(1 - t / half);
+  };
+  /** Stand die Blende davor schon halb im Dunkeln, wird es wieder hell. */
+  const wait = (r: Run, dt: number) => { look.exposure = Math.min(r.rest, look.exposure + dt / r.half); };
+  /** Bis zur Schwelle zeigt sie den alten Raum, der Kern nennt schon den Platz im neuen. */
+  const stand = ({ still }: Run) => {
+    player.place({ position: still.body, yaw: still.yaw, moving: false });
+    player.setActivity("idle");
+  };
   const enter = (r: Run) => {
     const { state } = host.runtime;
+    if (r.waits) begin(r);
     r.passed = true;
     skipped = SKIP_SEC;
     stage.setActive(r.to);
@@ -60,6 +74,13 @@ export function createPassage({ host, stage, actors, camera, view, events, ready
     tell(r, "end");
     r.release();
   };
+  /** Bis zur Zeit `next`. An der Schwelle wartet er, falls der neue Raum noch nicht bereit ist. */
+  const advance = (r: Run, next: number) => {
+    r.t = r.passed ? next : Math.min(next, r.half);
+    if (!r.passed && r.t === r.half && ready(r.to)) enter(r);
+    look.exposure = lightOf(r);
+    if (r.passed && r.t >= 2 * r.half) leave(r);
+  };
 
   return {
     get active() { return run !== undefined; },
@@ -67,32 +88,26 @@ export function createPassage({ host, stage, actors, camera, view, events, ready
     get skipped() { return skipped; },
     get before() { return run?.passed === false ? run.way : undefined; },
     start(from, to, { from: seen = from, way = wayTo(from, to) } = {}) {
-      const before = run, { root } = player;
+      const before = run, { root } = player, waits = way.how === "blende" && !ready(to);
       stage.sync(host.runtime.state, { snap: true, room: to });
       const release = host.hold("transit");
       before?.release();
       run = {
         // Geht es gleich noch weiter, bevor der erste Raum zu sehen war, blendet der alte in den letzten über.
-        from: before && !before.passed ? before.from : seen, to, way, half: (way.ms ?? 0) / 2000, t: 0, speed: 1, bright: look.exposure, passed: false, release,
+        from: before && !before.passed ? before.from : seen, to, way, half: (way.ms ?? 0) / 2000, t: 0, speed: 1, bright: look.exposure, rest: restOf(before), waits, passed: false, release,
         still: { eye: camera.position.clone(), turn: camera.quaternion.clone(), fov: camera.fov, body: root.position.clone(), yaw: root.rotation.y },
       };
-      tell(run, "start");
+      tell(run, waits ? "wait" : "start");
     },
     hurry() { if (run) run.speed = 2; },
     update(dt) {
       skipped = 0;
       if (!run) return;
       const r = run, next = r.t + dt * r.speed;
-      if (r.passed) r.t = next;
-      else {
-        // Bis dahin zeigt sie den alten Raum, der Kern nennt schon den Platz im neuen.
-        player.place({ position: r.still.body, yaw: r.still.yaw, moving: false });
-        player.setActivity("idle");
-        r.t = Math.min(next, r.half);
-        if (r.t === r.half && ready(r.to)) enter(r);
-      }
-      look.exposure = r.passed ? (r.half ? brightness((r.t - r.half) / r.half) : 1) : r.bright * (r.half ? brightness(1 - r.t / r.half) : 1);
-      if (r.passed && r.t >= 2 * r.half) leave(r);
+      if (!r.passed) stand(r);
+      if (r.waits && !ready(r.to)) { wait(r, dt); return; }
+      if (r.waits) begin(r);
+      advance(r, next);
     },
     finish() {
       if (!run) return;

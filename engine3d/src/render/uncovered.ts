@@ -2,6 +2,7 @@
 // `fsr` erkennt sie zum Teil selbst, wirft den Verlauf dort aber nicht ganz weg: Liegt kein Messpunkt nah genug, bleiben bis zu 75 % vom alten
 // Bild stehen. Hinter dunklen Figuren sind das die Striche. Dazu übersieht es, was im neuen Bild gar nicht mehr zu sehen ist (ein Bein hinter dem
 // Mantel), denn es rechnet die alte Tiefe aus dem neuen Bild zurück. Hier steht die wirkliche Tiefe des vorigen Bildes daneben.
+// Dazu kommt, was sich selbst meldet: Staub im Hauptpass schreibt seine Maske in z der Bewegung (features/effects/dust.ts).
 import { HalfFloatType, Matrix4, Node, NodeMaterial, NodeUpdateType, QuadMesh, RendererUtils, RenderTarget, Vector2, type NodeBuilder, type NodeFrame, type PassNode, type PerspectiveCamera, type TextureNode } from "three/webgpu";
 import { context, float, Fn, getViewPosition, If, ivec2, Loop, max, min, passTexture, screenCoordinate, smoothstep, texture, uniform, vec2, vec4 } from "three/tsl";
 
@@ -87,10 +88,12 @@ export class UncoveredNode extends Node<"vec4"> {
     this.built = true;
     const compare = Fn(() => {
       const here = ivec2(screenCoordinate.xy).toVar(), most = ivec2(this.size).sub(1).toVar(), inside = (p: Node<"ivec2">) => min(max(p as never, ivec2(0) as never), most as never) as unknown as Node<"ivec2">;
-      const near = float(2).toVar(), at = here.toVar();
+      const near = float(2).toVar(), at = here.toVar(), fleeting = float(0).toVar();
       Loop({ start: 0, end: 9, type: "int", condition: "<" }, ({ i }) => {
         const p = inside(here.add(ivec2(i.mod(3), i.div(3))).sub(1) as unknown as Node<"ivec2">).toVar(), d = this.sceneDepth.load(p).r.toVar();
         If(d.lessThan(near), () => { near.assign(d); at.assign(p); });
+        // Auch einen Bildpunkt neben dem Staub: Beim Hochrechnen landet sein Licht dort mit.
+        fleeting.assign(max(fleeting, this.velocity.load(p).z));
       });
       const motion = this.velocity.load(at).xy.toVar(), uv = screenCoordinate.xy.div(this.size), place = vec4(getViewPosition(uv, near, this.inverse) as unknown as Node<"vec3">, 1).toVar();
       const then = this.back.mul(place).z.negate(), from = screenCoordinate.xy.sub(motion.mul(vec2(0.5, -0.5)).mul(this.size)).sub(0.5).toVar(), corner = ivec2(from.floor()).toVar();
@@ -101,7 +104,7 @@ export class UncoveredNode extends Node<"vec4"> {
       });
       const apart = then.sub(found.y), moved = found.zw.sub(motion).mul(0.5).mul(this.size).length();
       const free = smoothstep(this.gap.x, this.gap.y, apart).mul(smoothstep(this.shift.x, this.shift.y, moved)).mul(this.known);
-      return vec4(min(free, 1).mul(this.strength), place.z.negate(), motion);
+      return vec4(min(free.add(fleeting), 1).mul(this.strength), place.z.negate(), motion);
     });
     this.material.contextNode = context((builder as unknown as { getSharedContext(): object }).getSharedContext()) as never;
     this.material.fragmentNode = compare() as unknown as Node<"vec4">;

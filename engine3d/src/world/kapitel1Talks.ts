@@ -134,6 +134,15 @@ export function hiddenSpeaker(said: Said): string[] {
   return [...(away ? [`${speaker} nicht im Bild`] : []), ...others.map((o) => `${o.id} steht vor ${speaker}`)];
 }
 
+/** Gesichter, die halb hinter dem Kopf des Sprechers hervorsehen. Wer ganz verdeckt ist oder frei danebensteht, zählt nicht. */
+export function peeping(said: Said): string[] {
+  const { from, point } = lookAt(said), { people, speaker } = said, who = people.find((p) => p.id === speaker && p.z > 0);
+  if (!who) return [];
+  /** Richtung und halbe Breite des Kopfs, von der Kamera aus (rad) */
+  const seen = (p: Who) => { const to = point(p, 0).sub(from), reach = Math.hypot(to.x, to.z); return { at: Math.atan2(to.x, -to.z), half: Math.atan(HEAD / reach), reach }; }, own = seen(who);
+  return people.filter((p) => p !== who && p.z > 0).flatMap((p) => { const { at, half, reach } = seen(p), off = Math.abs(at - own.at); return reach > own.reach && off > own.half - half && off < own.half + half ? [`${p.id} sieht hinter ${speaker} hervor`] : []; });
+}
+
 /** Köpfe, die oben aus dem Bild ragen, obwohl das Gesicht darunter zu sehen ist. Wer am Rand angeschnitten ist, zählt nicht. */
 export function cutHeads(said: Said): string[] {
   const { point, see } = lookAt(said);

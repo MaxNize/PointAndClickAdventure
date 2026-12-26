@@ -2,10 +2,15 @@
 // ist deshalb nur, was gerade in einem Strahl schwebt, egal wo Fenster und Lampen stehen. `rate` ist die Zahl je m³.
 // Der einzige Effekt im Hauptpass: So bekommt er die echten Schatten, und die Punkte sind zu klein, um dort zu stören.
 import { AdditiveBlending, InstancedBufferAttribute, InstancedBufferGeometry, LightingModel, Mesh, NodeMaterial, Vector3, type Light, type Node } from "three/webgpu";
-import { attribute, cameraWorldMatrix, Fn, modelViewMatrix, modelWorldMatrixInverse, mrt, positionGeometry, positionViewDirection, sin, vec3, vec4, float, uniform } from "three/tsl";
+import { attribute, cameraWorldMatrix, Fn, modelViewMatrix, modelWorldMatrixInverse, mrt, output, positionGeometry, positionViewDirection, sin, vec3, vec4, float, uniform } from "three/tsl";
 import { createRandom } from "./emission.ts";
 import { quad } from "./pool.ts";
 import type { EffectFactory } from "./types.ts";
+
+/** So stark verdrängt ein heller Punkt den Verlauf der Kantenglättung: mehr flimmert, weniger zieht Striche. Bei der Helligkeit `LEVEL` ist es die Hälfte. */
+const FLEETING = 0.3, LEVEL = 0.003;
+/** Maske für die Kantenglättung aus der Helligkeit, die der Punkt dem Bild gibt */
+export const fleeting = (light: Node<"float">): Node<"float"> => light.div(light.add(LEVEL)).mul(FLEETING);
 
 /** Staub streut vor allem nach vorn: Gegen das Licht gesehen leuchtet er, mit dem Licht im Rücken sieht man ihn kaum. */
 class DustLighting extends LightingModel {
@@ -46,10 +51,12 @@ export const dust: EffectFactory = ({ emitter, shading, amount, seed, room }) =>
   })();
   const r = positionGeometry.xy.toVarying().length(), glint = sin(seconds.mul(w.mul(3).add(0.7)).add(w.mul(90))).mul(0.5).add(0.5).pow(2).mul(0.75).add(0.35);
   material.colorNode = vec3(1);
-  // Der Staub addiert keine eigene Bewegung, es gilt die der Fläche dahinter (Mischung in pipeline.ts). Er ist langsamer als ein Bildpunkt je Bild, die
-  // Kantenglättung behält so den Verlauf der Wand, und auch den einer gehenden Figur.
-  material.mrtNode = mrt({ velocity: vec4(0) });
-  material.opacityNode = r.oneMinus().clamp(0, 1).pow(1.3).mul(gain).mul(glint.toVarying());
+  const strength = gain.mul(glint.toVarying()), seen = output.rgb.dot(vec3(0.2126, 0.7152, 0.0722)).mul(strength);
+  material.opacityNode = r.oneMinus().clamp(0, 1).pow(1.3).mul(strength);
+  // Die Bewegung (x, y) bleibt die der Fläche dahinter: addiert wird null (Mischung in pipeline.ts). In z steht die Maske, die uncovered.ts weitergibt. Ohne sie
+  // hielte die Kantenglättung den Staub für ein Stück ruhende Wand und mittelte ihn dort über 32 Bilder: Aus jedem Punkt würde ein Strich. Sie gilt für das
+  // ganze Teilchen gleich, nicht nach seinem weichen Rand, sonst bliebe vom Rand eine Spur.
+  material.mrtNode = mrt({ velocity: vec4(0, 0, fleeting(seen), 1) });
   material.alphaTest = 0.004;
   const object = new Mesh(geometry, material);
   object.frustumCulled = false;

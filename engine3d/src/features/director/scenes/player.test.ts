@@ -44,14 +44,14 @@ test("FA-E-41: hält jemand die Uhr an, steht die Szene, ein langes Bild holt si
   near(late.at, smooth.shot().at, 0.002);
 });
 
-test("FA-E-41: Schnitt in einen unfertigen Raum: Das alte Bild und seine Marken bleiben bis zum Wechsel, das erste neue Bild gehört der neuen Szene", (t) => {
+for (const how of ["schnitt", "blende"] as const) test(`FA-E-41: ${how === "schnitt" ? "Schnitt" : "Blende"} in einen unfertigen Raum: Das alte Bild und seine Marken bleiben bis zum Wechsel, das erste neue Bild gehört der neuen Szene`, (t) => {
   const ready = [HOF], ahead = point(0, [2.4, 1.5, 3.6], [2.4, 1.2, 1]);
   const game = playScenes(t, {
     ready, hof: { abfahrt: cutscene({ marks: { los: 1 }, shots: [cut(B)], look: { letterbox: [[0, 1.44]] } }) },
     stube: { ankunft: cutscene({ marks: { da: 0.5 }, shots: [cut(ahead)], look: { letterbox: [[0, 0.3]] } }) },
     cutscenes: { abfahrt: [wait(2), { type: "changeRoom", room: STUBE, spawn: "angekommen" }, run("ankunft"), wait(1)], ankunft: [wait(3)] },
   });
-  game.stage.worlds.get(HOF)!.passages[STUBE] = { how: "schnitt" };
+  game.stage.worlds.get(HOF)!.passages[STUBE] = how === "schnitt" ? { how } : { how, ms: 100 };
   game.begin(run("abfahrt"));
   game.wait(1.9);
   const old = game.shot();
@@ -59,6 +59,7 @@ test("FA-E-41: Schnitt in einen unfertigen Raum: Das alte Bild und seine Marken 
   assert.deepEqual([game.travel.active, game.runtime.state.cutscenes.length], [true, 2], "die neue Szene läuft im Kern schon");
   ready.push(STUBE);
   game.step();
+  if (how === "blende") while (game.travel.active) game.step();
   assert.deepEqual([game.stage.active.id, game.marks(), game.shot().letterbox], [STUBE, [], 0.3]);
   near(game.pose().position, ahead.position);
   game.wait(0.4);
