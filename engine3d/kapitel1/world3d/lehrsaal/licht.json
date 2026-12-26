@@ -84,7 +84,7 @@
     },
     "nacht": {
       "when": {
-        "flag": "lehrsaal.laden-3"
+        "flag": "lehrsaal.dunkel"
       },
       "drives": [
         {
