@@ -7,6 +7,7 @@ import { visible } from "../kit/hidden.ts";
 import { defineAsset } from "../kit/index.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
+import { skin } from "./haut.ts";
 import { LEVEL, paddle, pot, sign, tripod } from "./pot.ts";
 
 const glow = <T extends Object3D>(o: T, value: number): T => { o.userData.glow = value; return o; };
@@ -49,15 +50,20 @@ function brew(kit: Kit): Object3D {
   pool.userData.painted = true;
   return kit.pivot("kesselinhalt", [0, 0, 0], glow(kit.mesh(pool, "leuchten-wasser", { castShadow: false }), 0.2));
 }
+/** Was man vom Sud sieht. Liegt fest knapp über der Flüssigkeit, der Füllstand ändert sich im Spiel nie. */
+function surface(kit: Kit): Object3D[] {
+  const { brew: blue, streaks } = skin(kit);
+  return [kit.pivot("kesselhaut", [0, 0, 0], glow(kit.mesh(blue, "leuchten-wasser", { castShadow: false }), 0.25)), kit.pivot("kesselschlieren", [0, 0, 0], glow(kit.mesh(streaks, "leuchten-eis", { castShadow: false }), 0.2))];
+}
 const emit = (kit: Kit, name: string, at: V3) => kit.marker("emit", name, at, [0, 1, 0]);
 
 export default defineAsset({
   id: "kessel-dreibein",
-  budget: { triangles: 31000, size: [0.93, 1.33, 0.94], tolerance: 0.06 },
+  budget: { triangles: 39000, size: [0.93, 1.33, 0.94], tolerance: 0.06 },
   build(kit) {
     kit.ambient({ distance: 0.24, growth: 0.04, ground: true, wall: false });
     return kit.group(
-      ...pot(kit), kit.mesh(kit.merge(tripod(kit)), "gusseisen"), kit.mesh(paddle(kit), "holz"), ...hearth(kit), brew(kit), fringe(kit), ...BUBBLES.map((b, i) => bubble(kit, b, i)),
+      ...pot(kit), kit.mesh(kit.merge(tripod(kit)), "gusseisen"), kit.mesh(paddle(kit), "holz"), ...hearth(kit), brew(kit), ...surface(kit), fringe(kit), ...BUBBLES.map((b, i) => bubble(kit, b, i)),
       kit.part("schild-nicht", ...sign(kit, "schild-nicht", ["NICHT", "ANFASSEN"], -4)), kit.part("schild-schon", ...sign(kit, "schild-schon", ["HEUTE", "SCHON"], 5)), emit(kit, "kessel-feuer-2", [-0.09, 0.13, -0.05]),
       emit(kit, "kessel-feuer", [0.05, 0.15, 0.09]), emit(kit, "kessel-dampf", [0, LEVEL + 0.02, 0]),
       kit.hotspot("hotspot-kessel", kit.merge(kit.place(kit.bevelBox(0.8, 0.6, 0.8, { bevel: 0 }), { at: [0, 0.73, 0] }), kit.place(kit.bevelBox(0.7, 0.4, 0.7, { bevel: 0 }), { at: [0, 0.22, 0] }))),

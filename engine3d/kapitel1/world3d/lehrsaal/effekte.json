@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "liquids": {
-    "kessel": { "node": "pivot:kesselinhalt", "shape": "schnitt", "fill": 0.955, "second": "leuchten-eis", "slosh": { "hz": 0.7, "damping": 0.2, "max": 4 } },
+    "kessel": { "node": "pivot:kesselinhalt", "shape": "schnitt", "fill": 0.95, "second": "leuchten-eis", "slosh": { "hz": 0.7, "damping": 0.2, "max": 4 } },
     "klaerwasser": { "node": "pivot:klaerwasser-trank", "shape": "schnitt", "fill": 0.5, "slosh": { "hz": 1.7, "damping": 0.09, "max": 17 } },
     "bindeleim": { "node": "pivot:bindeleim-trank", "shape": "schnitt", "fill": 0.46, "slosh": { "hz": 1.1, "damping": 0.38, "max": 9 } }
   },

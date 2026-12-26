@@ -6,7 +6,8 @@ Alles, woran im Lehrsaal gearbeitet wird. Verdrahtet in `kapitel1/world3d/lehrsa
 
 Neben dem Ofen das zweite Licht im Saal: unten Glut und zwei Flammen, oben der blaue Sud.
 
-- **Sud:** `pivot:kesselinhalt` ist das ganze Innere, die Höhe sagt `fill` (0,955 steht 5 cm unter dem Rand). Ändert sie sich, stimmt `LEVEL` in `pot.ts` nicht mehr, der Test meldet es. Violette Schlieren kommen aus `mix` und `stir`.
+- **Sud:** Man sieht eine feste Haut (`haut.ts`, `pivot:kesselhaut` und `pivot:kesselschlieren`), 4 mm darunter liegt die Flüssigkeit `pivot:kesselinhalt`. Deren Höhe sagt `fill` (0,95). Ändert sie sich, stimmt `LEVEL` in `pot.ts` nicht mehr, der Test meldet es. Soll der Füllstand im Spiel wechseln, muss die Haut mit.
+- **Warum eine Haut:** Als ebener Spiegel wurde der Sud in der Standardkamera weiß, denn die Sonne steht tief hinter dem Kessel, und Leuchtendes nimmt keinen Schatten an. Die Normalen der Haut kippen um 36° von der Sonne weg. Wer Sonne oder Kessel dreht, passt `away` an. Der Test prüft jede Kamera, die den Kessel im Bild hat.
 - **Boden:** Innen endet der Guss bei 0,93 m knapp unter dem Sud. Wer den Sud absenkt, braucht das Innere wieder.
 - **Blasen:** `pivot:kesselblase-1` bis `-4` steigen im Takt der `phase` `kessel-brodeln`: „Blubb, blubb, Pause“, vier Sekunden, wie in `raetsel-r03-ruehren`. Wer den Takt ändert, ändert den Text mit.
 - **Schild:** `part:schild-nicht` („Nicht anfassen“) und `part:schild-schon` („Heute schon“, solange das Projekt läuft).
