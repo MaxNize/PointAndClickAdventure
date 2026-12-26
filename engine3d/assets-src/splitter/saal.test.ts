@@ -11,5 +11,9 @@ test("FA-E-33: Der Splitter erscheint erst mit seinem Zustand, sein Licht geht m
   assert.deepEqual([splitter.asset, splitter.held, splitter.stowed], ["splitter", { flag: "splitter.gereicht" }, { flag: "tag.abend" }]);
   assert.deepEqual(signals.splitterschein.when, { all: [splitter.held, { not: splitter.stowed }] }, "sein Licht brennt genau, solange man ihn sieht");
   assert.ok(lights.splitterschein.carried === "splitter" && drives.some((d) => d.light === "splitterschein"));
-  for (const id of ["klaerwasser", "bindeleim"]) { const glow = drives.find((d) => d.node === `pivot:${id}-trank`)!; assert.ok(glow.on! < glow.off!, id); }
+  // Ihr gewöhnliches Leuchten gehört einem eigenen Signal, das in dieser Zeit ruht.
+  for (const id of ["klaerwasser", "bindeleim"]) {
+    const node = `pivot:${id}-trank`, dim = drives.find((d) => d.node === node)!, usual = signals[`${id}-leuchtet`], full = (usual.drives as Drive[]).find((d) => d.node === node)!;
+    assert.ok(dim.on! < full.on! && JSON.stringify(usual.when).includes(JSON.stringify({ not: splitter.held })), id);
+  }
 });
