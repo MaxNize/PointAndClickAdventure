@@ -13,6 +13,7 @@ import { planFigure } from "../kit/import/figure.ts";
 import { occlusion } from "../kit/import/occlusion.ts";
 import { withUv } from "../kit/import/uv.ts";
 import { PLAN } from "./density.ts";
+import { hanging } from "./hang.ts";
 import { freshParts } from "./parts.ts";
 
 const ID = "unbekannte-person", /** Das Teil, das später die Farbe dessen trägt, für den die Silhouette steht (anpassung.json) */ SIGN = "material";
@@ -30,7 +31,7 @@ const NETS: readonly Look[] = [
 const KEPT: Readonly<Record<string, string>> = { gesicht: "haut-unbekannt" };
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
-const plan = await planFigure(delivery, changes), source = plan.source, parts = freshParts(source);
+const plan = await planFigure(delivery, changes), source = plan.source, parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = hanging(source);
 parts.set("haut", withUv(parts.get("haut")!, "cloth"));
 const kept: Look[] = plan.nets.map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n) && !NETS.some((own) => own.parts.includes(n))) })).filter((net) => net.parts.length);
 if (!kept.some((net) => net.name === SIGN)) throw new Error(`figure.part-unknown: Das Netz „${SIGN}“ fehlt. Es bekommt später die Farbe der Person`);
@@ -50,7 +51,7 @@ const stranger = (detail: Detail) => defineAsset({
     const figure = bindFigure(kit, source, [...kept, ...NETS].map(make));
     figure.traverse((o) => { const stoff = NETS.find((n) => n.name === o.name)?.stoff ?? KEPT[o.name]; if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, source.bones, (delivery.figure.height as number) + 0.08);
-    clips = source.clips;
+    clips = moved;
     return figure;
   },
   clips: () => clips,

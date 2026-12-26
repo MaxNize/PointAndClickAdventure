@@ -97,9 +97,9 @@ function panel(net: Net, cols: number, at: Surface, { left = false, right = fals
     return p.addScaledVector(facing(at, u.at, v.at), -THICK * deep);
   });
 }
-/** Futter unterhalb der Hüfte, weiter oben sieht niemand hinein. Hinter den Rändern hängt es freier, sonst träte es in den Tälern der Falten nach außen. */
-function lined(net: Net, cols: number, at: Surface): void {
-  net.grid(cols, 26, (u, w) => { const v = mix(0.44, 0.985, w), near = Math.min(u, 1 - u, (1 - w) * 2); return at(u, v).addScaledVector(facing(at, u, v), -THICK - 0.0012 - 0.0045 * smooth(0, 0.1, near)); }, { flip: true });
+/** Futter unterhalb der Hüfte, weiter oben sieht niemand hinein. Hinter den Rändern hängt es freier, sonst träte es in den Tälern der Falten nach außen. An der Seitennaht greifen die Bahnen `first` bis `last` übereinander, sonst schiene beim Schritt Licht hindurch. */
+function lined(net: Net, cols: number, at: Surface, [first, last]: readonly [number, number]): void {
+  net.grid(cols, 26, (a, w) => { const u = mix(first, last, a), v = mix(0.44, 0.985, w), near = Math.max(0, Math.min(u, 1 - u, (1 - w) * 2)); return at(u, v).addScaledVector(facing(at, u, v), -THICK - 0.0012 - 0.0045 * smooth(0, 0.1, near)); }, { flip: true });
 }
 
 /** Boden zwischen Kragen und Hals, sonst sähe man von oben neben dem Hals durch die Figur hindurch */
@@ -109,7 +109,7 @@ function closed(net: Net): void {
 
 export function buildCoat({ cloth, lining, start }: Sewing): void {
   const right = frontAt("over"), left = mirrored(frontAt("under"));
-  start("right"); panel(cloth, FRONT, right, { left: true }); lined(lining, 22, right);
-  start("left"); panel(cloth, FRONT, left, { right: true }); lined(lining, 22, left);
-  start("back"); panel(cloth, BACK, backAt, {}); lined(lining, 40, backAt); closed(lining);
+  start("right"); panel(cloth, FRONT, right, { left: true }); lined(lining, 22, right, [0, 1.03]);
+  start("left"); panel(cloth, FRONT, left, { right: true }); lined(lining, 22, left, [-0.03, 1]);
+  start("back"); panel(cloth, BACK, backAt, {}); lined(lining, 40, backAt, [-0.015, 1.015]); closed(lining);
 }
