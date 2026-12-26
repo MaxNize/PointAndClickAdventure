@@ -1,5 +1,7 @@
 export const RAYS: number;
 export const DRAFT_RAYS: number;
+/** Dateien eines Raums, die nicht in den Schlüssel eingehen */
+export const SILENT: readonly string[];
 /** `world`: Ordner der 3D-Daten des Spiels, Vorgabe `world3d` */
 export type LightKeyOptions = { root?: string; rays?: number; world?: string };
 export function lightKey(room: string, options?: LightKeyOptions): string;

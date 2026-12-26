@@ -1,6 +1,11 @@
 import type { Issue } from "../../src/world/issues.ts";
 
 export function duplicateKeys(text: string): Array<{ path: string; line: number }>;
-/** `world`: Ordner des Spiels ab `root` oder voller Pfad, Vorgabe `world3d`. Die Schlüssel beginnen immer mit `world3d/`. */
-export function readWorld(root: string, options?: { world?: string }): { files: Record<string, unknown>; issues: Issue[] };
+/** `world`: Ordner des Spiels ab `root` oder voller Pfad, Vorgabe `world3d`. Die Schlüssel beginnen immer mit `world3d/`. `over`: Grundspiel einer Schicht. */
+export function readWorld(root: string, options?: { world?: string; over?: string }): {
+  files: Record<string, unknown>; issues: Issue[];
+  /** Räume mit eigener `base.json`, ohne die des Grundspiels */ own: ReadonlySet<string>;
+  /** Raum des Grundspiels → Assets, die eine Beigabe hineinstellt */ extras: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Dateien aus dem Ordner des Spiels allein, ohne Vorrat und Grundspiel */ ownFiles: Record<string, unknown>;
+};
 export function readAssetNodes(root: string): { nodes: Map<string, string[]>; clips: Map<string, string[]>; materials: Map<string, string[]>; issues: Issue[] };

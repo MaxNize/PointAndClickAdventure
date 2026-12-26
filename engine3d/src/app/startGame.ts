@@ -25,7 +25,7 @@ import { createWarmup } from "../world/warmup.ts";
 import { warmPass } from "../world/warmPass.ts";
 import { visibleMeshes } from "../ui/hover/parts.ts";
 import { warmUp } from "../ui/warmUp.ts";
-import { createAfterBook } from "./afterBook.ts"; import { watchCanvasSize } from "./canvasSize.ts";
+import { createAfterBook } from "./afterBook.ts"; import { setBeginning } from "./beginning.ts"; import { watchCanvasSize } from "./canvasSize.ts";
 import type { GameContent } from "./content.ts";
 import { keepDisplay } from "./displayStore.ts";
 import { keepPlayerDressed } from "./dressPlayer.ts";
@@ -52,7 +52,7 @@ export type { Game } from "./game.ts";
 /** Nach einer Pause des Browsers (Tab im Hintergrund) rechnet die Darstellung höchstens so viel nach. Der Kern bekommt bis zu 10 s (runtimeHost.ts). */
 const MAX_STEP = 0.1;
 
-export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, figures: specs, nightLook, looks, drawings }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
+export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, figures: specs, nightLook, looks, layer, drawings }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
   const { game } = content;
   if (!game) throw new Error("content.game-missing: game.json fehlt");
   const startRoom = options.room ?? game.startRoom;
@@ -60,8 +60,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const spawn = startRoom === game.startRoom ? game.startSpawn : Object.keys(content.rooms.get(startRoom)!.def.spawns)[0]!;
   const host = createRuntimeHost(createRuntime(variants.get(player.value)!, { room: startRoom, spawn }));
   const { runtime } = host;
-  for (const f of options.flags) runtime.setFlag(f);
-  for (const item of options.items) runtime.runEffects([{ type: "addItem", item }]);
+  setBeginning(runtime, options, layer);
 
   const area = watchCanvasSize(canvas);
   onProgress(0.1, "Die Lampen werden angezündet");

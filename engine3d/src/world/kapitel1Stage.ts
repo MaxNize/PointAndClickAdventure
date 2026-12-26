@@ -21,7 +21,8 @@ import { METERS_PER_UNIT as U } from "./roomFrame.ts";
 import { createStage } from "./stage.ts";
 import { applyFov, arrivalGoal, goalAt, type CameraGoal } from "./viewCamera.ts";
 
-export const { content, files, errors, worlds, issues } = loadGame(GAMES.kapitel1!);
+/** `worlds` enthält auch die Räume des Prologs, `own` nur die des Kapitels (docs/vertrag/schicht.md). */
+export const { content, files, errors, worlds, issues, own, layer } = loadGame(GAMES.kapitel1!);
 const TALL = 1.65;
 const SCREEN = { left: 0, top: 0, width: 1920, height: 1080 }, LOOK = { rim: 1, crease: 1 };
 const NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
@@ -39,8 +40,9 @@ export function play(t: { after(fn: () => void): void }) {
   const stage = createStage({ scene: new Scene(), content, worlds, assets, onHit: () => undefined });
   const actors = createActors({ host, stage, events: createEventBus<SceneEvents>(), assets, players: [player], figures: new Map(), nightLook: NIGHT, camera });
   const pick = createPick({ camera, rect: () => SCREEN, room: () => ({ frame: stage.active.frame, height: stage.active.world.frame.height }), actors: actors.targets, hotspots: () => stage.active.targets });
+  /** Raum im Kapitel, das Flag der Schicht ist immer gesetzt */
   const enter = (id: string, flags: readonly string[] = LIGHT) => {
-    runtime.state.flags.clear(); for (const f of flags) runtime.setFlag(f);
+    runtime.state.flags.clear(); for (const f of [layer!.since, ...flags]) runtime.setFlag(f);
     runtime.state.room = id; stage.setActive(id); stage.show([id]); stage.sync(runtime.state, { snap: true }); actors.reset(id, { player: true }); actors.refresh();
   };
   /** Alles Sichtbare, das den Blick aufhält. Ohne die Spielfigur, Klickkörper und Beschriftungen */

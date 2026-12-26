@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "woche-2-ende",
   "steps": [
+    { "type": "setFlag", "flag": "tag.abend" },
     { "type": "walkTo", "x": 885, "y": 230 },
     { "type": "face", "facing": "back" },
     { "type": "wait", "ms": 900 },

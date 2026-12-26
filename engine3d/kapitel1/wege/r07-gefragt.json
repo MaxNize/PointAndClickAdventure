@@ -3,7 +3,7 @@
   "from": {
     "room": "festsaal",
     "player": { "x": 2720, "y": 230, "facing": "front" },
-    "flags": ["lehrgang.betreten", "rezeptbuch.erhalten", "festsaal.betreten", "iuvare.vorgestellt", "zeit.s1w6"],
+    "flags": ["kapitel1.begonnen", "lehrgang.betreten", "rezeptbuch.erhalten", "festsaal.betreten", "iuvare.vorgestellt", "zeit.s1w6"],
     "inventory": [{ "item": "splitter", "count": 1 }]
   },
   "steps": [
@@ -32,7 +32,7 @@
   "expect": {
     "flags": ["k1.r07.begonnen", "k1.r07.klar", "k1.r07.geloest", "zeit.s1w19", "rettung.salus", "salus.vorgestellt", "patiens.vorgestellt"],
     "items": ["heilkraut"],
-    "ended": true,
+    "ended": false,
     "without": [
       "brief-kranke-mutter",
       "k1.r07.gelesen",

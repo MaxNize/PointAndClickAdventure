@@ -56,6 +56,11 @@
     { "do": "choose", "option": "stopp" },
     { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "choose", "option": "bruder" },
+    { "do": "choose", "option": "bisschen" },
+    { "do": "choose", "option": "trotzdem" },
     { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
     { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "exit", "target": "hotspot-tuer-bibliothek" },
@@ -101,6 +106,18 @@
     { "do": "choose", "option": "geben" },
     { "do": "interact", "target": "patiens-charta-schueler-ohne-post", "verb": "talk" },
     { "do": "choose", "option": "schreiben" },
-    { "do": "exit", "target": "hotspot-treppe-hinab" }
+    { "do": "exit", "target": "hotspot-treppe-hinab" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "choose", "option": "suppe" },
+    { "do": "choose", "option": "gut" },
+    { "do": "choose", "option": "versprochen" },
+    { "do": "interact", "target": "hotspot-inschrift", "verb": "look" },
+    { "do": "interact", "target": "domus-lignum-hausmeister", "verb": "talk" },
+    { "do": "choose", "option": "abgeholt" },
+    { "do": "interact", "target": "cura-lana-adoptivmutter", "verb": "talk" },
+    { "do": "choose", "option": "vermisst" },
+    { "do": "interact", "target": "hotspot-tor", "verb": "use" }
   ]
 }

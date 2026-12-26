@@ -1,5 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "woche-2-tag",
-  "steps": [{ "type": "wait", "ms": 4200 }]
+  "steps": [
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "wait", "ms": 4200 }
+  ]
 }

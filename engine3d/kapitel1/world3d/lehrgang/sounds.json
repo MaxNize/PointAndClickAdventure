@@ -10,7 +10,8 @@
         "not": {
           "any": [
             { "all": [{ "flag": "plus.vorgestellt" }, { "not": { "flag": "k1.r09.geloest" } }] },
-            { "flag": "zeit.s1w19" }
+            { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20-morgen" }
           ]
         }
       },
@@ -20,7 +21,8 @@
       "when": {
         "any": [
           { "all": [{ "flag": "plus.vorgestellt" }, { "not": { "flag": "k1.r09.geloest" } }] },
-          { "flag": "zeit.s1w19" }
+          { "flag": "zeit.s1w19" },
+          { "flag": "zeit.s1w20-morgen" }
         ]
       },
       "drives": [{ "do": "sound", "sound": "raumton-leise" }]
@@ -32,6 +34,8 @@
             { "all": [{ "flag": "plus.vorgestellt" }, { "not": { "flag": "k1.r09.geloest" } }] },
             { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
             { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20" },
+            { "flag": "zeit.s1w20-morgen" },
             { "flag": "zeit.s2w1" },
             { "flag": "zeit.s2w14" },
             { "flag": "k1.r03.still" }
@@ -45,7 +49,9 @@
       "drives": [{ "do": "sound", "sound": "fenster-wind-fern" }]
     },
     "klang-abend": {
-      "when": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
+      "when": {
+        "any": [{ "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] }, { "flag": "zeit.s1w20" }]
+      },
       "drives": [
         { "do": "sound", "sound": "fenster-abendwind" },
         { "do": "sound", "sound": "haus-knackt" },
@@ -53,7 +59,7 @@
       ]
     },
     "klang-winter": {
-      "when": { "flag": "zeit.s1w19" },
+      "when": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20-morgen" }] },
       "drives": [{ "do": "sound", "sound": "fenster-schnee" }, { "do": "sound", "sound": "schnee-rutscht" }]
     },
     "klang-fruehling": {
@@ -85,6 +91,8 @@
               ]
             },
             { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20" },
+            { "flag": "zeit.s1w20-morgen" },
             { "flag": "zeit.s2w14" }
           ]
         }
@@ -117,6 +125,8 @@
             { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] },
             { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
             { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20" },
+            { "flag": "zeit.s1w20-morgen" },
             { "flag": "zeit.s2w14" },
             {
               "all": [

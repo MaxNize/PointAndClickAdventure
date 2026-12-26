@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "semester1-ende",
+  "steps": [
+    {
+      "type": "setFlag",
+      "flag": "tore.koffer"
+    },
+    {
+      "type": "walkTo",
+      "x": 1400,
+      "y": 260
+    },
+    {
+      "type": "face",
+      "facing": "back"
+    },
+    {
+      "type": "setFlag",
+      "flag": "tore.geht"
+    },
+    {
+      "type": "wait",
+      "ms": 7900
+    },
+    {
+      "type": "setFlag",
+      "flag": "tore.fort"
+    },
+    {
+      "type": "clearFlag",
+      "flag": "tore.offen"
+    },
+    {
+      "type": "wait",
+      "ms": 8000
+    },
+    {
+      "type": "clearFlag",
+      "flag": "zeit.s1w20-morgen"
+    },
+    {
+      "type": "setFlag",
+      "flag": "zeit.s2w1"
+    },
+    {
+      "type": "wait",
+      "ms": 5200
+    },
+    {
+      "type": "endGame"
+    }
+  ]
+}

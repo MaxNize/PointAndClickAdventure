@@ -4,6 +4,7 @@
     "room": "lehrsaal",
     "player": { "x": 1760, "y": 430, "facing": "right" },
     "flags": [
+      "kapitel1.begonnen",
       "audacia.vorgestellt",
       "fides.vorgestellt",
       "iuvare.vorgestellt",
@@ -29,14 +30,12 @@
     { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "interact", "target": "hotspot-guttas-tuer", "verb": "open" },
     { "do": "interact", "target": "hotspot-aushang", "verb": "look" },
-    { "do": "exit", "target": "hotspot-treppe" },
-    { "do": "exit", "target": "hotspot-treppe" },
-    { "do": "exit", "target": "hotspot-tuer-lehrsaal" }
+    { "do": "exit", "target": "hotspot-treppe" }
   ],
   "expect": {
-    "flags": ["ordo.gesehen", "zeit.s1w4", "k1.w4.leihzettel", "memoria.vorgestellt"],
-    "without": ["zeit.s1w2", "gutta.tuer-offen", "k1.w2.gast"],
-    "items": ["leihzettel", "splitter"],
+    "flags": ["ordo.gesehen", "zeit.s1w2", "tag.abend"],
+    "without": ["zeit.s1w4", "gutta.tuer-offen", "k1.w2.gast"],
+    "items": ["splitter"],
     "ended": false
   }
 }

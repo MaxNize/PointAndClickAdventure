@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "regina-gebet",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Ich überlege schon die ganze Woche, wie ich dich das frage. Was würde er tun …"
+        }
+      ],
+      "options": [{ "id": "bruder", "text": "Dein Bruder?", "next": "frage" }]
+    },
+    "frage": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Er würde einfach fragen." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Hast du beim Gebet nicht gefroren? Alle frieren." }
+      ],
+      "options": [
+        { "id": "bisschen", "text": "Doch. Ein bisschen.", "next": "bisschen" },
+        { "id": "nein", "text": "Nein. Hätte ich sollen?", "next": "nein" },
+        { "id": "warm", "text": "Mir war warm.", "next": "warm" }
+      ]
+    },
+    "bisschen": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Du hattest nicht einmal Atem vor dem Mund. Ich schon. Eine ganze Wolke."
+        },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Nächstes Mal stelle ich mich neben dich." }
+      ],
+      "options": [{ "id": "trotzdem", "text": "Und wenn du trotzdem frierst?", "next": "ende" }]
+    },
+    "nein": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Ich weiß nicht. Mein Bruder friert auch. Und der kann alles."
+        },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Nächstes Mal stelle ich mich neben dich." }
+      ],
+      "options": [{ "id": "trotzdem", "text": "Und wenn du trotzdem frierst?", "next": "ende" }]
+    },
+    "warm": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Warm? Ich habe eine Stunde gebraucht, bis ich meine Zehen wiederhatte."
+        },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Nächstes Mal stelle ich mich neben dich." }
+      ],
+      "options": [{ "id": "trotzdem", "text": "Und wenn du trotzdem frierst?", "next": "ende" }]
+    },
+    "ende": {
+      "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Dann friere ich neben dir. Gute Nacht, Vita." }]
+    }
+  }
+}
