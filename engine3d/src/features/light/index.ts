@@ -50,7 +50,7 @@ export { mainLight, mainLightRooms } from "./mainLight.ts";
 
 const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked, held }) => {
   settleShaders(renderer);
-  /** Geltende Farbwelt. Schon hier gefragt: So steht nach dem Laden der erste Raum gleich richtig. */
+  /** Geltende Farbwelt. Schon hier gefragt: So steht nach dem Laden der erste Raum gleich richtig, auch wenn ein Kapitel seine Flags erst beim Start setzt (`opening`). */
   const palette = createPaletteSwitch(litPalettes(), litRooms(), () => host.runtime.state);
   palette.update();
   /** Werte der Räume, die stehen, samt Lampen an Knoten ihrer GLB. `joint`: Wer sich mit einer anderen Lampe die Öffnung teilt (`with`), scheint auch auf Figuren: in der Rotunde nachts der Mond. */

@@ -34,5 +34,5 @@ Schritt `room3d`, Regeln in [farbwelten.md](farbwelten.md#regeln).
 | `palette.home-missing` | Lampe mit `role`, oder der Raum schaltet ein Teil mit gemalten Fassungen, aber `look.palette` fehlt |
 | `palette.layer-mixed` | Gebackene Lampen einer Schicht haben verschiedene Rollen, oder nur ein Teil hat eine |
 | `palette.mood-tint` | Der Raum hat eine Farbwelt und benutzt eine Stimmung, die das ganze Bild tönt |
-| `palette.node-missing` | Einem Teil fehlt die gemalte Fassung für eine Farbwelt aus den Regeln, der Raum schaltet das Teil nicht mit `show`, oder keine Regel gilt ohne `when` |
+| `palette.node-missing` | Einem Teil fehlt die gemalte Fassung für eine Farbwelt aus den Regeln, der Raum schaltet das Teil nicht mit `show`, oder keine Regel gilt ohne `when`. Zu sehen ist dann die erste gemalte Fassung |
 | `palette.coarse` | Ein Farbanteil wächst gegen die gebackene Farbe auf mehr als das 4-Fache, es drohen Streifen (Hinweis) |
