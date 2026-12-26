@@ -18,9 +18,10 @@
           "speaker": "audacia-ferrum-neue-freundin",
           "text": "Sein Zimmer ist gleich da hinten. Ich würde ja nachsehen, aber da steht bestimmt etwas zum Anfassen."
         },
-        { "speaker": "player", "text": "Ich gehe." }
+        { "speaker": "player", "text": "Ich gehe." },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Honor Plumbum. Falls er fragt, wer pünktlich war." }
       ],
-      "effects": [{ "type": "setFlag", "flag": "k1.r01.geschickt" }]
+      "effects": [{ "type": "setFlag", "flag": "honor.vorgestellt" }, { "type": "setFlag", "flag": "k1.r01.geschickt" }]
     }
   }
 }

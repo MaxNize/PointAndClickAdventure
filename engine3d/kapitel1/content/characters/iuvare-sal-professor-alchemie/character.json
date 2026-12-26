@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "iuvare-sal-professor-alchemie",
   "name": "Iuvare Sal",
+  "unknown": { "name": "Salz", "until": { "flag": "iuvare.vorgestellt" } },
   "height": 326,
   "speed": 189,
   "textColor": "#ffcf6b",

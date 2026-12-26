@@ -106,6 +106,7 @@ Das Spiel lädt immer genau eine: in der Voreinstellung Ultra die feine, sonst d
 - Alle Figuren sind im Spiel **dunkel**, fast schwarz mit leuchtenden Augen.
 - Je besser man eine Figur kennt, desto mehr sieht man: `fremd`, `angesprochen`, `bekannt`. `met` und `known` nennen die Flags dafür. Die Figur zeigt dann mehr Zeichnung und ihre Seelenfarbe, aber keine volle Farbe.
 - Ohne `met` und `known` gilt sie sofort als bekannt. Die Spielfigur ist es immer.
+- Hat die Figur einen Ersatznamen (`unknown` in `character.json`, FA-E-48), steht in `known` dieselbe Bedingung wie in `unknown.until`. Das prüft ein Test über alle Spiele.
 - Das Flag muss fallen, **bevor** sie spricht. Sonst sieht niemand den Wandel.
 - `soul` ist eine Leuchtfarbe aus der [Liste](material.md#leuchtfarben) oder eine eigene Farbe als `#rrggbb`.
 
