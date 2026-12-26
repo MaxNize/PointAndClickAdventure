@@ -2,6 +2,8 @@
 declare const __CONTENT_DIR__: string;
 /** Ordner der 3D-Daten des Spiels, ebenso. Gelesen in world/worldFiles.ts. */
 declare const __WORLD_DIR__: string;
+/** Nur bei einer Schicht (docs/vertrag/schicht.md): Ordner des Grundspiels und Text von schicht.json, ohne `text` fehlt die Datei */
+declare const __LAYER__: { readonly content: string; readonly world: string; readonly text?: string } | null;
 /** Das gewählte Spiel aus tools/lib/games.mjs */
 declare const __GAME__: { readonly id: string; readonly title: string };
 

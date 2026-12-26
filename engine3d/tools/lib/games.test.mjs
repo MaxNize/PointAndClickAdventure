@@ -63,6 +63,14 @@ test("FA-E-39: npm run spiel startet Vite mit dem Spiel und reicht Schalter weit
   assert.ok(fs.existsSync(args[0]));
 });
 
+test("FA-E-52: Zu fremdem Inhalt gehört auch das Grundspiel einer Schicht nicht", () => {
+  const { over, extras, blocks, ...data } = gameNamed("kapitel1");
+  assert.deepEqual([over, gameOf({ GAME: "kapitel1" }).over, gameOf({ GAME: "kapitel1" }).extras], ["hauptspiel", "hauptspiel", extras]);
+  assert.deepEqual(gameOf({ GAME: "kapitel1", CONTENT_DIR: "probe/content" }), { ...data, content: "probe/content" });
+  assert.deepEqual(gameOf({ GAME: "kapitel1", WORLD_DIR: "probe/world3d" }), { ...data, world: "probe/world3d" });
+  assert.ok(blocks);
+});
+
 test("FA-E-52: Eine Schicht liegt nur über einem ganzen Spiel, das es gibt", () => {
   const games = { unten: { title: "Unten" }, mitte: { over: "unten" }, oben: { over: "mitte" } };
   assert.deepEqual([baseOf(games.unten, games), baseOf(games.mitte, games)], [undefined, { id: "unten", title: "Unten" }]);

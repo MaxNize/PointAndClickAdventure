@@ -3,6 +3,7 @@ export type Game = GameDirs & { id: string; title: string; /** Datei mit dem eig
 export const GAMES: Record<"demo" | "hauptspiel" | "kapitel1", Omit<Game, "id">>;
 export function gameNamed(id: string): Game;
 export function baseOf(game: { over?: string }, games?: Record<string, Omit<Game, "id">>): Game | undefined;
+export function layerText(game: GameDirs, root: string): string | undefined;
 export function gameOf(env: Record<string, string | undefined>): Game;
 export function gameDirs(root: string): Game[];
 export function roomClashes(games: Iterable<[string, Iterable<string>]>): string[];

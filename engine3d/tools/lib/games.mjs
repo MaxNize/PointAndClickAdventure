@@ -7,7 +7,7 @@ import path from "node:path";
 export const GAMES = {
   demo: { content: "content3d", world: "world3d", title: "Das Kabinett der Kunststücke", extras: "src/demo/index.ts" },
   hauptspiel: { content: "hauptspiel/content", world: "hauptspiel/world3d", title: "Prolog", extras: "src/hauptspiel/index.ts", blocks: "src/hauptspiel/blocks.ts" },
-  kapitel1: { content: "kapitel1/content", world: "kapitel1/world3d", title: "Kapitel 1", draft: true },
+  kapitel1: { content: "kapitel1/content", world: "kapitel1/world3d", title: "Kapitel 1", over: "hauptspiel", extras: "src/kapitel1/index.ts", blocks: "src/hauptspiel/blocks.ts", draft: true },
 };
 
 export function gameNamed(id) {
@@ -20,6 +20,12 @@ export function baseOf({ over }, games = GAMES) {
   if (over === undefined) return undefined;
   if (games[over]?.over !== undefined) throw new Error(`game.layer-nested: „${over}“ ist selbst eine Schicht über „${games[over].over}“. Eine Schicht liegt nur über einem ganzen Spiel`);
   return games === GAMES ? gameNamed(over) : { id: over, ...games[over] };
+}
+
+/** Text von `schicht.json` neben dem Ordner `content` einer Schicht, `undefined`, wenn die Datei fehlt */
+export function layerText({ content }, root) {
+  const file = path.resolve(root, content, "../schicht.json");
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : undefined;
 }
 
 /** Das Spiel aus `GAME`, Vorgabe ist die Demo. `CONTENT_DIR` und `WORLD_DIR` gehen vor, damit Tests ein eigenes Spiel laden können. Zu fremdem Inhalt passt der Code des Spiels nicht, er entfällt. Auch die Schicht (`over`) gehört nur zu den eigenen Ordnern. */

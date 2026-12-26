@@ -10,7 +10,7 @@ import { isVisible } from "@engine/core/state/conditions.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { playWay, readWays } from "../../tools/lib/ways.mjs";
 import { shotName, talksOf } from "../features/director/dialogShots.ts";
-import { badShot, blockedFloor, content, crowded, leavesPicture, play, roomOf, speakersOf, worlds } from "./kapitel1Stage.ts";
+import { badShot, blockedFloor, content, crowded, leavesPicture, own, play, roomOf, speakersOf, worlds } from "./kapitel1Stage.ts";
 import { standardGoal } from "./viewCamera.ts";
 
 const ROOM = "professorenzimmer", CRETA = "creare-creta-professor-alchemie-techniken", WIDTH = 1800;
@@ -67,7 +67,8 @@ test("FA-E-37: Im Professorenzimmer ist Vita in jedem Gespräch frei zu sehen, v
 
 test("FA-E-40: Das Zimmer steht neben dem Lehrsaal, nicht darin", () => {
   const boxOf = (id: string) => { const { position: [x, , z], rotationY = 0, outline } = worlds.get(id)!.frame, turn = (rotationY * Math.PI) / 180; return new Box3().setFromPoints(outline!.map(([a, b]) => new Vector3(a / 200, 0, b / 200).applyAxisAngle(new Vector3(0, 1, 0), turn).add(new Vector3(x, 0, z)))); };
-  const ids = [...worlds.keys()], shrunk = new Map(ids.map((id) => [id, boxOf(id).expandByScalar(-0.01)]));
+  // Ohne die Räume des Prologs: Ohne gemeinsame Tür dürfen sich Räume überlappen (docs/vertrag/wechsel.md).
+  const ids = [...own], shrunk = new Map(ids.map((id) => [id, boxOf(id).expandByScalar(-0.01)]));
   for (const b of shrunk.values()) { b.min.y = -1; b.max.y = 1; }
   assert.deepEqual(ids.flatMap((a, i) => ids.slice(i + 1).filter((b) => shrunk.get(a)!.intersectsBox(shrunk.get(b)!)).map((b) => `${a}/${b}`)), []);
 });

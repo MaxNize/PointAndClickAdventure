@@ -124,17 +124,19 @@ function joinRoom(ctx: Ctx, base: Room, json: unknown): Room {
 
 const GAME_FILE = "content/game.json", LAYER_ONLY = [GAME_FILE, "content/walkthrough.json"], ROOM = /^content\/rooms\/([^/]+)\/room\.json$/;
 
+/** Spielstand, mit dem das Grundspiel endet, dazu das Flag der Schicht */
+export const startEffects = ({ since, start }: Layer): Effect[] => [
+  ...start.flags.map((name) => ({ type: "setFlag" as const, flag: name })),
+  ...start.inventory.flatMap(({ item, count }) => Array.from({ length: count }, () => ({ type: "addItem" as const, item }))),
+  { type: "setFlag", flag: since },
+];
+
 /** Beginnt die Schicht ohne das Grundspiel, setzt ihr Startraum zuerst dessen Endstand. Kommt man daraus, geschieht nichts. */
-function withStart(files: ContentFiles, base: ContentFiles, { since, start }: Layer, errors: ContentError[]): ContentFiles {
+function withStart(files: ContentFiles, base: ContentFiles, layer: Layer, errors: ContentError[]): ContentFiles {
   const game = files[GAME_FILE], file = `content/rooms/${isRecord(game) ? String(game.startRoom) : ""}/room.json`, room = files[file];
   if (file in base) errors.push(fail("layer.invalid", GAME_FILE, "startRoom: gehört dem Grundspiel. Beginne in einem Raum der Schicht, sonst begänne sie schon, wenn man ihn im Grundspiel betritt"));
   if (file in base || !isRecord(room) || !(room.onEnter === undefined || Array.isArray(room.onEnter))) return files;
-  const effects: Effect[] = [
-    ...start.flags.map((name) => ({ type: "setFlag" as const, flag: name })),
-    ...start.inventory.flatMap(({ item, count }) => Array.from({ length: count }, () => ({ type: "addItem" as const, item }))),
-    { type: "setFlag", flag: since },
-  ];
-  return { ...files, [file]: { ...room, onEnter: [{ type: "if", cond: { not: { flag: since } }, then: effects }, ...(room.onEnter ?? [])] } };
+  return { ...files, [file]: { ...room, onEnter: [{ type: "if", cond: { not: { flag: layer.since } }, then: startEffects(layer) }, ...(room.onEnter ?? [])] } };
 }
 
 /** Beide Inhalte als einer. `game.json` und der Lösungsweg kommen von der Schicht, sonst gehört jede Datei einer Seite. */
@@ -151,4 +153,14 @@ export function joinContent(base: ContentFiles, own: ContentFiles, layer: Layer)
     }
   }
   return { files: withStart(files, base, layer, errors), errors };
+}
+
+/** Gelesene Dateien mit den Fehlern beim Lesen */
+type Read = { files: ContentFiles; errors: ContentError[] };
+/** Grundspiel und Schicht, wie Browser und Node sie gelesen haben. `text`: `schicht.json`. Ist sie ungültig, bleibt nur die Schicht, mit Fehler. */
+export function joinGame(base: Read, own: Read, text: string | undefined): Read & { layer?: Layer } {
+  const { layer, errors } = parseLayer(text);
+  if (!layer) return { files: own.files, errors: [...own.errors, ...errors] };
+  const joined = joinContent(base.files, own.files, layer);
+  return { layer, files: joined.files, errors: [...base.errors, ...own.errors, ...joined.errors] };
 }

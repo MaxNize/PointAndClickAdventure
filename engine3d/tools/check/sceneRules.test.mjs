@@ -76,6 +76,12 @@ test("FA-E-45: Der Saal zählt bei jedem Stand der Sonne, von der Prüfung bis z
   }
 });
 
+test("FA-E-52: In einer Schicht zählt kein Stand vor ihrem Flag, Räume abseits des Lösungswegs haben ihren Anfang", () => {
+  const loaded = loadGame(gameDirs(ROOT).find((g) => g.id === "kapitel1")), { since, start } = loaded.layer, states = statesOf(loaded);
+  assert.deepEqual([...states].filter(([, list]) => list.some((s) => !s.flags.includes(since))).map(([room]) => room), []);
+  assert.deepEqual(states.get("vorplatz"), [{ flags: [...start.flags, since], items: start.inventory.map((i) => i.item) }]);
+});
+
 test("FA-E-45: Ein Stand heißt nach dem, was sich gegenüber dem davor geändert hat", () => {
   const states = [{ flags: [], items: [] }, { flags: ["a", "b", "c", "d"], items: ["box"] }, { flags: ["a", "b", "c", "d", "e"], items: [] }];
   assert.deepEqual(states.map((_, i) => stateName(states, i)), ["Stand 1 (Anfang)", "Stand 2 (a, b, c und 2 weitere)", "Stand 3 (e, ohne box)"]);

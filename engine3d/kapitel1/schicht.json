@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "since": "kapitel1.begonnen",
+  "start": {
+    "flags": [
+      "korridor.abend",
+      "korridor.betreten",
+      "prolog.ende",
+      "pruefung.begonnen",
+      "pruefung.bestanden",
+      "pruefung.kupfer.geklebt",
+      "pruefung.kupfer.getrennt",
+      "pruefung.zinn.getrennt",
+      "rezeptbuch.erhalten",
+      "splitter.aufnahmepruefung",
+      "splitter.gereicht",
+      "tag.abend",
+      "vorplatz.box",
+      "vorplatz.losgegangen",
+      "vorplatz.verabschiedet",
+      "zimmer.abend",
+      "zimmer.betreten",
+      "zimmer.gutta-draussen",
+      "zimmer.lampe-aus",
+      "zimmer.regina-kennengelernt"
+    ],
+    "inventory": [
+      { "item": "bindeleim", "count": 1 },
+      { "item": "klaerwasser", "count": 1 }
+    ]
+  }
+}
