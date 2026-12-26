@@ -49,6 +49,14 @@
     { "do": "choose", "option": "langsamer" },
     { "do": "choose", "option": "andersherum" },
     { "do": "choose", "option": "stopp" },
-    { "do": "exit", "target": "hotspot-tuer-gang" }
+    { "do": "exit", "target": "hotspot-tuer-gang" },
+    { "do": "interact", "target": "hotspot-treppe", "verb": "use" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "exit", "target": "hotspot-tuer-gang" },
+    { "do": "interact", "target": "hotspot-tuer-bibliothek", "verb": "open" },
+    { "do": "choose", "option": "getragen" },
+    { "do": "choose", "option": "ihre" },
+    { "do": "choose", "option": "vater" },
+    { "do": "choose", "option": "mit" }
   ]
 }

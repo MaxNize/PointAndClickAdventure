@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-streit",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Bemerkenswerte Schuhe. Haben sie schon jemandem gehört?" },
+        { "speaker": "placere-mel-schleimer", "text": "Gehört! Haha. Gehört, sagt er." }
+      ],
+      "effects": [
+        { "type": "clearFlag", "flag": "k1.r09.fehler-1" },
+        { "type": "clearFlag", "flag": "k1.r09.fehler-2" },
+        { "type": "clearFlag", "flag": "k1.r09.fehler-3" }
+      ],
+      "options": [
+        { "id": "neu", "text": "Die sind neu.", "next": "runde-1-neu" },
+        { "id": "haesslich", "text": "Deine sind hässlicher.", "next": "runde-1-haesslich" },
+        { "id": "getragen", "text": "Ja. Jemandem, der selbst gelaufen ist. Dich hat man immer getragen.", "next": "runde-2" },
+        { "id": "ruhe", "text": "Lass sie in Ruhe!", "next": "runde-1-ruhe" }
+      ]
+    },
+    "runde-1-neu": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Dann muss ich mich entschuldigen. Neu sehen sie also so aus." },
+        { "speaker": "placere-mel-schleimer", "text": "Und gehört haben sie trotzdem jemandem! Haha." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r09.fehler-2" },
+          "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-3" }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r09.fehler-1" },
+              "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-2" }],
+              "else": [{ "type": "setFlag", "flag": "k1.r09.fehler-1" }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        { "id": "haesslich", "text": "Deine sind hässlicher.", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-1-haesslich" },
+        {
+          "id": "getragen",
+          "text": "Ja. Jemandem, der selbst gelaufen ist. Dich hat man immer getragen.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-2"
+        },
+        { "id": "ruhe", "text": "Lass sie in Ruhe!", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-1-ruhe" },
+        { "id": "nichts", "text": "…", "if": { "flag": "k1.r09.fehler-3" }, "next": "verloren" }
+      ]
+    },
+    "runde-1-haesslich": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Vom besten Schuster der Hauptstadt. Aber Geschmack ist ja kein Prüfungsfach." },
+        { "speaker": "placere-mel-schleimer", "text": "Und die da haben schon jemandem gehört! Haha." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r09.fehler-2" },
+          "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-3" }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r09.fehler-1" },
+              "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-2" }],
+              "else": [{ "type": "setFlag", "flag": "k1.r09.fehler-1" }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        { "id": "neu", "text": "Die sind neu.", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-1-neu" },
+        {
+          "id": "getragen",
+          "text": "Ja. Jemandem, der selbst gelaufen ist. Dich hat man immer getragen.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-2"
+        },
+        { "id": "ruhe", "text": "Lass sie in Ruhe!", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-1-ruhe" },
+        { "id": "nichts", "text": "…", "if": { "flag": "k1.r09.fehler-3" }, "next": "verloren" }
+      ]
+    },
+    "runde-1-ruhe": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Aber ich nehme ihr doch nichts weg. Was denn auch?" },
+        { "speaker": "placere-mel-schleimer", "text": "Nicht mal die Schuhe haben ihr zuerst gehört! Haha." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r09.fehler-2" },
+          "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-3" }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r09.fehler-1" },
+              "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-2" }],
+              "else": [{ "type": "setFlag", "flag": "k1.r09.fehler-1" }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        { "id": "neu", "text": "Die sind neu.", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-1-neu" },
+        { "id": "haesslich", "text": "Deine sind hässlicher.", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-1-haesslich" },
+        {
+          "id": "getragen",
+          "text": "Ja. Jemandem, der selbst gelaufen ist. Dich hat man immer getragen.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-2"
+        },
+        { "id": "nichts", "text": "…", "if": { "flag": "k1.r09.fehler-3" }, "next": "verloren" }
+      ]
+    },
+    "runde-2": {
+      "lines": [
+        { "speaker": "placere-mel-schleimer", "text": "Getragen! Haha. Getra…" },
+        { "speaker": "plus-argentum-schulbully", "text": "Danke, Placere." },
+        { "speaker": "plus-argentum-schulbully", "text": "Ich bewundere ihren Mut. Mit solchen Noten käme ich nicht mehr aus dem Zimmer." },
+        { "speaker": "placere-mel-schleimer", "text": "Noten! Haha. Ihre Noten!" }
+      ],
+      "options": [
+        { "id": "gar-nicht", "text": "So schlecht sind sie gar nicht.", "next": "runde-2-gar-nicht" },
+        { "id": "ihre", "text": "Ihre Noten sind schlecht. Aber es sind ihre.", "next": "runde-3" },
+        { "id": "besser", "text": "Meine sind besser als deine.", "next": "runde-2-besser" },
+        { "id": "mut", "text": "Mut könntest du auch gebrauchen.", "next": "runde-2-mut" }
+      ]
+    },
+    "runde-2-gar-nicht": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Wie lieb von dir. Genau das sagt man, wenn sie es sind." },
+        { "speaker": "placere-mel-schleimer", "text": "Ihre Noten! Haha. Ihre!" }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r09.fehler-2" },
+          "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-3" }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r09.fehler-1" },
+              "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-2" }],
+              "else": [{ "type": "setFlag", "flag": "k1.r09.fehler-1" }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "id": "ihre",
+          "text": "Ihre Noten sind schlecht. Aber es sind ihre.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-3"
+        },
+        { "id": "besser", "text": "Meine sind besser als deine.", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-2-besser" },
+        { "id": "mut", "text": "Mut könntest du auch gebrauchen.", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-2-mut" },
+        { "id": "nichts", "text": "…", "if": { "flag": "k1.r09.fehler-3" }, "next": "verloren" }
+      ]
+    },
+    "runde-2-besser": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Deine Note ist beachtlich. Für jemanden von dort, wo du herkommst." },
+        { "speaker": "placere-mel-schleimer", "text": "Es ging doch um ihre. Haha. Oder?" }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r09.fehler-2" },
+          "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-3" }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r09.fehler-1" },
+              "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-2" }],
+              "else": [{ "type": "setFlag", "flag": "k1.r09.fehler-1" }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "id": "gar-nicht",
+          "text": "So schlecht sind sie gar nicht.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-2-gar-nicht"
+        },
+        {
+          "id": "ihre",
+          "text": "Ihre Noten sind schlecht. Aber es sind ihre.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-3"
+        },
+        { "id": "mut", "text": "Mut könntest du auch gebrauchen.", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-2-mut" },
+        { "id": "nichts", "text": "…", "if": { "flag": "k1.r09.fehler-3" }, "next": "verloren" }
+      ]
+    },
+    "runde-2-mut": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Da sind wir uns einig. Nur braucht ihn eben, wer sonst nichts hat." },
+        { "speaker": "placere-mel-schleimer", "text": "Nichts als ihre Noten! Haha." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r09.fehler-2" },
+          "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-3" }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r09.fehler-1" },
+              "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-2" }],
+              "else": [{ "type": "setFlag", "flag": "k1.r09.fehler-1" }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "id": "gar-nicht",
+          "text": "So schlecht sind sie gar nicht.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-2-gar-nicht"
+        },
+        {
+          "id": "ihre",
+          "text": "Ihre Noten sind schlecht. Aber es sind ihre.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-3"
+        },
+        { "id": "besser", "text": "Meine sind besser als deine.", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-2-besser" },
+        { "id": "nichts", "text": "…", "if": { "flag": "k1.r09.fehler-3" }, "next": "verloren" }
+      ]
+    },
+    "runde-3": {
+      "lines": [
+        { "speaker": "placere-mel-schleimer", "text": "Ihre! Haha. … Wessen denn sonst?" },
+        { "speaker": "plus-argentum-schulbully", "text": "Das reicht, Placere." },
+        { "speaker": "plus-argentum-schulbully", "text": "Mein Vater sagt, man erkennt Menschen an ihrer Herkunft." },
+        { "speaker": "placere-mel-schleimer", "text": "Mein Vater! Haha. Also, seiner. Sein Vater." }
+      ],
+      "options": [
+        { "id": "irrt", "text": "Dein Vater irrt sich.", "next": "runde-3-irrt" },
+        { "id": "arm", "text": "Meine Familie ist auch nicht reich.", "next": "runde-3-arm" },
+        { "id": "geschwaetz", "text": "Und ich erkenne dich am Geschwätz.", "next": "runde-3-geschwaetz" },
+        { "id": "vater", "text": "Und woran erkennt man dich, wenn dein Vater nicht dabei ist?", "next": "gewonnen" }
+      ]
+    },
+    "runde-3-irrt": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Das richte ich ihm gern aus. Er sammelt Briefe von Leuten, die das glauben." },
+        { "speaker": "placere-mel-schleimer", "text": "Sein Vater! Haha. Immer sein Vater." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r09.fehler-2" },
+          "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-3" }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r09.fehler-1" },
+              "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-2" }],
+              "else": [{ "type": "setFlag", "flag": "k1.r09.fehler-1" }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "id": "arm",
+          "text": "Meine Familie ist auch nicht reich.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-3-arm"
+        },
+        {
+          "id": "geschwaetz",
+          "text": "Und ich erkenne dich am Geschwätz.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-3-geschwaetz"
+        },
+        {
+          "id": "vater",
+          "text": "Und woran erkennt man dich, wenn dein Vater nicht dabei ist?",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "gewonnen"
+        },
+        { "id": "nichts", "text": "…", "if": { "flag": "k1.r09.fehler-3" }, "next": "verloren" }
+      ]
+    },
+    "runde-3-arm": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Wie offen von dir. Die meisten geben sich Mühe, es zu verbergen." },
+        { "speaker": "placere-mel-schleimer", "text": "Sein Vater verbirgt nie etwas! Haha." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r09.fehler-2" },
+          "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-3" }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r09.fehler-1" },
+              "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-2" }],
+              "else": [{ "type": "setFlag", "flag": "k1.r09.fehler-1" }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        { "id": "irrt", "text": "Dein Vater irrt sich.", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-3-irrt" },
+        {
+          "id": "geschwaetz",
+          "text": "Und ich erkenne dich am Geschwätz.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-3-geschwaetz"
+        },
+        {
+          "id": "vater",
+          "text": "Und woran erkennt man dich, wenn dein Vater nicht dabei ist?",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "gewonnen"
+        },
+        { "id": "nichts", "text": "…", "if": { "flag": "k1.r09.fehler-3" }, "next": "verloren" }
+      ]
+    },
+    "runde-3-geschwaetz": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Du hörst mir also zu. Das ehrt mich." },
+        { "speaker": "placere-mel-schleimer", "text": "Er redet wie sein Vater! Haha. Genau wie sein Vater." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r09.fehler-2" },
+          "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-3" }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r09.fehler-1" },
+              "then": [{ "type": "setFlag", "flag": "k1.r09.fehler-2" }],
+              "else": [{ "type": "setFlag", "flag": "k1.r09.fehler-1" }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        { "id": "irrt", "text": "Dein Vater irrt sich.", "if": { "not": { "flag": "k1.r09.fehler-3" } }, "next": "runde-3-irrt" },
+        {
+          "id": "arm",
+          "text": "Meine Familie ist auch nicht reich.",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "runde-3-arm"
+        },
+        {
+          "id": "vater",
+          "text": "Und woran erkennt man dich, wenn dein Vater nicht dabei ist?",
+          "if": { "not": { "flag": "k1.r09.fehler-3" } },
+          "next": "gewonnen"
+        },
+        { "id": "nichts", "text": "…", "if": { "flag": "k1.r09.fehler-3" }, "next": "verloren" }
+      ]
+    },
+    "gewonnen": {
+      "lines": [
+        { "speaker": "placere-mel-schleimer", "text": "Woran! Haha. Woran erkennt man …" },
+        { "speaker": "plus-argentum-schulbully", "text": "Placere." },
+        { "speaker": "placere-mel-schleimer", "text": "Ja?" },
+        { "speaker": "plus-argentum-schulbully", "text": "Wir gehen." },
+        { "speaker": "plus-argentum-schulbully", "text": "Es war mir ein …" }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k1.r09.gewonnen" }]
+    },
+    "verloren": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Es war mir ein Vergnügen." },
+        { "speaker": "placere-mel-schleimer", "text": "Vergnügen! Haha." },
+        { "speaker": "player", "text": "Die richtige Antwort fällt mir heute Nacht ein. So lange warte ich nicht." }
+      ]
+    }
+  }
+}

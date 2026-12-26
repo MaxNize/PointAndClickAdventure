@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "leihzettel",
+  "name": "Leihzettel",
+  "description": "„G 409 / 3.“ Darunter in sehr kleiner Schrift: „Suppe ist kein Lesezeichen.“",
+  "type": "quest",
+  "maxCount": 1
+}

@@ -61,3 +61,13 @@ test("FA-E-40: Wer die Treppe herunterkommt, steht davor, und oben ist nichts zu
   assert.ok(Math.hypot(spawn.x - walkTo.x, spawn.y - walkTo.y) < 100);
   assert.ok(content.rooms.get(ROOM));
 });
+
+test("FA-E-41: Im Streit nennt Placere in jeder Runde das Wort, an dem der passende Konter ansetzt, auch nach einem Fehler", () => {
+  const { nodes } = content.dialogs.get("r09-streit")!, words = [/gehört/i, /ihre/i, /vater/i];
+  words.forEach((word, i) => {
+    const round = i === 0 ? "start" : `runde-${i + 1}`, ids = Object.keys(nodes).filter((id) => id === round || id.startsWith(`runde-${i + 1}-`));
+    assert.equal(ids.length, 4);
+    assert.equal(nodes[round]!.options!.length, 4);
+    for (const id of ids) assert.match(nodes[id]!.lines.findLast((l) => l.speaker === "placere-mel-schleimer")!.text, word, id);
+  });
+});

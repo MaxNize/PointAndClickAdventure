@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "licht-bei-gutta",
+  "steps": [
+    { "type": "face", "facing": "right" },
+    { "type": "wait", "ms": 2200 },
+    { "type": "setFlag", "flag": "gutta.tuer-offen" },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.w2.gast" },
+    { "type": "wait", "ms": 7600 },
+    { "type": "clearFlag", "flag": "k1.w2.gast" },
+    { "type": "wait", "ms": 900 },
+    { "type": "clearFlag", "flag": "gutta.tuer-offen" },
+    { "type": "wait", "ms": 1600 },
+    { "type": "say", "text": "Wer geht so spät noch zu Professor Gutta?" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Kein Gesicht. Nur ein Umriss. Und es riecht nach Siegelwachs." },
+    { "type": "setFlag", "flag": "ordo.gesehen" },
+    { "type": "wait", "ms": 400 }
+  ]
+}

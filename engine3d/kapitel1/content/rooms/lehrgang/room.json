@@ -8,7 +8,8 @@
     "start": { "x": 560, "y": 330, "facing": "left" },
     "von-lehrsaal": { "x": 760, "y": 230, "facing": "right" },
     "von-professorenzimmer": { "x": 980, "y": 200, "facing": "front" },
-    "von-treppe": { "x": 1900, "y": 250, "facing": "left" }
+    "von-treppe": { "x": 1900, "y": 250, "facing": "left" },
+    "von-bibliothek": { "x": 1520, "y": 230, "facing": "front" }
   },
   "onEnter": [
     {
@@ -22,6 +23,24 @@
         { "type": "startCutscene", "cutscene": "kapitel1-beginn" }
       ],
       "else": [
+        {
+          "type": "if",
+          "cond": { "all": [{ "flag": "zeit.s1w4" }, { "hasItem": "geschichtsbuch" }, { "not": { "flag": "k1.r09.begonnen" } }] },
+          "then": [
+            { "type": "setFlag", "flag": "k1.r09.begonnen" },
+            { "type": "startCutscene", "cutscene": "r09-beginn" },
+            { "type": "startDialog", "dialog": "r09-streit" },
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r09.gewonnen" },
+              "then": [
+                { "type": "startCutscene", "cutscene": "r09-abgang" },
+                { "type": "startDialog", "dialog": "r09-venia" },
+                { "type": "startCutscene", "cutscene": "zeit-s1w6" }
+              ]
+            }
+          ]
+        },
         {
           "type": "if",
           "cond": { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.begonnen" } }] },
@@ -44,8 +63,8 @@
         },
         {
           "type": "if",
-          "cond": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
-          "then": [{ "type": "startCutscene", "cutscene": "woche-2-ende" }]
+          "cond": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }, { "not": { "flag": "ordo.gesehen" } }] },
+          "then": [{ "type": "startCutscene", "cutscene": "woche-2-ende" }, { "type": "startCutscene", "cutscene": "licht-bei-gutta" }]
         },
         {
           "type": "if",
@@ -166,15 +185,56 @@
                                 "else": [
                                   {
                                     "type": "if",
-                                    "cond": { "flag": "zeit.s1w19" },
+                                    "cond": {
+                                      "all": [
+                                        { "flag": "zeit.s1w4" },
+                                        { "not": { "hasItem": "leihzettel" } },
+                                        { "not": { "hasItem": "geschichtsbuch" } }
+                                      ]
+                                    },
                                     "then": [
-                                      {
-                                        "type": "say",
-                                        "text": "„Semesterprüfung im Prüfungssaal, die Treppe hinauf. Die Sanduhr wartet nicht.“"
-                                      }
+                                      { "type": "say", "text": "„Geschichte der Alchemie, Memoria Pulvis, Lehrsaal. Pünktlich, seit 409.“" }
                                     ],
                                     "else": [
-                                      { "type": "say", "text": "Alte Zettel. Der neueste sucht einen Handschuh. Links, Wolle, vermisst." }
+                                      {
+                                        "type": "if",
+                                        "cond": { "all": [{ "flag": "zeit.s1w4" }, { "not": { "hasItem": "geschichtsbuch" } }] },
+                                        "then": [{ "type": "say", "text": "„Bibliothek: Ausleihe nur mit Leihzettel. Ruhe auch ohne.“" }],
+                                        "else": [
+                                          {
+                                            "type": "if",
+                                            "cond": { "all": [{ "flag": "zeit.s1w4" }, { "hasItem": "geschichtsbuch" }] },
+                                            "then": [{ "type": "say", "text": "„Bücher bleiben sauber.“ Daneben klebt ein Suppenfleck." }],
+                                            "else": [
+                                              {
+                                                "type": "if",
+                                                "cond": { "flag": "zeit.s1w6" },
+                                                "then": [
+                                                  { "type": "say", "text": "„Post von zu Hause. Ausgabe im Festsaal, die Treppe hinauf.“" }
+                                                ],
+                                                "else": [
+                                                  {
+                                                    "type": "if",
+                                                    "cond": { "flag": "zeit.s1w19" },
+                                                    "then": [
+                                                      {
+                                                        "type": "say",
+                                                        "text": "„Semesterprüfung im Prüfungssaal, die Treppe hinauf. Die Sanduhr wartet nicht.“"
+                                                      }
+                                                    ],
+                                                    "else": [
+                                                      {
+                                                        "type": "say",
+                                                        "text": "Alte Zettel. Der neueste sucht einen Handschuh. Links, Wolle, vermisst."
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
                                     ]
                                   }
                                 ]
@@ -192,13 +252,40 @@
         ]
       }
     },
+    "hotspot-tuer-bibliothek": {
+      "name": "Tür zur Bibliothek",
+      "walkTo": { "x": 1520, "y": 170 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Die Bibliothek. Sogar die Klinke ist leise." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "leihzettel" },
+            "then": [
+              { "type": "removeItem", "item": "leihzettel" },
+              { "type": "addItem", "item": "geschichtsbuch" },
+              { "type": "changeRoom", "room": "lehrgang", "spawn": "von-bibliothek" }
+            ],
+            "else": [{ "type": "say", "text": "Ohne Leihzettel brauche ich da nicht hinein." }]
+          }
+        ]
+      }
+    },
     "hotspot-guttas-tuer": {
       "name": "Guttas Tür",
       "walkTo": { "x": 1800, "y": 170 },
       "facing": "back",
       "verbs": {
         "look": [{ "type": "say", "text": "„Cognitio Gutta. Sprechstunde: Klopfen. Dann noch einmal überlegen.“" }],
-        "open": [{ "type": "say", "text": "Abgeschlossen. Dahinter pfeift jemand. Falsch, aber gut gelaunt." }]
+        "open": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "ordo.gesehen" }] },
+            "then": [{ "type": "say", "text": "Abgeschlossen. Unter der Tür ist noch Licht." }],
+            "else": [{ "type": "say", "text": "Abgeschlossen. Dahinter pfeift jemand. Falsch, aber gut gelaunt." }]
+          }
+        ]
       }
     },
     "hotspot-treppe": {
@@ -212,7 +299,14 @@
             "text": "Sie führt hinauf zu den Zimmern, zum Festsaal und zu allem, was wichtig sein will. Die Stufen sind in der Mitte ganz blank."
           }
         ],
-        "use": [{ "type": "say", "text": "Da oben habe ich jetzt nichts zu tun." }]
+        "use": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "ordo.gesehen" }] },
+            "then": [{ "type": "startCutscene", "cutscene": "zeit-s1w4" }],
+            "else": [{ "type": "say", "text": "Da oben habe ich jetzt nichts zu tun." }]
+          }
+        ]
       }
     },
     "hotspot-fenster": {
@@ -228,7 +322,7 @@
             "else": [
               {
                 "type": "if",
-                "cond": { "flag": "zeit.s1w4" },
+                "cond": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] },
                 "then": [
                   { "type": "say", "text": "Der Baum hat fast alles fallen lassen. Auf dem Sims liegt ein Blatt, als hätte es angeklopft." }
                 ],
@@ -274,15 +368,17 @@
       "visibleIf": {
         "all": [
           { "not": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s2w1" }, { "flag": "zeit.s2w14" }] } },
-          { "not": { "flag": "zeit.s1w4" } }
+          { "not": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] } }
         ]
       }
     },
-    "laub-gefallen": { "visibleIf": { "flag": "zeit.s1w4" } },
+    "laub-gefallen": { "visibleIf": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] } },
     "jahr-schnee": { "visibleIf": { "flag": "zeit.s1w19" } },
     "jahr-fruehling": { "visibleIf": { "flag": "zeit.s2w1" } },
     "jahr-sommernacht": { "visibleIf": { "flag": "zeit.s2w14" } },
     "fenster-abend": { "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] } },
+    "guttas-tuer-zu": { "visibleIf": { "not": { "flag": "gutta.tuer-offen" } } },
+    "guttas-tuer-offen": { "visibleIf": { "flag": "gutta.tuer-offen" } },
     "vitrine-stein": { "visibleIf": { "flag": "k1.r03.vorbei" } }
   },
   "characters": [
@@ -375,6 +471,66 @@
             "then": [{ "type": "say", "text": "Ich brauche diese Vorlesung. Jeder Punkt zählt.", "speaker": "honor-plumbum-mitschueler" }],
             "else": [{ "type": "startDialog", "dialog": "techniken-fehlt" }]
           }
+        ]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 1980,
+      "y": 400,
+      "facing": "left",
+      "walkTo": { "x": 1800, "y": 420 },
+      "visibleIf": { "flag": "k1.w2.gast" },
+      "verbs": { "look": [{ "type": "say", "text": "Nur ein Umriss." }] }
+    },
+    {
+      "character": "plus-argentum-schulbully",
+      "x": 2000,
+      "y": 440,
+      "facing": "left",
+      "walkTo": { "x": 1800, "y": 420 },
+      "visibleIf": { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Silber. Er lächelt, wie man eine Tür zumacht." }],
+        "talk": [
+          { "type": "say", "text": "Noch etwas? Ich habe Zeit. Andere müssen ja arbeiten.", "speaker": "plus-argentum-schulbully" },
+          { "type": "startDialog", "dialog": "r09-streit" },
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r09.gewonnen" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "r09-abgang" },
+              { "type": "startDialog", "dialog": "r09-venia" },
+              { "type": "startCutscene", "cutscene": "zeit-s1w6" }
+            ]
+          }
+        ]
+      },
+      "give": { "splitter": [{ "type": "say", "text": "Den bekommt er nicht. Das würde ihm so passen." }] }
+    },
+    {
+      "character": "placere-mel-schleimer",
+      "x": 2070,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1800, "y": 420 },
+      "visibleIf": { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Honig. Er schaut zu Silber, bevor er lacht. Jedes Mal." }],
+        "talk": [{ "type": "say", "text": "Ich? Ich sag, was er sagt. Haha.", "speaker": "placere-mel-schleimer" }]
+      }
+    },
+    {
+      "character": "venia-argilla-armes-maedchen",
+      "x": 2190,
+      "y": 470,
+      "facing": "left",
+      "walkTo": { "x": 1800, "y": 420 },
+      "visibleIf": { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "zeit.s1w6" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ton. Sie macht sich so schmal, dass das Fenster größer wirkt." }],
+        "talk": [
+          { "type": "say", "text": "Entschuldigung. Geh ruhig weiter. Es ist gleich vorbei.", "speaker": "venia-argilla-armes-maedchen" }
         ]
       }
     }

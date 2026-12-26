@@ -23,6 +23,16 @@
       "grey": [{ "box": [1.8, 0.46, 0.4], "at": [0, 0.23, 0], "hotspot": "hotspot-bank", "color": "#6b4a35" }]
     },
     {
+      "id": "tuer-bibliothek",
+      "at": [1520, 0],
+      "grey": [
+        { "box": [1.0, 2.2, 0.08], "at": [0, 1.1, 0.05], "hotspot": "hotspot-tuer-bibliothek", "color": "#54402f" },
+        { "box": [0.12, 2.35, 0.14], "at": [-0.57, 1.18, 0.07], "color": "#4a3638" },
+        { "box": [0.12, 2.35, 0.14], "at": [0.57, 1.18, 0.07], "color": "#4a3638" },
+        { "box": [1.26, 0.14, 0.14], "at": [0, 2.36, 0.07], "color": "#4a3638" }
+      ]
+    },
+    {
       "id": "vitrine",
       "at": [785, 45],
       "grey": [
@@ -50,11 +60,16 @@
       "id": "guttas-tuer",
       "at": [1800, 0],
       "grey": [
-        { "box": [0.94, 2.06, 0.08], "at": [0, 1.03, 0.05], "hotspot": "hotspot-guttas-tuer", "color": "#6b4a35" },
+        { "box": [0.94, 2.06, 0.08], "at": [0, 1.03, 0.05], "hotspot": "hotspot-guttas-tuer", "part": "guttas-tuer-zu", "color": "#6b4a35" },
         { "box": [0.12, 2.2, 0.14], "at": [-0.54, 1.1, 0.07], "color": "#4a3638" },
         { "box": [0.12, 2.2, 0.14], "at": [0.54, 1.1, 0.07], "color": "#4a3638" },
         { "box": [1.2, 0.12, 0.14], "at": [0, 2.2, 0.07], "color": "#4a3638" },
-        { "box": [0.26, 0.14, 0.02], "at": [0, 1.62, 0.1], "color": "#d8bf90" }
+        { "box": [0.26, 0.14, 0.02], "at": [0, 1.62, 0.1], "part": "guttas-tuer-zu", "color": "#d8bf90" },
+        { "box": [0.94, 2.06, 0.02], "at": [0, 1.03, 0.02], "part": "guttas-tuer-offen", "color": "#ffd98c" },
+        { "box": [0.06, 2.06, 0.5], "at": [0.5, 1.03, 0.36], "part": "guttas-tuer-offen", "color": "#6b4a35" },
+        { "box": [1.0, 0.01, 0.8], "at": [0, 0.006, 0.5], "part": "guttas-tuer-offen", "color": "#ffd98c" },
+        { "box": [1.45, 0.01, 0.9], "at": [-0.12, 0.006, 1.35], "part": "guttas-tuer-offen", "color": "#d9ae6c" },
+        { "box": [1.95, 0.01, 1.0], "at": [-0.26, 0.006, 2.3], "part": "guttas-tuer-offen", "color": "#a07c50" }
       ]
     },
     {
@@ -159,6 +174,7 @@
     "hotspot-vitrine": { "node": "hotspot:hotspot-vitrine" },
     "hotspot-tuer-professorenzimmer": { "node": "hotspot:hotspot-tuer-professorenzimmer" },
     "hotspot-aushang": { "node": "hotspot:hotspot-aushang" },
+    "hotspot-tuer-bibliothek": { "node": "hotspot:hotspot-tuer-bibliothek" },
     "hotspot-guttas-tuer": { "node": "hotspot:hotspot-guttas-tuer" },
     "hotspot-treppe": { "node": "hotspot:hotspot-treppe" },
     "hotspot-fenster": { "node": "hotspot:hotspot-fenster" }
