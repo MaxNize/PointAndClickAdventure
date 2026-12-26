@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { MathUtils, Vector3 } from "three";
 import { GAMES } from "../../tools/lib/games.mjs";
-import { DOOR_SIZE, doorBetween } from "./doors.ts";
+import { DOOR_SIZE, doorBetween, doorFrom } from "./doors.ts";
 import { loadGame } from "./loadGame.ts";
 import { CUT } from "../render/cut.ts";
 import { calmExit, CALM_LOOK, MOST } from "./rideCalm.ts";
@@ -15,14 +15,20 @@ const STEP = 1 / 60, MIN_FIGURE = 0.6;
 const PLAIN = 6.35;
 /** Kapitel 1 in den Räumen des Prologs, am letzten Abend: Im Zimmer steht dann auch Honor. */
 const LAST_EVENING = ["kapitel1.begonnen", "pruefung.begonnen", "zeit.s1w20", "tag.abend"];
-const DOORS = (["demo", "hauptspiel", "kapitel1", "kapitel1 über dem Prolog"] as const).flatMap((name) => {
+const ALL = (["demo", "hauptspiel", "kapitel1", "kapitel1 über dem Prolog"] as const).flatMap((name) => {
   const below = name === "kapitel1 über dem Prolog", game = loadGame(GAMES[below ? "kapitel1" : name]!);
   return [...game.worlds.values()].filter((room) => game.own.has(room.id) !== below).flatMap((room) => Object.keys(room.doors).map((hotspot) => {
     const { exit, walkTo } = game.content.rooms.get(room.id)!.def.hotspots![hotspot]!;
     return { ...game, name, flags: below ? LAST_EVENING : [], from: room.id, to: exit!.room, spawn: exit!.spawn, walkTo, calm: game.worlds.get(exit!.room)!.cameras.einfahrt !== undefined };
   }));
 });
+/** Türen, die schneiden (`how`), haben keine Fahrt. Welche das sind, steht fest: Sonst fiele hier still eine Tür heraus. */
+const cuts = ({ worlds, from, to }: (typeof ALL)[number]) => doorFrom(worlds, from, to)!.how !== undefined, DOORS = ALL.filter((d) => !cuts(d));
 type Way = (typeof DOORS)[number];
+
+test("FA-E-31: Nur die zwei Türen aus Bibliothek und Professorenzimmer in den Lehrgang schneiden, durch jede andere fährt die Kamera", () => {
+  assert.deepEqual(ALL.filter(cuts).map(({ from, to }) => `${from} → ${to}`).sort(), ["bibliothek → lehrgang", "professorenzimmer → lehrgang"]);
+});
 
 /** Steht vor der Tür. Beide Räume waren schon einmal dran, was sie beim ersten Mal zeigen, ist vorbei. */
 function standing(t: TestContext, { content, worlds, flags, from, to, spawn, walkTo }: Way) {
@@ -48,7 +54,7 @@ function ride(game: ReturnType<typeof standing>, each: () => void = () => {}): n
 }
 
 /** Hier liegt die `einfahrt` hinter der Schulter: Wer aus der Tür kommt, müsste fast umkehren. */
-const TURNS_BACK = ["korridor → zimmer", "professorenzimmer → lehrgang", "bibliothek → lehrgang"];
+const TURNS_BACK = ["korridor → zimmer"];
 
 for (const way of DOORS.filter((d) => d.calm)) {
   const { name, from, to, worlds } = way, title = `FA-E-31: ${name}: ${from} → ${to}`;

@@ -9,7 +9,7 @@
     "von-lehrsaal": { "x": 970, "y": 420, "facing": "right" },
     "von-professorenzimmer": { "x": 900, "y": 520, "facing": "front" },
     "von-treppe": { "x": 1900, "y": 250, "facing": "left" },
-    "von-bibliothek": { "x": 1430, "y": 520, "facing": "right" },
+    "von-bibliothek": { "x": 1320, "y": 520, "facing": "front" },
     "von-platz": { "x": 1000, "y": 300, "facing": "left" }
   },
   "onEnter": [

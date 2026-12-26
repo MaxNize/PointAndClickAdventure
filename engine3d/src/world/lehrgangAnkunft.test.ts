@@ -5,7 +5,9 @@ import { test, type TestContext } from "node:test";
 import { MathUtils, Raycaster, Vector3 } from "three";
 import { talksOf } from "../features/director/dialogShots.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
-import { doorBetween } from "./doors.ts";
+import { direct } from "../features/director/scenes/testScenes.ts";
+import { REVEAL } from "../features/director/gallery.ts";
+import { doorBetween, doorFrom } from "./doors.ts";
 import { buildGreyOutline } from "./greyOutline.ts";
 import { content, play, roomOf } from "./kapitel1Stage.ts";
 import { loadGame } from "./loadGame.ts";
@@ -21,13 +23,15 @@ const STORIES = {
   "leerer Gang": [...SEEN, "zeit.s1w4"], "auf der Suche": [...SEEN, "zeit.s1w1-techniken", "k1.r01.gehoert", "k1.r01.begonnen"],
   "Woche 2, die Freunde warten": [...SEEN, "zeit.s1w2", "k1.w2.begonnen", "k1.w2.freunde", "k1.r02.vorbei"],
 };
-const DOORS = Object.keys(loadGame(GAMES.kapitel1!).worlds.get(ROOM)!.doors).map((hotspot) => loadGame(GAMES.kapitel1!).content.rooms.get(ROOM)!.def.hotspots![hotspot]!.exit!.room);
+const NEXT = Object.keys(loadGame(GAMES.kapitel1!).worlds.get(ROOM)!.doors).map((hotspot) => loadGame(GAMES.kapitel1!).content.rooms.get(ROOM)!.def.hotspots![hotspot]!.exit!.room);
+/** Durch welche Tür fährt die Kamera, an welcher schneidet sie (`how`)? */
+const cuts = (from: string) => doorFrom(loadGame(GAMES.kapitel1!).worlds, from, ROOM)!.how !== undefined, DOORS = NEXT.filter((from) => !cuts(from)), CUTS = NEXT.filter(cuts);
 
-type Edit = (world: Room3D, spawn: { x: number; y: number }) => void;
+type Edit = (world: Room3D, spawn: { x: number; y: number }, /** die Tür in dem Raum, aus dem es hinausgeht */ door: Room3D["doors"][string]) => void;
 /** Vita steht im Nachbarraum vor der Tür, die Fahrt beginnt. Beide Räume waren schon einmal dran. */
 function leaving(t: TestContext, from: string, flags: readonly string[], edit: Edit) {
   const { content, worlds } = loadGame(GAMES.kapitel1!), { exit, walkTo } = Object.values(content.rooms.get(from)!.def.hotspots!).find((h) => h.exit?.room === ROOM)!;
-  edit(worlds.get(ROOM)!, content.rooms.get(ROOM)!.def.spawns[exit!.spawn]!);
+  edit(worlds.get(ROOM)!, content.rooms.get(ROOM)!.def.spawns[exit!.spawn]!, doorFrom(worlds, from, ROOM)!);
   const game = playWorld(t, { content, worlds, assets: new Map(), players: [content.game!.player] }), { runtime, travel, actors, frame, go } = game;
   runtime.runEffects(flags.map((flag) => ({ type: "setFlag", flag })));
   for (const room of [ROOM, from]) {
@@ -41,20 +45,22 @@ function leaving(t: TestContext, from: string, flags: readonly string[], edit: E
   for (let i = 0; i < 10 && !travel.active; i++) frame(0);
   return game;
 }
+/** Ist dieser Punkt über dem Boden im Bild? */
+function seen({ camera }: ReturnType<typeof leaving>, at: Vector3): boolean {
+  camera.updateMatrixWorld(true);
+  const { x, y, z } = at.clone().add(new Vector3(0, CHEST, 0)).project(camera);
+  return z <= 1 && Math.abs(x) <= EDGE && Math.abs(y) <= EDGE;
+}
+const vita = ({ actors }: ReturnType<typeof leaving>) => actors.view("player")!.root.getWorldPosition(new Vector3());
 /** Sekunden hinter der Schwelle, in denen Vita nicht im Bild ist */
 function lost(t: TestContext, from: string, flags: readonly string[], edit: Edit = () => {}): number {
-  const { travel, actors, camera, stage, frame } = leaving(t, from, flags, edit);
-  const inPicture = () => {
-    camera.updateMatrixWorld(true);
-    const { x, y, z } = actors.view("player")!.root.getWorldPosition(new Vector3()).add(new Vector3(0, CHEST, 0)).project(camera);
-    return z <= 1 && Math.abs(x) <= EDGE && Math.abs(y) <= EDGE;
-  };
+  const game = leaving(t, from, flags, edit), { travel, stage, frame } = game;
   let gone = 0, inside = 0;
   for (let sec = 0; travel.active && sec < 20; sec += STEP) {
     frame(STEP);
     if (stage.active.id !== ROOM) continue;
     inside += STEP;
-    if (!inPicture()) gone += STEP;
+    if (!seen(game, vita(game))) gone += STEP;
   }
   assert.ok(inside > 1.5, `nur ${inside.toFixed(1)} s hinter der Schwelle`);
   return gone;
@@ -64,11 +70,30 @@ for (const from of DOORS) for (const [story, flags] of Object.entries(STORIES)) 
   assert.equal(lost(t, from, flags), 0);
 });
 
-test("FA-E-31: Gegenprobe: Mit der `einfahrt` an der Lehrsaaltür oder mit Vitas Platz neben der Tür ist sie sekundenlang weg", (t) => {
+test("FA-E-31: Gegenprobe: Mit der `einfahrt` an der Lehrsaaltür oder mit Vitas Platz neben der Tür ist sie auf der Fahrt sekundenlang weg", (t) => {
   const flags = STORIES["leerer Gang"];
-  const old = lost(t, "bibliothek", flags, ({ cameras }) => Object.assign(cameras.einfahrt!, { position: [1.7, 1.65, 1.75], target: [6.6, 1.4, 1.05] }));
-  const beside = lost(t, "bibliothek", flags, (_, spawn) => Object.assign(spawn, { x: 1520, y: 230 }));
+  const old = lost(t, "bibliothek", flags, ({ cameras }, _, door) => { door.how = undefined; Object.assign(cameras.einfahrt!, { position: [1.7, 1.65, 1.75], target: [6.6, 1.4, 1.05] }); });
+  const beside = lost(t, "bibliothek", flags, (_, spawn, door) => { door.how = undefined; Object.assign(spawn, { x: 1520, y: 230 }); });
   assert.ok(old > 1 && beside > 1, `${old.toFixed(1)} s, ${beside.toFixed(1)} s`);
+});
+
+/** Nach dem Schnitt in der echten Regie: Ist im ersten Bild die Tür zu sehen, und steht Vita vor ihr? Wie viele Bilder lang fehlt sie, bis die Kamera auf der Standardansicht steht? */
+function afterCut(t: TestContext, from: string, flags: readonly string[], edit: Edit = () => {}) {
+  const game = leaving(t, from, flags, edit), { step, travel, visible } = direct(t, game), { position } = doorBetween(loadGame(GAMES.kapitel1!).worlds, from, ROOM)!;
+  assert.deepEqual([visible(), travel.active], [[from], true]);
+  step();
+  assert.deepEqual([visible(), travel.active], [[ROOM], false], "der Schnitt braucht genau ein Bild");
+  const door = seen(game, position), across = (at: Vector3) => at.clone().project(game.camera).x, infront = Math.abs(across(vita(game)) - across(position)) < 0.1;
+  let gone = Number(!seen(game, vita(game)));
+  for (let sec = 0; sec < REVEAL.hold + REVEAL.glide + 0.5; sec += STEP) { step(); if (!seen(game, vita(game))) gone++; }
+  return { door, infront, gone };
+}
+for (const from of CUTS) for (const [story, flags] of Object.entries(STORIES)) test(`FA-E-31: ${from} → ${ROOM}, ${story}: Nach dem Schnitt steht Vita vor der Tür, durch die sie kam, und bleibt im Bild`, (t) => {
+  assert.deepEqual(afterCut(t, from, flags), { door: true, infront: true, gone: 0 });
+});
+
+test("FA-E-31: Gegenprobe zum Schnitt: Mit Vitas Platz an der Bibliothekstür stimmt der Anschluss nicht", (t) => {
+  assert.equal(afterCut(t, "professorenzimmer", STORIES["leerer Gang"], (_, spawn) => Object.assign(spawn, { x: 1520, y: 230 })).infront, false);
 });
 
 test("FA-E-41: In Szene 10 steht die Tür zur Bibliothek nicht im Bild, Guttas Tür schon", (t) => {

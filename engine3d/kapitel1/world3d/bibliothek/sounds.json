@@ -25,7 +25,6 @@
       "at": [0.28, 0.87]
     },
     "boden": { "sound": "boden-teppich", "gain": 0.6 },
-    "tuer-auf": { "sound": "tuer-auf", "gain": 0.4 },
     "tuer-zu": { "sound": "tuer-zu", "gain": 0.35 },
     "tuer-auf-magazin": { "sound": "gitter-auf", "gain": 0.7 },
     "tuer-zu-magazin": { "sound": "gitter-zu", "gain": 0.6 },

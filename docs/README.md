@@ -7,7 +7,7 @@
 | 0 | [Vorgaben aus dem Modul](vorgaben-modul.md) | Lieferumfang, Tabellenformat, Qualitätskriterien |
 | 1 | [Stakeholder und Rollen](voranalyse/01-stakeholder-und-rollen.md) | 6 Stakeholder, 2 Systemrollen, 6 Projektrollen mit Besetzung |
 | 2 | [Personas](voranalyse/02-personas.md) | 3 Proto-Personas mit Abdeckungsmatrix |
-| 3 | [Anforderungen](voranalyse/03-anforderungen.md) | 22 NF, 97 FA (Engine, Gegenstände, Entwicklungsmodus), 26 Prozess-Gates |
+| 3 | [Anforderungen](voranalyse/03-anforderungen.md) | 22 NF, 97 FA (Engine, Gegenstände, Entwicklungsmodus), 26 Prozess-Gates. Tabellen: [nicht-funktional](voranalyse/anforderungen/nicht-funktional.md), [Engine](voranalyse/anforderungen/engine.md), [Gegenstände](voranalyse/anforderungen/gegenstaende.md), [Entwicklungsmodus](voranalyse/anforderungen/entwicklungsmodus.md), [Prozess](voranalyse/anforderungen/prozess.md) |
 | – | [Engine-Konzept](architektur/engine-konzept.md) | Architektur: Schichten, Befehle, Zeitmodell, Eingabe, dazu die [Zuordnung der Architektur-IDs](architektur/architektur-ids.md) |
 | – | [Gegenstände](creative/story/game/gegenstaende.md) | Creative-Vorgabe mit Begriffen und ID-Zuordnung |
 | – | [Artstyle](creative/guides/artstyle.md) | Scherenschnitt im Dämmerlicht: Palette, Regeln für Räume, Figuren, Gegenstände, Animationen (Entwurf) |
@@ -35,9 +35,9 @@ Jede Stufe verweist über IDs auf die nächste. So lässt sich jede Anforderung 
 | `SR-nn` | Systemrolle (Spieler, Entwickler) | Stakeholder und Rollen |
 | `PR-nn` | Projektrolle (PO, SM, Architekt, …) | Stakeholder und Rollen |
 | `P-nn` | Persona | Personas |
-| `NF-<A\|V\|E\|W>-nn` | Nicht-funktionale Anforderung nach Akzeptanz, Verlässlichkeit, Effizienz, Wartbarkeit | Anforderungen |
-| `FA-<bereich>-nn` | Funktionale Anforderung: `FA-E` = Engine (Nummern aus der Architektur-Liste), `FA-G` = Gegenstände, `FA-DEV` = Entwicklungsmodus | Anforderungen |
-| `EP-nn` | Entwicklungsprozess und Gates | Anforderungen |
+| `NF-<A\|V\|E\|W>-nn` | Nicht-funktionale Anforderung nach Akzeptanz, Verlässlichkeit, Effizienz, Wartbarkeit | Anforderungen, Teil [nicht-funktional](voranalyse/anforderungen/nicht-funktional.md) |
+| `FA-<bereich>-nn` | Funktionale Anforderung: `FA-E` = Engine (Nummern aus der Architektur-Liste), `FA-G` = Gegenstände, `FA-DEV` = Entwicklungsmodus | Anforderungen, Teile [Engine](voranalyse/anforderungen/engine.md), [Gegenstände](voranalyse/anforderungen/gegenstaende.md), [Entwicklungsmodus](voranalyse/anforderungen/entwicklungsmodus.md) |
+| `EP-nn` | Entwicklungsprozess und Gates | Anforderungen, Teil [Prozess](voranalyse/anforderungen/prozess.md) |
 
 IDs werden nie neu vergeben. Fällt eine Anforderung weg, bleibt die ID mit Vermerk „gestrichen“ stehen.
 

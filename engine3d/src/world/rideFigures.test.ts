@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { Vector3, type PerspectiveCamera } from "three";
 import { GAMES } from "../../tools/lib/games.mjs";
+import { doorFrom } from "./doors.ts";
 import { loadGame } from "./loadGame.ts";
 import { playWorld } from "./testPassages.ts";
 
@@ -62,7 +63,7 @@ const DOORS = (["demo", "hauptspiel", "kapitel1", "kapitel1 über dem Prolog"] a
     const { exit, walkTo } = game.content.rooms.get(room.id)!.def.hotspots![hotspot]!;
     return { ...game, name, from: room.id, to: exit!.room, spawn: exit!.spawn, walkTo };
   }));
-});
+}).filter(({ worlds, from, to }) => !doorFrom(worlds, from, to)!.how); // Ein Schnitt hat keine Fahrt. Welche Türen das sind, prüft rideCalm.test.ts.
 type Way = (typeof DOORS)[number];
 
 /** Steht vor der Tür. `fresh`: Im Raum dahinter war noch niemand, dort beginnt also seine Szene. */
