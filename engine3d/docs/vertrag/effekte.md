@@ -93,7 +93,7 @@ Verdecken Kulissen einander ganz, nennt `covers` sie der Reihe nach, die vorders
 - **Große Räume:** Die Nässekarte hat 2 cm je Bildpunkt, aber höchstens 512 je Seite. Über rund 10 m Kantenlänge wird sie gröber, und Abdrücke zerfallen: Bei 40 m sind es 8 cm, ein Abdruck ist 10 cm breit. Lass `prints` dort weg.
 - Das gebackene Licht bleibt gültig, denn `effekte.json` zählt nicht dazu.
 - **Übersprungen, geladen, neu betreten:** Der Boden steht sofort im Endzustand, ohne Abdrücke. Ein Übergang läuft nur vor den Augen des Spielers. Gefüllt wird die Karte in `src/features/wet`.
-- Unter Mittel oder mit abgeschaltetem „Spiegelnden Boden“ sieht man von alldem nichts, der Boden ist dort immer matt.
+- Unter Mittel oder mit abgeschaltetem „Spiegelnden Boden“ fehlt das Spiegelbild, und mit ihm Pfützen, Bahnen und Abdrücke. Zu sehen ist nur, wie der Boden im Ganzen Glanz verliert, wenn er trocknet.
 
 ## Regeln
 

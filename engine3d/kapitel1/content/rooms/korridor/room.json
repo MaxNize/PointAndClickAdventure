@@ -18,7 +18,37 @@
     },
     "hotspot-tuer-pruefungssaal": {
       "verbs": {
-        "look": [{ "type": "say", "text": "Dahinter war die Aufnahmeprüfung. Und in Woche 19 kommt die nächste." }]
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s1w19" },
+            "then": [{ "type": "say", "text": "Dahinter wartet die Semesterprüfung. So leise ist es hier sonst nie." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s1w20" },
+                "then": [
+                  { "type": "say", "text": "Die Prüfung ist vorbei. Unter der Tür riecht es noch nach Schwefel." }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "zeit.s2w1" },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Zwei Prüfungen habe ich da drin geschafft. Die Tür sieht trotzdem noch größer aus als ich."
+                      }
+                    ],
+                    "else": [
+                      { "type": "say", "text": "Dahinter war die Aufnahmeprüfung. Und in Woche 19 kommt die nächste." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "exit": {
         "if": { "flag": "zeit.s1w19" },
