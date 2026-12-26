@@ -168,7 +168,7 @@ classDiagram
     Runtime *-- EffectRunner : runEffects, tick, skip über dispatch
     GameState *-- SpeechLine : laufender Sprechtext
     GameState *-- OpenDialog : offener Dialog, flüchtig, kein Ruhezustand
-    CommandContext ..> OpenDialog : choose (chooseOption), sonst command.no-dialog oder command.option-unknown
+    CommandContext ..> OpenDialog : choose (chooseOption), sonst command.no-dialog, command.option-unknown oder command.option-locked
     EngineEvents ..> OpenDialog : dialogOptions meldet options
     EngineEvents ..> SpeechLine
     GameState *-- PlayerState : player

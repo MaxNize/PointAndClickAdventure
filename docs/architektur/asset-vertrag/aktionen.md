@@ -30,6 +30,9 @@ Eine Bedingung ist ein Objekt mit genau einem Schlüssel.
 | `{ "not": <bedingung> }` | Bedingung nicht erfüllt |
 | `{ "all": [<bedingung>, …] }` | alle erfüllt |
 | `{ "any": [<bedingung>, …] }` | mindestens eine erfüllt |
+| `{ "atLeast": { "count": <n>, "of": [<bedingung>, …] } }` | mindestens `n` der Einträge erfüllt (FA-E-47) |
+
+`count` ist eine ganze Zahl ab 1 und höchstens so groß wie die Liste, sonst `content.schema`. Jeder Eintrag zählt für sich, auch ein doppelter. „Drei von vier Rätseln gelöst“ ist damit eine Liste von vier Flags, einen Zähler braucht es nicht.
 
 `visibleIf` an Platzierungen ist eine Bedingung.
 
@@ -42,7 +45,7 @@ Ein Effekt ist ein Objekt mit `type`. Effektlisten laufen der Reihe nach. Warten
 | `say` | `text`, `speaker?` (Figur-ID, Standard: Spielfigur) | Sprechtext über der Figur | ja, Sprechdauer |
 | `setFlag` | `flag` | Flag setzen | nein |
 | `clearFlag` | `flag` | Flag löschen | nein |
-| `addItem` | `item` | Anzahl im Inventar um 1 erhöhen, bei Questgegenständen höchstens bis `maxCount`. Ist die Höchstmenge erreicht, bleibt der Bestand und der Kern meldet das Ereignis `error` mit `inventory.quest-limit` (FA-G-07) | nein |
+| `addItem` | `item` | Anzahl im Inventar um 1 erhöhen, bei Questgegenständen und Splittern höchstens bis `maxCount`. Ist die Höchstmenge erreicht, bleibt der Bestand und der Kern meldet das Ereignis `error` mit `inventory.quest-limit` (FA-G-07) | nein |
 | `removeItem` | `item` | Anzahl im Inventar um 1 senken | nein |
 | `pickUp` | `item` | `addItem` und Flag `item.<raum-id>.<gegenstand-id>.taken` für den aktuellen Raum, die Platzierung verschwindet. Bei erreichter Höchstmenge passiert nichts davon. Fehler: `item.not-in-room` (im aktuellen Raum nicht platziert oder `visibleIf` nicht erfüllt), `item.already-taken` | nein |
 | `walkTo` | `x`, `y` oder `hotspot` (Schlüssel wie in `room.json`, z. B. `hotspot-kiste`), `character?` | Figur läuft hin | ja |
@@ -88,7 +91,7 @@ Aktionen an Interaktionszielen startet der Befehl `interact(target, verb)` (FA-E
 Gegenstände aus dem Inventar wenden die Befehle `useItem(item, target)` (FA-E-14) und `combine(a, b)` (FA-E-15) an, `inspect(item)` sieht einen an. `craft(recipe)` stellt einen her ([Rezept](gegenstand.md#rezept)). Busy, Spielende und Abbruch des Anlaufwegs gelten wie bei `interact`, nur `craft` bricht ihn nicht ab.
 
 - `useItem` läuft wie `interact` zum Ziel. Danach startet der Eintrag für `item` am Einsatzort: `useItem` am Hotspot, `give` an der Figur. Ohne Eintrag sagt die Spielfigur `defaults.useItem`, an einer Figur sagt die Figur selbst `defaults.give`. Platzierte Gegenstände haben keine Einsatzorte und bekommen immer `defaults.useItem`. Auch ein Ausgang-Hotspot ist ein Einsatzort: `useItem` dort wechselt den Raum nicht, außer der Eintrag enthält `changeRoom` (Schlüssel an der Tür).
-- `combine` braucht keinen Anlaufweg. Die Effekte der Kombination starten sofort, in beiden Reihenfolgen dieselben. Ohne Eintrag sagt die Spielfigur `defaults.combine`, das Inventar bleibt unverändert. `a` und `b` müssen verschieden sein, sonst `command.invalid`.
+- `combine` braucht keinen Anlaufweg. Die Effekte der Kombination starten sofort, in beiden Reihenfolgen dieselben. Ohne Eintrag sagt die Spielfigur `defaults.combine`, das Inventar bleibt unverändert. Einen Splitter bietet die Oberfläche hier nicht an ([Splitter](gegenstand.md#splitter)). `a` und `b` müssen verschieden sein, sonst `command.invalid`.
 - `inspect` sagt `description` aus `item.json`, ohne `item.json` `defaults.look`.
 - Liegt ein Gegenstand nicht im Inventar, ändert sich nichts: `item.not-in-inventory`, gibt es ihn gar nicht, `item.unknown`. Ein unbekanntes Ziel meldet `command.target-unknown`. Ein Gegenstand ohne `item.json`, der trotzdem im Inventar liegt, bekommt die Standardtexte.
 - Ob ein Gegenstand verbraucht wird, legt allein die Effektliste fest (`removeItem`).
@@ -104,7 +107,10 @@ Gegenstände aus dem Inventar wenden die Befehle `useItem(item, target)` (FA-E-1
 | `nodes` | Objekt `Knoten-ID → Knoten` | ja | – |
 | Knoten `lines[]` | `{ speaker, text }` | ja | `speaker`: Figur-ID oder `player` |
 | Knoten `effects` | Effektliste | nein | läuft nach den Zeilen |
-| Knoten `options[]` | `{ id, text, if?, effects?, next \| end }` | nein | Ohne Optionen endet der Dialog nach dem Knoten. Optionen mit nicht erfüllter Bedingung erscheinen nicht. |
+| Knoten `options[]` | `{ id, text, if?, lockedIf?, effects?, next \| end }` | nein | Ohne Optionen endet der Dialog nach dem Knoten. Optionen mit nicht erfüllter Bedingung `if` erscheinen nicht. |
+| Option `lockedIf` | Bedingung | nein | Erfüllt: Die Option ist zu sehen, aber nicht wählbar (FA-E-46) |
+
+`if` und `lockedIf` sind unabhängig: `if` entscheidet, ob es die Antwort gibt, `lockedIf`, ob man sie gerade wählen kann. Ist `if` nicht erfüllt, fehlt die Antwort auch dann, wenn `lockedIf` gilt. Beide wertet der Kern aus, wenn er die Auswahl anbietet. Einen Grund für die Sperre zeigt das Spiel nicht. `choose` auf eine gesperrte Option meldet `command.option-locked`. Bleibt keine wählbare Option übrig, endet der Dialog, eine Auswahl nur aus gesperrten Antworten gibt es nie. Ein Knoten mit Sperren braucht also eine Antwort, die immer geht.
 
 ```json
 {

@@ -6,7 +6,7 @@
     "dialogs": ["hubert-werkstatt", "kolben-buehne", "kolben-foyer"],
     "cutscenes": ["applaus", "finale", "hubert-rundgang", "intro", "theaterstueck"],
     "characters": ["lio", "kolben", "hubert"],
-    "items": ["oelkanne", "zahnrad", "zahnrad-geoelt", "siegel", "funkenpulver"]
+    "items": ["oelkanne", "zahnrad", "zahnrad-geoelt", "siegel", "splitter", "funkenpulver"]
   },
   "ersetzen": [
     {
@@ -227,6 +227,7 @@
             "talk": [{ "type": "startDialog", "dialog": "vita-foyer" }]
           },
           "give": {
+            "splitter": [{ "type": "say", "speaker": "vita", "text": "Behalte ihn lieber. So etwas findet man kein zweites Mal." }],
             "funkenpulver": [
               {
                 "type": "say",

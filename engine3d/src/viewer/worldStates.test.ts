@@ -29,6 +29,12 @@ const room = {
 } as unknown as Room3D;
 const def = { parts: { p: { visibleIf: { all: [{ flag: "x.an" }, { not: { flag: "x.kaputt" } }] } } } } as unknown as Room;
 
+test("FA-E-47: Jedes Flag einer Mindestzahl ist ein Zustand, mit genug davon ist sie erfüllt", () => {
+  const of = ["x.eins", "x.zwei", "x.drei"].map((flag) => ({ flag })), w = createWorldStates([{ room, def: { parts: { p: { visibleIf: { atLeast: { count: 2, of } } } } } as unknown as Room }]);
+  assert.deepEqual(w.list("a", ["pivot:m"]), ["start", "eins", "zwei", "drei"]);
+  assert.deepEqual(["eins", "eins+drei"].map((state) => w.evaluate("a", state, 1).shown.get("part:p")), [0, 1]);
+});
+
 test("FA-E-38: allgemein: mehrere Flags, Gegenstände, mehrere Phasen, verständliche Fehler", () => {
   const w = createWorldStates([{ room, def }]);
   assert.deepEqual(w.list("a", ["pivot:m"]), ["start", "an", "kaputt"]);

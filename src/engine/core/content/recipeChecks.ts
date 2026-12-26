@@ -6,11 +6,13 @@ import { collectUses } from "./references.ts";
 
 type Add = (code: string, file: string, message: string) => void;
 
-/** FA-G-05. Einen fehlenden Gegenstand meldet references.ts als content.ref-missing. */
+/** FA-G-05, FA-G-16. Einen fehlenden Gegenstand meldet references.ts als content.ref-missing. */
 function questErrors(recipes: readonly RecipeEntry[], content: ContentIndex, add: Add) {
-  for (const { def, file } of recipes)
-    if (content.items.get(def.result)?.def.type === "quest")
-      add("recipe.result-quest", file, `result: Questgegenstand „${def.result}“ ist nicht herstellbar`);
+  for (const { def, file } of recipes) {
+    const type = content.items.get(def.result)?.def.type;
+    if (type === "quest" || type === "splitter")
+      add("recipe.result-quest", file, `result: ${type === "quest" ? "Questgegenstand" : "Splitter"} „${def.result}“ ist nicht herstellbar`);
+  }
 }
 
 /** Meldet jedes Rezept, dessen `key` schon ein früheres in Dateireihenfolge hat. Die Meldung nennt beide. */
