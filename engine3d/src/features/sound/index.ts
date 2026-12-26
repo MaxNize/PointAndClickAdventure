@@ -23,7 +23,7 @@ const OTHERS = 0.6;
 const EAR = 0.45, HEAD = 1.5;
 
 type How = Pick<Note, "gain" | "rate" | "delay">;
-const tuned = ({ def }: Cue, n: number, { gain = 1, rate = 1, delay = 0 }: How = {}) => ({ gain: def.gain * gain, delay, rate: rate * (1 + (((n * 5) % 7) - 3) * 0.008) });
+const tuned = ({ def }: { def: Pick<Cue["def"], "gain"> }, n: number, { gain = 1, rate = 1, delay = 0 }: How = {}) => ({ gain: def.gain * gain, delay, rate: rate * (1 + (((n * 5) % 7) - 3) * 0.008) });
 
 const sound: Feature = (ctx) => {
   const { stage, settings, events, host } = ctx, { runtime } = host;
@@ -56,7 +56,9 @@ const sound: Feature = (ctx) => {
     return mixer.play(r.room.id, clips[n % clips.length]!, { ...tuned(cue, n, how), at: at ?? (o && centerOf(o)) });
   };
   const active = () => rooms.get(stage.active.id)!;
-  const called = ({ key, at, ...how }: Note) => strike(active(), active().cues.named.get(key), at && new Vector3(at.x, at.y, at.z), how);
+  /** Klang der Oberfläche: ohne Ort, im Hall des Raums, in dem man steht */
+  const direct = (key: string, how: How) => { const clips = bank.get(key), n = count++; return clips && mixer?.play(active().room.id, clips[n % clips.length]!, tuned({ def: { gain: 1 } }, n, how)); };
+  const called = ({ key, block, at, ...how }: Note) => (block ? direct(key, how) : strike(active(), active().cues.named.get(key), at && new Vector3(at.x, at.y, at.z), how));
   const headOf = (key: string) => { const a = ctx.actor(key); return a && a.root.position.clone().setY(a.root.position.y + 1); };
 
   /** Das Mischpult steht stumm bereit, sobald beim Laden Zeit ist: Es holt den Tonausgang des Rechners, das dauert bis zu einer halben Sekunde und fiele sonst in den Klick auf „Eintreten“. */
@@ -161,6 +163,7 @@ const sound: Feature = (ctx) => {
     },
     update() {
       if (mixer) listen(mixer);
+      for (const name of soundBoard.ordered()) void bank.want(name);
       // Höchstens ein Nachhall je Bild, alle fünf zugleich hielten es rund 100 ms an.
       if (ready) for (const r of rooms.values()) {
         const clip = !r.hall && r.cues.hall ? bank.get(r.cues.hall.def.sound)?.[0] : undefined;

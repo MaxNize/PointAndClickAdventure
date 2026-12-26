@@ -6,7 +6,7 @@ export type Stand = { near: number; straps: number; open: number; leaves: readon
 export const LOOSE = 4;
 
 /** Dauer in Sekunden. Die Tinte schreibt weiter, wenn man schon lesen und klicken kann. */
-export const FIRST = 2.2, AGAIN = 0.5, CLOSE = 0.5, TURN = 0.62, CALM = 0.12, INK = { delay: 1.75, long: 1.9, soon: 0.35 } as const;
+export const FIRST = 2.2, AGAIN = 0.5, CLOSE = 0.5, TURN = 0.62, CALM = 0.12, INK = { delay: 1.75, /** Sekunden, in denen `written` um `pace` steigt */ long: 1.9, pace: 1.2, soon: 0.35 } as const;
 
 /** Anteil zwischen zwei Zeitpunkten, weich an beiden Enden */
 const span = (t: number, from: number, to: number) => { const x = Math.min(1, Math.max(0, (t - from) / (to - from))); return x * x * x * (x * (6 * x - 15) + 10); };

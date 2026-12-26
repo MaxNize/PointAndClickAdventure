@@ -80,5 +80,15 @@ export function drawVessel(root: Object3D, frame: Frame, { ink, paper, fill }: V
   const whole = around((i) => kind[i]! > 0 || glass[i]! > 0), solid = around((i) => kind[i] === SOLID), liquid = full ? around((i) => kind[i] === LIQUID) : [];
   const lines = (list: P[][], width: number): Loose[] => list.map((points) => ({ kind: "line", points, width, color: ink }));
   const fills = (list: P[][], color: string, edge = 0): Loose[] => list.map((points) => ({ kind: "fill", points, color, edge }));
-  return [...fills(whole.slice(0, 1), paper, 13), ...fills(liquid.slice(0, 1), fill), ...lines(whole.slice(0, 3), 5.4), ...lines(liquid.slice(0, 2), 3), ...lines(solid.slice(0, 8), 2.8), ...hatching(picture, ink)];
+  const rise = (list: Loose[]) => list.map((m): Loose => ({ ...m, rise: true }));
+  return [...fills(whole.slice(0, 1), paper, 13), ...rise(fills(liquid.slice(0, 1), fill)), ...lines(whole.slice(0, 3), 5.4), ...rise(lines(liquid.slice(0, 2), 3)), ...lines(solid.slice(0, 8), 2.8), ...hatching(picture, ink)];
+}
+
+/** Fertige Zeichnungen je Modell: Beim Herstellen soll das Bild nicht auf das Raster warten. */
+const drawn = new WeakMap<Object3D, Map<string, readonly Loose[]>>();
+export function vesselOf(root: Object3D, frame: Frame, ink: VesselInk, full: boolean): readonly Loose[] {
+  const known = drawn.get(root) ?? new Map<string, readonly Loose[]>(), key = JSON.stringify([frame, ink, full]);
+  drawn.set(root, known);
+  if (!known.has(key)) known.set(key, drawVessel(root, frame, ink, full));
+  return known.get(key)!;
 }
