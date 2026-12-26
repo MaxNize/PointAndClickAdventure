@@ -21,7 +21,7 @@ const acquaintanceOf = (folder: string, id: string): { known?: unknown } | undef
 test("FA-E-48: `until` und `known` nennen dasselbe Flag, in jedem Spiel", () => {
   const strangers = games.flatMap(({ id, folder, content: { characters } }) => [...characters].flatMap(([who, { def }]) => (def.unknown ? [{ who: `${id}: ${who}`, until: def.unknown.until, known: acquaintanceOf(folder, who)?.known }] : [])));
   assert.deepEqual(strangers.filter(({ until, known }) => JSON.stringify(until) !== JSON.stringify(known)), []);
-  assert.deepEqual(strangers.map(({ who }) => who).sort(), ["audacia-ferrum-neue-freundin", "dominae-feroces-klassenclown", "fides-stannum-neuer-freund", "gloria-vitrum-ehrgeiziger-mitschueler", "honor-plumbum-mitschueler", "iuvare-sal-professor-alchemie", "memoria-pulvis-geschichte-der-alchemie", "novitas-fumus-trends-in-alchemie", "ordo-cera-kommunikator", "patiens-charta-schueler-ohne-post", "placere-mel-schleimer", "plus-argentum-schulbully", "salus-herba-schueler-mit-kranker-mutter", "venia-argilla-armes-maedchen"].map((who) => `kapitel1: ${who}`));
+  assert.deepEqual(strangers.map(({ who }) => who).sort(), ["audacia-ferrum-neue-freundin", "dominae-feroces-klassenclown", "fabula-membrana-bibliothekarin", "fides-stannum-neuer-freund", "gloria-vitrum-ehrgeiziger-mitschueler", "honor-plumbum-mitschueler", "iuvare-sal-professor-alchemie", "memoria-pulvis-geschichte-der-alchemie", "novitas-fumus-trends-in-alchemie", "ordo-cera-kommunikator", "patiens-charta-schueler-ohne-post", "placere-mel-schleimer", "plus-argentum-schulbully", "salus-herba-schueler-mit-kranker-mutter", "venia-argilla-armes-maedchen"].map((who) => `kapitel1: ${who}`));
 });
 
 /** Nur, was die Sprechblase beim Zeigen und Messen anfasst */

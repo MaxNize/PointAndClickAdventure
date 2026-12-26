@@ -7,6 +7,7 @@ import path from "node:path";
 import test, { type TestContext } from "node:test";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { snapshotState } from "@engine/core/runtime/state.ts";
+import { evalCondition } from "@engine/core/state/conditions.ts";
 import { DEFAULTS, playWalkthrough, settle } from "../../../tools/content/demoPlay.mjs";
 import { readContent } from "../../../tools/content/readContent.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
@@ -121,4 +122,26 @@ test("FA-E-52: Jeder Raum des Prologs, in den Kapitel 1 führt, hat eine Ergänz
   for (const id of reached) for (const { exit } of Object.values(content.rooms.get(id)!.def.hotspots ?? {})) if (exit) reached.add(exit.room);
   for (const id of reached) for (const to of Object.keys(content.rooms.has(id) ? ((world.files[`world3d/${id}/base.json`] as { passages?: object }).passages ?? {}) : {})) reached.add(to);
   assert.deepEqual([...reached].filter((id) => !(`content/rooms/${id}/room.json` in extended)), []);
+});
+
+test("FA-E-52: Aus jedem Raum des Prologs, den Kapitel 1 ergänzt, führt am Tag ein Ausgang hinaus", () => {
+  // Hotspots, die eine Ergänzung nicht nennt, verschwinden mit dem Flag, auch Türen.
+  const { content, own, layer } = loadGame(GAMES.kapitel1), files = Object.keys(readContent(path.join(ROOT, GAMES.kapitel1.content)).files), state = { flags: new Set([layer!.since]), inventory: new Map<string, number>() };
+  const extended = files.flatMap((file) => /^content\/rooms\/([^/]+)\/room\.json$/.exec(file)?.[1] ?? []).filter((id) => !own.has(id));
+  assert.ok(extended.length >= 3, "Zimmer, Korridor, Prüfungssaal");
+  const open = (id: string) => Object.values(content.rooms.get(id)!.def.hotspots ?? {}).filter(({ exit, visibleIf }) => exit && [visibleIf, exit.if].every((c) => c === undefined || evalCondition(c, state)));
+  assert.deepEqual(extended.filter((id) => open(id).length === 0), []);
+});
+
+test("FA-E-54: Aus dem Prolog muss das Flag vor dem Raumwechsel gesetzt sein, sonst liegt sein Endstand doppelt im Inventar", () => {
+  const { content, layer } = loadGame(GAMES.kapitel1), { since, start } = layer!, { startRoom, startSpawn } = content.game!;
+  const bag = (before: string[]) => {
+    const runtime = createRuntime(content, { room: "zimmer", spawn: Object.keys(content.rooms.get("zimmer")!.def.spawns)[0]! });
+    runtime.runEffects([...[...start.flags, ...before].map((flag) => ({ type: "setFlag" as const, flag })), ...start.inventory.flatMap(({ item, count }) => Array.from({ length: count }, () => ({ type: "addItem" as const, item })))]);
+    runtime.runEffects([{ type: "changeRoom", room: startRoom, spawn: startSpawn }]);
+    assert.ok(settle(runtime, DEFAULTS));
+    return snapshotState(runtime.state).inventory;
+  };
+  const times = (n: number) => Object.fromEntries(start.inventory.map(({ item, count }) => [item, n * count]));
+  assert.deepEqual([bag([since]), bag([])], [times(1), times(2)]);
 });

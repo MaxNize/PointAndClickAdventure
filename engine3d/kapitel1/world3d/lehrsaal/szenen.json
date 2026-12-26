@@ -104,13 +104,43 @@
     "vorlesung-techniken": {
       "on": "cutscene",
       "ui": false,
-      "marks": { "schluss": { "when": { "flag": "vorlesung.techniken-vorbei" } } },
+      "marks": {
+        "da": { "when": { "says": "creare-creta-professor-alchemie-techniken", "nth": 1 } },
+        "tausch": { "when": { "says": "creare-creta-professor-alchemie-techniken", "nth": 2 } },
+        "gold": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 1 } },
+        "nein": { "when": { "says": "creare-creta-professor-alchemie-techniken", "nth": 3 } },
+        "schluss": { "when": { "flag": "vorlesung.techniken-vorbei" } }
+      },
       "shots": [
         {
           "how": "schnitt",
           "path": [
+            { "t": 0, "position": [6.6, 1.45, 6.7], "target": [4.95, 3.5, 2.5], "fov": 40 },
+            { "t": 9, "position": [6.45, 1.47, 6.45], "target": [4.95, 3.5, 2.5], "fov": 40 }
+          ]
+        },
+        {
+          "mark": "da",
+          "how": "schnitt",
+          "path": [
             { "t": 0, "position": [5.95, 1.75, 5.2], "target": [5.15, 1.25, 1.7], "fov": 32 },
             { "t": 14, "position": [5.9, 1.7, 4.85], "target": [5.15, 1.25, 1.7], "fov": 32 }
+          ]
+        },
+        {
+          "mark": "tausch",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.6, 1.6, 5.6], "target": [4.8, 3.45, 2.5], "fov": 40 },
+            { "t": 12, "position": [5.5, 1.62, 5.3], "target": [4.8, 3.45, 2.5], "fov": 40 }
+          ]
+        },
+        {
+          "mark": "nein",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.75, 5.2], "target": [5.15, 1.25, 1.7], "fov": 32 },
+            { "t": 8, "position": [5.9, 1.7, 4.85], "target": [5.15, 1.25, 1.7], "fov": 32 }
           ]
         },
         {

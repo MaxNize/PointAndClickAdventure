@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "magazin-ankunft",
+  "steps": [
+    { "type": "wait", "ms": 900 },
+    { "type": "walkTo", "x": 980, "y": 1000 },
+    { "type": "wait", "ms": 2600 },
+    { "type": "say", "text": "Die Regale gehen mit." },
+    { "type": "wait", "ms": 1200 }
+  ]
+}

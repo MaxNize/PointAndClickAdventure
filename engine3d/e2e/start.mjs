@@ -12,7 +12,7 @@ const FIXTURE = `e2e/fixtures/${testspiel}`;
 // Vor dem Laden der Werkzeuge: alias.mjs liest die Wahl beim Import.
 Object.assign(process.env, spiel ? { GAME: spiel } : { GAME: "hauptspiel", CONTENT_DIR: `${FIXTURE}/content`, WORLD_DIR: `${FIXTURE}/world3d` });
 const { launch, openPage, startServer } = await import("../tools/lib/browser.mjs");
-const { holdToSkip } = await import("./hold.mjs"), { CONTENT_DIR, GAME, ROOT, WORLD_DIR } = await import("../tools/lib/alias.mjs"), { baseOf } = await import("../tools/lib/games.mjs"), { checkLight, litRoomsOf } = await import("../tools/lib/lightFiles.mjs");
+const { holdToSkip } = await import("./hold.mjs"), { CONTENT_DIR, GAME, ROOT, WORLD_DIR } = await import("../tools/lib/alias.mjs"), { baseOf } = await import("../tools/lib/games.mjs"), { checkLight, litRoomsOf } = await import("../tools/lib/lightFiles.mjs"), { placementOf } = await import("@engine/core/scene/placement.ts");
 
 const VERBS = { look: "look", use: "use", talk: "talk", take: "take", open: "open" }, STEP_MS = 60_000;
 const { steps } = JSON.parse(fs.readFileSync(path.resolve(ROOT, CONTENT_DIR, "walkthrough.json"), "utf8"));
@@ -21,6 +21,12 @@ const { steps } = JSON.parse(fs.readFileSync(path.resolve(ROOT, CONTENT_DIR, "wa
 const CUTSCENES = path.resolve(ROOT, CONTENT_DIR, "cutscenes"), speaks = fs.existsSync(CUTSCENES) && fs.readdirSync(CUTSCENES).some((f) => JSON.parse(fs.readFileSync(path.join(CUTSCENES, f), "utf8")).steps.some((s) => s.type === "say"));
 /** So viele Sequenzen überstanden einen kurzen Klick. */
 let tapped = 0;
+
+/** Läuft in der Seite: Was liegt in der Bildmitte zuoberst, welche Fenster sind offen, wo steht die Figur? Sagt, warum ein Ziel fehlt. */
+const coverOf = () => {
+  const { room, player } = window.__spiel.state(), top = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+  return `Raum ${room}, Figur bei ${Math.round(player.x)}/${Math.round(player.y)}, zuoberst ${top?.tagName} ${top?.className}, offen: ${[...document.querySelectorAll("dialog[open]")].map((d) => d.className).join(", ") || "nichts"}`;
+};
 
 function hands(page) {
   const state = () => page.evaluate(() => window.__spiel.state());
@@ -32,15 +38,25 @@ function hands(page) {
       last = p;
       await page.waitForTimeout(60);
     }
-    throw new Error(`„${target}“ ist im Bild nirgends zu treffen`);
+    throw new Error(`„${target}“ ist im Bild nirgends zu treffen. ${await page.evaluate(coverOf)}`);
+  };
+  /** Ein Ziel kann kurz fehlen, etwa solange die Kamera nach einer Tür noch gleitet. Erst nach 1 s gilt es als außerhalb des Bildes. */
+  const outside = async (target) => {
+    for (let i = 0; i < 10; i++) {
+      if (await page.evaluate((t) => window.__spiel.screenOf(t), target)) return false;
+      await page.waitForTimeout(100);
+    }
+    return true;
   };
   /** Lange Räume zeigt die Folgekamera nur zum Teil: Liegt das Ziel außerhalb, geht Vita wie beim Spielen mit Klicks auf den Boden in seine Richtung. */
   const approach = async (target) => {
-    for (let i = 0; i < 6 && !(await page.evaluate((t) => window.__spiel.screenOf(t), target)); i++) {
-      const right = await page.evaluate((t) => {
-        const { content, state: s } = window.__spiel.game.ctx.host.runtime, { hotspots = {}, characters = [] } = content.rooms.get(s.room).def;
-        return (hotspots[t] ?? characters.find((c) => c.character === t))?.walkTo.x > s.player.x;
-      }, target);
+    for (let i = 0; i < 6 && await outside(target); i++) {
+      const { def, x, flags, inventory } = await page.evaluate(() => {
+        const { content, state: s } = window.__spiel.game.ctx.host.runtime;
+        return { def: content.rooms.get(s.room).def, x: s.player.x, flags: [...s.flags], inventory: [...s.inventory] };
+      });
+      // Eine Figur kann mehrere Plätze haben, es gilt der sichtbare. In einem Kapitel steht der des Prologs zuerst.
+      const right = (def.hotspots?.[target] ?? placementOf(def, target, { flags: new Set(flags), inventory: new Map(inventory) }))?.walkTo.x > x;
       await page.mouse.click(right ? 1720 : 200, 1000);
       await page.waitForTimeout(200);
       for (const end = Date.now() + 15_000; (await state()).player.path.length && Date.now() < end;) await page.waitForTimeout(100);
@@ -55,7 +71,8 @@ function hands(page) {
   const does = {
     async interact(s) { await click(s.target, "right"); await entry(`[data-entry="${VERBS[s.verb]}"]`); },
     exit: (s) => click(s.target),
-    async useItem(s) { await page.locator(`[data-inventory-item="${s.item}"]`).click({ button: "right" }); await entry('[data-entry="hold"]'); await click(s.target); },
+    // Erst hingehen, dann nehmen: Ein Klick auf den Boden legt den Gegenstand aus der Hand.
+    async useItem(s) { await approach(s.target); await page.locator(`[data-inventory-item="${s.item}"]`).click({ button: "right" }); await entry('[data-entry="hold"]'); await click(s.target); },
     async combine(s) { await page.locator(`[data-inventory-item="${s.a}"]`).click({ button: "right" }); await entry('[data-entry="combine"]'); await entry(`[data-item="${s.b}"]`); },
     async craft(s) {
       if (!(await book.count())) await page.locator("[data-testid=recipe-book-button]").click({ timeout: 5000 });

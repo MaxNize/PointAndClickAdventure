@@ -16,7 +16,10 @@
     },
     "r05-klumpen": {
       "visibleIf": {
-        "all": [{ "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] }, { "flag": "k1.r05.klumpen" }]
+        "all": [
+          { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
+          { "flag": "k1.r05.klumpen" }
+        ]
       }
     },
     "r05-weich": {
@@ -39,7 +42,9 @@
       }
     },
     "r05-rein": {
-      "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "any": [{ "flag": "k1.r05.fertig" }, { "flag": "k1.r05.gold" }] }] }
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s1w19" }, { "any": [{ "flag": "k1.r05.fertig" }, { "flag": "k1.r05.gold" }] }]
+      }
     },
     "r05-gold": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.gold" }] } },
     "r05-sand-1": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.strich-1" } }] } },
@@ -50,7 +55,7 @@
     "hotspot-tuer-korridor": {
       "verbs": { "look": [{ "type": "say", "text": "Da geht es zurück in den Korridor. Jetzt nicht." }] },
       "exit": {
-        "if": { "flag": "k1.r05.geloest" },
+        "if": { "any": [{ "not": { "flag": "zeit.s1w19" } }, { "flag": "k1.r05.geloest" }] },
         "else": [{ "type": "say", "text": "Wer jetzt hinausgeht, ist durchgefallen. Und Honor stünde allein hier." }]
       }
     },
@@ -165,7 +170,12 @@
                 ]
               }
             ],
-            "else": [{ "type": "say", "text": "Erst brauche ich Klärwasser und Bindeleim. Die Rezepte stehen in meinem Buch." }]
+            "else": [
+              {
+                "type": "say",
+                "text": "Erst brauche ich Klärwasser und Bindeleim. Die Rezepte stehen in meinem Buch."
+              }
+            ]
           }
         ]
       },
@@ -197,7 +207,10 @@
       "visibleIf": { "flag": "zeit.s1w19" },
       "verbs": {
         "look": [
-          { "type": "say", "text": "Grünspan und altes Papier. Derselbe Prüfer. Er sieht mich an, als wäre ich eine andere." }
+          {
+            "type": "say",
+            "text": "Grünspan und altes Papier. Derselbe Prüfer. Er sieht mich an, als wäre ich eine andere."
+          }
         ],
         "talk": [
           {
@@ -254,7 +267,9 @@
       "walkTo": { "x": 1180, "y": 650 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.leer" } }] },
       "verbs": {
-        "look": [{ "type": "say", "text": "Er hat seine drei Federn nach Größe sortiert. Jetzt sortiert er sie zurück." }],
+        "look": [
+          { "type": "say", "text": "Er hat seine drei Federn nach Größe sortiert. Jetzt sortiert er sie zurück." }
+        ],
         "talk": [{ "type": "startDialog", "dialog": "r05-honor" }]
       }
     },
@@ -268,7 +283,11 @@
       "verbs": {
         "look": [{ "type": "say", "text": "Siegelwachs. Das habe ich schon einmal gerochen, nachts im Gang." }],
         "talk": [
-          { "type": "say", "text": "Lass dich nicht stören. Ich bin gar nicht hier.", "speaker": "ordo-cera-kommunikator" }
+          {
+            "type": "say",
+            "text": "Lass dich nicht stören. Ich bin gar nicht hier.",
+            "speaker": "ordo-cera-kommunikator"
+          }
         ]
       }
     }

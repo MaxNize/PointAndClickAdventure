@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "abend": {
+      "when": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
+      "drives": [{ "do": "mood", "mood": "gang-abend", "ms": 900, "offMs": 900 }]
+    },
+    "winter": {
+      "when": { "flag": "zeit.s1w19" },
+      "drives": [{ "do": "mood", "mood": "gang-winter", "ms": 900, "offMs": 900 }]
+    },
+    "fruehling": {
+      "when": { "flag": "zeit.s2w1" },
+      "drives": [{ "do": "mood", "mood": "gang-fruehling", "ms": 900, "offMs": 900 }]
+    },
+    "sommernacht": {
+      "when": { "flag": "zeit.s2w14" },
+      "drives": [{ "do": "mood", "mood": "gang-nacht", "ms": 900, "offMs": 900 }]
+    }
+  }
+}

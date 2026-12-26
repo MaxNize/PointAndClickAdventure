@@ -52,8 +52,12 @@ const DAY: Running = {
   zimmer: { klang: ["fenster-rund-wind", "haus", "raumton"], stimmung: [] },
   // Räume des Kapitels
   lehrgang: { klang: [], stimmung: [] },
-  lehrsaal: { klang: ["kessel", "ofen"], stimmung: [] },
+  // Das Planetenwerk ist so laut, wie es sich dreht. Vor dem Unterricht steht es still.
+  lehrsaal: { klang: ["kessel", "ofen", "planetenwerk"], stimmung: [] },
   professorenzimmer: { klang: [], stimmung: [] },
+  bibliothek: { klang: [], stimmung: [] },
+  // Ohne Leuchtstein in der Hand ist es dunkel.
+  magazin: { klang: [], stimmung: ["stein-aus"] },
 };
 /** Setzt das Kapitel später `tag.abend`, die Lampe brennt */
 const EVENING: Running = {

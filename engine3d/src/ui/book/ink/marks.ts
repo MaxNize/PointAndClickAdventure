@@ -1,8 +1,9 @@
 // Ein Strich, ein Wort oder eine Fläche auf einer Buchseite, in Maßen der Doppelseite. `from` bis `to`: wann es erscheint (0 bis 1).
 export type P = readonly [number, number];
-type Timed = { from: number; to: number };
+type Timed = { from: number; to: number; /** Gehört zur Flüssigkeit im Gefäß: Ihr Spiegel steigt von unten nach oben und schwankt dabei. */ rise?: true };
 export type LineMark = Timed & { kind: "line"; points: readonly P[]; width: number; color: string };
-export type FillMark = Timed & { kind: "fill"; points: readonly P[]; color: string; /** Randstärke derselben Farbe */ edge?: number };
+/** `color` fehlt: malt nichts, hier wird nur überschrieben, was vorher dastand. `across`: Die Feder geht von links nach rechts darüber. */
+export type FillMark = Timed & { kind: "fill"; points: readonly P[]; color?: string; /** Randstärke derselben Farbe */ edge?: number; across?: true };
 export type WordMark = Timed & { kind: "word"; text: string; font: string; size: number; color: string; x: number; y: number; /** Drehung um `about` */ turn: number; about: P };
 export type Mark = LineMark | FillMark | WordMark;
 export type Loose = Omit<LineMark, "from" | "to"> | Omit<FillMark, "from" | "to"> | Omit<WordMark, "from" | "to">;

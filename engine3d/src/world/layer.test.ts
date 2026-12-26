@@ -117,6 +117,17 @@ test("FA-E-52: Dateien desselben Raums wachsen zusammen, derselbe Schlüssel auf
   assert.deepEqual(codes(joinWorld({ ...WORLD, "world3d/figuren/wirt.json": {} }, { "world3d/figuren/wirt.json": {} }).issues), ["layer.file-duplicate"]);
 });
 
+test("FA-E-52: Lampen und andere Abschnitte zum gebackenen Licht sind auch in einer erlaubten Datei ein Fehler", () => {
+  const found = (name: string, json: object) => joinWorld(WORLD, { [`world3d/stube/${name}`]: { schemaVersion: 1, ...json } }).issues.map((i) => `${i.code} ${i.path}`), when = { flag: "b" };
+  const lamp = { lights: { lampe: { type: "point", position: [0, 2, 0], color: "#ffffff", intensity: 5 } } };
+  for (const name of ["sounds.json", "cameras.json", "figuren.json"]) assert.deepEqual(found(name, { ...lamp, look: {}, motions: {} }), ["lights", "look", "motions"].map((key) => `game.base-light ${key}`), name);
+  assert.deepEqual(found("sounds.json", { signals: { neu: { when, drives: [{ do: "sound", sound: "wind" }, { do: "show", node: "move:truhe" }] } } }), ["game.base-light signals.neu.drives[1].do"], "`show` nimmt einen Knoten aus dem gebackenen Licht");
+  // Gegenprobe: Was in diese Dateien gehört, geht.
+  assert.deepEqual([found("sounds.json", { phases: {}, sounds: {}, signals: {} }), found("cameras.json", { cameras: {} }), found("figuren.json", { actors: {} })], [[], [], []]);
+  // In den eigenen Räumen der Schicht gilt das nicht, sie bäckt sie selbst.
+  assert.deepEqual(joinWorld(WORLD, { "world3d/flur/base.json": {}, "world3d/flur/cameras.json": { schemaVersion: 1, ...lamp } }).issues, []);
+});
+
 test("FA-E-53: Eine Beigabe hängt an der Basis des Prologs, die Quelle bleibt gleich", () => {
   const before = structuredClone(WORLD), { files, issues, extras } = joinWorld(WORLD, { [EXTRA]: extra() }), { rooms, issues: found } = composeRooms(files), { room } = rooms.get("stube")!;
   assert.deepEqual([issues, codes(found), EXTRA in files], [[], [], false]);
