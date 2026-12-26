@@ -11,7 +11,7 @@ export const turn = (kit: Kit, profile: V2[], segments = 32, bevel = 0): BufferG
 
 /** Altes Messing: gleichmäßig nachgedunkelt mit feinen Wolken, an Griffstellen vom Putzen blank */
 export const brass = (kit: Kit, g: BufferGeometry, { tone = -0.15, wear = 0.18, dirt = 0.4 } = {}): BufferGeometry =>
-  own(kit.paint(kit.paint(g, { tone, wear }), { dirt, where: ([x, y, z]) => 0.45 + 0.35 * kit.noise(x * 3, y * 3, z * 3 + 3) + 0.2 * kit.noise(x * 31, y * 31, z * 31) }));
+  own(kit.paint(kit.paint(g, { tone, wear }), { dirt, where: ([x, y, z]) => 0.6 + 0.12 * kit.noise(x * 3, y * 3, z * 3 + 3) + 0.2 * kit.noise(x * 31, y * 31, z * 31) }));
 
 /** Skala: `count` Striche rund um den Ring auf seiner Unterseite, jeder `long`-te reicht über die ganze Breite. Flache Einlagen, zu sehen nur von unten */
 export function ticks(kit: Kit, r: number, half: number, z: number, count: number, long: number): BufferGeometry[] {

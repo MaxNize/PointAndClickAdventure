@@ -47,7 +47,7 @@ function works(kit: Kit): Object3D {
 
 export default defineAsset({
   id: "planetenwerk",
-  budget: { triangles: 90000, size: [3.1, 2.4, 3.0], tolerance: 0.2 },
+  budget: { triangles: 90000, size: [3.05, 2.34, 2.78], tolerance: 0.05 },
   build: (kit) => {
     kit.ambient({ distance: 0.12, growth: 0.02 });
     const { brass, wood } = rod(kit), y = HANG.beam;

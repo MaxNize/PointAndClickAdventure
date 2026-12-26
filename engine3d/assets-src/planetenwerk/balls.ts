@@ -53,7 +53,7 @@ function rays(kit: Kit, r: number): BufferGeometry[] {
 }
 export function sun(kit: Kit, r: number): BufferGeometry[] {
   const collar = turn(kit, [[r - 0.006, -0.014], [r + 0.007, -0.011], [r + 0.011, 0], [r + 0.007, 0.011], [r - 0.006, 0.014]], 72);
-  return [own(kit.paint(kit.paint(globe(kit, r, 32, 64), { tone: 0.25, wear: 0.05 }), { dirt: 0.5, where: ([x, y, z]) => 0.8 * near(z, 0.05) + 0.5 * Math.max(0, kit.noise(x * 6, y * 6, z * 6) - 0.5) })), own(kit.paint(collar, { tone: 0.4 })), ...rays(kit, r)];
+  return [own(kit.paint(kit.paint(globe(kit, r, 32, 64), { tone: -0.25, wear: 0.05 }), { dirt: 0.5, where: ([x, y, z]) => 0.8 * near(z, 0.05) + 0.5 * Math.max(0, kit.noise(x * 6, y * 6, z * 6) - 0.5) })), own(kit.paint(collar, { tone: 0.4 })), ...rays(kit, r)];
 }
 export const BALLS: Record<string, (kit: Kit, r: number) => Ball> = { blei: lead, zinn: tin, eisen: iron, kupfer: copper, silber: silver };
 /** Eingelegter Faden rund um die Kugel, er kann glimmen */

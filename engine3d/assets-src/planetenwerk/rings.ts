@@ -21,7 +21,7 @@ export function hoop(kit: Kit, ring: Ring): Dressed {
       brass(kit, put(turn(kit, [[0.018 + layer * 0.005, -0.005], [0.056, -0.005], [0.062, 0], [0.056, 0.005], [0.018 + layer * 0.005, 0.005]], 28)), { wear: 0.6 }),
       ...[0, 120, 240].map((a) => brass(kit, spoke(kit, 0.052, r - half + 0.004, at + a, z, sweep, 0.0085 + r * 0.0035), { tone: -0.35, wear: 0.1, dirt: 0.55 })),
     ],
-    dark: ticks(kit, r, half - 0.0055, z - 0.0036, 60, 5),
+    dark: ticks(kit, r, half - 0.0055, z - 0.0048, 60, 5),
     gold: Array.from({ length: 12 }, (_, i) => kit.place(kit.lathe([[0, 0], [0.0052, 0], [0.003, 0.0036], [0, 0.0045]], { segments: 8, bevel: 0 }), { at: polar(r, at + 15 + i * 30, z - 0.003), rotate: [-90, 0, 0] })),
   };
 }
@@ -43,7 +43,7 @@ export function scale(kit: Kit): Dressed {
   const { r, half, ribs } = SCALE;
   return {
     messing: [brass(kit, turn(kit, band(r, half, 0.026, 0.01), 128), { tone: -0.15, wear: 0.08, dirt: 0.45 }), ...ribs.flatMap((deg) => rib(kit, deg))],
-    dark: ticks(kit, r, half - 0.013, -0.0066, 144, 4),
+    dark: ticks(kit, r, half - 0.013, -0.0082, 144, 4),
     gold: Array.from({ length: 12 }, (_, i) => own(kit.paint(kit.place(kit.lathe([[0, 0], [0.011, 0], [0.011, 0.004], [0.006, 0.009], [0, 0.011]], { segments: 12, bevel: 0 }), { at: polar(r, 5 + i * 30, -0.006), rotate: [-90, 0, 0] }), { wear: 0.2 }))),
   };
 }
