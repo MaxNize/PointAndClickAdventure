@@ -56,25 +56,27 @@ function boulder(kit: Kit, p: Painting) {
   }
 }
 
+/** Feld der Fassade zwischen zwei Pfeilern: `x` von 0 bis 1 quer, `h` in Metern unter der Krone */
+type Bay = (x: number, h: number) => V2;
+const ARCHES = [[0.15, 0.45], [0.6, 0.98], [1.13, RING.tall]] as const;
+/** Drei Bögen übereinander, jeder aus sieben Ecken. Ist die Krone gebrochen, fehlt der oberste. */
+function arches(p: Painting, on: Bay, z: number, dark: Tone, broken: number) {
+  for (const [top, foot] of broken > 0.08 ? ARCHES.slice(1) : ARCHES) quad(p, [on(0.24, foot), on(0.76, foot), on(0.76, top + 0.09), on(0.66, top + 0.03), on(0.5, top), on(0.34, top + 0.03), on(0.24, top + 0.09)], z + 0.03, dark);
+}
+
 /** Eine Hälfte des Rings. `near`: die Außenseite vor dem Stein. Sonst die Innenseite dahinter, man sieht sie links und rechts von ihm. */
 function arcade(kit: Kit, p: Painting, near: boolean, z: number) {
-  const N = 46, { a, b, tall } = RING, side = near ? -1 : 1, rim = (t: number, s = 1): V2 => [-a * s * Math.cos(t), side * b * s * Math.sin(t)];
+  const N = 46, { a, b, tall } = RING, { side, airy, deep } = near ? { side: -1, airy: 0.12, deep: 0.12 } : { side: 1, airy: 0.26, deep: 0.35 }, rim = (t: number, s = 1): V2 => [-a * s * Math.cos(t), side * b * s * Math.sin(t)];
   for (let i = 0; i < N; i++) {
     const [t0, t1] = [(i * Math.PI) / N, ((i + 1) * Math.PI) / N], [l, r] = [rim(t0), rim(t1)], tm = (t0 + t1) / 2, broken = near ? 0 : 0.28 * Math.max(0, kit.noise(i * 0.31, 2, 5, 8) - 0.45);
     // Außen steht die linke Seite in der Sonne, innen die rechte.
-    const face = new Vector3(-Math.cos(tm), 0, Math.sin(tm)).multiplyScalar(near ? 1 : -1).setZ(Math.sin(tm)), light = clamp(0.16 + 0.95 * face.dot(SUN)), wall = mix(sunlit(light), AIR, near ? 0.12 : 0.26);
-    const row = (h0: number, h1: number, paint: Tone, x0 = 0, x1 = 1) => { const on = (x: number, h: number): V2 => [l[0] + (r[0] - l[0]) * x, l[1] + (r[1] - l[1]) * x - h]; quad(p, [on(x0, h1), on(x1, h1), on(x1, h0), on(x0, h0)], z, paint); };
+    const face = new Vector3(side * Math.cos(tm), 0, Math.sin(tm)), wall = mix(sunlit(clamp(0.16 + 0.95 * face.dot(SUN))), AIR, airy);
+    const on: Bay = (x, h) => [l[0] + (r[0] - l[0]) * x, l[1] + (r[1] - l[1]) * x - h], row = (h0: number, h1: number, paint: Tone) => quad(p, [on(0, h1), on(1, h1), on(1, h0), on(0, h0)], z, paint);
     row(broken, tall, wall);
-    const dark = mix(HOLLOW, wall, near ? 0.12 : 0.35);
-    for (const [k, [top, foot]] of ([[0.15, 0.45], [0.6, 0.98], [1.13, tall]] as const).entries()) {
-      if (broken > 0.08 && k === 0) continue;
-      // Bogen aus sieben Ecken
-      const on = (x: number, h: number): V2 => [l[0] + (r[0] - l[0]) * x, l[1] + (r[1] - l[1]) * x - h], arch: V2[] = [on(0.24, foot), on(0.76, foot), on(0.76, top + 0.09), on(0.66, top + 0.03), on(0.5, top), on(0.34, top + 0.03), on(0.24, top + 0.09)];
-      quad(p, arch, z + 0.03, dark);
-    }
+    arches(p, on, z, mix(HOLLOW, wall, deep), broken);
     for (const h of [0.52, 1.05]) row(h - 0.012, h + 0.018, mix(wall, LIT, 0.35));
     // Krone des Rings: ihre Oberseite fängt das Licht
-    if (near) { const [li, ri] = [rim(t0, 0.955), rim(t1, 0.955)]; quad(p, [l, r, ri, li], z + 0.02, mix(LIT, AIR, 0.25)); }
+    if (near) quad(p, [l, r, rim(t1, 0.955), rim(t0, 0.955)], z + 0.02, mix(LIT, AIR, 0.25));
   }
 }
 
