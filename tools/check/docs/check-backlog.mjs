@@ -2,7 +2,7 @@
 // docs.backlog_missing, docs.backlog_duplicate, docs.backlog_drift, docs.backlog_orphan.
 // Braucht die GitHub-CLI `gh` mit Zugriff auf das Repo. Issues mit Label `prozess` sind ausgenommen.
 import { execFileSync } from "node:child_process";
-import { CATALOG, ID_PATTERN, catalogRows, finding, readMarkdown, runIfMain } from "./lib.mjs";
+import { ID_PATTERN, catalogOf, finding, readMarkdown, runIfMain } from "./lib.mjs";
 
 const TITLE_ID = new RegExp(`^(${ID_PATTERN})\\b`);
 const norm = (s) => s.replace(/\r/g, "").replace(/\s+/g, " ").trim();
@@ -52,9 +52,9 @@ export function fetchIssues(root) {
   return out.split("\n").filter(Boolean).map((l) => JSON.parse(l));
 }
 
-export function check(root) {
+export function check(root, { load = fetchIssues, files = readMarkdown } = {}) {
   let issues;
-  try { issues = fetchIssues(root); } catch (e) { return [finding("docs.backlog_unavailable", "gh", 0, `Issues nicht lesbar: ${String(e.message).split("\n")[0]}`)]; }
-  return findBacklogProblems(catalogRows(readMarkdown(root)[CATALOG] ?? ""), issues);
+  try { issues = load(root); } catch (e) { return [finding("docs.backlog_unavailable", "gh", 0, `Issues nicht lesbar: ${String(e.message).split("\n")[0]}`)]; }
+  return findBacklogProblems(catalogOf(files(root)), issues);
 }
 runIfMain(import.meta.url, check);

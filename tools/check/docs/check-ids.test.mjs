@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { findIdProblems } from "./check-ids.mjs";
-import { CATALOG } from "./lib.mjs";
+import { CATALOG, CATALOG_DIR } from "./lib.mjs";
 
 const row = (id) => `| ${id} | Bereich | Team | Das System muss x. | y |`;
 const catalog = (...ids) => ids.map(row).join("\n");
+const part = (name) => `${CATALOG_DIR}${name}.md`;
 
 test("EP-18: eindeutige IDs sind ok", () => {
   assert.deepEqual(findIdProblems({ [CATALOG]: catalog("FA-E-01", "EP-01") }), []);
@@ -14,6 +15,20 @@ test("EP-18: doppelt definierte ID wird mit beiden Zeilen gemeldet", () => {
   assert.equal(p.rule, "docs.id_duplicate");
   assert.equal(p.line, 3);
   assert.match(p.message, /Zeile 1/);
+});
+test("EP-18: dieselbe ID in zwei Teildateien wird mit Datei und Zeile gemeldet", () => {
+  const found = findIdProblems({ [part("prozess")]: catalog("FA-E-02", "FA-E-01"), [part("engine")]: catalog("FA-E-01") });
+  assert.deepEqual(found.map((p) => [p.rule, p.file, p.line]), [["docs.id_duplicate", part("prozess"), 2]]);
+  assert.match(found[0].message, /auch in docs\/voranalyse\/anforderungen\/engine\.md Zeile 1$/);
+});
+test("EP-18: Rest auf der Startseite und Zeile in der Teildatei gelten als doppelt", () => {
+  const [p] = findIdProblems({ [CATALOG]: catalog("FA-E-01"), [part("engine")]: catalog("FA-E-01") });
+  assert.equal(p.rule, "docs.id_duplicate");
+  assert.equal(p.file, part("engine"));
+});
+test("EP-19: ID aus einer Teildatei ist definiert, eine Tabelle außerhalb des Ordners definiert nichts", () => {
+  const files = { [part("engine")]: catalog("FA-E-01"), "docs/a.md": "FA-E-01", "docs/voranalyse/anforderungen-alt.md": catalog("FA-G-01") };
+  assert.deepEqual(findIdProblems(files).map((p) => [p.rule, p.file]), [["docs.id_undefined", "docs/voranalyse/anforderungen-alt.md"]]);
 });
 test("EP-19: Verweis auf definierte ID ist ok", () => {
   assert.deepEqual(findIdProblems({ [CATALOG]: catalog("FA-E-01"), "docs/a.md": "siehe FA-E-01" }), []);

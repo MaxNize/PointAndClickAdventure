@@ -15,7 +15,7 @@ Ergänzt den [Vertrag für Räume](raum.md). Beides steht in `base.json`.
 - **Die Tür hat Vorrang:** Verbindet eine Tür beide Räume, geht es immer durch sie, und ein Eintrag wirkt nicht. Soll die Kamera an einer Tür nicht fahren, sondern schneiden, steht das an der Tür selbst: `how` unter [`doors`](raum.md#türen).
 - Lädt der neue Raum noch, bleibt der alte im Bild, bis er bereit ist. Erst dann beginnt die Blende oder kommt der Schnitt.
 - Bis der neue Raum ganz da ist, nimmt das Spiel keine Befehle an. Ein Klick macht die Blende doppelt so schnell. Die Spielfigur steht danach am `spawn` des Wechsels.
-- **Zwei Wechsel hintereinander:** Überspringt jemand eine Szene, die erst nach B und dann nach C führt, kommt B nie ins Bild. Es geht aus dem alten Raum direkt nach C, sobald einer der beiden Wechsel ohne Tür ist, dann mit dessen Blende oder Schnitt. Eine Tür mit `how` zählt hier wie ein Wechsel ohne Tür.
+- **Zwei Wechsel hintereinander:** Überspringt jemand eine Szene, die erst nach B und dann nach C führt, kommt B nie ins Bild. Es geht aus dem alten Raum direkt nach C, sobald einer der beiden Wechsel ohne Tür ist, dann mit dessen Blende oder Schnitt. Eine Tür mit `how` zählt hier wie ein Wechsel ohne Tür ([Reihenfolge genau](../raeume.md#an-der-tür)).
 - Zu sehen ist immer nur ein Raum. Räume ohne gemeinsame Tür dürfen sich in der Welt also überlappen.
 
 | Regel | Fehlercode |

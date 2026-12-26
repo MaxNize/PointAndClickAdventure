@@ -27,11 +27,11 @@ const NEXT = Object.keys(loadGame(GAMES.kapitel1!).worlds.get(ROOM)!.doors).map(
 /** Durch welche Tür fährt die Kamera, an welcher schneidet sie (`how`)? */
 const cuts = (from: string) => doorFrom(loadGame(GAMES.kapitel1!).worlds, from, ROOM)!.how !== undefined, DOORS = NEXT.filter((from) => !cuts(from)), CUTS = NEXT.filter(cuts);
 
-type Edit = (world: Room3D, spawn: { x: number; y: number }) => void;
+type Edit = (world: Room3D, spawn: { x: number; y: number }, /** die Tür in dem Raum, aus dem es hinausgeht */ door: Room3D["doors"][string]) => void;
 /** Vita steht im Nachbarraum vor der Tür, die Fahrt beginnt. Beide Räume waren schon einmal dran. */
 function leaving(t: TestContext, from: string, flags: readonly string[], edit: Edit) {
   const { content, worlds } = loadGame(GAMES.kapitel1!), { exit, walkTo } = Object.values(content.rooms.get(from)!.def.hotspots!).find((h) => h.exit?.room === ROOM)!;
-  edit(worlds.get(ROOM)!, content.rooms.get(ROOM)!.def.spawns[exit!.spawn]!);
+  edit(worlds.get(ROOM)!, content.rooms.get(ROOM)!.def.spawns[exit!.spawn]!, doorFrom(worlds, from, ROOM)!);
   const game = playWorld(t, { content, worlds, assets: new Map(), players: [content.game!.player] }), { runtime, travel, actors, frame, go } = game;
   runtime.runEffects(flags.map((flag) => ({ type: "setFlag", flag })));
   for (const room of [ROOM, from]) {
@@ -70,10 +70,10 @@ for (const from of DOORS) for (const [story, flags] of Object.entries(STORIES)) 
   assert.equal(lost(t, from, flags), 0);
 });
 
-test("FA-E-31: Gegenprobe: Mit der `einfahrt` an der Lehrsaaltür oder mit Vitas Platz neben der Tür ist sie sekundenlang weg", (t) => {
+test("FA-E-31: Gegenprobe: Mit der `einfahrt` an der Lehrsaaltür oder mit Vitas Platz neben der Tür ist sie auf der Fahrt sekundenlang weg", (t) => {
   const flags = STORIES["leerer Gang"];
-  const old = lost(t, "bibliothek", flags, ({ cameras }) => Object.assign(cameras.einfahrt!, { position: [1.7, 1.65, 1.75], target: [6.6, 1.4, 1.05] }));
-  const beside = lost(t, "bibliothek", flags, (_, spawn) => Object.assign(spawn, { x: 1520, y: 230 }));
+  const old = lost(t, "bibliothek", flags, ({ cameras }, _, door) => { door.how = undefined; Object.assign(cameras.einfahrt!, { position: [1.7, 1.65, 1.75], target: [6.6, 1.4, 1.05] }); });
+  const beside = lost(t, "bibliothek", flags, (_, spawn, door) => { door.how = undefined; Object.assign(spawn, { x: 1520, y: 230 }); });
   assert.ok(old > 1 && beside > 1, `${old.toFixed(1)} s, ${beside.toFixed(1)} s`);
 });
 
@@ -93,7 +93,7 @@ for (const from of CUTS) for (const [story, flags] of Object.entries(STORIES)) t
 });
 
 test("FA-E-31: Gegenprobe zum Schnitt: Mit Vitas Platz an der Bibliothekstür stimmt der Anschluss nicht", (t) => {
-  assert.equal(afterCut(t, CUTS[0]!, STORIES["leerer Gang"], (_, spawn) => Object.assign(spawn, { x: 1520, y: 230 })).infront, false);
+  assert.equal(afterCut(t, "professorenzimmer", STORIES["leerer Gang"], (_, spawn) => Object.assign(spawn, { x: 1520, y: 230 })).infront, false);
 });
 
 test("FA-E-41: In Szene 10 steht die Tür zur Bibliothek nicht im Bild, Guttas Tür schon", (t) => {
