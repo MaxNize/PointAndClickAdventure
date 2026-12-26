@@ -318,7 +318,7 @@
             "then": [
               {
                 "type": "say",
-                "text": "Schnee bis an die Scheibe. Audacia und Fides sind schon draußen. Man hört Fides durch das Glas."
+                "text": "Audacia und Fides sind schon draußen. Man hört Fides durch das Glas."
               }
             ],
             "else": [
