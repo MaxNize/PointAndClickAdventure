@@ -5,7 +5,7 @@
     "position": [11.4, 0, 0.25],
     "rotationY": 0,
     "height": 3.4,
-    "outline": [[0, 0], [2400, 0], [2400, 700], [0, 700]]
+    "outline": [[0, 0], [1200, 0], [2400, 0], [2400, 700], [0, 700]]
   },
   "cameras": {
     "standard": {
@@ -17,7 +17,8 @@
   },
   "doors": {
     "hotspot-tuer-lehrsaal": { "asset": "tuer-lehrsaal", "leaf": 78 },
-    "hotspot-tuer-professorenzimmer": { "asset": "tuer-professorenzimmer", "leaf": -78 }
+    "hotspot-tuer-professorenzimmer": { "asset": "tuer-professorenzimmer", "leaf": -78 },
+    "hotspot-tuer-bibliothek": { "asset": "tuer-bibliothek", "leaf": -78 }
   },
   "passages": { "festsaal": { "how": "blende", "ms": 1600 }, "platz": { "how": "schnitt" }, "korridor": { "how": "blende", "ms": 600 } },
   "assets": [
@@ -28,16 +29,7 @@
       "at": [520, 55],
       "grey": [{ "box": [1.8, 0.46, 0.4], "at": [0, 0.23, 0], "hotspot": "hotspot-bank", "color": "#6b4a35" }]
     },
-    {
-      "id": "tuer-bibliothek",
-      "at": [1520, 0],
-      "grey": [
-        { "box": [1, 2.2, 0.08], "at": [0, 1.1, 0.05], "hotspot": "hotspot-tuer-bibliothek", "color": "#54402f" },
-        { "box": [0.12, 2.35, 0.14], "at": [-0.57, 1.18, 0.07], "color": "#4a3638" },
-        { "box": [0.12, 2.35, 0.14], "at": [0.57, 1.18, 0.07], "color": "#4a3638" },
-        { "box": [1.26, 0.14, 0.14], "at": [0, 2.36, 0.07], "color": "#4a3638" }
-      ]
-    },
+    { "id": "tuer-bibliothek", "at": [1520, 0] },
     {
       "id": "vitrine",
       "at": [785, 45],
@@ -114,9 +106,9 @@
       "grey": [
         { "box": [0.01, 2.5, 1.9], "at": [-0.005, 1.8, 0], "hotspot": "hotspot-fenster", "color": "#20202c" },
         { "box": [0.02, 2.5, 1.9], "at": [-0.02, 1.8, 0], "part": "jahr-herbst", "color": "#f0a55a" },
-        { "box": [0.02, 0.45, 1.9], "at": [-0.045, 0.78, 0], "part": "jahr-herbst", "color": "#8f5b32" },
-        { "box": [0.03, 0.3, 0.42], "at": [-0.09, 2.62, 0.42], "part": "jahr-herbst", "color": "#c9502a" },
-        { "box": [0.03, 0.16, 0.26], "at": [-0.09, 2.3, -0.42], "part": "jahr-herbst", "color": "#c9502a" },
+        { "box": [0.02, 0.45, 1.9], "at": [-0.045, 0.78, 0], "part": "herbst-tag", "color": "#8f5b32" },
+        { "box": [0.03, 0.3, 0.42], "at": [-0.09, 2.62, 0.42], "part": "herbst-tag", "color": "#c9502a" },
+        { "box": [0.03, 0.16, 0.26], "at": [-0.09, 2.3, -0.42], "part": "herbst-tag", "color": "#c9502a" },
         { "box": [0.03, 0.34, 0.6], "at": [-0.09, 2.72, -0.1], "part": "laub-voll", "color": "#e8872e" },
         { "box": [0.03, 0.4, 0.44], "at": [-0.09, 2.42, 0.62], "part": "laub-voll", "color": "#e8872e" },
         { "box": [0.03, 0.3, 0.5], "at": [-0.09, 2.2, -0.5], "part": "laub-voll", "color": "#e8872e" },
@@ -162,15 +154,22 @@
         { "box": [0.14, 2.62, 0.09], "at": [-0.07, 1.8, 0.97], "color": "#4a3638" },
         { "box": [0.14, 0.09, 2.03], "at": [-0.07, 3.1, 0], "color": "#4a3638" },
         { "box": [0.13, 0.05, 1.9], "at": [-0.065, 1.7, 0], "color": "#4a3638" },
-        { "box": [0.24, 0.08, 2.1], "at": [-0.12, 0.5, 0], "color": "#4a3638" }
+        { "box": [0.24, 0.08, 2.1], "at": [-0.12, 0.5, 0], "color": "#4a3638" },
+        { "box": [0.02, 0.45, 1.9], "at": [-0.045, 0.78, 0], "part": "fenster-abend", "color": "#171426" },
+        { "box": [0.03, 0.3, 0.42], "at": [-0.09, 2.62, 0.42], "part": "fenster-abend", "color": "#171426" },
+        { "box": [0.03, 0.16, 0.26], "at": [-0.09, 2.3, -0.42], "part": "fenster-abend", "color": "#171426" },
+        { "box": [0.03, 0.34, 0.6], "at": [-0.09, 2.72, -0.1], "part": "fenster-abend", "color": "#171426" },
+        { "box": [0.03, 0.4, 0.44], "at": [-0.09, 2.42, 0.62], "part": "fenster-abend", "color": "#171426" },
+        { "box": [0.03, 0.3, 0.5], "at": [-0.09, 2.2, -0.5], "part": "fenster-abend", "color": "#171426" },
+        { "box": [0.03, 0.22, 0.3], "at": [-0.09, 1.95, 0.66], "part": "fenster-abend", "color": "#171426" }
       ]
     },
     {
       "id": "fensterlicht",
       "at": [2400, 460],
       "grey": [
-        { "box": [1.3, 0.01, 1.7], "at": [-0.95, 0.006, 0], "part": "jahr-herbst", "color": "#c98a52" },
-        { "box": [1.3, 0.01, 1.35], "at": [-2.3, 0.006, 0.05], "part": "jahr-herbst", "color": "#c98a52" },
+        { "box": [1.3, 0.01, 1.7], "at": [-0.95, 0.006, 0], "part": "herbst-tag", "color": "#c98a52" },
+        { "box": [1.3, 0.01, 1.35], "at": [-2.3, 0.006, 0.05], "part": "herbst-tag", "color": "#c98a52" },
         { "box": [1.3, 0.01, 1.7], "at": [-0.95, 0.006, 0], "part": "jahr-schnee", "color": "#c9d6e8" },
         { "box": [1.3, 0.01, 1.35], "at": [-2.3, 0.006, 0.05], "part": "jahr-schnee", "color": "#c9d6e8" },
         { "box": [1.3, 0.01, 1.7], "at": [-0.95, 0.006, 0], "part": "jahr-fruehling", "color": "#d9dca0" },

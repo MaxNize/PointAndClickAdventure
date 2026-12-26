@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-frage",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "fabula-membrana-bibliothekarin", "text": "Ja? Ich lese mit dem anderen Auge weiter." }],
+      "options": [
+        {
+          "id": "zeigen",
+          "text": "Geht der hier? (Leuchtstein zeigen)",
+          "if": { "all": [{ "hasItem": "leuchtstein" }, { "not": { "flag": "k1.r04.erlaubt" } }] },
+          "next": "zeigen"
+        },
+        {
+          "id": "licht",
+          "text": "Wie komme ich an Licht?",
+          "if": { "not": { "flag": "k1.r04.erlaubt" } },
+          "next": "licht"
+        },
+        { "id": "code", "text": "Wie lese ich den Zettel?", "next": "code" },
+        { "id": "nichts", "text": "Schon gut.", "end": true }
+      ]
+    },
+    "licht": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Mit einem Leuchtstein. Schwerspat und Holzkohle, das steht in jedem Rezeptbuch."
+        },
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "In deinem doch hoffentlich auch." }
+      ],
+      "options": [{ "id": "gut", "text": "Doch. Das steht drin.", "end": true }]
+    },
+    "code": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Neben dem Gitter hängt ein Schild. Ich habe es selbst geschrieben. Es ist kurz, aber es hat ein Ende."
+        },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Und daneben der Lageplan. Den solltest du im Kopf haben, bevor es dunkel wird."
+        }
+      ],
+      "options": [{ "id": "gut", "text": "Danke.", "end": true }]
+    },
+    "zeigen": {
+      "lines": [
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Einer. Die alten Seiten vertragen kein Licht." },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Such in Ruhe, aber such nicht überall. An jedem falschen Regal wird er schwächer, und nach dem dritten ist er aus."
+        },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Dann findest du nur noch das Gitter. Das finden alle."
+        }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k1.r04.erlaubt" }, { "type": "setFlag", "flag": "k1.r04.licht" }],
+      "options": [{ "id": "los", "text": "Einer reicht mir.", "end": true }]
+    }
+  }
+}

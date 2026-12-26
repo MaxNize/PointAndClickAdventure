@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "leuchtstein",
+  "name": "Leuchtstein",
+  "result": "leuchtstein",
+  "unlockedBy": "vorlesung.vorbei",
+  "ingredients": ["Schwerspat", "Holzkohle"],
+  "summary": "Gibt Licht.",
+  "page": 3,
+  "note": "Er gibt nur zurück, was er bekommen hat."
+}

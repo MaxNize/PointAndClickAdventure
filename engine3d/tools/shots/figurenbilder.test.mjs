@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readAddress } from "../../src/figurenraum/address.ts";
-import { pictures, startAddress, VIEWS } from "./figurenbilder.mjs";
+import { LOOKS, readAddress } from "../../src/figurenraum/address.ts";
+import { checkLook, pictures, startAddress, VIEWS } from "./figurenbilder.mjs";
 
 test("FA-DEV-27: figurenbilder nimmt ohne Angabe jede Ansicht in drei Räumen auf, jede Datei nur einmal", () => {
   const all = pictures("kolben");
@@ -27,5 +27,13 @@ test("FA-DEV-27: figurenbilder öffnet die Seite gleich mit dem gewünschten Aus
     const all = pictures("vita", look === "bekannt" ? {} : { aussehen: look });
     assert.equal(readAddress(`?${startAddress(all[0].view).split("?")[1]}`).look, look);
     assert.ok(all.every((p) => p.view.look === look));
+  }
+});
+
+test("FA-DEV-27: figurenbilder bricht bei einem unbekannten Aussehen ab und nennt alle, die es gibt", () => {
+  for (const look of LOOKS) assert.equal(checkLook(look), look);
+  for (const wrong of ["quatsch", "", "Fremd"]) {
+    assert.throws(() => checkLook(wrong), { message: `shots.look-unknown: Das Aussehen „${wrong}“ gibt es nicht. Es gibt: fremd, angesprochen, bekannt, farbig` });
+    assert.throws(() => pictures("vita", { aussehen: wrong }), /shots\.look-unknown/);
   }
 });

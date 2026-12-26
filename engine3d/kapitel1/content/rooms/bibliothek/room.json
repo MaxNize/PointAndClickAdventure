@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "id": "bibliothek",
+  "name": "Bibliothek",
+  "walkable": {
+    "outer": [[60, 150], [1940, 150], [1940, 360], [1860, 360], [1860, 1180], [140, 1180], [140, 360], [60, 360]],
+    "holes": [[[660, 460], [1130, 460], [1130, 740], [660, 740]]]
+  },
+  "depth": { "far": { "y": 150, "scale": 1 }, "near": { "y": 1180, "scale": 1 } },
+  "spawns": {
+    "von-lehrgang": { "x": 620, "y": 250, "facing": "right" },
+    "von-magazin": { "x": 1640, "y": 250, "facing": "left" }
+  },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "hasItem": "geschichtsbuch" }, { "not": { "flag": "k1.r04.fertig" } }] },
+      "then": [
+        { "type": "wait", "ms": 500 },
+        { "type": "walkTo", "x": 1210, "y": 600 },
+        { "type": "face", "facing": "left" },
+        { "type": "startDialog", "dialog": "r04-ausleihe" }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-tuer-lehrgang": {
+      "name": "Tür zum Lehrgang",
+      "walkTo": { "x": 150, "y": 230 },
+      "facing": "left",
+      "verbs": { "look": [{ "type": "say", "text": "Der Gang. Dort darf man wieder laut sein." }] },
+      "exit": { "room": "lehrgang", "spawn": "von-bibliothek" }
+    },
+    "hotspot-regale": {
+      "name": "Regale",
+      "walkTo": { "x": 500, "y": 180 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Rücken an Rücken bis unter die Decke. Oben stehen die, die keiner mehr vermisst." }
+        ]
+      }
+    },
+    "hotspot-lageplan": {
+      "name": "Lageplan",
+      "walkTo": { "x": 1380, "y": 180 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Magazin. Drei Gänge: links A, Alchemie. In der Mitte H, Heilkunde. Rechts G, Geschichte.“"
+          },
+          {
+            "type": "say",
+            "text": "„In jedem Gang vier Regale: 1 und 2 vorn, 3 und 4 hinten. Die ungeraden stehen links.“"
+          },
+          { "type": "say", "text": "Zwei Lampen sind eingezeichnet. Beide hat jemand durchgestrichen." }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-schild": {
+      "name": "Schild",
+      "walkTo": { "x": 1650, "y": 180 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "„So liest du deinen Zettel. Zuerst der Buchstabe: das Fach, ein Gang für jedes.“" },
+          {
+            "type": "say",
+            "text": "„Dann das Jahr, in dem das Buch geschrieben wurde. Gezählt wird ab dem Einschlag.“"
+          },
+          {
+            "type": "say",
+            "text": "„Zuletzt das Regal.“ Und ganz klein: „Jahr 0 führen wir nicht. Da hatte niemand eine Hand frei.“"
+          }
+        ]
+      },
+      "useItem": { "leihzettel": [{ "type": "say", "text": "G. 409. Und dann eine 3. Fach, Jahr, Regal." }] }
+    },
+    "hotspot-gitter": {
+      "name": "Gittertür zum Magazin",
+      "walkTo": { "x": 1850, "y": 230 },
+      "facing": "right",
+      "verbs": { "look": [{ "type": "say", "text": "Dahinter hört das Licht einfach auf." }] },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      },
+      "exit": {
+        "room": "magazin",
+        "spawn": "von-bibliothek",
+        "if": { "flag": "k1.r04.erlaubt" },
+        "else": [
+          {
+            "type": "say",
+            "text": "Abgeschlossen. Den Schlüssel hat die Frau am Pult, und sie sieht alles, was sie nicht liest."
+          }
+        ]
+      }
+    },
+    "hotspot-pult": {
+      "name": "Pult",
+      "walkTo": { "x": 880, "y": 800 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Der einzige helle Fleck im Raum. Genau so groß wie ein aufgeschlagenes Buch und die Frau dahinter."
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "fabula-membrana-bibliothekarin",
+      "x": 960,
+      "y": 510,
+      "facing": "front",
+      "walkTo": { "x": 1210, "y": 600 },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "fabula.vorgestellt" },
+            "then": [{ "type": "say", "text": "Fabula Membrana. Ihr Finger liegt noch auf der Zeile." }],
+            "else": [{ "type": "say", "text": "Pergament. Sie liest, und ihre Lippen spielen alle Rollen mit." }]
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r04.fertig" },
+            "then": [
+              { "type": "say", "text": "Und? Schon auf Seite dreizehn?", "speaker": "fabula-membrana-bibliothekarin" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "hasItem": "geschichtsbuch" },
+                "then": [{ "type": "startDialog", "dialog": "r04-ausleihe" }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.begonnen" },
+                    "then": [{ "type": "startDialog", "dialog": "r04-frage" }],
+                    "else": [{ "type": "startDialog", "dialog": "r04-fabula" }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "give": {
+        "leihzettel": [
+          {
+            "type": "say",
+            "text": "G, 409. Behalt ihn, bis du das Buch hast. Da drin ist er klüger als ich.",
+            "speaker": "fabula-membrana-bibliothekarin"
+          }
+        ],
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r04.erlaubt" },
+            "then": [
+              { "type": "say", "text": "Einer. Dabei bleibt es.", "speaker": "fabula-membrana-bibliothekarin" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.begonnen" },
+                "then": [{ "type": "startDialog", "dialog": "r04-frage" }],
+                "else": [{ "type": "startDialog", "dialog": "r04-fabula" }]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

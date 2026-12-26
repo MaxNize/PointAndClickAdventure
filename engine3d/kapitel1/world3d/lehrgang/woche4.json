@@ -3,7 +3,7 @@
   "cameras": {
     "gespraech-r09-streit-player": { "position": [9.9, 1.5, 3.35], "target": [9.05, 1.35, 2.1], "fov": 34 },
     "gespraech-r09-streit-plus-argentum-schulbully": { "position": [9.1, 1.5, 3.4], "target": [9.95, 1.35, 2.2], "fov": 34 },
-    "gespraech-r09-streit-placere-mel-schleimer": { "position": [10.9, 1.5, 3.3], "target": [10.4, 1.35, 1.65], "fov": 34 },
+    "gespraech-r09-streit-placere-mel-schleimer": { "position": [10.5, 1.5, 3.4], "target": [10.4, 1.35, 1.65], "fov": 34 },
     "gespraech-r09-venia-player": { "position": [11.0, 1.5, 3.35], "target": [9.75, 1.35, 2.15], "fov": 34 },
     "gespraech-r09-venia-venia-argilla-armes-maedchen": { "position": [10.2, 1.5, 3.35], "target": [10.9, 1.35, 2.35], "fov": 34 }
   }

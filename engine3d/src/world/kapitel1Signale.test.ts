@@ -55,6 +55,9 @@ const DAY: Running = {
   // Das Planetenwerk ist so laut, wie es sich dreht. Vor dem Unterricht steht es still.
   lehrsaal: { klang: ["kessel", "ofen", "planetenwerk"], stimmung: [] },
   professorenzimmer: { klang: [], stimmung: [] },
+  bibliothek: { klang: [], stimmung: [] },
+  // Ohne Leuchtstein in der Hand ist es dunkel.
+  magazin: { klang: [], stimmung: ["stein-aus"] },
 };
 /** Setzt das Kapitel später `tag.abend`, die Lampe brennt */
 const EVENING: Running = {

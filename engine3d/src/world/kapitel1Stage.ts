@@ -98,11 +98,11 @@ export const targetsOf = (id: string, state: WorldState) => {
 };
 
 type Footprint = { asset: string; mid: Point; half: Point; from: number; to: number };
-/** Kästen eines Raums im Grundriss (Einheiten) mit Unter- und Oberkante (m), gedrehte nur mit ihrem Umkreis. Ohne Flächen auf dem Boden */
-const boxesOf = (id: string): Footprint[] => worlds.get(id)!.assets.flatMap((a) => (a.grey ?? []).flatMap((g) => {
-  const from = (a.elevation ?? 0) + g.at[1] - g.box[1] / 2, round = g.turn === undefined ? undefined : Math.hypot(g.box[0], g.box[2]) / 2;
-  return from + g.box[1] < 0.05 ? [] : [{ asset: a.id, mid: [a.at![0] + g.at[0] / U, a.at![1] + g.at[2] / U] as Point, half: [(round ?? g.box[0] / 2) / U, (round ?? g.box[2] / 2) / U] as Point, from, to: from + g.box[1] }];
-}));
+/** Kästen eines Raums im Grundriss (Einheiten) mit Unter- und Oberkante (m), mit dem Asset gedreht. Einzeln gedrehte zählen mit ihrem Umkreis. Ohne Flächen auf dem Boden */
+const boxesOf = (id: string): Footprint[] => worlds.get(id)!.assets.flatMap((a) => { const yaw = ((a.rotationY ?? 0) * Math.PI) / 180, c = Math.cos(yaw), s = Math.sin(yaw); return (a.grey ?? []).flatMap((g) => {
+  const from = (a.elevation ?? 0) + g.at[1] - g.box[1] / 2, round = g.turn === undefined ? undefined : Math.hypot(g.box[0], g.box[2]) / 2, [w, d] = [round ?? g.box[0] / 2, round ?? g.box[2] / 2], [x, , z] = g.at;
+  return from + g.box[1] < 0.05 ? [] : [{ asset: a.id, mid: [a.at![0] + (x * c + z * s) / U, a.at![1] + (z * c - x * s) / U] as Point, half: [(Math.abs(c) * w + Math.abs(s) * d) / U, (Math.abs(s) * w + Math.abs(c) * d) / U] as Point, from, to: from + g.box[1] }];
+}); });
 const crosses = ([x, y]: Point, [ax, ay]: Point, [bx, by]: Point) => (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax;
 const inside = (p: Point, ring: readonly Point[]) => ring.filter((a, i) => crosses(p, a, ring[(i + 1) % ring.length]!)).length % 2 === 1;
 /** Raster über der Grundfläche, alle 2,5 cm */
@@ -154,7 +154,7 @@ export function blockedFloor(id: string): string[] {
   const low = boxesOf(id).filter((b) => b.from < 1.7);
   const goals = [...Object.entries(hotspots).map(([name, h]) => [name, h.walkTo] as const), ...characters.map((c) => [c.character, c.walkTo] as const)];
   return [
-    ...low.filter((f) => gridOf(f).some(walk)).map((f) => `${id}: ${f.asset} auf dem Weg`),
+    ...new Set(low.filter((f) => gridOf(f).some(walk)).map((f) => `${id}: ${f.asset} auf dem Weg`)),
     ...low.flatMap((f) => characters.filter((c) => Math.abs(c.x - f.mid[0]) < f.half[0] + 20 && Math.abs(c.y - f.mid[1]) < f.half[1] + 20).map((c) => `${id}: ${c.character} an ${f.asset}`)),
     ...goals.filter(([, { x, y }]) => [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]].some(([dx, dy]) => !walk([x + dx!, y + dy!]))).map(([name]) => `${id}: Laufziel von ${name}`),
   ];
