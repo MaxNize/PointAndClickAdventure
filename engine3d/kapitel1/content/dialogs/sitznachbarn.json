@@ -11,6 +11,7 @@
         { "speaker": "player", "text": "Vita. Eisen, das merke ich mir." },
         { "speaker": "fides-stannum-neuer-freund", "text": "Das glaubst du mir nie: Unser Professor steht seit zehn Minuten vor dem falschen Raum." }
       ],
+      "effects": [ { "type": "setFlag", "flag": "audacia.vorgestellt" } ],
       "options": [
         { "id": "sagen", "text": "Und keiner sagt es ihm?", "next": "sagen" },
         { "id": "kennen", "text": "Kennt ihr euch schon lange?", "next": "kennen" }
@@ -30,7 +31,7 @@
         { "speaker": "player", "text": "Eisen und Zinn." },
         { "speaker": "audacia-ferrum-neue-freundin", "text": "Der Platz neben mir ist frei." }
       ],
-      "effects": [ { "type": "setFlag", "flag": "vorlesung.kennengelernt" } ]
+      "effects": [ { "type": "setFlag", "flag": "fides.vorgestellt" }, { "type": "setFlag", "flag": "vorlesung.kennengelernt" } ]
     }
   }
 }

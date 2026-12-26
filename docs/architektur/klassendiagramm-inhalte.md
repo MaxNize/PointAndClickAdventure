@@ -88,8 +88,8 @@ classDiagram
         <<Zod>>
         id: id
         name: string
-        height: number
-        speed: number
+        unknown: Ersatzname bis until
+        height, speed: number
         textColor: string
         pivots
     }

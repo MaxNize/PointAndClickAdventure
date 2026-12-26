@@ -53,6 +53,26 @@ test("FA-E-47: Flags und Gegenstände in einer Mindestzahl zählen als gelesen",
   ]);
 });
 
+test("FA-E-48: ein Ersatzname, dessen Bedingung nie gilt, fällt auf, einer ohne Bedingung auch", () => {
+  const files = fixture(), file = Object.keys(files).find((f) => f.endsWith("/character.json"));
+  files[file].unknown = { name: "Blei", until: { flag: "nie" } };
+  assert.deepEqual(found(files), [`content.flag-never-set ${file} unknown.until: Flag „nie“ wird nirgends gesetzt`]);
+  files[file].unknown = { name: "Blei" };
+  assert.ok(found(files).some((e) => e.includes("unknown.until")), "until ist Pflicht");
+});
+
+test("FA-E-49: ein Platz hinter einem Eintrag ohne visibleIf meldet room.character-shadowed", () => {
+  const files = fixture(), open = structuredClone(files[ROOM].characters[0]);
+  delete open.visibleIf;
+  files[ROOM].hotspots["hotspot-kiste"].verbs.use = [{ type: "setFlag", flag: "woche2" }];
+  const second = { ...open, visibleIf: { flag: "woche2" } };
+  files[ROOM].characters = [second, open];
+  assert.deepEqual(found(files), [], "bedingt zuerst, ohne Bedingung zuletzt: beide erreichbar");
+  files[ROOM].characters = [second, open, second, open];
+  const message = (i) => `room.character-shadowed ${ROOM} characters.${i}: Platz von „${open.character}“ gilt nie, weil characters.1 kein visibleIf hat. Eintrag ohne visibleIf ans Ende stellen`;
+  assert.deepEqual(found(files), [message(2), message(3)]);
+});
+
 test("FA-E-46: die Sperrbedingung einer Option zählt als gelesen", () => {
   const files = fixture();
   files["content/dialogs/d.json"] = dialog({ a: node([{ id: "x", text: "X", lockedIf: { flag: "nie" }, end: true }]) });

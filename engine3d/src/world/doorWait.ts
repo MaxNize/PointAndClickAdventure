@@ -2,6 +2,7 @@
 // folgt wie sonst. Die Fahrt selbst (transit.ts) braucht Figuren und Griffe des neuen Raums und wird erst danach geplant.
 import { Vector3 } from "three";
 import { findPath } from "@engine/core/pathfinding/findPath.ts";
+import { castOf } from "@engine/core/scene/placement.ts";
 import type { Actors, ActorView } from "./actors.ts";
 import { pathAround } from "./aroundFigures.ts";
 import { yawTo } from "./follow.ts";
@@ -11,7 +12,7 @@ import { floorPath } from "./transitPath.ts";
 
 /** Wer in diesem Raum gerade zu sehen ist */
 const standing = (actors: Pick<Actors, "view">, { id, def }: StageRoom): Vector3[] =>
-  (def.characters ?? []).flatMap(({ character }) => { const root = actors.view(`figur-${character}`, id)?.root; return root?.visible ? [root.position] : []; });
+  castOf(def).flatMap((character) => { const root = actors.view(`figur-${character}`, id)?.root; return root?.visible ? [root.position] : []; });
 
 /** Weg der Figur bis vor die Tür, um die anderen im Raum herum. Aus einem Gespräch heraus („Bringen Sie mich zur Bühne!“) kann sie überall im Raum stehen. */
 export function approach(room: StageRoom, asset: string, position: Vector3, actors: Pick<Actors, "view">): Vector3[] {

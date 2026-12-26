@@ -4,6 +4,10 @@
     "room": "lehrgang",
     "player": { "x": 700, "y": 400, "facing": "right" },
     "flags": [
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "iuvare.vorgestellt",
+      "honor.vorgestellt",
       "lehrgang.betreten",
       "rezeptbuch.erhalten",
       "vorlesung.kennengelernt",
