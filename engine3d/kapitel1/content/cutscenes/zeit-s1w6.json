@@ -5,7 +5,7 @@
     { "type": "wait", "ms": 2600 },
     { "type": "clearFlag", "flag": "zeit.s1w4" },
     { "type": "setFlag", "flag": "zeit.s1w6" },
-    { "type": "wait", "ms": 3800 },
-    { "type": "endGame" }
+    { "type": "wait", "ms": 3200 },
+    { "type": "say", "text": "Die Post ist da. Man hört es bis hier unten." }
   ]
 }

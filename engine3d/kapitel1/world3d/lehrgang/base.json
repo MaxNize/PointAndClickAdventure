@@ -14,6 +14,7 @@
     "hotspot-tuer-lehrsaal": { "asset": "tuer-lehrsaal", "leaf": 78 },
     "hotspot-tuer-professorenzimmer": { "asset": "tuer-professorenzimmer", "leaf": -78 }
   },
+  "passages": { "festsaal": { "how": "blende", "ms": 1600 } },
   "assets": [
     { "id": "tuer-lehrsaal", "at": [0, 180], "rotationY": 90 },
     { "id": "tuer-professorenzimmer", "at": [980, 0] },

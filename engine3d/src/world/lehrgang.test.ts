@@ -2,6 +2,7 @@
 // zeigt die Jahreszeit, nach jedem Zeitsprung genau eine.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { exitEffects } from "@engine/core/effects/room/exit.ts";
 import { isVisible } from "@engine/core/state/conditions.ts";
 import { content, files, play, roomOf, targetsOf, worlds } from "./kapitel1Stage.ts";
 import { goalAt, standardGoal } from "./viewCamera.ts";
@@ -51,15 +52,13 @@ test("FA-E-41: Das Fenster am Ende des Lehrgangs zeigt nach jedem Zeitsprung gen
   assert.equal(new Set(colors).size, 4);
 });
 
-test("FA-E-40: Wer die Treppe herunterkommt, steht davor, und oben ist nichts zu holen, solange kein Ziel eingetragen ist", (t) => {
-  const { runtime, enter } = play(t), said: string[] = [];
-  runtime.events.on("say", ({ text }) => said.push(text));
-  enter(ROOM, ["lehrgang.betreten"]);
-  runtime.runEffects(hotspots["hotspot-treppe"]!.verbs.use!);
-  assert.deepEqual([runtime.state.room, said.length], [ROOM, 1]);
-  const { walkTo } = hotspots["hotspot-treppe"]!, spawn = spawns["von-treppe"]!;
+test("FA-E-40: Die Treppe führt nur dorthin, wo gerade etwas ansteht, und wer herunterkommt, steht davor", (t) => {
+  const { exit, walkTo } = hotspots["hotspot-treppe"]!, spawn = spawns["von-treppe"]!;
+  const climb = (flags: string[]) => { const { runtime, enter } = play(t); enter(ROOM, ["lehrgang.betreten", "festsaal.betreten", ...flags]); runtime.runEffects(exitEffects(exit!)); return runtime.state.room; };
+  assert.deepEqual([climb(["zeit.s1w4"]), climb(["zeit.s1w6"])], [ROOM, "festsaal"]);
   assert.ok(Math.hypot(spawn.x - walkTo.x, spawn.y - walkTo.y) < 100);
-  assert.ok(content.rooms.get(ROOM));
+  const back = roomOf("festsaal").hotspots!["hotspot-treppe-hinab"]!.exit!;
+  assert.deepEqual([back.room, back.spawn], [ROOM, "von-treppe"]);
 });
 
 test("FA-E-41: Im Streit nennt Placere in jeder Runde das Wort, an dem der passende Konter ansetzt, auch nach einem Fehler", () => {

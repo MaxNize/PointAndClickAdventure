@@ -29,8 +29,8 @@
     { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "interact", "target": "hotspot-guttas-tuer", "verb": "open" },
     { "do": "interact", "target": "hotspot-aushang", "verb": "look" },
-    { "do": "interact", "target": "hotspot-treppe", "verb": "use" },
-    { "do": "interact", "target": "hotspot-treppe", "verb": "use" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-treppe" },
     { "do": "exit", "target": "hotspot-tuer-lehrsaal" }
   ],
   "expect": {

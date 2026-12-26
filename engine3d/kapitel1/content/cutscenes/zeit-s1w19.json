@@ -1,5 +1,5 @@
 {
   "schemaVersion": 1,
   "id": "zeit-s1w19",
-  "steps": [{ "type": "wait", "ms": 2600 }, { "type": "setFlag", "flag": "zeit.s1w19" }, { "type": "wait", "ms": 3800 }]
+  "steps": [{ "type": "wait", "ms": 5200 }, { "type": "clearFlag", "flag": "zeit.s1w6" }, { "type": "setFlag", "flag": "zeit.s1w19" }]
 }

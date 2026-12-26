@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-post",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "iuvare-sal-professor-alchemie",
+          "text": "Vita! Sorry für das Chaos. Heute bin ich die Post, der Bote steckt noch im Regen."
+        },
+        {
+          "speaker": "player",
+          "text": "Ist etwas für mich dabei?"
+        },
+        {
+          "speaker": "iuvare-sal-professor-alchemie",
+          "text": "Heute nicht. Aber der hier macht mir Sorgen. Klatschnass, und der Name ist zerlaufen."
+        },
+        {
+          "speaker": "iuvare-sal-professor-alchemie",
+          "text": "Er gehört einem aus deinem Jahrgang, und „eilt“ steht drauf."
+        },
+        {
+          "speaker": "iuvare-sal-professor-alchemie",
+          "text": "Bringst du ihm den? Von dir nimmt er ihn leichter als von einem Professor."
+        }
+      ],
+      "effects": [
+        {
+          "type": "addItem",
+          "item": "brief-kranke-mutter"
+        },
+        {
+          "type": "setFlag",
+          "flag": "k1.r07.begonnen"
+        }
+      ],
+      "options": [
+        {
+          "id": "wem",
+          "text": "Wem denn?",
+          "next": "wem"
+        },
+        {
+          "id": "drin",
+          "text": "Steht es nicht drin?",
+          "next": "drin"
+        },
+        {
+          "id": "mach",
+          "text": "Mach ich.",
+          "end": true
+        }
+      ]
+    },
+    "wem": {
+      "lines": [
+        {
+          "speaker": "iuvare-sal-professor-alchemie",
+          "text": "Das ist die gute Frage. Gute Fragen gehen vor. Also frag herum."
+        }
+      ],
+      "options": [
+        {
+          "id": "drin",
+          "text": "Steht es nicht drin?",
+          "next": "drin"
+        },
+        {
+          "id": "mach",
+          "text": "Mach ich.",
+          "end": true
+        }
+      ]
+    },
+    "drin": {
+      "lines": [
+        {
+          "speaker": "iuvare-sal-professor-alchemie",
+          "text": "Bestimmt. Aber auf dem Umschlag steht „Nur für dich“. Ich bin damit nicht gemeint."
+        },
+        {
+          "speaker": "player",
+          "text": "Und ich auch nicht."
+        }
+      ],
+      "options": [
+        {
+          "id": "wem",
+          "text": "Wem denn?",
+          "next": "wem"
+        },
+        {
+          "id": "mach",
+          "text": "Mach ich.",
+          "end": true
+        }
+      ]
+    }
+  }
+}

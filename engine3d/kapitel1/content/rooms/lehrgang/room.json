@@ -25,6 +25,11 @@
       "else": [
         {
           "type": "if",
+          "cond": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.w19.begonnen" } }] },
+          "then": [{ "type": "setFlag", "flag": "k1.w19.begonnen" }, { "type": "startCutscene", "cutscene": "woche-19" }]
+        },
+        {
+          "type": "if",
           "cond": { "all": [{ "flag": "zeit.s1w4" }, { "hasItem": "geschichtsbuch" }, { "not": { "flag": "k1.r09.begonnen" } }] },
           "then": [
             { "type": "setFlag", "flag": "k1.r09.begonnen" },
@@ -298,8 +303,13 @@
             "type": "say",
             "text": "Sie führt hinauf zu den Zimmern, zum Festsaal und zu allem, was wichtig sein will. Die Stufen sind in der Mitte ganz blank."
           }
-        ],
-        "use": [
+        ]
+      },
+      "exit": {
+        "room": "festsaal",
+        "spawn": "von-lehrgang",
+        "if": { "flag": "zeit.s1w6" },
+        "else": [
           {
             "type": "if",
             "cond": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "ordo.gesehen" }] },

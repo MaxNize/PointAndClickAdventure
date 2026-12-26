@@ -42,6 +42,6 @@
     "flags": ["k1.r09.geloest", "k1.r09.entschieden", "zeit.s1w6", "k1.r09.fehler-2", "rettung.venia"],
     "without": ["zeit.s1w4", "k1.r09.fehler-3"],
     "items": ["geschichtsbuch", "splitter"],
-    "ended": true
+    "ended": false
   }
 }

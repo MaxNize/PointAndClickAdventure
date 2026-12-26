@@ -125,7 +125,6 @@
         }
       ],
       "look": { "exposure": [[0, 1], [2.2, 0.08], [2.9, 0.08], [4.4, 1]] },
-      "plays": [{ "do": "text", "lines": ["Semester 1, Woche 6", "Post von zu Hause"], "at": [3.4, 4.0], "until": 6.2 }],
       "back": 0
     },
     "r09-beginn": {
@@ -171,6 +170,22 @@
           "go": [[1.6, 6.6]]
         }
       ]
+    },
+    "woche-19": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [8.6, 1.6, 2.6], "target": [12, 1.75, 2.2], "fov": 40 },
+            { "t": 6, "position": [8.9, 1.6, 2.57], "target": [12, 1.75, 2.2], "fov": 40 }
+          ]
+        }
+      ],
+      "look": { "exposure": [[0, 0.08], [2.6, 1]] },
+      "plays": [{ "do": "text", "lines": ["Semester 1, Woche 19", "Prüfungswoche"], "at": [1.6, 2.4], "until": 6.2 }],
+      "back": "stay"
     }
   }
 }
