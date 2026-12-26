@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-venia",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "venia-argilla-armes-maedchen",
+          "text": "Das macht nichts. Er meint es bestimmt nicht so. Entschuldige, dass du das sehen musstest."
+        },
+        { "speaker": "player", "text": "Wie heißt du?" },
+        { "speaker": "venia-argilla-armes-maedchen", "text": "Venia. Venia Argilla. Entschuldigung." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "venia.vorgestellt" }],
+      "options": [
+        { "id": "doch", "text": "Er meint es genau so.", "next": "doch" },
+        { "id": "pass-auf", "text": "Pass auf dich auf.", "next": "pass-auf" },
+        { "id": "mit", "text": "Komm mit zu meinen Freunden.", "next": "mit" }
+      ]
+    },
+    "doch": {
+      "lines": [
+        { "speaker": "venia-argilla-armes-maedchen", "text": "Ja." },
+        { "speaker": "venia-argilla-armes-maedchen", "text": "Aber wenn ich das weiß, müsste ich etwas tun. Das ist anstrengender." }
+      ],
+      "options": [
+        { "id": "pass-auf", "text": "Pass auf dich auf.", "next": "pass-auf" },
+        { "id": "mit", "text": "Komm mit zu meinen Freunden.", "next": "mit" }
+      ]
+    },
+    "mit": {
+      "lines": [
+        { "speaker": "venia-argilla-armes-maedchen", "text": "Zu deinen Freunden? Ich? Entschuldigung, meinst du wirklich mich?" },
+        { "speaker": "player", "text": "Eine fasst alles an, einer erzählt alles. Dazwischen ist ein Platz frei." },
+        { "speaker": "venia-argilla-armes-maedchen", "text": "Dann … ja. Entschuldigung. Ich meine nur: ja." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "rettung.venia" }, { "type": "setFlag", "flag": "k1.r09.entschieden" }]
+    },
+    "pass-auf": {
+      "lines": [
+        { "speaker": "venia-argilla-armes-maedchen", "text": "Ja. Mach ich. Entschuldigung." },
+        { "speaker": "venia-argilla-armes-maedchen", "text": "Danke. Auf mich muss niemand warten." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k1.r09.entschieden" }]
+    }
+  }
+}

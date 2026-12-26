@@ -9,7 +9,6 @@
     { "type": "wait", "ms": 1500 },
     { "type": "say", "text": "Unser Leuchtstein." },
     { "type": "setFlag", "flag": "k1.w2.vitrine" },
-    { "type": "wait", "ms": 6500 },
-    { "type": "endGame" }
+    { "type": "wait", "ms": 5200 }
   ]
 }

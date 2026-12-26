@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-salus",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "salus-herba-schueler-mit-kranker-mutter",
+          "text": "Hast du schon gegessen? Ich nicht. Ich muss nach Hause, bevor es zu spät ist."
+        },
+        {
+          "speaker": "player",
+          "text": "Vielleicht nicht. Hier ist ein Brief ohne Namen."
+        },
+        {
+          "speaker": "salus-herba-schueler-mit-kranker-mutter",
+          "text": "Einer von zu Hause? Dann ist er für mich. Bitte."
+        }
+      ],
+      "options": [
+        {
+          "id": "von",
+          "text": "Von wem soll er sein?",
+          "next": "von"
+        },
+        {
+          "id": "siegel",
+          "text": "Was ist auf dem Siegel?",
+          "next": "siegel"
+        },
+        {
+          "id": "geruch",
+          "text": "Wonach riecht er?",
+          "next": "geruch"
+        },
+        {
+          "id": "name",
+          "text": "Heißt du Salus Herba?",
+          "if": {
+            "flag": "k1.r07.splitter"
+          },
+          "next": "name"
+        },
+        {
+          "id": "geben",
+          "text": "Dann ist er für dich.",
+          "if": {
+            "all": [
+              {
+                "flag": "k1.r07.klar"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "k1.r07.fuer-salus"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "spaeter",
+          "text": "Ich frage noch einmal herum.",
+          "end": true
+        }
+      ]
+    },
+    "von": {
+      "lines": [
+        {
+          "speaker": "salus-herba-schueler-mit-kranker-mutter",
+          "text": "Von meiner Mutter. Sie ist krank. Sie schreibt jede Woche, und jetzt seit dreien nicht."
+        }
+      ],
+      "options": [
+        {
+          "id": "von",
+          "text": "Von wem soll er sein?",
+          "next": "von"
+        },
+        {
+          "id": "siegel",
+          "text": "Was ist auf dem Siegel?",
+          "next": "siegel"
+        },
+        {
+          "id": "geruch",
+          "text": "Wonach riecht er?",
+          "next": "geruch"
+        },
+        {
+          "id": "name",
+          "text": "Heißt du Salus Herba?",
+          "if": {
+            "flag": "k1.r07.splitter"
+          },
+          "next": "name"
+        },
+        {
+          "id": "geben",
+          "text": "Dann ist er für dich.",
+          "if": {
+            "all": [
+              {
+                "flag": "k1.r07.klar"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "k1.r07.fuer-salus"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "spaeter",
+          "text": "Ich frage noch einmal herum.",
+          "end": true
+        }
+      ]
+    },
+    "siegel": {
+      "lines": [
+        {
+          "speaker": "salus-herba-schueler-mit-kranker-mutter",
+          "text": "Ein Kräuterzweig. Sie drückt ihn ins Wachs, solange es warm ist."
+        }
+      ],
+      "options": [
+        {
+          "id": "von",
+          "text": "Von wem soll er sein?",
+          "next": "von"
+        },
+        {
+          "id": "siegel",
+          "text": "Was ist auf dem Siegel?",
+          "next": "siegel"
+        },
+        {
+          "id": "geruch",
+          "text": "Wonach riecht er?",
+          "next": "geruch"
+        },
+        {
+          "id": "name",
+          "text": "Heißt du Salus Herba?",
+          "if": {
+            "flag": "k1.r07.splitter"
+          },
+          "next": "name"
+        },
+        {
+          "id": "geben",
+          "text": "Dann ist er für dich.",
+          "if": {
+            "all": [
+              {
+                "flag": "k1.r07.klar"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "k1.r07.fuer-salus"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "spaeter",
+          "text": "Ich frage noch einmal herum.",
+          "end": true
+        }
+      ]
+    },
+    "geruch": {
+      "lines": [
+        {
+          "speaker": "salus-herba-schueler-mit-kranker-mutter",
+          "text": "Nach Thymian. Bei uns riecht alles nach Thymian. Sogar der Hund."
+        }
+      ],
+      "options": [
+        {
+          "id": "von",
+          "text": "Von wem soll er sein?",
+          "next": "von"
+        },
+        {
+          "id": "siegel",
+          "text": "Was ist auf dem Siegel?",
+          "next": "siegel"
+        },
+        {
+          "id": "geruch",
+          "text": "Wonach riecht er?",
+          "next": "geruch"
+        },
+        {
+          "id": "name",
+          "text": "Heißt du Salus Herba?",
+          "if": {
+            "flag": "k1.r07.splitter"
+          },
+          "next": "name"
+        },
+        {
+          "id": "geben",
+          "text": "Dann ist er für dich.",
+          "if": {
+            "all": [
+              {
+                "flag": "k1.r07.klar"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "k1.r07.fuer-salus"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "spaeter",
+          "text": "Ich frage noch einmal herum.",
+          "end": true
+        }
+      ]
+    },
+    "name": {
+      "lines": [
+        {
+          "speaker": "salus-herba-schueler-mit-kranker-mutter",
+          "text": "Ja. Woher weißt du das?"
+        },
+        {
+          "speaker": "player",
+          "text": "Es steht wieder drauf."
+        }
+      ],
+      "options": [
+        {
+          "id": "von",
+          "text": "Von wem soll er sein?",
+          "next": "von"
+        },
+        {
+          "id": "siegel",
+          "text": "Was ist auf dem Siegel?",
+          "next": "siegel"
+        },
+        {
+          "id": "geruch",
+          "text": "Wonach riecht er?",
+          "next": "geruch"
+        },
+        {
+          "id": "name",
+          "text": "Heißt du Salus Herba?",
+          "if": {
+            "flag": "k1.r07.splitter"
+          },
+          "next": "name"
+        },
+        {
+          "id": "geben",
+          "text": "Dann ist er für dich.",
+          "if": {
+            "all": [
+              {
+                "flag": "k1.r07.klar"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "k1.r07.fuer-salus"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "spaeter",
+          "text": "Ich frage noch einmal herum.",
+          "end": true
+        }
+      ]
+    }
+  }
+}

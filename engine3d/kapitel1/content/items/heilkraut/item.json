@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "heilkraut",
+  "name": "Heilkraut von zu Hause",
+  "description": "Getrocknet und mit Küchengarn gebunden. Es riecht nach einer Küche, in der jemand wartet.",
+  "type": "quest",
+  "maxCount": 1
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrsaal",
+    "player": { "x": 1760, "y": 430, "facing": "right" },
+    "flags": [
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "iuvare.vorgestellt",
+      "honor.vorgestellt",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "ordo.gesehen",
+      "zeit.s1w4",
+      "k1.w4.leihzettel",
+      "memoria.vorgestellt"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }, { "item": "geschichtsbuch", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-gang" },
+    { "do": "choose", "option": "neu" },
+    { "do": "choose", "option": "getragen" },
+    { "do": "choose", "option": "besser" },
+    { "do": "choose", "option": "ihre" },
+    { "do": "choose", "option": "vater" },
+    { "do": "choose", "option": "doch" },
+    { "do": "choose", "option": "mit" }
+  ],
+  "expect": {
+    "flags": ["k1.r09.geloest", "k1.r09.entschieden", "zeit.s1w6", "k1.r09.fehler-2", "rettung.venia"],
+    "without": ["zeit.s1w4", "k1.r09.fehler-3"],
+    "items": ["geschichtsbuch", "splitter"],
+    "ended": false
+  }
+}

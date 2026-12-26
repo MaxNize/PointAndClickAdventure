@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "ordo-cera-kommunikator",
+  "name": "Ordo Cera",
+  "height": 326,
+  "speed": 189,
+  "textColor": "#b3243a",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

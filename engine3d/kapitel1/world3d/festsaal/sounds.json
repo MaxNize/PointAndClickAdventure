@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-koffer": {
+      "when": {
+        "all": [
+          {
+            "flag": "k1.r07.geloest"
+          },
+          {
+            "flag": "rettung.salus"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "koffer"
+        }
+      ]
+    }
+  },
+  "sounds": {
+    "lampen": {
+      "sound": "feuer",
+      "node": "hotspot:hotspot-post",
+      "gain": 0.25
+    },
+    "koffer": {
+      "sound": "tuer-zu",
+      "node": "hotspot:hotspot-koffer",
+      "gain": 0.4
+    }
+  }
+}
