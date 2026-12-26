@@ -9,6 +9,4 @@
 .game3d .inventory__count { right: calc(var(--u) * -4); bottom: calc(var(--u) * -4); min-width: 1.45em; box-sizing: border-box; padding: 0 0.3em; font-size: max(13px, calc(var(--u) * 21)); line-height: 1.45em; text-align: center; font-weight: 700; font-variant-numeric: lining-nums; color: #3a1a12; text-shadow: none; background: linear-gradient(#fff8e8, #e6cf9f); border-radius: 9em; box-shadow: 0 0 0 var(--hair) #7c2f22; }
 .game3d .inventory__entry:is(:hover, [data-focus]) .inventory__name { z-index: 1; top: calc(100% + var(--u) * 15); left: 50%; translate: -50% 0; width: auto; height: auto; overflow: visible; clip-path: none; padding: 0.22em 0.7em 0.3em; font-size: max(14px, calc(var(--u) * 21)); font-weight: 700; color: #3a1a12; background: linear-gradient(#fff8e8, #e6cf9f); border-radius: 0.24em; box-shadow: 0 0 0 var(--hair) #7c2f22, var(--drop); pointer-events: none; }
 .game3d .inventory__entry:first-child:is(:hover, [data-focus]) .inventory__name { left: 0; translate: 0 0; }
-/* Splitter: eigenes Fach oben rechts unter der Werkzeugleiste. Das Schildchen bleibt im Bild. */
-.game3d ul.inventory.inventory--splitter { top: calc(var(--u) * 48 + max(34px, calc(var(--u) * 52))); left: auto; right: calc(var(--u) * 24); }
-.game3d ul.inventory.inventory--splitter .inventory__entry:is(:hover, [data-focus]) .inventory__name { left: auto; right: 0; translate: 0 0; }
+/* Das Feld der Splitter: ui/shards/shards.css */

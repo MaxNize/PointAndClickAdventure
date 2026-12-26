@@ -2,6 +2,7 @@
 // Phasen der Räume, `footstep`, `interactionStarted`, `transit` und die Ereignisse des Kerns. Vor dem ersten Klick
 // klingt nichts, Mischpult und Klänge entstehen aber schon beim Laden.
 import { Vector3 } from "three/webgpu";
+import { isSplitter } from "@engine/core/interaction/items/held.ts";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import { deviceLoss } from "../../render/deviceLoss.ts";
 import type { Feature } from "../../world/context.ts";
@@ -10,7 +11,7 @@ import type { StageRoom } from "../../world/stage.ts";
 import { createBank } from "./bank.ts";
 import { beatOf } from "./beat.ts";
 import { soundBoard, type Note } from "./board.ts";
-import { cueFor, DOOR_OPEN, DOOR_SHUT, doorNames, interactionNames, passed, PICK_UP, planRoom, type Cue, type RoomCues } from "./cues.ts";
+import { cueFor, DOOR_OPEN, DOOR_SHUT, doorNames, interactionNames, passed, pickUpNames, planRoom, type Cue, type RoomCues } from "./cues.ts";
 import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
@@ -97,7 +98,7 @@ const sound: Feature = (ctx) => {
     runtime.events.on("inventoryChanged", ({ item, count: now }) => {
       const before = bag.get(item) ?? 0, r = active();
       bag.set(item, now);
-      if (now > before) strike(r, cueFor(r.cues, `${PICK_UP}-${item}`, PICK_UP), headOf(PLAYER));
+      if (now > before) strike(r, cueFor(r.cues, ...pickUpNames(item, isSplitter(runtime.content, item))), headOf(PLAYER));
     }),
     runtime.events.on("cutsceneStarted", ({ cutscene }) => { const r = active(); strike(r, cueFor(r.cues, cutscene)); }),
     runtime.events.on("actorActivityChanged", ({ actor, activity }) => { const r = active(); strike(r, cueFor(r.cues, activity), headOf(actor)); }),

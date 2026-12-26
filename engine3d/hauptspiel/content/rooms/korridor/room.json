@@ -131,6 +131,11 @@
   "onEnter": [
     {
       "type": "if",
+      "cond": { "all": [ { "flag": "splitter.aufnahmepruefung" }, { "not": { "hasItem": "splitter" } }, { "not": { "flag": "prolog.ende" } } ] },
+      "then": [ { "type": "addItem", "item": "splitter" } ]
+    },
+    {
+      "type": "if",
       "cond": { "all": [ { "flag": "tag.abend" }, { "flag": "korridor.betreten" }, { "not": { "flag": "korridor.abend" } } ] },
       "then": [
         { "type": "setFlag", "flag": "korridor.abend" },
