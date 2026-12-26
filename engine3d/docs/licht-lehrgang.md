@@ -26,4 +26,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Gang vor dem Lehrsaal (Kapit
 
 Die drei Türen der Rückwand halten sich an den engen Platz dort: Nichts reicht über 2,93 m (Rähm), neben der Tür zum Professorenzimmer bleiben links bis zur Vitrine nur 9 cm. `src/world/lehrgangTueren.test.ts` wacht darüber. Gemeinsame Teile stehen in `kit/doorframe.ts` (Futter, Schwelle, Griffspuren), Schilder in `kit/signs.ts`.
 
+- **Guttas Tür** führt in keinen Raum. Dahinter liegt eine 38 cm tiefe Nische mit einem gemalten Bild (`guttas-tuer/glow.ts`), alles Gemalte hinter der Lampe `guttaschein`. Seine Farben stehen in `WARM`. In der silbernen Farbwelt bleibt die Tür warm.
+- **`spaltlicht`** ist das Licht unter dem Blatt. Es steht 7 cm über dem Boden der Nische und wirft echten Schatten: Zwischen Lampe und Spalt wandern zwei Schuhe (`pivot:schuh-*`, `lehrgang/tueren.json`). Es leiht sich mit `seat` den Platz von `guttaschein`, denn nie brennen beide. `bakeGain` ist fast null: Der Abpraller reicht nur ein paar Zentimeter und lohnt keine Schicht, die Regel für `seat` verlangt aber eine.
+- **Das Blatt** dreht sich mit einer Feder (`guttas-blatt`). Getrieben wird es von `guttas-tuer-zu`, deshalb ist `a` offen und `b` geschlossen.
 - **Aufgesetzte Teile gehören in einen eigenen Knoten** (Schild, Buchstaben, Beschlag). Sonst malt ihre Verdeckung schwarze Flecken auf das Holz oder Blech darunter.
