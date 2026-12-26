@@ -127,7 +127,7 @@ Heiße Luft verschiebt das Bild dahinter ein wenig, das Muster steigt auf (`src/
 | `wandel=<name>:<stand>` | hält eine Verwandlung des Startraums fest, z. B. `room=foyer&wandel=putto:0.5` |
 | `wandel=aus` | ohne die zweite Fassung der Materialien, zum Messen |
 | `fluessigkeit=alt` | Flüssigkeiten der Figuren wie in den Clips, zum Vergleichen und Messen |
-| `ruhig=1` | wie „Bewegung verringern“, für alles, was `calmMotion` fragt |
+| `ruhig=1` | wie „Bewegung verringern“ für Kamera, Bild, Buch und Nahansicht. Code fragt immer `calmMotion` (`src/app/motion.ts`), nie `matchMedia`. Übergänge im CSS richten sich nur nach dem System |
 
 `npm run e2e:effekte` prüft im Browser: neutral ist bildgleich, ein Wechsel baut kein Programm, ein Klick trifft auch bei vollem Schwanken.
 
