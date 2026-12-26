@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "ambient": { "sky": "#6a70c8", "ground": "#40306c", "intensity": 0.5 },
+    "baked": {
+      "ambient": { "sky": "#4448c0", "ground": "#4a3a80", "intensity": 1.0 },
+      "open": 0.16,
+      "reach": 2.4,
+      "bounceTint": 0.3,
+      "bounceGain": 1.8
+    },
+    "environment": { "from": [4.5, 1.7, 3], "intensity": 0.5 },
+    "picture": { "exposure": 1, "bloom": 0.26, "godrays": 1.1, "haze": "#98b8ec", "vignette": 0.42, "occlusion": 0.9 }
+  },
+  "lights": {
+    "lagerlampe": {
+      "type": "spot",
+      "position": [4.5, 4.4, -1.25],
+      "target": [4.5, 0, 1.85],
+      "angle": 46,
+      "soft": 0.28,
+      "color": "#c6dcff",
+      "intensity": 420,
+      "range": 14,
+      "near": 0.3,
+      "shadow": "static",
+      "flicker": { "hz": 0.35, "depth": 0.06 }
+    },
+    "fensterschein": {
+      "type": "point",
+      "position": [4.5, 2.75, 0.45],
+      "color": "#93b6ee",
+      "intensity": 2,
+      "range": 7,
+      "decay": 1.4,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.7
+    },
+    "netzschein": {
+      "type": "point",
+      "position": [4.5, 0.45, 3.1],
+      "color": "#7c9cdc",
+      "intensity": 2.4,
+      "range": 5,
+      "decay": 1.4,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.9
+    },
+    "raumluft": {
+      "type": "point",
+      "position": [4.5, 2.3, 4.4],
+      "color": "#5a5cc8",
+      "intensity": 2.6,
+      "range": 9,
+      "decay": 1.1,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 1.2
+    },
+    "oellampe-links": {
+      "type": "point",
+      "position": [2.85, 2.0, 0.46],
+      "color": "#ff9f4c",
+      "intensity": 1.5,
+      "range": 4.2,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.1,
+      "layer": "feuer",
+      "flicker": { "hz": 0.8, "depth": 0.1 }
+    },
+    "oellampe-rechts": {
+      "type": "point",
+      "position": [6.15, 2.0, 0.46],
+      "color": "#ff9f4c",
+      "intensity": 1.5,
+      "range": 4.2,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.1,
+      "layer": "feuer",
+      "flicker": { "hz": 0.8, "depth": 0.1 }
+    },
+    "tuerspalt": {
+      "type": "point",
+      "position": [4.5, 0.06, 0.2],
+      "color": "#ff9f4c",
+      "intensity": 0.35,
+      "range": 1.4,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.12,
+      "layer": "spalt"
+    },
+    "schluessellicht": {
+      "type": "point",
+      "position": [4.8, 1.0, 0.3],
+      "color": "#ff9f4c",
+      "intensity": 0.22,
+      "range": 0.9,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.08,
+      "layer": "spalt"
+    },
+    "lagerschein": {
+      "type": "point",
+      "position": [4.5, 1.35, 0.35],
+      "color": "#c6dcff",
+      "intensity": 5,
+      "range": 6,
+      "decay": 1.4,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.45,
+      "layer": "lager-offen"
+    },
+    "saum-lager": {
+      "type": "sun",
+      "position": [4.5, 5, -4],
+      "target": [4.5, 1.2, 2.5],
+      "color": "#c4dcff",
+      "intensity": 5,
+      "figures": true
+    },
+    "saum-lampe": {
+      "type": "point",
+      "position": [6.15, 2.1, 0.5],
+      "color": "#ffa860",
+      "intensity": 3,
+      "range": 4.5,
+      "decay": 1.2,
+      "figures": true
+    },
+    "figurenschein": {
+      "type": "sun",
+      "position": [1, 4, 12],
+      "target": [4.5, 1.1, 2],
+      "color": "#a8b0ff",
+      "intensity": 0.7,
+      "figures": true
+    }
+  }
+}
