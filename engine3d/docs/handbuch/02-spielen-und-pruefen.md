@@ -46,7 +46,7 @@ Der Prolog ist im Aufbau. **Graue Kästen mit Schrift sind Absicht**, dort fehlt
 | `G` | Grafik einstellen |
 | `L` | Bilder je Sekunde anzeigen |
 | `M` | Ton aus und an |
-| `V` | Zeichnung und 3D vergleichen. Geht nur in der Demo |
+| `V` | Zeichnung und 3D vergleichen. Gibt es nur in Spielen mit Zeichnungen, also in der Demo |
 
 **Es ruckelt?** Drück `G` und wähl eine kleinere Auflösung oder Voreinstellung. Schau vorher mit `L`, wie viele Bilder je Sekunde es sind. Ab 30 ist es in Ordnung.
 
