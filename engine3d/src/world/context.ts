@@ -18,8 +18,8 @@ import type { Stage, StageRoom } from "./stage.ts";
 export type SceneEvents = {
   /** Lio steht am Ziel und greift zu: `use`, `take`, `open` oder ein Gegenstand (`item`) */
   interactionStarted: { target: string; verb?: Verb; item?: string };
-  /** Raumwechsel: Fahrt durch die Tür, mit `passage` Blende oder Schnitt statt einer Fahrt. Bei `threshold` ist der neue Raum der aktive. */
-  transit: { phase: "start" | "threshold" | "end"; from: string; to: string; passage?: Passage };
+  /** Raumwechsel: Fahrt durch die Tür, mit `passage` Blende oder Schnitt statt einer Fahrt. Bei `threshold` ist der neue Raum der aktive. `wait` kommt nur vor einer Blende, wenn der neue Raum noch lädt: Der alte steht still und bleibt hell, bis `start` folgt. */
+  transit: { phase: "wait" | "start" | "threshold" | "end"; from: string; to: string; passage?: Passage };
   phaseHit: PhaseHit;
   /** Klang eines Schritts, am Ort der Figur */
   footstep: { actor: string; foot: "l" | "r"; world: Vector3 };

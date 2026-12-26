@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bubblePlace, bubbleScale, clearOf, overHeads, tailAt } from "./project.ts";
+import { bubblePlace, bubbleScale, clearOf, overHeads, tailAt, widthOver } from "./project.ts";
 
 const view = { width: 1920, height: 1080 }, bubble = { width: 700, height: 100 };
 
@@ -30,6 +30,15 @@ test("FA-E-38: Blase weicht Knöpfen und Inventar aus und gleitet dabei, statt z
   assert.equal(at(600, 40), 600);
   assert.equal(at(1200, 300), 1200);
   for (let top = 40; top < 200; top++) assert.ok(Math.abs(at(1200, top + 1) - at(1200, top)) < 10, `${top}`);
+});
+
+test("FA-E-38: Passt die Blase nicht über den Kopf, wird sie breiter statt höher, aber nie bis unter Inventar und Knöpfe", () => {
+  const blocks = [{ left: 24, right: 364, top: 20, bottom: 136 }, { left: 1706, right: 1896, top: 24, bottom: 76 }], tall = { width: 760, height: 160 }, width = (y: number, size = tall, on = view, at = blocks) => widthOver({ y }, size, 42, at, on);
+  assert.deepEqual([width(218), width(217), width(67)], [760, 1200, 1200], "16 Einheiten Abstand müssen bleiben");
+  assert.equal(width(140, { width: 500, height: 76 }), 760, "eine Zeile passt auch über einen hohen Kopf");
+  const slim = { width: 1440, height: 1080 }, unit = bubbleScale(slim), right = [blocks[0]!, { left: 1226, right: 1416, top: 24, bottom: 76 }];
+  assert.ok(Math.abs(width(67, tall, slim, right) - (1226 - 364 - 32 * unit)) < 1e-9);
+  assert.equal(width(67, tall, slim, [blocks[0]!, { left: 900, right: 1416, top: 24, bottom: 76 }]), 760 * unit, "nie schmaler als sonst");
 });
 
 test("FA-E-38: Blase hebt sich über den Kopf daneben, aber nicht über weit entfernte Figuren", () => {
