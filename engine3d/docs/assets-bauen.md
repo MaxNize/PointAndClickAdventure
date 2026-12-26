@@ -130,6 +130,10 @@ kit.pivot("rad-klein", [pair.at[0], 1 + pair.at[1], 0],
 
 **Tischlerarbeit:** `kit/joinery.ts` baut Möbel aus einem Grundriss (`Plan`, wahlweise mit schrägen Ecken): `moulding` zieht ein Profil auf Gehrung ringsum, die Faser läuft je Seite mit, `panel` ist eine gestemmte Füllung, `plank` ein Rahmenholz mit 18 Dreiecken, dazu `spindle`, `fluted` und die Holztönung `walnut`. `kit/showcase.ts` setzt daraus die drei Vitrinen zusammen, Bauart über `style`, Beschläge und Samtpolster (`cushion`, `sunburst`) in `kit/showcaseParts.ts`. Samt, den man flach sieht, vorher mit `shade` abdunkeln, sonst wird er rosa. Was im Kasten leuchtet, liegt unter dem Deckelrand: Durch den Deckel sieht die Standardkamera fast nichts.
 
+**Hörsaalbank:** `lectureBench` in `kit/benches.ts` baut Pult, Fach, gusseiserne Wangen und Sitze in wählbarer Länge. Plätze, Metallzeichen, Kerben und Sitze stehen in einem `Desk`, Vorlage `bank-links-1/blocks.ts`. `carve` schneidet Worte ins Holz. Der Sitz steht mit `SEAT.away` zurückgeschoben, weil die Schüler dahinter stehen. Sollen sie sitzen, bekommt er `z: SEAT.sit`. Bücher, Hefte, Federn, Schiefertäfelchen, Kerzen und eine Tasche liegen in `kit/deskThings.ts`.
+
+**Kreide und Handschrift:** `chalk(kit, name)` in `kit/chalk.ts` sammelt Striche, Kreise, Pfeile, Schraffuren und Schrift, `done()` gibt eine Geometrie für das Material `stein`. Sie liegt gut 1 mm vor der Tafel in einem eigenen `pivot:`, sonst hält die Verdeckung den Schiefer darunter für vergraben. Die Buchstaben stehen in `kit/script.ts`, ein fehlendes Zeichen bricht den Bau ab. **Neues Tafelbild im Lehrsaal:** eine Funktion in `assets-src/tafel/pictures.ts`, ein Eintrag unter `parts` in `moebel.json` und die Bedingung unter `parts` in `room.json`.
+
 **Erweitern:** Eine Datei in `kit/` exportiert `extend: KitExtension`, trägt ihre Typen in `KitExtensions` (`kit/types.ts`) ein und steht in der Liste `EXTENSIONS` in `kit/index.ts`.
 
 **Clips:** `clips(root, kit)` gibt `AnimationClip[]` zurück, nur auf Knoten ohne Präfix. Alles mit `:` bewegt `world3d`. Eine Spur ins Leere bricht den Bau ab.
