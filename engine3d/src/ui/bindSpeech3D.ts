@@ -1,5 +1,6 @@
 // Sprechblase über der 3D-Szene. Text, Farbe und Ende kommen aus dem Kern wie im Original (bindSpeech.ts der Engine),
 // die Lage aus dem Kopf der Figur, neu in jedem Bild, weil sich auch die Kamera bewegt. Solange die Uhr steht, wartet sie.
+import { displayName } from "@engine/core/interaction/displayName.ts";
 import type { SpeechLine } from "@engine/core/speech/speech.ts";
 import { blocksIn, freePlace, headsOf } from "./bubbleRoom.ts";
 import { playArea } from "../app/playArea.ts";
@@ -58,7 +59,7 @@ export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: Spee
     if (tail === undefined) bubble.dataset.tail = "off"; else delete bubble.dataset.tail;
   };
   const refresh = () => {
-    showLine(bubble, host.held || (line && scene.dismissed.has(line)) ? undefined : line, line && runtime.content.characters.get(line.character)?.def.name);
+    showLine(bubble, host.held || (line && scene.dismissed.has(line)) ? undefined : line, line && displayName(runtime.content, line.character, runtime.state));
     sized = "";
     place();
   };

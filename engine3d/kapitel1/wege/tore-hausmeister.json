@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "tore",
+    "player": {
+      "x": 1400,
+      "y": 700,
+      "facing": "back"
+    },
+    "flags": [
+      "kapitel1.begonnen",
+      "tore.betreten",
+      "zeit.s1w20-morgen"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    {
+      "do": "interact",
+      "target": "hotspot-tor",
+      "verb": "look"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-tor",
+      "verb": "use"
+    },
+    {
+      "do": "interact",
+      "target": "domus-lignum-hausmeister",
+      "verb": "talk"
+    },
+    {
+      "do": "choose",
+      "option": "abgeholt"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-tor",
+      "verb": "use"
+    },
+    {
+      "do": "interact",
+      "target": "cura-lana-adoptivmutter",
+      "verb": "talk"
+    },
+    {
+      "do": "choose",
+      "option": "vermisst"
+    },
+    {
+      "do": "interact",
+      "target": "domus-lignum-hausmeister",
+      "verb": "talk"
+    },
+    {
+      "do": "interact",
+      "target": "cura-lana-adoptivmutter",
+      "verb": "talk"
+    }
+  ],
+  "expect": {
+    "flags": [
+      "zeit.s2w1",
+      "tore.verabschiedet"
+    ],
+    "without": [
+      "zeit.s1w20-morgen",
+      "tore.offen"
+    ],
+    "ended": true
+  }
+}

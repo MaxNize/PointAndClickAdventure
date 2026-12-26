@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "placere-mel-schleimer",
+  "name": "Placere Mel",
+  "unknown": { "name": "Honig", "until": { "flag": "placere.vorgestellt" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#f0a63c",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

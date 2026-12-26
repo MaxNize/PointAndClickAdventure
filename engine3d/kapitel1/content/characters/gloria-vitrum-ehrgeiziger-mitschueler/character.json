@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "gloria-vitrum-ehrgeiziger-mitschueler",
+  "name": "Gloria Vitrum",
+  "unknown": {
+    "name": "Glas",
+    "until": { "flag": "gloria.vorgestellt" }
+  },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#7fe3f0",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

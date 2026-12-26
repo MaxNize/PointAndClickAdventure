@@ -37,7 +37,6 @@ createRoot(notice).render(<StrictMode><DeviceLost loss={deviceLoss} /></StrictMo
 
 // Der Titel steht vor der Welt, damit beim Laden sofort etwas zu sehen ist.
 const { title } = __GAME__, Front = extras.Title ?? Title;
-document.title = `${title} in 3D`;
 if (options.title) {
   const front = document.createElement("div");
   document.body.append(front);
@@ -54,10 +53,11 @@ const MOUNT_FRAMES = 3;
 
 game.then(
   async (g) => {
+    const { drawings } = await loading;
     const host = document.createElement("div"), note = g.info.backend === "webgl" ? NO_WEBGPU : undefined;
     host.style.height = "100%";
     root.replaceChildren(host);
-    createRoot(host).render(<StrictMode><App3D game={g} canvas={canvas} showUi={options.ui} note={note} entered={options.title ? titleGate.entered : Promise.resolve()} /></StrictMode>);
+    createRoot(host).render(<StrictMode><App3D game={g} canvas={canvas} showUi={options.ui} note={note} drawings={drawings} entered={options.title ? titleGate.entered : Promise.resolve()} /></StrictMode>);
     for (let i = 0; i < MOUNT_FRAMES; i++) await new Promise(requestAnimationFrame);
     titleGate.ready(note);
   },

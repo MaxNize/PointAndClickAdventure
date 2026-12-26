@@ -62,10 +62,10 @@
       "x": 1700,
       "y": 125,
       "facing": "front",
-      "walkTo": { "x": 1840, "y": 235 },
+      "walkTo": { "x": 1818, "y": 217 },
       "visibleIf": { "not": { "flag": "pruefung.begonnen" } },
       "verbs": {
-        "look": [ { "type": "say", "text": "Der Professor. Ich erkenne ihn an der Stimme." } ],
+        "look": [ { "type": "say", "text": "Kupfer und Tinte. Das ist der Professor." } ],
         "talk": [
           {
             "type": "if",
@@ -78,14 +78,14 @@
               }
             ],
             "else": [
-              { "type": "setFlag", "flag": "rezeptbuch.gereicht" },
               { "type": "startDialog", "dialog": "gutta-rezeptbuch" },
               { "type": "setFlag", "flag": "rezeptbuch.erhalten" },
-              { "type": "startDialog", "dialog": "gutta-rezepte" }
+              { "type": "startCutscene", "cutscene": "buch-nehmen" }
             ]
           }
         ]
-      }
+      },
+      "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
     },
     {
       "character": "domus-lignum-hausmeister",
@@ -122,15 +122,20 @@
             ]
           }
         ]
-      }
+      },
+      "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
     }
   ],
   "parts": {
     "tag": { "visibleIf": { "not": { "flag": "tag.abend" } } },
-    "abend": { "visibleIf": { "flag": "tag.abend" } },
-    "buch": { "visibleIf": { "all": [ { "flag": "rezeptbuch.gereicht" }, { "not": { "flag": "rezeptbuch.erhalten" } } ] } }
+    "abend": { "visibleIf": { "flag": "tag.abend" } }
   },
   "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [ { "flag": "splitter.aufnahmepruefung" }, { "not": { "hasItem": "splitter" } }, { "not": { "flag": "prolog.ende" } } ] },
+      "then": [ { "type": "addItem", "item": "splitter" } ]
+    },
     {
       "type": "if",
       "cond": { "all": [ { "flag": "tag.abend" }, { "flag": "korridor.betreten" }, { "not": { "flag": "korridor.abend" } } ] },

@@ -8,6 +8,7 @@ import { composeRooms } from "../../src/world/room3d.ts";
 import { assetPose, createRoomFrame } from "../../src/world/roomFrame.ts";
 import type { Room3D } from "../../src/world/schema.ts";
 import { standardView } from "../../src/world/standardView.ts";
+import type { GameDirs } from "../lib/games.mjs";
 import { readWorld } from "../world3d/readWorld.mjs";
 
 export const SCREEN = { width: 1920, height: 1080 };
@@ -88,9 +89,13 @@ const cameraOf = (frame: ReturnType<typeof createRoomFrame>, { position, target,
   return camera;
 };
 
-/** Je Raum eines Spiels (`world`) und Material das Asset, das es am größten zeigt. Fehlende Assets stehen in `missing`. */
-export function lookAtRooms(root: string, folder = "assets-out", world = "world3d"): { rows: Row[]; missing: string[]; surfaces: Map<string, Surface[]> } {
-  const { rooms } = composeRooms(readWorld(root, { world }).files), rows: Row[] = [], missing = new Set<string>(), surfaces = new Map<string, Surface[]>();
+type World = ReturnType<typeof readWorld>;
+/** In Räumen des Grundspiels zählt für eine Schicht nur, was sie hineinstellt. */
+const counted = ({ own, extras }: World, { id, assets }: Room3D) => (own.has(id) ? assets : assets.filter((a) => extras.get(id)?.has(a.id)));
+
+/** Je Raum eines Spiels und Material das Asset, das es am größten zeigt. Fehlende Assets stehen in `missing`. Bei einer Schicht zählen in den Räumen des Grundspiels nur ihre Beigaben. */
+export function lookAtRooms(root: string, folder = "assets-out", game: Partial<GameDirs> = {}): { rows: Row[]; missing: string[]; surfaces: Map<string, Surface[]> } {
+  const world = readWorld(root, game), { rooms } = composeRooms(world.files), rows: Row[] = [], missing = new Set<string>(), surfaces = new Map<string, Surface[]>();
   const load = (id: string): Surface[] => {
     const known = surfaces.get(id), file = path.join(root, folder, `${id}.glb`);
     if (known) return known;
@@ -101,7 +106,7 @@ export function lookAtRooms(root: string, folder = "assets-out", world = "world3
   };
   for (const [id, { room }] of rooms) {
     const frame = createRoomFrame(room.frame), cameras = Object.entries(room.cameras as Room3D["cameras"]).filter(([name]) => name !== "standard").map(([name, c]) => [name, cameraOf(frame, c!)] as const), standard = cameraOf(frame, standardView(room));
-    for (const placed of room.assets) {
+    for (const placed of counted(world, room)) {
       const { position, rotationY } = assetPose(room.frame, placed), m = new Matrix4().makeRotationY(rotationY).setPosition(position), byMaterial = new Map<string, Surface[]>();
       for (const s of load(placed.id)) byMaterial.set(s.material, [...(byMaterial.get(s.material) ?? []), s]);
       for (const [material, parts] of byMaterial) {

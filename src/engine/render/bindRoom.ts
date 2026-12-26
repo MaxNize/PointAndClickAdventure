@@ -7,6 +7,7 @@ import type { Runtime } from "../core/runtime/runtime.ts";
 import { PLAYER } from "../core/runtime/runtime.ts";
 import { bindAnimations } from "./actorAnimation.ts";
 import type { Point } from "../core/schema/index.ts";
+import { bindPlaces } from "./figurePlaces.ts";
 import { leftClickAction } from "./input/rightClick.ts";
 import { targetAt } from "./input/targetAt.ts";
 import { bindItems } from "./items/roomItems.ts";
@@ -33,6 +34,7 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   // Stand der Laufzeit übernehmen, falls er vom Spawn abweicht (z. B. nach erneutem Einhängen).
   room.place?.(PLAYER, runtime.state.player);
   for (const [actor, pose] of runtime.state.figures) room.place?.(actor, pose); // bewegte Nebenfiguren (FA-E-20)
+  const offPlaces = room.place && bindPlaces(room.place, runtime); // mehrere Plätze je Figur (FA-E-49)
   // Nach `place`, damit jede Figur ihre Ansicht schon kennt (FA-E-12).
   const offAnimations = bindAnimations(room.animators ?? new Map(), runtime);
   // Raumteile nach visibleIf (FA-E-23).
@@ -55,6 +57,7 @@ export function bindRoom(room: BuiltRoom, runtime: Runtime): () => void {
   room.element.addEventListener("click", onClick);
   return () => {
     off();
+    offPlaces?.();
     offAnimations();
     offParts?.();
     offItems();

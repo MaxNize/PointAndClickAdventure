@@ -1,13 +1,13 @@
 // Merkt, wann Lio eine Aktion wirklich beginnt. Der Kern meldet nur Wege und Effekte, nicht die Ankunft. Hier fällt
 // `approaching` von true auf false, ohne dass ein anderer Befehl die Aktion ersetzt hat.
-import type { Command, CommandResult } from "@engine/core/runtime/commands.ts";
+import { ALLOWED_WHILE_BUSY, CHECK_REST_THEMSELVES, KEEPS_APPROACH, type Command, type CommandResult } from "@engine/core/runtime/commands.ts";
 import type { EventBus } from "@engine/core/runtime/events.ts";
 import type { RuntimeHost } from "./runtimeHost.ts";
 import type { SceneEvents } from "../world/context.ts";
 
 type Action = Extract<Command, { type: "interact" | "useItem" }>;
-/** Befehle, die eine vorgemerkte Aktion stehen lassen (commands.ts: ALLOWED_WHILE_BUSY, CHECK_REST_THEMSELVES) */
-const KEEP = ["skip", "choose", "save", "load"];
+/** Befehle, die eine vorgemerkte Aktion stehen lassen. Welche das sind, sagt der Kern. */
+const KEEP = [...ALLOWED_WHILE_BUSY, ...CHECK_REST_THEMSELVES, ...KEEPS_APPROACH];
 /** Verben, bei denen Lio zugreift. Ansehen und Reden melden kein `interactionStarted`. */
 const HANDS = ["use", "take", "open"];
 

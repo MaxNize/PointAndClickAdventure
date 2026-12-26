@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-patiens",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "patiens-charta-schueler-ohne-post",
+          "text": "Ist Post da? Für mich? Egal, was."
+        },
+        {
+          "speaker": "player",
+          "text": "Einer ist übrig. Der Name ist zerlaufen."
+        },
+        {
+          "speaker": "patiens-charta-schueler-ohne-post",
+          "text": "Dann ist es meiner. Den Namen kann ja keiner mehr sagen."
+        }
+      ],
+      "options": [
+        {
+          "id": "von",
+          "text": "Von wem soll er sein?",
+          "next": "von"
+        },
+        {
+          "id": "siegel",
+          "text": "Was ist auf dem Siegel?",
+          "next": "siegel"
+        },
+        {
+          "id": "geruch",
+          "text": "Wonach riecht er?",
+          "next": "geruch"
+        },
+        {
+          "id": "name",
+          "text": "Bist du Salus Herba?",
+          "if": {
+            "flag": "k1.r07.splitter"
+          },
+          "next": "name"
+        },
+        {
+          "id": "geben",
+          "text": "Dann ist er für dich.",
+          "if": {
+            "all": [
+              {
+                "flag": "k1.r07.klar"
+              },
+              {
+                "not": {
+                  "flag": "k1.r07.gelesen"
+                }
+              },
+              {
+                "not": {
+                  "flag": "k1.r07.splitter"
+                }
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "k1.r07.fuer-patiens"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "spaeter",
+          "text": "Ich frage noch einmal herum.",
+          "end": true
+        }
+      ]
+    },
+    "von": {
+      "lines": [
+        {
+          "speaker": "patiens-charta-schueler-ohne-post",
+          "text": "Von meiner Mutter. Es wird bestimmt alles besser."
+        }
+      ],
+      "options": [
+        {
+          "id": "von",
+          "text": "Von wem soll er sein?",
+          "next": "von"
+        },
+        {
+          "id": "siegel",
+          "text": "Was ist auf dem Siegel?",
+          "next": "siegel"
+        },
+        {
+          "id": "geruch",
+          "text": "Wonach riecht er?",
+          "next": "geruch"
+        },
+        {
+          "id": "name",
+          "text": "Bist du Salus Herba?",
+          "if": {
+            "flag": "k1.r07.splitter"
+          },
+          "next": "name"
+        },
+        {
+          "id": "geben",
+          "text": "Dann ist er für dich.",
+          "if": {
+            "all": [
+              {
+                "flag": "k1.r07.klar"
+              },
+              {
+                "not": {
+                  "flag": "k1.r07.gelesen"
+                }
+              },
+              {
+                "not": {
+                  "flag": "k1.r07.splitter"
+                }
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "k1.r07.fuer-patiens"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "spaeter",
+          "text": "Ich frage noch einmal herum.",
+          "end": true
+        }
+      ]
+    },
+    "siegel": {
+      "lines": [
+        {
+          "speaker": "patiens-charta-schueler-ohne-post",
+          "text": "Ein Siegel eben. Rund. Rot."
+        }
+      ],
+      "options": [
+        {
+          "id": "von",
+          "text": "Von wem soll er sein?",
+          "next": "von"
+        },
+        {
+          "id": "siegel",
+          "text": "Was ist auf dem Siegel?",
+          "next": "siegel"
+        },
+        {
+          "id": "geruch",
+          "text": "Wonach riecht er?",
+          "next": "geruch"
+        },
+        {
+          "id": "name",
+          "text": "Bist du Salus Herba?",
+          "if": {
+            "flag": "k1.r07.splitter"
+          },
+          "next": "name"
+        },
+        {
+          "id": "geben",
+          "text": "Dann ist er für dich.",
+          "if": {
+            "all": [
+              {
+                "flag": "k1.r07.klar"
+              },
+              {
+                "not": {
+                  "flag": "k1.r07.gelesen"
+                }
+              },
+              {
+                "not": {
+                  "flag": "k1.r07.splitter"
+                }
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "k1.r07.fuer-patiens"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "spaeter",
+          "text": "Ich frage noch einmal herum.",
+          "end": true
+        }
+      ]
+    },
+    "geruch": {
+      "lines": [
+        {
+          "speaker": "patiens-charta-schueler-ohne-post",
+          "text": "Nach Papier. Wonach soll ein Brief sonst riechen?"
+        }
+      ],
+      "options": [
+        {
+          "id": "von",
+          "text": "Von wem soll er sein?",
+          "next": "von"
+        },
+        {
+          "id": "siegel",
+          "text": "Was ist auf dem Siegel?",
+          "next": "siegel"
+        },
+        {
+          "id": "geruch",
+          "text": "Wonach riecht er?",
+          "next": "geruch"
+        },
+        {
+          "id": "name",
+          "text": "Bist du Salus Herba?",
+          "if": {
+            "flag": "k1.r07.splitter"
+          },
+          "next": "name"
+        },
+        {
+          "id": "geben",
+          "text": "Dann ist er für dich.",
+          "if": {
+            "all": [
+              {
+                "flag": "k1.r07.klar"
+              },
+              {
+                "not": {
+                  "flag": "k1.r07.gelesen"
+                }
+              },
+              {
+                "not": {
+                  "flag": "k1.r07.splitter"
+                }
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "k1.r07.fuer-patiens"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "spaeter",
+          "text": "Ich frage noch einmal herum.",
+          "end": true
+        }
+      ]
+    },
+    "name": {
+      "lines": [
+        {
+          "speaker": "patiens-charta-schueler-ohne-post",
+          "text": "Kommt darauf an. Bekommt der Post?"
+        }
+      ],
+      "options": [
+        {
+          "id": "von",
+          "text": "Von wem soll er sein?",
+          "next": "von"
+        },
+        {
+          "id": "siegel",
+          "text": "Was ist auf dem Siegel?",
+          "next": "siegel"
+        },
+        {
+          "id": "geruch",
+          "text": "Wonach riecht er?",
+          "next": "geruch"
+        },
+        {
+          "id": "name",
+          "text": "Bist du Salus Herba?",
+          "if": {
+            "flag": "k1.r07.splitter"
+          },
+          "next": "name"
+        },
+        {
+          "id": "geben",
+          "text": "Dann ist er für dich.",
+          "if": {
+            "all": [
+              {
+                "flag": "k1.r07.klar"
+              },
+              {
+                "not": {
+                  "flag": "k1.r07.gelesen"
+                }
+              },
+              {
+                "not": {
+                  "flag": "k1.r07.splitter"
+                }
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "k1.r07.fuer-patiens"
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "spaeter",
+          "text": "Ich frage noch einmal herum.",
+          "end": true
+        }
+      ]
+    }
+  }
+}

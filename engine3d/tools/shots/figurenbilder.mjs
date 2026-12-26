@@ -5,7 +5,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { launch, openPage, parseArgs, startServer } from "../lib/browser.mjs";
+import { LOOKS } from "../../src/figurenraum/address.ts";
 import { blankReason } from "./blank.mjs";
+import { knownView } from "./figur/ablage.mjs";
 
 /** Was sich gegenüber der Vorgabe ändert, in den Namen von `View` (src/figurenraum/address.ts). `circle`: Die Kamera geht herum, das Licht auf der Figur bleibt. */
 export const VIEWS = {
@@ -20,22 +22,29 @@ const HELP = `npm run figurenbilder -- <figur> [Optionen]
   --bewegung <clip> Bewegung (Vorgabe idle)
   --zeiten <a,b>    Stellen der Bewegung in Sekunden, je Stelle ein Bild (Vorgabe 0)
   --neben <figur>   wer bei „paar“ daneben steht (Vorgabe vita, neben Vita Regina)
-  --aussehen <x>    fremd, angesprochen, bekannt, farbig (Vorgabe bekannt)
+  --aussehen <x>    ${LOOKS.join(", ")} (Vorgabe bekannt)
   --out <ordner>    Zielordner (Vorgabe test-results/shots/figuren)
   --name <text>     Anfang des Dateinamens (Vorgabe: die Figur)`;
 const OPTIONS = { raum: "wert", ansicht: "wert", bewegung: "wert", zeiten: "wert", neben: "wert", aussehen: "wert", out: "wert", name: "wert", help: "flag" };
 const list = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
 
 function wanted(args) {
-  const names = list(args.ansicht ?? Object.keys(VIEWS).join(",")), times = list(args.zeiten ?? "0").map(Number), unknown = names.filter((n) => !Object.hasOwn(VIEWS, n));
-  if (unknown.length) throw new Error(`Unbekannte Ansicht ${unknown.join(", ")}. Es gibt: ${Object.keys(VIEWS).join(", ")}`);
+  const names = list(args.ansicht ?? Object.keys(VIEWS).join(",")), times = list(args.zeiten ?? "0").map(Number);
+  for (const name of names) knownView(name, VIEWS);
   if (!times.length || times.some((t) => !(t >= 0))) throw new Error("--zeiten erwartet Sekunden, z. B. 0,0.4,0.8");
   return { names, times };
+}
+
+/** Die Adresse des Figurenraums nimmt jeden Wert an, damit alte Links öffnen. Ein Tippfehler fiele also erst am Bild auf. */
+export function checkLook(look) {
+  if (!LOOKS.includes(look)) throw new Error(`shots.look-unknown: Das Aussehen „${look}“ gibt es nicht. Es gibt: ${LOOKS.join(", ")}`);
+  return look;
 }
 
 /** Jede Aufnahme mit Dateiname und Einstellung, Raum für Raum, weil nur der Raumwechsel lange dauert. */
 export function pictures(figure, args = {}) {
   const { names, times } = wanted(args), { neben = figure === "vita" ? "regina-aurum-zimmerpartnerin" : "vita", bewegung: clip = "idle", aussehen: look = ALL.look, name = figure } = args;
+  checkLook(look);
   const moving = clip === "idle" ? "" : `-${clip}`, still = (hold) => (times.length > 1 || hold ? `-${hold.toFixed(2)}` : "");
   return list(args.raum ?? "studio,foyer,werkstatt").flatMap((room) => names.flatMap((view) => times.map((hold) => {
     const { pair, ...camera } = VIEWS[view];

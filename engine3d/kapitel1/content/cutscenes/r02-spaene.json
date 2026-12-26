@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-spaene",
+  "steps": [
+    { "type": "setFlag", "flag": "k1.r02.sauber" },
+    { "type": "say", "text": "Raus damit." },
+    { "type": "say", "text": "Das kann man wegnehmen?", "speaker": "honor-plumbum-mitschueler" }
+  ]
+}

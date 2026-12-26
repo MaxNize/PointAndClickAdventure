@@ -1,5 +1,6 @@
 // Alle gebauten Effekte.
 import type { Emitter } from "../../world/schema.ts";
+import { breath } from "./breath.ts";
 import { drip } from "./drip.ts";
 import { dust } from "./dust.ts";
 import { embers } from "./embers.ts";
@@ -13,4 +14,4 @@ import { steam } from "./steam.ts";
 import type { EffectFactory } from "./types.ts";
 import { water } from "./water.ts";
 
-export const EFFECTS: Partial<Record<Emitter["effect"], EffectFactory>> = { sparks, steam, embers, flame, candle, dust, squeak, water, drip, firework, heat };
+export const EFFECTS: Partial<Record<Emitter["effect"], EffectFactory>> = { sparks, steam, embers, flame, candle, dust, squeak, water, drip, firework, heat, breath };

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-splitter",
+  "steps": [
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Nur dieses eine Mal." },
+    {
+      "type": "if",
+      "cond": { "hasItem": "abgebrochener-schluessel" },
+      "then": [{ "type": "removeItem", "item": "abgebrochener-schluessel" }]
+    },
+    {
+      "type": "if",
+      "cond": { "hasItem": "abgebrochener-schluessel" },
+      "then": [{ "type": "removeItem", "item": "abgebrochener-schluessel" }]
+    },
+    {
+      "type": "if",
+      "cond": { "hasItem": "abgebrochener-schluessel" },
+      "then": [{ "type": "removeItem", "item": "abgebrochener-schluessel" }]
+    },
+    {
+      "type": "if",
+      "cond": { "hasItem": "abgebrochener-schluessel" },
+      "then": [{ "type": "removeItem", "item": "abgebrochener-schluessel" }]
+    },
+    {
+      "type": "if",
+      "cond": { "hasItem": "abgebrochener-schluessel" },
+      "then": [{ "type": "removeItem", "item": "abgebrochener-schluessel" }]
+    },
+    { "type": "setFlag", "flag": "k1.r01.stueck-regal" },
+    { "type": "setFlag", "flag": "k1.r01.stueck-sessel" },
+    { "type": "setFlag", "flag": "k1.r01.stueck-globus" },
+    { "type": "setFlag", "flag": "k1.r01.stueck-kiste" },
+    { "type": "setFlag", "flag": "k1.r01.stueck-teppich" },
+    { "type": "clearFlag", "flag": "k1.r01.schief" },
+    { "type": "clearFlag", "flag": "k1.r01.gerade" },
+    { "type": "removeItem", "item": "splitter" },
+    { "type": "addItem", "item": "lagerschluessel" },
+    { "type": "setFlag", "flag": "k1.r01.splitter" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Er ist ganz. Und er schimmert." }
+  ]
+}

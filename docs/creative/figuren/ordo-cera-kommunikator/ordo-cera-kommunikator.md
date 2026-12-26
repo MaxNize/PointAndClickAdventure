@@ -10,7 +10,7 @@
 
 ## Was feststeht
 
-- Vita sieht ihn in Kapitel 1 nur als fremde Silhouette. *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*
+- In Kapitel 1, Woche 2 sieht Vita ihn nur als fremde Silhouette *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*. In Woche 19 steht er ihr nach der Prüfung gegenüber, lobt sie und nennt seinen Namen *(Lars, 2026-12-26, ersetzt „in Kapitel 1 nur als fremde Silhouette“, **Benedict und Fabian mitsehen**)*.
 - Bei der Prüfung in Kapitel 1, Woche 19 sieht er Vitas Material golden glänzen, wenn sie einen Splitter nutzt, und notiert sich Vita. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*
 - Wer Talent sein will, meldet sich bei ihm und bekommt Splitter (Kapitel 1, Rettung 6). Vita gibt er nach der Prüfung in Semester 1, Woche 19, einen Splitter als Lob *(Fabian, OP-06, 2026-12-13, ersetzt „in Semester 2“)*.
 - In Kapitel 2 sammelt er die Akten der Schwermütigen für die Regierung (K2-R03). Eine Anhörung gibt es nicht mehr: Am Ende des Werwolf-Falls meldet Vita ihm ihr Ergebnis, Gutta wird hinausgeschickt *(Fabian, 2026-12-13, ersetzt OP-56)*. ~~Einen Schwermütigen setzt er selbst auf die Liste.~~ Gestrichen: Vita findet die Verdächtigen selbst *(Fabian, 2026-12-13, OP-89)*.

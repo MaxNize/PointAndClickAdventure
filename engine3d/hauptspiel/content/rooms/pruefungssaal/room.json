@@ -37,33 +37,31 @@
       "exit": { "room": "korridor", "spawn": "von-pruefungssaal" }
     },
     "hotspot-klaerwasser": {
-      "name": "Klärwasser",
+      "name": "Flasche für Klärwasser",
       "walkTo": { "x": 880, "y": 650 },
       "facing": "back",
       "verbs": {
-        "look": [ { "type": "say", "text": "Klärwasser. Es trennt, was nicht zusammengehört." } ],
-        "take": [
+        "look": [
           {
             "type": "if",
             "cond": { "hasItem": "klaerwasser" },
-            "then": [ { "type": "say", "text": "Davon habe ich genug." } ],
-            "else": [ { "type": "addItem", "item": "klaerwasser" } ]
+            "then": [ { "type": "say", "text": "Klärwasser. Es trennt, was nicht zusammengehört." } ],
+            "else": [ { "type": "say", "text": "Leer. Das Rezept steht in meinem Buch." } ]
           }
         ]
       }
     },
     "hotspot-bindeleim": {
-      "name": "Bindeleim",
+      "name": "Flasche für Bindeleim",
       "walkTo": { "x": 880, "y": 650 },
       "facing": "back",
       "verbs": {
-        "look": [ { "type": "say", "text": "Bindeleim. Er verbindet, was zusammengehört." } ],
-        "take": [
+        "look": [
           {
             "type": "if",
             "cond": { "hasItem": "bindeleim" },
-            "then": [ { "type": "say", "text": "Davon habe ich genug." } ],
-            "else": [ { "type": "addItem", "item": "bindeleim" } ]
+            "then": [ { "type": "say", "text": "Bindeleim. Er verbindet, was zusammengehört." } ],
+            "else": [ { "type": "say", "text": "Leer. Das Rezept steht in meinem Buch." } ]
           }
         ]
       }
@@ -369,7 +367,12 @@
                         "cond": { "flag": "pruefung.zinn.kopf-zinn" },
                         "then": [
                           { "type": "setFlag", "flag": "pruefung.zinn.geklebt" },
-                          { "type": "say", "text": "Die Zinnfigur ist wieder ganz. Verlangt ist aber die andere." }
+                          {
+                            "type": "if",
+                            "cond": { "flag": "pruefung.kupfer.geklebt" },
+                            "then": [ { "type": "say", "text": "Die Zinnfigur ist wieder ganz. Jetzt stimmen beide." } ],
+                            "else": [ { "type": "say", "text": "Die Zinnfigur ist wieder ganz. Verlangt ist aber die andere." } ]
+                          }
                         ],
                         "else": [ { "type": "say", "text": "Ohne Kopf gibt es nichts zu kleben." } ]
                       }
@@ -409,16 +412,30 @@
                 ],
                 "else": [
                   {
-                    "type": "say",
-                    "text": "Schau in dein Rezeptbuch. Da steht alles, was du brauchst.",
-                    "speaker": "cognitio-gutta-professor"
+                    "type": "if",
+                    "cond": { "hasItem": "pruefungsstueck" },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Worauf wartest du? Bring es dem Prüfer. Bewundern darfst du mich danach.",
+                        "speaker": "cognitio-gutta-professor"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "say",
+                        "text": "Schau ins Rezeptbuch. Da steht alles, was du brauchst. Ich habe es schließlich geschrieben.",
+                        "speaker": "cognitio-gutta-professor"
+                      }
+                    ]
                   }
                 ]
               }
             ]
           }
         ]
-      }
+      },
+      "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
     },
     {
       "character": "statist-pruefer",
@@ -450,6 +467,11 @@
                     "type": "say",
                     "text": "Bring mir die Figur aus Kupfer. Ganz aus Kupfer.",
                     "speaker": "statist-pruefer"
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "not": { "all": [ { "hasItem": "klaerwasser" }, { "hasItem": "bindeleim" } ] } },
+                    "then": [ { "type": "say", "text": "Dein Rezeptbuch darfst du benutzen.", "speaker": "statist-pruefer" } ]
                   }
                 ]
               }
@@ -458,6 +480,7 @@
         ]
       },
       "give": {
+        "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ],
         "pruefungsstueck": [
           { "type": "removeItem", "item": "pruefungsstueck" },
           {

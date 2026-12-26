@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Splitter: kantiges Bruchstück aus dunklem Gestein mit grünen Adern, schräg stehend. Schlicht, eigene Form. -->
+  <defs>
+    <radialGradient id="schein" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7dffb0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7dffb0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="url(#schein)"/>
+  <path d="M74,12 L98,46 L88,92 L60,116 L36,86 L44,40 Z" fill="#33202a"/>
+  <path d="M74,12 L98,46 L70,54 Z" fill="#8a5f5a"/>
+  <path d="M74,12 L70,54 L44,40 Z" fill="#6a3e42"/>
+  <path d="M98,46 L88,92 L70,54 Z" fill="#53313a"/>
+  <path d="M44,40 L70,54 L60,116 L36,86 Z" fill="#40262f"/>
+  <path d="M74,12 L70,54 L88,92 M70,54 L60,116 M44,40 L70,54" fill="none" stroke="#7dffb0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

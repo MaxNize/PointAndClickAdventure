@@ -1,0 +1,1366 @@
+{
+  "schemaVersion": 1,
+  "id": "festsaal",
+  "frame": {
+    "position": [
+      20,
+      0,
+      -40
+    ],
+    "rotationY": 0,
+    "height": 6.2,
+    "outline": [
+      [
+        0,
+        0
+      ],
+      [
+        3200,
+        0
+      ],
+      [
+        3200,
+        1800
+      ],
+      [
+        0,
+        1800
+      ]
+    ],
+    "floor": [
+      {
+        "area": [
+          [
+            880,
+            0
+          ],
+          [
+            2320,
+            0
+          ],
+          [
+            2320,
+            230
+          ],
+          [
+            880,
+            230
+          ]
+        ],
+        "h": 0.45
+      }
+    ]
+  },
+  "cameras": {
+    "standard": {
+      "position": [
+        8,
+        1.65,
+        15
+      ],
+      "target": [
+        8,
+        2.7,
+        0
+      ],
+      "fov": 34,
+      "follow": {
+        "center": 8,
+        "deadZone": 1.4,
+        "factor": 0.3
+      }
+    }
+  },
+  "passages": {
+    "lehrgang": {
+      "how": "blende",
+      "ms": 1600
+    }
+  },
+  "assets": [
+    {
+      "id": "festsaal-lampen",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "festsaal-fenster",
+      "at": [
+        1600,
+        0
+      ]
+    },
+    {
+      "id": "festsaal-namen",
+      "at": [
+        0,
+        0
+      ],
+      "grey": [
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            4.76,
+            3.59,
+            7.5
+          ],
+          "hotspot": "hotspot-lampe-regina",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            6.02,
+            3.59,
+            7.5
+          ],
+          "hotspot": "hotspot-lampe-vita",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            9.98,
+            3.59,
+            7.5
+          ],
+          "hotspot": "hotspot-lampe-honor",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            11.24,
+            3.59,
+            7.5
+          ],
+          "hotspot": "hotspot-lampe-fides",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            4.76,
+            3.3,
+            6.3
+          ],
+          "hotspot": "hotspot-lampe-dominae",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            6.02,
+            3.3,
+            6.3
+          ],
+          "hotspot": "hotspot-lampe-salus",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            9.98,
+            3.3,
+            6.3
+          ],
+          "hotspot": "hotspot-lampe-patiens",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            11.24,
+            3.3,
+            6.3
+          ],
+          "hotspot": "hotspot-lampe-audacia",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            4.76,
+            3.01,
+            5.1
+          ],
+          "hotspot": "hotspot-lampe-placere",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            6.02,
+            3.01,
+            5.1
+          ],
+          "hotspot": "hotspot-lampe-venia",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            9.98,
+            3.01,
+            5.1
+          ],
+          "hotspot": "hotspot-lampe-semper",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            11.24,
+            3.01,
+            5.1
+          ],
+          "hotspot": "hotspot-lampe-cautus",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            4.76,
+            2.72,
+            3.9
+          ],
+          "hotspot": "hotspot-lampe-plus",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            6.02,
+            2.72,
+            3.9
+          ],
+          "hotspot": "hotspot-lampe-fortuna",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            9.98,
+            2.72,
+            3.9
+          ],
+          "hotspot": "hotspot-lampe-gloria",
+          "color": "#4a3026"
+        },
+        {
+          "box": [
+            0.82,
+            0.24,
+            0.03
+          ],
+          "at": [
+            11.24,
+            2.72,
+            3.9
+          ],
+          "hotspot": "hotspot-lampe-prudens",
+          "color": "#4a3026"
+        }
+      ]
+    },
+    {
+      "id": "festsaal-buehne",
+      "at": [
+        1600,
+        115
+      ],
+      "grey": [
+        {
+          "box": [
+            1.1,
+            4.6,
+            0.16
+          ],
+          "at": [
+            -2.55,
+            2.75,
+            -0.4
+          ],
+          "hotspot": "hotspot-buehne",
+          "color": "#4a1f2c"
+        },
+        {
+          "box": [
+            7.3,
+            0.5,
+            0.06
+          ],
+          "at": [
+            0,
+            0.25,
+            0.6
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            0.9,
+            0.22,
+            0.34
+          ],
+          "at": [
+            -3,
+            0.11,
+            0.82
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            0.3,
+            4.6,
+            0.24
+          ],
+          "at": [
+            -2.05,
+            2.75,
+            -0.36
+          ],
+          "color": "#5c2836"
+        },
+        {
+          "box": [
+            1.1,
+            4.6,
+            0.16
+          ],
+          "at": [
+            2.55,
+            2.75,
+            -0.4
+          ],
+          "color": "#4a1f2c"
+        },
+        {
+          "box": [
+            0.3,
+            4.6,
+            0.24
+          ],
+          "at": [
+            2.05,
+            2.75,
+            -0.36
+          ],
+          "color": "#5c2836"
+        }
+      ]
+    },
+    {
+      "id": "festsaal-rueckwand",
+      "at": [
+        1600,
+        0
+      ],
+      "grey": [
+        {
+          "box": [
+            2.5,
+            0.3,
+            0.12
+          ],
+          "at": [
+            0,
+            1.28,
+            0.1
+          ],
+          "hotspot": "hotspot-fenster",
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            16,
+            0.3,
+            0.26
+          ],
+          "at": [
+            0,
+            5.95,
+            0.35
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            16,
+            0.3,
+            0.26
+          ],
+          "at": [
+            0,
+            5.95,
+            2.6
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            16,
+            0.3,
+            0.26
+          ],
+          "at": [
+            0,
+            5.95,
+            5.1
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            16,
+            0.3,
+            0.26
+          ],
+          "at": [
+            0,
+            5.95,
+            7.6
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.3,
+            5.8,
+            0.3
+          ],
+          "at": [
+            -4.3,
+            2.9,
+            0.35
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.5,
+            0.3,
+            0.5
+          ],
+          "at": [
+            -4.3,
+            0.15,
+            0.35
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.22,
+            0.26,
+            8.6
+          ],
+          "at": [
+            -4.3,
+            5.7,
+            4.4
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.3,
+            5.8,
+            0.3
+          ],
+          "at": [
+            4.3,
+            2.9,
+            0.35
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.5,
+            0.3,
+            0.5
+          ],
+          "at": [
+            4.3,
+            0.15,
+            0.35
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.22,
+            0.26,
+            8.6
+          ],
+          "at": [
+            4.3,
+            5.7,
+            4.4
+          ],
+          "color": "#2c1d1a"
+        }
+      ]
+    },
+    {
+      "id": "festsaal-post",
+      "at": [
+        1600,
+        470
+      ],
+      "grey": [
+        {
+          "box": [
+            2.2,
+            0.08,
+            0.66
+          ],
+          "at": [
+            0,
+            0.78,
+            0
+          ],
+          "hotspot": "hotspot-post",
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            2,
+            0.72,
+            0.5
+          ],
+          "at": [
+            0,
+            0.37,
+            0
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.42,
+            0.2,
+            0.3
+          ],
+          "at": [
+            -0.78,
+            0.92,
+            0
+          ],
+          "turn": 8,
+          "color": "#8a6a44"
+        },
+        {
+          "box": [
+            0.3,
+            0.16,
+            0.24
+          ],
+          "at": [
+            -0.36,
+            0.9,
+            -0.1
+          ],
+          "turn": -12,
+          "color": "#a07c50"
+        },
+        {
+          "box": [
+            0.24,
+            0.14,
+            0.2
+          ],
+          "at": [
+            -0.76,
+            1.09,
+            0
+          ],
+          "turn": 24,
+          "color": "#a07c50"
+        },
+        {
+          "box": [
+            0.24,
+            0.03,
+            0.15
+          ],
+          "at": [
+            0.2,
+            0.84,
+            0.05
+          ],
+          "turn": 10,
+          "color": "#e6d8bc"
+        },
+        {
+          "box": [
+            0.24,
+            0.041999999999999996,
+            0.15
+          ],
+          "at": [
+            0.24,
+            0.846,
+            -0.12
+          ],
+          "turn": -16,
+          "color": "#e6d8bc"
+        },
+        {
+          "box": [
+            0.24,
+            0.054,
+            0.15
+          ],
+          "at": [
+            0.52,
+            0.852,
+            0.08
+          ],
+          "turn": 4,
+          "color": "#e6d8bc"
+        },
+        {
+          "box": [
+            0.24,
+            0.066,
+            0.15
+          ],
+          "at": [
+            0.86,
+            0.858,
+            -0.02
+          ],
+          "turn": 30,
+          "color": "#e6d8bc"
+        }
+      ]
+    },
+    {
+      "id": "festsaal-tisch-links",
+      "at": [
+        1080,
+        1140
+      ],
+      "grey": [
+        {
+          "box": [
+            0.62,
+            0.16,
+            0.42
+          ],
+          "at": [
+            0.2,
+            0.86,
+            1.72
+          ],
+          "part": "koffer-offen",
+          "hotspot": "hotspot-koffer",
+          "color": "#7a4c2c"
+        },
+        {
+          "box": [
+            0.62,
+            0.42,
+            0.05
+          ],
+          "at": [
+            0.2,
+            1.1,
+            1.49
+          ],
+          "part": "koffer-offen",
+          "color": "#6a4026"
+        },
+        {
+          "box": [
+            0.24,
+            0.1,
+            0.3
+          ],
+          "at": [
+            0.06,
+            0.97,
+            1.72
+          ],
+          "part": "koffer-offen",
+          "color": "#d8cdb4"
+        },
+        {
+          "box": [
+            0.2,
+            0.16,
+            0.2
+          ],
+          "at": [
+            0.37,
+            0.99,
+            1.74
+          ],
+          "part": "koffer-offen",
+          "color": "#8a8482"
+        },
+        {
+          "box": [
+            0.62,
+            0.2,
+            0.42
+          ],
+          "at": [
+            0.2,
+            0.88,
+            1.72
+          ],
+          "part": "koffer-zu",
+          "color": "#7a4c2c"
+        },
+        {
+          "box": [
+            0.9,
+            0.07,
+            4.2
+          ],
+          "at": [
+            0,
+            0.74,
+            0
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            0.7,
+            0.7,
+            0.12
+          ],
+          "at": [
+            0,
+            0.35,
+            -1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.7,
+            0.7,
+            0.12
+          ],
+          "at": [
+            0,
+            0.35,
+            1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.3,
+            0.05,
+            4.1
+          ],
+          "at": [
+            -0.76,
+            0.44,
+            0
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            0.26,
+            0.42,
+            0.1
+          ],
+          "at": [
+            -0.76,
+            0.21,
+            -1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.26,
+            0.42,
+            0.1
+          ],
+          "at": [
+            -0.76,
+            0.21,
+            1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.3,
+            0.05,
+            4.1
+          ],
+          "at": [
+            0.76,
+            0.44,
+            0
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            0.26,
+            0.42,
+            0.1
+          ],
+          "at": [
+            0.76,
+            0.21,
+            -1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.26,
+            0.42,
+            0.1
+          ],
+          "at": [
+            0.76,
+            0.21,
+            1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            -0.27,
+            0.805,
+            -1.5
+          ],
+          "color": "#7d6a55"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            0.27,
+            0.805,
+            -1.5
+          ],
+          "color": "#7d6a55"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            -0.27,
+            0.805,
+            -0.5
+          ],
+          "color": "#7d6a55"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            0.27,
+            0.805,
+            -0.5
+          ],
+          "color": "#7d6a55"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            -0.27,
+            0.805,
+            0.5
+          ],
+          "color": "#7d6a55"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            0.27,
+            0.805,
+            0.5
+          ],
+          "color": "#7d6a55"
+        }
+      ]
+    },
+    {
+      "id": "festsaal-tisch-rechts",
+      "at": [
+        2120,
+        1140
+      ],
+      "grey": [
+        {
+          "box": [
+            0.34,
+            0.26,
+            0.34
+          ],
+          "at": [
+            -0.2,
+            0.91,
+            0.75
+          ],
+          "hotspot": "hotspot-suppe",
+          "color": "#5e5a5c"
+        },
+        {
+          "box": [
+            0.03,
+            0.34,
+            0.03
+          ],
+          "at": [
+            -0.14,
+            1.14,
+            0.75
+          ],
+          "color": "#b9a58a"
+        },
+        {
+          "box": [
+            0.9,
+            0.07,
+            4.2
+          ],
+          "at": [
+            0,
+            0.74,
+            0
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            0.7,
+            0.7,
+            0.12
+          ],
+          "at": [
+            0,
+            0.35,
+            -1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.7,
+            0.7,
+            0.12
+          ],
+          "at": [
+            0,
+            0.35,
+            1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.3,
+            0.05,
+            4.1
+          ],
+          "at": [
+            -0.76,
+            0.44,
+            0
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            0.26,
+            0.42,
+            0.1
+          ],
+          "at": [
+            -0.76,
+            0.21,
+            -1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.26,
+            0.42,
+            0.1
+          ],
+          "at": [
+            -0.76,
+            0.21,
+            1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.3,
+            0.05,
+            4.1
+          ],
+          "at": [
+            0.76,
+            0.44,
+            0
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            0.26,
+            0.42,
+            0.1
+          ],
+          "at": [
+            0.76,
+            0.21,
+            -1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.26,
+            0.42,
+            0.1
+          ],
+          "at": [
+            0.76,
+            0.21,
+            1.7
+          ],
+          "color": "#2c1d1a"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            -0.27,
+            0.805,
+            -1.5
+          ],
+          "color": "#7d6a55"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            0.27,
+            0.805,
+            -1.5
+          ],
+          "color": "#7d6a55"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            -0.27,
+            0.805,
+            -0.5
+          ],
+          "color": "#7d6a55"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            0.27,
+            0.805,
+            -0.5
+          ],
+          "color": "#7d6a55"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            -0.27,
+            0.805,
+            0.5
+          ],
+          "color": "#7d6a55"
+        },
+        {
+          "box": [
+            0.17,
+            0.06,
+            0.17
+          ],
+          "at": [
+            0.27,
+            0.805,
+            0.5
+          ],
+          "color": "#7d6a55"
+        }
+      ]
+    },
+    {
+      "id": "festsaal-treppe",
+      "at": [
+        2720,
+        0
+      ],
+      "grey": [
+        {
+          "box": [
+            1.2,
+            2.3,
+            0.04
+          ],
+          "at": [
+            0,
+            1.15,
+            0.03
+          ],
+          "hotspot": "hotspot-treppe-hinab",
+          "color": "#120c12"
+        },
+        {
+          "box": [
+            0.18,
+            2.5,
+            0.16
+          ],
+          "at": [
+            -0.68,
+            1.25,
+            0.08
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            0.18,
+            2.5,
+            0.16
+          ],
+          "at": [
+            0.68,
+            1.25,
+            0.08
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            1.6,
+            0.2,
+            0.18
+          ],
+          "at": [
+            0,
+            2.5,
+            0.09
+          ],
+          "color": "#5a3a2a"
+        },
+        {
+          "box": [
+            0.06,
+            0.06,
+            0.5
+          ],
+          "at": [
+            0.45,
+            0.95,
+            0.28
+          ],
+          "color": "#b9a58a"
+        },
+        {
+          "box": [
+            0.06,
+            0.95,
+            0.06
+          ],
+          "at": [
+            0.45,
+            0.475,
+            0.5
+          ],
+          "color": "#b9a58a"
+        }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-treppe-hinab": {
+      "node": "hotspot:hotspot-treppe-hinab"
+    },
+    "hotspot-post": {
+      "node": "hotspot:hotspot-post"
+    },
+    "hotspot-buehne": {
+      "node": "hotspot:hotspot-buehne"
+    },
+    "hotspot-fenster": {
+      "node": "hotspot:hotspot-fenster"
+    },
+    "hotspot-suppe": {
+      "node": "hotspot:hotspot-suppe"
+    },
+    "hotspot-koffer": {
+      "node": "hotspot:hotspot-koffer"
+    },
+    "hotspot-lampe-regina": {
+      "node": "hotspot:hotspot-lampe-regina"
+    },
+    "hotspot-lampe-vita": {
+      "node": "hotspot:hotspot-lampe-vita"
+    },
+    "hotspot-lampe-honor": {
+      "node": "hotspot:hotspot-lampe-honor"
+    },
+    "hotspot-lampe-fides": {
+      "node": "hotspot:hotspot-lampe-fides"
+    },
+    "hotspot-lampe-dominae": {
+      "node": "hotspot:hotspot-lampe-dominae"
+    },
+    "hotspot-lampe-salus": {
+      "node": "hotspot:hotspot-lampe-salus"
+    },
+    "hotspot-lampe-patiens": {
+      "node": "hotspot:hotspot-lampe-patiens"
+    },
+    "hotspot-lampe-audacia": {
+      "node": "hotspot:hotspot-lampe-audacia"
+    },
+    "hotspot-lampe-placere": {
+      "node": "hotspot:hotspot-lampe-placere"
+    },
+    "hotspot-lampe-venia": {
+      "node": "hotspot:hotspot-lampe-venia"
+    },
+    "hotspot-lampe-semper": {
+      "node": "hotspot:hotspot-lampe-semper"
+    },
+    "hotspot-lampe-cautus": {
+      "node": "hotspot:hotspot-lampe-cautus"
+    },
+    "hotspot-lampe-plus": {
+      "node": "hotspot:hotspot-lampe-plus"
+    },
+    "hotspot-lampe-fortuna": {
+      "node": "hotspot:hotspot-lampe-fortuna"
+    },
+    "hotspot-lampe-gloria": {
+      "node": "hotspot:hotspot-lampe-gloria"
+    },
+    "hotspot-lampe-prudens": {
+      "node": "hotspot:hotspot-lampe-prudens"
+    }
+  }
+}

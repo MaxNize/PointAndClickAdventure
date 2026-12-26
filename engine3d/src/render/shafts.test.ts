@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DepthTexture, DirectionalLight, Matrix4, PerspectiveCamera, RenderTarget, Vector3, type Node, type NodeBuilder, type NodeFrame, type TextureNode, type WebGPURenderer } from "three/webgpu";
-import { texture } from "three/tsl";
+import { float, smoothstep, texture } from "three/tsl";
 import { bilateralBlur } from "three/addons/tsl/display/BilateralBlurNode.js";
 import { buildOnce } from "./chain.ts";
-import { ShaftsNode, type ShaftSource } from "./shafts.ts";
+import { alongSide, paneLight, ShaftsNode, type ShaftSource } from "./shafts.ts";
+import { evalNode } from "../../tools/lib/evalNode.ts";
 
 test("FA-E-33: Lichtbahnen zeichnen nur mit Lampe und Schattenkarte. Lampe und Karte wechseln ohne neues Programm", () => {
   let drawn = 0, source: ShaftSource | undefined;
@@ -40,4 +41,15 @@ test("FA-E-33: Lichtbahnen und ihr Weichzeichner bauen ihr Material einmal, auch
     assert.equal((node.material ?? node._material)!.version, version, "Neue Fassung heißt: three wirft das fertige Programm weg");
     if (node === (blur as unknown)) assert.equal(later.getNodeProperties(blur).textureNode, rays.getTextureNode(), "Ohne das liefen die Bahnen nicht vor dem Weichzeichner");
   }
+});
+
+test("FA-E-33: Läuft der Blick am Seitenrand der Lichtbahn entlang, endet sie weich statt mit einer senkrechten Kante", () => {
+  const value = (across: number, gap: number, edge: number) => evalNode(paneLight(float(edge), float(gap), alongSide(float(across), float(gap))))[0]!;
+  // Prüfungssaal, die Sonne steht hinter der Scheibe: schmale Lücke zwischen den Scheiben
+  assert.equal(value(0, 0.066, 0), 0);
+  for (let m = 0; m < 0.5; m += 0.02) assert.ok(value(0.05, 0.066, m + 0.02) - value(0.05, 0.066, m) < 0.07, `Sprung bei ${m}`);
+  assert.equal(value(-0.05, 0.066, 0.5), 1);
+  // Von der Seite gesehen und bei breiten Lücken (Korridor) bleibt das Bild, wie es war.
+  const firm = (gap: number, edge: number) => evalNode(smoothstep(gap * 0.3, gap, edge))[0]!;
+  for (const m of [0, 0.03, 0.3]) assert.deepEqual([value(0.4, 0.066, m), value(-0.4, 0.066, m), value(0, 0.82, m)], [firm(0.066, m), firm(0.066, m), firm(0.82, m)]);
 });

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "memoria-pulvis-geschichte-der-alchemie",
+  "name": "Memoria Pulvis",
+  "unknown": { "name": "Staub", "until": { "flag": "memoria.vorgestellt" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#c9bfae",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

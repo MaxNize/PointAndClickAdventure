@@ -4,6 +4,7 @@
 import { CustomToneMapping, NodeMaterial, NoColorSpace, QuadMesh, RenderTarget, SRGBColorSpace, UnsignedByteType } from "three/webgpu";
 import { renderOutput, texture, uv, vec2, vec4 } from "three/tsl";
 import built from "virtual:built-assets";
+import { calmMotion } from "../../app/motion.ts";
 import { playArea } from "../../app/playArea.ts";
 import type { Game } from "../../app/startGame.ts";
 import { titleGate } from "../title/gate.ts";
@@ -14,8 +15,8 @@ import { createShowcase, type Showcase } from "./showcase.ts";
 import { turnAngle } from "./turntable.ts";
 
 const HZ = 30;
-/** Fächer mit gerader Kantenlänge, damit eine Größenänderung nicht jedes Mal neuen Speicher braucht */
-const cellSize = () => { const slot = document.querySelector(".inventory__icon")?.getBoundingClientRect().width ?? 82; return Math.min(256, Math.max(64, Math.ceil((slot * Math.min(2, devicePixelRatio)) / 16) * 16)); };
+/** Fächer mit gerader Kantenlänge, damit eine Größenänderung nicht jedes Mal neuen Speicher braucht. Das größte Bildchen auf der Seite bestimmt sie, das ist meist der Splitter. */
+const cellSize = () => { const slot = Math.max(0, ...[...document.querySelectorAll<HTMLElement>(".inventory__icon")].map((e) => e.offsetWidth)) || 82; return Math.min(256, Math.max(64, Math.ceil((slot * Math.min(2, devicePixelRatio)) / 16) * 16)); };
 
 export type Studio = {
   /** Stellplatz eines Gegenstands, der fertig geladen ist */
@@ -40,7 +41,6 @@ function createStudio(game: Game): Studio {
   const quad = new QuadMesh(material);
   const closeUp = createCloseUp(game, showcase);
 
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   let image: ImageData | undefined, cell = cellSize(), age = Infinity, reading = false, draws = 0, drawn = "";
   /** Das erste Bild mit allen Gegenständen. Ein neuer Gegenstand zeigt es, bis er im laufenden Bild steht. */
   let stills: ImageData | undefined;
@@ -67,7 +67,7 @@ function createStudio(game: Game): Studio {
   const draw = async (slots: ReadonlySet<number>, time: number) => {
     reading = true;
     try {
-      showcase.drawRow(slots, cell, (i) => turnAngle(still.matches ? 0 : time, -0.5 + i * 0.7 * (still.matches ? 0 : 1)));
+      showcase.drawRow(slots, cell, (i) => turnAngle(calmMotion() ? 0 : time, -0.5 + i * 0.7 * (calmMotion() ? 0 : 1)));
       draws++;
       const width = showcase.row.width, height = showcase.row.height, before = renderer.getRenderTarget();
       flat.setSize(width, height);
@@ -128,8 +128,8 @@ function createStudio(game: Game): Studio {
       age += dt;
       if (failed || reading || !slots.size) return;
       hosts();
-      const stand = `${[...slots].join()} ${still.matches ? playArea.now.height : ""}`;
-      if (stand === drawn && (still.matches || age < 1 / HZ - 0.002)) return;
+      const stand = `${[...slots].join()} ${calmMotion() ? playArea.now.height : ""}`;
+      if (stand === drawn && (calmMotion() || age < 1 / HZ - 0.002)) return;
       if (stand !== drawn || draws % HZ === 0) cell = cellSize();
       drawn = stand;
       age = 0;

@@ -1,7 +1,7 @@
 // Misst die Vereinfachung gegen die Vorlage: Beide in dieselbe Haltung bringen, dann den Abstand der Flächen in beide
 // Richtungen, je Teil. Verstecktes (hidden.ts) zählt nicht mit, es gibt dort nichts mehr zu vergleichen.
 import { hiddenOf, type Model, type Slim } from "./model.ts";
-import { bend, poser, type Moment, type Pose } from "./pose.ts";
+import { bend, poser, type Moment, type Pose } from "../kit/import/pose.ts";
 import type { Source, SourceName } from "./source.ts";
 import { surfaceOf } from "./surface.ts";
 

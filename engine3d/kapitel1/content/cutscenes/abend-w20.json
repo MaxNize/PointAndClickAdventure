@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "abend-w20",
+  "steps": [
+    { "type": "wait", "ms": 2600 },
+    { "type": "setFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "k1.w20.abend" },
+    { "type": "wait", "ms": 3400 }
+  ]
+}

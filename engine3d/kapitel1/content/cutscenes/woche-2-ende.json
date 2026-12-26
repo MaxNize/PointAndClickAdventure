@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "woche-2-ende",
+  "steps": [
+    { "type": "setFlag", "flag": "tag.abend" },
+    { "type": "setFlag", "flag": "lehrsaal.laden-1" },
+    { "type": "setFlag", "flag": "lehrsaal.laden-2" },
+    { "type": "setFlag", "flag": "lehrsaal.laden-3" },
+    { "type": "setFlag", "flag": "lehrsaal.dunkel" },
+    { "type": "walkTo", "x": 885, "y": 230 },
+    { "type": "face", "facing": "back" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Da steht er schon. Hinter Glas." },
+    { "type": "wait", "ms": 1500 },
+    { "type": "say", "text": "Unser Leuchtstein." },
+    { "type": "setFlag", "flag": "k1.w2.vitrine" },
+    { "type": "wait", "ms": 5200 }
+  ]
+}

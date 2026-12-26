@@ -1,5 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "kapitel1-beginn",
-  "steps": [ { "type": "wait", "ms": 6500 }, { "type": "say", "text": "Erste Vorlesung. Links ist die Tür." } ]
+  "steps": [
+    { "type": "clearFlag", "flag": "prolog.ende" },
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "zeit.s1w1" },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "splitter.aufnahmepruefung" }, { "not": { "hasItem": "splitter" } }] },
+      "then": [{ "type": "addItem", "item": "splitter" }]
+    },
+    { "type": "wait", "ms": 6500 },
+    { "type": "say", "text": "Erste Vorlesung. Links ist die Tür." }
+  ]
 }

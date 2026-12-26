@@ -7,8 +7,10 @@ import { readWorld } from "../../../tools/world3d/readWorld.mjs";
 import { createSettings } from "../../app/settings.ts";
 import { createRoomDrives } from "../../world/drives.ts";
 import { composeRooms } from "../../world/room3d.ts";
+import type { Passage } from "../../world/passageSchema.ts";
 import type { Room3D } from "../../world/schema.ts";
 import { checkCues, cueFor, interactionNames, ownerOf, passed, planRoom } from "./cues.ts";
+import { doorSound } from "./hearing.ts";
 import { CEILING, KNEE, softLimit } from "./mixer.ts";
 import { isMuteKey, keepSettings, loudness, readSaved, SOUND_STORE } from "./store.ts";
 
@@ -50,6 +52,23 @@ test("FA-E-36: der genaueste Zuruf gewinnt, die längste Asset-ID auch", () => {
   assert.equal(cueFor(cues, ...interactionNames("hotspot-siegelpresse", "open")), undefined);
   assert.equal(ownerOf("uhr-tick", ["uhr", "uhrwerkvogel"]), "uhr");
   assert.equal(ownerOf("tuerbogen-knarrt", ["tuer", "tuerbogen"]), "tuerbogen");
+});
+
+test("FA-E-36: An der Tür klingt es bei der Fahrt auf und zu, beim Schnitt nur zu, sonst gar nicht", () => {
+  const all = new Map([...rooms].map(([id, { room }]) => [id, room])), { foyer, werkstatt } = Object.fromEntries(all) as Record<string, Room3D>;
+  const doors = (room: Room3D, more: object) => ({ ...room, doors: Object.fromEntries(Object.entries(room.doors).map(([h, d]) => [h, { ...d, ...more }])) });
+  const closing = { open: false }, cut = { ...closing, how: "schnitt" };
+  const heard = (here: object, there: object, way?: Passage, to = "werkstatt", from = "foyer") => {
+    const worlds = new Map([...all, ["foyer", doors(foyer!, here)], ["werkstatt", doors(werkstatt!, there)]]);
+    return (["start", "threshold", "end"] as const).map((phase) => doorSound(worlds, { phase, from, to, ...(way && { passage: way }) }) ?? "");
+  };
+  const schnitt: Passage = { how: "schnitt" }, none = ["", "", ""];
+  assert.deepEqual(heard(closing, closing), ["tuer-auf", "", "tuer-zu"], "Fahrt");
+  assert.deepEqual(heard(cut, closing, schnitt), ["", "", "tuer-zu"], "Türschnitt");
+  assert.deepEqual(heard(closing, cut, schnitt), none, "`how` steht nur auf der anderen Seite");
+  assert.deepEqual(heard(cut, closing, { how: "blende", ms: 800 }), none, "„Bewegung verringern“");
+  assert.deepEqual([heard({ open: true }, { open: true }), heard({ ...cut, open: true }, { open: true }, schnitt)], [none, none], "steht immer offen");
+  assert.deepEqual([heard(cut, cut, schnitt, "galerie", "werkstatt"), heard(cut, cut, schnitt, "foyer")], [none, none], "keine Tür, derselbe Raum");
 });
 
 test("FA-E-36: Begrenzung lässt Leises unverändert und bleibt unter 1", () => {

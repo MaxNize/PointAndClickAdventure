@@ -266,33 +266,53 @@ test("FA-DEV-11: inspect und skip während des Laufens: Speichern erlaubt, 0 abw
   assert.deepEqual(rec.walkthrough.steps.map((s) => s.do), ["interact", "walkTo", "inspect", "skip"]);
 });
 
-test("FA-G-01: craft auf dem Weg steht vor dem laufenden Schritt, dessen Aktion den Gegenstand schon abfragt: 0 abweichende Felder", () => {
+/** Brunnen lehrt mit „Ansehen“ das Rezept für Leim. Danach läuft die Figur auf ihn zu und stellt unterwegs `crafts` × Leim her. */
+function craftOnTheWay(change, crafts, after = () => {}) {
   const files = demoFiles();
-  const { verbs } = files["content/rooms/foyer/room.json"].hotspots["hotspot-brunnen"];
-  verbs.look = [{ type: "setFlag", flag: "gelernt" }];
-  verbs.use = [{ type: "if", cond: { hasItem: "leim" }, then: [{ type: "setFlag", flag: "geklebt" }] }];
+  const brunnen = files["content/rooms/foyer/room.json"].hotspots["hotspot-brunnen"];
+  brunnen.verbs.look = [{ type: "setFlag", flag: "gelernt" }];
+  brunnen.verbs.use = [{ type: "if", cond: { hasItem: "leim" }, then: [{ type: "setFlag", flag: "geklebt" }] }];
+  change(brunnen);
   files["content/items/leim/item.json"] = { schemaVersion: 1, id: "leim", name: "Leim", description: "Klebt.", type: "alchemie" };
   files["content/recipes/leim.json"] = {
     schemaVersion: 1, id: "leim", name: "Leim", result: "leim", unlockedBy: "gelernt", ingredients: ["Harz"], summary: "Verbindet.", page: 1,
   };
   const session = live(files);
   const { rt, frames, wait } = session;
-  const brunnen = (verb) => ({ type: "interact", target: "hotspot-brunnen", verb });
-  ok(rt.dispatch(brunnen("look")));
+  const click = (verb) => ok(rt.dispatch({ type: "interact", target: "hotspot-brunnen", verb }));
+  click("look");
   wait();
   ok(rt.dispatch({ type: "walkTo", point: [1700, 760] }));
   wait();
-  ok(rt.dispatch(brunnen("use")));
-  frames(5);
-  assert.equal(walking(rt), true);
-  ok(rt.dispatch({ type: "craft", recipe: "leim" }));
-  frames(2);
-  ok(rt.dispatch({ type: "craft", recipe: "leim" }));
+  click("use");
+  for (let i = 0; i < crafts; i++) {
+    frames(3);
+    assert.equal(walking(rt), true);
+    ok(rt.dispatch({ type: "craft", recipe: "leim" }));
+  }
+  after(session);
   wait();
+  return session;
+}
+
+test("FA-G-01: craft auf dem Weg steht vor dem laufenden Schritt, dessen Aktion den Gegenstand schon abfragt: 0 abweichende Felder", () => {
+  const session = craftOnTheWay(() => {}, 2);
   const { diff, rec } = replay(session, { complete: false });
   assert.deepEqual(diff, []);
   assert.deepEqual(rec.walkthrough.steps.map((s) => s.do), ["interact", "walkTo", "craft", "craft", "interact"]);
-  assert.ok(rt.state.flags.has("geklebt"), "die Aktion lief, craft hat sie nicht verworfen");
+  assert.ok(session.rt.state.flags.has("geklebt"), "die Aktion lief, craft hat sie nicht verworfen");
+});
+
+test("FA-G-01: blendet craft auf dem Weg das laufende Ziel aus, steht das in untracked, denn der Lösungsweg ist nicht spielbar", () => {
+  const hide = (brunnen) => { brunnen.visibleIf = { not: { hasItem: "leim" } }; };
+  const { recorder, files, rt } = craftOnTheWay(hide, 1);
+  assert.ok(rt.state.flags.has("geklebt"), "im Spiel lief die Aktion");
+  const { walkthrough, untracked } = recorder.recording();
+  assert.deepEqual(untracked, ["Ziel „hotspot-brunnen“ verschwand während des Laufens"]);
+  assert.match(playWalkthrough(files, walkthrough).failure.message, /hotspot-brunnen/);
+  // Klickt der Spieler um, bleibt vom Schritt nur ein `walkTo`: spielbar, also kein Eintrag.
+  const redirected = craftOnTheWay(hide, 1, ({ rt }) => ok(rt.dispatch({ type: "walkTo", point: [600, 900] })));
+  assert.deepEqual(replay(redirected, { complete: false }).diff, []);
 });
 
 test("FA-E-20: skip mit line zeichnet der Rekorder nicht auf, der Lösungsweg führt trotzdem zum selben Zustand", () => {

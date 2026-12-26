@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-rezept",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "player", "text": "„Schwerspat.“ Dann eine Lücke. Dann: „In den Kessel.“" },
+        {
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Kommt ein Brocken an den Kessel. Sagt der Kessel: Digga, zu dick, so kommst du hier nicht rein."
+        }
+      ],
+      "options": [
+        { "id": "ganz", "text": "Den Schwerspat am Stück lassen.", "next": "eins-falsch" },
+        { "id": "spat", "text": "Den Schwerspat zu Pulver stoßen.", "next": "zwei" },
+        { "id": "nass", "text": "Den Schwerspat nass machen.", "next": "eins-falsch" }
+      ]
+    },
+    "eins-falsch": {
+      "lines": [
+        {
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Haha, nein! Der Kessel hat Türsteher, Digga. Brocken bleiben draußen."
+        }
+      ],
+      "options": [
+        { "id": "ganz", "text": "Den Schwerspat am Stück lassen.", "next": "eins-falsch" },
+        { "id": "spat", "text": "Den Schwerspat zu Pulver stoßen.", "next": "zwei" },
+        { "id": "nass", "text": "Den Schwerspat nass machen.", "next": "eins-falsch" }
+      ]
+    },
+    "zwei": {
+      "lines": [
+        { "speaker": "dominae-feroces-klassenclown", "text": "Sheesh. Weiter." },
+        { "speaker": "player", "text": "„Holzkohle.“ Lücke. „Umrühren.“" },
+        {
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Die Holzkohle kommt zu jeder Party zu spät. Erst wenn alles kocht, steht sie in der Tür. Mega Auftritt."
+        }
+      ],
+      "options": [
+        { "id": "frueh", "text": "Die Holzkohle zuerst hinein.", "next": "zwei-falsch" },
+        { "id": "ohne", "text": "Die Holzkohle weglassen.", "next": "zwei-falsch" },
+        { "id": "spaet", "text": "Die Holzkohle erst dazu, wenn es kocht.", "next": "drei" }
+      ]
+    },
+    "zwei-falsch": {
+      "lines": [
+        {
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Bruder, das war mein zweiter Versuch. Frag nicht, wo meine Augenbrauen sind."
+        },
+        { "speaker": "dominae-feroces-klassenclown", "text": "Sie kommt zu spät. Zu! Spät!" }
+      ],
+      "options": [
+        { "id": "frueh", "text": "Die Holzkohle zuerst hinein.", "next": "zwei-falsch" },
+        { "id": "ohne", "text": "Die Holzkohle weglassen.", "next": "zwei-falsch" },
+        { "id": "spaet", "text": "Die Holzkohle erst dazu, wenn es kocht.", "next": "drei" }
+      ]
+    },
+    "drei": {
+      "lines": [
+        { "speaker": "player", "text": "„Vom Feuer nehmen.“ Lücke. „Fertig.“" },
+        {
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Mein Opa nach dem Kochen: Licht aus, Decke übern Kopf, keiner darf rein. Absoluter Ehrenmann."
+        }
+      ],
+      "options": [
+        { "id": "dunkel", "text": "Deckel drauf und im Dunkeln stehen lassen.", "next": "fertig" },
+        { "id": "wasser", "text": "In kaltes Wasser werfen.", "next": "drei-falsch" },
+        { "id": "sonne", "text": "In die Sonne stellen.", "next": "drei-falsch" }
+      ]
+    },
+    "drei-falsch": {
+      "lines": [
+        {
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Mach das mal mit meinem Opa! Der braucht seine Decke, Digga. Und Ruhe."
+        }
+      ],
+      "options": [
+        { "id": "dunkel", "text": "Deckel drauf und im Dunkeln stehen lassen.", "next": "fertig" },
+        { "id": "wasser", "text": "In kaltes Wasser werfen.", "next": "drei-falsch" },
+        { "id": "sonne", "text": "In die Sonne stellen.", "next": "drei-falsch" }
+      ]
+    },
+    "fertig": {
+      "lines": [
+        { "speaker": "player", "text": "Zerstoßen, Kohle zum Schluss, Deckel drauf." },
+        { "speaker": "dominae-feroces-klassenclown", "text": "Hä, du hast ja zugehört. Das macht sonst keiner." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k1.r03.rezept" }]
+    }
+  }
+}

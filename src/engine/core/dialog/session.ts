@@ -1,6 +1,6 @@
 // Dialog-Ablauf (FA-E-19, Asset-Vertrag: Dialog, Engine-Konzept: Zeitmodell). Eine Zustandsmaschine je offenem Dialog:
 // Zeilen und Effekte eines Knotens laufen über einen eigenen Effekt-Läufer, danach bietet der Dialog die Optionen mit
-// erfüllter Bedingung an und wartet auf `choose`. Die Option führt ihre Effekte aus und folgt `next` oder beendet bei
+// erfüllter Bedingung an und wartet auf `choose`. Gesperrte (`lockedIf`, FA-E-46) stehen dabei, sind aber nicht wählbar. Die Option führt ihre Effekte aus und folgt `next` oder beendet bei
 // `end`. Nach außen ist der Dialog ein Blocker: Die Effektliste mit `startDialog` steht, bis der Dialog endet.
 // Der Dialog ist flüchtig und steht nicht im Spielstand. `state.dialog` sagt, ob einer offen ist (z. B. für `save.busy`).
 import type { Blocker, EffectContext, SpawnRunner } from "../effects/types.ts";
@@ -8,14 +8,15 @@ import type { CommandContext, CommandResult } from "../runtime/commands.ts";
 import type { Dialog, DialogNode, Effect } from "../schema/index.ts";
 import { evalCondition } from "../state/conditions.ts";
 
-/** Angebotene Option, wie die Darstellung sie zeigt. */
-export type DialogChoice = { id: string; text: string };
+/** Angebotene Option, wie die Darstellung sie zeigt. `locked`: zu sehen, aber nicht wählbar (FA-E-46). */
+export type DialogChoice = { id: string; text: string; locked?: true };
 
-/** Offener Dialog in `GameState.dialog`. `options` ist leer, solange Zeilen oder Effekte laufen. */
+/** Offener Dialog in `GameState.dialog`. `options` ist leer, solange Zeilen oder Effekte laufen, sonst ist mindestens eine wählbar. */
 export type OpenDialog = { dialog: string; node: string; options: readonly DialogChoice[] };
 
 type Option = NonNullable<DialogNode["options"]>[number];
-type Phase = { kind: "node"; node: DialogNode } | { kind: "choosing"; offered: Option[] } | { kind: "chosen"; option: Option };
+type Offered = { option: Option; locked: boolean };
+type Phase = { kind: "node"; node: DialogNode } | { kind: "choosing"; offered: Offered[] } | { kind: "chosen"; option: Option };
 
 const NONE: readonly DialogChoice[] = Object.freeze([]);
 
@@ -73,12 +74,14 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string, spawn
     sub.run([...node.lines.map(lineEffect), ...(node.effects ?? [])]);
   }
 
-  /** Optionen anbieten, deren Bedingung jetzt erfüllt ist. Ohne solche Option endet der Dialog. */
+  /** Optionen anbieten, deren Bedingung jetzt erfüllt ist. Ist keine davon wählbar, endet der Dialog. */
   function offer(node: DialogNode): void {
-    const offered = (node.options ?? []).filter((o) => o.if === undefined || evalCondition(o.if, state));
-    if (offered.length === 0) return close();
+    const offered = (node.options ?? [])
+      .filter((o) => o.if === undefined || evalCondition(o.if, state))
+      .map((option) => ({ option, locked: option.lockedIf !== undefined && evalCondition(option.lockedIf, state) }));
+    if (offered.every((o) => o.locked)) return close();
     phase = { kind: "choosing", offered };
-    showOptions(offered.map(({ id, text }) => ({ id, text })));
+    showOptions(offered.map(({ option: { id, text }, locked }) => ({ id, text, ...(locked && { locked }) })));
   }
 
   /** Ein Schritt der Zustandsmaschine, sobald nichts mehr läuft. */
@@ -102,11 +105,12 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string, spawn
   }
 
   function choose(option: string): CommandResult {
-    const chosen = phase.kind === "choosing" ? phase.offered.find((o) => o.id === option) : undefined;
+    const chosen = phase.kind === "choosing" ? phase.offered.find((o) => o.option.id === option) : undefined;
     if (!chosen) return fail("command.option-unknown", `Option „${option}“ wird im Dialog „${def.id}“ gerade nicht angeboten`);
-    phase = { kind: "chosen", option: chosen };
+    if (chosen.locked) return fail("command.option-locked", `Option „${option}“ ist im Dialog „${def.id}“ gerade gesperrt`);
+    phase = { kind: "chosen", option: chosen.option };
     showOptions(NONE);
-    sub.run(chosen.effects ?? []);
+    sub.run(chosen.option.effects ?? []);
     settle();
     return { ok: true };
   }
@@ -138,7 +142,8 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string, spawn
 
 /**
  * Befehl `choose(option)`: wählt eine angebotene Option des offenen Dialogs. Ohne offenen Dialog `command.no-dialog`,
- * mit einer Option, die gerade nicht angeboten wird, `command.option-unknown`. In beiden Fällen bleibt der Zustand.
+ * mit einer Option, die gerade nicht angeboten wird, `command.option-unknown`,
+ * mit einer gesperrten `command.option-locked`. In allen Fällen bleibt der Zustand.
  * Danach läuft der Effekt-Läufer gleich weiter, damit nach `end` der Rest der Liste ohne Warten auf `tick` startet.
  */
 export function chooseOption(ctx: Pick<CommandContext, "state" | "runEffects">, cmd: { option: string }): CommandResult {

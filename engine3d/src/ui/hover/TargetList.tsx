@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Vector3 } from "three";
 import { findTarget } from "@engine/core/interaction/targets.ts";
+import { isSplitter } from "@engine/core/interaction/items/held.ts";
 import { inventorySource } from "@engine/render/Inventory/inventorySource.ts";
 import type { Game } from "../../app/startGame.ts";
 import type { Hover } from "./hover.ts";
@@ -44,9 +45,9 @@ export function TargetList({ game, hover }: { game: Game; hover: Hover }) {
   return (
     <nav className="seen-only-by-readers" aria-label="Ziele im Raum" data-testid="target-list">
       {targets.map(({ id, name }) => <button key={id} type="button" data-own-keys data-goal={id} onFocus={() => hover.focus(id)} onBlur={() => hover.focus(undefined)} onKeyDown={onTarget(id)} onClick={() => hover.act(id, "menu")}>{name}</button>)}
-      {items.map(({ item }) => (
+      {items.map(({ item, count }) => (
         <button key={`inventar-${item}`} type="button" data-own-keys data-goal-item={item} onFocus={() => slotOf(item)?.setAttribute("data-focus", "")} onBlur={() => slotOf(item)?.removeAttribute("data-focus")} onClick={() => openItem(item)}>
-          {runtime.content.items.get(item)?.def.name ?? item} im Inventar
+          {runtime.content.items.get(item)?.def.name ?? item} {isSplitter(runtime.content, item) ? `(Anzahl ${count})` : "im Inventar"}
         </button>
       ))}
     </nav>

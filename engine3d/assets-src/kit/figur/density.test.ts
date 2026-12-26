@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { Bone, Matrix4, Object3D } from "three";
 import { counted, thinned, type Plan } from "./density.ts";
@@ -51,4 +53,12 @@ test("FA-E-35: Reichen die Dreiecke für eine gemalte Pupille nicht, bricht der 
   // Dieselbe Scheibe in einer Farbe darf beliebig grob werden
   const plain = iris(); plain.color.fill(0.3);
   assert.ok((await shrink(60, plain)).get("iris")!.index.length / 3 <= 60);
+});
+
+test("FA-E-35: der Bausatz für Figuren hängt an keiner einzelnen Figur", () => {
+  const kit = path.resolve(import.meta.dirname, ".."), assets = path.dirname(kit), outside = (file: string) => !file.startsWith(kit + path.sep) && file.startsWith(assets + path.sep);
+  const files = ["figur", "import"].flatMap((dir) => fs.readdirSync(path.join(kit, dir)).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts")).map((f) => path.join(kit, dir, f)));
+  const importsOf = (file: string) => [...fs.readFileSync(file, "utf8").matchAll(/(?:from|import\()\s*"(\.[^"]+)"/g)].map(([, to]) => path.resolve(path.dirname(file), to!));
+  assert.ok(files.length > 30 && files.flatMap(importsOf).length > 60, "die Suche findet Dateien und Verweise");
+  assert.deepEqual(files.flatMap((file) => importsOf(file).filter(outside).map((to) => `${path.relative(assets, file)} → ${path.relative(assets, to)}`)), []);
 });

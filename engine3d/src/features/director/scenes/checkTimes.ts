@@ -1,10 +1,10 @@
 // Zeiten einer Szene gegen den Ablauf im Kern (FA-E-41): Endet sie, bevor alles gezeigt ist? Und steht jede Figur am Ende dort, wo der Kern sie hat?
-import type { Effect } from "@engine/core/schema/index.ts";
+import type { CharacterPlacement, Effect } from "@engine/core/schema/index.ts";
 import type { Room3D } from "../../../world/schema.ts";
 import { curveAt, type Curve, type Play, type PlayOf, type Scene } from "../../../world/sceneSchema.ts";
 import { liveShots, rideOf } from "./checkCalm.ts";
 import { mayHold } from "./facts.ts";
-import { markTime, shotStarts, type Flow, type FlowContent } from "./flow.ts";
+import { markTime, shotStarts, speaker, type Flow, type FlowContent, type FlowEvent, type WalkTo } from "./flow.ts";
 import { activeOf, placeAt } from "./plays/walk.ts";
 import { lengthOf } from "./track.ts";
 
@@ -51,17 +51,31 @@ export function effectLists(value: unknown): Effect[][] {
 }
 const spot = ({ x, y }: { x: number; y: number }): Spot => [x * METER, y * METER];
 
-/** Plätze, an denen der Kern eine Figur nach der Szene haben kann: das letzte Ziel in der Szene selbst, sonst jeder Platz, den der Inhalt kennt */
-export function spots(content: FlowContent, room: string, who: string, scene?: { on: Scene["on"]; id: string }): Spot[] {
-  const def = content.rooms.get(room)!.def, hero = who === "player", self = content.game?.player;
-  const walks = (value: unknown) => effectLists(value).flat().flatMap((e) => (e.type === "walkTo" && (e.character === undefined || e.character === self ? hero : e.character === who) ? [e] : []));
-  const target = (e: ReturnType<typeof walks>[number]): Spot[] => (e.x !== undefined && e.y !== undefined ? [spot({ x: e.x, y: e.y })] : hotspots(e.hotspot));
+const entriesOf = (content: FlowContent, room: string, who: string) => content.rooms.get(room)!.def.characters?.filter((c) => c.character === who) ?? [];
+/** Einträge einer Figur, die nach diesen Ereignissen gelten können (FA-E-49): Ihre Bedingung kann erfüllt sein, und keiner davor gilt sicher. */
+const mayStand = (entries: readonly CharacterPlacement[], events: readonly FlowEvent[]) => {
+  const may = ({ visibleIf: when }: CharacterPlacement, want: boolean) => (when === undefined ? want : mayHold(when, events, want)), sure = entries.findIndex((c) => !may(c, false));
+  return entries.slice(0, sure < 0 ? undefined : sure + 1).filter((c) => may(c, true));
+};
+
+/**
+ * Plätze, an denen der Kern eine Figur nach diesen Ereignissen haben kann. Läuft sie im Ablauf selbst, zählt das Ziel ihres letzten
+ * Wegs. Sonst zählt jeder Platz, den der Inhalt kennt, ohne Wege aus Zweigen, die dieser Ablauf nicht nimmt (`flows`: alle Abläufe der
+ * Szene). Bekommt eine Figur danach einen anderen Eintrag in room.json, verwirft der Kern das Ziel, und sie steht dort (FA-E-49).
+ */
+export function spots(content: FlowContent, room: string, who: string, flows: readonly Flow[]): (events: readonly FlowEvent[]) => Spot[] {
+  const def = content.rooms.get(room)!.def, placed = entriesOf(content, room, who), own = new Set(flows.flatMap((f) => f.events.flatMap(({ to }) => to ?? [])));
   const hotspots = (name?: string): Spot[] => Object.entries(def.hotspots ?? {}).flatMap(([h, { walkTo }]) => (walkTo && (name === undefined || h === name) ? [spot(walkTo)] : []));
-  const own = scene && walks(scene.on === "cutscene" ? content.cutscenes.get(scene.id) : content.dialogs.get(scene.id)).at(-1);
-  if (own) return target(own);
-  const all = [def, ...content.dialogs.values(), ...content.cutscenes.values()].flatMap(walks).flatMap(target);
-  if (!hero) return [...(def.characters ?? []).filter((c) => c.character === who).map(spot), ...all];
-  return [...Object.values(def.spawns).map(spot), ...hotspots(), ...(def.characters ?? []).flatMap((c) => (c.walkTo ? [spot(c.walkTo)] : [])), ...all];
+  const target = ({ x, y, hotspot }: WalkTo): Spot[] => (x !== undefined && y !== undefined ? [spot({ x, y })] : hotspots(hotspot));
+  const earlier = [def, ...content.dialogs.values(), ...content.cutscenes.values()].flatMap((v) => effectLists(v).flat()).flatMap((e) => (e.type === "walkTo" && speaker(e.character, content) === who && !own.has(e) ? target(e) : []));
+  const anywhere = who === "player" ? [...Object.values(def.spawns).map(spot), ...hotspots(), ...(def.characters ?? []).flatMap((c) => (c.walkTo ? [spot(c.walkTo)] : [])), ...earlier] : [];
+  return (events) => {
+    const last = events.findLastIndex((e) => e.kind === "walk" && e.name === who), goal = last < 0 ? undefined : target(events[last]!.to!);
+    if (who === "player") return goal ?? anywhere;
+    const before = mayStand(placed, events.slice(0, Math.max(0, last))), now = mayStand(placed, events), stays = before.length > 0 && before.every((c) => now.includes(c));
+    const entries = goal && stays && before.length === now.length ? [] : now.map(spot);
+    return [...entries, ...(stays ? goal ?? earlier : [])];
+  };
 }
 
 /** Wo die Figur am Ende dieses Ablaufs steht, und in welchem Baustein. Steht die Dauer nicht fest, zählt das Ende des Weges. */
@@ -72,13 +86,16 @@ function endOf(scene: Scene, figures: readonly { play: PlayOf<"figure">; i: numb
 }
 
 /** `scene.end-jump`. `leaves`: Nach der Szene wechselt der Raum. */
-export function checkEnds(scene: Scene, id: string, room: string, content: FlowContent, flows: readonly Flow[], leaves: boolean, add: Add): void {
+export function checkEnds(scene: Scene, room: string, content: FlowContent, flows: readonly Flow[], leaves: boolean, add: Add): void {
   if (leaves || flows.some((f) => f.events.some((e) => e.kind === "room") || f.over)) return;
   const figures = Map.groupBy((scene.plays ?? []).flatMap((play, i) => (play.do === "figure" ? [{ play, i }] : [])), ({ play }) => play.who);
   for (const [who, mine] of figures) {
-    const seen = content.rooms.get(room)!.def.characters?.find((c) => c.character === who)?.visibleIf, places = spots(content, room, who, { on: scene.on, id });
-    // Wer nicht im Raum steht, hat keinen Platz. Das meldet schon scene.figure-missing.
-    const jump = places.length === 0 ? undefined : flows.filter((f) => seen === undefined || mayHold(seen, f.events)).map((f) => endOf(scene, mine, f)).map((e) => ({ ...e, off: Math.min(...places.map(([x, z]) => Math.hypot(x - e.at[0], z - e.at[1]))) })).find(({ off }) => off > OFF);
+    const entries = entriesOf(content, room, who), placesIn = spots(content, room, who, flows);
+    // Wer nicht im Raum steht, hat keinen Platz. Das meldet schon scene.figure-missing. Wer nach diesem Ablauf nirgends mehr zu sehen ist, springt nicht.
+    const jump = flows.filter(({ events }) => entries.length === 0 || mayStand(entries, events).length > 0).map((f) => {
+      const end = endOf(scene, mine, f), places = placesIn(f.events);
+      return { ...end, off: places.length === 0 ? 0 : Math.min(...places.map(([x, z]) => Math.hypot(x - end.at[0], z - end.at[1]))) };
+    }).find(({ off }) => off > OFF);
     if (jump) add("scene.end-jump", `plays[${jump.i}].points`, `„${who}“ steht am Ende bei [${jump.at.map((v) => v.toFixed(2)).join(", ")}], das sind ${jump.off.toFixed(2)} m neben dem Platz im Spielkern. Erlaubt sind ${OFF} m, sonst springt die Figur`);
   }
 }

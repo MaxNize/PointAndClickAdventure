@@ -1,5 +1,6 @@
 // world3d/ jedes Spiels: Schema, Zuordnung aller Raumteile und Hotspots, Paare, Verweise. Gibt es Asset-Berichte, auch jeder Knoten.
 // Was andere Pakete noch liefern, ist eine Warnung und mit CHECK_STRICT=1 ein Fehler.
+import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkScenes } from "../../../src/features/director/scenes/check.ts";
@@ -14,9 +15,11 @@ import { checkEffects, unchanged } from "../../../src/world/effectChecks.ts";
 import { checkWalkers } from "../../../src/world/walkerChecks.ts";
 import { composeEffects } from "../../../src/world/effects.ts";
 import { formatIssue, suggest } from "../../../src/world/issues.ts";
+import { builtExtras } from "../../../src/world/layerWorld.ts";
 import { loadGame } from "../../../src/world/loadGame.ts";
 import { checkPassages } from "../../../src/world/passageChecks.ts";
 import { checkRoom } from "../../../src/world/roomChecks.ts";
+import { checkSources } from "../../../src/world/sourceChecks.ts";
 import { ROOT } from "../../lib/alias.mjs";
 import { GAMES, gameDirs, roomClashes } from "../../lib/games.mjs";
 import { readAssetNodes } from "../../world3d/readWorld.mjs";
@@ -35,32 +38,35 @@ function roomIssues(composed, def, { nodes, clips }) {
 /** Eigene Bausteine je Spiel für seine Szenen. Sie sind Code und kommen deshalb immer aus diesem Ordner, auch wenn die Prüfung andere Daten liest. */
 const BLOCKS = new Map(await Promise.all(Object.entries(GAMES).map(async ([id, { blocks }]) => [id, blocks ? (await import(pathToFileURL(path.join(ROOT, blocks)).href)).default : {}])));
 
+/** Assets gehören allen Spielen. Liest die Prüfung andere Daten, zählen deshalb auch die Quellen aus diesem Ordner. */
+const hasSource = (root) => (id) => [root, ROOT].some((dir) => fs.existsSync(path.join(dir, "assets-src", id, "index.ts")));
+
 /** Alle Funde zu einem Spiel */
 function checkGame(root, game, reports) {
-  const { content, world, rooms, issues } = loadGame(game, root);
+  const { content, world, rooms, own, issues } = loadGame(game, root);
   const { effects, issues: effectIssues } = composeEffects(world.files);
-  const all = [...world.issues, ...issues, ...effectIssues];
+  const all = [...world.issues, ...issues, ...effectIssues, ...builtExtras(world.extras, reports.nodes)];
   for (const [id, { def }] of content.rooms) {
     const composed = rooms.get(id);
     if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkFloor(composed, reports.materials), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes));
     else if (!issues.length) all.push({ level: "error", code: "room3d.base-missing", file: `world3d/${id}/base.json`, message: "fehlt oder ist ungültig" });
   }
   for (const id of rooms.keys()) if (!content.rooms.has(id)) all.push({ level: "error", code: "room3d.room-unknown", file: `world3d/${id}/base.json`, message: `Raum gibt es in ${game.content} nicht. ${suggest(id, content.rooms.keys())}` });
-  all.push(...checkFlags(rooms, content));
+  all.push(...checkFlags(rooms, content), ...checkSources(content, { hasSource: hasSource(root), files: world.files }));
   const worlds = new Map([...rooms].map(([id, r]) => [id, r.room]));
   all.push(...checkScenes(rooms, content, { ...reports, blocks: BLOCKS.get(game.id) }), ...checkPassages(worlds, content), ...checkDoors(worlds, new Map([...content.rooms].map(([id, r]) => [id, r.def])), reports.nodes));
   for (const [id, composed] of rooms) if (isLit(world.files, id, composed.room)) all.push(...lightIssues(id, composed), ...standIssues(id, composed, content.rooms.get(id)?.def ?? {}));
   const of = (level) => all.filter((i) => i.level === level).map((i) => prefix(game) + formatIssue(i));
-  return { id: game.id, rooms, errors: of("error"), warnings: of("open"), info: `${prefix(game)}${rooms.size} Räume, ${Object.keys(world.files).length} Dateien` };
+  return { id: game.id, rooms: [...rooms].filter(([id]) => own.has(id)), errors: of("error"), warnings: of("open"), info: `${prefix(game)}${rooms.size} Räume, ${Object.keys(world.files).length} Dateien` };
 }
 
 export default {
   name: "room3d", order: 40,
   run({ root }) {
     const reports = readAssetNodes(root), games = gameDirs(root).map((game) => checkGame(root, game, reports));
-    const same = games.flatMap(({ rooms }) => [...rooms.values()]).flatMap(({ room }) => unchanged(room, reports.materials));
+    const same = games.flatMap(({ rooms }) => rooms).flatMap(([, { room }]) => unchanged(room, reports.materials));
     return {
-      errors: [...reports.issues.map(formatIssue), ...roomClashes(games.map((g) => [g.id, g.rooms.keys()])), ...games.flatMap((g) => g.errors)],
+      errors: [...reports.issues.map(formatIssue), ...roomClashes(games.map((g) => [g.id, g.rooms.map(([id]) => id)])), ...games.flatMap((g) => g.errors)],
       warnings: games.flatMap((g) => g.warnings),
       info: [`${games.map((g) => g.info).join(", ")}, ${reports.nodes.size} Asset-Berichte`, ...same].join(", "),
     };

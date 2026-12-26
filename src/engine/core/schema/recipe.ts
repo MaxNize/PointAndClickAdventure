@@ -17,8 +17,8 @@ export const recipe = z.strictObject({
   ingredients: z.array(text.max(28)).min(1).max(4),
   /** Wirkung in einem Satz (FA-G-15) */
   summary: text.max(80),
-  /** Feste Seite im Buch, damit neue Rezepte die alten nicht verschieben */
-  page: z.number().int().min(1),
+  /** Feste Seite im Buch, damit neue Rezepte die alten nicht verschieben. Obergrenze: ein Tippfehler ergäbe lauter leere Seiten */
+  page: z.number().int().min(1).max(40),
   /** Randnotiz */
   note: text.max(60).optional(),
 });

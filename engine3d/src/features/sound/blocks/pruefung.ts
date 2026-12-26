@@ -50,6 +50,18 @@ export const EXAM: BlockSet = {
   "pendel-hin": hit("Lange Pendeluhr, hin: Holz und Messing, weich", 0.6, 0.07, (b) => { b.add(thud(b.r, 150, 92, 0.03), 0, 0.7); b.add(modes(b.r, [[b.pick(388, 396), 0.55, 0.06], [b.pick(640, 655), 0.3, 0.035]]), 0, 0.6); click(b, 0.012, 0.16, 1150, 0.008); }, 2),
   "pendel-her": hit("Lange Pendeluhr, her: etwas tiefer", 0.6, 0.065, (b) => { b.add(thud(b.r, 135, 82, 0.034), 0, 0.7); b.add(modes(b.r, [[b.pick(326, 334), 0.55, 0.065], [b.pick(545, 560), 0.3, 0.04]]), 0, 0.6); click(b, 0.014, 0.13, 960, 0.008); }, 2),
 
+  // Füllen dauert wie in world3d/pruefungssaal/effekte.json. Je höher der Spiegel, desto kürzer die Luft darüber: Der Ton steigt.
+  "klaerwasser-fuellt": hit("Ein Glas füllt sich von selbst: Wasser perlt, der Ton steigt, am Ende singt das Glas", 3.4, 0.15, (b) => {
+    for (let i = 0; i < 46; i++) { const x = (i + b.rng()) / 46; b.add(drop(b.r, 420 * 3.4 ** x * b.pick(0.88, 1.14), b.pick(0.008, 0.024)), 0.1 + 2 * x, b.pick(0.1, 0.34) * Math.sin(Math.PI * Math.min(1, x + 0.12))); }
+    b.add(puff(b.r, b.rng, 2.1, [800, 3800], 0.5, 0.6), 0.1, 0.12);
+    for (const [at, gain, hz] of [[1.5, 0.12, 1520], [1.85, 0.2, 2030], [2.2, 0.34, 2280]] as const) glass(b, at, gain, hz, 0.34);
+  }),
+  "bindeleim-fuellt": hit("Dicker Leim quillt im Glas hoch, der Spatel stößt an, ein warmer Ton bleibt", 4, 0.15, (b) => {
+    for (let i = 0; i < 15; i++) { const x = (i + b.rng()) / 15; b.add(drop(b.r, 105 * 2.5 ** x * b.pick(0.9, 1.12), b.pick(0.04, 0.085)), 0.1 + 2.7 * x, b.pick(0.26, 0.55) * Math.sin(Math.PI * Math.min(1, x + 0.15))); }
+    b.add(puff(b.r, b.rng, 2.6, [220, 1100], 0.7, 0.8), 0.1, 0.14); glass(b, 1.7, 0.16, 1260, 0.06);
+    for (const [at, gain, hz] of [[2.4, 0.16, 760], [2.8, 0.3, 1140]] as const) glass(b, at, gain, hz, 0.36);
+  }),
+
   "klaerwasser-nehmen": hit("Dünnes Glas, der Stopfen klingt, dünnes Wasser schwappt hell", 1.7, 0.17, (b) => {
     b.add(puff(b.r, b.rng, 0.25, [900, 3600], 0.05, 0.04), 0, 0.14); glass(b, 0.12, 0.5, 2280, 0.16); glass(b, 0.46, 0.24, 2510, 0.12);
     b.add(puff(b.r, b.rng, 0.6, [700, 3600], 0.09, 0.09), 0.2, 0.2);

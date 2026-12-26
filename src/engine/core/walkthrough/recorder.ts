@@ -11,7 +11,8 @@
 //   bleibt. Ein `walkTo`, das sein Ziel erreicht, bleibt, wie es war.
 // - Ein anderer Befehl ohne eigenen Weg (z. B. `combine`) liefe beim Abspielen erst nach der Ankunft, im Spiel lief er
 //   unterwegs, und seine Effekte (`face`, `walkTo`, Dialog) treffen die laufende Figur. Das lässt sich nicht
-//   nachspielen: Der Schritt steht im Lösungsweg, der Fall in `untracked`. Ausnahmen: `SAFE_WHILE_WALKING`.
+//   nachspielen: Der Schritt steht im Lösungsweg, der Fall in `untracked`. Ausnahmen: untracked.ts.
+// - Blendet ein `craft` von unterwegs das Ziel des laufenden Schritts aus, steht das ebenfalls in `untracked`.
 // - `skip` ohne laufendes Skript und `skip` mit `line` (nur ein Sprechtext) ändern nichts, sie werden nicht aufgezeichnet.
 // Abgelehnte Befehle (`ok: false`) zeichnet er nicht auf. Befehlstypen ohne Schritt auch nicht (`toStep`): `save` ändert
 // den Zustand nicht, alle anderen (z. B. `load`), `setFlag`/`runEffects` an der Laufzeit vorbei, Starts an einer Stelle
@@ -23,14 +24,7 @@ import { PLAYER, type Runtime } from "../runtime/runtime.ts";
 import { snapshotState, type StateSnapshot } from "../runtime/state.ts";
 import { id, type Point } from "../schema/common.ts";
 import { atRest, toStep, type Walkthrough, type WalkthroughStep } from "./steps.ts";
-
-/** Befehlstypen ohne Schritt, die den Spielzustand nicht ändern. Sie fehlen im Lösungsweg, ohne ihn zu verfälschen. */
-export const STATE_NEUTRAL: readonly string[] = ["save"];
-/**
- * Befehle, die beim Laufen nichts an der Figur ändern: `inspect` sagt nur die Beschreibung, `skip` gilt einem Skript von
- * unterwegs. `craft` steht vor dem laufenden Schritt, dessen Aktion den Gegenstand schon abfragen kann.
- */
-export const SAFE_WHILE_WALKING: readonly string[] = ["inspect", "craft", "skip"];
+import { untrackedCommand, untrackedTarget } from "./untracked.ts";
 
 export type Recording = {
   /** Aufgezeichnete Schritte seit dem Spielstart, als Kopie */
@@ -96,6 +90,7 @@ function createRecorder(runtime: Runtime): Recorder {
     if (!inflight || state.player.path.length > 0) return;
     const { x, y } = state.player;
     if (inflight.cancelled || x !== inflight.goal[0] || y !== inflight.goal[1]) walkTo(inflight.index, [x, y]);
+    else untracked.push(...untrackedTarget(runtime, steps[inflight.index]));
     inflight = undefined;
   };
   // Die Laufzeit meldet die Ankunft im selben Tick, vor der vorgemerkten Aktion (runtime.ts: tick). Während `dispatch`
@@ -103,12 +98,6 @@ function createRecorder(runtime: Runtime): Recorder {
   runtime.events.on("actorMoved", (e) => {
     if (e.actor === PLAYER && !e.moving && !dispatching) arrive();
   });
-
-  /** Merkt, was der Lösungsweg nicht nachspielt (siehe Kopf der Datei). */
-  const noteUntracked = (type: string, hasStep: boolean, replanned: boolean, walking: boolean) => {
-    if (!hasStep && !STATE_NEUTRAL.includes(type)) untracked.push(`Befehl „${type}“`);
-    if (hasStep && walking && !replanned && !SAFE_WHILE_WALKING.includes(type)) untracked.push(`Befehl „${type}“ während des Laufens`);
-  };
 
   /** `skip`, das am Zustand nichts ändert (siehe Kopf der Datei). */
   const isIdleSkip = (cmd: Command, busyBefore: boolean) => cmd.type === "skip" && (!busyBefore || cmd.line === true);
@@ -118,7 +107,7 @@ function createRecorder(runtime: Runtime): Recorder {
   const record = (type: string, cmd: Command | undefined, busyBefore: boolean, replanned: boolean, walking: boolean) => {
     if (cmd && isIdleSkip(cmd, busyBefore)) return;
     const step = cmd && toStep(cmd);
-    noteUntracked(type, step !== undefined, replanned, walking);
+    untracked.push(...untrackedCommand(type, step !== undefined, walking && !replanned));
     if (!step) return;
     place(step);
     // Läuft die Figur wegen dieses Befehls: `walkTo` oder ein Anlaufweg. Ein Weg aus den Effekten des Befehls (Aktion

@@ -1,8 +1,9 @@
 // Leuchtende Flüssigkeit: Farbe und Helligkeit wie `leuchten-<farbe>` (recipes.ts), dazu langsame Schlieren im Inneren, ein
 // heller Rand an der Oberfläche, eine zweite Farbe und bei `schnitt` ein Füllstand. Alles steht je Netz in liquidState.ts
 // und ändert sich ohne neues Programm. Ein Griff ins Rauschen, wie das Rezept, das es ersetzt.
-import { Color, DoubleSide, Vector4, WebGLCoordinateSystem, type NodeBuilder, type Object3D } from "three/webgpu";
-import { cameraPosition, cameraProjectionMatrix, faceDirection, float, Fn, max, mix, modelViewMatrix, modelWorldMatrixInverse, mrt, normalGeometry, normalView, packNormalToRGB, positionGeometry, positionView, positionViewDirection, select, smoothstep, transformNormalToView, uniform, vec3, vec4 } from "three/tsl";
+import { Color, DoubleSide, Vector4, type Object3D } from "three/webgpu";
+import { cameraPosition, faceDirection, float, max, mix, modelViewMatrix, modelWorldMatrixInverse, mrt, normalGeometry, normalView, packNormalToRGB, positionGeometry, positionView, positionViewDirection, select, smoothstep, transformNormalToView, uniform, vec3, vec4 } from "three/tsl";
+import { depthAt } from "./depthAt.ts";
 import { footprint } from "./filter.ts";
 import { readLiquid } from "./liquidState.ts";
 import { GLOW_COLORS, type GlowName } from "./names.ts";
@@ -33,13 +34,6 @@ function depths(c: V3, way: F, streak: F, front: Side): V3 {
   const full = way.div(-DEPTH).exp().oneMinus() as F, deep = c.pow(vec3(2)).mul(0.26) as V3;
   return mix(deep, c.mul(2), full.mul(streak.mul(select(front, 0.34, 0.16)).add(select(front, 0.72, 0.66)))) as V3;
 }
-
-/** Tiefe eines Orts in Blickachsen, wie die Grafikkarte sie rechnet: über die ganze Projektion, denn im Spiegelbild des Bodens liegt
- * die Nahebene schräg (src/render/floorEye.ts). WebGL2 zählt dabei von −1 bis 1, WebGPU schon von 0 bis 1. */
-const depthAt = Fn(([at]: [V3], { renderer }: NodeBuilder) => {
-  const clip = cameraProjectionMatrix.mul(vec4(at, 1)).toVar(), z = clip.z.div(clip.w) as F;
-  return renderer.coordinateSystem === WebGLCoordinateSystem ? z.mul(0.5).add(0.5) : z;
-});
 
 /** Tiefe und Normale der Oberfläche statt der Rückwand, durch die man sie sieht. Sonst verdeckt das Gefäß sie, und auf dem Trank liegt Grieß.
  * Außerhalb des Gefäßes behält die Rückwand ihre Tiefe, sonst überdeckte sie die Vorderwand. */

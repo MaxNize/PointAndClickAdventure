@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-tipps",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "creare-creta-professor-alchemie-techniken", "text": "Frag ruhig. Ich sehe von hier alles." }
+      ],
+      "options": [
+        { "id": "wo", "text": "Wo liegen die Stücke?", "next": "wo" },
+        { "id": "aussehen", "text": "Wie sieht der Schlüssel aus?", "next": "aussehen" },
+        { "id": "gut", "text": "Schon gut.", "next": "gut" }
+      ]
+    },
+    "wo": {
+      "lines": [
+        { "speaker": "creare-creta-professor-alchemie-techniken", "text": "Links vom Regal!" },
+        { "speaker": "creare-creta-professor-alchemie-techniken", "text": "Eins ist rechts neben den Sessel gerollt." },
+        { "speaker": "creare-creta-professor-alchemie-techniken", "text": "Beim Globus, die rechte Seite." },
+        { "speaker": "creare-creta-professor-alchemie-techniken", "text": "Links an der Kiste, ganz unten." },
+        { "speaker": "creare-creta-professor-alchemie-techniken", "text": "Unterm Teppich. Linke Ecke." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k1.r01.tipps" }],
+      "options": [
+        { "id": "wo", "text": "Wo liegen die Stücke?", "next": "wo" },
+        { "id": "aussehen", "text": "Wie sieht der Schlüssel aus?", "next": "aussehen" },
+        { "id": "gut", "text": "Schon gut.", "next": "gut" }
+      ]
+    },
+    "aussehen": {
+      "lines": [
+        { "speaker": "creare-creta-professor-alchemie-techniken", "text": "Der Bart zeigt nach links." },
+        { "speaker": "creare-creta-professor-alchemie-techniken", "text": "Und die Kerbe sitzt rechts." }
+      ],
+      "options": [
+        { "id": "wo", "text": "Wo liegen die Stücke?", "next": "wo" },
+        { "id": "aussehen", "text": "Wie sieht der Schlüssel aus?", "next": "aussehen" },
+        { "id": "gut", "text": "Schon gut.", "next": "gut" }
+      ]
+    },
+    "gut": {
+      "lines": [
+        {
+          "speaker": "creare-creta-professor-alchemie-techniken",
+          "text": "Lass dir Zeit. Ich habe hier drin alles außer einem Stuhl."
+        }
+      ]
+    }
+  }
+}

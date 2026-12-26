@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r07-brief",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Klärwasser trennt, was nicht zusammengehört. Regen und Tinte zum Beispiel."
+        },
+        {
+          "speaker": "player",
+          "text": "Zwei Wörter scheinen durch den Umschlag: „Mutter“. Und „besser“."
+        }
+      ],
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "k1.r07.klar"
+        }
+      ],
+      "options": [
+        {
+          "id": "zu",
+          "text": "Den Umschlag zu lassen.",
+          "next": "zu"
+        },
+        {
+          "id": "lesen",
+          "text": "Das Siegel brechen und alles lesen.",
+          "next": "lesen"
+        }
+      ]
+    },
+    "zu": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "„Nur für dich.“ Damit bin nicht ich gemeint. Also muss ich fragen."
+        }
+      ]
+    },
+    "lesen": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "„Mein lieber Salus. Das Fieber ist weg, und ich koche schon wieder für viel zu viele. Bleib, wo du bist, und lern. Und iss etwas.“"
+        },
+        {
+          "speaker": "player",
+          "text": "Jetzt weiß ich, für wen er ist. Und alles andere auch."
+        }
+      ],
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "k1.r07.gelesen"
+        },
+        {
+          "type": "setFlag",
+          "flag": "salus.vorgestellt"
+        }
+      ]
+    }
+  }
+}

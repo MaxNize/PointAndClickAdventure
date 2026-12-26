@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "emitters": { "staub": { "effect": "dust", "node": "emit:staub", "rate": 22 } }
+}

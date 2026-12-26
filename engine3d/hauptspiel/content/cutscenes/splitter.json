@@ -11,6 +11,7 @@
     { "type": "say", "text": "Der leuchtet ja!" },
     { "type": "wait", "ms": 10600 },
     { "type": "setFlag", "flag": "tag.abend" },
+    { "type": "addItem", "item": "splitter" },
     { "type": "wait", "ms": 900 },
     { "type": "say", "text": "Geh zurück in dein Zimmer.", "speaker": "cognitio-gutta-professor" },
     { "type": "wait", "ms": 1300 }

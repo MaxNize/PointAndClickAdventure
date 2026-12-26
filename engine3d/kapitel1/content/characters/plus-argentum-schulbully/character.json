@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "plus-argentum-schulbully",
+  "name": "Plus Argentum",
+  "unknown": { "name": "Silber", "until": { "flag": "plus.vorgestellt" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#dfe6ee",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

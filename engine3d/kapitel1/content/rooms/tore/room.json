@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 1,
+  "id": "tore",
+  "name": "Tore der Akademie",
+  "walkable": {
+    "outer": [
+      [
+        980,
+        110
+      ],
+      [
+        1820,
+        110
+      ],
+      [
+        1820,
+        480
+      ],
+      [
+        2350,
+        480
+      ],
+      [
+        2100,
+        1400
+      ],
+      [
+        700,
+        1400
+      ],
+      [
+        450,
+        480
+      ],
+      [
+        980,
+        480
+      ]
+    ],
+    "holes": [
+      [
+        [
+          1630,
+          670
+        ],
+        [
+          1850,
+          670
+        ],
+        [
+          1850,
+          850
+        ],
+        [
+          1630,
+          850
+        ]
+      ]
+    ]
+  },
+  "depth": {
+    "far": {
+      "y": 110,
+      "scale": 1
+    },
+    "near": {
+      "y": 1400,
+      "scale": 1
+    }
+  },
+  "spawns": {
+    "von-zimmer": {
+      "x": 1400,
+      "y": 700,
+      "facing": "back"
+    }
+  },
+  "onEnter": [
+    {
+      "type": "setFlag",
+      "flag": "zeit.s1w20-morgen"
+    },
+    {
+      "type": "setFlag",
+      "flag": "tore.betreten"
+    }
+  ],
+  "parts": {
+    "tor-offen": {
+      "visibleIf": {
+        "flag": "tore.offen"
+      }
+    },
+    "tor-zu": {
+      "visibleIf": {
+        "not": {
+          "flag": "tore.offen"
+        }
+      }
+    },
+    "laterne-an": {
+      "visibleIf": {
+        "not": {
+          "flag": "tore.hell"
+        }
+      }
+    },
+    "koffer-da": {
+      "visibleIf": {
+        "not": {
+          "flag": "tore.koffer"
+        }
+      }
+    }
+  },
+  "hotspots": {
+    "hotspot-tor": {
+      "name": "Tor",
+      "walkTo": {
+        "x": 1400,
+        "y": 260
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "tore.offen"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Da draußen fängt der Rest an."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Dahinter ist es schon hell."
+              }
+            ]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "tore.verabschiedet"
+            },
+            "then": [
+              {
+                "type": "startCutscene",
+                "cutscene": "semester1-ende"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "flag": "tore.offen"
+                },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Erst zu Mutter."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Abgeschlossen."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "open": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "tore.verabschiedet"
+            },
+            "then": [
+              {
+                "type": "startCutscene",
+                "cutscene": "semester1-ende"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "flag": "tore.offen"
+                },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Erst zu Mutter."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Abgeschlossen."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-inschrift": {
+      "name": "Inschrift",
+      "walkTo": {
+        "x": 1400,
+        "y": 520
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Wer hinausgeht, nimmt nur sich selbst mit.“"
+          },
+          {
+            "type": "say",
+            "text": "Und Socken."
+          }
+        ]
+      }
+    },
+    "hotspot-glocke": {
+      "name": "Glocke",
+      "walkTo": {
+        "x": 780,
+        "y": 500
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Eine Glocke für alle, die hinauswollen."
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "tore.offen"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Nicht nötig. Es ist offen."
+              }
+            ],
+            "else": [
+              {
+                "type": "setFlag",
+                "flag": "tore.gelaeutet"
+              },
+              {
+                "type": "wait",
+                "ms": 1400
+              },
+              {
+                "type": "walkTo",
+                "x": 950,
+                "y": 520
+              },
+              {
+                "type": "face",
+                "facing": "left"
+              },
+              {
+                "type": "startDialog",
+                "dialog": "hausmeister-morgen"
+              },
+              {
+                "type": "startCutscene",
+                "cutscene": "tor-oeffnen"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-pfoertnerluke": {
+      "name": "Pförtnerluke",
+      "walkTo": {
+        "x": 560,
+        "y": 500
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Niemand da. Aber es riecht nach Seife."
+          }
+        ]
+      }
+    },
+    "hotspot-laterne": {
+      "name": "Laterne",
+      "walkTo": {
+        "x": 2080,
+        "y": 500
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "tore.hell"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Aus. Jetzt ist Tag."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Sie brennt noch. Hier drinnen ist noch Nacht."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-koffer": {
+      "name": "Koffer",
+      "walkTo": {
+        "x": 1580,
+        "y": 760
+      },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Socken. Noch mehr Socken."
+          }
+        ],
+        "use": [
+          {
+            "type": "say",
+            "text": "Ein ganzes Semester, und er geht noch zu."
+          }
+        ]
+      }
+    },
+    "hotspot-gefaehrt": {
+      "name": "Gefährt",
+      "walkTo": {
+        "x": 1400,
+        "y": 260
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Sechs Beine, und alle haben kalte Füße."
+          }
+        ]
+      },
+      "visibleIf": {
+        "flag": "tore.offen"
+      }
+    },
+    "hotspot-hof": {
+      "name": "Zurück in die Akademie",
+      "walkTo": {
+        "x": 820,
+        "y": 1300
+      },
+      "facing": "front",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Drinnen schlafen noch alle."
+          }
+        ],
+        "use": [
+          {
+            "type": "say",
+            "text": "Nein. Erst nach Hause."
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 850,
+      "y": 330,
+      "facing": "front",
+      "walkTo": {
+        "x": 950,
+        "y": 520
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Der Hausmeister. So früh schon auf den Beinen."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "tore.offen"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Abends wird abgeschlossen. Abends wird immer abgeschlossen.",
+                "speaker": "domus-lignum-hausmeister"
+              }
+            ],
+            "else": [
+              {
+                "type": "startDialog",
+                "dialog": "hausmeister-morgen"
+              },
+              {
+                "type": "startCutscene",
+                "cutscene": "tor-oeffnen"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "cura-lana-adoptivmutter",
+      "x": 1480,
+      "y": 90,
+      "facing": "front",
+      "walkTo": {
+        "x": 1400,
+        "y": 260
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "tore.cura"
+          },
+          {
+            "not": {
+              "flag": "tore.fort"
+            }
+          }
+        ]
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Meine Mutter. In Wolle bis zur Nase."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "tore.verabschiedet"
+            },
+            "then": [
+              {
+                "type": "startCutscene",
+                "cutscene": "semester1-ende"
+              }
+            ],
+            "else": [
+              {
+                "type": "startDialog",
+                "dialog": "cura-abholung"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

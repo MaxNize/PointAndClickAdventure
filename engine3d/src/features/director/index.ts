@@ -13,7 +13,7 @@ import { applyFov, lifted, type CameraGoal } from "../../world/viewCamera.ts";
 import { createBird } from "./bird.ts";
 import { createBustCamera } from "./bust.ts";
 import { createCompareCamera } from "./compareCamera.ts";
-import { createDesk } from "./desk.ts";
+import { createDesk, type Shot } from "./desk.ts";
 import { createDialogCamera } from "./dialog.ts";
 import { createFade } from "./fade.ts";
 import { createFinaleCamera } from "./finale.ts";
@@ -37,7 +37,7 @@ import { startOpening } from "./opening.ts";
 const director: Feature = (ctx) => {
   const { stage, camera, view, events } = ctx, lio = ctx.actor(PLAYER)!.root;
   const { state } = ctx.host.runtime;
-  let riding = false;
+  let riding = false, /** Bild, auf dem ein Wechsel ohne Tür endet, wenn es nicht die Ansicht des Raums ist */ arrival: Shot | undefined;
   const follow = createFollowCamera();
   /** Neu ansetzen, genau auf der Standardansicht. Hier zählt der Ort im Kern: Dort endet auch die Türfahrt, außer der Raum hat eine `einfahrt`. */
   const start = () => { follow.snap(); return lifted(follow.update(0, stage.active, stage.active.frame.toWorld([state.player.x, state.player.y])), camera.aspect); };
@@ -54,10 +54,18 @@ const director: Feature = (ctx) => {
   const sway = createSway(calmMotion);
   const swing = (dt: number) => { const pose = sway.update(dt, view.sway, riding ? "fahrt" : desk.still ? "still" : "frei"); if (pose) applySway(camera, pose); };
   const ahead = new Vector3(), forward = new Vector3();
+  const show = ({ position, target, fov, focus, blur = 0, exposure = 1, letterbox = 0 }: Shot) => {
+    camera.position.copy(position);
+    camera.lookAt(target);
+    applyFov(camera, fov);
+    Object.assign(view, { blur, exposure, letterbox });
+    if (focus) view.focusDistance = Math.max(0.3, ahead.copy(focus).sub(position).dot(camera.getWorldDirection(forward)));
+  };
   /** Schneidet die Kamera, und sei es ein kurzes Stück? Mit eigener Ablage, `userData.cut` gehört der Bildkette. */
   const cut = createCutWatch(Object.create(camera, { userData: { value: {} } }) as typeof camera, { meters: 0.25, degrees: 4, zoom: 1.05 });
-  const off = events.on("transit", ({ phase }) => {
-    if (phase === "threshold") return;
+  const off = events.on("transit", ({ phase, passage }) => {
+    if (phase === "threshold") { if (passage && calmMotion()) { followed = start(); arrival = player.arrival(); } return; }
+    arrival = undefined;
     riding = phase === "start";
     followed = start();
     desk.reset();
@@ -74,7 +82,10 @@ const director: Feature = (ctx) => {
       grab.update(t.dt);
       for (const m of motions) m.update(t.dt);
       fade.update(t.dt, camera.position, lio.position);
-      if (riding) { gives.update(cut()); swing(t.dt); return; }
+      if (riding) {
+        if (arrival) { const { exposure } = view; show(arrival); view.exposure *= exposure; } // Die Blende läuft weiter.
+        gives.update(cut()); swing(t.dt); return;
+      }
       look.update(t.dt);
       // Läuft auch mit, wenn gerade eine Szene die Kamera führt, damit die Rückfahrt am richtigen Ort endet.
       followed = lifted(follow.update(t.dt, stage.active, lio.position), camera.aspect);
@@ -84,16 +95,10 @@ const director: Feature = (ctx) => {
       compare.update();
       opening?.update(t.dt);
       const shot = shown = desk.update(t.dt);
-      camera.position.copy(shot.position);
-      camera.lookAt(shot.target);
-      applyFov(camera, shot.fov);
+      show(shot);
       gives.update(cut()); // nach allem, was Figuren bewegt, und mit der Kamera dieses Bildes
       swing(t.dt); // vor `opening.draw` und den Effekten, alle sehen dieselbe Kamera
       camera.userData.shot = desk.owner;
-      view.blur = shot.blur;
-      view.exposure = shot.exposure;
-      view.letterbox = shot.letterbox;
-      if (shot.focus) view.focusDistance = Math.max(0.3, ahead.copy(shot.focus).sub(shot.position).dot(camera.getWorldDirection(forward)));
       opening?.draw?.();
     },
     warmed(room) { player.warmed(room); gives.warmed(room); return undefined; },

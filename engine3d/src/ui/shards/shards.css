@@ -1,0 +1,69 @@
+/* Vitrine der Splitter (FA-G-16) oben rechts unter den Knöpfen: Holz und Messing wie das Inventar, oben ein Bogen wie die Fenster der
+   Akademie, innen Nacht. Der Splitter schwebt über einer Messingschale, sein Licht liegt still auf ihr. Bewegung gibt es nur, wenn einer
+   kommt oder geht. Zeiten: MOVE_MS in shardView.ts. */
+.game3d ul.inventory.inventory--splitter {
+  --w: max(58px, calc(var(--u) * 108)); --green: 141 255 189;
+  top: calc(var(--u) * 56 + max(34px, calc(var(--u) * 52))); left: auto; right: calc(var(--u) * 26); display: block; box-sizing: border-box; width: var(--w); height: calc(var(--w) * 1.62); max-width: none; padding: calc(var(--w) * 0.075);
+  border-radius: calc(var(--w) * 0.5) calc(var(--w) * 0.5) calc(var(--w) * 0.12) calc(var(--w) * 0.12);
+  background: var(--grain), linear-gradient(165deg, #6a4128, #2e1911 80%); box-shadow: var(--brass-frame), 0 0 calc(var(--w) * 0.4) rgb(var(--green) / 0.24), var(--drop);
+}
+/* Schlussstein im Scheitel des Bogens */
+.game3d ul.inventory--splitter::before { content: ""; position: absolute; z-index: 2; left: 50%; top: calc(var(--w) * -0.105); width: calc(var(--w) * 0.15); height: calc(var(--w) * 0.15); translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #fff0c0, #d19c50 48%, #7a4a24 88%); box-shadow: 0 0 0 max(1px, calc(var(--u) * 1.5)) #2b150c, 0 calc(var(--u) * 2) calc(var(--u) * 4) #0009; }
+
+.game3d ul.inventory--splitter .inventory__entry { width: 100%; height: 100%; padding: 0; background: none; border-radius: calc(var(--w) * 0.425) calc(var(--w) * 0.425) calc(var(--w) * 0.06) calc(var(--w) * 0.06); box-shadow: none; animation: none; }
+.shard-case { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: radial-gradient(62% 44% at 50% 43%, rgb(var(--green) / 0.5), rgb(var(--green) / 0.17) 48%, transparent), radial-gradient(46% 12% at 50% 86%, rgb(var(--green) / 0.34), transparent), linear-gradient(#080b12, #0b1610 62%, #060807); box-shadow: 0 0 0 max(1px, calc(var(--u) * 1.5)) #1a0c07, 0 0 0 max(2px, calc(var(--u) * 3)) #b98443; transition: background-color 0.18s ease-out; }
+/* Die Schale: Messing, oben der Widerschein */
+.shard-case::before { content: ""; position: absolute; left: 50%; bottom: calc(var(--w) * 0.09); width: calc(var(--w) * 0.62); height: calc(var(--w) * 0.24); translate: -50% 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 48'%3E%3Cdefs%3E%3ClinearGradient id='m'%3E%3Cstop stop-color='%235a3418'/%3E%3Cstop offset='.22' stop-color='%23e9bd72'/%3E%3Cstop offset='.42' stop-color='%23a06a33'/%3E%3Cstop offset='.8' stop-color='%23603a1c'/%3E%3Cstop offset='1' stop-color='%23281409'/%3E%3C/linearGradient%3E%3CradialGradient id='g' cx='.5' cy='.42' r='.55'%3E%3Cstop stop-color='%23e6fff1'/%3E%3Cstop offset='.3' stop-color='%238dffbd'/%3E%3Cstop offset='.75' stop-color='%23256b47'/%3E%3Cstop offset='1' stop-color='%23122a1d'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M54 26h16l3 12H51z' fill='url(%23m)'/%3E%3Cellipse cx='62' cy='40' rx='30' ry='6.5' fill='url(%23m)'/%3E%3Cellipse cx='62' cy='38.4' rx='27' ry='4.8' fill='%23150a06' opacity='.35'/%3E%3Cpath d='M6 12c3 13 26 19 56 19s53-6 56-19z' fill='url(%23m)'/%3E%3Cellipse cx='62' cy='12' rx='57' ry='10.5' fill='url(%23m)'/%3E%3Cellipse cx='62' cy='12.4' rx='51' ry='8.2' fill='url(%23g)'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* Glas davor: eine schmale Spiegelung am linken Rand */
+.shard-case::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(104deg, transparent 13%, #fff3dc2e 15%, #fff3dc12 24%, transparent 26%); box-shadow: inset 0 calc(var(--w) * 0.06) calc(var(--w) * 0.12) #000a, inset 0 0 0 max(1px, calc(var(--u) * 1)) #fff3dc14; }
+
+.game3d .shard { position: absolute; left: 50%; top: calc(var(--w) * 0.03); width: calc(var(--w) * 1.06); height: calc(var(--w) * 1.06); margin-left: calc(var(--w) * -0.53); }
+/* Im Raum macht die Bildkette ihn leuchten, hier fehlt sie: mehr Tiefe im Stein, dazu ein stiller Schein davor. */
+.game3d .shard .inventory__icon { width: 100%; height: 100%; filter: saturate(1.06) contrast(1.24) brightness(1.1); }
+.game3d .shard::after { content: ""; position: absolute; inset: 0; background: radial-gradient(24% 40% at 50% 56%, rgb(170 255 210 / 0.32), rgb(var(--green) / 0.13) 60%, transparent); mix-blend-mode: plus-lighter; }
+.game3d .shard .item-3d { scale: 1; }
+/* Der zweite und dritte stehen dahinter, kleiner und im Halbdunkel. Gespiegelt, sonst sähe man dreimal dasselbe Bild. */
+.game3d .shard[data-at="1"], .game3d .shard[data-at="2"] { z-index: -1; opacity: 0.7; }
+.game3d .shard:is([data-at="1"], [data-at="2"])::after { content: none; }
+.shard-case { isolation: isolate; }
+.game3d .shard[data-at="1"] .inventory__icon { transform: translate(-27%, 7%) rotate(-9deg) scale(-0.62, 0.62); }
+.game3d .shard[data-at="2"] .inventory__icon { transform: translate(27%, 3%) rotate(8deg) scale(0.56); }
+
+/* Die Zahl: Emailleschild unten auf dem Rahmen */
+.game3d ul.inventory--splitter .inventory__count { right: auto; left: 50%; bottom: calc(var(--w) * -0.2); translate: -50% 0; min-width: 1.7em; padding: 0 0.42em; font-size: max(15px, calc(var(--w) * 0.24)); line-height: 1.36em; border-radius: 0.34em; box-shadow: 0 0 0 max(1px, calc(var(--u) * 1.5)) #2b150c, 0 0 0 max(2px, calc(var(--u) * 4)) #b98443, 0 0 0 max(3px, calc(var(--u) * 5.5)) #2b150c, 0 calc(var(--u) * 5) calc(var(--u) * 9) #0008; }
+.game3d ul.inventory--splitter .inventory__entry:is(:hover, [data-focus]) .inventory__name { top: calc(100% + var(--w) * 0.36); left: auto; right: 0; translate: 0 0; }
+
+.game3d ul.inventory--splitter .inventory__entry:is(:hover, [data-focus]) { background: none; }
+.game3d ul.inventory--splitter .inventory__entry:is(:hover, [data-focus]) .shard-case { background-color: #1c3a2a; box-shadow: 0 0 0 max(1px, calc(var(--u) * 1.5)) #1a0c07, 0 0 0 max(2px, calc(var(--u) * 3)) #f3cf8b; }
+.game3d ul.inventory--splitter .inventory__entry:is(:hover, [data-focus]) .inventory__icon { transition: none; }
+.game3d ul.inventory--splitter .inventory__entry:is(:hover, [data-focus]) .shard:not([data-at="1"], [data-at="2"]) .inventory__icon { transform: none; }
+.game3d ul.inventory--splitter .inventory__entry[data-held] { background: none; box-shadow: none; }
+.game3d ul.inventory--splitter .inventory__entry[data-held] .shard-case { box-shadow: 0 0 0 max(3px, calc(var(--u) * 4)) var(--gold); }
+
+/* Einer kommt: Er sinkt durch den Bogen auf seinen Platz, dort wird es einmal hell. */
+.shard-flare { position: absolute; z-index: 1; inset: 0; opacity: 0; background: radial-gradient(70% 52% at 50% 48%, rgb(230 255 241 / 0.55), rgb(var(--green) / 0.4) 40%, transparent); pointer-events: none; }
+[data-move="in"] .shard[data-moving] { animation: shard-in 1.15s cubic-bezier(0.16, 0.7, 0.24, 1) 0.15s backwards; }
+[data-move="in"] .shard-flare { animation: shard-flare 1.2s ease-out 0.7s; }
+[data-move="in"][data-whole] { animation: ui-fade 0.5s ease-out; }
+[data-move="in"][data-whole] .shard[data-moving] { animation-delay: 0.4s; }
+[data-move="in"][data-whole] .shard-flare { animation-delay: 0.9s; }
+.game3d [data-move="in"] .shard-number { animation: ui-fade 0.35s ease-out 1s backwards; }
+/* Die alte Zahl bleibt stehen, bis die neue kommt. Das Schild selbst rührt sich nicht. */
+.shard-number { display: block; }
+.game3d ul.inventory--splitter[data-move] .inventory__count[data-was]::after { content: attr(data-was); position: absolute; inset: 0; opacity: 0; animation: shard-was 1s; }
+.game3d ul.inventory--splitter[data-move="out"] .inventory__count[data-was]::after { animation-duration: 0.7s; }
+/* Einer geht: Er steigt hinaus und verlischt. Mit dem letzten geht das Licht, dann die Vitrine. */
+[data-move="out"] .shard[data-moving] { animation: shard-out 1s cubic-bezier(0.5, 0, 0.7, 0.4) forwards; }
+.game3d [data-move="out"] .shard-number { animation: ui-fade 0.35s ease-out 0.7s backwards; }
+.game3d ul[data-move="out"][data-whole] { animation: shard-gone 0.5s ease-in 0.95s forwards; }
+@keyframes shard-in { from { opacity: 0; transform: translateY(-62%); } 45% { opacity: 1; } }
+@keyframes shard-out { 40% { opacity: 1; } to { opacity: 0; transform: translateY(-62%); } }
+@keyframes shard-flare { 28% { opacity: 1; } }
+@keyframes shard-was { from, 70% { opacity: 1; } }
+@keyframes shard-gone { to { opacity: 0; } }
+
+/* Bewegung verringern: nur ein- und ausblenden, ohne Weg. Die Regel in theme.css nähme sonst auch das weg. */
+.game3d ul.inventory--splitter[data-calm] .shard[data-moving] { animation: ui-fade 0.7s ease-out !important; }
+.game3d ul.inventory--splitter[data-calm][data-move="out"] .shard[data-moving] { animation: shard-gone 0.7s ease-in forwards !important; }
+.game3d ul.inventory--splitter[data-calm] .shard-flare { animation: none !important; }

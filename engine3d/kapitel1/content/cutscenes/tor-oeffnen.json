@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "tor-oeffnen",
+  "steps": [
+    {
+      "type": "walkTo",
+      "x": 1400,
+      "y": 700
+    },
+    {
+      "type": "face",
+      "facing": "back"
+    },
+    {
+      "type": "setFlag",
+      "flag": "tore.schloss"
+    },
+    {
+      "type": "wait",
+      "ms": 5200
+    },
+    {
+      "type": "setFlag",
+      "flag": "tore.offen"
+    },
+    {
+      "type": "setFlag",
+      "flag": "tore.hell"
+    },
+    {
+      "type": "wait",
+      "ms": 8600
+    },
+    {
+      "type": "say",
+      "text": "So sieht er am Tag aus."
+    },
+    {
+      "type": "wait",
+      "ms": 900
+    },
+    {
+      "type": "setFlag",
+      "flag": "tore.cura"
+    },
+    {
+      "type": "wait",
+      "ms": 7600
+    },
+    {
+      "type": "walkTo",
+      "x": 1400,
+      "y": 260
+    },
+    {
+      "type": "face",
+      "facing": "right"
+    },
+    {
+      "type": "wait",
+      "ms": 500
+    },
+    {
+      "type": "say",
+      "text": "Hast du alles?",
+      "speaker": "cura-lana-adoptivmutter"
+    },
+    {
+      "type": "wait",
+      "ms": 400
+    }
+  ]
+}

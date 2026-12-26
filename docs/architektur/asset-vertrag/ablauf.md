@@ -47,6 +47,7 @@ Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser
 | anderer Befehl ohne Schritt (z. B. `load`), `setFlag` oder `runEffects` über den DEV-Testzugang, geänderter Inhalt per Hot Reload, Start an einer Stelle im Inhalt (`?cutscene=<id>&step=<n>`, FA-DEV-14, `?dialog=<id>&node=<knoten>`, FA-DEV-13, auch vor dem Anhängen des Rekorders) | kein Schritt, Eintrag in `untracked`, Speichern abgelehnt (`walkthrough.untracked`) |
 | Befehl ohne eigenen Weg (z. B. `combine`), während die Figur noch läuft. Ausnahmen: `inspect`, das nur einen Text sagt, `craft` und `skip` | Schritt und Eintrag in `untracked`, Speichern abgelehnt. Seine Effekte (`face`, `walkTo`, Dialog) treffen im Spiel die laufende Figur, beim Abspielen die stehende |
 | `craft`, während die Figur noch läuft | Schritt vor dem laufenden Schritt. So findet dessen Aktion den Gegenstand auch beim Abspielen im Inventar |
+| `craft` von unterwegs blendet das Ziel des laufenden Schritts aus (`visibleIf`) | Eintrag in `untracked`, Speichern abgelehnt. Beim Abspielen fände der Schritt sein Ziel nicht mehr |
 | neuer Befehl, während die Figur noch läuft, der einen neuen Weg plant | der laufende Schritt wird `walkTo` auf die Position in diesem Moment. Die Aktion eines Anlaufwegs lief nie |
 | neuer Befehl verwirft nur die Aktion, die Figur läuft weiter (z. B. `inspect`, auch ein gescheiterter Befehl) | der laufende Schritt wird `walkTo` auf den Punkt, an dem die Figur stehen bleibt |
 | `walkTo` kommt am Ziel an, auch nach einem Klick außerhalb der Fläche | bleibt wie geklickt. Hält die Figur vorher an (z. B. `endGame`), wird er `walkTo` auf den Haltepunkt |
@@ -70,7 +71,7 @@ Ein Format für Spielstand (NF-V-03, FA-E-21), Testzustände (FA-DEV-01, FA-DEV-
 Zwei Regeln halten das Format klein:
 
 - Gespeichert wird nur im Ruhezustand, also nicht während eines Skripts (`runtime.busy`), eines Dialogs, einer Zwischensequenz, einer Laufbewegung oder mit vorgemerkter Aktion (Anlaufweg). Ein Versuch liefert `save.busy`.
-- Nebenfiguren stehen nach dem Laden an ihrer Platzierung aus der Raumdefinition. Dauerhafte Änderungen laufen über Flags und `visibleIf`. Bewegt oder dreht ein Effekt eine Nebenfigur (`walkTo`, `face`, FA-E-20), gilt ihre neue Pose nur bis zum nächsten Betreten eines Raums und steht nicht in diesem Format.
+- Nebenfiguren stehen nach dem Laden an ihrer Platzierung aus der Raumdefinition. Dauerhafte Änderungen laufen über Flags und `visibleIf`. Bewegt oder dreht ein Effekt eine Nebenfigur (`walkTo`, `face`, FA-E-20), gilt ihre neue Pose nur bis zum nächsten Betreten eines Raums und steht nicht in diesem Format. Hat die Figur [mehrere Plätze](raum.md) und wechselt ein Flag oder ein Gegenstand den gültigen, verfällt die Pose schon dann (FA-E-49). Läuft die Figur gerade, geht sie ihren Weg zu Ende und bleibt dort bis zum nächsten Wechsel.
 
 **Speichern (FA-E-21):** Der Befehl `save` (Knopf „Speichern“ in `render/SaveControls/`) schreibt den Zustand in diesem Format als JSON-Text in den einen Speicherplatz, den Port `SaveStore`. Im Browser ist das `localStorage` unter dem Schlüssel `point-and-click-adventure.spielstand` (`adapters/localStorageSave.ts`). Das Zod-Schema steht in `core/schema/state.ts`. Das Inventar steht in der Reihenfolge, in der die Gegenstände ins Inventar kamen, die Flags sortiert. Ein abgelehnter Versuch (`save.busy`) bricht einen Anlaufweg nicht ab, der alte Spielstand bleibt. Vor dem Schreiben prüft der Kern den Stand mit den Prüfungen unten (`core/save/checkState.ts`). Würde das Laden ihn ablehnen, z. B. im Fehlerraum eines ungültigen Raums, kommt dessen Code (`state.ref-missing` usw.) und der alte Spielstand bleibt. Scheitert das Schreiben, kommt `save.failed`. Nach dem Spielende lehnt der Kern `save` wie jeden Befehl mit `game.ended` ab.
 
@@ -95,7 +96,7 @@ Zustand nach dem Checkpoint `kiste-offen` aus dem Lösungsweg oben:
 | Text ist gültiges JSON | `state.json-invalid` |
 | Zustand besteht das Schema (`core/schema/state.ts`) | `state.schema` |
 | Alle IDs im Zustand existieren (Raum, Gegenstände) | `state.ref-missing` |
-| Keine Anzahl über der Höchstmenge eines Questgegenstands | `state.quest-limit` |
+| Keine Anzahl über der Höchstmenge eines Questgegenstands oder Splitters | `state.quest-limit` |
 | Spielfigur steht in der begehbaren Fläche | `state.player-outside-walkable` |
 | Unbekannte Zustands-ID bei `?state=` | `state.unknown` |
 

@@ -68,7 +68,7 @@ function content() {
     rooms: new Map([["r", { def, svg: "", file: "content/rooms/r/room.json" }]]),
     characters: new Map([character("figur-a"), character("figur-b")]),
     items: new Map([["trank", { def: { id: "trank", name: "Trank", description: "", type: "alchemie" }, file: "" }]]),
-    dialogs: new Map([[DIALOG.id, DIALOG], [EMPTY.id, EMPTY], ...EXTRA]),
+    dialogs: new Map([[DIALOG.id, DIALOG], [EMPTY.id, EMPTY], [LOCKED.id, LOCKED], ...EXTRA]),
     cutscenes: new Map(),
   };
 }
@@ -109,6 +109,53 @@ test("FA-E-19: angebotene Optionen = Optionen mit erfüllter Bedingung, in mehre
   assert.deepEqual(rt.state.dialog.options, [
     { id: "frage", text: "Was ist in der Kiste?" }, { id: "geheimnis", text: "Und das Geheimnis?" }, { id: "tschuess", text: "Tschüss." },
   ], "Angebot mit Text in der Reihenfolge des Knotens");
+});
+
+/** Ein Knoten mit einer sperrbaren Option (`if` und `lockedIf` unabhängig) und einer freien, die `frei` braucht. */
+const LOCKED = {
+  schemaVersion: 1, id: "gesperrt", start: "a",
+  nodes: { a: { lines: [line("figur-b", "Nun?")], options: [
+    { id: "eid", text: "Ich schwöre es.", if: { flag: "gefragt" }, lockedIf: { not: { flag: "mutig" } }, effects: [set("geschworen")], end: true },
+    { id: "nein", text: "Nein.", if: { flag: "frei" }, end: true },
+  ] } },
+};
+const lockedWith = (...flags) => {
+  const s = setup();
+  flags.forEach((flag) => s.rt.setFlag(flag));
+  s.rt.runEffects([start("gesperrt")]);
+  s.log.length = 0;
+  s.rt.tick(10_000);
+  return s;
+};
+
+test("FA-E-46: gesperrte Option wird gezeigt und abgelehnt", () => {
+  const { rt, log } = lockedWith("gefragt", "frei");
+  const shown = [{ id: "eid", text: "Ich schwöre es.", locked: true }, { id: "nein", text: "Nein." }];
+  assert.deepEqual(rt.state.dialog.options, shown);
+  const before = snapshotState(rt.state);
+  log.length = 0;
+  assert.equal(choose(rt, "eid").error.code, "command.option-locked");
+  assert.deepEqual(log, ["command.option-locked"], "nur der Fehler");
+  assert.deepEqual(snapshotState(rt.state), before, "0 geänderte Zustandsfelder");
+  assert.deepEqual(rt.state.dialog.options, shown, "die Auswahl bleibt stehen");
+  assert.deepEqual(choose(rt, "nein"), { ok: true });
+});
+
+test("FA-E-46: if blendet aus, lockedIf sperrt, beides unabhängig", () => {
+  const options = (...flags) => lockedWith(...flags).rt.state.dialog?.options.map((o) => `${o.id}${o.locked ? " gesperrt" : ""}`);
+  assert.deepEqual(options("frei"), ["nein"], "if nicht erfüllt: nicht zu sehen, auch wenn lockedIf gilt");
+  assert.deepEqual(options("frei", "gefragt"), ["eid gesperrt", "nein"]);
+  assert.deepEqual(options("frei", "gefragt", "mutig"), ["eid", "nein"]);
+  const { rt } = lockedWith("gefragt", "mutig");
+  assert.deepEqual(choose(rt, "eid"), { ok: true });
+  assert.ok(rt.state.flags.has("geschworen"));
+});
+
+test("FA-E-46: nur gesperrte Optionen beenden den Dialog", () => {
+  const { rt, log } = lockedWith("gefragt");
+  assert.equal(rt.state.dialog, undefined);
+  assert.ok(!log.some((entry) => entry.startsWith("options")), "es gab nie eine Auswahl");
+  assert.equal(rt.busy, false);
 });
 
 test("FA-E-19: Zeilen laufen als Sprechtext nacheinander, skip überspringt eine Zeile, Optionen erst danach", () => {

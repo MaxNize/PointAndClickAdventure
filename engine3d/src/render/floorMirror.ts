@@ -4,6 +4,7 @@
 import { DataTexture, Frustum, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix4, Node, NodeUpdateType, PerspectiveCamera, RedFormat, RendererUtils, RenderTarget, Vector2, Vector4, type NodeFrame, type Object3D, type PassNode, type Scene, type TextureNode, type WebGPURenderer } from "three/webgpu";
 import { passTexture, texture, uniform } from "three/tsl";
 import { partOf, type FloorArea } from "./floorArea.ts";
+import { FloorCalm } from "./floorCalm.ts";
 import { aimFloorEye } from "./floorEye.ts";
 import { setFloorMap, type FloorMap } from "./floorMap.ts";
 import { shapeOf, targetLike } from "./likeMain.ts";
@@ -27,6 +28,8 @@ export type FloorEffects = { scene: Scene; busy: boolean; depth: TextureNode };
 
 type Asks = { ask: () => FloorSource | undefined; effects: () => FloorEffects | undefined; /** Siehe `ChainOptions` in chain.ts */ later: (free: () => void) => void };
 
+/** Heller wird kein Punkt des Spiegelbilds, sonst stehen Glanzlichter als Krümel im Mosaik. */
+export const CAP = 3;
 /** So hoch muss die Kamera über dem Boden stehen, m. Darunter gibt es kein Spiegelbild. */
 const LEAST = 0.02;
 const sees = new Frustum(), view = new Matrix4(), part = new Vector4();
@@ -60,6 +63,8 @@ export class FloorMirrorNode extends Node<"vec4"> {
   readonly far: TextureNode;
   readonly motion: TextureNode;
   readonly glow: TextureNode;
+  /** Mittelt das Spiegelbild, solange die Kamera steht. Dann zeigt `picture` sein Bild. */
+  readonly calm: FloorCalm;
   private readonly eye = new PerspectiveCamera();
   private readonly glowTarget = new RenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false });
   private side: RenderTarget | undefined;
@@ -80,6 +85,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
     this.far = read(this.side.depthTexture!);
     this.motion = read(this.motionOf(this.side));
     this.glow = texture(this.glowTarget.texture) as TextureNode;
+    this.calm = new FloorCalm(this.side, CAP, smoothMips);
   }
 
   private motionOf(side: RenderTarget) { return side.textures.find((t) => t.name === "velocity") ?? side.texture; }
@@ -91,7 +97,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
       this.free(this.side);
       this.side = targetLike(main, width, height);
       Object.assign(this.side.texture, smoothMips);
-      this.picture.value = this.side.texture; this.far.value = this.side.depthTexture!; this.motion.value = this.motionOf(this.side);
+      this.far.value = this.side.depthTexture!; this.motion.value = this.motionOf(this.side);
     }
     // Jedes für sich: Ein eben erst neu angelegtes Ziel hat schon die richtige Größe, das andere noch nicht.
     for (const t of [this.side, this.glowTarget]) if (t.width !== width || t.height !== height) t.setSize(width, height);
@@ -124,10 +130,14 @@ export class FloorMirrorNode extends Node<"vec4"> {
     const source = this.wanted(camera), { eye } = this;
     this.on.value = 0;
     setFloorMap(undefined); // Bliebe die Karte des vorigen Raums hängen, lüde three sie nach ihrer Freigabe neu hoch.
-    if (!source) return;
+    if (!source) {
+      if (this.warm) this.settle(renderer as WebGPURenderer, camera, this.ready()); // sonst käme das Programm erst auf der Fahrt zum ersten Spiegelboden dazu
+      this.calm.forget();
+      return;
+    }
     const target = this.ready();
     aimFloorEye(eye, camera, source.height, this.scale, this.shift.value);
-    if (!this.narrow(target, source.area)) return;
+    if (!this.narrow(target, source.area)) { this.calm.forget(); return; }
     this.on.value = 1;
     this.height.value = source.height;
     this.shape.value = source.area.image;
@@ -159,6 +169,12 @@ export class FloorMirrorNode extends Node<"vec4"> {
       for (const o of hidden) o.visible = true;
       restore(renderer, scene, saved);
     }
+    this.settle(renderer as WebGPURenderer, camera, target);
+  }
+
+  /** Der Boden zeigt danach das gemittelte Spiegelbild, solange die Kamera steht, sonst das eben gezeichnete. */
+  private settle(renderer: WebGPURenderer, camera: PerspectiveCamera, target: RenderTarget): void {
+    this.picture.value = this.calm.update(renderer, camera, this.eye.projectionMatrix, this.shift.value, target, this.motionOf(target), this.warm);
   }
 
   /** Flammen und Funken mit ihren eigenen Programmen, verdeckt durch die Tiefe des Spiegelbilds */
@@ -179,5 +195,6 @@ export class FloorMirrorNode extends Node<"vec4"> {
   override dispose(): void {
     super.dispose();
     this.free(this.side, this.glowTarget);
+    this.asks.later(() => { this.calm.dispose(); });
   }
 }

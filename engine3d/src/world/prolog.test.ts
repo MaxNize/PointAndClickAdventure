@@ -27,7 +27,7 @@ const NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave
 for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.vita!;
 
 /** In der Prüfung ist auch Gutta im Saal, am Abend steht die Box im Zimmer */
-const DAY = ["pruefung.begonnen"], EVENING = ["pruefung.begonnen", "zimmer.gutta-draussen", "zimmer.regina-kennengelernt", "rezeptbuch.gereicht", "rezeptbuch.erhalten", "pruefung.bestanden", "tag.abend"];
+const DAY = ["pruefung.begonnen"], EVENING = ["pruefung.begonnen", "zimmer.gutta-draussen", "zimmer.regina-kennengelernt", "rezeptbuch.erhalten", "pruefung.bestanden", "tag.abend"];
 
 function play(t: { after(fn: () => void): void }) {
   noCanvas(t);
@@ -103,7 +103,7 @@ test("FA-E-40: im Prolog bleibt Vita an jedem Ziel ganz im Bild, bei der Einfahr
 const crosses = ([x, y]: Point, [ax, ay]: Point, [bx, by]: Point) => (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax;
 const inside = (p: Point, ring: readonly Point[]) => ring.filter((a, i) => crosses(p, a, ring[(i + 1) % ring.length]!)).length % 2 === 1;
 /** Schweben nur während der Übergabe zwischen zwei Händen */
-const HANDED = ["rezeptbuch", "splitter"];
+const HANDED = ["splitter"];
 /** Grundfläche eines Kastens in Einheiten. Ohne Teppich und Dinge über Kopf, gedrehte Kästen stehen nur außerhalb der Lauffläche. */
 const footprints = (id: string) => worlds.get(id)!.assets.filter((a) => !HANDED.includes(a.id)).flatMap((a) => (a.grey ?? []).flatMap((g) => {
   const base = (a.elevation ?? 0) + g.at[1] - g.box[1] / 2;

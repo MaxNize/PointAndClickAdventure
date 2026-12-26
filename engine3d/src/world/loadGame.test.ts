@@ -5,6 +5,7 @@ import path from "node:path";
 import { test, type TestContext } from "node:test";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
+import { withStandIns } from "../content/standInSvg.ts";
 import { loadGame } from "./loadGame.ts";
 
 const DEMO_ROOMS = ["buehne", "foyer", "galerie", "maschinenraum", "werkstatt"];
@@ -43,16 +44,17 @@ test("FA-E-39: eine eigene Datei des Spiels ersetzt die ganze Datei im Vorrat", 
   assert.deepEqual(files["world3d/figuren/hubert.json"], read("world3d/figuren/hubert.json"));
 });
 
-/** Was der Browser bekäme: Vite lädt worldFiles.ts mit seiner echten Konfiguration. */
+/** Was der Browser bekäme: Vite lädt worldFiles.ts und gameFiles.ts mit seiner echten Konfiguration. */
 function inVite(env: Record<string, string>) {
   const code = `import { createServer } from "vite";
     const server = await createServer({ configFile: "vite.config.ts", logLevel: "error", cacheDir: "node_modules/.vite-tests/spielwahl", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
-    const { readWorldFiles, readFigureFiles, readNightLook, readEffectFiles } = await server.ssrLoadModule("/src/world/worldFiles.ts");
-    process.stdout.write(JSON.stringify({ files: readWorldFiles(), figures: Object.keys(readFigureFiles()), look: readNightLook(), effects: Object.keys(readEffectFiles()) }));
+    const { layerIssues, readWorldFiles, readFigureFiles, readNightLook, readEffectFiles } = await server.ssrLoadModule("/src/world/worldFiles.ts");
+    const { readGameFiles } = await server.ssrLoadModule("/src/app/gameFiles.ts"), { files: content, errors, ownFiles, layer } = readGameFiles();
+    process.stdout.write(JSON.stringify({ files: readWorldFiles(), figures: Object.keys(readFigureFiles()), look: readNightLook(), effects: Object.keys(readEffectFiles()), content, errors, layer, issues: layerIssues(ownFiles, []) }));
     await server.close();`;
   const { status, stdout, stderr } = spawnSync(process.execPath, ["--input-type=module", "-e", code], { cwd: ROOT, encoding: "utf8", env: { ...process.env, ...env } });
   assert.equal(status, 0, stderr);
-  return JSON.parse(stdout) as { files: Record<string, unknown>; figures: string[]; look: unknown; effects: string[] };
+  return JSON.parse(stdout) as { files: Record<string, unknown>; figures: string[]; look: unknown; effects: string[]; content: Record<string, unknown>; errors: unknown[]; layer?: unknown; issues: unknown[] };
 }
 
 test("FA-E-39: der Browser bekommt dieselben Dateien wie Node, für die Demo und für ein anderes Spiel", (t) => {
@@ -65,4 +67,16 @@ test("FA-E-39: der Browser bekommt dieselben Dateien wie Node, für die Demo und
     assert.deepEqual(look, read("world3d/figurenlook/stufen.json"));
     assert.deepEqual(effects.sort(), ["world3d/effekte/stimmungen.json", "world3d/effekte/verwandlungen.json"]);
   }
+});
+
+/** Den Lösungsweg liest der Browser nie (browserContent.ts). */
+const withoutWay = (files: Record<string, unknown>) => Object.fromEntries(Object.entries(files).filter(([file]) => file !== "content/walkthrough.json"));
+
+test("FA-E-52: der Browser legt Kapitel 1 über den Prolog wie Node, Inhalt und 3D-Daten", () => {
+  const browser = inVite({ GAME: "kapitel1" }), node = loadGame(GAMES.kapitel1);
+  assert.deepEqual([browser.errors, browser.issues, node.errors, node.issues, node.world.issues], [[], [], [], [], []]);
+  assert.deepEqual(browser.files, node.world.files);
+  assert.deepEqual(withStandIns(browser.content), withoutWay(node.files));
+  assert.deepEqual(browser.layer, node.layer);
+  assert.ok(node.worlds.has("zimmer") && node.worlds.has("lehrgang") && !node.own.has("zimmer") && node.own.has("lehrgang"));
 });

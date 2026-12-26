@@ -8,7 +8,7 @@
 
 **Ausblenden:** Was in der GLB `extras.fade` trägt, wird gerastert, sobald es zwischen Kamera und Lio steht. Jeder Haufen, der für sich steht, hat seinen eigenen Kasten, auch wenn der Bau die Meshes zusammengefasst hat (`fade.ts`).
 
-**Türfahrt** (`src/world/transit.ts`, Weg in `transitPath.ts`, Rechnung der Abschnitte in `rideLegs.ts`, Suche in `rideRoute.ts` und `rideSearch.ts`, Lios Weg in `rideWalk.ts`, Abstände in `rideGaps.ts`): 6,35 s lang, davon fährt die Kamera 5,5 s. Endet sie an einer `einfahrt`, dauert sie bis zu 2,5 s länger.
+**Türfahrt** (`src/world/transit.ts`, Weg in `transitPath.ts`, Rechnung der Abschnitte in `rideLegs.ts`, Suche in `rideRoute.ts` und `rideSearch.ts`, Lios Weg in `rideWalk.ts`, Abstände in `rideGaps.ts`): 6,35 s lang, davon fährt die Kamera 5,5 s. Endet sie an einer `einfahrt`, dauert sie bis zu 2,5 s länger. Bei „Bewegung verringern“ entfällt sie, stattdessen kommt der [Wechsel ohne Tür](#wechsel-ohne-tür).
 
 1. Eine gedrehte Kamera kehrt in 0,7 s auf die Standardansicht zurück (`homeward`), dann erst fährt sie los.
 2. **Anfahrt** im Bogen auf die Türachse. Der Blick dreht dabei, bis er geradeaus durch die Tür geht.
@@ -26,17 +26,17 @@
 
 ## Wechsel ohne Tür
 
-Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/passage.ts`): Sie steht im alten Raum still, wechselt bei Schwarz oder mit einem Schnitt und beginnt auf der Standardansicht des neuen, mit `einfahrt` dort. `travel.ts` wählt zwischen Tür und Durchgang.
+Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/passage.ts`): Sie steht im alten Raum still, wechselt bei Schwarz oder mit einem Schnitt und beginnt auf der Standardansicht des neuen, mit `einfahrt` dort. `travel.ts` wählt zwischen Tür und Durchgang. Nennt die Tür im alten Raum `"how": "schnitt"`, kommt auch an ihr dieser Schnitt, und nur `tuer-zu` erklingt.
 
 - Die Blende schreibt `view.exposure`, die Regie rührt es in dieser Zeit nicht an. Das erste Bild des neuen Raums ist ganz schwarz.
 - Das Ereignis `transit` trägt dann `passage`. Bildstimmung, Lichtbahnen, Kontaktschatten und das Licht auf Figuren und Türen springen mit dem Bild, statt wie an der Tür überzublenden (`leap.ts`, `rideLight.ts`).
 - Haben beide Räume dieselbe Ansicht, bemerkt die Bildkette den Schnitt nicht von selbst. Wer so schneidet, setzt `camera.userData.cut`.
 - Ist der neue Raum noch nicht vorgewärmt, bleibt es so lange schwarz. Vor einem Schnitt steht so lange der alte Raum.
-- „Bewegung verringern“ ändert hier nichts: Es bewegt sich nichts.
+- **„Bewegung verringern“:** So geht es dann auch durch jede Tür, mit einer Blende von 0,8 s (`INSTEAD` in `travel.ts`), ohne Klinke und Türflügel. Die `einfahrt` entfällt, die Blende endet auf der Standardansicht. Wartet im neuen Raum eine Szene, endet sie auf deren erstem Bild (`arrival` in `scenes/player.ts`), danach gibt es keinen Schnitt mehr.
 
 ## Gespräche
 
-`dialog.ts` schneidet auf den Sprecher, bei der Auswahl auf Lio (Rang 10), und gleitet danach 2,4 s nach. Am Ende schneidet sie zurück auf die Folgekamera. Die Ansichten stehen in `world3d/<raum>/cameras.json`, je Dialog und Sprecher eine, raumlokale Meter:
+`dialog.ts` schneidet auf den Sprecher, bei der Auswahl auf Lio (Rang 10), und gleitet danach 2,4 s nach, bei „Bewegung verringern“ steht das Bild sofort. Am Ende schneidet sie zurück auf die Folgekamera. Die Ansichten stehen in `world3d/<raum>/cameras.json`, je Dialog und Sprecher eine, raumlokale Meter:
 
 ```json
 "gespraech-kolben-foyer-kolben": { "position": [7.36, 1.5, 4.81], "target": [7.6, 1.27, 2.76], "fov": 30 }
@@ -106,7 +106,7 @@ Beispiele: die [Eröffnung des Hauptspiels](eroeffnung.md) und die Auffaltung de
 
 ## Galerie
 
-`gallery.ts`: Die Türfahrt endet an `einfahrt` (`world3d/galerie/cameras.json`), links neben der Mitte. Von dort gleitet die Kamera in 2,3 s auf die Standardansicht. Das geschieht bei jedem Eintritt. Beginnt Kolbens Zeile mit „Das große Gemälde“, geht sie 2,5 m auf der Mittelachse heran und zurück (`APPROACH`, 4,6 s). Lios Sätze am zweiten Wanderer (`SUN_LINES`) zeigen die Sonne über seine und des Wanderers Schulter, mit einem Schnitt hin und zurück (`SUN`), solange er spricht. Jeder Befehl des Spielers bricht ab.
+`gallery.ts`: Die Türfahrt endet an `einfahrt` (`world3d/galerie/cameras.json`), links neben der Mitte. Von dort gleitet die Kamera in 2,3 s auf die Standardansicht. Das geschieht bei jedem Eintritt, außer bei „Bewegung verringern“. Beginnt Kolbens Zeile mit „Das große Gemälde“, geht sie 2,5 m auf der Mittelachse heran und zurück (`APPROACH`, 4,6 s). Lios Sätze am zweiten Wanderer (`SUN_LINES`) zeigen die Sonne über seine und des Wanderers Schulter, mit einem Schnitt hin und zurück (`SUN`), solange er spricht. Jeder Befehl des Spielers bricht ab.
 
 `bust.ts`: Beginnt Lios Satz mit „Professor Polygon, Erfinder“, fährt die Kamera in 2,2 s an die Büste und während des ersten Satzes in 15° um sie herum (`ARC`). Das hohle Gesicht scheint sich dabei mitzudrehen, erst der zweite Satz sagt, warum. Danach geht es zurück zur Folgekamera, jeder Befehl des Spielers bricht ab (0,6 s). Bei „Bewegung verringern“ steht ein festes Bild zwischen zwei Schnitten. Die Szene nutzt keine Unschärfe: Die Nase liegt hinter der Platte, sie würde zuerst unscharf. Der Bogen bleibt innerhalb von 20°, dort ist die Täuschung geprüft. Wird die Büste versetzt, zieht die Kamera mit, `bust.test.ts` prüft den Weg.
 
@@ -140,7 +140,7 @@ Der Kern nimmt einen Gegenstand sofort, Lios Hand ist erst 0,3 s später dort. `
 
 ## Eigene Kamerafahrten (Auffaltung, Reparatur, Hochfahren, Theaterstück, Finale)
 
-Eine Szene bekommt das Pult `desk` aus `index.ts` und nimmt sich dort einen Platz. Die der Demo liegen unter `src/features/director/`. Ein Spiel hängt eigene über `scenes` in seinem Eigencode ein ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)): eine Liste von Funktionen `(ctx, desk) => SceneCamera`, sie laufen nach denen der Engine.
+Eine Szene bekommt das Pult `desk` aus `index.ts` und nimmt sich dort einen Platz. Die der Demo liegen unter `src/features/director/`. Ein Spiel hängt eigene über `scenes` in seinem Eigencode ein ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)): eine Liste von Funktionen `(ctx, desk) => SceneCamera`, sie laufen nach denen der Engine. Beispiel: die [Fahrt an den Prüfungstisch](handbuch/12-rezept.md#an-den-prüfungstisch) beim ersten Herstellen.
 
 ```ts
 const claim = desk.claim("theaterstueck", 20);        // Rang: Dialog 10, Szenen 20, Auffaltung 30, Vergleich (V) 40
@@ -169,6 +169,7 @@ if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera
 | `turns.ts` | welche Szene im Bild ist und welche im Kern schon läuft und wartet |
 | `anchors.ts` | wann Auslöser und Marken erreicht waren |
 | `sceneRide.ts` | Kamera, Belichtung und Balken am Pult |
+| `stills.ts` | wann bei „Bewegung verringern“ das alte Bild stehen bleibt, weil das nächste fast dasselbe zeigt |
 | `track.ts`, `glide.ts`, `back.ts`, `curve.ts` | Rechnung in Metern des Raums, die Prüfung benutzt dieselbe |
 | `plays/index.ts` | legt die Bausteine an und räumt sie ab. Figuren einer wartenden Szene stellt er schon während des Raumwechsels hin |
 | `plays/{text,door,figure,own}.ts` | je ein Baustein. `walk.ts` rechnet den Weg einer Figur, auch für die Prüfung. Eigene Bausteine baut `own.ts` mit ihrem Raum auf, sichtbar, damit das Aufwärmen ihre Programme mitnimmt |

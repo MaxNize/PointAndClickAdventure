@@ -3,6 +3,7 @@
 // Nicht hier: Fenster samt Laibung (`fenster-rund`) und Türblatt (`tuer-zimmer`).
 import type { BufferGeometry } from "three";
 import { capsule, WINDOW } from "../fenster-rund/measures.ts";
+import { DOORWAY as DOOR_WALL } from "../kit/doorway.ts";
 import { defineAsset } from "../kit/index.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
@@ -85,13 +86,15 @@ export default defineAsset({
   budget: { triangles: 147000, size: [6.8, 3.5, 7.4], tolerance: 0.4 },
   build(kit) {
     kit.ambient({ distance: 0.4, growth: 0.06, detail: 0.2, ground: false, wall: false });
-    const { faces, bricks, wood } = walls(kit), boards = floor(kit), length = FRONT + 0.8;
+    const { faces, bricks, wood } = walls(kit), boards = floor(kit);
     // Zweite Haut hinter Wänden, Boden und Decke: dicht für die Sonne. Im Türloch hält das Blatt sie ab, dahinter liegt der Gang.
+    // Seiten, Boden und Decke enden in der Rückwand: Weiter hinten stünden sie im Korridor, und die Türfahrt zeigte sie dort.
+    const from = 0.01 - DOOR_WALL.wall, deep = (to: number) => ({ length: to - from, z: (from + to) / 2 }), sides = deep(FRONT + 0.35), slabs = deep(FRONT + 0.4);
     const skin = [
       kit.place(sheet(kit, box(-LAP, W + LAP, -SUNK, H + 0.14), [windowHole(0.03).reverse(), DOORWAY.toReversed()], 9), { at: [0, 0, -WINDOW.depth - 0.03] }),
-      ...[[-0.15, 90], [W + 0.15, -90]].map(([x, turn]) => kit.place(plate(kit, FRONT + 1.1, H + 0.3), { at: [x, H / 2, FRONT / 2 - 0.2], rotate: [0, turn, 0] })),
-      kit.place(plate(kit, W + 0.8, length + 0.4), { at: [W / 2, -0.03, FRONT / 2 - 0.2], rotate: [-90, 0, 0] }),
-      kit.place(plate(kit, W + 0.8, length + 0.4), { at: [W / 2, H + 0.1, FRONT / 2 - 0.2], rotate: [90, 0, 0] }),
+      ...[[-0.15, 90], [W + 0.15, -90]].map(([x, turn]) => kit.place(plate(kit, sides.length, H + 0.3), { at: [x, H / 2, sides.z], rotate: [0, turn, 0] })),
+      kit.place(plate(kit, W + 0.8, slabs.length), { at: [W / 2, -0.03, slabs.z], rotate: [-90, 0, 0] }),
+      kit.place(plate(kit, W + 0.8, slabs.length), { at: [W / 2, H + 0.1, slabs.z], rotate: [90, 0, 0] }),
     ];
     return kit.group(
       kit.mesh(wall(kit.merge(faces)), "putz"),

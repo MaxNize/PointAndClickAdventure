@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "cura-abholung",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Alles, Mutter."
+        },
+        {
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "Ich auch. Jeden deiner Briefe. Zwanzig Stück."
+        }
+      ],
+      "options": [
+        {
+          "id": "lang",
+          "text": "Die waren viel zu lang.",
+          "next": "lang"
+        },
+        {
+          "id": "anders",
+          "text": "Hier ist alles anders als zu Hause.",
+          "next": "anders"
+        },
+        {
+          "id": "vermisst",
+          "text": "Ich habe dich vermisst.",
+          "next": "vermisst"
+        }
+      ]
+    },
+    "lang": {
+      "lines": [
+        {
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "Zu kurz. Ich konnte sie alle nach einer Woche auswendig."
+        },
+        {
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "Einen Monat lang habe ich dich für mich. Komm, das Gefährt friert."
+        }
+      ],
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "tore.verabschiedet"
+        }
+      ]
+    },
+    "anders": {
+      "lines": [
+        {
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "Du stehst auch anders da."
+        },
+        {
+          "speaker": "player",
+          "text": "Das sind die Socken."
+        },
+        {
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "Einen Monat lang habe ich dich für mich. Komm, das Gefährt friert."
+        }
+      ],
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "tore.verabschiedet"
+        }
+      ]
+    },
+    "vermisst": {
+      "lines": [
+        {
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "…"
+        },
+        {
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "Ich hätte am liebsten jeden Tag geschrieben."
+        },
+        {
+          "speaker": "cura-lana-adoptivmutter",
+          "text": "Einen Monat lang habe ich dich für mich. Komm, das Gefährt friert."
+        }
+      ],
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "tore.verabschiedet"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "regina-ferien",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Vita! Endlich. Erzähl, alles, und zwar von vorn." }
+      ],
+      "options": [
+        { "id": "suppe", "text": "Es gab Suppe. Jeden Tag eine andere.", "next": "suppe" },
+        { "id": "still", "text": "Es war still. Das hat mir gefehlt.", "next": "still" },
+        { "id": "du", "text": "Erst du.", "next": "du" }
+      ]
+    },
+    "suppe": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Bei uns gab es Besuch. Jeden Tag denselben." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Alle wollten wissen, ob ich schon so gut bin wie er." }
+      ],
+      "options": [{ "id": "gesagt", "text": "Und? Was hast du gesagt?", "next": "kuchen" }]
+    },
+    "still": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Still? Bei uns waren zwölf Leute am Tisch. An den ruhigen Tagen."
+        },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Alle wollten wissen, ob ich schon so gut bin wie er." }
+      ],
+      "options": [{ "id": "gesagt", "text": "Und? Was hast du gesagt?", "next": "kuchen" }]
+    },
+    "du": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Ich habe zwölf Leuten erklärt, was ein Lehrsaal ist. Einzeln."
+        },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Alle wollten wissen, ob ich schon so gut bin wie er." }
+      ],
+      "options": [{ "id": "gesagt", "text": "Und? Was hast du gesagt?", "next": "kuchen" }]
+    },
+    "kuchen": {
+      "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Ich habe gefragt, wer noch Kuchen will." }],
+      "options": [
+        { "id": "klug", "text": "Kluge Antwort.", "next": "ende" },
+        { "id": "bist", "text": "Du bist gut. Auch ohne ihn.", "next": "ende" }
+      ]
+    },
+    "ende": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Du hast mir gefehlt. Zu Hause sagt nie jemand so wenig und meint so viel."
+        },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Komm, auspacken. Du nimmst wieder die linke Hälfte." }
+      ]
+    }
+  }
+}

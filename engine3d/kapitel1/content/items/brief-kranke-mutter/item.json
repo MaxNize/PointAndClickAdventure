@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "brief-kranke-mutter",
+  "name": "Nasser Brief",
+  "description": "„Nur für dich. Eilt.“ Der Name ist zerlaufen. Im Siegel steckt ein Kräuterzweig, und das Papier riecht nach Thymian.",
+  "type": "quest",
+  "maxCount": 1,
+  "combine": {
+    "klaerwasser": [
+      {
+        "type": "if",
+        "cond": {
+          "flag": "k1.r07.gelesen"
+        },
+        "then": [
+          {
+            "type": "say",
+            "text": "Klarer wird er nicht mehr. Leider."
+          }
+        ],
+        "else": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "k1.r07.splitter"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Der Name steht wieder da. Mehr brauche ich nicht."
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "not": {
+                    "flag": "k1.r07.klar"
+                  }
+                },
+                "then": [
+                  {
+                    "type": "removeItem",
+                    "item": "klaerwasser"
+                  }
+                ]
+              },
+              {
+                "type": "startDialog",
+                "dialog": "raetsel-r07-brief"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

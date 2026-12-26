@@ -27,5 +27,6 @@ export const HALLS: BlockSet = {
   "hall-kabinett": hall({ about: "Kleiner trockener Saal mit Fliesen und Bildern, klar und schnell vorbei", rt: [0.7, 0.65, 0.5], gap: 0.015, early: 0.6 }),
   "hall-gang": hall({ about: "Langer Gang aus Stein: Schritte kommen vom anderen Ende zurück", rt: [3, 2.7, 1.3], gap: 0.017, early: 0.6, far: 0.105 }),
   "hall-gewoelbe": hall({ about: "Hoher Saal aus Stein und Holz, weit, aber nicht so lang wie eine Kuppel", rt: [2.9, 2.3, 1], gap: 0.024, early: 0.5 }),
+  "hall-regale": hall({ about: "Zwischen Bücherwänden: beinahe schalltot, nur ein kurzer dumpfer Rest", rt: [0.5, 0.3, 0.12], gap: 0.006, early: 0.4 }),
   "hall-theater": hall({ about: "Theater mit Samt und Polstern, dunkel und gedämpft", rt: [1.5, 1, 0.45], gap: 0.016, early: 0.5 }),
 };

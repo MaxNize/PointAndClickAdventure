@@ -1,0 +1,37 @@
+// Rechnet einen TSL-Ausdruck auf dem Prozessor nach, damit Tests Zahlen prüfen können statt nur den Aufbau. Kennt nur, was
+// seine Tests brauchen: Zahlen, Farben, Uniforms, Grundrechenarten, `mix`, `smoothstep`, `pow`, `abs`. Anderes ist ein Fehler.
+import { Color, Vector2, Vector3, type Node } from "three/webgpu";
+
+type Any = { type: string; value?: unknown; node?: Any; op?: string; method?: string; aNode?: Any; bNode?: Any; cNode?: Any };
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+type Call = (a: number, b: number, c: number) => number;
+const OPS: Record<string, Call> = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => a / b };
+const CALLS: Record<string, Call> = {
+  mix: (a, b, t) => a + (b - a) * t, pow: (a, b) => a ** b, abs: Math.abs,
+  smoothstep: (from, to, x) => { const t = clamp((x - from) / (to - from)); return t * t * (3 - 2 * t); },
+};
+
+function constant(value: unknown): number[] {
+  if (typeof value === "number") return [value];
+  if (value instanceof Color || value instanceof Vector3 || value instanceof Vector2) return value.toArray();
+  throw new Error(`Wert nicht nachgerechnet: ${String(value)}`);
+}
+
+/** Wert je Kanal, eine Zahl hat einen */
+export function evalNode(node: Node): number[] {
+  const n = node as unknown as Any;
+  if (n.value !== undefined && !n.aNode) return constant(n.value);
+  if (n.node && !n.aNode) return evalNode(n.node as unknown as Node);
+  return perChannel(callOf(n), [n.aNode, n.bNode, n.cNode].map((p) => (p ? evalNode(p as unknown as Node) : [0])));
+}
+
+function callOf({ type, op, method = "" }: Any): Call {
+  const call = op === undefined ? CALLS[method] : OPS[op];
+  if (!call) throw new Error(`Knoten nicht nachgerechnet: ${type} ${op ?? method}`);
+  return call;
+}
+
+function perChannel(call: Call, parts: number[][]): number[] {
+  const size = Math.max(...parts.map((p) => p.length));
+  return Array.from({ length: size }, (_, i) => call(...(parts.map((p) => p[p.length === 1 ? 0 : i]!) as [number, number, number])));
+}

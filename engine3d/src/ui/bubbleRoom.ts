@@ -1,6 +1,7 @@
 // Platz für die Sprechblase: welche Knöpfe und Köpfe sie frei hält. Die Rechnung selbst steht in project.ts.
 import type { Vector3 } from "three";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { castOf } from "@engine/core/scene/placement.ts";
 import { playArea } from "../app/playArea.ts";
 import type { Actors } from "../world/actorTypes.ts";
 import type { WorldContext } from "../world/context.ts";
@@ -17,7 +18,7 @@ export function blocksIn(root: Element | null): Block[] {
 
 /** Punkte über den Köpfen aller Figuren im aktiven Raum außer `speaker` */
 export function headsBeside({ stage }: WorldContext, actors: Pick<Actors, "view" | "headOf">, speaker: string): Vector3[] {
-  const keys = [PLAYER, ...(stage.active.def.characters ?? []).map((c) => `figur-${c.character}`)];
+  const keys = [PLAYER, ...castOf(stage.active.def).map((id) => `figur-${id}`)];
   return keys.filter((key) => key !== speaker && actors.view(key)?.root.visible).flatMap((key) => actors.headOf(key) ?? []);
 }
 /** Ohne `seen` steht die Blase unten in der Mitte und weicht niemandem aus. */

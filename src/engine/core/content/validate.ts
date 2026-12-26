@@ -16,6 +16,6 @@ export function validateContent(files: ContentFiles): LoadResult {
   errors.push(...animationErrors(content));
   errors.push(...itemErrors(content));
   errors.push(...recipeErrors(content));
-  for (const [id, d] of content.dialogs) errors.push(...dialogErrors(d, `content/dialogs/${id}.json`));
+  for (const [id, d] of content.dialogs) errors.push(...dialogErrors(d, `content/dialogs/${id}.json`, content));
   return { content, errors };
 }

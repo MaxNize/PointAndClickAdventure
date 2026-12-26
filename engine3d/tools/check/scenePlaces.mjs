@@ -8,12 +8,15 @@ import { followed, viewAt } from "../../src/world/standardView.ts";
 /** @typedef {{ flags: string[], items: string[] }} State */
 /** @typedef {{ name: string, position: number[], target: number[], fov: number }} View raumlokale Meter */
 
-/** Jeder Wechsel von Raum, Flags oder Gegenständen ist ein Stand. Ein Raum abseits des Lösungswegs hat einen Stand ohne alles. @returns {Map<string, State[]>} */
-export function statesOf({ content, files }) {
+/** Jeder Wechsel von Raum, Flags oder Gegenständen ist ein Stand. Ein Raum abseits des Lösungswegs hat einen Stand ohne alles.
+ * Eine Schicht (`layer`) zählt erst ab ihrem Flag, sonst wäre jedes Flag ihres Anfangs ein Stand. Abseits des Wegs gilt ihr Anfang. @returns {Map<string, State[]>} */
+export function statesOf({ content, files, layer }) {
   const { startRoom, startSpawn } = content.game, runtime = createRuntime(content, { room: startRoom, spawn: startSpawn }), steps = files[WALKTHROUGH_FILE]?.steps ?? [];
   const states = new Map([...content.rooms.keys()].map((room) => [room, []])), seen = new Set();
   const note = () => {
-    const { room, flags, inventory } = snapshotState(runtime.state), state = { flags, items: Object.keys(inventory) }, key = JSON.stringify([room, state]);
+    const { room, flags, inventory } = snapshotState(runtime.state);
+    if (layer && !flags.includes(layer.since)) return;
+    const state = { flags, items: Object.keys(inventory) }, key = JSON.stringify([room, state]);
     if (!seen.has(key)) { seen.add(key); states.get(room).push(state); }
   };
   for (const change of ["roomEntered", "flagChanged", "inventoryChanged"]) runtime.events.on(change, note);
@@ -21,7 +24,8 @@ export function statesOf({ content, files }) {
   runtime.start();
   settle(runtime, DEFAULTS);
   steps.forEach((step, i) => { runtime.dispatch(toCommand(step).command); settle(runtime, DEFAULTS, steps[i + 1]?.do === "skip"); });
-  for (const list of states.values()) if (!list.length) list.push({ flags: [], items: [] });
+  const aside = () => (layer ? { flags: [...layer.start.flags, layer.since], items: layer.start.inventory.map((i) => i.item) } : { flags: [], items: [] });
+  for (const list of states.values()) if (!list.length) list.push(aside());
   return states;
 }
 

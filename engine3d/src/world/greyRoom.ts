@@ -6,6 +6,7 @@ import type { Point, Room } from "@engine/core/schema/index.ts";
 import { buildGreyAsset, buildParts, TARGET_PADDING, targetBody, type GreyAsset } from "./greyAsset.ts";
 import { ASSET_BOXES } from "./greybox.ts";
 import type { GreyKit, Paint } from "./greyKit.ts";
+import { greyName } from "./greyNames.ts";
 import type { GreyData } from "./greySchema.ts";
 import { floorHeight, METERS_PER_UNIT } from "./roomShape.ts";
 import type { AssetPlacement, Room3D } from "./schema.ts";
@@ -54,9 +55,9 @@ function clickBody(hotspot: string, boxes: readonly GreyData[]): Object3D {
 
 /** Kästen aus den Daten in Asset-Koordinaten, wie eine GLB noch ohne Platz im Raum. */
 export function buildGreyData(k: GreyKit, { id, grey = [], rotationY = 0 }: AssetPlacement, hotspots: Hotspots = {}): GreyAsset {
-  // Eine Schrift je Hotspot, an seinem ersten Kasten. Ein Asset ohne Hotspot trägt am ersten Kasten seine ID.
+  // Eine Schrift je Hotspot, an seinem ersten Kasten. Ein Asset ohne Hotspot trägt am ersten Kasten seinen Namen (greyNames.ts).
   const first = new Map(grey.toReversed().flatMap((g) => (g.hotspot ? [[g.hotspot, g] as const] : [])));
-  const textOf = (g: GreyData) => (first.size ? (g.hotspot && first.get(g.hotspot) === g ? hotspots[g.hotspot]?.name ?? g.hotspot : undefined) : g === grey[0] ? id : undefined);
+  const textOf = (g: GreyData) => (first.size ? (g.hotspot && first.get(g.hotspot) === g ? hotspots[g.hotspot]?.name ?? g.hotspot : undefined) : g === grey[0] ? greyName(id) : undefined);
   const mesh = (g: GreyData) => boxMesh(k, g, textOf(g), rotationY);
   const bodies = [...first.keys()].map((h) => clickBody(h, grey.filter((g) => g.hotspot === h)));
   const parts = grey.flatMap((g) => (g.part ? [{ asset: id, when: g.part, build: () => mesh(g) }] : []));

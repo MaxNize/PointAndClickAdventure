@@ -125,7 +125,7 @@ function checkScene(id: string, scene: Scene, ctx: Ctx, scenes: ReadonlySet<stri
   for (const name of nested(scene, flows, content, scenes)) add("scene.nested", "", `${sequence ? "die Sequenz" : "das Gespräch"} startet „${name}“, und das hat eine eigene Szene. Es läuft immer nur eine: nacheinander starten oder eine der beiden weglassen`);
   if (!checkNames(id, scene, flows, ctx)) return;
   checkLength(scene, room, flows, add);
-  checkEnds(scene, id, room.id, content, flows, next.some((n) => n.room !== undefined), add);
+  checkEnds(scene, room.id, content, flows, next.some((n) => n.room !== undefined), add);
   checkDoors(scene, room, flows, next, add);
   checkCalm(scene, room, flows, next.length === 0 || next.some((n) => n.room === undefined && n.scene === undefined), add);
 }

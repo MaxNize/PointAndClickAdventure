@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-verletzt",
+  "steps": [
+    {
+      "type": "walkTo",
+      "x": 1490,
+      "y": 1380
+    },
+    {
+      "type": "face",
+      "facing": "left"
+    },
+    {
+      "type": "wait",
+      "ms": 400
+    },
+    {
+      "type": "setFlag",
+      "flag": "k1.r07.uebergeben"
+    },
+    {
+      "type": "removeItem",
+      "item": "brief-kranke-mutter"
+    },
+    {
+      "type": "wait",
+      "ms": 2400
+    },
+    {
+      "type": "say",
+      "text": "Das Siegel ist gebrochen.",
+      "speaker": "salus-herba-schueler-mit-kranker-mutter"
+    },
+    {
+      "type": "wait",
+      "ms": 700
+    },
+    {
+      "type": "say",
+      "text": "Es geht ihr besser. Deiner Mutter."
+    },
+    {
+      "type": "wait",
+      "ms": 900
+    },
+    {
+      "type": "say",
+      "text": "Das sagst du jetzt nur.",
+      "speaker": "salus-herba-schueler-mit-kranker-mutter"
+    },
+    {
+      "type": "wait",
+      "ms": 700
+    },
+    {
+      "type": "setFlag",
+      "flag": "k1.r07.geht"
+    },
+    {
+      "type": "wait",
+      "ms": 7600
+    },
+    {
+      "type": "setFlag",
+      "flag": "k1.r07.abgereist"
+    },
+    {
+      "type": "setFlag",
+      "flag": "k1.r07.geloest"
+    },
+    {
+      "type": "clearFlag",
+      "flag": "k1.r07.geht"
+    },
+    {
+      "type": "wait",
+      "ms": 1400
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 import { Vector2, Vector3, type BufferAttribute, type BufferGeometry, type Mesh, type Object3D } from "three";
 
 /** Verschiebung am Rand im Verhältnis zum Halbmesser */
-const HOLLOW = 0.3;
+export const HOLLOW = 0.3;
 /** So viel rückt eine Linse jeden Punkt zur Mitte: 0,4 vergrößert 1,7-fach. */
 const LENS = 0.4;
 /** Größte Verschiebung in Metern. Zusammengefasste Netze sind breiter als ein einzelnes Glas. */

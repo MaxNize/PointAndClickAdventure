@@ -18,15 +18,17 @@ const say = (speaker: string, text = "Zwanzig Zeichen hier.") => ({ type: "say",
 const p = (t: number, x: number, z: number) => ({ t, position: [x, 1.5, z], target: [2, 1.2, 0], fov: 30 });
 const near = { path: [p(0, 2.2, 5.4)] };
 type Json = Record<string, unknown>;
+/** Einträge der Mutter in room.json, ohne Angabe ein einziger */
+const mother = (places: object[] = [{ x: 600, y: 300, visibleIf: { not: { flag: "mutter.weg" } } }]) => places.map((place) => ({ character: "mutter", walkTo: { x: 600, y: 450 }, ...place }));
 /** Eine Stube mit Mutter und Spielfigur. `gruss`: Sequenz von 6 s, `nebenbei`: setzt das Flag `a` und gibt die Brosche, `ende`: Gespräch, nach dem das Spiel endet, `frage`: Gespräch mit Auswahl */
-function check({ scenes = {}, gives = {}, more = {}, effects = {}, others = {} as { cutscenes?: object; dialogs?: object }, steps = [wait(3000), say("mutter"), wait(1500)] as object[], endWait = 9600, after = [] as object[], options = {} as SceneCheckOptions }) {
+function check({ scenes = {}, gives = {}, more = {}, effects = {}, others = {} as { cutscenes?: object; dialogs?: object; places?: object[] }, steps = [wait(3000), say("mutter"), wait(1500)] as object[], endWait = 9600, after = [] as object[], options = {} as SceneCheckOptions }) {
   const cutscenes = { gruss: { steps }, zweite: { steps: [{ type: "startDialog", dialog: "frage" }, wait(1000)] }, nebenbei: { steps: [flag("a"), { type: "addItem", item: "brosche" }] }, ...others.cutscenes };
   const dialogs = {
     ende: { start: "a", nodes: { a: { lines: [{ speaker: "mutter", text: "Mit Splittern schaffst du alles!" }], effects: [flag("prolog.ende"), wait(endWait), { type: "endGame" }] } } },
     frage: { start: "a", nodes: { a: { lines: [{ speaker: "player", text: "Und?" }], options: [{ id: "ja", text: "Ja", next: "b" }, { id: "nein", text: "Nein", end: true }] }, b: { lines: [{ speaker: "mutter", text: "Eins" }, { speaker: "mutter", text: "Zwei" }] } } },
     ...others.dialogs,
   };
-  const def = { spawns: { start: { x: 400, y: 400, facing: "front" } }, characters: [{ character: "mutter", x: 600, y: 300, walkTo: { x: 600, y: 450 }, visibleIf: { not: { flag: "mutter.weg" } } }], onEnter: [{ type: "startCutscene", cutscene: "gruss" }, ...after] };
+  const def = { spawns: { start: { x: 400, y: 400, facing: "front" } }, characters: mother(others.places), onEnter: [{ type: "startCutscene", cutscene: "gruss" }, ...after] };
   const map = (o: object) => new Map(Object.entries(o)), content = { rooms: map({ stube: { def, file: "" } }), cutscenes: map(cutscenes), dialogs: map(dialogs), items: new Map(), recipes: new Map(), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } } } as unknown as ContentIndex;
   const { rooms, issues } = composeRooms({
     "world3d/stube/base.json": { schemaVersion: 1, id: "stube", passages: { keller: { how: "schnitt" } }, frame: { position: [0, 0, 0], rotationY: 0, height: 3 }, assets: [{ id: "kiste" }, { id: "tuer" }], doors: { "hotspot-tuer": { asset: "tuer", leaf: 90 } }, cameras: { standard: { position: [2, 1.8, 7], target: [2, 1.2, 0], fov: 32 }, nah: { position: [2.2, 1.5, 5.6], target: [2, 1.2, 0], fov: 30 } }, ...more },
@@ -84,6 +86,14 @@ test("FA-E-41: ein Zweig, dem der Ablauf selbst widerspricht, kommt nicht vor", 
   assert.deepEqual(branch({ all: [{ flag: "a" }, { hasItem: "b" }] }, { type: "clearFlag", flag: "a" }), []);
   assert.deepEqual(branch({ flag: "a" }, flag("a")), ["scene.nested"]);
   assert.deepEqual(branch({ flag: "b" }, flag("a")), ["scene.nested"], "b kann schon vorher gelten");
+});
+
+test("FA-E-46: eine Antwort, die der Ablauf selbst sperrt, wählt niemand", () => {
+  const scenes = { ...gruss({}).scenes, ende: { on: "dialog", back: 3, shots: [near] } };
+  const ask = { start: "a", nodes: { a: { lines: [{ speaker: "player", text: "Und?" }], options: [{ id: "ja", text: "Ja", lockedIf: { flag: "zu" }, effects: [{ type: "startCutscene", cutscene: "gruss" }], end: true }, { id: "nein", text: "Nein", end: true }] } } };
+  const codes = (first: object) => check({ scenes: { ...scenes, wahl: { on: "dialog", back: 3, shots: [near] } }, others: { dialogs: { wahl: { ...ask, nodes: { a: { ...ask.nodes.a, effects: [first] } } } } } }).map((i) => i.code);
+  assert.deepEqual(codes({ type: "clearFlag", flag: "zu" }), ["scene.nested"]);
+  assert.deepEqual(codes(flag("zu")), []);
 });
 
 test("FA-E-41: scene.never, wenn nichts die Marke auslöst", () => {
@@ -151,6 +161,50 @@ test("FA-E-41: scene.end-jump, außer die Figur ist weg oder der Raum wechselt",
   assert.deepEqual(check({ ...off, steps: [wait(3000), flag("mutter.weg"), wait(3000)] }), []);
   assert.deepEqual(check({ ...off, after: [{ type: "changeRoom", room: "keller", spawn: "x" }] }), []);
   assert.deepEqual(check(gruss({ plays: [{ do: "figure", who: "player", points: [[2, 2.05]] }] })), [], "5 cm neben dem Startpunkt");
+});
+
+test("FA-E-49: scene.end-jump, wenn die Szene das Flag für einen anderen Platz setzt und am alten endet", () => {
+  const second = { x: 400, y: 300, visibleIf: { flag: "platz.zwei" } }, first = { x: 600, y: 300 }, moves = [wait(3000), flag("platz.zwei"), wait(3000)], back = [wait(3000), { type: "clearFlag", flag: "platz.zwei" }, wait(3000)];
+  const ends = (x: number, steps: object[], places = [second, first]) => check({ ...gruss({ plays: [walks([[1, 1.5], [x, 1.5]])] }), steps, others: { places } });
+  only(ends(3, moves), "scene.end-jump", "scenes.gruss.plays[0].points", /„mutter“ steht am Ende bei \[3\.00, 1\.50\], das sind 1\.00 m neben/);
+  assert.deepEqual(ends(2, moves), []);
+  only(ends(2, back), "scene.end-jump", "scenes.gruss.plays[0].points");
+  assert.deepEqual(ends(3, back), []);
+  for (const x of [2, 3]) assert.deepEqual(ends(x, [wait(6000)]), [], "Setzt die Szene nichts, kann jeder Platz gelten");
+  // Jeder Zweig zählt für sich.
+  only(ends(3, [wait(6000), { type: "if", cond: { flag: "a" }, then: [flag("platz.zwei")] }]), "scene.end-jump", "scenes.gruss.plays[0].points");
+  assert.deepEqual(ends(3, moves, [first]), [], "ein Eintrag ohne Bedingung");
+});
+
+test("FA-E-41: scene.end-jump rechnet mit dem letzten Weg, den die Figur in diesem Ablauf wirklich geht", () => {
+  const go = (x: number, character?: string) => ({ type: "walkTo", x: x * 200, y: 300, ...(character && { character }) }), jump = ["scene.end-jump", "scenes.gruss.plays[0].points"] as const;
+  const ends = (x: number, steps: object[], who = "mutter", others = {}) => check({ ...gruss({ plays: [{ ...walks([[1, 1.5], [x, 1.5]]), who }] }), steps: [...steps, wait(6000)], others });
+  // Mutter steht in room.json bei x = 3.
+  assert.deepEqual(ends(2, [go(1.5, "mutter"), go(2, "mutter")]), []);
+  only(ends(3, [go(2, "mutter")]), ...jump, /das sind 1\.00 m neben/);
+  only(ends(1.5, [go(1.5, "mutter"), go(2, "mutter")]), ...jump);
+  assert.deepEqual(ends(3, [go(2)]), [], "ein Weg der Spielfigur bewegt die Mutter nicht");
+  for (const character of [undefined, "vita"]) assert.deepEqual(ends(2.5, [go(2.5, character)], "player"), []);
+  // Ein Weg nach einem Zweig ist der letzte, auch wenn im Zweig selbst einer steht.
+  const inside = { type: "if", cond: { flag: "a" }, then: [go(1.5, "mutter")] };
+  assert.deepEqual(ends(2, [inside, go(2, "mutter")]), []);
+  only(ends(1.5, [inside, go(2, "mutter")]), ...jump);
+  // Ohne den Zweig steht sie an ihrem Platz: Bei 1,5 m spränge sie dann.
+  only(ends(1.5, [inside]), ...jump, /das sind 1\.50 m neben/);
+  // Der Weg steht in einem Gespräch, das die Sequenz startet.
+  const dialogs = { weg: talk(1.4, go(2, "mutter")) }, started = [{ type: "startDialog", dialog: "weg" }];
+  assert.deepEqual(ends(2, started, "mutter", { dialogs }), []);
+  only(ends(3, started, "mutter", { dialogs }), ...jump);
+});
+
+test("FA-E-49: scene.end-jump, wenn die Figur nach ihrem Weg einen anderen Platz bekommt", () => {
+  const places = [{ x: 400, y: 300, visibleIf: { flag: "platz.zwei" } }, { x: 600, y: 300 }], go = { type: "walkTo", character: "mutter", x: 500, y: 300 };
+  const ends = (x: number, steps: object[]) => check({ ...gruss({ plays: [walks([[1, 1.5], [x, 1.5]])] }), steps: [...steps, wait(6000)], others: { places } });
+  assert.deepEqual(ends(2, [go, flag("platz.zwei")]), []);
+  only(ends(2.5, [go, flag("platz.zwei")]), "scene.end-jump", "scenes.gruss.plays[0].points", /das sind 0\.50 m neben/);
+  assert.deepEqual(ends(2.5, [flag("platz.zwei"), go]), [], "Der Weg kommt nach dem Wechsel");
+  only(ends(2, [flag("platz.zwei"), go]), "scene.end-jump", "scenes.gruss.plays[0].points");
+  assert.deepEqual(ends(2.5, [go, flag("etwas.anderes")]), []);
 });
 
 test("FA-E-41: scene.end-jump, wenn eine Tür am Ende offen steht und man es sieht", () => {
@@ -246,7 +300,7 @@ test("FA-E-41: „hands“ nennt eine Hand, beide oder ein Paar, und ohne „to�
 
 test("FA-E-41: Abläufe kennen Zweige, Auswahl und Kreise, überholte Einstellungen entfallen", () => {
   const content = { rooms: new Map(), dialogs: new Map([["kreis", { start: "a", nodes: { a: { lines: [{ speaker: "m", text: "x" }], options: [{ id: "o", text: "o", next: "a" }] } } }]]), cutscenes: new Map([["s", { steps: [{ type: "if", cond: { flag: "f" }, then: [wait(1000)], else: [wait(3000), { type: "walkTo", x: 1, y: 1 }] }, flag("g")] }]]), characters: new Map() } as unknown as ContentIndex;
-  assert.deepEqual(flowsOf(content, "cutscene", "s").map((f) => [f.t, f.open, f.events.length]), [[1, false, 1], [3, true, 1]]);
+  assert.deepEqual(flowsOf(content, "cutscene", "s").map((f) => [f.t, f.open, f.events.length]), [[1, false, 1], [3, true, 2]]);
   assert.deepEqual(flowsOf(content, "dialog", "kreis").map((f) => [f.loops, f.open]), [[true, true]]);
   assert.deepEqual(liveShots([0, 5, 3, undefined]), [{ i: 0, start: 0 }, { i: 2, start: 3 }]);
 });

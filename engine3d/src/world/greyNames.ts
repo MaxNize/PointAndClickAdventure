@@ -1,0 +1,12 @@
+/** Schrift auf Graukästen ohne Hotspot. Die ID eines Assets ist für den Code, im Bild steht ein deutscher Name. */
+const NAMES: Record<string, string> = {
+  "bibliothek-leiter": "Leiter", "buecher-boden": "Bücher", fensterlicht: "Licht vom Fenster", gefaehrt: "Gefährt", "lehrsaal-fenster": "Fenster", mitschueler: "Mitschüler", "professor-regal": "Regal",
+  "professor-sessel": "Sessel", "professor-globus": "Globus", "professor-kiste": "Kiste", "professor-teppich": "Teppich", "r03-kesselinhalt": "Kesselinhalt", "r03-topf": "Topf", "bibliothek-regal": "Regal",
+  "saeule-blei": "Säule", "saeule-gold": "Säule", vorfuehrtisch: "Vorführtisch", "bank-links": "Bank", "bank-rechts": "Bank", "fenster-hoch": "Fenster",
+};
+
+/** Name zur ID, die Nummer am Ende zählt nicht mit. Ein Asset ohne Eintrag heißt wie sein Wort, groß geschrieben. */
+export function greyName(id: string): string {
+  const kind = id.replace(/-\d+$/, "");
+  return NAMES[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1).replaceAll("-", " ");
+}

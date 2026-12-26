@@ -185,12 +185,12 @@ Lampen, Plätze und was ein neues Backen nötig macht: [Vertrag für Licht](../v
 
 Alles zusammen, auch Typen und Lint, prüft `make ci` im Wurzelordner. Das sieht nur ein Mensch:
 
-- Verdeckt ein Möbel ein Ziel oder die Spielfigur? Läuft sie durch etwas hindurch? Geh durch jede Tür in beide Richtungen.
+- Verdeckt ein Möbel ein Ziel oder die Spielfigur? Läuft sie durch etwas hindurch? Geh durch jede Tür in beide Richtungen. Zeigt eine Richtung nur Wand: [`how` an der Tür](../vertrag/raum.md#türen).
 - Dreh den Blick mit `Q` und `E` bis zum Anschlag: Sieht man Lücken in der Hülle? Passt das Bild zur Vorlage von Creative? Erkennt man auch in dunklen Ecken noch etwas?
 
 ## 11. Im Hauptspiel
 
-Dort brauchst du eine Story, sonst entsteht kein Code ([Regeln](../../../AGENTS.md)). Die Dateien liegen unter `hauptspiel/content/` und `hauptspiel/world3d/`, Schritt 1 entfällt.
+Dort brauchst du eine Story, sonst entsteht kein Code ([Regeln](../../../AGENTS.md)). Die Dateien liegen unter `hauptspiel/content/` und `hauptspiel/world3d/`, Schritt 1 entfällt. Soll ein späteres Kapitel einen fertigen Raum mitbenutzen, bau ihn nicht nach, sondern ergänze ihn als [Schicht](../vertrag/schicht.md).
 
 - Der **Nachbarraum** bekommt dieselbe Tür in `base.json`, einen Hotspot mit Ausgang, einen `spawn` und in seiner Hülle eine Öffnung. Danach sein Licht neu backen.
 - `hauptspiel/content/walkthrough.json` führt durch den neuen Raum. Ins Git gehören Quellen und `assets-out/licht/<raum>.*`, nie die GLB.

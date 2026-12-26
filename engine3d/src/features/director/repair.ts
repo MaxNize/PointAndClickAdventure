@@ -1,6 +1,7 @@
 // Reparatur der Siegelpresse: Die Kamera folgt der Kraft vom eingesetzten Zahnrad über Abtrieb, Welle und Spindel bis zum
 // Stempel, der gerade prägt. Was sich bewegt, steht in world3d/werkstatt/presse.json, Text und Dauer bestimmt der Kern.
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { calmMotion } from "../../app/motion.ts";
 import type { WorldContext } from "../../world/context.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
 import type { Claim, Desk, Shot } from "./desk.ts";
@@ -35,7 +36,7 @@ export function createRepair({ host, stage }: WorldContext, desk: Desk) {
   let claim: Claim | undefined, t = 0, calm = false;
   const off = events.on("flagChanged", ({ flag, on }) => {
     if (flag !== FLAG || !on || stage.active.id !== ROOM) return;
-    calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    calm = calmMotion();
     t = 0;
     claim?.release(0);
     claim = desk.claim("reparatur", 20);

@@ -8,7 +8,7 @@ import { allClips, CLAP, demoClips } from "./clips.ts";
 import { HANGS } from "./belt.ts";
 import { JOINTS, THICK } from "../kit/figur/hand.ts";
 import { plantWalk } from "../kit/import/gait.ts";
-import { bend, poser } from "./pose.ts";
+import { bend, poser } from "../kit/import/pose.ts";
 import { readSource, type SourcePart } from "./source.ts";
 
 type Points = Pick<SourcePart, "position" | "normal" | "joint" | "weight">;

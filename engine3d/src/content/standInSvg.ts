@@ -54,6 +54,9 @@ function standIns(file: string, files: ContentFiles, has: (name: string) => bool
   }
 }
 
+/** Hat das Spiel einen gezeichneten Raum? `files` wie gelesen, vor `withStandIns`. Danach hätte jeder Raum eine Zeichnung. */
+export const hasDrawings = (files: ContentFiles): boolean => Object.keys(files).some((file) => classifyPath(file).kind === "roomSvg");
+
 /** Der Inhalt mit Ersatz für jede fehlende Zeichnung. `files` bleibt, wie es ist. */
 export function withStandIns(files: ContentFiles): ContentFiles {
   const out: ContentFiles = { ...files };

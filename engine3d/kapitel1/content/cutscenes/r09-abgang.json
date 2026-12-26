@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-abgang",
+  "steps": [
+    { "type": "wait", "ms": 7000 },
+    { "type": "setFlag", "flag": "k1.r09.geloest" },
+    { "type": "walkTo", "x": 2060, "y": 460 },
+    { "type": "face", "facing": "right" },
+    { "type": "wait", "ms": 500 }
+  ]
+}

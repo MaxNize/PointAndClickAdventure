@@ -1,6 +1,6 @@
 # Flüssigkeit im Glas
 
-Die Oberfläche neigt sich, wenn sich das Gefäß bewegt, und schwingt nach. Im Spiel gilt das für Vitas Trank, als Spielfigur und als Gast. Nur im Clip `kolben` bleibt die Handanimation der Vorlage. Räume bekommen Flüssigkeiten über Daten: Im Prüfungssaal schwappen Klärwasser und Bindeleim, wenn Vita sich davon nimmt (`world3d/pruefungssaal/effekte.json`, das Verrücken der Flasche in `pruefungstisch.json`).
+Die Oberfläche neigt sich, wenn sich das Gefäß bewegt, und schwingt nach. Im Spiel gilt das für Vitas Trank, als Spielfigur und als Gast. Nur im Clip `kolben` bleibt die Handanimation der Vorlage. Räume bekommen Flüssigkeiten über Daten: Im Prüfungssaal füllen sich die Flaschen für Klärwasser und Bindeleim, sobald Vita sie hergestellt hat (`world3d/pruefungssaal/effekte.json`, das Verrücken der Flasche in `pruefungstisch.json`).
 
 | Datei | Aufgabe |
 |---|---|
@@ -45,5 +45,7 @@ Im Code genügt `createLiquid` **vor** `stage.prepare`: Es merkt das Netz vor (`
 - Im Spiel: `index.html?room=foyer&fluessigkeit=alt` zeigt Figuren wie in den Clips, zum Vergleichen und Messen.
 
 Bilder zu festen Zeiten: `npm run shot -- --scene viewer --query "scene=fluessigkeit&gefaess=vita" --view nah-1,nah-2 --time 2.2`.
+
+**Leeres Gefäß:** `"fill": 0` zeigt nichts, das Programm ist trotzdem übersetzt. Beim Einschenken ohne Ruck helfen drei Antriebe `liquid` mit demselben `when`: `fill` ohne `forMs`, dazu `mix` und `stir` mit `forMs`. Dann steigt der Spiegel, der Inhalt ist erst trüb und klärt sich. `glow` in `szenen.json` läuft länger als `fill`, so beginnt das Leuchten danach. Bei jedem Gefäß mit Flüssigkeit zeichnet das Glas seine Innenseite zuerst und seinen Boden gar nicht (`src/world/glassOrder.ts`), sonst liegt unten ein heller Keil.
 
 **Grenze:** Das Pendel kennt nur den Ort des Gefäßes, nicht seine Drehung. Wer ein Glas auf der Stelle aus dem Handgelenk schwenkt, wie Vita im Clip `kolben`, bekommt eine ruhige Oberfläche. Dafür gibt es `keepClips`.

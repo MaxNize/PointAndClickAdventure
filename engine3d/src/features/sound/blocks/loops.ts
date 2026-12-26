@@ -28,6 +28,12 @@ export function drop(rate: number, hz: number, decay: number): Float32Array {
 }
 export const crackle = (t: Take) => (rng: Rng) => puff(t.rate, rng, 0.02, [1200, between(rng, 4000, 11000)], 0.0003, between(rng, 0.001, 0.004));
 
+/** Offenes Feuer. Jeder Name knackt für sich, weil er der Startwert ist: Mehrere Feuer in einem Raum brauchen je einen eigenen Baustein. */
+export const fire = (about: string, seconds: number) => loop(about, seconds, 0.05, (t, out) => {
+  bed(t, out, [80, 420], 1, 5, 0.5); bed(t, out, [500, 1600], 0.25, 9, 0.7);
+  scatter(t, out, 70, crackle(t), [0.3, 1.6]);
+});
+
 export const LOOPS: BlockSet = {
   "raumton-werkstatt": loop("Ruhige Werkstatt am Abend: Wind am Fenster, Holz arbeitet", 16, 0.02, (t, out) => {
     bed(t, out, [60, 260], 1, 1, 0.5);
@@ -53,10 +59,7 @@ export const LOOPS: BlockSet = {
     scatter(t, out, 150, (rng) => drop(t.rate, between(rng, 70, 210), between(rng, 0.02, 0.05)), [0.15, 0.6]);
     scatter(t, out, 5, (rng) => metal(t.rate, rng, between(rng, 380, 620), 0.06), [0.03, 0.07]);
   }),
-  "feuer": loop("Offene Glut: Fauchen und Knacken", 8, 0.05, (t, out) => {
-    bed(t, out, [80, 420], 1, 5, 0.5); bed(t, out, [500, 1600], 0.25, 9, 0.7);
-    scatter(t, out, 70, crackle(t), [0.3, 1.6]);
-  }),
+  "feuer": fire("Offene Glut: Fauchen und Knacken", 8),
   "knistern": loop("Leises Knistern wie Funkenpulver oder Kerzen", 9, 0.012, (t, out) => scatter(t, out, 90, crackle(t), [0.1, 1])),
   "dampf": loop("Dampf aus drei Ventilen im Wechsel, Stöße alle 1,8 Sekunden", 7.2, 0.035, (t, out) => {
     for (let i = 0; i < 4; i++) for (const [delay, band, gain] of [[0, [1400, 6500], 0.8], [0.4, [2200, 9000], 0.55], [0.8, [900, 4200], 0.7]] as const)

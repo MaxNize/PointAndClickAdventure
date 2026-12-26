@@ -6,6 +6,7 @@ import { CustomBlending, OneFactor, OneMinusSrcAlphaFactor, Vector2, Vector3, ty
 import { cameraProjectionMatrix, depth, faceDirection, Fn, If, luminance, mix, modelViewMatrix, mrt, normalGeometry, normalView, normalViewGeometry, output, positionGeometry, positionView, positionViewDirection, screenSize, screenUV, smoothstep, step, uniform, vec3, vec4, velocity } from "three/tsl";
 import { behind, depthBehind, read } from "./behind.ts";
 import { bendOf, middleOf } from "./bend.ts";
+import { bulge, depthAt } from "./depthAt.ts";
 import type { RoomMaterial } from "./roomMaterial.ts";
 import type { F, V2, V3, V4 } from "./surface.ts";
 import { refraction } from "./switches.ts";
@@ -21,15 +22,22 @@ const middle = uniform(new Vector3()).onObjectUpdate(({ object }: { object: Obje
 /** 1 auf der Außenwand, die zum Betrachter zeigt. Nur sie bricht, sonst überschriebe die Rückwand eines hohlen Glases die vordere. */
 const outside = step(0, normalGeometry.dot(positionGeometry.sub(middle))).mul(step(0, faceDirection)) as F;
 
-/** Verschiebung auf dem Schirm, 0 bis 1 über das Bild. Zur Mitte des Glases hin, wie bei jeder nach außen gewölbten Fläche. */
-function shift(): V2 {
+/** Wie weit die Brechung den Blick verschiebt, in Metern quer zum Blick. */
+function aside(): V2 {
   const side = normalView.xy as V2, edge = side.dot(side) as F;
   // Linse: vom Abstand zur Mitte, nicht von der Normalen, sonst verschöbe schon schräges Halten das ganze Bild
-  const metres = side.mul(edge).mul(bend.x).add(positionView.sub(modelViewMatrix.mul(vec4(middle, 1)).xyz).xy.mul(bend.y)) as V2;
+  return side.mul(edge).mul(bend.x).add(positionView.sub(modelViewMatrix.mul(vec4(middle, 1)).xyz).xy.mul(bend.y)) as V2;
+}
+/** Dasselbe auf dem Schirm, 0 bis 1 über das Bild. Zur Mitte des Glases hin, wie bei jeder nach außen gewölbten Fläche. */
+function shift(metres: V2): V2 {
   // Größe eines Meters auf dem Schirm, aus der Projektion. Auf dem Schirm zeigt y nach unten.
   const size = cameraProjectionMatrix.mul(vec4(1, -1, 0, 0)) as V4;
   return metres.mul(size.xy).mul(0.5).div(positionView.z.negate().max(0.05)).negate() as V2;
 }
+
+/** Tiefe der Glaswand dort, wohin der Blick verschoben wird. Ein rundes Glas wölbt sich zur Mitte hin dem Betrachter entgegen: Mit der Tiefe
+ * am Rand verglichen, läge schon der Inhalt „vor dem Glas“. Dann brach der Rand den Trank nicht, und seine Oberfläche hatte dort eine Stufe. */
+const wallDepth = (metres: V2): F => depthAt(positionView.add(vec3(metres.negate(), bulge(normalView.xy.dot(normalView.xy).min(1) as F, bend.x as F))) as V3) as unknown as F;
 
 // Feine Ränder ferner Gläser. Das Licht aus dem Fenster steht hinter ihnen und trifft nur den äußersten Rand, aus der Standardansicht
 // ein Fünftel eines Bildpunkts. Ob ein Bildpunkt ihn trifft, war Zufall: Der Rand war gestrichelt und gleißte. Hier bleibt er mindestens
@@ -67,10 +75,10 @@ export function refract(m: RoomMaterial, { clear, film, dust }: GlassLook, /** G
   const result = Fn(() => {
     const lit = shown.toVar() as unknown as V3, out = vec4(lit.mul(output.a), output.a).toVar();
     If(refraction.greaterThan(0), () => {
-      const by = shift().toVar(), pixels = by.mul(screenSize).length().toVar(), at = screenUV.add(by).clamp(0.001, 0.999).toVar() as unknown as V2;
+      const metres = aside().toVar() as unknown as V2, by = shift(metres).toVar(), pixels = by.mul(screenSize).length().toVar(), at = screenUV.add(by).clamp(0.001, 0.999).toVar() as unknown as V2;
       // Was dort vor dem Glas steht (Figur, Hand), gehört nicht hinein. Ein Bildpunkt weiter wird mitgeprüft, sonst färbt sein Rand ab.
       const next = by.div(pixels.max(1e-3)).mul(1.5) as unknown as V2, nearest = read(depthBehind, at).r.min(read(depthBehind, at.add(next) as V2).r);
-      const share = smoothstep(0.75, 2, pixels).mul(step(depth as unknown as F, nearest)).mul(outside).toVar();
+      const wall = rim ? wallDepth(metres) : depth as unknown as F, share = smoothstep(0.75, 2, pixels).mul(step(wall, nearest)).mul(outside).toVar();
       // Am Rand sieht man durch mehr Glas und spiegelt mehr
       const graze = normalView.dot(positionViewDirection).clamp(0, 1).oneMinus().pow(4) as F, through = clear.mul(mix(vec3(1), clear.mul(RIM), graze)).mul(film.oneMinus()).toVar() as unknown as V3;
       const bent = read(behind, at).rgb.mul(through) as V3, veil = luminance(through).oneMinus() as F;

@@ -104,7 +104,15 @@ test("FA-E-40: Überspringen gilt auch mitten in einer Blende, ohne dass es hell
   }
 });
 
-test("FA-E-40: „Bewegung verringern“ zeigt stehende Bilder und endet nach rund 24 s", () => {
+test("FA-E-40: „Bewegung verringern“ zeigt zuerst das ganze Zitat mit seiner Quelle, lange genug zum Lesen", () => {
+  const [at, sec] = RIDE.stills[0]!, { verses, source, line } = cardAt(marks, at), whole = cardAt(marks, marks.source + 1.5);
+  assert.deepEqual([...verses, line], Array(verses.length + 1).fill(1));
+  assert.equal(source, whole.source);
+  assert.ok(source > 0.8 && valueAt(RIDE.open, at) === 0, "noch Nacht unter dem Zitat");
+  assert.ok(sec >= marks.quoteOut - marks.verses[0]!, "mindestens so lange wie in der Fahrt");
+});
+
+test("FA-E-40: „Bewegung verringern“ zeigt stehende Bilder und endet nach rund 27 s", () => {
   const { run, pass, begin } = play(true), seen = new Set<number>();
   begin();
   let sec = 0;

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-beginn",
+  "steps": [
+    { "type": "clearFlag", "flag": "pruefung.bestanden" },
+    { "type": "clearFlag", "flag": "splitter.gereicht" },
+    { "type": "clearFlag", "flag": "splitter.aufnahmepruefung" },
+    { "type": "setFlag", "flag": "k1.r05.begonnen" },
+    { "type": "wait", "ms": 3200 },
+    { "type": "say", "text": "Im Herbst stand ich hier allein. Jetzt rechnet neben mir jemand." },
+    { "type": "wait", "ms": 600 },
+    {
+      "type": "say",
+      "text": "Sieben mal acht. Sieben mal acht. Vita, kommt sieben mal acht dran?",
+      "speaker": "honor-plumbum-mitschueler"
+    },
+    { "type": "say", "text": "Es ist Alchemie, Honor." },
+    { "type": "say", "text": "Das sagen sie vorher immer.", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Semesterprüfung. Zwei Aufgaben liegen aus. Jeder nimmt …", "speaker": "statist-pruefer" },
+    { "type": "say", "text": "Ich weiß es! … Was war die Frage?", "speaker": "gloria-vitrum-ehrgeiziger-mitschueler" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Jeder nimmt eine. Bücher sind erlaubt, Freunde nicht.", "speaker": "statist-pruefer" },
+    { "type": "say", "text": "Die schwere sehen sich die Herren von der Regierung an.", "speaker": "statist-pruefer" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Am Fenster steht jemand und schreibt. Noch hat keiner etwas gemacht. Er riecht nach Siegelwachs." },
+    { "type": "wait", "ms": 500 }
+  ]
+}

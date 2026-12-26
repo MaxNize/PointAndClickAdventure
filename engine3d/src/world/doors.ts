@@ -4,7 +4,7 @@ import { Vector3 } from "three";
 import type { Point } from "@engine/core/schema/index.ts";
 import { DEFAULT_OUTLINE } from "./roomShape.ts";
 import { assetPose, createRoomFrame } from "./roomFrame.ts";
-import type { Room3D } from "./schema.ts";
+import type { DoorDef, Room3D } from "./schema.ts";
 
 /** Öffnung und Wandstärke in Metern, für jede Tür gleich (grundriss.md, „Türen“) */
 export const DOOR_SIZE = { width: 1.1, height: 2.35, wall: 0.4 } as const;
@@ -44,6 +44,12 @@ export function doorBetween(worlds: Worlds, a: string, b: string): Door | undefi
   const inFront = createRoomFrame(first.frame).toWorld(center(first), 0).sub(position).dot(into) < 0;
   const front = inFront ? first : second, own = Object.values(front.doors).find((d) => d.asset === entry.asset)!;
   return { asset: entry.asset, front: front.id, back: inFront ? b : a, position, into, leaf: own.leaf, open: own.open ?? false, side: own.side ?? 0 };
+}
+
+/** Der Eintrag der gemeinsamen Tür in dem Raum, aus dem es hinausgeht. `how` gilt nur für diese Richtung. */
+export function doorFrom(worlds: Worlds, from: string, to: string): DoorDef | undefined {
+  const door = doorBetween(worlds, from, to);
+  return door && Object.values(worlds.get(from)!.doors).find((d) => d.asset === door.asset);
 }
 
 /** Dürfen diese Räume zusammen gezeichnet werden? Säle überlappen sich in der Welt, nur Nachbarn an einer Tür passen zusammen. */

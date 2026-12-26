@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-tuer",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "creare-creta-professor-alchemie-techniken",
+          "text": "Ah, Besuch! Die Tür ist kaputt. Also, der Schlüssel. Also, ich war’s."
+        },
+        { "speaker": "player", "text": "Professor Creta? Die Vorlesung hat angefangen." },
+        {
+          "speaker": "creare-creta-professor-alchemie-techniken",
+          "text": "Ohne mich? Sie ist zugefallen, da ist er zersprungen. Fünf Stücke, quer durchs Zimmer. Kann man kleben."
+        }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k1.r01.begonnen" }]
+    }
+  }
+}

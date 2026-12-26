@@ -1,5 +1,6 @@
 // content/characters/<figur-id>/character.json und animations.json (Asset-Vertrag: Figur).
 import { z } from "zod";
+import { condition } from "./condition.ts";
 import { color, id, keyframe, point, positive, schemaVersion, text } from "./common.ts";
 
 const pivotsOfView = z.record(id, point);
@@ -8,6 +9,8 @@ export const character = z.strictObject({
   schemaVersion,
   id,
   name: text,
+  /** So heißt sie, bis `until` gilt, z. B. bis sie sich vorstellt (FA-E-48). */
+  unknown: z.strictObject({ name: text, until: condition }).optional(),
   height: positive,
   speed: positive,
   textColor: color,

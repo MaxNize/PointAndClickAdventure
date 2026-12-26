@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "zinnkopf",
-  "name": "Kopf der Zinnfigur",
+  "name": "Zinnkopf",
   "description": "Ein kleiner Kopf aus Zinn.",
   "type": "quest",
   "maxCount": 1

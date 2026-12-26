@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "feuer-1": {
+      "effect": "flame",
+      "node": "emit:feuer-1",
+      "rate": 0.6
+    },
+    "feuer-2": {
+      "effect": "flame",
+      "node": "emit:feuer-2",
+      "rate": 0.6
+    },
+    "feuer-3": {
+      "effect": "flame",
+      "node": "emit:feuer-3",
+      "rate": 0.6
+    },
+    "feuer-4": {
+      "effect": "flame",
+      "node": "emit:feuer-4",
+      "rate": 0.6
+    },
+    "funken-1": {
+      "effect": "embers",
+      "node": "emit:funken-1",
+      "rate": 5
+    },
+    "funken-2": {
+      "effect": "embers",
+      "node": "emit:funken-2",
+      "rate": 5
+    },
+    "funken-3": {
+      "effect": "embers",
+      "node": "emit:funken-3",
+      "rate": 5
+    },
+    "atem-fides": {
+      "effect": "breath",
+      "node": "emit:atem-fides",
+      "rate": 0.36
+    },
+    "atem-audacia": {
+      "effect": "breath",
+      "node": "emit:atem-audacia",
+      "rate": 0.4
+    },
+    "atem-regina": {
+      "effect": "breath",
+      "node": "emit:atem-regina",
+      "rate": 0.38
+    },
+    "atem-honor": {
+      "effect": "breath",
+      "node": "emit:atem-honor",
+      "rate": 0.43
+    },
+    "atem-gutta": {
+      "effect": "breath",
+      "node": "emit:atem-gutta",
+      "rate": 0.32
+    },
+    "feuer-5": {
+      "effect": "flame",
+      "node": "emit:feuer-5",
+      "rate": 0.6
+    },
+    "feuer-6": {
+      "effect": "flame",
+      "node": "emit:feuer-6",
+      "rate": 0.6
+    },
+    "fackel": {
+      "effect": "flame",
+      "node": "emit:fackel",
+      "rate": 0.22
+    },
+    "atem-kind-1": {
+      "effect": "breath",
+      "node": "emit:atem-kind-1",
+      "rate": 0.44
+    },
+    "atem-kind-2": {
+      "effect": "breath",
+      "node": "emit:atem-kind-2",
+      "rate": 0.47
+    }
+  },
+  "signals": {
+    "atem-1": {
+      "when": {
+        "flag": "gebet.atem-1"
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "atem-honor"
+        }
+      ]
+    },
+    "atem-2": {
+      "when": {
+        "flag": "gebet.atem-2"
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "atem-fides"
+        }
+      ]
+    },
+    "atem-3": {
+      "when": {
+        "flag": "gebet.atem-3"
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "atem-audacia"
+        }
+      ]
+    },
+    "atem-4": {
+      "when": {
+        "flag": "gebet.atem-4"
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "atem-regina"
+        },
+        {
+          "do": "emit",
+          "emitter": "atem-gutta"
+        }
+      ]
+    },
+    "atem-kinder": {
+      "when": {
+        "all": [
+          {
+            "flag": "gebet.atem-2"
+          },
+          {
+            "not": {
+              "flag": "gebet.gesprochen"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "atem-kind-1"
+        },
+        {
+          "do": "emit",
+          "emitter": "atem-kind-2"
+        }
+      ]
+    }
+  }
+}

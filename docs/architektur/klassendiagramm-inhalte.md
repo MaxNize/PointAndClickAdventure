@@ -88,8 +88,8 @@ classDiagram
         <<Zod>>
         id: id
         name: string
-        height: number
-        speed: number
+        unknown: Ersatzname bis until
+        height, speed: number
         textColor: string
         pivots
     }
@@ -120,7 +120,7 @@ classDiagram
         id: id
         name: string
         description: string
-        type: ItemType
+        type: alchemie, quest oder splitter
         maxCount: number
         combine
     }
@@ -132,7 +132,6 @@ classDiagram
     class DialogNode {
         <<Zod>>
         lines
-        options
     }
     class Cutscene {
         <<Zod>>
@@ -175,6 +174,7 @@ classDiagram
 
     Dialog *-- "*" DialogNode : nodes
     DialogNode *-- "*" Effect : effects
+    DialogNode --> Condition : options mit if und lockedIf
     Cutscene *-- "1..*" Effect : steps
     Hotspot *-- "*" Effect : verbs
     Hotspot --> Condition : visibleIf
@@ -182,7 +182,7 @@ classDiagram
     Effect <|-- IfEffect
     IfEffect *-- "*" Effect : then, else
     IfEffect --> Condition : cond
-    Condition *-- "*" Condition : not, all, any
+    Condition *-- "*" Condition : not, all, any, atLeast
 
     Game ..> RoomEntry : startRoom per ID
     Game ..> CharacterEntry : player per ID

@@ -1,0 +1,18 @@
+/* Maße und Teile, die auch eine Seite ohne das Thema des Spiels braucht (ui/loss/standalone.tsx). Keine Farbe des Grundtons und
+   nichts an `html` und `body`: Die Seite behält ihr Aussehen. */
+:root {
+  --area-x: 0px; --area-y: 0px; --area-w: 100vw; --area-h: 100vh;
+  --vw: calc(var(--area-w) / 100); --vh: calc(var(--area-h) / 100);
+  --u: min(var(--area-w) / 1920, var(--area-h) / 1080);
+  --serif: Georgia, "Times New Roman", serif;
+  --rust: #7c2f22;
+  --hair: max(1px, calc(var(--u) * 1.5));
+  --screw-inset: calc(var(--u) * 13);
+  --screw: radial-gradient(circle closest-side, #ffe2a0 0 10%, #c99550 40%, #7a4a24 74%, #2b1510 80% 92%, transparent);
+  --screws: var(--screw) var(--screw-inset) var(--screw-inset) / calc(var(--u) * 13) calc(var(--u) * 13) no-repeat, var(--screw) calc(100% - var(--screw-inset)) var(--screw-inset) / calc(var(--u) * 13) calc(var(--u) * 13) no-repeat,
+    var(--screw) var(--screw-inset) calc(100% - var(--screw-inset)) / calc(var(--u) * 13) calc(var(--u) * 13) no-repeat, var(--screw) calc(100% - var(--screw-inset)) calc(100% - var(--screw-inset)) / calc(var(--u) * 13) calc(var(--u) * 13) no-repeat;
+  --drop: 0 calc(var(--u) * 10) calc(var(--u) * 24) rgb(8 3 3 / 0.55);
+}
+
+@keyframes ui-rise { from { opacity: 0; transform: translateY(calc(var(--u) * 12)); } }
+@keyframes ui-fade { from { opacity: 0; } }

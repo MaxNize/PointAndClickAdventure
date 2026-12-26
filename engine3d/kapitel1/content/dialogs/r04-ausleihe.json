@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-ausleihe",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Das Geschichtsbuch? Schlag mal Seite zwölf auf. Siehst du den Fleck?"
+        },
+        { "speaker": "player", "text": "Was ist das?" },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Suppe. Der Schüler ist durchgefallen, zweimal, und dann ist er hier Professor geworden."
+        }
+      ],
+      "options": [
+        { "id": "wer", "text": "Welcher Professor?", "next": "wer" },
+        { "id": "geholfen", "text": "Dann hat ihm das Buch ja geholfen.", "next": "geholfen" }
+      ]
+    },
+    "wer": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Das wäre ein Geheimnis und keine Geschichte. Achte einfach darauf, wer seine Suppe weit weg vom Tisch isst."
+        }
+      ],
+      "options": [{ "id": "weiter", "text": "Darf ich es mitnehmen?", "next": "weiter" }]
+    },
+    "geholfen": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Es hat ihm die Suppe gehalten. Manchmal ist das schon genug."
+        }
+      ],
+      "options": [{ "id": "weiter", "text": "Darf ich es mitnehmen?", "next": "weiter" }]
+    },
+    "weiter": {
+      "lines": [
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Vierte Woche, Seite zwölf. Ich trage es ein." },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Behalte es bis zum Abschluss. Und wenn du auch kleckerst, dann bitte auf eine Seite, zu der mir noch etwas fehlt."
+        }
+      ],
+      "effects": [{ "type": "removeItem", "item": "leihzettel" }, { "type": "setFlag", "flag": "k1.r04.fertig" }],
+      "options": [{ "id": "ende", "text": "Versprochen.", "end": true }]
+    }
+  }
+}

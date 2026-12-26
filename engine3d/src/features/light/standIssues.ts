@@ -1,7 +1,7 @@
 // Prüft die Vertragsregel „eine Sonne, genau ein Stand an“ (docs/vertrag/licht.md) über alle Spielstände, die in den Bedingungen
 // ihrer Schaltungen vorkommen. Bei zwei Ständen zugleich stünde die Sonne irgendwo dazwischen, ohne Stand bliebe der Raum dunkel.
 import type { Condition, Room } from "@engine/core/schema/index.ts";
-import { evalCondition, initialState, type WorldState } from "@engine/core/state/conditions.ts";
+import { evalCondition, initialState, subConditions, type WorldState } from "@engine/core/state/conditions.ts";
 import type { Issue } from "../../world/issues.ts";
 import type { ComposedRoom } from "../../world/room3d.ts";
 import { allDrives } from "../../world/roomChecks.ts";
@@ -15,8 +15,7 @@ const DARK = 0.01;
 function leaves(cond: Condition): string[] {
   if ("flag" in cond) return [`flag:${cond.flag}`];
   if ("hasItem" in cond) return [`item:${cond.hasItem}`];
-  if ("not" in cond) return leaves(cond.not);
-  return ("all" in cond ? cond.all : cond.any).flatMap(leaves);
+  return subConditions(cond).flatMap(leaves);
 }
 
 function* states(names: readonly string[]): Generator<{ state: WorldState; text: string }> {

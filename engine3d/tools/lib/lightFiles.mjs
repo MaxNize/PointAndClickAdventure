@@ -11,8 +11,8 @@ export function isPointer(file) {
   return start.toString() === POINTER;
 }
 
-/** Räume, die beides haben: eigene Lichtwerte im Spiel (`world`) und gebackenes Licht (`npm run licht`). */
-export const litRoomsOf = (root, world, rooms) => rooms.filter((r) => fs.existsSync(path.resolve(root, world, r, "lights.json")) && fs.existsSync(path.join(root, "assets-out/licht", `${r}.json`)));
+/** Räume, die beides haben: Lichtwerte im Spiel (`worlds`, bei einer Schicht auch der Ordner des Grundspiels) und gebackenes Licht (`npm run licht`). */
+export const litRoomsOf = (root, worlds, rooms) => rooms.filter((r) => worlds.some((world) => fs.existsSync(path.resolve(root, world, r, "lights.json"))) && fs.existsSync(path.join(root, "assets-out/licht", `${r}.json`)));
 
 /** @param {readonly string[]} asked Pfade aller Anfragen der Seite @param {readonly string[]} lit Räume mit Licht @returns {{ files: string[], faults: string[] }} */
 export function checkLight(asked, lit) {

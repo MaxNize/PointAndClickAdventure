@@ -34,3 +34,14 @@
   background: #5a3a2c;
   outline: none;
 }
+
+/* Gesperrte Antwort (FA-E-46): lesbar, aber matt, und ohne Hervorhebung unter dem Zeiger. Der Fokus bleibt zu sehen. */
+.dialog-choices button[data-locked] {
+  background: none;
+  color: #a8957d;
+  cursor: not-allowed;
+}
+
+.dialog-choices button[data-locked]:focus-visible {
+  outline: 1px dashed #a8957d;
+}

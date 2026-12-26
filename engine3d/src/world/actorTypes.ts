@@ -43,6 +43,8 @@ export type Entry = ActorView & {
   /** Zusatzdrehung des Körpers zum Ziel einer Aktion, höchstens 50° */
   turnTo(v?: Vector3): void;
   reach?(v: Vector3): void;
+  /** Zieht um, wenn nach dem Spielstand ein anderer ihrer Plätze gilt (seat.ts). Weich, wenn er nah liegt, außer mit `snap`. */
+  reseat?(snap: boolean): void;
   /** Clips dieses Raums nach dem Spielstand neu wählen */
   dress?(): void;
   /** Stufe der Bekanntschaft nach dem Spielstand. Der Wandel läuft nur, wenn man die Figur sieht. */

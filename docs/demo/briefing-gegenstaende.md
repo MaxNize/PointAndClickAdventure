@@ -13,6 +13,7 @@ Teil des [Asset-Briefings der Demo](briefing-uebersicht.md). Regeln und Fehlerco
 | `zahnrad` | Quest, bis 3 | `icon.svg` | – | kommt aus dem Spender |
 | `zahnrad-geoelt` | Quest, 1 | `icon.svg` | – | entsteht aus Zahnrad und Ölkanne, repariert die Presse |
 | `funkenpulver` | Alchemie | `icon.svg` | – | aus dem Fass, macht das Finale zum großen Feuerwerk |
+| `splitter` | Splitter, bis 2 | `icon.svg` | – | liegt am Kessel im Maschinenraum, steht in einem eigenen Feld statt im Inventar |
 
 - **Im Raum** zeichnet die Engine `world.svg` am Fußpunkt der Platzierung und verkleinert sie mit der Tiefe. 1 Einheit der viewBox ist 1 Raumeinheit bei Skalierung 1.
 - **Im Inventar** zeigt sie `icon.svg` in einem Feld mit Grund `#3b2620`, etwa 60 bis 90 Pixel groß. Die Anzahl ab 2 steht unten rechts im Feld.

@@ -130,6 +130,8 @@ kit.pivot("rad-klein", [pair.at[0], 1 + pair.at[1], 0],
 
 **Tischlerarbeit:** `kit/joinery.ts` baut Möbel aus einem Grundriss (`Plan`, wahlweise mit schrägen Ecken): `moulding` zieht ein Profil auf Gehrung ringsum, die Faser läuft je Seite mit, `panel` ist eine gestemmte Füllung, `plank` ein Rahmenholz mit 18 Dreiecken, dazu `spindle`, `fluted` und die Holztönung `walnut`. `kit/showcase.ts` setzt daraus die drei Vitrinen zusammen, Bauart über `style`, Beschläge und Samtpolster (`cushion`, `sunburst`) in `kit/showcaseParts.ts`. Samt, den man flach sieht, vorher mit `shade` abdunkeln, sonst wird er rosa. Was im Kasten leuchtet, liegt unter dem Deckelrand: Durch den Deckel sieht die Standardkamera fast nichts.
 
+**Hörsaal:** Bänke, Kreide und Handschrift stehen in [hoersaal-moebel.md](hoersaal-moebel.md), das Regal in wählbarer Breite (`kit/rack.ts`) in [vorfuehrtisch-und-kessel.md](vorfuehrtisch-und-kessel.md#regal).
+
 **Erweitern:** Eine Datei in `kit/` exportiert `extend: KitExtension`, trägt ihre Typen in `KitExtensions` (`kit/types.ts`) ein und steht in der Liste `EXTENSIONS` in `kit/index.ts`.
 
 **Clips:** `clips(root, kit)` gibt `AnimationClip[]` zurück, nur auf Knoten ohne Präfix. Alles mit `:` bewegt `world3d`. Eine Spur ins Leere bricht den Bau ab.
@@ -183,6 +185,7 @@ Ein einzelnes großes Bild: `npm run sheet -- <id> --cells "schraeg@pivot:rad;zo
 
 ## Fallen
 
+- **Eine Raumhülle endet in der Wand zum Nachbarraum.** Türwände sind 40 cm dick, und auf der Türfahrt sind beide Räume zu sehen: Was weiter reicht, steht drüben als Streifen im Bild, auch in einer Nische. Das prüft `src/world/shellReach.test.ts`.
 - Blanke Kanten verlaufen über die ganze Fläche: Die Form hat keinen Randstreifen (`rim: 0`, nach `csg`, Umriss ohne Zwischenpunkte). Dann nur die Rundung bemalen, wie `cast` in `assets-src/siegelpresse/parts.ts`: Sie erkennt Kanten an der schrägen Normale und spart die Hälfte der Dreiecke.
 - „csg: … ist nicht geschlossen“: Eine Eingabe ist zusammengefasst oder offen. Einzelformen übergeben.
 - Schwarze Flecken: Die Fläche steckt in einer anderen. `channel=ao` zeigt es.

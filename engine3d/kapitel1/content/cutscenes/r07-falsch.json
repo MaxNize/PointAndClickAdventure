@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-falsch",
+  "steps": [
+    {
+      "type": "walkTo",
+      "x": 1710,
+      "y": 1000
+    },
+    {
+      "type": "face",
+      "facing": "right"
+    },
+    {
+      "type": "wait",
+      "ms": 400
+    },
+    {
+      "type": "removeItem",
+      "item": "brief-kranke-mutter"
+    },
+    {
+      "type": "setFlag",
+      "flag": "k1.r07.beim-falschen"
+    },
+    {
+      "type": "wait",
+      "ms": 1400
+    },
+    {
+      "type": "say",
+      "text": "Danke. Wirklich. Danke.",
+      "speaker": "patiens-charta-schueler-ohne-post"
+    },
+    {
+      "type": "wait",
+      "ms": 2600
+    },
+    {
+      "type": "say",
+      "text": "Da ist ein Zweig auf dem Siegel. Meine Mutter mag keine Kräuter.",
+      "speaker": "patiens-charta-schueler-ohne-post"
+    },
+    {
+      "type": "wait",
+      "ms": 900
+    },
+    {
+      "type": "say",
+      "text": "Ich warte seit Monaten auf Post. Ich dachte, bei dem hier merkt es keiner.",
+      "speaker": "patiens-charta-schueler-ohne-post"
+    },
+    {
+      "type": "clearFlag",
+      "flag": "k1.r07.beim-falschen"
+    },
+    {
+      "type": "addItem",
+      "item": "brief-kranke-mutter"
+    },
+    {
+      "type": "setFlag",
+      "flag": "k1.r07.falscher"
+    },
+    {
+      "type": "wait",
+      "ms": 600
+    },
+    {
+      "type": "say",
+      "text": "Das mit dem Warten sage ich niemandem."
+    },
+    {
+      "type": "wait",
+      "ms": 500
+    }
+  ]
+}

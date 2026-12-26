@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Neue Anforderungen stehen zuerst in `docs/voranalyse/03-anforderungen.md` (nach den [Qualitätskriterien](../blob/main/docs/vorgaben-modul.md#qualitätskriterien)). Das Issue kommt danach.
+        Neue Anforderungen stehen zuerst im Anforderungskatalog, in der passenden Datei unter `docs/voranalyse/anforderungen/` (nach den [Qualitätskriterien](../blob/main/docs/vorgaben-modul.md#qualitätskriterien)). Das Issue kommt danach.
         Setze nach dem Anlegen im Projekt: Typ, Bereich, Priorität, Aufwand. Den Sprint setzt das Planning.
   - type: input
     id: id

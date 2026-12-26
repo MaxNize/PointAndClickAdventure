@@ -35,6 +35,12 @@ test("FA-E-34: Hängt eine Sonne an mehr Angaben, als sich durchspielen lassen, 
   assert.match(many(13)[0]!.message, /13 Flags und Gegenständen, .*höchstens 12/);
 });
 
+test("FA-E-47: Eine Sonne kann an einer Mindestzahl hängen, auch hier fällt ein Doppelstand auf", () => {
+  const late: Condition = { atLeast: { count: 2, of: [EVENING, LATER, flag("wach")] } };
+  assert.deepEqual(found({ sonne: not(late), tiefer: late }), []);
+  assert.match(found({ sonne: not({ all: [EVENING, LATER] }), tiefer: late })[0]!.message, /Gesetzt: .*an: sonne, tiefer$/);
+});
+
 test("FA-E-34: Teilen sich zwei Stände eine Schicht, trägt nur einer zum Gebackenen bei", () => {
   const share = (more: Partial<Light>) => found(GOOD, {}, { ...lights, tiefer: { ...lights.tiefer!, layer: "eins", ...more } });
   assert.deepEqual(share({}).map((i) => [i.code, i.path]), [["room3d.invalid", "lights.tiefer"]]);

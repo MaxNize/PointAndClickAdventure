@@ -2,9 +2,9 @@
 .device-lost { margin: auto; padding: calc(var(--u) * 14); max-width: calc(94 * var(--vw)); max-height: calc(94 * var(--vh)); border: 0; background: none; color: #2b1510; }
 .device-lost::backdrop { background: rgb(14 7 8 / 0.82); animation: ui-fade 0.2s ease-out; }
 .device-lost[open] { animation: ui-rise 0.24s ease-out; }
-.device-lost__sheet { box-sizing: border-box; width: calc(var(--u) * 820); min-width: min(460px, calc(90 * var(--vw))); padding: calc(var(--u) * 54) calc(var(--u) * 64) calc(var(--u) * 50); text-align: center; border-radius: calc(var(--u) * 14); background: var(--screws), radial-gradient(120% 90% at 34% 0%, #fffaf0, #f3e4c4 55%, #dfc79c); box-shadow: 0 0 0 calc(var(--u) * 2) #5b3218, 0 0 0 calc(var(--u) * 9) #c08a45, 0 0 0 calc(var(--u) * 11) #4a2813, inset 0 0 0 calc(var(--u) * 7) #f3e4c4, inset 0 0 0 calc(var(--u) * 10) #7c2f22; --screw-inset: calc(var(--u) * 27); font-size: max(16px, calc(var(--u) * 28)); line-height: 1.35; }
-.device-lost h2 { margin: 0; font-size: max(22px, calc(var(--u) * 44)); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; color: var(--rust); }
+.device-lost__sheet { box-sizing: border-box; width: calc(var(--u) * 820); min-width: min(460px, calc(90 * var(--vw))); padding: calc(var(--u) * 54) calc(var(--u) * 64) calc(var(--u) * 50); text-align: center; border-radius: calc(var(--u) * 14); background: var(--screws), radial-gradient(120% 90% at 34% 0%, #fffaf0, #f3e4c4 55%, #dfc79c); box-shadow: 0 0 0 calc(var(--u) * 2) #5b3218, 0 0 0 calc(var(--u) * 9) #c08a45, 0 0 0 calc(var(--u) * 11) #4a2813, inset 0 0 0 calc(var(--u) * 7) #f3e4c4, inset 0 0 0 calc(var(--u) * 10) #7c2f22; --screw-inset: calc(var(--u) * 27); font-family: var(--serif); font-size: max(16px, calc(var(--u) * 28)); line-height: 1.35; }
+.device-lost h2 { margin: 0; font-weight: bold; font-size: max(22px, calc(var(--u) * 44)); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; color: var(--rust); }
 .device-lost p { margin: 0.7em 0 1.1em; }
 @media (prefers-reduced-motion: reduce) { .device-lost[open], .device-lost::backdrop { animation: none; } }
 /* Ist WebGL2 weg, malt der Browser dort eine weiße Fläche mit dem Zeichen für ein kaputtes Bild. */
-:root:has(.device-lost[open]) canvas[data-testid="szene"] { visibility: hidden; }
+:root:has(.device-lost[open]) :is(canvas[data-testid="szene"], .picture canvas, canvas#view) { visibility: hidden; }
