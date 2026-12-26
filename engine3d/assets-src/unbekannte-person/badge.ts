@@ -6,9 +6,9 @@ import { keyed, smooth, v3, type RGB } from "../kit/figur/shape.ts";
 import { onTrunk, outward } from "./cut.ts";
 
 /** Mitte der Scheibe und ihr Halbmesser */
-const AT = v3(0, 1.2475, 0.08), R = 0.0262;
-/** Tafel: halbe Breite und Höhe, Rundung der Ecken */
-const PLATE = { w: 0.0052, h: 0.0074, r: 0.0014 } as const;
+const AT = v3(0, 1.2475, 0.08), R = 0.0248;
+/** Tafel: halbe Breite und Höhe */
+const PLATE = { w: 0.0062, h: 0.0089 } as const;
 type Frame = { at(x: number, y: number, z: number): Vector3 };
 function frame(): Frame {
   const o = onTrunk(AT, 0.0052), n = outward(o), x = v3(1, 0, 0).addScaledVector(n, -n.x).normalize(), y = n.clone().cross(x);
@@ -26,16 +26,16 @@ function outline(u: number, grow: number): readonly [number, number] {
 }
 function slab(net: Net, { at }: Frame, sides: number, rings: readonly (readonly [number, number])[]): void {
   const last = rings.length - 1;
-  net.grid(sides, last, (u, v) => { const [grow, z] = rings[Math.round(v * last)]!, [x, y] = outline(u, Math.max(grow, -PLATE.w * 0.98)); return at(x, y, z); }, { closed: true, wear: () => 0.3 });
+  net.grid(sides, last, (u, v) => { const [grow, z] = rings[Math.round(v * last)]!, /* Mitte geschlossen */ shut = grow <= -PLATE.w ? 0 : 1, [x, y] = outline(u, shut ? grow : 0); return at(x * shut, y * shut, z); }, { closed: true, wear: () => 0.3 });
 }
 export function buildBadge(paint: { glow: RGB; metal: RGB }): { glow: Net; mount: Net } {
   const glow = new Net("material", paint.glow), mount = new Net("fassung", paint.metal), on = frame();
   // Scheibe: außen eine runde Fassung, innen flach vertieft, in der Mitte der Rahmen der Tafel
-  turned(mount, on, 72, [[0.0008, 0.0001], [0.009, 0.0001], [0.0165, 0.0002], [0.0192, 0.0007], [0.0205, 0.0009], [0.0229, 0.0009], [0.0238, 0.0018], [0.0247, 0.0026], [0.0256, 0.0026], [R, 0.0018], [R + 0.0002, 0.0004], [R - 0.0002, -0.0012], [R - 0.003, -0.0024]], (r) => 0.6 * smooth(0.0236, 0.025, r));
+  turned(mount, on, 72, [[0.0008, 0.0001], [0.009, 0.0001], [0.0155, 0.0002], [0.0182, 0.0007], [0.0195, 0.0009], [0.0216, 0.0009], [0.0225, 0.0018], [0.0233, 0.0025], [0.0242, 0.0025], [R, 0.0018], [R + 0.0002, 0.0004], [R - 0.0002, -0.0012], [R - 0.003, -0.0024]], (r) => 0.6 * smooth(0.0223, 0.0236, r));
   slab(mount, on, 40, [[0.0002, 0.0011], [0.0003, 0.002], [0.0009, 0.0024], [0.0015, 0.0021], [0.0018, 0.0011], [0.0024, -0.0002]]);
-  // Leuchtend: feiner Ring in seiner Rille, 1,1 mm breit, und die Tafel
-  const line = keyed([[0, 0.0206], [0.3, 0.02085], [0.5, 0.0215], [0.7, 0.02215], [1, 0.0224]]);
+  // Leuchtend: feiner Ring in seiner Rille, 0,9 mm breit, und die Tafel
+  const line = keyed([[0, 0.01985], [0.3, 0.02005], [0.5, 0.0205], [0.7, 0.02095], [1, 0.02115]]);
   glow.grid(72, 4, (u, v) => { const a = -u * Math.PI * 2, r = line(v); return on.at(Math.sin(a) * r, Math.cos(a) * r, 0.0009 + 0.0007 * Math.sin(Math.PI * v)); }, { closed: true });
-  slab(glow, on, 32, [[-0.0056, 0.0021], [-0.0036, 0.0021], [-0.0012, 0.0019], [-0.0002, 0.0014], [0.0002, 0.0006]]);
+  slab(glow, on, 32, [[-PLATE.w, 0.0021], [-0.0045, 0.0021], [-0.0012, 0.0019], [-0.0002, 0.0014], [0.0002, 0.0006]]);
   return { glow, mount };
 }

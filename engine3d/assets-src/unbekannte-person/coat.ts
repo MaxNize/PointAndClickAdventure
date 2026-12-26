@@ -17,7 +17,7 @@ const eased = (u: number, share = 0.3): number => u - (share * Math.sin(2 * Math
  * So weit greift die vordere Kante über die Mitte, in Metern. Oben liegt die Kante genau in der Mitte, die Nachbarbahn darunter. In den
  * Haltungen des Spiels öffnen die Ketten den Schoß, erst dann hängt er richtig: Deshalb ist die Bindehaltung unten weiter geschlossen.
  */
-const reach = { over: keyed([[HEM, 0.05], [0.6, 0.04], [0.75, 0.027], [0.9, 0.013], [1, 0.004], [1.1, 0], [1.3, 0]]), under: keyed([[HEM, 0.058], [0.6, 0.052], [0.75, 0.044], [0.9, 0.036], [1, 0.032], [1.1, 0.03], [1.3, 0.028]]) } as const;
+const reach = { over: keyed([[HEM, 0.02], [0.6, 0.02], [0.75, 0.018], [0.9, 0.011], [1, 0.004], [1.1, 0], [1.3, 0]]), under: keyed([[HEM, 0.018], [0.6, 0.02], [0.75, 0.026], [0.9, 0.029], [1, 0.03], [1.1, 0.029], [1.3, 0.028]]) } as const;
 type Side = keyof typeof reach;
 const PHASE: Readonly<Record<Side, number>> = { over: 0.4, under: 2.3 };
 
@@ -31,32 +31,44 @@ function dressed(guide: Vector3, phase: number, seam: number, lift: number): Vec
 /** Am Armloch taucht der Rumpf unter die Kappnaht des Ärmels */
 const sunk = (d: number): number => -0.0019 * smooth(0.011, 0.004, d);
 
+/**
+ * Unter dem Armloch sind die Spalten nach dem Winkel verteilt, darüber nach dem Zuschnitt. Damit sie ohne Knick ineinander laufen, zieht
+ * der obere Teil weich auf die untere Verteilung `at`. `side` ist der Punkt am Armloch, `k` 0 in der Mitte, 1 dort.
+ */
+function joined(guide: Vector3, at: (y: number) => Vector3, side: Vector3, k: number, w: number): Vector3 {
+  const off = v3(side.x - girth(Math.PI / 2, side.y), 0, side.z);
+  return guide.lerp(at(guide.y).addScaledVector(off, k * k), smooth(0.3, 1, w));
+}
+
 /** Vorderteil: `u` 0 vordere Kante, 1 Seitennaht, oben die Schulternaht. `over` liegt außen, `under` darunter. */
 const frontAt = (side: Side): Surface => (a, v) => {
-  const u = eased(a), phase = PHASE[side], lay = side === "over" ? 0.0028 : -0.0008;
+  const u = eased(a), phase = PHASE[side], lay = side === "over" ? 0.0028 : -0.0008, from = (y: number) => -reach[side](y) / girth(0, y), hung = (y: number) => { const turn = mix(from(y), Math.PI / 2, u), r = girth(turn, y); return v3(Math.sin(turn) * r, y, Math.cos(turn) * r); };
+  // Steppnaht der verdeckten Leiste, von der Halsgrube bis zum Saum
+  const stitch = (edge: number) => (side === "over" ? groove(edge - 0.027) * 0.55 : 0);
   if (v < ARM) {
     const w = v / ARM, neck = 0.42, past = reach[side](1.3) * smooth(0.25, neck, w), left = w < neck ? NAPE.clone().lerp(THROAT, w / neck).add(v3(0.007 * Math.sin((Math.PI * w) / neck), 0, 0.011 * Math.sin((Math.PI * w) / neck))) : v3(0, mix(THROAT.y, PIT.y, (w - neck) / (1 - neck)), 0.072);
     left.x -= past;
     const right = armhole(0.25 - 0.5 * w), guide = left.lerp(right, u);
     guide.z += 0.03 * Math.sin(Math.PI * u) * smooth(0, 0.35, w);
+    joined(guide, hung, right, u, w);
     const x = onTrunk(guide).x;
-    return dressed(guide, phase, w * 0.12, lay * smooth(0.05, 0.02, x) + sunk((1 - u) * 0.085));
+    return dressed(guide, phase, w * 0.12, lay * smooth(0.055, 0.024, x) + stitch(x + past) * smooth(neck, 0.6, w) + sunk((1 - u) * 0.085));
   }
-  const y = highAt((v - ARM) / (1 - ARM)), from = -reach[side](y) / girth(0, y), turn = mix(from, Math.PI / 2, u), r = girth(turn, y), edge = (turn - from) * r;
-  // Die Kante rollt weich nach innen, statt als Brett zu stehen. Daneben liegt die Steppnaht der verdeckten Leiste.
-  const roll = -0.0085 * Math.exp(-((edge / 0.013) ** 2)) * smooth(1.0, 0.66, y) + 0.0028 * Math.exp(-(((edge - 0.03) / 0.016) ** 2)) * smooth(1.0, 0.6, y), stitch = side === "over" ? groove(edge - 0.027) * 0.55 : 0;
-  return dressed(v3(Math.sin(turn) * r, y, Math.cos(turn) * r), phase, (Math.PI / 2 - turn) * r, lay * smooth(0.055, 0.024, Math.sin(turn) * r) + roll + stitch + sunk((1 - u) * 0.085) * smooth(PIT.y - 0.02, PIT.y, y));
+  const y = highAt((v - ARM) / (1 - ARM)), start = from(y), turn = mix(start, Math.PI / 2, u), r = girth(turn, y), edge = (turn - start) * r;
+  // Die Kante rollt weich nach innen, statt als Brett zu stehen
+  const roll = -0.0085 * Math.exp(-((edge / 0.013) ** 2)) * smooth(1.0, 0.66, y) + 0.0028 * Math.exp(-(((edge - 0.03) / 0.016) ** 2)) * smooth(1.0, 0.6, y);
+  return dressed(hung(y), phase, (Math.PI / 2 - turn) * r, lay * smooth(0.055, 0.024, Math.sin(turn) * r) + roll + stitch(edge) + sunk((1 - u) * 0.085) * smooth(PIT.y - 0.02, PIT.y, y));
 };
 /** Rückenteil: `u` 0 rechte Seitennaht, 1 linke */
 const backAt: Surface = (a, v) => {
-  const u = eased(a), x = 1 - 2 * u, sign = Math.sign(x) || 1, off = Math.abs(x), phase = x > 0 ? PHASE.over : PHASE.under, mirror = (p: Vector3) => p.setX(p.x * sign);
+  const u = eased(a), x = 1 - 2 * u, sign = Math.sign(x) || 1, off = Math.abs(x), phase = x > 0 ? PHASE.over : PHASE.under, mirror = (p: Vector3) => p.setX(p.x * sign), turn = Math.PI - (Math.PI / 2) * off, hung = (y: number) => { const r = girth(turn, y); return v3(Math.sin(turn) * r, y, Math.cos(turn) * r); };
   if (v < ARM) {
     const w = v / ARM, side = armhole(0.25 + 0.5 * w), k = NAPE.x / TIP.x, top = off > k ? NAPE.clone().lerp(TIP, (off - k) / (1 - k)) : v3(off * TIP.x, NAPE.y, NAPE.z - 0.032 * Math.sqrt(Math.max(0, 1 - (off / k) ** 2)));
     const guide = v3(side.x * off, side.y, side.z); guide.z -= 0.075 * (1 - off * off) * smooth(0, 0.4, w);
-    return mirror(dressed(top.lerp(guide, smooth(0, 0.5, w)), phase, w * 0.12, sunk((1 - off) * 0.09)));
+    return mirror(dressed(joined(top.lerp(guide, smooth(0, 0.5, w)), hung, side, off, w), phase, w * 0.12, sunk((1 - off) * 0.09)));
   }
-  const y = highAt((v - ARM) / (1 - ARM)), turn = Math.PI - (Math.PI / 2) * off, r = girth(turn, y);
-  return mirror(dressed(v3(Math.sin(turn) * r, y, Math.cos(turn) * r), phase, (turn - Math.PI / 2) * r, sunk((1 - off) * 0.09) * smooth(PIT.y - 0.02, PIT.y, y)));
+  const y = highAt((v - ARM) / (1 - ARM));
+  return mirror(dressed(hung(y), phase, (turn - Math.PI / 2) * girth(turn, y), sunk((1 - off) * 0.09) * smooth(PIT.y - 0.02, PIT.y, y)));
 };
 /** Felder längs und quer, Dicke des Stoffs */
 const ROWS = 104, FRONT = 46, BACK = 84, THICK = 0.0024;

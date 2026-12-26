@@ -4,7 +4,7 @@ import { Vector3 } from "three";
 import type { SourcePart } from "../kit/import/read.ts";
 import { Net } from "../kit/figur/mesh.ts";
 import { rng } from "../kit/figur/random.ts";
-import { clamp, keyed, mix, smooth, v3, type FreshPart, type RGB } from "../kit/figur/shape.ts";
+import { clamp, keyed, mix, smooth, v3, wrap, type FreshPart, type RGB } from "../kit/figur/shape.ts";
 import { strand, THREAD, type Ring } from "../kit/figur/strands.ts";
 
 const C = v3(0, 1.5, -0.006), PI = Math.PI;
@@ -22,13 +22,17 @@ function skullOf(face: SourcePart): (d: Vector3) => number {
 }
 /** Winkel um den Kopf, 0 vorn, ±π hinten */
 const turnOf = (d: { x: number; z: number }): number => Math.atan2(d.x, d.z);
-/** Hülle des Haars um die Kopfmitte: rund, hinten mit etwas Fülle, im Nacken eng */
+/**
+ * Hülle des Haars um die Kopfmitte. Sie folgt dem Schädel: am Scheitel locker, an der Schläfe und im Nacken eng, wie bei einem kurzen
+ * Schnitt. Stünde sie unten ab, läse man einen Topf.
+ */
 function hull(d: Vector3): number {
-  const low = Math.max(0, -d.y), back = Math.max(0, -d.z), r = 1 / Math.hypot(d.x / 0.1245, d.y / (d.y > 0 ? 0.1235 : 0.142), d.z / (d.z > 0 ? 0.1125 : 0.121));
-  return r - 0.012 * low * back + 0.003 * smooth(0.2, 0.7, d.y) * back;
+  const low = Math.max(0, -d.y), back = Math.max(0, -d.z), side = Math.abs(d.x), under = mix(mix(0.12, 0.101, side ** 2), 0.079, smooth(0.05, 0.75, back));
+  const bone = 1 / Math.hypot(d.x / 0.1135, d.y / (d.y > 0 ? 0.1215 : under), d.z / (d.z > 0 ? 0.1045 : 0.0985));
+  return bone + 0.0062 + 0.0058 * smooth(-0.05, 0.45, d.y) * smooth(0.99, 0.75, d.y) + 0.0045 * back * smooth(-0.15, 0.3, d.y) - 0.0026 * smooth(0.15, 0.55, low);
 }
-/** Unterkante nach dem Winkel von vorn: Pony, Schläfe, Bogen über dem Ohr, Nacken */
-const LINE = keyed([[0, 1.5215], [0.3, 1.519], [0.55, 1.5095], [0.78, 1.49], [0.98, 1.4665], [1.16, 1.4515], [1.34, 1.4555], [1.55, 1.4625], [1.78, 1.4525], [2.05, 1.436], [2.45, 1.4235], [PI, 1.4175]]);
+/** Unterkante nach dem Winkel, links negativ: Der Pony fällt schräg nach rechts, neben dem Auge läuft er in die Schläfe, über dem Ohr ein Bogen, dahinter bis in den Nacken. */
+const LINE = keyed([[-PI, 1.4265], [-2.5, 1.4325], [-2.1, 1.449], [-1.82, 1.468], [-1.55, 1.4835], [-1.33, 1.483], [-1.14, 1.4755], [-0.98, 1.4865], [-0.76, 1.5045], [-0.45, 1.522], [-0.2, 1.5265], [0.15, 1.52], [0.45, 1.5115], [0.7, 1.501], [0.92, 1.487], [1.12, 1.4745], [1.33, 1.483], [1.55, 1.4835], [1.82, 1.468], [2.1, 1.449], [2.5, 1.4325], [PI, 1.4265]]);
 /** Wirbel: hinter dem höchsten Punkt, ein wenig neben der Mitte */
 const WHORL = v3(0.14, 0.93, -0.36).normalize();
 
@@ -54,7 +58,7 @@ const slerp = (a: Vector3, b: Vector3, t: number): Vector3 => { const w = Math.a
 type Head = { shell(d: Vector3): number };
 /** Weg einer Strähne: im Bogen vom Wirbel zur Spitze, `off` Meter quer dazu */
 function pathOf(head: Head, l: Lock): (t: number, off?: number) => Vector3 {
-  const tip = tipOf(l.turn, LINE(Math.abs(l.turn)) + l.up), side = WHORL.clone().cross(tip).normalize();
+  const tip = tipOf(l.turn, LINE(wrap(l.turn)) + l.up), side = WHORL.clone().cross(tip).normalize();
   const way = (t: number): Vector3 => { const s = mix(l.start, 1, t); return slerp(WHORL, tip, mix(0.02, 1, s)).addScaledVector(side, l.bow * Math.sin(PI * Math.min(1, s * 1.02)) * smooth(0, 0.35, s)).normalize(); };
   return (t, off = 0) => {
     const d = way(t), e = 0.02, ahead = way(Math.min(1, t + e)).sub(way(Math.max(0, t - e))).normalize(), across = ahead.clone().cross(d).normalize();
@@ -65,7 +69,7 @@ function pathOf(head: Head, l: Lock): (t: number, off?: number) => Vector3 {
 /** Fäden, Wurzel und Spitze zählen über alle Strähnen hinweg. Begänne jede für sich, stünden sie wie Schindeln übereinander. */
 function placed(net: Net, from: number): void {
   for (let k = from; k < net.count; k++) {
-    const d = v3(net.position[k * 3]!, net.position[k * 3 + 1]!, net.position[k * 3 + 2]!).sub(C).normalize(), turn = turnOf(d), tip = tipOf(turn, LINE(Math.abs(turn))), whole = Math.acos(clamp(WHORL.dot(tip), -1, 1)), done = clamp(Math.acos(clamp(WHORL.dot(d), -1, 1)) / whole);
+    const d = v3(net.position[k * 3]!, net.position[k * 3 + 1]!, net.position[k * 3 + 2]!).sub(C).normalize(), turn = turnOf(d), tip = tipOf(turn, LINE(turn)), whole = Math.acos(clamp(WHORL.dot(tip), -1, 1)), done = clamp(Math.acos(clamp(WHORL.dot(d), -1, 1)) / whole);
     net.second[k * 2] = done; net.uv[k * 2] = done * whole * 0.12;
   }
 }
@@ -74,9 +78,9 @@ function grow(net: Net, head: Head, l: Lock): void {
   let length = 0;
   for (let k = 0; k < 8; k++) length += path(k / 8).distanceTo(path((k + 1) / 8));
   strand(net, { ring: RINGS[l.size], steps: l.steps, length, id: l.id, open: l.size === "fine", paint: net.paint }, (k) => {
-    const t = k / l.steps, along = path(Math.min(1, t + 0.02)).sub(path(Math.max(0, t - 0.02))).normalize(), born = l.start < 0.08 ? 0.35 : 0.12, wideFrom = l.size === "wide" ? 0.52 : 0.38;
-    // Die Spitze läuft weich zu, nicht als Dreieck
-    const taper = mix(born, 1, smooth(0, 0.42, t)) * Math.max(0.03, 1 - smooth(wideFrom, 1.04, t) ** 1.5), half = l.width * 0.5 * taper, high = l.thick * mix(0.4, 1, smooth(0, 0.3, t)) * Math.max(0.1, 1 - smooth(0.62, 1.03, t));
+    const t = k / l.steps, along = path(Math.min(1, t + 0.02)).sub(path(Math.max(0, t - 0.02))).normalize(), born = l.start < 0.08 ? 0.35 : 0.12, wideFrom = l.size === "wide" ? 0.5 : 0.35;
+    // Die Spitze läuft rund zu: Lange Nadeln am Rand wirkten wie Fransen
+    const taper = mix(born, 1, smooth(0, 0.42, t)) * Math.max(0.04, (1 - clamp((t - wideFrom) / (1.02 - wideFrom)) ** 2.1) ** 0.85), half = l.width * 0.5 * taper, high = l.thick * mix(0.4, 1, smooth(0, 0.3, t)) * Math.max(0.1, 1 - smooth(0.62, 1.03, t));
     const corner = (a: number, b: number) => {
       const q = path(t, a * half), raw = q.clone().sub(C).normalize(), up = raw.addScaledVector(along, -raw.dot(along)).normalize(), across = new Vector3().crossVectors(up, along);
       return [q.addScaledVector(up, b * high), b < 0 ? up.clone().negate() : up.clone().addScaledVector(across, a * (l.size === "wide" ? 0.46 : 0.62)).normalize()] as const;
@@ -87,7 +91,7 @@ function grow(net: Net, head: Head, l: Lock): void {
 }
 /** Geschlossene Lage darunter mit derselben Faserrichtung, damit nirgends Haut blitzt */
 function underlay(net: Net, head: Head): void {
-  const COLS = 84, ROWS = 20, base = net.count, at = (i: number, j: number) => { const turn = -PI + (i / COLS) * 2 * PI, tip = tipOf(turn, LINE(Math.abs(turn)) + 0.0125), d = slerp(WHORL, tip, mix(0.004, 1, j / ROWS)); return C.clone().addScaledVector(d, head.shell(d) - 0.0028 - 0.003 * smooth(0.8, 1, j / ROWS)); };
+  const COLS = 84, ROWS = 20, base = net.count, at = (i: number, j: number) => { const turn = -PI + (i / COLS) * 2 * PI, tip = tipOf(turn, LINE(turn) + mix(0.0125, 0.024, smooth(1.25, 0.9, Math.abs(turn)))), d = slerp(WHORL, tip, mix(0.004, 1, j / ROWS)); return C.clone().addScaledVector(d, head.shell(d) - 0.0028 - 0.003 * smooth(0.8, 1, j / ROWS)); };
   for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) {
     const p = at(i, j), down = at(i, Math.min(ROWS, j + 1)).sub(at(i, Math.max(0, j - 1))).normalize(), n = p.clone().sub(C).normalize();
     net.point(p, n.addScaledVector(down, -n.dot(down)).normalize(), [0, (i / COLS) * 0.6], [0, 0.5]); net.along.push(down.x, down.y, down.z, 1);
@@ -100,20 +104,20 @@ export function buildHair(paint: RGB, bone: number, face: SourcePart): FreshPart
   const net = new Net("haar", paint), next = rng(77), between = (a: number, b: number) => a + (b - a) * next(), skull = skullOf(face), head: Head = { shell: (d) => Math.max(hull(d), skull(d) + 0.0042) };
   const add = (l: Omit<Lock, "id">, id = next()) => grow(net, head, { ...l, id });
   underlay(net, head);
-  // Rundum Büschel in zwei Stufen: die untere reicht bis zur Kante, die obere endet darüber und liegt auf
-  const TIERS = [{ count: 25, up: 0, start: 0.05, layer: 0, turn: 0.5 }, { count: 21, up: 0.026, start: 0, layer: 0.0032, turn: 0.1 }];
+  // Rundum Büschel in drei Stufen wie Schuppen: Die unterste reicht bis zur Kante, jede weitere endet höher und liegt auf der vorigen
+  const TIERS = [{ count: 28, up: 0, start: 0.34, layer: 0, turn: 0.5 }, { count: 21, up: 0.024, start: 0.12, layer: 0.0026, turn: 0.1 }, { count: 15, up: 0.054, start: 0, layer: 0.0048, turn: 0.35 }];
   for (const { count, up, start, layer, turn: shift } of TIERS) for (let i = 0; i < count; i++) {
-    const step = (2 * PI) / count, at = -PI + (i + shift) * step, off = Math.abs(at), front = smooth(1.05, 0.6, off);
-    // Vorn fällt der Pony leicht zur Seite, an der Schläfe streicht es nach hinten, im Nacken gerade hinab
-    const turn = at + 0.1 * front + Math.sign(at) * 0.09 * smooth(0.8, 1.25, off) * smooth(2.4, 1.6, off), bow = mix(0.05 * Math.sign(at) * smooth(0.6, 1.5, off) * smooth(PI, 2.2, off), -0.13, front), more = up * mix(1, 0.62, front) + between(-0.0035, 0.0045), id = between(0.3, 0.7), rise = layer + (i % 2) * 0.0012;
+    const step = (2 * PI) / count, at = -PI + (i + shift + between(-0.16, 0.16)) * step, off = Math.abs(at), front = smooth(1.15, 0.55, off), nape = smooth(1.9, 2.6, off);
+    // Vorn fällt der Pony schräg zur Seite, an der Schläfe streicht es nach hinten, im Nacken gerade hinab
+    const turn = at + 0.2 * front * smooth(-0.95, 0.15, at) + Math.sign(at) * 0.13 * smooth(0.95, 1.3, off) * smooth(2.4, 1.6, off) + between(-0.03, 0.03), bow = mix(0.07 * Math.sign(at) * smooth(0.7, 1.5, off) * smooth(PI, 2.2, off), -0.2 * smooth(-1, 0, at), front) + between(-0.03, 0.03), more = up * mix(1, 0.5, front) + between(-0.004, 0.006) * mix(1, 0.7, nape), id = between(0.3, 0.7), rise = layer + (i % 2) * 0.0013, curl = between(0.0005, 0.0035);
     const piece = (k: number, merge: number, l: Pick<Lock, "size" | "steps" | "width" | "thick"> & { more: number; high: number; from?: number }) => {
       const { more: longer, high, from, ...form } = l;
-      add({ ...form, turn: turn + k * step * (1 - merge), up: more + longer, start: from ?? start, bow: bow + k * step * 0.3 * merge, layer: rise + high, lift: 0.0018, curl: between(0.0015, 0.0045) }, clamp(id + between(-0.14, 0.14)));
+      add({ ...form, turn: turn + k * step * (1 - merge), up: more + longer, start: from ?? start, bow: bow + k * step * 0.3 * merge, layer: rise + high, lift: 0.0016, curl: curl + between(0, 0.001) }, clamp(id + between(-0.14, 0.14)));
     };
-    for (const k of [-0.36, 0.36]) piece(k, 0.3, { size: "wide", steps: 15, width: 0.03, thick: 0.0048, more: between(0.002, 0.008), high: 0 });
-    piece(between(-0.12, 0.12), 0.7, { size: "wide", steps: 16, width: 0.021, thick: 0.0056, more: 0, high: 0.0012 });
-    for (let m = 0; m < 4; m++) piece(between(-0.75, 0.75), 0.62, { size: "mid", steps: 13, width: between(0.0055, 0.0095), thick: between(0.0028, 0.004), more: between(-0.004, 0.012), high: between(0.0014, 0.0032), from: between(0.12, 0.45) });
-    if (i % 2) piece(between(-0.8, 0.8), 0.5, { size: "fine", steps: 10, width: 0.0019, thick: 0.0009, more: between(-0.002, 0.012), high: 0.0042, from: between(0.3, 0.6) });
+    for (const k of [-0.36, 0.36]) piece(k, 0.3, { size: "wide", steps: 14, width: 0.03, thick: 0.0044, more: between(0.002, 0.007), high: 0 });
+    piece(between(-0.12, 0.12), 0.7, { size: "wide", steps: 15, width: 0.021, thick: 0.005, more: -0.001, high: 0.001 });
+    for (let m = 0; m < 4; m++) piece(between(-0.75, 0.75), 0.62, { size: "mid", steps: 12, width: between(0.0055, 0.0095), thick: between(0.0026, 0.0036), more: between(-0.002, 0.012), high: between(0.0012, 0.0028), from: Math.max(start, between(0.12, 0.45)) });
+    if (i % 3 === 1) piece(between(-0.8, 0.8), 0.5, { size: "fine", steps: 9, width: 0.0019, thick: 0.0009, more: between(0, 0.012), high: 0.0036, from: between(0.35, 0.6) });
   }
   return net.part([], () => [[bone, 1]]);
 }

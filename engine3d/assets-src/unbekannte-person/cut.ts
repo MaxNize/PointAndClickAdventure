@@ -6,10 +6,13 @@ import { clamp, keyed, mix, smooth, v3, type Surface } from "../kit/figur/shape.
 
 export const RAD = Math.PI / 180, HEM = 0.446;
 
-/** Halbe Breite, Tiefe vorn und hinten nach der Höhe: Taille nur angedeutet, darunter öffnet sich der Mantel in einer ruhigen Linie. */
-const wide = keyed([[HEM, 0.146], [0.5, 0.1405], [0.6, 0.1315], [0.7, 0.1235], [0.8, 0.1165], [0.9, 0.1105], [0.98, 0.1045], [1.05, 0.0955], [1.1, 0.089], [1.15, 0.0855], [1.2, 0.087], [1.24, 0.09], [1.3, 0.092]]);
-const fore = keyed([[HEM, 0.111], [0.5, 0.1065], [0.6, 0.098], [0.7, 0.0905], [0.8, 0.084], [0.9, 0.0785], [1, 0.0745], [1.1, 0.0705], [1.15, 0.071], [1.2, 0.0745], [1.24, 0.0745], [1.3, 0.071]]);
-const rear = keyed([[HEM, 0.128], [0.5, 0.122], [0.6, 0.1115], [0.7, 0.1025], [0.8, 0.095], [0.9, 0.0885], [1, 0.082], [1.05, 0.0755], [1.1, 0.0695], [1.15, 0.0685], [1.2, 0.0715], [1.24, 0.072], [1.3, 0.069]]);
+/**
+ * Halbe Breite, Tiefe vorn und hinten nach der Höhe. Die Bewegungen drehen den Schoß rundum um rund 8 Grad auf: Deshalb steht er in der
+ * Bindehaltung fast gerade, und erst im Spiel öffnet sich der Mantel unter der angedeuteten Taille in einer ruhigen Linie.
+ */
+const wide = keyed([[HEM, 0.1185], [0.5, 0.1165], [0.6, 0.1125], [0.7, 0.108], [0.8, 0.1045], [0.9, 0.102], [0.98, 0.0995], [1.05, 0.094], [1.1, 0.089], [1.15, 0.0855], [1.2, 0.087], [1.24, 0.09], [1.3, 0.092]]);
+const fore = keyed([[HEM, 0.0965], [0.5, 0.0945], [0.6, 0.0895], [0.7, 0.0845], [0.8, 0.0805], [0.9, 0.077], [1, 0.0735], [1.1, 0.0705], [1.15, 0.071], [1.2, 0.0745], [1.24, 0.0745], [1.3, 0.071]]);
+const rear = keyed([[HEM, 0.1105], [0.5, 0.1075], [0.6, 0.1015], [0.7, 0.096], [0.8, 0.091], [0.9, 0.0865], [1, 0.081], [1.05, 0.0755], [1.1, 0.0695], [1.15, 0.0685], [1.2, 0.0715], [1.24, 0.072], [1.3, 0.069]]);
 /** Halbmesser eines Ovals mit den Halbachsen `a` und `b`, etwas kastiger als eine Ellipse */
 export const oval = (turn: number, a: number, b: number, power = 2.2): number => (Math.abs(Math.sin(turn) / a) ** power + Math.abs(Math.cos(turn) / b) ** power) ** (-1 / power);
 /** Abstand der glatten Fläche von der Körpermitte */
@@ -62,4 +65,4 @@ export function folds(turn: number, y: number, phase: number): number {
   return (deep(y) * strong + behind(y) * smooth(104, 132, turn)) * (pipe(t) + 0.14);
 }
 /** So viel folgt die Vorderbahn über dem Oberschenkel dem Bein, Grad von vorn. Sonst wiche sie beim Schritt nur zur Seite, und das Knie stünde hindurch. */
-export const overThigh = (turn: number, y: number): number => 0.5 * smooth(84, 44, turn) * smooth(1.0, 0.86, y) * smooth(0.5, 0.72, y);
+export const overThigh = (turn: number, y: number): number => 0.8 * smooth(88, 46, turn) * smooth(1.0, 0.86, y) * mix(0.55, 1, smooth(0.45, 0.68, y));
