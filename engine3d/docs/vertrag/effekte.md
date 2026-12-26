@@ -8,6 +8,7 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 |---|---|---|
 | Teilchen und Flammen (`emitters`) | `world3d/<raum>/emitters.json` | `sparks`, `steam`, `embers`, `flame`, `candle`, `dust`, `drip`, `squeak`, `water`, `firework`, `breath` |
 | Heiße Luft (`heat`) | `world3d/<raum>/effekte.json` | Flimmern über einem Kessel |
+| Farbwelt je Kapitel | `world3d/effekte/farbwelten.json` | Silber in Kapitel 1, siehe [Farbwelten](farbwelten.md) |
 | Bildstimmung (`mood`) | Stimmungen in `world3d/effekte/stimmungen.json` | Farben verblassen, das Bild schwankt |
 | Verwandlung (`changes`) | Stoffe in `world3d/effekte/verwandlungen.json` | ein Putto wird zu Gold |
 | Flüssigkeit (`liquids`) | `world3d/<raum>/effekte.json` oder Figur | ein Glas füllt sich und schwappt |
@@ -100,7 +101,7 @@ Verdecken Kulissen einander ganz, nennt `covers` sie der Reihe nach, die vorders
 
 | Regel | Fehlercode |
 |---|---|
-| In `world3d/effekte/` liegen nur `stimmungen.json` und `verwandlungen.json` | `effects.file-unknown` |
+| In `world3d/effekte/` liegen nur `stimmungen.json`, `verwandlungen.json` und `farbwelten.json` | `effects.file-unknown` |
 | Die Stimmung gibt es | `mood.unknown` |
 | Den Stoff gibt es | `change.look-unknown` |
 | Was sich verwandelt, gibt es im Raum | `change.node-missing` |
