@@ -6,7 +6,7 @@ import { restOf } from "@engine/core/scene/placement.ts";
 import type { GameState } from "@engine/core/runtime/state.ts";
 import { BLOCKS } from "../../assets-src/bank-links-1/blocks.ts";
 import { DESK, SEAT, type Desk } from "../../assets-src/kit/benches.ts";
-import { CLASS, REST } from "../../assets-src/mitschueler/klasse.ts";
+import { CLASS, REST, ROWS } from "../../assets-src/mitschueler/klasse.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { blockedFloor, LIGHT, play, roomOf, targetsOf, worlds } from "./kapitel1Stage.ts";
 import { METERS_PER_UNIT as U } from "./roomFrame.ts";
@@ -66,14 +66,16 @@ test("FA-E-51: Jeder Ruheplatz im Lehrsaal passt zu seiner echten Bank: Höhe, K
 });
 
 test("FA-E-51: Auch die Umrisse der übrigen Klasse sitzen auf den Bänken, und alle haben mindestens 55 cm Platz", () => {
-  const { at } = world().assets.find((a) => a.id === "mitschueler")!, left = blockAt("bank-links-1"), right = blockAt("bank-rechts-1");
-  const places = CLASS.map((p) => at![0] + p.at / U);
-  assert.deepEqual(CLASS.flatMap((p, i) => { const own = p.at < 0 ? left : right; return misfits(p.name, own.block, (places[i]! - own.at[0]) * U, (at![1] - own.at[1]) * U); }), []);
+  const { at } = world().assets.find((a) => a.id === "mitschueler")!, places = CLASS.map(({ at: x, row = 1 }) => ({ row, x: at![0] + x / U, y: at![1] + ROWS[row][1] / U }));
+  assert.deepEqual(CLASS.flatMap((p, i) => { const { row, x, y } = places[i]!, own = blockAt(`bank-${p.at < 0 ? "links" : "rechts"}-${row}`); return misfits(p.name, own.block, (x - own.at[0]) * U, (y - own.at[1]) * U); }), []);
+  // Das Podest unter Reihe 2 ist so hoch wie das unter ihren Bänken
+  for (const row of [1, 2] as const) assert.equal(world().assets.find((a) => a.id === `bank-links-${row}`)!.elevation ?? 0, ROWS[row][0]);
   // Ohne diese Angabe säßen sie auch abends da
   assert.deepEqual(world().parts.klasse, { drives: [{ do: "show", node: "part:klasse" }] });
   assert.deepEqual([REST.height, REST.desk!.height], [SEAT.top, DESK.top]);
   const near = (list: number[]) => list.sort((a, b) => a - b).slice(1).map((x, i) => (x - list[i]!) * U).filter((d) => d < 0.55);
-  assert.deepEqual(near([...places, ...new Set(sitters().map((c) => c.x))]), []);
+  assert.deepEqual(near([...places.filter((p) => p.row === 1).map((p) => p.x), ...new Set(sitters().map((c) => c.x))]), []);
+  assert.deepEqual(near(places.filter((p) => p.row === 2).map((p) => p.x)), []);
 });
 
 test("FA-E-51: Nur Audacia und Fides sitzen etwas zum Gang gedreht, alle anderen gerade", () => {
