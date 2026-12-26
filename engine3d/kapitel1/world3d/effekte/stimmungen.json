@@ -18,8 +18,9 @@
     "stein-gold": { "tint": "#ffdf9c", "lights": "#ffd070", "exposure": 1.08 },
     "gang-abend": { "tint": "#fff0e4", "shadows": "#8a90e8", "exposure": 0.95, "contrast": 1.08 },
     "gang-winter": { "tint": "#f2f5ff", "exposure": 1.0, "contrast": 1.12, "saturation": 0.72 },
-    "gang-fruehling": { "tint": "#fff6ea", "exposure": 1.08, "saturation": 1.08 },
-    "gang-nacht": { "tint": "#a9b6ff", "shadows": "#5f70d8", "exposure": 0.54, "contrast": 1.1, "saturation": 0.72 }
+    "gang-regen": { "exposure": 1.25, "contrast": 1.04, "saturation": 0.85 },
+    "gang-fruehling": { "contrast": 1.04 },
+    "gang-nacht": { "contrast": 1.08 }
   },
   "rules": []
 }

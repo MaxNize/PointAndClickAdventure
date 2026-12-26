@@ -6,7 +6,20 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Gang vor dem Lehrsaal (Kapit
 
 **So bleibt die Linie lesbar:** Sie liegt in einem Band aus Schiefer. Ihr Kern ist matt (`papier`), nur die schmalen Kanten sind `messing`. Ganz aus Metall war sie in der Standardkamera dunkel und gleißte im Gegenlicht weiß.
 
-**Schichten:** `herbst`, `winter`, `abend`, `gutta`. Geschaltet wird in `jahreszeiten.json`, die Bedingungen schließen sich gegenseitig aus. `sonne-winter` ist ein Stand von `sonne`, `mond` eine Partnerin ohne Ort. Eine neue Jahreszeit ist ein Eintrag in beiden Dateien, eine Fassung in `assets-src/aussicht-lehrgang/sky.ts` und ein Platz in `covers`. Frühling zeigt bis dahin das Licht des Herbstes, die Sommernacht das des Abends.
+**Schichten und Zeiten:** Geschaltet wird in `jahreszeiten.json`, die Bedingungen der Lampen schließen sich gegenseitig aus, auch wenn zwei Zeitflags zugleich stehen. Deshalb hängen die Sonnenstände an `signals` und nicht an den Raumteilen.
+
+| Zeit | Hauptlicht | Schichten | Vor dem Fenster |
+|---|---|---|---|
+| Herbst, Woche 1, 2 und 4 | `sonne` | `herbst` | volles Laub, ab Woche 4 letzte Blätter |
+| Regen, Woche 6 | `wolken`, Partnerin ohne Ort | `winter-himmel` | Tropfen, Fäden, Pfützen im Hof |
+| Winter, Woche 19 und 20 | `sonne-winter`, Stand von `sonne` | `winter`, `winter-himmel` | Schnee, Eisblumen |
+| Abend, Woche 2 und 20 | `mond`, Partnerin ohne Ort | `abend` | Nachthimmel, in Woche 20 mit Schnee |
+| Frühling, Semester 2, Woche 1 | `sonne-fruehling`, Stand | `fruehling`, `fruehling-himmel` | Blüten |
+| Sommernacht, Semester 2, Woche 14 | `mond-sommer`, Stand | `sommernacht`, `sommernacht-himmel` | dunkles Laub, Glühwürmchen |
+
+Dazu kommt `gutta` für die offene Tür. Eine neue Zeit ist ein Eintrag in beiden Dateien, eine Fassung in `assets-src/aussicht-lehrgang/sky.ts`, ein Platz in `covers` und eine Zeile in `src/world/lehrgangLicht.test.ts`.
+
+**Sonne und Himmel liegen getrennt**, wo der Name auf `-himmel` endet: Dann lässt sich jede Lichtart für sich umfärben. `herbst` und `abend` mischen beides noch.
 
 - **Die Lampe der Sonne steht 11,5 m vor der Raummitte, nicht weiter.** Die Schattenkarte endet 19 m hinter der Lampe. Aus 14 m lag die linke Wand dahinter und leuchtete, als stünde sie im Freien.
 - **`himmel-*`** steht in der Fensterebene und streift an der Wand mit den Türen entlang. Die Sonne selbst läuft genau an ihr vorbei.
@@ -21,3 +34,9 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Gang vor dem Lehrsaal (Kapit
 - **Winter:** `shaft` an `sonne-winter` hält den Dunst klein, sonst wird die Aussicht milchig. Die Bahn trägt das Bild, das übrige Licht bleibt schwach.
 - **`guttaschein`** hat einen engen, weichen Kegel nach links unten und wenig Reichweite. So verläuft der Schatten des Türblatts an der Vorderwand weich, und der Boden vor dem Raum bleibt dunkel.
 - **Staub:** Die Rate ist klein, denn der Effekt füllt den ganzen Raum und lässt sich nicht schalten.
+- **Der Regen hat keine eigene Schicht.** Er nimmt den Himmel des Winters und lässt dessen Sonne aus. `wolken` scheint schwach durch dasselbe Fenster, ohne gebackenen Anteil (`bakeGain` 0,001).
+- **Der Mond der Sommernacht steht 9° neben der Achse.** Sein Licht fällt schräg vor Guttas Tür, und die Scheibe am gemalten Himmel steht an derselben Stelle (`MOON` in `measures.ts`).
+- **Regen, Blütenblätter und Glühwürmchen** sind Clips im Asset `lehrgang-fenster`, gemalt mit `bild`. Die fallenden Fäden wiederholen ihr Muster nach genau einem Umlauf, deshalb sieht man den Rücksprung nicht.
+- **Eisblumen nur am Tag** (`schnee-tag`): `bild` nimmt kein Licht an, vor dem Nachthimmel leuchteten sie.
+- **Bleiruten nicht dünner machen.** Mit 11 mm waren sie aus der Standardkamera schmaler als ein Bildpunkt und zerfielen in Punkte. Jetzt sind sie flach, 24 mm senkrecht und 17 mm waagrecht.
+- **Hüllen am Baum:** Was nur vom Gang aus zu sehen ist, baut `new Foliage(true)` ohne die Rückseiten.

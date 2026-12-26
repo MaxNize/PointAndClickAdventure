@@ -12,6 +12,7 @@ import type { Block, BlockSet } from "./types.ts";
 /** Böen: Beginn der Spitze in Sekunden, Breite, Stärke. Unregelmäßig, sonst atmet das Haus. */
 type Gust = readonly [at: number, width: number, force: number];
 const AUTUMN: readonly Gust[] = [[4.5, 2.1, 0.75], [12.8, 1.5, 0.45], [19.6, 2.8, 1], [27.4, 1.7, 0.55]];
+const SHOWER: readonly Gust[] = [[6.5, 3, 0.7], [17, 2.4, 0.4], [24.5, 2.6, 0.55]];
 const EVENING: readonly Gust[] = [[9, 3.2, 0.6], [25, 2.4, 0.3]];
 /** Stärke des Winds zur Sekunde `s`, 0 bis 1. Läuft über das Ende der Schleife hinaus vorn weiter. */
 const gusts = (list: readonly Gust[], seconds: number) => (s: number) =>
@@ -44,6 +45,15 @@ export const HALLWAY: BlockSet = {
     mix(out, t.rate, shape(bandNoise(t.length, t.rate, t.rng, [1100, 3800], true), t.rate, (s) => here(s - 0.4) ** 1.8), 0, 0.17, true);
     // Einzelne trockene Blätter, dichter in der Böe
     for (let i = 0; i < 260; i++) { const s = 31 * t.rng(), near = here(s - 0.5); if (t.rng() < near) mix(out, t.rate, puff(t.rate, t.rng, 0.09, [1500, between(t.rng, 3200, 7500)], 0.006, between(t.rng, 0.005, 0.016)), s, between(t.rng, 0.03, 0.15), true); }
+  }),
+  "fenster-regen": wide("Landregen vor dem Fenster: ein gleichmäßiger Schleier, darin zählbare Tropfen am Glas und auf dem Sims", 29, 0.012, (t, out, right) => {
+    wind(t, out, SHOWER, right * 0.4, 0.35);
+    const here = gusts(SHOWER, 29);
+    // Weit weg rauscht der Hof, nah am Glas ist es heller und schwillt mit den Böen.
+    mix(out, t.rate, shape(bandNoise(t.length, t.rate, t.rng, [420, 1700], true), t.rate, (s) => 0.8 + 0.3 * here(s)), 0, 0.2, true);
+    mix(out, t.rate, shape(bandNoise(t.length, t.rate, t.rng, [2200, 5200], true), t.rate, (s) => 0.6 + 0.6 * here(s - 0.3)), 0, 0.075, true);
+    for (let i = 0; i < 300; i++) { const s = 29 * t.rng(); mix(out, t.rate, puff(t.rate, t.rng, 0.03, [1300, between(t.rng, 2800, 6000)], 0.0005, between(t.rng, 0.002, 0.005)), s, between(t.rng, 0.03, 0.2) * (0.6 + 0.5 * here(s)), true); }
+    for (let i = 0; i < 26; i++) mix(out, t.rate, drop(t.rate, between(t.rng, 430, 820), 0.011), 29 * ((i + between(t.rng, 0, 0.9)) / 26), between(t.rng, 0.08, 0.26), true);
   }),
   "fenster-abend": wide("Abend vor dem Fenster: Der Wind legt sich, nur noch zwei lange Züge", 37, 0.009, (t, out, right) => { wind(t, out, EVENING, right * 0.5, 0.5); }),
   "fenster-schnee": wide("Schnee vor dem Fenster: Er schluckt alles, es bleibt kaum mehr als ein Druck auf den Ohren", 23, 0.004, (t, out, right) => { bed(t, out, [38, 130], 1, 1, 0.3, right * 0.2); bed(t, out, [160, 380], 0.09, 2, 0.6, 0.4 - right * 0.2); }),

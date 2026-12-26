@@ -48,10 +48,14 @@ export const bark = (kit: Kit, { limbs }: Skeleton): BufferGeometry =>
 export type Tint = (random: () => number, at: V3) => readonly [number, number, number];
 /** Sammelt Blätter, Blüten und Schnee als offene Flächen. Farben sind sRGB-Bytes (`bild`) oder Verdeckung, Abnutzung, Schmutz. */
 export class Foliage {
+  /** `inward`: Alles ist nur von −X aus zu sehen, etwa durch ein Fenster. Dann fehlen die Rückseiten, die man auch schräg nie sieht. */
+  private readonly inward: boolean;
+  constructor(inward = false) { this.inward = inward; }
   private points: number[] = []; private normals: number[] = []; private colors: number[] = []; private index: number[] = [];
   face(corners: readonly Vector3[], color: readonly [number, number, number], alpha: number, both = true): void {
     const n = new Vector3().crossVectors(corners[1].clone().sub(corners[0]), corners[2].clone().sub(corners[0])).normalize();
     for (const s of both ? [1, -1] : [1]) {
+      if (this.inward && n.x * s > 0.72) continue;
       const k = this.points.length / 3;
       for (const c of corners) { this.points.push(c.x, c.y, c.z); this.normals.push(n.x * s, n.y * s, n.z * s); this.colors.push(...color.map((v) => Math.round(Math.min(255, Math.max(0, v)))), alpha); }
       for (let i = 1; i < corners.length - 1; i++) this.index.push(k, ...(s > 0 ? [k + i, k + i + 1] : [k + i + 1, k + i]));
@@ -75,8 +79,8 @@ export class Foliage {
   }
 }
 /** Belaubte Äste: um jedes Ende ein Büschel. `share` ist der Anteil der Enden, die überhaupt etwas tragen. */
-export function leaves(kit: Kit, { tips }: Skeleton, { seed, share, per, size, spread, tint, alpha = 0 }: { seed: string; share: number; per: number; size: number; spread: number; tint: Tint; alpha?: number }): BufferGeometry {
-  const random = kit.rng(seed), out = new Foliage(), off = () => (random() - 0.5) * 2 * spread;
+export function leaves(kit: Kit, { tips }: Skeleton, { seed, share, per, size, spread, tint, alpha = 0, inward = false }: { seed: string; share: number; per: number; size: number; spread: number; tint: Tint; alpha?: number; inward?: boolean }): BufferGeometry {
+  const random = kit.rng(seed), out = new Foliage(inward), off = () => (random() - 0.5) * 2 * spread;
   for (const { at: [x, y, z] } of tips) {
     if (random() > share) continue;
     for (let i = 0; i < per; i++) { const at: V3 = [x + off(), y + off() * 0.8, z + off()]; out.leaf(at, size * (0.7 + random() * 0.6), random, tint(random, at), alpha); }

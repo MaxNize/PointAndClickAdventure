@@ -1,9 +1,39 @@
 {
   "schemaVersion": 1,
   "parts": {
+    "jahr-herbst": { "drives": [{ "do": "show", "node": "part:laub-boden" }] },
     "laub-voll": { "drives": [{ "do": "show", "node": "part:laub-hell" }] },
-    "laub-gefallen": { "drives": [{ "do": "show", "node": "part:blatt-bank" }] },
+    "laub-gefallen": { "drives": [{ "do": "show", "node": "part:restlaub" }, { "do": "show", "node": "part:blatt-bank" }] },
+    "herbst-tag": { "drives": [{ "do": "show", "node": "part:aussicht-herbst" }] },
+    "herbst-abend": { "drives": [{ "do": "show", "node": "part:aussicht-abend" }] },
     "jahr-schnee": { "drives": [{ "do": "show", "node": "part:schnee-baum" }, { "do": "show", "node": "part:schnee-bank" }] },
+    "schnee-tag": { "drives": [{ "do": "show", "node": "part:aussicht-schnee" }, { "do": "show", "node": "part:eisblumen" }] },
+    "fenster-abend": {
+      "drives": [
+        { "do": "light", "light": "mond", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "himmel-abend", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "lehrsaalglas", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "saum-abend", "ms": 1200, "offMs": 1200 }
+      ]
+    },
+    "jahr-fruehling": {
+      "drives": [
+        { "do": "show", "node": "part:aussicht-fruehling" },
+        { "do": "show", "node": "part:bluete" },
+        { "do": "show", "node": "part:bluete-dunkel" },
+        { "do": "show", "node": "part:bluetenfall" },
+        { "do": "show", "node": "part:blueten-boden" },
+        { "do": "clip", "asset": "lehrgang-fenster", "clip": "bluetenfall", "mode": "loop" }
+      ]
+    },
+    "jahr-sommernacht": {
+      "drives": [
+        { "do": "show", "node": "part:aussicht-sommernacht" },
+        { "do": "show", "node": "part:laub-nacht" },
+        { "do": "show", "node": "part:gluehwuermchen" },
+        { "do": "clip", "asset": "lehrgang-fenster", "clip": "gluehwuermchen", "mode": "loop" }
+      ]
+    },
     "guttas-tuer-offen": {
       "drives": [
         { "do": "light", "light": "guttaschein", "ms": 1200, "offMs": 1200 },
@@ -15,21 +45,21 @@
   "signals": {
     "gang-tag-herbst": {
       "when": {
-        "all": [
-          {
-            "not": {
-              "any": [
-                { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
-                { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] },
-                { "flag": "zeit.s2w14" }
-              ]
-            }
-          },
-          { "not": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] } }
-        ]
+        "not": {
+          "any": [
+            {
+              "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
+            },
+            { "flag": "zeit.s1w6" },
+            { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20" },
+            { "flag": "zeit.s1w20-morgen" },
+            { "flag": "zeit.s2w1" },
+            { "flag": "zeit.s2w14" }
+          ]
+        }
       },
       "drives": [
-        { "do": "show", "node": "part:aussicht-herbst" },
         { "do": "light", "light": "sonne", "ms": 1200, "offMs": 1200 },
         { "do": "light", "light": "himmel-herbst", "ms": 1200, "offMs": 1200 },
         { "do": "light", "light": "fleck-herbst", "ms": 1200, "offMs": 1200 },
@@ -39,60 +69,149 @@
     "gang-tag-winter": {
       "when": {
         "all": [
+          { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] },
           {
             "not": {
               "any": [
-                { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
-                { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] },
-                { "flag": "zeit.s2w14" }
+                {
+                  "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
+                },
+                { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] }
               ]
             }
-          },
-          { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] }
+          }
         ]
       },
       "drives": [
-        { "do": "show", "node": "part:aussicht-schnee" },
         { "do": "light", "light": "sonne-winter", "ms": 1200, "offMs": 1200 },
         { "do": "light", "light": "himmel-winter", "ms": 1200, "offMs": 1200 },
         { "do": "light", "light": "fleck-winter", "ms": 1200, "offMs": 1200 },
         { "do": "light", "light": "wand-winter", "ms": 1200, "offMs": 1200 }
       ]
     },
-    "gang-abend": {
+    "gang-tag-fruehling": {
       "when": {
-        "any": [
-          { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
-          { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] },
-          { "flag": "zeit.s2w14" }
+        "all": [
+          { "flag": "zeit.s2w1" },
+          {
+            "not": {
+              "any": [
+                {
+                  "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
+                },
+                { "flag": "zeit.s1w19" },
+                { "flag": "zeit.s1w20" },
+                { "flag": "zeit.s1w20-morgen" }
+              ]
+            }
+          }
         ]
       },
       "drives": [
-        { "do": "show", "node": "part:aussicht-abend" },
-        { "do": "light", "light": "mond", "ms": 1200, "offMs": 1200 },
-        { "do": "light", "light": "himmel-abend", "ms": 1200, "offMs": 1200 },
-        { "do": "light", "light": "lehrsaalglas", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "sonne-fruehling", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "fleck-fruehling", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "himmel-fruehling", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "wand-fruehling", "ms": 1200, "offMs": 1200 }
+      ]
+    },
+    "gang-mondnacht": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s2w14" },
+          {
+            "not": {
+              "any": [
+                {
+                  "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
+                },
+                { "flag": "zeit.s1w19" },
+                { "flag": "zeit.s1w20" },
+                { "flag": "zeit.s1w20-morgen" },
+                { "flag": "zeit.s2w1" }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        { "do": "light", "light": "mond-sommer", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "fleck-sommer", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "himmel-sommer", "ms": 1200, "offMs": 1200 },
         { "do": "light", "light": "saum-abend", "ms": 1200, "offMs": 1200 }
       ]
     },
-    "gang-hell": {
+    "gang-regen": {
+      "when": { "flag": "zeit.s1w6" },
+      "drives": [
+        { "do": "show", "node": "part:aussicht-regen" },
+        { "do": "show", "node": "part:regen" },
+        { "do": "clip", "asset": "lehrgang-fenster", "clip": "laeufer", "mode": "loop" },
+        { "do": "clip", "asset": "lehrgang-fenster", "clip": "faeden-0", "mode": "loop" },
+        { "do": "clip", "asset": "lehrgang-fenster", "clip": "faeden-1", "mode": "loop" },
+        { "do": "clip", "asset": "lehrgang-fenster", "clip": "faeden-2", "mode": "loop" }
+      ]
+    },
+    "gang-regenlicht": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s1w6" },
+          {
+            "not": {
+              "any": [
+                {
+                  "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
+                },
+                { "flag": "zeit.s1w19" },
+                { "flag": "zeit.s1w20" },
+                { "flag": "zeit.s1w20-morgen" },
+                { "flag": "zeit.s2w1" },
+                { "flag": "zeit.s2w14" }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        { "do": "light", "light": "wolken", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "himmel-winter", "ms": 1200, "offMs": 1200 }
+      ]
+    },
+    "gang-schneeabend": {
+      "when": { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] },
+      "drives": [{ "do": "show", "node": "part:aussicht-schneeabend" }]
+    },
+    "gang-warm": {
       "when": {
         "not": {
           "any": [
-            { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
+            {
+              "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
+            },
             { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] },
+            { "flag": "zeit.s1w6" },
+            { "flag": "zeit.s2w1" },
             { "flag": "zeit.s2w14" }
           ]
         }
       },
       "drives": [{ "do": "light", "light": "saum-fenster", "ms": 1200, "offMs": 1200 }]
     },
+    "gang-silber": {
+      "when": { "any": [{ "flag": "zeit.s1w6" }, { "flag": "zeit.s2w1" }] },
+      "drives": [{ "do": "light", "light": "saum-silber", "ms": 1200, "offMs": 1200 }]
+    },
     "laub-schatten": {
       "when": {
-        "all": [
-          { "not": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] } },
-          { "not": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] } }
-        ]
+        "not": {
+          "any": [
+            { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20" },
+            { "flag": "zeit.s1w20-morgen" },
+            { "flag": "zeit.s1w4" },
+            { "flag": "zeit.s1w6" },
+            { "flag": "zeit.s2w1" }
+          ]
+        }
       },
       "drives": [{ "do": "show", "node": "part:laub-dunkel" }]
     }
