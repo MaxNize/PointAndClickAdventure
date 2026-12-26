@@ -1,8 +1,9 @@
 // Sitzen, gerechnet statt aufgenommen: Hüfte und Beine passen sich Sitz, Boden und Platz davor an, danach liegen Arme und Hände auf
 // der Platte. Alles folgt aus den Maßen der Figur (restMeasure.ts), deshalb passt es zu jeder Größe. Brust, Hals und Kopf behalten
 // ihren Clip und atmen weiter. Bezug ist der Knoten der Figur: Er steht unter der Mitte der Sitzfläche und blickt über die Platte (+Z).
-import { Euler, MathUtils, Matrix4, Quaternion, Vector3, type Object3D } from "three";
+import { Euler, MathUtils, Matrix4, Quaternion, Vector3, type AnimationClip, type Object3D } from "three";
 import { setWorldQuaternion, solveTwoBone } from "./ik.ts";
+import { createGesture } from "./restGesture.ts";
 import { measureForRest } from "./restMeasure.ts";
 
 export type Rest = {
@@ -28,7 +29,7 @@ export const LISTENING: Posture = { lean: 7, l: { out: 0.045, in: 0.115, turn: 6
 export const SEATED_LOOK = { yaw: 82, pitch: 24, share: { spine: 0.16, chest: 0.26, neck: 0.22, head: 0.36 } } as const;
 
 const RAD = Math.PI / 180, X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), FRONT = new Vector3(0, 0, 1), BACK = new Vector3(0, 0, -1);
-const /** So tief drückt sich der Schenkel in den Sitz */ SINK = 0, /** Sitzt vor der Mitte des Sitzes */ FORWARD = 0.02, SHIN_BACK = 9, /** Steiler fällt der Schenkel nicht ab, dann hängt das Bein, und so weit fällt er dabei */ STEEP = 23, HANG = 9, SPREAD = 0.034, FOREARM_SHARE = 0.45, FINGERS = ["index", "middle", "ring", "pinky"];
+const /** So tief drückt sich der Schenkel in den Sitz */ SINK = 0, /** Sitzt vor der Mitte des Sitzes */ FORWARD = 0.02, SHIN_BACK = 9, /** Steiler fällt der Schenkel nicht ab, dann hängt das Bein, und so weit fällt er dabei */ STEEP = 23, HANG = 9, SPREAD = 0.034, /** Weiter als bis zu diesem Anteil streckt sich kein Arm über die Platte */ STRETCH = 0.88, FOREARM_SHARE = 0.45, FINGERS = ["index", "middle", "ring", "pinky"];
 const v3 = (x: number, y: number, z: number) => new Vector3(x, y, z), about = (axis: Vector3, degrees: number) => new Quaternion().setFromAxisAngle(axis, degrees * RAD);
 const sideOf = (s: Side) => (s === "l" ? -1 : 1);
 
@@ -41,13 +42,13 @@ function facing(side: Side, fingers: Vector3, palm: Vector3): Quaternion {
 export type RestPose = {
   /** Nach dem Clip, vor dem Blick: Becken, Beine und Neigung des Oberkörpers */
   lower(rest: Rest, posture?: Posture): void;
-  /** Nach dem Blick: Arme und Hände */
-  upper(rest: Rest, posture?: Posture): void;
-  /** So viel tiefer als im Stehen sitzt der Kopf (m), nach `lower` */ readonly drop: number;
+  /** Nach dem Blick: Arme und Hände. Eine Hand, die der Clip gerade braucht, folgt ihm (restGesture.ts) */
+  upper(rest: Rest, posture?: Posture, /** Ohne Angabe ohne Übergang */ dt?: number): void;
+  /** So viel tiefer als im Stehen sitzt der Kopf (m) */ drop(rest: Rest): number;
   readonly measures: ReturnType<typeof measureForRest>;
 };
 
-export function createRestPose(root: Object3D, bone: (name: string) => Object3D): RestPose {
+export function createRestPose(root: Object3D, bone: (name: string) => Object3D, idle?: AnimationClip): RestPose {
   root.updateMatrixWorld(true);
   const m = measureForRest(root, bone), hips = bone("hips"), spine = bone("spine"), upperLeg = bone("shin_l").position.length(), lowerLeg = bone("foot_l").position.length();
   const legs = (["l", "r"] as const).map((side) => ({ side, chain: { upper: bone(`thigh_${side}`), lower: bone(`shin_${side}`), end: bone(`foot_${side}`), restPole: FRONT } }));
@@ -58,7 +59,6 @@ export function createRestPose(root: Object3D, bone: (name: string) => Object3D)
   const local = (v: Vector3) => v.sub(origin).applyQuaternion(facingRoot.clone().invert());
   const frame = () => { root.getWorldQuaternion(facingRoot); root.getWorldPosition(origin); };
   const probe = new Vector3();
-  let drop = 0;
 
   /** Höhe der Schenkelgelenke und Lage des Knies: Der Schenkel liegt vom Gesäß bis zur Vorderkante auf, die Sohle steht */
   const sit = ({ height, depth = 0.29, clear = Infinity, turn = 0 }: Rest) => {
@@ -107,10 +107,12 @@ export function createRestPose(root: Object3D, bone: (name: string) => Object3D)
   /** So weit liegt der tiefste Punkt von Hand und Ärmel über der Platte */
   const gap = ({ side }: Arm, { height, edge }: Desk) => { let low = Infinity; for (const { bone: name, at } of m.arm[side]) { const p = local(bone(name).localToWorld(probe.copy(at))); if (p.z > edge - 0.004) low = Math.min(low, p.y); } return low === Infinity ? 0 : low - height - 0.0015; };
   const onDesk = (arm: Arm, desk: Desk, { out, in: inside, turn = 40, roll = 0, curl: bent = 10 }: Exclude<HandPlace, string>, key: string) => {
-    const { side } = arm, k = sideOf(side), hand = facing(side, v3(-k * Math.sin(turn * RAD), 0, Math.cos(turn * RAD)), v3(-k * Math.sin(roll * RAD), -Math.cos(roll * RAD), 0)), shoulder = local(arm.chain.upper.getWorldPosition(new Vector3())).y - desk.height;
+    const { side } = arm, k = sideOf(side), hand = facing(side, v3(-k * Math.sin(turn * RAD), 0, Math.cos(turn * RAD)), v3(-k * Math.sin(roll * RAD), -Math.cos(roll * RAD), 0)), from = local(arm.chain.upper.getWorldPosition(new Vector3())), shoulder = from.y - desk.height;
     // Je näher die Schulter über der Platte, desto weiter gehen die Ellbogen hinaus statt hinab, sonst hebt die Kante den Unterarm an
     const elbow = v3(k * 0.85, MathUtils.clamp((0.1 - shoulder) * 6, -0.32, 0.3), -0.35);
-    const at = (lift: number) => put(arm, v3(k * out, desk.height + lift, desk.edge + inside), hand, elbow);
+    // Kurze Arme legen die Hände näher an die Kante, statt sich zu strecken
+    const long = (arm.chain.lower.position.length() + arm.chain.end.position.length()) * STRETCH, far = from.z + Math.sqrt(Math.max(0, long ** 2 - shoulder ** 2 - (k * out - from.x) ** 2));
+    const at = (lift: number) => put(arm, v3(k * out, desk.height + lift, Math.max(desk.edge, Math.min(desk.edge + inside, far))), hand, elbow);
     curl(arm, bent);
     at(arm.lift);
     // Einmal je Haltung: so weit anheben oder absenken, dass Hand und Ärmel genau aufliegen. Danach weicht der Arm nur noch nach oben aus, wenn die Bewegung ihn in die Platte drückt
@@ -118,12 +120,19 @@ export function createRestPose(root: Object3D, bone: (name: string) => Object3D)
     for (let i = 0, lift = arm.lift; i < 2; i++) { const low = gap(arm, desk); if (low < -0.0005) at(lift -= low); }
   };
 
+  const gesture = createGesture(m, bone, idle, { local, put, turnedBack: (q) => q.premultiply(facingRoot.clone().invert()) });
+  /** Legt eine Hand ab. Ohne Platte liegt sie auf dem Schenkel */
+  const lay = (arm: Arm, rest: Rest, place: Exclude<HandPlace, "clip">, lean = 0) => {
+    if (place === "schoss" || !rest.desk) onLap(arm);
+    else if (place === "wange") atCheek(arm, rest.desk);
+    else onDesk(arm, rest.desk, place, JSON.stringify([rest, place, lean]));
+  };
+
   return {
-    measures: m, get drop() { return drop; },
+    measures: m, drop: (rest) => standing - sit(rest).hip,
     lower(rest, posture = LISTENING) {
       frame();
       const { lean = 0, nod = 0, tilt = 0, feet = [0, 0] } = posture, { hip, knee, reach, back, hangs } = sit(rest), turn = rest.turn ?? 0, spineClip = facingRoot.clone().invert().multiply(spine.getWorldQuaternion(new Quaternion())), yaw = about(Y, turn);
-      drop = standing - hip;
       // Das Becken kippt im Sitzen nach hinten, der Rücken rundet sich darüber
       const pelvis = yaw.clone().multiply(about(X, -7 + lean * 0.5)), at = v3(0, hip, back).sub(joints.clone().applyQuaternion(pelvis));
       hips.position.copy(hips.parent!.worldToLocal(world(at)));
@@ -141,15 +150,14 @@ export function createRestPose(root: Object3D, bone: (name: string) => Object3D)
         setWorldQuaternion(chain.end, turned(legTurn.clone().multiply(about(Y, k * (7 + 40 * Math.abs(step)))).multiply(about(X, hangs ? 24 : 0))));
       });
     },
-    upper(rest, posture = LISTENING) {
+    upper(rest, posture = LISTENING, dt) {
       frame();
       for (const arm of arms) {
         const place = m.holds[arm.side] ? "clip" : posture[arm.side];
         if (place === "clip") continue;
-        if (place === "schoss") onLap(arm);
-        else if (!rest.desk) continue;
-        else if (place === "wange") atCheek(arm, rest.desk);
-        else onDesk(arm, rest.desk, place, JSON.stringify([rest, place, posture.lean]));
+        const clip = gesture.poseOf(arm);
+        lay(arm, rest, place, posture.lean);
+        gesture.play(arm, clip, rest.desk, dt);
       }
     },
   };

@@ -47,6 +47,7 @@ export type CharacterRig = {
   reach(target: Vector3): void;
   /** Sitzt ab dem nächsten Bild auf diesem Sitz unter ihrem Knoten, ohne Angabe steht sie (restPose.ts). Danach `settle`, damit der Stoff ruhig liegt. */
   rest(rest?: Rest, posture?: Posture): void;
+  /** So viel tiefer als im Stehen ist ihr Kopf (m) */ readonly drop: number;
   readonly reaching: boolean;
   /** Laufender Clip und seine Stelle in Sekunden */
   readonly playing: Playing | undefined;
@@ -90,7 +91,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
   const pose = [...bones.values()].map((b) => ({ b, q: b.quaternion.clone(), p: b.position.clone() }));
   const eye = named.get("anchor:blick") ?? bone("head"), palm = named.get(`anchor:griff-${spec.reach}`), arm = { upper: bone(`upperarm_${spec.reach}`), lower: bone(`forearm_${spec.reach}`), end: bone(`hand_${spec.reach}`), restPole: new Vector3(0, 0, -1) }, outward = spec.reach === "l" ? -1 : 1;
   if (palm) palm.userData.grip = true; // hier hält das Spiel, was sie nimmt (director/grab.ts)
-  const seating = createSeating(root, bone, chains, springs), feet = plant ? createFeet(root, bone) : undefined;
+  const seating = createSeating(root, bone, chains, springs, clips.find((c) => c.name === "idle")), feet = plant ? createFeet(root, bone) : undefined;
   if (feet) { feet.onStep = (foot) => rig.onStep?.(foot); feet.onPlant = (...planted) => rig.onPlant?.(...planted); }
   let current = "", turnLeft = 0, speed: number | undefined, before = "", target: Vector3 | undefined, grip: { at: Vector3; time: number; /** Anteil, sinkt beim Abbruch */ share: number; off?: boolean } | undefined;
   /** Gewicht je Clip: Der laufende steigt, alle anderen sinken gleich schnell. So springt auch ein abgebrochener Übergang nicht. */
@@ -153,7 +154,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
     lookAt(at) { target = at?.clone(); },
     reach(at) { if (current !== "reach") before = current; rig.play("reach", { once: true, restart: true, fade: 0.1 }); grip = { at: at.clone(), time: 0, share: 1 }; },
     rest(rest, posture) { seating.set(rest, posture); if (!rest) feet?.reset(); },
-    get swinging() { return feet?.swinging; },
+    get drop() { return seating.drop; }, get swinging() { return feet?.swinging; },
     get reaching() { return grip !== undefined && !grip.off; },
     update(dt) {
       // Der Mixer schreibt nur, was sich ändert. Blick und Griff vom letzten Bild müssen deshalb erst zurück.
@@ -170,7 +171,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
       if (!seating.lower()) feet?.update(dt, { stretch: stretch(), weight: sum > 0 ? (weights.get("walk") ?? 0) / sum : 0, walking: current === "walk", turnLeft });
 
       gazeTo(dt);
-      seating.upper();
+      seating.upper(dt);
       if (grip) {
         const clip = clipOf("reach"), hold = (clip.userData.hold as [number, number] | undefined) ?? [clip.duration * 0.4, clip.duration * 0.6];
         grip.time += dt;
@@ -188,7 +189,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
       springs.update(dt);
       liquids.update(dt, (name) => (sum > 0 ? (weights.get(name) ?? 0) / sum : 0));
     },
-    settle() { springs.reset(); liquids.reset(); feet?.reset(); },
+    settle() { seating.settle(); springs.reset(); liquids.reset(); feet?.reset(); },
     dispose() { mixer.stopAllAction(); mixer.uncacheRoot(root); },
   };
   return rig;

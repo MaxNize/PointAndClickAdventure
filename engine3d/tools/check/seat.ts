@@ -20,7 +20,7 @@ const partOf = (bone: string): string => { for (const [pattern, name] of PARTS) 
 /** Tiefe eines Punkts in einem Kasten: Abstand zur nächsten Fläche, außerhalb 0 */
 export const depthIn = ({ min, max }: Block, x: number, y: number, z: number): number => Math.max(0, Math.min(x - min[0], max[0] - x, y - min[1], max[1] - y, z - min[2], max[2] - z));
 
-export type Seating = { rest: Rest; posture?: Posture; blocks?: readonly Block[]; clips?: readonly string[]; /** Blickziel in der Welt */ look?: Vector3 };
+export type Seating = { rest: Rest; posture?: Posture; blocks?: readonly Block[]; clips?: readonly string[]; /** Blickziel in der Welt */ look?: Vector3; /** Jedes wievielte von 150 Bildern zählt (30 je Sekunde) */ every?: number };
 type Skin = { mesh: SkinnedMesh; points: number[]; at: Float64Array; parts: string[] };
 function skinOf(mesh: SkinnedMesh): Skin {
   const { skinIndex, skinWeight } = mesh.geometry.attributes, names = mesh.skeleton.bones.map((b) => partOf(b.name)), points = Array.from({ length: skinIndex.count }, (_, i) => i);
@@ -33,7 +33,7 @@ function note(found: Map<string, SeatReport>, { points, at, parts }: Skin, block
     if (depth > (found.get(key)?.depth ?? 0)) found.set(key, { part, block: block.name, depth, clip, at: [x, y, z] });
   }
 }
-export function measureSeat(figure: Figure, spec: FigureSpec, { rest, posture = LISTENING, blocks = benchFor(rest), clips = ["idle", "talk"], look }: Seating): SeatReport[] {
+export function measureSeat(figure: Figure, spec: FigureSpec, { rest, posture = LISTENING, blocks = benchFor(rest), clips = ["idle", "talk"], look, every = 30 }: Seating): SeatReport[] {
   const { root, meshes } = figure, rig = createCharacterRig(root, figure.clips, spec), found = new Map<string, SeatReport>(), skins = meshes.map(skinOf);
   (root as Object3D).position.set(0, 0, 0); root.rotation.set(0, 0, 0);
   rig.rest(rest, posture); rig.lookAt(look);
@@ -41,7 +41,7 @@ export function measureSeat(figure: Figure, spec: FigureSpec, { rest, posture = 
     rig.play(clip, { fade: 0, restart: true }); rig.settle();
     for (let f = 1; f <= 150; f++) {
       rig.update(1 / 30);
-      if (f % 30) continue;
+      if (f % every) continue;
       root.updateMatrixWorld(true);
       for (const skin of skins) { place(skin); note(found, skin, blocks, clip); }
     }

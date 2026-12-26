@@ -4,7 +4,7 @@ Auf einem Ruheplatz sitzt eine Figur: Bank, Stuhl, Bettkante. Wer dort sitzt und
 
 ## Stand
 
-- Der Spielkern und die Prüfung kennen Ruheplätze. **Im Bild steht die Figur noch**, das Sitzen im Raum folgt. Bis dahin nennt kein Raum einen.
+- Eine Figur, deren gültiger Platz `rest` nennt, sitzt im Raum sofort richtig: beim Betreten, nach dem Laden, nach einem Schnitt und nach einem Platzwechsel.
 - Hinsetzen und Aufstehen sieht man vorerst nicht. Schalte das Flag nur, wenn die Figur nicht im Bild ist, etwa in einem Schnitt.
 - **In einer [Schicht](schicht.md) zu einem Raum des Grundspiels** ist `rests` noch nicht erlaubt (`game.base-light`). In ihren eigenen Räumen schon.
 
@@ -42,6 +42,13 @@ Es gibt keinen eigenen Effekt. Ein Flag macht einen anderen Platz der Figur gül
 - **Loslaufen:** erst das Flag, dann `walkTo`. Umgekehrt bleibt sie sitzen, und der Kern meldet `effect.character-resting`.
 - **Hingehen und setzen:** erst `walkTo`, dann das Flag. Wechselt das Flag, während sie läuft, geht sie den Weg zu Ende und sitzt danach.
 - **Ansprechen, `face`, `say` und `playAnimation`** gehen im Sitzen wie im Stehen. Ein Platzwechsel ist das nicht.
+
+## Im Sitzen
+
+- **Blick:** Oberkörper und Kopf wenden sich zum Sprecher, bis rund 80° ab der Richtung des Körpers. Becken und Beine bleiben. `face` dreht nur Oberkörper und Kopf, höchstens 45°. Zurück geht es mit `face` auf die Richtung des Platzes. Soll die Gesprächskamera das Gesicht sehen, sitzt die Figur mit `turn` schräg.
+- **Hände:** Sie liegen auf der Platte oder den Schenkeln. Tut ein Arm im Clip etwas (`talk`, `winken`), folgt er ihm, immer über der Platte. Eine Hand mit Requisite folgt ganz dem Clip.
+- **Sprechblase, Augen und Klickkörper** sinken mit. Schritte meldet eine Sitzende nicht.
+- **In einer Szene**, die sie mit `figure` führt, steht sie. Danach sitzt sie sofort wieder.
 
 ## Regeln
 
