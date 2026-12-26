@@ -48,11 +48,11 @@ function namesIn(room: string, effect: Effect, flags: readonly string[] = []): s
 }
 
 test("FA-E-48: im ersten Gespräch werden aus Eisen und Zinn Audacia und Fides", () => {
-  assert.deepEqual(namesIn("lehrsaal", { type: "startDialog", dialog: "sitznachbarn" }), ["Eisen", "Zinn", "Audacia Ferrum"]);
+  assert.deepEqual(namesIn("lehrsaal", { type: "startDialog", dialog: "sitznachbarn" }, ["zeit.s1w1"]), ["Eisen", "Zinn", "Audacia Ferrum"]);
 });
 
 test("FA-E-48: der Professor heißt Salz, bis er sich in der Vorlesung vorstellt", () => {
-  const met = ["audacia.vorgestellt", "fides.vorgestellt"], names = namesIn("lehrsaal", { type: "startCutscene", cutscene: "erste-vorlesung" }, met);
+  const met = ["zeit.s1w1", "audacia.vorgestellt", "fides.vorgestellt"], names = namesIn("lehrsaal", { type: "startCutscene", cutscene: "erste-vorlesung" }, met);
   assert.deepEqual(names.slice(0, 4), ["Salz", "Audacia Ferrum", "Fides Stannum", "Iuvare Sal"]);
   assert.ok(!names.slice(4).includes("Salz"));
 });
@@ -66,4 +66,10 @@ test("FA-E-48: Honor heißt Blei, bis er im Lehrgang seinen Namen sagt", () => {
 test("FA-E-48: Rauch und Haut stellen sich vor, bevor das Projekt beginnt", () => {
   const names = namesIn("lehrsaal", { type: "startCutscene", cutscene: "trends" }, ["zeit.s1w2", "honor.vorgestellt", "audacia.vorgestellt", "k1.r02.vorbei", "k1.w2.freunde"]);
   assert.deepEqual(names, ["Rauch", "Honor Plumbum", "Rauch", "Novitas Fumus", "Audacia Ferrum", "Novitas Fumus", "Haut", "Dominae Feroces"]);
+});
+
+test("FA-E-19: Vita lädt Venia zu Regina und Honor ein, auf beiden Wegen zur selben Antwort", () => {
+  const { nodes } = content.dialogs.get("r09-venia")!, said = nodes.mit!.lines.filter((l) => l.speaker === "player").map((l) => l.text);
+  assert.deepEqual(said, ["Eine hat zwei Decken, einer zählt Punkte. Dazwischen ist ein Platz frei."]);
+  assert.deepEqual(["start", "doch"].map((id) => nodes[id]!.options!.find((o) => o.id === "mit")!.next), ["mit", "mit"]);
 });

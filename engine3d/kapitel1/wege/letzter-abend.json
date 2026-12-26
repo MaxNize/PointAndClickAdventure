@@ -46,6 +46,7 @@
     { "do": "exit", "target": "hotspot-tuer-pruefungssaal" },
     { "do": "interact", "target": "hotspot-aufgabe", "verb": "use" },
     { "do": "choose", "option": "zurueckhalten" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
     { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
     { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "exit", "target": "hotspot-treppe" },

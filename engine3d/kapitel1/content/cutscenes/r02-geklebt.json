@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-geklebt",
+  "steps": [
+    { "type": "setFlag", "flag": "k1.r02.klumpen" },
+    { "type": "wait", "ms": 600 },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "k1.r02.getrennt" }] },
+      "then": [{ "type": "say", "text": "Es hält. Und die Späne kleben mit drin." }],
+      "else": [{ "type": "say", "text": "Es hält. Aber jetzt klebt auch alles zusammen, was nicht hineingehört." }]
+    },
+    { "type": "clearFlag", "flag": "k1.r02.klumpen" }
+  ]
+}

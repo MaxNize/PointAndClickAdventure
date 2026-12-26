@@ -30,7 +30,7 @@
           "do": "door",
           "door": "tuer-professorenzimmer",
           "mark": "kommt",
-          "open": [[0, 0], [0.8, 1], [17.1, 1], [17.9, 0]]
+          "open": [[0, 0], [0.8, 1], [60, 1]]
         },
         {
           "do": "figure",
@@ -53,17 +53,9 @@
           "do": "figure",
           "who": "domus-lignum-hausmeister",
           "mark": "auf",
-          "points": [[4.95, 0.85], [7.6, 1], [10, 1.15]],
+          "points": [[4.95, 0.85], [5.92, 0.8]],
           "speed": 1.1,
-          "go": [[0.8, 5.8]]
-        },
-        {
-          "do": "figure",
-          "who": "honor-plumbum-mitschueler",
-          "mark": "auf",
-          "points": [[7.9, 1.7], [8.6, 1.2], [9.9, 1.15]],
-          "speed": 1.1,
-          "go": [[2.6, 4.9]]
+          "go": [[0, 0.95]]
         }
       ],
       "back": 0
@@ -71,7 +63,11 @@
     "r01-frei": {
       "on": "cutscene",
       "ui": false,
-      "marks": { "auf": { "when": { "flag": "k1.r01.tuer-auf" } }, "geht": { "when": { "flag": "k1.r01.geht" } } },
+      "marks": {
+        "hilfe": { "when": { "flag": "k1.r01.hausmeister" } },
+        "auf": { "when": { "flag": "k1.r01.tuer-auf" } },
+        "geht": { "when": { "flag": "k1.r01.geht" } }
+      },
       "shots": [
         {
           "how": "schnitt",
@@ -90,6 +86,28 @@
         }
       ],
       "plays": [
+        {
+          "do": "door",
+          "door": "tuer-professorenzimmer",
+          "mark": "hilfe",
+          "open": [[0, 1], [6, 1], [6.8, 0]]
+        },
+        {
+          "do": "figure",
+          "who": "domus-lignum-hausmeister",
+          "mark": "hilfe",
+          "points": [[5.92, 0.8], [7.6, 1], [10, 1.15]],
+          "speed": 1.1,
+          "go": [[1.7, 5.8]]
+        },
+        {
+          "do": "figure",
+          "who": "honor-plumbum-mitschueler",
+          "mark": "hilfe",
+          "points": [[7.9, 1.7], [8.6, 1.2], [9.9, 1.15]],
+          "speed": 1.1,
+          "go": [[1.8, 4.1]]
+        },
         {
           "do": "figure",
           "who": "creare-creta-professor-alchemie-techniken",

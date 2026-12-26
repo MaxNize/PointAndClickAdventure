@@ -63,6 +63,9 @@
     { "do": "choose", "option": "klaerwasser" },
     { "do": "choose", "option": "schmutz" },
     { "do": "choose", "option": "bindeleim" },
+    { "do": "interact", "target": "statist-pruefer", "verb": "talk" },
+    { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
     { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
     { "do": "interact", "target": "hotspot-tafel", "verb": "look" }
   ],

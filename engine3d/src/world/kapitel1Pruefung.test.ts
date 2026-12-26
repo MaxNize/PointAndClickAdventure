@@ -9,6 +9,8 @@ import { goalAt } from "./viewCamera.ts";
 
 const PRUEFER = "statist-pruefer", GLORIA = "gloria-vitrum-ehrgeiziger-mitschueler", HONOR = "honor-plumbum-mitschueler", ORDO = "ordo-cera-kommunikator", SAL = "iuvare-sal-professor-alchemie";
 const EXAM = ["zeit.s1w19", "k1.r05.begonnen"], NOTES = ["vorlesung.vorbei", "k1.r01.geloest", "zeit.s1w20", "rettung.salus"];
+/** Nach Ordos Lob: Die Prüfung ist vorbei, Vita kann sich umsehen */
+const DONE = [...EXAM, "k1.r05.geloest", "k1.r05.leer", "k1.r05.lob"];
 const THINGS = ["hotspot-aufgabe", "hotspot-sanduhr"];
 const CLASS = [SAL, HONOR, GLORIA, "dominae-feroces-klassenclown", "venia-argilla-armes-maedchen", "salus-herba-schueler-mit-kranker-mutter", "plus-argentum-schulbully"];
 const textOf = (...ids: string[]) => JSON.stringify(ids.map((id) => content.dialogs.get(id) ?? content.cutscenes.get(id)));
@@ -49,10 +51,33 @@ test("FA-E-41: Aus der Prüfung geht niemand hinaus, ohne Zeugnis auch nicht aus
     runtime.runEffects(exitEffects(roomOf(room).hotspots![door]!.exit!));
     return runtime.state.room;
   };
-  assert.equal(leave("pruefungssaal", "hotspot-tuer-korridor", EXAM), "pruefungssaal");
+  // Nach Ordos Lob führt dieselbe Tür zu den Noten.
+  assert.deepEqual([EXAM, DONE].map((flags) => leave("pruefungssaal", "hotspot-tuer-korridor", flags)), ["pruefungssaal", "lehrsaal"]);
   assert.deepEqual([leave("lehrsaal", "hotspot-tuer-gang", NOTES), leave("lehrsaal", "hotspot-tuer-gang", [...NOTES, "k1.w20.zeugnis"])], ["lehrsaal", "lehrgang"]);
 });
 
+test("FA-E-40: Nach Ordos Lob warten Prüfer und Honor, Ordo ist gegangen, und die Kamera gehört wieder Vita", (t) => {
+  const game = play(t);
+  game.enter("pruefungssaal", DONE);
+  const { frame, world } = game.stage.active, { characters = [] } = roomOf("pruefungssaal"), scene = worlds.get("pruefungssaal")!.scenes["r05-lob"]!;
+  assert.deepEqual([scene.back, scene.look], [undefined, undefined], "das Bild bleibt hell und fährt zurück");
+  assert.deepEqual(targetsOf("pruefungssaal", game.state).filter((id) => !id.startsWith("hotspot-")).sort(), [HONOR, PRUEFER].sort());
+  assert.deepEqual(crowded(game, "pruefungssaal").filter((line) => line.startsWith("gespraech-")), []);
+  for (const who of [PRUEFER, HONOR]) {
+    const { walkTo } = characters.filter((c) => c.character === who && (!c.visibleIf || isVisible(c.visibleIf, game.state))).at(-1)!;
+    game.look(goalAt(frame, world, [walkTo.x, walkTo.y]));
+    const { share, instead } = game.clickable(who);
+    assert.ok(share > 0.4, `${who}: ${share.toFixed(2)}, dort ${instead.join()}`);
+  }
+});
+
+test("FA-E-41: Vita hält die Medaille schon hoch, wenn das Bild auf ihre Hände schneidet", () => {
+  const { scenes, gives } = worlds.get("pruefungssaal")!, scene = scenes["r05-lob"]! as unknown as { marks: Record<string, object> }, { raise } = gives!.medaille! as unknown as { raise: { when: object; ms: number } };
+  const steps = content.cutscenes.get("r05-lob")!.steps as { type: string; item?: string; ms?: number }[], got = steps.findIndex(({ item }) => item === "pruefungspreis"), said = steps.findIndex(({ type }, i) => i > got && type === "say");
+  assert.deepEqual(scene.marks.erhalten, { when: { hasItem: "pruefungspreis" } });
+  assert.match(JSON.stringify(raise.when), /"flag":"szene\.r05-lob\.erhalten"/);
+  assert.ok(steps.slice(got, said).reduce((sum, { ms = 0 }) => sum + ms, 0) >= raise.ms, "Der Schnitt kommt, bevor die Hand oben ist");
+});
 test("FA-G-02: Die Prüfung steckt in einem Dialog, den genau eine Stelle startet", () => {
   const starts = [...content.rooms.values()].flatMap(({ def }) => JSON.stringify(def).match(/"dialog":"raetsel-r05-spiel"/g) ?? []);
   assert.equal(starts.length, 1);
@@ -104,5 +129,4 @@ test("FA-E-41: Fabians Sätze zur Prüfung stehen wörtlich da", () => {
     "Knapp. Und trotzdem interessant.", "Keine Sorge. Ich schreibe nur auf, was ohnehin geschieht.", "Die Regierung fördert Talente. Und Talente zeigen sich, früher oder später.",
     "Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.",
   ]) assert.ok(said.includes(line), line);
-  assert.equal(worlds.get("pruefungssaal")!.scenes["r05-lob"]!.back, "stay");
 });

@@ -44,7 +44,10 @@
   "steps": [
     { "do": "exit", "target": "hotspot-treppe" },
     { "do": "exit", "target": "hotspot-tuer-pruefungssaal" },
-    { "do": "useItem", "item": "splitter", "target": "hotspot-aufgabe" }
+    { "do": "useItem", "item": "splitter", "target": "hotspot-aufgabe" },
+    { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "talk" },
+    { "do": "interact", "target": "statist-pruefer", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" }
   ],
   "expect": {
     "flags": ["k1.r05.geloest", "rettung.gloria", "k1.r05.splitter", "zeit.s1w20"],

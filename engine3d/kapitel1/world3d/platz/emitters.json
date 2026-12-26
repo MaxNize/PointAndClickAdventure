@@ -37,29 +37,29 @@
       "rate": 5
     },
     "atem-fides": {
-      "effect": "steam",
+      "effect": "breath",
       "node": "emit:atem-fides",
-      "rate": 0.8
+      "rate": 0.36
     },
     "atem-audacia": {
-      "effect": "steam",
+      "effect": "breath",
       "node": "emit:atem-audacia",
-      "rate": 0.8
+      "rate": 0.4
     },
     "atem-regina": {
-      "effect": "steam",
+      "effect": "breath",
       "node": "emit:atem-regina",
-      "rate": 0.8
+      "rate": 0.38
     },
     "atem-honor": {
-      "effect": "steam",
+      "effect": "breath",
       "node": "emit:atem-honor",
-      "rate": 0.8
+      "rate": 0.43
     },
     "atem-gutta": {
-      "effect": "steam",
+      "effect": "breath",
       "node": "emit:atem-gutta",
-      "rate": 0.8
+      "rate": 0.32
     },
     "feuer-5": {
       "effect": "flame",
@@ -75,6 +75,16 @@
       "effect": "flame",
       "node": "emit:fackel",
       "rate": 0.22
+    },
+    "atem-kind-1": {
+      "effect": "breath",
+      "node": "emit:atem-kind-1",
+      "rate": 0.44
+    },
+    "atem-kind-2": {
+      "effect": "breath",
+      "node": "emit:atem-kind-2",
+      "rate": 0.47
     }
   },
   "signals": {
@@ -123,6 +133,30 @@
         {
           "do": "emit",
           "emitter": "atem-gutta"
+        }
+      ]
+    },
+    "atem-kinder": {
+      "when": {
+        "all": [
+          {
+            "flag": "gebet.atem-2"
+          },
+          {
+            "not": {
+              "flag": "gebet.gesprochen"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "atem-kind-1"
+        },
+        {
+          "do": "emit",
+          "emitter": "atem-kind-2"
         }
       ]
     }

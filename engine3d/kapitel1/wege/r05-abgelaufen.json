@@ -53,6 +53,7 @@
     { "do": "choose", "option": "bindeleim" },
     { "do": "choose", "option": "erwaermen" },
     { "do": "choose", "option": "erwaermen" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
     { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
     { "do": "interact", "target": "gloria-vitrum-ehrgeiziger-mitschueler", "verb": "talk" },

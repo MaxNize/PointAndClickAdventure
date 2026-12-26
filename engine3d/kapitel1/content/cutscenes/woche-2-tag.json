@@ -4,6 +4,10 @@
   "steps": [
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-3" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
     { "type": "wait", "ms": 4200 }
   ]
 }

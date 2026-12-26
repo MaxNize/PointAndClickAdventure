@@ -816,8 +816,8 @@
     },
     {
       "character": "honor-plumbum-mitschueler",
-      "x": 1560,
-      "y": 330,
+      "x": 1580,
+      "y": 340,
       "facing": "left",
       "walkTo": { "x": 1380, "y": 330 },
       "visibleIf": { "flag": "k1.r01.hausmeister" },
@@ -825,8 +825,8 @@
     },
     {
       "character": "domus-lignum-hausmeister",
-      "x": 1700,
-      "y": 230,
+      "x": 1184,
+      "y": 160,
       "facing": "left",
       "walkTo": { "x": 1520, "y": 230 },
       "visibleIf": { "flag": "k1.r01.hausmeister" },

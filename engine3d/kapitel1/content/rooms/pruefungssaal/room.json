@@ -53,10 +53,26 @@
   },
   "hotspots": {
     "hotspot-tuer-korridor": {
-      "verbs": { "look": [{ "type": "say", "text": "Da geht es zurück in den Korridor. Jetzt nicht." }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.geloest" }] },
+            "then": [{ "type": "say", "text": "Eine Woche warten, dann gibt es Noten. Honor zählt bestimmt die Stunden." }],
+            "else": [{ "type": "say", "text": "Da geht es zurück in den Korridor. Jetzt nicht." }]
+          }
+        ]
+      },
       "exit": {
-        "if": { "any": [{ "not": { "flag": "zeit.s1w19" } }, { "flag": "k1.r05.geloest" }] },
-        "else": [{ "type": "say", "text": "Wer jetzt hinausgeht, ist durchgefallen. Und Honor stünde allein hier." }]
+        "if": { "not": { "flag": "zeit.s1w19" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r05.geloest" },
+            "then": [{ "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }],
+            "else": [{ "type": "say", "text": "Wer jetzt hinausgeht, ist durchgefallen. Und Honor stünde allein hier." }]
+          }
+        ]
       }
     },
     "hotspot-klaerwasser": {
@@ -132,8 +148,7 @@
                 "cond": { "flag": "k1.r05.fertig" },
                 "then": [
                   { "type": "startCutscene", "cutscene": "r05-geschafft" },
-                  { "type": "startCutscene", "cutscene": "r05-lob" },
-                  { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+                  { "type": "startCutscene", "cutscene": "r05-lob" }
                 ],
                 "else": [
                   {
@@ -141,8 +156,7 @@
                     "cond": { "flag": "k1.r05.splitter" },
                     "then": [
                       { "type": "startCutscene", "cutscene": "r05-splitter" },
-                      { "type": "startCutscene", "cutscene": "r05-lob" },
-                      { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+                      { "type": "startCutscene", "cutscene": "r05-lob" }
                     ],
                     "else": [
                       {
@@ -150,8 +164,7 @@
                         "cond": { "flag": "k1.r05.abgelaufen" },
                         "then": [
                           { "type": "startCutscene", "cutscene": "r05-abgelaufen" },
-                          { "type": "startCutscene", "cutscene": "r05-lob" },
-                          { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+                          { "type": "startCutscene", "cutscene": "r05-lob" }
                         ],
                         "else": [
                           {
@@ -159,8 +172,7 @@
                             "cond": { "flag": "k1.r05.leicht" },
                             "then": [
                               { "type": "startCutscene", "cutscene": "r05-leicht" },
-                              { "type": "startCutscene", "cutscene": "r05-lob" },
-                              { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+                              { "type": "startCutscene", "cutscene": "r05-lob" }
                             ]
                           }
                         ]
@@ -183,8 +195,7 @@
         "splitter": [
           { "type": "setFlag", "flag": "k1.r05.splitter" },
           { "type": "startCutscene", "cutscene": "r05-splitter" },
-          { "type": "startCutscene", "cutscene": "r05-lob" },
-          { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+          { "type": "startCutscene", "cutscene": "r05-lob" }
         ],
         "geschichtsbuch": [
           {
@@ -214,9 +225,18 @@
         ],
         "talk": [
           {
-            "type": "say",
-            "text": "Fragen beantworte ich nachher. Dann nützen sie dir nichts mehr.",
-            "speaker": "statist-pruefer"
+            "type": "if",
+            "cond": { "flag": "k1.r05.lob" },
+            "then": [
+              { "type": "say", "text": "Jetzt ist nachher. Keine Fragen mehr? Das sagen alle.", "speaker": "statist-pruefer" }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Fragen beantworte ich nachher. Dann nützen sie dir nichts mehr.",
+                "speaker": "statist-pruefer"
+              }
+            ]
           }
         ]
       }
@@ -274,12 +294,43 @@
       }
     },
     {
+      "character": "honor-plumbum-mitschueler",
+      "x": 1450,
+      "y": 290,
+      "facing": "left",
+      "walkTo": { "x": 1290, "y": 330 },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.lob" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Die Federn sind eingepackt. Er tut so, als hätte er nicht gewartet." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.honor" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Ich hab es aufgeschrieben, mit Uhrzeit. Morgen glaub ich mir sonst nicht.",
+                "speaker": "honor-plumbum-mitschueler"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Bestanden ist bestanden. Das sag ich mir jetzt, bis es stimmt.",
+                "speaker": "honor-plumbum-mitschueler"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "character": "ordo-cera-kommunikator",
       "x": 640,
       "y": 190,
       "facing": "front",
       "walkTo": { "x": 740, "y": 330 },
-      "visibleIf": { "flag": "zeit.s1w19" },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.lob" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Siegelwachs. Das habe ich schon einmal gerochen, nachts im Gang." }],
         "talk": [
