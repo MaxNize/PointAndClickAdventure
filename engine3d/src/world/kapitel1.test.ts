@@ -21,12 +21,13 @@ test("FA-E-40: Kapitel 1 ist gültig: Kern, Räume, Tür an derselben Stelle, de
 });
 
 test("FA-E-40: Im Lehrsaal trifft ein Klick aus der Standardkamera jedes der 13 Ziele und jede Figur, hell und dunkel", (t) => {
-  const game = play(t);
-  for (const id of ROOMS) for (const [when, flags] of [["hell", LIGHT], ["dunkel", DARK]] as const) {
+  // Im Lehrgang folgt die Kamera, das prüft lehrgang.test.ts.
+  const game = play(t), id = SAAL;
+  for (const [when, flags] of [["hell", LIGHT], ["dunkel", DARK]] as const) {
     game.enter(id, flags);
     game.look(standardGoal(game.stage.active.frame, game.stage.active.view));
     const targets = targetsOf(id, game.state);
-    assert.equal(targets.length, id === SAAL ? 13 + 3 : 3);
+    assert.equal(targets.length, 13 + 3);
     assert.deepEqual(targets.flatMap((h) => { const hit = game.aim(h); return hit === h ? [] : [`${h}: ${hit}`]; }), [], `${id} ${when}`);
   }
 });
