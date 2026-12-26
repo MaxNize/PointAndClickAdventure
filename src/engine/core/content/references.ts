@@ -1,8 +1,9 @@
 // Prüfungen über Dateien hinweg (NF-V-01): content.ref-missing, content.animation-missing und content.flag-never-set
 // (Asset-Vertrag: Aktionen).
+// Dazu Plätze, die nie gelten (room.character-shadowed, FA-E-49).
 // `collectUses` und `neverSetFlags` nutzt auch der Inhaltsgraph (FA-DEV-12).
 import type { ContentError, Item, Recipe, Room } from "../schema/index.ts";
-import type { ContentIndex } from "./load.ts";
+import type { ContentIndex, RoomEntry } from "./load.ts";
 import { at, emptyUses, ref, walkCondition, walkEffects, walkTarget, type At, type FlagSite, type RefKind, type Uses } from "./uses.ts";
 
 function walkRoom(room: Room, a: At) {
@@ -43,6 +44,19 @@ function walkItem(item: Item, a: At) {
 function walkRecipe(recipe: Recipe, a: At) {
   ref(at(a, "result"), "item", recipe.result, "craft");
   walkCondition({ flag: recipe.unlockedBy }, at(a, "unlockedBy"));
+}
+
+/**
+ * Es gilt der erste sichtbare Eintrag einer Figur (FA-E-49). Hinter einem Eintrag ohne `visibleIf` kommt deshalb kein
+ * weiterer derselben Figur je an die Reihe. Gemeldet je verdecktem Eintrag.
+ */
+function shadowedErrors({ def, file }: RoomEntry): ContentError[] {
+  const list = def.characters ?? [];
+  return list.flatMap(({ character }, i) => {
+    const before = list.findIndex((p) => p.character === character && p.visibleIf === undefined);
+    if (before < 0 || before >= i) return [];
+    return [{ code: "room.character-shadowed", file, message: `characters.${i}: Platz von „${character}“ gilt nie, weil characters.${before} kein visibleIf hat. Eintrag ohne visibleIf ans Ende stellen` }];
+  });
 }
 
 /** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Dialog, Sequenz, Gegenstand, Rezept). */
@@ -107,5 +121,6 @@ export function referenceErrors(content: ContentIndex): ContentError[] {
     if (message) add("content.animation-missing", a.file, message);
   }
   for (const f of neverSetFlags(uses)) add("content.flag-never-set", f.file, `${f.where}: Flag „${f.flag}“ wird nirgends gesetzt`);
+  for (const [, room] of content.rooms) errors.push(...shadowedErrors(room));
   return errors;
 }

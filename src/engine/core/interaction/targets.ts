@@ -4,6 +4,7 @@
 // Reihenfolge: Hotspot, Figur, Gegenstand.
 import type { ContentIndex } from "../content/load.ts";
 import type { Effect, Facing, Position, Room } from "../schema/index.ts";
+import { placementOf } from "../scene/placement.ts";
 import { isVisible, type WorldState } from "../state/conditions.ts";
 import { isPlacedItemShown } from "../state/placedItems.ts";
 
@@ -50,8 +51,8 @@ function hotspotTarget({ room, state, id }: Lookup): InteractionTarget | undefin
 }
 
 function characterTarget({ content, room, state, id }: Lookup): InteractionTarget | undefined {
-  const p = room.characters?.find((c) => c.character === id);
-  if (!p || !isVisible(p.visibleIf, state)) return undefined;
+  const p = placementOf(room, id, state);
+  if (!p) return undefined;
   const name = content.characters.get(id)?.def.name ?? id;
   return { id, kind: "character", name, walkTo: p.walkTo, verbs: p.verbs, exit: false, itemEffects: p.give };
 }

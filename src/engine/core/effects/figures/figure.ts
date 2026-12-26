@@ -6,8 +6,8 @@ import type { ContentIndex } from "../../content/load.ts";
 import type { EngineEvents, EventBus, RuntimeError } from "../../runtime/events.ts";
 import { advance } from "../../runtime/movement.ts";
 import type { GameState, PlayerState } from "../../runtime/state.ts";
+import { placementOf } from "../../scene/placement.ts";
 import { facingFromMotion } from "../../scene/view.ts";
-import { isVisible } from "../../state/conditions.ts";
 
 /** Schlüssel der Spielfigur, wie `PLAYER` in runtime.ts. Hier ohne Import, sonst Zyklus über den Effekt-Läufer. */
 const PLAYER_KEY = "player";
@@ -17,10 +17,11 @@ export type Figure = { actor: string; character: string; pose: PlayerState };
 
 const missing = (message: string): { error: RuntimeError } => ({ error: { code: "effect.character-missing", message } });
 
-/** Platzierung der Figur `id` im aktuellen Raum, wenn es die Figur gibt und sie nach `visibleIf` sichtbar ist. */
-function visiblePlacement(content: ContentIndex, state: GameState, id: string) {
-  const placed = content.rooms.get(state.room)?.def.characters?.find((p) => p.character === id);
-  return content.characters.has(id) && placed && isVisible(placed.visibleIf, state) ? placed : undefined;
+/** Eintrag der Figur `id` im aktuellen Raum, der gerade gilt (FA-E-49), und seine Stelle in `room.characters`. */
+function currentPlace(content: ContentIndex, state: GameState, id: string) {
+  const room = content.rooms.get(state.room)?.def;
+  const placed = room && placementOf(room, id, state);
+  return placed && { placed, place: room.characters!.indexOf(placed) };
 }
 
 /**
@@ -33,15 +34,29 @@ export function resolveFigure(content: ContentIndex, state: GameState, character
   const id = character ?? player;
   if (id === undefined) return missing("Effekt ohne Figur: game.json nennt keine Spielfigur");
   if (id === player) return { actor: PLAYER_KEY, character: id, pose: state.player };
-  const placed = visiblePlacement(content, state, id);
-  if (!placed) return missing(`Figur „${id}“ steht nicht sichtbar im Raum „${state.room}“`);
+  const current = content.characters.has(id) ? currentPlace(content, state, id) : undefined;
+  if (!current) return missing(`Figur „${id}“ steht nicht sichtbar im Raum „${state.room}“`);
   const actor = `figur-${id}`;
   let pose = state.figures.get(actor);
   if (!pose) {
-    pose = { character: id, x: placed.x, y: placed.y, facing: placed.facing, path: [] };
+    const { placed, place } = current;
+    pose = { character: id, place, x: placed.x, y: placed.y, facing: placed.facing, path: [] };
     state.figures.set(actor, pose);
   }
   return { actor, character: id, pose };
+}
+
+/**
+ * Gilt für eine Figur jetzt ein anderer Eintrag als der, von dem ihre Pose stammt, verwirft das eine ruhende Pose: Die
+ * Figur steht am neuen Platz (FA-E-49). Wer gerade läuft, behält seinen Weg. Ist kein Eintrag sichtbar, bleibt alles.
+ */
+export function dropStalePoses(content: ContentIndex, state: GameState): void {
+  for (const [actor, pose] of state.figures) {
+    const place = currentPlace(content, state, pose.character)?.place;
+    if (place === undefined || place === pose.place) continue;
+    if (pose.path.length > 0) pose.place = place;
+    else state.figures.delete(actor);
+  }
 }
 
 /** Meldet die Pose eines Akteurs als `actorMoved`. */
