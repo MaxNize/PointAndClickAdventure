@@ -47,7 +47,7 @@ Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad),
 
 - [Gedrückthalten](kamera.md#überspringen) führt vom Zitat zur Fahrt, noch einmal gehalten ins Spiel. Jede Taste zählt, auch `Esc`.
 - Ab der Fahrt folgt der Blick der Maus um höchstens 1,5°.
-- „Bewegung verringern“ zeigt vier stehende Bilder mit Blende, rund 24 s.
+- „Bewegung verringern“ zeigt vier stehende Bilder mit Blende, rund 27 s. Das erste ist das ganze Zitat mit seiner Quelle, 11 s lang.
 
 ## Abschied
 
