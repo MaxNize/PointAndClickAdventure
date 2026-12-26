@@ -1,7 +1,7 @@
 # Funktionale Anforderungen: Engine
 Teil des [Anforderungskatalogs](../03-anforderungen.md).
 
-Aus dem [Engine-Konzept](../../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-30 stammen aus Issue #269, FA-E-30 wendet die Zeichenreihenfolge aus FA-E-02 auf Props an. FA-E-31 bis FA-E-45, FA-E-50 und FA-E-52 bis FA-E-54 beschreiben die 3D-Fassung in `engine3d/`, FA-E-46 bis FA-E-49 stammen aus der Planung von Kapitel 1. Die 2D-Anforderungen gelten, bis das Spiel auf 3D umschaltet.
+Aus dem [Engine-Konzept](../../architektur/engine-konzept.md) der Architektur. Die Nummern folgen der Architektur-Liste E-01 bis E-22. Unit-Tests laufen gegen den Kern, E2E-Tests im Referenz-Testraum. *Einheit* = viewBox-Einheit des Raums. *Akteur*, *Interaktionsziel*, *Prop*, *Anker*, *Basislinie*: siehe [Asset-Vertrag](../../architektur/asset-vertrag/README.md#begriffe). FA-E-25 bis FA-E-30 stammen aus Issue #269, FA-E-30 wendet die Zeichenreihenfolge aus FA-E-02 auf Props an. FA-E-31 bis FA-E-45, FA-E-50 bis FA-E-55 beschreiben die 3D-Fassung in `engine3d/`, FA-E-46 bis FA-E-49 stammen aus der Planung von Kapitel 1. Die 2D-Anforderungen gelten, bis das Spiel auf 3D umschaltet.
 
 | ID | Bereich | Nutzerrolle | Anforderung | Akzeptanzkriterium |
 |---|---|---|---|---|
@@ -59,3 +59,4 @@ Aus dem [Engine-Konzept](../../architektur/engine-konzept.md) der Architektur. D
 | FA-E-52 | Räume in späteren Kapiteln | Spieler | Das System muss die Räume eines früheren Kapitels in einem späteren mit dessen Einträgen zeigen. | Unit-Test: vor dem Flag 0 Einträge der Schicht, danach 0 des Prologs, Prolog Datei für Datei gleich. |
 | FA-E-53 | Beigaben im fertigen Raum | Entwickler | Das System muss einem gebackenen Raum Gegenstände hinzufügen, ohne sein Licht neu zu rechnen. | Unit-Test: gleicher Lichtschlüssel mit und ohne Beigabe. |
 | FA-E-54 | Anfang von Kapitel 1 | Spieler | Das System muss Kapitel 1 mit dem Spielstand beginnen, mit dem der Prolog endet. | Unit-Test: 0 Abweichungen in Flags und Inventar. |
+| FA-E-55 | Farbwelt je Kapitel | Spieler | Das System muss die Lampen eines 3D-Raums in den Farben der Farbwelt zeichnen, deren Bedingung in der Liste „rules“ als letzte erfüllt ist. | Unit-Test mit 2 Farbwelten und 1 Flag: je Zustand 0 Abweichungen der Lampenfarben vom Sollwert. Lampen ohne Rolle und Räume ohne „look.palette“: 0 geänderte Werte. |

@@ -8,4 +8,4 @@ export function readWorld(root: string, options?: { world?: string; over?: strin
   /** Raum des Grundspiels → Assets, die eine Beigabe hineinstellt */ extras: ReadonlyMap<string, ReadonlySet<string>>;
   /** Dateien aus dem Ordner des Spiels allein, ohne Vorrat und Grundspiel */ ownFiles: Record<string, unknown>;
 };
-export function readAssetNodes(root: string): { nodes: Map<string, string[]>; clips: Map<string, string[]>; materials: Map<string, string[]>; issues: Issue[] };
+export function readAssetNodes(root: string): { nodes: Map<string, string[]>; clips: Map<string, string[]>; materials: Map<string, string[]>; /** Asset → Teil → Farbwelten seiner Fassungen */ painted: Map<string, Record<string, string[]>>; issues: Issue[] };

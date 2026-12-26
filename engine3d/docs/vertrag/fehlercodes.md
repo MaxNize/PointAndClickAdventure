@@ -9,8 +9,9 @@ world3d/keller/base.json › hotspots.hotspot-fass: Hotspot aus room.json ist ni
 ```
 
 - **Fehler** machen `npm run check` rot. **Offen** heißt: Hier fehlt noch etwas, das später kommt. Das ist eine Warnung, mit `CHECK_STRICT=1` ein Fehler. **Hinweis** macht nie rot.
+- Die Codes zu Licht und Farbwelten stehen in [fehlercodes-licht.md](fehlercodes-licht.md).
 - Codes, die beim Bauen, beim Backen oder erst im Browser erscheinen, stehen in [fehlercodes-betrieb.md](fehlercodes-betrieb.md).
-- Ein Test vergleicht beide Listen mit dem Quelltext, in beide Richtungen. Zu jedem Code unter „Prüfung“ gibt es einen Test, der ihn auslöst.
+- Ein Test vergleicht alle drei Listen mit dem Quelltext, in beide Richtungen. Zu jedem Code unter „Prüfung“ gibt es einen Test, der ihn auslöst.
 - Die Codes `content.*`, `room.*`, `dialog.*`, `item.*`, `recipe.*` und `walkthrough.*` gehören zum Spielkern. Sie stehen in [dessen Liste](../../../docs/architektur/asset-vertrag/fehlercodes.md).
 - Von den Figurenregeln haben nur die für gelieferte Figuren Codes. Die übrigen melden Text ([figur.md](figur.md)), ihre Codes kommen noch.
 
@@ -75,7 +76,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.part-unknown` | Raumteil gibt es in `room.json` nicht, auch unter `grey` |
 | `room3d.pair-not-opposite`, `room3d.pair-empty` | Die zwei Teile eines Paars sind nicht genau gegenteilig sichtbar, oder beide tun nichts |
 | `room3d.asset-missing` | Assets sind noch nicht gebaut (offen) |
-| `room3d.report-invalid` | Bericht eines Assets ist kaputt. Neu bauen mit `npm run assets` |
+| `room3d.report-invalid` | Bericht eines Assets ist kaputt oder nennt gemalte Fassungen nicht unter `palettes`. Neu bauen mit `npm run assets` |
 | `room3d.node-missing` | Knoten gibt es in keinem Asset des Raums. Offen, solange Assets fehlen |
 | `room3d.node-ambiguous` | Knoten gibt es in mehreren Assets des Raums. Auch Graukästen desselben Hotspots gehören in ein Asset |
 | `room3d.ref-missing` | Verweis ins Leere. Bei Licht, Effekt, Klang und Kamera offen |
@@ -83,7 +84,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.drive-type` | Antrieb `motion` und `pose` verwechselt |
 | `room3d.spin-timing` | Anlauf oder Auslauf widerspricht der `phase` |
 | `room3d.gear-source`, `room3d.gear-cycle` | Zahnrad hängt an etwas, das sich nicht dreht, oder Zahnräder treiben sich im Kreis an |
-| `room3d.flag-never` | Eine Bedingung fragt ein Flag, das im Inhalt nichts setzt: Tippfehler, oder die Szene dazu fehlt noch (offen) |
+| `room3d.flag-never` | Eine Bedingung oder eine Regel für alle Räume fragt ein Flag, das im Inhalt nichts setzt: Tippfehler, oder die Szene dazu fehlt noch (offen) |
 | `room3d.clip-missing` | Den Clip hat das Asset oder die Figur nicht |
 | `room3d.clip-mode` | Derselbe Clip läuft an zwei Stellen verschieden |
 | `room3d.actor-unknown` | Figur steht nicht in `room.json` |
@@ -127,26 +128,6 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 | `figure.triangles` | Die Figur hat mehr Dreiecke, als ihre [Rolle](figur.md#dreiecke-und-rolle) erlaubt. Im neuen Stil bricht damit schon der Bau ab, gekürzt wird dort in `density.ts`, bei Vita in `detail.ts` |
 | `figure.fine-mismatch` | Die [feine Fassung](figur.md#normale-und-feine-fassung) passt nicht zur normalen, oder zu ihr gibt es keine Figur. Bei einer Lieferung meldet es schon `npm run figur` |
 | `figure.fine-missing` | Es gibt nur die normale Fassung. Nur zu wissen, steht bei den Werten und beim Import und macht nie rot oder gelb |
-
-## Prüfung: Licht
-
-Schritte `room3d` und `licht`, Regeln in [licht.md](licht.md).
-
-| Code | Bedeutung |
-|---|---|
-| `light.look-missing` | Der Raum hat eine `lights.json` oder Lampen, aber kein `look` |
-| `light.position-missing` | Lampe ohne Ort |
-| `light.shadow-missing` | Der Raum hat ein `look`, aber kein Hauptlicht: In `lights.json` hat keine Lampe `shadow`, oder die erste davon wird getragen |
-| `light.file-wrong` | Lampe steht nicht in `lights.json` und ist kein Blitz eines Effekts. Im Spiel bliebe sie aus |
-| `light.dim-unknown` | `look.dim` nennt eine Lampe, die es nicht gibt |
-| `light.with-unknown`, `light.seat-unknown` | `with` oder `seat` nennt keine passende Lampe |
-| `light.carried-unknown` | `carried` nennt keine Übergabe aus `gives` dieses Raums |
-| `light.slots-full` | Mehr Lampen in Echtzeit, als es Plätze gibt |
-| `light.shadow-unseated` | Lampe mit `shadow`, die gar nicht in Echtzeit rechnet |
-| `light.missing` | Gebackene Lichtdatei fehlt |
-| `light.pointer` | Statt der `.bin` liegt nur der Verweis von Git LFS da. Holen mit `git lfs checkout <datei>`. In der CI kein Fehler, sie lädt die Dateien nie |
-| `light.stale`, `light.draft` | Gebackenes Licht passt nicht mehr zum Raum, oder es ist nur ein Entwurf |
-| `light.large` | Lichtdatei über 10 MB (Hinweis) |
 
 ## Prüfung: Effekte
 
