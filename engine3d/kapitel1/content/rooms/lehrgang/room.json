@@ -6,10 +6,10 @@
   "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 560, "scale": 1 } },
   "spawns": {
     "start": { "x": 560, "y": 330, "facing": "left" },
-    "von-lehrsaal": { "x": 760, "y": 230, "facing": "right" },
-    "von-professorenzimmer": { "x": 980, "y": 200, "facing": "front" },
+    "von-lehrsaal": { "x": 970, "y": 420, "facing": "right" },
+    "von-professorenzimmer": { "x": 900, "y": 520, "facing": "front" },
     "von-treppe": { "x": 1900, "y": 250, "facing": "left" },
-    "von-bibliothek": { "x": 1520, "y": 230, "facing": "front" },
+    "von-bibliothek": { "x": 1430, "y": 520, "facing": "right" },
     "von-platz": { "x": 1000, "y": 300, "facing": "left" }
   },
   "onEnter": [
@@ -679,7 +679,7 @@
       "y": 470,
       "facing": "left",
       "walkTo": { "x": 1800, "y": 420 },
-      "visibleIf": { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "zeit.s1w6" } }] },
+      "visibleIf": { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Ton. Sie macht sich so schmal, dass das Fenster größer wirkt." }],
         "talk": [
@@ -689,6 +689,18 @@
             "speaker": "venia-argilla-armes-maedchen"
           }
         ]
+      }
+    },
+    {
+      "character": "venia-argilla-armes-maedchen",
+      "x": 2190,
+      "y": 470,
+      "facing": "left",
+      "walkTo": { "x": 2060, "y": 460 },
+      "visibleIf": { "all": [{ "flag": "k1.r09.geloest" }, { "not": { "flag": "zeit.s1w6" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ton. Sie macht sich so schmal, dass das Fenster größer wirkt." }],
+        "talk": [{ "type": "startDialog", "dialog": "r09-venia" }]
       }
     }
   ]
