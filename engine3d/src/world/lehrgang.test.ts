@@ -11,7 +11,7 @@ const ROOM = "lehrgang", { hotspots = {}, spawns, parts = {} } = roomOf(ROOM);
 /** Was im Fenster steht. Kommt eine Woche dazu, gehört sie hierher und in `parts` des Raums. */
 const SEASONS: Record<string, string> = {
   "zeit.s1w1": "herbst", "zeit.s1w1-techniken": "herbst", "zeit.s1w2": "herbst", "zeit.s1w4": "herbst", "zeit.s1w6": "herbst",
-  "zeit.s1w19": "schnee", "zeit.s1w20": "schnee", "zeit.s2w1": "fruehling", "zeit.s2w14": "sommernacht",
+  "zeit.s1w19": "schnee", "zeit.s1w20": "schnee", "zeit.s1w20-morgen": "schnee", "zeit.s2w1": "fruehling", "zeit.s2w14": "sommernacht",
 };
 /** Alle Wochen, die der Inhalt irgendwo setzt */
 const WEEKS = [...new Set(Object.values(files as Record<string, unknown>).flatMap((f) => [...JSON.stringify(f).matchAll(/setFlag\W+flag\W+(zeit\.[\w-]+)/g)].map((m) => m[1]!)))].sort();

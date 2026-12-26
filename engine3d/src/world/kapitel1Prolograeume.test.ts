@@ -66,6 +66,7 @@ test("FA-E-41: Beide Abende enden dunkel, erst dann wechselt der Raum", () => {
     assert.equal(back, "stay");
     assert.match(JSON.stringify([look, steps]), /zimmer\.lampe-aus/);
   }
-  assert.equal(worlds.get("zimmer")!.passages!.lehrgang!.how, "schnitt");
+  const { lehrgang, tore } = worlds.get("zimmer")!.passages!;
+  assert.deepEqual([lehrgang!.how, tore!.how], ["schnitt", "schnitt"]);
   assert.match(JSON.stringify(worlds.get("lehrgang")!.scenes["zeit-s1w4"]!.look), /"exposure":\[\[0,0\.02\]/);
 });

@@ -52,6 +52,7 @@ const HOURS: Record<string, (has: (flag: string) => boolean) => Hour | undefined
   "zeit.s1w6": () => "Tag",
   "zeit.s1w19": () => "Tag",
   "zeit.s1w20": () => "Abend",
+  "zeit.s1w20-morgen": () => "Tag",
   "zeit.s2w1": () => "Tag",
 };
 

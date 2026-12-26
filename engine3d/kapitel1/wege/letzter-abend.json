@@ -49,12 +49,13 @@
     { "do": "choose", "option": "suppe" },
     { "do": "choose", "option": "meine" },
     { "do": "choose", "option": "nachschlag" },
-    { "do": "choose", "option": "versprochen" }
+    { "do": "choose", "option": "versprochen" },
+    { "do": "interact", "target": "hotspot-inschrift", "verb": "look" }
   ],
   "expect": {
-    "flags": ["k1.w20.honor-weg", "k1.w20.schlaf", "zeit.s1w20"],
-    "without": ["zeit.s1w19"],
+    "flags": ["k1.w20.honor-weg", "k1.w20.schlaf", "zeit.s1w20-morgen", "tore.betreten"],
+    "without": ["zeit.s1w19", "zeit.s1w20", "tag.abend", "zimmer.lampe-aus"],
     "items": ["splitter"],
-    "ended": true
+    "ended": false
   }
 }

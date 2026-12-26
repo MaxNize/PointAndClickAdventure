@@ -67,7 +67,10 @@
                 "then": [
                   { "type": "startDialog", "dialog": "letzter-abend" },
                   { "type": "startCutscene", "cutscene": "letzter-abend-ende" },
-                  { "type": "endGame" }
+                  { "type": "clearFlag", "flag": "zeit.s1w20" },
+                  { "type": "clearFlag", "flag": "tag.abend" },
+                  { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+                  { "type": "changeRoom", "room": "tore", "spawn": "von-zimmer" }
                 ],
                 "else": [
                   {
