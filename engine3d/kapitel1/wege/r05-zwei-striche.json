@@ -54,7 +54,8 @@
     { "do": "choose", "option": "klaerwasser" },
     { "do": "choose", "option": "buch" },
     { "do": "choose", "option": "schmutz" },
-    { "do": "choose", "option": "bindeleim" }
+    { "do": "choose", "option": "bindeleim" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" }
   ],
   "expect": {
     "flags": ["k1.r05.geloest", "rettung.gloria", "k1.r05.strich-2", "zeit.s1w20"],

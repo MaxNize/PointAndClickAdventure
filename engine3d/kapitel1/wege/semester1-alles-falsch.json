@@ -126,6 +126,8 @@
     { "do": "choose", "option": "bindeleim" },
     { "do": "choose", "option": "klaerwasser" },
     { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
+    { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "talk" },
     { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
     { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "exit", "target": "hotspot-treppe" },

@@ -3,6 +3,10 @@
   "id": "woche-2",
   "steps": [
     { "type": "setFlag", "flag": "tag.abend" },
+    { "type": "setFlag", "flag": "lehrsaal.laden-1" },
+    { "type": "setFlag", "flag": "lehrsaal.laden-2" },
+    { "type": "setFlag", "flag": "lehrsaal.laden-3" },
+    { "type": "setFlag", "flag": "lehrsaal.dunkel" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
     { "type": "wait", "ms": 6500 },
     { "type": "say", "text": "Im Lehrsaal brennt noch Licht. Um diese Zeit?" }

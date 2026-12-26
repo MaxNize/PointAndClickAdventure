@@ -49,6 +49,7 @@
     { "do": "choose", "option": "klaerwasser" },
     { "do": "choose", "option": "bindeleim" },
     { "do": "choose", "option": "splitter" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
     { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" }
   ],
   "expect": {

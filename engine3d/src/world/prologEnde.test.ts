@@ -52,6 +52,12 @@ test("FA-E-41: Die Linie im Spalt liegt im Schlussbild genau da, wo im Titel die
   const css = fs.readFileSync(new URL("../ui/sceneText.css", import.meta.url), "utf8");
   assert.match(css, /scene-text__line \{[^}]*top: 74\.5%/, "Die Linie der Schrift liegt nicht mehr auf 74,5 %");
 });
+test("FA-E-41: Schrift ohne Linie dunkelt das Bild nicht ab, nur dicht um die Buchstaben liegt ein Hof", () => {
+  const rules = [...fs.readFileSync(new URL("../ui/sceneText.css", import.meta.url), "utf8").replace(/\/\*[^]*?\*\//g, "").matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, names]) => names!.includes("[data-plain]")), of = (name: string) => rules.filter(([, names]) => names!.includes(name)).map(([, , body]) => body!.trim());
+  assert.deepEqual(of("::before"), ["display: none;"], "ein Band hinter der Schrift träfe auch das Schlussbild");
+  const reach = of("__first").flatMap((body) => [...body.matchAll(/0 0 ([\d.]+)em /g)].map(([, em]) => Number(em)));
+  assert.ok(reach.length >= 3 && Math.max(...reach) < 1, `Hof ${reach.join(", ")} em`);
+});
 
 test("FA-E-41: Erst geht die Lampe aus, dann stehen Linie und Schrift, die Schrift geht, zuletzt erlischt die Linie", () => {
   const { at, state } = play(), text = scene.plays!.find((p) => p.do === "text")!;

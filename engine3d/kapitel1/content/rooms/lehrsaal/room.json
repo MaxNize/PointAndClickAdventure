@@ -43,7 +43,17 @@
     "tafel-trends": { "visibleIf": { "all": [{ "flag": "k1.w2.freunde" }, { "not": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] } }] } },
     "tafel-geschichte": { "visibleIf": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] } },
     "leuchtstein-an": { "visibleIf": { "flag": "lehrsaal.dunkel" } },
-    "klasse": { "visibleIf": { "any": [ { "not": { "flag": "zeit.s1w2" } }, { "flag": "k1.w2.freunde" } ] } },
+    "klasse": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] },
+            { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20-morgen" }
+          ]
+        }
+      }
+    },
     "r02-tisch": { "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] } },
     "r02-trueb": { "visibleIf": { "all": [{ "any": [{ "flag": "k1.r02.trueb" }, { "flag": "k1.r02.getrennt" }] }, { "not": { "flag": "k1.r02.zinn" } }] } },
     "r02-spaene": { "visibleIf": { "all": [{ "flag": "k1.r02.getrennt" }, { "not": { "flag": "k1.r02.sauber" } }] } },
@@ -205,23 +215,30 @@
             "else": [
               {
                 "type": "if",
-                "cond": { "flag": "lehrsaal.laden-3" },
-                "then": [
-                  { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
-                  { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
-                  { "type": "wait", "ms": 500 },
-                  { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
-                  { "type": "wait", "ms": 500 },
-                  { "type": "clearFlag", "flag": "lehrsaal.laden-3" }
-                ],
+                "cond": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "tag.abend" }] },
+                "then": [{ "type": "say", "text": "Die Läden bleiben zu. Draußen ist es dunkler als hier drin." }],
                 "else": [
-                  { "type": "setFlag", "flag": "lehrsaal.laden-1" },
-                  { "type": "wait", "ms": 700 },
-                  { "type": "setFlag", "flag": "lehrsaal.laden-2" },
-                  { "type": "wait", "ms": 700 },
-                  { "type": "setFlag", "flag": "lehrsaal.laden-3" },
-                  { "type": "wait", "ms": 1100 },
-                  { "type": "setFlag", "flag": "lehrsaal.dunkel" }
+                  {
+                    "type": "if",
+                    "cond": { "flag": "lehrsaal.laden-3" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
+                      { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
+                      { "type": "wait", "ms": 500 },
+                      { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
+                      { "type": "wait", "ms": 500 },
+                      { "type": "clearFlag", "flag": "lehrsaal.laden-3" }
+                    ],
+                    "else": [
+                      { "type": "setFlag", "flag": "lehrsaal.laden-1" },
+                      { "type": "wait", "ms": 700 },
+                      { "type": "setFlag", "flag": "lehrsaal.laden-2" },
+                      { "type": "wait", "ms": 700 },
+                      { "type": "setFlag", "flag": "lehrsaal.laden-3" },
+                      { "type": "wait", "ms": 1100 },
+                      { "type": "setFlag", "flag": "lehrsaal.dunkel" }
+                    ]
+                  }
                 ]
               }
             ]
@@ -375,7 +392,14 @@
               {
                 "type": "if",
                 "cond": { "flag": "lehrsaal.laden-3" },
-                "then": [{ "type": "say", "text": "Die Läden sind zu. Nur an den Kanten ist noch Tag." }],
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "tag.abend" }] },
+                    "then": [{ "type": "say", "text": "Die Läden sind zu. Dahinter ist längst Nacht." }],
+                    "else": [{ "type": "say", "text": "Die Läden sind zu. Nur an den Kanten ist noch Tag." }]
+                  }
+                ],
                 "else": [{ "type": "say", "text": "Drei Fenster, höher als jedes Haus bei uns." }]
               }
             ]
@@ -461,16 +485,7 @@
             "type": "if",
             "cond": { "flag": "k1.r02.getrennt" },
             "then": [{ "type": "say", "text": "Mehr löst sich nicht." }],
-            "else": [
-              { "type": "setFlag", "flag": "k1.r02.getrennt" },
-              { "type": "wait", "ms": 900 },
-              { "type": "say", "text": "Es wird trüb. Und am Boden bleibt etwas liegen." },
-              {
-                "type": "if",
-                "cond": { "not": { "flag": "k1.r02.fehler-1" } },
-                "then": [{ "type": "say", "text": "Das wird immer so.", "speaker": "honor-plumbum-mitschueler" }]
-              }
-            ]
+            "else": [{ "type": "startCutscene", "cutscene": "r02-klaerwasser" }]
           }
         ],
         "bindeleim": [
@@ -482,12 +497,7 @@
               { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
             ],
             "else": [
-              {
-                "type": "if",
-                "cond": { "all": [{ "flag": "k1.r02.getrennt" }] },
-                "then": [{ "type": "say", "text": "Es hält. Und die Späne kleben mit drin." }],
-                "else": [{ "type": "say", "text": "Es hält. Aber jetzt klebt auch alles zusammen, was nicht hineingehört." }]
-              },
+              { "type": "startCutscene", "cutscene": "r02-geklebt" },
               { "type": "clearFlag", "flag": "k1.r02.getrennt" },
               { "type": "clearFlag", "flag": "k1.r02.sauber" },
               {
@@ -545,11 +555,7 @@
       "facing": "back",
       "verbs": {
         "look": [{ "type": "say", "text": "Eisen. Das hat im Blei nichts verloren." }],
-        "take": [
-          { "type": "setFlag", "flag": "k1.r02.sauber" },
-          { "type": "say", "text": "Raus damit." },
-          { "type": "say", "text": "Das kann man wegnehmen?", "speaker": "honor-plumbum-mitschueler" }
-        ]
+        "take": [{ "type": "startCutscene", "cutscene": "r02-spaene" }]
       }
     },
     "hotspot-notizen": {
@@ -621,10 +627,11 @@
         ]
       },
       "visibleIf": {
-        "all": [
-          { "not": { "flag": "zeit.s1w2" } },
-          { "any": [{ "not": { "flag": "zeit.s1w1-techniken" } }, { "flag": "k1.r01.geloest" }] },
-          { "not": { "flag": "zeit.s1w20" } }
+        "any": [
+          { "flag": "zeit.s1w1" },
+          { "all": [{ "flag": "zeit.s1w1-techniken" }, { "flag": "k1.r01.geloest" }] },
+          { "flag": "zeit.s1w4" },
+          { "flag": "zeit.s1w6" }
         ]
       }
     },
@@ -659,10 +666,11 @@
         ]
       },
       "visibleIf": {
-        "all": [
-          { "not": { "flag": "zeit.s1w2" } },
-          { "any": [{ "not": { "flag": "zeit.s1w1-techniken" } }, { "flag": "k1.r01.geloest" }] },
-          { "not": { "flag": "zeit.s1w20" } }
+        "any": [
+          { "flag": "zeit.s1w1" },
+          { "all": [{ "flag": "zeit.s1w1-techniken" }, { "flag": "k1.r01.geloest" }] },
+          { "flag": "zeit.s1w4" },
+          { "flag": "zeit.s1w6" }
         ]
       }
     },
@@ -672,16 +680,7 @@
       "y": 290,
       "facing": "front",
       "walkTo": { "x": 1060, "y": 560 },
-      "visibleIf": {
-        "all": [
-          { "flag": "vorlesung.professor-da" },
-          { "not": { "flag": "zeit.s1w1-techniken" } },
-          { "not": { "flag": "zeit.s1w2" } },
-          { "not": { "flag": "zeit.s1w4" } },
-          { "not": { "flag": "zeit.s1w6" } },
-          { "not": { "flag": "zeit.s1w20" } }
-        ]
-      },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w1" }, { "flag": "vorlesung.professor-da" }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Kreide an den Ärmeln. Der Professor." }],
         "talk": [
@@ -695,15 +694,7 @@
       "y": 290,
       "facing": "front",
       "walkTo": { "x": 1060, "y": 560 },
-      "visibleIf": {
-        "all": [
-          { "flag": "k1.r01.geloest" },
-          { "not": { "flag": "zeit.s1w2" } },
-          { "not": { "flag": "zeit.s1w4" } },
-          { "not": { "flag": "zeit.s1w6" } },
-          { "not": { "flag": "zeit.s1w20" } }
-        ]
-      },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "flag": "k1.r01.geloest" }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Leim an den Fingern. Der Professor." }],
         "talk": [{ "type": "say", "text": "Kann man kleben. Fast alles.", "speaker": "creare-creta-professor-alchemie-techniken" }]
@@ -951,7 +942,8 @@
                   }
                 ]
               },
-              { "type": "setFlag", "flag": "k1.w20.zeugnis" }
+              { "type": "setFlag", "flag": "k1.w20.zeugnis" },
+              { "type": "say", "text": "Dreißig Tage. Und mein Koffer steht noch leer oben im Zimmer." }
             ]
           }
         ]

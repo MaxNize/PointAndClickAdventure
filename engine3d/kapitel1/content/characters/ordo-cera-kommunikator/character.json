@@ -4,7 +4,7 @@
   "name": "Ordo Cera",
   "height": 326,
   "speed": 189,
-  "textColor": "#b3243a",
+  "textColor": "#e5505f",
   "pivots": { "side": {}, "front": {}, "back": {} },
   "unknown": { "name": "Siegelwachs", "until": { "flag": "ordo.vorgestellt" } }
 }

@@ -48,11 +48,11 @@ function namesIn(room: string, effect: Effect, flags: readonly string[] = []): s
 }
 
 test("FA-E-48: im ersten Gespräch werden aus Eisen und Zinn Audacia und Fides", () => {
-  assert.deepEqual(namesIn("lehrsaal", { type: "startDialog", dialog: "sitznachbarn" }), ["Eisen", "Zinn", "Audacia Ferrum"]);
+  assert.deepEqual(namesIn("lehrsaal", { type: "startDialog", dialog: "sitznachbarn" }, ["zeit.s1w1"]), ["Eisen", "Zinn", "Audacia Ferrum"]);
 });
 
 test("FA-E-48: der Professor heißt Salz, bis er sich in der Vorlesung vorstellt", () => {
-  const met = ["audacia.vorgestellt", "fides.vorgestellt"], names = namesIn("lehrsaal", { type: "startCutscene", cutscene: "erste-vorlesung" }, met);
+  const met = ["zeit.s1w1", "audacia.vorgestellt", "fides.vorgestellt"], names = namesIn("lehrsaal", { type: "startCutscene", cutscene: "erste-vorlesung" }, met);
   assert.deepEqual(names.slice(0, 4), ["Salz", "Audacia Ferrum", "Fides Stannum", "Iuvare Sal"]);
   assert.ok(!names.slice(4).includes("Salz"));
 });

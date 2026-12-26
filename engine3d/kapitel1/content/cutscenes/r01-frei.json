@@ -42,6 +42,7 @@
       "text": "Den Schlüssel behalte ich. Aber hier, damit kommst du ins Lager, wenn du etwas brauchst.",
       "speaker": "creare-creta-professor-alchemie-techniken"
     },
+    { "type": "clearFlag", "flag": "k1.r01.hausmeister" },
     { "type": "addItem", "item": "lagernotiz" },
     { "type": "wait", "ms": 600 },
     {

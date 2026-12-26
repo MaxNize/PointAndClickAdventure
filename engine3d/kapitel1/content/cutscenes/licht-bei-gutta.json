@@ -16,6 +16,7 @@
     { "type": "wait", "ms": 700 },
     { "type": "say", "text": "Kein Gesicht. Nur ein Umriss. Und es riecht nach Siegelwachs." },
     { "type": "setFlag", "flag": "ordo.gesehen" },
-    { "type": "wait", "ms": 400 }
+    { "type": "wait", "ms": 1200 },
+    { "type": "say", "text": "Und ich sollte längst oben im Bett liegen." }
   ]
 }

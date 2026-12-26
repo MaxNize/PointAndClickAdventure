@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-klaerwasser",
+  "steps": [
+    { "type": "setFlag", "flag": "k1.r02.getrennt" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Es wird trüb. Und am Boden bleibt etwas liegen." },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k1.r02.fehler-1" } },
+      "then": [{ "type": "say", "text": "Das wird immer so.", "speaker": "honor-plumbum-mitschueler" }]
+    }
+  ]
+}
