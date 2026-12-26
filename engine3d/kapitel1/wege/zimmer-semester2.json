@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "zimmer",
+    "player": { "x": 470, "y": 350, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "honor.vorgestellt",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "gebet.gesprochen",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "ordo.gesehen",
+      "k1.w2.vitrine",
+      "k1.w2.schlaf",
+      "k1.w4.leihzettel",
+      "k1.r09.begonnen",
+      "k1.r09.geloest",
+      "k1.r07.begonnen",
+      "k1.r07.geloest",
+      "festsaal.betreten",
+      "k1.w20.honor-weg",
+      "k1.w20.schlaf",
+      "zeit.s2w1"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-schublade", "verb": "open" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "look" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "choose", "option": "still" },
+    { "do": "choose", "option": "gesagt" },
+    { "do": "choose", "option": "bist" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" }
+  ],
+  "expect": {
+    "flags": ["k1.s2.ferien", "zeit.s2w1"],
+    "without": ["tag.abend", "zimmer.lampe-aus"],
+    "items": ["splitter"],
+    "ended": false
+  }
+}
