@@ -1,11 +1,11 @@
 // EP-20: genannte Anzahlen von NF, FA und EP stimmen mit den Katalogzeilen überein (docs.count_mismatch).
 // Fundstellen stehen in counts.config.json. Eine verschwundene Fundstelle ist ebenfalls ein Fund.
-import { CATALOG, catalogRows, finding, loadJson, readMarkdown, runIfMain } from "./lib.mjs";
+import { catalogOf, finding, loadJson, readMarkdown, runIfMain } from "./lib.mjs";
 
-export function countRows(text) {
+export function countRows(rows) {
   const counts = {};
   const bump = (k) => (counts[k] = (counts[k] ?? 0) + 1);
-  for (const { id, struck } of catalogRows(text)) {
+  for (const { id, struck } of rows) {
     if (struck) continue;
     bump(id.split("-")[0]);
     if (id.startsWith("FA-")) bump(id.split("-").slice(0, 2).join("-"));
@@ -16,7 +16,7 @@ export function countRows(text) {
 const lineOf = (text, index) => text.slice(0, index).split("\n").length;
 
 export function findCountProblems(files, config) {
-  const counts = countRows(files[CATALOG] ?? "");
+  const counts = countRows(catalogOf(files));
   const problems = [];
   for (const { file, pattern, group } of config.mentions) {
     const text = files[file] ?? "";
