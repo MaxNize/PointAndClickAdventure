@@ -40,6 +40,20 @@ function wall(a: Point, b: Point, inside: Point, [a0, a1]: [number, number], [b0
 const mix = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const centerOf = (ring: readonly Point[]): Point => [0, 1].map((k) => ring.reduce((s, p) => s + p[k]!, 0) / ring.length) as [number, number];
 
+/** Türöffnungen in der Wand a–b als Anteile ihrer Länge, von a nach b. Was sich überschneidet, ist eine Öffnung. */
+function holesIn(a: Point, b: Point, doors: readonly Point[]): [from: number, to: number][] {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]), [dx, dy] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length], half = DOOR_SIZE.width / 2 / U, holes: [number, number][] = [];
+  for (const [px, py] of doors) {
+    const [x, y] = [px - a[0], py - a[1]], t = x * dx + y * dy, from = Math.max(0, (t - half) / length), to = Math.min(1, (t + half) / length);
+    if (Math.abs(x * dy - y * dx) * U < 0.5 && to > from) holes.push([from, to]);
+  }
+  return holes.sort((p, q) => p[0] - q[0]).reduce<[number, number][]>((out, [from, to]) => {
+    const last = out.at(-1);
+    if (last && from <= last[1]) last[1] = Math.max(last[1], to); else out.push([from, to]);
+    return out;
+  }, []);
+}
+
 export function buildGreyOutline({ id, frame, doors, assets }: Room3D): Group {
   const root = new Group(), { height: H, floor = [] } = frame, ring = frame.outline ?? DEFAULT_OUTLINE, middle = centerOf(ring), ground = (p: Point) => floorHeight(floor, p);
   const [wallColor, floorColor] = COLORS[id] ?? [0x86706a, 0x64493d];
@@ -53,13 +67,9 @@ export function buildGreyOutline({ id, frame, doors, assets }: Room3D): Group {
   };
   const openings = Object.values(doors).map((d) => assets.find((a) => a.id === d.asset)?.at).filter((p) => p !== undefined);
   const walls = wallsOf(frame).flatMap(([a, b]) => {
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1]), along = [(b[0] - a[0]) / length, (b[1] - a[1]) / length] as const;
     const full = (t0: number, t1: number, from: number): Corner[] => (t1 - t0 < 1e-6 ? [] : wall(mix(a, b, t0), mix(a, b, t1), middle, [from, H], [from, H]));
-    const hole = openings.map((p) => {
-      const [x, y] = [p[0] - a[0], p[1] - a[1]], t = x * along[0] + y * along[1], off = Math.abs(x * along[1] - y * along[0]) * U, half = DOOR_SIZE.width / 2 / U;
-      return off < 0.5 ? [Math.max(0, (t - half) / length), Math.min(1, (t + half) / length)] as const : [1, 0] as const;
-    }).find(([t0, t1]) => t1 > t0);
-    return hole ? [...full(0, hole[0], 0), ...full(hole[1], 1, 0), ...full(hole[0], hole[1], DOOR_SIZE.height)] : full(0, 1, 0);
+    const holes = holesIn(a, b, openings), starts = [0, ...holes.map(([, to]) => to)], ends = [...holes.map(([from]) => from), 1];
+    return [...starts.flatMap((from, i) => full(from, ends[i]!, 0)), ...holes.flatMap(([t0, t1]) => full(t0, t1, DOOR_SIZE.height))];
   });
   add(walls, wallColor, planks(3, 1));
   if (!frame.open) add(plate(ring, () => H, false), wallColor, planks(1, 1));
