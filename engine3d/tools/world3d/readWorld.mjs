@@ -63,9 +63,9 @@ export function readWorld(root, { world = "world3d", over } = {}) {
   return { files: { ...stock.files, ...joined.files }, issues: [...stock.issues, ...below.issues, ...mine.issues, ...joined.issues], own: new Set(roomsIn(mine.files)), extras: joined.extras, ownFiles: mine.files };
 }
 
-/** Namen der Knoten, Clips und Materialien je Asset aus `assets-out/<asset>.report.json`. Erwartet `nodes`: Liste voller Namen wie `part:rad`. */
+/** Namen der Knoten, Clips und Materialien je Asset aus `assets-out/<asset>.report.json`. Erwartet `nodes`: Liste voller Namen wie `part:rad`. `painted`: Fassungen je Farbwelt, nur bei Assets, die welche haben. */
 export function readAssetNodes(root) {
-  const nodes = new Map(), clips = new Map(), materials = new Map();
+  const nodes = new Map(), clips = new Map(), materials = new Map(), painted = new Map();
   const issues = [];
   const dir = path.join(root, "assets-out");
   for (const name of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".report.json")) : []) {
@@ -76,9 +76,10 @@ export function readAssetNodes(root) {
       nodes.set(name.replace(/\.report\.json$/, ""), report.nodes);
       clips.set(name.replace(/\.report\.json$/, ""), (report.clips ?? []).map((c) => c.name));
       materials.set(name.replace(/\.report\.json$/, ""), Object.keys(report.materials ?? {}));
+      if (report.palettes) painted.set(name.replace(/\.report\.json$/, ""), report.palettes);
     } catch (e) {
       issues.push({ level: "error", code: "room3d.report-invalid", file, message: `${e.message}. Neu bauen mit „npm run assets“` });
     }
   }
-  return { nodes, clips, materials, issues };
+  return { nodes, clips, materials, painted, issues };
 }

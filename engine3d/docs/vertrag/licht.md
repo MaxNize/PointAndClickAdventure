@@ -19,7 +19,7 @@ Dunkle Räume mit klaren Lichtinseln und starken Schatten. Jede Lampe gehört zu
     "kerze": { "type": "point", "node": "light:kerze", "color": "#ffa050", "intensity": 3, "range": 4, "bake": "full", "layer": "kerze" } } }
 ```
 
-**`look`** gilt für den ganzen Raum und steht genau einmal da: Grundlicht (`ambient`), Aufnahmepunkt der Spiegelungen (`environment`), Bild (`picture`). Freiwillig: `baked`, `shaft` (Lichtbahn durchs Fenster), `dim` (Nacht).
+**`look`** gilt für den ganzen Raum und steht genau einmal da: Grundlicht (`ambient`), Aufnahmepunkt der Spiegelungen (`environment`), Bild (`picture`). Freiwillig: `baked`, `shaft` (Lichtbahn durchs Fenster), `dim` (Nacht), `palette` ([Farbwelt](farbwelten.md), in der die Lampen geschrieben sind).
 
 **`lights`** nennt jede Lampe:
 
@@ -34,6 +34,7 @@ Dunkle Räume mit klaren Lichtinseln und starken Schatten. Jede Lampe gehört zu
 | `layer` | Name einer schaltbaren Schicht |
 | `figures` | nur für Figuren, etwa eine Lichtkante von hinten |
 | `flicker` | Flackern |
+| `role` | was sie in der [Farbwelt](farbwelten.md) ist, etwa `sonne`. Ohne Rolle bleibt sie in jedem Kapitel gleich |
 | `carried` | wandert mit einer Übergabe, siehe [Getragenes Licht](#getragenes-licht) |
 
 | `bake` | Bedeutung | Nimm es für |

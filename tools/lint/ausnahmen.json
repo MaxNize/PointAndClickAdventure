@@ -778,7 +778,7 @@
     "engine3d/tools/check/glb.mjs": {
       "complexity": {
         "Function 'checkGlb'": [36],
-        "Arrow function": [37, 29]
+        "Arrow function": [37, 27]
       }
     },
     "engine3d/tools/check/run.mjs": {

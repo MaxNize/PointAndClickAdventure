@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { color, id, positive } from "@engine/core/schema/common.ts";
 import { carried, CARRIED_RULE, carriedFits } from "./carriedRule.ts";
+import { ROLES } from "./palettes.ts";
 import { strict } from "./strict.ts";
 
 const number = z.number(), notNegative = number.min(0), share = number.min(0).max(1), vec3 = z.tuple([number, number, number]);
@@ -17,6 +18,8 @@ export const light = strict({
   decay: positive.optional(), soft: share.optional(), radius: notNegative.optional(),
   bake: z.enum(["bounce", "full", "none"]).optional(), bakeGain: positive.optional(),
   roomOnly: z.literal(true).optional(), standIn: z.literal(true).optional(), bakedOnly: z.literal(true).optional(),
+  /** Was die Lampe in der Farbwelt ist (palettes.ts). Ohne Rolle bleibt sie in jeder gleich */
+  role: z.enum(ROLES).optional(),
   /** Nur für Figuren, nicht für Möbel und Wände */
   figures: z.literal(true).optional(),
   /** Schaltbare Schicht der Lichtdatei */
@@ -42,6 +45,8 @@ export const light = strict({
 const ambient = strict({ sky: color, ground: color, intensity: notNegative });
 /** Licht und Bild eines Raums, höchstens einmal, in `lights.json`. Raumlampen dazu stehen unter `lights`. */
 export const look = strict({
+  /** Farbwelt, in der die Lampen dieses Raums geschrieben und gebacken sind. Fehlt sie, wird nichts umgerechnet */
+  palette: id.optional(),
   ambient,
   /** Gebackenes Licht (tools/licht) */
   baked: strict({ ambient: ambient.optional(), open: share.optional(), reach: positive.optional(), bounceTint: share.optional(), bounceGain: positive.optional() }).optional(),

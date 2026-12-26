@@ -4,6 +4,7 @@ import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, positive } from "@engine/core/schema/common.ts";
 import { fromZod, type Issue } from "./issues.ts";
+import { PALETTE_FILE } from "./palettes.ts";
 import { share } from "./schema.ts";
 import { strict } from "./strict.ts";
 
@@ -55,6 +56,8 @@ export type ChangeLook = z.infer<typeof look>;
 export type Effects = { moods: ReadonlyMap<string, Mood>; rules: readonly MoodRule[]; looks: ReadonlyMap<string, ChangeLook> };
 
 const FILES = { moods: "world3d/effekte/stimmungen.json", looks: "world3d/effekte/verwandlungen.json" };
+/** Alles, was in dem Ordner liegen darf. Die Farbwelten liest palettes.ts. */
+const KNOWN = [...Object.values(FILES), PALETTE_FILE];
 
 /** `files` wie bei `composeRooms`. Fehlt eine Datei, gibt es davon nichts. */
 export function composeEffects(files: Readonly<Record<string, unknown>>): { effects: Effects; issues: Issue[] } {
@@ -65,8 +68,8 @@ export function composeEffects(files: Readonly<Record<string, unknown>>): { effe
     if (!parsed.success) issues.push(...parsed.error.issues.map((i) => fromZod(i, files[file], file)));
     return parsed.data;
   };
-  for (const file of Object.keys(files)) if (file.startsWith("world3d/effekte/") && !Object.values(FILES).includes(file))
-    issues.push({ level: "error", code: "effects.file-unknown", file, message: `Hier gibt es nur ${Object.values(FILES).map((f) => f.split("/").at(-1)).join(" und ")}` });
+  for (const file of Object.keys(files)) if (file.startsWith("world3d/effekte/") && !KNOWN.includes(file))
+    issues.push({ level: "error", code: "effects.file-unknown", file, message: `Hier gibt es nur ${KNOWN.map((f) => f.split("/").at(-1)).join(", ")}` });
   const own = read(FILES.moods, moodFile), moods = new Map<string, Mood>([[PLAIN, {}], ...Object.entries(own?.moods ?? {})]), rules = own?.rules ?? [];
   rules.forEach((r, i) => { if (!moods.has(r.mood)) issues.push(unknownMood(FILES.moods, `rules[${i}].mood`, r.mood, moods.keys())); });
   return { effects: { moods, rules, looks: new Map(Object.entries(read(FILES.looks, lookFile)?.looks ?? {})) }, issues };

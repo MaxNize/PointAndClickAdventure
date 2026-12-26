@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "palettes": {
+    "vorlage": {
+      "sonne": ["#f2e0e8", 1], "himmel": ["#f0e4f0", 1], "nacht": ["#a8b4f4", 1], "schatten": ["#8c84c8", 1], "dunst": ["#f0e0e0", 1],
+      "lampe": 1, "glas": 1
+    },
+    "nigredo": {
+      "sonne": ["#d8502a", 0.5], "himmel": ["#5a4c9c", 1.2], "nacht": ["#8ea6ff", 0.9], "schatten": ["#3a2e90", 1], "dunst": ["#8a3c46", 0.7],
+      "lampe": 1.1, "glas": 0.6
+    }
+  },
+  "rules": [{ "palette": "nigredo" }]
+}
