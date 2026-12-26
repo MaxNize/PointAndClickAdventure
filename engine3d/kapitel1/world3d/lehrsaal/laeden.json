@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "laden-1-links": {
+      "type": "pose",
+      "node": "pivot:laden-1-links",
+      "a": {
+        "ry": -104
+      },
+      "b": {
+        "ry": 0
+      },
+      "hz": 1.5,
+      "damping": 0.42,
+      "delayMs": 0
+    },
+    "laden-1-rechts": {
+      "type": "pose",
+      "node": "pivot:laden-1-rechts",
+      "a": {
+        "ry": 107
+      },
+      "b": {
+        "ry": 0
+      },
+      "hz": 1.5,
+      "damping": 0.42,
+      "delayMs": 320
+    },
+    "gewicht-1": {
+      "type": "pose",
+      "node": "pivot:gewicht-1",
+      "a": {
+        "y": 0
+      },
+      "b": {
+        "y": -1.75
+      },
+      "hz": 1.1,
+      "damping": 0.5
+    },
+    "laden-2-links": {
+      "type": "pose",
+      "node": "pivot:laden-2-links",
+      "a": {
+        "ry": -107
+      },
+      "b": {
+        "ry": 0
+      },
+      "hz": 1.5,
+      "damping": 0.42,
+      "delayMs": 0
+    },
+    "laden-2-rechts": {
+      "type": "pose",
+      "node": "pivot:laden-2-rechts",
+      "a": {
+        "ry": 104
+      },
+      "b": {
+        "ry": 0
+      },
+      "hz": 1.5,
+      "damping": 0.42,
+      "delayMs": 320
+    },
+    "gewicht-2": {
+      "type": "pose",
+      "node": "pivot:gewicht-2",
+      "a": {
+        "y": 0
+      },
+      "b": {
+        "y": -1.75
+      },
+      "hz": 1.1,
+      "damping": 0.5
+    },
+    "laden-3-links": {
+      "type": "pose",
+      "node": "pivot:laden-3-links",
+      "a": {
+        "ry": -103
+      },
+      "b": {
+        "ry": 0
+      },
+      "hz": 1.5,
+      "damping": 0.42,
+      "delayMs": 0
+    },
+    "laden-3-rechts": {
+      "type": "pose",
+      "node": "pivot:laden-3-rechts",
+      "a": {
+        "ry": 108
+      },
+      "b": {
+        "ry": 0
+      },
+      "hz": 1.5,
+      "damping": 0.42,
+      "delayMs": 320
+    },
+    "gewicht-3": {
+      "type": "pose",
+      "node": "pivot:gewicht-3",
+      "a": {
+        "y": 0
+      },
+      "b": {
+        "y": -1.75
+      },
+      "hz": 1.1,
+      "damping": 0.5
+    },
+    "klappe": {
+      "type": "pose",
+      "node": "pivot:ofenklappe",
+      "a": {
+        "ry": -112
+      },
+      "b": {
+        "ry": -112
+      },
+      "hz": 1,
+      "damping": 1
+    }
+  },
+  "signals": {
+    "klappe": {
+      "when": {
+        "flag": "lehrsaal.laden-1"
+      },
+      "drives": [
+        {
+          "do": "pose",
+          "motion": "klappe"
+        }
+      ]
+    }
+  },
+  "parts": {
+    "laeden-zu-1": {
+      "drives": [
+        {
+          "do": "pose",
+          "motion": "laden-1-links"
+        },
+        {
+          "do": "pose",
+          "motion": "laden-1-rechts"
+        },
+        {
+          "do": "pose",
+          "motion": "gewicht-1"
+        }
+      ]
+    },
+    "laeden-zu-2": {
+      "drives": [
+        {
+          "do": "pose",
+          "motion": "laden-2-links"
+        },
+        {
+          "do": "pose",
+          "motion": "laden-2-rechts"
+        },
+        {
+          "do": "pose",
+          "motion": "gewicht-2"
+        }
+      ]
+    },
+    "laeden-zu-3": {
+      "drives": [
+        {
+          "do": "pose",
+          "motion": "laden-3-links"
+        },
+        {
+          "do": "pose",
+          "motion": "laden-3-rechts"
+        },
+        {
+          "do": "pose",
+          "motion": "gewicht-3"
+        }
+      ]
+    }
+  }
+}

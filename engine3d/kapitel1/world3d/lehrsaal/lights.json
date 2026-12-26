@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "ambient": {
+      "sky": "#8a7698",
+      "ground": "#584470",
+      "intensity": 0.5
+    },
+    "baked": {
+      "ambient": {
+        "sky": "#7a6cc0",
+        "ground": "#6a4a80",
+        "intensity": 0.8
+      },
+      "open": 0.16,
+      "reach": 2.6,
+      "bounceTint": 0.3,
+      "bounceGain": 1.8
+    },
+    "environment": {
+      "from": [
+        5.2,
+        1.7,
+        3.6
+      ],
+      "intensity": 0.5
+    },
+    "picture": {
+      "exposure": 1,
+      "bloom": 0.26,
+      "godrays": 1.7,
+      "haze": "#ffa06a",
+      "vignette": 0.42,
+      "occlusion": 0.9
+    }
+  },
+  "lights": {
+    "sonne": {
+      "type": "sun",
+      "position": [
+        2,
+        6.7,
+        -7
+      ],
+      "target": [
+        5,
+        0.5,
+        3
+      ],
+      "color": "#ff9c50",
+      "intensity": 30,
+      "shadow": "static",
+      "box": 8.5,
+      "bakeGain": 0.001
+    },
+    "himmel-1": {
+      "type": "point",
+      "position": [
+        2.0,
+        2.7,
+        0.7
+      ],
+      "color": "#ffc79a",
+      "intensity": 5,
+      "range": 6.5,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.7,
+      "layer": "fenster-1"
+    },
+    "fleck-1": {
+      "type": "point",
+      "position": [
+        2.95,
+        0.45,
+        3.1
+      ],
+      "color": "#ff8a48",
+      "intensity": 3.2,
+      "range": 4.2,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.5,
+      "layer": "fenster-1"
+    },
+    "sterne-1": {
+      "type": "point",
+      "position": [
+        2.0,
+        2.6,
+        0.6
+      ],
+      "color": "#ff8a50",
+      "intensity": 0.9,
+      "range": 3.6,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.4,
+      "layer": "nacht"
+    },
+    "himmel-2": {
+      "type": "point",
+      "position": [
+        3.85,
+        2.7,
+        0.7
+      ],
+      "color": "#ffc79a",
+      "intensity": 5,
+      "range": 6.5,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.7,
+      "layer": "fenster-2"
+    },
+    "fleck-2": {
+      "type": "point",
+      "position": [
+        4.8,
+        0.45,
+        3.1
+      ],
+      "color": "#ff8a48",
+      "intensity": 3.2,
+      "range": 4.2,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.5,
+      "layer": "fenster-2"
+    },
+    "sterne-2": {
+      "type": "point",
+      "position": [
+        3.85,
+        2.6,
+        0.6
+      ],
+      "color": "#ff8a50",
+      "intensity": 0.9,
+      "range": 3.6,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.4,
+      "layer": "nacht"
+    },
+    "himmel-3": {
+      "type": "point",
+      "position": [
+        5.7,
+        2.7,
+        0.7
+      ],
+      "color": "#ffc79a",
+      "intensity": 5,
+      "range": 6.5,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.7,
+      "layer": "fenster-3"
+    },
+    "fleck-3": {
+      "type": "point",
+      "position": [
+        6.65,
+        0.45,
+        3.1
+      ],
+      "color": "#ff8a48",
+      "intensity": 3.2,
+      "range": 4.2,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.5,
+      "layer": "fenster-3"
+    },
+    "sterne-3": {
+      "type": "point",
+      "position": [
+        5.7,
+        2.6,
+        0.6
+      ],
+      "color": "#ff8a50",
+      "intensity": 0.9,
+      "range": 3.6,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.4,
+      "layer": "nacht"
+    },
+    "abendrot": {
+      "type": "point",
+      "position": [
+        4.6,
+        3.0,
+        3.2
+      ],
+      "color": "#ff8458",
+      "intensity": 3,
+      "range": 9,
+      "decay": 1.4,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 1.1,
+      "layer": "fenster-3"
+    },
+    "ofen": {
+      "type": "point",
+      "position": [
+        1.2,
+        0.8,
+        1.49
+      ],
+      "color": "#ff7a30",
+      "intensity": 9,
+      "range": 6.5,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.12
+    },
+    "ofen-decke": {
+      "type": "point",
+      "position": [
+        1.05,
+        1.9,
+        1.7
+      ],
+      "color": "#ff6a30",
+      "intensity": 2,
+      "range": 4,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.4
+    },
+    "ofen-nacht": {
+      "type": "point",
+      "position": [
+        1.35,
+        1.0,
+        1.55
+      ],
+      "color": "#ff7a38",
+      "intensity": 11,
+      "range": 9.5,
+      "decay": 1.3,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.3,
+      "layer": "nacht"
+    },
+    "kessel": {
+      "type": "point",
+      "position": [
+        2.35,
+        1.25,
+        2.1
+      ],
+      "color": "#7fd8ff",
+      "intensity": 1.2,
+      "range": 3,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.25
+    },
+    "kessel-nacht": {
+      "type": "point",
+      "position": [
+        2.35,
+        1.3,
+        2.2
+      ],
+      "color": "#6cc8ff",
+      "intensity": 4,
+      "range": 5,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.25,
+      "layer": "nacht"
+    },
+    "leuchtstein": {
+      "type": "point",
+      "position": [
+        5.9,
+        1.12,
+        2.1
+      ],
+      "color": "#6dffb0",
+      "intensity": 6,
+      "range": 6,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.12,
+      "layer": "stein"
+    },
+    "leuchtstein-wand": {
+      "type": "point",
+      "position": [
+        5.9,
+        1.7,
+        1.0
+      ],
+      "color": "#58e8a0",
+      "intensity": 2.2,
+      "range": 4,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.4,
+      "layer": "stein"
+    },
+    "nachtluft": {
+      "type": "point",
+      "position": [
+        6.2,
+        3.2,
+        3.4
+      ],
+      "color": "#7a78e0",
+      "intensity": 3.2,
+      "range": 10,
+      "decay": 1.2,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 1.2,
+      "layer": "nacht"
+    },
+    "tuerschein": { "type": "point", "position": [ 9.7, 2.6, 1.9 ], "color": "#e08a68", "intensity": 2.4, "range": 4, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 0.5 },
+    "saum-sonne": {
+      "type": "sun",
+      "position": [
+        3,
+        5,
+        -5
+      ],
+      "target": [
+        5.5,
+        1.1,
+        3
+      ],
+      "color": "#ff9a58",
+      "intensity": 6,
+      "figures": true
+    },
+    "saum-ofen": {
+      "type": "point",
+      "position": [
+        1.3,
+        1.7,
+        1.2
+      ],
+      "color": "#ff7a38",
+      "intensity": 6,
+      "range": 9,
+      "decay": 1.2,
+      "figures": true
+    },
+    "figurenschein": {
+      "type": "sun",
+      "position": [
+        8,
+        4,
+        12
+      ],
+      "target": [
+        5,
+        1.1,
+        3
+      ],
+      "color": "#c8b0ff",
+      "intensity": 0.7,
+      "figures": true
+    }
+  }
+}
