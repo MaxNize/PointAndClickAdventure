@@ -2,7 +2,7 @@
 // Stand Graukasten: Licht und Form stehen, Oberflächen folgen. Nur Boden und Brüstung nehmen Licht und Schatten der Figuren an.
 import type { Object3D } from "three";
 import { defineAsset, type V3 } from "../kit/index.ts";
-import { BREATH, BREATH_WAY, CHILD_BREATH, EXIT, HEARTHS, MID, POSTS, RAIL, RING_Z, TORCH, WIDTH } from "./plan.ts";
+import { BREATH, EXIT, HEARTHS, MID, POSTS, RAIL, RING_Z, TORCH, WIDTH } from "./plan.ts";
 import { ring } from "./ring.ts";
 import { stone } from "./stone.ts";
 
@@ -34,8 +34,7 @@ export default defineAsset({
       body("hotspot-bogengang", [2.1, 3.1, 0.3], [EXIT.x, 1.6, EXIT.z]),
       ...[...POSTS.map((p) => p.fire), ...HEARTHS.slice(0, 2)].map(([x, y, z], i) => kit.marker("emit", `feuer-${i + 1}`, [x, y + 1.06, z], [0, 1, 0])),
       kit.marker("emit", "fackel", [TORCH[0], TORCH[1] - 0.1, TORCH[2]], [0, 1, 0]),
-      ...Object.entries(BREATH).map(([who, at]) => kit.marker("emit", `atem-${who}`, [...at], BREATH_WAY[who as keyof typeof BREATH] ?? [0, -0.15, -1])),
-      ...Object.entries(CHILD_BREATH).map(([who, at], i) => kit.marker("emit", `atem-${who}`, [...at], [i ? -1 : 1, -0.1, 0])),
+      ...Object.entries(BREATH).map(([who, at]) => kit.marker("emit", `atem-${who}`, [...at], [0, -0.15, -1])),
       ...([[14, -3.2, -12], [22, -3.6, -16], [27, -3.4, -11]] as V3[]).map((at, i) => kit.marker("emit", `funken-${i + 1}`, at, [0, 1, 0])),
     );
   },
