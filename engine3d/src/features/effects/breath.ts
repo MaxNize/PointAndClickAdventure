@@ -18,7 +18,7 @@ const COOL = new Color("#bccbe6"), TINTED = 0.12;
 /** Zeitpunkte der Schwaden in (since, time] und ihre Stelle im Atemzug, 0 bis 1. `seed` verschiebt den Takt je Mund. */
 export function breathTimes(rate: number, seed: number, since: number, time: number): { t: number; at: number }[] {
   if (rate <= 0) return [];
-  const late = createRandom(seed * 7919 + 17)() / rate;
+  const late = createRandom(seed * 1e6 + 17)() / rate;
   return birthTimes(rate, since - late - EXHALE.seconds, time - late).flatMap((start) => Array.from({ length: EXHALE.puffs }, (_, i) => ({ t: start + late + (i / EXHALE.puffs) * EXHALE.seconds, at: i / (EXHALE.puffs - 1) }))).filter(({ t }) => t > since && t <= time);
 }
 

@@ -24,7 +24,7 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 
 - `node` ist ein Knoten `emit:` oder `anchor:` in einem Asset. Sonst: `room3d.invalid` oder `room3d.node-missing`.
 - `burst` gibt je Umdrehung der `phase` einen Stoß.
-- `breath` ist Atem in der Kälte: `rate` sind **Atemzüge je Sekunde** (ruhig rund 0,25, frierend rund 0,4), der Knoten sitzt am Mund und zeigt dorthin, wohin die Figur blickt. Die Wolken sind klein und kühl, das Licht am Ort färbt sie kaum. Jeder Name atmet zu seiner eigenen Zeit. Einen halben Atem gibt es nicht: Liegt die Stärke unter 0,5, etwa über `phase` oder kurz nach dem Einschalten, kommt kein neuer Atemzug.
+- `breath` ist Atem in der Kälte: `rate` sind **Atemzüge je Sekunde** (ruhig rund 0,25, frierend rund 0,4), der Knoten sitzt am Mund und zeigt dorthin, wohin die Figur blickt. Die Wolken sind klein und kühl, das Licht am Ort färbt sie kaum. Auch im Dunkeln bleibt der Atem deshalb sichtbar. Jeder Name atmet zu seiner eigenen Zeit, der erste Zug kommt bis zu 1/`rate` Sekunden nach dem Einschalten. Ausschalten bricht einen laufenden Zug ab. Ab rund 0,9 gehen die Züge ineinander über. `burst` gibt es hier nicht.
 - An und aus geht es mit `{ "do": "emit", "emitter": "ventil" }`. Ohne Antrieb läuft der Effekt immer.
 - Effekt, Licht und Klang derselben Sache heißen gleich: `ventil`, `ventil`, `ventil`.
 

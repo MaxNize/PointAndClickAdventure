@@ -176,7 +176,7 @@ const emitter = strict({
   /** nur für `heat`: Breite und Höhe der flimmernden Luft in m, raumlokaler Versatz vom Knoten, Anteil, der auch ohne Antrieb bleibt */
   size: z.tuple([positive, positive]).optional(), offset: vec3.optional(), rest: share.optional(),
   phase: id.optional(), burst: strict({ at: share, count: positive }).optional(),
-}).refine((e) => e.burst === undefined || e.phase !== undefined, "„burst“ braucht eine „phase“")
+}).refine((e) => e.burst === undefined || (e.phase !== undefined && e.effect !== "breath"), "„burst“ braucht eine „phase“, für „breath“ gibt es ihn nicht")
   .refine((e) => e.color === undefined || e.effect === "water" || e.effect === "firework", "„color“ gibt es nur für „water“ und „firework“")
   .refine((e) => e.effect === "heat" || (e.size ?? e.offset ?? e.rest) === undefined, "„size“, „offset“ und „rest“ gibt es nur für „heat“")
   .refine((e) => e.effect !== "heat" || e.size !== undefined, "„heat“ braucht „size“: [Breite, Höhe] in Metern");
