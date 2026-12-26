@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "kessel-brodeln": {
+      "rpm": 15,
+      "upSec": 0,
+      "downSec": 0
+    }
+  },
+  "motions": {
+    "kesselblase-1": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-1",
+      "phase": "kessel-brodeln",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.06,
+          -0.09
+        ],
+        [
+          0.155,
+          0.0,
+          "out"
+        ],
+        [
+          0.25,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.262,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    },
+    "kesselblase-2": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-2",
+      "phase": "kessel-brodeln",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.33,
+          -0.09
+        ],
+        [
+          0.41500000000000004,
+          -0.012,
+          "out"
+        ],
+        [
+          0.5,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.512,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    },
+    "kesselblase-3": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-3",
+      "phase": "kessel-brodeln",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.3,
+          -0.09
+        ],
+        [
+          0.4,
+          0.011,
+          "out"
+        ],
+        [
+          0.5,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.512,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    },
+    "kesselblase-4": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-4",
+      "phase": "kessel-brodeln",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.62,
+          -0.09
+        ],
+        [
+          0.6699999999999999,
+          -0.024,
+          "out"
+        ],
+        [
+          0.72,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.732,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    }
+  },
+  "emitters": {
+    "kessel-feuer": {
+      "effect": "flame",
+      "node": "emit:kessel-feuer",
+      "rate": 0.3
+    },
+    "kessel-dampf": {
+      "effect": "steam",
+      "node": "emit:kessel-dampf",
+      "rate": 5
+    }
+  },
+  "parts": {
+    "leuchtstein-an": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:leuchtstein-an"
+        }
+      ]
+    },
+    "r02-tisch": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r02-schale"
+        },
+        {
+          "do": "show",
+          "node": "part:r02-notizen"
+        }
+      ]
+    },
+    "r02-trueb": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r02-trueb"
+        }
+      ]
+    },
+    "r02-spaene": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r02-spaene"
+        }
+      ]
+    },
+    "r02-klumpen": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r02-klumpen"
+        }
+      ]
+    },
+    "r02-zinn": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r02-zinn"
+        }
+      ]
+    },
+    "r03-projekt": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r03-staender"
+        },
+        {
+          "do": "show",
+          "node": "part:r03-topf"
+        }
+      ]
+    },
+    "r03-kruemel": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r03-kruemel"
+        }
+      ]
+    },
+    "r03-schaum": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r03-schaum"
+        }
+      ]
+    },
+    "r03-stein": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r03-stein"
+        }
+      ]
+    }
+  },
+  "signals": {
+    "schild-schon": {
+      "when": {
+        "all": [
+          {
+            "flag": "k1.w2.freunde"
+          },
+          {
+            "flag": "k1.r03.begonnen"
+          },
+          {
+            "not": {
+              "flag": "k1.r03.vorbei"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:schild-schon"
+        }
+      ]
+    },
+    "schild-nicht": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.w2.freunde"
+            },
+            {
+              "flag": "k1.r03.begonnen"
+            },
+            {
+              "not": {
+                "flag": "k1.r03.vorbei"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:schild-nicht"
+        }
+      ]
+    },
+    "kesselglut": {
+      "when": {
+        "any": [
+          {
+            "flag": "lehrsaal.laden-1"
+          },
+          {
+            "not": {
+              "flag": "lehrsaal.laden-1"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "pivot:kesselglut",
+          "on": 0.4,
+          "off": 0,
+          "ms": 600,
+          "flicker": {
+            "hz": 0.7,
+            "depth": 0.35
+          }
+        },
+        {
+          "do": "glow",
+          "node": "pivot:kesselglutbett",
+          "on": 1.0,
+          "off": 0,
+          "ms": 600,
+          "flicker": {
+            "hz": 0.7,
+            "depth": 0.2
+          }
+        }
+      ]
+    }
+  }
+}
