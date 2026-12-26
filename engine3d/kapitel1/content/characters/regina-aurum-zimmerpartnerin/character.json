@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "regina-aurum-zimmerpartnerin",
+  "name": "Regina Aurum",
+  "height": 316,
+  "speed": 193,
+  "textColor": "#dfe6f0",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

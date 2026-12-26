@@ -32,6 +32,7 @@ Vor dem Commit rechnest du das Licht ohne `--entwurf`, auch das des Nachbarraums
 | `figur <id> [--raum <raum>]` | die unbekannte Person unter neuem Namen, 1,63 m groß. Sie geht, spricht und lässt sich ansprechen |
 | `gegenstand <id> [--raum <raum>]` | ein einfacher roter Körper auf dem Boden, den man ansehen und nehmen kann |
 
+- **Kind:** `placeholderFigure("<id>", { size: 0.7 })` in `assets-src/<id>/index.ts` macht aus der Person ein Kind von 1,14 m, Schritte und Mantel passen mit. In `figuren/<id>.json` verkleinerst du `height`, `maxWidth`, `margin` und die Radien der Kapseln mit demselben Faktor, in `character.json` die Höhe. Beispiel: `kind-am-incendium` in Kapitel 1.
 - Maße in Metern: Breite 4 bis 30, Tiefe 3 bis 30, Höhe 2,6 bis 12.
 - Alles landet im Hauptspiel. Ein anderes wählt `--spiel <spiel>`.
 - Gibt es die ID schon, bricht der Befehl ab und ändert nichts. Fehlercodes: [Gerüst](../vertrag/fehlercodes-betrieb.md#gerüst).

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-beginn",
+  "steps": [
+    { "type": "wait", "ms": 1600 },
+    {
+      "type": "say",
+      "text": "Hast du kurz Zeit? Wirklich nur kurz. Wenn das in der Prüfung drankommt, sind das zehn Punkte. Zehn!",
+      "speaker": "honor-plumbum-mitschueler"
+    },
+    { "type": "say", "text": "Was soll es denn werden?" },
+    { "type": "say", "text": "Zinn. Aus Blei, wie in der Vorlesung. Schau zu.", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "walkTo", "x": 930, "y": 560 },
+    { "type": "face", "facing": "right" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Klärwasser.", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "setFlag", "flag": "k1.r02.trueb" },
+    { "type": "wait", "ms": 1800 },
+    { "type": "say", "text": "Es wird trüb." },
+    { "type": "say", "text": "Das wird immer so. Weiter.", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "wait", "ms": 400 },
+    { "type": "say", "text": "Bindeleim. Und jetzt …", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "clearFlag", "flag": "k1.r02.trueb" },
+    { "type": "setFlag", "flag": "k1.r02.klumpen" },
+    { "type": "wait", "ms": 2400 },
+    { "type": "say", "text": "Blei." },
+    { "type": "say", "text": "Ich weiß, dass das Blei ist.", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "say",
+      "text": "Probier du. Es reicht noch für drei Versuche. Was einmal verklebt ist, ist weg.",
+      "speaker": "honor-plumbum-mitschueler"
+    },
+    { "type": "clearFlag", "flag": "k1.r02.klumpen" },
+    { "type": "setFlag", "flag": "k1.r02.begonnen" },
+    { "type": "wait", "ms": 500 }
+  ]
+}

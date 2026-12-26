@@ -21,6 +21,17 @@
       "grey": [{ "box": [1.8, 0.46, 0.4], "at": [0, 0.23, 0], "hotspot": "hotspot-bank", "color": "#6b4a35" }]
     },
     {
+      "id": "vitrine",
+      "at": [785, 45],
+      "grey": [
+        { "box": [0.66, 0.8, 0.36], "at": [0, 0.4, 0], "hotspot": "hotspot-vitrine", "color": "#6b4a35" },
+        { "box": [0.66, 0.9, 0.04], "at": [0, 1.25, -0.16], "color": "#3a2a30" },
+        { "box": [0.66, 0.04, 0.36], "at": [0, 1.72, 0], "color": "#6b4a35" },
+        { "box": [0.12, 0.14, 0.12], "at": [-0.2, 0.87, 0], "color": "#b5673a" },
+        { "box": [0.18, 0.18, 0.18], "at": [0.12, 0.89, 0.02], "part": "vitrine-stein", "color": "#ffe28a" }
+      ]
+    },
+    {
       "id": "lehrgang-fenster",
       "at": [1396, 200],
       "grey": [
@@ -31,7 +42,9 @@
   ],
   "hotspots": {
     "hotspot-tuer-lehrsaal": { "node": "hotspot:hotspot-tuer-lehrsaal" },
+    "hotspot-vitrine": { "node": "hotspot:hotspot-vitrine" },
     "hotspot-bank": { "node": "hotspot:hotspot-bank" },
     "hotspot-tuer-professorenzimmer": { "node": "hotspot:hotspot-tuer-professorenzimmer" }
-  }
+  },
+  "passages": { "platz": { "how": "schnitt" } }
 }

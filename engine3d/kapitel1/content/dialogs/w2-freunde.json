@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "id": "w2-freunde",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "fides-stannum-neuer-freund",
+          "text": "Das glaubst du mir nie: In „Trends in Alchemie“ machen wir heute etwas mit Splittern!"
+        },
+        { "speaker": "audacia-ferrum-neue-freundin", "text": "Mit echten?" },
+        { "speaker": "fides-stannum-neuer-freund", "text": "Mit Krümeln." },
+        { "speaker": "audacia-ferrum-neue-freundin", "text": "Krümel zählen." },
+        { "speaker": "honor-plumbum-mitschueler", "text": "In Gruppen. Da verlieren andere meine Punkte für mich." }
+      ],
+      "options": [
+        { "id": "wer", "text": "Wer teilt die Gruppen ein?", "next": "wer" },
+        { "id": "zinn", "text": "Erzähl ihnen vom Zinn, Honor.", "if": { "flag": "k1.r02.geloest" }, "next": "zinn" },
+        {
+          "id": "fertig",
+          "text": "Zeig ihnen dein Zinn, Honor.",
+          "if": { "flag": "k1.r02.splitter" },
+          "next": "fertig"
+        },
+        { "id": "geht", "text": "Geht es, Honor?", "if": { "flag": "k1.r02.gescheitert" }, "next": "geht" },
+        { "id": "los", "text": "Gehen wir rein.", "next": "los" }
+      ]
+    },
+    "wer": {
+      "lines": [
+        {
+          "speaker": "fides-stannum-neuer-freund",
+          "text": "Keiner. Er lost mit Alchemie. Letztes Mal hat er sich selbst gezogen."
+        },
+        { "speaker": "audacia-ferrum-neue-freundin", "text": "Und?" },
+        { "speaker": "fides-stannum-neuer-freund", "text": "Er hat sehr gut mit sich zusammengearbeitet." }
+      ],
+      "options": [
+        { "id": "wer", "text": "Wer teilt die Gruppen ein?", "next": "wer" },
+        { "id": "zinn", "text": "Erzähl ihnen vom Zinn, Honor.", "if": { "flag": "k1.r02.geloest" }, "next": "zinn" },
+        {
+          "id": "fertig",
+          "text": "Zeig ihnen dein Zinn, Honor.",
+          "if": { "flag": "k1.r02.splitter" },
+          "next": "fertig"
+        },
+        { "id": "geht", "text": "Geht es, Honor?", "if": { "flag": "k1.r02.gescheitert" }, "next": "geht" },
+        { "id": "los", "text": "Gehen wir rein.", "next": "los" }
+      ]
+    },
+    "zinn": {
+      "lines": [
+        {
+          "speaker": "honor-plumbum-mitschueler",
+          "text": "Es waren Eisenspäne. Ich hab zwei Seiten darüber geschrieben."
+        },
+        { "speaker": "audacia-ferrum-neue-freundin", "text": "Was hast du gegen Eisen?" },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Seit gestern? Zwei Seiten." }
+      ],
+      "options": [
+        { "id": "wer", "text": "Wer teilt die Gruppen ein?", "next": "wer" },
+        { "id": "zinn", "text": "Erzähl ihnen vom Zinn, Honor.", "if": { "flag": "k1.r02.geloest" }, "next": "zinn" },
+        {
+          "id": "fertig",
+          "text": "Zeig ihnen dein Zinn, Honor.",
+          "if": { "flag": "k1.r02.splitter" },
+          "next": "fertig"
+        },
+        { "id": "geht", "text": "Geht es, Honor?", "if": { "flag": "k1.r02.gescheitert" }, "next": "geht" },
+        { "id": "los", "text": "Gehen wir rein.", "next": "los" }
+      ]
+    },
+    "fertig": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Hier. Makellos." },
+        { "speaker": "fides-stannum-neuer-freund", "text": "Wie hast du das gemacht?" },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Es ging ganz schnell." }
+      ],
+      "options": [
+        { "id": "wer", "text": "Wer teilt die Gruppen ein?", "next": "wer" },
+        { "id": "zinn", "text": "Erzähl ihnen vom Zinn, Honor.", "if": { "flag": "k1.r02.geloest" }, "next": "zinn" },
+        {
+          "id": "fertig",
+          "text": "Zeig ihnen dein Zinn, Honor.",
+          "if": { "flag": "k1.r02.splitter" },
+          "next": "fertig"
+        },
+        { "id": "geht", "text": "Geht es, Honor?", "if": { "flag": "k1.r02.gescheitert" }, "next": "geht" },
+        { "id": "los", "text": "Gehen wir rein.", "next": "los" }
+      ]
+    },
+    "geht": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Klar. Sind nur zehn Punkte." },
+        { "speaker": "fides-stannum-neuer-freund", "text": "Gestern waren es noch zehn mit Ausrufezeichen." },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Gestern hatte ich noch Blei." }
+      ],
+      "options": [
+        { "id": "wer", "text": "Wer teilt die Gruppen ein?", "next": "wer" },
+        { "id": "zinn", "text": "Erzähl ihnen vom Zinn, Honor.", "if": { "flag": "k1.r02.geloest" }, "next": "zinn" },
+        {
+          "id": "fertig",
+          "text": "Zeig ihnen dein Zinn, Honor.",
+          "if": { "flag": "k1.r02.splitter" },
+          "next": "fertig"
+        },
+        { "id": "geht", "text": "Geht es, Honor?", "if": { "flag": "k1.r02.gescheitert" }, "next": "geht" },
+        { "id": "los", "text": "Gehen wir rein.", "next": "los" }
+      ]
+    },
+    "los": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Pünktlich sind wir. Das nimmt uns keiner." },
+        { "speaker": "audacia-ferrum-neue-freundin", "text": "Was soll schon passieren?" }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k1.w2.freunde" }]
+    }
+  }
+}
