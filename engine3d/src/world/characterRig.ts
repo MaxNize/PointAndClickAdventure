@@ -83,7 +83,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
     if ((o as SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
   });
   const bone = (name: string) => { const b = bones.get(name); if (!b) throw new Error(`Figur ${spec.id}: kein Gelenk „${name}“`); return b; };
-  const chains = chainsOf(spec, bones), springs = createSprings(chains, spec.capsules.map((c) => ({ from: bone(c.from), to: bone(c.to), radius: c.radius, only: c.only, offset: c.offset && new Vector3(...c.offset) })));
+  const chains = chainsOf(spec, bones), springs = createSprings(chains, spec.capsules.map((c) => ({ from: bone(c.from), to: bone(c.to), radius: c.radius, only: c.only, offset: c.offset && new Vector3(...c.offset) })), root);
 
   const clipOf = (name: string) => { const c = clips.find((k) => k.name === name); if (!c) throw new Error(`Figur ${spec.id}: kein Clip „${name}“. Es gibt: ${clips.map((k) => k.name).join(", ")}`); return c; };
   for (const name of (spec.liquids ?? []).flatMap((l) => l.keepClips ?? [])) clipOf(name);

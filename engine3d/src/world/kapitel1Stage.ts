@@ -19,7 +19,7 @@ import { FIGURES, type FigureSpec } from "./figures.ts";
 import { loadGame } from "./loadGame.ts";
 import type { NightLook } from "./nightLook.ts";
 import { noCanvas } from "./noCanvas.ts";
-import { METERS_PER_UNIT as U } from "./roomFrame.ts";
+import { createRoomFrame, METERS_PER_UNIT as U } from "./roomFrame.ts";
 import { createStage } from "./stage.ts";
 import { applyFov, arrivalGoal, goalAt, type CameraGoal } from "./viewCamera.ts";
 
@@ -161,7 +161,7 @@ export function blockedFloor(id: string): string[] {
   const goals = [...Object.entries(hotspots).map(([name, h]) => [name, h.walkTo] as const), ...characters.map((c) => [c.character, c.walkTo] as const)];
   const { rests, frame } = worlds.get(id)!, seatOf = ({ x, y, rest }: { x: number; y: number; rest?: string }) => {
     if (rest === undefined) return undefined;
-    const top = Math.max(0, ...frame.floor.filter((f) => inside([x, y], f.area)).map((f) => f.h)) + rests[rest]!.height;
+    const top = createRoomFrame(frame).toWorld([x, y], 0).y + rests[rest]!.height;
     return low.find((f) => Math.abs(x - f.mid[0]) < f.half[0] && Math.abs(y - f.mid[1]) < 2 && Math.abs(f.to - top) < 0.01);
   };
   return [

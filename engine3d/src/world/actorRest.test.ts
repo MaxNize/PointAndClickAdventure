@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
-import { PerspectiveCamera, Quaternion, Scene, Vector3, type SkinnedMesh } from "three/webgpu";
+import { Box3, PerspectiveCamera, Quaternion, Scene, Vector3, type SkinnedMesh } from "three/webgpu";
 import { validateContent } from "@engine/core/content/validate.ts";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
@@ -86,6 +86,18 @@ test("FA-E-51: ein Flag wechselt den Platz: Sie sitzt oder steht im nächsten Bi
   }
 });
 
+test("FA-E-51: Auch am selben Ort zählt nur das Flag, und auf einen anderen Sitz rutscht sie nicht", (t) => {
+  const here = play(t, { places: [{ ...STAND, x: SEATED.x, y: SEATED.y, facing: "right" }, SEATED] });
+  here.tick(5); const yaw = here.view().root.rotation.y;
+  here.run([{ type: "setFlag", flag: "steht" }]); here.tick();
+  assert.ok(isUp(here.hip()), "sie sitzt noch");
+  here.run([{ type: "clearFlag", flag: "steht" }]); here.tick();
+  assert.ok(isSeated(here.hip()) && Math.abs(here.view().root.rotation.y - yaw) < 1e-6, "sie dreht sich im Sitzen zurecht");
+  const next = { ...STAND, ...SEATED, x: SEATED.x + 60, visibleIf: { flag: "steht" } }, beside = play(t, { places: [next, SEATED] });
+  beside.tick(5); beside.run([{ type: "setFlag", flag: "steht" }]); beside.tick();
+  assert.ok(isSeated(beside.hip()) && beside.off(next) < NEEDED, `${beside.off(next)} m neben dem anderen Sitz`);
+});
+
 test("FA-E-51: Wechselt das Flag unterwegs, geht sie zu Ende und sitzt mit der letzten Meldung des Kerns", (t) => {
   const { hip, off, tick, run, view, runtime } = play(t, { flags: ["steht"] });
   run([{ type: "walkTo", character: "kolben", x: 500, y: 520 }]);
@@ -130,7 +142,7 @@ test("FA-E-51: Im Sitzen wendet sich nur der Oberkörper, zum Sprecher und bei `
   const hips = YAW(bone("hips")), head = () => Math.abs(deg(YAW(bone("head")) - hips)), body = () => Math.abs(deg(YAW(bone("hips")) - hips)), shin = bone("shin_l").getWorldPosition(new Vector3());
   assert.ok(head() < 2, "geradeaus");
   run([{ type: "face", character: "kolben", facing: "front" }]); tick(90);
-  assert.ok(head() > 25 && head() < 46, `Kopf ${head()}`);
+  assert.ok(head() > 35 && head() < 46, `Kopf ${head()}`);
   run([{ type: "face", character: "kolben", facing: "back" }]); tick(120);
   assert.ok(head() < 2, `wieder geradeaus: ${head()}`);
   const { position } = view().root, side = hips + Math.PI / 2;
@@ -141,13 +153,14 @@ test("FA-E-51: Im Sitzen wendet sich nur der Oberkörper, zum Sprecher und bei `
 
 test("FA-E-51: Sprechblase, Augen und Klickkörper sinken mit dem Kopf und kommen beim Aufstehen zurück", (t) => {
   for (const rigged of [true, false]) {
-    const { actors, at, tick, run } = play(t, { rigged }), target = () => { const o = actors.targets()[0]!; return 2 * o.position.y; };
-    const read = () => { tick(); return { bubble: actors.headOf(KEY)!.y, target: target(), head: rigged ? at("head").y : 0 }; };
+    const { actors, at, tick, run, view } = play(t, { rigged }), target = () => { const { min, max } = new Box3().setFromObject(actors.targets()[0]!); return max.y - min.y; };
+    const read = () => { tick(); return { bubble: actors.headOf(KEY)!.y, eyes: (view() as unknown as { eyes: number }).eyes, target: target(), head: rigged ? at("head").y : 0 }; };
     const seated = read();
     run([{ type: "setFlag", flag: "steht" }]);
     const up = read(), drop = up.bubble - seated.bubble;
     assert.ok(drop > 0.05, `${drop}`);
     assert.ok(Math.abs(up.target - seated.target - drop) < 1e-6, "der Klickkörper wird um dasselbe niedriger");
+    assert.ok(Math.abs(up.eyes - seated.eyes - drop) < 1e-6, "die Augen sinken mit");
     if (rigged) assert.ok(Math.abs(up.head - seated.head - drop) < 0.05, `Kopf ${up.head - seated.head}, gerechnet ${drop}`);
   }
 });

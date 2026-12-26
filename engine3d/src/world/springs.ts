@@ -32,7 +32,7 @@ export type Springs = {
   support(shapes?: readonly (ChainShape | undefined)[]): void;
 };
 
-export function createSprings(list: readonly Chain[], capsules: readonly Capsule[] = []): Springs {
+export function createSprings(list: readonly Chain[], capsules: readonly Capsule[] = [], /** Steht am Boden, auch auf einer Stufe: Tiefer hängt kein Stoff */ ground?: Object3D): Springs {
   const chains: Chain[] = [...list], wind = new Vector3();
   const states = chains.map((c) => ({
     points: [...c.bones.slice(1).map((b) => b.position.length()), c.tip.length()].map((length): Point => ({ x: new Vector3(), v: new Vector3(), off: new Vector3(), last: new Vector3(), length })),
@@ -82,7 +82,7 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
       const d = p.distanceTo(near), r = radius + margin;
       if (d < r && d > 1e-6) p.sub(near).multiplyScalar(r / d).add(near);
     }
-    if (p.y < 0.012) p.y = 0.012;
+    p.y = Math.max(p.y, 0.012 + (ground?.matrixWorld.elements[13] ?? 0));
   };
   const before = states.map((s) => s.points.map(() => new Vector3()));
 

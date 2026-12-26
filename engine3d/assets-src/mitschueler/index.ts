@@ -5,9 +5,11 @@ import { defineAsset } from "../kit/index.ts";
 import type { Kit } from "../kit/types.ts";
 import { CLASS, frozen, NECK, type Pupil } from "./klasse.ts";
 
+/** Stumpfes, fast schwarzes Braun ohne Muster, wie die Figuren im Dämmerlicht. `figur` braucht die Stoffdaten einer Figur */
+const DARK = "schnitt";
 /** Kopf und Körper getrennt, damit sich der Kopf ein wenig bewegen kann (`world3d`, `sway`) */
 function pupil(kit: Kit, { name, at }: Pupil, { body, head, neck }: { body: BufferGeometry; head: BufferGeometry; neck: readonly [number, number, number] }): Object3D {
-  const top = kit.pivot(`kopf-${name}`, [...neck], kit.mesh(head, "figur")), out = kit.pivot(name, [at, 0, 0], kit.mesh(body, "figur"), top);
+  const top = kit.pivot(`kopf-${name}`, [...neck], kit.mesh(head, DARK)), out = kit.pivot(name, [at, 0, 0], kit.mesh(body, DARK), top);
   out.rotation.y = Math.PI; // Blick nach vorn zum Lehrer
   return out;
 }

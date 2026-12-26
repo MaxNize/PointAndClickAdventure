@@ -59,6 +59,8 @@ test("FA-E-51: Auch die Umrisse der übrigen Klasse sitzen auf den Bänken, und 
   const { at } = world().assets.find((a) => a.id === "mitschueler")!, left = blockAt("bank-links-1"), right = blockAt("bank-rechts-1");
   const places = CLASS.map((p) => at![0] + p.at / U);
   assert.deepEqual(CLASS.flatMap((p, i) => { const own = p.at < 0 ? left : right; return misfits(p.name, own.block, (places[i]! - own.at[0]) * U, (at![1] - own.at[1]) * U); }), []);
+  // Ohne diese Angabe säßen sie auch abends da
+  assert.deepEqual(world().parts.klasse, { drives: [{ do: "show", node: "part:klasse" }] });
   assert.deepEqual([REST.height, REST.desk!.height], [SEAT.top, DESK.top]);
   const near = (list: number[]) => list.sort((a, b) => a - b).slice(1).map((x, i) => (x - list[i]!) * U).filter((d) => d < 0.55);
   assert.deepEqual(near([...places, ...new Set(sitters().map((c) => c.x))]), []);
