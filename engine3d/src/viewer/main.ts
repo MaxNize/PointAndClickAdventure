@@ -11,6 +11,9 @@ import { loadOriginal } from "./original.ts";
 import { readViewer, VIEWS, withCell, type ViewerOptions } from "./options.ts";
 import { showPanel } from "./panel.ts";
 import { aim, createStage } from "./stage.ts";
+import { mountDeviceLost } from "../ui/loss/standalone.tsx";
+
+mountDeviceLost();
 
 /** Für Bilder: volle Auflösung, volle Verdeckung, keine Lichtbahnen. `quality=hoch` zeigt es wie im Spiel. */
 const PICTURE: Quality = { ...QUALITY.ultra, renderScale: 1, antialias: "traa", godrays: null, ssr: false, dof: false };

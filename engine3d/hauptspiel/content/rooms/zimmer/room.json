@@ -16,7 +16,14 @@
             "type": "if",
             "cond": { "flag": "tag.abend" },
             "then": [ { "type": "say", "text": "Für heute bleibe ich hier." } ],
-            "else": [ { "type": "say", "text": "Draußen wartet der Professor." } ]
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "pruefung.begonnen" },
+                "then": [ { "type": "say", "text": "Die Prüfung läuft noch. Von hier aus bestehe ich sie nicht." } ],
+                "else": [ { "type": "say", "text": "Draußen wartet der Professor." } ]
+              }
+            ]
           }
         ]
       },
@@ -87,7 +94,8 @@
             ]
           }
         ]
-      }
+      },
+      "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
     },
     {
       "character": "cognitio-gutta-professor",
@@ -97,7 +105,7 @@
       "walkTo": { "x": 210, "y": 300 },
       "visibleIf": { "not": { "flag": "zimmer.gutta-draussen" } },
       "verbs": {
-        "look": [ { "type": "say", "text": "Der Professor. Ich erkenne ihn an der Stimme." } ],
+        "look": [ { "type": "say", "text": "Kupfer und Tinte. Das ist der Professor." } ],
         "talk": [
           {
             "type": "say",
@@ -105,7 +113,8 @@
             "speaker": "cognitio-gutta-professor"
           }
         ]
-      }
+      },
+      "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
     }
   ],
   "parts": { "tag": { "visibleIf": { "not": { "flag": "tag.abend" } } }, "abend": { "visibleIf": { "flag": "tag.abend" } } },

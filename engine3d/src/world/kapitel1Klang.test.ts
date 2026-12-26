@@ -117,10 +117,29 @@ test("FA-E-36: Im Magazin ist ein Schritt lauter als der Raum und der Stein zusa
   assert.ok(loops("magazin", LICHT) < loops("bibliothek") && loops("magazin") < 0.3 * loops("magazin", LICHT));
 });
 
-test("FA-E-36: Bekommt der Kessel seine Bewegung, platzen seine Blasen im Takt des Klangs", () => {
-  const { phases, motions, sounds } = roomOf("lehrsaal"), real = phases["kessel-brodeln"], own = phases["klang-kessel"]!;
-  // Bis dahin gilt der Satz am Kessel als Vorgabe: vier Sekunden je Runde, ohne Anlauf.
-  assert.deepEqual([own.rpm, own.upSec, own.downSec], real ? [real.rpm, real.upSec, real.downSec] : [15, 0, 0]);
-  const bursts = Object.entries(motions).flatMap(([name, m]) => (name.startsWith("kesselblase-") && m.type === "cycle" ? [m.keys.at(-3)![0]] : []));
-  if (real) for (const at of sounds["kessel-takt-1"]!.at!) assert.ok(bursts.some((b) => Math.abs(b - at) < 0.02), `bei ${at} platzt keine Blase`);
+/** Zeitpunkte (s), zu denen in zwei Runden des Kessels eine große Blase klingt, und solche, zu denen eine sichtbare platzt. Gespielt wie im Spiel. */
+function kettle(flags: string[]): { heard: number[]; seen: number[] } {
+  const heard: number[] = [], seen: number[] = [], room = roomOf("lehrsaal"), d = createRoomDrives(room, defOf("lehrsaal"), ({ key }) => { if (key.startsWith("sounds.kessel-")) heard.push(d.time); });
+  d.sync({ flags: new Set(flags), inventory: new Map() }, { snap: true });
+  const bubbles = [1, 2, 3].flatMap((round) => Object.values(room.motions).flatMap(({ node }) => (node.startsWith(`pivot:kesselblase-${round}-`) ? [{ node, part: `part:kesseltakt-${round}` }] : [])));
+  assert.equal(bubbles.length, 6);
+  // Das Platzen ist der Augenblick, von dem an die Kuppel wegsackt
+  const height = () => new Map(bubbles.map(({ node }) => [node, d.offsets.get(node)?.y ?? 0])), up = new Set<string>();
+  d.update(0);
+  for (let before = height(); d.time < 10.5;) {
+    d.update(0.01);
+    for (const [node, y] of height()) { if (y > -0.011) up.add(node); if (up.has(node) && y < -0.0121 && y < before.get(node)!) { up.delete(node); if (d.shown.get(bubbles.find((b) => b.node === node)!.part)! > 0) seen.push(d.time); } }
+    before = height();
+  }
+  return { heard, seen: seen.sort((a, b) => a - b) };
+}
+test("FA-E-36: Im Kessel platzt genau dann eine Blase, wenn man sie hört, in jeder Runde und auch davor und danach", () => {
+  const T2 = "k1.r03.takt-2", T3 = "k1.r03.takt-3", rounds = { eins: STIRS, zwei: [...STIRS, T2], drei: [...STIRS, T2, T3] };
+  const states: Record<string, string[]> = { ...rounds, "erste Woche": [], "Honor am Blei": ["zeit.s1w2"], "vor dem Rühren": R03, gekocht: [...STIRS, T2, T3, "k1.r03.gekocht"], still: [...STIRS, T2, T3, "k1.r03.gekocht", "k1.r03.still"], vorbei: [...STIRS, T2, T3, "k1.r03.gekocht", "k1.r03.vorbei"], abends: ["k1.w2.freunde", "k1.r09.begonnen"] };
+  for (const [name, flags] of Object.entries(states)) {
+    const { heard, seen } = kettle(flags);
+    assert.equal(seen.length, heard.length, `${name}: ${seen.length} Blasen zu sehen, ${heard.length} zu hören`);
+    for (const [i, t] of heard.entries()) assert.ok(Math.abs(t - seen[i]!) < 0.05, `${name}: gehört bei ${t.toFixed(2)} s, geplatzt bei ${seen[i]!.toFixed(2)} s`);
+  }
+  assert.deepEqual(Object.values(rounds).map((f) => kettle(f).heard.map((t) => Math.round(t))), [[1, 2, 5, 6, 9, 10], [1, 5, 9], [1, 3, 4, 6, 8, 9]]);
 });

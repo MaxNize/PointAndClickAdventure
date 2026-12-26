@@ -26,7 +26,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run e2e:figuren` | Lio läuft gerade, um Ecken, hält an und wendet. Rot, wenn ein aufgesetzter Fuß rutscht. `--shots <ordner>` speichert den Gang als Bildstreifen |
 | `npm run e2e:schatten` | vergleicht das Bild mit Ruhekarten und mit ganz gezeichneten Schatten: Werkstatt, Presse, Türfahrt, Maschinenraum. `--backend webgl`, dazu die Tiefe jeder Schattenkarte. `--gegenprobe` muss rot werden |
 | `npm run e2e:laden` | misst die Zeit bis zum Titel und bis alle Räume bereit sind, dazu den längsten Halt in den 12 s dahinter und wie schnell „Eintreten“ reagiert (beide unter 300 ms, auf ausgelastetem Rechner sind es mehr), dann ein Klick auf eine Tür, deren Saal noch lädt. Rot, wenn er zu früh zu sehen ist oder die Fahrt etwas neu übersetzt |
-| `npm run e2e:verlust` | nimmt dem Spiel die Grafikkarte weg, in WebGPU, WebGL2 und im Titel. Rot, wenn das Fenster mit „Neu laden“ fehlt oder beim Neuladen aufblitzt, oder wenn Bild und Ton weiterlaufen |
+| `npm run e2e:verlust` | nimmt dem Spiel die Grafikkarte weg, in WebGPU, WebGL2 und im Titel, dazu Figurenraum, Betrachter und Probeszene. Rot, wenn das Fenster mit „Neu laden“ fehlt oder beim Neuladen aufblitzt, oder wenn Bild und Ton weiterlaufen |
 | `npm run e2e:effekte` | Bildstimmung: neutral bildgleich, ohne neue Programme, Klick trifft beim Schwanken. `-- --backend webgl` prüft WebGL2 |
 | `npm run e2e:nachziehen` | schaltet Licht vor stehender Kamera. Rot, wenn FSR danach länger am alten Bild hängt als das unveränderte Paket oder im Stand nicht schärfer ist. Nur WebGPU |
 | `npm run e2e:ziele` | misst in allen Räumen der Demo, mit `-- --spiel hauptspiel` in denen des Hauptspiels, wie groß jedes Klickziel im Bild ist, mit der Spielfigur links, mittig und rechts. Rot, wenn eines nicht zu treffen oder schmaler als 24 Punkte ist |
@@ -54,6 +54,7 @@ Neu hier? Fang mit dem [Handbuch](docs/handbuch/README.md) an.
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
 | [licht-lehrsaal.md](docs/licht-lehrsaal.md) | Licht im Lehrsaal, Läden und Verdunkeln |
 | [planetenwerk.md](docs/planetenwerk.md) | Planetenwerk im Lehrsaal: Getriebe, Bewegung, glimmende Kugeln, Schwanken |
+| [vorfuehrtisch-und-kessel.md](docs/vorfuehrtisch-und-kessel.md) | Lehrsaal: Vorführtisch, Kessel mit Sud und Blasen, Gefäße der Rätsel K1-R02 und K1-R03 |
 | [hoersaal-moebel.md](docs/hoersaal-moebel.md) | Bänke, Kreide und Handschrift, Seile zu den Läden |
 | [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md) und [kantenglaettung.md](docs/kantenglaettung.md) |
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |

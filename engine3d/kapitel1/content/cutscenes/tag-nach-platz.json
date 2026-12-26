@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "id": "tag-nach-platz",
+  "steps": [{ "type": "wait", "ms": 4200 }]
+}

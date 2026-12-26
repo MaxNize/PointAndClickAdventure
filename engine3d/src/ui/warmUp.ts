@@ -43,13 +43,15 @@ async function stand(html: string, { fill, step }: { fill(box: HTMLElement): (()
 }
 
 /** Danach trägt `<html>` das Attribut `data-warm-surface`, darauf wartet die Auffaltung. Mit den Gegenständen (items/studio.ts) kommt `data-warm` dazu. */
-export async function warmUp(ctx: WorldContext): Promise<void> {
+export async function warmUp(ctx: WorldContext, { drawings }: { /** Hat das Spiel Zeichnungen? Sonst gibt es keinen Vergleich vorzubereiten. */ drawings: boolean }): Promise<void> {
   await stand(PARTS, { fill: (box) => { for (const c of box.querySelectorAll("canvas")) c.getContext("2d")!.fillRect(20, 20, 50, 50); } });
-  const original = await loadOriginal(ctx.stage.active.id);
-  await stand(DRAWING, {
-    fill: (box) => showDrawing(ctx, original, box.querySelector<HTMLElement>(".compare__drawing")!),
-    // Der Schnitt fährt einmal durch: Was er gerade kreuzt, zeichnet der Browser mit eigenen Programmen.
-    step: (box, share) => box.querySelector<HTMLElement>(".compare")!.style.setProperty("--share", String(share)),
-  });
+  if (drawings) {
+    const original = await loadOriginal(ctx.stage.active.id);
+    await stand(DRAWING, {
+      fill: (box) => showDrawing(ctx, original, box.querySelector<HTMLElement>(".compare__drawing")!),
+      // Der Schnitt fährt einmal durch: Was er gerade kreuzt, zeichnet der Browser mit eigenen Programmen.
+      step: (box, share) => box.querySelector<HTMLElement>(".compare")!.style.setProperty("--share", String(share)),
+    });
+  }
   document.documentElement.dataset.warmSurface = "";
 }

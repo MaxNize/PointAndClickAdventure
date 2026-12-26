@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "kesselblase-1-1": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-1-1",
+      "phase": "klang-kessel",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.06,
+          -0.09
+        ],
+        [
+          0.155,
+          0.006,
+          "out"
+        ],
+        [
+          0.25,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.262,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    },
+    "kesselblase-1-2": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-1-2",
+      "phase": "klang-kessel",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.31,
+          -0.09
+        ],
+        [
+          0.405,
+          0.006,
+          "out"
+        ],
+        [
+          0.5,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.512,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    },
+    "kesselblase-2-1": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-2-1",
+      "phase": "klang-kessel",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.06,
+          -0.09
+        ],
+        [
+          0.155,
+          0.006,
+          "out"
+        ],
+        [
+          0.25,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.262,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    },
+    "kesselblase-3-1": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-3-1",
+      "phase": "klang-kessel-lang",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.048,
+          -0.09
+        ],
+        [
+          0.124,
+          0.006,
+          "out"
+        ],
+        [
+          0.2,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.2096,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    },
+    "kesselblase-3-2": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-3-2",
+      "phase": "klang-kessel-lang",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.448,
+          -0.09
+        ],
+        [
+          0.524,
+          0.006,
+          "out"
+        ],
+        [
+          0.6,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.6096,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    },
+    "kesselblase-3-3": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-3-3",
+      "phase": "klang-kessel-lang",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.648,
+          -0.09
+        ],
+        [
+          0.724,
+          0.006,
+          "out"
+        ],
+        [
+          0.8,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.8096,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    }
+  },
+  "emitters": {
+    "kessel-feuer": {
+      "effect": "flame",
+      "node": "emit:kessel-feuer",
+      "rate": 0.42
+    },
+    "kessel-feuer-2": {
+      "effect": "flame",
+      "node": "emit:kessel-feuer-2",
+      "rate": 0.32
+    },
+    "kessel-dampf": {
+      "effect": "steam",
+      "node": "emit:kessel-dampf",
+      "rate": 9
+    }
+  },
+  "parts": {
+    "leuchtstein-an": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:leuchtstein-an"
+        }
+      ]
+    },
+    "r02-tisch": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r02-schale"
+        },
+        {
+          "do": "show",
+          "node": "part:r02-notizen"
+        }
+      ]
+    },
+    "r02-trueb": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r02-trueb"
+        }
+      ]
+    },
+    "r02-spaene": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r02-spaene"
+        }
+      ]
+    },
+    "r02-klumpen": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r02-klumpen"
+        }
+      ]
+    },
+    "r02-zinn": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r02-zinn"
+        }
+      ]
+    },
+    "r03-projekt": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r03-staender"
+        },
+        {
+          "do": "show",
+          "node": "part:r03-topf"
+        }
+      ]
+    },
+    "r03-kruemel": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r03-kruemel"
+        }
+      ]
+    },
+    "r03-schaum": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r03-schaum"
+        }
+      ]
+    },
+    "r03-stein": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:r03-stein"
+        }
+      ]
+    }
+  },
+  "signals": {
+    "schild-schon": {
+      "when": {
+        "all": [
+          {
+            "flag": "k1.w2.freunde"
+          },
+          {
+            "flag": "k1.r03.begonnen"
+          },
+          {
+            "not": {
+              "flag": "k1.r03.vorbei"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:schild-schon"
+        }
+      ]
+    },
+    "schild-nicht": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.w2.freunde"
+            },
+            {
+              "flag": "k1.r03.begonnen"
+            },
+            {
+              "not": {
+                "flag": "k1.r03.vorbei"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:schild-nicht"
+        }
+      ]
+    },
+    "kesselglut": {
+      "when": {
+        "any": [
+          {
+            "flag": "lehrsaal.laden-1"
+          },
+          {
+            "not": {
+              "flag": "lehrsaal.laden-1"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "pivot:kesselglut",
+          "on": 0.4,
+          "off": 0,
+          "ms": 600,
+          "flicker": {
+            "hz": 0.7,
+            "depth": 0.35
+          }
+        },
+        {
+          "do": "glow",
+          "node": "pivot:kesselglutbett",
+          "on": 1.0,
+          "off": 0,
+          "ms": 600,
+          "flicker": {
+            "hz": 0.7,
+            "depth": 0.2
+          }
+        },
+        {
+          "do": "liquid",
+          "liquid": "kessel",
+          "mix": 0.34,
+          "ms": 600
+        },
+        {
+          "do": "liquid",
+          "liquid": "kessel",
+          "stir": 0.5,
+          "ms": 600
+        }
+      ]
+    },
+    "blasen-takt-1": {
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "flag": "zeit.s1w2"
+              },
+              {
+                "not": {
+                  "flag": "k1.w2.freunde"
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "flag": "k1.r09.begonnen"
+              },
+              {
+                "not": {
+                  "flag": "k1.r09.geloest"
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "all": [
+                  {
+                    "flag": "k1.r03.dominae-haelt"
+                  },
+                  {
+                    "not": {
+                      "flag": "k1.r03.gekocht"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "flag": "k1.r03.takt-2"
+                }
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "all": [
+                    {
+                      "flag": "k1.r03.dominae-haelt"
+                    },
+                    {
+                      "not": {
+                        "flag": "k1.r03.gekocht"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flag": "k1.r03.still"
+                },
+                {
+                  "all": [
+                    {
+                      "flag": "k1.r03.gekocht"
+                    },
+                    {
+                      "not": {
+                        "flag": "k1.r03.vorbei"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:kesseltakt-1"
+        }
+      ]
+    },
+    "blasen-takt-2": {
+      "when": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "k1.r03.dominae-haelt"
+              },
+              {
+                "not": {
+                  "flag": "k1.r03.gekocht"
+                }
+              }
+            ]
+          },
+          {
+            "flag": "k1.r03.takt-2"
+          },
+          {
+            "not": {
+              "flag": "k1.r03.takt-3"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:kesseltakt-2"
+        }
+      ]
+    },
+    "blasen-takt-3": {
+      "when": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "k1.r03.dominae-haelt"
+              },
+              {
+                "not": {
+                  "flag": "k1.r03.gekocht"
+                }
+              }
+            ]
+          },
+          {
+            "flag": "k1.r03.takt-3"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:kesseltakt-3"
+        }
+      ]
+    }
+  }
+}

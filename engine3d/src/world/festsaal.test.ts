@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Vector3 } from "three/webgpu";
+import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { LAMPS, PLATE } from "../../assets-src/festsaal-lampen/plan.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
@@ -57,4 +58,20 @@ test("FA-E-41: Nur Salus nennt Kräuterzweig und Thymian, beides steht am Brief,
   const asked = (id: string) => content.dialogs.get(id)!.nodes.start!.options!.filter((o) => o.id !== "name").map((o) => o.text), letter = content.items.get("brief-kranke-mutter")!.def.description;
   for (const word of ["Kräuterzweig", "Thymian"]) assert.deepEqual([letter, said("r07-salus"), said("r07-patiens")].map((s) => s.includes(word)), [true, true, false], word);
   assert.deepEqual(asked("r07-salus"), asked("r07-patiens"));
+});
+
+test("FA-E-41: Iuvares Rat zum Brief richtet sich danach, ob Vita ihn schon gelesen oder übergeben hat", () => {
+  const talk = room.characters!.find((c) => c.character === "iuvare-sal-professor-alchemie")!.verbs!.talk!;
+  const OPEN = ["k1.r07.begonnen", "k1.r07.klar"], cases: Array<[string[], string]> = [
+    [OPEN, "Frag jeden, der ihn haben will, etwas, das nur der Richtige wissen kann."],
+    [[...OPEN, "k1.r07.gelesen"], "Du weißt, wem er gehört? Dann los. ‚Eilt‘ steht drauf."],
+    [[...OPEN, "k1.r07.gelesen", "k1.r07.geloest"], "Angekommen ist er also. Lass ihm ein bisschen Zeit."],
+  ];
+  for (const [flags, line] of cases) {
+    const runtime = createRuntime(content, { room: ROOM, spawn: "von-lehrgang" }), said: string[] = [];
+    runtime.events.on("say", ({ text }) => said.push(text));
+    for (const flag of flags) runtime.setFlag(flag);
+    runtime.runEffects(talk);
+    assert.deepEqual(said, [line], flags.join(", "));
+  }
 });

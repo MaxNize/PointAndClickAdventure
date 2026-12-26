@@ -107,3 +107,14 @@ test("FA-E-47: Der Werktisch sagt, wie viele Stücke noch fehlen, egal welche sc
     }
   }
 });
+
+test("FA-E-41: Creta lobt den geraden Schlüssel als gerade und nur den schiefen als krumm", () => {
+  for (const [flag, praise] of [["k1.r01.gerade", "Gerade, und selbst gemacht. Das ist mir lieber als gekauft."], ["k1.r01.schief", "Krumm, aber selbst gemacht. Das ist mir lieber als perfekt."]] as const) {
+    const runtime = createRuntime(content, { room: ROOM, spawn: "von-lehrgang" }), said: string[] = [];
+    runtime.events.on("say", ({ text }) => said.push(text));
+    runtime.setFlag(flag);
+    runtime.runEffects([{ type: "startCutscene", cutscene: "r01-frei" }]);
+    for (let i = 0; i < 600; i++) runtime.tick(100);
+    assert.deepEqual(said.filter((s) => s.includes("selbst gemacht")), [praise], flag);
+  }
+});
