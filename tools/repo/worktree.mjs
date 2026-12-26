@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { CATALOG, catalogRows, finding, format } from "../check/docs/lib.mjs";
+import { CATALOG, catalogRows, finding, format, isCatalogFile } from "../check/docs/lib.mjs";
 
 const BASE = "origin/main";
 // Typen nach Conventional Commits (EP-06).
@@ -83,6 +83,21 @@ function existing(cwd, branch, dir) {
   return null;
 }
 
+// Der Text aller Katalogdateien auf origin/main: { out } oder { file, err }.
+function readBaseCatalog(cwd) {
+  const list = git(cwd, ["ls-tree", "-r", "--full-tree", "--name-only", "-z", BASE, "--", path.posix.dirname(CATALOG)]);
+  if (!list.ok) return { file: CATALOG, err: list.err };
+  const files = list.out.split("\0").filter(isCatalogFile).sort();
+  if (!files.length) return { file: CATALOG, err: "keine Katalogdatei gefunden" };
+  const texts = [];
+  for (const file of files) {
+    const shown = git(cwd, ["show", `${BASE}:${file}`]);
+    if (!shown.ok) return { file, err: shown.err };
+    texts.push(shown.out);
+  }
+  return { out: texts.join("\n") };
+}
+
 // EP-14: holt origin, prüft die Story und legt Worktree und Branch auf origin/main an.
 export function create(cwd, opts) {
   const repo = locate(cwd);
@@ -91,8 +106,8 @@ export function create(cwd, opts) {
   if (early?.rule === "worktree.story_missing") return { errors: [early] };
   const fetched = git(cwd, ["fetch", "origin"]);
   if (!fetched.ok) return { errors: [finding("worktree.fetch_failed", "origin", 0, `git fetch origin fehlgeschlagen: ${fetched.err}`)] };
-  const catalog = git(cwd, ["show", `${BASE}:${CATALOG}`]);
-  if (!catalog.ok) return { errors: [finding("worktree.catalog_missing", CATALOG, 0, `nicht lesbar auf ${BASE}: ${catalog.err}`)] };
+  const catalog = readBaseCatalog(cwd);
+  if (catalog.err) return { errors: [finding("worktree.catalog_missing", catalog.file, 0, `nicht lesbar auf ${BASE}: ${catalog.err}`)] };
   const p = plan(catalog.out, opts, path.join(path.dirname(repo.mainRoot), "worktrees"));
   if (p.error) return { errors: [p.error] };
   const clash = existing(cwd, p.branch, p.dir);

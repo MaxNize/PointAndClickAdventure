@@ -116,6 +116,18 @@ test("EP-14: neuer Stand auf origin wird vorher geholt, Aufruf aus einem Worktre
   assert.equal(branchOf(path.join(f.worktrees, "wegsuche"), f.env), "feat/fa-e-08-wegsuche");
 }));
 
+test("EP-14: Story aus einer Teildatei des Katalogs auf origin/main, Aufruf aus einem Unterordner", withFixture((f) => {
+  const file = path.join(f.repo, "docs/voranalyse/anforderungen/engine.md");
+  fs.mkdirSync(path.dirname(file));
+  fs.writeFileSync(file, "| FA-E-51 | Sitzen | Spieler | Das System muss sitzen. | x |\n");
+  sh(f.repo, f.env, "git", ["add", "."]);
+  sh(f.repo, f.env, "git", ["commit", "-m", "teil"]);
+  sh(f.repo, f.env, "git", ["push", "origin", "main"]);
+  const r = run(path.join(f.repo, "docs", "voranalyse"), f.env, ["create", "--story", "FA-E-51"]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(branchOf(path.join(f.worktrees, "sitzen"), f.env), "feat/fa-e-51-sitzen");
+}));
+
 test("EP-14: vorhandener Branch oder Worktree bricht mit Fehlercode ab", withFixture((f) => {
   assert.equal(run(f.repo, f.env, ["create", "--story", "FA-E-07"]).status, 0);
   const again = run(f.repo, f.env, ["create", "--story", "FA-E-07"]);
