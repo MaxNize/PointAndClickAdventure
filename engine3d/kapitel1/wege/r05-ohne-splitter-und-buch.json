@@ -47,7 +47,8 @@
     { "do": "choose", "option": "erwaermen" },
     { "do": "choose", "option": "klaerwasser" },
     { "do": "choose", "option": "schmutz" },
-    { "do": "choose", "option": "bindeleim" }
+    { "do": "choose", "option": "bindeleim" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" }
   ],
   "expect": {
     "flags": ["k1.r05.geloest", "rettung.gloria", "zeit.s1w20"],

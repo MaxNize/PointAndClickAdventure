@@ -378,7 +378,7 @@
                 "cond": {
                   "any": [
                     { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] },
-                    { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
+                    { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
                     { "flag": "zeit.s1w19" },
                     { "flag": "zeit.s1w20" },
                     { "flag": "zeit.s1w20-morgen" },
@@ -460,7 +460,7 @@
         "look": [
           {
             "type": "if",
-            "cond": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
+            "cond": { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
             "then": [{ "type": "say", "text": "Draußen ist es schon dunkel. Der Baum ist nur noch ein Umriss." }],
             "else": [
               {
@@ -542,7 +542,7 @@
             }
           },
           { "not": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] } },
-          { "not": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] } }
+          { "not": { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] } }
         ]
       }
     },
@@ -553,12 +553,12 @@
     "fenster-abend": {
       "visibleIf": {
         "any": [
-          { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
+          { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
           { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] }
         ]
       }
     },
-    "herbst-abend": { "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] } },
+    "herbst-abend": { "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] } },
     "schnee-tag": {
       "visibleIf": {
         "any": [
@@ -585,7 +585,7 @@
               ]
             }
           },
-          { "not": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] } }
+          { "not": { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] } }
         ]
       }
     }
@@ -752,11 +752,6 @@
       "verbs": {
         "look": [{ "type": "say", "text": "Silber. Er lächelt, wie man eine Tür zumacht." }],
         "talk": [
-          {
-            "type": "say",
-            "text": "Noch etwas? Ich habe Zeit. Andere müssen ja arbeiten.",
-            "speaker": "plus-argentum-schulbully"
-          },
           { "type": "startDialog", "dialog": "r09-streit" },
           {
             "type": "if",
@@ -807,7 +802,7 @@
       "y": 470,
       "facing": "left",
       "walkTo": { "x": 2060, "y": 460 },
-      "visibleIf": { "all": [{ "flag": "k1.r09.geloest" }, { "not": { "flag": "zeit.s1w6" } }] },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w4" }, { "flag": "k1.r09.geloest" }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Ton. Sie macht sich so schmal, dass das Fenster größer wirkt." }],
         "talk": [{ "type": "startDialog", "dialog": "r09-venia" }]

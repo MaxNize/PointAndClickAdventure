@@ -47,6 +47,6 @@
     { "type": "wait", "ms": 1700 },
     { "type": "setFlag", "flag": "k1.r05.lob" },
     { "type": "say", "text": "Ein Splitter. Und ich habe ihm meinen Namen gar nicht gesagt." },
-    { "type": "wait", "ms": 2600 }
+    { "type": "wait", "ms": 1000 }
   ]
 }

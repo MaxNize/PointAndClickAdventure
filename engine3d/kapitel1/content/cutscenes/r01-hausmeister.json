@@ -15,7 +15,6 @@
     },
     { "type": "wait", "ms": 5200 },
     { "type": "setFlag", "flag": "k1.r01.aufgeschlossen" },
-    { "type": "wait", "ms": 6000 },
-    { "type": "clearFlag", "flag": "k1.r01.hausmeister" }
+    { "type": "wait", "ms": 1000 }
   ]
 }
