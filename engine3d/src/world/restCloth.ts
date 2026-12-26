@@ -45,7 +45,7 @@ export function createRestCloth(root: Object3D, bone: (name: string) => Object3D
   const beneath = (p: Part, k: number, leg: Leg, from: Vector3, on: On, { edge, top, slant }: Seat, middle: number): Course => {
     // Der Stoff folgt dem Bein zur Seite, auch wenn sie schräg sitzt
     const seat = top + p.thick, x = from.x + k * 0.03 * (1 - Math.abs(p.outward.z)), front = edge + FORWARD_EDGE + p.thick * 0.8 + 0.05 * slant, along = (z: number) => on((z - leg.hip.z) / leg.along.z), by = v3((x - (p.center ? middle : leg.hip.x)) * 1.16, 0, 0);
-    return { corners: [from, v3(x, seat, from.z + 0.008), along(front).setY(seat).add(by), on(long * 0.6).addScaledVector(leg.up, -m.thigh(long * 0.6).under - 0.09).add(by)], normals: [v3(p.outward.x, 0, p.outward.z), v3(p.outward.x * 0.4, -1, 0).normalize(), v3(p.outward.x * 0.5, 0, -1).normalize()] };
+    return { corners: [from, v3(x, seat, from.z + 0.008), along(front).setY(seat).add(by), on(long * 0.62).addScaledVector(leg.up, -m.thigh(long * 0.62).under - 0.07).add(by)], normals: [v3(p.outward.x, 0, p.outward.z), v3(p.outward.x * 0.4, -1, 0).normalize(), v3(p.outward.x * 0.5, 0, -1).normalize()] };
   };
   const behindEdge = (p: Part, from: Vector3, { edge, top }: Seat): Course => {
     const seat = top + p.thick * 0.2;

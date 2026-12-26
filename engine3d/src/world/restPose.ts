@@ -107,7 +107,9 @@ export function createRestPose(root: Object3D, bone: (name: string) => Object3D)
   /** So weit liegt der tiefste Punkt von Hand und Ärmel über der Platte */
   const gap = ({ side }: Arm, { height, edge }: Desk) => { let low = Infinity; for (const { bone: name, at } of m.arm[side]) { const p = local(bone(name).localToWorld(probe.copy(at))); if (p.z > edge - 0.004) low = Math.min(low, p.y); } return low === Infinity ? 0 : low - height - 0.0015; };
   const onDesk = (arm: Arm, desk: Desk, { out, in: inside, turn = 40, roll = 0, curl: bent = 10 }: Exclude<HandPlace, string>, key: string) => {
-    const { side } = arm, k = sideOf(side), hand = facing(side, v3(-k * Math.sin(turn * RAD), 0, Math.cos(turn * RAD)), v3(-k * Math.sin(roll * RAD), -Math.cos(roll * RAD), 0)), elbow = v3(k * 0.85, -0.32, -0.35);
+    const { side } = arm, k = sideOf(side), hand = facing(side, v3(-k * Math.sin(turn * RAD), 0, Math.cos(turn * RAD)), v3(-k * Math.sin(roll * RAD), -Math.cos(roll * RAD), 0)), shoulder = local(arm.chain.upper.getWorldPosition(new Vector3())).y - desk.height;
+    // Je näher die Schulter über der Platte, desto weiter gehen die Ellbogen hinaus statt hinab, sonst hebt die Kante den Unterarm an
+    const elbow = v3(k * 0.85, MathUtils.clamp((0.1 - shoulder) * 6, -0.32, 0.3), -0.35);
     const at = (lift: number) => put(arm, v3(k * out, desk.height + lift, desk.edge + inside), hand, elbow);
     curl(arm, bent);
     at(arm.lift);

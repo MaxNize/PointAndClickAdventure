@@ -5,6 +5,7 @@ import { Vector3 } from "three";
 import { createCharacterRig } from "../../src/world/characterRig.ts";
 import { LISTENING, type Posture, type Rest } from "../../src/world/restPose.ts";
 import { benchFor } from "../../src/world/testBench.ts";
+import { DESK, SEAT } from "../../assets-src/kit/benches.ts";
 import { depthIn, describeSeat, measureSeat, seatedFigure, type SeatReport } from "./seat.ts";
 
 /** Wer als Mitschüler auf der Bank sitzt: alle tragen Körper und Mantel der Person, das Kind in 0,7-facher Größe */
@@ -16,6 +17,12 @@ for (const id of PUPILS) test(`FA-E-51: ${id} sitzt in der Bank: kein Netzpunkt 
   const { figure, spec } = await seatedFigure(id);
   assert.deepEqual(over(measureSeat(figure, spec, { rest: REST })), []);
   assert.deepEqual(over(measureSeat(figure, spec, { rest: { ...REST, turn: 25 }, look: new Vector3(1.4, 1.38, 0.27), clips: ["talk"] })), [], "25° zum Gang gedreht, im Gespräch");
+});
+
+test("FA-E-51: Die Prüfbank hat die Maße der Bänke im Lehrsaal", () => {
+  const box = Object.fromEntries(benchFor(REST).map((b) => [b.name, b]));
+  assert.deepEqual([box.sitz!.max[1], box.platte!.max[1], +(box.platte!.max[1] - box.platte!.min[1]).toFixed(3), +(box.platte!.max[2] - box.platte!.min[2]).toFixed(3)], [SEAT.top, DESK.top, DESK.thick, DESK.depth]);
+  assert.ok(Math.abs(box.fach!.min[1] - (DESK.shelf - 0.008)) < 0.001);
 });
 
 test("FA-E-51: Gegenprobe: Ein um 3 cm zu tief gerechneter Sitz und eine um 3 cm höhere Platte fallen auf", async () => {
