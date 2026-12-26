@@ -683,7 +683,7 @@
       "complexity": {
         "Function 'createCharacterRig'": [12],
         "Method 'play'": [22],
-        "Method 'update'": [37]
+        "Method 'update'": [35]
       }
     },
     "engine3d/src/world/doorChecks.ts": {
