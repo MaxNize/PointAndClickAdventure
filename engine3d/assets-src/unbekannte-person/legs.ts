@@ -8,6 +8,8 @@ import { groove } from "./cut.ts";
 const HIP = 0.0615, bump = (y: number, at: number, w: number) => Math.exp(-(((y - at) / w) ** 2));
 const fore = keyed([[0.075, 0.0425], [0.11, 0.0395], [0.15, 0.0375], [0.28, 0.0365], [0.42, 0.0385], [0.54, 0.0435], [0.65, 0.043], [0.8, 0.0445], [0.95, 0.049], [1.05, 0.05]]), aft = keyed([[0.075, 0.043], [0.11, 0.041], [0.15, 0.0395], [0.28, 0.0415], [0.4, 0.0435], [0.54, 0.042], [0.65, 0.0435], [0.8, 0.049], [0.95, 0.056], [1.05, 0.0555]]), wide = keyed([[0.075, 0.0375], [0.11, 0.0355], [0.15, 0.0345], [0.28, 0.0355], [0.42, 0.0375], [0.54, 0.0395], [0.65, 0.039], [0.8, 0.0365], [0.93, 0.0352], [1.0, 0.032], [1.05, 0.03]]);
 const LOW = 0.078;
+/** Unter dem Mantel liegt die Hose an Hüfte und Gesäß enger an, sonst träte sie im Sitzen durch den Stoff */
+const tucked = (y: number, back: number, out: number): number => -0.0055 * smooth(0.79, 0.86, y) * smooth(-0.25, 0.35, Math.max(back, out));
 export function buildTrousers(paint: RGB): Net {
   const net = new Net("hose", paint);
   for (const outer of [-1, 1]) {
@@ -17,7 +19,7 @@ export function buildTrousers(paint: RGB): Net {
       // einmal vorn und legt sich hinten in eine flache Falte, jedes Bein anders.
       const press = (Math.exp(-((s / 0.13) ** 2)) - 0.12) * (c > 0 ? 0.0021 : 0.0016) * (1 - 0.55 * bump(y, 0.53, 0.07)) * smooth(0.09, 0.16, y), knee = 0.0026 * bump(y, 0.505 - 0.012 * outer * s, 0.032) * Math.max(0, -c) * Math.cos((y - 0.505) * 120 + s * 1.6), slant = y - 0.02 * outer * s;
       const long = 0.0019 * smooth(0.5, 0.4, y) * smooth(0.2, 0.3, y) * Math.cos(turn - 1.1 * outer + y * 9 * outer + wild), stack = 0.0046 * bump(slant, outer > 0 ? 0.152 : 0.146, 0.017) * (0.3 + 0.7 * Math.max(0, c)) - 0.0032 * bump(slant, outer > 0 ? 0.122 : 0.117, 0.013) * (0.35 + 0.65 * Math.max(0, c)) + 0.0026 * bump(slant, 0.205 + 0.008 * outer, 0.02) * Math.max(0, -c), hem = groove(y - LOW - 0.018) * 0.7;
-      const out = r + press + knee + long + stack + hem + 0.0009 * wild;
+      const out = r + press + knee + long + stack + hem + tucked(y, -c, outer * s) + 0.0009 * wild;
       return v3(outer * HIP + s * out, y - 0.0055 * c * smooth(0.14, 0.08, y), 0.0025 + c * out);
     };
     net.cloth(44, 64, at, { thick: 0.0018, closed: true, open: "u" });

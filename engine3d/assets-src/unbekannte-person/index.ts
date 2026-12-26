@@ -15,6 +15,7 @@ import { withUv } from "../kit/import/uv.ts";
 import { PLAN } from "./density.ts";
 import { hanging } from "./hang.ts";
 import { freshParts } from "./parts.ts";
+import { softShade } from "./shade.ts";
 
 const ID = "unbekannte-person", /** Das Teil, das später die Farbe dessen trägt, für den die Silhouette steht (anpassung.json) */ SIGN = "material";
 type Look = NetLook & { parts: readonly string[]; stoff?: string };
@@ -36,13 +37,13 @@ parts.set("haut", withUv(parts.get("haut")!, "cloth"));
 const kept: Look[] = plan.nets.map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n) && !NETS.some((own) => own.parts.includes(n))) })).filter((net) => net.parts.length);
 if (!kept.some((net) => net.name === SIGN)) throw new Error(`figure.part-unknown: Das Netz „${SIGN}“ fehlt. Es bekommt später die Farbe der Person`);
 /** Leuchtendes wirft keinen Schatten und bekommt keinen. */
-const shade = occlusion({ parts }, new Set([SIGN]));
+const shade = softShade(occlusion({ parts }, new Set([SIGN])));
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
 let clips: AnimationClip[] = [];
 const stranger = (detail: Detail) => defineAsset({
   id: detail === "fein" ? fineOf(ID) : ID,
-  budget: { triangles: limitFor(PLAN.role, detail), size: [0.42, 1.64, 0.31] },
+  budget: { triangles: limitFor(PLAN.role, detail), size: [0.42, 1.63, 0.31] },
   async build(kit) {
     kit.ambient(false); // steht schon in A
     const slims = await thinParts(detail);

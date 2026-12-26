@@ -10,6 +10,7 @@ import { buildHair } from "./hair.ts";
 import { buildHood } from "./hood.ts";
 import { buildShoes, buildTrousers } from "./legs.ts";
 import { sewing, skinOf } from "./sewing.ts";
+import { drawnFolds } from "./shade.ts";
 import { buildSleeves } from "./sleeve.ts";
 
 const rgb = (hex: string): RGB => { const { r, g, b } = new Color(hex); return [r, g, b]; };
@@ -24,7 +25,7 @@ export function freshParts(source: Source): Map<string, FreshPart> {
   for (const name of REPLACED) parts.delete(name);
   const sewn = sewing(source, { cloth: COAT, lining: LINING });
   buildCoat(sewn); buildSleeves(source, sewn); buildHood(sewn);
-  for (const part of sewn.done()) put(part);
+  for (const part of sewn.done()) put(part.name === "mantel" ? drawnFolds(part) : part);
   const { glow, mount } = buildBadge({ glow: GOLD, metal: METAL });
   for (const net of [glow, mount]) put(net.part([], skinOf(source)));
   put(calmFace(old("gesicht")[0]!)); put(hands(source)); put(buildHair(HAIR, source.bones.findIndex((b) => b.name === "head"), old("gesicht")[0]!));

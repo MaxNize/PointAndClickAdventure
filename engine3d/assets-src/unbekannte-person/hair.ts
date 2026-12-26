@@ -36,6 +36,37 @@ const LINE = keyed([[-PI, 1.4265], [-2.5, 1.4325], [-2.1, 1.449], [-1.82, 1.468]
 /** Wirbel: hinter dem höchsten Punkt, ein wenig neben der Mitte */
 const WHORL = v3(0.14, 0.93, -0.36).normalize();
 
+/**
+ * Mit dem Haar über dem Schädel wäre sie 1 cm größer als geliefert. Oberhalb der Stirn setzt sich deshalb alles weich ein wenig, das Haar und
+ * der verdeckte Schädel darunter gleich viel: So bleibt der Schnitt, und nichts kommt hindurch.
+ */
+export function settled(position: Float32Array, normal: Float32Array): void {
+  const FROM = 1.55, DROP = 1.274;
+  for (let i = 1; i < position.length; i += 3) {
+    const h = position[i]! - FROM;
+    if (h <= 0) continue;
+    position[i] = FROM + h - DROP * h * h;
+    v3(normal[i - 1]!, normal[i]! / (1 - 2 * DROP * h), normal[i + 1]!).normalize().toArray(normal, i - 1);
+  }
+}
+
+/**
+ * Der Hinterkopf wölbt sich unten zum Boden und fände kein Licht, von hinten bliebe er schwarz. Normale und Faser richten sich dort deshalb
+ * ein Stück auf, als fiele das Haar gerader: So reicht das Glanzband schwächer werdend bis zur Spitze, und man ahnt die Strähnen.
+ */
+function raised(position: Float32Array, normal: Float32Array, along: Float32Array): void {
+  const UP = 0.21, KEEP = 0.3, out = v3(0, 0, 0), n = v3(0, 0, 0), t = v3(0, 0, 0);
+  for (let i = 0; i < position.length; i += 3) {
+    const k = (i / 3) * 4, z = position[i + 2]!, /* Am Wirbel laufen die Strähnen nach allen Seiten, dort bleibt alles */ share = smooth(-0.01, -0.05, z) * smooth(1.585, 1.55, position[i + 1]!);
+    if (!share) continue;
+    out.set(position[i]!, 0, z - C.z).normalize(); n.fromArray(normal, i); t.fromArray(along, k);
+    // Neigung der Fläche gegen die Senkrechte, aus der Richtung der Faser: unter null zeigt sie zum Boden
+    const lean = Math.atan2(t.dot(out), -t.y), turn = share * (1 - KEEP) * Math.max(0, UP - lean), c = Math.cos(turn), s = Math.sin(turn);
+    for (const a of [n, t]) { const flat = a.dot(out), high = a.y; a.addScaledVector(out, flat * c - high * s - flat).setY(flat * s + high * c); }
+    n.toArray(normal, i); t.toArray(along, k);
+  }
+}
+
 const RINGS: Readonly<Record<"wide" | "mid" | "fine", Ring>> = {
   wide: [[-1, 0], [-0.78, 0.6], [-0.4, 0.9], [-0.1, 0.84], [0.25, 1], [0.7, 0.68], [1, 0], [0, -0.3]], mid: [[-1, 0], [-0.52, 0.74], [0, 1], [0.52, 0.74], [1, 0], [0, -0.4]], fine: THREAD,
 };
@@ -110,7 +141,7 @@ export function buildHair(paint: RGB, bone: number, face: SourcePart): FreshPart
   for (const { count, up, start, layer, turn: shift } of TIERS) for (let i = 0; i < count; i++) {
     const step = (2 * PI) / count, at = -PI + (i + shift + between(-0.16, 0.16)) * step, off = Math.abs(at), front = smooth(1.15, 0.55, off), nape = smooth(1.9, 2.6, off);
     // Vorn fällt der Pony schräg zur Seite, an der Schläfe streicht es nach hinten, im Nacken gerade hinab
-    const turn = at + 0.2 * front * smooth(-0.95, 0.15, at) + Math.sign(at) * 0.13 * smooth(0.95, 1.3, off) * smooth(2.4, 1.6, off) + between(-0.03, 0.03), bow = mix(0.07 * Math.sign(at) * smooth(0.7, 1.5, off) * smooth(PI, 2.2, off), -0.2 * smooth(-1, 0, at), front) + between(-0.03, 0.03), more = up * mix(1, 0.5, front) * mix(1, 2.1, nape) + between(-0.004, 0.006) * mix(1, 1.5, Math.max(front, nape)), id = between(0.3, 0.7), /* Oben hebt sich hier und da ein Büschel, sonst wäre der Umriss glatt wie ein Helm */ airy = up && nape < 0.5 ? between(0.0008, i % 3 === 1 ? 0.0075 : 0.003) : 0.0016, rise = (layer + (i % 2) * 0.0013) * mix(1, 0.6, nape), /* Einzelne Büschel stehen an der Spitze einen Hauch ab, die übrigen legen sich an */ curl = i % 5 === 2 && nape < 0.5 ? between(-0.0028, -0.0012) : between(0.0005, 0.0032);
+    const turn = at + 0.2 * front * smooth(-0.95, 0.15, at) + Math.sign(at) * 0.13 * smooth(0.95, 1.3, off) * smooth(2.4, 1.6, off) + between(-0.03, 0.03), bow = mix(0.07 * Math.sign(at) * smooth(0.7, 1.5, off) * smooth(PI, 2.2, off), -0.2 * smooth(-1, 0, at), front) + between(-0.03, 0.03), more = up * mix(1, 0.5, front) * mix(1, 2.1, nape) + between(-0.004, 0.006) * mix(1, 1.5, Math.max(front, nape)), /* Verschiebt das Glanzband: hinten darf es weiter streuen, vorn ergäbe das Flecken */ id = 0.5 + between(-0.5, 0.5) * mix(0.42, 0.64, nape), /* Oben hebt sich hier und da ein Büschel, sonst wäre der Umriss glatt wie ein Helm */ airy = up && nape < 0.5 ? between(0.0008, i % 3 === 1 ? 0.0075 : 0.003) : 0.0016, rise = (layer + (i % 2) * 0.0013) * mix(1, 0.6, nape), /* Einzelne Büschel stehen an der Spitze einen Hauch ab, die übrigen legen sich an */ curl = i % 5 === 2 && nape < 0.5 ? between(-0.0028, -0.0012) : between(0.0005, 0.0032);
     const piece = (k: number, merge: number, l: Pick<Lock, "size" | "steps" | "width" | "thick"> & { more: number; high: number; from?: number }) => {
       const { more: longer, high, from, ...form } = l;
       add({ ...form, flat: up > 0 || form.size !== "wide", turn: turn + k * step * (1 - merge), up: more + longer, start: from ?? start, bow: bow + k * step * 0.3 * merge, layer: rise + high, lift: airy, curl: curl + between(0, 0.001) }, clamp(id + between(-0.14, 0.14)));
@@ -120,5 +151,8 @@ export function buildHair(paint: RGB, bone: number, face: SourcePart): FreshPart
     for (let m = 0; m < 3; m++) piece(between(-0.75, 0.75), 0.62, { size: "mid", steps: 9, width: between(0.006, 0.01), thick: between(0.0026, 0.0036), more: between(-0.004, 0.012), high: between(0.0012, 0.0028), from: Math.max(start, between(0.12, 0.45)) });
     if (i % 3 === 1) piece(between(-0.8, 0.8), 0.5, { size: "fine", steps: 8, width: 0.0019, thick: 0.0009, more: between(0, 0.012), high: 0.0036, from: between(0.35, 0.6) });
   }
-  return net.part([], () => [[bone, 1]]);
+  const part = net.part([], () => [[bone, 1]]);
+  settled(part.position, part.normal);
+  raised(part.position, part.normal, part.along!);
+  return part;
 }
