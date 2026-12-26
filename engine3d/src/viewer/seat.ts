@@ -1,5 +1,5 @@
 // Sitzende im Betrachter: Bank, Haltungen, Kameras. Schalter der Adresse stehen in scenes/figur.ts.
-import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshStandardNodeMaterial, TorusGeometry, Vector3, type BufferGeometry, type LightsNode, type Object3D, type PerspectiveCamera } from "three/webgpu";
+import { BoxGeometry, BufferAttribute, CylinderGeometry, Group, Mesh, MeshStandardNodeMaterial, TorusGeometry, Vector3, type BufferGeometry, type LightsNode, type Object3D, type PerspectiveCamera } from "three/webgpu";
 import { LISTENING, type Posture, type Rest } from "../world/restPose.ts";
 import { benchFor } from "../world/testBench.ts";
 import { PLACE } from "./figureStage.ts";
@@ -40,6 +40,24 @@ export function bench(rest: Rest, lights: LightsNode, half: number): Group {
     const ring = new TorusGeometry(0.085, 0.009, 8, 32); ring.rotateY(Math.PI / 2); add(ring, iron, at[0], 0.4, at[2]);
   }
   for (const x of cheeks) { const leg = new CylinderGeometry(0.03, 0.04, rest.height - 0.038, 12); add(leg, wood, x * 0.98, (rest.height - 0.038) / 2, 0); }
+  return out;
+}
+
+/** Abstand der Sitzmitte von der Mitte des Pults, wenn jemand sitzt. Im Bestand sind die Sitze zurückgeschoben, solange dahinter noch jemand steht */
+const SITS = 0.44;
+/** Echte Bank aus dem Bestand mit herangerückten Sitzen: Alles hinter dem Pult rückt vor */
+export function realBench(root: Object3D, away: number): Group {
+  const out = new Group(), v = new Vector3();
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh || String(mesh.userData.name ?? mesh.name).startsWith("hotspot")) return;
+    const geometry = mesh.geometry.clone(), from = geometry.attributes.position!, at = new Float32Array(from.count * 3);
+    for (let i = 0; i < from.count; i++) { v.fromBufferAttribute(from, i).applyMatrix4(mesh.matrixWorld); if (v.z > 0.4) v.z -= away - SITS; v.toArray(at, i * 3); }
+    geometry.setAttribute("position", new BufferAttribute(at, 3));
+    const copy = new Mesh(geometry, mesh.material); copy.castShadow = copy.receiveShadow = true; out.add(copy);
+  });
+  out.rotation.y = Math.PI; out.position.z = SITS;
   return out;
 }
 
