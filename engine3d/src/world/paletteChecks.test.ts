@@ -17,13 +17,13 @@ const lamp = (more: object) => ({ type: "point", position: [0, 1, 0], color: "#f
 const LAMPS = { sonne: lamp({ role: "sonne", layer: "tag" }), stein: lamp({}), saum: lamp({ role: "sonne", figures: true }), feuer: lamp({ role: "lampe", bake: "none" }) };
 const MOODS = { hell: { exposure: 1.2, contrast: 1.1, saturation: 1 }, blau: { tint: "#8a9cf0" }, blass: { saturation: 0.5 } }, SHOW = { signals: { tag: { when: { flag: "tag" }, drives: [{ do: "show", node: "part:aussicht" }] } } };
 
-type Change = { look?: object | undefined; lights?: object; room?: object; moodRules?: object[]; painted?: Record<string, string[]>; known?: string[] };
+type Change = { look?: object | undefined; lights?: object; room?: object; moodRules?: object[]; rules?: object[]; painted?: Record<string, string[]>; known?: string[] };
 /** Funde an einem Raum, der ohne Änderung fehlerfrei ist */
-function found({ look = {}, lights = {}, room = {}, moodRules = [], painted = { "part:aussicht": ["rot", "silber"] }, known }: Change = {}): string[] {
+function found({ look = {}, lights = {}, room = {}, moodRules = [], rules = PALETTES.rules, painted = { "part:aussicht": ["rot", "silber"] }, known }: Change = {}): string[] {
   const files = {
     "world3d/stube/base.json": { schemaVersion: 1, id: "stube", frame: { position: [0, 0, 0], rotationY: 0, height: 3 }, assets: [{ id: "fenster" }], cameras: { standard: { position: [0, 1, 5], target: [0, 1, 0], fov: 30 } } },
     "world3d/stube/lights.json": { schemaVersion: 1, look: { ...LOOK, ...look }, lights: { ...LAMPS, ...lights } }, "world3d/stube/licht.json": { schemaVersion: 1, ...SHOW, ...room },
-    "world3d/effekte/stimmungen.json": { schemaVersion: 1, moods: MOODS, rules: moodRules }, [PALETTE_FILE]: PALETTES,
+    "world3d/effekte/stimmungen.json": { schemaVersion: 1, moods: MOODS, rules: moodRules }, [PALETTE_FILE]: { ...PALETTES, rules },
   };
   const { rooms, issues } = composeRooms(files), palettes = composePalettes(files), { effects, issues: broken } = composeEffects(files), options: PaletteOptions = { painted: new Map([["fenster", painted]]) as PaintedVersions, ...(known && { known }) };
   assert.deepEqual([issues, palettes.issues, broken], [[], [], []]);
@@ -31,9 +31,12 @@ function found({ look = {}, lights = {}, room = {}, moodRules = [], painted = { 
 }
 const mood = (name: string) => ({ signals: { ...SHOW.signals, abend: { when: { flag: "abend" }, drives: [{ do: "mood", mood: name, ms: 0 }] } } });
 
+/** Raum ohne Farbwelt und ohne Rollen, dessen Fenster gemalte Fassungen hat */
+const BARE: Change = { look: { palette: undefined }, lights: { sonne: lamp({ layer: "tag" }), saum: lamp({ figures: true }), feuer: lamp({}) } };
+
 test("FA-E-55: Ein Raum nach den Regeln ist fehlerfrei, auch ohne Farbwelt, ohne Fassungen und mit einer Lampe ohne Rolle in eigener Schicht", () => {
   assert.deepEqual(found(), []);
-  assert.deepEqual(found({ look: { palette: undefined }, lights: { sonne: lamp({ layer: "tag" }), saum: lamp({ figures: true }), feuer: lamp({}) }, painted: {} }), []);
+  assert.deepEqual(found({ ...BARE, painted: {} }), []);
   assert.deepEqual(found({ room: mood("hell"), painted: {} }), [], "Belichtung und Kontrast sind erlaubt");
 });
 
@@ -41,7 +44,8 @@ test("FA-E-55: Jede verletzte Regel meldet genau ihren Code, genau einmal, mit F
   const cases: [Change, string][] = [
     [{ look: { palette: "gold" } }, "palette.unknown lights.json look.palette"],
     [{ painted: { "part:aussicht": ["rot", "silber", "gold"] } }, "palette.unknown fenster.glb part:aussicht"],
-    [{ look: { palette: undefined }, lights: { saum: lamp({ figures: true }), feuer: lamp({ bake: "none" }) } }, "palette.home-missing lights.json lights.sonne.role"],
+    [{ look: { palette: undefined }, lights: { saum: lamp({ figures: true }), feuer: lamp({ bake: "none" }) }, painted: {} }, "palette.home-missing lights.json lights.sonne.role"],
+    [BARE, "palette.home-missing lights.json look.palette"],
     [{ lights: { mond: lamp({ role: "nacht", layer: "tag" }) } }, "palette.layer-mixed lights.json lights"],
     [{ lights: { kerze: lamp({ layer: "tag" }) } }, "palette.layer-mixed lights.json lights"],
     [{ lights: { kerze: lamp({ role: "lampe" }) } }, "palette.layer-mixed lights.json lights"],
@@ -50,6 +54,7 @@ test("FA-E-55: Jede verletzte Regel meldet genau ihren Code, genau einmal, mit F
     [{ moodRules: [{ mood: "blau", when: { flag: "x" }, ms: 0 }] }, "palette.mood-tint stimmungen.json rules[0].mood"],
     [{ painted: { "part:aussicht": ["silber"] } }, "palette.node-missing fenster.glb part:aussicht"],
     [{ painted: { "part:andere": ["rot", "silber"] } }, "palette.node-missing fenster.glb part:andere"],
+    [{ rules: PALETTES.rules.slice(1) }, "palette.node-missing fenster.glb part:aussicht"],
     [{ painted: { "": ["rot", "silber"] } }, "palette.node-missing fenster.glb undefined"],
   ];
   for (const [change, code] of cases) assert.deepEqual(found(change), [code], JSON.stringify(change));
@@ -57,6 +62,11 @@ test("FA-E-55: Jede verletzte Regel meldet genau ihren Code, genau einmal, mit F
 
 test("FA-E-55: Ein Asset darf die Fassung für ein anderes Spiel tragen, solange es die Farbwelt dort gibt", () => {
   assert.deepEqual(found({ painted: { "part:aussicht": ["rot", "silber", "gold"] }, known: ["rot", "silber", "winter", "vorlage", "gold"] }), []);
+});
+
+test("FA-E-55: Ein gemeinsames Asset mit Fassungen stört in einem Raum ohne Farbwelt nicht, solange er das Teil nicht schaltet", () => {
+  assert.deepEqual(found({ ...BARE, room: { signals: {} } }), []);
+  assert.deepEqual(found({ ...BARE, painted: { "part:andere": ["silber"] } }), []);
 });
 
 test("FA-E-55: Beide Spiele sind fehlerfrei, und wo ein Raum eine Farbwelt hat, tönt keine Stimmung das Bild", () => {

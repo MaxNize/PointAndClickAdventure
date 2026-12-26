@@ -53,18 +53,23 @@ function checkMoods(composed: ComposedRoom, effects: Effects): Issue[] {
   if (composed.room.look?.palette === undefined) return [];
   return [...usedMoods(composed, effects)].flatMap(([name, { file, path }]) => {
     const found = colorsOf(effects.moods.get(name) ?? {});
-    return found.length ? [error("palette.mood-tint", file, path, `Die Stimmung „${name}“ färbt mit ${found.map((f) => `„${f}“`).join(", ")} das ganze Bild, auch Seelenfarben. „${composed.room.id}“ hat eine Farbwelt, dort sind nur Belichtung und Kontrast erlaubt`)] : [];
+    return found.length ? [error("palette.mood-tint", file, path, `Die Stimmung „${name}“ färbt mit ${found.map((f) => `„${f}“`).join(", ")} das ganze Bild, auch Leuchtfarben. „${composed.room.id}“ hat eine Farbwelt, dort sind nur Belichtung und Kontrast erlaubt`)] : [];
   });
 }
 
-function checkVersions({ room }: ComposedRoom, { palettes, rules }: Palettes, { painted = new Map(), known = palettes.keys() }: PaletteOptions): Issue[] {
+function checkVersions({ room, origins }: ComposedRoom, { palettes, rules }: Palettes, { painted = new Map(), known = palettes.keys() }: PaletteOptions): Issue[] {
   const shown = new Set(allDrives(room).flatMap(({ drive }) => (drive.do === "show" ? [drive.node as string] : []))), names = new Set(known), wanted = [...new Set(rules.map((r) => r.palette))].filter((p) => palettes.has(p));
+  const homeless = room.look?.palette === undefined, always = rules.some((r) => r.when === undefined);
   return room.assets.flatMap(({ id }) => Object.entries(painted.get(id) ?? {}).flatMap(([part, versions]) => {
+    const unknown = versions.filter((v) => !names.has(v)).map((v) => unknownPalette(`${id}.glb`, part || undefined, v, names));
+    // Ein gemeinsames Asset darf in einem Raum stehen, der noch keine Farbwelt hat. Erst wer das Teil schaltet, braucht eine.
+    if (homeless) return [...unknown, ...(shown.has(part) ? [error("palette.home-missing", origins.get("look") ?? lampsFile(room.id), "look.palette", `Der Raum schaltet „${part}“ aus „${id}“, das Fassungen je Farbwelt hat. Welche gilt, steht erst fest, wenn „look.palette“ eine Farbwelt nennt`)] : [])];
     const say = (message: string) => error("palette.node-missing", `${id}.glb`, part || undefined, message), gaps = wanted.filter((p) => versionOf(p, palettes, versions) === undefined);
     return [
-      ...versions.filter((v) => !names.has(v)).map((v) => unknownPalette(`${id}.glb`, part || undefined, v, names)),
+      ...unknown,
       ...(shown.has(part) ? [] : [say(`${versions.map((v) => `„palette:${v}“`).join(", ")} braucht darüber ein Teil, das der Raum „${room.id}“ mit „show“ schaltet`)]),
       ...(gaps.length ? [say(`Es fehlt die Fassung für ${gaps.map((p) => `„${p}“`).join(", ")}, das Teil wäre dort leer`)] : []),
+      ...(always ? [] : [say("Keine Regel in farbwelten.json gilt ohne „when“. Ist keine erfüllt, gibt es keine Farbwelt, und das Teil wäre leer")]),
     ];
   }));
 }
