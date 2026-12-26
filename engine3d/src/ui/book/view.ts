@@ -42,5 +42,5 @@ export function textProjection(camera: PerspectiveCamera, side: Side, size: Size
   return projection(corners.map(([x, y]) => [x * unit, y * unit]), corners.map(([x, y]) => screenOf(camera, onPage(side, x, y), size, rest)));
 }
 /** Register: ein kürzeres Blatt, das links unter den Seiten hervorsteht */
-export const REGISTER = { x: -236, y: 44, w: 250, h: 760 } as const;
+export const REGISTER = { x: -244, y: 44, w: 264, h: 760 } as const;
 export const registerAt = (u: number, v: number): [number, number, number] => { const [x, , z] = onPage("left", 0, REGISTER.y + v); return [x + (REGISTER.x + u) * UNIT, 0.0075, z]; };

@@ -41,7 +41,7 @@ export function createSpread(body: Body) {
       finish();
       const from = first;
       first = next;
-      register.mesh.visible = list !== undefined;
+      register.wanted = list !== undefined;
       if (list) register.set(list, list);
       if (still || from === undefined || from === next) { pages = [left, right]; restOn(leaves, left, right); return; }
       begin(next > from, left, right);

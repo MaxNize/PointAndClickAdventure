@@ -23,7 +23,7 @@ function lamps() {
 export function createBookScene(renderer: WebGPURenderer, asset: LoadedAsset) {
   const scene = new Scene(), camera = cameraFor(new PerspectiveCamera(), 16 / 9), lights = lamps(), mirror = environment(renderer), library = createLibrary({ lights: lightsNode([...lights]) });
   // Guttas Beschläge sind Kupfer. In den Räumen macht das rote Licht sie dazu, hier das Material.
-  library.params("messing").tint.value.setRGB(0.92, 0.6, 0.46); library.params("leder").tint.value.setRGB(0.86, 0.7, 0.66);
+  library.params("messing").tint.value.setRGB(0.8, 0.42, 0.29); library.params("leder").tint.value.setRGB(0.95, 0.66, 0.56);
   library.apply(asset.root);
   const body = createBody(asset), target = new RenderTarget(4, 4, { type: HalfFloatType, samples: 4, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false });
   scene.environment = mirror.texture; scene.environmentIntensity = 0.42;

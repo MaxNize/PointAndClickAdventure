@@ -31,7 +31,7 @@ export function createBody(asset: LoadedAsset) {
   const front3 = hinge(front, 0, BOOK.thick), back3 = hinge(back, 0, 0), spine3 = hinge(spine, 0, 0), straps3 = hinge(straps, BOOK.wide, 0.004), block3 = hinge(block, 0, 0);
   const edges = edgeMaterial(), stacks = ([0, 1] as const).map((side) => ({ shape: stackShape(side), side })), halves = stacks.map(({ shape }) => solid(shape.geometry, edges));
   const leaves: Leaf[] = Array.from({ length: LOOSE + 1 }, (_, order) => { const paper = leafMaterial(), shape = leafShape(); return { ...paper, shape, mesh: solid(shape.geometry, paper.material), at: order === LOOSE ? 0 : 1, curl: 0, twist: 0, corner: 0, order }; });
-  const list = leafShape(), index = { ...leafMaterial(), mesh: undefined as unknown as Mesh };
+  const list = leafShape(), index = { ...leafMaterial(), mesh: undefined as unknown as Mesh, /** Es gibt genug Rezepte für ein Register. */ wanted: false };
   index.mesh = solid(list.geometry, index.material);
   layRegister(list.geometry);
   book.add(front3, back3, spine3, straps3, block3, ...halves, ...leaves.map((l) => l.mesh), index.mesh);
@@ -50,7 +50,7 @@ export function createBody(asset: LoadedAsset) {
       book.position.set(-middle(open), -TOP * open, 0);
       block3.visible = shut;
       for (const o of [...halves, ...leaves.map((l) => l.mesh)]) o.visible = !shut;
-      index.mesh.visible &&= !shut;
+      index.mesh.visible = index.wanted && !shut;
       if (shut || !pages) return;
       for (const { shape } of stacks) shape.update(open);
       const rank = [...leaves].sort((a, b) => a.order - b.order), n = leaves.length;

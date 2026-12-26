@@ -32,6 +32,14 @@ Taste `V` schiebt die Zeichnung des Originals über den Raum. Das geht, solange 
 
 Taste `R` oder der Knopf neben dem Inventar schlägt das Rezeptbuch auf (`src/engine/render/RecipeBook` im Hauptordner, eingekleidet von `src/ui/styles/book.css`). Knopf und Taste gibt es erst mit dem ersten freigeschalteten [Rezept](../../docs/architektur/asset-vertrag/gegenstand.md#rezept). Solange das Buch offen ist, steht die Uhr des Kerns (`host.hold("rezeptbuch")`). Beim allerersten Rezept öffnet es sich von selbst, sobald kein Skript mehr läuft: Eine Übergabe, die danach noch zu sehen sein soll, braucht im Skript ein `wait` hinter dem `setFlag`.
 
+**Buch vor der Kamera** (`src/ui/book/`): Sobald die Grafik es übersetzt hat, zeigt das Spiel statt der Doppelseite das Buch aus dem Raum. Hält gerade jemand `rezeptbuch` in den Händen, steigt es von dort auf und kehrt dorthin zurück, sonst kommt es von unten. Zum ersten Mal dauert das 2,2 s, danach 0,5 s, jede Taste kürzt ab. Die Doppelseite liegt unsichtbar darüber und trägt weiter Knöpfe, Fokus und Vorlesetext. Ihre Orte rechnet `fit.ts` auf die geneigten Seiten um.
+
+- **Nichts doppelt:** Die Seiten werden von der gesetzten Doppelseite abgelesen (`ink/read.ts`): Umbruch, Schrift, Farben und Papier. Wer `layout.ts` oder `recipeBook.css` ändert, ändert beide Fassungen.
+- **Gefäß:** entsteht aus dem Umriss des 3D-Modells von `result` (`ink/vessel.ts`). Ein neues Rezept braucht keine Zeichnung. Ohne Modell bleibt der gezeichnete Kolben.
+- **Uhr:** Sie steht, bis das Buch ganz weg ist, nicht nur, bis man es schließt. Alle Bewegungen im Buch zählen Bilder und hängen nicht an ihr.
+- **Doppelseite springt ein,** solange die Grafik nicht bereit ist, in schmalen Fenstern (eine Seite) und unter 640 Bildpunkten Höhe.
+- **Speicher:** Bild und Seiten gibt das Zuklappen frei. Übersetzte Programme bleiben.
+
 Feste Ansichten für `npm run shot -- --scene game`: `standard`, `links`, `mitte`, `rechts`, `tuer` (die erste Tür), `tuer-<raum>` (die Tür dorthin), abgeleitet aus Größe und Standardkamera des Raums (`src/app/views.ts`), dazu frei `"x,y,z>x,y,z@fov"` in Metern des Raums.
 
 **Assets erscheinen einzeln.** Liegt `assets-out/<asset>.glb`, steht es in der Szene, sonst sein Graukasten samt Zuständen (`src/world/greyParts.ts`). Der Entwicklungsserver lädt neu, wenn eine GLB dazukommt. Ohne Klickkörper für jeden Hotspot oder wenn sie nicht lädt, meldet die Konsole einen Fehler, `shot` und `e2e` werden rot. Jede `tuer-*` braucht zusätzlich `pivot:tuerblatt` in der Angel (x = −0,55 bei negativem `leaf`, sonst +0,55), die Türfahrt dreht ihn um y bis `leaf`. `tuer-galerie` steht offen und braucht stattdessen `pivot:schleier`.
