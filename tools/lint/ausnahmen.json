@@ -275,11 +275,6 @@
         "Function 'feather'": [14]
       }
     },
-    "engine3d/assets-src/vita/reduce.ts": {
-      "complexity": {
-        "Async function 'reduce'": [13]
-      }
-    },
     "engine3d/assets-src/vita/surface.ts": {
       "complexity": {
         "Function 'toTriangle'": [20]
@@ -361,9 +356,9 @@
     },
     "engine3d/src/app/startGame.ts": {
       "complexity": {
-        "Async function 'startGame'": [24]
+        "Async function 'startGame'": [22]
       },
-      "max-lines": 213
+      "max-lines": 212
     },
     "engine3d/src/features/director/dialog.test.ts": {
       "complexity": {

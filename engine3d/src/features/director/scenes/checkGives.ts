@@ -25,9 +25,9 @@ const alongWay = (points: readonly (readonly [number, number, ...unknown[]])[]):
 });
 
 /** Orte, an denen jemand `t` Sekunden nach Beginn stehen kann. Führt ihn die Szene, zählt ihr Weg, sonst sein Platz im Kern. */
-function placesOf(who: string, part: Part, flow: Flow, t: number, { room, content }: Ctx): Spot[] {
+function placesOf(who: string, part: Part, flow: Flow, t: number, places: (who: string) => ReturnType<typeof spots>): Spot[] {
   const plays = (part.scene?.plays ?? []).flatMap((p) => (p.do === "figure" && p.who === who ? [p] : []));
-  if (plays.length === 0) return spots(content, room.id, who, part)();
+  if (plays.length === 0) return places(who)(flow.events.filter((e) => e.kind === "walk" && e.t <= t));
   // Im Gespräch bestimmt der Spieler das Tempo. Dann kann die Figur überall auf ihrem Weg sein.
   if (part.on === "dialog" || flow.open) return plays.flatMap((p) => alongWay(p.points));
   const since = (mark?: string) => { const from = markTime(part.scene!, mark, flow); return from === undefined || from > t ? undefined : t - from; }, play = activeOf(plays, since), [x, z] = placeAt(play, since(play.mark) ?? -1);
@@ -36,10 +36,11 @@ function placesOf(who: string, part: Part, flow: Flow, t: number, { room, conten
 
 /** Kleinster Abstand bei der Übergabe in diesem Teil, `undefined`: Hier findet sie nicht statt oder ein Ort ist unbekannt. */
 function apartIn(give: Passing, part: Part, ctx: Ctx): number | undefined {
-  const all = flowsOf(ctx.content, part.on, part.id).map((f) => withMarks(part, f)).flatMap((flow) => {
+  const flows = flowsOf(ctx.content, part.on, part.id), places = (who: string) => spots(ctx.content, ctx.room.id, who, flows);
+  const all = flows.map((f) => withMarks(part, f)).flatMap((flow) => {
     const t = markTime({ marks: { given: { when: give.given } } }, "given", flow);
     if (t === undefined || flow.events.some((e) => e.kind === "room" && e.t <= t)) return [];
-    const at = Math.min(t + meetingAt(handsOf(give)), Math.max(t, flow.t)), [from, to] = [give.from, give.to].map((who) => placesOf(who, part, flow, at, ctx));
+    const at = Math.min(t + meetingAt(handsOf(give)), Math.max(t, flow.t)), [from, to] = [give.from, give.to].map((who) => placesOf(who, part, flow, at, places));
     return from!.flatMap(([x, z]) => to!.map(([x2, z2]) => Math.hypot(x2 - x, z2 - z)));
   });
   return all.length ? Math.min(...all) : undefined;

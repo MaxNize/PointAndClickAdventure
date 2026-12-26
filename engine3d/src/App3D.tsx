@@ -29,12 +29,12 @@ import { Toolbar } from "./ui/toolbar/Toolbar.tsx";
 import { useContextMenu3D } from "./ui/useContextMenu3D.ts";
 import { useKeys } from "./ui/useKeys.ts";
 
-type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel ist offen, das Kapitel darf beginnen */ entered: Promise<void>; note?: string | undefined };
+type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel ist offen, das Kapitel darf beginnen */ entered: Promise<void>; /** Hat das Spiel Zeichnungen, mit denen man vergleichen kann? */ drawings: boolean; note?: string | undefined };
 
 /** Den Namen zeigt schon das Schildchen am Fach, der Hinweis des Browsers käme ein zweites Mal. */
 const noTooltip = (e: PointerEvent) => (e.target as Element).closest(".inventory__entry[title]")?.removeAttribute("title");
 
-export function App3D({ game, canvas, showUi, entered, note }: Props) {
+export function App3D({ game, canvas, showUi, entered, drawings, note }: Props) {
   const { ctx, transit, actors, player } = game, { host } = ctx, { runtime } = host;
   // Mit der Wahl auf dem Titel wechselt der Inhalt des Kerns, die Oberfläche hängt da schon.
   useSyncExternalStore(player.subscribe, () => player.value);
@@ -82,8 +82,8 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
           {!held && <DialogChoices runtime={runtime} />}
           <ItemView game={game} />
           <TargetList game={game} hover={hover} />
-          <Toolbar game={game} started={started} />
-          <Help host={host} note={note} started={started} />
+          <Toolbar game={game} drawings={drawings} started={started} />
+          <Help host={host} drawings={drawings} note={note} started={started} />
           <PerformanceMeter game={game} />
           <GraphicsMenu game={game} />
           <DoorNotice game={game} />

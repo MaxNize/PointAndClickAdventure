@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 1900, "y": 250, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "honor.vorgestellt",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "gebet.gesprochen",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "ordo.gesehen",
+      "k1.w2.vitrine",
+      "k1.w2.schlaf",
+      "k1.w4.leihzettel",
+      "k1.r09.begonnen",
+      "k1.r09.geloest",
+      "k1.r07.begonnen",
+      "k1.r07.geloest",
+      "festsaal.betreten",
+      "k1.w19.begonnen",
+      "zeit.s1w19"
+    ],
+    "inventory": [
+      { "item": "bindeleim", "count": 1 },
+      { "item": "klaerwasser", "count": 1 },
+      { "item": "splitter", "count": 1 }
+    ]
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-aushang", "verb": "look" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-pruefungssaal" },
+    { "do": "interact", "target": "hotspot-aufgabe", "verb": "use" },
+    { "do": "choose", "option": "zurueckhalten" },
+    { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-tuer-gang" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "interact", "target": "domus-lignum-hausmeister", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "look" },
+    { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "talk" },
+    { "do": "interact", "target": "hotspot-schublade", "verb": "open" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "choose", "option": "suppe" },
+    { "do": "choose", "option": "meine" },
+    { "do": "choose", "option": "nachschlag" },
+    { "do": "choose", "option": "versprochen" },
+    { "do": "interact", "target": "hotspot-inschrift", "verb": "look" }
+  ],
+  "expect": {
+    "flags": ["k1.w20.honor-weg", "k1.w20.schlaf", "zeit.s1w20-morgen", "tore.betreten"],
+    "without": ["zeit.s1w19", "zeit.s1w20", "tag.abend", "zimmer.lampe-aus"],
+    "items": ["splitter", "pruefungspreis"],
+    "ended": false
+  }
+}

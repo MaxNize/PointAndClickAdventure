@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { GAMES, gameDirs, gameNamed, gameOf, refuseDraft, roomClashes } from "./games.mjs";
+import { baseOf, GAMES, gameDirs, gameNamed, gameOf, refuseDraft, roomClashes } from "./games.mjs";
 import { viteCall } from "../spiel.mjs";
 
 const temp = (t) => { const root = fs.mkdtempSync(path.join(os.tmpdir(), "spiele-")); t.after(() => fs.rmSync(root, { recursive: true })); return root; };
@@ -61,4 +61,19 @@ test("FA-E-39: npm run spiel startet Vite mit dem Spiel und reicht Schalter weit
   const { args, env } = viteCall(["hauptspiel", "--open"], root);
   assert.deepEqual([env, args.slice(1)], [{ GAME: "hauptspiel" }, ["--open"]]);
   assert.ok(fs.existsSync(args[0]));
+});
+
+test("FA-E-52: Zu fremdem Inhalt gehört auch das Grundspiel einer Schicht nicht", () => {
+  const { over, extras, blocks, ...data } = gameNamed("kapitel1");
+  assert.deepEqual([over, gameOf({ GAME: "kapitel1" }).over, gameOf({ GAME: "kapitel1" }).extras], ["hauptspiel", "hauptspiel", extras]);
+  assert.deepEqual(gameOf({ GAME: "kapitel1", CONTENT_DIR: "probe/content" }), { ...data, content: "probe/content" });
+  assert.deepEqual(gameOf({ GAME: "kapitel1", WORLD_DIR: "probe/world3d" }), { ...data, world: "probe/world3d" });
+  assert.ok(blocks);
+});
+
+test("FA-E-52: Eine Schicht liegt nur über einem ganzen Spiel, das es gibt", () => {
+  const games = { unten: { title: "Unten" }, mitte: { over: "unten" }, oben: { over: "mitte" } };
+  assert.deepEqual([baseOf(games.unten, games), baseOf(games.mitte, games)], [undefined, { id: "unten", title: "Unten" }]);
+  assert.throws(() => baseOf(games.oben, games), /^Error: game\.layer-nested: „mitte“ ist selbst eine Schicht über „unten“/);
+  assert.throws(() => baseOf({ over: "prolog" }), /^Error: game\.unknown/);
 });

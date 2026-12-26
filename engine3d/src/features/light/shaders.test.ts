@@ -38,6 +38,8 @@ function modelStore(only: (id: string) => boolean) {
 }
 
 type Loaded = ReturnType<typeof loadGame>;
+/** In einer Schicht nur ihre eigenen Räume, die des Grundspiels kommen mit ihm dran */
+const ownRooms = (game: Loaded): Loaded => { const mine = <T,>(of: Map<string, T>) => new Map([...of].filter(([id]) => game.own.has(id))); return { ...game, worlds: mine(game.worlds), rooms: mine(game.rooms) }; };
 /** Startet in einem Raum und holt die anderen in der Reihenfolge des Spiels nach. `seen` sieht jeden Raum, sobald er steht. */
 async function visit(t: TestContext, { content, worlds, rooms }: Loaded, start: string, only: (id: string) => boolean, seen: (stage: ReturnType<typeof createStage>, room: string) => void = () => {}) {
   noCanvas(t);
@@ -64,7 +66,7 @@ async function visit(t: TestContext, { content, worlds, rooms }: Loaded, start: 
 }
 
 for (const [name, dirs] of Object.entries(GAMES)) {
-  const game = loadGame(dirs), handed = new Set([...game.worlds.values()].flatMap((w) => Object.values(w.gives).map((g) => g.asset))), [first] = game.worlds.keys();
+  const game = ownRooms(loadGame(dirs)), handed = new Set([...game.worlds.values()].flatMap((w) => Object.values(w.gives).map((g) => g.asset))), [first] = game.worlds.keys();
   test(`FA-E-34: Jeder Shader jedes Raums lässt sich mit den gebauten Modellen bauen, ${name}`, async (t) => { await visit(t, game, first!, () => true); });
   if (handed.size) for (const start of game.worlds.keys()) test(`FA-E-34: Übergaben tragen weder Licht noch Material eines anderen Raums mit, ${name} ab „${start}“`, async (t) => {
     let meshes = 0;

@@ -2,6 +2,7 @@
 // die Dateien über worldFiles.ts, Node über tools/world3d/readWorld.mjs. Nichts wird überschrieben, Doppeltes ist ein Fehler.
 import { annexIssues } from "./annexIssues.ts";
 import { misplaced } from "./fileRules.ts";
+import { EXTRA } from "./layerWorld.ts";
 import { openIssues } from "./openIssues.ts";
 import { fromZod, suggest, type Issue } from "./issues.ts";
 import { baseSchema, fragmentSchema, SECTIONS, type FloorFinish, type Look, type Room3D, type Section } from "./schema.ts";
@@ -29,7 +30,10 @@ export function composeRooms(files: Readonly<Record<string, unknown>>): Composed
       issues.push({ level: "error", code: "room3d.base-missing", file: paths[0]!, message: `im Ordner „${id}“ fehlt ${BASE}. Falscher Raumname? ${suggest(id, known)}` });
       continue;
     }
-    const composed = composeRoom(id, [base, ...paths.filter((p) => p !== base)], files, issues);
+    // joinWorld hat jede erlaubte Beigabe schon an ihre Basis gehängt.
+    const extra = `world3d/${id}/${EXTRA}`;
+    if (paths.includes(extra)) issues.push({ level: "error", code: "room3d.extra-only", file: extra, message: `gibt es nur in einer Schicht, zu einem Raum des Grundspiels. Im eigenen Raum gehören Assets nach ${BASE}` });
+    const composed = composeRoom(id, [base, ...paths.filter((p) => p !== base && p !== extra)], files, issues);
     if (composed) rooms.set(id, composed);
   }
   return { rooms, issues };

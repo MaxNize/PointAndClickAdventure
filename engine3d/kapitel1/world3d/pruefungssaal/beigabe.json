@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "pruefungsaufgaben",
+      "at": [868, 510],
+      "elevation": 0.85,
+      "grey": [
+        { "box": [0.26, 0.03, 0.22], "at": [0, 0.015, 0], "hotspot": "hotspot-aufgabe", "part": "r05-tisch", "color": "#4a3638" },
+        {
+          "box": [0.08, 0.1, 0.08],
+          "at": [-0.02, 0.08, 0],
+          "hotspot": "hotspot-aufgabe",
+          "part": "r05-kupfer",
+          "color": "#b5673a"
+        },
+        {
+          "box": [0.08, 0.1, 0.08],
+          "at": [0.045, 0.08, 0.01],
+          "hotspot": "hotspot-aufgabe",
+          "part": "r05-kupfer",
+          "color": "#aab2ba"
+        },
+        { "box": [0.08, 0.1, 0.08], "at": [-0.075, 0.08, 0], "part": "r05-kupfer-getrennt", "color": "#b5673a" },
+        { "box": [0.08, 0.1, 0.08], "at": [0.075, 0.08, 0], "part": "r05-kupfer-getrennt", "color": "#aab2ba" },
+        {
+          "box": [0.3, 0.05, 0.26],
+          "at": [0.52, 0.025, 0],
+          "hotspot": "hotspot-aufgabe",
+          "part": "r05-tisch",
+          "color": "#2e2430"
+        },
+        {
+          "box": [0.16, 0.1, 0.14],
+          "at": [0.52, 0.1, 0],
+          "hotspot": "hotspot-aufgabe",
+          "part": "r05-schwefel",
+          "color": "#e2c93f"
+        },
+        { "box": [0.07, 0.05, 0.07], "at": [0.61, 0.075, 0.06], "part": "r05-schwefel", "color": "#cdb233" },
+        { "box": [0.24, 0.16, 0.2], "at": [0.52, 0.13, 0], "part": "r05-klumpen", "color": "#8f7d2a" },
+        { "box": [0.22, 0.05, 0.18], "at": [0.52, 0.075, 0], "part": "r05-weich", "color": "#c9772b" },
+        { "box": [0.08, 0.03, 0.06], "at": [0.59, 0.115, 0.07], "part": "r05-schmutz", "color": "#3a3432" },
+        { "box": [0.15, 0.15, 0.13], "at": [0.52, 0.125, 0], "part": "r05-rein", "color": "#fff08a" },
+        { "box": [0.27, 0.02, 0.23], "at": [0.52, 0.06, 0], "part": "r05-gold", "color": "#ffb52e" }
+      ]
+    },
+    {
+      "id": "sanduhr",
+      "at": [1160, 520],
+      "elevation": 0.85,
+      "grey": [
+        { "box": [0.2, 0.03, 0.2], "at": [0, 0.015, 0], "hotspot": "hotspot-sanduhr", "part": "r05-tisch", "color": "#6b4a35" },
+        { "box": [0.2, 0.03, 0.2], "at": [0, 0.485, 0], "hotspot": "hotspot-sanduhr", "part": "r05-tisch", "color": "#6b4a35" },
+        {
+          "box": [0.02, 0.44, 0.02],
+          "at": [-0.085, 0.25, -0.085],
+          "hotspot": "hotspot-sanduhr",
+          "part": "r05-tisch",
+          "color": "#6b4a35"
+        },
+        {
+          "box": [0.02, 0.44, 0.02],
+          "at": [0.085, 0.25, -0.085],
+          "hotspot": "hotspot-sanduhr",
+          "part": "r05-tisch",
+          "color": "#6b4a35"
+        },
+        {
+          "box": [0.02, 0.44, 0.02],
+          "at": [-0.085, 0.25, 0.085],
+          "hotspot": "hotspot-sanduhr",
+          "part": "r05-tisch",
+          "color": "#6b4a35"
+        },
+        {
+          "box": [0.02, 0.44, 0.02],
+          "at": [0.085, 0.25, 0.085],
+          "hotspot": "hotspot-sanduhr",
+          "part": "r05-tisch",
+          "color": "#6b4a35"
+        },
+        { "box": [0.04, 0.1, 0.04], "at": [0, 0.245, 0], "hotspot": "hotspot-sanduhr", "part": "r05-tisch", "color": "#b9c4cc" },
+        {
+          "box": [0.06, 0.055, 0.06],
+          "at": [0, 0.3225, 0],
+          "hotspot": "hotspot-sanduhr",
+          "part": "r05-sand-3",
+          "color": "#f0d9a0"
+        },
+        {
+          "box": [0.1, 0.055, 0.1],
+          "at": [0, 0.3775, 0],
+          "hotspot": "hotspot-sanduhr",
+          "part": "r05-sand-2",
+          "color": "#f0d9a0"
+        },
+        {
+          "box": [0.13, 0.045, 0.13],
+          "at": [0, 0.4275, 0],
+          "hotspot": "hotspot-sanduhr",
+          "part": "r05-sand-1",
+          "color": "#f0d9a0"
+        },
+        { "box": [0.12, 0.04, 0.12], "at": [0, 0.05, 0], "hotspot": "hotspot-sanduhr", "part": "r05-tisch", "color": "#d8c08a" }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-aufgabe": { "node": "hotspot:hotspot-aufgabe" },
+    "hotspot-sanduhr": { "node": "hotspot:hotspot-sanduhr" }
+  },
+  "passages": {
+    "lehrsaal": { "how": "schnitt" }
+  }
+}

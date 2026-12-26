@@ -1,4 +1,4 @@
-// Knöpfe oben rechts neben der Hilfe: Ton, Vergleich mit der Zeichnung und Grafik.
+// Knöpfe oben rechts neben der Hilfe: Ton, Vergleich mit der Zeichnung (nur wenn das Spiel welche hat) und Grafik.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { Game } from "../../app/startGame.ts";
 import { graphicsMenu } from "../grafik/open.ts";
@@ -7,7 +7,7 @@ import "./toolbar.css";
 /** Taste V. Solange ein Fenster offen ist oder jemand in ein Feld schreibt, gilt sie nicht. */
 const isCompareKey = (e: KeyboardEvent) => e.key.toLowerCase() === "v" && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !document.querySelector("dialog[open]");
 
-export function Toolbar({ game, started }: { game: Game; started: () => boolean }) {
+export function Toolbar({ game, drawings, started }: { game: Game; drawings: boolean; started: () => boolean }) {
   const { settings, host } = game.ctx, { runtime } = host;
   const { compare, volume, muted, music } = useSyncExternalStore(settings.subscribe, () => settings.values);
   const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null);
@@ -16,10 +16,11 @@ export function Toolbar({ game, started }: { game: Game; started: () => boolean 
     else if (started() && !host.held && !runtime.busy && !runtime.state.ended) settings.set({ compare: 0.5 });
   }, [settings, host, runtime, started]);
   useEffect(() => {
+    if (!drawings) return;
     const onKey = (e: KeyboardEvent) => { if (isCompareKey(e)) toggle(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggle]);
+  }, [drawings, toggle]);
   useEffect(() => {
     if (!open) return;
     const outside = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
@@ -42,9 +43,9 @@ export function Toolbar({ game, started }: { game: Game; started: () => boolean 
       <button type="button" className="brass-button toolbar__button" data-testid="sound-button" aria-label="Ton" aria-expanded={open} title="Ton (M schaltet stumm)" onClick={() => setOpen((o) => !o)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path className="solid" d="M3 9.2v5.6h3.6L11.6 19V5L6.6 9.2z" />{silent ? <path d="M15 9.4l5.4 5.4M20.4 9.4L15 14.8" /> : <path d={volume > 0.5 ? "M14.8 9a4.4 4.4 0 0 1 0 6M17.4 6.4a8 8 0 0 1 0 11.2" : "M14.8 9a4.4 4.4 0 0 1 0 6"} />}</svg>
       </button>
-      <button type="button" className="brass-button toolbar__button" data-testid="compare-button" aria-label="Mit der Zeichnung vergleichen" aria-pressed={compare > 0} title="Mit der Zeichnung vergleichen (V)" onClick={toggle}>
+      {drawings && <button type="button" className="brass-button toolbar__button" data-testid="compare-button" aria-label="Mit der Zeichnung vergleichen" aria-pressed={compare > 0} title="Mit der Zeichnung vergleichen (V)" onClick={toggle}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6v18.8M3.4 6.4H12M3.4 6.4v11.2H12" /><path className="solid" d="M12 5.6h9.4v12.8H12z" /></svg>
-      </button>
+      </button>}
       <button type="button" className="brass-button toolbar__button" data-testid="graphics-button" aria-label="Grafik" aria-haspopup="dialog" title="Grafik (G)" onClick={() => graphicsMenu.set(true)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.6h6.4M15.4 6.6H21M3 17.4h3.4M12.4 17.4H21" /><circle className="solid" cx="12.4" cy="6.6" r="2.5" /><circle className="solid" cx="9.4" cy="17.4" r="2.5" /></svg>
       </button>

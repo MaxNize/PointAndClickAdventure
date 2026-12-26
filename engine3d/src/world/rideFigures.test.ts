@@ -21,7 +21,10 @@ const GRID = 40;
 
 /** Stände der Geschichte, zwischen denen andere Leute in den Räumen stehen */
 const LESSON = ["zimmer.gutta-draussen", "korridor.betreten", "rezeptbuch.erhalten"], EXAM = [...LESSON, "pruefung.begonnen"];
-const STORIES = { demo: { immer: [] }, hauptspiel: { "vor der Prüfung": LESSON, "in der Prüfung": EXAM, "am Abend": [...EXAM, "pruefung.bestanden", "tag.abend"] }, kapitel1: { "vor der Vorlesung": ["lehrgang.betreten"], "mit Professor": ["lehrgang.betreten", "vorlesung.professor-da"], "auf der Suche": ["lehrgang.betreten", "vorlesung.vorbei", "zeit.s1w1-techniken", "k1.r01.gehoert", "k1.r01.begonnen"] } } as const;
+const CHAPTER = [...EXAM, "kapitel1.begonnen", "lehrgang.betreten"];
+const STORIES = { demo: { immer: [] }, hauptspiel: { "vor der Prüfung": LESSON, "in der Prüfung": EXAM, "am Abend": [...EXAM, "pruefung.bestanden", "tag.abend"] }, kapitel1: { "vor der Vorlesung": ["lehrgang.betreten"], "mit Professor": ["lehrgang.betreten", "vorlesung.professor-da"], "auf der Suche": ["lehrgang.betreten", "vorlesung.vorbei", "zeit.s1w1-techniken", "k1.r01.gehoert", "k1.r01.begonnen"] },
+  /** Räume des Prologs mit den Leuten von Kapitel 1 */
+  "kapitel1 über dem Prolog": { "am Tag": CHAPTER, "am letzten Abend": [...CHAPTER, "zeit.s1w20", "tag.abend"] } } as const;
 
 type Corner = readonly [number, number];
 /** Liegt der Punkt im Vieleck? */
@@ -53,9 +56,9 @@ test("FA-E-31: Der Umriss zählt richtig: 2,5 m vor der Kamera rund ein Sechstel
   assert.equal(share(new Vector3(0, 0, 2.5), camera), 0);
 });
 
-const DOORS = (["demo", "hauptspiel", "kapitel1"] as const).flatMap((name) => {
-  const game = loadGame(GAMES[name]!);
-  return [...game.worlds.values()].flatMap((room) => Object.keys(room.doors).map((hotspot) => {
+const DOORS = (["demo", "hauptspiel", "kapitel1", "kapitel1 über dem Prolog"] as const).flatMap((name) => {
+  const below = name === "kapitel1 über dem Prolog", game = loadGame(GAMES[below ? "kapitel1" : name]!);
+  return [...game.worlds.values()].filter((room) => game.own.has(room.id) !== below).flatMap((room) => Object.keys(room.doors).map((hotspot) => {
     const { exit, walkTo } = game.content.rooms.get(room.id)!.def.hotspots![hotspot]!;
     return { ...game, name, from: room.id, to: exit!.room, spawn: exit!.spawn, walkTo };
   }));
@@ -138,3 +141,8 @@ for (const way of DOORS) for (const [story, flags] of Object.entries(STORIES[way
     assert.ok(big.value <= MOST_SHARE, `${(big.value * 100).toFixed(0)} % des Bildes: ${big.where}`);
   });
 }
+
+test("FA-E-31: Am letzten Abend steht Honor im Zimmer, die Fahrten oben rechnen also mit ihm", (t) => {
+  const way = DOORS.find((d) => d.name === "kapitel1 über dem Prolog" && d.from === "zimmer")!, there = (flags: readonly string[]) => seen(standing(t, way, flags, false), way).some(({ who }) => who === "figur-honor-plumbum-mitschueler");
+  assert.deepEqual([there(STORIES[way.name as "kapitel1 über dem Prolog"]["am letzten Abend"]), there(CHAPTER)], [true, false]);
+});

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 1900, "y": 250, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "honor.vorgestellt",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "gebet.gesprochen",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "ordo.gesehen",
+      "k1.w2.vitrine",
+      "tag.abend",
+      "zeit.s1w2"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "interact", "target": "domus-lignum-hausmeister", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-pruefungssaal" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "interact", "target": "hotspot-schublade", "verb": "look" },
+    { "do": "interact", "target": "hotspot-schublade", "verb": "open" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "look" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "choose", "option": "bruder" },
+    { "do": "choose", "option": "nein" },
+    { "do": "choose", "option": "trotzdem" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" }
+  ],
+  "expect": {
+    "flags": ["zeit.s1w4", "k1.w2.schlaf", "k1.w4.leihzettel"],
+    "without": ["zeit.s1w2", "tag.abend", "zimmer.lampe-aus"],
+    "items": ["leihzettel", "splitter"],
+    "ended": false
+  }
+}

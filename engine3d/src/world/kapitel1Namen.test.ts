@@ -21,7 +21,7 @@ const acquaintanceOf = (folder: string, id: string): { known?: unknown } | undef
 test("FA-E-48: `until` und `known` nennen dasselbe Flag, in jedem Spiel", () => {
   const strangers = games.flatMap(({ id, folder, content: { characters } }) => [...characters].flatMap(([who, { def }]) => (def.unknown ? [{ who: `${id}: ${who}`, until: def.unknown.until, known: acquaintanceOf(folder, who)?.known }] : [])));
   assert.deepEqual(strangers.filter(({ until, known }) => JSON.stringify(until) !== JSON.stringify(known)), []);
-  assert.deepEqual(strangers.map(({ who }) => who).sort(), ["audacia-ferrum-neue-freundin", "dominae-feroces-klassenclown", "fides-stannum-neuer-freund", "honor-plumbum-mitschueler", "iuvare-sal-professor-alchemie", "memoria-pulvis-geschichte-der-alchemie", "novitas-fumus-trends-in-alchemie", "patiens-charta-schueler-ohne-post", "placere-mel-schleimer", "plus-argentum-schulbully", "salus-herba-schueler-mit-kranker-mutter", "venia-argilla-armes-maedchen"].map((who) => `kapitel1: ${who}`));
+  assert.deepEqual(strangers.map(({ who }) => who).sort(), ["audacia-ferrum-neue-freundin", "dominae-feroces-klassenclown", "fabula-membrana-bibliothekarin", "fides-stannum-neuer-freund", "gloria-vitrum-ehrgeiziger-mitschueler", "honor-plumbum-mitschueler", "iuvare-sal-professor-alchemie", "memoria-pulvis-geschichte-der-alchemie", "novitas-fumus-trends-in-alchemie", "ordo-cera-kommunikator", "patiens-charta-schueler-ohne-post", "placere-mel-schleimer", "plus-argentum-schulbully", "salus-herba-schueler-mit-kranker-mutter", "venia-argilla-armes-maedchen"].map((who) => `kapitel1: ${who}`));
 });
 
 /** Nur, was die Sprechblase beim Zeigen und Messen anfasst */
@@ -66,4 +66,10 @@ test("FA-E-48: Honor heißt Blei, bis er im Lehrgang seinen Namen sagt", () => {
 test("FA-E-48: Rauch und Haut stellen sich vor, bevor das Projekt beginnt", () => {
   const names = namesIn("lehrsaal", { type: "startCutscene", cutscene: "trends" }, ["zeit.s1w2", "honor.vorgestellt", "audacia.vorgestellt", "k1.r02.vorbei", "k1.w2.freunde"]);
   assert.deepEqual(names, ["Rauch", "Honor Plumbum", "Rauch", "Novitas Fumus", "Audacia Ferrum", "Novitas Fumus", "Haut", "Dominae Feroces"]);
+});
+
+test("FA-E-19: Vita lädt Venia zu Regina und Honor ein, auf beiden Wegen zur selben Antwort", () => {
+  const { nodes } = content.dialogs.get("r09-venia")!, said = nodes.mit!.lines.filter((l) => l.speaker === "player").map((l) => l.text);
+  assert.deepEqual(said, ["Eine hat zwei Decken, einer zählt Punkte. Dazwischen ist ein Platz frei."]);
+  assert.deepEqual(["start", "doch"].map((id) => nodes[id]!.options!.find((o) => o.id === "mit")!.next), ["mit", "mit"]);
 });

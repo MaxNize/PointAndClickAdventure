@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 1,
+  "id": "tore",
+  "frame": {
+    "position": [
+      60,
+      0,
+      -90
+    ],
+    "rotationY": 0,
+    "height": 7,
+    "outline": [
+      [
+        0,
+        0
+      ],
+      [
+        2800,
+        0
+      ],
+      [
+        2800,
+        2000
+      ],
+      [
+        0,
+        2000
+      ]
+    ],
+    "open": {
+      "walls": []
+    }
+  },
+  "cameras": {
+    "standard": {
+      "position": [
+        7,
+        1.75,
+        18
+      ],
+      "target": [
+        7,
+        2.2,
+        0
+      ],
+      "fov": 26
+    }
+  },
+  "assets": [
+    {
+      "id": "tore-huelle",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "tore-fluegel",
+      "at": [
+        1400,
+        0
+      ],
+      "grey": [
+        {
+          "box": [
+            2.1,
+            3.8,
+            0.1
+          ],
+          "at": [
+            -1.08,
+            1.95,
+            -0.3
+          ],
+          "hotspot": "hotspot-tor",
+          "part": "tor-zu"
+        },
+        {
+          "box": [
+            2.1,
+            3.8,
+            0.1
+          ],
+          "at": [
+            1.08,
+            1.95,
+            -0.3
+          ],
+          "hotspot": "hotspot-tor",
+          "part": "tor-zu"
+        },
+        {
+          "box": [
+            1.05,
+            1.5,
+            0.1
+          ],
+          "at": [
+            -1.35,
+            1.3,
+            -0.15
+          ],
+          "hotspot": "hotspot-gefaehrt",
+          "part": "tor-offen"
+        }
+      ]
+    },
+    {
+      "id": "gefaehrt",
+      "at": [
+        620,
+        -1480
+      ],
+      "rotationY": 60,
+      "elevation": 0
+    },
+    {
+      "id": "tore-inschrift",
+      "at": [
+        1400,
+        0
+      ],
+      "grey": [
+        {
+          "box": [
+            3.6,
+            0.42,
+            0.12
+          ],
+          "at": [
+            0,
+            4.95,
+            0.06
+          ],
+          "hotspot": "hotspot-inschrift",
+          "color": "#6e6470"
+        }
+      ]
+    },
+    {
+      "id": "tore-glocke",
+      "at": [
+        730,
+        0
+      ],
+      "grey": [
+        {
+          "box": [
+            0.3,
+            0.34,
+            0.3
+          ],
+          "at": [
+            0,
+            2.35,
+            0.42
+          ],
+          "hotspot": "hotspot-glocke",
+          "color": "#8a6a3c"
+        },
+        {
+          "box": [
+            0.06,
+            0.06,
+            0.5
+          ],
+          "at": [
+            0,
+            2.6,
+            0.25
+          ],
+          "color": "#2c2428"
+        },
+        {
+          "box": [
+            0.02,
+            0.8,
+            0.02
+          ],
+          "at": [
+            0,
+            1.8,
+            0.42
+          ],
+          "color": "#2c2428"
+        }
+      ]
+    },
+    {
+      "id": "tore-luke",
+      "at": [
+        520,
+        0
+      ],
+      "grey": [
+        {
+          "box": [
+            0.7,
+            0.8,
+            0.06
+          ],
+          "at": [
+            0,
+            1.5,
+            0.03
+          ],
+          "hotspot": "hotspot-pfoertnerluke",
+          "color": "#17131a"
+        },
+        {
+          "box": [
+            0.9,
+            0.08,
+            0.22
+          ],
+          "at": [
+            0,
+            1.06,
+            0.11
+          ],
+          "color": "#5d5562"
+        }
+      ]
+    },
+    {
+      "id": "tore-laterne",
+      "at": [
+        2080,
+        0
+      ],
+      "grey": [
+        {
+          "box": [
+            0.26,
+            0.36,
+            0.26
+          ],
+          "at": [
+            0,
+            2.5,
+            0.42
+          ],
+          "hotspot": "hotspot-laterne",
+          "color": "#2c2428"
+        },
+        {
+          "box": [
+            0.2,
+            0.28,
+            0.29
+          ],
+          "at": [
+            0,
+            2.5,
+            0.42
+          ],
+          "part": "laterne-an",
+          "color": "#ffd48a"
+        },
+        {
+          "box": [
+            0.06,
+            0.06,
+            0.5
+          ],
+          "at": [
+            0,
+            2.75,
+            0.25
+          ],
+          "color": "#2c2428"
+        }
+      ]
+    },
+    {
+      "id": "tore-koffer",
+      "at": [
+        1740,
+        760
+      ],
+      "grey": [
+        {
+          "box": [
+            0.7,
+            0.44,
+            0.24
+          ],
+          "at": [
+            0,
+            0.225,
+            0
+          ],
+          "turn": -20,
+          "hotspot": "hotspot-koffer",
+          "part": "koffer-da",
+          "color": "#9a6a48"
+        },
+        {
+          "box": [
+            0.2,
+            0.05,
+            0.04
+          ],
+          "at": [
+            0,
+            0.47,
+            0
+          ],
+          "turn": -20,
+          "part": "koffer-da",
+          "color": "#6e4a34"
+        }
+      ]
+    },
+    {
+      "id": "tore-poller",
+      "at": [
+        620,
+        1300
+      ],
+      "grey": [
+        {
+          "box": [
+            0.4,
+            0.7,
+            0.4
+          ],
+          "at": [
+            0,
+            0.35,
+            0
+          ],
+          "hotspot": "hotspot-hof",
+          "color": "#5d5562"
+        }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-tor": {
+      "node": "hotspot:hotspot-tor"
+    },
+    "hotspot-inschrift": {
+      "node": "hotspot:hotspot-inschrift"
+    },
+    "hotspot-glocke": {
+      "node": "hotspot:hotspot-glocke"
+    },
+    "hotspot-pfoertnerluke": {
+      "node": "hotspot:hotspot-pfoertnerluke"
+    },
+    "hotspot-laterne": {
+      "node": "hotspot:hotspot-laterne"
+    },
+    "hotspot-koffer": {
+      "node": "hotspot:hotspot-koffer"
+    },
+    "hotspot-gefaehrt": {
+      "node": "hotspot:hotspot-gefaehrt"
+    },
+    "hotspot-hof": {
+      "node": "hotspot:hotspot-hof"
+    }
+  }
+}

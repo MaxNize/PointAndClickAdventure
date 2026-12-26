@@ -1,5 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "zeit-s1w19",
-  "steps": [{ "type": "wait", "ms": 5200 }, { "type": "clearFlag", "flag": "zeit.s1w6" }, { "type": "setFlag", "flag": "zeit.s1w19" }]
+  "steps": [
+    { "type": "wait", "ms": 5200 },
+    { "type": "clearFlag", "flag": "zeit.s1w6" },
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "zeit.s1w19" }
+  ]
 }

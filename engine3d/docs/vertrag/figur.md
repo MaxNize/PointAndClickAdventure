@@ -15,7 +15,7 @@ world3d/figuren/<id>.json      Angaben für die Engine
 world3d/<raum>/figuren.json    welche Clips sie in diesem Raum zeigt
 ```
 
-Pflicht sind die normale GLB und die Angaben. Einen grauen Körper als Ersatz haben heute nur `lio`, `vita`, `kolben` und `hubert`, denn seine Maße stehen im Code (`src/world/figures.ts`). Jeder anderen Figur fehlt er, und das Spiel bricht mit `figure.unknown` ab. **Kommt noch:** ein grauer Körper für jede Figur, mit den Maßen aus ihren Angaben.
+Pflicht sind die normale GLB und die Angaben. Einen grauen Körper als Ersatz haben heute nur `lio`, `vita`, `kolben` und `hubert`, denn seine Maße stehen im Code (`src/world/figures.ts`). Jeder anderen Figur fehlt er, und das Spiel bricht mit `figure.unknown` ab. Damit das nicht erst im Browser auffällt, verlangt der Schritt `room3d` für jede Figur in `room.json` Quelle und Angaben (`room3d.figure-missing`). **Kommt noch:** ein grauer Körper für jede Figur, mit den Maßen aus ihren Angaben.
 
 ## Skelett
 

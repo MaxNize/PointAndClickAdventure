@@ -10,7 +10,7 @@ import { isVisible } from "@engine/core/state/conditions.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { playWay, readWays } from "../../tools/lib/ways.mjs";
 import { shotName, talksOf } from "../features/director/dialogShots.ts";
-import { badShot, blockedFloor, content, crowded, leavesPicture, play, roomOf, speakersOf, worlds } from "./kapitel1Stage.ts";
+import { badShot, blockedFloor, content, crowded, leavesPicture, own, play, roomOf, speakersOf, worlds } from "./kapitel1Stage.ts";
 import { standardGoal } from "./viewCamera.ts";
 
 const ROOM = "professorenzimmer", CRETA = "creare-creta-professor-alchemie-techniken", WIDTH = 1800;
@@ -67,7 +67,8 @@ test("FA-E-37: Im Professorenzimmer ist Vita in jedem Gespräch frei zu sehen, v
 
 test("FA-E-40: Das Zimmer steht neben dem Lehrsaal, nicht darin", () => {
   const boxOf = (id: string) => { const { position: [x, , z], rotationY = 0, outline } = worlds.get(id)!.frame, turn = (rotationY * Math.PI) / 180; return new Box3().setFromPoints(outline!.map(([a, b]) => new Vector3(a / 200, 0, b / 200).applyAxisAngle(new Vector3(0, 1, 0), turn).add(new Vector3(x, 0, z)))); };
-  const ids = [...worlds.keys()], shrunk = new Map(ids.map((id) => [id, boxOf(id).expandByScalar(-0.01)]));
+  // Ohne die Räume des Prologs: Ohne gemeinsame Tür dürfen sich Räume überlappen (docs/vertrag/wechsel.md).
+  const ids = [...own], shrunk = new Map(ids.map((id) => [id, boxOf(id).expandByScalar(-0.01)]));
   for (const b of shrunk.values()) { b.min.y = -1; b.max.y = 1; }
   assert.deepEqual(ids.flatMap((a, i) => ids.slice(i + 1).filter((b) => shrunk.get(a)!.intersectsBox(shrunk.get(b)!)).map((b) => `${a}/${b}`)), []);
 });
@@ -104,5 +105,16 @@ test("FA-E-47: Der Werktisch sagt, wie viele Stücke noch fehlen, egal welche sc
       runtime.runEffects([...found.map(() => ({ type: "addItem", item }) as const), ...effects]);
       assert.deepEqual(said, [`Ich lege aus, was ich habe. ${gaps[flags.length - found.length]} noch da.`], found.join(", "));
     }
+  }
+});
+
+test("FA-E-41: Creta lobt den geraden Schlüssel als gerade und nur den schiefen als krumm", () => {
+  for (const [flag, praise] of [["k1.r01.gerade", "Gerade, und selbst gemacht. Das ist mir lieber als gekauft."], ["k1.r01.schief", "Krumm, aber selbst gemacht. Das ist mir lieber als perfekt."]] as const) {
+    const runtime = createRuntime(content, { room: ROOM, spawn: "von-lehrgang" }), said: string[] = [];
+    runtime.events.on("say", ({ text }) => said.push(text));
+    runtime.setFlag(flag);
+    runtime.runEffects([{ type: "startCutscene", cutscene: "r01-frei" }]);
+    for (let i = 0; i < 600; i++) runtime.tick(100);
+    assert.deepEqual(said.filter((s) => s.includes("selbst gemacht")), [praise], flag);
   }
 });

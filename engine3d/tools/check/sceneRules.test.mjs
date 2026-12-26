@@ -56,7 +56,8 @@ test("FA-E-45: Gezählt wird jeder Raum aller Spiele, in jedem Stand des Lösung
   for (const game of games) {
     const loaded = loadGame(game), states = statesOf(loaded);
     assert.deepEqual([...states.keys()].sort(), [...loaded.content.rooms.keys()].sort(), game.id);
-    for (const [room, list] of states) {
+    // Räume des Grundspiels einer Schicht zählen mit ihm (sceneTour.mjs).
+    for (const [room, list] of [...states].filter(([id]) => loaded.own.has(id))) {
       const world = loaded.worlds.get(room), names = viewsOf(world, loaded.content.rooms.get(room).def).map((v) => v.name);
       assert.ok(list.length > 1, `${room}: der Lösungsweg kommt vorbei`);
       assert.ok(names[0].startsWith("standard"), room);
@@ -73,6 +74,12 @@ test("FA-E-45: Der Saal zählt bei jedem Stand der Sonne, von der Prüfung bis z
     assert.ok(flags.some((f) => f.includes(flag)), flag);
     assert.ok(flags.some((f) => !f.includes(flag)), `ohne ${flag}`);
   }
+});
+
+test("FA-E-52: In einer Schicht zählt kein Stand vor ihrem Flag, Räume abseits des Lösungswegs haben ihren Anfang", () => {
+  const loaded = loadGame(gameDirs(ROOT).find((g) => g.id === "kapitel1")), { since, start } = loaded.layer, states = statesOf(loaded);
+  assert.deepEqual([...states].filter(([, list]) => list.some((s) => !s.flags.includes(since))).map(([room]) => room), []);
+  assert.deepEqual(states.get("vorplatz"), [{ flags: [...start.flags, since], items: start.inventory.map((i) => i.item) }]);
 });
 
 test("FA-E-45: Ein Stand heißt nach dem, was sich gegenüber dem davor geändert hat", () => {

@@ -46,7 +46,7 @@ Der Prolog ist im Aufbau. **Graue Kästen mit Schrift sind Absicht**, dort fehlt
 | `G` | Grafik einstellen |
 | `L` | Bilder je Sekunde anzeigen |
 | `M` | Ton aus und an |
-| `V` | Zeichnung und 3D vergleichen. Geht nur in der Demo |
+| `V` | Zeichnung und 3D vergleichen. Gibt es nur in Spielen mit Zeichnungen, also in der Demo |
 
 **Es ruckelt?** Drück `G` und wähl eine kleinere Auflösung oder Voreinstellung. Schau vorher mit `L`, wie viele Bilder je Sekunde es sind. Ab 30 ist es in Ordnung.
 
@@ -62,7 +62,7 @@ Häng Zusätze an die Adresse. Der erste beginnt mit `?`, jeder weitere mit `&`:
 | `flags=tag.abend` | so, als wäre das schon geschehen. Mehrere mit Komma |
 | `items=box-der-mutter` | mit diesem Gegenstand im Inventar. Mehrere mit Komma |
 | `title=0` | ohne Titel und Eröffnung |
-| `ruhig=1` | „Bewegung verringern“: Kamera ohne Schwanken, Eröffnung in stehenden Bildern |
+| `ruhig=1` | „Bewegung verringern“: Schnitte statt Fahrten, eine Blende statt der Türfahrt, Eröffnung in stehenden Bildern |
 | `figuren=farbig` | Figuren in den Farben der Vorlage, `dunkel` wie im Spiel |
 | `gfx=upscale:native` | schärfstes Bild, braucht eine starke Grafikkarte |
 | `ui=0` | ohne Knöpfe und Menüs, für Bilder |

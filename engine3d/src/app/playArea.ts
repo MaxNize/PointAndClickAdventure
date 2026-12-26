@@ -1,5 +1,5 @@
 // Fläche des Spiels im Fenster: 4:3 bis 21:9, mittig, außerhalb steht Holz. Einzige Quelle für Bild und Oberfläche.
-// CSS nimmt `--area-x`, `--area-y`, `--area-w`, `--area-h` und die Kurzformen `--u`, `--vw`, `--vh` (ui/styles/theme.css), TypeScript
+// CSS nimmt `--area-x`, `--area-y`, `--area-w`, `--area-h` und die Kurzformen `--u`, `--vw`, `--vh` (ui/styles/tokens.css), TypeScript
 // `playArea`. `innerWidth`, `innerHeight`, `100vw` und `100vh` gelten nur noch hier, das prüft playArea.test.ts.
 /** Schirme mit „21:9“ haben 2,37 (2560 × 1080) oder 2,39 (3440 × 1440). Genau 21/9 ließe dort Ränder stehen. */
 export const NARROWEST = 4 / 3, WIDEST = 2.4;

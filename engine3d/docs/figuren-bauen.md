@@ -63,7 +63,7 @@ Vita ist ein fertiges Modell, nicht aus dem Baukasten (`assets-src/vita`, Herkun
 | `source.ts` | prüft Summe und Namen der Teile. Gelesen wird mit `assets-src/kit/import/`, das alle importierten Figuren teilen: `read.ts` (ohne Bilder, prüft die Bindung, Grundfarbe mal Vertexfarbe), `occlusion.ts` (Verdeckung), `assemble.ts` (Teile → Netz) |
 | `parts.ts` | Tabelle: 31 Teile → 17 Netze, Material, dunkle Fassung, größter Fehler je Teil. **Hier stellt man die Dreiecke ein** |
 | `glass.ts` | trennt das Glas des Kolbens vom Fläschchen am Gürtel, damit jedes um seine eigene Mitte bricht |
-| `reduce.ts` | vereinfacht. Punkte werden nur weggelassen, nie verschoben. Neun Haltungen je Teil zählen mit, sonst knicken Finger und Knie |
+| `../kit/import/reduce.ts`, `../kit/import/pose.ts` | für jede importierte Figur: `pose.ts` rechnet Haltungen aus den Clips, `reduce.ts` vereinfacht. Punkte werden nur weggelassen, nie verschoben. Neun Haltungen je Teil zählen mit, sonst knicken Finger und Knie |
 | `hidden.json` | Dreiecke, die in keiner Haltung zu sehen sind, erzeugt von `tools/vita/hidden.mjs` |
 | `measure.ts`, `vita.test.ts` | Abstand, Umriss und Punkte gegen das Original in allen Clips |
 | `clips.ts` | alle Clips der Demo: seine eigenen, dazu `klatschen` und ein `reach` mit der freien Hand. **Neue Bewegungen kommen hierhin**. `box-ablegen` steht in `ablegen.ts` und rechnet mit denselben Orten wie die Clips von Schublade und Box (`nachttisch/ablegen.ts`), deshalb greifen die Hände genau zu. `allClips` baut ihn zuletzt, auf den Clips mit dem neuen Griff: Dort trägt die Hand die Box, und der Kolben hängt in der Schlaufe (`belt.ts`) |
@@ -154,7 +154,7 @@ Sitzen ist kein Clip, sondern gerechnet (`src/world/restPose.ts`): `rig.rest({ h
 
 ## Im Spiel
 
-Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.json` da sind. Fehlt eins davon, steht dort bei `lio`, `vita`, `kolben` und `hubert` ein Graukasten (Maße in `src/world/figures.ts`), bei jeder anderen Figur bricht das Spiel mit `figure.unknown` ab. Eine neue Figur braucht keinen Code. Steht sie in mehreren Räumen, bekommt jede ihr eigenes Skelett, Netz und Material bleiben gemeinsam.
+Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.json` da sind. Fehlt eins davon, steht dort bei `lio`, `vita`, `kolben` und `hubert` ein Graukasten (Maße in `src/world/figures.ts`), bei jeder anderen Figur bricht das Spiel mit `figure.unknown` ab: Der Startraum startet nicht, in einen späteren Raum kommt man nicht hinein, die Tür wartet ohne Ende. Ob Quelle und Angaben da sind, prüft `npm run check -- room3d` (`room3d.figure-missing`). Eine neue Figur braucht keinen Code. Steht sie in mehreren Räumen, bekommt jede ihr eigenes Skelett, Netz und Material bleiben gemeinsam.
 
 | Datei | Aufgabe |
 |---|---|

@@ -18,9 +18,22 @@
       "cond": { "not": { "flag": "k1.r01.splitter" } },
       "then": [
         {
-          "type": "say",
-          "text": "Krumm, aber selbst gemacht. Das ist mir lieber als perfekt.",
-          "speaker": "creare-creta-professor-alchemie-techniken"
+          "type": "if",
+          "cond": { "flag": "k1.r01.gerade" },
+          "then": [
+            {
+              "type": "say",
+              "text": "Gerade, und selbst gemacht. Das ist mir lieber als gekauft.",
+              "speaker": "creare-creta-professor-alchemie-techniken"
+            }
+          ],
+          "else": [
+            {
+              "type": "say",
+              "text": "Krumm, aber selbst gemacht. Das ist mir lieber als perfekt.",
+              "speaker": "creare-creta-professor-alchemie-techniken"
+            }
+          ]
         }
       ]
     },

@@ -6,6 +6,8 @@ import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { placementsOf } from "@engine/core/scene/placement.ts";
 import type { Point } from "@engine/core/schema/index.ts";
 import { isVisible, type WorldState } from "@engine/core/state/conditions.ts";
+import type { Chalk } from "../../assets-src/kit/chalk.ts";
+import { PICTURES } from "../../assets-src/tafel/pictures.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { PLAYER_SPEAKER, shotName, type Talk } from "../features/director/dialogShots.ts";
@@ -21,7 +23,8 @@ import { METERS_PER_UNIT as U } from "./roomFrame.ts";
 import { createStage } from "./stage.ts";
 import { applyFov, arrivalGoal, goalAt, type CameraGoal } from "./viewCamera.ts";
 
-export const { content, files, errors, worlds, issues } = loadGame(GAMES.kapitel1!);
+/** `worlds` enthält auch die Räume des Prologs, `own` nur die des Kapitels (docs/vertrag/schicht.md). */
+export const { content, files, errors, worlds, issues, own, layer } = loadGame(GAMES.kapitel1!);
 const TALL = 1.65;
 const SCREEN = { left: 0, top: 0, width: 1920, height: 1080 }, LOOK = { rim: 1, crease: 1 };
 const NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
@@ -39,8 +42,9 @@ export function play(t: { after(fn: () => void): void }) {
   const stage = createStage({ scene: new Scene(), content, worlds, assets, onHit: () => undefined });
   const actors = createActors({ host, stage, events: createEventBus<SceneEvents>(), assets, players: [player], figures: new Map(), nightLook: NIGHT, camera });
   const pick = createPick({ camera, rect: () => SCREEN, room: () => ({ frame: stage.active.frame, height: stage.active.world.frame.height }), actors: actors.targets, hotspots: () => stage.active.targets });
+  /** Raum im Kapitel, das Flag der Schicht ist immer gesetzt */
   const enter = (id: string, flags: readonly string[] = LIGHT) => {
-    runtime.state.flags.clear(); for (const f of flags) runtime.setFlag(f);
+    runtime.state.flags.clear(); for (const f of [layer!.since, ...flags]) runtime.setFlag(f);
     runtime.state.room = id; stage.setActive(id); stage.show([id]); stage.sync(runtime.state, { snap: true }); actors.reset(id, { player: true }); actors.refresh();
   };
   /** Alles Sichtbare, das den Blick aufhält. Ohne die Spielfigur, Klickkörper und Beschriftungen */
@@ -96,11 +100,11 @@ export const targetsOf = (id: string, state: WorldState) => {
 };
 
 type Footprint = { asset: string; mid: Point; half: Point; from: number; to: number };
-/** Kästen eines Raums im Grundriss (Einheiten) mit Unter- und Oberkante (m), gedrehte nur mit ihrem Umkreis. Ohne Flächen auf dem Boden */
-const boxesOf = (id: string): Footprint[] => worlds.get(id)!.assets.flatMap((a) => (a.grey ?? []).flatMap((g) => {
-  const from = (a.elevation ?? 0) + g.at[1] - g.box[1] / 2, round = g.turn === undefined ? undefined : Math.hypot(g.box[0], g.box[2]) / 2;
-  return from + g.box[1] < 0.05 ? [] : [{ asset: a.id, mid: [a.at![0] + g.at[0] / U, a.at![1] + g.at[2] / U] as Point, half: [(round ?? g.box[0] / 2) / U, (round ?? g.box[2] / 2) / U] as Point, from, to: from + g.box[1] }];
-}));
+/** Kästen eines Raums im Grundriss (Einheiten) mit Unter- und Oberkante (m), mit dem Asset gedreht. Einzeln gedrehte zählen mit ihrem Umkreis. Ohne Flächen auf dem Boden */
+const boxesOf = (id: string): Footprint[] => worlds.get(id)!.assets.flatMap((a) => { const yaw = ((a.rotationY ?? 0) * Math.PI) / 180, c = Math.cos(yaw), s = Math.sin(yaw); return (a.grey ?? []).flatMap((g) => {
+  const from = (a.elevation ?? 0) + g.at[1] - g.box[1] / 2, round = g.turn === undefined ? undefined : Math.hypot(g.box[0], g.box[2]) / 2, [w, d] = [round ?? g.box[0] / 2, round ?? g.box[2] / 2], [x, , z] = g.at;
+  return from + g.box[1] < 0.05 ? [] : [{ asset: a.id, mid: [a.at![0] + (x * c + z * s) / U, a.at![1] + (z * c - x * s) / U] as Point, half: [(Math.abs(c) * w + Math.abs(s) * d) / U, (Math.abs(s) * w + Math.abs(c) * d) / U] as Point, from, to: from + g.box[1] }];
+}); });
 const crosses = ([x, y]: Point, [ax, ay]: Point, [bx, by]: Point) => (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax;
 const inside = (p: Point, ring: readonly Point[]) => ring.filter((a, i) => crosses(p, a, ring[(i + 1) % ring.length]!)).length % 2 === 1;
 /** Raster über der Grundfläche, alle 2,5 cm */
@@ -152,8 +156,15 @@ export function blockedFloor(id: string): string[] {
   const low = boxesOf(id).filter((b) => b.from < 1.7);
   const goals = [...Object.entries(hotspots).map(([name, h]) => [name, h.walkTo] as const), ...characters.map((c) => [c.character, c.walkTo] as const)];
   return [
-    ...low.filter((f) => gridOf(f).some(walk)).map((f) => `${id}: ${f.asset} auf dem Weg`),
+    ...new Set(low.filter((f) => gridOf(f).some(walk)).map((f) => `${id}: ${f.asset} auf dem Weg`)),
     ...low.flatMap((f) => characters.filter((c) => Math.abs(c.x - f.mid[0]) < f.half[0] + 20 && Math.abs(c.y - f.mid[1]) < f.half[1] + 20).map((c) => `${id}: ${c.character} an ${f.asset}`)),
     ...goals.filter(([, { x, y }]) => [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]].some(([dx, dy]) => !walk([x + dx!, y + dy!]))).map(([name]) => `${id}: Laufziel von ${name}`),
   ];
+}
+
+/** Was mit Kreide geschrieben ist, ohne die Striche zu bauen */
+export function writtenOn(part: string): string[] {
+  const out: string[] = [], c = new Proxy({}, { get: (_, key) => (text: unknown) => { if (key === "write") out.push(String(text)); return 0; } }) as Chalk;
+  PICTURES[part.replace("tafel-", "") as keyof typeof PICTURES](c);
+  return out;
 }

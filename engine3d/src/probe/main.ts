@@ -10,6 +10,9 @@ import { createEnvironment, createLights } from "./lights.ts";
 import { createMaterials, libraryMaterials } from "./materials.ts";
 import { readOptions } from "./options.ts";
 import { createRoom } from "./room.ts";
+import { mountDeviceLost } from "../ui/loss/standalone.tsx";
+
+mountDeviceLost();
 
 type Shot = { from: [number, number, number]; to: [number, number, number]; fov: number };
 const VIEWS: Record<string, Shot> = {

@@ -312,6 +312,22 @@
       "radius": 0.25,
       "layer": "nacht"
     },
+    "kesselfeuer": {
+      "type": "point",
+      "position": [
+        2.38,
+        0.33,
+        2.2
+      ],
+      "color": "#ff7a30",
+      "intensity": 3.2,
+      "range": 3.2,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.16,
+      "layer": "glut"
+    },
     "leuchtstein": {
       "type": "point",
       "position": [

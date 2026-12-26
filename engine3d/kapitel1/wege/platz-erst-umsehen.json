@@ -8,6 +8,7 @@
       "facing": "back"
     },
     "flags": [
+      "kapitel1.begonnen",
       "lehrgang.betreten",
       "rezeptbuch.erhalten",
       "vorlesung.kennengelernt",

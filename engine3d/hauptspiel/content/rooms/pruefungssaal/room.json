@@ -367,7 +367,12 @@
                         "cond": { "flag": "pruefung.zinn.kopf-zinn" },
                         "then": [
                           { "type": "setFlag", "flag": "pruefung.zinn.geklebt" },
-                          { "type": "say", "text": "Die Zinnfigur ist wieder ganz. Verlangt ist aber die andere." }
+                          {
+                            "type": "if",
+                            "cond": { "flag": "pruefung.kupfer.geklebt" },
+                            "then": [ { "type": "say", "text": "Die Zinnfigur ist wieder ganz. Jetzt stimmen beide." } ],
+                            "else": [ { "type": "say", "text": "Die Zinnfigur ist wieder ganz. Verlangt ist aber die andere." } ]
+                          }
                         ],
                         "else": [ { "type": "say", "text": "Ohne Kopf gibt es nichts zu kleben." } ]
                       }
@@ -407,16 +412,30 @@
                 ],
                 "else": [
                   {
-                    "type": "say",
-                    "text": "Schau in dein Rezeptbuch. Da steht alles, was du brauchst.",
-                    "speaker": "cognitio-gutta-professor"
+                    "type": "if",
+                    "cond": { "hasItem": "pruefungsstueck" },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Worauf wartest du? Bring es dem Prüfer. Bewundern darfst du mich danach.",
+                        "speaker": "cognitio-gutta-professor"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "say",
+                        "text": "Schau ins Rezeptbuch. Da steht alles, was du brauchst. Ich habe es schließlich geschrieben.",
+                        "speaker": "cognitio-gutta-professor"
+                      }
+                    ]
                   }
                 ]
               }
             ]
           }
         ]
-      }
+      },
+      "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
     },
     {
       "character": "statist-pruefer",
@@ -461,6 +480,7 @@
         ]
       },
       "give": {
+        "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ],
         "pruefungsstueck": [
           { "type": "removeItem", "item": "pruefungsstueck" },
           {

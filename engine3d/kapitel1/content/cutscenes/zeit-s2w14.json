@@ -4,6 +4,8 @@
   "steps": [
     { "type": "wait", "ms": 2600 },
     { "type": "clearFlag", "flag": "zeit.s2w1" },
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
     { "type": "setFlag", "flag": "zeit.s2w14" },
     { "type": "wait", "ms": 3800 }
   ]

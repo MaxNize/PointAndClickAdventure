@@ -1,5 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "woche-2",
-  "steps": [{ "type": "wait", "ms": 6500 }, { "type": "say", "text": "Im Lehrsaal brennt noch Licht. Um diese Zeit?" }]
+  "steps": [
+    { "type": "setFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "wait", "ms": 6500 },
+    { "type": "say", "text": "Im Lehrsaal brennt noch Licht. Um diese Zeit?" }
+  ]
 }

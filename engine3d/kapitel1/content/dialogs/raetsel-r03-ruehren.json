@@ -18,7 +18,7 @@
         {
           "id": "warten",
           "text": "Warten.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-2" }],
           "next": "runde-2"
         },
         {
@@ -43,7 +43,7 @@
         {
           "id": "warten",
           "text": "Warten.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-2" }],
           "next": "runde-2"
         },
         {
@@ -66,7 +66,7 @@
         {
           "id": "warten",
           "text": "Warten.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-2" }],
           "next": "runde-2"
         },
         {
@@ -92,7 +92,7 @@
         {
           "id": "ruehren",
           "text": "Jetzt umrühren.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-3" }],
           "next": "runde-3"
         },
         {
@@ -115,7 +115,7 @@
         {
           "id": "ruehren",
           "text": "Jetzt umrühren.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-3" }],
           "next": "runde-3"
         },
         {
@@ -134,14 +134,14 @@
     },
     "runde-2-klein": {
       "lines": [
-        { "speaker": "novitas-fumus-trends-in-alchemie", "text": "Noch kleiner. Langsam wird das ein Trend." },
+        { "speaker": "novitas-fumus-trends-in-alchemie", "text": "Ich nehme Feuer weg. Weniger ist gerade sehr im Trend." },
         { "speaker": "player", "text": "Zwei Pausen sind vorbei. Da kommt etwas hoch …" }
       ],
       "options": [
         {
           "id": "ruehren",
           "text": "Jetzt umrühren.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-3" }],
           "next": "runde-3"
         },
         {
@@ -208,7 +208,7 @@
     },
     "runde-3-klein": {
       "lines": [
-        { "speaker": "novitas-fumus-trends-in-alchemie", "text": "Kleiner geht es nicht. Dann wäre es aus." },
+        { "speaker": "novitas-fumus-trends-in-alchemie", "text": "So, ganz kleine Flamme. Noch weniger, und es wäre aus." },
         { "speaker": "player", "text": "Nach der Pause kommen zwei. Eine war schon …" }
       ],
       "options": [

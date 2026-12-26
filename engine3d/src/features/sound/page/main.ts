@@ -146,13 +146,13 @@ showRooms();
 const ready = Promise.all(location.search === "?messen" ? [] : showBlocks()).then(() => undefined);
 
 /** Für tools/check/steps/klang.mjs und tools/shots/hoerproben.mjs */
-declare global { interface Window { __klang?: { ready: Promise<void>; levels(): Promise<RoomLevel[]>; running(): number; takes: string[]; take(file: string): Promise<{ rate: number; channels: Float32Array[] }> } } }
+declare global { interface Window { __klang?: { ready: Promise<void>; /** `only`: nur diese Räume */ levels(only: readonly string[]): Promise<RoomLevel[]>; running(): number; takes: string[]; take(file: string): Promise<{ rate: number; channels: Float32Array[] }> } } }
 window.__klang = {
   ready, running: () => running.size, takes: takes.map((t) => t.file),
   async take(file) { const audio = await recordTake(takes.find((t) => t.file === file)!); return { rate: audio.sampleRate, channels: [0, 1].map((c) => audio.getChannelData(c)) }; },
-  async levels() {
+  async levels(only) {
     const cached = new Map<string, Clip>(), out: RoomLevel[] = [];
-    for (const [id, { room }] of rooms) if (Object.keys(room.sounds).length) for (const v of [0.7, 1]) out.push(await measureRoom(id, room, v, cached));
+    for (const [id, { room }] of rooms) if (only.includes(id) && Object.keys(room.sounds).length) for (const v of [0.7, 1]) out.push(await measureRoom(id, room, v, cached));
     return out;
   },
 };

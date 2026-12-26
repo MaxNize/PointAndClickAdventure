@@ -11,7 +11,15 @@
       "contrast": 1.1,
       "saturation": 1,
       "keep": { "color": "#8dffbd", "width": 60 }
-    }
+    },
+    "stein-schwach": { "exposure": 0.74, "contrast": 1.05 },
+    "stein-glimmt": { "exposure": 0.5, "contrast": 1.1, "saturation": 0.85 },
+    "stein-aus": { "exposure": 0.14, "contrast": 1.1, "saturation": 0.6 },
+    "stein-gold": { "tint": "#ffdf9c", "lights": "#ffd070", "exposure": 1.08 },
+    "gang-abend": { "tint": "#ffd6b4", "shadows": "#8a86e0", "exposure": 0.36, "contrast": 1.15 },
+    "gang-winter": { "tint": "#cfdfff", "exposure": 1.0, "saturation": 0.72 },
+    "gang-fruehling": { "tint": "#fff6ea", "exposure": 1.08, "saturation": 1.08 },
+    "gang-nacht": { "tint": "#a9b6ff", "shadows": "#5f70d8", "exposure": 0.54, "contrast": 1.1, "saturation": 0.72 }
   },
   "rules": []
 }

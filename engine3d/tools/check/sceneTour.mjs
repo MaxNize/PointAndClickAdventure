@@ -35,6 +35,8 @@ const server = await startServer(), browser = await launch();
 try {
   for (const [room, states] of statesOf(loaded)) {
     if (only.length && !only.includes(room)) continue;
+    // Räume des Grundspiels zählen mit ihm, in einer Schicht nur, wenn sie etwas hineinstellt.
+    if (!loaded.own.has(room) && !loaded.world.extras.has(room)) continue;
     const views = viewsOf(loaded.worlds.get(room), loaded.content.rooms.get(room).def), query = `ui=0&room=${room}&${GFX}`;
     const seen = await visit(browser, server.base, `${query}normal`, (page) => countAll(page, states, views));
     sights.push(...seen.map(({ stand, ...s }) => ({ room, state: stateName(states, stand), ...s })));
