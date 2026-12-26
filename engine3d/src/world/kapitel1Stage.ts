@@ -65,25 +65,26 @@ export function play(t: { after(fn: () => void): void }) {
     if (seen < ray.intersectObject(body, true)[0]!.distance - 1e-3) return "verdeckt";
     return pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts";
   };
+  /** Stellen im Bild (−1 bis 1), die das Ziel überdecken: ein Raster über seinem Umriss */
+  const spotsOn = (body: Object3D, many = 12): Vector2[] => {
+    const { min, max } = new Box3().setFromObject(body), seen = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => new Vector3(x, y, z).project(camera))));
+    const span = (v: number[], i: number) => { const [a, b] = [Math.max(-1, Math.min(...v)), Math.min(1, Math.max(...v))]; return a + ((b - a) * (i + 0.5)) / many; };
+    return Array.from({ length: many * many }, (_, i) => new Vector2(span(seen.map((p) => p.x), i % many), span(seen.map((p) => p.y), Math.floor(i / many))));
+  };
   /** Welcher Anteil des Ziels im Bild lässt sich anklicken? Ein Klick auf die Mitte allein übersieht, was daneben davorsteht. */
   const clickable = (target: string): { share: number; instead: string[] } => {
     const body = bodyOf(target);
     if (!body) return { share: 0, instead: ["kein Klickkörper"] };
     body.updateWorldMatrix(true, true);
-    const box = new Box3().setFromObject(body), corners = [box.min, box.max].flatMap(({ x }) => [box.min, box.max].flatMap(({ y }) => [box.min, box.max].map(({ z }) => new Vector3(x, y, z).project(camera))));
-    const [x0, x1, y0, y1] = [Math.min(...corners.map((c) => c.x)), Math.max(...corners.map((c) => c.x)), Math.min(...corners.map((c) => c.y)), Math.max(...corners.map((c) => c.y))].map((v) => Math.min(1, Math.max(-1, v))) as [number, number, number, number];
-    const ray = new Raycaster(), walls = solid(), instead = new Set<string>(), many = 12;
-    let own = 0, hit = 0;
-    for (let i = 0; i < many; i++) for (let j = 0; j < many; j++) {
-      const at = new Vector2(x0 + ((x1 - x0) * (i + 0.5)) / many, y0 + ((y1 - y0) * (j + 0.5)) / many);
+    const ray = new Raycaster(), walls = solid();
+    const hits = spotsOn(body).flatMap((at) => {
       ray.setFromCamera(at, camera); ray.layers.enableAll();
-      const own1 = ray.intersectObject(body, true)[0]?.distance;
-      if (own1 === undefined) continue;
-      own++;
-      const got = pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts", seen = ray.intersectObjects(walls, false)[0]?.distance ?? Infinity;
-      if (got === target && seen > own1 - 1e-3) hit++; else instead.add(got === target ? "verdeckt" : got);
-    }
-    return { share: own ? hit / own : 0, instead: [...instead] };
+      const own = ray.intersectObject(body, true)[0]?.distance;
+      if (own === undefined) return [];
+      const wall = ray.intersectObjects(walls, false)[0]?.distance ?? Infinity;
+      return [wall < own - 1e-3 ? "verdeckt" : pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts"];
+    });
+    return { share: hits.filter((h) => h === target).length / Math.max(1, hits.length), instead: [...new Set(hits)].filter((h) => h !== target) };
   };
   return { stage, camera, enter, look, aim, clickable, bodyOf, blockedAt, state: runtime.state };
 }

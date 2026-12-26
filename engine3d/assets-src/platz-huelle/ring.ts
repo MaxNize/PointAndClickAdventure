@@ -48,11 +48,37 @@ function slab(q: Quarry, f: Frame, [u0, u1]: readonly [number, number], [v0, v1]
 type Bay = { half: number; spring: number; point: number; low: number; high: number; deep: number; side: number; top(u: number): number };
 /** Was hinter dem Bogen steht: der Umgang mit einem kleineren Fenster zum Abendhimmel, der Gang im Tor oder nichts */
 type Behind = "umgang" | "gang" | "frei";
+/** Höhenstreifen von höchstens 1,2 m, damit das Licht verlaufen kann */
+const rows = (from: number, to: number) => { const n = Math.max(1, Math.ceil((to - from) / 1.2)); return Array.from({ length: n }, (_, i) => [from + ((to - from) * i) / n, from + ((to - from) * (i + 1)) / n] as const); };
+/** Der Umgang hinter einem Bogen: zwei Meter tief, in seiner Außenwand ein schmales Fenster zum Himmel */
+function gallery(q: Quarry, f: Frame, b: Bay, crown: number, tone: number): void {
+  const out = f(0, 0, 1).sub(f(0, 0, 0)), wide = b.half + 1.05, inner = b.half * 0.5, sill = b.low + (b.spring - b.low) * 0.28, back = b.deep + 1.6, wall: Frame = (u, v, w) => f(u, v, w - back), s = -0.68, top = b.spring - 0.2 + inner * (b.point + 0.15);
+  q.quad(f(-wide, b.low, -b.deep), f(wide, b.low, -b.deep), f(wide, b.low, -back), f(-wide, b.low, -back), new Vector3(0, 1, 0), tone * 0.7);
+  for (const [v0, v1] of rows(b.low, sill)) q.quad(wall(-inner, v0, 0), wall(inner, v0, 0), wall(inner, v1, 0), wall(-inner, v1, 0), out, tone * 0.62);
+  bay(q, wall, { half: inner, spring: b.spring - 0.2, point: b.point, low: b.low, high: crown + 0.6, deep: 0.7, side: b.half + 1.2, top: () => crown + 0.6 }, tone * 0.62, "frei");
+  for (const [v0, v1] of rows(sill, top)) q.p.poly([wall(-inner, v0, s), wall(inner, v0, s), wall(inner, v1, s), wall(-inner, v1, s)].map((v): V3 => [v.x, v.y, v.z]), q.sky);
+  q.quad(wall(-inner, sill, 0), wall(inner, sill, 0), wall(inner, sill, s), wall(-inner, sill, s), new Vector3(0, 1, 0), tone);
+}
+/** Der Gang im Tor: Er endet an einer Wand im Schein der Fackel. */
+function passage(q: Quarry, f: Frame, b: Bay, crown: number): void {
+  const out = f(0, 0, 1).sub(f(0, 0, 0)), wide = b.half + 0.05;
+  for (const [v0, v1] of rows(b.low, crown)) for (let i = 0; i < 6; i++) { const [u0, u1] = [i, i + 1].map((k) => (k / 3 - 1) * wide); q.quad(f(u0, v0, -b.deep), f(u1, v0, -b.deep), f(u1, v1, -b.deep), f(u0, v1, -b.deep), out, 0.6); }
+}
+function backdrop(q: Quarry, f: Frame, b: Bay, tone: number, behind: Behind): void {
+  const crown = Math.min(b.top(-b.half), b.top(b.half), b.spring + b.half * (b.point + 0.12));
+  if (behind === "umgang") gallery(q, f, b, crown, tone);
+  if (behind === "gang") passage(q, f, b, crown);
+}
+/** Linker und rechter Pfeiler neben dem Bogen, oben so abgebrochen wie die Mauer */
+function jambs(q: Quarry, f: Frame, b: Bay, tone: number): void {
+  const out = f(0, 0, 1).sub(f(0, 0, 0));
+  for (const [u0, u1] of [[-b.side, -b.half], [b.half, b.side]] as const) for (const [v0, v1] of rows(b.low, b.high)) { const [t0, t1] = [Math.min(v1, b.top(u0)), Math.min(v1, b.top(u1))]; if (t0 > v0 || t1 > v0) q.quad(f(u0, v0, 0), f(u1, v0, 0), f(u1, Math.max(v0, t1), 0), f(u0, Math.max(v0, t0), 0), out, tone); }
+}
 /** Mauerstück mit Bogen und Laibung. Dahinter liegt immer etwas, nie Schwarz. */
 function bay(q: Quarry, f: Frame, b: Bay, tone: number, behind: Behind = "umgang"): void {
-  const out = f(0, 0, 1).sub(f(0, 0, 0)), side = f(1, 0, 0).sub(f(0, 0, 0)), rows = (from: number, to: number) => { const n = Math.max(1, Math.ceil((to - from) / 1.2)); return Array.from({ length: n }, (_, i) => [from + ((to - from) * i) / n, from + ((to - from) * (i + 1)) / n] as const); };
+  const out = f(0, 0, 1).sub(f(0, 0, 0)), side = f(1, 0, 0).sub(f(0, 0, 0));
   const line = Array.from({ length: 13 }, (_, i) => { const t = Math.PI * (1 - i / 12), x = Math.cos(t); return [b.half * x, b.spring + b.half * (Math.sin(t) + (b.point - 1) * (1 - Math.abs(x)) * 1.15)] as const; });
-  for (const [u0, u1] of [[-b.side, -b.half], [b.half, b.side]] as const) for (const [v0, v1] of rows(b.low, b.high)) { const [t0, t1] = [Math.min(v1, b.top(u0)), Math.min(v1, b.top(u1))]; if (t0 > v0 || t1 > v0) q.quad(f(u0, v0, 0), f(u1, v0, 0), f(u1, Math.max(v0, t1), 0), f(u0, Math.max(v0, t0), 0), out, tone); }
+  jambs(q, f, b, tone);
   for (const s of [-1, 1]) for (const [v0, v1] of rows(b.low, Math.min(b.spring, b.top(s * b.half)))) q.quad(f(s * b.half, v0, 0), f(s * b.half, v0, -b.deep), f(s * b.half, v1, -b.deep), f(s * b.half, v1, 0), side.clone().multiplyScalar(-s), tone * 0.9);
   for (let i = 1; i < line.length; i++) {
     const [[u0, v0], [u1, v1]] = [line[i - 1], line[i]], [t0, t1] = [Math.max(v0, b.top(u0)), Math.max(v1, b.top(u1))];
@@ -60,17 +86,7 @@ function bay(q: Quarry, f: Frame, b: Bay, tone: number, behind: Behind = "umgang
     q.quad(f(u0, v0, 0), f(u1, v1, 0), f(u1, t1, 0), f(u0, t0, 0), out, tone);
     q.quad(f(u0, v0, 0), f(u1, v1, 0), f(u1, v1, -b.deep), f(u0, v0, -b.deep), new Vector3(0, -1, 0), tone * 0.7);
   }
-  const crown = Math.min(b.top(-b.half), b.top(b.half), b.spring + b.half * (b.point + 0.12)), [l, r] = [-b.half - 0.05, b.half + 0.05];
-  if (behind === "umgang") {
-    // Der Umgang ist zwei Meter tief. Seine Außenwand hat ein schmales Fenster, darin steht der Himmel.
-    const inner = b.half * 0.5, sill = b.low + (b.spring - b.low) * 0.28, back = b.deep + 1.6, wall: Frame = (u, v, w) => f(u, v, w - back);
-    q.quad(f(l - 1, b.low, -b.deep), f(r + 1, b.low, -b.deep), f(r + 1, b.low, -back), f(l - 1, b.low, -back), new Vector3(0, 1, 0), tone * 0.7);
-    for (const [v0, v1] of rows(b.low, sill)) q.quad(wall(-inner, v0, 0), wall(inner, v0, 0), wall(inner, v1, 0), wall(-inner, v1, 0), out, tone * 0.62);
-    bay(q, wall, { half: inner, spring: b.spring - 0.2, point: b.point, low: b.low, high: crown + 0.6, deep: 0.7, side: b.half + 1.2, top: () => crown + 0.6 }, tone * 0.62, "frei");
-    const s = -0.68, open = b.spring - 0.2 + inner * (b.point + 0.15), many = 5;
-    for (let i = 0; i < many; i++) { const [v0, v1] = [i, i + 1].map((k) => sill + ((open - sill) * k) / many); q.p.poly([wall(-inner, v0, s), wall(inner, v0, s), wall(inner, v1, s), wall(-inner, v1, s)].map((v): V3 => [v.x, v.y, v.z]), q.sky); }
-    q.quad(wall(-inner, sill, 0), wall(inner, sill, 0), wall(inner, sill, s), wall(-inner, sill, s), new Vector3(0, 1, 0), tone);
-  } else if (behind === "gang") for (const [v0, v1] of rows(b.low, crown)) for (let i = 0; i < 6; i++) { const [u0, u1] = [i, i + 1].map((k) => l + ((r - l) * k) / 6); q.quad(f(u0, v0, -b.deep), f(u1, v0, -b.deep), f(u1, v1, -b.deep), f(u0, v1, -b.deep), out, 0.6); }
+  backdrop(q, f, b, tone, behind);
 }
 const SIDE = 3.1;
 /** Ein Flügel vom Rand der Brüstung bis fast an den Stein. `up`: so viele Geschosse stehen je Joch noch */

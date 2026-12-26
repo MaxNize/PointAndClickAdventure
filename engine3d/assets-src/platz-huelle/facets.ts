@@ -51,6 +51,17 @@ export function overlay(big: Cells, small: Cells): { corners: P2[]; one: Flake; 
   return out;
 }
 
+type Three = [number, number, number];
+/** Teile eines Dreiecks, wenn auf den Kanten a–b, b–c und c–a die Punkte `cuts` liegen (−1: Kante bleibt ganz). Ohne Schnitt nichts */
+function shares([a, b, c]: Three, [ab, bc, ca]: Three): Three[] | undefined {
+  const many = [ab, bc, ca].filter((i) => i >= 0).length;
+  if (!many) return undefined;
+  if (many === 3) return [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]];
+  // So drehen, dass die erste Kante geteilt und die letzte ganz ist
+  if (ab < 0 || ca >= 0) return shares([b, c, a], [bc, ca, ab]);
+  return many === 1 ? [[a, ab, c], [ab, b, c]] : [[a, ab, c], [ab, bc, c], [ab, b, bc]];
+}
+
 /**
  * Teilt ein Vieleck in Dreiecke, bis keine Kante länger ist, als `size` an ihrer Mitte erlaubt. Ob eine Kante geteilt wird, hängt nur von
  * ihr ab: Nachbarn teilen sie genauso, es entstehen keine Löcher.
@@ -64,19 +75,13 @@ export function refine(corners: readonly P2[], size: (x: number, y: number) => n
     known.set(key, at);
     return at;
   };
-  let open: [number, number, number][] = [];
+  let open: Three[] = [];
   for (let i = 1; i < corners.length - 1; i++) open.push([0, i, i + 1]);
   while (open.length) {
     const next: typeof open = [];
     for (const [a, b, c] of open) {
-      const ab = cut(a, b), bc = cut(b, c), ca = cut(c, a), many = Number(ab >= 0) + Number(bc >= 0) + Number(ca >= 0);
-      if (!many) done.push(a, b, c);
-      else if (many === 3) next.push([a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]);
-      else {
-        // So drehen, dass die Kante a–b geteilt und, bei zweien, c–a ganz ist
-        const [p, q, r, pq, qr] = ab >= 0 && ca < 0 ? [a, b, c, ab, bc] : bc >= 0 && ab < 0 ? [b, c, a, bc, ca] : [c, a, b, ca, ab];
-        if (many === 1) next.push([p, pq, r], [pq, q, r]); else next.push([p, pq, r], [pq, qr, r], [pq, q, qr]);
-      }
+      const parts = shares([a, b, c], [cut(a, b), cut(b, c), cut(c, a)]);
+      if (parts) next.push(...parts); else done.push(a, b, c);
     }
     open = next;
   }

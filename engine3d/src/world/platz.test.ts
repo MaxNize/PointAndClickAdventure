@@ -42,6 +42,12 @@ function floorAt({ position: [, y, z], target: [, ty, tz], fov }: { position: nu
   const top = Math.atan2(ty! - y!, z! - tz!) + (fov * Math.PI) / 360;
   return top < 0 ? z! - y! / Math.tan(-top) : -Infinity;
 }
+/** Wie tief im Bild der Stein am oberen Rand steht, an der Stelle `x` von −1 (links) bis 1 */
+function depthAt({ position, target, fov }: { position: readonly number[]; target: readonly number[]; fov: number }, x: number): number | undefined {
+  const eye = new Vector3().fromArray(position as number[]), ahead = new Vector3().fromArray(target as number[]).sub(eye).normalize(), right = ahead.clone().cross(new Vector3(0, 1, 0)).normalize(), up = right.clone().cross(ahead), k = Math.tan((fov * Math.PI) / 360);
+  const way = ahead.clone().addScaledVector(up, k).addScaledVector(right, k * (16 / 9) * x).normalize(), dist = reach(eye, way);
+  return dist && dist * way.dot(ahead);
+}
 test("FA-E-40: Der Stein steht 25 m vor der Klasse und füllt den oberen Bildrand in jeder Ansicht zu ihm hin, näher als die 60 m Sicht der Kamera", () => {
   const { cameras } = worlds.get(ROOM)!, shots = (JSON.parse(JSON.stringify(worlds.get(ROOM)!.scenes?.["platz-ankunft"]?.shots ?? [])) as { path: { position: number[]; target: number[]; fov: number }[] }[]).flatMap((s) => s.path);
   assert.ok(shots.length >= 4, "ohne die Fahrt der Ankunft prüft der Test nichts");
@@ -50,9 +56,8 @@ test("FA-E-40: Der Stein steht 25 m vor der Klasse und füllt den oberen Bildran
   // Im Tor sieht man nur den Boden: Auch der oberste Bildpunkt trifft ihn noch vor der Brüstung.
   for (const shot of shots.slice(0, 2)) assert.ok(floorAt(shot) > 0.62, `Boden bis z ${floorAt(shot).toFixed(1)}`);
   for (const [name, { position, target, fov }] of [["standard", cameras.standard!], ["einfahrt", cameras.einfahrt!], ...shots.slice(3).map((s, i) => [`Ankunft ${i + 3}`, s] as const)] as const) {
-    const eye = new Vector3(...(position as [number, number, number])), ahead = new Vector3(...(target as [number, number, number])).sub(eye).normalize(), right = ahead.clone().cross(new Vector3(0, 1, 0)).normalize(), up = right.clone().cross(ahead), k = Math.tan((fov! * Math.PI) / 360);
     for (const x of [-1, -0.5, 0, 0.5, 1]) {
-      const way = ahead.clone().addScaledVector(up, k).addScaledVector(right, k * (16 / 9) * x).normalize(), dist = reach(eye, way), far = dist && dist * way.dot(ahead);
+      const far = depthAt({ position, target, fov: fov! }, x);
       assert.ok(far !== undefined && far < 60, `${name} bei ${x}: ${far?.toFixed(1) ?? "über den Rand hinaus"}`);
     }
   }
