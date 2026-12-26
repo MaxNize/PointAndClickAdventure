@@ -1,5 +1,6 @@
 // Bankblock für Hörsäle: langes Schreibpult mit Fach, gusseisernen Wangen und Rückwand, dahinter ein oder mehrere Sitze.
-// Maße zum Sitzen: Platte 79 cm, Sitz 46 cm, unter dem Fach 60 cm frei, die Rückwand steht vorn, damit die Beine Platz haben.
+// Maße zum Sitzen: Platte 79 cm, Sitz 56 cm, unter dem Fach 64 cm frei, die Rückwand steht vorn, damit die Beine Platz haben.
+// Der Sitz ist höher als bei echten Bänken: Unsere Figuren haben lange Beine und einen kurzen Rumpf.
 // Ursprung: Mitte des Pults am Boden. Vorn (−Z) sitzt der Lehrer, hinten (+Z) die Schüler. Länge, Plätze und Spuren frei.
 import type { BufferGeometry } from "three";
 import { sheet, type Spot } from "../pruefungstisch/netz.ts";
@@ -12,13 +13,14 @@ import { finish, type V2, type V3 } from "./solid.ts";
 import type { Goods } from "./stores.ts";
 import type { Kit } from "./types.ts";
 
-export const DESK = { top: 0.79, depth: 0.42, thick: 0.045, shelf: 0.615, back: -0.14 } as const;
+export const DESK = { top: 0.79, depth: 0.42, thick: 0.045, shelf: 0.65, back: -0.14 } as const;
 /** Sitz: `sit` ist die Mitte, wenn jemand sitzt, `away` steht er zurückgeschoben, damit man hinter dem Pult stehen kann. */
-export const SEAT = { top: 0.46, depth: 0.29, thick: 0.038, sit: 0.4, away: 0.8 } as const;
+export const SEAT = { top: 0.56, depth: 0.29, thick: 0.038, sit: 0.4, away: 0.8 } as const;
 export type Seat = { x: number; length: number; /** Grad, Bänke stehen nie genau gerade */ turn?: number; z?: number };
 export type Desk = {
   length: number; seed: string; /** Metall im Medaillon der Wangen */ sign: keyof typeof SIGNS; /** Mitten der Plätze */ places: readonly number[];
   seats: readonly Seat[]; /** Kerben, Ringe, Brände auf der Platte */ marks?: readonly Mark[]; tone?: number; /** Plätze ohne Tintenfass */ dry?: readonly number[];
+  /** Wie genau die Platte ihren Spuren folgt. Vorgabe 0,4, für Reihen fern jeder Kamera weniger */ care?: number;
 };
 const GROOVE = { z: -0.152, half: 0.009 }, ROUND = 0.01, END = 0.075, BACK = -0.135;
 
@@ -32,7 +34,7 @@ export const tally = ([x, z]: V2, count: number): Mark[] => Array.from({ length:
   return cut(k === 4 ? [[x + g - 0.006, z + 0.03], [x + g + 0.038, z + 0.006]] : [[x + g + k * 0.0105, z], [x + g + k * 0.0105 + 0.0015, z + 0.036]], { wide: 0.0028, deep: 0.002, old: 0.92, blunt: true });
 });
 
-function top(kit: Kit, { length, seed, places, marks = [], tone = 0 }: Desk): BufferGeometry[] {
+function top(kit: Kit, { length, seed, places, marks = [], tone = 0, care = 0.4 }: Desk): BufferGeometry[] {
   const { noise } = kit, random = kit.rng(`pult/${seed}`), id = Math.floor(random() * 900), seam = 0.012 + 0.05 * random(), d = DESK.depth;
   const worn: Mark[] = places.map((x, i) => rest([x + 0.05 * (random() - 0.5), 0.17], [0.15 + 0.05 * random(), 0.055], 0.0016 + 0.0012 * (i % 2)));
   const scars: Mark[] = Array.from({ length: Math.round(length * 9) }, () => {
@@ -56,7 +58,7 @@ function top(kit: Kit, { length, seed, places, marks = [], tone = 0 }: Desk): Bu
   };
   // Zwei Bretter als Höhenfeld, dazwischen eine Fuge. Rinne und Kanten laufen über die ganze Länge und sind deshalb Leisten.
   const board = (from: number, to: number) => {
-    const g = kit.place(sheet(kit, { at: [0, (from + to) / 2], size: [length, to - from], tiles: [Math.round(length / (to - from)), 1], depth: 6, open: 16, care: () => 0.4, spot, uv: (x, z) => (Math.abs(x) > length / 2 - END ? [z + 3, x + id] : [x + id * 0.13, z + (z > seam ? 1.7 : 0)]) }), { at: [0, DESK.top, 0] });
+    const g = kit.place(sheet(kit, { at: [0, (from + to) / 2], size: [length, to - from], tiles: [Math.round(length / (to - from)), 1], depth: 6, open: 16, care: () => care, spot, uv: (x, z) => (Math.abs(x) > length / 2 - END ? [z + 3, x + id] : [x + id * 0.13, z + (z > seam ? 1.7 : 0)]) }), { at: [0, DESK.top, 0] });
     g.userData.painted = true;
     return g;
   };
@@ -86,10 +88,12 @@ function carcass(kit: Kit, { length, seed, tone = 0 }: Desk): BufferGeometry[] {
   return [...out, timber(kit, shelf, tone - 0.3), timber(kit, lip, tone - 0.02)];
 }
 
-/** Gusseiserne Wange: Fuß mit eingerollten Enden, geschwungene Säule, Medaillon mit dem Zeichen eines Metalls */
+/** Gusseiserne Wange: Fuß mit eingerollten Enden, geschwungene Säule, Medaillon mit dem Zeichen eines Metalls.
+ *  Ohne Zeichen steht sie in der Mitte zwischen den Knien: weniger Rundungen, keine Schrauben. */
 function cheek(kit: Kit, x: number, sign: string | undefined): Goods {
-  const flat = (line: readonly V2[], half: number, wide = 0.026, bend = 0.05) => kit.tube(line.map(([z, y]): V3 => [x, y, z]), half, { bend, profile: [[-half, -wide / 2], [half, -wide / 2], [half * 1.25, 0], [half, wide / 2], [-half, wide / 2], [-half * 1.25, 0]], normal: [1, 0, 0] });
-  const curl = (cz: number, cy: number, r: number, from: number, to: number): V2[] => Array.from({ length: 15 }, (_, i) => { const a = ((from + ((to - from) * i) / 14) * Math.PI) / 180, q = r * (1 - i * 0.031); return [cz + Math.cos(a) * q, cy + Math.sin(a) * q]; });
+  const turns = sign ? 14 : 8, bendSegments = sign ? 3 : 2;
+  const flat = (line: readonly V2[], half: number, wide = 0.026, bend = 0.05) => kit.tube(line.map(([z, y]): V3 => [x, y, z]), half, { bend, bendSegments, profile: [[-half, -wide / 2], [half, -wide / 2], [half * 1.25, 0], [half, wide / 2], [-half, wide / 2], [-half * 1.25, 0]], normal: [1, 0, 0] });
+  const curl = (cz: number, cy: number, r: number, from: number, to: number): V2[] => Array.from({ length: turns + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / turns) * Math.PI) / 180, q = r * (1 - (i / turns) * 0.434); return [cz + Math.cos(a) * q, cy + Math.sin(a) * q]; });
   const under = DESK.top - ROUND - DESK.thick, mid: V2 = [0.0, 0.4], r = 0.085;
   const iron = [
     flat([[-0.19, 0.012], [0.19, 0.012]], 0.012, 0.042, 0), flat([[-0.17, under - 0.01], [0.17, under - 0.01]], 0.01, 0.036, 0),
@@ -98,7 +102,7 @@ function cheek(kit: Kit, x: number, sign: string | undefined): Goods {
     flat([[-0.085, 0.245], [0, 0.2], [0.085, 0.245]], 0.008, 0.026, 0.03), flat([[-0.09, 0.56], [0, 0.605], [0.09, 0.56]], 0.008, 0.026, 0.03),
     kit.tube([...curl(mid[0], mid[1], r, 0, 337)].map(([z, y]): V3 => { const l = Math.hypot(z - mid[0], y - mid[1]) / r; return [x, mid[1] + (y - mid[1]) / l, mid[0] + (z - mid[0]) / l]; }).slice(0, -1).concat([[x, mid[1] - 0.03, r * 0.94]]), 0.008, { closed: true, radial: 5, bend: 0 }),
     ...[1, -1].map((k) => flat(curl(k * 0.045, 0.1, 0.055, k > 0 ? -60 : 240, k > 0 ? 210 : -30), 0.006, 0.026, 0)),
-    ...[-0.155, 0.155].map((z) => kit.place(kit.rivets([[0, 0, 0]], { radius: 0.01, style: "hex" }), { at: [x + 0.012 * Math.sign(z), 0.024, z], up: [0, 0, 1], rotate: [-90, 0, 0] })),
+    ...(sign ? [-0.155, 0.155] : []).map((z) => kit.place(kit.rivets([[0, 0, 0]], { radius: 0.01, style: "hex" }), { at: [x + 0.012 * Math.sign(z), 0.024, z], up: [0, 0, 1], rotate: [-90, 0, 0] })),
   ];
   const cross = sign ? SIGNS[sign]!.map((path) => { const g = kit.tube(path.map(([u, v]): V3 => [x, mid[1] + v * 0.135, -u * 0.135 * (x < 0 ? -1 : 1)]), 0.0062, { radial: 5, bend: 0 }); g.userData.painted = true; return kit.paint(g, { wear: 0.55, dirt: 0.35 }); }) : [];
   return { gusseisen: iron.map((g) => cast(g, { wear: 0.6 })), ...(cross.length && { messing: cross }) };
