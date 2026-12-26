@@ -10,6 +10,7 @@ import type { OnPlant } from "./feet.ts";
 import { clampTurn, yawTo } from "./follow.ts";
 import { createGait } from "./gait.ts";
 import type { LagPose } from "./lagPose.ts";
+import type { Rest } from "./restPose.ts";
 import { createRigFigure } from "./rigFigure.ts";
 
 /** Bewegung der Figur in diesem Bild, wie follow.ts sie wirklich ausführt */
@@ -39,6 +40,9 @@ export type FigureModel = {
   reach?(v: Vector3): void;
   /** Nach einem Ortswechsel: Haltung, Füße und Stoff stehen sofort ruhig */
   settle(): void;
+  /** Sitzt ab jetzt auf diesem Sitz, ohne Angabe steht sie (FA-E-51). Danach `settle` */
+  rest?(rest?: Rest): void;
+  /** So viel tiefer als im Stehen ist ihr Kopf (m) */ readonly drop?: number;
   /** Neuer Spielstand, z. B. leuchtet dann der Trank auf (`swell`). `snap`: ohne Übergang */
   sync?(state: WorldState, snap: boolean): void;
   /** Aufrufen, wenn `root` an seinem Platz steht */
@@ -125,7 +129,7 @@ export function createFigure(id: string, built: { asset?: LoadedAsset | undefine
   const root = new Group(), figure = joint(0, 0, legL, legR, chest);
   root.add(figure);
 
-  let activity: ActorActivity = "idle", since = 0, look: Vector3 | undefined, clips: ActorClips = {};
+  let seat: Rest | undefined, drop = 0, activity: ActorActivity = "idle", since = 0, look: Vector3 | undefined, clips: ActorClips = {};
   const gait = createGait(spec.stride);
   const now: Joints = { ...REST };
   const model: FigureModel = {
@@ -134,17 +138,20 @@ export function createFigure(id: string, built: { asset?: LoadedAsset | undefine
     setClips(next) { clips = next; },
     lookAt(v) { look = v?.clone(); },
     settle() { gait.reset(); },
+    get drop() { return drop; },
+    rest(next) { seat = next; drop = next ? hip - next.height - thick : 0; figure.rotation.y = MathUtils.degToRad(next?.turn ?? 0); },
     update(dt, { speed }) {
       if (activity === "walk") gait.advance(speed * dt, (foot) => model.onStep?.(foot)); else gait.reset();
       const headYaw = look ? clampTurn(yawTo(...flat(root.getWorldDirection(new Vector3()))), yawTo(...flat(look.clone().sub(root.getWorldPosition(new Vector3())))), MAX_HEAD) : 0;
       since += dt;
       const target = poseOf((activity === "idle" ? clips.idle : activity === "talk" ? clips.talk : undefined) ?? activity, since, gait.phase), k = 1 - Math.exp((-3 * dt) / BLEND_SEC);
       for (const j of JOINTS) now[j] += (target[j] - now[j]) * k;
-      legL.rotation.x = now.legL; legR.rotation.x = now.legR;
+      const bent = seat ? -Math.PI / 2 : 0;
+      legL.rotation.x = now.legL + bent; legR.rotation.x = now.legR + bent;
       armL.rotation.set(now.armLx, 0, now.armLz); armR.rotation.set(now.armRx, 0, now.armRz);
       chest.rotation.set(now.lean, now.twist, 0);
       head.rotation.set(now.nod, MathUtils.lerp(head.rotation.y, headYaw - now.twist, 1 - Math.exp(-6 * dt)), 0);
-      figure.position.y = now.lift;
+      figure.position.y = now.lift - drop;
     },
   };
   return model;

@@ -35,6 +35,14 @@ test("FA-E-32: ein gutes Asset ist fehlerfrei, Maße und Dreiecke stimmen mit de
   assert.equal(errorsOf(await raw(bare()), { triangles: 500, size: [1, 1, 1] }), "");
 });
 
+test("FA-E-55: Fassungen je Farbwelt heißen in jedem Teil gleich, doppelt sind sie nur im selben Teil", async () => {
+  const named = (name: string, ...children: Object3D[]) => { const g = new Group(); g.name = name; return g.add(...children); };
+  const window = (...parts: Object3D[]) => raw(named("fenster", bare(), ...parts)), size = { triangles: 500, size: [1, 1, 1] as [number, number, number] }, both = () => [named("palette:rot"), named("palette:silber")];
+  assert.equal(errorsOf(await window(named("part:tag", ...both()), named("part:abend", ...both())), size), "");
+  assert.equal(errorsOf(await window(named("part:tag", named("palette:rot"), named("palette:rot"))), size), "Knotenname doppelt: palette:rot (asset.node-duplicate)");
+  assert.equal(errorsOf(await window(named("palette:Rot")), size), "Knotenname nicht nach Vertrag: palette:Rot (asset.node-name)");
+});
+
 test("FA-E-32: Budget und Maße", async () => {
   const { glb } = await build(plate);
   const heavy = checkGlb(glb, { ...budget, triangles: 10 });

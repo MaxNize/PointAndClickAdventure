@@ -41,6 +41,8 @@ const characterPlacement = z.strictObject({
   x: z.number(),
   y: z.number(),
   facing,
+  /** Ruheplatz (FA-E-51): Hier sitzt sie, `x`/`y` ist die Mitte der Sitzfläche. Seine Maße stehen in `world3d` unter `rests`. */
+  rest: id.optional(),
   walkTo: position,
   visibleIf: condition.optional(),
   verbs,

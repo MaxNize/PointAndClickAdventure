@@ -341,7 +341,7 @@
     },
     "engine3d/src/app/lightShafts.ts": {
       "complexity": {
-        "Arrow function": [19]
+        "Arrow function": [17]
       }
     },
     "engine3d/src/app/options.ts": {
@@ -667,7 +667,7 @@
       }
     },
     "engine3d/src/world/actors.ts": {
-      "max-lines": 219
+      "max-lines": 217
     },
     "engine3d/src/world/annexIssues.ts": {
       "complexity": {
@@ -678,7 +678,7 @@
       "complexity": {
         "Function 'createCharacterRig'": [12],
         "Method 'play'": [22],
-        "Method 'update'": [37]
+        "Method 'update'": [35]
       }
     },
     "engine3d/src/world/doorChecks.ts": {
@@ -751,7 +751,7 @@
       "max-lines": 220
     },
     "engine3d/src/world/schema.ts": {
-      "max-lines": 286
+      "max-lines": 241
     },
     "engine3d/src/world/testMeshes.ts": {
       "complexity": {
@@ -778,7 +778,7 @@
     "engine3d/tools/check/glb.mjs": {
       "complexity": {
         "Function 'checkGlb'": [36],
-        "Arrow function": [37, 29]
+        "Arrow function": [37, 27]
       }
     },
     "engine3d/tools/check/run.mjs": {

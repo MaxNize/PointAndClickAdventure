@@ -42,3 +42,17 @@ test("FA-E-35: Liegt die Ruheform in einem Körper, liegt die Kette nach einem S
   const start = s.points();
   for (let f = 0; f < 60; f++) { s.step(); s.points().forEach((p, i) => assert.ok(p.distanceTo(start[i]) < 0.015, `Punkt ${i} bewegt sich ${(p.distanceTo(start[i]) * 100).toFixed(1)} cm`)); }
 });
+
+test("FA-E-51: Auf einer Stufe liegt der Stoff auf der Stufe, nicht auf dem Boden des Raums", () => {
+  const lowest = (step: number) => {
+    const root = new Object3D(), bones = Array.from({ length: 4 }, () => new Object3D());
+    root.position.y = step; bones[0]!.position.y = 0.3; root.add(bones[0]!); bones.slice(1).forEach((b, k) => { b.position.y = -0.2; bones[k]!.add(b); });
+    root.updateMatrixWorld(true);
+    const springs = createSprings([{ name: "schoss", bones, tip: new Vector3(0, -0.2, 0), options: HAIR, index: 0 }], [], root);
+    for (let f = 0; f < 120; f++) { root.updateMatrixWorld(true); springs.update(DT); }
+    root.updateMatrixWorld(true);
+    return Math.min(...bones.map((b) => b.getWorldPosition(new Vector3()).y)) - step;
+  };
+  const [flat, row3] = [lowest(0), lowest(0.4)];
+  assert.ok(Math.abs(row3 - flat) < 1e-6, `auf der Stufe hängt er bis ${row3.toFixed(3)} m, am Boden bis ${flat.toFixed(3)} m`);
+});

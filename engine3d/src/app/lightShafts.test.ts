@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Group } from "three/webgpu";
 import { mainLight } from "../features/light/index.ts";
+import { createPaletteSwitch, withPalette } from "../features/light/palette.ts";
+import { litRooms, setLitRooms } from "../features/light/rooms.ts";
 import { createControls } from "../render/controls.ts";
 import type { ShaftSource } from "../render/shafts.ts";
 import type { Stage } from "../world/stage.ts";
+import { composePalettes, PALETTE_FILE } from "../world/palettes.ts";
 import { worlds } from "../world/testWorld.ts";
 import { createLightShafts, dustBox } from "./lightShafts.ts";
 
@@ -67,4 +70,18 @@ test("FA-E-38: Auf der Bühne gehört die Bahn dem Saallicht, im Stück dem Verf
   assert.ok(hall.godrayStrength.value > 0 && play.godrayStrength.value > 0);
   assert.equal(between.godrayStrength.value, 0);
   assert.notDeepEqual(hall.godrayColor.value.toArray(), play.godrayColor.value.toArray(), "jede Lampe hat ihre Farbe");
+});
+
+test("FA-E-55: Der Dunst folgt der Farbwelt, ohne dass jemand den Raum wechselt", (t) => {
+  const before = litRooms(), rooms = before.map((r) => withPalette(r, "a")), state = { flags: new Set<string>(), inventory: new Map<string, number>() };
+  setLitRooms(rooms); t.after(() => setLitRooms(before));
+  const plain = (dunst: [string, number]) => ({ sonne: ["#ffffff", 1], himmel: ["#ffffff", 1], nacht: ["#ffffff", 1], schatten: ["#ffffff", 1], dunst, lampe: 1, glas: 1 });
+  const palette = createPaletteSwitch(composePalettes({ [PALETTE_FILE]: { schemaVersion: 1, palettes: { a: plain(["#ffffff", 1]), b: plain(["#ffffff", 0.5]) }, rules: [{ palette: "a" }, { palette: "b", when: { flag: "spaeter" } }] } }), rooms, () => state);
+  palette.update();
+  const controls = createControls(), update = createLightShafts({ active: room("werkstatt") } as unknown as Stage, { controls, setShafts() {} });
+  update(0);
+  const now = controls.godrayColor.value.toArray();
+  state.flags.add("spaeter"); palette.update(); update(0.1);
+  assert.ok(Math.max(...now) > 0);
+  assert.deepEqual(controls.godrayColor.value.toArray(), now.map((v) => v * 0.5));
 });

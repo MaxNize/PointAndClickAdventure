@@ -4,7 +4,7 @@
 import { NO_INSTANCES, readFacets } from "../../src/materials/facets.ts";
 import { MATERIAL_NAMES, MATERIAL_PREFIX, SHARD } from "../../src/materials/names.ts";
 
-const PREFIXES = ["part", "hotspot", "pivot", "emit", "light", "anchor"];
+const PREFIXES = ["part", "hotspot", "pivot", "emit", "light", "anchor", "palette"];
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ARRAYS = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
@@ -28,6 +28,14 @@ const compose = ({ translation: t = [0, 0, 0], rotation: [x, y, z, w] = [0, 0, 0
   2 * (x * z + y * w) * s[2], 2 * (y * z - x * w) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0, t[0], t[1], t[2], 1];
 const times = (a, b) => Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3].reduce((sum, k) => sum + a[k * 4 + (i % 4)] * b[(i >> 2) * 4 + k], 0));
 const apply = (m, x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
+
+/** `owner`: Teil über dem Knoten. Eine Fassung je Farbwelt (`palette:`) gibt es je Teil, jeden anderen Namen je Asset nur einmal. */
+function checkName(name, owner, names, say) {
+  const at = name.indexOf(":"), own = name.startsWith("palette:") ? `${owner} › ${name}` : name;
+  if (names.has(own)) say("asset.node-duplicate", `Knotenname doppelt: ${name}`);
+  names.add(own);
+  if (at >= 0 && (!PREFIXES.includes(name.slice(0, at)) || !NAME.test(name.slice(at + 1)))) say("asset.node-name", `Knotenname nicht nach Vertrag: ${name}`);
+}
 
 /** `budget` wie in `AssetDef`. */
 export function checkGlb(bytes, budget) {
@@ -96,14 +104,10 @@ export function checkGlb(bytes, budget) {
     return (i, x, y, z) => { const sum = [0, 0, 0]; for (let k = 0; k < 4; k++) { const w = weight[i * 4 + k]; if (w) apply(joints[index[i * 4 + k]], x, y, z).forEach((v, c) => { sum[c] += v * w; }); } return sum; };
   };
 
-  const visit = (index, parent) => {
-    const node = json.nodes[index], matrix = times(parent, compose(node)), name = node.name ?? "", label = name || `Knoten ${index}`, at = name.indexOf(":");
+  const visit = (index, parent, owner = "") => {
+    const node = json.nodes[index], matrix = times(parent, compose(node)), name = node.name ?? "", label = name || `Knoten ${index}`;
     if (!matrix.every(Number.isFinite)) say("asset.mesh-broken", `${label}: NaN in der Lage`);
-    if (name) {
-      if (names.has(name)) say("asset.node-duplicate", `Knotenname doppelt: ${name}`);
-      names.add(name);
-      if (at >= 0 && (!PREFIXES.includes(name.slice(0, at)) || !NAME.test(name.slice(at + 1)))) say("asset.node-name", `Knotenname nicht nach Vertrag: ${name}`);
-    }
+    if (name) checkName(name, owner, names, say);
     if (node.camera !== undefined) say("asset.camera", "Kamera in der GLB");
     const hotspot = name.startsWith("hotspot:"), instancing = node.extensions?.EXT_mesh_gpu_instancing?.attributes;
     if (hotspot && node.mesh === undefined) say("asset.hotspot-empty", `${name}: Klickkörper ohne Form`);
@@ -121,7 +125,7 @@ export function checkGlb(bytes, budget) {
       const bend = node.skin === undefined ? null : skinned(node.skin, primitive, label);
       for (const m of places) for (let i = 0; i < position.count; i++) (bend ? bend(i, position.data[i * 3], position.data[i * 3 + 1], position.data[i * 3 + 2]) : apply(m, position.data[i * 3], position.data[i * 3 + 1], position.data[i * 3 + 2])).forEach((v, k) => { min[k] = Math.min(min[k], v); max[k] = Math.max(max[k], v); });
     }
-    for (const child of node.children ?? []) visit(child, matrix);
+    for (const child of node.children ?? []) visit(child, matrix, /^(part|pivot):/.test(name) ? name : owner);
   };
   for (const root of json.scenes?.[json.scene ?? 0]?.nodes ?? []) visit(root, compose({}));
 

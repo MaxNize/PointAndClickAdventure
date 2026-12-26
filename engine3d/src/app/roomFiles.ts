@@ -8,12 +8,13 @@ import { loadGlb, type LoadedAsset } from "../world/assets.ts";
 import { createAssetStore, type AssetStore } from "../world/assetStore.ts";
 import { createFetchFile } from "../world/fetchFile.ts";
 import { chooseModels, type Models } from "./modelFiles.ts";
+import type { Palettes } from "../world/palettes.ts";
 import { ownLights, prepareLight } from "./roomLight.ts";
 import { assetsOf, gapsOf, type Rooms3D } from "./roomWork.ts";
 
 /** Unter diesem Namen hält das Lager die Spielfiguren. Sie gehen nie. */
 const PLAYERS = "spielfiguren";
-type Deps = Rooms3D & { built: readonly string[]; /** je Raum mit Lichtdatei die veralteten Assets */ lights: Readonly<Record<string, readonly string[]>>; lit: readonly RoomLight[]; /** Fassung der Figuren, steht mit dem Start fest */ models: Models };
+type Deps = Rooms3D & { built: readonly string[]; /** je Raum mit Lichtdatei die veralteten Assets */ lights: Readonly<Record<string, readonly string[]>>; lit: readonly RoomLight[]; /** Farbwelten des Spiels */ palettes?: Palettes; /** Fassung der Figuren, steht mit dem Start fest */ models: Models };
 export type RoomFiles3D = {
   store: AssetStore;
   hasLight(room: string): boolean;
@@ -27,7 +28,7 @@ export type RoomFiles3D = {
   calmly(turn: () => Promise<void>): void;
 };
 
-export function createRoomFiles({ content, worlds, built, lights, lit, models }: Deps): RoomFiles3D {
+export function createRoomFiles({ content, worlds, built, lights, lit, palettes, models }: Deps): RoomFiles3D {
   const get = createFetchFile(), open = createLightReader(), own = ownLights(lights, lit), never = new AbortController().signal, lost: RoomFiles3D["lost"] = new Map();
   let turn: (() => Promise<void>) | undefined, onLoaded = () => {};
   const store = createAssetStore(built, chooseModels(models, built, async (url) => { const asset = await loadGlb(url, { get, ...(turn && { turn }) }); onLoaded(); return asset; }));
@@ -39,7 +40,7 @@ export function createRoomFiles({ content, worlds, built, lights, lit, models }:
       const wanted = assetsOf(room, { content, worlds }).filter((id) => built.includes(id)), total = new Set([...players.filter((id) => built.includes(id)), ...wanted]).size, baked = new Map<string, LoadedLight>();
       let loaded = 0;
       onLoaded = () => onFile(++loaded / total);
-      await prepareLight(lit, {});
+      await prepareLight(lit, {}, palettes);
       const [figures, assets, file] = await Promise.all([store.want(PLAYERS, players, never), store.want(room, wanted, never), room in own ? light(room) : undefined]);
       onLoaded = () => {};
       if (file) baked.set(room, file);

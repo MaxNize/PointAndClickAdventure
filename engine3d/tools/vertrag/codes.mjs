@@ -1,4 +1,4 @@
-// Sucht alle Fehlercodes `<bereich>.<grund>` im Quelltext. Der Test vergleicht sie mit docs/vertrag/fehlercodes.md und fehlercodes-betrieb.md.
+// Sucht alle Fehlercodes `<bereich>.<grund>` im Quelltext. Der Test vergleicht sie mit docs/vertrag/fehlercodes.md, fehlercodes-licht.md und fehlercodes-betrieb.md.
 import fs from "node:fs";
 import path from "node:path";
 
