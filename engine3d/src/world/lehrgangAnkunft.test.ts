@@ -85,11 +85,11 @@ test("FA-E-41: In Szene 10 steht die Tür zur Bibliothek nicht im Bild, Guttas T
   }
 });
 
-test("FA-E-40: Jede Tür des Lehrgangs hat ihre Öffnung in der Wand. Zwei Türen in einer Kante bekämen nur eine, die andere flimmerte mit der Wand", (t) => {
+test("FA-E-40: Jede Tür des Lehrgangs hat ihre Öffnung in der Wand, sonst flimmerte sie mit ihr. Das gilt auch für zwei Türen in einer Kante", (t) => {
   noCanvas(t);
   const room = loadGame(GAMES.kapitel1!).worlds.get(ROOM)!;
-  const closed = (own: Room3D) => {
-    const shell = buildGreyOutline(own), across = new Vector3(), from = new Vector3();
+  const closed = (own: Room3D, walls = own) => {
+    const shell = buildGreyOutline(walls), across = new Vector3(), from = new Vector3();
     shell.updateMatrixWorld(true);
     return Object.values(own.doors).map(({ asset }) => own.assets.find(({ id }) => id === asset)!).filter(({ at = [0, 0], rotationY = 0 }) => {
       across.set(0, 0, -1).applyAxisAngle(new Vector3(0, 1, 0), MathUtils.degToRad(rotationY));
@@ -98,7 +98,8 @@ test("FA-E-40: Jede Tür des Lehrgangs hat ihre Öffnung in der Wand. Zwei Türe
     }).map(({ id }) => id);
   };
   assert.deepEqual(closed(room), []);
-  assert.deepEqual(closed({ ...room, frame: { ...room.frame, outline: room.frame.outline!.filter(([x]) => x !== 1200) } }), ["tuer-bibliothek"], "Gegenprobe: eine Kante für beide");
+  assert.deepEqual(closed({ ...room, frame: { ...room.frame, outline: room.frame.outline!.filter(([x]) => x !== 1200) } }), [], "eine Kante für beide");
+  assert.equal(closed(room, { ...room, doors: {} }).length, Object.keys(room.doors).length, "Gegenprobe: Wände ohne Öffnungen");
 });
 
 test("FA-E-37: Nach dem Streit spricht Vita mit Venia dort, wo beide stehen, sonst bliebe das Gespräch in der Totalen", (t) => {
