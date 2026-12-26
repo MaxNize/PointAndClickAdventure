@@ -5,7 +5,7 @@ Ein Raum hat zwei Seiten:
 - `content3d/rooms/<raum>/room.json` gehört dem Spielkern: Hotspots, begehbare Fläche, Ausgänge, Zustände.
 - `world3d/<raum>/*.json` ist die 3D-Seite: welche Assets stehen wo, was bewegt sich, was leuchtet.
 
-Die 3D-Seite ist die Vereinigung aller Dateien im Ordner. `base.json` ist Pflicht. Alles Weitere darfst du nach Themen aufteilen: `presse.json`, `lights.json`, `cameras.json`. Neue Dateien findet das Spiel von selbst. Alle Einzelheiten: [Inhalt und Räume](../inhalt-und-raeume.md).
+Die 3D-Seite ist die Vereinigung aller Dateien im Ordner. `base.json` ist Pflicht. Alles Weitere darfst du nach Themen aufteilen: `presse.json`, `lights.json`, `cameras.json`. Neue Dateien findet das Spiel von selbst. Alle Einzelheiten: [Inhalt und Räume](../inhalt-und-raeume.md). Benutzt ein späteres Kapitel den Raum mit, ergänzt es ihn als [Schicht](schicht.md).
 
 ## Dateien
 

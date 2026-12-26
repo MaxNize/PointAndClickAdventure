@@ -15,6 +15,7 @@ import { checkEffects, unchanged } from "../../../src/world/effectChecks.ts";
 import { checkWalkers } from "../../../src/world/walkerChecks.ts";
 import { composeEffects } from "../../../src/world/effects.ts";
 import { formatIssue, suggest } from "../../../src/world/issues.ts";
+import { builtExtras } from "../../../src/world/layerWorld.ts";
 import { loadGame } from "../../../src/world/loadGame.ts";
 import { checkPassages } from "../../../src/world/passageChecks.ts";
 import { checkRoom } from "../../../src/world/roomChecks.ts";
@@ -42,9 +43,9 @@ const hasSource = (root) => (id) => [root, ROOT].some((dir) => fs.existsSync(pat
 
 /** Alle Funde zu einem Spiel */
 function checkGame(root, game, reports) {
-  const { content, world, rooms, issues } = loadGame(game, root);
+  const { content, world, rooms, own, issues } = loadGame(game, root);
   const { effects, issues: effectIssues } = composeEffects(world.files);
-  const all = [...world.issues, ...issues, ...effectIssues];
+  const all = [...world.issues, ...issues, ...effectIssues, ...builtExtras(world.extras, reports.nodes)];
   for (const [id, { def }] of content.rooms) {
     const composed = rooms.get(id);
     if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkFloor(composed, reports.materials), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes));
@@ -56,16 +57,16 @@ function checkGame(root, game, reports) {
   all.push(...checkScenes(rooms, content, { ...reports, blocks: BLOCKS.get(game.id) }), ...checkPassages(worlds, content), ...checkDoors(worlds, new Map([...content.rooms].map(([id, r]) => [id, r.def])), reports.nodes));
   for (const [id, composed] of rooms) if (isLit(world.files, id, composed.room)) all.push(...lightIssues(id, composed), ...standIssues(id, composed, content.rooms.get(id)?.def ?? {}));
   const of = (level) => all.filter((i) => i.level === level).map((i) => prefix(game) + formatIssue(i));
-  return { id: game.id, rooms, errors: of("error"), warnings: of("open"), info: `${prefix(game)}${rooms.size} Räume, ${Object.keys(world.files).length} Dateien` };
+  return { id: game.id, rooms: [...rooms].filter(([id]) => own.has(id)), errors: of("error"), warnings: of("open"), info: `${prefix(game)}${rooms.size} Räume, ${Object.keys(world.files).length} Dateien` };
 }
 
 export default {
   name: "room3d", order: 40,
   run({ root }) {
     const reports = readAssetNodes(root), games = gameDirs(root).map((game) => checkGame(root, game, reports));
-    const same = games.flatMap(({ rooms }) => [...rooms.values()]).flatMap(({ room }) => unchanged(room, reports.materials));
+    const same = games.flatMap(({ rooms }) => rooms).flatMap(([, { room }]) => unchanged(room, reports.materials));
     return {
-      errors: [...reports.issues.map(formatIssue), ...roomClashes(games.map((g) => [g.id, g.rooms.keys()])), ...games.flatMap((g) => g.errors)],
+      errors: [...reports.issues.map(formatIssue), ...roomClashes(games.map((g) => [g.id, g.rooms.map(([id]) => id)])), ...games.flatMap((g) => g.errors)],
       warnings: games.flatMap((g) => g.warnings),
       info: [`${games.map((g) => g.info).join(", ")}, ${reports.nodes.size} Asset-Berichte`, ...same].join(", "),
     };

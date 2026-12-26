@@ -190,7 +190,7 @@ Alles zusammen, auch Typen und Lint, prüft `make ci` im Wurzelordner. Das sieht
 
 ## 11. Im Hauptspiel
 
-Dort brauchst du eine Story, sonst entsteht kein Code ([Regeln](../../../AGENTS.md)). Die Dateien liegen unter `hauptspiel/content/` und `hauptspiel/world3d/`, Schritt 1 entfällt.
+Dort brauchst du eine Story, sonst entsteht kein Code ([Regeln](../../../AGENTS.md)). Die Dateien liegen unter `hauptspiel/content/` und `hauptspiel/world3d/`, Schritt 1 entfällt. Soll ein späteres Kapitel einen fertigen Raum mitbenutzen, bau ihn nicht nach, sondern ergänze ihn als [Schicht](../vertrag/schicht.md).
 
 - Der **Nachbarraum** bekommt dieselbe Tür in `base.json`, einen Hotspot mit Ausgang, einen `spawn` und in seiner Hülle eine Öffnung. Danach sein Licht neu backen.
 - `hauptspiel/content/walkthrough.json` führt durch den neuen Raum. Ins Git gehören Quellen und `assets-out/licht/<raum>.*`, nie die GLB.

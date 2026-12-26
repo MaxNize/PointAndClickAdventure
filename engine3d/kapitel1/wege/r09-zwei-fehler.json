@@ -4,6 +4,7 @@
     "room": "lehrsaal",
     "player": { "x": 1760, "y": 430, "facing": "right" },
     "flags": [
+      "kapitel1.begonnen",
       "audacia.vorgestellt",
       "fides.vorgestellt",
       "iuvare.vorgestellt",

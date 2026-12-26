@@ -11,7 +11,7 @@ const ROOM = "lehrgang", { hotspots = {}, spawns, parts = {} } = roomOf(ROOM);
 /** Was im Fenster steht. Kommt eine Woche dazu, gehört sie hierher und in `parts` des Raums. */
 const SEASONS: Record<string, string> = {
   "zeit.s1w1": "herbst", "zeit.s1w1-techniken": "herbst", "zeit.s1w2": "herbst", "zeit.s1w4": "herbst", "zeit.s1w6": "herbst",
-  "zeit.s1w19": "schnee", "zeit.s1w20": "schnee", "zeit.s2w1": "fruehling", "zeit.s2w14": "sommernacht",
+  "zeit.s1w19": "schnee", "zeit.s1w20": "schnee", "zeit.s1w20-morgen": "schnee", "zeit.s2w1": "fruehling", "zeit.s2w14": "sommernacht",
 };
 /** Alle Wochen, die der Inhalt irgendwo setzt */
 const WEEKS = [...new Set(Object.values(files as Record<string, unknown>).flatMap((f) => [...JSON.stringify(f).matchAll(/setFlag\W+flag\W+(zeit\.[\w-]+)/g)].map((m) => m[1]!)))].sort();
@@ -50,6 +50,19 @@ test("FA-E-41: Das Fenster am Ende des Lehrgangs zeigt nach jedem Zeitsprung gen
   assert.ok(Math.abs(pane.x) < 0.98, `Fensterkante bei ${pane.x.toFixed(2)}`);
   const colors = worlds.get(ROOM)!.assets.find((a) => a.id === "fensterlicht")!.grey!.map((g) => `${g.part} ${g.color}`);
   assert.equal(new Set(colors).size, 4);
+});
+
+test("FA-E-41: Belaubt ist der Baum im Fenster nur im Herbst, am letzten Abend liegt Schnee vor dunklem Himmel", () => {
+  const grey = worlds.get(ROOM)!.assets.filter((a) => ["lehrgang-fenster", "fensterlicht"].includes(a.id)).flatMap((a) => a.grey!.map((g) => ({ ...g, asset: a.id })));
+  const shown = (flags: string[]) => grey.filter((g) => g.part && isVisible(parts[g.part]!.visibleIf, { flags: new Set(flags), inventory: new Map() }));
+  const DUSK = ["zeit.s1w2", "k1.r03.vorbei"], LAST = ["zeit.s1w20", "k1.r03.vorbei"], names = (flags: string[]) => [...new Set(shown(flags).map((g) => g.part))].sort();
+  assert.deepEqual([names(DUSK), names(LAST), names(["zeit.s1w20-morgen", "k1.r03.vorbei"])], [["fenster-abend", "herbst-abend", "jahr-herbst"], ["fenster-abend", "jahr-schnee"], ["jahr-schnee", "schnee-tag"]]);
+  // Sonst flimmern zwei Böden übereinander, oder abends fällt Tageslicht auf die Fliesen.
+  for (const week of WEEKS) for (const flags of [[week], [week, "k1.r03.vorbei"]]) {
+    const all = shown(flags), places = all.map((g) => JSON.stringify([g.asset, g.box, g.at]));
+    assert.equal(new Set(places).size, places.length, `${flags.join()}: zwei Teile an derselben Stelle`);
+    assert.ok(!all.some((g) => g.part === "fenster-abend") || !all.some((g) => g.asset === "fensterlicht"), `${flags.join()}: abends Licht von draußen`);
+  }
 });
 
 test("FA-E-40: Die Treppe führt nur dorthin, wo gerade etwas ansteht, und wer herunterkommt, steht davor", (t) => {

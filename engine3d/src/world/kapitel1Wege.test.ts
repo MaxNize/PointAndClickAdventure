@@ -28,6 +28,50 @@ test("FA-E-50: Auf jedem Weg gilt nach jedem Schritt höchstens eine Zeit", () =
   assert.deepEqual(out, []);
 });
 
+test("FA-E-52: Ein Weg, der mitten im Kapitel beginnt, nennt das Flag der Schicht", () => {
+  // Ohne es gälten in den Räumen des Prologs dessen Einträge.
+  const without = ({ way }: (typeof WAYS)[number]) => way.from && !way.from.flags?.includes(game.layer!.since);
+  assert.deepEqual(WAYS.filter(without).map(({ name }) => name), []);
+  assert.ok(WAYS.some(({ way }) => way.from), "sonst prüft die Zeile darüber nichts");
+});
+
+type Hour = "Tag" | "Abend";
+/**
+ * Stunde je Zeit. Die Woche nennt `zeit.*`, die Stunde `tag.abend`, daran hängt das Licht in Zimmer und Korridor. Neue Zeit: hier
+ * eintragen. `undefined`: Sie wechselt gerade, dann gilt beides.
+ */
+const HOURS: Record<string, (has: (flag: string) => boolean) => Hour | undefined> = {
+  "zeit.s1w1": () => "Tag",
+  "zeit.s1w1-techniken": () => "Tag",
+  // Abends zeigt Honor sein Blei, am nächsten Tag kommt das Projekt. Es ist wieder Abend, wenn der Leuchtstein in der Vitrine steht.
+  "zeit.s1w2": (has) => {
+    if (has("k1.r03.vorbei")) return has("k1.w2.vitrine") ? "Abend" : undefined;
+    return !has("k1.w2.begonnen") || has("k1.w2.freunde") ? "Tag" : has("k1.r02.vorbei") ? undefined : "Abend";
+  },
+  "zeit.s1w4": () => "Tag",
+  "zeit.s1w6": () => "Tag",
+  "zeit.s1w19": () => "Tag",
+  "zeit.s1w20": () => "Abend",
+  "zeit.s1w20-morgen": () => "Tag",
+  "zeit.s2w1": () => "Tag",
+};
+
+test("FA-E-54: `tag.abend` passt nach jedem Zeitsprung, die Lampe im Zimmer ist nur abends gelöscht", () => {
+  const out = new Set<string>(), seen = new Set<string>();
+  for (const { name, way } of WAYS) playWay(game, way, ({ flags }) => {
+    const time = flags.find((f) => f.startsWith("zeit.")), now: Hour = flags.includes("tag.abend") ? "Abend" : "Tag", hour = time && HOURS[time];
+    if (time === undefined) return;
+    if (!hour) { out.add(`${time} fehlt in HOURS`); return; }
+    const right = hour((f) => flags.includes(f));
+    seen.add(`${time} ${right ?? "wechselt"}`);
+    if (right !== undefined && right !== now) out.add(`${name}, ${time}: ${now} statt ${right}`);
+    if (now === "Tag" && flags.includes("zimmer.lampe-aus")) out.add(`${name}, ${time}: zimmer.lampe-aus am Tag`);
+  });
+  assert.deepEqual([...out], []);
+  assert.deepEqual(Object.keys(HOURS).filter((time) => ![...seen].some((s) => s.startsWith(`${time} `))), [], "jede Zeit kommt auf einem Weg vor");
+  assert.ok(seen.has("zeit.s1w2 Abend"), "ein Abend ist dabei, sonst prüft das nur den Tag");
+});
+
 test("FA-E-50: Ein Weg mit unbekanntem Flag in `expect` fällt auf", () => {
   assert.deepEqual(WAYS.flatMap(({ name, way }) => unknownNames(game, way).map((u) => `${name}: ${u}`)), []);
   assert.deepEqual(unknownNames(game, { from: { flags: ["a.b"] }, expect: { flags: ["vorlesung.vorbei", "c.d"], items: ["e"], without: ["lehrgang.betreten", "f"] } }), [

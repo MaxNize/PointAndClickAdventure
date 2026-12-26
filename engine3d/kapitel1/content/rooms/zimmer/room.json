@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "id": "zimmer",
+  "hotspots": {
+    "hotspot-tuer-korridor": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [{ "type": "say", "text": "Für heute bleibe ich hier." }],
+            "else": [{ "type": "say", "text": "Draußen wischt schon wieder jemand." }]
+          }
+        ]
+      },
+      "exit": {
+        "if": { "not": { "flag": "tag.abend" } },
+        "else": [{ "type": "say", "text": "Für heute bleibe ich hier." }]
+      }
+    },
+    "hotspot-schublade": {
+      "visibleIf": { "flag": "kapitel1.begonnen" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Mutters Box. Die Schublade klemmt ein bisschen. Mir ist das recht." }],
+        "open": [{ "type": "say", "text": "Noch nicht. Ich hab’s versprochen." }]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 772,
+      "y": 220,
+      "facing": "front",
+      "walkTo": { "x": 620, "y": 350 },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s1w20" },
+            "then": [
+              { "type": "say", "text": "Ihr Koffer ist seit gestern gepackt. Sie packt ihn trotzdem noch einmal." }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s2w1" },
+                "then": [{ "type": "say", "text": "Regina. Sie hat gewartet, bis ich zuerst hereinkomme." }],
+                "else": [{ "type": "say", "text": "Regina. Sie hat zwei Decken. Und die Socken noch an." }]
+              }
+            ]
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "tag.abend" }] },
+            "then": [
+              { "type": "startDialog", "dialog": "regina-gebet" },
+              { "type": "startCutscene", "cutscene": "abend-woche2" },
+              { "type": "changeRoom", "room": "lehrgang", "spawn": "von-treppe" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s1w20" },
+                "then": [
+                  { "type": "startDialog", "dialog": "letzter-abend" },
+                  { "type": "startCutscene", "cutscene": "letzter-abend-ende" },
+                  { "type": "clearFlag", "flag": "zeit.s1w20" },
+                  { "type": "clearFlag", "flag": "tag.abend" },
+                  { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+                  { "type": "changeRoom", "room": "tore", "spawn": "von-zimmer" }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "all": [{ "flag": "zeit.s2w1" }, { "not": { "flag": "k1.s2.ferien" } }] },
+                    "then": [
+                      { "type": "startDialog", "dialog": "regina-ferien" },
+                      { "type": "setFlag", "flag": "k1.s2.ferien" }
+                    ],
+                    "else": [
+                      {
+                        "type": "say",
+                        "text": "Geh ruhig vor. Ich finde meinen zweiten Handschuh nicht.",
+                        "speaker": "regina-aurum-zimmerpartnerin"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 960,
+      "y": 240,
+      "facing": "left",
+      "walkTo": { "x": 840, "y": 360 },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w20" }, { "not": { "flag": "k1.w20.honor-weg" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Honor. Er sitzt nicht. Er sagt, im Stehen merkt er sich mehr." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Frag erst Regina. Sie wartet schon länger, das wäre sonst ungerecht.",
+            "speaker": "honor-plumbum-mitschueler"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -10,6 +10,7 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 |---|---|
 | als Creative einen Raum oder Gegenstand vorbereiten | [Einstieg für Creative](#einstieg-für-creative) |
 | einen Raum anlegen | [raum.md](raum.md), dann [licht.md](licht.md) und [kamera.md](kamera.md) |
+| Räume eines früheren Kapitels in einem späteren benutzen | [schicht.md](schicht.md) |
 | Räume ohne Tür verbinden oder nach draußen legen | [wechsel.md](wechsel.md) |
 | ein Möbel, eine Maschine oder eine Wand bauen | [asset.md](asset.md), [material.md](material.md) |
 | Deko mehrmals verwenden | [requisite.md](requisite.md) |
@@ -65,12 +66,13 @@ assets-out/licht/<raum>.*      erzeugt, aber eingecheckt: gebackenes Licht
 
 ### Ein Ordner je Spiel
 
-Jedes Spiel hat eigene Räume, Dialoge und Rätsel. `npm run spiel -- hauptspiel` startet das Hauptspiel, `npm run dev` die Demo. Geladen wird immer nur ein Spiel.
+Jedes Spiel hat eigene Räume, Dialoge und Rätsel. `npm run spiel -- hauptspiel` startet das Hauptspiel, `npm run dev` die Demo. Geladen wird immer nur ein Spiel. Ausnahme ist `kapitel1`: Es liegt als [Schicht](schicht.md) über dem Hauptspiel und lädt dessen Räume mit.
 
 | Spiel | Inhalt für den Spielkern | 3D-Daten der Räume |
 |---|---|---|
 | `demo` | `content3d/` | `world3d/` |
 | `hauptspiel` | `hauptspiel/content/` | `hauptspiel/world3d/` |
+| `kapitel1`, vorläufig | `kapitel1/content/`, dazu `kapitel1/schicht.json` | `kapitel1/world3d/` |
 
 - Die Dateien sehen in jedem Spiel gleich aus. Wo dieser Vertrag `content3d/` und `world3d/` schreibt, setzt du die Ordner deines Spiels ein. Im Hauptspiel stehen bisher vier Räume des Prologs: `vorplatz`, `zimmer`, `korridor` und `pruefungssaal`. Der Ordner zieht später nach `content/` um.
 - **SVG-Dateien sind freiwillig.** Fehlt eine, setzt die 3D-Engine beim Laden einen leeren Ersatz ein. Liegt eine da, prüft der Spielkern sie wie immer.

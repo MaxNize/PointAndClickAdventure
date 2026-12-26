@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "korridor",
+  "spawns": { "von-treppe": { "x": 1400, "y": 500, "facing": "right" } },
+  "parts": { "treppe": { "visibleIf": { "flag": "kapitel1.begonnen" } } },
+  "hotspots": {
+    "hotspot-tuer-zimmer": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [{ "type": "say", "text": "Mein Zimmer. Regina hat schon Licht." }],
+            "else": [{ "type": "say", "text": "Mein Zimmer. Inzwischen finde ich es ohne zu zählen." }]
+          }
+        ]
+      }
+    },
+    "hotspot-tuer-pruefungssaal": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Dahinter war die Aufnahmeprüfung. Und in Woche 19 kommt die nächste." }]
+      },
+      "exit": {
+        "if": { "flag": "zeit.s1w19" },
+        "else": [{ "type": "say", "text": "Abgeschlossen. Freiwillig will da auch keiner hinein." }]
+      }
+    },
+    "hotspot-treppe": {
+      "name": "Treppe",
+      "walkTo": { "x": 1400, "y": 530 },
+      "facing": "front",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Die Treppe hinunter in den Lehrgang. Das Geländer ist glatt. Hier ist schon mancher gerutscht."
+          }
+        ]
+      },
+      "exit": {
+        "room": "lehrgang",
+        "spawn": "von-treppe",
+        "if": { "not": { "flag": "tag.abend" } },
+        "else": [{ "type": "say", "text": "Nach Sonnenuntergang auf die Zimmer. Dreimal unterstrichen." }]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1010,
+      "y": 120,
+      "facing": "front",
+      "walkTo": { "x": 1160, "y": 240 },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "tag.abend" },
+            "then": [{ "type": "say", "text": "Holz und Seife, der Hausmeister. Der Eimer ist schon leer." }],
+            "else": [{ "type": "say", "text": "Holz und Seife. Der Boden ist wieder nass." }]
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s1w20" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Morgen früh schließe ich das Tor auf. Nicht vorher.",
+                "speaker": "domus-lignum-hausmeister"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "tag.abend" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Abends wird abgeschlossen. Abends wird immer abgeschlossen.",
+                    "speaker": "domus-lignum-hausmeister"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "zeit.s2w1" },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Ein Monat ohne Schuhe. Der Boden war so sauber.",
+                        "speaker": "domus-lignum-hausmeister"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "say",
+                        "text": "Außen herum. Der Boden ist nass.",
+                        "speaker": "domus-lignum-hausmeister"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

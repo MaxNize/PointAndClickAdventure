@@ -5,7 +5,7 @@ import { createRequire, registerHooks } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import v8 from "node:v8";
-import { gameOf } from "./games.mjs";
+import { baseOf, gameOf } from "./games.mjs";
 
 /**
  * Neue Node-Fassungen rechnen `**` und `Math.pow` mit der Bibliothek des Betriebssystems, alte mit einer eigenen. Die letzte
@@ -27,11 +27,17 @@ export function packageDir(name) {
 
 /** Das gewählte Spiel (`GAME`). `CONTENT_DIR` und `WORLD_DIR` zeigen für Tests auf andere Ordner. */
 export const GAME = gameOf(process.env), CONTENT_DIR = GAME.content, WORLD_DIR = GAME.world;
+/** Das Grundspiel, wenn `GAME` eine Schicht ist (docs/vertrag/schicht.md) */
+export const BASE = baseOf(GAME);
+/** Ohne Schicht zeigen `@baseContent` und `@baseWorld` auf einen Ort, den es nicht gibt. Vite sammelt dort nichts ein. */
+const NOWHERE = "ohne-schicht";
 
 export const ALIAS = {
   "@engine": path.join(ROOT, "../src/engine"),
   "@content": path.resolve(ROOT, CONTENT_DIR),
   "@world": path.resolve(ROOT, WORLD_DIR),
+  "@baseContent": path.resolve(ROOT, BASE?.content ?? `${NOWHERE}/content`),
+  "@baseWorld": path.resolve(ROOT, BASE?.world ?? `${NOWHERE}/world3d`),
   "@game": path.join(ROOT, GAME.extras ?? "src/world/noExtras.ts"),
 };
 

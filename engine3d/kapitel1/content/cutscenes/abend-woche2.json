@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "abend-woche2",
+  "steps": [
+    { "type": "wait", "ms": 2600 },
+    { "type": "setFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "wait", "ms": 6200 },
+    { "type": "say", "text": "Alle frieren, hat sie gesagt." },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.w2.schlaf" },
+    { "type": "wait", "ms": 2800 }
+  ]
+}

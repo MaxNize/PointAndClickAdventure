@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "tor-oeffnen": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "schloss": {
+          "when": {
+            "flag": "tore.schloss"
+          }
+        },
+        "auf": {
+          "when": {
+            "flag": "tore.offen"
+          }
+        },
+        "kommt": {
+          "when": {
+            "flag": "tore.cura"
+          }
+        }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                7,
+                1.75,
+                18
+              ],
+              "target": [
+                7,
+                2.2,
+                0
+              ],
+              "fov": 26
+            }
+          ]
+        },
+        {
+          "mark": "auf",
+          "sec": 0.1,
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                7,
+                1.75,
+                18
+              ],
+              "target": [
+                7,
+                2.2,
+                0
+              ],
+              "fov": 26
+            },
+            {
+              "t": 9,
+              "position": [
+                7,
+                1.75,
+                14
+              ],
+              "target": [
+                7,
+                2.05,
+                0
+              ],
+              "fov": 26
+            }
+          ]
+        }
+      ],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "domus-lignum-hausmeister",
+          "mark": "schloss",
+          "points": [
+            [
+              4.25,
+              1.65
+            ],
+            [
+              5.3,
+              2.3
+            ],
+            [
+              6.45,
+              0.75
+            ]
+          ],
+          "speed": 1.05,
+          "go": [
+            [
+              0.1,
+              3
+            ]
+          ]
+        },
+        {
+          "do": "figure",
+          "who": "domus-lignum-hausmeister",
+          "mark": "schloss",
+          "points": [
+            [
+              6.45,
+              0.75
+            ],
+            [
+              5.3,
+              2.3
+            ],
+            [
+              4.25,
+              1.65
+            ]
+          ],
+          "speed": 1.05,
+          "go": [
+            [
+              4,
+              7
+            ]
+          ]
+        },
+        {
+          "do": "figure",
+          "who": "cura-lana-adoptivmutter",
+          "mark": "kommt",
+          "points": [
+            [
+              5.3,
+              -6.6
+            ],
+            [
+              6.7,
+              -3.4
+            ],
+            [
+              7.4,
+              0.45
+            ]
+          ],
+          "speed": 1.05,
+          "go": [
+            [
+              0,
+              7.4
+            ]
+          ]
+        }
+      ],
+      "back": 4.6
+    },
+    "semester1-ende": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "geht": {
+          "when": {
+            "flag": "tore.geht"
+          }
+        },
+        "zu": {
+          "when": {
+            "not": {
+              "flag": "tore.offen"
+            }
+          }
+        },
+        "schwarz": {
+          "when": {
+            "flag": "zeit.s2w1"
+          }
+        }
+      },
+      "look": {
+        "exposure": {
+          "mark": "schwarz",
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              1.6,
+              0
+            ]
+          ]
+        }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                7,
+                1.75,
+                18
+              ],
+              "target": [
+                7,
+                2.2,
+                0
+              ],
+              "fov": 26
+            }
+          ]
+        },
+        {
+          "mark": "geht",
+          "sec": 0.1,
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                7,
+                1.75,
+                18
+              ],
+              "target": [
+                7,
+                2.2,
+                0
+              ],
+              "fov": 26
+            },
+            {
+              "t": 15.5,
+              "position": [
+                7,
+                1.75,
+                14
+              ],
+              "target": [
+                7,
+                2.05,
+                0
+              ],
+              "fov": 26
+            }
+          ]
+        }
+      ],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "player",
+          "mark": "geht",
+          "points": [
+            [
+              7,
+              1.3
+            ],
+            [
+              6.75,
+              -3.6
+            ],
+            [
+              5.7,
+              -6.2
+            ],
+            [
+              3.2,
+              -7.2
+            ]
+          ],
+          "speed": 1.15,
+          "go": [
+            [
+              0.2,
+              9.5
+            ]
+          ]
+        },
+        {
+          "do": "figure",
+          "who": "cura-lana-adoptivmutter",
+          "mark": "geht",
+          "points": [
+            [
+              7.4,
+              0.45
+            ],
+            [
+              7.35,
+              -3.2
+            ],
+            [
+              6.4,
+              -6.6
+            ],
+            [
+              3.4,
+              -8
+            ]
+          ],
+          "speed": 1.15,
+          "go": [
+            [
+              0.2,
+              9.5
+            ]
+          ]
+        },
+        {
+          "do": "text",
+          "mark": "schwarz",
+          "lines": [
+            "Ende von Semester 1"
+          ],
+          "at": [
+            1.8
+          ]
+        }
+      ],
+      "back": "stay"
+    }
+  }
+}

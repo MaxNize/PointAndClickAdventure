@@ -27,6 +27,7 @@ Schritte `inhalt` und `room3d`, Regeln in [README.md](README.md#ein-ordner-je-sp
 | `game.unknown` | Das Spiel gibt es nicht. Die Meldung nennt alle |
 | `game.draft` | Das Spiel ist vorläufig (`draft` in `games.mjs`) und wird nicht gebaut, nur im Entwicklungs-Server gespielt |
 | `game.folder-missing` | Das Spiel hat noch keinen Ordner für seinen Inhalt |
+| `game.layer-nested`, `layer.invalid`, `layer.file-duplicate`, `layer.shape-fixed`, `layer.verbs-differ`, `game.base-light`, `room3d.extra-only`, `room3d.extra-part` | Regeln der [Schicht](schicht.md) verletzt: über einer Schicht, `schicht.json` oder Startraum falsch, Datei oder Name doppelt, Form eines Raums oder Hotspots geändert, andere Verben, Datei zum gebackenen Licht. Oder eine [Beigabe](schicht.md#beigaben) steht außerhalb einer Schicht oder hängt an keinem Raumteil der Schicht |
 
 ## Prüfung: Asset
 
