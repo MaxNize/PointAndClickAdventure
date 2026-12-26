@@ -101,6 +101,13 @@ test("FA-E-36: Gutta pfeift das Lied vom Platz, jede Mollterz zu hoch, und nur, 
   assert.ok(evalCondition(gutta.visibleIf!, state([...W1, ...LEARNED])));
 });
 
+test("FA-E-36: Vita hört Gutta an seiner Tür genau dann pfeifen, wenn er wirklich pfeift", () => {
+  type Step = { type: string; text?: string; cond?: Parameters<typeof evalCondition>[0]; then?: Step[]; else?: Step[] };
+  const said = (steps: Step[], flags: string[]): string => steps.map((s) => (s.type === "if" ? said((evalCondition(s.cond!, state(flags)) ? s.then : s.else) ?? [], flags) : s.text ?? "")).join(" ");
+  const steps = defOf("lehrgang").hotspots!["hotspot-guttas-tuer"]!.verbs.open as unknown as Step[];
+  for (const [when, flags] of EXPECTED) assert.equal(said(steps, flags).includes("pfeift"), keys(...flags).includes("gutta-pfeift"), when);
+});
+
 test("FA-E-36: Guttas Tür: Mit dem Lichtspalt geht sie hörbar auf und wieder zu, dazwischen brennt seine Lampe", () => {
   const drives = createRoomDrives(roomOf("lehrgang"), defOf("lehrgang")), on = (...flags: string[]) => { drives.sync(state([...DUSK, ...flags])); return planRoom(roomOf("lehrgang")); };
   const now = (...flags: string[]) => { const { switched, loops } = on(...flags); return [...switched, ...loops].filter((c) => c.key.startsWith("guttas-") && drives.isOn("sounds", c.key)).map((c) => c.key).sort(); };
