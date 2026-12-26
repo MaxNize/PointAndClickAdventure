@@ -156,8 +156,11 @@ test("FA-E-51: Sie sitzt auch in dem Raum, in dem gerade niemand spielt, währen
 });
 
 test("FA-E-51: Führt eine Szene sie, steht sie. Danach sitzt sie sofort wieder", (t) => {
-  const { hip, off, tick, view } = play(t), home = view().home!();
-  view().place({ ...home, position: home.position.clone().add(new Vector3(0, 0, 0.2)) }, { leads: true }); tick();
+  const { hip, off, tick, view, runtime } = play(t), home = view().home!();
+  view().place({ ...home, position: home.position.clone().add(new Vector3(0, 0, 0.2)) }, { leads: true });
+  runtime.setFlag("irgendeins"); // setzt sie nicht mitten im Bild der Szene hin
+  assert.ok(off(SEATED) > 0.1, "bleibt am Ort der Szene");
+  tick();
   assert.ok(isUp(hip()));
   view().place(view().home!()); tick();
   assert.ok(isSeated(hip()) && off(SEATED) < NEEDED);
