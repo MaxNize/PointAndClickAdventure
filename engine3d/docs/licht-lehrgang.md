@@ -11,21 +11,23 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Gang vor dem Lehrsaal (Kapit
 | Zeit | Hauptlicht | Schichten | Vor dem Fenster |
 |---|---|---|---|
 | Herbst, Woche 1, 2 und 4 | `sonne` | `herbst` | volles Laub, ab Woche 4 letzte Blätter |
-| Regen, Woche 6 | `wolken`, Partnerin ohne Ort | `winter-himmel` | Tropfen, Fäden, Pfützen im Hof |
-| Winter, Woche 19 und 20 | `sonne-winter`, Stand von `sonne` | `winter`, `winter-himmel` | Schnee, Eisblumen |
-| Abend, Woche 2 und 20 | `mond`, Partnerin ohne Ort | `abend` | Nachthimmel, in Woche 20 mit Schnee |
-| Frühling, Semester 2, Woche 1 | `sonne-fruehling`, Stand | `fruehling`, `fruehling-himmel` | Blüten |
-| Sommernacht, Semester 2, Woche 14 | `mond-sommer`, Stand | `sommernacht`, `sommernacht-himmel` | dunkles Laub, Glühwürmchen |
+| Regen, Woche 6 | `wolken`, Partnerin ohne Ort | `regen` | Tropfen, Fäden, Pfützen im Hof |
+| Winter, Woche 19 und 20 | `sonne-winter`, Stand von `sonne` | `winter` | Schnee, Eisblumen |
+| Abend, Woche 2 und 20 | `mond`, Partnerin ohne Ort | `abend`, `laternen`, `lehrsaalglas` | Nachthimmel, in Woche 20 mit Schnee |
+| Frühling, Semester 2, Woche 1 | `sonne-fruehling`, Stand | `fruehling` | Blüten |
+| Sommernacht, Semester 2, Woche 14 | `mond-sommer`, Stand | `sommernacht`, `laternen` | dunkles Laub, Glühwürmchen |
 
 Dazu kommt `gutta` für die offene Tür. Eine neue Zeit ist ein Eintrag in beiden Dateien, eine Fassung in `assets-src/aussicht-lehrgang/sky.ts`, ein Platz in `covers` und eine Zeile in `src/world/lehrgangLicht.test.ts`.
 
-**Sonne und Himmel liegen getrennt**, wo der Name auf `-himmel` endet: Dann lässt sich jede Lichtart für sich umfärben. `herbst` und `abend` mischen beides noch.
+**Je Zeit genau eine Schicht,** Sonne und Himmel zusammen, denn sie gehen immer gemeinsam an. Warmes Licht (`laternen`, `lehrsaalglas`, `gutta`, `spalt`) liegt nie mit silbernem in einer Schicht. `lehrgangLicht.test.ts` prüft beides an den Lampenfarben.
+
+**Farbwelt Albedo:** Die Lampen stehen in Endfarbe, ohne Rolle. Der Stein ist rötlich und bleibt es. Silbern wird er durch bläulicheres Licht als im Lehrsaal (Werte wie im Korridor) und durch `bounceTint` 0,65: Mit 0,3 färbte der Abpraller vom Boden die Unterseiten der Balken orange. Stimmungen `gang-*` ändern nur den Kontrast, sie tönen nie, sonst färbten sie auch Augen und Kolben. Warm sind nur kleine Inseln: Laternen (Reichweite rund 3 m), Guttas Licht, das Glas der Lehrsaaltür, Fenster im Hof.
 
 - **Die Lampe der Sonne steht 11,5 m vor der Raummitte, nicht weiter.** Die Schattenkarte endet 19 m hinter der Lampe. Aus 14 m lag die linke Wand dahinter und leuchtete, als stünde sie im Freien.
 - **`himmel-*`** steht in der Fensterebene und streift an der Wand mit den Türen entlang. Die Sonne selbst läuft genau an ihr vorbei.
 - **`vorfeld`** beleuchtet den Boden zwischen Vorderwand und Bildrand. Dorthin reicht kein Fensterlicht.
 - **`guttaschein`** steht in der Nische hinter Guttas Tür. Die Kante des Türlochs zeichnet den Keil auf dem Boden.
-- **Nicht über die Belichtung abdunkeln.** `gang-abend` färbt nur noch.
+- **Nicht über die Belichtung abdunkeln.**
 - **Das Laub ist doppelt gebaut:** `laub-hell` ist gemalt und leuchtet im Gegenlicht, wirft aber keinen Schatten. `laub-dunkel` wirft ihn und bleibt am Abend allein stehen.
 - **Die Aussicht** ist in Winkeln gemalt (`project.ts`) und biegt sich dicht um das Fenster, denn gleich links dahinter liegt die Bibliothek.
 - **Farben für die Farbwelt von Kapitel 1** stehen an je einer Stelle: Putz in `weather` (`lehrgang-huelle/walls.ts`), Himmel in `aussicht-lehrgang/sky.ts`, Grundlicht in `look.baked.ambient`, Bildfarbe in den Stimmungen `gang-*`.
@@ -34,7 +36,7 @@ Dazu kommt `gutta` für die offene Tür. Eine neue Zeit ist ein Eintrag in beide
 - **Winter:** `shaft` an `sonne-winter` hält den Dunst klein, sonst wird die Aussicht milchig. Die Bahn trägt das Bild, das übrige Licht bleibt schwach.
 - **`guttaschein`** hat einen engen, weichen Kegel nach links unten und wenig Reichweite. So verläuft der Schatten des Türblatts an der Vorderwand weich, und der Boden vor dem Raum bleibt dunkel.
 - **Staub:** Die Rate ist klein, denn der Effekt füllt den ganzen Raum und lässt sich nicht schalten.
-- **Der Regen hat keine eigene Schicht.** Er nimmt den Himmel des Winters und lässt dessen Sonne aus. `wolken` scheint schwach durch dasselbe Fenster, ohne gebackenen Anteil (`bakeGain` 0,001).
+- **Regen und Sommernacht** sind dunkel mit Kontrast: `wolken` und `mond-sommer` zeichnen das Fenster deutlich auf den Boden, `himmel-*` streift die Türen und reicht nur 10 m weit. Links bleibt es finster. Nicht über die Belichtung aufhellen.
 - **Der Mond der Sommernacht steht 9° neben der Achse.** Sein Licht fällt schräg vor Guttas Tür, und die Scheibe am gemalten Himmel steht an derselben Stelle (`MOON` in `measures.ts`).
 - **Regen, Blütenblätter und Glühwürmchen** sind Clips im Asset `lehrgang-fenster`, gemalt mit `bild`. Die fallenden Fäden wiederholen ihr Muster nach genau einem Umlauf, deshalb sieht man den Rücksprung nicht.
 - **Eisblumen nur am Tag** (`schnee-tag`): `bild` nimmt kein Licht an, vor dem Nachthimmel leuchteten sie.
