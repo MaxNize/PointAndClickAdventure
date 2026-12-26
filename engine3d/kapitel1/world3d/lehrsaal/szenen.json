@@ -128,7 +128,289 @@
       ],
       "look": { "exposure": [[0, 1], [21.4, 1], [24.2, 0.12]] },
       "plays": [{ "do": "text", "mark": "schluss", "lines": ["Eine Woche vergeht"], "at": [1.4], "line": false }],
-      "back": "stay"
+      "back": 0
+    },
+    "r02-beginn": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "schau": { "when": { "says": "honor-plumbum-mitschueler", "nth": 2 } },
+        "blei": { "when": { "says": "honor-plumbum-mitschueler", "nth": 6 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [7.5, 2.3, 7.4], "target": [5.9, 1.5, 0.6], "fov": 36 },
+            { "t": 9, "position": [7.2, 2.2, 6.7], "target": [5.9, 1.45, 0.6], "fov": 36 }
+          ]
+        },
+        {
+          "mark": "schau",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.9, 1.7, 4.3], "target": [5.75, 1.1, 1.85], "fov": 38 },
+            { "t": 16, "position": [5.882, 1.628, 4.006], "target": [5.75, 1.1, 1.85], "fov": 38 }
+          ]
+        },
+        {
+          "mark": "blei",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.05, 1.55, 3.5], "target": [6.6, 1.35, 1.65], "fov": 30 },
+            { "t": 8, "position": [6.094, 1.534, 3.352], "target": [6.6, 1.35, 1.65], "fov": 30 }
+          ]
+        }
+      ]
+    },
+    "r02-geschafft": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "warum": { "when": { "says": "honor-plumbum-mitschueler", "nth": 2 } },
+        "er": { "when": { "says": "honor-plumbum-mitschueler", "nth": 4 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.7, 1.5, 3.1], "target": [5.4, 1.05, 2.05], "fov": 32 },
+            { "t": 9, "position": [6.596, 1.464, 3.016], "target": [5.4, 1.05, 2.05], "fov": 32 }
+          ]
+        },
+        {
+          "mark": "warum",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [7.2, 1.6, 3.6], "target": [5.9, 1.15, 2.1], "fov": 40 },
+            { "t": 12, "position": [7.096, 1.564, 3.48], "target": [5.9, 1.15, 2.1], "fov": 40 }
+          ]
+        },
+        {
+          "mark": "er",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.05, 1.55, 3.5], "target": [6.6, 1.35, 1.65], "fov": 30 },
+            { "t": 4, "position": [6.094, 1.534, 3.352], "target": [6.6, 1.35, 1.65], "fov": 30 }
+          ]
+        }
+      ]
+    },
+    "r02-gescheitert": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "ende": { "when": { "says": "honor-plumbum-mitschueler", "nth": 2 } } },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [7.2, 1.6, 3.6], "target": [5.9, 1.15, 2.1], "fov": 40 },
+            { "t": 6, "position": [7.096, 1.564, 3.48], "target": [5.9, 1.15, 2.1], "fov": 40 }
+          ]
+        },
+        {
+          "mark": "ende",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.05, 1.55, 3.5], "target": [6.6, 1.35, 1.65], "fov": 30 },
+            { "t": 4, "position": [6.094, 1.534, 3.352], "target": [6.6, 1.35, 1.65], "fov": 30 }
+          ]
+        }
+      ]
+    },
+    "r02-splitter": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "stimmt": { "when": { "says": "honor-plumbum-mitschueler", "nth": 2 } } },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.7, 1.5, 3.1], "target": [5.4, 1.05, 2.05], "fov": 32 },
+            { "t": 8, "position": [6.596, 1.464, 3.016], "target": [5.4, 1.05, 2.05], "fov": 32 }
+          ]
+        },
+        {
+          "mark": "stimmt",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.05, 1.55, 3.5], "target": [6.6, 1.35, 1.65], "fov": 30 },
+            { "t": 2, "position": [6.094, 1.534, 3.352], "target": [6.6, 1.35, 1.65], "fov": 30 }
+          ]
+        }
+      ]
+    },
+    "raetsel-r02-fehler": {
+      "on": "dialog",
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [7.2, 1.6, 3.6], "target": [5.9, 1.15, 2.1], "fov": 40 }] }
+      ]
+    },
+    "trends": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "los": { "when": { "says": "novitas-fumus-trends-in-alchemie", "nth": 1 } },
+        "klasse": { "when": { "says": "honor-plumbum-mitschueler", "nth": 1 } },
+        "name": { "when": { "says": "novitas-fumus-trends-in-alchemie", "nth": 2 } },
+        "frage": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 1 } },
+        "bestimmt": { "when": { "says": "novitas-fumus-trends-in-alchemie", "nth": 4 } },
+        "kruemel": { "when": { "flag": "k1.r03.kruemel" } },
+        "dominae": { "when": { "says": "dominae-feroces-klassenclown", "nth": 1 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.5, 3.1, 8.6], "target": [5.2, 1.7, 0], "fov": 46 },
+            { "t": 9, "position": [5.4, 2.95, 8.1], "target": [5.2, 1.7, 0], "fov": 46 }
+          ]
+        },
+        {
+          "mark": "los",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [4.3, 1.6, 3.5], "target": [3.18, 1.35, 1.45], "fov": 34 },
+            { "t": 6, "position": [4.21, 1.58, 3.336], "target": [3.18, 1.35, 1.45], "fov": 34 }
+          ]
+        },
+        {
+          "mark": "klasse",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [6.05, 1.55, 3.5], "target": [6.6, 1.35, 1.65], "fov": 30 }]
+        },
+        {
+          "mark": "name",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [4.3, 1.6, 3.5], "target": [3.18, 1.35, 1.45], "fov": 34 },
+            { "t": 12, "position": [4.21, 1.58, 3.336], "target": [3.18, 1.35, 1.45], "fov": 34 }
+          ]
+        },
+        {
+          "mark": "frage",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.5, 1.5, 5.75], "target": [3.85, 1.3, 4.5], "fov": 36 }]
+        },
+        {
+          "mark": "bestimmt",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.3, 1.6, 3.5], "target": [3.18, 1.35, 1.45], "fov": 34 }]
+        },
+        {
+          "mark": "kruemel",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.5, 1.35, 3.4], "target": [6.175, 0.95, 2.2], "fov": 28 },
+            { "t": 6, "position": [5.554, 1.318, 3.304], "target": [6.175, 0.95, 2.2], "fov": 28 }
+          ]
+        },
+        {
+          "mark": "dominae",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [2.25, 1.6, 4.15], "target": [2.25, 1.25, 2.6], "fov": 48 },
+            { "t": 5, "position": [2.25, 1.572, 4.026], "target": [2.25, 1.25, 2.6], "fov": 48 }
+          ]
+        }
+      ]
+    },
+    "r03-wunsch-vita": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "lob": { "when": { "says": "novitas-fumus-trends-in-alchemie", "nth": 1 } },
+        "schluss": { "when": { "says": "dominae-feroces-klassenclown", "nth": 2 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [2.35, 1.75, 4.1], "target": [2.35, 1.1, 2.1], "fov": 42 },
+            { "t": 12, "position": [2.35, 1.698, 3.94], "target": [2.35, 1.1, 2.1], "fov": 42 }
+          ]
+        },
+        {
+          "mark": "lob",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.3, 1.6, 3.5], "target": [3.18, 1.35, 1.45], "fov": 34 }]
+        },
+        {
+          "mark": "schluss",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [2.25, 1.6, 4.15], "target": [2.25, 1.25, 2.6], "fov": 48 }]
+        }
+      ]
+    },
+    "r03-wunsch-dominae": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "klasse": { "when": { "says": "fides-stannum-neuer-freund", "nth": 1 } },
+        "hand": { "when": { "flag": "k1.r03.still" } },
+        "lacht": { "when": { "says": "dominae-feroces-klassenclown", "nth": 2 } },
+        "lob": { "when": { "says": "novitas-fumus-trends-in-alchemie", "nth": 1 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [2.35, 1.75, 4.1], "target": [2.35, 1.1, 2.1], "fov": 42 },
+            { "t": 6, "position": [2.35, 1.698, 3.94], "target": [2.35, 1.1, 2.1], "fov": 42 }
+          ]
+        },
+        {
+          "mark": "klasse",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.5, 1.5, 5.75], "target": [3.85, 1.3, 4.5], "fov": 36 }]
+        },
+        {
+          "mark": "hand",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [2.15, 1.3, 3.65], "target": [1.47, 1.02, 2.8], "fov": 32 },
+            { "t": 4, "position": [2.096, 1.278, 3.582], "target": [1.47, 1.02, 2.8], "fov": 32 }
+          ]
+        },
+        {
+          "mark": "lacht",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [2.25, 1.6, 4.15], "target": [2.25, 1.25, 2.6], "fov": 48 }]
+        },
+        {
+          "mark": "lob",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.3, 1.6, 3.5], "target": [3.18, 1.35, 1.45], "fov": 34 }]
+        }
+      ]
+    },
+    "r03-splitter": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [2.35, 1.75, 4.1], "target": [2.35, 1.1, 2.1], "fov": 42 },
+            { "t": 6, "position": [2.35, 1.698, 3.94], "target": [2.35, 1.1, 2.1], "fov": 42 }
+          ]
+        }
+      ]
+    },
+    "raetsel-r03-ruehren": {
+      "on": "dialog",
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [2.35, 1.75, 4.1], "target": [2.35, 1.1, 2.1], "fov": 42 }] }
+      ]
+    },
+    "raetsel-r03-rufen": {
+      "on": "dialog",
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [2.25, 1.6, 4.15], "target": [2.25, 1.25, 2.6], "fov": 48 }]
+        }
+      ]
     }
   }
 }

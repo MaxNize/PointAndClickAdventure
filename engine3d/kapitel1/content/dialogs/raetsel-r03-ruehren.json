@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r03-ruehren",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "player", "text": "Bei jeder Blase einmal umrühren. In der Pause nicht." },
+        { "speaker": "player", "text": "Blubb, blubb, Pause. Blubb, blubb, Pause. Blubb, blubb …" }
+      ],
+      "options": [
+        {
+          "id": "ruehren",
+          "text": "Jetzt umrühren.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-1-schaum"
+        },
+        {
+          "id": "warten",
+          "text": "Warten.",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-2"
+        },
+        {
+          "id": "kratzen",
+          "text": "Am Boden kratzen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-1-schaum"
+        }
+      ]
+    },
+    "runde-1-schaum": {
+      "lines": [
+        { "speaker": "player", "text": "Es schäumt höher. Noch mal hören: Blubb, blubb, Pause. Blubb, blubb …" }
+      ],
+      "options": [
+        {
+          "id": "ruehren",
+          "text": "Jetzt umrühren.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-1-klein"
+        },
+        {
+          "id": "warten",
+          "text": "Warten.",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-2"
+        },
+        {
+          "id": "kratzen",
+          "text": "Am Boden kratzen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-1-klein"
+        }
+      ]
+    },
+    "runde-1-klein": {
+      "lines": [
+        {
+          "speaker": "novitas-fumus-trends-in-alchemie",
+          "text": "Ich drehe das Feuer kleiner. Das sollte der Kessel selbst können."
+        },
+        { "speaker": "player", "text": "Zwei Blasen, dann Pause. Zwei Blasen …" }
+      ],
+      "options": [
+        {
+          "id": "warten",
+          "text": "Warten.",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-2"
+        },
+        {
+          "id": "ruehren",
+          "text": "Jetzt umrühren.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-1-klein"
+        },
+        {
+          "id": "kratzen",
+          "text": "Am Boden kratzen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-1-klein"
+        }
+      ]
+    },
+    "runde-2": {
+      "lines": [
+        { "speaker": "dominae-feroces-klassenclown", "text": "Digga, der Kessel hat den Takt gewechselt!" },
+        { "speaker": "player", "text": "Blubb, Pause, Pause. Blubb, Pause, Pause …" }
+      ],
+      "options": [
+        {
+          "id": "ruehren",
+          "text": "Jetzt umrühren.",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-3"
+        },
+        {
+          "id": "warten",
+          "text": "Warten.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-2-schaum"
+        },
+        {
+          "id": "kratzen",
+          "text": "Am Boden kratzen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-2-schaum"
+        }
+      ]
+    },
+    "runde-2-schaum": {
+      "lines": [{ "speaker": "player", "text": "Höher. Also: Blubb, Pause, Pause. Und nach zwei Pausen?" }],
+      "options": [
+        {
+          "id": "ruehren",
+          "text": "Jetzt umrühren.",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-3"
+        },
+        {
+          "id": "warten",
+          "text": "Warten.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-2-klein"
+        },
+        {
+          "id": "kratzen",
+          "text": "Am Boden kratzen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-2-klein"
+        }
+      ]
+    },
+    "runde-2-klein": {
+      "lines": [
+        { "speaker": "novitas-fumus-trends-in-alchemie", "text": "Noch kleiner. Langsam wird das ein Trend." },
+        { "speaker": "player", "text": "Zwei Pausen sind vorbei. Da kommt etwas hoch …" }
+      ],
+      "options": [
+        {
+          "id": "ruehren",
+          "text": "Jetzt umrühren.",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-3"
+        },
+        {
+          "id": "warten",
+          "text": "Warten.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-2-klein"
+        },
+        {
+          "id": "kratzen",
+          "text": "Am Boden kratzen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-2-klein"
+        }
+      ]
+    },
+    "runde-3": {
+      "lines": [
+        { "speaker": "player", "text": "Er wechselt schon wieder. Blubb, Pause, blubb, blubb. Blubb, Pause, blubb …" }
+      ],
+      "options": [
+        {
+          "id": "kratzen",
+          "text": "Am Boden kratzen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-3-schaum"
+        },
+        {
+          "id": "warten",
+          "text": "Warten.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-3-schaum"
+        },
+        {
+          "id": "ruehren",
+          "text": "Jetzt umrühren.",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "next": "fertig"
+        }
+      ]
+    },
+    "runde-3-schaum": {
+      "lines": [{ "speaker": "player", "text": "Falsch. Eine, Pause, zwei. Eine, Pause, eine …" }],
+      "options": [
+        {
+          "id": "kratzen",
+          "text": "Am Boden kratzen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-3-klein"
+        },
+        {
+          "id": "warten",
+          "text": "Warten.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-3-klein"
+        },
+        {
+          "id": "ruehren",
+          "text": "Jetzt umrühren.",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "next": "fertig"
+        }
+      ]
+    },
+    "runde-3-klein": {
+      "lines": [
+        { "speaker": "novitas-fumus-trends-in-alchemie", "text": "Kleiner geht es nicht. Dann wäre es aus." },
+        { "speaker": "player", "text": "Nach der Pause kommen zwei. Eine war schon …" }
+      ],
+      "options": [
+        {
+          "id": "ruehren",
+          "text": "Jetzt umrühren.",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "next": "fertig"
+        },
+        {
+          "id": "kratzen",
+          "text": "Am Boden kratzen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-3-klein"
+        },
+        {
+          "id": "warten",
+          "text": "Warten.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
+          "next": "runde-3-klein"
+        }
+      ]
+    },
+    "fertig": {
+      "lines": [
+        { "speaker": "dominae-feroces-klassenclown", "text": "Digga! Er schnurrt!" },
+        { "speaker": "player", "text": "Kohle hinein. Deckel drauf." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k1.r03.gekocht" }]
+    }
+  }
+}

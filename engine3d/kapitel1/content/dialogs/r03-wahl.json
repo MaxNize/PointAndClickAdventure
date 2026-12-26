@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-wahl",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "novitas-fumus-trends-in-alchemie",
+          "text": "Einer hält den Krümel und wünscht sich etwas. Der andere rührt."
+        },
+        {
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Digga, gib mir den Splitter, ich mach uns beide zur Legende!"
+        },
+        { "speaker": "player", "text": "Wer hält den Krümel?" }
+      ],
+      "options": [
+        { "id": "dominae", "text": "Du hältst ihn. Ich rühre.", "next": "dominae" },
+        { "id": "vita", "text": "Ich halte ihn. Du rührst.", "next": "vita" }
+      ]
+    },
+    "dominae": {
+      "lines": [{ "speaker": "dominae-feroces-klassenclown", "text": "Legende. Los, ran an den Löffel." }],
+      "effects": [{ "type": "setFlag", "flag": "k1.r03.dominae-haelt" }]
+    },
+    "vita": {
+      "lines": [{ "speaker": "dominae-feroces-klassenclown", "text": "Okay, okay. Dann zeig ich dir, wie man rührt." }],
+      "effects": [{ "type": "setFlag", "flag": "k1.r03.vita-haelt" }]
+    }
+  }
+}
