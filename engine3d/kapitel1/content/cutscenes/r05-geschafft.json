@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-geschafft",
+  "steps": [
+    { "type": "wait", "ms": 1900 },
+    { "type": "say", "text": "Schwefel. Rein, und noch Sand im Glas.", "speaker": "statist-pruefer" },
+    { "type": "say", "text": "Es glänzt. Wie ein kleines Stück Sommer." },
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "say",
+      "text": "Zweiter. Hinter dir. Nächstes Jahr drehen wir das um.",
+      "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
+    },
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.honor" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Vita. Vita! Es ist klar geworden. Ich hab das gemacht. Diesmal wirklich ich.",
+          "speaker": "honor-plumbum-mitschueler"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Es ist trüb geworden. Das wird immer so. Er hat mich trotzdem bestehen lassen.",
+          "speaker": "honor-plumbum-mitschueler"
+        }
+      ]
+    },
+    { "type": "wait", "ms": 1000 },
+    { "type": "setFlag", "flag": "rettung.gloria" },
+    { "type": "setFlag", "flag": "k1.r05.geloest" }
+  ]
+}

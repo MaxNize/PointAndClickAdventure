@@ -34,10 +34,16 @@
       "k1.w19.begonnen",
       "zeit.s1w19"
     ],
-    "inventory": [{ "item": "splitter", "count": 1 }]
+    "inventory": [{ "item": "bindeleim", "count": 1 }, { "item": "klaerwasser", "count": 1 }, { "item": "splitter", "count": 1 }]
   },
   "steps": [
     { "do": "interact", "target": "hotspot-aushang", "verb": "look" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-pruefungssaal" },
+    { "do": "interact", "target": "hotspot-aufgabe", "verb": "use" },
+    { "do": "choose", "option": "zurueckhalten" },
+    { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "exit", "target": "hotspot-treppe" },
     { "do": "interact", "target": "domus-lignum-hausmeister", "verb": "talk" },
     { "do": "exit", "target": "hotspot-tuer-zimmer" },
@@ -55,7 +61,7 @@
   "expect": {
     "flags": ["k1.w20.honor-weg", "k1.w20.schlaf", "zeit.s1w20-morgen", "tore.betreten"],
     "without": ["zeit.s1w19", "zeit.s1w20", "tag.abend", "zimmer.lampe-aus"],
-    "items": ["splitter"],
+    "items": ["splitter", "pruefungspreis"],
     "ended": false
   }
 }

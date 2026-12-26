@@ -2,8 +2,13 @@
   "schemaVersion": 1,
   "id": "lehrgang",
   "name": "Lehrgang",
-  "walkable": { "outer": [[70, 140], [1960, 140], [1960, 250], [2290, 250], [2290, 560], [70, 560]] },
-  "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 560, "scale": 1 } },
+  "walkable": {
+    "outer": [[70, 140], [1960, 140], [1960, 250], [2290, 250], [2290, 560], [70, 560]]
+  },
+  "depth": {
+    "far": { "y": 140, "scale": 1 },
+    "near": { "y": 560, "scale": 1 }
+  },
   "spawns": {
     "start": { "x": 560, "y": 330, "facing": "left" },
     "von-lehrsaal": { "x": 760, "y": 230, "facing": "right" },
@@ -294,8 +299,92 @@
                                                     ],
                                                     "else": [
                                                       {
-                                                        "type": "say",
-                                                        "text": "Alte Zettel. Der neueste sucht einen Handschuh. Links, Wolle, vermisst."
+                                                        "type": "if",
+                                                        "cond": { "flag": "zeit.s1w20" },
+                                                        "then": [
+                                                          {
+                                                            "type": "say",
+                                                            "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
+                                                          }
+                                                        ],
+                                                        "else": [
+                                                          {
+                                                            "type": "if",
+                                                            "cond": { "flag": "zeit.s1w20" },
+                                                            "then": [
+                                                              {
+                                                                "type": "say",
+                                                                "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
+                                                              }
+                                                            ],
+                                                            "else": [
+                                                              {
+                                                                "type": "if",
+                                                                "cond": { "flag": "zeit.s1w20" },
+                                                                "then": [
+                                                                  {
+                                                                    "type": "say",
+                                                                    "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
+                                                                  }
+                                                                ],
+                                                                "else": [
+                                                                  {
+                                                                    "type": "if",
+                                                                    "cond": { "flag": "zeit.s1w20" },
+                                                                    "then": [
+                                                                      {
+                                                                        "type": "say",
+                                                                        "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
+                                                                      }
+                                                                    ],
+                                                                    "else": [
+                                                                      {
+                                                                        "type": "if",
+                                                                        "cond": { "flag": "zeit.s1w20" },
+                                                                        "then": [
+                                                                          {
+                                                                            "type": "say",
+                                                                            "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
+                                                                          }
+                                                                        ],
+                                                                        "else": [
+                                                                          {
+                                                                            "type": "if",
+                                                                            "cond": { "flag": "zeit.s1w20" },
+                                                                            "then": [
+                                                                              {
+                                                                                "type": "say",
+                                                                                "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
+                                                                              }
+                                                                            ],
+                                                                            "else": [
+                                                                              {
+                                                                                "type": "if",
+                                                                                "cond": { "flag": "zeit.s1w20" },
+                                                                                "then": [
+                                                                                  {
+                                                                                    "type": "say",
+                                                                                    "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
+                                                                                  }
+                                                                                ],
+                                                                                "else": [
+                                                                                  {
+                                                                                    "type": "say",
+                                                                                    "text": "Alte Zettel. Der neueste sucht einen Handschuh. Links, Wolle, vermisst."
+                                                                                  }
+                                                                                ]
+                                                                              }
+                                                                            ]
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
                                                       }
                                                     ]
                                                   }
@@ -383,16 +472,23 @@
               {
                 "type": "if",
                 "cond": { "flag": "zeit.s1w19" },
-                "then": [
-                  { "type": "startCutscene", "cutscene": "zeit-s1w20" },
-                  { "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }
-                ],
+                "then": [{ "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }],
                 "else": [
                   {
                     "type": "if",
-                    "cond": { "flag": "zeit.s2w1" },
-                    "then": [{ "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }],
-                    "else": [{ "type": "say", "text": "Da oben habe ich jetzt nichts zu tun." }]
+                    "cond": { "flag": "zeit.s1w20" },
+                    "then": [
+                      { "type": "startCutscene", "cutscene": "abend-w20" },
+                      { "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "zeit.s2w1" },
+                        "then": [{ "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }],
+                        "else": [{ "type": "say", "text": "Da oben habe ich jetzt nichts zu tun." }]
+                      }
+                    ]
                   }
                 ]
               }
@@ -495,7 +591,9 @@
       }
     },
     "laub-gefallen": { "visibleIf": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] } },
-    "jahr-schnee": { "visibleIf": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] } },
+    "jahr-schnee": {
+      "visibleIf": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] }
+    },
     "jahr-fruehling": { "visibleIf": { "flag": "zeit.s2w1" } },
     "jahr-sommernacht": { "visibleIf": { "flag": "zeit.s2w14" } },
     "fenster-abend": {

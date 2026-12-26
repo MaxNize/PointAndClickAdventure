@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-abgelaufen",
+  "steps": [
+    { "type": "wait", "ms": 1500 },
+    {
+      "type": "say",
+      "text": "Der Sand ist durch. Drei Schritte von vier sind auch ein Ergebnis. Bestanden, knapp.",
+      "speaker": "statist-pruefer"
+    },
+    { "type": "say", "text": "Es hat gerade erst angefangen, mir zu gehorchen." },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Fertig! Die schwere! Hat das jemand gesehen?", "speaker": "gloria-vitrum-ehrgeiziger-mitschueler" },
+    { "type": "wait", "ms": 800 },
+    { "type": "say", "text": "Ich habe es gesehen.", "speaker": "ordo-cera-kommunikator" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Er hat mich aufgeschrieben! Mit Vornamen!", "speaker": "gloria-vitrum-ehrgeiziger-mitschueler" },
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.honor" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Vita. Vita! Es ist klar geworden. Ich hab das gemacht. Diesmal wirklich ich.",
+          "speaker": "honor-plumbum-mitschueler"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Es ist trüb geworden. Das wird immer so. Er hat mich trotzdem bestehen lassen.",
+          "speaker": "honor-plumbum-mitschueler"
+        }
+      ]
+    },
+    { "type": "wait", "ms": 1000 },
+    { "type": "setFlag", "flag": "k1.r05.geloest" }
+  ]
+}

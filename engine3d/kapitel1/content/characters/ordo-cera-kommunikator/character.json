@@ -5,5 +5,13 @@
   "height": 326,
   "speed": 189,
   "textColor": "#b3243a",
-  "pivots": { "side": {}, "front": {}, "back": {} }
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  },
+  "unknown": {
+    "name": "Siegelwachs",
+    "until": { "flag": "ordo.vorgestellt" }
+  }
 }
