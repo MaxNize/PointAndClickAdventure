@@ -45,5 +45,6 @@
     "hotspot-vitrine": { "node": "hotspot:hotspot-vitrine" },
     "hotspot-bank": { "node": "hotspot:hotspot-bank" },
     "hotspot-tuer-professorenzimmer": { "node": "hotspot:hotspot-tuer-professorenzimmer" }
-  }
+  },
+  "passages": { "platz": { "how": "schnitt" } }
 }

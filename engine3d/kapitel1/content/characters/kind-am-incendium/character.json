@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "kind-am-incendium",
+  "name": "Kind",
+  "height": 228,
+  "speed": 150,
+  "textColor": "#ffcf6b",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

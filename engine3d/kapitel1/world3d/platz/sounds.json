@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-lied": {
+      "when": {
+        "not": {
+          "flag": "gebet.beginnt"
+        }
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "lied"
+        }
+      ]
+    }
+  },
+  "sounds": {
+    "wind": {
+      "sound": "wind-weite",
+      "gain": 0.75
+    },
+    "incendium": {
+      "sound": "glut-summt",
+      "gain": 0.35
+    },
+    "lied": {
+      "sound": "lied-fern",
+      "node": "emit:feuer-1",
+      "gain": 0.5
+    },
+    "feuer-1": {
+      "sound": "feuer",
+      "node": "emit:feuer-1",
+      "gain": 0.45
+    },
+    "feuer-3": {
+      "sound": "feuer",
+      "node": "emit:feuer-3",
+      "gain": 0.45
+    },
+    "feuer-5": {
+      "sound": "feuer",
+      "node": "emit:feuer-5",
+      "gain": 0.45
+    },
+    "feuer-6": {
+      "sound": "feuer",
+      "node": "emit:feuer-6",
+      "gain": 0.45
+    },
+    "boden": {
+      "sound": "boden-stein",
+      "gain": 0.5
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "ambient": {
+      "sky": "#8478a8",
+      "ground": "#5a3038",
+      "intensity": 1.05
+    },
+    "environment": {
+      "from": [
+        20,
+        1.6,
+        6
+      ],
+      "intensity": 0.35
+    },
+    "picture": {
+      "exposure": 1,
+      "bloom": 0.3,
+      "godrays": 0,
+      "haze": "#5a2c30",
+      "vignette": 0.35,
+      "occlusion": 0.8
+    }
+  },
+  "lights": {
+    "glut": {
+      "type": "sun",
+      "position": [
+        15,
+        12,
+        -24
+      ],
+      "target": [
+        20,
+        0,
+        3
+      ],
+      "color": "#ff7c44",
+      "intensity": 3.2,
+      "shadow": "dynamic",
+      "bake": "none"
+    },
+    "feuer-links": {
+      "type": "point",
+      "position": [
+        15.05,
+        1.7,
+        0.1
+      ],
+      "color": "#ffa050",
+      "intensity": 14,
+      "range": 8,
+      "bake": "none"
+    },
+    "feuer-rechts": {
+      "type": "point",
+      "position": [
+        27.8,
+        1.7,
+        -0.9
+      ],
+      "color": "#ffa050",
+      "intensity": 14,
+      "range": 8,
+      "bake": "none"
+    }
+  }
+}
