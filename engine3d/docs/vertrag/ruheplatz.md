@@ -10,7 +10,7 @@ Auf einem Ruheplatz sitzt eine Figur: Bank, Stuhl, Bettkante. Wer dort sitzt und
 
 ## Zwei Angaben
 
-**1. Der Platz der Figur** in `room.json` bekommt `rest`. `x`, `y` ist die Mitte der Sitzfläche, `facing` die Richtung über die Platte: `{ "character": "gaertnerin", "x": 778, "y": 923, "facing": "back", "rest": "bank-1", … }`.
+**1. Der Platz der Figur** in `room.json` bekommt `rest`. `x`, `y` ist die Mitte der Sitzfläche, bei tiefen Möbeln wie einem Bett ein Punkt rund 15 cm hinter der Vorderkante, sonst säße sie mitten darauf. `facing` ist die Richtung über die Platte: `{ "character": "gaertnerin", "x": 778, "y": 923, "facing": "back", "rest": "bank-1", … }`.
 
 **2. Der Ruheplatz** desselben Namens steht in `world3d/<raum>/` unter `rests`:
 
@@ -23,13 +23,17 @@ Auf einem Ruheplatz sitzt eine Figur: Bank, Stuhl, Bettkante. Wer dort sitzt und
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
 | `height` | ja | Oberkante des Sitzes über dem Boden an dieser Stelle (m). Eine Stufe aus `frame.floor` zählt nicht mit |
-| `depth` | nein | Tiefe des Sitzes von vorn nach hinten (m), Vorgabe 0,29 |
+| `depth` | nein | Tiefe des Sitzes von vorn nach hinten (m), Vorgabe 0,29. Bei tiefen Möbeln weglassen |
 | `clear` | nein | freie Tiefe vor der Sitzmitte für Knie und Füße (m), Vorgabe frei |
 | `desk` | nein | Platte davor: `height` über dem Boden, `edge` Abstand ihrer Kante von der Sitzmitte (m). Fehlt sie, liegen die Hände auf den Schenkeln |
 | `turn` | nein | so weit sitzt die Figur gegenüber `facing` gedreht, −90 bis 90 Grad, positiv nach ihrer linken Seite. Die Platte dreht sich nicht mit |
-| `leave` | nein | Punkt `[x, y]` im Grundriss, an dem sie steht, wenn sie sichtbar aufsteht. Fehlt er, geht das nur im Schnitt |
+| `leave` | nein | Punkt `[x, y]` im Grundriss, an dem sie steht, wenn sie sichtbar aufsteht. **Wird schon geprüft, wirkt aber erst, wenn es das sichtbare Aufstehen gibt** |
 
 `rests` gehören am besten in `figuren.json`: Die Datei zählt nicht zum gebackenen Licht, und eine neue Sitzhöhe macht es nicht ungültig.
+
+## Grenzen
+
+Ein schräger Tisch geht nicht, die Platte ist immer waagerecht. Auf Treppenstufen sitzt niemand: Vor dem Sitz muss der Boden so hoch sein wie unter ihm.
 
 ## Aufstehen und hinsetzen
 
@@ -44,7 +48,7 @@ Es gibt keinen eigenen Effekt. Ein Flag macht einen anderen Platz der Figur gül
 | Regel | Fehlercode |
 |---|---|
 | Jedes `rest` in `room.json` steht im Raum unter `rests`. Ein Sitz ohne Figur ist erlaubt | `room3d.rest-missing` |
-| `height` liegt zwischen 0,3 und 0,7 m, die Platte 0,18 bis 0,30 m über dem Sitz, `clear` ist mindestens 0,45 m | `room3d.rest-fit` |
+| `height` liegt zwischen 0,3 und 0,7 m, die Platte 0,18 bis 0,30 m über dem Sitz. `clear` ist 0,45 bis 2 m, `depth` höchstens 0,6 m, `edge` höchstens 0,35 m | `room3d.rest-fit` |
 | `leave` liegt auf der begehbaren Fläche und höchstens 0,8 m von jedem Platz, der diesen Sitz nennt | `room3d.rest-leave` |
 | Zwei Figuren sitzen nie zugleich auf demselben Ruheplatz | `room3d.rest-twice` |
 

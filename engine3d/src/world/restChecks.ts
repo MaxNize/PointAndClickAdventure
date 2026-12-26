@@ -11,7 +11,7 @@ import { atoms } from "./roomChecks.ts";
 import { METERS_PER_UNIT } from "./roomShape.ts";
 
 /** Grenzen in Metern. Sie gelten fürs Sitzen, eine andere Ruhehaltung brauchte eigene. */
-const HEIGHT = [0.3, 0.7] as const, DESK = [0.18, 0.3] as const, CLEAR = 0.45, REACH = 0.8, /** Rundung von Kommazahlen */ EPS = 1e-9;
+const HEIGHT = [0.3, 0.7] as const, DEPTH = 0.6, DESK = [0.18, 0.3] as const, EDGE = 0.35, CLEAR = [0.45, 2] as const, REACH = 0.8, /** Rundung von Kommazahlen */ EPS = 1e-9;
 /** Mehr Flags und Gegenstände probiert die Prüfung auf zwei Sitzende nicht durch */
 const MOST = 12;
 
@@ -25,12 +25,14 @@ const outside = (v: number, [min, max]: readonly [number, number]) => v < min - 
 const seatedIn = (def: Def): Seated[] => (def.characters ?? []).flatMap((p, i) => (p.rest === undefined ? [] : [{ p: { ...p, rest: p.rest }, i }]));
 
 type Fault = [field: string, message: string];
-function fitFaults({ height, desk, clear }: RestDef): Fault[] {
+/** Größer als erlaubt, meist in cm statt m geschrieben */
+const tooBig = (field: string, what: string, v: number | undefined, max: number): Fault[] => (v !== undefined && v > max + EPS ? [[field, `${what} ${cm(v)}, erwartet höchstens ${cm(max)}. Alle Maße stehen in Metern`]] : []);
+function fitFaults({ height, depth, desk, clear }: RestDef): Fault[] {
   const over = desk && desk.height - height, out: Fault[] = [];
   if (outside(height, HEIGHT)) out.push(["height", `der Sitz ist ${cm(height)} hoch, erwartet ${cm(HEIGHT[0])} bis ${cm(HEIGHT[1])}`]);
   if (over !== undefined && outside(over, DESK)) out.push(["desk.height", `die Platte liegt ${cm(over)} über dem Sitz, erwartet ${cm(DESK[0])} bis ${cm(DESK[1])}. Sonst stoßen die Schenkel an, oder die Arme reichen nicht hinauf`]);
-  if (clear !== undefined && clear < CLEAR - EPS) out.push(["clear", `vor der Sitzmitte sind nur ${cm(clear)} frei, Knie und Füße brauchen ${cm(CLEAR)}`]);
-  return out;
+  if (clear !== undefined && clear < CLEAR[0] - EPS) out.push(["clear", `vor der Sitzmitte sind nur ${cm(clear)} frei, Knie und Füße brauchen ${cm(CLEAR[0])}`]);
+  return [...out, ...tooBig("depth", "die Tiefe des Sitzes ist", depth, DEPTH), ...tooBig("desk.edge", "die Kante der Platte liegt vor der Sitzmitte um", desk?.edge, EDGE), ...tooBig("clear", "vor der Sitzmitte frei sind", clear, CLEAR[1])];
 }
 
 /** Wohin sie aufsteht, liegt auf dem Weg und nah genug an jedem Platz, der diesen Sitz nennt. */

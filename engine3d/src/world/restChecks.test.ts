@@ -59,6 +59,17 @@ test("FA-E-51: Maße, in denen niemand sitzen kann, sind ein Fehler, die Grenzen
   for (const height of [0.3, 0.7]) for (const over of [0.18, 0.3]) assert.deepEqual(fields({ height, clear: 0.45, desk: { height: height + over, edge: 0.23 } }), []);
 });
 
+test("FA-E-51: Zentimeter statt Meter fallen bei jedem Maß auf (room3d.rest-fit)", () => {
+  const fields = (rest: object) => check({ bank: rest }, [sit("anna", "bank")]), wrong = (field: string) => [`${FILE} › rests.bank.${field} (room3d.rest-fit)`];
+  assert.deepEqual(fields({ height: 56 }), wrong("height"));
+  assert.deepEqual(fields({ ...BENCH, depth: 29 }), wrong("depth"));
+  assert.deepEqual(fields({ ...BENCH, clear: 55 }), wrong("clear"));
+  assert.deepEqual(fields({ ...BENCH, desk: { height: 79, edge: 0.23 } }), wrong("desk.height"));
+  assert.deepEqual(fields({ ...BENCH, desk: { height: 0.79, edge: 23 } }), wrong("desk.edge"));
+  assert.deepEqual(fields({ ...BENCH, depth: 0.61, desk: { height: 0.79, edge: 0.36 } }), [...wrong("depth"), ...wrong("desk.edge")], "knapp darüber");
+  assert.deepEqual(fields({ ...BENCH, depth: 0.6, clear: 2, desk: { height: 0.79, edge: 0.35 } }), [], "die Grenzen selbst");
+});
+
 test("FA-E-51: die Bänke des Lehrsaals halten diese Maße ein", () => {
   assert.deepEqual(check({ bank: { height: SEAT.top, desk: { height: DESK.top, edge: 0.23 } } }, [sit("anna", "bank")]), []);
 });

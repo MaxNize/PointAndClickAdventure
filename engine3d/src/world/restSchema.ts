@@ -1,5 +1,5 @@
 // Schema von `rests` in world3d/<raum>/*.json: Ruheplätze, auf denen eine Figur sitzt (FA-E-51). Wo einer liegt und wohin sie
-// blickt, steht am Platz der Figur in room.json, hier nur die Maße. Daraus rechnet restPose.ts die Haltung. Regeln: docs/vertrag/figur.md.
+// blickt, steht am Platz der Figur in room.json, hier nur die Maße. Daraus rechnet restPose.ts die Haltung. Regeln: docs/vertrag/ruheplatz.md.
 import { z } from "zod";
 import { point, positive } from "@engine/core/schema/common.ts";
 import { strict } from "./strict.ts";

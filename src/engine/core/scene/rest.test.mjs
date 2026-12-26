@@ -6,11 +6,12 @@ import { initialState } from "../state/conditions.ts";
 import { placementOf, restOf } from "./placement.ts";
 
 const SEAT = { character: "gast", x: 100, y: 200, facing: "back", walkTo: { x: 300, y: 300 }, verbs: { look: [] } };
-const roomOf = (...characters) => roomSchema.parse({
-  schemaVersion: 1, id: "r", name: "Raum", walkable: { outer: [[0, 0], [1000, 0], [1000, 500], [0, 500]] },
+const roomOf = (...characters) => roomNamed("r", ...characters);
+const roomNamed = (id, ...characters) => roomSchema.parse({
+  schemaVersion: 1, id, name: "Raum", walkable: { outer: [[0, 0], [1000, 0], [1000, 500], [0, 500]] },
   depth: { far: { y: 0, scale: 1 }, near: { y: 1080, scale: 1 } }, spawns: { start: { x: 300, y: 300, facing: "front" } }, characters,
 });
-const stateWith = (flags = [], pose) => ({ ...initialState(), flags: new Set(flags), figures: new Map(pose ? [["figur-gast", { path: [], ...pose }]] : []) });
+const stateWith = (flags = [], pose) => ({ ...initialState(), room: "r", flags: new Set(flags), figures: new Map(pose ? [["figur-gast", { path: [], ...pose }]] : []) });
 
 test("FA-E-51: `rest` ist freiwillig, ein Platz ohne bleibt genau, wie er war", () => {
   const plain = roomOf(SEAT);
@@ -34,4 +35,13 @@ test("FA-E-51: wer läuft oder woanders steht, sitzt nicht. Wer sich nur umdreht
   assert.equal(restOf(room, "gast", stateWith([], { x, y, path: [[300, 300]] })), undefined, "läuft los");
   assert.equal(restOf(room, "gast", stateWith([], { x: 300, y: 300 })), undefined, "steht woanders");
   assert.equal(restOf(room, "gast", stateWith([], { x, y: 300 })), undefined);
+});
+
+test("FA-E-51: eine Pose gilt nur im aktuellen Raum. Steht die Figur auch anderswo auf einem Platz, sitzt sie dort weiter", () => {
+  const seat = { ...SEAT, rest: "bank-1" }, here = roomNamed("r", { ...SEAT, x: 600 }), there = roomNamed("s", seat);
+  for (const pose of [undefined, { x: 300, y: 300 }, { x: 600, y: 200, path: [[300, 300]] }]) {
+    assert.equal(restOf(here, "gast", stateWith([], pose)), undefined, "hier nennt ihr Platz keinen");
+    assert.equal(restOf(there, "gast", stateWith([], pose)), "bank-1", "der Weg hier geht den Platz dort nichts an");
+    assert.equal(restOf(roomNamed("r", seat), "gast", stateWith([], pose)), pose ? undefined : "bank-1", "derselbe Platz im aktuellen Raum");
+  }
 });

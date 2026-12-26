@@ -15,8 +15,9 @@ export const homeOf = (room: Placed, character: string, state: WorldState): Char
   placementOf(room, character, state) ?? room.characters?.find((p) => p.character === character);
 
 type Spot = { readonly x: number; readonly y: number };
-/** Spielstand samt den Figuren mit eigener Pose, wie `GameState.figures` */
-type Moving = WorldState & { readonly figures?: ReadonlyMap<string, Spot & { readonly path: readonly unknown[] }> };
+type Poses = ReadonlyMap<string, Spot & { readonly path: readonly unknown[] }>;
+/** Spielstand samt den Figuren mit eigener Pose, wie `GameState.figures`. Sie gelten nur in dem Raum, in dem gespielt wird. */
+type Moving = WorldState & ({ readonly figures?: undefined } | { readonly room: string; readonly figures: Poses });
 
 /** Steht diese Pose genau auf dem Platz? */
 export const isAt = (pose: Spot, placed: Spot): boolean => pose.x === placed.x && pose.y === placed.y;
@@ -24,9 +25,10 @@ export const isAt = (pose: Spot, placed: Spot): boolean => pose.x === placed.x &
 /**
  * Ruheplatz, auf dem die Figur gerade sitzt (FA-E-51): `rest` ihres gültigen Eintrags. `undefined`: Sie steht, sie ist nicht
  * zu sehen, sie läuft noch, oder ihre eigene Pose (`walkTo`) liegt woanders. Eine Pose nur aus `face` ändert daran nichts.
+ * In jedem anderen Raum als `state.room` zählt keine Pose, dort sitzt sie, wie der Platz es sagt.
  */
-export function restOf(room: Placed, character: string, state: Moving): string | undefined {
-  const placed = placementOf(room, character, state), pose = state.figures?.get(`figur-${character}`);
+export function restOf(room: Pick<Room, "id" | "characters">, character: string, state: Moving): string | undefined {
+  const placed = placementOf(room, character, state), pose = state.figures && state.room === room.id ? state.figures.get(`figur-${character}`) : undefined;
   return pose && placed && (pose.path.length > 0 || !isAt(pose, placed)) ? undefined : placed?.rest;
 }
 
