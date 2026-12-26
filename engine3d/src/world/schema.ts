@@ -170,7 +170,7 @@ const look = strict({
 });
 
 const emitter = strict({
-  effect: z.enum(["sparks", "steam", "embers", "flame", "candle", "dust", "drip", "squeak", "water", "firework", "heat"]), node: node("emit", "anchor"), rate: notNegative,
+  effect: z.enum(["sparks", "steam", "embers", "flame", "candle", "dust", "drip", "squeak", "water", "firework", "heat", "breath"]), node: node("emit", "anchor"), rate: notNegative,
   /** nur für `water` und `firework`, dort die Farbe von Strahl oder Blüte */
   color: color.optional(),
   /** nur für `heat`: Breite und Höhe der flimmernden Luft in m, raumlokaler Versatz vom Knoten, Anteil, der auch ohne Antrieb bleibt */

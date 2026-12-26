@@ -24,6 +24,10 @@ export const GATEKEEPER: V3 = [17.4, 0, 13.1];
 /** Fackel tief im Tor, sie macht den Gang dahinter sichtbar */
 export const TORCH: V3 = [21.7, 2.5, 19.4];
 /** Wo der Atem der Frierenden steht: Mund von Fides, Audacia, Regina, Honor und Gutta. Vita hat keinen. */
-export const BREATH = { fides: [16, 1.42, 1.72], audacia: [17.4, 1.42, 1.72], regina: [21, 1.38, 1.72], honor: [22.4, 1.42, 1.72], gutta: [24.6, 1.6, 2.35] } as const satisfies Record<string, V3>;
+export const BREATH = { fides: [16, 1.4, 1.87], audacia: [17.4, 1.4, 1.87], regina: [20.94, 1.33, 1.88], honor: [22.4, 1.4, 1.87], gutta: [24.4, 1.5, 2.6] } as const satisfies Record<string, V3>;
+/** Wohin er geht, wenn nicht zum Stein: Gutta steht quer, Regina wendet sich beim Gebet zu Vita. */
+export const BREATH_WAY: Partial<Record<keyof typeof BREATH, V3>> = { gutta: [-1, -0.2, 0], regina: [-0.55, -0.15, -0.85] };
+/** Der Atem der beiden Kinder, sie sehen einander an. */
+export const CHILD_BREATH = { "kind-1": [14.45, 1, 2.6], "kind-2": [14.95, 1, 2.6] } as const satisfies Record<string, V3>;
 export const clamp = (t: number, a = 0, b = 1) => Math.min(b, Math.max(a, t));
 export const smooth = (a: number, b: number, t: number) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
