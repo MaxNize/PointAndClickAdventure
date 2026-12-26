@@ -54,7 +54,7 @@ const frontAt = (side: Side): Surface => (a, v) => {
     guide.z += 0.03 * Math.sin(Math.PI * u) * smooth(0, 0.35, w);
     joined(guide, hung, right, u, w);
     const x = onTrunk(guide).x;
-    return rolled(dressed(guide, phase, w * 0.12, lay * smooth(0.055, 0.024, x) + stitch(x + past) * smooth(neck, 0.6, w) + sunk((1 - u) * 0.085)), smooth(0.097, 0, u) * smooth(neck, 0.8 * neck, w));
+    return rolled(dressed(guide, phase, w * 0.12, lay * smooth(0.055, 0.024, x) * smooth(0, 0.15, w) + stitch(x + past) * smooth(neck, 0.6, w) + sunk((1 - u) * 0.085)), smooth(0.097, 0, u) * smooth(neck, 0.8 * neck, w));
   }
   const y = highAt((v - ARM) / (1 - ARM)), start = from(y), turn = mix(start, Math.PI / 2, u), r = girth(turn, y), edge = (turn - start) * r;
   // Die Kante rollt weich nach innen, statt als Brett zu stehen
