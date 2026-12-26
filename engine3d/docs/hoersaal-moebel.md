@@ -22,4 +22,4 @@ Bausätze für Bänke, Kreide und Handschrift, zuerst im Lehrsaal benutzt. Allge
 
 ## Seile zu den Läden
 
-Die drei Seile vom Hebel laufen am Lehrerpult in den Boden (`lehrerpult/lever.ts`). An jedem Fenster kommt eines wieder heraus, läuft über eine Rolle am Fuß des Ständers nach oben und von dort zum Laden (`pulley` in `lehrsaal-fenster-1/window.ts`). Sie bewegen sich nicht, nur der Hebel und die Gewichte.
+Die drei Seile vom Hebel laufen am Lehrerpult in den Boden (`lehrerpult/lever.ts`). An jedem Fenster kommt eines wieder heraus, läuft über eine Rolle am Fuß des Ständers nach oben und von dort zum Laden (`pulley` in `lehrsaal-fenster-1/window.ts`). Es ist derselbe helle Hanf wie am Hebel, dunkles Seil sieht man vor dem Holz nicht. Es bewegen sich nur der Hebel und die Gewichte.

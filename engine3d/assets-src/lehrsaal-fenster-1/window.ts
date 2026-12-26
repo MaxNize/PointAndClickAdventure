@@ -50,14 +50,14 @@ function sash(kit: Kit): Goods {
 }
 /** Umlenkrolle oben am Ständer und Seil. Das Gewicht läuft auf dem Seil, wenn die Läden fallen. */
 const WEIGHT_X = 0.925;
-/** Unten lenkt eine kleinere Rolle das Seil in den Boden, dort läuft es zum Hebel am Lehrerpult (`lehrerpult/lever.ts`). */
+/** Unten lenkt eine kleinere Rolle das Seil in den Boden, dort läuft es zum Hebel am Lehrerpult (`lehrerpult/lever.ts`). Derselbe helle Hanf wie dort. */
 const FOOT = { x: WEIGHT_X + 0.085, y: 0.38, r: 0.04, hole: WEIGHT_X + 0.19 } as const;
 export function pulley(kit: Kit): Goods {
   const wheel = (r: number, at: V3) => kit.place(kit.lathe([[0, -0.014], [r, -0.014], [r - 0.015, 0], [r, 0.014], [0, 0.014]], { segments: 18, bevel: 0.002 }), { at, rotate: [90, 0, 0] }), block = (y: number, x = WEIGHT_X) => kit.place(kit.bevelBox(0.05, 0.16, 0.09, { bevel: 0.005, segments: 1, rim: 0 }), { at: [x, y, 0.16] });
   const bow = [180, 200, 220].map((deg): V3 => { const a = (deg * Math.PI) / 180; return [FOOT.x + Math.cos(a) * FOOT.r, FOOT.y + Math.sin(a) * FOOT.r, 0.2]; });
   const rope = [[[WEIGHT_X + 0.045, 4.62, 0.2], ...bow, [FOOT.hole, -0.01, 0.2]], [[WEIGHT_X - 0.045, 4.62, 0.2], [R + 0.03, SILL + SPRING - 0.1, 0.05]]] as V3[][];
-  const collar = kit.place(kit.lathe([[0.009, 0], [0.022, 0], [0.02, 0.006], [0.009, 0.006]], { segments: 14, bevel: 0 }), { at: [FOOT.hole, 0, 0.2] });
-  return { gusseisen: [wheel(0.055, [WEIGHT_X, 4.62, 0.2]), block(4.68), wheel(FOOT.r + 0.012, [FOOT.x, FOOT.y, 0.2]), block(FOOT.y + 0.02, FOOT.x)], messing: [collar], stoff: rope.map((p) => kit.tube(p, 0.007, { radial: 5, bend: 0 })) };
+  const collar = kit.place(kit.lathe([[0.011, 0], [0.026, 0], [0.024, 0.006], [0.011, 0.006]], { segments: 14, bevel: 0 }), { at: [FOOT.hole, 0, 0.2] });
+  return { gusseisen: [wheel(0.055, [WEIGHT_X, 4.62, 0.2]), block(4.68), wheel(FOOT.r + 0.012, [FOOT.x, FOOT.y, 0.2]), block(FOOT.y + 0.02, FOOT.x)], messing: [collar], papier: rope.map((p) => own(kit.paint(kit.tube(p, 0.009, { radial: 6, bend: 0 }), { tone: -0.05, dirt: 0.35 }))) };
 }
 const weight = (kit: Kit): Goods => ({ gusseisen: [kit.paint(kit.lathe([[0, 0], [0.045, 0], [0.052, 0.02], [0.052, 0.2], [0.034, 0.235], [0.012, 0.25], [0.012, 0.275], [0, 0.275]], { segments: 16 }), { tone: -0.1, wear: 0.35 })] });
 
