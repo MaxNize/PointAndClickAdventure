@@ -2,6 +2,7 @@
 // Grundspiels bleibt, wie er ist, deshalb passt sein gebackenes Licht weiter (tools/licht/key.mjs). Regeln: docs/vertrag/schicht.md.
 import type { ContentFiles } from "@engine/core/content/load.ts";
 import { fromZod, type Issue } from "./issues.ts";
+import { PALETTE_FILE } from "./palettes.ts";
 import { baseSchema, fragmentSchema } from "./schema.ts";
 import { SHARED } from "./stock.ts";
 import { strict } from "./strict.ts";
@@ -11,7 +12,8 @@ type Json = Record<string, unknown>;
 
 /** Dinge, die eine Schicht in einen fertigen Raum stellt */
 export const EXTRA = "beigabe.json";
-const MOODS = "world3d/effekte/stimmungen.json";
+/** Gemeinsame Dateien, die auf beiden Seiten stehen dürfen. Die Regeln der Schicht folgen auf die des Grundspiels, die letzte gewinnt. */
+const JOINED = ["world3d/effekte/stimmungen.json", PALETTE_FILE];
 /** Diese Dateien ändern das gebackene Licht nicht (`SILENT` in tools/licht/key.mjs). Ein Test vergleicht beide Listen. */
 export const LAYER_FILES: readonly string[] = ["sounds.json", "cameras.json", "figuren.json", "effekte.json", "szenen.json"];
 /** Was die Schicht dort hineinschreiben darf. Alles andere kann zum gebackenen Licht zählen. effekte.json und szenen.json prüft fileRules.ts. */
@@ -62,7 +64,7 @@ export type JoinedWorld = { files: Record<string, unknown>; issues: Issue[]; ext
 
 /** Datei aus einem gemeinsamen Ordner (stock.ts), die es auf beiden Seiten gibt */
 function joinShared(issues: Issue[], file: string, base: unknown, own: unknown): unknown {
-  if (file === MOODS) return joinFile(issues, file, base, own);
+  if (JOINED.includes(file)) return joinFile(issues, file, base, own);
   issues.push(error("layer.file-duplicate", file, "gibt es schon im Grundspiel. Lösch sie in der Schicht, sie benutzt die Datei des Grundspiels mit"));
   return base;
 }

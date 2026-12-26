@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "palettes": {
+    "albedo": {
+      "sonne": ["#c6dcff", 1], "himmel": ["#93b6ee", 1], "nacht": ["#8c9ce8", 1], "schatten": ["#4448c0", 1], "dunst": ["#98b8ec", 1],
+      "lampe": 0.5, "glas": 0.4
+    },
+    "albedo-winter": { "base": "albedo", "sonne": ["#b8d2ff", 1.05], "himmel": ["#84a8f0", 1.1] },
+    "albedo-fruehling": { "base": "albedo", "sonne": ["#e0ecff", 1.1], "himmel": ["#a8c8f4", 1.1] }
+  },
+  "rules": [
+    { "palette": "albedo", "when": { "flag": "kapitel1.begonnen" } },
+    { "palette": "albedo-winter", "when": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] } },
+    { "palette": "albedo-fruehling", "when": { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w14" }] } }
+  ]
+}

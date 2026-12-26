@@ -14,10 +14,14 @@ export const SILENT = ["sounds.json", "cameras.json", "figuren.json", "effekte.j
 /** Rechenschritt und die Dateiform, dazu die Umrechnung der Lichtwerte */
 const CODE = ["src/render/baked/lightFile.ts", "src/render/baked/codec.ts", "src/features/light/values.ts"];
 
-/** `look.picture` sind Belichtung, Leuchten und Vignette des fertigen Bildes. Gebacken wird davon nichts. */
-function withoutPicture(file) {
+/**
+ * `look.picture` sind Belichtung, Leuchten und Vignette des fertigen Bildes. `look.palette` und `role` sagen, wie das fertige Licht
+ * später umgerechnet wird (src/world/palettes.ts). Gebacken wird davon nichts.
+ */
+function bakedPart(file) {
   const { look, ...rest } = JSON.parse(fs.readFileSync(file, "utf8"));
-  if (look) delete look.picture;
+  if (look) { delete look.picture; delete look.palette; }
+  for (const lamp of Object.values(rest.lights ?? {})) delete lamp.role;
   return Buffer.from(JSON.stringify({ ...rest, look }));
 }
 
@@ -35,7 +39,7 @@ export function lightKey(room, options) {
   const text = (file) => add(path.relative(root, file).replaceAll("\\", "/"), textOf(file));
   for (const f of fs.readdirSync(dir).sort()) {
     if (!f.endsWith(".json") || SILENT.includes(f)) continue;
-    add(`world3d/${room}/${f}`, (f === "lights.json" ? withoutPicture : textOf)(path.join(dir, f)));
+    add(`world3d/${room}/${f}`, (f === "lights.json" ? bakedPart : textOf)(path.join(dir, f)));
   }
   for (const f of fs.readdirSync(tools).sort()) if (/\.(ts|json)$/.test(f) && !/\.test\.ts$|^(measure|test|build)/.test(f)) text(path.join(tools, f));
   for (const f of CODE) text(path.join(root, f));

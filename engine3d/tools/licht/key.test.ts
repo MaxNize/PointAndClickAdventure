@@ -34,6 +34,24 @@ test("FA-E-34: nach Änderung einer Lampe meldet der Prüfschritt genau diesen R
   assert.deepEqual(await reported(), ["turm"]);
 });
 
+test("FA-E-34: Rolle und Farbwelt einer Lampe ändern den Schlüssel nicht, ihre Farbe und jedes andere Feld schon", async (t) => {
+  const { root, write, reported } = project(t), key = () => lightKey("turm", { root }), look = { ambient: { sky: "#94809c", ground: "#5e4a78", intensity: 0.7 } };
+  const file = (lamp: object, more: object = {}) => write("world3d/turm/lights.json", { look: { ...look, ...more }, lights: { kerze: { intensity: 1, color: "#ffa050", ...lamp }, mond: { intensity: 2 } } });
+  file({});
+  const before = key();
+  file({ role: "lampe" }, { palette: "vorlage" });
+  assert.equal(key(), before);
+  for (const change of [{ color: "#c6dcff" }, { layer: "tag" }, { intensity: 1.1 }]) { file({ role: "lampe", ...change }, { palette: "vorlage" }); assert.notEqual(key(), before, JSON.stringify(change)); }
+  file({}, { ambient: { ...look.ambient, sky: "#4448c0" } });
+  assert.notEqual(key(), before, "das Grundlicht");
+  // Räume ohne die neuen Felder haben denselben Schlüssel wie vorher (feste Zahl im letzten Test).
+  write("world3d/keller/lights.json", { look: { palette: "vorlage" }, lights: { kerze: { intensity: 1, role: "lampe" } } });
+  const own = lightKey("keller", { root });
+  write("world3d/keller/lights.json", { look: {}, lights: { kerze: { intensity: 1 } } });
+  assert.equal(lightKey("keller", { root }), own);
+  assert.deepEqual(await reported(), ["keller", "turm"], "beide haben gegenüber dem Anfang ein „look“ bekommen");
+});
+
 test("FA-E-34: nach Änderung einer GLB-Datei meldet der Prüfschritt genau die Räume, in denen das Asset steht", async (t) => {
   const { write, reported } = project(t);
   write("assets-out/fass.glb", "neues Fass");
