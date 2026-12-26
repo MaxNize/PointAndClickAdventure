@@ -42,9 +42,9 @@ export function chalk(kit: Kit, seed: string) {
       p.forEach(([x, y], i) => {
         const a = p[Math.max(0, i - 1)]!, b = p[Math.min(p.length - 1, i + 1)]!, len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
         // Das Korn der Tafel hängt am Ort, nicht am Strich: Wo es tief liegt, bleibt jede Kreide aus
-        const grain = kit.noise((x + nx * off) * 95, (y + ny * off) * 95, 7), cover = grain + 0.45 * (1 - dry) - 0.3 * rim * dry - 0.32 * dry;
+        const grain = kit.noise((x + nx * off) * 95, (y + ny * off) * 95, 7), cover = grain + 0.45 * (1 - dry) - 0.42 * rim * (0.35 + dry) - 0.32 * dry + 0.1;
         if (cover < 0.24) { last = -1; return; }
-        const half = wide * (0.42 + 0.22 * Math.min(1, cover)) * press, at = points.length / 3;
+        const half = wide * (0.3 + 0.2 * Math.min(1, cover) + 0.34 * kit.noise(x * 260 + l * 7, y * 260, 13)) * press, at = points.length / 3;
         for (const s of [-1, 1]) { points.push(x + nx * (off + s * half), y + ny * (off + s * half), 0); look.push(red ? -1 : Math.min(1, 0.42 + cover * 0.75)); }
         if (last >= 0) index.push(last, at, at + 1, last, at + 1, last + 1);
         last = at;

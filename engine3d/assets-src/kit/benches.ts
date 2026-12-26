@@ -80,7 +80,7 @@ const timber = (kit: Kit, g: BufferGeometry, tone: number): BufferGeometry => ki
 /** Rückwand aus Brettern zwischen zwei Riegeln, dahinter das Fach für Bücher */
 function carcass(kit: Kit, { length, seed, tone = 0 }: Desk): BufferGeometry[] {
   const random = kit.rng(`wand/${seed}`), inner = length - 0.13, z = DESK.back, low = 0.115, high = DESK.top - ROUND - DESK.thick, count = Math.round(inner / 0.165), wide = inner / count, out: BufferGeometry[] = [];
-  for (let i = 0; i < count; i++) for (const back of [0, 180]) out.push(timber(kit, kit.place(plank(kit, wide - 0.003, high - low, 0.016, `${seed}/${i}`, 0.0035), { at: [(i + 0.5) * wide - inner / 2, (high + low) / 2, z + 0.004 * (random() - 0.5)], rotate: [0, back, 0] }), tone - 0.25 + 0.3 * (random() - 0.5)));
+  for (let i = 0; i < count; i++) for (const back of [0, 180]) out.push(timber(kit, kit.place(plank(kit, wide - 0.0012, high - low, 0.016, `${seed}/${i}`, 0.0035), { at: [(i + 0.5) * wide - inner / 2, (high + low) / 2, z + 0.004 * (random() - 0.5)], rotate: [0, back, 0] }), tone - 0.25 + 0.3 * (random() - 0.5)));
   for (const [y, h] of [[low + 0.02, 0.09], [high - 0.035, 0.07]] as const) out.push(timber(kit, kit.place(kit.board(inner + 0.02, h, 0.026, { bevel: 0.004, segments: 1, rim: 0 }), { at: [0, y, z - 0.018] }), tone - 0.1));
   const shelf = kit.place(kit.board(inner, 0.016, 0.21, { bevel: 0.002, segments: 1, rim: 0 }), { at: [0, DESK.shelf, z + 0.115] }), lip = kit.place(kit.board(inner, 0.034, 0.012, { bevel: 0.003, segments: 1, rim: 0 }), { at: [0, DESK.shelf + 0.012, z + 0.224] });
   return [...out, timber(kit, shelf, tone - 0.3), timber(kit, lip, tone - 0.02)];
@@ -100,7 +100,7 @@ function cheek(kit: Kit, x: number, sign: string | undefined): Goods {
     ...[1, -1].map((k) => flat(curl(k * 0.045, 0.1, 0.055, k > 0 ? -60 : 240, k > 0 ? 210 : -30), 0.006)),
     ...[-0.155, 0.155].map((z) => kit.place(kit.rivets([[0, 0, 0]], { radius: 0.01, style: "hex" }), { at: [x + 0.012 * Math.sign(z), 0.024, z], up: [0, 0, 1], rotate: [-90, 0, 0] })),
   ];
-  const cross = sign ? SIGNS[sign]!.map((path) => { const g = kit.tube(path.filter((_, i) => i % 2 === 0 || i === path.length - 1).map(([u, v]): V3 => [x, mid[1] + v * 0.135, -u * 0.135 * (x < 0 ? -1 : 1)]), 0.0062, { radial: 5, bend: 0.001 }); g.userData.painted = true; return kit.paint(g, { wear: 0.55, dirt: 0.35 }); }) : [];
+  const cross = sign ? SIGNS[sign]!.map((path) => { const g = kit.tube(path.map(([u, v]): V3 => [x, mid[1] + v * 0.135, -u * 0.135 * (x < 0 ? -1 : 1)]), 0.0062, { radial: 5, bend: 0 }); g.userData.painted = true; return kit.paint(g, { wear: 0.55, dirt: 0.35 }); }) : [];
   return { gusseisen: iron.map((g) => cast(g, { wear: 0.6 })), ...(cross.length && { messing: cross }) };
 }
 
@@ -112,7 +112,7 @@ export function seatBench(kit: Kit, { x, length, turn = 0, z = SEAT.away }: Seat
   const face = sheet(kit, { at: [0, 0], size: [length, 2 * edge], tiles: [Math.round(length / SEAT.depth), 1], depth: 4, open: 4, uv: (u, v) => [u + id, v + 0.2], spot: (u, v) => { const k = dip(u, v) * (0.55 + 0.6 * kit.noise(u * 14, v * 30, id)); return { h: -0.009 * dip(u, v) * smooth(edge, edge - 0.03, Math.abs(v)), wear: 0.2 + 0.65 * k, dirt: 0.35 * (1 - k), tone: tone - 0.15 + 0.6 * k }; } });
   const rims = [0, 180].map((back) => { const g = kit.place(kit.paint(strip(kit, [[edge, y], [edge + 0.005, y - 0.002], [edge + 0.008, y - 0.008], [edge + 0.008, 0.004 - y], [edge + 0.004, -y], [0, -y]], length, id), { tone: tone - 0.1, wear: 0.55, dirt: 0.3 }), { rotate: [0, back, 0] }); g.userData.painted = true; return g; });
   const ends = [-1, 1].map((k) => kit.place(kit.bevelBox(0.002, SEAT.thick - 0.006, SEAT.depth - 0.012, { bevel: 0 }), { at: [k * (length / 2 - 0.0005), -0.002, 0] }));
-  const board = kit.merge(face, ...rims, ...ends.map((g) => kit.paint(g, { tone: tone - 0.4, dirt: 0.5 })));
+  const board = kit.merge(kit.place(face, { at: [0, y, 0] }), ...rims, ...ends.map((g) => kit.paint(g, { tone: tone - 0.4, dirt: 0.5 })));
   const h = SEAT.top - SEAT.thick, side: V2[] = [[-0.13, 0], [-0.06, 0], [-0.035, 0.05], [0.035, 0.05], [0.06, 0], [0.13, 0], [0.12, 0.07], [0.085, 0.2], [0.09, h - 0.06], [0.115, h], [-0.115, h], [-0.09, h - 0.06], [-0.085, 0.2], [-0.12, 0.07]];
   const legs = [-1, 1].map((k) => timber(kit, kit.place(kit.uv(kit.extrude(side, { depth: 0.036, bevel: 0.004, segments: 1, rim: 0 }), "grain", { along: "y" }), { at: [k * (length / 2 - 0.16) - 0.018, 0, 0], rotate: [0, 90, 0] }), tone - 0.3));
   const rail = kit.paint(timber(kit, kit.place(kit.board(length - 0.24, 0.07, 0.024, { bevel: 0.004, segments: 1, rim: 0 }), { at: [0, 0.16, 0] }), tone - 0.2), { wear: 0.9, tone: 0.4, where: ([, v]) => (v > 0.185 ? 0.8 : 0) });

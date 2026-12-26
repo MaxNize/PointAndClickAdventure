@@ -18,7 +18,7 @@ export function book(kit: Kit, { w = 0.19, d = 0.135, t = 0.032, tone = 0, ribs 
   const spine = hide(kit.place(kit.extrude(Array.from({ length: 9 }, (_, i): V2 => { const a = -Math.PI / 2 + (Math.PI * i) / 8; return [Math.cos(a) * 0.007, t / 2 + (Math.sin(a) * t) / 2]; }), { depth: w, bevel: 0, rim: 0 }), { at: [-w / 2, 0, d / 2 - 0.001], rotate: [0, 90, 0] }));
   const bands = Array.from({ length: ribs }, (_, i) => hide(kit.place(kit.bevelBox(0.006, t * 0.94, 0.004, { bevel: 0.001, segments: 1 }), { at: [((i + 1) / (ribs + 1) - 0.5) * w, t / 2, d / 2 + 0.0065] })));
   const pages = own(kit.paint(kit.place(kit.bevelBox(w - 0.01, t - 0.006, d - 0.008, { bevel: 0 }), { at: [0, t / 2, -0.001] }), { tone: 0.35, dirt: 0.25 }));
-  return { leder: [...covers, spine, ...bands], papier: [pages] };
+  return { stoff: [...covers, spine, ...bands], papier: [pages] };
 }
 
 /** Beschriebene Zeilen als Tinte in XY, Grundlinien von oben nach unten */
@@ -45,7 +45,7 @@ export function openBook(kit: Kit, seed: string, { w = 0.3, h = 0.2, rows = [], 
   const arch = (x: number) => 0.012 * Math.sin(Math.min(1, Math.abs(x) / (w / 2)) * Math.PI * 0.86) + 0.004;
   const page = kit.deform(sheet(w, h, 0.004, 16, 1), (p) => { p.z += arch(p.x) - 0.004; }), cover = kit.paintWear(kit.paint(kit.place(kit.bevelBox(w + 0.012, 0.004, h + 0.01, { bevel: 0.001, segments: 1, rim: 0 }), { at: [0, 0.002, 0] }), { tone: -0.2 }), { amount: 0.7, radius: 0.006 });
   const ink = rows.length ? [own(kit.place(kit.deform(kit.merge(lines(kit, seed, rows, [-w / 2 + 0.02, h / 2 - 0.035], 0.0085, 0.024), lines(kit, `${seed}/r`, rows.slice(0, -1), [0.022, h / 2 - 0.035], 0.0085, 0.024)), (p) => { p.z += arch(p.x) + 0.0006; }), { rotate: FLAT, at: [0, 0.004, 0] }))] : [];
-  return { papier: [own(kit.paint(kit.paint(kit.place(page, { rotate: FLAT, at: [0, 0.004, 0] }), { tone, dirt: 0.1 }), { dirt: 0.8, tone: -0.4, where: ([x]) => Math.max(0, 1 - Math.abs(x) / 0.016) }))], leder: [cover], tafel: ink.map((g) => own(kit.paint(g, { tone: -0.6 }))) };
+  return { papier: [own(kit.paint(kit.paint(kit.place(page, { rotate: FLAT, at: [0, 0.004, 0] }), { tone, dirt: 0.1 }), { dirt: 0.8, tone: -0.4, where: ([x]) => Math.max(0, 1 - Math.abs(x) / 0.016) }))], stoff: [cover], tafel: ink.map((g) => own(kit.paint(g, { tone: -0.6 }))) };
 }
 /** Feder, liegt entlang X, Kiel nach links */
 export function quill(kit: Kit, tone = 0.6): Goods {

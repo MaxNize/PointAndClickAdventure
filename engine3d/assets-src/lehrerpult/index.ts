@@ -15,26 +15,46 @@ const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; 
 /** Ruß und Kohle unten rechts, nach oben ausgeleckt */
 const scorch = (kit: Kit, g: BufferGeometry): BufferGeometry => own(kit.paint(g, { tone: -1, dirt: 0.9, wear: 0, where: ([x, y, z]) => { const far = Math.hypot((x - 0.33) * 1.5, Math.max(0, y - 0.12) * 0.72) + 0.12 * (kit.noise(x * 16, y * 9, 4) - 0.5); return z > 0.1 ? Math.min(1, Math.max(0, (0.36 - far) * 6)) : 0; } }));
 
+const H = BODY.high - BODY.low, MID = (BODY.high + BODY.low) / 2, STILE = 0.05, RAIL = 0.07;
+type Add = (g: BufferGeometry, at: readonly [number, number, number], turn: number, tone: number) => void;
+
+/** Front: breite Mitte für die Sonne, daneben zwei schmale Füllungen. Gibt zurück, wo links die alte fehlt. */
+function face(kit: Kit, add: Add): { patch: number; narrow: number } {
+  const { w, d, low, high } = BODY, z = d / 2 - 0.012, narrow = 0.1, wide = w - 4 * STILE - 2 * narrow, side = (wide + STILE * 2 + narrow) / 2;
+  [-(wide + STILE) / 2, (wide + STILE) / 2, -(w - STILE) / 2, (w - STILE) / 2].forEach((x, i) => add(plank(kit, STILE, H, 0.024, `rahmen/${i}`), [x, MID, z], 0, -0.18));
+  for (const y of [low + RAIL / 2, high - RAIL / 2]) for (const [x, u] of [[0, wide], [-side, narrow], [side, narrow]] as const) add(plank(kit, u, RAIL, 0.0236, `quer/${y}/${x}`), [x, y, z], 0, -0.12);
+  for (const [x, u, tone] of [[0, wide, 0.02], [side, narrow, -0.08]] as const) {
+    const { frame, field } = panel(kit, u, H - 2 * RAIL, { deep: 0.014, grain: "y", step: 0.08, seed: `front/${x}` });
+    add(frame, [x, MID, z + 0.012], 0, -0.22); add(field, [x, MID, z + 0.012], 0, tone);
+  }
+  return { patch: -side, narrow };
+}
+/** Zwei Seiten und die Rückseite zum Lehrer */
+function flanks(kit: Kit, add: Add): void {
+  const { w, d, low, high } = BODY;
+  for (const side of [-1, 1]) {
+    const x = side * (w / 2 - 0.024), { frame, field } = panel(kit, d - 0.12, H - 2 * RAIL, { grain: "y", step: 0.1, seed: `seite/${side}` });
+    for (const g of [frame, field]) add(g, [side * (w / 2 - 0.012), MID, 0], side * 90, -0.12);
+    for (const z of [-1, 1]) add(plank(kit, 0.06, H, 0.024, `seite/${side}/${z}`), [x, MID, z * (d / 2 - 0.03)], side * 90, -0.2);
+    for (const y of [low + RAIL / 2, high - RAIL / 2]) add(plank(kit, d - 0.12, RAIL, 0.0236, `seite/${side}/${y}`), [x, y, 0], side * 90, -0.15);
+  }
+  const { frame, field } = panel(kit, w - 0.1, H - 0.1, { grain: "y", step: 0.2, seed: "hinten" });
+  for (const g of [frame, field]) add(g, [0, MID, -d / 2 + 0.016], 180, -0.3);
+}
+
 function body(kit: Kit): Goods {
-  const { w, d, low, high } = BODY, h = high - low, mid = (high + low) / 2, holz: BufferGeometry[] = [];
-  const add = (g: BufferGeometry, x: number, y: number, z: number, turn = 0, tone = 0) => holz.push(scorch(kit, walnut(kit, kit.place(kit.refine(g, 0.12), { at: [x, y, z], rotate: [0, turn, 0] }), tone)));
-  holz.push(own(kit.paint(kit.place(kit.bevelBox(w - 0.06, h, d - 0.06, { bevel: 0 }), { at: [0, mid, 0] }), { tone: -0.8 })));
-  // Front: breite Mitte für die Sonne, daneben zwei schmale Füllungen
-  const front = d / 2 - 0.012, stile = 0.05, rail = 0.07, narrow = 0.1, wide = w - 4 * stile - 2 * narrow, inner = h - 2 * rail;
-  const row = [[-(wide + stile) / 2, stile], [(wide + stile) / 2, stile], [-(w - stile) / 2, stile], [(w - stile) / 2, stile]] as const;
-  row.forEach(([x, u], i) => add(plank(kit, u, h, 0.024, `rahmen/${i}`), x, mid, front, 0, -0.18));
-  for (const [k, y] of [low + rail / 2, high - rail / 2].entries()) for (const [x, u] of [[0, wide], [-(wide + stile * 2 + narrow) / 2, narrow], [(wide + stile * 2 + narrow) / 2, narrow]] as const) add(plank(kit, u, rail, 0.0236, `quer/${k}/${x}`), x, y, front, 0, -0.12);
-  for (const [i, x, u] of [[0, 0, wide], [1, (wide + stile * 2 + narrow) / 2, narrow]] as const) { const { frame, field } = panel(kit, u, inner, { deep: 0.014, grain: "y", step: 0.08, seed: `front/${i}` }); add(frame, x, mid, front + 0.012, 0, -0.22); add(field, x, mid, front + 0.012, 0, i ? -0.08 : 0.02); }
-  // Links fehlt die alte Füllung: zwei helle Bretter, mit Nägeln darübergeschlagen
-  const patch = -(wide + stile * 2 + narrow) / 2;
-  for (const [i, y] of [mid - 0.16, mid + 0.155].entries()) holz.push(kit.paintWear(kit.paint(kit.place(kit.board(narrow + 0.05, 0.3 + 0.02 * i, 0.014, { bevel: 0.003, segments: 1, rim: 0 }), { at: [patch, y, front + 0.018], rotate: [0, 0, i ? -1.2 : 0.8] }), { tone: 0.75 }), { amount: 0.4, dirt: 0.3 }));
-  const nails = kit.rivets([-1, 1].flatMap((s) => [-0.29, -0.03, 0.03, 0.29].map((y) => [patch + s * 0.055, mid + y, front + 0.0255] as const)), { radius: 0.0045, style: "flat" });
-  for (const side of [-1, 1]) { const { frame, field } = panel(kit, d - 0.12, inner, { grain: "y", step: 0.1, seed: `seite/${side}` }); for (const g of [frame, field]) add(g, side * (w / 2 - 0.012), mid, 0, side * 90, -0.12); for (const z of [-1, 1]) add(plank(kit, 0.06, h, 0.024, `seite/${side}/${z}`), side * (w / 2 - 0.024), mid, z * (d / 2 - 0.03), side * 90, -0.2); for (const y of [low + rail / 2, high - rail / 2]) add(plank(kit, d - 0.12, rail, 0.0236, `seite/${side}/${y}`), side * (w / 2 - 0.024), y, 0, side * 90, -0.15); }
-  const behind = panel(kit, w - 0.1, h - 0.1, { grain: "y", step: 0.2, seed: "hinten" }); for (const g of [behind.frame, behind.field]) add(g, 0, mid, -d / 2 + 0.016, 180, -0.3);
+  const { w, d, low, high } = BODY, holz: BufferGeometry[] = [];
+  const add: Add = (g, at, turn, tone) => holz.push(scorch(kit, walnut(kit, kit.place(kit.refine(g, 0.12), { at, rotate: [0, turn, 0] }), tone)));
+  holz.push(own(kit.paint(kit.place(kit.bevelBox(w - 0.06, H, d - 0.06, { bevel: 0 }), { at: [0, MID, 0] }), { tone: -0.8 })));
+  const { patch, narrow } = face(kit, add);
+  flanks(kit, add);
+  // Links fehlt die alte Füllung: zwei Bretter, mit Nägeln darübergeschlagen
+  for (const [i, y] of [MID - 0.16, MID + 0.155].entries()) holz.push(kit.paintWear(kit.paint(kit.place(kit.board(narrow + 0.05, 0.3 + 0.02 * i, 0.014, { bevel: 0.003, segments: 1, rim: 0 }), { at: [patch, y, d / 2 + 0.006], rotate: [0, 0, i ? -1.2 : 0.8] }), { tone: 0.75 }), { amount: 0.4, dirt: 0.3 }));
+  const nails = kit.rivets([-1, 1].flatMap((s) => [-0.29, -0.03, 0.03, 0.29].map((y) => [patch + s * 0.055, MID + y, d / 2 + 0.0135] as const)), { radius: 0.0045, style: "flat" });
   // Säulen an den vorderen Ecken
   for (const s of [-1, 1]) {
     const x = s * (w / 2 + 0.004), z = d / 2 + 0.004;
-    holz.push(scorch(kit, walnut(kit, kit.place(fluted(0.021, h - 0.09, { flutes: 9 }), { at: [x, low + 0.045, z] }), 0.02)));
+    holz.push(scorch(kit, walnut(kit, kit.place(fluted(0.021, H - 0.09, { flutes: 9 }), { at: [x, low + 0.045, z] }), 0.02)));
     for (const [y, flip] of [[low, 1], [high, -1]] as const) holz.push(scorch(kit, walnut(kit, kit.place(spindle(kit, [[0, 0], [0.03, 0], [0.03, 0.014], [0.024, 0.02], [0.029, 0.028], [0.024, 0.037], [0.021, 0.046], [0, 0.046]], 14), { at: [x, y, z], scale: [1, flip, 1] }), 0.05)));
   }
   return { holz, gusseisen: [nails] };

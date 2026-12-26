@@ -28,7 +28,7 @@ function slate(kit: Kit): BufferGeometry {
       const y = -z, k = SEAMS.filter((s) => x > s).length, corner = smooth(0.62, 1.05, Math.hypot(x / (w / 2), y / (h / 2)) * 0.86), bow = Math.hypot(x + 0.5 * (k - 1) + 0.3, y + 1.5);
       const swipe = noise(bow * 9, Math.atan2(y + 1.5, x) * 2.2, 3), streak = noise(bow * 60, x * 1.5, 5), gap = Math.min(...SEAMS.map((s) => Math.abs(x - s)));
       const groove = 1 - smooth(0.0015, 0.012, gap), low = smooth(-h / 2 + 0.16, -h / 2, y);
-      return { h: -0.003 * groove, wear: 0, dirt: 0.1 + 0.62 * smooth(0.35, 0.75, swipe) * (0.55 + 0.5 * streak) + 0.35 * corner + 0.5 * low * noise(x * 7, 1, 9) + 0.4 * groove, tone: [-0.1, 0.12, -0.02][k]! - 0.5 * groove };
+      return { h: -0.003 * groove, wear: 0, dirt: 0.12 + 0.4 * smooth(0.3, 0.8, swipe) * (0.4 + 0.7 * streak) + 0.35 * corner + 0.5 * low * noise(x * 7, 1, 9) + 0.4 * groove, tone: [-0.1, 0.12, -0.02][k]! - 0.5 * groove };
     },
   });
   return own(kit.place(hang(kit, g), { at: [0, 0, BOARD.face] }));
@@ -63,7 +63,7 @@ function tray(kit: Kit): Partial<Record<"holz" | "gusseisen" | "stein" | "stoff"
   const felt = kit.paint(kit.place(kit.bevelBox(0.14, 0.022, 0.05, { bevel: 0.004, segments: 1, rim: 0 }), { at: [0.63, y + 0.025, 0.062], rotate: [0, 7, 0] }), { dirt: 0.9, tone: 0.6 }), grip = wood(kit, kit.place(kit.board(0.145, 0.022, 0.052, { bevel: 0.007, rim: 0 }), { at: [0.63, y + 0.047, 0.062], rotate: [0, 7, 0] }), 0.4);
   // Lappen über der Kante, unten schwer von nasser Kreide
   const cloth = kit.deform(kit.refine(kit.place(kit.bevelBox(0.2, 0.006, 0.34, { bevel: 0.002, segments: 1, rim: 0 }), { at: [0, 0, 0] }), 0.036), (p) => {
-    const s = p.z + 0.17, wave = 0.007 * Math.sin(p.x * 62 + s * 6) * smooth(0.1, 0.2, s), over = Math.max(0, s - 0.115);
+    const s = p.z + 0.17, wave = 0.014 * Math.sin(p.x * 62 + s * 6) * smooth(0.1, 0.2, s), over = Math.max(0, s - 0.115);
     p.x *= 1 - 0.16 * smooth(0.12, 0.34, s); p.z = 0.012 + Math.min(s, 0.115) + 0.006 + wave + p.y * (over > 0 ? 1 : 0); p.y = over > 0 ? 0.012 - over : p.y + 0.012 + 0.006 * kit.noise(p.x * 22, s * 22, 3);
   });
   const rag = own(kit.paint(kit.paint(kit.place(cloth, { at: [0.985, y + 0.026, 0], rotate: [0, 0, 0] }), { tone: 0.6 }), { dirt: 0.8, tone: 1, where: ([x, py]) => 0.7 * kit.noise(x * 25, py * 25, 8) + 0.2 }));
@@ -81,7 +81,7 @@ function tools(kit: Kit): { holz: BufferGeometry[]; messing: BufferGeometry[] } 
 
 export default defineAsset({
   id: "tafel",
-  budget: { triangles: 60000, size: [2.68, 2.0, 0.17], tolerance: 0.08 },
+  budget: { triangles: 82000, size: [2.68, 2.22, 0.18], tolerance: 0.08 },
   build(kit) {
     kit.ambient({ distance: 0.18, dirt: 0.2, wall: false, ground: false, growth: 0.12 });
     const front = BOARD.face + 0.0016, { w, h, mid } = BOARD;
