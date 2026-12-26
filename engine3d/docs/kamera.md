@@ -26,7 +26,7 @@
 
 ## Wechsel ohne Tür
 
-Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/passage.ts`): Sie steht im alten Raum still, wechselt bei Schwarz oder mit einem Schnitt und beginnt auf der Standardansicht des neuen, mit `einfahrt` dort. `travel.ts` wählt zwischen Tür und Durchgang.
+Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/passage.ts`): Sie steht im alten Raum still, wechselt bei Schwarz oder mit einem Schnitt und beginnt auf der Standardansicht des neuen, mit `einfahrt` dort. `travel.ts` wählt zwischen Tür und Durchgang. Nennt die Tür im alten Raum `"how": "schnitt"`, kommt auch an ihr dieser Schnitt, und nur `tuer-zu` erklingt.
 
 - Die Blende schreibt `view.exposure`, die Regie rührt es in dieser Zeit nicht an. Das erste Bild des neuen Raums ist ganz schwarz.
 - Das Ereignis `transit` trägt dann `passage`. Bildstimmung, Lichtbahnen, Kontaktschatten und das Licht auf Figuren und Türen springen mit dem Bild, statt wie an der Tür überzublenden (`leap.ts`, `rideLight.ts`).

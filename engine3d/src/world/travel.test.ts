@@ -10,6 +10,7 @@ import type { SceneEvents, ViewState } from "./context.ts";
 import type { NightLook } from "./nightLook.ts";
 import type { Passage } from "./passageSchema.ts";
 import { noCanvas } from "./noCanvas.ts";
+import type { Room3D } from "./schema.ts";
 import { createStage } from "./stage.ts";
 import { content, newRuntime, worlds } from "./testWorld.ts";
 import { createTravel } from "./travel.ts";
@@ -19,9 +20,10 @@ const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesproche
 /** Die Demo, ohne was beim Betreten geschieht: Dort begänne ein Gespräch, und der Kern nähme den zweiten Wechsel nicht an. */
 const quiet = { ...content, rooms: new Map([...content.rooms].map(([id, r]) => [id, { ...r, def: { ...r.def, onEnter: [] } }])) };
 /** Das Spiel ohne Bild ab dem Raum `home`. `passages` je Raum kommen dazu. */
-function play(t: Parameters<typeof noCanvas>[0], home: string, passages: Record<string, Record<string, Passage>>, /** Nur diese Räume stehen am Anfang, weitere holt `come`. */ rooms: readonly string[] = [...worlds.keys()]) {
+function play(t: Parameters<typeof noCanvas>[0], home: string, passages: Record<string, Record<string, Passage>>, /** Nur diese Räume stehen am Anfang, weitere holt `come`. */ rooms: readonly string[] = [...worlds.keys()], /** Türen, die schneiden: aus welchem Raum in welchen */ cuts: Record<string, string> = {}) {
   noCanvas(t);
-  const own = new Map([...worlds].map(([id, w]) => [id, passages[id] ? { ...w, passages: passages[id] } : w]));
+  const doorsOf = (id: string, { doors }: Room3D) => Object.fromEntries(Object.entries(doors).map(([h, door]) => [h, content.rooms.get(id)!.def.hotspots![h]!.exit!.room === cuts[id] ? { ...door, how: "schnitt" as const } : door]));
+  const own = new Map([...worlds].map(([id, w]) => [id, { ...w, passages: passages[id] ?? w.passages, doors: doorsOf(id, w) }]));
   const host = createRuntimeHost(newRuntime(home, quiet)), events = createEventBus<SceneEvents>(), camera = new PerspectiveCamera(34, 16 / 9), log: string[] = [], look = { exposure: 1 } as ViewState;
   const stage = createStage({ scene: new Scene(), content, worlds: own, assets: new Map(), rooms, onHit: () => undefined });
   const actors = createActors({ host, stage, events, assets: new Map(), players: ["lio"], figures: new Map(), nightLook: NIGHT, camera });
@@ -81,6 +83,15 @@ test("FA-E-31: zwei Wechsel im selben Tick, erst Blende, dann Tür: die Blende f
   const game = play(t, "werkstatt", { werkstatt: { galerie: BLENDE } });
   game.go("galerie", "foyer");
   watch(game, "werkstatt", "foyer");
+});
+
+for (const foyer of ["steht", "lädt noch"]) for (const [from, to] of [["werkstatt", "foyer"], ["foyer", "galerie"]] as const) test(`FA-E-31: Zwei Türen im selben Tick, ${from} → ${to} schneidet, das Foyer dazwischen ${foyer}: ein Schnitt aus dem alten Raum in den letzten`, (t) => {
+  const game = play(t, "werkstatt", {}, foyer === "steht" ? undefined : ["werkstatt", "galerie"], { [from]: to });
+  game.go("foyer", "galerie");
+  assert.deepEqual(game.visible(), ["werkstatt"]);
+  game.frame(0.02);
+  assert.deepEqual([game.visible(), game.look.exposure, game.travel.active, game.host.held], [["galerie"], 1, false, false]);
+  assert.deepEqual(game.log.slice(-2), ["threshold", "end"].map((p) => `${p} werkstatt galerie schnitt`));
 });
 
 test("FA-E-31: Steht der Raum hinter der Tür noch nicht, geht die Figur hin und wartet, der alte Raum bleibt, wie er ist, dann beginnt die Fahrt ohne Sprung", (t) => {

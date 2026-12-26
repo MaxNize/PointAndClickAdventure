@@ -137,11 +137,12 @@ Eine Tür ist **ein** Asset, das in beiden Räumen steht, an derselben Stelle de
 | `leaf` | Winkel des offenen Flügels in Grad, etwa `-100`. Das Vorzeichen folgt der Seite, auf der das Scharnier sitzt. In beiden Räumen gleich |
 | `open` | freiwillig: Die Tür steht immer offen |
 | `side` | freiwillig, nur im vorderen Raum: Seite, auf der die Kamera zur Tür kommt, von vorn gesehen. `1` ist rechts, `-1` links |
+| `how` | freiwillig: `schnitt` wechselt beim Hinausgehen **aus diesem Raum** in einem Bild, statt durch die Tür zu fahren. Der Rückweg bleibt eine Fahrt, solange die andere Seite es nicht auch nennt. Für Türen, hinter denen die Fahrt nur Wand zeigt. Im neuen Raum fällt die Tür hörbar zu. Hat der Raum gebackenes Licht, danach neu backen, denn `base.json` zählt zum Lichtschlüssel |
 
 | Regel | Fehlercode |
 |---|---|
 | Jede Tür hat einen Ausgang, und zwar auf beiden Seiten. Ausgänge ganz ohne Tür: [Wechsel ohne Tür](wechsel.md#wechsel-ohne-tür) | `room3d.door-unknown`, `room3d.door-missing` |
-| Beide Räume nennen sie, mit gleichem `leaf` und `open` | `room3d.door-single`, `room3d.door-mismatch` |
+| Beide Räume nennen sie, mit gleichem `leaf` und `open`. `how` darf ungleich sein | `room3d.door-single`, `room3d.door-mismatch` |
 | Beide Räume stellen sie an dieselbe Stelle | `room3d.door-offset` |
 
 ## Graukästen

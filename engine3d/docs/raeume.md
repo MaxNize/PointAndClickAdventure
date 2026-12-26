@@ -27,10 +27,10 @@ Die Reihenfolge führt `src/world/roomHost.ts`. Gearbeitet wird am Ende eines Bi
 
 ## An der Tür
 
-- **Der Raum ist bereit:** Die Fahrt beginnt sofort.
-- **Er ist es noch nicht:** Die Figur geht zur Tür, im alten Raum läuft alles weiter, die Uhr des Kerns steht. Nach 1,5 s erscheint „Einen Moment, dahinter wird noch aufgebaut.“ Die Fahrt wird erst geplant, wenn der Raum steht, denn sie weicht seinen Figuren aus.
+- **Der Raum ist bereit:** Die Fahrt beginnt sofort. Mit [`how`](vertrag/raum.md#türen) an der Tür kommt stattdessen sofort der Schnitt.
+- **Er ist es noch nicht:** Die Figur geht zur Tür, im alten Raum läuft alles weiter, die Uhr des Kerns steht. Nach 1,5 s erscheint „Einen Moment, dahinter wird noch aufgebaut.“ Die Fahrt wird erst geplant, wenn der Raum steht, denn sie weicht seinen Figuren aus. Mit `how` wartet die Figur an der Tür, bis der Schnitt kommt.
 - **Nichts verbindet die Räume** (geladener Spielstand): Blende, je 0,25 s ab und auf.
-- **Zwei Wechsel, bevor der erste Raum steht:** Es geht vom sichtbaren Raum direkt in den letzten.
+- **Zwei Wechsel, bevor der erste Raum steht:** Es geht vom sichtbaren Raum direkt in den letzten, mit einem Schnitt, wenn eine der beiden Türen `how` nennt und die beiden Räume keine gemeinsame Tür haben.
 - **Während einer Fahrt beginnt schon der nächste Wechsel, und dessen Raum lädt noch:** Die Fahrt endet sofort. Die Figur steht, wo sie hinführte, und geht von dort zur nächsten Tür.
 
 ## Wenn etwas fehlt

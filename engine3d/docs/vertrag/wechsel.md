@@ -12,9 +12,9 @@ Ergänzt den [Vertrag für Räume](raum.md). Beides steht in `base.json`.
 
 - Der Schlüssel ist der **Raum, in den es geht**, nicht der Hotspot. Der Eintrag gilt für jeden Wechsel dorthin, auch aus Dialogen und Sequenzen (`changeRoom`), aber nur in diese Richtung.
 - `blende` geht über Schwarz. `ms` ist die ganze Dauer: die erste Hälfte dunkel, die zweite wieder hell. Der Klang folgt im selben Takt. `schnitt` wechselt in einem Bild und hat kein `ms`: Bild und Klang des alten Raums brechen zusammen ab.
-- **Die Tür hat Vorrang:** Verbindet eine Tür beide Räume, geht es immer durch sie, und ein Eintrag wirkt nicht.
+- **Die Tür hat Vorrang:** Verbindet eine Tür beide Räume, geht es immer durch sie, und ein Eintrag wirkt nicht. Soll die Kamera an einer Tür nicht fahren, sondern schneiden, steht das an der Tür selbst: `how` unter [`doors`](raum.md#türen).
 - Bis der neue Raum ganz da ist, nimmt das Spiel keine Befehle an. Ein Klick macht die Blende doppelt so schnell. Die Spielfigur steht danach am `spawn` des Wechsels.
-- **Zwei Wechsel hintereinander:** Überspringt jemand eine Szene, die erst nach B und dann nach C führt, kommt B nie ins Bild. Es geht aus dem alten Raum direkt nach C, sobald einer der beiden Wechsel ohne Tür ist, dann mit dessen Blende oder Schnitt.
+- **Zwei Wechsel hintereinander:** Überspringt jemand eine Szene, die erst nach B und dann nach C führt, kommt B nie ins Bild. Es geht aus dem alten Raum direkt nach C, sobald einer der beiden Wechsel ohne Tür ist, dann mit dessen Blende oder Schnitt. Eine Tür mit `how` zählt hier wie ein Wechsel ohne Tür.
 - Zu sehen ist immer nur ein Raum. Räume ohne gemeinsame Tür dürfen sich in der Welt also überlappen.
 
 | Regel | Fehlercode |
