@@ -240,7 +240,7 @@ export const frame = strict({
  * Tür an einem Ausgang: Asset des Türpaars, `leaf` ist der Winkel des offenen Flügels. `open`: steht immer offen.
  * `side` nur im Raum vor der Tür: Seite, auf der die Kamera zu ihr kommt (1 rechts, −1 links, von vorn gesehen).
  */
-const door = strict({ asset: id, leaf: number, open: z.boolean().optional(), side: z.union([z.literal(1), z.literal(-1)]).optional() });
+const door = strict({ asset: id, leaf: number, open: z.boolean().optional(), side: z.union([z.literal(1), z.literal(-1)]).optional(), /** nur für den Weg aus diesem Raum hinaus */ how: z.literal("schnitt").optional() });
 
 export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.optional(), mood, floor: floorFinish.optional(), ...entries });
 export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), passages, annex: z.record(id, annex).optional(), look: look.optional(), mood, floor: floorFinish.optional(), ...entries });
