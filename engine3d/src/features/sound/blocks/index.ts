@@ -5,17 +5,19 @@ import { CORRIDOR } from "./gang.ts";
 import { HALLS } from "./halls.ts";
 import { HITS } from "./hits.ts";
 import { JOURNEY } from "./journey.ts";
+import { LECTURE } from "./lehrsaal.ts";
 import { LOOPS } from "./loops.ts";
 import { FEAST } from "./feast.ts";
 import { MUSIC } from "./music.ts";
 import { ENDING } from "./prologende.ts";
+import { SQUARE } from "./platz.ts";
 import { EXAM } from "./pruefung.ts";
 import { ROOMS } from "./rooms.ts";
 import { SHOW } from "./show.ts";
 import type { Block, BlockSet } from "./types.ts";
 
 export type { Block, BlockKind } from "./types.ts";
-export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...ENDING, ...FLOORS, ...HALLS, ...MUSIC };
+export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...SQUARE, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...MUSIC };
 /** Abtastrate aller Bausteine außer der Musik */
 export const RATE = 48000;
 const CREST = 7;

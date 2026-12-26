@@ -7,7 +7,8 @@
   "spawns": {
     "start": { "x": 860, "y": 330, "facing": "left" },
     "von-lehrsaal": { "x": 760, "y": 230, "facing": "right" },
-    "von-professorenzimmer": { "x": 980, "y": 200, "facing": "front" }
+    "von-professorenzimmer": { "x": 980, "y": 200, "facing": "front" },
+    "von-platz": { "x": 1000, "y": 300, "facing": "left" }
   },
   "onEnter": [
     {
@@ -52,12 +53,32 @@
           "type": "if",
           "cond": { "all": [{ "flag": "vorlesung.vorbei" }, { "flag": "zeit.s1w1" }] },
           "then": [
-            { "type": "clearFlag", "flag": "zeit.s1w1" },
-            { "type": "setFlag", "flag": "zeit.s1w1-techniken" },
-            { "type": "wait", "ms": 900 },
-            { "type": "walkTo", "x": 850, "y": 330 },
-            { "type": "face", "facing": "right" },
-            { "type": "startDialog", "dialog": "techniken-fehlt" }
+            {
+              "type": "if",
+              "cond": { "flag": "gebet.gesprochen" },
+              "then": [
+                { "type": "clearFlag", "flag": "zeit.s1w1" },
+                { "type": "setFlag", "flag": "zeit.s1w1-techniken" },
+                { "type": "wait", "ms": 900 },
+                { "type": "walkTo", "x": 850, "y": 330 },
+                { "type": "face", "facing": "right" },
+                { "type": "startDialog", "dialog": "techniken-fehlt" }
+              ],
+              "else": [
+                { "type": "wait", "ms": 700 },
+                {
+                  "type": "say",
+                  "text": "Religion! Wer sitzen will, war hier falsch. Wir gehen zum Incendium.",
+                  "speaker": "cognitio-gutta-professor"
+                },
+                {
+                  "type": "say",
+                  "text": "Mäntel zu. Wer friert, hat nicht zugehört.",
+                  "speaker": "cognitio-gutta-professor"
+                },
+                { "type": "changeRoom", "room": "platz", "spawn": "aus-dem-tor" }
+              ]
+            }
           ]
         }
       ]
@@ -112,6 +133,20 @@
   },
   "parts": { "vitrine-stein": { "visibleIf": { "flag": "k1.r03.vorbei" } } },
   "characters": [
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1080,
+      "y": 300,
+      "facing": "left",
+      "walkTo": { "x": 850, "y": 330 },
+      "visibleIf": {
+        "all": [{ "flag": "vorlesung.vorbei" }, { "flag": "zeit.s1w1" }, { "not": { "flag": "gebet.gesprochen" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Professor Gutta. Er wartet nicht gern." }],
+        "talk": [{ "type": "say", "text": "Zum Incendium. Mir nach.", "speaker": "cognitio-gutta-professor" }]
+      }
+    },
     {
       "character": "audacia-ferrum-neue-freundin",
       "x": 1090,
