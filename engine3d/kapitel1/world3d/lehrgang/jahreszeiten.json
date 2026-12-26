@@ -18,8 +18,12 @@
       "drives": [
         { "do": "light", "light": "mond", "ms": 1200, "offMs": 1200 },
         { "do": "light", "light": "himmel-abend", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "wand-abend", "ms": 1200, "offMs": 1200 },
         { "do": "light", "light": "lehrsaalglas", "ms": 1200, "offMs": 1200 },
-        { "do": "light", "light": "saum-abend", "ms": 1200, "offMs": 1200 }
+        { "do": "light", "light": "saum-abend", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "abend-links", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "abend-mitte", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "abend-treppe", "ms": 1200, "offMs": 1200 }
       ]
     },
     "jahr-fruehling": {

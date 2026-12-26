@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "look": {
+    "palette": "albedo",
     "ambient": { "sky": "#6078c8", "ground": "#40509c", "intensity": 0.5 },
     "baked": {
       "ambient": { "sky": "#4c64d0", "ground": "#3c50c0", "intensity": 1 },
@@ -70,7 +71,7 @@
       "type": "sun",
       "with": "sonne",
       "color": "#88a4f8",
-      "intensity": 9,
+      "intensity": 13,
       "shaft": 0.5,
       "layer": "abend",
       "bakeGain": 0.4
@@ -249,7 +250,7 @@
       "type": "point",
       "position": [11.55, 2.1, 2.3],
       "color": "#5c7cec",
-      "intensity": 10,
+      "intensity": 14,
       "range": 14,
       "decay": 1.1,
       "bake": "full",
@@ -257,11 +258,23 @@
       "radius": 0.7,
       "layer": "abend"
     },
+    "wand-abend": {
+      "type": "point",
+      "position": [3.4, 1.5, 1.9],
+      "color": "#5c7cec",
+      "intensity": 3.4,
+      "range": 6,
+      "decay": 1.2,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.9,
+      "layer": "abend"
+    },
     "lehrsaalglas": {
       "type": "point",
       "position": [0.45, 1.75, 0.9],
       "color": "#ffa860",
-      "intensity": 1.6,
+      "intensity": 0.9,
       "range": 3.4,
       "decay": 1.4,
       "bake": "full",
@@ -281,7 +294,7 @@
       "range": 3,
       "decay": 1.2,
       "layer": "spalt",
-      "bakeGain": 0.001,
+      "bakeGain": 1e-10,
       "bake": "bounce"
     },
     "guttahof": {
@@ -365,6 +378,42 @@
       "bakedOnly": true,
       "radius": 0.09,
       "layer": "laternen"
+    },
+    "abend-links": {
+      "type": "point",
+      "position": [3.55, 2.5, 1.72],
+      "color": "#ffbe74",
+      "intensity": 1.4,
+      "range": 2.6,
+      "decay": 1.6,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.09,
+      "layer": "lehrsaalglas"
+    },
+    "abend-mitte": {
+      "type": "point",
+      "position": [6.92, 2.5, 1.72],
+      "color": "#ffbe74",
+      "intensity": 1.4,
+      "range": 2.6,
+      "decay": 1.6,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.09,
+      "layer": "lehrsaalglas"
+    },
+    "abend-treppe": {
+      "type": "point",
+      "position": [10.04, 2.42, 1.42],
+      "color": "#ffbe74",
+      "intensity": 1.1,
+      "range": 2.4,
+      "decay": 1.6,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.09,
+      "layer": "lehrsaalglas"
     },
     "vitrine-innen": {
       "type": "point",

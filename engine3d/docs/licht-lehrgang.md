@@ -13,7 +13,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Gang vor dem Lehrsaal (Kapit
 | Herbst, Woche 1, 2 und 4 | `sonne` | `herbst` | volles Laub, ab Woche 4 letzte Blätter |
 | Regen, Woche 6 | `wolken`, Partnerin ohne Ort | `regen` | Tropfen, Fäden, Pfützen im Hof |
 | Winter, Woche 19 und 20 | `sonne-winter`, Stand von `sonne` | `winter` | Schnee, Eisblumen |
-| Abend, Woche 2 und 20 | `mond`, Partnerin ohne Ort | `abend`, `laternen`, `lehrsaalglas` | Nachthimmel, in Woche 20 mit Schnee |
+| Abend, Woche 2 und 20 | `mond`, Partnerin ohne Ort | `abend`, `lehrsaalglas` (darin die Laternen des Abends) | Nachthimmel, in Woche 20 mit Schnee |
 | Frühling, Semester 2, Woche 1 | `sonne-fruehling`, Stand | `fruehling` | Blüten |
 | Sommernacht, Semester 2, Woche 14 | `mond-sommer`, Stand | `sommernacht`, `laternen` | dunkles Laub, Glühwürmchen |
 
@@ -21,13 +21,14 @@ Dazu kommt `gutta` für die offene Tür. Eine neue Zeit ist ein Eintrag in beide
 
 **Je Zeit genau eine Schicht,** Sonne und Himmel zusammen, denn sie gehen immer gemeinsam an. Warmes Licht (`laternen`, `lehrsaalglas`, `gutta`, `spalt`) liegt nie mit silbernem in einer Schicht. `lehrgangLicht.test.ts` prüft beides an den Lampenfarben.
 
-**Farbwelt Albedo:** Die Lampen stehen in Endfarbe, ohne Rolle. Der Stein ist rötlich und bleibt es. Silbern wird er durch bläulicheres Licht als im Lehrsaal (Werte wie im Korridor) und durch `bounceTint` 0,65: Mit 0,3 färbte der Abpraller vom Boden die Unterseiten der Balken orange. Stimmungen `gang-*` ändern nur den Kontrast, sie tönen nie, sonst färbten sie auch Augen und Kolben. Warm sind nur kleine Inseln: Laternen (Reichweite rund 3 m), Guttas Licht, das Glas der Lehrsaaltür, Fenster im Hof.
+**Farbwelt Albedo:** `look.palette` ist `albedo` ([Farbwelten](vertrag/farbwelten.md)). Die Lampen stehen in Endfarbe, ohne Rolle, denn den Gang gibt es nur in Kapitel 1. Der Stein ist rötlich und bleibt es. Silbern wird er durch bläulicheres Licht als im Lehrsaal (Werte wie im Korridor) und durch `bounceTint` 0,65: Mit 0,3 färbte der Abpraller vom Boden die Unterseiten der Balken orange. Stimmungen `gang-*` ändern nur den Kontrast, sie tönen nie, sonst färbten sie auch Augen und Kolben. Warm sind nur kleine Inseln: Laternen (Reichweite rund 3 m), Guttas Licht, das Glas der Lehrsaaltür, Fenster im Hof.
 
 - **Die Lampe der Sonne steht 11,5 m vor der Raummitte, nicht weiter.** Die Schattenkarte endet 19 m hinter der Lampe. Aus 14 m lag die linke Wand dahinter und leuchtete, als stünde sie im Freien.
 - **`himmel-*`** steht in der Fensterebene und streift an der Wand mit den Türen entlang. Die Sonne selbst läuft genau an ihr vorbei.
 - **`vorfeld`** beleuchtet den Boden zwischen Vorderwand und Bildrand. Dorthin reicht kein Fensterlicht.
 - **`guttaschein`** steht in der Nische hinter Guttas Tür. Die Kante des Türlochs zeichnet den Keil auf dem Boden.
 - **Nicht über die Belichtung abdunkeln.**
+- **Orangebraune Balkenseiten** kommen von keiner Lampe: `edgeGlow` in `src/materials/surface.ts` legt auf jedes Material einen warmen Saum (`#d98a62`), wo die Fläche vom Auge wegkippt. Er leuchtet selbst und bleibt deshalb in jeder Zeit gleich hell. Das gilt für alle Räume, im Raum lässt es sich nicht ändern.
 - **Das Laub ist doppelt gebaut:** `laub-hell` ist gemalt und leuchtet im Gegenlicht, wirft aber keinen Schatten. `laub-dunkel` wirft ihn und bleibt am Abend allein stehen.
 - **Die Aussicht** ist in Winkeln gemalt (`project.ts`) und biegt sich dicht um das Fenster, denn gleich links dahinter liegt die Bibliothek.
 - **Farben für die Farbwelt von Kapitel 1** stehen an je einer Stelle: Putz in `weather` (`lehrgang-huelle/walls.ts`), Himmel in `aussicht-lehrgang/sky.ts`, Grundlicht in `look.baked.ambient`, Bildfarbe in den Stimmungen `gang-*`.
@@ -48,7 +49,7 @@ Dazu kommt `gutta` für die offene Tür. Eine neue Zeit ist ein Eintrag in beide
 Die drei Türen der Rückwand halten sich an den engen Platz dort: Nichts reicht über 2,93 m (Rähm), neben der Tür zum Professorenzimmer bleiben links bis zur Vitrine nur 9 cm. `src/world/lehrgangTueren.test.ts` wacht darüber. Gemeinsame Teile stehen in `kit/doorframe.ts` (Futter, Schwelle, Griffspuren), Schilder in `kit/signs.ts`.
 
 - **Guttas Tür** führt in keinen Raum. Dahinter liegt eine 38 cm tiefe Nische mit einem gemalten Bild (`guttas-tuer/glow.ts`), alles Gemalte hinter der Lampe `guttaschein`. Seine Farben stehen in `WARM`. In der silbernen Farbwelt bleibt die Tür warm.
-- **`spaltlicht`** ist das Licht unter dem Blatt. Es steht 7 cm über dem Boden der Nische und wirft echten Schatten: Zwischen Lampe und Spalt wandern zwei Schuhe (`pivot:schuh-*`, `lehrgang/tueren.json`). Es leiht sich mit `seat` den Platz von `guttaschein`, denn nie brennen beide. `bakeGain` ist fast null: Der Abpraller reicht nur ein paar Zentimeter und lohnt keine Schicht, die Regel für `seat` verlangt aber eine.
+- **`spaltlicht`** ist das Licht unter dem Blatt. Es steht 7 cm über dem Boden der Nische und wirft echten Schatten: Zwischen Lampe und Spalt wandern zwei Schuhe (`pivot:schuh-*`, `lehrgang/tueren.json`). Es leiht sich mit `seat` den Platz von `guttaschein`, denn nie brennen beide. `bakeGain` ist `1e-10`: Der Abpraller reicht nur ein paar Zentimeter und lohnt keine Schicht, die Regel für `seat` verlangt aber eine. So klein wird sie ganz schwarz und kostet fast nichts, mit 0,001 war sie 1,3 MB Rauschen.
 - **Das Blatt** dreht sich mit einer Feder (`guttas-blatt`). Getrieben wird es von `guttas-tuer-zu`, deshalb ist `a` offen und `b` geschlossen.
 - **Aufgesetzte Teile gehören in einen eigenen Knoten** (Schild, Buchstaben, Beschlag). Sonst malt ihre Verdeckung schwarze Flecken auf das Holz oder Blech darunter.
 
@@ -56,10 +57,11 @@ Die drei Türen der Rückwand halten sich an den engen Platz dort: Nichts reicht
 
 Assets `treppe`, `vitrine`, `aushang`, `lehrgang-bank`, `lehrgang-leuchten`. Was wechselt, steht in `world3d/lehrgang/moebel.json`, `room.json` bleibt dafür gleich.
 
-- **Laternen:** Drei gebackene Lampen in einer eigenen Schicht `laternen`, denn sie brennen auch in der Sommernacht, wenn Abendmond und Abendhimmel aus sein sollen. Ein Signal schaltet Flamme und Licht zusammen. Die Bauform ist `lehrgang-leuchten/lantern.ts`, die Treppe benutzt sie mit. Die Lampe an der Treppe steht vor dem Pfosten, sonst bliebe der Wegweiser dunkel.
+- **Laternen:** Sie brennen am Abend und in der Sommernacht, aber verschieden stark. In der Sommernacht sind es `laterne-*` in der Schicht `laternen`, am Abend die schwächeren `abend-*` am selben Ort. Dort sind sie nur kleine Inseln, den Rest macht der Mond: Mehr warmes Licht färbt den rötlichen Putz rot. Die `abend-*` liegen mit in `lehrsaalglas`, das zur selben Zeit an ist, und kosten so keine Schicht. Die Bauform ist `lehrgang-leuchten/lantern.ts`, die Treppe benutzt sie mit. Die Lampe an der Treppe steht vor dem Pfosten, sonst bliebe der Wegweiser dunkel.
 - **`vitrine-leuchten`** ist das einzige Licht der Möbel in Echtzeit (grün, 1,3 m weit), denn der Stein liegt ab Woche 2 zu jeder Tageszeit dort.
 - **Aushang:** Die Blätter stehen in `aushang/texte.ts`, Wort für Wort aus den Sätzen beim Klick. Ein Test liest beides und vergleicht auch die Bedingungen. Ändert sich ein Satz in `room.json`, ändert sich das Blatt mit.
 - **Wegweiser:** Die Ziele (`SIGNS` in `treppe/index.ts`) prüft ein Test gegen die Ausgänge der Treppe und des Korridors.
+- **Rückseiten fehlen** an Bank, Hakenleiste und Zetteln (`kit/hidden.ts`): Jede Ecke kostet einen Lichtwert je Schicht. Türflügel zählen nicht, sie bewegen sich und sind nicht im gebackenen Licht.
 - **Der Aushang rechnet keine Verdeckung** (`kit.ambient(false)`). Alle Blätter der Wochen liegen am selben Platz und färbten sich sonst gegenseitig schwarz.
 - **Grenzen für Möbel** wacht `src/world/lehrgangMoebel.test.ts`: höchstens bis z 0,61, nichts vor einer Tür, keine Kamera näher als 8 cm.
 - **Bedingungen für wechselnde Teile immer positiv schreiben** (`any` der Wochen, kein `not`): Gebacken wird der Raum ohne ein einziges Flag. Was dort zu sehen ist, brennt seinen Schatten in die Wand und die Zettel dahinter.

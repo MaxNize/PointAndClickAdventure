@@ -1,6 +1,7 @@
 // Aushang im Lehrgang: Korktafel mit alten Zetteln, darauf das Blatt der Woche (`part:zettel-…`). Ursprung: Wand, Boden, Mitte der Tafel.
 import type { BufferGeometry, Object3D } from "three";
 import { cast, studs } from "../kit/fittings.ts";
+import { visible } from "../kit/hidden.ts";
 import { defineAsset } from "../kit/index.ts";
 import { sheet } from "../kit/ink.ts";
 import { plank } from "../kit/joinery.ts";
@@ -22,9 +23,9 @@ function ribbon(stroke: readonly V2[], wide: number): BufferGeometry {
   });
   return finish({ points, index });
 }
-/** Zettel: Papier mit hochgebogener Ecke, Mitte im Ursprung */
+/** Zettel: Papier mit hochgebogener Ecke, Mitte im Ursprung. Die Rückseite fehlt, sie kostete nur Lichtwerte. */
 function paper(kit: Kit, w: number, h: number, tone: number, curl = 0.02): BufferGeometry {
-  const g = kit.deform(sheet(w, h, 0.0012, 10, 10), (p) => { p.z += curl * Math.max(0, p.x / w - p.y / h - 0.62) ** 1.5 * 3; });
+  const g = visible(kit.deform(sheet(w, h, 0.0012, 10, 10), (p) => { p.z += curl * Math.max(0, p.x / w - p.y / h - 0.62) ** 1.5 * 3; }), (_, n) => n[2] > -0.3);
   return own(kit.paint(kit.paint(g, { tone, dirt: 0.12 }), { dirt: 0.5, where: ([x, y]) => Math.max(0, kit.noise(x * 9 + tone * 7, y * 9, 1) - 0.55) }));
 }
 const WIDTH = 0.6, HEIGHT = 0.68, INNER = WIDTH - 0.07;

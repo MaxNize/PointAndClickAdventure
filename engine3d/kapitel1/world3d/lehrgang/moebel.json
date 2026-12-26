@@ -153,9 +153,23 @@
           { "flag": "zeit.s2w14" }
         ]
       },
+      "drives": [{ "do": "show", "node": "part:gang-laternen" }, { "do": "show", "node": "part:treppenlaterne-an" }]
+    },
+    "laternen-sommer": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s2w14" },
+          {
+            "not": {
+              "any": [
+                { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
+                { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] }
+              ]
+            }
+          }
+        ]
+      },
       "drives": [
-        { "do": "show", "node": "part:gang-laternen" },
-        { "do": "show", "node": "part:treppenlaterne-an" },
         { "do": "light", "light": "laterne-links", "ms": 1200, "offMs": 1200 },
         { "do": "light", "light": "laterne-mitte", "ms": 1200, "offMs": 1200 },
         { "do": "light", "light": "laterne-treppe", "ms": 1200, "offMs": 1200 }

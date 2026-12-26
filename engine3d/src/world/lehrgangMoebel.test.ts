@@ -147,13 +147,16 @@ test("FA-E-34: Die Laternen im Lehrgang brennen genau dann, wenn ihr Licht an is
     const d = createRoomDrives(world, def);
     d.sync({ flags: new Set(flags), inventory: new Map() }, { snap: true }); d.update(0);
     for (const part of ["part:gang-laternen", "part:treppenlaterne-an"]) assert.equal((d.shown.get(part) ?? 1) > 0, on, `${flags.join()}: ${part}`);
-    for (const lamp of ["laterne-links", "laterne-mitte", "laterne-treppe"]) assert.equal(d.isOn("lights", lamp), on, `${flags.join()}: ${lamp}`);
+    const summer = flags.includes("zeit.s2w14");
+    for (const place of ["links", "mitte", "treppe"]) assert.deepEqual([d.isOn("lights", `laterne-${place}`), d.isOn("lights", `abend-${place}`)], [on && summer, on && !summer], `${flags.join()}: ${place}`);
   }
 });
 test("FA-E-34: Die Laternen im Lehrgang haben eine eigene Schicht, sonst schalteten sie in der Sommernacht Abendmond und Abendhimmel mit an", () => {
-  const { lights = {}, signals = {} } = world as unknown as { lights?: Record<string, { layer?: string }>; signals?: Record<string, { drives: { do: string; light?: string }[] }> };
+  const { lights = {}, signals = {} } = world as unknown as { lights?: Record<string, { layer?: string; intensity?: number }>; signals?: Record<string, { drives: { do: string; light?: string }[] }> };
   const lanterns = ["laterne-links", "laterne-mitte", "laterne-treppe"], lamps = (name: string) => signals[name]!.drives.flatMap((d) => (d.do === "light" ? [d.light] : []));
   assert.deepEqual(Object.keys(lights).filter((name) => lights[name]!.layer === "laternen"), lanterns, "in der Schicht liegen nur die Laternen");
-  assert.deepEqual(lamps("laternen"), lanterns, "das Signal schaltet nichts anderes");
+  assert.deepEqual(lamps("laternen-sommer"), lanterns, "das Signal schaltet nichts anderes");
+  // Am Abend brennen sie schwächer (docs/licht-lehrgang.md), an denselben Orten.
+  for (const name of lanterns) assert.ok(lights[name.replace("laterne", "abend")]!.intensity! < lights[name]!.intensity!, name);
   for (const name of ["mond", "himmel-abend"]) assert.notEqual(lights[name]!.layer, "laternen", name);
 });

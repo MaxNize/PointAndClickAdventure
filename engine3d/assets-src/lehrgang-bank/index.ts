@@ -2,6 +2,7 @@
 // Ursprung: Mitte der Bank auf dem Boden. Die Wand liegt `WALL` hinter ihr.
 import type { BufferGeometry } from "three";
 import { cast, studs } from "../kit/fittings.ts";
+import { visible } from "../kit/hidden.ts";
 import { defineAsset } from "../kit/index.ts";
 import type { V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
@@ -14,6 +15,8 @@ export const WALL = -0.275;
 const HOOKS = [-0.72, -0.48, -0.24, 0, 0.24, 0.48, 0.72], RAIL = 1.7, HANG: V3 = [0, RAIL - 0.03, WALL + 0.055], DRIP: V3 = [0.02, 0, 0.215];
 const beam = (kit: Kit, [w, h, d]: V3, at: V3, tone: number, along: "x" | "y" | "z", rotate?: V3): BufferGeometry => kit.paint(kit.uv(kit.place(kit.bevelBox(w, h, d, { bevel: 0.007, segments: 1, rim: 0 }), { at, rotate }), "grain", { along, offset: [at[0] * 3.1, at[2] * 7] }), { tone });
 
+/** Unterseiten und was an der Wand liegt, sieht keine Kamera. Jede Ecke weniger spart ihren Lichtwert in jeder Schicht. */
+const seen = (g: BufferGeometry): BufferGeometry => Object.assign(visible(g, ([, y, z], n) => n[1] > (y < RAIL ? -0.7 : -2) && !(n[2] < -0.7 && z < WALL + 0.03)), { userData: { ...g.userData } });
 function bench(kit: Kit): BufferGeometry[] {
   const seat = [-0.102, 0.102].map((z, i) => {
     const g = kit.deform(kit.refine(kit.uv(kit.bevelBox(1.8, 0.045, 0.198, { bevel: 0.009, segments: 2, rim: 0.02 }), "grain", { along: "x", offset: [i * 2.2, i] }), 0.09), (p) => { if (p.y > 0) p.y -= 0.007 * [-0.5, 0.02, 0.55].reduce((s, x) => s + Math.exp(-(((p.x - x) / 0.17) ** 2)), 0) * (0.6 + 0.4 * kit.noise(p.x * 6, p.z * 20, i)); });
@@ -41,7 +44,7 @@ export default defineAsset({
     const { wood, iron } = rail(kit), at = (i: number, dy = 0): V3 => [HOOKS[i], RAIL - 0.03 + dy, WALL + 0.05], stuff = (list: BufferGeometry[], material: "stoff" | "samt" | "leder" | "papier" = "stoff") => kit.mesh(Object.assign(kit.merge(list), { userData: { painted: true } }), material);
     const drop = kit.lathe([[0, -0.014], [0.007, -0.008], [0.008, 0], [0.003, 0.013], [0, 0.022]], { segments: 7, bevel: 0 });
     return kit.group(
-      kit.mesh(kit.merge(bench(kit)), "holz"), kit.pivot("hakenleiste", [0, 0, 0], kit.mesh(kit.merge(wood), "holz-dunkel"), kit.mesh(cast(iron, { wear: 0.6 }), "gusseisen")),
+      kit.mesh(seen(kit.merge(bench(kit))), "holz"), kit.pivot("hakenleiste", [0, 0, 0], kit.mesh(seen(kit.merge(wood)), "holz-dunkel"), kit.mesh(cast(seen(iron), { wear: 0.6 }), "gusseisen")),
       kit.part("muetzen", stuff([...cap(kit, at(1, -0.055), -14, -0.35, 1), ...cap(kit, at(5, -0.055), 17, -0.7, 5)], "papier"), stuff(cap(kit, at(2, -0.055), 11, 0.7, 3), "samt"), stuff(cap(kit, at(6, -0.055), -9, 0.9, 7), "leder")),
       kit.part("umhang", stuff(cloak(HANG, 0.98)), kit.mesh(kit.merge([damp(kit, [0.06, SEAT - 0.005, -0.05], 0.15, 3), damp(kit, [DRIP[0], 0.001, DRIP[2]], 0.25, 8)]), "putz", { castShadow: false }),
         kit.mesh(kit.merge([puddle(kit, [0.06, SEAT - 0.003, -0.05], 0.11, 3), puddle(kit, [DRIP[0], 0.004, DRIP[2]], 0.2, 8)]), "stahl-blank", { castShadow: false }), kit.pivot("tropfen", [DRIP[0], SEAT - 0.02, DRIP[2]], kit.mesh(drop, "glas-alt", { castShadow: false }))),

@@ -46,12 +46,12 @@ test("FA-E-34: Lampen einer Tageszeit im Lehrgang gehen zusammen an und aus", ()
 test("FA-E-34: In der Sommernacht brennen im Lehrgang die Laternen, Abendmond, Abendhimmel und das Glas der Lehrsaaltür sind aus", () => {
   const d = createRoomDrives(world, def);
   d.sync({ flags: new Set(["zeit.s2w14"]), inventory: new Map() }, { snap: true });
-  assert.deepEqual(["laterne-links", "laterne-mitte", "laterne-treppe", "mond-sommer", "mond", "himmel-abend", "lehrsaalglas"].map((l) => d.isOn("lights", l)), [true, true, true, true, false, false, false]);
+  assert.deepEqual(["laterne-links", "laterne-mitte", "laterne-treppe", "mond-sommer", "mond", "himmel-abend", "lehrsaalglas", "abend-links", "abend-mitte", "abend-treppe"].map((l) => d.isOn("lights", l)), [true, true, true, true, false, false, false, false, false, false]);
 });
 const warm = ({ color }: Lamp) => parseInt(color.slice(1, 3), 16) > parseInt(color.slice(5, 7), 16);
 test("FA-E-34: Im Lehrgang leuchten nur Laternen, Guttas Tür und das Glas der Lehrsaaltür warm, und keine gebackene Schicht mischt warm und silbern", () => {
   const all = Object.entries(lamps), names = all.filter(([, l]) => warm(l)).map(([n]) => n).sort();
-  assert.deepEqual(names, ["guttafleck", "guttahof", "guttaschein", "laterne-links", "laterne-mitte", "laterne-treppe", "lehrsaalglas", "spaltlicht"]);
+  assert.deepEqual(names, ["abend-links", "abend-mitte", "abend-treppe", "guttafleck", "guttahof", "guttaschein", "laterne-links", "laterne-mitte", "laterne-treppe", "lehrsaalglas", "spaltlicht"]);
   const baked = all.filter(([, l]) => l.bake !== "none" && !l.figures), layers = Map.groupBy(baked, ([, l]) => l.layer ?? "ruhe");
   for (const [layer, list] of layers) assert.equal(new Set(list.map(([, l]) => warm(l))).size, 1, `${layer}: ${list.map(([n]) => n).join(", ")}`);
 });
