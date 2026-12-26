@@ -30,7 +30,7 @@ Taste `M` schaltet allen Ton stumm. Lautstärke und Musik stehen hinter dem Knop
 
 Taste `V` schiebt die Zeichnung des Originals über den Raum. Das geht, solange niemand spricht und keine Szene läuft.
 
-Taste `R` oder der Knopf neben dem Inventar schlägt das Rezeptbuch auf (`src/engine/render/RecipeBook` im Hauptordner, eingekleidet von `src/ui/styles/book.css`). Knopf und Taste gibt es erst mit dem ersten freigeschalteten [Rezept](../../docs/architektur/asset-vertrag/gegenstand.md#rezept). Solange das Buch offen ist, steht die Uhr des Kerns (`host.hold("rezeptbuch")`). Beim allerersten Rezept öffnet es sich von selbst, sobald kein Skript mehr läuft: Eine Übergabe, die danach noch zu sehen sein soll, braucht im Skript ein `wait` hinter dem `setFlag`.
+Taste `R` oder der Knopf neben dem Inventar schlägt das Rezeptbuch auf (`src/engine/render/RecipeBook` im Hauptordner, eingekleidet von `src/ui/styles/book.css`). Knopf und Taste gibt es erst mit dem ersten freigeschalteten [Rezept](../../docs/architektur/asset-vertrag/gegenstand.md#rezept). Solange das Buch offen ist, steht die Uhr des Kerns (`host.hold("rezeptbuch")`). Beim allerersten Rezept öffnet es sich von selbst, sobald kein Skript mehr läuft: Eine Übergabe, die danach noch zu sehen sein soll, braucht im Skript ein `wait` hinter dem `setFlag`. Was im Buch entsteht, zeigt der Raum erst einen Atemzug nach dem Zuklappen (`src/app/afterBook.ts`): Die Antriebe an `hasItem` warten so lange, das Inventar nicht.
 
 Feste Ansichten für `npm run shot -- --scene game`: `standard`, `links`, `mitte`, `rechts`, `tuer` (die erste Tür), `tuer-<raum>` (die Tür dorthin), abgeleitet aus Größe und Standardkamera des Raums (`src/app/views.ts`), dazu frei `"x,y,z>x,y,z@fov"` in Metern des Raums.
 

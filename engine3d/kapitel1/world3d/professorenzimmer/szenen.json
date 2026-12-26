@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "r01-hausmeister": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "kommt": { "when": { "flag": "k1.r01.hausmeister" } },
+        "auf": { "when": { "flag": "k1.r01.aufgeschlossen" } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.4, 1.5, 3.6], "target": [4.8, 1.2, 0.6], "fov": 34 },
+            { "t": 6, "position": [5.35, 1.5, 3.45], "target": [4.8, 1.2, 0.6], "fov": 34 }
+          ]
+        },
+        {
+          "mark": "kommt",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.2, 1.7, 5.4], "target": [7.2, 1.2, 1.3], "fov": 40 },
+            { "t": 16, "position": [5.1, 1.7, 5.2], "target": [7, 1.2, 1.3], "fov": 40 }
+          ]
+        }
+      ],
+      "plays": [
+        {
+          "do": "door",
+          "door": "tuer-professorenzimmer",
+          "mark": "kommt",
+          "open": [[0, 0], [0.8, 1], [17.1, 1], [17.9, 0]]
+        },
+        {
+          "do": "figure",
+          "who": "honor-plumbum-mitschueler",
+          "mark": "kommt",
+          "points": [[9.9, 1.15], [7.9, 1.7]],
+          "speed": 1.1,
+          "go": [[0.6, 2.9]],
+          "faces": "player"
+        },
+        {
+          "do": "figure",
+          "who": "domus-lignum-hausmeister",
+          "mark": "kommt",
+          "points": [[10.6, 1.15], [7.6, 1], [4.95, 0.85]],
+          "speed": 1.1,
+          "go": [[2.4, 8]]
+        },
+        {
+          "do": "figure",
+          "who": "domus-lignum-hausmeister",
+          "mark": "auf",
+          "points": [[4.95, 0.85], [7.6, 1], [10, 1.15]],
+          "speed": 1.1,
+          "go": [[0.8, 5.8]]
+        },
+        {
+          "do": "figure",
+          "who": "honor-plumbum-mitschueler",
+          "mark": "auf",
+          "points": [[7.9, 1.7], [8.6, 1.2], [9.9, 1.15]],
+          "speed": 1.1,
+          "go": [[2.6, 4.9]]
+        }
+      ],
+      "back": 0
+    },
+    "r01-frei": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "auf": { "when": { "flag": "k1.r01.tuer-auf" } }, "geht": { "when": { "flag": "k1.r01.geht" } } },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.9, 1.55, 4], "target": [4.8, 1.2, 0.5], "fov": 34 },
+            { "t": 24, "position": [5.8, 1.55, 3.8], "target": [4.8, 1.2, 0.6], "fov": 34 }
+          ]
+        },
+        {
+          "mark": "geht",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.2, 1.7, 5.4], "target": [6.6, 1.2, 1.2], "fov": 40 },
+            { "t": 7, "position": [5.3, 1.7, 5.2], "target": [7.2, 1.2, 1.2], "fov": 40 }
+          ]
+        }
+      ],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "creare-creta-professor-alchemie-techniken",
+          "mark": "auf",
+          "points": [[4.5, -0.75], [4.5, 1.05]],
+          "speed": 0.9,
+          "go": [[0.8, 2.9]],
+          "faces": "player"
+        },
+        {
+          "do": "figure",
+          "who": "creare-creta-professor-alchemie-techniken",
+          "mark": "geht",
+          "points": [[4.5, 1.05], [4.7, 2], [7.2, 1.75], [8.6, 1.2], [9.9, 1.15]],
+          "speed": 1.15,
+          "go": [[0.3, 6.4]]
+        },
+        {
+          "do": "door",
+          "door": "tuer-professorenzimmer",
+          "mark": "geht",
+          "open": [[2.6, 0], [3.8, 1], [6.4, 1], [7, 0]]
+        }
+      ],
+      "back": 0
+    }
+  }
+}

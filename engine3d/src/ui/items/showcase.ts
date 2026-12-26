@@ -8,10 +8,8 @@ import { lights as lightsNode } from "three/tsl";
 import { createLibrary } from "../../materials/library.ts";
 import type { LoadedAsset } from "../../world/assets.ts";
 import { only as alone } from "../../world/warmup.ts";
-import { fitScale, measureItem, TILT } from "./turntable.ts";
+import { fitScale, hideRoomParts, measureItem, TILT } from "./turntable.ts";
 
-/** Steht nur in der Galerie unter dem Siegel, nicht in der Tasche */
-const STAND = "part:halter";
 const FAR = 20;
 
 /** Lichtschein für Spiegelungen: helles Feld vorn oben, glühendes Fenster links, violetter Grund */
@@ -95,8 +93,8 @@ export function createShowcase(renderer: WebGPURenderer, count: number) {
     /** Licht für Spiegelungen, vor dem ersten `add`. Übersetzt sofort, deshalb nicht schon beim Bau. */
     light() { mirror ??= environment(renderer); scene.environment = mirror.texture; },
     add(slot: number, asset: LoadedAsset) {
-      const stand = asset.node(STAND), root = asset.root;
-      if (stand) stand.visible = false;
+      const { root } = asset;
+      hideRoomParts(root);
       library.apply(root);
       const fit = measureItem(root), copy = root.clone();
       small[slot] = mount(root, fit, fitScale(fit));

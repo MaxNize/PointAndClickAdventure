@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "lagerschluessel",
+  "name": "Schlüssel zum Lager",
+  "description": "Der Schlüssel zum Materiallager.",
+  "type": "quest",
+  "maxCount": 1
+}

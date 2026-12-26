@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 700, "y": 400, "facing": "right" },
+    "flags": [
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "iuvare.vorgestellt",
+      "honor.vorgestellt",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "zeit.s1w1-techniken"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-professorenzimmer" },
+    { "do": "interact", "target": "hotspot-lagertuer", "verb": "talk" },
+    { "do": "choose", "option": "gut" },
+    { "do": "useItem", "item": "splitter", "target": "hotspot-lagertuer" },
+    { "do": "exit", "target": "hotspot-tuer-lehrgang" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" }
+  ],
+  "expect": {
+    "flags": ["k1.r01.geloest", "vorlesung.techniken-vorbei", "k1.r01.splitter"],
+    "without": [
+      "abgebrochener-schluessel",
+      "lagerschluessel",
+      "k1.r01.tuer-auf",
+      "k1.r01.hausmeister",
+      "splitter",
+      "k1.r01.schief",
+      "k1.r01.gerade"
+    ],
+    "items": ["lagernotiz"],
+    "ended": true
+  }
+}

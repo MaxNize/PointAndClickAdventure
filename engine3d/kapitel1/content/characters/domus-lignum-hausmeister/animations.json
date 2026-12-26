@@ -1,0 +1,32 @@
+{
+  "idle": {
+    "loop": true,
+    "duration": 6,
+    "views": {}
+  },
+  "talk": {
+    "loop": true,
+    "duration": 3,
+    "views": {}
+  },
+  "walk": {
+    "loop": true,
+    "duration": 1.2,
+    "views": {}
+  },
+  "winken": {
+    "loop": false,
+    "duration": 2.8,
+    "views": {}
+  },
+  "reach": {
+    "loop": false,
+    "duration": 0.7,
+    "views": {}
+  },
+  "umdrehen": {
+    "loop": false,
+    "duration": 5.6,
+    "views": {}
+  }
+}

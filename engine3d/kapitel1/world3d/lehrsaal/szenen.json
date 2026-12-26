@@ -17,34 +17,38 @@
         {
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [ 6.4, 1.6, 3.75 ], "target": [ 10.4, 1.3, 1.2 ], "fov": 34 },
-            { "t": 9.5, "position": [ 6.7, 1.6, 3.6 ], "target": [ 10.2, 1.3, 1.2 ], "fov": 34 }
+            { "t": 0, "position": [6.4, 1.6, 3.75], "target": [10.4, 1.3, 1.2], "fov": 34 },
+            { "t": 9.5, "position": [6.7, 1.6, 3.6], "target": [10.2, 1.3, 1.2], "fov": 34 }
           ]
         },
         {
           "mark": "geht",
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [ 5.6, 2.3, 8.5 ], "target": [ 5.3, 1.7, 0 ], "fov": 41 },
-            { "t": 12, "position": [ 5.4, 2.2, 8.0 ], "target": [ 5.2, 1.7, 0 ], "fov": 41 }
+            { "t": 0, "position": [5.6, 2.3, 8.5], "target": [5.3, 1.7, 0], "fov": 41 },
+            { "t": 12, "position": [5.4, 2.2, 8], "target": [5.2, 1.7, 0], "fov": 41 }
           ]
         },
         {
           "mark": "drei",
           "path": [
-            { "t": 0, "position": [ 5.95, 1.75, 5.2 ], "target": [ 5.15, 1.15, 1.7 ], "fov": 32 },
-            { "t": 12, "position": [ 5.9, 1.7, 4.85 ], "target": [ 5.15, 1.15, 1.7 ], "fov": 32 }
+            { "t": 0, "position": [5.95, 1.75, 5.2], "target": [5.15, 1.15, 1.7], "fov": 32 },
+            { "t": 12, "position": [5.9, 1.7, 4.85], "target": [5.15, 1.15, 1.7], "fov": 32 }
           ]
         },
         {
           "mark": "hebel",
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [ 5.5, 3.1, 8.6 ], "target": [ 5.5, 2.15, 0 ], "fov": 46 },
-            { "t": 12, "position": [ 5.5, 2.9, 7.9 ], "target": [ 5.5, 2.15, 0 ], "fov": 46 }
+            { "t": 0, "position": [5.5, 3.1, 8.6], "target": [5.5, 2.15, 0], "fov": 46 },
+            { "t": 12, "position": [5.5, 2.9, 7.9], "target": [5.5, 2.15, 0], "fov": 46 }
           ]
         },
-        { "mark": "stein", "sec": 5, "path": [ { "t": 0, "position": [ 5.95, 1.6, 4.9 ], "target": [ 5.3, 1.15, 1.7 ], "fov": 32 } ] },
+        {
+          "mark": "stein",
+          "sec": 5,
+          "path": [{ "t": 0, "position": [5.95, 1.6, 4.9], "target": [5.3, 1.15, 1.7], "fov": 32 }]
+        },
         { "mark": "auf", "how": "schnitt", "path": "standard" }
       ],
       "plays": [
@@ -52,54 +56,79 @@
           "do": "figure",
           "who": "audacia-ferrum-neue-freundin",
           "mark": "geht",
-          "points": [ [ 4.1, 4.525 ] ],
-          "go": [ [ 0, 0.1 ] ],
+          "points": [[4.1, 4.525]],
+          "go": [[0, 0.1]],
           "faces": "iuvare-sal-professor-alchemie"
         },
         {
           "do": "figure",
           "who": "fides-stannum-neuer-freund",
           "mark": "geht",
-          "points": [ [ 3.35, 4.525 ] ],
-          "go": [ [ 0, 0.1 ] ],
+          "points": [[3.35, 4.525]],
+          "go": [[0, 0.1]],
           "faces": "iuvare-sal-professor-alchemie"
         },
-        { "do": "door", "door": "tuer-lehrsaal", "open": [ [ 0.7, 0 ], [ 1.6, 1 ], [ 4.4, 1 ], [ 5.6, 0 ] ] },
+        { "do": "door", "door": "tuer-lehrsaal", "open": [[0.7, 0], [1.6, 1], [4.4, 1], [5.6, 0]] },
         {
           "do": "figure",
           "who": "iuvare-sal-professor-alchemie",
-          "points": [ [ 12.3, 1.15 ], [ 9.5, 1.3 ] ],
+          "points": [[12.3, 1.15], [9.5, 1.3]],
           "speed": 1.15,
-          "go": [ [ 1.3, 4 ] ],
+          "go": [[1.3, 4]],
           "faces": "player"
         },
         {
           "do": "figure",
           "who": "iuvare-sal-professor-alchemie",
-          "points": [ [ 9.5, 1.3 ], [ 8.6, 1.35 ], [ 5.3, 1.45 ] ],
+          "points": [[9.5, 1.3], [8.6, 1.35], [5.3, 1.45]],
           "speed": 1.15,
-          "go": [ [ 10.2, 14.6 ] ],
+          "go": [[10.2, 14.6]],
           "faces": "player"
         },
         {
           "do": "figure",
           "who": "iuvare-sal-professor-alchemie",
           "mark": "hebel",
-          "points": [ [ 5.3, 1.45 ], [ 7.0, 1.5 ] ],
+          "points": [[5.3, 1.45], [7, 1.5]],
           "speed": 1.1,
-          "go": [ [ 0, 2.2 ] ],
+          "go": [[0, 2.2]],
           "faces": "player"
         },
         {
           "do": "figure",
           "who": "iuvare-sal-professor-alchemie",
           "mark": "zu",
-          "points": [ [ 7.0, 1.5 ], [ 5.3, 1.45 ] ],
+          "points": [[7, 1.5], [5.3, 1.45]],
           "speed": 0.9,
-          "go": [ [ 1.9, 4.4 ] ],
+          "go": [[1.9, 4.4]],
           "faces": "player"
         }
       ]
+    },
+    "vorlesung-techniken": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "schluss": { "when": { "flag": "vorlesung.techniken-vorbei" } } },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.75, 5.2], "target": [5.15, 1.25, 1.7], "fov": 32 },
+            { "t": 14, "position": [5.9, 1.7, 4.85], "target": [5.15, 1.25, 1.7], "fov": 32 }
+          ]
+        },
+        {
+          "mark": "schluss",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.5, 3.1, 8.6], "target": [5.5, 2.15, 0], "fov": 46 },
+            { "t": 5.8, "position": [5.5, 3, 8.3], "target": [5.5, 2.15, 0], "fov": 46 }
+          ]
+        }
+      ],
+      "look": { "exposure": [[0, 1], [21.4, 1], [24.2, 0.12]] },
+      "plays": [{ "do": "text", "mark": "schluss", "lines": ["Eine Woche vergeht"], "at": [1.4], "line": false }],
+      "back": "stay"
     }
   }
 }

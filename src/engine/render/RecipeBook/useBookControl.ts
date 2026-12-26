@@ -6,6 +6,9 @@ import { createBookControl, type BookControl, type BookGate, type BookView } fro
 /** Darunter liegt nur eine Seite auf, sonst wäre die Schrift zu klein. */
 const NARROW = "(max-width: 1100px)";
 
+/** Ein anderes Fenster ist offen. Das Kontextmenü gehört dazu: Es finge den ersten Klick im Buch ab. */
+const COVERED = "dialog[open], .context-menu";
+
 /** Taste R ohne Zusatztaste, nicht beim Schreiben. Strg+R lädt weiter die Seite neu. */
 const isBookKey = (e: KeyboardEvent) =>
   e.key.toLowerCase() === "r" && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !(e.target as Element | null)?.closest?.("input:not([type=range]), textarea, select");
@@ -13,7 +16,7 @@ const isBookKey = (e: KeyboardEvent) =>
 export function useBookControl(runtime: Runtime, gate: Partial<BookGate>): [BookControl, BookView] {
   const { ready, hold } = gate;
   const control = useMemo(
-    () => createBookControl(runtime, { ready: () => (ready?.() ?? true) && !document.querySelector("dialog[open]"), ...(hold && { hold }) }),
+    () => createBookControl(runtime, { ready: () => (ready?.() ?? true) && !document.querySelector(COVERED), ...(hold && { hold }) }),
     [runtime, ready, hold],
   );
   useEffect(() => {

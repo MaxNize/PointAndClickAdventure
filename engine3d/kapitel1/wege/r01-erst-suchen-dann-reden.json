@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 700, "y": 400, "facing": "right" },
+    "flags": [
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "iuvare.vorgestellt",
+      "honor.vorgestellt",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "zeit.s1w1-techniken"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-professorenzimmer" },
+    { "do": "interact", "target": "hotspot-regal-rechts", "verb": "take" },
+    { "do": "interact", "target": "hotspot-sessel-links", "verb": "take" },
+    { "do": "interact", "target": "hotspot-globus-links", "verb": "take" },
+    { "do": "interact", "target": "hotspot-kiste-rechts", "verb": "take" },
+    { "do": "interact", "target": "hotspot-teppich-rechts", "verb": "take" },
+    { "do": "interact", "target": "hotspot-werktisch", "verb": "use" },
+    { "do": "interact", "target": "hotspot-lagertuer", "verb": "talk" },
+    { "do": "choose", "option": "wo" },
+    { "do": "choose", "option": "aussehen" },
+    { "do": "choose", "option": "gut" },
+    { "do": "interact", "target": "hotspot-regal-rechts", "verb": "take" },
+    { "do": "interact", "target": "hotspot-sessel-links", "verb": "take" },
+    { "do": "interact", "target": "hotspot-globus-links", "verb": "take" },
+    { "do": "interact", "target": "hotspot-kiste-rechts", "verb": "take" },
+    { "do": "interact", "target": "hotspot-teppich-rechts", "verb": "take" },
+    { "do": "interact", "target": "hotspot-werktisch", "verb": "use" },
+    { "do": "choose", "option": "bart-rechts" },
+    { "do": "choose", "option": "kerbe-links" },
+    { "do": "craft", "recipe": "bindeleim" },
+    { "do": "useItem", "item": "bindeleim", "target": "hotspot-werktisch" },
+    { "do": "useItem", "item": "lagerschluessel", "target": "hotspot-lagertuer" },
+    { "do": "exit", "target": "hotspot-tuer-lehrgang" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" }
+  ],
+  "expect": {
+    "flags": ["k1.r01.geloest", "vorlesung.techniken-vorbei", "k1.r01.gerade"],
+    "without": [
+      "abgebrochener-schluessel",
+      "lagerschluessel",
+      "k1.r01.tuer-auf",
+      "k1.r01.hausmeister",
+      "k1.r01.schief"
+    ],
+    "items": ["lagernotiz", "splitter"],
+    "ended": true
+  }
+}
