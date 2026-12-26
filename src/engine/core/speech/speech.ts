@@ -3,8 +3,9 @@
 import type { ContentIndex } from "../content/load.ts";
 import type { RuntimeError } from "../runtime/events.ts";
 import { depthScale } from "../scene/depth.ts";
+import { homeOf, placementOf } from "../scene/placement.ts";
 import type { Game, Point } from "../schema/index.ts";
-import { isVisible, type WorldState } from "../state/conditions.ts";
+import type { WorldState } from "../state/conditions.ts";
 
 /** Laufender Sprechtext. Steht in `GameState.speech` und ist der Inhalt des Ereignisses `say`. */
 export type SpeechLine = {
@@ -44,8 +45,8 @@ export function resolveSpeaker(content: ContentIndex, state: WorldState & { room
   if (character === undefined) return missing("Sprechtext ohne Sprecher: game.json nennt keine Spielfigur");
   if (character === player) return { actor: PLAYER_KEY, character };
   if (!content.characters.has(character)) return missing(`Sprecher „${character}“ gibt es nicht`);
-  const placed = content.rooms.get(state.room)?.def.characters?.find((p) => p.character === character);
-  if (!placed || !isVisible(placed.visibleIf, state)) return missing(`Sprecher „${character}“ ist nicht im Raum „${state.room}“`);
+  const room = content.rooms.get(state.room)?.def;
+  if (!room || !placementOf(room, character, state)) return missing(`Sprecher „${character}“ ist nicht im Raum „${state.room}“`);
   return { actor: `figur-${character}`, character };
 }
 
@@ -54,7 +55,7 @@ export function textColorOf(content: ContentIndex, character: string): string {
   return content.characters.get(character)?.def.textColor ?? "#ffffff";
 }
 
-type PlayerPose = { room: string; player: { x: number; y: number }; figures?: ReadonlyMap<string, { x: number; y: number }> };
+type PlayerPose = WorldState & { room: string; player: { x: number; y: number }; figures?: ReadonlyMap<string, { x: number; y: number }> };
 
 /**
  * Punkt mittig über dem Kopf des Sprechers in viewBox-Einheiten des Raums: Fußpunkt minus Figurenhöhe (`height`) mal
@@ -66,7 +67,7 @@ export function speechPoint(content: ContentIndex, state: PlayerPose, line: Spea
   const height = content.characters.get(line.character)?.def.height;
   if (!room || height === undefined) return undefined;
   // Eine Nebenfigur nach `walkTo` steht an ihrer flüchtigen Pose, sonst an ihrer Platzierung (FA-E-20).
-  const placed = () => state.figures?.get(line.actor) ?? room.characters?.find((p) => p.character === line.character);
+  const placed = () => state.figures?.get(line.actor) ?? homeOf(room, line.character, state);
   const at = line.actor === PLAYER_KEY ? state.player : placed();
   if (!at) return undefined;
   return [at.x, at.y - height * depthScale(at.y, room.depth)];

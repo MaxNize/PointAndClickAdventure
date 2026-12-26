@@ -3,11 +3,12 @@
 import { Box3, PerspectiveCamera, Raycaster, Scene, Vector3, type Mesh, type Object3D } from "three/webgpu";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
+import { placementsOf } from "@engine/core/scene/placement.ts";
 import type { Point } from "@engine/core/schema/index.ts";
-import { evalCondition } from "@engine/core/state/conditions.ts";
+import type { WorldState } from "@engine/core/state/conditions.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
-import { PLAYER_SPEAKER, shotName } from "../features/director/dialogShots.ts";
+import { PLAYER_SPEAKER, shotName, type Talk } from "../features/director/dialogShots.ts";
 import { inWall } from "../features/director/follow.ts";
 import { createPick } from "../input/pick.ts";
 import { createActors } from "./actors.ts";
@@ -65,11 +66,11 @@ export function play(t: { after(fn: () => void): void }) {
     if (seen < ray.intersectObject(body, true)[0]!.distance - 1e-3) return "verdeckt";
     return pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts";
   };
-  return { stage, camera, enter, look, aim, bodyOf, blockedAt, state: runtime.state };
+  return { runtime, actors, stage, camera, enter, look, aim, bodyOf, blockedAt, state: runtime.state };
 }
-export const targetsOf = (id: string, state: Parameters<typeof evalCondition>[1]) => {
-  const { hotspots = {}, characters = [] } = roomOf(id);
-  return [...Object.keys(hotspots), ...characters.filter((c) => !c.visibleIf || evalCondition(c.visibleIf, state)).map((c) => c.character)];
+export const targetsOf = (id: string, state: WorldState) => {
+  const def = roomOf(id);
+  return [...Object.keys(def.hotspots ?? {}), ...placementsOf(def, state).map((c) => c.character)];
 };
 
 type Footprint = { asset: string; mid: Point; half: Point; from: number; to: number };
@@ -101,8 +102,8 @@ export function crowded({ stage: { active: { frame, view, world } } }: Game, id:
   });
 }
 /** Was an der Ansicht eines Sprechers nicht stimmt. Alle stehen in einer Reihe: Jede Ansicht bleibt auf der Seite der Standardkamera. */
-export function badShot(game: Game, id: string, { dialog, stand }: { dialog: string; stand: Point }, speaker: string): string[] {
-  const { frame, world } = game.stage.active, { position, target, fov } = world.cameras[shotName(dialog, speaker)]!, place = roomOf(id).characters!.find((c) => c.character === speaker), at: Point = place ? [place.x, place.y] : stand;
+export function badShot(game: Game, id: string, { dialog, partner, stand, at: own }: Talk, speaker: string): string[] {
+  const { frame, world } = game.stage.active, { position, target, fov } = world.cameras[shotName(dialog, speaker)]!, place = roomOf(id).characters!.find((c) => c.character === speaker), at: Point = speaker === partner ? own : place ? [place.x, place.y] : stand;
   const from = frame.toWorld([position[0] / U, position[2] / U], position[1]), face = frame.toWorld(at, TALL * 0.88), free = game.blockedAt(from, face.clone().lerp(from, 0.35 / from.distanceTo(face)));
   game.look({ position: from, target: frame.toWorld([target[0] / U, target[2] / U], target[1]), fov });
   const seen = face.project(game.camera), wrong = {

@@ -30,6 +30,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `room.hotspot-missing-in-svg` | Hotspot in `room.json` ohne Element im SVG |
 | `room.layer-unmapped` | Mittelebene ohne Basislinie oder Basislinie ohne Ebene |
 | `room.item-placed-twice` | Gegenstand im selben Raum mehrfach platziert |
+| `room.character-shadowed` | Platz einer Figur hinter einem Eintrag derselben Figur ohne `visibleIf`, er gilt nie (FA-E-49) |
 | `room.point-outside-walkable` | Punkt außerhalb der begehbaren Fläche |
 | `room.walkable-invalid` | Polygon ungültig |
 | `room.part-duplicate` | Teilname doppelt im Raum oder verletzt das ID-Format |
