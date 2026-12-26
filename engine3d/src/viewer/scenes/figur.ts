@@ -70,7 +70,7 @@ function options() {
 
 /** Sitzende auf einer Bank, jede Ansicht ist eine Kamera */
 async function seated(sitters: readonly Sitter[]) {
-  const query = new URLSearchParams(location.search), files = readFigureFiles(), stage = await createFigureStage(), text = (key: string, or: string) => query.get(key) ?? or, clip = text("clip", "idle"), look = text("aussehen", "bekannt") as LookName, real = query.get("bank"), group = real ? realBench((await loadAsset(real, stage.library)).root, 0.8) : bench(sitters[0]!.rest, stage.figureLights, sitters.length > 1 ? 1.75 : 0.62), turned = new Group().add(group);
+  const query = new URLSearchParams(location.search), files = readFigureFiles(), stage = await createFigureStage(), text = (key: string, or: string) => query.get(key) ?? or, clip = text("clip", "idle"), look = text("aussehen", "bekannt") as LookName, real = query.get("bank"), group = real ? realBench((await loadAsset(real, stage.library)).root) : bench(sitters[0]!.rest, stage.figureLights, sitters.length > 1 ? 1.75 : 0.62), turned = new Group().add(group);
   group.position.x -= Number(text("platz", "0"));
   turned.position.copy(PLACE); stage.scene.add(turned); turned.updateMatrixWorld(true);
   for (const [i, { id, x, rest, posture, look: at }] of sitters.entries()) {

@@ -16,7 +16,7 @@ Auf einem Ruheplatz sitzt eine Figur: Bank, Stuhl, Bettkante. Wer dort sitzt und
 
 ```json fragment
 { "schemaVersion": 1, "rests": {
-  "bank-1": { "height": 0.56, "clear": 0.55, "desk": { "height": 0.79, "edge": 0.23 }, "turn": 25, "leave": [900, 923] },
+  "bank-1": { "height": 0.56, "clear": 0.55, "desk": { "height": 0.79, "edge": 0.23 }, "turn": -25, "leave": [900, 923] },
   "hocker": { "height": 0.46, "depth": 0.34 } } }
 ```
 

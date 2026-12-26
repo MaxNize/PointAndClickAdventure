@@ -43,17 +43,17 @@ export function bench(rest: Rest, lights: LightsNode, half: number): Group {
   return out;
 }
 
-/** Abstand der Sitzmitte von der Mitte des Pults, wenn jemand sitzt. Im Bestand sind die Sitze zurückgeschoben, solange dahinter noch jemand steht */
+/** Abstand der Sitzmitte von der Mitte des Pults, so wie sie im Bestand stehen (`SEAT.away`) */
 const SITS = 0.44;
-/** Echte Bank aus dem Bestand mit herangerückten Sitzen: Alles hinter dem Pult rückt vor */
-export function realBench(root: Object3D, away: number): Group {
+/** Echte Bank aus dem Bestand, Bezug ist die Sitzmitte */
+export function realBench(root: Object3D): Group {
   const out = new Group(), v = new Vector3();
   root.updateMatrixWorld(true);
   root.traverse((o) => {
     const mesh = o as Mesh;
     if (!mesh.isMesh || String(mesh.userData.name ?? mesh.name).startsWith("hotspot")) return;
     const geometry = mesh.geometry.clone(), from = geometry.attributes.position!, at = new Float32Array(from.count * 3);
-    for (let i = 0; i < from.count; i++) { v.fromBufferAttribute(from, i).applyMatrix4(mesh.matrixWorld); if (v.z > 0.4) v.z -= away - SITS; v.toArray(at, i * 3); }
+    for (let i = 0; i < from.count; i++) { v.fromBufferAttribute(from, i).applyMatrix4(mesh.matrixWorld); v.toArray(at, i * 3); }
     geometry.setAttribute("position", new BufferAttribute(at, 3));
     const copy = new Mesh(geometry, mesh.material); copy.castShadow = copy.receiveShadow = true; out.add(copy);
   });

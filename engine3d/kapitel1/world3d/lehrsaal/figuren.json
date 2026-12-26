@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "rests": {
+    "bank-links-1-2": { "height": 0.56, "clear": 0.55, "desk": { "height": 0.79, "edge": 0.23 }, "turn": -25 },
+    "bank-links-1-2-gerade": { "height": 0.56, "clear": 0.55, "desk": { "height": 0.79, "edge": 0.23 } },
+    "bank-links-1-4": { "height": 0.56, "clear": 0.55, "desk": { "height": 0.79, "edge": 0.23 }, "turn": -25 }
+  }
+}

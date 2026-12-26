@@ -52,22 +52,6 @@
         { "mark": "auf", "how": "schnitt", "path": "standard" }
       ],
       "plays": [
-        {
-          "do": "figure",
-          "who": "audacia-ferrum-neue-freundin",
-          "mark": "geht",
-          "points": [[4.1, 4.525]],
-          "go": [[0, 0.1]],
-          "faces": "iuvare-sal-professor-alchemie"
-        },
-        {
-          "do": "figure",
-          "who": "fides-stannum-neuer-freund",
-          "mark": "geht",
-          "points": [[3.35, 4.525]],
-          "go": [[0, 0.1]],
-          "faces": "iuvare-sal-professor-alchemie"
-        },
         { "do": "door", "door": "tuer-lehrsaal", "open": [[0.7, 0], [1.6, 1], [4.4, 1], [5.6, 0]] },
         {
           "do": "figure",
@@ -412,7 +396,7 @@
         {
           "mark": "frage",
           "how": "schnitt",
-          "path": [{ "t": 0, "position": [5.5, 1.5, 5.75], "target": [3.85, 1.3, 4.5], "fov": 36 }]
+          "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1.0, 4.5], "fov": 36 }]
         },
         {
           "mark": "bestimmt",
@@ -484,7 +468,7 @@
         {
           "mark": "klasse",
           "how": "schnitt",
-          "path": [{ "t": 0, "position": [5.5, 1.5, 5.75], "target": [3.85, 1.3, 4.5], "fov": 36 }]
+          "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1.0, 4.5], "fov": 36 }]
         },
         {
           "mark": "hand",
@@ -621,7 +605,7 @@
         {
           "mark": "frage",
           "how": "schnitt",
-          "path": [{ "t": 0, "position": [5.5, 1.5, 5.75], "target": [3.85, 1.3, 4.5], "fov": 36 }]
+          "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1.0, 4.5], "fov": 36 }]
         },
         {
           "mark": "nein",
@@ -634,7 +618,7 @@
         {
           "mark": "was",
           "how": "schnitt",
-          "path": [{ "t": 0, "position": [5.5, 1.5, 5.75], "target": [3.85, 1.3, 4.5], "fov": 36 }]
+          "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1.0, 4.5], "fov": 36 }]
         },
         {
           "mark": "gegessen",

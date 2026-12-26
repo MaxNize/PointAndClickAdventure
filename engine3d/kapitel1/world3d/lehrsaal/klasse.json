@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "kopf-links-aussen": { "type": "sway", "node": "pivot:kopf-links-aussen", "deg": 1.3, "sec": 5.7 },
+    "kopf-rechts-innen": { "type": "sway", "node": "pivot:kopf-rechts-innen", "deg": 1.6, "sec": 7.1 },
+    "kopf-rechts-mitte": { "type": "sway", "node": "pivot:kopf-rechts-mitte", "deg": 0.9, "sec": 8.3 },
+    "kopf-rechts-aussen": { "type": "sway", "node": "pivot:kopf-rechts-aussen", "deg": 1.8, "sec": 6.4 }
+  }
+}
