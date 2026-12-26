@@ -8,7 +8,7 @@ import { sheet } from "../werkstatt-huelle/masonry.ts";
 import { plate } from "../werkstatt-huelle/timber.ts";
 import { type Patch, plaster, rim, uneven } from "../zimmer-huelle/plaster.ts";
 import { floor, inlays } from "./floor.ts";
-import { COLUMN, DADO, DOOR, FRONT, LAP, PILLAR, ROOM, SUNK, WINDOW, windowHole } from "./measures.ts";
+import { COLUMN, DADO, DOOR, FRONT, LAP, PILLAR, ROOM, SKIN, SUNK, WINDOW, windowHole } from "./measures.ts";
 import { yearPlates } from "./story.ts";
 import { archStones, plinth, portal } from "./stone.ts";
 
@@ -64,11 +64,11 @@ function ceiling(kit: Kit): BufferGeometry[] {
 }
 /** Zweite Haut hinter Wänden, Boden und Decke: dicht für die Sonne */
 function skin(kit: Kit): BufferGeometry[] {
-  const w = X1 - X0, holes = WINDOW.x.map((x) => windowHole(x, 0.04).reverse()), d = FRONT + 1.4, deep = -WINDOW.depth - 0.03;
+  const w = X1 - X0 + 2 * SKIN, holes = WINDOW.x.map((x) => windowHole(x, 0.04).reverse()), d = FRONT + 1.4, deep = -WINDOW.depth - 0.03;
   const side = (x: number, turn: number) => kit.place(sheet(kit, box(-1, FRONT + 0.6, -SUNK, H + 0.3), [box(...(turn > 0 ? [FRONT - DOOR.z - DOOR.half, FRONT - DOOR.z + DOOR.half] : [DOOR.z - DOOR.half, DOOR.z + DOOR.half]) as V2, -SUNK * 0.8, DOOR.height).reverse()], 9), { at: [x, 0, turn > 0 ? FRONT : 0], rotate: [0, turn, 0] });
   return [
-    kit.place(sheet(kit, box(X0 - 0.5, X1 + 0.5, -SUNK, H + 0.3), holes, 9), { at: [0, 0, deep] }), side(X0 - 0.4, 90), side(X1 + 0.4, -90),
-    kit.place(plate(kit, w + 1, d), { at: [M, -0.09, FRONT / 2 - 0.2], rotate: [-90, 0, 0] }), kit.place(plate(kit, w + 1, d), { at: [M, H + 0.16, FRONT / 2 - 0.2], rotate: [90, 0, 0] }),
+    kit.place(sheet(kit, box(X0 - SKIN, X1 + SKIN, -SUNK, H + 0.3), holes, 9), { at: [0, 0, deep] }), side(X0 - SKIN, 90), side(X1 + SKIN, -90),
+    kit.place(plate(kit, w, d), { at: [M, -0.09, FRONT / 2 - 0.2], rotate: [-90, 0, 0] }), kit.place(plate(kit, w, d), { at: [M, H + 0.16, FRONT / 2 - 0.2], rotate: [90, 0, 0] }),
   ].map((g) => kit.paint(g, { tone: -1, dirt: 1 }));
 }
 
