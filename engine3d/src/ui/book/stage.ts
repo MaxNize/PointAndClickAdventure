@@ -9,13 +9,15 @@ import { BOOK } from "../../app/afterBook.ts";
 import { playArea } from "../../app/playArea.ts";
 import type { Game } from "../../app/startGame.ts";
 import { loadGlb } from "../../world/assets.ts";
-import { studioOf } from "../items/studio.ts";
 import { hideRoomParts } from "../items/turntable.ts";
 import { fitButtons, measured, unitOf } from "./fit.ts";
+import { createBookSounds, craftCues, CUES } from "./sounds.ts";
+import { calmTurns, warmBook } from "./warm.ts";
 import { AGAIN, CALM, CLOSE, CLOSED, closing, curlAt, FIRST, INK, OPEN, opening, type Stand } from "./motion.ts";
 import { BOOK_ASSET, originOf, type Origin } from "./origin.ts";
+import { sketch } from "./ink/vessel.ts";
 import { createPages, type Pages } from "./pages.ts";
-import { createBookScene, type BookScene } from "./scene.ts";
+import { createPicture, type BookScene } from "./scene.ts";
 import { createSpread, type Spread } from "./spread.ts";
 
 /** Darunter rollt die Doppelseite, dann passt das Buch nicht darüber. */
@@ -27,40 +29,45 @@ type Ready = { scene: BookScene; pages: Pages; spread: Spread };
 type Run = { kind: "auf" | "zu" | "still"; t: number; first: boolean; from: Stand };
 
 function createBookStage(game: Game): BookStage {
-  const { ctx } = game, less = matchMedia("(prefers-reduced-motion: reduce)"), models = new Map<string, Object3D | undefined>();
-  let ready: Ready | undefined, dialog: HTMLElement | undefined, view: BookView | undefined, run: Run | undefined, stand: Stand = CLOSED, origin: Origin | undefined;
+  const { ctx } = game, { recipes } = ctx.host.runtime.content, less = matchMedia("(prefers-reduced-motion: reduce)"), turn = calmTurns(game), models = new Map<string, Object3D | undefined>();
+  const sounds = createBookSounds();
+  let ready: Ready | undefined, /** Das offene Fenster, auch wenn es gerade die Doppelseite zeigt */ asked: { dialog: HTMLElement; view: BookView } | undefined, dialog: HTMLElement | undefined, view: BookView | undefined, run: Run | undefined, stand: Stand = CLOSED, origin: Origin | undefined;
   let release: (() => void) | undefined, ink = 0, dirty = false, known = false;
 
   /** Modell des Ergebnisses. Kommt es erst später, wird die Seite dann neu gemalt. */
   const model = (item: string) => {
     if (!models.has(item) && built.includes(item)) {
       models.set(item, undefined);
-      loadGlb(`/${item}.glb`).then(({ root }) => { hideRoomParts(root); models.set(item, root); if (dialog && view) lay(); }, (e: unknown) => console.error(`book.model-failed: ${item} bleibt der gezeichnete Kolben: ${String(e)}`));
+      loadGlb(`/${item}.glb`).then(({ root }) => { hideRoomParts(root); models.set(item, root); if (dialog && view) lay(); else return sketch(root, turn); }, (e: unknown) => console.error(`book.model-failed: ${item} bleibt der gezeichnete Kolben: ${String(e)}`));
     }
     return models.get(item);
   };
   const prepare = async () => {
-    await studioOf(game).ready;
-    for (const { def } of ctx.host.runtime.content.recipes.values()) model(def.result);
-    const scene = createBookScene(ctx.renderer, await loadGlb(`/${BOOK_ASSET}.glb`));
-    scene.body.update(OPEN, true);
-    await scene.compile();
-    scene.rest();
-    ctx.pipeline.addOverlay(scene.overlay, { graded: false });
+    const picture = createPicture();
+    ctx.pipeline.addOverlay(picture.overlay, { graded: false });
+    sounds.ready();
+    for (const { def } of recipes.values()) model(def.result);
+    const scene = await warmBook(game, picture, turn);
     ready = { scene, pages: createPages(model, () => { dirty = true; }), spread: createSpread(scene.body) };
   };
-  if (built.includes(BOOK_ASSET)) prepare().catch((e: unknown) => console.error(`book.stage-failed: Das Rezeptbuch bleibt die gezeichnete Doppelseite: ${String(e)}`));
+  // Ohne Rezepte gibt es kein Buch, dann kostet es auch nichts.
+  if (recipes.size && built.includes(BOOK_ASSET)) prepare().catch((e: unknown) => console.error(`book.stage-failed: Das Rezeptbuch bleibt die gezeichnete Doppelseite: ${String(e)}`));
 
   const size = () => { const { width, height } = playArea.now; return { width, height }; };
   const wide = () => (view?.pages.length ?? 0) > 2;
   /** Liest die Doppelseite ab, malt sie und legt die Knöpfe darüber. */
   const lay = () => {
     const { pages, spread, scene } = ready!, d = dialog!, v = view!, unit = unitOf(d);
+    let made = false;
     const [left, right, list] = measured(d, () => {
       const [a, b] = [...d.querySelectorAll<HTMLElement>(".recipe-page")] as [HTMLElement, HTMLElement], nav = d.querySelector<HTMLElement>(".recipe-register");
-      return [pages.page(a, unit, v), pages.page(b, unit, v), nav && pages.register(nav, unit, v)] as const;
+      const l = pages.page(a, unit, v), r = pages.page(b, unit, v);
+      made = l.crafted || r.crafted;
+      return [l.page, r.page, nav && pages.register(nav, unit, v)] as const;
     });
-    spread.show(v.first, left, right, list ?? undefined, run?.kind !== "still" || less.matches);
+    if (spread.show(v.first, left, right, list ?? undefined, run?.kind !== "still" || less.matches)) sounds.start("blatt", CUES.turn);
+    // Wer herstellt, während noch geschrieben wird, will das Neue sehen. Die Feder von vorhin schweigt.
+    if (made) { sounds.stop("feder"); sounds.start("trank", less.matches ? CUES.done : craftCues(v.pages.find(({ recipe }) => recipe?.id === v.crafted!.recipe)!.recipe!.ingredients.length)); }
     pages.sweep((page) => spread.has(page));
     fitButtons(d, scene.camera, size(), wide());
     dirty = true;
@@ -72,6 +79,7 @@ function createBookStage(game: Game): BookStage {
     ready!.spread.clear(); ready!.pages.sweep(() => false); ready!.scene.rest();
   };
   const start = () => {
+    sounds.stop();
     // Bis das Buch wieder ganz weg ist, steht die Uhr. Die Doppelseite gibt sie schon frei, wenn es erst zu klappen beginnt.
     release ??= ctx.host.hold(BOOK);
     origin?.show();
@@ -79,6 +87,7 @@ function createBookStage(game: Game): BookStage {
     run = { kind: "auf", t: 0, first: !known, from: CLOSED };
     ink = known ? -INK.soon : -INK.delay;
     dialog!.dataset.stage = ""; dialog!.dataset.moving = "";
+    if (less.matches || known) sounds.start("buch", CUES.again); else sounds.start("buch", CUES.first);
   };
   const advance = ({ kind, t, first, from }: Run) => {
     const still = less.matches, part = Math.min(1, t / CALM), ends = still ? CALM : kind === "zu" ? CLOSE : first ? FIRST : AGAIN;
@@ -88,24 +97,32 @@ function createBookStage(game: Game): BookStage {
   };
   /** Die Feder läuft weiter, wenn das Buch schon liegt. */
   const write = (dt: number) => {
-    const list = ready!.pages.writing;
+    const list = ready!.pages.writing(), before = ink;
     ink += dt;
-    for (const [i, page] of list.entries()) page.written = less.matches ? 2 : Math.max(0, page.written + (ink > i * 0.25 ? (dt * 1.2) / INK.long : 0));
+    if (before <= 0 && ink > 0 && list.length && !less.matches) sounds.start("feder", CUES.write);
+    for (const [i, page] of list.entries()) page.written = less.matches ? 2 : Math.max(0, page.written + (ink > i * 0.25 ? (dt * INK.pace) / INK.long : 0));
     if (dialog) dialog.toggleAttribute("data-writing", list.length > 0);
     return list.length > 0;
   };
 
+  /** Das Fenster meldet seine Größe vor der Grafik. Erst wenn deren Bild steht, liegen die Knöpfe richtig. */
+  const refit = (scene: BookScene) => {
+    if (!scene.fit(...game.output())) return;
+    if (dialog) fitButtons(dialog, scene.camera, size(), wide());
+    dirty = true;
+  };
   const frame = ({ scene, spread }: Ready, { kind }: Run, step: number) => {
-    const [width, height] = game.output(), writing = write(step), turning = spread.frame(step, dialog), moving = kind !== "still";
+    refit(scene);
+    const writing = write(step), turning = spread.frame(step, dialog), moving = kind !== "still";
     if (moving) spread.loose(stand.leaves, curlAt);
     // Das Buch im Raum ist weg, sobald dieses ganz da ist, und kommt wieder, bevor es verblasst.
     if (stand.shown >= 1) origin?.hide(); else if (kind === "zu") origin?.show();
     scene.shown.value = stand.shown; scene.dim.value = Math.min(stand.near, stand.shown);
     if (![moving, writing, turning, dirty].includes(true)) return;
-    scene.place(origin!.at(), stand.near, stand.open, wide());
+    scene.place(origin!.at(), stand, wide());
     scene.body.update(stand, moving || turning || dirty);
     scene.body.ink(stand.open);
-    scene.draw(width, height);
+    scene.draw();
     dirty = false;
   };
   game.onFrame(({ dt }) => {
@@ -113,8 +130,11 @@ function createBookStage(game: Game): BookStage {
     const step = Math.min(dt, LONGEST);
     run.t += step;
     advance(run);
+    sounds.update(step);
     if (run) frame(ready, run, step); // `advance` kann das Buch gerade geschlossen haben
   });
+  /** Alle Tinte trocken, kein Blatt mehr in der Luft */
+  const hasten = (pages: Pages, spread: Spread) => { for (const page of pages.writing()) page.written = 2; spread.finish(); };
   /** Das Fenster ist zu klein geworden: Die Doppelseite übernimmt sofort. */
   const yieldTo = (d: HTMLElement) => {
     for (const el of d.querySelectorAll<HTMLElement>("[data-placed]")) { el.style.transform = ""; delete el.dataset.placed; }
@@ -123,22 +143,27 @@ function createBookStage(game: Game): BookStage {
     finish();
   };
   const show = (next: HTMLElement, now: BookView) => {
+    // Passt das Fenster nach einer Änderung wieder, liegt das Buch gleich aufgeschlagen da. Es war ja offen.
+    const back = asked !== undefined && !dialog;
+    asked = { dialog: next, view: now };
     const fits = ready !== undefined && now.span === 2 && playArea.now.height >= SMALLEST;
     if (!fits) { if (dialog) yieldTo(next); return; }
     dialog = next; view = now;
-    if (!run || run.kind === "zu") start();
+    if (!run || run.kind === "zu") { start(); if (back) { sounds.stop(); settle(); } }
     lay();
   };
-  playArea.subscribe(() => { if (dialog && view) show(dialog, view); });
+  playArea.subscribe(() => { if (asked) show(asked.dialog, asked.view); });
 
   return {
     show,
     hide() {
+      asked = undefined;
       if (!dialog) return;
       dialog = undefined;
       // Auch wer es beim ersten Mal gleich wieder schließt, hat es gesehen. Im StrictMode kommt `hide` vor dem ersten Bild, das zählt nicht.
       known ||= run !== undefined && run.t > 0;
       ready!.spread.finish();
+      sounds.stop(); sounds.start("buch", CUES.shut);
       run = { kind: "zu", t: 0, first: false, from: stand };
       origin?.show();
       origin = originOf(ctx.scene, ctx.camera, ready!.scene.camera);
@@ -146,11 +171,11 @@ function createBookStage(game: Game): BookStage {
     },
     skip() {
       if (!dialog || !ready || !run) return false;
-      const opens = run.kind === "auf", { pages, spread } = ready, moving = opens || pages.writing.length > 0;
+      const opens = run.kind === "auf", { pages, spread } = ready, moving = opens || pages.writing().length > 0;
       // Kam das Buch von selbst, gilt der erste Klick oft noch dem Gespräch davor. Er soll das Aufschlagen nicht verschlucken.
       if (opens && view!.byItself && run.t * 1000 < IMPATIENT_MS) return true;
-      for (const page of pages.writing) page.written = 2;
-      spread.finish();
+      hasten(pages, spread);
+      if (moving) sounds.stop();
       if (opens) settle();
       dirty = true;
       return moving;

@@ -44,7 +44,7 @@ test("FA-G-03: das ganze Buch bleibt im Bild, über dem Rand unten bleibt Platz 
   }
 });
 
-const VALUES = (s: Stand) => [s.near, s.straps, s.open, s.shown, ...s.leaves];
+const VALUES = (s: Stand) => [s.near, s.straps, s.open, s.lies, s.shown, ...s.leaves];
 test("FA-G-03: Aufschlagen, Zuklappen und Blättern enden rechtzeitig und springen nie", () => {
   assert.deepEqual([VALUES(opening(FIRST, true)), VALUES(opening(AGAIN, false))], [VALUES(OPEN), VALUES(OPEN)]);
   assert.deepEqual([VALUES(opening(0, true)), VALUES(closing(CLOSE, OPEN))], [VALUES(CLOSED), VALUES(CLOSED)]);

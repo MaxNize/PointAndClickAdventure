@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
+import { evalCondition } from "@engine/core/state/conditions.ts";
 import type { StateSnapshot } from "@engine/core/runtime/state.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { playWay, readWays } from "../../tools/lib/ways.mjs";
@@ -31,6 +32,12 @@ test("FA-E-40: Klickziele in Woche 2 frei, keine Figur im Tisch", (t) => {
     assert.deepEqual(targets.flatMap((h) => { const hit = game.aim(h); return hit === h ? [] : [`${h}: ${hit}`]; }), [], name);
   }
   assert.deepEqual([...blockedFloor(SAAL), ...leavesPicture(game, SAAL, "von-lehrgang")], []);
+});
+
+test("FA-E-40: Abends ist der Lehrsaal leer, im Unterricht steht die Klasse da. Der Leuchtstein wartet, bis alle Läden zu sind", () => {
+  const seen = (part: string, flags: string[]) => evalCondition(roomOf(SAAL).parts![part]!.visibleIf!, { flags: new Set(flags), inventory: new Map() });
+  assert.deepEqual([LIGHT, W2, TISCH, KESSEL].map((flags) => seen("klasse", flags)), [true, false, false, true]);
+  assert.deepEqual([["lehrsaal.laden-3"], ["lehrsaal.laden-3", "lehrsaal.dunkel"]].map((flags) => seen("leuchtstein-an", flags)), [false, true]);
 });
 
 test("FA-E-37: In Woche 2 ist jedes Gesicht im Gespräch frei", (t) => {

@@ -36,8 +36,12 @@ Taste `R` oder der Knopf neben dem Inventar schlägt das Rezeptbuch auf (`src/en
 
 - **Nichts doppelt:** Die Seiten werden von der gesetzten Doppelseite abgelesen (`ink/read.ts`): Umbruch, Schrift, Farben und Papier. Wer `layout.ts` oder `recipeBook.css` ändert, ändert beide Fassungen.
 - **Gefäß:** entsteht aus dem Umriss des 3D-Modells von `result` (`ink/vessel.ts`). Ein neues Rezept braucht keine Zeichnung. Ohne Modell bleibt der gezeichnete Kolben.
+- **Herstellen:** Die Feder hakt die Zutaten ab, im Gefäß steigt der Trank, der Bestand wird überschrieben, zusammen 1,3 s (`ink/read.ts`, `CRAFT`). Es ist dasselbe Blatt: Die neue Tinte liegt mit eigenen Zeiten über der alten (`pageMaterial.ts`, `before`). Mit „Bewegung verringern“ steht das Ergebnis gleich da. Haken bleiben, bis man umblättert oder schließt.
+- **Klänge:** `sounds.ts` nennt je Bewegung, was wann klingt, die Bausteine stehen in `src/features/sound/blocks/buch.ts`. Abkürzen beendet auch den Klang.
+- **Im Bild bleiben:** Solange Deckel und Blätter stehen, hält das Buch Abstand und legt sich erst danach hin (`motion.ts`, `lies`). `view.test.ts` prüft es über den ganzen Ablauf.
 - **Uhr:** Sie steht, bis das Buch ganz weg ist, nicht nur, bis man es schließt. Alle Bewegungen im Buch zählen Bilder und hängen nicht an ihr.
-- **Doppelseite springt ein,** solange die Grafik nicht bereit ist, in schmalen Fenstern (eine Seite) und unter 640 Bildpunkten Höhe.
+- **Doppelseite springt ein,** solange die Grafik nicht bereit ist, in schmalen Fenstern (eine Seite) und unter 640 Bildpunkten Höhe. Passt das Fenster wieder, liegt das Buch gleich aufgeschlagen da.
+- **Vorbereiten:** `warm.ts` lädt und übersetzt in ruhigen Augenblicken (`src/ui/items/calm.ts`), jeder Schritt in einem eigenen Bild. Die Schicht hängt von Anfang an in der Bildkette. Ein Inhalt ohne Rezepte lädt nichts davon.
 - **Speicher:** Bild und Seiten gibt das Zuklappen frei. Übersetzte Programme bleiben.
 
 Feste Ansichten für `npm run shot -- --scene game`: `standard`, `links`, `mitte`, `rechts`, `tuer` (die erste Tür), `tuer-<raum>` (die Tür dorthin), abgeleitet aus Größe und Standardkamera des Raums (`src/app/views.ts`), dazu frei `"x,y,z>x,y,z@fov"` in Metern des Raums.
