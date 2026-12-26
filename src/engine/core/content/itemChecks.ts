@@ -1,5 +1,5 @@
 // Prüfungen der Gegenstände (FA-G-11, Asset-Vertrag: Gegenstand): Typ und Höchstmenge, Typ gegen Typordner (FA-G-13),
-// höchstens ein Splitter (FA-G-16), icon.svg vorhanden, doppelte Kombinationen und world.svg für platzierte Gegenstände. Verweise in `combine` prüft references.ts, Anker und
+// höchstens ein Splitter und keiner in `combine` (FA-G-16), icon.svg vorhanden, doppelte Kombinationen und world.svg für platzierte Gegenstände. Verweise in `combine` prüft references.ts, Anker und
 // viewBox der SVGs svgChecks.ts.
 import type { ContentError } from "../schema/index.ts";
 import type { ContentIndex, ItemEntry } from "./load.ts";
@@ -33,6 +33,15 @@ function combineErrors(id: string, i: ItemEntry, content: ContentIndex, add: Add
       add("item.combine-duplicate", i.file, `combine.${other}: Kombination steht auch bei „${other}“ (combine.${id}), sie gehört nur zu einem`);
 }
 
+/** „Kombinieren mit …“ gibt es für den Splitter nie, weder an ihm noch als Ziel (FA-G-16, itemMenu.ts). Gemeldet je Eintrag. */
+function splitterCombineErrors(id: string, i: ItemEntry, content: ContentIndex, add: Add) {
+  for (const other of Object.keys(i.def.combine ?? {})) {
+    const splitter = [id, other].find((x) => content.items.get(x)?.def.type === "splitter");
+    if (splitter !== undefined)
+      add("item.splitter-combine", i.file, `combine.${other}: Den Splitter „${splitter}“ bietet das Menü nie zum Kombinieren an. Entferne den Eintrag oder nutze \`useItem\` oder \`give\` am Ziel`);
+  }
+}
+
 /** Die Anzeige hat ein Feld für den Splitter, also gibt es höchstens eine Art davon (FA-G-16). Gemeldet je weiterem. */
 function splitterErrors(content: ContentIndex, add: Add) {
   const [first, ...more] = [...content.items].filter(([, i]) => i.def.type === "splitter");
@@ -56,6 +65,7 @@ export function itemErrors(content: ContentIndex): ContentError[] {
     folderErrors(i, add);
     iconErrors(i, add);
     combineErrors(id, i, content, add);
+    splitterCombineErrors(id, i, content, add);
   }
   splitterErrors(content, add);
   worldErrors(content, add);

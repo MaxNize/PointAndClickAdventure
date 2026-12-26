@@ -139,7 +139,10 @@ Gegenstände aus dem Inventar wenden die Befehle `useItem(item, target)` (FA-E-1
 | `start` und jedes `next` verweisen auf einen Knoten | `dialog.node-unknown` |
 | Jeder Knoten ist vom Start aus erreichbar | `dialog.unreachable` |
 | Von jedem Knoten ist ein Ende erreichbar (Rücksprünge erlaubt) | `dialog.no-end` |
+| In jedem möglichen Spielstand kommt das Gespräch zu einem Ende, auch mit `if` und `lockedIf` | `dialog.end-conditional` |
 | Options-IDs sind je Knoten eindeutig | `dialog.option-duplicate` |
+
+**Ausweg in jedem Spielstand:** Am sichersten führt von jedem Knoten ein Weg aus Antworten ohne `if` und `lockedIf` zum Ende. Fehlt er, spielt der Validator das Gespräch mit jeder Kombination der Flags und Gegenstände durch, die seine Bedingungen lesen. Effekte des Gesprächs und seiner Zwischensequenzen zählen mit. Zwei Antworten mit genau gegenteiliger Bedingung sind also erlaubt, ebenso ein Knoten, an dem nichts mehr wählbar ist (der Dialog endet dort). Welche Kombinationen im Spiel wirklich vorkommen, weiß der Validator nicht. Liest ein Gespräch mehr als zehn Flags und Gegenstände, verlangt er den Weg ohne Bedingungen.
 
 ### Dialog zur Laufzeit
 

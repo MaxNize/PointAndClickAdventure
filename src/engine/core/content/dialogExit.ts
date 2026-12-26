@@ -1,0 +1,139 @@
+// Prüfung „Gespräch ohne Ausweg“ (NF-V-01, FA-E-46, Asset-Vertrag: Dialog). `dialog.no-end` sieht nur den Knotengraphen.
+// Hier zählen auch `if` und `lockedIf`: Führen in einem Spielstand nur noch Antworten im Kreis, endet das Gespräch nie,
+// und Speichern bleibt gesperrt. Gespielt wird wie in dialog/session.ts: Ist an einem Knoten nichts wählbar, endet es.
+import type { Condition, Cutscene, Dialog, Effect } from "../schema/index.ts";
+import { evalCondition, subConditions, type WorldState } from "../state/conditions.ts";
+
+type Option = NonNullable<Dialog["nodes"][string]["options"]>[number];
+type Cutscenes = ReadonlyMap<string, Pick<Cutscene, "steps">>;
+
+/** So viele Flags und Gegenstände spielt die Prüfung in allen Kombinationen durch (2^n Spielstände). */
+export const MAX_FACTS = 10;
+
+const isFree = (o: Option) => o.if === undefined && o.lockedIf === undefined;
+
+/** Knoten, die in jedem Spielstand zu einem Ende führen: ohne Antworten oder nur über Antworten ohne Bedingung. */
+function alwaysEnds(d: Dialog): Set<string> {
+  const safe = new Set<string>();
+  for (let before = -1; before < safe.size; ) {
+    before = safe.size;
+    for (const [id, { options = [] }] of Object.entries(d.nodes))
+      if (options.length === 0 || options.some((o) => isFree(o) && (o.end || safe.has(o.next!)))) safe.add(id);
+  }
+  return safe;
+}
+
+/** Effekte samt Zwischensequenzen an ihrer Stelle. `open` bricht Sequenzen ab, die sich gegenseitig starten. */
+function inline(effects: readonly Effect[], cutscenes: Cutscenes, open: readonly string[] = []): Effect[] {
+  return effects.flatMap((e): Effect[] => {
+    if (e.type === "if") return [{ ...e, then: inline(e.then, cutscenes, open), else: inline(e.else ?? [], cutscenes, open) }];
+    if (e.type !== "startCutscene") return [e];
+    return open.includes(e.cutscene) ? [] : inline(cutscenes.get(e.cutscene)?.steps ?? [], cutscenes, [...open, e.cutscene]);
+  });
+}
+
+/** Was die Bedingungen lesen, je Eintrag ein Bit des Spielstands: `flag:<name>` oder `item:<id>`. */
+function readFacts(conditions: readonly Condition[], facts = new Set<string>()): Set<string> {
+  for (const c of conditions) {
+    if ("flag" in c) facts.add(`flag:${c.flag}`);
+    if ("hasItem" in c) facts.add(`item:${c.hasItem}`);
+    readFacts(subConditions(c), facts);
+  }
+  return facts;
+}
+
+const effectConditions = (effects: readonly Effect[]): Condition[] =>
+  effects.flatMap((e) => (e.type === "if" ? [e.cond, ...effectConditions(e.then), ...effectConditions(e.else ?? [])] : []));
+
+/** Spielstände als Bitmasken über `facts`. */
+function worlds(facts: readonly string[]) {
+  const known = new Map<number, WorldState>();
+  const world = (mask: number): WorldState => {
+    const names = (kind: string) => facts.filter((f, i) => mask & (1 << i) && f.startsWith(kind)).map((f) => f.slice(kind.length));
+    const w = known.get(mask) ?? { flags: new Set(names("flag:")), inventory: new Map(names("item:").map((id) => [id, 1])) };
+    known.set(mask, w);
+    return w;
+  };
+  const holds = (c: Condition, mask: number) => evalCondition(c, world(mask));
+  const bits = (match: (fact: string) => boolean) => facts.reduce((sum, f, i) => (match(f) ? sum | (1 << i) : sum), 0);
+
+  /** Spielstände nach einem einfachen Effekt. */
+  function change(e: Effect, mask: number): number[] {
+    if (e.type === "setFlag") return [mask | bits((f) => f === `flag:${e.flag}`)];
+    if (e.type === "clearFlag") return [mask & ~bits((f) => f === `flag:${e.flag}`)];
+    if (e.type === "addItem") return [mask | bits((f) => f === `item:${e.item}`)];
+    if (e.type === "pickUp") return [mask | bits((f) => f === `item:${e.item}` || (f.startsWith("flag:item.") && f.endsWith(`.${e.item}.taken`)))];
+    // Danach kann noch ein weiteres Stück im Inventar liegen, beides ist möglich.
+    if (e.type === "removeItem") return [...new Set([mask, mask & ~bits((f) => f === `item:${e.item}`)])];
+    return [mask];
+  }
+
+  /** Spielstände nach den Effekten. `undefined`: Der Dialog ist zu (Raumwechsel oder Spielende). */
+  function run(effects: readonly Effect[], mask: number): Array<number | undefined> {
+    const [e, ...rest] = effects;
+    if (!e) return [mask];
+    if (e.type === "changeRoom" || e.type === "endGame") return [undefined];
+    if (e.type === "if") return run([...(holds(e.cond, mask) ? e.then : (e.else ?? [])), ...rest], mask);
+    return change(e, mask).flatMap((m) => run(rest, m));
+  }
+  return { holds, run };
+}
+
+/**
+ * Knoten, an denen das Gespräch in mindestens einem Spielstand nie mehr endet. Am Start gilt jede Kombination der
+ * gelesenen Flags und Gegenstände als möglich, danach zählen die Effekte des Gesprächs und seiner Zwischensequenzen.
+ * Bei mehr als `MAX_FACTS` davon zählt jeder erreichte Knoten ohne Weg aus freien Antworten.
+ */
+export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, cutscenes: Cutscenes): Set<string> {
+  const safe = alwaysEnds(d);
+  const risky = new Set([...reachable].filter((id) => !safe.has(id)));
+  if (risky.size === 0) return risky;
+
+  const nodes = new Map([...reachable].map((id) => {
+    const { effects = [], options = [] } = d.nodes[id]!;
+    return [id, { effects: inline(effects, cutscenes), options: options.map((o) => ({ ...o, effects: inline(o.effects ?? [], cutscenes) })) }];
+  }));
+  const conditions = [...nodes.values()].flatMap((n) => [
+    ...effectConditions(n.effects),
+    ...n.options.flatMap((o) => [...[o.if, o.lockedIf].filter((c) => c !== undefined), ...effectConditions(o.effects)]),
+  ]);
+  const facts = [...readFacts(conditions)];
+  if (facts.length > MAX_FACTS) return risky;
+
+  const { holds, run } = worlds(facts);
+  const END = "";
+  const enter = (id: string, mask: number): string[] => {
+    const node = nodes.get(id);
+    return node ? run(node.effects, mask).map((m) => (m === undefined ? END : `${m} ${id}`)) : [END];
+  };
+  /** Auswahl an einem Knoten in einem Spielstand → was auf jede wählbare Antwort folgt. */
+  const follow = (state: string): string[] => {
+    const cut = state.indexOf(" ");
+    const mask = Number(state.slice(0, cut));
+    const open = nodes.get(state.slice(cut + 1))!.options.filter((o) => (!o.if || holds(o.if, mask)) && !(o.lockedIf && holds(o.lockedIf, mask)));
+    if (open.length === 0) return [END];
+    return open.flatMap((o) => run(o.effects, mask).flatMap((m) => (m === undefined || o.next === undefined ? [END] : enter(o.next, m))));
+  };
+
+  const before = new Map<string, string[]>([[END, []]]);
+  const todo = Array.from({ length: 1 << facts.length }, (_, mask) => enter(d.start, mask)).flat();
+  const seen = new Set([END]);
+  for (let state = todo.pop(); state !== undefined; state = todo.pop()) {
+    if (seen.has(state)) continue;
+    seen.add(state);
+    for (const next of follow(state)) {
+      const from = before.get(next);
+      if (from) from.push(state);
+      else before.set(next, [state]);
+      todo.push(next);
+    }
+  }
+  const ending = new Set<string>();
+  for (const back = [END]; back.length > 0; ) {
+    const state = back.pop()!;
+    if (ending.has(state)) continue;
+    ending.add(state);
+    back.push(...(before.get(state) ?? []));
+  }
+  return new Set([...seen].filter((s) => !ending.has(s)).map((s) => s.slice(s.indexOf(" ") + 1)));
+}
