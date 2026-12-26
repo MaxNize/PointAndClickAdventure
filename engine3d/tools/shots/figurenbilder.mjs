@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { launch, openPage, parseArgs, startServer } from "../lib/browser.mjs";
 import { LOOKS } from "../../src/figurenraum/address.ts";
 import { blankReason } from "./blank.mjs";
+import { knownView } from "./figur/ablage.mjs";
 
 /** Was sich gegenüber der Vorgabe ändert, in den Namen von `View` (src/figurenraum/address.ts). `circle`: Die Kamera geht herum, das Licht auf der Figur bleibt. */
 export const VIEWS = {
@@ -28,8 +29,8 @@ const OPTIONS = { raum: "wert", ansicht: "wert", bewegung: "wert", zeiten: "wert
 const list = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
 
 function wanted(args) {
-  const names = list(args.ansicht ?? Object.keys(VIEWS).join(",")), times = list(args.zeiten ?? "0").map(Number), unknown = names.filter((n) => !Object.hasOwn(VIEWS, n));
-  if (unknown.length) throw new Error(`Unbekannte Ansicht ${unknown.join(", ")}. Es gibt: ${Object.keys(VIEWS).join(", ")}`);
+  const names = list(args.ansicht ?? Object.keys(VIEWS).join(",")), times = list(args.zeiten ?? "0").map(Number);
+  for (const name of names) knownView(name, VIEWS);
   if (!times.length || times.some((t) => !(t >= 0))) throw new Error("--zeiten erwartet Sekunden, z. B. 0,0.4,0.8");
   return { names, times };
 }

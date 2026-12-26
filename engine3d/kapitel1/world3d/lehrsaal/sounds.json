@@ -22,7 +22,8 @@
           "any": [
             { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
             { "flag": "k1.r03.still" },
-            { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] }
+            { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] },
+            { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] }
           ]
         }
       },
@@ -32,7 +33,8 @@
       "when": {
         "any": [
           { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
-          { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] }
+          { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] },
+          { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] }
         ]
       },
       "drives": [{ "do": "sound", "sound": "ofen-fern" }, { "do": "sound", "sound": "planetenwerk-fern" }]
@@ -45,14 +47,20 @@
             { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
             { "flag": "k1.r03.still" },
             { "all": [{ "flag": "k1.r03.gekocht" }, { "not": { "flag": "k1.r03.vorbei" } }] },
-            { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] }
+            { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] },
+            { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] }
           ]
         }
       },
       "drives": [{ "do": "sound", "sound": "kessel-blubb" }]
     },
     "klang-takt-abend": {
-      "when": { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] },
+      "when": {
+        "any": [
+          { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] },
+          { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] }
+        ]
+      },
       "drives": [{ "do": "sound", "sound": "kessel-blubb-fern" }]
     },
     "klang-takt-1": {
@@ -139,6 +147,8 @@
     },
     "hall": { "sound": "hall-gewoelbe", "gain": 0.1 },
     "boden": { "sound": "boden-dielen", "gain": 0.4 },
+    "tuer-auf": { "sound": "tuer-auf", "gain": 0.5 },
+    "tuer-zu": { "sound": "tuer-zu", "gain": 0.4 },
     "kessel-blubb": {
       "sound": "kessel-blubb",
       "node": "hotspot:hotspot-kessel",

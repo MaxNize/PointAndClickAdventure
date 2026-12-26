@@ -51,7 +51,7 @@ const DAY: Running = {
   pruefungssaal: { klang: ["fenster-saal-wind", "laborregal-links-ruhig", "pendel-her", "pendel-hin", "raumton"], stimmung: ["glimmen"] },
   zimmer: { klang: ["fenster-rund-wind", "haus", "raumton"], stimmung: [] },
   // Räume des Kapitels
-  lehrgang: { klang: [], stimmung: [] },
+  lehrgang: { klang: ["akademie", "fenster-wind", "gutta-pfeift", "raumton", "saal-wartet", "zettel"], stimmung: [] },
   // Das Planetenwerk ist so laut, wie es sich dreht. Vor dem Unterricht steht es still.
   lehrsaal: { klang: ["kessel", "kessel-blubb", "ofen", "planetenwerk"], stimmung: [] },
   professorenzimmer: { klang: [], stimmung: [] },
