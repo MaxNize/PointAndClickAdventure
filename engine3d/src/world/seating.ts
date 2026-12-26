@@ -1,7 +1,7 @@
 // Hält fest, worauf eine Figur sitzt, und führt Haltung und Stoff an den richtigen Stellen des Bildes aus (characterRig.ts).
 import type { AnimationClip, Object3D, Vector3 } from "three";
-import { createRestCloth } from "./restCloth.ts";
-import { createRestPose, SEATED_LOOK, type Posture, type Rest } from "./restPose.ts";
+import { createRestCloth, startsOf } from "./restCloth.ts";
+import { createRestPose, measureUpright, SEATED_LOOK, type Posture, type Rest } from "./restPose.ts";
 import type { Springs } from "./springs.ts";
 
 export type Look = { /** Grenzen in Grad */ yaw: number; pitch: number; /** Anteil je Gelenk */ share: Readonly<Record<string, number>>; /** So weit sitzt der Körper schräg, Grad */ aside: number };
@@ -17,11 +17,13 @@ export type Seating = {
 export function createSeating(root: Object3D, bone: (name: string) => Object3D, chains: readonly { name: string; bones: Object3D[]; tip: Vector3 }[], springs: Springs, idle?: AnimationClip): Seating {
   let now: { rest: Rest; posture?: Posture } | undefined, made: { pose: ReturnType<typeof createRestPose>; cloth: ReturnType<typeof createRestCloth> } | undefined;
   let drop = 0, fresh = true;
+  // Jetzt, denn beim ersten Sitzen kann sie mitten im Schritt sein
+  const upright = measureUpright(root, bone), starts = startsOf(bone("hips"), chains);
   return {
     get drop() { return drop; },
     set(rest, posture) {
-      // Erst beim ersten Sitzen gemessen: Wer nie sitzt, bezahlt nichts
-      if (rest && !made) { const pose = createRestPose(root, bone, idle); made = { pose, cloth: createRestCloth(root, bone, chains, pose.measures) }; }
+      // Das Netz erst beim ersten Sitzen gemessen: Wer nie sitzt, bezahlt nichts
+      if (rest && !made) { const pose = createRestPose(root, bone, upright, idle); made = { pose, cloth: createRestCloth(root, bone, chains, starts, pose.measures) }; }
       if (!rest) springs.support();
       now = rest && { rest, posture };
       drop = rest ? made!.pose.drop(rest) : 0;

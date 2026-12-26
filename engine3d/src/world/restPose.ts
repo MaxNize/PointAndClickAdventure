@@ -48,13 +48,21 @@ export type RestPose = {
   readonly measures: ReturnType<typeof measureForRest>;
 };
 
-export function createRestPose(root: Object3D, bone: (name: string) => Object3D, idle?: AnimationClip): RestPose {
+/** Höhe der Schenkelgelenke und der Knöchel über dem Boden, in Metern */
+export type Upright = { hip: number; ankle: number };
+const jointsOf = (bone: (name: string) => Object3D) => bone("thigh_l").position.clone().add(bone("thigh_r").position).multiplyScalar(0.5);
+/** Nur in der Ruhehaltung aufrufen, bevor ein Clip läuft: Mitten im Schritt steht der Fuß hoch und das Becken tief */
+export function measureUpright(root: Object3D, bone: (name: string) => Object3D): Upright {
   root.updateMatrixWorld(true);
+  return { hip: bone("hips").position.y + jointsOf(bone).y, ankle: Math.max(0.02, bone("foot_l").getWorldPosition(new Vector3()).y - root.getWorldPosition(new Vector3()).y) };
+}
+
+/** Darf mitten in einer Bewegung kommen: Alle übrigen Maße stammen aus dem Netz, aus Längen der Knochen und aus dem Clip `idle` */
+export function createRestPose(root: Object3D, bone: (name: string) => Object3D, { hip: standing, ankle }: Upright, idle?: AnimationClip): RestPose {
   const m = measureForRest(root, bone), hips = bone("hips"), spine = bone("spine"), upperLeg = bone("shin_l").position.length(), lowerLeg = bone("foot_l").position.length();
   const legs = (["l", "r"] as const).map((side) => ({ side, chain: { upper: bone(`thigh_${side}`), lower: bone(`shin_${side}`), end: bone(`foot_${side}`), restPole: FRONT } }));
   const arms = (["l", "r"] as const).map((side) => ({ side, chain: { upper: bone(`upperarm_${side}`), lower: bone(`forearm_${side}`), end: bone(`hand_${side}`), restPole: BACK }, fingers: FINGERS.flatMap((f) => [0, 1, 2].map((i) => root.getObjectByName(`${f}_${side}_${i}`)).filter((b) => b !== undefined)), /** Höhe des Handgelenks über der Platte, gemessen */ lift: 0.03, key: "" }));
-  const joints = bone("thigh_l").position.clone().add(bone("thigh_r").position).multiplyScalar(0.5), jointOut = Math.abs(bone("thigh_l").position.x - bone("thigh_r").position.x) / 2;
-  const standing = hips.position.y + joints.y, ankle = Math.max(0.02, bone("foot_l").getWorldPosition(new Vector3()).y - root.getWorldPosition(new Vector3()).y);
+  const joints = jointsOf(bone), jointOut = Math.abs(bone("thigh_l").position.x - bone("thigh_r").position.x) / 2;
   const facingRoot = new Quaternion(), origin = new Vector3(), world = (v: Vector3) => v.applyQuaternion(facingRoot).add(origin), turned = (q: Quaternion) => q.premultiply(facingRoot);
   const local = (v: Vector3) => v.sub(origin).applyQuaternion(facingRoot.clone().invert());
   const frame = () => { root.getWorldQuaternion(facingRoot); root.getWorldPosition(origin); };

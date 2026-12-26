@@ -12,10 +12,11 @@ type Chain = { name: string; bones: readonly Object3D[]; tip: Vector3 };
 const /** Luft zwischen Stoff und Körper und zwischen Stoff und Sitz */ AIR = 0.012, ON_SEAT = 0.003, FORWARD_EDGE = 0.012, FLOOR = 0.02, /** So nah liegt der Saum vor dem Sitz unter dem Schenkel an, sonst sieht man seitlich einen Keil aus hellem Futter */ TUCK = 0.012;
 const v3 = (x: number, y: number, z: number) => new Vector3(x, y, z), UP = v3(0, 1, 0);
 
-export function createRestCloth(root: Object3D, bone: (name: string) => Object3D, chains: readonly Chain[], m: RestMeasures): (rest: Rest) => (ChainShape | undefined)[] {
+/** Anfang jeder Kette im Bezug des Beckens, sofern sie daran hängt. Nur in der Ruhehaltung aufrufen: Manche Clips verschieben ihn, etwa am Umhang */
+export const startsOf = (hips: Object3D, chains: readonly Chain[]): (Vector3 | undefined)[] => chains.map((c) => { const at = new Vector3(); let o: Object3D | null = c.bones[0]!; while (o && o !== hips) { at.add(o.position); o = o.parent; } return o ? at : undefined; });
+
+export function createRestCloth(root: Object3D, bone: (name: string) => Object3D, chains: readonly Chain[], starts: ReturnType<typeof startsOf>, m: RestMeasures): (rest: Rest) => (ChainShape | undefined)[] {
   const hips = bone("hips"), long = bone("shin_l").position.length(), turn = new Quaternion(), origin = new Vector3();
-  /** Anfang der Kette im Bezug des Beckens, sofern sie daran hängt */
-  const starts = chains.map((c) => { const at = new Vector3(); let o: Object3D | null = c.bones[0]!; while (o && o !== hips) { at.add(o.position); o = o.parent; } return o ? at : undefined; });
   const behind = new Set(chains.map((c) => c.name).filter((name) => chains.every((c, i) => c.name !== name || (starts[i] !== undefined && starts[i].z < 0.02))));
   const parts = chains.map((c, i) => {
     const start = starts[i];

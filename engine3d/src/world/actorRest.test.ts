@@ -111,6 +111,33 @@ test("FA-E-51: Wechselt das Flag unterwegs, geht sie zu Ende und sitzt mit der l
   assert.ok(before.distanceTo(view().root.position) > 1, "der letzte Schritt ist ein Sprung, sie rutscht nicht durch den Raum");
 });
 
+test("FA-E-51: Erst walkTo, dann das Flag: In jedem Augenblick des Schritts sitzt sie wie aus dem Stand, die Füße am Boden", (t) => {
+  const rests = { hocker: { height: 0.3, clear: 0.6 } }, read = ({ at, view, actors }: ReturnType<typeof play>) => ({ foot: at("foot_l").y - view().root.position.y, bubble: actors.headOf(KEY)!.y }), calm = play(t, { rests });
+  calm.tick(5);
+  const wanted = read(calm);
+  assert.ok(Math.abs(wanted.foot - 0.07) < 0.01, `Knöchel ${wanted.foot}`);
+  for (let after = 20; after < 64; after += 4) {
+    const late = play(t, { rests, flags: ["steht"] });
+    late.run([{ type: "walkTo", character: "kolben", x: 500, y: 520 }]); late.tick(after);
+    late.runtime.setFlag("steht", false);
+    for (let i = 0; i < 600 && late.off(SEATED) > NEEDED; i++) late.tick();
+    late.tick(5);
+    const { foot, bubble } = read(late);
+    assert.ok(late.off(SEATED) < NEEDED && Math.abs(foot - wanted.foot) < 0.01 && Math.abs(bubble - wanted.bubble) < 0.01, `Flag nach ${after} Bildern: Knöchel ${foot}, Sprechblase ${bubble - wanted.bubble} m daneben`);
+  }
+});
+
+test("FA-E-51: Ihr einziger Platz ist ein Sitz, und erst ein Flag zeigt sie: Sie sitzt vom ersten Bild an und steht nicht auf der Bank", (t) => {
+  const { hip, off, tick, run, view } = play(t, { places: [{ ...SEATED, visibleIf: { flag: "steht" } }] });
+  tick(5);
+  for (const time of [1, 2]) {
+    assert.equal(view().root.visible, false, `${time}. Mal`);
+    run([{ type: "setFlag", flag: "steht" }]); tick();
+    assert.ok(view().root.visible && isSeated(hip()) && off(SEATED) < NEEDED, `Becken ${hip()}`);
+    run([{ type: "clearFlag", flag: "steht" }]); tick();
+  }
+});
+
 test("FA-E-51: Flag und walkTo im selben Augenblick: Sie steht sofort auf und geht vom Platz zum Stehen los", (t) => {
   const { hip, off, tick, run } = play(t);
   tick();

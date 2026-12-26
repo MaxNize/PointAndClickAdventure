@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Quaternion, Vector3 } from "three";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { createCharacterRig } from "../../src/world/characterRig.ts";
 import { LISTENING, type Posture, type Rest } from "../../src/world/restPose.ts";
 import { benchFor } from "../../src/world/testBench.ts";
@@ -49,6 +50,20 @@ for (const [id, floor] of [["unbekannte-person", true], ["regina-aurum-zimmerpar
   const wrist = at("hand_l").y - rest.desk!.height;
   assert.ok(wrist > 0.005 && wrist < 0.08, `Handgelenk ${wrist} m über der Platte`);
   assert.ok(chest.angleTo(rig.bones.get("shoulder_r")!.quaternion) < 1e-6);
+});
+
+for (const [id, clip] of [["unbekannte-person", "walk"], ["audacia-ferrum-neue-freundin", "walk"], ["regina-aurum-zimmerpartnerin", "walk"], ["regina-aurum-zimmerpartnerin", "jubeln"]] as const) test(`FA-E-51: ${id} setzt sich mitten in ${clip}: Füße, Kopf, Hände und Stoff liegen wie aus der Ruhe, höchstens 1 cm daneben`, async () => {
+  const { figure, spec } = await seatedFigure(id), length = figure.clips.find((c) => c.name === clip)!.duration;
+  const sit = (part?: number) => {
+    const rig = createCharacterRig(clone(figure.root), figure.clips, spec);
+    if (part !== undefined) { rig.play(clip, { fade: 0 }); rig.settle(); rig.update(length * part); }
+    rig.rest(REST); rig.play("idle", { fade: 0, restart: true }); rig.settle(); rig.update(0);
+    return { drop: rig.drop, at: new Map([...rig.bones].map(([name, b]) => [name, b.getWorldPosition(new Vector3())])) };
+  }, calm = sit();
+  for (let part = 0; part < 1; part += 0.125) {
+    const { drop, at } = sit(part), away = [...at].filter(([name, p]) => p.distanceTo(calm.at.get(name)!) > 0.01).map(([name, p]) => `${name} ${(p.distanceTo(calm.at.get(name)!) * 100).toFixed(1)} cm`);
+    assert.deepEqual([away, Math.abs(drop - calm.drop) < 0.005], [[], true], `nach ${part} des Clips, Kopf ${drop - calm.drop} m daneben`);
+  }
 });
 
 test("FA-E-51: Wer nie sitzt, bewegt sich wie vorher. Wer aufsteht, steht wieder genau wie im Clip", async () => {
