@@ -63,7 +63,7 @@ Vita ist ein fertiges Modell, nicht aus dem Baukasten (`assets-src/vita`, Herkun
 | `source.ts` | prüft Summe und Namen der Teile. Gelesen wird mit `assets-src/kit/import/`, das alle importierten Figuren teilen: `read.ts` (ohne Bilder, prüft die Bindung, Grundfarbe mal Vertexfarbe), `occlusion.ts` (Verdeckung), `assemble.ts` (Teile → Netz) |
 | `parts.ts` | Tabelle: 31 Teile → 17 Netze, Material, dunkle Fassung, größter Fehler je Teil. **Hier stellt man die Dreiecke ein** |
 | `glass.ts` | trennt das Glas des Kolbens vom Fläschchen am Gürtel, damit jedes um seine eigene Mitte bricht |
-| `reduce.ts` | vereinfacht. Punkte werden nur weggelassen, nie verschoben. Neun Haltungen je Teil zählen mit, sonst knicken Finger und Knie |
+| `../kit/import/reduce.ts`, `../kit/import/pose.ts` | für jede importierte Figur: `pose.ts` rechnet Haltungen aus den Clips, `reduce.ts` vereinfacht. Punkte werden nur weggelassen, nie verschoben. Neun Haltungen je Teil zählen mit, sonst knicken Finger und Knie |
 | `hidden.json` | Dreiecke, die in keiner Haltung zu sehen sind, erzeugt von `tools/vita/hidden.mjs` |
 | `measure.ts`, `vita.test.ts` | Abstand, Umriss und Punkte gegen das Original in allen Clips |
 | `clips.ts` | alle Clips der Demo: seine eigenen, dazu `klatschen` und ein `reach` mit der freien Hand. **Neue Bewegungen kommen hierhin**. `box-ablegen` steht in `ablegen.ts` und rechnet mit denselben Orten wie die Clips von Schublade und Box (`nachttisch/ablegen.ts`), deshalb greifen die Hände genau zu. `allClips` baut ihn zuletzt, auf den Clips mit dem neuen Griff: Dort trägt die Hand die Box, und der Kolben hängt in der Schlaufe (`belt.ts`) |

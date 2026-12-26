@@ -18,7 +18,8 @@ test("FA-DEV-27: figurenbilder stellt nur bei „paar“ jemanden daneben, nie d
 test("FA-DEV-27: figurenbilder zeigt eine Bewegung an mehreren Stellen", () => {
   const all = pictures("kolben", { raum: "studio", ansicht: "links", bewegung: "walk", zeiten: "0,0.4" });
   assert.deepEqual(all.map((p) => [p.file, p.view.hold]), [["kolben-studio-links-walk-0.00.png", 0], ["kolben-studio-links-walk-0.40.png", 0.4]]);
-  assert.throws(() => pictures("kolben", { ansicht: "oben" }), /Unbekannte Ansicht oben/);
+  assert.throws(() => pictures("kolben", { ansicht: "oben" }), { message: `shots.view-unknown: Die Ansicht „oben“ gibt es nicht. Es gibt: ${Object.keys(VIEWS).join(", ")}` });
+  assert.throws(() => pictures("kolben", { ansicht: "ganz,toString" }), /shots\.view-unknown: Die Ansicht „toString“/);
   assert.throws(() => pictures("kolben", { zeiten: "bald" }), /Sekunden/);
 });
 
