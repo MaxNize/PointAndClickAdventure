@@ -17,6 +17,7 @@ import { createHover } from "./ui/hover/hover.ts";
 import { HoverLayer } from "./ui/hover/HoverLayer.tsx";
 import { TargetList } from "./ui/hover/TargetList.tsx";
 import { ItemActions3D } from "./ui/ItemActions3D.tsx";
+import { bookStageOf } from "./ui/book/stage.ts";
 import { ItemView } from "./ui/items/ItemView.tsx";
 import { studioOf } from "./ui/items/studio.ts";
 import { PerformanceMeter } from "./ui/leistung/PerformanceMeter.tsx";
@@ -65,6 +66,7 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
   const started = useCallback(() => begun.current, []);
   useKeys(host, started, hurry);
   const bookReady = useCallback(() => begun.current && !host.held, [host]), holdForBook = useCallback(() => host.hold("rezeptbuch"), [host]);
+  const bookStage = useMemo(() => (showUi ? bookStageOf(game) : undefined), [game, showUi]);
 
   return (
     <main ref={main} className="game3d" data-testid="game" onPointerOver={noTooltip}>
@@ -73,7 +75,7 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
         <>
           {menu.menu && <MenuFrame><ContextMenu menu={menu.menu} onSelect={menu.select} onClose={menu.close} /></MenuFrame>}
           <ItemActions3D host={host} pickAt={pickAt} canvas={canvas} onHeldClick={hurry} onHand={hover.setHand} />
-          <RecipeBook runtime={runtime} ready={bookReady} hold={holdForBook} />
+          <RecipeBook runtime={runtime} ready={bookReady} hold={holdForBook} stage={bookStage} />
           <SpeechBubble3D host={host} scene={speech} />
           <HoverLayer hover={hover} content={runtime.content} />
           {!held && <DialogChoices runtime={runtime} />}

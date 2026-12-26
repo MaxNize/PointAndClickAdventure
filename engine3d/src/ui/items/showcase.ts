@@ -1,40 +1,16 @@
 // Vitrine der Gegenstände: eigene kleine Szene mit eigenem Licht, gezeichnet vom Renderer des Spiels. Jeder Gegenstand
 // steht zweimal darin, mit gemeinsamen Netzen: im Fach (eine Reihe, eine Kamera, ein Durchgang) und groß zum Ansehen.
-import {
-  BackSide, BoxGeometry, Color, DirectionalLight, Group, HalfFloatType, HemisphereLight, LinearFilter, Mesh, MeshBasicNodeMaterial, OrthographicCamera, PerspectiveCamera, PMREMGenerator, RenderTarget,
-  Scene, type Camera, type WebGPURenderer,
-} from "three/webgpu";
+import { Color, DirectionalLight, Group, HalfFloatType, HemisphereLight, LinearFilter, OrthographicCamera, PerspectiveCamera, RenderTarget, Scene, type Camera, type Mesh, type WebGPURenderer } from "three/webgpu";
 import { lights as lightsNode } from "three/tsl";
 import { createLibrary } from "../../materials/library.ts";
 import type { LoadedAsset } from "../../world/assets.ts";
 import { only as alone } from "../../world/warmup.ts";
+import { environment } from "./environment.ts";
 import { fitScale, measureItem, TILT } from "./turntable.ts";
 
 /** Steht nur in der Galerie unter dem Siegel, nicht in der Tasche */
 const STAND = "part:halter";
 const FAR = 20;
-
-/** Lichtschein für Spiegelungen: helles Feld vorn oben, glühendes Fenster links, violetter Grund */
-function environment(renderer: WebGPURenderer) {
-  const scene = new Scene();
-  const panel = (size: [number, number, number], at: [number, number, number], tint: number, power: number, inside = false) => {
-    const mesh = new Mesh(new BoxGeometry(...size), new MeshBasicNodeMaterial({ color: new Color(tint).multiplyScalar(power), ...(inside ? { side: BackSide } : {}) }));
-    mesh.position.set(...at);
-    scene.add(mesh);
-    return mesh;
-  };
-  const panels = [
-    panel([10, 7, 10], [0, 0, 0], 0x5a3a40, 0.55, true),
-    panel([3.4, 0.1, 2.2], [-0.8, 3, 2.4], 0xffe2b0, 5), panel([5, 2.4, 0.1], [-0.6, 1.9, 4.6], 0xffcf98, 2.4),
-    // Von vorn unten: Sonst spiegeln schräge Flächen, die nach unten zeigen (Stern im Siegel), nur den dunklen Grund.
-    panel([4.5, 1.2, 0.1], [0.4, -2.2, 4.6], 0xffbf80, 1.5),
-    panel([0.1, 3, 2.6], [-4.7, 0.6, -0.6], 0xff9a5a, 2.6), panel([0.1, 2.4, 1], [4.7, 0.4, -2], 0x9a78c8, 1.6),
-  ];
-  const generator = new PMREMGenerator(renderer), target = generator.fromScene(scene, 0.02);
-  generator.dispose();
-  for (const p of panels) { p.geometry.dispose(); p.material.dispose(); }
-  return target;
-}
 
 export type Showcase = ReturnType<typeof createShowcase>;
 
