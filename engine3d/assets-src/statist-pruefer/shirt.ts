@@ -17,7 +17,7 @@ export function buildShirt(paint: { shirt: RGB; button: RGB }): { shirt: Net; bu
     return p.addScaledVector(outward(p), placket + pull);
   };
   shirt.grid(40, 46, chest);
-  for (const v of [0.2, 0.39, 0.58, 0.77]) { const p = chest(0.5, v), n = outward(p); button(buttons, p, n, 0.0036, 0.0017); }
+  for (const v of [0.2, 0.39, 0.58, 0.77]) { const p = chest(0.5, v), n = outward(p); button(buttons, p, n, 0.0046, 0.0024); }
   // Stehkragen um den Hals, vorn geschlossen
   const ring = (turn: number, y: number, r: number) => v3(Math.sin(turn) * r * 0.98, y, NECK_Z + Math.cos(turn) * r);
   shirt.cloth(44, 6, (u, v) => { const turn = u * Math.PI * 2; return ring(turn, mix(1.4935, 1.458, v) - 0.004 * Math.max(0, Math.cos(turn)) ** 3 * (1 - v), mix(0.0375, 0.0415, v)); }, { thick: 0.0015, closed: true, open: "o" });
