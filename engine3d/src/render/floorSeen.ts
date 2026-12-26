@@ -3,7 +3,7 @@
 import type { Node } from "three/webgpu";
 import { abs, float, Fn, getViewPosition, If, int, luminance, max, min, screenUV, smoothstep, vec2, vec3, vec4 } from "three/tsl";
 import { onArea } from "./floorArea.ts";
-import type { FloorMirrorNode } from "./floorMirror.ts";
+import { CAP, type FloorMirrorNode } from "./floorMirror.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -16,8 +16,6 @@ const FAR = 3;
 const BLUR = 7;
 /** So weit verzieht eine schiefe Fliese das Bild, je Meter Abstand */
 const RIPPLE = 0.035;
-/** Heller wird kein Punkt des Spiegelbilds, sonst stehen Glanzlichter als Krümel im Mosaik. */
-const CAP = 3;
 /** Senkrecht gestreckt wie auf jedem polierten Boden, waagrecht scharf */
 const STRETCH = 1.8;
 /** Verkleinerung, in der ein Bildpunkt rund ein Achtel des Bildes mittelt */
@@ -70,7 +68,7 @@ export const floorSeen = (floor: FloorMirrorNode, on: F, at: V3, normal: V3, g: 
     const reach = reachAt(uv).toVar(), level = reach.mul(g.oneMinus()).mul(BLUR).add(1).log2().clamp(0, 5).toVar();
     const step = float(2).pow(level).mul(0.75).div(vec2(floor.picture.size(int(0) as never) as never)).mul(vec2(1 / STRETCH, STRETCH)) as V2;
     const read = (p: V2) => {
-      const c = floor.picture.sample(p).level(level).toVar() as V4;
+      const c = floor.picture.sample(p.add(floor.calm.shift)).level(level).toVar() as V4;
       // Die Flammen liegen in einem eigenen Bild und nur, solange welche brennen.
       If(floor.glowing.greaterThan(0), () => { const fire = floor.glow.sample(p).level(level).toVar(); c.assign(vec4(c.rgb.mul(fire.a.oneMinus()).add(fire.rgb), c.a.max(fire.a))); });
       return vec4(c.rgb.mul(float(CAP).div(luminance(c.rgb).max(1e-4)).min(1)), c.a) as V4;

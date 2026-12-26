@@ -49,6 +49,7 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 |---|---|
 | `quest` oder `splitter` ohne `maxCount` | `item.quest-max-missing` |
 | Höchstens ein Gegenstand mit `type: "splitter"` je Spiel (FA-G-16) | `item.splitter-duplicate` |
+| Kein Eintrag in `combine` mit dem Splitter, weder bei ihm noch bei einem anderen Gegenstand (FA-G-16) | `item.splitter-combine` |
 | `alchemie` mit `maxCount` | `item.alchemie-max-forbidden` |
 | Ein Gegenstand, der in einem Raum platziert ist, hat `world.svg` | `item.world-missing` |
 | Dasselbe Paar steht in `combine` bei beiden Gegenständen | `item.combine-duplicate` |
@@ -63,7 +64,7 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 `type: "splitter"` ist die dritte Art (FA-G-16). Je Spiel gibt es höchstens einen solchen Gegenstand, mit `maxCount` und flach unter `content/items/<id>/`, einen Typordner hat er nicht. Er liegt wie jeder Gegenstand im Spielstand unter `inventory`, `hasItem`, `addItem`, `removeItem`, `useItem` und `give` gelten unverändert. Unterschiede:
 
 - **Anzeige:** Seine Anzahl steht in einem eigenen Feld oben rechts, auch bei 1. Im Inventar erscheint er nicht. Ohne Splitter gibt es das Feld nicht.
-- **Menü:** Rechtsklick auf das Feld zeigt „Ansehen“ und „Benutzen mit …“. „Kombinieren mit …“ fehlt, und bei anderen Gegenständen steht er dort nicht zur Wahl. Einträge unter `combine` mit einem Splitter erreicht also niemand. Bei „Gegenstand benutzen …“ und „Geben …“ am Ziel steht er in der Liste.
+- **Menü:** Rechtsklick auf das Feld zeigt „Ansehen“ und „Benutzen mit …“. „Kombinieren mit …“ fehlt, und bei anderen Gegenständen steht er dort nicht zur Wahl. Einträge unter `combine` mit einem Splitter erreicht also niemand, der Validator meldet sie (`item.splitter-combine`). Bei „Gegenstand benutzen …“ und „Geben …“ am Ziel steht er in der Liste.
 - **Rezepte** erzeugen ihn nie (`recipe.result-quest`).
 
 ## Rezept
