@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 760, "y": 230, "facing": "right" },
+    "flags": [
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "iuvare.vorgestellt",
+      "honor.vorgestellt",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.techniken-vorbei",
+      "vorlesung.vorbei",
+      "zeit.s1w2"
+    ],
+    "inventory": [{ "item": "lagernotiz", "count": 1 }, { "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "craft", "recipe": "bindeleim" },
+    { "do": "useItem", "item": "bindeleim", "target": "hotspot-blei" },
+    { "do": "choose", "option": "nein" },
+    { "do": "craft", "recipe": "klaerwasser" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-blei" },
+    { "do": "craft", "recipe": "bindeleim" },
+    { "do": "useItem", "item": "bindeleim", "target": "hotspot-blei" },
+    { "do": "choose", "option": "nein" },
+    { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "talk" },
+    { "do": "choose", "option": "eins" },
+    { "do": "choose", "option": "gut" },
+    { "do": "craft", "recipe": "bindeleim" },
+    { "do": "useItem", "item": "bindeleim", "target": "hotspot-blei" },
+    { "do": "choose", "option": "geht" }
+  ],
+  "expect": {
+    "flags": ["k1.r02.fehler-3", "k1.r02.gescheitert", "k1.r02.vorbei"],
+    "without": ["k1.r02.geloest", "rettung.honor", "k1.r02.splitter"],
+    "items": ["splitter"]
+  }
+}
