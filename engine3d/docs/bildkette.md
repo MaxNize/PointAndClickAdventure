@@ -103,7 +103,7 @@ Effekte und Saum liegen über dem geglätteten Bild und verdecken sich selbst an
 
 ## Kantenglättung
 
-Filter, Innenauflösung, Umrisse bewegter Figuren und der Schutz vor Schlieren: [kantenglaettung.md](kantenglaettung.md).
+Filter, Innenauflösung, Umrisse bewegter Figuren, gepunktete Kanten im Stand und der Schutz vor Schlieren: [kantenglaettung.md](kantenglaettung.md).
 
 ## Rauschen gegen Farbstufen
 
