@@ -32,14 +32,31 @@
     "klang-lauschen": {
       "when": {
         "any": [
-          { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
           { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] },
           { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] }
         ]
       },
       "drives": [{ "do": "sound", "sound": "ofen-fern" }, { "do": "sound", "sound": "planetenwerk-fern" }]
     },
-    "klang-kessel": { "when": { "not": { "flag": "k1.r03.still" } }, "drives": [{ "do": "sound", "sound": "kessel" }] },
+    "klang-kessel": {
+      "when": {
+        "not": {
+          "any": [
+            { "flag": "k1.r03.still" },
+            { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] }
+          ]
+        }
+      },
+      "drives": [{ "do": "sound", "sound": "kessel" }]
+    },
+    "klang-ruehren": {
+      "when": { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
+      "drives": [
+        { "do": "sound", "sound": "kessel-leise" },
+        { "do": "sound", "sound": "ofen-leise" },
+        { "do": "sound", "sound": "planetenwerk-fern" }
+      ]
+    },
     "klang-takt": {
       "when": {
         "not": {
@@ -126,6 +143,7 @@
   "sounds": {
     "ofen": { "sound": "feuer", "node": "hotspot:hotspot-athanor", "gain": 0.8 },
     "kessel": { "sound": "kessel-siedet", "node": "hotspot:hotspot-kessel", "gain": 0.7 },
+    "kessel-leise": { "sound": "kessel-siedet", "node": "hotspot:hotspot-kessel", "gain": 0.15 },
     "planetenwerk": {
       "sound": "planetenwerk",
       "node": "hotspot:hotspot-planetenwerk",
@@ -139,6 +157,7 @@
     "laden-3": { "sound": "fensterladen-zu", "gain": 0.75 },
     "laden-auf-3": { "sound": "fensterladen-auf", "gain": 0.75 },
     "ofen-fern": { "sound": "feuer", "node": "hotspot:hotspot-athanor", "gain": 0.25 },
+    "ofen-leise": { "sound": "feuer", "node": "hotspot:hotspot-athanor", "gain": 0.08 },
     "planetenwerk-fern": {
       "sound": "planetenwerk",
       "node": "hotspot:hotspot-planetenwerk",
@@ -164,21 +183,21 @@
       "at": [0.25, 0.5]
     },
     "kessel-takt-1": {
-      "sound": "kessel-blubb",
+      "sound": "kessel-schlag",
       "node": "hotspot:hotspot-kessel",
       "gain": 0.65,
       "phase": "klang-kessel",
       "at": [0.25, 0.5]
     },
     "kessel-takt-2": {
-      "sound": "kessel-blubb",
+      "sound": "kessel-schlag",
       "node": "hotspot:hotspot-kessel",
       "gain": 0.65,
       "phase": "klang-kessel",
       "at": [0.25]
     },
     "kessel-takt-3": {
-      "sound": "kessel-blubb",
+      "sound": "kessel-schlag",
       "node": "hotspot:hotspot-kessel",
       "gain": 0.65,
       "phase": "klang-kessel-lang",
