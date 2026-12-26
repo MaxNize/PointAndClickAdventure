@@ -6,12 +6,16 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (
 
 | Schicht | Lampen | An |
 |---|---|---|
-| Ruhe | `lagerlampe`, `fensterschein`, `netzschein`, `raumluft` | immer |
+| Ruhe | `lagerlampe`, `fensterschein`, `netzschein`, `wandschein-*`, `randschein-*`, `raumluft` | immer |
 | `feuer` | `oellampe-links`, `oellampe-rechts` | immer |
 | `spalt` | `tuerspalt`, `schluessellicht` | solange die Lagertür zu ist |
 | `lager-offen` | `lagerschein` | solange sie offen steht |
 
 - **Je Schicht nur eine Sorte Licht,** Silber oder Feuer. Ein Test wacht darüber. Warm sind nur Öllampen, Türspalt, Schlüsselloch und die Nähte im Durchlicht.
+- **Die Öllampen sind kleine Inseln** (Reichweite 2,6 m). Die Wand dazwischen bekommt ihr Silber von `wandschein-links` und `-rechts`. Beide stehen über der Mitte von Regal und Sessel, damit ihre zwei Fundorte gleich hell sind.
+- **Die äußeren Fundorte liegen weiter von `lagerlampe` weg** und bekämen bei gleichem Netz ein Fünftel weniger Licht. Die Saat des Fensters (`SEED` in `professor-fenster/index.ts`) gleicht das aus, `netLight` rechnet Netz, Abstand und Winkel zusammen, ein Test erlaubt 10 %. Wer Lampe, Fenster oder Saat ändert, sucht eine neue.
+- **Ohne `look.shaft` steht der Dunst als gleichmäßiger Schleier im ganzen Kegel.** Nur hinter den Nähten fehlt er, dort sah die Wand als roter Balken durch. Mit `shaft` stehen helle Bahnen vor der dunklen Wand.
+- **Leim an Tür und Wand ist `papier`:** Als `messing` war er ohne direktes Licht schwarz.
 - **Die Wand zum Lager ist nur 12 cm dick** (`THIN` in `professorenzimmer-huelle/measures.ts`). Eine tiefe Laibung schnitte das Licht oben ab, und das Netz reichte nur halb so weit.
 - **Die Nische ist zur Lampe hin doppelt gebaut:** Einseitige Flächen werfen nur mit ihrer Rückseite Schatten. Fehlt die zweite Wand, scheint die Lampe über die Mauer.
 - **Die Schattenkarte zieht nach,** während das Türblatt schwenkt, auch bei einem `spot`.

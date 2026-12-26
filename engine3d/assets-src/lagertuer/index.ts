@@ -69,7 +69,7 @@ function glue(kit: Kit): BufferGeometry {
   lines.push(around(0, 0.3, 6.1), around(0.022, 2.2, 5.4), around(0.045, 3.4, 5));
   for (let i = 0; i < 7; i++) { const x = 0.25 + random() * 0.16, y = 0.88 - random() * 0.03; lines.push([[x, y, F + 0.001], [x + 0.004, y - 0.05 - random() * 0.13, F + 0.001]]); }
   lines.push([[-0.2, 0.48, F + 0.001], [-0.17, 0.72, F + 0.001], [-0.2, 0.98, F + 0.001], [-0.16, 1.3, F + 0.001]], [[0.02, 1.98, F + 0.001], [0, 1.86, F + 0.001], [0.03, 1.6, F + 0.001]]);
-  return kit.paint(kit.merge(lines.map((l, i) => bead(kit, l, { r: i < 3 ? 0.0095 : 0.0065, high: 0.65, low: 0.2, step: i < 3 ? 0.014 : 0.03, uneven: 0.8, seed: i, sides: i < 3 ? 8 : 5 }))), { dirt: 0.3, wear: 0.35 });
+  return kit.paint(kit.merge(lines.map((l, i) => bead(kit, l, { r: i < 3 ? 0.0095 : 0.0065, high: 0.65, low: 0.2, step: i < 3 ? 0.014 : 0.03, uneven: 0.8, seed: i, sides: i < 3 ? 8 : 5 }))), { tone: 0.1, dirt: 0.1, wear: 0.4 });
 }
 /** Warmes Licht aus dem Lager: unter der Tür und hinter dem Schlüsselloch */
 function gaps(kit: Kit): Object3D {
@@ -87,7 +87,7 @@ export default defineAsset({
     const { iron, brass } = metal(kit), [hx, hy, hz] = DOOR.hinge, local = (g: BufferGeometry) => Object.assign(kit.place(g, { at: [-hx, -hy, -hz] }), { userData: { ...g.userData } });
     return kit.group(
       kit.mesh(kit.merge(frame(kit)), "holz-dunkel"),
-      kit.pivot("lagertuer", [hx, hy, hz], kit.mesh(local(own(kit.merge(planks(kit)))), "holz-dunkel"), kit.mesh(local(iron), "gusseisen"), kit.mesh(local(brass), "messing"), kit.mesh(local(glue(kit)), "messing", { castShadow: false })),
+      kit.pivot("lagertuer", [hx, hy, hz], kit.mesh(local(own(kit.merge(planks(kit)))), "holz-dunkel"), kit.mesh(local(iron), "gusseisen"), kit.mesh(local(brass), "messing"), kit.mesh(local(glue(kit)), "papier", { castShadow: false })),
       gaps(kit), kit.part("auge", ...eye(kit, [HOLE[0] - 0.006, HOLE[1] - 0.002, 0.045])),
       kit.hotspot("hotspot-lagertuer", kit.place(kit.bevelBox(0.99, 2.11, 0.13, { bevel: 0 }), { at: [0, 1.03, 0.05] })),
     );

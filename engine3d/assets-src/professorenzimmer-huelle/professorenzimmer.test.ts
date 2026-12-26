@@ -5,7 +5,7 @@ import { DOOR, HOLE } from "../lagertuer/index.ts";
 import { createKit } from "../kit/index.ts";
 import { areaOf, bead, shatter } from "../kit/mend.ts";
 import type { V2, V3 } from "../kit/solid.ts";
-import { litShare } from "../professor-fenster/net.ts";
+import { netLight } from "../professor-fenster/net.ts";
 import { arch, STORE, STORE_DOOR, WINDOW } from "./measures.ts";
 
 type Box = { box: V3; at: V3; part?: string; hotspot?: string };
@@ -31,11 +31,11 @@ test("FA-E-34: Professorenzimmer: Durchs Bogenfenster erreicht das Licht von jed
     assert.equal(a, b, `${left.id}: links ${a}, rechts ${b}`);
   }
 });
-test("FA-E-34: Professorenzimmer: Das Netz der Nähte nimmt beiden Fundorten eines Paars gleich viel Licht", () => {
+test("FA-E-34: Professorenzimmer: Durch das Netz der Nähte fällt auf beide Fundorte eines Paars gleich viel Licht, samt Abstand zur Lampe", () => {
   const { kit } = createKit("professor-fenster"), { position } = lights.lagerlampe;
   for (const name of ["globus", "kiste", "teppich"]) {
-    const [a, b] = ["links", "rechts"].map((side) => { const { at } = places.find((p) => p.id === `fundort-${name}-${side}`)!; return litShare(kit, [at[0] / 200, at[1] / 200], position); });
-    assert.ok(Math.max(a, b) / Math.min(a, b) < 1.15 && Math.min(a, b) > 0.5, `${name}: links ${a.toFixed(2)}, rechts ${b.toFixed(2)}`);
+    const [a, b] = ["links", "rechts"].map((side) => { const { at } = places.find((p) => p.id === `fundort-${name}-${side}`)!; return netLight(kit, [at[0] / 200, at[1] / 200], position); });
+    assert.ok(Math.max(a.light, b.light) / Math.min(a.light, b.light) < 1.1 && Math.min(a.share, b.share) > 0.6, `${name}: links ${a.light.toFixed(4)}, rechts ${b.light.toFixed(4)}, offen ${a.share.toFixed(2)} und ${b.share.toFixed(2)}`);
   }
 });
 test("FA-E-34: Professorenzimmer: Die Öllampen stehen gleich weit von beiden Fundorten ihres Möbels", () => {

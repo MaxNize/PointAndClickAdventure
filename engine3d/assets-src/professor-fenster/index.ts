@@ -15,7 +15,7 @@ type Tint = keyof typeof GLASS;
 const MIX: readonly (Tint | "klar")[] = ["silber", "klar", "honig", "silber", "rauch", "silber", "klar", "silber", "gruen", "honig", "silber", "rauch"];
 /** Die Lampe des Lagers steht, von der Standardkamera gesehen, über dem Scheitel. */
 const shine = (x: number, y: number) => 1 / (1 + (Math.hypot(x - WINDOW.x, (y - 4.15) * 1.15) / 1.15) ** 2);
-const z = WINDOW.glass, SEED = "scherben-9146";
+const z = WINDOW.glass, SEED = "scherben-102316";
 
 function pane(kit: Kit, shape: readonly V2[], i: number, random: () => number): BufferGeometry {
   const [mx, my] = middleOf(shape), loose = i % 23 === 7, tilt = loose ? 9 : 2.2, flat = kit.extrude(inset(shape, 0.004).map(([x, y]): V2 => [x - mx, y - my]), { depth: 0.004, bevel: 0, rim: 0 });

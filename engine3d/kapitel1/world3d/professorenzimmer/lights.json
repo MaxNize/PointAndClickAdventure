@@ -1,15 +1,16 @@
 {
   "schemaVersion": 1,
   "look": {
-    "ambient": { "sky": "#6a70c8", "ground": "#40306c", "intensity": 0.5 },
+    "ambient": { "sky": "#6078c8", "ground": "#40489c", "intensity": 0.5 },
     "baked": {
-      "ambient": { "sky": "#4448c0", "ground": "#4a3a80", "intensity": 1.0 },
+      "ambient": { "sky": "#4a5ccc", "ground": "#3e4cb0", "intensity": 1.0 },
       "open": 0.16,
       "reach": 2.4,
-      "bounceTint": 0.3,
+      "bounceTint": 0.55,
       "bounceGain": 1.8
     },
     "environment": { "from": [4.5, 1.7, 3], "intensity": 0.5 },
+    "shaft": { "at": [4.5, 2.95, 0], "width": 2.75, "panes": 5, "gap": 0.62, "thick": 0.3, "strength": 0.9, "color": "#a8c6ff" },
     "picture": { "exposure": 1, "bloom": 0.26, "godrays": 1.1, "haze": "#98b8ec", "vignette": 0.42, "occlusion": 0.9 }
   },
   "lights": {
@@ -48,6 +49,50 @@
       "bakedOnly": true,
       "radius": 0.9
     },
+    "wandschein-links": {
+      "type": "point",
+      "position": [2.85, 1.75, 1.5],
+      "color": "#93b6ee",
+      "intensity": 2.2,
+      "range": 4.2,
+      "decay": 1.4,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.5
+    },
+    "wandschein-rechts": {
+      "type": "point",
+      "position": [6.15, 1.75, 1.5],
+      "color": "#93b6ee",
+      "intensity": 2.2,
+      "range": 4.2,
+      "decay": 1.4,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.5
+    },
+    "randschein-links": {
+      "type": "point",
+      "position": [1.3, 1.2, 3.1],
+      "color": "#93b6ee",
+      "intensity": 0.9,
+      "range": 2.6,
+      "decay": 1.4,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.5
+    },
+    "randschein-rechts": {
+      "type": "point",
+      "position": [7.7, 1.2, 3.1],
+      "color": "#93b6ee",
+      "intensity": 0.9,
+      "range": 2.6,
+      "decay": 1.4,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.5
+    },
     "raumluft": {
       "type": "point",
       "position": [4.5, 2.3, 4.4],
@@ -62,10 +107,10 @@
     "oellampe-links": {
       "type": "point",
       "position": [2.85, 2.0, 0.46],
-      "color": "#ff9f4c",
-      "intensity": 1.5,
-      "range": 4.2,
-      "decay": 1.5,
+      "color": "#ffbe74",
+      "intensity": 0.8,
+      "range": 2.6,
+      "decay": 1.6,
       "bake": "full",
       "bakedOnly": true,
       "radius": 0.1,
@@ -75,10 +120,10 @@
     "oellampe-rechts": {
       "type": "point",
       "position": [6.15, 2.0, 0.46],
-      "color": "#ff9f4c",
-      "intensity": 1.5,
-      "range": 4.2,
-      "decay": 1.5,
+      "color": "#ffbe74",
+      "intensity": 0.8,
+      "range": 2.6,
+      "decay": 1.6,
       "bake": "full",
       "bakedOnly": true,
       "radius": 0.1,
