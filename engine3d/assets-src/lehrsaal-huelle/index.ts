@@ -54,7 +54,7 @@ function weather(kit: Kit, side: Side, g: BufferGeometry): BufferGeometry {
 
 type Parts = { plaster: BufferGeometry[]; bricks: BufferGeometry[]; stone: BufferGeometry[]; wood: BufferGeometry[]; more: Goods[] };
 const PAPERS: Partial<Record<Side, Parameters<typeof notes>[1]>> = {
-  back: [[6.32, 1.72, 0.2, 0.28, 3], [6.3, 1.36, 0.17, 0.22, -4], [9.52, 2.75, 0.2, 0.27, -3]],
+  back: [[9.52, 2.75, 0.2, 0.27, -3]],
   right: [[2.12, 1.62, 0.24, 0.33, 2], [2.36, 1.98, 0.18, 0.24, -5], [2.42, 1.5, 0.16, 0.22, 4], [4.3, 1.7, 0.3, 0.4, -2], [4.66, 1.8, 0.2, 0.27, 5]],
   left: [[FRONT - 2.75, 1.5, 0.22, 0.3, -3]],
 };
@@ -86,7 +86,7 @@ const skin = (kit: Kit): BufferGeometry[] => [
 
 export default defineAsset({
   id: "lehrsaal-huelle",
-  budget: { triangles: 300000, size: [13, 6.2, 12.4], tolerance: 0.8 },
+  budget: { triangles: 150000, size: [13, 6.2, 12.4], tolerance: 0.8 },
   build(kit) {
     kit.ambient({ distance: 0.4, growth: 0.04, detail: 0.2, ground: false, wall: false });
     const parts: Parts = { plaster: [], bricks: [], stone: [...feet(kit), ...chimney(kit)], wood: frame(kit), more: [board(kit)] };

@@ -2,11 +2,14 @@
 import type { BufferGeometry } from "three";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
-import { facing } from "../pruefungssaal-huelle/stone.ts";
 import { HEARTH, NICHE, POST } from "./measures.ts";
+import { slab } from "./slab.ts";
 
 const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; return g; };
 const block = (kit: Kit, size: V3, at: V3, tone: number, bevel = 0.01) => kit.paint(kit.place(kit.bevelBox(...size, { bevel, segments: 1, rim: 0 }), { at }), { tone, wear: 0.15 });
+
+/** Ziegel, von dem man nur die Vorderseite sieht, um y gedreht */
+const brick = (kit: Kit, w: number, h: number, d: number, at: V3, turn: number, tone: number) => kit.paint(kit.place(slab(kit, w, h, d, { bevel: 0.007 }), { at, rotate: [0, turn, 0] }), { tone, wear: 0.15 });
 
 /** Platten um Ofen und Kessel: rußig, mit Kalkringen und einem Aschekranz vor der Ofenklappe */
 export function hearth(kit: Kit): BufferGeometry[] {
@@ -14,7 +17,7 @@ export function hearth(kit: Kit): BufferGeometry[] {
   for (let row = 0; row * size < HEARTH.z + 0.3; row++) for (let x = -0.3 - (row % 2) * 0.24; x < HEARTH.x;) {
     const w = Math.min(size * (0.85 + random() * 0.5), HEARTH.x - x), z = HEARTH.z - (row + 0.5) * size;
     if (w > 0.05) {
-      const g = kit.refine(facing(kit.bevelBox(w - 0.008, 0.05, size - 0.008, { bevel: 0.008, segments: 1, rim: 0 }), [0, 1, 0], -0.5), 0.15);
+      const g = kit.refine(kit.place(slab(kit, w - 0.008, size - 0.008, 0.05, { bevel: 0.008, rows: 2 }), { rotate: [-90, 0, 0] }), 0.24);
       const o = kit.paint(kit.place(g, { at: [x + w / 2, -0.025 - random() * 0.004, z], rotate: [(random() - 0.5) * 0.5, 0, (random() - 0.5) * 0.5] }), { tone: -0.35 + random() * 0.6, wear: 0.12 });
       kit.paint(o, { dirt: 0.55, where: ([u, , v]) => Math.max(0, 1 - Math.abs(Math.hypot(u - 2.35, v - 2.1) - 0.62) / 0.06) * noise(u * 8, 3, v * 8) });
       kit.paint(o, { dirt: 0.5, where: ([u, , v]) => Math.max(0, 1 - Math.hypot(u - 1.05, (v - 1.65) * 0.8) / 0.42) * noise(u * 11, 5, v * 11) });
@@ -34,9 +37,9 @@ export function chimney(kit: Kit): BufferGeometry[] {
     const soot = Math.max(-0.9, 0.55 - Math.max(0, 1 - (y - low) / 0.9) * 1.2);
     for (let i = 0; i <= n; i++) {
       const from = Math.max(a, a + (i - shift) * w), to = Math.min(b, a + (i + 1 - shift) * w);
-      if (to - from > 0.03) out.push(facing(block(kit, [0.11, h - 0.009, to - from - 0.009], [deep - 0.055 + random() * 0.006, y + h / 2, (from + to) / 2], soot + (random() - 0.5) * 0.7, 0.007), [1, 0, 0], -0.5));
+      if (to - from > 0.03) out.push(brick(kit, to - from - 0.009, h - 0.009, 0.11, [deep - 0.055 + random() * 0.006, y + h / 2, (from + to) / 2], 90, soot + (random() - 0.5) * 0.7));
     }
-    for (const [z, s] of [[a + 0.05, -1], [b - 0.05, 1]] as const) for (let x = -0.05 + (r % 2) * 0.1; x < deep - 0.1; x += 0.22) out.push(facing(block(kit, [Math.min(0.211, deep - 0.1 - x), h - 0.009, 0.1], [x + Math.min(0.211, deep - 0.1 - x) / 2, y + h / 2, z], soot + (random() - 0.5) * 0.7, 0.007), [0, 0, s], -0.5));
+    for (const [z, s] of [[a + 0.05, -1], [b - 0.05, 1]] as const) for (let x = -0.05 + (r % 2) * 0.1; x < deep - 0.1; x += 0.22) out.push(brick(kit, Math.min(0.211, deep - 0.1 - x), h - 0.009, 0.1, [x + Math.min(0.211, deep - 0.1 - x) / 2, y + h / 2, z], s < 0 ? 180 : 0, soot + (random() - 0.5) * 0.7));
   }
   return out;
 }

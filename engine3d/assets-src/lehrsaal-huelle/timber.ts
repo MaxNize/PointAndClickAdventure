@@ -5,8 +5,8 @@ import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { facing } from "../pruefungssaal-huelle/stone.ts";
 import { lay } from "../werkstatt-huelle/floor.ts";
-import { hewn } from "../zimmer-huelle/timber.ts";
 import { CIRCLE, DADO, DOOR, FRONT, HEAD, HEARTH, POST, ROOM, TIERS } from "./measures.ts";
+import { lying, plankOf } from "./slab.ts";
 
 const { w: W, h: H } = ROOM;
 const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; return g; };
@@ -17,13 +17,13 @@ const beam = (kit: Kit, size: V3, at: V3, tone: number) => kit.place(kit.board(.
 export function frame(kit: Kit): BufferGeometry[] {
   const out: BufferGeometry[] = [];
   for (const [i, x] of POST.x.entries()) {
-    out.push(hewn(kit, [POST.w, POST.top - 0.24, POST.d], [x, (POST.top + 0.24) / 2, POST.d / 2 - 0.01], i + 1, -0.05));
+    out.push(kit.place(plankOf(kit, POST.w, POST.top - 0.24, POST.d, { bevel: 0.014, rows: 14, ends: false, hewn: i + 1, tone: -0.05 }), { at: [x, (POST.top + 0.24) / 2, POST.d / 2 - 0.01] }));
     // Knagge: geschwungener Klotz, der den Balken in den Raum trägt
     const knee = kit.extrude([[0, 0], [0.07, 0.03], [0.12, 0.16], [0.28, 0.36], [0.6, 0.47], [0.66, 0.6], [0, 0.6]], { depth: 0.12, bevel: 0.01, segments: 1, rim: 0, center: true });
     out.push(edges(kit, kit.paint(kit.uv(kit.place(knee, { at: [x, POST.top - 0.37, POST.d - 0.02], rotate: [0, -90, 0] }), "grain", { along: "y" }), { tone: 0 }), 0.6));
     out.push(facing(beam(kit, [0.21, 0.25, FRONT], [x, HEAD.y + HEAD.h / 2 + 0.12, FRONT / 2], -0.35 + (i % 3) * 0.15), [0, -1, 0], -0.4));
   }
-  out.push(hewn(kit, [W + 0.2, HEAD.h, HEAD.d], [W / 2, HEAD.y, HEAD.d / 2 - 0.02], 21, 0));
+  out.push(lying(kit, plankOf(kit, HEAD.h, W + 0.2, HEAD.d, { bevel: 0.016, rows: 32, ends: false, hewn: 21 }), [W / 2, HEAD.y, HEAD.d / 2 - 0.02]));
   for (const x of [0.06, W - 0.06]) out.push(beam(kit, [0.18, HEAD.h, FRONT], [x, HEAD.y, FRONT / 2], -0.1));
   return out;
 }
@@ -37,7 +37,7 @@ export function wainscot(kit: Kit, runs: readonly Run[], seed: string): BufferGe
   for (const { from, to } of runs) {
     const count = Math.max(1, Math.round((to - from) / 0.2)), w = (to - from) / count, m = (from + to) / 2;
     for (let i = 0; i < count; i++) {
-      const g = kit.refine(facing(kit.board(w - 0.004, DADO - 0.05, 0.03, { bevel: 0.006, rim: 0, tone: 0 }), [0, 0, 1], -0.5), 0.8), x = from + w * (i + 0.5);
+      const g = plankOf(kit, w - 0.004, DADO - 0.05, 0.03, { bevel: 0.006, rows: 3, ends: false, sides: false }), x = from + w * (i + 0.5);
       const o = kit.paint(kit.place(g, { at: [x, DADO / 2, 0.012 + random() * 0.006] }), { tone: random() < 0.1 ? 0.75 : -0.35 + random() * 0.6 });
       kit.paint(o, { wear: 0.55, where: ([u, y]) => Math.max(0, kit.noise(u * 7, y * 3, 5) - 0.45) * 2 * near(y - 0.55, 0.4) });
       out.push(edges(kit, kit.paint(o, { dirt: 0.5, tone: -0.5, where: ([, y]) => Math.max(0, 1 - y / 0.35) }), 0.6));
@@ -68,7 +68,7 @@ export function floors(kit: Kit): BufferGeometry[] {
   field([-0.3, 0, HEARTH.z], HEARTH.x + 0.3, first - HEARTH.z + 0.05, "dielen-ofen");
   for (const [i, { z, y }] of TIERS.entries()) {
     field([-0.3, y, z + 0.12], W + 0.6, (TIERS[i + 1]?.z ?? FRONT) - z - 0.1, `stufe-${i}`);
-    const tread = kit.deform(kit.refine(kit.board(W + 0.6, 0.045, 0.17, { bevel: 0.014, tone: 0.1 }), 0.25), (p) => { if (p.y > 0) p.y -= 0.008 * near(p.x + 0.05, 0.9); });
+    const tread = kit.deform(kit.place(plankOf(kit, 0.17, W + 0.6, 0.045, { bevel: 0.014, rows: 44, ends: false, tone: 0.1 }), { rotate: [-90, 0, -90] }), (p) => { if (p.y > 0) p.y -= 0.008 * near(p.x + 0.05, 0.9); });
     out.push(worn(kit, kit.place(tread, { at: [W / 2, y - 0.02, z + 0.055] })), own(kit.place(kit.board(W + 0.6, 0.2, 0.03, { bevel: 0, rim: 0, tone: -0.5 }), { at: [W / 2, y - 0.12, z + 0.02] })));
   }
   return out;
