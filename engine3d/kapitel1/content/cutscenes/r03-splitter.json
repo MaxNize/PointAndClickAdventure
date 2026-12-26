@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-splitter",
+  "steps": [
+    { "type": "wait", "ms": 900 },
+    { "type": "if", "cond": { "hasItem": "splitter" }, "then": [{ "type": "removeItem", "item": "splitter" }] },
+    { "type": "setFlag", "flag": "k1.r03.gekocht" },
+    { "type": "wait", "ms": 2200 },
+    { "type": "say", "text": "Alter. Der Kessel kocht ganz allein?", "speaker": "dominae-feroces-klassenclown" },
+    { "type": "say", "text": "Automatisch! Genau das meine ich!", "speaker": "novitas-fumus-trends-in-alchemie" },
+    { "type": "wait", "ms": 700 }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 850, "y": 330, "facing": "right" },
+    "flags": [
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "iuvare.vorgestellt",
+      "honor.vorgestellt",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.techniken-vorbei",
+      "vorlesung.vorbei",
+      "zeit.s1w2",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.w2.freunde"
+    ],
+    "inventory": [{ "item": "lagernotiz", "count": 1 }, { "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "interact", "target": "dominae-feroces-klassenclown", "verb": "talk" },
+    { "do": "choose", "option": "sag" },
+    { "do": "choose", "option": "los" },
+    { "do": "choose", "option": "spat" },
+    { "do": "choose", "option": "spaet" },
+    { "do": "choose", "option": "dunkel" },
+    { "do": "choose", "option": "vita" },
+    { "do": "useItem", "item": "splitter", "target": "hotspot-kessel" },
+    { "do": "exit", "target": "hotspot-tuer-gang" }
+  ],
+  "expect": {
+    "flags": ["k1.r03.splitter", "k1.r03.vita-haelt", "rettung.dominae", "k1.r03.vorbei"],
+    "without": ["k1.r03.dominae-haelt", "splitter"],
+    "ended": true
+  }
+}

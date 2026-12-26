@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r02-fehler",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "honor-plumbum-mitschueler", "text": "Du hast doch einen Splitter?" }],
+      "options": [
+        { "id": "nein", "text": "Nein, wir schaffen das.", "next": "nein" },
+        {
+          "id": "hier",
+          "text": "Hier.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r02.splitter" }],
+          "end": true
+        },
+        { "id": "trueb", "text": "Was machst du mit dem, was im Wasser liegt?", "next": "trueb" }
+      ]
+    },
+    "trueb": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Im Wasser? Nichts. Das wird immer so." },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Also: Splitter?" }
+      ],
+      "options": [
+        { "id": "nein", "text": "Nein, wir schaffen das.", "next": "nein" },
+        {
+          "id": "hier",
+          "text": "Hier.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r02.splitter" }],
+          "end": true
+        }
+      ]
+    },
+    "nein": { "lines": [{ "speaker": "honor-plumbum-mitschueler", "text": "Wir. Gut. Dann nehme ich neues Blei." }] }
+  }
+}

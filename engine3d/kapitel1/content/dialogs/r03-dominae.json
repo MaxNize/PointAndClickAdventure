@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-dominae",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "player", "text": "Auf dem Zettel fehlt etwas." },
+        {
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Safe. Drei Schritte, einfach weg. Ich hab das in der Pause schon gekocht."
+        },
+        { "speaker": "player", "text": "Und?" },
+        { "speaker": "dominae-feroces-klassenclown", "text": "Komplett lost. Zweimal." }
+      ],
+      "options": [
+        { "id": "sag", "text": "Dann weißt du ja, was fehlt.", "next": "sag" },
+        { "id": "um", "text": "Ich schaue erst mal.", "end": true }
+      ]
+    },
+    "sag": {
+      "lines": [
+        {
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Klar weiß ich das. Aber ich verrat nichts. Ich erzähl nur Witze."
+        },
+        { "speaker": "player", "text": "Und die Witze helfen?" },
+        { "speaker": "dominae-feroces-klassenclown", "text": "Mir immer." }
+      ],
+      "options": [
+        { "id": "los", "text": "Dann erzähl.", "effects": [{ "type": "setFlag", "flag": "k1.r03.witze" }], "end": true },
+        { "id": "um", "text": "Gleich. Ich schaue erst mal.", "end": true }
+      ]
+    }
+  }
+}

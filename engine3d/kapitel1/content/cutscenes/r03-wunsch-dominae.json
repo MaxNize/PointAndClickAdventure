@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-wunsch-dominae",
+  "steps": [
+    { "type": "wait", "ms": 1400 },
+    { "type": "say", "text": "Ich wünsch mir, dass er strahlt wie ich!", "speaker": "dominae-feroces-klassenclown" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k1.r03.kruemel" },
+    { "type": "setFlag", "flag": "k1.r03.stein" },
+    { "type": "wait", "ms": 2600 },
+    {
+      "type": "say",
+      "text": "Er zwinkert! Das glaubst du mir nie, er zwinkert!",
+      "speaker": "fides-stannum-neuer-freund"
+    },
+    { "type": "say", "text": "Darf ich auch mal?", "speaker": "audacia-ferrum-neue-freundin" },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r03.still" },
+    { "type": "wait", "ms": 4200 },
+    { "type": "clearFlag", "flag": "k1.r03.still" },
+    { "type": "say", "text": "Legende. Sag ich doch.", "speaker": "dominae-feroces-klassenclown" },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "say",
+      "text": "Wunderbar! Den behalte ich. Als Vorzeigestück.",
+      "speaker": "novitas-fumus-trends-in-alchemie"
+    },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r03.vorbei" },
+    { "type": "wait", "ms": 400 }
+  ]
+}

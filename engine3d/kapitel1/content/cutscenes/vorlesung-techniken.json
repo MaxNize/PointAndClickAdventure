@@ -22,7 +22,6 @@
     },
     { "type": "wait", "ms": 800 },
     { "type": "setFlag", "flag": "vorlesung.techniken-vorbei" },
-    { "type": "wait", "ms": 6000 },
-    { "type": "endGame" }
+    { "type": "wait", "ms": 6000 }
   ]
 }
