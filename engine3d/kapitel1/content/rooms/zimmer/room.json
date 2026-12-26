@@ -103,7 +103,7 @@
       "walkTo": { "x": 840, "y": 360 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w20" }, { "not": { "flag": "k1.w20.honor-weg" } }] },
       "verbs": {
-        "look": [{ "type": "say", "text": "Blei. Er sitzt nicht. Er sagt, im Stehen merkt er sich mehr." }],
+        "look": [{ "type": "say", "text": "Honor. Er sitzt nicht. Er sagt, im Stehen merkt er sich mehr." }],
         "talk": [
           {
             "type": "say",
