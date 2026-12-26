@@ -9,7 +9,7 @@ import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure, type NetLook } from "../kit/import/bind.ts";
 import { readAdopted } from "../kit/import/delivery.ts";
 import { planFigure } from "../kit/import/figure.ts";
-import { occlusion } from "../kit/import/occlusion.ts";
+import { occlusion, type Kept } from "../kit/import/occlusion.ts";
 import { withUv } from "../kit/import/uv.ts";
 import { FIGURE_GLOW } from "../../src/materials/names.ts";
 import { PLAN } from "./density.ts";
@@ -40,7 +40,19 @@ for (const name of ["haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n) && !NETS.some((own) => own.parts.includes(n))) })).filter((net) => net.parts.length);
 /** Leuchtendes und Glas werfen keinen Schatten und bekommen keinen. */
 const GLOWS = ["zeichen", "paspel", "glaeser"];
-const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);
+const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), open = occlusion({ parts }, free);
+const FOREARMS = new Set(source.bones.flatMap((b, i) => (/^(forearm|hand)_[lr]$/.test(b.name) ? [i] : [])));
+/** Teile, die am Unterarm hängen, und so viel vom Himmel nimmt ihnen dort der Körper */
+const ON_ARM = new Set(["robe", "aufschlag", "manschette"]), UNDER_HEAD = 0.34;
+/**
+ * Verdeckung gerechnet in der Bindehaltung: Dort hängen die Arme frei. Im Spiel hält er sie fast immer waagerecht vor sich, unter
+ * Kopf, Hut und Brust. Ohne diesen Abzug lägen die Unterarme im vollen Licht von oben und sähen neben dem Talar wie ein anderer Stoff aus.
+ */
+const shade = (s: Kept): Float32Array => {
+  const out = open(s), { joint, weight, name } = s.part;
+  if (ON_ARM.has(name)) s.keep.forEach((v, i) => { let bent = 0; for (let k = v * 4; k < v * 4 + 4; k++) if (FOREARMS.has(joint[k]!)) bent += weight[k]!; out[i]! *= 1 - UNDER_HEAD * bent; });
+  return out;
+};
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
 /** Brillenglas direkt vor dem dunklen Gesicht: ohne jeden Staub. Das Licht des Raums spiegelt sich nur im geschliffenen Rand, sonst sähe man graue Scheiben. */
