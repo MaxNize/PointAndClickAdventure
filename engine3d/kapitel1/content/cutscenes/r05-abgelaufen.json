@@ -5,7 +5,7 @@
     { "type": "wait", "ms": 1500 },
     {
       "type": "say",
-      "text": "Der Sand ist durch. Drei Schritte von vier sind auch ein Ergebnis. Bestanden, knapp.",
+      "text": "Der Sand ist durch. Auch das ist ein Ergebnis. Bestanden, knapp.",
       "speaker": "statist-pruefer"
     },
     { "type": "say", "text": "Es hat gerade erst angefangen, mir zu gehorchen." },
