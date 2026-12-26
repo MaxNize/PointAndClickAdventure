@@ -102,6 +102,7 @@ Beispiele: die [Eröffnung des Hauptspiels](eroeffnung.md) und die Auffaltung de
 
 - Zeiten und Orte in `TAKES`. Ändert sich `presse` in `world3d/werkstatt/presse.json` (Drehzahl, Anlauf) oder der Platz der Presse, nachziehen, `repair.test.ts` wird sonst rot.
 - `track.ts`: Fahrt über Stützpunkte mit festen Zeiten (`lookOf`), auch für weitere Szenen.
+- Passt die Sprechblase nicht mehr über den Kopf, weil die Kamera nah steht, wird sie breiter statt höher (`widthOver` in `ui/project.ts`). Besser ist eine Ansicht mit Luft über dem Kopf: Bei 1080 Zeilen braucht ein langer Satz rund 220.
 - Wer spricht, während sein Kopf hinter der Kamera ist, bekommt die Sprechblase unten in der Mitte (`ui/bindSpeech3D.ts`).
 
 ## Galerie

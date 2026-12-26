@@ -6,7 +6,7 @@ import { playArea } from "../app/playArea.ts";
 import type { Actors } from "../world/actorTypes.ts";
 import type { WorldContext } from "../world/context.ts";
 import type { SpeechScene } from "./bindSpeech3D.ts";
-import { bubblePlace, bubbleScale, clearOf, overHeads, type Block } from "./project.ts";
+import { bubblePlace, bubbleScale, clearOf, overHeads, widthOver, type Block } from "./project.ts";
 
 /** Knöpfe und Inventar, die gerade zu sehen sind, in Punkten der Spielfläche */
 export function blocksIn(root: Element | null): Block[] {
@@ -25,9 +25,13 @@ export function headsBeside({ stage }: WorldContext, actors: Pick<Actors, "view"
 export const headsOf = (scene: SpeechScene, speaker: string, seen: unknown) => (seen ? (scene.headsBeside?.(speaker).map(playArea.toLocal) ?? []) : []);
 
 type Size = { width: number; height: number };
-/** Lage der Blase über `head`: Rand ringsum, oben etwas mehr für das Namensschild, frei von Köpfen und Knöpfen */
+/** Rand ringsum und oberster Platz, dort mit etwas mehr für das Namensschild */
+const edges = (view: Size) => { const edge = 14 * bubbleScale(view) + 6; return { edge, roof: edge + 22 * bubbleScale(view) }; };
+/** Breite, bis zu der die Blase über `head` umbricht */
+export const widthFor = (head: { y: number }, size: Size, blocks: readonly Block[], view: Size) => widthOver(head, size, edges(view).roof, blocks, view);
+/** Lage der Blase über `head`, frei von Köpfen und Knöpfen */
 export function freePlace(head: { x: number; y: number }, size: Size, heads: readonly { x: number; y: number }[], blocks: readonly Block[], view: Size): { left: number; top: number } {
-  const edge = 14 * bubbleScale(view) + 6, roof = edge + 22 * bubbleScale(view);
+  const { edge, roof } = edges(view);
   const at = bubblePlace({ x: head.x - edge, y: head.y - roof }, size, { width: view.width - 2 * edge, height: view.height - edge - roof });
   const above = overHeads({ left: at.left + edge, top: at.top + roof }, size, heads, view);
   return clearOf({ left: above.left, top: Math.max(roof, above.top) }, size, blocks, view);

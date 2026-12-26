@@ -28,6 +28,16 @@ export function clearOf(at: { left: number; top: number }, bubble: Size, blocks:
   return { left: clamp(left, 0, Math.max(0, view.width - bubble.width)), top: at.top };
 }
 
+/** Breiteste Blase in Einheiten. Zwischen Inventar und Knöpfen ist in Full HD gut 1300 frei. */
+const WIDE = 1200;
+/** Breite, bis zu der die Blase umbricht. Passt sie über `head` nicht ins Bild, wird sie breiter statt höher: Jede Zeile weniger gibt mehr vom Kopf frei. `roof`: oberster Platz */
+export function widthOver(head: { y: number }, bubble: Size, roof: number, blocks: readonly Block[], view: Size): number {
+  const unit = bubbleScale(view), usual = BUBBLE.maxWidth * unit, gap = BUBBLE.gap * unit;
+  if (head.y - gap - bubble.height >= roof) return usual;
+  const onRight = (b: Block) => b.left + b.right > view.width, from = Math.max(0, ...blocks.filter((b) => !onRight(b)).map((b) => b.right)), to = Math.min(view.width, ...blocks.filter(onRight).map((b) => b.left));
+  return Math.max(usual, Math.min(WIDE * unit, to - from - 2 * gap));
+}
+
 /** Hebt die Blase über Köpfe neben dem Sprecher, höchstens um `LIFT` Einheiten: Wer weit darüber steht, zählt nicht. Der Hub wächst mit der Überdeckung, damit nichts springt. */
 const LIFT = 90, WIDE_HEAD = 90, SOFT = 40;
 export function overHeads(at: { left: number; top: number }, bubble: Size, heads: readonly { x: number; y: number }[], view: Size): { left: number; top: number } {
