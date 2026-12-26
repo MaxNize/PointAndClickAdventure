@@ -34,7 +34,20 @@ function hands(page) {
     }
     throw new Error(`„${target}“ ist im Bild nirgends zu treffen`);
   };
-  const click = async (target, button = "left") => { const { x, y } = await pointOf(target); await page.mouse.click(x, y, { button }); };
+  /** Lange Räume zeigt die Folgekamera nur zum Teil: Liegt das Ziel außerhalb, geht Vita wie beim Spielen mit Klicks auf den Boden in seine Richtung. */
+  const approach = async (target) => {
+    for (let i = 0; i < 6 && !(await page.evaluate((t) => window.__spiel.screenOf(t), target)); i++) {
+      const right = await page.evaluate((t) => {
+        const { content, state: s } = window.__spiel.game.ctx.host.runtime, { hotspots = {}, characters = [] } = content.rooms.get(s.room).def;
+        return (hotspots[t] ?? characters.find((c) => c.character === t))?.walkTo.x > s.player.x;
+      }, target);
+      await page.mouse.click(right ? 1720 : 200, 1000);
+      await page.waitForTimeout(200);
+      for (const end = Date.now() + 15_000; (await state()).player.path.length && Date.now() < end;) await page.waitForTimeout(100);
+      await page.waitForTimeout(600);
+    }
+  };
+  const click = async (target, button = "left") => { await approach(target); const { x, y } = await pointOf(target); await page.mouse.click(x, y, { button }); };
   const entry = (name) => page.locator(`[data-testid=context-menu] ${name}`).click({ timeout: 5000 });
   const book = page.locator("[data-testid=recipe-book]");
   /** Das Rezeptbuch geht beim ersten Rezept von selbst auf. Gleich danach überhört es Klicks, die Taste gilt immer. */
@@ -43,6 +56,7 @@ function hands(page) {
     async interact(s) { await click(s.target, "right"); await entry(`[data-entry="${VERBS[s.verb]}"]`); },
     exit: (s) => click(s.target),
     async useItem(s) { await page.locator(`[data-inventory-item="${s.item}"]`).click({ button: "right" }); await entry('[data-entry="hold"]'); await click(s.target); },
+    async combine(s) { await page.locator(`[data-inventory-item="${s.a}"]`).click({ button: "right" }); await entry('[data-entry="combine"]'); await entry(`[data-item="${s.b}"]`); },
     async craft(s) {
       if (!(await book.count())) await page.locator("[data-testid=recipe-book-button]").click({ timeout: 5000 });
       const { inventory: before } = await state();
