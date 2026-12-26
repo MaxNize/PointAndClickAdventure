@@ -15,9 +15,6 @@
       "cond": { "not": { "flag": "lehrgang.betreten" } },
       "then": [
         { "type": "setFlag", "flag": "lehrgang.betreten" },
-        { "type": "setFlag", "flag": "zeit.s1w1" },
-        { "type": "setFlag", "flag": "rezeptbuch.erhalten" },
-        { "type": "addItem", "item": "splitter" },
         { "type": "startCutscene", "cutscene": "kapitel1-beginn" }
       ],
       "else": [

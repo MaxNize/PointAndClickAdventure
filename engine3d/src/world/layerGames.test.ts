@@ -1,10 +1,13 @@
-// Eine kleine Schicht über dem echten Hauptspiel, von der Platte geladen wie jedes Spiel (tools/lib/games.mjs, `over`).
+// Eine kleine Schicht über dem echten Hauptspiel, von der Platte geladen wie jedes Spiel (tools/lib/games.mjs, `over`). Dazu der
+// Anfang von Kapitel 1. Was in seinen Räumen klingt, steht in kapitel1Signale.test.ts.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
-import { playWalkthrough } from "../../../tools/content/demoPlay.mjs";
+import { createRuntime } from "@engine/core/runtime/runtime.ts";
+import { snapshotState } from "@engine/core/runtime/state.ts";
+import { DEFAULTS, playWalkthrough, settle } from "../../../tools/content/demoPlay.mjs";
 import { readContent } from "../../../tools/content/readContent.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
@@ -78,4 +81,35 @@ test("FA-E-52: Ohne schicht.json lädt nur die Schicht, mit Fehler", (t) => {
   const { dirs } = probe(t);
   fs.rmSync(path.join(dirs.content, "../schicht.json"));
   assert.ok(loadGame(dirs).errors.some((e) => e.code === "layer.invalid" && e.file === "schicht.json"));
+});
+
+test("FA-E-52: Der Prolog spielt sich auch unter Kapitel 1 bis zum selben Endstand", () => {
+  const plain = loadGame(PROLOG).files, { files } = loadGame(GAMES.kapitel1);
+  const [alone, under] = [plain, { ...files, [GAME]: plain[GAME] }].map((all) => playWalkthrough(all, plain[WAY]));
+  assert.deepEqual([under!.failure, under!.errors, under!.ended], [undefined, [], true]);
+  assert.deepEqual(under!.state, alone!.state);
+});
+
+test("FA-E-54: Kapitel 1 beginnt mit dem Endstand des Prologs", () => {
+  const plain = loadGame(PROLOG).files, { flags, inventory } = playWalkthrough(plain, plain[WAY]).state!, { content, layer } = loadGame(GAMES.kapitel1), { since, start } = layer!;
+  assert.deepEqual([[...start.flags].sort(), Object.fromEntries(start.inventory.map((i) => [i.item, i.count]))], [[...flags].sort(), inventory], "schicht.json nennt genau den Endstand");
+  // Und das Kapitel setzt ihn auch: In dem Augenblick, in dem sein Flag dazukommt, gilt nichts anderes.
+  const runtime = createRuntime(content, { room: content.game!.startRoom, spawn: content.game!.startSpawn }), begun: Array<ReturnType<typeof snapshotState>> = [];
+  runtime.events.on("flagChanged", ({ flag }) => { if (flag === since) begun.push(snapshotState(runtime.state)); });
+  runtime.start();
+  assert.deepEqual(begun.map((s) => [[...s.flags].sort(), s.inventory]), [[[...flags, since].sort(), inventory]]);
+});
+
+test("FA-E-54: Danach ist es Tag, der Splitter liegt einmal im Inventar, die Fläschchen bleiben", () => {
+  const { content, layer } = loadGame(GAMES.kapitel1), { flags, inventory } = layer!.start, begin = (extra: string[] = []) => {
+    const runtime = createRuntime(content, { room: content.game!.startRoom, spawn: content.game!.startSpawn });
+    for (const item of extra) runtime.runEffects([{ type: "addItem", item }]);
+    runtime.start();
+    assert.ok(settle(runtime, DEFAULTS));
+    return snapshotState(runtime.state);
+  };
+  const over = ["prolog.ende", "tag.abend", "zimmer.lampe-aus"], { flags: now, inventory: bag } = begin();
+  assert.deepEqual([...now].sort(), [...flags.filter((f) => !over.includes(f)), layer!.since, "lehrgang.betreten", "zeit.s1w1"].sort());
+  assert.deepEqual(bag, { ...Object.fromEntries(inventory.map((i) => [i.item, i.count])), splitter: 1 });
+  assert.equal(begin(["splitter"]).inventory.splitter, 1, "Gibt ihn schon der Prolog, kommt keiner dazu");
 });
