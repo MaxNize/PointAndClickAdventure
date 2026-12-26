@@ -65,7 +65,7 @@
       "walkTo": { "x": 1818, "y": 217 },
       "visibleIf": { "not": { "flag": "pruefung.begonnen" } },
       "verbs": {
-        "look": [ { "type": "say", "text": "Der Professor. Ich erkenne ihn an der Stimme." } ],
+        "look": [ { "type": "say", "text": "Kupfer und Tinte. Das ist der Professor." } ],
         "talk": [
           {
             "type": "if",
@@ -84,7 +84,8 @@
             ]
           }
         ]
-      }
+      },
+      "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
     },
     {
       "character": "domus-lignum-hausmeister",
@@ -121,7 +122,8 @@
             ]
           }
         ]
-      }
+      },
+      "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
     }
   ],
   "parts": {
