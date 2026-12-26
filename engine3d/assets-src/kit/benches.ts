@@ -14,8 +14,8 @@ import type { Goods } from "./stores.ts";
 import type { Kit } from "./types.ts";
 
 export const DESK = { top: 0.79, depth: 0.42, thick: 0.045, shelf: 0.65, back: -0.14 } as const;
-/** Sitz: `sit` ist die Mitte, wenn jemand sitzt, `away` steht er zurückgeschoben, damit man hinter dem Pult stehen kann. */
-export const SEAT = { top: 0.56, depth: 0.29, thick: 0.038, sit: 0.4, away: 0.8 } as const;
+/** Sitz: `away` ist der Abstand seiner Mitte von der Mitte des Pults. So nah sitzt man daran, zum Stehen ist dazwischen kein Platz. */
+export const SEAT = { top: 0.56, depth: 0.29, thick: 0.038, away: 0.44 } as const;
 export type Seat = { x: number; length: number; /** Grad, Bänke stehen nie genau gerade */ turn?: number; z?: number };
 export type Desk = {
   length: number; seed: string; /** Metall im Medaillon der Wangen */ sign: keyof typeof SIGNS; /** Mitten der Plätze */ places: readonly number[];

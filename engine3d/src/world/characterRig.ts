@@ -6,8 +6,12 @@ import { acquaintanceSchema } from "./nightLook.ts";
 import { createFeet, type OnPlant } from "./feet.ts";
 import { normalOf, ROLES } from "../../assets-src/kit/figur/limits.ts";
 import { lookAngles, softLimit, solveTwoBone } from "./ik.ts";
+import { wrapAngle } from "./follow.ts";
 import { figureEffects } from "./schema.ts";
+import { chainsOf } from "./figureChains.ts";
 import { createFigureLiquids, type FigureLiquids } from "./figureLiquids.ts";
+import type { Posture, Rest } from "./restPose.ts";
+import { createSeating } from "./seating.ts";
 import { createSprings, type Springs } from "./springs.ts";
 
 const range = z.tuple([z.number().min(0), z.number().min(0)]), part = z.number().min(0).max(1);
@@ -41,6 +45,9 @@ export type CharacterRig = {
    * oder seitlich hinter der Figur, streckt sie den Arm in seine Richtung. Ein anderer Clip bricht den Griff weich ab.
    */
   reach(target: Vector3): void;
+  /** Sitzt ab dem nächsten Bild auf diesem Sitz unter ihrem Knoten, ohne Angabe steht sie (restPose.ts). Danach `settle`, damit der Stoff ruhig liegt. */
+  rest(rest?: Rest, posture?: Posture): void;
+  /** So viel tiefer als im Stehen ist ihr Kopf (m) */ readonly drop: number;
   readonly reaching: boolean;
   /** Laufender Clip und seine Stelle in Sekunden */
   readonly playing: Playing | undefined;
@@ -76,17 +83,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
     if ((o as SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
   });
   const bone = (name: string) => { const b = bones.get(name); if (!b) throw new Error(`Figur ${spec.id}: kein Gelenk „${name}“`); return b; };
-  const springs = createSprings(spec.chains.flatMap((options) => {
-    const found = [...bones.keys()].map((n) => new RegExp(`^${options.name}_(\\d+)_0$`).exec(n)).filter((m) => m !== null);
-    if (!found.length) throw new Error(`Figur ${spec.id}: keine Kette „${options.name}“`);
-    return found.map((m) => {
-      const index = Number(m[1]), list: Object3D[] = [];
-      for (let k = 0; bones.has(`${options.name}_${index}_${k}`); k++) list.push(bone(`${options.name}_${index}_${k}`));
-      const tip = list.at(-1)!.userData.tip as [number, number, number] | undefined;
-      if (!tip) throw new Error(`Figur ${spec.id}: Kette ${options.name}_${index} ohne Spitze (userData.tip)`);
-      return { name: options.name, bones: list, tip: new Vector3(...tip), options, index };
-    });
-  }), spec.capsules.map((c) => ({ from: bone(c.from), to: bone(c.to), radius: c.radius, only: c.only, offset: c.offset && new Vector3(...c.offset) })));
+  const chains = chainsOf(spec, bones), springs = createSprings(chains, spec.capsules.map((c) => ({ from: bone(c.from), to: bone(c.to), radius: c.radius, only: c.only, offset: c.offset && new Vector3(...c.offset) })), root);
 
   const clipOf = (name: string) => { const c = clips.find((k) => k.name === name); if (!c) throw new Error(`Figur ${spec.id}: kein Clip „${name}“. Es gibt: ${clips.map((k) => k.name).join(", ")}`); return c; };
   for (const name of (spec.liquids ?? []).flatMap((l) => l.keepClips ?? [])) clipOf(name);
@@ -94,7 +91,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
   const pose = [...bones.values()].map((b) => ({ b, q: b.quaternion.clone(), p: b.position.clone() }));
   const eye = named.get("anchor:blick") ?? bone("head"), palm = named.get(`anchor:griff-${spec.reach}`), arm = { upper: bone(`upperarm_${spec.reach}`), lower: bone(`forearm_${spec.reach}`), end: bone(`hand_${spec.reach}`), restPole: new Vector3(0, 0, -1) }, outward = spec.reach === "l" ? -1 : 1;
   if (palm) palm.userData.grip = true; // hier hält das Spiel, was sie nimmt (director/grab.ts)
-  const feet = plant ? createFeet(root, bone) : undefined;
+  const seating = createSeating(root, bone, chains, springs, clips.find((c) => c.name === "idle")), feet = plant ? createFeet(root, bone) : undefined;
   if (feet) { feet.onStep = (foot) => rig.onStep?.(foot); feet.onPlant = (...planted) => rig.onPlant?.(...planted); }
   let current = "", turnLeft = 0, speed: number | undefined, before = "", target: Vector3 | undefined, grip: { at: Vector3; time: number; /** Anteil, sinkt beim Abbruch */ share: number; off?: boolean } | undefined;
   /** Gewicht je Clip: Der laufende steigt, alle anderen sinken gleich schnell. So springt auch ein abgebrochener Übergang nicht. */
@@ -116,6 +113,22 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
     const flat = Math.hypot(aim.x, aim.z), yaw = Math.atan2(aim.x, aim.z) / RAD, pitch = Math.atan2(aim.y, flat) / RAD, far = Math.min(aim.length(), length);
     const y = MathUtils.clamp(yaw * outward, ...GRASP.yaw) * outward * RAD, p = MathUtils.clamp(pitch, ...GRASP.pitch) * RAD;
     return aim.set(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)).multiplyScalar(far).applyQuaternion(facing).add(shoulder);
+  };
+
+  /** Dreht Oberkörper und Kopf zum Blickziel */
+  const gazeTo = (dt: number) => {
+    const seated = seating.look, look = seated ?? spec.look, wanted = { yaw: 0, pitch: 0 };
+    if (target) {
+      const a = lookAngles(eye.getWorldPosition(new Vector3()), target, root.getWorldQuaternion(new Quaternion()));
+      // Was hinter ihm liegt, sieht er nicht an: Kopf dreht bis zur Grenze und bleibt dort ruhig
+      wanted.yaw = softLimit(seated ? wrapAngle(a.yaw - seated.aside * RAD) : a.yaw, look.yaw * RAD); wanted.pitch = softLimit(a.pitch, look.pitch * RAD);
+    }
+    ease(gaze[0], wanted.yaw, dt); ease(gaze[1], wanted.pitch, dt);
+    if (Math.abs(gaze[0].x) + Math.abs(gaze[1].x) > 1e-5) for (const [name, share] of Object.entries(look.share)) {
+      const b = bone(name), parent = b.parent!.getWorldQuaternion(new Quaternion()).premultiply(root.getWorldQuaternion(new Quaternion()).invert()), turn = new Quaternion().setFromAxisAngle(Y, gaze[0].x * share).multiply(new Quaternion().setFromAxisAngle(X, gaze[1].x * share));
+      b.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent));
+      b.updateWorldMatrix(false, true);
+    }
   };
 
   const rig: CharacterRig = {
@@ -140,7 +153,8 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
     setSpeed(v, left = 0) { speed = v; turnLeft = left; pace(); },
     lookAt(at) { target = at?.clone(); },
     reach(at) { if (current !== "reach") before = current; rig.play("reach", { once: true, restart: true, fade: 0.1 }); grip = { at: at.clone(), time: 0, share: 1 }; },
-    get swinging() { return feet?.swinging; },
+    rest(rest, posture) { seating.set(rest, posture); if (!rest) feet?.reset(); },
+    get drop() { return seating.drop; }, get swinging() { return feet?.swinging; },
     get reaching() { return grip !== undefined && !grip.off; },
     update(dt) {
       // Der Mixer schreibt nur, was sich ändert. Blick und Griff vom letzten Bild müssen deshalb erst zurück.
@@ -154,20 +168,10 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
       const steps = clips.find((c) => c.name === current)?.userData.steps as { t: number; foot: "l" | "r" }[] | undefined;
       if (steps && action && rig.onStep && dt > 0) for (const s of steps) if (t0 <= action.time ? s.t >= t0 && s.t < action.time : s.t >= t0 || s.t < action.time) rig.onStep(s.foot);
       root.updateMatrixWorld(true);
-      feet?.update(dt, { stretch: stretch(), weight: sum > 0 ? (weights.get("walk") ?? 0) / sum : 0, walking: current === "walk", turnLeft });
+      if (!seating.lower()) feet?.update(dt, { stretch: stretch(), weight: sum > 0 ? (weights.get("walk") ?? 0) / sum : 0, walking: current === "walk", turnLeft });
 
-      const wanted = { yaw: 0, pitch: 0 };
-      if (target) {
-        const a = lookAngles(eye.getWorldPosition(new Vector3()), target, root.getWorldQuaternion(new Quaternion()));
-        // Was hinter ihm liegt, sieht er nicht an: Kopf dreht bis zur Grenze und bleibt dort ruhig
-        wanted.yaw = softLimit(a.yaw, spec.look.yaw * RAD); wanted.pitch = softLimit(a.pitch, spec.look.pitch * RAD);
-      }
-      ease(gaze[0], wanted.yaw, dt); ease(gaze[1], wanted.pitch, dt);
-      if (Math.abs(gaze[0].x) + Math.abs(gaze[1].x) > 1e-5) for (const [name, share] of Object.entries(spec.look.share)) {
-        const b = bone(name), parent = b.parent!.getWorldQuaternion(new Quaternion()).premultiply(root.getWorldQuaternion(new Quaternion()).invert()), turn = new Quaternion().setFromAxisAngle(Y, gaze[0].x * share).multiply(new Quaternion().setFromAxisAngle(X, gaze[1].x * share));
-        b.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent));
-        b.updateWorldMatrix(false, true);
-      }
+      gazeTo(dt);
+      seating.upper(dt);
       if (grip) {
         const clip = clipOf("reach"), hold = (clip.userData.hold as [number, number] | undefined) ?? [clip.duration * 0.4, clip.duration * 0.6];
         grip.time += dt;
@@ -185,7 +189,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
       springs.update(dt);
       liquids.update(dt, (name) => (sum > 0 ? (weights.get(name) ?? 0) / sum : 0));
     },
-    settle() { springs.reset(); liquids.reset(); feet?.reset(); },
+    settle() { seating.settle(); springs.reset(); liquids.reset(); feet?.reset(); },
     dispose() { mixer.stopAllAction(); mixer.uncacheRoot(root); },
   };
   return rig;

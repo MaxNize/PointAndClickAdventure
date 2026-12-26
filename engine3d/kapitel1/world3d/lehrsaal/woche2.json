@@ -10,19 +10,19 @@
     },
     "gespraech-r03-dominae-player": { "position": [1.95, 1.5, 4.1], "target": [3.1, 1.35, 2.8], "fov": 34 },
     "gespraech-r03-dominae-dominae-feroces-klassenclown": {
-      "position": [2.6, 1.5, 3.75],
+      "position": [2.6, 1.5, 3.7],
       "target": [1.4, 1.35, 2.8],
       "fov": 34
     },
     "gespraech-r03-rezept-player": { "position": [1.95, 1.5, 4.1], "target": [3.1, 1.35, 2.8], "fov": 34 },
     "gespraech-r03-rezept-dominae-feroces-klassenclown": {
-      "position": [2.6, 1.5, 3.75],
+      "position": [2.6, 1.5, 3.7],
       "target": [1.4, 1.35, 2.8],
       "fov": 34
     },
     "gespraech-r03-wahl-player": { "position": [1.95, 1.5, 4.1], "target": [3.1, 1.35, 2.8], "fov": 34 },
     "gespraech-r03-wahl-dominae-feroces-klassenclown": {
-      "position": [2.6, 1.5, 3.75],
+      "position": [2.6, 1.5, 3.7],
       "target": [1.4, 1.35, 2.8],
       "fov": 34
     },

@@ -57,7 +57,7 @@ function checkParts({ room, def, file, add }: Ctx) {
 }
 
 /** Alle Flags und Gegenstände einer Bedingung. */
-function atoms(c: Condition): string[] {
+export function atoms(c: Condition): string[] {
   if ("flag" in c) return [`f:${c.flag}`];
   if ("hasItem" in c) return [`i:${c.hasItem}`];
   return subConditions(c).flatMap(atoms);
