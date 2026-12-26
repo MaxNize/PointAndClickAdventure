@@ -1,0 +1,109 @@
+// Ankunft im grauen Lehrgang: Er ist 12 m lang und hat drei Türen. Die `einfahrt` ist für alle dieselbe, also muss sie jede Tür zeigen,
+// und Vita geht so weit vor, dass die Kamera sie von der Schwelle bis zum letzten Bild nicht verliert.
+import assert from "node:assert/strict";
+import { test, type TestContext } from "node:test";
+import { MathUtils, Raycaster, Vector3 } from "three";
+import { talksOf } from "../features/director/dialogShots.ts";
+import { GAMES } from "../../tools/lib/games.mjs";
+import { doorBetween } from "./doors.ts";
+import { buildGreyOutline } from "./greyOutline.ts";
+import { content, play, roomOf } from "./kapitel1Stage.ts";
+import { loadGame } from "./loadGame.ts";
+import { noCanvas } from "./noCanvas.ts";
+import type { Room3D } from "./schema.ts";
+import { playWorld } from "./testPassages.ts";
+
+const ROOM = "lehrgang", STEP = 1 / 60;
+/** So hoch (m) über dem Boden zählt Vita, und so weit reicht das Bild (1 ist der Rand) */
+const CHEST = 1.2, EDGE = 0.95;
+const SEEN = ["lehrgang.betreten", "vorlesung.vorbei"];
+const STORIES = {
+  "leerer Gang": [...SEEN, "zeit.s1w4"], "auf der Suche": [...SEEN, "zeit.s1w1-techniken", "k1.r01.gehoert", "k1.r01.begonnen"],
+  "Woche 2, die Freunde warten": [...SEEN, "zeit.s1w2", "k1.w2.begonnen", "k1.w2.freunde", "k1.r02.vorbei"],
+};
+const DOORS = Object.keys(loadGame(GAMES.kapitel1!).worlds.get(ROOM)!.doors).map((hotspot) => loadGame(GAMES.kapitel1!).content.rooms.get(ROOM)!.def.hotspots![hotspot]!.exit!.room);
+
+type Edit = (world: Room3D, spawn: { x: number; y: number }) => void;
+/** Vita steht im Nachbarraum vor der Tür, die Fahrt beginnt. Beide Räume waren schon einmal dran. */
+function leaving(t: TestContext, from: string, flags: readonly string[], edit: Edit) {
+  const { content, worlds } = loadGame(GAMES.kapitel1!), { exit, walkTo } = Object.values(content.rooms.get(from)!.def.hotspots!).find((h) => h.exit?.room === ROOM)!;
+  edit(worlds.get(ROOM)!, content.rooms.get(ROOM)!.def.spawns[exit!.spawn]!);
+  const game = playWorld(t, { content, worlds, assets: new Map(), players: [content.game!.player] }), { runtime, travel, actors, frame, go } = game;
+  runtime.runEffects(flags.map((flag) => ({ type: "setFlag", flag })));
+  for (const room of [ROOM, from]) {
+    if (runtime.state.room !== room) go(room, Object.keys(content.rooms.get(room)!.def.spawns)[0]!);
+    while (travel.active) frame(0.1);
+    for (let i = 0; i < 200; i++) { frame(0.1); runtime.dispatch({ type: "skip" }); }
+  }
+  Object.assign(runtime.state.player, { x: walkTo.x, y: walkTo.y });
+  actors.reset(from, { player: true });
+  go(ROOM, exit!.spawn);
+  for (let i = 0; i < 10 && !travel.active; i++) frame(0);
+  return game;
+}
+/** Sekunden hinter der Schwelle, in denen Vita nicht im Bild ist */
+function lost(t: TestContext, from: string, flags: readonly string[], edit: Edit = () => {}): number {
+  const { travel, actors, camera, stage, frame } = leaving(t, from, flags, edit);
+  const inPicture = () => {
+    camera.updateMatrixWorld(true);
+    const { x, y, z } = actors.view("player")!.root.getWorldPosition(new Vector3()).add(new Vector3(0, CHEST, 0)).project(camera);
+    return z <= 1 && Math.abs(x) <= EDGE && Math.abs(y) <= EDGE;
+  };
+  let gone = 0, inside = 0;
+  for (let sec = 0; travel.active && sec < 20; sec += STEP) {
+    frame(STEP);
+    if (stage.active.id !== ROOM) continue;
+    inside += STEP;
+    if (!inPicture()) gone += STEP;
+  }
+  assert.ok(inside > 1.5, `nur ${inside.toFixed(1)} s hinter der Schwelle`);
+  return gone;
+}
+
+for (const from of DOORS) for (const [story, flags] of Object.entries(STORIES)) test(`FA-E-31: ${from} → ${ROOM}, ${story}: Vita bleibt von der Schwelle bis zum Ende der Fahrt im Bild`, (t) => {
+  assert.equal(lost(t, from, flags), 0);
+});
+
+test("FA-E-31: Gegenprobe: Mit der `einfahrt` an der Lehrsaaltür oder mit Vitas Platz neben der Tür ist sie sekundenlang weg", (t) => {
+  const flags = STORIES["leerer Gang"];
+  const old = lost(t, "bibliothek", flags, ({ cameras }) => Object.assign(cameras.einfahrt!, { position: [1.7, 1.65, 1.75], target: [6.6, 1.4, 1.05] }));
+  const beside = lost(t, "bibliothek", flags, (_, spawn) => Object.assign(spawn, { x: 1520, y: 230 }));
+  assert.ok(old > 1 && beside > 1, `${old.toFixed(1)} s, ${beside.toFixed(1)} s`);
+});
+
+test("FA-E-41: In Szene 10 steht die Tür zur Bibliothek nicht im Bild, Guttas Tür schon", (t) => {
+  const game = play(t);
+  game.enter(ROOM, SEEN);
+  const { frame, world } = game.stage.active, library = doorBetween(loadGame(GAMES.kapitel1!).worlds, ROOM, "bibliothek")!.position;
+  const [shot] = world.scenes["licht-bei-gutta"]!.shots, at = (x: number, y: number, z: number) => frame.toWorld([x * 200, z * 200], y);
+  assert.ok(Array.isArray(shot!.path));
+  for (const { position: [x, y, z], target: [a, b, c], fov } of shot!.path) {
+    game.look({ position: at(x, y, z), target: at(a, b, c), fov });
+    // Türblatt und Rahmen: 0,6 m um die Mitte
+    for (const height of [0.1, 1, 2]) assert.ok(library.clone().add(new Vector3(0.6, 0, 0)).setY(height).project(game.camera).x < -1, "die Bibliothekstür ragt links ins Bild");
+    assert.ok(at(8.5, 1, 0).project(game.camera).x > -1, "Guttas Tür ist angeschnitten");
+  }
+});
+
+test("FA-E-40: Jede Tür des Lehrgangs hat ihre Öffnung in der Wand. Zwei Türen in einer Kante bekämen nur eine, die andere flimmerte mit der Wand", (t) => {
+  noCanvas(t);
+  const room = loadGame(GAMES.kapitel1!).worlds.get(ROOM)!;
+  const closed = (own: Room3D) => {
+    const shell = buildGreyOutline(own), across = new Vector3(), from = new Vector3();
+    shell.updateMatrixWorld(true);
+    return Object.values(own.doors).map(({ asset }) => own.assets.find(({ id }) => id === asset)!).filter(({ at = [0, 0], rotationY = 0 }) => {
+      across.set(0, 0, -1).applyAxisAngle(new Vector3(0, 1, 0), MathUtils.degToRad(rotationY));
+      from.set(at[0] / 200, 1.2, at[1] / 200).addScaledVector(across, -0.5);
+      return new Raycaster(from, across, 0, 1).intersectObject(shell, true).length > 0;
+    }).map(({ id }) => id);
+  };
+  assert.deepEqual(closed(room), []);
+  assert.deepEqual(closed({ ...room, frame: { ...room.frame, outline: room.frame.outline!.filter(([x]) => x !== 1200) } }), ["tuer-bibliothek"], "Gegenprobe: eine Kante für beide");
+});
+
+test("FA-E-37: Nach dem Streit spricht Vita mit Venia dort, wo beide stehen, sonst bliebe das Gespräch in der Totalen", (t) => {
+  const game = play(t);
+  game.enter(ROOM, [...SEEN, "zeit.s1w4", "k1.r09.begonnen", "k1.r09.gewonnen", "k1.r09.geloest"]);
+  const talk = talksOf(roomOf(ROOM), game.state).find(({ dialog }) => dialog === "r09-venia"), stops = content.cutscenes.get("r09-abgang")!.steps.findLast((s) => s.type === "walkTo");
+  assert.deepEqual([talk?.partner, talk?.stand], ["venia-argilla-armes-maedchen", [stops!.x, stops!.y]]);
+});

@@ -44,6 +44,9 @@ function ride(game: ReturnType<typeof standing>, each: () => void = () => {}): n
   return sec;
 }
 
+/** Hier liegt die `einfahrt` hinter der Schulter: Wer aus der Tür kommt, müsste fast umkehren. */
+const TURNS_BACK = ["korridor → zimmer", "professorenzimmer → lehrgang", "bibliothek → lehrgang"];
+
 for (const way of DOORS.filter((d) => d.calm)) {
   const { name, from, to, worlds } = way, title = `FA-E-31: ${name}: ${from} → ${to}`;
   test(`${title}: Hinter der Tür dreht der Blick ruhig oder schneidet einmal, und die Fahrt dauert höchstens ${MOST} s länger`, (t) => {
@@ -65,7 +68,7 @@ for (const way of DOORS.filter((d) => d.calm)) {
       pace = cut ? undefined : moved; look.copy(camera.getWorldDirection(new Vector3())); at.copy(camera.position); stood.copy(lio.position);
     });
     t.diagnostic(`${cuts ? "Schnitt, " : ""}${fastest.toFixed(0)}°/s, ${sec.toFixed(2)} s, ${near.toFixed(2)} m, ${jolt.toFixed(0)} m/s²`);
-    assert.equal(cuts, from === "korridor" && to === "zimmer" ? 1 : 0, "nur wer fast umkehren müsste, schneidet");
+    assert.equal(cuts, TURNS_BACK.includes(`${from} → ${to}`) ? 1 : 0, "nur wer fast umkehren müsste, schneidet");
     assert.ok(fastest < CALM_LOOK + 2, `Blick dreht mit ${fastest.toFixed(0)}° je Sekunde`);
     assert.ok(sec < PLAIN + MOST + 0.2, `die Fahrt dauert ${sec.toFixed(2)} s`);
     assert.ok(near > MIN_FIGURE, `${near.toFixed(2)} m an der Spielfigur`);
