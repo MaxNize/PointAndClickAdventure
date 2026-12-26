@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "trends",
+  "steps": [
+    { "type": "walkTo", "x": 620, "y": 560 },
+    { "type": "face", "facing": "left" },
+    { "type": "wait", "ms": 400 },
+    {
+      "type": "say",
+      "text": "Bücher zu! Wir machen ein Projekt. Zwei Gruppen, ein Krümel pro Gruppe, los.",
+      "speaker": "novitas-fumus-trends-in-alchemie"
+    },
+    { "type": "say", "text": "Wir haben noch gar keine auf.", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "wait", "ms": 400 },
+    {
+      "type": "say",
+      "text": "Novitas Fumus, Trends in Alchemie. Heute kocht ihr einen Leuchtstein, und dann macht ihr ihn wertvoller.",
+      "speaker": "novitas-fumus-trends-in-alchemie"
+    },
+    { "type": "setFlag", "flag": "novitas.vorgestellt" },
+    {
+      "type": "say",
+      "text": "Das Rezept habe ich mit Alchemie schreiben lassen. Das spart einen ganzen Nachmittag.",
+      "speaker": "novitas-fumus-trends-in-alchemie"
+    },
+    { "type": "say", "text": "Und da steht alles drin?", "speaker": "audacia-ferrum-neue-freundin" },
+    { "type": "say", "text": "Bestimmt.", "speaker": "novitas-fumus-trends-in-alchemie" },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r03.kruemel" },
+    {
+      "type": "say",
+      "text": "Erlaubt, geprüft, nur geliehen. Findet raus, was er kann. Das ist die ganze Aufgabe.",
+      "speaker": "novitas-fumus-trends-in-alchemie"
+    },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Dominae Feroces. Der Name ist Absicht.", "speaker": "dominae-feroces-klassenclown" },
+    { "type": "setFlag", "flag": "dominae.vorgestellt" },
+    { "type": "say", "text": "Vita. Und du bist … Haut?" },
+    { "type": "say", "text": "Digga. Was?", "speaker": "dominae-feroces-klassenclown" },
+    { "type": "wait", "ms": 700 },
+    { "type": "setFlag", "flag": "k1.r03.begonnen" }
+  ]
+}

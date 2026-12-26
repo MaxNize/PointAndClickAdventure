@@ -260,6 +260,93 @@
       ]
     },
     {
+      "id": "r02-schale",
+      "at": [1075, 420],
+      "elevation": 0.82,
+      "grey": [
+        {
+          "box": [0.3, 0.07, 0.24],
+          "at": [0, 0.035, 0],
+          "hotspot": "hotspot-blei",
+          "part": "r02-tisch",
+          "color": "#5b6170"
+        },
+        { "box": [0.26, 0.02, 0.2], "at": [0, 0.08, 0], "part": "r02-trueb", "color": "#8a7a5c" },
+        { "box": [0.14, 0.09, 0.12], "at": [0, 0.115, 0], "part": "r02-klumpen", "color": "#3f434d" },
+        { "box": [0.2, 0.08, 0.14], "at": [0, 0.11, 0], "part": "r02-zinn", "color": "#e6edf5" }
+      ]
+    },
+    {
+      "id": "r02-spaene",
+      "at": [1130, 440],
+      "elevation": 0.82,
+      "grey": [
+        {
+          "box": [0.12, 0.03, 0.1],
+          "at": [0, 0.015, 0],
+          "hotspot": "hotspot-spaene",
+          "part": "r02-spaene",
+          "color": "#a4552f"
+        }
+      ]
+    },
+    {
+      "id": "r02-notizen",
+      "at": [1005, 445],
+      "elevation": 0.82,
+      "grey": [
+        {
+          "box": [0.2, 0.012, 0.15],
+          "at": [0, 0.006, 0],
+          "hotspot": "hotspot-notizen",
+          "part": "r02-tisch",
+          "color": "#e8e4d8"
+        }
+      ]
+    },
+    {
+      "id": "r03-rezeptstaender",
+      "at": [570, 350],
+      "grey": [
+        { "box": [0.04, 1.1, 0.04], "at": [0, 0.55, 0], "part": "r03-projekt", "color": "#3a2a30" },
+        {
+          "box": [0.22, 0.3, 0.03],
+          "at": [0, 1.25, 0],
+          "hotspot": "hotspot-rezept",
+          "part": "r03-projekt",
+          "color": "#e8e4d8"
+        }
+      ]
+    },
+    {
+      "id": "r03-glas",
+      "at": [1235, 440],
+      "elevation": 0.82,
+      "grey": [
+        {
+          "box": [0.11, 0.15, 0.11],
+          "at": [0, 0.075, 0],
+          "hotspot": "hotspot-kruemel",
+          "part": "r03-kruemel",
+          "color": "#ffd36b"
+        }
+      ]
+    },
+    {
+      "id": "r03-topf",
+      "at": [745, 835],
+      "elevation": 0.79,
+      "grey": [{ "box": [0.24, 0.2, 0.24], "at": [0, 0.1, 0], "part": "r03-projekt", "color": "#2c2a33" }]
+    },
+    {
+      "id": "r03-kesselinhalt",
+      "at": [470, 420],
+      "grey": [
+        { "box": [0.72, 0.2, 0.72], "at": [0, 1.12, 0], "part": "r03-schaum", "color": "#dff6ff" },
+        { "box": [0.2, 0.18, 0.2], "at": [0, 1.32, 0], "part": "r03-stein", "color": "#ffe28a" }
+      ]
+    },
+    {
       "id": "mitschueler-6",
       "at": [ 1740, 915 ],
       "grey": [
