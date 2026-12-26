@@ -21,3 +21,9 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Gang vor dem Lehrsaal (Kapit
 - **Winter:** `shaft` an `sonne-winter` hält den Dunst klein, sonst wird die Aussicht milchig. Die Bahn trägt das Bild, das übrige Licht bleibt schwach.
 - **`guttaschein`** hat einen engen, weichen Kegel nach links unten und wenig Reichweite. So verläuft der Schatten des Türblatts an der Vorderwand weich, und der Boden vor dem Raum bleibt dunkel.
 - **Staub:** Die Rate ist klein, denn der Effekt füllt den ganzen Raum und lässt sich nicht schalten.
+
+## Türen
+
+Die drei Türen der Rückwand halten sich an den engen Platz dort: Nichts reicht über 2,93 m (Rähm), neben der Tür zum Professorenzimmer bleiben links bis zur Vitrine nur 9 cm. `src/world/lehrgangTueren.test.ts` wacht darüber. Gemeinsame Teile stehen in `kit/doorframe.ts` (Futter, Schwelle, Griffspuren), Schilder in `kit/signs.ts`.
+
+- **Aufgesetzte Teile gehören in einen eigenen Knoten** (Schild, Buchstaben, Beschlag). Sonst malt ihre Verdeckung schwarze Flecken auf das Holz oder Blech darunter.
