@@ -1,6 +1,7 @@
+import { createFakeGpu } from "../../tools/lib/fakeGpu.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DepthTexture, PerspectiveCamera, RenderTarget, type NodeFrame, type PassNode, type RenderTarget as Target } from "three/webgpu";
+import { DepthTexture, NodeMaterial, PerspectiveCamera, QuadMesh, RenderTarget, type NodeFrame, type PassNode, type RenderTarget as Target } from "three/webgpu";
 import { texture } from "three/tsl";
 import { UncoveredNode } from "./uncovered.ts";
 
@@ -35,4 +36,16 @@ test("FA-E-33: Beim ersten Bild, nach einem Schnitt und nach neuer Innenauflösu
   frame(); frame();
   assert.deepEqual(drawn.map((d) => d.known), [0, 1, 0, 1, 0, 1]);
   assert.deepEqual([drawn.at(-1)!.into.width, drawn.at(-1)!.into.height], [16, 12]);
+});
+
+test("FA-E-36: Der Staub meldet sich im dritten Kanal der Bewegung, und die Maske gilt einen Bildpunkt weiter als er", async () => {
+  const { renderer, main, camera } = await createFakeGpu(), codes: string[] = [];
+  const { device } = renderer.backend as unknown as { device: GPUDevice }, make = device.createShaderModule.bind(device);
+  device.createShaderModule = (d) => { codes.push(d.code); return make(d); };
+  const material = new NodeMaterial();
+  material.fragmentNode = new UncoveredNode(main, camera).getTextureNode();
+  for (let i = 0; i < 2; i++) { new QuadMesh(material).render(renderer); (renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update(); }
+  const code = codes.find((c) => c.includes("smoothstep"))!, [loop, most] = /for \( var i : i32 = 0; i < 9;[\s\S]*?(\w+) = max\( \1, \w+\.z \);/.exec(code) ?? [];
+  assert.ok(loop, "größter Wert der neun Nachbarn");
+  assert.match(code, new RegExp(`output\\.color = vec4<f32>\\( .*\\+ ${most} \\), 1\\.0 \\)`), "zählt zur Maske, zusammen höchstens 1");
 });
