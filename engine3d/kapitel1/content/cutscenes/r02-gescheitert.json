@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-gescheitert",
+  "steps": [
+    { "type": "wait", "ms": 1400 },
+    { "type": "say", "text": "Das war das letzte Stück.", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "say", "text": "Wir holen neues. Morgen." },
+    { "type": "wait", "ms": 1400 },
+    { "type": "say", "text": "Lass gut sein. Da hilft nur noch beten.", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "wait", "ms": 2400 },
+    { "type": "setFlag", "flag": "k1.r02.gescheitert" },
+    { "type": "setFlag", "flag": "k1.r02.vorbei" }
+  ]
+}

@@ -26,7 +26,7 @@ test("FA-E-40: Im Lehrsaal trifft ein Klick aus der Standardkamera jedes der 13 
     game.enter(id, flags);
     game.look(standardGoal(game.stage.active.frame, game.stage.active.view));
     const targets = targetsOf(id, game.state);
-    assert.equal(targets.length, id === SAAL ? 13 + 3 : 3);
+    assert.equal(targets.length, id === SAAL ? 13 + 3 : 4);
     assert.deepEqual(targets.flatMap((h) => { const hit = game.aim(h); return hit === h ? [] : [`${h}: ${hit}`]; }), [], `${id} ${when}`);
   }
 });

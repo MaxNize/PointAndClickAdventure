@@ -64,6 +64,16 @@ test("FA-G-03: jeder Weg aus dem Buch lässt die Uhr weiterlaufen, das Spielende
   assert.deepEqual([g.book.getSnapshot().open, g.host.held], [false, false]);
 });
 
+test("FA-G-03: klappt das Buch vor der Kamera noch zu, bleibt der Raum stehen, und es geht erst danach wieder auf", () => {
+  const { host, book } = opened(), shutting = host.hold("rezeptbuch");
+  book.close();
+  assert.deepEqual([host.heldBy("rezeptbuch"), ticks(host)], [true, false]);
+  book.toggle();
+  assert.equal(book.getSnapshot().open, false);
+  shutting();
+  assert.deepEqual([host.heldBy("rezeptbuch"), ticks(host)], [false, true]);
+});
+
 test("FA-G-03: hält schon jemand die Uhr, z. B. die Fahrt durch eine Tür, bleibt das Buch zu", () => {
   const { host, book } = opened();
   book.close();

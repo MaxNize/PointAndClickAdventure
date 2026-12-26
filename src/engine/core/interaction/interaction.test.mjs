@@ -8,6 +8,7 @@ import { createRuntime } from "../runtime/runtime.ts";
 import { snapshotState } from "../runtime/state.ts";
 import { createApproach } from "./approach.ts";
 import { interact } from "./interact.ts";
+import { displayName } from "./displayName.ts";
 import { clickCommand, menuFor, VERB_LABELS } from "./menu.ts";
 import { findTarget, VERBS } from "./targets.ts";
 
@@ -282,4 +283,14 @@ test("FA-E-22: das Spielende verwirft die vorgemerkte Aktion, obwohl endGame den
   assert.deepEqual(rt.state.player.path, [], "endGame leert den Weg, das sähe wie eine Ankunft aus");
   assert.ok(!facings.includes("back"), `keine Drehung zur Kiste: ${facings}`);
   assert.equal(rt.state.flags.has("kiste-offen"), false);
+});
+
+test("FA-E-48: Name vor und nach dem Kennenlernen, im Menü und in jeder anderen Anzeige derselbe", () => {
+  const c = content(), { def } = c.characters.get("figur-b");
+  def.unknown = { name: "Blei", until: { flag: "vorgestellt" } };
+  const names = (flags) => [findTarget(c, world(flags), "figur-b").name, menuFor(c, world(flags), "figur-b").title, displayName(c, "figur-b", world(flags))];
+  assert.deepEqual(names([]), ["Blei", "Blei", "Blei"]);
+  assert.deepEqual(names(["vorgestellt"]), ["Figur B", "Figur B", "Figur B"]);
+  assert.equal(displayName(c, "figur-a", world()), "Figur A", "ohne unknown immer der Name");
+  assert.equal(displayName(c, "niemand", world()), "niemand");
 });

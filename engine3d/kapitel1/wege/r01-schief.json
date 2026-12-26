@@ -4,6 +4,10 @@
     "room": "lehrgang",
     "player": { "x": 700, "y": 400, "facing": "right" },
     "flags": [
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "iuvare.vorgestellt",
+      "honor.vorgestellt",
       "lehrgang.betreten",
       "rezeptbuch.erhalten",
       "vorlesung.kennengelernt",
@@ -37,8 +41,9 @@
     { "do": "exit", "target": "hotspot-tuer-lehrsaal" }
   ],
   "expect": {
-    "flags": ["k1.r01.geloest", "vorlesung.techniken-vorbei", "k1.r01.schief"],
+    "flags": ["k1.r01.geloest", "zeit.s1w2", "vorlesung.techniken-vorbei", "k1.r01.schief"],
     "without": [
+      "zeit.s1w1-techniken",
       "abgebrochener-schluessel",
       "lagerschluessel",
       "k1.r01.tuer-auf",
@@ -47,6 +52,6 @@
       "k1.r01.splitter"
     ],
     "items": ["lagernotiz", "splitter"],
-    "ended": true
+    "ended": false
   }
 }

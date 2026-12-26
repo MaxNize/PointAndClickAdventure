@@ -415,7 +415,7 @@
                 "else": [
                   {
                     "type": "say",
-                    "text": "An die Brüstung, wenn du so weit bist. Der Stein wartet, ich nicht.",
+                    "text": "An die Brüstung, wenn du so weit bist. Der Stein läuft nicht weg, ich schon.",
                     "speaker": "cognitio-gutta-professor"
                   }
                 ]
