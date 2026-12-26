@@ -63,6 +63,7 @@ classDiagram
         x: number
         y: number
         facing: Facing
+        rest
         verbs
         give
     }
@@ -183,7 +184,6 @@ classDiagram
     IfEffect *-- "*" Effect : then, else
     IfEffect --> Condition : cond
     Condition *-- "*" Condition : not, all, any, atLeast
-
     Game ..> RoomEntry : startRoom per ID
     Game ..> CharacterEntry : player per ID
     Hotspot ..> RoomEntry : exit.room per ID
