@@ -29,7 +29,7 @@ export const LISTENING: Posture = { lean: 7, l: { out: 0.045, in: 0.115, turn: 6
 export const SEATED_LOOK = { yaw: 82, pitch: 24, share: { spine: 0.16, chest: 0.26, neck: 0.22, head: 0.36 } } as const;
 
 const RAD = Math.PI / 180, X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), FRONT = new Vector3(0, 0, 1), BACK = new Vector3(0, 0, -1);
-const /** So tief drückt sich der Schenkel in den Sitz */ SINK = 0, /** Sitzt vor der Mitte des Sitzes */ FORWARD = 0.02, SHIN_BACK = 9, /** Steiler fällt der Schenkel nicht ab, dann hängt das Bein, und so weit fällt er dabei */ STEEP = 23, HANG = 9, SPREAD = 0.034, /** Weiter als bis zu diesem Anteil streckt sich kein Arm über die Platte */ STRETCH = 0.88, FOREARM_SHARE = 0.45, FINGERS = ["index", "middle", "ring", "pinky"];
+const /** So tief drückt sich der Schenkel in den Sitz */ SINK = 0, /** Sitzt vor der Mitte des Sitzes */ FORWARD = 0.02, SHIN_BACK = 9, /** Steiler fällt der Schenkel nicht ab, dann hängt das Bein, und so weit fällt er dabei */ STEEP = 23, HANG = 9, SPREAD = 0.034, /** Weiter als bis zu diesem Anteil streckt sich kein Arm über die Platte */ STRETCH = 0.92, FOREARM_SHARE = 0.45, FINGERS = ["index", "middle", "ring", "pinky"];
 const v3 = (x: number, y: number, z: number) => new Vector3(x, y, z), about = (axis: Vector3, degrees: number) => new Quaternion().setFromAxisAngle(axis, degrees * RAD);
 const sideOf = (s: Side) => (s === "l" ? -1 : 1);
 

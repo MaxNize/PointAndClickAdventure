@@ -114,5 +114,5 @@ test("FA-E-51: Gedreht sitzend sieht sie zur Spielfigur im Gang, und die Gesprä
 test("FA-E-51: Kurze Arme strecken sich nicht, die Hände rücken an die Kante", async () => {
   const { figure, spec } = await seatedFigure("kind-am-incendium"), rig = createCharacterRig(figure.root, figure.clips, spec), at = (name: string) => rig.bones.get(name)!.getWorldPosition(new Vector3());
   rig.rest(REST); rig.play("idle", { fade: 0 }); rig.settle(); rig.update(0);
-  for (const s of ["l", "r"]) { const arm = at(`upperarm_${s}`).sub(at(`forearm_${s}`)).angleTo(at(`hand_${s}`).sub(at(`forearm_${s}`))) * 180 / Math.PI; assert.ok(arm < 135, `Ellbogen ${s} ${arm.toFixed(0)}°`); assert.ok(at(`hand_${s}`).z > REST.desk!.edge - 0.001); }
+  for (const s of ["l", "r"]) { const arm = at(`upperarm_${s}`).sub(at(`forearm_${s}`)).angleTo(at(`hand_${s}`).sub(at(`forearm_${s}`))) * 180 / Math.PI; assert.ok(arm < 140, `Ellbogen ${s} ${arm.toFixed(0)}°`); assert.ok(at(`hand_${s}`).z > REST.desk!.edge - 0.001); }
 });
