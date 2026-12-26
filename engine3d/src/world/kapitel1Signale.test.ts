@@ -27,6 +27,12 @@ function begun(...more: string[]): WorldState {
   return { flags: new Set([...runtime.state.flags, ...more]), inventory: runtime.state.inventory };
 }
 
+/** Wie `begun`, aber zu einer anderen Zeit */
+function timeOnly(time: string, ...more: string[]): WorldState {
+  const { flags, inventory } = begun(time, ...more);
+  return { flags: new Set([...flags].filter((f) => f === time || !f.startsWith("zeit."))), inventory };
+}
+
 /** Dauerklänge und Klänge im Takt, die laufen, dazu Bildstimmungen über 0, gleich nach dem Betreten */
 function running(id: string, state: WorldState): { klang: string[]; stimmung: string[] } {
   const world = worlds.get(id)!, { def } = content.rooms.get(id)!, drives = createRoomDrives(world, def), room = { id, def, world, drives } as unknown as StageRoom;
@@ -87,6 +93,15 @@ test("FA-E-52: In Woche 19 scheint im Prüfungssaal wieder die Sonne, statt der 
 
 test("FA-E-52: Bei den Noten in Woche 20 klingt der Lehrsaal wie an jedem Tag", () => {
   assert.deepEqual(running("lehrsaal", later("lehrsaal", "zur-notenvergabe", "zeit.s1w19", "k1.r05.geloest")), DAY.lehrsaal);
+});
+
+test("FA-E-52: In Woche 20 klingt der Lehrgang nach Wintertag, Winterabend und Wintermorgen, nicht nach Herbst", () => {
+  assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20")), { klang: ["fenster-schnee", "raumton", "schnee-rutscht"], stimmung: ["gang-winter"] });
+  assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20", "k1.w20.abend")), { klang: ["fenster-abendwind", "haus-knackt", "raumton", "tuerstock-knackt"], stimmung: ["gang-abend"] });
+  // Das Fenster zeigt dieselbe Tageszeit.
+  const window = content.rooms.get("lehrgang")!.def.parts!["fenster-abend"]!.visibleIf!;
+  assert.deepEqual([timeOnly("zeit.s1w20"), timeOnly("zeit.s1w20", "k1.w20.abend")].map((s) => evalCondition(window, s)), [false, true]);
+  assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20-morgen")), running("lehrgang", timeOnly("zeit.s1w19")));
 });
 
 test("FA-E-52: Jeder Raum des Prologs steht in der Liste, außer denen ohne Weg", () => {
