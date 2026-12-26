@@ -11,6 +11,7 @@ import { readAdopted } from "../kit/import/delivery.ts";
 import { planFigure } from "../kit/import/figure.ts";
 import { occlusion, type Kept } from "../kit/import/occlusion.ts";
 import { FIGURE_GLOW } from "../../src/materials/names.ts";
+import { mix } from "../kit/figur/shape.ts";
 import { PLAN } from "./density.ts";
 import { hollows } from "./hollow.ts";
 import { withMop } from "./mopp.ts";
@@ -43,7 +44,7 @@ const free = new Set(["schluessel", "holz", ...nets.filter((net) => net.unshaded
 const laid = new Set(["tasche", "band", "schlaufe", "schluessel", "messing", "plakette"]), below = new Set(["schoss", "latz"]), bare = occlusion({ parts: new Map([...parts].filter(([name]) => !laid.has(name))) }, free);
 /** Kleidung, in deren Falten es dunkler wird */
 const VALLEYS: Readonly<Record<string, number>> = { hose: 0.55, hemd: 0.42, weste: 0.4 }, valleys = new Map(Object.entries(VALLEYS).map(([name, deep]) => [name, hollows(parts.get(name)!, deep)]));
-const shade = (kept: Kept): Float32Array => { const out = full(kept), valley = valleys.get(kept.part.name); if (valley) kept.keep.forEach((v, i) => { out[i]! *= valley[v]!; }); if (below.has(kept.part.name)) bare(kept).forEach((open, i) => { out[i] = Math.max(out[i]!, 0.86 * open); }); return out; };
+const shade = (kept: Kept): Float32Array => { const out = full(kept), valley = valleys.get(kept.part.name); if (valley) kept.keep.forEach((v, i) => { out[i]! *= valley[v]!; }); if (/^(haar|bart)$/.test(kept.part.name)) out.forEach((open, i) => { out[i] = mix(0.35, 1, open); }); if (below.has(kept.part.name)) bare(kept).forEach((open, i) => { out[i] = Math.max(out[i]!, 0.86 * open); }); return out; };
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
 export const domus = (detail: Detail) => defineAsset({
