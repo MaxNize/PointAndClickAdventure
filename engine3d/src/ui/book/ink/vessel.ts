@@ -72,6 +72,17 @@ function hatching({ w, h, kind, glass, normal }: Raster, color: string): Loose[]
   return out;
 }
 
+/** Lichtkante am Glas und ein paar Blasen, wie sie der Holzschnitt der Doppelseite auch hat. Orte aus der Fläche der Flüssigkeit. */
+function sparkle({ w, h, kind }: Raster, { ink, paper }: VesselInk): Loose[] {
+  const rows = Array.from({ length: h }, (_, y) => { let a = -1, b = -1; for (let x = 0; x < w; x++) if (kind[y * w + x] === LIQUID) { if (a < 0) a = x; b = x; } return [a, b] as const; }), full = rows.flatMap(([a], y) => (a < 0 ? [] : [y]));
+  const top = full[0], low = full.at(-1);
+  if (top === undefined || low === undefined || low - top < 40 * FINE) return [];
+  const at = (up: number, over: number): P => { const y = Math.round(low - up * (low - top)), [a, b] = rows[y]!; return [(a + over * (b - a)) / FINE, y / FINE]; };
+  const ring = ([x, y]: P, r: number): P[] => Array.from({ length: 13 }, (_, i) => byHand([x + r * Math.cos(i * 0.5236), y + r * Math.sin(i * 0.5236)], 0.4));
+  const bubbles = ([[0.24, 0.52, 5], [0.42, 0.66, 3.6], [0.55, 0.45, 2.8]] as const).map(([up, over, r]) => ring(at(up, over), r));
+  const edge = Array.from({ length: 9 }, (_, i) => byHand(at(0.14 + i * 0.045, 0.13), 0.5));
+  return [{ kind: "line", points: edge, width: 3.2, color: paper }, ...bubbles.flatMap((points): Loose[] => [{ kind: "fill", points, color: paper }, { kind: "line", points, width: 1.8, color: ink }])];
+}
 export type VesselInk = { ink: string; paper: string; fill: string };
 /** Striche des Gefäßes in der Reihenfolge, in der man es zeichnet. `full`: mit Flüssigkeit */
 export function drawVessel(root: Object3D, frame: Frame, { ink, paper, fill }: VesselInk, full: boolean): Loose[] {
@@ -81,7 +92,7 @@ export function drawVessel(root: Object3D, frame: Frame, { ink, paper, fill }: V
   const lines = (list: P[][], width: number): Loose[] => list.map((points) => ({ kind: "line", points, width, color: ink }));
   const fills = (list: P[][], color: string, edge = 0): Loose[] => list.map((points) => ({ kind: "fill", points, color, edge }));
   const rise = (list: Loose[]) => list.map((m): Loose => ({ ...m, rise: true }));
-  return [...fills(whole.slice(0, 1), paper, 13), ...rise(fills(liquid.slice(0, 1), fill)), ...lines(whole.slice(0, 3), 5.4), ...rise(lines(liquid.slice(0, 2), 3)), ...lines(solid.slice(0, 8), 2.8), ...hatching(picture, ink)];
+  return [...fills(whole.slice(0, 1), paper, 13), ...rise(fills(liquid.slice(0, 1), fill)), ...lines(whole.slice(0, 3), 5.4), ...rise(lines(liquid.slice(0, 2), 3)), ...(full ? rise(sparkle(picture, { ink, paper, fill })) : []), ...lines(solid.slice(0, 8), 2.8), ...hatching(picture, ink)];
 }
 
 /** Fertige Zeichnungen je Modell: Beim Herstellen soll das Bild nicht auf das Raster warten. */

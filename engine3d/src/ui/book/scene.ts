@@ -6,6 +6,7 @@ import { createLibrary } from "../../materials/library.ts";
 import type { LoadedAsset } from "../../world/assets.ts";
 import { environment } from "../items/environment.ts";
 import { createBody } from "./body.ts";
+import type { Stand } from "./motion.ts";
 import { cameraFor, PLACE, stand } from "./view.ts";
 
 const SHADOW = 2048;
@@ -58,8 +59,9 @@ export function createBookScene(renderer: WebGPURenderer, asset: LoadedAsset, { 
   return {
     body, camera, shown, dim,
     /** Stellt das Buch zwischen seinen Ausgangspunkt und den Platz vor der Kamera, beides aus Sicht der Kamera. */
-    place(from: Matrix4, near: number, open: number, register: boolean) {
-      stand(body.root, from, near, open, register);
+    place(from: Matrix4, at: Stand, register: boolean) {
+      const { near } = at;
+      stand(body.root, from, at, register);
       // In den Händen steht es noch im Licht des Raums, erst vor der Kamera wird es zum Lesen hell.
       lights[0].color.lerpColors(ROOM, READ, near); lights[0].intensity = 1.5 + 1.2 * near; lights[3].intensity = 0.3 + 0.7 * near; scene.environmentIntensity = 0.2 + 0.22 * near;
     },

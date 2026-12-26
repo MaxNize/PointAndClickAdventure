@@ -16,7 +16,7 @@ export const BLANK = blank();
 /** Gleiche Texturen fasst three beim Übersetzen zu einer zusammen, dann zeigten beide Seiten dasselbe. Deshalb hat die Rückseite eigene. */
 const BEHIND = blank();
 
-const WET = 0.16;
+const WET = 0.16, GLOW = color(new Color(0xff7a22));
 type Face = { page: Page; paper: ReturnType<typeof texture>; ink: ReturnType<typeof texture>; clock: ReturnType<typeof texture>; before: ReturnType<typeof texture>; written: { value: number } };
 
 /** `recto` liegt offen rechts, `verso` links. Beide lesen richtig herum, das Papier ist zum Bund hin gleich. */
@@ -27,8 +27,8 @@ export function leafMaterial() {
     // Die Tinte zieht ungleich ein, deshalb zittert ihr Rand ein wenig.
     const age = written.sub(clock.r).add(mx_noise_float(at.mul(vec2(420, 500))).mul(0.006)), passed = smoothstep(0, 0.012, age), there = passed.mul(ink.a), wet = smoothstep(WET, 0, age).mul(there);
     // Etwas kühleres Papier und dunklere Tinte gleichen das warme Licht aus, so bleiben Farben und Kontrast wie auf der Doppelseite.
-    const page = paper.rgb.mul(vec3(0.98, 1.02, 1.14)), dry = ink.rgb.mul(0.62), old = mix(page, before.rgb.mul(0.62), before.a), tone = mix(old, mix(page, mix(dry, dry.mul(0.5), wet), ink.a), passed);
-    return { f: { page: BLANK, paper, ink, clock, before, written } as unknown as Face, node: { tone, cover: paper.a, wet, tip: smoothstep(0.035, 0, age).mul(there) } as never };
+    const page = paper.rgb.mul(vec3(0.98, 1.02, 1.14)), dry = ink.rgb.mul(0.56), old = mix(page, before.rgb.mul(0.56), before.a), tone = mix(old, mix(page, mix(dry, dry.mul(0.68), wet), ink.a), passed), tip = smoothstep(0.045, 0, age).mul(there);
+    return { f: { page: BLANK, paper, ink, clock, before, written } as unknown as Face, node: { tone: mix(tone, GLOW.mul(0.32), tip), cover: paper.a, wet, tip } as never };
   };
   const recto = face(false), verso = face(true), view = transformNormalToView(normalLocal), front = view.dot(positionViewDirection).greaterThan(0);
   const pick = <T extends "tone" | "cover" | "wet" | "tip">(k: T) => select(front, recto.node[k] as never, verso.node[k] as never) as never as Node<T extends "tone" ? "vec3" : "float">;
@@ -37,10 +37,10 @@ export function leafMaterial() {
   m.colorNode = vec4((pick("tone") as Node<"vec3">).mul(fold), 1);
   m.opacityNode = pick("cover");
   m.alphaTest = 0.5;
-  m.roughnessNode = mix(float(0.92), float(0.3), pick("wet"));
+  m.roughnessNode = mix(float(0.92), float(0.8), pick("wet"));
   m.normalNode = view.mul(select(front, float(1), float(-1)));
   // Wo die Feder gerade steht, glimmt Guttas Kupfer auf.
-  m.emissiveNode = color(new Color(0xff8a3c)).mul(pick("tip")).mul(2.6);
+  m.emissiveNode = GLOW.mul(pick("tip")).mul(1.5);
   const show = ({ f }: { f: Face }, page: Page) => { f.page = page; };
   return {
     material: m,

@@ -111,7 +111,7 @@ function createBookStage(game: Game): BookStage {
     if (stand.shown >= 1) origin?.hide(); else if (kind === "zu") origin?.show();
     scene.shown.value = stand.shown; scene.dim.value = Math.min(stand.near, stand.shown);
     if (![moving, writing, turning, dirty].includes(true)) return;
-    scene.place(origin!.at(), stand.near, stand.open, wide());
+    scene.place(origin!.at(), stand, wide());
     scene.body.update(stand, moving || turning || dirty);
     scene.body.ink(stand.open);
     scene.draw(width, height);
