@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "tore",
+    "player": {
+      "x": 1400,
+      "y": 700,
+      "facing": "back"
+    },
+    "flags": [
+      "tore.betreten",
+      "zeit.s1w20-morgen"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    {
+      "do": "interact",
+      "target": "hotspot-glocke",
+      "verb": "use"
+    },
+    {
+      "do": "choose",
+      "option": "morgen"
+    },
+    {
+      "do": "interact",
+      "target": "cura-lana-adoptivmutter",
+      "verb": "talk"
+    },
+    {
+      "do": "choose",
+      "option": "lang"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-glocke",
+      "verb": "use"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-gefaehrt",
+      "verb": "look"
+    },
+    {
+      "do": "interact",
+      "target": "hotspot-tor",
+      "verb": "use"
+    }
+  ],
+  "expect": {
+    "flags": [
+      "zeit.s2w1",
+      "tore.verabschiedet"
+    ],
+    "without": [
+      "zeit.s1w20-morgen",
+      "tore.offen"
+    ],
+    "ended": true
+  }
+}
