@@ -140,7 +140,7 @@ Der Kern nimmt einen Gegenstand sofort, Lios Hand ist erst 0,3 s später dort. `
 
 ## Eigene Kamerafahrten (Auffaltung, Reparatur, Hochfahren, Theaterstück, Finale)
 
-Eine Szene bekommt das Pult `desk` aus `index.ts` und nimmt sich dort einen Platz. Die der Demo liegen unter `src/features/director/`. Ein Spiel hängt eigene über `scenes` in seinem Eigencode ein ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)): eine Liste von Funktionen `(ctx, desk) => SceneCamera`, sie laufen nach denen der Engine.
+Eine Szene bekommt das Pult `desk` aus `index.ts` und nimmt sich dort einen Platz. Die der Demo liegen unter `src/features/director/`. Ein Spiel hängt eigene über `scenes` in seinem Eigencode ein ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)): eine Liste von Funktionen `(ctx, desk) => SceneCamera`, sie laufen nach denen der Engine. Beispiel: die [Fahrt an den Prüfungstisch](handbuch/12-rezept.md#an-den-prüfungstisch) beim ersten Herstellen.
 
 ```ts
 const claim = desk.claim("theaterstueck", 20);        // Rang: Dialog 10, Szenen 20, Auffaltung 30, Vergleich (V) 40
