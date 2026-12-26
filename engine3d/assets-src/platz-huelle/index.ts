@@ -10,7 +10,7 @@ const glow = <T extends Object3D>(o: T, value: number): T => { o.userData.glow =
 
 export default defineAsset({
   id: "platz-huelle",
-  budget: { triangles: 280000, size: [112, 70, 67], tolerance: 14 },
+  budget: { triangles: 280000, size: [122, 72, 87], tolerance: 6 },
   build(kit) {
     kit.ambient(false);
     const roll = kit.rng("platten"), far = { castShadow: false }, { rock, glow: cracks } = stone(kit);
