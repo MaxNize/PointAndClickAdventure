@@ -128,6 +128,8 @@ function createBookStage(game: Game): BookStage {
     hide() {
       if (!dialog) return;
       dialog = undefined;
+      // Auch wer es beim ersten Mal gleich wieder schließt, hat es gesehen. Im StrictMode kommt `hide` vor dem ersten Bild, das zählt nicht.
+      known ||= run !== undefined && run.t > 0;
       ready!.spread.finish();
       run = { kind: "zu", t: 0, first: false, from: stand };
       origin?.show();
@@ -138,7 +140,7 @@ function createBookStage(game: Game): BookStage {
       if (!dialog || !ready || !run) return false;
       const opens = run.kind === "auf", { pages, spread } = ready, moving = opens || pages.writing.length > 0;
       // Kam das Buch von selbst, gilt der erste Klick oft noch dem Gespräch davor. Er soll das Aufschlagen nicht verschlucken.
-      if (opens && run.first && run.t * 1000 < IMPATIENT_MS) return true;
+      if (opens && view!.byItself && run.t * 1000 < IMPATIENT_MS) return true;
       for (const page of pages.writing) page.written = 2;
       spread.finish();
       if (opens) settle();
