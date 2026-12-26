@@ -30,6 +30,7 @@
 .recipe-book[data-stage] .recipe-book__keys { position: absolute; bottom: calc(var(--book-u) * 13); left: 0; width: 100%; transition: opacity 0.25s ease-out; }
 .recipe-book[data-stage] .recipe-book__said[data-refused] { position: absolute; bottom: calc(var(--book-u) * 56); left: 0; width: 100%; text-align: center; }
 .recipe-book[data-moving] .recipe-book__keys { opacity: 0; }
+.recipe-book:is([data-moving], [data-writing]) .recipe-page__craft { outline-color: #0000 !important; }
 .recipe-book[data-moving] .recipe-book__body { pointer-events: none; }
 /* Das Buch liegt im Bild und damit unter der Oberfläche: Sie macht Platz und kommt mit dem Zuklappen wieder. */
 .game3d > :not(.room, .recipe-book) { transition: opacity 0.25s 0.3s ease-out; }

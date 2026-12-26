@@ -21,7 +21,8 @@ export function leafMaterial() {
     const at = vec2(left ? s.oneMinus() : s, v), from = left ? BEHIND : BLANK, written = uniform(2), paper = texture(from.paper, vec2(s.oneMinus(), v)), ink = texture(from.ink, at), clock = texture(from.clock, at);
     // Die Tinte zieht ungleich ein, deshalb zittert ihr Rand ein wenig.
     const age = written.sub(clock.r).add(mx_noise_float(at.mul(vec2(420, 500))).mul(0.006)), there = smoothstep(0, 0.012, age).mul(ink.a), wet = smoothstep(WET, 0, age).mul(there);
-    const tone = mix(paper.rgb, mix(ink.rgb, ink.rgb.mul(0.5), wet), there);
+    // Etwas kühleres Papier und dunklere Tinte gleichen das warme Licht aus, so bleiben Farben und Kontrast wie auf der Doppelseite.
+    const dry = ink.rgb.mul(0.62), tone = mix(paper.rgb.mul(vec3(0.98, 1.02, 1.14)), mix(dry, dry.mul(0.5), wet), there);
     return { f: { page: BLANK, paper, ink, clock, written } as unknown as Face, node: { tone, cover: paper.a, wet, tip: smoothstep(0.035, 0, age).mul(there) } as never };
   };
   const recto = face(false), verso = face(true), view = transformNormalToView(normalLocal), front = view.dot(positionViewDirection).greaterThan(0);

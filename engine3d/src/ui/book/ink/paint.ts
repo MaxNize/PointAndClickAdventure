@@ -47,7 +47,9 @@ function letters(pen: Pen, m: WordMark) {
       const fill = pen.createLinearGradient(m.x + a, m.y - m.size * 0.7, m.x + b, m.y + m.size * 0.2);
       fill.addColorStop(0, at(a)); fill.addColorStop(1, at(b));
       pen.fillStyle = fill;
-      pen.fillRect(m.x + a - (i ? 0 : 4), m.y - m.size, b - a + (i === m.text.length - 1 ? 6 : 0.5), m.size * 1.35);
+      // Jeder Kasten überdeckt den Rand des vorigen, sonst bliebe dazwischen eine Naht, die sofort zu sehen ist.
+      const start = m.x + a - (i ? 2 : 9);
+      pen.fillRect(start, m.y - m.size, m.x + b + 9 - start, m.size * 1.38);
     }
   });
 }

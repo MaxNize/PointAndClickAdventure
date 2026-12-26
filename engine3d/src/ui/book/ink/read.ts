@@ -99,7 +99,9 @@ export function readPage(page: HTMLElement, unit: number, model: Object3D | unde
   const r = page.getBoundingClientRect(), reader: Reader = { unit, at: (x, y) => [(x - r.left) / unit, (y - r.top) / unit] };
   return [...page.children].filter((el) => !el.matches(".recipe-paper")).flatMap((el) => {
     const [from, to] = WHEN[el.classList[0]!] ?? [0, 0];
-    return inOrder(part(el, reader, model), from, to);
+    const all = part(el, reader, model), label = el instanceof HTMLButtonElement;
+    // Die Schrift auf dem Schild erscheint mit ihm, sonst wäre dort so lange ein Loch.
+    return label ? [...inOrder(all.filter((m) => m.kind !== "word"), from, to), ...inOrder(all.filter((m) => m.kind === "word"), 0, 0)] : inOrder(all, from, to);
   });
 }
 /** Register: nur Wörter, Linien und Sterne, sie stehen sofort da. */

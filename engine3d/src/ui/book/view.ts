@@ -11,7 +11,7 @@ const DISTANCE = (540 * UNIT) / Math.tan((FOV * Math.PI) / 360);
 /** Maße der Doppelseite, um die das Buch über der Mitte liegt: Unten steht die Zeile mit den Tasten. */
 const LIFT = 26;
 /** Mit Register rückt das Buch zur Seite und etwas weg. */
-export const SHIFT = 112;
+const SHIFT = 112;
 
 export function cameraFor(camera: PerspectiveCamera, aspect: number): PerspectiveCamera {
   camera.fov = FOV; camera.near = 0.05; camera.far = 40;
@@ -23,13 +23,12 @@ export function cameraFor(camera: PerspectiveCamera, aspect: number): Perspectiv
 }
 /** Dreht aus der Lage „liegt auf dem Tisch“ vor die Kamera: Der Deckel schaut nach vorn, der Fuß nach unten. */
 export const FACING = new Quaternion().setFromAxisAngle(X, Math.PI / 2 - TILT);
-/** Zu schaut es gerader in die Kamera, man soll das Zeichen sehen. */
 export const PLACE = new Vector3(0, LIFT * UNIT, -DISTANCE);
 
 /** Ort des aufgeschlagenen Buchs: Im Bild steht der Bund auf Höhe der Seiten in der Mitte. */
+export const placeOf = (register: boolean): Vector3 => PLACE.clone().add(register ? new Vector3(SHIFT * UNIT, 0, -0.07 * DISTANCE) : new Vector3());
 export function restMatrix(register = false): Matrix4 {
-  const at = PLACE.clone().add(register ? new Vector3(SHIFT * UNIT, 0, -0.07 * DISTANCE) : new Vector3());
-  return new Matrix4().compose(at, FACING, new Vector3(1, 1, 1)).multiply(new Matrix4().makeTranslation(-middle(1), -TOP, 0));
+  return new Matrix4().compose(placeOf(register), FACING, new Vector3(1, 1, 1)).multiply(new Matrix4().makeTranslation(-middle(1), -TOP, 0));
 }
 const p = new Vector3();
 /** Punkt im aufgeschlagenen Buch → Bildpunkt in der Fläche des Spiels */

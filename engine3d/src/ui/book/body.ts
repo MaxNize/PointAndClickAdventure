@@ -45,7 +45,7 @@ export function createBody(asset: LoadedAsset) {
       front3.position.set(joint.x, joint.y, 0); front3.rotation.z = turn;
       spine3.rotation.z = tilt; spine3.children[0]!.scale.y = long / BOOK.thick;
       for (const cover of [front3, back3]) cover.scale.x = coverStretch(open);
-      straps3.rotation.z = -SWING * loose; straps3.position.x = BOOK.wide * coverStretch(open) - 0.055 * loose * loose;
+      straps3.rotation.z = -SWING * loose; straps3.position.x = BOOK.wide * coverStretch(open) - 0.09 * loose * loose;
       straps3.visible = open < 0.9;
       book.position.set(-middle(open), -TOP * open, 0);
       block3.visible = shut;
@@ -73,8 +73,7 @@ function layRegister(g: BufferGeometry): void {
   const { position, normal, uv } = g.attributes;
   for (let i = 0; i < position!.count; i++) {
     const s = uv!.getX(i), v = 1 - uv!.getY(i);
-    // Wie eine linke Seite: s zählt vom Buch weg.
-    position!.setXYZ(i, ...registerAt((1 - s) * REGISTER.w, v * REGISTER.h)); normal!.setXYZ(i, 0, 1, 0);
+        position!.setXYZ(i, ...registerAt(s * REGISTER.w, v * REGISTER.h)); normal!.setXYZ(i, 0, 1, 0);
   }
   g.computeBoundingSphere();
 }

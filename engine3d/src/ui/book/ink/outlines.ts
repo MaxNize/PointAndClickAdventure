@@ -5,18 +5,19 @@ import type { P } from "./marks.ts";
 const SHORTEST = 36;
 type Inside = (x: number, y: number) => boolean;
 
-/** Läuft an den Kanten der Rasterpunkte entlang, die Fläche immer rechts. */
-function trace(inside: Inside, w: number, h: number): P[][] {
+/** Nachbar [dx, dy] und die Kante zu ihm, von Ecke [ax, ay] nach [bx, by] */
+const SIDES = [[0, -1, 0, 0, 1, 0], [1, 0, 1, 0, 1, 1], [0, 1, 1, 1, 0, 1], [-1, 0, 0, 1, 0, 0]] as const;
+
+/** Alle Kanten am Rand der Fläche, je Ecke, wohin es weitergeht */
+function edges(inside: Inside, w: number, h: number): Map<number, number[]> {
   const at = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && inside(x, y), next = new Map<number, number[]>(), key = (x: number, y: number) => y * (w + 1) + x;
   const add = (from: number, to: number) => { const list = next.get(from); if (list) list.push(to); else next.set(from, [to]); };
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (!at(x, y)) continue;
-    if (!at(x, y - 1)) add(key(x, y), key(x + 1, y));
-    if (!at(x + 1, y)) add(key(x + 1, y), key(x + 1, y + 1));
-    if (!at(x, y + 1)) add(key(x + 1, y + 1), key(x, y + 1));
-    if (!at(x - 1, y)) add(key(x, y + 1), key(x, y));
-  }
-  const out: P[][] = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (at(x, y)) for (const [dx, dy, ax, ay, bx, by] of SIDES) if (!at(x + dx, y + dy)) add(key(x + ax, y + ay), key(x + bx, y + by));
+  return next;
+}
+/** Läuft an den Kanten der Rasterpunkte entlang, die Fläche immer rechts. */
+function trace(inside: Inside, w: number, h: number): P[][] {
+  const next = edges(inside, w, h), out: P[][] = [];
   for (const start of next.keys()) {
     const line: P[] = [];
     for (let now: number | undefined = start; now !== undefined; now = next.get(now)?.pop()) line.push([now % (w + 1), Math.floor(now / (w + 1))]);

@@ -26,6 +26,10 @@ function raster(root: Object3D, { w, h, table }: Frame): Raster {
   const W = w * FINE, H = h * FINE, out: Raster = { w: W, h: H, kind: new Uint8Array(W * H), glass: new Uint8Array(W * H), normal: new Float32Array(W * H * 3) };
   const depth = new Float32Array(W * H).fill(-Infinity), skin = new Float32Array(W * H).fill(-Infinity), n = new Vector3();
   const corner = [new Vector3(), new Vector3(), new Vector3()] as const, foot = (table + 16 - (size.y * scale) / 2) * FINE;
+  const put = (kind: number, i: number, z: number) => {
+    if (kind === GLASS) out.glass[i] = 1; else if (z > depth[i]!) { depth[i] = z; out.kind[i] = kind; }
+    if (z > skin[i]!) { skin[i] = z; out.normal.set([n.x, -n.y, n.z], i * 3); }
+  };
   const plot = (kind: number) => {
     const [a, b, c] = corner, area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
     if (Math.abs(area) < 1e-9) return;
@@ -36,9 +40,7 @@ function raster(root: Object3D, { w, h, table }: Frame): Raster {
       const v = ((x - a.x) * (c.y - a.y) - (c.x - a.x) * (y - a.y)) / area, t = ((b.x - a.x) * (y - a.y) - (x - a.x) * (b.y - a.y)) / area;
       if (v < 0 || t < 0 || v + t > 1) continue;
       const i = y * W + x, z = a.z + v * (b.z - a.z) + t * (c.z - a.z);
-      if (kind !== GLASS && z > depth[i]!) { depth[i] = z; out.kind[i] = kind; }
-      if (kind === GLASS) out.glass[i] = 1;
-      if (z > skin[i]!) { skin[i] = z; out.normal.set([n.x, -n.y, n.z], i * 3); }
+      put(kind, i, z);
     }
   };
   for (const mesh of meshes) {

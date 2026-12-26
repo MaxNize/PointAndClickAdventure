@@ -27,7 +27,7 @@ type Run = { kind: "auf" | "zu" | "still"; t: number; first: boolean; from: Stan
 function createBookStage(game: Game): BookStage {
   const { ctx } = game, less = matchMedia("(prefers-reduced-motion: reduce)"), models = new Map<string, Object3D | undefined>();
   let ready: Ready | undefined, dialog: HTMLElement | undefined, view: BookView | undefined, run: Run | undefined, stand: Stand = CLOSED, origin: Origin | undefined;
-  let ink = 0, dirty = false, known = false;
+  let release: (() => void) | undefined, ink = 0, dirty = false, known = false;
 
   /** Modell des Ergebnisses. Kommt es erst später, wird die Seite dann neu gemalt. */
   const model = (item: string) => {
@@ -65,50 +65,53 @@ function createBookStage(game: Game): BookStage {
   };
   const settle = () => { run = { kind: "still", t: 0, first: false, from: OPEN }; stand = OPEN; known = true; if (dialog) delete dialog.dataset.moving; dirty = true; };
   const finish = () => {
-    origin?.show();
+    origin?.show(); release?.(); release = undefined;
     run = undefined; stand = CLOSED; origin = undefined;
     ready!.spread.clear(); ready!.pages.sweep(() => false); ready!.scene.rest();
   };
   const start = () => {
+    // Bis das Buch wieder ganz weg ist, steht die Uhr. Die Doppelseite gibt sie schon frei, wenn es erst zu klappen beginnt.
+    release ??= ctx.host.hold("rezeptbuch");
     origin?.show();
     origin = originOf(ctx.scene, ctx.camera, ready!.scene.camera);
     run = { kind: "auf", t: 0, first: !known, from: CLOSED };
     ink = known ? -INK.soon : -INK.delay;
     dialog!.dataset.stage = ""; dialog!.dataset.moving = "";
   };
-  const advance = (r: Run) => {
-    if (less.matches) {
-      const part = Math.min(1, r.t / CALM);
-      if (r.kind === "auf") { stand = { ...OPEN, shown: part }; if (part === 1) settle(); } else if (r.kind === "zu") { stand = { ...r.from, shown: r.from.shown * (1 - part) }; if (part === 1) finish(); }
-      return;
-    }
-    if (r.kind === "auf") { stand = opening(r.t, r.first); if (r.t >= (r.first ? FIRST : AGAIN)) settle(); }
-    if (r.kind === "zu") { stand = closing(r.t, r.from); if (r.t >= CLOSE) finish(); }
+  const advance = ({ kind, t, first, from }: Run) => {
+    const still = less.matches, part = Math.min(1, t / CALM), ends = still ? CALM : kind === "zu" ? CLOSE : first ? FIRST : AGAIN;
+    if (kind === "auf") stand = still ? { ...OPEN, shown: part } : opening(t, first);
+    if (kind === "zu") stand = still ? { ...from, shown: from.shown * (1 - part) } : closing(t, from);
+    if (t >= ends) ({ auf: settle, zu: finish, still() {} })[kind]();
   };
   /** Die Feder läuft weiter, wenn das Buch schon liegt. */
   const write = (dt: number) => {
     const list = ready!.pages.writing;
     ink += dt;
     for (const [i, page] of list.entries()) page.written = less.matches ? 2 : Math.max(0, page.written + (ink > i * 0.25 ? (dt * 1.2) / INK.long : 0));
+    if (dialog) dialog.toggleAttribute("data-writing", list.length > 0);
     return list.length > 0;
   };
 
-  game.onFrame(({ dt }) => {
-    if (!run || !ready) return;
-    const { scene, spread } = ready, step = Math.min(dt, LONGEST), [width, height] = game.output();
-    run.t += step;
-    advance(run);
-    if (!run) return;
-    const writing = write(step), turning = spread.frame(step, dialog), moving = run.kind !== "still";
+  const frame = ({ scene, spread }: Ready, { kind }: Run, step: number) => {
+    const [width, height] = game.output(), writing = write(step), turning = spread.frame(step, dialog), moving = kind !== "still";
     if (moving) spread.loose(stand.leaves, curlAt);
-    if (stand.shown >= 1) origin?.hide(); else if (run.kind === "zu" && stand.near < 0.02) origin?.show();
+    // Das Buch im Raum ist weg, sobald dieses ganz da ist, und kommt wieder, bevor es verblasst.
+    if (stand.shown >= 1) origin?.hide(); else if (kind === "zu") origin?.show();
     scene.shown.value = stand.shown; scene.dim.value = Math.min(stand.near, stand.shown);
-    if (!moving && !writing && !turning && !dirty) return;
-    scene.place(origin!.at, stand.near, stand.open, wide());
+    if (![moving, writing, turning, dirty].includes(true)) return;
+    scene.place(origin!.at(), stand.near, stand.open, wide());
     scene.body.update(stand, moving || turning || dirty);
     scene.body.ink(stand.open);
     scene.draw(width, height);
     dirty = false;
+  };
+  game.onFrame(({ dt }) => {
+    if (!run || !ready) return;
+    const step = Math.min(dt, LONGEST);
+    run.t += step;
+    advance(run);
+    if (run) frame(ready, run, step); // `advance` kann das Buch gerade geschlossen haben
   });
   playArea.subscribe(() => { if (dialog && view && ready) lay(); });
 

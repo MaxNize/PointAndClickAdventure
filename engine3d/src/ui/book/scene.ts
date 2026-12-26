@@ -6,10 +6,10 @@ import { createLibrary } from "../../materials/library.ts";
 import type { LoadedAsset } from "../../world/assets.ts";
 import { environment } from "../items/environment.ts";
 import { createBody } from "./body.ts";
-import { cameraFor, PLACE, restMatrix } from "./view.ts";
+import { cameraFor, FACING, PLACE, placeOf } from "./view.ts";
 
 const SHADOW = 2048;
-const point = new Vector3(), turn = new Quaternion(), size = new Vector3();
+const size = new Vector3(), ROOM = new Color(0xff8f62), READ = new Color(0xfff0dc);
 
 function lamps() {
   const sun = (tint: number, power: number, at: [number, number, number]) => { const l = new DirectionalLight(tint, power); l.position.set(...at).add(PLACE); l.target.position.copy(PLACE); return l; };
@@ -22,6 +22,8 @@ function lamps() {
 
 export function createBookScene(renderer: WebGPURenderer, asset: LoadedAsset) {
   const scene = new Scene(), camera = cameraFor(new PerspectiveCamera(), 16 / 9), lights = lamps(), mirror = environment(renderer), library = createLibrary({ lights: lightsNode([...lights]) });
+  // Guttas Beschläge sind Kupfer. In den Räumen macht das rote Licht sie dazu, hier das Material.
+  library.params("messing").tint.value.setRGB(0.92, 0.6, 0.46); library.params("leder").tint.value.setRGB(0.86, 0.7, 0.66);
   library.apply(asset.root);
   const body = createBody(asset), target = new RenderTarget(4, 4, { type: HalfFloatType, samples: 4, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false });
   scene.environment = mirror.texture; scene.environmentIntensity = 0.42;
@@ -49,13 +51,12 @@ export function createBookScene(renderer: WebGPURenderer, asset: LoadedAsset) {
     })() as unknown as Node<"vec4">,
     /** Stellt das Buch zwischen seinen Ausgangspunkt und den Platz vor der Kamera, beides aus Sicht der Kamera. */
     place(from: Matrix4, near: number, open: number, register: boolean) {
-      // Die Lage vor der Kamera zählt vom Bund aus, `body` rückt ihn selbst in die Mitte.
-      const to = restMatrix(register), a = new Vector3(), qa = new Quaternion(), arc = Math.sin(Math.PI * near);
-      to.decompose(point, turn, size); point.copy(PLACE).setX(register ? point.x : 0); if (register) point.z = to.elements[14]!;
+      const to = placeOf(register), a = new Vector3(), qa = new Quaternion(), arc = Math.sin(Math.PI * near);
       from.decompose(a, qa, size);
-      body.root.position.lerpVectors(a, point, near); body.root.position.y += 0.012 * arc; body.root.position.z -= 0.13 * (1 - open) * near;
-      body.root.quaternion.slerpQuaternions(qa, turn, near);
-      body.root.scale.setScalar(1);
+      body.root.position.lerpVectors(a, to, near); body.root.position.y += 0.012 * arc; body.root.position.z -= 0.13 * (1 - open) * near;
+      body.root.quaternion.slerpQuaternions(qa, FACING, near);
+      // In den Händen steht es noch im Licht des Raums, erst vor der Kamera wird es zum Lesen hell.
+      lights[0].color.lerpColors(ROOM, READ, near); lights[0].intensity = 1.5 + 1.2 * near; lights[3].intensity = 0.3 + 0.7 * near; scene.environmentIntensity = 0.2 + 0.22 * near;
     },
     draw(width: number, height: number) {
       if (target.width !== width || target.height !== height) { target.setSize(width, height); cameraFor(camera, width / height); }
