@@ -1,5 +1,5 @@
 // Ein Fenster des Lehrsaals, dreimal gebaut: Laibung, Werksteinbogen, Bank, Sprossen, zwei Klappläden und Fächer im Bogen, dazu ein Gegengewicht am Ständer
-// rechts davon. Ursprung: Fenstermitte am Boden, z = 0 ist die Wand, draußen ist −Z.
+// rechts davon, dessen Seil unten über eine Rolle in den Boden läuft. Ursprung: Fenstermitte am Boden, z = 0 ist die Wand, draußen ist −Z.
 import { Group, type BufferGeometry } from "three";
 import { type AssetDef, defineAsset } from "../kit/index.ts";
 import type { V2, V3 } from "../kit/solid.ts";
@@ -50,17 +50,21 @@ function sash(kit: Kit): Goods {
 }
 /** Umlenkrolle oben am Ständer und Seil. Das Gewicht läuft auf dem Seil, wenn die Läden fallen. */
 const WEIGHT_X = 0.925;
-function pulley(kit: Kit): Goods {
-  const wheel = kit.place(kit.lathe([[0, -0.014], [0.055, -0.014], [0.04, 0], [0.055, 0.014], [0, 0.014]], { segments: 18, bevel: 0.002 }), { at: [WEIGHT_X, 4.62, 0.2], rotate: [90, 0, 0] });
-  const rope = [[[WEIGHT_X + 0.045, 4.62, 0.2], [WEIGHT_X + 0.045, 1.0, 0.2]], [[WEIGHT_X - 0.045, 4.62, 0.2], [R + 0.03, SILL + SPRING - 0.1, 0.05]]] as V3[][];
-  return { gusseisen: [wheel, kit.place(kit.bevelBox(0.05, 0.16, 0.09, { bevel: 0.005, segments: 1, rim: 0 }), { at: [WEIGHT_X, 4.68, 0.16] })], stoff: rope.map((p) => kit.tube(p, 0.007, { radial: 5 })) };
+/** Unten lenkt eine kleinere Rolle das Seil in den Boden, dort läuft es zum Hebel am Lehrerpult (`lehrerpult/lever.ts`). */
+const FOOT = { x: WEIGHT_X + 0.085, y: 0.38, r: 0.04, hole: WEIGHT_X + 0.19 } as const;
+export function pulley(kit: Kit): Goods {
+  const wheel = (r: number, at: V3) => kit.place(kit.lathe([[0, -0.014], [r, -0.014], [r - 0.015, 0], [r, 0.014], [0, 0.014]], { segments: 18, bevel: 0.002 }), { at, rotate: [90, 0, 0] }), block = (y: number, x = WEIGHT_X) => kit.place(kit.bevelBox(0.05, 0.16, 0.09, { bevel: 0.005, segments: 1, rim: 0 }), { at: [x, y, 0.16] });
+  const bow = [180, 200, 220].map((deg): V3 => { const a = (deg * Math.PI) / 180; return [FOOT.x + Math.cos(a) * FOOT.r, FOOT.y + Math.sin(a) * FOOT.r, 0.2]; });
+  const rope = [[[WEIGHT_X + 0.045, 4.62, 0.2], ...bow, [FOOT.hole, -0.01, 0.2]], [[WEIGHT_X - 0.045, 4.62, 0.2], [R + 0.03, SILL + SPRING - 0.1, 0.05]]] as V3[][];
+  const collar = kit.place(kit.lathe([[0.009, 0], [0.022, 0], [0.02, 0.006], [0.009, 0.006]], { segments: 14, bevel: 0 }), { at: [FOOT.hole, 0, 0.2] });
+  return { gusseisen: [wheel(0.055, [WEIGHT_X, 4.62, 0.2]), block(4.68), wheel(FOOT.r + 0.012, [FOOT.x, FOOT.y, 0.2]), block(FOOT.y + 0.02, FOOT.x)], messing: [collar], stoff: rope.map((p) => kit.tube(p, 0.007, { radial: 5, bend: 0 })) };
 }
 const weight = (kit: Kit): Goods => ({ gusseisen: [kit.paint(kit.lathe([[0, 0], [0.045, 0], [0.052, 0.02], [0.052, 0.2], [0.034, 0.235], [0.012, 0.25], [0.012, 0.275], [0, 0.275]], { segments: 16 }), { tone: -0.1, wear: 0.35 })] });
 
 export function hallWindow(id: string, { nr, left, right, things }: Variant): AssetDef {
   return defineAsset({
     id,
-    budget: { triangles: 27000, size: [1.72, 3.95, 1.0], tolerance: 0.35 },
+    budget: { triangles: 27000, size: [1.72, 4.77, 1.0], tolerance: 0.35 },
     build(kit: Kit) {
       kit.ambient({ distance: 0.3, growth: 0.06, detail: 0.1, ground: false, wall: false });
       const up = (g: BufferGeometry) => { const o = kit.place(g, { at: [0, SILL, 0] }); if (g.userData.painted) own(o); return o; };
