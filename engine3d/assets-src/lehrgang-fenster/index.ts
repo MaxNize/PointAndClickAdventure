@@ -18,11 +18,11 @@ const crown = (u: number) => { const r = (R ** 2 + RISE ** 2) / (2 * RISE); retu
 /** Laibung: bis zum Glas gerade, dahinter weit aufgeschrägt, damit man auch flach von links noch hinaussieht */
 function reveal(kit: Kit): BufferGeometry[] {
   const near = rim(opening(), [0.002, -SASH - 0.03]), far = kit.deform(rim(opening(0.03), [-SASH - 0.03, -DEPTH]), (p) => { if (p.z < -DEPTH + 0.01) { p.x *= 1.3; p.y += p.y > 2 ? 0.2 : -0.12; } });
-  return [near, far].map((g) => own(turn(kit, kit.paint(kit.refine(g, 0.2), { tone: -0.35, dirt: 0.2 }))));
+  return [near, far].map((g) => own(turn(kit, kit.paint(kit.refine(g, 0.2), { tone: -0.85, dirt: 0.5 }))));
 }
 /** Gewände und Bogen aus Werksteinen, jeder anders lang */
 function ring(kit: Kit): BufferGeometry[] {
-  const random = kit.rng("gewaende-lehrgang"), out: BufferGeometry[] = [], stone = (outline: V2[], proud: number) => out.push(turn(kit, kit.paint(kit.place(kit.extrude(outline, { depth: 0.05 + proud, bevel: 0.01, segments: 1, rim: 0 }), { at: [0, 0, -0.02] }), { tone: -0.3 + random() * 0.55, wear: 0.18 })));
+  const random = kit.rng("gewaende-lehrgang"), out: BufferGeometry[] = [], stone = (outline: V2[], proud: number) => out.push(turn(kit, kit.paint(kit.place(kit.extrude(outline, { depth: 0.05 + proud, bevel: 0.01, segments: 1, rim: 0 }), { at: [0, 0, -0.02] }), { tone: -0.95 + random() * 0.45, dirt: 0.5 })));
   for (const s of [-1, 1]) for (let i = 0, n = 7, h = (SPRING - SILL) / n; i < n; i++) {
     const a = R + 0.002, b = R + (i % 2 ? 0.21 : 0.13) + random() * 0.015, x0 = s < 0 ? -b : a, x1 = s < 0 ? -a : b, y = SILL + i * h;
     stone([[x0, y + 0.003], [x1, y + 0.003], [x1, y + h - 0.003], [x0, y + h - 0.003]], random() * 0.014);
@@ -35,8 +35,9 @@ function ring(kit: Kit): BufferGeometry[] {
 }
 /** Breite Bank, vorn rund gesessen */
 function bench(kit: Kit): BufferGeometry[] {
-  const top = kit.refine(kit.bevelBox(0.3, 0.07, 2 * R + 0.44, { bevel: 0.016 }), 0.12), foot = (z: number) => kit.paint(kit.place(kit.bevelBox(0.15, 0.2, 0.16, { bevel: 0.03, segments: 1, rim: 0 }), { at: [-0.06, SILL - 0.17, z] }), { tone: -0.3 });
-  kit.paint(top, { tone: 0.1, wear: 0.7, where: ([x, , z]) => Math.max(0, 1 - Math.abs(Math.abs(z) - 0.45) / 0.4) * (x < 0 ? 1 : 0.3) });
+  const top = kit.refine(kit.bevelBox(0.3, 0.07, 2 * R + 0.44, { bevel: 0.016 }), 0.12), foot = (z: number) => kit.paint(kit.place(kit.bevelBox(0.15, 0.2, 0.16, { bevel: 0.03, segments: 1, rim: 0 }), { at: [-0.06, SILL - 0.17, z] }), { tone: -0.8, dirt: 0.55 });
+  kit.paint(top, { tone: -0.75, dirt: 0.5 });
+  kit.paint(top, { tone: -0.2, dirt: 0.2, where: ([x, , z]) => Math.max(0, 1 - Math.abs(Math.abs(z) - 0.45) / 0.4) * (x < 0 ? 1 : 0.3) });
   return [own(kit.place(top, { at: [-0.1, SILL - 0.036, 0] })), foot(-0.78), foot(0.78)];
 }
 /** Kissen in den Ecken der Bank: Hier sitzt man zwischen den Stunden */
@@ -71,8 +72,8 @@ export default defineAsset({
     kit.ambient({ distance: 0.3, growth: 0.05, detail: 0.1, ground: false, wall: false });
     const { wood, lead } = sash(kit), far = { castShadow: false };
     return kit.group(
-      kit.mesh(own(kit.merge(reveal(kit))), "stein"),
-      kit.pivot("gewaende", [0, 0, 0], kit.mesh(kit.merge([...ring(kit), ...bench(kit)]), "stein")),
+      kit.mesh(own(kit.merge(reveal(kit))), "putz"),
+      kit.pivot("gewaende", [0, 0, 0], kit.mesh(kit.merge([...ring(kit), ...bench(kit)]), "putz")),
       kit.mesh(kit.merge(wood), "holz-dunkel"), kit.mesh(kit.merge(lead), "gusseisen"),
       kit.mesh(kit.paint(kit.merge([pillow(kit, -0.72, -16), pillow(kit, 0.74, 14)]), { tone: 0.3 }), "stoff"),
       kit.part("schnee-bank", kit.mesh(snow(kit), "bild", far)), kit.part("blatt-bank", kit.mesh(fallen(kit), "bild", far)),

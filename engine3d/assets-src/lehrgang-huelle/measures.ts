@@ -20,8 +20,8 @@ export const BEAM = { x: [1.5, 3.55, 5.52, 6.92, 8.28, 9.84, 11.72], w: 0.2, h: 
 /** Das Rähm, auf dem sie liegen */
 export const PLATE = { y: 3.03, h: 0.2, d: 0.13 } as const;
 
-/** Mittagslinie: Messing im Boden, genau unter der Mitte des Fensters. Der Schatten des Fensterkreuzes ist der Zeiger. */
-export const LINE = { z: WINDOW.z, from: 0.3, to: 11.7, w: 0.04, plate: [0.44, 0.66] } as const;
+/** Mittagslinie: Messing (`w`) in einem Band aus Schiefer (`bed`), genau unter der Mitte des Fensters. Der Schatten des Fensterkreuzes ist der Zeiger. */
+export const LINE = { z: WINDOW.z, from: 0.3, to: 11.7, w: 0.07, bed: 0.36, plate: [0.64, 1] } as const;
 /** Mittagshöhe der Sonne in Grad, je Jahreszeit ein Zeichen im Boden */
 export const NOON = { herbst: 28, winter: 14, fruehling: 42 } as const;
 export type Season = keyof typeof NOON;

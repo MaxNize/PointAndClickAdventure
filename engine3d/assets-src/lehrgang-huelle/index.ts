@@ -41,11 +41,12 @@ export default defineAsset({
     return kit.group(
       kit.mesh(wall(kit.merge([...plasters, ...reveals(kit)])), "putz"),
       kit.mesh(wall(kit.merge(bricks)), "ziegel"),
-      kit.mesh(own(kit.merge(flags(kit))), "stein"),
+      // Sandstein: `stein` hat helle Adern, die im Licht aus Guttas Tür glühten wie Lava. Darum trägt aller Stein hier dunklen `putz`.
+      kit.mesh(own(kit.merge(flags(kit))), "putz"),
       kit.mesh(own(kit.merge([...ceiling(kit), ...skin(kit)])), "holz-dunkel"),
       // Eigene Knoten: So verdecken aufgesetzte Teile die Flächen dahinter nicht zu schwarzen Flecken.
-      kit.pivot("tragwerk", [0, 0, 0], kit.mesh(kit.merge(timber(kit)), "holz-dunkel"), kit.mesh(kit.merge(stones), "stein")),
-      kit.pivot("mittagslinie", [0, 0, 0], kit.mesh(line.brass, "messing", { castShadow: false }), kit.mesh(own(kit.merge(line.slate)), "stein", { castShadow: false })),
+      kit.pivot("tragwerk", [0, 0, 0], kit.mesh(kit.merge(timber(kit)), "holz-dunkel"), kit.mesh(kit.merge(stones), "putz")),
+      kit.pivot("mittagslinie", [0, 0, 0], kit.mesh(line.brass, "papier", { castShadow: false }), kit.mesh(line.edge, "messing", { castShadow: false }), kit.mesh(line.slate, "tafel", { castShadow: false })),
       kit.marker("emit", "staub", [9.2, 1.5, WINDOW.z]),
     );
   },

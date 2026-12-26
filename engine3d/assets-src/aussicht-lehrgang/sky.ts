@@ -18,9 +18,9 @@ export const LOOK: Record<Hour, Look> = {
     wall: 0x6e3a30, roof: 0x46232a, haze: 0xf4b070, rim: 0xffd890, ground: 0x9a5a34, lamp: 0xffe0a0, on: 0.08, snow: false,
   },
   schnee: {
-    stops: [[-10, 0xe8dcd4], [0, 0xeee0d4], [6, 0xe4d8d6], [14, 0xcdd0dc], [26, 0xa9b8d2], [45, 0x8097bd], [70, 0x5f78a6]],
-    cloud: 0x92a2c0, lit: 0xfff4e4, glow: 0xfff6e2, wide: 0.11, strong: 0.95, at: [0, NOON.winter],
-    wall: 0x4e5068, roof: 0x3c4058, haze: 0xc8cddb, rim: 0xffffff, ground: 0xdde6f4, lamp: 0xffd48a, on: 0.22, snow: true,
+    stops: [[-10, 0xc4c0cc], [0, 0xccc6ce], [6, 0xb4b8cc], [14, 0x94a2c2], [26, 0x7084ae], [45, 0x506696], [70, 0x3c5080]],
+    cloud: 0x5c6c94, lit: 0xe8ecf4, glow: 0xfffaf0, wide: 0.24, strong: 0.95, at: [0, NOON.winter],
+    wall: 0x343a58, roof: 0x282e4a, haze: 0x98a4c4, rim: 0xe4ecfa, ground: 0xaab8d6, lamp: 0xffd48a, on: 0.22, snow: true,
   },
   abend: {
     stops: [[-10, 0x4a4470], [0, 0x4c4674], [5, 0x3a3c6c], [14, 0x282f60], [30, 0x1a2250], [70, 0x10163a]],

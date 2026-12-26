@@ -7,7 +7,7 @@ import type { Panorama } from "./project.ts";
 import { type Hour, LOOK } from "./sky.ts";
 
 type Brush = { kit: Kit; p: Panorama; wall: Tone; roof: Tone; haze: Tone; rim: Tone; ground: Tone; lamp: Tone; on: number; snow: boolean };
-const WHITE: Tone = [244, 248, 255];
+const WHITE: Tone = [206, 218, 240];
 const arch = (a: number, e: number, w: number, h: number): V2[] => [[a - w / 2, e], [a + w / 2, e], ...Array.from({ length: 9 }, (_, i): V2 => { const t = (Math.PI * i) / 8; return [a + (Math.cos(t) * w) / 2, e + h - w / 2 + (Math.sin(t) * w) / 2]; })];
 
 function hills(b: Brush): void {

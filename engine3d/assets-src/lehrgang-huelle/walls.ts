@@ -40,20 +40,20 @@ export function weather(kit: Kit, side: Side, g: BufferGeometry): BufferGeometry
 }
 export const plasterOf = (kit: Kit, side: Side) => plaster(kit, box(-LAP, lengthOf(side) + LAP, -SUNK, H + 0.04), holesOf(side), PATCHES[side], side === "back" ? 0.2 : 0.26);
 
-/** Stück einer Wand ohne Türen */
-function runs(side: Side): [number, number][] {
-  const out: [number, number][] = []; let at = 0;
-  for (const { from, to } of [...gapsOf(side)].sort((a, b) => a.from - b.from)) { out.push([at, from]); at = to; }
+/** Stücke einer Wand ohne Türen. Reicht eine Lage (`top`) über die Fensterbank, endet sie am Gewände: Sonst mauert sie das Fenster unten zu. */
+function runs(side: Side, top = 0): [number, number][] {
+  const out: [number, number][] = [], glass = side === "right" && top > WINDOW.sill ? [{ from: WINDOW.z - WINDOW.half - 0.225, to: WINDOW.z + WINDOW.half + 0.225 }] : []; let at = 0;
+  for (const { from, to } of [...gapsOf(side), ...glass].sort((a, b) => a.from - b.from)) { out.push([at, from]); at = to; }
   return [...out, [at, lengthOf(side)]];
 }
 type Course = { from: number; to: number; row: number; low: number };
-const quoin = (kit: Kit, a: number, b: number, y: number, h: number, proud: number, tone: number, bevel = 0.011) => kit.paint(kit.place(slab(kit, b - a - 0.006, h - 0.006, 0.09, { bevel, rows: 2 }), { at: [(a + b) / 2, y, proud - 0.045] }), { tone, wear: 0.16 });
+const quoin = (kit: Kit, a: number, b: number, y: number, h: number, proud: number, tone: number, bevel = 0.011) => kit.paint(kit.place(slab(kit, b - a - 0.006, h - 0.006, 0.09, { bevel, rows: 2 }), { at: [(a + b) / 2, y, proud - 0.045] }), { tone: tone * 0.7 - 0.62, dirt: 0.5 });
 /** Eine Lage Quader, unten im Schmutz der Schuhe */
 function course(kit: Kit, random: () => number, { from, to, row, low }: Course): BufferGeometry[] {
   const out: BufferGeometry[] = [];
   for (let x = from - (row % 2) * 0.3 - random() * 0.12; x < to;) {
     const w = DADO.stone * (0.72 + random() * 0.6), a = Math.max(from, x), b = to - x - w < 0.1 ? to : x + w, proud = (row ? 0.03 : 0.052) + random() * 0.007, tone = (row ? -0.35 : -0.6) + random() * 0.55;
-    if (b - a > 0.05) out.push(kit.paint(quoin(kit, a, b, DADO.course * (row + 0.5), DADO.course, proud * low, tone), { dirt: 0.5, tone: -0.9, where: ([, y]) => Math.max(0, 1 - y / 0.3) * 0.7 }));
+    if (b - a > 0.05) out.push(kit.paint(quoin(kit, a, b, DADO.course * (row + 0.5), DADO.course, proud * low, tone), { dirt: 1, tone: -1, where: ([, y]) => Math.max(0, 1 - y / 0.3) * 0.7 }));
     x = b;
   }
   return out;
@@ -61,10 +61,10 @@ function course(kit: Kit, random: () => number, { from, to, row, low }: Course):
 /** Sockel: Fußschicht, drei Lagen, Gurt. An der Vorderwand flach, dort stehen die Gesprächskameras. */
 export function plinth(kit: Kit, side: Side): BufferGeometry[] {
   const random = kit.rng(`sockel-lehrgang-${side}`), low = side === "front" ? 0.4 : 1, rows = Math.floor(DADO.top / DADO.course);
-  const out = runs(side).flatMap(([from, to]) => [
-    ...Array.from({ length: rows }, (_, row) => course(kit, random, { from, to, row, low })).flat(),
-    quoin(kit, from, to, rows * DADO.course + 0.028, 0.062, 0.075 * low, -0.1, 0.02),
-  ]);
+  const out = [
+    ...Array.from({ length: rows }, (_, row) => runs(side, (row + 1) * DADO.course).flatMap(([from, to]) => course(kit, random, { from, to, row, low }))).flat(),
+    ...runs(side, DADO.top).map(([from, to]) => quoin(kit, from, to, rows * DADO.course + 0.028, 0.062, 0.075 * low, -0.1, 0.02)),
+  ];
   // Von hinten sieht die Standardkamera durch die Vorderwand: Dort bleibt nur stehen, was in den Raum zeigt.
   return side === "front" ? out.map((g) => facing(g, [0, 0, 1], 0.3)) : out;
 }
