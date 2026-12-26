@@ -1,22 +1,195 @@
 {
   "schemaVersion": 1,
   "signals": {
-    "klang-laden-1": { "when": { "flag": "lehrsaal.laden-1" }, "drives": [ { "do": "sound", "sound": "laden-1" } ] },
-    "klang-laden-auf-1": { "when": { "not": { "flag": "lehrsaal.laden-1" } }, "drives": [ { "do": "sound", "sound": "laden-auf-1" } ] },
-    "klang-laden-2": { "when": { "flag": "lehrsaal.laden-2" }, "drives": [ { "do": "sound", "sound": "laden-2" } ] },
-    "klang-laden-auf-2": { "when": { "not": { "flag": "lehrsaal.laden-2" } }, "drives": [ { "do": "sound", "sound": "laden-auf-2" } ] },
-    "klang-laden-3": { "when": { "flag": "lehrsaal.laden-3" }, "drives": [ { "do": "sound", "sound": "laden-3" } ] },
-    "klang-laden-auf-3": { "when": { "not": { "flag": "lehrsaal.laden-3" } }, "drives": [ { "do": "sound", "sound": "laden-auf-3" } ] }
+    "klang-laden-1": { "when": { "flag": "lehrsaal.laden-1" }, "drives": [{ "do": "sound", "sound": "laden-1" }] },
+    "klang-laden-auf-1": {
+      "when": { "not": { "flag": "lehrsaal.laden-1" } },
+      "drives": [{ "do": "sound", "sound": "laden-auf-1" }]
+    },
+    "klang-laden-2": { "when": { "flag": "lehrsaal.laden-2" }, "drives": [{ "do": "sound", "sound": "laden-2" }] },
+    "klang-laden-auf-2": {
+      "when": { "not": { "flag": "lehrsaal.laden-2" } },
+      "drives": [{ "do": "sound", "sound": "laden-auf-2" }]
+    },
+    "klang-laden-3": { "when": { "flag": "lehrsaal.laden-3" }, "drives": [{ "do": "sound", "sound": "laden-3" }] },
+    "klang-laden-auf-3": {
+      "when": { "not": { "flag": "lehrsaal.laden-3" } },
+      "drives": [{ "do": "sound", "sound": "laden-auf-3" }]
+    },
+    "klang-saal": {
+      "when": {
+        "not": {
+          "any": [
+            { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
+            { "flag": "k1.r03.still" },
+            { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] }
+          ]
+        }
+      },
+      "drives": [{ "do": "sound", "sound": "ofen" }, { "do": "sound", "sound": "planetenwerk" }]
+    },
+    "klang-lauschen": {
+      "when": {
+        "any": [
+          { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
+          { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "ofen-fern" }, { "do": "sound", "sound": "planetenwerk-fern" }]
+    },
+    "klang-kessel": { "when": { "not": { "flag": "k1.r03.still" } }, "drives": [{ "do": "sound", "sound": "kessel" }] },
+    "klang-takt": {
+      "when": {
+        "not": {
+          "any": [
+            { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
+            { "flag": "k1.r03.still" },
+            { "all": [{ "flag": "k1.r03.gekocht" }, { "not": { "flag": "k1.r03.vorbei" } }] },
+            { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] }
+          ]
+        }
+      },
+      "drives": [{ "do": "sound", "sound": "kessel-blubb" }]
+    },
+    "klang-takt-abend": {
+      "when": { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] },
+      "drives": [{ "do": "sound", "sound": "kessel-blubb-fern" }]
+    },
+    "klang-takt-1": {
+      "when": {
+        "all": [
+          { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
+          { "not": { "flag": "k1.r03.takt-2" } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "kessel-takt-1" }]
+    },
+    "klang-takt-2": {
+      "when": {
+        "all": [
+          { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
+          { "flag": "k1.r03.takt-2" },
+          { "not": { "flag": "k1.r03.takt-3" } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "kessel-takt-2" }]
+    },
+    "klang-takt-3": {
+      "when": {
+        "all": [
+          { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
+          { "flag": "k1.r03.takt-3" }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "kessel-takt-3" }]
+    },
+    "klang-schaum": {
+      "when": { "flag": "k1.r03.schaum" },
+      "drives": [{ "do": "sound", "sound": "kessel-schaeumt" }, { "do": "sound", "sound": "kessel-schaum" }]
+    },
+    "klang-leuchtstein": { "when": { "flag": "k1.r03.stein" }, "drives": [{ "do": "sound", "sound": "stein-fertig" }] },
+    "klang-leuchtstein-steht": {
+      "when": { "all": [{ "flag": "k1.r03.stein" }, { "not": { "flag": "k1.r03.vorbei" } }] },
+      "drives": [{ "do": "sound", "sound": "stein-steht" }]
+    },
+    "klang-trueb": {
+      "when": { "any": [{ "flag": "k1.r02.trueb" }, { "flag": "k1.r02.getrennt" }] },
+      "drives": [{ "do": "sound", "sound": "blei-trueb" }]
+    },
+    "klang-klumpen": { "when": { "flag": "k1.r02.klumpen" }, "drives": [{ "do": "sound", "sound": "blei-klumpen" }] },
+    "klang-fehler-1": {
+      "when": { "flag": "k1.r02.fehler-1" },
+      "drives": [{ "do": "sound", "sound": "blei-fehler-1" }]
+    },
+    "klang-fehler-2": {
+      "when": { "flag": "k1.r02.fehler-2" },
+      "drives": [{ "do": "sound", "sound": "blei-fehler-2" }]
+    },
+    "klang-fehler-3": {
+      "when": { "flag": "k1.r02.fehler-3" },
+      "drives": [{ "do": "sound", "sound": "blei-fehler-3" }]
+    },
+    "klang-zinn": { "when": { "flag": "k1.r02.zinn" }, "drives": [{ "do": "sound", "sound": "zinn" }] },
+    "klang-splitter": {
+      "when": { "any": [{ "flag": "k1.r02.splitter" }, { "flag": "k1.r03.splitter" }] },
+      "drives": [{ "do": "sound", "sound": "splitter" }]
+    }
   },
   "sounds": {
     "ofen": { "sound": "feuer", "node": "hotspot:hotspot-athanor", "gain": 0.8 },
-    "kessel": { "sound": "kessel-brodeln", "node": "hotspot:hotspot-kessel", "gain": 0.7 },
-    "planetenwerk": { "sound": "planetenwerk", "node": "hotspot:hotspot-planetenwerk", "gain": 0.8, "phase": "planetenwerk" },
+    "kessel": { "sound": "kessel-siedet", "node": "hotspot:hotspot-kessel", "gain": 0.7 },
+    "planetenwerk": {
+      "sound": "planetenwerk",
+      "node": "hotspot:hotspot-planetenwerk",
+      "gain": 0.8,
+      "phase": "planetenwerk"
+    },
     "laden-1": { "sound": "fensterladen-zu", "gain": 0.5 },
     "laden-auf-1": { "sound": "fensterladen-auf", "gain": 0.5 },
     "laden-2": { "sound": "fensterladen-zu", "gain": 0.6 },
     "laden-auf-2": { "sound": "fensterladen-auf", "gain": 0.6 },
     "laden-3": { "sound": "fensterladen-zu", "gain": 0.75 },
-    "laden-auf-3": { "sound": "fensterladen-auf", "gain": 0.75 }
+    "laden-auf-3": { "sound": "fensterladen-auf", "gain": 0.75 },
+    "ofen-fern": { "sound": "feuer", "node": "hotspot:hotspot-athanor", "gain": 0.25 },
+    "planetenwerk-fern": {
+      "sound": "planetenwerk",
+      "node": "hotspot:hotspot-planetenwerk",
+      "gain": 0.15,
+      "phase": "planetenwerk"
+    },
+    "hall": { "sound": "hall-gewoelbe", "gain": 0.1 },
+    "boden": { "sound": "boden-dielen", "gain": 0.4 },
+    "kessel-blubb": {
+      "sound": "kessel-blubb",
+      "node": "hotspot:hotspot-kessel",
+      "gain": 0.5,
+      "phase": "klang-kessel",
+      "at": [0.25, 0.5]
+    },
+    "kessel-blubb-fern": {
+      "sound": "kessel-blubb",
+      "node": "hotspot:hotspot-kessel",
+      "gain": 0.15,
+      "phase": "klang-kessel",
+      "at": [0.25, 0.5]
+    },
+    "kessel-takt-1": {
+      "sound": "kessel-blubb",
+      "node": "hotspot:hotspot-kessel",
+      "gain": 0.65,
+      "phase": "klang-kessel",
+      "at": [0.25, 0.5]
+    },
+    "kessel-takt-2": {
+      "sound": "kessel-blubb",
+      "node": "hotspot:hotspot-kessel",
+      "gain": 0.65,
+      "phase": "klang-kessel",
+      "at": [0.25]
+    },
+    "kessel-takt-3": {
+      "sound": "kessel-blubb",
+      "node": "hotspot:hotspot-kessel",
+      "gain": 0.65,
+      "phase": "klang-kessel-lang",
+      "at": [0.2, 0.6, 0.8]
+    },
+    "kessel-schaeumt": { "sound": "schaum-steigt", "node": "hotspot:hotspot-kessel", "gain": 0.6 },
+    "kessel-schaum": { "sound": "schaum-knistert", "node": "hotspot:hotspot-kessel", "gain": 0.6 },
+    "stein-fertig": { "sound": "leuchtstein-fertig", "node": "hotspot:hotspot-kessel", "gain": 0.8 },
+    "stein-steht": { "sound": "leuchtstein-grund", "node": "hotspot:hotspot-kessel", "gain": 0.4 },
+    "blei-trueb": { "sound": "klaerwasser-truebt", "node": "hotspot:hotspot-blei", "gain": 1 },
+    "blei-klumpen": { "sound": "blei-klumpt", "node": "hotspot:hotspot-blei", "gain": 0.9 },
+    "blei-fehler-1": { "sound": "blei-klumpt", "node": "hotspot:hotspot-blei", "gain": 0.9 },
+    "blei-fehler-2": { "sound": "blei-klumpt", "node": "hotspot:hotspot-blei", "gain": 0.9 },
+    "blei-fehler-3": { "sound": "blei-klumpt", "node": "hotspot:hotspot-blei", "gain": 1 },
+    "hotspot-blei-bindeleim": { "sound": "leim-klebt", "gain": 0.5 },
+    "hotspot-spaene-take": { "sound": "spaene-nehmen", "gain": 0.8 },
+    "zinn": { "sound": "zinn-blank", "node": "hotspot:hotspot-blei", "gain": 1 },
+    "splitter": { "sound": "splitter-klingt", "gain": 0.8 }
+  },
+  "phases": {
+    "klang-kessel": { "rpm": 15, "upSec": 0, "downSec": 0 },
+    "klang-kessel-lang": { "rpm": 12, "upSec": 0, "downSec": 0 }
   }
 }
