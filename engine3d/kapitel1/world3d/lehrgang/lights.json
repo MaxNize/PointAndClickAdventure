@@ -35,6 +35,37 @@
       "bakeGain": 0.35,
       "with": "sonne"
     },
+    "sonne-fruehling": {
+      "type": "sun",
+      "position": [14.746, 8.895, 2.3],
+      "target": [6.2, 1.2, 2.3],
+      "color": "#e0ecff",
+      "intensity": 32,
+      "shaft": 0.35,
+      "layer": "fruehling",
+      "bakeGain": 0.35,
+      "with": "sonne"
+    },
+    "mond-sommer": {
+      "type": "sun",
+      "position": [16.576, 5.877, 3.023],
+      "target": [6.2, 1.2, 1.38],
+      "color": "#8c9ce8",
+      "intensity": 13,
+      "shaft": 0.6,
+      "layer": "sommernacht",
+      "bakeGain": 0.4,
+      "with": "sonne"
+    },
+    "wolken": {
+      "type": "sun",
+      "with": "sonne",
+      "color": "#b8c8e4",
+      "intensity": 2.2,
+      "shaft": 0.6,
+      "layer": "winter-himmel",
+      "bakeGain": 0.001
+    },
     "mond": { "type": "sun", "with": "sonne", "color": "#8ea2ff", "intensity": 3.2, "shaft": 0.5, "layer": "abend", "bakeGain": 0.4 },
     "guttaschein": {
       "type": "spot",
@@ -96,7 +127,7 @@
       "bake": "full",
       "bakedOnly": true,
       "radius": 0.7,
-      "layer": "winter"
+      "layer": "winter-himmel"
     },
     "fleck-winter": {
       "type": "point",
@@ -121,6 +152,66 @@
       "bakedOnly": true,
       "radius": 0.8,
       "layer": "winter"
+    },
+    "himmel-fruehling": {
+      "type": "point",
+      "position": [11.55, 2.1, 2.3],
+      "color": "#a8c8f4",
+      "intensity": 11,
+      "range": 14,
+      "decay": 1.15,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.7,
+      "layer": "fruehling-himmel"
+    },
+    "wand-fruehling": {
+      "type": "point",
+      "position": [4.2, 1.5, 1.9],
+      "color": "#93b6ee",
+      "intensity": 3.2,
+      "range": 7,
+      "decay": 1.2,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.9,
+      "layer": "fruehling-himmel"
+    },
+    "fleck-fruehling": {
+      "type": "point",
+      "position": [10, 0.5, 2.2],
+      "color": "#c6dcff",
+      "intensity": 3,
+      "range": 5.5,
+      "decay": 1.3,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.7,
+      "layer": "fruehling"
+    },
+    "himmel-sommer": {
+      "type": "point",
+      "position": [11.55, 2.1, 2.3],
+      "color": "#7c8ce8",
+      "intensity": 8,
+      "range": 14,
+      "decay": 1.1,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.7,
+      "layer": "sommernacht-himmel"
+    },
+    "fleck-sommer": {
+      "type": "point",
+      "position": [8.4, 0.5, 1.7],
+      "color": "#8c9ce8",
+      "intensity": 1.8,
+      "range": 5.5,
+      "decay": 1.3,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.7,
+      "layer": "sommernacht"
     },
     "himmel-abend": {
       "type": "point",
@@ -186,6 +277,15 @@
       "position": [11.7, 2.3, 1.9],
       "color": "#ffcf9a",
       "intensity": 7,
+      "range": 14,
+      "decay": 0.8,
+      "figures": true
+    },
+    "saum-silber": {
+      "type": "point",
+      "position": [11.7, 2.3, 1.9],
+      "color": "#c4dcff",
+      "intensity": 6,
       "range": 14,
       "decay": 0.8,
       "figures": true

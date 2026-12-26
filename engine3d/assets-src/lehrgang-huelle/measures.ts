@@ -25,6 +25,8 @@ export const LINE = { z: WINDOW.z, from: 0.3, to: 11.7, w: 0.07, bed: 0.36, plat
 /** Mittagshöhe der Sonne in Grad, je Jahreszeit ein Zeichen im Boden */
 export const NOON = { herbst: 28, winter: 14, fruehling: 42 } as const;
 export type Season = keyof typeof NOON;
+/** Mond der Sommernacht in Grad: Höhe, und so weit rechts der Achse, dass sein Licht schräg vor Guttas Tür und die Treppe fällt */
+export const MOON = { up: 24, around: 9 } as const;
 /** Wohin der Schatten des Querholzes fällt */
 export const markOf = (season: Season): number => ROOM.w + WINDOW.sash - WINDOW.bar / Math.tan((NOON[season] * Math.PI) / 180);
 
