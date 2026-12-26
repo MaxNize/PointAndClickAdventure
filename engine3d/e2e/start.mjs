@@ -22,6 +22,12 @@ const CUTSCENES = path.resolve(ROOT, CONTENT_DIR, "cutscenes"), speaks = fs.exis
 /** So viele Sequenzen überstanden einen kurzen Klick. */
 let tapped = 0;
 
+/** Läuft in der Seite: Was liegt in der Bildmitte zuoberst, welche Fenster sind offen, wo steht die Figur? Sagt, warum ein Ziel fehlt. */
+const coverOf = () => {
+  const { room, player } = window.__spiel.state(), top = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+  return `Raum ${room}, Figur bei ${Math.round(player.x)}/${Math.round(player.y)}, zuoberst ${top?.tagName} ${top?.className}, offen: ${[...document.querySelectorAll("dialog[open]")].map((d) => d.className).join(", ") || "nichts"}`;
+};
+
 function hands(page) {
   const state = () => page.evaluate(() => window.__spiel.state());
   const pointOf = async (target) => {
@@ -32,11 +38,19 @@ function hands(page) {
       last = p;
       await page.waitForTimeout(60);
     }
-    throw new Error(`„${target}“ ist im Bild nirgends zu treffen`);
+    throw new Error(`„${target}“ ist im Bild nirgends zu treffen. ${await page.evaluate(coverOf)}`);
+  };
+  /** Ein Ziel kann kurz fehlen, etwa solange die Kamera nach einer Tür noch gleitet. Erst nach 1 s gilt es als außerhalb des Bildes. */
+  const outside = async (target) => {
+    for (let i = 0; i < 10; i++) {
+      if (await page.evaluate((t) => window.__spiel.screenOf(t), target)) return false;
+      await page.waitForTimeout(100);
+    }
+    return true;
   };
   /** Lange Räume zeigt die Folgekamera nur zum Teil: Liegt das Ziel außerhalb, geht Vita wie beim Spielen mit Klicks auf den Boden in seine Richtung. */
   const approach = async (target) => {
-    for (let i = 0; i < 6 && !(await page.evaluate((t) => window.__spiel.screenOf(t), target)); i++) {
+    for (let i = 0; i < 6 && await outside(target); i++) {
       const { def, x, flags, inventory } = await page.evaluate(() => {
         const { content, state: s } = window.__spiel.game.ctx.host.runtime;
         return { def: content.rooms.get(s.room).def, x: s.player.x, flags: [...s.flags], inventory: [...s.inventory] };
@@ -57,7 +71,8 @@ function hands(page) {
   const does = {
     async interact(s) { await click(s.target, "right"); await entry(`[data-entry="${VERBS[s.verb]}"]`); },
     exit: (s) => click(s.target),
-    async useItem(s) { await page.locator(`[data-inventory-item="${s.item}"]`).click({ button: "right" }); await entry('[data-entry="hold"]'); await click(s.target); },
+    // Erst hingehen, dann nehmen: Ein Klick auf den Boden legt den Gegenstand aus der Hand.
+    async useItem(s) { await approach(s.target); await page.locator(`[data-inventory-item="${s.item}"]`).click({ button: "right" }); await entry('[data-entry="hold"]'); await click(s.target); },
     async combine(s) { await page.locator(`[data-inventory-item="${s.a}"]`).click({ button: "right" }); await entry('[data-entry="combine"]'); await entry(`[data-item="${s.b}"]`); },
     async craft(s) {
       if (!(await book.count())) await page.locator("[data-testid=recipe-book-button]").click({ timeout: 5000 });
