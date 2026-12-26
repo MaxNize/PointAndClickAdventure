@@ -17,12 +17,13 @@ import { compileShot, lengthOf } from "./track.ts";
 import type { Part } from "./turns.ts";
 
 type Look = "exposure" | "letterbox";
-type Place = Pick<RoomPlan, "frame" | "world">;
+export type Place = Pick<RoomPlan, "frame" | "world">;
 type Seat = { claim: Claim; glide: Glide; place: Place; part: Part; /** Uhr des Kerns, bei der die Kamera begann (ms) */ zero: number; /** letzte gezeigte Einstellung der Szene */ shown: number; /** Die Szene schloss an die vorige an, deren Bild stand noch. */ joined?: boolean; /** Wert, bis die Szene eine eigene Kurve dafür hat */ before: Record<Look, () => number>;
   /** Bild darunter, einmal je Bild gerechnet: Bei n Rückfahrten übereinander wären es sonst 3^n. */ base?: Frame | undefined;
   /** Was am Pult hängt */ picture(): Shot; /** Das Bild hat geworfen. */ broken?: boolean };
 
-const toWorld = ({ frame }: Place, [x, y, z]: V3) => frame.toWorld([x / METERS_PER_UNIT, z / METERS_PER_UNIT], y);
+/** Punkt in Metern des Raums, in der Welt */
+export const toWorld = ({ frame }: Place, [x, y, z]: V3) => frame.toWorld([x / METERS_PER_UNIT, z / METERS_PER_UNIT], y);
 const toRoom = ({ frame, world }: Place, v: Vector3): V3 => { const [x, y] = frame.toPlan(v); return [x * METERS_PER_UNIT, v.y - world.frame.position[1], y * METERS_PER_UNIT]; };
 /** Bild der Welt als Ansicht in Metern des Raums */
 export function viewIn(place: Place, { position, target, fov, blur = 0, focus }: Shot): View {

@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "fenster-1-hell": {
+      "when": {
+        "not": {
+          "flag": "lehrsaal.laden-1"
+        }
+      },
+      "drives": [
+        {
+          "do": "light",
+          "light": "himmel-1",
+          "ms": 1500,
+          "offMs": 1500
+        },
+        {
+          "do": "light",
+          "light": "fleck-1",
+          "ms": 1500,
+          "offMs": 1500
+        }
+      ]
+    },
+    "fenster-2-hell": {
+      "when": {
+        "not": {
+          "flag": "lehrsaal.laden-2"
+        }
+      },
+      "drives": [
+        {
+          "do": "light",
+          "light": "himmel-2",
+          "ms": 1500,
+          "offMs": 1500
+        },
+        {
+          "do": "light",
+          "light": "fleck-2",
+          "ms": 1500,
+          "offMs": 1500
+        }
+      ]
+    },
+    "fenster-3-hell": {
+      "when": {
+        "not": {
+          "flag": "lehrsaal.laden-3"
+        }
+      },
+      "drives": [
+        {
+          "do": "light",
+          "light": "himmel-3",
+          "ms": 1500,
+          "offMs": 1500
+        },
+        {
+          "do": "light",
+          "light": "fleck-3",
+          "ms": 1500,
+          "offMs": 1500
+        },
+        {
+          "do": "light",
+          "light": "abendrot",
+          "ms": 1500,
+          "offMs": 1500
+        },
+        {
+          "do": "light",
+          "light": "saum-sonne",
+          "ms": 1500,
+          "offMs": 1500
+        },
+        {
+          "do": "light",
+          "light": "abendwand",
+          "ms": 1500,
+          "offMs": 1500
+        }
+      ]
+    },
+    "nacht": {
+      "when": {
+        "flag": "lehrsaal.laden-3"
+      },
+      "drives": [
+        {
+          "do": "light",
+          "light": "kessel-nacht",
+          "ms": 2400,
+          "offMs": 500
+        },
+        {
+          "do": "light",
+          "light": "nachtluft",
+          "ms": 2400,
+          "offMs": 500
+        },
+        {
+          "do": "light",
+          "light": "sterne-1",
+          "ms": 2400,
+          "offMs": 500
+        },
+        {
+          "do": "light",
+          "light": "sterne-2",
+          "ms": 2400,
+          "offMs": 500
+        },
+        {
+          "do": "light",
+          "light": "sterne-3",
+          "ms": 2400,
+          "offMs": 500
+        },
+        {
+          "do": "light",
+          "light": "leuchtstein",
+          "ms": 1800,
+          "offMs": 400
+        },
+        {
+          "do": "light",
+          "light": "leuchtstein-wand",
+          "ms": 1800,
+          "offMs": 400
+        }
+      ]
+    },
+    "glut-nacht": {
+      "when": {
+        "flag": "lehrsaal.laden-3"
+      },
+      "drives": [
+        {
+          "do": "light",
+          "light": "ofen-nacht",
+          "ms": 2400,
+          "offMs": 900
+        }
+      ]
+    }
+  }
+}

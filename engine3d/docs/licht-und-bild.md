@@ -1,6 +1,6 @@
 # Licht und Bild
 
-Wie das Licht der Räume entsteht, wie man es einregelt und wie man es prüft. Alle fünf Räume haben gebackenes Licht. Alle fünf sind eingeregelt. Ein Raum ohne eigene Werte bekommt die Lampen des Graukastens (`src/world/greyLight.ts`).
+Wie das Licht der Räume entsteht, wie man es einregelt und wie man es prüft. Alle fünf Räume haben gebackenes Licht. Alle fünf sind eingeregelt. Ein Raum ohne eigene Werte bekommt die Lampen des Graukastens (`src/world/greyLight.ts`). Der Lehrsaal aus Kapitel 1 steht in [licht-lehrsaal.md](licht-lehrsaal.md).
 
 ## Licht backen
 
