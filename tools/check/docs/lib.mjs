@@ -4,7 +4,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+// Der Anforderungskatalog: die Startseite und die Teildateien im Ordner daneben.
 export const CATALOG = "docs/voranalyse/03-anforderungen.md";
+export const CATALOG_DIR = "docs/voranalyse/anforderungen/";
+export const isCatalogFile = (f) => f === CATALOG || (f.startsWith(CATALOG_DIR) && f.endsWith(".md"));
 export const ID_PATTERN = "(?:FA-(?:E|G|DEV)|NF-[AVEW]|EP)-\\d{2}";
 const ROW = new RegExp(`^\\| (${ID_PATTERN}) \\|`);
 
@@ -35,6 +38,14 @@ export function catalogRows(text) {
   });
   return rows;
 }
+
+// Zeilen aller Katalogdateien aus `files` (Pfad → Text), nach Pfad sortiert, je Zeile mit `file`.
+export const catalogOf = (files) =>
+  Object.keys(files).filter(isCatalogFile).sort().flatMap((file) => catalogRows(files[file]).map((row) => ({ ...row, file })));
+
+// Der Text aller Katalogdateien hintereinander.
+export const readCatalog = (root) =>
+  trackedFiles(root).filter(isCatalogFile).sort().map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
 
 // Startet eine Prüfung, wenn die Datei direkt aufgerufen wird. Exit-Code 1 bei Funden.
 export function runIfMain(metaUrl, check) {

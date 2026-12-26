@@ -1,12 +1,12 @@
 # Issues aus Anforderungen anlegen
 
-Für Architektur, Creative und ihre Agenten. Der Anforderungskatalog ([`03-anforderungen.md`](../voranalyse/03-anforderungen.md)) ist maßgeblich. Das Issue verweist nur darauf.
+Für Architektur, Creative und ihre Agenten. Der Anforderungskatalog ([`03-anforderungen.md`](../voranalyse/03-anforderungen.md)) ist maßgeblich: die Startseite und die Teildateien unter [`anforderungen/`](../voranalyse/anforderungen/). Das Issue verweist nur darauf.
 
 ## Ablauf
 
 | Schritt | Wer | Ergebnis |
 |---|---|---|
-| 1 | Autor (Mensch oder Agent) | Anforderung steht im Katalog, nach den [Qualitätskriterien](../vorgaben-modul.md#qualitätskriterien) und mit neuer ID. Eigener PR, Review freiwillig ([Entwicklungsprozess](entwicklungsprozess.md#review-freiwillig)). |
+| 1 | Autor (Mensch oder Agent) | Anforderung steht in der Tabelle des passenden [Teils des Katalogs](../voranalyse/03-anforderungen.md#teile-des-katalogs), die Zahlen der Zusage auf der Startseite sind nachgezogen. Nach den [Qualitätskriterien](../vorgaben-modul.md#qualitätskriterien) und mit neuer ID. Eigener PR, Review freiwillig ([Entwicklungsprozess](entwicklungsprozess.md#review-freiwillig)). |
 | 2 | Autor | Nach dem Öffnen des Katalog-PRs, **vor dem Merge**: Vorschau an den PO, dann die Issues anlegen (siehe unten). EP-21 verlangt für jede Katalogzeile ein Issue, sonst ist der PR rot. Wird der PR verworfen, schließt der Autor die Issues wieder. |
 | 3 | PO | Prüft Wortlaut, Typ, Bereich und Abhängigkeiten. Setzt den Status auf **Bereit**. |
 | 4 | Team | Schätzt `Aufwand` und ordnet den **Sprint** zu, im Sprint Planning. |
