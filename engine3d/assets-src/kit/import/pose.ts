@@ -1,7 +1,7 @@
 // Haltung des Skeletts zu einem Augenblick eines Clips, und die Punkte eines Teils darin. Rechnet nur, kennt kein Bild.
 import { AnimationMixer, Euler, Matrix4, Quaternion } from "three";
-import { bend, type Pose } from "../kit/import/bend.ts";
-import type { Source, SourcePart } from "./source.ts";
+import { bend, type Pose } from "./bend.ts";
+import type { Source, SourcePart } from "./read.ts";
 
 export { bend, type Pose };
 

@@ -37,6 +37,21 @@ Vor dem Commit rechnest du das Licht ohne `--entwurf`, auch das des Nachbarraums
 - Alles landet im Hauptspiel. Ein anderes wählt `--spiel <spiel>`.
 - Gibt es die ID schon, bricht der Befehl ab und ändert nichts. Fehlercodes: [Gerüst](../vertrag/fehlercodes-betrieb.md#gerüst).
 
+## Figur ohne Modell
+
+Meldet die Prüfung `room3d.figure-missing`, steht die Figur schon im Raum, aber ihr Modell oder ihre Angaben fehlen. `npm run neu -- figur` hilft dann nicht, denn den Ordner im Inhalt gibt es schon. Leg von Hand an, was fehlt:
+
+1. `assets-src/<id>/index.ts` mit diesem Inhalt:
+
+   ```ts
+   import { placeholderFigure } from "../kit/import/placeholder.ts";
+
+   export default await placeholderFigure("<id>");
+   ```
+
+2. `<spiel>/world3d/figuren/<id>.json` als Kopie von `world3d/figuren/unbekannte-person.json`, darin `id` ändern.
+3. `npm run assets -- <id>`, danach `npm run check -- room3d`.
+
 ## Vom Platzhalter zum Echten
 
 - **Hülle:** Ersetz den Inhalt von `assets-src/<raum>-huelle/index.ts`, siehe [Hülle](10-raum-bauen.md#7-hülle).

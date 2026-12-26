@@ -4,7 +4,7 @@
 // allen passt.
 import { MeshoptSimplifier } from "three/addons/libs/meshopt_simplifier.module.js";
 import { bend, type Pose } from "./pose.ts";
-import type { SourcePart } from "./source.ts";
+import type { SourcePart } from "./read.ts";
 
 export type Goal = {
   /** Größter erlaubter Fehler in Metern. Bis dahin wird vereinfacht. */ error: number;
@@ -47,20 +47,28 @@ function traitsOf(part: SourcePart, { normal = 0.002, color = 0.08, tint }: Goal
   return { data, width, weights: [...three(normal / extent), ...three(color / extent), ...(tint ? three(tint.cost / extent) : []), ...others.flatMap(() => three(share))] };
 }
 
+/** Größte Ausdehnung über alle drei Achsen */
+function extentOf(place: Float32Array): number {
+  return [0, 1, 2].reduce((most, k) => { let lo = Infinity, hi = -Infinity; for (let i = k; i < place.length; i += 3) { lo = Math.min(lo, place[i]); hi = Math.max(hi, place[i]); } return Math.max(most, hi - lo); }, 0);
+}
+
+/** Dreiecke ohne die entarteten der Quelle (an Polen) und ohne die nie sichtbaren */
+function seenOf({ index, position }: SourcePart, hidden: Goal["hidden"]): Uint32Array {
+  const seen: number[] = [], same = (a: number, b: number) => [0, 1, 2].every((k) => position[a * 3 + k] === position[b * 3 + k]);
+  for (let t = 0; t < index.length / 3; t++) {
+    const [a, b, c] = index.subarray(t * 3, t * 3 + 3);
+    if (!same(a, b) && !same(b, c) && !same(a, c) && !hidden?.(t)) seen.push(a, b, c);
+  }
+  return Uint32Array.from(seen);
+}
+
 export async function reduce(part: SourcePart, goal: Goal, /** Die erste ist der Stand, danach bis zu acht weitere */ poses: readonly Pose[] = []): Promise<Reduced> {
   await MeshoptSimplifier.ready;
   const [stand, ...others] = poses, place = stand ? Float32Array.from(bend(part, stand)) : part.position, count = place.length / 3;
-  const extent = [0, 1, 2].reduce((most, k) => { let lo = Infinity, hi = -Infinity; for (let i = k; i < place.length; i += 3) { lo = Math.min(lo, place[i]); hi = Math.max(hi, place[i]); } return Math.max(most, hi - lo); }, 0);
-  const { data, width, weights } = traitsOf(part, goal, others, extent);
+  const { data, width, weights } = traitsOf(part, goal, others, extentOf(place));
   const lock = Uint8Array.from({ length: count }, (_, i) => (goal.lock?.(i) ? 1 : 0));
   if (goal.loose) for (const i of hardEdges(part)) lock[i] |= PROTECT;
-  // Entartete Dreiecke der Quelle (an Polen) und nie Sichtbares fliegen vorher heraus
-  const seen: number[] = [], same = (a: number, b: number) => [0, 1, 2].every((k) => part.position[a * 3 + k] === part.position[b * 3 + k]);
-  for (let t = 0; t < part.index.length / 3; t++) {
-    const [a, b, c] = part.index.subarray(t * 3, t * 3 + 3);
-    if (!same(a, b) && !same(b, c) && !same(a, c) && !goal.hidden?.(t)) seen.push(a, b, c);
-  }
-  const from = Uint32Array.from(seen), [index, error] = MeshoptSimplifier.simplifyWithAttributes(from, place, 3, data, width, weights, lock, Math.min(from.length, Math.floor(goal.triangles ?? 0) * 3), goal.error, goal.loose ? ["ErrorAbsolute", "Permissive"] : ["ErrorAbsolute"]);
+  const from = seenOf(part, goal.hidden), [index, error] = MeshoptSimplifier.simplifyWithAttributes(from, place, 3, data, width, weights, lock, Math.min(from.length, Math.floor(goal.triangles ?? 0) * 3), goal.error, goal.loose ? ["ErrorAbsolute", "Permissive"] : ["ErrorAbsolute"]);
   return { index: Uint32Array.from(index), error };
 }
 

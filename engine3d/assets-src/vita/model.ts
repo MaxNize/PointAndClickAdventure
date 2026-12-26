@@ -5,8 +5,8 @@ import type { BufferGeometry } from "three";
 import { assemble } from "../kit/import/assemble.ts";
 import { occlusion } from "../kit/import/occlusion.ts";
 import { NETS, SMALL, UNSHADED, type Limit, type Net } from "./parts.ts";
-import { distinct, moments, poser, type Moment } from "./pose.ts";
-import { MAX_POSES, pieceSizes, reduce } from "./reduce.ts";
+import { distinct, moments, poser, type Moment } from "../kit/import/pose.ts";
+import { MAX_POSES, pieceSizes, reduce } from "../kit/import/reduce.ts";
 import { SOURCE_SHA256, type Source, type SourceName, type SourcePart } from "./source.ts";
 
 /** So steht sie die meiste Zeit. Von hier aus wird vereinfacht. */

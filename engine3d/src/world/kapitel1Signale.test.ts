@@ -27,6 +27,12 @@ function begun(...more: string[]): WorldState {
   return { flags: new Set([...runtime.state.flags, ...more]), inventory: runtime.state.inventory };
 }
 
+/** Wie `begun`, aber zu einer anderen Zeit */
+function timeOnly(time: string): WorldState {
+  const { flags, inventory } = begun(time);
+  return { flags: new Set([...flags].filter((f) => f === time || !f.startsWith("zeit."))), inventory };
+}
+
 /** Dauerklänge und Klänge im Takt, die laufen, dazu Bildstimmungen über 0, gleich nach dem Betreten */
 function running(id: string, state: WorldState): { klang: string[]; stimmung: string[] } {
   const world = worlds.get(id)!, { def } = content.rooms.get(id)!, drives = createRoomDrives(world, def), room = { id, def, world, drives } as unknown as StageRoom;
@@ -51,13 +57,13 @@ const DAY: Running = {
   pruefungssaal: { klang: ["fenster-saal-wind", "laborregal-links-ruhig", "pendel-her", "pendel-hin", "raumton"], stimmung: ["glimmen"] },
   zimmer: { klang: ["fenster-rund-wind", "haus", "raumton"], stimmung: [] },
   // Räume des Kapitels
-  lehrgang: { klang: [], stimmung: [] },
+  lehrgang: { klang: ["akademie", "fenster-wind", "gutta-pfeift", "raumton", "saal-wartet", "zettel"], stimmung: [] },
   // Das Planetenwerk ist so laut, wie es sich dreht. Vor dem Unterricht steht es still.
-  lehrsaal: { klang: ["kessel", "ofen", "planetenwerk"], stimmung: [] },
+  lehrsaal: { klang: ["kessel", "kessel-blubb", "ofen", "planetenwerk"], stimmung: [] },
   professorenzimmer: { klang: [], stimmung: [] },
-  bibliothek: { klang: [], stimmung: [] },
+  bibliothek: { klang: ["fabula-blaettert", "holz-arbeitet", "raumton"], stimmung: [] },
   // Ohne Leuchtstein in der Hand ist es dunkel.
-  magazin: { klang: [], stimmung: ["stein-aus"] },
+  magazin: { klang: ["raumton-dunkel", "regale-arbeiten"], stimmung: ["stein-aus"] },
 };
 /** Setzt das Kapitel später `tag.abend`, die Lampe brennt */
 const EVENING: Running = {
@@ -67,6 +73,11 @@ const EVENING: Running = {
 
 for (const [when, rooms, flags] of [["am Tag nach dem Beginn", DAY, []], ["am Abend", EVENING, ["tag.abend"]]] as const) for (const [id, expected] of Object.entries(rooms))
   test(`FA-E-52: ${id} in Kapitel 1, ${when}: genau diese Klänge und Stimmungen laufen`, () => assert.deepEqual(running(id, begun(...flags)), expected));
+
+test("FA-E-52: In Woche 20 klingt der Lehrgang nach Winterabend und Wintermorgen, nicht nach Herbst", () => {
+  assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20")), { klang: ["fenster-abendwind", "haus-knackt", "raumton", "tuerstock-knackt"], stimmung: ["gang-abend"] });
+  assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20-morgen")), running("lehrgang", timeOnly("zeit.s1w19")));
+});
 
 test("FA-E-52: Jeder Raum des Prologs steht in der Liste, außer denen ohne Weg", () => {
   assert.deepEqual([...worlds.keys()].filter((id) => !own.has(id) && !CLOSED.includes(id) && !(id in DAY)), []);

@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "klang-draussen": { "rpm": 1.4, "upSec": 0, "downSec": 0 },
+    "klang-haus": { "rpm": 0.9, "upSec": 0, "downSec": 0 }
+  },
+  "signals": {
+    "klang-raum": {
+      "when": {
+        "not": {
+          "any": [
+            { "all": [{ "flag": "plus.vorgestellt" }, { "not": { "flag": "k1.r09.geloest" } }] },
+            { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20-morgen" }
+          ]
+        }
+      },
+      "drives": [{ "do": "sound", "sound": "raumton" }]
+    },
+    "klang-raum-leise": {
+      "when": {
+        "any": [
+          { "all": [{ "flag": "plus.vorgestellt" }, { "not": { "flag": "k1.r09.geloest" } }] },
+          { "flag": "zeit.s1w19" },
+          { "flag": "zeit.s1w20-morgen" }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "raumton-leise" }]
+    },
+    "klang-herbst": {
+      "when": {
+        "not": {
+          "any": [
+            { "all": [{ "flag": "plus.vorgestellt" }, { "not": { "flag": "k1.r09.geloest" } }] },
+            { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
+            { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20" },
+            { "flag": "zeit.s1w20-morgen" },
+            { "flag": "zeit.s2w1" },
+            { "flag": "zeit.s2w14" },
+            { "flag": "k1.r03.still" }
+          ]
+        }
+      },
+      "drives": [{ "do": "sound", "sound": "fenster-wind" }]
+    },
+    "klang-enge": {
+      "when": { "all": [{ "flag": "plus.vorgestellt" }, { "not": { "flag": "k1.r09.geloest" } }] },
+      "drives": [{ "do": "sound", "sound": "fenster-wind-fern" }]
+    },
+    "klang-abend": {
+      "when": {
+        "any": [{ "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] }, { "flag": "zeit.s1w20" }]
+      },
+      "drives": [
+        { "do": "sound", "sound": "fenster-abendwind" },
+        { "do": "sound", "sound": "haus-knackt" },
+        { "do": "sound", "sound": "tuerstock-knackt" }
+      ]
+    },
+    "klang-winter": {
+      "when": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20-morgen" }] },
+      "drives": [{ "do": "sound", "sound": "fenster-schnee" }, { "do": "sound", "sound": "schnee-rutscht" }]
+    },
+    "klang-fruehling": {
+      "when": { "flag": "zeit.s2w1" },
+      "drives": [{ "do": "sound", "sound": "fenster-traufe" }, { "do": "sound", "sound": "meise" }]
+    },
+    "klang-sommernacht": {
+      "when": { "flag": "zeit.s2w14" },
+      "drives": [{ "do": "sound", "sound": "fenster-nacht" }, { "do": "sound", "sound": "haus-knackt" }]
+    },
+    "klang-laub": {
+      "when": {
+        "all": [
+          { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] },
+          { "not": { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "blatt-klopft" }]
+    },
+    "klang-tag": {
+      "when": {
+        "not": {
+          "any": [
+            { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] },
+            {
+              "all": [
+                { "flag": "zeit.s1w2" },
+                { "any": [{ "not": { "flag": "k1.r02.vorbei" } }, { "flag": "k1.r03.vorbei" }] }
+              ]
+            },
+            { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20" },
+            { "flag": "zeit.s1w20-morgen" },
+            { "flag": "zeit.s2w14" }
+          ]
+        }
+      },
+      "drives": [{ "do": "sound", "sound": "akademie" }, { "do": "sound", "sound": "zettel" }]
+    },
+    "klang-saal-wartet": {
+      "when": {
+        "any": [
+          { "all": [{ "flag": "zeit.s1w1" }, { "not": { "flag": "vorlesung.professor-da" } }] },
+          { "all": [{ "flag": "zeit.s1w1-techniken" }, { "flag": "k1.r01.geloest" }] },
+          { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r02.vorbei" }, { "not": { "flag": "k1.r03.begonnen" } }] }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "saal-wartet" }]
+    },
+    "klang-vorlesung": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s1w4" },
+          { "not": { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "vorlesung" }]
+    },
+    "klang-gutta": {
+      "when": {
+        "not": {
+          "any": [
+            { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] },
+            { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
+            { "flag": "zeit.s1w19" },
+            { "flag": "zeit.s1w20" },
+            { "flag": "zeit.s1w20-morgen" },
+            { "flag": "zeit.s2w14" },
+            {
+              "all": [
+                { "flag": "zeit.s1w1" },
+                { "flag": "vorlesung.vorbei" },
+                { "not": { "flag": "gebet.gesprochen" } }
+              ]
+            }
+          ]
+        }
+      },
+      "drives": [{ "do": "sound", "sound": "gutta-pfeift" }]
+    },
+    "klang-guttas-tuer-auf": {
+      "when": { "flag": "gutta.tuer-offen" },
+      "drives": [{ "do": "sound", "sound": "guttas-tuer-auf" }, { "do": "sound", "sound": "guttas-lampe" }]
+    },
+    "klang-guttas-tuer-zu": {
+      "when": { "not": { "flag": "gutta.tuer-offen" } },
+      "drives": [{ "do": "sound", "sound": "guttas-tuer-zu" }]
+    },
+    "klang-vitrine": {
+      "when": {
+        "all": [
+          { "flag": "k1.r03.vorbei" },
+          { "not": { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "vitrine-stein" }]
+    }
+  },
+  "sounds": {
+    "hall": { "sound": "hall-gang", "gain": 0.38 },
+    "raumton": { "sound": "raumton-gang", "gain": 0.5 },
+    "raumton-leise": { "sound": "raumton-gang", "gain": 0.18 },
+    "akademie": { "sound": "akademie-fern", "gain": 0.3 },
+    "fenster-wind": { "sound": "fenster-herbst", "node": "hotspot:hotspot-fenster", "gain": 0.8 },
+    "fenster-wind-fern": { "sound": "fenster-herbst", "node": "hotspot:hotspot-fenster", "gain": 0.15 },
+    "fenster-abendwind": { "sound": "fenster-abend", "node": "hotspot:hotspot-fenster", "gain": 0.9 },
+    "fenster-schnee": { "sound": "fenster-schnee", "node": "hotspot:hotspot-fenster", "gain": 0.6 },
+    "fenster-traufe": { "sound": "fenster-tauwetter", "node": "hotspot:hotspot-fenster", "gain": 1 },
+    "fenster-nacht": { "sound": "nacht-am-fenster", "node": "hotspot:hotspot-fenster", "gain": 0.45 },
+    "blatt-klopft": {
+      "sound": "blatt-klopft",
+      "node": "hotspot:hotspot-fenster",
+      "gain": 0.8,
+      "phase": "klang-draussen",
+      "at": [0.37, 0.88]
+    },
+    "schnee-rutscht": {
+      "sound": "schnee-rutscht",
+      "node": "hotspot:hotspot-fenster",
+      "gain": 0.8,
+      "phase": "klang-draussen",
+      "at": [0.46]
+    },
+    "meise": {
+      "sound": "meise-fern",
+      "node": "hotspot:hotspot-fenster",
+      "gain": 0.4,
+      "phase": "klang-draussen",
+      "at": [0.18, 0.31, 0.74]
+    },
+    "saal-wartet": { "sound": "saal-wartet", "node": "hotspot:hotspot-tuer-lehrsaal", "gain": 0.8 },
+    "vorlesung": { "sound": "vorlesung-dumpf", "node": "hotspot:hotspot-tuer-lehrsaal", "gain": 1 },
+    "gutta-pfeift": {
+      "sound": "gutta-pfeift",
+      "node": "hotspot:hotspot-guttas-tuer",
+      "gain": 0.5,
+      "phase": "klang-haus",
+      "at": [0.24]
+    },
+    "haus-knackt": {
+      "sound": "balken-setzt-sich",
+      "node": "hotspot:hotspot-bank",
+      "gain": 0.7,
+      "phase": "klang-haus",
+      "at": [0.17, 0.66]
+    },
+    "tuerstock-knackt": {
+      "sound": "balken-setzt-sich",
+      "node": "hotspot:hotspot-tuer-bibliothek",
+      "gain": 0.5,
+      "phase": "klang-haus",
+      "at": [0.43]
+    },
+    "tuer-auf-lehrsaal": { "sound": "tuer-auf", "node": "hotspot:hotspot-tuer-lehrsaal", "gain": 0.6 },
+    "tuer-zu-lehrsaal": { "sound": "tuer-zu", "node": "hotspot:hotspot-tuer-lehrsaal", "gain": 0.5 },
+    "tuer-auf-professorenzimmer": {
+      "sound": "tuer-auf",
+      "node": "hotspot:hotspot-tuer-professorenzimmer",
+      "gain": 0.55
+    },
+    "tuer-zu-professorenzimmer": { "sound": "tuer-zu", "node": "hotspot:hotspot-tuer-professorenzimmer", "gain": 0.45 },
+    "tuer-auf-bibliothek": { "sound": "tuer-auf", "node": "hotspot:hotspot-tuer-bibliothek", "gain": 0.4 },
+    "tuer-zu-bibliothek": { "sound": "tuer-zu", "node": "hotspot:hotspot-tuer-bibliothek", "gain": 0.35 },
+    "hotspot-guttas-tuer-open": { "sound": "klinke-gesperrt", "gain": 0.6 },
+    "guttas-tuer-auf": { "sound": "zimmertuer-auf", "node": "hotspot:hotspot-guttas-tuer", "gain": 0.45 },
+    "guttas-tuer-zu": { "sound": "zimmertuer-zu", "node": "hotspot:hotspot-guttas-tuer", "gain": 0.4 },
+    "guttas-lampe": { "sound": "lampe-brennt", "node": "hotspot:hotspot-guttas-tuer", "gain": 0.8 },
+    "vitrine-stein": { "sound": "leuchtstein-grund", "node": "hotspot:hotspot-vitrine", "gain": 0.1 },
+    "zettel": {
+      "sound": "aushang-raschelt",
+      "node": "hotspot:hotspot-aushang",
+      "gain": 0.6,
+      "phase": "klang-draussen",
+      "at": [0.12, 0.57]
+    },
+    "boden": { "sound": "boden-stein", "gain": 0.45 }
+  }
+}

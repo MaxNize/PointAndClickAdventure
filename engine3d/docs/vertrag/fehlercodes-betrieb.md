@@ -87,7 +87,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 
 ## Bilder einer Figur
 
-`npm run figurenvorschau`, jede Meldung nennt den nächsten Schritt. `npm run figurenbilder` nutzt davon nur `shots.look-unknown`.
+`npm run figurenvorschau`, jede Meldung nennt den nächsten Schritt. `npm run figurenbilder` nutzt davon nur `shots.view-unknown` und `shots.look-unknown`.
 
 | Code | Bedeutung |
 |---|---|
