@@ -67,6 +67,7 @@
             "type": "if",
             "cond": { "flag": "tag.abend" },
             "then": [
+              { "type": "if", "cond": { "all": [ { "flag": "splitter.aufnahmepruefung" }, { "not": { "hasItem": "splitter" } }, { "not": { "flag": "prolog.ende" } } ] }, "then": [ { "type": "addItem", "item": "splitter" } ] },
               { "type": "startDialog", "dialog": "regina-abend" },
               { "type": "startDialog", "dialog": "regina-abend-ende" },
               { "type": "startCutscene", "cutscene": "prolog-ende" }
@@ -109,6 +110,11 @@
   ],
   "parts": { "tag": { "visibleIf": { "not": { "flag": "tag.abend" } } }, "abend": { "visibleIf": { "flag": "tag.abend" } } },
   "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [ { "flag": "splitter.aufnahmepruefung" }, { "not": { "hasItem": "splitter" } }, { "not": { "flag": "prolog.ende" } } ] },
+      "then": [ { "type": "addItem", "item": "splitter" } ]
+    },
     {
       "type": "if",
       "cond": { "not": { "flag": "zimmer.betreten" } },

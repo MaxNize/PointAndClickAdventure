@@ -7,6 +7,8 @@ import type { WorldContext } from "../world/context.ts";
 const ENTRY = `<span class="inventory__icon"><canvas class="item-3d" width="96" height="96"></canvas></span><span class="inventory__name">M</span>`;
 const PARTS = `
 <ul class="inventory"><li class="inventory__entry">${ENTRY}<span class="inventory__count">2</span></li><li class="inventory__entry" data-focus>${ENTRY}</li></ul>
+<ul class="inventory inventory--splitter" data-move="in"><li class="inventory__entry"><span class="shard-case"><span class="shard-flare"></span><span class="shard"><span class="inventory__icon"><canvas class="item-3d" width="96" height="96"></canvas></span></span></span><span class="inventory__count">2</span></li></ul>
+<ol class="dialog-choices"><li><button type="button">M</button></li><li><button type="button" data-locked="true">M</button></li></ol>
 <div class="context-menu" style="left:40%;top:10%"><div class="context-menu-title">M</div><button type="button" style="--glyph:var(--icon-look)">M</button></div>
 <div class="toolbar"><div class="sound-panel"><label><span>M</span><input type="range" style="--fill:0.5"></label><label><span>M <kbd>M</kbd></span><input type="checkbox" role="switch" checked></label></div></div>
 <div class="item-view"><div class="item-view__sign"><h2>M</h2><p>M</p><small>M</small><button type="button" class="brass-button">M</button></div></div>`;
