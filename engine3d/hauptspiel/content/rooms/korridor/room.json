@@ -80,8 +80,7 @@
             "else": [
               { "type": "startDialog", "dialog": "gutta-rezeptbuch" },
               { "type": "setFlag", "flag": "rezeptbuch.erhalten" },
-              { "type": "startCutscene", "cutscene": "buch-nehmen" },
-              { "type": "startDialog", "dialog": "gutta-rezepte" }
+              { "type": "startCutscene", "cutscene": "buch-nehmen" }
             ]
           }
         ]

@@ -16,14 +16,18 @@ test("FA-E-33: Ohne gebaute Flasche stehen Ersatzkästen mit demselben Klickkör
   }
 });
 
-test("FA-E-33: Wer sich ein Fläschchen nimmt, bewegt es und lässt den Inhalt schwappen", () => {
-  const { liquids, signals: pours } = read("effekte"), { motions, signals } = read("pruefungstisch");
+test("FA-G-01: Die Flaschen stehen leer da. Mit dem Gegenstand rücken sie, füllen sich und leuchten", () => {
+  const { liquids, signals: pours } = read("effekte"), { motions, signals } = read("pruefungstisch"), { signals: glows } = read("szenen");
   for (const id of Object.keys(CLICK)) {
-    const taken = { hasItem: id }, pour = pours[`${id}-schwappt`], push = signals[`${id}-genommen`];
+    const taken = { hasItem: id }, pour = pours[`${id}-fuellt`], push = signals[`${id}-genommen`];
     assert.deepEqual([pour.when, push.when], [taken, taken]);
     assert.equal(motions[push.drives[0].motion].node, `pivot:${id}-glas`);
     assert.equal(liquids[id].node, `pivot:${id}-trank`);
-    assert.ok(pour.drives[0].fill < liquids[id].fill, `${id} wird nicht weniger`);
+    assert.equal(liquids[id].fill, 0, `${id} ist nicht leer`);
+    assert.ok(pour.drives[0].fill > 0.3, `${id} wird nicht voll`);
+    // Ohne den Gegenstand leuchtet nichts, auch nicht über den Antrieb des Splitters
+    const drives = Object.values(glows as Record<string, { drives: { node?: string; off: number }[] }>).flatMap((s) => s.drives).filter((d) => d.node === `pivot:${id}-trank`);
+    assert.deepEqual([drives.length, drives.every((d) => d.off === 0), glows[`${id}-leuchtet`].when.all[0]], [2, true, taken], id);
   }
 });
 

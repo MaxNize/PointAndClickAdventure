@@ -20,6 +20,8 @@ export type Liquid = {
 
 /** „Bewegung verringern“: schwappt halb so weit. Umschalten blendet in dieser Zeit (s). */
 const CALM = 0.5, CALM_SEC = 0.4;
+/** Weg nach unten für ein leeres Gefäß (m), mehr als jedes hoch ist */
+const EMPTY = 10;
 const UP = new Vector3(0, 1, 0), LEVEL = new Quaternion(), fullName = (o: Object3D) => (o.userData.name as string | undefined) ?? o.name;
 
 function find(root: Object3D, name: string): Object3D {
@@ -84,7 +86,8 @@ export function createLiquid(root: Object3D, def: LiquidDef, { calm = () => fals
       // Die Ebene dreht sich um die Mitte der Oberfläche. In einem aufrechten Gefäß bleibt die Menge dabei gleich.
       middle.y = box.min.y + (box.max.y - box.min.y) * fill;
       up.copy(UP).applyQuaternion(lean).applyQuaternion(mesh.getWorldQuaternion(turn).invert());
-      state.level.set(up.x, up.y, up.z, up.dot(middle)); state.open.set(middle.x, middle.z, wide(middle.y), widening(wide, middle.y));
+      // Leer: Die Ebene liegt weit unter dem Boden, sonst flimmerte er. Gezeichnet wird das Netz weiter, sein Programm ist dann übersetzt.
+      state.level.set(up.x, up.y, up.z, up.dot(middle) - (fill > 0 ? 0 : EMPTY)); state.open.set(middle.x, middle.z, wide(middle.y), widening(wide, middle.y));
     };
   }
   return {

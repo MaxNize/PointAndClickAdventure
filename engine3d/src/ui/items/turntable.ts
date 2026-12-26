@@ -1,5 +1,6 @@
 // Rechnung zum Drehteller: Winkel über die Zeit, Größe eines Gegenstands im Fach, Drehen mit Maus und Tasten.
 import { Box3, MathUtils, Vector3, type Mesh, type Object3D } from "three";
+import { fullName } from "../../world/assets.ts";
 
 /** Eine Umdrehung in Sekunden */
 export const TURN_SEC = 11;
@@ -10,6 +11,11 @@ export const TILT = 0.24;
 export function turnAngle(t: number, start = 0): number {
   const a = (t / TURN_SEC) * 2 * Math.PI + start;
   return a - 0.34 * Math.sin(2 * a);
+}
+
+/** Was nur im Raum gilt und nicht in die Tasche kommt: der Ständer unter dem Gegenstand und sein Klickkörper */
+export function hideRoomParts(root: Object3D): void {
+  root.traverse((o) => { const name = fullName(o); if (name === "part:halter" || name.startsWith("hotspot:")) o.visible = false; });
 }
 
 export type Fit = { center: Vector3; /** größter Abstand zur senkrechten Achse */ radius: number; halfHeight: number };
