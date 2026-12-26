@@ -1,92 +1,19 @@
 {
   "schemaVersion": 1,
   "liquids": {
-    "kessel": {
-      "node": "pivot:kesselinhalt",
-      "shape": "schnitt",
-      "fill": 0.955,
-      "second": "leuchten-eis",
-      "slosh": {
-        "hz": 0.7,
-        "damping": 0.2,
-        "max": 4
-      }
-    },
-    "klaerwasser": {
-      "node": "pivot:klaerwasser-trank",
-      "shape": "schnitt",
-      "fill": 0.5,
-      "slosh": {
-        "hz": 1.7,
-        "damping": 0.09,
-        "max": 17
-      }
-    },
-    "bindeleim": {
-      "node": "pivot:bindeleim-trank",
-      "shape": "schnitt",
-      "fill": 0.46,
-      "slosh": {
-        "hz": 1.1,
-        "damping": 0.38,
-        "max": 9
-      }
-    }
+    "kessel": { "node": "pivot:kesselinhalt", "shape": "schnitt", "fill": 0.955, "second": "leuchten-eis", "slosh": { "hz": 0.7, "damping": 0.2, "max": 4 } },
+    "klaerwasser": { "node": "pivot:klaerwasser-trank", "shape": "schnitt", "fill": 0.5, "slosh": { "hz": 1.7, "damping": 0.09, "max": 17 } },
+    "bindeleim": { "node": "pivot:bindeleim-trank", "shape": "schnitt", "fill": 0.46, "slosh": { "hz": 1.1, "damping": 0.38, "max": 9 } }
   },
   "signals": {
     "daemmer-1": {
-      "when": {
-        "all": [
-          {
-            "flag": "lehrsaal.laden-1"
-          },
-          {
-            "not": {
-              "flag": "lehrsaal.laden-2"
-            }
-          }
-        ]
-      },
-      "drives": [
-        {
-          "do": "mood",
-          "mood": "daemmer-1",
-          "ms": 800
-        }
-      ]
+      "when": { "all": [ { "flag": "lehrsaal.laden-1" }, { "not": { "flag": "lehrsaal.laden-2" } } ] },
+      "drives": [ { "do": "mood", "mood": "daemmer-1", "ms": 800 } ]
     },
     "daemmer-2": {
-      "when": {
-        "all": [
-          {
-            "flag": "lehrsaal.laden-2"
-          },
-          {
-            "not": {
-              "flag": "lehrsaal.laden-3"
-            }
-          }
-        ]
-      },
-      "drives": [
-        {
-          "do": "mood",
-          "mood": "daemmer-2",
-          "ms": 800
-        }
-      ]
+      "when": { "all": [ { "flag": "lehrsaal.laden-2" }, { "not": { "flag": "lehrsaal.laden-3" } } ] },
+      "drives": [ { "do": "mood", "mood": "daemmer-2", "ms": 800 } ]
     },
-    "dunkel": {
-      "when": {
-        "flag": "lehrsaal.laden-3"
-      },
-      "drives": [
-        {
-          "do": "mood",
-          "mood": "dunkel",
-          "ms": 1200
-        }
-      ]
-    }
+    "dunkel": { "when": { "flag": "lehrsaal.laden-3" }, "drives": [ { "do": "mood", "mood": "dunkel", "ms": 1200 } ] }
   }
 }

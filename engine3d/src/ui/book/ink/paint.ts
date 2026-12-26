@@ -1,6 +1,7 @@
 // Malt die Striche einer Seite auf zwei Leinwände: die Tinte mit ihrer Farbe und, gröber, wann jede Stelle geschrieben wird. Der
 // Schatten der Seite (pageMaterial.ts) vergleicht beides mit einem Regler, so erscheint sie Strich für Strich ohne neues Malen.
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, SRGBColorSpace, type Texture } from "three/webgpu";
+import { boundsOf, levelTime } from "./liquid.ts";
 import type { LineMark, Mark, P, WordMark } from "./marks.ts";
 
 /** Bildpunkte je Maß der Doppelseite: 2 reicht bis 1440p für mehr als einen Texel je Bildpunkt. */
@@ -27,6 +28,7 @@ function word(pen: Pen, { text, font, size, x, y, turn, about }: WordMark, paint
   return [text, x, y];
 }
 function colour(pen: Pen, m: Mark) {
+  if (!m.color) return;
   pen.fillStyle = pen.strokeStyle = m.color;
   if (m.kind === "word") { word(pen, m, () => pen.fillText(m.text, m.x, m.y)); return; }
   trace(pen, m.points);
@@ -53,10 +55,28 @@ function letters(pen: Pen, m: WordMark) {
     }
   });
 }
-function time(pen: Pen, m: Mark) {
+/** Zeiten der steigenden Flüssigkeit als Muster, für Fläche und Linien dasselbe */
+function rising(marks: readonly Mark[]): CanvasPattern | undefined {
+  const wet = marks.filter((m) => m.rise && m.kind !== "word"), first = wet[0];
+  if (!first) return;
+  const { x, y, w, h } = boundsOf(wet.flatMap((m) => (m.kind === "word" ? [] : m.points))), c = document.createElement("canvas"), pen = c.getContext("2d")!;
+  c.width = w; c.height = h;
+  const image = pen.createImageData(w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = Math.round(255 * (first.from + (first.to - first.from) * levelTime(1 - j / (h - 1), i))); image.data.set([v, v, v, 255], (j * w + i) * 4); }
+  pen.putImageData(image, 0, 0);
+  const pattern = pen.createPattern(c, "no-repeat")!;
+  pattern.setTransform(new DOMMatrix().translate(x, y));
+  return pattern;
+}
+function time(pen: Pen, m: Mark, level: CanvasPattern | undefined) {
+  if (m.rise && level && m.kind !== "word") {
+    pen.fillStyle = pen.strokeStyle = level; pen.lineWidth = m.kind === "line" ? m.width + 3 : 4;
+    trace(pen, m.points); if (m.kind === "fill") pen.fill(); pen.stroke();
+    return;
+  }
   if (m.kind === "word") return letters(pen, m);
   if (m.kind === "line") return along(pen, m);
-  const ys = m.points.map((p) => p[1]), wash = pen.createLinearGradient(0, Math.max(...ys), 0, Math.min(...ys));
+  const { x, y, w, h } = boundsOf(m.points), wash = m.across ? pen.createLinearGradient(x, y, x + w, y + h * 0.3) : pen.createLinearGradient(0, y + h, 0, y);
   wash.addColorStop(0, grey(m.from)); wash.addColorStop(1, grey(m.to));
   pen.fillStyle = pen.strokeStyle = wash; pen.lineWidth = 4 + (m.edge ?? 0);
   trace(pen, m.points); pen.fill(); pen.stroke();
@@ -69,7 +89,8 @@ function textureOf(c: HTMLCanvasElement, colorSpace: typeof SRGBColorSpace | typ
 export type PageInk = { ink: Texture; clock: Texture };
 export function paintPage(marks: readonly Mark[], sheet: Sheet): PageInk {
   const [picture, pen] = canvas(sheet, SHARP), [clock, timer] = canvas(sheet, CLOCK);
-  for (const m of marks) { colour(pen, m); if (m.to > 0) time(timer, m); }
+  const level = rising(marks);
+  for (const m of marks) { colour(pen, m); if (m.to > 0) time(timer, m, level); }
   return { ink: textureOf(picture, SRGBColorSpace, true), clock: textureOf(clock, NoColorSpace, false) };
 }
 

@@ -132,6 +132,8 @@ kit.pivot("rad-klein", [pair.at[0], 1 + pair.at[1], 0],
 
 **Tischlerarbeit:** `kit/joinery.ts` baut Möbel aus einem Grundriss (`Plan`, wahlweise mit schrägen Ecken): `moulding` zieht ein Profil auf Gehrung ringsum, die Faser läuft je Seite mit, `panel` ist eine gestemmte Füllung, `plank` ein Rahmenholz mit 18 Dreiecken, dazu `spindle`, `fluted` und die Holztönung `walnut`. `kit/showcase.ts` setzt daraus die drei Vitrinen zusammen, Bauart über `style`, Beschläge und Samtpolster (`cushion`, `sunburst`) in `kit/showcaseParts.ts`. Samt, den man flach sieht, vorher mit `shade` abdunkeln, sonst wird er rosa. Was im Kasten leuchtet, liegt unter dem Deckelrand: Durch den Deckel sieht die Standardkamera fast nichts.
 
+**Hörsaal:** Bänke, Kreide und Handschrift stehen in [hoersaal-moebel.md](hoersaal-moebel.md).
+
 **Erweitern:** Eine Datei in `kit/` exportiert `extend: KitExtension`, trägt ihre Typen in `KitExtensions` (`kit/types.ts`) ein und steht in der Liste `EXTENSIONS` in `kit/index.ts`.
 
 **Clips:** `clips(root, kit)` gibt `AnimationClip[]` zurück, nur auf Knoten ohne Präfix. Alles mit `:` bewegt `world3d`. Eine Spur ins Leere bricht den Bau ab.

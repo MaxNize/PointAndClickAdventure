@@ -1,0 +1,25 @@
+# Möbel im Hörsaal
+
+Bausätze für Bänke, Kreide und Handschrift, zuerst im Lehrsaal benutzt. Allgemeines zu Assets: [assets-bauen.md](assets-bauen.md).
+
+## Bank
+
+`lectureBench` in `kit/benches.ts` baut Pult, Fach, gusseiserne Wangen und Sitze in wählbarer Länge. Plätze, Metallzeichen, Kerben und Sitze stehen in einem `Desk`, Vorlage `bank-links-1/blocks.ts`. `carve` schneidet Worte ins Holz. Der Sitz steht mit `SEAT.away` zurückgeschoben, weil die Schüler dahinter stehen. Sollen sie sitzen, bekommt er `z: SEAT.sit`. Bücher, Hefte, Federn, Schiefertäfelchen, Kerzen und eine Tasche liegen in `kit/deskThings.ts`.
+
+| Maß | Wert | Grund |
+|---|---|---|
+| Platte `DESK.top` | 79 cm | |
+| Sitz `SEAT.top` | 56 cm | Unsere Figuren haben lange Beine und einen kurzen Rumpf. Bei 46 cm lägen die Schultern auf Höhe der Platte. |
+| Fach `DESK.shelf` | 65 cm, darunter 64 cm frei | Platz für die Schenkel. Im Fach bleiben knapp 9 cm, Bücherstapel sind höchstens 7 cm hoch. |
+
+`care` im `Desk` sagt, wie genau die Platte ihren Kerben folgt. Reihen, die jede Kamera nur aus der Ferne sieht, nehmen weniger (`FAR` in `blocks.ts`). Wangen ohne Zeichen stehen in der Mitte und sind einfacher gebaut. Alle sechs Bänke zusammen bleiben unter 150.000 Dreiecken.
+
+## Kreide und Handschrift
+
+`chalk(kit, name)` in `kit/chalk.ts` sammelt Striche, Kreise, Pfeile, Schraffuren und Schrift, `done()` gibt eine Geometrie für das Material `stein`. Sie liegt gut 1 mm vor der Tafel in einem eigenen `pivot:`, sonst hält die Verdeckung den Schiefer darunter für vergraben. Die Buchstaben stehen in `kit/script.ts`, ein fehlendes Zeichen bricht den Bau ab.
+
+**Neues Tafelbild im Lehrsaal:** eine Funktion in `assets-src/tafel/pictures.ts`, ein Eintrag unter `parts` in `moebel.json` und die Bedingung unter `parts` in `room.json`. Dazu ein Satz für Vita am `hotspot-tafel`: `lehrsaalTafel.test.ts` prüft, dass zitierte Worte wirklich auf der Tafel stehen.
+
+## Seile zu den Läden
+
+Die drei Seile vom Hebel laufen am Lehrerpult in den Boden (`lehrerpult/lever.ts`). An jedem Fenster kommt eines wieder heraus, läuft über eine Rolle am Fuß des Ständers nach oben und von dort zum Laden (`pulley` in `lehrsaal-fenster-1/window.ts`). Es ist derselbe helle Hanf wie am Hebel, dunkles Seil sieht man vor dem Holz nicht. Es bewegen sich nur der Hebel und die Gewichte.

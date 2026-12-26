@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "hebel": {
+      "type": "pose",
+      "node": "pivot:hebel",
+      "a": {
+        "rx": -24
+      },
+      "b": {
+        "rx": 28
+      },
+      "hz": 1.6,
+      "damping": 0.55
+    }
+  },
+  "signals": {
+    "hebel-um": {
+      "when": {
+        "flag": "lehrsaal.laden-1"
+      },
+      "drives": [
+        {
+          "do": "pose",
+          "motion": "hebel"
+        }
+      ]
+    }
+  },
+  "parts": {
+    "tafel-grundlagen": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:tafel-grundlagen"
+        }
+      ]
+    },
+    "tafel-techniken": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:tafel-techniken"
+        }
+      ]
+    },
+    "tafel-honor": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:tafel-honor"
+        }
+      ]
+    },
+    "tafel-trends": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:tafel-trends"
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,7 @@
 // erst beim Aufschlagen tritt der bewegliche Block an die Stelle des festen.
 import { Group, Mesh, type BufferGeometry, type Material, type Object3D } from "three/webgpu";
 import type { LoadedAsset } from "../../world/assets.ts";
-import { BOOK, coverStretch, joints, middle, TOP } from "./bend.ts";
+import { BOOK, coverStretch, joints, middle, smooth, TOP } from "./bend.ts";
 import { LOOSE, type Stand } from "./motion.ts";
 import { BLANK, edgeMaterial, leafMaterial, type Page } from "./pageMaterial.ts";
 import { leafShape, stackShape } from "./paperShapes.ts";
@@ -45,7 +45,7 @@ export function createBody(asset: LoadedAsset) {
       front3.position.set(joint.x, joint.y, 0); front3.rotation.z = turn;
       spine3.rotation.z = tilt; spine3.children[0]!.scale.y = long / BOOK.thick;
       for (const cover of [front3, back3]) cover.scale.x = coverStretch(open);
-      straps3.rotation.z = -SWING * loose; straps3.position.x = BOOK.wide * coverStretch(open) - 0.09 * loose * loose;
+      straps3.rotation.z = -SWING * loose; straps3.position.x = BOOK.wide * coverStretch(open) - 0.09 * smooth(loose * 1.6); // Aufgesprungen rutschen sie gleich hinter den Deckel
       straps3.visible = open < 0.9;
       book.position.set(-middle(open), -TOP * open, 0);
       block3.visible = shut;
