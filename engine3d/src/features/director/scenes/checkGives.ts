@@ -27,7 +27,7 @@ const alongWay = (points: readonly (readonly [number, number, ...unknown[]])[]):
 /** Orte, an denen jemand `t` Sekunden nach Beginn stehen kann. Führt ihn die Szene, zählt ihr Weg, sonst sein Platz im Kern. */
 function placesOf(who: string, part: Part, flow: Flow, t: number, { room, content }: Ctx): Spot[] {
   const plays = (part.scene?.plays ?? []).flatMap((p) => (p.do === "figure" && p.who === who ? [p] : []));
-  if (plays.length === 0) return spots(content, room.id, who, part);
+  if (plays.length === 0) return spots(content, room.id, who, part)();
   // Im Gespräch bestimmt der Spieler das Tempo. Dann kann die Figur überall auf ihrem Weg sein.
   if (part.on === "dialog" || flow.open) return plays.flatMap((p) => alongWay(p.points));
   const since = (mark?: string) => { const from = markTime(part.scene!, mark, flow); return from === undefined || from > t ? undefined : t - from; }, play = activeOf(plays, since), [x, z] = placeAt(play, since(play.mark) ?? -1);

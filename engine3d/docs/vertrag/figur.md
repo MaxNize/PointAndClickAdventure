@@ -106,7 +106,8 @@ Das Spiel lädt immer genau eine: in der Voreinstellung Ultra die feine, sonst d
 - Alle Figuren sind im Spiel **dunkel**, fast schwarz mit leuchtenden Augen.
 - Je besser man eine Figur kennt, desto mehr sieht man: `fremd`, `angesprochen`, `bekannt`. `met` und `known` nennen die Flags dafür. Die Figur zeigt dann mehr Zeichnung und ihre Seelenfarbe, aber keine volle Farbe.
 - Ohne `met` und `known` gilt sie sofort als bekannt. Die Spielfigur ist es immer.
-- Das Flag muss fallen, **bevor** sie spricht. Sonst sieht niemand den Wandel.
+- Hat die Figur einen Ersatznamen (`unknown` in `character.json`, FA-E-48), steht in `known` dieselbe Bedingung wie in `unknown.until`. Das prüft ein Test über alle Spiele.
+- Das Flag muss fallen, **bevor** sie spricht. Sonst sieht niemand den Wandel. Ausnahme: Hat sie einen Ersatznamen, fällt es erst nach dem Satz, in dem sie ihren Namen sagt ([Ersatzname](../../../docs/architektur/asset-vertrag/figur.md)). Bis dahin spricht sie unter dem Ersatznamen, danach wechseln Name und Leuchten zusammen.
 - `soul` ist eine Leuchtfarbe aus der [Liste](material.md#leuchtfarben) oder eine eigene Farbe als `#rrggbb`.
 
 Welche Werte zu den Stufen gehören, steht für alle Figuren gemeinsam in `world3d/figurenlook/stufen.json`.
@@ -131,6 +132,8 @@ Welche Werte zu den Stufen gehören, steht für alle Figuren gemeinsam in `world
 ```
 
 Der erste Eintrag mit erfüllter Bedingung gilt. Unbekannte Figur: `room3d.actor-unknown`. Unbekannter Clip: `room3d.clip-missing`.
+
+**Mehrere Plätze (FA-E-49):** Nennt `room.json` eine Figur mehrfach, gilt der erste Eintrag mit erfülltem `visibleIf` ([Raum](../../../docs/architektur/asset-vertrag/raum.md)). In 3D bleibt sie ein Körper und zählt einmal zu den Dreiecken. Wechselt ein Flag den Platz, steht sie sofort dort. Läuft sie gerade, geht sie erst ihren Weg. Führt eine Szene sie, zieht sie nach der Szene um. Gesprächsansichten passen zu dem Platz, dessen `verbs` das Gespräch starten.
 
 ## Gelieferte Figuren
 

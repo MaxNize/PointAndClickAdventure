@@ -16,7 +16,11 @@ export type PlayerState = {
 };
 
 /** Nebenfigur, die sich seit dem Betreten des Raums bewegt oder gedreht hat (FA-E-20), mit ihrer Figur-ID. */
-export type FigureState = PlayerState & { character: string };
+export type FigureState = PlayerState & {
+  character: string;
+  /** Stelle des Eintrags in `room.characters`, der beim Anlegen galt. Gilt später ein anderer, siehe `dropStalePoses` (FA-E-49). */
+  place: number;
+};
 
 export type GameState = {
   room: string;

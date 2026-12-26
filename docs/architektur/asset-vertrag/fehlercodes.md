@@ -30,6 +30,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `room.hotspot-missing-in-svg` | Hotspot in `room.json` ohne Element im SVG |
 | `room.layer-unmapped` | Mittelebene ohne Basislinie oder Basislinie ohne Ebene |
 | `room.item-placed-twice` | Gegenstand im selben Raum mehrfach platziert |
+| `room.character-shadowed` | Platz einer Figur hinter einem Eintrag derselben Figur ohne `visibleIf`, er gilt nie (FA-E-49) |
 | `room.point-outside-walkable` | Punkt außerhalb der begehbaren Fläche |
 | `room.walkable-invalid` | Polygon ungültig |
 | `room.part-duplicate` | Teilname doppelt im Raum oder verletzt das ID-Format |
@@ -49,6 +50,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `item.combine-duplicate` | Kombination bei beiden Gegenständen definiert |
 | `item.quest-max-missing` | Questgegenstand oder Splitter ohne Höchstmenge |
 | `item.splitter-duplicate` | Mehr als ein Gegenstand mit `type: "splitter"` im Spiel (FA-G-16) |
+| `item.splitter-combine` | Eintrag in `combine` mit dem Splitter, das Menü bietet ihn nie zum Kombinieren an (FA-G-16) |
 | `item.alchemie-max-forbidden` | Alchemiegegenstand mit Höchstmenge |
 | `item.world-missing` | Platzierter Gegenstand ohne `world.svg` |
 | `item.icon-missing` | `icon.svg` fehlt neben `item.json` |
@@ -72,6 +74,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
+| `dialog.end-conditional` | Knoten, an dem das Gespräch in einem möglichen Spielstand endlos im Kreis läuft, weil jeder Weg zum Ende an `if` oder `lockedIf` hängt (NF-V-01, FA-E-46). Abhilfe: eine Antwort zum Ende ohne beides |
 | `dialog.option-duplicate` | Options-ID doppelt im Knoten |
 | `walkthrough.step-invalid` | Schritt im aktuellen Zustand nicht ausführbar |
 | `walkthrough.unsolvable` | Lösungsweg erreicht das Spielende nicht |
