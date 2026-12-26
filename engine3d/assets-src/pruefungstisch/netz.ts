@@ -10,7 +10,7 @@ export type Sheet = {
   /** Mitte und Maß in Metern. */ at: V2; size: V2;
   /** Kacheln in beiden Richtungen, jede hat 2^`depth` Punkte je Seite. */ tiles: V2; depth: number;
   /** So groß darf eine Masche auf leerem Holz höchstens sein, in Punkten (Zweierpotenz). */ open: number;
-  /** Wie genau hingesehen wird: 2 lässt nur den halben Fehler zu. Vorgabe 1. */ care?: (z: number) => number;
+  /** Wie genau hingesehen wird: 2 lässt nur den halben Fehler zu. Vorgabe 1. */ care?: (z: number, x: number) => number;
   spot: (x: number, z: number) => Spot; uv: (x: number, z: number) => V2;
 };
 type Grid = { cols: number; rows: number; at: (i: number, j: number) => number; h: Float32Array; paint: Float32Array; x: (i: number) => number; z: (j: number) => number };
@@ -29,12 +29,12 @@ function sample({ at, size, tiles, depth, spot }: Sheet): Grid {
 }
 
 /** Fehler je Punkt: 1 heißt, er wird gebraucht. Von den kleinsten Quadraten nach oben, jeder erbt den seiner Kinder. */
-function errors({ cols, rows, at, h, paint, z }: Grid, open: number, care: (z: number) => number): Float32Array {
+function errors({ cols, rows, at, h, paint, x, z }: Grid, open: number, care: (z: number, x: number) => number): Float32Array {
   const out = new Float32Array(cols * rows);
   const own = (m: number, a: number, b: number) => {
     let e = Math.abs(h[m] - (h[a] + h[b]) / 2) / FINE.h;
     for (let c = 0; c < 3; c++) e = Math.max(e, Math.abs(paint[m * 3 + c] - (paint[a * 3 + c] + paint[b * 3 + c]) / 2) / FINE.paint);
-    return e * care(z((m - (m % cols)) / cols));
+    return e * care(z((m - (m % cols)) / cols), x(m % cols));
   };
   const child = (i: number, j: number) => (i < 0 || j < 0 || i >= cols || j >= rows ? 0 : out[at(i, j)]);
   for (let s = 2; s < Math.max(cols, rows); s *= 2) {

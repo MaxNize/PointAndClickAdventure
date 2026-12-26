@@ -41,7 +41,7 @@
     "leuchtstein-an": { "visibleIf": { "flag": "lehrsaal.dunkel" } },
     "klasse": { "visibleIf": { "any": [ { "not": { "flag": "zeit.s1w2" } }, { "flag": "k1.w2.freunde" } ] } },
     "r02-tisch": { "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] } },
-    "r02-trueb": { "visibleIf": { "any": [{ "flag": "k1.r02.trueb" }, { "flag": "k1.r02.getrennt" }] } },
+    "r02-trueb": { "visibleIf": { "all": [{ "any": [{ "flag": "k1.r02.trueb" }, { "flag": "k1.r02.getrennt" }] }, { "not": { "flag": "k1.r02.zinn" } }] } },
     "r02-spaene": { "visibleIf": { "all": [{ "flag": "k1.r02.getrennt" }, { "not": { "flag": "k1.r02.sauber" } }] } },
     "r02-klumpen": { "visibleIf": { "flag": "k1.r02.klumpen" } },
     "r02-zinn": { "visibleIf": { "flag": "k1.r02.zinn" } },

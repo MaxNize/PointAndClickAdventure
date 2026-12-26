@@ -49,6 +49,17 @@ test("FA-E-37: In Woche 2 ist jedes Gesicht im Gespräch frei", (t) => {
   assert.deepEqual([...new Set(out)], []);
 });
 
+test("FA-E-37: Bei Honors Auswahl sieht man ihn und das Blei, Vita verdeckt beide nicht, das Auswahlfeld auch nicht", (t) => {
+  const game = play(t);
+  game.enter(SAAL, TISCH);
+  const { frame, world } = game.stage.active, { position: p, target: q, fov } = world.cameras["gespraech-r02-honor-player"]!, honor = roomOf(SAAL).characters!.find((c) => c.character === HONOR)!, schale = world.assets.find((a) => a.id === "r02-schale")!;
+  const meters = ([x, y, z]: readonly number[]) => frame.toWorld([x! * 200, z! * 200], y!), seen = ([x, y]: readonly number[], height: number) => frame.toWorld([x!, y!], height).project(game.camera);
+  game.look({ position: meters(p), target: meters(q), fov });
+  const vita = seen([honor.walkTo.x, honor.walkTo.y], 1.45), face = seen([honor.x, honor.y], 1.45), lead = seen(schale.at!, 0.9);
+  // Links und rechts von Vitas Mitte ragen Mütze und Kleid etwa 0,2 weit. Die Knöpfe oben rechts beginnen bei 0,85, das Auswahlfeld unten bei −0,42
+  for (const [name, at] of [["Honor", face], ["Blei", lead]] as const) assert.ok(Math.abs(at.x - vita.x) > 0.24 && Math.abs(at.x) < 0.75 && at.y > -0.4 && at.y < 0.8, `${name} bei ${at.x.toFixed(2)}/${at.y.toFixed(2)}, Vita bei ${vita.x.toFixed(2)}`);
+});
+
 test("FA-G-02: Honors Blei nimmt Klärwasser, dann Bindeleim, und nur misslungenes Verbinden kostet einen Versuch", () => {
   const { way } = readWays(path.join(ROOT, "kapitel1/wege")).find((w) => w.name === "r02-ein-fehler")!, seen: string[] = [];
   const fails = (s: StateSnapshot) => s.flags.filter((f) => f.startsWith("k1.r02.fehler-")).length;
