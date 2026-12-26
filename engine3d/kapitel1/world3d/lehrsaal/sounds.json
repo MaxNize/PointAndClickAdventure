@@ -2,14 +2,21 @@
   "schemaVersion": 1,
   "signals": {
     "klang-laden-1": { "when": { "flag": "lehrsaal.laden-1" }, "drives": [ { "do": "sound", "sound": "laden-1" } ] },
+    "klang-laden-auf-1": { "when": { "not": { "flag": "lehrsaal.laden-1" } }, "drives": [ { "do": "sound", "sound": "laden-auf-1" } ] },
     "klang-laden-2": { "when": { "flag": "lehrsaal.laden-2" }, "drives": [ { "do": "sound", "sound": "laden-2" } ] },
-    "klang-laden-3": { "when": { "flag": "lehrsaal.laden-3" }, "drives": [ { "do": "sound", "sound": "laden-3" } ] }
+    "klang-laden-auf-2": { "when": { "not": { "flag": "lehrsaal.laden-2" } }, "drives": [ { "do": "sound", "sound": "laden-auf-2" } ] },
+    "klang-laden-3": { "when": { "flag": "lehrsaal.laden-3" }, "drives": [ { "do": "sound", "sound": "laden-3" } ] },
+    "klang-laden-auf-3": { "when": { "not": { "flag": "lehrsaal.laden-3" } }, "drives": [ { "do": "sound", "sound": "laden-auf-3" } ] }
   },
   "sounds": {
     "ofen": { "sound": "feuer", "node": "hotspot:hotspot-athanor", "gain": 0.8 },
     "kessel": { "sound": "kessel-brodeln", "node": "hotspot:hotspot-kessel", "gain": 0.7 },
-    "laden-1": { "sound": "tuer-zu", "gain": 0.5 },
-    "laden-2": { "sound": "tuer-zu", "gain": 0.6 },
-    "laden-3": { "sound": "tuer-zu", "gain": 0.75 }
+    "planetenwerk": { "sound": "planetenwerk", "node": "hotspot:hotspot-planetenwerk", "gain": 0.8, "phase": "planetenwerk" },
+    "laden-1": { "sound": "fensterladen-zu", "gain": 0.5 },
+    "laden-auf-1": { "sound": "fensterladen-auf", "gain": 0.5 },
+    "laden-2": { "sound": "fensterladen-zu", "gain": 0.6 },
+    "laden-auf-2": { "sound": "fensterladen-auf", "gain": 0.6 },
+    "laden-3": { "sound": "fensterladen-zu", "gain": 0.75 },
+    "laden-auf-3": { "sound": "fensterladen-auf", "gain": 0.75 }
   }
 }
