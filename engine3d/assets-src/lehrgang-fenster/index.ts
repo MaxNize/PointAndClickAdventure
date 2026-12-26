@@ -68,7 +68,7 @@ function snow(kit: Kit): BufferGeometry {
 /** Ein Blatt hat es herein auf die Bank geschafft, zwei kleben am Glas */
 function fallen(kit: Kit): BufferGeometry {
   const random = kit.rng("laub-bank"), out = new Foliage();
-  for (const at of [[-0.12, SILL + 0.012, -0.52], [0.075, 0.99, -0.42], [0.075, 1.2, 0.5]] as V3[]) out.leaf(at, 0.1, random, [206, 92, 34], 200);
+  for (const at of [[-0.12, SILL + 0.012, -0.52], [0.075, 0.99, -0.42], [0.075, 1.2, 0.5]] as V3[]) out.leaf(at, 0.1, random, [156, 108, 96], 200);
   return out.done();
 }
 

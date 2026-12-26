@@ -30,25 +30,28 @@ test("FA-E-41: Im Lehrgang ist nach jedem Zeitsprung genau eine Sonne oder der M
     assert.deepEqual(at(flags), wanted, flags.join());
   }
 });
-type Lamp = { layer?: string };
-/** Gebackene Schichten je Hauptlicht. Der Regen nimmt nur den Himmel des Winters, dessen Sonne bleibt aus. */
-const LAYERS: Record<string, string[]> = {
-  sonne: ["herbst"], "sonne-winter": ["winter", "winter-himmel"], "sonne-fruehling": ["fruehling", "fruehling-himmel"], mond: ["abend"], "mond-sommer": ["sommernacht", "sommernacht-himmel"], wolken: ["winter-himmel"],
-};
+type Lamp = { layer?: string; color: string; bake?: string; figures?: boolean };
+/** Je Hauptlicht genau eine gebackene Schicht, darin Sonne oder Mond samt Himmel */
+const LAYERS: Record<string, string> = { sonne: "herbst", "sonne-winter": "winter", "sonne-fruehling": "fruehling", mond: "abend", "mond-sommer": "sommernacht", wolken: "regen" };
 const { lights: lamps } = world as unknown as { lights: Record<string, Lamp> };
 test("FA-E-34: Lampen einer Tageszeit im Lehrgang gehen zusammen an und aus", () => {
-  const daily = new Set(Object.values(LAYERS).flat());
+  const daily = new Set(Object.values(LAYERS));
   assert.deepEqual([...daily].filter((layer) => !Object.values(lamps).some((l) => l.layer === layer)), [], "Schicht ohne Lampe");
   for (const [flags, { sun: [sun] }] of TIMES) {
     const d = createRoomDrives(world, def);
     d.sync({ flags: new Set(flags), inventory: new Map() }, { snap: true });
-    for (const [name, lamp] of Object.entries(lamps)) if (daily.has(lamp.layer ?? "") && name !== "wolken") assert.equal(d.isOn("lights", name), LAYERS[sun!]!.includes(lamp.layer!), `${flags.join()}: ${name}`);
+    for (const [name, lamp] of Object.entries(lamps)) if (daily.has(lamp.layer ?? "")) assert.equal(d.isOn("lights", name), lamp.layer === LAYERS[sun!], `${flags.join()}: ${name}`);
   }
 });
-test("FA-E-34: In den Schichten von Frühling, Sommernacht und Regen liegt nur Sonne oder nur Himmel, damit jede für sich umzufärben ist", () => {
-  const split = Object.entries(lamps).filter(([, { layer = "" }]) => /^(fruehling|sommernacht|winter-himmel)/.test(layer));
-  assert.ok(split.length >= 8, `nur ${split.length} Lampen`);
-  for (const [name, { layer = "" }] of split) {
-    assert.equal(/^(himmel-|wand-|wolken)/.test(name), layer.endsWith("-himmel"), `${name} in ${layer}`);
-  }
+test("FA-E-34: In der Sommernacht brennen im Lehrgang die Laternen, Abendmond, Abendhimmel und das Glas der Lehrsaaltür sind aus", () => {
+  const d = createRoomDrives(world, def);
+  d.sync({ flags: new Set(["zeit.s2w14"]), inventory: new Map() }, { snap: true });
+  assert.deepEqual(["laterne-links", "laterne-mitte", "laterne-treppe", "mond-sommer", "mond", "himmel-abend", "lehrsaalglas"].map((l) => d.isOn("lights", l)), [true, true, true, true, false, false, false]);
+});
+const warm = ({ color }: Lamp) => parseInt(color.slice(1, 3), 16) > parseInt(color.slice(5, 7), 16);
+test("FA-E-34: Im Lehrgang leuchten nur Laternen, Guttas Tür und das Glas der Lehrsaaltür warm, und keine gebackene Schicht mischt warm und silbern", () => {
+  const all = Object.entries(lamps), names = all.filter(([, l]) => warm(l)).map(([n]) => n).sort();
+  assert.deepEqual(names, ["guttafleck", "guttahof", "guttaschein", "laterne-links", "laterne-mitte", "laterne-treppe", "lehrsaalglas", "spaltlicht"]);
+  const baked = all.filter(([, l]) => l.bake !== "none" && !l.figures), layers = Map.groupBy(baked, ([, l]) => l.layer ?? "ruhe");
+  for (const [layer, list] of layers) assert.equal(new Set(list.map(([, l]) => warm(l))).size, 1, `${layer}: ${list.map(([n]) => n).join(", ")}`);
 });

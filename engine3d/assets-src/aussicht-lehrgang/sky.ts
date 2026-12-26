@@ -13,20 +13,20 @@ type Look = {
   /** Mond: Halbmesser in Grad. Nur wo einer steht, sind auch Sterne. */ moon?: number;
 };
 const EVENING: Look = {
-  stops: [[-10, 0x4a4470], [0, 0x4c4674], [5, 0x3a3c6c], [14, 0x282f60], [30, 0x1a2250], [70, 0x10163a]],
-  cloud: 0x1a1d40, lit: 0x8a98d8, glow: 0xaab8f0, wide: 0.13, strong: 0.6, at: [-7, 17],
-  wall: 0x171a38, roof: 0x0f1128, haze: 0x3a3c6a, rim: 0x7484c8, ground: 0x1b2042, lamp: 0xffb958, on: 0.5, snow: false, moon: 1.25,
+  stops: [[-10, 0x4e5c8c], [0, 0x506090], [5, 0x404e82], [14, 0x2e3a70], [30, 0x1e2858], [70, 0x121a42]],
+  cloud: 0x1e2648, lit: 0x9cb0e4, glow: 0xc0d0f8, wide: 0.13, strong: 0.6, at: [-7, 17],
+  wall: 0x181e3c, roof: 0x10142c, haze: 0x3e4a78, rim: 0x8ca0dc, ground: 0x202848, lamp: 0xffb958, on: 0.5, snow: false, moon: 1.25,
 };
-/** Frühling, Regen und Sommernacht folgen der Farbwelt von Kapitel 1: Silber vom Himmel, Schatten blauviolett, warm nur die Lampen in den Fenstern. */
+/** Farbwelt von Kapitel 1, je Jahreszeit eine Nuance: Silber vom Himmel, Schatten blauviolett, warm nur die Lampen in den Fenstern. */
 export const LOOK: Record<Hour, Look> = {
   herbst: {
-    stops: [[-10, 0xffd890], [0, 0xffd894], [7, 0xffc878], [16, 0xf6b468], [30, 0xe8a068], [48, 0xb88078], [70, 0x80688a]],
-    cloud: 0xc07a58, lit: 0xffe8b8, glow: 0xfff4cc, wide: 0.055, strong: 0.95, at: [0, NOON.herbst],
-    wall: 0x6e3a30, roof: 0x46232a, haze: 0xf4b070, rim: 0xffd890, ground: 0x9a5a34, lamp: 0xffe0a0, on: 0.08, snow: false,
+    stops: [[-10, 0xe6eef6], [0, 0xe8f0f8], [7, 0xd8e4f0], [16, 0xc2d2e4], [30, 0xa2b6d0], [48, 0x8498ba], [70, 0x6c80a8]],
+    cloud: 0x98a8c4, lit: 0xffffff, glow: 0xffffff, wide: 0.055, strong: 0.9, at: [0, NOON.herbst],
+    wall: 0x4c5474, roof: 0x363c5a, haze: 0xb8c8de, rim: 0xeaf2fc, ground: 0x545e78, lamp: 0xffe0a0, on: 0.08, snow: false,
   },
   schnee: {
-    stops: [[-10, 0xc4c0cc], [0, 0xccc6ce], [6, 0xb4b8cc], [14, 0x94a2c2], [26, 0x7084ae], [45, 0x506696], [70, 0x3c5080]],
-    cloud: 0x5c6c94, lit: 0xe8ecf4, glow: 0xfffaf0, wide: 0.24, strong: 0.95, at: [0, NOON.winter],
+    stops: [[-10, 0xc2cede], [0, 0xc8d4e4], [6, 0xb0c0d8], [14, 0x90a4c8], [26, 0x7088b4], [45, 0x506a9c], [70, 0x3c5284]],
+    cloud: 0x5c7098, lit: 0xe8f0fa, glow: 0xffffff, wide: 0.24, strong: 0.95, at: [0, NOON.winter],
     wall: 0x343a58, roof: 0x282e4a, haze: 0x98a4c4, rim: 0xe4ecfa, ground: 0xaab8d6, lamp: 0xffd48a, on: 0.22, snow: true,
   },
   regen: {

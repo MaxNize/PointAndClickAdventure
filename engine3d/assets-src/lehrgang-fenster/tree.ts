@@ -16,7 +16,8 @@ export function skeleton(kit: Kit): Skeleton {
 }
 type Rgb = [number, number, number];
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as Rgb;
-const AUTUMN: Rgb[] = [[214, 92, 30], [240, 142, 44], [186, 62, 28], [250, 176, 72]];
+/** Welkes Kupfer unter Silberlicht: Warm leuchten im Gang nur Lampen. */
+const AUTUMN: Rgb[] = [[172, 104, 82], [204, 146, 108], [136, 78, 80], [220, 178, 138]];
 
 /** Blüten in Büscheln: fünf Blätter um eine Mitte, die meisten schauen zum Fenster. Dazwischen erstes, helles Laub. */
 function blossom(kit: Kit, { limbs, tips }: Skeleton): BufferGeometry {
@@ -39,10 +40,10 @@ function blossom(kit: Kit, { limbs, tips }: Skeleton): BufferGeometry {
 
 export function tree(kit: Kit): Object3D[] {
   const frame = skeleton(kit), far = { castShadow: false };
-  const glowing = leaves(kit, frame, { seed: "laub-hell", share: 0.72, per: 4, size: 0.085, spread: 0.15, tint: (random) => mix(AUTUMN[Math.floor(random() * 4)], [120, 40, 24], random() * 0.55) });
+  const glowing = leaves(kit, frame, { seed: "laub-hell", share: 0.72, per: 4, size: 0.085, spread: 0.15, tint: (random) => mix(AUTUMN[Math.floor(random() * 4)], [84, 62, 84], random() * 0.55) });
   // Dieselbe Krone im Gegenlicht: Sie wirft die Schatten, denn `bild` wirft keine. Am Abend bleibt nur sie.
   const dark = leaves(kit, frame, { seed: "laub-dunkel", share: 0.6, per: 3, size: 0.095, spread: 0.14, tint: () => [255, 40, 40], alpha: 200 });
-  const last = leaves(kit, frame, { seed: "restlaub", share: 0.075, per: 1, size: 0.1, spread: 0.04, tint: (random) => mix(AUTUMN[Math.floor(random() * 3)], [96, 40, 30], 0.25 + random() * 0.4) });
+  const last = leaves(kit, frame, { seed: "restlaub", share: 0.075, per: 1, size: 0.1, spread: 0.04, tint: (random) => mix(AUTUMN[Math.floor(random() * 3)], [80, 60, 80], 0.25 + random() * 0.4) });
   // Im Mondlicht: wenige Blätter silberblau, die meisten fast schwarz
   const night = leaves(kit, frame, { seed: "laub-hell", share: 0.8, per: 4, size: 0.09, spread: 0.16, tint: (random) => mix([26, 34, 72], [88, 110, 172], random() ** 3), inward: true });
   const shade = leaves(kit, frame, { seed: "bluete-dunkel", share: 0.3, per: 2, size: 0.06, spread: 0.07, tint: () => [255, 40, 40], alpha: 200 });

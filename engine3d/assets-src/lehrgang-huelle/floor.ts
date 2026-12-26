@@ -57,10 +57,10 @@ function mark(kit: Kit, season: Season): { brass: BufferGeometry[]; edge: Buffer
   const cross = [-1, 1].map((s) => flat(kit, [[x, 0, z + s * (d / 2 + 0.01)], [x, 0, z + s * 0.93]], 0.014));
   return { slate, brass: [flat(kit, oval(0.985), 0.016), ...glyph, ...cross], edge: [0.94, 1.03].map((k) => flat(kit, oval(k), 0.005)) };
 }
-/** Ein halbes Jahr in 26 Wochenstrichen bis zur Blüte: Mit steigender Sonne wandert der Schatten langsamer, sie rücken also zusammen. */
+/** Ein halbes Jahr in 26 Wochenstrichen bis zur Blüte: Mit steigender Sonne wandert der Schatten langsamer, sie rücken also zusammen. Vor der Blüte hören sie auf, dort wären sie nur noch ein Knäuel. */
 export function weeks(): number[] {
   const stops = (Object.keys(NOON) as Season[]).map(markOf), half = LINE.plate[0] / 2, first = LINE.from + 0.2, last = Math.max(...stops);
-  return Array.from({ length: 26 }, (_, i) => last - (last - first) * (1 - i / 26) ** 1.25).filter((x) => stops.every((s) => Math.abs(s - x) > half + 0.05));
+  return Array.from({ length: 26 }, (_, i) => last - (last - first) * (1 - i / 26) ** 1.25).filter((x) => x < 10.6 && stops.every((s) => Math.abs(s - x) > half + 0.05));
 }
 export function noonLine(kit: Kit): Line {
   const seasons = Object.keys(NOON) as Season[], marks = seasons.map((s) => mark(kit, s)), stops = seasons.map(markOf).sort((a, b) => a - b), half = LINE.plate[0] / 2;

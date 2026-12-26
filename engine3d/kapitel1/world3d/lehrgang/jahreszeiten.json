@@ -3,11 +3,17 @@
   "parts": {
     "jahr-herbst": { "drives": [{ "do": "show", "node": "part:laub-boden" }] },
     "laub-voll": { "drives": [{ "do": "show", "node": "part:laub-hell" }] },
-    "laub-gefallen": { "drives": [{ "do": "show", "node": "part:restlaub" }, { "do": "show", "node": "part:blatt-bank" }] },
+    "laub-gefallen": {
+      "drives": [{ "do": "show", "node": "part:restlaub" }, { "do": "show", "node": "part:blatt-bank" }]
+    },
     "herbst-tag": { "drives": [{ "do": "show", "node": "part:aussicht-herbst" }] },
     "herbst-abend": { "drives": [{ "do": "show", "node": "part:aussicht-abend" }] },
-    "jahr-schnee": { "drives": [{ "do": "show", "node": "part:schnee-baum" }, { "do": "show", "node": "part:schnee-bank" }] },
-    "schnee-tag": { "drives": [{ "do": "show", "node": "part:aussicht-schnee" }, { "do": "show", "node": "part:eisblumen" }] },
+    "jahr-schnee": {
+      "drives": [{ "do": "show", "node": "part:schnee-baum" }, { "do": "show", "node": "part:schnee-bank" }]
+    },
+    "schnee-tag": {
+      "drives": [{ "do": "show", "node": "part:aussicht-schnee" }, { "do": "show", "node": "part:eisblumen" }]
+    },
     "fenster-abend": {
       "drives": [
         { "do": "light", "light": "mond", "ms": 1200, "offMs": 1200 },
@@ -47,9 +53,7 @@
       "when": {
         "not": {
           "any": [
-            {
-              "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
-            },
+            { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
             { "flag": "zeit.s1w6" },
             { "flag": "zeit.s1w19" },
             { "flag": "zeit.s1w20" },
@@ -73,9 +77,7 @@
           {
             "not": {
               "any": [
-                {
-                  "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
-                },
+                { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
                 { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] }
               ]
             }
@@ -96,9 +98,7 @@
           {
             "not": {
               "any": [
-                {
-                  "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
-                },
+                { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
                 { "flag": "zeit.s1w19" },
                 { "flag": "zeit.s1w20" },
                 { "flag": "zeit.s1w20-morgen" }
@@ -121,9 +121,7 @@
           {
             "not": {
               "any": [
-                {
-                  "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
-                },
+                { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
                 { "flag": "zeit.s1w19" },
                 { "flag": "zeit.s1w20" },
                 { "flag": "zeit.s1w20-morgen" },
@@ -158,9 +156,7 @@
           {
             "not": {
               "any": [
-                {
-                  "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
-                },
+                { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
                 { "flag": "zeit.s1w19" },
                 { "flag": "zeit.s1w20" },
                 { "flag": "zeit.s1w20-morgen" },
@@ -173,31 +169,24 @@
       },
       "drives": [
         { "do": "light", "light": "wolken", "ms": 1200, "offMs": 1200 },
-        { "do": "light", "light": "himmel-winter", "ms": 1200, "offMs": 1200 }
+        { "do": "light", "light": "himmel-regen", "ms": 1200, "offMs": 1200 },
+        { "do": "light", "light": "fleck-regen", "ms": 1200, "offMs": 1200 }
       ]
     },
     "gang-schneeabend": {
       "when": { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] },
       "drives": [{ "do": "show", "node": "part:aussicht-schneeabend" }]
     },
-    "gang-warm": {
+    "gang-silber": {
       "when": {
         "not": {
           "any": [
-            {
-              "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
-            },
+            { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
             { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] },
-            { "flag": "zeit.s1w6" },
-            { "flag": "zeit.s2w1" },
             { "flag": "zeit.s2w14" }
           ]
         }
       },
-      "drives": [{ "do": "light", "light": "saum-fenster", "ms": 1200, "offMs": 1200 }]
-    },
-    "gang-silber": {
-      "when": { "any": [{ "flag": "zeit.s1w6" }, { "flag": "zeit.s2w1" }] },
       "drives": [{ "do": "light", "light": "saum-silber", "ms": 1200, "offMs": 1200 }]
     },
     "laub-schatten": {

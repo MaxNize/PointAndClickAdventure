@@ -6,17 +6,23 @@ import type { Kit } from "../kit/types.ts";
 
 const both = ({ outer, inner }: Cloth): BufferGeometry[] => [outer, inner], loose = () => ({}), TAU = Math.PI * 2;
 const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; return g; };
-/** Schirmmütze, am Futter aufgehängt: flacher Teller aus acht Keilen, Bund, Schirm nach unten */
+/**
+ * Schirmmütze, am Futter aufgehängt: flacher, schlaffer Teller aus acht Keilen, nach unten gesackt, darunter der Bund und ein breiter Schirm.
+ * Der Schirm muss deutlich unter dem Teller hervorschauen, sonst sieht man von vorn nur einen Ball.
+ */
 export function cap(kit: Kit, at: V3, turn: number, tone: number, i: number): BufferGeometry[] {
   const put = (g: BufferGeometry) => kit.place(g, { at, rotate: [0, 0, turn] });
-  const crown = kit.deform(kit.place(kit.lathe([[0.075, 0.012], [0.112, 0.022], [0.132, 0.042], [0.128, 0.058], [0.1, 0.07], [0.05, 0.078], [0, 0.08]], { segments: 32, bevel: 0 }), { rotate: [90, 0, 0] }), (p) => {
-    const a = Math.atan2(p.y, p.x), r = Math.hypot(p.x, p.y), seam = Math.max(0, Math.cos(a * 4 + i)) ** 8;
-    p.z -= 0.004 * seam * Math.min(1, r / 0.05); p.y -= 0.045 * Math.max(0, p.z - 0.02) / 0.05 + 0.006 * kit.noise(p.x * 14, p.y * 14, i);
+  const crown = kit.deform(kit.refine(kit.place(kit.lathe([[0.07, 0.01], [0.112, 0.014], [0.136, 0.026], [0.132, 0.04], [0.1, 0.047], [0.05, 0.05], [0, 0.05]], { segments: 32, bevel: 0 }), { rotate: [90, 0, 0] }), 0.024), (p) => {
+    const a = Math.atan2(p.y, p.x), r = Math.min(1, Math.hypot(p.x, p.y) / 0.12), seam = Math.max(0, Math.cos(a * 4 + 0.4)) ** 10, front = Math.max(0, (p.z - 0.02) / 0.03);
+    // Naht der Keile, zwei Falten quer, wo der Stoff durchhängt, dazu weiche Dellen
+    p.z -= front * (0.005 * seam * r + 0.012 * Math.exp(-(((p.y + 0.045 + 0.3 * p.x * p.x) / 0.014) ** 2)) + 0.008 * Math.exp(-(((p.y - 0.035 - 0.25 * p.x) / 0.012) ** 2)) + 0.014 * (kit.noise(p.x * 11, p.y * 11, i) - 0.3));
+    p.y = p.y * (p.y > 0 ? 0.72 : 0.94) - 0.018 * front; p.x *= 1.04 + 0.05 * Math.sin(i * 2.3);
   });
-  const button = kit.place(kit.lathe([[0, 0], [0.011, 0], [0.008, 0.007], [0, 0.009]], { segments: 8, bevel: 0 }), { at: [0, -0.03, 0.078], rotate: [90, 0, 0] });
-  const band = kit.place(kit.lathe([[0.07, 0], [0.09, 0], [0.093, 0.014], [0.088, 0.026], [0.07, 0.026]], { segments: 28, bevel: 0 }), { rotate: [90, 0, 0] });
-  const peak = kit.place(kit.extrude(Array.from({ length: 15 }, (_, k): [number, number] => { const a = Math.PI * (1.12 + (0.76 * k) / 14); return [Math.cos(a) * 0.09, Math.sin(a) * 0.185]; }), { depth: 0.006, bevel: 0.002, segments: 1, rim: 0 }), { at: [0, -0.02, 0.022], rotate: [-16, 0, 0] });
-  return [crown, button, band, peak].map((g, k) => own(kit.paint(put(g), { tone: tone - [0, -0.3, 0.55, 0.25][k], dirt: 0.2 })));
+  const button = kit.place(kit.lathe([[0, 0], [0.012, 0], [0.009, 0.006], [0, 0.008]], { segments: 10, bevel: 0 }), { at: [0, -0.014, 0.05], rotate: [90, 0, 0] });
+  const band = kit.place(kit.lathe([[0.07, 0], [0.092, 0], [0.095, 0.01], [0.09, 0.02], [0.07, 0.02]], { segments: 28, bevel: 0 }), { rotate: [90, 0, 0] });
+  const lip = (k: number, r: number): [number, number] => { const a = Math.PI * (1.04 + (0.92 * k) / 18); return [Math.cos(a) * 0.104, Math.sin(a) * r]; };
+  const peak = kit.deform(kit.place(kit.extrude([...Array.from({ length: 19 }, (_, k) => lip(k, 0.225)), ...Array.from({ length: 19 }, (_, k) => lip(18 - k, 0.1))], { depth: 0.005, bevel: 0.002, segments: 1, rim: 0 }), { at: [0, 0, 0.012] }), (p) => { p.z += 0.03 * (1 - (p.x / 0.104) ** 2) - 0.16 * Math.max(0, -p.y - 0.1) * 0.6; });
+  return [crown, button, band, peak].map((g, k) => own(kit.paint(put(g), { tone: tone - [0, 0.5, 0.55, 0.75][k], dirt: k === 3 ? 0.35 : 0.2 })));
 }
 /** Schal über den Haken gelegt: zwei ungleich lange Enden mit Streifen und Fransen */
 export function scarf(kit: Kit, [x, y, z]: V3, [left, right]: readonly [number, number], i: number, stripes: (t: number) => number): BufferGeometry[] {
@@ -48,5 +54,7 @@ export function cloak([x, y, z]: V3, long: number): BufferGeometry[] {
   });
   return [...both(body), ...both(hood)].map(own);
 }
+/** Nasser Fleck um die Pfütze: Stein und Holz werden dunkel, bevor sie spiegeln. */
+export const damp = (kit: Kit, at: V3, r: number, seed: number): BufferGeometry => own(kit.paint(puddle(kit, at, r, seed), { tone: -1, dirt: 1 }));
 /** Pfütze: flach, ausgefranst, `r` ist der mittlere Radius */
 export const puddle = (kit: Kit, at: V3, r: number, seed: number): BufferGeometry => kit.place(kit.deform(kit.lathe([[0, 0], [r, 0], [r * 0.97, 0.002], [0, 0.003]], { segments: 40, bevel: 0 }), (p) => { const a = Math.atan2(p.z, p.x), k = 0.72 + 0.6 * kit.noise(Math.cos(a) * 1.7, Math.sin(a) * 1.7, seed); p.x *= k * 1.35; p.z *= k; }), { at });

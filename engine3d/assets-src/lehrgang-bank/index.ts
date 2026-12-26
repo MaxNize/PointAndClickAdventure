@@ -5,7 +5,7 @@ import { cast, studs } from "../kit/fittings.ts";
 import { defineAsset } from "../kit/index.ts";
 import type { V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
-import { cap, cloak, puddle, scarf } from "./kleidung.ts";
+import { cap, cloak, damp, puddle, scarf } from "./kleidung.ts";
 
 /** Sitzhöhe für Figuren, die hier einmal sitzen */
 export const SEAT = 0.44;
@@ -39,11 +39,12 @@ export default defineAsset({
   build(kit) {
     kit.ambient({ distance: 0.16, growth: 0.1, wall: false });
     const { wood, iron } = rail(kit), at = (i: number, dy = 0): V3 => [HOOKS[i], RAIL - 0.03 + dy, WALL + 0.05], stuff = (list: BufferGeometry[], material: "stoff" | "samt" | "leder" | "papier" = "stoff") => kit.mesh(Object.assign(kit.merge(list), { userData: { painted: true } }), material);
-    const drop = kit.lathe([[0, -0.009], [0.0045, -0.005], [0.005, 0], [0.002, 0.008], [0, 0.014]], { segments: 7, bevel: 0 });
+    const drop = kit.lathe([[0, -0.014], [0.007, -0.008], [0.008, 0], [0.003, 0.013], [0, 0.022]], { segments: 7, bevel: 0 });
     return kit.group(
       kit.mesh(kit.merge(bench(kit)), "holz"), kit.pivot("hakenleiste", [0, 0, 0], kit.mesh(kit.merge(wood), "holz-dunkel"), kit.mesh(cast(iron, { wear: 0.6 }), "gusseisen")),
       kit.part("muetzen", stuff([...cap(kit, at(1, -0.055), -14, -0.35, 1), ...cap(kit, at(5, -0.055), 17, -0.7, 5)], "papier"), stuff(cap(kit, at(2, -0.055), 11, 0.7, 3), "samt"), stuff(cap(kit, at(6, -0.055), -9, 0.9, 7), "leder")),
-      kit.part("umhang", stuff(cloak(HANG, 0.98)), kit.mesh(kit.merge([puddle(kit, [0.06, SEAT - 0.004, -0.06], 0.1, 3), puddle(kit, [DRIP[0], 0.002, DRIP[2] + 0.02], 0.17, 8)]), "glas-alt", { castShadow: false }), kit.pivot("tropfen", [DRIP[0], SEAT - 0.02, DRIP[2]], kit.mesh(drop, "glas-alt", { castShadow: false }))),
+      kit.part("umhang", stuff(cloak(HANG, 0.98)), kit.mesh(kit.merge([damp(kit, [0.06, SEAT - 0.005, -0.05], 0.15, 3), damp(kit, [DRIP[0], 0.001, DRIP[2]], 0.25, 8)]), "putz", { castShadow: false }),
+        kit.mesh(kit.merge([puddle(kit, [0.06, SEAT - 0.003, -0.05], 0.11, 3), puddle(kit, [DRIP[0], 0.004, DRIP[2]], 0.2, 8)]), "stahl-blank", { castShadow: false }), kit.pivot("tropfen", [DRIP[0], SEAT - 0.02, DRIP[2]], kit.mesh(drop, "glas-alt", { castShadow: false }))),
       kit.part("schals",
         stuff([...scarf(kit, at(0), [0.62, 0.48], 1, (t) => (Math.floor(t / 0.07) % 2 ? 0.45 : -0.75)), ...scarf(kit, at(4), [0.44, 0.66], 4, () => -0.4)], "papier"),
         stuff([...scarf(kit, at(2), [0.7, 0.55], 2, (t) => (t > 0.38 && Math.floor(t / 0.035) % 2 ? 0.9 : 0)), ...scarf(kit, at(5), [0.5, 0.6], 6, (t) => (Math.floor(t / 0.11) % 2 ? 0.5 : -0.3))], "samt")),
