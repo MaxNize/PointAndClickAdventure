@@ -55,7 +55,8 @@ export type MoodRule = z.infer<typeof rule>;
 export type ChangeLook = z.infer<typeof look>;
 export type Effects = { moods: ReadonlyMap<string, Mood>; rules: readonly MoodRule[]; looks: ReadonlyMap<string, ChangeLook> };
 
-const FILES = { moods: "world3d/effekte/stimmungen.json", looks: "world3d/effekte/verwandlungen.json" };
+export const MOOD_FILE = "world3d/effekte/stimmungen.json";
+const FILES = { moods: MOOD_FILE, looks: "world3d/effekte/verwandlungen.json" };
 /** Alles, was in dem Ordner liegen darf. Die Farbwelten liest palettes.ts. */
 const KNOWN = [...Object.values(FILES), PALETTE_FILE];
 

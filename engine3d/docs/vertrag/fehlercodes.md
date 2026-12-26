@@ -77,7 +77,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.pair-not-opposite` | Die zwei Teile eines Paars sind nicht genau gegenteilig sichtbar |
 | `room3d.pair-empty` | Beide Teile eines Paars tun nichts |
 | `room3d.asset-missing` | Assets sind noch nicht gebaut (offen) |
-| `room3d.report-invalid` | Bericht eines Assets ist kaputt. Neu bauen mit `npm run assets` |
+| `room3d.report-invalid` | Bericht eines Assets ist kaputt oder nennt gemalte Fassungen nicht unter `palettes`. Neu bauen mit `npm run assets` |
 | `room3d.node-missing` | Knoten gibt es in keinem Asset des Raums. Offen, solange Assets fehlen |
 | `room3d.node-ambiguous` | Knoten gibt es in mehreren Assets des Raums. Auch Graukästen desselben Hotspots gehören in ein Asset |
 | `room3d.ref-missing` | Verweis ins Leere. Bei Licht, Effekt, Klang und Kamera offen |
@@ -85,7 +85,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.drive-type` | Antrieb `motion` und `pose` verwechselt |
 | `room3d.spin-timing` | Anlauf oder Auslauf widerspricht der `phase` |
 | `room3d.gear-source`, `room3d.gear-cycle` | Zahnrad hängt an etwas, das sich nicht dreht, oder Zahnräder treiben sich im Kreis an |
-| `room3d.flag-never` | Eine Bedingung fragt ein Flag, das im Inhalt nichts setzt: Tippfehler, oder die Szene dazu fehlt noch (offen) |
+| `room3d.flag-never` | Eine Bedingung oder eine Regel für alle Räume fragt ein Flag, das im Inhalt nichts setzt: Tippfehler, oder die Szene dazu fehlt noch (offen) |
 | `room3d.clip-missing` | Den Clip hat das Asset oder die Figur nicht |
 | `room3d.clip-mode` | Derselbe Clip läuft an zwei Stellen verschieden |
 | `room3d.actor-unknown` | Figur steht nicht in `room.json` |

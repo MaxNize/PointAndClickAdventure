@@ -63,6 +63,13 @@ export function readWorld(root, { world = "world3d", over } = {}) {
   return { files: { ...stock.files, ...joined.files }, issues: [...stock.issues, ...below.issues, ...mine.issues, ...joined.issues], own: new Set(roomsIn(mine.files)), extras: joined.extras, ownFiles: mine.files };
 }
 
+/** Ohne `palettes` prüfte niemand die gemalten Fassungen: Der Bericht muss jede nennen, die es als Knoten gibt. */
+function versionsIn({ nodes, palettes = {} }) {
+  const listed = new Set(Object.values(palettes).flat()), lost = [...new Set(nodes.filter((n) => n.startsWith("palette:")))].filter((n) => !listed.has(n.slice("palette:".length)));
+  if (lost.length) throw new Error(`„palettes“ nennt ${lost.map((n) => `„${n}“`).join(", ")} nicht, der Knoten steht aber unter „nodes“`);
+  return palettes;
+}
+
 /** Namen der Knoten, Clips und Materialien je Asset aus `assets-out/<asset>.report.json`. Erwartet `nodes`: Liste voller Namen wie `part:rad`. `painted`: Fassungen je Farbwelt, nur bei Assets, die welche haben. */
 export function readAssetNodes(root) {
   const nodes = new Map(), clips = new Map(), materials = new Map(), painted = new Map();
@@ -73,10 +80,11 @@ export function readAssetNodes(root) {
     try {
       const report = JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
       if (!Array.isArray(report.nodes) || !report.nodes.every((n) => typeof n === "string")) throw new Error("„nodes“ muss eine Liste von Knotennamen sein");
+      const versions = versionsIn(report);
       nodes.set(name.replace(/\.report\.json$/, ""), report.nodes);
       clips.set(name.replace(/\.report\.json$/, ""), (report.clips ?? []).map((c) => c.name));
       materials.set(name.replace(/\.report\.json$/, ""), Object.keys(report.materials ?? {}));
-      if (report.palettes) painted.set(name.replace(/\.report\.json$/, ""), report.palettes);
+      if (Object.keys(versions).length) painted.set(name.replace(/\.report\.json$/, ""), versions);
     } catch (e) {
       issues.push({ level: "error", code: "room3d.report-invalid", file, message: `${e.message}. Neu bauen mit „npm run assets“` });
     }

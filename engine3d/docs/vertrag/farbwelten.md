@@ -2,7 +2,7 @@
 
 Jedes Kapitel hat seine eigene Farbwelt: der Prolog Schwarzviolett mit roter Glut (Nigredo), Kapitel 1 Silber (Albedo). Sonne, Himmel und Schatten bekommen je Farbwelt eine andere Farbe. Ein Raum, der in mehreren Kapiteln vorkommt, wird trotzdem nur einmal gebacken: Die Engine rechnet sein Licht beim Mischen um.
 
-**Seelenfarben bleiben immer, wie sie sind.** Leuchtsteine, Kolben, Splitter und ihr Schein haben deshalb keine Rolle.
+**Leuchtfarben bleiben immer, wie sie sind.** Leuchtsteine, Kolben, Splitter und ihr Schein haben deshalb keine Rolle.
 
 ## `world3d/effekte/farbwelten.json`
 
@@ -46,10 +46,11 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 ```
 
 - `look.palette` sagt, in welcher Farbwelt die Lampen dieses Raums **geschrieben und gebacken** sind. Dort ist der Faktor genau 1. **Fehlt das Feld, wird nichts umgerechnet**, der Raum sieht in jedem Kapitel gleich aus.
+- **Eine Farbwelt, in der Räume gebacken sind, regelst du nicht einfach nach.** Leg vorher ihre alten Werte unter neuem Namen als eigene Vorlage ab und stell `look.palette` dieser Räume darauf um. Sonst rechnet die Engine mit einer Farbe zurück, in der nie gebacken wurde, und die Räume stimmen nicht mehr. **`npm run check -- licht` merkt das nicht.**
 - `role` sagt, was die Lampe ist. Ohne Rolle bleibt sie immer, wie sie ist. `role` steht nur an Lampen in `lights.json`.
 - Beide Felder zählen nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ergänzen, ohne neu zu backen.
 - **Eine Schicht, eine Rolle:** Gebackenes Licht einer `layer` geht zusammen in ein Bild und lässt sich nur als Ganzes färben. Alle Lampen einer Schicht haben deshalb dieselbe Rolle, oder keine hat eine. Lampen ohne `layer` bilden zusammen eine Schicht. Lampen mit `figures` oder `"bake": "none"` zählen nicht mit.
-- **Keine tönende Bildstimmung:** Stimmungen in einem Raum mit `look.palette` haben kein `tint`, `shadows` und `lights` und keine `saturation` außer 1. Sie färbten auch die Seelenfarben. Belichtung und Kontrast bleiben erlaubt.
+- **Keine tönende Bildstimmung:** Stimmungen in einem Raum mit `look.palette` haben kein `tint`, `shadows` und `lights` und keine `saturation` außer 1. Sie färbten auch die Leuchtfarben. Belichtung und Kontrast bleiben erlaubt.
 
 ## Umrechnen
 
@@ -63,18 +64,23 @@ Eigene Abstufungen der Lampen bleiben so erhalten. Kräftige Farben lassen sich 
 
 Gemaltes lässt sich nicht umrechnen. Unter einem Teil, das der Raum mit `show` schaltet, darf ein [Asset](asset.md#knoten) deshalb mehrere Fassungen haben: Knoten `palette:nigredo` und `palette:albedo`. Gezeigt wird die der geltenden Farbwelt, fehlt sie, die ihrer `base`. In JSON steht dazu nichts. Ein Raum, den es nur in einer Farbwelt gibt, malt seine Aussicht gleich passend.
 
+- Wer ein Teil mit Fassungen schaltet, nennt `look.palette`. Ein Raum ohne Farbwelt darf dasselbe Asset benutzen, solange er das Teil nicht schaltet.
+- Eine Regel ohne `when` muss es geben, sonst ist das Teil leer, solange keine Regel erfüllt ist.
+
 ## Regeln
 
 | Regel | Fehlercode |
 |---|---|
 | Die Datei hat die richtige Form | `room3d.invalid` |
 | Jede genannte Farbwelt gibt es: in `look.palette`, `base`, einer Regel und an einem Knoten. Bei Knoten zählen die Farbwelten aller Spiele, denn Assets gehören allen | `palette.unknown` |
+| Jedes Flag in den Regeln setzt der Inhalt irgendwo, auch in denen der Bildstimmungen | `room3d.flag-never` (offen) |
+| Der Bericht eines Assets nennt jede Fassung unter `palettes` | `room3d.report-invalid` |
 | `base` nennt eine Farbwelt ohne eigene `base` | `palette.base-nested` |
 | Jede Farbwelt hat alle Rollen, selbst oder von ihrer `base` | `palette.role-missing` |
-| Ein Raum mit `role` hat `look.palette` | `palette.home-missing` |
+| Ein Raum mit `role`, oder der ein Teil mit Fassungen schaltet, hat `look.palette` | `palette.home-missing` |
 | Gebackene Lampen einer Schicht haben dieselbe Rolle oder alle keine | `palette.layer-mixed` |
 | Keine Stimmung in einem Raum mit `look.palette` tönt das Bild, auch keine aus den Regeln für alle Räume | `palette.mood-tint` |
-| Fassungen hängen unter einem Teil mit `show`, und keine Farbwelt aus den Regeln bleibt leer | `palette.node-missing` |
+| Fassungen hängen unter einem Teil mit `show`, keine Farbwelt aus den Regeln bleibt leer, und eine Regel gilt immer | `palette.node-missing` |
 | Kein Farbanteil wächst gegen die gebackene Farbe auf mehr als das 4-Fache | `palette.coarse` (Hinweis) |
 
 ## Kommt noch
