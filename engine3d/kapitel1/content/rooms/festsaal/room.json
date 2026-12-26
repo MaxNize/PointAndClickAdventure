@@ -513,7 +513,7 @@
         "look": [
           {
             "type": "say",
-            "text": "„Fides Stannum“. Dass sie da hängt, hat er mir schon dreimal erzählt."
+            "text": "„Fides Stannum“. Dass sie da hängt, wusste ich schon. Von ihm."
           }
         ]
       }
@@ -689,7 +689,7 @@
         "look": [
           {
             "type": "say",
-            "text": "„Gloria Vitrum“. Kein Staub, nicht einmal oben. Wie hat er das gemacht?"
+            "text": "„Gloria Vitrum“. Kein Staub, nicht einmal oben. Wie macht man das?"
           }
         ]
       }
@@ -772,20 +772,35 @@
                       {
                         "type": "if",
                         "cond": {
-                          "flag": "k1.r07.klar"
+                          "flag": "k1.r07.gelesen"
                         },
                         "then": [
                           {
                             "type": "say",
-                            "text": "Zwei wollen ihn haben? Dann frag etwas, das nur einer wissen kann.",
+                            "text": "Du weißt, wem er gehört? Dann los. ‚Eilt‘ steht drauf.",
                             "speaker": "iuvare-sal-professor-alchemie"
                           }
                         ],
                         "else": [
                           {
-                            "type": "say",
-                            "text": "Kleiner Tipp: Was trennt noch mal, was nicht zusammengehört? Steht in deinem Buch.",
-                            "speaker": "iuvare-sal-professor-alchemie"
+                            "type": "if",
+                            "cond": {
+                              "flag": "k1.r07.klar"
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Frag jeden, der ihn haben will, etwas, das nur der Richtige wissen kann.",
+                                "speaker": "iuvare-sal-professor-alchemie"
+                              }
+                            ],
+                            "else": [
+                              {
+                                "type": "say",
+                                "text": "Kleiner Tipp: Was trennt noch mal, was nicht zusammengehört? Steht in deinem Buch.",
+                                "speaker": "iuvare-sal-professor-alchemie"
+                              }
+                            ]
                           }
                         ]
                       }
