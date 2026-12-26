@@ -85,7 +85,7 @@
     {
       "id": "professor-kiste",
       "at": [1330, 480],
-      "grey": [{ "box": [0.8, 0.36, 0.55], "at": [0, 0.18, 0], "color": "#6b4a35" }]
+      "grey": [{ "box": [0.8, 0.26, 0.55], "at": [0, 0.13, 0], "color": "#6b4a35" }]
     },
     {
       "id": "professor-teppich",
