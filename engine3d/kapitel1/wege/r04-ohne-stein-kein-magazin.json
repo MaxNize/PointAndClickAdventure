@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 1520, "y": 230, "facing": "front" },
+    "flags": [
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "iuvare.vorgestellt",
+      "honor.vorgestellt",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "ordo.gesehen",
+      "zeit.s1w4",
+      "k1.w4.leihzettel",
+      "memoria.vorgestellt"
+    ],
+    "inventory": [{ "item": "leihzettel", "count": 1 }, { "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-bibliothek" },
+    { "do": "exit", "target": "hotspot-gitter" },
+    { "do": "interact", "target": "fabula-membrana-bibliothekarin", "verb": "talk" },
+    { "do": "choose", "option": "gut" },
+    { "do": "exit", "target": "hotspot-gitter" },
+    { "do": "interact", "target": "fabula-membrana-bibliothekarin", "verb": "talk" },
+    { "do": "choose", "option": "licht" },
+    { "do": "choose", "option": "gut" },
+    { "do": "exit", "target": "hotspot-tuer-lehrgang" }
+  ],
+  "expect": {
+    "flags": ["k1.r04.begonnen", "zeit.s1w4"],
+    "without": ["k1.r04.erlaubt", "magazin.betreten", "geschichtsbuch", "k1.r09.begonnen"],
+    "items": ["leihzettel", "splitter"],
+    "ended": false
+  }
+}
