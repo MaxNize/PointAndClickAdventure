@@ -10,9 +10,9 @@ import type { StageRoom } from "../../world/stage.ts";
 import { createBank } from "./bank.ts";
 import { beatOf } from "./beat.ts";
 import { soundBoard, type Note } from "./board.ts";
-import { cueFor, DOOR_OPEN, doorNames, interactionNames, passed, pickUpNames, planRoom, type Cue, type RoomCues } from "./cues.ts";
+import { cueFor, doorNames, interactionNames, passed, pickUpNames, planRoom, type Cue, type RoomCues } from "./cues.ts";
 import { nextHall } from "./halls.ts";
-import { createHearing, doorSound } from "./hearing.ts";
+import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
 import { isMuteKey, keepSettings, loudness, wakes } from "./store.ts";
@@ -88,13 +88,7 @@ const sound: Feature = (ctx) => {
     events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors.filter((f) => r.room.drives.isOn("sounds", f.key)), world), world, { gain: actor === PLAYER ? 1 : OTHERS }); }),
     events.on("interactionStarted", ({ target, verb, item }) => { const r = active(); strike(r, cueFor(r.cues, ...interactionNames(target, item ?? verb, full))); }),
     runtime.events.on("error", ({ code }) => { if (code === "inventory.quest-limit") full = true; }),
-    events.on("transit", (e) => {
-      hearing.ride(e);
-      const name = doorSound(stage.worlds, e);
-      if (!name) return;
-      const [here, beyond] = name === DOOR_OPEN ? [e.from, e.to] : [e.to, e.from], r = rooms.get(here)!;
-      strike(r, cueFor(r.cues, ...doorNames(name, beyond)));
-    }),
+    events.on("transit", (e) => hearing.through(e, (name, here, beyond) => { const r = rooms.get(here)!; strike(r, cueFor(r.cues, ...doorNames(name, beyond))); })),
     runtime.events.on("inventoryChanged", ({ item, count: now }) => {
       const before = bag.get(item) ?? 0, r = active();
       bag.set(item, now);

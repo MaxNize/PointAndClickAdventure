@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { rideLight } from "../features/light/rideLight.ts";
+import { withDoor } from "../features/director/scenes/testScenes.ts";
 import { createHearing, CUT_SEC } from "../features/sound/hearing.ts";
 import { createCutWatch } from "../render/cut.ts";
 import type { SceneEvents } from "./context.ts";
@@ -127,6 +128,18 @@ test("FA-E-31: Klang: Bei einer Blende verklingt erst der alte Raum, dann kommt 
   assert.deepEqual(both(), ["off", "open", 0.4]);
   hearing.ride({ phase: "end", from: HOF, to: STUBE, passage });
   assert.deepEqual(both(), ["off", "open", undefined]);
+});
+
+test("FA-E-36: Klang: Mit „Bewegung verringern“ hört man die Tür am Anfang der Blende im alten Raum aufgehen und am Ende im neuen zufallen", (t) => {
+  let calm = true;
+  Object.assign(globalThis, { matchMedia: () => ({ get matches() { return calm; } }), location: { search: "" } });
+  t.after(() => { calm = false; });
+  const game = playPassages(t, { edit: withDoor }), { stage, look } = game, hearing = createHearing(stage), heard: unknown[] = [];
+  game.events.on("transit", (e) => hearing.through(e, (name, here, beyond) => heard.push([name, here, beyond, hearing.of(here), look.exposure])));
+  game.go(STUBE, "angekommen");
+  assert.deepEqual([heard, hearing.of(HOF), hearing.seconds], [[["tuer-auf", HOF, STUBE, "open", 1]], "off", 0.4], "danach verklingt der alte Raum samt der Klinke");
+  while (game.travel.active) game.frame(STEP);
+  assert.deepEqual(heard.slice(1), [["tuer-zu", STUBE, HOF, "open", 1]]);
 });
 
 test("FA-E-31: Klang: Ein Schnitt bricht ihn im selben Bild ab, danach gilt wieder die übliche Dauer", (t) => {

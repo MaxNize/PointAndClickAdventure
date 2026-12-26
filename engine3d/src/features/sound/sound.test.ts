@@ -54,19 +54,24 @@ test("FA-E-36: der genaueste Zuruf gewinnt, die längste Asset-ID auch", () => {
   assert.equal(ownerOf("tuerbogen-knarrt", ["tuer", "tuerbogen"]), "tuerbogen");
 });
 
-test("FA-E-36: An der Tür klingt es bei der Fahrt auf und zu, beim Schnitt nur zu, sonst gar nicht", () => {
+test("FA-E-36: An der Tür klingt es bei der Fahrt auf und zu, beim Schnitt nur zu, mit „Bewegung verringern“ genauso, sonst gar nicht", () => {
   const all = new Map([...rooms].map(([id, { room }]) => [id, room])), { foyer, werkstatt } = Object.fromEntries(all) as Record<string, Room3D>;
   const doors = (room: Room3D, more: object) => ({ ...room, doors: Object.fromEntries(Object.entries(room.doors).map(([h, d]) => [h, { ...d, ...more }])) });
   const closing = { open: false }, cut = { ...closing, how: "schnitt" };
-  const heard = (here: object, there: object, way?: Passage, to = "werkstatt", from = "foyer") => {
+  const heard = (here: object, there: object, way?: Passage, to = "werkstatt", from = "foyer", calm = false) => {
     const worlds = new Map([...all, ["foyer", doors(foyer!, here)], ["werkstatt", doors(werkstatt!, there)]]);
-    return (["start", "threshold", "end"] as const).map((phase) => doorSound(worlds, { phase, from, to, ...(way && { passage: way }) }) ?? "");
+    return (["start", "threshold", "end"] as const).map((phase) => doorSound(worlds, { phase, from, to, ...(way && { passage: way }) }, calm) ?? "");
   };
   const schnitt: Passage = { how: "schnitt" }, none = ["", "", ""];
   assert.deepEqual(heard(closing, closing), ["tuer-auf", "", "tuer-zu"], "Fahrt");
   assert.deepEqual(heard(cut, closing, schnitt), ["", "", "tuer-zu"], "Türschnitt");
   assert.deepEqual(heard(closing, cut, schnitt), none, "`how` steht nur auf der anderen Seite");
-  assert.deepEqual(heard(cut, closing, { how: "blende", ms: 800 }), none, "„Bewegung verringern“");
+  const blende: Passage = { how: "blende", ms: 800 }, calm = (here: object, there: object, to?: string, from?: string) => heard(here, there, blende, to, from, true);
+  assert.deepEqual(calm(closing, closing), ["tuer-auf", "", "tuer-zu"], "„Bewegung verringern“ statt der Fahrt");
+  assert.deepEqual(calm(cut, closing), ["", "", "tuer-zu"], "„Bewegung verringern“ statt des Schnitts");
+  assert.deepEqual(calm(closing, cut), ["tuer-auf", "", "tuer-zu"], "zurück durch dieselbe Tür");
+  assert.deepEqual([calm({ open: true }, { open: true }), calm(closing, closing, "galerie", "werkstatt")], [none, none], "offener Durchgang, keine Tür");
+  assert.deepEqual(heard(closing, closing, blende), none, "eine Blende, die `passages` nennt");
   assert.deepEqual([heard({ open: true }, { open: true }), heard({ ...cut, open: true }, { open: true }, schnitt)], [none, none], "steht immer offen");
   assert.deepEqual([heard(cut, cut, schnitt, "galerie", "werkstatt"), heard(cut, cut, schnitt, "foyer")], [none, none], "keine Tür, derselbe Raum");
 });
