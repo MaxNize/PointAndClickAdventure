@@ -1,0 +1,1477 @@
+{
+  "schemaVersion": 1,
+  "id": "magazin",
+  "name": "Magazin",
+  "walkable": {
+    "outer": [
+      [70, 890],
+      [290, 890],
+      [290, 520],
+      [470, 520],
+      [470, 890],
+      [1110, 890],
+      [1110, 520],
+      [1290, 520],
+      [1290, 890],
+      [1930, 890],
+      [1930, 520],
+      [2110, 520],
+      [2110, 890],
+      [2330, 890],
+      [2330, 1290],
+      [70, 1290]
+    ]
+  },
+  "depth": { "far": { "y": 520, "scale": 1 }, "near": { "y": 1290, "scale": 1 } },
+  "spawns": { "von-bibliothek": { "x": 700, "y": 1000, "facing": "right" } },
+  "parts": {
+    "buch-409": { "visibleIf": { "not": { "flag": "k1.r04.geloest" } } },
+    "regal-weiss": {
+      "visibleIf": { "all": [{ "flag": "k1.r04.splitter" }, { "not": { "flag": "k1.r04.geloest" } }] }
+    }
+  },
+  "onEnter": [
+    { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+    { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+    { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+    { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+    { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+    { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+    { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+    { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+    { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+    { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+    { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+    { "type": "setFlag", "flag": "k1.r04.licht" },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "magazin.betreten" } },
+      "then": [
+        { "type": "setFlag", "flag": "magazin.betreten" },
+        { "type": "startCutscene", "cutscene": "magazin-ankunft" }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-gitter-bibliothek": {
+      "name": "Gittertür zur Bibliothek",
+      "walkTo": { "x": 150, "y": 980 },
+      "facing": "left",
+      "verbs": { "look": [{ "type": "say", "text": "Zwischen den Stäben ist es noch ein bisschen hell." }] },
+      "exit": { "room": "bibliothek", "spawn": "von-magazin" }
+    },
+    "hotspot-gang-a": {
+      "name": "Gang A",
+      "walkTo": { "x": 380, "y": 900 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "A wie Alchemie. Es riecht nach altem Ruß." }] },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-a1": {
+      "name": "Gang A, vorn links",
+      "walkTo": { "x": 340, "y": 740 },
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Wenn ich atme, atmen die Schatten mit." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-a1" },
+                    "then": [{ "type": "say", "text": "„Alchemie, Jahre 1 bis 150.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-a1" },
+                      {
+                        "type": "say",
+                        "text": "„Alchemie, Jahre 1 bis 150.“ Hier stimmt weder das Fach noch das Jahr."
+                      },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-a2": {
+      "name": "Gang A, vorn rechts",
+      "walkTo": { "x": 420, "y": 740 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Buchrücken an Buchrücken. Die Jahre stehen klein auf dem Brett, zum Lesen muss ich ganz nah heran."
+          }
+        ],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-a2" },
+                    "then": [{ "type": "say", "text": "„Alchemie, Jahre 151 bis 300.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-a2" },
+                      {
+                        "type": "say",
+                        "text": "„Alchemie, Jahre 151 bis 300.“ Hier stimmt weder das Fach noch das Jahr."
+                      },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-a3": {
+      "name": "Gang A, hinten links",
+      "walkTo": { "x": 340, "y": 560 },
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Meine Hand macht aus jedem Buch einen Turm an der Wand." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-a3" },
+                    "then": [{ "type": "say", "text": "„Alchemie, Jahre 301 bis 450.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-a3" },
+                      { "type": "say", "text": "„Alchemie, Jahre 301 bis 450.“ Das Jahr stimmt. Das Fach nicht." },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-a4": {
+      "name": "Gang A, hinten rechts",
+      "walkTo": { "x": 420, "y": 560 },
+      "facing": "right",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Wenn ich atme, atmen die Schatten mit." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-a4" },
+                    "then": [{ "type": "say", "text": "„Alchemie, Jahre 451 bis heute.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-a4" },
+                      {
+                        "type": "say",
+                        "text": "„Alchemie, Jahre 451 bis heute.“ Hier stimmt weder das Fach noch das Jahr."
+                      },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-gang-h": {
+      "name": "Gang H",
+      "walkTo": { "x": 1200, "y": 900 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "H wie Heilkunde. Jemand hat ein Pflaster an die Ecke geklebt." }]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-h1": {
+      "name": "Gang H, vorn links",
+      "walkTo": { "x": 1160, "y": 740 },
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Meine Hand macht aus jedem Buch einen Turm an der Wand." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-h1" },
+                    "then": [{ "type": "say", "text": "„Heilkunde, Jahre 1 bis 150.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-h1" },
+                      {
+                        "type": "say",
+                        "text": "„Heilkunde, Jahre 1 bis 150.“ Hier stimmt weder das Fach noch das Jahr."
+                      },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-h2": {
+      "name": "Gang H, vorn rechts",
+      "walkTo": { "x": 1240, "y": 740 },
+      "facing": "right",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Wenn ich atme, atmen die Schatten mit." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-h2" },
+                    "then": [{ "type": "say", "text": "„Heilkunde, Jahre 151 bis 300.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-h2" },
+                      {
+                        "type": "say",
+                        "text": "„Heilkunde, Jahre 151 bis 300.“ Hier stimmt weder das Fach noch das Jahr."
+                      },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-h3": {
+      "name": "Gang H, hinten links",
+      "walkTo": { "x": 1160, "y": 560 },
+      "facing": "left",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Buchrücken an Buchrücken. Die Jahre stehen klein auf dem Brett, zum Lesen muss ich ganz nah heran."
+          }
+        ],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-h3" },
+                    "then": [{ "type": "say", "text": "„Heilkunde, Jahre 301 bis 450.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-h3" },
+                      { "type": "say", "text": "„Heilkunde, Jahre 301 bis 450.“ Das Jahr stimmt. Das Fach nicht." },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-h4": {
+      "name": "Gang H, hinten rechts",
+      "walkTo": { "x": 1240, "y": 560 },
+      "facing": "right",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Meine Hand macht aus jedem Buch einen Turm an der Wand." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-h4" },
+                    "then": [{ "type": "say", "text": "„Heilkunde, Jahre 451 bis heute.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-h4" },
+                      {
+                        "type": "say",
+                        "text": "„Heilkunde, Jahre 451 bis heute.“ Hier stimmt weder das Fach noch das Jahr."
+                      },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-gang-g": {
+      "name": "Gang G",
+      "walkTo": { "x": 2020, "y": 900 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "G wie Geschichte. Der Staub liegt hier, als gehörte er zum Bestand." }]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-g1": {
+      "name": "Gang G, vorn links",
+      "walkTo": { "x": 1980, "y": 740 },
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Wenn ich atme, atmen die Schatten mit." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-g1" },
+                    "then": [{ "type": "say", "text": "„Geschichte, Jahre 1 bis 150.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-g1" },
+                      { "type": "say", "text": "„Geschichte, Jahre 1 bis 150.“ Das Fach stimmt. Das Jahr nicht." },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-g2": {
+      "name": "Gang G, vorn rechts",
+      "walkTo": { "x": 2060, "y": 740 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Buchrücken an Buchrücken. Die Jahre stehen klein auf dem Brett, zum Lesen muss ich ganz nah heran."
+          }
+        ],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-g2" },
+                    "then": [{ "type": "say", "text": "„Geschichte, Jahre 151 bis 300.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-g2" },
+                      { "type": "say", "text": "„Geschichte, Jahre 151 bis 300.“ Das Fach stimmt. Das Jahr nicht." },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-g3": {
+      "name": "Gang G, hinten links",
+      "walkTo": { "x": 1980, "y": 560 },
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Meine Hand macht aus jedem Buch einen Turm an der Wand." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Eine Lücke, so breit wie mein Buch." }],
+            "else": [
+              { "type": "say", "text": "„Geschichte, Jahre 301 bis 450.“ 407, 408 … 409!" },
+              { "type": "addItem", "item": "geschichtsbuch" },
+              { "type": "setFlag", "flag": "k1.r04.geloest" },
+              { "type": "say", "text": "Da bist du ja. Jetzt nur noch dem Licht nach, zurück zum Gitter." }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-g4": {
+      "name": "Gang G, hinten rechts",
+      "walkTo": { "x": 2060, "y": 560 },
+      "facing": "right",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Wenn ich atme, atmen die Schatten mit." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "geschichtsbuch" },
+            "then": [{ "type": "say", "text": "Ich habe, was ich brauche." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r04.splitter" },
+                "then": [{ "type": "say", "text": "Nein. Der letzte Gang, hinten links. Das weiß ich doch." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r04.regal-g4" },
+                    "then": [{ "type": "say", "text": "„Geschichte, Jahre 451 bis heute.“ Da war ich schon." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r04.regal-g4" },
+                      { "type": "say", "text": "„Geschichte, Jahre 451 bis heute.“ Das Fach stimmt. Das Jahr nicht." },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "atLeast": {
+                            "count": 3,
+                            "of": [
+                              { "flag": "k1.r04.regal-a1" },
+                              { "flag": "k1.r04.regal-a2" },
+                              { "flag": "k1.r04.regal-a3" },
+                              { "flag": "k1.r04.regal-a4" },
+                              { "flag": "k1.r04.regal-h1" },
+                              { "flag": "k1.r04.regal-h2" },
+                              { "flag": "k1.r04.regal-h3" },
+                              { "flag": "k1.r04.regal-h4" },
+                              { "flag": "k1.r04.regal-g1" },
+                              { "flag": "k1.r04.regal-g2" },
+                              { "flag": "k1.r04.regal-g4" }
+                            ]
+                          }
+                        },
+                        "then": [{ "type": "startCutscene", "cutscene": "r04-dunkel" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "atLeast": {
+                                "count": 2,
+                                "of": [
+                                  { "flag": "k1.r04.regal-a1" },
+                                  { "flag": "k1.r04.regal-a2" },
+                                  { "flag": "k1.r04.regal-a3" },
+                                  { "flag": "k1.r04.regal-a4" },
+                                  { "flag": "k1.r04.regal-h1" },
+                                  { "flag": "k1.r04.regal-h2" },
+                                  { "flag": "k1.r04.regal-h3" },
+                                  { "flag": "k1.r04.regal-h4" },
+                                  { "flag": "k1.r04.regal-g1" },
+                                  { "flag": "k1.r04.regal-g2" },
+                                  { "flag": "k1.r04.regal-g4" }
+                                ]
+                              }
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Der Stein glimmt nur noch. Noch ein falsches Regal, und ich stehe im Dunkeln."
+                              }
+                            ],
+                            "else": [{ "type": "say", "text": "Der Stein ist schwächer geworden." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "hasItem": "geschichtsbuch" }, { "flag": "k1.r04.splitter" }] },
+            "then": [{ "type": "say", "text": "Ich weiß doch schon, wo es steht." }],
+            "else": [
+              { "type": "removeItem", "item": "splitter" },
+              { "type": "setFlag", "flag": "k1.r04.splitter" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-a4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h3" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-h4" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g1" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g2" },
+              { "type": "clearFlag", "flag": "k1.r04.regal-g4" },
+              { "type": "say", "text": "Natürlich. Der letzte Gang, hinten links." },
+              { "type": "say", "text": "Das habe ich mir doch gemerkt." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-1": {
+      "name": "Lampe",
+      "walkTo": { "x": 810, "y": 920 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Kalt. Am Docht hängt ein Zettel: „Nein.“" }] }
+    },
+    "hotspot-lampe-2": {
+      "name": "Lampe",
+      "walkTo": { "x": 1590, "y": 920 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Auch kalt. Auf diesem Zettel steht: „Hier auch nicht.“" }] }
+    }
+  }
+}

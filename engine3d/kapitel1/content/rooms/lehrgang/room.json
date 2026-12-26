@@ -35,7 +35,11 @@
         {
           "type": "if",
           "cond": {
-            "all": [{ "flag": "zeit.s1w4" }, { "hasItem": "geschichtsbuch" }, { "not": { "flag": "k1.r09.begonnen" } }]
+            "all": [
+              { "flag": "zeit.s1w4" },
+              { "hasItem": "geschichtsbuch" },
+              { "not": { "flag": "k1.r09.begonnen" } }
+            ]
           },
           "then": [
             { "type": "setFlag", "flag": "k1.r09.begonnen" },
@@ -55,14 +59,21 @@
         {
           "type": "if",
           "cond": { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.begonnen" } }] },
-          "then": [{ "type": "setFlag", "flag": "k1.w2.begonnen" }, { "type": "startCutscene", "cutscene": "woche-2" }]
+          "then": [
+            { "type": "setFlag", "flag": "k1.w2.begonnen" },
+            { "type": "startCutscene", "cutscene": "woche-2" }
+          ]
         },
         {
           "type": "if",
           "cond": {
             "all": [
               {
-                "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r02.vorbei" }, { "not": { "flag": "k1.r03.begonnen" } }]
+                "all": [
+                  { "flag": "zeit.s1w2" },
+                  { "flag": "k1.r02.vorbei" },
+                  { "not": { "flag": "k1.r03.begonnen" } }
+                ]
               },
               { "not": { "flag": "k1.w2.freunde" } }
             ]
@@ -124,7 +135,9 @@
       "name": "Tür zum Lehrsaal",
       "walkTo": { "x": 150, "y": 200 },
       "facing": "left",
-      "verbs": { "look": [{ "type": "say", "text": "Der Lehrsaal. Dahinter riecht es nach Kohle und nassem Stein." }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Lehrsaal. Dahinter riecht es nach Kohle und nassem Stein." }]
+      },
       "exit": {
         "room": "lehrsaal",
         "spawn": "von-lehrgang",
@@ -324,20 +337,14 @@
       "name": "Tür zur Bibliothek",
       "walkTo": { "x": 1520, "y": 170 },
       "facing": "back",
-      "verbs": {
-        "look": [{ "type": "say", "text": "Die Bibliothek. Sogar die Klinke ist leise." }],
-        "open": [
-          {
-            "type": "if",
-            "cond": { "hasItem": "leihzettel" },
-            "then": [
-              { "type": "removeItem", "item": "leihzettel" },
-              { "type": "addItem", "item": "geschichtsbuch" },
-              { "type": "changeRoom", "room": "lehrgang", "spawn": "von-bibliothek" }
-            ],
-            "else": [{ "type": "say", "text": "Ohne Leihzettel brauche ich da nicht hinein." }]
-          }
-        ]
+      "verbs": { "look": [{ "type": "say", "text": "Die Bibliothek. Sogar die Klinke ist leise." }] },
+      "exit": {
+        "room": "bibliothek",
+        "spawn": "von-lehrgang",
+        "if": {
+          "all": [{ "flag": "zeit.s1w4" }, { "any": [{ "hasItem": "leihzettel" }, { "hasItem": "geschichtsbuch" }] }]
+        },
+        "else": [{ "type": "say", "text": "Ohne Leihzettel brauche ich da nicht hinein." }]
       }
     },
     "hotspot-guttas-tuer": {
@@ -451,7 +458,8 @@
       "visibleIf": {
         "all": [
           { "not": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s2w1" }, { "flag": "zeit.s2w14" }] } },
-          { "not": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] } }
+          { "not": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] } },
+          { "not": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] } }
         ]
       }
     },
@@ -462,7 +470,15 @@
     "fenster-abend": { "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] } },
     "guttas-tuer-zu": { "visibleIf": { "not": { "flag": "gutta.tuer-offen" } } },
     "guttas-tuer-offen": { "visibleIf": { "flag": "gutta.tuer-offen" } },
-    "vitrine-stein": { "visibleIf": { "flag": "k1.r03.vorbei" } }
+    "vitrine-stein": { "visibleIf": { "flag": "k1.r03.vorbei" } },
+    "herbst-tag": {
+      "visibleIf": {
+        "all": [
+          { "not": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s2w1" }, { "flag": "zeit.s2w14" }] } },
+          { "not": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] } }
+        ]
+      }
+    }
   },
   "characters": [
     {
@@ -501,8 +517,8 @@
     },
     {
       "character": "fides-stannum-neuer-freund",
-      "x": 1205,
-      "y": 440,
+      "x": 1168,
+      "y": 435,
       "facing": "left",
       "walkTo": { "x": 850, "y": 330 },
       "visibleIf": {
@@ -528,8 +544,8 @@
     },
     {
       "character": "honor-plumbum-mitschueler",
-      "x": 1320,
-      "y": 400,
+      "x": 1258,
+      "y": 385,
       "facing": "left",
       "walkTo": { "x": 850, "y": 330 },
       "visibleIf": {
@@ -566,8 +582,8 @@
     },
     {
       "character": "fides-stannum-neuer-freund",
-      "x": 1205,
-      "y": 440,
+      "x": 1168,
+      "y": 435,
       "facing": "left",
       "walkTo": { "x": 850, "y": 330 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
@@ -584,8 +600,8 @@
     },
     {
       "character": "honor-plumbum-mitschueler",
-      "x": 1320,
-      "y": 400,
+      "x": 1258,
+      "y": 385,
       "facing": "left",
       "walkTo": { "x": 850, "y": 330 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w1-techniken" }, { "not": { "flag": "k1.r01.geloest" } }] },
