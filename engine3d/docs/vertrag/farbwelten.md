@@ -47,6 +47,7 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 
 - `look.palette` sagt, in welcher Farbwelt die Lampen dieses Raums **geschrieben und gebacken** sind. Dort ist der Faktor genau 1. **Fehlt das Feld, wird nichts umgerechnet**, der Raum sieht in jedem Kapitel gleich aus.
 - `role` sagt, was die Lampe ist. Ohne Rolle bleibt sie immer, wie sie ist. `role` steht nur an Lampen in `lights.json`.
+- Beide Felder zählen nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ergänzen, ohne neu zu backen.
 - **Eine Schicht, eine Rolle:** Gebackenes Licht einer `layer` geht zusammen in ein Bild und lässt sich nur als Ganzes färben. Alle Lampen einer Schicht haben deshalb dieselbe Rolle, oder keine hat eine. Lampen ohne `layer` bilden zusammen eine Schicht. Lampen mit `figures` oder `"bake": "none"` zählen nicht mit.
 - **Keine tönende Bildstimmung:** Stimmungen in einem Raum mit `look.palette` haben kein `tint`, `shadows` und `lights` und keine `saturation` außer 1. Sie färbten auch die Seelenfarben. Belichtung und Kontrast bleiben erlaubt.
 

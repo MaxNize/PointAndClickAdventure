@@ -113,7 +113,7 @@ npm run licht -- keller              # für den Commit, einige Minuten
 | Zählt dazu | Zählt nicht dazu |
 |---|---|
 | `base.json`, auch die Standardkamera darin | `cameras.json` |
-| `lights.json` | darin nur `look.picture` |
+| `lights.json` | darin nur `look.picture`, `look.palette` und `role` |
 | `emitters.json` und alle Dateien nach Themen, etwa `presse.json` | `sounds.json`, `figuren.json`, `effekte.json`, `szenen.json` |
 | die GLB jedes Assets im Raum | Assets, die nicht im Raum stehen, und die [Beigaben](schicht.md#beigaben) eines späteren Kapitels |
 | der Rechenschritt selbst (`tools/licht/`) | |
