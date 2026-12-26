@@ -15,7 +15,7 @@ export default defineAsset({
   build(kit) {
     kit.ambient({ distance: 0.25, growth: 0.05, detail: 0.15, ground: true, wall: false });
     return kit.group(
-      ...meshes(kit, stack(portal(kit), behind(kit, portal(kit)), { "holz-dunkel": framed(kit, HOLE, 0), putz: [doorstep(kit, HOLE, 0.007)], messing: BANDS.map((y) => pintle(kit, 1, y, 0.13)) })),
+      ...meshes(kit, stack(portal(kit, { name: true }), behind(kit, portal(kit, { name: false })), { "holz-dunkel": framed(kit, HOLE, 0), putz: [doorstep(kit, HOLE, 0.007)], messing: BANDS.map((y) => pintle(kit, 1, y, 0.13)) })),
       leafPivot(kit, "tuerblatt", 1, ...meshes(kit, leaf(kit))),
       ...doorTargets(kit, "hotspot-tuer-bibliothek", "hotspot-tuer-lehrgang"),
     );

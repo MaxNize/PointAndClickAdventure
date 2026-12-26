@@ -16,7 +16,12 @@ export const capitals = (kit: Kit, { text, at, size }: Line, z: number): BufferG
 /** Eine Zeile mit der Feder, als flache Striche */
 export function handwritten(kit: Kit, { text, at, size }: Line, z: number, wide = size * 0.1): BufferGeometry {
   const { strokes } = script(text, at, { size, align: "center", random: kit.rng(`schild-${text}`) });
-  return kit.place(kit.merge(strokes.map((s) => stroke(kit, s, wide))), { at: [0, 0, z], scale: [1, 1, 0.4] });
+  // Punkte sind Striche, die kürzer sind als breit: Aus ihnen wird ein Klecks
+  const dot = (s: readonly V2[]): BufferGeometry | undefined => {
+    const [xs, ys] = [s.map((p) => p[0]), s.map((p) => p[1])], w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    return Math.hypot(w, h) > size * 0.2 ? undefined : kit.place(kit.lathe([[0, 0], [wide * 1.35, 0], [wide * 1.1, wide], [0, wide]], { segments: 7, bevel: 0 }), { at: [Math.min(...xs) + w / 2, Math.min(...ys) + h / 2, 0], rotate: [90, 0, 0] });
+  };
+  return kit.place(kit.merge(strokes.map((s) => dot(s) ?? stroke(kit, s, wide))), { at: [0, 0, z], scale: [1, 1, 0.4] });
 }
 
 /** Platte mit Schraubenköpfen in den Ecken, Mitte im Ursprung */

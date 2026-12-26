@@ -28,7 +28,8 @@ function book(kit: Kit, [x, y, z]: V3): { pages: BufferGeometry; cover: BufferGe
   };
 }
 
-export function portal(kit: Kit): Goods {
+/** `name`: Die Aufschrift steht nur im Gang */
+export function portal(kit: Kit, { name: named }: { name: boolean }): Goods {
   const { wide, proud, band } = PORTAL, out: BufferGeometry[] = [], add = (g: BufferGeometry, tone = 0.2) => out.push(own(walnut(kit, g, tone))), low = HIGH + band, w = wide - HALF + 0.004;
   for (const s of [-1, 1]) {
     const x = s * (HALF - 0.004 + w / 2);
@@ -46,5 +47,5 @@ export function portal(kit: Kit): Goods {
   const { pages, cover, lines } = book(kit, [0, low + 0.07, 0.05]);
   add(cover, 0.05);
   const name = kit.paint(capitals(kit, { text: "BIBLIOTHEK", at: [0, HIGH + 0.054], size: 0.07 }, proud + 0.002), { wear: 0.6, dirt: 0.2 });
-  return { "holz-dunkel": out, messing: [name, lines], holz: [own(kit.paint(kit.paint(pages, { tone: 0.95 }), { tone: 0, dirt: 0.4, where: ([x]) => Math.max(0, 1 - Math.abs(x) / 0.03) }))] };
+  return { "holz-dunkel": out, messing: named ? [name, lines] : [lines], holz: [own(kit.paint(kit.paint(pages, { tone: 0.95 }), { tone: 0, dirt: 0.4, where: ([x]) => Math.max(0, 1 - Math.abs(x) / 0.03) }))] };
 }
