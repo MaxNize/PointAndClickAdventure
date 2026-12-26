@@ -32,7 +32,7 @@ const NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave
 for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.vita!;
 
 /** Der Professor ist da. Hell stehen alle Läden offen, dunkel sind alle zu. */
-export const LIGHT = ["lehrgang.betreten", "vorlesung.kennengelernt", "vorlesung.professor-da", "vorlesung.vorbei"], DARK = [...LIGHT, "lehrsaal.laden-1", "lehrsaal.laden-2", "lehrsaal.laden-3", "lehrsaal.dunkel"];
+export const LIGHT = ["zeit.s1w1", "lehrgang.betreten", "vorlesung.kennengelernt", "vorlesung.professor-da", "vorlesung.vorbei"], DARK = [...LIGHT, "lehrsaal.laden-1", "lehrsaal.laden-2", "lehrsaal.laden-3", "lehrsaal.dunkel"];
 export const roomOf = (id: string) => content.rooms.get(id)!.def;
 
 export function play(t: { after(fn: () => void): void }) {

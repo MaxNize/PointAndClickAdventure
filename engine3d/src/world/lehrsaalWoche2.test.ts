@@ -12,7 +12,7 @@ import { badShot, blockedFloor, content, crowded, leavesPicture, LIGHT, play, ro
 import { standardGoal } from "./viewCamera.ts";
 
 const SAAL = "lehrsaal", HONOR = "honor-plumbum-mitschueler", DOMINAE = "dominae-feroces-klassenclown";
-const W2 = [...LIGHT, "k1.r01.geloest", "zeit.s1w2"], TISCH = [...W2, "k1.r02.begonnen"], KESSEL = [...TISCH, "k1.r02.vorbei", "k1.w2.freunde", "k1.r03.begonnen", "k1.r03.kruemel"];
+const W2 = [...LIGHT.filter((f) => f !== "zeit.s1w1"), "k1.r01.geloest", "zeit.s1w2"], TISCH = [...W2, "k1.r02.begonnen"], KESSEL = [...TISCH, "k1.r02.vorbei", "k1.w2.freunde", "k1.r03.begonnen", "k1.r03.kruemel"];
 const STANDS: [name: string, flags: string[], there: string[], figures: string[]][] = [
   ["Honor zeigt es", W2, [], [HONOR]],
   ["am Blei", TISCH, ["hotspot-blei", "hotspot-notizen"], [HONOR]],

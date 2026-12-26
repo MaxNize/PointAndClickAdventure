@@ -8,6 +8,9 @@
 .scene-text[data-plain][data-single] .scene-text__first { bottom: calc(25.5% + 1.15em); }
 .scene-text[data-plain]::before, .scene-text[data-plain] .scene-text__line { display: none; }
 .scene-text p { margin: 0; text-shadow: 0 0 24px #1a1024, 0 1px 3px #0d0815; }
+/* Ohne Linie steht die Schrift oft vor hellen Fenstern: ein dunkler Hof dicht um die Buchstaben. Mehrfach übereinander, damit
+   auch dünne Striche mindestens 4,5:1 haben. Das Bild daneben bleibt, wie es ist, auch das Schlussbild des Prologs. */
+.scene-text[data-plain] .scene-text__first { --hof: rgb(8 5 14); text-shadow: 0 0 0.15em var(--hof), 0 0 0.15em var(--hof), 0 0 0.15em var(--hof), 0 0 0.15em var(--hof), 0 0 0.15em var(--hof), 0 0 0.4em var(--hof), 0 0 0.4em var(--hof), 0 0 0.4em var(--hof), 0 0 0.9em rgb(8 5 14 / 0.8); }
 .scene-text .scene-text__first { position: absolute; left: 0; right: 0; bottom: calc(25.5% + 0.35em); font-size: max(26px, calc(3.1 * var(--vw))); padding-left: 0.42em; letter-spacing: 0.42em; }
 .scene-text[data-single] .scene-text__first { font-size: max(22px, calc(2.5 * var(--vw))); padding-left: 0.12em; letter-spacing: 0.12em; }
 .scene-text__below { position: absolute; left: 0; right: 0; top: calc(74.5% + 0.55em); font-size: max(17px, calc(1.75 * var(--vw))); letter-spacing: 0.08em; line-height: 1.35; }

@@ -165,6 +165,9 @@
       "ui": false,
       "marks": {
         "schau": { "when": { "says": "honor-plumbum-mitschueler", "nth": 2 } },
+        "trueb": { "when": { "flag": "k1.r02.trueb" } },
+        "immer": { "when": { "says": "honor-plumbum-mitschueler", "nth": 4 } },
+        "klumpen": { "when": { "flag": "k1.r02.klumpen" } },
         "blei": { "when": { "says": "honor-plumbum-mitschueler", "nth": 6 } }
       },
       "shots": [
@@ -172,15 +175,39 @@
           "how": "schnitt",
           "path": [
             { "t": 0, "position": [7.5, 2.3, 7.4], "target": [5.9, 1.5, 0.6], "fov": 36 },
-            { "t": 9, "position": [7.2, 2.2, 6.7], "target": [5.9, 1.45, 0.6], "fov": 36 }
+            { "t": 5, "position": [7.5, 2.1, 6.9], "target": [7.35, 1.45, 0.6], "fov": 36 }
           ]
         },
         {
           "mark": "schau",
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [5.9, 1.7, 4.3], "target": [5.75, 1.1, 1.85], "fov": 38 },
-            { "t": 16, "position": [5.882, 1.628, 4.006], "target": [5.75, 1.1, 1.85], "fov": 38 }
+            { "t": 0, "position": [5.9, 1.65, 5.3], "target": [5.6, 1.25, 2.1], "fov": 34 },
+            { "t": 12, "position": [5.88, 1.63, 5.0], "target": [5.6, 1.25, 2.1], "fov": 34 }
+          ]
+        },
+        {
+          "mark": "trueb",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.45, 2.75], "target": [5.4, 0.88, 2.1], "fov": 26 },
+            { "t": 5, "position": [5.9, 1.4, 2.69], "target": [5.4, 0.88, 2.1], "fov": 26 }
+          ]
+        },
+        {
+          "mark": "immer",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.88, 1.63, 5.0], "target": [5.6, 1.25, 2.1], "fov": 34 },
+            { "t": 8, "position": [5.87, 1.62, 4.8], "target": [5.6, 1.25, 2.1], "fov": 34 }
+          ]
+        },
+        {
+          "mark": "klumpen",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.45, 2.75], "target": [5.4, 0.88, 2.1], "fov": 26 },
+            { "t": 5, "position": [5.9, 1.4, 2.69], "target": [5.4, 0.88, 2.1], "fov": 26 }
           ]
         },
         {
@@ -197,6 +224,7 @@
       "on": "cutscene",
       "ui": false,
       "marks": {
+        "zinn": { "when": { "says": "honor-plumbum-mitschueler", "nth": 1 } },
         "warum": { "when": { "says": "honor-plumbum-mitschueler", "nth": 2 } },
         "er": { "when": { "says": "honor-plumbum-mitschueler", "nth": 4 } }
       },
@@ -204,8 +232,16 @@
         {
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [6.7, 1.5, 3.1], "target": [5.4, 1.05, 2.05], "fov": 32 },
-            { "t": 9, "position": [6.596, 1.464, 3.016], "target": [5.4, 1.05, 2.05], "fov": 32 }
+            { "t": 0, "position": [5.95, 1.45, 2.75], "target": [5.4, 0.88, 2.1], "fov": 26 },
+            { "t": 4, "position": [5.9, 1.4, 2.69], "target": [5.4, 0.88, 2.1], "fov": 26 }
+          ]
+        },
+        {
+          "mark": "zinn",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.3, 1.6, 5.2], "target": [6.0, 1.3, 2.1], "fov": 30 },
+            { "t": 8, "position": [6.27, 1.6, 4.98], "target": [6.0, 1.3, 2.1], "fov": 30 }
           ]
         },
         {
@@ -251,13 +287,24 @@
     "r02-splitter": {
       "on": "cutscene",
       "ui": false,
-      "marks": { "stimmt": { "when": { "says": "honor-plumbum-mitschueler", "nth": 2 } } },
+      "marks": {
+        "zinn": { "when": { "says": "honor-plumbum-mitschueler", "nth": 1 } },
+        "stimmt": { "when": { "says": "honor-plumbum-mitschueler", "nth": 2 } }
+      },
       "shots": [
         {
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [6.7, 1.5, 3.1], "target": [5.4, 1.05, 2.05], "fov": 32 },
-            { "t": 8, "position": [6.596, 1.464, 3.016], "target": [5.4, 1.05, 2.05], "fov": 32 }
+            { "t": 0, "position": [5.95, 1.45, 2.75], "target": [5.4, 0.88, 2.1], "fov": 26 },
+            { "t": 4, "position": [5.9, 1.4, 2.69], "target": [5.4, 0.88, 2.1], "fov": 26 }
+          ]
+        },
+        {
+          "mark": "zinn",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.3, 1.6, 5.2], "target": [6.0, 1.3, 2.1], "fov": 30 },
+            { "t": 8, "position": [6.27, 1.6, 4.98], "target": [6.0, 1.3, 2.1], "fov": 30 }
           ]
         },
         {
@@ -269,6 +316,51 @@
           ]
         }
       ]
+    },
+    "r02-klaerwasser": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "immer": { "when": { "says": "honor-plumbum-mitschueler", "nth": 1 } } },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.95, 1.45, 2.75], "target": [5.4, 0.88, 2.1], "fov": 26 }]
+        },
+        {
+          "mark": "immer",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [6.3, 1.6, 5.2], "target": [6.0, 1.3, 2.1], "fov": 30 }]
+        }
+      ],
+      "back": 0
+    },
+    "r02-spaene": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "honor": { "when": { "says": "honor-plumbum-mitschueler", "nth": 1 } } },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.95, 1.45, 2.75], "target": [5.4, 0.88, 2.1], "fov": 26 }]
+        },
+        {
+          "mark": "honor",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [6.3, 1.6, 5.2], "target": [6.0, 1.3, 2.1], "fov": 30 }]
+        }
+      ],
+      "back": 0
+    },
+    "r02-geklebt": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.95, 1.45, 2.75], "target": [5.4, 0.88, 2.1], "fov": 26 }]
+        }
+      ],
+      "back": 0
     },
     "raetsel-r02-fehler": {
       "on": "dialog",
@@ -356,8 +448,8 @@
         {
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [2.35, 1.75, 4.1], "target": [2.35, 1.1, 2.1], "fov": 42 },
-            { "t": 12, "position": [2.35, 1.698, 3.94], "target": [2.35, 1.1, 2.1], "fov": 42 }
+            { "t": 0, "position": [2.33, 1.7, 4.15], "target": [2.33, 1.15, 2.5], "fov": 52 },
+            { "t": 12, "position": [2.33, 1.68, 4.07], "target": [2.33, 1.15, 2.5], "fov": 52 }
           ]
         },
         {
@@ -385,8 +477,8 @@
         {
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [2.35, 1.75, 4.1], "target": [2.35, 1.1, 2.1], "fov": 42 },
-            { "t": 6, "position": [2.35, 1.698, 3.94], "target": [2.35, 1.1, 2.1], "fov": 42 }
+            { "t": 0, "position": [2.33, 1.7, 4.15], "target": [2.33, 1.15, 2.5], "fov": 52 },
+            { "t": 6, "position": [2.33, 1.68, 4.07], "target": [2.33, 1.15, 2.5], "fov": 52 }
           ]
         },
         {
@@ -398,8 +490,8 @@
           "mark": "hand",
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [2.15, 1.3, 3.65], "target": [1.47, 1.02, 2.8], "fov": 32 },
-            { "t": 4, "position": [2.096, 1.278, 3.582], "target": [1.47, 1.02, 2.8], "fov": 32 }
+            { "t": 0, "position": [1.9, 1.0, 3.6], "target": [1.37, 0.85, 2.88], "fov": 14 },
+            { "t": 4, "position": [1.87, 0.99, 3.56], "target": [1.37, 0.85, 2.88], "fov": 14 }
           ]
         },
         {
@@ -421,8 +513,8 @@
         {
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [2.35, 1.75, 4.1], "target": [2.35, 1.1, 2.1], "fov": 42 },
-            { "t": 6, "position": [2.35, 1.698, 3.94], "target": [2.35, 1.1, 2.1], "fov": 42 }
+            { "t": 0, "position": [2.33, 1.7, 4.15], "target": [2.33, 1.15, 2.5], "fov": 52 },
+            { "t": 6, "position": [2.33, 1.68, 4.07], "target": [2.33, 1.15, 2.5], "fov": 52 }
           ]
         }
       ]
@@ -430,7 +522,10 @@
     "raetsel-r03-ruehren": {
       "on": "dialog",
       "shots": [
-        { "how": "schnitt", "path": [{ "t": 0, "position": [2.35, 1.75, 4.1], "target": [2.35, 1.1, 2.1], "fov": 42 }] }
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [2.33, 1.7, 4.15], "target": [2.33, 1.15, 2.5], "fov": 52 }]
+        }
       ]
     },
     "raetsel-r03-rufen": {
@@ -494,6 +589,76 @@
       ],
       "look": { "exposure": [[0, 0.05], [1.6, 0.05], [3.4, 1]] },
       "plays": [{ "do": "text", "lines": ["Semester 1, Woche 20", "Notenvergabe"], "at": [1.8, 2.6], "until": 5.6 }]
+    },
+    "leihzettel": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "memoria": { "when": { "says": "memoria-pulvis-geschichte-der-alchemie", "nth": 1 } },
+        "frage": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 1 } },
+        "nein": { "when": { "says": "memoria-pulvis-geschichte-der-alchemie", "nth": 3 } },
+        "was": { "when": { "says": "fides-stannum-neuer-freund", "nth": 1 } },
+        "gegessen": { "when": { "says": "memoria-pulvis-geschichte-der-alchemie", "nth": 6 } },
+        "zettel": { "when": { "says": "memoria-pulvis-geschichte-der-alchemie", "nth": 7 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.5, 3.1, 8.6], "target": [5.2, 1.7, 0], "fov": 46 },
+            { "t": 6, "position": [5.4, 2.95, 8.1], "target": [5.2, 1.7, 0], "fov": 46 }
+          ]
+        },
+        {
+          "mark": "memoria",
+          "how": "schnitt",
+          "after": 1.8,
+          "path": [
+            { "t": 0, "position": [5.95, 1.6, 4.3], "target": [5.3, 1.35, 1.45], "fov": 30 },
+            { "t": 12, "position": [5.9, 1.59, 4.1], "target": [5.3, 1.35, 1.45], "fov": 30 }
+          ]
+        },
+        {
+          "mark": "frage",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.5, 1.5, 5.75], "target": [3.85, 1.3, 4.5], "fov": 36 }]
+        },
+        {
+          "mark": "nein",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.6, 4.3], "target": [5.3, 1.35, 1.45], "fov": 30 },
+            { "t": 14, "position": [5.9, 1.59, 4.1], "target": [5.3, 1.35, 1.45], "fov": 30 }
+          ]
+        },
+        {
+          "mark": "was",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.5, 1.5, 5.75], "target": [3.85, 1.3, 4.5], "fov": 36 }]
+        },
+        {
+          "mark": "gegessen",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.7, 1.55, 3.5], "target": [5.3, 1.4, 1.45], "fov": 26 }]
+        },
+        {
+          "mark": "zettel",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.7, 1.65, 3.3], "target": [5.3, 1.24, 1.5], "fov": 30 },
+            { "t": 4, "position": [5.67, 1.63, 3.17], "target": [5.3, 1.24, 1.5], "fov": 30 }
+          ]
+        }
+      ],
+      "back": 0
+    }
+  },
+  "gives": {
+    "leihzettel": {
+      "asset": "leihzettel",
+      "from": "memoria-pulvis-geschichte-der-alchemie",
+      "hands": "beide",
+      "held": { "flag": "szene.leihzettel.zettel" }
     }
   }
 }

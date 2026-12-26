@@ -96,7 +96,7 @@ test("FA-E-52: Bei den Noten in Woche 20 klingt der Lehrsaal wie an jedem Tag", 
 });
 
 test("FA-E-52: In Woche 20 klingt der Lehrgang nach Wintertag, Winterabend und Wintermorgen, nicht nach Herbst", () => {
-  assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20")), { klang: ["fenster-schnee", "raumton", "schnee-rutscht"], stimmung: ["gang-winter"] });
+  assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20")), { klang: ["fenster-schnee", "raumton-leise", "schnee-rutscht"], stimmung: ["gang-winter"] });
   assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20", "k1.w20.abend")), { klang: ["fenster-abendwind", "haus-knackt", "raumton", "tuerstock-knackt"], stimmung: ["gang-abend"] });
   // Das Fenster zeigt dieselbe Tageszeit.
   const window = content.rooms.get("lehrgang")!.def.parts!["fenster-abend"]!.visibleIf!;

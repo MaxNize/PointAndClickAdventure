@@ -86,13 +86,21 @@
     "licht-bei-gutta": {
       "on": "cutscene",
       "ui": false,
-      "marks": { "gast": { "when": { "flag": "k1.w2.gast" } } },
+      "marks": { "gast": { "when": { "flag": "k1.w2.gast" } }, "vita": { "when": { "says": "player", "nth": 1 } } },
       "shots": [
         {
           "how": "schnitt",
           "path": [
             { "t": 0, "position": [4.85, 1.5, 1.9], "target": [9.2, 1.15, 1.88], "fov": 34 },
             { "t": 11, "position": [5, 1.5, 1.9], "target": [9.2, 1.15, 1.88], "fov": 34 }
+          ]
+        },
+        {
+          "mark": "vita",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.0, 1.5, 2.75], "target": [4.55, 1.35, 1.25], "fov": 34 },
+            { "t": 7, "position": [5.9, 1.5, 2.65], "target": [4.55, 1.35, 1.25], "fov": 34 }
           ]
         }
       ],
@@ -127,10 +135,20 @@
             { "t": 0, "position": [8.6, 1.6, 2.6], "target": [12, 1.75, 2.2], "fov": 40 },
             { "t": 6, "position": [8.9, 1.6, 2.57], "target": [12, 1.75, 2.2], "fov": 40 }
           ]
+        },
+        {
+          "after": 5.8,
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [7.7, 1.5, 2.75], "target": [9.35, 1.35, 1.35], "fov": 34 },
+            { "t": 5, "position": [7.78, 1.5, 2.7], "target": [9.35, 1.35, 1.35], "fov": 34 }
+          ]
         }
       ],
       "look": { "exposure": [[0, 0.02], [1.1, 0.02], [2.8, 1]] },
-      "plays": [{ "do": "text", "lines": ["Semester 1, Woche 4", "Geschichte der Alchemie"], "at": [1.4, 2], "until": 5.4 }],
+      "plays": [
+        { "do": "text", "lines": ["Semester 1, Woche 4", "Geschichte der Alchemie"], "at": [1.4, 2], "until": 5.4 }
+      ],
       "back": 0
     },
     "abend-w20": {
@@ -169,7 +187,8 @@
       "ui": false,
       "marks": {
         "plus": { "when": { "says": "plus-argentum-schulbully" } },
-        "vita": { "when": { "says": "player" } }
+        "vita": { "when": { "says": "player" } },
+        "weiter": { "when": { "says": "plus-argentum-schulbully", "nth": 2 } }
       },
       "shots": [
         { "how": "schnitt", "path": "einfahrt" },
@@ -183,7 +202,12 @@
         },
         {
           "mark": "vita",
-          "sec": 4,
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [9.95, 1.5, 3.35], "target": [9.05, 1.35, 2.1], "fov": 36 }]
+        },
+        {
+          "mark": "weiter",
+          "how": "schnitt",
           "path": [{ "t": 0, "position": [8.0, 1.6, 3.0], "target": [10.4, 1.35, 2.1], "fov": 38 }]
         }
       ]

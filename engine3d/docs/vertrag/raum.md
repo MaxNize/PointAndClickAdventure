@@ -170,7 +170,7 @@ Fehlt ein Modell noch, stehen graue Kästen an seinem Platz. Damit ist ein Raum 
 | `part` | freiwillig: Der Kasten ist nur zu sehen, wenn dieses Raumteil sichtbar ist. Anklicken kann man ihn immer, ob das etwas tut, entscheidet `room.json` |
 | `color` | freiwillig: Farbe statt Grau |
 
-- **Schrift:** Auf dem ersten Kasten jedes Hotspots steht dessen Name aus `room.json`. Ein Asset ohne Hotspot zeigt seine ID.
+- **Schrift:** Auf dem ersten Kasten jedes Hotspots steht dessen Name aus `room.json`. Ein Asset ohne Hotspot zeigt einen deutschen Namen zu seiner ID (`src/world/greyNames.ts`).
 - **Gegenstände** liegen von selbst auf dem höchsten Kasten unter ihnen, sonst auf dem Boden. Es zählen Kästen ohne `part`, die höchstens 2 m hoch reichen. So liegt nichts auf der Lampe über dem Tisch.
 - **Wände, Boden und Türen** brauchen keine Kästen. Die Engine baut sie aus `outline`, `floor` und `doors`. An einer Tür wirkt `grey` nicht.
 - **Dasselbe Asset in zwei Räumen an derselben Stelle** steht nur einmal da. Dort schaltet `part` noch nicht, der Kasten bleibt sichtbar.
