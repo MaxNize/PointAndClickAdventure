@@ -237,6 +237,21 @@
       "radius": 0.3,
       "layer": "abend"
     },
+    "spaltlicht": {
+      "type": "spot",
+      "seat": "guttaschein",
+      "position": [9, 0.072, -0.345],
+      "target": [9, 0.02, 0.5],
+      "angle": 74,
+      "soft": 0.6,
+      "color": "#ffb055",
+      "intensity": 16,
+      "range": 3,
+      "decay": 1.2,
+      "layer": "spalt",
+      "bakeGain": 0.001,
+      "bake": "bounce"
+    },
     "guttahof": {
       "type": "point",
       "position": [8.95, 1.15, 0.6],
