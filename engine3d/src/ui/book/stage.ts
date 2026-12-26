@@ -115,16 +115,24 @@ function createBookStage(game: Game): BookStage {
     advance(run);
     if (run) frame(ready, run, step); // `advance` kann das Buch gerade geschlossen haben
   });
-  playArea.subscribe(() => { if (dialog && view && ready) lay(); });
+  /** Das Fenster ist zu klein geworden: Die Doppelseite übernimmt sofort. */
+  const yieldTo = (d: HTMLElement) => {
+    for (const el of d.querySelectorAll<HTMLElement>("[data-placed]")) { el.style.transform = ""; delete el.dataset.placed; }
+    for (const name of ["stage", "moving", "writing"]) delete d.dataset[name];
+    dialog = undefined;
+    finish();
+  };
+  const show = (next: HTMLElement, now: BookView) => {
+    const fits = ready !== undefined && now.span === 2 && playArea.now.height >= SMALLEST;
+    if (!fits) { if (dialog) yieldTo(next); return; }
+    dialog = next; view = now;
+    if (!run || run.kind === "zu") start();
+    lay();
+  };
+  playArea.subscribe(() => { if (dialog && view) show(dialog, view); });
 
   return {
-    show(next, now) {
-      const fits = ready !== undefined && now.span === 2 && playArea.now.height >= SMALLEST;
-      if (!fits) { delete next.dataset.stage; return; }
-      dialog = next; view = now;
-      if (!run || run.kind === "zu") start();
-      lay();
-    },
+    show,
     hide() {
       if (!dialog) return;
       dialog = undefined;
