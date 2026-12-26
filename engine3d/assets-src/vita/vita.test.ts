@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { gapOf, outline } from "./measure.ts";
 import { buildModel, slim } from "./model.ts";
 import { BUDGET, NETS } from "./parts.ts";
-import { poser } from "./pose.ts";
+import { poser } from "../kit/import/pose.ts";
 import { readSource, SOURCE_NAMES } from "./source.ts";
 
 const source = await readSource(), model = await buildModel(source), pose = poser(source), slims = model.nets.flatMap((n) => n.slims);

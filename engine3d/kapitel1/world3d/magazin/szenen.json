@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "magazin-ankunft": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.7, 1.5, 8.4], "target": [4.0, 1.9, 1], "fov": 44 },
+            { "t": 7, "position": [4.6, 1.5, 8.4], "target": [4.9, 1.9, 1], "fov": 44 }
+          ]
+        }
+      ]
+    }
+  },
+  "gives": {
+    "leuchtstein": {
+      "asset": "leuchtstein-hand",
+      "from": "player",
+      "hands": "rechts",
+      "held": { "flag": "k1.r04.erlaubt" }
+    }
+  },
+  "signals": {
+    "stein-leuchtet": {
+      "when": { "flag": "k1.r04.licht" },
+      "drives": [
+        { "do": "light", "light": "strahl", "ms": 1100, "offMs": 1500 },
+        { "do": "light", "light": "schein", "ms": 1100, "offMs": 1500 }
+      ]
+    }
+  }
+}

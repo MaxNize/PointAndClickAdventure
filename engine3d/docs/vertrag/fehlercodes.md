@@ -87,6 +87,8 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.clip-missing` | Den Clip hat das Asset oder die Figur nicht |
 | `room3d.clip-mode` | Derselbe Clip läuft an zwei Stellen verschieden |
 | `room3d.actor-unknown` | Figur steht nicht in `room.json` |
+| `room3d.figure-missing` | Einer Figur im Raum fehlt `assets-src/<id>/index.ts` oder `world3d/figuren/<id>.json`, und sie hat keinen Graukasten. Der Raum würde im Spiel nie fertig. [So legst du beides an](../handbuch/11-geruest.md#figur-ohne-modell) |
+| `item3d.asset-missing` | Einem Gegenstand im Raum fehlt `assets-src/<id>/index.ts`, dort steht ein grauer Körper (offen), siehe [gegenstand.md](gegenstand.md#regeln) |
 | `room3d.door-missing` | Ausgang ohne Tür, obwohl der Raum dahinter eine hierher hat |
 | `room3d.door-unknown` | Tür ohne Ausgang |
 | `room3d.door-single` | Nur einer der beiden Räume nennt die Tür |
@@ -191,6 +193,5 @@ Diese Codes gibt es noch nicht. Der Test meldet, wenn einer im Quelltext auftauc
 |---|---|
 | `room3d.path-blocked`, `room3d.target-hidden` | [Raum](raum.md#kommt-noch) |
 | `prop3d.asset-missing`, `prop3d.not-a-prop`, `prop3d.interactive` | [Requisite](requisite.md) |
-| `item3d.asset-missing` | [Gegenstand](gegenstand.md#kommt-noch) |
 | `camera.dialog-missing`, `camera.blocked`, `camera.axis` | [Kamera](kamera.md#kommt-noch) |
 | `light.off-target` | [Licht](licht.md#kommt-noch) |

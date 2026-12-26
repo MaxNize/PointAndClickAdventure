@@ -11,6 +11,8 @@
   "sounds": {
     "lager-auf": { "sound": "tuer-auf", "node": "hotspot:hotspot-lagertuer", "gain": 0.7 },
     "leim": { "sound": "leim-klebt", "node": "hotspot:hotspot-werktisch", "gain": 0.7 },
-    "klopfen": { "sound": "tuer-zu", "node": "hotspot:hotspot-lagertuer", "gain": 0.5 }
+    "klopfen": { "sound": "tuer-zu", "node": "hotspot:hotspot-lagertuer", "gain": 0.5 },
+    "tuer-auf": { "sound": "tuer-auf", "gain": 0.5 },
+    "tuer-zu": { "sound": "tuer-zu", "gain": 0.4 }
   }
 }
